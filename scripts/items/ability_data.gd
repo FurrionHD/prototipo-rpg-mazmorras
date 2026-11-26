@@ -384,6 +384,25 @@ enum AreaModo { NINGUNO, SPLASH, BARRIDO }
 func es_preparacion() -> bool:
 	return cargar_municion > 0 or untar
 
+# ¿SALE DIRECTA, sin el retraso de media barra (CombatPantalla.RETRASO_HABILIDAD)? (26/11, el jefe: "las que se tiran
+# instant como esta [Voz de mando] se tiran directo sin ese 50 % de barra hacia atras"). Las imbuiciones, las POSTURAS
+# (En guardia, la de la rodela) y las de BUFF: no pegan y todo lo que ponen cae sobre ti o sobre los tuyos.
+func sale_directa() -> bool:
+	if es_imbuicion() or postura_contraataque:
+		return true
+	if dano_mult > 0.0:
+		return false
+	if objetivo_aliado != Objetivo.ENEMIGO or forma_a_aliados:
+		return true
+	var alguno := false
+	for a in efectos:
+		if a == null:
+			continue
+		if a.en_objetivo:
+			return false   # pone algo a un enemigo: no es un buff
+		alguno = true
+	return alguno
+
 # UNTAR (03/10, arco y ballesta): abre la lista de UNTURAS de la bolsa (ConsumableData.es_untura) y pone la elegida
 # como imbuicion del arma. Va siempre con el arma, fuera de los cuatro huecos, y es una PREPARACION como Cargar.
 @export var untar: bool = false

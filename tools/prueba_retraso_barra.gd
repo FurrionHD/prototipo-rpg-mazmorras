@@ -135,6 +135,7 @@ func _correr() -> void:
 	var ab: AbilityData = null
 	for a in al.abilities_combate:
 		if a != null and not (a as AbilityData).es_preparacion() and (a as AbilityData).carga_turnos == 0 \
+				and not (a as AbilityData).sale_directa() \
 				and (a as AbilityData).energia_a_mana <= 0.0:
 			ab = a
 			break

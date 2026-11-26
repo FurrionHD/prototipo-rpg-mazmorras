@@ -453,6 +453,11 @@ func es_imbuicion() -> bool:
 # ¿Cae sobre los TUYOS en vez de sobre un enemigo? Filos y Mantos, curaciones y buffs puros. Son las que
 # se pueden recitar en el mapa sin bicho delante (ver casteo_mapa) y las que te meten en la pelea de un
 # compañero si se las echas a alguien que esta peleando.
+# ¿Sin la media barra de mas tras la primera frase? (26/11, el jefe: las imbuiciones y las magias de BUFF empiezan
+# directas la siguiente barra; las curaciones, como siempre).
+func sale_directa() -> bool:
+	return imbue_tipo > 0 or tipo == TipoEfecto.BUFF
+
 func es_apoyo() -> bool:
 	return imbue_tipo > 0 or tipo == TipoEfecto.CURACION or tipo == TipoEfecto.BUFF
 

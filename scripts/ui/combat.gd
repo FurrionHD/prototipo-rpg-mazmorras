@@ -2131,12 +2131,12 @@ func _process(delta: float) -> void:
 # ¿Esta habilidad se retrasa? Todas menos las preparaciones (Cargar, Untar: no gastan el turno). Tambien en la pantalla
 # de siempre (06/10: "ya solo deberia existir el tactico"; la de fila queda de reserva donde no cabe la arena).
 func retrasa(ab: AbilityData) -> bool:
-	return ab != null and not ab.es_preparacion()
+	return ab != null and not ab.es_preparacion() and not ab.sale_directa()
 
 
-# ¿Y este conjuro? Todos (una vez, al decir la primera frase).
+# ¿Y este conjuro? Todos (una vez, al decir la primera frase), menos las imbuiciones y los de buff (SpellData.sale_directa).
 func retrasa_hechizo(spell: SpellData) -> bool:
-	return spell != null
+	return spell != null and not spell.sale_directa()
 
 
 # EL RETRASO DE LA MAGIA: tras decir la primera frase, media barra mas hasta la siguiente.
