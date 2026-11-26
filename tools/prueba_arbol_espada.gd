@@ -167,14 +167,14 @@ func _tendones() -> void:
 	# ARRODILLAR: al que ya iba Lento, atras en la barra; al que no, nada. TAJO A LAS PIERNAS: al Lento, Cojera.
 	var yo: Combatant = await _turno()
 	await _colocar(yo, [8.0, 14.0, 20.0])
-	es[0].apply_status(StatusEffects.Id.LENTO, 3)
+	es[0].apply_status(StatusEffects.Id.DESJARRETADO, 3)
 	var ab: AbilityData = _montar("corte_de_tendones", ["barrido_bajo", "asegurar_corte", "arrodillar"])
 	ab.infalible = true
 	var barra0: Array = es.map(func(e): return float(combat._gauge.get(e, 0.0)))
 	_lanzar(ab, t.pies_de(es[1]))
 	var barra1: Array = es.map(func(e): return float(combat._gauge.get(e, 0.0)))
 	print("    barras antes %s, despues %s" % [str(barra0), str(barra1)])
-	_ver(float(barra1[0]) > float(barra0[0]) + 1.0, "Arrodillar: el que iba Lento, atras en la barra")
+	_ver(float(barra1[0]) > float(barra0[0]) + 1.0, "Arrodillar: el que iba Desjarretado, atras en la barra")
 	_ver(absf(float(barra1[1]) - float(barra0[1])) < 1.0, "y el que no, igual")
 	# PRESA FACIL: los que deja Lentos dan critico a todos contra los Lentos, +5 por cada uno (hasta +20).
 	yo = await _turno()
@@ -183,11 +183,11 @@ func _tendones() -> void:
 	pf.infalible = true
 	pf.efectos_prob_mult = 10.0
 	_lanzar(pf, t.pies_de(es[1]))
-	var lentos: int = es.filter(func(e): return e.has_status(StatusEffects.Id.LENTO)).size()
+	var lentos: int = es.filter(func(e): return e.has_status(StatusEffects.Id.DESJARRETADO)).size()
 	var otro: Combatant = combat._aliados[(combat._aliados.find(yo) + 1) % combat._aliados.size()]
 	var extra: float = StatsMath.critico_espada(otro, es[0])
 	print("    Lentos %d, critico de mas de un compañero contra uno de ellos: %.2f" % [lentos, extra])
-	_ver(lentos > 0 and absf(extra - minf(0.20, 0.05 * lentos)) < 0.001, "Presa facil: +5 de critico por cada Lento, para todos")
+	_ver(lentos > 0 and absf(extra - minf(0.20, 0.05 * lentos)) < 0.001, "Presa facil: +5 de critico por cada Desjarretado, para todos")
 	# SIN PODER CURARSE: con la Herida profunda del nodo, curarle le hace daño (la mitad).
 	yo = await _turno()
 	await _colocar(yo, [8.0, 14.0, 20.0])
@@ -197,11 +197,12 @@ func _tendones() -> void:
 	_lanzar(sc, t.pies_de(es[1]))
 	var herido: Combatant = null
 	for e in es:
-		if e.has_status(StatusEffects.Id.HERIDA_PROFUNDA):
+		if e.has_status(StatusEffects.Id.DESJARRETADO):
 			herido = e
 	if herido == null:
-		_ver(false, "Sin poder curarse: no entro la Herida profunda")
+		_ver(false, "Sin poder curarse: no entro el Desjarretado")
 	else:
+		print(herido.get_status(StatusEffects.Id.DESJARRETADO).resumen(herido))
 		var hp_h: float = herido.current_hp
 		herido.heal(1000.0)
 		print("    curarle 1000: %.0f -> %.0f" % [hp_h, herido.current_hp])

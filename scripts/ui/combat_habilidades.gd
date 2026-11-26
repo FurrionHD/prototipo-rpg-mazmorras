@@ -445,7 +445,7 @@ static func mult_arbol_golpe(ab: AbilityData, objetivo: Combatant, i: int, bajas
 	if ab.extra_si_estado >= 0 and ab.extra_si_estado_mult > 0.0 and objetivo != null and objetivo.has_status(ab.extra_si_estado):
 		m *= 1.0 + ab.extra_si_estado_mult
 	# (25/11) SOBRE LO TOCADO (Punzada al nervio): al que ya esta Debil o Lento.
-	if ab.extra_si_tocado > 0.0 and objetivo != null 			and (objetivo.has_status(StatusEffects.Id.DEBIL) or objetivo.has_status(StatusEffects.Id.LENTO)):
+	if ab.extra_si_tocado > 0.0 and objetivo != null 			and objetivo.has_status(StatusEffects.Id.NERVIO_TOCADO):
 		m *= 1.0 + ab.extra_si_tocado
 	return m
 
@@ -1813,9 +1813,7 @@ func _tirar_efectos_habilidad(ab: AbilityData, objetivo: Combatant, fue_critico:
 			if ab != null and bool(StatusEffects.def(a.estado).get("con_extras", false)):
 				var inst_e = d.get_status(int(a.estado))
 				if inst_e != null:
-					inst_e.autor = _pantalla._player
-					inst_e.fuente = ab
-					inst_e.extras = ab.extras_de_estado(int(a.estado))
+					inst_e.sumar_autor(_pantalla._player, ab, ab.extras_de_estado(int(a.estado)))
 			# ORDEN DE ATAQUE (Señalar el hueco): al señalado se le quita el sigilo.
 			if al_enemigo and ab != null and int(a.estado) == StatusEffects.Id.HUECO_SENALADO:
 				if ab.marca_orden:
@@ -1823,16 +1821,16 @@ func _tirar_efectos_habilidad(ab: AbilityData, objetivo: Combatant, fue_critico:
 						if d.has_status(sg):
 							d.quitar_estado(sg)
 							out.append("%s queda a la vista" % d.nombre)
-			# SIN PODER CURARSE / PRESA FACIL (Corte de tendones)
-			if al_enemigo and ab != null and int(a.estado) == StatusEffects.Id.HERIDA_PROFUNDA and ab.herida_cura_duele > 0.0:
-				d.set_meta(&"cura_duele", ab.herida_cura_duele)
-			if al_enemigo and ab != null and int(a.estado) == StatusEffects.Id.LENTO and ab.presa_facil > 0.0:
+			# PRESA FACIL (Corte de tendones): los Desjarretados de ESTE corte se cuentan juntos (Instance.vinculo).
+			if al_enemigo and ab != null and int(a.estado) == StatusEffects.Id.DESJARRETADO and ab.presa_facil > 0.0:
 				if not _presas.has(d):
 					_presas.append(d)
-				d.set_meta(&"presa_facil", [_presas, ab.presa_facil])
-			# (25/11) TEMBLOR (Punzada): su Debil le baja tambien el critico (en SU copia del estado, como el Oportunista).
-			if al_enemigo and ab != null and ab.debil_quita_critico > 0.0 and int(a.estado) == StatusEffects.Id.DEBIL:
-				var inst = d.get_status(StatusEffects.Id.DEBIL)
+				var inst_p = d.get_status(StatusEffects.Id.DESJARRETADO)
+				if inst_p != null:
+					inst_p.vinculo = _presas
+			# (25/11) TEMBLOR (Punzada): su Nervio tocado le baja tambien el critico (en SU copia del estado, como el Oportunista).
+			if al_enemigo and ab != null and ab.debil_quita_critico > 0.0 and int(a.estado) == StatusEffects.Id.NERVIO_TOCADO:
+				var inst = d.get_status(StatusEffects.Id.NERVIO_TOCADO)
 				if inst != null:
 					var dd: Dictionary = (inst.d as Dictionary).duplicate()
 					dd["crit_flat"] = -ab.debil_quita_critico
@@ -1843,8 +1841,9 @@ func _tirar_efectos_habilidad(ab: AbilityData, objetivo: Combatant, fue_critico:
 				out.append("·" + nom)
 			elif not (d == _pantalla._player and ab != null and nom == ab.nombre):
 				out.append("%s recibe %s" % [d.nombre, nom])
-	# (25/11) CLAVADO (Punzada): si queda Lento, una tirada de Enraizado 1 turno (con su escala, como los demas estados).
-	if filtro != "self" and ab != null and ab.enraiza_si_lento > 0.0 and objetivo != null and objetivo.is_alive() 			and objetivo.has_status(StatusEffects.Id.LENTO) and not objetivo.es_inmune(StatusEffects.Id.ENRAIZADO) 			and randf() < StatusEffects.prob_final(ab.enraiza_si_lento * escala_prob, _pantalla._player, objetivo,
+	# (25/11) CLAVADO / CLAVARLO: si queda con el estado de la habilidad (Nervio tocado, Desjarretado), una tirada de Enraizado 1
+	# turno (con su escala, como los demas estados).
+	if filtro != "self" and ab != null and ab.enraiza_si_lento > 0.0 and objetivo != null and objetivo.is_alive() 			and not ab.efectos.is_empty() and ab.efectos[0] != null and objetivo.has_status(int(ab.efectos[0].estado)) and not objetivo.es_inmune(StatusEffects.Id.ENRAIZADO) 			and randf() < StatusEffects.prob_final(ab.enraiza_si_lento * escala_prob, _pantalla._player, objetivo,
 				StatusEffects.Id.ENRAIZADO):
 		objetivo.apply_status(StatusEffects.Id.ENRAIZADO, 1)
 		out.append("·" + str(StatusEffects.def(StatusEffects.Id.ENRAIZADO).get("nombre", "?")))

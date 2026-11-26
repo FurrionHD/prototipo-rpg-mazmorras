@@ -6,14 +6,8 @@
 
 [sub_resource type="Resource" id="SA_0"]
 script = ExtResource("2")
-estado = 4
+estado = 83
 prob = 0.8
-turns = 3
-
-[sub_resource type="Resource" id="SA_1"]
-script = ExtResource("2")
-estado = 3
-prob = 0.6
 turns = 3
 
 [sub_resource type="Resource" id="NM_pun_nervio_brazo"]
@@ -26,7 +20,7 @@ excluye = Array[StringName]([&"nervio_pierna"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"efectos_mult_de": ["add", {4: 0.65}], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"estado_stat_mult": ["add", {"atk_mult": 0.65}], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_pun_nervio_pierna"]
 script = ExtResource("nodo_mejora")
@@ -38,7 +32,7 @@ excluye = Array[StringName]([&"nervio_brazo"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"efectos_mult_de": ["add", {3: 0.6}], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"estado_stat_mult": ["add", {"spd_mult": 0.6}], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_pun_temblor"]
 script = ExtResource("nodo_mejora")
@@ -62,7 +56,7 @@ excluye = Array[StringName]([&"temblor", &"clavado"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"efectos_prob_de": ["add", {4: 1.0, 3: 0.85}], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"efectos_prob_de": ["add", {83: 1.0}], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_pun_clavado"]
 script = ExtResource("nodo_mejora")
@@ -296,6 +290,6 @@ forma_radio = 79.0
 forma_ancho = 8.0
 forma_solo_primero = true
 descripcion = "No busca el órgano: busca el cable. Después de esto, ni pega igual ni llega a tiempo."
-efectos = [SubResource("SA_0"), SubResource("SA_1")]
+efectos = [SubResource("SA_0")]
 ; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
 arbol = [SubResource("NM_pun_nervio_brazo"), SubResource("NM_pun_nervio_pierna"), SubResource("NM_pun_temblor"), SubResource("NM_pun_pulso_firme"), SubResource("NM_pun_clavado"), SubResource("NM_pun_cadena_nerviosa"), SubResource("NM_pun_atravesar_p"), SubResource("NM_pun_larga_p"), SubResource("NM_pun_sobre_lo_tocado"), SubResource("NM_pun_mano_segura"), SubResource("NM_pun_lena_al_caido"), SubResource("NM_pun_linea_6"), SubResource("NM_pun_linea_7"), SubResource("NM_pun_linea_8"), SubResource("NM_pun_linea_9"), SubResource("NM_pun_linea_10"), SubResource("NM_pun_linea_11"), SubResource("NM_pun_linea_12"), SubResource("NM_pun_linea_13"), SubResource("NM_pun_linea_14"), SubResource("NM_pun_linea_15"), SubResource("NM_pun_linea_16")]

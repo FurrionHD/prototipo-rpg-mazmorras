@@ -72,7 +72,9 @@ enum Id { VENENO, SANGRADO, QUEMADURA, LENTO, DEBIL, VULNERABLE, FORTALEZA, ATUR
 	ESQUIVO,
 	AL_ACECHO,
 	FURIA_FILO,
-	HUECO_SENALADO }
+	HUECO_SENALADO,
+	DESJARRETADO,
+	NERVIO_TOCADO }
 
 # Veneno: base de daño (nivel 1) + tope global de stacks. Cada stack DUPLICA el daño
 # (base x 2^(stacks-1)); las habilidades/enemigos capan a que stack llegan. PROVISIONAL.
@@ -826,6 +828,19 @@ static var _defs: Dictionary = {
 		"turns": 3, "dmg_taken_mult": 1.25, "debuff": true, "con_extras": true,
 		"descripcion": "Le has enseñado a todos por dónde entra.",
 	},
+	# (26/11) DESJARRETADO, el de Corte de tendones: el Lento y la Herida profunda que ponia, en UNO (y lo de sus nodos dentro).
+	Id.DESJARRETADO: {
+		"id": Id.DESJARRETADO, "nombre": "Desjarretado", "icono": "🦵", "color": Color(0.8, 0.3, 0.35),
+		"turns": 3, "spd_mult": 0.75, "heal_recv_mult": 0.5, "debuff": true, "con_extras": true,
+		"descripcion": "Le han cortado lo que lo sostiene y lo que lo repara.",
+	},
+	# (26/11) NERVIO TOCADO, el de Punzada al nervio: el Debil y el Lento que ponia, en UNO. Cada nodo le cambia la fuerza de
+	# UNO de sus dos stats (extras "m_atk_mult" / "m_spd_mult", ver Instance._stat_mult).
+	Id.NERVIO_TOCADO: {
+		"id": Id.NERVIO_TOCADO, "nombre": "Nervio tocado", "icono": "⚡", "color": Color(0.95, 0.85, 0.4),
+		"turns": 3, "atk_mult": 0.80, "spd_mult": 0.75, "debuff": true, "con_extras": true,
+		"descripcion": "Ni pega igual ni llega a tiempo.",
+	},
 
 	# EL SET CONCENTRACION (12/11, el de la Polilla insomne): cada frase bien recitada le pone una carga (hasta el tope del
 	# set) y fallar una se las quita todas (CombatMagia). Cada carga, + el daño magico que diga el set (mult_override). Dura
@@ -991,12 +1006,55 @@ class Instance extends RefCounted:
 	# (26/11) LOS ESTADOS CON NOMBRE PROPIO (los "con_extras" del catalogo): lo que le añaden los nodos del arbol de la
 	# habilidad que lo puso (clave -> numero o bool; ver StatusEffects.EXTRAS), QUIEN lo puso y CON QUE habilidad. Los
 	# extras viajan (red, guardado) y salen en la ficha; autor y fuente son referencias de esta pelea y no viajan.
+	#
+	# VARIOS AUTORES (26/11, el jefe: "que se sumen, apuntando a los dos personajes como marcadores, pero que cada uno se lleve
+	# solo su parte"): el estado es UNO (lo de todos va una vez), pero cada uno que lo pone queda apuntado en 'autores' con SUS
+	# extras y SU habilidad. 'extras' es la SUMA (lo de todos: bool = alguno, numero = el mas fuerte) y lleva "por_autor"
+	# (nombre -> sus extras) para la ficha y la red; las partes PERSONALES (StatusEffects.EXTRAS_PERSONALES) se miran por
+	# autor (de_autor). 'autor' y 'fuente' = el ultimo que lo puso.
 	var extras: Dictionary = {}
 	var autor = null
 	var fuente = null
+	var autores: Array = []   # [{"c": Combatant, "ab": AbilityData, "ex": Dictionary}]
+	var vinculo = null   # los que comparten algo con este (Presa facil: los Desjarretados del mismo corte)
 
 	func extra(clave: String, defecto = 0.0):
 		return extras.get(clave, defecto)
+
+	# Lo PERSONAL de un autor (el Ojo de duelista solo vale para quien lo puso).
+	func de_autor(c, clave: String, defecto = 0.0):
+		for a in autores:
+			if a["c"] == c:
+				return (a["ex"] as Dictionary).get(clave, defecto)
+		return defecto
+
+	# Lo pone (o lo renueva) 'c' con 'ab': queda apuntado con sus extras (si ya estaba, se cambian los suyos) y se rehace la suma.
+	func sumar_autor(c, ab, ex: Dictionary) -> void:
+		autor = c
+		fuente = ab
+		var hecho := false
+		for a in autores:
+			if a["c"] == c:
+				a["ab"] = ab
+				a["ex"] = ex.duplicate()
+				hecho = true
+		if not hecho:
+			autores.append({"c": c, "ab": ab, "ex": ex.duplicate()})
+		var suma: Dictionary = {}
+		var por: Dictionary = {}
+		for a in autores:
+			var exa: Dictionary = a["ex"]
+			por[str(a["c"].nombre) if a["c"] != null else "?"] = exa.duplicate()
+			for k in exa:
+				var v = exa[k]
+				if v is bool:
+					suma[k] = bool(suma.get(k, false)) or v
+				elif str(k).begins_with("m_"):   # fuerza de un stat de un debuff: la mas fuerte = la mas baja
+					suma[k] = minf(float(suma.get(k, 1.0)), float(v))
+				else:
+					suma[k] = maxf(float(suma.get(k, 0.0)), float(v))
+		suma["por_autor"] = por
+		extras = suma
 
 	func _init(def_: Dictionary, turns_: int, stacks_: int = 1) -> void:
 		d = def_
@@ -1061,6 +1119,8 @@ class Instance extends RefCounted:
 		var m: float = float(d.get(clave, 1.0))
 		if mult_override > 0.0 and d.has(clave):   # nivel propio (solo al stat que modifica)
 			m = mult_override
+		if extras.has("m_" + clave):   # (26/11) la fuerza de ESE stat que le dio un nodo (Nervio del brazo, de la pierna)
+			m = float(extras["m_" + clave])
 		return maxf(1.0 + (m - 1.0) * float(stacks) * escala, SUELO_STAT)
 
 	# --- PLATOS ---
@@ -1277,26 +1337,52 @@ static func dict_de_instancia(inst) -> Dictionary:
 
 # LO QUE AÑADEN LOS NODOS a un estado con nombre propio (Instance.extras), con su frase para la ficha. Los numeros, en
 # fraccion (0,15 = 15 %); los bool, true. Una clave nueva = una linea aqui y quien la lea en el motor.
+# {quien} = el nombre de quien lo puso (las PERSONALES salen una vez por autor, cada uno con lo suyo); {v} = el numero.
 const EXTRAS := {
-	"ojo": "Quien lo señaló: %s de probabilidad de crítico contra él.",
-	"energia": "Los compañeros de quien lo señaló recuperan %s de su energía máxima cada vez que le golpean.",
+	"ojo": "{quien} tiene {v} de probabilidad de crítico contra él.",
+	"energia": "Los compañeros de {quien} recuperan {v} de su energía máxima cada vez que le golpean.",
 	"orden": "No puede esconderse: pierde el sigilo y no le valen sus esquivas de más.",
-	"caza": "Si cae, quien lo señaló vuelve a tener lista la habilidad.",
+	"caza": "Si cae, {quien} vuelve a tener lista la habilidad.",
+	"cura_duele": "Cada cura que recibe le hace {v} de daño en vez de curarle.",
+	"presa": "Contra él, todos tienen {v} de probabilidad de crítico por cada Desjarretado del mismo corte que siga en pie.",
+	"temblor": "Su probabilidad de crítico baja {v}.",
 }
+# Las que son de CADA autor (las demas, de todos, una vez).
+const EXTRAS_PERSONALES := ["ojo", "energia", "caza"]
+
+
+static func _frase_extra(clave: String, v, quien: String) -> String:
+	if v is bool:
+		return String(EXTRAS[clave]).format({"quien": quien}) if v else ""
+	if float(v) == 0.0:
+		return ""
+	return String(EXTRAS[clave]).format({"quien": quien, "v": "+%d %%" % roundi(float(v) * 100.0)})
 
 
 static func texto_extras(extras: Dictionary) -> PackedStringArray:
 	var out: PackedStringArray = []
+	var por: Dictionary = extras.get("por_autor", {})
+	if por.size() > 1:
+		var nombres: Array = por.keys()
+		out.append("Se lo han puesto %s y %s." % [", ".join(nombres.slice(0, nombres.size() - 1)), nombres[nombres.size() - 1]])
 	for clave in EXTRAS:
-		if not extras.has(clave):
-			continue
-		var v = extras[clave]
-		var f: String = EXTRAS[clave]
-		if v is bool:
-			if v:
-				out.append(f)
-		elif float(v) != 0.0:
-			out.append(f % ("+%d %%" % roundi(float(v) * 100.0)) if f.contains("%s") else f)
+		if clave in EXTRAS_PERSONALES:
+			if por.is_empty():
+				if extras.has(clave):
+					var f0: String = _frase_extra(clave, extras[clave], "quien lo puso")
+					if f0 != "":
+						out.append(f0.left(1).to_upper() + f0.substr(1))
+				continue
+			for quien in por:
+				var exq: Dictionary = por[quien]
+				if exq.has(clave):
+					var f1: String = _frase_extra(clave, exq[clave], str(quien))
+					if f1 != "":
+						out.append(f1)
+		elif extras.has(clave):
+			var f2: String = _frase_extra(clave, extras[clave], "")
+			if f2 != "":
+				out.append(f2)
 	return out
 
 

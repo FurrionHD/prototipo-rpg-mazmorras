@@ -1227,10 +1227,14 @@ func _caza_del_marcado(muerto: Combatant) -> void:
 	if muerto == null:
 		return
 	var h = muerto.get_status(StatusEffects.Id.HUECO_SENALADO)
-	if h == null or not bool(h.extra("caza", false)) or not (h.autor is Combatant) or not (h.autor as Combatant).is_alive() 			or not (h.fuente is AbilityData):
+	if h == null:
 		return
-	(h.autor as Combatant).ability_cooldowns.erase(h.fuente)
-	_log_extra("%s puede volver a señalar: %s está lista" % [(h.autor as Combatant).nombre, (h.fuente as AbilityData).nombre])
+	for a in h.autores:   # (26/11) cada autor con Caza, la suya
+		if not bool((a["ex"] as Dictionary).get("caza", false)) or not (a["c"] is Combatant) \
+				or not (a["c"] as Combatant).is_alive() or not (a["ab"] is AbilityData):
+			continue
+		(a["c"] as Combatant).ability_cooldowns.erase(a["ab"])
+		_log_extra("%s puede volver a señalar: %s está lista" % [(a["c"] as Combatant).nombre, (a["ab"] as AbilityData).nombre])
 
 
 func _furia_rey(muerto: Combatant) -> void:
@@ -1320,8 +1324,13 @@ func _aplicar_pasivas(result: Dictionary, atacante: Combatant, defensor: Combata
 	# (26/11, espada corta) A POR EL: al del Hueco señalado con el nodo, el compañero que le pega recupera energia.
 	if defensor != null and atacante != null and _aliados.has(atacante):
 		var h = defensor.get_status(StatusEffects.Id.HUECO_SENALADO)
-		if h != null and h.autor != atacante and float(h.extra("energia")) > 0.0:
-			atacante.regen_energy(float(h.extra("energia")) * atacante.max_energy)
+		if h != null:   # (26/11) la de cada autor con A por el, a SUS compañeros (no a el mismo); la mas alta
+			var mejor_e: float = 0.0
+			for a in h.autores:
+				if a["c"] != atacante:
+					mejor_e = maxf(mejor_e, float((a["ex"] as Dictionary).get("energia", 0.0)))
+			if mejor_e > 0.0:
+				atacante.regen_energy(mejor_e * atacante.max_energy)
 	var m: float = _mult_pasivas(atacante, defensor)
 	if m == 1.0:
 		return

@@ -57,6 +57,8 @@ P = "presupuesto"
 SANGRADO = 1
 CEGUERA = 33
 VULNERABLE = 5   # el "Expuesto" de los textos
+DESJARRETADO = 82    # (26/11) el estado con nombre propio de Corte de tendones (antes Lento + Herida profunda)
+NERVIO_TOCADO = 83   # (26/11) el de Punzada al nervio (antes Debil + Lento)
 NV3_DESAP = ["humo_espeso", "humo_todos", "salir_sombras", "escabullirse"]
 
 ARBOLES = {
@@ -490,16 +492,16 @@ NV4_PUNZADA = ["cadena_nerviosa", "atravesar_p", "larga_p"]
 ARBOLES["punzada_al_nervio"] = [
     ("nervio_brazo", 2, [], ["nervio_pierna"], "Nervio del brazo",
      "Un pinchazo en el hombro y el brazo ya no responde igual.",
-     {"efectos_mult_de": ("add", {DEBIL: 0.65}), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"estado_stat_mult": ("add", {"atk_mult": 0.65}), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
     ("nervio_pierna", 2, [], ["nervio_brazo"], "Nervio de la pierna",
      "Detrás de la rodilla, donde la pierna se olvida de andar.",
-     {"efectos_mult_de": ("add", {LENTO: 0.60}), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"estado_stat_mult": ("add", {"spd_mult": 0.60}), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
     ("temblor", 3, ["nervio_brazo"], ["pulso_firme", "clavado"], "Temblor",
      "La mano tiembla, y la que tiembla no acierta donde duele.",
      {"debil_quita_critico": ("set", 0.10), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
     ("pulso_firme", 3, ["nervio_brazo", "nervio_pierna"], ["temblor", "clavado"], "Pulso firme",
      "Si sabes dónde está el nervio, no fallas el nervio.",
-     {"efectos_prob_de": ("add", {DEBIL: 1.0, LENTO: 0.85}), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
+     {"efectos_prob_de": ("add", {NERVIO_TOCADO: 1.0}), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
     ("clavado", 3, ["nervio_pierna"], ["temblor", "pulso_firme"], "Clavado",
      "La pierna que no anda tampoco se aparta.",
      {"enraiza_si_lento": ("set", 0.30), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
@@ -723,14 +725,14 @@ ARBOLES["corte_de_tendones"] = [
      {"herida_cura_duele": ("set", 0.5), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
     ("al_que_cojea", 3, ["brazo_largo_t"], ["desangrar_t"], "Al que cojea",
      "El que no se puede apartar, se lo come entero.",
-     {"extra_si_estado": ("set", LENTO), "extra_si_estado_mult": ("set", 0.3), "potencia": (P, 0.375), "potencia_coste": (P, 1.0)}),
+     {"extra_si_estado": ("set", DESJARRETADO), "extra_si_estado_mult": ("set", 0.3), "potencia": (P, 0.375), "potencia_coste": (P, 1.0)}),
     ("desangrar_t", 3, ["brazo_largo_t"], ["al_que_cojea"], "Desangrar",
      "Bajo la rodilla hay mucha sangre.",
      {"estado_golpe": ("set", SANGRADO), "estado_golpe_prob": ("set", 0.5), "estado_golpe_turnos": ("set", 3),
       "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
     ("arrodillar", 4, ["asegurar_corte", "sin_curarse"], ["presa_facil", "retroceso_t"], "Arrodillar",
      "Al que ya cojeaba, la pierna se le dobla.",
-     {"retrasa_si_estado": ("set", LENTO), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"retrasa_si_estado": ("set", DESJARRETADO), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
     ("presa_facil", 4, ["asegurar_corte", "al_que_cojea"], ["arrodillar", "retroceso_t"], "Presa fácil",
      "El que cojea es el primero al que va todo el mundo.",
      {"presa_facil": ("set", 0.05), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),

@@ -383,6 +383,20 @@ enum AreaModo { NINGUNO, SPLASH, BARRIDO }
 # preparacion, el basico, Defender o Pasar: nada de habilidades, magia ni objetos (ver combat._preps_turno).
 # (26/11) LO QUE ESTA HABILIDAD LE METE DENTRO a su estado con nombre propio (StatusEffects "con_extras"): los numeros de sus
 # nodos, en las claves de StatusEffects.EXTRAS. {} si el estado no es suyo o no lleva nada de mas.
+# El nombre del estado que pone (el primero de sus efectos), para los textos de los nodos.
+func _nombre_estado_principal() -> String:
+	if efectos.is_empty() or efectos[0] == null:
+		return "?"
+	return str(StatusEffects.def(int(efectos[0].estado)).get("nombre", "?"))
+
+
+# Lo que hace de serie a ESE stat el estado que pone (para el "antes" de Nervio del brazo / de la pierna).
+func _stat_base_del_estado(clave: String) -> float:
+	if efectos.is_empty() or efectos[0] == null:
+		return 1.0
+	return float(StatusEffects.def(int(efectos[0].estado)).get(clave, 1.0))
+
+
 func extras_de_estado(id_estado: int) -> Dictionary:
 	var out: Dictionary = {}
 	match id_estado:
@@ -395,6 +409,16 @@ func extras_de_estado(id_estado: int) -> Dictionary:
 				out["orden"] = true
 			if recarga_si_cae_marcado:
 				out["caza"] = true
+		StatusEffects.Id.DESJARRETADO:
+			if herida_cura_duele > 0.0:
+				out["cura_duele"] = herida_cura_duele
+			if presa_facil > 0.0:
+				out["presa"] = presa_facil
+		StatusEffects.Id.NERVIO_TOCADO:
+			for k in estado_stat_mult:
+				out["m_" + str(k)] = float(estado_stat_mult[k])
+			if debil_quita_critico > 0.0:
+				out["temblor"] = debil_quita_critico
 	return out
 
 func es_preparacion() -> bool:
@@ -775,6 +799,9 @@ const PRESA_TOPE := 0.20
 # como StatusApplication.mult; prob = la probabilidad base). Los nodos los juntan con "add" (Mejoras mezcla diccionarios).
 @export var efectos_mult_de: Dictionary = {}
 @export var efectos_prob_de: Dictionary = {}
+# (26/11) LA FUERZA DE CADA STAT de su estado con nombre propio que junta varios (Nervio tocado: {"atk_mult": 0.65} = Nervio
+# del brazo). Va a Instance.extras como "m_<stat>".
+@export var estado_stat_mult: Dictionary = {}
 # --- COMPARTIDAS DEL ESTOQUE (25/11: Fintas, Danza de acero, Paso ligero...) ---
 # BUSCAR EL HUECO / COMPAS: cada golpe pega esto MAS que el anterior (0,1: el 2o +10 %, el 3o +20 %...).
 @export var golpe_creciente: float = 0.0
@@ -1227,13 +1254,13 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			return ("Si no golpea a nadie, te devuelve un %s de tu energía máxima." % _pct_entero(energia_sin_golpe)) \
 				if energia_sin_golpe > 0.0 else ""
 		"debil_quita_critico":
-			return ("El Débil que causa también le quita %d puntos de probabilidad de crítico." % roundi(debil_quita_critico * 100.0)) 				if debil_quita_critico > 0.0 else ""
+			return ("El Nervio tocado que causa también le quita %d puntos de probabilidad de crítico." % roundi(debil_quita_critico * 100.0)) 				if debil_quita_critico > 0.0 else ""
 		"enraiza_si_lento":
-			return ("Si el enemigo queda Lento, probabilidad base del %s de dejarlo Enraizado 1 turno." % _pct_entero(enraiza_si_lento)) 				if enraiza_si_lento > 0.0 else ""
+			return ("Si el enemigo queda %s, probabilidad base del %s de dejarlo Enraizado 1 turno." % [_nombre_estado_principal(), _pct_entero(enraiza_si_lento)] ) 				if enraiza_si_lento > 0.0 else ""
 		"salto_cadena":
 			return ("Salta al enemigo más cercano al primero, con el %s del daño y de la probabilidad de sus estados." 				% _pct_entero(salto_cadena)) if salto_cadena > 0.0 else ""
 		"extra_si_tocado":
-			return ("Hace un %s más de daño a quien ya esté Débil o Lento." % _pct_entero(extra_si_tocado)) 				if extra_si_tocado > 0.0 else ""
+			return ("Hace un %s más de daño a quien ya tenga el Nervio tocado." % _pct_entero(extra_si_tocado)) 				if extra_si_tocado > 0.0 else ""
 		"extra_costado":
 			return ("Si golpea de lado o por la espalda, hace un %s más de daño." % _pct_entero(extra_costado)) \
 				if extra_costado > 0.0 else ""
@@ -1251,6 +1278,14 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 				if guardia_si_no_golpea else ""
 		"vuelve":
 			return "Tras el paso y la estocada, vuelves a donde estabas." if vuelve else ""
+		"estado_stat_mult":
+			var partes_s: Array = []
+			for k in estado_stat_mult:
+				var nom_s: String = {"atk_mult": "Ataque", "spd_mult": "Velocidad", "def_mult": "Defensa"}.get(str(k), str(k))
+				var de_antes: float = float(antes.estado_stat_mult.get(k, _stat_base_del_estado(str(k))))
+				partes_s.append("%s %+d %% → %+d %%" % [nom_s, roundi((de_antes - 1.0) * 100.0),
+					roundi((float(estado_stat_mult[k]) - 1.0) * 100.0)])
+			return ("%s: %s." % [_nombre_estado_principal(), ", ".join(partes_s)]) if not partes_s.is_empty() else ""
 		"efectos_mult_de":
 			var fuerzas: Array = []
 			for a in efectos:
@@ -1406,10 +1441,10 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			return "Al señalado se le quita el sigilo y, mientras le dure el Hueco señalado, no le valen las esquivas de más (guardias, Esquivo)." \
 				if marca_orden else ""
 		"herida_cura_duele":
-			return ("Mientras tenga la Herida profunda que causa, cada cura que reciba le hace un %s de daño en vez de curarle." \
+			return ("Mientras esté Desjarretado, cada cura que reciba le hace un %s de daño en vez de curarle." \
 				% _pct_entero(herida_cura_duele)) if herida_cura_duele > 0.0 else ""
 		"presa_facil":
-			return ("Por cada enemigo que deja Lento, todos los tuyos tienen %d puntos más de crítico contra los Lentos (hasta %d)." % [
+			return ("Por cada enemigo que deja Desjarretado, todos los tuyos tienen %d puntos más de crítico contra los Desjarretados (hasta %d)." % [
 				roundi(presa_facil * 100.0), roundi(PRESA_TOPE * 100.0)]) if presa_facil > 0.0 else ""
 		"carga_peso_max":
 			return ("Sus golpes de arma infligen hasta un %s más según lo que corras antes de chocar (con la carrera entera, todo)." \

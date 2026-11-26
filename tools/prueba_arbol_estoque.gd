@@ -283,13 +283,16 @@ func _punzada() -> void:
 			yo = await _turno()
 			await _colocar(yo, [12.0, 14.0, 90.0], [0.0, 34.0, 0.0])
 		_lanzar(cad, punta)
-		deb = _estado(es[0], StatusEffects.Id.DEBIL)
+		deb = _estado(es[0], StatusEffects.Id.NERVIO_TOCADO)
 		if deb != null:
 			break
-	print("    %s: Debil %s (inmune %s, prob %.2f), critico de estados %.2f" % [es[0].nombre, deb != null,
-		es[0].es_inmune(StatusEffects.Id.DEBIL), StatusEffects.prob_final(cad.prob_de_efecto(cad.efectos[0]) * 10.0, yo, es[0],
-		StatusEffects.Id.DEBIL), es[0].status_crit_flat()])
-	_ver(deb != null and is_equal_approx(deb.mult_override, 0.65), "Nervio del brazo: su Debil al x0,65")
+	print("    %s: Nervio tocado %s (inmune %s, prob %.2f), critico de estados %.2f" % [es[0].nombre, deb != null,
+		es[0].es_inmune(StatusEffects.Id.NERVIO_TOCADO), StatusEffects.prob_final(cad.prob_de_efecto(cad.efectos[0]) * 10.0, yo,
+		es[0], StatusEffects.Id.NERVIO_TOCADO), es[0].status_crit_flat()])
+	if deb != null:
+		print(deb.resumen(es[0]))
+	_ver(deb != null and is_equal_approx(deb.atk_mult(), 0.65) and is_equal_approx(deb.spd_mult(), 0.75),
+		"Nervio del brazo: su Nervio tocado con el ataque al x0,65 (y la velocidad, la de serie)")
 	_ver(deb != null and is_equal_approx(es[0].status_crit_flat(), -0.1), "Temblor: -10 puntos de critico")
 
 	# CLAVADO: con Lento puesto, Enraizado
@@ -301,12 +304,12 @@ func _punzada() -> void:
 		var cla: AbilityData = _montar("punzada_al_nervio", ["nervio_pierna", "clavado"])
 		cla.infalible = true
 		cla.enraiza_si_lento = 10.0
-		es[0].apply_status(StatusEffects.Id.LENTO, 3)
+		es[0].apply_status(StatusEffects.Id.NERVIO_TOCADO, 3)
 		_lanzar(cla, t.pies_de(es[0]) + lado * 20.0)
 		enr = _estado(es[0], StatusEffects.Id.ENRAIZADO)
 		if enr != null:
 			break
-	_ver(enr != null, "Clavado: Lento -> Enraizado")
+	_ver(enr != null, "Clavado: Nervio tocado -> Enraizado")
 
 	# SOBRE LO TOCADO (+30 % al Debil): en UNA estocada que atraviesa, el 1o sin Debil y el 2o con el (mismo golpe, misma
 	# tirada de quien la lanza; los dos enemigos son del mismo tipo)
@@ -316,7 +319,7 @@ func _punzada() -> void:
 	sob.infalible = true
 	sob.crit_extra = -5.0
 	sob.efectos = []
-	es[1].apply_status(StatusEffects.Id.DEBIL, 3)
+	es[1].apply_status(StatusEffects.Id.NERVIO_TOCADO, 3)
 	var h0: Array = [es[0].current_hp, es[1].current_hp]
 	_lanzar(sob, t.pies_de(es[1]) + lado * 20.0)
 	var d0: float = float(h0[0]) - es[0].current_hp
