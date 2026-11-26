@@ -671,7 +671,7 @@ func test_avance_cubierto_numeros() -> void:
 
 
 # QUE ESCUDO VALE (26/11, el jefe): el Avance cubierto solo con rodela; En guardia con la mano libre o con rodela, y con
-# rodela se come la Postura de rodela. La Guardia rota sigue con cualquiera.
+# rodela se come la Postura de rodela. La Guardia rota (26/11, el jefe), solo con el MEDIANO.
 func test_estoque_y_escudos() -> void:
 	var p: PersonajeData = Game.lider()
 	var main_antes = p.equipped_main
@@ -693,8 +693,11 @@ func test_estoque_y_escudos() -> void:
 	p.equipped_main = load("res://resources/weapons/espada_larga.tres")
 	p.equipped_off = load("res://resources/shields/escudo_pequeno.tres")
 	pool = Game.pool_habilidades(p)
-	cierto(pool.has(load("res://resources/abilities/guardia_rota.tres")), "la Guardia rota sigue con cualquier escudo")
+	cierto(not pool.has(load("res://resources/abilities/guardia_rota.tres")), "la Guardia rota NO sale con rodela")
 	cierto(pool.has(postura), "y sin estoque la Postura de rodela sale")
+	p.equipped_off = load("res://resources/shields/escudo_normal.tres")
+	pool = Game.pool_habilidades(p)
+	cierto(pool.has(load("res://resources/abilities/guardia_rota.tres")), "con el escudo MEDIANO, si")
 	p.equipped_main = main_antes
 	p.equipped_off = off_antes
 
