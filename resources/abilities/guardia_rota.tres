@@ -31,4 +31,5 @@ efectos = [SubResource("SA_stun")]
 efectos_por_golpe = false
 bloqueo_turnos = 1
 requiere_escudo = true
+escudos_tamanos = [1]
 descripcion = "Técnica de espada y escudo: un tajo que le abre la guardia y, tras él, un golpe de escudo que lo aturde, y quedas en guardia. El primer golpe es del arma; el segundo, del escudo, pega con tu defensa. El remate del sword & board."

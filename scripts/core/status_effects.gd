@@ -34,6 +34,11 @@
 extends RefCounted
 class_name StatusEffects
 
+# EL SUELO (26/11, el jefe: "aunque tengas un total de -100 % de reduccion de ataque nunca llega a 0"): los estados se
+# ACUMULAN MULTIPLICANDO (cada uno sobre lo que dejo el anterior) y un stat NUNCA baja de este multiplo de lo que era. Vale
+# por estado (las cargas de uno se suman y podian pasar de -100 %) y para el total (Combatant.status_atk_mult...).
+const SUELO_STAT := 0.20
+
 # OJO: esto se amplia SOLO POR EL FINAL. Los .tres guardan `estado` como el ENTERO del enum, asi
 # que meter uno en medio renumera y corrompe todas las habilidades y hechizos que ya existen.
 enum Id { VENENO, SANGRADO, QUEMADURA, LENTO, DEBIL, VULNERABLE, FORTALEZA, ATURDIDO, RAYO, PEGAJOSO, REGENERACION, REGEN_MANA, MOJADO,
@@ -1038,7 +1043,7 @@ class Instance extends RefCounted:
 		var m: float = float(d.get(clave, 1.0))
 		if mult_override > 0.0 and d.has(clave):   # nivel propio (solo al stat que modifica)
 			m = mult_override
-		return 1.0 + (m - 1.0) * float(stacks) * escala
+		return maxf(1.0 + (m - 1.0) * float(stacks) * escala, SUELO_STAT)
 
 	# --- PLATOS ---
 	# MULTIPLICADOR DE UNA HABILIDAD BASE ("fuerza", "resistencia", "destreza", "agilidad", "magia").

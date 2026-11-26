@@ -2351,19 +2351,19 @@ func status_atk_mult() -> float:
 	var m: float = 1.0
 	for e in statuses:
 		m *= e.atk_mult()
-	return m
+	return maxf(m, StatusEffects.SUELO_STAT)   # nunca por debajo del suelo
 
 func status_def_mult() -> float:
 	var m: float = 1.0
 	for e in statuses:
 		m *= e.def_mult()
-	return m
+	return maxf(m, StatusEffects.SUELO_STAT)   # nunca por debajo del suelo
 
 func status_spd_mult() -> float:
 	var m: float = 1.0
 	for e in statuses:
 		m *= e.spd_mult()
-	return m
+	return maxf(m, StatusEffects.SUELO_STAT)   # nunca por debajo del suelo
 
 # DAÑO QUE RECIBE este combatiente. > 1.0 = le entra mas. Lo suben la Marca (que se la pone otro
 # para que TODO el grupo le pegue mas) y la Guardia de carne (que te la pones tu a sabiendas).
