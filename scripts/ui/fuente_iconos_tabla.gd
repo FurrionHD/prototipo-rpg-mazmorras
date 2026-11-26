@@ -118,4 +118,5 @@ const TABLA := {
 	"🌕": "luz_luna",
 	"🌒": "fases_luna",
 	"🌪": "furia_filo",
+	"🔍": "hueco_senalado",
 }

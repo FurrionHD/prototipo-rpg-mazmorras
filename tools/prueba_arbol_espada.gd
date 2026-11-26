@@ -271,7 +271,7 @@ func _senalar() -> void:
 	orden.efectos_prob_mult = 10.0
 	orden.infalible = true
 	_lanzar(orden, t.pies_de(es[0]))
-	_ver(es[0].has_status(StatusEffects.Id.MARCA) and not es[0].has_status(StatusEffects.Id.SIGILO),
+	_ver(es[0].has_status(StatusEffects.Id.HUECO_SENALADO) and not es[0].has_status(StatusEffects.Id.SIGILO),
 		"Orden de ataque: el marcado pierde el sigilo")
 	_ver(StatsMath.capas_validas(es[0]).is_empty() and not es[0].capas_esquiva().is_empty(),
 		"y no le valen sus capas de esquiva")
@@ -280,7 +280,14 @@ func _senalar() -> void:
 	var ap: AbilityData = _montar("senalar_el_hueco", ["marca_larga", "a_por_el", "sin_fallo", "caza"])
 	ap.efectos_prob_mult = 10.0
 	_lanzar(ap, t.pies_de(es[0]))
-	_ver(es[0].has_status(StatusEffects.Id.MARCA), "la Marca entra")
+	_ver(es[0].has_status(StatusEffects.Id.HUECO_SENALADO) and not es[0].has_status(StatusEffects.Id.MARCA),
+		"entra el Hueco señalado (y no la Marca generica)")
+	var hs = es[0].get_status(StatusEffects.Id.HUECO_SENALADO)
+	var ficha: String = hs.resumen(es[0]) if hs != null else ""
+	print(ficha)
+	_ver(ficha.contains("Hueco señalado") and ficha.contains("recuperan +3 %") and ficha.contains("vuelve a tener lista"),
+		"su ficha cuenta lo de sus nodos (A por el y Caza)")
+	_ver(hs != null and hs.autor == yo and not hs.extras.has("ojo"), "lleva quien lo puso, y solo los extras de su camino")
 	var otro: Combatant = null
 	for al in combat._aliados:
 		if al != yo:

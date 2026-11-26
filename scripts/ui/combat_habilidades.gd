@@ -1809,16 +1809,16 @@ func _tirar_efectos_habilidad(ab: AbilityData, objetivo: Combatant, fue_critico:
 				_pantalla._player.regen_energy(ab.energia_por_estado * _pantalla._player.max_energy)
 				out.append("%s recupera %d de energía" % [_pantalla._player.nombre,
 					roundi(ab.energia_por_estado * _pantalla._player.max_energy)])
-			# A POR EL / CAZA (Señalar el hueco): la Marca recuerda quien la puso y con que.
-			if al_enemigo and ab != null and int(a.estado) == StatusEffects.Id.MARCA:
-				if ab.marca_energia_aliados > 0.0:
-					d.set_meta(&"marca_energia", [_pantalla._player, ab.marca_energia_aliados])
-				if ab.recarga_si_cae_marcado:
-					d.set_meta(&"marca_caza", [_pantalla._player, ab])
-				if ab.marca_ojo_critico > 0.0:
-					d.set_meta(&"marca_ojo", [_pantalla._player, ab.marca_ojo_critico])
+			# (26/11) ESTADO CON NOMBRE PROPIO: lleva dentro quien lo puso, con que habilidad y lo de sus nodos (Instance.extras).
+			if ab != null and bool(StatusEffects.def(a.estado).get("con_extras", false)):
+				var inst_e = d.get_status(int(a.estado))
+				if inst_e != null:
+					inst_e.autor = _pantalla._player
+					inst_e.fuente = ab
+					inst_e.extras = ab.extras_de_estado(int(a.estado))
+			# ORDEN DE ATAQUE (Señalar el hueco): al señalado se le quita el sigilo.
+			if al_enemigo and ab != null and int(a.estado) == StatusEffects.Id.HUECO_SENALADO:
 				if ab.marca_orden:
-					d.set_meta(&"marca_orden", true)
 					for sg in [StatusEffects.Id.SIGILO, StatusEffects.Id.EN_SOMBRAS]:
 						if d.has_status(sg):
 							d.quitar_estado(sg)

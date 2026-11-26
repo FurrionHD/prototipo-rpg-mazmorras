@@ -255,14 +255,13 @@ static func max_mp_jugador(ab: Abilities, base_mp: float) -> float:
 const ESCUDO_DEF_A_ATAQUE := 0.7
 
 
-# (26/11, espada corta) LOS CRITICOS DE MAS por lo que lleva puesto el defensor: OJO DE DUELISTA (quien le marco, contra su
-# marcado) y PRESA FACIL (todos contra los Lentos de un Corte de tendones con el nodo, por cada uno de ellos que siga Lento).
+# (26/11, espada corta) LOS CRITICOS DE MAS por lo que lleva puesto el defensor: OJO DE DUELISTA (quien le señalo, contra su
+# Hueco señalado) y PRESA FACIL (todos contra los Lentos de un Corte de tendones con el nodo, por cada uno de ellos que siga Lento).
 static func critico_espada(attacker: Combatant, defender: Combatant) -> float:
 	var extra: float = 0.0
-	if defender.has_meta(&"marca_ojo") and defender.has_status(StatusEffects.Id.MARCA):
-		var mo: Array = defender.get_meta(&"marca_ojo")
-		if mo.size() == 2 and mo[0] == attacker:
-			extra += float(mo[1])
+	var hueco = defender.get_status(StatusEffects.Id.HUECO_SENALADO)
+	if hueco != null and hueco.autor == attacker:
+		extra += float(hueco.extra("ojo"))
 	if defender.has_meta(&"presa_facil") and defender.has_status(StatusEffects.Id.LENTO):
 		var pf: Array = defender.get_meta(&"presa_facil")
 		if pf.size() == 2:
@@ -274,7 +273,8 @@ static func critico_espada(attacker: Combatant, defender: Combatant) -> float:
 
 # ORDEN DE ATAQUE: al marcado con el nodo no le valen las capas de esquiva.
 static func capas_validas(defender: Combatant) -> Array:
-	if defender.has_meta(&"marca_orden") and defender.has_status(StatusEffects.Id.MARCA):
+	var hueco = defender.get_status(StatusEffects.Id.HUECO_SENALADO)
+	if hueco != null and bool(hueco.extra("orden", false)):
 		return []
 	return defender.capas_esquiva()
 

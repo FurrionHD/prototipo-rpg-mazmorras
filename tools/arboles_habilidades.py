@@ -670,17 +670,18 @@ ARBOLES["cambio_de_ritmo"] = [
 
 # SEÑALAR EL HUECO: de serie a UNO, 2 cortes de 80 %, Marca 85 % 3 t, 42 EN, enfr 5. Arriba Marca mas FUERTE (y pegarle tu),
 # abajo mas LARGA (y que el grupo vaya a por el).
+HUECO_SENALADO = 81   # (26/11) el estado con nombre propio de Señalar el hueco (antes, la Marca generica)
 NV3_SENALAR = ["sobre_marcado", "ojo_duelista", "a_por_el", "orden_ataque"]
 ARBOLES["senalar_el_hueco"] = [
     ("marca_honda", 2, [], ["marca_larga"], "Marca honda",
      "No señala un hueco: señala EL hueco.",
-     {"efectos_mult_de": ("add", {MARCA: 1.40}), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"efectos_mult_de": ("add", {HUECO_SENALADO: 1.40}), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
     ("marca_larga", 2, [], ["marca_honda"], "Marca larga",
      "Una marca así no se borra en un momento.",
      {"efectos_turnos_enemigo": ("set", 2), "cooldown": ("add", 1), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
     ("sobre_marcado", 3, ["marca_honda"], ["ojo_duelista"], "Sobre lo marcado",
      "Al que ya está señalado, se le corta sin dudar.",
-     {"extra_si_estado": ("set", MARCA), "extra_si_estado_mult": ("set", 0.3), "potencia": (P, 0.375), "potencia_coste": (P, 1.0)}),
+     {"extra_si_estado": ("set", HUECO_SENALADO), "extra_si_estado_mult": ("set", 0.3), "potencia": (P, 0.375), "potencia_coste": (P, 1.0)}),
     ("ojo_duelista", 3, ["marca_honda"], ["sobre_marcado"], "Ojo de duelista",
      "Ya sabes por dónde entra: ahora entra mejor.",
      {"marca_ojo_critico": ("set", 0.15), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),

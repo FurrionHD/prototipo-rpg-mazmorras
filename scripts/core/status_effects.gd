@@ -71,7 +71,8 @@ enum Id { VENENO, SANGRADO, QUEMADURA, LENTO, DEBIL, VULNERABLE, FORTALEZA, ATUR
 	GUARDIA_LEIDA,
 	ESQUIVO,
 	AL_ACECHO,
-	FURIA_FILO }
+	FURIA_FILO,
+	HUECO_SENALADO }
 
 # Veneno: base de daño (nivel 1) + tope global de stacks. Cada stack DUPLICA el daño
 # (base x 2^(stacks-1)); las habilidades/enemigos capan a que stack llegan. PROVISIONAL.
@@ -817,6 +818,14 @@ static var _defs: Dictionary = {
 		"turns": 2, "stack_mode": "merge", "max_stacks": 4, "atk_mult": 1.05,
 		"descripcion": "Cuantos más tiene delante, más rápido va el filo.",
 	},
+	# (26/11, el jefe: ESTADOS CON NOMBRE PROPIO, como el "Bait" de HSR) HUECO SEÑALADO, el de Señalar el hueco (espada corta):
+	# sustituye a la Marca generica + las notas sueltas que le colgaban los nodos. Lo de los nodos va DENTRO de la instancia
+	# (Instance.extras, con_extras) y sale en su ficha (texto_extras). Cuenta como SI MISMO, no como Marca.
+	Id.HUECO_SENALADO: {
+		"id": Id.HUECO_SENALADO, "nombre": "Hueco señalado", "icono": "🔍", "color": Color(0.95, 0.5, 0.3),
+		"turns": 3, "dmg_taken_mult": 1.25, "debuff": true, "con_extras": true,
+		"descripcion": "Le has enseñado a todos por dónde entra.",
+	},
 
 	# EL SET CONCENTRACION (12/11, el de la Polilla insomne): cada frase bien recitada le pone una carga (hasta el tope del
 	# set) y fallar una se las quita todas (CombatMagia). Cada carga, + el daño magico que diga el set (mult_override). Dura
@@ -979,6 +988,15 @@ class Instance extends RefCounted:
 	# Los turnos siguen contando ademas de las cargas: son el tope de arriba para que un estado con
 	# cargas sin gastar no se quede puesto la pelea entera.
 	var usos: int = 0
+	# (26/11) LOS ESTADOS CON NOMBRE PROPIO (los "con_extras" del catalogo): lo que le añaden los nodos del arbol de la
+	# habilidad que lo puso (clave -> numero o bool; ver StatusEffects.EXTRAS), QUIEN lo puso y CON QUE habilidad. Los
+	# extras viajan (red, guardado) y salen en la ficha; autor y fuente son referencias de esta pelea y no viajan.
+	var extras: Dictionary = {}
+	var autor = null
+	var fuente = null
+
+	func extra(clave: String, defecto = 0.0):
+		return extras.get(clave, defecto)
 
 	func _init(def_: Dictionary, turns_: int, stacks_: int = 1) -> void:
 		d = def_
@@ -1175,6 +1193,7 @@ class Instance extends RefCounted:
 					lineas.append("%s %+d %%" % [e[1], pct_f])
 		if d.has("mochila_extra"):
 			lineas.append("Carga %+d" % roundi(flat_de("mochila_extra")))
+		lineas.append_array(StatusEffects.texto_extras(extras))
 		if is_stun():
 			lineas.append("No puede actuar.")
 		if bool(d.get("silencia", false)):
@@ -1248,9 +1267,37 @@ class Instance extends RefCounted:
 # es) sale del catalogo al rehidratar, asi que retocar el balance de un estado alcanza tambien a los
 # que la gente lleva puestos y no hay dos versiones del mismo veneno.
 static func dict_de_instancia(inst) -> Dictionary:
-	return {"id": inst.id(), "turns": inst.turns, "stacks": inst.stacks,
+	var out: Dictionary = {"id": inst.id(), "turns": inst.turns, "stacks": inst.stacks,
 		"magnitude": inst.magnitude, "mult": inst.mult_override, "escala": inst.escala,
 		"usos": inst.usos}
+	if not inst.extras.is_empty():
+		out["extras"] = inst.extras.duplicate()
+	return out
+
+
+# LO QUE AÑADEN LOS NODOS a un estado con nombre propio (Instance.extras), con su frase para la ficha. Los numeros, en
+# fraccion (0,15 = 15 %); los bool, true. Una clave nueva = una linea aqui y quien la lea en el motor.
+const EXTRAS := {
+	"ojo": "Quien lo señaló: %s de probabilidad de crítico contra él.",
+	"energia": "Los compañeros de quien lo señaló recuperan %s de su energía máxima cada vez que le golpean.",
+	"orden": "No puede esconderse: pierde el sigilo y no le valen sus esquivas de más.",
+	"caza": "Si cae, quien lo señaló vuelve a tener lista la habilidad.",
+}
+
+
+static func texto_extras(extras: Dictionary) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for clave in EXTRAS:
+		if not extras.has(clave):
+			continue
+		var v = extras[clave]
+		var f: String = EXTRAS[clave]
+		if v is bool:
+			if v:
+				out.append(f)
+		elif float(v) != 0.0:
+			out.append(f % ("+%d %%" % roundi(float(v) * 100.0)) if f.contains("%s") else f)
+	return out
 
 
 # LOS ESTADOS QUE SALEN DE UNA PELEA, en dicts. Es la regla de QUE sobrevive a la pantalla de
@@ -1297,6 +1344,10 @@ static func aplicar_a(c, estados: Array) -> void:
 			# usado. Un dict de antes de que existieran no la trae y se queda en -1 = las del
 			# catalogo, que para el resto de estados es lo correcto.
 			float(d.get("escala", 1.0)), int(d.get("usos", -1)))
+		if d.has("extras"):
+			var inst = c.get_status(int(d.get("id", -1)))
+			if inst != null:
+				inst.extras = (d["extras"] as Dictionary).duplicate()
 
 
 # null si el id ya no existe en el catalogo (un estado retirado entre versiones: mejor perderlo que

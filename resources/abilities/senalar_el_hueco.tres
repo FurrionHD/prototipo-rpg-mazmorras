@@ -6,7 +6,7 @@
 
 [sub_resource type="Resource" id="SA_0"]
 script = ExtResource("2")
-estado = 15
+estado = 81
 prob = 0.85
 turns = 3
 
@@ -20,7 +20,7 @@ excluye = Array[StringName]([&"marca_larga"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"efectos_mult_de": ["add", {15: 1.4}], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"efectos_mult_de": ["add", {81: 1.4}], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_sen_marca_larga"]
 script = ExtResource("nodo_mejora")
@@ -44,7 +44,7 @@ excluye = Array[StringName]([&"ojo_duelista"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"extra_si_estado": ["set", 15], "extra_si_estado_mult": ["set", 0.3], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"extra_si_estado": ["set", 81], "extra_si_estado_mult": ["set", 0.3], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_sen_ojo_duelista"]
 script = ExtResource("nodo_mejora")

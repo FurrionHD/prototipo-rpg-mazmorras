@@ -36,7 +36,7 @@ const DEV_ESTADOS_CATS: Array = [
 		StatusEffects.Id.GUARDIA_CARNE, StatusEffects.Id.ESCOLTA, StatusEffects.Id.OPORTUNISTA,
 	]],
 	["Debuffs", [
-		StatusEffects.Id.DEBIL, StatusEffects.Id.VULNERABLE, StatusEffects.Id.MARCA,
+		StatusEffects.Id.DEBIL, StatusEffects.Id.VULNERABLE, StatusEffects.Id.MARCA, StatusEffects.Id.HUECO_SENALADO,
 		StatusEffects.Id.CORROSION, StatusEffects.Id.HERIDA_PROFUNDA, StatusEffects.Id.SILENCIO,
 	]],
 	["Debuffs de movimiento", [

@@ -416,7 +416,11 @@ ICONOS = [
     ("furia_filo", "Furia de filo", (0.85, 0.85, 0.95), (
         "....oooo....", "..oowwlloo..", ".olw....loo.", ".ow..oo..lo.", "ol..owlo..lo", "ol.olwmlo.lo",
         "ol.olmmlo.lo", "ol..olmo..lo", ".ol..oo..mo.", ".oom....moo.", "..oommmmoo..", "....oooo...."),
-        {}),
+        {}),    # (26/11, el jefe eligio la C) HUECO SEÑALADO: la diana de la Marca con una grieta que la cruza.
+    ("hueco_senalado", "Hueco señalado", (0.95, 0.5, 0.3), (
+        "....olmo....", "..ooolmooo..", ".obloooommo.", ".olb....omo.", "olo.b....omo", "oll..ba..mmo",
+        "oll..ab..mmo", "olo....b.omo", ".olo....bmo.", ".olloooombo.", "..ooolmooo..", "....olmo...."),
+        {'a': (255, 240, 200), 'b': (20, 12, 10)}),
 ]
 
 
@@ -590,6 +594,7 @@ EMOJI = {
     "🧫": "costra_sangre", "🫦": "sed_mana", "🏮": "a_oscuras", "🌘": "bebe_luz", "🍇": "racimo",
     "🐺": "paciencia", "🌙": "marca_luna", "🌗": "fases_luna", "🌕": "luz_luna", "🌒": "fases_luna",
     "🌪": "furia_filo",   # (26/11, espada corta: Doble tajo)
+    "🔍": "hueco_senalado",   # (26/11, Señalar el hueco: estado con nombre propio)
 }
 
 

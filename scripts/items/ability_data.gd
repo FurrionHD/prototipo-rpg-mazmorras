@@ -381,6 +381,22 @@ enum AreaModo { NINGUNO, SPLASH, BARRIDO }
 
 # PREPARACION (03/10, su decision): Cargar (y Untar) NO acaban el turno. Despues de una solo te deja la OTRA
 # preparacion, el basico, Defender o Pasar: nada de habilidades, magia ni objetos (ver combat._preps_turno).
+# (26/11) LO QUE ESTA HABILIDAD LE METE DENTRO a su estado con nombre propio (StatusEffects "con_extras"): los numeros de sus
+# nodos, en las claves de StatusEffects.EXTRAS. {} si el estado no es suyo o no lleva nada de mas.
+func extras_de_estado(id_estado: int) -> Dictionary:
+	var out: Dictionary = {}
+	match id_estado:
+		StatusEffects.Id.HUECO_SENALADO:
+			if marca_ojo_critico > 0.0:
+				out["ojo"] = marca_ojo_critico
+			if marca_energia_aliados > 0.0:
+				out["energia"] = marca_energia_aliados
+			if marca_orden:
+				out["orden"] = true
+			if recarga_si_cae_marcado:
+				out["caza"] = true
+	return out
+
 func es_preparacion() -> bool:
 	return cargar_municion > 0 or untar
 
@@ -1365,10 +1381,10 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			return "Al usarla, ganas %s durante %d turno%s." % [str(StatusEffects.def(estado_propio).get("nombre", "?")),
 				estado_propio_turnos, "" if estado_propio_turnos == 1 else "s"]
 		"marca_energia_aliados":
-			return ("Mientras le dure la Marca, cada golpe que le dé uno de tus compañeros le devuelve un %s de su energía máxima." \
+			return ("Mientras le dure el Hueco señalado, cada golpe que le dé uno de tus compañeros le devuelve un %s de su energía máxima." \
 				% _pct_entero(marca_energia_aliados)) if marca_energia_aliados > 0.0 else ""
 		"recarga_si_cae_marcado":
-			return "Si cae el enemigo al que marcó, vuelve a estar lista al instante." if recarga_si_cae_marcado else ""
+			return "Si cae el enemigo al que señaló, vuelve a estar lista al instante." if recarga_si_cae_marcado else ""
 		"alcance_extra":
 			return ("Llega %s más lejos sin que te muevas." % casillas_txt(alcance_extra)) if alcance_extra > 0.0 else ""
 		"retrasa_si_estado":
@@ -1384,10 +1400,10 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 		"golpe_si_mata_ultimo":
 			return "Si el último golpe derriba a su objetivo, da otro al enemigo más cercano a su alcance." if golpe_si_mata_ultimo else ""
 		"marca_ojo_critico":
-			return ("Mientras le dure la Marca, tu probabilidad de crítico contra el marcado sube %d puntos." \
+			return ("Mientras le dure el Hueco señalado, tu probabilidad de crítico contra él sube %d puntos." \
 				% roundi(marca_ojo_critico * 100.0)) if marca_ojo_critico > 0.0 else ""
 		"marca_orden":
-			return "Al marcado se le quita el sigilo y, mientras le dure la Marca, no le valen las esquivas de más (guardias, Esquivo)." \
+			return "Al señalado se le quita el sigilo y, mientras le dure el Hueco señalado, no le valen las esquivas de más (guardias, Esquivo)." \
 				if marca_orden else ""
 		"herida_cura_duele":
 			return ("Mientras tenga la Herida profunda que causa, cada cura que reciba le hace un %s de daño en vez de curarle." \

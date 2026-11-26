@@ -1224,13 +1224,13 @@ func escudo_carne(obj: Combatant, dmg: float, quien: Combatant, estilo: int) -> 
 # (26/11, espada corta) CAZA (Señalar el hueco): cae el marcado (lo tumbe quien lo tumbe) y la habilidad de quien le marco
 # vuelve a estar lista.
 func _caza_del_marcado(muerto: Combatant) -> void:
-	if muerto == null or not muerto.has_meta(&"marca_caza") or not muerto.has_status(StatusEffects.Id.MARCA):
+	if muerto == null:
 		return
-	var mc: Array = muerto.get_meta(&"marca_caza")
-	if mc.size() != 2 or not (mc[0] is Combatant) or not (mc[0] as Combatant).is_alive():
+	var h = muerto.get_status(StatusEffects.Id.HUECO_SENALADO)
+	if h == null or not bool(h.extra("caza", false)) or not (h.autor is Combatant) or not (h.autor as Combatant).is_alive() 			or not (h.fuente is AbilityData):
 		return
-	(mc[0] as Combatant).ability_cooldowns.erase(mc[1])
-	_log_extra("%s puede volver a señalar: %s está lista" % [(mc[0] as Combatant).nombre, (mc[1] as AbilityData).nombre])
+	(h.autor as Combatant).ability_cooldowns.erase(h.fuente)
+	_log_extra("%s puede volver a señalar: %s está lista" % [(h.autor as Combatant).nombre, (h.fuente as AbilityData).nombre])
 
 
 func _furia_rey(muerto: Combatant) -> void:
@@ -1317,12 +1317,11 @@ func _aplicar_pasivas(result: Dictionary, atacante: Combatant, defensor: Combata
 		result["evaded"] = true
 		_log_extra("%s está en el aire: no le llega" % _etq(defensor))
 		return
-	# (26/11, espada corta) A POR EL: al marcado con el nodo, el compañero que le pega recupera energia.
-	if defensor != null and atacante != null and defensor.has_meta(&"marca_energia") \
-			and defensor.has_status(StatusEffects.Id.MARCA) and _aliados.has(atacante):
-		var me: Array = defensor.get_meta(&"marca_energia")
-		if me.size() == 2 and me[0] != atacante:
-			atacante.regen_energy(float(me[1]) * atacante.max_energy)
+	# (26/11, espada corta) A POR EL: al del Hueco señalado con el nodo, el compañero que le pega recupera energia.
+	if defensor != null and atacante != null and _aliados.has(atacante):
+		var h = defensor.get_status(StatusEffects.Id.HUECO_SENALADO)
+		if h != null and h.autor != atacante and float(h.extra("energia")) > 0.0:
+			atacante.regen_energy(float(h.extra("energia")) * atacante.max_energy)
 	var m: float = _mult_pasivas(atacante, defensor)
 	if m == 1.0:
 		return

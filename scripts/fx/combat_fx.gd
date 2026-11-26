@@ -1025,7 +1025,7 @@ const FAMILIAS: Array = [
 	# TE HAN SEÑALADO: una diana en el centro de la tarjeta que late. Va dibujada y no con
 	# particulas porque es un MARCADOR -- tiene que estar siempre en el mismo sitio y con la misma
 	# pinta, o deja de servir para encontrar de un vistazo a quien has marcado.
-	["marca", "diana", [StatusEffects.Id.MARCA]],
+	["marca", "diana", [StatusEffects.Id.MARCA, StatusEffects.Id.HUECO_SENALADO]],
 	# TE TIENEN AGARRADO POR LOS PIES: raices que suben del borde de abajo y no se sueltan. Va en su
 	# propia familia y no en "control" porque el Enraizado NO te quita el turno -- te quita media
 	# baraja -, y las estrellitas sobre la cabeza dirian justo lo que no es.
