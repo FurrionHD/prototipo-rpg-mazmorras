@@ -181,7 +181,7 @@ ARBOLES = {
         # Nv5: desde cualquiera de los dos
         ("sombra_larga", 5, ["desvio"], ["recarga"], "Sombra larga",
          "Te cuesta más salir que entrar.",
-         {"efectos_turnos_extra": ("set", 1), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+         {"efectos_turnos_extra": ("set", 1), "cooldown": ("add", 1), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
         ("recarga", 5, ["pies_niebla"], ["sombra_larga"], "Recarga en las sombras",
          "Mientras nadie te ve, recuperas el aliento.",
          {"sigilo_energia": ("set", 0.08), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
@@ -191,7 +191,7 @@ ARBOLES = {
     "oportunista": [
         ("mas_huecos", 2, [], ["entrar_fondo"], "Más huecos",
          "Cada vez ves más sitios por donde colarte.",
-         {"oport_usos": ("set", 7), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
+         {"oport_usos": ("set", 8), "cooldown": ("add", 1), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
         ("entrar_fondo", 2, [], ["mas_huecos"], "Entrar a fondo",
          "Entras menos veces, pero cuando entras no vuelves con las manos vacías.",
          {"oport_usos": ("set", 4), "oport_seguimiento": ("set", 1.0), "potencia": (P, 1.0), "potencia_coste": (P, 1.0)}),
@@ -229,7 +229,7 @@ ARBOLES = {
          {"imbue_prob": ("set", 0.85), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
         ("mas_usos", 2, [], ["agarra_mejor"], "Más usos",
          "Más frasco en el filo, para más golpes.",
-         {"imbue_usos": ("set", 7), "potencia": (P, 0.125), "potencia_coste": (P, 1.0)}),
+         {"imbue_usos": ("set", 8), "cooldown": ("add", 1), "potencia": (P, 0.125), "potencia_coste": (P, 1.0)}),
         ("dosis_cargadas", 3, ["agarra_mejor"], ["veneno_fuerte"], "Dosis cargadas",
          "Cada corte deja más veneno dentro.",
          {"imbue_peldano": ("set", 1), "potencia": (P, 0.125), "potencia_coste": (P, 1.0)}),
@@ -257,6 +257,8 @@ ARBOLES = {
     ],
 }
 
+# (26/11, el jefe) LO QUE ALARGA PAGA: los nodos que alargan un estado/postura llevan +1 de espera (Sombra larga, Herida que
+# se abre, Marca larga, Llegar cubierto, Guardia que no cae), y Mas usos / Mas huecos suben a 8 con +1 de espera.
 # ============================================================
 #  EL ESTOQUE (25/11)
 # ============================================================
@@ -293,7 +295,7 @@ ARBOLES["estocada_penetrante"] = [
     # Nv4: desde cualquiera de los cuatro, una de TRES
     ("herida_se_abre", 4, ["empunadura", "ensartar"], ["desequilibrio", "grieta"], "Herida que se abre",
      "El agujero no se cierra solo.",
-     {"efectos_prob_mult": ("set", 2.0), "efectos_turnos_enemigo": ("set", 2),
+     {"efectos_prob_mult": ("set", 2.0), "efectos_turnos_enemigo": ("set", 2), "cooldown": ("add", 1), 
       "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
     ("desequilibrio", 4, ["corazon", "empunadura"], ["herida_se_abre", "grieta"], "Desequilibrio",
      "Cuando entra bien, el otro tarda en recomponerse.",
@@ -436,7 +438,7 @@ ARBOLES["en_guardia"] = [
      {"evasion_bonus": ("set", capa_guardia(4)), "guardia_paciencia": ("set", True), "potencia_coste": (P, 1.0)}),
     ("guardia_no_cae", 5, ["respiro", "paciencia_g"], [], "Guardia que no cae",
      "Bajas la punta, pero el cuerpo todavía no se ha enterado.",
-     {"evasion_bonus": ("set", capa_guardia(5)), "guardia_no_cae": ("set", True), "potencia_coste": (P, 1.0)}),
+     {"evasion_bonus": ("set", capa_guardia(5)), "guardia_no_cae": ("set", True), "cooldown": ("add", 1), "potencia_coste": (P, 1.0)}),
 ]
 
 
@@ -558,7 +560,7 @@ ARBOLES["avance_cubierto"] = [
      {"escudo_contra_extra": ("set", 0.35), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
     ("llegar_cubierto", 5, ["doble_estocada", "escudo_devuelve"], [], "Llegar cubierto",
      "Entras, pinchas, y la rodela no baja.",
-     {"guardia_turnos_extra": ("set", 1), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"guardia_turnos_extra": ("set", 1), "cooldown": ("add", 1), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
 ]
 
 
@@ -675,7 +677,7 @@ ARBOLES["senalar_el_hueco"] = [
      {"efectos_mult_de": ("add", {MARCA: 1.40}), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
     ("marca_larga", 2, [], ["marca_honda"], "Marca larga",
      "Una marca así no se borra en un momento.",
-     {"efectos_turnos_enemigo": ("set", 2), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"efectos_turnos_enemigo": ("set", 2), "cooldown": ("add", 1), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
     ("sobre_marcado", 3, ["marca_honda"], ["ojo_duelista"], "Sobre lo marcado",
      "Al que ya está señalado, se le corta sin dudar.",
      {"extra_si_estado": ("set", MARCA), "extra_si_estado_mult": ("set", 0.3), "potencia": (P, 0.375), "potencia_coste": (P, 1.0)}),

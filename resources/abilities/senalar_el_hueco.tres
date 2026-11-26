@@ -32,7 +32,7 @@ excluye = Array[StringName]([&"marca_honda"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"efectos_turnos_enemigo": ["set", 2], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"efectos_turnos_enemigo": ["set", 2], "cooldown": ["add", 1], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_sen_sobre_marcado"]
 script = ExtResource("nodo_mejora")

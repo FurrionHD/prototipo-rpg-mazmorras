@@ -22,7 +22,7 @@ excluye = Array[StringName]([&"entrar_fondo"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"oport_usos": ["set", 7], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"oport_usos": ["set", 8], "cooldown": ["add", 1], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_opo_entrar_fondo"]
 script = ExtResource("nodo_mejora")
