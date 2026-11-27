@@ -555,6 +555,16 @@ ICONOS_UI = [
     ("listo", "Listo", (0.85, 0.85, 0.9), (
         "............", "...oo.......", "...owo......", "...owlo.....", "...olllo....", "...ollllo...",
         "...olllmo...", "...ollmo....", "...olmo.....", "...omo......", "...oo.......", "............"), {}),
+    # (27/11, el jefe: "en el maestro, algun indicador antes de comprar de que hace falta escudo mediano") LO QUE PIDE UNA
+    # TECNICA EN LA OTRA MANO: escudo mediano, rodela o la mano libre (a dos manos). AbilityData.iconos_requisito.
+    ("req_escudo_mediano", "Pide escudo mediano", (0.6, 0.75, 0.95), ESCUDO, {'a': (90, 110, 160)}),
+    ("req_rodela", "Pide rodela", (0.85, 0.7, 0.45), (
+        "....oooo....", "..oollllo...", ".ollwllllo..", ".olwlllllo..", "olllllllllo.", "olllaaalllo.",
+        "olllaaalllo.", "ollllllllmo.", ".olllllllmo.", ".ommllllmmo.", "..oommmmoo..", "....oooo...."),
+        {'a': (120, 90, 50)}),
+    ("req_mano_libre", "Pide la mano libre", (0.95, 0.8, 0.65), (
+        "....o.o.....", "...oloolo...", "...olollo.o.", "...ololloolo", "...olollollo", ".o.ollllllo.",
+        "olooolllllo.", "ollolllllmo.", ".ollllllmmo.", "..ollllmmo..", "...ollmmo...", "....oooo...."), {}),
 ]
 
 def girar(filas):
@@ -620,6 +630,7 @@ EMOJI = {
     "🐺": "paciencia", "🌙": "marca_luna", "🌗": "fases_luna", "🌕": "luz_luna", "🌒": "fases_luna",
     "🌪": "furia_filo",   # (26/11, espada corta: Doble tajo)
     "🔍": "hueco_senalado",   # (26/11, Señalar el hueco: estado con nombre propio)
+    "🔰": "req_escudo_mediano", "🥏": "req_rodela", "✋": "req_mano_libre",   # (27/11) requisitos en el maestro
     "🦵": "desjarretado",
     "🧠": "nervio_tocado",
     "🌁": "velo_humo",

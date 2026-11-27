@@ -1017,6 +1017,45 @@ enum Gesto { AUTO = -1, QUIETO, EN_SITIO, PASO, VIAJE, SALTO, ATRAVESAR }
 @export var sustituye: Array = []
 
 
+# (27/11, el jefe) LO QUE PIDE EN LA OTRA MANO, para enseñarlo ANTES de comprarla (el maestro): un icono por cada cosa que
+# vale (escudo mediano 🔰, rodela 🥏, grande o cualquiera 🛡, mano libre ✋), y la frase. "" si no pide nada.
+const ICONO_TAMANO := {0: "🥏", 1: "🔰", 2: "🛡"}
+const NOMBRE_TAMANO := {0: "una rodela", 1: "un escudo mediano", 2: "un escudo grande"}
+
+func iconos_requisito() -> String:
+	var out: String = "✋" if requiere_off_libre else ""
+	if requiere_escudo or requiere_off_libre:
+		if escudos_tamanos.is_empty():
+			out += "" if requiere_off_libre else "🛡"
+		else:
+			for t in escudos_tamanos:
+				out += String(ICONO_TAMANO.get(int(t), "🛡"))
+	return out
+
+
+func texto_requisito() -> String:
+	var escudos: Array = []
+	for t in escudos_tamanos:
+		escudos.append(String(NOMBRE_TAMANO.get(int(t), "un escudo")))
+	var de_escudo: String = " o ".join(escudos)
+	if requiere_off_libre:
+		return "Pide la otra mano libre (a dos manos)%s." % ("" if escudos.is_empty() else " o " + de_escudo)
+	if requiere_escudo:
+		return "Pide %s en la otra mano." % ("un escudo" if escudos.is_empty() else de_escudo)
+	return ""
+
+
+# ¿Sale con ESTO en la otra mano? La misma regla que Game.pool_habilidades (la mano libre = vacia o con varita).
+func vale_con_otra_mano(off) -> bool:
+	var libre: bool = off == null or off is WandData
+	var escudo_ok: bool = off is ShieldData and vale_con_escudo(off)
+	if requiere_escudo and not escudo_ok:
+		return false
+	if requiere_off_libre and not libre and not escudo_ok:
+		return false
+	return true
+
+
 # ¿Vale con este escudo? (para requiere_escudo / requiere_off_libre; ver escudos_tamanos)
 func vale_con_escudo(sh: ShieldData) -> bool:
 	if sh == null:
