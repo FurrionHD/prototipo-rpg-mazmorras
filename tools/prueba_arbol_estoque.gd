@@ -222,8 +222,8 @@ func _paso() -> void:
 	_ver(is_equal_approx(yo.descuento_hab, 0.2), "Encadenar: tu siguiente habilidad, -20 %")
 	var fin: AbilityData = load(HAB % "fintas")
 	_ver(yo.coste_hab(fin, 1) < fin.coste(1), "y la ficha de otra la cobra mas barata (%d -> %d)" % [fin.coste(1), yo.coste_hab(fin, 1)])
-	var pr = _estado(yo, StatusEffects.Id.PRESTEZA)
-	_ver(pr != null and is_equal_approx(pr.mult_override, 1.4), "Presteza mayor: +40 %")
+	var pr = _estado(yo, StatusEffects.Id.PIES_LIGEROS)
+	_ver(pr != null and is_equal_approx(pr.mult_override, 1.4), "Presteza mayor: sus Pies ligeros al +40 %")
 	var lej: Array = [0.0]   # (las lambdas copian las variables: un Array si se comparte)
 	await _esperar_a(func() -> bool:
 		lej[0] = maxf(float(lej[0]), t.cuerpo_de(yo).global_position.distance_to(sitio))
@@ -251,10 +251,10 @@ func _paso() -> void:
 	var pg: AbilityData = _montar("paso_ligero", ["paso_largo", "esquiva_paso", "presteza_mayor", "paso_guardia"])
 	_lanzar(pg, t.pies_de(yo) - lado * 60.0)
 	print("    en guardia %s, barra x%.2f, capa %.2f, presteza %s" % [yo.en_guardia, yo.guardia_spd_mult, yo.guardia_capa,
-		_estado(yo, StatusEffects.Id.PRESTEZA) != null])
+		_estado(yo, StatusEffects.Id.PIES_LIGEROS) != null])
 	_ver(yo.en_guardia and is_equal_approx(yo.guardia_spd_mult, 1.0) and yo.guardia_capa > 0.0,
 		"Paso de guardia: sin golpear, en guardia y sin frenar la barra")
-	_ver(_estado(yo, StatusEffects.Id.PRESTEZA) != null, "y sin quitarte la Presteza")
+	_ver(_estado(yo, StatusEffects.Id.PIES_LIGEROS) != null, "y sin quitarte los Pies ligeros")
 	_ver(_estado(yo, StatusEffects.Id.ESQUIVO) != null, "Esquiva en el paso: Esquivo")
 
 

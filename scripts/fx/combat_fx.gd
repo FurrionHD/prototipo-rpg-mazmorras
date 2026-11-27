@@ -1052,7 +1052,8 @@ const FAMILIAS: Array = [
 	]],
 	# VELOCIDAD: lineas de velocidad cruzando la tarjeta. Unos puntitos brillantes no dicen "vas
 	# mas rapido"; estas si, y sin tener que explicarlas.
-	["veloz", "estela", [StatusEffects.Id.PRESTEZA]],
+	["veloz", "estela", [StatusEffects.Id.PRESTEZA, StatusEffects.Id.PIES_LIGEROS, StatusEffects.Id.COMPAS,
+		StatusEffects.Id.A_CONTRATIEMPO]],
 	# TE TAPA: un velo de niebla sobre la tarjeta entera, sin una sola particula. El Sigilo se dice
 	# haciendo que cueste verte, no echandote puntitos grises encima.
 	["velo", "niebla", [StatusEffects.Id.SIGILO, StatusEffects.Id.VELO_HUMO]],

@@ -781,10 +781,28 @@ Solo tiene ojos para quien lo provocó: todo lo que haga irá contra ese persona
 	# POSTURA DE GUARDIA (estoque). Es un buff con duración —"hasta tu próxima acción"— que te frena
 	# mucho y te sube la esquiva, y hasta ahora solo se anunciaba UNA vez en el log y desaparecia de
 	# la vista. Igual que Defender y el agotamiento, aqui abajo.
+	# (26/11, el jefe: ESTADOS CON NOMBRE PROPIO) GUARDIA DE DUELO: la postura de En guardia con su nombre, y en su ficha lo que
+	# le dan los nodos de su arbol (las banderas guardia_* que pone CombatHabilidades.poner_guardia).
 	if c.en_guardia:
-		out.append(["🤺", "En guardia (postura de contraataque)\nVelocidad -%d %%; de los golpes que le alcanzan, esquiva además un %d %%; devuelve el golpe al esquivar.\nDura hasta su próxima acción."
-			% [roundi((1.0 - c.guardia_spd_mult) * 100.0), roundi(c.guardia_capa * 100.0)],
-			"🤺", Color(0.85, 0.8, 0.5)])
+		var lineas_g: PackedStringArray = ["%s (postura de contraataque)" % ("Postura de rodela" if c.guardia_contra_escudo
+			else "Guardia de duelo"),
+			"Velocidad -%d %%; de los golpes que le alcanzan, esquiva además un %d %%; devuelve el golpe al esquivar." % [
+				roundi((1.0 - c.guardia_spd_mult) * 100.0), roundi(c.guardia_capa * 100.0)]]
+		if c.guardia_todos_lados:
+			lineas_g.append("Cubre también los lados y la espalda.")
+		if c.guardia_contra_critico:
+			lineas_g.append("El golpe que devuelve siempre es crítico.")
+		if c.guardia_paso > 0.0:
+			lineas_g.append("Si el que falla no está a su alcance, da un paso de hasta %s hacia él para devolverlo." % \
+				AbilityData.casillas_txt(c.guardia_paso))
+		if c.guardia_respiro > 0.0:
+			lineas_g.append("Cada golpe que esquiva le devuelve un %d %% de su energía máxima." % roundi(c.guardia_respiro * 100.0))
+		if c.guardia_paciencia:
+			lineas_g.append("Cada golpe que esquiva le da una carga de Al acecho.")
+		if c.guardia_no_cae:
+			lineas_g.append("Al salir, le queda la mitad de esta esquiva durante un turno.")
+		lineas_g.append("Dura hasta su próxima acción.")
+		out.append(["🤺", "\n".join(lineas_g), "🤺", Color(0.85, 0.8, 0.5)])
 	# DEFENDIENDO: reduce el daño hasta su próximo turno. Vale para ti y para los compañeros.
 	if bool(_pantalla._defendiendo.get(c, false)) or (c == _pantalla._player and _pantalla._player_defending):
 		out.append(["🛡", "Defendiendo\nRecibe menos daño hasta su próximo turno, y su probabilidad de recibir un crítico baja a la mitad.",

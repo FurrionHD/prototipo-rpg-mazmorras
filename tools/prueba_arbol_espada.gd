@@ -247,7 +247,7 @@ func _ritmo() -> void:
 	await _colocar(yo, [20.0, 160.0, 200.0])
 	var ab: AbilityData = _montar("cambio_de_ritmo", ["encadenar_r", "ancho_r", "esquivar_cruzar", "presteza_r"])
 	_lanzar(ab, t.pies_de(yo) + lado * 120.0)
-	_ver(yo.has_status(StatusEffects.Id.PRESTEZA), "Presteza: al usarla, Presteza")
+	_ver(yo.has_status(StatusEffects.Id.A_CONTRATIEMPO), "Presteza: al usarla, A contratiempo")
 	_ver(yo.descuento_hab > 0.0, "Encadenar: la siguiente, mas barata")
 
 

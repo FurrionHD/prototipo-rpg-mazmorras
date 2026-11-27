@@ -75,7 +75,10 @@ enum Id { VENENO, SANGRADO, QUEMADURA, LENTO, DEBIL, VULNERABLE, FORTALEZA, ATUR
 	HUECO_SENALADO,
 	DESJARRETADO,
 	NERVIO_TOCADO,
-	VELO_HUMO }
+	VELO_HUMO,
+	PIES_LIGEROS,
+	COMPAS,
+	A_CONTRATIEMPO }
 
 # Veneno: base de daño (nivel 1) + tope global de stacks. Cada stack DUPLICA el daño
 # (base x 2^(stacks-1)); las habilidades/enemigos capan a que stack llegan. PROVISIONAL.
@@ -522,8 +525,10 @@ static var _defs: Dictionary = {
 	# otro lado del compañero que le ha pegado) y le mete una puñalada con 'crit_extra' de critico. Fuera
 	# de alcance no entra y NO gasta carga. En la fila entra siempre, como la Escolta.
 	Id.OPORTUNISTA: {
-		"id": Id.OPORTUNISTA, "nombre": "Oportunista", "icono": "🗡", "color": Color(0.62, 0.55, 0.85),
-		"turns": 30, "usos": 5, "seguimiento_pct": 0.75, "crit_extra": 0.3, "alcance_mapa": 150.0,
+		# (26/11) OJO DE OPORTUNISTA: el de siempre con nombre propio; lo de su arbol, ademas de en su copia de la ficha (que es
+		# lo que lee el motor, CombatHabilidades._arbol_tras_usar), va en sus extras para su chip y para la red.
+		"id": Id.OPORTUNISTA, "nombre": "Ojo de oportunista", "icono": "🗡", "color": Color(0.62, 0.55, 0.85),
+		"turns": 30, "usos": 5, "seguimiento_pct": 0.75, "crit_extra": 0.3, "alcance_mapa": 150.0, "con_extras": true,
 		"descripcion": "Cada hueco que abre uno de los tuyos es tuyo: apareces detrás y entras.",
 	},
 	# EL ENROSQUE DEL CIEMPIES (29/09, solo en el mapa). Lo llevan LOS DOS, la presa y el que la aprieta: los dos
@@ -848,6 +853,24 @@ static var _defs: Dictionary = {
 		"id": Id.VELO_HUMO, "nombre": "Velo de humo", "icono": "🌁", "color": Color(0.45, 0.5, 0.6),
 		"turns": 3, "aggro_mult": 0.35, "oculta": true, "con_extras": true,
 		"descripcion": "Entre el humo, nadie sabe dónde mirar.",
+	},
+	# (26/11) LAS PRISAS CON NOMBRE PROPIO: la Presteza que ponian Paso ligero, Danza de acero y Cambio de ritmo, cada una con
+	# su nombre (la misma velocidad; Presteza mayor la sube con efectos_mult_de). La capa de esquiva de sus nodos sigue siendo
+	# el Esquivo aparte (dura 1 turno, ellas 2-3).
+	Id.PIES_LIGEROS: {
+		"id": Id.PIES_LIGEROS, "nombre": "Pies ligeros", "icono": "👟", "color": Color(0.5, 0.9, 0.95),
+		"turns": 3, "spd_mult": 1.25, "con_extras": true,
+		"descripcion": "Los pies llegan antes que la idea.",
+	},
+	Id.COMPAS: {
+		"id": Id.COMPAS, "nombre": "Compás", "icono": "🎼", "color": Color(0.75, 0.85, 1.0),
+		"turns": 2, "spd_mult": 1.25, "con_extras": true,
+		"descripcion": "El cuerpo sigue bailando aunque la música haya parado.",
+	},
+	Id.A_CONTRATIEMPO: {
+		"id": Id.A_CONTRATIEMPO, "nombre": "A contratiempo", "icono": "🥁", "color": Color(0.95, 0.75, 0.45),
+		"turns": 2, "spd_mult": 1.25, "con_extras": true,
+		"descripcion": "Rompes el compás y el siguiente paso llega antes de tiempo.",
 	},
 
 	# EL SET CONCENTRACION (12/11, el de la Polilla insomne): cada frase bien recitada le pone una carga (hasta el tope del
@@ -1356,6 +1379,10 @@ const EXTRAS := {
 	"sig_esquiva": "Suma un {p} a su probabilidad de esquivar.",
 	"sig_energia": "Al empezar cada turno, recupera un {p} de su energía máxima.",
 	"sig_golpe": "Su primer ataque inflige un {p} más, y el velo se acaba.",
+	"op_cadena": "Cada vez que entra detrás con un crítico, gana una entrada más (hasta {n}).",
+	"op_oculto": "Cada vez que entra detrás, queda con Sigilo durante {n} turnos.",
+	"op_energia": "Cada vez que entra detrás, recupera un {p} de su energía máxima.",
+	"op_dual": "Con dos armas, el golpe de la segunda al entrar detrás inflige el daño entero.",
 	"presa": "Contra él, todos tienen {v} de probabilidad de crítico por cada Desjarretado del mismo corte que siga en pie.",
 }
 # Las que son de CADA autor (las demas, de todos, una vez).
@@ -1368,7 +1395,7 @@ static func _frase_extra(clave: String, v, quien: String) -> String:
 	if float(v) == 0.0:
 		return ""
 	return String(EXTRAS[clave]).format({"quien": quien, "v": "+%d %%" % roundi(float(v) * 100.0),
-		"p": "%d %%" % roundi(float(v) * 100.0)})
+		"p": "%d %%" % roundi(float(v) * 100.0), "n": str(roundi(float(v)))})
 
 
 static func texto_extras(extras: Dictionary) -> PackedStringArray:

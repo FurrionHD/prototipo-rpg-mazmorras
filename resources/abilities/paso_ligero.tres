@@ -6,7 +6,7 @@
 
 [sub_resource type="Resource" id="SA_0"]
 script = ExtResource("2")
-estado = 13
+estado = 85
 prob = 1.0
 en_objetivo = false
 turns = 3
@@ -93,7 +93,7 @@ excluye = Array[StringName]([&"paso_despista"])
 nivel_min = 4
 dominio = 900
 oro = 160000
-cambios = {"efectos_mult_de": ["add", {13: 1.4}], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"efectos_mult_de": ["add", {85: 1.4}], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_pas_paso_despista"]
 script = ExtResource("nodo_mejora")

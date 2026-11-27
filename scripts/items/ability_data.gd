@@ -426,6 +426,15 @@ func extras_de_estado(id_estado: int) -> Dictionary:
 				out["sig_energia"] = sigilo_energia
 			if sigilo_golpe > 0.0:
 				out["sig_golpe"] = sigilo_golpe
+		StatusEffects.Id.OPORTUNISTA:
+			if oport_cadena > 0:
+				out["op_cadena"] = float(oport_cadena)
+			if oport_oculto > 0:
+				out["op_oculto"] = float(oport_oculto)
+			if oport_energia > 0.0:
+				out["op_energia"] = oport_energia
+			if oport_dual_entero:
+				out["op_dual"] = true
 	return out
 
 func es_preparacion() -> bool:

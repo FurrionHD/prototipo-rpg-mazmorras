@@ -59,6 +59,8 @@ CEGUERA = 33
 VULNERABLE = 5   # el "Expuesto" de los textos
 DESJARRETADO = 82    # (26/11) el estado con nombre propio de Corte de tendones (antes Lento + Herida profunda)
 NERVIO_TOCADO = 83   # (26/11) el de Punzada al nervio (antes Debil + Lento)
+PIES_LIGEROS = 85   # (26/11) la prisa con nombre propio de Paso ligero (antes la Presteza)
+A_CONTRATIEMPO = 87   # (26/11) la de Cambio de ritmo (Nv5)
 NV3_DESAP = ["humo_espeso", "humo_todos", "salir_sombras", "escabullirse"]
 
 ARBOLES = {
@@ -469,7 +471,7 @@ ARBOLES["paso_ligero"] = [
      {"descuento_siguiente": ("set", 0.2), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
     ("presteza_mayor", 4, ["pasar_cortando", "encadenar"], ["paso_despista"], "Presteza mayor",
      "Los pies ya no esperan a la cabeza.",
-     {"efectos_mult_de": ("add", {PRESTEZA: 1.4}), "potencia": (P, 0.625), "potencia_coste": (P, 1.0)}),
+     {"efectos_mult_de": ("add", {PIES_LIGEROS: 1.4}), "potencia": (P, 0.625), "potencia_coste": (P, 1.0)}),
     ("paso_despista", 4, ["ida_vuelta", "esquiva_paso"], ["presteza_mayor"], "Paso que despista",
      "Cuando te buscan, ya no estás donde mirabas.",
      {"amenaza_tras_usar": ("set", 0.5), "potencia": (P, 0.625), "potencia_coste": (P, 1.0)}),
@@ -667,7 +669,7 @@ ARBOLES["cambio_de_ritmo"] = [
      {"capa_esquiva": ("set", 0.2), "capa_esquiva_turnos": ("set", 1), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
     ("presteza_r", 5, ["por_la_espalda_r", "esquivar_cruzar"], [], "Presteza",
      "Acabas el compás con los pies todavía ligeros.",
-     {"estado_propio": ("set", PRESTEZA), "estado_propio_turnos": ("set", 2), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"estado_propio": ("set", A_CONTRATIEMPO), "estado_propio_turnos": ("set", 2), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
 ]
 
 # SEÑALAR EL HUECO: de serie a UNO, 2 cortes de 80 %, Marca 85 % 3 t, 42 EN, enfr 5. Arriba Marca mas FUERTE (y pegarle tu),

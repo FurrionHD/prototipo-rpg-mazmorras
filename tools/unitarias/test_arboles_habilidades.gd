@@ -741,7 +741,7 @@ func test_espada_corta_numeros() -> void:
 	var C: String = ESPADA % "cambio_de_ritmo"
 	igual(_de(C, ["acelerar"]).reduce_cooldowns, 2, "Acelerar: -2 esperas")
 	var pr: AbilityData = _de(C, ["encadenar_r", "ancho_r", "esquivar_cruzar", "presteza_r"])
-	igual(pr.estado_propio, int(StatusEffects.Id.PRESTEZA), "Presteza: el estado propio")
+	igual(pr.estado_propio, int(StatusEffects.Id.A_CONTRATIEMPO), "Presteza: el estado propio, A contratiempo")
 	cerca(pr.descuento_siguiente, 0.2, 0.0001, "Encadenar: -20 %")
 	igual(pr.forma_ancho, 28.0, "Ancho: 28 px")
 	var S: String = ESPADA % "senalar_el_hueco"
