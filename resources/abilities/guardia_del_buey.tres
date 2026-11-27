@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/status_application.gd" id="2"]
+
+[sub_resource type="Resource" id="SA_0"]
+script = ExtResource("2")
+estado = 88
+prob = 1.0
+en_objetivo = false
+turns = 3
+
+[resource]
+script = ExtResource("1")
+nombre = "Guardia del buey"
+precio = 2500
+coste_energia = 30.0
+cooldown = 3
+dano_mult = 0.0
+fx_estilo = 43
+requiere_off_libre = true
+pone_buey = true
+efectos = [SubResource("SA_0")]
+descripcion = "Postura de espada a dos manos: la hoja arriba, junto a la cabeza, y todo el peso detrás. Lo siguiente que hagas sale de otra manera (su forma del buey). Mientras la tienes, te pegan más."

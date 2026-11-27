@@ -78,7 +78,8 @@ enum Id { VENENO, SANGRADO, QUEMADURA, LENTO, DEBIL, VULNERABLE, FORTALEZA, ATUR
 	VELO_HUMO,
 	PIES_LIGEROS,
 	COMPAS,
-	A_CONTRATIEMPO }
+	A_CONTRATIEMPO,
+	GUARDIA_BUEY }
 
 # Veneno: base de daño (nivel 1) + tope global de stacks. Cada stack DUPLICA el daño
 # (base x 2^(stacks-1)); las habilidades/enemigos capan a que stack llegan. PROVISIONAL.
@@ -871,6 +872,14 @@ static var _defs: Dictionary = {
 		"id": Id.A_CONTRATIEMPO, "nombre": "A contratiempo", "icono": "🥁", "color": Color(0.95, 0.75, 0.45),
 		"turns": 2, "spd_mult": 1.25, "con_extras": true,
 		"descripcion": "Rompes el compás y el siguiente paso llega antes de tiempo.",
+	},
+	# (27/11, el jefe) GUARDIA DEL BUEY, la postura de la espada larga A DOS MANOS: la hoja arriba y todo el peso detras. Su
+	# siguiente habilidad (o el basico) sale en su FORMA DEL BUEY (AbilityData.forma_buey) y se gasta (un uso). Mientras la
+	# tiene, recibe mas daño. Lo de sus nodos va dentro (con_extras).
+	Id.GUARDIA_BUEY: {
+		"id": Id.GUARDIA_BUEY, "nombre": "Guardia del buey", "icono": "🐂", "color": Color(0.9, 0.7, 0.45),
+		"turns": 3, "usos": 1, "dmg_taken_mult": 1.2, "con_extras": true,
+		"descripcion": "La hoja arriba y todo el peso detrás: lo siguiente que hagas sale de otra manera.",
 	},
 
 	# EL SET CONCENTRACION (12/11, el de la Polilla insomne): cada frase bien recitada le pone una carga (hasta el tope del

@@ -815,6 +815,18 @@ const PRESA_TOPE := 0.20
 # como StatusApplication.mult; prob = la probabilidad base). Los nodos los juntan con "add" (Mejoras mezcla diccionarios).
 @export var efectos_mult_de: Dictionary = {}
 @export var efectos_prob_de: Dictionary = {}
+# --- LA ESPADA LARGA A DOS MANOS (27/11, el jefe) ---
+# CORTE EN CRUZ: los golpes despues del primero, x esto al que ya le entro uno de ESTA habilidad (1.0 = nada).
+@export var tras_acierto_mult: float = 1.0
+# TAJO ASCENDENTE / CRUZ DEL BUEY: cada golpe que entra echa atras en la barra de turno (como Desequilibrio, sin critico).
+@export var retrasa_golpe: bool = false
+# LA FORMA DEL BUEY: lo que cambia esta habilidad si la usas desde la Guardia del buey (StatusEffects.Id.GUARDIA_BUEY), en
+# el formato de los cambios de un nodo ({campo: [op, valor]}, ver Mejoras._aplicar), y como se llama asi. {} = no tiene.
+@export var forma_buey: Dictionary = {}
+@export var forma_buey_nombre: String = ""
+# GUARDIA DEL BUEY (la postura): al usarla, quien la usa se pone GUARDIA_BUEY (ver CombatHabilidades).
+@export var pone_buey: bool = false
+
 # (26/11) LA FUERZA DE CADA STAT de su estado con nombre propio que junta varios (Nervio tocado: {"atk_mult": 0.65} = Nervio
 # del brazo). Va a Instance.extras como "m_<stat>".
 @export var estado_stat_mult: Dictionary = {}

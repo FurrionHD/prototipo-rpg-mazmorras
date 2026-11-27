@@ -167,7 +167,23 @@ static func para_combate(p, r: Resource) -> Resource:
 	var base: String = String(r.resource_path)
 	if bool((p.sin_mejoras as Dictionary).get(base, false)):
 		return r
-	return montar(r, (p.nodos_elegidos as Dictionary).get(base, []))
+	var ids: Array = (p.nodos_elegidos as Dictionary).get(base, [])
+	# (27/11) LAS RAMAS DE LA MANO: los nodos de la rama de escudo solo con escudo, los de mano libre solo con la mano vacia.
+	if "arbol" in r and not (r.arbol as Array).is_empty() and "equipped_off" in p:
+		ids = ids.filter(func(id): return vale_rama(nodo(r, StringName(id)), p.equipped_off))
+	return montar(r, ids)
+
+
+# ¿Vale este nodo con esto en la otra mano? (rama "escudo" / "libre"; ver NodoMejora.rama)
+static func vale_rama(n: Resource, off) -> bool:
+	if n == null or not ("rama" in n):
+		return true
+	match String(n.rama):
+		"escudo":
+			return off is ShieldData
+		"libre":
+			return off == null
+	return true
 
 
 # ¿PUEDE COGER este nodo? "" si puede; si no, por que (para la pantalla). 'nivel' y 'oro' son los del personaje.

@@ -4,6 +4,8 @@
 
 [resource]
 script = ExtResource("1")
+forma_buey = {"forma_solo_primero": ["set", true], "dano_mult": ["mult", 1.6], "estado_golpe": ["set", 7], "estado_golpe_prob": ["set", 1.0], "estado_golpe_turnos": ["set", 1]}
+forma_buey_nombre = "Golpe del techo"
 suelo_roto = 20
 forma_ancho = 20.0
 forma_radio = 84.0

@@ -60,6 +60,11 @@ enum DanoTipo { CORTE, CONTUNDENTE }
 # por debajo del bloqueo del escudo mas pequeno (0.10): un ESCUDO siempre bloquea mas que cualquier
 # arma. El 2 manos es ofensivo, casi no bloquea. Ver Game.loadout_mods y ShieldData.bloqueo.
 @export var bloqueo: float = 0.0
+# (27/11, el jefe) EL AGARRE A DOS MANOS de un arma de una mano (la espada larga = espada bastarda): con la otra mano VACIA se
+# coge con las dos y el golpe pega con este motion_value (0 = no tiene agarre) a esta velocidad. Por debajo del mandoble
+# (motion x velocidad: espada larga 1,0; a dos manos 1,2 x 0,92 = 1,10; mandoble 1,55 x 0,75 = 1,16). Game.loadout_mods.
+@export var agarre_motion: float = 0.0
+@export var agarre_velocidad: float = 1.0
 
 # --- ALCANCE en el combate del mapa ---
 # Hasta donde llega el golpe, en px de HUECO entre los dos cuerpos (borde a borde, la misma cuenta que

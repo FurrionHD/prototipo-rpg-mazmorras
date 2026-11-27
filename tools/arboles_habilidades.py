@@ -771,6 +771,9 @@ def _nombres(xs) -> str:
 
 def _sub(clave: str, n) -> tuple:
     nid, nivel, padres, excluye, nombre, sabor, cambios = n
+    # (27/11) LA RAMA DE LA MANO ("escudo" / "libre"), si la trae: va en su campo del nodo, no en los cambios.
+    cambios = dict(cambios)
+    rama = cambios.pop("_rama", "")
     sid = "NM_%s_%s" % (clave[:3], nid)
     txt = "\n".join([
         '[sub_resource type="Resource" id="%s"]' % sid,
@@ -784,7 +787,7 @@ def _sub(clave: str, n) -> tuple:
         "dominio = %d" % (DOMINIO_POR_NIVEL * (nivel - 1)),
         "oro = %d" % ORO_POR_NIVEL.get(nivel, 0),
         "cambios = " + _cambios(cambios),
-    ])
+    ] + (['rama = "%s"' % rama] if rama else []))
     return sid, txt
 
 

@@ -10,6 +10,8 @@ prob = 0.45
 
 [resource]
 script = ExtResource("1")
+forma_buey = {"efectos_prob_mult": ["set", 10.0]}
+forma_buey_nombre = "Desarme limpio"
 suelo_roto = 19
 forma_apertura = 90.0
 forma_radio = 74.0

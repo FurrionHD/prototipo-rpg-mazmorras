@@ -33,3 +33,6 @@ extends Resource
 #   "mult" multiplica (dano_mult x1.15), "add" suma (forma_radio +20), "set" pone (imbue_estado = otro estado).
 # Los campos son los @export de AbilityData / SpellData; uno que no exista se avisa y se ignora (ver Mejoras).
 @export var cambios: Dictionary = {}
+# (27/11, el jefe) LA RAMA DE LA MANO: "escudo" = solo vale llevando escudo en la otra mano; "libre" = solo con la otra mano
+# vacia (la espada larga a dos manos). "" = siempre. Lo filtra Mejoras.para_combate: el que no casa no se monta.
+@export var rama: String = ""

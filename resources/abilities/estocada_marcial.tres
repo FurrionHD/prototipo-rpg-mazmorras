@@ -12,6 +12,8 @@ turns = 3
 
 [resource]
 script = ExtResource("1")
+forma_buey = {"efectos_prob_mult": ["set", 10.0], "forma_ancho": ["set", 24.0]}
+forma_buey_nombre = "Punta del buey"
 forma_ancho = 10.0
 forma_radio = 94.0
 forma_apunte = 1

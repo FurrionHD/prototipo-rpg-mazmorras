@@ -638,6 +638,7 @@ var _ultimo_golpe_hab: int = -1
 # (26/11, Avance cubierto) a quien le entro ya el golpe de escudo (Abrirle la guardia) y lo que corriste de la carga, de 0 a 1
 # (Peso de la carrera). Los pone a cero _usar_habilidad antes de los golpes.
 var _abiertos_escudo: Dictionary = {}
+var _tocados_hab: Dictionary = {}   # (27/11) CORTE EN CRUZ: los que ya se llevaron un golpe de esta habilidad
 var _carrera_hab: float = 0.0
 # Los criticos de la ultima habilidad (lo miran las pruebas: tools/prueba_avance_cubierto).
 var criticos_ultima: int = 0
@@ -717,6 +718,10 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 	var dmg: float = result.damage * ab.dano_mult * m_golpe * escala * _mult_mun \
 		* (1.0 + _pantalla._player.runa_dano_hab) \
 		* mult_arbol_golpe(ab, objetivo, i, _bajas_hab, _ultimo_golpe_hab)   # runas: Daño de habilidades; el arbol
+	# (27/11) CORTE EN CRUZ: al que ya le entro un golpe de esta, los siguientes pegan mas.
+	if not is_equal_approx(ab.tras_acierto_mult, 1.0) and _tocados_hab.has(objetivo):
+		dmg *= ab.tras_acierto_mult
+	_tocados_hab[objetivo] = true
 	# (24/11) SALIR DE LAS SOMBRAS: pegando oculto (con ese bonus de su Desaparecer).
 	dmg *= 1.0 + _pantalla._player.sigilo("golpe")
 	# (24/11) HASTA EL MANGO: el critico de esta habilidad pega mas. POR LA ESPALDA: como el Mordisco a traicion enemigo.
@@ -796,6 +801,10 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 		_pantalla.echar_atras(objetivo)
 		r.estados.append("·echado atrás en la barra")
 	if ab.retrasa_si_critico and result.crit and objetivo.is_alive():
+		_pantalla.echar_atras(objetivo)
+		r.estados.append("·echado atrás en la barra")
+	# (27/11) TAJO ASCENDENTE / CRUZ DEL BUEY: lo levanta, atras en la barra (sin critico que valga).
+	if ab.retrasa_golpe and not (ab.retrasa_si_critico and result.crit) and objetivo.is_alive():
 		_pantalla.echar_atras(objetivo)
 		r.estados.append("·echado atrás en la barra")
 	var esc_txt: String = "" if is_equal_approx(escala, 1.0) else " [%d%%]" % roundi(escala * 100.0)
@@ -914,6 +923,37 @@ func _empezar_retraso_jugador(ab: AbilityData) -> void:
 # cooldown se pagaron al EMPEZAR a cargar, hace dos turnos.
 # EL DOMINIO (22/11, memoria rangos-magias-y-habilidades): cada vez que la PAGA (energia y recarga), +1 a su ficha. Lo
 # cuenta quien lleva la pelea sobre el personaje de la pelea; en multi vuelve a su dueño con lo vivido (_VUELVE).
+# (27/11, el jefe) LA FORMA DEL BUEY: si 'p' tiene la Guardia del buey puesta, 'ab' sale en su forma (AbilityData.forma_buey,
+# aplicada como los cambios de un nodo) y la postura se gasta. null = sale la de siempre (sin postura, sin forma, o es la propia
+# postura). Lo de los nodos de la postura (sus extras) se le suma aqui.
+static func forma_del_buey(p: Combatant, ab: AbilityData) -> AbilityData:
+	if p == null or ab == null or ab.pone_buey or ab.forma_buey.is_empty():
+		return null
+	var inst = p.get_status(StatusEffects.Id.GUARDIA_BUEY)
+	if inst == null:
+		return null
+	var nodo = preload("res://scripts/items/nodo_mejora.gd").new()
+	nodo.id = &"buey"
+	nodo.cambios = ab.forma_buey
+	var copia: AbilityData = ab.duplicate(false)
+	Mejoras._aplicar(copia, nodo)
+	if ab.forma_buey_nombre != "":
+		copia.nombre = ab.forma_buey_nombre
+	copia.set_meta(&"ruta_base", Mejoras.ruta_base(ab))
+	copia.set_meta(&"del_buey", true)
+	# Lo de los nodos de la postura: PESO DEL BUEY (la forma cuesta menos), PACIENCIA DEL BUEY (mas por golpe encajado).
+	var menos: float = float(inst.extra("buey_coste"))
+	if menos > 0.0:
+		copia.coste_energia = roundf(copia.coste_energia * (1.0 - menos))
+		copia.coste_energia_dual = roundf(copia.coste_energia_dual * (1.0 - menos))
+	var cargas: int = int(inst.extra("buey_cargas"))
+	if cargas > 0:
+		copia.dano_mult *= 1.0 + float(inst.extra("buey_paciencia")) * float(cargas)
+	if inst.gastar_uso():
+		p.quitar_estado(StatusEffects.Id.GUARDIA_BUEY)
+	return copia
+
+
 func _sumar_dominio(ab: AbilityData) -> void:
 	Mejoras.sumar_dominio(Game.pj_de_combatant(_pantalla._player), ab)
 
@@ -948,6 +988,13 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 	# EN EL MAPA, las ya hechas pegan a quien toque su HUELLA, no a los vecinos de la fila: el conjunto
 	# y la escala de cada uno salen de la geometria del mapa, y todo lo de abajo (golpes, criticos,
 	# efectos, log) es el de siempre. El "principal" es el mas cercano al centro. Vacio = al suelo.
+	# (27/11) LA FORMA DEL BUEY: desde la Guardia del buey, esta habilidad sale en su otra forma (la que se paga y se usa). La
+	# de la ficha (ab_cd) es la que entra en espera y suma dominio.
+	var ab_cd: AbilityData = ab
+	if not soltando:
+		var fb: AbilityData = forma_del_buey(_pantalla._player, ab)
+		if fb != null:
+			ab = fb
 	var en_mapa: bool = _pantalla.turno_mapa.usa_huella(ab)
 	var reparto_mapa: Array = []
 	# Manos que aportan ESTA habilidad (dual solo si son 2: daga+daga, no daga+estoque).
@@ -1006,8 +1053,8 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 		if _pantalla.retrasa(ab):
 			_pantalla._player.spend_energy(coste)
 			_pantalla._player.descuento_hab = 0.0   # (25/11) Encadenar: se gasta al pagar
-			_pantalla._player.start_cooldown(ab)
-			_sumar_dominio(ab)
+			_pantalla._player.start_cooldown(ab_cd)
+			_sumar_dominio(ab_cd)
 			# La conversion (Canalizar) funde la energia al comprometerse: el maná, ahora (al salir ya no hay coste).
 			if es_conversion and coste > 0.0:
 				_pantalla._player.regen_mana(coste / ab.energia_a_mana)
@@ -1018,8 +1065,8 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 		if ab.carga_turnos > 0:
 			_pantalla._player.spend_energy(coste)
 			_pantalla._player.descuento_hab = 0.0   # (25/11) Encadenar: se gasta al pagar
-			_pantalla._player.start_cooldown(ab)
-			_sumar_dominio(ab)
+			_pantalla._player.start_cooldown(ab_cd)
+			_sumar_dominio(ab_cd)
 			# En el mapa el sitio se elige AL EMPEZAR y se queda: al soltarla cae ahi.
 			if en_mapa:
 				_pantalla.turno_mapa.guardar_carga(_pantalla._player, ab)
@@ -1027,8 +1074,8 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 			return
 		_pantalla._player.spend_energy(coste)
 		_pantalla._player.descuento_hab = 0.0   # (25/11) Encadenar: se gasta al pagar
-		_pantalla._player.start_cooldown(ab)   # entra en cooldown (si la habilidad tiene)
-		_sumar_dominio(ab)
+		_pantalla._player.start_cooldown(ab_cd)   # entra en cooldown (si la habilidad tiene)
+		_sumar_dominio(ab_cd)
 	# LA MUNICION: se gasta al SOLTARLA (el Disparo cargado, al soltar la carga, no al empezarla).
 	_preparar_municion_hab(ab)
 	# Maná recuperado: FIJO (mana_gain) + por CONVERSION de toda la energia (energia_a_mana).
@@ -1038,6 +1085,7 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 	_aliados_mapa = null
 	_carrera_hab = 0.0
 	_abiertos_escudo.clear()
+	_tocados_hab.clear()   # (27/11) Corte en cruz: a quien le entro ya un golpe de esta
 	var reparto_escudo: Array = []   # a quien le cae el escudazo, si tiene huella propia (Guardia rota)
 	if en_mapa:
 		reparto_mapa = _pantalla.turno_mapa.reparto_habilidad(ab, _pantalla._player)
