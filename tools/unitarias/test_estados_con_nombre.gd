@@ -3,6 +3,7 @@ extends "res://tools/unitarias/caso.gd"
 # (Instance.extras) y su ficha lo cuenta. DOS AUTORES (el jefe: "que se sumen, apuntando a los dos, pero que cada uno se lleve
 # solo su parte"): uno solo, lo de todos una vez y lo personal (Ojo de duelista, Caza...) de cada uno.
 
+const Mejoras = preload("res://scripts/core/mejoras.gd")
 const SENALAR := "res://resources/abilities/senalar_el_hueco.tres"
 
 

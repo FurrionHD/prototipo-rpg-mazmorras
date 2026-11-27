@@ -286,7 +286,7 @@ func _senalar() -> void:
 	var hs = es[0].get_status(StatusEffects.Id.HUECO_SENALADO)
 	var ficha: String = hs.resumen(es[0]) if hs != null else ""
 	print(ficha)
-	_ver(ficha.contains("Hueco señalado") and ficha.contains("recuperan +3 %") and ficha.contains("vuelve a tener lista"),
+	_ver(ficha.contains("Hueco señalado") and ficha.contains("recuperan un 3 %") and ficha.contains("vuelve a tener lista"),
 		"su ficha cuenta lo de sus nodos (A por el y Caza)")
 	_ver(hs != null and hs.autor == yo and not hs.extras.has("ojo"), "lleva quien lo puso, y solo los extras de su camino")
 	var otro: Combatant = null

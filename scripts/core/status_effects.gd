@@ -1337,15 +1337,15 @@ static func dict_de_instancia(inst) -> Dictionary:
 
 # LO QUE AÑADEN LOS NODOS a un estado con nombre propio (Instance.extras), con su frase para la ficha. Los numeros, en
 # fraccion (0,15 = 15 %); los bool, true. Una clave nueva = una linea aqui y quien la lea en el motor.
-# {quien} = el nombre de quien lo puso (las PERSONALES salen una vez por autor, cada uno con lo suyo); {v} = el numero.
+# {quien} = el nombre de quien lo puso (las PERSONALES salen una vez por autor, cada uno con lo suyo); {v} = el numero con
+# signo ("+15 %"), {p} = sin signo ("50 %"). El Temblor no tiene frase: ya sale en la linea de critico del estado (crit_flat).
 const EXTRAS := {
 	"ojo": "{quien} tiene {v} de probabilidad de crítico contra él.",
-	"energia": "Los compañeros de {quien} recuperan {v} de su energía máxima cada vez que le golpean.",
+	"energia": "Los compañeros de {quien} recuperan un {p} de su energía máxima cada vez que le golpean.",
 	"orden": "No puede esconderse: pierde el sigilo y no le valen sus esquivas de más.",
 	"caza": "Si cae, {quien} vuelve a tener lista la habilidad.",
-	"cura_duele": "Cada cura que recibe le hace {v} de daño en vez de curarle.",
+	"cura_duele": "Las curas no le curan: le hacen daño, un {p} de lo que le habrían curado.",
 	"presa": "Contra él, todos tienen {v} de probabilidad de crítico por cada Desjarretado del mismo corte que siga en pie.",
-	"temblor": "Su probabilidad de crítico baja {v}.",
 }
 # Las que son de CADA autor (las demas, de todos, una vez).
 const EXTRAS_PERSONALES := ["ojo", "energia", "caza"]
@@ -1356,7 +1356,8 @@ static func _frase_extra(clave: String, v, quien: String) -> String:
 		return String(EXTRAS[clave]).format({"quien": quien}) if v else ""
 	if float(v) == 0.0:
 		return ""
-	return String(EXTRAS[clave]).format({"quien": quien, "v": "+%d %%" % roundi(float(v) * 100.0)})
+	return String(EXTRAS[clave]).format({"quien": quien, "v": "+%d %%" % roundi(float(v) * 100.0),
+		"p": "%d %%" % roundi(float(v) * 100.0)})
 
 
 static func texto_extras(extras: Dictionary) -> PackedStringArray:
