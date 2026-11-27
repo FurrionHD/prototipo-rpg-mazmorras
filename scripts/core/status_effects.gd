@@ -84,7 +84,8 @@ enum Id { VENENO, SANGRADO, QUEMADURA, LENTO, DEBIL, VULNERABLE, FORTALEZA, ATUR
 	VOZ_MANDO,
 	GRITO_VICTORIA,
 	DESARMADO,
-	BRAZO_VENCIDO }
+	BRAZO_VENCIDO,
+	SEGUNDO_ALIENTO }
 
 # Veneno: base de daño (nivel 1) + tope global de stacks. Cada stack DUPLICA el daño
 # (base x 2^(stacks-1)); las habilidades/enemigos capan a que stack llegan. PROVISIONAL.
@@ -917,6 +918,12 @@ static var _defs: Dictionary = {
 		"turns": 3, "atk_mult": 0.80, "debuff": true, "con_extras": true,
 		"descripcion": "El golpe sale, pero sale sin nadie detrás.",
 	},
+	# (27/11) SEGUNDO ALIENTO (Todo el peso, Tajo pesado a dos manos): tras echar todo el peso, recupera mas energia.
+	Id.SEGUNDO_ALIENTO: {
+		"id": Id.SEGUNDO_ALIENTO, "nombre": "Segundo aliento", "icono": "🌬", "color": Color(0.7, 0.9, 0.85),
+		"turns": 2, "energia_regen_mult": 1.2,
+		"descripcion": "Lo has dado todo; el aire vuelve más deprisa.",
+	},
 
 	# EL SET CONCENTRACION (12/11, el de la Polilla insomne): cada frase bien recitada le pone una carga (hasta el tope del
 	# set) y fallar una se las quita todas (CombatMagia). Cada carga, + el daño magico que diga el set (mult_override). Dura
@@ -1125,8 +1132,11 @@ class Instance extends RefCounted:
 				var v = exa[k]
 				if v is bool:
 					suma[k] = bool(suma.get(k, false)) or v
-				elif str(k).begins_with("m_"):   # fuerza de un stat de un debuff: la mas fuerte = la mas baja
-					suma[k] = minf(float(suma.get(k, 1.0)), float(v))
+				elif str(k).begins_with("m_"):   # la fuerza de un stat: la que mas se aleja de x1 (x0,65 en un debuff, x1,10 en un buff)
+					var ya: float = float(suma.get(k, 1.0))
+					suma[k] = float(v) if absf(float(v) - 1.0) > absf(ya - 1.0) else ya
+				elif str(k).begins_with("f_"):   # un plano (+ o -): el que mas pesa, sea del signo que sea
+					suma[k] = float(v) if absf(float(v)) > absf(float(suma.get(k, 0.0))) else float(suma.get(k, 0.0))
 				else:
 					suma[k] = maxf(float(suma.get(k, 0.0)), float(v))
 		suma["por_autor"] = por
@@ -1320,12 +1330,12 @@ class Instance extends RefCounted:
 			if pct_h != 0:
 				lineas.append("%s %+d %%" % [StatusEffects.NOMBRE_HABILIDAD.get(clave, str(clave)), pct_h])
 		for e in StatusEffects.BONUS_MULT:
-			if d.has(e[0]):
+			if d.has(e[0]) or extras.has("m_" + str(e[0])):
 				var pct: int = roundi((mult_de(str(e[0])) - 1.0) * 100.0)
 				if pct != 0:
 					lineas.append("%s %+d %%" % [e[1], pct])
 		for e in StatusEffects.BONUS_FLAT:
-			if d.has(e[0]):
+			if d.has(e[0]) or extras.has("f_" + str(e[0])):
 				var pct_f: int = roundi(flat_de(str(e[0])) * 100.0)
 				if pct_f != 0:
 					lineas.append("%s %+d %%" % [e[1], pct_f])
@@ -1565,6 +1575,7 @@ const BONUS_MULT := [
 	["dmg_dealt_mult", "Daño infligido", "el"], ["spell_dmg_mult", "Daño mágico", "el"],
 	["mana_coste_mult", "Coste de los hechizos", "el"], ["mp_kill_mult", "Maná al derrotar a un enemigo", "el"],
 	["mp_regen_mult", "Regeneración de maná", "la"], ["dot_taken_mult", "Daño con el tiempo recibido", "el"],
+	["energia_regen_mult", "Energía recuperada", "la"],
 	["drop_mult", "Probabilidad de botín", "la"],
 ]
 # Los ADITIVOS: puntos porcentuales, no multiplicadores. Un "+5% crítico" no es un x1.05, y pasarlo por la formula de

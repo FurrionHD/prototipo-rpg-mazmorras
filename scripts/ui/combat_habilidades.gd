@@ -1018,6 +1018,11 @@ func _espada_larga_tras_usar(ab: AbilityData, p: Combatant) -> Array:
 	# --- VOZ DE MANDO ---
 	if ab.efectos.any(func(a): return a != null and int(a.estado) == StatusEffects.Id.VOZ_MANDO):
 		var reciben: Array = _pantalla._aliados_vivos().filter(func(a): return (a as Combatant).has_status(StatusEffects.Id.VOZ_MANDO))
+		# (va a todo el grupo por su propio camino: lo de los nodos se le pone aqui a cada uno)
+		for al in reciben:
+			var vi = (al as Combatant).get_status(StatusEffects.Id.VOZ_MANDO)
+			if vi != null:
+				vi.sumar_autor(p, ab, ab.extras_de_estado(StatusEffects.Id.VOZ_MANDO))
 		# LIDERAZGO: por cada compañero que la recibe, tu daño de mas (es TUYO); BANDERA: la mitad a los de cerca de ti.
 		if ab.voz_liderazgo > 0.0:
 			var otros: int = reciben.filter(func(a): return a != p).size()
@@ -1063,6 +1068,48 @@ func _espada_larga_tras_usar(ab: AbilityData, p: Combatant) -> Array:
 			bu.usos = ab.buey_usos
 		if ab.buey_mirada > 0.0:   # MIRADA DEL BUEY
 			out.append_array(_asustar_cerca(p, ab.buey_mirada))
+	# --- TAJO DESARMANTE: PARED (por cada Brazo vencido que deja, bloqueo hasta su turno) ---
+	if ab.pared_bloqueo > 0.0:
+		var vencidos: int = _tocados_hab.keys().filter(func(c): return is_instance_valid(c) and (c as Combatant).is_alive() \
+			and (c as Combatant).has_status(StatusEffects.Id.BRAZO_VENCIDO)).size()
+		if vencidos > 0:
+			p.bloqueo_extra += ab.pared_bloqueo * float(vencidos)
+			out.append("%s levanta el escudo (+%d %% de bloqueo)" % [p.nombre, roundi(ab.pared_bloqueo * vencidos * 100.0)])
+	# --- GUARDIA ROTA: GUARDIA SOLIDA y CUBRIR AL DE AL LADO, en la guardia en la que te deja ---
+	if ab.guardia_bloqueo_extra > 0.0:
+		p.bloqueo_extra += ab.guardia_bloqueo_extra
+	if ab.cubre_al_lado:
+		var lado: Combatant = null
+		var lado_d: float = CUBRIR_LADO_RADIO
+		for al in _pantalla._aliados_vivos():
+			if al == p:
+				continue
+			var d_l: float = _pantalla.turno_mapa.pies_de(al).distance_to(_pantalla.turno_mapa.pies_de(p)) if _pantalla.tactico else 0.0
+			if d_l <= lado_d:
+				lado = al
+				lado_d = d_l
+		if lado != null:
+			_pantalla.objetivos._romper_cobertura(p)
+			_pantalla.objetivos._romper_cobertura(lado)
+			p.protegiendo_a = lado
+			lado.protegido_por = p
+			p.proteger_turnos = 1
+			out.append("%s cubre a %s" % [p.nombre, lado.nombre])
+	# --- ESTOCADA MARCIAL: CARGA CONJUNTA (los tuyos que le lleguen, un basico al objetivo) ---
+	if ab.carga_conjunta and _obj_principal_hab != null and _obj_principal_hab.is_alive():
+		var obj_c: Combatant = _obj_principal_hab
+		_pantalla._en_seguimiento = true
+		for al in _pantalla._aliados_vivos():
+			if al == p or not obj_c.is_alive():
+				continue
+			if _pantalla.tactico and not _pantalla.turno_mapa.llega(al, obj_c):
+				continue
+			var reg_antes: Array = _pantalla.registro.abrir_aparte(al)
+			_pantalla._disparar_un_seguimiento(al, obj_c, 1.0, null, null, p)
+			_pantalla.registro.volver_a(reg_antes)
+		_pantalla._player = p
+		_pantalla._en_seguimiento = false
+		out.append("los suyos cargan con %s" % p.nombre)
 	# --- GUARDIA ROTA: ¡AHORA! y SEÑAL DE CARGA, sobre los que quedaron Aturdidos ---
 	if ab.aliados_extra_si_estado > 0.0 or ab.energia_aliados_si_aturde > 0.0:
 		var aturdidos: Array = _tocados_hab.keys().filter(func(c): return is_instance_valid(c) and (c as Combatant).is_alive() \
@@ -1078,6 +1125,7 @@ func _espada_larga_tras_usar(ab: AbilityData, p: Combatant) -> Array:
 	return out
 
 
+const CUBRIR_LADO_RADIO := 80.0   # (27/11) Cubrir al de al lado: "el compañero pegado a ti"
 const BANDERA_RADIO := 120.0   # (27/11) Bandera: "que sea mas pequeña el area, tienen que estar cerca de verdad" (el jefe)
 const ASUSTA_RADIO := 120.0
 
@@ -1189,7 +1237,8 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 	# (27/11) LA FORMA DEL BUEY: desde la Guardia del buey, esta habilidad sale en su otra forma (la que se paga y se usa). La
 	# de la ficha (ab_cd) es la que entra en espera y suma dominio.
 	var ab_cd: AbilityData = ab
-	if not soltando:
+	# (tambien al soltar una retrasada o una carga: si la postura sigue ahi, sale en su forma; la que ya lo es, no otra vez)
+	if not ab.has_meta(&"del_buey"):
 		var fb: AbilityData = forma_del_buey(_pantalla._player, ab)
 		if fb != null:
 			ab = fb
@@ -1292,6 +1341,15 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 	_extra_uso = _pantalla._player.extra_siguiente + float(_pantalla._player.extra_proxima_hab.get(ruta_l, 0.0))
 	_pantalla._player.extra_siguiente = 0.0
 	_pantalla._player.extra_proxima_hab.erase(ruta_l)
+	# (27/11) TODO EL PESO (Tajo pesado, dos manos): gasta hasta esa parte MAS de su coste si le sobra; el daño sube igual.
+	if ab.todo_el_peso > 0.0 and ab.coste_energia > 0.0:
+		var de_mas: float = minf(_pantalla._player.current_energy, ab.todo_el_peso * ab.coste_energia)
+		if de_mas > 0.0:
+			_pantalla._player.spend_energy(de_mas)
+			_extra_uso += de_mas / ab.coste_energia
+			_pantalla._player.apply_status(StatusEffects.Id.SEGUNDO_ALIENTO, 2)
+			print("[habilidad] %s echa todo el peso: %.0f de energia mas, +%d %%" % [_pantalla._player.nombre, de_mas,
+				roundi(de_mas / ab.coste_energia * 100.0)])
 	var reparto_escudo: Array = []   # a quien le cae el escudazo, si tiene huella propia (Guardia rota)
 	if en_mapa:
 		reparto_mapa = _pantalla.turno_mapa.reparto_habilidad(ab, _pantalla._player)

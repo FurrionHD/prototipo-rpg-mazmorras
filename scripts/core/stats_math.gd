@@ -645,7 +645,7 @@ static func resolve_attack(attacker: Combatant, defender: Combatant,
 
 	# 4) Defensa activa: reduce el daño segun el bloqueo del loadout del defensor.
 	if defending:
-		var f_bloqueo := clampf(1.0 - defender.defend_block - cubierto, DEFEND_TAKEN_MIN, DEFEND_TAKEN_MAX)
+		var f_bloqueo := clampf(1.0 - defender.defend_block - defender.bloqueo_extra - cubierto, DEFEND_TAKEN_MIN, DEFEND_TAKEN_MAX)
 		dmg *= f_bloqueo
 		mitig *= f_bloqueo
 

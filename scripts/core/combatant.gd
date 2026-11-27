@@ -245,6 +245,9 @@ var guardia_capa: float = 0.0
 var descuento_hab: float = 0.0
 # (27/11, espada larga) INERCIA (Corte en cruz): tu siguiente ataque (basico o habilidad) hace este % de mas; se gasta al usarlo.
 var extra_siguiente: float = 0.0
+# (27/11) PARED (Tajo desarmante) y GUARDIA SOLIDA (Guardia rota): bloqueo de mas hasta su siguiente turno (lo quita el
+# empezar su turno, CombatPantalla). Se suma al defend_block en StatsMath.
+var bloqueo_extra: float = 0.0
 # (27/11) LECCION MARCIAL (Estocada marcial): tu siguiente uso de ESA habilidad (ruta de su ficha -> % de mas) pega mas.
 var extra_proxima_hab: Dictionary = {}
 # (25/11) LO QUE TRAE LA GUARDIA DE SU ARBOL (AbilityData.guardia_*): solo mientras dura (salir_de_guardia lo quita).
@@ -1727,6 +1730,10 @@ func spend_energy(amount: float) -> void:
 	current_energy = maxf(0.0, current_energy - amount)
 
 func regen_energy(amount: float) -> void:
+	# (27/11) SEGUNDO ALIENTO (Todo el peso): lo que recupera, mas.
+	if amount > 0.0:
+		for e in statuses:
+			amount *= e.mult_de("energia_regen_mult")
 	current_energy = minf(max_energy, current_energy + amount)
 
 func has_energy(amount: float) -> bool:

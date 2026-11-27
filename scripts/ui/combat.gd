@@ -2214,6 +2214,7 @@ func _begin_player_turn() -> void:
 		_player.guardia_turnos_quedan -= 1
 		_player_defending = true
 	_player.escudo_contra_extra = 0.0
+	_player.bloqueo_extra = 0.0   # (27/11) Pared / Guardia solida: hasta su turno
 	_player.salir_de_guardia() # la postura de contraataque tambien dura hasta tu proxima accion
 	_player.tick_cooldowns()   # habilidades (KAN-57): baja 1 turno los cooldowns activos
 	# Provocacion (escudo): dura N turnos SUYOS. Baja 1 al empezar su turno (entre medias, los
@@ -2848,6 +2849,13 @@ func _golpe_basico(obj: Combatant, escala: float, nota: String, principal: bool,
 	var result := StatsMath.resolve_attack(_player, obj, def_e, -1.0, 0.0, arbol_basico.penetra(_player))
 	escala *= _player.mult_arbol_basico * mult_antes * arbol_basico.mult_despues(_player, result) \
 		* (1.0 + _player.sigilo("golpe"))   # (24/11) Salir de las sombras (Desaparecer): pegando oculto
+	# (27/11, espada larga) EL BASICO DESDE EL BUEY: el Tajo del buey, x1,5, y la postura se gasta.
+	var buey_b = _player.get_status(StatusEffects.Id.GUARDIA_BUEY)
+	if buey_b != null:
+		escala *= BUEY_BASICO
+		_log_extra("%s baja la hoja desde el buey: Tajo del buey" % _player.nombre)
+		if buey_b.gastar_uso():
+			_player.quitar_estado(StatusEffects.Id.GUARDIA_BUEY)
 	# (27/11, espada larga) INERCIA (Corte en cruz): lo guardado para el siguiente ataque, y se gasta.
 	if _player.extra_siguiente > 0.0:
 		escala *= 1.0 + _player.extra_siguiente
@@ -3363,6 +3371,7 @@ func _tras_accion_jugador(obj: Combatant) -> void:
 # CORTAFUEGOS: un golpe de seguimiento NO dispara mas seguimientos. Sin la bandera, dos personajes
 # con Escolta se rebotarian el uno al otro hasta colgar el juego.
 var _en_seguimiento: bool = false
+const BUEY_BASICO := 1.5   # (27/11) el basico desde la Guardia del buey
 # Los que ha tocado un rebote del set Hilo conductor en esta accion (CombatEfectos._rebote_hilo): se rematan con los demas.
 var _caidos_de_rebote: Array = []
 
