@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="SA_0"]
 script = ExtResource("2")
-estado = 20
+estado = 84
 prob = 1.0
 en_objetivo = false
 turns = 3

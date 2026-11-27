@@ -74,7 +74,8 @@ enum Id { VENENO, SANGRADO, QUEMADURA, LENTO, DEBIL, VULNERABLE, FORTALEZA, ATUR
 	FURIA_FILO,
 	HUECO_SENALADO,
 	DESJARRETADO,
-	NERVIO_TOCADO }
+	NERVIO_TOCADO,
+	VELO_HUMO }
 
 # Veneno: base de daño (nivel 1) + tope global de stacks. Cada stack DUPLICA el daño
 # (base x 2^(stacks-1)); las habilidades/enemigos capan a que stack llegan. PROVISIONAL.
@@ -493,7 +494,7 @@ static var _defs: Dictionary = {
 	},
 	Id.SIGILO: {   # espejo de la Provocacion: INCLINA la balanza, no te hace intocable
 		"id": Id.SIGILO, "nombre": "Sigilo", "icono": "👤", "color": Color(0.45, 0.5, 0.6),
-		"turns": 3, "aggro_mult": 0.35,
+		"turns": 3, "aggro_mult": 0.35, "oculta": true,
 		"descripcion": "Te pierden de vista entre el ruido. Buscan a otro.",
 	},
 	Id.GUARDIA_CARNE: {   # el doble de vida a cambio del doble de daño: la jugada del tanque.
@@ -840,6 +841,13 @@ static var _defs: Dictionary = {
 		"id": Id.NERVIO_TOCADO, "nombre": "Nervio tocado", "icono": "⚡", "color": Color(0.95, 0.85, 0.4),
 		"turns": 3, "atk_mult": 0.80, "spd_mult": 0.75, "debuff": true, "con_extras": true,
 		"descripcion": "Ni pega igual ni llega a tiempo.",
+	},
+	# (26/11) VELO DE HUMO, el de Desaparecer: el Sigilo que ponia ("oculta": cuenta como estar oculto, Combatant.en_sigilo) y,
+	# dentro, lo de sus nodos (Pies en la niebla, Recarga en las sombras, Salir de las sombras: Combatant.sigilo).
+	Id.VELO_HUMO: {
+		"id": Id.VELO_HUMO, "nombre": "Velo de humo", "icono": "🌁", "color": Color(0.45, 0.5, 0.6),
+		"turns": 3, "aggro_mult": 0.35, "oculta": true, "con_extras": true,
+		"descripcion": "Entre el humo, nadie sabe dónde mirar.",
 	},
 
 	# EL SET CONCENTRACION (12/11, el de la Polilla insomne): cada frase bien recitada le pone una carga (hasta el tope del
@@ -1345,6 +1353,9 @@ const EXTRAS := {
 	"orden": "No puede esconderse: pierde el sigilo y no le valen sus esquivas de más.",
 	"caza": "Si cae, {quien} vuelve a tener lista la habilidad.",
 	"cura_duele": "Las curas no le curan: le hacen daño, un {p} de lo que le habrían curado.",
+	"sig_esquiva": "Suma un {p} a su probabilidad de esquivar.",
+	"sig_energia": "Al empezar cada turno, recupera un {p} de su energía máxima.",
+	"sig_golpe": "Su primer ataque inflige un {p} más, y el velo se acaba.",
 	"presa": "Contra él, todos tienen {v} de probabilidad de crítico por cada Desjarretado del mismo corte que siga en pie.",
 }
 # Las que son de CADA autor (las demas, de todos, una vez).

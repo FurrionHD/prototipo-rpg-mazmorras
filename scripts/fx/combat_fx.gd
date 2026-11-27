@@ -1055,7 +1055,7 @@ const FAMILIAS: Array = [
 	["veloz", "estela", [StatusEffects.Id.PRESTEZA]],
 	# TE TAPA: un velo de niebla sobre la tarjeta entera, sin una sola particula. El Sigilo se dice
 	# haciendo que cueste verte, no echandote puntitos grises encima.
-	["velo", "niebla", [StatusEffects.Id.SIGILO]],
+	["velo", "niebla", [StatusEffects.Id.SIGILO, StatusEffects.Id.VELO_HUMO]],
 	# El resto de cosas a tu favor, que no son ni "un numero que sube" ni nada con forma propia:
 	# el destello de siempre, que en todo el juego significa "esto es bueno".
 	["favor", "destello", [

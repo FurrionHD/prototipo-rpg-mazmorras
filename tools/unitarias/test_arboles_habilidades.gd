@@ -367,14 +367,21 @@ func test_desaparecer_y_oportunista() -> void:
 	igual(_mont(OPO, ["entrar_fondo"]).oport_usos, 4, "entrar a fondo: 4 entradas")
 	cerca(_mont(OPO, ["entrar_fondo"]).oport_seguimiento, 1.0, 0.0001, "y el seguimiento al 100 % del basico")
 	var p := _bicho("Daga")
-	p.sigilo_extra = {"esquiva": 0.15, "energia": 0.08, "golpe": 0.3}
-	cerca(p.sigilo("golpe"), 0.0, 0.0001, "sin Sigilo no trae nada")
+	cerca(p.sigilo("golpe"), 0.0, 0.0001, "sin Velo de humo no trae nada")
 	p.apply_status(StatusEffects.Id.SIGILO, 3)
-	cerca(p.sigilo("golpe"), 0.3, 0.0001, "con Sigilo, su golpe al salir")
+	cierto(p.en_sigilo() and is_zero_approx(p.sigilo("golpe")), "con un Sigilo cualquiera esta oculto, pero sin lo del arbol")
+	p.statuses.clear()
+	var des: AbilityData = _mont(DES, ["a_fondo", "salir_sombras", "pies_niebla"])
+	igual(int(des.efectos[0].estado), int(StatusEffects.Id.VELO_HUMO), "Desaparecer pone el Velo de humo")
+	p.apply_status(StatusEffects.Id.VELO_HUMO, 3)
+	p.get_status(StatusEffects.Id.VELO_HUMO).sumar_autor(p, des, des.extras_de_estado(StatusEffects.Id.VELO_HUMO))
+	cierto(p.en_sigilo(), "el Velo de humo cuenta como estar oculto")
+	cerca(p.sigilo("golpe"), 0.3, 0.0001, "con el Velo, su golpe al salir")
 	cerca(p.status_evade_flat(), 0.15, 0.0001, "y la esquiva de Pies en la niebla")
+	print(p.get_status(StatusEffects.Id.VELO_HUMO).resumen(p))
 	const Hab = preload("res://scripts/ui/combat_habilidades.gd")
 	Hab.gastar_salir_de_sombras(p)
-	cierto(not p.has_status(StatusEffects.Id.SIGILO), "al pegar oculto, se sale del Sigilo")
+	cierto(not p.en_sigilo(), "al pegar oculto, se acaba el velo")
 
 
 # EL VENENO POR NIVEL Y EL FILO (24/11): la fuerza la pone quien lo sufre (su bando y el tipo), el tipo del Filo por el tier

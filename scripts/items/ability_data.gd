@@ -419,6 +419,13 @@ func extras_de_estado(id_estado: int) -> Dictionary:
 				out["m_" + str(k)] = float(estado_stat_mult[k])
 			if debil_quita_critico > 0.0:
 				out["temblor"] = debil_quita_critico
+		StatusEffects.Id.VELO_HUMO:
+			if sigilo_esquiva > 0.0:
+				out["sig_esquiva"] = sigilo_esquiva
+			if sigilo_energia > 0.0:
+				out["sig_energia"] = sigilo_energia
+			if sigilo_golpe > 0.0:
+				out["sig_golpe"] = sigilo_golpe
 	return out
 
 func es_preparacion() -> bool:
@@ -661,7 +668,7 @@ func secundario_para(n_enemigos: int) -> float:
 # --- DESAPARECER (24/11, su arbol) ---
 # SOMBRA LARGA: turnos de mas de los estados que se pone quien la usa (el Sigilo).
 @export var efectos_turnos_extra: int = 0
-# Lo que trae su Sigilo mientras dure (Combatant.sigilo_extra): PIES EN LA NIEBLA (esquiva), RECARGA EN LAS SOMBRAS (% de
+# Lo que trae su Velo de humo mientras dure (Combatant.sigilo, del estado): PIES EN LA NIEBLA (esquiva), RECARGA EN LAS SOMBRAS (% de
 # la energia maxima al empezar cada turno oculto) y SALIR DE LAS SOMBRAS (el primer ataque oculto pega este % de mas).
 @export var sigilo_esquiva: float = 0.0
 @export var sigilo_energia: float = 0.0
@@ -1323,12 +1330,12 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			return "%s dura %d turno%s más." % [("El " + " y el ".join(PackedStringArray(propios))) if not propios.is_empty() else "Lo que se pone",
 				efectos_turnos_extra, "" if efectos_turnos_extra == 1 else "s"]
 		"sigilo_esquiva":
-			return "Mientras dura su Sigilo, quien la usa suma un %s a su probabilidad de esquivar." % _pct_entero(sigilo_esquiva)
+			return "Mientras dura su Velo de humo, quien la usa suma un %s a su probabilidad de esquivar." % _pct_entero(sigilo_esquiva)
 		"sigilo_energia":
-			return "Mientras dura su Sigilo, al empezar cada turno quien la usa recupera un %s de su energía máxima." % (
+			return "Mientras dura su Velo de humo, al empezar cada turno quien la usa recupera un %s de su energía máxima." % (
 				_pct_entero(sigilo_energia))
 		"sigilo_golpe":
-			return "El primer ataque de quien la usa mientras dura su Sigilo inflige un %s más, y el Sigilo se acaba." % (
+			return "El primer ataque de quien la usa mientras dura su Velo de humo inflige un %s más, y el velo se acaba." % (
 				_pct_entero(sigilo_golpe))
 		"desvia_amenaza":
 			return "Los enemigos olvidan a quien la usa y buscan otro objetivo." if desvia_amenaza else ""

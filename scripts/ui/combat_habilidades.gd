@@ -453,8 +453,7 @@ static func mult_arbol_golpe(ab: AbilityData, objetivo: Combatant, i: int, bajas
 # SALIR DE LAS SOMBRAS: el primer ataque oculto ya ha pegado con su bonus; se sale del sigilo.
 static func gastar_salir_de_sombras(p: Combatant) -> void:
 	if p != null and p.sigilo("golpe") > 0.0:
-		p.quitar_estado(StatusEffects.Id.SIGILO)
-		p.sigilo_extra = {}
+		p.quitar_estado(StatusEffects.Id.VELO_HUMO)
 
 
 # LO QUE HACEN LOS ARBOLES AL ACABAR LA HABILIDAD (24/11: Desaparecer y Oportunista), tras sus golpes y los estados que
@@ -576,8 +575,6 @@ func _arbol_tras_golpes(ab: AbilityData, entraron: Array, criticos: int, ultimo:
 func _arbol_tras_usar(ab: AbilityData, obj: Combatant, en_mapa: bool, reparto_mapa: Array) -> Array:
 	var out: Array = []
 	var p: Combatant = _pantalla._player
-	if ab.sigilo_esquiva > 0.0 or ab.sigilo_energia > 0.0 or ab.sigilo_golpe > 0.0:
-		p.sigilo_extra = {"esquiva": ab.sigilo_esquiva, "energia": ab.sigilo_energia, "golpe": ab.sigilo_golpe}
 	# (25/11) ESQUIVA EN EL PASO / BAILAR ESQUIVANDO: una CAPA de esquiva unos turnos (StatusEffects.Id.ESQUIVO, su escala
 	# es la capa: 0,2 = 20 %; ver Combatant.capas_esquiva).
 	if ab.capa_esquiva > 0.0:
@@ -1817,7 +1814,7 @@ func _tirar_efectos_habilidad(ab: AbilityData, objetivo: Combatant, fue_critico:
 			# ORDEN DE ATAQUE (Señalar el hueco): al señalado se le quita el sigilo.
 			if al_enemigo and ab != null and int(a.estado) == StatusEffects.Id.HUECO_SENALADO:
 				if ab.marca_orden:
-					for sg in [StatusEffects.Id.SIGILO, StatusEffects.Id.EN_SOMBRAS]:
+					for sg in [StatusEffects.Id.SIGILO, StatusEffects.Id.VELO_HUMO, StatusEffects.Id.EN_SOMBRAS]:
 						if d.has_status(sg):
 							d.quitar_estado(sg)
 							out.append("%s queda a la vista" % d.nombre)

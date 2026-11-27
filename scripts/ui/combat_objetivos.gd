@@ -256,9 +256,9 @@ func _peso_aggro(c: Combatant, atacante: Combatant = null) -> float:
 	if total > 0.0:
 		var cuota: float = float(atacante.amenaza.get(c, 0.0)) / total
 		w *= 1.0 + AMENAZA_PESO * cuota * float(_pantalla._aliados_vivos().size())
-	if atacante.ecolocaliza and c.has_status(StatusEffects.Id.SIGILO):
+	if atacante.ecolocaliza and c.en_sigilo():
 		w = w / maxf(c.status_aggro_mult(), 0.01) * ECO_SIGILO
-	elif atacante.todo_lo_ve and c.has_status(StatusEffects.Id.SIGILO):
+	elif atacante.todo_lo_ve and c.en_sigilo():
 		w = w / maxf(c.status_aggro_mult(), 0.01)   # el de mil ojos: el sigilo no le esconde a nadie
 	if atacante.emboscada_mult != 1.0 and c.has_status(StatusEffects.Id.PEGAJOSO):
 		w *= EMBOSCADA_PESO
@@ -336,7 +336,7 @@ func habilidad_para_interrumpir(e: Combatant, obj: Combatant) -> AbilityData:
 func generacion_amenaza(quien: Combatant) -> float:
 	if quien == null:
 		return 1.0
-	return quien.amenaza_gen * (AMENAZA_SIGILO if quien.has_status(StatusEffects.Id.SIGILO) else 1.0)
+	return quien.amenaza_gen * (AMENAZA_SIGILO if quien.en_sigilo() else 1.0)
 
 
 # PARAR TAMBIEN SE NOTA: 'defensor' (de los tuyos) ha parado 'parado' puntos de un golpe de 'enemigo'.

@@ -256,19 +256,32 @@ var guardia_contra_escudo: bool = false # lo que devuelves en la postura es un E
 # estoque y (futuro) cualquier buff de esquiva. Si > 0, rompe el tope normal de esquiva
 # (EVADE_MAX 0.35 -> EVADE_MAX_BUFF 0.65) en StatsMath.resolve_attack.
 var evasion_bonus: float = 0.0
-# LO QUE TRAE EL SIGILO DE DESAPARECER (24/11, su arbol): solo cuenta MIENTRAS lleve el Sigilo. "esquiva" (Pies en la
-# niebla, suma a la esquiva), "energia" (Recarga en las sombras: % de su energia maxima al empezar cada turno) y "golpe"
-# (Salir de las sombras: su primer ataque oculto pega este % de mas y le saca del sigilo). Lo pone la habilidad al usarse.
-var sigilo_extra: Dictionary = {}
 # (24/11) DE QUE BANDO Y DE QUE NIVEL DE PISO es (lo pone EnemyData.crear_combatant): el veneno que le entra va por la tabla
 # de su bando y el nivel de su piso (StatusEffects.veneno_base). Los tuyos usan su nivel.
 var es_enemigo: bool = false
 var nivel_piso: int = 1
 
+# LO QUE TRAE EL VELO DE HUMO DE DESAPARECER (24/11, su arbol; 26/11 dentro de su estado con nombre): "esquiva" (Pies en la
+# niebla), "energia" (Recarga en las sombras: % de su energia maxima al empezar cada turno) y "golpe" (Salir de las sombras: su
+# primer ataque oculto pega este % de mas y le quita el velo). 0 sin el Velo.
 func sigilo(que: String) -> float:
-	if sigilo_extra.is_empty() or not has_status(StatusEffects.Id.SIGILO):
-		return 0.0
-	return float(sigilo_extra.get(que, 0.0))
+	var v = get_status(StatusEffects.Id.VELO_HUMO)
+	return float(v.extra("sig_" + que)) if v != null else 0.0
+
+
+# ¿ESTA OCULTO? (26/11) El Sigilo y los estados que cuentan como el ("oculta": el Velo de humo de Desaparecer).
+func en_sigilo() -> bool:
+	for e in statuses:
+		if bool(e.d.get("oculta", false)):
+			return true
+	return false
+
+
+# Le quita todo lo que le oculta (pegar desde las sombras, Orden de ataque...).
+func quitar_sigilo() -> void:
+	for id_s in [StatusEffects.Id.SIGILO, StatusEffects.Id.VELO_HUMO]:
+		if has_status(id_s):
+			quitar_estado(id_s)
 
 # --- RIPOSTE AL BLOQUEAR (la personalidad del escudo PEQUEÑO) ---
 # El estoque ripostea al ESQUIVAR (en_guardia, arriba); la rodela ripostea al BLOQUEAR. Son dos
@@ -1667,7 +1680,7 @@ func runa_mult_contra(defender: Combatant) -> float:
 	if runa_miasma_carga > 0.0 and defender != null:
 		m *= 1.0 + runa_miasma_carga * float(mini(defender.stacks_de(StatusEffects.Id.VENENO), runa_miasma_max))
 	# (18/11) ECOLOCALIZACION: a los que estan en sigilo o en las sombras.
-	if runa_eco_dano > 0.0 and defender != null and (defender.en_sombras() or defender.has_status(StatusEffects.Id.SIGILO)):
+	if runa_eco_dano > 0.0 and defender != null and (defender.en_sombras() or defender.en_sigilo()):
 		m *= 1.0 + runa_eco_dano
 	# SANGRE REAL: las cargas de Sangrado de todos los enemigos de la pelea (su lista compartida, battle_enemies).
 	if runa_sangre_real_carga > 0.0 and defender != null:
