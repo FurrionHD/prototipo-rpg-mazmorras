@@ -421,6 +421,31 @@ ICONOS = [
         "....olmo....", "..ooolmooo..", ".obloooommo.", ".olb....omo.", "olo.b....omo", "oll..ba..mmo",
         "oll..ab..mmo", "olo....b.omo", ".olo....bmo.", ".olloooombo.", "..ooolmooo..", "....olmo...."),
         {'a': (255, 240, 200), 'b': (20, 12, 10)}),
+    # (26/11, el jefe los eligio de la lamina estados_con_nombre) LOS ESTADOS CON NOMBRE PROPIO.
+    ("desjarretado", "Desjarretado", (0.8, 0.3, 0.35), (
+        "....oooo....", "....olmo....", "....olmo...a", "....olmo..a.", "....olmoaa..", "....olaa....",
+        "...aaamo....", "..a.olmo....", ".a..olmo....", "....olmmoo..", "..b.ollllmo.", "....oooooooo"),
+        {'a': (255, 240, 200), 'b': (200, 30, 40)}),
+    ("nervio_tocado", "Nervio tocado", (0.95, 0.85, 0.4), (
+        "a.a.........", ".a..........", "a.a.........", "...oo.......", "...owo......", "....olo.....",
+        ".....olo....", "......olo...", ".......olo..", "........omo.", ".........oo.", "............"),
+        {'a': (255, 255, 230)}),
+    ("velo_humo", "Velo de humo", (0.45, 0.5, 0.6), (
+        "............", "...oooo.....", "..ollllo.oo.", ".ollwlllollo", "olllllllllo.", "ollaaaaaallo",
+        "olllaaaallmo", ".ommllllmmo.", "..ooommmoo..", ".....ooo....", "............", "............"),
+        {'a': (14, 14, 20)}),
+    ("pies_ligeros", "Pies ligeros", (0.5, 0.9, 0.95), (
+        "............", "...oooo.....", "bb.ollo.....", "...ollo.....", "bb.ollo.....", "...ollo.....",
+        "bb.ollloooo.", "...olllllllo", "bb.ommmmmmmo", "...ooooooooo", "............", "............"),
+        {'b': (200, 240, 255)}),
+    ("compas", "Compás", (0.75, 0.85, 1.0), (
+        ".....oo.....", "....olmo....", "....olmo....", "...ollaao...", "...olalmo...", "..ollalmmo..",
+        "..olallmmo..", ".ollallmmmo.", ".olalllmmmo.", "olllllmmmmmo", "oooooooooooo", "............"),
+        {'a': (60, 50, 40)}),
+    ("a_contratiempo", "A contratiempo", (0.95, 0.75, 0.45), (
+        "...oooooo...", "..ollllllo..", ".ollllalllo.", "ollllalllllo", "ollllallllmo", "ollllaaaalmo",
+        "ollllllllmmo", ".ollllllmmo.", "..ommmmmmo..", "...oooooo...", "............", "............"),
+        {'a': (60, 40, 20)}),
 ]
 
 
@@ -595,6 +620,12 @@ EMOJI = {
     "🐺": "paciencia", "🌙": "marca_luna", "🌗": "fases_luna", "🌕": "luz_luna", "🌒": "fases_luna",
     "🌪": "furia_filo",   # (26/11, espada corta: Doble tajo)
     "🔍": "hueco_senalado",   # (26/11, Señalar el hueco: estado con nombre propio)
+    "🦵": "desjarretado",
+    "🧠": "nervio_tocado",
+    "🌁": "velo_humo",
+    "👟": "pies_ligeros",
+    "🎼": "compas",
+    "🥁": "a_contratiempo",
 }
 
 

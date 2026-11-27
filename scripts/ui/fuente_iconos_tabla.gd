@@ -119,4 +119,10 @@ const TABLA := {
 	"🌒": "fases_luna",
 	"🌪": "furia_filo",
 	"🔍": "hueco_senalado",
+	"🦵": "desjarretado",
+	"🧠": "nervio_tocado",
+	"🌁": "velo_humo",
+	"👟": "pies_ligeros",
+	"🎼": "compas",
+	"🥁": "a_contratiempo",
 }

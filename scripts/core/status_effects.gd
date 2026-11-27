@@ -843,7 +843,7 @@ static var _defs: Dictionary = {
 	# (26/11) NERVIO TOCADO, el de Punzada al nervio: el Debil y el Lento que ponia, en UNO. Cada nodo le cambia la fuerza de
 	# UNO de sus dos stats (extras "m_atk_mult" / "m_spd_mult", ver Instance._stat_mult).
 	Id.NERVIO_TOCADO: {
-		"id": Id.NERVIO_TOCADO, "nombre": "Nervio tocado", "icono": "⚡", "color": Color(0.95, 0.85, 0.4),
+		"id": Id.NERVIO_TOCADO, "nombre": "Nervio tocado", "icono": "🧠", "color": Color(0.95, 0.85, 0.4),
 		"turns": 3, "atk_mult": 0.80, "spd_mult": 0.75, "debuff": true, "con_extras": true,
 		"descripcion": "Ni pega igual ni llega a tiempo.",
 	},
