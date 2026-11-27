@@ -43,7 +43,9 @@ EXTRA_LINEA = {}
 
 
 def linea_fija(nodos, clave=""):
-    padres = [n[0] for n in nodos if n[1] == 5]
+    # del nivel 5 (o, si el arbol acaba antes, del ultimo nivel que tenga: Media espada, 27/11)
+    tope = max(n[1] for n in nodos)
+    padres = [n[0] for n in nodos if n[1] == tope]
     out = []
     for nv in range(NIVEL_LINEA[0], NIVEL_LINEA[1] + 1):
         cambios = {"potencia": (P, 1.0), "potencia_coste": (P, 1.0)}
@@ -744,6 +746,306 @@ ARBOLES["corte_de_tendones"] = [
     ("clavarlo", 5, ["arrodillar", "presa_facil", "retroceso_t"], [], "Clavarlo",
      "Lo que no puede andar, se queda donde está.",
      {"enraiza_si_lento": ("set", 0.5), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+]
+
+
+# ======================================================================== LA ESPADA LARGA (27/11, cerrada con el jefe)
+# Con escudo MEDIANO es el CABALLERO que protege y manda (Guardia rota, Voto de guardia, Voz de mando); a DOS MANOS (la otra mano
+# vacia, WeaponData.agarre_*) el ESPADACHIN (Media espada, Guardia del buey, Corte en cruz). Las 3 compartidas parten su arbol en
+# dos RAMAS DE LA MANO ("_rama": escudo / libre, NodoMejora.rama): cada rama solo funciona con su forma de llevar la espada.
+ATURDIDO_L = 7
+MIEDO = 19
+E, L = "escudo", "libre"
+
+# TAJO PESADO: de serie linea 84 x 20 a todos, 275 %, 73 EN, enfr 5.
+ARBOLES["tajo_pesado"] = [
+    ("golpe_y_escudo", 2, [], ["todo_el_peso"], "Golpe y escudo",
+     "Tras el tajo, el canto del escudo.",
+     {"_rama": E, "golpes_min": ("add", 1), "golpes_max": ("add", 1), "mults_golpe": ("set", [1.0, 0.5]),
+      "escudo_desde_golpe": ("set", 1), "forma_escudo_largo": ("set", 40.0), "potencia": (P, 0.375), "potencia_coste": (P, 1.0)}),
+    ("todo_el_peso", 2, [], ["golpe_y_escudo"], "Todo el peso",
+     "Lo que te sobra de aliento, va en la hoja.",
+     {"_rama": L, "todo_el_peso": ("set", 0.5), "potencia": (P, 0.375), "potencia_coste": (P, 1.0)}),
+    ("ejemplo_a_seguir", 3, ["golpe_y_escudo"], ["aplastar"], "Ejemplo a seguir",
+     "Donde golpea el caballero, golpean todos.",
+     {"_rama": E, "estado_golpe": ("set", MARCA), "estado_golpe_prob": ("set", 1.0), "estado_golpe_turnos": ("set", 1),
+      "estado_golpe_mult": ("set", 1.15), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("aplastar", 3, ["golpe_y_escudo"], ["ejemplo_a_seguir"], "Aplastar",
+     "No corta la guardia: la hunde.",
+     {"_rama": E, "estado_golpe": ("set", VULNERABLE), "estado_golpe_prob": ("set", 0.35), "estado_golpe_turnos": ("set", 3),
+      "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("tajo_largo", 3, ["todo_el_peso"], ["hoja_ancha"], "Tajo largo",
+     "Las dos manos alargan el brazo.",
+     {"_rama": L, "forma_radio": ("add", 36.0), "potencia": (P, 0.625), "potencia_coste": (P, 1.0)}),
+    ("hoja_ancha", 3, ["todo_el_peso"], ["tajo_largo"], "Hoja ancha",
+     "La hoja cae de plano y no deja hueco a los lados.",
+     {"_rama": L, "forma_ancho": ("set", 40.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("golpe_que_anima", 4, ["ejemplo_a_seguir", "aplastar"], [], "Golpe que anima",
+     "Cuando cae uno, los tuyos respiran.",
+     {"_rama": E, "energia_aliados_al_matar": ("set", 0.05), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("onda_del_golpe", 4, ["tajo_largo", "hoja_ancha"], [], "Onda del golpe",
+     "El suelo tiembla también a los lados del tajo.",
+     {"_rama": L, "salpica_frac": ("set", 0.3), "salpica_radio": ("set", 30.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("grito_de_victoria", 5, ["golpe_que_anima"], [], "Grito de victoria",
+     "Uno menos, y todos lo celebran con la hoja.",
+     {"_rama": E, "grito_victoria": ("set", True), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("tajo_ascendente", 5, ["onda_del_golpe"], [], "Tajo ascendente",
+     "De abajo arriba: lo levanta del suelo.",
+     {"_rama": L, "retrasa_golpe": ("set", True), "potencia": (P, 0.625), "potencia_coste": (P, 1.0)}),
+]
+
+# TAJO DESARMANTE: de serie cono 90 x 74 a todos, 200 %, Debil 45 % 3 t, 48 EN, enfr 5. Arriba, DESARMADO para las dos ramas.
+ARBOLES["tajo_desarmante"] = [
+    ("mano_temblorosa", 2, [], ["abanico_l"], "Mano temblorosa",
+     "El brazo que tiembla no apunta.",
+     {"_rama": E, "mano_temblorosa": ("set", 0.10), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("abanico_l", 2, [], ["mano_temblorosa"], "Abanico",
+     "Con las dos manos, el tajo se abre más.",
+     {"_rama": L, "forma_apertura": ("set", 140.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("pared", 3, ["mano_temblorosa"], ["debil_largo"], "Pared",
+     "Brazos sin fuerza contra un escudo levantado.",
+     {"_rama": E, "pared_bloqueo": ("set", 0.05), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("debil_largo", 3, ["mano_temblorosa"], ["pared"], "Débil largo",
+     "El brazo tarda en volver.",
+     {"_rama": E, "efectos_turnos_enemigo": ("set", 2), "cooldown": ("add", 1), "potencia": (P, 0.625), "potencia_coste": (P, 1.0)}),
+    ("brazo_largo_l", 3, ["abanico_l"], ["asegurar_corte_l"], "Brazo largo",
+     "Un palmo más de hoja.",
+     {"_rama": L, "forma_radio": ("set", 100.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("asegurar_corte_l", 3, ["abanico_l"], ["brazo_largo_l"], "Asegurar el corte",
+     "Va al brazo, y al brazo llega.",
+     {"_rama": L, "efectos_prob_mult": ("set", 0.75 / 0.45), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("abrir_paso", 4, ["pared", "debil_largo"], [], "Abrir paso",
+     "Sin brazo que pare, los tuyos entran.",
+     {"_rama": E, "abre_paso": ("set", 0.10), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("mano_rapida_l", 4, ["brazo_largo_l", "asegurar_corte_l"], [], "Mano rápida",
+     "El tajo vuelve antes a la mano.",
+     {"_rama": L, "cooldown": ("add", -1), "potencia": (P, 0.0), "potencia_coste": (P, 1.0)}),
+    ("desarmado", 5, ["abrir_paso", "mano_rapida_l"], [], "Desarmado",
+     "Al que ya no podía con el arma, se la quitas.",
+     {"desarma": ("set", True), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+]
+
+# ESTOCADA MARCIAL: de serie linea 94 x 10 a todos, 190 %, Vulnerable 45 % (x0,70) 3 t, 52 EN, enfr 4.
+ARBOLES["estocada_marcial"] = [
+    ("hasta_el_fondo", 2, [], ["por_encima"], "Hasta el fondo",
+     "La punta no se queda en la piel.",
+     {"_rama": E, "efectos_mult_de": ("add", {VULNERABLE: 0.60}), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("por_encima", 2, [], ["hasta_el_fondo"], "Por encima del escudo",
+     "Por arriba no hay escudo que valga.",
+     {"_rama": L, "penetracion_extra": ("add", 0.25), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("contra_el_que_se_cubre", 3, ["hasta_el_fondo"], [], "Contra el que se cubre",
+     "Al que se esconde tras su escudo, se le busca por encima.",
+     {"_rama": E, "extra_si_defiende": ("set", 0.3), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("estocada_larga", 3, ["por_encima"], ["ritmo_marcial"], "Estocada larga",
+     "Con las dos manos, la punta llega más lejos.",
+     {"_rama": L, "forma_radio": ("set", 130.0), "potencia": (P, 0.625), "potencia_coste": (P, 1.0)}),
+    ("ritmo_marcial", 3, ["por_encima"], ["estocada_larga"], "Ritmo marcial",
+     "Una estocada limpia es aire en los pulmones.",
+     {"_rama": L, "energia_por_critico": ("set", 0.10), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("combo_del_caballero", 4, ["contra_el_que_se_cubre"], [], "Combo del caballero",
+     "Primero le quitas la fuerza; luego, la punta.",
+     {"_rama": E, "crit_si_estado": ("set", DEBIL), "crit_si_estado_extra": ("set", 0.25), "potencia": (P, 0.5),
+      "potencia_coste": (P, 1.0)}),
+    ("leccion_marcial", 4, ["estocada_larga", "ritmo_marcial"], [], "Lección marcial",
+     "La estocada abre; el tajo pesado cierra.",
+     {"_rama": L, "leccion_marcial": ("set", 0.25), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("carga_conjunta", 5, ["combo_del_caballero"], [], "Carga conjunta",
+     "Una orden, una estocada, y todos detrás.",
+     {"_rama": E, "carga_conjunta": ("set", True), "cooldown": ("add", 1), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+]
+
+# GUARDIA ROTA (solo escudo mediano): tajo 210 % en cono 100 x 74 + escudazo 95 % (con tu defensa) que aturde 30 %, en guardia.
+ARBOLES["guardia_rota"] = [
+    ("aturdir_seguro", 2, [], ["abrir_la_guardia"], "Aturdir seguro",
+     "El escudo va a la sien, no al hombro.",
+     {"efectos_prob_de": ("add", {ATURDIDO_L: 0.55}), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("abrir_la_guardia", 2, [], ["aturdir_seguro"], "Abrir la guardia",
+     "El tajo aparta lo que tenía delante.",
+     {"estado_golpe": ("set", VULNERABLE), "estado_golpe_prob": ("set", 0.5), "estado_golpe_turnos": ("set", 2),
+      "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("escudazo_fuerte", 3, ["aturdir_seguro"], ["doble_escudazo", "empujon"], "Escudazo fuerte",
+     "Todo el brazo detrás del escudo.",
+     {"mults_golpe": ("set", [2.1, 1.4]), "potencia": (P, 0.375), "potencia_coste": (P, 1.0)}),
+    ("doble_escudazo", 3, ["aturdir_seguro"], ["escudazo_fuerte", "empujon"], "Doble escudazo",
+     "Y otra vez, por si no se enteró.",
+     {"golpes_min": ("add", 1), "golpes_max": ("add", 1), "mults_golpe": ("add", [0.6]), "potencia": (P, 0.375),
+      "potencia_coste": (P, 1.0)}),
+    ("empujon", 3, ["aturdir_seguro"], ["escudazo_fuerte", "doble_escudazo"], "Empujón",
+     "Lo que golpea el escudo, se aparta.",
+     {"tiron": ("set", -40.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("tajo_ancho_g", 3, ["abrir_la_guardia"], ["golpe_de_gracia"], "Tajo ancho",
+     "El tajo abre a todos los de delante.",
+     {"forma_apertura": ("set", 150.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("golpe_de_gracia", 3, ["abrir_la_guardia"], ["tajo_ancho_g"], "Golpe de gracia",
+     "Al que no se tiene en pie, se le busca el hueco.",
+     {"crit_si_estado": ("set", ATURDIDO_L), "crit_si_estado_extra": ("set", 0.25), "potencia": (P, 0.5),
+      "potencia_coste": (P, 1.0)}),
+    ("ahora", 4, ["escudazo_fuerte", "doble_escudazo", "empujon"], ["senal_de_carga"], "¡Ahora!",
+     "Mientras no se entera, que le peguen todos.",
+     {"aliados_extra_si_estado": ("set", 0.2), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("senal_de_carga", 4, ["escudazo_fuerte", "doble_escudazo", "empujon"], ["ahora"], "Señal de carga",
+     "Cuando cae aturdido, los tuyos cogen aire.",
+     {"energia_aliados_si_aturde": ("set", 0.05), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("guardia_solida", 4, ["tajo_ancho_g", "golpe_de_gracia"], ["cubrir_al_lado"], "Guardia sólida",
+     "El escudo no baja después del golpe.",
+     {"guardia_bloqueo_extra": ("set", 0.15), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("cubrir_al_lado", 4, ["tajo_ancho_g", "golpe_de_gracia"], ["guardia_solida"], "Cubrir al de al lado",
+     "Tu escudo también es el suyo.",
+     {"cubre_al_lado": ("set", True), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("mano_rapida_g", 5, ["ahora", "senal_de_carga", "guardia_solida", "cubrir_al_lado"], [], "Mano rápida",
+     "Golpe, escudo y vuelta a empezar.",
+     {"cooldown": ("add", -1), "potencia": (P, 0.0), "potencia_coste": (P, 1.0)}),
+]
+
+# MEDIA ESPADA (a dos manos): linea 70 solo al primero, 260 %, ignora 35 % def, 58 EN, enfr 5. Sin nivel 5.
+ARBOLES["media_espada"] = [
+    ("entre_las_placas", 2, [], ["punta_certera"], "Entre las placas",
+     "La punta busca la juntura.",
+     {"penetracion_extra": ("set", 0.6), "potencia": (P, 0.375), "potencia_coste": (P, 1.0)}),
+    ("punta_certera", 2, [], ["entre_las_placas"], "Punta certera",
+     "Sabes dónde clavarla.",
+     {"crit_extra": ("add", 0.25), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("quebrar_la_coraza", 3, ["entre_las_placas"], ["contra_el_grande"], "Quebrar la coraza",
+     "Lo que atraviesa, lo deja agrietado.",
+     {"estado_golpe": ("set", CORROSION), "estado_golpe_prob": ("set", 1.0), "estado_golpe_turnos": ("set", 3),
+      "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("contra_el_grande", 3, ["entre_las_placas"], ["quebrar_la_coraza"], "Contra el grande",
+     "Cuanto más grande, más fácil de encontrar.",
+     {"extra_contra_grandes": ("set", 0.3), "potencia": (P, 0.375), "potencia_coste": (P, 1.0)}),
+    ("remate_m", 3, ["punta_certera"], ["atravesar_m"], "Remate",
+     "Al que ya cae, la última.",
+     {"bonus_vida_baja": ("set", 0.4), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("atravesar_m", 3, ["punta_certera"], ["remate_m"], "Atravesar",
+     "Sale por la espalda del primero y aún llega al de detrás.",
+     {"atraviesa_uno": ("set", 0.5), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("mano_rapida_m", 4, ["quebrar_la_coraza", "contra_el_grande"], [], "Mano rápida",
+     "La sacas y ya la tienes otra vez arriba.",
+     {"cooldown": ("add", -1), "potencia": (P, 0.0), "potencia_coste": (P, 1.0)}),
+    ("paso_adelante", 4, ["remate_m", "atravesar_m"], [], "Paso adelante",
+     "Un paso al clavarla, todo el cuerpo detrás.",
+     {"acercarse": ("add", 40.0), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}),
+]
+
+# CORTE EN CRUZ (a dos manos): cono 110 x 80 a todos, 2 tajos de 105 %, el 2o x1,3 al que ya le entro el 1o, 56 EN, enfr 5.
+ARBOLES["corte_en_cruz"] = [
+    ("cruz_cerrada", 2, [], ["cruz_ancha"], "Cruz cerrada",
+     "El segundo tajo entra justo por el primero.",
+     {"tras_acierto_mult": ("set", 1.6), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
+    ("cruz_ancha", 2, [], ["cruz_cerrada"], "Cruz ancha",
+     "Los brazos de la cruz, más abiertos.",
+     {"forma_apertura": ("set", 160.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("tercer_trazo", 3, ["cruz_cerrada"], ["herida_en_cruz"], "Tercer trazo",
+     "Con uno solo delante, la cruz lleva un trazo más.",
+     {"golpes_si_uno": ("set", 1), "dano_mult": ("mult", 0.9), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
+    ("herida_en_cruz", 3, ["cruz_cerrada"], ["tercer_trazo"], "Herida en cruz",
+     "Donde se cruzan los dos tajos, la herida no cierra.",
+     {"estado_golpe": ("set", SANGRADO), "estado_golpe_prob": ("set", 0.5), "estado_golpe_turnos": ("set", 3),
+      "estado_golpe_tras_acierto": ("set", True), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("brazo_largo_c", 3, ["cruz_ancha"], [], "Brazo largo",
+     "Un palmo más de hoja en cada brazo de la cruz.",
+     {"forma_radio": ("set", 105.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("inercia", 4, ["tercer_trazo", "herida_en_cruz", "brazo_largo_c"], [], "Inercia",
+     "La hoja no se para: sigue hacia lo siguiente.",
+     {"inercia": ("set", 0.05), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("mano_rapida_c", 5, ["inercia"], [], "Mano rápida",
+     "La cruz vuelve antes a dibujarse.",
+     {"cooldown": ("add", -1), "potencia": (P, 0.0), "potencia_coste": (P, 1.0)}),
+]
+
+# GUARDIA DEL BUEY (a dos manos): postura, no pega; tu siguiente habilidad sale en su forma del buey; te pegan +20 % mientras la
+# tienes; 30 EN, enfr 3. Lo de sus nodos va DENTRO de su estado (GUARDIA_BUEY, extras; ver AbilityData.extras_de_estado).
+ARBOLES["guardia_del_buey"] = [
+    ("buey_firme", 2, [], ["buey_vigilante"], "Buey firme",
+     "La hoja arriba, y el cuerpo también cubierto.",
+     {"buey_firme": ("set", True), "potencia_coste": (P, 1.0)}),
+    ("buey_vigilante", 2, [], ["buey_firme"], "Buey vigilante",
+     "Desde arriba se ve venir todo.",
+     {"buey_esquiva": ("set", 0.15), "potencia_coste": (P, 1.0)}),
+    ("paciencia_del_buey", 3, ["buey_firme"], ["mirada_del_buey"], "Paciencia del buey",
+     "Cada golpe que aguantas, lo devuelves.",
+     {"buey_paciencia": ("set", 0.10), "potencia_coste": (P, 1.0)}),
+    ("mirada_del_buey", 3, ["buey_vigilante"], ["paciencia_del_buey"], "Mirada del buey",
+     "Te ven levantar la hoja y se lo piensan.",
+     {"buey_mirada": ("set", 0.3), "potencia_coste": (P, 1.0)}),
+    ("peso_del_buey", 4, ["paciencia_del_buey", "mirada_del_buey"], ["hoja_que_cae"], "Peso del buey",
+     "Lo que cae de arriba cae solo.",
+     {"buey_coste": ("set", 0.3), "potencia_coste": (P, 1.0)}),
+    ("hoja_que_cae", 4, ["paciencia_del_buey", "mirada_del_buey"], ["peso_del_buey"], "Hoja que cae",
+     "El golpe desde arriba salpica a los de al lado.",
+     {"buey_salpica": ("set", 0.15), "potencia_coste": (P, 1.0)}),
+    ("buey_doble", 5, ["peso_del_buey", "hoja_que_cae"], [], "Buey doble",
+     "Bajas la hoja... y la vuelves a subir.",
+     {"buey_usos": ("set", 2), "cooldown": ("add", 1), "potencia_coste": (P, 1.0)}),
+]
+
+# VOTO DE GUARDIA (solo escudo mediano): circulo 99 en ti, JURAMENTO a ti (la defensa del Baluarte) y los tuyos del circulo en
+# defensa; 42 EN, enfr 4. Lo de sus nodos va DENTRO del Juramento.
+ARBOLES["voto_de_guardia"] = [
+    ("juramento_a_todos", 2, [], ["juramento_fuerte"], "Baluarte a todos",
+     "No juras solo: juran contigo.",
+     {"juramento_a_todos": ("set", True), "potencia_coste": (P, 1.0)}),
+    ("juramento_fuerte", 2, [], ["juramento_a_todos"], "Baluarte fuerte",
+     "Plantado, y más entero que nunca.",
+     {"juramento_def": ("set", 1.40), "potencia_coste": (P, 1.0)}),
+    ("circulo_grande", 3, ["juramento_a_todos"], ["firmes"], "Círculo grande",
+     "Tu voz llega más lejos.",
+     {"forma_radio": ("set", 150.0), "potencia_coste": (P, 1.0)}),
+    ("firmes", 3, ["juramento_a_todos"], ["circulo_grande"], "Firmes",
+     "Ni un golpe en la cabeza les hace soltar el escudo.",
+     {"juramento_firmes": ("set", True), "potencia_coste": (P, 1.0)}),
+    ("cerrar_filas", 3, ["juramento_fuerte"], ["aguante"], "Cerrar filas",
+     "Cuantos más a tu lado, más duro.",
+     {"juramento_filas": ("set", 0.05), "potencia_coste": (P, 1.0)}),
+    ("aguante", 3, ["juramento_fuerte"], ["cerrar_filas"], "Aguante",
+     "Cada golpe que te llevas te recuerda por qué estás aquí.",
+     {"juramento_aguante": ("set", 0.03), "potencia_coste": (P, 1.0)}),
+    ("respiro_v", 4, ["circulo_grande", "firmes"], ["limpiar"], "Respiro",
+     "Un momento para recomponerse.",
+     {"juramento_cura": ("set", 0.05), "potencia_coste": (P, 1.0)}),
+    ("limpiar", 4, ["circulo_grande", "firmes"], ["respiro_v"], "Limpiar",
+     "Te sacudes lo que te habían echado encima.",
+     {"juramento_limpia": ("set", 1), "potencia_coste": (P, 1.0)}),
+    ("piel_de_hierro", 4, ["cerrar_filas", "aguante"], [], "Piel de hierro",
+     "Lo que te ponen, se te quita antes.",
+     {"juramento_piel": ("set", True), "potencia_coste": (P, 1.0)}),
+    ("voto_largo", 5, ["respiro_v", "limpiar", "piel_de_hierro"], [], "Voto largo",
+     "Lo que se jura, se cumple hasta el final.",
+     {"efectos_turnos_extra": ("set", 2), "cooldown": ("add", 1), "potencia_coste": (P, 1.0)}),
+]
+
+# VOZ DE MANDO (solo escudo mediano): da a todo el grupo el buff VOZ DE MANDO (la velocidad de la Presteza y lo de sus nodos
+# dentro), 66 EN, enfr 6.
+ARBOLES["voz_de_mando"] = [
+    ("a_por_ellos", 2, [], ["liderazgo"], "¡A por ellos!",
+     "La orden y el golpe, todo en uno.",
+     {"voz_ataque": ("set", 0.10), "potencia_coste": (P, 1.0)}),
+    ("liderazgo", 2, [], ["a_por_ellos"], "Liderazgo",
+     "Cuantos más te siguen, más fuerte pegas.",
+     {"voz_liderazgo": ("set", 0.05), "potencia_coste": (P, 1.0)}),
+    ("por_los_huecos", 3, ["a_por_ellos"], ["arriba"], "¡Por los huecos!",
+     "Les señalas dónde no llega su armadura.",
+     {"voz_penetra": ("set", 0.10), "potencia_coste": (P, 1.0)}),
+    ("arriba", 3, ["a_por_ellos"], ["por_los_huecos"], "¡Arriba!",
+     "Una voz y se te pasa el mareo.",
+     {"voz_limpia": ("set", True), "potencia_coste": (P, 1.0)}),
+    ("bandera", 3, ["liderazgo"], ["voz_que_asusta"], "Bandera",
+     "Los que están a tu lado pelean como tú.",
+     {"voz_bandera": ("set", True), "potencia_coste": (P, 1.0)}),
+    ("voz_que_asusta", 3, ["liderazgo"], ["bandera"], "Voz que asusta",
+     "La orden la oyen también ellos.",
+     {"voz_miedo": ("set", 0.3), "potencia_coste": (P, 1.0)}),
+    ("al_mas_lento", 4, ["por_los_huecos", "arriba"], [], "Al más lento",
+     "El que se queda atrás, el primero en moverse.",
+     {"voz_al_lento": ("set", 0.25), "potencia_coste": (P, 1.0)}),
+    ("orden_rapida", 4, ["bandera", "voz_que_asusta"], [], "Orden rápida",
+     "Lo dices y ya estás en marcha.",
+     {"orden_rapida": ("set", 0.5), "potencia_coste": (P, 1.0)}),
+    ("orden_larga", 5, ["al_mas_lento", "orden_rapida"], ["mano_rapida_v"], "Orden larga",
+     "Una orden que se recuerda.",
+     {"efectos_turnos_extra": ("set", 1), "cooldown": ("add", 1), "potencia_coste": (P, 1.0)}),
+    ("mano_rapida_v", 5, ["al_mas_lento", "orden_rapida"], ["orden_larga"], "Mano rápida",
+     "La siguiente orden ya la tienes en la boca.",
+     {"cooldown": ("add", -1), "potencia_coste": (P, 1.0)}),
 ]
 
 

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/items/ability_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/items/status_application.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/items/nodo_mejora.gd" id="nodo_mejora"]
 
 [sub_resource type="Resource" id="SA_0"]
 script = ExtResource("2")
@@ -9,6 +10,222 @@ estado = 88
 prob = 1.0
 en_objetivo = false
 turns = 3
+
+[sub_resource type="Resource" id="NM_gua_buey_firme"]
+script = ExtResource("nodo_mejora")
+id = &"buey_firme"
+nombre = "Buey firme"
+descripcion = "La hoja arriba, y el cuerpo también cubierto."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"buey_vigilante"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"buey_firme": ["set", true], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_buey_vigilante"]
+script = ExtResource("nodo_mejora")
+id = &"buey_vigilante"
+nombre = "Buey vigilante"
+descripcion = "Desde arriba se ve venir todo."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"buey_firme"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"buey_esquiva": ["set", 0.15], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_paciencia_del_buey"]
+script = ExtResource("nodo_mejora")
+id = &"paciencia_del_buey"
+nombre = "Paciencia del buey"
+descripcion = "Cada golpe que aguantas, lo devuelves."
+padres = Array[StringName]([&"buey_firme"])
+excluye = Array[StringName]([&"mirada_del_buey"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"buey_paciencia": ["set", 0.1], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_mirada_del_buey"]
+script = ExtResource("nodo_mejora")
+id = &"mirada_del_buey"
+nombre = "Mirada del buey"
+descripcion = "Te ven levantar la hoja y se lo piensan."
+padres = Array[StringName]([&"buey_vigilante"])
+excluye = Array[StringName]([&"paciencia_del_buey"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"buey_mirada": ["set", 0.3], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_peso_del_buey"]
+script = ExtResource("nodo_mejora")
+id = &"peso_del_buey"
+nombre = "Peso del buey"
+descripcion = "Lo que cae de arriba cae solo."
+padres = Array[StringName]([&"paciencia_del_buey", &"mirada_del_buey"])
+excluye = Array[StringName]([&"hoja_que_cae"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"buey_coste": ["set", 0.3], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_hoja_que_cae"]
+script = ExtResource("nodo_mejora")
+id = &"hoja_que_cae"
+nombre = "Hoja que cae"
+descripcion = "El golpe desde arriba salpica a los de al lado."
+padres = Array[StringName]([&"paciencia_del_buey", &"mirada_del_buey"])
+excluye = Array[StringName]([&"peso_del_buey"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"buey_salpica": ["set", 0.15], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_buey_doble"]
+script = ExtResource("nodo_mejora")
+id = &"buey_doble"
+nombre = "Buey doble"
+descripcion = "Bajas la hoja... y la vuelves a subir."
+padres = Array[StringName]([&"peso_del_buey", &"hoja_que_cae"])
+excluye = Array[StringName]([])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"buey_usos": ["set", 2], "cooldown": ["add", 1], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_linea_6"]
+script = ExtResource("nodo_mejora")
+id = &"linea_6"
+nombre = "Nivel 6"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"buey_doble"])
+excluye = Array[StringName]([])
+nivel_min = 6
+dominio = 1500
+oro = 1024000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_linea_7"]
+script = ExtResource("nodo_mejora")
+id = &"linea_7"
+nombre = "Nivel 7"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_6"])
+excluye = Array[StringName]([])
+nivel_min = 7
+dominio = 1800
+oro = 1638000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_linea_8"]
+script = ExtResource("nodo_mejora")
+id = &"linea_8"
+nombre = "Nivel 8"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_7"])
+excluye = Array[StringName]([])
+nivel_min = 8
+dominio = 2100
+oro = 2621000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_linea_9"]
+script = ExtResource("nodo_mejora")
+id = &"linea_9"
+nombre = "Nivel 9"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_8"])
+excluye = Array[StringName]([])
+nivel_min = 9
+dominio = 2400
+oro = 4194000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_linea_10"]
+script = ExtResource("nodo_mejora")
+id = &"linea_10"
+nombre = "Nivel 10"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_9"])
+excluye = Array[StringName]([])
+nivel_min = 10
+dominio = 2700
+oro = 6710000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_linea_11"]
+script = ExtResource("nodo_mejora")
+id = &"linea_11"
+nombre = "Nivel 11"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_10"])
+excluye = Array[StringName]([])
+nivel_min = 11
+dominio = 3000
+oro = 10736000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_linea_12"]
+script = ExtResource("nodo_mejora")
+id = &"linea_12"
+nombre = "Nivel 12"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_11"])
+excluye = Array[StringName]([])
+nivel_min = 12
+dominio = 3300
+oro = 17178000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_linea_13"]
+script = ExtResource("nodo_mejora")
+id = &"linea_13"
+nombre = "Nivel 13"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_12"])
+excluye = Array[StringName]([])
+nivel_min = 13
+dominio = 3600
+oro = 27485000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_linea_14"]
+script = ExtResource("nodo_mejora")
+id = &"linea_14"
+nombre = "Nivel 14"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_13"])
+excluye = Array[StringName]([])
+nivel_min = 14
+dominio = 3900
+oro = 43976000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_linea_15"]
+script = ExtResource("nodo_mejora")
+id = &"linea_15"
+nombre = "Nivel 15"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_14"])
+excluye = Array[StringName]([])
+nivel_min = 15
+dominio = 4200
+oro = 70362000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_linea_16"]
+script = ExtResource("nodo_mejora")
+id = &"linea_16"
+nombre = "Nivel 16"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_15"])
+excluye = Array[StringName]([])
+nivel_min = 16
+dominio = 4500
+oro = 112579000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
 
 [resource]
 script = ExtResource("1")
@@ -22,3 +239,5 @@ requiere_off_libre = true
 pone_buey = true
 efectos = [SubResource("SA_0")]
 descripcion = "Postura de espada a dos manos: la hoja arriba, junto a la cabeza, y todo el peso detrás. Lo siguiente que hagas sale de otra manera (su forma del buey). Mientras la tienes, te pegan más."
+; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
+arbol = [SubResource("NM_gua_buey_firme"), SubResource("NM_gua_buey_vigilante"), SubResource("NM_gua_paciencia_del_buey"), SubResource("NM_gua_mirada_del_buey"), SubResource("NM_gua_peso_del_buey"), SubResource("NM_gua_hoja_que_cae"), SubResource("NM_gua_buey_doble"), SubResource("NM_gua_linea_6"), SubResource("NM_gua_linea_7"), SubResource("NM_gua_linea_8"), SubResource("NM_gua_linea_9"), SubResource("NM_gua_linea_10"), SubResource("NM_gua_linea_11"), SubResource("NM_gua_linea_12"), SubResource("NM_gua_linea_13"), SubResource("NM_gua_linea_14"), SubResource("NM_gua_linea_15"), SubResource("NM_gua_linea_16")]
