@@ -1120,6 +1120,22 @@ func _mult_pasivas(atacante: Combatant, defensor: Combatant) -> float:
 	# EMBOSCADA (la araña): a quien esta pegado en su telaraña.
 	if atacante.emboscada_mult != 1.0 and defensor.has_status(StatusEffects.Id.PEGAJOSO):
 		m *= atacante.emboscada_mult
+	# (27/11, espada larga) LIDERAZGO / BANDERA (Voz de mando): el daño de mas de quien la lleva. ABRIR PASO (Brazo vencido) y
+	# ¡AHORA! (Guardia rota): los compañeros del que puso el estado le pegan mas.
+	var voz_m = atacante.get_status(StatusEffects.Id.VOZ_MANDO)
+	if voz_m != null and float(voz_m.extra("lider")) > 0.0:
+		m *= 1.0 + float(voz_m.extra("lider"))
+	var bv = defensor.get_status(StatusEffects.Id.BRAZO_VENCIDO)
+	if bv != null:
+		var mejor_ap: float = 0.0
+		for a in bv.autores:
+			if a["c"] != atacante:
+				mejor_ap = maxf(mejor_ap, float((a["ex"] as Dictionary).get("abre_paso", 0.0)))
+		m *= 1.0 + mejor_ap
+	if defensor.has_meta(&"ahora") and defensor.has_status(StatusEffects.Id.ATURDIDO):
+		var ah: Array = defensor.get_meta(&"ahora")
+		if ah.size() == 2 and ah[0] != atacante:
+			m *= 1.0 + float(ah[1])
 	# REY DE LA CAMADA: las de su familia pegan mas mientras el viva.
 	m *= _mult_camada(atacante)
 	# RABIA DEL GUARDIAN (el Minotauro): en rabia pega mas.
@@ -2832,6 +2848,10 @@ func _golpe_basico(obj: Combatant, escala: float, nota: String, principal: bool,
 	var result := StatsMath.resolve_attack(_player, obj, def_e, -1.0, 0.0, arbol_basico.penetra(_player))
 	escala *= _player.mult_arbol_basico * mult_antes * arbol_basico.mult_despues(_player, result) \
 		* (1.0 + _player.sigilo("golpe"))   # (24/11) Salir de las sombras (Desaparecer): pegando oculto
+	# (27/11, espada larga) INERCIA (Corte en cruz): lo guardado para el siguiente ataque, y se gasta.
+	if _player.extra_siguiente > 0.0:
+		escala *= 1.0 + _player.extra_siguiente
+		_player.extra_siguiente = 0.0
 	if escala != 1.0:
 		result.damage = float(result.damage) * escala
 		if result.has("dmg_imbue"):

@@ -6,7 +6,7 @@
 
 [sub_resource type="Resource" id="SA_0"]
 script = ExtResource("2")
-estado = 13
+estado = 90
 prob = 1.0
 en_objetivo = false
 a_todo_el_grupo = true

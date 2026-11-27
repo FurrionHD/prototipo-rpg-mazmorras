@@ -600,6 +600,10 @@ static func resolve_attack(attacker: Combatant, defender: Combatant,
 	# La PENETRACION del arma (ligeras) come una parte de la defensa del CUERPO, no la del escudo con
 	# el que te paran. Un escudazo (atk_override) no pega con el arma, asi que no la lleva.
 	# 'penetra_extra' = la que pone la habilidad encima (AbilityData.penetracion_extra).
+	# (27/11, espada larga) ¡POR LOS HUECOS! (Voz de mando): con la Voz, ignoran un poco mas.
+	var voz = attacker.get_status(StatusEffects.Id.VOZ_MANDO)
+	if voz != null:
+		penetra_extra += float(voz.extra("voz_penetra"))
 	var penetra := clampf(attacker.penetracion + penetra_extra, 0.0, 1.0) if atk_override < 0.0 else 0.0
 	# (23/11) ROMPEARMADURA (arbol del basico del hacha): las cargas que lleva le quitan defensa contra TODOS.
 	var rompe: float = clampf(float(defender.rompe_armadura_n) * defender.rompe_armadura_valor, 0.0, 0.9)

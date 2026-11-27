@@ -426,6 +426,37 @@ func extras_de_estado(id_estado: int) -> Dictionary:
 				out["sig_energia"] = sigilo_energia
 			if sigilo_golpe > 0.0:
 				out["sig_golpe"] = sigilo_golpe
+		StatusEffects.Id.GUARDIA_BUEY:
+			if buey_firme:
+				out["m_dmg_taken_mult"] = 1.0
+			if buey_esquiva > 0.0:
+				out["f_evade_flat"] = buey_esquiva
+			if buey_paciencia > 0.0:
+				out["buey_paciencia"] = buey_paciencia
+			if buey_coste > 0.0:
+				out["buey_coste"] = buey_coste
+			if buey_salpica > 0.0:
+				out["buey_salpica"] = buey_salpica
+		StatusEffects.Id.JURAMENTO:
+			if juramento_def > 0.0:
+				out["m_def_mult"] = juramento_def
+			if juramento_firmes:
+				out["firmes"] = true
+			if juramento_aguante > 0.0:
+				out["aguante"] = juramento_aguante
+			if juramento_piel:
+				out["piel"] = true
+		StatusEffects.Id.VOZ_MANDO:
+			if voz_ataque > 0.0:
+				out["m_atk_mult"] = 1.0 + voz_ataque
+				out["m_spell_dmg_mult"] = 1.0 + voz_ataque
+			if voz_penetra > 0.0:
+				out["voz_penetra"] = voz_penetra
+		StatusEffects.Id.BRAZO_VENCIDO:
+			if mano_temblorosa > 0.0:
+				out["f_precision_flat"] = -mano_temblorosa
+			if abre_paso > 0.0:
+				out["abre_paso"] = abre_paso
 		StatusEffects.Id.OPORTUNISTA:
 			if oport_cadena > 0:
 				out["op_cadena"] = float(oport_cadena)

@@ -243,6 +243,10 @@ var guardia_contra_mult: float = 1.0    # daño del riposte al esquivar (vs un b
 var guardia_capa: float = 0.0
 # (25/11) ENCADENAR (Paso ligero): tu SIGUIENTE habilidad cuesta este % menos de energia (se gasta al pagarla).
 var descuento_hab: float = 0.0
+# (27/11, espada larga) INERCIA (Corte en cruz): tu siguiente ataque (basico o habilidad) hace este % de mas; se gasta al usarlo.
+var extra_siguiente: float = 0.0
+# (27/11) LECCION MARCIAL (Estocada marcial): tu siguiente uso de ESA habilidad (ruta de su ficha -> % de mas) pega mas.
+var extra_proxima_hab: Dictionary = {}
 # (25/11) LO QUE TRAE LA GUARDIA DE SU ARBOL (AbilityData.guardia_*): solo mientras dura (salir_de_guardia lo quita).
 var guardia_todos_lados: bool = false
 var guardia_contra_critico: bool = false
@@ -976,6 +980,11 @@ func consumir_amplificadores(elem: int) -> Array:
 func es_inmune(id: int) -> bool:
 	if inmune_estados.has(id) or Elementos.inmunidades_de(elemento).has(id):
 		return true
+	# (27/11, espada larga) FIRMES (Voto de guardia): con su Juramento, no se queda Aturdido.
+	if id == StatusEffects.Id.ATURDIDO:
+		var jur = get_status(StatusEffects.Id.JURAMENTO)
+		if jur != null and bool(jur.extra("firmes", false)):
+			return true
 	# (18/11) ECOLOCALIZACION (5 piezas): ni Cegado ni A oscuras.
 	if runa_eco and (id == StatusEffects.Id.CEGUERA or id == StatusEffects.Id.A_OSCURAS):
 		return true
@@ -1434,6 +1443,14 @@ func golpe_de_ahora() -> float:
 
 
 func take_damage(amount: float, es_dot: bool = false) -> void:
+	# (27/11, espada larga) AGUANTE (Juramento) y PACIENCIA DEL BUEY: cada golpe que encaja (no los de con el tiempo).
+	if not es_dot and amount > 0.0:
+		var jur = get_status(StatusEffects.Id.JURAMENTO)
+		if jur != null and float(jur.extra("aguante")) > 0.0:
+			regen_energy(float(jur.extra("aguante")) * max_energy)
+		var buey = get_status(StatusEffects.Id.GUARDIA_BUEY)
+		if buey != null and float(buey.extra("buey_paciencia")) > 0.0:
+			buey.extras["buey_cargas"] = mini(3, int(buey.extra("buey_cargas")) + 1)
 	if invulnerable:
 		if not es_dot:
 			_golpe_recibido = maxf(amount, 0.0)
@@ -1881,6 +1898,11 @@ func apply_status(id: int, turns: int = -1, magnitude: float = -1.0,
 	if es_inmune(id):
 		print("[estado] %s es INMUNE a %s" % [nombre, String(d.get("nombre", "?"))])
 		return
+	# (27/11, espada larga) PIEL DE HIERRO (Voto de guardia): con su Juramento, lo malo dura 1 turno menos (nunca menos de 1).
+	if bool(d.get("debuff", false)) and turns > 1:
+		var jur_p = get_status(StatusEffects.Id.JURAMENTO)
+		if jur_p != null and bool(jur_p.extra("piel", false)):
+			turns -= 1
 	# El ESCUDO DE AGUA de las runas (set Marea): mientras dura, ni Lento ni Frio (ni Congelado, 12/11).
 	if runa_escudo_agua > 0.0 and not escudo_es_jaula() and (id == StatusEffects.Id.LENTO or id == StatusEffects.Id.CONGELACION 			or id == StatusEffects.Id.CONGELADO):
 		print("[runas] %s: el escudo de agua para el %s" % [nombre, String(d.get("nombre", "?"))])
@@ -2858,6 +2880,14 @@ var provocador_remoto: int = -2
 
 # ¿No puede lanzar hechizos ni habilidades? (Silencio). Le quedan el golpe basico, Defender,
 # los objetos y huir: te corta las jugadas, no el turno.
+# (27/11) DESARMADO (Tajo desarmante): sin sus habilidades de arma (las magicas, si).
+func desarmado() -> bool:
+	for e in statuses:
+		if bool(e.d.get("desarmado", false)):
+			return true
+	return false
+
+
 func silenciado() -> bool:
 	if puertas_remotas >= 0:
 		return (puertas_remotas & PUERTA_SILENCIO) != 0

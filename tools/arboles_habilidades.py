@@ -844,7 +844,7 @@ ARBOLES["estocada_marcial"] = [
      {"_rama": L, "energia_por_critico": ("set", 0.10), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
     ("combo_del_caballero", 4, ["contra_el_que_se_cubre"], [], "Combo del caballero",
      "Primero le quitas la fuerza; luego, la punta.",
-     {"_rama": E, "crit_si_estado": ("set", DEBIL), "crit_si_estado_extra": ("set", 0.25), "potencia": (P, 0.5),
+     {"_rama": E, "crit_si_estado": ("set", 93), "crit_si_estado_extra": ("set", 0.25), "potencia": (P, 0.5),
       "potencia_coste": (P, 1.0)}),
     ("leccion_marcial", 4, ["estocada_larga", "ritmo_marcial"], [], "Lección marcial",
      "La estocada abre; el tajo pesado cierra.",

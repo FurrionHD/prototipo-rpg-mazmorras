@@ -79,7 +79,12 @@ enum Id { VENENO, SANGRADO, QUEMADURA, LENTO, DEBIL, VULNERABLE, FORTALEZA, ATUR
 	PIES_LIGEROS,
 	COMPAS,
 	A_CONTRATIEMPO,
-	GUARDIA_BUEY }
+	GUARDIA_BUEY,
+	JURAMENTO,
+	VOZ_MANDO,
+	GRITO_VICTORIA,
+	DESARMADO,
+	BRAZO_VENCIDO }
 
 # Veneno: base de daño (nivel 1) + tope global de stacks. Cada stack DUPLICA el daño
 # (base x 2^(stacks-1)); las habilidades/enemigos capan a que stack llegan. PROVISIONAL.
@@ -881,6 +886,37 @@ static var _defs: Dictionary = {
 		"turns": 3, "usos": 1, "dmg_taken_mult": 1.2, "con_extras": true,
 		"descripcion": "La hoja arriba y todo el peso detrás: lo siguiente que hagas sale de otra manera.",
 	},
+	# (27/11, espada larga) LOS ESTADOS CON NOMBRE DE SUS ARBOLES. JURAMENTO (Voto de guardia, el jefe le puso el nombre): la
+	# defensa del Baluarte y, dentro, lo de sus nodos (Firmes, Aguante, Piel de hierro... ver Combatant).
+	Id.JURAMENTO: {
+		"id": Id.JURAMENTO, "nombre": "Juramento", "icono": "📜", "color": Color(0.6, 0.75, 0.95),
+		"turns": 3, "def_mult": 1.25, "con_extras": true,
+		"descripcion": "Por aquí no pasa nadie.",
+	},
+	# VOZ DE MANDO (el jefe: "un buff llamado Voz de mando que lo hace todo"): la velocidad de la Presteza y lo de sus nodos.
+	Id.VOZ_MANDO: {
+		"id": Id.VOZ_MANDO, "nombre": "Voz de mando", "icono": "📣", "color": Color(0.95, 0.8, 0.4),
+		"turns": 3, "spd_mult": 1.25, "con_extras": true,
+		"descripcion": "Una orden corta y clara: los pies se mueven antes que la idea.",
+	},
+	# GRITO DE VICTORIA (Tajo pesado, escudo): al derribar, todo el grupo; mas ataque y mas daño magico.
+	Id.GRITO_VICTORIA: {
+		"id": Id.GRITO_VICTORIA, "nombre": "Grito de victoria", "icono": "🙌", "color": Color(1.0, 0.7, 0.35),
+		"turns": 2, "atk_mult": 1.10, "spell_dmg_mult": 1.10,
+		"descripcion": "Uno menos, y todos lo celebran con la hoja.",
+	},
+	# DESARMADO (Tajo desarmante, nodo del nivel 5): no puede usar sus habilidades de arma (las magicas, si).
+	Id.DESARMADO: {
+		"id": Id.DESARMADO, "nombre": "Desarmado", "icono": "🫳", "color": Color(0.75, 0.75, 0.8),
+		"turns": 2, "desarmado": true, "debuff": true,
+		"descripcion": "El arma, en el suelo. Las manos, vacías.",
+	},
+	# BRAZO VENCIDO (Tajo desarmante; NOMBRE PROVISIONAL, preguntarle al jefe): el Debil que ponia, con nombre, y lo de sus nodos.
+	Id.BRAZO_VENCIDO: {
+		"id": Id.BRAZO_VENCIDO, "nombre": "Brazo vencido", "icono": "💪", "color": Color(0.75, 0.6, 0.5),
+		"turns": 3, "atk_mult": 0.80, "debuff": true, "con_extras": true,
+		"descripcion": "El golpe sale, pero sale sin nadie detrás.",
+	},
 
 	# EL SET CONCENTRACION (12/11, el de la Polilla insomne): cada frase bien recitada le pone una carga (hasta el tope del
 	# set) y fallar una se las quita todas (CombatMagia). Cada carga, + el daño magico que diga el set (mult_override). Dura
@@ -1151,7 +1187,7 @@ class Instance extends RefCounted:
 	# arriba (atk/def/spd) tienen metodo propio porque los usa medio motor; este vale para los que
 	# no necesitan uno: dmg_taken_mult, heal_recv_mult, def_flat_mult, aggro_mult...
 	func mult_de(clave: String) -> float:
-		if not d.has(clave):
+		if not d.has(clave) and not extras.has("m_" + clave):
 			return 1.0
 		return _stat_mult(clave)
 
@@ -1177,9 +1213,11 @@ class Instance extends RefCounted:
 	# mochila_extra). Espejo de _stat_mult pero para lo que SUMA en vez de multiplicar: un +5% de
 	# critico no es un x1.05, es cinco puntos porcentuales.
 	func flat_de(clave: String) -> float:
+		# (27/11) lo que le pone un nodo ("f_<clave>": Mano temblorosa, Buey vigilante...) se SUMA a lo del catalogo
+		var de_nodo: float = float(extras.get("f_" + clave, 0.0))
 		if not d.has(clave):
-			return 0.0
-		return float(d[clave]) * float(stacks) * escala
+			return de_nodo
+		return float(d[clave]) * float(stacks) * escala + de_nodo
 
 	# ¿Es un plato de cocina? (para la exclusion mutua y para pintar mm:ss en vez de turnos)
 	func familia() -> String: return str(d.get("familia", ""))
@@ -1392,10 +1430,19 @@ const EXTRAS := {
 	"op_oculto": "Cada vez que entra detrás, queda con Sigilo durante {n} turnos.",
 	"op_energia": "Cada vez que entra detrás, recupera un {p} de su energía máxima.",
 	"op_dual": "Con dos armas, el golpe de la segunda al entrar detrás inflige el daño entero.",
+	"abre_paso": "Los compañeros de {quien} le hacen un {p} más de daño.",
+	"firmes": "No puede quedar Aturdido.",
+	"aguante": "Cada golpe que encaja le devuelve un {p} de su energía máxima.",
+	"piel": "Los estados que le ponen duran 1 turno menos (nunca menos de 1).",
+	"lider": "Sus golpes hacen un {p} más de daño verdadero.",
+	"voz_penetra": "Ignora un {p} de la defensa.",
+	"buey_paciencia": "Cada golpe que encaja, su forma del buey hace un {p} más (hasta 3 veces).",
+	"buey_coste": "Su forma del buey cuesta un {p} menos de energía.",
+	"buey_salpica": "Su forma del buey hace un {p} de su daño también a los pegados a su objetivo.",
 	"presa": "Contra él, todos tienen {v} de probabilidad de crítico por cada Desjarretado del mismo corte que siga en pie.",
 }
 # Las que son de CADA autor (las demas, de todos, una vez).
-const EXTRAS_PERSONALES := ["ojo", "energia", "caza"]
+const EXTRAS_PERSONALES := ["ojo", "energia", "caza", "abre_paso"]
 
 
 static func _frase_extra(clave: String, v, quien: String) -> String:

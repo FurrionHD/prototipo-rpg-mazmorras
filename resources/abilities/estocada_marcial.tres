@@ -86,7 +86,7 @@ excluye = Array[StringName]([])
 nivel_min = 4
 dominio = 900
 oro = 160000
-cambios = {"crit_si_estado": ["set", 4], "crit_si_estado_extra": ["set", 0.25], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"crit_si_estado": ["set", 93], "crit_si_estado_extra": ["set", 0.25], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
 rama = "escudo"
 
 [sub_resource type="Resource" id="NM_est_leccion_marcial"]

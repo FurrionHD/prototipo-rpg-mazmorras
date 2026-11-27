@@ -6,7 +6,7 @@
 
 [sub_resource type="Resource" id="SA_debil"]
 script = ExtResource("2")
-estado = 4
+estado = 93
 prob = 0.45
 
 [sub_resource type="Resource" id="NM_taj_mano_temblorosa"]
