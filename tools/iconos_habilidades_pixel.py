@@ -286,6 +286,10 @@ def _persiguen(L):
 def _remate(L):
     L.filas(1, 4, GOTA_G)
     tajo(L, 4, 11, 11, 0)
+def _reabrir(L):   # (30/11, elegida la B) la gota de sangre y la flecha que vuelve: la herida, otra vez
+    L.filas(3, 3, GOTA_G)
+    L.arco(6.0, 6.0, 5.3, 200, 470, ['E', 'E', 'F'], paso=8)
+    L.filas(0, 4, ["E.", "EE"])
 def _frenesi(L):
     L.filas(3, 2, RELOJ)
     tajo(L, 0, 11, 3, 8)
@@ -361,6 +365,11 @@ def _toxina(L):
     L.filas(3, 3, rc(GOTA_G, VERDE))
     for x, y in ((1, 1), (10, 1), (0, 7), (11, 8), (5, 0)):
         L.px(x, y, 'g')
+CHISPA = [".E.", "EwE", ".E."]
+def _veneno_vivo(L):   # (30/11, elegida la A) la gota verde que chispea: el veneno que despierta
+    L.filas(3, 4, rc(GOTA_G, VERDE))
+    for x, y in ((0, 1), (9, 0), (9, 8)):
+        L.filas(x, y, CHISPA)
 def _senal(L):
     L.filas(0, 4, rc(GOTA_G, VERDE))
     L.filas(7, 3, RAYO)
@@ -444,7 +453,7 @@ NODOS = [
     ("rafaga", [("mas_tajos", "Más tajos", _mas_tajos), ("hoja_fina", "Hoja fina", _hoja_fina),
                 ("remolino", "Remolino", _remolino), ("brazo_largo", "Brazo largo", _brazo_largo),
                 ("mil_cortes", "Mil cortes", _mil_cortes), ("entrar_bailando", "Entrar bailando", _entrar_bailando),
-                ("persiguen", "Persiguen", _persiguen), ("remate", "Remate", _remate),
+                ("persiguen", "Persiguen", _persiguen), ("remate", "Remate", _remate), ("reabrir", "Reabrir", _reabrir),
                 ("frenesi", "Frenesí", _frenesi), ("ligera", "Ráfaga ligera", _ligera)]),
     ("punalada", [("punto_debil", "Punto débil", _punto_debil), ("herida_abierta", "Herida abierta", _herida_abierta),
                   ("hasta_el_mango", "Hasta el mango", _hasta_el_mango), ("por_la_espalda", "Por la espalda", _por_la_espalda),
@@ -455,7 +464,8 @@ NODOS = [
                           ("dosis_cargadas", "Dosis cargadas", _dosis_cargadas), ("veneno_fuerte", "Veneno fuerte", _veneno_fuerte),
                           ("compartir", "Compartir", _compartir), ("mano_rapida", "Mano rápida", _mano_rapida),
                           ("acido", "Ácido", _acido), ("ponzona_sangre", "Ponzoña y sangre", _ponzona_sangre),
-                          ("toxina", "Toxina", _toxina), ("senal", "Señal", _senal)]),
+                          ("toxina", "Toxina", _toxina), ("senal", "Señal", _senal),
+                          ("veneno_vivo", "Veneno vivo", _veneno_vivo)]),
     ("desaparecer", [("nube_grande", "Nube grande", _nube_grande), ("a_fondo", "A fondo", _a_fondo),
                      ("humo_espeso", "Humo espeso", _humo_espeso), ("humo_todos", "Humo para todos", _humo_todos),
                      ("salir_sombras", "Salir de sombras", _salir_sombras), ("escabullirse", "Escabullirse", _escabullirse),

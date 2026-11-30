@@ -731,6 +731,10 @@ func secundario_para(n_enemigos: int) -> float:
 @export var imbue_comparte_usos: int = 0     # COMPARTIR EL FRASCO: el aliado mas cercano tambien, con estos ataques
 @export var imbue_acido: float = 0.0         # ACIDO: cada golpe impregnado que acierta, -esto de defensa (hasta 3, 3 turnos)
 @export var imbue_con_sangre: float = 0.0    # PONZOÑA Y SANGRE: envenenado y sangrando, los dos hacen este % de mas
+@export var imbue_aviva: bool = false   # (30/11) VENENO VIVO: cada golpe a un envenenado le aviva el veneno (Combatant.avivar_dots)
+@export var aviva_dots: bool = false   # (30/11) DESANGRAR: tras el golpe, todos sus DoT le hacen el daño de un turno sin gastarse
+@export var aviva_mult: float = 1.0   # (30/11) lo que pega de mas el daño AVIVADO por esta habilidad (Desangrar, Reabrir: x1,4)
+@export var remate_aviva: bool = false   # (30/11) REABRIR (Rafaga): el ultimo golpe aviva veneno y Sangrado a cada uno que pille
 @export var imbue_revienta: bool = false     # TOXINA QUE REVIENTA: al tope de dosis, todo lo que le quedaba de golpe
 @export var imbue_senal: float = 0.0         # SEÑAL DEL VENENO: golpe a un envenenado, este % de tu energia maxima
 # --- OPORTUNISTA (24/11, su arbol): cambian el estado Oportunista que se pone (0 = lo del catalogo) ---
@@ -1535,6 +1539,18 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 				_pct_entero(imbue_acido))
 		"imbue_con_sangre":
 			return "Si el enemigo tiene a la vez veneno y Sangrado, los dos le hacen un %s más de daño." % _pct_entero(imbue_con_sangre)
+		"imbue_aviva":
+			return ("Cada golpe a un enemigo envenenado hace que su veneno le inflija al momento el daño de un turno, sin quitárselo "
+				+ "(una vez por turno tuyo a cada enemigo).") if imbue_aviva else ""
+		"aviva_dots":
+			return ("Tras el golpe, cada daño por turno que tenga el enemigo (veneno, Sangrado, Quemadura...) le inflige al momento "
+				+ "el daño de un turno, sin quitárselo (una vez por turno tuyo a cada enemigo).") if aviva_dots else ""
+		"remate_aviva":
+			return ("El último golpe hace que el veneno y el Sangrado de cada enemigo que pille le inflijan al momento el daño de un "
+				+ "turno, sin quitárselos (una vez por turno tuyo a cada enemigo).") if remate_aviva else ""
+		"aviva_mult":
+			return ("El daño por turno que aviva esta habilidad es un %s mayor." % _pct_entero(aviva_mult - 1.0)) \
+				if aviva_mult > 1.0 else ""
 		"imbue_revienta":
 			return "Cuando el enemigo llega al tope de dosis, el veneno le inflige de golpe todo el daño que le quedaba y se le quita." \
 				if imbue_revienta else ""

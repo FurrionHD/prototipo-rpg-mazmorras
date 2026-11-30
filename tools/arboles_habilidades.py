@@ -103,15 +103,20 @@ ARBOLES = {
         ("persiguen", 4, ["remolino", "brazo_largo"], [], "Tajos que persiguen",
          "Cuando uno cae, la hoja ya va hacia el siguiente, y con más ganas.",
          {"bonus_por_baja": ("set", 0.15), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}),
-        ("remate", 4, ["mil_cortes", "entrar_bailando"], [], "Remate",
+        ("remate", 4, ["mil_cortes", "entrar_bailando"], ["reabrir"], "Remate",
          "El último tajo busca la herida que abrieron los primeros.",
          {"remate_estado": ("set", SANGRADO), "remate_mult": ("set", 1.5), "potencia": (P, 0.625), "potencia_coste": (P, 1.0)}),
+        # (30/11, el jefe: "el Remate puede ser dos ramas, una para el que juega DoT y otra para el que no") REABRIR: el ultimo
+        # tajo AVIVA veneno y Sangrado (Combatant.avivar_dots) a cada uno que pille, sin el x1,5.
+        ("reabrir", 4, ["mil_cortes", "entrar_bailando"], ["remate"], "Reabrir",
+         "El último tajo no busca la herida: la despierta.",
+         {"remate_aviva": ("set", True), "aviva_mult": ("set", 1.4), "potencia": (P, 0.625), "potencia_coste": (P, 1.0)}),
         # Nv5: se llega desde cualquiera de los dos lados. (24/11, muñecos: frenesi iba siempre detras de la ligera -la
         # energia frena, no el enfriamiento-: se lleva 30 de 40 en vez de 15; remate x2 se pasaba con 2 tajos: x1,5)
-        ("frenesi", 5, ["persiguen", "remate"], ["ligera"], "Frenesí",
+        ("frenesi", 5, ["persiguen", "remate", "reabrir"], ["ligera"], "Frenesí",
          "Acabas una ráfaga y el brazo ya pide la siguiente.",
          {"cooldown": ("add", -1), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}),
-        ("ligera", 5, ["persiguen", "remate"], ["frenesi"], "Ráfaga ligera",
+        ("ligera", 5, ["persiguen", "remate", "reabrir"], ["frenesi"], "Ráfaga ligera",
          "Menos fuerza en cada tajo y menos aliento en cada ráfaga.",
          {"potencia": (P, 0.625), "potencia_coste": (P, 0.375)}),
     ],
@@ -143,8 +148,12 @@ ARBOLES = {
          "A los que ya se tambalean no les das tiempo a levantarse.",
          {"bonus_vida_baja": ("set", 0.4), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}),
         ("desangrar", 4, ["arteria", "mano_segura"], ["asesinato"], "Desangrar",
-         "Abres lo que ya estaba abierto, y sale todo de una vez.",
-         {"detona_estado": ("set", SANGRADO), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+         "Hurgas en lo que ya estaba abierto, y todo lo que lleva dentro vuelve a escocer.",
+         # (30/11, el jefe) ya NO gasta el sangrado: AVIVA todos sus DoT (Combatant.avivar_dots); a cambio la Puñalada pega
+         # x0,75 (la rama de DoT; la de Asesinato, el golpe gordo). Tras la tanda (DoT corto: -25 % contra el jefe) el jefe NO
+         # quiso subir el golpe sino lo avivado: x1,4 SOLO al avivar con la habilidad (los ticks no, que ya hay runas de sangrado).
+         # Con eso seguia -23 % contra el jefe (pesaba el x0,75): el golpe a x0,9 (tanda avivar2_daga).
+         {"aviva_dots": ("set", True), "aviva_mult": ("set", 1.4), "dano_mult": ("mult", 0.9), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
         # Nv5: desde cualquiera de los dos del nivel 4
         ("ejecucion", 5, ["asesinato"], ["golpe_y_fuera"], "Ejecución",
          "Uno menos, y la mano ya está lista para el siguiente.",
@@ -254,12 +263,16 @@ ARBOLES = {
         ("ponzona_sangre", 4, ["dosis_cargadas", "veneno_fuerte"], ["acido"], "Ponzoña y sangre",
          "Por una herida abierta, el veneno corre más deprisa.",
          {"imbue_con_sangre": ("set", 0.15), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
-        ("toxina", 5, ["ponzona_sangre"], ["senal"], "Toxina que revienta",
+        ("toxina", 5, ["ponzona_sangre"], ["senal", "veneno_vivo"], "Toxina que revienta",
          "Cuando ya no cabe más veneno, sale todo de golpe.",
          {"imbue_revienta": ("set", True), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
-        ("senal", 5, ["acido"], ["toxina"], "Señal del veneno",
+        ("senal", 5, ["acido"], ["toxina", "veneno_vivo"], "Señal del veneno",
          "Sabes quién va a caer, y eso te da aire.",
          {"imbue_senal": ("set", 0.05), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+        # (30/11, el jefe) VENENO VIVO: cada golpe a un envenenado le AVIVA el veneno (una vez por turno tuyo a cada uno).
+        ("veneno_vivo", 5, ["acido"], ["toxina", "senal"], "Veneno vivo",
+         "Cada corte despierta el veneno que ya llevaba dentro.",
+         {"imbue_aviva": ("set", True), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
     ],
 }
 

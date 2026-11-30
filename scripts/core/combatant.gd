@@ -956,6 +956,12 @@ var imbue_acido: float = 0.0
 var imbue_con_sangre: float = 0.0
 var imbue_revienta: bool = false
 var imbue_senal: float = 0.0
+# (30/11) VENENO VIVO (Filo): cada golpe a un envenenado le aviva el veneno (ver avivar_dots).
+var imbue_aviva: bool = false
+# (30/11) AVIVAR (daga): los turnos que lleva este (los cuenta tick_statuses) y, en la VICTIMA, en que turno de cada autor
+# la avivaron ya (una vez por turno tuyo a cada enemigo: la Rafaga que pilla a cuatro aviva a los cuatro, ninguno dos veces).
+var turnos_propios: int = 0
+var _avivado_en: Dictionary = {}
 # PONZOÑA Y SANGRE en la VICTIMA: si lleva veneno Y sangrado, los dos le hacen este % de mas (lo deja el golpe impregnado).
 var ponzona_sangre: float = 0.0
 
@@ -1030,6 +1036,7 @@ func aplicar_imbue(elem: int, pct: float, usos: int, cuerpo: bool,
 	imbue_con_sangre = 0.0
 	imbue_revienta = false
 	imbue_senal = 0.0
+	imbue_aviva = false
 	imbue_extra_estado = extra_estado
 	imbue_extra_prob = extra_prob
 	imbue_prisma = prisma
@@ -1203,6 +1210,9 @@ func roll_imbue(target: Combatant) -> String:
 	# (24/11) SEÑAL DEL VENENO (Filo): pegar a uno que ya esta envenenado te devuelve energia.
 	if imbue_senal > 0.0 and target.has_status(StatusEffects.Id.VENENO):
 		regen_energy(imbue_senal * max_energy)
+	# (30/11) VENENO VIVO (Filo): el veneno que ya llevaba le hace al momento el daño de un turno, sin gastarse.
+	if imbue_aviva and target.has_status(StatusEffects.Id.VENENO):
+		target.avivar_dots(self, [StatusEffects.Id.VENENO])
 	# Con QUE stat compite: Magia si viene de un hechizo, DESTREZA si la puso un arma. Un picaro
 	# que envenena su daga no tiene Magia, asi que medirlo por Magia lo dejaba sin veneno.
 	var stat: float = float(abilities.destreza) if imbue_por_destreza else float(abilities.magia)
@@ -2156,6 +2166,7 @@ func _min_turns_status(id: int):
 # se saltan el PRIMER decremento (flag 'fresh'), asi un buff/debuff de 3 turnos sigue
 # activo durante la accion de los 3 turnos (si no, se "gasta" uno antes de poder usarlo).
 func tick_statuses() -> Dictionary:
+	turnos_propios += 1   # (30/11) AVIVAR: una vez por turno de cada autor
 	enfriar_control()   # un turno mas sin que le prenda un control: el decaimiento se va soltando
 	# DOS MENTES: las cabezas dormidas pierden ESTE turno y luego se despiertan.
 	cabezas_este_turno = cabezas_dormidas.duplicate()
@@ -2355,6 +2366,42 @@ func detonar_estado(id: int) -> float:
 	quitar_estado(id)
 	take_damage(queda)
 	return queda
+
+
+# AVIVAR (30/11, la daga: Desangrar, el Remate que aviva y Veneno vivo; idea de HSR): sus DoT (todos, o solo los de 'solo')
+# le hacen AHORA el daño de un turno, como en su tick (Ponzoña y sangre, solo la brasa mas fuerte, lo que recorte el daño por
+# turno), SIN gastar turnos ni cargas. Una vez por turno de 'autor' a cada uno. Devuelve el daño hecho. 'mult': lo que pega de
+# mas al avivarlos CON UNA HABILIDAD (30/11, el jefe: Desangrar y Reabrir x1,4; los ticks normales no cambian, que ya hay runas).
+func avivar_dots(autor: Combatant, solo: Array = [], mult: float = 1.0) -> float:
+	if not is_alive():
+		return 0.0
+	var clave: int = autor.get_instance_id() if autor != null else 0
+	var marca: int = autor.turnos_propios if autor != null else -1
+	if _avivado_en.has(clave) and int(_avivado_en[clave]) == marca:
+		return 0.0
+	var arde: Dictionary = {}
+	for e in statuses:
+		if String(e.d.get("stack_mode", "")) == "brasas" and (not arde.has(e.id()) or e.magnitude > arde[e.id()].magnitude):
+			arde[e.id()] = e
+	var total: float = 0.0
+	var etiquetas: Array = []
+	for e in statuses:
+		if not solo.is_empty() and not solo.has(e.id()):
+			continue
+		var dmg: float = e.dot_damage()
+		if dmg <= 0.0 or (arde.has(e.id()) and arde[e.id()] != e):
+			continue
+		if ponzona_sangre > 0.0 and (e.id() == StatusEffects.Id.VENENO or e.id() == StatusEffects.Id.SANGRADO) 				and has_status(StatusEffects.Id.VENENO) and has_status(StatusEffects.Id.SANGRADO):
+			dmg *= 1.0 + ponzona_sangre
+		total += dmg
+		etiquetas.append("%s %.1f" % [str(e.d.get("icono", "?")), dmg])
+	if total <= 0.0:
+		return 0.0
+	_avivado_en[clave] = marca
+	total *= status_dot_taken_mult() * mult
+	take_damage(total, true)   # como un DoT: no lo tapa el escudo del sequito
+	print("[estado] %s: le avivan %s = %.2f | HP %.2f/%.2f" % [nombre, " ".join(etiquetas), total, current_hp, max_hp])
+	return total
 
 
 func quitar_estado(id: int) -> bool:
