@@ -177,6 +177,18 @@ var fac_resist_def: float = 0.0       # normal, Firme: resistencia a estados mie
 # (30/11, Golpe de escudo) GUARDIA QUE RECUPERA: energia por golpe parado en esa guardia, y las veces que quedan.
 var guardia_recupera: float = 0.0
 var guardia_recupera_quedan: int = 0
+# (30/11, Postura de rodela) lo de su arbol, copiado al ponerse en la postura (ver CombatHabilidades.poner_guardia).
+var guardia_contra_aturde: float = 0.0
+var guardia_contra_retrasa: float = 0.0
+var guardia_baila: float = 0.0
+var guardia_aparta: float = 0.0
+var guardia_lee: float = 0.0
+var guardia_barata: float = 0.0      # energia que devuelve si nadie la toca
+var guardia_tocada: bool = false
+var guardia_mas: int = 0             # acciones tuyas de mas que aguanta (Postura larga)
+# LEER EL GOLPE: critico de mas TU SIGUIENTE TURNO (se pone al esquivar/parar; vale el turno que viene y se va).
+var crit_siguiente: float = 0.0
+var crit_siguiente_vivo: bool = false
 
 # (30/11) PLANTADO EN CARNE (Guardia de carne): ni empujones ni retrasos.
 func carne_plantado() -> bool:
@@ -208,6 +220,11 @@ func fac_al_empezar_turno() -> void:
 	if fac_anula_espera > 0:
 		fac_anula_espera -= 1
 	defiende_boton = false
+	if crit_siguiente_vivo:   # (Leer el golpe) ya ha tenido su turno
+		crit_siguiente = 0.0
+		crit_siguiente_vivo = false
+	elif crit_siguiente > 0.0:
+		crit_siguiente_vivo = true
 	guardia_recupera = 0.0
 	guardia_recupera_quedan = 0
 	fac_coraza_cargas = 0
@@ -1512,7 +1529,22 @@ func _guardia_spd() -> float: return guardia_spd_mult if en_guardia else 1.0
 
 # Sale de la postura de guardia y resetea sus numeros (lo llama el combate al empezar tu
 # turno: la postura dura "hasta tu proxima accion", como el Defender).
-func salir_de_guardia() -> void:
+func salir_de_guardia(al_empezar_turno: bool = false) -> void:
+	# (30/11) POSTURA LARGA: al empezar tu turno, aguanta las acciones de mas que le queden.
+	if al_empezar_turno and en_guardia and guardia_mas > 0:
+		guardia_mas -= 1
+		return
+	# (30/11) POSTURA BARATA: si nadie la ha tocado, devuelve su parte de energia.
+	if al_empezar_turno and en_guardia and guardia_barata > 0.0 and not guardia_tocada:
+		regen_energy(guardia_barata)
+	guardia_contra_aturde = 0.0
+	guardia_contra_retrasa = 0.0
+	guardia_baila = 0.0
+	guardia_aparta = 0.0
+	guardia_lee = 0.0
+	guardia_barata = 0.0
+	guardia_tocada = false
+	guardia_mas = 0
 	# (25/11) GUARDIA QUE NO CAE: al salir, la mitad de su capa un turno mas (el estado Esquivo).
 	if en_guardia and guardia_no_cae and guardia_capa > 0.0:
 		apply_status(StatusEffects.Id.ESQUIVO, 1, -1.0, 1, false, -1, 0.0, guardia_capa * 0.5)

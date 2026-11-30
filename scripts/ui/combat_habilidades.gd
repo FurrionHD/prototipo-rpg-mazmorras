@@ -490,6 +490,17 @@ func poner_guardia(pg: Combatant, ab: AbilityData, de_la_habilidad: bool) -> Arr
 			out.append("%s reta a %d enemigo%s" % [pg.nombre, cerca.size(), "" if cerca.size() == 1 else "s"])
 	pg.guardia_contra_mult = ab.contra_mult
 	pg.guardia_contra_escudo = ab.contra_con_escudo
+	# (30/11, Postura de rodela) lo de su arbol
+	pg.guardia_contra_aturde = ab.guardia_contra_aturde
+	pg.guardia_contra_retrasa = ab.guardia_contra_retrasa
+	pg.guardia_baila = ab.guardia_baila
+	pg.guardia_aparta = ab.guardia_aparta
+	pg.guardia_lee = ab.guardia_lee
+	pg.guardia_barata = ab.coste(1) * ab.postura_barata if de_la_habilidad else 0.0
+	pg.guardia_tocada = false
+	pg.guardia_mas = ab.postura_larga if de_la_habilidad else 0
+	if pg.guardia_mas > 0:   # y el escudo arriba, lo mismo
+		pg.guardia_turnos_quedan = maxi(pg.guardia_turnos_quedan, pg.guardia_mas)
 	# (26/11, el jefe) EN GUARDIA CON RODELA: la postura se suma a la de la rodela (que con el estoque no sale): el escudo
 	# ARRIBA (paras lo que no esquivas y la rodela lo devuelve, ShieldData.contra_prob) ademas de la contra al esquivar.
 	if lleva_rodela(pg) and not ab.contra_con_escudo:

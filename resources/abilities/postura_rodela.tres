@@ -1,6 +1,307 @@
 [gd_resource type="Resource" script_class="AbilityData" format=3]
 
 [ext_resource type="Script" path="res://scripts/items/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/nodo_mejora.gd" id="nodo_mejora"]
+
+[sub_resource type="Resource" id="NM_pos_escudazo_duro"]
+script = ExtResource("nodo_mejora")
+id = &"escudazo_duro"
+nombre = "Escudazo duro"
+descripcion = "Lo que devuelves, lo devuelves con todo."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"pies_de_duelista"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"contra_mult": ["set", 1.05], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pos_pies_de_duelista"]
+script = ExtResource("nodo_mejora")
+id = &"pies_de_duelista"
+nombre = "Pies de duelista"
+descripcion = "La rodela se mueve, y tú con ella."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"escudazo_duro"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"evasion_bonus": ["set", 0.24], "contra_mult": ["set", 0.9], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pos_contra_que_aturde"]
+script = ExtResource("nodo_mejora")
+id = &"contra_que_aturde"
+nombre = "Contra que aturde"
+descripcion = "El borde de la rodela, a la sien."
+padres = Array[StringName]([&"escudazo_duro"])
+excluye = Array[StringName]([&"desequilibrar", &"contra_con_el_arma"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"guardia_contra_aturde": ["set", 0.2], "contra_mult": ["set", 1.26], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pos_desequilibrar"]
+script = ExtResource("nodo_mejora")
+id = &"desequilibrar"
+nombre = "Desequilibrar"
+descripcion = "Cada respuesta le saca del sitio."
+padres = Array[StringName]([&"escudazo_duro"])
+excluye = Array[StringName]([&"contra_que_aturde", &"contra_con_el_arma"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"guardia_contra_retrasa": ["set", 0.1], "contra_mult": ["set", 1.26], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pos_contra_con_el_arma"]
+script = ExtResource("nodo_mejora")
+id = &"contra_con_el_arma"
+nombre = "Contra con el arma"
+descripcion = "La rodela para; la otra mano responde."
+padres = Array[StringName]([&"escudazo_duro"])
+excluye = Array[StringName]([&"contra_que_aturde", &"desequilibrar"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"contra_con_escudo": ["set", false], "contra_mult": ["set", 1.05], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pos_aliento"]
+script = ExtResource("nodo_mejora")
+id = &"aliento"
+nombre = "Aliento"
+descripcion = "Cada golpe que no llega es aire que te queda."
+padres = Array[StringName]([&"pies_de_duelista"])
+excluye = Array[StringName]([&"bailar", &"fuera_de_alcance"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"guardia_respiro": ["set", 0.06], "contra_mult": ["set", 1.26], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pos_bailar"]
+script = ExtResource("nodo_mejora")
+id = &"bailar"
+nombre = "Bailar"
+descripcion = "Cada paso que esquivas te acerca a tu turno."
+padres = Array[StringName]([&"pies_de_duelista"])
+excluye = Array[StringName]([&"aliento", &"fuera_de_alcance"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"guardia_baila": ["set", 0.1], "contra_mult": ["set", 1.26], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pos_fuera_de_alcance"]
+script = ExtResource("nodo_mejora")
+id = &"fuera_de_alcance"
+nombre = "Fuera de alcance"
+descripcion = "Esquivas y ya no estás donde estabas."
+padres = Array[StringName]([&"pies_de_duelista"])
+excluye = Array[StringName]([&"aliento", &"bailar"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"guardia_aparta": ["set", 20.0], "contra_mult": ["set", 1.26], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pos_leer_el_golpe_a"]
+script = ExtResource("nodo_mejora")
+id = &"leer_el_golpe_a"
+nombre = "Leer el golpe"
+descripcion = "Ya has visto cómo pega: la próxima va al hueco."
+padres = Array[StringName]([&"contra_que_aturde", &"desequilibrar", &"contra_con_el_arma"])
+excluye = Array[StringName]([&"capa_de_rodela_a"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"guardia_lee": ["set", 0.2], "contra_mult": ["set", 1.764], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pos_capa_de_rodela_a"]
+script = ExtResource("nodo_mejora")
+id = &"capa_de_rodela_a"
+nombre = "Capa de rodela"
+descripcion = "La rodela también para, aunque sea poco."
+padres = Array[StringName]([&"contra_que_aturde", &"desequilibrar", &"contra_con_el_arma"])
+excluye = Array[StringName]([&"leer_el_golpe_a"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"guardia_capa_tamano": ["set", 1.0], "contra_mult": ["set", 1.764], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pos_leer_el_golpe_b"]
+script = ExtResource("nodo_mejora")
+id = &"leer_el_golpe_b"
+nombre = "Leer el golpe"
+descripcion = "Ya has visto cómo pega: la próxima va al hueco."
+padres = Array[StringName]([&"aliento", &"bailar", &"fuera_de_alcance"])
+excluye = Array[StringName]([&"capa_de_rodela_b"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"guardia_lee": ["set", 0.2], "contra_mult": ["set", 1.764], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pos_capa_de_rodela_b"]
+script = ExtResource("nodo_mejora")
+id = &"capa_de_rodela_b"
+nombre = "Capa de rodela"
+descripcion = "La rodela también para, aunque sea poco."
+padres = Array[StringName]([&"aliento", &"bailar", &"fuera_de_alcance"])
+excluye = Array[StringName]([&"leer_el_golpe_b"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"guardia_capa_tamano": ["set", 1.0], "contra_mult": ["set", 1.764], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pos_postura_larga"]
+script = ExtResource("nodo_mejora")
+id = &"postura_larga"
+nombre = "Postura larga"
+descripcion = "La guardia no baja aunque pase el turno."
+padres = Array[StringName]([&"leer_el_golpe_a", &"capa_de_rodela_a", &"leer_el_golpe_b", &"capa_de_rodela_b"])
+excluye = Array[StringName]([&"postura_barata"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"postura_larga": ["set", 1], "contra_mult": ["set", 2.2638], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pos_postura_barata"]
+script = ExtResource("nodo_mejora")
+id = &"postura_barata"
+nombre = "Postura barata"
+descripcion = "Si nadie se atreve, no has gastado nada."
+padres = Array[StringName]([&"leer_el_golpe_a", &"capa_de_rodela_a", &"leer_el_golpe_b", &"capa_de_rodela_b"])
+excluye = Array[StringName]([&"postura_larga"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"postura_barata": ["set", 0.5], "contra_mult": ["set", 2.4696], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pos_linea_6"]
+script = ExtResource("nodo_mejora")
+id = &"linea_6"
+nombre = "Nivel 6"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"postura_larga", &"postura_barata"])
+excluye = Array[StringName]([])
+nivel_min = 6
+dominio = 1500
+oro = 1024000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0], "contra_mult": ["set", 4.0337]}
+
+[sub_resource type="Resource" id="NM_pos_linea_7"]
+script = ExtResource("nodo_mejora")
+id = &"linea_7"
+nombre = "Nivel 7"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_6"])
+excluye = Array[StringName]([])
+nivel_min = 7
+dominio = 1800
+oro = 1638000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0], "contra_mult": ["set", 5.6472]}
+
+[sub_resource type="Resource" id="NM_pos_linea_8"]
+script = ExtResource("nodo_mejora")
+id = &"linea_8"
+nombre = "Nivel 8"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_7"])
+excluye = Array[StringName]([])
+nivel_min = 8
+dominio = 2100
+oro = 2621000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0], "contra_mult": ["set", 7.906]}
+
+[sub_resource type="Resource" id="NM_pos_linea_9"]
+script = ExtResource("nodo_mejora")
+id = &"linea_9"
+nombre = "Nivel 9"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_8"])
+excluye = Array[StringName]([])
+nivel_min = 9
+dominio = 2400
+oro = 4194000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0], "contra_mult": ["set", 11.0684]}
+
+[sub_resource type="Resource" id="NM_pos_linea_10"]
+script = ExtResource("nodo_mejora")
+id = &"linea_10"
+nombre = "Nivel 10"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_9"])
+excluye = Array[StringName]([])
+nivel_min = 10
+dominio = 2700
+oro = 6710000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0], "contra_mult": ["set", 15.4958]}
+
+[sub_resource type="Resource" id="NM_pos_linea_11"]
+script = ExtResource("nodo_mejora")
+id = &"linea_11"
+nombre = "Nivel 11"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_10"])
+excluye = Array[StringName]([])
+nivel_min = 11
+dominio = 3000
+oro = 10736000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0], "contra_mult": ["set", 21.6941]}
+
+[sub_resource type="Resource" id="NM_pos_linea_12"]
+script = ExtResource("nodo_mejora")
+id = &"linea_12"
+nombre = "Nivel 12"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_11"])
+excluye = Array[StringName]([])
+nivel_min = 12
+dominio = 3300
+oro = 17178000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0], "contra_mult": ["set", 30.3717]}
+
+[sub_resource type="Resource" id="NM_pos_linea_13"]
+script = ExtResource("nodo_mejora")
+id = &"linea_13"
+nombre = "Nivel 13"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_12"])
+excluye = Array[StringName]([])
+nivel_min = 13
+dominio = 3600
+oro = 27485000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0], "contra_mult": ["set", 42.5204]}
+
+[sub_resource type="Resource" id="NM_pos_linea_14"]
+script = ExtResource("nodo_mejora")
+id = &"linea_14"
+nombre = "Nivel 14"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_13"])
+excluye = Array[StringName]([])
+nivel_min = 14
+dominio = 3900
+oro = 43976000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0], "contra_mult": ["set", 59.5286]}
+
+[sub_resource type="Resource" id="NM_pos_linea_15"]
+script = ExtResource("nodo_mejora")
+id = &"linea_15"
+nombre = "Nivel 15"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_14"])
+excluye = Array[StringName]([])
+nivel_min = 15
+dominio = 4200
+oro = 70362000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0], "contra_mult": ["set", 83.3401]}
+
+[sub_resource type="Resource" id="NM_pos_linea_16"]
+script = ExtResource("nodo_mejora")
+id = &"linea_16"
+nombre = "Nivel 16"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_15"])
+excluye = Array[StringName]([])
+nivel_min = 16
+dominio = 4500
+oro = 112579000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0], "contra_mult": ["set", 116.6761]}
 
 [resource]
 script = ExtResource("1")
@@ -18,3 +319,5 @@ evasion_bonus = 0.14
 contra_mult = 0.75
 fx_estilo = 102
 descripcion = "La rodela no se planta: se mueve contigo. Entras en guardia hasta tu próxima acción, esquivando más y con el escudo alto a la vez. Todo lo que falle contra ti lo devuelves de un escudazo, lo esquives o lo pares."
+; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
+arbol = [SubResource("NM_pos_escudazo_duro"), SubResource("NM_pos_pies_de_duelista"), SubResource("NM_pos_contra_que_aturde"), SubResource("NM_pos_desequilibrar"), SubResource("NM_pos_contra_con_el_arma"), SubResource("NM_pos_aliento"), SubResource("NM_pos_bailar"), SubResource("NM_pos_fuera_de_alcance"), SubResource("NM_pos_leer_el_golpe_a"), SubResource("NM_pos_capa_de_rodela_a"), SubResource("NM_pos_leer_el_golpe_b"), SubResource("NM_pos_capa_de_rodela_b"), SubResource("NM_pos_postura_larga"), SubResource("NM_pos_postura_barata"), SubResource("NM_pos_linea_6"), SubResource("NM_pos_linea_7"), SubResource("NM_pos_linea_8"), SubResource("NM_pos_linea_9"), SubResource("NM_pos_linea_10"), SubResource("NM_pos_linea_11"), SubResource("NM_pos_linea_12"), SubResource("NM_pos_linea_13"), SubResource("NM_pos_linea_14"), SubResource("NM_pos_linea_15"), SubResource("NM_pos_linea_16")]

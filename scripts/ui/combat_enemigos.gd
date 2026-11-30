@@ -342,7 +342,7 @@ func _enemy_turn(e: Combatant) -> void:
 		# CONTRAATAQUE (estoque, KAN-57): en guardia, cada golpe esquivado lo devuelves.
 		# Se lo devuelves A QUIEN TE HA ATACADO, no a tu objetivo seleccionado.
 		if obj.en_guardia:
-			al_esquivar_en_guardia(obj)
+			al_esquivar_en_guardia(obj, e)
 		if obj.en_guardia and _devuelve_en_guardia(obj, e):
 			var msg_ev := _contraatacar(e, obj)
 			_pantalla._update_hp()
@@ -2195,7 +2195,7 @@ func _enemy_resolver_golpes_(e: Combatant, ab: AbilityData, t: Combatant, n_golp
 			_pantalla.efectos._fx_golpe(e, t, 0.0, false, true, e.elemento_ataque, estilo_g, peso_rayo(e, ab), false, sfx_ab, gesto_ab,
 				anim_ab)
 			if t.en_guardia:
-				al_esquivar_en_guardia(t)
+				al_esquivar_en_guardia(t, e)
 			if t.en_guardia and permitir_contra and contra == "" and _devuelve_en_guardia(t, e):
 				contra = _contraatacar(e, t)
 				if not e.is_alive():
@@ -2669,6 +2669,11 @@ func _riposte_bloqueo(atacante: Combatant, victima: Combatant, defendiendo: bool
 func al_parar(atacante: Combatant, victima: Combatant, dmg: float, defendiendo: bool) -> String:
 	if not defendiendo or atacante == null or victima == null:
 		return ""
+	if victima.en_guardia:   # (30/11, Postura de rodela) parar tambien cuenta
+		victima.guardia_tocada = true
+		if victima.guardia_lee > 0.0:
+			victima.crit_siguiente = maxf(victima.crit_siguiente, victima.guardia_lee)
+			victima.crit_siguiente_vivo = false
 	# (30/11, Golpe de escudo) GUARDIA QUE RECUPERA: en la guardia que te deja, energia por cada golpe parado.
 	var rec_txt: String = ""
 	if victima.guardia_recupera > 0.0 and victima.guardia_recupera_quedan > 0 and victima.is_alive():
@@ -2739,9 +2744,18 @@ func _devuelve_en_guardia(quien: Combatant, atacante: Combatant) -> bool:
 
 
 # (25/11) CADA GOLPE ESQUIVADO EN GUARDIA (los del arbol de En guardia): RESPIRO (energia) y PACIENCIA (Al acecho).
-func al_esquivar_en_guardia(quien: Combatant) -> void:
+func al_esquivar_en_guardia(quien: Combatant, atacante: Combatant = null) -> void:
 	if quien == null or not quien.is_alive():
 		return
+	# (30/11, Postura de rodela) BAILAR, FUERA DE ALCANCE, LEER EL GOLPE; y la postura ya no es "barata"
+	quien.guardia_tocada = true
+	if quien.guardia_baila > 0.0 and _pantalla._gauge.has(quien):
+		_pantalla._gauge[quien] = float(_pantalla._gauge[quien]) + _pantalla.UMBRAL * quien.guardia_baila
+	if quien.guardia_aparta > 0.0 and atacante != null and _pantalla.tactico and not _pantalla._espejo:
+		_pantalla.turno_mapa.pedir_retirada(quien, atacante, quien.guardia_aparta)
+	if quien.guardia_lee > 0.0:
+		quien.crit_siguiente = maxf(quien.crit_siguiente, quien.guardia_lee)
+		quien.crit_siguiente_vivo = false
 	if quien.guardia_respiro > 0.0:
 		quien.regen_energy(quien.guardia_respiro * quien.max_energy)
 	if quien.guardia_paciencia:
@@ -2790,6 +2804,16 @@ func _contraatacar(atacante: Combatant, quien: Combatant, mult: float = -1.0,
 	# postura. Nunca se suman los dos: un golpe lo devuelves de UNA manera.
 	var dmg: float = result.damage * (mult if mult >= 0.0 else quien.guardia_contra_mult)
 	atacante.take_damage(dmg)
+	# (30/11, Postura de rodela) CONTRA QUE ATURDE y DESEQUILIBRAR (la contra de la postura, esquives o pares)
+	var extra_pos: String = ""
+	if quien.en_guardia and atacante.is_alive():
+		if quien.guardia_contra_aturde > 0.0 and randf() < StatusEffects.prob_final(quien.guardia_contra_aturde, quien, atacante,
+				StatusEffects.Id.ATURDIDO):
+			atacante.apply_status(StatusEffects.Id.ATURDIDO)
+			extra_pos += " Queda Aturdido."
+		if quien.guardia_contra_retrasa > 0.0 and _pantalla._gauge.has(atacante):
+			_pantalla._gauge[atacante] = float(_pantalla._gauge[atacante]) - _pantalla.UMBRAL * quien.guardia_contra_retrasa
+			extra_pos += " Pierde el paso."
 	# Golpe INVERTIDO: aqui el que embiste es el tuyo y el que tiembla es el bicho, en mitad de la
 	# accion del bicho. Sale solo porque se pasan los dos combatientes y la direccion la calcula
 	# CombatFX de los centros reales de las dos tarjetas.
@@ -2815,8 +2839,8 @@ func _contraatacar(atacante: Combatant, quien: Combatant, mult: float = -1.0,
 	var arma: String = "el escudo" if con_escudo else quien.current_hand_name()
 	if arma == "":
 		arma = "lo que tiene a mano"
-	return "%s con %s: %s%s de daño! %s" % [abrir, arma, extra, _pantalla._n(dmg),
-		"🛡️⚔" if al_bloquear else "🤺"]
+	return "%s con %s: %s%s de daño! %s%s" % [abrir, arma, extra, _pantalla._n(dmg),
+		"🛡️⚔" if al_bloquear else "🤺", extra_pos]
 
 
 # ------------------------------------------------------------

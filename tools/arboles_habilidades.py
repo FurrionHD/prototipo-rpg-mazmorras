@@ -1274,6 +1274,62 @@ ARBOLES["guardia_de_carne"] = [
 ]
 
 
+# POSTURA DE RODELA (solo el pequeño): guardia hasta tu proxima accion, capa de esquiva 14 % y el escudo alto; todo lo que
+# falla contra ti (esquives o pares) lo devuelves de un escudazo al 75 %; 42 EN, sin recarga. No pega: su "daño" es el de
+# la CONTRA (contra_mult), que sube con el presupuesto de cada nivel (como el daño de las demas). A CONTRA FUERTE | B ESQUIVA.
+def contra_postura(nv, parte):
+    return round(0.75 * 1.4 ** (nv - 2) * (1.0 + 0.4 * parte), 4)
+
+
+EXTRA_LINEA["postura_rodela"] = lambda nv: {"contra_mult": ("set", round(0.75 * 1.4 ** (nv - 1), 4))}
+NV3_POSTURA_A = ["contra_que_aturde", "desequilibrar", "contra_con_el_arma"]
+NV3_POSTURA_B = ["aliento", "bailar", "fuera_de_alcance"]
+ARBOLES["postura_rodela"] = [
+    ("escudazo_duro", 2, [], ["pies_de_duelista"], "Escudazo duro",
+     "Lo que devuelves, lo devuelves con todo.",
+     {"contra_mult": ("set", contra_postura(2, 1.0)), "potencia_coste": (P, 1.0)}),
+    ("pies_de_duelista", 2, [], ["escudazo_duro"], "Pies de duelista",
+     "La rodela se mueve, y tú con ella.",
+     {"evasion_bonus": ("set", 0.24), "contra_mult": ("set", contra_postura(2, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("contra_que_aturde", 3, ["escudazo_duro"], [x for x in NV3_POSTURA_A if x != "contra_que_aturde"], "Contra que aturde",
+     "El borde de la rodela, a la sien.",
+     {"guardia_contra_aturde": ("set", 0.20), "contra_mult": ("set", contra_postura(3, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("desequilibrar", 3, ["escudazo_duro"], [x for x in NV3_POSTURA_A if x != "desequilibrar"], "Desequilibrar",
+     "Cada respuesta le saca del sitio.",
+     {"guardia_contra_retrasa": ("set", 0.10), "contra_mult": ("set", contra_postura(3, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("contra_con_el_arma", 3, ["escudazo_duro"], [x for x in NV3_POSTURA_A if x != "contra_con_el_arma"], "Contra con el arma",
+     "La rodela para; la otra mano responde.",
+     {"contra_con_escudo": ("set", False), "contra_mult": ("set", contra_postura(3, 0.0)), "potencia_coste": (P, 1.0)}),
+    ("aliento", 3, ["pies_de_duelista"], [x for x in NV3_POSTURA_B if x != "aliento"], "Aliento",
+     "Cada golpe que no llega es aire que te queda.",
+     {"guardia_respiro": ("set", 0.06), "contra_mult": ("set", contra_postura(3, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("bailar", 3, ["pies_de_duelista"], [x for x in NV3_POSTURA_B if x != "bailar"], "Bailar",
+     "Cada paso que esquivas te acerca a tu turno.",
+     {"guardia_baila": ("set", 0.10), "contra_mult": ("set", contra_postura(3, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("fuera_de_alcance", 3, ["pies_de_duelista"], [x for x in NV3_POSTURA_B if x != "fuera_de_alcance"], "Fuera de alcance",
+     "Esquivas y ya no estás donde estabas.",
+     {"guardia_aparta": ("set", 20.0), "contra_mult": ("set", contra_postura(3, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("leer_el_golpe_a", 4, NV3_POSTURA_A, ["capa_de_rodela_a"], "Leer el golpe",
+     "Ya has visto cómo pega: la próxima va al hueco.",
+     {"guardia_lee": ("set", 0.20), "contra_mult": ("set", contra_postura(4, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("capa_de_rodela_a", 4, NV3_POSTURA_A, ["leer_el_golpe_a"], "Capa de rodela",
+     "La rodela también para, aunque sea poco.",
+     {"guardia_capa_tamano": ("set", 1.0), "contra_mult": ("set", contra_postura(4, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("leer_el_golpe_b", 4, NV3_POSTURA_B, ["capa_de_rodela_b"], "Leer el golpe",
+     "Ya has visto cómo pega: la próxima va al hueco.",
+     {"guardia_lee": ("set", 0.20), "contra_mult": ("set", contra_postura(4, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("capa_de_rodela_b", 4, NV3_POSTURA_B, ["leer_el_golpe_b"], "Capa de rodela",
+     "La rodela también para, aunque sea poco.",
+     {"guardia_capa_tamano": ("set", 1.0), "contra_mult": ("set", contra_postura(4, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("postura_larga", 5, ["leer_el_golpe_a", "capa_de_rodela_a", "leer_el_golpe_b", "capa_de_rodela_b"], ["postura_barata"],
+     "Postura larga", "La guardia no baja aunque pase el turno.",
+     {"postura_larga": ("set", 1), "contra_mult": ("set", contra_postura(5, 0.25)), "potencia_coste": (P, 1.0)}),
+    ("postura_barata", 5, ["leer_el_golpe_a", "capa_de_rodela_a", "leer_el_golpe_b", "capa_de_rodela_b"], ["postura_larga"],
+     "Postura barata", "Si nadie se atreve, no has gastado nada.",
+     {"postura_barata": ("set", 0.5), "contra_mult": ("set", contra_postura(5, 0.5)), "potencia_coste": (P, 1.0)}),
+]
+
+
 def _valor(v) -> str:
     if isinstance(v, list):
         return "[" + ", ".join(_valor(x) for x in v) + "]"

@@ -145,6 +145,7 @@ func _correr() -> void:
 	await _golpe()
 	await _embestida()
 	await _carne()
+	await _postura()
 	print("=== FIN (%s) ===" % ("TODO BIEN" if _mal == 0 else "%d MAL" % _mal))
 	get_tree().quit(0 if _mal == 0 else 1)
 
@@ -354,3 +355,51 @@ func _carne() -> void:
 	var antes: float = yo.current_hp   # (la mitad de la doble = su 50 %)
 	yo.quitar_estado(StatusEffects.Id.GUARDIA_CARNE)
 	_ver(yo.current_hp > antes / 2.0 + 1.0, "Lo que queda: conserva parte de la vida de mas (%d frente a %d)" % [roundi(yo.current_hp), roundi(antes / 2.0)])
+
+
+# LA POSTURA DE RODELA: la contra que sube por nivel, Contra que aturde, Leer el golpe, Postura larga; Pies de duelista,
+# Bailar, Capa de rodela, Postura barata.
+func _postura() -> void:
+	print("--- POSTURA DE RODELA")
+	var yo: Combatant = await _turno()
+	if yo == null:
+		return
+	await _colocar(yo, [8.0, 60.0, 120.0])
+	var e: Combatant = es[0]
+	var a: AbilityData = _montar("postura_rodela", ["escudazo_duro", "contra_que_aturde", "leer_el_golpe_a", "postura_larga"])
+	_lanzar(a, t.pies_de(yo))
+	_ver(yo.en_guardia and absf(yo.guardia_contra_mult - 0.75 * pow(1.4, 3) * 1.1) < 0.001,
+		"la contra sube con el nivel (x%.2f en el 5)" % yo.guardia_contra_mult)
+	var atur := false
+	for _i in 30:
+		e.statuses.clear()
+		combat.enemigos._contraatacar(e, yo)
+		if e.has_status(StatusEffects.Id.ATURDIDO):
+			atur = true
+			break
+	_ver(atur, "Contra que aturde: la respuesta puede aturdir")
+	combat.enemigos.al_esquivar_en_guardia(yo, e)
+	_ver(absf(yo.crit_siguiente - 0.20) < 0.001, "Leer el golpe: +20 % de critico su siguiente turno")
+	yo.salir_de_guardia(true)
+	_ver(yo.en_guardia, "Postura larga: al empezar su turno sigue en la postura")
+	yo.salir_de_guardia(true)
+	_ver(not yo.en_guardia, "y al siguiente, se acaba")
+	# B
+	yo = await _turno()
+	if yo == null:
+		return
+	await _colocar(yo, [8.0, 60.0, 120.0])
+	var b: AbilityData = _montar("postura_rodela", ["pies_de_duelista", "bailar", "capa_de_rodela_b", "postura_barata"])
+	_lanzar(b, t.pies_de(yo))
+	_ver(absf(yo.guardia_capa - 0.24) < 0.001, "Pies de duelista: capa de esquiva del 24 %")
+	_ver(absf(yo.bloqueo_extra - yo.capa_escudo_nodo()) < 0.001, "Capa de rodela: la capa de su escudo (%d %%)" % roundi(yo.bloqueo_extra * 100.0))
+	yo.current_energy = 0.0
+	yo.salir_de_guardia(true)
+	_ver(absf(yo.current_energy - b.coste(1) * 0.5) < 0.5, "Postura barata: sin que nadie la toque, devuelve la mitad (%.0f)" % yo.current_energy)
+	_lanzar(b, t.pies_de(yo))
+	var g0: float = float(combat._gauge.get(yo, 0.0))
+	combat.enemigos.al_esquivar_en_guardia(yo, e)
+	_ver(float(combat._gauge.get(yo, 0.0)) > g0, "Bailar: cada esquiva, avanza en su barra")
+	yo.current_energy = 0.0
+	yo.salir_de_guardia(true)
+	_ver(yo.current_energy < 0.5, "y si la han tocado, no devuelve nada")

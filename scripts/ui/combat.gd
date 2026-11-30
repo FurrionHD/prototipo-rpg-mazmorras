@@ -2265,7 +2265,7 @@ func _begin_player_turn() -> void:
 	var carne_t = _player.get_status(StatusEffects.Id.GUARDIA_CARNE)   # (30/11) CARNE VIVA
 	if carne_t != null and float(carne_t.extra("carne_viva")) > 0.0:
 		_player.heal(float(carne_t.extra("carne_viva")) * _player.max_hp)
-	_player.salir_de_guardia() # la postura de contraataque tambien dura hasta tu proxima accion
+	_player.salir_de_guardia(true) # la postura de contraataque tambien dura hasta tu proxima accion (o mas: Postura larga)
 	_player.tick_cooldowns()   # habilidades (KAN-57): baja 1 turno los cooldowns activos
 	# Provocacion (escudo): dura N turnos SUYOS. Baja 1 al empezar su turno (entre medias, los
 	# enemigos ya la han "sentido" al elegir objetivo). Al llegar a 0 deja de atraer golpes.

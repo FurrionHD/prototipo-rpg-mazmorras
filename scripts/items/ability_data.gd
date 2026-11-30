@@ -955,6 +955,16 @@ const GUARDIA_RECUPERA_TOPE := 3
 @export var carne_furia: float = 0.0
 @export var carne_viva: float = 0.0
 const CARNE_SANGRE_TOPE := 5
+# POSTURA DE RODELA (30/11, su arbol). En la contra de la postura: ATURDE (prob) y DESEQUILIBRA (-% de barra). Al esquivar en
+# ella: BAILA (+% de tu barra) y SE APARTA (px del que te atacaba). LEE EL GOLPE: tras esquivar o parar, +% de critico tu
+# siguiente turno. BARATA: si nadie te ha tocado, al acabar te devuelve este % de su coste. LARGA: dura N acciones tuyas mas.
+@export var guardia_contra_aturde: float = 0.0
+@export var guardia_contra_retrasa: float = 0.0
+@export var guardia_baila: float = 0.0
+@export var guardia_aparta: float = 0.0
+@export var guardia_lee: float = 0.0
+@export var postura_barata: float = 0.0
+@export var postura_larga: int = 0
 const CARNE_FURIA_TOPE := 0.40
 # CUBRIR AL DE AL LADO (Guardia rota): mientras dure su guardia, los golpes al compañero pegado a ti los encajas tu.
 @export var cubre_al_lado: bool = false
@@ -1827,6 +1837,20 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			return ("Al acabarse, tu siguiente ataque hace un %s más por cada golpe que encajaste (hasta un %s)." % [_pct_entero(carne_furia), _pct_entero(CARNE_FURIA_TOPE)]) if carne_furia > 0.0 else ""
 		"carne_viva":
 			return ("Mientras dura, cada turno tuyo te curas un %s de tu vida máxima." % _pct_entero(carne_viva)) if carne_viva > 0.0 else ""
+		"guardia_contra_aturde":
+			return ("La respuesta de la postura puede dejarlo Aturdido (un %s)." % _pct_entero(guardia_contra_aturde)) if guardia_contra_aturde > 0.0 else ""
+		"guardia_contra_retrasa":
+			return ("Cada respuesta de la postura le echa un %s atrás en la barra." % _pct_entero(guardia_contra_retrasa)) if guardia_contra_retrasa > 0.0 else ""
+		"guardia_baila":
+			return ("Cada golpe que esquivas en la postura, avanzas un %s en tu barra." % _pct_entero(guardia_baila)) if guardia_baila > 0.0 else ""
+		"guardia_aparta":
+			return ("Cada golpe que esquivas en la postura, te apartas %d px del que te ataca." % roundi(guardia_aparta)) if guardia_aparta > 0.0 else ""
+		"guardia_lee":
+			return ("Tras esquivar o parar en la postura, tu siguiente turno tienes un %s más de crítico." % _pct_entero(guardia_lee)) if guardia_lee > 0.0 else ""
+		"postura_barata":
+			return ("Si en la postura no te ha tocado nadie, al acabar te devuelve un %s de lo que costó." % _pct_entero(postura_barata)) if postura_barata > 0.0 else ""
+		"postura_larga":
+			return ("La postura aguanta %d acción tuya más." % postura_larga) if postura_larga > 0 else ""
 		"se_aparta":
 			return ("Tras el golpe te apartas %d px de quien le has dado." % roundi(se_aparta)) if se_aparta > 0.0 else ""
 		"cubre_al_lado":

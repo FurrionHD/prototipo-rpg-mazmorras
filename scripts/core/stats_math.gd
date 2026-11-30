@@ -573,7 +573,8 @@ static func resolve_attack(attacker: Combatant, defender: Combatant,
 	# Defender NO anula el critico: lo deja a la MITAD (DEFEND_CRIT_MULT). El x0.5 va DESPUES del
 	# clamp, sobre la probabilidad ya resuelta, para que reduzca lo que de verdad te iban a sacar.
 	var crit_p := clampf(crit_chance(atk_dex, def_agi) + attacker.crit_bonus + attacker.crit_flat
-		+ attacker.status_crit_flat() + crit_extra + critico_espada(attacker, defender) - defender.crit_resist, 0.0, 1.0)
+		+ attacker.status_crit_flat() + crit_extra + critico_espada(attacker, defender) - defender.crit_resist
+		+ attacker.crit_siguiente, 0.0, 1.0)   # (30/11) + Leer el golpe (Postura de rodela)
 	if defending:
 		crit_p *= DEFEND_CRIT_MULT
 	# EL ATURDIR VA POR DONDE VAN TODOS LOS ESTADOS. Hasta ahora tenia carril propio -- su propio
