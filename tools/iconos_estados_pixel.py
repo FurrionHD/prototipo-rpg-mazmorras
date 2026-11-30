@@ -421,6 +421,35 @@ ICONOS = [
         "....olmo....", "..ooolmooo..", ".obloooommo.", ".olb....omo.", "olo.b....omo", "oll..ba..mmo",
         "oll..ab..mmo", "olo....b.omo", ".olo....bmo.", ".olloooombo.", "..ooolmooo..", "....olmo...."),
         {'a': (255, 240, 200), 'b': (20, 12, 10)}),
+    # (30/11, el jefe: "valen, hornealos") LOS ESTADOS DE LA ESPADA LARGA.
+    ("guardia_buey", "Guardia del buey", (0.9, 0.7, 0.45), (
+        "a..........a", "aa........aa", ".aa..ww..aa.", "..aa.lw.aa..", "...aallwa...", ".....lw.....",
+        ".....lw.....", ".....lw.....", "....oaao....", ".....hh.....", ".....hh.....", ".....aa....."),
+        {'a': (240, 230, 200), 'h': (132, 82, 46)}),
+    ("juramento", "Juramento", (0.6, 0.75, 0.95), (
+        "..oooooooo..", ".oaaaaaaaao.", ".oaddddddao.", ".oaaaaaaaao.", ".oaddddddao.", ".oaaaaaaaao.",
+        ".oaddddaaao.", ".oaaaaabbao.", ".oaaaaabbbo.", ".ooooooobbo.", "........bb..", "............"),
+        {'a': (236, 222, 190), 'd': (150, 130, 100), 'b': (80, 110, 220)}),
+    ("voz_mando", "Voz de mando", (0.95, 0.8, 0.4), (
+        "............", "........l...", "...oo..l..l.", "..olo.l..l..", ".ollo.l..l..", "ommlo.l..l..",
+        "ommlo.l..l..", ".ollo.l..l..", "..olo.l..l..", "...oo..l..l.", "........l...", "............"),
+        {}),
+    ("grito_victoria", "Grito de victoria", (1.0, 0.7, 0.35), (
+        "....oooo....", "...ollllo...", "..olwwllo...", "..ollllllo..", "..ollllllo..", "...ollllo...",
+        "....ollo....", "....ollo....", "....ollo....", "....ollo....", "....ommo....", "....oooo...."),
+        {}),
+    ("desarmado", "Desarmado", (0.75, 0.75, 0.8), (
+        "..........a.", ".........a..", "........a...", ".......a....", "..o.o.......", ".olololo....",
+        ".olllllo.o..", ".olllllloo..", ".ollllllo...", "..olllmo....", "...ommo.....", "....oo......"),
+        {'a': (210, 215, 230)}),
+    ("guardia_vencida", "Guardia vencida", (0.75, 0.6, 0.5), (
+        "............", "oooooo......", "olllllo.....", "ommmmllo....", ".ooooomlo...", ".....omlo...",
+        ".....omlo...", "....ommlo...", "...ollllo...", "...ollllo...", "....oooo....", "............"),
+        {}),
+    ("segundo_aliento", "Segundo aliento", (0.7, 0.9, 0.85), (
+        "............", "..ooooooo...", ".ollllllo...", "........oo..", "ooooooooo.o.", "lllllllllo..",
+        "............", ".ooooooo....", "olllllllo...", ".......oo...", "......oo....", "............"),
+        {}),
     # (26/11, el jefe los eligio de la lamina estados_con_nombre) LOS ESTADOS CON NOMBRE PROPIO.
     ("desjarretado", "Desjarretado", (0.8, 0.3, 0.35), (
         "....oooo....", "....olmo....", "....olmo...a", "....olmo..a.", "....olmoaa..", "....olaa....",
@@ -631,6 +660,7 @@ EMOJI = {
     "🌪": "furia_filo",   # (26/11, espada corta: Doble tajo)
     "🔍": "hueco_senalado",   # (26/11, Señalar el hueco: estado con nombre propio)
     "🔰": "req_escudo_mediano", "🥏": "req_rodela", "✋": "req_mano_libre",   # (27/11) requisitos en el maestro
+    "🐂": "guardia_buey", "🧾": "juramento", "📣": "voz_mando", "🙌": "grito_victoria", "🫳": "desarmado", "🥀": "guardia_vencida", "🌬": "segundo_aliento",   # (30/11) espada larga
     "🦵": "desjarretado",
     "🧠": "nervio_tocado",
     "🌁": "velo_humo",

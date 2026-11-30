@@ -890,7 +890,7 @@ static var _defs: Dictionary = {
 	# (27/11, espada larga) LOS ESTADOS CON NOMBRE DE SUS ARBOLES. JURAMENTO (Voto de guardia, el jefe le puso el nombre): la
 	# defensa del Baluarte y, dentro, lo de sus nodos (Firmes, Aguante, Piel de hierro... ver Combatant).
 	Id.JURAMENTO: {
-		"id": Id.JURAMENTO, "nombre": "Juramento", "icono": "📜", "color": Color(0.6, 0.75, 0.95),
+		"id": Id.JURAMENTO, "nombre": "Juramento", "icono": "🧾", "color": Color(0.6, 0.75, 0.95),
 		"turns": 3, "def_mult": 1.25, "con_extras": true,
 		"descripcion": "Por aquí no pasa nadie.",
 	},
@@ -914,7 +914,7 @@ static var _defs: Dictionary = {
 	},
 	# GUARDIA VENCIDA (Tajo desarmante; el nombre lo eligio el jefe el 30/11): el Debil que ponia, con nombre, y lo de sus nodos.
 	Id.GUARDIA_VENCIDA: {
-		"id": Id.GUARDIA_VENCIDA, "nombre": "Guardia vencida", "icono": "💪", "color": Color(0.75, 0.6, 0.5),
+		"id": Id.GUARDIA_VENCIDA, "nombre": "Guardia vencida", "icono": "🥀", "color": Color(0.75, 0.6, 0.5),
 		"turns": 3, "atk_mult": 0.80, "debuff": true, "con_extras": true,
 		"descripcion": "El golpe sale, pero sale sin nadie detrás.",
 	},
