@@ -7,6 +7,9 @@
 [ext_resource type="Resource" path="res://resources/abilities/voto_de_guardia.tres" id="n0_voto_d"]
 [ext_resource type="Resource" path="res://resources/abilities/estocada_marcial.tres" id="n1_estoca"]
 [ext_resource type="Resource" path="res://resources/abilities/voz_de_mando.tres" id="n2_voz_de"]
+[ext_resource type="Resource" path="res://resources/abilities/media_espada.tres" id="dm_media_espada"]
+[ext_resource type="Resource" path="res://resources/abilities/guardia_del_buey.tres" id="dm_guardia_del_buey"]
+[ext_resource type="Resource" path="res://resources/abilities/corte_en_cruz.tres" id="dm_corte_en_cruz"]
 
 [resource]
 script = ExtResource("1")
@@ -17,11 +20,13 @@ puede_dual = false
 off_hand_solo_escudo = true
 ataque_base = 3.15
 motion_value = 1.0
+agarre_motion = 1.2
+agarre_velocidad = 0.92
 velocidad_mult = 1.0
 crit_bonus = 0.06
 bloqueo = 0.08
 dano_tipo = 0
 aturdir_base = 0.0
 energia_ataque = 45.0
-habilidades = [ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("n0_voto_d"), ExtResource("n1_estoca"), ExtResource("n2_voz_de")]
+habilidades = [ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("n0_voto_d"), ExtResource("n1_estoca"), ExtResource("n2_voz_de"), ExtResource("dm_media_espada"), ExtResource("dm_guardia_del_buey"), ExtResource("dm_corte_en_cruz")]
 valor_base = 480

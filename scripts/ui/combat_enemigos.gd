@@ -229,7 +229,8 @@ func _enemy_turn(e: Combatant) -> void:
 	if not _pantalla._dps_on and not e.silenciado():
 		for ab in e.habilidades:
 			if e.ability_ready(ab) and ab.invoca_cantidad <= 0 \
-					and not (ab.pide_dos_cabezas and e.una_cabeza_este_turno()):   # la invocacion ya se decidio arriba
+					and not (ab.pide_dos_cabezas and e.una_cabeza_este_turno()) \
+					and not (e.desarmado() and not ab.es_magico):   # (27/11) DESARMADO: solo las magicas
 				listas.append(ab)
 	# (09/11) TU PERSONAJE FLORECIDO: solo las que le llegan con su energia (como cuando lo llevabas tu).
 	if e.energia_de_jugador:

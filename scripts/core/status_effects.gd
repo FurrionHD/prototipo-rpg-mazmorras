@@ -34,6 +34,11 @@
 extends RefCounted
 class_name StatusEffects
 
+# EL SUELO (26/11, el jefe: "aunque tengas un total de -100 % de reduccion de ataque nunca llega a 0"): los estados se
+# ACUMULAN MULTIPLICANDO (cada uno sobre lo que dejo el anterior) y un stat NUNCA baja de este multiplo de lo que era. Vale
+# por estado (las cargas de uno se suman y podian pasar de -100 %) y para el total (Combatant.status_atk_mult...).
+const SUELO_STAT := 0.20
+
 # OJO: esto se amplia SOLO POR EL FINAL. Los .tres guardan `estado` como el ENTERO del enum, asi
 # que meter uno en medio renumera y corrompe todas las habilidades y hechizos que ya existen.
 enum Id { VENENO, SANGRADO, QUEMADURA, LENTO, DEBIL, VULNERABLE, FORTALEZA, ATURDIDO, RAYO, PEGAJOSO, REGENERACION, REGEN_MANA, MOJADO,
@@ -66,7 +71,21 @@ enum Id { VENENO, SANGRADO, QUEMADURA, LENTO, DEBIL, VULNERABLE, FORTALEZA, ATUR
 	GUARDIA_LEIDA,
 	ESQUIVO,
 	AL_ACECHO,
-	FURIA_FILO }
+	FURIA_FILO,
+	HUECO_SENALADO,
+	DESJARRETADO,
+	NERVIO_TOCADO,
+	VELO_HUMO,
+	PIES_LIGEROS,
+	COMPAS,
+	A_CONTRATIEMPO,
+	GUARDIA_BUEY,
+	JURAMENTO,
+	VOZ_MANDO,
+	GRITO_VICTORIA,
+	DESARMADO,
+	GUARDIA_VENCIDA,
+	SEGUNDO_ALIENTO }
 
 # Veneno: base de daño (nivel 1) + tope global de stacks. Cada stack DUPLICA el daño
 # (base x 2^(stacks-1)); las habilidades/enemigos capan a que stack llegan. PROVISIONAL.
@@ -485,7 +504,7 @@ static var _defs: Dictionary = {
 	},
 	Id.SIGILO: {   # espejo de la Provocacion: INCLINA la balanza, no te hace intocable
 		"id": Id.SIGILO, "nombre": "Sigilo", "icono": "👤", "color": Color(0.45, 0.5, 0.6),
-		"turns": 3, "aggro_mult": 0.35,
+		"turns": 3, "aggro_mult": 0.35, "oculta": true,
 		"descripcion": "Te pierden de vista entre el ruido. Buscan a otro.",
 	},
 	Id.GUARDIA_CARNE: {   # el doble de vida a cambio del doble de daño: la jugada del tanque.
@@ -513,8 +532,10 @@ static var _defs: Dictionary = {
 	# otro lado del compañero que le ha pegado) y le mete una puñalada con 'crit_extra' de critico. Fuera
 	# de alcance no entra y NO gasta carga. En la fila entra siempre, como la Escolta.
 	Id.OPORTUNISTA: {
-		"id": Id.OPORTUNISTA, "nombre": "Oportunista", "icono": "🗡", "color": Color(0.62, 0.55, 0.85),
-		"turns": 30, "usos": 5, "seguimiento_pct": 0.75, "crit_extra": 0.3, "alcance_mapa": 150.0,
+		# (26/11) OJO DE OPORTUNISTA: el de siempre con nombre propio; lo de su arbol, ademas de en su copia de la ficha (que es
+		# lo que lee el motor, CombatHabilidades._arbol_tras_usar), va en sus extras para su chip y para la red.
+		"id": Id.OPORTUNISTA, "nombre": "Ojo de oportunista", "icono": "🗡", "color": Color(0.62, 0.55, 0.85),
+		"turns": 30, "usos": 5, "seguimiento_pct": 0.75, "crit_extra": 0.3, "alcance_mapa": 150.0, "con_extras": true,
 		"descripcion": "Cada hueco que abre uno de los tuyos es tuyo: apareces detrás y entras.",
 	},
 	# EL ENROSQUE DEL CIEMPIES (29/09, solo en el mapa). Lo llevan LOS DOS, la presa y el que la aprieta: los dos
@@ -812,6 +833,97 @@ static var _defs: Dictionary = {
 		"turns": 2, "stack_mode": "merge", "max_stacks": 4, "atk_mult": 1.05,
 		"descripcion": "Cuantos más tiene delante, más rápido va el filo.",
 	},
+	# (26/11, el jefe: ESTADOS CON NOMBRE PROPIO, como el "Bait" de HSR) HUECO SEÑALADO, el de Señalar el hueco (espada corta):
+	# sustituye a la Marca generica + las notas sueltas que le colgaban los nodos. Lo de los nodos va DENTRO de la instancia
+	# (Instance.extras, con_extras) y sale en su ficha (texto_extras). Cuenta como SI MISMO, no como Marca.
+	Id.HUECO_SENALADO: {
+		"id": Id.HUECO_SENALADO, "nombre": "Hueco señalado", "icono": "🔍", "color": Color(0.95, 0.5, 0.3),
+		"turns": 3, "dmg_taken_mult": 1.25, "debuff": true, "con_extras": true,
+		"descripcion": "Le has enseñado a todos por dónde entra.",
+	},
+	# (26/11) DESJARRETADO, el de Corte de tendones: el Lento y la Herida profunda que ponia, en UNO (y lo de sus nodos dentro).
+	Id.DESJARRETADO: {
+		"id": Id.DESJARRETADO, "nombre": "Desjarretado", "icono": "🦵", "color": Color(0.8, 0.3, 0.35),
+		"turns": 3, "spd_mult": 0.75, "heal_recv_mult": 0.5, "debuff": true, "con_extras": true,
+		"descripcion": "Le han cortado lo que lo sostiene y lo que lo repara.",
+	},
+	# (26/11) NERVIO TOCADO, el de Punzada al nervio: el Debil y el Lento que ponia, en UNO. Cada nodo le cambia la fuerza de
+	# UNO de sus dos stats (extras "m_atk_mult" / "m_spd_mult", ver Instance._stat_mult).
+	Id.NERVIO_TOCADO: {
+		"id": Id.NERVIO_TOCADO, "nombre": "Nervio tocado", "icono": "🧠", "color": Color(0.95, 0.85, 0.4),
+		"turns": 3, "atk_mult": 0.80, "spd_mult": 0.75, "debuff": true, "con_extras": true,
+		"descripcion": "Ni pega igual ni llega a tiempo.",
+	},
+	# (26/11) VELO DE HUMO, el de Desaparecer: el Sigilo que ponia ("oculta": cuenta como estar oculto, Combatant.en_sigilo) y,
+	# dentro, lo de sus nodos (Pies en la niebla, Recarga en las sombras, Salir de las sombras: Combatant.sigilo).
+	Id.VELO_HUMO: {
+		"id": Id.VELO_HUMO, "nombre": "Velo de humo", "icono": "🌁", "color": Color(0.45, 0.5, 0.6),
+		"turns": 3, "aggro_mult": 0.35, "oculta": true, "con_extras": true,
+		"descripcion": "Entre el humo, nadie sabe dónde mirar.",
+	},
+	# (26/11) LAS PRISAS CON NOMBRE PROPIO: la Presteza que ponian Paso ligero, Danza de acero y Cambio de ritmo, cada una con
+	# su nombre (la misma velocidad; Presteza mayor la sube con efectos_mult_de). La capa de esquiva de sus nodos sigue siendo
+	# el Esquivo aparte (dura 1 turno, ellas 2-3).
+	Id.PIES_LIGEROS: {
+		"id": Id.PIES_LIGEROS, "nombre": "Pies ligeros", "icono": "👟", "color": Color(0.5, 0.9, 0.95),
+		"turns": 3, "spd_mult": 1.25, "con_extras": true,
+		"descripcion": "Los pies llegan antes que la idea.",
+	},
+	Id.COMPAS: {
+		"id": Id.COMPAS, "nombre": "Compás", "icono": "🎼", "color": Color(0.75, 0.85, 1.0),
+		"turns": 2, "spd_mult": 1.25, "con_extras": true,
+		"descripcion": "El cuerpo sigue bailando aunque la música haya parado.",
+	},
+	Id.A_CONTRATIEMPO: {
+		"id": Id.A_CONTRATIEMPO, "nombre": "A contratiempo", "icono": "🥁", "color": Color(0.95, 0.75, 0.45),
+		"turns": 2, "spd_mult": 1.25, "con_extras": true,
+		"descripcion": "Rompes el compás y el siguiente paso llega antes de tiempo.",
+	},
+	# (27/11, el jefe) GUARDIA DEL BUEY, la postura de la espada larga A DOS MANOS: la hoja arriba y todo el peso detras. Su
+	# siguiente habilidad (o el basico) sale en su FORMA DEL BUEY (AbilityData.forma_buey) y se gasta (un uso). Mientras la
+	# tiene, recibe mas daño. Lo de sus nodos va dentro (con_extras).
+	Id.GUARDIA_BUEY: {
+		"id": Id.GUARDIA_BUEY, "nombre": "Guardia del buey", "icono": "🐂", "color": Color(0.9, 0.7, 0.45),
+		"turns": 3, "usos": 1, "dmg_taken_mult": 1.2, "con_extras": true,
+		"descripcion": "La hoja arriba y todo el peso detrás: lo siguiente que hagas sale de otra manera.",
+	},
+	# (27/11, espada larga) LOS ESTADOS CON NOMBRE DE SUS ARBOLES. JURAMENTO (Voto de guardia, el jefe le puso el nombre): la
+	# defensa del Baluarte y, dentro, lo de sus nodos (Firmes, Aguante, Piel de hierro... ver Combatant).
+	Id.JURAMENTO: {
+		"id": Id.JURAMENTO, "nombre": "Juramento", "icono": "🧾", "color": Color(0.6, 0.75, 0.95),
+		"turns": 3, "def_mult": 1.25, "con_extras": true,
+		"descripcion": "Por aquí no pasa nadie.",
+	},
+	# VOZ DE MANDO (el jefe: "un buff llamado Voz de mando que lo hace todo"): la velocidad de la Presteza y lo de sus nodos.
+	Id.VOZ_MANDO: {
+		"id": Id.VOZ_MANDO, "nombre": "Voz de mando", "icono": "📣", "color": Color(0.95, 0.8, 0.4),
+		"turns": 3, "spd_mult": 1.25, "con_extras": true,
+		"descripcion": "Una orden corta y clara: los pies se mueven antes que la idea.",
+	},
+	# GRITO DE VICTORIA (Tajo pesado, escudo): al derribar, todo el grupo; mas ataque y mas daño magico.
+	Id.GRITO_VICTORIA: {
+		"id": Id.GRITO_VICTORIA, "nombre": "Grito de victoria", "icono": "🙌", "color": Color(1.0, 0.7, 0.35),
+		"turns": 2, "atk_mult": 1.10, "spell_dmg_mult": 1.10,
+		"descripcion": "Uno menos, y todos lo celebran con la hoja.",
+	},
+	# DESARMADO (Tajo desarmante, nodo del nivel 5): no puede usar sus habilidades de arma (las magicas, si).
+	Id.DESARMADO: {
+		"id": Id.DESARMADO, "nombre": "Desarmado", "icono": "🫳", "color": Color(0.75, 0.75, 0.8),
+		"turns": 2, "desarmado": true, "debuff": true,
+		"descripcion": "El arma, en el suelo. Las manos, vacías.",
+	},
+	# GUARDIA VENCIDA (Tajo desarmante; el nombre lo eligio el jefe el 30/11): el Debil que ponia, con nombre, y lo de sus nodos.
+	Id.GUARDIA_VENCIDA: {
+		"id": Id.GUARDIA_VENCIDA, "nombre": "Guardia vencida", "icono": "🥀", "color": Color(0.75, 0.6, 0.5),
+		"turns": 3, "atk_mult": 0.80, "debuff": true, "con_extras": true,
+		"descripcion": "El golpe sale, pero sale sin nadie detrás.",
+	},
+	# (27/11) SEGUNDO ALIENTO (Todo el peso, Tajo pesado a dos manos): tras echar todo el peso, recupera mas energia.
+	Id.SEGUNDO_ALIENTO: {
+		"id": Id.SEGUNDO_ALIENTO, "nombre": "Segundo aliento", "icono": "🌬", "color": Color(0.7, 0.9, 0.85),
+		"turns": 2, "energia_regen_mult": 1.2,
+		"descripcion": "Lo has dado todo; el aire vuelve más deprisa.",
+	},
 
 	# EL SET CONCENTRACION (12/11, el de la Polilla insomne): cada frase bien recitada le pone una carga (hasta el tope del
 	# set) y fallar una se las quita todas (CombatMagia). Cada carga, + el daño magico que diga el set (mult_override). Dura
@@ -974,6 +1086,61 @@ class Instance extends RefCounted:
 	# Los turnos siguen contando ademas de las cargas: son el tope de arriba para que un estado con
 	# cargas sin gastar no se quede puesto la pelea entera.
 	var usos: int = 0
+	# (26/11) LOS ESTADOS CON NOMBRE PROPIO (los "con_extras" del catalogo): lo que le añaden los nodos del arbol de la
+	# habilidad que lo puso (clave -> numero o bool; ver StatusEffects.EXTRAS), QUIEN lo puso y CON QUE habilidad. Los
+	# extras viajan (red, guardado) y salen en la ficha; autor y fuente son referencias de esta pelea y no viajan.
+	#
+	# VARIOS AUTORES (26/11, el jefe: "que se sumen, apuntando a los dos personajes como marcadores, pero que cada uno se lleve
+	# solo su parte"): el estado es UNO (lo de todos va una vez), pero cada uno que lo pone queda apuntado en 'autores' con SUS
+	# extras y SU habilidad. 'extras' es la SUMA (lo de todos: bool = alguno, numero = el mas fuerte) y lleva "por_autor"
+	# (nombre -> sus extras) para la ficha y la red; las partes PERSONALES (StatusEffects.EXTRAS_PERSONALES) se miran por
+	# autor (de_autor). 'autor' y 'fuente' = el ultimo que lo puso.
+	var extras: Dictionary = {}
+	var autor = null
+	var fuente = null
+	var autores: Array = []   # [{"c": Combatant, "ab": AbilityData, "ex": Dictionary}]
+	var vinculo = null   # los que comparten algo con este (Presa facil: los Desjarretados del mismo corte)
+
+	func extra(clave: String, defecto = 0.0):
+		return extras.get(clave, defecto)
+
+	# Lo PERSONAL de un autor (el Ojo de duelista solo vale para quien lo puso).
+	func de_autor(c, clave: String, defecto = 0.0):
+		for a in autores:
+			if a["c"] == c:
+				return (a["ex"] as Dictionary).get(clave, defecto)
+		return defecto
+
+	# Lo pone (o lo renueva) 'c' con 'ab': queda apuntado con sus extras (si ya estaba, se cambian los suyos) y se rehace la suma.
+	func sumar_autor(c, ab, ex: Dictionary) -> void:
+		autor = c
+		fuente = ab
+		var hecho := false
+		for a in autores:
+			if a["c"] == c:
+				a["ab"] = ab
+				a["ex"] = ex.duplicate()
+				hecho = true
+		if not hecho:
+			autores.append({"c": c, "ab": ab, "ex": ex.duplicate()})
+		var suma: Dictionary = {}
+		var por: Dictionary = {}
+		for a in autores:
+			var exa: Dictionary = a["ex"]
+			por[str(a["c"].nombre) if a["c"] != null else "?"] = exa.duplicate()
+			for k in exa:
+				var v = exa[k]
+				if v is bool:
+					suma[k] = bool(suma.get(k, false)) or v
+				elif str(k).begins_with("m_"):   # la fuerza de un stat: la que mas se aleja de x1 (x0,65 en un debuff, x1,10 en un buff)
+					var ya: float = float(suma.get(k, 1.0))
+					suma[k] = float(v) if absf(float(v) - 1.0) > absf(ya - 1.0) else ya
+				elif str(k).begins_with("f_"):   # un plano (+ o -): el que mas pesa, sea del signo que sea
+					suma[k] = float(v) if absf(float(v)) > absf(float(suma.get(k, 0.0))) else float(suma.get(k, 0.0))
+				else:
+					suma[k] = maxf(float(suma.get(k, 0.0)), float(v))
+		suma["por_autor"] = por
+		extras = suma
 
 	func _init(def_: Dictionary, turns_: int, stacks_: int = 1) -> void:
 		d = def_
@@ -1030,7 +1197,7 @@ class Instance extends RefCounted:
 	# arriba (atk/def/spd) tienen metodo propio porque los usa medio motor; este vale para los que
 	# no necesitan uno: dmg_taken_mult, heal_recv_mult, def_flat_mult, aggro_mult...
 	func mult_de(clave: String) -> float:
-		if not d.has(clave):
+		if not d.has(clave) and not extras.has("m_" + clave):
 			return 1.0
 		return _stat_mult(clave)
 
@@ -1038,7 +1205,9 @@ class Instance extends RefCounted:
 		var m: float = float(d.get(clave, 1.0))
 		if mult_override > 0.0 and d.has(clave):   # nivel propio (solo al stat que modifica)
 			m = mult_override
-		return 1.0 + (m - 1.0) * float(stacks) * escala
+		if extras.has("m_" + clave):   # (26/11) la fuerza de ESE stat que le dio un nodo (Nervio del brazo, de la pierna)
+			m = float(extras["m_" + clave])
+		return maxf(1.0 + (m - 1.0) * float(stacks) * escala, SUELO_STAT)
 
 	# --- PLATOS ---
 	# MULTIPLICADOR DE UNA HABILIDAD BASE ("fuerza", "resistencia", "destreza", "agilidad", "magia").
@@ -1054,9 +1223,11 @@ class Instance extends RefCounted:
 	# mochila_extra). Espejo de _stat_mult pero para lo que SUMA en vez de multiplicar: un +5% de
 	# critico no es un x1.05, es cinco puntos porcentuales.
 	func flat_de(clave: String) -> float:
+		# (27/11) lo que le pone un nodo ("f_<clave>": Mano temblorosa, Buey vigilante...) se SUMA a lo del catalogo
+		var de_nodo: float = float(extras.get("f_" + clave, 0.0))
 		if not d.has(clave):
-			return 0.0
-		return float(d[clave]) * float(stacks) * escala
+			return de_nodo
+		return float(d[clave]) * float(stacks) * escala + de_nodo
 
 	# ¿Es un plato de cocina? (para la exclusion mutua y para pintar mm:ss en vez de turnos)
 	func familia() -> String: return str(d.get("familia", ""))
@@ -1159,17 +1330,18 @@ class Instance extends RefCounted:
 			if pct_h != 0:
 				lineas.append("%s %+d %%" % [StatusEffects.NOMBRE_HABILIDAD.get(clave, str(clave)), pct_h])
 		for e in StatusEffects.BONUS_MULT:
-			if d.has(e[0]):
+			if d.has(e[0]) or extras.has("m_" + str(e[0])):
 				var pct: int = roundi((mult_de(str(e[0])) - 1.0) * 100.0)
 				if pct != 0:
 					lineas.append("%s %+d %%" % [e[1], pct])
 		for e in StatusEffects.BONUS_FLAT:
-			if d.has(e[0]):
+			if d.has(e[0]) or extras.has("f_" + str(e[0])):
 				var pct_f: int = roundi(flat_de(str(e[0])) * 100.0)
 				if pct_f != 0:
 					lineas.append("%s %+d %%" % [e[1], pct_f])
 		if d.has("mochila_extra"):
 			lineas.append("Carga %+d" % roundi(flat_de("mochila_extra")))
+		lineas.append_array(StatusEffects.texto_extras(extras))
 		if is_stun():
 			lineas.append("No puede actuar.")
 		if bool(d.get("silencia", false)):
@@ -1243,9 +1415,80 @@ class Instance extends RefCounted:
 # es) sale del catalogo al rehidratar, asi que retocar el balance de un estado alcanza tambien a los
 # que la gente lleva puestos y no hay dos versiones del mismo veneno.
 static func dict_de_instancia(inst) -> Dictionary:
-	return {"id": inst.id(), "turns": inst.turns, "stacks": inst.stacks,
+	var out: Dictionary = {"id": inst.id(), "turns": inst.turns, "stacks": inst.stacks,
 		"magnitude": inst.magnitude, "mult": inst.mult_override, "escala": inst.escala,
 		"usos": inst.usos}
+	if not inst.extras.is_empty():
+		out["extras"] = inst.extras.duplicate()
+	return out
+
+
+# LO QUE AÑADEN LOS NODOS a un estado con nombre propio (Instance.extras), con su frase para la ficha. Los numeros, en
+# fraccion (0,15 = 15 %); los bool, true. Una clave nueva = una linea aqui y quien la lea en el motor.
+# {quien} = el nombre de quien lo puso (las PERSONALES salen una vez por autor, cada uno con lo suyo); {v} = el numero con
+# signo ("+15 %"), {p} = sin signo ("50 %"). El Temblor no tiene frase: ya sale en la linea de critico del estado (crit_flat).
+const EXTRAS := {
+	"ojo": "{quien} tiene {v} de probabilidad de crítico contra él.",
+	"energia": "Los compañeros de {quien} recuperan un {p} de su energía máxima cada vez que le golpean.",
+	"orden": "No puede esconderse: pierde el sigilo y no le valen sus esquivas de más.",
+	"caza": "Si cae, {quien} vuelve a tener lista la habilidad.",
+	"cura_duele": "Las curas no le curan: le hacen daño, un {p} de lo que le habrían curado.",
+	"sig_esquiva": "Suma un {p} a su probabilidad de esquivar.",
+	"sig_energia": "Al empezar cada turno, recupera un {p} de su energía máxima.",
+	"sig_golpe": "Su primer ataque inflige un {p} más, y el velo se acaba.",
+	"op_cadena": "Cada vez que entra detrás con un crítico, gana una entrada más (hasta {n}).",
+	"op_oculto": "Cada vez que entra detrás, queda con Sigilo durante {n} turnos.",
+	"op_energia": "Cada vez que entra detrás, recupera un {p} de su energía máxima.",
+	"op_dual": "Con dos armas, el golpe de la segunda al entrar detrás inflige el daño entero.",
+	"abre_paso": "Los compañeros de {quien} le hacen un {p} más de daño.",
+	"firmes": "No puede quedar Aturdido.",
+	"aguante": "Cada golpe que encaja le devuelve un {p} de su energía máxima.",
+	"piel": "Los estados que le ponen duran 1 turno menos (nunca menos de 1).",
+	"lider": "Tras cada golpe suyo, un {p} de ese daño entra además como daño verdadero (no lo para nada).",
+	"voz_penetra": "Ignora un {p} de la defensa.",
+	"buey_paciencia": "Cada golpe que encaja, su forma del buey hace un {p} más (hasta 3 veces).",
+	"buey_coste": "Su forma del buey cuesta un {p} menos de energía.",
+	"buey_salpica": "Su forma del buey hace un {p} de su daño también a los pegados a su objetivo.",
+	"presa": "Contra él, todos tienen {v} de probabilidad de crítico por cada Desjarretado del mismo corte que siga en pie.",
+}
+# Las que son de CADA autor (las demas, de todos, una vez).
+const EXTRAS_PERSONALES := ["ojo", "energia", "caza", "abre_paso"]
+
+
+static func _frase_extra(clave: String, v, quien: String) -> String:
+	if v is bool:
+		return String(EXTRAS[clave]).format({"quien": quien}) if v else ""
+	if float(v) == 0.0:
+		return ""
+	return String(EXTRAS[clave]).format({"quien": quien, "v": "+%d %%" % roundi(float(v) * 100.0),
+		"p": "%d %%" % roundi(float(v) * 100.0), "n": str(roundi(float(v)))})
+
+
+static func texto_extras(extras: Dictionary) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var por: Dictionary = extras.get("por_autor", {})
+	if por.size() > 1:
+		var nombres: Array = por.keys()
+		out.append("Se lo han puesto %s y %s." % [", ".join(nombres.slice(0, nombres.size() - 1)), nombres[nombres.size() - 1]])
+	for clave in EXTRAS:
+		if clave in EXTRAS_PERSONALES:
+			if por.is_empty():
+				if extras.has(clave):
+					var f0: String = _frase_extra(clave, extras[clave], "quien lo puso")
+					if f0 != "":
+						out.append(f0.left(1).to_upper() + f0.substr(1))
+				continue
+			for quien in por:
+				var exq: Dictionary = por[quien]
+				if exq.has(clave):
+					var f1: String = _frase_extra(clave, exq[clave], str(quien))
+					if f1 != "":
+						out.append(f1)
+		elif extras.has(clave):
+			var f2: String = _frase_extra(clave, extras[clave], "")
+			if f2 != "":
+				out.append(f2)
+	return out
 
 
 # LOS ESTADOS QUE SALEN DE UNA PELEA, en dicts. Es la regla de QUE sobrevive a la pantalla de
@@ -1292,6 +1535,10 @@ static func aplicar_a(c, estados: Array) -> void:
 			# usado. Un dict de antes de que existieran no la trae y se queda en -1 = las del
 			# catalogo, que para el resto de estados es lo correcto.
 			float(d.get("escala", 1.0)), int(d.get("usos", -1)))
+		if d.has("extras"):
+			var inst = c.get_status(int(d.get("id", -1)))
+			if inst != null:
+				inst.extras = (d["extras"] as Dictionary).duplicate()
 
 
 # null si el id ya no existe en el catalogo (un estado retirado entre versiones: mejor perderlo que
@@ -1328,6 +1575,7 @@ const BONUS_MULT := [
 	["dmg_dealt_mult", "Daño infligido", "el"], ["spell_dmg_mult", "Daño mágico", "el"],
 	["mana_coste_mult", "Coste de los hechizos", "el"], ["mp_kill_mult", "Maná al derrotar a un enemigo", "el"],
 	["mp_regen_mult", "Regeneración de maná", "la"], ["dot_taken_mult", "Daño con el tiempo recibido", "el"],
+	["energia_regen_mult", "Energía recuperada", "la"],
 	["drop_mult", "Probabilidad de botín", "la"],
 ]
 # Los ADITIVOS: puntos porcentuales, no multiplicadores. Un "+5% crítico" no es un x1.05, y pasarlo por la formula de

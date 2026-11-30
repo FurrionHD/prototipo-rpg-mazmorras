@@ -416,7 +416,65 @@ ICONOS = [
     ("furia_filo", "Furia de filo", (0.85, 0.85, 0.95), (
         "....oooo....", "..oowwlloo..", ".olw....loo.", ".ow..oo..lo.", "ol..owlo..lo", "ol.olwmlo.lo",
         "ol.olmmlo.lo", "ol..olmo..lo", ".ol..oo..mo.", ".oom....moo.", "..oommmmoo..", "....oooo...."),
+        {}),    # (26/11, el jefe eligio la C) HUECO SEÑALADO: la diana de la Marca con una grieta que la cruza.
+    ("hueco_senalado", "Hueco señalado", (0.95, 0.5, 0.3), (
+        "....olmo....", "..ooolmooo..", ".obloooommo.", ".olb....omo.", "olo.b....omo", "oll..ba..mmo",
+        "oll..ab..mmo", "olo....b.omo", ".olo....bmo.", ".olloooombo.", "..ooolmooo..", "....olmo...."),
+        {'a': (255, 240, 200), 'b': (20, 12, 10)}),
+    # (30/11, el jefe: "valen, hornealos") LOS ESTADOS DE LA ESPADA LARGA.
+    ("guardia_buey", "Guardia del buey", (0.9, 0.7, 0.45), (
+        "a..........a", "aa........aa", ".aa..ww..aa.", "..aa.lw.aa..", "...aallwa...", ".....lw.....",
+        ".....lw.....", ".....lw.....", "....oaao....", ".....hh.....", ".....hh.....", ".....aa....."),
+        {'a': (240, 230, 200), 'h': (132, 82, 46)}),
+    ("juramento", "Juramento", (0.6, 0.75, 0.95), (
+        "..oooooooo..", ".oaaaaaaaao.", ".oaddddddao.", ".oaaaaaaaao.", ".oaddddddao.", ".oaaaaaaaao.",
+        ".oaddddaaao.", ".oaaaaabbao.", ".oaaaaabbbo.", ".ooooooobbo.", "........bb..", "............"),
+        {'a': (236, 222, 190), 'd': (150, 130, 100), 'b': (80, 110, 220)}),
+    ("voz_mando", "Voz de mando", (0.95, 0.8, 0.4), (
+        "............", "........l...", "...oo..l..l.", "..olo.l..l..", ".ollo.l..l..", "ommlo.l..l..",
+        "ommlo.l..l..", ".ollo.l..l..", "..olo.l..l..", "...oo..l..l.", "........l...", "............"),
         {}),
+    ("grito_victoria", "Grito de victoria", (1.0, 0.7, 0.35), (
+        "....oooo....", "...ollllo...", "..olwwllo...", "..ollllllo..", "..ollllllo..", "...ollllo...",
+        "....ollo....", "....ollo....", "....ollo....", "....ollo....", "....ommo....", "....oooo...."),
+        {}),
+    ("desarmado", "Desarmado", (0.75, 0.75, 0.8), (
+        "..........a.", ".........a..", "........a...", ".......a....", "..o.o.......", ".olololo....",
+        ".olllllo.o..", ".olllllloo..", ".ollllllo...", "..olllmo....", "...ommo.....", "....oo......"),
+        {'a': (210, 215, 230)}),
+    ("guardia_vencida", "Guardia vencida", (0.75, 0.6, 0.5), (
+        "............", "oooooo......", "olllllo.....", "ommmmllo....", ".ooooomlo...", ".....omlo...",
+        ".....omlo...", "....ommlo...", "...ollllo...", "...ollllo...", "....oooo....", "............"),
+        {}),
+    ("segundo_aliento", "Segundo aliento", (0.7, 0.9, 0.85), (
+        "............", "..ooooooo...", ".ollllllo...", "........oo..", "ooooooooo.o.", "lllllllllo..",
+        "............", ".ooooooo....", "olllllllo...", ".......oo...", "......oo....", "............"),
+        {}),
+    # (26/11, el jefe los eligio de la lamina estados_con_nombre) LOS ESTADOS CON NOMBRE PROPIO.
+    ("desjarretado", "Desjarretado", (0.8, 0.3, 0.35), (
+        "....oooo....", "....olmo....", "....olmo...a", "....olmo..a.", "....olmoaa..", "....olaa....",
+        "...aaamo....", "..a.olmo....", ".a..olmo....", "....olmmoo..", "..b.ollllmo.", "....oooooooo"),
+        {'a': (255, 240, 200), 'b': (200, 30, 40)}),
+    ("nervio_tocado", "Nervio tocado", (0.95, 0.85, 0.4), (
+        "a.a.........", ".a..........", "a.a.........", "...oo.......", "...owo......", "....olo.....",
+        ".....olo....", "......olo...", ".......olo..", "........omo.", ".........oo.", "............"),
+        {'a': (255, 255, 230)}),
+    ("velo_humo", "Velo de humo", (0.45, 0.5, 0.6), (
+        "............", "...oooo.....", "..ollllo.oo.", ".ollwlllollo", "olllllllllo.", "ollaaaaaallo",
+        "olllaaaallmo", ".ommllllmmo.", "..ooommmoo..", ".....ooo....", "............", "............"),
+        {'a': (14, 14, 20)}),
+    ("pies_ligeros", "Pies ligeros", (0.5, 0.9, 0.95), (
+        "............", "...oooo.....", "bb.ollo.....", "...ollo.....", "bb.ollo.....", "...ollo.....",
+        "bb.ollloooo.", "...olllllllo", "bb.ommmmmmmo", "...ooooooooo", "............", "............"),
+        {'b': (200, 240, 255)}),
+    ("compas", "Compás", (0.75, 0.85, 1.0), (
+        ".....oo.....", "....olmo....", "....olmo....", "...ollaao...", "...olalmo...", "..ollalmmo..",
+        "..olallmmo..", ".ollallmmmo.", ".olalllmmmo.", "olllllmmmmmo", "oooooooooooo", "............"),
+        {'a': (60, 50, 40)}),
+    ("a_contratiempo", "A contratiempo", (0.95, 0.75, 0.45), (
+        "...oooooo...", "..ollllllo..", ".ollllalllo.", "ollllalllllo", "ollllallllmo", "ollllaaaalmo",
+        "ollllllllmmo", ".ollllllmmo.", "..ommmmmmo..", "...oooooo...", "............", "............"),
+        {'a': (60, 40, 20)}),
 ]
 
 
@@ -526,6 +584,16 @@ ICONOS_UI = [
     ("listo", "Listo", (0.85, 0.85, 0.9), (
         "............", "...oo.......", "...owo......", "...owlo.....", "...olllo....", "...ollllo...",
         "...olllmo...", "...ollmo....", "...olmo.....", "...omo......", "...oo.......", "............"), {}),
+    # (27/11, el jefe: "en el maestro, algun indicador antes de comprar de que hace falta escudo mediano") LO QUE PIDE UNA
+    # TECNICA EN LA OTRA MANO: escudo mediano, rodela o la mano libre (a dos manos). AbilityData.iconos_requisito.
+    ("req_escudo_mediano", "Pide escudo mediano", (0.6, 0.75, 0.95), ESCUDO, {'a': (90, 110, 160)}),
+    ("req_rodela", "Pide rodela", (0.85, 0.7, 0.45), (
+        "....oooo....", "..oollllo...", ".ollwllllo..", ".olwlllllo..", "olllllllllo.", "olllaaalllo.",
+        "olllaaalllo.", "ollllllllmo.", ".olllllllmo.", ".ommllllmmo.", "..oommmmoo..", "....oooo...."),
+        {'a': (120, 90, 50)}),
+    ("req_mano_libre", "Pide la mano libre", (0.95, 0.8, 0.65), (
+        "....o.o.....", "...oloolo...", "...olollo.o.", "...ololloolo", "...olollollo", ".o.ollllllo.",
+        "olooolllllo.", "ollolllllmo.", ".ollllllmmo.", "..ollllmmo..", "...ollmmo...", "....oooo...."), {}),
 ]
 
 def girar(filas):
@@ -590,6 +658,15 @@ EMOJI = {
     "🧫": "costra_sangre", "🫦": "sed_mana", "🏮": "a_oscuras", "🌘": "bebe_luz", "🍇": "racimo",
     "🐺": "paciencia", "🌙": "marca_luna", "🌗": "fases_luna", "🌕": "luz_luna", "🌒": "fases_luna",
     "🌪": "furia_filo",   # (26/11, espada corta: Doble tajo)
+    "🔍": "hueco_senalado",   # (26/11, Señalar el hueco: estado con nombre propio)
+    "🔰": "req_escudo_mediano", "🥏": "req_rodela", "✋": "req_mano_libre",   # (27/11) requisitos en el maestro
+    "🐂": "guardia_buey", "🧾": "juramento", "📣": "voz_mando", "🙌": "grito_victoria", "🫳": "desarmado", "🥀": "guardia_vencida", "🌬": "segundo_aliento",   # (30/11) espada larga
+    "🦵": "desjarretado",
+    "🧠": "nervio_tocado",
+    "🌁": "velo_humo",
+    "👟": "pies_ligeros",
+    "🎼": "compas",
+    "🥁": "a_contratiempo",
 }
 
 

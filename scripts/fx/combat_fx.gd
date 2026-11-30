@@ -1025,7 +1025,7 @@ const FAMILIAS: Array = [
 	# TE HAN SEÑALADO: una diana en el centro de la tarjeta que late. Va dibujada y no con
 	# particulas porque es un MARCADOR -- tiene que estar siempre en el mismo sitio y con la misma
 	# pinta, o deja de servir para encontrar de un vistazo a quien has marcado.
-	["marca", "diana", [StatusEffects.Id.MARCA]],
+	["marca", "diana", [StatusEffects.Id.MARCA, StatusEffects.Id.HUECO_SENALADO]],
 	# TE TIENEN AGARRADO POR LOS PIES: raices que suben del borde de abajo y no se sueltan. Va en su
 	# propia familia y no en "control" porque el Enraizado NO te quita el turno -- te quita media
 	# baraja -, y las estrellitas sobre la cabeza dirian justo lo que no es.
@@ -1052,10 +1052,11 @@ const FAMILIAS: Array = [
 	]],
 	# VELOCIDAD: lineas de velocidad cruzando la tarjeta. Unos puntitos brillantes no dicen "vas
 	# mas rapido"; estas si, y sin tener que explicarlas.
-	["veloz", "estela", [StatusEffects.Id.PRESTEZA]],
+	["veloz", "estela", [StatusEffects.Id.PRESTEZA, StatusEffects.Id.PIES_LIGEROS, StatusEffects.Id.COMPAS,
+		StatusEffects.Id.A_CONTRATIEMPO]],
 	# TE TAPA: un velo de niebla sobre la tarjeta entera, sin una sola particula. El Sigilo se dice
 	# haciendo que cueste verte, no echandote puntitos grises encima.
-	["velo", "niebla", [StatusEffects.Id.SIGILO]],
+	["velo", "niebla", [StatusEffects.Id.SIGILO, StatusEffects.Id.VELO_HUMO]],
 	# El resto de cosas a tu favor, que no son ni "un numero que sube" ni nada con forma propia:
 	# el destello de siempre, que en todo el juego significa "esto es bueno".
 	["favor", "destello", [

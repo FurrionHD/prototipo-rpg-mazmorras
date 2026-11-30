@@ -9594,6 +9594,13 @@ func loadout_mods(pj: PersonajeData = null) -> Dictionary:
 		# Dual: la secundaria es la 2ª mano -> se alterna con la principal golpe a
 		# golpe. Cada arma conserva su MV/crit/aturdir propios (no se promedian).
 		(m["hands"] as Array).append(_hand_from(off, "off", p))
+	elif p.equipped_off == null and main.agarre_motion > 0.0:
+		# (27/11) EL AGARRE A DOS MANOS (espada larga): la otra mano vacia coge tambien la empuñadura. Pega mas y algo mas
+		# lento; sin escudo, sin su bloqueo (el del arma de una mano no cuenta, como siempre). Las habilidades de "mano libre"
+		# salen y las de escudo no (Game.pool_habilidades).
+		m["velocidad_mult"] = float(m["velocidad_mult"]) * main.agarre_velocidad
+		((m["hands"] as Array)[0] as Dictionary)["motion_value"] = main.agarre_motion
+		m["a_dos_manos"] = true
 	# else: mano secundaria vacia -> una sola mano (la principal).
 	# RAPIDEZ: la de la principal cuenta entera; la de la secundaria, la mitad (y antes, nada).
 	m["velocidad_mult"] = float(m["velocidad_mult"]) * float(main_wm["vel_mult"]) * off_rapidez

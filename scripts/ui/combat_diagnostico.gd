@@ -31,12 +31,13 @@ var _estados_panel: PanelContainer = null
 #   - DoT                     te quitan vida cada turno
 const DEV_ESTADOS_CATS: Array = [
 	["Buffs", [
-		StatusEffects.Id.FORTALEZA, StatusEffects.Id.BALUARTE, StatusEffects.Id.PRESTEZA,
-		StatusEffects.Id.REGENERACION, StatusEffects.Id.REGEN_MANA, StatusEffects.Id.SIGILO,
+		StatusEffects.Id.FORTALEZA, StatusEffects.Id.BALUARTE, StatusEffects.Id.PRESTEZA, StatusEffects.Id.PIES_LIGEROS,
+		StatusEffects.Id.COMPAS, StatusEffects.Id.A_CONTRATIEMPO,
+		StatusEffects.Id.REGENERACION, StatusEffects.Id.REGEN_MANA, StatusEffects.Id.SIGILO, StatusEffects.Id.VELO_HUMO,
 		StatusEffects.Id.GUARDIA_CARNE, StatusEffects.Id.ESCOLTA, StatusEffects.Id.OPORTUNISTA,
 	]],
 	["Debuffs", [
-		StatusEffects.Id.DEBIL, StatusEffects.Id.VULNERABLE, StatusEffects.Id.MARCA,
+		StatusEffects.Id.DEBIL, StatusEffects.Id.VULNERABLE, StatusEffects.Id.MARCA, StatusEffects.Id.HUECO_SENALADO,
 		StatusEffects.Id.CORROSION, StatusEffects.Id.HERIDA_PROFUNDA, StatusEffects.Id.SILENCIO,
 	]],
 	["Debuffs de movimiento", [

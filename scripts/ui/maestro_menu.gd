@@ -2570,8 +2570,13 @@ func _fila_tecnica(grid: GridContainer, pj: PersonajeData, ab: AbilityData, i: i
 	b.clip_text = true
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.add_theme_constant_override("h_separation", 0)
-	b.text = "  " + ab.nombre
+	# (27/11, el jefe) LO QUE PIDE EN LA OTRA MANO, delante del nombre (escudo mediano, rodela, mano libre: los pinta la
+	# fuente de iconos). Antes de comprarla, que se vea con que se puede usar.
+	var req: String = ab.iconos_requisito()
+	b.text = "  " + (req + " " if req != "" else "") + ab.nombre
 	b.tooltip_text = ab.resumen(Game.manos_de(ab, pj))
+	if req != "":
+		b.tooltip_text = ab.texto_requisito() + "\n\n" + b.tooltip_text
 	if ab.descripcion != "":
 		b.tooltip_text += "\n\n" + ab.descripcion
 	b.pressed.connect(_pick.bind(i))
@@ -2612,6 +2617,20 @@ func _pintar_ficha(pj: PersonajeData) -> void:
 		return
 	var ab: AbilityData = tecnicas[_sel]
 	MenuScaffold.titulo(_content, String(ab.nombre), 17)
+	# (27/11, el jefe) LO QUE PIDE EN LA OTRA MANO y, si con lo que lleva ahora no le saldria, el aviso en rojo.
+	if ab.iconos_requisito() != "":
+		var lr := Label.new()
+		lr.text = ab.iconos_requisito() + "  " + ab.texto_requisito()
+		lr.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lr.add_theme_color_override("font_color", Color(0.67, 0.8, 1.0))
+		_content.add_child(lr)
+		if not ab.vale_con_otra_mano(pj.equipped_off):
+			var la := Label.new()
+			la.text = ("Ahora no lleva nada en la otra mano" if pj.equipped_off == null
+				else "Ahora lleva %s en la otra mano" % _otra_mano_txt(pj)) + ": así esta técnica no le sale en combate."
+			la.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			la.add_theme_color_override("font_color", Color(1.0, 0.55, 0.5))
+			_content.add_child(la)
 	if ab.has_method("es_area"):
 		MenuScaffold.fila(_content, "Alcance", "Área" if ab.es_area() else "Individual")
 	var l := Label.new()
@@ -2661,6 +2680,16 @@ func _aprender(ab: AbilityData) -> void:
 		_aviso = "%s aprende %s, pero tendrá que colocarla en su ficha [C]." % [pj.nombre, ab.nombre]
 	_aviso_ok = true
 	_rebuild()
+
+
+# Lo que lleva en la otra mano, dicho para el aviso de la ficha.
+func _otra_mano_txt(pj: PersonajeData) -> String:
+	var off = pj.equipped_off
+	if off == null:
+		return "la mano libre"
+	if off is ShieldData:
+		return String(AbilityData.NOMBRE_TAMANO.get(int((off as ShieldData).tamano), "un escudo"))
+	return String(off.nombre) if "nombre" in off else "algo"
 
 
 # ¿Lleva puesta ESTA arma (la plantilla, no la copia)? Ver _pintar_armas.

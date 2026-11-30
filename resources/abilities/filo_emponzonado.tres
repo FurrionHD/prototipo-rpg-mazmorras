@@ -25,7 +25,7 @@ excluye = Array[StringName]([&"agarra_mejor"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"imbue_usos": ["set", 7], "potencia": ["presupuesto", 0.125], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"imbue_usos": ["set", 8], "cooldown": ["add", 1], "potencia": ["presupuesto", 0.125], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_fil_dosis_cargadas"]
 script = ExtResource("nodo_mejora")

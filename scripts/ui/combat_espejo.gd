@@ -542,7 +542,7 @@ func aplicar_instantanea(snap: Dictionary) -> void:
 func _volatil(c: Combatant) -> Dictionary:
 	var estados: Array = []
 	for e in c.statuses:
-		estados.append([e.id(), e.turns, e.stacks, e.magnitude, e.mult_override, e.fresh])
+		estados.append([e.id(), e.turns, e.stacks, e.magnitude, e.mult_override, e.fresh, e.extras])
 	var cds: Dictionary = {}
 	for ab in c.ability_cooldowns:
 		if ab != null and not String(ab.resource_path).is_empty():
@@ -628,6 +628,8 @@ func _aplicar_volatil(c: Combatant, v: Dictionary) -> void:
 		inst.magnitude = float(e[3])
 		inst.mult_override = float(e[4])
 		inst.fresh = bool(e[5])
+		if e.size() > 6 and e[6] is Dictionary:
+			inst.extras = (e[6] as Dictionary).duplicate()   # (26/11) lo de los nodos, para su ficha
 		c.statuses.append(inst)
 	c.ability_cooldowns.clear()
 	for ruta in v.get("cd", {}):

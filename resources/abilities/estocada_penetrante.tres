@@ -92,7 +92,7 @@ excluye = Array[StringName]([&"desequilibrio", &"grieta"])
 nivel_min = 4
 dominio = 900
 oro = 160000
-cambios = {"efectos_prob_mult": ["set", 2.0], "efectos_turnos_enemigo": ["set", 2], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"efectos_prob_mult": ["set", 2.0], "efectos_turnos_enemigo": ["set", 2], "cooldown": ["add", 1], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_est_desequilibrio"]
 script = ExtResource("nodo_mejora")

@@ -381,8 +381,114 @@ enum AreaModo { NINGUNO, SPLASH, BARRIDO }
 
 # PREPARACION (03/10, su decision): Cargar (y Untar) NO acaban el turno. Despues de una solo te deja la OTRA
 # preparacion, el basico, Defender o Pasar: nada de habilidades, magia ni objetos (ver combat._preps_turno).
+# (26/11) LO QUE ESTA HABILIDAD LE METE DENTRO a su estado con nombre propio (StatusEffects "con_extras"): los numeros de sus
+# nodos, en las claves de StatusEffects.EXTRAS. {} si el estado no es suyo o no lleva nada de mas.
+# El nombre del estado que pone (el primero de sus efectos), para los textos de los nodos.
+func _nombre_estado_principal() -> String:
+	if efectos.is_empty() or efectos[0] == null:
+		return "?"
+	return str(StatusEffects.def(int(efectos[0].estado)).get("nombre", "?"))
+
+
+# Lo que hace de serie a ESE stat el estado que pone (para el "antes" de Nervio del brazo / de la pierna).
+func _stat_base_del_estado(clave: String) -> float:
+	if efectos.is_empty() or efectos[0] == null:
+		return 1.0
+	return float(StatusEffects.def(int(efectos[0].estado)).get(clave, 1.0))
+
+
+func extras_de_estado(id_estado: int) -> Dictionary:
+	var out: Dictionary = {}
+	match id_estado:
+		StatusEffects.Id.HUECO_SENALADO:
+			if marca_ojo_critico > 0.0:
+				out["ojo"] = marca_ojo_critico
+			if marca_energia_aliados > 0.0:
+				out["energia"] = marca_energia_aliados
+			if marca_orden:
+				out["orden"] = true
+			if recarga_si_cae_marcado:
+				out["caza"] = true
+		StatusEffects.Id.DESJARRETADO:
+			if herida_cura_duele > 0.0:
+				out["cura_duele"] = herida_cura_duele
+			if presa_facil > 0.0:
+				out["presa"] = presa_facil
+		StatusEffects.Id.NERVIO_TOCADO:
+			for k in estado_stat_mult:
+				out["m_" + str(k)] = float(estado_stat_mult[k])
+			if debil_quita_critico > 0.0:
+				out["temblor"] = debil_quita_critico
+		StatusEffects.Id.VELO_HUMO:
+			if sigilo_esquiva > 0.0:
+				out["sig_esquiva"] = sigilo_esquiva
+			if sigilo_energia > 0.0:
+				out["sig_energia"] = sigilo_energia
+			if sigilo_golpe > 0.0:
+				out["sig_golpe"] = sigilo_golpe
+		StatusEffects.Id.GUARDIA_BUEY:
+			if buey_firme:
+				out["m_dmg_taken_mult"] = 1.0
+			if buey_esquiva > 0.0:
+				out["f_evade_flat"] = buey_esquiva
+			if buey_paciencia > 0.0:
+				out["buey_paciencia"] = buey_paciencia
+			if buey_coste > 0.0:
+				out["buey_coste"] = buey_coste
+			if buey_salpica > 0.0:
+				out["buey_salpica"] = buey_salpica
+		StatusEffects.Id.JURAMENTO:
+			if juramento_def > 0.0:
+				out["m_def_mult"] = juramento_def
+			if juramento_firmes:
+				out["firmes"] = true
+			if juramento_aguante > 0.0:
+				out["aguante"] = juramento_aguante
+			if juramento_piel:
+				out["piel"] = true
+		StatusEffects.Id.VOZ_MANDO:
+			if voz_ataque > 0.0:
+				out["m_atk_mult"] = 1.0 + voz_ataque
+				out["m_spell_dmg_mult"] = 1.0 + voz_ataque
+			if voz_penetra > 0.0:
+				out["voz_penetra"] = voz_penetra
+		StatusEffects.Id.GUARDIA_VENCIDA:
+			if mano_temblorosa > 0.0:
+				out["f_precision_flat"] = -mano_temblorosa
+			if abre_paso > 0.0:
+				out["abre_paso"] = abre_paso
+		StatusEffects.Id.OPORTUNISTA:
+			if oport_cadena > 0:
+				out["op_cadena"] = float(oport_cadena)
+			if oport_oculto > 0:
+				out["op_oculto"] = float(oport_oculto)
+			if oport_energia > 0.0:
+				out["op_energia"] = oport_energia
+			if oport_dual_entero:
+				out["op_dual"] = true
+	return out
+
 func es_preparacion() -> bool:
 	return cargar_municion > 0 or untar
+
+# ¿SALE DIRECTA, sin el retraso de media barra (CombatPantalla.RETRASO_HABILIDAD)? (26/11, el jefe: "las que se tiran
+# instant como esta [Voz de mando] se tiran directo sin ese 50 % de barra hacia atras"). Las imbuiciones, las POSTURAS
+# (En guardia, la de la rodela) y las de BUFF: no pegan y todo lo que ponen cae sobre ti o sobre los tuyos.
+func sale_directa() -> bool:
+	if es_imbuicion() or postura_contraataque:
+		return true
+	if dano_mult > 0.0:
+		return false
+	if objetivo_aliado != Objetivo.ENEMIGO or forma_a_aliados:
+		return true
+	var alguno := false
+	for a in efectos:
+		if a == null:
+			continue
+		if a.en_objetivo:
+			return false   # pone algo a un enemigo: no es un buff
+		alguno = true
+	return alguno
 
 # UNTAR (03/10, arco y ballesta): abre la lista de UNTURAS de la bolsa (ConsumableData.es_untura) y pone la elegida
 # como imbuicion del arma. Va siempre con el arma, fuera de los cuatro huecos, y es una PREPARACION como Cargar.
@@ -602,7 +708,7 @@ func secundario_para(n_enemigos: int) -> float:
 # --- DESAPARECER (24/11, su arbol) ---
 # SOMBRA LARGA: turnos de mas de los estados que se pone quien la usa (el Sigilo).
 @export var efectos_turnos_extra: int = 0
-# Lo que trae su Sigilo mientras dure (Combatant.sigilo_extra): PIES EN LA NIEBLA (esquiva), RECARGA EN LAS SOMBRAS (% de
+# Lo que trae su Velo de humo mientras dure (Combatant.sigilo, del estado): PIES EN LA NIEBLA (esquiva), RECARGA EN LAS SOMBRAS (% de
 # la energia maxima al empezar cada turno oculto) y SALIR DE LAS SOMBRAS (el primer ataque oculto pega este % de mas).
 @export var sigilo_esquiva: float = 0.0
 @export var sigilo_energia: float = 0.0
@@ -740,6 +846,107 @@ const PRESA_TOPE := 0.20
 # como StatusApplication.mult; prob = la probabilidad base). Los nodos los juntan con "add" (Mejoras mezcla diccionarios).
 @export var efectos_mult_de: Dictionary = {}
 @export var efectos_prob_de: Dictionary = {}
+# --- LA ESPADA LARGA A DOS MANOS (27/11, el jefe) ---
+# CORTE EN CRUZ: los golpes despues del primero, x esto al que ya le entro uno de ESTA habilidad (1.0 = nada).
+@export var tras_acierto_mult: float = 1.0
+# TAJO ASCENDENTE / CRUZ DEL BUEY: cada golpe que entra echa atras en la barra de turno (como Desequilibrio, sin critico).
+@export var retrasa_golpe: bool = false
+# LA FORMA DEL BUEY: lo que cambia esta habilidad si la usas desde la Guardia del buey (StatusEffects.Id.GUARDIA_BUEY), en
+# el formato de los cambios de un nodo ({campo: [op, valor]}, ver Mejoras._aplicar), y como se llama asi. {} = no tiene.
+@export var forma_buey: Dictionary = {}
+@export var forma_buey_nombre: String = ""
+# GUARDIA DEL BUEY (la postura): al usarla, quien la usa se pone GUARDIA_BUEY (ver CombatHabilidades).
+@export var pone_buey: bool = false
+# --- LOS ARBOLES DE LA ESPADA LARGA (27/11, cerrados con el jefe) ---
+# TODO EL PESO (Tajo pesado, dos manos): gasta hasta esta fraccion MAS de su coste si le sobra energia; la que gasta de mas sube el daño en proporcion, y los 2 turnos siguientes recupera +20 % de energia.
+@export var todo_el_peso: float = 0.0
+# GOLPE QUE ANIMA (Tajo pesado, escudo): si derriba a alguno, sus compañeros recuperan este % de su energia maxima.
+@export var energia_aliados_al_matar: float = 0.0
+# ONDA DEL GOLPE (Tajo pesado, dos manos): a los enemigos a salpica_radio px de uno golpeado (y que no golpeo), esta fraccion del daño.
+@export var salpica_frac: float = 0.0
+@export var salpica_radio: float = 0.0
+# GRITO DE VICTORIA (Tajo pesado, escudo): si derriba a alguno, todo tu grupo gana Grito de victoria (+10 % de ataque y de ataque magico, 2 turnos).
+@export var grito_victoria: bool = false
+# MANO TEMBLOROSA (Tajo desarmante, escudo): al que deja Debil, su punteria baja esta fraccion.
+@export var mano_temblorosa: float = 0.0
+# PARED (Tajo desarmante, escudo): por cada enemigo que deja Debil, este % de bloqueo de mas hasta su siguiente turno.
+@export var pared_bloqueo: float = 0.0
+# ABRIR PASO (Tajo desarmante, escudo): tus compañeros hacen este % mas a los que dejo Debil.
+@export var abre_paso: float = 0.0
+# DESARMADO (Tajo desarmante): al que YA estaba Debil le pone Desarmado (no puede usar sus habilidades de arma).
+@export var desarma: bool = false
+# CONTRA EL QUE SE CUBRE (Estocada marcial, escudo): este % mas al que esta defendiendo o en guardia.
+@export var extra_si_defiende: float = 0.0
+# LECCION MARCIAL (Estocada marcial, dos manos): si deja a alguno Vulnerable, tu siguiente Tajo pesado hace este % mas.
+@export var leccion_marcial: float = 0.0
+# CARGA CONJUNTA (Estocada marcial, escudo): tras la estocada, los compañeros que tengan al objetivo a su alcance le dan un ataque basico.
+@export var carga_conjunta: bool = false
+# ¡AHORA! (Guardia rota): mientras dure el Aturdido que causa, tus compañeros le hacen este % mas.
+@export var aliados_extra_si_estado: float = 0.0
+# SEÑAL DE CARGA (Guardia rota): si aturde a alguno, tus compañeros recuperan este % de su energia maxima.
+@export var energia_aliados_si_aturde: float = 0.0
+# GUARDIA SOLIDA (Guardia rota): mientras dure la guardia en la que te deja, este % de bloqueo de mas.
+@export var guardia_bloqueo_extra: float = 0.0
+# CUBRIR AL DE AL LADO (Guardia rota): mientras dure su guardia, los golpes al compañero pegado a ti los encajas tu.
+@export var cubre_al_lado: bool = false
+# CONTRA EL GRANDE (Media espada): este % mas a jefes, mutantes y enemigos grandes.
+@export var extra_contra_grandes: float = 0.0
+# ATRAVESAR (Media espada): ademas del primero, al SIGUIENTE de la linea (solo a uno mas) con esta fraccion del daño.
+@export var atraviesa_uno: float = 0.0
+# HERIDA EN CRUZ (Corte en cruz): su estado_golpe solo lo tira el golpe que entra al que ya se llevo uno de esta habilidad.
+@export var estado_golpe_tras_acierto: bool = false
+# INERCIA (Corte en cruz): por cada enemigo al que le entran los dos tajos, tu siguiente ataque este % mas (hasta 5 veces).
+@export var inercia: float = 0.0
+# BUEY FIRME: en la postura ya no recibes mas daño.
+@export var buey_firme: bool = false
+# BUEY VIGILANTE: en la postura, este % de esquiva de mas.
+@export var buey_esquiva: float = 0.0
+# PACIENCIA DEL BUEY: cada golpe que encajas en la postura, tu forma del buey este % mas (hasta 3).
+@export var buey_paciencia: float = 0.0
+# MIRADA DEL BUEY: al ponerte, esta prob. de Miedo 1 turno a los enemigos de cerca.
+@export var buey_mirada: float = 0.0
+# PESO DEL BUEY: tu forma del buey cuesta este % menos.
+@export var buey_coste: float = 0.0
+# HOJA QUE CAE: tu forma del buey hace este % de su daño a los pegados al objetivo.
+@export var buey_salpica: float = 0.0
+# BUEY DOBLE: la postura vale para tantas habilidades seguidas (0 = una).
+@export var buey_usos: int = 0
+# BALUARTE A TODOS: el Juramento tambien a los tuyos del circulo.
+@export var juramento_a_todos: bool = false
+# BALUARTE FUERTE: la defensa del Juramento (0 = la del catalogo).
+@export var juramento_def: float = 0.0
+# FIRMES: con el Juramento, no pueden quedar Aturdidos.
+@export var juramento_firmes: bool = false
+# CERRAR FILAS: por cada compañero en el circulo, este % de defensa de mas para ti.
+@export var juramento_filas: float = 0.0
+# AGUANTE: cada golpe que encajas con el Juramento, este % de tu energia maxima.
+@export var juramento_aguante: float = 0.0
+# RESPIRO: los del circulo se curan este % de su vida maxima.
+@export var juramento_cura: float = 0.0
+# LIMPIAR: quita tantos estados malos a cada uno del circulo.
+@export var juramento_limpia: int = 0
+# PIEL DE HIERRO: con el Juramento, los estados que te ponen duran 1 turno menos (nunca menos de 1).
+@export var juramento_piel: bool = false
+# ¡A POR ELLOS!: la Voz de mando da tambien este % de ataque y de ataque magico.
+@export var voz_ataque: float = 0.0
+# LIDERAZGO: por cada compañero que recibe la Voz, tus golpes hacen este % de mas como daño verdadero.
+@export var voz_liderazgo: float = 0.0
+# ¡POR LOS HUECOS!: con la Voz, ignoran este % de la defensa.
+@export var voz_penetra: float = 0.0
+# ¡ARRIBA!: quita un estado malo al azar a cada uno.
+@export var voz_limpia: bool = false
+# BANDERA: los compañeros cerca de ti se llevan la mitad de tu Liderazgo.
+@export var voz_bandera: bool = false
+# VOZ QUE ASUSTA: esta prob. de Miedo 1 turno a los enemigos de cerca.
+@export var voz_miedo: float = 0.0
+# AL MAS LENTO: el compañero con la barra mas atrasada avanza esta fraccion.
+@export var voz_al_lento: float = 0.0
+# ORDEN RAPIDA: tu siguiente turno llega esta fraccion antes.
+@export var orden_rapida: float = 0.0
+
+# (26/11) LA FUERZA DE CADA STAT de su estado con nombre propio que junta varios (Nervio tocado: {"atk_mult": 0.65} = Nervio
+# del brazo). Va a Instance.extras como "m_<stat>".
+@export var estado_stat_mult: Dictionary = {}
 # --- COMPARTIDAS DEL ESTOQUE (25/11: Fintas, Danza de acero, Paso ligero...) ---
 # BUSCAR EL HUECO / COMPAS: cada golpe pega esto MAS que el anterior (0,1: el 2o +10 %, el 3o +20 %...).
 @export var golpe_creciente: float = 0.0
@@ -937,6 +1144,45 @@ enum Gesto { AUTO = -1, QUIETO, EN_SITIO, PASO, VIAJE, SALTO, ATRAVESAR }
 # LAS QUE TAPA (26/11): si esta sale, estas no (En guardia con rodela se come la Postura de rodela: serian dos posturas
 # casi iguales; la suya ya hace lo de la rodela, ver CombatHabilidades.poner_guardia).
 @export var sustituye: Array = []
+
+
+# (27/11, el jefe) LO QUE PIDE EN LA OTRA MANO, para enseñarlo ANTES de comprarla (el maestro): un icono por cada cosa que
+# vale (escudo mediano 🔰, rodela 🥏, grande o cualquiera 🛡, mano libre ✋), y la frase. "" si no pide nada.
+const ICONO_TAMANO := {0: "🥏", 1: "🔰", 2: "🛡"}
+const NOMBRE_TAMANO := {0: "una rodela", 1: "un escudo mediano", 2: "un escudo grande"}
+
+func iconos_requisito() -> String:
+	var out: String = "✋" if requiere_off_libre else ""
+	if requiere_escudo or requiere_off_libre:
+		if escudos_tamanos.is_empty():
+			out += "" if requiere_off_libre else "🛡"
+		else:
+			for t in escudos_tamanos:
+				out += String(ICONO_TAMANO.get(int(t), "🛡"))
+	return out
+
+
+func texto_requisito() -> String:
+	var escudos: Array = []
+	for t in escudos_tamanos:
+		escudos.append(String(NOMBRE_TAMANO.get(int(t), "un escudo")))
+	var de_escudo: String = " o ".join(escudos)
+	if requiere_off_libre:
+		return "Pide la otra mano libre (a dos manos)%s." % ("" if escudos.is_empty() else " o " + de_escudo)
+	if requiere_escudo:
+		return "Pide %s en la otra mano." % ("un escudo" if escudos.is_empty() else de_escudo)
+	return ""
+
+
+# ¿Sale con ESTO en la otra mano? La misma regla que Game.pool_habilidades (la mano libre = vacia o con varita).
+func vale_con_otra_mano(off) -> bool:
+	var libre: bool = off == null or off is WandData
+	var escudo_ok: bool = off is ShieldData and vale_con_escudo(off)
+	if requiere_escudo and not escudo_ok:
+		return false
+	if requiere_off_libre and not libre and not escudo_ok:
+		return false
+	return true
 
 
 # ¿Vale con este escudo? (para requiere_escudo / requiere_off_libre; ver escudos_tamanos)
@@ -1192,13 +1438,13 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			return ("Si no golpea a nadie, te devuelve un %s de tu energía máxima." % _pct_entero(energia_sin_golpe)) \
 				if energia_sin_golpe > 0.0 else ""
 		"debil_quita_critico":
-			return ("El Débil que causa también le quita %d puntos de probabilidad de crítico." % roundi(debil_quita_critico * 100.0)) 				if debil_quita_critico > 0.0 else ""
+			return ("El Nervio tocado que causa también le quita %d puntos de probabilidad de crítico." % roundi(debil_quita_critico * 100.0)) 				if debil_quita_critico > 0.0 else ""
 		"enraiza_si_lento":
-			return ("Si el enemigo queda Lento, probabilidad base del %s de dejarlo Enraizado 1 turno." % _pct_entero(enraiza_si_lento)) 				if enraiza_si_lento > 0.0 else ""
+			return ("Si el enemigo queda %s, probabilidad base del %s de dejarlo Enraizado 1 turno." % [_nombre_estado_principal(), _pct_entero(enraiza_si_lento)] ) 				if enraiza_si_lento > 0.0 else ""
 		"salto_cadena":
 			return ("Salta al enemigo más cercano al primero, con el %s del daño y de la probabilidad de sus estados." 				% _pct_entero(salto_cadena)) if salto_cadena > 0.0 else ""
 		"extra_si_tocado":
-			return ("Hace un %s más de daño a quien ya esté Débil o Lento." % _pct_entero(extra_si_tocado)) 				if extra_si_tocado > 0.0 else ""
+			return ("Hace un %s más de daño a quien ya tenga el Nervio tocado." % _pct_entero(extra_si_tocado)) 				if extra_si_tocado > 0.0 else ""
 		"extra_costado":
 			return ("Si golpea de lado o por la espalda, hace un %s más de daño." % _pct_entero(extra_costado)) \
 				if extra_costado > 0.0 else ""
@@ -1216,6 +1462,14 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 				if guardia_si_no_golpea else ""
 		"vuelve":
 			return "Tras el paso y la estocada, vuelves a donde estabas." if vuelve else ""
+		"estado_stat_mult":
+			var partes_s: Array = []
+			for k in estado_stat_mult:
+				var nom_s: String = {"atk_mult": "Ataque", "spd_mult": "Velocidad", "def_mult": "Defensa"}.get(str(k), str(k))
+				var de_antes: float = float(antes.estado_stat_mult.get(k, _stat_base_del_estado(str(k))))
+				partes_s.append("%s %+d %% → %+d %%" % [nom_s, roundi((de_antes - 1.0) * 100.0),
+					roundi((float(estado_stat_mult[k]) - 1.0) * 100.0)])
+			return ("%s: %s." % [_nombre_estado_principal(), ", ".join(partes_s)]) if not partes_s.is_empty() else ""
 		"efectos_mult_de":
 			var fuerzas: Array = []
 			for a in efectos:
@@ -1253,12 +1507,12 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			return "%s dura %d turno%s más." % [("El " + " y el ".join(PackedStringArray(propios))) if not propios.is_empty() else "Lo que se pone",
 				efectos_turnos_extra, "" if efectos_turnos_extra == 1 else "s"]
 		"sigilo_esquiva":
-			return "Mientras dura su Sigilo, quien la usa suma un %s a su probabilidad de esquivar." % _pct_entero(sigilo_esquiva)
+			return "Mientras dura su Velo de humo, quien la usa suma un %s a su probabilidad de esquivar." % _pct_entero(sigilo_esquiva)
 		"sigilo_energia":
-			return "Mientras dura su Sigilo, al empezar cada turno quien la usa recupera un %s de su energía máxima." % (
+			return "Mientras dura su Velo de humo, al empezar cada turno quien la usa recupera un %s de su energía máxima." % (
 				_pct_entero(sigilo_energia))
 		"sigilo_golpe":
-			return "El primer ataque de quien la usa mientras dura su Sigilo inflige un %s más, y el Sigilo se acaba." % (
+			return "El primer ataque de quien la usa mientras dura su Velo de humo inflige un %s más, y el velo se acaba." % (
 				_pct_entero(sigilo_golpe))
 		"desvia_amenaza":
 			return "Los enemigos olvidan a quien la usa y buscan otro objetivo." if desvia_amenaza else ""
@@ -1346,10 +1600,10 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			return "Al usarla, ganas %s durante %d turno%s." % [str(StatusEffects.def(estado_propio).get("nombre", "?")),
 				estado_propio_turnos, "" if estado_propio_turnos == 1 else "s"]
 		"marca_energia_aliados":
-			return ("Mientras le dure la Marca, cada golpe que le dé uno de tus compañeros le devuelve un %s de su energía máxima." \
+			return ("Mientras le dure el Hueco señalado, cada golpe que le dé uno de tus compañeros le devuelve un %s de su energía máxima." \
 				% _pct_entero(marca_energia_aliados)) if marca_energia_aliados > 0.0 else ""
 		"recarga_si_cae_marcado":
-			return "Si cae el enemigo al que marcó, vuelve a estar lista al instante." if recarga_si_cae_marcado else ""
+			return "Si cae el enemigo al que señaló, vuelve a estar lista al instante." if recarga_si_cae_marcado else ""
 		"alcance_extra":
 			return ("Llega %s más lejos sin que te muevas." % casillas_txt(alcance_extra)) if alcance_extra > 0.0 else ""
 		"retrasa_si_estado":
@@ -1365,16 +1619,16 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 		"golpe_si_mata_ultimo":
 			return "Si el último golpe derriba a su objetivo, da otro al enemigo más cercano a su alcance." if golpe_si_mata_ultimo else ""
 		"marca_ojo_critico":
-			return ("Mientras le dure la Marca, tu probabilidad de crítico contra el marcado sube %d puntos." \
+			return ("Mientras le dure el Hueco señalado, tu probabilidad de crítico contra él sube %d puntos." \
 				% roundi(marca_ojo_critico * 100.0)) if marca_ojo_critico > 0.0 else ""
 		"marca_orden":
-			return "Al marcado se le quita el sigilo y, mientras le dure la Marca, no le valen las esquivas de más (guardias, Esquivo)." \
+			return "Al señalado se le quita el sigilo y, mientras le dure el Hueco señalado, no le valen las esquivas de más (guardias, Esquivo)." \
 				if marca_orden else ""
 		"herida_cura_duele":
-			return ("Mientras tenga la Herida profunda que causa, cada cura que reciba le hace un %s de daño en vez de curarle." \
+			return ("Mientras esté Desjarretado, cada cura que reciba le hace un %s de daño en vez de curarle." \
 				% _pct_entero(herida_cura_duele)) if herida_cura_duele > 0.0 else ""
 		"presa_facil":
-			return ("Por cada enemigo que deja Lento, todos los tuyos tienen %d puntos más de crítico contra los Lentos (hasta %d)." % [
+			return ("Por cada enemigo que deja Desjarretado, todos los tuyos tienen %d puntos más de crítico contra los Desjarretados (hasta %d)." % [
 				roundi(presa_facil * 100.0), roundi(PRESA_TOPE * 100.0)]) if presa_facil > 0.0 else ""
 		"carga_peso_max":
 			return ("Sus golpes de arma infligen hasta un %s más según lo que corras antes de chocar (con la carrera entera, todo)." \
@@ -1398,7 +1652,13 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 				return "Empuja %s a cada enemigo que golpea." % casillas_txt(-tiron)
 			return ("Arrastra %s hacia quien golpea a cada enemigo que alcanza." % casillas_txt(tiron)) if tiron > 0.0 else ""
 		"mults_golpe":
-			if mults_golpe.size() <= (antes.mults_golpe as Array).size():
+			if mults_golpe.size() == (antes.mults_golpe as Array).size():
+				var cam: Array = []
+				for k in mults_golpe.size():
+					if not is_equal_approx(float(mults_golpe[k]), float(antes.mults_golpe[k])):
+						cam.append("golpe %d: %s → %s" % [k + 1, _pct_entero(float(antes.mults_golpe[k])), _pct_entero(float(mults_golpe[k]))])
+				return ("Lo que inflige cada golpe: " + ", ".join(cam) + ".") if not cam.is_empty() else ""
+			if mults_golpe.size() < (antes.mults_golpe as Array).size():
 				return ""
 			return "Un golpe más al final, al %s de los de arma." % _pct_entero(float(mults_golpe[-1]) / maxf(float(mults_golpe[-2]), 0.0001))
 		"remate_estado", "remate_mult":
@@ -1406,6 +1666,94 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 				return ""
 			return "El último golpe inflige un %s más a los enemigos con %s." % [_pct_txt(remate_mult - 1.0),
 				str(StatusEffects.def(remate_estado).get("nombre", "?"))]
+		"retrasa_golpe":
+			return "Cada golpe que entra lo levanta: lo echa atrás en la barra de turno." if retrasa_golpe else ""
+		"tras_acierto_mult":
+			return ("Al que ya le entró un golpe suyo, los siguientes le hacen un %s más (antes, un %s)." % [_pct_entero(tras_acierto_mult - 1.0), _pct_entero(antes.tras_acierto_mult - 1.0)]) if tras_acierto_mult > 1.0 else ""
+		"todo_el_peso":
+			return ("Si te sobra energía, gasta hasta un %s más de su coste: cada punto de más sube el daño en proporción (hasta un %s), y los 2 turnos siguientes recuperas un 20 %% más de energía." % [_pct_entero(todo_el_peso), _pct_entero(todo_el_peso)]) if todo_el_peso > 0.0 else ""
+		"energia_aliados_al_matar":
+			return ("Si derriba a algún enemigo, tus compañeros recuperan un %s de su energía máxima." % _pct_entero(energia_aliados_al_matar)) if energia_aliados_al_matar > 0.0 else ""
+		"salpica_frac":
+			return ("Los enemigos pegados a los que golpea (a %s) se llevan un %s del daño." % [casillas_txt(salpica_radio), _pct_entero(salpica_frac)]) if salpica_frac > 0.0 else ""
+		"grito_victoria":
+			return "Si derriba a algún enemigo, todo tu grupo gana Grito de victoria: un 10 % más de Ataque y de Ataque mágico durante 2 turnos." if grito_victoria else ""
+		"mano_temblorosa":
+			return ("Al que deja con la Guardia vencida, además le baja un %s la puntería (falla más)." % _pct_entero(mano_temblorosa)) if mano_temblorosa > 0.0 else ""
+		"pared_bloqueo":
+			return ("Por cada enemigo que deja con la Guardia vencida, tu bloqueo sube un %s hasta tu siguiente turno." % _pct_entero(pared_bloqueo)) if pared_bloqueo > 0.0 else ""
+		"abre_paso":
+			return ("Tus compañeros hacen un %s más de daño a los que deja con la Guardia vencida." % _pct_entero(abre_paso)) if abre_paso > 0.0 else ""
+		"desarma":
+			return "Al que ya tenía la Guardia vencida lo deja Desarmado: no puede usar sus habilidades de arma." if desarma else ""
+		"extra_si_defiende":
+			return ("Hace un %s más de daño a quien esté defendiendo o en guardia." % _pct_entero(extra_si_defiende)) if extra_si_defiende > 0.0 else ""
+		"leccion_marcial":
+			return ("Si deja a algún enemigo Vulnerable, tu siguiente Tajo pesado hace un %s más de daño." % _pct_entero(leccion_marcial)) if leccion_marcial > 0.0 else ""
+		"carga_conjunta":
+			return "Tras la estocada, cada compañero que tenga al objetivo a su alcance le da un ataque básico." if carga_conjunta else ""
+		"aliados_extra_si_estado":
+			return ("Mientras dure el Aturdido que causa, tus compañeros le hacen un %s más de daño." % _pct_entero(aliados_extra_si_estado)) if aliados_extra_si_estado > 0.0 else ""
+		"energia_aliados_si_aturde":
+			return ("Si deja a algún enemigo Aturdido, tus compañeros recuperan un %s de su energía máxima." % _pct_entero(energia_aliados_si_aturde)) if energia_aliados_si_aturde > 0.0 else ""
+		"guardia_bloqueo_extra":
+			return ("Mientras dure la guardia en la que te deja, bloqueas un %s más." % _pct_entero(guardia_bloqueo_extra)) if guardia_bloqueo_extra > 0.0 else ""
+		"cubre_al_lado":
+			return "Mientras dure la guardia en la que te deja, los golpes dirigidos al compañero pegado a ti los encajas tú." if cubre_al_lado else ""
+		"extra_contra_grandes":
+			return ("Hace un %s más de daño a jefes, mutantes y enemigos grandes." % _pct_entero(extra_contra_grandes)) if extra_contra_grandes > 0.0 else ""
+		"atraviesa_uno":
+			return ("Atraviesa al primero y alcanza también al siguiente de la línea con un %s del daño." % _pct_entero(atraviesa_uno)) if atraviesa_uno > 0.0 else ""
+		"estado_golpe_tras_acierto":
+			return "Ese estado solo lo causa a quien le entran los dos tajos." if estado_golpe_tras_acierto else ""
+		"inercia":
+			return ("Por cada enemigo al que le entran los dos tajos, tu siguiente ataque hace un %s más (hasta un %s)." % [_pct_entero(inercia), _pct_entero(inercia * 5.0)]) if inercia > 0.0 else ""
+		"buey_firme":
+			return "Mientras tienes la postura, ya no recibes más daño." if buey_firme else ""
+		"buey_esquiva":
+			return ("Mientras tienes la postura, esquivas un %s más." % _pct_entero(buey_esquiva)) if buey_esquiva > 0.0 else ""
+		"buey_paciencia":
+			return ("Cada golpe que encajas en la postura, tu forma del buey hace un %s más (hasta 3 veces)." % _pct_entero(buey_paciencia)) if buey_paciencia > 0.0 else ""
+		"buey_mirada":
+			return ("Al ponerte en la postura, probabilidad base del %s de dejar con Miedo 1 turno a los enemigos de cerca." % _pct_entero(buey_mirada)) if buey_mirada > 0.0 else ""
+		"buey_coste":
+			return ("Tu forma del buey cuesta un %s menos de energía." % _pct_entero(buey_coste)) if buey_coste > 0.0 else ""
+		"buey_salpica":
+			return ("Tu forma del buey hace un %s de su daño también a los enemigos pegados a su objetivo." % _pct_entero(buey_salpica)) if buey_salpica > 0.0 else ""
+		"buey_usos":
+			return ("La postura vale para %d habilidades seguidas." % buey_usos) if buey_usos > 1 else ""
+		"juramento_a_todos":
+			return "Los tuyos del círculo también se llevan el Juramento." if juramento_a_todos else ""
+		"juramento_def":
+			return ("La defensa del Juramento sube un %s." % _pct_entero(juramento_def - 1.0)) if juramento_def > 0.0 else ""
+		"juramento_firmes":
+			return "Con el Juramento no se puede quedar Aturdido." if juramento_firmes else ""
+		"juramento_filas":
+			return ("Por cada compañero dentro del círculo, tu defensa sube un %s." % _pct_entero(juramento_filas)) if juramento_filas > 0.0 else ""
+		"juramento_aguante":
+			return ("Cada golpe que encajas con el Juramento te devuelve un %s de tu energía máxima." % _pct_entero(juramento_aguante)) if juramento_aguante > 0.0 else ""
+		"juramento_cura":
+			return ("Los del círculo se curan un %s de su vida máxima." % _pct_entero(juramento_cura)) if juramento_cura > 0.0 else ""
+		"juramento_limpia":
+			return "Quita un estado malo a cada uno del círculo." if juramento_limpia > 0 else ""
+		"juramento_piel":
+			return "Con el Juramento, los estados que te ponen duran 1 turno menos (nunca menos de 1)." if juramento_piel else ""
+		"voz_ataque":
+			return ("La Voz de mando da también un %s más de Ataque y de Ataque mágico." % _pct_entero(voz_ataque)) if voz_ataque > 0.0 else ""
+		"voz_liderazgo":
+			return ("Por cada compañero que recibe la Voz de mando, tras cada golpe tuyo un %s de ese daño entra además como daño verdadero (no lo para nada) mientras dure." % _pct_entero(voz_liderazgo)) if voz_liderazgo > 0.0 else ""
+		"voz_penetra":
+			return ("Con la Voz de mando, ignoran un %s de la defensa." % _pct_entero(voz_penetra)) if voz_penetra > 0.0 else ""
+		"voz_limpia":
+			return "Quita un estado malo al azar a cada uno que la recibe." if voz_limpia else ""
+		"voz_bandera":
+			return "Los compañeros que estén cerca de ti se llevan la mitad de tu daño verdadero de Liderazgo." if voz_bandera else ""
+		"voz_miedo":
+			return ("Probabilidad base del %s de dejar con Miedo 1 turno a los enemigos de cerca." % _pct_entero(voz_miedo)) if voz_miedo > 0.0 else ""
+		"voz_al_lento":
+			return ("El compañero con la barra de turno más atrasada avanza un %s de golpe." % _pct_entero(voz_al_lento)) if voz_al_lento > 0.0 else ""
+		"orden_rapida":
+			return ("Tu siguiente turno llega un %s antes." % _pct_entero(orden_rapida)) if orden_rapida > 0.0 else ""
 	return ""
 
 

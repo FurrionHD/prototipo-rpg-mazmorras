@@ -14,7 +14,10 @@ NOMBRE_A_CLAVE = {"Estocada penetrante": "estocada_penetrante", "Fintas": "finta
                   "Avance cubierto": "avance_cubierto",
                   # (26/11) la espada corta
                   "Tajo quebrantador": "tajo_quebrantador", "Doble tajo": "doble_tajo", "Cambio de ritmo": "cambio_de_ritmo",
-                  "Señalar el hueco": "senalar_el_hueco", "Corte de tendones": "corte_de_tendones"}
+                  "Señalar el hueco": "senalar_el_hueco", "Corte de tendones": "corte_de_tendones",
+                  # (30/11) la espada larga
+                  "Tajo pesado": "tajo_pesado", "Tajo desarmante": "tajo_desarmante", "Estocada marcial": "estocada_marcial",
+                  "Guardia rota": "guardia_rota", "Media espada": "media_espada", "Corte en cruz": "corte_en_cruz"}
 d = defaultdict(list)
 for r in csv.DictReader(open(ruta, encoding="utf-8"), delimiter=";"):
     if r.get("rol") != "guerrero":
@@ -32,6 +35,9 @@ for r in csv.DictReader(open(ruta, encoding="utf-8"), delimiter=";"):
         hab = arma.split("#", 1)[1]
     camino = hab.split(":", 1)[1] if ":" in hab else ""
     hab = hab.split(":", 1)[0]
+    # (30/11, espada larga) CON ESCUDO y A DOS MANOS, cada una contra SU nominal (a dos manos la base ya pega x1,2)
+    if "+" in arma.split("#")[0]:
+        hab += " (con " + arma.split("#")[0].split("+")[1] + ")"
     try:
         d[(hab, r["escenario"], camino)].append(float(r["dano_por_turno"]))
     except ValueError:

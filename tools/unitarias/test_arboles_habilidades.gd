@@ -367,14 +367,21 @@ func test_desaparecer_y_oportunista() -> void:
 	igual(_mont(OPO, ["entrar_fondo"]).oport_usos, 4, "entrar a fondo: 4 entradas")
 	cerca(_mont(OPO, ["entrar_fondo"]).oport_seguimiento, 1.0, 0.0001, "y el seguimiento al 100 % del basico")
 	var p := _bicho("Daga")
-	p.sigilo_extra = {"esquiva": 0.15, "energia": 0.08, "golpe": 0.3}
-	cerca(p.sigilo("golpe"), 0.0, 0.0001, "sin Sigilo no trae nada")
+	cerca(p.sigilo("golpe"), 0.0, 0.0001, "sin Velo de humo no trae nada")
 	p.apply_status(StatusEffects.Id.SIGILO, 3)
-	cerca(p.sigilo("golpe"), 0.3, 0.0001, "con Sigilo, su golpe al salir")
+	cierto(p.en_sigilo() and is_zero_approx(p.sigilo("golpe")), "con un Sigilo cualquiera esta oculto, pero sin lo del arbol")
+	p.statuses.clear()
+	var des: AbilityData = _mont(DES, ["a_fondo", "salir_sombras", "pies_niebla"])
+	igual(int(des.efectos[0].estado), int(StatusEffects.Id.VELO_HUMO), "Desaparecer pone el Velo de humo")
+	p.apply_status(StatusEffects.Id.VELO_HUMO, 3)
+	p.get_status(StatusEffects.Id.VELO_HUMO).sumar_autor(p, des, des.extras_de_estado(StatusEffects.Id.VELO_HUMO))
+	cierto(p.en_sigilo(), "el Velo de humo cuenta como estar oculto")
+	cerca(p.sigilo("golpe"), 0.3, 0.0001, "con el Velo, su golpe al salir")
 	cerca(p.status_evade_flat(), 0.15, 0.0001, "y la esquiva de Pies en la niebla")
+	print(p.get_status(StatusEffects.Id.VELO_HUMO).resumen(p))
 	const Hab = preload("res://scripts/ui/combat_habilidades.gd")
 	Hab.gastar_salir_de_sombras(p)
-	cierto(not p.has_status(StatusEffects.Id.SIGILO), "al pegar oculto, se sale del Sigilo")
+	cierto(not p.en_sigilo(), "al pegar oculto, se acaba el velo")
 
 
 # EL VENENO POR NIVEL Y EL FILO (24/11): la fuerza la pone quien lo sufre (su bando y el tipo), el tipo del Filo por el tier
@@ -609,15 +616,24 @@ func test_punzada_numeros() -> void:
 		var m: AbilityData = _de(R, c[0])
 		cerca(m.dano_mult * 100.0, float(c[1]), 0.51, "Punzada, daño con %s" % str(c[0]))
 		igual(roundi(m.coste_energia), int(c[2]), "Punzada, energia con %s" % str(c[0]))
-	var debil = base.efectos[0]
-	var lento = base.efectos[1]
+	# (26/11) UN SOLO ESTADO: el Nervio tocado (Debil + Lento en uno); los nodos le cambian la fuerza de UNO de sus stats.
+	igual(base.efectos.size(), 1, "pone un solo estado")
+	var nervio = base.efectos[0]
+	igual(int(nervio.estado), int(StatusEffects.Id.NERVIO_TOCADO), "el Nervio tocado")
 	var brazo: AbilityData = _de(R, ["nervio_brazo", "pulso_firme"])
-	cerca(brazo.mult_de_efecto(debil), 0.65, 0.0001, "Nervio del brazo: Debil x0,65")
-	cerca(brazo.mult_de_efecto(lento), 0.0, 0.0001, "y el Lento, el del catalogo")
-	cerca(brazo.prob_de_efecto(debil), 1.0, 0.0001, "Pulso firme: Debil 100 %")
-	cerca(brazo.prob_de_efecto(lento), 0.85, 0.0001, "Pulso firme: Lento 85 %")
-	cerca(_de(R, ["nervio_pierna"]).mult_de_efecto(lento), 0.60, 0.0001, "Nervio de la pierna: Lento x0,60")
-	cerca(base.prob_de_efecto(debil), 0.8, 0.0001, "la ficha sigue con su 80 %")
+	cerca(float(brazo.extras_de_estado(StatusEffects.Id.NERVIO_TOCADO).get("m_atk_mult", 0.0)), 0.65, 0.0001,
+		"Nervio del brazo: su ataque x0,65")
+	cierto(not brazo.extras_de_estado(StatusEffects.Id.NERVIO_TOCADO).has("m_spd_mult"), "y la velocidad, la del catalogo")
+	cerca(brazo.prob_de_efecto(nervio), 1.0, 0.0001, "Pulso firme: 100 %")
+	cerca(float(_de(R, ["nervio_pierna"]).extras_de_estado(StatusEffects.Id.NERVIO_TOCADO).get("m_spd_mult", 0.0)), 0.60,
+		0.0001, "Nervio de la pierna: su velocidad x0,60")
+	cerca(base.prob_de_efecto(nervio), 0.8, 0.0001, "la ficha sigue con su 80 %")
+	cierto(base.estado_stat_mult.is_empty(), "y su diccionario no se ha tocado al montar")
+	var e := Combatant.new("e", 1, Abilities.new(), 100, 10, 5, 5)
+	e.apply_status(StatusEffects.Id.NERVIO_TOCADO, 3)
+	e.get_status(StatusEffects.Id.NERVIO_TOCADO).extras = brazo.extras_de_estado(StatusEffects.Id.NERVIO_TOCADO)
+	cerca(e.status_atk_mult(), 0.65, 0.0001, "puesto con Nervio del brazo: ataque x0,65")
+	cerca(e.status_spd_mult(), 0.75, 0.0001, "y velocidad x0,75 (la de serie)")
 	cierto(not _de(R, ["nervio_brazo", "temblor", "atravesar_p"]).forma_solo_primero, "Atravesar: a todos los de la linea")
 	cierto(_de(R, ["nervio_brazo", "temblor", "atravesar_p", "mano_segura"]).infalible, "Mano segura: infalible")
 	var lena: AbilityData = _de(R, ["nervio_brazo", "temblor", "atravesar_p", "lena_al_caido"])
@@ -625,18 +641,19 @@ func test_punzada_numeros() -> void:
 	cerca(lena.estado_golpe_mult, 1.10, 0.0001, "al +10 %")
 
 
-# SOBRE LO TOCADO (Punzada): +30 % al que ya este Debil o Lento; al que no, nada.
+# SOBRE LO TOCADO (Punzada): +30 % al que ya tenga el Nervio tocado; al que no (ni Debil ni Lento sueltos: cuenta como si
+# mismo, el jefe 26/11), nada.
 func test_sobre_lo_tocado() -> void:
 	const Hab = preload("res://scripts/ui/combat_habilidades.gd")
 	var ab: AbilityData = _de("res://resources/abilities/punzada_al_nervio.tres",
 		["nervio_brazo", "temblor", "atravesar_p", "sobre_lo_tocado"])
 	var e := Combatant.new("e", 1, Abilities.new(), 100, 10, 5, 5)
-	cerca(Hab.mult_arbol_golpe(ab, e, 0, 0, 0), 1.0, 0.0001, "sin Debil ni Lento, nada")
+	cerca(Hab.mult_arbol_golpe(ab, e, 0, 0, 0), 1.0, 0.0001, "sin nada, nada")
 	e.apply_status(StatusEffects.Id.LENTO, 3)
-	cerca(Hab.mult_arbol_golpe(ab, e, 0, 0, 0), 1.3, 0.0001, "Lento: +30 %")
-	e.statuses.clear()
 	e.apply_status(StatusEffects.Id.DEBIL, 3)
-	cerca(Hab.mult_arbol_golpe(ab, e, 0, 0, 0), 1.3, 0.0001, "Debil: +30 %")
+	cerca(Hab.mult_arbol_golpe(ab, e, 0, 0, 0), 1.0, 0.0001, "Lento y Debil sueltos: nada (cuenta como si mismo)")
+	e.apply_status(StatusEffects.Id.NERVIO_TOCADO, 3)
+	cerca(Hab.mult_arbol_golpe(ab, e, 0, 0, 0), 1.3, 0.0001, "Nervio tocado: +30 %")
 
 
 # AVANCE CUBIERTO (26/11, estoque + rodela, cerrado con el jefe): rodelazo 90 % (escudo, golpe 0) + estocada 200 % (arma).
@@ -671,7 +688,7 @@ func test_avance_cubierto_numeros() -> void:
 
 
 # QUE ESCUDO VALE (26/11, el jefe): el Avance cubierto solo con rodela; En guardia con la mano libre o con rodela, y con
-# rodela se come la Postura de rodela. La Guardia rota sigue con cualquiera.
+# rodela se come la Postura de rodela. La Guardia rota (26/11, el jefe), solo con el MEDIANO.
 func test_estoque_y_escudos() -> void:
 	var p: PersonajeData = Game.lider()
 	var main_antes = p.equipped_main
@@ -693,8 +710,11 @@ func test_estoque_y_escudos() -> void:
 	p.equipped_main = load("res://resources/weapons/espada_larga.tres")
 	p.equipped_off = load("res://resources/shields/escudo_pequeno.tres")
 	pool = Game.pool_habilidades(p)
-	cierto(pool.has(load("res://resources/abilities/guardia_rota.tres")), "la Guardia rota sigue con cualquier escudo")
+	cierto(not pool.has(load("res://resources/abilities/guardia_rota.tres")), "la Guardia rota NO sale con rodela")
 	cierto(pool.has(postura), "y sin estoque la Postura de rodela sale")
+	p.equipped_off = load("res://resources/shields/escudo_normal.tres")
+	pool = Game.pool_habilidades(p)
+	cierto(pool.has(load("res://resources/abilities/guardia_rota.tres")), "con el escudo MEDIANO, si")
 	p.equipped_main = main_antes
 	p.equipped_off = off_antes
 
@@ -721,7 +741,7 @@ func test_espada_corta_numeros() -> void:
 	var C: String = ESPADA % "cambio_de_ritmo"
 	igual(_de(C, ["acelerar"]).reduce_cooldowns, 2, "Acelerar: -2 esperas")
 	var pr: AbilityData = _de(C, ["encadenar_r", "ancho_r", "esquivar_cruzar", "presteza_r"])
-	igual(pr.estado_propio, int(StatusEffects.Id.PRESTEZA), "Presteza: el estado propio")
+	igual(pr.estado_propio, int(StatusEffects.Id.A_CONTRATIEMPO), "Presteza: el estado propio, A contratiempo")
 	cerca(pr.descuento_siguiente, 0.2, 0.0001, "Encadenar: -20 %")
 	igual(pr.forma_ancho, 28.0, "Ancho: 28 px")
 	var S: String = ESPADA % "senalar_el_hueco"
@@ -733,7 +753,7 @@ func test_espada_corta_numeros() -> void:
 	cierto(_de(S, ["marca_larga", "a_por_el", "sin_fallo", "caza"]).recarga_si_cae_marcado, "Caza")
 	var T: String = ESPADA % "corte_de_tendones"
 	igual(_de(T, ["barrido_bajo"]).forma_apertura, 220.0, "Barrido bajo: 220 grados")
-	igual(_de(T, ["brazo_largo_t", "al_que_cojea", "arrodillar"]).retrasa_si_estado, int(StatusEffects.Id.LENTO), "Arrodillar")
+	igual(_de(T, ["brazo_largo_t", "al_que_cojea", "arrodillar"]).retrasa_si_estado, int(StatusEffects.Id.DESJARRETADO), "Arrodillar")
 	cerca(_de(T, ["brazo_largo_t", "al_que_cojea", "presa_facil"]).presa_facil, 0.05, 0.0001, "Presa facil")
 	cerca(_de(T, ["barrido_bajo", "sin_curarse"]).herida_cura_duele, 0.5, 0.0001, "Sin poder curarse")
 	cerca(_de(T, ["brazo_largo_t", "al_que_cojea", "presa_facil", "clavarlo"]).enraiza_si_lento, 0.5, 0.0001, "Clavarlo")

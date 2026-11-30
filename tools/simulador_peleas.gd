@@ -262,7 +262,9 @@ const VIDA_MUNECO := 9999999.0
 # EL MUÑECO QUE PEGA (25/11, el jefe: "un enemigo que no haga daño pero que pegue y que tenga muchisima vida"): escenario
 # 'muneco_pega', el muñeco de siempre pero ACTUA a su ritmo y te ataca, con su daño a 0. Para lo que solo hace algo cuando
 # te atacan (En guardia: la esquiva y la contra van antes que el daño, asi que salen igual).
-const ESC_MUNECO := ["muneco", "munecos", "munecos_juntos", "muneco_pega"]
+# EL JEFE MUÑECO (30/11, para comparar armas contra un jefe: el guerrero solo caia en 7 turnos y no medía nada): escenario
+# 'jefe_muneco', el jefe del piso como muñeco (no actua, vida sin fin, sin nivel); cuentan sus ventajas de jefe y grande.
+const ESC_MUNECO := ["muneco", "munecos", "munecos_juntos", "muneco_pega", "jefe_muneco"]
 const CORRO_MUNECOS := [
 	Vector2(0, 55),                                          # pegado a ti
 	Vector2(-40, -130), Vector2(-40, 130),                   # a los lados, un poco por detras
@@ -983,6 +985,9 @@ func _casos_base() -> Array:
 					"jefe":
 						if JEFES.has(loc) and not _sin_jefes:
 							out.append([piso, grupo, esc, load(JEFES[loc]), &"", false, true])
+					"jefe_muneco":
+						if JEFES.has(loc):
+							out.append([piso, grupo, esc, load(JEFES[loc]), &"", false, true])
 					"muneco", "munecos", "munecos_juntos", "muneco_pega":
 						for ed in _enemigos_de(loc):
 							if _pasa_solo(ed):
@@ -994,7 +999,7 @@ func _casos_base() -> Array:
 func _corro(caso: Array, n_grupo: int) -> Array:
 	var piso: int = caso[0]
 	match String(caso[2]):
-		"uno", "muneco", "muneco_pega":
+		"uno", "muneco", "muneco_pega", "jefe_muneco":
 			return [[caso[3], caso[4], caso[5], caso[6]]]
 		"munecos", "munecos_juntos":
 			var corro_m: Array = []
@@ -1544,7 +1549,7 @@ func _pelea(caso: Array, reponer: bool = true) -> String:
 	var ciclos: float = maxf(0.01, float(_cb.reloj_barra) * _vel_ciclo(piso) / (2.0 * float(_cb.UMBRAL))) if is_instance_valid(_cb) else 0.01
 	var ed0: EnemyData = corro[0][0]
 	var repetir: String = "%d,%s,%s,%s,%s,%s,%d,%s" % [piso, caso[1], caso[2], caso[7] if caso[7] != "" else "-",
-		ed0.resource_path.get_file().get_basename() if String(caso[2]) in ["uno", "manada", "muneco", "munecos", "munecos_juntos", "muneco_pega", "jefe"] else "-",
+		ed0.resource_path.get_file().get_basename() if String(caso[2]) in ["uno", "manada", "muneco", "munecos", "munecos_juntos", "muneco_pega", "jefe", "jefe_muneco"] else "-",
 		(String(caso[4]) if caso[4] != &"" else ("mutante" if caso[5] else "-")) if String(caso[2]) == "uno" else "-",
 		_semilla, str(_escala_tiempo)]
 	linea += "|%s|%.2f|%.2f|%s|%s|%d|%s|%.2f|%.2f|%d" % [pelea_id, ciclos, quitado / ciclos, _txt_reparto(_por_estado["aliados"]),

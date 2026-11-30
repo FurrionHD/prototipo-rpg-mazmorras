@@ -243,6 +243,13 @@ var guardia_contra_mult: float = 1.0    # daño del riposte al esquivar (vs un b
 var guardia_capa: float = 0.0
 # (25/11) ENCADENAR (Paso ligero): tu SIGUIENTE habilidad cuesta este % menos de energia (se gasta al pagarla).
 var descuento_hab: float = 0.0
+# (27/11, espada larga) INERCIA (Corte en cruz): tu siguiente ataque (basico o habilidad) hace este % de mas; se gasta al usarlo.
+var extra_siguiente: float = 0.0
+# (27/11) PARED (Tajo desarmante) y GUARDIA SOLIDA (Guardia rota): bloqueo de mas hasta su siguiente turno (lo quita el
+# empezar su turno, CombatPantalla). Se suma al defend_block en StatsMath.
+var bloqueo_extra: float = 0.0
+# (27/11) LECCION MARCIAL (Estocada marcial): tu siguiente uso de ESA habilidad (ruta de su ficha -> % de mas) pega mas.
+var extra_proxima_hab: Dictionary = {}
 # (25/11) LO QUE TRAE LA GUARDIA DE SU ARBOL (AbilityData.guardia_*): solo mientras dura (salir_de_guardia lo quita).
 var guardia_todos_lados: bool = false
 var guardia_contra_critico: bool = false
@@ -256,19 +263,32 @@ var guardia_contra_escudo: bool = false # lo que devuelves en la postura es un E
 # estoque y (futuro) cualquier buff de esquiva. Si > 0, rompe el tope normal de esquiva
 # (EVADE_MAX 0.35 -> EVADE_MAX_BUFF 0.65) en StatsMath.resolve_attack.
 var evasion_bonus: float = 0.0
-# LO QUE TRAE EL SIGILO DE DESAPARECER (24/11, su arbol): solo cuenta MIENTRAS lleve el Sigilo. "esquiva" (Pies en la
-# niebla, suma a la esquiva), "energia" (Recarga en las sombras: % de su energia maxima al empezar cada turno) y "golpe"
-# (Salir de las sombras: su primer ataque oculto pega este % de mas y le saca del sigilo). Lo pone la habilidad al usarse.
-var sigilo_extra: Dictionary = {}
 # (24/11) DE QUE BANDO Y DE QUE NIVEL DE PISO es (lo pone EnemyData.crear_combatant): el veneno que le entra va por la tabla
 # de su bando y el nivel de su piso (StatusEffects.veneno_base). Los tuyos usan su nivel.
 var es_enemigo: bool = false
 var nivel_piso: int = 1
 
+# LO QUE TRAE EL VELO DE HUMO DE DESAPARECER (24/11, su arbol; 26/11 dentro de su estado con nombre): "esquiva" (Pies en la
+# niebla), "energia" (Recarga en las sombras: % de su energia maxima al empezar cada turno) y "golpe" (Salir de las sombras: su
+# primer ataque oculto pega este % de mas y le quita el velo). 0 sin el Velo.
 func sigilo(que: String) -> float:
-	if sigilo_extra.is_empty() or not has_status(StatusEffects.Id.SIGILO):
-		return 0.0
-	return float(sigilo_extra.get(que, 0.0))
+	var v = get_status(StatusEffects.Id.VELO_HUMO)
+	return float(v.extra("sig_" + que)) if v != null else 0.0
+
+
+# ¿ESTA OCULTO? (26/11) El Sigilo y los estados que cuentan como el ("oculta": el Velo de humo de Desaparecer).
+func en_sigilo() -> bool:
+	for e in statuses:
+		if bool(e.d.get("oculta", false)):
+			return true
+	return false
+
+
+# Le quita todo lo que le oculta (pegar desde las sombras, Orden de ataque...).
+func quitar_sigilo() -> void:
+	for id_s in [StatusEffects.Id.SIGILO, StatusEffects.Id.VELO_HUMO]:
+		if has_status(id_s):
+			quitar_estado(id_s)
 
 # --- RIPOSTE AL BLOQUEAR (la personalidad del escudo PEQUEÑO) ---
 # El estoque ripostea al ESQUIVAR (en_guardia, arriba); la rodela ripostea al BLOQUEAR. Son dos
@@ -963,6 +983,11 @@ func consumir_amplificadores(elem: int) -> Array:
 func es_inmune(id: int) -> bool:
 	if inmune_estados.has(id) or Elementos.inmunidades_de(elemento).has(id):
 		return true
+	# (27/11, espada larga) FIRMES (Voto de guardia): con su Juramento, no se queda Aturdido.
+	if id == StatusEffects.Id.ATURDIDO:
+		var jur = get_status(StatusEffects.Id.JURAMENTO)
+		if jur != null and bool(jur.extra("firmes", false)):
+			return true
 	# (18/11) ECOLOCALIZACION (5 piezas): ni Cegado ni A oscuras.
 	if runa_eco and (id == StatusEffects.Id.CEGUERA or id == StatusEffects.Id.A_OSCURAS):
 		return true
@@ -1421,6 +1446,14 @@ func golpe_de_ahora() -> float:
 
 
 func take_damage(amount: float, es_dot: bool = false) -> void:
+	# (27/11, espada larga) AGUANTE (Juramento) y PACIENCIA DEL BUEY: cada golpe que encaja (no los de con el tiempo).
+	if not es_dot and amount > 0.0:
+		var jur = get_status(StatusEffects.Id.JURAMENTO)
+		if jur != null and float(jur.extra("aguante")) > 0.0:
+			regen_energy(float(jur.extra("aguante")) * max_energy)
+		var buey = get_status(StatusEffects.Id.GUARDIA_BUEY)
+		if buey != null and float(buey.extra("buey_paciencia")) > 0.0:
+			buey.extras["buey_cargas"] = mini(3, int(buey.extra("buey_cargas")) + 1)
 	if invulnerable:
 		if not es_dot:
 			_golpe_recibido = maxf(amount, 0.0)
@@ -1634,9 +1667,10 @@ func en_sombras() -> bool:
 # PASO UNICO de toda la curacion (pociones, regeneracion, hechizos): por eso la Herida profunda se
 # descuenta aqui y no en cada sitio que cura.
 func heal(amount: float) -> void:
-	# (26/11, espada corta) SIN PODER CURARSE: con la Herida profunda del nodo, la cura le hace daño.
-	if amount > 0.0 and has_meta(&"cura_duele") and has_status(StatusEffects.Id.HERIDA_PROFUNDA):
-		take_damage(amount * float(get_meta(&"cura_duele")))
+	# (26/11, espada corta) SIN PODER CURARSE: Desjarretado con el nodo, la cura le hace daño.
+	var desj = get_status(StatusEffects.Id.DESJARRETADO) if amount > 0.0 else null
+	if desj != null and float(desj.extra("cura_duele")) > 0.0:
+		take_damage(amount * float(desj.extra("cura_duele")))
 		return
 	current_hp = minf(max_hp, current_hp + maxf(0.0, amount) * status_heal_recv_mult() * (1.0 + runa_cura_recibida))
 
@@ -1666,7 +1700,7 @@ func runa_mult_contra(defender: Combatant) -> float:
 	if runa_miasma_carga > 0.0 and defender != null:
 		m *= 1.0 + runa_miasma_carga * float(mini(defender.stacks_de(StatusEffects.Id.VENENO), runa_miasma_max))
 	# (18/11) ECOLOCALIZACION: a los que estan en sigilo o en las sombras.
-	if runa_eco_dano > 0.0 and defender != null and (defender.en_sombras() or defender.has_status(StatusEffects.Id.SIGILO)):
+	if runa_eco_dano > 0.0 and defender != null and (defender.en_sombras() or defender.en_sigilo()):
 		m *= 1.0 + runa_eco_dano
 	# SANGRE REAL: las cargas de Sangrado de todos los enemigos de la pelea (su lista compartida, battle_enemies).
 	if runa_sangre_real_carga > 0.0 and defender != null:
@@ -1696,6 +1730,10 @@ func spend_energy(amount: float) -> void:
 	current_energy = maxf(0.0, current_energy - amount)
 
 func regen_energy(amount: float) -> void:
+	# (27/11) SEGUNDO ALIENTO (Todo el peso): lo que recupera, mas.
+	if amount > 0.0:
+		for e in statuses:
+			amount *= e.mult_de("energia_regen_mult")
 	current_energy = minf(max_energy, current_energy + amount)
 
 func has_energy(amount: float) -> bool:
@@ -1867,6 +1905,11 @@ func apply_status(id: int, turns: int = -1, magnitude: float = -1.0,
 	if es_inmune(id):
 		print("[estado] %s es INMUNE a %s" % [nombre, String(d.get("nombre", "?"))])
 		return
+	# (27/11, espada larga) PIEL DE HIERRO (Voto de guardia): con su Juramento, lo malo dura 1 turno menos (nunca menos de 1).
+	if bool(d.get("debuff", false)) and turns > 1:
+		var jur_p = get_status(StatusEffects.Id.JURAMENTO)
+		if jur_p != null and bool(jur_p.extra("piel", false)):
+			turns -= 1
 	# El ESCUDO DE AGUA de las runas (set Marea): mientras dura, ni Lento ni Frio (ni Congelado, 12/11).
 	if runa_escudo_agua > 0.0 and not escudo_es_jaula() and (id == StatusEffects.Id.LENTO or id == StatusEffects.Id.CONGELACION 			or id == StatusEffects.Id.CONGELADO):
 		print("[runas] %s: el escudo de agua para el %s" % [nombre, String(d.get("nombre", "?"))])
@@ -2351,19 +2394,19 @@ func status_atk_mult() -> float:
 	var m: float = 1.0
 	for e in statuses:
 		m *= e.atk_mult()
-	return m
+	return maxf(m, StatusEffects.SUELO_STAT)   # nunca por debajo del suelo
 
 func status_def_mult() -> float:
 	var m: float = 1.0
 	for e in statuses:
 		m *= e.def_mult()
-	return m
+	return maxf(m, StatusEffects.SUELO_STAT)   # nunca por debajo del suelo
 
 func status_spd_mult() -> float:
 	var m: float = 1.0
 	for e in statuses:
 		m *= e.spd_mult()
-	return m
+	return maxf(m, StatusEffects.SUELO_STAT)   # nunca por debajo del suelo
 
 # DAÑO QUE RECIBE este combatiente. > 1.0 = le entra mas. Lo suben la Marca (que se la pone otro
 # para que TODO el grupo le pegue mas) y la Guardia de carne (que te la pones tu a sabiendas).
@@ -2844,6 +2887,14 @@ var provocador_remoto: int = -2
 
 # ¿No puede lanzar hechizos ni habilidades? (Silencio). Le quedan el golpe basico, Defender,
 # los objetos y huir: te corta las jugadas, no el turno.
+# (27/11) DESARMADO (Tajo desarmante): sin sus habilidades de arma (las magicas, si).
+func desarmado() -> bool:
+	for e in statuses:
+		if bool(e.d.get("desarmado", false)):
+			return true
+	return false
+
+
 func silenciado() -> bool:
 	if puertas_remotas >= 0:
 		return (puertas_remotas & PUERTA_SILENCIO) != 0

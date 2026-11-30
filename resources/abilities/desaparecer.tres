@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="SA_0"]
 script = ExtResource("2")
-estado = 20
+estado = 84
 prob = 1.0
 en_objetivo = false
 turns = 3
@@ -118,7 +118,7 @@ excluye = Array[StringName]([&"recarga"])
 nivel_min = 5
 dominio = 1200
 oro = 640000
-cambios = {"efectos_turnos_extra": ["set", 1], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"efectos_turnos_extra": ["set", 1], "cooldown": ["add", 1], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_des_recarga"]
 script = ExtResource("nodo_mejora")

@@ -483,7 +483,7 @@ func _sigilo_visible(quitar: bool) -> void:
 		var m = cu.get("_muneco")
 		if not (m is CanvasItem):
 			continue
-		var a: float = 1.0 if quitar or not al.has_status(StatusEffects.Id.SIGILO) else ALFA_SIGILO
+		var a: float = 1.0 if quitar or not al.en_sigilo() else ALFA_SIGILO
 		# LA ECOLOCALIZACION (el chillon, 30/09): al que pilla su eco se le ve entero un momento ("te ha pillado").
 		if a < 1.0 and Time.get_ticks_msec() < int(cu.get_meta(&"revelado_hasta", 0)):
 			a = 1.0
@@ -6746,7 +6746,7 @@ func _chillon_pixel(arena: Node, ev: Dictionary, estilo: int, a: Combatant, v: C
 	match estilo:
 		CombatFX.Estilo.SIMA_PALETOS:
 			# LA ECOLOCALIZACION (30/09): al que va en sigilo le llega su eco y se le ve entero un momento.
-			if a.ecolocaliza and v.has_status(StatusEffects.Id.SIGILO):
+			if a.ecolocaliza and v.en_sigilo():
 				var eco: PasivaAire = PasivaAire.sobre_cuerpo(arena, PasivaAire.Modo.ECO, bulto_de(a), bulto_de(v), pies_v,
 					semilla, vuelo, ritmo)
 				if eco != null:
@@ -7617,7 +7617,7 @@ func _dibujo_mapa(ev: Dictionary, vuelo: float) -> void:
 	if estilo in _MODO_SIMA:
 		var caja_a: Rect2 = bulto_de(a) if a != null and cuerpo_de(a) != null else Rect2()
 		# LA ECOLOCALIZACION (el chillon, 30/09): al que va en sigilo le llega su eco y se le ve entero un momento.
-		if estilo == CombatFX.Estilo.SIMA_PALETOS and a != null and a.ecolocaliza and v.has_status(StatusEffects.Id.SIGILO):
+		if estilo == CombatFX.Estilo.SIMA_PALETOS and a != null and a.ecolocaliza and v.en_sigilo():
 			var eco: PasivaAire = PasivaAire.sobre_cuerpo(arena, PasivaAire.Modo.ECO, caja_a, bulto_de(v), pies_de(v), semilla,
 				vuelo, ritmo)
 			if eco != null:

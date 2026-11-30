@@ -445,7 +445,7 @@ static func mult_arbol_golpe(ab: AbilityData, objetivo: Combatant, i: int, bajas
 	if ab.extra_si_estado >= 0 and ab.extra_si_estado_mult > 0.0 and objetivo != null and objetivo.has_status(ab.extra_si_estado):
 		m *= 1.0 + ab.extra_si_estado_mult
 	# (25/11) SOBRE LO TOCADO (Punzada al nervio): al que ya esta Debil o Lento.
-	if ab.extra_si_tocado > 0.0 and objetivo != null 			and (objetivo.has_status(StatusEffects.Id.DEBIL) or objetivo.has_status(StatusEffects.Id.LENTO)):
+	if ab.extra_si_tocado > 0.0 and objetivo != null 			and objetivo.has_status(StatusEffects.Id.NERVIO_TOCADO):
 		m *= 1.0 + ab.extra_si_tocado
 	return m
 
@@ -453,8 +453,7 @@ static func mult_arbol_golpe(ab: AbilityData, objetivo: Combatant, i: int, bajas
 # SALIR DE LAS SOMBRAS: el primer ataque oculto ya ha pegado con su bonus; se sale del sigilo.
 static func gastar_salir_de_sombras(p: Combatant) -> void:
 	if p != null and p.sigilo("golpe") > 0.0:
-		p.quitar_estado(StatusEffects.Id.SIGILO)
-		p.sigilo_extra = {}
+		p.quitar_estado(StatusEffects.Id.VELO_HUMO)
 
 
 # LO QUE HACEN LOS ARBOLES AL ACABAR LA HABILIDAD (24/11: Desaparecer y Oportunista), tras sus golpes y los estados que
@@ -576,8 +575,18 @@ func _arbol_tras_golpes(ab: AbilityData, entraron: Array, criticos: int, ultimo:
 func _arbol_tras_usar(ab: AbilityData, obj: Combatant, en_mapa: bool, reparto_mapa: Array) -> Array:
 	var out: Array = []
 	var p: Combatant = _pantalla._player
-	if ab.sigilo_esquiva > 0.0 or ab.sigilo_energia > 0.0 or ab.sigilo_golpe > 0.0:
-		p.sigilo_extra = {"esquiva": ab.sigilo_esquiva, "energia": ab.sigilo_energia, "golpe": ab.sigilo_golpe}
+	out.append_array(_espada_larga_tras_usar(ab, p))
+	# (27/11, espada larga) INERCIA (Corte en cruz): por cada uno al que le entraron los dos tajos, tu siguiente ataque mas.
+	if ab.inercia > 0.0:
+		var dos: int = _tocados_hab.values().filter(func(v): return int(v) >= 2).size()
+		if dos > 0:
+			p.extra_siguiente = ab.inercia * float(mini(dos, 5))
+			out.append("%s sigue con la inercia (+%d %% a su siguiente ataque)" % [p.nombre, roundi(p.extra_siguiente * 100.0)])
+	# (27/11) LECCION MARCIAL (Estocada marcial): si dejo a alguno Vulnerable, su siguiente Tajo pesado pega mas.
+	if ab.leccion_marcial > 0.0 and _tocados_hab.keys().any(func(c): return is_instance_valid(c) and (c as Combatant).is_alive() \
+			and (c as Combatant).has_status(StatusEffects.Id.VULNERABLE)):
+		p.extra_proxima_hab["res://resources/abilities/tajo_pesado.tres"] = ab.leccion_marcial
+		out.append("%s prepara el tajo (+%d %% a su siguiente Tajo pesado)" % [p.nombre, roundi(ab.leccion_marcial * 100.0)])
 	# (25/11) ESQUIVA EN EL PASO / BAILAR ESQUIVANDO: una CAPA de esquiva unos turnos (StatusEffects.Id.ESQUIVO, su escala
 	# es la capa: 0,2 = 20 %; ver Combatant.capas_esquiva).
 	if ab.capa_esquiva > 0.0:
@@ -641,6 +650,11 @@ var _ultimo_golpe_hab: int = -1
 # (26/11, Avance cubierto) a quien le entro ya el golpe de escudo (Abrirle la guardia) y lo que corriste de la carga, de 0 a 1
 # (Peso de la carrera). Los pone a cero _usar_habilidad antes de los golpes.
 var _abiertos_escudo: Dictionary = {}
+var _tocados_hab: Dictionary = {}   # (27/11) CORTE EN CRUZ: cuantos golpes de esta habilidad le entraron a cada uno
+var _extra_uso: float = 0.0   # (27/11) INERCIA / LECCION MARCIAL: lo que trae ESTE uso de lo que se guardo
+var _anima_cobrado: bool = false   # (27/11) GOLPE QUE ANIMA: una vez por uso
+var _atraveso: bool = false   # (27/11) ATRAVESAR (Media espada): uno mas, una vez por uso
+var _grito_hecho: bool = false   # (27/11) GRITO DE VICTORIA: una vez por uso
 var _carrera_hab: float = 0.0
 # Los criticos de la ultima habilidad (lo miran las pruebas: tools/prueba_avance_cubierto).
 var criticos_ultima: int = 0
@@ -720,6 +734,20 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 	var dmg: float = result.damage * ab.dano_mult * m_golpe * escala * _mult_mun \
 		* (1.0 + _pantalla._player.runa_dano_hab) \
 		* mult_arbol_golpe(ab, objetivo, i, _bajas_hab, _ultimo_golpe_hab)   # runas: Daño de habilidades; el arbol
+	# (27/11) CORTE EN CRUZ: al que ya le entro un golpe de esta, los siguientes pegan mas.
+	var ya_tocado: bool = int(_tocados_hab.get(objetivo, 0)) > 0
+	# (27/11) DESARMADO (Tajo desarmante): al que YA llevaba el Guardia vencida antes de este golpe.
+	var tenia_brazo: bool = ab.desarma and objetivo.has_status(StatusEffects.Id.GUARDIA_VENCIDA)
+	if not is_equal_approx(ab.tras_acierto_mult, 1.0) and ya_tocado:
+		dmg *= ab.tras_acierto_mult
+	_tocados_hab[objetivo] = int(_tocados_hab.get(objetivo, 0)) + 1
+	# (27/11, espada larga) CONTRA EL QUE SE CUBRE: al que defiende o esta en guardia. CONTRA EL GRANDE: jefes, mutantes, grandes.
+	if ab.extra_si_defiende > 0.0 and (def_e or objetivo.en_guardia):
+		dmg *= 1.0 + ab.extra_si_defiende
+	if ab.extra_contra_grandes > 0.0 and (objetivo.es_jefe or objetivo.mutante
+			or _pantalla.arbol_basico._es_grande(_pantalla._player, objetivo)):
+		dmg *= 1.0 + ab.extra_contra_grandes
+	dmg *= 1.0 + _extra_uso   # (27/11) INERCIA / LECCION MARCIAL
 	# (24/11) SALIR DE LAS SOMBRAS: pegando oculto (con ese bonus de su Desaparecer).
 	dmg *= 1.0 + _pantalla._player.sigilo("golpe")
 	# (24/11) HASTA EL MANGO: el critico de esta habilidad pega mas. POR LA ESPALDA: como el Mordisco a traicion enemigo.
@@ -757,9 +785,45 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 			r["desangra"] = det
 	if vivo_antes and not objetivo.is_alive():
 		_bajas_hab += 1   # Tajos que persiguen: los golpes que quedan pegan mas
+		# (27/11) GOLPE QUE ANIMA (Tajo pesado, escudo): derriba y los tuyos cogen aire (una vez por uso).
+		if ab.energia_aliados_al_matar > 0.0 and not _anima_cobrado:
+			_anima_cobrado = true
+			for al in _pantalla._aliados_vivos():
+				if al != _pantalla._player:
+					(al as Combatant).regen_energy(ab.energia_aliados_al_matar * (al as Combatant).max_energy)
+			r.estados.append("·los suyos cogen aire")
+	if tenia_brazo and objetivo.is_alive() and not objetivo.es_inmune(StatusEffects.Id.DESARMADO):
+		objetivo.apply_status(StatusEffects.Id.DESARMADO, int(StatusEffects.def(StatusEffects.Id.DESARMADO).get("turns", 2)))
+		r.estados.append("·Desarmado")
+	# (27/11) GRITO DE VICTORIA (Tajo pesado, escudo): derriba y todo el grupo lo celebra (una vez por uso).
+	if ab.grito_victoria and not objetivo.is_alive() and not _grito_hecho:
+		_grito_hecho = true
+		for al in _pantalla._aliados_vivos():
+			(al as Combatant).apply_status(StatusEffects.Id.GRITO_VICTORIA, int(StatusEffects.def(StatusEffects.Id.GRITO_VICTORIA).get("turns", 2)))
+		r.estados.append("·Grito de victoria")
+	# (27/11) ONDA DEL GOLPE / HOJA QUE CAE: a los pegados al golpeado (que no se llevaron golpe de esta), una parte.
+	if ab.salpica_frac > 0.0:
+		for e in _pantalla.arbol_basico._enemigos_cerca(objetivo, ab.salpica_radio):
+			if e == objetivo or _tocados_hab.has(e) or not (e as Combatant).is_alive():
+				continue
+			var ds: float = dmg * ab.salpica_frac
+			(e as Combatant).take_damage(ds)
+			_pantalla._apuntar_dano(e, ds, _pantalla._player)
+			r.estados.append("·salpica a %s (%d)" % [(e as Combatant).nombre, roundi(ds)])
+	# (27/11) ATRAVESAR (Media espada): sale por la espalda del primero y llega al SIGUIENTE de la linea (uno, una vez).
+	if ab.atraviesa_uno > 0.0 and not _atraveso and _pantalla.tactico:
+		_atraveso = true
+		var detras: Combatant = _siguiente_en_linea(ab, objetivo)
+		if detras != null:
+			var da: float = dmg * ab.atraviesa_uno
+			detras.take_damage(da)
+			_pantalla._apuntar_dano(detras, da, _pantalla._player)
+			_tocados_hab[detras] = 1
+			r.estados.append("·atraviesa hasta %s (%d)" % [detras.nombre, roundi(da)])
 	# (24/11) DESEQUILIBRAR: el golpe que entra deja su estado (con la resistencia del enemigo).
 	if ab.estado_golpe >= 0 and objetivo.is_alive() and not objetivo.es_inmune(ab.estado_golpe) \
 			and (not ab.estado_golpe_solo_principal or objetivo == _obj_principal_hab) \
+			and (not ab.estado_golpe_tras_acierto or ya_tocado) \
 			and randf() < StatusEffects.prob_final(ab.estado_golpe_prob, _pantalla._player, objetivo, ab.estado_golpe):
 		objetivo.apply_status(ab.estado_golpe, ab.estado_golpe_turnos, -1.0, 1, false, -1, ab.estado_golpe_mult)
 		r.estados.append("·" + str(StatusEffects.def(ab.estado_golpe).get("nombre", "?")))
@@ -799,6 +863,10 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 		_pantalla.echar_atras(objetivo)
 		r.estados.append("·echado atrás en la barra")
 	if ab.retrasa_si_critico and result.crit and objetivo.is_alive():
+		_pantalla.echar_atras(objetivo)
+		r.estados.append("·echado atrás en la barra")
+	# (27/11) TAJO ASCENDENTE / CRUZ DEL BUEY: lo levanta, atras en la barra (sin critico que valga).
+	if ab.retrasa_golpe and not (ab.retrasa_si_critico and result.crit) and objetivo.is_alive():
 		_pantalla.echar_atras(objetivo)
 		r.estados.append("·echado atrás en la barra")
 	var esc_txt: String = "" if is_equal_approx(escala, 1.0) else " [%d%%]" % roundi(escala * 100.0)
@@ -917,6 +985,221 @@ func _empezar_retraso_jugador(ab: AbilityData) -> void:
 # cooldown se pagaron al EMPEZAR a cargar, hace dos turnos.
 # EL DOMINIO (22/11, memoria rangos-magias-y-habilidades): cada vez que la PAGA (energia y recarga), +1 a su ficha. Lo
 # cuenta quien lleva la pelea sobre el personaje de la pelea; en multi vuelve a su dueño con lo vivido (_VUELVE).
+# (27/11, espada larga) LO QUE HACEN AL USARLAS los nodos del Voto de guardia (Juramento), la Voz de mando, la Guardia del
+# buey y la Guardia rota. Los extras de sus estados ya los puso el bloque de los estados con nombre (sumar_autor).
+func _espada_larga_tras_usar(ab: AbilityData, p: Combatant) -> Array:
+	var out: Array = []
+	var los_tuyos: Array = (_aliados_mapa if _aliados_mapa != null else _pantalla._aliados_vivos()).filter(
+		func(a): return a != p and (a as Combatant).is_alive())
+	# --- VOTO DE GUARDIA ---
+	var jur = p.get_status(StatusEffects.Id.JURAMENTO)
+	if ab.efectos.any(func(a): return a != null and int(a.estado) == StatusEffects.Id.JURAMENTO) and jur != null:
+		# CERRAR FILAS: por cada uno de los tuyos en el circulo, mas defensa (sobre la del Juramento).
+		if ab.juramento_filas > 0.0 and not los_tuyos.is_empty():
+			var base_d: float = ab.juramento_def if ab.juramento_def > 0.0 else float(jur.d.get("def_mult", 1.25))
+			jur.extras["m_def_mult"] = base_d * (1.0 + ab.juramento_filas * float(los_tuyos.size()))
+		var circulo: Array = [p] + los_tuyos
+		for al in circulo:
+			var c: Combatant = al
+			if ab.juramento_a_todos and c != p:   # BALUARTE A TODOS: el Juramento tambien a ellos (con lo de tus nodos)
+				c.apply_status(StatusEffects.Id.JURAMENTO, jur.turns)
+				var ja = c.get_status(StatusEffects.Id.JURAMENTO)
+				if ja != null:
+					ja.sumar_autor(p, ab, ab.extras_de_estado(StatusEffects.Id.JURAMENTO))
+				out.append("%s recibe Juramento" % c.nombre)
+			if ab.juramento_cura > 0.0:   # RESPIRO
+				c.heal(ab.juramento_cura * c.max_hp)
+			if ab.juramento_limpia > 0:   # LIMPIAR: un estado malo
+				for e in c.statuses.duplicate():
+					if bool(e.d.get("debuff", false)):
+						c.quitar_estado(e.id())
+						out.append("%s se sacude %s" % [c.nombre, str(e.d.get("nombre", "?"))])
+						break
+	# --- VOZ DE MANDO ---
+	if ab.efectos.any(func(a): return a != null and int(a.estado) == StatusEffects.Id.VOZ_MANDO):
+		var reciben: Array = _pantalla._aliados_vivos().filter(func(a): return (a as Combatant).has_status(StatusEffects.Id.VOZ_MANDO))
+		# (va a todo el grupo por su propio camino: lo de los nodos se le pone aqui a cada uno)
+		for al in reciben:
+			var vi = (al as Combatant).get_status(StatusEffects.Id.VOZ_MANDO)
+			if vi != null:
+				vi.sumar_autor(p, ab, ab.extras_de_estado(StatusEffects.Id.VOZ_MANDO))
+		# LIDERAZGO: por cada compañero que la recibe, tu daño de mas (es TUYO); BANDERA: la mitad a los de cerca de ti.
+		if ab.voz_liderazgo > 0.0:
+			var otros: int = reciben.filter(func(a): return a != p).size()
+			var vp = p.get_status(StatusEffects.Id.VOZ_MANDO)
+			if vp != null and otros > 0:
+				vp.extras["lider"] = ab.voz_liderazgo * float(otros)
+				if ab.voz_bandera:
+					for al in reciben:
+						if al == p:
+							continue
+						var cerca: bool = not _pantalla.tactico or _pantalla.turno_mapa.pies_de(al).distance_to(
+							_pantalla.turno_mapa.pies_de(p)) <= BANDERA_RADIO
+						var va = (al as Combatant).get_status(StatusEffects.Id.VOZ_MANDO)
+						if cerca and va != null:
+							va.extras["lider"] = float(vp.extras["lider"]) * 0.5
+		for al in reciben:
+			var c: Combatant = al
+			if ab.voz_limpia:   # ¡ARRIBA!: uno malo al azar
+				var malos: Array = c.statuses.filter(func(e): return bool(e.d.get("debuff", false)))
+				if not malos.is_empty():
+					var e = malos[randi() % malos.size()]
+					c.quitar_estado(e.id())
+					out.append("%s se sacude %s" % [c.nombre, str(e.d.get("nombre", "?"))])
+		# AL MAS LENTO: el compañero con la barra mas atrasada avanza de golpe.
+		if ab.voz_al_lento > 0.0:
+			var lento: Combatant = null
+			for al in reciben:
+				if al != p and _pantalla._gauge.has(al) and (lento == null or float(_pantalla._gauge[al]) < float(_pantalla._gauge[lento])):
+					lento = al
+			if lento != null:
+				_pantalla._gauge[lento] = float(_pantalla._gauge[lento]) + _pantalla.UMBRAL * ab.voz_al_lento
+				out.append("%s se adelanta en la barra" % lento.nombre)
+		# VOZ QUE ASUSTA: Miedo a los de cerca.
+		if ab.voz_miedo > 0.0:
+			out.append_array(_asustar_cerca(p, ab.voz_miedo))
+	# ORDEN RAPIDA: tu siguiente turno llega antes.
+	if ab.orden_rapida > 0.0 and _pantalla._gauge.has(p):
+		_pantalla._gauge[p] = float(_pantalla._gauge[p]) + _pantalla.UMBRAL * ab.orden_rapida
+	# --- GUARDIA DEL BUEY ---
+	if ab.pone_buey:
+		var bu = p.get_status(StatusEffects.Id.GUARDIA_BUEY)
+		if bu != null and ab.buey_usos > 1:   # BUEY DOBLE
+			bu.usos = ab.buey_usos
+		if ab.buey_mirada > 0.0:   # MIRADA DEL BUEY
+			out.append_array(_asustar_cerca(p, ab.buey_mirada))
+	# --- TAJO DESARMANTE: PARED (por cada Guardia vencida que deja, bloqueo hasta su turno) ---
+	if ab.pared_bloqueo > 0.0:
+		var vencidos: int = _tocados_hab.keys().filter(func(c): return is_instance_valid(c) and (c as Combatant).is_alive() \
+			and (c as Combatant).has_status(StatusEffects.Id.GUARDIA_VENCIDA)).size()
+		if vencidos > 0:
+			p.bloqueo_extra += ab.pared_bloqueo * float(vencidos)
+			out.append("%s levanta el escudo (+%d %% de bloqueo)" % [p.nombre, roundi(ab.pared_bloqueo * vencidos * 100.0)])
+	# --- GUARDIA ROTA: GUARDIA SOLIDA y CUBRIR AL DE AL LADO, en la guardia en la que te deja ---
+	if ab.guardia_bloqueo_extra > 0.0:
+		p.bloqueo_extra += ab.guardia_bloqueo_extra
+	if ab.cubre_al_lado:
+		var lado: Combatant = null
+		var lado_d: float = CUBRIR_LADO_RADIO
+		for al in _pantalla._aliados_vivos():
+			if al == p:
+				continue
+			var d_l: float = _pantalla.turno_mapa.pies_de(al).distance_to(_pantalla.turno_mapa.pies_de(p)) if _pantalla.tactico else 0.0
+			if d_l <= lado_d:
+				lado = al
+				lado_d = d_l
+		if lado != null:
+			_pantalla.objetivos._romper_cobertura(p)
+			_pantalla.objetivos._romper_cobertura(lado)
+			p.protegiendo_a = lado
+			lado.protegido_por = p
+			p.proteger_turnos = 1
+			out.append("%s cubre a %s" % [p.nombre, lado.nombre])
+	# --- ESTOCADA MARCIAL: CARGA CONJUNTA (los tuyos que le lleguen, un basico al objetivo) ---
+	if ab.carga_conjunta and _obj_principal_hab != null and _obj_principal_hab.is_alive():
+		var obj_c: Combatant = _obj_principal_hab
+		_pantalla._en_seguimiento = true
+		for al in _pantalla._aliados_vivos():
+			if al == p or not obj_c.is_alive():
+				continue
+			if _pantalla.tactico and not _pantalla.turno_mapa.llega(al, obj_c):
+				continue
+			var reg_antes: Array = _pantalla.registro.abrir_aparte(al)
+			_pantalla._disparar_un_seguimiento(al, obj_c, 1.0, null, null, p)
+			_pantalla.registro.volver_a(reg_antes)
+		_pantalla._player = p
+		_pantalla._en_seguimiento = false
+		out.append("los suyos cargan con %s" % p.nombre)
+	# --- GUARDIA ROTA: ¡AHORA! y SEÑAL DE CARGA, sobre los que quedaron Aturdidos ---
+	if ab.aliados_extra_si_estado > 0.0 or ab.energia_aliados_si_aturde > 0.0:
+		var aturdidos: Array = _tocados_hab.keys().filter(func(c): return is_instance_valid(c) and (c as Combatant).is_alive() \
+			and (c as Combatant).has_status(StatusEffects.Id.ATURDIDO))
+		for c in aturdidos:
+			if ab.aliados_extra_si_estado > 0.0:
+				(c as Combatant).set_meta(&"ahora", [p, ab.aliados_extra_si_estado])
+		if ab.energia_aliados_si_aturde > 0.0 and not aturdidos.is_empty():
+			for al in _pantalla._aliados_vivos():
+				if al != p:
+					(al as Combatant).regen_energy(ab.energia_aliados_si_aturde * (al as Combatant).max_energy)
+			out.append("los suyos cogen aire")
+	return out
+
+
+const CUBRIR_LADO_RADIO := 80.0   # (27/11) Cubrir al de al lado: "el compañero pegado a ti"
+const BANDERA_RADIO := 120.0   # (27/11) Bandera: "que sea mas pequeña el area, tienen que estar cerca de verdad" (el jefe)
+const ASUSTA_RADIO := 120.0
+
+
+# MIEDO a los enemigos de cerca de 'p' (Voz que asusta, Mirada del buey), con su resistencia.
+func _asustar_cerca(p: Combatant, prob: float) -> Array:
+	var out: Array = []
+	for e in _pantalla._vivos():
+		var c: Combatant = e
+		if _pantalla.tactico and _pantalla.turno_mapa.pies_de(c).distance_to(_pantalla.turno_mapa.pies_de(p)) > ASUSTA_RADIO:
+			continue
+		if not c.es_inmune(StatusEffects.Id.MIEDO) and randf() < StatusEffects.prob_final(prob, p, c, StatusEffects.Id.MIEDO):
+			c.apply_status(StatusEffects.Id.MIEDO, 1)
+			out.append("%s se asusta" % c.nombre)
+	return out
+
+
+# (27/11) ATRAVESAR (Media espada): el siguiente enemigo de la linea de la habilidad, por detras de 'obj' (el mas cercano a el,
+# dentro del largo de la linea y de su ancho, con el cuerpo). null si no hay.
+func _siguiente_en_linea(ab: AbilityData, obj: Combatant) -> Combatant:
+	var tm = _pantalla.turno_mapa
+	var yo: Vector2 = tm.pies_de(_pantalla._player)
+	var dir: Vector2 = (tm.pies_de(obj) - yo).normalized()
+	if dir == Vector2.ZERO:
+		return null
+	var d_obj: float = (tm.pies_de(obj) - yo).dot(dir)
+	var mejor: Combatant = null
+	var mejor_d: float = INF
+	for e in _pantalla._vivos():
+		if e == obj or _tocados_hab.has(e):
+			continue
+		var v: Vector2 = tm.pies_de(e) - yo
+		var d: float = v.dot(dir)
+		var lado: float = absf(v.cross(dir))
+		if d > d_obj and d <= ab.forma_radio + 40.0 and lado <= ab.forma_ancho * 0.5 + 24.0 and d < mejor_d:
+			mejor = e
+			mejor_d = d
+	return mejor
+
+
+# (27/11, el jefe) LA FORMA DEL BUEY: si 'p' tiene la Guardia del buey puesta, 'ab' sale en su forma (AbilityData.forma_buey,
+# aplicada como los cambios de un nodo) y la postura se gasta. null = sale la de siempre (sin postura, sin forma, o es la propia
+# postura). Lo de los nodos de la postura (sus extras) se le suma aqui.
+static func forma_del_buey(p: Combatant, ab: AbilityData) -> AbilityData:
+	if p == null or ab == null or ab.pone_buey or ab.forma_buey.is_empty():
+		return null
+	var inst = p.get_status(StatusEffects.Id.GUARDIA_BUEY)
+	if inst == null:
+		return null
+	var nodo = preload("res://scripts/items/nodo_mejora.gd").new()
+	nodo.id = &"buey"
+	nodo.cambios = ab.forma_buey
+	var copia: AbilityData = ab.duplicate(false)
+	Mejoras._aplicar(copia, nodo)
+	if ab.forma_buey_nombre != "":
+		copia.nombre = ab.forma_buey_nombre
+	copia.set_meta(&"ruta_base", Mejoras.ruta_base(ab))
+	copia.set_meta(&"del_buey", true)
+	# Lo de los nodos de la postura: PESO DEL BUEY (la forma cuesta menos), PACIENCIA DEL BUEY (mas por golpe encajado).
+	var menos: float = float(inst.extra("buey_coste"))
+	if menos > 0.0:
+		copia.coste_energia = roundf(copia.coste_energia * (1.0 - menos))
+		copia.coste_energia_dual = roundf(copia.coste_energia_dual * (1.0 - menos))
+	if float(inst.extra("buey_salpica")) > 0.0:
+		copia.salpica_frac = maxf(copia.salpica_frac, float(inst.extra("buey_salpica")))
+		copia.salpica_radio = maxf(copia.salpica_radio, 30.0)
+	var cargas: int = int(inst.extra("buey_cargas"))
+	if cargas > 0:
+		copia.dano_mult *= 1.0 + float(inst.extra("buey_paciencia")) * float(cargas)
+	if inst.gastar_uso():
+		p.quitar_estado(StatusEffects.Id.GUARDIA_BUEY)
+	return copia
+
+
 func _sumar_dominio(ab: AbilityData) -> void:
 	Mejoras.sumar_dominio(Game.pj_de_combatant(_pantalla._player), ab)
 
@@ -951,6 +1234,14 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 	# EN EL MAPA, las ya hechas pegan a quien toque su HUELLA, no a los vecinos de la fila: el conjunto
 	# y la escala de cada uno salen de la geometria del mapa, y todo lo de abajo (golpes, criticos,
 	# efectos, log) es el de siempre. El "principal" es el mas cercano al centro. Vacio = al suelo.
+	# (27/11) LA FORMA DEL BUEY: desde la Guardia del buey, esta habilidad sale en su otra forma (la que se paga y se usa). La
+	# de la ficha (ab_cd) es la que entra en espera y suma dominio.
+	var ab_cd: AbilityData = ab
+	# (tambien al soltar una retrasada o una carga: si la postura sigue ahi, sale en su forma; la que ya lo es, no otra vez)
+	if not ab.has_meta(&"del_buey"):
+		var fb: AbilityData = forma_del_buey(_pantalla._player, ab)
+		if fb != null:
+			ab = fb
 	var en_mapa: bool = _pantalla.turno_mapa.usa_huella(ab)
 	var reparto_mapa: Array = []
 	# Manos que aportan ESTA habilidad (dual solo si son 2: daga+daga, no daga+estoque).
@@ -1009,8 +1300,8 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 		if _pantalla.retrasa(ab):
 			_pantalla._player.spend_energy(coste)
 			_pantalla._player.descuento_hab = 0.0   # (25/11) Encadenar: se gasta al pagar
-			_pantalla._player.start_cooldown(ab)
-			_sumar_dominio(ab)
+			_pantalla._player.start_cooldown(ab_cd)
+			_sumar_dominio(ab_cd)
 			# La conversion (Canalizar) funde la energia al comprometerse: el maná, ahora (al salir ya no hay coste).
 			if es_conversion and coste > 0.0:
 				_pantalla._player.regen_mana(coste / ab.energia_a_mana)
@@ -1021,8 +1312,8 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 		if ab.carga_turnos > 0:
 			_pantalla._player.spend_energy(coste)
 			_pantalla._player.descuento_hab = 0.0   # (25/11) Encadenar: se gasta al pagar
-			_pantalla._player.start_cooldown(ab)
-			_sumar_dominio(ab)
+			_pantalla._player.start_cooldown(ab_cd)
+			_sumar_dominio(ab_cd)
 			# En el mapa el sitio se elige AL EMPEZAR y se queda: al soltarla cae ahi.
 			if en_mapa:
 				_pantalla.turno_mapa.guardar_carga(_pantalla._player, ab)
@@ -1030,8 +1321,8 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 			return
 		_pantalla._player.spend_energy(coste)
 		_pantalla._player.descuento_hab = 0.0   # (25/11) Encadenar: se gasta al pagar
-		_pantalla._player.start_cooldown(ab)   # entra en cooldown (si la habilidad tiene)
-		_sumar_dominio(ab)
+		_pantalla._player.start_cooldown(ab_cd)   # entra en cooldown (si la habilidad tiene)
+		_sumar_dominio(ab_cd)
 	# LA MUNICION: se gasta al SOLTARLA (el Disparo cargado, al soltar la carga, no al empezarla).
 	_preparar_municion_hab(ab)
 	# Maná recuperado: FIJO (mana_gain) + por CONVERSION de toda la energia (energia_a_mana).
@@ -1041,6 +1332,24 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 	_aliados_mapa = null
 	_carrera_hab = 0.0
 	_abiertos_escudo.clear()
+	_tocados_hab.clear()   # (27/11) Corte en cruz: a quien le entro ya un golpe de esta
+	_anima_cobrado = false
+	_atraveso = false
+	_grito_hecho = false
+	# (27/11) INERCIA y LECCION MARCIAL: lo guardado para el siguiente ataque, a este uso (y se gasta).
+	var ruta_l: String = Mejoras.ruta_base(ab_cd)
+	_extra_uso = _pantalla._player.extra_siguiente + float(_pantalla._player.extra_proxima_hab.get(ruta_l, 0.0))
+	_pantalla._player.extra_siguiente = 0.0
+	_pantalla._player.extra_proxima_hab.erase(ruta_l)
+	# (27/11) TODO EL PESO (Tajo pesado, dos manos): gasta hasta esa parte MAS de su coste si le sobra; el daño sube igual.
+	if ab.todo_el_peso > 0.0 and ab.coste_energia > 0.0:
+		var de_mas: float = minf(_pantalla._player.current_energy, ab.todo_el_peso * ab.coste_energia)
+		if de_mas > 0.0:
+			_pantalla._player.spend_energy(de_mas)
+			_extra_uso += de_mas / ab.coste_energia
+			_pantalla._player.apply_status(StatusEffects.Id.SEGUNDO_ALIENTO, 2)
+			print("[habilidad] %s echa todo el peso: %.0f de energia mas, +%d %%" % [_pantalla._player.nombre, de_mas,
+				roundi(de_mas / ab.coste_energia * 100.0)])
 	var reparto_escudo: Array = []   # a quien le cae el escudazo, si tiene huella propia (Guardia rota)
 	if en_mapa:
 		reparto_mapa = _pantalla.turno_mapa.reparto_habilidad(ab, _pantalla._player)
@@ -1809,30 +2118,28 @@ func _tirar_efectos_habilidad(ab: AbilityData, objetivo: Combatant, fue_critico:
 				_pantalla._player.regen_energy(ab.energia_por_estado * _pantalla._player.max_energy)
 				out.append("%s recupera %d de energía" % [_pantalla._player.nombre,
 					roundi(ab.energia_por_estado * _pantalla._player.max_energy)])
-			# A POR EL / CAZA (Señalar el hueco): la Marca recuerda quien la puso y con que.
-			if al_enemigo and ab != null and int(a.estado) == StatusEffects.Id.MARCA:
-				if ab.marca_energia_aliados > 0.0:
-					d.set_meta(&"marca_energia", [_pantalla._player, ab.marca_energia_aliados])
-				if ab.recarga_si_cae_marcado:
-					d.set_meta(&"marca_caza", [_pantalla._player, ab])
-				if ab.marca_ojo_critico > 0.0:
-					d.set_meta(&"marca_ojo", [_pantalla._player, ab.marca_ojo_critico])
+			# (26/11) ESTADO CON NOMBRE PROPIO: lleva dentro quien lo puso, con que habilidad y lo de sus nodos (Instance.extras).
+			if ab != null and bool(StatusEffects.def(a.estado).get("con_extras", false)):
+				var inst_e = d.get_status(int(a.estado))
+				if inst_e != null:
+					inst_e.sumar_autor(_pantalla._player, ab, ab.extras_de_estado(int(a.estado)))
+			# ORDEN DE ATAQUE (Señalar el hueco): al señalado se le quita el sigilo.
+			if al_enemigo and ab != null and int(a.estado) == StatusEffects.Id.HUECO_SENALADO:
 				if ab.marca_orden:
-					d.set_meta(&"marca_orden", true)
-					for sg in [StatusEffects.Id.SIGILO, StatusEffects.Id.EN_SOMBRAS]:
+					for sg in [StatusEffects.Id.SIGILO, StatusEffects.Id.VELO_HUMO, StatusEffects.Id.EN_SOMBRAS]:
 						if d.has_status(sg):
 							d.quitar_estado(sg)
 							out.append("%s queda a la vista" % d.nombre)
-			# SIN PODER CURARSE / PRESA FACIL (Corte de tendones)
-			if al_enemigo and ab != null and int(a.estado) == StatusEffects.Id.HERIDA_PROFUNDA and ab.herida_cura_duele > 0.0:
-				d.set_meta(&"cura_duele", ab.herida_cura_duele)
-			if al_enemigo and ab != null and int(a.estado) == StatusEffects.Id.LENTO and ab.presa_facil > 0.0:
+			# PRESA FACIL (Corte de tendones): los Desjarretados de ESTE corte se cuentan juntos (Instance.vinculo).
+			if al_enemigo and ab != null and int(a.estado) == StatusEffects.Id.DESJARRETADO and ab.presa_facil > 0.0:
 				if not _presas.has(d):
 					_presas.append(d)
-				d.set_meta(&"presa_facil", [_presas, ab.presa_facil])
-			# (25/11) TEMBLOR (Punzada): su Debil le baja tambien el critico (en SU copia del estado, como el Oportunista).
-			if al_enemigo and ab != null and ab.debil_quita_critico > 0.0 and int(a.estado) == StatusEffects.Id.DEBIL:
-				var inst = d.get_status(StatusEffects.Id.DEBIL)
+				var inst_p = d.get_status(StatusEffects.Id.DESJARRETADO)
+				if inst_p != null:
+					inst_p.vinculo = _presas
+			# (25/11) TEMBLOR (Punzada): su Nervio tocado le baja tambien el critico (en SU copia del estado, como el Oportunista).
+			if al_enemigo and ab != null and ab.debil_quita_critico > 0.0 and int(a.estado) == StatusEffects.Id.NERVIO_TOCADO:
+				var inst = d.get_status(StatusEffects.Id.NERVIO_TOCADO)
 				if inst != null:
 					var dd: Dictionary = (inst.d as Dictionary).duplicate()
 					dd["crit_flat"] = -ab.debil_quita_critico
@@ -1843,8 +2150,9 @@ func _tirar_efectos_habilidad(ab: AbilityData, objetivo: Combatant, fue_critico:
 				out.append("·" + nom)
 			elif not (d == _pantalla._player and ab != null and nom == ab.nombre):
 				out.append("%s recibe %s" % [d.nombre, nom])
-	# (25/11) CLAVADO (Punzada): si queda Lento, una tirada de Enraizado 1 turno (con su escala, como los demas estados).
-	if filtro != "self" and ab != null and ab.enraiza_si_lento > 0.0 and objetivo != null and objetivo.is_alive() 			and objetivo.has_status(StatusEffects.Id.LENTO) and not objetivo.es_inmune(StatusEffects.Id.ENRAIZADO) 			and randf() < StatusEffects.prob_final(ab.enraiza_si_lento * escala_prob, _pantalla._player, objetivo,
+	# (25/11) CLAVADO / CLAVARLO: si queda con el estado de la habilidad (Nervio tocado, Desjarretado), una tirada de Enraizado 1
+	# turno (con su escala, como los demas estados).
+	if filtro != "self" and ab != null and ab.enraiza_si_lento > 0.0 and objetivo != null and objetivo.is_alive() 			and not ab.efectos.is_empty() and ab.efectos[0] != null and objetivo.has_status(int(ab.efectos[0].estado)) and not objetivo.es_inmune(StatusEffects.Id.ENRAIZADO) 			and randf() < StatusEffects.prob_final(ab.enraiza_si_lento * escala_prob, _pantalla._player, objetivo,
 				StatusEffects.Id.ENRAIZADO):
 		objetivo.apply_status(StatusEffects.Id.ENRAIZADO, 1)
 		out.append("·" + str(StatusEffects.def(StatusEffects.Id.ENRAIZADO).get("nombre", "?")))

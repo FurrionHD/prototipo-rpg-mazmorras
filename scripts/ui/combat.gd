@@ -1120,6 +1120,19 @@ func _mult_pasivas(atacante: Combatant, defensor: Combatant) -> float:
 	# EMBOSCADA (la araña): a quien esta pegado en su telaraña.
 	if atacante.emboscada_mult != 1.0 and defensor.has_status(StatusEffects.Id.PEGAJOSO):
 		m *= atacante.emboscada_mult
+	# (27/11, espada larga) ABRIR PASO (Guardia vencida) y
+	# ¡AHORA! (Guardia rota): los compañeros del que puso el estado le pegan mas.
+	var bv = defensor.get_status(StatusEffects.Id.GUARDIA_VENCIDA)
+	if bv != null:
+		var mejor_ap: float = 0.0
+		for a in bv.autores:
+			if a["c"] != atacante:
+				mejor_ap = maxf(mejor_ap, float((a["ex"] as Dictionary).get("abre_paso", 0.0)))
+		m *= 1.0 + mejor_ap
+	if defensor.has_meta(&"ahora") and defensor.has_status(StatusEffects.Id.ATURDIDO):
+		var ah: Array = defensor.get_meta(&"ahora")
+		if ah.size() == 2 and ah[0] != atacante:
+			m *= 1.0 + float(ah[1])
 	# REY DE LA CAMADA: las de su familia pegan mas mientras el viva.
 	m *= _mult_camada(atacante)
 	# RABIA DEL GUARDIAN (el Minotauro): en rabia pega mas.
@@ -1224,13 +1237,17 @@ func escudo_carne(obj: Combatant, dmg: float, quien: Combatant, estilo: int) -> 
 # (26/11, espada corta) CAZA (Señalar el hueco): cae el marcado (lo tumbe quien lo tumbe) y la habilidad de quien le marco
 # vuelve a estar lista.
 func _caza_del_marcado(muerto: Combatant) -> void:
-	if muerto == null or not muerto.has_meta(&"marca_caza") or not muerto.has_status(StatusEffects.Id.MARCA):
+	if muerto == null:
 		return
-	var mc: Array = muerto.get_meta(&"marca_caza")
-	if mc.size() != 2 or not (mc[0] is Combatant) or not (mc[0] as Combatant).is_alive():
+	var h = muerto.get_status(StatusEffects.Id.HUECO_SENALADO)
+	if h == null:
 		return
-	(mc[0] as Combatant).ability_cooldowns.erase(mc[1])
-	_log_extra("%s puede volver a señalar: %s está lista" % [(mc[0] as Combatant).nombre, (mc[1] as AbilityData).nombre])
+	for a in h.autores:   # (26/11) cada autor con Caza, la suya
+		if not bool((a["ex"] as Dictionary).get("caza", false)) or not (a["c"] is Combatant) \
+				or not (a["c"] as Combatant).is_alive() or not (a["ab"] is AbilityData):
+			continue
+		(a["c"] as Combatant).ability_cooldowns.erase(a["ab"])
+		_log_extra("%s puede volver a señalar: %s está lista" % [(a["c"] as Combatant).nombre, (a["ab"] as AbilityData).nombre])
 
 
 func _furia_rey(muerto: Combatant) -> void:
@@ -1317,12 +1334,16 @@ func _aplicar_pasivas(result: Dictionary, atacante: Combatant, defensor: Combata
 		result["evaded"] = true
 		_log_extra("%s está en el aire: no le llega" % _etq(defensor))
 		return
-	# (26/11, espada corta) A POR EL: al marcado con el nodo, el compañero que le pega recupera energia.
-	if defensor != null and atacante != null and defensor.has_meta(&"marca_energia") \
-			and defensor.has_status(StatusEffects.Id.MARCA) and _aliados.has(atacante):
-		var me: Array = defensor.get_meta(&"marca_energia")
-		if me.size() == 2 and me[0] != atacante:
-			atacante.regen_energy(float(me[1]) * atacante.max_energy)
+	# (26/11, espada corta) A POR EL: al del Hueco señalado con el nodo, el compañero que le pega recupera energia.
+	if defensor != null and atacante != null and _aliados.has(atacante):
+		var h = defensor.get_status(StatusEffects.Id.HUECO_SENALADO)
+		if h != null:   # (26/11) la de cada autor con A por el, a SUS compañeros (no a el mismo); la mas alta
+			var mejor_e: float = 0.0
+			for a in h.autores:
+				if a["c"] != atacante:
+					mejor_e = maxf(mejor_e, float((a["ex"] as Dictionary).get("energia", 0.0)))
+			if mejor_e > 0.0:
+				atacante.regen_energy(mejor_e * atacante.max_energy)
 	var m: float = _mult_pasivas(atacante, defensor)
 	if m == 1.0:
 		return
@@ -1348,6 +1369,21 @@ func _apuntar_dano(objetivo: Combatant, dmg: float, quien: Combatant, mult_amena
 	Game.contar_dano_infligido(dmg, pj)
 	if pj != null and objetivo != null:
 		_ultimo_en_golpear[objetivo] = pj
+	# (30/11, el jefe: "como en HSR, sobre el daño que has hecho un porcentaje fijo que no se vea afectado por la defensa")
+	# LIDERAZGO / BANDERA (Voz de mando): tras cada golpe de quien la lleva, ese % del daño que ha hecho entra aparte como DAÑO
+	# VERDADERO: no lo toca nada (ni defensa, ni bloqueo, ni multiplicadores). Aqui pasan todos los golpes de los tuyos.
+	if not _en_verdadero and quien != null and objetivo != null and dmg > 0.0 and _enemies.has(objetivo) and objetivo.is_alive():
+		var voz_v = quien.get_status(StatusEffects.Id.VOZ_MANDO)
+		if voz_v != null and float(voz_v.extra("lider")) > 0.0:
+			var verdadero: float = dmg * float(voz_v.extra("lider"))
+			_en_verdadero = true
+			objetivo.take_damage(verdadero)
+			_log_extra("%s: +%d de daño verdadero (Liderazgo)" % [_etq(objetivo), roundi(verdadero)])
+			_apuntar_dano(objetivo, verdadero, quien)
+			_en_verdadero = false
+
+
+var _en_verdadero: bool = false   # (30/11) el daño verdadero del Liderazgo no genera otro
 
 
 # LOS DIBUJOS DE LAS CRIAS, YA (09/10, "parece que se laguea un poco"): cargar los de un tipo de slime por primera vez
@@ -2131,12 +2167,12 @@ func _process(delta: float) -> void:
 # ¿Esta habilidad se retrasa? Todas menos las preparaciones (Cargar, Untar: no gastan el turno). Tambien en la pantalla
 # de siempre (06/10: "ya solo deberia existir el tactico"; la de fila queda de reserva donde no cabe la arena).
 func retrasa(ab: AbilityData) -> bool:
-	return ab != null and not ab.es_preparacion()
+	return ab != null and not ab.es_preparacion() and not ab.sale_directa()
 
 
-# ¿Y este conjuro? Todos (una vez, al decir la primera frase).
+# ¿Y este conjuro? Todos (una vez, al decir la primera frase), menos las imbuiciones y los de buff (SpellData.sale_directa).
 func retrasa_hechizo(spell: SpellData) -> bool:
-	return spell != null
+	return spell != null and not spell.sale_directa()
 
 
 # EL RETRASO DE LA MAGIA: tras decir la primera frase, media barra mas hasta la siguiente.
@@ -2190,6 +2226,7 @@ func _begin_player_turn() -> void:
 		_player.guardia_turnos_quedan -= 1
 		_player_defending = true
 	_player.escudo_contra_extra = 0.0
+	_player.bloqueo_extra = 0.0   # (27/11) Pared / Guardia solida: hasta su turno
 	_player.salir_de_guardia() # la postura de contraataque tambien dura hasta tu proxima accion
 	_player.tick_cooldowns()   # habilidades (KAN-57): baja 1 turno los cooldowns activos
 	# Provocacion (escudo): dura N turnos SUYOS. Baja 1 al empezar su turno (entre medias, los
@@ -2824,6 +2861,17 @@ func _golpe_basico(obj: Combatant, escala: float, nota: String, principal: bool,
 	var result := StatsMath.resolve_attack(_player, obj, def_e, -1.0, 0.0, arbol_basico.penetra(_player))
 	escala *= _player.mult_arbol_basico * mult_antes * arbol_basico.mult_despues(_player, result) \
 		* (1.0 + _player.sigilo("golpe"))   # (24/11) Salir de las sombras (Desaparecer): pegando oculto
+	# (27/11, espada larga) EL BASICO DESDE EL BUEY: el Tajo del buey, x1,5, y la postura se gasta.
+	var buey_b = _player.get_status(StatusEffects.Id.GUARDIA_BUEY)
+	if buey_b != null:
+		escala *= BUEY_BASICO
+		_log_extra("%s baja la hoja desde el buey: Tajo del buey" % _player.nombre)
+		if buey_b.gastar_uso():
+			_player.quitar_estado(StatusEffects.Id.GUARDIA_BUEY)
+	# (27/11, espada larga) INERCIA (Corte en cruz): lo guardado para el siguiente ataque, y se gasta.
+	if _player.extra_siguiente > 0.0:
+		escala *= 1.0 + _player.extra_siguiente
+		_player.extra_siguiente = 0.0
 	if escala != 1.0:
 		result.damage = float(result.damage) * escala
 		if result.has("dmg_imbue"):
@@ -3335,6 +3383,7 @@ func _tras_accion_jugador(obj: Combatant) -> void:
 # CORTAFUEGOS: un golpe de seguimiento NO dispara mas seguimientos. Sin la bandera, dos personajes
 # con Escolta se rebotarian el uno al otro hasta colgar el juego.
 var _en_seguimiento: bool = false
+const BUEY_BASICO := 1.5   # (27/11) el basico desde la Guardia del buey
 # Los que ha tocado un rebote del set Hilo conductor en esta accion (CombatEfectos._rebote_hilo): se rematan con los demas.
 var _caidos_de_rebote: Array = []
 

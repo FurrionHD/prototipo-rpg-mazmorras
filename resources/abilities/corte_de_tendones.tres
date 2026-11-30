@@ -6,14 +6,8 @@
 
 [sub_resource type="Resource" id="SA_0"]
 script = ExtResource("2")
-estado = 3
+estado = 82
 prob = 0.8
-turns = 3
-
-[sub_resource type="Resource" id="SA_1"]
-script = ExtResource("2")
-estado = 16
-prob = 0.7
 turns = 3
 
 [sub_resource type="Resource" id="NM_cor_barrido_bajo"]
@@ -74,7 +68,7 @@ excluye = Array[StringName]([&"desangrar_t"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"extra_si_estado": ["set", 3], "extra_si_estado_mult": ["set", 0.3], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"extra_si_estado": ["set", 82], "extra_si_estado_mult": ["set", 0.3], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_cor_desangrar_t"]
 script = ExtResource("nodo_mejora")
@@ -98,7 +92,7 @@ excluye = Array[StringName]([&"presa_facil", &"retroceso_t"])
 nivel_min = 4
 dominio = 900
 oro = 160000
-cambios = {"retrasa_si_estado": ["set", 3], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"retrasa_si_estado": ["set", 82], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_cor_presa_facil"]
 script = ExtResource("nodo_mejora")
@@ -288,6 +282,6 @@ forma_apertura = 150.0
 suelo_roto = 18
 redirige_al_morir = true
 descripcion = "No busca el pecho: busca lo que lo sostiene y lo que lo repara. Después de esto se mueve peor y se recompone aún peor."
-efectos = [SubResource("SA_0"), SubResource("SA_1")]
+efectos = [SubResource("SA_0")]
 ; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
 arbol = [SubResource("NM_cor_barrido_bajo"), SubResource("NM_cor_brazo_largo_t"), SubResource("NM_cor_asegurar_corte"), SubResource("NM_cor_sin_curarse"), SubResource("NM_cor_al_que_cojea"), SubResource("NM_cor_desangrar_t"), SubResource("NM_cor_arrodillar"), SubResource("NM_cor_presa_facil"), SubResource("NM_cor_retroceso_t"), SubResource("NM_cor_clavarlo"), SubResource("NM_cor_linea_6"), SubResource("NM_cor_linea_7"), SubResource("NM_cor_linea_8"), SubResource("NM_cor_linea_9"), SubResource("NM_cor_linea_10"), SubResource("NM_cor_linea_11"), SubResource("NM_cor_linea_12"), SubResource("NM_cor_linea_13"), SubResource("NM_cor_linea_14"), SubResource("NM_cor_linea_15"), SubResource("NM_cor_linea_16")]

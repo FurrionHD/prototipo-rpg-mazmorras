@@ -255,26 +255,26 @@ static func max_mp_jugador(ab: Abilities, base_mp: float) -> float:
 const ESCUDO_DEF_A_ATAQUE := 0.7
 
 
-# (26/11, espada corta) LOS CRITICOS DE MAS por lo que lleva puesto el defensor: OJO DE DUELISTA (quien le marco, contra su
-# marcado) y PRESA FACIL (todos contra los Lentos de un Corte de tendones con el nodo, por cada uno de ellos que siga Lento).
+# (26/11, espada corta) LOS CRITICOS DE MAS por lo que lleva puesto el defensor: OJO DE DUELISTA (quien le señalo, contra su
+# Hueco señalado) y PRESA FACIL (todos contra los Desjarretados de un Corte de tendones con el nodo, por cada uno de ellos que
+# siga Desjarretado).
 static func critico_espada(attacker: Combatant, defender: Combatant) -> float:
 	var extra: float = 0.0
-	if defender.has_meta(&"marca_ojo") and defender.has_status(StatusEffects.Id.MARCA):
-		var mo: Array = defender.get_meta(&"marca_ojo")
-		if mo.size() == 2 and mo[0] == attacker:
-			extra += float(mo[1])
-	if defender.has_meta(&"presa_facil") and defender.has_status(StatusEffects.Id.LENTO):
-		var pf: Array = defender.get_meta(&"presa_facil")
-		if pf.size() == 2:
-			var n: int = (pf[0] as Array).filter(func(c): return is_instance_valid(c) and (c as Combatant).is_alive() \
-				and (c as Combatant).has_status(StatusEffects.Id.LENTO)).size()
-			extra += minf(AbilityData.PRESA_TOPE, float(pf[1]) * float(n))
+	var hueco = defender.get_status(StatusEffects.Id.HUECO_SENALADO)
+	if hueco != null:
+		extra += float(hueco.de_autor(attacker, "ojo"))   # (26/11) cada autor, su Ojo
+	var desj = defender.get_status(StatusEffects.Id.DESJARRETADO)
+	if desj != null and float(desj.extra("presa")) > 0.0 and desj.vinculo is Array:
+		var n: int = (desj.vinculo as Array).filter(func(c): return is_instance_valid(c) and (c as Combatant).is_alive() \
+			and (c as Combatant).has_status(StatusEffects.Id.DESJARRETADO)).size()
+		extra += minf(AbilityData.PRESA_TOPE, float(desj.extra("presa")) * float(n))
 	return extra
 
 
 # ORDEN DE ATAQUE: al marcado con el nodo no le valen las capas de esquiva.
 static func capas_validas(defender: Combatant) -> Array:
-	if defender.has_meta(&"marca_orden") and defender.has_status(StatusEffects.Id.MARCA):
+	var hueco = defender.get_status(StatusEffects.Id.HUECO_SENALADO)
+	if hueco != null and bool(hueco.extra("orden", false)):
 		return []
 	return defender.capas_esquiva()
 
@@ -600,6 +600,10 @@ static func resolve_attack(attacker: Combatant, defender: Combatant,
 	# La PENETRACION del arma (ligeras) come una parte de la defensa del CUERPO, no la del escudo con
 	# el que te paran. Un escudazo (atk_override) no pega con el arma, asi que no la lleva.
 	# 'penetra_extra' = la que pone la habilidad encima (AbilityData.penetracion_extra).
+	# (27/11, espada larga) ¡POR LOS HUECOS! (Voz de mando): con la Voz, ignoran un poco mas.
+	var voz = attacker.get_status(StatusEffects.Id.VOZ_MANDO)
+	if voz != null:
+		penetra_extra += float(voz.extra("voz_penetra"))
 	var penetra := clampf(attacker.penetracion + penetra_extra, 0.0, 1.0) if atk_override < 0.0 else 0.0
 	# (23/11) ROMPEARMADURA (arbol del basico del hacha): las cargas que lleva le quitan defensa contra TODOS.
 	var rompe: float = clampf(float(defender.rompe_armadura_n) * defender.rompe_armadura_valor, 0.0, 0.9)
@@ -641,7 +645,7 @@ static func resolve_attack(attacker: Combatant, defender: Combatant,
 
 	# 4) Defensa activa: reduce el daño segun el bloqueo del loadout del defensor.
 	if defending:
-		var f_bloqueo := clampf(1.0 - defender.defend_block - cubierto, DEFEND_TAKEN_MIN, DEFEND_TAKEN_MAX)
+		var f_bloqueo := clampf(1.0 - defender.defend_block - defender.bloqueo_extra - cubierto, DEFEND_TAKEN_MIN, DEFEND_TAKEN_MAX)
 		dmg *= f_bloqueo
 		mitig *= f_bloqueo
 
