@@ -239,9 +239,9 @@ static func eficacia_de_arma(rareza: int, mejoras: Dictionary) -> float:
 # Combatant.es_inmune(), que es la via explicita y deliberada.
 const RESISTENCIA_CAP := 1.0
 # ESCUDOS. El Refuerzo es la unica via para subir el bloqueo (ni el tier ni la rareza lo tocan:
-# ver shield_mods). No tiene tope propio: el dim_sum asintota en STEP/(1-DECAY) = +0.25, asi que
-# el bloqueo va de su base de tamaño (0.10/0.15/0.20) a 0.35/0.40/0.45 como mucho. Con el 0.30 de
-# base al Defender eso son 0.65/0.70/0.75, siempre por debajo del 80% de StatsMath.DEFEND_TAKEN_MIN.
+# ver shield_mods). No tiene tope propio: el dim_sum asintota en STEP/(1-DECAY) = +0.25, por el REFUERZO_MULT de su
+# tamaño (30/11: x0,6/x1/x1,4 = +15/+25/+35), asi que la capa del escudo va de 0.25/0.30/0.35 a 0.40/0.55/0.70. Con la
+# capa de Defender (0.20) eso son 52/64/76 % de bloqueo (StatsMath.capa).
 const REFUERZO_STEP := 0.05       # +bloqueo por punto (decreciente, sin tope: lo capa la asintota)
 # Armas MAGICAS (KAN-95). Todos PROVISIONALES -> Excel.
 const MAGIC_AMP_FLAT := 0.02      # +magic_amp por CADA mejora (primario del arma magica)
@@ -797,7 +797,7 @@ static func shield_mods(sh: ShieldData, tmult: float, rareza: int, mejoras: Dict
 		# en 0.45 (0.75 con el 0.30 de base) y nunca llega a morder el 80% global. Un tope duro
 		# ademas convertia el Refuerzo en un acantilado: subia y de golpe cada punto valia CERO.
 		# Asi cada punto SIEMPRE suma algo, cada vez menos, como en el resto del juego.
-		"bloqueo": sh.bloqueo + dim_sum(REFUERZO_STEP, _count(mejoras, REFUERZO)),
+		"bloqueo": sh.bloqueo + dim_sum(REFUERZO_STEP, _count(mejoras, REFUERZO)) * sh.refuerzo_mult(),
 		"vel_mult": sh.velocidad_mult,        # del tamaño: crudo a proposito
 		"evasion_penal": sh.evasion_penal,    # del tamaño: crudo a proposito
 		# PERSONALIDAD del tamaño (ver la cabecera de shield_data.gd). Crudos por el mismo motivo

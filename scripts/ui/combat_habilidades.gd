@@ -1092,11 +1092,12 @@ func _espada_larga_tras_usar(ab: AbilityData, p: Combatant) -> Array:
 		var vencidos: int = _tocados_hab.keys().filter(func(c): return is_instance_valid(c) and (c as Combatant).is_alive() \
 			and (c as Combatant).has_status(StatusEffects.Id.GUARDIA_VENCIDA)).size()
 		if vencidos > 0:
-			p.bloqueo_extra += ab.pared_bloqueo * float(vencidos)
+			for _v in vencidos:   # (30/11) una capa por cada Guardia vencida
+				p.bloqueo_extra = StatsMath.capa(p.bloqueo_extra, ab.pared_bloqueo)
 			out.append("%s levanta el escudo (+%d %% de bloqueo)" % [p.nombre, roundi(ab.pared_bloqueo * vencidos * 100.0)])
 	# --- GUARDIA ROTA: GUARDIA SOLIDA y CUBRIR AL DE AL LADO, en la guardia en la que te deja ---
 	if ab.guardia_bloqueo_extra > 0.0:
-		p.bloqueo_extra += ab.guardia_bloqueo_extra
+		p.bloqueo_extra = StatsMath.capa(p.bloqueo_extra, ab.guardia_bloqueo_extra)
 	if ab.cubre_al_lado:
 		var lado: Combatant = null
 		var lado_d: float = CUBRIR_LADO_RADIO

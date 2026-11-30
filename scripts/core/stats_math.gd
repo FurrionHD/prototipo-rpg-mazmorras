@@ -415,8 +415,17 @@ const EVADE_MAX_BUFF := 0.65  # tope ELEVADO cuando una HABILIDAD o BUFF sube tu
 # Defender: el daño recibido se multiplica por (1 - defend_block) del defensor,
 # donde defend_block viene del loadout (base 0.3 + escudo/arma secundaria).
 # Capamos la reduccion entre estos limites (nunca 0 daño, nunca casi todo).
-const DEFEND_TAKEN_MIN := 0.2   # como maximo bloquea el 80%
+# (30/11, el jefe) EL BLOQUEO VA POR CAPAS, como la esquiva: Defender es una capa, el escudo otra y cada extra (nodos,
+# facultades, Cerrojo, Pared...) otra; cada una para su parte de LO QUE PASA de las anteriores (ver capa()). Antes se
+# SUMABA con techo del 80 % y los extras se perdian contra el techo con el escudo grande. Ahora cada capa se nota siempre,
+# cada vez un poco menos, y el techo es solo de seguridad.
+const DEFEND_TAKEN_MIN := 0.1   # como maximo bloquea el 90% (seguridad: nunca inmune)
 const DEFEND_TAKEN_MAX := 0.9   # como minimo bloquea el 10%
+
+
+# UNA CAPA MAS de bloqueo sobre lo ya bloqueado: para 'capa' de lo que pasa. capa(0.2, 0.3) = 0.44.
+static func capa(bloqueado: float, capa_nueva: float) -> float:
+	return 1.0 - (1.0 - clampf(bloqueado, 0.0, 1.0)) * (1.0 - clampf(capa_nueva, 0.0, 1.0))
 # Defender REDUCE los criticos en tu contra, pero NO los anula. Antes los ponia a cero, y una
 # inmunidad absoluta es siempre demasiado: Defender apagaba de golpe la mecanica entera del
 # critico -- ni la afinidad del arma del bicho ni su Destreza contaban para nada ese turno, y las
@@ -645,7 +654,7 @@ static func resolve_attack(attacker: Combatant, defender: Combatant,
 
 	# 4) Defensa activa: reduce el daño segun el bloqueo del loadout del defensor.
 	if defending:
-		var f_bloqueo := clampf(1.0 - defender.defend_block - defender.bloqueo_extra - cubierto, DEFEND_TAKEN_MIN, DEFEND_TAKEN_MAX)
+		var f_bloqueo := clampf((1.0 - defender.defend_block) * (1.0 - defender.bloqueo_extra) * (1.0 - cubierto), DEFEND_TAKEN_MIN, DEFEND_TAKEN_MAX)
 		dmg *= f_bloqueo
 		mitig *= f_bloqueo
 
@@ -780,7 +789,7 @@ static func resolve_magico_enemigo(attacker: Combatant, defender: Combatant, pue
 	# EL BLOQUEO, UNA PARTE contra la magia (17/11, su decision): defender a un mago sirve, pero menos que a un guerrero,
 	# y la torre (la que mas bloquea) es la que menos para la magia (Combatant.defend_bloqueo_magia).
 	if defending:
-		var f_bloqueo := clampf(1.0 - (defender.defend_block + cubierto) * defender.defend_bloqueo_magia, DEFEND_TAKEN_MIN, DEFEND_TAKEN_MAX)
+		var f_bloqueo := clampf(1.0 - capa(defender.defend_block, cubierto) * defender.defend_bloqueo_magia, DEFEND_TAKEN_MIN, DEFEND_TAKEN_MAX)
 		dmg *= f_bloqueo
 		mitig *= f_bloqueo
 	var mult_elem := Elementos.mult_recibido(attacker.elemento_ataque, defender)

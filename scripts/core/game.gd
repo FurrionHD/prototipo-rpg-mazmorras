@@ -6794,7 +6794,7 @@ const OFF_HAND_SPEED_WEIGHT := 0.35 # cuanto de la velocidad "extra" de la secun
 # mejorado en las dos manos.
 const OFF_HAND_RAPIDEZ_PESO := 0.5
 # Bloqueo base al Defender (sin secundaria); la secundaria/escudo suma encima.
-const DEFEND_BLOCK_BASE := 0.30
+const DEFEND_BLOCK_BASE := 0.20   # (30/11) la CAPA de Defender (antes 0.30 sumado): ver StatsMath.capa
 
 # --- TIER de equipo: multiplicador del RAW (sin duplicar .tres) ---
 # Mejorar la MISMA arma/armadura = subir su tier. GEOMETRICO: tier^(t-1). Solo
@@ -9541,7 +9541,7 @@ func loadout_mods(pj: PersonajeData = null) -> Dictionary:
 	var off_rapidez: float = 1.0
 	if main.dos_manos:
 		# Arma grande a dos manos: sin secundaria, pero bloquea decente por su tamaño.
-		m["defend_block"] += float(main_wm["bloqueo"])
+		m["defend_block"] = StatsMath.capa(float(m["defend_block"]), float(main_wm["bloqueo"]))
 	elif p.equipped_off is ShieldData:
 		var sh: ShieldData = p.equipped_off
 		# Por Upgrades, como las otras dos ramas: aqui se leian los campos crudos del .tres y por
@@ -9549,7 +9549,7 @@ func loadout_mods(pj: PersonajeData = null) -> Dictionary:
 		var sh_m := Upgrades.shield_mods(sh, tier_mult(equip_tier("off", p)),
 			equip_rareza("off", p), equip_mejoras("off", p))
 		m["velocidad_mult"] *= float(sh_m["vel_mult"])   # el escudo te frena algo
-		m["defend_block"] += float(sh_m["bloqueo"])      # pero bloquea mucho
+		m["defend_block"] = StatsMath.capa(float(m["defend_block"]), float(sh_m["bloqueo"]))   # pero bloquea mucho (su capa)
 		m["evasion_penal"] += float(sh_m["evasion_penal"])
 		m["defend_defense"] = float(sh_m["def"])         # lo que de verdad distingue a un escudo
 		m["defend_mdef"] = float(sh_m["mdef"])           # y lo que para de la magia (17/11)
@@ -9590,7 +9590,7 @@ func loadout_mods(pj: PersonajeData = null) -> Dictionary:
 		off_rapidez = 1.0 + (float(off_wm["vel_mult"]) - 1.0) * OFF_HAND_RAPIDEZ_PESO
 		# La eficacia del dual = la MEJOR de las dos manos (ver la nota de arriba).
 		m["eficacia"] = maxf(float(m["eficacia"]), float(off_wm.get("eficacia", 0.0)))
-		m["defend_block"] += float(off_wm["bloqueo"])   # bloqueo mediocre con arma
+		m["defend_block"] = StatsMath.capa(float(m["defend_block"]), float(off_wm["bloqueo"]))   # bloqueo mediocre con arma
 		# Dual: la secundaria es la 2ª mano -> se alterna con la principal golpe a
 		# golpe. Cada arma conserva su MV/crit/aturdir propios (no se promedian).
 		(m["hands"] as Array).append(_hand_from(off, "off", p))

@@ -8839,11 +8839,11 @@ f4855 Slime de fuego hp=43.737 mp=20.891 en=0.000
 f4855 Slime de fuego hp=0.000 mp=20.891 en=0.000
 f4856 Slime de fuego hp=43.737 mp=20.891 en=0.000
 f4856 Slime de fuego hp=0.000 mp=20.891 en=0.000
-f4857 LOG … 2,77 de daño en total: Daniel (1,05), Agirato ochinan (0,69), Catalardio (0,71), Dasui (0,31)  🛡️ Daniel aguanta en guardia (menos daño).  Causa Vulnerable ×2, Débil ×2.
+f4857 LOG … 3,15 de daño en total: Daniel (1,44), Agirato ochinan (0,69), Catalardio (0,71), Dasui (0,31)  🛡️ Daniel aguanta en guardia (menos daño).  Causa Vulnerable ×2, Débil ×2.
 f4857 Agirato ochinan hp=197.306 mp=36.500 en=177.425
 f4857 Catalardio hp=194.386 mp=24.620 en=181.275
 f4857 Dasui hp=199.028 mp=20.000 en=151.300
-f4857 Daniel hp=352.547 mp=20.000 en=107.025
+f4857 Daniel hp=352.166 mp=20.000 en=107.025
 f4857 Slime de fuego hp=43.737 mp=20.891 en=0.000
 f4857 Slime de fuego hp=0.000 mp=20.891 en=0.000
 f4858 Slime de fuego hp=43.737 mp=20.891 en=0.000
@@ -9079,7 +9079,7 @@ f4971 Slime de fuego hp=0.000 mp=20.891 en=0.000
 f4972 Slime de fuego hp=43.737 mp=20.891 en=0.000
 f4972 Slime de fuego hp=0.000 mp=20.891 en=0.000
 f4973 LOG A Daniel se le acaba Quemadura.
-f4973 Daniel hp=350.136 mp=20.000 en=107.025
+f4973 Daniel hp=349.755 mp=20.000 en=107.025
 f4973 Slime de fuego hp=43.737 mp=20.891 en=0.000
 f4973 Slime de fuego hp=0.000 mp=20.891 en=0.000
 f4974 Slime de fuego hp=43.737 mp=20.891 en=0.000
@@ -9088,7 +9088,7 @@ f4975 Slime de fuego hp=43.737 mp=20.891 en=0.000
 f4975 Slime de fuego hp=0.000 mp=20.891 en=0.000
 f4975 PULSA Atacar
 f4976 LOG ¡Crítico! Daniel golpea con Maza pequeña e inflige 7,81 de daño. 💥
-f4976 Daniel hp=350.136 mp=20.000 en=142.025
+f4976 Daniel hp=349.755 mp=20.000 en=142.025
 f4976 Rey Slime hp=308.908 mp=21.188 en=0.000
 f4976 Slime de fuego hp=43.737 mp=20.891 en=0.000
 f4976 Slime de fuego hp=0.000 mp=20.891 en=0.000
@@ -9481,7 +9481,7 @@ f5163 Slime de fuego hp=43.737 mp=20.891 en=0.000
 f5163 Slime de fuego hp=0.000 mp=20.891 en=0.000
 f5163 PULSA Atacar
 f5164 LOG ¡Crítico! Daniel golpea con Maza pequeña e inflige 7 de daño. 💥
-f5164 Daniel hp=350.136 mp=20.000 en=177.025
+f5164 Daniel hp=349.755 mp=20.000 en=177.025
 f5164 Rey Slime hp=303.308 mp=21.188 en=0.000
 f5164 Slime de fuego hp=43.737 mp=20.891 en=0.000
 f5164 Slime de fuego hp=0.000 mp=20.891 en=0.000
@@ -10090,7 +10090,7 @@ f5458 Slime de fuego hp=0.000 mp=20.891 en=0.000
 f5459 Slime de fuego hp=36.095 mp=20.891 en=0.000
 f5459 Slime de fuego hp=0.000 mp=20.891 en=0.000
 f5460 LOG A Daniel se le acaba Guardia de carne.
-f5460 Daniel hp=175.068 mp=20.000 en=177.025
+f5460 Daniel hp=174.878 mp=20.000 en=177.025
 f5460 Slime de fuego hp=36.095 mp=20.891 en=0.000
 f5460 Slime de fuego hp=0.000 mp=20.891 en=0.000
 f5461 Slime de fuego hp=36.095 mp=20.891 en=0.000
@@ -10106,7 +10106,7 @@ f5465 Slime de fuego hp=36.095 mp=20.891 en=0.000
 f5465 Slime de fuego hp=0.000 mp=20.891 en=0.000
 f5465 PULSA _ability_box: Golpe demoledor  (42 EN)
 f5466 LOG ⏳ Daniel prepara Golpe demoledor. Si queda Aturdido, se interrumpe.
-f5466 Daniel hp=175.068 mp=20.000 en=135.025
+f5466 Daniel hp=174.878 mp=20.000 en=135.025
 f5466 Slime de fuego hp=36.095 mp=20.891 en=0.000
 f5466 Slime de fuego hp=0.000 mp=20.891 en=0.000
 f5467 Slime de fuego hp=36.095 mp=20.891 en=0.000
@@ -10152,10 +10152,10 @@ f5747 PULSA Habilidad
 f5750 PULSA _ability_box: Bastonazo  (26 EN)
 f5751 LOG ⏳ Agirato ochinan prepara Bastonazo. Si queda Aturdido, se interrumpe.
 f5751 Agirato ochinan hp=196.044 mp=17.595 en=151.425
-f5757 LOG … 1,17 de daño en total: Catalardio (0,66), Dasui (0,21), Agirato ochinan (0,3), Daniel (0)  🛡️ Dasui aguanta en guardia (menos daño).  Causa Pegajoso.
+f5757 LOG … 1,21 de daño en total: Catalardio (0,66), Dasui (0,25), Agirato ochinan (0,3), Daniel (0)  🛡️ Dasui aguanta en guardia (menos daño).  Causa Pegajoso.
 f5757 Agirato ochinan hp=195.747 mp=17.595 en=151.425
 f5757 Catalardio hp=193.725 mp=24.620 en=163.275
-f5757 Dasui hp=198.814 mp=20.000 en=106.300
+f5757 Dasui hp=198.774 mp=20.000 en=106.300
 f5836 PULSA Atacar
 f5837 LOG Catalardio golpea con Martillo grande e inflige 9,65 de daño.
 f5837 Catalardio hp=193.725 mp=24.620 en=181.275
@@ -10163,7 +10163,7 @@ f5837 Rey Slime hp=130.998 mp=21.188 en=0.000
 f5888 LOG A Daniel se le acaba Vulnerable.
 f5890 PULSA Atacar
 f5891 LOG ¡Crítico! Daniel golpea con Maza pequeña e inflige 8,07 de daño. 💥
-f5891 Daniel hp=175.068 mp=20.000 en=170.025
+f5891 Daniel hp=174.878 mp=20.000 en=170.025
 f5891 Rey Slime hp=122.930 mp=21.188 en=0.000
 f5945 PULSA ⚡ ¡Soltar Bastonazo!
 f5946 LOG … 8,94 de daño.  Recupera 3,12 de maná. 🔷  Causa Lento.
@@ -10172,7 +10172,7 @@ f5946 Rey Slime hp=113.989 mp=21.188 en=0.000
 f6008 LOG A Dasui se le acaban Débil, Vulnerable.
 f6010 PULSA Defender
 f6011 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f6011 Dasui hp=198.814 mp=20.000 en=91.300
+f6011 Dasui hp=198.774 mp=20.000 en=91.300
 f6058 Agirato ochinan hp=195.747 mp=21.137 en=151.425
 f6060 PULSA Habilidad
 f6063 PULSA _ability_box: atras (apagados: Bastonazo  (26 EN)  ⏳2 [⛔ Se recarga en 2 turnos])
@@ -10182,7 +10182,7 @@ f6067 Agirato ochinan hp=195.747 mp=22.597 en=177.425
 f6067 Rey Slime hp=104.978 mp=21.188 en=0.000
 f6121 PULSA Atacar
 f6122 LOG Daniel golpea con Maza pequeña e inflige 4,78 de daño.
-f6122 Daniel hp=175.068 mp=20.000 en=181.025
+f6122 Daniel hp=174.878 mp=20.000 en=181.025
 f6122 Rey Slime hp=100.199 mp=21.188 en=0.000
 f6175 LOG Agirato ochinan esquiva el ataque de 1. Rey Slime. 💨
 f6236 PULSA Atacar
@@ -10202,10 +10202,10 @@ f6345 Agirato ochinan hp=195.747 mp=31.344 en=162.425
 f6352 PULSA Habilidad
 f6355 PULSA _ability_box: Guardia de carne  (52 EN)
 f6356 LOG Daniel usa Guardia de carne.
-f6356 Daniel hp=350.136 mp=20.000 en=129.025
+f6356 Daniel hp=349.755 mp=20.000 en=129.025
 f6430 PULSA Atacar
 f6431 LOG Dasui golpea con Mandobles e inflige 10,02 de daño.
-f6431 Dasui hp=198.814 mp=20.000 en=133.300
+f6431 Dasui hp=198.774 mp=20.000 en=133.300
 f6431 Rey Slime hp=78.507 mp=21.188 en=0.000
 f6484 PULSA Atacar
 f6485 LOG Catalardio golpea con Martillo grande e inflige 10,96 de daño.
@@ -10221,12 +10221,12 @@ f6606 LOG Agirato ochinan se bebe Poción de maná menor +2. 🔷 24 de maná: 5
 f6606 Agirato ochinan hp=195.747 mp=36.500 en=162.425
 f6617 PULSA Defender
 f6618 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f6618 Daniel hp=350.136 mp=20.000 en=114.025
+f6618 Daniel hp=349.755 mp=20.000 en=114.025
 f6635 LOG ⚡ 1. Rey Slime se prepara para Brote. ¡Prepárate! Si queda Aturdido, se interrumpe.
 f6676 PULSA Habilidad
 f6679 PULSA _ability_box: Tajo devastador  (72 EN)
 f6680 LOG ⏳ Dasui prepara Tajo devastador. Si queda Aturdido, se interrumpe.
-f6680 Dasui hp=198.814 mp=20.000 en=61.300
+f6680 Dasui hp=198.774 mp=20.000 en=61.300
 f6687 LOG A Catalardio se le acaba Pegajoso.
 f6689 PULSA Atacar
 f6690 LOG Catalardio golpea con Martillo grande e inflige 10,12 de daño.
@@ -10241,7 +10241,7 @@ f6822 LOG … 20,38 de daño.
 f6822 Rey Slime hp=27.849 mp=21.188 en=0.000
 f6879 PULSA Defender
 f6880 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f6880 Daniel hp=350.136 mp=20.000 en=99.025
+f6880 Daniel hp=349.755 mp=20.000 en=99.025
 f6922 PULSA Habilidad
 f6925 PULSA _ability_box: Golpe sísmico  (60 EN)
 f6926 LOG ⏳ Catalardio prepara Golpe sísmico. Si queda Aturdido, se interrumpe.
@@ -10404,7 +10404,7 @@ f7014 Slime hp=32.050 mp=20.363 en=0.000
 f7014 Slime hp=0.000 mp=20.363 en=0.000
 f7014 PULSA Atacar
 f7015 LOG Dasui golpea con Mandobles e inflige 9,21 de daño.
-f7015 Dasui hp=198.814 mp=20.000 en=103.300
+f7015 Dasui hp=198.774 mp=20.000 en=103.300
 f7015 Rey Slime hp=20.485 mp=21.188 en=0.000
 f7015 Slime hp=32.050 mp=20.363 en=0.000
 f7015 Slime hp=0.000 mp=20.363 en=0.000
@@ -11115,7 +11115,7 @@ f7272 Slime hp=23.188 mp=20.363 en=0.000
 f7272 Slime hp=23.021 mp=20.363 en=0.000
 f7272 Slime hp=0.000 mp=20.363 en=0.000
 f7273 LOG A Daniel se le acaba Guardia de carne.
-f7273 Daniel hp=175.068 mp=20.000 en=99.025
+f7273 Daniel hp=174.878 mp=20.000 en=99.025
 f7273 Slime hp=23.188 mp=20.363 en=0.000
 f7273 Slime hp=23.021 mp=20.363 en=0.000
 f7273 Slime hp=0.000 mp=20.363 en=0.000
@@ -11137,7 +11137,7 @@ f7278 Slime hp=23.021 mp=20.363 en=0.000
 f7278 Slime hp=0.000 mp=20.363 en=0.000
 f7278 PULSA _ability_box: Golpe demoledor  (42 EN)
 f7279 LOG ⏳ Daniel prepara Golpe demoledor. Si queda Aturdido, se interrumpe.
-f7279 Daniel hp=175.068 mp=20.000 en=57.025
+f7279 Daniel hp=174.878 mp=20.000 en=57.025
 f7279 Slime hp=23.188 mp=20.363 en=0.000
 f7279 Slime hp=23.021 mp=20.363 en=0.000
 f7279 Slime hp=0.000 mp=20.363 en=0.000
@@ -11164,7 +11164,7 @@ f7285 Slime hp=23.021 mp=20.363 en=0.000
 f7285 Slime hp=0.000 mp=20.363 en=0.000
 f7285 PULSA Atacar
 f7286 LOG Dasui golpea con Mandobles e inflige 10,75 de daño.
-f7286 Dasui hp=198.814 mp=20.000 en=145.300
+f7286 Dasui hp=198.774 mp=20.000 en=145.300
 f7286 Rey Slime hp=0.000 mp=21.188 en=0.000
 f7286 Slime hp=23.188 mp=20.363 en=0.000
 f7286 Slime hp=23.021 mp=20.363 en=0.000
@@ -11851,7 +11851,7 @@ f7510 Slime hp=0.088 mp=20.363 en=0.000
 f7510 Slime hp=19.070 mp=20.363 en=0.000
 f7510 Slime hp=0.000 mp=20.363 en=0.000
 f7511 LOG 2. Slime ataca a Daniel y le inflige 0,35 de daño.  Causa Pegajoso a Daniel.
-f7511 Daniel hp=174.717 mp=20.000 en=57.025
+f7511 Daniel hp=174.527 mp=20.000 en=57.025
 f7511 Slime hp=0.088 mp=20.363 en=0.000
 f7511 Slime hp=19.070 mp=20.363 en=0.000
 f7511 Slime hp=0.000 mp=20.363 en=0.000
@@ -12009,7 +12009,7 @@ f7562 Slime hp=0.088 mp=20.363 en=0.000
 f7562 Slime hp=19.070 mp=20.363 en=0.000
 f7562 Slime hp=0.000 mp=20.363 en=0.000
 f7563 LOG 3. Slime ataca a Daniel y le inflige 0,36 de daño.
-f7563 Daniel hp=174.361 mp=20.000 en=57.025
+f7563 Daniel hp=174.170 mp=20.000 en=57.025
 f7563 Slime hp=0.088 mp=20.363 en=0.000
 f7563 Slime hp=19.070 mp=20.363 en=0.000
 f7563 Slime hp=0.000 mp=20.363 en=0.000
@@ -12197,7 +12197,7 @@ f7623 Slime hp=19.070 mp=20.363 en=0.000
 f7623 Slime hp=0.000 mp=20.363 en=0.000
 f7623 PULSA Atacar
 f7624 LOG Dasui golpea con Mandobles e inflige 11,78 de daño.
-f7624 Dasui hp=198.814 mp=20.000 en=181.300
+f7624 Dasui hp=198.774 mp=20.000 en=181.300
 f7624 Slime hp=19.070 mp=20.363 en=0.000
 f7624 Slime hp=0.000 mp=20.363 en=0.000
 f7625 Slime hp=19.070 mp=20.363 en=0.000
@@ -12467,7 +12467,7 @@ f7755 Slime hp=6.056 mp=20.363 en=0.000
 f7755 Slime hp=0.000 mp=20.363 en=0.000
 f7755 PULSA Atacar
 f7756 LOG Daniel golpea con Maza pequeña e inflige 5,9 de daño.
-f7756 Daniel hp=174.361 mp=20.000 en=92.025
+f7756 Daniel hp=174.170 mp=20.000 en=92.025
 f7756 Slime hp=0.151 mp=20.363 en=0.000
 f7756 Slime hp=0.000 mp=20.363 en=0.000
 f7757 Slime hp=0.151 mp=20.363 en=0.000
@@ -12665,7 +12665,7 @@ f7851 Slime hp=0.151 mp=20.363 en=0.000
 f7851 Slime hp=0.000 mp=20.363 en=0.000
 f7851 PULSA Defender
 f7852 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f7852 Dasui hp=198.814 mp=20.000 en=166.300
+f7852 Dasui hp=198.774 mp=20.000 en=166.300
 f7852 Slime hp=0.151 mp=20.363 en=0.000
 f7852 Slime hp=0.000 mp=20.363 en=0.000
 f7853 Slime hp=0.151 mp=20.363 en=0.000

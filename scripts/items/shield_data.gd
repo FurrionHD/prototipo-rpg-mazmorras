@@ -44,6 +44,9 @@ const DEF_MAGICA_FRAC := [0.4, 1.0, 0.3]
 # (y 35,75 / 38,5 / 30 % con todo), asi que el orden se queda igual subas lo que subas. Sin escudo vale la mitad
 # (StatsMath.DEFEND_BLOQUEO_MAGIA).
 const BLOQUEO_MAGIA_FRAC := [0.55, 0.55, 0.4]
+# (30/11, el jefe: "que las mejoras de la forja no le den la misma cantidad de bloqueo a cada escudo") lo que rinde el
+# REFUERZO segun el tamaño: tope +15 / +25 / +35 puntos de su capa. Ver Upgrades.shield_mods.
+const REFUERZO_MULT := [0.6, 1.0, 1.4]
 
 
 func def_magica_frac() -> float:
@@ -53,6 +56,10 @@ func def_magica_frac() -> float:
 func bloqueo_magia_frac() -> float:
 	return float(BLOQUEO_MAGIA_FRAC[clampi(int(tamano), 0, BLOQUEO_MAGIA_FRAC.size() - 1)])
 
+
+func refuerzo_mult() -> float:
+	return float(REFUERZO_MULT[clampi(int(tamano), 0, REFUERZO_MULT.size() - 1)])
+
 @export var nombre: String = "Escudo pequeño"
 @export var tamano: Tamano = Tamano.PEQUENO
 
@@ -60,8 +67,8 @@ func bloqueo_magia_frac() -> float:
 # para lo que paras con el). Va por la mitigacion normal K/(K+DEF), asi que no tiene techo y se
 # puede escalar con tier/rareza/mejoras sin romper nada. Es LO QUE distingue a un escudo bueno.
 @export var defensa_base: float = 2.0
-# % que reduce al Defender. Es la marca del TAMAÑO y no la toca ni el tier ni la rareza; el
-# Refuerzo suma encima (decreciente, +0.25 como mucho). Sin tope propio: ver Upgrades.shield_mods.
+# % que reduce al Defender: SU CAPA de bloqueo (30/11: 0.25/0.30/0.35, encima de la capa de Defender). Es la marca del
+# TAMAÑO y no la toca ni el tier ni la rareza; el Refuerzo suma encima (decreciente, x REFUERZO_MULT). Ver shield_mods.
 @export var bloqueo: float = 0.10
 # Aguantar detras del escudo tambien tapa del veneno. Sube de 0.05 a 0.12: el escudero es el que
 # se come los golpes (aggro x2, x4 provocando) y era justo el que mas estados acumulaba. Ahora que

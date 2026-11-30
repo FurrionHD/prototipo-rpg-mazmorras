@@ -218,7 +218,7 @@ var velocidad_mult: float = 1.0  # multiplica la velocidad de combate (turnos)
 # comparten los combatientes de un mismo jugador, y en multi cada humano trae la suya (no la del
 # anfitrion). La aplica el bucle de ATB de combat.gd. Ver Game.overload_speed_factor().
 var overload_factor: float = 1.0
-var defend_block: float = 0.3    # reduccion al Defender (base sin secundaria)
+var defend_block: float = 0.2    # reduccion al Defender (base sin secundaria; capas: StatsMath.capa)
 var evasion_penal: float = 0.0   # baja la esquiva propia (escudos)
 # DEFENSA extra que solo cuenta el turno que eliges DEFENDER: la del escudo. No es armadura (esa
 # va en extra_defense y protege siempre): un escudo solo para lo que le pones delante. Es lo que
@@ -246,7 +246,7 @@ var descuento_hab: float = 0.0
 # (27/11, espada larga) INERCIA (Corte en cruz): tu siguiente ataque (basico o habilidad) hace este % de mas; se gasta al usarlo.
 var extra_siguiente: float = 0.0
 # (27/11) PARED (Tajo desarmante) y GUARDIA SOLIDA (Guardia rota): bloqueo de mas hasta su siguiente turno (lo quita el
-# empezar su turno, CombatPantalla). Se suma al defend_block en StatsMath.
+# empezar su turno, CombatPantalla). (30/11) Va como CAPAS encima del defend_block: sumar con StatsMath.capa.
 var bloqueo_extra: float = 0.0
 # (27/11) LECCION MARCIAL (Estocada marcial): tu siguiente uso de ESA habilidad (ruta de su ficha -> % de mas) pega mas.
 var extra_proxima_hab: Dictionary = {}
