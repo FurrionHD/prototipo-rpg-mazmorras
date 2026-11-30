@@ -667,6 +667,11 @@ EMOJI = {
     "👟": "pies_ligeros",
     "🎼": "compas",
     "🥁": "a_contratiempo",
+    # (30/11, LOS GLIFOS: tools/glifos_estados_pixel.py) los estados que compartian emoji con otro de glifo distinto (o con
+    # uno generico, 🗡 arma o 💨 viento) estrenan el suyo; su dibujo lo hornea glifos_estados_pixel.
+    "🪱": "pegado", "🌋": "encendido", "🍖": "plato_furia", "🪵": "rescoldo", "🐚": "encapullado", "📖": "guardia_leida",
+    "🐾": "al_acecho", "📎": "adherido", "🔪": "afilado", "🫂": "escolta", "🎲": "oportunista", "🪐": "orbita",
+    "🤸": "esquivo", "🪶": "elitros", "🥗": "plato_brio", "🔩": "coraza_iman", "🍲": "plato_guardia", "🌌": "noche_luna", "🦴": "debil", "📯": "decreto", "🍮": "plato_arcano", "🍵": "plato_nucleo",
 }
 
 
@@ -945,8 +950,10 @@ def comprobar():
             assert len(f) == N, "%s fila %d mide %d: '%s'" % (nombre, j, len(f), f)
             for ch in f:
                 assert ch == '.' or ch in pal, "%s fila %d: '%s' sin color" % (nombre, j, ch)
+    import glifos_estados_pixel as G   # (30/11) los estados con glifo los dibuja el
+    con_glifo = G.claves_con_glifo()
     for e, clave in EMOJI.items():
-        assert clave in vistas, "el emoji %s apunta a '%s', que no esta dibujado" % (e, clave)
+        assert clave in vistas or clave in con_glifo, "el emoji %s apunta a '%s', que no esta dibujado" % (e, clave)
 
 
 def icono(filas, pal):
@@ -1016,6 +1023,9 @@ def hornear():
     lineas.append("}")
     with open(os.path.join(RAIZ, 'scripts', 'ui', 'fuente_iconos_tabla.gd'), 'w', encoding='utf-8', newline='\n') as f:
         f.write("\n".join(lineas) + "\n")
+    # (30/11) LOS GLIFOS ENCIMA: los iconos de los estados del catalogo son ya glifo + color (tools/glifos_estados_pixel.py).
+    import glifos_estados_pixel as G
+    G.hornear_estados()
     return carpeta
 
 
