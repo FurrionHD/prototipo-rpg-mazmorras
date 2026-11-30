@@ -466,6 +466,9 @@ func _leer_args() -> void:
 			"dano_mut": StatsMath.dano_mut = Array(kv[1].split(";")).map(func(x): return float(x))
 			"mejoras": _mejoras = kv[1] == "1"
 			"receta": _receta = kv[1]
+			"receta_escudo": _receta_escudo = kv[1]
+			"refuerzo": _refuerzo = int(kv[1])
+			"piloto_escudo": _piloto_escudo = kv[1] == "1"
 			"pociones_tier": _pociones_tier = kv[1] != "0"
 			"basico_energia": _basico_energia = kv[1]
 			"mejora_energia": _mejora_energia = -1.0 if kv[1] == "basico" else float(kv[1])
@@ -590,14 +593,16 @@ func _personaje(piso: int, rol: String, en_grupo: bool, arma_g: String = "") -> 
 	p.equip_meta["main"] = {"tier": int(pr[3]), "rareza": 0, "mejoras": {mejora: int(pr[4])}, "durabilidad": 1.0, "banda": 0}
 	if rol == "tanque":
 		p.equipped_off = load("res://resources/shields/escudo_grande.tres")
-		p.equip_meta["off"] = {"tier": int(pr[3]), "rareza": 0, "mejoras": {Upgrades.DUREZA: int(pr[4])}, "durabilidad": 1.0, "banda": 0}
+		p.equip_meta["off"] = {"tier": int(pr[3]), "rareza": 0, "mejoras": {Upgrades.DUREZA: int(pr[4]), Upgrades.REFUERZO: _refuerzo},
+			"durabilidad": 1.0, "banda": 0}
 	elif rol == "guerrero" and secundaria != "":
 		var ruta_off: String = "res://resources/shields/%s.tres" % secundaria
 		if not ResourceLoader.exists(ruta_off):
 			ruta_off = "res://resources/weapons/%s.tres" % secundaria
 		p.equipped_off = load(ruta_off)
 		# (19/11) el escudo tambien se mejora (Dureza: +10 % de su defensa por mejora, como la armadura)
-		var meta_off: Dictionary = {Upgrades.DUREZA: int(pr[4])} if p.equipped_off is ShieldData else {Upgrades.AGUDEZA: int(pr[4])}
+		var meta_off: Dictionary = {Upgrades.DUREZA: int(pr[4]), Upgrades.REFUERZO: _refuerzo} if p.equipped_off is ShieldData \
+			else {Upgrades.AGUDEZA: int(pr[4])}
 		p.equip_meta["off"] = {"tier": int(pr[3]), "rareza": 0, "mejoras": meta_off, "durabilidad": 1.0, "banda": 0}
 	if perfil != "":
 		armadura[rol] = PERFILES[perfil][1]
@@ -652,6 +657,13 @@ func _personaje(piso: int, rol: String, en_grupo: bool, arma_g: String = "") -> 
 #   y lo mismo con la otra exclusiva: b_s1, b_s2, b_mix. En el nivel 5, siempre la principal otra vez (el arbol).
 # Tambien la linea de la varita y la del escudo, un paso por nivel subido.
 var _receta := "a_mix"
+# (30/11, la tanda del ESCUDO) el arbol del boton Defender: su receta (la misma forma que 'receta'; vacia = la del basico),
+# los puntos de REFUERZO de mas del escudo ('refuerzo=N', encima de su Dureza) y el PILOTO DEL ESCUDO ('piloto_escudo=1':
+# con escudo, por debajo de VIDA_DEFENDER y con alguien que le llega, Defiende en vez de atacar; nunca dos turnos seguidos).
+var _receta_escudo := ""
+var _refuerzo := 0
+var _piloto_escudo := false
+const VIDA_DEFENDER := 0.5
 var _solo_basico := false
 # (24/11) cada cuantos turnos tuyos le tocan al MUÑECO sus daños por turno (0 = nunca, lo de antes)
 var _muneco_tick := 2
@@ -676,6 +688,17 @@ func _poner_arbol_basico(p: PersonajeData, piso: int) -> void:
 		p.basico_lineas["varita"] = nivel - 1
 	if p.equipped_off is ShieldData:
 		p.basico_lineas["escudo_%d" % int((p.equipped_off as ShieldData).tamano)] = nivel - 1
+		# (30/11) EL ARBOL DEL BOTON DEFENDER: un nodo por nivel subido, repartido con su receta
+		var tipo_e: int = BasicoArbol.tipo_escudo(int((p.equipped_off as ShieldData).tamano))
+		var antes_r: String = _receta
+		if _receta_escudo != "":
+			_receta = _receta_escudo
+		var fe: Array = _facultades_receta(tipo_e, nivel - 1)
+		_receta = antes_r
+		var fde: Dictionary = {}
+		for id in fe:
+			fde[id] = mini(int(fde.get(id, 0)) + 1, BasicoArbol.RANGO_MAX)
+		p.basico_arbol[str(tipo_e)] = {"pasos": fe.size() * 3, "fac": fde, "elec": fe}
 
 
 # Lo elegido en cada nivel (una por columna del arbol), segun la receta.
@@ -2561,6 +2584,15 @@ func _decidir(yo: Combatant, obj: Combatant, rol: String) -> Dictionary:
 	var pocion = _plan_pocion(yo, rol)
 	if pocion != null:
 		return pocion
+	# (30/11) EL PILOTO DEL ESCUDO: tocado y con alguien que le llega, Defiende (nunca dos turnos seguidos).
+	if _piloto_escudo and yo.defend_defense > 0.0 and yo.current_hp / maxf(1.0, yo.max_hp) < VIDA_DEFENDER \
+			and not bool(yo.get_meta("sim_defendio", false)):
+		for e in _vivos_elegibles():
+			if tm.llega(e, yo):
+				yo.set_meta("sim_defendio", true)
+				_apuntar_accion("defiende tocado")
+				return {"que": "defender", "obj": obj}
+	yo.set_meta("sim_defendio", false)
 	match rol:
 		"tanque":
 			var fr: Array = _fragiles(yo)
