@@ -1449,10 +1449,12 @@ const EXTRAS := {
 	"buey_paciencia": "Cada golpe que encaja, su forma del buey hace un {p} más (hasta 3 veces).",
 	"buey_coste": "Su forma del buey cuesta un {p} menos de energía.",
 	"buey_salpica": "Su forma del buey hace un {p} de su daño también a los pegados a su objetivo.",
+	"detona": "Cada vez que lo atacan, venga de quien venga (una vez por turno de cada uno), recibe además un {p} del ataque de {quien}, con su defensa.",
+	"calambre": "El siguiente golpe que reciba, venga de quien venga, tiene una probabilidad base del {p} de dejarlo Aturdido 1 turno; si lo deja, se le quita el Nervio tocado.",
 	"presa": "Contra él, todos tienen {v} de probabilidad de crítico por cada Desjarretado del mismo corte que siga en pie.",
 }
 # Las que son de CADA autor (las demas, de todos, una vez).
-const EXTRAS_PERSONALES := ["ojo", "energia", "caza", "abre_paso"]
+const EXTRAS_PERSONALES := ["ojo", "energia", "caza", "abre_paso", "detona"]
 
 
 static func _frase_extra(clave: String, v, quien: String) -> String:

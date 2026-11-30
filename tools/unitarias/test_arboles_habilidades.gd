@@ -308,8 +308,8 @@ func test_punalada_numeros_cerrados() -> void:
 	var casos := [
 		[["punto_debil"], 2.88], [["herida_abierta"], 2.88],
 		[["punto_debil", "hasta_el_mango"], 4.20], [["herida_abierta", "mano_segura"], 3.696],
-		[["herida_abierta", "arteria", "asesinato"], 6.115], [["herida_abierta", "arteria", "desangrar"], 5.645],
-		[["herida_abierta", "arteria", "desangrar", "ejecucion"], 7.903],
+		[["herida_abierta", "arteria", "asesinato"], 6.115], [["herida_abierta", "arteria", "desangrar"], 5.081],
+		[["herida_abierta", "arteria", "desangrar", "ejecucion"], 7.113],   # (30/11) Desangrar aviva y pega x0,9
 		[["punto_debil", "por_la_espalda", "asesinato", "golpe_y_fuera"], 8.891],
 	]
 	for c in casos:
@@ -347,6 +347,95 @@ func test_desangrar_y_asesinato() -> void:
 	tocado.current_hp = tocado.max_hp * 0.2
 	cerca(Hab.mult_arbol_golpe(a, sano, 0, 0, 0), 1.0, 0.0001, "Asesinato: nada a uno sano")
 	cerca(Hab.mult_arbol_golpe(a, tocado, 0, 0, 0), 1.4, 0.0001, "Asesinato: +40 % a uno por debajo del 30 %")
+
+
+# CALAMBRE (30/11, Punzada al nervio; la Reverberacion de HSR): el Nervio tocado con el nodo; el siguiente golpe que encaja
+# tira a Aturdirlo 1 turno y, si entra, el Nervio tocado se gasta. Los DoT no cuentan.
+func test_calambre_nervio() -> void:
+	var yo := _bicho("Esgrimista")
+	var pun: AbilityData = load("res://resources/abilities/punzada_al_nervio.tres")
+	var ab: AbilityData = Mejoras.montar_sin_nombre(pun, (pun.arbol as Array).filter(
+		func(n): return ["nervio_brazo", "pulso_firme", "cadena_nerviosa", "calambre"].has(String(n.id)))) as AbilityData
+	cerca(ab.nervio_calambre, 0.8, 0.0001, "Calambre: base 80 %")
+	cerca(float(ab.extras_de_estado(StatusEffects.Id.NERVIO_TOCADO).get("calambre", 0.0)), 0.8, 0.0001, "va dentro del Nervio tocado")
+	var aturdidos := 0
+	var bien := true
+	for i in 30:
+		var e := _bicho("Rata %d" % i)
+		e.apply_status(StatusEffects.Id.NERVIO_TOCADO)
+		e.get_status(StatusEffects.Id.NERVIO_TOCADO).sumar_autor(yo, ab, {"calambre": 0.8})
+		e.take_damage(5.0, true)   # un tick de DoT: no cuenta
+		bien = bien and e.has_status(StatusEffects.Id.NERVIO_TOCADO) and not e.has_status(StatusEffects.Id.ATURDIDO)
+		e.take_damage(5.0)
+		var at: bool = e.has_status(StatusEffects.Id.ATURDIDO)
+		if at:
+			aturdidos += 1
+		# o aturdido y sin Nervio, o sin aturdir y con el Nervio todavia
+		bien = bien and (at != e.has_status(StatusEffects.Id.NERVIO_TOCADO))
+	cierto(bien, "Calambre: los DoT no lo disparan; si aturde, se gasta el Nervio tocado; si no, sigue")
+	cierto(aturdidos >= 15, "y aturde a la mayoria (%d de 30)" % aturdidos)
+	var sin := _bicho("Sin nodo")
+	sin.apply_status(StatusEffects.Id.NERVIO_TOCADO)
+	sin.take_damage(5.0)
+	cierto(not sin.has_status(StatusEffects.Id.ATURDIDO) and sin.has_status(StatusEffects.Id.NERVIO_TOCADO),
+		"sin el nodo, el Nervio tocado no hace nada al recibir golpes")
+
+
+# AVIVAR (30/11, la daga, idea de HSR): sus DoT le hacen YA el daño de un turno SIN gastarse, una vez por turno del autor a
+# cada uno. Desangrar (todos, y la Puñalada x0,75), Reabrir de la Rafaga (veneno y sangrado) y Veneno vivo del Filo (veneno).
+func test_avivar_dots() -> void:
+	var yo := _bicho("Picaro")
+	var e := _bicho("Rata de prueba")
+	e.apply_status(StatusEffects.Id.SANGRADO, 3, 10.0)
+	e.apply_status(StatusEffects.Id.VENENO, 4)
+	var por_turno: float = 0.0
+	var turnos_antes: Dictionary = {}
+	for st in e.statuses:
+		por_turno += st.dot_damage()
+		turnos_antes[st] = st.turns
+	var vida: float = e.current_hp
+	var hecho: float = e.avivar_dots(yo)
+	cerca(hecho, por_turno, 0.01, "avivar: el daño de UN turno de todos sus DoT")
+	cerca(e.current_hp, vida - hecho, 0.01, "y se lo quita de la vida")
+	var intactos := true
+	for st in e.statuses:
+		intactos = intactos and turnos_antes.has(st) and st.turns == turnos_antes[st]
+	cierto(intactos and e.has_status(StatusEffects.Id.SANGRADO) and e.has_status(StatusEffects.Id.VENENO),
+		"y los estados se quedan puestos con sus turnos")
+	cerca(e.avivar_dots(yo), 0.0, 0.0001, "una vez por turno del autor: la segunda, nada")
+	var otro := _bicho("Otro picaro")
+	cierto(e.avivar_dots(otro) > 0.0, "otro autor si puede (multi)")
+	yo.tick_statuses()   # empieza otro turno del autor
+	var solo_v: float = e.avivar_dots(yo, [StatusEffects.Id.VENENO])
+	var v: float = 0.0
+	for st in e.statuses:
+		if st.id() == StatusEffects.Id.VENENO:
+			v += st.dot_damage()
+	cerca(solo_v, v, 0.01, "con 'solo', solo ese estado (Veneno vivo)")
+	var e2 := _bicho("Con multiplicador")
+	e2.apply_status(StatusEffects.Id.SANGRADO, 3, 10.0)
+	cerca(e2.avivar_dots(yo, [], 1.4), 14.0, 0.01, "con la habilidad (Desangrar, Reabrir) lo avivado pega x1,4")
+	cerca(_pun(["herida_abierta", "arteria", "desangrar"]).aviva_mult, 1.4, 0.0001, "Desangrar: x1,4 al avivar")
+	cerca(_raf(["hoja_fina", "mil_cortes", "reabrir"]).aviva_mult, 1.4, 0.0001, "Reabrir: x1,4 al avivar")
+	var limpio := _bicho("Sano")
+	cerca(limpio.avivar_dots(yo), 0.0, 0.0001, "sin DoT no hace nada")
+	cierto(_pun(["herida_abierta", "arteria", "desangrar"]).aviva_dots, "Desangrar aviva")
+	igual(_pun(["herida_abierta", "arteria", "desangrar"]).detona_estado, -1, "y ya no gasta el sangrado")
+	cierto(_raf(["hoja_fina", "mil_cortes", "reabrir"]).remate_aviva, "Reabrir (Rafaga) aviva con el ultimo tajo")
+	igual(_raf(["hoja_fina", "mil_cortes", "reabrir"]).remate_estado, -1, "y no lleva el x1,5 del Remate")
+	var filo: AbilityData = load("res://resources/abilities/filo_emponzonado.tres")
+	var vivo: AbilityData = Mejoras.montar_sin_nombre(filo, (filo.arbol as Array).filter(
+		func(n): return ["mas_usos", "mano_rapida", "acido", "veneno_vivo"].has(String(n.id)))) as AbilityData
+	cierto(vivo.imbue_aviva, "Veneno vivo (Filo)")
+	var guerrero := _bicho("Con el filo")
+	guerrero.imbue_estado = StatusEffects.Id.VENENO
+	guerrero.imbue_prob = 0.0001
+	guerrero.imbue_aviva = true
+	var r := _bicho("Envenenada")
+	r.apply_status(StatusEffects.Id.VENENO, 4)
+	var vr: float = r.current_hp
+	guerrero.roll_imbue(r)
+	cierto(r.current_hp < vr, "Veneno vivo: el golpe impregnado le aviva el veneno que ya tenia")
 
 
 # DESAPARECER Y OPORTUNISTA (24/11): numeros por camino y lo que trae el Sigilo de Desaparecer.

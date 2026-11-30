@@ -783,6 +783,25 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 			r.dmg += det
 			dmg += det   # va en el mismo total (fx, amenaza y registro) que el golpe
 			r["desangra"] = det
+	# (30/11) CORAZA ROTA (Guardia rota; la War Armor de HSR al reves): cada golpe que entra le quita una carga de coraza (las
+	# mismas del Acido y del Rompearmadura del hacha: hasta 3, vale la mas alta, 3 turnos suyos). La aprovechan todos.
+	if ab.rompe_coraza > 0.0 and objetivo.is_alive():
+		objetivo.rompe_armadura_n = mini(objetivo.rompe_armadura_n + 1, 3)
+		objetivo.rompe_armadura_valor = maxf(objetivo.rompe_armadura_valor, ab.rompe_coraza)
+		objetivo.rompe_armadura_turnos = 3
+		r["coraza"] = objetivo.rompe_armadura_n
+	# (30/11) DESANGRAR (ahora aviva, no gasta) y REABRIR (Rafaga, el ultimo golpe): el daño de un turno de sus DoT, ya.
+	var aviva_ahora: Array = []
+	if ab.aviva_dots:
+		aviva_ahora = [-1]
+	elif ab.remate_aviva and i == _ultimo_golpe_hab:
+		aviva_ahora = [StatusEffects.Id.VENENO, StatusEffects.Id.SANGRADO]
+	if not aviva_ahora.is_empty() and objetivo.is_alive():
+		var viv: float = objetivo.avivar_dots(_pantalla._player, [] if aviva_ahora[0] == -1 else aviva_ahora, ab.aviva_mult)
+		if viv > 0.0:
+			r.dmg += viv
+			dmg += viv
+			r["aviva"] = viv
 	if vivo_antes and not objetivo.is_alive():
 		_bajas_hab += 1   # Tajos que persiguen: los golpes que quedan pegan mas
 		# (27/11) GOLPE QUE ANIMA (Tajo pesado, escudo): derriba y los tuyos cogen aire (una vez por uso).
@@ -1794,6 +1813,7 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 			q.imbue_con_sangre = ab.imbue_con_sangre
 			q.imbue_revienta = ab.imbue_revienta
 			q.imbue_senal = ab.imbue_senal
+			q.imbue_aviva = ab.imbue_aviva
 			estados_log.append("el arma de %s puede causar %s durante %d ataques" % [q.nombre,
 				StatusEffects.veneno_nombre(null, q.imbue_veneno_nivel) if q.imbue_veneno_nivel > 0
 				else str(StatusEffects.def(ab.imbue_estado).get("nombre", "?")), q.imbue_usos])

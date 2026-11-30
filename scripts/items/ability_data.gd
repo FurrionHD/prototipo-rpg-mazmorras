@@ -409,6 +409,8 @@ func extras_de_estado(id_estado: int) -> Dictionary:
 				out["orden"] = true
 			if recarga_si_cae_marcado:
 				out["caza"] = true
+			if marca_detona > 0.0:
+				out["detona"] = marca_detona
 		StatusEffects.Id.DESJARRETADO:
 			if herida_cura_duele > 0.0:
 				out["cura_duele"] = herida_cura_duele
@@ -419,6 +421,8 @@ func extras_de_estado(id_estado: int) -> Dictionary:
 				out["m_" + str(k)] = float(estado_stat_mult[k])
 			if debil_quita_critico > 0.0:
 				out["temblor"] = debil_quita_critico
+			if nervio_calambre > 0.0:
+				out["calambre"] = nervio_calambre
 		StatusEffects.Id.VELO_HUMO:
 			if sigilo_esquiva > 0.0:
 				out["sig_esquiva"] = sigilo_esquiva
@@ -731,6 +735,13 @@ func secundario_para(n_enemigos: int) -> float:
 @export var imbue_comparte_usos: int = 0     # COMPARTIR EL FRASCO: el aliado mas cercano tambien, con estos ataques
 @export var imbue_acido: float = 0.0         # ACIDO: cada golpe impregnado que acierta, -esto de defensa (hasta 3, 3 turnos)
 @export var imbue_con_sangre: float = 0.0    # PONZOÑA Y SANGRE: envenenado y sangrando, los dos hacen este % de mas
+@export var imbue_aviva: bool = false   # (30/11) VENENO VIVO: cada golpe a un envenenado le aviva el veneno (Combatant.avivar_dots)
+@export var aviva_dots: bool = false   # (30/11) DESANGRAR: tras el golpe, todos sus DoT le hacen el daño de un turno sin gastarse
+@export var rompe_coraza: float = 0.0   # (30/11) CORAZA ROTA (Guardia rota): cada golpe, una carga de -defensa de este valor (hasta 3, 3 t)
+@export var marca_detona: float = 0.0   # (30/11) DETONADOR (Señalar el hueco): % de tu ataque que le entra al señalado con cada ataque que recibe
+@export var nervio_calambre: float = 0.0   # (30/11) CALAMBRE (Punzada): prob base de que el siguiente golpe lo Aturda (gasta el Nervio tocado)
+@export var aviva_mult: float = 1.0   # (30/11) lo que pega de mas el daño AVIVADO por esta habilidad (Desangrar, Reabrir: x1,4)
+@export var remate_aviva: bool = false   # (30/11) REABRIR (Rafaga): el ultimo golpe aviva veneno y Sangrado a cada uno que pille
 @export var imbue_revienta: bool = false     # TOXINA QUE REVIENTA: al tope de dosis, todo lo que le quedaba de golpe
 @export var imbue_senal: float = 0.0         # SEÑAL DEL VENENO: golpe a un envenenado, este % de tu energia maxima
 # --- OPORTUNISTA (24/11, su arbol): cambian el estado Oportunista que se pone (0 = lo del catalogo) ---
@@ -1535,6 +1546,32 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 				_pct_entero(imbue_acido))
 		"imbue_con_sangre":
 			return "Si el enemigo tiene a la vez veneno y Sangrado, los dos le hacen un %s más de daño." % _pct_entero(imbue_con_sangre)
+		"imbue_aviva":
+			return ("Cada golpe a un enemigo envenenado hace que su veneno le inflija al momento el daño de un turno, sin quitárselo "
+				+ "(una vez por turno tuyo a cada enemigo).") if imbue_aviva else ""
+		"aviva_dots":
+			return ("Tras el golpe, cada daño por turno que tenga el enemigo (veneno, Sangrado, Quemadura...) le inflige al momento "
+				+ "el daño de un turno, sin quitárselo (una vez por turno tuyo a cada enemigo).") if aviva_dots else ""
+		"remate_aviva":
+			return ("El último golpe hace que el veneno y el Sangrado de cada enemigo que pille le inflijan al momento el daño de un "
+				+ "turno, sin quitárselos (una vez por turno tuyo a cada enemigo).") if remate_aviva else ""
+		"rompe_coraza":
+			if rompe_coraza <= 0.0:
+				return ""
+			return ("Cada golpe le rompe la coraza: le quita un %s de defensa por carga (hasta 3 cargas, durante 3 turnos suyos), "
+				+ "y lo aprovecha todo tu grupo.") % _pct_entero(rompe_coraza)
+		"marca_detona":
+			if marca_detona <= 0.0:
+				return ""
+			return ("Cada vez que atacan al señalado, venga de quien venga (una vez por turno de cada uno), recibe además un %s "
+				+ "de tu ataque, con su defensa.") % _pct_entero(marca_detona)
+		"nervio_calambre":
+			return ("El Nervio tocado que causa da calambre: el siguiente golpe que reciba, venga de quien venga, tiene una "
+				+ "probabilidad base del %s de dejarlo Aturdido 1 turno; si lo deja, el Nervio tocado se gasta." % _pct_entero(nervio_calambre)) \
+				if nervio_calambre > 0.0 else ""
+		"aviva_mult":
+			return ("El daño por turno que aviva esta habilidad es un %s mayor." % _pct_entero(aviva_mult - 1.0)) \
+				if aviva_mult > 1.0 else ""
 		"imbue_revienta":
 			return "Cuando el enemigo llega al tope de dosis, el veneno le inflige de golpe todo el daño que le quedaba y se le quita." \
 				if imbue_revienta else ""

@@ -103,15 +103,20 @@ ARBOLES = {
         ("persiguen", 4, ["remolino", "brazo_largo"], [], "Tajos que persiguen",
          "Cuando uno cae, la hoja ya va hacia el siguiente, y con más ganas.",
          {"bonus_por_baja": ("set", 0.15), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}),
-        ("remate", 4, ["mil_cortes", "entrar_bailando"], [], "Remate",
+        ("remate", 4, ["mil_cortes", "entrar_bailando"], ["reabrir"], "Remate",
          "El último tajo busca la herida que abrieron los primeros.",
          {"remate_estado": ("set", SANGRADO), "remate_mult": ("set", 1.5), "potencia": (P, 0.625), "potencia_coste": (P, 1.0)}),
+        # (30/11, el jefe: "el Remate puede ser dos ramas, una para el que juega DoT y otra para el que no") REABRIR: el ultimo
+        # tajo AVIVA veneno y Sangrado (Combatant.avivar_dots) a cada uno que pille, sin el x1,5.
+        ("reabrir", 4, ["mil_cortes", "entrar_bailando"], ["remate"], "Reabrir",
+         "El último tajo no busca la herida: la despierta.",
+         {"remate_aviva": ("set", True), "aviva_mult": ("set", 1.4), "potencia": (P, 0.625), "potencia_coste": (P, 1.0)}),
         # Nv5: se llega desde cualquiera de los dos lados. (24/11, muñecos: frenesi iba siempre detras de la ligera -la
         # energia frena, no el enfriamiento-: se lleva 30 de 40 en vez de 15; remate x2 se pasaba con 2 tajos: x1,5)
-        ("frenesi", 5, ["persiguen", "remate"], ["ligera"], "Frenesí",
+        ("frenesi", 5, ["persiguen", "remate", "reabrir"], ["ligera"], "Frenesí",
          "Acabas una ráfaga y el brazo ya pide la siguiente.",
          {"cooldown": ("add", -1), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}),
-        ("ligera", 5, ["persiguen", "remate"], ["frenesi"], "Ráfaga ligera",
+        ("ligera", 5, ["persiguen", "remate", "reabrir"], ["frenesi"], "Ráfaga ligera",
          "Menos fuerza en cada tajo y menos aliento en cada ráfaga.",
          {"potencia": (P, 0.625), "potencia_coste": (P, 0.375)}),
     ],
@@ -143,8 +148,12 @@ ARBOLES = {
          "A los que ya se tambalean no les das tiempo a levantarse.",
          {"bonus_vida_baja": ("set", 0.4), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}),
         ("desangrar", 4, ["arteria", "mano_segura"], ["asesinato"], "Desangrar",
-         "Abres lo que ya estaba abierto, y sale todo de una vez.",
-         {"detona_estado": ("set", SANGRADO), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+         "Hurgas en lo que ya estaba abierto, y todo lo que lleva dentro vuelve a escocer.",
+         # (30/11, el jefe) ya NO gasta el sangrado: AVIVA todos sus DoT (Combatant.avivar_dots); a cambio la Puñalada pega
+         # x0,75 (la rama de DoT; la de Asesinato, el golpe gordo). Tras la tanda (DoT corto: -25 % contra el jefe) el jefe NO
+         # quiso subir el golpe sino lo avivado: x1,4 SOLO al avivar con la habilidad (los ticks no, que ya hay runas de sangrado).
+         # Con eso seguia -23 % contra el jefe (pesaba el x0,75): el golpe a x0,9 (tanda avivar2_daga).
+         {"aviva_dots": ("set", True), "aviva_mult": ("set", 1.4), "dano_mult": ("mult", 0.9), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
         # Nv5: desde cualquiera de los dos del nivel 4
         ("ejecucion", 5, ["asesinato"], ["golpe_y_fuera"], "Ejecución",
          "Uno menos, y la mano ya está lista para el siguiente.",
@@ -254,12 +263,16 @@ ARBOLES = {
         ("ponzona_sangre", 4, ["dosis_cargadas", "veneno_fuerte"], ["acido"], "Ponzoña y sangre",
          "Por una herida abierta, el veneno corre más deprisa.",
          {"imbue_con_sangre": ("set", 0.15), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
-        ("toxina", 5, ["ponzona_sangre"], ["senal"], "Toxina que revienta",
+        ("toxina", 5, ["ponzona_sangre"], ["senal", "veneno_vivo"], "Toxina que revienta",
          "Cuando ya no cabe más veneno, sale todo de golpe.",
          {"imbue_revienta": ("set", True), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
-        ("senal", 5, ["acido"], ["toxina"], "Señal del veneno",
+        ("senal", 5, ["acido"], ["toxina", "veneno_vivo"], "Señal del veneno",
          "Sabes quién va a caer, y eso te da aire.",
          {"imbue_senal": ("set", 0.05), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+        # (30/11, el jefe) VENENO VIVO: cada golpe a un envenenado le AVIVA el veneno (una vez por turno tuyo a cada uno).
+        ("veneno_vivo", 5, ["acido"], ["toxina", "senal"], "Veneno vivo",
+         "Cada corte despierta el veneno que ya llevaba dentro.",
+         {"imbue_aviva": ("set", True), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
     ],
 }
 
@@ -518,16 +531,22 @@ ARBOLES["punzada_al_nervio"] = [
     ("larga_p", 4, ["clavado"], ["cadena_nerviosa", "atravesar_p"], "Línea larga",
      "Más lejos, igual de fino.",
      {"forma_radio": ("add", 36.0), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}),
-    ("sobre_lo_tocado", 5, ["atravesar_p", "larga_p"], ["mano_segura", "lena_al_caido"], "Sobre lo tocado",
+    ("sobre_lo_tocado", 5, ["atravesar_p", "larga_p"], ["mano_segura", "lena_al_caido", "calambre"], "Sobre lo tocado",
      "Donde ya duele, duele más.",
      {"extra_si_tocado": ("set", 0.30), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
-    ("mano_segura", 5, ["cadena_nerviosa"], ["sobre_lo_tocado", "lena_al_caido"], "Mano segura",
+    ("mano_segura", 5, ["cadena_nerviosa"], ["sobre_lo_tocado", "lena_al_caido", "calambre"], "Mano segura",
      "No se aparta a tiempo quien no sabe que va hacia él.",
      {"infalible": ("set", True), "potencia": (P, 0.275), "potencia_coste": (P, 1.0)}),
-    ("lena_al_caido", 5, ["cadena_nerviosa", "atravesar_p"], ["sobre_lo_tocado", "mano_segura"], "Leña al caído",
+    ("lena_al_caido", 5, ["cadena_nerviosa", "atravesar_p"], ["sobre_lo_tocado", "mano_segura", "calambre"], "Leña al caído",
      "Mientras se recupera, que le peguen todos.",
      {"estado_golpe": ("set", MARCA), "estado_golpe_prob": ("set", 1.0), "estado_golpe_turnos": ("set", 1),
       "estado_golpe_mult": ("set", 1.10), "potencia": (P, 0.625), "potencia_coste": (P, 1.0)}),
+    # (30/11, el jefe) CALAMBRE: la Reverberacion de HSR. El Nervio tocado de esta Punzada: el siguiente golpe que encaje (de
+    # quien sea) tira a Aturdirlo 1 turno (base 80 %); si entra, el Nervio tocado se gasta. Desde cualquiera del Nv4. SIN +1 de
+    # espera (el jefe: "a cambio del estun pierdes el Lento y lo otro durante el combate, se compensa").
+    ("calambre", 5, ["cadena_nerviosa", "atravesar_p", "larga_p"], ["sobre_lo_tocado", "mano_segura", "lena_al_caido"],
+     "Calambre", "El siguiente golpe le recorre el nervio entero.",
+     {"nervio_calambre": ("set", 0.8), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
 ]
 
 
@@ -703,12 +722,17 @@ ARBOLES["senalar_el_hueco"] = [
     ("paso_al_hueco", 4, ["sobre_marcado", "a_por_el"], ["sin_fallo"], "Paso al hueco",
      "Un paso hacia lo que has visto.",
      {"acercarse": ("add", 40.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
-    ("caza", 5, ["paso_al_hueco"], ["mano_rapida_s"], "Caza",
+    ("caza", 5, ["paso_al_hueco"], ["mano_rapida_s", "detonador"], "Caza",
      "Cae el señalado y ya buscas al siguiente.",
      {"recarga_si_cae_marcado": ("set", True), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
-    ("mano_rapida_s", 5, ["sin_fallo"], ["caza"], "Mano rápida",
+    ("mano_rapida_s", 5, ["sin_fallo"], ["caza", "detonador"], "Mano rápida",
      "El dedo que señala no se queda quieto.",
      {"cooldown": ("add", -1), "potencia": (P, 0.0), "potencia_coste": (P, 1.0)}),
+    # (30/11, el jefe) DETONADOR (el Detonated/Prey de HSR): cada ataque que recibe el señalado, de quien sea (tu incluido),
+    # le mete ademas un % de TU ataque con su defensa, una vez por turno de cada atacante (CombatPantalla._detonar_hueco).
+    ("detonador", 5, ["sin_fallo", "paso_al_hueco"], ["caza", "mano_rapida_s"], "Detonador",
+     "Lo que señalas ya no es un hueco: es una mecha.",
+     {"marca_detona": ("set", 0.3), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
 ]
 
 # CORTE DE TENDONES: de serie cono 150 x 69, 85 %, Lento 80 % + Herida profunda 70 % 3 t, 42 EN, enfr 4. Arriba la FORMA (y
@@ -892,9 +916,14 @@ ARBOLES["guardia_rota"] = [
     ("cubrir_al_lado", 4, ["tajo_ancho_g", "golpe_de_gracia"], ["guardia_solida"], "Cubrir al de al lado",
      "Tu escudo también es el suyo.",
      {"cubre_al_lado": ("set", True), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
-    ("mano_rapida_g", 5, ["ahora", "senal_de_carga", "guardia_solida", "cubrir_al_lado"], [], "Mano rápida",
+    ("mano_rapida_g", 5, ["ahora", "senal_de_carga", "guardia_solida", "cubrir_al_lado"], ["coraza_rota"], "Mano rápida",
      "Golpe, escudo y vuelta a empezar.",
      {"cooldown": ("add", -1), "potencia": (P, 0.0), "potencia_coste": (P, 1.0)}),
+    # (30/11, el jefe) CORAZA ROTA (la War Armor de HSR, al reves): cada golpe de la Guardia rota le quita una carga de coraza
+    # (-8 % de defensa, hasta 3, 3 turnos suyos; las mismas cargas que el Acido y el Rompearmadura). Para todo el grupo.
+    ("coraza_rota", 5, ["ahora", "senal_de_carga", "guardia_solida", "cubrir_al_lado"], ["mano_rapida_g"], "Coraza rota",
+     "Cada golpe arranca una placa más.",
+     {"rompe_coraza": ("set", 0.08), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
 ]
 
 # MEDIA ESPADA (a dos manos): linea 70 solo al primero, 260 %, ignora 35 % def, 58 EN, enfr 5. Sin nivel 5.

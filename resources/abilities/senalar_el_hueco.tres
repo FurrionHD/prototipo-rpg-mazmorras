@@ -112,7 +112,7 @@ id = &"caza"
 nombre = "Caza"
 descripcion = "Cae el señalado y ya buscas al siguiente."
 padres = Array[StringName]([&"paso_al_hueco"])
-excluye = Array[StringName]([&"mano_rapida_s"])
+excluye = Array[StringName]([&"mano_rapida_s", &"detonador"])
 nivel_min = 5
 dominio = 1200
 oro = 640000
@@ -124,18 +124,30 @@ id = &"mano_rapida_s"
 nombre = "Mano rápida"
 descripcion = "El dedo que señala no se queda quieto."
 padres = Array[StringName]([&"sin_fallo"])
-excluye = Array[StringName]([&"caza"])
+excluye = Array[StringName]([&"caza", &"detonador"])
 nivel_min = 5
 dominio = 1200
 oro = 640000
 cambios = {"cooldown": ["add", -1], "potencia": ["presupuesto", 0.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_sen_detonador"]
+script = ExtResource("nodo_mejora")
+id = &"detonador"
+nombre = "Detonador"
+descripcion = "Lo que señalas ya no es un hueco: es una mecha."
+padres = Array[StringName]([&"sin_fallo", &"paso_al_hueco"])
+excluye = Array[StringName]([&"caza", &"mano_rapida_s"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"marca_detona": ["set", 0.3], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_sen_linea_6"]
 script = ExtResource("nodo_mejora")
 id = &"linea_6"
 nombre = "Nivel 6"
 descripcion = "La misma técnica, cada vez más afinada."
-padres = Array[StringName]([&"caza", &"mano_rapida_s"])
+padres = Array[StringName]([&"caza", &"mano_rapida_s", &"detonador"])
 excluye = Array[StringName]([])
 nivel_min = 6
 dominio = 1500
@@ -283,4 +295,4 @@ redirige_al_morir = true
 descripcion = "Dos cortes en el mismo sitio, sin disimulo. Más que herirlo, es enseñarle a los tuyos por dónde se entra."
 efectos = [SubResource("SA_0")]
 ; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
-arbol = [SubResource("NM_sen_marca_honda"), SubResource("NM_sen_marca_larga"), SubResource("NM_sen_sobre_marcado"), SubResource("NM_sen_ojo_duelista"), SubResource("NM_sen_a_por_el"), SubResource("NM_sen_orden_ataque"), SubResource("NM_sen_sin_fallo"), SubResource("NM_sen_paso_al_hueco"), SubResource("NM_sen_caza"), SubResource("NM_sen_mano_rapida_s"), SubResource("NM_sen_linea_6"), SubResource("NM_sen_linea_7"), SubResource("NM_sen_linea_8"), SubResource("NM_sen_linea_9"), SubResource("NM_sen_linea_10"), SubResource("NM_sen_linea_11"), SubResource("NM_sen_linea_12"), SubResource("NM_sen_linea_13"), SubResource("NM_sen_linea_14"), SubResource("NM_sen_linea_15"), SubResource("NM_sen_linea_16")]
+arbol = [SubResource("NM_sen_marca_honda"), SubResource("NM_sen_marca_larga"), SubResource("NM_sen_sobre_marcado"), SubResource("NM_sen_ojo_duelista"), SubResource("NM_sen_a_por_el"), SubResource("NM_sen_orden_ataque"), SubResource("NM_sen_sin_fallo"), SubResource("NM_sen_paso_al_hueco"), SubResource("NM_sen_caza"), SubResource("NM_sen_mano_rapida_s"), SubResource("NM_sen_detonador"), SubResource("NM_sen_linea_6"), SubResource("NM_sen_linea_7"), SubResource("NM_sen_linea_8"), SubResource("NM_sen_linea_9"), SubResource("NM_sen_linea_10"), SubResource("NM_sen_linea_11"), SubResource("NM_sen_linea_12"), SubResource("NM_sen_linea_13"), SubResource("NM_sen_linea_14"), SubResource("NM_sen_linea_15"), SubResource("NM_sen_linea_16")]

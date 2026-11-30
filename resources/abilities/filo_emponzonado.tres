@@ -105,7 +105,7 @@ id = &"toxina"
 nombre = "Toxina que revienta"
 descripcion = "Cuando ya no cabe más veneno, sale todo de golpe."
 padres = Array[StringName]([&"ponzona_sangre"])
-excluye = Array[StringName]([&"senal"])
+excluye = Array[StringName]([&"senal", &"veneno_vivo"])
 nivel_min = 5
 dominio = 1200
 oro = 640000
@@ -117,18 +117,30 @@ id = &"senal"
 nombre = "Señal del veneno"
 descripcion = "Sabes quién va a caer, y eso te da aire."
 padres = Array[StringName]([&"acido"])
-excluye = Array[StringName]([&"toxina"])
+excluye = Array[StringName]([&"toxina", &"veneno_vivo"])
 nivel_min = 5
 dominio = 1200
 oro = 640000
 cambios = {"imbue_senal": ["set", 0.05], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_fil_veneno_vivo"]
+script = ExtResource("nodo_mejora")
+id = &"veneno_vivo"
+nombre = "Veneno vivo"
+descripcion = "Cada corte despierta el veneno que ya llevaba dentro."
+padres = Array[StringName]([&"acido"])
+excluye = Array[StringName]([&"toxina", &"senal"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"imbue_aviva": ["set", true], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_fil_linea_6"]
 script = ExtResource("nodo_mejora")
 id = &"linea_6"
 nombre = "Nivel 6"
 descripcion = "La misma técnica, cada vez más afinada."
-padres = Array[StringName]([&"toxina", &"senal"])
+padres = Array[StringName]([&"toxina", &"senal", &"veneno_vivo"])
 excluye = Array[StringName]([])
 nivel_min = 6
 dominio = 1500
@@ -273,4 +285,4 @@ imbue_por_destreza = true
 imbue_escalera = [[0.6, 0.4], [0.0, 0.6, 0.4], [0.6, 0.4], [0.0, 0.6, 0.4], [0.6, 0.4], [0.0, 0.6, 0.4], [0.6, 0.4], [0.0, 0.6, 0.4], [0.6, 0.4], [0.0, 0.6, 0.4]]
 descripcion = "Pasas el filo por un frasco turbio y esperas a que agarre. No corta más: corta peor, y eso a veces vale más que cortar hondo."
 ; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
-arbol = [SubResource("NM_fil_agarra_mejor"), SubResource("NM_fil_mas_usos"), SubResource("NM_fil_dosis_cargadas"), SubResource("NM_fil_veneno_fuerte"), SubResource("NM_fil_compartir"), SubResource("NM_fil_mano_rapida"), SubResource("NM_fil_acido"), SubResource("NM_fil_ponzona_sangre"), SubResource("NM_fil_toxina"), SubResource("NM_fil_senal"), SubResource("NM_fil_linea_6"), SubResource("NM_fil_linea_7"), SubResource("NM_fil_linea_8"), SubResource("NM_fil_linea_9"), SubResource("NM_fil_linea_10"), SubResource("NM_fil_linea_11"), SubResource("NM_fil_linea_12"), SubResource("NM_fil_linea_13"), SubResource("NM_fil_linea_14"), SubResource("NM_fil_linea_15"), SubResource("NM_fil_linea_16")]
+arbol = [SubResource("NM_fil_agarra_mejor"), SubResource("NM_fil_mas_usos"), SubResource("NM_fil_dosis_cargadas"), SubResource("NM_fil_veneno_fuerte"), SubResource("NM_fil_compartir"), SubResource("NM_fil_mano_rapida"), SubResource("NM_fil_acido"), SubResource("NM_fil_ponzona_sangre"), SubResource("NM_fil_toxina"), SubResource("NM_fil_senal"), SubResource("NM_fil_veneno_vivo"), SubResource("NM_fil_linea_6"), SubResource("NM_fil_linea_7"), SubResource("NM_fil_linea_8"), SubResource("NM_fil_linea_9"), SubResource("NM_fil_linea_10"), SubResource("NM_fil_linea_11"), SubResource("NM_fil_linea_12"), SubResource("NM_fil_linea_13"), SubResource("NM_fil_linea_14"), SubResource("NM_fil_linea_15"), SubResource("NM_fil_linea_16")]

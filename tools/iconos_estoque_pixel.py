@@ -379,6 +379,10 @@ def _mano_segura_p(L):
     L.filas(1, 5, PUNO)
     estoque(L, 6, 7, 11, 2, cazoleta=False)
     L.filas(0, 0, ESTRELLA[2:5])
+def _calambre(L):   # (30/11, elegida la A) la silueta tocada y el calambre que la cruza
+    L.filas(1, 4, rc(SILUETA, {'k': 'U'}))
+    L.filas(6, 0, ["..uu", ".uu.", "uuuu", ".uu.", "uu..", "u..."])
+    L.filas(7, 6, ["..uu", ".uu.", "uuuu", ".uu.", "uu.."])
 def _lena_al_caido(L):
     L.disco(6.0, 6.0, 4.6, 'x', luz='E', sombra='X')
     L.disco(6.0, 6.0, 2.6, 'e')
@@ -458,7 +462,8 @@ NODOS = [
                            ("clavado", "Clavado", _clavado), ("cadena_nerviosa", "Cadena nerviosa", _cadena_nerviosa),
                            ("atravesar_p", "Atravesar", _atravesar_p), ("larga_p", "Línea larga", _linea_larga_p),
                            ("sobre_lo_tocado", "Sobre lo tocado", _sobre_lo_tocado), ("mano_segura", "Mano segura", _mano_segura_p),
-                           ("lena_al_caido", "Leña al caído", _lena_al_caido)]),
+                           ("lena_al_caido", "Leña al caído", _lena_al_caido),
+                           ("calambre", "Calambre", _calambre)]),
     ("avance_cubierto", [("carrera_larga", "Carrera larga", _carrera_larga),
                          ("rodelazo_aturde", "Rodelazo que aturde", _rodelazo_aturde),
                          ("peso_carrera", "Peso de la carrera", _peso_carrera),

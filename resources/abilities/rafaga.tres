@@ -100,18 +100,30 @@ id = &"remate"
 nombre = "Remate"
 descripcion = "El último tajo busca la herida que abrieron los primeros."
 padres = Array[StringName]([&"mil_cortes", &"entrar_bailando"])
-excluye = Array[StringName]([])
+excluye = Array[StringName]([&"reabrir"])
 nivel_min = 4
 dominio = 900
 oro = 160000
 cambios = {"remate_estado": ["set", 1], "remate_mult": ["set", 1.5], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_raf_reabrir"]
+script = ExtResource("nodo_mejora")
+id = &"reabrir"
+nombre = "Reabrir"
+descripcion = "El último tajo no busca la herida: la despierta."
+padres = Array[StringName]([&"mil_cortes", &"entrar_bailando"])
+excluye = Array[StringName]([&"remate"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"remate_aviva": ["set", true], "aviva_mult": ["set", 1.4], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_raf_frenesi"]
 script = ExtResource("nodo_mejora")
 id = &"frenesi"
 nombre = "Frenesí"
 descripcion = "Acabas una ráfaga y el brazo ya pide la siguiente."
-padres = Array[StringName]([&"persiguen", &"remate"])
+padres = Array[StringName]([&"persiguen", &"remate", &"reabrir"])
 excluye = Array[StringName]([&"ligera"])
 nivel_min = 5
 dominio = 1200
@@ -123,7 +135,7 @@ script = ExtResource("nodo_mejora")
 id = &"ligera"
 nombre = "Ráfaga ligera"
 descripcion = "Menos fuerza en cada tajo y menos aliento en cada ráfaga."
-padres = Array[StringName]([&"persiguen", &"remate"])
+padres = Array[StringName]([&"persiguen", &"remate", &"reabrir"])
 excluye = Array[StringName]([&"frenesi"])
 nivel_min = 5
 dominio = 1200
@@ -288,4 +300,4 @@ efectos = [SubResource("SA_sang")]
 efectos_por_golpe = true
 descripcion = "Ráfaga de tajos rápidos y superficiales; con dos dagas caen aún más. Cada tajo que acierta puede abrir una herida sangrante."
 ; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
-arbol = [SubResource("NM_raf_mas_tajos"), SubResource("NM_raf_hoja_fina"), SubResource("NM_raf_remolino"), SubResource("NM_raf_brazo_largo"), SubResource("NM_raf_mil_cortes"), SubResource("NM_raf_entrar_bailando"), SubResource("NM_raf_persiguen"), SubResource("NM_raf_remate"), SubResource("NM_raf_frenesi"), SubResource("NM_raf_ligera"), SubResource("NM_raf_linea_6"), SubResource("NM_raf_linea_7"), SubResource("NM_raf_linea_8"), SubResource("NM_raf_linea_9"), SubResource("NM_raf_linea_10"), SubResource("NM_raf_linea_11"), SubResource("NM_raf_linea_12"), SubResource("NM_raf_linea_13"), SubResource("NM_raf_linea_14"), SubResource("NM_raf_linea_15"), SubResource("NM_raf_linea_16")]
+arbol = [SubResource("NM_raf_mas_tajos"), SubResource("NM_raf_hoja_fina"), SubResource("NM_raf_remolino"), SubResource("NM_raf_brazo_largo"), SubResource("NM_raf_mil_cortes"), SubResource("NM_raf_entrar_bailando"), SubResource("NM_raf_persiguen"), SubResource("NM_raf_remate"), SubResource("NM_raf_reabrir"), SubResource("NM_raf_frenesi"), SubResource("NM_raf_ligera"), SubResource("NM_raf_linea_6"), SubResource("NM_raf_linea_7"), SubResource("NM_raf_linea_8"), SubResource("NM_raf_linea_9"), SubResource("NM_raf_linea_10"), SubResource("NM_raf_linea_11"), SubResource("NM_raf_linea_12"), SubResource("NM_raf_linea_13"), SubResource("NM_raf_linea_14"), SubResource("NM_raf_linea_15"), SubResource("NM_raf_linea_16")]

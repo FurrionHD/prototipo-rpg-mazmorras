@@ -104,13 +104,13 @@ cambios = {"bonus_vida_baja": ["set", 0.4], "potencia": ["presupuesto", 0.75], "
 script = ExtResource("nodo_mejora")
 id = &"desangrar"
 nombre = "Desangrar"
-descripcion = "Abres lo que ya estaba abierto, y sale todo de una vez."
+descripcion = "Hurgas en lo que ya estaba abierto, y todo lo que lleva dentro vuelve a escocer."
 padres = Array[StringName]([&"arteria", &"mano_segura"])
 excluye = Array[StringName]([&"asesinato"])
 nivel_min = 4
 dominio = 900
 oro = 160000
-cambios = {"detona_estado": ["set", 1], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"aviva_dots": ["set", true], "aviva_mult": ["set", 1.4], "dano_mult": ["mult", 0.9], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_pun_ejecucion"]
 script = ExtResource("nodo_mejora")

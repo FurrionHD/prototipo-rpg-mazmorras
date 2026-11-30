@@ -293,6 +293,10 @@ def _cubrir_al_lado(L):
 def _mano_rapida_g(L):
     L.filas(3, 2, RELOJ)
     rayas(L, 3, 9, 1, 'b')
+def _coraza_rota(L):   # (30/11, elegida la B) el escudo golpea y el peto salta en trozos
+    escudo(L, 0, 4)
+    L.filas(6, 2, ["ddd.", "mlm.", "dmd."]); L.filas(8, 6, [".dd", "mld", "dmd"]); L.filas(5, 8, ["dm", "md"])
+    L.filas(5, 0, ["E", ".", "E"])
 
 
 # ------------------------------------------------------------------ MEDIA ESPADA
@@ -472,7 +476,7 @@ NODOS = [
                       ("empujon", "Empujón", _empujon), ("tajo_ancho_g", "Tajo ancho", _tajo_ancho_g),
                       ("golpe_de_gracia", "Golpe de gracia", _golpe_de_gracia), ("ahora", "¡Ahora!", _ahora),
                       ("senal_de_carga", "Señal de carga", _senal_de_carga), ("guardia_solida", "Guardia sólida", _guardia_solida),
-                      ("cubrir_al_lado", "Cubrir al de al lado", _cubrir_al_lado), ("mano_rapida_g", "Mano rápida", _mano_rapida_g)]),
+                      ("cubrir_al_lado", "Cubrir al de al lado", _cubrir_al_lado), ("mano_rapida_g", "Mano rápida", _mano_rapida_g), ("coraza_rota", "Coraza rota", _coraza_rota)]),
     ("media_espada", [("entre_las_placas", "Entre las placas", _entre_las_placas), ("punta_certera", "Punta certera", _punta_certera),
                       ("quebrar_la_coraza", "Quebrar la coraza", _quebrar_la_coraza),
                       ("contra_el_grande", "Contra el grande", _contra_el_grande), ("remate_m", "Remate", _remate_m),

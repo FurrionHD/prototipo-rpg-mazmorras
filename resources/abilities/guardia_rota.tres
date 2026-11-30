@@ -147,18 +147,30 @@ id = &"mano_rapida_g"
 nombre = "Mano rápida"
 descripcion = "Golpe, escudo y vuelta a empezar."
 padres = Array[StringName]([&"ahora", &"senal_de_carga", &"guardia_solida", &"cubrir_al_lado"])
-excluye = Array[StringName]([])
+excluye = Array[StringName]([&"coraza_rota"])
 nivel_min = 5
 dominio = 1200
 oro = 640000
 cambios = {"cooldown": ["add", -1], "potencia": ["presupuesto", 0.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_coraza_rota"]
+script = ExtResource("nodo_mejora")
+id = &"coraza_rota"
+nombre = "Coraza rota"
+descripcion = "Cada golpe arranca una placa más."
+padres = Array[StringName]([&"ahora", &"senal_de_carga", &"guardia_solida", &"cubrir_al_lado"])
+excluye = Array[StringName]([&"mano_rapida_g"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"rompe_coraza": ["set", 0.08], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_gua_linea_6"]
 script = ExtResource("nodo_mejora")
 id = &"linea_6"
 nombre = "Nivel 6"
 descripcion = "La misma técnica, cada vez más afinada."
-padres = Array[StringName]([&"mano_rapida_g"])
+padres = Array[StringName]([&"mano_rapida_g", &"coraza_rota"])
 excluye = Array[StringName]([])
 nivel_min = 6
 dominio = 1500
@@ -311,4 +323,4 @@ requiere_escudo = true
 escudos_tamanos = [1]
 descripcion = "Técnica de espada y escudo: un tajo que le abre la guardia y, tras él, un golpe de escudo que lo aturde, y quedas en guardia. El primer golpe es del arma; el segundo, del escudo, pega con tu defensa. El remate del sword & board."
 ; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
-arbol = [SubResource("NM_gua_aturdir_seguro"), SubResource("NM_gua_abrir_la_guardia"), SubResource("NM_gua_escudazo_fuerte"), SubResource("NM_gua_doble_escudazo"), SubResource("NM_gua_empujon"), SubResource("NM_gua_tajo_ancho_g"), SubResource("NM_gua_golpe_de_gracia"), SubResource("NM_gua_ahora"), SubResource("NM_gua_senal_de_carga"), SubResource("NM_gua_guardia_solida"), SubResource("NM_gua_cubrir_al_lado"), SubResource("NM_gua_mano_rapida_g"), SubResource("NM_gua_linea_6"), SubResource("NM_gua_linea_7"), SubResource("NM_gua_linea_8"), SubResource("NM_gua_linea_9"), SubResource("NM_gua_linea_10"), SubResource("NM_gua_linea_11"), SubResource("NM_gua_linea_12"), SubResource("NM_gua_linea_13"), SubResource("NM_gua_linea_14"), SubResource("NM_gua_linea_15"), SubResource("NM_gua_linea_16")]
+arbol = [SubResource("NM_gua_aturdir_seguro"), SubResource("NM_gua_abrir_la_guardia"), SubResource("NM_gua_escudazo_fuerte"), SubResource("NM_gua_doble_escudazo"), SubResource("NM_gua_empujon"), SubResource("NM_gua_tajo_ancho_g"), SubResource("NM_gua_golpe_de_gracia"), SubResource("NM_gua_ahora"), SubResource("NM_gua_senal_de_carga"), SubResource("NM_gua_guardia_solida"), SubResource("NM_gua_cubrir_al_lado"), SubResource("NM_gua_mano_rapida_g"), SubResource("NM_gua_coraza_rota"), SubResource("NM_gua_linea_6"), SubResource("NM_gua_linea_7"), SubResource("NM_gua_linea_8"), SubResource("NM_gua_linea_9"), SubResource("NM_gua_linea_10"), SubResource("NM_gua_linea_11"), SubResource("NM_gua_linea_12"), SubResource("NM_gua_linea_13"), SubResource("NM_gua_linea_14"), SubResource("NM_gua_linea_15"), SubResource("NM_gua_linea_16")]
