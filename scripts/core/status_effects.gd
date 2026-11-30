@@ -87,7 +87,9 @@ enum Id { VENENO, SANGRADO, QUEMADURA, LENTO, DEBIL, VULNERABLE, FORTALEZA, ATUR
 	GUARDIA_VENCIDA,
 	SEGUNDO_ALIENTO,
 	HOJA_TRABADA,
-	AL_ABRIGO }
+	AL_ABRIGO,
+	PROMESA_ROTA,
+	CORAZA_ALZADA }
 
 # Veneno: base de daño (nivel 1) + tope global de stacks. Cada stack DUPLICA el daño
 # (base x 2^(stacks-1)); las habilidades/enemigos capan a que stack llegan. PROVISIONAL.
@@ -531,7 +533,7 @@ static var _defs: Dictionary = {
 		# El 0.75: con el medio golpe de antes, entrar detras no se notaba en la barra de nadie. Con
 		# dos armas ademas entra por las dos (la segunda a DUAL_SEGUIMIENTO_MULT), asi que una entrada
 		# con dual sale por algo mas de un ataque entero.
-		"turns": 30, "usos": 5, "seguimiento_pct": 0.75,
+		"turns": 30, "usos": 5, "seguimiento_pct": 0.75, "con_extras": true,
 		"descripcion": "Dejas de ir por tu cuenta: entras justo detrás del que abre el hueco.",
 	},
 	# EL OPORTUNISTA DE LA DAGA (24/09): la Escolta del picaro. Tambien por cargas, pero en el MAPA solo
@@ -935,6 +937,19 @@ static var _defs: Dictionary = {
 	# trabada en tu escudo: -20 % de ataque 1 turno. Estado con nombre propio (regla del jefe, como el Hueco señalado).
 	# (30/11, escudo normal: COBERTURA) AL ABRIGO: el de la Cobertura, con nombre propio (regla del jefe): la defensa del
 	# Baluarte y lo de su arbol dentro (cargas que paran, cura, energia...). Ver AbilityData.extras_de_estado.
+	# (30/11, escudo normal: Escolta, nodo Juramento de escolta) si cae a quien escoltabas: +30 % de ataque 3 turnos.
+	# (30/11, escudo grande: MURO, nodo Coraza de muro) por CARGAS: cada golpe que encaja quien cubre gasta una y le entra un %
+	# menos (extras: el %, los pinchos, rehacer). Los turnos, los del Muro.
+	Id.CORAZA_ALZADA: {
+		"id": Id.CORAZA_ALZADA, "nombre": "Coraza alzada", "icono": "🧱", "color": Color(0.75, 0.75, 0.8),
+		"turns": 3, "usos": 3, "con_extras": true,
+		"descripcion": "Placa sobre placa, delante de los tuyos. Cada golpe arranca una.",
+	},
+	Id.PROMESA_ROTA: {
+		"id": Id.PROMESA_ROTA, "nombre": "Promesa rota", "icono": "💔", "color": Color(0.9, 0.4, 0.45),
+		"turns": 3, "atk_mult": 1.30,
+		"descripcion": "Juraste que no le pasaría nada. Alguien va a pagarlo.",
+	},
 	Id.AL_ABRIGO: {
 		"id": Id.AL_ABRIGO, "nombre": "Al abrigo", "icono": "⛺", "color": Color(0.6, 0.78, 0.95),
 		"turns": 3, "def_mult": 1.25, "con_extras": true,
@@ -1491,6 +1506,20 @@ const EXTRAS := {
 	"abrigo_anima": "Cada carga que gasta le devuelve un {p} de su energía máxima.",
 	"abrigo_ultima": "Al gastar la última carga, se cura un {p} de su vida máxima.",
 	"abrigo_filas": "Al acabarse, queda en guardia hasta su siguiente turno.",
+	# (30/11) Escolta
+	"esc_pct": "Cada entrada detrás pega al {p} de un básico.",
+	"esc_recibe": "Encaja un {p} de lo que le hacen a quien escolta.",
+	"esc_guardia": "Si defiende, quien escolta para con una capa a la mitad de la suya.",
+	"esc_anima": "Cada golpe que encaja por él le devuelve un {p} de su energía máxima.",
+	"esc_tierra": "Si quien escolta baja del 30 % de su vida, el siguiente golpe que le iba lo encaja entero (una vez).",
+	"esc_remate": "Si el ataque al que sigue deja al enemigo con un estado malo, su entrada pega un {p} más.",
+	"esc_doble": "Detrás de las habilidades (no de los básicos) entra dos veces.",
+	"esc_dos": "Los dos le hacen un {p} más al enemigo recién golpeado, hasta su turno.",
+	"esc_jura": "Si cae quien escolta, se le queda la Promesa rota (+30 % de ataque 3 turnos).",
+	# (30/11) Coraza alzada (Muro)
+	"muro_v": "Cada golpe que encaja gasta una carga y le entra un {p} menos.",
+	"muro_pinchos": "Cada carga que gasta, el que le ha pegado se come un {p} de su defensa.",
+	"muro_rehace": "Cada turno suyo recupera una carga (hasta {n}).",
 }
 # Las que son de CADA autor (las demas, de todos, una vez).
 const EXTRAS_PERSONALES := ["ojo", "energia", "caza", "abre_paso", "detona"]

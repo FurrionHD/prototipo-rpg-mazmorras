@@ -191,6 +191,16 @@ var crit_siguiente: float = 0.0
 var crit_siguiente_vivo: bool = false
 # (30/11) FILAS CERRADAS: se le acabo el Al abrigo de la Cobertura con ese nodo: la pelea le pone en guardia.
 var filas_pendiente: bool = false
+# (30/11, Muro) lo de su arbol mientras cubres: el segundo cubierto, la capa que se queda, Relevo, Inamovible, No cae.
+var protegiendo_b: Combatant = null
+var muro_capa: float = 0.0
+var muro_relevo: bool = false
+var muro_inamovible: bool = false
+var muro_no_cae: bool = false
+var muro_no_cae_usado: bool = false
+
+func plantado_por_muro() -> bool:
+	return muro_inamovible and proteger_turnos > 0
 
 # (30/11) PLANTADO EN CARNE (Guardia de carne): ni empujones ni retrasos.
 func carne_plantado() -> bool:

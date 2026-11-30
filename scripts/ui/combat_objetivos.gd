@@ -217,6 +217,19 @@ func _reenlazar_coberturas() -> void:
 func _romper_cobertura(c: Combatant) -> void:
 	if c == null:
 		return
+	# (30/11, Muro) RELEVO: los que cubria, Baluarte 2 turnos; y el SEGUNDO cubierto (Dos protegidos) se suelta
+	if c.proteger_turnos > 0 and c.muro_relevo:
+		for cub in [c.protegiendo_a, c.protegiendo_b]:
+			if cub != null and is_instance_valid(cub) and (cub as Combatant).is_alive():
+				(cub as Combatant).apply_status(StatusEffects.Id.BALUARTE, 2)
+	if c.protegiendo_b != null:
+		if c.protegiendo_b.protegido_por == c:
+			c.protegiendo_b.protegido_por = null
+		c.protegiendo_b = null
+	c.muro_capa = 0.0
+	c.muro_relevo = false
+	c.muro_inamovible = false
+	c.muro_no_cae = false
 	if c.protegiendo_a != null:
 		if c.protegiendo_a.protegido_por == c:
 			c.protegiendo_a.protegido_por = null
@@ -224,6 +237,8 @@ func _romper_cobertura(c: Combatant) -> void:
 	c.proteger_turnos = 0
 	# Y por el otro lado: si a ESTE lo estaban cubriendo, el que lo cubria se queda sin trabajo.
 	if c.protegido_por != null:
+		if c.protegido_por.protegiendo_b == c:   # (30/11) era el segundo: solo se suelta el
+			c.protegido_por.protegiendo_b = null
 		if c.protegido_por.protegiendo_a == c:
 			c.protegido_por.protegiendo_a = null
 			c.protegido_por.proteger_turnos = 0

@@ -587,6 +587,11 @@ func _arbol_tras_usar(ab: AbilityData, obj: Combatant, en_mapa: bool, reparto_ma
 	var out: Array = []
 	var p: Combatant = _pantalla._player
 	out.append_array(_espada_larga_tras_usar(ab, p))
+	# (30/11) MAS ENTRADAS (Escolta)
+	if ab.esc_usos > 0:
+		var ge = p.get_status(StatusEffects.Id.ESCOLTA)
+		if ge != null:
+			ge.usos = ab.esc_usos
 	# (30/11) LA COBERTURA (Al abrigo): lo que depende de esta lanzada (la capa de tu escudo, cuantos caben dentro, a ti).
 	if ab.efectos.any(func(a): return a != null and int(a.estado) == StatusEffects.Id.AL_ABRIGO):
 		var cubiertos: Array = _pantalla._aliados_vivos().filter(func(c): return (c as Combatant).has_status(StatusEffects.Id.AL_ABRIGO) \
@@ -1814,6 +1819,7 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 		_pantalla._player.escudo_contra_extra = maxf(_pantalla._player.escudo_contra_extra, ab.escudo_contra_extra)
 	# Postura de contraataque del estoque (KAN-57): entras en guardia hasta tu proxima accion.
 	# Bajas velocidad (data-driven), esquivas mas y devuelves los golpes que esquivas (riposte).
+	_pantalla._tras_habilidad = true   # (30/11) Doble entrada (Escolta): lo que abre el hueco ha sido una habilidad
 	if ab.postura_contraataque:
 		estados_log += poner_guardia(_pantalla._player, ab, true)
 	# (26/11, espada corta) PRESTEZA (Cambio de ritmo): un estado para quien la usa.
@@ -1847,6 +1853,34 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 			a_cubrir.protegido_por = _pantalla._player
 			_pantalla._player.proteger_turnos = ab.protege_turnos
 			_pantalla._defendiendo[_pantalla._player] = true   # cubrir es tener el escudo alto: ver _begin_player_turn
+			# (30/11) LO DEL ARBOL DEL MURO
+			var pm: Combatant = _pantalla._player
+			pm.muro_capa = pm.capa_escudo_nodo() * ab.guardia_capa_tamano
+			pm.muro_relevo = ab.muro_relevo
+			pm.muro_inamovible = ab.muro_inamovible
+			pm.muro_no_cae = ab.muro_no_cae
+			pm.muro_no_cae_usado = false
+			if ab.muro_dos:   # DOS PROTEGIDOS: y el compañero mas cerca del elegido
+				var mejor: Combatant = null
+				var dmin: float = INF
+				for al in _pantalla._aliados_vivos():
+					if al == pm or al == a_cubrir or al.protegido_por != null:
+						continue
+					var dd: float = _pantalla.turno_mapa.pies_de(al).distance_to(_pantalla.turno_mapa.pies_de(a_cubrir)) \
+						if en_mapa else 0.0
+					if (not en_mapa or dd <= ab.forma_rango) and dd < dmin:
+						dmin = dd
+						mejor = al
+				if mejor != null:
+					pm.protegiendo_b = mejor
+					mejor.protegido_por = pm
+					estados_log.append("cubre también a %s" % mejor.nombre)
+			if ab.muro_coraza_cargas > 0:   # CORAZA DE MURO
+				pm.apply_status(StatusEffects.Id.CORAZA_ALZADA, ab.protege_turnos)
+				var cor = pm.get_status(StatusEffects.Id.CORAZA_ALZADA)
+				if cor != null:
+					cor.usos = ab.muro_coraza_cargas
+					cor.sumar_autor(pm, ab, ab.extras_de_estado(StatusEffects.Id.CORAZA_ALZADA))
 			# EN EL MAPA te pones a su lado, de donde le viene el enemigo.
 			if en_mapa:
 				_pantalla.turno_mapa.pedir_ponerse_delante(_pantalla._player, a_cubrir)

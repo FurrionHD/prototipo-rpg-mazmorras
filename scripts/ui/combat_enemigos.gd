@@ -369,6 +369,8 @@ func _enemy_turn(e: Combatant) -> void:
 	# abajo porque lo miran dos cosas: el contador de bloqueo (justo debajo) y la excelia de Resistencia.
 	var dmg_bruto: float = float(result.get("dmg_sin_mitigar", dmg / m_pac)) * m_pac
 	dmg *= _runa_corona_mult(obj)
+	dmg = _escolta_reparte(e, obj, dmg)
+	dmg = _muro_encaja(e, obj, dmg)
 	obj.take_damage(dmg)
 	_runas_al_encajar(e, obj, true)
 	_carne_al_encajar(e, obj, dmg)
@@ -2208,7 +2210,9 @@ func _enemy_resolver_golpes_(e: Combatant, ab: AbilityData, t: Combatant, n_golp
 			var dmg_bruto: float = float(result.get("dmg_sin_mitigar", result.damage)) \
 				* ab.dano_mult * escala * e.dummy_dmg_out_mult * m_golpe
 			dmg *= _runa_corona_mult(t)
+			dmg = _escolta_reparte(e, t, dmg)
 			dmg *= _runa_musgo_mult(t, ab)
+			dmg = _muro_encaja(e, t, dmg)
 			dmg *= _limaduras_mult(e, ab)
 			dmg *= _rayo_mult(e, ab)
 			# CORTES DE VIENTO (05/11, el Vendaval rojo): su cuerpo a cuerpo pega menos, porque te llega ademas el corte.
@@ -2871,6 +2875,64 @@ func _runa_corona_mult(t: Combatant) -> float:
 
 # Tras encajar: Pegajoso al que te pega de cerca (Masa gelatinosa), el escudo de agua roto moja a quien lo rompio
 # (Marea) y, si 't' se queda tiritando, el de la Corona se los lleva (una vez por pelea). 'basico' = su golpe a secas.
+# (30/11) LA ESCOLTA, del lado del escoltado (su arbol): RECIBIR POR EL (parte del golpe a quien le escolta, con su guardia
+# si la tiene), GUARDIA COMPARTIDA (si el escolta defiende, media capa suya), LO QUE ENCAJO ME ANIMA y CUERPO A TIERRA (bajo
+# el 30 %, el golpe entero al escolta, una vez). Devuelve lo que le entra al escoltado.
+func _escolta_reparte(e: Combatant, t: Combatant, dmg: float) -> float:
+	if t == null or dmg <= 0.0 or not _pantalla._aliados.has(t):
+		return dmg
+	for esc in _pantalla._aliados_vivos():
+		if esc == t or esc.escoltando_a != t:
+			continue
+		var ge = esc.get_status(StatusEffects.Id.ESCOLTA)
+		if ge == null:
+			continue
+		var defiende: bool = bool(_pantalla._defendiendo.get(esc, false))
+		if bool(ge.extra("esc_guardia", false)) and defiende:
+			dmg *= 1.0 - esc.capa_escudo_nodo() * 0.5
+		var parte: float = 0.0
+		if bool(ge.extra("esc_tierra", false)) and not bool(ge.extra("esc_tierra_hecho", false)) \
+				and t.current_hp / maxf(1.0, t.max_hp) < AbilityData.ESC_TIERRA_VIDA:
+			ge.extras["esc_tierra_hecho"] = true
+			parte = dmg
+			_pantalla._log_extra("🛡 %s se tira delante de %s." % [esc.nombre, t.nombre])
+		elif float(ge.extra("esc_recibe")) > 0.0:
+			parte = dmg * float(ge.extra("esc_recibe"))
+		if parte <= 0.0:
+			continue
+		dmg -= parte
+		var le_entra: float = parte * ((1.0 - esc.defend_block) if defiende else 1.0)
+		esc.take_damage(le_entra)
+		if float(ge.extra("esc_anima")) > 0.0:
+			esc.regen_energy(float(ge.extra("esc_anima")) * esc.max_energy)
+		if not esc.is_alive():
+			_pantalla.altas._caer_aliado(esc)
+	return dmg
+
+
+# (30/11) EL MURO, del que cubre (su arbol): la CORAZA ALZADA (cada golpe una carga, un % menos; PINCHOS al que la gasta) y
+# EL MURO NO CAE (mientras cubre, el golpe que le tumbaria le deja a 1, una vez). Devuelve lo que le entra.
+func _muro_encaja(e: Combatant, t: Combatant, dmg: float) -> float:
+	if t == null or dmg <= 0.0:
+		return dmg
+	var cor = t.get_status(StatusEffects.Id.CORAZA_ALZADA)
+	if cor != null and cor.usos > 0:
+		dmg *= 1.0 - float(cor.extra("muro_v"))
+		var pinchos: float = float(cor.extra("muro_pinchos"))
+		if cor.gastar_uso():
+			t.quitar_estado(StatusEffects.Id.CORAZA_ALZADA)
+		if pinchos > 0.0 and e != null and e.is_alive() and _pantalla._enemies.has(e):
+			var dp: float = StatsMath.damage(pinchos * (t.def_value() + t.defend_defense), e.def_value())
+			e.take_damage(dp)
+			_pantalla._apuntar_dano(e, dp, t)
+			_pantalla._log_extra("🧱 %s se pincha con la coraza (%s)." % [_pantalla._etq(e), _pantalla._n(dp)])
+	if t.muro_no_cae and not t.muro_no_cae_usado and t.proteger_turnos > 0 and dmg >= t.current_hp:
+		t.muro_no_cae_usado = true
+		dmg = maxf(0.0, t.current_hp - 1.0)
+		_pantalla._log_extra("🧱 %s no cae: el muro sigue en pie." % t.nombre)
+	return dmg
+
+
 # (30/11) LA GUARDIA DE CARNE al encajar un golpe (su arbol, dentro del estado): Carne que cierra, Devolver, Sangre por
 # sangre; y cuenta los golpes (Furia contenida).
 func _carne_al_encajar(e: Combatant, t: Combatant, dmg: float) -> void:

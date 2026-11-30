@@ -512,6 +512,12 @@ func _apagar_visual(b: Dictionary, es_aliado: bool) -> void:
 func _caer_aliado(c: Combatant) -> void:
 	if c == null:
 		return
+	# (30/11) JURAMENTO DE ESCOLTA: al que le escoltaba con ese nodo, la Promesa rota.
+	for al in _pantalla._aliados_vivos():
+		var ge = al.get_status(StatusEffects.Id.ESCOLTA) if al != c else null
+		if ge != null and al.escoltando_a == c and bool(ge.extra("esc_jura", false)):
+			al.apply_status(StatusEffects.Id.PROMESA_ROTA)
+			_pantalla._log_extra("💔 %s no ha podido protegerle: Promesa rota." % al.nombre)
 	_pantalla._gauge.erase(c)
 	_pantalla._defendiendo.erase(c)
 	_pantalla._casteos.erase(c)

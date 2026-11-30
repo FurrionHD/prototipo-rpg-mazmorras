@@ -415,6 +415,19 @@ func _stat_base_del_estado(clave: String) -> float:
 func extras_de_estado(id_estado: int) -> Dictionary:
 	var out: Dictionary = {}
 	match id_estado:
+		StatusEffects.Id.CORAZA_ALZADA:   # (30/11) el Muro
+			out["muro_v"] = muro_coraza_v
+			if muro_pinchos > 0.0:
+				out["muro_pinchos"] = muro_pinchos
+			if muro_rehace:
+				out["muro_rehace"] = muro_coraza_cargas
+		StatusEffects.Id.ESCOLTA:   # (30/11) su arbol
+			for k in ["esc_pct", "esc_recibe", "esc_anima", "esc_remate", "esc_dos"]:
+				if float(get(k)) > 0.0:
+					out[k] = float(get(k))
+			for k in ["esc_guardia", "esc_tierra", "esc_doble", "esc_jura"]:
+				if bool(get(k)):
+					out[k] = true
 		StatusEffects.Id.AL_ABRIGO:   # (30/11) la Cobertura
 			if abrigo_cargas > 0:
 				out["abrigo_cargas"] = abrigo_cargas
@@ -989,6 +1002,33 @@ const CARNE_SANGRE_TOPE := 5
 @export var abrigo_detras: float = 0.0
 @export var abrigo_filas: bool = false
 const ABRIGO_JUNTOS_TOPE := 3
+# ESCOLTA (30/11, su arbol; dentro del estado ESCOLTA). PCT: lo que pega cada entrada (0,75 de serie). USOS: entradas (5).
+# RECIBE: % de lo que le hacen al escoltado que encajas tu. GUARDIA: si defiendes, el escoltado para con media capa tuya.
+# ANIMA: energia por golpe encajado por el. TIERRA: bajo el 30 %, el siguiente golpe entero a ti (una vez). REMATE: +% si su
+# ataque deja un estado malo. DOBLE: tras sus habilidades, dos entradas. DOS: los dos +% al recien golpeado, hasta tu turno.
+# JURA: si cae, la Promesa rota.
+@export var esc_pct: float = 0.0
+@export var esc_usos: int = 0
+@export var esc_recibe: float = 0.0
+@export var esc_guardia: bool = false
+@export var esc_anima: float = 0.0
+@export var esc_tierra: bool = false
+@export var esc_remate: float = 0.0
+@export var esc_doble: bool = false
+@export var esc_dos: float = 0.0
+@export var esc_jura: bool = false
+const ESC_TIERRA_VIDA := 0.30
+# MURO (30/11, su arbol). CORAZA: cargas del estado CORAZA ALZADA y el % de cada una; REHACE: +1 por turno tuyo; PINCHOS: %
+# de tu defensa al que gasta una. DOS: cubres a dos. RELEVO: al acabarse o romperse, Baluarte 2 t a los cubiertos. INAMOVIBLE:
+# mientras cubres, ni empujones ni retrasos. NO CAE: mientras cubres, el golpe que te tumbaria te deja a 1 (una vez).
+@export var muro_coraza_cargas: int = 0
+@export var muro_coraza_v: float = 0.0
+@export var muro_rehace: bool = false
+@export var muro_pinchos: float = 0.0
+@export var muro_dos: bool = false
+@export var muro_relevo: bool = false
+@export var muro_inamovible: bool = false
+@export var muro_no_cae: bool = false
 const CARNE_FURIA_TOPE := 0.40
 # CUBRIR AL DE AL LADO (Guardia rota): mientras dure su guardia, los golpes al compañero pegado a ti los encajas tu.
 @export var cubre_al_lado: bool = false
@@ -1891,6 +1931,41 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			return ("Mientras dura, a ti te eligen x%s más a menudo." % String.num(abrigo_detras, 1).replace(".", ",")) if abrigo_detras > 0.0 else ""
 		"abrigo_filas":
 			return "Al acabarse, cada cubierto queda en guardia hasta su siguiente turno." if abrigo_filas else ""
+		"esc_pct":
+			return ("Cada entrada detrás pega al %s de un básico." % _pct_entero(esc_pct)) if esc_pct > 0.0 else ""
+		"esc_usos":
+			return ("Entradas: %d." % esc_usos) if esc_usos > 0 else ""
+		"esc_recibe":
+			return ("Encajas un %s de lo que le hacen a quien escoltas." % _pct_entero(esc_recibe)) if esc_recibe > 0.0 else ""
+		"esc_guardia":
+			return "Si defiendes, quien escoltas para con una capa a la mitad de la tuya." if esc_guardia else ""
+		"esc_anima":
+			return ("Cada golpe que encajas por él te devuelve un %s de tu energía máxima." % _pct_entero(esc_anima)) if esc_anima > 0.0 else ""
+		"esc_tierra":
+			return "Si quien escoltas baja del 30 % de su vida, el siguiente golpe que le iba lo encajas tú entero (una vez)." if esc_tierra else ""
+		"esc_remate":
+			return ("Si su ataque deja al enemigo con un estado malo, tu entrada pega un %s más." % _pct_entero(esc_remate)) if esc_remate > 0.0 else ""
+		"esc_doble":
+			return "Detrás de sus habilidades (no de sus básicos) entras dos veces." if esc_doble else ""
+		"esc_dos":
+			return ("Los dos le hacéis un %s más al enemigo recién golpeado, hasta tu turno." % _pct_entero(esc_dos)) if esc_dos > 0.0 else ""
+		"esc_jura":
+			return "Si cae quien escoltas, te queda la Promesa rota: +30 % de ataque 3 turnos." if esc_jura else ""
+		"muro_coraza_cargas", "muro_coraza_v":
+			return ("Al plantarte ganas %d cargas de Coraza alzada: cada golpe que encajas gasta una y te entra un %s menos." % [
+				muro_coraza_cargas, _pct_entero(muro_coraza_v)]) if muro_coraza_cargas > 0 else ""
+		"muro_rehace":
+			return "Cada turno tuyo con el Muro recuperas una carga de coraza (hasta las del principio)." if muro_rehace else ""
+		"muro_pinchos":
+			return ("Cada carga que se gasta, el que te ha pegado se come un %s de tu defensa." % _pct_entero(muro_pinchos)) if muro_pinchos > 0.0 else ""
+		"muro_dos":
+			return "Cubres a dos: al elegido y al compañero más cerca de él." if muro_dos else ""
+		"muro_relevo":
+			return "Cuando el Muro se acaba o se rompe, los que cubrías ganan Baluarte 2 turnos." if muro_relevo else ""
+		"muro_inamovible":
+			return "Mientras cubres, no te pueden empujar ni retrasar en la barra." if muro_inamovible else ""
+		"muro_no_cae":
+			return "Mientras cubres, el primer golpe que te tumbaría te deja a 1 de vida." if muro_no_cae else ""
 		"se_aparta":
 			return ("Tras el golpe te apartas %d px de quien le has dado." % roundi(se_aparta)) if se_aparta > 0.0 else ""
 		"cubre_al_lado":

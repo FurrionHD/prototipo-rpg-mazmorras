@@ -56,6 +56,8 @@ func _montar(hab: String, ids: Array) -> AbilityData:
 func _turno() -> Combatant:
 	await _esperar_a(func() -> bool: return combat._fx == null or not combat._fx.ocupado(), 10.0)
 	await _esperar_a(func() -> bool: return t._deslices.is_empty(), 5.0)
+	# (los empujones van con retraso: uno del caso anterior moveria a un enemigo ya recolocado)
+	await _esperar_a(func() -> bool: return t._tirones.is_empty(), 5.0)
 	if not await _esperar_a(func() -> bool: return t._fase == t.Fase.MOVIENDO, 30.0):
 		print("MAL: no llego un turno de los tuyos")
 		return null
@@ -79,6 +81,7 @@ func _colocar(yo: Combatant, seps: Array) -> void:
 			continue
 		e.statuses.clear()
 		e.current_hp = e.max_hp
+		e._control_n = 0   # (la escalera del control: los casos de antes ya le han aturdido)
 	await _esperar(3)
 
 
@@ -147,6 +150,9 @@ func _correr() -> void:
 	await _carne()
 	await _postura()
 	await _cobertura()
+	await _muro()
+	# (la Escolta, la ultima: su Juramento tumba a un compañero de mentira)
+	await _escolta()
 	print("=== FIN (%s) ===" % ("TODO BIEN" if _mal == 0 else "%d MAL" % _mal))
 	get_tree().quit(0 if _mal == 0 else 1)
 
@@ -263,8 +269,11 @@ func _embestida() -> void:
 			yo = await _turno()
 			await _colocar(yo, [8.0, 8.0 + t.radio_pisa(es[0]) * 2.0 + 2.0, 200.0])
 			hp1 = es[1].current_hp
+		var c_antes: Dictionary = t.choque_de_tiron(es[0], yo, ch.tiron)
 		_lanzar(ch, t.pies_de(es[0]))
 		atur = es[0].has_status(StatusEffects.Id.ATURDIDO)
+		print("    [traza] intento %d: yo %s, es0 %s, es1 %s, choque antes %s, es1 %d -> %d, aturdido %s" % [intento, str(t.pies_de(yo)),
+			str(t.pies_de(es[0])), str(t.pies_de(es[1])), str(c_antes), roundi(hp1), roundi(es[1].current_hp), str(atur)])
 		if atur:
 			break
 	_ver(atur, "Contra la pared: el estampado queda Aturdido")
@@ -374,6 +383,7 @@ func _postura() -> void:
 	var atur := false
 	for _i in 30:
 		e.statuses.clear()
+		e._control_n = 0
 		combat.enemigos._contraatacar(e, yo)
 		if e.has_status(StatusEffects.Id.ATURDIDO):
 			atur = true
@@ -461,3 +471,118 @@ func _cobertura() -> void:
 	_ver(gb != null and absf(gb.def_mult() - 1.25 * (1.0 + 0.05 * n)) < 0.001,
 		"Juntos aguantamos: %d dentro, defensa x%.3f" % [dentro.size(), gb.def_mult() if gb != null else 0.0])
 	_ver(absf(yo.status_aggro_mult() - 1.5) < 0.001, "Detras de mi: a el le eligen x1,5 (x%.2f)" % yo.status_aggro_mult())
+
+
+# LA ESCOLTA: Recibir por el, Guardia compartida, Cuerpo a tierra, Juramento de escolta; Mas entradas, Doble entrada.
+func _escolta() -> void:
+	print("--- ESCOLTA")
+	var yo: Combatant = await _turno()
+	if yo == null:
+		return
+	await _colocar(yo, [60.0, 120.0, 180.0])
+	await _companeros(yo, true)
+	var otro: Combatant = null
+	for c in combat._aliados:
+		if c != yo:
+			otro = c
+			break
+	# B primero (no tumba a nadie)
+	combat._hab_aliado = otro
+	_lanzar(_montar("escolta", ["entrada_fuerte", "mas_entradas", "doble_entrada"]), t.pies_de(otro))
+	var g = yo.get_status(StatusEffects.Id.ESCOLTA)
+	_ver(g != null and yo.escoltando_a == otro, "Escolta: pegado a %s" % otro.nombre)
+	if g == null:
+		return
+	print(g.resumen(yo))
+	_ver(g.usos == 7, "Mas entradas: 7 (%d)" % g.usos)
+	_ver(bool(g.extra("esc_doble", false)) and absf(float(g.extra("esc_pct")) - 0.75 * 1.96 * 1.2) < 0.001,
+		"Doble entrada, y cada entrada sube con el nivel (%d %%)" % roundi(float(g.extra("esc_pct")) * 100.0))
+	yo.quitar_estado(StatusEffects.Id.ESCOLTA)
+	# A
+	yo = await _turno()
+	if yo == null:
+		return
+	await _colocar(yo, [60.0, 120.0, 180.0])
+	await _companeros(yo, true)
+	otro = null
+	for c in combat._aliados:
+		if c != yo:
+			otro = c
+			break
+	combat._hab_aliado = otro
+	_lanzar(_montar("escolta", ["recibir_por_el", "guardia_compartida", "cuerpo_a_tierra", "juramento_de_escolta"]), t.pies_de(otro))
+	_ver(yo.escoltando_a == otro, "Escolta: pegado a %s" % otro.nombre)
+	combat._defendiendo[yo] = false   # (puede venir en guardia de antes: la Guardia compartida lo cambiaria)
+	var hp_yo: float = yo.current_hp
+	var le: float = combat.enemigos._escolta_reparte(es[0], otro, 100.0)
+	_ver(absf(le - 70.0) < 0.01 and absf((hp_yo - yo.current_hp) - 30.0) < 0.01, "Recibir por el: de 100, 30 a el y 70 al escoltado")
+	combat._defendiendo[yo] = true
+	le = combat.enemigos._escolta_reparte(es[0], otro, 100.0)
+	_ver(le < 70.0 - 0.01, "Guardia compartida: si defiende, el escoltado para con media capa (%.1f)" % le)
+	combat._defendiendo[yo] = false
+	otro.current_hp = otro.max_hp * 0.2
+	hp_yo = yo.current_hp
+	le = combat.enemigos._escolta_reparte(es[0], otro, 100.0)
+	_ver(is_zero_approx(le) and absf((hp_yo - yo.current_hp) - 100.0) < 0.01, "Cuerpo a tierra: bajo el 30 %, el golpe entero a el")
+	le = combat.enemigos._escolta_reparte(es[0], otro, 100.0)
+	_ver(absf(le - 70.0) < 0.01, "y solo una vez")
+	otro.current_hp = otro.max_hp
+	combat.altas._caer_aliado(otro)
+	_ver(yo.has_status(StatusEffects.Id.PROMESA_ROTA), "Juramento de escolta: si cae, la Promesa rota")
+
+
+# EL MURO: Coraza alzada (cargas, gruesa, pinchos), El muro no cae; Dos protegidos, Relevo, Escudo alto, Inamovible.
+func _muro() -> void:
+	print("--- MURO")
+	var yo: Combatant = await _turno()
+	if yo == null:
+		return
+	await _colocar(yo, [60.0, 120.0, 180.0])
+	await _companeros(yo, true)
+	var otro: Combatant = null
+	for c in combat._aliados:
+		if c != yo:
+			otro = c
+			break
+	combat._hab_aliado = otro
+	_lanzar(_montar("muro_guardian", ["coraza_de_muro", "coraza_gruesa", "coraza_con_pinchos", "el_muro_no_cae"]), t.pies_de(otro))
+	_ver(yo.protegiendo_a == otro and otro.protegido_por == yo, "Muro: delante de %s" % otro.nombre)
+	var cor = yo.get_status(StatusEffects.Id.CORAZA_ALZADA)
+	_ver(cor != null and cor.usos == 3, "Coraza de muro: 3 cargas")
+	if cor != null:
+		print(cor.resumen(yo))
+	var e: Combatant = es[0]
+	var hp_e: float = e.current_hp
+	var le: float = combat.enemigos._muro_encaja(e, yo, 100.0)
+	_ver(absf(le - 85.0) < 0.01, "Coraza gruesa: de 100 le entran 85")
+	_ver(e.current_hp < hp_e, "Coraza con pinchos: el que la gasta se pincha")
+	combat.enemigos._muro_encaja(e, yo, 100.0)
+	combat.enemigos._muro_encaja(e, yo, 100.0)
+	_ver(not yo.has_status(StatusEffects.Id.CORAZA_ALZADA), "gastadas las 3, se va")
+	yo.current_hp = 50.0
+	le = combat.enemigos._muro_encaja(e, yo, 1000.0)
+	_ver(absf(le - 49.0) < 0.01, "El muro no cae: el golpe que le tumbaria le deja a 1")
+	le = combat.enemigos._muro_encaja(e, yo, 1000.0)
+	_ver(absf(le - 1000.0) < 0.01, "y solo una vez")
+	yo.current_hp = yo.max_hp
+	combat.objetivos._romper_cobertura(yo)
+	# B
+	yo = await _turno()
+	if yo == null:
+		return
+	await _colocar(yo, [60.0, 120.0, 180.0])
+	await _companeros(yo, true)
+	otro = null
+	for c in combat._aliados:
+		if c != yo:
+			otro = c
+			break
+	combat._hab_aliado = otro
+	_lanzar(_montar("muro_guardian", ["dos_protegidos", "relevo", "escudo_alto_b", "inamovible_b"]), t.pies_de(otro))
+	var cubiertos: Array = combat._aliados.filter(func(c): return c.protegido_por == yo)
+	_ver(cubiertos.size() == 2, "Dos protegidos: cubre a dos (%d)" % cubiertos.size())
+	_ver(yo.plantado_por_muro(), "Inamovible: mientras cubre, no le mueven")
+	_ver(absf(yo.muro_capa - yo.capa_escudo_nodo()) < 0.001, "Escudo alto: la capa de su escudo mientras cubre")
+	combat.objetivos._romper_cobertura(yo)
+	_ver(cubiertos.all(func(c): return c.has_status(StatusEffects.Id.BALUARTE) and c.protegido_por == null),
+		"Relevo: al romperse, los dos con Baluarte y libres")

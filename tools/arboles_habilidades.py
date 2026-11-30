@@ -1373,6 +1373,97 @@ ARBOLES["cobertura"] = [
 ]
 
 
+# ESCOLTA (solo el normal): te pegas a un aliado (150 px) y entras detras de cada ataque suyo al 75 %, 5 veces; 58 EN,
+# enfr 6. Su "daño" es el de las entradas (esc_pct), que sube con el presupuesto como la contra de la Postura.
+# Ramas: A REPARTIR EL DAÑO | B MAS GOLPES. Lo de los nodos, dentro del estado ESCOLTA.
+def entrada(nv, parte):
+    return round(0.75 * 1.4 ** (nv - 2) * (1.0 + 0.4 * parte), 4)
+
+
+EXTRA_LINEA["escolta"] = lambda nv: {"esc_pct": ("set", round(0.75 * 1.4 ** (nv - 1), 4))}
+ARBOLES["escolta"] = [
+    ("recibir_por_el", 2, [], ["entrada_fuerte"], "Recibir por él",
+     "Lo que le iba a él, una parte te la llevas tú.",
+     {"esc_recibe": ("set", 0.30), "esc_pct": ("set", entrada(2, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("entrada_fuerte", 2, [], ["recibir_por_el"], "Entrada fuerte",
+     "Detrás de él, y con todo.",
+     {"esc_pct": ("set", entrada(2, 1.0)), "potencia_coste": (P, 1.0)}),
+    ("guardia_compartida", 3, ["recibir_por_el"], ["lo_que_encajo"], "Guardia compartida",
+     "Tu escudo le tapa a él también, aunque sea a medias.",
+     {"esc_guardia": ("set", True), "esc_pct": ("set", entrada(3, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("lo_que_encajo", 3, ["recibir_por_el"], ["guardia_compartida"], "Lo que encajo, me anima",
+     "Cada golpe que te llevas por él te da aire.",
+     {"esc_anima": ("set", 0.02), "esc_pct": ("set", entrada(3, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("mas_entradas", 3, ["entrada_fuerte"], ["rematar_juntos"], "Más entradas",
+     "Más huecos que aprovechar.",
+     {"esc_usos": ("set", 7), "esc_pct": ("set", entrada(3, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("rematar_juntos", 3, ["entrada_fuerte"], ["mas_entradas"], "Rematar juntos",
+     "Si él lo deja tocado, tú lo rematas.",
+     {"esc_remate": ("set", 0.30), "esc_pct": ("set", entrada(3, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("cuerpo_a_tierra", 4, ["guardia_compartida", "lo_que_encajo"], ["los_dos_a_una_a"], "Cuerpo a tierra",
+     "Cuando él ya no aguanta, te tiras delante.",
+     {"esc_tierra": ("set", True), "esc_pct": ("set", entrada(4, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("los_dos_a_una_a", 4, ["guardia_compartida", "lo_que_encajo"], ["cuerpo_a_tierra"], "Los dos a una",
+     "Al que tocáis, lo tocáis los dos.",
+     {"esc_dos": ("set", 0.10), "esc_pct": ("set", entrada(4, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("doble_entrada", 4, ["mas_entradas", "rematar_juntos"], ["los_dos_a_una_b"], "Doble entrada",
+     "Detrás de lo fuerte, dos veces.",
+     {"esc_doble": ("set", True), "esc_pct": ("set", entrada(4, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("los_dos_a_una_b", 4, ["mas_entradas", "rematar_juntos"], ["doble_entrada"], "Los dos a una",
+     "Al que tocáis, lo tocáis los dos.",
+     {"esc_dos": ("set", 0.10), "esc_pct": ("set", entrada(4, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("escolta_larga", 5, ["cuerpo_a_tierra", "los_dos_a_una_a", "doble_entrada", "los_dos_a_una_b"], ["juramento_de_escolta"],
+     "Escolta larga", "Le sigues aunque se aleje.",
+     {"forma_rango": ("set", 220.0), "esc_pct": ("set", entrada(5, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("juramento_de_escolta", 5, ["cuerpo_a_tierra", "los_dos_a_una_a", "doble_entrada", "los_dos_a_una_b"], ["escolta_larga"],
+     "Juramento de escolta", "Juraste que no le pasaría nada.",
+     {"esc_jura": ("set", True), "esc_pct": ("set", entrada(5, 0.5)), "potencia_coste": (P, 1.0)}),
+]
+
+
+# MURO (solo el grande): te plantas delante de un aliado (150 px) 3 turnos; lo que iba para el viene para ti, en guardia; si
+# te aturden no vale; 66 EN, enfr 7. No pega. Ramas: A CORAZA POR CARGAS | B MURO DOBLE.
+ARBOLES["muro_guardian"] = [
+    ("coraza_de_muro", 2, [], ["dos_protegidos"], "Coraza de muro",
+     "Placa sobre placa, delante de los tuyos.",
+     {"muro_coraza_cargas": ("set", 3), "muro_coraza_v": ("set", 0.10), "potencia_coste": (P, 1.0)}),
+    ("dos_protegidos", 2, [], ["coraza_de_muro"], "Dos protegidos",
+     "Detrás de un escudo grande caben dos.",
+     {"muro_dos": ("set", True), "potencia_coste": (P, 1.0)}),
+    ("coraza_gruesa", 3, ["coraza_de_muro"], ["rehacer_la_coraza"], "Coraza gruesa",
+     "Placas más gordas.",
+     {"muro_coraza_v": ("set", 0.15), "potencia_coste": (P, 1.0)}),
+    ("rehacer_la_coraza", 3, ["coraza_de_muro"], ["coraza_gruesa"], "Rehacer la coraza",
+     "Entre golpe y golpe, recolocas las placas.",
+     {"muro_rehace": ("set", True), "potencia_coste": (P, 1.0)}),
+    ("relevo", 3, ["dos_protegidos"], ["escudo_alto_b"], "Relevo",
+     "Cuando bajas el escudo, ellos ya están listos.",
+     {"muro_relevo": ("set", True), "potencia_coste": (P, 1.0)}),
+    ("escudo_alto_b", 3, ["dos_protegidos"], ["relevo"], "Escudo alto",
+     "Mientras cubres, el escudo no baja.",
+     {"guardia_capa_tamano": ("set", 1.0), "potencia_coste": (P, 1.0)}),
+    ("coraza_con_pinchos", 4, ["coraza_gruesa", "rehacer_la_coraza"], ["inamovible_a"], "Coraza con pinchos",
+     "Quien arranca una placa, se pincha.",
+     {"muro_pinchos": ("set", 0.15), "potencia_coste": (P, 1.0)}),
+    ("inamovible_a", 4, ["coraza_gruesa", "rehacer_la_coraza"], ["coraza_con_pinchos"], "Inamovible",
+     "No hay quien mueva un muro.",
+     {"muro_inamovible": ("set", True), "potencia_coste": (P, 1.0)}),
+    ("inamovible_b", 4, ["relevo", "escudo_alto_b"], ["escudo_alto_4"], "Inamovible",
+     "No hay quien mueva un muro.",
+     {"muro_inamovible": ("set", True), "potencia_coste": (P, 1.0)}),
+    # (no cuelga del Escudo alto del 3: no se coge dos veces)
+    ("escudo_alto_4", 4, ["relevo"], ["inamovible_b"], "Escudo alto",
+     "Mientras cubres, el escudo no baja.",
+     {"guardia_capa_tamano": ("set", 1.0), "potencia_coste": (P, 1.0)}),
+    ("mano_rapida_m", 5, ["coraza_con_pinchos", "inamovible_a", "inamovible_b", "escudo_alto_4"], ["el_muro_no_cae"],
+     "Mano rápida", "Antes de que te des cuenta, ya estás delante otra vez.",
+     {"cooldown": ("add", -1), "potencia_coste": (P, 1.0)}),
+    ("el_muro_no_cae", 5, ["coraza_con_pinchos", "inamovible_a", "inamovible_b", "escudo_alto_4"], ["mano_rapida_m"],
+     "El muro no cae", "Mientras haya alguien detrás, no te vas a caer.",
+     {"muro_no_cae": ("set", True), "potencia_coste": (P, 1.0)}),
+]
+
+
 def _valor(v) -> str:
     if isinstance(v, list):
         return "[" + ", ".join(_valor(x) for x in v) + "]"

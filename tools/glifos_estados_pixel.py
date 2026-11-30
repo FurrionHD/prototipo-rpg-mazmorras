@@ -273,7 +273,7 @@ ASIGNACION = {
     "RESCOLDO": ("quemadura", "debuff"), "MUSGO_QUEMADO": ("quemadura", "debuff"), "INFECTADO": ("veneno", "cura"),
     "DESJARRETADO": ("sangrado", "debuff"), "COSTRA_SANGRE": ("sangrado", "especial"),
     # bajadas al enemigo
-    "LENTO": ("velocidad", "debuff"), "PEGAJOSO": ("velocidad", "debuff"), "DEBIL": ("debil", "debuff"), "HOJA_TRABADA": ("debil", "debuff"), "AL_ABRIGO": ("barrera", "neutro"),
+    "LENTO": ("velocidad", "debuff"), "PEGAJOSO": ("velocidad", "debuff"), "DEBIL": ("debil", "debuff"), "HOJA_TRABADA": ("debil", "debuff"), "AL_ABRIGO": ("barrera", "neutro"), "PROMESA_ROTA": ("ataque", "buff"), "CORAZA_ALZADA": ("defensa", "neutro"),
     "NERVIO_TOCADO": ("debil", "debuff"), "GUARDIA_VENCIDA": ("debil", "debuff"), "COLMILLOS_ROTOS": ("debil", "debuff"),
     "VULNERABLE": ("vulnerable", "debuff"), "CORROSION": ("vulnerable", "cura"), "SAVIA_NEGRA": ("vulnerable", "debuff"),
     "GUARDIA_LEIDA": ("vulnerable", "debuff"), "MARCA": ("marca", "debuff"), "HUECO_SENALADO": ("marca", "debuff"),
