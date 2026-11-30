@@ -419,6 +419,8 @@ func extras_de_estado(id_estado: int) -> Dictionary:
 				out["m_" + str(k)] = float(estado_stat_mult[k])
 			if debil_quita_critico > 0.0:
 				out["temblor"] = debil_quita_critico
+			if nervio_calambre > 0.0:
+				out["calambre"] = nervio_calambre
 		StatusEffects.Id.VELO_HUMO:
 			if sigilo_esquiva > 0.0:
 				out["sig_esquiva"] = sigilo_esquiva
@@ -733,6 +735,7 @@ func secundario_para(n_enemigos: int) -> float:
 @export var imbue_con_sangre: float = 0.0    # PONZOÑA Y SANGRE: envenenado y sangrando, los dos hacen este % de mas
 @export var imbue_aviva: bool = false   # (30/11) VENENO VIVO: cada golpe a un envenenado le aviva el veneno (Combatant.avivar_dots)
 @export var aviva_dots: bool = false   # (30/11) DESANGRAR: tras el golpe, todos sus DoT le hacen el daño de un turno sin gastarse
+@export var nervio_calambre: float = 0.0   # (30/11) CALAMBRE (Punzada): prob base de que el siguiente golpe lo Aturda (gasta el Nervio tocado)
 @export var aviva_mult: float = 1.0   # (30/11) lo que pega de mas el daño AVIVADO por esta habilidad (Desangrar, Reabrir: x1,4)
 @export var remate_aviva: bool = false   # (30/11) REABRIR (Rafaga): el ultimo golpe aviva veneno y Sangrado a cada uno que pille
 @export var imbue_revienta: bool = false     # TOXINA QUE REVIENTA: al tope de dosis, todo lo que le quedaba de golpe
@@ -1548,6 +1551,10 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 		"remate_aviva":
 			return ("El último golpe hace que el veneno y el Sangrado de cada enemigo que pille le inflijan al momento el daño de un "
 				+ "turno, sin quitárselos (una vez por turno tuyo a cada enemigo).") if remate_aviva else ""
+		"nervio_calambre":
+			return ("El Nervio tocado que causa da calambre: el siguiente golpe que reciba, venga de quien venga, tiene una "
+				+ "probabilidad base del %s de dejarlo Aturdido 1 turno; si lo deja, el Nervio tocado se gasta." % _pct_entero(nervio_calambre)) \
+				if nervio_calambre > 0.0 else ""
 		"aviva_mult":
 			return ("El daño por turno que aviva esta habilidad es un %s mayor." % _pct_entero(aviva_mult - 1.0)) \
 				if aviva_mult > 1.0 else ""

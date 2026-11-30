@@ -1449,6 +1449,7 @@ const EXTRAS := {
 	"buey_paciencia": "Cada golpe que encaja, su forma del buey hace un {p} más (hasta 3 veces).",
 	"buey_coste": "Su forma del buey cuesta un {p} menos de energía.",
 	"buey_salpica": "Su forma del buey hace un {p} de su daño también a los pegados a su objetivo.",
+	"calambre": "El siguiente golpe que reciba, venga de quien venga, tiene una probabilidad base del {p} de dejarlo Aturdido 1 turno; si lo deja, se le quita el Nervio tocado.",
 	"presa": "Contra él, todos tienen {v} de probabilidad de crítico por cada Desjarretado del mismo corte que siga en pie.",
 }
 # Las que son de CADA autor (las demas, de todos, una vez).

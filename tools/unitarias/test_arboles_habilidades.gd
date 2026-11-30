@@ -349,6 +349,38 @@ func test_desangrar_y_asesinato() -> void:
 	cerca(Hab.mult_arbol_golpe(a, tocado, 0, 0, 0), 1.4, 0.0001, "Asesinato: +40 % a uno por debajo del 30 %")
 
 
+# CALAMBRE (30/11, Punzada al nervio; la Reverberacion de HSR): el Nervio tocado con el nodo; el siguiente golpe que encaja
+# tira a Aturdirlo 1 turno y, si entra, el Nervio tocado se gasta. Los DoT no cuentan.
+func test_calambre_nervio() -> void:
+	var yo := _bicho("Esgrimista")
+	var pun: AbilityData = load("res://resources/abilities/punzada_al_nervio.tres")
+	var ab: AbilityData = Mejoras.montar_sin_nombre(pun, (pun.arbol as Array).filter(
+		func(n): return ["nervio_brazo", "pulso_firme", "cadena_nerviosa", "calambre"].has(String(n.id)))) as AbilityData
+	cerca(ab.nervio_calambre, 0.8, 0.0001, "Calambre: base 80 %")
+	cerca(float(ab.extras_de_estado(StatusEffects.Id.NERVIO_TOCADO).get("calambre", 0.0)), 0.8, 0.0001, "va dentro del Nervio tocado")
+	var aturdidos := 0
+	var bien := true
+	for i in 30:
+		var e := _bicho("Rata %d" % i)
+		e.apply_status(StatusEffects.Id.NERVIO_TOCADO)
+		e.get_status(StatusEffects.Id.NERVIO_TOCADO).sumar_autor(yo, ab, {"calambre": 0.8})
+		e.take_damage(5.0, true)   # un tick de DoT: no cuenta
+		bien = bien and e.has_status(StatusEffects.Id.NERVIO_TOCADO) and not e.has_status(StatusEffects.Id.ATURDIDO)
+		e.take_damage(5.0)
+		var at: bool = e.has_status(StatusEffects.Id.ATURDIDO)
+		if at:
+			aturdidos += 1
+		# o aturdido y sin Nervio, o sin aturdir y con el Nervio todavia
+		bien = bien and (at != e.has_status(StatusEffects.Id.NERVIO_TOCADO))
+	cierto(bien, "Calambre: los DoT no lo disparan; si aturde, se gasta el Nervio tocado; si no, sigue")
+	cierto(aturdidos >= 15, "y aturde a la mayoria (%d de 30)" % aturdidos)
+	var sin := _bicho("Sin nodo")
+	sin.apply_status(StatusEffects.Id.NERVIO_TOCADO)
+	sin.take_damage(5.0)
+	cierto(not sin.has_status(StatusEffects.Id.ATURDIDO) and sin.has_status(StatusEffects.Id.NERVIO_TOCADO),
+		"sin el nodo, el Nervio tocado no hace nada al recibir golpes")
+
+
 # AVIVAR (30/11, la daga, idea de HSR): sus DoT le hacen YA el daño de un turno SIN gastarse, una vez por turno del autor a
 # cada uno. Desangrar (todos, y la Puñalada x0,75), Reabrir de la Rafaga (veneno y sangrado) y Veneno vivo del Filo (veneno).
 func test_avivar_dots() -> void:

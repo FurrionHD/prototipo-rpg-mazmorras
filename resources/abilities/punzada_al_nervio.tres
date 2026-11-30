@@ -112,7 +112,7 @@ id = &"sobre_lo_tocado"
 nombre = "Sobre lo tocado"
 descripcion = "Donde ya duele, duele más."
 padres = Array[StringName]([&"atravesar_p", &"larga_p"])
-excluye = Array[StringName]([&"mano_segura", &"lena_al_caido"])
+excluye = Array[StringName]([&"mano_segura", &"lena_al_caido", &"calambre"])
 nivel_min = 5
 dominio = 1200
 oro = 640000
@@ -124,7 +124,7 @@ id = &"mano_segura"
 nombre = "Mano segura"
 descripcion = "No se aparta a tiempo quien no sabe que va hacia él."
 padres = Array[StringName]([&"cadena_nerviosa"])
-excluye = Array[StringName]([&"sobre_lo_tocado", &"lena_al_caido"])
+excluye = Array[StringName]([&"sobre_lo_tocado", &"lena_al_caido", &"calambre"])
 nivel_min = 5
 dominio = 1200
 oro = 640000
@@ -136,18 +136,30 @@ id = &"lena_al_caido"
 nombre = "Leña al caído"
 descripcion = "Mientras se recupera, que le peguen todos."
 padres = Array[StringName]([&"cadena_nerviosa", &"atravesar_p"])
-excluye = Array[StringName]([&"sobre_lo_tocado", &"mano_segura"])
+excluye = Array[StringName]([&"sobre_lo_tocado", &"mano_segura", &"calambre"])
 nivel_min = 5
 dominio = 1200
 oro = 640000
 cambios = {"estado_golpe": ["set", 15], "estado_golpe_prob": ["set", 1.0], "estado_golpe_turnos": ["set", 1], "estado_golpe_mult": ["set", 1.1], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pun_calambre"]
+script = ExtResource("nodo_mejora")
+id = &"calambre"
+nombre = "Calambre"
+descripcion = "El siguiente golpe le recorre el nervio entero."
+padres = Array[StringName]([&"cadena_nerviosa", &"atravesar_p", &"larga_p"])
+excluye = Array[StringName]([&"sobre_lo_tocado", &"mano_segura", &"lena_al_caido"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"nervio_calambre": ["set", 0.8], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_pun_linea_6"]
 script = ExtResource("nodo_mejora")
 id = &"linea_6"
 nombre = "Nivel 6"
 descripcion = "La misma técnica, cada vez más afinada."
-padres = Array[StringName]([&"sobre_lo_tocado", &"mano_segura", &"lena_al_caido"])
+padres = Array[StringName]([&"sobre_lo_tocado", &"mano_segura", &"lena_al_caido", &"calambre"])
 excluye = Array[StringName]([])
 nivel_min = 6
 dominio = 1500
@@ -292,4 +304,4 @@ forma_solo_primero = true
 descripcion = "No busca el órgano: busca el cable. Después de esto, ni pega igual ni llega a tiempo."
 efectos = [SubResource("SA_0")]
 ; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
-arbol = [SubResource("NM_pun_nervio_brazo"), SubResource("NM_pun_nervio_pierna"), SubResource("NM_pun_temblor"), SubResource("NM_pun_pulso_firme"), SubResource("NM_pun_clavado"), SubResource("NM_pun_cadena_nerviosa"), SubResource("NM_pun_atravesar_p"), SubResource("NM_pun_larga_p"), SubResource("NM_pun_sobre_lo_tocado"), SubResource("NM_pun_mano_segura"), SubResource("NM_pun_lena_al_caido"), SubResource("NM_pun_linea_6"), SubResource("NM_pun_linea_7"), SubResource("NM_pun_linea_8"), SubResource("NM_pun_linea_9"), SubResource("NM_pun_linea_10"), SubResource("NM_pun_linea_11"), SubResource("NM_pun_linea_12"), SubResource("NM_pun_linea_13"), SubResource("NM_pun_linea_14"), SubResource("NM_pun_linea_15"), SubResource("NM_pun_linea_16")]
+arbol = [SubResource("NM_pun_nervio_brazo"), SubResource("NM_pun_nervio_pierna"), SubResource("NM_pun_temblor"), SubResource("NM_pun_pulso_firme"), SubResource("NM_pun_clavado"), SubResource("NM_pun_cadena_nerviosa"), SubResource("NM_pun_atravesar_p"), SubResource("NM_pun_larga_p"), SubResource("NM_pun_sobre_lo_tocado"), SubResource("NM_pun_mano_segura"), SubResource("NM_pun_lena_al_caido"), SubResource("NM_pun_calambre"), SubResource("NM_pun_linea_6"), SubResource("NM_pun_linea_7"), SubResource("NM_pun_linea_8"), SubResource("NM_pun_linea_9"), SubResource("NM_pun_linea_10"), SubResource("NM_pun_linea_11"), SubResource("NM_pun_linea_12"), SubResource("NM_pun_linea_13"), SubResource("NM_pun_linea_14"), SubResource("NM_pun_linea_15"), SubResource("NM_pun_linea_16")]

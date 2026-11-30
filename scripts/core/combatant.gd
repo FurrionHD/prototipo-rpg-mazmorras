@@ -1464,6 +1464,16 @@ func take_damage(amount: float, es_dot: bool = false) -> void:
 		var buey = get_status(StatusEffects.Id.GUARDIA_BUEY)
 		if buey != null and float(buey.extra("buey_paciencia")) > 0.0:
 			buey.extras["buey_cargas"] = mini(3, int(buey.extra("buey_cargas")) + 1)
+		# (30/11) CALAMBRE (Punzada al nervio; la Reverberacion de HSR): el Nervio tocado con el nodo. El siguiente golpe que
+		# encaja, venga de quien venga, tira a dejarlo Aturdido 1 turno; si entra, el Nervio tocado se gasta (o lo debilitas
+		# o lo paras). Si falla, sigue y lo intenta el siguiente golpe.
+		var nerv = get_status(StatusEffects.Id.NERVIO_TOCADO)
+		if nerv != null and float(nerv.extra("calambre")) > 0.0 and is_alive():
+			var p_cal: float = StatusEffects.prob_final(float(nerv.extra("calambre")), nerv.autor, self, StatusEffects.Id.ATURDIDO)
+			if randf() < p_cal:
+				quitar_estado(StatusEffects.Id.NERVIO_TOCADO)
+				apply_status(StatusEffects.Id.ATURDIDO, 1)
+				print("[estado] %s: el calambre le recorre el nervio y queda Aturdido" % nombre)
 	if invulnerable:
 		if not es_dot:
 			_golpe_recibido = maxf(amount, 0.0)

@@ -531,16 +531,22 @@ ARBOLES["punzada_al_nervio"] = [
     ("larga_p", 4, ["clavado"], ["cadena_nerviosa", "atravesar_p"], "Línea larga",
      "Más lejos, igual de fino.",
      {"forma_radio": ("add", 36.0), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}),
-    ("sobre_lo_tocado", 5, ["atravesar_p", "larga_p"], ["mano_segura", "lena_al_caido"], "Sobre lo tocado",
+    ("sobre_lo_tocado", 5, ["atravesar_p", "larga_p"], ["mano_segura", "lena_al_caido", "calambre"], "Sobre lo tocado",
      "Donde ya duele, duele más.",
      {"extra_si_tocado": ("set", 0.30), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
-    ("mano_segura", 5, ["cadena_nerviosa"], ["sobre_lo_tocado", "lena_al_caido"], "Mano segura",
+    ("mano_segura", 5, ["cadena_nerviosa"], ["sobre_lo_tocado", "lena_al_caido", "calambre"], "Mano segura",
      "No se aparta a tiempo quien no sabe que va hacia él.",
      {"infalible": ("set", True), "potencia": (P, 0.275), "potencia_coste": (P, 1.0)}),
-    ("lena_al_caido", 5, ["cadena_nerviosa", "atravesar_p"], ["sobre_lo_tocado", "mano_segura"], "Leña al caído",
+    ("lena_al_caido", 5, ["cadena_nerviosa", "atravesar_p"], ["sobre_lo_tocado", "mano_segura", "calambre"], "Leña al caído",
      "Mientras se recupera, que le peguen todos.",
      {"estado_golpe": ("set", MARCA), "estado_golpe_prob": ("set", 1.0), "estado_golpe_turnos": ("set", 1),
       "estado_golpe_mult": ("set", 1.10), "potencia": (P, 0.625), "potencia_coste": (P, 1.0)}),
+    # (30/11, el jefe) CALAMBRE: la Reverberacion de HSR. El Nervio tocado de esta Punzada: el siguiente golpe que encaje (de
+    # quien sea) tira a Aturdirlo 1 turno (base 80 %); si entra, el Nervio tocado se gasta. Desde cualquiera del Nv4. SIN +1 de
+    # espera (el jefe: "a cambio del estun pierdes el Lento y lo otro durante el combate, se compensa").
+    ("calambre", 5, ["cadena_nerviosa", "atravesar_p", "larga_p"], ["sobre_lo_tocado", "mano_segura", "lena_al_caido"],
+     "Calambre", "El siguiente golpe le recorre el nervio entero.",
+     {"nervio_calambre": ("set", 0.8), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
 ]
 
 
