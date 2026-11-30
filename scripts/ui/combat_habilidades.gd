@@ -736,8 +736,8 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 		* mult_arbol_golpe(ab, objetivo, i, _bajas_hab, _ultimo_golpe_hab)   # runas: Daño de habilidades; el arbol
 	# (27/11) CORTE EN CRUZ: al que ya le entro un golpe de esta, los siguientes pegan mas.
 	var ya_tocado: bool = int(_tocados_hab.get(objetivo, 0)) > 0
-	# (27/11) DESARMADO (Tajo desarmante): al que YA llevaba el Brazo vencido antes de este golpe.
-	var tenia_brazo: bool = ab.desarma and objetivo.has_status(StatusEffects.Id.BRAZO_VENCIDO)
+	# (27/11) DESARMADO (Tajo desarmante): al que YA llevaba el Guardia vencida antes de este golpe.
+	var tenia_brazo: bool = ab.desarma and objetivo.has_status(StatusEffects.Id.GUARDIA_VENCIDA)
 	if not is_equal_approx(ab.tras_acierto_mult, 1.0) and ya_tocado:
 		dmg *= ab.tras_acierto_mult
 	_tocados_hab[objetivo] = int(_tocados_hab.get(objetivo, 0)) + 1
@@ -1068,10 +1068,10 @@ func _espada_larga_tras_usar(ab: AbilityData, p: Combatant) -> Array:
 			bu.usos = ab.buey_usos
 		if ab.buey_mirada > 0.0:   # MIRADA DEL BUEY
 			out.append_array(_asustar_cerca(p, ab.buey_mirada))
-	# --- TAJO DESARMANTE: PARED (por cada Brazo vencido que deja, bloqueo hasta su turno) ---
+	# --- TAJO DESARMANTE: PARED (por cada Guardia vencida que deja, bloqueo hasta su turno) ---
 	if ab.pared_bloqueo > 0.0:
 		var vencidos: int = _tocados_hab.keys().filter(func(c): return is_instance_valid(c) and (c as Combatant).is_alive() \
-			and (c as Combatant).has_status(StatusEffects.Id.BRAZO_VENCIDO)).size()
+			and (c as Combatant).has_status(StatusEffects.Id.GUARDIA_VENCIDA)).size()
 		if vencidos > 0:
 			p.bloqueo_extra += ab.pared_bloqueo * float(vencidos)
 			out.append("%s levanta el escudo (+%d %% de bloqueo)" % [p.nombre, roundi(ab.pared_bloqueo * vencidos * 100.0)])

@@ -1120,12 +1120,9 @@ func _mult_pasivas(atacante: Combatant, defensor: Combatant) -> float:
 	# EMBOSCADA (la araña): a quien esta pegado en su telaraña.
 	if atacante.emboscada_mult != 1.0 and defensor.has_status(StatusEffects.Id.PEGAJOSO):
 		m *= atacante.emboscada_mult
-	# (27/11, espada larga) LIDERAZGO / BANDERA (Voz de mando): el daño de mas de quien la lleva. ABRIR PASO (Brazo vencido) y
+	# (27/11, espada larga) ABRIR PASO (Guardia vencida) y
 	# ¡AHORA! (Guardia rota): los compañeros del que puso el estado le pegan mas.
-	var voz_m = atacante.get_status(StatusEffects.Id.VOZ_MANDO)
-	if voz_m != null and float(voz_m.extra("lider")) > 0.0:
-		m *= 1.0 + float(voz_m.extra("lider"))
-	var bv = defensor.get_status(StatusEffects.Id.BRAZO_VENCIDO)
+	var bv = defensor.get_status(StatusEffects.Id.GUARDIA_VENCIDA)
 	if bv != null:
 		var mejor_ap: float = 0.0
 		for a in bv.autores:
@@ -1372,6 +1369,21 @@ func _apuntar_dano(objetivo: Combatant, dmg: float, quien: Combatant, mult_amena
 	Game.contar_dano_infligido(dmg, pj)
 	if pj != null and objetivo != null:
 		_ultimo_en_golpear[objetivo] = pj
+	# (30/11, el jefe: "como en HSR, sobre el daño que has hecho un porcentaje fijo que no se vea afectado por la defensa")
+	# LIDERAZGO / BANDERA (Voz de mando): tras cada golpe de quien la lleva, ese % del daño que ha hecho entra aparte como DAÑO
+	# VERDADERO: no lo toca nada (ni defensa, ni bloqueo, ni multiplicadores). Aqui pasan todos los golpes de los tuyos.
+	if not _en_verdadero and quien != null and objetivo != null and dmg > 0.0 and _enemies.has(objetivo) and objetivo.is_alive():
+		var voz_v = quien.get_status(StatusEffects.Id.VOZ_MANDO)
+		if voz_v != null and float(voz_v.extra("lider")) > 0.0:
+			var verdadero: float = dmg * float(voz_v.extra("lider"))
+			_en_verdadero = true
+			objetivo.take_damage(verdadero)
+			_log_extra("%s: +%d de daño verdadero (Liderazgo)" % [_etq(objetivo), roundi(verdadero)])
+			_apuntar_dano(objetivo, verdadero, quien)
+			_en_verdadero = false
+
+
+var _en_verdadero: bool = false   # (30/11) el daño verdadero del Liderazgo no genera otro
 
 
 # LOS DIBUJOS DE LAS CRIAS, YA (09/10, "parece que se laguea un poco"): cargar los de un tipo de slime por primera vez

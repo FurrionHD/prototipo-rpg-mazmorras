@@ -452,7 +452,7 @@ func extras_de_estado(id_estado: int) -> Dictionary:
 				out["m_spell_dmg_mult"] = 1.0 + voz_ataque
 			if voz_penetra > 0.0:
 				out["voz_penetra"] = voz_penetra
-		StatusEffects.Id.BRAZO_VENCIDO:
+		StatusEffects.Id.GUARDIA_VENCIDA:
 			if mano_temblorosa > 0.0:
 				out["f_precision_flat"] = -mano_temblorosa
 			if abre_paso > 0.0:
@@ -1679,13 +1679,13 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 		"grito_victoria":
 			return "Si derriba a algún enemigo, todo tu grupo gana Grito de victoria: un 10 % más de Ataque y de Ataque mágico durante 2 turnos." if grito_victoria else ""
 		"mano_temblorosa":
-			return ("Al que deja Débil, además le baja un %s la puntería (falla más)." % _pct_entero(mano_temblorosa)) if mano_temblorosa > 0.0 else ""
+			return ("Al que deja con la Guardia vencida, además le baja un %s la puntería (falla más)." % _pct_entero(mano_temblorosa)) if mano_temblorosa > 0.0 else ""
 		"pared_bloqueo":
-			return ("Por cada enemigo que deja Débil, tu bloqueo sube un %s hasta tu siguiente turno." % _pct_entero(pared_bloqueo)) if pared_bloqueo > 0.0 else ""
+			return ("Por cada enemigo que deja con la Guardia vencida, tu bloqueo sube un %s hasta tu siguiente turno." % _pct_entero(pared_bloqueo)) if pared_bloqueo > 0.0 else ""
 		"abre_paso":
-			return ("Tus compañeros hacen un %s más de daño a los que deja Débil." % _pct_entero(abre_paso)) if abre_paso > 0.0 else ""
+			return ("Tus compañeros hacen un %s más de daño a los que deja con la Guardia vencida." % _pct_entero(abre_paso)) if abre_paso > 0.0 else ""
 		"desarma":
-			return "Al que ya estaba Débil lo deja Desarmado: no puede usar sus habilidades de arma." if desarma else ""
+			return "Al que ya tenía la Guardia vencida lo deja Desarmado: no puede usar sus habilidades de arma." if desarma else ""
 		"extra_si_defiende":
 			return ("Hace un %s más de daño a quien esté defendiendo o en guardia." % _pct_entero(extra_si_defiende)) if extra_si_defiende > 0.0 else ""
 		"leccion_marcial":
@@ -1741,7 +1741,7 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 		"voz_ataque":
 			return ("La Voz de mando da también un %s más de Ataque y de Ataque mágico." % _pct_entero(voz_ataque)) if voz_ataque > 0.0 else ""
 		"voz_liderazgo":
-			return ("Por cada compañero que recibe la Voz de mando, tus golpes hacen un %s más como daño verdadero mientras dure." % _pct_entero(voz_liderazgo)) if voz_liderazgo > 0.0 else ""
+			return ("Por cada compañero que recibe la Voz de mando, tras cada golpe tuyo un %s de ese daño entra además como daño verdadero (no lo para nada) mientras dure." % _pct_entero(voz_liderazgo)) if voz_liderazgo > 0.0 else ""
 		"voz_penetra":
 			return ("Con la Voz de mando, ignoran un %s de la defensa." % _pct_entero(voz_penetra)) if voz_penetra > 0.0 else ""
 		"voz_limpia":

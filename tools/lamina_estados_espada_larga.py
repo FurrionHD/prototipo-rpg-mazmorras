@@ -27,7 +27,7 @@ D = {
                                       ".olololo....", ".olllllo.o..", ".olllllloo..", ".ollllllo...", "..olllmo....",
                                       "...ommo.....", "....oo......"), {'a': (210, 215, 230)}),
     # BRAZO VENCIDO: el brazo caido, con el puño flojo
-    "brazo_vencido": ((0.75, 0.6, 0.5), ("............", "oooooo......", "olllllo.....", "ommmmllo....", ".ooooomlo...",
+    "guardia_vencida": ((0.75, 0.6, 0.5), ("............", "oooooo......", "olllllo.....", "ommmmllo....", ".ooooomlo...",
                                          ".....omlo...", ".....omlo...", "....ommlo...", "...ollllo...", "...ollllo...",
                                          "....oooo....", "............"), {}),
     # SEGUNDO ALIENTO: el soplo que vuelve

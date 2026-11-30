@@ -165,10 +165,15 @@ func _agarre_y_buey() -> void:
 			yo.apply_status(StatusEffects.Id.GUARDIA_BUEY, 3)
 		else:
 			await _colocar(yo, [8.0, 14.0, 20.0])
-		var hp1: float = es[1].current_hp
+		var hp0: Array = es.map(func(e): return e.current_hp)
 		_lanzar(tajo, t.pies_de(es[0]))
-		solo_uno = is_equal_approx(es[1].current_hp, hp1)
-		atur = es[0].has_status(StatusEffects.Id.ATURDIDO)
+		# (30/11) el que pille primero la linea, sea cual sea (con el banco cargado puede no ser es[0]): uno solo, y ese aturdido
+		var golpeados: Array = []
+		for k in es.size():
+			if es[k].current_hp < float(hp0[k]):
+				golpeados.append(es[k])
+		solo_uno = golpeados.size() == 1
+		atur = solo_uno and (golpeados[0] as Combatant).has_status(StatusEffects.Id.ATURDIDO)
 		if atur:
 			break
 	_ver(atur and solo_uno, "Golpe del techo: a uno solo y aturde")
@@ -220,20 +225,20 @@ func _compartidas() -> void:
 	es[2].current_hp = 1.0   # (el tercero cae; los otros dos siguen para lo de despues)
 	_lanzar(grito, t.pies_de(es[0]))
 	_ver(combat._aliados.all(func(a): return a.has_status(StatusEffects.Id.GRITO_VICTORIA)), "Grito de victoria: a todo el grupo")
-	# DESARMADO: al que ya llevaba el Brazo vencido.  PARED: bloqueo por cada uno.
+	# DESARMADO: al que ya llevaba el Guardia vencida.  PARED: bloqueo por cada uno.
 	yo = await _turno()
 	await _colocar(yo, [8.0, 14.0, 20.0])
 	var des: AbilityData = _montar("tajo_desarmante", ["mano_temblorosa", "pared", "abrir_paso", "desarmado"])
 	des.infalible = true
 	des.efectos_prob_mult = 10.0
-	es[1].apply_status(StatusEffects.Id.BRAZO_VENCIDO, 3)
+	es[1].apply_status(StatusEffects.Id.GUARDIA_VENCIDA, 3)
 	_lanzar(des, t.pies_de(es[1]))
-	_ver(es[1].has_status(StatusEffects.Id.DESARMADO), "Desarmado: al que ya tenia el Brazo vencido")
+	_ver(es[1].has_status(StatusEffects.Id.DESARMADO), "Desarmado: al que ya tenia el Guardia vencida")
 	_ver(yo.bloqueo_extra > 0.0, "Pared: +%d %% de bloqueo" % roundi(yo.bloqueo_extra * 100.0))
-	var bv = es[1].get_status(StatusEffects.Id.BRAZO_VENCIDO)
+	var bv = es[1].get_status(StatusEffects.Id.GUARDIA_VENCIDA)
 	if bv != null:
 		print(bv.resumen(es[1]))
-	_ver(bv != null and es[1].status_precision_flat() < 0.0, "Mano temblorosa: el Brazo vencido le baja el acierto")
+	_ver(bv != null and es[1].status_precision_flat() < 0.0, "Mano temblorosa: el Guardia vencida le baja el acierto")
 
 
 func _escudo() -> void:
@@ -279,6 +284,12 @@ func _escudo() -> void:
 	_ver(vz != null and float(vz.extra("lider")) > 0.0 and absf(yo.status_atk_mult() - 1.1) < 0.001,
 		"Liderazgo (+%d %%) y ¡A por ellos! (ataque x%.2f)" % [roundi(float(vz.extra("lider")) * 100.0) if vz != null else 0,
 			yo.status_atk_mult()])
+	# LIDERAZGO = DAÑO VERDADERO (como en HSR): tras un golpe suyo, su % del daño hecho entra aparte y entero.
+	var hp_v: float = es[0].current_hp
+	combat._apuntar_dano(es[0], 100.0, yo)
+	var lider_v: float = float(vz.extra("lider")) if vz != null else 0.0
+	_ver(absf((hp_v - es[0].current_hp) - 100.0 * lider_v) < 0.01,
+		"Liderazgo: tras un golpe de 100, %.0f de daño verdadero (el %d %%)" % [hp_v - es[0].current_hp, roundi(lider_v * 100.0)])
 	# CARGA CONJUNTA: que no rompa nada y el objetivo se lleve mas golpes (los compañeros, cerca).
 	yo = await _turno()
 	await _companeros(yo, true)

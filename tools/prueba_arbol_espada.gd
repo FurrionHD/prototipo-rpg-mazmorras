@@ -183,9 +183,11 @@ func _tendones() -> void:
 	pf.infalible = true
 	pf.efectos_prob_mult = 10.0
 	_lanzar(pf, t.pies_de(es[1]))
-	var lentos: int = es.filter(func(e): return e.has_status(StatusEffects.Id.DESJARRETADO)).size()
+	var cojos: Array = es.filter(func(e): return e.has_status(StatusEffects.Id.DESJARRETADO))
+	var lentos: int = cojos.size()
 	var otro: Combatant = combat._aliados[(combat._aliados.find(yo) + 1) % combat._aliados.size()]
-	var extra: float = StatsMath.critico_espada(otro, es[0])
+	# (30/11) contra UNO QUE LO TENGA: con el techo del 95 % puede no haberle entrado justo a es[0] (fallo del banco)
+	var extra: float = StatsMath.critico_espada(otro, cojos[0]) if lentos > 0 else 0.0
 	print("    Lentos %d, critico de mas de un compañero contra uno de ellos: %.2f" % [lentos, extra])
 	_ver(lentos > 0 and absf(extra - minf(0.20, 0.05 * lentos)) < 0.001, "Presa facil: +5 de critico por cada Desjarretado, para todos")
 	# SIN PODER CURARSE: con la Herida profunda del nodo, curarle le hace daño (la mitad).

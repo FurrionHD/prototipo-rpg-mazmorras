@@ -84,7 +84,7 @@ enum Id { VENENO, SANGRADO, QUEMADURA, LENTO, DEBIL, VULNERABLE, FORTALEZA, ATUR
 	VOZ_MANDO,
 	GRITO_VICTORIA,
 	DESARMADO,
-	BRAZO_VENCIDO,
+	GUARDIA_VENCIDA,
 	SEGUNDO_ALIENTO }
 
 # Veneno: base de daño (nivel 1) + tope global de stacks. Cada stack DUPLICA el daño
@@ -912,9 +912,9 @@ static var _defs: Dictionary = {
 		"turns": 2, "desarmado": true, "debuff": true,
 		"descripcion": "El arma, en el suelo. Las manos, vacías.",
 	},
-	# BRAZO VENCIDO (Tajo desarmante; NOMBRE PROVISIONAL, preguntarle al jefe): el Debil que ponia, con nombre, y lo de sus nodos.
-	Id.BRAZO_VENCIDO: {
-		"id": Id.BRAZO_VENCIDO, "nombre": "Brazo vencido", "icono": "💪", "color": Color(0.75, 0.6, 0.5),
+	# GUARDIA VENCIDA (Tajo desarmante; el nombre lo eligio el jefe el 30/11): el Debil que ponia, con nombre, y lo de sus nodos.
+	Id.GUARDIA_VENCIDA: {
+		"id": Id.GUARDIA_VENCIDA, "nombre": "Guardia vencida", "icono": "💪", "color": Color(0.75, 0.6, 0.5),
 		"turns": 3, "atk_mult": 0.80, "debuff": true, "con_extras": true,
 		"descripcion": "El golpe sale, pero sale sin nadie detrás.",
 	},
@@ -1444,7 +1444,7 @@ const EXTRAS := {
 	"firmes": "No puede quedar Aturdido.",
 	"aguante": "Cada golpe que encaja le devuelve un {p} de su energía máxima.",
 	"piel": "Los estados que le ponen duran 1 turno menos (nunca menos de 1).",
-	"lider": "Sus golpes hacen un {p} más de daño verdadero.",
+	"lider": "Tras cada golpe suyo, un {p} de ese daño entra además como daño verdadero (no lo para nada).",
 	"voz_penetra": "Ignora un {p} de la defensa.",
 	"buey_paciencia": "Cada golpe que encaja, su forma del buey hace un {p} más (hasta 3 veces).",
 	"buey_coste": "Su forma del buey cuesta un {p} menos de energía.",
