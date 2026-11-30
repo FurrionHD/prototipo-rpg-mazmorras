@@ -199,6 +199,14 @@ var muro_inamovible: bool = false
 var muro_no_cae: bool = false
 var muro_no_cae_usado: bool = false
 
+# (30/11, Provocacion) lo de su arbol mientras provocas (provocar_turnos > 0).
+var prov_castigo: float = 0.0
+var prov_ira: float = 0.0
+var prov_espinas: float = 0.0
+var prov_escapa: float = 0.0
+var prov_peso: float = 0.0
+var prov_castigados: Dictionary = {}
+
 func plantado_por_muro() -> bool:
 	return muro_inamovible and proteger_turnos > 0
 
@@ -253,6 +261,7 @@ func fac_al_empezar_turno() -> void:
 	fac_anula_lista = false
 	fac_resist_def = 0.0
 	fac_castigados.clear()
+	prov_castigados.clear()
 	for al in fac_cubiertos:
 		if is_instance_valid(al):
 			(al as Combatant).fac_capa_lado = 0.0

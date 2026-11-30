@@ -1129,6 +1129,10 @@ func _mult_pasivas(atacante: Combatant, defensor: Combatant) -> float:
 			if a["c"] != atacante:
 				mejor_ap = maxf(mejor_ap, float((a["ex"] as Dictionary).get("abre_paso", 0.0)))
 		m *= 1.0 + mejor_ap
+	# (30/11) ENTRE TU Y YO (Provocacion, Duelo): quien le reto le pega mas.
+	var rt = defensor.get_status(StatusEffects.Id.RETADO)
+	if rt != null and rt.autor == atacante:
+		m *= 1.0 + float(rt.extra("duelo_entre"))
 	# (30/11) LOS DOS A UNA (Escolta): el escolta y el escoltado, al recien golpeado, hasta el turno del escolta.
 	if defensor.has_meta(&"dos_a_una"):
 		var dau: Array = defensor.get_meta(&"dos_a_una")

@@ -1836,6 +1836,31 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 	if ab.provoca_turnos > 0 and not (en_mapa and reparto_mapa.is_empty()):
 		_pantalla._player.provocar_turnos = ab.provoca_turnos
 		_pantalla._player.provocados = reparto_mapa.map(func(o): return o["c"]) if en_mapa else []
+		# (30/11) LO DEL ARBOL DE LA PROVOCACION
+		var pv: Combatant = _pantalla._player
+		pv.prov_castigo = ab.prov_castigo
+		pv.prov_ira = ab.prov_ira
+		pv.prov_espinas = ab.prov_espinas
+		pv.prov_escapa = ab.prov_escapa
+		pv.prov_peso = ab.prov_peso
+		pv.prov_castigados.clear()
+		# DUELO: a UNO solo (el mas cerca de los que pilla; en la fila, al que apuntas), con el estado RETADO
+		if ab.duelo:
+			var candidatos: Array = pv.provocados if not pv.provocados.is_empty() else ([obj] if obj != null else [])
+			var retado: Combatant = null
+			var dmin: float = INF
+			for c in candidatos:
+				var dd: float = _pantalla.turno_mapa.pies_de(c).distance_to(_pantalla.turno_mapa.pies_de(pv)) if en_mapa else 0.0
+				if c != null and (c as Combatant).is_alive() and dd < dmin:
+					dmin = dd
+					retado = c
+			if retado != null:
+				pv.provocados = [retado]
+				retado.apply_status(StatusEffects.Id.RETADO, ab.provoca_turnos)
+				var rt = retado.get_status(StatusEffects.Id.RETADO)
+				if rt != null:
+					rt.sumar_autor(pv, ab, ab.extras_de_estado(StatusEffects.Id.RETADO))
+				estados_log.append("%s queda Retado" % _pantalla._etq(retado))
 		# Y en SU tabla de amenaza te pone arriba del todo (el taunt de verdad).
 		_pantalla.objetivos.provocar_amenaza(_pantalla._player, _pantalla._player.provocados)
 	# COBERTURA (escudo grande, "Muro"): te plantas delante del aliado elegido. Va al MISMO nivel

@@ -1464,6 +1464,48 @@ ARBOLES["muro_guardian"] = [
 ]
 
 
+# PROVOCACION (solo el grande): circulo de 150 a tu alrededor, los de dentro van a por ti 3 turnos (si te alcanzan) y quedas
+# en guardia; 40 EN, enfr 3. No pega. Ramas: A CASTIGO | B DUELO (a uno solo, con el estado RETADO).
+ARBOLES["provocacion"] = [
+    ("castigo_p", 2, [], ["duelo"], "Castigo",
+     "Quien te busca, te encuentra.",
+     {"prov_castigo": ("set", 0.30), "potencia_coste": (P, 1.0)}),
+    ("duelo", 2, [], ["castigo_p"], "Duelo",
+     "Uno. Tú y yo.",
+     {"duelo": ("set", True), "provoca_turnos": ("set", 2), "potencia_coste": (P, 1.0)}),
+    ("ira_en_el_escudo_a", 3, ["castigo_p"], ["rugido_grande"], "Ira en el escudo",
+     "Cada golpe que paras, te enciende.",
+     {"prov_ira": ("set", 0.05), "potencia_coste": (P, 1.0)}),
+    ("rugido_grande", 3, ["castigo_p"], ["ira_en_el_escudo_a"], "Rugido grande",
+     "Te oyen desde más lejos.",
+     {"forma_radio": ("set", 220.0), "potencia_coste": (P, 1.0)}),
+    ("entre_tu_y_yo", 3, ["duelo"], ["mirada_de_reto"], "Entre tú y yo",
+     "Al que retas, le das más fuerte.",
+     {"duelo_entre": ("set", 0.20), "potencia_coste": (P, 1.0)}),
+    ("mirada_de_reto", 3, ["duelo"], ["entre_tu_y_yo"], "Mirada de reto",
+     "Te mira y ya no pega igual.",
+     {"duelo_mirada": ("set", 0.15), "potencia_coste": (P, 1.0)}),
+    ("espinas", 4, ["ira_en_el_escudo_a", "rugido_grande"], ["que_vengan_todos"], "Espinas",
+     "Pegarte cuesta caro.",
+     {"prov_espinas": ("set", 0.20), "potencia_coste": (P, 1.0)}),
+    ("que_vengan_todos", 4, ["ira_en_el_escudo_a", "rugido_grande"], ["espinas"], "Que vengan todos",
+     "Y vienen.",
+     {"prov_peso": ("set", 6.0), "potencia_coste": (P, 1.0)}),
+    ("duelo_largo", 4, ["entre_tu_y_yo", "mirada_de_reto"], ["ira_en_el_escudo_b"], "Duelo largo",
+     "El duelo no acaba hasta que acaba.",
+     {"provoca_turnos": ("set", 3), "cooldown": ("add", 1), "potencia_coste": (P, 1.0)}),
+    ("ira_en_el_escudo_b", 4, ["entre_tu_y_yo", "mirada_de_reto"], ["duelo_largo"], "Ira en el escudo",
+     "Cada golpe que paras, te enciende.",
+     {"prov_ira": ("set", 0.05), "potencia_coste": (P, 1.0)}),
+    ("guardia_de_reto", 5, ["espinas", "que_vengan_todos", "duelo_largo", "ira_en_el_escudo_b"], ["sin_escapatoria"],
+     "Guardia de reto", "Les llamas y les esperas tras el escudo.",
+     {"guardia_capa_tamano": ("set", 1.0), "potencia_coste": (P, 1.0)}),
+    ("sin_escapatoria", 5, ["espinas", "que_vengan_todos", "duelo_largo", "ira_en_el_escudo_b"], ["guardia_de_reto"],
+     "Sin escapatoria", "Quien viene a por ti, se queda atrás.",
+     {"prov_escapa": ("set", 0.10), "potencia_coste": (P, 1.0)}),
+]
+
+
 def _valor(v) -> str:
     if isinstance(v, list):
         return "[" + ", ".join(_valor(x) for x in v) + "]"

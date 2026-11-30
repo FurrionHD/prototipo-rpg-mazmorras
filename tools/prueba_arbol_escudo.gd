@@ -151,6 +151,7 @@ func _correr() -> void:
 	await _postura()
 	await _cobertura()
 	await _muro()
+	await _provocacion()
 	# (la Escolta, la ultima: su Juramento tumba a un compañero de mentira)
 	await _escolta()
 	print("=== FIN (%s) ===" % ("TODO BIEN" if _mal == 0 else "%d MAL" % _mal))
@@ -586,3 +587,46 @@ func _muro() -> void:
 	combat.objetivos._romper_cobertura(yo)
 	_ver(cubiertos.all(func(c): return c.has_status(StatusEffects.Id.BALUARTE) and c.protegido_por == null),
 		"Relevo: al romperse, los dos con Baluarte y libres")
+
+
+# LA PROVOCACION: Castigo, Ira en el escudo, Que vengan todos, Sin escapatoria; Duelo (Retado), Entre tu y yo, Mirada de reto,
+# Duelo largo.
+func _provocacion() -> void:
+	print("--- PROVOCACION")
+	var yo: Combatant = await _turno()
+	if yo == null:
+		return
+	await _colocar(yo, [20.0, 40.0, 60.0])
+	_lanzar(_montar("provocacion", ["castigo_p", "ira_en_el_escudo_a", "que_vengan_todos", "sin_escapatoria"]), t.pies_de(yo))
+	_ver(yo.provocar_turnos > 0, "provoca")
+	var e: Combatant = es[0]
+	var hp_e: float = e.current_hp
+	var g0: float = float(combat._gauge.get(e, 0.0))
+	combat.enemigos._prov_al_encajar(e, yo)
+	_ver(e.current_hp < hp_e, "Castigo: el que le pega se come %d" % roundi(hp_e - e.current_hp))
+	_ver(float(combat._gauge.get(e, 0.0)) < g0, "Sin escapatoria: pierde barra")
+	var hp1: float = e.current_hp
+	combat.enemigos._prov_al_encajar(e, yo)
+	_ver(is_equal_approx(e.current_hp, hp1), "el Castigo, una vez por enemigo y turno")
+	_ver(absf(yo.extra_siguiente - 0.10) < 0.001, "Ira en el escudo: dos golpes, +10 %% a su siguiente ataque (+%d %%)" % roundi(yo.extra_siguiente * 100.0))
+	_ver(absf(combat.objetivos._peso_aggro(yo) / (yo.aggro_base * yo.status_aggro_mult()) - 6.0) < 0.001, "Que vengan todos: le eligen x6")
+	yo.extra_siguiente = 0.0
+	yo.provocar_turnos = 0
+	# B: el Duelo
+	yo = await _turno()
+	if yo == null:
+		return
+	await _colocar(yo, [20.0, 40.0, 60.0])
+	_lanzar(_montar("provocacion", ["duelo", "entre_tu_y_yo", "mirada_de_reto", "duelo_largo"]), t.pies_de(yo))
+	var retados: Array = es.filter(func(x): return x.has_status(StatusEffects.Id.RETADO))
+	_ver(retados.size() == 1 and yo.provocados.size() == 1 and yo.provocados[0] == retados[0], "Duelo: a uno solo, y solo a ese provoca")
+	if retados.is_empty():
+		return
+	var r: Combatant = retados[0]
+	var rt = r.get_status(StatusEffects.Id.RETADO)
+	print(rt.resumen(r))
+	_ver(rt.autor == yo and rt.turns == 3 and yo.provocar_turnos == 3, "Duelo largo: 3 turnos")
+	_ver(absf(r.status_atk_mult() - 0.85) < 0.001, "Mirada de reto: el retado pega un 15 % menos")
+	_ver(absf(combat._mult_pasivas(yo, r) / combat._mult_pasivas(es[0] if es[0] != r else es[1], r) - 1.2) < 0.01
+		or absf(combat._mult_pasivas(yo, r) - 1.2) < 0.01, "Entre tu y yo: quien le reto le pega un 20 % mas")
+	yo.provocar_turnos = 0

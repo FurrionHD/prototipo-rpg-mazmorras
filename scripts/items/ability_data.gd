@@ -415,6 +415,11 @@ func _stat_base_del_estado(clave: String) -> float:
 func extras_de_estado(id_estado: int) -> Dictionary:
 	var out: Dictionary = {}
 	match id_estado:
+		StatusEffects.Id.RETADO:   # (30/11) el Duelo de la Provocacion
+			if duelo_entre > 0.0:
+				out["duelo_entre"] = duelo_entre
+			if duelo_mirada > 0.0:
+				out["m_atk_mult"] = 1.0 - duelo_mirada
 		StatusEffects.Id.CORAZA_ALZADA:   # (30/11) el Muro
 			out["muro_v"] = muro_coraza_v
 			if muro_pinchos > 0.0:
@@ -1029,6 +1034,19 @@ const ESC_TIERRA_VIDA := 0.30
 @export var muro_relevo: bool = false
 @export var muro_inamovible: bool = false
 @export var muro_no_cae: bool = false
+# PROVOCACION (30/11, su arbol). Mientras provocas, a quien te pega: CASTIGO (% de tu defensa, una vez por enemigo y turno),
+# ESPINAS (prob de Debil 2 t), SIN ESCAPATORIA (-% de su barra); y a ti IRA (+% a tu siguiente ataque por golpe, hasta
+# PROV_IRA_TOPE). PESO: lo que inclina (4 de serie). DUELO: a UNO solo, con el estado RETADO (ENTRE: tu le pegas +%; MIRADA:
+# el pega -%).
+@export var prov_castigo: float = 0.0
+@export var prov_ira: float = 0.0
+@export var prov_espinas: float = 0.0
+@export var prov_escapa: float = 0.0
+@export var prov_peso: float = 0.0
+@export var duelo: bool = false
+@export var duelo_entre: float = 0.0
+@export var duelo_mirada: float = 0.0
+const PROV_IRA_TOPE := 0.25
 const CARNE_FURIA_TOPE := 0.40
 # CUBRIR AL DE AL LADO (Guardia rota): mientras dure su guardia, los golpes al compañero pegado a ti los encajas tu.
 @export var cubre_al_lado: bool = false
@@ -1966,6 +1984,22 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			return "Mientras cubres, no te pueden empujar ni retrasar en la barra." if muro_inamovible else ""
 		"muro_no_cae":
 			return "Mientras cubres, el primer golpe que te tumbaría te deja a 1 de vida." if muro_no_cae else ""
+		"prov_castigo":
+			return ("Mientras provocas, quien te pega se come un %s de tu defensa (una vez por enemigo y turno)." % _pct_entero(prov_castigo)) if prov_castigo > 0.0 else ""
+		"prov_ira":
+			return ("Mientras provocas, cada golpe que encajas suma un %s a tu siguiente ataque (hasta un %s)." % [_pct_entero(prov_ira), _pct_entero(PROV_IRA_TOPE)]) if prov_ira > 0.0 else ""
+		"prov_espinas":
+			return ("Mientras provocas, quien te pega tiene un %s de quedar Débil 2 turnos." % _pct_entero(prov_espinas)) if prov_espinas > 0.0 else ""
+		"prov_escapa":
+			return ("Quien te ataca provocado o retado pierde un %s de su barra." % _pct_entero(prov_escapa)) if prov_escapa > 0.0 else ""
+		"prov_peso":
+			return ("Mientras provocas, te eligen x%s (de serie x4)." % String.num(prov_peso, 1).replace(".", ",")) if prov_peso > 0.0 else ""
+		"duelo":
+			return "Retas a UNO solo, el más cerca: solo puede atacarte a ti." if duelo else ""
+		"duelo_entre":
+			return ("Al retado le haces un %s más de daño." % _pct_entero(duelo_entre)) if duelo_entre > 0.0 else ""
+		"duelo_mirada":
+			return ("El retado hace un %s menos de daño." % _pct_entero(duelo_mirada)) if duelo_mirada > 0.0 else ""
 		"se_aparta":
 			return ("Tras el golpe te apartas %d px de quien le has dado." % roundi(se_aparta)) if se_aparta > 0.0 else ""
 		"cubre_al_lado":

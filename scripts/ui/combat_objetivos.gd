@@ -259,7 +259,7 @@ func _romper_cobertura(c: Combatant) -> void:
 func _peso_aggro(c: Combatant, atacante: Combatant = null) -> float:
 	var provoca: bool = c.provocar_turnos > 0 and (atacante == null or c.provocados.is_empty()
 		or atacante in c.provocados)
-	var w: float = c.aggro_base * (PROVOCA_PESO if provoca else 1.0) * c.status_aggro_mult()
+	var w: float = c.aggro_base * ((c.prov_peso if c.prov_peso > 0.0 else PROVOCA_PESO) if provoca else 1.0) * c.status_aggro_mult()
 	if c.defiende_boton:   # (30/11) ATRAER (escudo grande, boton Defender)
 		w *= 1.0 + c.fac_e("atraer")
 	# SIN UN ENEMIGO CONCRETO (el reparto de la excelia de Resistencia) se queda como siempre.

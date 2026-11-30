@@ -89,7 +89,8 @@ enum Id { VENENO, SANGRADO, QUEMADURA, LENTO, DEBIL, VULNERABLE, FORTALEZA, ATUR
 	HOJA_TRABADA,
 	AL_ABRIGO,
 	PROMESA_ROTA,
-	CORAZA_ALZADA }
+	CORAZA_ALZADA,
+	RETADO }
 
 # Veneno: base de daño (nivel 1) + tope global de stacks. Cada stack DUPLICA el daño
 # (base x 2^(stacks-1)); las habilidades/enemigos capan a que stack llegan. PROVISIONAL.
@@ -940,6 +941,13 @@ static var _defs: Dictionary = {
 	# (30/11, escudo normal: Escolta, nodo Juramento de escolta) si cae a quien escoltabas: +30 % de ataque 3 turnos.
 	# (30/11, escudo grande: MURO, nodo Coraza de muro) por CARGAS: cada golpe que encaja quien cubre gasta una y le entra un %
 	# menos (extras: el %, los pinchos, rehacer). Los turnos, los del Muro.
+	# (30/11, escudo grande: PROVOCACION, rama del DUELO) el retado: solo puede ir a por quien le reto (eso ya lo hace la
+	# provocacion). Dentro, lo de sus nodos: Entre tu y yo (quien le reto le pega mas), Mirada de reto (pega menos).
+	Id.RETADO: {
+		"id": Id.RETADO, "nombre": "Retado", "icono": "🥊", "color": Color(0.9, 0.55, 0.3),
+		"turns": 2, "debuff": true, "con_extras": true,
+		"descripcion": "Le han señalado con el escudo. Ya no ve a nadie más.",
+	},
 	Id.CORAZA_ALZADA: {
 		"id": Id.CORAZA_ALZADA, "nombre": "Coraza alzada", "icono": "🧱", "color": Color(0.75, 0.75, 0.8),
 		"turns": 3, "usos": 3, "con_extras": true,
@@ -1520,6 +1528,8 @@ const EXTRAS := {
 	"muro_v": "Cada golpe que encaja gasta una carga y le entra un {p} menos.",
 	"muro_pinchos": "Cada carga que gasta, el que le ha pegado se come un {p} de su defensa.",
 	"muro_rehace": "Cada turno suyo recupera una carga (hasta {n}).",
+	# (30/11) Retado (Provocacion)
+	"duelo_entre": "{quien} le hace un {p} más de daño.",
 }
 # Las que son de CADA autor (las demas, de todos, una vez).
 const EXTRAS_PERSONALES := ["ojo", "energia", "caza", "abre_paso", "detona"]

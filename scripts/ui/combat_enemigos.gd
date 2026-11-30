@@ -374,6 +374,7 @@ func _enemy_turn(e: Combatant) -> void:
 	obj.take_damage(dmg)
 	_runas_al_encajar(e, obj, true)
 	_carne_al_encajar(e, obj, dmg)
+	_prov_al_encajar(e, obj)
 	# LO QUE PARA le sube en la tabla de este enemigo (el tanque sube aguantando).
 	_pantalla.objetivos.amenaza_por_parar(obj, e, dmg_bruto - dmg)
 	_pega_y_se_va(e, obj)
@@ -2221,6 +2222,7 @@ func _enemy_resolver_golpes_(e: Combatant, ab: AbilityData, t: Combatant, n_golp
 			t.take_damage(dmg)
 			_runas_al_encajar(e, t, false)
 			_carne_al_encajar(e, t, dmg)
+			_prov_al_encajar(e, t)
 			# (23/11) RESPUESTA (arbol del basico del estoque): contraataca una vez con su basico.
 			if t.fac_respuesta and t.is_alive() and permitir_contra and contra == "":
 				t.fac_respuesta = false
@@ -2931,6 +2933,29 @@ func _muro_encaja(e: Combatant, t: Combatant, dmg: float) -> float:
 		dmg = maxf(0.0, t.current_hp - 1.0)
 		_pantalla._log_extra("🧱 %s no cae: el muro sigue en pie." % t.nombre)
 	return dmg
+
+
+# (30/11) LA PROVOCACION, al pegarle a quien provoca (su arbol): CASTIGO, ESPINAS, IRA EN EL ESCUDO y SIN ESCAPATORIA (este,
+# solo al que le ataca provocado o retado por el).
+func _prov_al_encajar(e: Combatant, t: Combatant) -> void:
+	if e == null or t == null or t.provocar_turnos <= 0 or not t.is_alive() or not _pantalla._enemies.has(e):
+		return
+	if t.prov_ira > 0.0:
+		t.extra_siguiente = minf(t.extra_siguiente + t.prov_ira, maxf(AbilityData.PROV_IRA_TOPE, t.extra_siguiente))
+	if not e.is_alive():
+		return
+	if t.prov_castigo > 0.0 and not t.prov_castigados.has(e.get_instance_id()):
+		t.prov_castigados[e.get_instance_id()] = true
+		var dc: float = StatsMath.damage(t.prov_castigo * (t.def_value() + t.defend_defense), e.def_value())
+		e.take_damage(dc)
+		_pantalla._apuntar_dano(e, dc, t)
+		_pantalla._log_extra("🛡 Castigo: %s se come %s." % [_pantalla._etq(e), _pantalla._n(dc)])
+	if t.prov_espinas > 0.0 and e.is_alive() \
+			and randf() < StatusEffects.prob_final(t.prov_espinas, t, e, StatusEffects.Id.DEBIL):
+		e.apply_status(StatusEffects.Id.DEBIL, 2)
+	var provocado: bool = t.provocados.is_empty() or e in t.provocados
+	if t.prov_escapa > 0.0 and provocado and _pantalla._gauge.has(e):
+		_pantalla._gauge[e] = float(_pantalla._gauge[e]) - _pantalla.UMBRAL * t.prov_escapa
 
 
 # (30/11) LA GUARDIA DE CARNE al encajar un golpe (su arbol, dentro del estado): Carne que cierra, Devolver, Sangre por

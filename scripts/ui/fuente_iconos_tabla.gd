@@ -139,6 +139,7 @@ const TABLA := {
 	"⛺": "al_abrigo",
 	"💔": "promesa_rota",
 	"🧱": "coraza_alzada",
+	"🥊": "retado",
 	"🪱": "pegado",
 	"🌋": "encendido",
 	"🍖": "plato_furia",

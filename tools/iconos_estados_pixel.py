@@ -671,6 +671,7 @@ EMOJI = {
     "⛺": "al_abrigo",   # (30/11) escudo normal: Cobertura
     "💔": "promesa_rota",   # (30/11) escudo normal: Escolta (Juramento de escolta)
     "🧱": "coraza_alzada",   # (30/11) escudo grande: Muro (Coraza de muro)
+    "🥊": "retado",   # (30/11) escudo grande: Provocacion (Duelo)
     # (30/11, LOS GLIFOS: tools/glifos_estados_pixel.py) los estados que compartian emoji con otro de glifo distinto (o con
     # uno generico, 🗡 arma o 💨 viento) estrenan el suyo; su dibujo lo hornea glifos_estados_pixel.
     "🪱": "pegado", "🌋": "encendido", "🍖": "plato_furia", "🪵": "rescoldo", "🐚": "encapullado", "📖": "guardia_leida",
