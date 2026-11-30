@@ -2374,6 +2374,69 @@ func _habilidad_por_nombre(yo: Combatant, archivo: String) -> AbilityData:
 	return null
 
 
+# MURO sobre el fragil tocado; PROVOCACION si alguien anda cerca de los fragiles (o, solo, si hay varios). Antes solo del
+# tanque; (30/11) tambien de cualquiera que lleve escudo grande y las tenga puestas. null = nada.
+func _plan_muro_prov(yo: Combatant):
+	var tm = _cb.turno_mapa
+	var fr: Array = _fragiles(yo)
+	var muro: AbilityData = _habilidad_por_nombre(yo, "muro_guardian")
+	if muro != null and _habilidad_lista(yo, muro):
+		for f in fr:
+			if f.current_hp / maxf(1.0, f.max_hp) < VIDA_MURO:
+				return {"que": "habilidad", "nombre": muro.nombre, "rango": muro.forma_rango * 0.9, "aliado": f}
+	var prov: AbilityData = _habilidad_por_nombre(yo, "provocacion")
+	if prov != null and _habilidad_lista(yo, prov):
+		var amenaza: bool = false
+		for e in _vivos_elegibles():
+			for f in fr:
+				if tm.pies_de(e).distance_to(tm.pies_de(f)) < 160.0:
+					amenaza = true
+		if amenaza or (fr.is_empty() and _vivos_elegibles().size() >= 2):
+			return {"que": "habilidad", "nombre": prov.nombre, "rango": prov.forma_radio * 0.7}
+	return null
+
+
+# (30/11) LAS DE APOYO DEL ESCUDO, como las usaria un jugador:
+#   ESCOLTA: si no la lleva puesta, se pega al compañero que mas pega (no tanque) que tenga a su alcance.
+#   COBERTURA: con al menos un compañero dentro de su circulo y algun enemigo cerca de ellos.
+#   GUARDIA DE CARNE: por debajo de VIDA_CARNE y con alguien que le llega.
+const VIDA_CARNE := 0.6
+
+func _plan_escudo(yo: Combatant):
+	var tm = _cb.turno_mapa
+	var aliados: Array = _cb._aliados_vivos().filter(func(a): return a != yo)
+	var esc: AbilityData = _habilidad_por_nombre(yo, "escolta")
+	if esc != null and _habilidad_lista(yo, esc) and not yo.has_status(StatusEffects.Id.ESCOLTA) and not aliados.is_empty():
+		var mejor: Combatant = null
+		for a in aliados:
+			if _rol(a) == "tanque" or tm.pies_de(a).distance_to(tm.pies_de(yo)) > esc.forma_rango:
+				continue
+			if mejor == null or a.atk() > mejor.atk():
+				mejor = a
+		if mejor != null:
+			_apuntar_accion("escolta a %s" % _rol(mejor))
+			return {"que": "habilidad", "nombre": esc.nombre, "rango": esc.forma_rango * 0.9, "aliado": mejor}
+	var cob: AbilityData = _habilidad_por_nombre(yo, "cobertura")
+	if cob != null and _habilidad_lista(yo, cob):
+		var dentro: Array = aliados.filter(func(a): return tm.pies_de(a).distance_to(tm.pies_de(yo)) <= cob.forma_radio)
+		var cerca: bool = false
+		for e in _vivos_elegibles():
+			for a in dentro:
+				if tm.pies_de(e).distance_to(tm.pies_de(a)) < 160.0:
+					cerca = true
+		if cerca:
+			_apuntar_accion("cobertura a %d" % dentro.size())
+			return {"que": "habilidad", "nombre": cob.nombre, "rango": 99999.0, "aliado": yo}
+	var carne: AbilityData = _habilidad_por_nombre(yo, "guardia_de_carne")
+	if carne != null and _habilidad_lista(yo, carne) and not yo.has_status(StatusEffects.Id.GUARDIA_CARNE) \
+			and yo.current_hp / maxf(1.0, yo.max_hp) < VIDA_CARNE:
+		for e in _vivos_elegibles():
+			if tm.llega(e, yo):
+				_apuntar_accion("guardia de carne")
+				return {"que": "habilidad", "nombre": carne.nombre, "rango": 99999.0, "aliado": yo}
+	return null
+
+
 # (25/11) Su postura de contraataque (En guardia) si la lleva y la puede usar ya, o null.
 func _postura_lista(yo: Combatant):
 	if _solo_basico:
@@ -2595,28 +2658,25 @@ func _decidir(yo: Combatant, obj: Combatant, rol: String) -> Dictionary:
 	yo.set_meta("sim_defendio", false)
 	match rol:
 		"tanque":
-			var fr: Array = _fragiles(yo)
-			# MURO sobre el fragil tocado
-			var muro: AbilityData = _habilidad_por_nombre(yo, "muro_guardian")
-			if muro != null and _habilidad_lista(yo, muro):
-				for f in fr:
-					if f.current_hp / maxf(1.0, f.max_hp) < VIDA_MURO:
-						return {"que": "habilidad", "nombre": muro.nombre, "rango": muro.forma_rango * 0.9, "aliado": f}
-			# PROVOCACION si alguien anda cerca de los fragiles (o, solo, si hay varios)
-			var prov: AbilityData = _habilidad_por_nombre(yo, "provocacion")
-			if prov != null and _habilidad_lista(yo, prov):
-				var amenaza: bool = false
-				for e in _vivos_elegibles():
-					for f in fr:
-						if tm.pies_de(e).distance_to(tm.pies_de(f)) < 160.0:
-							amenaza = true
-				if amenaza or (fr.is_empty() and _vivos_elegibles().size() >= 2):
-					return {"que": "habilidad", "nombre": prov.nombre, "rango": prov.forma_radio * 0.7}
+			var mp = _plan_muro_prov(yo)
+			if mp != null:
+				return mp
+			var pe = _plan_escudo(yo)
+			if pe != null:
+				return pe
 			return _plan_golpe(yo, obj)
 		"guerrero", "arquero":
 			var cura = _plan_cura(yo, true)
 			if cura != null:
 				return cura
+			# (30/11) LAS HABILIDADES DE ESCUDO (las de apoyo: el piloto solo usaba las que pegan y la Postura)
+			if yo.defend_defense > 0.0:
+				var mp_g = _plan_muro_prov(yo)
+				if mp_g != null:
+					return mp_g
+				var pe_g = _plan_escudo(yo)
+				if pe_g != null:
+					return pe_g
 			# (30/11) EL FILO EMPONZOÑADO (y cualquier HABILIDAD que imbuye el arma): el piloto nunca la usaba (solo elige las
 			# que pegan) y las tandas del Filo no median nada. Con el arma sin imbuir y la habilidad lista, la usa (y otra vez
 			# al gastarse los usos). Si la lleva, NO se pone encima la imbuicion de su magia (la pisaria).
