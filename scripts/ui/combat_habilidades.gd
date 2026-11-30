@@ -576,6 +576,9 @@ func _arbol_tras_usar(ab: AbilityData, obj: Combatant, en_mapa: bool, reparto_ma
 	var out: Array = []
 	var p: Combatant = _pantalla._player
 	out.append_array(_espada_larga_tras_usar(ab, p))
+	# (30/11, Golpe de escudo del pequeño) PASO ATRAS: acabado el golpe, te apartas de quien le has dado.
+	if ab.se_aparta > 0.0 and en_mapa and not _pantalla._espejo and obj != null and obj.is_alive():
+		_pantalla.turno_mapa.pedir_retirada(p, obj, ab.se_aparta)
 	# (27/11, espada larga) INERCIA (Corte en cruz): por cada uno al que le entraron los dos tajos, tu siguiente ataque mas.
 	if ab.inercia > 0.0:
 		var dos: int = _tocados_hab.values().filter(func(v): return int(v) >= 2).size()
@@ -1098,6 +1101,14 @@ func _espada_larga_tras_usar(ab: AbilityData, p: Combatant) -> Array:
 	# --- GUARDIA ROTA: GUARDIA SOLIDA y CUBRIR AL DE AL LADO, en la guardia en la que te deja ---
 	if ab.guardia_bloqueo_extra > 0.0:
 		p.bloqueo_extra = StatsMath.capa(p.bloqueo_extra, ab.guardia_bloqueo_extra)
+	# (30/11, escudos) LA CAPA DE SU TAMAÑO en la guardia que deja (Guardia solida, Llegar cubierto...)
+	if ab.guardia_capa_tamano > 0.0 and p.capa_escudo_nodo() > 0.0:
+		p.bloqueo_extra = StatsMath.capa(p.bloqueo_extra, p.capa_escudo_nodo() * ab.guardia_capa_tamano)
+	# (30/11, Golpe de escudo) GUARDIA QUE RECUPERA
+	if ab.guardia_recupera > 0.0:
+		p.guardia_recupera = ab.guardia_recupera
+		p.guardia_recupera_quedan = AbilityData.GUARDIA_RECUPERA_TOPE
+
 	if ab.cubre_al_lado:
 		var lado: Combatant = null
 		var lado_d: float = CUBRIR_LADO_RADIO

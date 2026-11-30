@@ -913,6 +913,14 @@ const PRESA_TOPE := 0.20
 @export var energia_aliados_si_aturde: float = 0.0
 # GUARDIA SOLIDA (Guardia rota): mientras dure la guardia en la que te deja, este % de bloqueo de mas.
 @export var guardia_bloqueo_extra: float = 0.0
+# --- LOS ESCUDOS (30/11, sus arboles; memoria arboles-escudos) ---
+# GUARDIA SOLIDA / LLEGAR CUBIERTO / ESCUDO ALTO...: la guardia en la que te deja lleva una CAPA de bloqueo de mas, la de
+# tu TAMAÑO de escudo (ShieldData.CAPA_NODO: 10/15/20 %) por esto (0 = nada).
+@export var guardia_capa_tamano: float = 0.0
+# GUARDIA QUE RECUPERA (Golpe de escudo): en esa guardia, cada golpe que paras te devuelve este % de tu energia maxima,
+# hasta GUARDIA_RECUPERA_TOPE veces.
+@export var guardia_recupera: float = 0.0
+const GUARDIA_RECUPERA_TOPE := 3
 # CUBRIR AL DE AL LADO (Guardia rota): mientras dure su guardia, los golpes al compañero pegado a ti los encajas tu.
 @export var cubre_al_lado: bool = false
 # CONTRA EL GRANDE (Media espada): este % mas a jefes, mutantes y enemigos grandes.
@@ -1750,7 +1758,16 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 		"energia_aliados_si_aturde":
 			return ("Si deja a algún enemigo Aturdido, tus compañeros recuperan un %s de su energía máxima." % _pct_entero(energia_aliados_si_aturde)) if energia_aliados_si_aturde > 0.0 else ""
 		"guardia_bloqueo_extra":
-			return ("Mientras dure la guardia en la que te deja, bloqueas un %s más." % _pct_entero(guardia_bloqueo_extra)) if guardia_bloqueo_extra > 0.0 else ""
+			return ("Mientras dure la guardia en la que te deja, una capa de bloqueo más: para un %s de lo que pase." % _pct_entero(guardia_bloqueo_extra)) if guardia_bloqueo_extra > 0.0 else ""
+		"guardia_capa_tamano":
+			return ("Mientras dure la guardia en la que te deja, una capa de bloqueo más, según tu escudo: pequeño %s, normal %s, grande %s de lo que pase." % [
+				_pct_entero(ShieldData.CAPA_NODO[0] * guardia_capa_tamano), _pct_entero(ShieldData.CAPA_NODO[1] * guardia_capa_tamano),
+				_pct_entero(ShieldData.CAPA_NODO[2] * guardia_capa_tamano)]) if guardia_capa_tamano > 0.0 else ""
+		"guardia_recupera":
+			return ("En la guardia en la que te deja, cada golpe que paras te devuelve un %s de tu energía máxima (hasta %d veces)." % [
+				_pct_entero(guardia_recupera), GUARDIA_RECUPERA_TOPE]) if guardia_recupera > 0.0 else ""
+		"se_aparta":
+			return ("Tras el golpe te apartas %d px de quien le has dado." % roundi(se_aparta)) if se_aparta > 0.0 else ""
 		"cubre_al_lado":
 			return "Mientras dure la guardia en la que te deja, los golpes dirigidos al compañero pegado a ti los encajas tú." if cubre_al_lado else ""
 		"extra_contra_grandes":

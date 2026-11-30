@@ -47,6 +47,9 @@ const BLOQUEO_MAGIA_FRAC := [0.55, 0.55, 0.4]
 # (30/11, el jefe: "que las mejoras de la forja no le den la misma cantidad de bloqueo a cada escudo") lo que rinde el
 # REFUERZO segun el tamaño: tope +15 / +25 / +35 puntos de su capa. Ver Upgrades.shield_mods.
 const REFUERZO_MULT := [0.6, 1.0, 1.4]
+# (30/11) LA CAPA DE BLOQUEO DE LOS NODOS de sus arboles (Guardia solida, Llegar cubierto, Escudo alto...), por tamaño: "las
+# capas siempre en base al tipo de escudo, los pequeños menos y los grandes mas" (el jefe). Ver StatsMath.capa.
+const CAPA_NODO := [0.10, 0.15, 0.20]
 
 
 func def_magica_frac() -> float:

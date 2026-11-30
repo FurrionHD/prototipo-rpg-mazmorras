@@ -2665,8 +2665,16 @@ func _riposte_bloqueo(atacante: Combatant, victima: Combatant, defendiendo: bool
 # con el boton y el golpe ha conectado. Pequeño: Parada y respuesta, Desviar, Golpe del umbo, Atar la hoja. Grande: Castigo.
 # Devuelve lo que añadir al registro del golpe ("" si nada).
 func al_parar(atacante: Combatant, victima: Combatant, dmg: float, defendiendo: bool) -> String:
-	if not defendiendo or atacante == null or victima == null or not victima.defiende_boton or victima.fac_escudo.is_empty():
+	if not defendiendo or atacante == null or victima == null:
 		return ""
+	# (30/11, Golpe de escudo) GUARDIA QUE RECUPERA: en la guardia que te deja, energia por cada golpe parado.
+	var rec_txt: String = ""
+	if victima.guardia_recupera > 0.0 and victima.guardia_recupera_quedan > 0 and victima.is_alive():
+		victima.guardia_recupera_quedan -= 1
+		victima.regen_energy(victima.guardia_recupera * victima.max_energy)
+		rec_txt = "  Recupera aliento tras el escudo."
+	if not victima.defiende_boton or victima.fac_escudo.is_empty():
+		return rec_txt
 	if not atacante.is_alive() or not victima.is_alive() or not _pantalla._enemies.has(atacante):
 		return ""
 	var txt: String = ""
@@ -2710,7 +2718,7 @@ func al_parar(atacante: Combatant, victima: Combatant, dmg: float, defendiendo: 
 		atacante.take_damage(dc)
 		_pantalla._apuntar_dano(atacante, dc, victima)
 		txt += "  Castigo: %s se come %s." % [_pantalla._etq(atacante), _pantalla._n(dc)]
-	return txt
+	return rec_txt + txt
 
 
 # EN GUARDIA SOLO DEVUELVE LO QUE LLEGA: en el mapa, el que esquiva tiene que tener al atacante a su

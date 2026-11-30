@@ -1079,6 +1079,116 @@ ARBOLES["voz_de_mando"] = [
 ]
 
 
+# ============================================================
+# LOS ESCUDOS (30/11, cerrados con el jefe; memoria arboles-escudos). Lo de bloqueo va como CAPA de su tamaño
+# (guardia_capa_tamano x ShieldData.CAPA_NODO: 10/15/20 %).
+# ============================================================
+ENRAIZADO = 31
+
+# GOLPE DE ESCUDO (inicial de los 3; pequeño 105 % a uno, normal cono 90 125 %, grande cono 120 145 %; aturde 18/25/35 %, te
+# deja en guardia). Ramas: A ATURDIR | B GUARDIA (en el PEQUEÑO, B = el UMBO). Uno por tamaño (t = 0/1/2).
+def golpe_escudo(t):
+    b2 = "golpe_umbo" if t == 0 else "guardia_solida_e"
+    out = [
+        ("aturdir_seguro_e", 2, [], [b2], "Aturdir seguro",
+         "El borde del escudo, a la sien.",
+         # (fija la probabilidad final: la base de su tamaño, 18/25/35 %, +20 puntos)
+         {"efectos_prob_de": ("add", {ATURDIDO_L: round([0.18, 0.25, 0.35][t] + 0.20, 2)}), "potencia": (P, 0.5),
+          "potencia_coste": (P, 1.0)}),
+    ]
+    if t == 0:
+        out.append(("golpe_umbo", 2, [], ["aturdir_seguro_e"], "Golpe del umbo",
+                    "El centro de la rodela, al pecho: se le corta el paso.",
+                    {"retrasa_golpe": ("set", True), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}))
+    else:
+        out.append(("guardia_solida_e", 2, [], ["aturdir_seguro_e"], "Guardia sólida",
+                    "El escudo no baja después del golpe.",
+                    {"guardia_capa_tamano": ("set", 1.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}))
+    # Nv3 A
+    out += [
+        ("escudazo_fuerte_e", 3, ["aturdir_seguro_e"], ["empujon_e"], "Escudazo fuerte",
+         "Todo el brazo detrás del escudo.",
+         {"potencia": (P, 1.0), "potencia_coste": (P, 1.0)}),
+        ("empujon_e", 3, ["aturdir_seguro_e"], ["escudazo_fuerte_e"], "Empujón",
+         "Lo que golpea el escudo, se aparta.",
+         {"tiron": ("set", -40.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ]
+    a3 = ["escudazo_fuerte_e", "empujon_e"]
+    # Nv3 B
+    if t == 0:
+        out += [
+            ("golpe_doble", 3, ["golpe_umbo"], ["paso_atras"], "Golpe doble",
+             "La rodela pesa poco: va y vuelve antes de que se entere.",
+             {"golpes_min": ("add", 1), "golpes_max": ("add", 1), "mults_golpe": ("set", [0.6, 0.6]),
+              "efectos_por_golpe": ("set", True), "efectos_prob_mult": ("set", 0.5),
+              "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+            ("paso_atras", 3, ["golpe_umbo"], ["golpe_doble"], "Paso atrás",
+             "Golpe y fuera: que venga él.",
+             {"se_aparta": ("set", 30.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+        ]
+        b3 = ["golpe_doble", "paso_atras"]
+    else:
+        out += [
+            ("escudazo_fuerte_b", 3, ["guardia_solida_e"], ["guardia_larga_e"], "Escudazo fuerte",
+             "Todo el brazo detrás del escudo.",
+             {"potencia": (P, 1.0), "potencia_coste": (P, 1.0)}),
+            ("guardia_larga_e", 3, ["guardia_solida_e"], ["escudazo_fuerte_b"], "Guardia larga",
+             "Te quedas tras el escudo un poco más.",
+             {"guardia_turnos_extra": ("set", 1), "cooldown": ("add", 1), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}),
+        ]
+        b3 = ["escudazo_fuerte_b", "guardia_larga_e"]
+    # Nv4 A
+    out += [
+        ("golpe_en_la_sien", 4, a3, ["ahora_e"], "Golpe en la sien",
+         "Al que ya ve estrellas, otra.",
+         {"extra_si_estado": ("set", ATURDIDO_L), "extra_si_estado_mult": ("set", 0.30), "potencia": (P, 0.5),
+          "potencia_coste": (P, 1.0)}),
+        ("ahora_e", 4, a3, ["golpe_en_la_sien"], "¡Ahora!",
+         "Mientras no se entera, que le peguen todos.",
+         {"aliados_extra_si_estado": ("set", 0.15), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ]
+    a4 = ["golpe_en_la_sien", "ahora_e"]
+    # Nv4 B
+    if t == 0:
+        out += [
+            ("guardia_solida_p", 4, b3, ["escudazo_fuerte_p"], "Guardia sólida",
+             "La rodela no se aparta del cuerpo.",
+             {"guardia_capa_tamano": ("set", 1.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+            ("escudazo_fuerte_p", 4, b3, ["guardia_solida_p"], "Escudazo fuerte",
+             "Todo el brazo detrás de la rodela.",
+             {"potencia": (P, 1.0), "potencia_coste": (P, 1.0)}),
+        ]
+        b4 = ["guardia_solida_p", "escudazo_fuerte_p"]
+        b4_sin_recupera = b4
+    else:
+        out += [
+            ("guardia_recupera_e", 4, b3, ["empujon_b"], "Guardia que recupera",
+             "Cada golpe que paras te da un respiro.",
+             {"guardia_recupera": ("set", 0.05), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+            ("empujon_b", 4, b3, ["guardia_recupera_e"], "Empujón",
+             "Lo que golpea el escudo, se aparta.",
+             {"tiron": ("set", -40.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+        ]
+        b4 = ["guardia_recupera_e", "empujon_b"]
+        b4_sin_recupera = ["empujon_b"]
+    # Nv5 (junta). La Guardia que recupera del 5 no cuelga de la del 4 (no se coge dos veces).
+    out += [
+        ("abrir_la_guardia_e", 5, a4 + b4, ["guardia_recupera_5"], "Abrir la guardia",
+         "Lo que tapaba, ya no lo tapa.",
+         {"estado_golpe": ("set", VULNERABLE), "estado_golpe_prob": ("set", 0.4), "estado_golpe_turnos": ("set", 2),
+          "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+        ("guardia_recupera_5", 5, a4 + b4_sin_recupera, ["abrir_la_guardia_e"], "Guardia que recupera",
+         "Cada golpe que paras te da un respiro.",
+         {"guardia_recupera": ("set", 0.05), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ]
+    return out
+
+
+ARBOLES["golpe_escudo_pequeno"] = golpe_escudo(0)
+ARBOLES["golpe_escudo_normal"] = golpe_escudo(1)
+ARBOLES["golpe_escudo_grande"] = golpe_escudo(2)
+
+
 def _valor(v) -> str:
     if isinstance(v, list):
         return "[" + ", ".join(_valor(x) for x in v) + "]"

@@ -1,0 +1,239 @@
+# PRUEBA (30/11): LOS ESCUDOS en una pelea tactica de verdad en su sala. Cada uno con su escudo desde el principio (el lider
+# la rodela, los compañeros el normal y el grande) y su arbol del boton Defender: el BLOQUEO EN CAPAS (lo que llega al
+# combatiente), las FACULTADES de Defender (al ponerse en guardia y al parar un golpe) y el arbol del GOLPE DE ESCUDO
+# (Guardia solida = capa por tamaño, Golpe doble, Guardia que recupera, Aturdir seguro).
+#   godot --headless --path . res://tools/prueba_arbol_escudo.tscn
+extends Node
+
+const Mejoras = preload("res://scripts/core/mejoras.gd")
+const BasicoArbol = preload("res://scripts/core/basico_arbol.gd")
+const HAB := "res://resources/abilities/%s.tres"
+const ESCUDOS := ["escudo_pequeno", "escudo_normal", "escudo_grande"]
+const GOLPE := ["golpe_escudo_pequeno", "golpe_escudo_normal", "golpe_escudo_grande"]
+
+var sala
+var combat: Node = null
+var t = null
+var es: Array = []
+var lado := Vector2.LEFT
+var centro := Vector2.ZERO
+var _mal := 0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var hueco := Node.new()
+	get_tree().root.add_child(hueco)
+	get_tree().current_scene = hueco
+	_correr()
+
+
+func _esperar(n: int) -> void:
+	for _i in n:
+		await get_tree().process_frame
+
+
+func _esperar_a(cond: Callable, tope_s: float) -> bool:
+	var t0: int = Time.get_ticks_msec()
+	while not cond.call():
+		if Time.get_ticks_msec() - t0 > tope_s * 1000.0:
+			return false
+		await get_tree().process_frame
+	return true
+
+
+func _ver(ok: bool, que: String) -> void:
+	print("  %s: %s" % ["BIEN" if ok else "MAL", que])
+	if not ok:
+		_mal += 1
+
+
+func _montar(hab: String, ids: Array) -> AbilityData:
+	var base: AbilityData = load(HAB % hab)
+	return Mejoras.montar_sin_nombre(base, (base.arbol as Array).filter(func(n): return ids.has(String(n.id)))) as AbilityData
+
+
+func _turno() -> Combatant:
+	await _esperar_a(func() -> bool: return combat._fx == null or not combat._fx.ocupado(), 10.0)
+	await _esperar_a(func() -> bool: return t._deslices.is_empty(), 5.0)
+	if not await _esperar_a(func() -> bool: return t._fase == t.Fase.MOVIENDO, 30.0):
+		print("MAL: no llego un turno de los tuyos")
+		return null
+	var yo: Combatant = combat._player
+	yo.max_energy = 1000.0
+	yo.current_energy = 1000.0
+	yo.salir_de_guardia()
+	yo.statuses.clear()
+	yo.extra_siguiente = 0.0
+	yo.bloqueo_extra = 0.0
+	return yo
+
+
+func _colocar(yo: Combatant, seps: Array) -> void:
+	t._colocar(yo, t.cuerpo_de(yo), centro - Vector2(0, PoseJugador.PIES_BAJO_NODO))
+	for i in 3:
+		var e: Combatant = es[i]
+		var pe: Vector2 = centro + lado * (t.radio_pisa(yo) + t.radio_pisa(e) + float(seps[i]))
+		t._colocar(e, t.cuerpo_de(e), pe - (t.pies_de(e) - t.pos_de(e)))
+		if not e.is_alive():
+			continue
+		e.statuses.clear()
+		e.current_hp = e.max_hp
+	await _esperar(3)
+
+
+func _lanzar(ab: AbilityData, punto: Vector2) -> void:
+	combat._state = combat.State.WAITING_PLAYER
+	t.anotar_apunte([punto.x, punto.y])
+	combat.habilidades._usar_habilidad(ab, true)
+
+
+func _tam(c: Combatant) -> int:
+	return c.fac_escudo_tipo - BasicoArbol.ESCUDO_TIPO
+
+
+func _correr() -> void:
+	sala = preload("res://tools/prueba_sala_propia.gd").new()
+	add_child(sala)
+	if not await sala.arrancar("prueba_arbol_escudo", Game.PISO_ARENA):
+		print("MAL: no arranca la sala")
+		get_tree().quit(1)
+		return
+	# Cada uno con su escudo y su arbol del boton Defender (la principal de cada tamaño a rango 2 y una comun).
+	var arboles := [
+		{"elec": ["parada_respuesta", "atar_hoja"], "fac": {"parada_respuesta": 1, "atar_hoja": 1}},
+		{"elec": ["cargas_anulan", "recobrar"], "fac": {"cargas_anulan": 1, "recobrar": 1}},
+		{"elec": ["castigo", "plantado"], "fac": {"castigo": 1, "plantado": 1}},
+	]
+	var pjs: Array = [Game.lider()] + Game.companeros()
+	for i in pjs.size():
+		var pj: PersonajeData = pjs[i]
+		var k: int = i % 3
+		pj.equipped_main = load("res://resources/weapons/espada_corta.tres")
+		pj.equipped_off = load("res://resources/shields/%s.tres" % ESCUDOS[k])
+		# sin mejoras (la partida de referencia trae algun escudo con Refuerzo, que sube su capa)
+		pj.equip_meta["off"] = {"tier": 1, "rareza": 0, "mejoras": {}, "durabilidad": 1.0, "banda": 0}
+		var d: Dictionary = arboles[k].duplicate(true)
+		d["pasos"] = (d["elec"] as Array).size() * 3
+		pj.basico_arbol[str(BasicoArbol.tipo_escudo(k))] = d
+	for i in 3:
+		sala.poner("res://scenes/actors/enemy/guardian_rango.tres", Vector2(-220 - 40 * i, 70), {})
+	await _esperar(25)
+	if not (await sala.pelear(get_tree().get_nodes_in_group("enemy"), false) != null):
+		print("MAL: no se abre la pelea")
+		get_tree().quit(1)
+		return
+	await _esperar(5)
+	for n in get_tree().root.get_children() + sala.capas():
+		if n is CanvasLayer:
+			for h in n.get_children():
+				if h.get("tactico") != null:
+					combat = h
+	if combat == null or not combat.tactico or combat._enemies.size() < 3:
+		print("MAL: la pelea no es tactica o no estan los tres")
+		get_tree().quit(1)
+		return
+	t = combat.turno_mapa
+	es = combat._enemies.slice(0, 3)
+	for c in combat._aliados + es:
+		c.max_hp = 9999999.0
+		c.current_hp = 9999999.0
+	centro = t._arena().rect.get_center()
+	lado = Vector2.LEFT if t._en_arena(centro + Vector2(-200, 0)) else Vector2.RIGHT
+	_bloqueo()
+	_facultades()
+	await _golpe()
+	print("=== FIN (%s) ===" % ("TODO BIEN" if _mal == 0 else "%d MAL" % _mal))
+	get_tree().quit(0 if _mal == 0 else 1)
+
+
+# EL BLOQUEO EN CAPAS, como llega al combatiente: Defender 20 % y la capa de su escudo (25/30/35 % sin Refuerzo).
+func _bloqueo() -> void:
+	print("--- BLOQUEO EN CAPAS")
+	var esperado := [0.40, 0.44, 0.48]
+	for c in combat._aliados:
+		var k: int = _tam(c)
+		_ver(k >= 0 and absf(c.defend_block - float(esperado[k])) < 0.001,
+			"%s con %s: bloquea %d %% al defender" % [c.nombre, ESCUDOS[k], roundi(c.defend_block * 100.0)])
+		_ver(absf(c.capa_escudo_nodo() - float(ShieldData.CAPA_NODO[k])) < 0.001, "y la capa de sus nodos, %d %%" % roundi(c.capa_escudo_nodo() * 100.0))
+
+
+# LAS FACULTADES DEL BOTON DEFENDER: llegan a la pelea, al defender y al parar.
+func _facultades() -> void:
+	print("--- FACULTADES DEL BOTON DEFENDER")
+	var e: Combatant = es[0]
+	for c in combat._aliados:
+		var k: int = _tam(c)
+		_ver(not c.fac_escudo.is_empty(), "%s lleva las facultades de su escudo (%s)" % [c.nombre, str(c.fac_escudo.keys())])
+		var en0: float = c.current_energy
+		combat._facultades_al_defender(c)
+		_ver(c.defiende_boton, "al defender con el boton, queda marcado")
+		match k:
+			0:
+				var hp_e: float = e.current_hp
+				combat.enemigos.al_parar(e, c, 100.0, true)
+				_ver(c.extra_siguiente > 0.0, "Parada y respuesta: su siguiente ataque, +%d %%" % roundi(c.extra_siguiente * 100.0))
+				for _i in 4:
+					combat.enemigos.al_parar(e, c, 100.0, true)
+				_ver(c.extra_siguiente <= c.fac_e("parada_respuesta") * 3.0 + 0.0001, "y no pasa de 3 cargas")
+				_ver(is_equal_approx(e.current_hp, hp_e), "el pequeño no castiga")
+			1:
+				_ver(c.current_energy > en0 or c.current_energy >= c.max_energy, "Recobrar: recupera energia al defender")
+				_ver(c.fac_anula_lista, "Cargas que anulan: la capa espera al primer golpe")
+				var f: float = c.fac_capas_golpe(true)
+				_ver(f < 1.0 and not c.fac_anula_lista and c.fac_anula_espera == 3, "se la come el primer golpe y espera 3 turnos")
+			2:
+				var hp0: float = e.current_hp
+				combat.enemigos.al_parar(e, c, 100.0, true)
+				_ver(e.current_hp < hp0, "Castigo: el que le pega se come %d" % roundi(hp0 - e.current_hp))
+				var hp1: float = e.current_hp
+				combat.enemigos.al_parar(e, c, 100.0, true)
+				_ver(is_equal_approx(e.current_hp, hp1), "una vez por enemigo y turno")
+		c.fac_al_empezar_turno()
+		_ver(not c.defiende_boton and c.extra_siguiente >= 0.0, "al empezar su turno, lo del boton se acaba")
+		c.extra_siguiente = 0.0
+	# Sin defender con el boton (p. ej. la guardia de una habilidad), las facultades no saltan.
+	var c0: Combatant = combat._aliados[0]
+	var hpx: float = e.current_hp
+	combat.enemigos.al_parar(e, c0, 100.0, true)
+	_ver(is_equal_approx(c0.extra_siguiente, 0.0) and is_equal_approx(e.current_hp, hpx), "sin el boton, nada")
+
+
+# EL ARBOL DEL GOLPE DE ESCUDO, con el escudo de quien tenga el turno.
+func _golpe() -> void:
+	print("--- GOLPE DE ESCUDO")
+	var yo: Combatant = await _turno()
+	if yo == null:
+		return
+	var k: int = _tam(yo)
+	await _colocar(yo, [8.0, 14.0, 20.0])
+	# GUARDIA SOLIDA (normal y grande; en el pequeño va en el 4): la capa de su tamaño en la guardia en la que te deja
+	var sol: Array = ["golpe_umbo", "golpe_doble", "guardia_solida_p"] if k == 0 else ["guardia_solida_e"]
+	var g: AbilityData = _montar(GOLPE[k], sol)
+	g.infalible = true
+	_lanzar(g, t.pies_de(es[0]))
+	_ver(absf(yo.bloqueo_extra - float(ShieldData.CAPA_NODO[k])) < 0.001,
+		"Guardia solida (%s): capa del %d %%" % [ESCUDOS[k], roundi(yo.bloqueo_extra * 100.0)])
+	if k == 0:
+		var dos: int = int(combat.habilidades._tocados_hab.get(es[0], 0))
+		_ver(dos == 2, "Golpe doble: los dos golpes al mismo (%d)" % dos)
+		_ver(g.efectos_por_golpe and absf(g.efectos_prob_mult - 0.5) < 0.001, "y cada uno aturde a la mitad")
+	# GUARDIA QUE RECUPERA: la guardia en la que te deja devuelve energia por golpe parado, 3 veces.
+	yo = await _turno()
+	if yo == null:
+		return
+	k = _tam(yo)
+	await _colocar(yo, [8.0, 14.0, 20.0])
+	var rec: AbilityData = _montar(GOLPE[k], ["aturdir_seguro_e", "empujon_e", "ahora_e", "guardia_recupera_5"])
+	rec.infalible = true
+	_lanzar(rec, t.pies_de(es[0]))
+	_ver(yo.guardia_recupera_quedan == 3, "Guardia que recupera: 3 veces")
+	yo.current_energy = 0.0
+	for _i in 4:
+		combat.enemigos.al_parar(es[0], yo, 10.0, true)
+	_ver(absf(yo.current_energy - 3.0 * 0.05 * yo.max_energy) < 0.5, "+5 %% por golpe parado, y solo 3 (%.0f)" % yo.current_energy)
+	# ATURDIR SEGURO: la probabilidad final de su tamaño + 20 puntos
+	var at: AbilityData = _montar(GOLPE[k], ["aturdir_seguro_e"])
+	var base: float = [0.18, 0.25, 0.35][k]
+	_ver(absf(at.prob_de_efecto(at.efectos[0]) - (base + 0.20)) < 0.001,
+		"Aturdir seguro (%s): %d %% -> %d %%" % [ESCUDOS[k], roundi(base * 100.0), roundi(at.prob_de_efecto(at.efectos[0]) * 100.0)])

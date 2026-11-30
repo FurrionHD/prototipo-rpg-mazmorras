@@ -158,6 +158,12 @@ func fac_e(id: String) -> float:
 	return float(fac_escudo.get(id, 0.0))
 
 var fac_escudo_rangos: Dictionary = {}
+# La capa de los nodos de escudo para el escudo que lleva (0 sin escudo): ShieldData.CAPA_NODO por su tamaño.
+func capa_escudo_nodo() -> float:
+	if fac_escudo_tipo < 0:
+		return 0.0
+	return float(ShieldData.CAPA_NODO[clampi(fac_escudo_tipo - BasicoArbol.ESCUDO_TIPO, 0, 2)])
+
 # Lo que dejan puesto en la pelea (30/11). 'defiende_boton': has DEFENDIDO con el boton (las facultades son de ese boton, no
 # de cualquier guardia); dura hasta tu turno (CombatPantalla lo limpia al empezarlo, fac_al_empezar_turno).
 var defiende_boton: bool = false
@@ -168,6 +174,9 @@ var fac_capa_lado: float = 0.0        # normal, Cubrir al de al lado: la capa qu
 var fac_cubiertos: Array = []         # (el que defiende) a quien le ha puesto esa capa
 var fac_castigados: Dictionary = {}   # grande, Castigo: instance_id del enemigo -> ya castigado este turno
 var fac_resist_def: float = 0.0       # normal, Firme: resistencia a estados mientras defiendes
+# (30/11, Golpe de escudo) GUARDIA QUE RECUPERA: energia por golpe parado en esa guardia, y las veces que quedan.
+var guardia_recupera: float = 0.0
+var guardia_recupera_quedan: int = 0
 
 # LA CAPA DE LAS FACULTADES contra un golpe que te llega (StatsMath, defendiendo o no): x lo que dejan pasar. Gasta lo que se
 # gasta (la carga de anular, una de coraza). 'defendiendo' = el golpe se resuelve con tu guardia arriba.
@@ -189,6 +198,8 @@ func fac_al_empezar_turno() -> void:
 	if fac_anula_espera > 0:
 		fac_anula_espera -= 1
 	defiende_boton = false
+	guardia_recupera = 0.0
+	guardia_recupera_quedan = 0
 	fac_coraza_cargas = 0
 	fac_anula_lista = false
 	fac_resist_def = 0.0
