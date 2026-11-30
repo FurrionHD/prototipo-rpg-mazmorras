@@ -2262,6 +2262,9 @@ func _begin_player_turn() -> void:
 	_player.escudo_contra_extra = 0.0
 	_player.bloqueo_extra = 0.0   # (27/11) Pared / Guardia solida: hasta su turno
 	_player.fac_al_empezar_turno()   # (30/11) lo del boton Defender (sus facultades) dura hasta aqui
+	var carne_t = _player.get_status(StatusEffects.Id.GUARDIA_CARNE)   # (30/11) CARNE VIVA
+	if carne_t != null and float(carne_t.extra("carne_viva")) > 0.0:
+		_player.heal(float(carne_t.extra("carne_viva")) * _player.max_hp)
 	_player.salir_de_guardia() # la postura de contraataque tambien dura hasta tu proxima accion
 	_player.tick_cooldowns()   # habilidades (KAN-57): baja 1 turno los cooldowns activos
 	# Provocacion (escudo): dura N turnos SUYOS. Baja 1 al empezar su turno (entre medias, los
@@ -4052,7 +4055,8 @@ func _aplicar_aturdir(objetivo: Combatant, es_crit: bool, arrastre: float = 0.0)
 		objetivo.apply_status(StatusEffects.Id.ATURDIDO)
 		return "  %s queda Aturdido y pierde su próximo turno. 💫" % _etq(objetivo)
 	# (30/11) PLANTADO (escudo grande, boton Defender): defendiendo, no hay quien le retrase.
-	if objetivo.defiende_boton and objetivo.fac_e("plantado") > 0.0 and randf() < objetivo.fac_e("plantado"):
+	if (objetivo.defiende_boton and objetivo.fac_e("plantado") > 0.0 and randf() < objetivo.fac_e("plantado")) \
+			or objetivo.carne_plantado():
 		return "  %s se queda plantado: no le mueven de su sitio en la barra." % _etq(objetivo)
 	objetivo.frenar_carga()   # retrasada: una carga menos (la arañas mutantes; aturdida ya va por apply_status)
 	var f: float = randf_range(ATB_STUN_MIN, ATB_STUN_MAX) * (1.0 + arrastre)

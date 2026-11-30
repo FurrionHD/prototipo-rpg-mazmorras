@@ -144,6 +144,7 @@ func _correr() -> void:
 	_facultades()
 	await _golpe()
 	await _embestida()
+	await _carne()
 	print("=== FIN (%s) ===" % ("TODO BIEN" if _mal == 0 else "%d MAL" % _mal))
 	get_tree().quit(0 if _mal == 0 else 1)
 
@@ -283,3 +284,73 @@ func _embestida() -> void:
 	_ver(tocados >= 2, "Atropello: no se para en el primero (%d tocados)" % tocados)
 	_ver(absf(yo.bloqueo_extra - yo.capa_escudo_nodo()) < 0.001, "Llegar cubierto: capa del %d %%" % roundi(yo.bloqueo_extra * 100.0))
 	_ver(float(combat._gauge.get(yo, 0.0)) > g0, "Ganar la iniciativa: avanza en su barra")
+
+
+# LA GUARDIA DE CARNE: lo de su arbol va dentro del estado.
+func _carne() -> void:
+	print("--- GUARDIA DE CARNE")
+	var yo: Combatant = await _turno()
+	if yo == null:
+		return
+	await _colocar(yo, [8.0, 60.0, 120.0])
+	var e: Combatant = es[0]
+	# A: Carne que cierra, Carne de guardia, Ven a por mi, Carne viva
+	_lanzar(_montar("guardia_de_carne", ["carne_que_cierra", "carne_de_guardia", "ven_a_por_mi_a", "carne_viva"]), t.pies_de(yo))
+	var g = yo.get_status(StatusEffects.Id.GUARDIA_CARNE)
+	_ver(g != null, "se pone la Guardia de carne")
+	if g == null:
+		return
+	print(g.resumen(yo))
+	yo.current_hp = yo.max_hp * 0.5
+	var hp0: float = yo.current_hp
+	combat.enemigos._carne_al_encajar(e, yo, 10.0)
+	_ver(yo.current_hp > hp0, "Carne que cierra: el golpe le cura (%d)" % roundi(yo.current_hp - hp0))
+	var hp1: float = yo.current_hp
+	combat.enemigos._carne_al_encajar(e, yo, 10.0)
+	_ver(is_equal_approx(yo.current_hp, hp1), "una vez por enemigo y turno")
+	_ver(absf(yo.status_aggro_mult() - 2.0) < 0.001, "Ven a por mi: le eligen x2 (x%.2f)" % yo.status_aggro_mult())
+	_ver(absf(yo.fac_capas_golpe(true) - (1.0 - yo.capa_escudo_nodo())) < 0.001, "Carne de guardia: defendiendo, la capa de su escudo")
+	_ver(is_equal_approx(yo.fac_capas_golpe(false), 1.0), "y sin defender, no")
+	# Lo que queda: al acabarse conserva un 25 % de la vida de mas
+	yo.quitar_estado(StatusEffects.Id.GUARDIA_CARNE)
+	# B: Devolver, Sangre por sangre, Furia contenida no (excluye), Plantado, Aguante largo
+	yo = await _turno()
+	if yo == null:
+		return
+	await _colocar(yo, [8.0, 60.0, 120.0])
+	_lanzar(_montar("guardia_de_carne", ["devolver", "sangre_por_sangre", "plantado_en_carne_b", "aguante_largo"]), t.pies_de(yo))
+	g = yo.get_status(StatusEffects.Id.GUARDIA_CARNE)
+	_ver(g != null and g.turns == 5, "Aguante largo: 5 turnos (%d)" % (g.turns if g != null else 0))
+	_ver(yo.carne_plantado(), "Plantado en carne: no le mueven")
+	var hpe: float = e.current_hp
+	var atk0: float = yo.status_atk_mult()
+	for _i in 3:
+		combat.enemigos._carne_al_encajar(e, yo, 100.0)
+	_ver(absf((hpe - e.current_hp) - 60.0) < 0.5, "Devolver: 3 golpes de 100, se come 60 (%d)" % roundi(hpe - e.current_hp))
+	_ver(absf(yo.status_atk_mult() - atk0 * 1.15) < 0.01, "Sangre por sangre: +15 %% de ataque (x%.2f)" % yo.status_atk_mult())
+	yo.quitar_estado(StatusEffects.Id.GUARDIA_CARNE)
+	# FURIA CONTENIDA y LO QUE QUEDA: al acabarse
+	yo = await _turno()
+	if yo == null:
+		return
+	await _colocar(yo, [8.0, 60.0, 120.0])
+	_lanzar(_montar("guardia_de_carne", ["devolver", "furia_contenida"]), t.pies_de(yo))
+	for _i in 3:
+		combat.enemigos._carne_al_encajar(e, yo, 1.0)
+	yo.extra_siguiente = 0.0
+	yo.quitar_estado(StatusEffects.Id.GUARDIA_CARNE)
+	_ver(absf(yo.extra_siguiente - 0.24) < 0.001, "Furia contenida: 3 golpes, su siguiente ataque +24 %% (+%d %%)" % roundi(yo.extra_siguiente * 100.0))
+	yo.extra_siguiente = 0.0
+	yo = await _turno()
+	if yo == null:
+		return
+	_lanzar(_montar("guardia_de_carne", ["carne_que_cierra", "lo_que_queda"]), t.pies_de(yo))
+	yo.current_hp = yo.max_hp   # a tope con la vida doble
+	var normal: float = yo.max_hp / 2.0
+	yo.quitar_estado(StatusEffects.Id.GUARDIA_CARNE)
+	_ver(is_equal_approx(yo.current_hp, normal), "Lo que queda: a tope, no se pasa de su vida maxima")
+	yo.current_hp = normal * 0.5
+	_lanzar(_montar("guardia_de_carne", ["carne_que_cierra", "lo_que_queda"]), t.pies_de(yo))
+	var antes: float = yo.current_hp   # (la mitad de la doble = su 50 %)
+	yo.quitar_estado(StatusEffects.Id.GUARDIA_CARNE)
+	_ver(yo.current_hp > antes / 2.0 + 1.0, "Lo que queda: conserva parte de la vida de mas (%d frente a %d)" % [roundi(yo.current_hp), roundi(antes / 2.0)])

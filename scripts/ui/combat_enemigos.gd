@@ -371,6 +371,7 @@ func _enemy_turn(e: Combatant) -> void:
 	dmg *= _runa_corona_mult(obj)
 	obj.take_damage(dmg)
 	_runas_al_encajar(e, obj, true)
+	_carne_al_encajar(e, obj, dmg)
 	# LO QUE PARA le sube en la tabla de este enemigo (el tanque sube aguantando).
 	_pantalla.objetivos.amenaza_por_parar(obj, e, dmg_bruto - dmg)
 	_pega_y_se_va(e, obj)
@@ -2215,6 +2216,7 @@ func _enemy_resolver_golpes_(e: Combatant, ab: AbilityData, t: Combatant, n_golp
 				dmg *= e.cortes_melee_mult
 			t.take_damage(dmg)
 			_runas_al_encajar(e, t, false)
+			_carne_al_encajar(e, t, dmg)
 			# (23/11) RESPUESTA (arbol del basico del estoque): contraataca una vez con su basico.
 			if t.fac_respuesta and t.is_alive() and permitir_contra and contra == "":
 				t.fac_respuesta = false
@@ -2845,6 +2847,33 @@ func _runa_corona_mult(t: Combatant) -> float:
 
 # Tras encajar: Pegajoso al que te pega de cerca (Masa gelatinosa), el escudo de agua roto moja a quien lo rompio
 # (Marea) y, si 't' se queda tiritando, el de la Corona se los lleva (una vez por pelea). 'basico' = su golpe a secas.
+# (30/11) LA GUARDIA DE CARNE al encajar un golpe (su arbol, dentro del estado): Carne que cierra, Devolver, Sangre por
+# sangre; y cuenta los golpes (Furia contenida).
+func _carne_al_encajar(e: Combatant, t: Combatant, dmg: float) -> void:
+	if e == null or t == null or not t.is_alive():
+		return
+	var g = t.get_status(StatusEffects.Id.GUARDIA_CARNE)
+	if g == null:
+		return
+	var n: int = int(g.extra("carne_golpes")) + 1
+	g.extras["carne_golpes"] = n
+	var cierra: float = float(g.extra("carne_cierra"))
+	var clave: String = "carne_vio_%d_%d" % [e.get_instance_id(), e.turnos_propios]
+	if cierra > 0.0 and not g.extras.has(clave):
+		g.extras[clave] = true
+		t.heal(cierra * t.max_hp)
+	var sangre: float = float(g.extra("carne_sangre"))
+	if sangre > 0.0:
+		g.extras["m_atk_mult"] = 1.0 + sangre * float(mini(n, AbilityData.CARNE_SANGRE_TOPE))
+		t._invalidar_hab()
+	var dev: float = float(g.extra("carne_devuelve"))
+	if dev > 0.0 and dmg > 0.0 and e.is_alive() and _pantalla._enemies.has(e):
+		var d: float = dmg * dev
+		e.take_damage(d)
+		_pantalla._apuntar_dano(e, d, t)
+		_pantalla._log_extra("🫀 %s le devuelve %s a %s." % [t.nombre, _pantalla._n(d), _pantalla._etq(e)])
+
+
 func _runas_al_encajar(e: Combatant, t: Combatant, basico: bool) -> void:
 	if e == null or t == null:
 		return

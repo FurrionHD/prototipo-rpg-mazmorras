@@ -5718,6 +5718,8 @@ func pedir_tiron(c: Combatant, de: Combatant, px: float, con_golpe_de: Combatant
 	# (30/11) PLANTADO (escudo grande, boton Defender): defendiendo, un % de que no te muevan.
 	if c.defiende_boton and c.fac_e("plantado") > 0.0 and randf() < c.fac_e("plantado"):
 		return
+	if c.carne_plantado():   # (30/11) Plantado en carne
+		return
 	var tr := {"c": c, "de": de, "px": px, "espera": 0.0, "t": -1.0}
 	if con_golpe_de != null:
 		tr["espera_a"] = con_golpe_de

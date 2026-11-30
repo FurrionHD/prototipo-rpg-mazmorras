@@ -1232,6 +1232,48 @@ ARBOLES["embestida"] = [
 ]
 
 
+# GUARDIA DE CARNE (los 3 escudos): tu, 3 turnos, VIDA x2 y DAÑO RECIBIDO x2; 52 EN, enfr 6. Ramas: A AGUANTE | B CASTIGO.
+# Lo de los nodos va DENTRO del estado (AbilityData.extras_de_estado, carne_*). No pega: sin presupuesto de daño.
+ARBOLES["guardia_de_carne"] = [
+    ("carne_que_cierra", 2, [], ["devolver"], "Carne que cierra",
+     "Cada golpe que entra, la carne lo cierra.",
+     {"carne_cierra": ("set", 0.03), "potencia_coste": (P, 1.0)}),
+    ("devolver", 2, [], ["carne_que_cierra"], "Devolver",
+     "Lo que te dan, lo devuelves.",
+     {"carne_devuelve": ("set", 0.20), "potencia_coste": (P, 1.0)}),
+    ("lo_que_queda", 3, ["carne_que_cierra"], ["carne_de_guardia"], "Lo que queda",
+     "No todo lo que aguantaste se va.",
+     {"carne_queda": ("set", 0.25), "potencia_coste": (P, 1.0)}),
+    ("carne_de_guardia", 3, ["carne_que_cierra"], ["lo_que_queda"], "Carne de guardia",
+     "Carne y escudo, todo a la vez.",
+     {"carne_capa": ("set", True), "potencia_coste": (P, 1.0)}),
+    ("sangre_por_sangre", 3, ["devolver"], ["furia_contenida"], "Sangre por sangre",
+     "Cada golpe que te llevas, te enciende más.",
+     {"carne_sangre": ("set", 0.05), "potencia_coste": (P, 1.0)}),
+    ("furia_contenida", 3, ["devolver"], ["sangre_por_sangre"], "Furia contenida",
+     "Lo aguantas todo... y luego lo sueltas de golpe.",
+     {"carne_furia": ("set", 0.08), "potencia_coste": (P, 1.0)}),
+    ("plantado_en_carne_a", 4, ["lo_que_queda", "carne_de_guardia"], ["ven_a_por_mi_a"], "Plantado en carne",
+     "No hay quien te mueva.",
+     {"carne_plantado": ("set", True), "potencia_coste": (P, 1.0)}),
+    ("ven_a_por_mi_a", 4, ["lo_que_queda", "carne_de_guardia"], ["plantado_en_carne_a"], "Ven a por mí",
+     "Que vengan todos: hay carne de sobra.",
+     {"carne_aggro": ("set", 2.0), "potencia_coste": (P, 1.0)}),
+    ("ven_a_por_mi_b", 4, ["sangre_por_sangre", "furia_contenida"], ["plantado_en_carne_b"], "Ven a por mí",
+     "Que vengan todos: hay carne de sobra.",
+     {"carne_aggro": ("set", 2.0), "potencia_coste": (P, 1.0)}),
+    ("plantado_en_carne_b", 4, ["sangre_por_sangre", "furia_contenida"], ["ven_a_por_mi_b"], "Plantado en carne",
+     "No hay quien te mueva.",
+     {"carne_plantado": ("set", True), "potencia_coste": (P, 1.0)}),
+    ("aguante_largo", 5, ["plantado_en_carne_a", "ven_a_por_mi_a", "ven_a_por_mi_b", "plantado_en_carne_b"], ["carne_viva"],
+     "Aguante largo", "Aguantas más de lo que nadie esperaba.",
+     {"efectos_turnos_extra": ("set", 2), "cooldown": ("add", 1), "potencia_coste": (P, 1.0)}),
+    ("carne_viva", 5, ["plantado_en_carne_a", "ven_a_por_mi_a", "ven_a_por_mi_b", "plantado_en_carne_b"], ["aguante_largo"],
+     "Carne viva", "La herida se cierra sola, turno a turno.",
+     {"carne_viva": ("set", 0.02), "potencia_coste": (P, 1.0)}),
+]
+
+
 def _valor(v) -> str:
     if isinstance(v, list):
         return "[" + ", ".join(_valor(x) for x in v) + "]"

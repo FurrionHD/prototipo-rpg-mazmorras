@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/items/ability_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/items/status_application.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/items/nodo_mejora.gd" id="nodo_mejora"]
 
 [sub_resource type="Resource" id="SA_0"]
 script = ExtResource("2")
@@ -9,6 +10,282 @@ estado = 21
 prob = 1.0
 en_objetivo = false
 turns = 3
+
+[sub_resource type="Resource" id="NM_gua_carne_que_cierra"]
+script = ExtResource("nodo_mejora")
+id = &"carne_que_cierra"
+nombre = "Carne que cierra"
+descripcion = "Cada golpe que entra, la carne lo cierra."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"devolver"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"carne_cierra": ["set", 0.03], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_devolver"]
+script = ExtResource("nodo_mejora")
+id = &"devolver"
+nombre = "Devolver"
+descripcion = "Lo que te dan, lo devuelves."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"carne_que_cierra"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"carne_devuelve": ["set", 0.2], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_lo_que_queda"]
+script = ExtResource("nodo_mejora")
+id = &"lo_que_queda"
+nombre = "Lo que queda"
+descripcion = "No todo lo que aguantaste se va."
+padres = Array[StringName]([&"carne_que_cierra"])
+excluye = Array[StringName]([&"carne_de_guardia"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"carne_queda": ["set", 0.25], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_carne_de_guardia"]
+script = ExtResource("nodo_mejora")
+id = &"carne_de_guardia"
+nombre = "Carne de guardia"
+descripcion = "Carne y escudo, todo a la vez."
+padres = Array[StringName]([&"carne_que_cierra"])
+excluye = Array[StringName]([&"lo_que_queda"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"carne_capa": ["set", true], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_sangre_por_sangre"]
+script = ExtResource("nodo_mejora")
+id = &"sangre_por_sangre"
+nombre = "Sangre por sangre"
+descripcion = "Cada golpe que te llevas, te enciende más."
+padres = Array[StringName]([&"devolver"])
+excluye = Array[StringName]([&"furia_contenida"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"carne_sangre": ["set", 0.05], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_furia_contenida"]
+script = ExtResource("nodo_mejora")
+id = &"furia_contenida"
+nombre = "Furia contenida"
+descripcion = "Lo aguantas todo... y luego lo sueltas de golpe."
+padres = Array[StringName]([&"devolver"])
+excluye = Array[StringName]([&"sangre_por_sangre"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"carne_furia": ["set", 0.08], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_plantado_en_carne_a"]
+script = ExtResource("nodo_mejora")
+id = &"plantado_en_carne_a"
+nombre = "Plantado en carne"
+descripcion = "No hay quien te mueva."
+padres = Array[StringName]([&"lo_que_queda", &"carne_de_guardia"])
+excluye = Array[StringName]([&"ven_a_por_mi_a"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"carne_plantado": ["set", true], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_ven_a_por_mi_a"]
+script = ExtResource("nodo_mejora")
+id = &"ven_a_por_mi_a"
+nombre = "Ven a por mí"
+descripcion = "Que vengan todos: hay carne de sobra."
+padres = Array[StringName]([&"lo_que_queda", &"carne_de_guardia"])
+excluye = Array[StringName]([&"plantado_en_carne_a"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"carne_aggro": ["set", 2.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_ven_a_por_mi_b"]
+script = ExtResource("nodo_mejora")
+id = &"ven_a_por_mi_b"
+nombre = "Ven a por mí"
+descripcion = "Que vengan todos: hay carne de sobra."
+padres = Array[StringName]([&"sangre_por_sangre", &"furia_contenida"])
+excluye = Array[StringName]([&"plantado_en_carne_b"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"carne_aggro": ["set", 2.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_plantado_en_carne_b"]
+script = ExtResource("nodo_mejora")
+id = &"plantado_en_carne_b"
+nombre = "Plantado en carne"
+descripcion = "No hay quien te mueva."
+padres = Array[StringName]([&"sangre_por_sangre", &"furia_contenida"])
+excluye = Array[StringName]([&"ven_a_por_mi_b"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"carne_plantado": ["set", true], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_aguante_largo"]
+script = ExtResource("nodo_mejora")
+id = &"aguante_largo"
+nombre = "Aguante largo"
+descripcion = "Aguantas más de lo que nadie esperaba."
+padres = Array[StringName]([&"plantado_en_carne_a", &"ven_a_por_mi_a", &"ven_a_por_mi_b", &"plantado_en_carne_b"])
+excluye = Array[StringName]([&"carne_viva"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"efectos_turnos_extra": ["set", 2], "cooldown": ["add", 1], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_carne_viva"]
+script = ExtResource("nodo_mejora")
+id = &"carne_viva"
+nombre = "Carne viva"
+descripcion = "La herida se cierra sola, turno a turno."
+padres = Array[StringName]([&"plantado_en_carne_a", &"ven_a_por_mi_a", &"ven_a_por_mi_b", &"plantado_en_carne_b"])
+excluye = Array[StringName]([&"aguante_largo"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"carne_viva": ["set", 0.02], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_linea_6"]
+script = ExtResource("nodo_mejora")
+id = &"linea_6"
+nombre = "Nivel 6"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"aguante_largo", &"carne_viva"])
+excluye = Array[StringName]([])
+nivel_min = 6
+dominio = 1500
+oro = 1024000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_linea_7"]
+script = ExtResource("nodo_mejora")
+id = &"linea_7"
+nombre = "Nivel 7"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_6"])
+excluye = Array[StringName]([])
+nivel_min = 7
+dominio = 1800
+oro = 1638000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_linea_8"]
+script = ExtResource("nodo_mejora")
+id = &"linea_8"
+nombre = "Nivel 8"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_7"])
+excluye = Array[StringName]([])
+nivel_min = 8
+dominio = 2100
+oro = 2621000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_linea_9"]
+script = ExtResource("nodo_mejora")
+id = &"linea_9"
+nombre = "Nivel 9"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_8"])
+excluye = Array[StringName]([])
+nivel_min = 9
+dominio = 2400
+oro = 4194000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_linea_10"]
+script = ExtResource("nodo_mejora")
+id = &"linea_10"
+nombre = "Nivel 10"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_9"])
+excluye = Array[StringName]([])
+nivel_min = 10
+dominio = 2700
+oro = 6710000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_linea_11"]
+script = ExtResource("nodo_mejora")
+id = &"linea_11"
+nombre = "Nivel 11"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_10"])
+excluye = Array[StringName]([])
+nivel_min = 11
+dominio = 3000
+oro = 10736000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_linea_12"]
+script = ExtResource("nodo_mejora")
+id = &"linea_12"
+nombre = "Nivel 12"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_11"])
+excluye = Array[StringName]([])
+nivel_min = 12
+dominio = 3300
+oro = 17178000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_linea_13"]
+script = ExtResource("nodo_mejora")
+id = &"linea_13"
+nombre = "Nivel 13"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_12"])
+excluye = Array[StringName]([])
+nivel_min = 13
+dominio = 3600
+oro = 27485000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_linea_14"]
+script = ExtResource("nodo_mejora")
+id = &"linea_14"
+nombre = "Nivel 14"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_13"])
+excluye = Array[StringName]([])
+nivel_min = 14
+dominio = 3900
+oro = 43976000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_linea_15"]
+script = ExtResource("nodo_mejora")
+id = &"linea_15"
+nombre = "Nivel 15"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_14"])
+excluye = Array[StringName]([])
+nivel_min = 15
+dominio = 4200
+oro = 70362000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_gua_linea_16"]
+script = ExtResource("nodo_mejora")
+id = &"linea_16"
+nombre = "Nivel 16"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_15"])
+excluye = Array[StringName]([])
+nivel_min = 16
+dominio = 4500
+oro = 112579000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
 
 [resource]
 script = ExtResource("1")
@@ -20,3 +297,5 @@ dano_mult = 0.0
 fx_estilo = 97
 descripcion = "Te abres la guardia a propósito y te plantas. Aguantas el doble de lo que aguantarías... y te duele el doble todo lo que entre."
 efectos = [SubResource("SA_0")]
+; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
+arbol = [SubResource("NM_gua_carne_que_cierra"), SubResource("NM_gua_devolver"), SubResource("NM_gua_lo_que_queda"), SubResource("NM_gua_carne_de_guardia"), SubResource("NM_gua_sangre_por_sangre"), SubResource("NM_gua_furia_contenida"), SubResource("NM_gua_plantado_en_carne_a"), SubResource("NM_gua_ven_a_por_mi_a"), SubResource("NM_gua_ven_a_por_mi_b"), SubResource("NM_gua_plantado_en_carne_b"), SubResource("NM_gua_aguante_largo"), SubResource("NM_gua_carne_viva"), SubResource("NM_gua_linea_6"), SubResource("NM_gua_linea_7"), SubResource("NM_gua_linea_8"), SubResource("NM_gua_linea_9"), SubResource("NM_gua_linea_10"), SubResource("NM_gua_linea_11"), SubResource("NM_gua_linea_12"), SubResource("NM_gua_linea_13"), SubResource("NM_gua_linea_14"), SubResource("NM_gua_linea_15"), SubResource("NM_gua_linea_16")]

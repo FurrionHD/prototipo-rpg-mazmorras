@@ -178,10 +178,20 @@ var fac_resist_def: float = 0.0       # normal, Firme: resistencia a estados mie
 var guardia_recupera: float = 0.0
 var guardia_recupera_quedan: int = 0
 
+# (30/11) PLANTADO EN CARNE (Guardia de carne): ni empujones ni retrasos.
+func carne_plantado() -> bool:
+	var g = get_status(StatusEffects.Id.GUARDIA_CARNE)
+	return g != null and bool(g.extra("carne_plantado", false))
+
 # LA CAPA DE LAS FACULTADES contra un golpe que te llega (StatsMath, defendiendo o no): x lo que dejan pasar. Gasta lo que se
 # gasta (la carga de anular, una de coraza). 'defendiendo' = el golpe se resuelve con tu guardia arriba.
 func fac_capas_golpe(defendiendo: bool) -> float:
 	var f: float = 1.0 - clampf(fac_capa_lado, 0.0, 1.0)
+	# (30/11) CARNE DE GUARDIA: defendiendo (con cualquier guardia) con la Guardia de carne puesta, la capa de su escudo.
+	if defendiendo:
+		var g = get_status(StatusEffects.Id.GUARDIA_CARNE)
+		if g != null and bool(g.extra("carne_capa", false)):
+			f *= 1.0 - capa_escudo_nodo()
 	if not (defendiendo and defiende_boton):
 		return f
 	if fac_anula_lista:
@@ -2183,10 +2193,20 @@ func _al_quitar_status(inst) -> void:
 		return
 	var m: float = float(_hp_escalado_por[id_est])
 	_hp_escalado_por.erase(id_est)
+	# (30/11) LO QUE QUEDA (Guardia de carne): un % de la vida de mas no se va.
+	var de_mas: float = current_hp - current_hp / m
 	max_hp = maxf(1.0, max_hp / m)
 	# Suelo de 1 HP: al dividir, un moribundo con 1.5 de vida se quedaria en 0 y MORIRIA al
 	# expirarle el buff, que seria una forma absurda de palmar.
 	current_hp = clampf(current_hp / m, 1.0, max_hp)
+	if id_est == StatusEffects.Id.GUARDIA_CARNE:
+		var queda: float = float(inst.extra("carne_queda"))
+		if queda > 0.0 and de_mas > 0.0:
+			current_hp = minf(max_hp, current_hp + de_mas * queda)
+		# FURIA CONTENIDA: tu siguiente ataque, por cada golpe encajado
+		var furia: float = float(inst.extra("carne_furia"))
+		if furia > 0.0:
+			extra_siguiente = maxf(extra_siguiente, minf(furia * float(inst.extra("carne_golpes")), AbilityData.CARNE_FURIA_TOPE))
 
 # {id de estado -> factor que le aplico a la vida}. Hace falta guardarlo para poder deshacerlo
 # exactamente igual aunque el catalogo cambie a media partida.
@@ -2500,7 +2520,11 @@ func quitar_estado(id: int) -> bool:
 	var fuera: bool = false
 	for i in range(statuses.size() - 1, -1, -1):
 		if statuses[i].id() == id:
+			# (30/11) deshace lo que tocara, como al caducar (la vida de la Guardia de carne se quedaba doble; su arbol: Lo
+			# que queda, Furia contenida)
+			var inst = statuses[i]
 			statuses.remove_at(i)
+			_al_quitar_status(inst)
 			fuera = true
 	if fuera and id == StatusEffects.Id.CONGELADO:
 		_deshielo_pendiente = true

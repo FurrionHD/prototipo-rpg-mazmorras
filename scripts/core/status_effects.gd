@@ -517,7 +517,7 @@ static var _defs: Dictionary = {
 		# NO se marca como debuff: te lo has puesto tu a sabiendas, y limpiarlo a media pelea te
 		# bajaria la vida de golpe (ver Combatant._escalar_vida_guardia).
 		"id": Id.GUARDIA_CARNE, "nombre": "Guardia de carne", "icono": "🫀", "color": Color(0.85, 0.35, 0.4),
-		"turns": 3, "hp_mult": 2.0, "dmg_taken_mult": 2.0,
+		"turns": 3, "hp_mult": 2.0, "dmg_taken_mult": 2.0, "con_extras": true,
 		"descripcion": "Aguantas el doble y te duele el doble. Quien pega, se acuerda de ti.",
 	},
 	# VA POR CARGAS, NO POR TURNOS: son CINCO entradas y se acaba, tarden lo que tarden en salir.
@@ -1469,6 +1469,15 @@ const EXTRAS := {
 	"detona": "Cada vez que lo atacan, venga de quien venga (una vez por turno de cada uno), recibe además un {p} del ataque de {quien}, con su defensa.",
 	"calambre": "El siguiente golpe que reciba, venga de quien venga, tiene una probabilidad base del {p} de dejarlo Aturdido 1 turno; si lo deja, se le quita el Nervio tocado.",
 	"presa": "Contra él, todos tienen {v} de probabilidad de crítico por cada Desjarretado del mismo corte que siga en pie.",
+	# (30/11) la Guardia de carne
+	"carne_cierra": "Cada golpe que encaja le cura un {p} de su vida máxima (una vez por enemigo y turno).",
+	"carne_queda": "Al acabarse, conserva un {p} de la vida de más.",
+	"carne_capa": "Si defiende, una capa de bloqueo más (la de su escudo).",
+	"carne_plantado": "No le pueden empujar ni retrasar en la barra.",
+	"carne_devuelve": "Quien le pega se come un {p} del daño que le ha hecho.",
+	"carne_sangre": "Cada golpe que encaja, un {p} más de ataque (hasta 5).",
+	"carne_furia": "Al acabarse, su siguiente ataque hace un {p} más por cada golpe que encajó (hasta un 40 %).",
+	"carne_viva": "Cada turno suyo se cura un {p} de su vida máxima.",
 }
 # Las que son de CADA autor (las demas, de todos, una vez).
 const EXTRAS_PERSONALES := ["ojo", "energia", "caza", "abre_paso", "detona"]

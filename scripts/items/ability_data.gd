@@ -415,6 +415,16 @@ func _stat_base_del_estado(clave: String) -> float:
 func extras_de_estado(id_estado: int) -> Dictionary:
 	var out: Dictionary = {}
 	match id_estado:
+		StatusEffects.Id.GUARDIA_CARNE:   # (30/11) su arbol, dentro del estado
+			for k in ["carne_cierra", "carne_queda", "carne_devuelve", "carne_sangre", "carne_furia", "carne_viva"]:
+				if float(get(k)) > 0.0:
+					out[k] = float(get(k))
+			if carne_capa:
+				out["carne_capa"] = true
+			if carne_plantado:
+				out["carne_plantado"] = true
+			if carne_aggro > 0.0:
+				out["m_aggro_mult"] = carne_aggro
 		StatusEffects.Id.HUECO_SENALADO:
 			if marca_ojo_critico > 0.0:
 				out["ojo"] = marca_ojo_critico
@@ -929,6 +939,23 @@ const GUARDIA_RECUPERA_TOPE := 3
 @export var pared_aturde: float = 0.0
 @export var aplastado: float = 0.0
 @export var choque_cadena: float = 0.0
+# GUARDIA DE CARNE (30/11, su arbol): lo que va DENTRO del estado (extras, ver extras_de_estado). CIERRA: cada golpe que
+# encajas te cura este % de tu vida maxima (una vez por enemigo y turno suyo). QUEDA: al acabar conservas este % de la vida
+# de mas. CAPA: si defiendes con ella puesta, la capa de tu escudo (ShieldData.CAPA_NODO). PLANTADO: ni empujones ni
+# retrasos. AGGRO: te eligen x esto. DEVUELVE: quien te pega se come este % de lo que te ha hecho. SANGRE: +% de ataque por
+# golpe encajado (hasta 5). FURIA: al acabar, tu siguiente ataque +% por golpe encajado (hasta +40 %). VIVA: cada turno
+# tuyo te curas este % de tu vida maxima.
+@export var carne_cierra: float = 0.0
+@export var carne_queda: float = 0.0
+@export var carne_capa: bool = false
+@export var carne_plantado: bool = false
+@export var carne_aggro: float = 0.0
+@export var carne_devuelve: float = 0.0
+@export var carne_sangre: float = 0.0
+@export var carne_furia: float = 0.0
+@export var carne_viva: float = 0.0
+const CARNE_SANGRE_TOPE := 5
+const CARNE_FURIA_TOPE := 0.40
 # CUBRIR AL DE AL LADO (Guardia rota): mientras dure su guardia, los golpes al compañero pegado a ti los encajas tu.
 @export var cubre_al_lado: bool = false
 # CONTRA EL GRANDE (Media espada): este % mas a jefes, mutantes y enemigos grandes.
@@ -1782,6 +1809,24 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			return ("El que queda estampado se come además un %s del golpe." % _pct_entero(aplastado)) if aplastado > 0.0 else ""
 		"choque_cadena":
 			return ("Si lo estampa contra otro enemigo, ese se come un %s del golpe y puede quedar Aturdido." % _pct_entero(choque_cadena)) if choque_cadena > 0.0 else ""
+		"carne_cierra":
+			return ("Con la Guardia de carne, cada golpe que encajas te cura un %s de tu vida máxima (una vez por enemigo y turno)." % _pct_entero(carne_cierra)) if carne_cierra > 0.0 else ""
+		"carne_queda":
+			return ("Al acabarse, en vez de perder toda la vida de más, conservas un %s de ella." % _pct_entero(carne_queda)) if carne_queda > 0.0 else ""
+		"carne_capa":
+			return "Si defiendes con ella puesta, una capa de bloqueo más, la de tu escudo." if carne_capa else ""
+		"carne_plantado":
+			return "Mientras dura, no te pueden empujar ni retrasar en la barra." if carne_plantado else ""
+		"carne_aggro":
+			return ("Mientras dura, los enemigos te eligen x%s más a menudo." % String.num(carne_aggro, 1).replace(".", ",")) if carne_aggro > 0.0 else ""
+		"carne_devuelve":
+			return ("Mientras dura, quien te pega se come un %s del daño que te ha hecho." % _pct_entero(carne_devuelve)) if carne_devuelve > 0.0 else ""
+		"carne_sangre":
+			return ("Mientras dura, cada golpe que encajas te da un %s más de ataque (hasta %d veces)." % [_pct_entero(carne_sangre), CARNE_SANGRE_TOPE]) if carne_sangre > 0.0 else ""
+		"carne_furia":
+			return ("Al acabarse, tu siguiente ataque hace un %s más por cada golpe que encajaste (hasta un %s)." % [_pct_entero(carne_furia), _pct_entero(CARNE_FURIA_TOPE)]) if carne_furia > 0.0 else ""
+		"carne_viva":
+			return ("Mientras dura, cada turno tuyo te curas un %s de tu vida máxima." % _pct_entero(carne_viva)) if carne_viva > 0.0 else ""
 		"se_aparta":
 			return ("Tras el golpe te apartas %d px de quien le has dado." % roundi(se_aparta)) if se_aparta > 0.0 else ""
 		"cubre_al_lado":
