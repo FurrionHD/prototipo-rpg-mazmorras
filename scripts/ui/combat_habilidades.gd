@@ -587,6 +587,28 @@ func _arbol_tras_usar(ab: AbilityData, obj: Combatant, en_mapa: bool, reparto_ma
 	var out: Array = []
 	var p: Combatant = _pantalla._player
 	out.append_array(_espada_larga_tras_usar(ab, p))
+	# (30/11) LA COBERTURA (Al abrigo): lo que depende de esta lanzada (la capa de tu escudo, cuantos caben dentro, a ti).
+	if ab.efectos.any(func(a): return a != null and int(a.estado) == StatusEffects.Id.AL_ABRIGO):
+		var cubiertos: Array = _pantalla._aliados_vivos().filter(func(c): return (c as Combatant).has_status(StatusEffects.Id.AL_ABRIGO) \
+			and (c as Combatant).get_status(StatusEffects.Id.AL_ABRIGO).autor == p)
+		var n_j: int = mini(maxi(cubiertos.size() - 1, 0), AbilityData.ABRIGO_JUNTOS_TOPE)
+		for c in cubiertos:
+			var g = (c as Combatant).get_status(StatusEffects.Id.AL_ABRIGO)
+			g.extras["abrigo_capa"] = p.capa_escudo_nodo()
+			if ab.abrigo_juntos > 0.0 and n_j > 0:
+				var base_d: float = ab.abrigo_def if ab.abrigo_def > 0.0 else float(g.d.get("def_mult", 1.25))
+				g.extras["m_def_mult"] = base_d * (1.0 + ab.abrigo_juntos * float(n_j))
+			if ab.abrigo_limpia > 0:
+				var fuera: Array = (c as Combatant).limpiar_debuffs(ab.abrigo_limpia)
+				if not fuera.is_empty():
+					out.append("%s se sacude %s" % [(c as Combatant).nombre, ", ".join(fuera)])
+			(c as Combatant)._invalidar_hab()
+		if ab.abrigo_detras > 0.0:
+			var gp = p.get_status(StatusEffects.Id.AL_ABRIGO)
+			if gp != null:
+				gp.extras["m_aggro_mult"] = ab.abrigo_detras
+		if not cubiertos.is_empty():
+			out.append("%d al abrigo de %s" % [cubiertos.size(), p.nombre])
 	# (30/11, Golpe de escudo del pequeño) PASO ATRAS: acabado el golpe, te apartas de quien le has dado.
 	if ab.se_aparta > 0.0 and en_mapa and not _pantalla._espejo and obj != null and obj.is_alive():
 		_pantalla.turno_mapa.pedir_retirada(p, obj, ab.se_aparta)

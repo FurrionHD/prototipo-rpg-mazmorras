@@ -1330,6 +1330,49 @@ ARBOLES["postura_rodela"] = [
 ]
 
 
+# COBERTURA (solo el normal): AL ABRIGO (la defensa del Baluarte, +25 %, 3 t) a los tuyos de un circulo de 79 a tu
+# alrededor; 62 EN, enfr 6. No pega. Ramas: A CARGAS QUE ABSORBEN | B MAS GENTE. Lo de los nodos, dentro del estado.
+ARBOLES["cobertura"] = [
+    ("cargas_de_cobertura", 2, [], ["circulo_grande_c"], "Cargas de cobertura",
+     "No paras sus golpes, pero los partes.",
+     {"abrigo_cargas": ("set", 2), "potencia_coste": (P, 1.0)}),
+    ("circulo_grande_c", 2, [], ["cargas_de_cobertura"], "Círculo grande",
+     "Adelantas más el escudo: caben más detrás.",
+     {"forma_radio": ("set", 120.0), "potencia_coste": (P, 1.0)}),
+    ("mas_cargas", 3, ["cargas_de_cobertura"], ["carga_que_anima"], "Más cargas",
+     "El escudo aguanta un golpe más por cada uno.",
+     {"abrigo_cargas": ("set", 3), "potencia_coste": (P, 1.0)}),
+    ("carga_que_anima", 3, ["cargas_de_cobertura"], ["mas_cargas"], "Carga que anima",
+     "Cada golpe que paras por ellos, les da aire.",
+     {"abrigo_anima": ("set", 0.03), "potencia_coste": (P, 1.0)}),
+    ("juntos_aguantamos", 3, ["circulo_grande_c"], ["baluarte_fuerte_c"], "Juntos aguantamos",
+     "Cuantos más detrás del escudo, más firme.",
+     {"abrigo_juntos": ("set", 0.05), "potencia_coste": (P, 1.0)}),
+    ("baluarte_fuerte_c", 3, ["circulo_grande_c"], ["juntos_aguantamos"], "Baluarte fuerte",
+     "Plantado, y más entero que nunca.",
+     {"abrigo_def": ("set", 1.35), "potencia_coste": (P, 1.0)}),
+    ("ultima_carga", 4, ["mas_cargas", "carga_que_anima"], ["limpiar_a"], "Última carga",
+     "Cuando el escudo ya no da más, al menos cura.",
+     {"abrigo_ultima": ("set", 0.05), "potencia_coste": (P, 1.0)}),
+    ("limpiar_a", 4, ["mas_cargas", "carga_que_anima"], ["ultima_carga"], "Limpiar",
+     "Detrás del escudo, te sacudes lo que te echaron encima.",
+     {"abrigo_limpia": ("set", 1), "potencia_coste": (P, 1.0)}),
+    ("limpiar_b", 4, ["juntos_aguantamos", "baluarte_fuerte_c"], ["detras_de_mi_b"], "Limpiar",
+     "Detrás del escudo, te sacudes lo que te echaron encima.",
+     {"abrigo_limpia": ("set", 1), "potencia_coste": (P, 1.0)}),
+    ("detras_de_mi_b", 4, ["juntos_aguantamos", "baluarte_fuerte_c"], ["limpiar_b"], "Detrás de mí",
+     "Tú delante; ellos, detrás.",
+     {"abrigo_detras": ("set", 1.5), "potencia_coste": (P, 1.0)}),
+    # (la del 5 no cuelga de la del 4: no se coge dos veces)
+    ("detras_de_mi_5", 5, ["ultima_carga", "limpiar_a", "limpiar_b"], ["filas_cerradas"], "Detrás de mí",
+     "Tú delante; ellos, detrás.",
+     {"abrigo_detras": ("set", 1.5), "potencia_coste": (P, 1.0)}),
+    ("filas_cerradas", 5, ["ultima_carga", "limpiar_a", "limpiar_b", "detras_de_mi_b"], ["detras_de_mi_5"], "Filas cerradas",
+     "Cuando bajas el escudo, ellos ya tienen el suyo arriba.",
+     {"abrigo_filas": ("set", True), "potencia_coste": (P, 1.0)}),
+]
+
+
 def _valor(v) -> str:
     if isinstance(v, list):
         return "[" + ", ".join(_valor(x) for x in v) + "]"

@@ -136,6 +136,7 @@ const TABLA := {
 	"🎼": "compas",
 	"🥁": "a_contratiempo",
 	"🔗": "hoja_trabada",
+	"⛺": "al_abrigo",
 	"🪱": "pegado",
 	"🌋": "encendido",
 	"🍖": "plato_furia",

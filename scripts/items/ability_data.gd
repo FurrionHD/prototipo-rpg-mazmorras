@@ -415,6 +415,17 @@ func _stat_base_del_estado(clave: String) -> float:
 func extras_de_estado(id_estado: int) -> Dictionary:
 	var out: Dictionary = {}
 	match id_estado:
+		StatusEffects.Id.AL_ABRIGO:   # (30/11) la Cobertura
+			if abrigo_cargas > 0:
+				out["abrigo_cargas"] = abrigo_cargas
+			if abrigo_anima > 0.0:
+				out["abrigo_anima"] = abrigo_anima
+			if abrigo_ultima > 0.0:
+				out["abrigo_ultima"] = abrigo_ultima
+			if abrigo_filas:
+				out["abrigo_filas"] = true
+			if abrigo_def > 0.0:
+				out["m_def_mult"] = abrigo_def
 		StatusEffects.Id.GUARDIA_CARNE:   # (30/11) su arbol, dentro del estado
 			for k in ["carne_cierra", "carne_queda", "carne_devuelve", "carne_sangre", "carne_furia", "carne_viva"]:
 				if float(get(k)) > 0.0:
@@ -965,6 +976,19 @@ const CARNE_SANGRE_TOPE := 5
 @export var guardia_lee: float = 0.0
 @export var postura_barata: float = 0.0
 @export var postura_larga: int = 0
+# COBERTURA (30/11, su arbol; el estado AL ABRIGO). CARGAS: cada cubierto tantas; cada golpe que le llega gasta una y se
+# encuentra la capa de tu escudo. ANIMA: energia por carga gastada. ULTIMA: cura al gastar la ultima. DEF: la defensa del
+# estado (1,25 de serie; Baluarte fuerte). JUNTOS: +% de defensa por compañero dentro (hasta 3). LIMPIA: estados malos a cada
+# cubierto. DETRAS: a ti te eligen x esto mientras dura. FILAS: al acabarse, cada cubierto en guardia hasta su turno.
+@export var abrigo_cargas: int = 0
+@export var abrigo_anima: float = 0.0
+@export var abrigo_ultima: float = 0.0
+@export var abrigo_def: float = 0.0
+@export var abrigo_juntos: float = 0.0
+@export var abrigo_limpia: int = 0
+@export var abrigo_detras: float = 0.0
+@export var abrigo_filas: bool = false
+const ABRIGO_JUNTOS_TOPE := 3
 const CARNE_FURIA_TOPE := 0.40
 # CUBRIR AL DE AL LADO (Guardia rota): mientras dure su guardia, los golpes al compañero pegado a ti los encajas tu.
 @export var cubre_al_lado: bool = false
@@ -1851,6 +1875,22 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			return ("Si en la postura no te ha tocado nadie, al acabar te devuelve un %s de lo que costó." % _pct_entero(postura_barata)) if postura_barata > 0.0 else ""
 		"postura_larga":
 			return ("La postura aguanta %d acción tuya más." % postura_larga) if postura_larga > 0 else ""
+		"abrigo_cargas":
+			return ("Cada cubierto recibe %d cargas: cada golpe que le llega gasta una y se encuentra una capa de bloqueo más (la de tu escudo)." % abrigo_cargas) if abrigo_cargas > 0 else ""
+		"abrigo_anima":
+			return ("Cada carga que se gasta le devuelve al cubierto un %s de su energía máxima." % _pct_entero(abrigo_anima)) if abrigo_anima > 0.0 else ""
+		"abrigo_ultima":
+			return ("Al gastar su última carga, el cubierto se cura un %s de su vida máxima." % _pct_entero(abrigo_ultima)) if abrigo_ultima > 0.0 else ""
+		"abrigo_def":
+			return ("Defensa de los cubiertos: +%s." % _pct_entero(abrigo_def - 1.0)) if abrigo_def > 0.0 else ""
+		"abrigo_juntos":
+			return ("Los cubiertos ganan un %s más de defensa por cada compañero dentro (hasta %d)." % [_pct_entero(abrigo_juntos), ABRIGO_JUNTOS_TOPE]) if abrigo_juntos > 0.0 else ""
+		"abrigo_limpia":
+			return ("Quita %d estado malo a cada cubierto." % abrigo_limpia) if abrigo_limpia > 0 else ""
+		"abrigo_detras":
+			return ("Mientras dura, a ti te eligen x%s más a menudo." % String.num(abrigo_detras, 1).replace(".", ",")) if abrigo_detras > 0.0 else ""
+		"abrigo_filas":
+			return "Al acabarse, cada cubierto queda en guardia hasta su siguiente turno." if abrigo_filas else ""
 		"se_aparta":
 			return ("Tras el golpe te apartas %d px de quien le has dado." % roundi(se_aparta)) if se_aparta > 0.0 else ""
 		"cubre_al_lado":

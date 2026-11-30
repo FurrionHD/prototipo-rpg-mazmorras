@@ -189,6 +189,8 @@ var guardia_mas: int = 0             # acciones tuyas de mas que aguanta (Postur
 # LEER EL GOLPE: critico de mas TU SIGUIENTE TURNO (se pone al esquivar/parar; vale el turno que viene y se va).
 var crit_siguiente: float = 0.0
 var crit_siguiente_vivo: bool = false
+# (30/11) FILAS CERRADAS: se le acabo el Al abrigo de la Cobertura con ese nodo: la pelea le pone en guardia.
+var filas_pendiente: bool = false
 
 # (30/11) PLANTADO EN CARNE (Guardia de carne): ni empujones ni retrasos.
 func carne_plantado() -> bool:
@@ -199,6 +201,16 @@ func carne_plantado() -> bool:
 # gasta (la carga de anular, una de coraza). 'defendiendo' = el golpe se resuelve con tu guardia arriba.
 func fac_capas_golpe(defendiendo: bool) -> float:
 	var f: float = 1.0 - clampf(fac_capa_lado, 0.0, 1.0)
+	# (30/11) AL ABRIGO (Cobertura): las cargas; cada golpe gasta una con su capa (Carga que anima, Ultima carga)
+	var ab_g = get_status(StatusEffects.Id.AL_ABRIGO)
+	if ab_g != null and int(ab_g.extra("abrigo_cargas", 0)) > 0:
+		var n_c: int = int(ab_g.extra("abrigo_cargas", 0)) - 1
+		ab_g.extras["abrigo_cargas"] = n_c
+		f *= 1.0 - clampf(float(ab_g.extra("abrigo_capa", 0.0)), 0.0, 1.0)
+		if float(ab_g.extra("abrigo_anima")) > 0.0:
+			regen_energy(float(ab_g.extra("abrigo_anima")) * max_energy)
+		if n_c <= 0 and float(ab_g.extra("abrigo_ultima")) > 0.0:
+			heal(float(ab_g.extra("abrigo_ultima")) * max_hp)
 	# (30/11) CARNE DE GUARDIA: defendiendo (con cualquier guardia) con la Guardia de carne puesta, la capa de su escudo.
 	if defendiendo:
 		var g = get_status(StatusEffects.Id.GUARDIA_CARNE)
@@ -2219,6 +2231,9 @@ func _al_poner_status(inst) -> void:
 
 func _al_quitar_status(inst) -> void:
 	var id_est: int = inst.id()
+	# (30/11) FILAS CERRADAS (Cobertura): al acabarse el Al abrigo, en guardia hasta su siguiente turno (lo pone la pelea).
+	if id_est == StatusEffects.Id.AL_ABRIGO and bool(inst.extra("abrigo_filas", false)):
+		filas_pendiente = true
 	if id_est == StatusEffects.Id.CONGELADO:
 		_deshielo_pendiente = true   # se pone en _tras_quitar, cuando la lista ya esta escrita (si no, se la comeria)
 	if not _hp_escalado_por.has(id_est):

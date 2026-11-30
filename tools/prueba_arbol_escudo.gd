@@ -146,6 +146,7 @@ func _correr() -> void:
 	await _embestida()
 	await _carne()
 	await _postura()
+	await _cobertura()
 	print("=== FIN (%s) ===" % ("TODO BIEN" if _mal == 0 else "%d MAL" % _mal))
 	get_tree().quit(0 if _mal == 0 else 1)
 
@@ -403,3 +404,60 @@ func _postura() -> void:
 	yo.current_energy = 0.0
 	yo.salir_de_guardia(true)
 	_ver(yo.current_energy < 0.5, "y si la han tocado, no devuelve nada")
+
+
+# Los compañeros pegados a 'yo' (a 30 px), o lejos.
+func _companeros(yo: Combatant, pegados: bool) -> void:
+	var k := 0
+	for o in combat._aliados:
+		if o == yo:
+			continue
+		var p: Vector2 = centro - lado * (30.0 if pegados else 200.0) + Vector2(0, -30 + 30 * k)
+		t._colocar(o, t.cuerpo_de(o), p - Vector2(0, PoseJugador.PIES_BAJO_NODO))
+		o.statuses.clear()
+		k += 1
+	await _esperar(3)
+
+
+# LA COBERTURA: el estado AL ABRIGO con sus cargas, Ultima carga, Filas cerradas; Juntos aguantamos, Detras de mi.
+func _cobertura() -> void:
+	print("--- COBERTURA")
+	var yo: Combatant = await _turno()
+	if yo == null:
+		return
+	await _colocar(yo, [60.0, 120.0, 180.0])
+	await _companeros(yo, true)
+	_lanzar(_montar("cobertura", ["cargas_de_cobertura", "mas_cargas", "ultima_carga", "filas_cerradas"]), t.pies_de(yo))
+	var otro: Combatant = null
+	for c in combat._aliados:
+		if c != yo and c.has_status(StatusEffects.Id.AL_ABRIGO):
+			otro = c
+	_ver(otro != null, "Al abrigo: a los compañeros de dentro")
+	if otro == null:
+		return
+	var g = otro.get_status(StatusEffects.Id.AL_ABRIGO)
+	print(g.resumen(otro))
+	_ver(int(g.extra("abrigo_cargas")) == 3, "Mas cargas: 3")
+	_ver(absf(float(g.extra("abrigo_capa")) - yo.capa_escudo_nodo()) < 0.001, "cada una, la capa del escudo del que cubre")
+	otro.current_hp = otro.max_hp * 0.5
+	var f: Array = []
+	for _i in 4:
+		f.append(otro.fac_capas_golpe(false))
+	_ver(float(f[0]) < 1.0 and float(f[2]) < 1.0 and is_equal_approx(float(f[3]), 1.0), "tres golpes con capa y el cuarto sin")
+	_ver(otro.current_hp > otro.max_hp * 0.5, "Ultima carga: al gastarla se cura")
+	otro.quitar_estado(StatusEffects.Id.AL_ABRIGO)
+	_ver(otro.filas_pendiente, "Filas cerradas: al acabarse, queda para ponerse en guardia")
+	otro.filas_pendiente = false
+	# B
+	yo = await _turno()
+	if yo == null:
+		return
+	await _colocar(yo, [60.0, 120.0, 180.0])
+	await _companeros(yo, true)
+	_lanzar(_montar("cobertura", ["circulo_grande_c", "juntos_aguantamos", "detras_de_mi_b"]), t.pies_de(yo))
+	var dentro: Array = combat._aliados.filter(func(c): return c.has_status(StatusEffects.Id.AL_ABRIGO))
+	var n: int = mini(dentro.size() - 1, 3)
+	var gb = dentro[0].get_status(StatusEffects.Id.AL_ABRIGO) if not dentro.is_empty() else null
+	_ver(gb != null and absf(gb.def_mult() - 1.25 * (1.0 + 0.05 * n)) < 0.001,
+		"Juntos aguantamos: %d dentro, defensa x%.3f" % [dentro.size(), gb.def_mult() if gb != null else 0.0])
+	_ver(absf(yo.status_aggro_mult() - 1.5) < 0.001, "Detras de mi: a el le eligen x1,5 (x%.2f)" % yo.status_aggro_mult())

@@ -2294,6 +2294,10 @@ func _begin_player_turn() -> void:
 	enemigos.costra_vuelve(_player)
 	# Estados alterados (KAN-58): tick al inicio del turno (DoT, expira, aturdido).
 	var ev: Dictionary = _player.tick_statuses()
+	if _player.filas_pendiente:   # (30/11) FILAS CERRADAS (Cobertura)
+		_player.filas_pendiente = false
+		_poner_en_defensa(_player)
+		_log_extra("%s cierra filas: en guardia hasta su siguiente turno." % _player.nombre)
 	# (24/11) RECARGA EN LAS SOMBRAS (Desaparecer): oculto, cada turno repone un % de la energia maxima.
 	if _player.sigilo("energia") > 0.0:
 		_player.regen_energy(_player.sigilo("energia") * _player.max_energy)

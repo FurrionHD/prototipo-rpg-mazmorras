@@ -86,7 +86,8 @@ enum Id { VENENO, SANGRADO, QUEMADURA, LENTO, DEBIL, VULNERABLE, FORTALEZA, ATUR
 	DESARMADO,
 	GUARDIA_VENCIDA,
 	SEGUNDO_ALIENTO,
-	HOJA_TRABADA }
+	HOJA_TRABADA,
+	AL_ABRIGO }
 
 # Veneno: base de daño (nivel 1) + tope global de stacks. Cada stack DUPLICA el daño
 # (base x 2^(stacks-1)); las habilidades/enemigos capan a que stack llegan. PROVISIONAL.
@@ -932,6 +933,13 @@ static var _defs: Dictionary = {
 	},
 	# (30/11, escudo pequeño: ATAR LA HOJA, facultad del boton Defender) el que te pega y le paras se queda con la hoja
 	# trabada en tu escudo: -20 % de ataque 1 turno. Estado con nombre propio (regla del jefe, como el Hueco señalado).
+	# (30/11, escudo normal: COBERTURA) AL ABRIGO: el de la Cobertura, con nombre propio (regla del jefe): la defensa del
+	# Baluarte y lo de su arbol dentro (cargas que paran, cura, energia...). Ver AbilityData.extras_de_estado.
+	Id.AL_ABRIGO: {
+		"id": Id.AL_ABRIGO, "nombre": "Al abrigo", "icono": "⛺", "color": Color(0.6, 0.78, 0.95),
+		"turns": 3, "def_mult": 1.25, "con_extras": true,
+		"descripcion": "Detrás del escudo de otro cabe uno más. No para los golpes, pero los parte.",
+	},
 	Id.HOJA_TRABADA: {
 		"id": Id.HOJA_TRABADA, "nombre": "Hoja trabada", "icono": "🔗", "color": Color(0.75, 0.55, 0.85),
 		"turns": 1, "atk_mult": 0.80, "debuff": true,
@@ -1478,6 +1486,11 @@ const EXTRAS := {
 	"carne_sangre": "Cada golpe que encaja, un {p} más de ataque (hasta 5).",
 	"carne_furia": "Al acabarse, su siguiente ataque hace un {p} más por cada golpe que encajó (hasta un 40 %).",
 	"carne_viva": "Cada turno suyo se cura un {p} de su vida máxima.",
+	# (30/11) Al abrigo (Cobertura)
+	"abrigo_cargas": "Le quedan {n} cargas: cada golpe que le llega gasta una y se encuentra una capa de bloqueo más.",
+	"abrigo_anima": "Cada carga que gasta le devuelve un {p} de su energía máxima.",
+	"abrigo_ultima": "Al gastar la última carga, se cura un {p} de su vida máxima.",
+	"abrigo_filas": "Al acabarse, queda en guardia hasta su siguiente turno.",
 }
 # Las que son de CADA autor (las demas, de todos, una vez).
 const EXTRAS_PERSONALES := ["ojo", "energia", "caza", "abre_paso", "detona"]
