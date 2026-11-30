@@ -958,6 +958,12 @@ var imbue_revienta: bool = false
 var imbue_senal: float = 0.0
 # (30/11) VENENO VIVO (Filo): cada golpe a un envenenado le aviva el veneno (ver avivar_dots).
 var imbue_aviva: bool = false
+# (30/11, tanda veneno_tramos2: avivar cada turno era el doble de ticks) lo avivado por Veneno vivo, medio tick.
+const VENENO_VIVO_MULT := 0.5
+# (30/11, tanda veneno_tramos3: reventaba 22-29 veces por pelea) TOXINA QUE REVIENTA: en la VICTIMA, los turnos suyos que
+# faltan para poder reventar otra vez.
+const TOXINA_ESPERA := 3
+var toxina_espera: int = 0
 # (30/11) AVIVAR (daga): los turnos que lleva este (los cuenta tick_statuses) y, en la VICTIMA, en que turno de cada autor
 # la avivaron ya (una vez por turno tuyo a cada enemigo: la Rafaga que pilla a cuatro aviva a los cuatro, ninguno dos veces).
 var turnos_propios: int = 0
@@ -1214,7 +1220,7 @@ func roll_imbue(target: Combatant) -> String:
 		regen_energy(imbue_senal * max_energy)
 	# (30/11) VENENO VIVO (Filo): el veneno que ya llevaba le hace al momento el daño de un turno, sin gastarse.
 	if imbue_aviva and target.has_status(StatusEffects.Id.VENENO):
-		target.avivar_dots(self, [StatusEffects.Id.VENENO])
+		target.avivar_dots(self, [StatusEffects.Id.VENENO], VENENO_VIVO_MULT)
 	# Con QUE stat compite: Magia si viene de un hechizo, DESTREZA si la puso un arma. Un picaro
 	# que envenena su daga no tiene Magia, asi que medirlo por Magia lo dejaba sin veneno.
 	var stat: float = float(abilities.destreza) if imbue_por_destreza else float(abilities.magia)
@@ -1257,10 +1263,12 @@ func roll_imbue(target: Combatant) -> String:
 		target.rompe_armadura_n = mini(target.rompe_armadura_n + 1, 3)
 		target.rompe_armadura_valor = maxf(target.rompe_armadura_valor, imbue_acido)
 		target.rompe_armadura_turnos = 3
-	if imbue_revienta and imbue_estado == StatusEffects.Id.VENENO and target.stacks_de(StatusEffects.Id.VENENO) >= \
+	if imbue_revienta and imbue_estado == StatusEffects.Id.VENENO and target.toxina_espera <= 0 \
+			and target.stacks_de(StatusEffects.Id.VENENO) >= \
 			mini(StatusEffects.VENENO_MAX_STACKS, imbue_tope if imbue_tope > 0 else StatusEffects.VENENO_MAX_STACKS):
 		var rev: float = target.detonar_estado(StatusEffects.Id.VENENO)
 		if rev > 0.0:
+			target.toxina_espera = TOXINA_ESPERA
 			print("[estado] %s: el veneno revienta (%.1f)" % [target.nombre, rev])
 	var nom: String = String(StatusEffects.def(imbue_estado).get("nombre", "?"))
 	var txt: String = nom if stacks == 1 else "%s ×%d" % [nom, stacks]
@@ -1991,6 +1999,9 @@ func apply_status(id: int, turns: int = -1, magnitude: float = -1.0,
 			magnitude = float(d.get("mana_default", 0.0))   # Regen. maná por defecto (dev)
 	var mode: String = String(d.get("stack_mode", "none"))
 	var maxs: int = int(d.get("max_stacks", 99))
+	# (30/11) EL VENENO: 3 dosis para todos; la 4ª solo si ESTA aplicacion trae su tope (el Filo con Dosis cargadas)
+	if id == StatusEffects.Id.VENENO and stack_cap < 0:
+		maxs = mini(maxs, StatusEffects.VENENO_MAX_STACKS)
 	if stack_cap >= 0:
 		maxs = mini(maxs, stack_cap)   # esta aplicacion no puede pasar de su tope
 
@@ -2179,6 +2190,8 @@ func _min_turns_status(id: int):
 # activo durante la accion de los 3 turnos (si no, se "gasta" uno antes de poder usarlo).
 func tick_statuses() -> Dictionary:
 	turnos_propios += 1   # (30/11) AVIVAR: una vez por turno de cada autor
+	if toxina_espera > 0:
+		toxina_espera -= 1   # (30/11) Toxina que revienta: su espera corre en los turnos de la victima
 	enfriar_control()   # un turno mas sin que le prenda un control: el decaimiento se va soltando
 	# DOS MENTES: las cabezas dormidas pierden ESTE turno y luego se despiertan.
 	cabezas_este_turno = cabezas_dormidas.duplicate()

@@ -2336,6 +2336,14 @@ func _habilidad_lista(yo: Combatant, ab: AbilityData) -> bool:
 		and yo.ability_cd_left(ab) <= 0 and yo.has_energy(ab.coste(yo.ability_manos(ab)))
 
 
+# (30/11) La habilidad que imbuye su arma (el Filo emponzoñado), si la lleva; o null.
+func _imbuidora(yo: Combatant) -> AbilityData:
+	for ab in yo.abilities_combate:
+		if ab != null and ab.es_imbuicion():
+			return ab
+	return null
+
+
 func _habilidad_por_nombre(yo: Combatant, archivo: String) -> AbilityData:
 	for ab in yo.abilities_combate:
 		if ab != null and ab.resource_path.get_file().get_basename() == archivo:
@@ -2577,7 +2585,14 @@ func _decidir(yo: Combatant, obj: Combatant, rol: String) -> Dictionary:
 			var cura = _plan_cura(yo, true)
 			if cura != null:
 				return cura
-			if not _usado.get(yo, {}).has("filo"):
+			# (30/11) EL FILO EMPONZOÑADO (y cualquier HABILIDAD que imbuye el arma): el piloto nunca la usaba (solo elige las
+			# que pegan) y las tandas del Filo no median nada. Con el arma sin imbuir y la habilidad lista, la usa (y otra vez
+			# al gastarse los usos). Si la lleva, NO se pone encima la imbuicion de su magia (la pisaria).
+			var imb: AbilityData = _imbuidora(yo)
+			if imb != null and _habilidad_lista(yo, imb) and yo.imbue_usos <= 0:
+				_apuntar_accion("imbuye el arma (%s)" % imb.nombre)
+				return {"que": "habilidad", "nombre": imb.nombre, "rango": 99999.0, "aliado": yo}
+			if imb == null and not _usado.get(yo, {}).has("filo"):
 				for s in yo.spells:
 					if s.es_imbuicion() and yo.imbue_usos <= 0 and yo.imbue_pct <= 0.0 and s.coste_mana <= yo.current_mp:
 						return {"que": "magia", "nombre": s.nombre, "rango": 99999.0, "aliado": yo, "marca": "filo"}

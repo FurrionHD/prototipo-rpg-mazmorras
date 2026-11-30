@@ -250,7 +250,8 @@ ARBOLES = {
          {"imbue_peldano": ("set", 1), "potencia": (P, 0.125), "potencia_coste": (P, 1.0)}),
         ("veneno_fuerte", 3, ["agarra_mejor"], ["dosis_cargadas"], "Veneno fuerte",
          "Un frasco más turbio que el anterior.",
-         {"potencia": (P, 1.0), "potencia_coste": (P, 1.0)}),
+         # (30/11, tanda veneno_tramos2) se llevaba TODO el presupuesto: la mitad, como los demas
+         {"potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
         ("compartir", 3, ["mas_usos"], ["mano_rapida"], "Compartir el frasco",
          "Sobra veneno: que lo pruebe también el de al lado.",
          {"imbue_comparte_usos": ("set", 3), "potencia": (P, 0.125), "potencia_coste": (P, 1.0)}),

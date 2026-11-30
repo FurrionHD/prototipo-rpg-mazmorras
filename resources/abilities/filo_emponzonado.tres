@@ -49,7 +49,7 @@ excluye = Array[StringName]([&"dosis_cargadas"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_fil_compartir"]
 script = ExtResource("nodo_mejora")

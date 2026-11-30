@@ -37,8 +37,8 @@ GODOT = Path(os.environ.get("LOCALAPPDATA", "")) / ("Microsoft/WinGet/Packages/"
 # CUANTOS GODOT A LA VEZ (19/11, el jefe: "¿seguro que el PC solo puede con 4?"): lo que quepa en la RAM LIBRE dejando
 # 1 GB de margen y uno menos (~600 MB por Godot con la arena montada) y sin pasar de los nucleos menos dos ([[cuidado-con-la-ram]],
 # [[no-ocupar-todos-los-nucleos]]). En el portatil saldra otra cuenta: por eso se mira al arrancar.
-MB_POR_GODOT = 900   # (19/11) medido: ~550 al arrancar y hasta ~1000 antes del tope de memoria (--tope-mb)
-MARGEN_MB = 600   # (19/11 noche, el jefe: "usa mas ram y mas cpu, dejaste mucho margen"): con 6 Godot sobraban 3,6 GB y 73 % de CPU
+MB_POR_GODOT = 700   # (30/11, el jefe: "podrias haber lanzado unos 10 tranquilamente") medido 30/11: ~700 como mucho por Godot (antes 900)
+MARGEN_MB = 400   # (19/11 noche, el jefe: "usa mas ram y mas cpu, dejaste mucho margen"): con 6 Godot sobraban 3,6 GB y 73 % de CPU
 
 
 def ram_libre_mb() -> int:

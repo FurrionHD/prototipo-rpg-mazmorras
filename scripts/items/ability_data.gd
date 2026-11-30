@@ -176,6 +176,21 @@ func imbue_reparto(tier: int) -> Array:
 		return []
 	return imbue_escalera[clampi(tier, 1, imbue_escalera.size()) - 1]
 
+# (30/11) DOSIS CARGADAS: la fila de su tier corrida 'peldano' dosis a la derecha, con TOPE 3 (VENENO_MAX_STACKS): 1-2 -> 2-3 y
+# 2-3 -> siempre 3. Antes cogia la fila del tier SIGUIENTE, y en los tiers pares eso era el veneno del tramo siguiente (x6-11):
+# el Filo con arbol pegaba hasta 37 veces la Puñalada (tanda veneno_tramos). El TIPO de veneno, siempre el del arma.
+func imbue_reparto_con(tier: int, peldano: int) -> Array:
+	var fila: Array = imbue_reparto(tier).duplicate()
+	if fila.is_empty() or peldano <= 0:
+		return fila
+	for _i in peldano:
+		fila.push_front(0.0)
+	var tope: int = StatusEffects.VENENO_MAX_DOSIS_FILO   # (30/11, el jefe: "asi no es solo 3, hay prob de una dosis mas")
+	while fila.size() > tope:
+		var sobra: float = float(fila.pop_back())
+		fila[fila.size() - 1] = float(fila[fila.size() - 1]) + sobra
+	return fila
+
 # El tope con un arma de 'tier' (-1 = sin tope propio).
 func imbue_tope(tier: int) -> int:
 	var fila: Array = imbue_reparto(tier)
@@ -1536,8 +1551,8 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			return "El humo se queda %d turnos; el enemigo que empiece su turno dentro tiene una probabilidad base del %s de quedar con %s." % [
 				nube_turnos, _pct_entero(nube_prob), str(StatusEffects.def(nube_estado).get("nombre", "?"))]
 		"imbue_peldano":
-			return "Las dosis que mete y el tipo de veneno son los de un arma de %d tier%s más." % [
-				imbue_peldano, "" if imbue_peldano == 1 else "s"] if imbue_peldano > 0 else ""
+			return ("Cada golpe mete %d dosis más de veneno, y puede llegar a %d." % [imbue_peldano, StatusEffects.VENENO_MAX_DOSIS_FILO]) \
+				if imbue_peldano > 0 else ""
 		"imbue_comparte_usos":
 			return "También impregna el arma del aliado más cercano, durante %d ataques." % imbue_comparte_usos \
 				if imbue_comparte_usos > 0 else ""
@@ -1547,7 +1562,7 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 		"imbue_con_sangre":
 			return "Si el enemigo tiene a la vez veneno y Sangrado, los dos le hacen un %s más de daño." % _pct_entero(imbue_con_sangre)
 		"imbue_aviva":
-			return ("Cada golpe a un enemigo envenenado hace que su veneno le inflija al momento el daño de un turno, sin quitárselo "
+			return ("Cada golpe a un enemigo envenenado hace que su veneno le inflija al momento la mitad del daño de un turno, sin quitárselo "
 				+ "(una vez por turno tuyo a cada enemigo).") if imbue_aviva else ""
 		"aviva_dots":
 			return ("Tras el golpe, cada daño por turno que tenga el enemigo (veneno, Sangrado, Quemadura...) le inflige al momento "
@@ -1573,7 +1588,8 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			return ("El daño por turno que aviva esta habilidad es un %s mayor." % _pct_entero(aviva_mult - 1.0)) \
 				if aviva_mult > 1.0 else ""
 		"imbue_revienta":
-			return "Cuando el enemigo llega al tope de dosis, el veneno le inflige de golpe todo el daño que le quedaba y se le quita." \
+			return ("Cuando el enemigo llega al tope de dosis, el veneno le inflige de golpe todo el daño que le quedaba y se le quita "
+				+ "(como mucho una vez cada %d turnos suyos).") % Combatant.TOXINA_ESPERA \
 				if imbue_revienta else ""
 		"imbue_senal":
 			return "Cada golpe a un enemigo que ya tiene veneno devuelve un %s de la energía máxima de quien la usa." % (
