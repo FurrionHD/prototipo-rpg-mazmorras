@@ -491,7 +491,7 @@ func test_veneno_por_nivel_y_filo() -> void:
 	var e2 := _bicho("Rata 2")
 	e2.es_enemigo = true
 	e2.apply_status(StatusEffects.Id.VENENO, -1, StatusEffects.VENENO_BASE_DMG * 1.5, 1, false, -1, 0.0, 1.0, -1, 2)
-	cerca(e2.statuses[0].magnitude, 70.0 * 1.5, 0.01, "Ponzoña (forzada por el Filo) con su fuerza de mas")
+	cerca(e2.statuses[0].magnitude, StatusEffects.VENENO_A_ENEMIGOS[1] * 1.5, 0.01, "Ponzoña (forzada por el Filo) con su fuerza de mas")
 	igual(String(e2.statuses[0].d.get("nombre", "")), "Ponzoña", "y con su nombre")
 	for k in 5:
 		e2.apply_status(StatusEffects.Id.VENENO)
@@ -502,6 +502,14 @@ func test_veneno_por_nivel_y_filo() -> void:
 	cerca(f.imbue_senal, 0.05, 0.0001, "señal del veneno")
 	igual(f.imbue_tope(2), 3, "T2: hasta 3 dosis")
 	cerca(float(f.imbue_reparto(2)[0]), 0.0, 0.0001, "T2: nunca 1 sola")
+	# (30/11) DOSIS CARGADAS: una dosis mas, tope 3; el tipo de veneno no cambia (antes cogia el tier siguiente)
+	var r1: Array = f.imbue_reparto_con(1, 1)
+	cierto(r1.size() == 3 and is_zero_approx(float(r1[0])) and absf(float(r1[1]) - 0.6) < 0.001 and absf(float(r1[2]) - 0.4) < 0.001,
+		"Dosis cargadas en T1: 1-2 dosis -> 2-3 (%s)" % str(r1))
+	var r2: Array = f.imbue_reparto_con(2, 1)
+	cierto(r2.size() == 4 and absf(float(r2[2]) - 0.6) < 0.001 and absf(float(r2[3]) - 0.4) < 0.001,
+		"Dosis cargadas en T2: 2-3 dosis -> 3-4 (%s)" % str(r2))
+	cierto(f.imbue_reparto_con(2, 0) == f.imbue_reparto(2), "sin el nodo, la fila de siempre")
 
 
 # LA LINEA FIJA DEL 6 AL 16 (24/11): +40 % de daño y de coste por nivel sobre el nominal, sobre la forma de su rama.

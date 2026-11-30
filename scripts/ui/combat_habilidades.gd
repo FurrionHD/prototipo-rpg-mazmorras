@@ -1783,8 +1783,10 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 	# SUSTITUYE, asi que envenenar la daga te quita el Filo o el Manto que llevaras -- hay una sola
 	# ranura de imbuicion, y es a proposito.
 	if ab.es_imbuicion():
-		# (24/11) el TIER que cuenta: el del arma, y uno mas por cada peldaño de Dosis cargadas (su arbol).
-		var tier_i: int = _tier_arma_activa() + ab.imbue_peldano
+		# El TIER que cuenta: el del arma (el tipo de veneno). (30/11) Dosis cargadas ya no sube el tier: corre su fila de
+		# dosis (AbilityData.imbue_reparto_con), que subir el tier en los pares metia el veneno del tramo siguiente.
+		var tier_i: int = _tier_arma_activa()
+		var reparto_i: Array = ab.imbue_reparto_con(tier_i, ab.imbue_peldano)
 		var quienes: Array = [_pantalla._player]
 		# COMPARTIR EL FRASCO: tambien el aliado vivo mas cercano (en el mapa; fuera, el primero que no sea el), con menos ataques.
 		if ab.imbue_comparte_usos > 0:
@@ -1804,7 +1806,7 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 			q.aplicar_imbue(ab.imbue_elemento, ab.imbue_pct, ab.imbue_usos if q == _pantalla._player else ab.imbue_comparte_usos,
 				false, ab.imbue_estado, ab.imbue_prob, Elementos.INTENSIDAD_IMBUIDO,
 				ab.imbue_prob_doble, ab.imbue_por_destreza, 1.0, false,
-				ab.imbue_tope(tier_i), ab.imbue_reparto(tier_i))
+				reparto_i.size() if not reparto_i.is_empty() else -1, reparto_i)
 			# lo de su arbol (aplicar_imbue lo deja a lo normal)
 			if ab.imbue_estado == StatusEffects.Id.VENENO:
 				q.imbue_veneno_nivel = StatusEffects.veneno_de_tier(tier_i)

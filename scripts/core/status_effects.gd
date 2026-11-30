@@ -93,6 +93,8 @@ const VENENO_BASE_DMG := 3.0
 const VENENO_TURNS := 4
 # (24/11, el jefe) TOPE 3 DOSIS (antes 5: con x2 por dosis se disparaba).
 const VENENO_MAX_STACKS := 3
+# (30/11, el jefe) DOSIS CARGADAS del Filo: "una dosis mas" de verdad, hasta una CUARTA (solo esa aplicacion la trae: tope propio).
+const VENENO_MAX_DOSIS_FILO := 4
 # (24/11) UN VENENO POR NIVEL (pisos 1-12, 13-24...), con nombre propio y FUERZA FIJA por dosis, que pone QUIEN LO SUFRE:
 # los enemigos escalan mucha mas vida que tus personajes, asi que hay dos tablas. Nivel 1 = lo de siempre (3). Las demas
 # suben como la vida del que lo sufre (la del enemigo normal y la tuya, medianas del simulador 23/11): a 3 dosis, ~7-8 %
@@ -100,7 +102,10 @@ const VENENO_MAX_STACKS := 3
 const VENENO_NOMBRES := ["Veneno", "Ponzoña", "Toxina", "Hiel negra", "Pudrición"]
 # (24/11, el jefe: "un numero mas alto tipo 5 para empezar... con 20 se sigue notando en los pisos 7-12") el que pones tu
 # empieza en 5 y el resto sube en la misma proporcion.
-const VENENO_A_ENEMIGOS := [5.0, 70.0, 500.0, 4000.0, 32500.0]
+# (30/11, tanda veneno_tramos: la primera con el Filo de verdad; el piloto no lo usaba) el Veneno (pisos 1-12) estaba en la
+# media; los demas se pasaban al empezar su tramo (Ponzoña x1,8 la Puñalada ... Pudricion x4,5). El jefe: "no bajar todo igual".
+# Bajados por nivel: x0,8 / x0,7 / x0,55 / x0,45 (antes 70, 500, 4000, 32500).
+const VENENO_A_ENEMIGOS := [5.0, 56.0, 350.0, 2200.0, 14625.0]
 const VENENO_A_PERSONAJES := [3.0, 10.0, 36.0, 130.0, 470.0]
 
 
@@ -344,7 +349,7 @@ static var _defs: Dictionary = {
 	Id.VENENO: {
 		"id": Id.VENENO, "nombre": "Veneno", "icono": "☠", "color": Color(0.45, 0.85, 0.2),
 		"dot": true, "turns": VENENO_TURNS, "dot_default": VENENO_BASE_DMG,
-		"stack_mode": "merge", "max_stacks": VENENO_MAX_STACKS, "dot_stack_mult": 2.0,
+		"stack_mode": "merge", "max_stacks": VENENO_MAX_DOSIS_FILO, "dot_stack_mult": 2.0,
 		"debuff": true,
 		"descripcion": "Corre por dentro y no se cansa. Cada dosis nueva no se suma a la anterior: la multiplica.",
 	},
@@ -1170,6 +1175,10 @@ class Instance extends RefCounted:
 		if not bool(d.get("dot", false)):
 			return 0.0
 		var mult: float = float(d.get("dot_stack_mult", 1.0))
+		# (30/11, tanda veneno_tramos2) LA 4ª DOSIS del Filo (Dosis cargadas) SUMA una dosis, no duplica: duplicar lo hacia
+		# pegar el doble que el resto de caminos. Las 3 primeras, como siempre (x2 cada una).
+		if id() == Id.VENENO and stacks > VENENO_MAX_STACKS:
+			return magnitude * (pow(mult, float(VENENO_MAX_STACKS - 1)) + float(stacks - VENENO_MAX_STACKS))
 		return magnitude * pow(mult, float(maxi(stacks, 1) - 1))
 
 	# CURA de VIDA por turno de este estado (0 si no es de cura). Espejo de dot_damage.
