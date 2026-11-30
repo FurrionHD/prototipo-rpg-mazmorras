@@ -376,7 +376,7 @@ static var _defs: Dictionary = {
 		"descripcion": "Baba que se agarra a todo. Una capa se nota poco; cuatro te dejan luchando dentro de un tarro.",
 	},
 	Id.DEBIL: {   # debuff de ataque
-		"id": Id.DEBIL, "nombre": "Débil", "icono": "💢", "color": Color(0.7, 0.4, 0.9),
+		"id": Id.DEBIL, "nombre": "Débil", "icono": "🦴", "color": Color(0.7, 0.4, 0.9),
 		"turns": 3, "atk_mult": 0.80,
 		"debuff": true,
 		"descripcion": "El golpe sale, pero sale sin nadie detrás.",
@@ -520,7 +520,7 @@ static var _defs: Dictionary = {
 	# usarla si nadie atacaba. Los turnos siguen puestos como tope de arriba, largos, para que no se
 	# quede colgada la pelea entera si no llega a gastarse.
 	Id.ESCOLTA: {   # ATAQUE DE SEGUIMIENTO: pegas detras de cada ataque de un aliado
-		"id": Id.ESCOLTA, "nombre": "Escolta", "icono": "🗡", "color": Color(0.9, 0.8, 0.55),
+		"id": Id.ESCOLTA, "nombre": "Escolta", "icono": "🫂", "color": Color(0.9, 0.8, 0.55),
 		# El 0.75: con el medio golpe de antes, entrar detras no se notaba en la barra de nadie. Con
 		# dos armas ademas entra por las dos (la segunda a DUAL_SEGUIMIENTO_MULT), asi que una entrada
 		# con dual sale por algo mas de un ataque entero.
@@ -534,7 +534,7 @@ static var _defs: Dictionary = {
 	Id.OPORTUNISTA: {
 		# (26/11) OJO DE OPORTUNISTA: el de siempre con nombre propio; lo de su arbol, ademas de en su copia de la ficha (que es
 		# lo que lee el motor, CombatHabilidades._arbol_tras_usar), va en sus extras para su chip y para la red.
-		"id": Id.OPORTUNISTA, "nombre": "Ojo de oportunista", "icono": "🗡", "color": Color(0.62, 0.55, 0.85),
+		"id": Id.OPORTUNISTA, "nombre": "Ojo de oportunista", "icono": "🎲", "color": Color(0.62, 0.55, 0.85),
 		"turns": 30, "usos": 5, "seguimiento_pct": 0.75, "crit_extra": 0.3, "alcance_mapa": 150.0, "con_extras": true,
 		"descripcion": "Cada hueco que abre uno de los tuyos es tuyo: apareces detrás y entras.",
 	},
@@ -551,7 +551,7 @@ static var _defs: Dictionary = {
 	# separa del Enroscado): solo la lleva encima chupando. NO se va por turnos: la quita CombatTactico (ver
 	# empezar_pegada).
 	Id.PEGADO: {
-		"id": Id.PEGADO, "nombre": "Sanguijuela", "icono": "🩸", "color": Color(0.55, 0.2, 0.28),
+		"id": Id.PEGADO, "nombre": "Sanguijuela", "icono": "🪱", "color": Color(0.55, 0.2, 0.28),
 		"turns": 999, "pega": true, "debuff": true,
 		"descripcion": "Llevas una sanguijuela pegada que te chupa cada turno suyo. Quítasela a golpes o aturdiéndola.",
 	},
@@ -562,7 +562,7 @@ static var _defs: Dictionary = {
 	# queman). El MOJADO los apaga. Y el Afilarse de la obsidiana (AFILADO: sus golpes meten un Sangrado de mas).
 	# 'golpe_estado'/'golpe_prob': lo que añade cada golpe suyo que acierta (Combatant.estados_de_refuerzo).
 	Id.ENCENDIDO: {
-		"id": Id.ENCENDIDO, "nombre": "Encendido", "icono": "🔥", "color": Color(1.0, 0.55, 0.15),
+		"id": Id.ENCENDIDO, "nombre": "Encendido", "icono": "🌋", "color": Color(1.0, 0.55, 0.15),
 		"turns": 3, "atk_mult": 1.25,
 		"descripcion": "Al rojo vivo: pega mucho más fuerte. El agua lo apaga.",
 	},
@@ -572,7 +572,7 @@ static var _defs: Dictionary = {
 		"descripcion": "Ha soplado sus brasas: sus golpes pueden causar Quemadura. El agua lo apaga.",
 	},
 	Id.AFILADO: {
-		"id": Id.AFILADO, "nombre": "Afilado", "icono": "🗡", "color": Color(0.55, 0.5, 0.7),
+		"id": Id.AFILADO, "nombre": "Afilado", "icono": "🔪", "color": Color(0.55, 0.5, 0.7),
 		"turns": 3, "golpe_estado": Id.SANGRADO, "golpe_prob": 1.0,
 		"descripcion": "Se ha afilado las aristas: cada golpe suyo abre un corte más.",
 	},
@@ -581,7 +581,7 @@ static var _defs: Dictionary = {
 	# EL DECRETO (07/10, el Rey tirano): marcado por el rey. No hace nada por si solo: sus subditos solo van a por el y le
 	# pegan mas (Combatant.decreto_mult). Lo pone el Decreto directamente, sin tirada (es una orden, no un veneno).
 	Id.DECRETO: {
-		"id": Id.DECRETO, "nombre": "Decreto", "icono": "👑", "color": Color(0.55, 0.9, 1.0),
+		"id": Id.DECRETO, "nombre": "Decreto", "icono": "📯", "color": Color(0.55, 0.9, 1.0),
 		"turns": 2,
 		"debuff": true,
 		"descripcion": "Señalado por el rey: todos sus súbditos van a por quien lo lleva, y con ganas.",
@@ -637,7 +637,7 @@ static var _defs: Dictionary = {
 	# pierdes. Distinta de los otros controles a proposito: no sabes si vas a poder jugar. Volver a morderte la renueva.
 	# ENCAPULLADO (03/11, el Capullo de la Tejedora): clavado 2 turnos dentro de su capullo; si lo rompen, se le quita antes.
 	Id.ENCAPULLADO: {
-		"id": Id.ENCAPULLADO, "nombre": "Encapullado", "icono": "🕸️", "color": Color(1.0, 0.42, 0.08),
+		"id": Id.ENCAPULLADO, "nombre": "Encapullado", "icono": "🐚", "color": Color(1.0, 0.42, 0.08),
 		"turns": 2, "enraiza": true, "debuff": true,
 		"descripcion": "Seda ardiendo hasta el cuello. No vas a ir a ninguna parte hasta que alguien la rompa.",
 	},
@@ -663,7 +663,7 @@ static var _defs: Dictionary = {
 		"descripcion": "Te has quedado pegado a la herradura. No hay forma de golpear, pero la voz sigue libre para recitar.",
 	},
 	Id.ADHERIDO: {   # Adherencia: tu turno empieza a su lado: mueves la mitad, como el hielo
-		"id": Id.ADHERIDO, "nombre": "Adherido", "icono": "🧲", "color": Color(0.6, 0.62, 0.68),
+		"id": Id.ADHERIDO, "nombre": "Adherido", "icono": "📎", "color": Color(0.6, 0.62, 0.68),
 		"turns": 1, "mov_mult": CONGELACION_MOV, "debuff": true,
 		"descripcion": "Tan cerca del imán, cada paso cuesta el doble.",
 	},
@@ -694,17 +694,17 @@ static var _defs: Dictionary = {
 		"descripcion": "Ya cayó una vez. Lo que lo mueve ahora no es suyo: le brotan setas por los hombros y no deja botín. Si vuelve a caer, se queda en el suelo.",
 	},
 	Id.ORBITA: {   # el Iman errante, con alguien Imantado
-		"id": Id.ORBITA, "nombre": "Órbita", "icono": "🌀", "color": Color(0.8, 0.19, 0.13),
+		"id": Id.ORBITA, "nombre": "Órbita", "icono": "🪐", "color": Color(0.8, 0.19, 0.13),
 		"turns": 999, "spd_mult": 1.25,
 		"descripcion": "Tiene a alguien pegado al imán y no piensa dejarlo: va más rápido y sus golpes a ese no se esquivan.",
 	},
 	Id.CORAZA_IMAN: {   # la Coraza imantada: no le mueven
-		"id": Id.CORAZA_IMAN, "nombre": "Coraza imantada", "icono": "🛡", "color": Color(0.34, 0.37, 0.43),
+		"id": Id.CORAZA_IMAN, "nombre": "Coraza imantada", "icono": "🔩", "color": Color(0.34, 0.37, 0.43),
 		"turns": 3,
 		"descripcion": "Clavado al suelo por su propio imán: no hay empujón que lo mueva.",
 	},
 	Id.ELITROS: {   # los Elitros cerrados del Saeta
-		"id": Id.ELITROS, "nombre": "Élitros cerrados", "icono": "💨", "color": Color(0.3, 0.66, 0.52),
+		"id": Id.ELITROS, "nombre": "Élitros cerrados", "icono": "🪶", "color": Color(0.3, 0.66, 0.52),
 		"turns": 3, "evade_flat": 0.25,
 		"descripcion": "Cerrado como una bala: acertarle es cosa de suerte.",
 	},
@@ -800,14 +800,14 @@ static var _defs: Dictionary = {
 	# (20/11) EL SET NOCHE DE LUNA (runas del acechador): la fase de ESTE turno del portador va en su magnitud (0 nueva .. 3
 	# menguante; CombatEnemigos.fase_de_luna_runa) y su chip enseña la lunita de esa fase (clave_icono_de). Dura la pelea.
 	Id.NOCHE_LUNA: {
-		"id": Id.NOCHE_LUNA, "nombre": "Noche de luna", "icono": "🌗", "color": Color(0.62, 0.66, 0.95),
+		"id": Id.NOCHE_LUNA, "nombre": "Noche de luna", "icono": "🌌", "color": Color(0.62, 0.66, 0.95),
 		"turns": 999, "de_la_pelea": true, "texto_portador": true,
 		"descripcion": "Lleva puesta la noche. Cada vez que le toca, la luna es otra.",
 	},
 	# (25/11, Fintas del estoque: LEER LA GUARDIA) cada golpe que acierta le quita un poco de esquiva; se acumula hasta 3.
 	# El icono en pixel va con la lamina de iconos del estoque.
 	Id.GUARDIA_LEIDA: {
-		"id": Id.GUARDIA_LEIDA, "nombre": "Guardia leída", "icono": "👁", "color": Color(0.85, 0.75, 0.45),
+		"id": Id.GUARDIA_LEIDA, "nombre": "Guardia leída", "icono": "📖", "color": Color(0.85, 0.75, 0.45),
 		"turns": 2, "stack_mode": "merge", "max_stacks": 3, "evade_flat": -0.05, "debuff": true,
 		"descripcion": "Ya le has visto cómo se mueve. Lo siguiente entra.",
 	},
@@ -815,14 +815,14 @@ static var _defs: Dictionary = {
 	# (la de la guardia, la de este estado...). Su capa vale la ESCALA con la que se pone (0,2 = 20 %): Esquiva en el paso,
 	# Bailar esquivando. El icono en pixel va con la lamina del estoque.
 	Id.ESQUIVO: {
-		"id": Id.ESQUIVO, "nombre": "Esquivo", "icono": "💨", "color": Color(0.7, 0.92, 0.85),
+		"id": Id.ESQUIVO, "nombre": "Esquivo", "icono": "🤸", "color": Color(0.7, 0.92, 0.85),
 		"turns": 1, "capa_esquiva": 1.0,
 		"descripcion": "Aunque te alcancen, todavía te da tiempo a apartarte.",
 	},
 	# (25/11, En guardia: PACIENCIA) cada golpe que esquivas en guardia, +10 % a tu ataque (hasta 3); se gasta cuando una accion
 	# tuya golpea a alguien (CombatPantalla._tras_accion_jugador_varios). Icono en pixel con la lamina del estoque.
 	Id.AL_ACECHO: {
-		"id": Id.AL_ACECHO, "nombre": "Al acecho", "icono": "🎯", "color": Color(0.95, 0.6, 0.35),
+		"id": Id.AL_ACECHO, "nombre": "Al acecho", "icono": "🐾", "color": Color(0.95, 0.6, 0.35),
 		"turns": 3, "stack_mode": "merge", "max_stacks": 3, "atk_mult": 1.1,
 		"descripcion": "Cada golpe que no te ha tocado te ha enseñado dónde devolverlo.",
 	},
@@ -934,7 +934,7 @@ static var _defs: Dictionary = {
 		"descripcion": "Cada frase bien dicha le afina la voz. Una mal dicha, y vuelta a empezar.",
 	},
 	Id.RESCOLDO: {
-		"id": Id.RESCOLDO, "nombre": "Rescoldo", "icono": "♨", "color": Color(0.85, 0.45, 0.25),
+		"id": Id.RESCOLDO, "nombre": "Rescoldo", "icono": "🪵", "color": Color(0.85, 0.45, 0.25),
 		"dot": true, "turns": 3, "dot_default": 3.0,
 		"stack_mode": "brasas", "max_stacks": BRASAS_MAX,
 		"precision_flat": -0.08,
@@ -955,31 +955,31 @@ static var _defs: Dictionary = {
 	# Lo que NO puede llevar un plato: 'hp_mult' ni claves de cura por turno ('heal'/'mana_heal'),
 	# porque StatusEffects.estados_que_salen los deja fuera de la pelea y el plato tiene que salir.
 	Id.PLATO_GUARDIA: {
-		"id": Id.PLATO_GUARDIA, "nombre": "Aguante", "icono": "🛡", "color": Color(0.55, 0.7, 0.95),
+		"id": Id.PLATO_GUARDIA, "nombre": "Aguante", "icono": "🍲", "color": Color(0.55, 0.7, 0.95),
 		"turns": PLATO_TURNOS, "familia": "plato", "tiempo_real": true,
 		"hab_mult": {"resistencia": 1.10}, "dmg_taken_mult": 0.95,
 		"descripcion": "Comida de verdad, de la que se queda en el cuerpo. Aguantas lo que te echen.",
 	},
 	Id.PLATO_BRIO: {
-		"id": Id.PLATO_BRIO, "nombre": "Reflejos", "icono": "💨", "color": Color(0.5, 0.9, 0.8),
+		"id": Id.PLATO_BRIO, "nombre": "Reflejos", "icono": "🥗", "color": Color(0.5, 0.9, 0.8),
 		"turns": PLATO_TURNOS, "familia": "plato", "tiempo_real": true,
 		"hab_mult": {"agilidad": 1.10}, "crit_flat": 0.05, "evade_flat": 0.05,
 		"descripcion": "Ligero de estómago y suelto de piernas. Te ves venir los golpes.",
 	},
 	Id.PLATO_FURIA: {
-		"id": Id.PLATO_FURIA, "nombre": "Fuerza", "icono": "🔥", "color": Color(0.95, 0.5, 0.3),
+		"id": Id.PLATO_FURIA, "nombre": "Fuerza", "icono": "🍖", "color": Color(0.95, 0.5, 0.3),
 		"turns": PLATO_TURNOS, "familia": "plato", "tiempo_real": true,
 		"hab_mult": {"fuerza": 1.10}, "dmg_dealt_mult": 1.05, "mochila_extra": 10.0,
 		"descripcion": "Carne y fuego. Pegas con ganas y cargas con más de lo que deberías.",
 	},
 	Id.PLATO_ARCANO: {
-		"id": Id.PLATO_ARCANO, "nombre": "Magia", "icono": "✨", "color": Color(0.7, 0.55, 0.95),
+		"id": Id.PLATO_ARCANO, "nombre": "Magia", "icono": "🍮", "color": Color(0.7, 0.55, 0.95),
 		"turns": PLATO_TURNOS, "familia": "plato", "tiempo_real": true,
 		"hab_mult": {"magia": 1.10}, "mana_coste_mult": 0.95,
 		"descripcion": "Sabe raro y se te queda la cabeza clara. Las palabras salen solas.",
 	},
 	Id.PLATO_NUCLEO: {
-		"id": Id.PLATO_NUCLEO, "nombre": "Maná", "icono": "🔮", "color": Color(0.45, 0.6, 0.95),
+		"id": Id.PLATO_NUCLEO, "nombre": "Maná", "icono": "🍵", "color": Color(0.45, 0.6, 0.95),
 		"turns": PLATO_TURNOS, "familia": "plato", "tiempo_real": true,
 		"mp_kill_mult": 1.25, "mp_regen_mult": 1.20,
 		"descripcion": "Caldo largo, de los que reposan. Lo que sueltan los bichos te cunde más.",
