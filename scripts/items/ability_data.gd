@@ -409,6 +409,8 @@ func extras_de_estado(id_estado: int) -> Dictionary:
 				out["orden"] = true
 			if recarga_si_cae_marcado:
 				out["caza"] = true
+			if marca_detona > 0.0:
+				out["detona"] = marca_detona
 		StatusEffects.Id.DESJARRETADO:
 			if herida_cura_duele > 0.0:
 				out["cura_duele"] = herida_cura_duele
@@ -735,6 +737,8 @@ func secundario_para(n_enemigos: int) -> float:
 @export var imbue_con_sangre: float = 0.0    # PONZOÑA Y SANGRE: envenenado y sangrando, los dos hacen este % de mas
 @export var imbue_aviva: bool = false   # (30/11) VENENO VIVO: cada golpe a un envenenado le aviva el veneno (Combatant.avivar_dots)
 @export var aviva_dots: bool = false   # (30/11) DESANGRAR: tras el golpe, todos sus DoT le hacen el daño de un turno sin gastarse
+@export var rompe_coraza: float = 0.0   # (30/11) CORAZA ROTA (Guardia rota): cada golpe, una carga de -defensa de este valor (hasta 3, 3 t)
+@export var marca_detona: float = 0.0   # (30/11) DETONADOR (Señalar el hueco): % de tu ataque que le entra al señalado con cada ataque que recibe
 @export var nervio_calambre: float = 0.0   # (30/11) CALAMBRE (Punzada): prob base de que el siguiente golpe lo Aturda (gasta el Nervio tocado)
 @export var aviva_mult: float = 1.0   # (30/11) lo que pega de mas el daño AVIVADO por esta habilidad (Desangrar, Reabrir: x1,4)
 @export var remate_aviva: bool = false   # (30/11) REABRIR (Rafaga): el ultimo golpe aviva veneno y Sangrado a cada uno que pille
@@ -1551,6 +1555,16 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 		"remate_aviva":
 			return ("El último golpe hace que el veneno y el Sangrado de cada enemigo que pille le inflijan al momento el daño de un "
 				+ "turno, sin quitárselos (una vez por turno tuyo a cada enemigo).") if remate_aviva else ""
+		"rompe_coraza":
+			if rompe_coraza <= 0.0:
+				return ""
+			return ("Cada golpe le rompe la coraza: le quita un %s de defensa por carga (hasta 3 cargas, durante 3 turnos suyos), "
+				+ "y lo aprovecha todo tu grupo.") % _pct_entero(rompe_coraza)
+		"marca_detona":
+			if marca_detona <= 0.0:
+				return ""
+			return ("Cada vez que atacan al señalado, venga de quien venga (una vez por turno de cada uno), recibe además un %s "
+				+ "de tu ataque, con su defensa.") % _pct_entero(marca_detona)
 		"nervio_calambre":
 			return ("El Nervio tocado que causa da calambre: el siguiente golpe que reciba, venga de quien venga, tiene una "
 				+ "probabilidad base del %s de dejarlo Aturdido 1 turno; si lo deja, el Nervio tocado se gasta." % _pct_entero(nervio_calambre)) \

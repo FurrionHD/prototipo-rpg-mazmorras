@@ -783,6 +783,13 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 			r.dmg += det
 			dmg += det   # va en el mismo total (fx, amenaza y registro) que el golpe
 			r["desangra"] = det
+	# (30/11) CORAZA ROTA (Guardia rota; la War Armor de HSR al reves): cada golpe que entra le quita una carga de coraza (las
+	# mismas del Acido y del Rompearmadura del hacha: hasta 3, vale la mas alta, 3 turnos suyos). La aprovechan todos.
+	if ab.rompe_coraza > 0.0 and objetivo.is_alive():
+		objetivo.rompe_armadura_n = mini(objetivo.rompe_armadura_n + 1, 3)
+		objetivo.rompe_armadura_valor = maxf(objetivo.rompe_armadura_valor, ab.rompe_coraza)
+		objetivo.rompe_armadura_turnos = 3
+		r["coraza"] = objetivo.rompe_armadura_n
 	# (30/11) DESANGRAR (ahora aviva, no gasta) y REABRIR (Rafaga, el ultimo golpe): el daño de un turno de sus DoT, ya.
 	var aviva_ahora: Array = []
 	if ab.aviva_dots:

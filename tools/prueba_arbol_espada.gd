@@ -314,3 +314,26 @@ func _senalar() -> void:
 	print("    el marcado %s; espera de Señalar: %s" % ["ha caido" if not es[0].is_alive() else "sigue en pie",
 		str(yo.ability_cooldowns.get(ap, 0))])
 	_ver(not es[0].is_alive() and int(yo.ability_cooldowns.get(ap, 0)) == 0, "Caza: cae el marcado y Señalar, lista")
+	# (30/11) DETONADOR: cada ataque al señalado (de quien sea) le mete ademas un % del ataque de quien señalo, una vez por
+	# turno de cada atacante (CombatPantalla._detonar_hueco, desde _apuntar_dano).
+	yo = await _turno()
+	await _colocar(yo, [200.0, 8.0, 160.0])
+	var det: AbilityData = _montar("senalar_el_hueco", ["marca_honda", "sobre_marcado", "paso_al_hueco", "detonador"])
+	det.efectos_prob_mult = 10.0
+	det.infalible = true
+	_lanzar(det, t.pies_de(es[1]))
+	var hd = es[1].get_status(StatusEffects.Id.HUECO_SENALADO)
+	_ver(hd != null and absf(float(hd.de_autor(yo, "detona")) - 0.3) < 0.001, "Detonador: va dentro de su Hueco señalado")
+	var comp: Combatant = null
+	for al in combat._aliados:
+		if al != yo:
+			comp = al
+	if hd != null and comp != null:
+		var v0: float = es[1].current_hp
+		combat._apuntar_dano(es[1], 10.0, comp)
+		var v1: float = es[1].current_hp
+		_ver(v1 < v0, "Detonador: el ataque de un compañero lo hace estallar (%d)" % roundi(v0 - v1))
+		combat._apuntar_dano(es[1], 10.0, comp)
+		_ver(is_equal_approx(es[1].current_hp, v1), "una vez por turno de cada atacante")
+		combat._apuntar_dano(es[1], 10.0, yo)
+		_ver(es[1].current_hp < v1, "y tambien con el ataque de quien lo señalo")

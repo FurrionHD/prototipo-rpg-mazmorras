@@ -255,6 +255,11 @@ def _caza(L):
 def _mano_rapida_s(L):
     marca(L, 3.5, 3.5, 2.4)
     L.filas(5, 5, RELOJ[:6])
+def _detonador(L):   # (30/11, elegida la B) la diana estallando
+    marca(L, 6.0, 6.0, 3.0)
+    for x, y in ((0, 0), (10, 0), (0, 10), (10, 10)):
+        L.filas(x, y, ["E.", ".E"] if (x == y) else [".E", "E."])
+    L.filas(5, 0, ["EE"]); L.filas(5, 11, ["EE"]); L.filas(0, 5, ["E", "E"]); L.filas(11, 5, ["E", "E"])
 
 
 # ------------------------------------------------------------------ CORTE DE TENDONES
@@ -317,7 +322,7 @@ NODOS = [
                           ("sobre_marcado", "Sobre lo marcado", _sobre_marcado), ("ojo_duelista", "Ojo de duelista", _ojo_duelista),
                           ("a_por_el", "A por él", _a_por_el), ("orden_ataque", "Orden de ataque", _orden_ataque),
                           ("sin_fallo", "Sin fallo", _sin_fallo), ("paso_al_hueco", "Paso al hueco", _paso_al_hueco),
-                          ("caza", "Caza", _caza), ("mano_rapida_s", "Mano rápida", _mano_rapida_s)]),
+                          ("caza", "Caza", _caza), ("mano_rapida_s", "Mano rápida", _mano_rapida_s), ("detonador", "Detonador", _detonador)]),
     ("corte_de_tendones", [("barrido_bajo", "Barrido bajo", _barrido_bajo), ("brazo_largo_t", "Brazo largo", _brazo_largo_t),
                            ("asegurar_corte", "Asegurar el corte", _asegurar_corte), ("sin_curarse", "Sin poder curarse", _sin_curarse),
                            ("al_que_cojea", "Al que cojea", _al_que_cojea), ("desangrar_t", "Desangrar", _desangrar_t),

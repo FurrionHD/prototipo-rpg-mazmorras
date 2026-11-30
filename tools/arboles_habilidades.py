@@ -722,12 +722,17 @@ ARBOLES["senalar_el_hueco"] = [
     ("paso_al_hueco", 4, ["sobre_marcado", "a_por_el"], ["sin_fallo"], "Paso al hueco",
      "Un paso hacia lo que has visto.",
      {"acercarse": ("add", 40.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
-    ("caza", 5, ["paso_al_hueco"], ["mano_rapida_s"], "Caza",
+    ("caza", 5, ["paso_al_hueco"], ["mano_rapida_s", "detonador"], "Caza",
      "Cae el señalado y ya buscas al siguiente.",
      {"recarga_si_cae_marcado": ("set", True), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
-    ("mano_rapida_s", 5, ["sin_fallo"], ["caza"], "Mano rápida",
+    ("mano_rapida_s", 5, ["sin_fallo"], ["caza", "detonador"], "Mano rápida",
      "El dedo que señala no se queda quieto.",
      {"cooldown": ("add", -1), "potencia": (P, 0.0), "potencia_coste": (P, 1.0)}),
+    # (30/11, el jefe) DETONADOR (el Detonated/Prey de HSR): cada ataque que recibe el señalado, de quien sea (tu incluido),
+    # le mete ademas un % de TU ataque con su defensa, una vez por turno de cada atacante (CombatPantalla._detonar_hueco).
+    ("detonador", 5, ["sin_fallo", "paso_al_hueco"], ["caza", "mano_rapida_s"], "Detonador",
+     "Lo que señalas ya no es un hueco: es una mecha.",
+     {"marca_detona": ("set", 0.3), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
 ]
 
 # CORTE DE TENDONES: de serie cono 150 x 69, 85 %, Lento 80 % + Herida profunda 70 % 3 t, 42 EN, enfr 4. Arriba la FORMA (y
@@ -911,9 +916,14 @@ ARBOLES["guardia_rota"] = [
     ("cubrir_al_lado", 4, ["tajo_ancho_g", "golpe_de_gracia"], ["guardia_solida"], "Cubrir al de al lado",
      "Tu escudo también es el suyo.",
      {"cubre_al_lado": ("set", True), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
-    ("mano_rapida_g", 5, ["ahora", "senal_de_carga", "guardia_solida", "cubrir_al_lado"], [], "Mano rápida",
+    ("mano_rapida_g", 5, ["ahora", "senal_de_carga", "guardia_solida", "cubrir_al_lado"], ["coraza_rota"], "Mano rápida",
      "Golpe, escudo y vuelta a empezar.",
      {"cooldown": ("add", -1), "potencia": (P, 0.0), "potencia_coste": (P, 1.0)}),
+    # (30/11, el jefe) CORAZA ROTA (la War Armor de HSR, al reves): cada golpe de la Guardia rota le quita una carga de coraza
+    # (-8 % de defensa, hasta 3, 3 turnos suyos; las mismas cargas que el Acido y el Rompearmadura). Para todo el grupo.
+    ("coraza_rota", 5, ["ahora", "senal_de_carga", "guardia_solida", "cubrir_al_lado"], ["mano_rapida_g"], "Coraza rota",
+     "Cada golpe arranca una placa más.",
+     {"rompe_coraza": ("set", 0.08), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
 ]
 
 # MEDIA ESPADA (a dos manos): linea 70 solo al primero, 260 %, ignora 35 % def, 58 EN, enfr 5. Sin nivel 5.

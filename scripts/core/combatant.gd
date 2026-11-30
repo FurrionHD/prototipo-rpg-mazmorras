@@ -962,6 +962,8 @@ var imbue_aviva: bool = false
 # la avivaron ya (una vez por turno tuyo a cada enemigo: la Rafaga que pilla a cuatro aviva a los cuatro, ninguno dos veces).
 var turnos_propios: int = 0
 var _avivado_en: Dictionary = {}
+# (30/11) DETONADOR (Hueco señalado): en que turno de cada atacante le salto ya (una vez por ataque de cada uno).
+var _detonado_en: Dictionary = {}
 # PONZOÑA Y SANGRE en la VICTIMA: si lleva veneno Y sangrado, los dos le hacen este % de mas (lo deja el golpe impregnado).
 var ponzona_sangre: float = 0.0
 

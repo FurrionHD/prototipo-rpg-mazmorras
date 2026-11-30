@@ -1372,6 +1372,8 @@ func _apuntar_dano(objetivo: Combatant, dmg: float, quien: Combatant, mult_amena
 	# (30/11, el jefe: "como en HSR, sobre el daño que has hecho un porcentaje fijo que no se vea afectado por la defensa")
 	# LIDERAZGO / BANDERA (Voz de mando): tras cada golpe de quien la lleva, ese % del daño que ha hecho entra aparte como DAÑO
 	# VERDADERO: no lo toca nada (ni defensa, ni bloqueo, ni multiplicadores). Aqui pasan todos los golpes de los tuyos.
+	if dmg > 0.0:
+		_detonar_hueco(objetivo, quien)
 	if not _en_verdadero and quien != null and objetivo != null and dmg > 0.0 and _enemies.has(objetivo) and objetivo.is_alive():
 		var voz_v = quien.get_status(StatusEffects.Id.VOZ_MANDO)
 		if voz_v != null and float(voz_v.extra("lider")) > 0.0:
@@ -1384,6 +1386,38 @@ func _apuntar_dano(objetivo: Combatant, dmg: float, quien: Combatant, mult_amena
 
 
 var _en_verdadero: bool = false   # (30/11) el daño verdadero del Liderazgo no genera otro
+var _en_detona: bool = false   # (30/11) el daño del Detonador no vuelve a detonar
+
+
+# (30/11, espada corta) DETONADOR (Señalar el hueco; el Detonated/Prey de HSR): al señalado con el nodo, cada ataque que le
+# entra (de quien sea, tu incluido) le mete ademas un % del ataque de QUIEN LO SEÑALO, con su defensa. Una vez por turno de
+# cada atacante (la Rafaga entera, o el golpe y lo que venga detras en ese turno, cuentan como un ataque).
+func _detonar_hueco(objetivo: Combatant, quien: Combatant) -> void:
+	if _en_detona or objetivo == null or quien == null or not objetivo.is_alive() or not _enemies.has(objetivo):
+		return
+	var h = objetivo.get_status(StatusEffects.Id.HUECO_SENALADO)
+	if h == null:
+		return
+	var clave: int = quien.get_instance_id()
+	if objetivo._detonado_en.has(clave) and int(objetivo._detonado_en[clave]) == quien.turnos_propios:
+		return
+	var hubo: bool = false
+	for a in h.autores:
+		var pct: float = float((a["ex"] as Dictionary).get("detona", 0.0))
+		var autor: Combatant = a["c"]
+		if pct <= 0.0 or autor == null or not is_instance_valid(autor):
+			continue
+		hubo = true
+		var d: float = StatsMath.damage(autor.atk() * pct, objetivo.def_value())
+		_en_detona = true
+		objetivo.take_damage(d)
+		_log_extra("💥 el Hueco señalado de %s estalla: +%d" % [_etq(objetivo), roundi(d)])
+		_apuntar_dano(objetivo, d, autor)
+		_en_detona = false
+		if not objetivo.is_alive():
+			break
+	if hubo:
+		objetivo._detonado_en[clave] = quien.turnos_propios
 
 
 # LOS DIBUJOS DE LAS CRIAS, YA (09/10, "parece que se laguea un poco"): cargar los de un tipo de slime por primera vez

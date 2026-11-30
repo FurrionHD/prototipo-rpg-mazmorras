@@ -39,6 +39,10 @@ func _esperar_a(cond: Callable, tope_s: float) -> bool:
 	return true
 
 
+func cerca_ok(v: float, esperado: float, que: String) -> void:
+	_ver(absf(v - esperado) < 0.0001, que)
+
+
 func _ver(ok: bool, que: String) -> void:
 	print("  %s: %s" % ["BIEN" if ok else "MAL", que])
 	if not ok:
@@ -261,6 +265,26 @@ func _escudo() -> void:
 	var cub: AbilityData = _montar("guardia_rota", ["abrir_la_guardia", "tajo_ancho_g", "cubrir_al_lado"])
 	_lanzar(cub, t.pies_de(es[0]))
 	_ver(yo.protegiendo_a != null, "Cubrir al de al lado: cubre al compañero pegado")
+	# (30/11) CORAZA ROTA: cada golpe de la Guardia rota (escudazo y tajo) le quita una carga de coraza (-8 % de defensa).
+	yo = await _turno()
+	await _companeros(yo, true)
+	await _colocar(yo, [8.0, 14.0, 20.0])
+	for e in es:
+		e.rompe_armadura_n = 0
+		e.rompe_armadura_valor = 0.0
+	var cor: AbilityData = _montar("guardia_rota", ["aturdir_seguro", "doble_escudazo", "ahora", "coraza_rota"])
+	cor.infalible = true
+	cerca_ok(cor.rompe_coraza, 0.08, "Coraza rota: -8 % por carga")
+	_lanzar(cor, t.pies_de(es[0]))
+	var tocado: Combatant = null
+	for e in es:
+		if e.rompe_armadura_n > 0:
+			tocado = e
+	_ver(tocado != null and tocado.rompe_armadura_n >= 2 and is_equal_approx(tocado.rompe_armadura_valor, 0.08)
+		and tocado.rompe_armadura_turnos == 3,
+		"Coraza rota: cada golpe, una carga (%d)" % (tocado.rompe_armadura_n if tocado != null else 0))
+	if tocado != null:
+		_ver(tocado.rompe_armadura_n <= 3, "y no pasa de 3 cargas")
 	# VOTO DE GUARDIA: Juramento a todos y Firmes.
 	yo = await _turno()
 	await _companeros(yo, true)
