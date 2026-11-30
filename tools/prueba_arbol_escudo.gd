@@ -143,6 +143,7 @@ func _correr() -> void:
 	_bloqueo()
 	_facultades()
 	await _golpe()
+	await _embestida()
 	print("=== FIN (%s) ===" % ("TODO BIEN" if _mal == 0 else "%d MAL" % _mal))
 	get_tree().quit(0 if _mal == 0 else 1)
 
@@ -237,3 +238,48 @@ func _golpe() -> void:
 	var base: float = [0.18, 0.25, 0.35][k]
 	_ver(absf(at.prob_de_efecto(at.efectos[0]) - (base + 0.20)) < 0.001,
 		"Aturdir seguro (%s): %d %% -> %d %%" % [ESCUDOS[k], roundi(base * 100.0), roundi(at.prob_de_efecto(at.efectos[0]) * 100.0)])
+
+
+# LA EMBESTIDA: estampar contra otro (Contra la pared + Choque en cadena), Atropello (toda la linea, detras al 60 %), Llegar
+# cubierto (capa de su tamaño) y Ganar la iniciativa.
+func _embestida() -> void:
+	print("--- EMBESTIDA")
+	var yo: Combatant = await _turno()
+	if yo == null:
+		return
+	# el segundo justo detras del primero: el empujon los estampa uno contra otro
+	await _colocar(yo, [8.0, 8.0 + t.radio_pisa(es[0]) * 2.0 + 2.0, 200.0])
+	var ch: AbilityData = _montar("embestida", ["contra_la_pared", "choque_en_cadena"])
+	ch.infalible = true
+	var choque: Dictionary = t.choque_de_tiron(es[0], yo, ch.tiron)
+	_ver(choque.get("contra") == es[1], "el empujon lo estampa contra el de detras")
+	var hp1: float = es[1].current_hp
+	var atur := false
+	for intento in 4:   # (el aturdido al techo del 95 %)
+		if intento > 0:
+			yo = await _turno()
+			await _colocar(yo, [8.0, 8.0 + t.radio_pisa(es[0]) * 2.0 + 2.0, 200.0])
+			hp1 = es[1].current_hp
+		_lanzar(ch, t.pies_de(es[0]))
+		atur = es[0].has_status(StatusEffects.Id.ATURDIDO)
+		if atur:
+			break
+	_ver(atur, "Contra la pared: el estampado queda Aturdido")
+	_ver(es[1].current_hp < hp1, "Choque en cadena: el otro se lleva el choque (%d)" % roundi(hp1 - es[1].current_hp))
+	# ATROPELLO: los tres en linea; el primero entero, los de detras al 60 %
+	yo = await _turno()
+	if yo == null:
+		return
+	await _colocar(yo, [8.0, 30.0, 52.0])
+	var at: AbilityData = _montar("embestida", ["arrollar", "atropello", "ganar_la_iniciativa", "llegar_cubierto_e"])
+	at.infalible = true
+	var hp: Array = es.map(func(e): return e.current_hp)
+	var g0: float = float(combat._gauge.get(yo, 0.0))
+	_lanzar(at, t.pies_de(es[0]))
+	var tocados: int = 0
+	for k in 3:
+		if es[k].current_hp < float(hp[k]):
+			tocados += 1
+	_ver(tocados >= 2, "Atropello: no se para en el primero (%d tocados)" % tocados)
+	_ver(absf(yo.bloqueo_extra - yo.capa_escudo_nodo()) < 0.001, "Llegar cubierto: capa del %d %%" % roundi(yo.bloqueo_extra * 100.0))
+	_ver(float(combat._gauge.get(yo, 0.0)) > g0, "Ganar la iniciativa: avanza en su barra")

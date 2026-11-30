@@ -1188,6 +1188,49 @@ ARBOLES["golpe_escudo_pequeno"] = golpe_escudo(0)
 ARBOLES["golpe_escudo_normal"] = golpe_escudo(1)
 ARBOLES["golpe_escudo_grande"] = golpe_escudo(2)
 
+# EMBESTIDA (los 3 escudos): te lanzas en linea 79 px, SOLO al primero 160 % contundente, aturde 30 %, empuja 18 px y te deja
+# en guardia; 54 EN, enfr 4. Ramas: A RETRASAR LA BARRA | B CONTRA LA PARED.
+ARBOLES["embestida"] = [
+    ("arrollar", 2, [], ["contra_la_pared"], "Arrollar",
+     "Le pasas por encima: tarda en volver a ponerse.",
+     {"retrasa_golpe": ("set", True), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("contra_la_pared", 2, [], ["arrollar"], "Contra la pared",
+     "Si detrás hay piedra, la piedra también pega.",
+     {"pared_aturde": ("set", 0.95), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("atropello", 3, ["arrollar"], ["sin_pie_firme"], "Atropello",
+     "No te paras en el primero.",
+     {"atraviesa": ("set", True), "forma_solo_primero": ("set", False), "area_secundario": ("set", 0.6),
+      "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
+    ("sin_pie_firme", 3, ["arrollar"], ["atropello"], "Sin pie firme",
+     "Cae mal y le cuesta levantarse.",
+     {"estado_golpe": ("set", ENRAIZADO), "estado_golpe_prob": ("set", 0.35), "estado_golpe_turnos": ("set", 1),
+      "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("empuje_largo", 3, ["contra_la_pared"], ["choque_en_cadena"], "Empuje largo",
+     "Hasta que algo lo pare.",
+     {"tiron": ("set", -50.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("choque_en_cadena", 3, ["contra_la_pared"], ["empuje_largo"], "Choque en cadena",
+     "Uno contra otro, como bolos.",
+     {"choque_cadena": ("set", 0.5), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
+    ("ganar_la_iniciativa", 4, ["atropello", "sin_pie_firme"], ["hombro_de_hierro_a"], "Ganar la iniciativa",
+     "Mientras él se levanta, tú ya estás encima.",
+     {"avanza_si_retrasa": ("set", 0.15), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("hombro_de_hierro_a", 4, ["atropello", "sin_pie_firme"], ["ganar_la_iniciativa"], "Hombro de hierro",
+     "Todo el peso detrás del escudo.",
+     {"potencia": (P, 1.0), "potencia_coste": (P, 1.0)}),
+    ("aplastado", 4, ["empuje_largo", "choque_en_cadena"], ["hombro_de_hierro_b"], "Aplastado",
+     "Entre el escudo y la pared no queda sitio.",
+     {"aplastado": ("set", 0.30), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("hombro_de_hierro_b", 4, ["empuje_largo", "choque_en_cadena"], ["aplastado"], "Hombro de hierro",
+     "Todo el peso detrás del escudo.",
+     {"potencia": (P, 1.0), "potencia_coste": (P, 1.0)}),
+    ("carrerilla", 5, ["ganar_la_iniciativa", "hombro_de_hierro_a", "aplastado", "hombro_de_hierro_b"], ["llegar_cubierto_e"],
+     "Carrerilla", "Tomas impulso desde más lejos.",
+     {"forma_radio": ("set", 110.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("llegar_cubierto_e", 5, ["ganar_la_iniciativa", "hombro_de_hierro_a", "aplastado", "hombro_de_hierro_b"], ["carrerilla"],
+     "Llegar cubierto", "Entras con el escudo por delante y así te quedas.",
+     {"guardia_capa_tamano": ("set", 1.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+]
+
 
 def _valor(v) -> str:
     if isinstance(v, list):

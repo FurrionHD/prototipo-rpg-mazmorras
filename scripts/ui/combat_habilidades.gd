@@ -891,6 +891,10 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 	if ab.retrasa_golpe and not (ab.retrasa_si_critico and result.crit) and objetivo.is_alive():
 		_pantalla.echar_atras(objetivo)
 		r.estados.append("·echado atrás en la barra")
+		# (30/11, Embestida) GANAR LA INICIATIVA: tu avanzas en la tuya.
+		if ab.avanza_si_retrasa > 0.0 and _pantalla._gauge.has(_pantalla._player):
+			_pantalla._gauge[_pantalla._player] = float(_pantalla._gauge[_pantalla._player]) + _pantalla.UMBRAL * ab.avanza_si_retrasa
+			r.estados.append("·ganas la iniciativa")
 	var esc_txt: String = "" if is_equal_approx(escala, 1.0) else " [%d%%]" % roundi(escala * 100.0)
 	# Etiqueta de "con qué se pega": arma+escudo distingue arma/escudo; el dual, la 2ª mano.
 	var mano_txt: String = ""
@@ -932,6 +936,42 @@ var _aliados_mapa = null
 
 
 # A quien se le puede echar una habilidad de aliado: los vivos, sin el que la usa si es de cubrir.
+# (30/11, Embestida) LO QUE PASA AL ESTAMPARLO ('choque' = TurnoMapa.choque_de_tiron): Aturdido (Contra la pared), el % de
+# mas del golpe (Aplastado) y, contra otro enemigo, el choque en cadena. Devuelve lo que añadir al registro.
+func _estampar(ab: AbilityData, t: Combatant, choque: Dictionary) -> Array:
+	var out: Array = []
+	if choque.is_empty() or t == null or not t.is_alive():
+		return out
+	var p: Combatant = _pantalla._player
+	var contra: Combatant = choque.get("contra")
+	out.append("%s se estampa contra %s" % [_pantalla._etq(t), _pantalla._etq(contra) if contra != null else "la pared"])
+	if ab.pared_aturde > 0.0 and randf() < StatusEffects.prob_final(ab.pared_aturde, p, t, StatusEffects.Id.ATURDIDO):
+		t.apply_status(StatusEffects.Id.ATURDIDO)
+		out.append("%s queda Aturdido" % _pantalla._etq(t))
+	if ab.aplastado > 0.0:
+		var d: float = dano_de_habilidad_contra(p, ab, t) * ab.aplastado
+		if d > 0.0:
+			t.take_damage(d)
+			_pantalla._apuntar_dano(t, d, p)
+			out.append("aplastado (+%s)" % _pantalla._n(d))
+			if not t.is_alive():
+				_pantalla._morir_enemigo(t)
+	if contra != null and ab.choque_cadena > 0.0 and contra.is_alive():
+		var d2: float = dano_de_habilidad_contra(p, ab, contra) * ab.choque_cadena
+		if d2 > 0.0:
+			contra.take_damage(d2)
+			_pantalla._apuntar_dano(contra, d2, p)
+			out.append("%s se lleva el choque (%s)" % [_pantalla._etq(contra), _pantalla._n(d2)])
+		for a in ab.efectos:
+			if a != null and int(a.estado) == StatusEffects.Id.ATURDIDO and contra.is_alive() \
+					and randf() < StatusEffects.prob_final(ab.prob_de_efecto(a), p, contra, StatusEffects.Id.ATURDIDO):
+				contra.apply_status(StatusEffects.Id.ATURDIDO)
+				out.append("%s queda Aturdido" % _pantalla._etq(contra))
+		if not contra.is_alive():
+			_pantalla._morir_enemigo(contra)
+	return out
+
+
 func _aliados_hab(ab: AbilityData) -> Array[Combatant]:
 	var vivos: Array[Combatant] = _pantalla._aliados_vivos()
 	if ab.excluye_al_lanzador():
@@ -1659,6 +1699,9 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 			if en_mapa and not is_zero_approx(ab.tiron):
 				for t in tocados:
 					if t.is_alive() and int(conecto_por_obj.get(t, 0)) > 0:
+						# (30/11, Embestida) CONTRA LA PARED / APLASTADO / CHOQUE EN CADENA: antes de moverlo, contra que se estampa
+						if ab.pared_aturde > 0.0 or ab.aplastado > 0.0 or ab.choque_cadena > 0.0:
+							estados_log += _estampar(ab, t, _pantalla.turno_mapa.choque_de_tiron(t, _pantalla._player, ab.tiron))
 						_pantalla.turno_mapa.pedir_tiron(t, _pantalla._player, ab.tiron)
 						# Grande, le corta la carga que tenga; pequeño, le retrasa en la barra.
 						var dsp: String = _pantalla.desplazado(t, ab.tiron, _pantalla._player)

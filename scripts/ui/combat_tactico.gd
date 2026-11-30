@@ -5772,6 +5772,28 @@ func _apartado_de(c: Combatant, de: Combatant, px: float, fuera: bool) -> Vector
 	return perp * lado * px
 
 
+# (30/11, Embestida) CONTRA QUE SE ESTAMPA un empujon de 'px' (negativo) a 'c' desde 'de', antes de hacerlo: {"pared": true}
+# si la pared o el borde de la arena le paran antes de acabar, {"contra": otro} si se da con otro de su bando por el camino,
+# {} si llega entero. Se mira por los mismos pasos que _tick_tirones.
+func choque_de_tiron(c: Combatant, de: Combatant, px: float) -> Dictionary:
+	var cuerpo: Node2D = cuerpo_de(c)
+	if cuerpo == null or cuerpo_de(de) == null or px >= 0.0:
+		return {}
+	var desde: Vector2 = pos_de(c)
+	var hasta: Vector2 = _hasta_de_tiron({"c": c, "de": de, "px": px}, desde)
+	var a_pies: Vector2 = pies_de(c) - desde
+	var bando: Array = _pantalla._vivos() if _pantalla._enemies.has(c) else _pantalla._aliados_vivos()
+	var pasos: int = maxi(1, ceili(desde.distance_to(hasta) / 4.0))
+	for k in range(1, pasos + 1):
+		var p: Vector2 = desde.lerp(hasta, float(k) / float(pasos))
+		if not _sobre_suelo(p, cuerpo) or not _en_arena(p):
+			return {"pared": true}
+		for o in bando:
+			if o != c and pies_de(o).distance_to(p + a_pies) < radio_pisa(c) + radio_pisa(o):
+				return {"contra": o}
+	return {}
+
+
 # Si 'c' puede hacer ese apartado entero sin toparse con pared ni salirse de la arena (como lo para _tick_tirones).
 func _cabe_apartado(c: Combatant, desplaza: Vector2) -> bool:
 	var cuerpo: Node2D = cuerpo_de(c)

@@ -921,6 +921,14 @@ const PRESA_TOPE := 0.20
 # hasta GUARDIA_RECUPERA_TOPE veces.
 @export var guardia_recupera: float = 0.0
 const GUARDIA_RECUPERA_TOPE := 3
+# EMBESTIDA (30/11): GANAR LA INICIATIVA = si echa atras al golpeado, tu avanzas este % de tu barra.
+@export var avanza_si_retrasa: float = 0.0
+# CONTRA LA PARED: si el empujon lo estampa (pared, roca u otro enemigo), queda Aturdido con esta probabilidad (0,95 = el
+# techo de siempre). APLASTADO: el estampado se come ademas este % del golpe. CHOQUE EN CADENA: el enemigo contra el que lo
+# estampas se come este % del golpe y tira el aturdido de la habilidad.
+@export var pared_aturde: float = 0.0
+@export var aplastado: float = 0.0
+@export var choque_cadena: float = 0.0
 # CUBRIR AL DE AL LADO (Guardia rota): mientras dure su guardia, los golpes al compañero pegado a ti los encajas tu.
 @export var cubre_al_lado: bool = false
 # CONTRA EL GRANDE (Media espada): este % mas a jefes, mutantes y enemigos grandes.
@@ -1766,6 +1774,14 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 		"guardia_recupera":
 			return ("En la guardia en la que te deja, cada golpe que paras te devuelve un %s de tu energía máxima (hasta %d veces)." % [
 				_pct_entero(guardia_recupera), GUARDIA_RECUPERA_TOPE]) if guardia_recupera > 0.0 else ""
+		"avanza_si_retrasa":
+			return ("Si echa atrás en la barra al que golpea, tú avanzas un %s de la tuya." % _pct_entero(avanza_si_retrasa)) if avanza_si_retrasa > 0.0 else ""
+		"pared_aturde":
+			return ("Si el empujón lo estampa contra una pared, una roca u otro enemigo, queda Aturdido (un %s)." % _pct_entero(pared_aturde)) if pared_aturde > 0.0 else ""
+		"aplastado":
+			return ("El que queda estampado se come además un %s del golpe." % _pct_entero(aplastado)) if aplastado > 0.0 else ""
+		"choque_cadena":
+			return ("Si lo estampa contra otro enemigo, ese se come un %s del golpe y puede quedar Aturdido." % _pct_entero(choque_cadena)) if choque_cadena > 0.0 else ""
 		"se_aparta":
 			return ("Tras el golpe te apartas %d px de quien le has dado." % roundi(se_aparta)) if se_aparta > 0.0 else ""
 		"cubre_al_lado":
