@@ -2261,6 +2261,7 @@ func _begin_player_turn() -> void:
 		_player_defending = true
 	_player.escudo_contra_extra = 0.0
 	_player.bloqueo_extra = 0.0   # (27/11) Pared / Guardia solida: hasta su turno
+	_player.fac_al_empezar_turno()   # (30/11) lo del boton Defender (sus facultades) dura hasta aqui
 	_player.salir_de_guardia() # la postura de contraataque tambien dura hasta tu proxima accion
 	_player.tick_cooldowns()   # habilidades (KAN-57): baja 1 turno los cooldowns activos
 	# Provocacion (escudo): dura N turnos SUYOS. Baja 1 al empezar su turno (entre medias, los
@@ -3070,14 +3071,47 @@ func _accion_defender() -> void:
 		return
 	_player.spend_energy(DEFEND_ENERGY_COST)   # Defender consume energia (KAN-57)
 	_poner_en_defensa(_player)
+	var fac_txt: String = _facultades_al_defender(_player)
 	if tactico:
 		if _fx != null:
 			_fx.arrancar_cola()
 		espejo._soltar_impactos_red()
-	_set_log("%s se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️" % _player.nombre)
+	_set_log("%s se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️" % _player.nombre + fac_txt)
 	_update_hp()
 	_fin_de_eleccion()
 	_state = State.ADVANCING
+
+
+# (30/11) LAS FACULTADES DEL BOTON DEFENDER (arbol del basico del escudo) al ponerte en guardia con el boton: las que hacen
+# algo YA (Recobrar, Firme, Coraza por cargas, preparar Cargas que anulan, Cubrir al de al lado). Las que saltan al parar un
+# golpe van en CombatEnemigos.al_parar. Devuelve lo que añadir al registro.
+func _facultades_al_defender(c: Combatant) -> String:
+	c.defiende_boton = true
+	if c.fac_escudo.is_empty():
+		return ""
+	var txt: String = ""
+	var rec: float = c.fac_e("recobrar")
+	if rec > 0.0:
+		c.regen_energy(rec * c.max_energy)
+		txt += "  Recobra el aliento (+%d de energía)." % roundi(rec * c.max_energy)
+	c.fac_resist_def = c.fac_e("firme")
+	if c.fac_e("coraza_cargas") > 0.0:
+		c.fac_coraza_cargas = int(c.fac_e_param("coraza_cargas", "cargas"))
+	if c.fac_e("cargas_anulan") > 0.0 and c.fac_anula_espera <= 0:
+		c.fac_anula_lista = true
+	var lado: float = c.fac_e("cubrir_lado")
+	if lado > 0.0:
+		for al in _aliados_vivos():
+			if al == c:
+				continue
+			# pegado: en el mapa, a su alcance; en la fila, el de al lado
+			var pegado: bool = turno_mapa.llega(c, al) if tactico else absi(_aliados.find(al) - _aliados.find(c)) == 1
+			if pegado:
+				al.fac_capa_lado = maxf(al.fac_capa_lado, lado)
+				c.fac_cubiertos.append(al)
+		if not c.fac_cubiertos.is_empty():
+			txt += "  Cubre a %s." % ", ".join(c.fac_cubiertos.map(func(x): return (x as Combatant).nombre))
+	return txt
 
 
 # El enemigo VIVO mas rapido: el que decide si te escapas. Null si no queda ninguno.
@@ -4017,6 +4051,9 @@ func _aplicar_aturdir(objetivo: Combatant, es_crit: bool, arrastre: float = 0.0)
 	if es_crit:
 		objetivo.apply_status(StatusEffects.Id.ATURDIDO)
 		return "  %s queda Aturdido y pierde su próximo turno. 💫" % _etq(objetivo)
+	# (30/11) PLANTADO (escudo grande, boton Defender): defendiendo, no hay quien le retrase.
+	if objetivo.defiende_boton and objetivo.fac_e("plantado") > 0.0 and randf() < objetivo.fac_e("plantado"):
+		return "  %s se queda plantado: no le mueven de su sitio en la barra." % _etq(objetivo)
 	objetivo.frenar_carga()   # retrasada: una carga menos (la arañas mutantes; aturdida ya va por apply_status)
 	var f: float = randf_range(ATB_STUN_MIN, ATB_STUN_MAX) * (1.0 + arrastre)
 	# Sin recorte a 0: si la barra ya estaba baja, el retraso debe notarse igual

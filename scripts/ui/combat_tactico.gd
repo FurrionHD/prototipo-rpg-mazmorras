@@ -5715,6 +5715,9 @@ var _tirones: Array = []   # {c, de, px, espera, t, desde, hasta}
 func pedir_tiron(c: Combatant, de: Combatant, px: float, con_golpe_de: Combatant = null) -> void:
 	if _pantalla._espejo or c == null or de == null or is_zero_approx(px) or c.imparable:
 		return
+	# (30/11) PLANTADO (escudo grande, boton Defender): defendiendo, un % de que no te muevan.
+	if c.defiende_boton and c.fac_e("plantado") > 0.0 and randf() < c.fac_e("plantado"):
+		return
 	var tr := {"c": c, "de": de, "px": px, "espera": 0.0, "t": -1.0}
 	if con_golpe_de != null:
 		tr["espera_a"] = con_golpe_de

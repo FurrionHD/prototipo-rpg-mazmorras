@@ -432,6 +432,9 @@ func _enemy_turn(e: Combatant) -> void:
 	# en orden (primero te pegan, luego respondes); el FX lo encola _contras_pendientes y sale tras
 	# la accion del bicho. Esta es UNA de las dos ramas: la otra esta en _enemy_resolver_golpes, y
 	# si solo se toca una, el escudo ripostea contra los ataques a secas y no contra las tecnicas.
+	var fac_parar: String = al_parar(e, obj, dmg, defendiendo)
+	if fac_parar != "":
+		msg += fac_parar
 	var contra_bloq: String = _riposte_bloqueo(e, obj, defendiendo)
 	# (23/11) RESPUESTA (arbol del basico del estoque): en respuesta, al encajar el golpe contraataca una vez con su basico.
 	if contra_bloq == "" and obj.fac_respuesta and obj.is_alive():
@@ -2271,6 +2274,10 @@ func _enemy_resolver_golpes_(e: Combatant, ab: AbilityData, t: Combatant, n_golp
 			# Comparte la MISMA cuota que aquel ('contra == ""'): uno por accion. Sin eso, una
 			# habilidad de seis golpes contra una rodela al 35% devolveria dos estocadas por turno
 			# y el escudo pequeño pasaria a ser el que mas daño hace del juego.
+			var fac_p: String = al_parar(e, t, dmg, defendiendo and not magico)
+			if fac_p != "":
+				et += fac_p
+				_pantalla._log_extra(fac_p.strip_edges())
 			if permitir_contra and contra == "":
 				contra = _riposte_bloqueo(e, t, defendiendo and not magico)
 				if not e.is_alive():
@@ -2652,6 +2659,58 @@ func _riposte_bloqueo(atacante: Combatant, victima: Combatant, defendiendo: bool
 	if p <= 0.0 or randf() >= p:
 		return ""
 	return _contraatacar(atacante, victima, victima.escudo_contra_mult, true)
+
+
+# (30/11) LAS FACULTADES DEL BOTON DEFENDER QUE SALTAN AL PARAR UN GOLPE (arbol del basico del escudo): solo si defiendes
+# con el boton y el golpe ha conectado. Pequeño: Parada y respuesta, Desviar, Golpe del umbo, Atar la hoja. Grande: Castigo.
+# Devuelve lo que añadir al registro del golpe ("" si nada).
+func al_parar(atacante: Combatant, victima: Combatant, dmg: float, defendiendo: bool) -> String:
+	if not defendiendo or atacante == null or victima == null or not victima.defiende_boton or victima.fac_escudo.is_empty():
+		return ""
+	if not atacante.is_alive() or not victima.is_alive() or not _pantalla._enemies.has(atacante):
+		return ""
+	var txt: String = ""
+	# PARADA Y RESPUESTA: tu siguiente ataque, +v por golpe parado (hasta 'cargas' veces).
+	var pr: float = victima.fac_e("parada_respuesta")
+	if pr > 0.0:
+		var tope: float = pr * victima.fac_e_param("parada_respuesta", "cargas")
+		victima.extra_siguiente = minf(victima.extra_siguiente + pr, maxf(tope, victima.extra_siguiente))
+		txt += "  Parada: su siguiente ataque, +%d %%." % roundi(victima.extra_siguiente * 100.0)
+	# DESVIAR: un % de lo que traia el golpe (antes de tu bloqueo) a otro enemigo pegado.
+	var dv: float = victima.fac_e("desviar")
+	if dv > 0.0:
+		var otro: Combatant = null
+		for en in _pantalla._vivos():
+			if en != atacante and (_pantalla.turno_mapa.llega(victima, en) if _pantalla.tactico else true):
+				otro = en
+				break
+		if otro != null:
+			var d: float = dv * dmg / maxf(0.1, 1.0 - victima.defend_block)
+			otro.take_damage(d)
+			_pantalla._apuntar_dano(otro, d, victima)
+			txt += "  Lo desvía hacia %s (%s)." % [_pantalla._etq(otro), _pantalla._n(d)]
+			if not otro.is_alive():
+				_pantalla._morir_enemigo(otro)
+	# GOLPE DEL UMBO: retrasa al que te ha pegado.
+	var gu: float = victima.fac_e("golpe_umbo")
+	if gu > 0.0 and randf() < StatusEffects.prob_final(gu, victima, atacante, StatusEffects.Id.ATURDIDO):
+		if _pantalla._gauge.has(atacante):
+			_pantalla._gauge[atacante] -= _pantalla.UMBRAL * victima.fac_e_param("golpe_umbo", "retraso")
+		txt += "  El umbo le retrasa."
+	# ATAR LA HOJA: Hoja trabada (-20 % de ataque 1 turno).
+	var ah: float = victima.fac_e("atar_hoja")
+	if ah > 0.0 and randf() < StatusEffects.prob_final(ah, victima, atacante, StatusEffects.Id.HOJA_TRABADA):
+		atacante.apply_status(StatusEffects.Id.HOJA_TRABADA, 1)
+		txt += "  Le traba la hoja."
+	# CASTIGO (grande): se come un % de tu defensa, una vez por enemigo y turno tuyo.
+	var ca: float = victima.fac_e("castigo")
+	if ca > 0.0 and not victima.fac_castigados.has(atacante.get_instance_id()):
+		victima.fac_castigados[atacante.get_instance_id()] = true
+		var dc: float = StatsMath.damage(ca * (victima.def_value() + victima.defend_defense), atacante.def_value())
+		atacante.take_damage(dc)
+		_pantalla._apuntar_dano(atacante, dc, victima)
+		txt += "  Castigo: %s se come %s." % [_pantalla._etq(atacante), _pantalla._n(dc)]
+	return txt
 
 
 # EN GUARDIA SOLO DEVUELVE LO QUE LLEGA: en el mapa, el que esquiva tiene que tener al atacante a su

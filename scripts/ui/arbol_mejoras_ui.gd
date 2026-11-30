@@ -394,10 +394,31 @@ func _pintar_fila(lienzo: Lienzo, pj: PersonajeData, clave: String, f: Resource,
 # PRINCIPALES en CUADRO, despues las dos SECUNDARIAS en ROMBO) y vuelve a juntarse en el piso 4 del nivel siguiente.
 # Ids: "l<paso>" los de la linea, "c<columna>_<facultad>" los del piso 12. Todo se compra clicando el nodo (la ficha).
 # Devuelve {"nodos", "tuyos", "estados" {id: tuyo|puedes|falta|cerrado}, "formas" {id: NodoUI.Forma}, "llevas", "total"}.
+# (30/11) El tipo del arbol del basico de lo que se mira: el del arma, o el del ESCUDO (su boton Defender). -1 = sin arbol.
+static func _tipo_basico(arma: Resource) -> int:
+	if arma is ShieldData:
+		return BasicoArbol.tipo_escudo(int((arma as ShieldData).tamano))
+	if arma is WeaponData and int(arma.tipo) != WeaponData.Tipo.PUNOS:
+		return int(arma.tipo)
+	return -1
+
+
+# Lo que da el paso de la LINEA de un escudo en cada nivel (BasicoArbol.ESCUDO_POR_NIVEL), en frase.
+static func _que_da_linea_escudo(tipo: int) -> String:
+	match tipo - BasicoArbol.ESCUDO_TIPO:
+		0:
+			return "Contraataque al bloquear: +%s." % BasicoArbol._pct(0.03)
+		1:
+			return "Resistencia a estados: +%s." % BasicoArbol._pct(0.02)
+		_:
+			return "Defensa del escudo al defender: +%s." % BasicoArbol._pct(0.05)
+
+
 func _nodos_basico(pj: PersonajeData, arma: Resource) -> Dictionary:
-	if not (arma is WeaponData) or int(arma.tipo) == WeaponData.Tipo.PUNOS:
+	var tipo: int = _tipo_basico(arma)
+	if tipo < 0:
 		return {}
-	var tipo: int = int(arma.tipo)
+	var escudo: bool = BasicoArbol.es_escudo(tipo)   # sin pisos 4 y 8: cada nivel es su nodo
 	var d: Dictionary = Game.basico_de(tipo, pj)
 	var pasos: int = int(d.get("pasos", 0))
 	var elec: Array = d.get("elec", [])
@@ -409,7 +430,7 @@ func _nodos_basico(pj: PersonajeData, arma: Resource) -> Dictionary:
 	var motivo_linea: String = BasicoArbol.motivo_no_paso(pasos, int(pj.level), int(pj.piso_hondo), Game.money)
 	for col in BasicoArbol.COLUMNAS:
 		# los pisos 4 y 8 de este nivel
-		for k in [col * 3, col * 3 + 1]:
+		for k in ([] if escudo else [col * 3, col * 3 + 1]):
 			var n := NodoMejora.new()
 			n.id = StringName("l%d" % k)
 			n.nombre = "Nivel %d, piso %d" % [col + 1, BasicoArbol.piso_de_paso(k)]
@@ -431,7 +452,7 @@ func _nodos_basico(pj: PersonajeData, arma: Resource) -> Dictionary:
 			var n := NodoMejora.new()
 			n.id = StringName("c%d_%s" % [col, id])
 			n.nombre = String(fd.get("nombre", id))
-			n.descripcion = BasicoArbol.frase(tipo, id, 1)
+			n.descripcion = BasicoArbol.frase(tipo, id, 1) + ((" " + _que_da_linea_escudo(tipo)) if escudo else "")
 			n.padres = antes.duplicate()
 			nodos.append(n)
 			aqui.append(n.id)
@@ -445,8 +466,8 @@ func _nodos_basico(pj: PersonajeData, arma: Resource) -> Dictionary:
 				var m: String = BasicoArbol.motivo_no_nodo(tipo, d, col, id, int(pj.level), int(pj.piso_hondo), Game.money)
 				estados[String(n.id)] = "puedes" if m == "" else "falta"
 		antes = aqui
-	return {"nodos": nodos, "tuyos": tuyos, "estados": estados, "formas": formas, "llevas": pasos,
-		"total": BasicoArbol.COLUMNAS * 3}
+	return {"nodos": nodos, "tuyos": tuyos, "estados": estados, "formas": formas,
+		"llevas": elec.size() if escudo else pasos, "total": BasicoArbol.COLUMNAS * (1 if escudo else 3)}
 
 
 # Lo que da un paso de los pisos 4 u 8 (la frase de su nodo).
@@ -557,6 +578,9 @@ func _dibujo_icono(f: Resource, arma: Resource) -> Callable:
 # LA FICHA DEL BASICO (23/11, basico_arbol.gd). Sin nodo elegido: la LINEA (daño, energia, sus pasos) y el boton de los
 # pisos 4 y 8, y lo que llevas. Con un nodo del arbol elegido: lo que hace, lo que pide y pagarlo (es el paso del piso 12).
 func _pintar_ficha_basico(content: VBoxContainer, pj: PersonajeData, arma: Resource) -> void:
+	if arma is ShieldData:
+		_pintar_ficha_escudo(content, pj, arma as ShieldData)
+		return
 	MenuScaffold.titulo(content, "Ataque básico", 18)
 	if not (arma is WeaponData) or int(arma.tipo) == WeaponData.Tipo.PUNOS:
 		MenuScaffold.nota(content, "Los puños no tienen árbol.")
@@ -636,6 +660,60 @@ func _pintar_ficha_basico(content: VBoxContainer, pj: PersonajeData, arma: Resou
 		_req(content, "Lo del nivel anterior", false)
 	_req(content, "%d monedas" % BasicoArbol.oro_paso(paso_12), Game.money >= BasicoArbol.oro_paso(paso_12))
 	MenuScaffold.nota(content, "Trae también el paso del piso %d: más daño y energía." % BasicoArbol.piso_de_paso(paso_12))
+	var m: String = BasicoArbol.motivo_no_nodo(tipo, d, col, id, int(pj.level), int(pj.piso_hondo), Game.money)
+	MenuScaffold.boton(content, "Mejorar (%d monedas)" % BasicoArbol.oro_paso(paso_12), func() -> void:
+		var r: String = Game.comprar_nodo_basico(tipo, col, id, pj)
+		_menu._aviso = ("%s conseguida." % String(fd.get("nombre", id))) if r == "" else ("No se puede: " + r)
+		_menu._aviso_ok = (r == "")
+		_menu._rebuild(), m == "")
+
+
+# (30/11) LA FICHA DEL BOTON DEFENDER de un escudo: lo que llevas y, con un nodo elegido, lo que hace y cogerlo (cada nodo
+# es un nivel entero: su paso de la linea y un punto de facultad).
+func _pintar_ficha_escudo(content: VBoxContainer, pj: PersonajeData, sh: ShieldData) -> void:
+	var tipo: int = _tipo_basico(sh)
+	MenuScaffold.titulo(content, "Defender", 18)
+	var d: Dictionary = Game.basico_de(tipo, pj)
+	var elec: Array = d.get("elec", [])
+	MenuScaffold.nota(content, "Con %s. Lo que mejoras aquí vale al defender con cualquier %s." % [String(sh.nombre),
+		String(sh.nombre).to_lower()])
+	MenuScaffold.separador(content)
+	MenuScaffold.nota(content, "Cada nivel que coges: " + _que_da_linea_escudo(tipo))
+	var sel: String = String(nodo_sel)
+	if sel == "" or not sel.begins_with("c"):
+		MenuScaffold.nota(content, "Clica un nodo del árbol para ver qué da y mejorarlo: en cada nivel eliges una de dos.")
+		if not elec.is_empty():
+			MenuScaffold.separador(content)
+			MenuScaffold.titulo(content, "Lo que llevas", 14, VERDE)
+			var fac: Dictionary = d.get("fac", {})
+			for id in fac:
+				MenuScaffold.nota(content, "· %s (rango %d): %s" % [String(BasicoArbol.facultad(tipo, String(id)).get("nombre", id)),
+					int(fac[id]), BasicoArbol.frase(tipo, String(id), int(fac[id]))])
+		return
+	var col: int = int(sel.get_slice("_", 0).substr(1))
+	var id: String = sel.substr(sel.find("_") + 1)
+	var fd: Dictionary = BasicoArbol.facultad(tipo, id)
+	MenuScaffold.separador(content)
+	var rango_ahora: int = int((d.get("fac", {}) as Dictionary).get(id, 0))
+	var tuyo: bool = col < elec.size() and String(elec[col]) == id
+	var rango: int = rango_ahora if tuyo else mini(rango_ahora + 1, BasicoArbol.RANGO_MAX)
+	MenuScaffold.titulo(content, "%s (rango %d)" % [String(fd.get("nombre", id)), rango], 16, AMBAR)
+	MenuScaffold.nota(content, BasicoArbol.frase(tipo, id, rango))
+	if bool(fd.get("excl", false)):
+		MenuScaffold.nota(content, "Principal: elegirla cierra la otra para siempre.")
+	if tuyo:
+		MenuScaffold.titulo(content, "Ya la tienes", 14, VERDE)
+		return
+	if col < elec.size():
+		MenuScaffold.nota(content, "En este nivel elegiste %s." % String(BasicoArbol.facultad(tipo, String(elec[col])).get("nombre", "")))
+		return
+	MenuScaffold.titulo(content, "Pide", 14)
+	var paso_12: int = col * 3 + 2
+	_req(content, "Nivel %d" % (col + 2), int(pj.level) >= col + 2)
+	_req(content, "Haber llegado al piso %d" % BasicoArbol.piso_de_paso(paso_12), int(pj.piso_hondo) >= BasicoArbol.piso_de_paso(paso_12))
+	if col > elec.size():
+		_req(content, "Lo del nivel anterior", false)
+	_req(content, "%d monedas" % BasicoArbol.oro_paso(paso_12), Game.money >= BasicoArbol.oro_paso(paso_12))
 	var m: String = BasicoArbol.motivo_no_nodo(tipo, d, col, id, int(pj.level), int(pj.piso_hondo), Game.money)
 	MenuScaffold.boton(content, "Mejorar (%d monedas)" % BasicoArbol.oro_paso(paso_12), func() -> void:
 		var r: String = Game.comprar_nodo_basico(tipo, col, id, pj)

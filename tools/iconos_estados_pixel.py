@@ -667,6 +667,7 @@ EMOJI = {
     "👟": "pies_ligeros",
     "🎼": "compas",
     "🥁": "a_contratiempo",
+    "🔗": "hoja_trabada",   # (30/11) escudo pequeño: Atar la hoja (boton Defender)
     # (30/11, LOS GLIFOS: tools/glifos_estados_pixel.py) los estados que compartian emoji con otro de glifo distinto (o con
     # uno generico, 🗡 arma o 💨 viento) estrenan el suyo; su dibujo lo hornea glifos_estados_pixel.
     "🪱": "pegado", "🌋": "encendido", "🍖": "plato_furia", "🪵": "rescoldo", "🐚": "encapullado", "📖": "guardia_leida",

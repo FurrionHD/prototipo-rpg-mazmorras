@@ -657,6 +657,13 @@ static func resolve_attack(attacker: Combatant, defender: Combatant,
 		var f_bloqueo := clampf((1.0 - defender.defend_block) * (1.0 - defender.bloqueo_extra) * (1.0 - cubierto), DEFEND_TAKEN_MIN, DEFEND_TAKEN_MAX)
 		dmg *= f_bloqueo
 		mitig *= f_bloqueo
+	# (30/11) LAS CAPAS DE LAS FACULTADES DEL BOTON DEFENDER (Cargas que anulan, Coraza por cargas, la de Cubrir al de al
+	# lado que te pone un compañero): capas tambien, encima de lo de arriba, con el mismo techo de seguridad del 90 %.
+	var f_fac: float = defender.fac_capas_golpe(defending)
+	if f_fac < 1.0:
+		f_fac = maxf(f_fac, DEFEND_TAKEN_MIN)
+		dmg *= f_fac
+		mitig *= f_fac
 
 	# 4.5) ELEMENTOS (KAN-58). Dos cosas distintas, a proposito:
 	#  a) El golpe ENTERO va del elemento del atacante (enemigos: el slime de fuego pega fuego).
@@ -792,6 +799,11 @@ static func resolve_magico_enemigo(attacker: Combatant, defender: Combatant, pue
 		var f_bloqueo := clampf(1.0 - capa(defender.defend_block, cubierto) * defender.defend_bloqueo_magia, DEFEND_TAKEN_MIN, DEFEND_TAKEN_MAX)
 		dmg *= f_bloqueo
 		mitig *= f_bloqueo
+	var f_fac_m: float = defender.fac_capas_golpe(defending)   # (30/11) facultades de Defender, tambien contra la magia
+	if f_fac_m < 1.0:
+		f_fac_m = maxf(f_fac_m, DEFEND_TAKEN_MIN)
+		dmg *= f_fac_m
+		mitig *= f_fac_m
 	var mult_elem := Elementos.mult_recibido(attacker.elemento_ataque, defender)
 	dmg *= mult_elem
 	var mult_pasiva := defender.mult_pasiva_recibido()

@@ -85,7 +85,8 @@ enum Id { VENENO, SANGRADO, QUEMADURA, LENTO, DEBIL, VULNERABLE, FORTALEZA, ATUR
 	GRITO_VICTORIA,
 	DESARMADO,
 	GUARDIA_VENCIDA,
-	SEGUNDO_ALIENTO }
+	SEGUNDO_ALIENTO,
+	HOJA_TRABADA }
 
 # Veneno: base de daño (nivel 1) + tope global de stacks. Cada stack DUPLICA el daño
 # (base x 2^(stacks-1)); las habilidades/enemigos capan a que stack llegan. PROVISIONAL.
@@ -928,6 +929,13 @@ static var _defs: Dictionary = {
 		"id": Id.SEGUNDO_ALIENTO, "nombre": "Segundo aliento", "icono": "🌬", "color": Color(0.7, 0.9, 0.85),
 		"turns": 2, "energia_regen_mult": 1.2,
 		"descripcion": "Lo has dado todo; el aire vuelve más deprisa.",
+	},
+	# (30/11, escudo pequeño: ATAR LA HOJA, facultad del boton Defender) el que te pega y le paras se queda con la hoja
+	# trabada en tu escudo: -20 % de ataque 1 turno. Estado con nombre propio (regla del jefe, como el Hueco señalado).
+	Id.HOJA_TRABADA: {
+		"id": Id.HOJA_TRABADA, "nombre": "Hoja trabada", "icono": "🔗", "color": Color(0.75, 0.55, 0.85),
+		"turns": 1, "atk_mult": 0.80, "debuff": true,
+		"descripcion": "El arma se le ha quedado enganchada en el borde del escudo. Pega sin fuerza.",
 	},
 
 	# EL SET CONCENTRACION (12/11, el de la Polilla insomne): cada frase bien recitada le pone una carga (hasta el tope del

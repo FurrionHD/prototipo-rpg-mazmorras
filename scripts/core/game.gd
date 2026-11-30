@@ -8932,7 +8932,7 @@ func comprar_nodo_basico(tipo: int, col: int, id: String, pj: PersonajeData = nu
 	var oro: int = BasicoArbol.oro_paso(col * 3 + 2)
 	if not gastar(oro):
 		return "pide %d de oro" % oro
-	p.basico_arbol[str(tipo)] = BasicoArbol.con_nodo(d, id)
+	p.basico_arbol[str(tipo)] = BasicoArbol.con_nodo(d, id, BasicoArbol.es_escudo(tipo))
 	print("[arbol] %s coge %s en el nivel %d del basico (%s) por %d monedas." % [p.nombre, id, col + 2, str(tipo), oro])
 	return ""
 
@@ -9427,6 +9427,9 @@ func _aplicar_loadout(c: Combatant, pj: PersonajeData = null) -> void:
 	var m := loadout_mods(p)
 	c.set_hands(m["hands"])
 	c.defend_block = m["defend_block"]
+	c.fac_escudo = (m.get("fac_escudo", {}) as Dictionary).duplicate()
+	c.fac_escudo_rangos = (m.get("fac_escudo_rangos", {}) as Dictionary).duplicate()
+	c.fac_escudo_tipo = BasicoArbol.tipo_escudo(int((p.equipped_off as ShieldData).tamano)) if p.equipped_off is ShieldData else -1
 	c.evasion_penal = m["evasion_penal"]
 	c.defend_defense = m["defend_defense"]   # la del escudo: solo cuenta el turno que Defiendes
 	c.defend_mdef = m["defend_mdef"]         # y su defensa MAGICA, igual (17/11)
@@ -9528,6 +9531,7 @@ func loadout_mods(pj: PersonajeData = null) -> Dictionary:
 		"amenaza_mult": 1.0,   # sin escudo, la amenaza de lo que haces a secas
 		"contra_prob": 0.0,
 		"contra_mult": 0.0,
+		"fac_escudo": {},   # (30/11) las facultades del boton Defender (arbol del basico del escudo): id -> valor
 		# EFICACIA del loadout: la mayor de las dos manos, NO la suma. Es una propiedad del golpe
 		# (con que fuerza empujas los estados), no algo que se acumule por llevar dos armas: sumandola
 		# el dual metia estados el doble de bien solo por serlo.
@@ -9562,7 +9566,12 @@ func loadout_mods(pj: PersonajeData = null) -> Dictionary:
 		m["contra_prob"] = float(sh_m["contra_prob"])
 		m["contra_mult"] = float(sh_m["contra_mult"])
 		# LA LINEA DEL ESCUDO (23/11, arbol del basico): un paso por nivel, cada tamaño lo suyo (nunca el bloqueo).
-		var lin_e: int = linea_extra("escudo_%d" % int(sh.tamano), p)
+		# (30/11) el arbol del boton Defender: cada nivel cogido es un paso de su linea, y sus facultades van a la pelea.
+		var tipo_e: int = BasicoArbol.tipo_escudo(int(sh.tamano))
+		var arbol_e: Dictionary = basico_de(tipo_e, p)
+		var lin_e: int = maxi(linea_extra("escudo_%d" % int(sh.tamano), p), (arbol_e.get("elec", []) as Array).size())
+		m["fac_escudo"] = BasicoArbol.de_mano(arbol_e, tipo_e)["fac"]
+		m["fac_escudo_rangos"] = (arbol_e.get("fac", {}) as Dictionary).duplicate()
 		var por_e: Dictionary = BasicoArbol.ESCUDO_POR_NIVEL.get(int(sh.tamano), {})
 		if lin_e > 0 and not por_e.is_empty():
 			var campo_e: String = String(por_e["campo"])

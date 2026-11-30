@@ -8,6 +8,7 @@
 
 extends RefCounted
 class_name Combatant
+const BasicoArbol = preload("res://scripts/core/basico_arbol.gd")
 
 var nombre: String = ""
 var level: int = 1
@@ -147,6 +148,61 @@ func arbol_mano() -> Dictionary:
 # El valor de una facultad en la mano activa (0 = no la tiene).
 func fac(id: String) -> float:
 	return float((arbol_mano().get("fac", {}) as Dictionary).get(id, 0.0))
+
+# (30/11) LAS FACULTADES DEL BOTON DEFENDER (arbol del basico del escudo): id -> valor a su rango (0 = no la tiene). Son
+# del loadout, no de la mano. fac_escudo_tipo = BasicoArbol.tipo_escudo(tamaño), -1 sin escudo (para sus parametros).
+var fac_escudo: Dictionary = {}
+var fac_escudo_tipo: int = -1
+
+func fac_e(id: String) -> float:
+	return float(fac_escudo.get(id, 0.0))
+
+var fac_escudo_rangos: Dictionary = {}
+# Lo que dejan puesto en la pelea (30/11). 'defiende_boton': has DEFENDIDO con el boton (las facultades son de ese boton, no
+# de cualquier guardia); dura hasta tu turno (CombatPantalla lo limpia al empezarlo, fac_al_empezar_turno).
+var defiende_boton: bool = false
+var fac_coraza_cargas: int = 0        # grande, Coraza por cargas: golpes que aun te recortan
+var fac_anula_lista: bool = false     # normal, Cargas que anulan: la capa extra espera al primer golpe
+var fac_anula_espera: int = 0         # y los turnos tuyos que faltan para volver a tenerla
+var fac_capa_lado: float = 0.0        # normal, Cubrir al de al lado: la capa que TE pone un compañero que defiende
+var fac_cubiertos: Array = []         # (el que defiende) a quien le ha puesto esa capa
+var fac_castigados: Dictionary = {}   # grande, Castigo: instance_id del enemigo -> ya castigado este turno
+var fac_resist_def: float = 0.0       # normal, Firme: resistencia a estados mientras defiendes
+
+# LA CAPA DE LAS FACULTADES contra un golpe que te llega (StatsMath, defendiendo o no): x lo que dejan pasar. Gasta lo que se
+# gasta (la carga de anular, una de coraza). 'defendiendo' = el golpe se resuelve con tu guardia arriba.
+func fac_capas_golpe(defendiendo: bool) -> float:
+	var f: float = 1.0 - clampf(fac_capa_lado, 0.0, 1.0)
+	if not (defendiendo and defiende_boton):
+		return f
+	if fac_anula_lista:
+		fac_anula_lista = false
+		fac_anula_espera = int(fac_e_param("cargas_anulan", "espera"))
+		f *= 1.0 - fac_e("cargas_anulan")
+	if fac_coraza_cargas > 0:
+		fac_coraza_cargas -= 1
+		f *= 1.0 - fac_e("coraza_cargas")
+	return f
+
+# Al empezar tu turno: lo del boton Defender se acaba (la espera de anular baja 1).
+func fac_al_empezar_turno() -> void:
+	if fac_anula_espera > 0:
+		fac_anula_espera -= 1
+	defiende_boton = false
+	fac_coraza_cargas = 0
+	fac_anula_lista = false
+	fac_resist_def = 0.0
+	fac_castigados.clear()
+	for al in fac_cubiertos:
+		if is_instance_valid(al):
+			(al as Combatant).fac_capa_lado = 0.0
+	fac_cubiertos.clear()
+
+# Un parametro fijo (o por rango) de una facultad del escudo: BasicoArbol.param con su rango.
+func fac_e_param(id: String, clave: String) -> float:
+	if fac_escudo_tipo < 0:
+		return 0.0
+	return BasicoArbol.param(fac_escudo_tipo, fac_escudo_rangos, id, clave)
 
 func fac_rangos() -> Dictionary:
 	return arbol_mano().get("rangos", {})
@@ -2613,7 +2669,7 @@ func _flat_sin_repetir_brasas(clave: String) -> float:
 # ha sido la afinidad la que te ha librado (y cobrarle una carga solo entonces): es el mismo servicio
 # que daba stun_taken_mult(false).
 func resist_estados(id: int = -1, con_afinidad: bool = true) -> float:
-	var r: float = status_resist + status_resist_flat()
+	var r: float = status_resist + status_resist_flat() + fac_resist_def   # (30/11) + Firme (defendiendo)
 	if id >= 0 and StatusEffects.es_control(id):
 		r += _resist_control_extra(con_afinidad)
 	# Y lo que este bicho tenga DICHO sobre ESE estado en concreto (al trent el fuego le prende mas
