@@ -703,6 +703,11 @@ func _pintar_ficha(content: VBoxContainer, pj: PersonajeData, base: Resource, sa
 				padres_ok)
 		else:
 			_req(content, "Antes: " + " o ".join(PackedStringArray(nombres)), padres_ok)
+	# (30/11, espada larga) LA RAMA DE LA MANO: este nodo solo funciona con escudo / a dos manos (Mejoras.vale_rama); verde si
+	# con lo que lleva ahora funciona. No impide cogerlo: con la otra forma de llevar el arma, sencillamente no se monta.
+	if "rama" in n and String(n.rama) != "":
+		_req(content, ("🔰 Solo funciona con escudo en la otra mano" if String(n.rama) == "escudo"
+			else "✋ Solo funciona a dos manos (la otra mano vacía)"), Mejoras.vale_rama(n, pj.equipped_off))
 	_req(content, "Nivel %d" % int(n.nivel_min), int(pj.level) >= int(n.nivel_min))
 	_req(content, "Dominio %d (llevas %d)" % [int(n.dominio), int((pj.dominio as Dictionary).get(ruta, 0))],
 		int((pj.dominio as Dictionary).get(ruta, 0)) >= int(n.dominio))
