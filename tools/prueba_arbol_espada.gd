@@ -84,6 +84,27 @@ func _lanzar(ab: AbilityData, punto: Vector2) -> void:
 	combat.habilidades._usar_habilidad(ab, true)
 
 
+# (30/11) SEÑALAR HASTA QUE ENTRE: ninguna prob de estado pasa del 95 % (StatusEffects.prob_final, PROB_TECHO), asi que el
+# x10 falla 1 de cada 20 (banco 601a76a3: "Detonador: va dentro de su Hueco señalado"). Hasta 6 intentos, como el Contagio
+# de prueba_mut_miconido; entre uno y otro, el mismo personaje, colocado igual y con la habilidad lista. 'preparar' vuelve
+# a dejar al objetivo como lo queria el caso (mientras se espera al efecto pasan turnos: el Esquivo de Orden de ataque se
+# caia y fallaba "y no le valen sus capas de esquiva").
+func _marcar_hasta_que_entre(ab: AbilityData, yo: Combatant, e: Combatant, seps: Array, preparar: Callable = Callable()) -> void:
+	for intento in 6:
+		if intento > 0:
+			print("    (el Hueco no entro: el techo del 95 %%; intento %d)" % (intento + 1))
+			await _esperar_a(func() -> bool: return combat._fx == null or not combat._fx.ocupado(), 10.0)
+			await _colocar(yo, seps)
+			combat._player = yo
+			yo.current_energy = 1000.0
+			yo.ability_cooldowns.erase(ab)
+			if preparar.is_valid():
+				preparar.call()
+		_lanzar(ab, t.pies_de(e))
+		if e.has_status(StatusEffects.Id.HUECO_SENALADO):
+			return
+
+
 func _correr() -> void:
 	sala = preload("res://tools/prueba_sala_propia.gd").new()
 	add_child(sala)
@@ -261,19 +282,21 @@ func _senalar() -> void:
 	var oj: AbilityData = _montar("senalar_el_hueco", ["marca_honda", "ojo_duelista"])
 	oj.efectos_prob_mult = 10.0
 	oj.infalible = true
-	_lanzar(oj, t.pies_de(es[0]))
+	await _marcar_hasta_que_entre(oj, yo, es[0], [8.0, 160.0, 200.0])
 	var otro_s: Combatant = combat._aliados[(combat._aliados.find(yo) + 1) % combat._aliados.size()]
 	_ver(absf(StatsMath.critico_espada(yo, es[0]) - 0.15) < 0.001 and is_zero_approx(StatsMath.critico_espada(otro_s, es[0])),
 		"Ojo de duelista: +15 de critico contra su marcado, solo para quien marco")
 	yo = await _turno()
 	await _colocar(yo, [8.0, 160.0, 200.0])
-	es[0].statuses.clear()
-	es[0].apply_status(StatusEffects.Id.SIGILO, 3)
-	es[0].apply_status(StatusEffects.Id.ESQUIVO, 3)
+	var con_sigilo := func() -> void:
+		es[0].statuses.clear()
+		es[0].apply_status(StatusEffects.Id.SIGILO, 3)
+		es[0].apply_status(StatusEffects.Id.ESQUIVO, 3)
+	con_sigilo.call()
 	var orden: AbilityData = _montar("senalar_el_hueco", ["marca_larga", "orden_ataque"])
 	orden.efectos_prob_mult = 10.0
 	orden.infalible = true
-	_lanzar(orden, t.pies_de(es[0]))
+	await _marcar_hasta_que_entre(orden, yo, es[0], [8.0, 160.0, 200.0], con_sigilo)
 	_ver(es[0].has_status(StatusEffects.Id.HUECO_SENALADO) and not es[0].has_status(StatusEffects.Id.SIGILO),
 		"Orden de ataque: el marcado pierde el sigilo")
 	_ver(StatsMath.capas_validas(es[0]).is_empty() and not es[0].capas_esquiva().is_empty(),
@@ -282,7 +305,7 @@ func _senalar() -> void:
 	await _colocar(yo, [8.0, 160.0, 200.0])
 	var ap: AbilityData = _montar("senalar_el_hueco", ["marca_larga", "a_por_el", "sin_fallo", "caza"])
 	ap.efectos_prob_mult = 10.0
-	_lanzar(ap, t.pies_de(es[0]))
+	await _marcar_hasta_que_entre(ap, yo, es[0], [8.0, 160.0, 200.0])
 	_ver(es[0].has_status(StatusEffects.Id.HUECO_SENALADO) and not es[0].has_status(StatusEffects.Id.MARCA),
 		"entra el Hueco señalado (y no la Marca generica)")
 	var hs = es[0].get_status(StatusEffects.Id.HUECO_SENALADO)
@@ -321,7 +344,7 @@ func _senalar() -> void:
 	var det: AbilityData = _montar("senalar_el_hueco", ["marca_honda", "sobre_marcado", "paso_al_hueco", "detonador"])
 	det.efectos_prob_mult = 10.0
 	det.infalible = true
-	_lanzar(det, t.pies_de(es[1]))
+	await _marcar_hasta_que_entre(det, yo, es[1], [200.0, 8.0, 160.0])
 	var hd = es[1].get_status(StatusEffects.Id.HUECO_SENALADO)
 	_ver(hd != null and absf(float(hd.de_autor(yo, "detona")) - 0.3) < 0.001, "Detonador: va dentro de su Hueco señalado")
 	var comp: Combatant = null
