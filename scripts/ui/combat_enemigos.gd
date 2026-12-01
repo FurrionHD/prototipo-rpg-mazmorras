@@ -342,7 +342,7 @@ func _enemy_turn(e: Combatant) -> void:
 		# CONTRAATAQUE (estoque, KAN-57): en guardia, cada golpe esquivado lo devuelves.
 		# Se lo devuelves A QUIEN TE HA ATACADO, no a tu objetivo seleccionado.
 		if obj.en_guardia:
-			al_esquivar_en_guardia(obj)
+			al_esquivar_en_guardia(obj, e)
 		if obj.en_guardia and _devuelve_en_guardia(obj, e):
 			var msg_ev := _contraatacar(e, obj)
 			_pantalla._update_hp()
@@ -369,8 +369,12 @@ func _enemy_turn(e: Combatant) -> void:
 	# abajo porque lo miran dos cosas: el contador de bloqueo (justo debajo) y la excelia de Resistencia.
 	var dmg_bruto: float = float(result.get("dmg_sin_mitigar", dmg / m_pac)) * m_pac
 	dmg *= _runa_corona_mult(obj)
+	dmg = _escolta_reparte(e, obj, dmg)
+	dmg = _muro_encaja(e, obj, dmg)
 	obj.take_damage(dmg)
 	_runas_al_encajar(e, obj, true)
+	_carne_al_encajar(e, obj, dmg)
+	_prov_al_encajar(e, obj)
 	# LO QUE PARA le sube en la tabla de este enemigo (el tanque sube aguantando).
 	_pantalla.objetivos.amenaza_por_parar(obj, e, dmg_bruto - dmg)
 	_pega_y_se_va(e, obj)
@@ -432,6 +436,9 @@ func _enemy_turn(e: Combatant) -> void:
 	# en orden (primero te pegan, luego respondes); el FX lo encola _contras_pendientes y sale tras
 	# la accion del bicho. Esta es UNA de las dos ramas: la otra esta en _enemy_resolver_golpes, y
 	# si solo se toca una, el escudo ripostea contra los ataques a secas y no contra las tecnicas.
+	var fac_parar: String = al_parar(e, obj, dmg, defendiendo)
+	if fac_parar != "":
+		msg += fac_parar
 	var contra_bloq: String = _riposte_bloqueo(e, obj, defendiendo)
 	# (23/11) RESPUESTA (arbol del basico del estoque): en respuesta, al encajar el golpe contraataca una vez con su basico.
 	if contra_bloq == "" and obj.fac_respuesta and obj.is_alive():
@@ -2191,7 +2198,7 @@ func _enemy_resolver_golpes_(e: Combatant, ab: AbilityData, t: Combatant, n_golp
 			_pantalla.efectos._fx_golpe(e, t, 0.0, false, true, e.elemento_ataque, estilo_g, peso_rayo(e, ab), false, sfx_ab, gesto_ab,
 				anim_ab)
 			if t.en_guardia:
-				al_esquivar_en_guardia(t)
+				al_esquivar_en_guardia(t, e)
 			if t.en_guardia and permitir_contra and contra == "" and _devuelve_en_guardia(t, e):
 				contra = _contraatacar(e, t)
 				if not e.is_alive():
@@ -2204,7 +2211,9 @@ func _enemy_resolver_golpes_(e: Combatant, ab: AbilityData, t: Combatant, n_golp
 			var dmg_bruto: float = float(result.get("dmg_sin_mitigar", result.damage)) \
 				* ab.dano_mult * escala * e.dummy_dmg_out_mult * m_golpe
 			dmg *= _runa_corona_mult(t)
+			dmg = _escolta_reparte(e, t, dmg)
 			dmg *= _runa_musgo_mult(t, ab)
+			dmg = _muro_encaja(e, t, dmg)
 			dmg *= _limaduras_mult(e, ab)
 			dmg *= _rayo_mult(e, ab)
 			# CORTES DE VIENTO (05/11, el Vendaval rojo): su cuerpo a cuerpo pega menos, porque te llega ademas el corte.
@@ -2212,6 +2221,8 @@ func _enemy_resolver_golpes_(e: Combatant, ab: AbilityData, t: Combatant, n_golp
 				dmg *= e.cortes_melee_mult
 			t.take_damage(dmg)
 			_runas_al_encajar(e, t, false)
+			_carne_al_encajar(e, t, dmg)
+			_prov_al_encajar(e, t)
 			# (23/11) RESPUESTA (arbol del basico del estoque): contraataca una vez con su basico.
 			if t.fac_respuesta and t.is_alive() and permitir_contra and contra == "":
 				t.fac_respuesta = false
@@ -2271,6 +2282,10 @@ func _enemy_resolver_golpes_(e: Combatant, ab: AbilityData, t: Combatant, n_golp
 			# Comparte la MISMA cuota que aquel ('contra == ""'): uno por accion. Sin eso, una
 			# habilidad de seis golpes contra una rodela al 35% devolveria dos estocadas por turno
 			# y el escudo pequeño pasaria a ser el que mas daño hace del juego.
+			var fac_p: String = al_parar(e, t, dmg, defendiendo and not magico)
+			if fac_p != "":
+				et += fac_p
+				_pantalla._log_extra(fac_p.strip_edges())
 			if permitir_contra and contra == "":
 				contra = _riposte_bloqueo(e, t, defendiendo and not magico)
 				if not e.is_alive():
@@ -2654,6 +2669,71 @@ func _riposte_bloqueo(atacante: Combatant, victima: Combatant, defendiendo: bool
 	return _contraatacar(atacante, victima, victima.escudo_contra_mult, true)
 
 
+# (30/11) LAS FACULTADES DEL BOTON DEFENDER QUE SALTAN AL PARAR UN GOLPE (arbol del basico del escudo): solo si defiendes
+# con el boton y el golpe ha conectado. Pequeño: Parada y respuesta, Desviar, Golpe del umbo, Atar la hoja. Grande: Castigo.
+# Devuelve lo que añadir al registro del golpe ("" si nada).
+func al_parar(atacante: Combatant, victima: Combatant, dmg: float, defendiendo: bool) -> String:
+	if not defendiendo or atacante == null or victima == null:
+		return ""
+	if victima.en_guardia:   # (30/11, Postura de rodela) parar tambien cuenta
+		victima.guardia_tocada = true
+		if victima.guardia_lee > 0.0:
+			victima.crit_siguiente = maxf(victima.crit_siguiente, victima.guardia_lee)
+			victima.crit_siguiente_vivo = false
+	# (30/11, Golpe de escudo) GUARDIA QUE RECUPERA: en la guardia que te deja, energia por cada golpe parado.
+	var rec_txt: String = ""
+	if victima.guardia_recupera > 0.0 and victima.guardia_recupera_quedan > 0 and victima.is_alive():
+		victima.guardia_recupera_quedan -= 1
+		victima.regen_energy(victima.guardia_recupera * victima.max_energy)
+		rec_txt = "  Recupera aliento tras el escudo."
+	if not victima.defiende_boton or victima.fac_escudo.is_empty():
+		return rec_txt
+	if not atacante.is_alive() or not victima.is_alive() or not _pantalla._enemies.has(atacante):
+		return ""
+	var txt: String = ""
+	# PARADA Y RESPUESTA: tu siguiente ataque, +v por golpe parado (hasta 'cargas' veces).
+	var pr: float = victima.fac_e("parada_respuesta")
+	if pr > 0.0:
+		var tope: float = pr * victima.fac_e_param("parada_respuesta", "cargas")
+		victima.extra_siguiente = minf(victima.extra_siguiente + pr, maxf(tope, victima.extra_siguiente))
+		txt += "  Parada: su siguiente ataque, +%d %%." % roundi(victima.extra_siguiente * 100.0)
+	# DESVIAR: un % de lo que traia el golpe (antes de tu bloqueo) a otro enemigo pegado.
+	var dv: float = victima.fac_e("desviar")
+	if dv > 0.0:
+		var otro: Combatant = null
+		for en in _pantalla._vivos():
+			if en != atacante and (_pantalla.turno_mapa.llega(victima, en) if _pantalla.tactico else true):
+				otro = en
+				break
+		if otro != null:
+			var d: float = dv * dmg / maxf(0.1, 1.0 - victima.defend_block)
+			otro.take_damage(d)
+			_pantalla._apuntar_dano(otro, d, victima)
+			txt += "  Lo desvía hacia %s (%s)." % [_pantalla._etq(otro), _pantalla._n(d)]
+			if not otro.is_alive():
+				_pantalla._morir_enemigo(otro)
+	# GOLPE DEL UMBO: retrasa al que te ha pegado.
+	var gu: float = victima.fac_e("golpe_umbo")
+	if gu > 0.0 and randf() < StatusEffects.prob_final(gu, victima, atacante, StatusEffects.Id.ATURDIDO):
+		if _pantalla._gauge.has(atacante):
+			_pantalla._gauge[atacante] -= _pantalla.UMBRAL * victima.fac_e_param("golpe_umbo", "retraso")
+		txt += "  El umbo le retrasa."
+	# ATAR LA HOJA: Hoja trabada (-20 % de ataque 1 turno).
+	var ah: float = victima.fac_e("atar_hoja")
+	if ah > 0.0 and randf() < StatusEffects.prob_final(ah, victima, atacante, StatusEffects.Id.HOJA_TRABADA):
+		atacante.apply_status(StatusEffects.Id.HOJA_TRABADA, 1)
+		txt += "  Le traba la hoja."
+	# CASTIGO (grande): se come un % de tu defensa, una vez por enemigo y turno tuyo.
+	var ca: float = victima.fac_e("castigo")
+	if ca > 0.0 and not victima.fac_castigados.has(atacante.get_instance_id()):
+		victima.fac_castigados[atacante.get_instance_id()] = true
+		var dc: float = StatsMath.damage(ca * (victima.def_value() + victima.defend_defense), atacante.def_value())
+		atacante.take_damage(dc)
+		_pantalla._apuntar_dano(atacante, dc, victima)
+		txt += "  Castigo: %s se come %s." % [_pantalla._etq(atacante), _pantalla._n(dc)]
+	return rec_txt + txt
+
+
 # EN GUARDIA SOLO DEVUELVE LO QUE LLEGA: en el mapa, el que esquiva tiene que tener al atacante a su
 # alcance. Lo que te tiran desde lejos lo esquivas y ya (24/09, lo pidio el). En la fila, siempre.
 func _devuelve_en_guardia(quien: Combatant, atacante: Combatant) -> bool:
@@ -2670,9 +2750,18 @@ func _devuelve_en_guardia(quien: Combatant, atacante: Combatant) -> bool:
 
 
 # (25/11) CADA GOLPE ESQUIVADO EN GUARDIA (los del arbol de En guardia): RESPIRO (energia) y PACIENCIA (Al acecho).
-func al_esquivar_en_guardia(quien: Combatant) -> void:
+func al_esquivar_en_guardia(quien: Combatant, atacante: Combatant = null) -> void:
 	if quien == null or not quien.is_alive():
 		return
+	# (30/11, Postura de rodela) BAILAR, FUERA DE ALCANCE, LEER EL GOLPE; y la postura ya no es "barata"
+	quien.guardia_tocada = true
+	if quien.guardia_baila > 0.0 and _pantalla._gauge.has(quien):
+		_pantalla._gauge[quien] = float(_pantalla._gauge[quien]) + _pantalla.UMBRAL * quien.guardia_baila
+	if quien.guardia_aparta > 0.0 and atacante != null and _pantalla.tactico and not _pantalla._espejo:
+		_pantalla.turno_mapa.pedir_retirada(quien, atacante, quien.guardia_aparta)
+	if quien.guardia_lee > 0.0:
+		quien.crit_siguiente = maxf(quien.crit_siguiente, quien.guardia_lee)
+		quien.crit_siguiente_vivo = false
 	if quien.guardia_respiro > 0.0:
 		quien.regen_energy(quien.guardia_respiro * quien.max_energy)
 	if quien.guardia_paciencia:
@@ -2721,6 +2810,16 @@ func _contraatacar(atacante: Combatant, quien: Combatant, mult: float = -1.0,
 	# postura. Nunca se suman los dos: un golpe lo devuelves de UNA manera.
 	var dmg: float = result.damage * (mult if mult >= 0.0 else quien.guardia_contra_mult)
 	atacante.take_damage(dmg)
+	# (30/11, Postura de rodela) CONTRA QUE ATURDE y DESEQUILIBRAR (la contra de la postura, esquives o pares)
+	var extra_pos: String = ""
+	if quien.en_guardia and atacante.is_alive():
+		if quien.guardia_contra_aturde > 0.0 and randf() < StatusEffects.prob_final(quien.guardia_contra_aturde, quien, atacante,
+				StatusEffects.Id.ATURDIDO):
+			atacante.apply_status(StatusEffects.Id.ATURDIDO)
+			extra_pos += " Queda Aturdido."
+		if quien.guardia_contra_retrasa > 0.0 and _pantalla._gauge.has(atacante):
+			_pantalla._gauge[atacante] = float(_pantalla._gauge[atacante]) - _pantalla.UMBRAL * quien.guardia_contra_retrasa
+			extra_pos += " Pierde el paso."
 	# Golpe INVERTIDO: aqui el que embiste es el tuyo y el que tiembla es el bicho, en mitad de la
 	# accion del bicho. Sale solo porque se pasan los dos combatientes y la direccion la calcula
 	# CombatFX de los centros reales de las dos tarjetas.
@@ -2746,8 +2845,8 @@ func _contraatacar(atacante: Combatant, quien: Combatant, mult: float = -1.0,
 	var arma: String = "el escudo" if con_escudo else quien.current_hand_name()
 	if arma == "":
 		arma = "lo que tiene a mano"
-	return "%s con %s: %s%s de daño! %s" % [abrir, arma, extra, _pantalla._n(dmg),
-		"🛡️⚔" if al_bloquear else "🤺"]
+	return "%s con %s: %s%s de daño! %s%s" % [abrir, arma, extra, _pantalla._n(dmg),
+		"🛡️⚔" if al_bloquear else "🤺", extra_pos]
 
 
 # ------------------------------------------------------------
@@ -2778,6 +2877,114 @@ func _runa_corona_mult(t: Combatant) -> float:
 
 # Tras encajar: Pegajoso al que te pega de cerca (Masa gelatinosa), el escudo de agua roto moja a quien lo rompio
 # (Marea) y, si 't' se queda tiritando, el de la Corona se los lleva (una vez por pelea). 'basico' = su golpe a secas.
+# (30/11) LA ESCOLTA, del lado del escoltado (su arbol): RECIBIR POR EL (parte del golpe a quien le escolta, con su guardia
+# si la tiene), GUARDIA COMPARTIDA (si el escolta defiende, media capa suya), LO QUE ENCAJO ME ANIMA y CUERPO A TIERRA (bajo
+# el 30 %, el golpe entero al escolta, una vez). Devuelve lo que le entra al escoltado.
+func _escolta_reparte(e: Combatant, t: Combatant, dmg: float) -> float:
+	if t == null or dmg <= 0.0 or not _pantalla._aliados.has(t):
+		return dmg
+	for esc in _pantalla._aliados_vivos():
+		if esc == t or esc.escoltando_a != t:
+			continue
+		var ge = esc.get_status(StatusEffects.Id.ESCOLTA)
+		if ge == null:
+			continue
+		var defiende: bool = bool(_pantalla._defendiendo.get(esc, false))
+		if bool(ge.extra("esc_guardia", false)) and defiende:
+			dmg *= 1.0 - esc.capa_escudo_nodo() * 0.5
+		var parte: float = 0.0
+		if bool(ge.extra("esc_tierra", false)) and not bool(ge.extra("esc_tierra_hecho", false)) \
+				and t.current_hp / maxf(1.0, t.max_hp) < AbilityData.ESC_TIERRA_VIDA:
+			ge.extras["esc_tierra_hecho"] = true
+			parte = dmg
+			_pantalla._log_extra("🛡 %s se tira delante de %s." % [esc.nombre, t.nombre])
+		elif float(ge.extra("esc_recibe")) > 0.0:
+			parte = dmg * float(ge.extra("esc_recibe"))
+		if parte <= 0.0:
+			continue
+		dmg -= parte
+		var le_entra: float = parte * ((1.0 - esc.defend_block) if defiende else 1.0)
+		esc.take_damage(le_entra)
+		if float(ge.extra("esc_anima")) > 0.0:
+			esc.regen_energy(float(ge.extra("esc_anima")) * esc.max_energy)
+		if not esc.is_alive():
+			_pantalla.altas._caer_aliado(esc)
+	return dmg
+
+
+# (30/11) EL MURO, del que cubre (su arbol): la CORAZA ALZADA (cada golpe una carga, un % menos; PINCHOS al que la gasta) y
+# EL MURO NO CAE (mientras cubre, el golpe que le tumbaria le deja a 1, una vez). Devuelve lo que le entra.
+func _muro_encaja(e: Combatant, t: Combatant, dmg: float) -> float:
+	if t == null or dmg <= 0.0:
+		return dmg
+	var cor = t.get_status(StatusEffects.Id.CORAZA_ALZADA)
+	if cor != null and cor.usos > 0:
+		dmg *= 1.0 - float(cor.extra("muro_v"))
+		var pinchos: float = float(cor.extra("muro_pinchos"))
+		if cor.gastar_uso():
+			t.quitar_estado(StatusEffects.Id.CORAZA_ALZADA)
+		if pinchos > 0.0 and e != null and e.is_alive() and _pantalla._enemies.has(e):
+			var dp: float = StatsMath.damage(pinchos * (t.def_value() + t.defend_defense), e.def_value())
+			e.take_damage(dp)
+			_pantalla._apuntar_dano(e, dp, t)
+			_pantalla._log_extra("🧱 %s se pincha con la coraza (%s)." % [_pantalla._etq(e), _pantalla._n(dp)])
+	if t.muro_no_cae and not t.muro_no_cae_usado and t.proteger_turnos > 0 and dmg >= t.current_hp:
+		t.muro_no_cae_usado = true
+		dmg = maxf(0.0, t.current_hp - 1.0)
+		_pantalla._log_extra("🧱 %s no cae: el muro sigue en pie." % t.nombre)
+	return dmg
+
+
+# (30/11) LA PROVOCACION, al pegarle a quien provoca (su arbol): CASTIGO, ESPINAS, IRA EN EL ESCUDO y SIN ESCAPATORIA (este,
+# solo al que le ataca provocado o retado por el).
+func _prov_al_encajar(e: Combatant, t: Combatant) -> void:
+	if e == null or t == null or t.provocar_turnos <= 0 or not t.is_alive() or not _pantalla._enemies.has(e):
+		return
+	if t.prov_ira > 0.0:
+		t.extra_siguiente = minf(t.extra_siguiente + t.prov_ira, maxf(AbilityData.PROV_IRA_TOPE, t.extra_siguiente))
+	if not e.is_alive():
+		return
+	if t.prov_castigo > 0.0 and not t.prov_castigados.has(e.get_instance_id()):
+		t.prov_castigados[e.get_instance_id()] = true
+		var dc: float = StatsMath.damage(t.prov_castigo * (t.def_value() + t.defend_defense), e.def_value())
+		e.take_damage(dc)
+		_pantalla._apuntar_dano(e, dc, t)
+		_pantalla._log_extra("🛡 Castigo: %s se come %s." % [_pantalla._etq(e), _pantalla._n(dc)])
+	if t.prov_espinas > 0.0 and e.is_alive() \
+			and randf() < StatusEffects.prob_final(t.prov_espinas, t, e, StatusEffects.Id.DEBIL):
+		e.apply_status(StatusEffects.Id.DEBIL, 2)
+	var provocado: bool = t.provocados.is_empty() or e in t.provocados
+	if t.prov_escapa > 0.0 and provocado and _pantalla._gauge.has(e):
+		_pantalla._gauge[e] = float(_pantalla._gauge[e]) - _pantalla.UMBRAL * t.prov_escapa
+
+
+# (30/11) LA GUARDIA DE CARNE al encajar un golpe (su arbol, dentro del estado): Carne que cierra, Devolver, Sangre por
+# sangre; y cuenta los golpes (Furia contenida).
+func _carne_al_encajar(e: Combatant, t: Combatant, dmg: float) -> void:
+	if e == null or t == null or not t.is_alive():
+		return
+	var g = t.get_status(StatusEffects.Id.GUARDIA_CARNE)
+	if g == null:
+		return
+	var n: int = int(g.extra("carne_golpes")) + 1
+	g.extras["carne_golpes"] = n
+	var cierra: float = float(g.extra("carne_cierra"))
+	var clave: String = "carne_vio_%d_%d" % [e.get_instance_id(), e.turnos_propios]
+	if cierra > 0.0 and not g.extras.has(clave):
+		g.extras[clave] = true
+		t.heal(cierra * t.max_hp)
+	var sangre: float = float(g.extra("carne_sangre"))
+	if sangre > 0.0:
+		g.extras["m_atk_mult"] = 1.0 + sangre * float(mini(n, AbilityData.CARNE_SANGRE_TOPE))
+		t._invalidar_hab()
+	var dev: float = float(g.extra("carne_devuelve"))
+	if dev > 0.0 and dmg > 0.0 and e.is_alive() and _pantalla._enemies.has(e):
+		var d: float = dmg * dev
+		e.take_damage(d)
+		_pantalla._apuntar_dano(e, d, t)
+		_pantalla._log_extra("🫀 %s le devuelve %s a %s." % [t.nombre, _pantalla._n(d), _pantalla._etq(e)])
+
+
 func _runas_al_encajar(e: Combatant, t: Combatant, basico: bool) -> void:
 	if e == null or t == null:
 		return

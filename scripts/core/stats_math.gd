@@ -415,8 +415,17 @@ const EVADE_MAX_BUFF := 0.65  # tope ELEVADO cuando una HABILIDAD o BUFF sube tu
 # Defender: el daño recibido se multiplica por (1 - defend_block) del defensor,
 # donde defend_block viene del loadout (base 0.3 + escudo/arma secundaria).
 # Capamos la reduccion entre estos limites (nunca 0 daño, nunca casi todo).
-const DEFEND_TAKEN_MIN := 0.2   # como maximo bloquea el 80%
+# (30/11, el jefe) EL BLOQUEO VA POR CAPAS, como la esquiva: Defender es una capa, el escudo otra y cada extra (nodos,
+# facultades, Cerrojo, Pared...) otra; cada una para su parte de LO QUE PASA de las anteriores (ver capa()). Antes se
+# SUMABA con techo del 80 % y los extras se perdian contra el techo con el escudo grande. Ahora cada capa se nota siempre,
+# cada vez un poco menos, y el techo es solo de seguridad.
+const DEFEND_TAKEN_MIN := 0.1   # como maximo bloquea el 90% (seguridad: nunca inmune)
 const DEFEND_TAKEN_MAX := 0.9   # como minimo bloquea el 10%
+
+
+# UNA CAPA MAS de bloqueo sobre lo ya bloqueado: para 'capa' de lo que pasa. capa(0.2, 0.3) = 0.44.
+static func capa(bloqueado: float, capa_nueva: float) -> float:
+	return 1.0 - (1.0 - clampf(bloqueado, 0.0, 1.0)) * (1.0 - clampf(capa_nueva, 0.0, 1.0))
 # Defender REDUCE los criticos en tu contra, pero NO los anula. Antes los ponia a cero, y una
 # inmunidad absoluta es siempre demasiado: Defender apagaba de golpe la mecanica entera del
 # critico -- ni la afinidad del arma del bicho ni su Destreza contaban para nada ese turno, y las
@@ -534,6 +543,32 @@ static func imbue_proc_chance(base: float, stat: float, rival_resistencia: float
 # ESCUDO, que pega con la DEFENSA del que lo da (Combatant.atk_escudo) y no con su arma. Solo
 # cambia la MAGNITUD: esquiva, critico y aturdir se siguen resolviendo igual, porque quien pega
 # sigue siendo el mismo con su misma Destreza.
+# LA ESQUIVA FISICA de 'defender' contra 'attacker' (la de resolve_attack, sacada aqui el 01/12 para el Choque en cadena).
+static func prob_esquiva(attacker: Combatant, defender: Combatant) -> float:
+	# Esquiva EXTRA de HABILIDADES/BUFFS (0 = ninguna). Si hay, SUMA a la esquiva y ademas
+	# ROMPE el tope normal: puedes pasar del EVADE_MAX de 0.35 hasta EVADE_MAX_BUFF (0.65).
+	# Generico: hoy lo alimenta la postura del estoque, manana cualquier buff de esquiva.
+	var evasion_extra := defender.evasion_bonus + defender.status_evade_flat() + defender.luna_esquiva()   # (20/11) + la luna nueva del set Noche de luna
+	var evade_cap := EVADE_MAX_BUFF if evasion_extra > 0.0 else EVADE_MAX
+	# ACIERTO del atacante mas lo que le pongan sus ESTADOS. La Ceguera va aqui en negativo, con lo
+	# que sube la esquiva del otro sin tocarsela: pega peor EL, contra todo el mundo. Como esto es la
+	# funcion unica de las dos ramas, cegar vale igual contra el jugador que contra un enemigo.
+	var acierto := attacker.precision + attacker.status_precision_flat()
+	return clampf(evade_chance(defender.hab("agilidad"), attacker.hab("destreza")) - defender.evasion_penal - acierto
+		+ evasion_extra, 0.0, evade_cap)
+
+
+# SOLO LA TIRADA DE ESQUIVA (la normal y sus capas), sin daño ni nada mas: lo que le pasa a quien se puede APARTAR de
+# algo que no es un golpe de arma (el cuerpo que le estampan encima, 01/12). true = se aparta.
+static func tira_esquiva(attacker: Combatant, defender: Combatant) -> bool:
+	if randf() < prob_esquiva(attacker, defender):
+		return true
+	for capa in capas_validas(defender):
+		if randf() < float(capa):
+			return true
+	return false
+
+
 static func resolve_attack(attacker: Combatant, defender: Combatant,
 		defending: bool = false, atk_override: float = -1.0, crit_extra: float = 0.0,
 		penetra_extra: float = 0.0, puede_esquivar: bool = true) -> Dictionary:
@@ -553,18 +588,13 @@ static func resolve_attack(attacker: Combatant, defender: Combatant,
 	# Esquiva EXTRA de HABILIDADES/BUFFS (0 = ninguna). Si hay, SUMA a la esquiva y ademas
 	# ROMPE el tope normal: puedes pasar del EVADE_MAX de 0.35 hasta EVADE_MAX_BUFF (0.65).
 	# Generico: hoy lo alimenta la postura del estoque, manana cualquier buff de esquiva.
-	var evasion_extra := defender.evasion_bonus + defender.status_evade_flat() + defender.luna_esquiva()   # (20/11) + la luna nueva del set Noche de luna
-	var evade_cap := EVADE_MAX_BUFF if evasion_extra > 0.0 else EVADE_MAX
-	# ACIERTO del atacante mas lo que le pongan sus ESTADOS. La Ceguera va aqui en negativo, con lo
-	# que sube la esquiva del otro sin tocarsela: pega peor EL, contra todo el mundo. Como esto es la
-	# funcion unica de las dos ramas, cegar vale igual contra el jugador que contra un enemigo.
-	var acierto := attacker.precision + attacker.status_precision_flat()
-	var evade_p := clampf(evade_chance(def_agi, atk_dex) - defender.evasion_penal - acierto + evasion_extra, 0.0, evade_cap)
+	var evade_p := prob_esquiva(attacker, defender)
 	# RESIST. CRITICOS del defensor (armadura pesada) baja el crit del atacante.
 	# Defender NO anula el critico: lo deja a la MITAD (DEFEND_CRIT_MULT). El x0.5 va DESPUES del
 	# clamp, sobre la probabilidad ya resuelta, para que reduzca lo que de verdad te iban a sacar.
 	var crit_p := clampf(crit_chance(atk_dex, def_agi) + attacker.crit_bonus + attacker.crit_flat
-		+ attacker.status_crit_flat() + crit_extra + critico_espada(attacker, defender) - defender.crit_resist, 0.0, 1.0)
+		+ attacker.status_crit_flat() + crit_extra + critico_espada(attacker, defender) - defender.crit_resist
+		+ attacker.crit_siguiente, 0.0, 1.0)   # (30/11) + Leer el golpe (Postura de rodela)
 	if defending:
 		crit_p *= DEFEND_CRIT_MULT
 	# EL ATURDIR VA POR DONDE VAN TODOS LOS ESTADOS. Hasta ahora tenia carril propio -- su propio
@@ -645,9 +675,16 @@ static func resolve_attack(attacker: Combatant, defender: Combatant,
 
 	# 4) Defensa activa: reduce el daño segun el bloqueo del loadout del defensor.
 	if defending:
-		var f_bloqueo := clampf(1.0 - defender.defend_block - defender.bloqueo_extra - cubierto, DEFEND_TAKEN_MIN, DEFEND_TAKEN_MAX)
+		var f_bloqueo := clampf((1.0 - defender.defend_block) * (1.0 - defender.bloqueo_extra) * (1.0 - cubierto), DEFEND_TAKEN_MIN, DEFEND_TAKEN_MAX)
 		dmg *= f_bloqueo
 		mitig *= f_bloqueo
+	# (30/11) LAS CAPAS DE LAS FACULTADES DEL BOTON DEFENDER (Cargas que anulan, Coraza por cargas, la de Cubrir al de al
+	# lado que te pone un compañero): capas tambien, encima de lo de arriba, con el mismo techo de seguridad del 90 %.
+	var f_fac: float = defender.fac_capas_golpe(defending)
+	if f_fac < 1.0:
+		f_fac = maxf(f_fac, DEFEND_TAKEN_MIN)
+		dmg *= f_fac
+		mitig *= f_fac
 
 	# 4.5) ELEMENTOS (KAN-58). Dos cosas distintas, a proposito:
 	#  a) El golpe ENTERO va del elemento del atacante (enemigos: el slime de fuego pega fuego).
@@ -780,9 +817,14 @@ static func resolve_magico_enemigo(attacker: Combatant, defender: Combatant, pue
 	# EL BLOQUEO, UNA PARTE contra la magia (17/11, su decision): defender a un mago sirve, pero menos que a un guerrero,
 	# y la torre (la que mas bloquea) es la que menos para la magia (Combatant.defend_bloqueo_magia).
 	if defending:
-		var f_bloqueo := clampf(1.0 - (defender.defend_block + cubierto) * defender.defend_bloqueo_magia, DEFEND_TAKEN_MIN, DEFEND_TAKEN_MAX)
+		var f_bloqueo := clampf(1.0 - capa(defender.defend_block, cubierto) * defender.defend_bloqueo_magia, DEFEND_TAKEN_MIN, DEFEND_TAKEN_MAX)
 		dmg *= f_bloqueo
 		mitig *= f_bloqueo
+	var f_fac_m: float = defender.fac_capas_golpe(defending)   # (30/11) facultades de Defender, tambien contra la magia
+	if f_fac_m < 1.0:
+		f_fac_m = maxf(f_fac_m, DEFEND_TAKEN_MIN)
+		dmg *= f_fac_m
+		mitig *= f_fac_m
 	var mult_elem := Elementos.mult_recibido(attacker.elemento_ataque, defender)
 	dmg *= mult_elem
 	var mult_pasiva := defender.mult_pasiva_recibido()

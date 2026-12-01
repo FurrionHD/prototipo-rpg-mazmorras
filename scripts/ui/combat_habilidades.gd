@@ -490,6 +490,17 @@ func poner_guardia(pg: Combatant, ab: AbilityData, de_la_habilidad: bool) -> Arr
 			out.append("%s reta a %d enemigo%s" % [pg.nombre, cerca.size(), "" if cerca.size() == 1 else "s"])
 	pg.guardia_contra_mult = ab.contra_mult
 	pg.guardia_contra_escudo = ab.contra_con_escudo
+	# (30/11, Postura de rodela) lo de su arbol
+	pg.guardia_contra_aturde = ab.guardia_contra_aturde
+	pg.guardia_contra_retrasa = ab.guardia_contra_retrasa
+	pg.guardia_baila = ab.guardia_baila
+	pg.guardia_aparta = ab.guardia_aparta
+	pg.guardia_lee = ab.guardia_lee
+	pg.guardia_barata = ab.coste(1) * ab.postura_barata if de_la_habilidad else 0.0
+	pg.guardia_tocada = false
+	pg.guardia_mas = ab.postura_larga if de_la_habilidad else 0
+	if pg.guardia_mas > 0:   # y el escudo arriba, lo mismo
+		pg.guardia_turnos_quedan = maxi(pg.guardia_turnos_quedan, pg.guardia_mas)
 	# (26/11, el jefe) EN GUARDIA CON RODELA: la postura se suma a la de la rodela (que con el estoque no sale): el escudo
 	# ARRIBA (paras lo que no esquivas y la rodela lo devuelve, ShieldData.contra_prob) ademas de la contra al esquivar.
 	if lleva_rodela(pg) and not ab.contra_con_escudo:
@@ -576,6 +587,36 @@ func _arbol_tras_usar(ab: AbilityData, obj: Combatant, en_mapa: bool, reparto_ma
 	var out: Array = []
 	var p: Combatant = _pantalla._player
 	out.append_array(_espada_larga_tras_usar(ab, p))
+	# (30/11) MAS ENTRADAS (Escolta)
+	if ab.esc_usos > 0:
+		var ge = p.get_status(StatusEffects.Id.ESCOLTA)
+		if ge != null:
+			ge.usos = ab.esc_usos
+	# (30/11) LA COBERTURA (Al abrigo): lo que depende de esta lanzada (la capa de tu escudo, cuantos caben dentro, a ti).
+	if ab.efectos.any(func(a): return a != null and int(a.estado) == StatusEffects.Id.AL_ABRIGO):
+		var cubiertos: Array = _pantalla._aliados_vivos().filter(func(c): return (c as Combatant).has_status(StatusEffects.Id.AL_ABRIGO) \
+			and (c as Combatant).get_status(StatusEffects.Id.AL_ABRIGO).autor == p)
+		var n_j: int = mini(maxi(cubiertos.size() - 1, 0), AbilityData.ABRIGO_JUNTOS_TOPE)
+		for c in cubiertos:
+			var g = (c as Combatant).get_status(StatusEffects.Id.AL_ABRIGO)
+			g.extras["abrigo_capa"] = p.capa_escudo_nodo()
+			if ab.abrigo_juntos > 0.0 and n_j > 0:
+				var base_d: float = ab.abrigo_def if ab.abrigo_def > 0.0 else float(g.d.get("def_mult", 1.25))
+				g.extras["m_def_mult"] = base_d * (1.0 + ab.abrigo_juntos * float(n_j))
+			if ab.abrigo_limpia > 0:
+				var fuera: Array = (c as Combatant).limpiar_debuffs(ab.abrigo_limpia)
+				if not fuera.is_empty():
+					out.append("%s se sacude %s" % [(c as Combatant).nombre, ", ".join(fuera)])
+			(c as Combatant)._invalidar_hab()
+		if ab.abrigo_detras > 0.0:
+			var gp = p.get_status(StatusEffects.Id.AL_ABRIGO)
+			if gp != null:
+				gp.extras["m_aggro_mult"] = ab.abrigo_detras
+		if not cubiertos.is_empty():
+			out.append("%d al abrigo de %s" % [cubiertos.size(), p.nombre])
+	# (30/11, Golpe de escudo del pequeño) PASO ATRAS: acabado el golpe, te apartas de quien le has dado.
+	if ab.se_aparta > 0.0 and en_mapa and not _pantalla._espejo and obj != null and obj.is_alive():
+		_pantalla.turno_mapa.pedir_retirada(p, obj, ab.se_aparta)
 	# (27/11, espada larga) INERCIA (Corte en cruz): por cada uno al que le entraron los dos tajos, tu siguiente ataque mas.
 	if ab.inercia > 0.0:
 		var dos: int = _tocados_hab.values().filter(func(v): return int(v) >= 2).size()
@@ -888,6 +929,10 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 	if ab.retrasa_golpe and not (ab.retrasa_si_critico and result.crit) and objetivo.is_alive():
 		_pantalla.echar_atras(objetivo)
 		r.estados.append("·echado atrás en la barra")
+		# (30/11, Embestida) GANAR LA INICIATIVA: tu avanzas en la tuya.
+		if ab.avanza_si_retrasa > 0.0 and _pantalla._gauge.has(_pantalla._player):
+			_pantalla._gauge[_pantalla._player] = float(_pantalla._gauge[_pantalla._player]) + _pantalla.UMBRAL * ab.avanza_si_retrasa
+			r.estados.append("·ganas la iniciativa")
 	var esc_txt: String = "" if is_equal_approx(escala, 1.0) else " [%d%%]" % roundi(escala * 100.0)
 	# Etiqueta de "con qué se pega": arma+escudo distingue arma/escudo; el dual, la 2ª mano.
 	var mano_txt: String = ""
@@ -929,6 +974,49 @@ var _aliados_mapa = null
 
 
 # A quien se le puede echar una habilidad de aliado: los vivos, sin el que la usa si es de cubrir.
+# (30/11, Embestida) LO QUE PASA AL ESTAMPARLO ('choque' = TurnoMapa.choque_de_tiron): Aturdido (Contra la pared), el % de
+# mas del golpe (Aplastado) y, contra otro enemigo, el choque en cadena. Devuelve lo que añadir al registro.
+# (01/12, el jefe) CONTRA OTRO, ESE SE PUEDE APARTAR (su esquiva de siempre contra ti, tambien con Mano segura: lo que le
+# cae encima es un cuerpo, no tu arma). Si se aparta no hay choque para NINGUNO: el empujado solo se lleva el escudazo y
+# sigue el empujon entero (se le quita a 'choque' el "desplaza" que lo paraba en el otro).
+func _estampar(ab: AbilityData, t: Combatant, choque: Dictionary) -> Array:
+	var out: Array = []
+	if choque.is_empty() or t == null or not t.is_alive():
+		return out
+	var p: Combatant = _pantalla._player
+	var contra: Combatant = choque.get("contra")
+	if contra != null and (not contra.is_alive() or StatsMath.tira_esquiva(p, contra)):
+		choque.erase("desplaza")
+		out.append("%s se aparta y %s pasa de largo" % [_pantalla._etq(contra), _pantalla._etq(t)])
+		return out
+	out.append("%s se estampa contra %s" % [_pantalla._etq(t), _pantalla._etq(contra) if contra != null else "la pared"])
+	if ab.pared_aturde > 0.0 and randf() < StatusEffects.prob_final(ab.pared_aturde, p, t, StatusEffects.Id.ATURDIDO):
+		t.apply_status(StatusEffects.Id.ATURDIDO)
+		out.append("%s queda Aturdido" % _pantalla._etq(t))
+	if ab.aplastado > 0.0:
+		var d: float = dano_de_habilidad_contra(p, ab, t, true) * ab.aplastado   # el escudazo ya le ha entrado
+		if d > 0.0:
+			t.take_damage(d)
+			_pantalla._apuntar_dano(t, d, p)
+			out.append("aplastado (+%s)" % _pantalla._n(d))
+			if not t.is_alive():
+				_pantalla._morir_enemigo(t)
+	if contra != null and ab.choque_cadena > 0.0 and contra.is_alive():
+		var d2: float = dano_de_habilidad_contra(p, ab, contra, true) * ab.choque_cadena   # la esquiva ya se ha tirado arriba
+		if d2 > 0.0:
+			contra.take_damage(d2)
+			_pantalla._apuntar_dano(contra, d2, p)
+			out.append("%s se lleva el choque (%s)" % [_pantalla._etq(contra), _pantalla._n(d2)])
+		for a in ab.efectos:
+			if a != null and int(a.estado) == StatusEffects.Id.ATURDIDO and contra.is_alive() \
+					and randf() < StatusEffects.prob_final(ab.prob_de_efecto(a), p, contra, StatusEffects.Id.ATURDIDO):
+				contra.apply_status(StatusEffects.Id.ATURDIDO)
+				out.append("%s queda Aturdido" % _pantalla._etq(contra))
+		if not contra.is_alive():
+			_pantalla._morir_enemigo(contra)
+	return out
+
+
 func _aliados_hab(ab: AbilityData) -> Array[Combatant]:
 	var vivos: Array[Combatant] = _pantalla._aliados_vivos()
 	if ab.excluye_al_lanzador():
@@ -1092,11 +1180,20 @@ func _espada_larga_tras_usar(ab: AbilityData, p: Combatant) -> Array:
 		var vencidos: int = _tocados_hab.keys().filter(func(c): return is_instance_valid(c) and (c as Combatant).is_alive() \
 			and (c as Combatant).has_status(StatusEffects.Id.GUARDIA_VENCIDA)).size()
 		if vencidos > 0:
-			p.bloqueo_extra += ab.pared_bloqueo * float(vencidos)
+			for _v in vencidos:   # (30/11) una capa por cada Guardia vencida
+				p.bloqueo_extra = StatsMath.capa(p.bloqueo_extra, ab.pared_bloqueo)
 			out.append("%s levanta el escudo (+%d %% de bloqueo)" % [p.nombre, roundi(ab.pared_bloqueo * vencidos * 100.0)])
 	# --- GUARDIA ROTA: GUARDIA SOLIDA y CUBRIR AL DE AL LADO, en la guardia en la que te deja ---
 	if ab.guardia_bloqueo_extra > 0.0:
-		p.bloqueo_extra += ab.guardia_bloqueo_extra
+		p.bloqueo_extra = StatsMath.capa(p.bloqueo_extra, ab.guardia_bloqueo_extra)
+	# (30/11, escudos) LA CAPA DE SU TAMAÑO en la guardia que deja (Guardia solida, Llegar cubierto...)
+	if ab.guardia_capa_tamano > 0.0 and p.capa_escudo_nodo() > 0.0:
+		p.bloqueo_extra = StatsMath.capa(p.bloqueo_extra, p.capa_escudo_nodo() * ab.guardia_capa_tamano)
+	# (30/11, Golpe de escudo) GUARDIA QUE RECUPERA
+	if ab.guardia_recupera > 0.0:
+		p.guardia_recupera = ab.guardia_recupera
+		p.guardia_recupera_quedan = AbilityData.GUARDIA_RECUPERA_TOPE
+
 	if ab.cubre_al_lado:
 		var lado: Combatant = null
 		var lado_d: float = CUBRIR_LADO_RADIO
@@ -1647,7 +1744,13 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 			if en_mapa and not is_zero_approx(ab.tiron):
 				for t in tocados:
 					if t.is_alive() and int(conecto_por_obj.get(t, 0)) > 0:
-						_pantalla.turno_mapa.pedir_tiron(t, _pantalla._player, ab.tiron)
+						# (30/11, Embestida) CONTRA LA PARED / APLASTADO / CHOQUE EN CADENA: antes de moverlo, contra que se estampa
+						# (01/12) y si se estampa contra otro (y no se aparta), el empujon se queda pegado a el ("desplaza").
+						var choque: Dictionary = {}
+						if ab.pared_aturde > 0.0 or ab.aplastado > 0.0 or ab.choque_cadena > 0.0:
+							choque = _pantalla.turno_mapa.choque_de_tiron(t, _pantalla._player, ab.tiron)
+							estados_log += _estampar(ab, t, choque)
+						_pantalla.turno_mapa.pedir_tiron(t, _pantalla._player, ab.tiron, null, choque.get("desplaza"))
 						# Grande, le corta la carga que tenga; pequeño, le retrasa en la barra.
 						var dsp: String = _pantalla.desplazado(t, ab.tiron, _pantalla._player)
 						if dsp != "":
@@ -1726,6 +1829,7 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 		_pantalla._player.escudo_contra_extra = maxf(_pantalla._player.escudo_contra_extra, ab.escudo_contra_extra)
 	# Postura de contraataque del estoque (KAN-57): entras en guardia hasta tu proxima accion.
 	# Bajas velocidad (data-driven), esquivas mas y devuelves los golpes que esquivas (riposte).
+	_pantalla._tras_habilidad = true   # (30/11) Doble entrada (Escolta): lo que abre el hueco ha sido una habilidad
 	if ab.postura_contraataque:
 		estados_log += poner_guardia(_pantalla._player, ab, true)
 	# (26/11, espada corta) PRESTEZA (Cambio de ritmo): un estado para quien la usa.
@@ -1742,6 +1846,31 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 	if ab.provoca_turnos > 0 and not (en_mapa and reparto_mapa.is_empty()):
 		_pantalla._player.provocar_turnos = ab.provoca_turnos
 		_pantalla._player.provocados = reparto_mapa.map(func(o): return o["c"]) if en_mapa else []
+		# (30/11) LO DEL ARBOL DE LA PROVOCACION
+		var pv: Combatant = _pantalla._player
+		pv.prov_castigo = ab.prov_castigo
+		pv.prov_ira = ab.prov_ira
+		pv.prov_espinas = ab.prov_espinas
+		pv.prov_escapa = ab.prov_escapa
+		pv.prov_peso = ab.prov_peso
+		pv.prov_castigados.clear()
+		# DUELO: a UNO solo (el mas cerca de los que pilla; en la fila, al que apuntas), con el estado RETADO
+		if ab.duelo:
+			var candidatos: Array = pv.provocados if not pv.provocados.is_empty() else ([obj] if obj != null else [])
+			var retado: Combatant = null
+			var dmin: float = INF
+			for c in candidatos:
+				var dd: float = _pantalla.turno_mapa.pies_de(c).distance_to(_pantalla.turno_mapa.pies_de(pv)) if en_mapa else 0.0
+				if c != null and (c as Combatant).is_alive() and dd < dmin:
+					dmin = dd
+					retado = c
+			if retado != null:
+				pv.provocados = [retado]
+				retado.apply_status(StatusEffects.Id.RETADO, ab.provoca_turnos)
+				var rt = retado.get_status(StatusEffects.Id.RETADO)
+				if rt != null:
+					rt.sumar_autor(pv, ab, ab.extras_de_estado(StatusEffects.Id.RETADO))
+				estados_log.append("%s queda Retado" % _pantalla._etq(retado))
 		# Y en SU tabla de amenaza te pone arriba del todo (el taunt de verdad).
 		_pantalla.objetivos.provocar_amenaza(_pantalla._player, _pantalla._player.provocados)
 	# COBERTURA (escudo grande, "Muro"): te plantas delante del aliado elegido. Va al MISMO nivel
@@ -1759,6 +1888,34 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 			a_cubrir.protegido_por = _pantalla._player
 			_pantalla._player.proteger_turnos = ab.protege_turnos
 			_pantalla._defendiendo[_pantalla._player] = true   # cubrir es tener el escudo alto: ver _begin_player_turn
+			# (30/11) LO DEL ARBOL DEL MURO
+			var pm: Combatant = _pantalla._player
+			pm.muro_capa = pm.capa_escudo_nodo() * ab.guardia_capa_tamano
+			pm.muro_relevo = ab.muro_relevo
+			pm.muro_inamovible = ab.muro_inamovible
+			pm.muro_no_cae = ab.muro_no_cae
+			pm.muro_no_cae_usado = false
+			if ab.muro_dos:   # DOS PROTEGIDOS: y el compañero mas cerca del elegido
+				var mejor: Combatant = null
+				var dmin: float = INF
+				for al in _pantalla._aliados_vivos():
+					if al == pm or al == a_cubrir or al.protegido_por != null:
+						continue
+					var dd: float = _pantalla.turno_mapa.pies_de(al).distance_to(_pantalla.turno_mapa.pies_de(a_cubrir)) \
+						if en_mapa else 0.0
+					if (not en_mapa or dd <= ab.forma_rango) and dd < dmin:
+						dmin = dd
+						mejor = al
+				if mejor != null:
+					pm.protegiendo_b = mejor
+					mejor.protegido_por = pm
+					estados_log.append("cubre también a %s" % mejor.nombre)
+			if ab.muro_coraza_cargas > 0:   # CORAZA DE MURO
+				pm.apply_status(StatusEffects.Id.CORAZA_ALZADA, ab.protege_turnos)
+				var cor = pm.get_status(StatusEffects.Id.CORAZA_ALZADA)
+				if cor != null:
+					cor.usos = ab.muro_coraza_cargas
+					cor.sumar_autor(pm, ab, ab.extras_de_estado(StatusEffects.Id.CORAZA_ALZADA))
 			# EN EL MAPA te pones a su lado, de donde le viene el enemigo.
 			if en_mapa:
 				_pantalla.turno_mapa.pedir_ponerse_delante(_pantalla._player, a_cubrir)
@@ -1979,8 +2136,9 @@ static func forma_alargada(f, p: Combatant):
 # LO QUE LA HABILIDAD 'ab' DE 'p' LE HARIA A 'v' si fuera su objetivo (06/11, el Filo de aire): sus golpes contra UNO,
 # con el plan de manos y de escudo, cada uno con su esquiva y su critico, x dano_mult, el multiplicador del golpe, la
 # municion y el Daño de habilidades (lo mismo que _resolver_golpe_hab, sin escudos de subditos ni efectos). Sin habilidad
-# (el basico), un golpe de arma. -1 si los esquiva todos.
-func dano_de_habilidad_contra(p: Combatant, ab: AbilityData, v: Combatant) -> float:
+# (el basico), un golpe de arma. -1 si los esquiva todos. 'sin_esquiva' (01/12): la esquiva ya se ha tirado aparte (el
+# estampado) o no toca.
+func dano_de_habilidad_contra(p: Combatant, ab: AbilityData, v: Combatant, sin_esquiva: bool = false) -> float:
 	if ab == null:
 		var rb: Dictionary = StatsMath.resolve_attack(p, v, _pantalla.enemigo_defiende(v, p))
 		return -1.0 if rb.get("evaded", false) else float(rb["damage"])
@@ -1994,8 +2152,10 @@ func dano_de_habilidad_contra(p: Combatant, ab: AbilityData, v: Combatant) -> fl
 		if not idxs.is_empty():
 			p.set_active_hand(idxs[mini(int(plan[i]["hand"]), idxs.size() - 1)])
 		var atk_ov: float = p.atk_escudo() if ab.golpe_es_de_escudo(i) else -1.0
+		# (01/12) MANO SEGURA tambien aqui: sin esto, el Choque en cadena / Aplastado / Filo de aire de una habilidad que no
+		# falla se podian esquivar (la prueba de la Embestida fallaba 1 de cada 5).
 		var r: Dictionary = StatsMath.resolve_attack(p, v, _pantalla.enemigo_defiende(v, p), atk_ov, ab.crit_extra,
-			ab.penetracion_extra)
+			ab.penetracion_extra, not ab.infalible and not sin_esquiva)
 		if r.get("evaded", false):
 			continue
 		alguno = true

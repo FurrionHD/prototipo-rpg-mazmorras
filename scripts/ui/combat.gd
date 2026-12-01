@@ -1129,6 +1129,16 @@ func _mult_pasivas(atacante: Combatant, defensor: Combatant) -> float:
 			if a["c"] != atacante:
 				mejor_ap = maxf(mejor_ap, float((a["ex"] as Dictionary).get("abre_paso", 0.0)))
 		m *= 1.0 + mejor_ap
+	# (30/11) ENTRE TU Y YO (Provocacion, Duelo): quien le reto le pega mas.
+	var rt = defensor.get_status(StatusEffects.Id.RETADO)
+	if rt != null and rt.autor == atacante:
+		m *= 1.0 + float(rt.extra("duelo_entre"))
+	# (30/11) LOS DOS A UNA (Escolta): el escolta y el escoltado, al recien golpeado, hasta el turno del escolta.
+	if defensor.has_meta(&"dos_a_una"):
+		var dau: Array = defensor.get_meta(&"dos_a_una")
+		if dau.size() == 4 and (dau[0] == atacante or dau[1] == atacante) and is_instance_valid(dau[0]) \
+				and (dau[0] as Combatant).turnos_propios == int(dau[3]):
+			m *= 1.0 + float(dau[2])
 	if defensor.has_meta(&"ahora") and defensor.has_status(StatusEffects.Id.ATURDIDO):
 		var ah: Array = defensor.get_meta(&"ahora")
 		if ah.size() == 2 and ah[0] != atacante:
@@ -2261,7 +2271,11 @@ func _begin_player_turn() -> void:
 		_player_defending = true
 	_player.escudo_contra_extra = 0.0
 	_player.bloqueo_extra = 0.0   # (27/11) Pared / Guardia solida: hasta su turno
-	_player.salir_de_guardia() # la postura de contraataque tambien dura hasta tu proxima accion
+	_player.fac_al_empezar_turno()   # (30/11) lo del boton Defender (sus facultades) dura hasta aqui
+	var carne_t = _player.get_status(StatusEffects.Id.GUARDIA_CARNE)   # (30/11) CARNE VIVA
+	if carne_t != null and float(carne_t.extra("carne_viva")) > 0.0:
+		_player.heal(float(carne_t.extra("carne_viva")) * _player.max_hp)
+	_player.salir_de_guardia(true) # la postura de contraataque tambien dura hasta tu proxima accion (o mas: Postura larga)
 	_player.tick_cooldowns()   # habilidades (KAN-57): baja 1 turno los cooldowns activos
 	# Provocacion (escudo): dura N turnos SUYOS. Baja 1 al empezar su turno (entre medias, los
 	# enemigos ya la han "sentido" al elegir objetivo). Al llegar a 0 deja de atraer golpes.
@@ -2281,6 +2295,13 @@ func _begin_player_turn() -> void:
 	# del que actua (con grupo, ese flag es del que le toca, no del que encaja el golpe).
 	if _player.proteger_turnos > 0:
 		_defendiendo[_player] = true
+		# (30/11, Muro) ESCUDO ALTO: su capa, mientras cubre (el bloqueo_extra se acaba cada turno)
+		if _player.muro_capa > 0.0:
+			_player.bloqueo_extra = StatsMath.capa(_player.bloqueo_extra, _player.muro_capa)
+		# REHACER LA CORAZA: una carga por turno suyo
+		var cor = _player.get_status(StatusEffects.Id.CORAZA_ALZADA)
+		if cor != null and int(cor.extra("muro_rehace", 0)) > cor.usos:
+			cor.usos += 1
 	# (10/11, tanda 4) PROVOCADO por tu personaje florecido: el objetivo marcado es el (que se vea a quien vas fijado).
 	var prov_t: Combatant = objetivos.provocador_mio(_player)
 	if prov_t != null and _enemies.find(prov_t) != _target_idx:
@@ -2290,6 +2311,10 @@ func _begin_player_turn() -> void:
 	enemigos.costra_vuelve(_player)
 	# Estados alterados (KAN-58): tick al inicio del turno (DoT, expira, aturdido).
 	var ev: Dictionary = _player.tick_statuses()
+	if _player.filas_pendiente:   # (30/11) FILAS CERRADAS (Cobertura)
+		_player.filas_pendiente = false
+		_poner_en_defensa(_player)
+		_log_extra("%s cierra filas: en guardia hasta su siguiente turno." % _player.nombre)
 	# (24/11) RECARGA EN LAS SOMBRAS (Desaparecer): oculto, cada turno repone un % de la energia maxima.
 	if _player.sigilo("energia") > 0.0:
 		_player.regen_energy(_player.sigilo("energia") * _player.max_energy)
@@ -3070,14 +3095,47 @@ func _accion_defender() -> void:
 		return
 	_player.spend_energy(DEFEND_ENERGY_COST)   # Defender consume energia (KAN-57)
 	_poner_en_defensa(_player)
+	var fac_txt: String = _facultades_al_defender(_player)
 	if tactico:
 		if _fx != null:
 			_fx.arrancar_cola()
 		espejo._soltar_impactos_red()
-	_set_log("%s se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️" % _player.nombre)
+	_set_log("%s se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️" % _player.nombre + fac_txt)
 	_update_hp()
 	_fin_de_eleccion()
 	_state = State.ADVANCING
+
+
+# (30/11) LAS FACULTADES DEL BOTON DEFENDER (arbol del basico del escudo) al ponerte en guardia con el boton: las que hacen
+# algo YA (Recobrar, Firme, Coraza por cargas, preparar Cargas que anulan, Cubrir al de al lado). Las que saltan al parar un
+# golpe van en CombatEnemigos.al_parar. Devuelve lo que añadir al registro.
+func _facultades_al_defender(c: Combatant) -> String:
+	c.defiende_boton = true
+	if c.fac_escudo.is_empty():
+		return ""
+	var txt: String = ""
+	var rec: float = c.fac_e("recobrar")
+	if rec > 0.0:
+		c.regen_energy(rec * c.max_energy)
+		txt += "  Recobra el aliento (+%d de energía)." % roundi(rec * c.max_energy)
+	c.fac_resist_def = c.fac_e("firme")
+	if c.fac_e("coraza_cargas") > 0.0:
+		c.fac_coraza_cargas = int(c.fac_e_param("coraza_cargas", "cargas"))
+	if c.fac_e("cargas_anulan") > 0.0 and c.fac_anula_espera <= 0:
+		c.fac_anula_lista = true
+	var lado: float = c.fac_e("cubrir_lado")
+	if lado > 0.0:
+		for al in _aliados_vivos():
+			if al == c:
+				continue
+			# pegado: en el mapa, a su alcance; en la fila, el de al lado
+			var pegado: bool = turno_mapa.llega(c, al) if tactico else absi(_aliados.find(al) - _aliados.find(c)) == 1
+			if pegado:
+				al.fac_capa_lado = maxf(al.fac_capa_lado, lado)
+				c.fac_cubiertos.append(al)
+		if not c.fac_cubiertos.is_empty():
+			txt += "  Cubre a %s." % ", ".join(c.fac_cubiertos.map(func(x): return (x as Combatant).nombre))
+	return txt
 
 
 # El enemigo VIVO mas rapido: el que decide si te escapas. Null si no queda ninguno.
@@ -3429,6 +3487,8 @@ const DUAL_SEGUIMIENTO_MULT := 0.6
 # Los enemigos a los que un golpe de los tuyos ha hecho daño en la accion que se esta cerrando (lo apunta
 # efectos._fx_golpe). Se vacia al cerrar cada accion.
 var golpeados_en_la_accion: Array = []
+# (30/11, Escolta) la accion que se esta cerrando era una HABILIDAD (Doble entrada); la pone la habilidad, se baja al cerrar.
+var _tras_habilidad: bool = false
 
 func _disparar_seguimientos(obj: Combatant) -> void:
 	if _en_seguimiento or obj == null or not obj.is_alive():
@@ -3463,7 +3523,12 @@ func _disparar_seguimientos(obj: Combatant) -> void:
 		for e in esc.statuses:
 			# LA ESCOLTA va enganchada a UNO (Combatant.escoltando_a): detras de los demas no entra.
 			if e.id() == StatusEffects.Id.ESCOLTA and (esc.escoltando_a == null or esc.escoltando_a == quien_actuaba):
-				pct = maxf(pct, float(e.d.get("seguimiento_pct", 0.0)))
+				# (30/11) ENTRADA FUERTE y REMATAR JUNTOS (su arbol)
+				var pct_e: float = float(e.extra("esc_pct", 0.0))
+				pct_e = pct_e if pct_e > 0.0 else float(e.d.get("seguimiento_pct", 0.0))
+				if float(e.extra("esc_remate")) > 0.0 and obj.statuses.any(func(x): return bool(x.d.get("debuff", false))):
+					pct_e *= 1.0 + float(e.extra("esc_remate"))
+				pct = maxf(pct, pct_e)
 				inst = e
 		if oport != null:
 			inst = oport
@@ -3473,9 +3538,17 @@ func _disparar_seguimientos(obj: Combatant) -> void:
 		# SU FILA EN EL REGISTRO (07/11): lo que haga el que entra detras no va en la fila del que actuaba.
 		var reg_antes: Array = registro.abrir_aparte(esc)
 		_disparar_un_seguimiento(esc, obj, pct, inst, oport, quien_actuaba)
+		# (30/11) DOBLE ENTRADA (Escolta): detras de una habilidad, otra vez (otra carga)
+		if oport == null and inst != null and bool(inst.extra("esc_doble", false)) and _tras_habilidad and obj.is_alive() \
+				and esc.has_status(StatusEffects.Id.ESCOLTA):
+			_disparar_un_seguimiento(esc, obj, pct, inst, oport, quien_actuaba)
+		# (30/11) LOS DOS A UNA (Escolta): los dos le pegan mas al recien golpeado, hasta el turno del escolta
+		if oport == null and inst != null and float(inst.extra("esc_dos")) > 0.0 and obj.is_alive():
+			obj.set_meta(&"dos_a_una", [esc, quien_actuaba, float(inst.extra("esc_dos")), esc.turnos_propios])
 		registro.volver_a(reg_antes)
 	_player = quien_actuaba
 	_en_seguimiento = false
+	_tras_habilidad = false
 	_update_hp()
 
 
@@ -3609,6 +3682,7 @@ func _tras_accion_jugador_varios(objs: Array) -> void:
 		if o is Combatant and golpeados_en_la_accion.has(o):
 			_disparar_seguimientos(o)
 			break
+	_tras_habilidad = false   # (30/11) Doble entrada: es de esta accion
 	# (25/11) AL ACECHO (Paciencia de En guardia): se gasta con la accion que golpea.
 	if _player != null and not golpeados_en_la_accion.is_empty() and _player.has_status(StatusEffects.Id.AL_ACECHO):
 		_player.quitar_estado(StatusEffects.Id.AL_ACECHO)
@@ -4017,6 +4091,10 @@ func _aplicar_aturdir(objetivo: Combatant, es_crit: bool, arrastre: float = 0.0)
 	if es_crit:
 		objetivo.apply_status(StatusEffects.Id.ATURDIDO)
 		return "  %s queda Aturdido y pierde su próximo turno. 💫" % _etq(objetivo)
+	# (30/11) PLANTADO (escudo grande, boton Defender): defendiendo, no hay quien le retrase.
+	if (objetivo.defiende_boton and objetivo.fac_e("plantado") > 0.0 and randf() < objetivo.fac_e("plantado")) \
+			or objetivo.carne_plantado() or objetivo.plantado_por_muro():
+		return "  %s se queda plantado: no le mueven de su sitio en la barra." % _etq(objetivo)
 	objetivo.frenar_carga()   # retrasada: una carga menos (la arañas mutantes; aturdida ya va por apply_status)
 	var f: float = randf_range(ATB_STUN_MIN, ATB_STUN_MAX) * (1.0 + arrastre)
 	# Sin recorte a 0: si la barra ya estaba baja, el retraso debe notarse igual

@@ -39,6 +39,16 @@ const ORO_NIVEL_MULT := 2.5
 
 # Claves de la lista de facultades por arma (WeaponData.Tipo); los escudos y la varita llevan solo su linea.
 const T := WeaponData.Tipo
+# (30/11) LOS ESCUDOS en el arbol del basico: tipo = ESCUDO_TIPO + ShieldData.Tamano (fuera del rango de WeaponData.Tipo).
+const ESCUDO_TIPO := 100
+
+
+static func tipo_escudo(tamano: int) -> int:
+	return ESCUDO_TIPO + tamano
+
+
+static func es_escudo(tipo: int) -> bool:
+	return tipo >= ESCUDO_TIPO and tipo < ESCUDO_TIPO + 3
 
 # UNA FACULTAD: id, nombre, 'excl' (true = de las dos del primer punto), 'v' sus 5 valores por rango, 'enf' turnos de
 # enfriamiento (0 = sin), 'p' parametros fijos, 'pide' lo que hace falta llevar ("escudo", "dual") y 'txt' la frase
@@ -151,6 +161,42 @@ const FACULTADES := {
 			"txt": "El básico tiene un {v} de probabilidad de retrasar al objetivo en la barra."},
 		{"id": "matagigantes", "nombre": "Matagigantes", "v": [0.15, 0.20, 0.25, 0.30, 0.35], "enf": 0,
 			"txt": "El básico hace un {v} más de daño a jefes, mutantes y enemigos grandes."},
+	],
+	# (30/11) LOS ESCUDOS: el BOTON DEFENDER es su basico (idea del jefe). Claves ESCUDO_TIPO + tamaño. Sin pisos 4 y 8:
+	# cada nivel es directamente su nodo (su paso de la linea, ESCUDO_POR_NIVEL, y un punto de facultad). Lo que es
+	# bloqueo va como CAPA (StatsMath.capa). Numeros del jefe (ideas-armas-que-faltan, 30/11 noche).
+	ESCUDO_TIPO: [   # PEQUEÑO = el BROQUEL
+		{"id": "parada_respuesta", "nombre": "Parada y respuesta", "excl": true, "v": [0.10, 0.15, 0.20, 0.25, 0.30],
+			"enf": 0, "p": {"cargas": 3},
+			"txt": "Cada golpe que paras defendiendo carga tu siguiente ataque con un {v} más de daño, hasta {p.cargas} veces."},
+		{"id": "desviar", "nombre": "Desviar", "excl": true, "v": [0.20, 0.30, 0.40, 0.50, 0.60], "enf": 0,
+			"txt": "Defendiendo, cada golpe que paras manda un {v} de su daño a otro enemigo pegado a ti."},
+		{"id": "golpe_umbo", "nombre": "Golpe del umbo", "v": [0.15, 0.20, 0.25, 0.30, 0.35], "enf": 0, "p": {"retraso": 0.15},
+			"txt": "Al parar un golpe defendiendo, un {v} de probabilidad de retrasar al atacante un {p.retraso} en la barra."},
+		{"id": "atar_hoja", "nombre": "Atar la hoja", "v": [0.15, 0.20, 0.25, 0.30, 0.35], "enf": 0, "p": {"menos": 0.20},
+			"txt": "Al parar un golpe defendiendo, un {v} de probabilidad de dejar al atacante con Hoja trabada: un {p.menos} menos de ataque 1 turno."},
+	],
+	ESCUDO_TIPO + 1: [   # NORMAL
+		{"id": "cargas_anulan", "nombre": "Cargas que anulan", "excl": true, "v": [0.30, 0.40, 0.50, 0.60, 0.70], "enf": 0,
+			"p": {"espera": 3},
+			"txt": "Defendiendo, el primer golpe que te llega se encuentra una capa más que para un {v}. Vuelve a estar lista en {p.espera} turnos."},
+		{"id": "cubrir_lado", "nombre": "Cubrir al de al lado", "excl": true, "v": [0.20, 0.25, 0.30, 0.35, 0.40], "enf": 0,
+			"txt": "Defendiendo, el compañero pegado a ti para con una capa de bloqueo del {v}."},
+		{"id": "firme", "nombre": "Firme", "v": [0.05, 0.10, 0.15, 0.20, 0.25], "enf": 0,
+			"txt": "Defendiendo, un {v} más de resistencia a estados."},
+		{"id": "recobrar", "nombre": "Recobrar", "v": [0.03, 0.04, 0.05, 0.06, 0.07], "enf": 0,
+			"txt": "Al defender recuperas un {v} de tu energía máxima."},
+	],
+	ESCUDO_TIPO + 2: [   # GRANDE
+		{"id": "coraza_cargas", "nombre": "Coraza por cargas", "excl": true, "v": [0.08, 0.10, 0.12, 0.14, 0.16], "enf": 0,
+			"p": {"cargas": 2},
+			"txt": "Al defender ganas {p.cargas} cargas de coraza: cada golpe que te llega gasta una y te hace un {v} menos."},
+		{"id": "castigo", "nombre": "Castigo", "excl": true, "v": [0.20, 0.30, 0.40, 0.50, 0.60], "enf": 0,
+			"txt": "Defendiendo, quien te pega se come un {v} de tu defensa (una vez por enemigo y turno)."},
+		{"id": "plantado", "nombre": "Plantado", "v": [0.40, 0.55, 0.70, 0.85, 1.00], "enf": 0,
+			"txt": "Defendiendo, un {v} de probabilidad de que no te empujen ni te retrasen la barra."},
+		{"id": "atraer", "nombre": "Atraer", "v": [0.15, 0.20, 0.25, 0.30, 0.35], "enf": 0,
+			"txt": "Defendiendo, los enemigos te eligen un {v} más a menudo."},
 	],
 	T.BASTON: [
 		{"id": "eco_arcano", "nombre": "Eco arcano", "excl": true, "v": [0.05, 0.075, 0.10, 0.125, 0.15], "enf": 2,
@@ -323,13 +369,13 @@ static func motivo_no_nodo(tipo: int, datos: Dictionary, col: int, id: String, n
 		return "no existe"
 	var pasos: int = int(datos.get("pasos", 0))
 	var paso_12: int = col * 3 + 2
-	if pasos < paso_12:
+	if pasos < paso_12 and not es_escudo(tipo):   # (30/11) los escudos no tienen pisos 4 y 8
 		return "antes, los pisos 4 y 8 de este nivel"
 	return motivo_no_paso(paso_12, nivel, piso_max, oro)
 
 
 # Lo que queda al coger 'id' en la siguiente columna (sin cobrar: eso lo hace Game).
-static func con_nodo(datos: Dictionary, id: String) -> Dictionary:
+static func con_nodo(datos: Dictionary, id: String, escudo: bool = false) -> Dictionary:
 	var d: Dictionary = datos.duplicate(true)
 	var elec: Array = d.get("elec", [])
 	elec.append(id)
@@ -337,7 +383,8 @@ static func con_nodo(datos: Dictionary, id: String) -> Dictionary:
 	var fac: Dictionary = d.get("fac", {})
 	fac[id] = mini(int(fac.get(id, 0)) + 1, RANGO_MAX)
 	d["fac"] = fac
-	d["pasos"] = int(d.get("pasos", 0)) + 1
+	# (30/11) en los escudos cada nodo ES el nivel entero (no hay pisos 4 y 8): 3 pasos por nodo, para que puntos() cuadre.
+	d["pasos"] = int(d.get("pasos", 0)) + 1 if not escudo else elec.size() * 3
 	return d
 
 

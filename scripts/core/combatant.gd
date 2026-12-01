@@ -8,6 +8,7 @@
 
 extends RefCounted
 class_name Combatant
+const BasicoArbol = preload("res://scripts/core/basico_arbol.gd")
 
 var nombre: String = ""
 var level: int = 1
@@ -148,6 +149,130 @@ func arbol_mano() -> Dictionary:
 func fac(id: String) -> float:
 	return float((arbol_mano().get("fac", {}) as Dictionary).get(id, 0.0))
 
+# (30/11) LAS FACULTADES DEL BOTON DEFENDER (arbol del basico del escudo): id -> valor a su rango (0 = no la tiene). Son
+# del loadout, no de la mano. fac_escudo_tipo = BasicoArbol.tipo_escudo(tamaño), -1 sin escudo (para sus parametros).
+var fac_escudo: Dictionary = {}
+var fac_escudo_tipo: int = -1
+
+func fac_e(id: String) -> float:
+	return float(fac_escudo.get(id, 0.0))
+
+var fac_escudo_rangos: Dictionary = {}
+# La capa de los nodos de escudo para el escudo que lleva (0 sin escudo): ShieldData.CAPA_NODO por su tamaño.
+func capa_escudo_nodo() -> float:
+	if fac_escudo_tipo < 0:
+		return 0.0
+	return float(ShieldData.CAPA_NODO[clampi(fac_escudo_tipo - BasicoArbol.ESCUDO_TIPO, 0, 2)])
+
+# Lo que dejan puesto en la pelea (30/11). 'defiende_boton': has DEFENDIDO con el boton (las facultades son de ese boton, no
+# de cualquier guardia); dura hasta tu turno (CombatPantalla lo limpia al empezarlo, fac_al_empezar_turno).
+var defiende_boton: bool = false
+var fac_coraza_cargas: int = 0        # grande, Coraza por cargas: golpes que aun te recortan
+var fac_anula_lista: bool = false     # normal, Cargas que anulan: la capa extra espera al primer golpe
+var fac_anula_espera: int = 0         # y los turnos tuyos que faltan para volver a tenerla
+var fac_capa_lado: float = 0.0        # normal, Cubrir al de al lado: la capa que TE pone un compañero que defiende
+var fac_cubiertos: Array = []         # (el que defiende) a quien le ha puesto esa capa
+var fac_castigados: Dictionary = {}   # grande, Castigo: instance_id del enemigo -> ya castigado este turno
+var fac_resist_def: float = 0.0       # normal, Firme: resistencia a estados mientras defiendes
+# (30/11, Golpe de escudo) GUARDIA QUE RECUPERA: energia por golpe parado en esa guardia, y las veces que quedan.
+var guardia_recupera: float = 0.0
+var guardia_recupera_quedan: int = 0
+# (30/11, Postura de rodela) lo de su arbol, copiado al ponerse en la postura (ver CombatHabilidades.poner_guardia).
+var guardia_contra_aturde: float = 0.0
+var guardia_contra_retrasa: float = 0.0
+var guardia_baila: float = 0.0
+var guardia_aparta: float = 0.0
+var guardia_lee: float = 0.0
+var guardia_barata: float = 0.0      # energia que devuelve si nadie la toca
+var guardia_tocada: bool = false
+var guardia_mas: int = 0             # acciones tuyas de mas que aguanta (Postura larga)
+# LEER EL GOLPE: critico de mas TU SIGUIENTE TURNO (se pone al esquivar/parar; vale el turno que viene y se va).
+var crit_siguiente: float = 0.0
+var crit_siguiente_vivo: bool = false
+# (30/11) FILAS CERRADAS: se le acabo el Al abrigo de la Cobertura con ese nodo: la pelea le pone en guardia.
+var filas_pendiente: bool = false
+# (30/11, Muro) lo de su arbol mientras cubres: el segundo cubierto, la capa que se queda, Relevo, Inamovible, No cae.
+var protegiendo_b: Combatant = null
+var muro_capa: float = 0.0
+var muro_relevo: bool = false
+var muro_inamovible: bool = false
+var muro_no_cae: bool = false
+var muro_no_cae_usado: bool = false
+
+# (30/11, Provocacion) lo de su arbol mientras provocas (provocar_turnos > 0).
+var prov_castigo: float = 0.0
+var prov_ira: float = 0.0
+var prov_espinas: float = 0.0
+var prov_escapa: float = 0.0
+var prov_peso: float = 0.0
+var prov_castigados: Dictionary = {}
+
+func plantado_por_muro() -> bool:
+	return muro_inamovible and proteger_turnos > 0
+
+# (30/11) PLANTADO EN CARNE (Guardia de carne): ni empujones ni retrasos.
+func carne_plantado() -> bool:
+	var g = get_status(StatusEffects.Id.GUARDIA_CARNE)
+	return g != null and bool(g.extra("carne_plantado", false))
+
+# LA CAPA DE LAS FACULTADES contra un golpe que te llega (StatsMath, defendiendo o no): x lo que dejan pasar. Gasta lo que se
+# gasta (la carga de anular, una de coraza). 'defendiendo' = el golpe se resuelve con tu guardia arriba.
+func fac_capas_golpe(defendiendo: bool) -> float:
+	var f: float = 1.0 - clampf(fac_capa_lado, 0.0, 1.0)
+	# (30/11) AL ABRIGO (Cobertura): las cargas; cada golpe gasta una con su capa (Carga que anima, Ultima carga)
+	var ab_g = get_status(StatusEffects.Id.AL_ABRIGO)
+	if ab_g != null and int(ab_g.extra("abrigo_cargas", 0)) > 0:
+		var n_c: int = int(ab_g.extra("abrigo_cargas", 0)) - 1
+		ab_g.extras["abrigo_cargas"] = n_c
+		f *= 1.0 - clampf(float(ab_g.extra("abrigo_capa", 0.0)), 0.0, 1.0)
+		if float(ab_g.extra("abrigo_anima")) > 0.0:
+			regen_energy(float(ab_g.extra("abrigo_anima")) * max_energy)
+		if n_c <= 0 and float(ab_g.extra("abrigo_ultima")) > 0.0:
+			heal(float(ab_g.extra("abrigo_ultima")) * max_hp)
+	# (30/11) CARNE DE GUARDIA: defendiendo (con cualquier guardia) con la Guardia de carne puesta, la capa de su escudo.
+	if defendiendo:
+		var g = get_status(StatusEffects.Id.GUARDIA_CARNE)
+		if g != null and bool(g.extra("carne_capa", false)):
+			f *= 1.0 - capa_escudo_nodo()
+	if not (defendiendo and defiende_boton):
+		return f
+	if fac_anula_lista:
+		fac_anula_lista = false
+		fac_anula_espera = int(fac_e_param("cargas_anulan", "espera"))
+		f *= 1.0 - fac_e("cargas_anulan")
+	if fac_coraza_cargas > 0:
+		fac_coraza_cargas -= 1
+		f *= 1.0 - fac_e("coraza_cargas")
+	return f
+
+# Al empezar tu turno: lo del boton Defender se acaba (la espera de anular baja 1).
+func fac_al_empezar_turno() -> void:
+	if fac_anula_espera > 0:
+		fac_anula_espera -= 1
+	defiende_boton = false
+	if crit_siguiente_vivo:   # (Leer el golpe) ya ha tenido su turno
+		crit_siguiente = 0.0
+		crit_siguiente_vivo = false
+	elif crit_siguiente > 0.0:
+		crit_siguiente_vivo = true
+	guardia_recupera = 0.0
+	guardia_recupera_quedan = 0
+	fac_coraza_cargas = 0
+	fac_anula_lista = false
+	fac_resist_def = 0.0
+	fac_castigados.clear()
+	prov_castigados.clear()
+	for al in fac_cubiertos:
+		if is_instance_valid(al):
+			(al as Combatant).fac_capa_lado = 0.0
+	fac_cubiertos.clear()
+
+# Un parametro fijo (o por rango) de una facultad del escudo: BasicoArbol.param con su rango.
+func fac_e_param(id: String, clave: String) -> float:
+	if fac_escudo_tipo < 0:
+		return 0.0
+	return BasicoArbol.param(fac_escudo_tipo, fac_escudo_rangos, id, clave)
+
 func fac_rangos() -> Dictionary:
 	return arbol_mano().get("rangos", {})
 
@@ -218,7 +343,7 @@ var velocidad_mult: float = 1.0  # multiplica la velocidad de combate (turnos)
 # comparten los combatientes de un mismo jugador, y en multi cada humano trae la suya (no la del
 # anfitrion). La aplica el bucle de ATB de combat.gd. Ver Game.overload_speed_factor().
 var overload_factor: float = 1.0
-var defend_block: float = 0.3    # reduccion al Defender (base sin secundaria)
+var defend_block: float = 0.2    # reduccion al Defender (base sin secundaria; capas: StatsMath.capa)
 var evasion_penal: float = 0.0   # baja la esquiva propia (escudos)
 # DEFENSA extra que solo cuenta el turno que eliges DEFENDER: la del escudo. No es armadura (esa
 # va en extra_defense y protege siempre): un escudo solo para lo que le pones delante. Es lo que
@@ -246,7 +371,7 @@ var descuento_hab: float = 0.0
 # (27/11, espada larga) INERCIA (Corte en cruz): tu siguiente ataque (basico o habilidad) hace este % de mas; se gasta al usarlo.
 var extra_siguiente: float = 0.0
 # (27/11) PARED (Tajo desarmante) y GUARDIA SOLIDA (Guardia rota): bloqueo de mas hasta su siguiente turno (lo quita el
-# empezar su turno, CombatPantalla). Se suma al defend_block en StatsMath.
+# empezar su turno, CombatPantalla). (30/11) Va como CAPAS encima del defend_block: sumar con StatsMath.capa.
 var bloqueo_extra: float = 0.0
 # (27/11) LECCION MARCIAL (Estocada marcial): tu siguiente uso de ESA habilidad (ruta de su ficha -> % de mas) pega mas.
 var extra_proxima_hab: Dictionary = {}
@@ -1435,7 +1560,22 @@ func _guardia_spd() -> float: return guardia_spd_mult if en_guardia else 1.0
 
 # Sale de la postura de guardia y resetea sus numeros (lo llama el combate al empezar tu
 # turno: la postura dura "hasta tu proxima accion", como el Defender).
-func salir_de_guardia() -> void:
+func salir_de_guardia(al_empezar_turno: bool = false) -> void:
+	# (30/11) POSTURA LARGA: al empezar tu turno, aguanta las acciones de mas que le queden.
+	if al_empezar_turno and en_guardia and guardia_mas > 0:
+		guardia_mas -= 1
+		return
+	# (30/11) POSTURA BARATA: si nadie la ha tocado, devuelve su parte de energia.
+	if al_empezar_turno and en_guardia and guardia_barata > 0.0 and not guardia_tocada:
+		regen_energy(guardia_barata)
+	guardia_contra_aturde = 0.0
+	guardia_contra_retrasa = 0.0
+	guardia_baila = 0.0
+	guardia_aparta = 0.0
+	guardia_lee = 0.0
+	guardia_barata = 0.0
+	guardia_tocada = false
+	guardia_mas = 0
 	# (25/11) GUARDIA QUE NO CAE: al salir, la mitad de su capa un turno mas (el estado Esquivo).
 	if en_guardia and guardia_no_cae and guardia_capa > 0.0:
 		apply_status(StatusEffects.Id.ESQUIVO, 1, -1.0, 1, false, -1, 0.0, guardia_capa * 0.5)
@@ -2110,16 +2250,29 @@ func _al_poner_status(inst) -> void:
 
 func _al_quitar_status(inst) -> void:
 	var id_est: int = inst.id()
+	# (30/11) FILAS CERRADAS (Cobertura): al acabarse el Al abrigo, en guardia hasta su siguiente turno (lo pone la pelea).
+	if id_est == StatusEffects.Id.AL_ABRIGO and bool(inst.extra("abrigo_filas", false)):
+		filas_pendiente = true
 	if id_est == StatusEffects.Id.CONGELADO:
 		_deshielo_pendiente = true   # se pone en _tras_quitar, cuando la lista ya esta escrita (si no, se la comeria)
 	if not _hp_escalado_por.has(id_est):
 		return
 	var m: float = float(_hp_escalado_por[id_est])
 	_hp_escalado_por.erase(id_est)
+	# (30/11) LO QUE QUEDA (Guardia de carne): un % de la vida de mas no se va.
+	var de_mas: float = current_hp - current_hp / m
 	max_hp = maxf(1.0, max_hp / m)
 	# Suelo de 1 HP: al dividir, un moribundo con 1.5 de vida se quedaria en 0 y MORIRIA al
 	# expirarle el buff, que seria una forma absurda de palmar.
 	current_hp = clampf(current_hp / m, 1.0, max_hp)
+	if id_est == StatusEffects.Id.GUARDIA_CARNE:
+		var queda: float = float(inst.extra("carne_queda"))
+		if queda > 0.0 and de_mas > 0.0:
+			current_hp = minf(max_hp, current_hp + de_mas * queda)
+		# FURIA CONTENIDA: tu siguiente ataque, por cada golpe encajado
+		var furia: float = float(inst.extra("carne_furia"))
+		if furia > 0.0:
+			extra_siguiente = maxf(extra_siguiente, minf(furia * float(inst.extra("carne_golpes")), AbilityData.CARNE_FURIA_TOPE))
 
 # {id de estado -> factor que le aplico a la vida}. Hace falta guardarlo para poder deshacerlo
 # exactamente igual aunque el catalogo cambie a media partida.
@@ -2433,7 +2586,11 @@ func quitar_estado(id: int) -> bool:
 	var fuera: bool = false
 	for i in range(statuses.size() - 1, -1, -1):
 		if statuses[i].id() == id:
+			# (30/11) deshace lo que tocara, como al caducar (la vida de la Guardia de carne se quedaba doble; su arbol: Lo
+			# que queda, Furia contenida)
+			var inst = statuses[i]
 			statuses.remove_at(i)
+			_al_quitar_status(inst)
 			fuera = true
 	if fuera and id == StatusEffects.Id.CONGELADO:
 		_deshielo_pendiente = true
@@ -2613,7 +2770,7 @@ func _flat_sin_repetir_brasas(clave: String) -> float:
 # ha sido la afinidad la que te ha librado (y cobrarle una carga solo entonces): es el mismo servicio
 # que daba stun_taken_mult(false).
 func resist_estados(id: int = -1, con_afinidad: bool = true) -> float:
-	var r: float = status_resist + status_resist_flat()
+	var r: float = status_resist + status_resist_flat() + fac_resist_def   # (30/11) + Firme (defendiendo)
 	if id >= 0 and StatusEffects.es_control(id):
 		r += _resist_control_extra(con_afinidad)
 	# Y lo que este bicho tenga DICHO sobre ESE estado en concreto (al trent el fuego le prende mas

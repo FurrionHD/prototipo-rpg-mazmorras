@@ -415,6 +415,45 @@ func _stat_base_del_estado(clave: String) -> float:
 func extras_de_estado(id_estado: int) -> Dictionary:
 	var out: Dictionary = {}
 	match id_estado:
+		StatusEffects.Id.RETADO:   # (30/11) el Duelo de la Provocacion
+			if duelo_entre > 0.0:
+				out["duelo_entre"] = duelo_entre
+			if duelo_mirada > 0.0:
+				out["m_atk_mult"] = 1.0 - duelo_mirada
+		StatusEffects.Id.CORAZA_ALZADA:   # (30/11) el Muro
+			out["muro_v"] = muro_coraza_v
+			if muro_pinchos > 0.0:
+				out["muro_pinchos"] = muro_pinchos
+			if muro_rehace:
+				out["muro_rehace"] = muro_coraza_cargas
+		StatusEffects.Id.ESCOLTA:   # (30/11) su arbol
+			for k in ["esc_pct", "esc_recibe", "esc_anima", "esc_remate", "esc_dos"]:
+				if float(get(k)) > 0.0:
+					out[k] = float(get(k))
+			for k in ["esc_guardia", "esc_tierra", "esc_doble", "esc_jura"]:
+				if bool(get(k)):
+					out[k] = true
+		StatusEffects.Id.AL_ABRIGO:   # (30/11) la Cobertura
+			if abrigo_cargas > 0:
+				out["abrigo_cargas"] = abrigo_cargas
+			if abrigo_anima > 0.0:
+				out["abrigo_anima"] = abrigo_anima
+			if abrigo_ultima > 0.0:
+				out["abrigo_ultima"] = abrigo_ultima
+			if abrigo_filas:
+				out["abrigo_filas"] = true
+			if abrigo_def > 0.0:
+				out["m_def_mult"] = abrigo_def
+		StatusEffects.Id.GUARDIA_CARNE:   # (30/11) su arbol, dentro del estado
+			for k in ["carne_cierra", "carne_queda", "carne_devuelve", "carne_sangre", "carne_furia", "carne_viva"]:
+				if float(get(k)) > 0.0:
+					out[k] = float(get(k))
+			if carne_capa:
+				out["carne_capa"] = true
+			if carne_plantado:
+				out["carne_plantado"] = true
+			if carne_aggro > 0.0:
+				out["m_aggro_mult"] = carne_aggro
 		StatusEffects.Id.HUECO_SENALADO:
 			if marca_ojo_critico > 0.0:
 				out["ojo"] = marca_ojo_critico
@@ -913,6 +952,102 @@ const PRESA_TOPE := 0.20
 @export var energia_aliados_si_aturde: float = 0.0
 # GUARDIA SOLIDA (Guardia rota): mientras dure la guardia en la que te deja, este % de bloqueo de mas.
 @export var guardia_bloqueo_extra: float = 0.0
+# --- LOS ESCUDOS (30/11, sus arboles; memoria arboles-escudos) ---
+# GUARDIA SOLIDA / LLEGAR CUBIERTO / ESCUDO ALTO...: la guardia en la que te deja lleva una CAPA de bloqueo de mas, la de
+# tu TAMAÑO de escudo (ShieldData.CAPA_NODO: 10/15/20 %) por esto (0 = nada).
+@export var guardia_capa_tamano: float = 0.0
+# GUARDIA QUE RECUPERA (Golpe de escudo): en esa guardia, cada golpe que paras te devuelve este % de tu energia maxima,
+# hasta GUARDIA_RECUPERA_TOPE veces.
+@export var guardia_recupera: float = 0.0
+const GUARDIA_RECUPERA_TOPE := 3
+# EMBESTIDA (30/11): GANAR LA INICIATIVA = si echa atras al golpeado, tu avanzas este % de tu barra.
+@export var avanza_si_retrasa: float = 0.0
+# CONTRA LA PARED: si el empujon lo estampa (pared, roca u otro enemigo), queda Aturdido con esta probabilidad (0,95 = el
+# techo de siempre). APLASTADO: el estampado se come ademas este % del golpe. CHOQUE EN CADENA: el enemigo contra el que lo
+# estampas se come este % del golpe y tira el aturdido de la habilidad.
+@export var pared_aturde: float = 0.0
+@export var aplastado: float = 0.0
+@export var choque_cadena: float = 0.0
+# GUARDIA DE CARNE (30/11, su arbol): lo que va DENTRO del estado (extras, ver extras_de_estado). CIERRA: cada golpe que
+# encajas te cura este % de tu vida maxima (una vez por enemigo y turno suyo). QUEDA: al acabar conservas este % de la vida
+# de mas. CAPA: si defiendes con ella puesta, la capa de tu escudo (ShieldData.CAPA_NODO). PLANTADO: ni empujones ni
+# retrasos. AGGRO: te eligen x esto. DEVUELVE: quien te pega se come este % de lo que te ha hecho. SANGRE: +% de ataque por
+# golpe encajado (hasta 5). FURIA: al acabar, tu siguiente ataque +% por golpe encajado (hasta +40 %). VIVA: cada turno
+# tuyo te curas este % de tu vida maxima.
+@export var carne_cierra: float = 0.0
+@export var carne_queda: float = 0.0
+@export var carne_capa: bool = false
+@export var carne_plantado: bool = false
+@export var carne_aggro: float = 0.0
+@export var carne_devuelve: float = 0.0
+@export var carne_sangre: float = 0.0
+@export var carne_furia: float = 0.0
+@export var carne_viva: float = 0.0
+const CARNE_SANGRE_TOPE := 5
+# POSTURA DE RODELA (30/11, su arbol). En la contra de la postura: ATURDE (prob) y DESEQUILIBRA (-% de barra). Al esquivar en
+# ella: BAILA (+% de tu barra) y SE APARTA (px del que te atacaba). LEE EL GOLPE: tras esquivar o parar, +% de critico tu
+# siguiente turno. BARATA: si nadie te ha tocado, al acabar te devuelve este % de su coste. LARGA: dura N acciones tuyas mas.
+@export var guardia_contra_aturde: float = 0.0
+@export var guardia_contra_retrasa: float = 0.0
+@export var guardia_baila: float = 0.0
+@export var guardia_aparta: float = 0.0
+@export var guardia_lee: float = 0.0
+@export var postura_barata: float = 0.0
+@export var postura_larga: int = 0
+# COBERTURA (30/11, su arbol; el estado AL ABRIGO). CARGAS: cada cubierto tantas; cada golpe que le llega gasta una y se
+# encuentra la capa de tu escudo. ANIMA: energia por carga gastada. ULTIMA: cura al gastar la ultima. DEF: la defensa del
+# estado (1,25 de serie; Baluarte fuerte). JUNTOS: +% de defensa por compañero dentro (hasta 3). LIMPIA: estados malos a cada
+# cubierto. DETRAS: a ti te eligen x esto mientras dura. FILAS: al acabarse, cada cubierto en guardia hasta su turno.
+@export var abrigo_cargas: int = 0
+@export var abrigo_anima: float = 0.0
+@export var abrigo_ultima: float = 0.0
+@export var abrigo_def: float = 0.0
+@export var abrigo_juntos: float = 0.0
+@export var abrigo_limpia: int = 0
+@export var abrigo_detras: float = 0.0
+@export var abrigo_filas: bool = false
+const ABRIGO_JUNTOS_TOPE := 3
+# ESCOLTA (30/11, su arbol; dentro del estado ESCOLTA). PCT: lo que pega cada entrada (0,75 de serie). USOS: entradas (5).
+# RECIBE: % de lo que le hacen al escoltado que encajas tu. GUARDIA: si defiendes, el escoltado para con media capa tuya.
+# ANIMA: energia por golpe encajado por el. TIERRA: bajo el 30 %, el siguiente golpe entero a ti (una vez). REMATE: +% si su
+# ataque deja un estado malo. DOBLE: tras sus habilidades, dos entradas. DOS: los dos +% al recien golpeado, hasta tu turno.
+# JURA: si cae, la Promesa rota.
+@export var esc_pct: float = 0.0
+@export var esc_usos: int = 0
+@export var esc_recibe: float = 0.0
+@export var esc_guardia: bool = false
+@export var esc_anima: float = 0.0
+@export var esc_tierra: bool = false
+@export var esc_remate: float = 0.0
+@export var esc_doble: bool = false
+@export var esc_dos: float = 0.0
+@export var esc_jura: bool = false
+const ESC_TIERRA_VIDA := 0.30
+# MURO (30/11, su arbol). CORAZA: cargas del estado CORAZA ALZADA y el % de cada una; REHACE: +1 por turno tuyo; PINCHOS: %
+# de tu defensa al que gasta una. DOS: cubres a dos. RELEVO: al acabarse o romperse, Baluarte 2 t a los cubiertos. INAMOVIBLE:
+# mientras cubres, ni empujones ni retrasos. NO CAE: mientras cubres, el golpe que te tumbaria te deja a 1 (una vez).
+@export var muro_coraza_cargas: int = 0
+@export var muro_coraza_v: float = 0.0
+@export var muro_rehace: bool = false
+@export var muro_pinchos: float = 0.0
+@export var muro_dos: bool = false
+@export var muro_relevo: bool = false
+@export var muro_inamovible: bool = false
+@export var muro_no_cae: bool = false
+# PROVOCACION (30/11, su arbol). Mientras provocas, a quien te pega: CASTIGO (% de tu defensa, una vez por enemigo y turno),
+# ESPINAS (prob de Debil 2 t), SIN ESCAPATORIA (-% de su barra); y a ti IRA (+% a tu siguiente ataque por golpe, hasta
+# PROV_IRA_TOPE). PESO: lo que inclina (4 de serie). DUELO: a UNO solo, con el estado RETADO (ENTRE: tu le pegas +%; MIRADA:
+# el pega -%).
+@export var prov_castigo: float = 0.0
+@export var prov_ira: float = 0.0
+@export var prov_espinas: float = 0.0
+@export var prov_escapa: float = 0.0
+@export var prov_peso: float = 0.0
+@export var duelo: bool = false
+@export var duelo_entre: float = 0.0
+@export var duelo_mirada: float = 0.0
+const PROV_IRA_TOPE := 0.25
+const CARNE_FURIA_TOPE := 0.40
 # CUBRIR AL DE AL LADO (Guardia rota): mientras dure su guardia, los golpes al compañero pegado a ti los encajas tu.
 @export var cubre_al_lado: bool = false
 # CONTRA EL GRANDE (Media espada): este % mas a jefes, mutantes y enemigos grandes.
@@ -1750,7 +1885,123 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 		"energia_aliados_si_aturde":
 			return ("Si deja a algún enemigo Aturdido, tus compañeros recuperan un %s de su energía máxima." % _pct_entero(energia_aliados_si_aturde)) if energia_aliados_si_aturde > 0.0 else ""
 		"guardia_bloqueo_extra":
-			return ("Mientras dure la guardia en la que te deja, bloqueas un %s más." % _pct_entero(guardia_bloqueo_extra)) if guardia_bloqueo_extra > 0.0 else ""
+			return ("Mientras dure la guardia en la que te deja, una capa de bloqueo más: para un %s de lo que pase." % _pct_entero(guardia_bloqueo_extra)) if guardia_bloqueo_extra > 0.0 else ""
+		"guardia_capa_tamano":
+			return ("Mientras dure la guardia en la que te deja, una capa de bloqueo más, según tu escudo: pequeño %s, normal %s, grande %s de lo que pase." % [
+				_pct_entero(ShieldData.CAPA_NODO[0] * guardia_capa_tamano), _pct_entero(ShieldData.CAPA_NODO[1] * guardia_capa_tamano),
+				_pct_entero(ShieldData.CAPA_NODO[2] * guardia_capa_tamano)]) if guardia_capa_tamano > 0.0 else ""
+		"guardia_recupera":
+			return ("En la guardia en la que te deja, cada golpe que paras te devuelve un %s de tu energía máxima (hasta %d veces)." % [
+				_pct_entero(guardia_recupera), GUARDIA_RECUPERA_TOPE]) if guardia_recupera > 0.0 else ""
+		"avanza_si_retrasa":
+			return ("Si echa atrás en la barra al que golpea, tú avanzas un %s de la tuya." % _pct_entero(avanza_si_retrasa)) if avanza_si_retrasa > 0.0 else ""
+		"pared_aturde":
+			return ("Si el empujón lo estampa contra una pared, una roca u otro enemigo, queda Aturdido (un %s)." % _pct_entero(pared_aturde)) if pared_aturde > 0.0 else ""
+		"aplastado":
+			return ("El que queda estampado se come además un %s del golpe." % _pct_entero(aplastado)) if aplastado > 0.0 else ""
+		"choque_cadena":
+			return ("Si lo estampa contra otro enemigo, ese se come un %s del golpe y puede quedar Aturdido." % _pct_entero(choque_cadena)) if choque_cadena > 0.0 else ""
+		"carne_cierra":
+			return ("Con la Guardia de carne, cada golpe que encajas te cura un %s de tu vida máxima (una vez por enemigo y turno)." % _pct_entero(carne_cierra)) if carne_cierra > 0.0 else ""
+		"carne_queda":
+			return ("Al acabarse, en vez de perder toda la vida de más, conservas un %s de ella." % _pct_entero(carne_queda)) if carne_queda > 0.0 else ""
+		"carne_capa":
+			return "Si defiendes con ella puesta, una capa de bloqueo más, la de tu escudo." if carne_capa else ""
+		"carne_plantado":
+			return "Mientras dura, no te pueden empujar ni retrasar en la barra." if carne_plantado else ""
+		"carne_aggro":
+			return ("Mientras dura, los enemigos te eligen x%s más a menudo." % String.num(carne_aggro, 1).replace(".", ",")) if carne_aggro > 0.0 else ""
+		"carne_devuelve":
+			return ("Mientras dura, quien te pega se come un %s del daño que te ha hecho." % _pct_entero(carne_devuelve)) if carne_devuelve > 0.0 else ""
+		"carne_sangre":
+			return ("Mientras dura, cada golpe que encajas te da un %s más de ataque (hasta %d veces)." % [_pct_entero(carne_sangre), CARNE_SANGRE_TOPE]) if carne_sangre > 0.0 else ""
+		"carne_furia":
+			return ("Al acabarse, tu siguiente ataque hace un %s más por cada golpe que encajaste (hasta un %s)." % [_pct_entero(carne_furia), _pct_entero(CARNE_FURIA_TOPE)]) if carne_furia > 0.0 else ""
+		"carne_viva":
+			return ("Mientras dura, cada turno tuyo te curas un %s de tu vida máxima." % _pct_entero(carne_viva)) if carne_viva > 0.0 else ""
+		"guardia_contra_aturde":
+			return ("La respuesta de la postura puede dejarlo Aturdido (un %s)." % _pct_entero(guardia_contra_aturde)) if guardia_contra_aturde > 0.0 else ""
+		"guardia_contra_retrasa":
+			return ("Cada respuesta de la postura le echa un %s atrás en la barra." % _pct_entero(guardia_contra_retrasa)) if guardia_contra_retrasa > 0.0 else ""
+		"guardia_baila":
+			return ("Cada golpe que esquivas en la postura, avanzas un %s en tu barra." % _pct_entero(guardia_baila)) if guardia_baila > 0.0 else ""
+		"guardia_aparta":
+			return ("Cada golpe que esquivas en la postura, te apartas %d px del que te ataca." % roundi(guardia_aparta)) if guardia_aparta > 0.0 else ""
+		"guardia_lee":
+			return ("Tras esquivar o parar en la postura, tu siguiente turno tienes un %s más de crítico." % _pct_entero(guardia_lee)) if guardia_lee > 0.0 else ""
+		"postura_barata":
+			return ("Si en la postura no te ha tocado nadie, al acabar te devuelve un %s de lo que costó." % _pct_entero(postura_barata)) if postura_barata > 0.0 else ""
+		"postura_larga":
+			return ("La postura aguanta %d acción tuya más." % postura_larga) if postura_larga > 0 else ""
+		"abrigo_cargas":
+			return ("Cada cubierto recibe %d cargas: cada golpe que le llega gasta una y se encuentra una capa de bloqueo más (la de tu escudo)." % abrigo_cargas) if abrigo_cargas > 0 else ""
+		"abrigo_anima":
+			return ("Cada carga que se gasta le devuelve al cubierto un %s de su energía máxima." % _pct_entero(abrigo_anima)) if abrigo_anima > 0.0 else ""
+		"abrigo_ultima":
+			return ("Al gastar su última carga, el cubierto se cura un %s de su vida máxima." % _pct_entero(abrigo_ultima)) if abrigo_ultima > 0.0 else ""
+		"abrigo_def":
+			return ("Defensa de los cubiertos: +%s." % _pct_entero(abrigo_def - 1.0)) if abrigo_def > 0.0 else ""
+		"abrigo_juntos":
+			return ("Los cubiertos ganan un %s más de defensa por cada compañero dentro (hasta %d)." % [_pct_entero(abrigo_juntos), ABRIGO_JUNTOS_TOPE]) if abrigo_juntos > 0.0 else ""
+		"abrigo_limpia":
+			return ("Quita %d estado malo a cada cubierto." % abrigo_limpia) if abrigo_limpia > 0 else ""
+		"abrigo_detras":
+			return ("Mientras dura, a ti te eligen x%s más a menudo." % String.num(abrigo_detras, 1).replace(".", ",")) if abrigo_detras > 0.0 else ""
+		"abrigo_filas":
+			return "Al acabarse, cada cubierto queda en guardia hasta su siguiente turno." if abrigo_filas else ""
+		"esc_pct":
+			return ("Cada entrada detrás pega al %s de un básico." % _pct_entero(esc_pct)) if esc_pct > 0.0 else ""
+		"esc_usos":
+			return ("Entradas: %d." % esc_usos) if esc_usos > 0 else ""
+		"esc_recibe":
+			return ("Encajas un %s de lo que le hacen a quien escoltas." % _pct_entero(esc_recibe)) if esc_recibe > 0.0 else ""
+		"esc_guardia":
+			return "Si defiendes, quien escoltas para con una capa a la mitad de la tuya." if esc_guardia else ""
+		"esc_anima":
+			return ("Cada golpe que encajas por él te devuelve un %s de tu energía máxima." % _pct_entero(esc_anima)) if esc_anima > 0.0 else ""
+		"esc_tierra":
+			return "Si quien escoltas baja del 30 % de su vida, el siguiente golpe que le iba lo encajas tú entero (una vez)." if esc_tierra else ""
+		"esc_remate":
+			return ("Si su ataque deja al enemigo con un estado malo, tu entrada pega un %s más." % _pct_entero(esc_remate)) if esc_remate > 0.0 else ""
+		"esc_doble":
+			return "Detrás de sus habilidades (no de sus básicos) entras dos veces." if esc_doble else ""
+		"esc_dos":
+			return ("Los dos le hacéis un %s más al enemigo recién golpeado, hasta tu turno." % _pct_entero(esc_dos)) if esc_dos > 0.0 else ""
+		"esc_jura":
+			return "Si cae quien escoltas, te queda la Promesa rota: +30 % de ataque 3 turnos." if esc_jura else ""
+		"muro_coraza_cargas", "muro_coraza_v":
+			return ("Al plantarte ganas %d cargas de Coraza alzada: cada golpe que encajas gasta una y te entra un %s menos." % [
+				muro_coraza_cargas, _pct_entero(muro_coraza_v)]) if muro_coraza_cargas > 0 else ""
+		"muro_rehace":
+			return "Cada turno tuyo con el Muro recuperas una carga de coraza (hasta las del principio)." if muro_rehace else ""
+		"muro_pinchos":
+			return ("Cada carga que se gasta, el que te ha pegado se come un %s de tu defensa." % _pct_entero(muro_pinchos)) if muro_pinchos > 0.0 else ""
+		"muro_dos":
+			return "Cubres a dos: al elegido y al compañero más cerca de él." if muro_dos else ""
+		"muro_relevo":
+			return "Cuando el Muro se acaba o se rompe, los que cubrías ganan Baluarte 2 turnos." if muro_relevo else ""
+		"muro_inamovible":
+			return "Mientras cubres, no te pueden empujar ni retrasar en la barra." if muro_inamovible else ""
+		"muro_no_cae":
+			return "Mientras cubres, el primer golpe que te tumbaría te deja a 1 de vida." if muro_no_cae else ""
+		"prov_castigo":
+			return ("Mientras provocas, quien te pega se come un %s de tu defensa (una vez por enemigo y turno)." % _pct_entero(prov_castigo)) if prov_castigo > 0.0 else ""
+		"prov_ira":
+			return ("Mientras provocas, cada golpe que encajas suma un %s a tu siguiente ataque (hasta un %s)." % [_pct_entero(prov_ira), _pct_entero(PROV_IRA_TOPE)]) if prov_ira > 0.0 else ""
+		"prov_espinas":
+			return ("Mientras provocas, quien te pega tiene un %s de quedar Débil 2 turnos." % _pct_entero(prov_espinas)) if prov_espinas > 0.0 else ""
+		"prov_escapa":
+			return ("Quien te ataca provocado o retado pierde un %s de su barra." % _pct_entero(prov_escapa)) if prov_escapa > 0.0 else ""
+		"prov_peso":
+			return ("Mientras provocas, te eligen x%s (de serie x4)." % String.num(prov_peso, 1).replace(".", ",")) if prov_peso > 0.0 else ""
+		"duelo":
+			return "Retas a UNO solo, el más cerca: solo puede atacarte a ti." if duelo else ""
+		"duelo_entre":
+			return ("Al retado le haces un %s más de daño." % _pct_entero(duelo_entre)) if duelo_entre > 0.0 else ""
+		"duelo_mirada":
+			return ("El retado hace un %s menos de daño." % _pct_entero(duelo_mirada)) if duelo_mirada > 0.0 else ""
+		"se_aparta":
+			return ("Tras el golpe te apartas %d px de quien le has dado." % roundi(se_aparta)) if se_aparta > 0.0 else ""
 		"cubre_al_lado":
 			return "Mientras dure la guardia en la que te deja, los golpes dirigidos al compañero pegado a ti los encajas tú." if cubre_al_lado else ""
 		"extra_contra_grandes":

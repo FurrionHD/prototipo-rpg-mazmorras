@@ -1079,6 +1079,433 @@ ARBOLES["voz_de_mando"] = [
 ]
 
 
+# ============================================================
+# LOS ESCUDOS (30/11, cerrados con el jefe; memoria arboles-escudos). Lo de bloqueo va como CAPA de su tamaño
+# (guardia_capa_tamano x ShieldData.CAPA_NODO: 10/15/20 %).
+# ============================================================
+ENRAIZADO = 31
+
+# GOLPE DE ESCUDO (inicial de los 3; pequeño 105 % a uno, normal cono 90 125 %, grande cono 120 145 %; aturde 18/25/35 %, te
+# deja en guardia). Ramas: A ATURDIR | B GUARDIA (en el PEQUEÑO, B = el UMBO). Uno por tamaño (t = 0/1/2).
+def golpe_escudo(t):
+    b2 = "golpe_umbo" if t == 0 else "guardia_solida_e"
+    out = [
+        ("aturdir_seguro_e", 2, [], [b2], "Aturdir seguro",
+         "El borde del escudo, a la sien.",
+         # (fija la probabilidad final: la base de su tamaño, 18/25/35 %, +20 puntos)
+         {"efectos_prob_de": ("add", {ATURDIDO_L: round([0.18, 0.25, 0.35][t] + 0.20, 2)}), "potencia": (P, 0.5),
+          "potencia_coste": (P, 1.0)}),
+    ]
+    if t == 0:
+        out.append(("golpe_umbo", 2, [], ["aturdir_seguro_e"], "Golpe del umbo",
+                    "El centro de la rodela, al pecho: se le corta el paso.",
+                    {"retrasa_golpe": ("set", True), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}))
+    else:
+        out.append(("guardia_solida_e", 2, [], ["aturdir_seguro_e"], "Guardia sólida",
+                    "El escudo no baja después del golpe.",
+                    {"guardia_capa_tamano": ("set", 1.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}))
+    # Nv3 A
+    out += [
+        ("escudazo_fuerte_e", 3, ["aturdir_seguro_e"], ["empujon_e"], "Escudazo fuerte",
+         "Todo el brazo detrás del escudo.",
+         {"potencia": (P, 1.0), "potencia_coste": (P, 1.0)}),
+        ("empujon_e", 3, ["aturdir_seguro_e"], ["escudazo_fuerte_e"], "Empujón",
+         "Lo que golpea el escudo, se aparta.",
+         {"tiron": ("set", -40.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ]
+    a3 = ["escudazo_fuerte_e", "empujon_e"]
+    # Nv3 B
+    if t == 0:
+        out += [
+            ("golpe_doble", 3, ["golpe_umbo"], ["paso_atras"], "Golpe doble",
+             "La rodela pesa poco: va y vuelve antes de que se entere.",
+             {"golpes_min": ("add", 1), "golpes_max": ("add", 1), "mults_golpe": ("set", [0.6, 0.6]),
+              "efectos_por_golpe": ("set", True), "efectos_prob_mult": ("set", 0.5),
+              "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+            ("paso_atras", 3, ["golpe_umbo"], ["golpe_doble"], "Paso atrás",
+             "Golpe y fuera: que venga él.",
+             {"se_aparta": ("set", 30.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+        ]
+        b3 = ["golpe_doble", "paso_atras"]
+    else:
+        out += [
+            ("escudazo_fuerte_b", 3, ["guardia_solida_e"], ["guardia_larga_e"], "Escudazo fuerte",
+             "Todo el brazo detrás del escudo.",
+             {"potencia": (P, 1.0), "potencia_coste": (P, 1.0)}),
+            ("guardia_larga_e", 3, ["guardia_solida_e"], ["escudazo_fuerte_b"], "Guardia larga",
+             "Te quedas tras el escudo un poco más.",
+             {"guardia_turnos_extra": ("set", 1), "cooldown": ("add", 1), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}),
+        ]
+        b3 = ["escudazo_fuerte_b", "guardia_larga_e"]
+    # Nv4 A
+    out += [
+        ("golpe_en_la_sien", 4, a3, ["ahora_e"], "Golpe en la sien",
+         "Al que ya ve estrellas, otra.",
+         {"extra_si_estado": ("set", ATURDIDO_L), "extra_si_estado_mult": ("set", 0.30), "potencia": (P, 0.5),
+          "potencia_coste": (P, 1.0)}),
+        ("ahora_e", 4, a3, ["golpe_en_la_sien"], "¡Ahora!",
+         "Mientras no se entera, que le peguen todos.",
+         {"aliados_extra_si_estado": ("set", 0.15), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ]
+    a4 = ["golpe_en_la_sien", "ahora_e"]
+    # Nv4 B
+    if t == 0:
+        out += [
+            ("guardia_solida_p", 4, b3, ["escudazo_fuerte_p"], "Guardia sólida",
+             "La rodela no se aparta del cuerpo.",
+             {"guardia_capa_tamano": ("set", 1.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+            ("escudazo_fuerte_p", 4, b3, ["guardia_solida_p"], "Escudazo fuerte",
+             "Todo el brazo detrás de la rodela.",
+             {"potencia": (P, 1.0), "potencia_coste": (P, 1.0)}),
+        ]
+        b4 = ["guardia_solida_p", "escudazo_fuerte_p"]
+        b4_sin_recupera = b4
+    else:
+        out += [
+            ("guardia_recupera_e", 4, b3, ["empujon_b"], "Guardia que recupera",
+             "Cada golpe que paras te da un respiro.",
+             {"guardia_recupera": ("set", 0.05), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+            ("empujon_b", 4, b3, ["guardia_recupera_e"], "Empujón",
+             "Lo que golpea el escudo, se aparta.",
+             {"tiron": ("set", -40.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+        ]
+        b4 = ["guardia_recupera_e", "empujon_b"]
+        b4_sin_recupera = ["empujon_b"]
+    # Nv5 (junta). La Guardia que recupera del 5 no cuelga de la del 4 (no se coge dos veces).
+    out += [
+        ("abrir_la_guardia_e", 5, a4 + b4, ["guardia_recupera_5"], "Abrir la guardia",
+         "Lo que tapaba, ya no lo tapa.",
+         {"estado_golpe": ("set", VULNERABLE), "estado_golpe_prob": ("set", 0.4), "estado_golpe_turnos": ("set", 2),
+          "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+        ("guardia_recupera_5", 5, a4 + b4_sin_recupera, ["abrir_la_guardia_e"], "Guardia que recupera",
+         "Cada golpe que paras te da un respiro.",
+         {"guardia_recupera": ("set", 0.05), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ]
+    return out
+
+
+ARBOLES["golpe_escudo_pequeno"] = golpe_escudo(0)
+ARBOLES["golpe_escudo_normal"] = golpe_escudo(1)
+ARBOLES["golpe_escudo_grande"] = golpe_escudo(2)
+
+# EMBESTIDA (los 3 escudos): te lanzas en linea 79 px, SOLO al primero 160 % contundente, aturde 30 %, empuja 18 px y te deja
+# en guardia; 54 EN, enfr 4. Ramas: A RETRASAR LA BARRA | B CONTRA LA PARED.
+ARBOLES["embestida"] = [
+    ("arrollar", 2, [], ["contra_la_pared"], "Arrollar",
+     "Le pasas por encima: tarda en volver a ponerse.",
+     {"retrasa_golpe": ("set", True), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("contra_la_pared", 2, [], ["arrollar"], "Contra la pared",
+     "Si detrás hay piedra, la piedra también pega.",
+     {"pared_aturde": ("set", 0.95), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("atropello", 3, ["arrollar"], ["sin_pie_firme"], "Atropello",
+     "No te paras en el primero.",
+     {"atraviesa": ("set", True), "forma_solo_primero": ("set", False), "area_secundario": ("set", 0.6),
+      "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
+    ("sin_pie_firme", 3, ["arrollar"], ["atropello"], "Sin pie firme",
+     "Cae mal y le cuesta levantarse.",
+     {"estado_golpe": ("set", ENRAIZADO), "estado_golpe_prob": ("set", 0.35), "estado_golpe_turnos": ("set", 1),
+      "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("empuje_largo", 3, ["contra_la_pared"], ["choque_en_cadena"], "Empuje largo",
+     "Hasta que algo lo pare.",
+     {"tiron": ("set", -50.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("choque_en_cadena", 3, ["contra_la_pared"], ["empuje_largo"], "Choque en cadena",
+     "Uno contra otro, como bolos.",
+     {"choque_cadena": ("set", 0.5), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
+    ("ganar_la_iniciativa", 4, ["atropello", "sin_pie_firme"], ["hombro_de_hierro_a"], "Ganar la iniciativa",
+     "Mientras él se levanta, tú ya estás encima.",
+     {"avanza_si_retrasa": ("set", 0.15), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("hombro_de_hierro_a", 4, ["atropello", "sin_pie_firme"], ["ganar_la_iniciativa"], "Hombro de hierro",
+     "Todo el peso detrás del escudo.",
+     {"potencia": (P, 1.0), "potencia_coste": (P, 1.0)}),
+    ("aplastado", 4, ["empuje_largo", "choque_en_cadena"], ["hombro_de_hierro_b"], "Aplastado",
+     "Entre el escudo y la pared no queda sitio.",
+     {"aplastado": ("set", 0.30), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("hombro_de_hierro_b", 4, ["empuje_largo", "choque_en_cadena"], ["aplastado"], "Hombro de hierro",
+     "Todo el peso detrás del escudo.",
+     {"potencia": (P, 1.0), "potencia_coste": (P, 1.0)}),
+    ("carrerilla", 5, ["ganar_la_iniciativa", "hombro_de_hierro_a", "aplastado", "hombro_de_hierro_b"], ["llegar_cubierto_e"],
+     "Carrerilla", "Tomas impulso desde más lejos.",
+     {"forma_radio": ("set", 110.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("llegar_cubierto_e", 5, ["ganar_la_iniciativa", "hombro_de_hierro_a", "aplastado", "hombro_de_hierro_b"], ["carrerilla"],
+     "Llegar cubierto", "Entras con el escudo por delante y así te quedas.",
+     {"guardia_capa_tamano": ("set", 1.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+]
+
+
+# GUARDIA DE CARNE (los 3 escudos): tu, 3 turnos, VIDA x2 y DAÑO RECIBIDO x2; 52 EN, enfr 6. Ramas: A AGUANTE | B CASTIGO.
+# Lo de los nodos va DENTRO del estado (AbilityData.extras_de_estado, carne_*). No pega: sin presupuesto de daño.
+ARBOLES["guardia_de_carne"] = [
+    ("carne_que_cierra", 2, [], ["devolver"], "Carne que cierra",
+     "Cada golpe que entra, la carne lo cierra.",
+     {"carne_cierra": ("set", 0.03), "potencia_coste": (P, 1.0)}),
+    ("devolver", 2, [], ["carne_que_cierra"], "Devolver",
+     "Lo que te dan, lo devuelves.",
+     {"carne_devuelve": ("set", 0.20), "potencia_coste": (P, 1.0)}),
+    ("lo_que_queda", 3, ["carne_que_cierra"], ["carne_de_guardia"], "Lo que queda",
+     "No todo lo que aguantaste se va.",
+     {"carne_queda": ("set", 0.25), "potencia_coste": (P, 1.0)}),
+    ("carne_de_guardia", 3, ["carne_que_cierra"], ["lo_que_queda"], "Carne de guardia",
+     "Carne y escudo, todo a la vez.",
+     {"carne_capa": ("set", True), "potencia_coste": (P, 1.0)}),
+    ("sangre_por_sangre", 3, ["devolver"], ["furia_contenida"], "Sangre por sangre",
+     "Cada golpe que te llevas, te enciende más.",
+     {"carne_sangre": ("set", 0.05), "potencia_coste": (P, 1.0)}),
+    ("furia_contenida", 3, ["devolver"], ["sangre_por_sangre"], "Furia contenida",
+     "Lo aguantas todo... y luego lo sueltas de golpe.",
+     {"carne_furia": ("set", 0.08), "potencia_coste": (P, 1.0)}),
+    ("plantado_en_carne_a", 4, ["lo_que_queda", "carne_de_guardia"], ["ven_a_por_mi_a"], "Plantado en carne",
+     "No hay quien te mueva.",
+     {"carne_plantado": ("set", True), "potencia_coste": (P, 1.0)}),
+    ("ven_a_por_mi_a", 4, ["lo_que_queda", "carne_de_guardia"], ["plantado_en_carne_a"], "Ven a por mí",
+     "Que vengan todos: hay carne de sobra.",
+     {"carne_aggro": ("set", 2.0), "potencia_coste": (P, 1.0)}),
+    ("ven_a_por_mi_b", 4, ["sangre_por_sangre", "furia_contenida"], ["plantado_en_carne_b"], "Ven a por mí",
+     "Que vengan todos: hay carne de sobra.",
+     {"carne_aggro": ("set", 2.0), "potencia_coste": (P, 1.0)}),
+    ("plantado_en_carne_b", 4, ["sangre_por_sangre", "furia_contenida"], ["ven_a_por_mi_b"], "Plantado en carne",
+     "No hay quien te mueva.",
+     {"carne_plantado": ("set", True), "potencia_coste": (P, 1.0)}),
+    ("aguante_largo", 5, ["plantado_en_carne_a", "ven_a_por_mi_a", "ven_a_por_mi_b", "plantado_en_carne_b"], ["carne_viva"],
+     "Aguante largo", "Aguantas más de lo que nadie esperaba.",
+     {"efectos_turnos_extra": ("set", 2), "cooldown": ("add", 1), "potencia_coste": (P, 1.0)}),
+    ("carne_viva", 5, ["plantado_en_carne_a", "ven_a_por_mi_a", "ven_a_por_mi_b", "plantado_en_carne_b"], ["aguante_largo"],
+     "Carne viva", "La herida se cierra sola, turno a turno.",
+     {"carne_viva": ("set", 0.02), "potencia_coste": (P, 1.0)}),
+]
+
+
+# POSTURA DE RODELA (solo el pequeño): guardia hasta tu proxima accion, capa de esquiva 14 % y el escudo alto; todo lo que
+# falla contra ti (esquives o pares) lo devuelves de un escudazo al 75 %; 42 EN, sin recarga. No pega: su "daño" es el de
+# la CONTRA (contra_mult), que sube con el presupuesto de cada nivel (como el daño de las demas). A CONTRA FUERTE | B ESQUIVA.
+def contra_postura(nv, parte):
+    return round(0.75 * 1.4 ** (nv - 2) * (1.0 + 0.4 * parte), 4)
+
+
+EXTRA_LINEA["postura_rodela"] = lambda nv: {"contra_mult": ("set", round(0.75 * 1.4 ** (nv - 1), 4))}
+NV3_POSTURA_A = ["contra_que_aturde", "desequilibrar", "contra_con_el_arma"]
+NV3_POSTURA_B = ["aliento", "bailar", "fuera_de_alcance"]
+ARBOLES["postura_rodela"] = [
+    ("escudazo_duro", 2, [], ["pies_de_duelista"], "Escudazo duro",
+     "Lo que devuelves, lo devuelves con todo.",
+     {"contra_mult": ("set", contra_postura(2, 1.0)), "potencia_coste": (P, 1.0)}),
+    ("pies_de_duelista", 2, [], ["escudazo_duro"], "Pies de duelista",
+     "La rodela se mueve, y tú con ella.",
+     {"evasion_bonus": ("set", 0.24), "contra_mult": ("set", contra_postura(2, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("contra_que_aturde", 3, ["escudazo_duro"], [x for x in NV3_POSTURA_A if x != "contra_que_aturde"], "Contra que aturde",
+     "El borde de la rodela, a la sien.",
+     {"guardia_contra_aturde": ("set", 0.20), "contra_mult": ("set", contra_postura(3, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("desequilibrar", 3, ["escudazo_duro"], [x for x in NV3_POSTURA_A if x != "desequilibrar"], "Desequilibrar",
+     "Cada respuesta le saca del sitio.",
+     {"guardia_contra_retrasa": ("set", 0.10), "contra_mult": ("set", contra_postura(3, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("contra_con_el_arma", 3, ["escudazo_duro"], [x for x in NV3_POSTURA_A if x != "contra_con_el_arma"], "Contra con el arma",
+     "La rodela para; la otra mano responde.",
+     {"contra_con_escudo": ("set", False), "contra_mult": ("set", contra_postura(3, 0.0)), "potencia_coste": (P, 1.0)}),
+    ("aliento", 3, ["pies_de_duelista"], [x for x in NV3_POSTURA_B if x != "aliento"], "Aliento",
+     "Cada golpe que no llega es aire que te queda.",
+     {"guardia_respiro": ("set", 0.06), "contra_mult": ("set", contra_postura(3, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("bailar", 3, ["pies_de_duelista"], [x for x in NV3_POSTURA_B if x != "bailar"], "Bailar",
+     "Cada paso que esquivas te acerca a tu turno.",
+     {"guardia_baila": ("set", 0.10), "contra_mult": ("set", contra_postura(3, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("fuera_de_alcance", 3, ["pies_de_duelista"], [x for x in NV3_POSTURA_B if x != "fuera_de_alcance"], "Fuera de alcance",
+     "Esquivas y ya no estás donde estabas.",
+     {"guardia_aparta": ("set", 20.0), "contra_mult": ("set", contra_postura(3, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("leer_el_golpe_a", 4, NV3_POSTURA_A, ["capa_de_rodela_a"], "Leer el golpe",
+     "Ya has visto cómo pega: la próxima va al hueco.",
+     {"guardia_lee": ("set", 0.20), "contra_mult": ("set", contra_postura(4, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("capa_de_rodela_a", 4, NV3_POSTURA_A, ["leer_el_golpe_a"], "Capa de rodela",
+     "La rodela también para, aunque sea poco.",
+     {"guardia_capa_tamano": ("set", 1.0), "contra_mult": ("set", contra_postura(4, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("leer_el_golpe_b", 4, NV3_POSTURA_B, ["capa_de_rodela_b"], "Leer el golpe",
+     "Ya has visto cómo pega: la próxima va al hueco.",
+     {"guardia_lee": ("set", 0.20), "contra_mult": ("set", contra_postura(4, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("capa_de_rodela_b", 4, NV3_POSTURA_B, ["leer_el_golpe_b"], "Capa de rodela",
+     "La rodela también para, aunque sea poco.",
+     {"guardia_capa_tamano": ("set", 1.0), "contra_mult": ("set", contra_postura(4, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("postura_larga", 5, ["leer_el_golpe_a", "capa_de_rodela_a", "leer_el_golpe_b", "capa_de_rodela_b"], ["postura_barata"],
+     "Postura larga", "La guardia no baja aunque pase el turno.",
+     {"postura_larga": ("set", 1), "contra_mult": ("set", contra_postura(5, 0.25)), "potencia_coste": (P, 1.0)}),
+    ("postura_barata", 5, ["leer_el_golpe_a", "capa_de_rodela_a", "leer_el_golpe_b", "capa_de_rodela_b"], ["postura_larga"],
+     "Postura barata", "Si nadie se atreve, no has gastado nada.",
+     {"postura_barata": ("set", 0.5), "contra_mult": ("set", contra_postura(5, 0.5)), "potencia_coste": (P, 1.0)}),
+]
+
+
+# COBERTURA (solo el normal): AL ABRIGO (la defensa del Baluarte, +25 %, 3 t) a los tuyos de un circulo de 79 a tu
+# alrededor; 62 EN, enfr 6. No pega. Ramas: A CARGAS QUE ABSORBEN | B MAS GENTE. Lo de los nodos, dentro del estado.
+ARBOLES["cobertura"] = [
+    ("cargas_de_cobertura", 2, [], ["circulo_grande_c"], "Cargas de cobertura",
+     "No paras sus golpes, pero los partes.",
+     {"abrigo_cargas": ("set", 2), "potencia_coste": (P, 1.0)}),
+    ("circulo_grande_c", 2, [], ["cargas_de_cobertura"], "Círculo grande",
+     "Adelantas más el escudo: caben más detrás.",
+     {"forma_radio": ("set", 120.0), "potencia_coste": (P, 1.0)}),
+    ("mas_cargas", 3, ["cargas_de_cobertura"], ["carga_que_anima"], "Más cargas",
+     "El escudo aguanta un golpe más por cada uno.",
+     {"abrigo_cargas": ("set", 3), "potencia_coste": (P, 1.0)}),
+    ("carga_que_anima", 3, ["cargas_de_cobertura"], ["mas_cargas"], "Carga que anima",
+     "Cada golpe que paras por ellos, les da aire.",
+     {"abrigo_anima": ("set", 0.03), "potencia_coste": (P, 1.0)}),
+    ("juntos_aguantamos", 3, ["circulo_grande_c"], ["baluarte_fuerte_c"], "Juntos aguantamos",
+     "Cuantos más detrás del escudo, más firme.",
+     {"abrigo_juntos": ("set", 0.05), "potencia_coste": (P, 1.0)}),
+    ("baluarte_fuerte_c", 3, ["circulo_grande_c"], ["juntos_aguantamos"], "Baluarte fuerte",
+     "Plantado, y más entero que nunca.",
+     {"abrigo_def": ("set", 1.35), "potencia_coste": (P, 1.0)}),
+    ("ultima_carga", 4, ["mas_cargas", "carga_que_anima"], ["limpiar_a"], "Última carga",
+     "Cuando el escudo ya no da más, al menos cura.",
+     {"abrigo_ultima": ("set", 0.05), "potencia_coste": (P, 1.0)}),
+    ("limpiar_a", 4, ["mas_cargas", "carga_que_anima"], ["ultima_carga"], "Limpiar",
+     "Detrás del escudo, te sacudes lo que te echaron encima.",
+     {"abrigo_limpia": ("set", 1), "potencia_coste": (P, 1.0)}),
+    ("limpiar_b", 4, ["juntos_aguantamos", "baluarte_fuerte_c"], ["detras_de_mi_b"], "Limpiar",
+     "Detrás del escudo, te sacudes lo que te echaron encima.",
+     {"abrigo_limpia": ("set", 1), "potencia_coste": (P, 1.0)}),
+    ("detras_de_mi_b", 4, ["juntos_aguantamos", "baluarte_fuerte_c"], ["limpiar_b"], "Detrás de mí",
+     "Tú delante; ellos, detrás.",
+     {"abrigo_detras": ("set", 1.5), "potencia_coste": (P, 1.0)}),
+    # (la del 5 no cuelga de la del 4: no se coge dos veces)
+    ("detras_de_mi_5", 5, ["ultima_carga", "limpiar_a", "limpiar_b"], ["filas_cerradas"], "Detrás de mí",
+     "Tú delante; ellos, detrás.",
+     {"abrigo_detras": ("set", 1.5), "potencia_coste": (P, 1.0)}),
+    ("filas_cerradas", 5, ["ultima_carga", "limpiar_a", "limpiar_b", "detras_de_mi_b"], ["detras_de_mi_5"], "Filas cerradas",
+     "Cuando bajas el escudo, ellos ya tienen el suyo arriba.",
+     {"abrigo_filas": ("set", True), "potencia_coste": (P, 1.0)}),
+]
+
+
+# ESCOLTA (solo el normal): te pegas a un aliado (150 px) y entras detras de cada ataque suyo al 75 %, 5 veces; 58 EN,
+# enfr 6. Su "daño" es el de las entradas (esc_pct), que sube con el presupuesto como la contra de la Postura.
+# Ramas: A REPARTIR EL DAÑO | B MAS GOLPES. Lo de los nodos, dentro del estado ESCOLTA.
+def entrada(nv, parte):
+    return round(0.75 * 1.4 ** (nv - 2) * (1.0 + 0.4 * parte), 4)
+
+
+EXTRA_LINEA["escolta"] = lambda nv: {"esc_pct": ("set", round(0.75 * 1.4 ** (nv - 1), 4))}
+ARBOLES["escolta"] = [
+    ("recibir_por_el", 2, [], ["entrada_fuerte"], "Recibir por él",
+     "Lo que le iba a él, una parte te la llevas tú.",
+     {"esc_recibe": ("set", 0.30), "esc_pct": ("set", entrada(2, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("entrada_fuerte", 2, [], ["recibir_por_el"], "Entrada fuerte",
+     "Detrás de él, y con todo.",
+     {"esc_pct": ("set", entrada(2, 1.0)), "potencia_coste": (P, 1.0)}),
+    ("guardia_compartida", 3, ["recibir_por_el"], ["lo_que_encajo"], "Guardia compartida",
+     "Tu escudo le tapa a él también, aunque sea a medias.",
+     {"esc_guardia": ("set", True), "esc_pct": ("set", entrada(3, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("lo_que_encajo", 3, ["recibir_por_el"], ["guardia_compartida"], "Lo que encajo, me anima",
+     "Cada golpe que te llevas por él te da aire.",
+     {"esc_anima": ("set", 0.02), "esc_pct": ("set", entrada(3, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("mas_entradas", 3, ["entrada_fuerte"], ["rematar_juntos"], "Más entradas",
+     "Más huecos que aprovechar.",
+     {"esc_usos": ("set", 7), "esc_pct": ("set", entrada(3, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("rematar_juntos", 3, ["entrada_fuerte"], ["mas_entradas"], "Rematar juntos",
+     "Si él lo deja tocado, tú lo rematas.",
+     {"esc_remate": ("set", 0.30), "esc_pct": ("set", entrada(3, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("cuerpo_a_tierra", 4, ["guardia_compartida", "lo_que_encajo"], ["los_dos_a_una_a"], "Cuerpo a tierra",
+     "Cuando él ya no aguanta, te tiras delante.",
+     {"esc_tierra": ("set", True), "esc_pct": ("set", entrada(4, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("los_dos_a_una_a", 4, ["guardia_compartida", "lo_que_encajo"], ["cuerpo_a_tierra"], "Los dos a una",
+     "Al que tocáis, lo tocáis los dos.",
+     {"esc_dos": ("set", 0.10), "esc_pct": ("set", entrada(4, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("doble_entrada", 4, ["mas_entradas", "rematar_juntos"], ["los_dos_a_una_b"], "Doble entrada",
+     "Detrás de lo fuerte, dos veces.",
+     {"esc_doble": ("set", True), "esc_pct": ("set", entrada(4, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("los_dos_a_una_b", 4, ["mas_entradas", "rematar_juntos"], ["doble_entrada"], "Los dos a una",
+     "Al que tocáis, lo tocáis los dos.",
+     {"esc_dos": ("set", 0.10), "esc_pct": ("set", entrada(4, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("escolta_larga", 5, ["cuerpo_a_tierra", "los_dos_a_una_a", "doble_entrada", "los_dos_a_una_b"], ["juramento_de_escolta"],
+     "Escolta larga", "Le sigues aunque se aleje.",
+     {"forma_rango": ("set", 220.0), "esc_pct": ("set", entrada(5, 0.5)), "potencia_coste": (P, 1.0)}),
+    ("juramento_de_escolta", 5, ["cuerpo_a_tierra", "los_dos_a_una_a", "doble_entrada", "los_dos_a_una_b"], ["escolta_larga"],
+     "Juramento de escolta", "Juraste que no le pasaría nada.",
+     {"esc_jura": ("set", True), "esc_pct": ("set", entrada(5, 0.5)), "potencia_coste": (P, 1.0)}),
+]
+
+
+# MURO (solo el grande): te plantas delante de un aliado (150 px) 3 turnos; lo que iba para el viene para ti, en guardia; si
+# te aturden no vale; 66 EN, enfr 7. No pega. Ramas: A CORAZA POR CARGAS | B MURO DOBLE.
+ARBOLES["muro_guardian"] = [
+    ("coraza_de_muro", 2, [], ["dos_protegidos"], "Coraza de muro",
+     "Placa sobre placa, delante de los tuyos.",
+     {"muro_coraza_cargas": ("set", 3), "muro_coraza_v": ("set", 0.10), "potencia_coste": (P, 1.0)}),
+    ("dos_protegidos", 2, [], ["coraza_de_muro"], "Dos protegidos",
+     "Detrás de un escudo grande caben dos.",
+     {"muro_dos": ("set", True), "potencia_coste": (P, 1.0)}),
+    ("coraza_gruesa", 3, ["coraza_de_muro"], ["rehacer_la_coraza"], "Coraza gruesa",
+     "Placas más gordas.",
+     {"muro_coraza_v": ("set", 0.15), "potencia_coste": (P, 1.0)}),
+    ("rehacer_la_coraza", 3, ["coraza_de_muro"], ["coraza_gruesa"], "Rehacer la coraza",
+     "Entre golpe y golpe, recolocas las placas.",
+     {"muro_rehace": ("set", True), "potencia_coste": (P, 1.0)}),
+    ("relevo", 3, ["dos_protegidos"], ["escudo_alto_b"], "Relevo",
+     "Cuando bajas el escudo, ellos ya están listos.",
+     {"muro_relevo": ("set", True), "potencia_coste": (P, 1.0)}),
+    ("escudo_alto_b", 3, ["dos_protegidos"], ["relevo"], "Escudo alto",
+     "Mientras cubres, el escudo no baja.",
+     {"guardia_capa_tamano": ("set", 1.0), "potencia_coste": (P, 1.0)}),
+    ("coraza_con_pinchos", 4, ["coraza_gruesa", "rehacer_la_coraza"], ["inamovible_a"], "Coraza con pinchos",
+     "Quien arranca una placa, se pincha.",
+     {"muro_pinchos": ("set", 0.15), "potencia_coste": (P, 1.0)}),
+    ("inamovible_a", 4, ["coraza_gruesa", "rehacer_la_coraza"], ["coraza_con_pinchos"], "Inamovible",
+     "No hay quien mueva un muro.",
+     {"muro_inamovible": ("set", True), "potencia_coste": (P, 1.0)}),
+    ("inamovible_b", 4, ["relevo", "escudo_alto_b"], ["escudo_alto_4"], "Inamovible",
+     "No hay quien mueva un muro.",
+     {"muro_inamovible": ("set", True), "potencia_coste": (P, 1.0)}),
+    # (no cuelga del Escudo alto del 3: no se coge dos veces)
+    ("escudo_alto_4", 4, ["relevo"], ["inamovible_b"], "Escudo alto",
+     "Mientras cubres, el escudo no baja.",
+     {"guardia_capa_tamano": ("set", 1.0), "potencia_coste": (P, 1.0)}),
+    ("mano_rapida_m", 5, ["coraza_con_pinchos", "inamovible_a", "inamovible_b", "escudo_alto_4"], ["el_muro_no_cae"],
+     "Mano rápida", "Antes de que te des cuenta, ya estás delante otra vez.",
+     {"cooldown": ("add", -1), "potencia_coste": (P, 1.0)}),
+    ("el_muro_no_cae", 5, ["coraza_con_pinchos", "inamovible_a", "inamovible_b", "escudo_alto_4"], ["mano_rapida_m"],
+     "El muro no cae", "Mientras haya alguien detrás, no te vas a caer.",
+     {"muro_no_cae": ("set", True), "potencia_coste": (P, 1.0)}),
+]
+
+
+# PROVOCACION (solo el grande): circulo de 150 a tu alrededor, los de dentro van a por ti 3 turnos (si te alcanzan) y quedas
+# en guardia; 40 EN, enfr 3. No pega. Ramas: A CASTIGO | B DUELO (a uno solo, con el estado RETADO).
+ARBOLES["provocacion"] = [
+    ("castigo_p", 2, [], ["duelo"], "Castigo",
+     "Quien te busca, te encuentra.",
+     {"prov_castigo": ("set", 0.30), "potencia_coste": (P, 1.0)}),
+    ("duelo", 2, [], ["castigo_p"], "Duelo",
+     "Uno. Tú y yo.",
+     {"duelo": ("set", True), "provoca_turnos": ("set", 2), "potencia_coste": (P, 1.0)}),
+    ("ira_en_el_escudo_a", 3, ["castigo_p"], ["rugido_grande"], "Ira en el escudo",
+     "Cada golpe que paras, te enciende.",
+     {"prov_ira": ("set", 0.05), "potencia_coste": (P, 1.0)}),
+    ("rugido_grande", 3, ["castigo_p"], ["ira_en_el_escudo_a"], "Rugido grande",
+     "Te oyen desde más lejos.",
+     {"forma_radio": ("set", 220.0), "potencia_coste": (P, 1.0)}),
+    ("entre_tu_y_yo", 3, ["duelo"], ["mirada_de_reto"], "Entre tú y yo",
+     "Al que retas, le das más fuerte.",
+     {"duelo_entre": ("set", 0.20), "potencia_coste": (P, 1.0)}),
+    ("mirada_de_reto", 3, ["duelo"], ["entre_tu_y_yo"], "Mirada de reto",
+     "Te mira y ya no pega igual.",
+     {"duelo_mirada": ("set", 0.15), "potencia_coste": (P, 1.0)}),
+    ("espinas", 4, ["ira_en_el_escudo_a", "rugido_grande"], ["que_vengan_todos"], "Espinas",
+     "Pegarte cuesta caro.",
+     {"prov_espinas": ("set", 0.20), "potencia_coste": (P, 1.0)}),
+    ("que_vengan_todos", 4, ["ira_en_el_escudo_a", "rugido_grande"], ["espinas"], "Que vengan todos",
+     "Y vienen.",
+     {"prov_peso": ("set", 6.0), "potencia_coste": (P, 1.0)}),
+    ("duelo_largo", 4, ["entre_tu_y_yo", "mirada_de_reto"], ["ira_en_el_escudo_b"], "Duelo largo",
+     "El duelo no acaba hasta que acaba.",
+     {"provoca_turnos": ("set", 3), "cooldown": ("add", 1), "potencia_coste": (P, 1.0)}),
+    ("ira_en_el_escudo_b", 4, ["entre_tu_y_yo", "mirada_de_reto"], ["duelo_largo"], "Ira en el escudo",
+     "Cada golpe que paras, te enciende.",
+     {"prov_ira": ("set", 0.05), "potencia_coste": (P, 1.0)}),
+    ("guardia_de_reto", 5, ["espinas", "que_vengan_todos", "duelo_largo", "ira_en_el_escudo_b"], ["sin_escapatoria"],
+     "Guardia de reto", "Les llamas y les esperas tras el escudo.",
+     {"guardia_capa_tamano": ("set", 1.0), "potencia_coste": (P, 1.0)}),
+    ("sin_escapatoria", 5, ["espinas", "que_vengan_todos", "duelo_largo", "ira_en_el_escudo_b"], ["guardia_de_reto"],
+     "Sin escapatoria", "Quien viene a por ti, se queda atrás.",
+     {"prov_escapa": ("set", 0.10), "potencia_coste": (P, 1.0)}),
+]
+
+
 def _valor(v) -> str:
     if isinstance(v, list):
         return "[" + ", ".join(_valor(x) for x in v) + "]"

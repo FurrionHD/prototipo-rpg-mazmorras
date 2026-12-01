@@ -4408,12 +4408,12 @@ f3057 999 PULSA Defender
 f3058 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
 f3058 Dasui hp=199.392 mp=20.000 en=151.300
 f3067 LOG … 0,48 de daño en total (aciertan 2 de 2 golpes).  Causa Pegajoso.
-f3067 Daniel hp=173.748 mp=20.000 en=166.025
-f3139 LOG … 2,16 de daño en total: Daniel (2,03), Dasui (0,13)  🛡️ Dasui aguanta en guardia (menos daño).
-f3139 Dasui hp=199.262 mp=20.000 en=151.300
+f3067 Daniel hp=173.749 mp=20.000 en=166.025
+f3139 LOG … 2,18 de daño en total: Daniel (2,03), Dasui (0,15)  🛡️ Dasui aguanta en guardia (menos daño).
+f3139 Dasui hp=199.238 mp=20.000 en=151.300
 f3139 Daniel hp=171.723 mp=20.000 en=166.025
 f3227 LOG … 3,6 de daño.  Causa Quemadura.
-f3227 Daniel hp=168.120 mp=20.000 en=166.025
+f3227 Daniel hp=168.121 mp=20.000 en=166.025
 f3279 LOG Turno de Catalardio. Esperando su acción...
 f3281 998 PULSA Habilidad
 f3284 998 PULSA _ability_box: atras (apagados: Golpe sísmico  (60 EN)  ⏳1 [⛔ Se recarga en 1 turno])
@@ -4422,7 +4422,7 @@ f3288 LOG Catalardio golpea con Martillo grande e inflige 9,89 de daño.
 f3288 Rey Slime hp=520.477 mp=21.188 en=0.000
 f3342 LOG … 9,56 de daño en total: Daniel (7,3), Catalardio (2,26)  Causa Lento.
 f3342 Catalardio hp=196.477 mp=24.620 en=181.275
-f3342 Daniel hp=160.815 mp=20.000 en=166.025
+f3342 Daniel hp=160.816 mp=20.000 en=166.025
 f3420 LOG Agirato ochinan tiene el conjuro listo. Esperando...
 f3422 998 PULSA 🔥 ¡Lanzar Eclipse!
 f3423 LOG 🗣️ Frases: «Luz y oscuridad» ✓ · «Oscuridad y luz» ✓ · «Feliz aniversario 20» ✓ · «Kingdom Hearts» ✓
@@ -4434,7 +4434,7 @@ f3423 Slime abisal hp=0.000 mp=20.594 en=0.000
 f3511 LOG Turno de Dasui. Esperando su acción...
 f3513 999 PULSA Atacar
 f3514 LOG Dasui golpea con Mandobles e inflige 10,16 de daño.
-f3514 Dasui hp=199.262 mp=20.000 en=181.300
+f3514 Dasui hp=199.238 mp=20.000 en=181.300
 f3514 Rey Slime hp=389.596 mp=21.188 en=0.000
 f3569 LOG Turno de Daniel. Esperando su acción...
 f3569 Daniel hp=159.735 mp=20.000 en=166.025
@@ -4474,7 +4474,7 @@ f3853 998 PULSA Defender
 f3854 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
 f3854 Catalardio hp=196.477 mp=24.620 en=151.275
 f3855 LOG 1. Rey Slime ataca a Daniel y le inflige 0,99 de daño.
-f3855 Daniel hp=157.668 mp=20.000 en=166.025
+f3855 Daniel hp=157.669 mp=20.000 en=166.025
 f3928 LOG Turno de Agirato ochinan. Esperando su acción...
 f3930 998 PULSA Habilidad
 f3933 998 PULSA _ability_box: atras (apagados: Bastonazo  (26 EN)  ⏳2 [⛔ Se recarga en 2 turnos])
@@ -4499,12 +4499,12 @@ f4162 LOG Agirato ochinan se bebe Poción de maná media +3. 🔷 54 de maná: 1
 f4165 LOG Turno de Daniel. Esperando su acción...
 f4167 999 PULSA Defender
 f4168 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f4168 Daniel hp=157.668 mp=20.000 en=151.025
+f4168 Daniel hp=157.669 mp=20.000 en=151.025
 f4176 LOG Turno de Dasui. Esperando su acción...
 f4178 999 PULSA Habilidad
 f4181 999 PULSA _ability_box: Tajo devastador  (72 EN)
 f4182 LOG ⏳ 1. Rey Slime prepara Brote. ¡Apártate! Si queda Aturdido, se interrumpe.
-f4182 Dasui hp=199.262 mp=20.000 en=109.300
+f4182 Dasui hp=199.238 mp=20.000 en=109.300
 f4246 LOG Dasui ya puede soltar Tajo devastador. Esperando su objetivo...
 f4248 999 PULSA ⚡ ¡Soltar Tajo devastador!
 f4249 LOG … 25,47 de daño.
@@ -4521,13 +4521,13 @@ f4375 LOG ⚡ 1. Rey Slime se prepara para Brote. ¡Prepárate! Si queda Aturdid
 f4443 LOG Turno de Daniel. Esperando su acción...
 f4445 999 PULSA Defender
 f4446 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f4446 Daniel hp=157.668 mp=20.000 en=136.025
+f4446 Daniel hp=157.669 mp=20.000 en=136.025
 f4461 LOG Turno de Dasui. Esperando su acción...
 f4463 999 PULSA Habilidad
 f4466 999 PULSA _ability_box: atras (apagados: Tajo devastador  (72 EN)  ⏳3 [⛔ Se recarga en 3 turnos])
 f4469 999 PULSA Atacar
 f4470 LOG Dasui golpea con Mandobles e inflige 9,52 de daño.
-f4470 Dasui hp=199.262 mp=20.000 en=164.300
+f4470 Dasui hp=199.238 mp=20.000 en=164.300
 f4470 Rey Slime hp=297.166 mp=21.188 en=0.000
 f4525 LOG Turno de Agirato ochinan. Esperando su acción...
 f4527 998 PULSA Magia
@@ -4739,7 +4739,7 @@ f4716 Slime abisal hp=59.350 mp=20.594 en=0.000
 f4716 Slime abisal hp=0.000 mp=20.594 en=0.000
 f4716 999 PULSA Defender
 f4717 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f4717 Dasui hp=199.262 mp=20.000 en=149.300
+f4717 Dasui hp=199.238 mp=20.000 en=149.300
 f4717 Slime abisal hp=59.350 mp=20.594 en=0.000
 f4717 Slime abisal hp=0.000 mp=20.594 en=0.000
 f4718 Slime abisal hp=59.350 mp=20.594 en=0.000
@@ -4858,7 +4858,7 @@ f4770 Slime abisal hp=59.350 mp=20.594 en=0.000
 f4770 Slime abisal hp=0.000 mp=20.594 en=0.000
 f4770 999 PULSA Atacar
 f4771 LOG Daniel golpea con Maza pequeña e inflige 4,66 de daño.
-f4771 Daniel hp=157.668 mp=20.000 en=181.025
+f4771 Daniel hp=157.669 mp=20.000 en=181.025
 f4771 Rey Slime hp=281.985 mp=21.188 en=0.000
 f4771 Slime abisal hp=59.350 mp=20.594 en=0.000
 f4771 Slime abisal hp=0.000 mp=20.594 en=0.000
@@ -5307,7 +5307,7 @@ f4987 Slime abisal hp=51.574 mp=20.594 en=0.000
 f4987 Slime abisal hp=0.000 mp=20.594 en=0.000
 f4987 999 PULSA _objeto_box: Agirato ochinan  (198/200 ♥  37/37 🔷)
 f4988 LOG 1. Rey Slime ataca a Dasui y le inflige 0,2 de daño.  Causa Pegajoso a Dasui.
-f4988 Dasui hp=199.062 mp=20.000 en=149.300
+f4988 Dasui hp=199.038 mp=20.000 en=149.300
 f4988 Slime abisal hp=51.574 mp=20.594 en=0.000
 f4988 Slime abisal hp=0.000 mp=20.594 en=0.000
 f4989 Slime abisal hp=51.574 mp=20.594 en=0.000
@@ -6168,7 +6168,7 @@ f5401 Slime abisal hp=46.032 mp=20.594 en=0.000
 f5401 Slime abisal hp=0.000 mp=20.594 en=0.000
 f5402 LOG … 1,27 de daño en total: Daniel (0,67), Catalardio (0), Dasui (0,34), Agirato ochinan (0,25)
 f5402 Agirato ochinan hp=199.597 mp=36.500 en=177.425
-f5402 Dasui hp=198.719 mp=20.000 en=149.300
+f5402 Dasui hp=198.695 mp=20.000 en=149.300
 f5402 Daniel hp=155.902 mp=20.000 en=139.025
 f5402 Slime abisal hp=46.032 mp=20.594 en=0.000
 f5402 Slime abisal hp=0.000 mp=20.594 en=0.000
@@ -6356,18 +6356,18 @@ f5772 LOG Turno de Daniel. Esperando su acción...
 f5774 999 PULSA Habilidad
 f5777 999 PULSA _ability_box: Guardia de carne  (52 EN)
 f5778 LOG Daniel usa Guardia de carne.
-f5778 Daniel hp=311.804 mp=20.000 en=129.025
+f5778 Daniel hp=311.805 mp=20.000 en=129.025
 f5831 LOG Turno de Catalardio. Esperando su acción...
 f5833 998 PULSA Atacar
 f5834 LOG 1. Rey Slime esquiva el golpe de Catalardio. 💨
 f5893 LOG Turno de Dasui. Esperando su acción...
 f5895 999 PULSA Atacar
 f5896 LOG Dasui golpea con Mandobles e inflige 9,34 de daño.
-f5896 Dasui hp=198.719 mp=20.000 en=181.300
+f5896 Dasui hp=198.695 mp=20.000 en=181.300
 f5896 Rey Slime hp=71.803 mp=21.188 en=0.000
 f5947 LOG … 2,51 de daño en total: Daniel (2,16), Dasui (0,12), Catalardio (0,24)
 f5947 Catalardio hp=196.239 mp=24.620 en=181.275
-f5947 Dasui hp=198.600 mp=20.000 en=181.300
+f5947 Dasui hp=198.575 mp=20.000 en=181.300
 f5947 Daniel hp=309.648 mp=20.000 en=129.025
 f6047 LOG Turno de Agirato ochinan. Esperando su acción...
 f6047 Agirato ochinan hp=199.851 mp=28.893 en=162.425
@@ -6408,7 +6408,7 @@ f6394 LOG Turno de Dasui. Esperando su acción...
 f6396 999 PULSA Habilidad
 f6399 999 PULSA _ability_box: Tajo devastador  (72 EN)
 f6400 LOG ⏳ Dasui prepara Tajo devastador. Si queda Aturdido, se interrumpe.
-f6400 Dasui hp=198.600 mp=20.000 en=109.300
+f6400 Dasui hp=198.575 mp=20.000 en=109.300
 f6410 LOG Turno de Agirato ochinan. Esperando su acción...
 f6410 Agirato ochinan hp=199.851 mp=31.197 en=177.425
 f6412 998 PULSA Magia
@@ -6691,7 +6691,7 @@ f6678 Slime abisal hp=59.350 mp=20.594 en=0.000
 f6678 Slime abisal hp=0.000 mp=20.594 en=0.000
 f6678 999 PULSA Atacar
 f6679 LOG Dasui golpea con Mandobles e inflige 8,94 de daño.
-f6679 Dasui hp=198.600 mp=20.000 en=164.300
+f6679 Dasui hp=198.575 mp=20.000 en=164.300
 f6679 Rey Slime hp=1.381 mp=21.188 en=0.000
 f6679 Slime abisal hp=59.350 mp=20.594 en=0.000
 f6679 Slime abisal hp=0.000 mp=20.594 en=0.000
@@ -7361,7 +7361,7 @@ f6998 Slime abisal hp=59.350 mp=20.594 en=0.000
 f6998 Slime abisal hp=0.000 mp=20.594 en=0.000
 f6998 999 PULSA Atacar
 f6999 LOG Dasui golpea con Mandobles e inflige 9,79 de daño.
-f6999 Dasui hp=198.600 mp=20.000 en=181.300
+f6999 Dasui hp=198.575 mp=20.000 en=181.300
 f6999 Slime abisal hp=49.562 mp=20.594 en=0.000
 f6999 Slime abisal hp=59.350 mp=20.594 en=0.000
 f6999 Slime abisal hp=0.000 mp=20.594 en=0.000
@@ -8059,7 +8059,7 @@ f7226 Slime abisal hp=53.521 mp=20.594 en=0.000
 f7226 Slime abisal hp=0.000 mp=20.594 en=0.000
 f7226 999 PULSA Defender
 f7227 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f7227 Dasui hp=198.600 mp=20.000 en=166.300
+f7227 Dasui hp=198.575 mp=20.000 en=166.300
 f7227 Slime abisal hp=26.821 mp=20.594 en=0.000
 f7227 Slime abisal hp=53.521 mp=20.594 en=0.000
 f7227 Slime abisal hp=0.000 mp=20.594 en=0.000
@@ -8117,7 +8117,7 @@ f7243 Slime abisal hp=26.821 mp=20.594 en=0.000
 f7243 Slime abisal hp=53.521 mp=20.594 en=0.000
 f7243 Slime abisal hp=0.000 mp=20.594 en=0.000
 f7244 LOG … 0,86 de daño.  Causa Vulnerable.
-f7244 Daniel hp=153.966 mp=20.000 en=42.025
+f7244 Daniel hp=153.967 mp=20.000 en=42.025
 f7244 Slime abisal hp=26.821 mp=20.594 en=0.000
 f7244 Slime abisal hp=53.521 mp=20.594 en=0.000
 f7244 Slime abisal hp=0.000 mp=20.594 en=0.000
@@ -8275,7 +8275,7 @@ f7295 Slime abisal hp=26.821 mp=20.594 en=0.000
 f7295 Slime abisal hp=53.521 mp=20.594 en=0.000
 f7295 Slime abisal hp=0.000 mp=20.594 en=0.000
 f7296 LOG … 1,53 de daño en total: Daniel (1,41), Dasui (0,13)  🛡️ Dasui aguanta en guardia (menos daño).
-f7296 Dasui hp=198.475 mp=20.000 en=166.300
+f7296 Dasui hp=198.450 mp=20.000 en=166.300
 f7296 Daniel hp=152.557 mp=20.000 en=42.025
 f7296 Slime abisal hp=26.821 mp=20.594 en=0.000
 f7296 Slime abisal hp=53.521 mp=20.594 en=0.000

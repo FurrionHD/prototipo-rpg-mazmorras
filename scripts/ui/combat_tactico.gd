@@ -5712,12 +5712,21 @@ var _tirones: Array = []   # {c, de, px, espera, t, desde, hasta}
 
 # 'con_golpe_de' (12/11, la Sobrecarga): arranca cuando se ve el golpe de ESE, no el de 'c'. A los que aparta una reaccion
 # no les pega nadie: esperando su propio golpe se quedaban colgados hasta T_TIRON_ESPERA (3 s despues del rayo).
-func pedir_tiron(c: Combatant, de: Combatant, px: float, con_golpe_de: Combatant = null) -> void:
+# 'desplaza' (01/12, el Choque en cadena): el desplazamiento ya decidido (el empujon que se para al estamparse contra otro,
+# choque_de_tiron); null = el de siempre.
+func pedir_tiron(c: Combatant, de: Combatant, px: float, con_golpe_de: Combatant = null, desplaza = null) -> void:
 	if _pantalla._espejo or c == null or de == null or is_zero_approx(px) or c.imparable:
+		return
+	# (30/11) PLANTADO (escudo grande, boton Defender): defendiendo, un % de que no te muevan.
+	if c.defiende_boton and c.fac_e("plantado") > 0.0 and randf() < c.fac_e("plantado"):
+		return
+	if c.carne_plantado() or c.plantado_por_muro():   # (30/11) Plantado en carne, Inamovible (Muro)
 		return
 	var tr := {"c": c, "de": de, "px": px, "espera": 0.0, "t": -1.0}
 	if con_golpe_de != null:
 		tr["espera_a"] = con_golpe_de
+	if desplaza != null:
+		tr["desplaza"] = desplaza
 	if not _tiron_a_otro_humano(tr):
 		_tirones.append(tr)
 
@@ -5767,6 +5776,29 @@ func _apartado_de(c: Combatant, de: Combatant, px: float, fuera: bool) -> Vector
 				lado = -lado
 				px = px2
 	return perp * lado * px
+
+
+# (30/11, Embestida) CONTRA QUE SE ESTAMPA un empujon de 'px' (negativo) a 'c' desde 'de', antes de hacerlo: {"pared": true}
+# si la pared o el borde de la arena le paran antes de acabar, {"contra": otro} si se da con otro de su bando por el camino,
+# {} si llega entero. Se mira por los mismos pasos que _tick_tirones.
+func choque_de_tiron(c: Combatant, de: Combatant, px: float) -> Dictionary:
+	var cuerpo: Node2D = cuerpo_de(c)
+	if cuerpo == null or cuerpo_de(de) == null or px >= 0.0:
+		return {}
+	var desde: Vector2 = pos_de(c)
+	var hasta: Vector2 = _hasta_de_tiron({"c": c, "de": de, "px": px}, desde)
+	var a_pies: Vector2 = pies_de(c) - desde
+	var bando: Array = _pantalla._vivos() if _pantalla._enemies.has(c) else _pantalla._aliados_vivos()
+	var pasos: int = maxi(1, ceili(desde.distance_to(hasta) / 4.0))
+	for k in range(1, pasos + 1):
+		var p: Vector2 = desde.lerp(hasta, float(k) / float(pasos))
+		if not _sobre_suelo(p, cuerpo) or not _en_arena(p):
+			return {"pared": true}
+		for o in bando:
+			if o != c and pies_de(o).distance_to(p + a_pies) < radio_pisa(c) + radio_pisa(o):
+				# (01/12) "desplaza": hasta el paso de antes, pegado al otro (si no se aparta, el empujon acaba ahi)
+				return {"contra": o, "desplaza": desde.lerp(hasta, float(k - 1) / float(pasos)) - desde}
+	return {}
 
 
 # Si 'c' puede hacer ese apartado entero sin toparse con pared ni salirse de la arena (como lo para _tick_tirones).
