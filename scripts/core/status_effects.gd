@@ -1528,6 +1528,18 @@ const EXTRAS := {
 	"abrigo_cargas": "Le quedan {n} cargas: cada golpe que le llega gasta una y se encuentra una capa de bloqueo más.",
 	"abrigo_anima": "Cada carga que gasta le devuelve un {p} de su energía máxima.",
 	"abrigo_ultima": "Al gastar la última carga, se cura un {p} de su vida máxima.",
+	# (01/12) la maza: el Grito de aliento (en la Fortaleza), el Muro de aliados (en el Baluarte) y el Culatazo (en la Marca)
+	"grito_sin_miedo": "El Miedo no le puede entrar.",
+	"grito_anima": "El primer Aturdido que cause {quien} alarga este estado 1 turno (una sola vez).",
+	"grito_guerra": "Sus golpes tienen un {p} más de probabilidad base de aturdir.",
+	"muro_castigo": "Quien le golpea recibe un golpe de {quien} del {p} de su ataque (una vez por enemigo y turno).",
+	"muro_castigo_mareo": "Cada Castigo mete {n} carga(s) de Mareo al que lo recibe.",
+	"muro_ojo": "Cada Castigo le quita un {p} de su barra de turno al que lo recibe.",
+	"muro_castigo_todos": "El Castigo también protege a {quien}.",
+	"muro_capa": "Bloquea además un {p} de cada golpe.",
+	"muro_no_cede": "No le pueden empujar ni retrasar en la barra.",
+	"muro_brecha": "Si baja del {umbral} de su vida, recupera un {p} de su vida máxima (una vez).",
+	"marca_crit": "Contra él, todos tienen un {p} más de probabilidad de crítico.",
 	"abrigo_filas": "Al acabarse, queda en guardia hasta su siguiente turno.",
 	# (30/11) Escolta
 	"esc_pct": "Cada entrada detrás pega al {p} de un básico.",
@@ -1556,7 +1568,8 @@ static func _frase_extra(clave: String, v, quien: String) -> String:
 	if float(v) == 0.0:
 		return ""
 	return String(EXTRAS[clave]).format({"quien": quien, "v": "+%d %%" % roundi(float(v) * 100.0),
-		"p": "%d %%" % roundi(float(v) * 100.0), "n": str(roundi(float(v)))})
+		"p": "%d %%" % roundi(float(v) * 100.0), "n": str(roundi(float(v))),
+		"umbral": "%d %%" % roundi(AbilityData.MURO_BRECHA_UMBRAL * 100.0)})   # (01/12) Cerrar la brecha
 
 
 static func texto_extras(extras: Dictionary) -> PackedStringArray:
