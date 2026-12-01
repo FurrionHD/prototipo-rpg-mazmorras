@@ -2437,6 +2437,32 @@ func _plan_escudo(yo: Combatant):
 	return null
 
 
+# (01/12) LAS DE APOYO DE LA MAZA, como las usaria un jugador (las que pegan ya las elige _plan_golpe):
+#   MURO DE ALIADOS: sin Baluarte puesto, con algun compañero dentro de su circulo y algun enemigo cerca de los tuyos.
+#   GRITO DE ALIENTO: sin Fortaleza puesta y con algun compañero dentro de su circulo.
+func _plan_maza(yo: Combatant):
+	var tm = _cb.turno_mapa
+	var aliados: Array = _cb._aliados_vivos().filter(func(a): return a != yo)
+	var muro: AbilityData = _habilidad_por_nombre(yo, "muro_de_aliados")
+	if muro != null and _habilidad_lista(yo, muro) and not yo.has_status(StatusEffects.Id.BALUARTE):
+		var dentro: Array = aliados.filter(func(a): return tm.pies_de(a).distance_to(tm.pies_de(yo)) <= muro.forma_radio)
+		var cerca: bool = false
+		for e in _vivos_elegibles():
+			for a in dentro + [yo]:
+				if tm.pies_de(e).distance_to(tm.pies_de(a)) < 160.0:
+					cerca = true
+		if cerca and not dentro.is_empty():
+			_apuntar_accion("muro de aliados a %d" % dentro.size())
+			return {"que": "habilidad", "nombre": muro.nombre, "rango": 99999.0, "aliado": yo}
+	var grito: AbilityData = _habilidad_por_nombre(yo, "grito_de_aliento")
+	if grito != null and _habilidad_lista(yo, grito) and not yo.has_status(StatusEffects.Id.FORTALEZA):
+		var dentro_g: Array = aliados.filter(func(a): return tm.pies_de(a).distance_to(tm.pies_de(yo)) <= grito.forma_radio)
+		if not dentro_g.is_empty():
+			_apuntar_accion("grito de aliento a %d" % dentro_g.size())
+			return {"que": "habilidad", "nombre": grito.nombre, "rango": 99999.0, "aliado": yo}
+	return null
+
+
 # (25/11) Su postura de contraataque (En guardia) si la lleva y la puede usar ya, o null.
 func _postura_lista(yo: Combatant):
 	if _solo_basico:
@@ -2664,6 +2690,9 @@ func _decidir(yo: Combatant, obj: Combatant, rol: String) -> Dictionary:
 			var pe = _plan_escudo(yo)
 			if pe != null:
 				return pe
+			var pm = _plan_maza(yo)   # (01/12)
+			if pm != null:
+				return pm
 			return _plan_golpe(yo, obj)
 		"guerrero", "arquero":
 			var cura = _plan_cura(yo, true)
@@ -2677,6 +2706,9 @@ func _decidir(yo: Combatant, obj: Combatant, rol: String) -> Dictionary:
 				var pe_g = _plan_escudo(yo)
 				if pe_g != null:
 					return pe_g
+			var pm_g = _plan_maza(yo)   # (01/12) el Grito y el Muro de la maza (con escudo o sin el)
+			if pm_g != null:
+				return pm_g
 			# (30/11) EL FILO EMPONZOÑADO (y cualquier HABILIDAD que imbuye el arma): el piloto nunca la usaba (solo elige las
 			# que pegan) y las tandas del Filo no median nada. Con el arma sin imbuir y la habilidad lista, la usa (y otra vez
 			# al gastarse los usos). Si la lleva, NO se pone encima la imbuicion de su magia (la pisaria).
