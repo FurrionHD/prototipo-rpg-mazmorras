@@ -3980,6 +3980,7 @@ func _rehacer_log(lineas: Array) -> void:
 #   PEQUEÑO: te RETRASA en la barra de accion, en proporcion (hasta DESPLAZA_ATB_MAX de barra).
 # Vale igual para los dos bandos (ramas espejo): lo que te interrumpe a ti les interrumpe a ellos.
 const DESPLAZA_CORTA := 24.0
+const DERRIBO_BARRA := 0.5   # (01/12, el jefe) lo que pierde de barra el que cae Derribado
 const DESPLAZA_ATB_MAX := 0.3
 
 func desplazado(c: Combatant, px: float, quien: Combatant = null) -> String:
@@ -4037,7 +4038,15 @@ func aviso_inmune(objetivo: Combatant, lanzador: Combatant) -> void:
 func _cortar_por_control() -> void:
 	enemigos.tick_escarabajo()
 	for c in _enemies + _aliados:
-		if c == null or not c.is_alive() or (c.charging == null and not _casteos.has(c)) or not c.aturdido():
+		# (01/12, la maza) EL QUE CAE DERRIBADO pierde la mitad de su barra al caer (sin pasar del principio).
+		if c != null and c.derribo_pendiente:
+			c.derribo_pendiente = false
+			if _gauge.has(c):
+				_gauge[c] = maxf(0.0, float(_gauge[c]) - UMBRAL * DERRIBO_BARRA)
+				if tactico:
+					efectos._fx_golpe(c, c, 0.0, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.AVISO_RETRASO, 0.5, true)
+		# (01/12) y el Derribado tambien corta lo que preparaba, como el aturdido y el miedo (no le quita el turno).
+		if c == null or not c.is_alive() or (c.charging == null and not _casteos.has(c)) 				or not (c.aturdido() or c.has_status(StatusEffects.Id.DERRIBADO)):
 			continue
 		var linea: String = interrumpir(c, null, true)
 		if linea != "":

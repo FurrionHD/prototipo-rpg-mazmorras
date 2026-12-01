@@ -157,6 +157,17 @@ def silencio(L):      # boca cosida (no puede usar habilidades)
     L.filas(3, 3, ["oo..oo"])
 
 
+def derribado(L):     # (01/12, la maza) tumbado boca abajo, con las piernas que ya no le sostienen, sobre el suelo
+    L.filas(0, 2, ["....1.1.....", ".....1......", "....1.1....."])
+    L.filas(0, 5, [".11.........", "1221.22222..", "12212222222.", ".33.333.3.3.", ".......3...3"])
+    L.filas(0, 11, ["333333333333"])
+
+
+def cojera(L):        # (01/12, la maza) el hueso de la pierna, partido
+    L.filas(0, 0, ["11..........", "1221........", ".12221......", "..12223.....", "...1223.....", "....33.3....",
+                   ".....3.3....", "......1223..", ".......12223", "........1221", "..........11"])
+
+
 def energia(L):       # gota con rayo (energia, mana)
     L.filas(2, 0, ["....1...", "...121..", "..12223.", ".1222223", "12222223", "12222223",
                    "12222223", ".122223.", "..3333.."])
@@ -191,6 +202,8 @@ GLIFOS = [
     ("miedo", "Miedo", miedo, "control", "Miedo"),
     ("silencio", "Silencio", silencio, "control", "Silencio, Ceguera"),
     ("energia", "Energía", energia, "buff", "Segundo aliento, Regen. de maná, Sed de maná"),
+    ("derribado", "Derribado", derribado, "control", "Derribado (la maza)"),
+    ("cojera", "Cojera", cojera, "debuff", "Cojera (la maza: Pierna rota)"),
 ]
 
 
@@ -274,6 +287,7 @@ ASIGNACION = {
     "DESJARRETADO": ("sangrado", "debuff"), "COSTRA_SANGRE": ("sangrado", "especial"),
     # bajadas al enemigo
     "LENTO": ("velocidad", "debuff"), "PEGAJOSO": ("velocidad", "debuff"), "DEBIL": ("debil", "debuff"), "HOJA_TRABADA": ("debil", "debuff"), "AL_ABRIGO": ("barrera", "neutro"), "PROMESA_ROTA": ("ataque", "buff"), "CORAZA_ALZADA": ("defensa", "neutro"), "RETADO": ("marca", "debuff"),
+    "DERRIBADO": ("derribado", "control"), "COJERA": ("cojera", "debuff"),
     "NERVIO_TOCADO": ("debil", "debuff"), "GUARDIA_VENCIDA": ("debil", "debuff"), "COLMILLOS_ROTOS": ("debil", "debuff"),
     "VULNERABLE": ("vulnerable", "debuff"), "CORROSION": ("vulnerable", "cura"), "SAVIA_NEGRA": ("vulnerable", "debuff"),
     "GUARDIA_LEIDA": ("vulnerable", "debuff"), "MARCA": ("marca", "debuff"), "HUECO_SENALADO": ("marca", "debuff"),

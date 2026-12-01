@@ -49,6 +49,7 @@ todo_lo_ve = true
 
 [resource]
 script = ExtResource("1_g8nro")
+inmune_estados = [100]
 drop_runa = ExtResource("99_runa")
 dureza = 0.5
 centro_suelo = 0.57

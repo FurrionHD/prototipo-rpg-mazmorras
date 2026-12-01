@@ -2103,6 +2103,8 @@ func apply_status(id: int, turns: int = -1, magnitude: float = -1.0,
 	# DOS MENTES (el ciempies): este aturdimiento se queda en una cabeza; solo con las dos dormidas pasa a ser de verdad.
 	if id == StatusEffects.Id.ATURDIDO and dos_mentes and not _dormir_cabezas():
 		return
+	if id == StatusEffects.Id.DERRIBADO:
+		derribo_pendiente = true
 	# LAS CARGAS: un control que prende le quita una, y el agua a la de fuego.
 	if StatusEffects.es_control(id) or (id == StatusEffects.Id.MOJADO and carga_elemento == Elementos.Elemento.FUEGO):
 		frenar_carga()
@@ -2399,7 +2401,8 @@ func tick_statuses() -> Dictionary:
 		# Buff/debuff de stat = ni DoT, ni cura, ni maná, ni stun (se salta el primer decremento).
 		# La Paralisis tampoco: sus turnos son fijos, cuenta desde el primero.
 		var p_paraliza: float = float(e.d.get("paralisis", 0.0))
-		var es_stat: bool = dmg <= 0.0 and cura <= 0.0 and mana <= 0.0 and not e.is_stun() and p_paraliza <= 0.0
+		# (01/12) el Derribado ("derriba") tampoco se salta el primero: se levanta al llegarle el turno, como el aturdido
+		var es_stat: bool = dmg <= 0.0 and cura <= 0.0 and mana <= 0.0 and not e.is_stun() and p_paraliza <= 0.0 			and not bool(e.d.get("derriba", false))
 		if arde.has(e.id()) and arde[e.id()] != e:
 			dmg = 0.0   # una brasa floja: no arde mientras haya una mas fuerte, pero se gasta igual
 		if e.is_stun():
@@ -2890,6 +2893,7 @@ const UMBRAL_CONTROL := {
 	StatusEffects.Id.ATURDIDO: [3, 5, 7, 9],
 	StatusEffects.Id.MIEDO: [3, 4, 5, 6],
 	StatusEffects.Id.PARALISIS: [3, 4, 5, 6],
+	StatusEffects.Id.DERRIBADO: [3, 4, 5, 6],
 }
 const CONTROL_SUBE := 1.25
 const CONTROL_RESET := 4   # turnos suyos sin caer para que su barra vuelva un escalon atras
@@ -2900,6 +2904,7 @@ var _ctrl_frio: Dictionary = {}      # id -> turnos suyos sin caer
 var _ctrl_recibio: Dictionary = {}   # id -> true si este turno suyo ha recibido alguna carga
 var _ctrl_lleno: bool = false        # la barra ya se ha llenado: el apply_status que viene entra de verdad
 var ultimo_control_cargas: bool = false   # el ultimo apply_status solo metio cargas (el control no ha entrado)
+var derribo_pendiente: bool = false  # (01/12) le acaban de derribar: el combate le quita media barra (_cortar_por_control)
 var ctrl_umbral_red: Dictionary = {}  # EN EL ESPEJO: lo que pide cada barra, como llega de la sala (no sabe sus caidas)
 
 
@@ -3143,7 +3148,8 @@ func limpiar_debuffs(cuantos: int = 99) -> Array:
 		return []
 	var ids: Array = []
 	for e in statuses:
-		if bool(e.d.get("debuff", false)) and not ids.has(e.id()):
+		# (01/12) lo que no se cura (la Cojera: lo que rompe el Rompepiernas, roto se queda)
+		if bool(e.d.get("debuff", false)) and not bool(e.d.get("no_se_limpia", false)) and not ids.has(e.id()):
 			ids.append(e.id())
 	ids.shuffle()
 	var out: Array = []

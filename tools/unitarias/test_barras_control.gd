@@ -109,3 +109,34 @@ func test_inmune_no_suma() -> void:
 	c.apply_status(AT)
 	cierto(not c.sumar_cargas_control(AT, 5), "inmune: los nodos no le meten cargas")
 	igual(c.cargas_control(AT), 0, "su barra sigue a 0")
+
+
+# (01/12, la maza) EL DERRIBADO: su barra 3/4/5/6, no quita el turno, se levanta al llegarle y avisa al combate (media barra).
+func test_derribado() -> void:
+	var DE := StatusEffects.Id.DERRIBADO
+	igual(_uno(true).umbral_control(DE), 6, "jefe: Derribado 6")
+	var c := _uno()
+	c.apply_status(DE)
+	cierto(c.has_status(DE), "al normal le entra al primero")
+	cierto(c.derribo_pendiente, "y el combate se entera para quitarle media barra")
+	cierto(not c.aturdido(), "no es un aturdido: no pierde el turno")
+	var ev: Dictionary = c.tick_statuses()
+	cierto(not bool(ev.stunned), "le llega su turno y juega")
+	cierto(not c.has_status(DE), "se levanta al llegarle el turno")
+
+
+# (01/12, la maza) LA COJERA: -5 % de velocidad por carga, hasta 3; no se limpia y no sale de la pelea.
+func test_cojera() -> void:
+	var CO := StatusEffects.Id.COJERA
+	var c := _uno()
+	var v0: float = c.spd()
+	for i in 4:
+		c.apply_status(CO)
+	igual(c.stacks_de(CO), 3, "tres cargas como mucho")
+	cerca(c.spd() / v0, 0.85, 0.001, "-15 % de velocidad")
+	c.limpiar_debuffs()
+	cierto(c.has_status(CO), "no se limpia")
+	igual(StatusEffects.estados_que_salen(c.statuses).size(), 0, "y no sale de la pelea")
+	for i in 10:
+		c.tick_statuses()
+	cierto(c.has_status(CO), "ni se va con los turnos")

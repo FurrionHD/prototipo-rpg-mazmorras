@@ -63,7 +63,7 @@ pesos = {"agilidad": 26, "destreza": 12, "fuerza": 10, "magia": 50, "resistencia
 ; FLOTA (el viento le corta las cargas), INMUNE AL ATURDIDO (idea del jefe: hay que cortarle El ojo se abre con Miedo o
 ; moviendola) y SIN la Carne que se cierra.
 vuela = true
-inmune_estados = [7]
+inmune_estados = [7, 100]
 sin_regen = true
 ; TENTACULOS QUE CUELGAN: al empezar su turno, a todos los tuyos pegados a ella (el hueco del cuerpo a cuerpo, 30), un
 ; latigazo MAGICO de Rayo de 0,35 de su golpe magico (CombatEnemigos._tentaculos_que_cuelgan).

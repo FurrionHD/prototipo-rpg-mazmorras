@@ -90,7 +90,9 @@ enum Id { VENENO, SANGRADO, QUEMADURA, LENTO, DEBIL, VULNERABLE, FORTALEZA, ATUR
 	AL_ABRIGO,
 	PROMESA_ROTA,
 	CORAZA_ALZADA,
-	RETADO }
+	RETADO,
+	DERRIBADO,
+	COJERA }
 
 # Veneno: base de daño (nivel 1) + tope global de stacks. Cada stack DUPLICA el daño
 # (base x 2^(stacks-1)); las habilidades/enemigos capan a que stack llegan. PROVISIONAL.
@@ -259,7 +261,7 @@ static func prob_final(prob_base: float, atacante, objetivo, id: int,
 # control total, entra aqui.
 # La PARALISIS (03/11) tambien: resiste como un control y gasta su escalon, pero solo te quita el turno si falla la
 # tirada; por eso no lleva is_stun, y una carga solo se corta el turno que la falla (ver Combatant.tick_statuses).
-const CONTROL := [Id.ATURDIDO, Id.MIEDO, Id.PARALISIS]
+const CONTROL := [Id.ATURDIDO, Id.MIEDO, Id.PARALISIS, Id.DERRIBADO]   # (01/12) el Derribado tambien va por barra
 
 static func es_control(id: int) -> bool:
 	return CONTROL.has(id)
@@ -940,6 +942,22 @@ static var _defs: Dictionary = {
 	# menos (extras: el %, los pinchos, rehacer). Los turnos, los del Muro.
 	# (30/11, escudo grande: PROVOCACION, rama del DUELO) el retado: solo puede ir a por quien le reto (eso ya lo hace la
 	# provocacion). Dentro, lo de sus nodos: Entre tu y yo (quien le reto le pega mas), Mirada de reto (pega menos).
+	# (01/12, la maza) DERRIBADO: en el suelo, boca abajo y con las patas que no le sostienen. NO quita el turno: se levanta
+	# al llegarle (dura hasta su turno), pero al caer pierde la mitad de su barra y la habilidad que preparaba, y mientras
+	# esta en el suelo todo le entra POR LA ESPALDA. Va por su barra de control (3/4/5/6). Los sin piernas, inmunes.
+	Id.DERRIBADO: {
+		"id": Id.DERRIBADO, "nombre": "Derribado", "icono": "🛐", "color": Color(0.9, 0.55, 0.25),
+		"turns": 1, "debuff": true, "derriba": true,
+		"descripcion": "Las piernas dicen basta y el suelo sube a recibirle. Se levantará, pero no ahora.",
+	},
+	# (01/12, la maza) COJERA: lo que rompe el Rompepiernas, roto se queda. Cada carga -5 % de velocidad, hasta 3, y no se va en
+	# toda la pelea (ni se cura).
+	Id.COJERA: {
+		"id": Id.COJERA, "nombre": "Cojera", "icono": "🦯", "color": Color(0.75, 0.5, 0.35),
+		"turns": 999, "debuff": true, "stack_mode": "merge", "max_stacks": 3, "spd_mult": 0.95, "no_se_limpia": true,
+		"de_la_pelea": true,
+		"descripcion": "Esa pierna ya no va a volver a ser la misma. Por lo menos hoy.",
+	},
 	Id.RETADO: {
 		"id": Id.RETADO, "nombre": "Retado", "icono": "🥊", "color": Color(0.9, 0.55, 0.3),
 		"turns": 2, "debuff": true, "con_extras": true,
