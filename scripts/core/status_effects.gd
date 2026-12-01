@@ -398,7 +398,7 @@ static var _defs: Dictionary = {
 	},
 	Id.FORTALEZA: {   # buff de ataque
 		"id": Id.FORTALEZA, "nombre": "Fortaleza", "icono": "💪", "color": Color(0.95, 0.8, 0.2),
-		"turns": 3, "atk_mult": 1.25,
+		"turns": 3, "atk_mult": 1.25, "con_extras": true,   # (01/12) con_extras: el Grito de aliento lleva su arbol dentro
 		"descripcion": "Los golpes salen con todo el cuerpo detrás.",
 	},
 	Id.ATURDIDO: {   # pierde el turno; lo aplica el aturdir CRITICO de contundentes (Fase 2)
@@ -448,12 +448,12 @@ static var _defs: Dictionary = {
 	},
 	Id.BALUARTE: {   # buff de DEFENSA: tampoco habia ninguno, y dos habilidades ya lo prometian
 		"id": Id.BALUARTE, "nombre": "Baluarte", "icono": "🛡", "color": Color(0.6, 0.75, 0.95),
-		"turns": 3, "def_mult": 1.25,
+		"turns": 3, "def_mult": 1.25, "con_extras": true,   # (01/12) con_extras: el Muro de aliados lleva su arbol dentro
 		"descripcion": "Plantado y entero. Lo que viene, rebota.",
 	},
 	Id.MARCA: {   # el marcado encaja mas daño DE TODOS: es el efecto que hace valer al grupo
 		"id": Id.MARCA, "nombre": "Marca", "icono": "🎯", "color": Color(0.95, 0.45, 0.3),
-		"turns": 3, "dmg_taken_mult": 1.25, "debuff": true,
+		"turns": 3, "dmg_taken_mult": 1.25, "debuff": true, "con_extras": true,   # (01/12) con_extras: el Culatazo
 		"descripcion": "Le has enseñado a todos por dónde entra.",
 	},
 	Id.HERIDA_PROFUNDA: {   # le llega la MITAD de cada cura

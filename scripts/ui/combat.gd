@@ -2281,6 +2281,8 @@ func _begin_player_turn() -> void:
 	# enemigos ya la han "sentido" al elegir objetivo). Al llegar a 0 deja de atraer golpes.
 	if _player.provocar_turnos > 0:
 		_player.provocar_turnos -= 1
+	if _player.aggro_extra_turnos > 0:   # (01/12) Aqui estoy yo (Grito de aliento), igual: turnos SUYOS
+		_player.aggro_extra_turnos -= 1
 	# COBERTURA (escudo grande): igual que la Provocacion, dura N turnos SUYOS y baja al empezarlos.
 	# Al llegar a 0 se rompe la pareja por los dos lados, o el protegido se queda con un protector
 	# que ya no le tapa nada y la redireccion tendria que estar comprobandolo en cada sorteo.

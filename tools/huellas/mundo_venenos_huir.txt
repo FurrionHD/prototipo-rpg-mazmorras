@@ -101,67 +101,16 @@ f1102 PULSA ⚡ ¡Soltar Golpe demoledor!
 f1103 LOG … 12,35 de daño en total: 2. Trent (7,41), 3. Jabalí (4,94)  Causa Aturdido.
 f1103 Trent hp=51.997 mp=20.594 en=0.000
 f1103 Jabalí hp=49.660 mp=20.330 en=0.000
-f1161 LOG ⏳ 3. Jabalí prepara Pisotón. ¡Apártate! Si queda Aturdido, se interrumpe.
-f1199 LOG ¡Turno de Dasui! Elige una acción.
-f1201 PULSA Defender
-f1202 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f1202 Dasui hp=199.557 mp=20.000 en=79.300
-f1227 LOG … 0,88 de daño en total (aciertan 2 de 2 golpes).
-f1227 Daniel hp=188.752 mp=20.000 en=139.025
-f1285 LOG 🔮 Eclipse — recita la frase 2/4:
-f1287 PULSA frase Oscuridad y luz
-f1288 LOG ✓ Frase correcta. Sigue en el próximo turno.
-f1288 Agirato ochinan hp=198.795 mp=36.500 en=177.425
-f1310 LOG ¡Turno de Daniel! Elige una acción.
-f1312 PULSA Huir
-f1313 LOG Daniel intenta huir, pero Jabalí se lo impide (tenía un 71 % de probabilidad de huir).
-f1316 LOG ¡Turno de Catalardio! Elige una acción.
-f1318 PULSA Atacar
-f1319 LOG Catalardio golpea con Martillo grande e inflige 12,07 de daño.
-f1319 Trent hp=39.923 mp=20.594 en=0.000
-f1383 LOG ¡Turno de Dasui! Elige una acción.
-f1385 PULSA Habilidad
-f1388 PULSA _ability_box: atras (apagados: Tajo devastador  (72 EN)  ⏳1 [⛔ Se recarga en 1 turno])
-f1391 PULSA Atacar
-f1392 LOG ¡Crítico! Dasui golpea con Mandobles e inflige 15,54 de daño. 💥
-f1392 Dasui hp=199.557 mp=20.000 en=121.300
-f1392 Trent hp=24.380 mp=20.594 en=0.000
-f1453 LOG 2. Trent pierde el turno: está Aturdido. 💫
-f1489 LOG 🔮 Eclipse — recita la frase 3/4:
-f1491 PULSA frase Feliz aniversario 20
-f1492 LOG ✓ Frase correcta. Sigue en el próximo turno.
-f1499 LOG ¡Crítico! 3. Jabalí ataca a Daniel y le inflige 0,6 de daño. 💥
-f1499 Daniel hp=188.149 mp=20.000 en=139.025
-f1572 LOG ¡Turno de Daniel! Elige una acción.
-f1574 PULSA Atacar
-f1575 LOG Daniel golpea con Maza pequeña e inflige 4,9 de daño.
-f1575 Daniel hp=188.149 mp=20.000 en=174.025
-f1575 Trent hp=19.477 mp=20.594 en=0.000
-f1637 LOG ¡Turno de Catalardio! Elige una acción.
-f1639 PULSA Defender
-f1640 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f1640 Catalardio hp=198.355 mp=24.620 en=166.275
-f1649 LOG ¡Turno de Dasui! Elige una acción.
-f1651 PULSA Objeto
-f1654 PULSA _objeto_box: Poción de maná media  x1
-f1657 PULSA _objeto_box: Agirato ochinan  (199/200 ♥  37/37 🔷)
-f1658 LOG Dasui le da Poción de maná media a Agirato ochinan. 🔷 29 de maná: 10 ahora y 19 durante los 2 turnos siguientes.
-f1661 LOG 🔮 Eclipse — recita la frase 4/4:
-f1663 PULSA frase Kingdom Hearts
-f1664 LOG ✓ ¡Conjuro completo! Se puede lanzar en el próximo turno.
-f1681 LOG ⏳ 3. Jabalí prepara Cornada. ¡Apártate! Si queda Aturdido, se interrumpe.
-f1717 LOG ⏳ 2. Trent prepara Ramazo. ¡Apártate! Si queda Aturdido, se interrumpe.
-f1763 LOG ¡Turno de Daniel! Elige una acción.
-f1765 PULSA Atacar
-f1766 LOG Daniel golpea con Maza pequeña e inflige 5,36 de daño.
-f1766 Daniel hp=188.149 mp=20.000 en=181.025
-f1766 Trent hp=14.119 mp=20.594 en=0.000
-f1829 LOG … 0,65 de daño.
-f1829 Daniel hp=187.497 mp=20.000 en=181.025
-f1886 LOG El conjuro está listo. ¡Lánzalo!
-f1888 PULSA 🔥 ¡Lanzar Eclipse!
-f1889 LOG ¡Victoria contra 3 enemigos! 🎉  Recupera 1,94 de maná. 🔷
-f1889 Agirato ochinan hp=198.795 mp=19.110 en=177.425
-f1889 Trent hp=0.000 mp=20.594 en=0.000
-f1889 Jabalí hp=0.000 mp=20.330 en=0.000
-FIN f1889 estado=3
+f1161 LOG Daniel esquiva el ataque de 3. Jabalí. 💨
+f1219 LOG ¡Turno de Dasui! Elige una acción.
+f1221 PULSA Defender
+f1222 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f1222 Dasui hp=199.557 mp=20.000 en=79.300
+f1248 LOG 🔮 Eclipse — recita la frase 2/4:
+f1250 PULSA frase Oscuridad y luz
+f1251 LOG ✓ Frase correcta. Sigue en el próximo turno.
+f1251 Agirato ochinan hp=198.795 mp=36.500 en=177.425
+f1273 LOG ¡Turno de Daniel! Elige una acción.
+f1275 PULSA Huir
+f1276 LOG Habéis escapado. 🏃  (Dejáis atrás 2 enemigos en pie)
+FIN f1276 estado=3

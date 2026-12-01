@@ -208,7 +208,24 @@ var prov_peso: float = 0.0
 var prov_castigados: Dictionary = {}
 
 func plantado_por_muro() -> bool:
-	return muro_inamovible and proteger_turnos > 0
+	if muro_inamovible and proteger_turnos > 0:
+		return true
+	# (01/12) EL MURO NO CEDE (Muro de aliados, la maza): los protegidos tampoco se mueven ni se retrasan.
+	var bal = get_status(StatusEffects.Id.BALUARTE)
+	return bal != null and bool(bal.extra("muro_no_cede", false))
+
+
+# (01/12) GRITO DE GUERRA (Grito de aliento): con su Fortaleza, sus golpes aturden este tanto mas (probabilidad base).
+func aturdir_de_estados() -> float:
+	var f = get_status(StatusEffects.Id.FORTALEZA)
+	return float(f.extra("grito_guerra", 0.0)) if f != null else 0.0
+
+
+# (01/12) REBOTAR EL GOLPE (Aplastamiento): cubierto tras usarla, al que te pega y se lo paras, este % menos de barra.
+var rebota_cubierto: float = 0.0
+# (01/12) AQUI ESTOY YO (Grito de aliento): te eligen x aggro_extra durante aggro_extra_turnos turnos tuyos.
+var aggro_extra: float = 0.0
+var aggro_extra_turnos: int = 0
 
 # (30/11) PLANTADO EN CARNE (Guardia de carne): ni empujones ni retrasos.
 func carne_plantado() -> bool:
@@ -219,6 +236,10 @@ func carne_plantado() -> bool:
 # gasta (la carga de anular, una de coraza). 'defendiendo' = el golpe se resuelve con tu guardia arriba.
 func fac_capas_golpe(defendiendo: bool) -> float:
 	var f: float = 1.0 - clampf(fac_capa_lado, 0.0, 1.0)
+	# (01/12) CAPA DEL MURO (Muro de aliados): los protegidos, su capa mientras dure el Baluarte.
+	var bal = get_status(StatusEffects.Id.BALUARTE)
+	if bal != null and float(bal.extra("muro_capa", 0.0)) > 0.0:
+		f *= 1.0 - clampf(float(bal.extra("muro_capa", 0.0)), 0.0, 1.0)
 	# (30/11) AL ABRIGO (Cobertura): las cargas; cada golpe gasta una con su capa (Carga que anima, Ultima carga)
 	var ab_g = get_status(StatusEffects.Id.AL_ABRIGO)
 	if ab_g != null and int(ab_g.extra("abrigo_cargas", 0)) > 0:
@@ -257,6 +278,7 @@ func fac_al_empezar_turno() -> void:
 		crit_siguiente_vivo = true
 	guardia_recupera = 0.0
 	guardia_recupera_quedan = 0
+	rebota_cubierto = 0.0
 	fac_coraza_cargas = 0
 	fac_anula_lista = false
 	fac_resist_def = 0.0
@@ -1133,6 +1155,11 @@ func es_inmune(id: int) -> bool:
 	# Las arañas mutantes: la Tejedora no se quema (y la Tormentosa, de rayo, ya lo tiene por su elemento).
 	if carga_elemento == Elementos.Elemento.FUEGO and id == StatusEffects.Id.QUEMADURA:
 		return true
+	# (01/12) SIN MIEDO (Grito de aliento): con su Fortaleza, el Miedo no le entra.
+	if id == StatusEffects.Id.MIEDO:
+		var fz = get_status(StatusEffects.Id.FORTALEZA)
+		if fz != null and bool(fz.extra("grito_sin_miedo", false)):
+			return true
 	for e in statuses:
 		if e.inmuniza_a(id):
 			return true
@@ -2261,6 +2288,9 @@ func _al_quitar_status(inst) -> void:
 		filas_pendiente = true
 	if id_est == StatusEffects.Id.CONGELADO:
 		_deshielo_pendiente = true   # se pone en _tras_quitar, cuando la lista ya esta escrita (si no, se la comeria)
+	# (01/12, Golpe demoledor) CONMOCION: al pasarsele el aturdido, sigue Lento (tambien en _tras_quitar).
+	if id_est == StatusEffects.Id.ATURDIDO and int(inst.extra("conmocion", 0)) > 0:
+		_conmocion_pendiente = maxi(_conmocion_pendiente, int(inst.extra("conmocion", 0)))
 	if not _hp_escalado_por.has(id_est):
 		return
 	var m: float = float(_hp_escalado_por[id_est])
@@ -2316,7 +2346,15 @@ func _quitar_status(id: int) -> int:
 # dos turnos sin poder volver a congelarte. Para ti y para los enemigos.
 var _deshielo_pendiente: bool = false
 
+var _conmocion_pendiente: int = 0
+
 func _tras_quitar() -> void:
+	if _conmocion_pendiente > 0:
+		var t_c: int = _conmocion_pendiente
+		_conmocion_pendiente = 0
+		if is_alive():
+			apply_status(StatusEffects.Id.LENTO, t_c)
+			print("[estado] %s: la conmocion le deja Lento %d turno(s)" % [nombre, t_c])
 	if not _deshielo_pendiente:
 		return
 	_deshielo_pendiente = false

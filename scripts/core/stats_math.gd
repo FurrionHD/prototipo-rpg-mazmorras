@@ -543,6 +543,12 @@ static func imbue_proc_chance(base: float, stat: float, rival_resistencia: float
 # ESCUDO, que pega con la DEFENSA del que lo da (Combatant.atk_escudo) y no con su arma. Solo
 # cambia la MAGNITUD: esquiva, critico y aturdir se siguen resolviendo igual, porque quien pega
 # sigue siendo el mismo con su misma Destreza.
+# (01/12, Culatazo) TODOS A UNA: a quien lleva su Marca, mas critico de todo el que le pegue.
+static func marca_crit_de(defender: Combatant) -> float:
+	var mk = defender.get_status(StatusEffects.Id.MARCA)
+	return float(mk.extra("marca_crit", 0.0)) if mk != null else 0.0
+
+
 # LA ESQUIVA FISICA de 'defender' contra 'attacker' (la de resolve_attack, sacada aqui el 01/12 para el Choque en cadena).
 static func prob_esquiva(attacker: Combatant, defender: Combatant) -> float:
 	# Esquiva EXTRA de HABILIDADES/BUFFS (0 = ninguna). Si hay, SUMA a la esquiva y ademas
@@ -594,7 +600,7 @@ static func resolve_attack(attacker: Combatant, defender: Combatant,
 	# clamp, sobre la probabilidad ya resuelta, para que reduzca lo que de verdad te iban a sacar.
 	var crit_p := clampf(crit_chance(atk_dex, def_agi) + attacker.crit_bonus + attacker.crit_flat
 		+ attacker.status_crit_flat() + crit_extra + critico_espada(attacker, defender) - defender.crit_resist
-		+ attacker.crit_siguiente, 0.0, 1.0)   # (30/11) + Leer el golpe (Postura de rodela)
+		+ attacker.crit_siguiente + marca_crit_de(defender), 0.0, 1.0)   # (30/11) + Leer el golpe (Postura de rodela)
 	if defending:
 		crit_p *= DEFEND_CRIT_MULT
 	# EL ATURDIR VA POR DONDE VAN TODOS LOS ESTADOS. Hasta ahora tenia carril propio -- su propio
@@ -608,9 +614,15 @@ static func resolve_attack(attacker: Combatant, defender: Combatant,
 	# eficacia del atacante. Lo que evita el encadenado ya no es un tope, es el decaimiento de control.
 	var aturde_p := 0.0
 	if attacker.aturdir_base > 0.0:
-		aturde_p = StatusEffects.prob_final(attacker.aturdir_base, attacker, defender,
+		# (01/12) + el Grito de guerra (Grito de aliento) que lleve encima
+		aturde_p = StatusEffects.prob_final(attacker.aturdir_base + attacker.aturdir_de_estados(), attacker, defender,
 			StatusEffects.Id.ATURDIDO)
 
+	# (01/12, Culatazo) ABRIRLE LA GUARDIA: el siguiente golpe de un compañero del que se la abrio no se puede esquivar.
+	if puede_esquivar and defender.has_meta(&"guardia_abierta") and defender.get_meta(&"guardia_abierta") != attacker:
+		defender.remove_meta(&"guardia_abierta")
+		puede_esquivar = false
+		print("[maza] %s tiene la guardia abierta: este golpe no se esquiva" % defender.nombre)
 	# 1) Esquiva: base − penalizacion de esquiva del defensor (escudo estorba). Sin 'puede_esquivar' (el apreton
 	# del Enrosque: te tiene rodeado) no hay a donde apartarse.
 	if puede_esquivar and randf() < evade_p:
