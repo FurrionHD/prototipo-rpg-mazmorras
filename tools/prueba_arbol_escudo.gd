@@ -263,22 +263,49 @@ func _embestida() -> void:
 	ch.infalible = true
 	var choque: Dictionary = t.choque_de_tiron(es[0], yo, ch.tiron)
 	_ver(choque.get("contra") == es[1], "el empujon lo estampa contra el de detras")
+	# (01/12) el de detras SE PUEDE APARTAR: aqui sin esquiva ninguna, para ver el choque entero
+	var penal1: float = es[1].evasion_penal
+	es[1].evasion_penal = 9.0
 	var hp1: float = es[1].current_hp
 	var atur := false
+	var x_antes: Vector2 = t.pies_de(es[0])
 	for intento in 4:   # (el aturdido al techo del 95 %)
 		if intento > 0:
 			yo = await _turno()
 			await _colocar(yo, [8.0, 8.0 + t.radio_pisa(es[0]) * 2.0 + 2.0, 200.0])
 			hp1 = es[1].current_hp
-		var c_antes: Dictionary = t.choque_de_tiron(es[0], yo, ch.tiron)
+		x_antes = t.pies_de(es[0])
 		_lanzar(ch, t.pies_de(es[0]))
 		atur = es[0].has_status(StatusEffects.Id.ATURDIDO)
-		print("    [traza] intento %d: yo %s, es0 %s, es1 %s, choque antes %s, es1 %d -> %d, aturdido %s" % [intento, str(t.pies_de(yo)),
-			str(t.pies_de(es[0])), str(t.pies_de(es[1])), str(c_antes), roundi(hp1), roundi(es[1].current_hp), str(atur)])
 		if atur:
 			break
 	_ver(atur, "Contra la pared: el estampado queda Aturdido")
 	_ver(es[1].current_hp < hp1, "Choque en cadena: el otro se lleva el choque (%d)" % roundi(hp1 - es[1].current_hp))
+	await _esperar_a(func(): return t._tirones.is_empty(), 5.0)
+	# (estaban a 2 px: pegado = no se mueve; sin parar, se le meteria 18 px encima)
+	var movido: float = t.pies_de(es[0]).distance_to(x_antes)
+	_ver(movido < 4.0, "el empujon se para pegado al otro (se mueve %.1f de %.0f px)" % [movido, absf(ch.tiron)])
+	# y SI SE APARTA: ni daño ni aturdido para el de detras, y el empujado sigue de largo (el empujon entero)
+	var bonus1: float = es[1].evasion_bonus
+	es[1].evasion_penal = -9.0
+	es[1].evasion_bonus = 9.0   # (al techo del 65 %: varios intentos)
+	var aparta := false
+	for intento in 10:
+		yo = await _turno()
+		await _colocar(yo, [8.0, 8.0 + t.radio_pisa(es[0]) * 2.0 + 2.0, 200.0])
+		hp1 = es[1].current_hp
+		var x0: Vector2 = t.pies_de(es[0])
+		_lanzar(ch, t.pies_de(es[0]))
+		if es[1].current_hp < hp1 or es[1].has_status(StatusEffects.Id.ATURDIDO):
+			continue   # no se ha apartado: otra vez
+		aparta = true
+		await _esperar_a(func(): return t._tirones.is_empty(), 5.0)
+		var recorre: float = t.pies_de(es[0]).distance_to(x0)
+		_ver(recorre > absf(ch.tiron) - 2.0, "se aparta: el empujado sigue de largo (%.1f de %.0f px)" % [recorre, absf(ch.tiron)])
+		break
+	_ver(aparta, "el de detras se aparta alguna vez (y entonces no se lleva nada)")
+	es[1].evasion_penal = penal1
+	es[1].evasion_bonus = bonus1
 	# ATROPELLO: los tres en linea; el primero entero, los de detras al 60 %
 	yo = await _turno()
 	if yo == null:

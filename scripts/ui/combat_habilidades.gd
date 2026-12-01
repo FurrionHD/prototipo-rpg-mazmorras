@@ -976,18 +976,25 @@ var _aliados_mapa = null
 # A quien se le puede echar una habilidad de aliado: los vivos, sin el que la usa si es de cubrir.
 # (30/11, Embestida) LO QUE PASA AL ESTAMPARLO ('choque' = TurnoMapa.choque_de_tiron): Aturdido (Contra la pared), el % de
 # mas del golpe (Aplastado) y, contra otro enemigo, el choque en cadena. Devuelve lo que añadir al registro.
+# (01/12, el jefe) CONTRA OTRO, ESE SE PUEDE APARTAR (su esquiva de siempre contra ti, tambien con Mano segura: lo que le
+# cae encima es un cuerpo, no tu arma). Si se aparta no hay choque para NINGUNO: el empujado solo se lleva el escudazo y
+# sigue el empujon entero (se le quita a 'choque' el "desplaza" que lo paraba en el otro).
 func _estampar(ab: AbilityData, t: Combatant, choque: Dictionary) -> Array:
 	var out: Array = []
 	if choque.is_empty() or t == null or not t.is_alive():
 		return out
 	var p: Combatant = _pantalla._player
 	var contra: Combatant = choque.get("contra")
+	if contra != null and (not contra.is_alive() or StatsMath.tira_esquiva(p, contra)):
+		choque.erase("desplaza")
+		out.append("%s se aparta y %s pasa de largo" % [_pantalla._etq(contra), _pantalla._etq(t)])
+		return out
 	out.append("%s se estampa contra %s" % [_pantalla._etq(t), _pantalla._etq(contra) if contra != null else "la pared"])
 	if ab.pared_aturde > 0.0 and randf() < StatusEffects.prob_final(ab.pared_aturde, p, t, StatusEffects.Id.ATURDIDO):
 		t.apply_status(StatusEffects.Id.ATURDIDO)
 		out.append("%s queda Aturdido" % _pantalla._etq(t))
 	if ab.aplastado > 0.0:
-		var d: float = dano_de_habilidad_contra(p, ab, t) * ab.aplastado
+		var d: float = dano_de_habilidad_contra(p, ab, t, true) * ab.aplastado   # el escudazo ya le ha entrado
 		if d > 0.0:
 			t.take_damage(d)
 			_pantalla._apuntar_dano(t, d, p)
@@ -995,7 +1002,7 @@ func _estampar(ab: AbilityData, t: Combatant, choque: Dictionary) -> Array:
 			if not t.is_alive():
 				_pantalla._morir_enemigo(t)
 	if contra != null and ab.choque_cadena > 0.0 and contra.is_alive():
-		var d2: float = dano_de_habilidad_contra(p, ab, contra) * ab.choque_cadena
+		var d2: float = dano_de_habilidad_contra(p, ab, contra, true) * ab.choque_cadena   # la esquiva ya se ha tirado arriba
 		if d2 > 0.0:
 			contra.take_damage(d2)
 			_pantalla._apuntar_dano(contra, d2, p)
@@ -1738,9 +1745,12 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 				for t in tocados:
 					if t.is_alive() and int(conecto_por_obj.get(t, 0)) > 0:
 						# (30/11, Embestida) CONTRA LA PARED / APLASTADO / CHOQUE EN CADENA: antes de moverlo, contra que se estampa
+						# (01/12) y si se estampa contra otro (y no se aparta), el empujon se queda pegado a el ("desplaza").
+						var choque: Dictionary = {}
 						if ab.pared_aturde > 0.0 or ab.aplastado > 0.0 or ab.choque_cadena > 0.0:
-							estados_log += _estampar(ab, t, _pantalla.turno_mapa.choque_de_tiron(t, _pantalla._player, ab.tiron))
-						_pantalla.turno_mapa.pedir_tiron(t, _pantalla._player, ab.tiron)
+							choque = _pantalla.turno_mapa.choque_de_tiron(t, _pantalla._player, ab.tiron)
+							estados_log += _estampar(ab, t, choque)
+						_pantalla.turno_mapa.pedir_tiron(t, _pantalla._player, ab.tiron, null, choque.get("desplaza"))
 						# Grande, le corta la carga que tenga; pequeño, le retrasa en la barra.
 						var dsp: String = _pantalla.desplazado(t, ab.tiron, _pantalla._player)
 						if dsp != "":
@@ -2126,8 +2136,9 @@ static func forma_alargada(f, p: Combatant):
 # LO QUE LA HABILIDAD 'ab' DE 'p' LE HARIA A 'v' si fuera su objetivo (06/11, el Filo de aire): sus golpes contra UNO,
 # con el plan de manos y de escudo, cada uno con su esquiva y su critico, x dano_mult, el multiplicador del golpe, la
 # municion y el Daño de habilidades (lo mismo que _resolver_golpe_hab, sin escudos de subditos ni efectos). Sin habilidad
-# (el basico), un golpe de arma. -1 si los esquiva todos.
-func dano_de_habilidad_contra(p: Combatant, ab: AbilityData, v: Combatant) -> float:
+# (el basico), un golpe de arma. -1 si los esquiva todos. 'sin_esquiva' (01/12): la esquiva ya se ha tirado aparte (el
+# estampado) o no toca.
+func dano_de_habilidad_contra(p: Combatant, ab: AbilityData, v: Combatant, sin_esquiva: bool = false) -> float:
 	if ab == null:
 		var rb: Dictionary = StatsMath.resolve_attack(p, v, _pantalla.enemigo_defiende(v, p))
 		return -1.0 if rb.get("evaded", false) else float(rb["damage"])
@@ -2141,8 +2152,10 @@ func dano_de_habilidad_contra(p: Combatant, ab: AbilityData, v: Combatant) -> fl
 		if not idxs.is_empty():
 			p.set_active_hand(idxs[mini(int(plan[i]["hand"]), idxs.size() - 1)])
 		var atk_ov: float = p.atk_escudo() if ab.golpe_es_de_escudo(i) else -1.0
+		# (01/12) MANO SEGURA tambien aqui: sin esto, el Choque en cadena / Aplastado / Filo de aire de una habilidad que no
+		# falla se podian esquivar (la prueba de la Embestida fallaba 1 de cada 5).
 		var r: Dictionary = StatsMath.resolve_attack(p, v, _pantalla.enemigo_defiende(v, p), atk_ov, ab.crit_extra,
-			ab.penetracion_extra)
+			ab.penetracion_extra, not ab.infalible and not sin_esquiva)
 		if r.get("evaded", false):
 			continue
 		alguno = true

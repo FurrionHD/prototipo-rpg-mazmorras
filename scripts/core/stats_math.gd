@@ -543,6 +543,32 @@ static func imbue_proc_chance(base: float, stat: float, rival_resistencia: float
 # ESCUDO, que pega con la DEFENSA del que lo da (Combatant.atk_escudo) y no con su arma. Solo
 # cambia la MAGNITUD: esquiva, critico y aturdir se siguen resolviendo igual, porque quien pega
 # sigue siendo el mismo con su misma Destreza.
+# LA ESQUIVA FISICA de 'defender' contra 'attacker' (la de resolve_attack, sacada aqui el 01/12 para el Choque en cadena).
+static func prob_esquiva(attacker: Combatant, defender: Combatant) -> float:
+	# Esquiva EXTRA de HABILIDADES/BUFFS (0 = ninguna). Si hay, SUMA a la esquiva y ademas
+	# ROMPE el tope normal: puedes pasar del EVADE_MAX de 0.35 hasta EVADE_MAX_BUFF (0.65).
+	# Generico: hoy lo alimenta la postura del estoque, manana cualquier buff de esquiva.
+	var evasion_extra := defender.evasion_bonus + defender.status_evade_flat() + defender.luna_esquiva()   # (20/11) + la luna nueva del set Noche de luna
+	var evade_cap := EVADE_MAX_BUFF if evasion_extra > 0.0 else EVADE_MAX
+	# ACIERTO del atacante mas lo que le pongan sus ESTADOS. La Ceguera va aqui en negativo, con lo
+	# que sube la esquiva del otro sin tocarsela: pega peor EL, contra todo el mundo. Como esto es la
+	# funcion unica de las dos ramas, cegar vale igual contra el jugador que contra un enemigo.
+	var acierto := attacker.precision + attacker.status_precision_flat()
+	return clampf(evade_chance(defender.hab("agilidad"), attacker.hab("destreza")) - defender.evasion_penal - acierto
+		+ evasion_extra, 0.0, evade_cap)
+
+
+# SOLO LA TIRADA DE ESQUIVA (la normal y sus capas), sin daño ni nada mas: lo que le pasa a quien se puede APARTAR de
+# algo que no es un golpe de arma (el cuerpo que le estampan encima, 01/12). true = se aparta.
+static func tira_esquiva(attacker: Combatant, defender: Combatant) -> bool:
+	if randf() < prob_esquiva(attacker, defender):
+		return true
+	for capa in capas_validas(defender):
+		if randf() < float(capa):
+			return true
+	return false
+
+
 static func resolve_attack(attacker: Combatant, defender: Combatant,
 		defending: bool = false, atk_override: float = -1.0, crit_extra: float = 0.0,
 		penetra_extra: float = 0.0, puede_esquivar: bool = true) -> Dictionary:
@@ -562,13 +588,7 @@ static func resolve_attack(attacker: Combatant, defender: Combatant,
 	# Esquiva EXTRA de HABILIDADES/BUFFS (0 = ninguna). Si hay, SUMA a la esquiva y ademas
 	# ROMPE el tope normal: puedes pasar del EVADE_MAX de 0.35 hasta EVADE_MAX_BUFF (0.65).
 	# Generico: hoy lo alimenta la postura del estoque, manana cualquier buff de esquiva.
-	var evasion_extra := defender.evasion_bonus + defender.status_evade_flat() + defender.luna_esquiva()   # (20/11) + la luna nueva del set Noche de luna
-	var evade_cap := EVADE_MAX_BUFF if evasion_extra > 0.0 else EVADE_MAX
-	# ACIERTO del atacante mas lo que le pongan sus ESTADOS. La Ceguera va aqui en negativo, con lo
-	# que sube la esquiva del otro sin tocarsela: pega peor EL, contra todo el mundo. Como esto es la
-	# funcion unica de las dos ramas, cegar vale igual contra el jugador que contra un enemigo.
-	var acierto := attacker.precision + attacker.status_precision_flat()
-	var evade_p := clampf(evade_chance(def_agi, atk_dex) - defender.evasion_penal - acierto + evasion_extra, 0.0, evade_cap)
+	var evade_p := prob_esquiva(attacker, defender)
 	# RESIST. CRITICOS del defensor (armadura pesada) baja el crit del atacante.
 	# Defender NO anula el critico: lo deja a la MITAD (DEFEND_CRIT_MULT). El x0.5 va DESPUES del
 	# clamp, sobre la probabilidad ya resuelta, para que reduzca lo que de verdad te iban a sacar.
