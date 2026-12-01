@@ -397,11 +397,27 @@ func _rect_de(nodo: CanvasItem, tam_local: Vector2, centrado: bool, desfase: Vec
 # NO se toca el recuadro del panel: sin tinte y sin seleccion, _sb_bloque ya lo deja transparente del
 # todo (fondo y borde a alpha 0), asi que en mini no se ve solo. Y dejandolo en paz, el borde blanco
 # del apuntado y el tinte de los estados siguen mandando ellos, sin pelearse con esto.
+# (01/12, el jefe: "si los enemigos estan de lado la barra crece o se encoge con ellos; tiene que ser fija por tamaño de
+# enemigo") EL ANCHO DE LA BARRA EN MINI: el de su caja (EnemyData.ancho_barra, con su escala de mutante), pasado a pantalla.
+# Los que no tienen caja marcada siguen con lo pintado.
+func _ancho_fijo_px(cuerpo: Node2D) -> float:
+	if is_instance_valid(cuerpo):
+		var dat = cuerpo.get("data")
+		if dat != null and dat.has_method("tiene_cuerpo") and dat.tiene_cuerpo():
+			var mult: float = 1.0
+			if cuerpo.has_method("_mut_escala"):
+				mult = cuerpo._mut_escala()
+			elif cuerpo.has_method("_mult_cuerpo"):
+				mult = cuerpo._mult_cuerpo()
+			return dat.ancho_barra(mult) * absf(cuerpo.get_global_transform_with_canvas().get_scale().x)
+	return _rect_cuerpo_px(cuerpo).size.x
+
+
 func _poner_mini(ficha: Dictionary, mini: bool) -> void:
 	# EL ANCHO se mira aunque no cambie el modo: el bicho puede crecer (un mutante que se hincha) y
 	# la camara puede moverse. Se compara con lo aplicado y solo se escribe si de verdad cambia,
 	# porque escribir un custom_minimum_size dispara el re-layout de la ficha entera.
-	var ancho: float = _rect_cuerpo_px(ficha["cuerpo"]).size.x if mini \
+	var ancho: float = _ancho_fijo_px(ficha["cuerpo"]) if mini \
 		else _pantalla.montaje._ancho_bloque(_pantalla._enemies.size())
 	var mismo_modo: bool = ficha.get("mini") == mini
 	if mismo_modo and absf(float(ficha.get("ancho", -1.0)) - ancho) < 1.0:
@@ -432,6 +448,9 @@ func _poner_mini(ficha: Dictionary, mini: bool) -> void:
 		hp.custom_minimum_size.y = ALTO_BARRA_MINI if mini else _pantalla.figuras.ALTO_BARRA_HP
 	# Las cifras dentro de la barra no caben en 5 px de alto, y ademas son ruido: lo que dice la
 	# barrita es "cuanto le queda", no "cuanto exactamente".
+	var barras = bloque.get("barras")   # (01/12) en mini, solo la del Aturdido y fina
+	if is_instance_valid(barras):
+		barras.modo_mini = mini
 	var hp_lbl: Control = bloque.get("hp_lbl")
 	if is_instance_valid(hp_lbl):
 		hp_lbl.visible = not mini

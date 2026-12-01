@@ -2607,12 +2607,15 @@ func _enemy_tirar_efectos(e: Combatant, ab: AbilityData, victima: Combatant, esc
 		var mag: float = mag_real if mag_real >= 0.0 else StatusEffects.app_magnitude(a, e.atk(), e.motion_value,
 			e.atk() * (ab.dano_mult if ab != null and ab.dano_mult > 0.0 else 1.0)) * escala_mag
 		# Aplica los stacks de uno en uno (los independientes/merge suben stack por llamada).
+		var solo_barra: String = ""   # (01/12) un control que solo ha llenado parte de la barra del tuyo
 		for d_e in destinos_e:
 			if d_e == null or not d_e.is_alive():
 				continue
 			for _s in maxi(1, a.stacks):
 				d_e.apply_status(a.estado, a.turns, mag, 1, false, a.cap, a.mult)
-		out.append(nom if al_jugador else "%s (a sí mismo)" % nom)
+			if al_jugador and d_e.ultimo_control_cargas:
+				solo_barra = d_e.texto_barra(int(a.estado))
+		out.append(solo_barra if solo_barra != "" else (nom if al_jugador else "%s (a sí mismo)" % nom))
 	# SUS REFUERZOS (Avivado, Afilado): lo que añaden sus golpes mientras los lleve (06/10).
 	if victima != null and _pantalla._aliados.has(victima) and ab != null and ab.dano_mult > 0.0:
 		out.append_array(e.tirar_refuerzo(victima, e.atk() * ab.dano_mult))
@@ -2816,7 +2819,7 @@ func _contraatacar(atacante: Combatant, quien: Combatant, mult: float = -1.0,
 		if quien.guardia_contra_aturde > 0.0 and randf() < StatusEffects.prob_final(quien.guardia_contra_aturde, quien, atacante,
 				StatusEffects.Id.ATURDIDO):
 			atacante.apply_status(StatusEffects.Id.ATURDIDO)
-			extra_pos += " Queda Aturdido."
+			extra_pos += (" Se marea (%s)." % atacante.texto_barra(StatusEffects.Id.ATURDIDO)) if atacante.ultimo_control_cargas 				else " Queda Aturdido."
 		if quien.guardia_contra_retrasa > 0.0 and _pantalla._gauge.has(atacante):
 			_pantalla._gauge[atacante] = float(_pantalla._gauge[atacante]) - _pantalla.UMBRAL * quien.guardia_contra_retrasa
 			extra_pos += " Pierde el paso."

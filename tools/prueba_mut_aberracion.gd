@@ -254,7 +254,8 @@ func _correr() -> void:
 	combat.enemigos._enemy_begin_charge(oj, ojo, yo)
 	_ver(oj.charging == ojo, "empieza a cargar El ojo se abre")
 	oj.status_resist = 0.0
-	oj.apply_status(StatusEffects.Id.MIEDO, 2, 1.0)
+	# (01/12, las barras de control) un Miedo que ENTRA: al mutante uno solo ya no le llena la barra
+	oj.sumar_cargas_control(StatusEffects.Id.MIEDO, oj.umbral_control(StatusEffects.Id.MIEDO) - oj.cargas_control(StatusEffects.Id.MIEDO))
 	combat._cortar_por_control()
 	_ver(oj.charging == null, "el Miedo se la corta")
 	oj.statuses = oj.statuses.filter(func(s): return s.id() != StatusEffects.Id.MIEDO)

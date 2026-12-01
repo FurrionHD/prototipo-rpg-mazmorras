@@ -460,7 +460,18 @@ func _valores(lista: Array, aliados: bool = false) -> Array:
 			_estados_red(c),
 			# El campo 14, QUIEN TE TIENE PROVOCADO (10/11, la Provocacion de tu personaje florecido): tu pantalla no deja
 			# apuntar a otro mientras dure. Indice en _enemies, -1 nadie.
-			_pantalla._enemies.find(_pantalla.objetivos.provocador_mio(c)) if aliados else -1])
+			_pantalla._enemies.find(_pantalla.objetivos.provocador_mio(c)) if aliados else -1,
+			# El campo 15, LAS BARRAS DE CONTROL (01/12): [cargas, lo que pide] de cada control, en el orden de
+			# StatusEffects.CONTROL. Viven en la maquina que lleva la pelea; sin esto las barras del espejo salian vacias.
+			_barras_red(c)])
+	return out
+
+
+func _barras_red(c: Combatant) -> Array:
+	var out: Array = []
+	for id in StatusEffects.CONTROL:
+		out.append(c.cargas_control(id))
+		out.append(c.umbral_control(id))
 	return out
 
 
@@ -1759,6 +1770,12 @@ func _volcar(lista: Array, valores: Array) -> void:
 			_volcar_estados(lista[i], v[13])
 		if v.size() > 14:
 			lista[i].provocador_remoto = int(v[14])
+		if v.size() > 15:   # (01/12) las barras de control
+			var br: Array = v[15]
+			for k in StatusEffects.CONTROL.size():
+				if br.size() > k * 2 + 1:
+					lista[i].ctrl_cargas[StatusEffects.CONTROL[k]] = int(br[k * 2])
+					lista[i].ctrl_umbral_red[StatusEffects.CONTROL[k]] = int(br[k * 2 + 1])
 		if v.size() > 8:
 			lista[i].ability_cooldowns.clear()
 			for k in (v[8] as Dictionary):

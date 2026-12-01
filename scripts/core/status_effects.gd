@@ -230,11 +230,8 @@ static func prob_final(prob_base: float, atacante, objetivo, id: int,
 	# bicho, o un estado que lleve encima). Aqui no hay cociente que valga.
 	if objetivo.es_inmune(id):
 		return 0.0
-	# DECAIMIENTO DE CONTROL: el segundo aturdimiento seguido cuesta el doble y el cuarto no entra.
-	# Va al final, multiplicando: es un descuento sobre la tirada, no una resistencia mas.
-	var dr: float = objetivo.decaimiento_control(id)
-	if dr <= 0.0:
-		return 0.0
+	# (01/12) Ya no hay decaimiento de control en la tirada: lo que frena encadenar controles son las BARRAS DE CONTROL
+	# (Combatant.UMBRAL_CONTROL): la tirada que entra mete cargas, y el estado solo entra al llenarla.
 	var ef: float = 0.0
 	if atacante != null:
 		ef = atacante.eficacia_estados()
@@ -248,15 +245,15 @@ static func prob_final(prob_base: float, atacante, objetivo, id: int,
 	# se pueda dividir por cero ni por un numero minusculo.
 	var re: float = maxf(objetivo.resist_estados(id, con_afinidad), -0.9)
 	var p: float = prob_base * (1.0 + maxf(ef, 0.0)) / (1.0 + re)
-	return clampf(p, prob_base * PROB_SUELO_FRAC, PROB_TECHO) * dr
+	return clampf(p, prob_base * PROB_SUELO_FRAC, PROB_TECHO)
 
 
 # ============================================================
 #  FAMILIA DE CONTROL: lo que te quita el turno
 # ============================================================
-# Los que te impiden JUGAR, no los que te hacen daño o te bajan una stat. Son los unicos que llevan
-# decaimiento: encadenarlos es lo que convertia una pelea de jefe en "dos aturdimientos y a casa"
-# (el Rey Slime no llegaba a castear ni su invocacion ni su ola). Ver Combatant.decaimiento_control.
+# Los que te impiden JUGAR, no los que te hacen daño o te bajan una stat. Son los unicos que van por BARRA (01/12; antes
+# por la escalera de decaimiento): encadenarlos es lo que convertia una pelea de jefe en "dos aturdimientos y a casa"
+# (el Rey Slime no llegaba a castear ni su invocacion ni su ola). Ver Combatant.UMBRAL_CONTROL.
 #
 # El Enraizado NO esta: deja pegar y lanzar hechizos, es control PARCIAL. Si algun dia se le sube a
 # control total, entra aqui.
@@ -1605,6 +1602,8 @@ static func estados_que_salen(statuses: Array) -> Array:
 # tiparlo aqui haria un ciclo de dependencias.
 static func aplicar_a(c, estados: Array) -> void:
 	for d in estados:
+		# (01/12) un control que YA llevaba vuelve tal cual: no pasa otra vez por su barra
+		c._ctrl_lleno = es_control(int(d.get("id", -1)))
 		c.apply_status(int(d.get("id", -1)), int(d.get("turns", 0)), float(d.get("magnitude", -1.0)),
 			# stacks_add = los que traia. En los "merge" (veneno) eso reconstruye el nivel de una
 			# sola aplicacion; en los "independent" (Sangrado, Pegajoso) cada dict es SU instancia y

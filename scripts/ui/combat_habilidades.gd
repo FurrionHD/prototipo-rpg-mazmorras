@@ -992,7 +992,8 @@ func _estampar(ab: AbilityData, t: Combatant, choque: Dictionary) -> Array:
 	out.append("%s se estampa contra %s" % [_pantalla._etq(t), _pantalla._etq(contra) if contra != null else "la pared"])
 	if ab.pared_aturde > 0.0 and randf() < StatusEffects.prob_final(ab.pared_aturde, p, t, StatusEffects.Id.ATURDIDO):
 		t.apply_status(StatusEffects.Id.ATURDIDO)
-		out.append("%s queda Aturdido" % _pantalla._etq(t))
+		out.append(("%s se marea (%s)" % [_pantalla._etq(t), t.texto_barra(StatusEffects.Id.ATURDIDO)]) if t.ultimo_control_cargas
+			else "%s queda Aturdido" % _pantalla._etq(t))
 	if ab.aplastado > 0.0:
 		var d: float = dano_de_habilidad_contra(p, ab, t, true) * ab.aplastado   # el escudazo ya le ha entrado
 		if d > 0.0:
@@ -1011,7 +1012,8 @@ func _estampar(ab: AbilityData, t: Combatant, choque: Dictionary) -> Array:
 			if a != null and int(a.estado) == StatusEffects.Id.ATURDIDO and contra.is_alive() \
 					and randf() < StatusEffects.prob_final(ab.prob_de_efecto(a), p, contra, StatusEffects.Id.ATURDIDO):
 				contra.apply_status(StatusEffects.Id.ATURDIDO)
-				out.append("%s queda Aturdido" % _pantalla._etq(contra))
+				out.append(("%s se marea (%s)" % [_pantalla._etq(contra), contra.texto_barra(StatusEffects.Id.ATURDIDO)])
+					if contra.ultimo_control_cargas else "%s queda Aturdido" % _pantalla._etq(contra))
 		if not contra.is_alive():
 			_pantalla._morir_enemigo(contra)
 	return out
@@ -1255,7 +1257,8 @@ func _asustar_cerca(p: Combatant, prob: float) -> Array:
 			continue
 		if not c.es_inmune(StatusEffects.Id.MIEDO) and randf() < StatusEffects.prob_final(prob, p, c, StatusEffects.Id.MIEDO):
 			c.apply_status(StatusEffects.Id.MIEDO, 1)
-			out.append("%s se asusta" % c.nombre)
+			out.append(("%s se inquieta (%s)" % [c.nombre, c.texto_barra(StatusEffects.Id.MIEDO)]) if c.ultimo_control_cargas
+				else "%s se asusta" % c.nombre)
 	return out
 
 
@@ -2329,7 +2332,8 @@ func _tirar_efectos_habilidad(ab: AbilityData, objetivo: Combatant, fue_critico:
 			# "·" = causado al golpeado (CombatPantalla._frase_estados lo junta en "Causa X"). El buff que se pone el que la
 			# usa y se llama como ella (Guardia de carne) no se repite: "usa Guardia de carne" ya lo dice.
 			if al_enemigo:
-				out.append("·" + nom)
+				# (01/12) un control que solo ha llenado parte de su barra: lo que lleva, no "Causa Aturdido"
+				out.append("·" + (d.texto_barra(int(a.estado)) if d.ultimo_control_cargas else nom))
 			elif not (d == _pantalla._player and ab != null and nom == ab.nombre):
 				out.append("%s recibe %s" % [d.nombre, nom])
 	# (25/11) CLAVADO / CLAVARLO: si queda con el estado de la habilidad (Nervio tocado, Desjarretado), una tirada de Enraizado 1

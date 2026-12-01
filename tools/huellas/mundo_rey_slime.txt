@@ -7110,7 +7110,7 @@ f2461 Slime venenoso hp=0.000 mp=20.495 en=0.000
 f2461 Slime hp=0.000 mp=20.363 en=0.000
 f2461 Slime venenoso hp=29.064 mp=20.363 en=0.000
 f2461 PULSA ⚡ ¡Soltar Golpe demoledor!
-f2462 LOG … 10,22 de daño en total: 1. Rey Slime (6), 2. Slime (4,21)
+f2462 LOG … 10,22 de daño en total: 1. Rey Slime (6), 2. Slime (4,21)  Causa Mareo 3/4.
 f2462 Rey Slime hp=596.608 mp=21.188 en=0.000
 f2462 Slime hp=21.265 mp=20.429 en=0.000
 f2462 Slime venenoso hp=0.000 mp=20.495 en=0.000

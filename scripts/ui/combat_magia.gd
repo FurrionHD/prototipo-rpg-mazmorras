@@ -303,10 +303,13 @@ func _pintar_test(idx: int, opciones: Array, nombre: String, largo: int, correct
 	# nada de lo demas. DOS columnas y no tres (COLUMNAS_ACCION): aqui dentro va una FRASE entera,
 	# no el nombre corto de un hechizo.
 	_pantalla._cast_box.add_theme_constant_override("separation", 12)
-	# ...y a UNA si a dos no cabe la frase mas larga: una opcion recortada no se puede leer, y sin
-	# poder leerla la eliges a ciegas y te comes el backfire (ver SpellBook.columnas_para_frases).
-	var cols: int = SpellBook.columnas_para_frases(opciones, _pantalla._panel_acciones.size.x,
-		_pantalla._cast_box.get_theme_default_font(), 17, COLUMNAS_FRASES)
+	# (01/12, el jefe: "unas veces 4 filas y otras 2x2, full random") SIEMPRE A DOS: antes, si la frase mas larga no cabia a
+	# dos columnas se pasaba a UNA, y como las frases salen al azar, la forma del examen tambien. Ahora la que no cabe en una
+	# linea BAJA A DOS dentro de su boton (con la letra un poco mas pequeña), sin recortar: recortada no se puede leer y la
+	# eliges a ciegas (ver SpellBook.columnas_para_frases, que ahora solo dice si hace falta partirlas).
+	var cols: int = COLUMNAS_FRASES
+	var largas: bool = SpellBook.columnas_para_frases(opciones, _pantalla._panel_acciones.size.x,
+		_pantalla._cast_box.get_theme_default_font(), 17, COLUMNAS_FRASES) < COLUMNAS_FRASES
 	var grid := _pantalla._rejilla_submenu(_pantalla._cast_box, cols)
 	var letras := ["a", "b", "c", "d", "e", "f"]
 	for i in opciones.size():
@@ -314,8 +317,9 @@ func _pintar_test(idx: int, opciones: Array, nombre: String, largo: int, correct
 		b.text = "%s)  %s" % [letras[i], opciones[i]]
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size = Vector2(0, _pantalla.ALTO_BOTON_ACCION)
-		b.add_theme_font_size_override("font_size", 17)
-		b.clip_text = true
+		b.add_theme_font_size_override("font_size", 15 if largas else 17)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if largas else TextServer.AUTOWRAP_OFF
+		b.clip_text = not largas
 		b.pressed.connect(_responder_frase.bind(String(opciones[i]), correcta))
 		grid.add_child(b)
 	var filas: int = ceili(opciones.size() / float(cols))
@@ -1743,6 +1747,7 @@ func _aplicar_estado_hechizo(spell: SpellData, objetivo_ataque: Combatant = null
 			destinos_h.append(_pantalla._cast_aliado)
 		var objetivo: Combatant = destinos_h[0]
 		var nom: String = str(StatusEffects.def(a.estado).get("nombre", "?"))
+		var nom_barra: String = ""   # (01/12) "Mareo 3/5" si el control solo ha llenado parte de la barra
 		# Inmunidad elemental: si el objetivo no puede recibir el estado, avisar y no tirar.
 		if objetivo.es_inmune(a.estado):   # incluye la inmunidad derivada de su AFINIDAD elemental
 			if not anunciados.has(a.estado):
@@ -1778,12 +1783,14 @@ func _aplicar_estado_hechizo(spell: SpellData, objetivo_ataque: Combatant = null
 			d_h.apply_status(a.estado, _lanza().runa_turnos(a.estado, a.turns), _lanza().runa_mag(a.estado, mag_h, d_h), 1, false, a.cap)
 			print("[estado] %s recibe %s del hechizo %s (prob %.0f%%)" % [
 				_pantalla._etq(d_h), nom, spell.nombre, spell.efecto_prob(a) * 100.0])
+			if d_h.ultimo_control_cargas:   # (01/12) solo ha llenado parte de su barra
+				nom_barra = d_h.texto_barra(int(a.estado))
 		if not aplicados.has(int(a.estado)):
 			aplicados.append(int(a.estado))
 		if not anunciados.has(a.estado) and not silencioso:
 			anunciados[a.estado] = true
 			var a_quien: String = "todo el grupo" if destinos_h.size() > 1 else _pantalla._etq(objetivo)
-			_pantalla._set_log("✨ %s: %s recibe %s." % [spell.nombre, a_quien, nom])
+			_pantalla._set_log("✨ %s: %s recibe %s." % [spell.nombre, a_quien, nom_barra if nom_barra != "" else nom])
 
 
 # Fallar una frase: el conjuro se descontrola. Daño propio (mayor cuanto mas avanzado ibas), el

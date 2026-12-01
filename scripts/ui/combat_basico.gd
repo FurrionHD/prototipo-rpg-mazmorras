@@ -271,7 +271,7 @@ func tras_acierto(yo: Combatant, obj: Combatant, dmg: float, result: Dictionary,
 			if randf() < StatusEffects.prob_final(p_miedo, yo, e, SE.MIEDO):
 				e.apply_status(SE.MIEDO, 1)
 				_salta("verdugo_miedo")
-				txt += "  %s se asusta." % _pantalla._etq(e)
+				txt += ("  %s se inquieta (%s)." % [_pantalla._etq(e), e.texto_barra(SE.MIEDO)]) if e.ultimo_control_cargas 					else "  %s se asusta." % _pantalla._etq(e)
 	return txt
 
 

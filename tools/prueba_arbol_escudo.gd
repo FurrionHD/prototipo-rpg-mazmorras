@@ -81,7 +81,7 @@ func _colocar(yo: Combatant, seps: Array) -> void:
 			continue
 		e.statuses.clear()
 		e.current_hp = e.max_hp
-		e._control_n = 0   # (la escalera del control: los casos de antes ya le han aturdido)
+		e.reiniciar_control()   # (las barras de control: los casos de antes ya le han aturdido)
 	await _esperar(3)
 
 
@@ -411,7 +411,7 @@ func _postura() -> void:
 	var atur := false
 	for _i in 30:
 		e.statuses.clear()
-		e._control_n = 0
+		e.reiniciar_control()
 		combat.enemigos._contraatacar(e, yo)
 		if e.has_status(StatusEffects.Id.ATURDIDO):
 			atur = true

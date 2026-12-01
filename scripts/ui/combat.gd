@@ -4090,6 +4090,8 @@ func interrumpir(c: Combatant, quien: Combatant = null, por_control: bool = fals
 func _aplicar_aturdir(objetivo: Combatant, es_crit: bool, arrastre: float = 0.0) -> String:
 	if es_crit:
 		objetivo.apply_status(StatusEffects.Id.ATURDIDO)
+		if objetivo.ultimo_control_cargas:   # (01/12) solo ha llenado parte de su barra
+			return "  %s se marea (%s). 💫" % [_etq(objetivo), objetivo.texto_barra(StatusEffects.Id.ATURDIDO)]
 		return "  %s queda Aturdido y pierde su próximo turno. 💫" % _etq(objetivo)
 	# (30/11) PLANTADO (escudo grande, boton Defender): defendiendo, no hay quien le retrase.
 	if (objetivo.defiende_boton and objetivo.fac_e("plantado") > 0.0 and randf() < objetivo.fac_e("plantado")) \
