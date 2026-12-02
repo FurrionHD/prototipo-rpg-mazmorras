@@ -53,7 +53,7 @@ espinas = true
 
 [resource]
 script = ExtResource("1_g8nro")
-inmune_estados = [100]
+inmune_estados = [100, 1, 19, 101]
 base_speed = 4.5
 base_defense = 6.0
 drop_runa = ExtResource("99_runa")

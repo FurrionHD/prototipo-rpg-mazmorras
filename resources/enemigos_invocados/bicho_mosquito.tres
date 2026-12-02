@@ -8,7 +8,7 @@
 ; Vive FUERA de scenes/actors/enemy para que nunca salga sola por un piso, y no suelta nada (es invocada).
 [resource]
 script = ExtResource("1")
-inmune_estados = [100]
+inmune_estados = [100, 101]
 dureza = 1.0
 familia = 3
 enemy_name = "Mosquito del ámbar"

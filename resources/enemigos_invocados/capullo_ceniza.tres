@@ -36,3 +36,4 @@ alcance = 1.0
 metadata/_custom_type_script = "uid://le6jfvhlcbou"
 cuerpo = Rect2(-13, -24, 26, 24)
 centro_golpe = Vector2(0, -12)
+inmune_estados = [1, 19, 100, 101]

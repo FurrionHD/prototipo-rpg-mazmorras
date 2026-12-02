@@ -123,3 +123,4 @@ centro_golpe = Vector2(-0.17, -0.67)
 alcance_marcado = 31.11
 ; (13/11) LA RUNA de su set Jaula de Faraday (la sueltan sobre todo sus mutantes: Runas.DROP_RUNA).
 drop_runa = ExtResource("28_runa")
+inmune_estados = [100, 101]
