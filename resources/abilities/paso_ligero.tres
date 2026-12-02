@@ -21,7 +21,7 @@ excluye = Array[StringName]([&"al_costado"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"forma_rango": ["add", 40.0], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"forma_rango": ["add", 40.0], "potencia": ["presupuesto", 0.75], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_pas_al_costado"]
 script = ExtResource("nodo_mejora")
@@ -33,7 +33,7 @@ excluye = Array[StringName]([&"paso_largo"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"extra_costado": ["set", 0.3], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"extra_costado": ["set", 0.3], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_pas_ida_vuelta"]
 script = ExtResource("nodo_mejora")
@@ -45,7 +45,7 @@ excluye = Array[StringName]([&"esquiva_paso"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"vuelve": ["set", true], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"vuelve": ["set", true], "potencia": ["presupuesto", 0.75], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_pas_esquiva_paso"]
 script = ExtResource("nodo_mejora")
@@ -57,7 +57,7 @@ excluye = Array[StringName]([&"ida_vuelta"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"capa_esquiva": ["set", 0.2], "capa_esquiva_turnos": ["set", 1], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"capa_esquiva": ["set", 0.2], "capa_esquiva_turnos": ["set", 1], "potencia": ["presupuesto", 0.75], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_pas_pasar_cortando"]
 script = ExtResource("nodo_mejora")
@@ -69,7 +69,7 @@ excluye = Array[StringName]([&"encadenar"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"corte_al_pasar": ["set", 0.3], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"corte_al_pasar": ["set", 0.3], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_pas_encadenar"]
 script = ExtResource("nodo_mejora")
@@ -81,7 +81,7 @@ excluye = Array[StringName]([&"pasar_cortando"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"descuento_siguiente": ["set", 0.2], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"descuento_siguiente": ["set", 0.2], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_pas_presteza_mayor"]
 script = ExtResource("nodo_mejora")

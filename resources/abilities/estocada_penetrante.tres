@@ -20,7 +20,7 @@ excluye = Array[StringName]([&"atravesar"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"penetracion_extra": ["add", 0.25], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"penetracion_extra": ["add", 0.25], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_est_atravesar"]
 script = ExtResource("nodo_mejora")
@@ -32,7 +32,7 @@ excluye = Array[StringName]([&"sin_armadura"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"forma_ancho": ["add", 16.0], "golpes_extra_por_enemigo": ["set", 1.0], "golpes_extra_max": ["set", 6], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"forma_ancho": ["add", 16.0], "golpes_extra_por_enemigo": ["set", 1.0], "golpes_extra_max": ["set", 6], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_est_corazon"]
 script = ExtResource("nodo_mejora")
@@ -44,7 +44,7 @@ excluye = Array[StringName]([&"empunadura"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"crit_extra": ["add", 0.25], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"crit_extra": ["add", 0.25], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_est_empunadura"]
 script = ExtResource("nodo_mejora")
@@ -92,7 +92,7 @@ excluye = Array[StringName]([&"desequilibrio", &"grieta"])
 nivel_min = 4
 dominio = 900
 oro = 160000
-cambios = {"efectos_prob_mult": ["set", 2.0], "efectos_turnos_enemigo": ["set", 2], "cooldown": ["add", 1], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"efectos_prob_mult": ["set", 2.0], "efectos_turnos_enemigo": ["set", 2], "cooldown": ["add", 1], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_est_desequilibrio"]
 script = ExtResource("nodo_mejora")
@@ -116,7 +116,7 @@ excluye = Array[StringName]([&"herida_se_abre", &"desequilibrio"])
 nivel_min = 4
 dominio = 900
 oro = 160000
-cambios = {"estado_golpe": ["set", 17], "estado_golpe_prob": ["set", 1.0], "estado_golpe_turnos": ["set", 3], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"estado_golpe": ["set", 17], "estado_golpe_prob": ["set", 1.0], "estado_golpe_turnos": ["set", 3], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_est_estocada_doble"]
 script = ExtResource("nodo_mejora")
@@ -152,7 +152,7 @@ excluye = Array[StringName]([&"estocada_doble", &"a_fondo"])
 nivel_min = 5
 dominio = 1200
 oro = 640000
-cambios = {"bonus_vida_baja": ["set", 0.4], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"bonus_vida_baja": ["set", 0.4], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_est_linea_6"]
 script = ExtResource("nodo_mejora")

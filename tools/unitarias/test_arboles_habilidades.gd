@@ -537,13 +537,13 @@ func _est(ids: Array) -> AbilityData:
 func test_estocada_numeros_cerrados() -> void:
 	const Hab = preload("res://scripts/ui/combat_habilidades.gd")
 	var casos := [
-		[["sin_armadura"], 2.16, 64], [["atravesar"], 2.16, 64],
-		[["sin_armadura", "corazon"], 3.024, 90], [["sin_armadura", "empunadura"], 3.15, 90],
+		[["sin_armadura"], 2.07, 64], [["atravesar"], 1.98, 64],
+		[["sin_armadura", "corazon"], 2.898, 90], [["sin_armadura", "empunadura"], 3.15, 90],
 		[["atravesar", "lanza_larga"], 3.276, 90], [["atravesar", "ensartar"], 3.15, 90],
-		[["atravesar", "ensartar", "herida_se_abre"], 4.234, 126],
+		[["atravesar", "ensartar", "herida_se_abre"], 4.41, 126],
 		[["atravesar", "ensartar", "desequilibrio"], 4.410, 126],
 		[["sin_armadura", "corazon", "grieta", "a_fondo"], 6.421, 177],
-		[["sin_armadura", "corazon", "grieta", "remate"], 5.927, 177],
+		[["sin_armadura", "corazon", "grieta", "remate"], 5.68, 177],
 	]
 	for c in casos:
 		var m: AbilityData = _est(c[0])
@@ -577,11 +577,11 @@ func _de(ruta: String, ids: Array) -> AbilityData:
 func test_fintas_numeros_cerrados() -> void:
 	const R := "res://resources/abilities/fintas.tres"
 	var casos := [
-		[["acoso"], 1.339, 62], [["abanico"], 1.44, 62],
+		[["acoso"], 1.283, 62], [["abanico"], 1.38, 62],
 		[["acoso", "buscar_hueco"], 1.719, 86], [["abanico", "mas_fintas"], 1.848, 86],
-		[["abanico", "brazo_largo_f"], 2.184, 86], [["abanico", "ninguno_se_libra"], 2.016, 86],
-		[["acoso", "ultima_estocada", "finta_enganosa"], 2.734, 121], [["abanico", "mas_fintas", "leer_guardia"], 2.822, 121],
-		[["acoso", "buscar_hueco", "finta_enganosa", "ritmo_f"], 3.981, 169],
+		[["abanico", "brazo_largo_f"], 2.184, 86], [["abanico", "ninguno_se_libra"], 1.932, 86],
+		[["acoso", "ultima_estocada", "finta_enganosa"], 2.734, 121], [["abanico", "mas_fintas", "leer_guardia"], 2.94, 121],
+		[["acoso", "buscar_hueco", "finta_enganosa", "ritmo_f"], 3.369, 169],
 		[["abanico", "brazo_largo_f", "leer_guardia", "respiracion"], 4.280, 169],
 	]
 	for c in casos:
@@ -600,11 +600,11 @@ func test_fintas_numeros_cerrados() -> void:
 func test_danza_numeros_cerrados() -> void:
 	const R := "res://resources/abilities/danza_de_acero.tres"
 	var casos := [
-		[["cuarto_tiempo"], 0.820, 64], [["danza_ancha"], 0.78, 64],
-		[["cuarto_tiempo", "compas"], 1.148, 90], [["danza_ancha", "danza_larga"], 1.183, 90],
-		[["danza_ancha", "baile_alimenta"], 1.092, 90],
-		[["cuarto_tiempo", "compas", "herida_cruz"], 1.674, 126], [["danza_ancha", "danza_larga", "sin_guardia"], 1.529, 126],
-		[["cuarto_tiempo", "remate_baile", "herida_cruz", "ritmo_d"], 2.437, 177],
+		[["cuarto_tiempo"], 0.786, 64], [["danza_ancha"], 0.715, 64],
+		[["cuarto_tiempo", "compas"], 1.1, 90], [["danza_ancha", "danza_larga"], 1.183, 90],
+		[["danza_ancha", "baile_alimenta"], 1.137, 90],
+		[["cuarto_tiempo", "compas", "herida_cruz"], 1.674, 126], [["danza_ancha", "danza_larga", "sin_guardia"], 1.593, 126],
+		[["cuarto_tiempo", "remate_baile", "herida_cruz", "ritmo_d"], 2.062, 177],
 		[["danza_ancha", "danza_larga", "sin_guardia", "bailar_esquivando"], 2.319, 177],
 	]
 	for c in casos:
@@ -668,7 +668,7 @@ func test_paso_ligero_numeros() -> void:
 	const R := "res://resources/abilities/paso_ligero.tres"
 	var base: AbilityData = load(R)
 	var casos := [
-		[["paso_largo"], 84, 48], [["al_costado", "encadenar"], 118, 67],
+		[["paso_largo"], 91, 48], [["al_costado", "encadenar"], 122.5, 67],
 		[["paso_largo", "ida_vuelta", "presteza_mayor"], 172, 93],
 		[["al_costado", "pasar_cortando", "paso_despista", "recobrar_aliento"], 250, 131],
 		[["paso_largo", "esquiva_paso", "presteza_mayor", "paso_guardia"], 240, 131],
@@ -703,9 +703,9 @@ func test_punzada_numeros() -> void:
 	const R := "res://resources/abilities/punzada_al_nervio.tres"
 	var base: AbilityData = load(R)
 	var casos := [
-		[["nervio_brazo"], 108, 59], [["nervio_brazo", "temblor"], 151, 82], [["nervio_pierna", "pulso_firme"], 139, 82],
-		[["nervio_pierna", "clavado", "cadena_nerviosa"], 212, 115], [["nervio_brazo", "temblor", "larga_p"], 229, 115],
-		[["nervio_brazo", "temblor", "atravesar_p", "sobre_lo_tocado"], 296, 161],
+		[["nervio_brazo"], 103.5, 59], [["nervio_brazo", "temblor"], 157.5, 82], [["nervio_pierna", "pulso_firme"], 139, 82],
+		[["nervio_pierna", "clavado", "cadena_nerviosa"], 202.9, 115], [["nervio_brazo", "temblor", "larga_p"], 229, 115],
+		[["nervio_brazo", "temblor", "atravesar_p", "sobre_lo_tocado"], 284, 161],
 		[["nervio_brazo", "temblor", "atravesar_p", "mano_segura"], 274, 161],
 		[["nervio_brazo", "temblor", "atravesar_p", "lena_al_caido"], 309, 161],
 	]
