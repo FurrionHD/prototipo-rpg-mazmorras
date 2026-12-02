@@ -18,6 +18,9 @@ NOMBRE_A_CLAVE = {"Estocada penetrante": "estocada_penetrante", "Fintas": "finta
                   # (30/11) la espada larga
                   "Tajo pesado": "tajo_pesado", "Tajo desarmante": "tajo_desarmante", "Estocada marcial": "estocada_marcial",
                   "Guardia rota": "guardia_rota", "Media espada": "media_espada", "Corte en cruz": "corte_en_cruz",
+                  # (02/12) la daga (para la tanda con todas las armas)
+                  "Ráfaga": "rafaga", "Puñalada certera": "punalada", "Filo emponzoñado": "filo_emponzonado",
+                  "Desaparecer": "desaparecer", "Oportunista": "oportunista",
                   # (02/12) la maza
                   "Golpe demoledor": "golpe_demoledor", "Rompepiernas": "rompepiernas", "Aplastamiento": "aplastamiento",
                   "Culatazo": "culatazo", "Grito de aliento": "grito_de_aliento", "Muro de aliados": "muro_de_aliados"}
