@@ -1011,6 +1011,13 @@ func _casos_base() -> Array:
 					"jefe":
 						if JEFES.has(loc) and not _sin_jefes:
 							out.append([piso, grupo, esc, load(JEFES[loc]), &"", false, true])
+					"jefe_mut":
+						# (02/12, el jefe) LOS JEFES MUTANTES: cada mutacion del jefe de ese piso (el Rey tirano, el destronado...)
+						if JEFES.has(loc) and not _sin_jefes:
+							var ed_j: EnemyData = load(JEFES[loc])
+							for m_j in ed_j.mutaciones:
+								if m_j != null:
+									out.append([piso, grupo, esc, ed_j, m_j.id, true, true])
 					"jefe_muneco":
 						if JEFES.has(loc):
 							out.append([piso, grupo, esc, load(JEFES[loc]), &"", false, true])
@@ -1025,7 +1032,7 @@ func _casos_base() -> Array:
 func _corro(caso: Array, n_grupo: int) -> Array:
 	var piso: int = caso[0]
 	match String(caso[2]):
-		"uno", "muneco", "muneco_pega", "jefe_muneco":
+		"uno", "muneco", "muneco_pega", "jefe_muneco", "jefe_mut":
 			return [[caso[3], caso[4], caso[5], caso[6]]]
 		"munecos", "munecos_juntos":
 			var corro_m: Array = []
@@ -1575,8 +1582,8 @@ func _pelea(caso: Array, reponer: bool = true) -> String:
 	var ciclos: float = maxf(0.01, float(_cb.reloj_barra) * _vel_ciclo(piso) / (2.0 * float(_cb.UMBRAL))) if is_instance_valid(_cb) else 0.01
 	var ed0: EnemyData = corro[0][0]
 	var repetir: String = "%d,%s,%s,%s,%s,%s,%d,%s" % [piso, caso[1], caso[2], caso[7] if caso[7] != "" else "-",
-		ed0.resource_path.get_file().get_basename() if String(caso[2]) in ["uno", "manada", "muneco", "munecos", "munecos_juntos", "muneco_pega", "jefe", "jefe_muneco"] else "-",
-		(String(caso[4]) if caso[4] != &"" else ("mutante" if caso[5] else "-")) if String(caso[2]) == "uno" else "-",
+		ed0.resource_path.get_file().get_basename() if String(caso[2]) in ["uno", "manada", "muneco", "munecos", "munecos_juntos", "muneco_pega", "jefe", "jefe_muneco", "jefe_mut"] else "-",
+		(String(caso[4]) if caso[4] != &"" else ("mutante" if caso[5] else "-")) if String(caso[2]) in ["uno", "jefe_mut"] else "-",
 		_semilla, str(_escala_tiempo)]
 	linea += "|%s|%.2f|%.2f|%s|%s|%d|%s|%.2f|%.2f|%d" % [pelea_id, ciclos, quitado / ciclos, _txt_reparto(_por_estado["aliados"]),
 		_txt_reparto(_por_estado["enemigos"]), _n_seguida, repetir, _vel_ref(piso), _vel_ciclo(piso), 1 if _emboscada else 0]
