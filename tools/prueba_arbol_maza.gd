@@ -254,7 +254,8 @@ func _culatazo() -> void:
 	_ver(float(combat._gauge.get(yo, 0.0)) > gy, "Golpe rapido: avanzas en tu barra")
 	_ver(es[0].has_meta(&"guardia_abierta"), "Abrirle la guardia: le queda abierta")
 	_ver(int(yo.ability_cooldowns.get(ab, 0)) == 0, "Mango y a otro: si aturde, la espera vuelve a 0")
-	var r: Dictionary = StatsMath.resolve_attack(combat._aliados[1], es[0])
+	# (02/12) un compañero DE VERDAD: con _aliados[1] fijo, si el turno le tocaba a el se la abria y se la "gastaba" el mismo
+	var r: Dictionary = StatsMath.resolve_attack(_otro(yo), es[0])
 	_ver(not es[0].has_meta(&"guardia_abierta"), "el golpe de un compañero la gasta")
 	# SEÑALAR + TODOS A UNA
 	yo = await _turno()
@@ -262,10 +263,17 @@ func _culatazo() -> void:
 	var ab2: AbilityData = _montar("culatazo", ["mango_que_marea", "senalar", "senal_larga", "todos_a_una"])
 	ab2.efectos = []
 	_lanzar(ab2, t.pies_de(es[0]))
-	var mk = es[0].get_status(StatusEffects.Id.MARCA)
-	_ver(mk != null and mk.turns >= 3, "Señalar + Señal larga: Marcado 3 turnos")
-	_ver(is_equal_approx(StatsMath.marca_crit_de(es[0]), 0.10), "Todos a una: +10 %% de critico contra el")
 	_ver(es[0].cargas_control(AT) == 1, "Mango que marea: 1 de Mareo")
+	# (02/12) ningun estado entra seguro (StatusEffects.PROB_TECHO 0,95, y el Minotauro resiste algo): fallaba 1 de
+	# cada ~20 en el banco 5744b609. Se reintenta hasta que entre, como en prueba_mut_miconido.
+	var mk = es[0].get_status(StatusEffects.Id.MARCA)
+	var intentos: int = 1
+	while mk == null and intentos < 8:
+		_lanzar(ab2, t.pies_de(es[0]))
+		mk = es[0].get_status(StatusEffects.Id.MARCA)
+		intentos += 1
+	_ver(mk != null and mk.turns >= 3, "Señalar + Señal larga: Marcado 3 turnos (%d intentos)" % intentos)
+	_ver(is_equal_approx(StatsMath.marca_crit_de(es[0]), 0.10), "Todos a una: +10 %% de critico contra el")
 
 
 # EL GRITO DE ALIENTO.
