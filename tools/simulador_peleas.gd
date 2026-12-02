@@ -838,6 +838,9 @@ func _poner_mejoras(c: Combatant, piso: int) -> void:
 		if Mejoras.es_montada(ab):
 			return ab
 		var x: AbilityData = ab.duplicate(false)
+		# (02/12) la copia no tiene ruta: se apunta su archivo para que el piloto la encuentre (_habilidad_por_nombre; sin esto
+		# el Grito, el Muro y las de escudo SIN nodos no se usaban nunca con mejoras=1)
+		x.set_meta("archivo", ab.resource_path.get_file().get_basename())
 		x.dano_mult = ab.dano_mult * dano
 		x.coste_energia = ab.coste_energia * en
 		x.coste_energia_dual = ab.coste_energia_dual * en
@@ -2369,7 +2372,7 @@ func _imbuidora(yo: Combatant) -> AbilityData:
 
 func _habilidad_por_nombre(yo: Combatant, archivo: String) -> AbilityData:
 	for ab in yo.abilities_combate:
-		if ab != null and ab.resource_path.get_file().get_basename() == archivo:
+		if ab != null and (ab.resource_path.get_file().get_basename() == archivo or String(ab.get_meta("archivo", "")) == archivo):
 			return ab
 	return null
 
@@ -2449,13 +2452,17 @@ func _plan_maza(yo: Combatant):
 		var cerca: bool = false
 		for e in _vivos_elegibles():
 			for a in dentro + [yo]:
-				if tm.pies_de(e).distance_to(tm.pies_de(a)) < 160.0:
+				if tm.pies_de(e).distance_to(tm.pies_de(a)) < 300.0:   # (02/12) antes 160: lo levanta mientras se ACERCAN, con el grupo aun junto (a 160 casi nunca)
 					cerca = true
 		if cerca and not dentro.is_empty():
 			_apuntar_accion("muro de aliados a %d" % dentro.size())
 			return {"que": "habilidad", "nombre": muro.nombre, "rango": 99999.0, "aliado": yo}
 	var grito: AbilityData = _habilidad_por_nombre(yo, "grito_de_aliento")
-	if grito != null and _habilidad_lista(yo, grito) and not yo.has_status(StatusEffects.Id.FORTALEZA):
+	# (02/12) Solo se lo salta si ya lleva la Fortaleza DE UN GRITO (con su autor) para mas de un turno: la del mago (la magia
+	# Fortaleza, el mismo estado) no trae lo del Grito (barra, Rugido, Sin miedo...) y en trio la ponia siempre antes: no gritaba nunca.
+	var fz_g = yo.get_status(StatusEffects.Id.FORTALEZA)
+	var ya_grito: bool = fz_g != null and fz_g.fuente is AbilityData and fz_g.turns > 1
+	if grito != null and _habilidad_lista(yo, grito) and not ya_grito:
 		var dentro_g: Array = aliados.filter(func(a): return tm.pies_de(a).distance_to(tm.pies_de(yo)) <= grito.forma_radio)
 		if not dentro_g.is_empty():
 			_apuntar_accion("grito de aliento a %d" % dentro_g.size())
