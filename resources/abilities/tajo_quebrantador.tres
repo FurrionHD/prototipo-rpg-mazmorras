@@ -19,7 +19,7 @@ excluye = Array[StringName]([&"barrido_ancho"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"forma_apertura": ["set", 60.0], "forma_radio": ["add", 30.0], "dano_mult": ["mult", 1.1], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"forma_apertura": ["set", 60.0], "forma_radio": ["add", 30.0], "dano_mult": ["mult", 1.1], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_taj_barrido_ancho"]
 script = ExtResource("nodo_mejora")
@@ -31,7 +31,7 @@ excluye = Array[StringName]([&"tajo_a_fondo"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"forma_apertura": ["set", 150.0], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"forma_apertura": ["set", 150.0], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_taj_romper_guardia"]
 script = ExtResource("nodo_mejora")
@@ -55,7 +55,7 @@ excluye = Array[StringName]([&"romper_guardia", &"hueco_abierto"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"penetracion_extra": ["add", 0.25], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"penetracion_extra": ["add", 0.25], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_taj_hueco_abierto"]
 script = ExtResource("nodo_mejora")
@@ -79,7 +79,7 @@ excluye = Array[StringName]([&"exponer_mas"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"efectos_prob_mult": ["set", 2.0], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"efectos_prob_mult": ["set", 2.0], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_taj_exponer_mas"]
 script = ExtResource("nodo_mejora")
@@ -115,7 +115,7 @@ excluye = Array[StringName]([&"desequilibrio_q", &"mano_rapida_q"])
 nivel_min = 4
 dominio = 900
 oro = 160000
-cambios = {"energia_por_estado": ["set", 0.05], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"energia_por_estado": ["set", 0.05], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_taj_mano_rapida_q"]
 script = ExtResource("nodo_mejora")

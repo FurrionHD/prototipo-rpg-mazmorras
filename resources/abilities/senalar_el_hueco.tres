@@ -20,7 +20,7 @@ excluye = Array[StringName]([&"marca_larga"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"efectos_mult_de": ["add", {81: 1.4}], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"efectos_mult_de": ["add", {81: 1.4}], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_sen_marca_larga"]
 script = ExtResource("nodo_mejora")
@@ -32,7 +32,7 @@ excluye = Array[StringName]([&"marca_honda"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"efectos_turnos_enemigo": ["set", 2], "cooldown": ["add", 1], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"efectos_turnos_enemigo": ["set", 2], "cooldown": ["add", 1], "potencia": ["presupuesto", 0.75], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_sen_sobre_marcado"]
 script = ExtResource("nodo_mejora")
@@ -68,7 +68,7 @@ excluye = Array[StringName]([&"orden_ataque"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"marca_energia_aliados": ["set", 0.03], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"marca_energia_aliados": ["set", 0.03], "potencia": ["presupuesto", 0.75], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_sen_orden_ataque"]
 script = ExtResource("nodo_mejora")
@@ -80,7 +80,7 @@ excluye = Array[StringName]([&"a_por_el"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"marca_orden": ["set", true], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"marca_orden": ["set", true], "potencia": ["presupuesto", 0.875], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_sen_sin_fallo"]
 script = ExtResource("nodo_mejora")
@@ -104,7 +104,7 @@ excluye = Array[StringName]([&"sin_fallo"])
 nivel_min = 4
 dominio = 900
 oro = 160000
-cambios = {"acercarse": ["add", 40.0], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"acercarse": ["add", 40.0], "potencia": ["presupuesto", 0.75], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_sen_caza"]
 script = ExtResource("nodo_mejora")

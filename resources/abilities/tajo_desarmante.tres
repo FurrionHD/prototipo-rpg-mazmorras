@@ -19,7 +19,7 @@ excluye = Array[StringName]([&"abanico_l"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"mano_temblorosa": ["set", 0.1], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"mano_temblorosa": ["set", 0.1], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
 rama = "escudo"
 
 [sub_resource type="Resource" id="NM_taj_abanico_l"]
@@ -32,7 +32,7 @@ excluye = Array[StringName]([&"mano_temblorosa"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"forma_apertura": ["set", 140.0], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"forma_apertura": ["set", 140.0], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 rama = "libre"
 
 [sub_resource type="Resource" id="NM_taj_pared"]
@@ -45,7 +45,7 @@ excluye = Array[StringName]([&"debil_largo"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"pared_bloqueo": ["set", 0.05], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"pared_bloqueo": ["set", 0.05], "potencia": ["presupuesto", 0.75], "potencia_coste": ["presupuesto", 1.0]}
 rama = "escudo"
 
 [sub_resource type="Resource" id="NM_taj_debil_largo"]
@@ -71,7 +71,7 @@ excluye = Array[StringName]([&"asegurar_corte_l"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"forma_radio": ["set", 100.0], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"forma_radio": ["set", 100.0], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
 rama = "libre"
 
 [sub_resource type="Resource" id="NM_taj_asegurar_corte_l"]
@@ -97,7 +97,7 @@ excluye = Array[StringName]([])
 nivel_min = 4
 dominio = 900
 oro = 160000
-cambios = {"abre_paso": ["set", 0.1], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"abre_paso": ["set", 0.1], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
 rama = "escudo"
 
 [sub_resource type="Resource" id="NM_taj_mano_rapida_l"]
@@ -123,7 +123,7 @@ excluye = Array[StringName]([])
 nivel_min = 5
 dominio = 1200
 oro = 640000
-cambios = {"desarma": ["set", true], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"desarma": ["set", true], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_taj_linea_6"]
 script = ExtResource("nodo_mejora")
