@@ -2201,6 +2201,10 @@ func _reparto_en(ab: AbilityData, c: Combatant, f, todos: bool = false) -> Array
 		var esc: float = ab.forma_escala
 		if nucleo != null:
 			esc = 1.0 if nucleo.toca(r) else ab.area_secundario
+		elif f.tramos > 1 and ab.tramo_cerca > 0.0:
+			# (02/12) TRAMO EXTRA (Onda expansiva): el primero, pegado a ti, pega tramo_cerca; los demas, como antes.
+			var t_c: int = f.tramo_de(r)
+			esc = ab.tramo_cerca if t_c == 0 else maxf(0.0, ab.forma_escala - ab.forma_tramo_baja * float(t_c - 1))
 		elif f.tramos > 1:
 			# El cono a TROZOS (la Onda): cada tramo mas lejos, forma_tramo_baja menos.
 			esc = maxf(0.0, ab.forma_escala - ab.forma_tramo_baja * float(f.tramo_de(r)))
@@ -2220,6 +2224,12 @@ func _reparto_en(ab: AbilityData, c: Combatant, f, todos: bool = false) -> Array
 		return float(x["d"]) < float(y["d"]))
 	if ab.forma_solo_primero and lista.size() > 1 and not todos:
 		lista = lista.slice(0, 1)
+	# (02/12) EL BARRIDO (Molinete, Segar; memoria area-golpea-a-todos): pega a todos los de dentro, pero cuantos mas pilla, menos
+	# a cada uno (x area_falloff por cada uno de mas). Antes en el mapa no se aplicaba (solo en la fila). Solo lo tuyo.
+	if not de_enemigo and ab.area_modo == AbilityData.AreaModo.BARRIDO and lista.size() > 1:
+		var caida: float = pow(ab.area_falloff, float(lista.size() - 1))
+		for d in lista:
+			d["escala"] = float(d["escala"]) * caida
 	# (25/11) ENSARTAR (Estocada penetrante): por orden de cercania a quien la lanza, cada uno de detras del primero pega
 	# bonus_tras_primero mas que el anterior.
 	if ab.bonus_tras_primero > 0.0 and lista.size() > 1:
@@ -4004,6 +4014,50 @@ func poner_nube_jugador(p: Combatant, ab: AbilityData) -> void:
 	_charco_visible(clave, fc, 1.0, p)
 
 
+# (02/12) LAS ZONAS DEL MARTILLO (CombatArmasGrandes.tras_golpes): donde cayo su huella, como la nube del jugador (se ve, viaja
+# a los espejos y se seca en los turnos de su dueño). "replica" (Golpe sismico, Temblor): al empezar el siguiente turno de su
+# dueño, a los que sigan dentro, ab.replica del golpe, y se va (zonas_grandes_dueno). "temblor" (Temblor que sigue): el enemigo
+# que empieza su turno dentro se lleva ab.temblor_sigue del golpe y el Lento otra vez (charcos_turno_enemigo).
+# Se pintan como la ceniza (estilo 7) mientras no tengan dibujo propio.
+func poner_zona_grande(p: Combatant, ab: AbilityData, f, tipo: String, turnos: int) -> void:
+	if _pantalla._espejo or p == null or ab == null or f == null or turnos <= 0:
+		return
+	var fc = CombatFormas.circulo(f.centro, f.radio)
+	fc.apertura = 7.0
+	var clave: String = clave_charco(CLASE_SAVIA, _cod(p)) + "_" + tipo
+	_charcos[clave] = {"dueno": p, "f": fc, "turnos": turnos, "max": turnos, "ab": ab, "clase": CLASE_SAVIA,
+		"jugador": true, "grande": tipo}
+	_anotar_huella_red(p, CLASE_SAVIA, fc, 1.0)
+	_charco_visible(clave, fc, 1.0, p)
+
+
+# La REPLICA de 'p': al empezar su turno, a los que sigan dentro. Devuelve lo que decir.
+func zonas_grandes_dueno(p: Combatant) -> Array:
+	var out: Array = []
+	if _pantalla._espejo or p == null:
+		return out
+	for clave in _charcos.keys():
+		var ch: Dictionary = _charcos.get(clave, {})
+		if ch.is_empty() or ch["dueno"] != p or String(ch.get("grande", "")) != "replica":
+			continue
+		var ab: AbilityData = ch["ab"]
+		for e in _pantalla._vivos():
+			if (ch["f"]).toca(bulto_de(e)):
+				out.append(_pantalla.habilidades.grandes.golpe_de_zona(p, ab, e, ab.replica, "réplica"))
+		_charcos.erase(clave)
+		_anotar_huella_red(p, CLASE_SAVIA, null, 0.0)
+		_secar_charco_vis(clave)
+	return out
+
+
+# LO VEN VENIR (Tajo del verdugo): a quien pilla la huella de la carga que tiene guardada 'c'.
+func reparto_de_carga(c: Combatant) -> Array:
+	var d: Array = _cargas.get(c, [])
+	if d.size() < 2 or d[0] == null:
+		return []
+	return _reparto_en(d[0], c, forma_de(d[0], c, d[1]), true)
+
+
 # LAS BURBUJAS FLOTANTES (06/10, idea del jefe para el slime pestilente, ver AbilityData.burbujas_max): entre min y max
 # burbujas a sitios al azar alrededor de sus pies (sin pasar paredes ni salirse de la arena), cada una con sus turnos
 # al azar. Son charcos de estilo BURBUJA (6): viajan y se pintan igual; las revienta _pisar_si o el secarse.
@@ -4356,6 +4410,14 @@ func charcos_turno_enemigo(e: Combatant) -> void:
 		var dueno: Combatant = ch["dueno"]
 		# (24/11) LA NUBE DEL JUGADOR (Humo espeso): al enemigo que empieza su turno dentro, su estado (la Ceguera). Se
 		# seca en el turno de su dueño (charcos_empezar_turno); aqui solo si su dueño ya cayo.
+		# (02/12) TEMBLOR QUE SIGUE: al que empieza su turno dentro, su parte del golpe y el Lento otra vez.
+		if String(ch.get("grande", "")) == "temblor" and e.is_alive() and dueno.is_alive() and (ch["f"]).toca(bulto_de(e)):
+			var ab_t: AbilityData = ch["ab"]
+			var dicho: String = _pantalla.habilidades.grandes.golpe_de_zona(dueno, ab_t, e, ab_t.temblor_sigue, "el suelo tiembla")
+			if e.is_alive() and not e.es_inmune(StatusEffects.Id.LENTO):
+				e.apply_status(StatusEffects.Id.LENTO)
+			if dicho != "":
+				_pantalla._set_log(dicho + " y le pesan las piernas.")
 		if ch.get("jugador", false):
 			var ab_n: AbilityData = ch["ab"]
 			if e.is_alive() and pies_de(e).distance_to(ch["f"].centro) <= float(ch["f"].radio) + radio_pisa(e) * 0.5 \
@@ -5722,6 +5784,8 @@ func pedir_tiron(c: Combatant, de: Combatant, px: float, con_golpe_de: Combatant
 	if c.defiende_boton and c.fac_e("plantado") > 0.0 and randf() < c.fac_e("plantado"):
 		return
 	if c.carne_plantado() or c.plantado_por_muro():   # (30/11) Plantado en carne, Inamovible (Muro)
+		return
+	if c.firme_cargando():   # (02/12) Firme en la carga (Tajo del verdugo)
 		return
 	var tr := {"c": c, "de": de, "px": px, "espera": 0.0, "t": -1.0}
 	if con_golpe_de != null:

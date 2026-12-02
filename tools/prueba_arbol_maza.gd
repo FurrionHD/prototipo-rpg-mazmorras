@@ -189,12 +189,19 @@ func _rompepiernas() -> void:
 	var ab: AbilityData = _montar("rompepiernas", ["pierna_segura", "paso_torpe", "pierna_rota"])
 	ab.efectos_prob_de = {LE: 10.0}
 	ab.mareo_si_lento = 1
+	# (02/12) el Lento no entra seguro (StatusEffects.PROB_TECHO 0,95): fallo 1 de ~20 en las rapidas. Se reintenta hasta que
+	# entre; cada intento le mete su carga de Cojera.
 	var g0: float = float(combat._gauge[es[0]])
 	_lanzar(ab, t.pies_de(es[0]))
-	_ver(es[0].has_status(LE), "le deja Lento")
+	var intentos: int = 1
+	while not es[0].has_status(LE) and intentos < 8:
+		g0 = float(combat._gauge[es[0]])
+		_lanzar(ab, t.pies_de(es[0]))
+		intentos += 1
+	_ver(es[0].has_status(LE), "le deja Lento (%d intentos)" % intentos)
 	_ver(float(combat._gauge[es[0]]) < g0, "Paso torpe: al quedarse Lento, pierde barra")
 	_ver(es[0].cargas_control(AT) == 1, "Pierna floja: 1 de Mareo")
-	_ver(es[0].stacks_de(StatusEffects.Id.COJERA) == 1, "Pierna rota: una carga de Cojera")
+	_ver(es[0].stacks_de(StatusEffects.Id.COJERA) == intentos, "Pierna rota: una carga de Cojera por golpe")
 	# ya iba Lento: Derribado (y Rodilla rota)
 	yo = await _turno()
 	await _colocar(yo, [8.0, 300.0, 400.0])

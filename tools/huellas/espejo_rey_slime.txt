@@ -786,7 +786,7 @@ f964 Slime hp=32.050 mp=20.363 en=0.000
 f965 Slime hp=32.650 mp=20.429 en=0.000
 f965 Slime hp=32.050 mp=20.363 en=0.000
 f965 PULSA ⚡ ¡Soltar Tajo devastador!
-f966 LOG … 23,7 de daño.  Causa Vulnerable.
+f966 LOG … 23,7 de daño.  Causa Vulnerable.  Dasui coge impulso (1/3).
 f966 Rey Slime hp=663.448 mp=21.188 en=0.000
 f966 Slime hp=32.650 mp=20.429 en=0.000
 f966 Slime hp=32.050 mp=20.363 en=0.000
@@ -5437,7 +5437,7 @@ f3210 Slime hp=0.000 mp=20.363 en=0.000
 f3211 Slime hp=0.000 mp=20.429 en=0.000
 f3211 Slime hp=0.000 mp=20.363 en=0.000
 f3211 PULSA ⚡ ¡Soltar Tajo devastador!
-f3212 LOG … 21,02 de daño.
+f3212 LOG … 21,02 de daño.  Dasui coge impulso (1/3).
 f3212 Rey Slime hp=436.075 mp=21.188 en=0.000
 f3212 Slime hp=0.000 mp=20.429 en=0.000
 f3212 Slime hp=0.000 mp=20.363 en=0.000
@@ -8813,7 +8813,7 @@ f4830 Slime hp=0.000 mp=20.363 en=0.000
 f4831 Slime hp=0.000 mp=20.429 en=0.000
 f4831 Slime hp=0.000 mp=20.363 en=0.000
 f4831 PULSA ⚡ ¡Soltar Tajo devastador!
-f4832 LOG … 20,46 de daño.  Causa Vulnerable.
+f4832 LOG … 20,46 de daño.  Causa Vulnerable.  Dasui coge impulso (1/3).
 f4832 Rey Slime hp=295.354 mp=21.188 en=0.000
 f4832 Slime hp=0.000 mp=20.429 en=0.000
 f4832 Slime hp=0.000 mp=20.363 en=0.000
@@ -9099,7 +9099,7 @@ f6578 LOG Agirato ochinan recupera 37,99 de vida por ✚ 38.0. ✚
 f6580 PULSA frase Kingdom Hearts
 f6581 LOG ✓ ¡Conjuro completo! Se puede lanzar en el próximo turno.
 f6593 PULSA ⚡ ¡Soltar Tajo devastador!
-f6594 LOG … 21,25 de daño.
+f6594 LOG … 21,25 de daño.  Dasui coge impulso (1/3).
 f6594 Rey Slime hp=36.495 mp=21.188 en=0.000
 f6671 LOG ⚡ 1. Rey Slime se prepara para Brote. ¡Prepárate! Si queda Aturdido, se interrumpe.
 f6709 LOG A Daniel se le acaba Guardia de carne.

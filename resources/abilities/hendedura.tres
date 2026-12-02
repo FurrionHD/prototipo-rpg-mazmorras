@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/items/ability_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/items/status_application.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/items/nodo_mejora.gd" id="nodo_mejora"]
 
 [sub_resource type="Resource" id="SA_vuln"]
 script = ExtResource("2")
@@ -9,17 +10,304 @@ estado = 5
 prob = 0.45
 mult = 0.7
 
+[sub_resource type="Resource" id="NM_hen_herida_abierta"]
+script = ExtResource("nodo_mejora")
+id = &"herida_abierta"
+nombre = "Herida abierta"
+descripcion = "Lo que abre, abierto se queda."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"beber_la_herida"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"efectos_prob_de": ["add", {5: 0.7}], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_hen_beber_la_herida"]
+script = ExtResource("nodo_mejora")
+id = &"beber_la_herida"
+nombre = "Beber la herida"
+descripcion = "Lo que le quitas, te lo quedas."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"herida_abierta"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"robo_vida": ["set", 0.1], "potencia": ["presupuesto", 0.75], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_hen_de_par_en_par"]
+script = ExtResource("nodo_mejora")
+id = &"de_par_en_par"
+nombre = "De par en par"
+descripcion = "Ya no hay guardia que tapar."
+padres = Array[StringName]([&"herida_abierta"])
+excluye = Array[StringName]([&"hendedura_larga_a"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"efectos_mult_de": ["add", {5: 0.55}], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_hen_hendedura_larga_a"]
+script = ExtResource("nodo_mejora")
+id = &"hendedura_larga_a"
+nombre = "Hendedura larga"
+descripcion = "El tajo no acaba donde acaba el brazo."
+padres = Array[StringName]([&"herida_abierta"])
+excluye = Array[StringName]([&"de_par_en_par"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"forma_radio": ["set", 120.0], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_hen_partir_en_dos_b"]
+script = ExtResource("nodo_mejora")
+id = &"partir_en_dos_b"
+nombre = "Partir en dos"
+descripcion = "Al de detrás también le llega entero."
+padres = Array[StringName]([&"beber_la_herida"])
+excluye = Array[StringName]([&"hendedura_larga_b"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"forma_tramo_baja": ["set", 0.1], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_hen_hendedura_larga_b"]
+script = ExtResource("nodo_mejora")
+id = &"hendedura_larga_b"
+nombre = "Hendedura larga"
+descripcion = "El tajo no acaba donde acaba el brazo."
+padres = Array[StringName]([&"beber_la_herida"])
+excluye = Array[StringName]([&"partir_en_dos_b"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"forma_radio": ["set", 120.0], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_hen_partir_en_dos_a"]
+script = ExtResource("nodo_mejora")
+id = &"partir_en_dos_a"
+nombre = "Partir en dos"
+descripcion = "Al de detrás también le llega entero."
+padres = Array[StringName]([&"de_par_en_par", &"hendedura_larga_a"])
+excluye = Array[StringName]([&"recarga_corta_a"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"forma_tramo_baja": ["set", 0.1], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_hen_recarga_corta_a"]
+script = ExtResource("nodo_mejora")
+id = &"recarga_corta_a"
+nombre = "Recarga corta"
+descripcion = "El hacha vuelve antes."
+padres = Array[StringName]([&"de_par_en_par", &"hendedura_larga_a"])
+excluye = Array[StringName]([&"partir_en_dos_a"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"cooldown": ["add", -1], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_hen_partir_en_dos_b4"]
+script = ExtResource("nodo_mejora")
+id = &"partir_en_dos_b4"
+nombre = "Partir en dos"
+descripcion = "Al de detrás también le llega entero."
+padres = Array[StringName]([&"hendedura_larga_b"])
+excluye = Array[StringName]([&"hendedura_larga_b4", &"recarga_corta_b"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"forma_tramo_baja": ["set", 0.1], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_hen_hendedura_larga_b4"]
+script = ExtResource("nodo_mejora")
+id = &"hendedura_larga_b4"
+nombre = "Hendedura larga"
+descripcion = "El tajo no acaba donde acaba el brazo."
+padres = Array[StringName]([&"partir_en_dos_b"])
+excluye = Array[StringName]([&"partir_en_dos_b4", &"recarga_corta_b"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"forma_radio": ["set", 120.0], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_hen_recarga_corta_b"]
+script = ExtResource("nodo_mejora")
+id = &"recarga_corta_b"
+nombre = "Recarga corta"
+descripcion = "El hacha vuelve antes."
+padres = Array[StringName]([&"partir_en_dos_b", &"hendedura_larga_b"])
+excluye = Array[StringName]([&"partir_en_dos_b4", &"hendedura_larga_b4"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"cooldown": ["add", -1], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_hen_sacrificio"]
+script = ExtResource("nodo_mejora")
+id = &"sacrificio"
+nombre = "Sacrificio"
+descripcion = "Primero te abres tú; luego, a él."
+padres = Array[StringName]([&"partir_en_dos_a", &"recarga_corta_a", &"partir_en_dos_b4", &"hendedura_larga_b4", &"recarga_corta_b"])
+excluye = Array[StringName]([&"sangre_en_los_ojos"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"sacrificio": ["add", 0.2], "dano_mult": ["mult", 1.3], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_hen_sangre_en_los_ojos"]
+script = ExtResource("nodo_mejora")
+id = &"sangre_en_los_ojos"
+nombre = "Sangre en los ojos"
+descripcion = "Cuanta menos vida, más rabia."
+padres = Array[StringName]([&"partir_en_dos_a", &"recarga_corta_a", &"partir_en_dos_b4", &"hendedura_larga_b4", &"recarga_corta_b"])
+excluye = Array[StringName]([&"sacrificio"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"rabia": ["set", 0.2], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_hen_linea_6"]
+script = ExtResource("nodo_mejora")
+id = &"linea_6"
+nombre = "Nivel 6"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"sacrificio", &"sangre_en_los_ojos"])
+excluye = Array[StringName]([])
+nivel_min = 6
+dominio = 1500
+oro = 1024000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_hen_linea_7"]
+script = ExtResource("nodo_mejora")
+id = &"linea_7"
+nombre = "Nivel 7"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_6"])
+excluye = Array[StringName]([])
+nivel_min = 7
+dominio = 1800
+oro = 1638000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_hen_linea_8"]
+script = ExtResource("nodo_mejora")
+id = &"linea_8"
+nombre = "Nivel 8"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_7"])
+excluye = Array[StringName]([])
+nivel_min = 8
+dominio = 2100
+oro = 2621000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_hen_linea_9"]
+script = ExtResource("nodo_mejora")
+id = &"linea_9"
+nombre = "Nivel 9"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_8"])
+excluye = Array[StringName]([])
+nivel_min = 9
+dominio = 2400
+oro = 4194000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_hen_linea_10"]
+script = ExtResource("nodo_mejora")
+id = &"linea_10"
+nombre = "Nivel 10"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_9"])
+excluye = Array[StringName]([])
+nivel_min = 10
+dominio = 2700
+oro = 6710000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_hen_linea_11"]
+script = ExtResource("nodo_mejora")
+id = &"linea_11"
+nombre = "Nivel 11"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_10"])
+excluye = Array[StringName]([])
+nivel_min = 11
+dominio = 3000
+oro = 10736000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_hen_linea_12"]
+script = ExtResource("nodo_mejora")
+id = &"linea_12"
+nombre = "Nivel 12"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_11"])
+excluye = Array[StringName]([])
+nivel_min = 12
+dominio = 3300
+oro = 17178000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_hen_linea_13"]
+script = ExtResource("nodo_mejora")
+id = &"linea_13"
+nombre = "Nivel 13"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_12"])
+excluye = Array[StringName]([])
+nivel_min = 13
+dominio = 3600
+oro = 27485000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_hen_linea_14"]
+script = ExtResource("nodo_mejora")
+id = &"linea_14"
+nombre = "Nivel 14"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_13"])
+excluye = Array[StringName]([])
+nivel_min = 14
+dominio = 3900
+oro = 43976000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_hen_linea_15"]
+script = ExtResource("nodo_mejora")
+id = &"linea_15"
+nombre = "Nivel 15"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_14"])
+excluye = Array[StringName]([])
+nivel_min = 15
+dominio = 4200
+oro = 70362000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_hen_linea_16"]
+script = ExtResource("nodo_mejora")
+id = &"linea_16"
+nombre = "Nivel 16"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_15"])
+excluye = Array[StringName]([])
+nivel_min = 16
+dominio = 4500
+oro = 112579000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
 [resource]
 script = ExtResource("1")
 nombre = "Hendedura"
 inicial = true
 coste_energia = 54
-cooldown = 3
+cooldown = 4
 golpes_min = 1
 golpes_max = 1
 dano_mult = 1.65
 area_modo = 1
-area_max = 2
 area_secundario = 0.6
 efectos = [SubResource("SA_vuln")]
 efectos_por_golpe = false
@@ -32,3 +320,5 @@ forma_ancho = 22.0
 forma_tramos = 2
 forma_tramo_baja = 0.4
 descripcion = "Un hachazo que raja armadura y carne y deja al enemigo muy expuesto. El abridor del hacha: raja para que el siguiente golpe duela más."
+; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
+arbol = [SubResource("NM_hen_herida_abierta"), SubResource("NM_hen_beber_la_herida"), SubResource("NM_hen_de_par_en_par"), SubResource("NM_hen_hendedura_larga_a"), SubResource("NM_hen_partir_en_dos_b"), SubResource("NM_hen_hendedura_larga_b"), SubResource("NM_hen_partir_en_dos_a"), SubResource("NM_hen_recarga_corta_a"), SubResource("NM_hen_partir_en_dos_b4"), SubResource("NM_hen_hendedura_larga_b4"), SubResource("NM_hen_recarga_corta_b"), SubResource("NM_hen_sacrificio"), SubResource("NM_hen_sangre_en_los_ojos"), SubResource("NM_hen_linea_6"), SubResource("NM_hen_linea_7"), SubResource("NM_hen_linea_8"), SubResource("NM_hen_linea_9"), SubResource("NM_hen_linea_10"), SubResource("NM_hen_linea_11"), SubResource("NM_hen_linea_12"), SubResource("NM_hen_linea_13"), SubResource("NM_hen_linea_14"), SubResource("NM_hen_linea_15"), SubResource("NM_hen_linea_16")]

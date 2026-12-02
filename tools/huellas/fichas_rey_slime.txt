@@ -1711,7 +1711,7 @@ f1381 Slime venenoso hp=0.000 mp=20.363 en=0.000
 f1382 Slime venenoso hp=0.000 mp=20.495 en=0.000
 f1382 Slime venenoso hp=0.000 mp=20.363 en=0.000
 f1382 999 PULSA ⚡ ¡Soltar Tajo devastador!
-f1383 LOG … falla el golpe.
+f1383 LOG … falla el golpe.  Dasui coge impulso (1/3).
 f1383 Slime venenoso hp=0.000 mp=20.495 en=0.000
 f1383 Slime venenoso hp=0.000 mp=20.363 en=0.000
 f1384 Slime venenoso hp=0.000 mp=20.495 en=0.000
@@ -6330,7 +6330,7 @@ f3784 Agirato ochinan hp=198.071 mp=36.500 en=177.425
 f3784 Rey Slime hp=366.726 mp=21.188 en=0.000
 f3843 LOG Dasui ya puede soltar Tajo devastador. Esperando su objetivo...
 f3845 999 PULSA ⚡ ¡Soltar Tajo devastador!
-f3846 LOG … 23,93 de daño.
+f3846 LOG … 23,93 de daño.  Dasui coge impulso (1/3).
 f3846 Rey Slime hp=347.578 mp=21.188 en=0.000
 f3898 LOG Dasui esquiva el ataque de 2. Slime. 💨
 f3950 LOG ⏳ 3. Slime prepara Doble embate. ¡Apártate! Si queda Aturdido, se interrumpe.
@@ -7922,7 +7922,7 @@ f6629 Slime venenoso hp=0.000 mp=20.363 en=0.000
 f6630 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f6630 Slime venenoso hp=0.000 mp=20.363 en=0.000
 f6630 999 PULSA ⚡ ¡Soltar Tajo devastador!
-f6631 LOG … 23,72 de daño.
+f6631 LOG … 23,72 de daño.  Dasui coge impulso (1/3).
 f6631 Rey Slime hp=51.702 mp=21.188 en=0.000
 f6631 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f6631 Slime venenoso hp=0.000 mp=20.363 en=0.000

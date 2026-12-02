@@ -461,7 +461,7 @@ static func _forma_mapa(ab: AbilityData, pies: Vector2, dir: Vector2, centro: Ve
 	match int(ab.forma):
 		Tipo.CONO:
 			var c := cono(pies, dir, r, ap)
-			c.tramos = ab.forma_tramos
+			c.tramos = ab.forma_tramos + (1 if ab.tramo_cerca > 0.0 and ab.forma_tramos > 1 else 0)   # (02/12) Tramo extra
 			return c
 		Tipo.LINEA:
 			var l := linea(pies, dir, r, ab.forma_ancho if ab.forma_ancho > 0.0 else ANCHO_LINEA)

@@ -63,6 +63,8 @@ func _enemy_turn(e: Combatant) -> void:
 	if _pantalla._dps_on:
 		_pantalla._turnos_enemigo += 1
 	_abrir_turno_enemigo()
+	if e.has_meta(&"sin_esquiva"):
+		e.remove_meta(&"sin_esquiva")   # (02/12) Suelo traicionero: le llega su turno y recupera el pie
 	# Sus CHARCOS (la Savia del trent) se secan un turno suyo mas (CombatTactico.charcos_turno_enemigo).
 	if _pantalla.tactico:
 		_pantalla.turno_mapa.charcos_turno_enemigo(e)

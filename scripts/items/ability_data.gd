@@ -453,6 +453,13 @@ func extras_de_estado(id_estado: int) -> Dictionary:
 				out["grito_anima"] = true
 			if grito_guerra > 0.0:
 				out["grito_guerra"] = grito_guerra
+			# (02/12) la Sed de sangre (el hacha): cura con el daño, critico y la que crece con la vida que te falta
+			if sed_cura > 0.0:
+				out["sed_cura"] = sed_cura
+			if sed_critico > 0.0:
+				out["f_crit_flat"] = sed_critico
+			if sed_peor > 0.0:
+				out["sed_peor"] = sed_peor
 		StatusEffects.Id.BALUARTE:   # (01/12) el Muro de aliados (la maza)
 			for k in ["muro_castigo", "muro_ojo", "muro_capa", "muro_brecha"]:
 				if float(get(k)) > 0.0:
@@ -488,6 +495,9 @@ func extras_de_estado(id_estado: int) -> Dictionary:
 				out["caza"] = true
 			if marca_detona > 0.0:
 				out["detona"] = marca_detona
+		StatusEffects.Id.HERIDA_PROFUNDA:   # (02/12) Cura que duele (Desgarro)
+			if herida_cura_duele > 0.0:
+				out["cura_duele"] = herida_cura_duele
 		StatusEffects.Id.DESJARRETADO:
 			if herida_cura_duele > 0.0:
 				out["cura_duele"] = herida_cura_duele
@@ -1083,6 +1093,130 @@ const GRITO_AGGRO_TURNOS := 2
 @export var muro_brecha: float = 0.0
 const MURO_BRECHA_UMBRAL := 0.30
 @export var muro_hierro: float = 0.0
+# ============================================================
+#  LAS TRES ARMAS GRANDES (02/12, cerrados con el jefe; memorias arboles-martillo, arboles-hacha, arboles-mandoble). Lo que
+#  hacen va en scripts/ui/combat_armas_grandes.gd (CombatArmasGrandes), menos lo que tiene que ir en el Combatant.
+# ============================================================
+# --- COMUNES ---
+# RETRASA A LOS TOCADOS (Barra atras, Onda de choque, Se les va el turno): cada uno al que le entra, este % menos de barra.
+@export var retrasa_tocados: float = 0.0
+# DERRIBA AL PRINCIPAL (Todos al suelo, Aplastar): al del centro (el nucleo), las cargas de su barra del Derribado (3 = cae).
+@export var derriba_principal: bool = false
+# AL YA LENTO, CARGAS DE DERRIBADO (Sin pie firme, Caer segado): al que ya iba Lento, tantas cargas de su barra del Derribado.
+@export var derribo_si_lento: int = 0
+# ROMPE LA DEFENSA A TODOS (Onda que agrieta): como rompe_def, a TODOS los que pilla y estos turnos.
+@export var rompe_def_todos: float = 0.0
+@export var rompe_def_todos_turnos: int = 2
+# LA FUERZA DE LO QUE CAUSA, por estado: el DAÑO por turno x esto (Herida que no cierra: el Sangrado +50 % = 1,5).
+@export var efectos_mag_de: Dictionary = {}
+# AL ENTRARLE UN ESTADO (el de al_entrar_estado): le pones ESTE otro estos turnos (El miedo debilita: Miedo -> Debil 2; Pierden
+# la guardia: Miedo -> Vulnerable 2), y te curas este % de TU vida maxima por cada uno (Alimentarse del miedo: 3 %, Sangre que
+# alimenta: 2 % por Sangrado).
+@export var al_entrar_estado: int = -1
+@export var al_entrar_pone: int = -1
+@export var al_entrar_turnos: int = 2
+@export var al_entrar_cura: float = 0.0
+# --- EL MARTILLO ---
+# SUELO TRAICIONERO (Golpe sismico): los que pilla no pueden esquivar hasta que les llegue su turno.
+@export var sin_esquiva_hasta_turno: bool = false
+# REPLICA (Golpe sismico, Temblor): al empezar tu siguiente turno, este % del golpe a los que sigan dentro de su huella.
+@export var replica: float = 0.0
+# TEMBLOR QUE SIGUE: el suelo sigue temblando estos turnos tuyos; el enemigo que empieza su turno dentro se lleva este % del
+# golpe y el Lento de nuevo.
+@export var temblor_sigue_turnos: int = 0
+@export var temblor_sigue: float = 0.0
+# SEGUNDA ONDA (Temblor): acabado el golpe, otro con el radio x SEGUNDA_ONDA_RADIO, a este % del golpe.
+@export var segunda_onda: float = 0.0
+const SEGUNDA_ONDA_RADIO := 1.3
+# TRAMO EXTRA (Onda expansiva): un tramo MAS, pegado a ti, que pega x esto (los demas siguen como estaban).
+@export var tramo_cerca: float = 0.0
+# CONTRA LA PARED (Onda expansiva): si el empujon lo estampa, este % mas de su golpe y tantas cargas de Mareo.
+@export var pared_extra: float = 0.0
+@export var pared_mareo: int = 0
+# ABRIR PARA TODOS (Rompecorazas): los pegados al golpeado (a PEGADOS_RADIO de su cuerpo) tiran tambien sus estados, con esta
+# parte de la probabilidad.
+@export var estados_a_pegados: float = 0.0
+const PEGADOS_RADIO := 25.0
+# CONTRA EL ACORAZADO (Rompecorazas): + esto x lo que le BLOQUEA su defensa (1 - StatsMath.factor_defensa), hasta ACORAZADO_TOPE.
+@export var contra_acorazado: float = 0.0
+const ACORAZADO_TOPE := 0.40
+# CONTRA EL CAIDO (Martillo de guerra): + este % a los Derribados y a los Aturdidos.
+@export var extra_si_caido: float = 0.0
+# MIENTRAS CARGAS (Martillo de guerra, Tajo del verdugo; lo mira el Combatant con 'charging'). AGUANTE: este % menos de daño
+# recibido. FIRME: y no te mueven. IMPARABLE: cada control que te entra mete una carga menos en su barra (minimo 1). RABIA
+# CONTENIDA: + este % por golpe que encajas cargando (hasta CARGA_RABIA_TOPE golpes). SIN AVISO: sin la media barra de retraso
+# (empieza a cargar al elegirla). LO VEN VENIR: al empezar a cargar, los de su huella este % menos de barra.
+@export var carga_aguante: float = 0.0
+@export var carga_firme: bool = false
+@export var carga_imparable: bool = false
+@export var carga_rabia: float = 0.0
+const CARGA_RABIA_TOPE := 5
+@export var sin_aviso: bool = false
+@export var carga_retrasa: float = 0.0
+# --- EL HACHA (su esencia: perder y recuperar vida; nada de lo que te quitas te baja del SUELO_VIDA de tu vida maxima) ---
+const SUELO_VIDA := 0.30
+# RABIA (Sangre en los ojos y la comun del hacha): mas daño cuanta menos vida te queda, hasta + esto al SUELO_VIDA.
+@export var rabia: float = 0.0
+# SACRIFICIO / PRECIO DE SANGRE / TODO O NADA: antes de los golpes, te quitas este % de tu vida ACTUAL (sin bajar del suelo).
+@export var sacrificio: float = 0.0
+# FRENESI (Carniceria): cada golpe que das te quita este % de tu vida actual (sin bajar del suelo).
+@export var frenesi: float = 0.0
+# FESTIN / NO SE FRENA (Hachazo): si derriba a alguien, te curas este % de tu vida maxima / recuperas este % de su coste.
+@export var cura_al_matar: float = 0.0
+@export var energia_al_matar: float = 0.0
+# EJECUCION (Hachazo): el enemigo normal que se queda por debajo de este % de su vida, cae; a jefes y mutantes, en su lugar,
+# EJECUCION_JEFE mas de daño por debajo de ese %.
+@export var ejecucion: float = 0.0
+const EJECUCION_JEFE := 0.30
+# CUANTOS MAS, MEJOR (Carniceria): + este % por cada enemigo de su huella, hasta POR_ENEMIGO_TOPE.
+@export var extra_por_enemigo: float = 0.0
+const POR_ENEMIGO_TOPE := 0.25
+# CONTRA EL QUE SE CURA (Desgarro): + este % a quien ha recibido una cura en sus ultimos CURADO_TURNOS turnos.
+@export var extra_si_curado: float = 0.0
+const CURADO_TURNOS := 3
+# LO QUE PIERDE, LO GANAS (Desgarro): cada turno que sangre su Sangrado, te curas este % de tu vida maxima.
+@export var sangre_cura: float = 0.0
+# SED DE SANGRE (dentro de su Fortaleza, ver extras_de_estado). CURA: te curas este % del daño que haces. CRITICO: + esto.
+# PEOR: la Fortaleza sube hasta esto mas cuanta menos vida te queda (al SUELO_VIDA, todo).
+@export var sed_cura: float = 0.0
+@export var sed_critico: float = 0.0
+@export var sed_peor: float = 0.0
+# ESTADO PROPIO CON SU FUERZA (Sangre caliente: Fortaleza +15 % = 1,15). 0 = la del catalogo.
+@export var estado_propio_mult: float = 0.0
+# --- EL MANDOBLE (su esencia: el IMPULSO; ver Combatant.impulso) ---
+# Cuanto IMPULSO suma al usarla (las del mandoble, 1; Grito que llena, 2). 0 = no es del mandoble: no suma y lo vacia.
+@export var impulso_suma: int = 0
+const IMPULSO_LLENO := 3
+# CARGAR EL IMPULSO (Tajo devastador): si le entra a alguien, tanto de mas.
+@export var impulso_si_acierta: int = 0
+# REMOLINO / RACHA DE SIEGA: si pilla a IMPULSO_ALCANZA o mas, +1.
+@export var impulso_si_alcanza: bool = false
+const IMPULSO_ALCANZA := 3
+# DESCARGAR EL IMPULSO / DESCARGAR EN LA HOJA: gasta TODO el que tengas al usarla, + este % por carga.
+@export var descarga_impulso: float = 0.0
+# GIRO QUE NO PARA (Molinete): con IMPULSO_GIRO o mas, + este %.
+@export var extra_con_impulso: float = 0.0
+const IMPULSO_GIRO := 2
+# RUGIDO DE RACHA (Grito) / SIN ESPERAR (Verdugo): si ESTA es la que llena la racha, su primer estado entra seguro / sale
+# sin cargar.
+@export var racha_estado_seguro: bool = false
+@export var racha_sin_cargar: bool = false
+# COMPROMETIDO (Tajo devastador): si al principal no le entra, pierdes este % de tu barra.
+@export var fallo_cuesta_barra: float = 0.0
+# CORTE QUE SIGUE (Tajo devastador): si tumba a uno, los de detras en su linea se lo llevan entero (y +1 de Impulso, una vez).
+@export var corte_sigue: bool = false
+# ACIERTO PARA LA SIGUIENTE (Molinete): tu siguiente HABILIDAD (el basico no lo gasta) con este de precision mas.
+@export var acierto_siguiente: float = 0.0
+# QUE OS OIGAN (Grito): los compañeros a OIDO_RADIO, este % de barra.
+@export var barra_aliados_cerca: float = 0.0
+const OIDO_RADIO := 150.0
+# SENTENCIA (Verdugo): mas daño cuanta menos vida le queda, hasta + esto por debajo de SENTENCIA_UMBRAL.
+@export var sentencia: float = 0.0
+const SENTENCIA_UMBRAL := 0.30
+# CABEZA FUERA (Verdugo): si derriba a alguien, Miedo con esta prob a los que esten cerca (CombatHabilidades._asustar_cerca).
+@export var miedo_al_matar: float = 0.0
+# SIEGA QUE SIGUE (Segar): + este % por cada enemigo de su huella que ya sangra, hasta POR_ENEMIGO_TOPE.
+@export var extra_por_sangrando: float = 0.0
 # POSTURA DE RODELA (30/11, su arbol). En la contra de la postura: ATURDE (prob) y DESEQUILIBRA (-% de barra). Al esquivar en
 # ella: BAILA (+% de tu barra) y SE APARTA (px del que te atacaba). LEE EL GOLPE: tras esquivar o parar, +% de critico tu
 # siguiente turno. BARATA: si nadie te ha tocado, al acabar te devuelve este % de su coste. LARGA: dura N acciones tuyas mas.
@@ -1614,6 +1748,167 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 	if antes == null or not (campo in self) or get(campo) == antes.get(campo):
 		return ""
 	match campo:
+		# ---- (02/12) LAS TRES ARMAS GRANDES ----
+		"forma_nucleo":
+			return "Centro del golpe, el que se lleva el daño entero: %d → %d de radio." % [roundi(antes.forma_nucleo), roundi(forma_nucleo)]
+		"area_secundario":
+			return "Daño a los de alrededor del centro, frente al del centro: %s → %s." % [_pct_entero(antes.area_secundario),
+				_pct_entero(area_secundario)]
+		"forma_tramo_baja":
+			return "Lo que baja el daño en cada tramo más lejos: %s → %s del daño." % [_pct_entero(antes.forma_tramo_baja),
+				_pct_entero(forma_tramo_baja)]
+		"area_falloff":
+			return "Por cada enemigo de más que pilla, el daño a cada uno baja un %s (antes, un %s)." % [
+				_pct_entero(1.0 - area_falloff), _pct_entero(1.0 - antes.area_falloff)]
+		"robo_vida":
+			return ("Te curas un %s del daño que hace." % _pct_entero(robo_vida)) if robo_vida > 0.0 else ""
+		"retrasa_tocados":
+			return ("Cada enemigo al que le entra pierde un %s de su barra de turno." % _pct_entero(retrasa_tocados)) \
+				if retrasa_tocados > 0.0 else ""
+		"derriba_principal":
+			return "Al del centro le llena la barra del Derribado: cae al suelo." if derriba_principal else ""
+		"derribo_si_lento":
+			return ("Al que ya iba Lento le mete %d carga%s en su barra del Derribado." % [derribo_si_lento,
+				"" if derribo_si_lento == 1 else "s"]) if derribo_si_lento > 0 else ""
+		"rompe_def_todos", "rompe_def_todos_turnos":
+			return ("A todos los que pilla les baja la Defensa un %s, %d turnos." % [_pct_entero(rompe_def_todos),
+				rompe_def_todos_turnos]) if rompe_def_todos > 0.0 else ""
+		"efectos_mag_de":
+			var partes_m: Array = []
+			for k in efectos_mag_de:
+				partes_m.append("Daño por turno de su %s: aumenta en un %s." % [str(StatusEffects.def(int(k)).get("nombre", "?")),
+					_pct_entero(float(efectos_mag_de[k]) - 1.0)])
+			return "\n".join(PackedStringArray(partes_m))
+		"al_entrar_estado", "al_entrar_pone", "al_entrar_turnos", "al_entrar_cura":
+			if al_entrar_estado < 0:
+				return ""
+			var nom_e: String = str(StatusEffects.def(al_entrar_estado).get("nombre", "?"))
+			var trozos: Array = []
+			if al_entrar_pone >= 0 and (campo != "al_entrar_cura"):
+				trozos.append("A cada enemigo al que le entra %s, además %s %d turnos." % [nom_e,
+					str(StatusEffects.def(al_entrar_pone).get("nombre", "?")), al_entrar_turnos])
+			if al_entrar_cura > 0.0 and (campo == "al_entrar_cura" or campo == "al_entrar_estado"):
+				trozos.append("Por cada %s que causa, te curas un %s de tu vida máxima." % [nom_e, _pct_entero(al_entrar_cura)])
+			return "\n".join(PackedStringArray(trozos))
+		"sin_esquiva_hasta_turno":
+			return "Los que pilla no pueden esquivar ningún golpe hasta que les llegue su turno." if sin_esquiva_hasta_turno else ""
+		"replica":
+			return ("Al empezar tu siguiente turno, los que sigan en su huella se llevan otro golpe de un %s del suyo." \
+				% _pct_entero(replica)) if replica > 0.0 else ""
+		"temblor_sigue_turnos", "temblor_sigue":
+			return ("El suelo sigue temblando %d turnos tuyos: el enemigo que empieza su turno dentro se lleva un %s del golpe y vuelve a quedar Lento." % [
+				temblor_sigue_turnos, _pct_entero(temblor_sigue)]) if temblor_sigue_turnos > 0 else ""
+		"segunda_onda":
+			return ("Acabado el golpe, otro con un %s más de radio, que hace un %s de su daño." % [
+				_pct_entero(SEGUNDA_ONDA_RADIO - 1.0), _pct_entero(segunda_onda)]) if segunda_onda > 0.0 else ""
+		"tramo_cerca":
+			return ("Un tramo más, pegado a ti, en el que hace un %s de su daño." % _pct_entero(tramo_cerca)) if tramo_cerca > 0.0 else ""
+		"pared_extra", "pared_mareo":
+			if pared_extra <= 0.0 and pared_mareo <= 0:
+				return ""
+			return "Si el empujón lo estampa, se lleva un %s más del golpe y %d carga%s de Mareo." % [_pct_entero(pared_extra),
+				pared_mareo, "" if pared_mareo == 1 else "s"]
+		"estados_a_pegados":
+			return ("A los que están pegados al golpeado les puede causar lo mismo, con un %s de la probabilidad." \
+				% _pct_entero(estados_a_pegados)) if estados_a_pegados > 0.0 else ""
+		"contra_acorazado":
+			return ("Inflige más cuanto más le protege su defensa: %s de lo que le para, hasta un %s más." % [
+				_pct_entero(contra_acorazado), _pct_entero(ACORAZADO_TOPE)]) if contra_acorazado > 0.0 else ""
+		"extra_si_caido":
+			return ("A los Derribados y a los Aturdidos les inflige un %s más." % _pct_entero(extra_si_caido)) if extra_si_caido > 0.0 else ""
+		"carga_aguante", "carga_firme":
+			var t_c: Array = []
+			if carga_aguante > 0.0:
+				t_c.append("Mientras la preparas, recibes un %s menos de daño." % _pct_entero(carga_aguante))
+			if carga_firme:
+				t_c.append("Mientras la preparas, nada te mueve del sitio.")
+			return "\n".join(PackedStringArray(t_c))
+		"carga_imparable":
+			return "Mientras la preparas, cada control que te entra te llena su barra con una carga menos." if carga_imparable else ""
+		"carga_rabia":
+			return ("Por cada golpe que recibes mientras la preparas, inflige un %s más (hasta %d golpes)." % [
+				_pct_entero(carga_rabia), CARGA_RABIA_TOPE]) if carga_rabia > 0.0 else ""
+		"sin_aviso":
+			return "Sale sin la media barra de espera: empieza a prepararse en cuanto la eliges." if sin_aviso else ""
+		"carga_retrasa":
+			return ("Al empezar a prepararla, los enemigos de su huella pierden un %s de su barra de turno." \
+				% _pct_entero(carga_retrasa)) if carga_retrasa > 0.0 else ""
+		"rabia":
+			return ("Inflige más cuanta menos vida te queda: hasta un %s más con un %s de tu vida máxima o menos." % [
+				_pct_entero(rabia), _pct_entero(SUELO_VIDA)]) if rabia > 0.0 else ""
+		"sacrificio":
+			return ("Antes de golpear, te quitas un %s de tu vida actual (nunca por debajo de un %s de tu vida máxima)." % [
+				_pct_entero(sacrificio), _pct_entero(SUELO_VIDA)]) if sacrificio > 0.0 else ""
+		"frenesi":
+			return ("Cada golpe que das te quita un %s de tu vida actual (nunca por debajo de un %s de tu vida máxima)." % [
+				_pct_entero(frenesi), _pct_entero(SUELO_VIDA)]) if frenesi > 0.0 else ""
+		"cura_al_matar":
+			return ("Si derriba a alguien, te curas un %s de tu vida máxima." % _pct_entero(cura_al_matar)) if cura_al_matar > 0.0 else ""
+		"energia_al_matar":
+			return ("Si derriba a alguien, recuperas un %s de la energía que cuesta." % _pct_entero(energia_al_matar)) \
+				if energia_al_matar > 0.0 else ""
+		"ejecucion":
+			return ("El enemigo normal que se quede por debajo de un %s de su vida máxima, cae. A jefes y mutantes, por debajo de eso, les inflige un %s más." % [
+				_pct_entero(ejecucion), _pct_entero(EJECUCION_JEFE)]) if ejecucion > 0.0 else ""
+		"extra_por_enemigo":
+			return ("Inflige un %s más por cada enemigo de su huella (hasta un %s más)." % [_pct_entero(extra_por_enemigo),
+				_pct_entero(POR_ENEMIGO_TOPE)]) if extra_por_enemigo > 0.0 else ""
+		"extra_si_curado":
+			return ("A quien se ha curado en sus últimos %d turnos le inflige un %s más." % [CURADO_TURNOS,
+				_pct_entero(extra_si_curado)]) if extra_si_curado > 0.0 else ""
+		"sangre_cura":
+			return ("Cada turno que sangre alguien al que se lo causó, te curas un %s de tu vida máxima." % _pct_entero(sangre_cura)) \
+				if sangre_cura > 0.0 else ""
+		"sed_cura":
+			return ("Mientras te dure su Fortaleza, te curas un %s del daño que haces." % _pct_entero(sed_cura)) if sed_cura > 0.0 else ""
+		"sed_critico":
+			return ("Mientras te dure su Fortaleza, tu probabilidad de crítico sube %d puntos." % roundi(sed_critico * 100.0)) \
+				if sed_critico > 0.0 else ""
+		"sed_peor":
+			return ("Su Fortaleza te sube el Ataque hasta un %s más cuanta menos vida te queda (todo con un %s de tu vida máxima o menos)." % [
+				_pct_entero(sed_peor), _pct_entero(SUELO_VIDA)]) if sed_peor > 0.0 else ""
+		"estado_propio_mult":
+			if estado_propio < 0 or estado_propio_mult <= 0.0:
+				return ""
+			return "Su %s: %s %s." % [str(StatusEffects.def(estado_propio).get("nombre", "?")),
+				StatusEffects.efecto_legible(estado_propio, estado_propio_mult), "" if estado_propio_turnos <= 0 else "(%d turnos)" % estado_propio_turnos]
+		"impulso_suma":
+			return ("Al usarla, el Impulso sube %d (con %d, acción extra)." % [impulso_suma, IMPULSO_LLENO]) if impulso_suma > 1 else ""
+		"impulso_si_acierta":
+			return ("Si le entra a alguien, el Impulso sube %d más." % impulso_si_acierta) if impulso_si_acierta > 0 else ""
+		"impulso_si_alcanza":
+			return ("Si le entra a %d enemigos o más, el Impulso sube 1 más." % IMPULSO_ALCANZA) if impulso_si_alcanza else ""
+		"descarga_impulso":
+			return ("Gasta todo tu Impulso: inflige un %s más por cada uno." % _pct_entero(descarga_impulso)) if descarga_impulso > 0.0 else ""
+		"extra_con_impulso":
+			return ("Con %d de Impulso o más, inflige un %s más." % [IMPULSO_GIRO, _pct_entero(extra_con_impulso)]) \
+				if extra_con_impulso > 0.0 else ""
+		"racha_estado_seguro":
+			if not racha_estado_seguro or efectos.is_empty() or efectos[0] == null:
+				return ""
+			return "Si es la que llena tu Impulso, su %s entra seguro." % str(StatusEffects.def(int(efectos[0].estado)).get("nombre", "?"))
+		"racha_sin_cargar":
+			return "Si es la que llena tu Impulso, sale sin prepararse." if racha_sin_cargar else ""
+		"fallo_cuesta_barra":
+			return ("Si al primero no le entra, pierdes un %s de tu barra de turno." % _pct_entero(fallo_cuesta_barra)) \
+				if fallo_cuesta_barra > 0.0 else ""
+		"corte_sigue":
+			return "Si derriba a uno, los de detrás en su línea se llevan el golpe entero (y el Impulso sube 1)." if corte_sigue else ""
+		"acierto_siguiente":
+			return ("Tu siguiente habilidad tiene %d puntos más de precisión (el ataque básico no lo gasta)." \
+				% roundi(acierto_siguiente * 100.0)) if acierto_siguiente > 0.0 else ""
+		"barra_aliados_cerca":
+			return ("Los compañeros que estén cerca ganan un %s de su barra de turno." % _pct_entero(barra_aliados_cerca)) \
+				if barra_aliados_cerca > 0.0 else ""
+		"sentencia":
+			return ("Inflige más cuanta menos vida le queda: hasta un %s más con un %s de su vida máxima o menos." % [
+				_pct_entero(sentencia), _pct_entero(SENTENCIA_UMBRAL)]) if sentencia > 0.0 else ""
+		"miedo_al_matar":
+			return ("Si derriba a alguien, los enemigos cercanos se pueden asustar (probabilidad base de Miedo: %s)." \
+				% _pct_entero(miedo_al_matar)) if miedo_al_matar > 0.0 else ""
+		"extra_por_sangrando":
+			return ("Inflige un %s más por cada enemigo de su huella que ya sangra (hasta un %s más)." % [
+				_pct_entero(extra_por_sangrando), _pct_entero(POR_ENEMIGO_TOPE)]) if extra_por_sangrando > 0.0 else ""
 		"infalible":
 			return "Sus golpes ya no se pueden esquivar." if infalible else ""
 		"efectos_prob_mult":
@@ -1912,8 +2207,14 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			return "Al señalado se le quita el sigilo y, mientras le dure el Hueco señalado, no le valen las esquivas de más (guardias, Esquivo)." \
 				if marca_orden else ""
 		"herida_cura_duele":
-			return ("Mientras esté Desjarretado, cada cura que reciba le hace un %s de daño en vez de curarle." \
-				% _pct_entero(herida_cura_duele)) if herida_cura_duele > 0.0 else ""
+			if herida_cura_duele <= 0.0:
+				return ""
+			# (02/12) en el Desgarro va en su Herida profunda: le cura (a la mitad, la de siempre) y ademas le duele
+			if efectos.any(func(x): return x != null and int(x.estado) == StatusEffects.Id.HERIDA_PROFUNDA):
+				return "Mientras tenga la Herida profunda, cada cura que reciba le hace además un %s de daño." \
+					% _pct_entero(herida_cura_duele)
+			return "Mientras esté Desjarretado, cada cura que reciba le hace un %s de daño en vez de curarle." \
+				% _pct_entero(herida_cura_duele)
 		"presa_facil":
 			return ("Por cada enemigo que deja Desjarretado, todos los tuyos tienen %d puntos más de crítico contra los Desjarretados (hasta %d)." % [
 				roundi(presa_facil * 100.0), roundi(PRESA_TOPE * 100.0)]) if presa_facil > 0.0 else ""

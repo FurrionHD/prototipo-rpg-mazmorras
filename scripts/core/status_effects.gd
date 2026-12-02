@@ -464,7 +464,7 @@ static var _defs: Dictionary = {
 	},
 	Id.HERIDA_PROFUNDA: {   # le llega la MITAD de cada cura
 		"id": Id.HERIDA_PROFUNDA, "nombre": "Herida profunda", "icono": "🩹", "color": Color(0.8, 0.25, 0.35),
-		"turns": 3, "heal_recv_mult": 0.5, "debuff": true,
+		"turns": 3, "heal_recv_mult": 0.5, "debuff": true, "con_extras": true,   # (02/12) con_extras: Cura que duele (Desgarro)
 		"descripcion": "Una herida que no cierra por mucho que la traten.",
 	},
 	Id.CORROSION: {   # come la DEF PLANA de la armadura. Distinto de Vulnerable, y se COMBINAN

@@ -60,7 +60,7 @@ f626 LOG … 0,38 de daño.  Causa Aturdido.
 f626 Catalardio hp=198.355 mp=24.620 en=181.275
 f685 LOG Ya se puede soltar Tajo devastador: elige el objetivo.
 f687 PULSA ⚡ ¡Soltar Tajo devastador!
-f688 LOG … 25,86 de daño.
+f688 LOG … 25,86 de daño.  Dasui coge impulso (1/3).
 f688 Araña de las simas hp=0.000 mp=20.429 en=0.000
 f754 LOG ¡Turno de Agirato ochinan! Elige una acción.
 f756 PULSA Defender

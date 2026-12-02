@@ -2211,7 +2211,8 @@ func _process(delta: float) -> void:
 # ¿Esta habilidad se retrasa? Todas menos las preparaciones (Cargar, Untar: no gastan el turno). Tambien en la pantalla
 # de siempre (06/10: "ya solo deberia existir el tactico"; la de fila queda de reserva donde no cabe la arena).
 func retrasa(ab: AbilityData) -> bool:
-	return ab != null and not ab.es_preparacion() and not ab.sale_directa()
+	# (02/12) SIN AVISO (Martillo de guerra): sin la media barra; empieza a cargar al elegirla.
+	return ab != null and not ab.es_preparacion() and not ab.sale_directa() and not ab.sin_aviso
 
 
 # ¿Y este conjuro? Todos (una vez, al decir la primera frase), menos las imbuiciones y los de buff (SpellData.sale_directa).
@@ -2239,7 +2240,8 @@ func echar_atras(c: Combatant) -> void:
 func _llega_retrasada() -> void:
 	var ab: AbilityData = _player.charging
 	_player.retrasando = false
-	if ab.carga_turnos > 0:
+	# (02/12) SIN ESPERAR (Tajo del verdugo): si es la que llena la racha del mandoble, sale sin cargar.
+	if ab.carga_turnos > 0 and not habilidades.ArmasGrandes.sale_sin_cargar(_player, ab):
 		habilidades._empezar_carga_jugador(ab)
 		return
 	_player.charge_left = 0
@@ -2325,6 +2327,11 @@ func _begin_player_turn() -> void:
 		turno_mapa.marcar_inicio_turno(_player)
 	enemigos.revisar_capullos()
 	_log_tick(_player, ev)
+	# (02/12) LA REPLICA (Golpe sismico, Temblor): al empezar tu turno, el suelo vuelve a sacudir donde cayo.
+	var rep_g: Array = turno_mapa.zonas_grandes_dueno(_player) if tactico else habilidades.grandes.replica_en_fila(_player)
+	rep_g = rep_g.filter(func(x): return String(x) != "")
+	if not rep_g.is_empty():
+		_log_extra("El suelo replica: " + "; ".join(rep_g))
 	# (06/11) Desde aqui, todo lo que pase es de SU accion: una fila en el registro (ver combat_registro.gd).
 	registro.abrir(_player)
 	enemigos.turno_junto_al_iman(_player)
@@ -2401,6 +2408,8 @@ func _begin_player_turn() -> void:
 		habilidades._pedir_soltar_carga(_player.charging)
 		return
 
+	# (02/12) EL IMPULSO DEL MANDOBLE: si el turno anterior no usaste ninguna del mandoble, se va.
+	habilidades.grandes.al_empezar_turno(_player)
 	# Regen de maná POR TURNO: ya solo la del ARMA MAGICA (mejora Regeneración, KAN-95). La
 	# base por Magia se quito: el maná se gana PEGANDO (_ganar_mana_golpe) y GANANDO, no por
 	# dejar pasar turnos. Sin arma mágica, este turno no repone nada.
@@ -3987,6 +3996,8 @@ const DESPLAZA_ATB_MAX := 0.3
 
 func desplazado(c: Combatant, px: float, quien: Combatant = null) -> String:
 	if c == null or not c.is_alive():
+		return ""
+	if c.firme_cargando():   # (02/12) Firme en la carga (Tajo del verdugo): ni le mueven ni le cortan la carga
 		return ""
 	# IMPARABLE (el coloso): ni le mueven ni le cortan nada. Y se ve (01/10): se clava en el suelo (COLOSO_CLAVADO).
 	if c.imparable:

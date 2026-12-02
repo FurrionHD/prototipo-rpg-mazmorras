@@ -16,8 +16,14 @@ var _pantalla: Pantalla = null
 var _mana_pct_cobrado := false
 
 
+# (02/12) LAS TRES ARMAS GRANDES (martillo, hacha, mandoble): lo de sus arboles, aparte (ver combat_armas_grandes.gd).
+const ArmasGrandes = preload("res://scripts/ui/combat_armas_grandes.gd")
+var grandes = null
+
+
 func _init(pantalla: Pantalla) -> void:
 	_pantalla = pantalla
+	grandes = ArmasGrandes.new(pantalla, self)
 
 
 # --- ATAQUES DE CARGA: la sueltas TU, y eliges a quien ------------------------------------------
@@ -800,6 +806,7 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 			or _pantalla.arbol_basico._es_grande(_pantalla._player, objetivo)):
 		dmg *= 1.0 + ab.extra_contra_grandes
 	dmg *= 1.0 + _extra_uso   # (27/11) INERCIA / LECCION MARCIAL
+	dmg *= grandes.mult_golpe(ab, _pantalla._player, objetivo)   # (02/12) las armas grandes: Rabia, Sentencia, Acorazado...
 	# (24/11) SALIR DE LAS SOMBRAS: pegando oculto (con ese bonus de su Desaparecer).
 	dmg *= 1.0 + _pantalla._player.sigilo("golpe")
 	# (24/11) HASTA EL MANGO: el critico de esta habilidad pega mas. POR LA ESPALDA: como el Mordisco a traicion enemigo.
@@ -986,6 +993,11 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 		r.estados += mz
 		if not mz.is_empty():
 			r.linea += "  -> " + ", ".join(mz)
+	# (02/12) las armas grandes (tambien si acaba de caer: Corte que sigue, Frenesi)
+	var gr: Array = grandes.al_golpe(ab, _pantalla._player, objetivo, m_principal, m_ya_lento, vivo_antes)
+	r.estados += gr
+	if not gr.is_empty():
+		r.linea += "  -> " + ", ".join(gr)
 	if objetivo.is_alive():
 		var imb_h: String = _pantalla._player.roll_imbue(objetivo)
 		if imb_h != "":
@@ -1229,6 +1241,17 @@ func _estampar(ab: AbilityData, t: Combatant, choque: Dictionary) -> Array:
 		t.apply_status(StatusEffects.Id.ATURDIDO)
 		out.append(("%s se marea (%s)" % [_pantalla._etq(t), t.texto_barra(StatusEffects.Id.ATURDIDO)]) if t.ultimo_control_cargas
 			else "%s queda Aturdido" % _pantalla._etq(t))
+	# (02/12) CONTRA LA PARED (Onda expansiva): el estampon le cuesta una parte del golpe y le marea.
+	if ab.pared_extra > 0.0 and t.is_alive():
+		var dp: float = dano_de_habilidad_contra(p, ab, t, true) * ab.pared_extra
+		if dp > 0.0:
+			t.take_damage(dp)
+			_pantalla._apuntar_dano(t, dp, p)
+			out.append("contra la pared (+%s)" % _pantalla._n(dp))
+			if not t.is_alive():
+				_pantalla._morir_enemigo(t)
+	if ab.pared_mareo > 0 and t.is_alive():
+		out.append(_marear(t, ab.pared_mareo))
 	if ab.aplastado > 0.0:
 		var d: float = dano_de_habilidad_contra(p, ab, t, true) * ab.aplastado   # el escudazo ya le ha entrado
 		if d > 0.0:
@@ -1300,6 +1323,17 @@ func _elegir_aliado_habilidad(ab: AbilityData) -> void:
 func _empezar_carga_jugador(ab: AbilityData) -> void:
 	_pantalla._player.charging = ab
 	_pantalla._player.charge_left = ab.carga_turnos
+	_pantalla._player.carga_golpes = 0   # (02/12) Rabia contenida: cuenta desde aqui
+	# (02/12) LO VEN VENIR (Tajo del verdugo): los de su huella, al verle cargar, pierden barra.
+	if ab.carga_retrasa > 0.0 and _pantalla.tactico:
+		var n_v: int = 0
+		for o in _pantalla.turno_mapa.reparto_de_carga(_pantalla._player):
+			var c: Combatant = o["c"]
+			if c.is_alive() and _pantalla._gauge.has(c) and not c.plantado_por_muro() and not c.carne_plantado():
+				_pantalla._gauge[c] = float(_pantalla._gauge[c]) - _pantalla.UMBRAL * ab.carga_retrasa
+				n_v += 1
+		if n_v > 0:
+			print("[habilidad] lo ven venir: %d enemigo%s pierde%s barra" % [n_v, "" if n_v == 1 else "s", "" if n_v == 1 else "n"])
 	print("[habilidad] %s empieza a cargar %s (%d turno%s)" % [
 		_pantalla._player.nombre, ab.nombre, ab.carga_turnos, "" if ab.carga_turnos == 1 else "s"])
 	_pantalla._set_log("⚡ %s se prepara para %s. Si queda Aturdido, se interrumpe." % [_pantalla._player.nombre, ab.nombre])
@@ -1663,7 +1697,7 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 				_pantalla.turno_mapa.guardar_carga(_pantalla._player, ab)
 			_empezar_retraso_jugador(ab)
 			return
-		if ab.carga_turnos > 0:
+		if ab.carga_turnos > 0 and not ArmasGrandes.sale_sin_cargar(_pantalla._player, ab):
 			_pantalla._player.spend_energy(coste)
 			_pantalla._player.descuento_hab = 0.0   # (25/11) Encadenar: se gasta al pagar
 			_pantalla._player.start_cooldown(ab_cd)
@@ -1765,6 +1799,8 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 				var f_v = forma_alargada(f_suelo, p_f)
 				if f_v != null:
 					_pantalla.efectos.fijar_suelo_viento(SueloRoto.con_manos(ab.suelo_roto, manos), f_v, sem_suelo)
+	# (02/12) LAS ARMAS GRANDES antes de pegar: Sacrificio, Descargar el impulso, Acierto para la siguiente...
+	var pre_grandes: Array = grandes.antes_de_golpes(ab, _pantalla._player, reparto_mapa)
 	var mana_ganado: float = ab.mana_gain
 	if es_conversion and not soltando:
 		mana_ganado += coste / ab.energia_a_mana
@@ -1780,7 +1816,7 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 	var total_imbue: float = 0.0   # cuanto del total lo ha puesto la imbuicion (va DENTRO de 'total')
 	var mult_imbue: float = 1.0
 	var golpes: int = 0
-	var estados_log: Array = []
+	var estados_log: Array = pre_grandes.duplicate()
 	var tocados: Array = [obj]      # todos los enemigos alcanzados: se rematan AL FINAL, de una vez
 	# LOG: el RASTRO (un token por golpe, en orden: "4.21" / "falla" / "💥9.80") y el REPARTO
 	# (Combatant -> daño acumulado). Antes el desglose golpe a golpe solo iba a la consola y en
@@ -1861,7 +1897,7 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 						var tm: Combatant = o["c"]
 						if not tm.is_alive():
 							continue
-						var esc_m: float = float(o["escala"])
+						var esc_m: float = grandes.escala_corte(ab, float(o["escala"]))   # (02/12) Corte que sigue
 						golpe_res.append(_resolver_golpe_hab(ab, tm, i, manos, esc_m,
 							"" if tm == obj else " (%s)" % tm.nombre, m_golpe))
 						escala_por_obj[tm] = maxf(float(escala_por_obj.get(tm, 0.0)), esc_m)
@@ -1986,7 +2022,7 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 						# (30/11, Embestida) CONTRA LA PARED / APLASTADO / CHOQUE EN CADENA: antes de moverlo, contra que se estampa
 						# (01/12) y si se estampa contra otro (y no se aparta), el empujon se queda pegado a el ("desplaza").
 						var choque: Dictionary = {}
-						if ab.pared_aturde > 0.0 or ab.aplastado > 0.0 or ab.choque_cadena > 0.0:
+						if ab.pared_aturde > 0.0 or ab.aplastado > 0.0 or ab.choque_cadena > 0.0 or ab.pared_extra > 0.0 								or ab.pared_mareo > 0:
 							choque = _pantalla.turno_mapa.choque_de_tiron(t, _pantalla._player, ab.tiron)
 							estados_log += _estampar(ab, t, choque)
 						_pantalla.turno_mapa.pedir_tiron(t, _pantalla._player, ab.tiron, null, choque.get("desplaza"))
@@ -1997,6 +2033,8 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 		criticos_ultima = criticos_hab
 		_arbol_tras_golpes(ab, tocados.filter(func(t): return int(conecto_por_obj.get(t, 0)) > 0), criticos_hab,
 			ultimo_golpeado, estados_log)
+		grandes.tras_golpes(ab, _pantalla._player, obj, tocados.filter(func(t): return int(conecto_por_obj.get(t, 0)) > 0),
+			en_mapa, estados_log)
 		# Excelia: como el ataque, entrena la stat de su arma (por impacto medio, contra el principal).
 		var pj_hab: PersonajeData = Game.pj_de_combatant(_pantalla._player)
 		Game.ganar_golpe(_pantalla._reto(obj, pj_hab) * _pantalla._player.motion_value, pj_hab, _pantalla._player)
@@ -2058,6 +2096,7 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 	estados_log += _tirar_efectos_habilidad(ab, obj, hubo_critico, "self")
 	estados_log += _arbol_tras_usar(ab, obj, en_mapa, reparto_mapa)
 	estados_log += _maza_tras_usar(ab, obj)
+	estados_log += grandes.tras_usar(ab, _pantalla._player, en_mapa)   # (02/12) el Impulso, lo de al matar...
 
 	if ab.bloqueo_turnos > 0:
 		_pantalla._player_defending = true   # golpe de escudo: te deja en guardia
@@ -2074,7 +2113,7 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 		estados_log += poner_guardia(_pantalla._player, ab, true)
 	# (26/11, espada corta) PRESTEZA (Cambio de ritmo): un estado para quien la usa.
 	if ab.estado_propio >= 0 and not _pantalla._player.es_inmune(ab.estado_propio):
-		_pantalla._player.apply_status(ab.estado_propio, ab.estado_propio_turnos)
+		_pantalla._player.apply_status(ab.estado_propio, ab.estado_propio_turnos, -1.0, 1, false, -1, ab.estado_propio_mult)
 		estados_log.append("%s recibe %s" % [_pantalla._player.nombre, str(StatusEffects.def(ab.estado_propio).get("nombre", "?"))])
 	# Foco arcano (Canalización): concede cargas que amplifican tus proximos hechizos.
 	if ab.foco_cargas > 0:
@@ -2490,6 +2529,8 @@ func _tirar_efectos_habilidad(ab: AbilityData, objetivo: Combatant, fue_critico:
 			# Solo lo que le LANZAS a alguien se resiste; un buff tuyo siempre prende (igual que
 			# en los hechizos, ver _aplicar_estado_hechizo).
 			var p: float = ab.prob_de_efecto(a) if ab != null else a.prob   # (25/11) la que le pongan los nodos
+			# (02/12) RUGIDO DE RACHA (Grito de guerra): si este grito llena la racha, su primer estado entra seguro
+			var seguro: bool = al_enemigo and grandes.prob_segura and ab != null and not ab.efectos.is_empty() and a == ab.efectos[0]
 			if al_enemigo:
 				# ATURDIR: la probabilidad de la habilidad es solo la BASE; encima suma el aturdir
 				# del ARMA (que ya viene con Peso y rareza aplicados, ver Game._hand_from). Sin esto,
@@ -2503,6 +2544,8 @@ func _tirar_efectos_habilidad(ab: AbilityData, objetivo: Combatant, fue_critico:
 				# su afinidad y el estado Rayo entran ya dentro (ver Combatant.resist_estados).
 				p = StatusEffects.prob_final(base * escala_prob * (ab.efectos_prob_mult if ab != null else 1.0),
 					_pantalla._player, d, a.estado)
+				if seguro:
+					p = 1.0
 			# CADA CARGA SU TIRADA (Arteria): las cargas de mas que le da el arbol tiran cada una por su cuenta.
 			var cargas: int = maxi(1, a.stacks)
 			var por_carga: bool = al_enemigo and ab != null and ab.efectos_cargas_extra > 0
@@ -2523,6 +2566,9 @@ func _tirar_efectos_habilidad(ab: AbilityData, objetivo: Combatant, fue_critico:
 			var mag: float = mag_real if mag_real >= 0.0 else StatusEffects.app_magnitude(a, _pantalla._player.atk(),
 				_pantalla._player.motion_value,
 				_pantalla._player.atk() * (ab.dano_mult if ab != null and ab.dano_mult > 0.0 else 1.0)) * escala_mag
+			# (02/12) HERIDA QUE NO CIERRA (Segar): lo que hace por turno, x esto
+			if ab != null and ab.efectos_mag_de.has(int(a.estado)) and mag > 0.0:
+				mag *= float(ab.efectos_mag_de[int(a.estado)])
 			# N stacks por tirada, igual que la rama enemiga. Antes se aplicaba siempre 1 e
 			# ignoraba a.stacks: la primera habilidad que lo use tiene que funcionar sin acordarse.
 			# DOS MENTES: un aturdir que pilla un area le da a las dos cabezas.
@@ -2537,6 +2583,13 @@ func _tirar_efectos_habilidad(ab: AbilityData, objetivo: Combatant, fue_critico:
 			for _s in cargas:
 				d.apply_status(a.estado, _pantalla._player.runa_turnos(a.estado, turnos_a), _pantalla._player.runa_mag(a.estado, mag, d), 1, false, a.cap,
 					ab.mult_de_efecto(a) if ab != null else a.mult)
+			# (02/12) AL ENTRARLE ESE ESTADO (El miedo debilita, Pierden la guardia; Alimentarse del miedo, Sangre que alimenta).
+			if al_enemigo and ab != null and int(a.estado) == ab.al_entrar_estado and d.has_status(int(a.estado)) 					and not d.ultimo_control_cargas:
+				if ab.al_entrar_pone >= 0 and not d.es_inmune(ab.al_entrar_pone):
+					d.apply_status(ab.al_entrar_pone, ab.al_entrar_turnos)
+					out.append("·" + str(StatusEffects.def(ab.al_entrar_pone).get("nombre", "?")))
+				if ab.al_entrar_cura > 0.0:
+					_pantalla._player.heal(ab.al_entrar_cura * _pantalla._player.max_hp)
 			# (26/11, espada corta) APROVECHAR EL HUECO: energia por cada enemigo al que le entra el estado de la habilidad.
 			if al_enemigo and ab != null and ab.energia_por_estado > 0.0 and not ab.efectos.is_empty() and a == ab.efectos[0]:
 				_pantalla._player.regen_energy(ab.energia_por_estado * _pantalla._player.max_energy)

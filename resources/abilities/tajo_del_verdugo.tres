@@ -2,11 +2,312 @@
 
 [ext_resource type="Script" path="res://scripts/items/ability_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/items/status_application.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/items/nodo_mejora.gd" id="nodo_mejora"]
 
 [sub_resource type="Resource" id="SA_0"]
 script = ExtResource("2")
 estado = 1
 prob = 0.6
+
+[sub_resource type="Resource" id="NM_taj_sentencia"]
+script = ExtResource("nodo_mejora")
+id = &"sentencia"
+nombre = "Sentencia"
+descripcion = "Al que ya está cerca del final, se le acaba."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"firme_en_la_carga"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"sentencia": ["set", 0.5], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_taj_firme_en_la_carga"]
+script = ExtResource("nodo_mejora")
+id = &"firme_en_la_carga"
+nombre = "Firme en la carga"
+descripcion = "Con la hoja en alto, nada te mueve."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"sentencia"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"carga_aguante": ["set", 0.2], "carga_firme": ["set", true], "potencia": ["presupuesto", 0.75], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_taj_no_hay_escapatoria_a"]
+script = ExtResource("nodo_mejora")
+id = &"no_hay_escapatoria_a"
+nombre = "No hay escapatoria"
+descripcion = "Cuando baja, no hay dónde meterse."
+padres = Array[StringName]([&"sentencia"])
+excluye = Array[StringName]([&"descargar_en_la_hoja_a"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"infalible": ["set", true], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_taj_descargar_en_la_hoja_a"]
+script = ExtResource("nodo_mejora")
+id = &"descargar_en_la_hoja_a"
+nombre = "Descargar en la hoja"
+descripcion = "Todo el impulso cae con la hoja."
+padres = Array[StringName]([&"sentencia"])
+excluye = Array[StringName]([&"no_hay_escapatoria_a"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"descarga_impulso": ["set", 0.15], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_taj_lo_ven_venir_b"]
+script = ExtResource("nodo_mejora")
+id = &"lo_ven_venir_b"
+nombre = "Lo ven venir"
+descripcion = "Al verla en alto, se les encoge el paso."
+padres = Array[StringName]([&"firme_en_la_carga"])
+excluye = Array[StringName]([&"descargar_en_la_hoja_b"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"carga_retrasa": ["set", 0.1], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_taj_descargar_en_la_hoja_b"]
+script = ExtResource("nodo_mejora")
+id = &"descargar_en_la_hoja_b"
+nombre = "Descargar en la hoja"
+descripcion = "Todo el impulso cae con la hoja."
+padres = Array[StringName]([&"firme_en_la_carga"])
+excluye = Array[StringName]([&"lo_ven_venir_b"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"descarga_impulso": ["set", 0.15], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_taj_recarga_corta_a"]
+script = ExtResource("nodo_mejora")
+id = &"recarga_corta_a"
+nombre = "Recarga corta"
+descripcion = "La hoja vuelve antes a lo alto."
+padres = Array[StringName]([&"no_hay_escapatoria_a", &"descargar_en_la_hoja_a"])
+excluye = Array[StringName]([&"no_hay_escapatoria_a4", &"descargar_en_la_hoja_a4"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"cooldown": ["add", -1], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_taj_no_hay_escapatoria_a4"]
+script = ExtResource("nodo_mejora")
+id = &"no_hay_escapatoria_a4"
+nombre = "No hay escapatoria"
+descripcion = "Cuando baja, no hay dónde meterse."
+padres = Array[StringName]([&"descargar_en_la_hoja_a"])
+excluye = Array[StringName]([&"recarga_corta_a", &"descargar_en_la_hoja_a4"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"infalible": ["set", true], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_taj_descargar_en_la_hoja_a4"]
+script = ExtResource("nodo_mejora")
+id = &"descargar_en_la_hoja_a4"
+nombre = "Descargar en la hoja"
+descripcion = "Todo el impulso cae con la hoja."
+padres = Array[StringName]([&"no_hay_escapatoria_a"])
+excluye = Array[StringName]([&"recarga_corta_a", &"no_hay_escapatoria_a4"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"descarga_impulso": ["set", 0.15], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_taj_recarga_corta_b"]
+script = ExtResource("nodo_mejora")
+id = &"recarga_corta_b"
+nombre = "Recarga corta"
+descripcion = "La hoja vuelve antes a lo alto."
+padres = Array[StringName]([&"lo_ven_venir_b", &"descargar_en_la_hoja_b"])
+excluye = Array[StringName]([&"lo_ven_venir_b4", &"descargar_en_la_hoja_b4"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"cooldown": ["add", -1], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_taj_lo_ven_venir_b4"]
+script = ExtResource("nodo_mejora")
+id = &"lo_ven_venir_b4"
+nombre = "Lo ven venir"
+descripcion = "Al verla en alto, se les encoge el paso."
+padres = Array[StringName]([&"descargar_en_la_hoja_b"])
+excluye = Array[StringName]([&"recarga_corta_b", &"descargar_en_la_hoja_b4"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"carga_retrasa": ["set", 0.1], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_taj_descargar_en_la_hoja_b4"]
+script = ExtResource("nodo_mejora")
+id = &"descargar_en_la_hoja_b4"
+nombre = "Descargar en la hoja"
+descripcion = "Todo el impulso cae con la hoja."
+padres = Array[StringName]([&"lo_ven_venir_b"])
+excluye = Array[StringName]([&"recarga_corta_b", &"lo_ven_venir_b4"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"descarga_impulso": ["set", 0.15], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_taj_sin_esperar"]
+script = ExtResource("nodo_mejora")
+id = &"sin_esperar"
+nombre = "Sin esperar"
+descripcion = "Lanzado, la hoja ya está arriba."
+padres = Array[StringName]([&"recarga_corta_a", &"no_hay_escapatoria_a4", &"descargar_en_la_hoja_a4", &"recarga_corta_b", &"lo_ven_venir_b4", &"descargar_en_la_hoja_b4"])
+excluye = Array[StringName]([&"cabeza_fuera"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"racha_sin_cargar": ["set", true], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_taj_cabeza_fuera"]
+script = ExtResource("nodo_mejora")
+id = &"cabeza_fuera"
+nombre = "Cabeza fuera"
+descripcion = "Que lo vean los demás."
+padres = Array[StringName]([&"recarga_corta_a", &"no_hay_escapatoria_a4", &"descargar_en_la_hoja_a4", &"recarga_corta_b", &"lo_ven_venir_b4", &"descargar_en_la_hoja_b4"])
+excluye = Array[StringName]([&"sin_esperar"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"miedo_al_matar": ["set", 0.5], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_taj_linea_6"]
+script = ExtResource("nodo_mejora")
+id = &"linea_6"
+nombre = "Nivel 6"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"sin_esperar", &"cabeza_fuera"])
+excluye = Array[StringName]([])
+nivel_min = 6
+dominio = 1500
+oro = 1024000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_taj_linea_7"]
+script = ExtResource("nodo_mejora")
+id = &"linea_7"
+nombre = "Nivel 7"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_6"])
+excluye = Array[StringName]([])
+nivel_min = 7
+dominio = 1800
+oro = 1638000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_taj_linea_8"]
+script = ExtResource("nodo_mejora")
+id = &"linea_8"
+nombre = "Nivel 8"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_7"])
+excluye = Array[StringName]([])
+nivel_min = 8
+dominio = 2100
+oro = 2621000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_taj_linea_9"]
+script = ExtResource("nodo_mejora")
+id = &"linea_9"
+nombre = "Nivel 9"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_8"])
+excluye = Array[StringName]([])
+nivel_min = 9
+dominio = 2400
+oro = 4194000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_taj_linea_10"]
+script = ExtResource("nodo_mejora")
+id = &"linea_10"
+nombre = "Nivel 10"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_9"])
+excluye = Array[StringName]([])
+nivel_min = 10
+dominio = 2700
+oro = 6710000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_taj_linea_11"]
+script = ExtResource("nodo_mejora")
+id = &"linea_11"
+nombre = "Nivel 11"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_10"])
+excluye = Array[StringName]([])
+nivel_min = 11
+dominio = 3000
+oro = 10736000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_taj_linea_12"]
+script = ExtResource("nodo_mejora")
+id = &"linea_12"
+nombre = "Nivel 12"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_11"])
+excluye = Array[StringName]([])
+nivel_min = 12
+dominio = 3300
+oro = 17178000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_taj_linea_13"]
+script = ExtResource("nodo_mejora")
+id = &"linea_13"
+nombre = "Nivel 13"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_12"])
+excluye = Array[StringName]([])
+nivel_min = 13
+dominio = 3600
+oro = 27485000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_taj_linea_14"]
+script = ExtResource("nodo_mejora")
+id = &"linea_14"
+nombre = "Nivel 14"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_13"])
+excluye = Array[StringName]([])
+nivel_min = 14
+dominio = 3900
+oro = 43976000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_taj_linea_15"]
+script = ExtResource("nodo_mejora")
+id = &"linea_15"
+nombre = "Nivel 15"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_14"])
+excluye = Array[StringName]([])
+nivel_min = 15
+dominio = 4200
+oro = 70362000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_taj_linea_16"]
+script = ExtResource("nodo_mejora")
+id = &"linea_16"
+nombre = "Nivel 16"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_15"])
+excluye = Array[StringName]([])
+nivel_min = 16
+dominio = 4500
+oro = 112579000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
 
 [resource]
 script = ExtResource("1")
@@ -14,6 +315,7 @@ nombre = "Tajo del verdugo"
 precio = 2500
 coste_energia = 76
 cooldown = 5
+impulso_suma = 1
 golpes_min = 1
 golpes_max = 1
 dano_mult = 3.6
@@ -27,3 +329,5 @@ suelo_roto = 4
 carga_turnos = 1
 descripcion = "Levantas el acero por encima de la cabeza y esperas. Todo el mundo ve lo que viene, y aun así hay que estar en otro sitio cuando baje."
 efectos = [SubResource("SA_0")]
+; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
+arbol = [SubResource("NM_taj_sentencia"), SubResource("NM_taj_firme_en_la_carga"), SubResource("NM_taj_no_hay_escapatoria_a"), SubResource("NM_taj_descargar_en_la_hoja_a"), SubResource("NM_taj_lo_ven_venir_b"), SubResource("NM_taj_descargar_en_la_hoja_b"), SubResource("NM_taj_recarga_corta_a"), SubResource("NM_taj_no_hay_escapatoria_a4"), SubResource("NM_taj_descargar_en_la_hoja_a4"), SubResource("NM_taj_recarga_corta_b"), SubResource("NM_taj_lo_ven_venir_b4"), SubResource("NM_taj_descargar_en_la_hoja_b4"), SubResource("NM_taj_sin_esperar"), SubResource("NM_taj_cabeza_fuera"), SubResource("NM_taj_linea_6"), SubResource("NM_taj_linea_7"), SubResource("NM_taj_linea_8"), SubResource("NM_taj_linea_9"), SubResource("NM_taj_linea_10"), SubResource("NM_taj_linea_11"), SubResource("NM_taj_linea_12"), SubResource("NM_taj_linea_13"), SubResource("NM_taj_linea_14"), SubResource("NM_taj_linea_15"), SubResource("NM_taj_linea_16")]

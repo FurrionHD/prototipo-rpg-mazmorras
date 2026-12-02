@@ -1667,6 +1667,12 @@ func take_damage(amount: float, es_dot: bool = false) -> void:
 				quitar_estado(StatusEffects.Id.NERVIO_TOCADO)
 				apply_status(StatusEffects.Id.ATURDIDO, 1)
 				print("[estado] %s: el calambre le recorre el nervio y queda Aturdido" % nombre)
+	# (02/12) MIENTRAS CARGA (Martillo de guerra, Tajo del verdugo): AGUANTE DE HIERRO / FIRME EN LA CARGA, y RABIA CONTENIDA cuenta.
+	if not es_dot and amount > 0.0 and charging != null:
+		if charging.carga_aguante > 0.0:
+			amount *= 1.0 - charging.carga_aguante
+		if charging.carga_rabia > 0.0:
+			carga_golpes = mini(carga_golpes + 1, AbilityData.CARGA_RABIA_TOPE)
 	if invulnerable:
 		if not es_dot:
 			_golpe_recibido = maxf(amount, 0.0)
@@ -1885,6 +1891,13 @@ func heal(amount: float) -> void:
 	if desj != null and float(desj.extra("cura_duele")) > 0.0:
 		take_damage(amount * float(desj.extra("cura_duele")))
 		return
+	# (02/12) CURA QUE DUELE (Desgarro): con su Herida profunda, la cura le cura (a la mitad, la de siempre) y le hace este daño.
+	var herida = get_status(StatusEffects.Id.HERIDA_PROFUNDA) if amount > 0.0 else null
+	if herida != null and float(herida.extra("cura_duele")) > 0.0:
+		take_damage(amount * float(herida.extra("cura_duele")))
+	# (02/12) CONTRA EL QUE SE CURA (Desgarro): se acaba de curar.
+	if amount > 0.0:
+		curado_turnos = AbilityData.CURADO_TURNOS
 	current_hp = minf(max_hp, current_hp + maxf(0.0, amount) * status_heal_recv_mult() * (1.0 + runa_cura_recibida))
 
 
@@ -1974,6 +1987,45 @@ var charge_left: int = 0
 # espera va en 'charging' (con su huella, su chip y su interrupcion, como una carga) y esto lo distingue: al
 # llegar, si es de carga EMPIEZA la carga; si no, SE SUELTA. Ni se tira el turno entero (estados, cooldowns).
 var retrasando: bool = false
+
+# ============================================================
+#  LAS TRES ARMAS GRANDES (02/12; lo que hacen va en scripts/ui/combat_armas_grandes.gd)
+# ============================================================
+# EL IMPULSO DEL MANDOBLE: cada habilidad del mandoble usada seguida suma (AbilityData.impulso_suma); con IMPULSO_LLENO, accion
+# extra y se vacia. Si en un turno tuyo no usas ninguna del mandoble, se vacia (impulso_ok: este turno ya has usado una).
+var impulso: int = 0
+var impulso_ok: bool = false
+# RABIA CONTENIDA: los golpes que ha encajado mientras carga (se cuentan en take_damage; los pone a 0 al empezar a cargar).
+var carga_golpes: int = 0
+# CONTRA EL QUE SE CURA: turnos suyos que le quedan de "se acaba de curar" (lo pone heal, lo baja tick_statuses).
+var curado_turnos: int = 0
+# LO QUE PIERDE, LO GANAS: quien le hizo sangrar con el nodo -> % de SU vida maxima que se cura cada turno que sangre.
+var sangre_cura_de: Dictionary = {}
+# ACIERTO PARA LA SIGUIENTE (Molinete): precision de mas para su siguiente habilidad (la suma y la gasta CombatArmasGrandes).
+var acierto_siguiente: float = 0.0
+
+
+# FIRME EN LA CARGA (Tajo del verdugo): mientras carga, no le mueven (ni le cortan la carga al moverle).
+func firme_cargando() -> bool:
+	return charging != null and charging.carga_firme
+
+
+# LA RABIA DEL HACHA: de 0 (vida llena) a 1 (en el suelo de AbilityData.SUELO_VIDA o por debajo).
+func rabia_frac() -> float:
+	if max_hp <= 0.0:
+		return 0.0
+	return clampf((1.0 - current_hp / max_hp) / (1.0 - AbilityData.SUELO_VIDA), 0.0, 1.0)
+
+
+# TE QUITAS VIDA (Sacrificio, Precio de sangre, Frenesi...): 'frac' de la vida ACTUAL, sin bajar nunca del SUELO_VIDA de la
+# maxima (por debajo no quita nada). No es un golpe: ni escudos ni nada que salte al encajarlo. Devuelve lo que se ha quitado.
+func quitarse_vida(frac: float) -> float:
+	if frac <= 0.0 or not is_alive():
+		return 0.0
+	var suelo: float = max_hp * AbilityData.SUELO_VIDA
+	var q: float = minf(current_hp * frac, maxf(0.0, current_hp - suelo))
+	current_hp -= q
+	return q
 
 # Turnos que le quedan a una habilidad para volver a estar disponible (0 = lista).
 func ability_cd_left(ab) -> int:
@@ -2406,6 +2458,16 @@ func _min_turns_status(id: int):
 # activo durante la accion de los 3 turnos (si no, se "gasta" uno antes de poder usarlo).
 func tick_statuses() -> Dictionary:
 	turnos_propios += 1   # (30/11) AVIVAR: una vez por turno de cada autor
+	if curado_turnos > 0:
+		curado_turnos -= 1   # (02/12) Contra el que se cura: se le va pasando
+	# (02/12) LO QUE PIERDE, LO GANAS (Desgarro): mientras sangre, cada turno suyo cura a quien le hizo sangrar con el nodo.
+	if not sangre_cura_de.is_empty():
+		if has_status(StatusEffects.Id.SANGRADO):
+			for quien in sangre_cura_de.keys():
+				if is_instance_valid(quien) and (quien as Combatant).is_alive():
+					(quien as Combatant).heal((quien as Combatant).max_hp * float(sangre_cura_de[quien]))
+		else:
+			sangre_cura_de.clear()
 	if toxina_espera > 0:
 		toxina_espera -= 1   # (30/11) Toxina que revienta: su espera corre en los turnos de la victima
 	enfriar_control()   # un turno mas sin que le prenda un control: el decaimiento se va soltando
@@ -2688,6 +2750,9 @@ func status_atk_mult() -> float:
 	var m: float = 1.0
 	for e in statuses:
 		m *= e.atk_mult()
+		# (02/12) CUANTO PEOR, MAS FUERTE (Sed de sangre): su Fortaleza sube con la vida que te falta.
+		if float(e.extra("sed_peor")) > 0.0:
+			m *= 1.0 + float(e.extra("sed_peor")) * rabia_frac()
 	return maxf(m, StatusEffects.SUELO_STAT)   # nunca por debajo del suelo
 
 func status_def_mult() -> float:
@@ -3013,6 +3078,9 @@ func sumar_cargas_control(id: int, n: int) -> bool:
 
 # Suma a la barra; true si la ha llenado (y entonces la vacia y apunta la caida).
 func _ctrl_sumar(id: int, n: int) -> bool:
+	# (02/12) IMPARABLE (Martillo de guerra): cargando, cada control mete una carga menos (nunca menos de 1).
+	if charging != null and charging.carga_imparable and n > 1:
+		n -= 1
 	ctrl_cargas[id] = cargas_control(id) + n
 	_ctrl_recibio[id] = true
 	var pide: int = umbral_control(id)

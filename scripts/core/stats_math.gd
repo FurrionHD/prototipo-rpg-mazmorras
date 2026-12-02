@@ -623,6 +623,9 @@ static func resolve_attack(attacker: Combatant, defender: Combatant,
 		defender.remove_meta(&"guardia_abierta")
 		puede_esquivar = false
 		print("[maza] %s tiene la guardia abierta: este golpe no se esquiva" % defender.nombre)
+	# (02/12, Golpe sismico) SUELO TRAICIONERO: con el suelo roto bajo los pies, hasta su turno no esquiva.
+	if puede_esquivar and defender.has_meta(&"sin_esquiva"):
+		puede_esquivar = false
 	# 1) Esquiva: base − penalizacion de esquiva del defensor (escudo estorba). Sin 'puede_esquivar' (el apreton
 	# del Enrosque: te tiene rodeado) no hay a donde apartarse.
 	if puede_esquivar and randf() < evade_p:

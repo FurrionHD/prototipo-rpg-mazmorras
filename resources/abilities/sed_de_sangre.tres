@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/items/ability_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/items/status_application.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/items/nodo_mejora.gd" id="nodo_mejora"]
 
 [sub_resource type="Resource" id="SA_0"]
 script = ExtResource("2")
@@ -14,6 +15,306 @@ turns = 3
 script = ExtResource("2")
 estado = 19
 prob = 0.5
+
+[sub_resource type="Resource" id="NM_sed_sangre_por_fuerza"]
+script = ExtResource("nodo_mejora")
+id = &"sangre_por_fuerza"
+nombre = "Sangre por fuerza"
+descripcion = "Te abres una herida y la rabia sube."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"mirada_de_verdad"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"sacrificio": ["add", 0.1], "efectos_mult_de": ["add", {6: 1.4}], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_sed_mirada_de_verdad"]
+script = ExtResource("nodo_mejora")
+id = &"mirada_de_verdad"
+nombre = "Mirada de verdad"
+descripcion = "Nadie aguanta esa mirada."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"sangre_por_fuerza"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"efectos_prob_de": ["add", {19: 0.75}], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_sed_sed_que_cura_a"]
+script = ExtResource("nodo_mejora")
+id = &"sed_que_cura_a"
+nombre = "Sed que cura"
+descripcion = "Con la sed, cada golpe te devuelve algo."
+padres = Array[StringName]([&"sangre_por_fuerza"])
+excluye = Array[StringName]([&"ojos_inyectados_a"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"sed_cura": ["set", 0.05], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_sed_ojos_inyectados_a"]
+script = ExtResource("nodo_mejora")
+id = &"ojos_inyectados_a"
+nombre = "Ojos inyectados"
+descripcion = "Ves los huecos antes de que se abran."
+padres = Array[StringName]([&"sangre_por_fuerza"])
+excluye = Array[StringName]([&"sed_que_cura_a"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"sed_critico": ["set", 0.15], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_sed_que_lo_vean_todos_b"]
+script = ExtResource("nodo_mejora")
+id = &"que_lo_vean_todos_b"
+nombre = "Que lo vean todos"
+descripcion = "La mirada llega a toda la sala."
+padres = Array[StringName]([&"mirada_de_verdad"])
+excluye = Array[StringName]([&"el_miedo_debilita_b"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"forma_radio": ["set", 150.0], "forma_apertura": ["set", 120.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_sed_el_miedo_debilita_b"]
+script = ExtResource("nodo_mejora")
+id = &"el_miedo_debilita_b"
+nombre = "El miedo debilita"
+descripcion = "Al que tiembla, le pesan los brazos."
+padres = Array[StringName]([&"mirada_de_verdad"])
+excluye = Array[StringName]([&"que_lo_vean_todos_b"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"al_entrar_estado": ["set", 19], "al_entrar_pone": ["set", 4], "al_entrar_turnos": ["set", 2], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_sed_sed_que_cura_a4"]
+script = ExtResource("nodo_mejora")
+id = &"sed_que_cura_a4"
+nombre = "Sed que cura"
+descripcion = "Con la sed, cada golpe te devuelve algo."
+padres = Array[StringName]([&"ojos_inyectados_a"])
+excluye = Array[StringName]([&"ojos_inyectados_a4", &"sed_barata_a"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"sed_cura": ["set", 0.05], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_sed_ojos_inyectados_a4"]
+script = ExtResource("nodo_mejora")
+id = &"ojos_inyectados_a4"
+nombre = "Ojos inyectados"
+descripcion = "Ves los huecos antes de que se abran."
+padres = Array[StringName]([&"sed_que_cura_a"])
+excluye = Array[StringName]([&"sed_que_cura_a4", &"sed_barata_a"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"sed_critico": ["set", 0.15], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_sed_sed_barata_a"]
+script = ExtResource("nodo_mejora")
+id = &"sed_barata_a"
+nombre = "Sed barata"
+descripcion = "La sed sale sola."
+padres = Array[StringName]([&"sed_que_cura_a", &"ojos_inyectados_a"])
+excluye = Array[StringName]([&"sed_que_cura_a4", &"ojos_inyectados_a4"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"potencia_coste": ["presupuesto", 0.125]}
+
+[sub_resource type="Resource" id="NM_sed_que_lo_vean_todos_b4"]
+script = ExtResource("nodo_mejora")
+id = &"que_lo_vean_todos_b4"
+nombre = "Que lo vean todos"
+descripcion = "La mirada llega a toda la sala."
+padres = Array[StringName]([&"el_miedo_debilita_b"])
+excluye = Array[StringName]([&"el_miedo_debilita_b4", &"sed_barata_b"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"forma_radio": ["set", 150.0], "forma_apertura": ["set", 120.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_sed_el_miedo_debilita_b4"]
+script = ExtResource("nodo_mejora")
+id = &"el_miedo_debilita_b4"
+nombre = "El miedo debilita"
+descripcion = "Al que tiembla, le pesan los brazos."
+padres = Array[StringName]([&"que_lo_vean_todos_b"])
+excluye = Array[StringName]([&"que_lo_vean_todos_b4", &"sed_barata_b"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"al_entrar_estado": ["set", 19], "al_entrar_pone": ["set", 4], "al_entrar_turnos": ["set", 2], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_sed_sed_barata_b"]
+script = ExtResource("nodo_mejora")
+id = &"sed_barata_b"
+nombre = "Sed barata"
+descripcion = "La sed sale sola."
+padres = Array[StringName]([&"que_lo_vean_todos_b", &"el_miedo_debilita_b"])
+excluye = Array[StringName]([&"que_lo_vean_todos_b4", &"el_miedo_debilita_b4"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"potencia_coste": ["presupuesto", 0.125]}
+
+[sub_resource type="Resource" id="NM_sed_cuanto_peor_mas_fuerte"]
+script = ExtResource("nodo_mejora")
+id = &"cuanto_peor_mas_fuerte"
+nombre = "Cuanto peor, más fuerte"
+descripcion = "Cuanto más herido, más fuerza te da la sed."
+padres = Array[StringName]([&"sed_que_cura_a4", &"ojos_inyectados_a4", &"sed_barata_a", &"que_lo_vean_todos_b4", &"el_miedo_debilita_b4", &"sed_barata_b"])
+excluye = Array[StringName]([&"alimentarse_del_miedo"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"sed_peor": ["set", 0.15], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_sed_alimentarse_del_miedo"]
+script = ExtResource("nodo_mejora")
+id = &"alimentarse_del_miedo"
+nombre = "Alimentarse del miedo"
+descripcion = "El miedo de los demás te sienta bien."
+padres = Array[StringName]([&"sed_que_cura_a4", &"ojos_inyectados_a4", &"sed_barata_a", &"que_lo_vean_todos_b4", &"el_miedo_debilita_b4", &"sed_barata_b"])
+excluye = Array[StringName]([&"cuanto_peor_mas_fuerte"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"al_entrar_estado": ["set", 19], "al_entrar_cura": ["set", 0.03], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_sed_linea_6"]
+script = ExtResource("nodo_mejora")
+id = &"linea_6"
+nombre = "Nivel 6"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"cuanto_peor_mas_fuerte", &"alimentarse_del_miedo"])
+excluye = Array[StringName]([])
+nivel_min = 6
+dominio = 1500
+oro = 1024000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_sed_linea_7"]
+script = ExtResource("nodo_mejora")
+id = &"linea_7"
+nombre = "Nivel 7"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_6"])
+excluye = Array[StringName]([])
+nivel_min = 7
+dominio = 1800
+oro = 1638000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_sed_linea_8"]
+script = ExtResource("nodo_mejora")
+id = &"linea_8"
+nombre = "Nivel 8"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_7"])
+excluye = Array[StringName]([])
+nivel_min = 8
+dominio = 2100
+oro = 2621000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_sed_linea_9"]
+script = ExtResource("nodo_mejora")
+id = &"linea_9"
+nombre = "Nivel 9"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_8"])
+excluye = Array[StringName]([])
+nivel_min = 9
+dominio = 2400
+oro = 4194000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_sed_linea_10"]
+script = ExtResource("nodo_mejora")
+id = &"linea_10"
+nombre = "Nivel 10"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_9"])
+excluye = Array[StringName]([])
+nivel_min = 10
+dominio = 2700
+oro = 6710000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_sed_linea_11"]
+script = ExtResource("nodo_mejora")
+id = &"linea_11"
+nombre = "Nivel 11"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_10"])
+excluye = Array[StringName]([])
+nivel_min = 11
+dominio = 3000
+oro = 10736000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_sed_linea_12"]
+script = ExtResource("nodo_mejora")
+id = &"linea_12"
+nombre = "Nivel 12"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_11"])
+excluye = Array[StringName]([])
+nivel_min = 12
+dominio = 3300
+oro = 17178000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_sed_linea_13"]
+script = ExtResource("nodo_mejora")
+id = &"linea_13"
+nombre = "Nivel 13"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_12"])
+excluye = Array[StringName]([])
+nivel_min = 13
+dominio = 3600
+oro = 27485000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_sed_linea_14"]
+script = ExtResource("nodo_mejora")
+id = &"linea_14"
+nombre = "Nivel 14"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_13"])
+excluye = Array[StringName]([])
+nivel_min = 14
+dominio = 3900
+oro = 43976000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_sed_linea_15"]
+script = ExtResource("nodo_mejora")
+id = &"linea_15"
+nombre = "Nivel 15"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_14"])
+excluye = Array[StringName]([])
+nivel_min = 15
+dominio = 4200
+oro = 70362000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_sed_linea_16"]
+script = ExtResource("nodo_mejora")
+id = &"linea_16"
+nombre = "Nivel 16"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_15"])
+excluye = Array[StringName]([])
+nivel_min = 16
+dominio = 4500
+oro = 112579000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
 
 [resource]
 script = ExtResource("1")
@@ -31,3 +332,5 @@ forma_radio = 109.0
 forma_apertura = 70.0
 descripcion = "No levantas el hacha: miras. Se te suelta algo por dentro y el siguiente golpe sale más fuerte, y a quien pilles de frente le entran unas ganas enormes de estar en otra parte."
 efectos = [SubResource("SA_0"), SubResource("SA_miedo")]
+; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
+arbol = [SubResource("NM_sed_sangre_por_fuerza"), SubResource("NM_sed_mirada_de_verdad"), SubResource("NM_sed_sed_que_cura_a"), SubResource("NM_sed_ojos_inyectados_a"), SubResource("NM_sed_que_lo_vean_todos_b"), SubResource("NM_sed_el_miedo_debilita_b"), SubResource("NM_sed_sed_que_cura_a4"), SubResource("NM_sed_ojos_inyectados_a4"), SubResource("NM_sed_sed_barata_a"), SubResource("NM_sed_que_lo_vean_todos_b4"), SubResource("NM_sed_el_miedo_debilita_b4"), SubResource("NM_sed_sed_barata_b"), SubResource("NM_sed_cuanto_peor_mas_fuerte"), SubResource("NM_sed_alimentarse_del_miedo"), SubResource("NM_sed_linea_6"), SubResource("NM_sed_linea_7"), SubResource("NM_sed_linea_8"), SubResource("NM_sed_linea_9"), SubResource("NM_sed_linea_10"), SubResource("NM_sed_linea_11"), SubResource("NM_sed_linea_12"), SubResource("NM_sed_linea_13"), SubResource("NM_sed_linea_14"), SubResource("NM_sed_linea_15"), SubResource("NM_sed_linea_16")]
