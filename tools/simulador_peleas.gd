@@ -2477,6 +2477,27 @@ func _plan_maza(yo: Combatant):
 	return null
 
 
+# (02/12) LAS QUE PREPARAN DE LAS ARMAS GRANDES (pegan poco o nada y _plan_golpe no las elegiria nunca), con su objetivo ya
+# dentro del cono:
+#   SED DE SANGRE (hacha): sin Fortaleza puesta (si la lleva, primero la gasta pegando).
+#   GRITO DE GUERRA (mandoble): en cuanto la tiene lista (Miedo y 1 de Impulso).
+func _plan_grandes(yo: Combatant, obj: Combatant):
+	if _solo_basico or obj == null or obj.no_elegible():
+		return null
+	var tm = _cb.turno_mapa
+	for archivo in ["sed_de_sangre", "grito_de_guerra"]:
+		var ab: AbilityData = _habilidad_por_nombre(yo, archivo)
+		if ab == null or not _habilidad_lista(yo, ab):
+			continue
+		if archivo == "sed_de_sangre" and yo.has_status(StatusEffects.Id.FORTALEZA):
+			continue
+		if tm.pies_de(obj).distance_to(tm.pies_de(yo)) > ab.forma_radio * 0.85:
+			continue
+		_apuntar_accion("prepara con %s" % archivo)
+		return {"que": "habilidad", "nombre": ab.nombre, "rango": 99999.0, "obj": obj}
+	return null
+
+
 # (25/11) Su postura de contraataque (En guardia) si la lleva y la puede usar ya, o null.
 func _postura_lista(yo: Combatant):
 	if _solo_basico:
@@ -2707,6 +2728,9 @@ func _decidir(yo: Combatant, obj: Combatant, rol: String) -> Dictionary:
 			var pm = _plan_maza(yo)   # (01/12)
 			if pm != null:
 				return pm
+			var pgr = _plan_grandes(yo, obj)   # (02/12)
+			if pgr != null:
+				return pgr
 			return _plan_golpe(yo, obj)
 		"guerrero", "arquero":
 			var cura = _plan_cura(yo, true)
@@ -2723,6 +2747,9 @@ func _decidir(yo: Combatant, obj: Combatant, rol: String) -> Dictionary:
 			var pm_g = _plan_maza(yo)   # (01/12) el Grito y el Muro de la maza (con escudo o sin el)
 			if pm_g != null:
 				return pm_g
+			var pgr_g = _plan_grandes(yo, obj)   # (02/12) Sed de sangre y Grito de guerra
+			if pgr_g != null:
+				return pgr_g
 			# (30/11) EL FILO EMPONZOÑADO (y cualquier HABILIDAD que imbuye el arma): el piloto nunca la usaba (solo elige las
 			# que pegan) y las tandas del Filo no median nada. Con el arma sin imbuir y la habilidad lista, la usa (y otra vez
 			# al gastarse los usos). Si la lleva, NO se pone encima la imbuicion de su magia (la pisaria).

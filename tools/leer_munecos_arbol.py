@@ -24,7 +24,13 @@ NOMBRE_A_CLAVE = {"Estocada penetrante": "estocada_penetrante", "Fintas": "finta
                   # (02/12) la maza
                   "Golpe demoledor": "golpe_demoledor", "Rompepiernas": "rompepiernas", "Aplastamiento": "aplastamiento",
                   "Culatazo": "culatazo", "Grito de aliento": "grito_de_aliento", "Muro de aliados": "muro_de_aliados",
-                  "Embestida": "embestida"}
+                  "Embestida": "embestida",
+                  # (02/12) martillo, hacha y mandoble
+                  "Golpe sísmico": "golpe_sismico", "Onda expansiva": "onda_expansiva", "Rompecorazas": "rompecorazas",
+                  "Martillo de guerra": "martillo_de_guerra", "Temblor": "temblor", "Hendedura": "hendedura",
+                  "Hachazo brutal": "hachazo_brutal", "Sed de sangre": "sed_de_sangre", "Carnicería": "carniceria",
+                  "Desgarro": "desgarro", "Tajo devastador": "tajo_devastador", "Molinete": "molinete",
+                  "Grito de guerra": "grito_de_guerra", "Tajo del verdugo": "tajo_del_verdugo", "Segar": "segar"}
 d = defaultdict(list)
 for r in csv.DictReader(open(ruta, encoding="utf-8"), delimiter=";"):
     if r.get("rol") != "guerrero":
