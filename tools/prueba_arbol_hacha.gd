@@ -126,8 +126,8 @@ func _desgarro() -> void:
 	yo.current_hp = yo.max_hp * 0.5
 	var hp: float = es[0].current_hp
 	_lanzar(ab, t.pies_de(es[0]))
-	_ver(absf((yo.current_hp - yo.max_hp * 0.5) - (hp - es[0].current_hp) * 0.2) < 0.1,
-		"Arrancar la vida: un 20 %% de lo que hace (%.1f)" % (yo.current_hp - yo.max_hp * 0.5))
+	_ver(absf((yo.current_hp - yo.max_hp * 0.5) - (hp - es[0].current_hp) * ab.robo_vida) < 0.1 and ab.robo_vida > 0.0,
+		"Arrancar la vida: un %.0f %% de lo que hace (%.1f)" % [ab.robo_vida * 100.0, yo.current_hp - yo.max_hp * 0.5])
 	var n: int = 1 + _lanzar_hasta(ab, t.pies_de(es[0]), func() -> bool: return es[0].has_status(HE) and es[0].has_status(SA), 15)
 	_ver(es[0].has_status(HE) and es[0].has_status(SA), "Herida profunda y Sangrado (%d intentos)" % n)
 	hp = es[0].current_hp

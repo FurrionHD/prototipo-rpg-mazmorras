@@ -2075,7 +2075,7 @@ ARBOLES["desgarro"] = _arbol5(
      N("sangrado_profundo", "Sangrado profundo", "El gancho no sale sin sangre.",
        {"efectos_prob_de": ("add", {G_SANGRADO: 0.80})}, 0.5)],
     _d3a,
-    [N("arrancar_la_vida", "Arrancar la vida", "Lo que le arrancas, te lo quedas.", {"robo_vida": ("set", 0.20)}, 0.75),
+    [N("arrancar_la_vida", "Arrancar la vida", "Lo que le arrancas, te lo quedas.", {"robo_vida": ("set", 0.10)}, 0.75),
      _ancho_d("b")],
     [_rabia_g("a")] + _otra(_d3a[0], _d3a[1], "a"),
     [_rabia_g("b"), _tiron("b")],

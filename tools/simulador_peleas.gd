@@ -2576,10 +2576,11 @@ func _plan_colocado(yo: Combatant, preferido: Combatant):
 				var pilla_pref: bool = false
 				if huella:
 					var f = CombatFormas.de_habilidad_mapa(ab, q, tm.radio_pisa(yo), tm.alcance_de(yo), tm.pies_de(blanco), 0.0)
-					for e in enemigos:
-						if f.toca(tm.bulto_de(e)):
-							v += float(dano[[ab, e]])
-							pilla_pref = pilla_pref or e == preferido
+					# (02/12) con lo que se lleva CADA UNO de verdad (centro o borde, tramos, barrido...). Antes contaba a todos enteros y
+					# soltaba el Martillo de guerra de lejos, rozando con el borde: un cuarto del golpe.
+					for x in tm._reparto_en(ab, yo, f):
+						v += float(dano[[ab, x["c"]]]) * float(x["escala"])
+						pilla_pref = pilla_pref or x["c"] == preferido
 				else:
 					if blanco.no_elegible() or (blanco.volando() and not yo.a_distancia):
 						continue

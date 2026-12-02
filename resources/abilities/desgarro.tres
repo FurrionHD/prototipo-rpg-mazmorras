@@ -73,7 +73,7 @@ excluye = Array[StringName]([&"desgarro_ancho_b"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"robo_vida": ["set", 0.2], "potencia": ["presupuesto", 0.75], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"robo_vida": ["set", 0.1], "potencia": ["presupuesto", 0.75], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_des_desgarro_ancho_b"]
 script = ExtResource("nodo_mejora")
