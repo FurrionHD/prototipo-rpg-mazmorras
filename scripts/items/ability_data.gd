@@ -497,7 +497,7 @@ func extras_de_estado(id_estado: int) -> Dictionary:
 				out["detona"] = marca_detona
 		StatusEffects.Id.HERIDA_PROFUNDA:   # (02/12) Cura que duele (Desgarro)
 			if herida_cura_duele > 0.0:
-				out["cura_duele"] = herida_cura_duele
+				out["herida_duele"] = herida_cura_duele
 		StatusEffects.Id.DESJARRETADO:
 			if herida_cura_duele > 0.0:
 				out["cura_duele"] = herida_cura_duele
@@ -2942,6 +2942,9 @@ func resumen(manos: int = 1, de_enemigo: bool = false, quien = null) -> String:
 	if protege_turnos > 0:
 		l.append("Durante %d turno%s, protege a un aliado: los ataques dirigidos a ese aliado los recibe %s, con su bloqueo y su Defensa." % [
 			protege_turnos, "" if protege_turnos == 1 else "s", "él" if de_enemigo else "quien la usa"])
+	if impulso_suma > 0:   # (02/12) el mandoble
+		l.append("Suma %d de Impulso. Con %d, gana una acción extra; si pasa un turno sin usar una habilidad que lo sume, se pierde." % [
+			impulso_suma, IMPULSO_LLENO])
 	if foco_cargas > 0:
 		l.append(_mayus("%sobtiene %d cargas de Foco arcano para sus próximos hechizos." % [quien_s, foco_cargas]))
 	if mana_gain > 0.0:

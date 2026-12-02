@@ -815,6 +815,14 @@ Solo tiene ojos para quien lo provocó: todo lo que haga irá contra ese persona
 			"Sin fuelle\nEntró agotado: sus próximas %d acción%s van a medio ritmo." % [
 				lentas, "" if lentas == 1 else "es"],
 			"😮", Color(0.8, 0.6, 0.45)])
+	# (02/12) EL IMPULSO DEL MANDOBLE: sin esto solo se veia en el registro.
+	if c.impulso > 0:
+		out.append(["🌀%d/%d" % [c.impulso, AbilityData.IMPULSO_LLENO],
+			"Impulso: %d de %d
+Cada habilidad del mandoble suma. Al llegar a %d, gana una acción extra y vuelve a 0.
+Se pierde si en un turno suyo no usa ninguna." % [
+				c.impulso, AbilityData.IMPULSO_LLENO, AbilityData.IMPULSO_LLENO],
+			"", Color(1.0, 0.6, 0.2)])
 	if c.foco_cargas > 0:
 		out.append(["🔮×%d" % c.foco_cargas,
 			"Foco arcano: %d carga%s\nCada hechizo de ataque gasta una y su daño aumenta un %d %%.\nNo caduca con los turnos." % [

@@ -1036,6 +1036,36 @@ def lamina_nodos_arma(arma):
     return base.lamina_nodos('lamina_nodos_%s.png' % arma)
 
 
+def hornear():
+    """Las 15 habilidades y todos sus nodos a assets/ui/habilidades (el nodo, por su NOMBRE en arboles_habilidades.py: los
+    repetidos llevan el mismo dibujo), y el chip del Impulso (el sello del mandoble) a assets/ui/estados."""
+    import arboles_habilidades as A
+    carpeta = os.path.join(base.RAIZ, 'assets', 'ui', 'habilidades')
+    os.makedirs(carpeta, exist_ok=True)
+    n_nodos, faltan, sobran = 0, [], []
+    for _clave, _nombre, lista in ARMAS:
+        for hab, _nom, fn in lista:
+            icono(fn()).save(os.path.join(carpeta, hab + '.png'))
+    for arma in NODOS_ARMA:
+        for hab, nodos in NODOS_ARMA[arma]:
+            por_nombre = {n: fn for n, fn in nodos}
+            usados = set()
+            for nodo in A.ARBOLES[hab]:
+                nid, nombre = nodo[0], nodo[4]
+                if nombre not in por_nombre:
+                    faltan.append("%s: %s (%s)" % (hab, nombre, nid))
+                    continue
+                usados.add(nombre)
+                icono(_n(por_nombre[nombre])()).save(os.path.join(carpeta, '%s__%s.png' % (hab, nid)))
+                n_nodos += 1
+            sobran += ["%s: %s" % (hab, n) for n in por_nombre if n not in usados]
+    icono(_n(_cargar_el_impulso)()).save(os.path.join(base.RAIZ, 'assets', 'ui', 'estados', 'impulso.png'))
+    print("%d nodos horneados" % n_nodos)
+    if faltan or sobran:
+        raise SystemExit("SIN DIBUJO: %s | DIBUJO SIN NODO: %s" % (faltan, sobran))
+    return carpeta
+
+
 # ------------------------------------------------------------------ salida
 def lamina_habilidades(archivo):
     """Las 15 en una lamina: una tira por arma (la de base.lamina), una debajo de otra."""
@@ -1056,6 +1086,9 @@ def lamina_habilidades(archivo):
 
 
 if __name__ == '__main__':
+    if '--hornear' in sys.argv:
+        print(hornear())
+        sys.exit(0)
     if '--nodos' in sys.argv:
         rutas = [lamina_nodos_arma(a) for a, _n2, _l in ARMAS]
     else:

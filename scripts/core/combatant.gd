@@ -1893,8 +1893,8 @@ func heal(amount: float) -> void:
 		return
 	# (02/12) CURA QUE DUELE (Desgarro): con su Herida profunda, la cura le cura (a la mitad, la de siempre) y le hace este daño.
 	var herida = get_status(StatusEffects.Id.HERIDA_PROFUNDA) if amount > 0.0 else null
-	if herida != null and float(herida.extra("cura_duele")) > 0.0:
-		take_damage(amount * float(herida.extra("cura_duele")))
+	if herida != null and float(herida.extra("herida_duele")) > 0.0:
+		take_damage(amount * float(herida.extra("herida_duele")))
 	# (02/12) CONTRA EL QUE SE CURA (Desgarro): se acaba de curar.
 	if amount > 0.0:
 		curado_turnos = AbilityData.CURADO_TURNOS

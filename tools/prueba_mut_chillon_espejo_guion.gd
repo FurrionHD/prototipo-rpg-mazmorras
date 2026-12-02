@@ -167,7 +167,15 @@ func _guion() -> void:
 	var pasados := 0
 	while t_t < 40.0:
 		if p._state == p.State.WAITING_PLAYER and p._player == p._aliados[0]:
-			break
+			# (02/12, banco a3b3f571: "llega mi turno (0.0 s)" en falso) Las ordenes de antes (la cria, el Chillido) se meten en
+			# medio de un turno y la sala sigue: aqui puede quedar a la vista uno ya pasado, hasta que llega el de otro. Tiene
+			# que seguir siendo el suyo un rato despues.
+			await _esperar(0.5)
+			t_t += 0.5
+			if p._state == p.State.WAITING_PLAYER and p._player == p._aliados[0]:
+				break
+			print("[dev] ese turno ya habia pasado: estado %s, ahora %s" % [str(p._state), p._player.nombre if p._player != null else "-"])
+			continue
 		if p._state == p.State.WAITING_PLAYER and p._player != null and p._aliados.has(p._player):
 			print("[dev] le toca a %s (no es el que espero): defiende" % p._player.nombre)
 			p._accion_defender()

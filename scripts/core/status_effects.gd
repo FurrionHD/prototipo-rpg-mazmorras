@@ -1502,6 +1502,9 @@ const EXTRAS := {
 	"orden": "No puede esconderse: pierde el sigilo y no le valen sus esquivas de más.",
 	"caza": "Si cae, {quien} vuelve a tener lista la habilidad.",
 	"cura_duele": "Las curas no le curan: le hacen daño, un {p} de lo que le habrían curado.",
+	"herida_duele": "Cada cura que recibe le hace además un {p} de daño.",   # (02/12) Cura que duele (Desgarro)
+	"sed_cura": "Se cura un {p} del daño que hace.",   # (02/12) la Sed de sangre
+	"sed_peor": "Su ataque sube hasta un {p} más cuanta menos vida le queda.",
 	"sig_esquiva": "Suma un {p} a su probabilidad de esquivar.",
 	"sig_energia": "Al empezar cada turno, recupera un {p} de su energía máxima.",
 	"sig_golpe": "Su primer ataque inflige un {p} más, y el velo se acaba.",

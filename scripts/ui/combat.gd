@@ -1384,6 +1384,10 @@ func _apuntar_dano(objetivo: Combatant, dmg: float, quien: Combatant, mult_amena
 	# VERDADERO: no lo toca nada (ni defensa, ni bloqueo, ni multiplicadores). Aqui pasan todos los golpes de los tuyos.
 	if dmg > 0.0:
 		_detonar_hueco(objetivo, quien)
+		# (02/12) SED QUE CURA (Sed de sangre): mientras dure su Fortaleza, un % del daño que hace, de vida.
+		var sed_f = quien.get_status(StatusEffects.Id.FORTALEZA) if quien != null and quien.is_alive() and _aliados.has(quien) else null
+		if sed_f != null and float(sed_f.extra("sed_cura")) > 0.0:
+			quien.heal(dmg * float(sed_f.extra("sed_cura")))
 	if not _en_verdadero and quien != null and objetivo != null and dmg > 0.0 and _enemies.has(objetivo) and objetivo.is_alive():
 		var voz_v = quien.get_status(StatusEffects.Id.VOZ_MANDO)
 		if voz_v != null and float(voz_v.extra("lider")) > 0.0:
@@ -2332,6 +2336,9 @@ func _begin_player_turn() -> void:
 	rep_g = rep_g.filter(func(x): return String(x) != "")
 	if not rep_g.is_empty():
 		_log_extra("El suelo replica: " + "; ".join(rep_g))
+		if _vivos().is_empty():   # la replica tumbo al ultimo
+			_end(true)
+			return
 	# (06/11) Desde aqui, todo lo que pase es de SU accion: una fila en el registro (ver combat_registro.gd).
 	registro.abrir(_player)
 	enemigos.turno_junto_al_iman(_player)

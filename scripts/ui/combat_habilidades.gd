@@ -887,6 +887,8 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 			var ds: float = dmg * ab.salpica_frac
 			(e as Combatant).take_damage(ds)
 			_pantalla._apuntar_dano(e, ds, _pantalla._player)
+			if not (e as Combatant).is_alive():
+				_pantalla._caidos_de_rebote.append(e)   # (02/12) no es de los tocados: sin esto se quedaba a 0 sin darse por caido
 			r.estados.append("·salpica a %s (%d)" % [(e as Combatant).nombre, roundi(ds)])
 	# (27/11) ATRAVESAR (Media espada): sale por la espalda del primero y llega al SIGUIENTE de la linea (uno, una vez).
 	if ab.atraviesa_uno > 0.0 and not _atraveso and _pantalla.tactico:
@@ -896,6 +898,8 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 			var da: float = dmg * ab.atraviesa_uno
 			detras.take_damage(da)
 			_pantalla._apuntar_dano(detras, da, _pantalla._player)
+			if not detras.is_alive():
+				_pantalla._caidos_de_rebote.append(detras)
 			_tocados_hab[detras] = 1
 			r.estados.append("·atraviesa hasta %s (%d)" % [detras.nombre, roundi(da)])
 	# (24/11) DESEQUILIBRAR: el golpe que entra deja su estado (con la resistencia del enemigo).
@@ -994,7 +998,7 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 		if not mz.is_empty():
 			r.linea += "  -> " + ", ".join(mz)
 	# (02/12) las armas grandes (tambien si acaba de caer: Corte que sigue, Frenesi)
-	var gr: Array = grandes.al_golpe(ab, _pantalla._player, objetivo, m_principal, m_ya_lento, vivo_antes)
+	var gr: Array = grandes.al_golpe(ab, _pantalla._player, objetivo, m_principal, m_ya_lento, vivo_antes, i)
 	r.estados += gr
 	if not gr.is_empty():
 		r.linea += "  -> " + ", ".join(gr)
@@ -1247,9 +1251,7 @@ func _estampar(ab: AbilityData, t: Combatant, choque: Dictionary) -> Array:
 		if dp > 0.0:
 			t.take_damage(dp)
 			_pantalla._apuntar_dano(t, dp, p)
-			out.append("contra la pared (+%s)" % _pantalla._n(dp))
-			if not t.is_alive():
-				_pantalla._morir_enemigo(t)
+			out.append("contra la pared (+%s)" % _pantalla._n(dp))   # (si cae, se remata al final con los demas: es de los tocados)
 	if ab.pared_mareo > 0 and t.is_alive():
 		out.append(_marear(t, ab.pared_mareo))
 	if ab.aplastado > 0.0:
@@ -1258,8 +1260,6 @@ func _estampar(ab: AbilityData, t: Combatant, choque: Dictionary) -> Array:
 			t.take_damage(d)
 			_pantalla._apuntar_dano(t, d, p)
 			out.append("aplastado (+%s)" % _pantalla._n(d))
-			if not t.is_alive():
-				_pantalla._morir_enemigo(t)
 	if contra != null and ab.choque_cadena > 0.0 and contra.is_alive():
 		var d2: float = dano_de_habilidad_contra(p, ab, contra, true) * ab.choque_cadena   # la esquiva ya se ha tirado arriba
 		if d2 > 0.0:
@@ -1273,7 +1273,7 @@ func _estampar(ab: AbilityData, t: Combatant, choque: Dictionary) -> Array:
 				out.append(("%s se marea (%s)" % [_pantalla._etq(contra), contra.texto_barra(StatusEffects.Id.ATURDIDO)])
 					if contra.ultimo_control_cargas else "%s queda Aturdido" % _pantalla._etq(contra))
 		if not contra.is_alive():
-			_pantalla._morir_enemigo(contra)
+			_pantalla._caidos_de_rebote.append(contra)   # (02/12) se remata al final: antes, si era de los tocados, caia dos veces
 	return out
 
 
@@ -2022,7 +2022,8 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 						# (30/11, Embestida) CONTRA LA PARED / APLASTADO / CHOQUE EN CADENA: antes de moverlo, contra que se estampa
 						# (01/12) y si se estampa contra otro (y no se aparta), el empujon se queda pegado a el ("desplaza").
 						var choque: Dictionary = {}
-						if ab.pared_aturde > 0.0 or ab.aplastado > 0.0 or ab.choque_cadena > 0.0 or ab.pared_extra > 0.0 								or ab.pared_mareo > 0:
+						if ab.pared_aturde > 0.0 or ab.aplastado > 0.0 or ab.choque_cadena > 0.0 or ab.pared_extra > 0.0 \
+								or ab.pared_mareo > 0:
 							choque = _pantalla.turno_mapa.choque_de_tiron(t, _pantalla._player, ab.tiron)
 							estados_log += _estampar(ab, t, choque)
 						_pantalla.turno_mapa.pedir_tiron(t, _pantalla._player, ab.tiron, null, choque.get("desplaza"))
@@ -2584,7 +2585,8 @@ func _tirar_efectos_habilidad(ab: AbilityData, objetivo: Combatant, fue_critico:
 				d.apply_status(a.estado, _pantalla._player.runa_turnos(a.estado, turnos_a), _pantalla._player.runa_mag(a.estado, mag, d), 1, false, a.cap,
 					ab.mult_de_efecto(a) if ab != null else a.mult)
 			# (02/12) AL ENTRARLE ESE ESTADO (El miedo debilita, Pierden la guardia; Alimentarse del miedo, Sangre que alimenta).
-			if al_enemigo and ab != null and int(a.estado) == ab.al_entrar_estado and d.has_status(int(a.estado)) 					and not d.ultimo_control_cargas:
+			if al_enemigo and ab != null and int(a.estado) == ab.al_entrar_estado and d.has_status(int(a.estado)) \
+					and not d.ultimo_control_cargas:
 				if ab.al_entrar_pone >= 0 and not d.es_inmune(ab.al_entrar_pone):
 					d.apply_status(ab.al_entrar_pone, ab.al_entrar_turnos)
 					out.append("·" + str(StatusEffects.def(ab.al_entrar_pone).get("nombre", "?")))

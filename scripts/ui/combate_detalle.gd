@@ -898,6 +898,7 @@ func _contar_efectos(c: Combatant) -> Vector3i:
 	if bool(_combat._defendiendo.get(c, false)) or (c == _combat._player and _combat._player_defending):
 		pos += 1
 	if int(_combat._lentas.get(c, 0)) > 0: neg += 1   # sin fuelle
+	if c.impulso > 0: pos += 1      # el Impulso del mandoble
 	if c.foco_cargas > 0: pos += 1
 	return Vector3i(pos, neg, neu)
 

@@ -68,6 +68,12 @@ func _enemy_turn(e: Combatant) -> void:
 	# Sus CHARCOS (la Savia del trent) se secan un turno suyo mas (CombatTactico.charcos_turno_enemigo).
 	if _pantalla.tactico:
 		_pantalla.turno_mapa.charcos_turno_enemigo(e)
+		if not e.is_alive():   # (02/12) lo ha tumbado el Temblor que sigue (ya dado por caido en golpe_de_zona)
+			if _pantalla._vivos().is_empty():
+				_pantalla._end(true)
+			else:
+				_pantalla._pausa_lectura()
+			return
 	e.tick_cooldowns()   # habilidades del enemigo (KAN-58): baja 1 turno los cooldowns
 	# (09/11) TU PERSONAJE FLORECIDO: el uso de imbuicion de su ultimo ataque se cobra ahora (blandir gasta uno, acierte o
 	# falle; se cobra al empezar el turno siguiente para que el ultimo uso cuente en el golpe que lo gasta).

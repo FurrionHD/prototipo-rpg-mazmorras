@@ -568,6 +568,7 @@ func _volatil(c: Combatant) -> Dictionary:
 	# El re-enlace no se puede hacer aqui: al reconstruir el aliado 0 su protector puede no existir
 	# todavia. Lo cierra _reenlazar_coberturas, en una segunda pasada. Ver retomar().
 	return {"hp": c.current_hp, "mp": c.current_mp, "en": c.current_energy, "foco": c.foco_cargas,
+		"impulso": [c.impulso, c.impulso_ok],   # (02/12) el del mandoble
 		"provocar": c.provocar_turnos, "estados": estados, "cd": cds,
 		# A QUIEN tiene provocado (10/10): por INDICE de enemigo, como la cobertura. Sin esto, al traspasar la pelea el que
 		# la recoge veia la Provocacion pero sin nadie provocado.
@@ -602,6 +603,10 @@ func _aplicar_volatil(c: Combatant, v: Dictionary) -> void:
 	c.current_mp = float(v.get("mp", c.current_mp))
 	c.current_energy = float(v.get("en", c.current_energy))
 	c.foco_cargas = int(v.get("foco", c.foco_cargas))
+	var imp = v.get("impulso", [])
+	if imp is Array and imp.size() >= 2:
+		c.impulso = int(imp[0])
+		c.impulso_ok = bool(imp[1])
 	c.provocar_turnos = int(v.get("provocar", 0))
 	var pv = v.get("provocados", [])
 	if pv is Array and (_pantalla._aliados.has(c) or _pantalla._enemies.has(c)):

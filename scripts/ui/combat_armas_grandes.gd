@@ -27,6 +27,7 @@ var _n_sangrando: int = 0          # de esos, los que ya sangraban (Siega que si
 var _impulso_extra: int = 0        # Cargar el impulso, Remolino, Corte que sigue...
 var _corte_sigue: bool = false     # Corte que sigue: ya ha tumbado a uno en este uso
 var _entraron: Array = []          # a quien le entro algun golpe (lo pone tras_golpes)
+var _frenesi_tajo: int = -1         # el ultimo tajo que ya ha cobrado el Frenesi
 var prob_segura: bool = false      # Rugido de racha: su primer estado entra seguro (lo mira _tirar_efectos_habilidad)
 
 
@@ -52,6 +53,7 @@ func antes_de_golpes(ab: AbilityData, p: Combatant, reparto: Array) -> Array:
 	_extra_uso = 0.0
 	_impulso_extra = 0
 	_corte_sigue = false
+	_frenesi_tajo = -1
 	_entraron = []
 	_llena_racha = llenaria_racha(p, ab)
 	prob_segura = ab.racha_estado_seguro and _llena_racha
@@ -123,7 +125,7 @@ func escala_corte(ab: AbilityData, esc: float) -> float:
 
 # ------------------------------------------------------------------ CADA GOLPE QUE ENTRA
 # 'principal' = el del centro; 'ya_lento' = como estaba ANTES de los estados de este golpe. Devuelve lineas del log.
-func al_golpe(ab: AbilityData, p: Combatant, o: Combatant, principal: bool, ya_lento: bool, vivo_antes: bool) -> Array:
+func al_golpe(ab: AbilityData, p: Combatant, o: Combatant, principal: bool, ya_lento: bool, vivo_antes: bool, i: int = 0) -> Array:
 	var out: Array = []
 	# CORTE QUE SIGUE: si este golpe lo ha tumbado, los de detras enteros (y +1 de impulso, una vez).
 	if ab.corte_sigue and vivo_antes and not o.is_alive() and not _corte_sigue:
@@ -131,7 +133,9 @@ func al_golpe(ab: AbilityData, p: Combatant, o: Combatant, principal: bool, ya_l
 		_impulso_extra += 1
 		out.append("el corte sigue")
 	# FRENESI (Carniceria): cada golpe que das, te cuesta vida.
-	if ab.frenesi > 0.0:
+	# (uno por TAJO, pille a los que pille: con diez dentro no te dejaba en el suelo del 30 % de una)
+	if ab.frenesi > 0.0 and i != _frenesi_tajo:
+		_frenesi_tajo = i
 		p.quitarse_vida(ab.frenesi)
 	if not o.is_alive():
 		return out
@@ -236,6 +240,8 @@ func _segunda_onda(ab: AbilityData, p: Combatant, en_mapa: bool) -> Array:
 		var r: Dictionary = _hab._resolver_golpe_hab(ab, e, 0, 1, ab.segunda_onda * ab.forma_escala, " (segunda onda)", 1.0)
 		print("        " + String(r.linea))
 		total += float(r.dmg)
+		if not (e as Combatant).is_alive():
+			_pantalla._caidos_de_rebote.append(e)   # se remata al final de la accion (puede no ser de los tocados)
 	if not a_quien.is_empty():
 		out.append("la segunda onda alcanza a %d (%s)" % [a_quien.size(), _pantalla._n(total)])
 	return out

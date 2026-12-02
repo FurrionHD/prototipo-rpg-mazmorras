@@ -102,8 +102,15 @@ func _colocar(yo: Combatant, seps: Array) -> void:
 	await _esperar(3)
 
 
+# La separacion de _colocar que deja los PIES de 'e' a 'd' px de los tuyos. Para lo que va justo (tramos, lineas): el ancho de
+# un guardian cambia segun a donde mire, y con una separacion fija caia unas veces en un tramo y otras en otro.
+func _sep_a(yo: Combatant, e: Combatant, d: float) -> float:
+	return d - t.radio_pisa(yo) - t.radio_pisa(e)
+
+
 func _limpiar(e: Combatant) -> void:
 	e.statuses.clear()
+	e.charging = null   # una habilidad a medias o esperando (retrasando): su llegada no es un turno nuevo
 	e.current_hp = e.max_hp
 	e.reiniciar_control()
 	e.sangre_cura_de.clear()
