@@ -19,7 +19,7 @@ excluye = Array[StringName]([&"contra_la_pared"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"retrasa_golpe": ["set", true], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"retrasa_golpe": ["set", true], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_emb_contra_la_pared"]
 script = ExtResource("nodo_mejora")
@@ -31,7 +31,7 @@ excluye = Array[StringName]([&"arrollar"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"pared_aturde": ["set", 0.95], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"pared_aturde": ["set", 0.95], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_emb_atropello"]
 script = ExtResource("nodo_mejora")
@@ -55,7 +55,7 @@ excluye = Array[StringName]([&"atropello"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"estado_golpe": ["set", 31], "estado_golpe_prob": ["set", 0.35], "estado_golpe_turnos": ["set", 1], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"estado_golpe": ["set", 31], "estado_golpe_prob": ["set", 0.35], "estado_golpe_turnos": ["set", 1], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_emb_empuje_largo"]
 script = ExtResource("nodo_mejora")
@@ -67,7 +67,7 @@ excluye = Array[StringName]([&"choque_en_cadena"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"tiron": ["set", -50.0], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"tiron": ["set", -50.0], "potencia": ["presupuesto", 0.75], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_emb_choque_en_cadena"]
 script = ExtResource("nodo_mejora")
@@ -91,7 +91,7 @@ excluye = Array[StringName]([&"hombro_de_hierro_a"])
 nivel_min = 4
 dominio = 900
 oro = 160000
-cambios = {"avanza_si_retrasa": ["set", 0.15], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"avanza_si_retrasa": ["set", 0.15], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_emb_hombro_de_hierro_a"]
 script = ExtResource("nodo_mejora")
@@ -139,7 +139,7 @@ excluye = Array[StringName]([&"llegar_cubierto_e"])
 nivel_min = 5
 dominio = 1200
 oro = 640000
-cambios = {"forma_radio": ["set", 110.0], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"forma_radio": ["set", 110.0], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_emb_llegar_cubierto_e"]
 script = ExtResource("nodo_mejora")
@@ -151,7 +151,7 @@ excluye = Array[StringName]([&"carrerilla"])
 nivel_min = 5
 dominio = 1200
 oro = 640000
-cambios = {"guardia_capa_tamano": ["set", 1.0], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"guardia_capa_tamano": ["set", 1.0], "potencia": ["presupuesto", 0.75], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_emb_linea_6"]
 script = ExtResource("nodo_mejora")

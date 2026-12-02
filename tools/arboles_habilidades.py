@@ -1093,17 +1093,17 @@ def golpe_escudo(t):
         ("aturdir_seguro_e", 2, [], [b2], "Aturdir seguro",
          "El borde del escudo, a la sien.",
          # (fija la probabilidad final: la base de su tamaño, 18/25/35 %, +20 puntos)
-         {"efectos_prob_de": ("add", {ATURDIDO_L: round([0.18, 0.25, 0.35][t] + 0.20, 2)}), "potencia": (P, 0.5),
+         {"efectos_prob_de": ("add", {ATURDIDO_L: round([0.18, 0.25, 0.35][t] + 0.20, 2)}), "potencia": (P, 0.25),
           "potencia_coste": (P, 1.0)}),
     ]
     if t == 0:
         out.append(("golpe_umbo", 2, [], ["aturdir_seguro_e"], "Golpe del umbo",
                     "El centro de la rodela, al pecho: se le corta el paso.",
-                    {"retrasa_golpe": ("set", True), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}))
+                    {"retrasa_golpe": ("set", True), "potencia": (P, 0.375), "potencia_coste": (P, 1.0)}))
     else:
         out.append(("guardia_solida_e", 2, [], ["aturdir_seguro_e"], "Guardia sólida",
                     "El escudo no baja después del golpe.",
-                    {"guardia_capa_tamano": ("set", 1.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}))
+                    {"guardia_capa_tamano": ("set", 1.0), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}))
     # Nv3 A
     out += [
         ("escudazo_fuerte_e", 3, ["aturdir_seguro_e"], ["empujon_e"], "Escudazo fuerte",
@@ -1111,7 +1111,7 @@ def golpe_escudo(t):
          {"potencia": (P, 1.0), "potencia_coste": (P, 1.0)}),
         ("empujon_e", 3, ["aturdir_seguro_e"], ["escudazo_fuerte_e"], "Empujón",
          "Lo que golpea el escudo, se aparta.",
-         {"tiron": ("set", -40.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+         {"tiron": ("set", -40.0), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}),
     ]
     a3 = ["escudazo_fuerte_e", "empujon_e"]
     # Nv3 B
@@ -1121,10 +1121,10 @@ def golpe_escudo(t):
              "La rodela pesa poco: va y vuelve antes de que se entere.",
              {"golpes_min": ("add", 1), "golpes_max": ("add", 1), "mults_golpe": ("set", [0.6, 0.6]),
               "efectos_por_golpe": ("set", True), "efectos_prob_mult": ("set", 0.5),
-              "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+              "potencia": (P, 0.375), "potencia_coste": (P, 1.0)}),
             ("paso_atras", 3, ["golpe_umbo"], ["golpe_doble"], "Paso atrás",
              "Golpe y fuera: que venga él.",
-             {"se_aparta": ("set", 30.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+             {"se_aparta": ("set", 30.0), "potencia": (P, 0.875), "potencia_coste": (P, 1.0)}),
         ]
         b3 = ["golpe_doble", "paso_atras"]
     else:
@@ -1134,14 +1134,14 @@ def golpe_escudo(t):
              {"potencia": (P, 1.0), "potencia_coste": (P, 1.0)}),
             ("guardia_larga_e", 3, ["guardia_solida_e"], ["escudazo_fuerte_b"], "Guardia larga",
              "Te quedas tras el escudo un poco más.",
-             {"guardia_turnos_extra": ("set", 1), "cooldown": ("add", 1), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}),
+             {"guardia_turnos_extra": ("set", 1), "cooldown": ("add", 1), "potencia": (P, 0.875), "potencia_coste": (P, 1.0)}),
         ]
         b3 = ["escudazo_fuerte_b", "guardia_larga_e"]
     # Nv4 A
     out += [
         ("golpe_en_la_sien", 4, a3, ["ahora_e"], "Golpe en la sien",
          "Al que ya ve estrellas, otra.",
-         {"extra_si_estado": ("set", ATURDIDO_L), "extra_si_estado_mult": ("set", 0.30), "potencia": (P, 0.5),
+         {"extra_si_estado": ("set", ATURDIDO_L), "extra_si_estado_mult": ("set", 0.30), "potencia": (P, 0.375),
           "potencia_coste": (P, 1.0)}),
         ("ahora_e", 4, a3, ["golpe_en_la_sien"], "¡Ahora!",
          "Mientras no se entera, que le peguen todos.",
@@ -1153,7 +1153,7 @@ def golpe_escudo(t):
         out += [
             ("guardia_solida_p", 4, b3, ["escudazo_fuerte_p"], "Guardia sólida",
              "La rodela no se aparta del cuerpo.",
-             {"guardia_capa_tamano": ("set", 1.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+             {"guardia_capa_tamano": ("set", 1.0), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}),
             ("escudazo_fuerte_p", 4, b3, ["guardia_solida_p"], "Escudazo fuerte",
              "Todo el brazo detrás de la rodela.",
              {"potencia": (P, 1.0), "potencia_coste": (P, 1.0)}),
@@ -1164,7 +1164,7 @@ def golpe_escudo(t):
         out += [
             ("guardia_recupera_e", 4, b3, ["empujon_b"], "Guardia que recupera",
              "Cada golpe que paras te da un respiro.",
-             {"guardia_recupera": ("set", 0.05), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+             {"guardia_recupera": ("set", 0.05), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}),
             ("empujon_b", 4, b3, ["guardia_recupera_e"], "Empujón",
              "Lo que golpea el escudo, se aparta.",
              {"tiron": ("set", -40.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
@@ -1176,10 +1176,10 @@ def golpe_escudo(t):
         ("abrir_la_guardia_e", 5, a4 + b4, ["guardia_recupera_5"], "Abrir la guardia",
          "Lo que tapaba, ya no lo tapa.",
          {"estado_golpe": ("set", VULNERABLE), "estado_golpe_prob": ("set", 0.4), "estado_golpe_turnos": ("set", 2),
-          "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+          "potencia": (P, 0.625), "potencia_coste": (P, 1.0)}),
         ("guardia_recupera_5", 5, a4 + b4_sin_recupera, ["abrir_la_guardia_e"], "Guardia que recupera",
          "Cada golpe que paras te da un respiro.",
-         {"guardia_recupera": ("set", 0.05), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+         {"guardia_recupera": ("set", 0.05), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}),
     ]
     return out
 
@@ -1193,10 +1193,10 @@ ARBOLES["golpe_escudo_grande"] = golpe_escudo(2)
 ARBOLES["embestida"] = [
     ("arrollar", 2, [], ["contra_la_pared"], "Arrollar",
      "Le pasas por encima: tarda en volver a ponerse.",
-     {"retrasa_golpe": ("set", True), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"retrasa_golpe": ("set", True), "potencia": (P, 0.375), "potencia_coste": (P, 1.0)}),
     ("contra_la_pared", 2, [], ["arrollar"], "Contra la pared",
      "Si detrás hay piedra, la piedra también pega.",
-     {"pared_aturde": ("set", 0.95), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"pared_aturde": ("set", 0.95), "potencia": (P, 0.375), "potencia_coste": (P, 1.0)}),
     ("atropello", 3, ["arrollar"], ["sin_pie_firme"], "Atropello",
      "No te paras en el primero.",
      {"atraviesa": ("set", True), "forma_solo_primero": ("set", False), "area_secundario": ("set", 0.6),
@@ -1204,16 +1204,16 @@ ARBOLES["embestida"] = [
     ("sin_pie_firme", 3, ["arrollar"], ["atropello"], "Sin pie firme",
      "Cae mal y le cuesta levantarse.",
      {"estado_golpe": ("set", ENRAIZADO), "estado_golpe_prob": ("set", 0.35), "estado_golpe_turnos": ("set", 1),
-      "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+      "potencia": (P, 0.625), "potencia_coste": (P, 1.0)}),
     ("empuje_largo", 3, ["contra_la_pared"], ["choque_en_cadena"], "Empuje largo",
      "Hasta que algo lo pare.",
-     {"tiron": ("set", -50.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"tiron": ("set", -50.0), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}),
     ("choque_en_cadena", 3, ["contra_la_pared"], ["empuje_largo"], "Choque en cadena",
      "Uno contra otro, como bolos.",
      {"choque_cadena": ("set", 0.5), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
     ("ganar_la_iniciativa", 4, ["atropello", "sin_pie_firme"], ["hombro_de_hierro_a"], "Ganar la iniciativa",
      "Mientras él se levanta, tú ya estás encima.",
-     {"avanza_si_retrasa": ("set", 0.15), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"avanza_si_retrasa": ("set", 0.15), "potencia": (P, 0.375), "potencia_coste": (P, 1.0)}),
     ("hombro_de_hierro_a", 4, ["atropello", "sin_pie_firme"], ["ganar_la_iniciativa"], "Hombro de hierro",
      "Todo el peso detrás del escudo.",
      {"potencia": (P, 1.0), "potencia_coste": (P, 1.0)}),
@@ -1225,10 +1225,10 @@ ARBOLES["embestida"] = [
      {"potencia": (P, 1.0), "potencia_coste": (P, 1.0)}),
     ("carrerilla", 5, ["ganar_la_iniciativa", "hombro_de_hierro_a", "aplastado", "hombro_de_hierro_b"], ["llegar_cubierto_e"],
      "Carrerilla", "Tomas impulso desde más lejos.",
-     {"forma_radio": ("set", 110.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"forma_radio": ("set", 110.0), "potencia": (P, 0.625), "potencia_coste": (P, 1.0)}),
     ("llegar_cubierto_e", 5, ["ganar_la_iniciativa", "hombro_de_hierro_a", "aplastado", "hombro_de_hierro_b"], ["carrerilla"],
      "Llegar cubierto", "Entras con el escudo por delante y así te quedas.",
-     {"guardia_capa_tamano": ("set", 1.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"guardia_capa_tamano": ("set", 1.0), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}),
 ]
 
 
@@ -1521,7 +1521,7 @@ def _recarga(sufijo, nv, padres, excl):
 
 def _barato(sufijo, nv, padres, excl):
     return ("mazazo_barato" + sufijo, nv, padres, excl, "Mazazo barato", "Menos vuelo, el mismo hierro.",
-            {"potencia": (P, 0.5), "potencia_coste": (P, 0.125)})
+            {"potencia": (P, 0.625), "potencia_coste": (P, 0.125)})
 
 
 # GOLPE DEMOLEDOR: circulo pequeño (35), el del centro entero y 2 de alrededor al 50 %, aturde 15 % por golpe SOLO al del
@@ -1532,40 +1532,40 @@ _N4 = ["contra_el_aturdido_a", "romper_la_coraza_a", "romper_la_coraza_b", "cont
 ARBOLES["golpe_demoledor"] = [
     ("mareo_por_cargas", 2, [], ["onda_ancha"], "Mareo por cargas",
      "Lo que no tumba hoy, lo tumba al siguiente.",
-     {"mareo_por_golpe": ("set", 1), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"mareo_por_golpe": ("set", 1), "potencia": (P, 0.375), "potencia_coste": (P, 1.0)}),
     ("onda_ancha", 2, [], ["mareo_por_cargas"], "Onda ancha",
      "El suelo también se lleva su parte.",
-     {"forma_radio": ("set", 55.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"forma_radio": ("set", 55.0), "potencia": (P, 0.375), "potencia_coste": (P, 1.0)}),
     ("conmocion", 3, ["mareo_por_cargas"], ["retumbar"], "Conmoción",
      "Se despierta, pero el mundo sigue dando vueltas.",
      {"conmocion": ("set", 1), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}),
     ("retumbar", 3, ["mareo_por_cargas"], ["conmocion"], "Retumbar",
      "Cuando uno cae, los de al lado lo notan.",
-     {"retumbar": ("set", 0.10), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"retumbar": ("set", 0.10), "potencia": (P, 0.625), "potencia_coste": (P, 1.0)}),
     ("golpe_que_retumba", 3, ["onda_ancha"], ["temblor"], "Golpe que retumba",
      "La onda no se queda en el centro.",
-     {"area_secundario": ("set", 0.75), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"area_secundario": ("set", 0.75), "potencia": (P, 0.375), "potencia_coste": (P, 1.0)}),
     ("temblor", 3, ["onda_ancha"], ["golpe_que_retumba"], "Temblor",
      "A los de alrededor les fallan las piernas.",
-     {"lento_secundarios": ("set", 0.35), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"lento_secundarios": ("set", 0.35), "potencia": (P, 0.625), "potencia_coste": (P, 1.0)}),
     ("contra_el_aturdido_a", 4, _A3, ["romper_la_coraza_a"], "Contra el aturdido",
      "Al que ya está grogui, se le remata.",
-     {"extra_si_control": ("set", 0.30), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"extra_si_control": ("set", 0.30), "potencia": (P, 0.375), "potencia_coste": (P, 1.0)}),
     ("romper_la_coraza_a", 4, _A3, ["contra_el_aturdido_a"], "Romper la coraza",
      "La maza abre lo que la espada no puede.",
-     {"rompe_def": ("set", 0.10), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"rompe_def": ("set", 0.10), "potencia": (P, 0.625), "potencia_coste": (P, 1.0)}),
     ("romper_la_coraza_b", 4, _B3, ["contra_el_aturdido_b"], "Romper la coraza",
      "La maza abre lo que la espada no puede.",
-     {"rompe_def": ("set", 0.10), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"rompe_def": ("set", 0.10), "potencia": (P, 0.625), "potencia_coste": (P, 1.0)}),
     ("contra_el_aturdido_b", 4, _B3, ["romper_la_coraza_b"], "Contra el aturdido",
      "Al que ya está grogui, se le remata.",
-     {"extra_si_control": ("set", 0.30), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"extra_si_control": ("set", 0.30), "potencia": (P, 0.375), "potencia_coste": (P, 1.0)}),
     ("eco_del_mareo", 5, _N4, ["mazazo_de_gracia"], "Eco del mareo",
      "El golpe resuena en todas las cabezas de alrededor.",
      {"mareo_secundarios": ("set", 1), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
     ("mazazo_de_gracia", 5, _N4, ["eco_del_mareo"], "Mazazo de gracia",
      "El que cae, cae con todo el peso de la maza.",
-     {"gracia": ("set", 0.50), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"gracia": ("set", 0.50), "potencia": (P, 0.625), "potencia_coste": (P, 1.0)}),
 ]
 
 # ROMPEPIERNAS: cono (64 px, 100°) entero a todos x1,8, Lento 35 %; 44 EN, enfr 4. Ramas: A EL LENTO QUE PESA | B BARRIDO
@@ -1576,22 +1576,22 @@ _N4 = ["recarga_corta_a", "mazazo_barato_a", "mazazo_barato_b", "recarga_corta_b
 ARBOLES["rompepiernas"] = [
     ("pierna_segura", 2, [], ["barrido_ancho"], "Pierna segura",
      "Donde pone el ojo, pone la maza.",
-     {"efectos_prob_de": ("add", {M_LENTO: 0.55}), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"efectos_prob_de": ("add", {M_LENTO: 0.55}), "potencia": (P, 0.625), "potencia_coste": (P, 1.0)}),
     ("barrido_ancho", 2, [], ["pierna_segura"], "Barrido ancho",
      "Un barrido bajo que no deja a nadie de pie.",
      {"forma_apertura": ("set", 140.0), "forma_radio": ("set", 80.0), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
     ("rodilla_rota", 3, ["pierna_segura"], ["paso_torpe"], "Rodilla rota",
      "La que ya cojeaba, ahora no aguanta.",
-     {"enraiza_si_ya_lento": ("set", 1.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"enraiza_si_ya_lento": ("set", 1.0), "potencia": (P, 0.375), "potencia_coste": (P, 1.0)}),
     ("paso_torpe", 3, ["pierna_segura"], ["rodilla_rota"], "Paso torpe",
      "Con la pierna así, todo le cuesta el doble.",
-     {"retrasa_si_lento": ("set", 0.10), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"retrasa_si_lento": ("set", 0.10), "potencia": (P, 0.625), "potencia_coste": (P, 1.0)}),
     ("pierna_floja", 3, ["barrido_ancho"], ["mantenerlos_lejos"], "Pierna floja",
      "Si las piernas fallan, la cabeza las sigue.",
      {"mareo_si_lento": ("set", 1), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}),
     ("mantenerlos_lejos", 3, ["barrido_ancho"], ["pierna_floja"], "Mantenerlos lejos",
      "El barrido también aparta.",
-     {"tiron": ("set", -15.0), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}),
+     {"tiron": ("set", -15.0), "potencia": (P, 0.875), "potencia_coste": (P, 1.0)}),
     _recarga("_a", 4, _A3, ["mazazo_barato_a"]),
     _barato("_a", 4, _A3, ["recarga_corta_a"]),
     _barato("_b", 4, _B3, ["recarga_corta_b"]),
@@ -1601,7 +1601,7 @@ ARBOLES["rompepiernas"] = [
      {"derriba_si_ya_lento": ("set", True), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
     ("pierna_rota", 5, _N4, ["derribado"], "Pierna rota",
      "Lo que rompes, roto se queda.",
-     {"cojera": ("set", True), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"cojera": ("set", True), "potencia": (P, 0.625), "potencia_coste": (P, 1.0)}),
 ]
 
 # APLASTAMIENTO (maza + escudo): mazazo y escudazo (con tu defensa) x1,33, al final aturde 35 % y Vulnerable 40 %, te deja
@@ -1611,11 +1611,11 @@ _A3 = ["al_suelo_con_el", "lo_que_rompe_lo_cobra"]
 _B3 = ["detras_de_la_maza", "rebotar_el_golpe"]
 _N4 = ["tres_tiempos_a", "mazazo_barato_a", "mazazo_barato_b", "tres_tiempos_b"]
 _TRES = {"golpes_min": ("set", 3), "golpes_max": ("set", 3), "escudo_solo_golpe": ("set", 1),
-         "mults_golpe": ("set", [1.0, 1.0, 0.6]), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}
+         "mults_golpe": ("set", [1.0, 1.0, 0.6]), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}
 ARBOLES["aplastamiento"] = [
     ("escudazo_que_marea", 2, [], ["escudo_pesado"], "Escudazo que marea",
      "El escudo no corta: atonta.",
-     {"mareo_escudazo": ("set", 2), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"mareo_escudazo": ("set", 2), "potencia": (P, 0.375), "potencia_coste": (P, 1.0)}),
     ("escudo_pesado", 2, [], ["escudazo_que_marea"], "Escudo pesado",
      "Todo el peso detrás del escudo.",
      {"escudazo_mult": ("set", 1.8), "potencia": (P, 0.0), "potencia_coste": (P, 1.0)}),
@@ -1624,14 +1624,14 @@ ARBOLES["aplastamiento"] = [
      {"derriba_escudazo": ("set", True), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
     ("lo_que_rompe_lo_cobra", 3, ["escudazo_que_marea"], ["al_suelo_con_el"], "Lo que rompe, lo cobra",
      "Por la grieta que abrió, entra la maza.",
-     {"extra_si_estado": ("set", M_VULNERABLE), "extra_si_estado_mult": ("set", 0.25), "potencia": (P, 0.75),
+     {"extra_si_estado": ("set", M_VULNERABLE), "extra_si_estado_mult": ("set", 0.25), "potencia": (P, 0.5),
       "potencia_coste": (P, 1.0)}),
     ("detras_de_la_maza", 3, ["escudo_pesado"], ["rebotar_el_golpe"], "Detrás de la maza",
      "Mientras aguantas, los de tu lado también.",
-     {"capa_pegados": ("set", 0.15), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"capa_pegados": ("set", 0.15), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}),
     ("rebotar_el_golpe", 3, ["escudo_pesado"], ["detras_de_la_maza"], "Rebotar el golpe",
      "Lo que choca contra el escudo, vuelve.",
-     {"rebota_cubierto": ("set", 0.10), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"rebota_cubierto": ("set", 0.10), "potencia": (P, 0.625), "potencia_coste": (P, 1.0)}),
     ("tres_tiempos_a", 4, _A3, ["mazazo_barato_a"], "Tres tiempos",
      "Maza, escudo y otra vez maza.", dict(_TRES)),
     _barato("_a", 4, _A3, ["tres_tiempos_a"]),
@@ -1643,7 +1643,7 @@ ARBOLES["aplastamiento"] = [
      {"extra_si_derribado": ("set", 0.30), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
     ("muro_tras_la_maza", 5, _N4, ["rematar_en_el_suelo"], "Muro tras la maza",
      "Detrás de ti cabe todo el grupo.",
-     {"capa_pegados": ("set", 0.25), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"capa_pegados": ("set", 0.25), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}),
 ]
 
 # CULATAZO: con el mango, solo al primero, x1,0 contundente, aturde 25 %; 44 EN, enfr 4. Ramas: A EL GOLPE QUE CALLA | B
@@ -1651,14 +1651,14 @@ ARBOLES["aplastamiento"] = [
 ARBOLES["culatazo"] = [
     ("golpe_rapido", 2, [], ["mango_que_marea"], "Golpe rápido",
      "Corto y seco: el brazo ni se cansa.",
-     {"avanza_tras_usar": ("set", 0.25), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"avanza_tras_usar": ("set", 0.25), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
     ("mango_que_marea", 2, [], ["golpe_rapido"], "Mango que marea",
      "Donde se piensa, deja eco.",
      {"mareo_por_golpe": ("set", 1), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
     ("callar", 3, ["golpe_rapido"], ["mango_y_cabeza"], "Callar",
      "Con la mandíbula así, no hay conjuro que salga.",
      {"estado_golpe": ("set", M_SILENCIO), "estado_golpe_prob": ("set", 0.35), "estado_golpe_turnos": ("set", 1),
-      "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+      "potencia": (P, 0.625), "potencia_coste": (P, 1.0)}),
     ("mango_y_cabeza", 3, ["golpe_rapido"], ["callar"], "Mango y cabeza",
      "Primero el mango; luego, lo que va al final del mango.",
      {"golpes_min": ("set", 2), "golpes_max": ("set", 2), "golpes_dual_min": ("set", 4), "golpes_dual_max": ("set", 4),
@@ -1666,25 +1666,25 @@ ARBOLES["culatazo"] = [
     ("senalar", 3, ["mango_que_marea"], ["ahora_culatazo"], "Señalar",
      "Le dejas una marca que todos ven.",
      {"estado_golpe": ("set", M_MARCA), "estado_golpe_prob": ("set", 1.0), "estado_golpe_turnos": ("set", 2),
-      "estado_golpe_mult": ("set", 1.15), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+      "estado_golpe_mult": ("set", 1.15), "potencia": (P, 0.375), "potencia_coste": (P, 1.0)}),
     ("ahora_culatazo", 3, ["mango_que_marea"], ["senalar"], "¡Ahora!",
      "Lo paras tú; lo aprovechan ellos.",
-     {"barra_al_rezagado": ("set", 0.15), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"barra_al_rezagado": ("set", 0.15), "potencia": (P, 0.375), "potencia_coste": (P, 1.0)}),
     ("abrirle_la_guardia_a", 4, ["callar", "mango_y_cabeza"], ["callar_seguro"], "Abrirle la guardia",
      "Le apartas el arma: el siguiente golpe entra limpio.",
-     {"abre_guardia": ("set", True), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"abre_guardia": ("set", True), "potencia": (P, 0.625), "potencia_coste": (P, 1.0)}),
     ("callar_seguro", 4, ["callar"], ["abrirle_la_guardia_a"], "Callar seguro",
      "Esta vez no falla.",
-     {"estado_golpe_prob": ("set", 0.60), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"estado_golpe_prob": ("set", 0.60), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}),
     ("abrirle_la_guardia_b", 4, ["senalar", "ahora_culatazo"], ["senal_larga"], "Abrirle la guardia",
      "Le apartas el arma: el siguiente golpe entra limpio.",
-     {"abre_guardia": ("set", True), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"abre_guardia": ("set", True), "potencia": (P, 0.625), "potencia_coste": (P, 1.0)}),
     ("senal_larga", 4, ["senalar"], ["abrirle_la_guardia_b"], "Señal larga",
      "La marca tarda en borrarse.",
-     {"estado_golpe_turnos": ("set", 3), "cooldown": ("add", 1), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"estado_golpe_turnos": ("set", 3), "cooldown": ("add", 1), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}),
     ("mango_y_a_otro", 5, ["abrirle_la_guardia_a", "callar_seguro", "abrirle_la_guardia_b", "senal_larga"], ["todos_a_una"],
      "Mango y a otro", "Uno al suelo; el mango ya busca al siguiente.",
-     {"recarga_si_aturde": ("set", True), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+     {"recarga_si_aturde": ("set", True), "potencia": (P, 0.375), "potencia_coste": (P, 1.0)}),
     ("todos_a_una", 5, ["abrirle_la_guardia_a", "callar_seguro", "abrirle_la_guardia_b", "senal_larga"], ["mango_y_a_otro"],
      "Todos a una", "Lo señalado se hiere mejor.",
      {"marca_crit": ("set", 0.10), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),

@@ -24,7 +24,7 @@ excluye = Array[StringName]([&"escudo_pesado"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"mareo_escudazo": ["set", 2], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"mareo_escudazo": ["set", 2], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_apl_escudo_pesado"]
 script = ExtResource("nodo_mejora")
@@ -60,7 +60,7 @@ excluye = Array[StringName]([&"al_suelo_con_el"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"extra_si_estado": ["set", 5], "extra_si_estado_mult": ["set", 0.25], "potencia": ["presupuesto", 0.75], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"extra_si_estado": ["set", 5], "extra_si_estado_mult": ["set", 0.25], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_apl_detras_de_la_maza"]
 script = ExtResource("nodo_mejora")
@@ -72,7 +72,7 @@ excluye = Array[StringName]([&"rebotar_el_golpe"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"capa_pegados": ["set", 0.15], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"capa_pegados": ["set", 0.15], "potencia": ["presupuesto", 0.75], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_apl_rebotar_el_golpe"]
 script = ExtResource("nodo_mejora")
@@ -84,7 +84,7 @@ excluye = Array[StringName]([&"detras_de_la_maza"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"rebota_cubierto": ["set", 0.1], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"rebota_cubierto": ["set", 0.1], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_apl_tres_tiempos_a"]
 script = ExtResource("nodo_mejora")
@@ -96,7 +96,7 @@ excluye = Array[StringName]([&"mazazo_barato_a"])
 nivel_min = 4
 dominio = 900
 oro = 160000
-cambios = {"golpes_min": ["set", 3], "golpes_max": ["set", 3], "escudo_solo_golpe": ["set", 1], "mults_golpe": ["set", [1.0, 1.0, 0.6]], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"golpes_min": ["set", 3], "golpes_max": ["set", 3], "escudo_solo_golpe": ["set", 1], "mults_golpe": ["set", [1.0, 1.0, 0.6]], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_apl_mazazo_barato_a"]
 script = ExtResource("nodo_mejora")
@@ -108,7 +108,7 @@ excluye = Array[StringName]([&"tres_tiempos_a"])
 nivel_min = 4
 dominio = 900
 oro = 160000
-cambios = {"potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 0.125]}
+cambios = {"potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 0.125]}
 
 [sub_resource type="Resource" id="NM_apl_mazazo_barato_b"]
 script = ExtResource("nodo_mejora")
@@ -120,7 +120,7 @@ excluye = Array[StringName]([&"tres_tiempos_b"])
 nivel_min = 4
 dominio = 900
 oro = 160000
-cambios = {"potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 0.125]}
+cambios = {"potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 0.125]}
 
 [sub_resource type="Resource" id="NM_apl_tres_tiempos_b"]
 script = ExtResource("nodo_mejora")
@@ -132,7 +132,7 @@ excluye = Array[StringName]([&"mazazo_barato_b"])
 nivel_min = 4
 dominio = 900
 oro = 160000
-cambios = {"golpes_min": ["set", 3], "golpes_max": ["set", 3], "escudo_solo_golpe": ["set", 1], "mults_golpe": ["set", [1.0, 1.0, 0.6]], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"golpes_min": ["set", 3], "golpes_max": ["set", 3], "escudo_solo_golpe": ["set", 1], "mults_golpe": ["set", [1.0, 1.0, 0.6]], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_apl_rematar_en_el_suelo"]
 script = ExtResource("nodo_mejora")
@@ -156,7 +156,7 @@ excluye = Array[StringName]([&"rematar_en_el_suelo"])
 nivel_min = 5
 dominio = 1200
 oro = 640000
-cambios = {"capa_pegados": ["set", 0.25], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"capa_pegados": ["set", 0.25], "potencia": ["presupuesto", 0.75], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_apl_linea_6"]
 script = ExtResource("nodo_mejora")
