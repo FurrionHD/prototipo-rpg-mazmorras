@@ -224,7 +224,7 @@ func _pelea() -> void:
 	sa.statuses.clear()
 	sa.charging = null
 	tm._gestos_bicho.erase(tm.cuerpo_de(sa))
-	sa.apply_status(StatusEffects.Id.ATURDIDO)
+	_aturdir(sa)
 	tm._tick_volcadas()
 	_ver(String((tm.cuerpo_de(sa).get("_sprite") as AnimatedSprite2D).animation).begins_with("caer_"), "aturdido cae (%s)" % (tm.cuerpo_de(sa).get("_sprite") as AnimatedSprite2D).animation)
 	_ver(Array(tm._gestos_bicho[tm.cuerpo_de(sa)]["cola"]) == ["volteado"] and tm._gestos_bicho[tm.cuerpo_de(sa)]["sostener"], "y se queda volteado lo que le dure")
@@ -232,7 +232,7 @@ func _pelea() -> void:
 	tm._tick_volcadas()
 	_ver(String((tm.cuerpo_de(sa).get("_sprite") as AnimatedSprite2D).animation).begins_with("recolocarse_"), "se le pasa y se recoloca")
 	im.statuses.clear()
-	im.apply_status(StatusEffects.Id.ATURDIDO)
+	_aturdir(im)
 	tm._tick_volcadas()
 	_ver(not tm._volcadas.has(im), "el iman, en el suelo, no se vuelca")
 	im.statuses.clear()
@@ -331,3 +331,8 @@ func _pelea() -> void:
 	tm._pixel.tick()   # (la pelea esta parada en esta prueba: el tick a mano)
 	_ver(not tm._pixel._cargas.has(sa), "y se va al soltar o cortarlo")
 	_ver(not tm._tiene_anim_bicho(tm.cuerpo_de(im), "volteado"), "(el normal y el iman no llevan los del vuelo)")
+
+
+# (02/12, las barras de control) UN ATURDIDO QUE ENTRA: llena justo su barra (a un mutante uno solo ya no se la llena).
+func _aturdir(c: Combatant) -> void:
+	c.sumar_cargas_control(StatusEffects.Id.ATURDIDO, c.umbral_control(StatusEffects.Id.ATURDIDO) - c.cargas_control(StatusEffects.Id.ATURDIDO))
