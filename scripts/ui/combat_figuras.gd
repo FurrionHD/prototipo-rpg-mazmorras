@@ -29,6 +29,7 @@ const ALTO_CHIPS := 26.0
 # Las barras: estrechas. El numero va DENTRO y se lee igual con 16 px que con 24, asi que cada
 # pixel de mas era sitio robado al centro de la pantalla (y son hasta tres barras por aliado).
 const ALTO_BARRA_HP := 17.0
+const BarrasControl = preload("res://scripts/ui/barras_control.gd")
 # EL AIRE que se le deja a cada bicho a los lados dentro de su columna. Sin el, dos que llenen su
 # hueco justo se tocan y se lee como un solo borron; con el, siempre hay una linea de fondo que los
 # separa. Ver _ajustar_zoom_sprites.
@@ -236,6 +237,10 @@ func _crear_bloque(c: Combatant, numero: int, idx: int) -> Dictionary:
 	hp.mouse_filter = Control.MOUSE_FILTER_PASS
 	vb.add_child(hp)
 	var hp_lbl: Label = _pantalla.efectos._crear_label_barra(hp, 13)
+	# (01/12) LAS BARRAS DE CONTROL, justo bajo la vida (ver barras_control.gd).
+	var barras: Control = BarrasControl.new()
+	barras.c = c
+	vb.add_child(barras)
 
 	if numero > 0:
 		panel.gui_input.connect(_on_bloque_gui_input.bind(idx))
@@ -255,7 +260,7 @@ func _crear_bloque(c: Combatant, numero: int, idx: int) -> Dictionary:
 	var bloque: Dictionary = {"columna": columna, "wrap": wrap, "panel": panel, "vbox": vb,
 		"margen": margen, "fila_nombre": fila, "chips_wrap": chips_wrap,
 		"actor_wrap": actor_wrap, "actor": actor, "figura": figura, "cursor": cursor,
-		"nombre": nombre, "chips": chips, "hp": hp, "hp_lbl": hp_lbl, "idx": idx}
+		"nombre": nombre, "chips": chips, "hp": hp, "hp_lbl": hp_lbl, "barras": barras, "idx": idx}
 	# Le cuelga su capa de efectos (particulas de estado) y lo da de alta para las animaciones.
 	if _pantalla._fx != null:
 		_pantalla._fx.registrar(bloque)

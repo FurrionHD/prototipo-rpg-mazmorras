@@ -1506,6 +1506,253 @@ ARBOLES["provocacion"] = [
 ]
 
 
+# ============================================================
+#  LA MAZA PEQUEÑA (01/12, cerrados con el jefe; memoria arboles-maza). Numeros: los de las ideas; 'potencia' = la parte del
+#  +40 % de daño de su nivel que se lleva el nodo. Recarga corta x0,25 y -1 de espera; Mazazo barato x0,5 y energia al 0,125
+#  del +40 % (1,05 / 1,4 = un 25 % menos que el nominal).
+# ============================================================
+M_LENTO, M_VULNERABLE, M_ATURDIDO, M_MARCA, M_SILENCIO = 3, 5, 7, 15, 18
+
+
+def _recarga(sufijo, nv, padres, excl):
+    return ("recarga_corta" + sufijo, nv, padres, excl, "Recarga corta", "La maza vuelve antes al hombro.",
+            {"cooldown": ("add", -1), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)})
+
+
+def _barato(sufijo, nv, padres, excl):
+    return ("mazazo_barato" + sufijo, nv, padres, excl, "Mazazo barato", "Menos vuelo, el mismo hierro.",
+            {"potencia": (P, 0.5), "potencia_coste": (P, 0.125)})
+
+
+# GOLPE DEMOLEDOR: circulo pequeño (35), el del centro entero y 2 de alrededor al 50 %, aturde 15 % por golpe SOLO al del
+# centro (base, el jefe); x1,4, 42 EN, enfr 4. Ramas: A MAREO | B AREA.
+_A3 = ["conmocion", "retumbar"]
+_B3 = ["golpe_que_retumba", "temblor"]
+_N4 = ["contra_el_aturdido_a", "romper_la_coraza_a", "romper_la_coraza_b", "contra_el_aturdido_b"]
+ARBOLES["golpe_demoledor"] = [
+    ("mareo_por_cargas", 2, [], ["onda_ancha"], "Mareo por cargas",
+     "Lo que no tumba hoy, lo tumba al siguiente.",
+     {"mareo_por_golpe": ("set", 1), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("onda_ancha", 2, [], ["mareo_por_cargas"], "Onda ancha",
+     "El suelo también se lleva su parte.",
+     {"forma_radio": ("set", 55.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("conmocion", 3, ["mareo_por_cargas"], ["retumbar"], "Conmoción",
+     "Se despierta, pero el mundo sigue dando vueltas.",
+     {"conmocion": ("set", 1), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}),
+    ("retumbar", 3, ["mareo_por_cargas"], ["conmocion"], "Retumbar",
+     "Cuando uno cae, los de al lado lo notan.",
+     {"retumbar": ("set", 0.10), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("golpe_que_retumba", 3, ["onda_ancha"], ["temblor"], "Golpe que retumba",
+     "La onda no se queda en el centro.",
+     {"area_secundario": ("set", 0.75), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("temblor", 3, ["onda_ancha"], ["golpe_que_retumba"], "Temblor",
+     "A los de alrededor les fallan las piernas.",
+     {"lento_secundarios": ("set", 0.35), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("contra_el_aturdido_a", 4, _A3, ["romper_la_coraza_a"], "Contra el aturdido",
+     "Al que ya está grogui, se le remata.",
+     {"extra_si_control": ("set", 0.30), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("romper_la_coraza_a", 4, _A3, ["contra_el_aturdido_a"], "Romper la coraza",
+     "La maza abre lo que la espada no puede.",
+     {"rompe_def": ("set", 0.10), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("romper_la_coraza_b", 4, _B3, ["contra_el_aturdido_b"], "Romper la coraza",
+     "La maza abre lo que la espada no puede.",
+     {"rompe_def": ("set", 0.10), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("contra_el_aturdido_b", 4, _B3, ["romper_la_coraza_b"], "Contra el aturdido",
+     "Al que ya está grogui, se le remata.",
+     {"extra_si_control": ("set", 0.30), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("eco_del_mareo", 5, _N4, ["mazazo_de_gracia"], "Eco del mareo",
+     "El golpe resuena en todas las cabezas de alrededor.",
+     {"mareo_secundarios": ("set", 1), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("mazazo_de_gracia", 5, _N4, ["eco_del_mareo"], "Mazazo de gracia",
+     "El que cae, cae con todo el peso de la maza.",
+     {"gracia": ("set", 0.50), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+]
+
+# ROMPEPIERNAS: cono (64 px, 100°) entero a todos x1,8, Lento 35 %; 44 EN, enfr 4. Ramas: A EL LENTO QUE PESA | B BARRIDO
+# QUE MAREA. Nv5, lo suyo: Derribado y Pierna rota.
+_A3 = ["rodilla_rota", "paso_torpe"]
+_B3 = ["pierna_floja", "mantenerlos_lejos"]
+_N4 = ["recarga_corta_a", "mazazo_barato_a", "mazazo_barato_b", "recarga_corta_b"]
+ARBOLES["rompepiernas"] = [
+    ("pierna_segura", 2, [], ["barrido_ancho"], "Pierna segura",
+     "Donde pone el ojo, pone la maza.",
+     {"efectos_prob_de": ("add", {M_LENTO: 0.55}), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("barrido_ancho", 2, [], ["pierna_segura"], "Barrido ancho",
+     "Un barrido bajo que no deja a nadie de pie.",
+     {"forma_apertura": ("set", 140.0), "forma_radio": ("set", 80.0), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
+    ("rodilla_rota", 3, ["pierna_segura"], ["paso_torpe"], "Rodilla rota",
+     "La que ya cojeaba, ahora no aguanta.",
+     {"enraiza_si_ya_lento": ("set", 1.0), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("paso_torpe", 3, ["pierna_segura"], ["rodilla_rota"], "Paso torpe",
+     "Con la pierna así, todo le cuesta el doble.",
+     {"retrasa_si_lento": ("set", 0.10), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("pierna_floja", 3, ["barrido_ancho"], ["mantenerlos_lejos"], "Pierna floja",
+     "Si las piernas fallan, la cabeza las sigue.",
+     {"mareo_si_lento": ("set", 1), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}),
+    ("mantenerlos_lejos", 3, ["barrido_ancho"], ["pierna_floja"], "Mantenerlos lejos",
+     "El barrido también aparta.",
+     {"tiron": ("set", -15.0), "potencia": (P, 0.75), "potencia_coste": (P, 1.0)}),
+    _recarga("_a", 4, _A3, ["mazazo_barato_a"]),
+    _barato("_a", 4, _A3, ["recarga_corta_a"]),
+    _barato("_b", 4, _B3, ["recarga_corta_b"]),
+    _recarga("_b", 4, _B3, ["mazazo_barato_b"]),
+    ("derribado", 5, _N4, ["pierna_rota"], "Derribado",
+     "Al que ya iba cojo, al suelo.",
+     {"derriba_si_ya_lento": ("set", True), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
+    ("pierna_rota", 5, _N4, ["derribado"], "Pierna rota",
+     "Lo que rompes, roto se queda.",
+     {"cojera": ("set", True), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+]
+
+# APLASTAMIENTO (maza + escudo): mazazo y escudazo (con tu defensa) x1,33, al final aturde 35 % y Vulnerable 40 %, te deja
+# cubierto 1 turno; 62 EN, enfr 5. Ramas: A EL CERROJO | B EL TANQUE CUBIERTO. ESCUDO PESADO: todo el daño del nivel al
+# escudazo (sin potencia: el escudazo x1,8 = el +40 % de los dos golpes, entero en el).
+_A3 = ["al_suelo_con_el", "lo_que_rompe_lo_cobra"]
+_B3 = ["detras_de_la_maza", "rebotar_el_golpe"]
+_N4 = ["tres_tiempos_a", "mazazo_barato_a", "mazazo_barato_b", "tres_tiempos_b"]
+_TRES = {"golpes_min": ("set", 3), "golpes_max": ("set", 3), "escudo_solo_golpe": ("set", 1),
+         "mults_golpe": ("set", [1.0, 1.0, 0.6]), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}
+ARBOLES["aplastamiento"] = [
+    ("escudazo_que_marea", 2, [], ["escudo_pesado"], "Escudazo que marea",
+     "El escudo no corta: atonta.",
+     {"mareo_escudazo": ("set", 2), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("escudo_pesado", 2, [], ["escudazo_que_marea"], "Escudo pesado",
+     "Todo el peso detrás del escudo.",
+     {"escudazo_mult": ("set", 1.8), "potencia": (P, 0.0), "potencia_coste": (P, 1.0)}),
+    ("al_suelo_con_el", 3, ["escudazo_que_marea"], ["lo_que_rompe_lo_cobra"], "Al suelo con él",
+     "Al que ya no se tiene en pie, el escudo lo tumba.",
+     {"derriba_escudazo": ("set", True), "potencia": (P, 0.25), "potencia_coste": (P, 1.0)}),
+    ("lo_que_rompe_lo_cobra", 3, ["escudazo_que_marea"], ["al_suelo_con_el"], "Lo que rompe, lo cobra",
+     "Por la grieta que abrió, entra la maza.",
+     {"extra_si_estado": ("set", M_VULNERABLE), "extra_si_estado_mult": ("set", 0.25), "potencia": (P, 0.75),
+      "potencia_coste": (P, 1.0)}),
+    ("detras_de_la_maza", 3, ["escudo_pesado"], ["rebotar_el_golpe"], "Detrás de la maza",
+     "Mientras aguantas, los de tu lado también.",
+     {"capa_pegados": ("set", 0.15), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("rebotar_el_golpe", 3, ["escudo_pesado"], ["detras_de_la_maza"], "Rebotar el golpe",
+     "Lo que choca contra el escudo, vuelve.",
+     {"rebota_cubierto": ("set", 0.10), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("tres_tiempos_a", 4, _A3, ["mazazo_barato_a"], "Tres tiempos",
+     "Maza, escudo y otra vez maza.", dict(_TRES)),
+    _barato("_a", 4, _A3, ["tres_tiempos_a"]),
+    _barato("_b", 4, _B3, ["tres_tiempos_b"]),
+    ("tres_tiempos_b", 4, _B3, ["mazazo_barato_b"], "Tres tiempos",
+     "Maza, escudo y otra vez maza.", dict(_TRES)),
+    ("rematar_en_el_suelo", 5, _N4, ["muro_tras_la_maza"], "Rematar en el suelo",
+     "En el suelo no hay guardia que valga.",
+     {"extra_si_derribado": ("set", 0.30), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("muro_tras_la_maza", 5, _N4, ["rematar_en_el_suelo"], "Muro tras la maza",
+     "Detrás de ti cabe todo el grupo.",
+     {"capa_pegados": ("set", 0.25), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+]
+
+# CULATAZO: con el mango, solo al primero, x1,0 contundente, aturde 25 %; 44 EN, enfr 4. Ramas: A EL GOLPE QUE CALLA | B
+# ABRIR HUECO AL GRUPO. Callar seguro cuelga solo de Callar y Señal larga solo de Señalar (son de su estado).
+ARBOLES["culatazo"] = [
+    ("golpe_rapido", 2, [], ["mango_que_marea"], "Golpe rápido",
+     "Corto y seco: el brazo ni se cansa.",
+     {"avanza_tras_usar": ("set", 0.25), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("mango_que_marea", 2, [], ["golpe_rapido"], "Mango que marea",
+     "Donde se piensa, deja eco.",
+     {"mareo_por_golpe": ("set", 1), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("callar", 3, ["golpe_rapido"], ["mango_y_cabeza"], "Callar",
+     "Con la mandíbula así, no hay conjuro que salga.",
+     {"estado_golpe": ("set", M_SILENCIO), "estado_golpe_prob": ("set", 0.35), "estado_golpe_turnos": ("set", 1),
+      "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("mango_y_cabeza", 3, ["golpe_rapido"], ["callar"], "Mango y cabeza",
+     "Primero el mango; luego, lo que va al final del mango.",
+     {"golpes_min": ("set", 2), "golpes_max": ("set", 2), "golpes_dual_min": ("set", 4), "golpes_dual_max": ("set", 4),
+      "mults_golpe": ("set", [1.0, 0.6, 1.0, 0.6]), "potencia": (P, 1.0), "potencia_coste": (P, 1.0)}),
+    ("senalar", 3, ["mango_que_marea"], ["ahora_culatazo"], "Señalar",
+     "Le dejas una marca que todos ven.",
+     {"estado_golpe": ("set", M_MARCA), "estado_golpe_prob": ("set", 1.0), "estado_golpe_turnos": ("set", 2),
+      "estado_golpe_mult": ("set", 1.15), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("ahora_culatazo", 3, ["mango_que_marea"], ["senalar"], "¡Ahora!",
+     "Lo paras tú; lo aprovechan ellos.",
+     {"barra_al_rezagado": ("set", 0.15), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("abrirle_la_guardia_a", 4, ["callar", "mango_y_cabeza"], ["callar_seguro"], "Abrirle la guardia",
+     "Le apartas el arma: el siguiente golpe entra limpio.",
+     {"abre_guardia": ("set", True), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("callar_seguro", 4, ["callar"], ["abrirle_la_guardia_a"], "Callar seguro",
+     "Esta vez no falla.",
+     {"estado_golpe_prob": ("set", 0.60), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("abrirle_la_guardia_b", 4, ["senalar", "ahora_culatazo"], ["senal_larga"], "Abrirle la guardia",
+     "Le apartas el arma: el siguiente golpe entra limpio.",
+     {"abre_guardia": ("set", True), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("senal_larga", 4, ["senalar"], ["abrirle_la_guardia_b"], "Señal larga",
+     "La marca tarda en borrarse.",
+     {"estado_golpe_turnos": ("set", 3), "cooldown": ("add", 1), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("mango_y_a_otro", 5, ["abrirle_la_guardia_a", "callar_seguro", "abrirle_la_guardia_b", "senal_larga"], ["todos_a_una"],
+     "Mango y a otro", "Uno al suelo; el mango ya busca al siguiente.",
+     {"recarga_si_aturde": ("set", True), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+    ("todos_a_una", 5, ["abrirle_la_guardia_a", "callar_seguro", "abrirle_la_guardia_b", "senal_larga"], ["mango_y_a_otro"],
+     "Todos a una", "Lo señalado se hiere mejor.",
+     {"marca_crit": ("set", 0.10), "potencia": (P, 0.5), "potencia_coste": (P, 1.0)}),
+]
+
+# GRITO DE ALIENTO (apoyo): Fortaleza +15 % de ataque 3 t al grupo en 150 px; 66 EN, enfr 6. No pega: sin presupuesto de
+# daño. Ramas: A EMPUJAR A PEGAR | B SEGUIR EN PIE. Lo de la Fortaleza va dentro del estado (extras_de_estado).
+_N4 = ["lo_que_golpea_anima_a", "aqui_estoy_yo_a", "aqui_estoy_yo_b", "lo_que_golpea_anima_b"]
+ARBOLES["grito_de_aliento"] = [
+    ("grito_fuerte", 2, [], ["sigo_de_pie"], "Grito fuerte", "Que se oiga hasta al fondo.",
+     {"efectos_mult_de": ("add", {6: 1.25}), "potencia_coste": (P, 1.0)}),
+    ("sigo_de_pie", 2, [], ["grito_fuerte"], "Sigo de pie", "Si él aguanta, tú también.",
+     {"grito_cura": ("set", 0.05), "potencia_coste": (P, 1.0)}),
+    ("a_por_ellos", 3, ["grito_fuerte"], ["rugido"], "¡A por ellos!", "Nadie se queda esperando.",
+     {"grito_barra": ("set", 0.10), "potencia_coste": (P, 1.0)}),
+    ("rugido", 3, ["grito_fuerte"], ["a_por_ellos"], "Rugido", "El grito también asusta al otro lado.",
+     {"grito_rugido": ("set", 0.10), "potencia_coste": (P, 1.0)}),
+    ("sin_miedo", 3, ["sigo_de_pie"], ["aliento_de_verdad"], "Sin miedo", "Con él delante, el miedo no entra.",
+     {"grito_sin_miedo": ("set", True), "potencia_coste": (P, 1.0)}),
+    ("aliento_de_verdad", 3, ["sigo_de_pie"], ["sin_miedo"], "Aliento de verdad", "Un respiro hondo para todos.",
+     {"grito_energia": ("set", 0.10), "potencia_coste": (P, 1.0)}),
+    ("lo_que_golpea_anima_a", 4, ["a_por_ellos", "rugido"], ["aqui_estoy_yo_a"], "Lo que golpea, anima",
+     "Cada uno que tumbas, más ganas.", {"grito_anima": ("set", True), "potencia_coste": (P, 1.0)}),
+    ("aqui_estoy_yo_a", 4, ["a_por_ellos", "rugido"], ["lo_que_golpea_anima_a"], "Aquí estoy yo",
+     "El grito también va para ellos: venid a por mí.", {"grito_aggro": ("set", 2.0), "potencia_coste": (P, 1.0)}),
+    ("aqui_estoy_yo_b", 4, ["sin_miedo", "aliento_de_verdad"], ["lo_que_golpea_anima_b"], "Aquí estoy yo",
+     "El grito también va para ellos: venid a por mí.", {"grito_aggro": ("set", 2.0), "potencia_coste": (P, 1.0)}),
+    ("lo_que_golpea_anima_b", 4, ["sin_miedo", "aliento_de_verdad"], ["aqui_estoy_yo_b"], "Lo que golpea, anima",
+     "Cada uno que tumbas, más ganas.", {"grito_anima": ("set", True), "potencia_coste": (P, 1.0)}),
+    ("grito_de_guerra", 5, _N4, ["no_estais_solos"], "Grito de guerra", "Con el grito en los oídos, se pega más fuerte.",
+     {"grito_guerra": ("set", 0.10), "potencia_coste": (P, 1.0)}),
+    ("no_estais_solos", 5, _N4, ["grito_de_guerra"], "No estáis solos", "Al que peor va, más le llega.",
+     {"grito_no_solos": ("set", True), "potencia_coste": (P, 1.0)}),
+]
+
+# MURO DE ALIADOS (apoyo): Baluarte +25 % de defensa 3 t al grupo en 120 px y los junta 25 px; 66 EN, enfr 6. No pega.
+# Ramas: A EL CASTIGO | B EL MURO MAS DURO. Todo va dentro del Baluarte (extras_de_estado).
+ARBOLES["muro_de_aliados"] = [
+    ("castigo_muro", 2, [], ["muro_alto"], "Castigo", "Quien toca a uno de los tuyos, te toca a ti.",
+     {"muro_castigo": ("set", 0.40), "potencia_coste": (P, 1.0)}),
+    ("muro_alto", 2, [], ["castigo_muro"], "Muro alto", "Un palmo más de hierro.",
+     {"efectos_mult_de": ("add", {14: 1.35}), "potencia_coste": (P, 1.0)}),
+    ("castigo_fuerte", 3, ["castigo_muro"], ["castigo_que_marea"], "Castigo fuerte", "Y te toca fuerte.",
+     {"muro_castigo": ("set", 0.60), "potencia_coste": (P, 1.0)}),
+    ("castigo_que_marea", 3, ["castigo_muro"], ["castigo_fuerte"], "Castigo que marea", "El castigo deja eco.",
+     {"muro_castigo_mareo": ("set", 1), "potencia_coste": (P, 1.0)}),
+    ("capa_del_muro", 3, ["muro_alto"], ["el_muro_no_cede"], "Capa del muro", "Hombro con hombro, el golpe resbala.",
+     {"muro_capa": ("set", 0.10), "potencia_coste": (P, 1.0)}),
+    ("el_muro_no_cede", 3, ["muro_alto"], ["capa_del_muro"], "El muro no cede", "Nadie da un paso atrás.",
+     {"muro_no_cede": ("set", True), "potencia_coste": (P, 1.0)}),
+    ("ojo_por_ojo", 4, ["castigo_fuerte", "castigo_que_marea"], ["nadie_solo_a"], "Ojo por ojo",
+     "Además del golpe, le quitas el tiempo.", {"muro_ojo": ("set", 0.10), "potencia_coste": (P, 1.0)}),
+    ("nadie_solo_a", 4, ["castigo_fuerte", "castigo_que_marea"], ["ojo_por_ojo"], "Nadie se queda solo",
+     "Hasta el último de la fila.",
+     {"forma_radio": ("set", 170.0), "junta_aliados": ("set", 40.0), "potencia_coste": (P, 1.0)}),
+    ("cerrar_la_brecha", 4, ["capa_del_muro", "el_muro_no_cede"], ["nadie_solo_b"], "Cerrar la brecha",
+     "Si uno flaquea, el muro lo sostiene.", {"muro_brecha": ("set", 0.10), "potencia_coste": (P, 1.0)}),
+    ("nadie_solo_b", 4, ["capa_del_muro", "el_muro_no_cede"], ["cerrar_la_brecha"], "Nadie se queda solo",
+     "Hasta el último de la fila.",
+     {"forma_radio": ("set", 170.0), "junta_aliados": ("set", 40.0), "potencia_coste": (P, 1.0)}),
+    ("castigo_para_todos", 5, ["ojo_por_ojo", "nadie_solo_a", "cerrar_la_brecha", "nadie_solo_b"], ["muro_de_hierro"],
+     "Castigo para todos", "Tú también eres parte del muro.",
+     {"muro_castigo": ("max", 0.40), "muro_castigo_todos": ("set", True), "potencia_coste": (P, 1.0)}),
+    ("muro_de_hierro", 5, ["ojo_por_ojo", "nadie_solo_a", "cerrar_la_brecha", "nadie_solo_b"], ["castigo_para_todos"],
+     "Muro de hierro", "Ni el veneno pasa.", {"muro_hierro": ("set", 0.20), "potencia_coste": (P, 1.0)}),
+]
+
+
 def _valor(v) -> str:
     if isinstance(v, list):
         return "[" + ", ".join(_valor(x) for x in v) + "]"

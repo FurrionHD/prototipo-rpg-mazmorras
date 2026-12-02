@@ -161,6 +161,7 @@ func _probar_acorazada(combat, t, e, al: Array) -> void:
 	_ver(is_equal_approx(float(r.damage), 5.0), "y el golpe que se resuelve de frente se queda en la mitad")
 	# EL VOLTEO en el mapa (con el horneado del 30/09): aturdida se vuelca y se queda patas arriba; al pasarsele, se endereza.
 	var sp = t.cuerpo_de(e).get("_sprite")
+	e.reiniciar_control()   # (01/12, las barras de control: el segundo seguido pediria 4)
 	e.apply_status(StatusEffects.Id.ATURDIDO, 1)
 	await _segundos(1.2)
 	var an: String = String((sp as AnimatedSprite2D).animation) if sp is AnimatedSprite2D else ""

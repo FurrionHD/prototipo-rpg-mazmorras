@@ -140,6 +140,8 @@ const TABLA := {
 	"💔": "promesa_rota",
 	"🧱": "coraza_alzada",
 	"🥊": "retado",
+	"🛐": "derribado",
+	"🦯": "cojera",
 	"🪱": "pegado",
 	"🌋": "encendido",
 	"🍖": "plato_furia",

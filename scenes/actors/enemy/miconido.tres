@@ -91,7 +91,7 @@ drop_piso_debut = 7
 drop_piso_pleno = 10
 al_golpear = [SubResource("SA_ven")]
 ; (09/11) inmune al Veneno y a la INFECCION: es el propio hongo (no se levanta florecido)
-inmune_estados = [0, 61]
+inmune_estados = [0, 61, 1]
 resist_elemental = {
 6: 1.25,
 1: 1.5

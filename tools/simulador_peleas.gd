@@ -838,6 +838,9 @@ func _poner_mejoras(c: Combatant, piso: int) -> void:
 		if Mejoras.es_montada(ab):
 			return ab
 		var x: AbilityData = ab.duplicate(false)
+		# (02/12) la copia no tiene ruta: se apunta su archivo para que el piloto la encuentre (_habilidad_por_nombre; sin esto
+		# el Grito, el Muro y las de escudo SIN nodos no se usaban nunca con mejoras=1)
+		x.set_meta("archivo", ab.resource_path.get_file().get_basename())
 		x.dano_mult = ab.dano_mult * dano
 		x.coste_energia = ab.coste_energia * en
 		x.coste_energia_dual = ab.coste_energia_dual * en
@@ -1008,6 +1011,13 @@ func _casos_base() -> Array:
 					"jefe":
 						if JEFES.has(loc) and not _sin_jefes:
 							out.append([piso, grupo, esc, load(JEFES[loc]), &"", false, true])
+					"jefe_mut":
+						# (02/12, el jefe) LOS JEFES MUTANTES: cada mutacion del jefe de ese piso (el Rey tirano, el destronado...)
+						if JEFES.has(loc) and not _sin_jefes:
+							var ed_j: EnemyData = load(JEFES[loc])
+							for m_j in ed_j.mutaciones:
+								if m_j != null:
+									out.append([piso, grupo, esc, ed_j, m_j.id, true, true])
 					"jefe_muneco":
 						if JEFES.has(loc):
 							out.append([piso, grupo, esc, load(JEFES[loc]), &"", false, true])
@@ -1022,7 +1032,7 @@ func _casos_base() -> Array:
 func _corro(caso: Array, n_grupo: int) -> Array:
 	var piso: int = caso[0]
 	match String(caso[2]):
-		"uno", "muneco", "muneco_pega", "jefe_muneco":
+		"uno", "muneco", "muneco_pega", "jefe_muneco", "jefe_mut":
 			return [[caso[3], caso[4], caso[5], caso[6]]]
 		"munecos", "munecos_juntos":
 			var corro_m: Array = []
@@ -1572,8 +1582,8 @@ func _pelea(caso: Array, reponer: bool = true) -> String:
 	var ciclos: float = maxf(0.01, float(_cb.reloj_barra) * _vel_ciclo(piso) / (2.0 * float(_cb.UMBRAL))) if is_instance_valid(_cb) else 0.01
 	var ed0: EnemyData = corro[0][0]
 	var repetir: String = "%d,%s,%s,%s,%s,%s,%d,%s" % [piso, caso[1], caso[2], caso[7] if caso[7] != "" else "-",
-		ed0.resource_path.get_file().get_basename() if String(caso[2]) in ["uno", "manada", "muneco", "munecos", "munecos_juntos", "muneco_pega", "jefe", "jefe_muneco"] else "-",
-		(String(caso[4]) if caso[4] != &"" else ("mutante" if caso[5] else "-")) if String(caso[2]) == "uno" else "-",
+		ed0.resource_path.get_file().get_basename() if String(caso[2]) in ["uno", "manada", "muneco", "munecos", "munecos_juntos", "muneco_pega", "jefe", "jefe_muneco", "jefe_mut"] else "-",
+		(String(caso[4]) if caso[4] != &"" else ("mutante" if caso[5] else "-")) if String(caso[2]) in ["uno", "jefe_mut"] else "-",
 		_semilla, str(_escala_tiempo)]
 	linea += "|%s|%.2f|%.2f|%s|%s|%d|%s|%.2f|%.2f|%d" % [pelea_id, ciclos, quitado / ciclos, _txt_reparto(_por_estado["aliados"]),
 		_txt_reparto(_por_estado["enemigos"]), _n_seguida, repetir, _vel_ref(piso), _vel_ciclo(piso), 1 if _emboscada else 0]
@@ -2369,7 +2379,7 @@ func _imbuidora(yo: Combatant) -> AbilityData:
 
 func _habilidad_por_nombre(yo: Combatant, archivo: String) -> AbilityData:
 	for ab in yo.abilities_combate:
-		if ab != null and ab.resource_path.get_file().get_basename() == archivo:
+		if ab != null and (ab.resource_path.get_file().get_basename() == archivo or String(ab.get_meta("archivo", "")) == archivo):
 			return ab
 	return null
 
@@ -2434,6 +2444,36 @@ func _plan_escudo(yo: Combatant):
 			if tm.llega(e, yo):
 				_apuntar_accion("guardia de carne")
 				return {"que": "habilidad", "nombre": carne.nombre, "rango": 99999.0, "aliado": yo}
+	return null
+
+
+# (01/12) LAS DE APOYO DE LA MAZA, como las usaria un jugador (las que pegan ya las elige _plan_golpe):
+#   MURO DE ALIADOS: sin Baluarte puesto, con algun compañero dentro de su circulo y algun enemigo cerca de los tuyos.
+#   GRITO DE ALIENTO: sin Fortaleza puesta y con algun compañero dentro de su circulo.
+func _plan_maza(yo: Combatant):
+	var tm = _cb.turno_mapa
+	var aliados: Array = _cb._aliados_vivos().filter(func(a): return a != yo)
+	var muro: AbilityData = _habilidad_por_nombre(yo, "muro_de_aliados")
+	if muro != null and _habilidad_lista(yo, muro) and not yo.has_status(StatusEffects.Id.BALUARTE):
+		var dentro: Array = aliados.filter(func(a): return tm.pies_de(a).distance_to(tm.pies_de(yo)) <= muro.forma_radio)
+		var cerca: bool = false
+		for e in _vivos_elegibles():
+			for a in dentro + [yo]:
+				if tm.pies_de(e).distance_to(tm.pies_de(a)) < 300.0:   # (02/12) antes 160: lo levanta mientras se ACERCAN, con el grupo aun junto (a 160 casi nunca)
+					cerca = true
+		if cerca and not dentro.is_empty():
+			_apuntar_accion("muro de aliados a %d" % dentro.size())
+			return {"que": "habilidad", "nombre": muro.nombre, "rango": 99999.0, "aliado": yo}
+	var grito: AbilityData = _habilidad_por_nombre(yo, "grito_de_aliento")
+	# (02/12) Solo se lo salta si ya lleva la Fortaleza DE UN GRITO (con su autor) para mas de un turno: la del mago (la magia
+	# Fortaleza, el mismo estado) no trae lo del Grito (barra, Rugido, Sin miedo...) y en trio la ponia siempre antes: no gritaba nunca.
+	var fz_g = yo.get_status(StatusEffects.Id.FORTALEZA)
+	var ya_grito: bool = fz_g != null and fz_g.fuente is AbilityData and fz_g.turns > 1
+	if grito != null and _habilidad_lista(yo, grito) and not ya_grito:
+		var dentro_g: Array = aliados.filter(func(a): return tm.pies_de(a).distance_to(tm.pies_de(yo)) <= grito.forma_radio)
+		if not dentro_g.is_empty():
+			_apuntar_accion("grito de aliento a %d" % dentro_g.size())
+			return {"que": "habilidad", "nombre": grito.nombre, "rango": 99999.0, "aliado": yo}
 	return null
 
 
@@ -2664,6 +2704,9 @@ func _decidir(yo: Combatant, obj: Combatant, rol: String) -> Dictionary:
 			var pe = _plan_escudo(yo)
 			if pe != null:
 				return pe
+			var pm = _plan_maza(yo)   # (01/12)
+			if pm != null:
+				return pm
 			return _plan_golpe(yo, obj)
 		"guerrero", "arquero":
 			var cura = _plan_cura(yo, true)
@@ -2677,6 +2720,9 @@ func _decidir(yo: Combatant, obj: Combatant, rol: String) -> Dictionary:
 				var pe_g = _plan_escudo(yo)
 				if pe_g != null:
 					return pe_g
+			var pm_g = _plan_maza(yo)   # (01/12) el Grito y el Muro de la maza (con escudo o sin el)
+			if pm_g != null:
+				return pm_g
 			# (30/11) EL FILO EMPONZOÑADO (y cualquier HABILIDAD que imbuye el arma): el piloto nunca la usaba (solo elige las
 			# que pegan) y las tandas del Filo no median nada. Con el arma sin imbuir y la habilidad lista, la usa (y otra vez
 			# al gastarse los usos). Si la lleva, NO se pone encima la imbuicion de su magia (la pisaria).

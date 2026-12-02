@@ -158,7 +158,7 @@ func _correr() -> void:
 		"Ojo: vuela, inmune al Aturdido y sin regeneracion")
 	_ver(is_equal_approx(c_tor.tentaculos_hueco, 30.0) and is_equal_approx(c_tor.tentaculos_mult, 0.35)
 		and c_tor.tentaculos_elem == Elementos.Elemento.RAYO, "Ojo: Tentaculos que cuelgan (30, 0,35, Rayo)")
-	_ver(not c_base.inmune_estados.has(StatusEffects.Id.ATURDIDO) and (ab_ed.inmune_estados as Array).is_empty(),
+	_ver(not c_base.inmune_estados.has(StatusEffects.Id.ATURDIDO) and not (ab_ed.inmune_estados as Array).has(StatusEffects.Id.ATURDIDO),   # (02/12) la base ya tiene las suyas (sin piernas)
 		"la inmunidad del Ojo no se le pega a la ficha de la base")
 	c_tor.apply_status(StatusEffects.Id.ATURDIDO)
 	c_tor.apply_status(StatusEffects.Id.MIEDO, 2, 1.0)
@@ -254,7 +254,8 @@ func _correr() -> void:
 	combat.enemigos._enemy_begin_charge(oj, ojo, yo)
 	_ver(oj.charging == ojo, "empieza a cargar El ojo se abre")
 	oj.status_resist = 0.0
-	oj.apply_status(StatusEffects.Id.MIEDO, 2, 1.0)
+	# (01/12, las barras de control) un Miedo que ENTRA: al mutante uno solo ya no le llena la barra
+	oj.sumar_cargas_control(StatusEffects.Id.MIEDO, oj.umbral_control(StatusEffects.Id.MIEDO) - oj.cargas_control(StatusEffects.Id.MIEDO))
 	combat._cortar_por_control()
 	_ver(oj.charging == null, "el Miedo se la corta")
 	oj.statuses = oj.statuses.filter(func(s): return s.id() != StatusEffects.Id.MIEDO)

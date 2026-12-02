@@ -2868,8 +2868,9 @@ const T_EMBESTIDA_BICHO := 0.2
 var _por_la_espalda: Dictionary = {}   # Combatant (el que salta a la espalda) -> su presa, si cayo detras de ella
 
 # ¿'e' le pega a 't' POR LA ESPALDA con su ultimo salto? (AbilityData.extra_espalda)
+# (01/12) Al que esta DERRIBADO (boca abajo en el suelo) todo le entra por la espalda.
 func por_la_espalda(e: Combatant, t: Combatant) -> bool:
-	return _por_la_espalda.get(e) == t
+	return _por_la_espalda.get(e) == t or (t != null and t.has_status(StatusEffects.Id.DERRIBADO))
 
 # (09/11) ¿El PASO de tu personaje florecido le pone a 'obj' a tiro de su arma? Con arco desde donde esta (dispara y luego
 # salta); cuerpo a cuerpo, contando lo que da el paso (forma_rango).
@@ -6109,6 +6110,8 @@ func fijar_frente_defensa(c: Combatant) -> void:
 func de_frente(c: Combatant, atacante: Combatant, angulo: float) -> bool:
 	if not _pantalla.tactico or c == null or atacante == null:
 		return false
+	if c.has_status(StatusEffects.Id.DERRIBADO):
+		return false   # (01/12) derribado no cubre nada por delante
 	var cuerpo: Node2D = cuerpo_de(c)
 	if cuerpo == null or cuerpo_de(atacante) == null:
 		return false
@@ -8189,6 +8192,8 @@ var _pies_golpe: Dictionary = {}   # Combatant -> los pies desde los que pega su
 func golpe_de_costado(c: Combatant, obj: Combatant) -> bool:
 	if not _pantalla.tactico or c == null or obj == null or cuerpo_de(obj) == null:
 		return false
+	if obj.has_status(StatusEffects.Id.DERRIBADO):
+		return true   # (01/12) en el suelo no tiene frente
 	var desde: Vector2 = _pies_golpe.get(c, pies_de(c))
 	var mira: Vector2 = _mirada_de(cuerpo_de(obj))
 	var hacia: Vector2 = desde - pies_de(obj)

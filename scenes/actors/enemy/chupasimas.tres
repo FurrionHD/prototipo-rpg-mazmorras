@@ -64,6 +64,7 @@ pasivas_visibles = Array[int]([68])
 
 [resource]
 script = ExtResource("1")
+inmune_estados = [100, 101]
 dureza = 1.0
 enemy_name = "Chupasimas"
 centro_suelo = 0.38

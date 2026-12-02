@@ -90,7 +90,9 @@ enum Id { VENENO, SANGRADO, QUEMADURA, LENTO, DEBIL, VULNERABLE, FORTALEZA, ATUR
 	AL_ABRIGO,
 	PROMESA_ROTA,
 	CORAZA_ALZADA,
-	RETADO }
+	RETADO,
+	DERRIBADO,
+	COJERA }
 
 # Veneno: base de daño (nivel 1) + tope global de stacks. Cada stack DUPLICA el daño
 # (base x 2^(stacks-1)); las habilidades/enemigos capan a que stack llegan. PROVISIONAL.
@@ -230,11 +232,8 @@ static func prob_final(prob_base: float, atacante, objetivo, id: int,
 	# bicho, o un estado que lleve encima). Aqui no hay cociente que valga.
 	if objetivo.es_inmune(id):
 		return 0.0
-	# DECAIMIENTO DE CONTROL: el segundo aturdimiento seguido cuesta el doble y el cuarto no entra.
-	# Va al final, multiplicando: es un descuento sobre la tirada, no una resistencia mas.
-	var dr: float = objetivo.decaimiento_control(id)
-	if dr <= 0.0:
-		return 0.0
+	# (01/12) Ya no hay decaimiento de control en la tirada: lo que frena encadenar controles son las BARRAS DE CONTROL
+	# (Combatant.UMBRAL_CONTROL): la tirada que entra mete cargas, y el estado solo entra al llenarla.
 	var ef: float = 0.0
 	if atacante != null:
 		ef = atacante.eficacia_estados()
@@ -248,21 +247,21 @@ static func prob_final(prob_base: float, atacante, objetivo, id: int,
 	# se pueda dividir por cero ni por un numero minusculo.
 	var re: float = maxf(objetivo.resist_estados(id, con_afinidad), -0.9)
 	var p: float = prob_base * (1.0 + maxf(ef, 0.0)) / (1.0 + re)
-	return clampf(p, prob_base * PROB_SUELO_FRAC, PROB_TECHO) * dr
+	return clampf(p, prob_base * PROB_SUELO_FRAC, PROB_TECHO)
 
 
 # ============================================================
 #  FAMILIA DE CONTROL: lo que te quita el turno
 # ============================================================
-# Los que te impiden JUGAR, no los que te hacen daño o te bajan una stat. Son los unicos que llevan
-# decaimiento: encadenarlos es lo que convertia una pelea de jefe en "dos aturdimientos y a casa"
-# (el Rey Slime no llegaba a castear ni su invocacion ni su ola). Ver Combatant.decaimiento_control.
+# Los que te impiden JUGAR, no los que te hacen daño o te bajan una stat. Son los unicos que van por BARRA (01/12; antes
+# por la escalera de decaimiento): encadenarlos es lo que convertia una pelea de jefe en "dos aturdimientos y a casa"
+# (el Rey Slime no llegaba a castear ni su invocacion ni su ola). Ver Combatant.UMBRAL_CONTROL.
 #
 # El Enraizado NO esta: deja pegar y lanzar hechizos, es control PARCIAL. Si algun dia se le sube a
 # control total, entra aqui.
 # La PARALISIS (03/11) tambien: resiste como un control y gasta su escalon, pero solo te quita el turno si falla la
 # tirada; por eso no lleva is_stun, y una carga solo se corta el turno que la falla (ver Combatant.tick_statuses).
-const CONTROL := [Id.ATURDIDO, Id.MIEDO, Id.PARALISIS]
+const CONTROL := [Id.ATURDIDO, Id.MIEDO, Id.PARALISIS, Id.DERRIBADO]   # (01/12) el Derribado tambien va por barra
 
 static func es_control(id: int) -> bool:
 	return CONTROL.has(id)
@@ -399,7 +398,7 @@ static var _defs: Dictionary = {
 	},
 	Id.FORTALEZA: {   # buff de ataque
 		"id": Id.FORTALEZA, "nombre": "Fortaleza", "icono": "💪", "color": Color(0.95, 0.8, 0.2),
-		"turns": 3, "atk_mult": 1.25,
+		"turns": 3, "atk_mult": 1.25, "con_extras": true,   # (01/12) con_extras: el Grito de aliento lleva su arbol dentro
 		"descripcion": "Los golpes salen con todo el cuerpo detrás.",
 	},
 	Id.ATURDIDO: {   # pierde el turno; lo aplica el aturdir CRITICO de contundentes (Fase 2)
@@ -449,12 +448,12 @@ static var _defs: Dictionary = {
 	},
 	Id.BALUARTE: {   # buff de DEFENSA: tampoco habia ninguno, y dos habilidades ya lo prometian
 		"id": Id.BALUARTE, "nombre": "Baluarte", "icono": "🛡", "color": Color(0.6, 0.75, 0.95),
-		"turns": 3, "def_mult": 1.25,
+		"turns": 3, "def_mult": 1.25, "con_extras": true,   # (01/12) con_extras: el Muro de aliados lleva su arbol dentro
 		"descripcion": "Plantado y entero. Lo que viene, rebota.",
 	},
 	Id.MARCA: {   # el marcado encaja mas daño DE TODOS: es el efecto que hace valer al grupo
 		"id": Id.MARCA, "nombre": "Marca", "icono": "🎯", "color": Color(0.95, 0.45, 0.3),
-		"turns": 3, "dmg_taken_mult": 1.25, "debuff": true,
+		"turns": 3, "dmg_taken_mult": 1.25, "debuff": true, "con_extras": true,   # (01/12) con_extras: el Culatazo
 		"descripcion": "Le has enseñado a todos por dónde entra.",
 	},
 	Id.HERIDA_PROFUNDA: {   # le llega la MITAD de cada cura
@@ -943,6 +942,22 @@ static var _defs: Dictionary = {
 	# menos (extras: el %, los pinchos, rehacer). Los turnos, los del Muro.
 	# (30/11, escudo grande: PROVOCACION, rama del DUELO) el retado: solo puede ir a por quien le reto (eso ya lo hace la
 	# provocacion). Dentro, lo de sus nodos: Entre tu y yo (quien le reto le pega mas), Mirada de reto (pega menos).
+	# (01/12, la maza) DERRIBADO: en el suelo, boca abajo y con las patas que no le sostienen. NO quita el turno: se levanta
+	# al llegarle (dura hasta su turno), pero al caer pierde la mitad de su barra y la habilidad que preparaba, y mientras
+	# esta en el suelo todo le entra POR LA ESPALDA. Va por su barra de control (3/4/5/6). Los sin piernas, inmunes.
+	Id.DERRIBADO: {
+		"id": Id.DERRIBADO, "nombre": "Derribado", "icono": "🛐", "color": Color(0.9, 0.55, 0.25),
+		"turns": 1, "debuff": true, "derriba": true,
+		"descripcion": "Las piernas dicen basta y el suelo sube a recibirle. Se levantará, pero no ahora.",
+	},
+	# (01/12, la maza) COJERA: lo que rompe el Rompepiernas, roto se queda. Cada carga -5 % de velocidad, hasta 3, y no se va en
+	# toda la pelea (ni se cura).
+	Id.COJERA: {
+		"id": Id.COJERA, "nombre": "Cojera", "icono": "🦯", "color": Color(0.75, 0.5, 0.35),
+		"turns": 999, "debuff": true, "stack_mode": "merge", "max_stacks": 3, "spd_mult": 0.95, "no_se_limpia": true,
+		"de_la_pelea": true,
+		"descripcion": "Esa pierna ya no va a volver a ser la misma. Por lo menos hoy.",
+	},
 	Id.RETADO: {
 		"id": Id.RETADO, "nombre": "Retado", "icono": "🥊", "color": Color(0.9, 0.55, 0.3),
 		"turns": 2, "debuff": true, "con_extras": true,
@@ -1513,6 +1528,18 @@ const EXTRAS := {
 	"abrigo_cargas": "Le quedan {n} cargas: cada golpe que le llega gasta una y se encuentra una capa de bloqueo más.",
 	"abrigo_anima": "Cada carga que gasta le devuelve un {p} de su energía máxima.",
 	"abrigo_ultima": "Al gastar la última carga, se cura un {p} de su vida máxima.",
+	# (01/12) la maza: el Grito de aliento (en la Fortaleza), el Muro de aliados (en el Baluarte) y el Culatazo (en la Marca)
+	"grito_sin_miedo": "El Miedo no le puede entrar.",
+	"grito_anima": "El primer Aturdido que cause {quien} alarga este estado 1 turno (una sola vez).",
+	"grito_guerra": "Sus golpes tienen un {p} más de probabilidad base de aturdir.",
+	"muro_castigo": "Quien le golpea recibe un golpe de {quien} del {p} de su ataque (una vez por enemigo y turno).",
+	"muro_castigo_mareo": "Cada Castigo mete {n} carga(s) de Mareo al que lo recibe.",
+	"muro_ojo": "Cada Castigo le quita un {p} de su barra de turno al que lo recibe.",
+	"muro_castigo_todos": "El Castigo también protege a {quien}.",
+	"muro_capa": "Bloquea además un {p} de cada golpe.",
+	"muro_no_cede": "No le pueden empujar ni retrasar en la barra.",
+	"muro_brecha": "Si baja del {umbral} de su vida, recupera un {p} de su vida máxima (una vez).",
+	"marca_crit": "Contra él, todos tienen un {p} más de probabilidad de crítico.",
 	"abrigo_filas": "Al acabarse, queda en guardia hasta su siguiente turno.",
 	# (30/11) Escolta
 	"esc_pct": "Cada entrada detrás pega al {p} de un básico.",
@@ -1541,7 +1568,8 @@ static func _frase_extra(clave: String, v, quien: String) -> String:
 	if float(v) == 0.0:
 		return ""
 	return String(EXTRAS[clave]).format({"quien": quien, "v": "+%d %%" % roundi(float(v) * 100.0),
-		"p": "%d %%" % roundi(float(v) * 100.0), "n": str(roundi(float(v)))})
+		"p": "%d %%" % roundi(float(v) * 100.0), "n": str(roundi(float(v))),
+		"umbral": "%d %%" % roundi(AbilityData.MURO_BRECHA_UMBRAL * 100.0)})   # (01/12) Cerrar la brecha
 
 
 static func texto_extras(extras: Dictionary) -> PackedStringArray:
@@ -1605,6 +1633,8 @@ static func estados_que_salen(statuses: Array) -> Array:
 # tiparlo aqui haria un ciclo de dependencias.
 static func aplicar_a(c, estados: Array) -> void:
 	for d in estados:
+		# (01/12) un control que YA llevaba vuelve tal cual: no pasa otra vez por su barra
+		c._ctrl_lleno = es_control(int(d.get("id", -1)))
 		c.apply_status(int(d.get("id", -1)), int(d.get("turns", 0)), float(d.get("magnitude", -1.0)),
 			# stacks_add = los que traia. En los "merge" (veneno) eso reconstruye el nivel de una
 			# sola aplicacion; en los "independent" (Sangrado, Pegajoso) cada dict es SU instancia y

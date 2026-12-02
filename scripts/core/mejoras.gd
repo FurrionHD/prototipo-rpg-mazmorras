@@ -140,8 +140,9 @@ static func _aplicar(copia: Resource, n: Resource) -> void:
 				else:
 					copia.set(c, ahora + v)
 			"set": copia.set(c, v)
+			"max": copia.set(c, maxf(float(ahora), float(v)))   # (01/12) como minimo esto, sin bajar lo de otro nodo
 			"presupuesto": copia.set(c, presupuesto(int(n.nivel_min), float(v)))
-			_: push_warning("[mejoras] el nodo '%s' usa la operacion '%s' (mult, add, set o presupuesto)" % [n.id, op])
+			_: push_warning("[mejoras] el nodo '%s' usa la operacion '%s' (mult, add, set, max o presupuesto)" % [n.id, op])
 
 
 # DE UNA RUTA (lo que llega por la red, lo que se guardo de una recarga): la ficha, o la habilidad montada.

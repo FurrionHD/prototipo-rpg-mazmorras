@@ -39,16 +39,19 @@ func test_no_es_un_aturdido() -> void:
 	cierto(not c.aturdido(), "paralizado no cuenta como aturdido")
 
 
-func test_volver_a_morder_renueva_sin_acumular() -> void:
+func test_volver_a_morder_suma_a_la_barra() -> void:
+	# (01/12) LAS BARRAS DE CONTROL: la segunda mordida ya no renueva; mete 3 cargas en una barra que ahora pide 4.
 	var c := _uno()
 	c.apply_status(ID)
 	c.tick_statuses()
 	c.apply_status(ID)
 	igual(c.stacks_de(ID), 1, "sigue siendo una")
-	for i in 3:
-		cierto(c.has_status(ID), "renovada: le queda el turno %d" % (i + 1))
+	igual(c.cargas_control(ID), 3, "la segunda mordida suma 3 a su barra")
+	igual(c.umbral_control(ID), 4, "que ahora pide 4 (3 x 1,25)")
+	for i in 2:
+		cierto(c.has_status(ID), "no se renueva: le quedan los turnos de la primera (%d)" % (i + 2))
 		c.tick_statuses()
-	cierto(not c.has_status(ID), "y a los tres se va")
+	cierto(not c.has_status(ID), "y a los tres de la primera se va")
 
 
 func test_es_un_control() -> void:
@@ -59,4 +62,5 @@ func test_es_un_control() -> void:
 	cierto(StatusEffects.prob_final(0.6, null, c, ID) > limpio, "el Electrizado la hace mas facil")
 	var d := _uno()
 	d.apply_status(ID)
-	cerca(d.decaimiento_control(ID), 0.5, 0.001, "gasta su escalon: el siguiente control entra a la mitad")
+	cierto(d.has_status(ID), "a uno normal la primera le entra (su barra pide 3)")
+	igual(d.umbral_control(ID), 4, "y su barra pide ahora un 25 % mas")

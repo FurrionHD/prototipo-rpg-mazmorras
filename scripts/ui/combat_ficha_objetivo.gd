@@ -39,6 +39,7 @@ var _caja: PanelContainer = null
 var _nombre: Label = null
 var _hp: ProgressBar = null
 var _hp_lbl: Label = null
+var _barras: Control = null     # (01/12) las barras de control, enteras (en el mapa solo cabe la del Aturdido)
 var _chips: HFlowContainer = null
 var _lista_scroll: ScrollContainer = null
 var _lista: VBoxContainer = null
@@ -86,6 +87,8 @@ func montar() -> void:
 	_hp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(_hp)
 	_hp_lbl = _pantalla.efectos._crear_label_barra(_hp, 13)
+	_barras = preload("res://scripts/ui/barras_control.gd").new()
+	vb.add_child(_barras)
 
 	# Mismo envoltorio de alto fijo que en la tarjeta: entrar o salir un estado no mueve nada.
 	var chips_wrap := Control.new()
@@ -140,6 +143,7 @@ func refrescar() -> void:
 	_hp.value = hp_v
 	_hp_lbl.text = Preferencias.barra("%.2f / %.2f", hp_v, c.max_hp) \
 		+ TramoEscudo.poner_costra(_hp, hp_v, c.max_hp, c.costra_vista())   # la costra de ambar (el Tocon ambarino)
+	_barras.c = c
 
 	# LOS CHIPS se borran y se recrean enteros, asi que solo cuando cambian de verdad: si no, esto
 	# estaria creando y tirando botones sesenta veces por segundo.
@@ -152,6 +156,14 @@ func refrescar() -> void:
 		for par in pares:
 			_chips.add_child(StatusChip.de_par(par))
 	_refrescar_lista(c, y)
+	# (01/12, el jefe: "nunca tapa un boton", sobre todo con la ballesta y sus pernos) Y SI AUN SIN LISTA LLEGA AL PANEL DE
+	# ACCIONES (que crece hacia arriba con las frases o las listas largas), la ficha se esconde mientras tanto: el objetivo
+	# sigue marcado en el mapa con su barra. Por encima de los botones se comia sus clics.
+	var acciones: Control = _pantalla._panel_acciones
+	if is_instance_valid(acciones) and acciones.visible:
+		var abajo: float = y + _caja.get_combined_minimum_size().y
+		if abajo > acciones.global_position.y - SEP_ACCIONES:
+			_caja.visible = false
 
 
 # LOS DEMAS ENEMIGOS VIVOS, debajo de la ficha. Las filas se rehacen solo si cambia quien sale; la vida, siempre.
@@ -178,7 +190,12 @@ func _refrescar_lista(apuntado: Combatant, y: float) -> void:
 	var acciones: Control = _pantalla._panel_acciones
 	if is_instance_valid(acciones) and acciones.visible:
 		var libre: float = acciones.global_position.y - SEP_ACCIONES - (y + _caja.size.y - _lista_scroll.size.y)
-		alto = minf(alto, maxf(libre, ALTO_FILA))
+		# (01/12, el jefe) SI NO CABE NI UNA FILA, FUERA LA LISTA: antes se quedaba siempre una y tapaba los botones.
+		if libre < ALTO_FILA:
+			alto = 0.0
+		else:
+			alto = minf(alto, libre)
+	_lista_scroll.visible = _lista_scroll.visible and alto > 0.0
 	_lista_scroll.custom_minimum_size.y = alto
 
 

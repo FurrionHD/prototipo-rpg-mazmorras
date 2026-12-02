@@ -74,6 +74,7 @@ color_fx = Color(0.14, 0.11, 0.18, 1)
 
 [resource]
 script = ExtResource("1_g8nro")
+inmune_estados = [100, 1, 19, 101]
 drop_runa = ExtResource("99_runa")
 dureza = 0.5
 rompe_flechas = 0.8

@@ -374,6 +374,7 @@ func _enemy_turn(e: Combatant) -> void:
 	obj.take_damage(dmg)
 	_runas_al_encajar(e, obj, true)
 	_carne_al_encajar(e, obj, dmg)
+	_muro_al_encajar(e, obj)
 	_prov_al_encajar(e, obj)
 	# LO QUE PARA le sube en la tabla de este enemigo (el tanque sube aguantando).
 	_pantalla.objetivos.amenaza_por_parar(obj, e, dmg_bruto - dmg)
@@ -2222,6 +2223,7 @@ func _enemy_resolver_golpes_(e: Combatant, ab: AbilityData, t: Combatant, n_golp
 			t.take_damage(dmg)
 			_runas_al_encajar(e, t, false)
 			_carne_al_encajar(e, t, dmg)
+			_muro_al_encajar(e, t)
 			_prov_al_encajar(e, t)
 			# (23/11) RESPUESTA (arbol del basico del estoque): contraataca una vez con su basico.
 			if t.fac_respuesta and t.is_alive() and permitir_contra and contra == "":
@@ -2607,12 +2609,15 @@ func _enemy_tirar_efectos(e: Combatant, ab: AbilityData, victima: Combatant, esc
 		var mag: float = mag_real if mag_real >= 0.0 else StatusEffects.app_magnitude(a, e.atk(), e.motion_value,
 			e.atk() * (ab.dano_mult if ab != null and ab.dano_mult > 0.0 else 1.0)) * escala_mag
 		# Aplica los stacks de uno en uno (los independientes/merge suben stack por llamada).
+		var solo_barra: String = ""   # (01/12) un control que solo ha llenado parte de la barra del tuyo
 		for d_e in destinos_e:
 			if d_e == null or not d_e.is_alive():
 				continue
 			for _s in maxi(1, a.stacks):
 				d_e.apply_status(a.estado, a.turns, mag, 1, false, a.cap, a.mult)
-		out.append(nom if al_jugador else "%s (a sí mismo)" % nom)
+			if al_jugador and d_e.ultimo_control_cargas:
+				solo_barra = d_e.texto_barra(int(a.estado))
+		out.append(solo_barra if solo_barra != "" else (nom if al_jugador else "%s (a sí mismo)" % nom))
 	# SUS REFUERZOS (Avivado, Afilado): lo que añaden sus golpes mientras los lleve (06/10).
 	if victima != null and _pantalla._aliados.has(victima) and ab != null and ab.dano_mult > 0.0:
 		out.append_array(e.tirar_refuerzo(victima, e.atk() * ab.dano_mult))
@@ -2680,12 +2685,16 @@ func al_parar(atacante: Combatant, victima: Combatant, dmg: float, defendiendo: 
 		if victima.guardia_lee > 0.0:
 			victima.crit_siguiente = maxf(victima.crit_siguiente, victima.guardia_lee)
 			victima.crit_siguiente_vivo = false
-	# (30/11, Golpe de escudo) GUARDIA QUE RECUPERA: en la guardia que te deja, energia por cada golpe parado.
+	# (01/12, Aplastamiento) REBOTAR EL GOLPE: cubierto tras el, al que te pega y se lo paras, menos barra.
 	var rec_txt: String = ""
+	if victima.rebota_cubierto > 0.0 and atacante.is_alive() and _pantalla._gauge.has(atacante) 			and not atacante.plantado_por_muro() and not atacante.carne_plantado():
+		_pantalla._gauge[atacante] = float(_pantalla._gauge[atacante]) - _pantalla.UMBRAL * victima.rebota_cubierto
+		rec_txt += "  El golpe rebota en la maza: %s se retrasa." % _pantalla._etq(atacante)
+	# (30/11, Golpe de escudo) GUARDIA QUE RECUPERA: en la guardia que te deja, energia por cada golpe parado.
 	if victima.guardia_recupera > 0.0 and victima.guardia_recupera_quedan > 0 and victima.is_alive():
 		victima.guardia_recupera_quedan -= 1
 		victima.regen_energy(victima.guardia_recupera * victima.max_energy)
-		rec_txt = "  Recupera aliento tras el escudo."
+		rec_txt += "  Recupera aliento tras el escudo."
 	if not victima.defiende_boton or victima.fac_escudo.is_empty():
 		return rec_txt
 	if not atacante.is_alive() or not victima.is_alive() or not _pantalla._enemies.has(atacante):
@@ -2816,7 +2825,7 @@ func _contraatacar(atacante: Combatant, quien: Combatant, mult: float = -1.0,
 		if quien.guardia_contra_aturde > 0.0 and randf() < StatusEffects.prob_final(quien.guardia_contra_aturde, quien, atacante,
 				StatusEffects.Id.ATURDIDO):
 			atacante.apply_status(StatusEffects.Id.ATURDIDO)
-			extra_pos += " Queda Aturdido."
+			extra_pos += (" Se marea (%s)." % atacante.texto_barra(StatusEffects.Id.ATURDIDO)) if atacante.ultimo_control_cargas 				else " Queda Aturdido."
 		if quien.guardia_contra_retrasa > 0.0 and _pantalla._gauge.has(atacante):
 			_pantalla._gauge[atacante] = float(_pantalla._gauge[atacante]) - _pantalla.UMBRAL * quien.guardia_contra_retrasa
 			extra_pos += " Pierde el paso."
@@ -2983,6 +2992,40 @@ func _carne_al_encajar(e: Combatant, t: Combatant, dmg: float) -> void:
 		e.take_damage(d)
 		_pantalla._apuntar_dano(e, d, t)
 		_pantalla._log_extra("🫀 %s le devuelve %s a %s." % [t.nombre, _pantalla._n(d), _pantalla._etq(e)])
+
+
+# (01/12, la maza) EL MURO DE ALIADOS al encajar un golpe uno de los tuyos (su arbol, dentro del Baluarte): el CASTIGO (quien
+# pega a un protegido, no a quien levanto el Muro salvo Castigo para todos, se come un mazazo del % de su ataque, una vez
+# por enemigo y turno suyo; con Mareo y retraso si toca) y CERRAR LA BRECHA (bajo el 30 % de vida, una cura, una vez).
+func _muro_al_encajar(e: Combatant, t: Combatant) -> void:
+	if e == null or t == null:
+		return
+	var b = t.get_status(StatusEffects.Id.BALUARTE)
+	if b == null:
+		return
+	var yo: Combatant = b.autor
+	var pct: float = float(b.extra("muro_castigo", 0.0))
+	if pct > 0.0 and yo != null and yo.is_alive() and e.is_alive() and _pantalla._enemies.has(e) 			and (t != yo or bool(b.extra("muro_castigo_todos", false))):
+		var clave: String = "castigo_%d_%d" % [e.get_instance_id(), e.turnos_propios]
+		if not b.extras.has(clave):
+			b.extras[clave] = true
+			var dc: float = StatsMath.damage(pct * yo.atk(), e.def_value())
+			e.take_damage(dc)
+			_pantalla._apuntar_dano(e, dc, yo)
+			var txt: String = "🛡 Castigo del muro: %s se come %s." % [_pantalla._etq(e), _pantalla._n(dc)]
+			if int(b.extra("muro_castigo_mareo", 0)) > 0 and e.is_alive():
+				var m: String = _pantalla.habilidades._marear(e, int(b.extra("muro_castigo_mareo", 0)))
+				if m != "":
+					txt += " " + m + "."
+			if float(b.extra("muro_ojo", 0.0)) > 0.0 and e.is_alive() and _pantalla._gauge.has(e) 					and not e.plantado_por_muro() and not e.carne_plantado():
+				_pantalla._gauge[e] = float(_pantalla._gauge[e]) - _pantalla.UMBRAL * float(b.extra("muro_ojo", 0.0))
+				txt += " Ojo por ojo: se retrasa."
+			_pantalla._log_extra(txt)
+	var brecha: float = float(b.extra("muro_brecha", 0.0))
+	if brecha > 0.0 and t.is_alive() and t.current_hp < t.max_hp * AbilityData.MURO_BRECHA_UMBRAL 			and not bool(b.extra("brecha_usada", false)):
+		b.extras["brecha_usada"] = true
+		t.heal(brecha * t.max_hp)
+		_pantalla._log_extra("🧱 El muro cierra la brecha: %s se cura." % t.nombre)
 
 
 func _runas_al_encajar(e: Combatant, t: Combatant, basico: bool) -> void:

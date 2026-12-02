@@ -123,12 +123,14 @@ static func carga_de_peso(peso: float) -> float:
 
 # ¿Este golpe (0-indexado) se da con el escudo?
 func golpe_es_de_escudo(i: int) -> bool:
+	if escudo_solo_golpe >= 0:   # (01/12) Tres tiempos: solo ESE es de escudo (mazazo, escudazo, mazazo)
+		return i == escudo_solo_golpe
 	return (escudo_desde_golpe >= 0 and i >= escudo_desde_golpe) or (escudo_hasta_golpe >= 0 and i <= escudo_hasta_golpe)
 
 
 # ¿Alguno de sus golpes es de escudo? (para decir en el log con QUE pega cada uno)
 func tiene_golpe_de_escudo() -> bool:
-	return escudo_desde_golpe >= 0 or escudo_hasta_golpe >= 0
+	return escudo_desde_golpe >= 0 or escudo_hasta_golpe >= 0 or escudo_solo_golpe >= 0
 
 
 # ¿TODOS sus golpes son de escudo? Es decir: ¿es una tecnica de escudo entera, y no un ataque de arma
@@ -444,6 +446,27 @@ func extras_de_estado(id_estado: int) -> Dictionary:
 				out["abrigo_filas"] = true
 			if abrigo_def > 0.0:
 				out["m_def_mult"] = abrigo_def
+		StatusEffects.Id.FORTALEZA:   # (01/12) el Grito de aliento (la maza)
+			if grito_sin_miedo:
+				out["grito_sin_miedo"] = true
+			if grito_anima:
+				out["grito_anima"] = true
+			if grito_guerra > 0.0:
+				out["grito_guerra"] = grito_guerra
+		StatusEffects.Id.BALUARTE:   # (01/12) el Muro de aliados (la maza)
+			for k in ["muro_castigo", "muro_ojo", "muro_capa", "muro_brecha"]:
+				if float(get(k)) > 0.0:
+					out[k] = float(get(k))
+			if muro_castigo_mareo > 0:
+				out["muro_castigo_mareo"] = muro_castigo_mareo
+			for k in ["muro_castigo_todos", "muro_no_cede"]:
+				if bool(get(k)):
+					out[k] = true
+			if muro_hierro > 0.0:
+				out["f_status_resist_flat"] = muro_hierro
+		StatusEffects.Id.MARCA:   # (01/12) el Culatazo (Todos a una)
+			if marca_crit > 0.0:
+				out["marca_crit"] = marca_crit
 		StatusEffects.Id.GUARDIA_CARNE:   # (30/11) su arbol, dentro del estado
 			for k in ["carne_cierra", "carne_queda", "carne_devuelve", "carne_sangre", "carne_furia", "carne_viva"]:
 				if float(get(k)) > 0.0:
@@ -984,6 +1007,82 @@ const GUARDIA_RECUPERA_TOPE := 3
 @export var carne_furia: float = 0.0
 @export var carne_viva: float = 0.0
 const CARNE_SANGRE_TOPE := 5
+# ============================================================
+#  LA MAZA (01/12, sus seis arboles con el jefe; memoria arboles-maza)
+# ============================================================
+# EL MAREO es la barra del Aturdido (Combatant.UMBRAL_CONTROL). MAREO POR GOLPE (Mareo por cargas, Mango que marea): cada
+# golpe que entra y NO lo deja aturdido le mete tantas cargas. ECO DEL MAREO: a los de alrededor (no el principal), tantas.
+@export var mareo_por_golpe: int = 0
+# GOLPE DEMOLEDOR (base, el jefe): el aturdido solo al del CENTRO (el golpe directo); a los de alrededor no.
+@export var aturde_solo_principal: bool = false
+# APLASTAMIENTO, TRES TIEMPOS: solo el golpe de este indice es de escudo (los demas, de arma). -1 = no manda.
+@export var escudo_solo_golpe: int = -1
+@export var mareo_secundarios: int = 0
+# GOLPE DEMOLEDOR. CONMOCION: el Aturdido que causa, al pasarsele, le deja Lento tantos turnos. RETUMBAR: si aturde al
+# principal, los demas de la huella pierden este % de barra. TEMBLOR: los de alrededor, Lento con esta prob. CONTRA EL
+# ATURDIDO: +% a los que ya estaban Aturdidos o Lentos. ROMPER LA CORAZA: el principal, este % menos de defensa (Vulnerable de
+# esta fuerza) ROMPE_DEF_TURNOS turnos. MAZAZO DE GRACIA: al que este golpe le llena el Mareo, este % mas de su daño.
+@export var conmocion: int = 0
+@export var retumbar: float = 0.0
+@export var lento_secundarios: float = 0.0
+@export var extra_si_control: float = 0.0
+@export var rompe_def: float = 0.0
+const ROMPE_DEF_TURNOS := 2
+@export var gracia: float = 0.0
+# ROMPEPIERNAS. RODILLA ROTA: al que YA iba Lento, Enraizado 1 turno (con esta prob). PASO TORPE: al que se queda Lento con
+# ella, este % menos de barra. PIERNA FLOJA: cada Lento que pone, tantas cargas de Mareo. DERRIBA: al que ya iba Lento, lo
+# DERRIBA (3 cargas de su barra). COJERA: cada golpe que entra, una carga de Cojera (toda la pelea).
+@export var enraiza_si_ya_lento: float = 0.0
+@export var retrasa_si_lento: float = 0.0
+@export var mareo_si_lento: int = 0
+@export var derriba_si_ya_lento: bool = false
+@export var cojera: bool = false
+# APLASTAMIENTO. ESCUDAZO QUE MAREA: el golpe de escudo mete tantas cargas de Mareo. ESCUDAZO MULT: el golpe de escudo, x esto.
+# AL SUELO CON EL: el escudazo DERRIBA al que ya estaba Aturdido o Lento. CAPA A LOS PEGADOS (Detras de la maza, Muro tras la
+# maza): mientras estas cubierto, los compañeros pegados a ti con esta capa de bloqueo. REBOTA: cubierto, al que te pega
+# (y se lo paras) este % menos de barra. EXTRA SI DERRIBADO (Rematar en el suelo): +% a los Derribados.
+@export var mareo_escudazo: int = 0
+@export var escudazo_mult: float = 1.0
+@export var derriba_escudazo: bool = false
+@export var capa_pegados: float = 0.0
+@export var rebota_cubierto: float = 0.0
+@export var extra_si_derribado: float = 0.0
+# CULATAZO. GOLPE RAPIDO: tras usarla avanzas este % de tu barra. ¡AHORA!: si aturde, el compañero mas lejos de su turno
+# avanza este %. ABRIR LA GUARDIA: el siguiente golpe de un compañero contra el no se puede esquivar. MANGO Y A OTRO: si
+# aturde, su espera vuelve a 0 (una vez por pelea). TODOS A UNA: su Marca, +% de critico a todo el que le pegue.
+@export var avanza_tras_usar: float = 0.0
+@export var barra_al_rezagado: float = 0.0
+@export var abre_guardia: bool = false
+@export var recarga_si_aturde: bool = false
+@export var marca_crit: float = 0.0
+# GRITO DE ALIENTO (lo que va DENTRO de su Fortaleza, ver extras_de_estado, menos lo que pasa al gritar). Al gritar: CURA
+# (% de vida max a cada uno), BARRA (+% de barra a cada uno), RUGIDO (-% de barra a los enemigos del circulo), ENERGIA (% de
+# energia max), AGGRO (a ti te eligen x esto GRITO_AGGRO_TURNOS turnos). NO ESTAIS SOLOS: la cura, doble a quien va por
+# debajo de la mitad. En la Fortaleza: SIN MIEDO (le quita el Miedo y no le entra), ANIMA (un aturdido tuyo la alarga 1
+# turno, UNA vez), GUERRA (+% de aturdir a sus golpes).
+@export var grito_cura: float = 0.0
+@export var grito_barra: float = 0.0
+@export var grito_rugido: float = 0.0
+@export var grito_energia: float = 0.0
+@export var grito_aggro: float = 0.0
+const GRITO_AGGRO_TURNOS := 2
+@export var grito_no_solos: bool = false
+@export var grito_sin_miedo: bool = false
+@export var grito_anima: bool = false
+@export var grito_guerra: float = 0.0
+# MURO DE ALIADOS (dentro de su Baluarte). CASTIGO: quien pega a un protegido (no a ti) se come un mazazo de este % de tu
+# ataque (una vez por enemigo y turno suyo); CASTIGO_MAREO: y tantas cargas de Mareo; OJO: y este % menos de barra; TODOS:
+# tambien al que te pega a ti. CAPA: los protegidos, una capa de bloqueo de este %. NO CEDE: ni empujar ni retrasar a los
+# protegidos. BRECHA: si uno baja del 30 % de vida, se cura este % (una vez por Muro). HIERRO: +resistencia a estados.
+@export var muro_castigo: float = 0.0
+@export var muro_castigo_mareo: int = 0
+@export var muro_ojo: float = 0.0
+@export var muro_castigo_todos: bool = false
+@export var muro_capa: float = 0.0
+@export var muro_no_cede: bool = false
+@export var muro_brecha: float = 0.0
+const MURO_BRECHA_UMBRAL := 0.30
+@export var muro_hierro: float = 0.0
 # POSTURA DE RODELA (30/11, su arbol). En la contra de la postura: ATURDE (prob) y DESEQUILIBRA (-% de barra). Al esquivar en
 # ella: BAILA (+% de tu barra) y SE APARTA (px del que te atacaba). LEE EL GOLPE: tras esquivar o parar, +% de critico tu
 # siguiente turno. BARATA: si nadie te ha tocado, al acabar te devuelve este % de su coste. LARGA: dura N acciones tuyas mas.
@@ -1895,6 +1994,96 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 				_pct_entero(guardia_recupera), GUARDIA_RECUPERA_TOPE]) if guardia_recupera > 0.0 else ""
 		"avanza_si_retrasa":
 			return ("Si echa atrás en la barra al que golpea, tú avanzas un %s de la tuya." % _pct_entero(avanza_si_retrasa)) if avanza_si_retrasa > 0.0 else ""
+		# --- (01/12) LA MAZA ---
+		"mareo_por_golpe":
+			return ("Cada golpe que le entra sin dejarlo Aturdido le mete %s de Mareo (con su barra llena, queda Aturdido)." % _cargas_txt(mareo_por_golpe)) if mareo_por_golpe > 0 else ""
+		"mareo_secundarios":
+			return ("A los de alrededor (no al del centro), cada golpe les mete %s de Mareo." % _cargas_txt(mareo_secundarios)) if mareo_secundarios > 0 else ""
+		"conmocion":
+			return ("Cuando se le pasa el Aturdido que causa, queda Lento %d turno%s." % [conmocion, "" if conmocion == 1 else "s"]) if conmocion > 0 else ""
+		"retumbar":
+			return ("Si deja Aturdido al del centro, los demás enemigos de su círculo pierden un %s de su barra de turno." % _pct_entero(retumbar)) if retumbar > 0.0 else ""
+		"lento_secundarios":
+			return ("A los de alrededor, una probabilidad base del %s de dejarlos Lentos." % _pct_entero(lento_secundarios)) if lento_secundarios > 0.0 else ""
+		"extra_si_control":
+			return ("Contra enemigos Aturdidos o Lentos, inflige un %s más de daño." % _pct_entero(extra_si_control)) if extra_si_control > 0.0 else ""
+		"rompe_def":
+			return ("Al del centro le quita un %s de su defensa durante %d turnos." % [_pct_entero(rompe_def), ROMPE_DEF_TURNOS]) if rompe_def > 0.0 else ""
+		"gracia":
+			return ("Al que deja Aturdido con un golpe le inflige además un %s del daño de ese golpe." % _pct_entero(gracia)) if gracia > 0.0 else ""
+		"enraiza_si_ya_lento":
+			return ("Al que ya iba Lento, una probabilidad base del %s de dejarlo Enraizado 1 turno." % _pct_entero(enraiza_si_ya_lento)) if enraiza_si_ya_lento > 0.0 else ""
+		"retrasa_si_lento":
+			return ("Al que se queda Lento con ella le quita un %s de su barra de turno." % _pct_entero(retrasa_si_lento)) if retrasa_si_lento > 0.0 else ""
+		"mareo_si_lento":
+			return ("Cada Lento que causa le mete además %s de Mareo." % _cargas_txt(mareo_si_lento)) if mareo_si_lento > 0 else ""
+		"derriba_si_ya_lento":
+			return ("Al que ya iba Lento le mete %s de Derribado (con su barra llena, cae Derribado)." % _cargas_txt(Combatant.CARGAS_POR_CONTROL)) if derriba_si_ya_lento else ""
+		"cojera":
+			if not cojera:
+				return ""
+			var dc: Dictionary = StatusEffects.def(StatusEffects.Id.COJERA)
+			return "Cada golpe que entra le deja una carga de Cojera: un %s menos de velocidad por carga, hasta %d, durante toda la pelea." % [
+				_pct_entero(1.0 - float(dc.get("spd_mult", 1.0))), int(dc.get("max_stacks", 1))]
+		"mareo_escudazo":
+			return ("El golpe de escudo le mete %s de Mareo." % _cargas_txt(mareo_escudazo)) if mareo_escudazo > 0 else ""
+		"escudazo_mult":
+			return ("El golpe de escudo inflige un %s más de daño." % _pct_entero(escudazo_mult - 1.0)) if escudazo_mult > 1.0 else ""
+		"derriba_escudazo":
+			return ("Si ya estaba Aturdido o Lento, el golpe de escudo le mete %s de Derribado." % _cargas_txt(Combatant.CARGAS_POR_CONTROL)) if derriba_escudazo else ""
+		"escudo_solo_golpe":
+			return ("El golpe %d es el de escudo; los demás, de arma." % (escudo_solo_golpe + 1)) if escudo_solo_golpe >= 0 else ""
+		"capa_pegados":
+			return ("Mientras quedas cubierto, los compañeros pegados a ti bloquean además un %s de cada golpe." % _pct_entero(capa_pegados)) if capa_pegados > 0.0 else ""
+		"rebota_cubierto":
+			return ("Mientras quedas cubierto, cada golpe que paras le quita un %s de su barra de turno al que te lo dio." % _pct_entero(rebota_cubierto)) if rebota_cubierto > 0.0 else ""
+		"extra_si_derribado":
+			return ("Contra enemigos Derribados, inflige un %s más de daño." % _pct_entero(extra_si_derribado)) if extra_si_derribado > 0.0 else ""
+		"avanza_tras_usar":
+			return ("Al usarla, avanzas un %s de tu barra de turno." % _pct_entero(avanza_tras_usar)) if avanza_tras_usar > 0.0 else ""
+		"barra_al_rezagado":
+			return ("Si deja Aturdido a alguien, el compañero al que más le falta para su turno avanza un %s de su barra." % _pct_entero(barra_al_rezagado)) if barra_al_rezagado > 0.0 else ""
+		"abre_guardia":
+			return "El siguiente golpe de un compañero contra él no se puede esquivar." if abre_guardia else ""
+		"recarga_si_aturde":
+			return "Si deja Aturdido a alguien, vuelve a estar lista al instante (una vez por pelea)." if recarga_si_aturde else ""
+		"marca_crit":
+			return ("Contra el Marcado, todos tienen un %s más de probabilidad de crítico." % _pct_entero(marca_crit)) if marca_crit > 0.0 else ""
+		"grito_cura":
+			return ("Al gritar, cada uno del círculo recupera un %s de su vida máxima." % _pct_entero(grito_cura)) if grito_cura > 0.0 else ""
+		"grito_no_solos":
+			return "Quien va por debajo de la mitad de su vida recupera el doble." if grito_no_solos else ""
+		"grito_barra":
+			return ("Al gritar, cada uno del círculo avanza un %s de su barra de turno." % _pct_entero(grito_barra)) if grito_barra > 0.0 else ""
+		"grito_rugido":
+			return ("Al gritar, los enemigos del círculo pierden un %s de su barra de turno." % _pct_entero(grito_rugido)) if grito_rugido > 0.0 else ""
+		"grito_energia":
+			return ("Al gritar, cada uno del círculo recupera un %s de su energía máxima." % _pct_entero(grito_energia)) if grito_energia > 0.0 else ""
+		"grito_aggro":
+			return ("Durante %d turnos tuyos, los enemigos te eligen %s veces más." % [GRITO_AGGRO_TURNOS, _num_txt_corto(grito_aggro)]) if grito_aggro > 0.0 else ""
+		"grito_sin_miedo":
+			return "Les quita el Miedo y, mientras dure la Fortaleza, no les puede entrar." if grito_sin_miedo else ""
+		"grito_anima":
+			return "Mientras dure tu Fortaleza, el primer Aturdido que causes la alarga 1 turno (una sola vez)." if grito_anima else ""
+		"grito_guerra":
+			return ("Mientras dure la Fortaleza, sus golpes tienen un %s más de probabilidad base de aturdir." % _pct_entero(grito_guerra)) if grito_guerra > 0.0 else ""
+		"muro_castigo":
+			return ("Mientras dure el Baluarte, quien golpea a un protegido (no a ti) recibe un golpe del %s de tu ataque, una vez por enemigo y turno suyo." % _pct_entero(muro_castigo)) if muro_castigo > 0.0 else ""
+		"muro_castigo_mareo":
+			return ("Cada Castigo le mete %s de Mareo." % _cargas_txt(muro_castigo_mareo)) if muro_castigo_mareo > 0 else ""
+		"muro_ojo":
+			return ("Cada Castigo le quita además un %s de su barra de turno." % _pct_entero(muro_ojo)) if muro_ojo > 0.0 else ""
+		"muro_castigo_todos":
+			return "El Castigo también alcanza a quien te golpea a ti." if muro_castigo_todos else ""
+		"muro_capa":
+			return ("Los protegidos bloquean además un %s de cada golpe." % _pct_entero(muro_capa)) if muro_capa > 0.0 else ""
+		"muro_no_cede":
+			return "A los protegidos no se les puede empujar ni retrasar en la barra." if muro_no_cede else ""
+		"muro_brecha":
+			return ("Si un protegido baja del %s de su vida, recupera un %s de su vida máxima (una vez por Muro)." % [
+				_pct_entero(MURO_BRECHA_UMBRAL), _pct_entero(muro_brecha)]) if muro_brecha > 0.0 else ""
+		"muro_hierro":
+			return ("Los protegidos tienen un %s más de resistencia a estados." % _pct_entero(muro_hierro)) if muro_hierro > 0.0 else ""
 		"pared_aturde":
 			return ("Si el empujón lo estampa contra una pared, una roca u otro enemigo, queda Aturdido (un %s)." % _pct_entero(pared_aturde)) if pared_aturde > 0.0 else ""
 		"aplastado":
@@ -2080,6 +2269,16 @@ func _escudos_txt() -> String:
 	for tm in escudos_tamanos:
 		n.append(_NOMBRE_TAMANO_ESCUDO[clampi(int(tm), 0, _NOMBRE_TAMANO_ESCUDO.size() - 1)])
 	return " o ".join(PackedStringArray(n))
+
+
+# (01/12) "1 carga" / "2 cargas"
+static func _cargas_txt(n: int) -> String:
+	return "%d carga%s" % [n, "" if n == 1 else "s"]
+
+
+# (01/12) un numero corto: 2 -> "2", 1,5 -> "1,5"
+static func _num_txt_corto(f: float) -> String:
+	return str(int(f)) if is_equal_approx(f, roundf(f)) else ("%.1f" % f).replace(".", ",")
 
 
 static func _pct_entero(f: float) -> String:

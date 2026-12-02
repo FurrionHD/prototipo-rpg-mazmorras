@@ -52,6 +52,7 @@ rabia_tramos_max = 3
 
 [resource]
 script = ExtResource("1_g8nro")
+inmune_estados = [100, 1, 19, 101]
 drop_runa = ExtResource("99_runa")
 dureza = 1.5
 familia = 1

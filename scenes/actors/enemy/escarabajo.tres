@@ -105,3 +105,7 @@ anim_basico = &"golpe_4_6"
 cuerpo = Rect2(-12.47, -15, 25.33, 24.47)
 centro_golpe = Vector2(0.47, -4.33)
 alcance_marcado = 28.47
+resist_estado = {
+1: 0.5,
+17: -0.5
+}

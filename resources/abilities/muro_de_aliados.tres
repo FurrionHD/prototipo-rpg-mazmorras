@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/items/ability_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/items/status_application.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/items/nodo_mejora.gd" id="nodo_mejora"]
 
 [sub_resource type="Resource" id="SA_0"]
 script = ExtResource("2")
@@ -10,6 +11,282 @@ prob = 1.0
 en_objetivo = false
 a_todo_el_grupo = true
 turns = 3
+
+[sub_resource type="Resource" id="NM_mur_castigo_muro"]
+script = ExtResource("nodo_mejora")
+id = &"castigo_muro"
+nombre = "Castigo"
+descripcion = "Quien toca a uno de los tuyos, te toca a ti."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"muro_alto"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"muro_castigo": ["set", 0.4], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_mur_muro_alto"]
+script = ExtResource("nodo_mejora")
+id = &"muro_alto"
+nombre = "Muro alto"
+descripcion = "Un palmo más de hierro."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"castigo_muro"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"efectos_mult_de": ["add", {14: 1.35}], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_mur_castigo_fuerte"]
+script = ExtResource("nodo_mejora")
+id = &"castigo_fuerte"
+nombre = "Castigo fuerte"
+descripcion = "Y te toca fuerte."
+padres = Array[StringName]([&"castigo_muro"])
+excluye = Array[StringName]([&"castigo_que_marea"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"muro_castigo": ["set", 0.6], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_mur_castigo_que_marea"]
+script = ExtResource("nodo_mejora")
+id = &"castigo_que_marea"
+nombre = "Castigo que marea"
+descripcion = "El castigo deja eco."
+padres = Array[StringName]([&"castigo_muro"])
+excluye = Array[StringName]([&"castigo_fuerte"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"muro_castigo_mareo": ["set", 1], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_mur_capa_del_muro"]
+script = ExtResource("nodo_mejora")
+id = &"capa_del_muro"
+nombre = "Capa del muro"
+descripcion = "Hombro con hombro, el golpe resbala."
+padres = Array[StringName]([&"muro_alto"])
+excluye = Array[StringName]([&"el_muro_no_cede"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"muro_capa": ["set", 0.1], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_mur_el_muro_no_cede"]
+script = ExtResource("nodo_mejora")
+id = &"el_muro_no_cede"
+nombre = "El muro no cede"
+descripcion = "Nadie da un paso atrás."
+padres = Array[StringName]([&"muro_alto"])
+excluye = Array[StringName]([&"capa_del_muro"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"muro_no_cede": ["set", true], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_mur_ojo_por_ojo"]
+script = ExtResource("nodo_mejora")
+id = &"ojo_por_ojo"
+nombre = "Ojo por ojo"
+descripcion = "Además del golpe, le quitas el tiempo."
+padres = Array[StringName]([&"castigo_fuerte", &"castigo_que_marea"])
+excluye = Array[StringName]([&"nadie_solo_a"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"muro_ojo": ["set", 0.1], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_mur_nadie_solo_a"]
+script = ExtResource("nodo_mejora")
+id = &"nadie_solo_a"
+nombre = "Nadie se queda solo"
+descripcion = "Hasta el último de la fila."
+padres = Array[StringName]([&"castigo_fuerte", &"castigo_que_marea"])
+excluye = Array[StringName]([&"ojo_por_ojo"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"forma_radio": ["set", 170.0], "junta_aliados": ["set", 40.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_mur_cerrar_la_brecha"]
+script = ExtResource("nodo_mejora")
+id = &"cerrar_la_brecha"
+nombre = "Cerrar la brecha"
+descripcion = "Si uno flaquea, el muro lo sostiene."
+padres = Array[StringName]([&"capa_del_muro", &"el_muro_no_cede"])
+excluye = Array[StringName]([&"nadie_solo_b"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"muro_brecha": ["set", 0.1], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_mur_nadie_solo_b"]
+script = ExtResource("nodo_mejora")
+id = &"nadie_solo_b"
+nombre = "Nadie se queda solo"
+descripcion = "Hasta el último de la fila."
+padres = Array[StringName]([&"capa_del_muro", &"el_muro_no_cede"])
+excluye = Array[StringName]([&"cerrar_la_brecha"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"forma_radio": ["set", 170.0], "junta_aliados": ["set", 40.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_mur_castigo_para_todos"]
+script = ExtResource("nodo_mejora")
+id = &"castigo_para_todos"
+nombre = "Castigo para todos"
+descripcion = "Tú también eres parte del muro."
+padres = Array[StringName]([&"ojo_por_ojo", &"nadie_solo_a", &"cerrar_la_brecha", &"nadie_solo_b"])
+excluye = Array[StringName]([&"muro_de_hierro"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"muro_castigo": ["max", 0.4], "muro_castigo_todos": ["set", true], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_mur_muro_de_hierro"]
+script = ExtResource("nodo_mejora")
+id = &"muro_de_hierro"
+nombre = "Muro de hierro"
+descripcion = "Ni el veneno pasa."
+padres = Array[StringName]([&"ojo_por_ojo", &"nadie_solo_a", &"cerrar_la_brecha", &"nadie_solo_b"])
+excluye = Array[StringName]([&"castigo_para_todos"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"muro_hierro": ["set", 0.2], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_mur_linea_6"]
+script = ExtResource("nodo_mejora")
+id = &"linea_6"
+nombre = "Nivel 6"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"castigo_para_todos", &"muro_de_hierro"])
+excluye = Array[StringName]([])
+nivel_min = 6
+dominio = 1500
+oro = 1024000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_mur_linea_7"]
+script = ExtResource("nodo_mejora")
+id = &"linea_7"
+nombre = "Nivel 7"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_6"])
+excluye = Array[StringName]([])
+nivel_min = 7
+dominio = 1800
+oro = 1638000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_mur_linea_8"]
+script = ExtResource("nodo_mejora")
+id = &"linea_8"
+nombre = "Nivel 8"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_7"])
+excluye = Array[StringName]([])
+nivel_min = 8
+dominio = 2100
+oro = 2621000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_mur_linea_9"]
+script = ExtResource("nodo_mejora")
+id = &"linea_9"
+nombre = "Nivel 9"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_8"])
+excluye = Array[StringName]([])
+nivel_min = 9
+dominio = 2400
+oro = 4194000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_mur_linea_10"]
+script = ExtResource("nodo_mejora")
+id = &"linea_10"
+nombre = "Nivel 10"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_9"])
+excluye = Array[StringName]([])
+nivel_min = 10
+dominio = 2700
+oro = 6710000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_mur_linea_11"]
+script = ExtResource("nodo_mejora")
+id = &"linea_11"
+nombre = "Nivel 11"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_10"])
+excluye = Array[StringName]([])
+nivel_min = 11
+dominio = 3000
+oro = 10736000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_mur_linea_12"]
+script = ExtResource("nodo_mejora")
+id = &"linea_12"
+nombre = "Nivel 12"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_11"])
+excluye = Array[StringName]([])
+nivel_min = 12
+dominio = 3300
+oro = 17178000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_mur_linea_13"]
+script = ExtResource("nodo_mejora")
+id = &"linea_13"
+nombre = "Nivel 13"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_12"])
+excluye = Array[StringName]([])
+nivel_min = 13
+dominio = 3600
+oro = 27485000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_mur_linea_14"]
+script = ExtResource("nodo_mejora")
+id = &"linea_14"
+nombre = "Nivel 14"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_13"])
+excluye = Array[StringName]([])
+nivel_min = 14
+dominio = 3900
+oro = 43976000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_mur_linea_15"]
+script = ExtResource("nodo_mejora")
+id = &"linea_15"
+nombre = "Nivel 15"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_14"])
+excluye = Array[StringName]([])
+nivel_min = 15
+dominio = 4200
+oro = 70362000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_mur_linea_16"]
+script = ExtResource("nodo_mejora")
+id = &"linea_16"
+nombre = "Nivel 16"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_15"])
+excluye = Array[StringName]([])
+nivel_min = 16
+dominio = 4500
+oro = 112579000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
 
 [resource]
 script = ExtResource("1")
@@ -28,3 +305,5 @@ objetivo_aliado = 2
 fx_estilo = 73
 descripcion = "Cierras la formación a voces. Nadie se queda solo y todos aguantan mejor lo que venga."
 efectos = [SubResource("SA_0")]
+; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
+arbol = [SubResource("NM_mur_castigo_muro"), SubResource("NM_mur_muro_alto"), SubResource("NM_mur_castigo_fuerte"), SubResource("NM_mur_castigo_que_marea"), SubResource("NM_mur_capa_del_muro"), SubResource("NM_mur_el_muro_no_cede"), SubResource("NM_mur_ojo_por_ojo"), SubResource("NM_mur_nadie_solo_a"), SubResource("NM_mur_cerrar_la_brecha"), SubResource("NM_mur_nadie_solo_b"), SubResource("NM_mur_castigo_para_todos"), SubResource("NM_mur_muro_de_hierro"), SubResource("NM_mur_linea_6"), SubResource("NM_mur_linea_7"), SubResource("NM_mur_linea_8"), SubResource("NM_mur_linea_9"), SubResource("NM_mur_linea_10"), SubResource("NM_mur_linea_11"), SubResource("NM_mur_linea_12"), SubResource("NM_mur_linea_13"), SubResource("NM_mur_linea_14"), SubResource("NM_mur_linea_15"), SubResource("NM_mur_linea_16")]

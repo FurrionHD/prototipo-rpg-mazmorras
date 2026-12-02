@@ -92,6 +92,13 @@ func cuerpo_en(mult: float = 1.0, mira: Vector2 = Vector2.DOWN) -> Rect2:
 	return r
 
 
+# (01/12, el jefe) EL ANCHO DE SU BARRA DE VIDA en el mapa, en px de mundo: FIJO por enemigo y tamaño (el lado mayor de su
+# caja, que al girarse solo cambia ancho por alto). Antes salia de la pose pintada y de lado crecia o encogia con el.
+func ancho_barra(mult: float = 1.0) -> float:
+	var e: float = maxf(0.1, escala_visual) * maxf(0.1, mult)
+	return maxf(cuerpo.size.x, cuerpo.size.y) * e
+
+
 # Desde donde mide su golpe, en px de mundo respecto al nodo (el centro del cuerpo si no se marco).
 func centro_golpe_en(mult: float = 1.0, mira: Vector2 = Vector2.DOWN) -> Vector2:
 	if centro_golpe == Vector2.ZERO:

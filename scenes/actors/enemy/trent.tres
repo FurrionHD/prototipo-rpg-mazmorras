@@ -85,7 +85,7 @@ nucleo = ExtResource("6_nuc")
 drop_piso_debut = 4
 drop_piso_pleno = 6
 al_golpear = [SubResource("SA_ven"), SubResource("SA_peg")]
-inmune_estados = [0]
+inmune_estados = [0, 1]
 resist_elemental = {
 1: 1.6
 }

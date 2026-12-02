@@ -47,6 +47,7 @@ al_ser_golpeado_prob = 0.3
 al_ser_golpeado_texto = "una descarga"
 al_ser_golpeado_fx = 236
 color_fx = Color(0.45, 0.95, 1, 1)
+inmune_estados = [8]
 
 [sub_resource type="Resource" id="MUT_tormenta"]
 script = ExtResource("20_mut")
@@ -63,7 +64,7 @@ pesos = {"agilidad": 26, "destreza": 12, "fuerza": 10, "magia": 50, "resistencia
 ; FLOTA (el viento le corta las cargas), INMUNE AL ATURDIDO (idea del jefe: hay que cortarle El ojo se abre con Miedo o
 ; moviendola) y SIN la Carne que se cierra.
 vuela = true
-inmune_estados = [7]
+inmune_estados = [7, 100, 8, 31]
 sin_regen = true
 ; TENTACULOS QUE CUELGAN: al empezar su turno, a todos los tuyos pegados a ella (el hueco del cuerpo a cuerpo, 30), un
 ; latigazo MAGICO de Rayo de 0,35 de su golpe magico (CombatEnemigos._tentaculos_que_cuelgan).
@@ -123,3 +124,4 @@ centro_golpe = Vector2(-0.17, -0.67)
 alcance_marcado = 31.11
 ; (13/11) LA RUNA de su set Jaula de Faraday (la sueltan sobre todo sus mutantes: Runas.DROP_RUNA).
 drop_runa = ExtResource("28_runa")
+inmune_estados = [100, 101]

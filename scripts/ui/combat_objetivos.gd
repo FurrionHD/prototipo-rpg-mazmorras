@@ -262,6 +262,8 @@ func _peso_aggro(c: Combatant, atacante: Combatant = null) -> float:
 	var w: float = c.aggro_base * ((c.prov_peso if c.prov_peso > 0.0 else PROVOCA_PESO) if provoca else 1.0) * c.status_aggro_mult()
 	if c.defiende_boton:   # (30/11) ATRAER (escudo grande, boton Defender)
 		w *= 1.0 + c.fac_e("atraer")
+	if c.aggro_extra_turnos > 0 and c.aggro_extra > 0.0:   # (01/12) AQUI ESTOY YO (Grito de aliento)
+		w *= c.aggro_extra
 	# SIN UN ENEMIGO CONCRETO (el reparto de la excelia de Resistencia) se queda como siempre.
 	if atacante == null or not _pantalla._enemies.has(atacante):
 		return w

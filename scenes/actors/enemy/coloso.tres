@@ -41,7 +41,7 @@ resist_elemental = {
 6: 0.5,
 3: 0.5
 }
-inmune_estados = [0, 1]
+inmune_estados = [0, 1, 19]
 resist_aturdir = 0.85
 status_resist = 1.6
 fx_basico = 23

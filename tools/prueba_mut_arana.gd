@@ -78,13 +78,13 @@ func _correr() -> void:
 	en.sumar_carga(e)
 	en.sumar_carga(e)
 	_ver(e.cargas == 2, "suma de una en una")
-	e.apply_status(StatusEffects.Id.ATURDIDO)
+	_aturdir(e)
 	_ver(e.cargas == 1, "aturdirla le quita una")
 	e.quitar_estado(StatusEffects.Id.ATURDIDO)
 	e.apply_status(StatusEffects.Id.MOJADO)
 	_ver(e.cargas == 0, "y el agua, a la de fuego, otra")
 	e.quitar_estado(StatusEffects.Id.MOJADO)
-	e.apply_status(StatusEffects.Id.ATURDIDO)
+	_aturdir(e)
 	_ver(e.cargas == 0, "sin cargas no baja de cero")
 	e.quitar_estado(StatusEffects.Id.ATURDIDO)
 
@@ -92,7 +92,7 @@ func _correr() -> void:
 	e.take_damage(20.0)
 	var hp0: float = e.current_hp
 	var cargas0: int = e.cargas
-	e.apply_status(StatusEffects.Id.ATURDIDO)
+	_aturdir(e)
 	en.absorber_elemento(e, Elementos.Elemento.FUEGO, 0.2)
 	_ver(e.cargas == cargas0 + 1, "le dan con fuego: una carga mas")
 	_ver(is_equal_approx(e.current_hp, minf(e.max_hp, hp0 + 0.2 / 0.01 * 0.25)), "y se cura la cuarta parte de lo que habria hecho (%.1f de %.1f)" % [e.current_hp, hp0])
@@ -220,3 +220,8 @@ func _correr() -> void:
 func _fin() -> void:
 	print("FIN: %s" % ("TODO BIEN" if _mal == 0 else "%d MAL" % _mal))
 	get_tree().quit(1 if _mal > 0 else 0)
+
+
+# (02/12, las barras de control) UN ATURDIDO QUE ENTRA: llena justo su barra (a un mutante uno solo ya no se la llena).
+func _aturdir(c: Combatant) -> void:
+	c.sumar_cargas_control(StatusEffects.Id.ATURDIDO, c.umbral_control(StatusEffects.Id.ATURDIDO) - c.cargas_control(StatusEffects.Id.ATURDIDO))

@@ -39,6 +39,11 @@ func _ver(ok: bool, que: String) -> void:
 		_mal += 1
 
 
+# (01/12, las barras de control) UN ATURDIDO QUE ENTRA: llena justo su barra (el bicefalo es mutante: pide 5).
+func _aturdir(c: Combatant) -> void:
+	c.sumar_cargas_control(StatusEffects.Id.ATURDIDO, c.umbral_control(StatusEffects.Id.ATURDIDO) - c.cargas_control(StatusEffects.Id.ATURDIDO))
+
+
 func _nombres(c: Combatant) -> Array:
 	return c.habilidades.map(func(a): return a.nombre)
 
@@ -77,21 +82,21 @@ func _correr() -> void:
 
 	print("4) DOS MENTES, sin pelea")
 	bi.statuses.clear()
-	bi.apply_status(StatusEffects.Id.ATURDIDO)
+	_aturdir(bi)
 	_ver(not bi.aturdido() and bi.has_status(StatusEffects.Id.UNA_CABEZA) and bool(bi.cabezas_dormidas[1]) and not bool(bi.cabezas_dormidas[0]),
 		"el primero duerme solo una cabeza (la libre), y sigue jugando")
-	_ver(is_equal_approx(bi.decaimiento_control(StatusEffects.Id.ATURDIDO), 1.0), "la otra cabeza lleva su contador: el segundo no cuesta mas")
-	bi.apply_status(StatusEffects.Id.ATURDIDO)
+	_ver(bi.cargas_control(StatusEffects.Id.ATURDIDO) == 0, "(01/12) la barra llena se ha gastado en esa cabeza")
+	_aturdir(bi)
 	_ver(bi.aturdido() and not bi.has_status(StatusEffects.Id.UNA_CABEZA), "el segundo: aturdido de verdad")
 	var ev: Dictionary = bi.tick_statuses()
 	_ver(ev.stunned and not bool(bi.cabezas_dormidas[0]) and not bool(bi.cabezas_dormidas[1]), "pierde el turno y se despiertan")
-	_ver(is_equal_approx(bi.decaimiento_control(StatusEffects.Id.ATURDIDO), 0.5), "cada cabeza recuerda el suyo: ahora cuesta el doble")
+	_ver(bi.umbral_control(StatusEffects.Id.ATURDIDO) > 5, "(01/12) y su barra pide mas tras caer (%d)" % bi.umbral_control(StatusEffects.Id.ATURDIDO))
 	var ar: Combatant = ed.crear_combatant(0.5, true, false, &"bicefalo")
 	ar.aturdir_en_area = true
-	ar.apply_status(StatusEffects.Id.ATURDIDO)
+	_aturdir(ar)
 	_ver(ar.aturdido() and not ar.aturdir_en_area, "uno de AREA pilla a las dos cabezas: aturdido a la primera")
 	var so: Combatant = ed.crear_combatant(0.5, true, false, &"bicefalo")
-	so.apply_status(StatusEffects.Id.ATURDIDO)
+	_aturdir(so)
 	so.tick_statuses()
 	_ver(so.una_cabeza_este_turno() and not so.has_status(StatusEffects.Id.UNA_CABEZA), "una cabeza dormida: este turno le falta, y luego se despierta")
 	so.tick_statuses()
@@ -107,15 +112,15 @@ func _correr() -> void:
 	_ver(Runas.efecto_txt(set_c).contains("4"), "su texto lleva el numero de la ficha")
 	var yo_set: Combatant = ed.crear_combatant(0.5, false)
 	yo_set.runa_mentes_turnos = 4
-	yo_set.apply_status(StatusEffects.Id.ATURDIDO)
+	_aturdir(yo_set)
 	_ver(not yo_set.aturdido() and yo_set.runa_mentes_espera == 4, "el primero no te para")
 	_ver(yo_set.aviso_mentes == 1, "y se avisa en pantalla")
-	yo_set.apply_status(StatusEffects.Id.ATURDIDO)
+	_aturdir(yo_set)
 	_ver(yo_set.aturdido(), "el segundo, si: esta recargando")
 	yo_set.statuses.clear()
 	for _i in 4:
 		yo_set.tick_statuses()
-	yo_set.apply_status(StatusEffects.Id.ATURDIDO)
+	_aturdir(yo_set)
 	_ver(not yo_set.aturdido(), "a los 4 turnos, otra vez")
 
 	await _pelea()
@@ -171,13 +176,13 @@ func _pelea() -> void:
 	_poner(tm, nu, ps + Vector2(0, 300))
 	_ver(tm.empezar_enrosque(bi, yo), "se enrosca")
 	_ver(tm.presas_de(bi) == [yo] and tm.enrosque_de(bi) == yo and yo.enroscado() and bi.enroscado(), "una presa, y los dos Enroscados")
-	bi.apply_status(StatusEffects.Id.ATURDIDO)
+	_aturdir(bi)
 	tm._tick_enroscados()
 	_ver(tm.enrosque_de(bi) == yo, "aturdir la cabeza LIBRE no suelta a la presa")
 	_ver(bi.aviso_mentes == 2, "se avisa: una cabeza")
 	tm._tick_avisos_mentes()
 	_ver(bi.aviso_mentes == 0, "y el aviso se recoge")
-	bi.apply_status(StatusEffects.Id.ATURDIDO)
+	_aturdir(bi)
 	tm._tick_enroscados()
 	_ver(tm.enrosque_de(bi) == null and not yo.enroscado() and not bi.enroscado(), "aturdir tambien la que aprieta, si")
 	bi.statuses.clear()
@@ -219,7 +224,7 @@ func _pelea() -> void:
 		_poner(tm, otro, ps + Vector2(-25, 0))
 		_ver(tm.empezar_enrosque(nu, yo), "se enrosca")
 		_ver(tm.presas_de(nu).size() == 2 and otro.enroscado() and yo.enroscado(), "atrapa a los dos que estan pegados")
-		nu.apply_status(StatusEffects.Id.ATURDIDO)
+		_aturdir(nu)
 		tm._tick_enroscados()
 		_ver(tm.presas_de(nu) == [yo] and not otro.enroscado() and nu.enroscado(), "aturdir una cabeza suelta solo a SU presa")
 		nu.statuses.clear()

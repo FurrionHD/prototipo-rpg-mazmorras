@@ -208,7 +208,24 @@ var prov_peso: float = 0.0
 var prov_castigados: Dictionary = {}
 
 func plantado_por_muro() -> bool:
-	return muro_inamovible and proteger_turnos > 0
+	if muro_inamovible and proteger_turnos > 0:
+		return true
+	# (01/12) EL MURO NO CEDE (Muro de aliados, la maza): los protegidos tampoco se mueven ni se retrasan.
+	var bal = get_status(StatusEffects.Id.BALUARTE)
+	return bal != null and bool(bal.extra("muro_no_cede", false))
+
+
+# (01/12) GRITO DE GUERRA (Grito de aliento): con su Fortaleza, sus golpes aturden este tanto mas (probabilidad base).
+func aturdir_de_estados() -> float:
+	var f = get_status(StatusEffects.Id.FORTALEZA)
+	return float(f.extra("grito_guerra", 0.0)) if f != null else 0.0
+
+
+# (01/12) REBOTAR EL GOLPE (Aplastamiento): cubierto tras usarla, al que te pega y se lo paras, este % menos de barra.
+var rebota_cubierto: float = 0.0
+# (01/12) AQUI ESTOY YO (Grito de aliento): te eligen x aggro_extra durante aggro_extra_turnos turnos tuyos.
+var aggro_extra: float = 0.0
+var aggro_extra_turnos: int = 0
 
 # (30/11) PLANTADO EN CARNE (Guardia de carne): ni empujones ni retrasos.
 func carne_plantado() -> bool:
@@ -219,6 +236,10 @@ func carne_plantado() -> bool:
 # gasta (la carga de anular, una de coraza). 'defendiendo' = el golpe se resuelve con tu guardia arriba.
 func fac_capas_golpe(defendiendo: bool) -> float:
 	var f: float = 1.0 - clampf(fac_capa_lado, 0.0, 1.0)
+	# (01/12) CAPA DEL MURO (Muro de aliados): los protegidos, su capa mientras dure el Baluarte.
+	var bal = get_status(StatusEffects.Id.BALUARTE)
+	if bal != null and float(bal.extra("muro_capa", 0.0)) > 0.0:
+		f *= 1.0 - clampf(float(bal.extra("muro_capa", 0.0)), 0.0, 1.0)
 	# (30/11) AL ABRIGO (Cobertura): las cargas; cada golpe gasta una con su capa (Carga que anima, Ultima carga)
 	var ab_g = get_status(StatusEffects.Id.AL_ABRIGO)
 	if ab_g != null and int(ab_g.extra("abrigo_cargas", 0)) > 0:
@@ -257,6 +278,7 @@ func fac_al_empezar_turno() -> void:
 		crit_siguiente_vivo = true
 	guardia_recupera = 0.0
 	guardia_recupera_quedan = 0
+	rebota_cubierto = 0.0
 	fac_coraza_cargas = 0
 	fac_anula_lista = false
 	fac_resist_def = 0.0
@@ -1133,6 +1155,11 @@ func es_inmune(id: int) -> bool:
 	# Las arañas mutantes: la Tejedora no se quema (y la Tormentosa, de rayo, ya lo tiene por su elemento).
 	if carga_elemento == Elementos.Elemento.FUEGO and id == StatusEffects.Id.QUEMADURA:
 		return true
+	# (01/12) SIN MIEDO (Grito de aliento): con su Fortaleza, el Miedo no le entra.
+	if id == StatusEffects.Id.MIEDO:
+		var fz = get_status(StatusEffects.Id.FORTALEZA)
+		if fz != null and bool(fz.extra("grito_sin_miedo", false)):
+			return true
 	for e in statuses:
 		if e.inmuniza_a(id):
 			return true
@@ -2067,6 +2094,9 @@ func apply_status(id: int, turns: int = -1, magnitude: float = -1.0,
 		stacks_add: int = 1, refresh_all: bool = false, stack_cap: int = -1,
 		mult_override: float = 0.0, escala: float = 1.0, usos: int = -1, nivel_veneno: int = 0) -> void:
 	var d: Dictionary = StatusEffects.def(id)
+	ultimo_control_cargas = false
+	var lleno: bool = _ctrl_lleno   # (la marca vale solo para ESTA llamada, salga por donde salga)
+	_ctrl_lleno = false
 	if d.is_empty():
 		return
 	# INMUNIDAD a estados (choke point unico): por AFINIDAD (el de fuego no se quema, el
@@ -2085,7 +2115,13 @@ func apply_status(id: int, turns: int = -1, magnitude: float = -1.0,
 		print("[runas] %s: el escudo de agua para el %s" % [nombre, String(d.get("nombre", "?"))])
 		runa_agua_paradas += 1
 		return
-	# EL SET DOS MENTES: lo aguanta tu otra cabeza. No gasta escalon: no te ha llegado a parar.
+	# (01/12) LAS BARRAS DE CONTROL: un control que prende no entra directo, mete CARGAS_POR_CONTROL cargas en su barra;
+	# entra solo cuando la llena. Va aqui, en el choke point, y no en cada tirada: fallar no mete nada.
+	if StatusEffects.es_control(id) and not lleno:
+		if not _ctrl_sumar(id, CARGAS_POR_CONTROL):
+			ultimo_control_cargas = true
+			return
+	# EL SET DOS MENTES: lo aguanta tu otra cabeza (cuando el aturdido ya iba a entrar: la barra llena se gasta igual).
 	if id == StatusEffects.Id.ATURDIDO and runa_mentes_turnos > 0 and runa_mentes_espera <= 0:
 		runa_mentes_espera = runa_mentes_turnos
 		aviso_mentes = 1
@@ -2094,11 +2130,8 @@ func apply_status(id: int, turns: int = -1, magnitude: float = -1.0,
 	# DOS MENTES (el ciempies): este aturdimiento se queda en una cabeza; solo con las dos dormidas pasa a ser de verdad.
 	if id == StatusEffects.Id.ATURDIDO and dos_mentes and not _dormir_cabezas():
 		return
-	# UN CONTROL QUE PRENDE gasta escalon del decaimiento (el siguiente costara el doble). Va aqui,
-	# en el choke point, y no en cada tirada: fallar NO gasta escalon -- si lo gastara, resistir un
-	# aturdimiento te haria mas resistente al siguiente sin haberte costado nada.
-	if StatusEffects.es_control(id) and not (dos_mentes and id == StatusEffects.Id.ATURDIDO):
-		anotar_control()
+	if id == StatusEffects.Id.DERRIBADO:
+		derribo_pendiente = true
 	# LAS CARGAS: un control que prende le quita una, y el agua a la de fuego.
 	if StatusEffects.es_control(id) or (id == StatusEffects.Id.MOJADO and carga_elemento == Elementos.Elemento.FUEGO):
 		frenar_carga()
@@ -2255,6 +2288,9 @@ func _al_quitar_status(inst) -> void:
 		filas_pendiente = true
 	if id_est == StatusEffects.Id.CONGELADO:
 		_deshielo_pendiente = true   # se pone en _tras_quitar, cuando la lista ya esta escrita (si no, se la comeria)
+	# (01/12, Golpe demoledor) CONMOCION: al pasarsele el aturdido, sigue Lento (tambien en _tras_quitar).
+	if id_est == StatusEffects.Id.ATURDIDO and int(inst.extra("conmocion", 0)) > 0:
+		_conmocion_pendiente = maxi(_conmocion_pendiente, int(inst.extra("conmocion", 0)))
 	if not _hp_escalado_por.has(id_est):
 		return
 	var m: float = float(_hp_escalado_por[id_est])
@@ -2310,7 +2346,15 @@ func _quitar_status(id: int) -> int:
 # dos turnos sin poder volver a congelarte. Para ti y para los enemigos.
 var _deshielo_pendiente: bool = false
 
+var _conmocion_pendiente: int = 0
+
 func _tras_quitar() -> void:
+	if _conmocion_pendiente > 0:
+		var t_c: int = _conmocion_pendiente
+		_conmocion_pendiente = 0
+		if is_alive():
+			apply_status(StatusEffects.Id.LENTO, t_c)
+			print("[estado] %s: la conmocion le deja Lento %d turno(s)" % [nombre, t_c])
 	if not _deshielo_pendiente:
 		return
 	_deshielo_pendiente = false
@@ -2395,7 +2439,8 @@ func tick_statuses() -> Dictionary:
 		# Buff/debuff de stat = ni DoT, ni cura, ni maná, ni stun (se salta el primer decremento).
 		# La Paralisis tampoco: sus turnos son fijos, cuenta desde el primero.
 		var p_paraliza: float = float(e.d.get("paralisis", 0.0))
-		var es_stat: bool = dmg <= 0.0 and cura <= 0.0 and mana <= 0.0 and not e.is_stun() and p_paraliza <= 0.0
+		# (01/12) el Derribado ("derriba") tampoco se salta el primero: se levanta al llegarle el turno, como el aturdido
+		var es_stat: bool = dmg <= 0.0 and cura <= 0.0 and mana <= 0.0 and not e.is_stun() and p_paraliza <= 0.0 			and not bool(e.d.get("derriba", false))
 		if arde.has(e.id()) and arde[e.id()] != e:
 			dmg = 0.0   # una brasa floja: no arde mientras haya una mas fuerte, pero se gasta igual
 		if e.is_stun():
@@ -2870,39 +2915,110 @@ func _eficacia_flat() -> float:
 
 
 # ============================================================
-#  DECAIMIENTO DE CONTROL
+#  LAS BARRAS DE CONTROL (01/12, idea del jefe; sustituyen a la escalera 100/50/25/0)
 # ============================================================
-# Cada control que PRENDE sobre este combatiente hace el siguiente mas caro: 100% / 50% / 25% y al
-# cuarto INMUNE. Se reinicia cuando pasan CONTROL_RESET turnos sin que le prenda ninguno.
-#
-# Existe porque sin esto un martillo con buena tirada convertia cualquier jefe en un muñeco: al Rey
-# Slime le metias dos aturdimientos y no llegaba a castear NI la invocacion ni la ola de babas, o
-# sea que su kit entero desaparecia. Con esto interrumpirle sigue siendo rentable —le come el
-# cooldown— pero no se puede encadenar hasta el final.
-#
-# Vale para los DOS lados: a ti tambien te protege de que un grupo de bichos te deje sin jugar.
-const CONTROL_ESCALERA := [1.0, 0.5, 0.25, 0.0]
-const CONTROL_RESET := 4   # turnos sin que prenda ninguno para volver a empezar
+# Ningun control (los de StatusEffects.CONTROL) entra directo: cada uno tiene SU barra. Un control que prende mete
+# CARGAS_POR_CONTROL cargas; los nodos de Mareo meten cargas sueltas (sumar_cargas_control). Cuando la barra se llena,
+# entra el estado de verdad, la barra se vacia y la siguiente vez pide un CONTROL_SUBE mas (redondeando hacia arriba:
+# 3 -> 4 -> 5 -> 6 -> 8). Lo que pide de base depende de quien es (UMBRAL_CONTROL: normal / mutante 1 / mutante 2 / jefe).
+# - Las cargas bajan 1 en cada turno suyo en el que no ha recibido ninguna.
+# - Si pasan CONTROL_RESET turnos suyos sin caer, la barra vuelve un escalon atras.
+# Por que: contra un jefe aturdir era suerte (o entraba o no, y la escalera lo cerraba); asi cada intento suma, hay que
+# juntarlos para tumbarlo y elegir cuando gastarlo para cortarle la habilidad gorda. Vale para los DOS lados: a los tuyos
+# tambien les protege de que los dejen sin jugar.
+const CARGAS_POR_CONTROL := 3
+const UMBRAL_CONTROL := {
+	StatusEffects.Id.ATURDIDO: [3, 5, 7, 9],
+	StatusEffects.Id.MIEDO: [3, 4, 5, 6],
+	StatusEffects.Id.PARALISIS: [3, 4, 5, 6],
+	StatusEffects.Id.DERRIBADO: [3, 4, 5, 6],
+}
+const CONTROL_SUBE := 1.25
+const CONTROL_RESET := 4   # turnos suyos sin caer para que su barra vuelva un escalon atras
 
-var _control_n: int = 0        # cuantos controles seguidos han prendido
-var _control_frio: int = 0     # turnos que lleva sin que le prenda ninguno
+var ctrl_cargas: Dictionary = {}     # id -> cargas que lleva en su barra
+var _ctrl_caidas: Dictionary = {}    # id -> veces que ha caido (cada una, la barra pide un 25 % mas)
+var _ctrl_frio: Dictionary = {}      # id -> turnos suyos sin caer
+var _ctrl_recibio: Dictionary = {}   # id -> true si este turno suyo ha recibido alguna carga
+var _ctrl_lleno: bool = false        # la barra ya se ha llenado: el apply_status que viene entra de verdad
+var ultimo_control_cargas: bool = false   # el ultimo apply_status solo metio cargas (el control no ha entrado)
+var derribo_pendiente: bool = false  # (01/12) le acaban de derribar: el combate le quita media barra (_cortar_por_control)
+var ctrl_umbral_red: Dictionary = {}  # EN EL ESPEJO: lo que pide cada barra, como llega de la sala (no sabe sus caidas)
 
 
-# El descuento que le toca al PROXIMO control. 0 = inmune ahora mismo.
-func decaimiento_control(id: int) -> float:
-	if not StatusEffects.es_control(id):
-		return 1.0
-	# (DOS MENTES: el aturdir mira el escalon de la cabeza a la que le tocaria.)
-	if dos_mentes and id == StatusEffects.Id.ATURDIDO:
-		return CONTROL_ESCALERA[mini(int(_cabeza_control[_cabeza_siguiente()]), CONTROL_ESCALERA.size() - 1)]
-	return CONTROL_ESCALERA[mini(_control_n, CONTROL_ESCALERA.size() - 1)]
+# 0 normal (y los tuyos), 1 mutante, 2 mutante de grado 2, 3 jefe.
+func rango_control() -> int:
+	if es_jefe:
+		return 3
+	if mutante:
+		return 2 if grado_mut >= 2 else 1
+	return 0
 
 
-# Lo llama apply_status cuando un control PRENDE de verdad (no cuando se intenta): fallar no gasta
-# escalon, o resistir un aturdimiento te haria mas resistente al siguiente sin motivo.
-func anotar_control() -> void:
-	_control_n = mini(_control_n + 1, CONTROL_ESCALERA.size() - 1)
-	_control_frio = 0
+# Las cargas que pide AHORA la barra de 'id' para que entre.
+func umbral_control(id: int) -> int:
+	if ctrl_umbral_red.has(id):
+		return int(ctrl_umbral_red[id])
+	var tabla: Array = UMBRAL_CONTROL.get(id, [3, 3, 3, 3])
+	var base: float = float(tabla[rango_control()])
+	return ceili(base * pow(CONTROL_SUBE, int(_ctrl_caidas.get(id, 0))) - 0.001)
+
+
+func cargas_control(id: int) -> int:
+	return int(ctrl_cargas.get(id, 0))
+
+
+# Como se llama su barra en los textos: la del Aturdido es el MAREO (asi la llama el jefe); las demas, como su estado.
+static func nombre_barra(id: int) -> String:
+	return "Mareo" if id == StatusEffects.Id.ATURDIDO else String(StatusEffects.def(id).get("nombre", "?"))
+
+
+# Para el registro: "Mareo 3/5".
+func texto_barra(id: int) -> String:
+	return "%s %d/%d" % [nombre_barra(id), cargas_control(id), umbral_control(id)]
+
+
+# Mete 'n' cargas en la barra de 'id' SIN tirar (los nodos de Mareo: el golpe que no aturde, el escudazo que marea...). Si
+# la llena, entra el estado (con su duracion de siempre). Devuelve true si ha entrado.
+func sumar_cargas_control(id: int, n: int) -> bool:
+	if n <= 0 or not StatusEffects.es_control(id) or es_inmune(id) or not is_alive():
+		return false
+	if not _ctrl_sumar(id, n):
+		return false
+	_ctrl_lleno = true
+	apply_status(id)
+	_ctrl_lleno = false
+	return has_status(id)
+
+
+# Suma a la barra; true si la ha llenado (y entonces la vacia y apunta la caida).
+func _ctrl_sumar(id: int, n: int) -> bool:
+	ctrl_cargas[id] = cargas_control(id) + n
+	_ctrl_recibio[id] = true
+	var pide: int = umbral_control(id)
+	if cargas_control(id) < pide:
+		print("[control] %s: +%d de %s (%d / %d)" % [nombre, n, String(StatusEffects.def(id).get("nombre", "?")),
+			cargas_control(id), pide])
+		return false
+	ctrl_cargas[id] = 0
+	_ctrl_caidas[id] = int(_ctrl_caidas.get(id, 0)) + 1
+	_ctrl_frio[id] = 0
+	print("[control] %s: se llena la barra de %s (%d): ENTRA; la siguiente pide %d" % [nombre,
+		String(StatusEffects.def(id).get("nombre", "?")), pide, umbral_control(id)])
+	return true
+
+
+# Empezar de cero (otra pelea, o una prueba que quiere un bicho limpio).
+func reiniciar_control() -> void:
+	ctrl_cargas.clear()
+	_ctrl_caidas.clear()
+	_ctrl_frio.clear()
+	_ctrl_recibio.clear()
+
+
+# (Ya no hay descuento en la tirada: lo frena la barra. Se queda para quien lo pregunte.)
+func decaimiento_control(_id: int) -> float:
+	return 1.0
 
 
 # LA CABEZA A LA QUE LE TOCA EL PROXIMO: primero la que queda libre (la B), luego la que enrosca.
@@ -2921,7 +3037,7 @@ func _dormir_cabezas() -> bool:
 		if bool(cabezas_dormidas[c]):
 			break
 		cabezas_dormidas[c] = true
-		_cabeza_control[c] = mini(int(_cabeza_control[c]) + 1, CONTROL_ESCALERA.size() - 1)
+		_cabeza_control[c] = int(_cabeza_control[c]) + 1
 		_cabeza_frio[c] = 0
 	if bool(cabezas_dormidas[0]) and bool(cabezas_dormidas[1]):
 		quitar_estado(StatusEffects.Id.UNA_CABEZA)
@@ -2945,12 +3061,18 @@ func enfriar_control() -> void:
 			if int(_cabeza_frio[k]) >= CONTROL_RESET:
 				_cabeza_control[k] = 0
 				_cabeza_frio[k] = 0
-	if _control_n <= 0:
-		return
-	_control_frio += 1
-	if _control_frio >= CONTROL_RESET:
-		_control_n = 0
-		_control_frio = 0
+	# (01/12) LAS BARRAS: sin recibir este turno, pierden una carga; y cada CONTROL_RESET turnos sin caer, un escalon atras.
+	for id in ctrl_cargas.keys():
+		if int(ctrl_cargas[id]) > 0 and not bool(_ctrl_recibio.get(id, false)):
+			ctrl_cargas[id] = int(ctrl_cargas[id]) - 1
+	_ctrl_recibio.clear()
+	for id in _ctrl_caidas.keys():
+		if int(_ctrl_caidas[id]) <= 0:
+			continue
+		_ctrl_frio[id] = int(_ctrl_frio.get(id, 0)) + 1
+		if int(_ctrl_frio[id]) >= CONTROL_RESET:
+			_ctrl_caidas[id] = int(_ctrl_caidas[id]) - 1
+			_ctrl_frio[id] = 0
 
 func status_resist_flat() -> float:
 	var s: float = 0.0
@@ -3064,7 +3186,8 @@ func limpiar_debuffs(cuantos: int = 99) -> Array:
 		return []
 	var ids: Array = []
 	for e in statuses:
-		if bool(e.d.get("debuff", false)) and not ids.has(e.id()):
+		# (01/12) lo que no se cura (la Cojera: lo que rompe el Rompepiernas, roto se queda)
+		if bool(e.d.get("debuff", false)) and not bool(e.d.get("no_se_limpia", false)) and not ids.has(e.id()):
 			ids.append(e.id())
 	ids.shuffle()
 	var out: Array = []
