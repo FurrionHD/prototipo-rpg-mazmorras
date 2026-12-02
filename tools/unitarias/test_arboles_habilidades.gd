@@ -824,7 +824,7 @@ func test_espada_corta_numeros() -> void:
 	var af: AbilityData = _de(Q, ["tajo_a_fondo"])
 	igual(af.forma_apertura, 60.0, "Tajo a fondo: cono de 60 grados")
 	igual(af.forma_radio, 99.0, "y 30 px mas largo")
-	cerca(af.dano_mult, 2.0 * 1.1 * 1.2, 0.0001, "x1,1 y el +20 % del nivel")
+	cerca(af.dano_mult, 2.0 * 1.1 * 1.15, 0.0001, "x1,1 y el +15 % del nivel (02/12: presupuesto 0,375 = 15 de 40)")
 	igual(roundi(af.coste_energia), 67, "48 -> 67 de energia")
 	cerca(_de(Q, ["barrido_ancho", "exponer_mas"]).mult_de_efecto(af.efectos[0]), 0.70, 0.0001, "Exponer mas: Vulnerable al 70 %")
 	cerca(_de(Q, ["barrido_ancho", "abrir_a_todos"]).efectos_prob_mult, 2.0, 0.0001, "Abrir a todos: x2")
