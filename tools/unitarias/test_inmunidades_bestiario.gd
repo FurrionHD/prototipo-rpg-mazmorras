@@ -4,6 +4,9 @@ extends "res://tools/unitarias/caso.gd"
 #   B. SIN SANGRE -> no sangran (slimes, miconidos, trent, capullo).
 #   C. SIN MENTE -> sin Miedo (slimes, golem, gargola, coloso, capullo).
 #   D. CORAZA DE METAL -> aguantan el Sangrado (+0,5) y les entra la Corrosion (-0,5): escarabajo, bestia acorazada, rata acorazada.
+#   E. LOS QUE VUELAN -> sin Enraizado (polillas, chillones y su cria, mosquito, Ojo de la tormenta).
+#   F. LOS DE RAYO SIN SER DE RAYO -> sin Electrizado (Masa galvanica, Ojo de la tormenta).
+# NO (el jefe): el Slime de mil ojos sigue sin poder cegarse (tiene tantos que no se puede) y los de sangre (Coagulo) sangran.
 # Y lo heredan sus mutantes (el Rey tirano, la Masa galvanica, el Slime de obsidiana...).
 
 const S := StatusEffects.Id
@@ -42,3 +45,14 @@ func test_coraza_de_metal() -> void:
 		cierto(not c.es_inmune(S.SANGRADO), "%s: el Sangrado le entra (aguantandolo)" % c.nombre)
 		cerca(float(c.resist_estado.get(S.SANGRADO, 0.0)), 0.5, 0.001, "%s: Sangrado +0,5" % c.nombre)
 		cerca(float(c.resist_estado.get(S.CORROSION, 0.0)), -0.5, 0.001, "%s: Corrosion -0,5" % c.nombre)
+
+
+func test_vuelan_y_rayo() -> void:
+	for c in [_c(E % "polilla"), _c(E % "chillon", &"apagaluces"), _c(I % "chillon_cria"), _c(I % "bicho_mosquito"),
+			_c(E % "aberracion", &"tormenta")]:
+		cierto(c.es_inmune(S.ENRAIZADO), "%s: vuela, no se enraiza" % c.nombre)
+	cierto(not _c(E % "rata").es_inmune(S.ENRAIZADO), "la rata si se enraiza")
+	for c in [_c(E % "aberracion", &"galvanica"), _c(E % "aberracion", &"tormenta")]:
+		cierto(c.es_inmune(S.RAYO), "%s: no se electriza" % c.nombre)
+	cierto(_c(E % "slime_profundo", &"arrecife").es_inmune(S.MOJADO), "el de agua no se moja (por su elemento)")
+	cierto(not _c(E % "chupasimas", &"coagulo").es_inmune(S.SANGRADO), "el Coagulo sangra (el jefe: es casi todo sangre)")

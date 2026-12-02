@@ -14,7 +14,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	var negativos: Array = []
 	for id in StatusEffects.all_ids():
-		if bool(StatusEffects.def(int(id)).get("debuff", false)):
+		if bool(StatusEffects.def(int(id)).get("debuff", false)) or int(id) == StatusEffects.Id.MOJADO:   # (el Mojado no es "debuff" pero se repasa)
 			negativos.append(int(id))
 	negativos.sort()
 	print("BESTIARIO;archivo;variante;nombre;elemento;fisico;fuego;agua;rayo;luz;oscuridad;viento;hielo;inmune;ajustes;aguante_control;resist_estados;eficacia;vuela;derribable")
