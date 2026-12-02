@@ -18,9 +18,13 @@ NOMBRE_A_CLAVE = {"Estocada penetrante": "estocada_penetrante", "Fintas": "finta
                   # (30/11) la espada larga
                   "Tajo pesado": "tajo_pesado", "Tajo desarmante": "tajo_desarmante", "Estocada marcial": "estocada_marcial",
                   "Guardia rota": "guardia_rota", "Media espada": "media_espada", "Corte en cruz": "corte_en_cruz",
+                  # (02/12) la daga (para la tanda con todas las armas)
+                  "Ráfaga": "rafaga", "Puñalada certera": "punalada", "Filo emponzoñado": "filo_emponzonado",
+                  "Desaparecer": "desaparecer", "Oportunista": "oportunista",
                   # (02/12) la maza
                   "Golpe demoledor": "golpe_demoledor", "Rompepiernas": "rompepiernas", "Aplastamiento": "aplastamiento",
-                  "Culatazo": "culatazo", "Grito de aliento": "grito_de_aliento", "Muro de aliados": "muro_de_aliados"}
+                  "Culatazo": "culatazo", "Grito de aliento": "grito_de_aliento", "Muro de aliados": "muro_de_aliados",
+                  "Embestida": "embestida"}
 d = defaultdict(list)
 for r in csv.DictReader(open(ruta, encoding="utf-8"), delimiter=";"):
     if r.get("rol") != "guerrero":
@@ -32,6 +36,9 @@ for r in csv.DictReader(open(ruta, encoding="utf-8"), delimiter=";"):
         if not usadas:
             continue
         hab = NOMBRE_A_CLAVE.get(usadas[0], "")
+        # (02/12) los tres Golpes de escudo se llaman igual: el de su escudo
+        if usadas[0] == "Golpe de escudo" and "+escudo_" in arma:
+            hab = "golpe_" + arma.split("+")[1].split("#")[0]
         if not hab:
             continue
     else:

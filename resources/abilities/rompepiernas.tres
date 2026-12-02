@@ -19,7 +19,7 @@ excluye = Array[StringName]([&"barrido_ancho"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"efectos_prob_de": ["add", {3: 0.55}], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"efectos_prob_de": ["add", {3: 0.55}], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_rom_barrido_ancho"]
 script = ExtResource("nodo_mejora")
@@ -43,7 +43,7 @@ excluye = Array[StringName]([&"paso_torpe"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"enraiza_si_ya_lento": ["set", 1.0], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"enraiza_si_ya_lento": ["set", 1.0], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_rom_paso_torpe"]
 script = ExtResource("nodo_mejora")
@@ -55,7 +55,7 @@ excluye = Array[StringName]([&"rodilla_rota"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"retrasa_si_lento": ["set", 0.1], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"retrasa_si_lento": ["set", 0.1], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_rom_pierna_floja"]
 script = ExtResource("nodo_mejora")
@@ -79,7 +79,7 @@ excluye = Array[StringName]([&"pierna_floja"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"tiron": ["set", -15.0], "potencia": ["presupuesto", 0.75], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"tiron": ["set", -15.0], "potencia": ["presupuesto", 0.875], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_rom_recarga_corta_a"]
 script = ExtResource("nodo_mejora")
@@ -103,7 +103,7 @@ excluye = Array[StringName]([&"recarga_corta_a"])
 nivel_min = 4
 dominio = 900
 oro = 160000
-cambios = {"potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 0.125]}
+cambios = {"potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 0.125]}
 
 [sub_resource type="Resource" id="NM_rom_mazazo_barato_b"]
 script = ExtResource("nodo_mejora")
@@ -115,7 +115,7 @@ excluye = Array[StringName]([&"recarga_corta_b"])
 nivel_min = 4
 dominio = 900
 oro = 160000
-cambios = {"potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 0.125]}
+cambios = {"potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 0.125]}
 
 [sub_resource type="Resource" id="NM_rom_recarga_corta_b"]
 script = ExtResource("nodo_mejora")
@@ -151,7 +151,7 @@ excluye = Array[StringName]([&"derribado"])
 nivel_min = 5
 dominio = 1200
 oro = 640000
-cambios = {"cojera": ["set", true], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"cojera": ["set", true], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_rom_linea_6"]
 script = ExtResource("nodo_mejora")

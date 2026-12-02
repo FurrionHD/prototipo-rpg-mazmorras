@@ -1109,7 +1109,8 @@ var imbue_aviva: bool = false
 const VENENO_VIVO_MULT := 0.5
 # (30/11, tanda veneno_tramos3: reventaba 22-29 veces por pelea) TOXINA QUE REVIENTA: en la VICTIMA, los turnos suyos que
 # faltan para poder reventar otra vez.
-const TOXINA_ESPERA := 3
+const TOXINA_ESPERA := 4   # (02/12, el jefe) antes 3: adelantaba el veneno y volvia a llenarlo enseguida (x3-9 la Puñalada)
+const TOXINA_FRACCION := 0.5   # (02/12) adelanta LA MITAD de lo que le quedaba (antes todo)
 var toxina_espera: int = 0
 # (30/11) AVIVAR (daga): los turnos que lleva este (los cuenta tick_statuses) y, en la VICTIMA, en que turno de cada autor
 # la avivaron ya (una vez por turno tuyo a cada enemigo: la Rafaga que pilla a cuatro aviva a los cuatro, ninguno dos veces).
@@ -1404,10 +1405,16 @@ func roll_imbue(target: Combatant) -> String:
 	var mag_i: float = StatusEffects.magnitud_de(imbue_estado, atk(), atk(), target, motion_value)
 	if imbue_estado == StatusEffects.Id.VENENO and not is_equal_approx(imbue_fuerza, 1.0):
 		mag_i = StatusEffects.VENENO_BASE_DMG * imbue_fuerza
+	# (02/12) DEL BASICO: la dosis = parte de lo que le haria tu basico a ESE enemigo (ver VENENO_FRACCION_BASICO). Va como
+	# magnitud FIJA (nivel en negativo: apply_status no la pasa por la tabla; el nivel solo pone el nombre).
+	var nivel_i: int = imbue_veneno_nivel
+	if imbue_estado == StatusEffects.Id.VENENO and not es_enemigo and imbue_veneno_nivel > 0:
+		mag_i = StatusEffects.VENENO_FRACCION_BASICO * dano_basico_contra(target) * imbue_fuerza
+		nivel_i = -imbue_veneno_nivel
 	for _s in stacks:
 		# duracion/magnitud por defecto del catalogo; el tope, el de la imbuicion
 		target.apply_status(imbue_estado, runa_turnos(imbue_estado, -1), runa_mag(imbue_estado, mag_i, target), 1, false,
-			imbue_tope, 0.0, 1.0, -1, imbue_veneno_nivel)
+			imbue_tope, 0.0, 1.0, -1, nivel_i)
 	# (24/11) PONZOÑA Y SANGRE, ACIDO y TOXINA QUE REVIENTA (arbol del Filo)
 	if imbue_con_sangre > 0.0:
 		target.ponzona_sangre = maxf(target.ponzona_sangre, imbue_con_sangre)
@@ -1418,7 +1425,7 @@ func roll_imbue(target: Combatant) -> String:
 	if imbue_revienta and imbue_estado == StatusEffects.Id.VENENO and target.toxina_espera <= 0 \
 			and target.stacks_de(StatusEffects.Id.VENENO) >= \
 			mini(StatusEffects.VENENO_MAX_STACKS, imbue_tope if imbue_tope > 0 else StatusEffects.VENENO_MAX_STACKS):
-		var rev: float = target.detonar_estado(StatusEffects.Id.VENENO)
+		var rev: float = target.detonar_estado(StatusEffects.Id.VENENO, TOXINA_FRACCION)
 		if rev > 0.0:
 			target.toxina_espera = TOXINA_ESPERA
 			print("[estado] %s: el veneno revienta (%.1f)" % [target.nombre, rev])
@@ -1497,6 +1504,15 @@ func _init(nombre_: String, level_: int, abilities_: Abilities,
 #     y escala con el arma (estilo MH).
 #   - motion_value: reparte el raw por golpe (rapidas < 1, grandes > 1).
 # spd() lleva la velocidad del arma (mas/menos turnos).
+# (02/12) LO QUE LE HARIA TU ATAQUE BASICO a 'objetivo' (sin azar ni critico): tu ataque x el golpe del arma, con su defensa
+# (menos tu penetracion). De aqui sale la dosis del veneno del Filo (StatusEffects.VENENO_FRACCION_BASICO).
+func dano_basico_contra(objetivo) -> float:
+	var defensa: float = 0.0
+	if objetivo != null:
+		defensa = float(objetivo.def_value()) * (1.0 - clampf(penetracion, 0.0, 1.0))
+	return StatsMath.damage(atk() * motion_value, defensa)
+
+
 func atk() -> float:
 	return (base_ataque() + ataque_arma) * StatsMath.ataque_factor(hab("fuerza"), hab("destreza"), escala_des) \
 		* motion_value * status_atk_mult() * mult_bebe_luz_dano()
@@ -2159,7 +2175,10 @@ func apply_status(id: int, turns: int = -1, magnitude: float = -1.0,
 	# fuente (el Filo mejorado, un veneno mas fuerte de su ficha) va en proporcion a la fuerza de siempre (3 = x1).
 	if id == StatusEffects.Id.VENENO:
 		# (24/11) EL TIPO: el que diga quien lo pone (el Filo, por el tier de su arma) o, si no dice, el del nivel de la victima.
-		magnitude = StatusEffects.veneno_base(self, nivel_veneno) * (magnitude / StatusEffects.VENENO_BASE_DMG if magnitude > 0.0 else 1.0)
+		if nivel_veneno < 0 and magnitude > 0.0:
+			nivel_veneno = -nivel_veneno   # (02/12) el Filo: magnitud ya hecha (del basico); el nivel solo pone el nombre
+		else:
+			magnitude = StatusEffects.veneno_base(self, nivel_veneno) * (magnitude / StatusEffects.VENENO_BASE_DMG if magnitude > 0.0 else 1.0)
 		var nom_v: String = StatusEffects.veneno_nombre(self, nivel_veneno)
 		if nom_v != String(d.get("nombre", "")):
 			d = d.duplicate()
@@ -2577,13 +2596,14 @@ func regen_mana_turnos_pendientes() -> int:
 # quita por aqui un estado que toque stats, ahi si habra que refrescar la ficha a mano.
 # (24/11) DETONAR un daño por turno (Desangrar de la Puñalada, Toxina que revienta del Filo): todo lo que le quedaba por
 # hacer (su daño por turno x sus turnos, cada carga), de golpe, y se le quita. Devuelve el daño hecho.
-func detonar_estado(id: int) -> float:
+func detonar_estado(id: int, fraccion: float = 1.0) -> float:
 	if id < 0 or not is_alive():
 		return 0.0
 	var queda: float = 0.0
 	for e in statuses:
 		if e.id() == id:
 			queda += e.dot_damage() * float(maxi(0, e.turns))
+	queda *= fraccion
 	if queda <= 0.0:
 		return 0.0
 	quitar_estado(id)

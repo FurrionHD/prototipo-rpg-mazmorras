@@ -34,7 +34,7 @@ excluye = Array[StringName]([&"hasta_el_fondo"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"penetracion_extra": ["add", 0.25], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"penetracion_extra": ["add", 0.25], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 rama = "libre"
 
 [sub_resource type="Resource" id="NM_est_contra_el_que_se_cubre"]
@@ -73,7 +73,7 @@ excluye = Array[StringName]([&"estocada_larga"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"energia_por_critico": ["set", 0.1], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"energia_por_critico": ["set", 0.1], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
 rama = "libre"
 
 [sub_resource type="Resource" id="NM_est_combo_del_caballero"]
@@ -112,7 +112,7 @@ excluye = Array[StringName]([])
 nivel_min = 5
 dominio = 1200
 oro = 640000
-cambios = {"carga_conjunta": ["set", true], "cooldown": ["add", 1], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"carga_conjunta": ["set", true], "cooldown": ["add", 1], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
 rama = "escudo"
 
 [sub_resource type="Resource" id="NM_est_linea_6"]

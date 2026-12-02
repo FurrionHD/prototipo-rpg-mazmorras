@@ -113,6 +113,12 @@ const VENENO_NOMBRES := ["Veneno", "Ponzoña", "Toxina", "Hiel negra", "Pudrici�
 # media; los demas se pasaban al empezar su tramo (Ponzoña x1,8 la Puñalada ... Pudricion x4,5). El jefe: "no bajar todo igual".
 # Bajados por nivel: x0,8 / x0,7 / x0,55 / x0,45 (antes 70, 500, 4000, 32500).
 const VENENO_A_ENEMIGOS := [5.0, 56.0, 350.0, 2200.0, 14625.0]
+# (02/12, el jefe) EL VENENO DEL FILO SALE DEL BASICO: cada dosis = esta parte de lo que le haria TU ataque basico a ESE enemigo
+# (con su defensa), x la fuerza de su arbol. Asi vale lo mismo lo metas con lo que lo metas, crece piso a piso como todo lo demas
+# (con la tabla fija por nivel una dosis era el 90 % de un basico al empezar el nivel y el 20 % al acabarlo) y 2-3 dosis son el
+# x2 y x4 de algo controlado (la 4ª del Filo suma una: x5). 0,30 (el jefe, tras la tanda veneno_tramos6 con 0,25: el Filo x0,9-1,2 la Puñalada en todos los pisos, "que pegue algo mas"): 1 dosis 30 % de un basico por turno, 2 dosis 60 %, 3 dosis 120 %, 4 dosis 150 %. El nombre (Veneno, Ponzoña...) sigue por el tier del arma.
+# Lo que te meten los enemigos a ti NO cambia (VENENO_A_PERSONAJES).
+const VENENO_FRACCION_BASICO := 0.30
 const VENENO_A_PERSONAJES := [3.0, 10.0, 36.0, 130.0, 470.0]
 
 

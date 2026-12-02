@@ -49,7 +49,7 @@ excluye = Array[StringName]([&"remate_combo"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"crit_extra": ["add", 0.2], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"crit_extra": ["add", 0.2], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_dob_abanico_d"]
 script = ExtResource("nodo_mejora")
@@ -61,7 +61,7 @@ excluye = Array[StringName]([&"brazo_largo_d"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"forma_apertura": ["set", 180.0], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"forma_apertura": ["set", 180.0], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_dob_brazo_largo_d"]
 script = ExtResource("nodo_mejora")

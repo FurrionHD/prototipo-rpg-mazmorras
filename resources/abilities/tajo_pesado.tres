@@ -78,7 +78,7 @@ excluye = Array[StringName]([&"tajo_largo"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"forma_ancho": ["set", 40.0], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"forma_ancho": ["set", 40.0], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
 rama = "libre"
 
 [sub_resource type="Resource" id="NM_taj_golpe_que_anima"]
@@ -91,7 +91,7 @@ excluye = Array[StringName]([])
 nivel_min = 4
 dominio = 900
 oro = 160000
-cambios = {"energia_aliados_al_matar": ["set", 0.05], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"energia_aliados_al_matar": ["set", 0.05], "potencia": ["presupuesto", 0.75], "potencia_coste": ["presupuesto", 1.0]}
 rama = "escudo"
 
 [sub_resource type="Resource" id="NM_taj_onda_del_golpe"]
@@ -104,7 +104,7 @@ excluye = Array[StringName]([])
 nivel_min = 4
 dominio = 900
 oro = 160000
-cambios = {"salpica_frac": ["set", 0.3], "salpica_radio": ["set", 30.0], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"salpica_frac": ["set", 0.3], "salpica_radio": ["set", 30.0], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 rama = "libre"
 
 [sub_resource type="Resource" id="NM_taj_grito_de_victoria"]
@@ -117,7 +117,7 @@ excluye = Array[StringName]([])
 nivel_min = 5
 dominio = 1200
 oro = 640000
-cambios = {"grito_victoria": ["set", true], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"grito_victoria": ["set", true], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
 rama = "escudo"
 
 [sub_resource type="Resource" id="NM_taj_tajo_ascendente"]

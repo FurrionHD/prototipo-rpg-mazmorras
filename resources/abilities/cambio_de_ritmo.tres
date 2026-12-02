@@ -13,7 +13,7 @@ excluye = Array[StringName]([&"encadenar_r"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"reduce_cooldowns": ["set", 2], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"reduce_cooldowns": ["set", 2], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_cam_encadenar_r"]
 script = ExtResource("nodo_mejora")
@@ -25,7 +25,7 @@ excluye = Array[StringName]([&"acelerar"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"descuento_siguiente": ["set", 0.2], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"descuento_siguiente": ["set", 0.2], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_cam_carrera_larga_r"]
 script = ExtResource("nodo_mejora")
@@ -49,7 +49,7 @@ excluye = Array[StringName]([&"carrera_larga_r"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"forma_ancho": ["set", 28.0], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"forma_ancho": ["set", 28.0], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_cam_por_la_espalda_r"]
 script = ExtResource("nodo_mejora")
@@ -61,7 +61,7 @@ excluye = Array[StringName]([&"esquivar_cruzar"])
 nivel_min = 4
 dominio = 900
 oro = 160000
-cambios = {"extra_costado": ["set", 0.3], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"extra_costado": ["set", 0.3], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_cam_esquivar_cruzar"]
 script = ExtResource("nodo_mejora")
@@ -73,7 +73,7 @@ excluye = Array[StringName]([&"por_la_espalda_r"])
 nivel_min = 4
 dominio = 900
 oro = 160000
-cambios = {"capa_esquiva": ["set", 0.2], "capa_esquiva_turnos": ["set", 1], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"capa_esquiva": ["set", 0.2], "capa_esquiva_turnos": ["set", 1], "potencia": ["presupuesto", 0.75], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_cam_presteza_r"]
 script = ExtResource("nodo_mejora")
@@ -85,7 +85,7 @@ excluye = Array[StringName]([])
 nivel_min = 5
 dominio = 1200
 oro = 640000
-cambios = {"estado_propio": ["set", 87], "estado_propio_turnos": ["set", 2], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"estado_propio": ["set", 87], "estado_propio_turnos": ["set", 2], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_cam_linea_6"]
 script = ExtResource("nodo_mejora")

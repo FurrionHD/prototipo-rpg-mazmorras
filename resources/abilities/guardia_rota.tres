@@ -19,7 +19,7 @@ excluye = Array[StringName]([&"abrir_la_guardia"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"efectos_prob_de": ["add", {7: 0.55}], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"efectos_prob_de": ["add", {7: 0.55}], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_gua_abrir_la_guardia"]
 script = ExtResource("nodo_mejora")
@@ -67,7 +67,7 @@ excluye = Array[StringName]([&"escudazo_fuerte", &"doble_escudazo"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"tiron": ["set", -40.0], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"tiron": ["set", -40.0], "potencia": ["presupuesto", 0.75], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_gua_tajo_ancho_g"]
 script = ExtResource("nodo_mejora")
@@ -79,7 +79,7 @@ excluye = Array[StringName]([&"golpe_de_gracia"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"forma_apertura": ["set", 150.0], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"forma_apertura": ["set", 150.0], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_gua_golpe_de_gracia"]
 script = ExtResource("nodo_mejora")
@@ -91,7 +91,7 @@ excluye = Array[StringName]([&"tajo_ancho_g"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"crit_si_estado": ["set", 7], "crit_si_estado_extra": ["set", 0.25], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"crit_si_estado": ["set", 7], "crit_si_estado_extra": ["set", 0.25], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_gua_ahora"]
 script = ExtResource("nodo_mejora")
@@ -115,7 +115,7 @@ excluye = Array[StringName]([&"ahora"])
 nivel_min = 4
 dominio = 900
 oro = 160000
-cambios = {"energia_aliados_si_aturde": ["set", 0.05], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"energia_aliados_si_aturde": ["set", 0.05], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_gua_guardia_solida"]
 script = ExtResource("nodo_mejora")
@@ -127,7 +127,7 @@ excluye = Array[StringName]([&"cubrir_al_lado"])
 nivel_min = 4
 dominio = 900
 oro = 160000
-cambios = {"guardia_bloqueo_extra": ["set", 0.15], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"guardia_bloqueo_extra": ["set", 0.15], "potencia": ["presupuesto", 0.75], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_gua_cubrir_al_lado"]
 script = ExtResource("nodo_mejora")
@@ -139,7 +139,7 @@ excluye = Array[StringName]([&"guardia_solida"])
 nivel_min = 4
 dominio = 900
 oro = 160000
-cambios = {"cubre_al_lado": ["set", true], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"cubre_al_lado": ["set", true], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_gua_mano_rapida_g"]
 script = ExtResource("nodo_mejora")
