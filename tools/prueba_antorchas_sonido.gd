@@ -57,7 +57,11 @@ func _empezar() -> void:
 	_ver(suenan < antorchas.size() and lejos == 0, "solo suenan las cercanas (%d de %d; lejos: %d)" % [suenan, antorchas.size(), lejos])
 	# 2) ALEJARSE.
 	jugador.global_position = junto.global_position + Vector2(0, 2000)
-	await _segundos(0.5)
+	# (02/12, banco b836a4c6) Se calla cuando llega la CAMARA (va suavizada) y cada antorcha lo mira cada SONIDO_CADA fotogramas:
+	# con el PC cargado, medio segundo de reloj no daba para eso. Se espera a que pase, con tope.
+	var tope: int = Time.get_ticks_msec() + 5000
+	while junto._sonido.playing and Time.get_ticks_msec() < tope:
+		await get_tree().process_frame
 	_ver(not junto._sonido.playing, "al alejarse, se calla")
 	# 3) DE DIA.
 	jugador.global_position = junto.global_position + Vector2(0, 40)
