@@ -83,7 +83,7 @@ func _accion_magia() -> void:
 		# en SpellData.resumen() y no lo enseñaba nadie.
 		# Con el daño REAL entre parentesis: en combate es justo lo que decide si este hechizo
 		# remata al bicho que tienes delante o no.
-		b.tooltip_text = spell.descripcion_mecanica(spell.dano_mostrado() * Game.poder_magico(),
+		b.tooltip_text = spell.descripcion_mecanica(spell.dano_mostrado() * Game.ficha.poder_magico(),
 			StatsMath.resolve_heal(_pantalla._player, spell))
 		if spell.descripcion != "":
 			b.tooltip_text += "\n\n" + spell.descripcion
@@ -127,7 +127,7 @@ func _va_a_aliado(spell: SpellData) -> bool:
 func _con_arma_vivos() -> Array[Combatant]:
 	var out: Array[Combatant] = []
 	for c in _pantalla._aliados_vivos():
-		var pj: PersonajeData = Game.pj_de_combatant(c)
+		var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 		if pj != null and pj.equipped_main != null:
 			out.append(c)
 	return out
@@ -412,7 +412,7 @@ func _responder_frase(elegida: String, correcta: String) -> void:
 		_pantalla._cast_index += 1
 		# oculto de Encantamiento rapido. La ficha se saca AQUI y no dentro: el que recita es quien
 		# tiene el turno en este instante, y _player se presta y se devuelve en otras ramas.
-		Game.contar_frase_recitada(_pantalla._pj_de_magia(_pantalla._player, "recitar " + _pantalla._cast_spell.nombre))
+		Game.contadores.contar_frase_recitada(_pantalla._pj_de_magia(_pantalla._player, "recitar " + _pantalla._cast_spell.nombre))
 		if _pantalla._cast_index < _pantalla._cast_spell.longitud():
 			_pantalla._set_log("✓ Frase correcta. Sigue en el próximo turno.", "x")
 		else:
@@ -630,7 +630,7 @@ func _disparar_hechizo(aliado_nuevo: Combatant = null) -> void:
 	aplicar_reapunte(recolocado, aliado_nuevo)
 	var spell := _pantalla._cast_spell
 	# ¿ESTE YA ESTABA PAGADO? Lo esta el conjuro que alguien recito en el MAPA y se trajo al unirse a
-	# esta pelea: casteo_mapa cobra el maná antes del impacto (ver Game.casteo_para_viajar). Cobrarlo
+	# esta pelea: casteo_mapa cobra el maná antes del impacto (ver Game.conjuros.casteo_para_viajar). Cobrarlo
 	# otra vez aqui seria pagarlo dos veces, y si no le llegara, encima le tiraria el conjuro por la
 	# rama de "se le deshace".
 	var ya_pagado: bool = bool((_pantalla._casteos.get(_pantalla._player, {}) as Dictionary).get("pagado", false))
@@ -658,7 +658,7 @@ func _disparar_hechizo(aliado_nuevo: Combatant = null) -> void:
 	# El area y los rebotes salen de el; y el sigue siendo el que cuenta para la Excelia y el DPS.
 	var obj: Combatant = _pantalla._objetivo()
 	var tocados: Array = _resolver_hechizo(spell, obj)
-	Game.desgastar_por_magia(Game.pj_de_combatant(_pantalla._player))   # DURABILIDAD: la varita / el baston
+	Game.desgaste.desgastar_por_magia(Game.estados_mapa.pj_de_combatant(_pantalla._player))   # DURABILIDAD: la varita / el baston
 	_pantalla._player.regen_energy(_pantalla.ATTACK_ENERGY_REGEN)   # lanzar es un turno basico: regenera energia (KAN-57)
 	if _pantalla.tactico:
 		_pantalla.turno_mapa.circulo_acaba(_pantalla._player, true)   # el circulo se cierra en un fogonazo
@@ -932,11 +932,11 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 		return tocados
 	var mana_factor: float = float(spell.coste_mana) / Game.MAGIA_COSTE_REF
 	# Reto por-stat (contra TU magia, no tu poder total): asi un cuerpo fuerte con magia baja SI
-	# entrena la magia contra bichos de su piso, en vez de quedarse clavado a 0 (ver Game.reto_stat).
+	# entrena la magia contra bichos de su piso, en vez de quedarse clavado a 0 (ver Game.excelia.reto_stat).
 	var pj_lanza: PersonajeData = _pantalla._pj_de_magia(_lanza(), "lanzar " + spell.nombre)   # entrena EL QUE LANZA
-	Game.ganar("magia", Game.reto_stat(_pantalla._poder_enemigo(obj), "magia", obj.level, pj_lanza),
-		Game.GAIN_MAGIA_CAST * mana_factor, Game.RETO_MAX_FISICO, pj_lanza)
-	Game.contar_hechizo(pj_lanza)   # contador oculto de Erudito
+	Game.excelia.ganar("magia", Game.excelia.reto_stat(_pantalla._poder_enemigo(obj), "magia", obj.level, pj_lanza),
+		Game.GAIN_MAGIA_CAST * mana_factor, Game.recolectar.RETO_MAX_FISICO, pj_lanza)
+	Game.contadores.contar_hechizo(pj_lanza)   # contador oculto de Erudito
 	Mejoras.sumar_dominio(pj_lanza, spell)   # (22/11) el dominio de esta magia (su arbol)
 	# (09/10, logs del 08/10) Solo la de ATAQUE lleva daño y defensa magica del enemigo: una cura salia como
 	# "lanza Luz restauradora | dano:0.00 | def. magica de Rey Slime". Las demas dicen que son (la cura, a quien y cuanto,
@@ -1032,7 +1032,7 @@ func retomar_canto(spell: SpellData, idx_frase: int, idx_lanzador: int) -> void:
 	_pantalla._update_hp()   # repinta el chip del conjuro en su bloque
 
 
-# A QUIEN iba la magia de apoyo con la que entra alguien (ver Game.apuntar_hechizo_de_entrada): el
+# A QUIEN iba la magia de apoyo con la que entra alguien (ver Game.conjuros.apuntar_hechizo_de_entrada): el
 # personaje 'nombre' del jugador 'peer'. Se busca por DUEÑO + nombre de la ficha, que es lo unico que
 # significa lo mismo en las dos maquinas. null = a si mismo, o a todos si es de grupo (ahi da igual).
 func _aliado_de_apoyo(apoyo) -> Combatant:
@@ -1045,7 +1045,7 @@ func _aliado_de_apoyo(apoyo) -> Combatant:
 	for c in _pantalla._aliados:
 		if int(_pantalla._dueno_aliado.get(c, 0)) != dueno:
 			continue
-		var pj: PersonajeData = Game.pj_de_combatant(c)
+		var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 		if pj != null and pj.nombre == nombre:
 			return c
 	return null
@@ -1091,7 +1091,7 @@ func aplicar_casteo_entrante(idx_aliado: int, d: Dictionary) -> void:
 # le diste y ANTES del primer turno. No gasta turno ni energia — el turno no ha empezado.
 #
 # 'idx_enemigo' es el indice del bicho DENTRO de la pelea (el nodo del mapa no significa nada aqui) y
-# 'idx_lanzador' el del que lo canto dentro del grupo. Lo llama Game._soltar_hechizo_de_entrada por
+# 'idx_lanzador' el del que lo canto dentro del grupo. Lo llama Game.conjuros._soltar_hechizo_de_entrada por
 # los DOS caminos de entrada: el que abre la pelea y el que se une a una ya abierta.
 func hechizo_de_entrada(spell: SpellData, idx_enemigo: int, idx_lanzador: int) -> void:
 	if spell == null or _pantalla._espejo:
@@ -1111,7 +1111,7 @@ func hechizo_de_entrada(spell: SpellData, idx_enemigo: int, idx_lanzador: int) -
 	_pantalla._player = _pantalla._aliados[idx_lanzador]
 	_pantalla._set_log("✨ %s abre la pelea con %s." % [_pantalla._player.nombre, spell.nombre])
 	var tocados: Array = _resolver_hechizo(spell, obj)
-	Game.desgastar_por_magia(Game.pj_de_combatant(_pantalla._player))   # DURABILIDAD: la varita / el baston
+	Game.desgaste.desgastar_por_magia(Game.estados_mapa.pj_de_combatant(_pantalla._player))   # DURABILIDAD: la varita / el baston
 	_pantalla._player = previo
 	_pantalla._update_hp()
 	# Si el conjuro se los ha llevado a todos, esto cierra la pelea con victoria (y su loot y su

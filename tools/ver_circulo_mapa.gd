@@ -46,7 +46,7 @@ func _correr() -> void:
 		nom = "tormenta"
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 	get_tree().change_scene_to_file("res://scenes/levels/town.tscn")
 	await _esperar(20)
 	var jug: Node2D = get_tree().get_first_node_in_group("player") as Node2D

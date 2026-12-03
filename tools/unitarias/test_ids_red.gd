@@ -38,7 +38,7 @@ func test_la_tabla_es_la_misma_en_dos_arranques() -> void:
 
 func test_lo_que_reparte_el_juego_esta_en_la_tabla() -> void:
 	var faltan: Array = []
-	for r in Game.rutas_materiales() + Game.rutas_consumibles() + Game.rutas_enemigos():
+	for r in Game.plantillas_item.rutas_materiales() + Game.plantillas_item.rutas_consumibles() + Game.plantillas_item.rutas_enemigos():
 		if not IdsRed._id_de.has(String(r)):
 			faltan.append(r)
 	igual(faltan, [], "materiales, consumibles y enemigos")
@@ -65,7 +65,7 @@ func test_el_baul_de_referencia_por_la_frontera() -> void:
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if not cierto(ref is SaveData, "esta la partida de referencia"):
 		return
-	Game.importar_partida(ref)
+	Game.partidas.importar_partida(ref)
 	var msg: Array = Net.hogar._almacen_dicts()
 	var red: Array = IdsRed.a_red(msg)
 	igual(IdsRed.de_red(red), msg, "ida y vuelta del baul entero")
@@ -93,8 +93,8 @@ func test_el_jugador_de_referencia_viaja_sin_una_sola_ruta() -> void:
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if not cierto(ref is SaveData, "esta la partida de referencia"):
 		return
-	Game.importar_partida(ref)
-	var d: Dictionary = Net.partida.jd_a_dict(Game.mi_jugador_data())
+	Game.partidas.importar_partida(ref)
+	var d: Dictionary = Net.partida.jd_a_dict(Game.partidas.mi_jugador_data())
 	var red: Dictionary = Net.partida.jd_a_red(d)
 	var texto: String = var_to_str(red)
 	var quedan: int = texto.count("res://")
@@ -112,7 +112,7 @@ func test_la_ficha_de_una_pelea_viaja_sin_rutas() -> void:
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if not cierto(ref is SaveData, "esta la partida de referencia"):
 		return
-	Game.importar_partida(ref)
+	Game.partidas.importar_partida(ref)
 	for pj in Game.plantilla:
 		var f: Dictionary = Net.partida.ficha_a_dict(pj)
 		var red: Dictionary = Net.partida.ficha_a_red(f)

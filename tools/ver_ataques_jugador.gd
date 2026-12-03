@@ -213,7 +213,7 @@ func _correr() -> void:
 	_rotulo.position = Vector2(24, 18)
 	capa.add_child(_rotulo)
 	# la lista: el basico y lo que da el equipo
-	var pool: Array = Game.pool_habilidades(Game.lider())
+	var pool: Array = Game.saber.pool_habilidades(Game.lider())
 	var solo: String = OS.get_environment("VER_SOLO")
 	var lista: Array = [] if solo != "" else [null]
 	for ab in pool:

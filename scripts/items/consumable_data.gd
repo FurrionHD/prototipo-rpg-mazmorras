@@ -8,7 +8,7 @@
 #     Usarla GASTA tu turno, asi que premia aguantar/defender mientras tiquea (KAN-57). Y se le
 #     puede dar a OTRO del grupo: eliges a quien en el submenu de Objeto.
 #   - FUERA de combate: curan `cura_total` repartido en `segundos` de tiempo real, sobre la
-#     persona a la que se la des (ver Game.beber_pocion_fuera / Game.tick_heal). La cola de
+#     persona a la que se la des (ver Game.consumo.beber_pocion_fuera / Game.estados_mapa.tick_heal). La cola de
 #     goteo vive en su ficha (PersonajeData.heal_left), asi que cambiar de lider no se la roba.
 #  Inventario: Game.consumables (ConsumableData -> cantidad). Se consiguen por ahora
 #  desde el panel de debug (boton "OBJETOS").
@@ -37,12 +37,12 @@ class_name ConsumableData
 @export var segundos: float = 6.0
 
 # GRIMORIO: si lleva hechizo, este "consumible" no se bebe, se ESTUDIA. Al usarlo desde el
-# inventario aprendes ese hechizo (Game.usar_consumible -> aprender_de_grimorio) y el libro
+# inventario aprendes ese hechizo (Game.consumo.usar_consumible -> aprender_de_grimorio) y el libro
 # se gasta. Un grimorio no cura ni da maná: sus campos de poción se quedan a 0.
 @export var spell: SpellData = null
 
 # VUELTA AL PUEBLO: si esta marcado, este "consumible" no se bebe ni se estudia: te teletransporta
-# al pueblo desde dentro de la mazmorra (Game.usar_consumible -> volver_al_pueblo_con_objeto), como
+# al pueblo desde dentro de la mazmorra (Game.consumo.usar_consumible -> volver_al_pueblo_con_objeto), como
 # si cruzaras la puerta del piso del boss. Su ALCANCE es por pisos: solo funciona en el piso
 # `piso_max_vuelta` o por debajo; mas hondo no te saca (y no se gasta). Es el eje de tier de este
 # objeto: la version de la tienda T1 llega al 6, la de la T2 al 12.
@@ -58,13 +58,13 @@ class_name ConsumableData
 # vengan ellos. El unico eje del cebo es ese radio: no sesga especies ni tallas y no toca el
 # minijuego — eso ultimo ya es terreno de la CAÑA (tool_mods.golpes_menos alarga la ventana).
 #
-# Se gasta al COBRAR la pieza, con un 80% de probabilidad (Game.gastar_cebo_al_cobrar): si el pez se
+# Se gasta al COBRAR la pieza, con un 80% de probabilidad (Game.consumo.gastar_cebo_al_cobrar): si el pez se
 # te escapa o recoges el sedal no pagas nada, que es lo que impide que fallar el tiron cueste doble.
 # Un cebo no cura ni da maná: sus campos de poción se quedan a 0.
 @export var cebo_radio: float = 0.0
 
 # PLATO DE COCINA: si trae efectos, este consumible no se bebe ni se estudia, se COME
-# (Game.usar_consumible -> comer_plato). Cada efecto es un StatusApplication que le pone un estado
+# (Game.consumo.usar_consumible -> comer_plato). Cada efecto es un StatusApplication que le pone un estado
 # largo (20 min) al que elijas del grupo. Ver StatusEffects Id.PLATO_*.
 #
 # Un plato no cura ni da maná: sus campos de poción se quedan a 0. Y solo puedes llevar UNO puesto:
@@ -78,7 +78,7 @@ class_name ConsumableData
 @export var escala_efecto: float = 1.0
 
 # TOCHO: si trae id, este "consumible" no se bebe, ni se estudia, ni se come. Se LEE
-# (Game.usar_consumible -> leer_tocho). Es lo que sale del 65% + 25% de la Meditacion: un libro que
+# (Game.consumo.usar_consumible -> leer_tocho). Es lo que sale del 65% + 25% de la Meditacion: un libro que
 # NO enseña magia. Al leerlo se gasta y su entrada queda apuntada en la BIBLIOTECA de la partida
 # (Game.biblioteca), donde se puede releer siempre. Venderlo SIN leer pierde la entrada, y eso es a
 # proposito: es lo unico que hace que abrirlo antes de soltarlo por calderilla signifique algo.
@@ -92,7 +92,7 @@ class_name ConsumableData
 # colecciona— pero ademas suelta un pellizco de excelia MAGICA al que lo lee. Los de relleno (el
 # 65%) llevan esto a 0 y solo dan el texto.
 #
-# Es un valor BASE, no la excelia que recibes: pasa por Game.ganar, que le aplica los rendimientos
+# Es un valor BASE, no la excelia que recibes: pasa por Game.excelia.ganar, que le aplica los rendimientos
 # decrecientes de siempre segun lo lejos que estes de la base de tu nivel. O sea que el mismo tomo
 # le da un empujon de verdad a un mago pelado y casi nada a uno hecho, sin tablas por tier.
 # EL NUMERO ESTA SIN CUADRAR: ver Game.TOMO_EXCELIA_BASE.
@@ -124,7 +124,7 @@ class_name ConsumableData
 # aparte seria un segundo sitio donde apuntar lo mismo, y el dia que discrepasen ganaria el
 # equivocado.
 #
-# Lo usa la celda para pintarlo en su esquina igual que el +N de un arma (ver Game.mejoras_actuales).
+# Lo usa la celda para pintarlo en su esquina igual que el +N de un arma (ver Game.mejora.mejoras_actuales).
 func plus() -> int:
 	var i: int = nombre.rfind("+")
 	if i < 0:
@@ -240,7 +240,7 @@ func es_plato() -> bool:
 
 
 # ¿Pone estados al usarse SIN ser comida? (el antidoto). Se bebe como una pocion, pero antes de
-# repartir la cura hay que aplicarle lo suyo -- ver Game.beber_pocion_fuera y Combat._usar_consumible.
+# repartir la cura hay que aplicarle lo suyo -- ver Game.consumo.beber_pocion_fuera y Combat._usar_consumible.
 func es_brebaje_de_estado() -> bool:
 	return not es_comida and not efectos.is_empty()
 
@@ -331,7 +331,7 @@ func resumen(max_hp: float, max_mp: float, quien: String = "") -> String:
 	if es_plato() or es_brebaje_de_estado():
 		return resumen_plato()
 	# El tocho no dice cuanta excelia da EN NUMERO: la que recibes depende de lo lejos que estes de
-	# tu base de nivel (Game.ganar), asi que un numero aqui mentiria a la mitad del grupo.
+	# tu base de nivel (Game.excelia.ganar), asi que un numero aqui mentiria a la mitad del grupo.
 	if es_tocho():
 		return "Se lee una vez." if not es_tomo_sabio() else "Se lee una vez. Enseña algo de magia."
 	# Como la comida de Genshin (06/11, lo eligio el jefe): "Restaura un 22 % de la Vida Máx. y 1200 pts. de Vida al

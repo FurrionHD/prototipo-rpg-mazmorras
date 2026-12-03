@@ -4,7 +4,7 @@
 #
 # ¿SE VEN LAS SUB-STATS DE LAS RUNAS EN EL MENU DE PERSONAJE? (09/10, su pregunta). Le pone al lider una runa con UNA
 # sub-stat cada vez (en la espada o en el peto, segun su lista) y mide las filas de "Atributos" del menu con las mismas
-# cuentas que character_menu.gd (todas salen de Game.crear_player_combatant). Dice cuales cambian y cuales no.
+# cuentas que character_menu.gd (todas salen de Game.ficha.crear_player_combatant). Dice cuales cambian y cuales no.
 # (09/10, tras el arreglo) Las que no tienen fila propia salen como LINEAS DE MAS (MenuScaffold.filas_runas); la Vida %
 # tambien fuera de la pelea (Game.player_max_hp: la barra del mapa). Al final, FIN: TODO BIEN si todas se ven.
 extends Node
@@ -15,7 +15,7 @@ func _w(ruta: String) -> Resource:
 
 
 func _filas(pj: PersonajeData) -> Dictionary:
-	var c: Combatant = Game.crear_player_combatant(pj)
+	var c: Combatant = Game.ficha.crear_player_combatant(pj)
 	var cap: float = StatsMath.EVADE_MAX_BUFF if c.evasion_bonus > 0.0 else StatsMath.EVADE_MAX
 	return {
 		"Vida máxima": c.max_hp,
@@ -49,9 +49,9 @@ func _ready() -> void:
 		var pesos: Array = Runas.subs()[k]["pesos"]
 		var en_arma: bool = int(pesos[Runas.Lista.ARMA_FISICA]) > 0 or int(pesos[Runas.Lista.ARMA_MAGICA]) > 0
 		var pieza: Resource = espada if en_arma else peto
-		Game.meta_de(espada)["runas"] = {}
-		Game.meta_de(peto)["runas"] = {}
-		Game.meta_de(pieza)["runas"] = {"set": "", "subs": [{"s": k, "v": 0.5}]}
+		Game.desgaste.meta_de(espada)["runas"] = {}
+		Game.desgaste.meta_de(peto)["runas"] = {}
+		Game.desgaste.meta_de(pieza)["runas"] = {"set": "", "subs": [{"s": k, "v": 0.5}]}
 		var f: Dictionary = _filas(pj)
 		var cambian: Array = []
 		for fila in f:
@@ -70,7 +70,7 @@ func _ready() -> void:
 		if cambian.is_empty():
 			no_salen.append(Runas.nombre_sub(k))
 		if k == "vida_pct":
-			var c: Combatant = Game.crear_player_combatant(pj)
+			var c: Combatant = Game.ficha.crear_player_combatant(pj)
 			print("    vida fuera de la pelea %.1f, en la pelea %.1f" % [Game.player_max_hp(pj), c.max_hp])
 			if absf(Game.player_max_hp(pj) - c.max_hp) > 0.01:
 				no_salen.append("Vida (fuera de la pelea)")

@@ -62,7 +62,7 @@ func _ready() -> void:
 	await _captura(men, "cebos")
 	var c: ConsumableData = men.stacks[0]
 	Game.money = 10000
-	var precio: int = Game.precio_compra(c)
+	var precio: int = Game.tienda.precio_compra(c)
 	var antes: int = int(Game.consumables.get(c, 0))
 	men._cuantas = 3
 	men._comprar(c)

@@ -32,7 +32,7 @@ const Canal := preload("res://scripts/net/net_canales.gd")
 signal llegada(huella: int)
 
 # El PNG mas grande posible de una foto de IMAGEN_CUERPO_MAX px por lado sin comprimir, con margen para las cabeceras.
-const TOPE_PNG := Game.IMAGEN_CUERPO_MAX * Game.IMAGEN_CUERPO_MAX * 4 + 4096
+const TOPE_PNG := Game.caras.IMAGEN_CUERPO_MAX * Game.caras.IMAGEN_CUERPO_MAX * 4 + 4096
 # Cuantas fotos puede subir un jugador en una sesion: las de sus personajes (y alguna vez que cambie una cara). Es el
 # freno a que un cliente roto llene de basura la memoria de la sala.
 const SUBIDAS_POR_PEER := 64

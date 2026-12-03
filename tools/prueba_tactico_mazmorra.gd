@@ -163,7 +163,7 @@ func _pelea_jugada(gen: DungeonGenerator, px: Vector2) -> void:
 	await _esperar(3)
 	var lider: PersonajeData = Game.lider()
 	var antes: Dictionary = (lider.ability_internal as Dictionary).duplicate()
-	var dur_antes: float = Game.durabilidad_slot("main", lider)
+	var dur_antes: float = Game.desgaste.durabilidad_slot("main", lider)
 	var grupo_antes: Dictionary = {}
 	for pj in Game.companeros():
 		grupo_antes[pj] = (pj.ability_internal as Dictionary).duplicate()
@@ -278,7 +278,7 @@ func _pelea_jugada(gen: DungeonGenerator, px: Vector2) -> void:
 		combat._on_continue_pressed()
 	await _esperar(30)
 	# Mira SU pelea (en la sala Game._arena_nodo es la de la maquina, que no es ninguna).
-	_afirmar(not (is_instance_valid(sala.pe) and (Game.hay_pelea_en_pantalla(sala.pe) or is_instance_valid(sala.pe.arena_nodo))),
+	_afirmar(not (is_instance_valid(sala.pe) and (Game.en_pelea.hay_pelea_en_pantalla(sala.pe) or is_instance_valid(sala.pe.arena_nodo))),
 		"JUGADA: se cierra y vuelvo al mapa")
 	# EL CADAVER: durante la pelea se desvanece y al acabar vuelve a verse para recogerlo.
 	_afirmar(visto_desvanecido, "JUGADA: el enemigo muerto se marca para desvanecerse durante la pelea")
@@ -294,7 +294,7 @@ func _pelea_jugada(gen: DungeonGenerator, px: Vector2) -> void:
 	_afirmar(float(despues.get("fuerza", 0.0)) > float(antes.get("fuerza", 0.0))
 		or float(despues.get("destreza", 0.0)) > float(antes.get("destreza", 0.0)),
 		"JUGADA: el lider gana Fuerza/Destreza pegando, y se le queda")
-	var dur: float = Game.durabilidad_slot("main", Game.lider())
+	var dur: float = Game.desgaste.durabilidad_slot("main", Game.lider())
 	_afirmar(Game.lider().equipped_main == null or dur < dur_antes, "JUGADA: el arma se gasta (%.4f -> %.4f)" % [dur_antes, dur])
 	# Los compañeros entrenan LO SUYO.
 	for pj in Game.companeros():

@@ -5,11 +5,11 @@
 #
 #  POR QUE EXISTE: en el playtest un tanque jugo media expedicion con cuatro piezas ROTAS y nadie
 #  pudo verlo, porque la durabilidad solo se miraba entrando pieza a pieza en el menu. El aviso al
-#  cruzar el 25% y al romperse (ver Game._avisar_durabilidad) avisa EN EL MOMENTO; esto es lo otro
+#  cruzar el 25% y al romperse (ver Game.desgaste._avisar_durabilidad) avisa EN EL MOMENTO; esto es lo otro
 #  que hacia falta: poder MIRAR como esta todo el grupo sin abrir nada.
 #
 #  La regla: el color lo dice todo de un vistazo, y los numeros salen SOLO al pasar el raton.
-#  Blanco = entera, y de ahi a amarillo, naranja y rojo segun se rompe (Game.color_desgaste).
+#  Blanco = entera, y de ahi a amarillo, naranja y rojo segun se rompe (Game.desgaste.color_desgaste).
 # ============================================================
 
 extends Control
@@ -95,11 +95,11 @@ func refrescar() -> void:
 		return
 	var f: String = "%d|" % _pagina()
 	for par in PIEZAS:
-		f += "%d," % roundi(Game.durabilidad_slot(String(par[0]), pj) * 100.0)
+		f += "%d," % roundi(Game.desgaste.durabilidad_slot(String(par[0]), pj) * 100.0)
 	f += "%s,%s|%d,%d" % [
 		_nombre_de(pj.equipped_main), _nombre_de(pj.equipped_off),
-		roundi(Game.durabilidad_slot("main", pj) * 100.0),
-		roundi(Game.durabilidad_slot("off", pj) * 100.0)]
+		roundi(Game.desgaste.durabilidad_slot("main", pj) * 100.0),
+		roundi(Game.desgaste.durabilidad_slot("off", pj) * 100.0)]
 	if f == _firma:
 		return
 	_firma = f
@@ -128,7 +128,7 @@ func _texto_tooltip() -> String:
 func _linea_dur(item: Resource, slot: String) -> String:
 	if item == null:
 		return "(vacío)"
-	var frac: float = Game.durabilidad_slot(slot, pj)
+	var frac: float = Game.desgaste.durabilidad_slot(slot, pj)
 	return "%s  %s" % [String(item.get("nombre")),
 		"ROTA" if frac <= 0.0 else "%d%%" % roundi(frac * 100.0)]
 
@@ -153,7 +153,7 @@ func _dibujar_armadura() -> void:
 		var slot: String = String(par[0])
 		var puesta: bool = pj.get("equipped_" + slot) != null
 		IconosEquipo.rejilla(self, par[1] as Array, caja,
-			Game.color_desgaste(Game.durabilidad_slot(slot, pj)), not puesta)
+			Game.desgaste.color_desgaste(Game.desgaste.durabilidad_slot(slot, pj)), not puesta)
 
 
 # Las DOS manos. Un arma a dos manos es la excepcion: ocupa el cuadro entero y la secundaria se
@@ -164,13 +164,13 @@ func _dibujar_armas() -> void:
 	if dos_manos:
 		IconosEquipo.rejilla(self, IconosEquipo.tabla_de_mano(main),
 			Rect2(Vector2(2, 2), size - Vector2(4, 4)),
-			Game.color_desgaste(Game.durabilidad_slot("main", pj)), false)
+			Game.desgaste.color_desgaste(Game.desgaste.durabilidad_slot("main", pj)), false)
 		return
 	var media: float = size.x * 0.5
 	IconosEquipo.rejilla(self, IconosEquipo.tabla_de_mano(main),
 		Rect2(Vector2(2, 2), Vector2(media - 3.0, size.y - 4.0)),
-		Game.color_desgaste(Game.durabilidad_slot("main", pj)), main == null)
+		Game.desgaste.color_desgaste(Game.desgaste.durabilidad_slot("main", pj)), main == null)
 	var off: Resource = pj.equipped_off
 	IconosEquipo.rejilla(self, IconosEquipo.tabla_de_mano(off),
 		Rect2(Vector2(media + 1.0, 2), Vector2(media - 3.0, size.y - 4.0)),
-		Game.color_desgaste(Game.durabilidad_slot("off", pj)), off == null)
+		Game.desgaste.color_desgaste(Game.desgaste.durabilidad_slot("off", pj)), off == null)

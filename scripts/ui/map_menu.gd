@@ -1,13 +1,13 @@
 # ============================================================
 #  map_menu.gd  (CanvasLayer creada por codigo desde el jugador)
 #  MAPA (tecla M). Es una LIBRETA autonoma: dibuja el snapshot congelado
-#  (Game.mapa_visible()[piso] -- tu libreta en solitario, la del mundo del HOST en sesion) que se
+#  (Game.mapa_visto.mapa_visible()[piso] -- tu libreta en solitario, la del mundo del HOST en sesion) que se
 #  pone al dia al ABANDONAR cada piso. Nada de GPS en vivo
 #  (no pinta TU posicion): es un plano de lo ya recorrido. Como la libreta hornea la geometria,
 #  el mapa se puede abrir TAMBIEN en el pueblo y HOJEAR otros pisos ya explorados (◀ ▶).
 #
 #  Solo aparecen los pisos REALMENTE explorados (los que tienen snapshot). Al morir, lo
-#  cartografiado esa expedicion se pierde (ver Game.revertir_mapa_expedicion).
+#  cartografiado esa expedicion se pierde (ver Game.mapa_visto.revertir_mapa_expedicion).
 # ============================================================
 
 extends CanvasLayer
@@ -156,7 +156,7 @@ func _toggle() -> void:
 	# hay que decirlo: en solitario lo tapaba la pausa del arbol, pero en MULTI nada pausa y el mapa se
 	# abria encima de la tienda o de la taberna. hay_modal() cubre la pila entera de menus.
 	# Ya NO exige piso vivo: se abre tambien en el pueblo (la libreta es autonoma).
-	if Game._active_layer != null or Game.debug_panel_open or Game.hay_modal():
+	if Game._active_layer != null or Game.partidas.debug_panel_open or Game.hay_modal():
 		return
 	# Empieza SIEMPRE por el piso en el que estas, lo tengas cartografiado o no. Antes, si el piso
 	# era nuevo, saltaba al mas profundo que hubieras traido a salvo: justo lo contrario de lo que
@@ -183,7 +183,7 @@ func _cerrar() -> void:
 # que se comete al volver al pueblo con vida: el mapa refleja lo que has puesto a salvo, no lo que
 # estas viendo ahora mismo.
 func _pisos_disponibles() -> Array:
-	var out: Array = Game.mapa_visible().keys()
+	var out: Array = Game.mapa_visto.mapa_visible().keys()
 	# Y SIEMPRE el piso en el que estas, lo tengas cartografiado o no: si no, el piso al que acabas
 	# de bajar no tendria tarjeta y esta libreta —que es como sabes donde estas desde que el numero
 	# se fue del HUD— se quedaria justo sin el dato que importa.
@@ -222,7 +222,7 @@ func _crear_tarjeta(piso: int) -> Control:
 	c.draw.connect(func() -> void:
 		var aqui: bool = piso == Game.current_floor
 		var mirando: bool = piso == _piso_viendo
-		var con_mapa: bool = Game.mapa_visible().has(piso)
+		var con_mapa: bool = Game.mapa_visto.mapa_visible().has(piso)
 
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = Color(0.20, 0.24, 0.34, 0.95) if mirando else Color(0.09, 0.10, 0.13, 0.85)
@@ -309,7 +309,7 @@ func _geometria(snap: Dictionary) -> Array:
 
 # 1) EL SUELO: la imagen horneada del piso, escalada a celda_px por pixel.
 func _dibujar_suelo() -> void:
-	var snap: Dictionary = Game.mapa_visible().get(_piso_viendo, {})
+	var snap: Dictionary = Game.mapa_visto.mapa_visible().get(_piso_viendo, {})
 	if snap.is_empty() or not snap.has("suelo"):
 		return
 	var geo: Array = _geometria(snap)
@@ -335,7 +335,7 @@ func _textura_suelo(piso: int, snap: Dictionary) -> Texture2D:
 
 
 func _dibujar() -> void:
-	var snap: Dictionary = Game.mapa_visible().get(_piso_viendo, {})
+	var snap: Dictionary = Game.mapa_visto.mapa_visible().get(_piso_viendo, {})
 	# Sin snapshot, o uno viejo sin la geometria horneada (saves anteriores): nada que dibujar.
 	if snap.is_empty() or not snap.has("suelo"):
 		var f0: Font = ThemeDB.fallback_font
@@ -364,7 +364,7 @@ func _dibujar() -> void:
 		var e = agotados[celda]
 		# Saves viejos guardaban solo el sello (float); los nuevos, un dict con color y tipo.
 		var sello: float = float(e["t"]) if e is Dictionary else float(e)
-		var falta: float = Game.RESPAWN_SEGUNDOS - (Game.reloj_mundo() - sello)
+		var falta: float = Game.recolectar.RESPAWN_SEGUNDOS - (Game.reloj_mundo() - sello)
 		if falta <= 0.0:
 			if e is Dictionary and e.has("color"):
 				_marca(offset, celda_px, celda, e["color"], int(e.get("tipo", -1)), 0.42)

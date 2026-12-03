@@ -172,7 +172,7 @@ func ultima_ranura() -> int:
 
 
 func guardar(slot: int) -> bool:
-	var datos: SaveData = Game.exportar_partida()
+	var datos: SaveData = Game.partidas.exportar_partida()
 	# Las partidas NUEVAS nacen ya en su BD; las viejas que no se pudieron migrar siguen en .tres.
 	if usa_bd(slot) or not FileAccess.file_exists(ruta(slot)):
 		if not _guardar_bd(slot, datos):
@@ -205,7 +205,7 @@ func cargar(slot: int) -> bool:
 		datos = cabecera(slot)
 	if datos == null:
 		return false
-	Game.importar_partida(datos)
+	Game.partidas.importar_partida(datos)
 	ranura_actual = slot
 	print("[perfil] partida cargada de la ranura ", slot, ": ", datos.resumen())
 	return true
@@ -284,7 +284,7 @@ func guardar_actual() -> bool:
 
 
 # Igual que guardar_actual(), pero con un SaveData YA ARMADO en vez de pedirselo a Game. Lo usa el
-# guardado del INVITADO en multijugador (Game.exportar_partida_invitado): esa partida no se puede
+# guardado del INVITADO en multijugador (Game.partidas.exportar_partida_invitado): esa partida no se puede
 # volcar tal cual, porque durante la sesion se juega en el mundo del HOST y hay campos que son suyos.
 func guardar_actual_con(datos: SaveData) -> bool:
 	if ranura_actual <= 0:
@@ -311,7 +311,7 @@ func guardar_actual_con(datos: SaveData) -> bool:
 #  La ranura se convierte UNA VEZ, pero sigue siendo tu ranura: el mismo fichero, la misma copia en tu nube, el mismo
 #  historial (decision del usuario). Se hace aqui, en el juego del humano, porque es quien tiene su identidad de verdad.
 #
-#  NO vale la mudanza (Game.jugador_data_desde_ranura): esa tira el baul, el piso y la posicion. Y no se exporta
+#  NO vale la mudanza (Game.partidas.jugador_data_desde_ranura): esa tira el baul, el piso y la posicion. Y no se exporta
 #  desde el menu (sin escena, exportar_partida creeria que no estas en la mazmorra): se cogen los datos de la ranura
 #  TAL CUAL y solo se les añade tu ficha de jugador con la marca de mundo.
 #  Antes de tocar nada, la copia de seguridad entera (con sus ficheros de WAL) en RESPALDOS_RANURAS.
@@ -355,14 +355,14 @@ func convertir_a_mundo(slot: int) -> Dictionary:
 		return {"ok": false, "mensaje": "No se ha podido leer la partida."}
 	_ids = ids   # con los ids de esta lectura: solo se escribe lo nuevo
 	# Tu ficha sale del estado vivo (plantilla, grupo, bolsa...), asi que primero se carga la partida en Game.
-	Game.importar_partida(datos)
+	Game.partidas.importar_partida(datos)
 	# DONDE ESTAS, como lo decidiria cargarla en solo (main_menu._cargar): si el piso se rehace con este build (el sello
-	# del trazado), importar_partida te saca al pueblo con Game.forzar_pueblo_al_cargar; si no, sigues en tu piso. Sin
+	# del trazado), importar_partida te saca al pueblo con Game.partidas.forzar_pueblo_al_cargar; si no, sigues en tu piso. Sin
 	# escena no hay cuerpo del que leer la posicion, e importar_partida no deja el piso en Game.current_floor desde el
 	# menu: los dos, los de la ranura.
-	var dentro: bool = datos.en_mazmorra and not Game.forzar_pueblo_al_cargar
-	Game.forzar_pueblo_al_cargar = false
-	var jd: JugadorData = Game._mi_jugador_data(dentro, null)
+	var dentro: bool = datos.en_mazmorra and not Game.partidas.forzar_pueblo_al_cargar
+	Game.partidas.forzar_pueblo_al_cargar = false
+	var jd: JugadorData = Game.partidas._mi_jugador_data(dentro, null)
 	if dentro:
 		jd.pos = datos.pos_jugador
 		jd.current_floor = datos.current_floor
@@ -374,7 +374,7 @@ func convertir_a_mundo(slot: int) -> Dictionary:
 	# con sus bichos como los dejaste, o a tu calle del pueblo.
 	for piso in Game.memoria_pisos:
 		datos.sesion_fotos_piso[piso] = Net.pisos._mem_a_red(Game.memoria_pisos[piso])
-	datos.sesion_bosses.merge(Game.bosses_sello)   # los dos: piso -> instante (reloj de pared) en que cayo
+	datos.sesion_bosses.merge(Game.reloj_jefes.bosses_sello)   # los dos: piso -> instante (reloj de pared) en que cayo
 	if dentro:
 		datos.posiciones[Identidad.id] = {"lugar": "piso:%d" % datos.current_floor, "pos": datos.pos_jugador}
 		# Y SU PELEA A MEDIAS (fase 6 de la BD), al formato de la sala (etapa 3, paso 7): sus enemigos ya van marcados

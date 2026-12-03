@@ -89,7 +89,7 @@ func _correr() -> void:
 	var pasos: int = 0
 	var peor: int = 1 << 30
 	for _vez in 3:
-		v = BDFilas.Volcado.new(Game.exportar_partida(), Perfil._ids)
+		v = BDFilas.Volcado.new(Game.partidas.exportar_partida(), Perfil._ids)
 		var peor_vez: int = 0
 		pasos = 0
 		while true:

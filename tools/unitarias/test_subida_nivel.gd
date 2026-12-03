@@ -5,7 +5,7 @@ extends "res://tools/unitarias/caso.gd"
 # LA SUBIDA DE NIVEL, UNA SOLA COPIA (23/11). El simulador de peleas tenia la subida de nivel copiada a mano y se dejo el
 # mana maximo, el ataque por Destreza, el critico, la eficacia y la resistencia por Voluntad; y sin el total oculto la
 # energia maxima de sus personajes salia siempre 100. Ahora juego y simulador usan PersonajeData.bakear_subida,
-# inflar_total_al_subir y Game.max_aguante_de. Aqui: que la subida toca TODAS las bases, que la energia sale del
+# inflar_total_al_subir y Game.excelia.max_aguante_de. Aqui: que la subida toca TODAS las bases, que la energia sale del
 # consolidado, y que el simulador no vuelve a llevar su propia copia de las formulas.
 
 
@@ -43,10 +43,10 @@ func test_el_total_oculto_se_infla() -> void:
 func test_energia_maxima_sale_del_consolidado() -> void:
 	var p := PersonajeData.new()
 	p.asegurar_stats()
-	cerca(Game.max_aguante_de(p), 100.0, 0.001, "sin nada consolidado, 100")
+	cerca(Game.excelia.max_aguante_de(p), 100.0, 0.001, "sin nada consolidado, 100")
 	p.ability_consolidado["resistencia"] = 1000.0
 	p.ability_consolidado["agilidad"] = 1000.0
-	cerca(Game.max_aguante_de(p), 100.0 + 75.0 + 25.0, 0.001, "100 + 0,075 Res + 0,025 Agi")
+	cerca(Game.excelia.max_aguante_de(p), 100.0 + 75.0 + 25.0, 0.001, "100 + 0,075 Res + 0,025 Agi")
 
 
 # EL GUARDIA: si alguien vuelve a copiar las formulas de la subida en el simulador, esto salta.

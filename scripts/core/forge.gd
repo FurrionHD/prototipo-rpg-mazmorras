@@ -99,7 +99,7 @@ static func prob_devolver_material(factor: float) -> float:
 # recetas (vida base -> vida +1 -> vida +2). Es la hermana de prob_subir_calidad: cada oficio
 # regala un escalon de lo suyo. Mas baja que la Metalurgia a proposito: una poción de mas nivel
 # vale bastante mas que un lingote un pelin mejor, y ademas la Mezcla YA da la doble poción.
-# La que ya es la tope de su cadena no sube (ver Game.pocion_siguiente).
+# La que ya es la tope de su cadena no sube (ver Game.botica.pocion_siguiente).
 const MEZCLA_SUBIR_MAX := 0.15   # tope de la probabilidad de subir de escalon
 const MEZCLA_SUBIR_K := 30.0     # exp para llegar a ~63% del tope
 
@@ -130,7 +130,7 @@ static func prob_devolver_forja(factor: float) -> float:
 const BONUS_POR_TIER_METAL := 0.10   # T1 +0, T2 +0.10, T3 +0.20 al score
 
 # OJO: solo el TIER, no el sub-tier. En la FORJA de armas y armaduras no se puede fabricar con
-# sub-tiers (la lista solo ofrece la banda base, ver Game.lingotes_conocidos): son material de
+# sub-tiers (la lista solo ofrece la banda base, ver Game.materiales_taller.lingotes_conocidos): son material de
 # MEJORA. Donde SI se fabrica con veta es en las herramientas, y esas usan bonus_metal_veta.
 static func bonus_metal(lingote: MaterialData) -> float:
 	if lingote == null:
@@ -225,7 +225,7 @@ const MIX_ARMADURA := {
 # Coste de forjar `base`, en UNIDADES: {"metal": n, "madera": n, "cuero": n, "forma": String}.
 # 'forma' dice de que rama tira el metal: "chapa" (armadura), "hebillas" (armadura de CUERO, que se
 # cose en la peleteria: hebillas y poco mas) o "lingote" (arma, escudo, varita).
-# QUE material concreto es cada fibra (y su tier) lo decide Game.ingredientes_forja.
+# QUE material concreto es cada fibra (y su tier) lo decide Game.materiales_taller.ingredientes_forja.
 static func coste(base: Resource) -> Dictionary:
 	if base == null:
 		return {"metal": 0, "madera": 0, "cuero": 0, "forma": "lingote"}
@@ -257,7 +257,7 @@ static func coste(base: Resource) -> Dictionary:
 
 
 # El APROVECHAMIENTO del recorte ya no es una tirada: lo que sobra vuelve directo como material
-# dañado (ver Game._tirar_devolucion). Se acabo la probabilidad, y con ella la clase Crafting.
+# dañado (ver Game.forja._tirar_devolucion). Se acabo la probabilidad, y con ella la clase Crafting.
 
 
 # --- TIER: lo fija el metal del lingote (su 'tier' de MaterialData) ---
@@ -403,7 +403,7 @@ static func banda_de(mat: MaterialData) -> Vector2i:
 #
 # La banda se saca del METAL (que siempre la trae en los datos) y vale para los dos costes; si no
 # la tuviera se mira la fibra. Importa porque el cuero del ESCUDO se pide SIN banda (ver
-# Game.cuero_de_tier con nivel 1) y no puede acabar con un reparto distinto al de su metal.
+# Game.materiales_taller.cuero_de_tier con nivel 1) y no puede acabar con un reparto distinto al de su metal.
 #
 # 'base' decide QUIEN manda de los dos. En una pieza normal manda el METAL (es la hoja, la placa),
 # y en un BASTON o una VARITA manda la MADERA, igual que al forjarlos (MIX_ARMA_MAGICA es
@@ -422,14 +422,14 @@ static func material_para_mejora(mejoras_actuales: int, base: Resource = null,
 			"metal": MEJORA_FIBRA_BASE + sube,   # la contera: lo menos
 			"fibra": MEJORA_METAL_BASE + sube,   # el asta: lo que de verdad se rehace
 		}
-	# (En el arco y la ballesta el "metal" de aqui es el TABLON: ver Game.metales_forja_de.)
+	# (En el arco y la ballesta el "metal" de aqui es el TABLON: ver Game.materiales_taller.metales_forja_de.)
 	return {
 		"metal": MEJORA_METAL_BASE + sube,
 		"fibra": MEJORA_FIBRA_BASE + sube,
 	}
 
 
-# El mismo criterio que usan Game._es_arma_magica y coste(): un baston (WeaponData con es_magica)
+# El mismo criterio que usan Game.forja._es_arma_magica y coste(): un baston (WeaponData con es_magica)
 # o una varita. Vive aqui ademas de en Game porque la math de la forja no debe depender del autoload.
 static func es_arma_magica(base: Resource) -> bool:
 	return base is WandData or (base is WeaponData and (base as WeaponData).es_magica)
@@ -453,7 +453,7 @@ static func nucleo_vale(nucleo: MaterialData, item: Resource, item_tier: int = -
 		return false
 	# EL FAROLILLO ADMITE LAS DOS RAMAS, y es la unica pieza del juego que lo hace. No es un
 	# descuido de la separacion arma/armadura: es que su mejora PIDE UNA DE CADA (ver
-	# Game.puede_mejorar), asi que aqui las dos tienen que pasar el filtro. Es tambien lo que
+	# Game.mejora.puede_mejorar), asi que aqui las dos tienen que pasar el filtro. Es tambien lo que
 	# le da por fin un destino comun a las dos escaleras de nucleos y salida a los repetidos.
 	if item is ToolData and (item as ToolData).es_lampara():
 		return true
@@ -478,7 +478,7 @@ static func pareja_nucleo(nucleo: MaterialData, candidatos: Array) -> MaterialDa
 	# son los UNICOS de su banda, asi que buscarle la otra rama no devuelve nada -- y con eso el
 	# ultimo tramo de mejoras del farolillo quedaba imposible sin que nada lo dijera: solo se veia
 	# el boton en gris. Devolviendose a si mismo hace los dos papeles, y quien lo gasta ya sabe que
-	# entonces cuenta como uno solo (ver Game.mejorar_item).
+	# entonces cuenta como uno solo (ver Game.mejora.mejorar_item).
 	if int(nucleo.uso_mejora) == MaterialData.UsoMejora.CUALQUIERA:
 		return nucleo
 	var quiero: int = MaterialData.UsoMejora.ARMADURA \

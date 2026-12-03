@@ -325,7 +325,7 @@ func _escudo() -> void:
 	_lanzar(carga, t.pies_de(es[0]))
 	_ver(es[0].current_hp < hp0, "Carga conjunta: la estocada entra (y los que llegan, detras)")
 	# LAS RAMAS DE LA MANO: con escudo, la rama de dos manos no se monta en la pelea.
-	var pj: PersonajeData = Game.pj_de_combatant(yo)
+	var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(yo)
 	var base: AbilityData = load(HAB % "tajo_pesado")
 	pj.nodos_elegidos[String(base.resource_path)] = ["todo_el_peso", "tajo_largo"]
 	var montada: AbilityData = Mejoras.para_combate(pj, base)

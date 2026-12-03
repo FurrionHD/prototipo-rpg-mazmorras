@@ -328,7 +328,7 @@ func _set_noche_luna(combat: Node, ca: Combatant, yo: Combatant) -> void:
 	var n: int = 0
 	for slot in slots:
 		var it: Resource = Game.crear_item(load("res://resources/armor/%s.tres" % slots[slot]), 1, 1, {}, false)
-		Game.meta_de(it)["runas"] = {"set": "acechador", "subs": []}
+		Game.desgaste.meta_de(it)["runas"] = {"set": "acechador", "subs": []}
 		pj.set(slot, it)
 		n += 1
 		if n == 2:
@@ -586,7 +586,7 @@ func _luna_del_cielo(combat: Node, ca: Combatant, yo: Combatant) -> void:
 		return
 	_ok(luna.fase == Combatant.FASE_LLENA and luna.puntos == 2, "con su fase (llena) y los puntos de su Paciencia (2)")
 	_ok(arena.rect.has_point(luna.global_position), "sobre la pelea")
-	_ok(is_equal_approx(Game.radio_lampara(), Vision.RADIO_MINIMO), "los farolillos se apagan (la luz es ella)")
+	_ok(is_equal_approx(Game.utiles.radio_lampara(), Vision.RADIO_MINIMO), "los farolillos se apagan (la luz es ella)")
 	var f: Dictionary = luna.foco()
 	_ok(float(f["intensidad"]) < 1.0 and float(f["radio"]) > 0.0, "y alumbra ella, tenue")
 	# (25/11, inestable en el banco) la luna pudo estar en CRECIENTE (su fase avanza con los turnos del Cazador): pasar a

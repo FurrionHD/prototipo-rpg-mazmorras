@@ -3,7 +3,7 @@
 #  LAS RUNAS DE LOS MUTANTES (08/10/2026, fase 5 del plan de mecanicas). Una pieza (arma, varita, escudo o armadura)
 #  puede llevar UN set (RunaSetData) y hasta MAX_SUBS sub-stats. Todo vive en su meta (item_meta / equip_meta, el mismo
 #  dict): meta["runas"] = {"set": id, "subs": [{"s": clave, "v": valor}, ...]}. La partida guarda la meta entera; por
-#  la red viaja en Game.serializar_equipo.
+#  la red viaja en Game.escaparate.serializar_equipo.
 #
 #  REGLAS (decididas por el usuario el 08/10):
 #   - la pieza empieza en 0 sub-stats y cada runa le pone UNA, hasta 4 (al estilo WuWa);
@@ -163,7 +163,7 @@ static func runas_de(item: Resource) -> Dictionary:
 		return {}
 	# Solo LEER: meta_de fabrica una meta por defecto si no la hay, y las fichas preguntan tambien por copias de
 	# escaparate (tienda, vitrinas) que no deben dejar meta colgando.
-	return Game.meta_si_hay(item).get("runas", {})
+	return Game.desgaste.meta_si_hay(item).get("runas", {})
 
 static func set_de(item: Resource) -> RunaSetData:
 	var r: Dictionary = runas_de(item)
@@ -187,7 +187,7 @@ static func tirar_valor(clave: String, tier: int, dos_m: bool = false, azar: flo
 		"tier":
 			v *= 1.0 + ESCALA_TIER * float(maxi(tier, 1) - 1)
 		"vel":
-			v *= pow(Game.tier_mult(tier), VEL_CURVA)
+			v *= pow(Game.desgaste.tier_mult(tier), VEL_CURVA)
 	return v * (2.0 if dos_m else 1.0)
 
 # Elige una sub-stat al azar por los pesos de la lista de la pieza, sin pasar de MAX_IGUALES. 'excluir' = una clave
@@ -224,11 +224,11 @@ static func elegir_sub(item: Resource, excluir: String = "") -> String:
 # ------------------------------------------------------------
 static func puede_activar(item: Resource, s: RunaSetData) -> bool:
 	return admite_runas(item) and s != null and int(s.tipo) == tipo_set_de(item) and runas_de(item).is_empty() \
-		and Game.unidades_material_en_hogar(s.material) >= s.coste_material \
-		and Game.nucleos_en_hogar(s.nucleo) >= s.coste_nucleo
+		and Game.mejora.unidades_material_en_hogar(s.material) >= s.coste_material \
+		and Game.mejora.nucleos_en_hogar(s.nucleo) >= s.coste_nucleo
 
 static func runas_en_hogar(s: RunaSetData) -> int:
-	return Game.nucleos_en_hogar(s.runa) if s != null and s.runa != null else 0
+	return Game.mejora.nucleos_en_hogar(s.runa) if s != null and s.runa != null else 0
 
 
 # ------------------------------------------------------------
@@ -237,9 +237,9 @@ static func runas_en_hogar(s: RunaSetData) -> int:
 static func activar(item: Resource, s: RunaSetData) -> String:
 	if not puede_activar(item, s):
 		return "Te falta material o la pieza ya tiene un set."
-	Game._consumir_unidades(s.material, s.coste_material)
-	Game._consumir_nucleos(s.nucleo, s.coste_nucleo)
-	Game.meta_de(item)["runas"] = {"set": String(s.id), "subs": []}
+	Game.mejora._consumir_unidades(s.material, s.coste_material)
+	Game.mejora._consumir_nucleos(s.nucleo, s.coste_nucleo)
+	Game.desgaste.meta_de(item)["runas"] = {"set": String(s.id), "subs": []}
 	return ""
 
 static func _gastar_runa(item: Resource) -> String:
@@ -248,7 +248,7 @@ static func _gastar_runa(item: Resource) -> String:
 		return "La pieza no tiene set."
 	if runas_en_hogar(s) < 1:
 		return "No te quedan runas de ese set."
-	Game._consumir_nucleos(s.runa, 1)
+	Game.mejora._consumir_nucleos(s.runa, 1)
 	return ""
 
 static func subir(item: Resource) -> String:
@@ -291,11 +291,11 @@ static func retirar(item: Resource, i: int) -> String:
 static func desencantar(item: Resource) -> String:
 	if runas_de(item).is_empty():
 		return "La pieza no tiene runas."
-	Game.meta_de(item).erase("runas")
+	Game.desgaste.meta_de(item).erase("runas")
 	return ""
 
 static func _tier(item: Resource) -> int:
-	return int(Game.meta_de(item).get("tier", 1))
+	return int(Game.desgaste.meta_de(item).get("tier", 1))
 
 
 # ------------------------------------------------------------
@@ -438,7 +438,7 @@ static func filas(item: Resource) -> Array:
 
 
 # ------------------------------------------------------------
-#  EN EL COMBATE: suma lo que lleva puesto y se lo pone al combatiente. Lo llama Game._aplicar_loadout (y la vida,
+#  EN EL COMBATE: suma lo que lleva puesto y se lo pone al combatiente. Lo llama Game.ficha._aplicar_loadout (y la vida,
 #  crear_player_combatant via aplicar_vida). Un solo sitio.
 # ------------------------------------------------------------
 const SLOTS_ARMA := ["equipped_main", "equipped_off"]

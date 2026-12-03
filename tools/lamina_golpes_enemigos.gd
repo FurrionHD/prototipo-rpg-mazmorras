@@ -84,11 +84,11 @@ func _congelar_todos() -> void:
 func _correr() -> void:
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 	Game.semilla_mundo = 424242
 	get_tree().change_scene_to_file("res://scenes/levels/town.tscn")
 	await _esperar(5)
-	Game.entrar_arena_de_pruebas()
+	Game.dev.entrar_arena_de_pruebas()
 	await _esperar(15)
 	var jug: Node2D = get_tree().get_first_node_in_group("player") as Node2D
 	var nombres: Array = []
@@ -101,7 +101,7 @@ func _correr() -> void:
 		Net.pisos.pedir_spawn_arena("res://scenes/actors/enemy/%s.tres" % n, lejos, {})
 		await _esperar(1)
 		_congelar_todos()
-	# Los MUTANTES de cada arbol, con el generador del piso (como las crias: Game.nacer_cria_aqui).
+	# Los MUTANTES de cada arbol, con el generador del piso (como las crias: Game.en_pelea.nacer_cria_aqui).
 	var piso: Node = get_tree().get_first_node_in_group("dungeon_floor")
 	for n in nombres:
 		var edm: EnemyData = load("res://scenes/actors/enemy/%s.tres" % n) as EnemyData
@@ -138,7 +138,7 @@ func _correr() -> void:
 	muneco.add_child(m)
 	m.montar(Game.lider())
 	m.tenir(Game.player_color, Game.player_metalico)
-	m.poner_cara(Game.textura_cuerpo())
+	m.poner_cara(Game.caras.textura_cuerpo())
 	m.animar(PoseJugador.animacion(Vector2.RIGHT, 0, false))
 	var capa := Capa.new()
 	capa.z_as_relative = false

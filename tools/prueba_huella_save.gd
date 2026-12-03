@@ -65,9 +65,9 @@ func _correr() -> void:
 	_contar(a)
 
 	# 4. Linea base: importar -> exportar.
-	Game.importar_partida(a)
+	Game.partidas.importar_partida(a)
 	t0 = Time.get_ticks_msec()
-	var e: SaveData = Game.exportar_partida()
+	var e: SaveData = Game.partidas.exportar_partida()
 	print("Exportar (Game -> SaveData): %d ms" % (Time.get_ticks_msec() - t0))
 	dif = HuellaSave.diferencias(HuellaSave.de(b), HuellaSave.de(e), 100000)
 	var por_campo: Dictionary = {}

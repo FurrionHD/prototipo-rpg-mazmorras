@@ -24,18 +24,18 @@ func _ready() -> void:
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	_ok(ref is SaveData, "cargada la partida de referencia")
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 	for cocina in [false, true]:
 		await _taller(cocina)
 
 	# 3) Recetas recordadas = cargadas de nuevo.
 	var frescas: Array = []
-	for ruta in Game._RECIPE_PATHS_MENORES + Game._RECIPE_PATHS_MEDIANAS:
+	for ruta in Game.botica._RECIPE_PATHS_MENORES + Game.botica._RECIPE_PATHS_MEDIANAS:
 		frescas.append(ResourceLoader.load(ruta))
-	_ok(frescas == Game.recetas_boticaria(), "recetas de la boticaria recordadas = cargadas (%d)" % frescas.size())
-	var a: Array = Game.recetas_boticaria()
+	_ok(frescas == Game.botica.recetas_boticaria(), "recetas de la boticaria recordadas = cargadas (%d)" % frescas.size())
+	var a: Array = Game.botica.recetas_boticaria()
 	a.clear()
-	_ok(not Game.recetas_boticaria().is_empty(), "vaciar la lista devuelta no toca las recordadas")
+	_ok(not Game.botica.recetas_boticaria().is_empty(), "vaciar la lista devuelta no toca las recordadas")
 
 	print("[taller] RESULTADO: ", "FIN: TODO BIEN" if fallos == 0 else "FALLAN %d" % fallos)
 	get_tree().quit(0 if fallos == 0 else 1)

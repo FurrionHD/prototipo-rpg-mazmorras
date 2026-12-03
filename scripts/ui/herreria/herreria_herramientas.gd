@@ -4,7 +4,7 @@
 #
 #  Hermana de la mochila: coste FIJO, dos ingredientes (metal + tablon, o hebillas en el farolillo) y
 #  la rareza como unico eje de calidad. Lo que la distingue de TODO lo demas del herrero es que aqui SI
-#  cuenta la VETA del metal (en bruto, veteado, profundo): ver Game.lingotes_herramienta.
+#  cuenta la VETA del metal (en bruto, veteado, profundo): ver Game.materiales_taller.lingotes_herramienta.
 #
 #  LA REJILLA SON LAS HERRAMIENTAS, y la celda pinta la que saldria con el tier y la veta elegidos.
 #  Encima, dos filas: el tier y la veta de ese tier. La ficha lleva los dos ingredientes en columnas,
@@ -42,7 +42,7 @@ var _vitrina: Dictionary = {}
 func _vitrina_de(tipo: int, tier: int, banda: int) -> Resource:
 	var clave: String = "%d|%d|%d" % [tipo, tier, banda]
 	if not _vitrina.has(clave):
-		_vitrina[clave] = Game.crear_item(Game.herramienta_base(tipo), tier, Upgrades.Rareza.COMUN, {},
+		_vitrina[clave] = Game.crear_item(Game.forja.herramienta_base(tipo), tier, Upgrades.Rareza.COMUN, {},
 			false, banda)
 	return _vitrina[clave]
 
@@ -66,10 +66,10 @@ func build() -> void:
 	var tier: int = Forge.tier_de_metal(lingote)
 	var banda: int = int(lingote.mejora_min)
 	t.stacks = TIPOS
-	t.contador("%s  ·  %d unidades" % [lingote.nombre, Game.disponible_unidades_material_en_hogar(lingote)])
+	t.contador("%s  ·  %d unidades" % [lingote.nombre, Game.mejora.disponible_unidades_material_en_hogar(lingote)])
 	var piezas: Array = []
 	for tp in TIPOS:
-		var b: ToolData = Game.herramienta_base(int(tp))
+		var b: ToolData = Game.forja.herramienta_base(int(tp))
 		piezas.append({"item": _vitrina_de(int(tp), tier, banda), "pie": "", "marca": "", "activo": true,
 			"tooltip": "%s  ·  %s" % [b.tipo_texto() if b != null else "?", _para_que(int(tp))]})
 	t.grid_detail(piezas, _ficha)
@@ -77,7 +77,7 @@ func build() -> void:
 
 # El lingote elegido. Con 'filtros' pinta ademas las dos filas (tier y veta).
 func _lingote(filtros: bool = false) -> MaterialData:
-	var lingotes: Array = Game.lingotes_herramienta()
+	var lingotes: Array = Game.materiales_taller.lingotes_herramienta()
 	var tiers: Array = MenuScaffold.tiers_de(lingotes)
 	if tiers.is_empty():
 		return null
@@ -140,21 +140,21 @@ func _ficha(vb: VBoxContainer) -> void:
 	var lingote: MaterialData = _lingote()
 	var tier: int = Forge.tier_de_metal(lingote)
 	var banda: int = int(lingote.mejora_min)
-	var base_t: ToolData = Game.herramienta_base(tipo)
+	var base_t: ToolData = Game.forja.herramienta_base(tipo)
 	MenuScaffold.titulo_item(vb, "%s  ·  T%d" % [base_t.tipo_texto(), tier], IconoItem.color_tier(tier))
 	MenuScaffold.banner_item(vb, _vitrina_de(tipo, tier, banda), "", _para_que(tipo))
 
-	var tab: MaterialData = Game.complemento_de_herramienta(tipo, lingote)
+	var tab: MaterialData = Game.forja.complemento_de_herramienta(tipo, lingote)
 	if tab == null:
 		t.note(vb, "No hay %s a juego con ese metal." % ("hebillas" if tipo == ToolData.Tipo.LAMPARA else "tablón"))
 		t.reservar({})
 		return
-	var cst: Dictionary = Game.coste_herramienta(tipo)
+	var cst: Dictionary = Game.forja.coste_herramienta(tipo)
 	var claim: Dictionary = {}
 	HerreriaForjar.capar(lingote, _sel_met, claim)
 	HerreriaForjar.capar(tab, _sel_tab, claim)
 	t.reservar(claim)
-	var piezas: int = Game.piezas_de_seleccion_herramienta(tipo, lingote, _sel_met, _sel_tab)
+	var piezas: int = Game.forja.piezas_de_seleccion_herramienta(tipo, lingote, _sel_met, _sel_tab)
 	var cuantas: int = maxi(1, piezas)
 
 	vb.add_child(HSeparator.new())
@@ -180,10 +180,10 @@ func _ficha(vb: VBoxContainer) -> void:
 	_rareza(vb, tipo, lingote, tab, cst, piezas, tier, banda, base_t)
 	vb.add_child(HSeparator.new())
 	if tipo == ToolData.Tipo.LAMPARA:
-		t.row(vb, "Llevas ahora", "alcance %s casillas" % StatusEffects.num(snappedf(Game.radio_lampara(), 0.1)))
+		t.row(vb, "Llevas ahora", "alcance %s casillas" % StatusEffects.num(snappedf(Game.utiles.radio_lampara(), 0.1)))
 	else:
 		t.row(vb, "Llevas ahora", MenuScaffold.texto_efecto_herramienta(base_t,
-			Game.tool_mods(Game.herramienta_de_tipo(tipo))))
+			Game.utiles.tool_mods(Game.utiles.herramienta_de_tipo(tipo))))
 	_pie(tipo, lingote, piezas)
 
 
@@ -194,20 +194,20 @@ func _rareza(vb: VBoxContainer, tipo: int, lingote: MaterialData, tab: MaterialD
 		efectos.append(_efecto(tipo, tier, banda, i, base_t))
 	if piezas > 1:
 		var materiales: Array = []
-		for lote in Game.lotes_de_seleccion([
-				Game.recortar_seleccion(_sel_met, int(cst["metal"]) * piezas),
-				Game.recortar_seleccion(_sel_tab, int(cst["tablon"]) * piezas)],
+		for lote in Game.forja.lotes_de_seleccion([
+				Game.forja.recortar_seleccion(_sel_met, int(cst["metal"]) * piezas),
+				Game.forja.recortar_seleccion(_sel_tab, int(cst["tablon"]) * piezas)],
 				[int(cst["metal"]), int(cst["tablon"])], piezas):
-			materiales.append(Game.score_uds(lote))
+			materiales.append(Game.forja.score_uds(lote))
 		var tramos: Array = MenuScaffold.tramos_por_calidad(materiales, MAX_COLUMNAS_RAREZA)
 		if tramos.size() > 1:
 			MenuScaffold.titulo(vb, "PROBABILIDAD DE CADA RAREZA  ·  %d herramientas" % piezas, 13)
 			HerreriaForjar.rejilla_rareza(t, vb, materiales, tramos,
-				Forge.bonus_herreria(Game.herreria_activa()), Forge.bonus_metal_veta(lingote),
+				Forge.bonus_herreria(Game.materiales_taller.herreria_activa()), Forge.bonus_metal_veta(lingote),
 				efectos, "aporta")
 			return
 	MenuScaffold.titulo(vb, "PROBABILIDAD DE CADA RAREZA  ·  %s" % lingote.nombre, 13)
-	var probs: Array = Forge.probs_rareza(Game.score_herramienta(lingote, _sel_met, _sel_tab))
+	var probs: Array = Forge.probs_rareza(Game.forja.score_herramienta(lingote, _sel_met, _sel_tab))
 	# Cada rareza con lo que DA: con eso se ve para que sirve gastar metal bueno.
 	for i in probs.size():
 		var p: float = float(probs[i])
@@ -249,11 +249,11 @@ func _pie(tipo: int, lingote: MaterialData, piezas: int) -> void:
 
 func _on_auto(tipo: int, lingote: MaterialData, mejor_primero: bool) -> void:
 	# EL MISMO complemento que pinta y consume la receta: el farolillo lleva HEBILLAS, no tablon.
-	var tab: MaterialData = Game.complemento_de_herramienta(tipo, lingote)
+	var tab: MaterialData = Game.forja.complemento_de_herramienta(tipo, lingote)
 	if tab == null:
 		return
 	var veces: int = maxi(1, _cantidad)
-	var cst: Dictionary = Game.coste_herramienta(tipo)
+	var cst: Dictionary = Game.forja.coste_herramienta(tipo)
 	_sel_met = HerreriaForjar.auto_sel(t, lingote, int(cst["metal"]) * veces, mejor_primero)
 	_sel_tab = HerreriaForjar.auto_sel(t, tab, int(cst["tablon"]) * veces, mejor_primero)
 	t.rebuild()
@@ -264,16 +264,16 @@ func _forjar(tipo: int, lingote: MaterialData) -> void:
 		t.ocupado()
 		t.rebuild()
 		return
-	var items: Array = Game.fabricar_herramienta_tanda(tipo, lingote, _sel_met, _sel_tab,
-		Game.piezas_de_seleccion_herramienta(tipo, lingote, _sel_met, _sel_tab))
+	var items: Array = Game.forja.fabricar_herramienta_tanda(tipo, lingote, _sel_met, _sel_tab,
+		Game.forja.piezas_de_seleccion_herramienta(tipo, lingote, _sel_met, _sel_tab))
 	Net.hogar.cerrar_taller()
 	Net.hogar.liberar_mis_reservas()
 	if items.size() == 1:
-		t.decir("Forjas %s. Equípala en el inventario [I], pestaña Equipo." % Game.item_display_name(items[0]))
+		t.decir("Forjas %s. Equípala en el inventario [I], pestaña Equipo." % Game.escaparate.item_display_name(items[0]))
 	elif items.size() > 1:
 		var nombres: PackedStringArray = []
 		for it in items:
-			nombres.append(Game.item_display_name(it as Resource))
+			nombres.append(Game.escaparate.item_display_name(it as Resource))
 		t.decir("Forjas %d herramientas: %s. Están en el inventario [I]." % [items.size(), ", ".join(nombres)])
 	else:
 		t.decir("Te faltan materiales.", false)

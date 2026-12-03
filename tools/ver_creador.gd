@@ -18,7 +18,7 @@ const SALIDA := "res://tools/salida/"
 
 func _ready() -> void:
 	# Una partida de mentira para que Game.lider() exista y el creador tenga con que arrancar.
-	Game.nueva_partida("Prueba", {"color": Color(0.35, 0.62, 0.95)})
+	Game.partidas.nueva_partida("Prueba", {"color": Color(0.35, 0.62, 0.95)})
 	# 'herramientas/ver_creador.bat mundo' abre el MODO SIMPLE (el de bautizar un mundo compartido): sin fases,
 	# sin muñeco. Esta aqui porque es el camino que nadie mira y el que se rompe al tocar el otro.
 	var args: PackedStringArray = OS.get_cmdline_user_args()
@@ -119,11 +119,11 @@ func _probar_guardado() -> void:
 	var quiero := {"pelo": "largo", "barba": "larga", "gorro": "mago"}
 	for k in quiero:
 		pj.poner_pieza(k, String(quiero[k]), Color(0.9, 0.9, 0.9))
-	var d: SaveData = Game.exportar_partida()
+	var d: SaveData = Game.partidas.exportar_partida()
 	# Se ensucia a proposito ANTES de cargar: si importar_partida no escribiera el aspecto, la prueba
 	# pasaria igual leyendo lo que ya habia en memoria.
 	pj.aspecto = {}
-	Game.importar_partida(d)
+	Game.partidas.importar_partida(d)
 	var l2: PersonajeData = Game.lider()
 	var malas: Array = []
 	for k in quiero:

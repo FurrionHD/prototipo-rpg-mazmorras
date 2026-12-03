@@ -124,20 +124,20 @@ func _pintar() -> void:
 	contador("%d piezas" % items.size())
 	var celdas: Array = []
 	for it in items:
-		var duenno: PersonajeData = Game.quien_lleva(it)
+		var duenno: PersonajeData = Game.mejora.quien_lleva(it)
 		var s: RunaSetData = Runas.set_de(it)
 		celdas.append({"item": it, "pie": "", "activo": true,
 			"marca": duenno.nombre if duenno != null else "",
-			"tooltip": "%s%s%s" % [Game.item_display_name(it), "  ·  set %s" % s.nombre if s != null else "",
+			"tooltip": "%s%s%s" % [Game.escaparate.item_display_name(it), "  ·  set %s" % s.nombre if s != null else "",
 				"  ·  la lleva %s" % duenno.nombre if duenno != null else ""]})
 	grid_detail(celdas, _ficha, "No tienes piezas de este tipo.")
 
 
 func _ficha(vb: VBoxContainer) -> void:
 	var item: Resource = stacks[sel]
-	MenuScaffold.titulo_item(vb, Game.item_display_name(item), Game.color_rareza_de(item),
-		Game.intensidad_rareza_de(item))
-	var duenno: PersonajeData = Game.quien_lleva(item)
+	MenuScaffold.titulo_item(vb, Game.escaparate.item_display_name(item), Game.escaparate.color_rareza_de(item),
+		Game.escaparate.intensidad_rareza_de(item))
+	var duenno: PersonajeData = Game.mejora.quien_lleva(item)
 	MenuScaffold.banner_item(vb, item, "", "La lleva %s" % duenno.nombre if duenno != null else "En el baúl")
 	var s: RunaSetData = Runas.set_de(item)
 	if s == null:
@@ -173,8 +173,8 @@ func _ficha_sin_set(vb: VBoxContainer, item: Resource) -> void:
 	fila.add_theme_constant_override("h_separation", 16)
 	fila.add_theme_constant_override("v_separation", 8)
 	vb.add_child(fila)
-	_coste(fila, sd.material, sd.coste_material, Game.unidades_material_en_hogar(sd.material), " unidades")
-	_coste(fila, sd.nucleo, sd.coste_nucleo, Game.nucleos_en_hogar(sd.nucleo), "")
+	_coste(fila, sd.material, sd.coste_material, Game.mejora.unidades_material_en_hogar(sd.material), " unidades")
+	_coste(fila, sd.nucleo, sd.coste_nucleo, Game.mejora.nucleos_en_hogar(sd.nucleo), "")
 	note(vb, "Con el set activo, cada %s le añade un atributo secundario (hasta %d), cambia uno o vuelve a tirar su valor." % [
 		sd.runa.nombre if sd.runa != null else "runa", Runas.MAX_SUBS])
 	var puede: bool = Runas.puede_activar(item, sd)
@@ -276,7 +276,7 @@ func _grupos() -> Array:
 
 
 func _valor(it: Resource, grupo: String) -> int:
-	var m: Dictionary = Game.meta_de(it)
+	var m: Dictionary = Game.desgaste.meta_de(it)
 	match grupo:
 		"set":
 			var s: RunaSetData = Runas.set_de(it)
@@ -288,7 +288,7 @@ func _valor(it: Resource, grupo: String) -> int:
 		"tier":
 			return int(m.get("tier", 1))
 		"puesta":
-			return 1 if Game.quien_lleva(it) != null else 0
+			return 1 if Game.mejora.quien_lleva(it) != null else 0
 	return -9999
 
 
@@ -316,7 +316,7 @@ func _ordenar(items: Array) -> Array:
 	var claves: Array = []
 	for i in items.size():
 		var it: Resource = items[i]
-		var v: Variant = Game.item_display_name(it) if campo == "nombre" else float(_valor(it, campo))
+		var v: Variant = Game.escaparate.item_display_name(it) if campo == "nombre" else float(_valor(it, campo))
 		claves.append({"i": i, "v": v})
 	claves.sort_custom(func(a, b):
 		if a["v"] == b["v"]:

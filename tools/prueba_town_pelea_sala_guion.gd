@@ -91,13 +91,13 @@ func _ready() -> void:
 	await _esperar(3.0)
 	var marca: int = _texto(registro_sala).length()   # los numeros de ESTA pelea: lo que se escriba a partir de aqui
 	await _abrir_pelea_con_un_enemigo()
-	_ok(Game.hay_pelea_en_pantalla(), "se abre la pelea")
+	_ok(Game.en_pelea.hay_pelea_en_pantalla(), "se abre la pelea")
 	var pt: Node = Net.peleas._pantalla_combate()
-	_ok(pt != null and bool(pt.get("tactico")) and Game.pelea_tactica_en_curso(), "en la mazmorra es TACTICA y veo su arena")
+	_ok(pt != null and bool(pt.get("tactico")) and Game.arena_mapa.pelea_tactica_en_curso(), "en la mazmorra es TACTICA y veo su arena")
 	_ok(Net.peleas.espejando() and Net.peleas.ejecutor_de(Net.peleas._pelea_sigo) == 1,
 		"la ejecuta la sala y yo la espejo (pelea %d)" % Net.peleas._pelea_sigo)
-	_ok(not Game.combate_activo(), "en mi PC no se simula ningun enemigo de la pelea")
-	# LOS DOBLES PELEAN CON MIS NUMEROS: la sala apunta los de cada doble al montar la pelea (Game.abrir_pelea_de_fichas);
+	_ok(not Game.en_pelea.combate_activo(), "en mi PC no se simula ningun enemigo de la pelea")
+	# LOS DOBLES PELEAN CON MIS NUMEROS: la sala apunta los de cada doble al montar la pelea (Game.en_pelea.abrir_pelea_de_fichas);
 	# aqui se comparan con los que tendria el personaje en solitario.
 	await _esperar(1.5)   # el registro se escribe con retraso
 	var comparados := 0
@@ -107,7 +107,7 @@ func _ready() -> void:
 		if linea == "":
 			continue
 		comparados += 1
-		var c: Combatant = Game.crear_player_combatant(pj)
+		var c: Combatant = Game.ficha.crear_player_combatant(pj)
 		var mio := "def=%.3f red=%.4f spd=%.3f cast=%.3f amp=%.3f hpmax=%.2f" % [
 			c.def_value(), c.armor_reduction, c.spd(), c.cast_spd(), c.magic_amp, c.max_hp]
 		if not linea.ends_with(mio):
@@ -136,7 +136,7 @@ func _ready() -> void:
 	# cerrarla SOLA (nadie pulsa alli) y devolverme lo mio. Y el ruido de la pelea, a MI nombre (6).
 	var excelia_antes: float = _excelia_grupo()
 	var stats_antes: Dictionary = (Game.lider().ability_internal as Dictionary).duplicate()
-	var dur_antes: float = Game.durabilidad_slot("main", Game.lider())
+	var dur_antes: float = Game.desgaste.durabilidad_slot("main", Game.lider())
 	t = 0.0
 	var mia: Node = Net.peleas._pantalla_combate()
 	var plazo: float = 150.0 if is_instance_valid(mia) and bool(mia.get("tactico")) else 90.0
@@ -166,14 +166,14 @@ func _ready() -> void:
 		await _esperar(0.5)
 		t += 0.5
 	_ok(_lineas_sala("[pelea] cierro la pelea ") > cerradas_antes, "la sala cierra sola la pelea al salir yo (%.1f s)" % t)
-	_ok(not Game.hay_pelea_en_pantalla() and not Net.peleas.espejando() and not Net.peleas._desgaste_pendiente,
+	_ok(not Game.en_pelea.hay_pelea_en_pantalla() and not Net.peleas.espejando() and not Net.peleas._desgaste_pendiente,
 		"vuelvo al mapa con lo mio de vuelta")
 	_ok(_excelia_grupo() > excelia_antes, "la excelia de la pelea llega a mis personajes (%.2f -> %.2f)" % [excelia_antes, _excelia_grupo()])
 	var stats_despues: Dictionary = Game.lider().ability_internal
 	_ok(float(stats_despues.get("fuerza", 0.0)) > float(stats_antes.get("fuerza", 0.0))
 		or float(stats_despues.get("destreza", 0.0)) > float(stats_antes.get("destreza", 0.0)),
 		"el lider gana Fuerza/Destreza pegando en la pelea de la sala")
-	var dur_despues: float = Game.durabilidad_slot("main", Game.lider())
+	var dur_despues: float = Game.desgaste.durabilidad_slot("main", Game.lider())
 	_ok(Game.lider().equipped_main == null or dur_despues < dur_antes,
 		"el arma del lider se gasta en la pelea de la sala (%.4f -> %.4f)" % [dur_antes, dur_despues])
 	_ok(await _hasta(func(): return _lineas_sala(mi_ruido) > ruido_antes, 10.0),
@@ -208,15 +208,15 @@ func _abrir_pelea_con_un_enemigo() -> void:
 		return
 	jugador.recolocar((presa as Node2D).global_position + Vector2(40, 0))
 	var t := 0.0
-	while not Game.hay_pelea_en_pantalla() and t < 6.0:
+	while not Game.en_pelea.hay_pelea_en_pantalla() and t < 6.0:
 		await _esperar(0.25)
 		t += 0.25
 	# Que me vea depende de su cono y de que yo haga ruido: esto se apunta, no se exige.
-	print("[dev] ¿me ha visto y embestido solo?: ", Game.hay_pelea_en_pantalla(), " (%.1f s)" % t)
-	if not Game.hay_pelea_en_pantalla() and is_instance_valid(presa):
+	print("[dev] ¿me ha visto y embestido solo?: ", Game.en_pelea.hay_pelea_en_pantalla(), " (%.1f s)" % t)
+	if not Game.en_pelea.hay_pelea_en_pantalla() and is_instance_valid(presa):
 		presa.atacado_por_jugador(0.3)
 		t = 0.0
-		while not Game.hay_pelea_en_pantalla() and t < 6.0:
+		while not Game.en_pelea.hay_pelea_en_pantalla() and t < 6.0:
 			await _esperar(0.25)
 			t += 0.25
 

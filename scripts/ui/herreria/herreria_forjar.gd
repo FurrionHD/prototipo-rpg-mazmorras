@@ -15,7 +15,7 @@
 #
 #  LA FICHA: los ingredientes en columnas con su celda y una fila por calidad, la rareza que puede
 #  salir con el score REAL, y en el pie la cantidad (para los Autos), los dos Autos, Limpiar y Forjar.
-#  Lo que se forja de verdad sale de la SELECCION (Game.piezas_de_seleccion_forja), no de la cantidad.
+#  Lo que se forja de verdad sale de la SELECCION (Game.forja.piezas_de_seleccion_forja), no de la cantidad.
 # ============================================================
 extends RefCounted
 
@@ -68,7 +68,7 @@ var columnas_ing: int = 2
 
 var _filtro: int = 0
 var _tier: int = 1   # el tier elegido (el de verdad, no un indice)
-# Una seleccion {calidad: cantidad} por INGREDIENTE, en paralelo a Game.ingredientes_forja.
+# Una seleccion {calidad: cantidad} por INGREDIENTE, en paralelo a Game.materiales_taller.ingredientes_forja.
 var _sel: Array = []
 # CUANTAS piezas quieres que rellene el Auto. Arranca en 1 y vuelve a 1 al cambiar de pieza.
 var _cantidad: int = 1
@@ -112,8 +112,8 @@ func vaciar_vitrina() -> void:
 func build() -> void:
 	var bases: Array = _bases()
 	# EL TIER, de los metales que conoces para estas piezas (lingote, chapa o hebillas: ver
-	# Game.metales_conocidos_de). Sin ninguno no hay nada que forjar.
-	var metales: Array = [] if bases.is_empty() else Game.metales_conocidos_de(bases[0])
+	# Game.materiales_taller.metales_conocidos_de). Sin ninguno no hay nada que forjar.
+	var metales: Array = [] if bases.is_empty() else Game.materiales_taller.metales_conocidos_de(bases[0])
 	var tiers: Array = MenuScaffold.tiers_de(metales)
 	if tiers.is_empty():
 		t.stacks = []
@@ -132,7 +132,7 @@ func build() -> void:
 			func(i: int) -> void: _on_tier(int(tiers[i])))
 	t.stacks = bases
 	var metal: MaterialData = _metal(bases[0])
-	t.contador("%s  ·  %d unidades" % [metal.nombre, Game.disponible_unidades_material_en_hogar(metal)]
+	t.contador("%s  ·  %d unidades" % [metal.nombre, Game.mejora.disponible_unidades_material_en_hogar(metal)]
 		if metal != null else "")
 	var piezas: Array = []
 	for b in bases:
@@ -150,7 +150,7 @@ func _bases() -> Array:
 		Catalogo.CARPINTERIA:
 			for r in CAT_ARMAS + CAT_SECUNDARIAS:
 				var b: Resource = load(r)
-				if b != null and Game.es_de_carpintero(b):
+				if b != null and Game.forja.es_de_carpintero(b):
 					rutas.append(r)
 		Catalogo.CUERO:
 			# Dos juegos que se cosen en la peleteria: el de CUERO y el de TELA (08/10/2026, el de los
@@ -163,7 +163,7 @@ func _bases() -> Array:
 				iconos_p.append(f["icono"])
 			MenuScaffold.subpestanas(t.barra_sub, nombres_p, iconos_p, _filtro, _on_filtro)
 			var juego: String = FILTROS_PELETERIA[_filtro]["juego"]
-			for slot in Game.ARMOR_SLOT_ORDEN:
+			for slot in Game.escaparate.ARMOR_SLOT_ORDEN:
 				rutas.append("res://resources/armor/%s_%s.tres" % [juego, slot])
 			t.titulo_seccion("Armaduras  ·  %s" % FILTROS_PELETERIA[_filtro]["nombre"])
 		_:
@@ -176,13 +176,13 @@ func _bases() -> Array:
 			MenuScaffold.subpestanas(t.barra_sub, nombres, iconos, _filtro, _on_filtro)
 			var f: Dictionary = FILTROS_HERRERIA[_filtro]
 			if f.has("juego"):
-				for slot in Game.ARMOR_SLOT_ORDEN:
+				for slot in Game.escaparate.ARMOR_SLOT_ORDEN:
 					rutas.append("res://resources/armor/%s_%s.tres" % [f["juego"], slot])
 			else:
 				# Las magicas se forjan en la carpinteria.
 				for r in (CAT_ARMAS if _filtro == 0 else CAT_SECUNDARIAS):
 					var b2: Resource = load(r)
-					if b2 != null and not Game.es_de_carpintero(b2):
+					if b2 != null and not Game.forja.es_de_carpintero(b2):
 						rutas.append(r)
 			t.titulo_seccion("Forjar  ·  %s" % f["nombre"])
 	var out: Array = []
@@ -211,7 +211,7 @@ func _on_tier(tier: int) -> void:
 
 # El metal del tier elegido para esta pieza (el de banda base: forjar no pide sub-tier).
 func _metal(base: Resource) -> MaterialData:
-	for m in Game.metales_conocidos_de(base):
+	for m in Game.materiales_taller.metales_conocidos_de(base):
 		if Forge.tier_de_metal(m as MaterialData) == _tier:
 			return m
 	return null
@@ -225,14 +225,14 @@ func _ficha(vb: VBoxContainer) -> void:
 	var base: Resource = t.stacks[t.sel]
 	var metal: MaterialData = _metal(base)
 	MenuScaffold.titulo_item(vb, "%s  ·  T%d" % [str(base.get("nombre")), _tier], IconoItem.color_tier(_tier))
-	var etiqueta: String = NOMBRE_RANURA.get(Game.ARMOR_SLOT_ORDEN[clampi(int((base as ArmorData).slot), 0, 4)], "") \
+	var etiqueta: String = NOMBRE_RANURA.get(Game.escaparate.ARMOR_SLOT_ORDEN[clampi(int((base as ArmorData).slot), 0, 4)], "") \
 		if base is ArmorData else ""
 	MenuScaffold.banner_item(vb, vitrina(base, _tier), "", etiqueta)
 	if metal == null:
 		t.note(vb, "No conoces el metal de este tier.")
 		return
 
-	var ings: Array = Game.ingredientes_forja(base, metal)
+	var ings: Array = Game.materiales_taller.ingredientes_forja(base, metal)
 	if _sel.size() != ings.size():
 		_sel = []
 		for _i in ings.size():
@@ -245,7 +245,7 @@ func _ficha(vb: VBoxContainer) -> void:
 			return
 	_capar_y_reservar(ings)
 
-	var piezas: int = Game.piezas_de_seleccion_forja(base, metal, _sel)
+	var piezas: int = Game.forja.piezas_de_seleccion_forja(base, metal, _sel)
 	var cuantas: int = maxi(1, piezas)
 	vb.add_child(HSeparator.new())
 	MenuScaffold.titulo(vb, "LO QUE LLEVA", 13)
@@ -271,7 +271,7 @@ func _ficha(vb: VBoxContainer) -> void:
 
 # El empujon de oficio de esta pieza: Carpinteria (magicas), Peleteria (cuero) o Herreria.
 func _oficio(base: Resource) -> float:
-	return Forge.bonus_herreria(Game._oficio_forja_activo(base))
+	return Forge.bonus_herreria(Game.forja._oficio_forja_activo(base))
 
 
 func _rareza(vb: VBoxContainer, base: Resource, metal: MaterialData, piezas: int) -> void:
@@ -279,14 +279,14 @@ func _rareza(vb: VBoxContainer, base: Resource, metal: MaterialData, piezas: int
 	var bono_metal: float = Forge.bonus_metal(metal)
 	if piezas > 1:
 		var materiales: Array = []
-		for lote in Game.lotes_forja(base, metal, _sel, piezas):
-			materiales.append(Game.score_uds(lote))
+		for lote in Game.mejora.lotes_forja(base, metal, _sel, piezas):
+			materiales.append(Game.forja.score_uds(lote))
 		var tramos: Array = MenuScaffold.tramos_por_calidad(materiales, MAX_COLUMNAS_RAREZA)
 		if tramos.size() > 1:
 			MenuScaffold.titulo(vb, "PROBABILIDAD DE CADA RAREZA  ·  %d piezas, cada una con su material" % piezas, 13)
 			rejilla_rareza(t, vb, materiales, tramos, oficio, bono_metal)
 			return
-	var material: float = Game.score_material_forja(base, metal, _sel)
+	var material: float = Game.forja.score_material_forja(base, metal, _sel)
 	MenuScaffold.titulo(vb, "PROBABILIDAD DE CADA RAREZA%s" % (
 		"" if piezas <= 1 else "  ·  %d piezas con el mismo material" % piezas), 13)
 	var score: float = Forge.score_final(material, oficio, bono_metal)
@@ -325,7 +325,7 @@ func _pie(base: Resource, metal: MaterialData, piezas: int) -> void:
 
 
 func _on_auto(base: Resource, metal: MaterialData, mejor_primero: bool) -> void:
-	var ings: Array = Game.ingredientes_forja(base, metal)
+	var ings: Array = Game.materiales_taller.ingredientes_forja(base, metal)
 	var cant: int = _cantidad
 	_sel = []
 	for ing in ings:
@@ -339,17 +339,17 @@ func _forjar(base: Resource, metal: MaterialData) -> void:
 		t.ocupado()
 		t.rebuild()
 		return
-	# TANDA: cada pieza con su lote de material y su tirada (ver Game.forjar_tanda).
-	var items: Array = Game.forjar_tanda(base, metal, _sel, Game.piezas_de_seleccion_forja(base, metal, _sel))
+	# TANDA: cada pieza con su lote de material y su tirada (ver Game.forja.forjar_tanda).
+	var items: Array = Game.forja.forjar_tanda(base, metal, _sel, Game.forja.piezas_de_seleccion_forja(base, metal, _sel))
 	Net.hogar.cerrar_taller()
 	Net.hogar.liberar_mis_reservas()
 	var verbo: String = "Coses" if catalogo == Catalogo.CUERO else "Forjas"
 	if items.size() == 1:
-		t.decir("%s %s. Está en tu baúl: equípalo en el menú de personaje [C]." % [verbo, Game.item_display_name(items[0])])
+		t.decir("%s %s. Está en tu baúl: equípalo en el menú de personaje [C]." % [verbo, Game.escaparate.item_display_name(items[0])])
 	elif items.size() > 1:
 		var nombres: PackedStringArray = []
 		for it in items:
-			nombres.append(Game.item_display_name(it as Resource))
+			nombres.append(Game.escaparate.item_display_name(it as Resource))
 		t.decir("%s %d piezas: %s. Están en tu baúl [C]." % [verbo, items.size(), ", ".join(nombres)])
 	else:
 		t.decir("Te faltan materiales.", false)
@@ -374,7 +374,7 @@ static func capar(mat: MaterialData, sel: Dictionary, claim: Dictionary) -> void
 	if mat == null:
 		return
 	for cal in sel.keys():
-		var disp: int = Game.disponible_calidad_en_hogar(mat, int(cal))
+		var disp: int = Game.mejora.disponible_calidad_en_hogar(mat, int(cal))
 		var n: int = clampi(int(sel[cal]), 0, disp)
 		if n <= 0:
 			sel.erase(cal)
@@ -395,7 +395,7 @@ static func auto_sel(armazon, mat: MaterialData, necesita: int, mejor_primero: b
 	for cal in orden:
 		if restante <= 0:
 			break
-		var disp: int = Game.disponible_calidad_en_hogar(mat, int(cal))
+		var disp: int = Game.mejora.disponible_calidad_en_hogar(mat, int(cal))
 		var uds: int = MaterialItem.crear(null, int(cal)).unidades_crafteo()
 		if disp <= 0 or uds <= 0:
 			continue
@@ -410,7 +410,7 @@ static func auto_sel(armazon, mat: MaterialData, necesita: int, mejor_primero: b
 # 'repintar' se llama al cambiar un contador (no a cada tecla: ver MenuScaffold.stepper).
 static func ingrediente(armazon, vb: VBoxContainer, mat: MaterialData, sel: Dictionary, necesita: int,
 		repintar: Callable) -> void:
-	var puestas: int = Game.uds_seleccion(sel)
+	var puestas: int = Game.forja.uds_seleccion(sel)
 	var fila := HBoxContainer.new()
 	fila.add_theme_constant_override("separation", 8)
 	MenuScaffold.celda_suelta(fila, mat, LADO_CELDA_ING, "T%d" % int(mat.tier))
@@ -430,8 +430,8 @@ static func ingrediente(armazon, vb: VBoxContainer, mat: MaterialData, sel: Dict
 
 	# Si te pasas, decir lo que se gasta DE VERDAD (el resto se queda en el hogar).
 	if puestas >= necesita and necesita > 0:
-		var gasto: Dictionary = Game.recortar_seleccion(sel, necesita)
-		var gastadas: int = Game.uds_seleccion(gasto)
+		var gasto: Dictionary = Game.forja.recortar_seleccion(sel, necesita)
+		var gastadas: int = Game.forja.uds_seleccion(gasto)
 		var sobra: int = gastadas - necesita
 		var partes: PackedStringArray = []
 		if puestas > gastadas:
@@ -443,7 +443,7 @@ static func ingrediente(armazon, vb: VBoxContainer, mat: MaterialData, sel: Dict
 
 	var hubo: bool = false
 	for cal in armazon.CALIDADES:
-		var disp: int = Game.disponible_calidad_en_hogar(mat, int(cal))
+		var disp: int = Game.mejora.disponible_calidad_en_hogar(mat, int(cal))
 		if disp <= 0:
 			continue
 		hubo = true

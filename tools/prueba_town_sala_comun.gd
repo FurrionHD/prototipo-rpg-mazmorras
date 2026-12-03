@@ -104,11 +104,11 @@ func preparar_mundo(grupo_a: Array, casa_a: String, grupo_b: Array, casa_b: Stri
 	var ident_a: String = Identidad.id
 	Game.party.assign(grupo_a.map(func(n): return pl[n]))
 	Game.lider_idx = 0
-	var jd_a: JugadorData = Game._mi_jugador_data(false, null)   # con toda la plantilla: su baul no se lleva lo de B
+	var jd_a: JugadorData = Game.partidas._mi_jugador_data(false, null)   # con toda la plantilla: su baul no se lleva lo de B
 	jd_a.personajes = jd_a.personajes.filter(func(pj): return not de_b.has(pj))
 	Identidad.id = IDENT_B
 	Game.party.assign(grupo_b.map(func(n): return pl[n]))
-	var jd_b: JugadorData = Game._mi_jugador_data(false, null)
+	var jd_b: JugadorData = Game.partidas._mi_jugador_data(false, null)
 	Identidad.id = ident_a
 	jd_b.personajes = de_b
 	jd_b.nombre_visible = "B"

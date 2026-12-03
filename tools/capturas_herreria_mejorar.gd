@@ -17,7 +17,7 @@ func _ready() -> void:
 		await get_tree().process_frame
 	var pj: PersonajeData = Game.lider()
 	var d1: Resource = Game.crear_item(load("res://resources/weapons/daga.tres"), 1, 3, {"precision": 1})
-	Game.meta_de(d1)["runas"] = {"set": "venenoso", "subs": [{"s": "crit", "v": 0.036}, {"s": "penetracion", "v": 0.084},
+	Game.desgaste.meta_de(d1)["runas"] = {"set": "venenoso", "subs": [{"s": "crit", "v": 0.036}, {"s": "penetracion", "v": 0.084},
 		{"s": "dano_jefes", "v": 0.197}, {"s": "crit_dmg", "v": 0.179}]}
 	pj.equipped_main = d1
 	var menu: Node = get_tree().get_first_node_in_group("forge_menu")

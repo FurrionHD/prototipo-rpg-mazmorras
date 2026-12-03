@@ -56,11 +56,11 @@ func _ready() -> void:
 	_ok("cada montón trae su calidad y su cuenta",
 		not _hay(men.stacks, func(s): return int(s["tengo"]) <= 0 or not s.has("cal")))
 	_ok("no sale ninguna piel de la que no tengas nada",
-		not _hay(men.stacks, func(s): return Game.disponible_calidad_en_hogar(s["mat"], int(s["cal"])) <= 0))
+		not _hay(men.stacks, func(s): return Game.mejora.disponible_calidad_en_hogar(s["mat"], int(s["cal"])) <= 0))
 	_ok("salen las tres calidades del cuero simple",
 		_cuantos(men.stacks, func(s): return String((s["mat"] as MaterialData).id) == "cuero_simple") == 3)
 	_ok("el destino de cada montón es su curtido, no el de T1",
-		not _hay(men.stacks, func(s): return s["destino"] != Game.curtido_de(s["mat"])))
+		not _hay(men.stacks, func(s): return s["destino"] != Game.materiales_taller.curtido_de(s["mat"])))
 	# LA CELDA ENSEÑA LO QUE SALE, no lo que metes (lo pidio el usuario). Se comprueba en el dato que
 	# le llega a la celda, no en el pixel: 'sale' tiene que ser del destino y de la misma calidad.
 	_ok("la celda enseña el cuero que va a salir, no la piel",
@@ -93,14 +93,14 @@ func _ready() -> void:
 		var origen: MaterialData = s["mat"]
 		var destino: MaterialData = s["destino"]
 		var por_uno: int = int(s["por_uno"])
-		var antes_piel: int = Game.items_calidad_en_hogar(origen, int(s["cal"]))
-		var antes_cur: int = Game.items_calidad_en_hogar(destino, int(s["cal"]))
+		var antes_piel: int = Game.mejora.items_calidad_en_hogar(origen, int(s["cal"]))
+		var antes_cur: int = Game.mejora.items_calidad_en_hogar(destino, int(s["cal"]))
 		R._cant = 1
 		await R._refinar(false, s)
-		var gano: int = Game.items_calidad_en_hogar(destino, int(s["cal"])) - antes_cur
+		var gano: int = Game.mejora.items_calidad_en_hogar(destino, int(s["cal"])) - antes_cur
 		# La Peleteria puede subirlo un escalon, asi que el curtido puede caer en la calidad de
 		# ARRIBA: lo que se comprueba es que se ha gastado lo justo y que ha salido UNO.
-		var gasto: int = antes_piel - Game.items_calidad_en_hogar(origen, int(s["cal"]))
+		var gasto: int = antes_piel - Game.mejora.items_calidad_en_hogar(origen, int(s["cal"]))
 		# El oficio puede DEVOLVER una de las que gasta: una menos tambien vale.
 		_ok("curtir 1 gasta %d pieles (o una menos si el oficio devuelve una): %d" % [por_uno, gasto],
 			gasto == por_uno or gasto == por_uno - 1)
@@ -110,37 +110,37 @@ func _ready() -> void:
 	await _ir(men, men.TAB_CORREAS)
 	_ok("no está vacía", not men.stacks.is_empty())
 	_ok("todo lo que sale es cuero de forja",
-		not _hay(men.stacks, func(s): return Game.correa_de_tier(int((s["mat"] as MaterialData).tier)) == null))
+		not _hay(men.stacks, func(s): return Game.materiales_taller.correa_de_tier(int((s["mat"] as MaterialData).tier)) == null))
 	_ok("la correa que sale es la del tier del cuero",
-		not _hay(men.stacks, func(s): return s["destino"] != Game.correa_de_tier(int(s["tier"]))))
+		not _hay(men.stacks, func(s): return s["destino"] != Game.materiales_taller.correa_de_tier(int(s["tier"]))))
 	# Cada origen tiene que ser EL cuero de forja de su tier. No vale comprobar "que no sea una piel
 	# cruda": el cuero reforzado es las dos cosas a la vez (piel T2 que sueltan las arañas y cuero de
 	# forja T2), asi que esa comprobacion fallaba sin que hubiera nada roto.
 	_ok("el origen es el cuero de forja de su tier",
-		not _hay(men.stacks, func(s): return s["mat"] != Game.cuero_de_tier(int(s["tier"]))))
+		not _hay(men.stacks, func(s): return s["mat"] != Game.materiales_taller.cuero_de_tier(int(s["tier"]))))
 	await _captura(men, "correas")
 
 	print("\n=== MOCHILAS ===")
 	await _ir(men, men.TAB_MOCHILAS)
-	_ok("la rejilla son los metales", men.stacks.size() == Game.hebillas_conocidas().size()
+	_ok("la rejilla son los metales", men.stacks.size() == Game.materiales_taller.hebillas_conocidas().size()
 		and not men.stacks.is_empty())
 	_ok("cada celda es un metal", not _hay(men.stacks, func(s): return not (s is MaterialData)))
 	# La celda enseña la MOCHILA que sale, con su tier de verdad (copia de escaparate).
 	var t1: Resource = M._vitrina(1)
 	_ok("la celda enseña una mochila, no las hebillas", t1 is BackpackData)
-	_ok("y con el tier del metal, no T1 para todas", int(Game.meta_de(M._vitrina(2))["tier"]) == 2)
+	_ok("y con el tier del metal, no T1 para todas", int(Game.desgaste.meta_de(M._vitrina(2))["tier"]) == 2)
 	var heb: MaterialData = men.stacks[men.sel]
 	M._cantidad = 2
 	M._on_auto(true)
 	await get_tree().process_frame
-	var coste: Dictionary = Game.MOCHILA_COSTE
-	var piezas: int = Game.piezas_de_coste(
-		[heb, Game.correa_de_mochila(heb), Game.cuero_de_mochila(heb)],
+	var coste: Dictionary = Game.mejora.MOCHILA_COSTE
+	var piezas: int = Game.forja.piezas_de_coste(
+		[heb, Game.forja.correa_de_mochila(heb), Game.forja.cuero_de_mochila(heb)],
 		[M._sel_heb, M._sel_cor, M._sel_cue],
 		[int(coste["hebillas"]), int(coste["correa"]), int(coste["cuero"])])
 	_ok("el Auto ▲ llena para al menos una mochila", piezas >= 1)
 	_ok("y no pide más de lo que hay en el baúl",
-		Game.uds_seleccion(M._sel_heb) <= Game.disponible_unidades_material_en_hogar(heb))
+		Game.forja.uds_seleccion(M._sel_heb) <= Game.mejora.disponible_unidades_material_en_hogar(heb))
 	await _captura(men, "mochilas")
 	if piezas >= 1:
 		var antes: int = Game.owned_mochilas.size()
@@ -152,7 +152,7 @@ func _ready() -> void:
 	await _ir(men, men.TAB_ARMADURAS)
 	var A = men.armaduras
 	_ok("son las cinco piezas de cuero", men.stacks.size() == 5
-		and men.stacks.all(func(b): return Game.es_armadura_cosida(b)))
+		and men.stacks.all(func(b): return Game.forja.es_armadura_cosida(b)))
 	var casco: Resource = men.stacks[0]
 	var heb_c: MaterialData = A._metal(casco)
 	_ok("el metal son hebillas, no chapa", heb_c != null and String(heb_c.id).begins_with("hebillas"))
@@ -161,7 +161,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	A._on_auto(casco, heb_c, true)
 	await get_tree().process_frame
-	var n_arm: int = Game.piezas_de_seleccion_forja(casco, heb_c, A._sel)
+	var n_arm: int = Game.forja.piezas_de_seleccion_forja(casco, heb_c, A._sel)
 	_ok("el Auto llena para un casco", n_arm >= 1)
 	await _captura(men, "armaduras")
 	if n_arm >= 1:
@@ -178,30 +178,30 @@ func _ready() -> void:
 	await _ir(men, men.TAB_HILAR)
 	_ok("salen las plantas que conoces", men.stacks.size() >= 2
 		and men.stacks.all(func(s): return int((s["mat"] as MaterialData).tipo) == MaterialData.Tipo.PLANTA))
-	_ok("y cada una hila SU tela", not _hay(men.stacks, func(s): return s["destino"] != Game.tela_de(s["mat"])))
+	_ok("y cada una hila SU tela", not _hay(men.stacks, func(s): return s["destino"] != Game.materiales_taller.tela_de(s["mat"])))
 	await _captura(men, "hilar")
 	var hierba: MaterialData = load("res://resources/materials/hierba_palida.tres")
 	var tela: MaterialData = load("res://resources/materials/tela_hierba.tres")
-	var hierba_n: int = Game.items_calidad_en_hogar(hierba, MaterialItem.Calidad.NORMAL)
-	var tela_n: int = Game.items_calidad_en_hogar(tela, MaterialItem.Calidad.NORMAL) \
-		+ Game.items_calidad_en_hogar(tela, MaterialItem.Calidad.INTACTO)
-	var hechas: int = Game.hilar(MaterialItem.Calidad.NORMAL, 1, hierba)
+	var hierba_n: int = Game.mejora.items_calidad_en_hogar(hierba, MaterialItem.Calidad.NORMAL)
+	var tela_n: int = Game.mejora.items_calidad_en_hogar(tela, MaterialItem.Calidad.NORMAL) \
+		+ Game.mejora.items_calidad_en_hogar(tela, MaterialItem.Calidad.INTACTO)
+	var hechas: int = Game.materiales_taller.hilar(MaterialItem.Calidad.NORMAL, 1, hierba)
 	_ok("hilar una tela gasta las hierbas", hechas == 1
-		and hierba_n - Game.items_calidad_en_hogar(hierba, MaterialItem.Calidad.NORMAL) >= Forge.PLANTA_POR_TELA - 1)
-	_ok("y deja la tela en el hogar", Game.items_calidad_en_hogar(tela, MaterialItem.Calidad.NORMAL)
-		+ Game.items_calidad_en_hogar(tela, MaterialItem.Calidad.INTACTO) > tela_n)
+		and hierba_n - Game.mejora.items_calidad_en_hogar(hierba, MaterialItem.Calidad.NORMAL) >= Forge.PLANTA_POR_TELA - 1)
+	_ok("y deja la tela en el hogar", Game.mejora.items_calidad_en_hogar(tela, MaterialItem.Calidad.NORMAL)
+		+ Game.mejora.items_calidad_en_hogar(tela, MaterialItem.Calidad.INTACTO) > tela_n)
 
 	print("\n=== ARMADURAS DE TELA (08/10) ===")
 	await _ir(men, men.TAB_ARMADURAS)
 	A._on_filtro(1)
 	await get_tree().process_frame
 	_ok("son las cinco piezas de tela", men.stacks.size() == 5
-		and men.stacks.all(func(b): return Game.es_armadura_tela(b)))
+		and men.stacks.all(func(b): return Game.forja.es_armadura_tela(b)))
 	var tunica: Resource = men.stacks[1]
 	var heb_t: MaterialData = A._metal(tunica)
 	A._on_auto(tunica, heb_t, true)
 	await get_tree().process_frame
-	_ok("el Auto llena una tunica con hebillas y tela", Game.piezas_de_seleccion_forja(tunica, heb_t, A._sel) >= 1)
+	_ok("el Auto llena una tunica con hebillas y tela", Game.forja.piezas_de_seleccion_forja(tunica, heb_t, A._sel) >= 1)
 	await _captura(men, "armaduras_tela")
 	A._on_filtro(0)
 
@@ -280,7 +280,7 @@ func _llenar_hogar() -> void:
 		var md: MaterialData = load("res://resources/materials/%s.tres" % id) as MaterialData
 		if md == null:
 			continue
-		Game.descubrir(md)   # las T2 solo se ofrecen si has traído alguna
+		Game.materiales_taller.descubrir(md)   # las T2 solo se ofrecen si has traído alguna
 		for cal in PIELES[id]:
 			# SIETE de cada una: con CUERO_POR_CURTIDO piezas por cuero, sobra para curtir y para
 			# que el montón siga ahí después (así se ve que se encoge, no que desaparece).
@@ -293,7 +293,7 @@ func _llenar_hogar() -> void:
 		var md2: MaterialData = load("res://resources/materials/%s.tres" % id2) as MaterialData
 		if md2 == null:
 			continue
-		Game.descubrir(md2)
+		Game.materiales_taller.descubrir(md2)
 		for cal2 in [MaterialItem.Calidad.INTACTO, MaterialItem.Calidad.NORMAL]:
 			for i2 in 9:
 				Game.baul.anadir(MaterialItem.crear(md2, int(cal2)))
@@ -302,7 +302,7 @@ func _llenar_hogar() -> void:
 	for par in [["cobre", "hebillas_cobre"], ["hierro", "hebillas_hierro"]]:
 		var mineral: MaterialData = load("res://resources/materials/%s.tres" % par[0]) as MaterialData
 		if mineral != null:
-			Game.descubrir(mineral)
+			Game.materiales_taller.descubrir(mineral)
 		var h: MaterialData = load("res://resources/materials/%s.tres" % par[1]) as MaterialData
 		if h == null:
 			continue

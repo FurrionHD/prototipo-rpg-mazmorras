@@ -24,7 +24,7 @@
 #
 #  Cambiar de equipo, SOLO EN EL PUEBLO. Pausa el juego mientras esta abierto.
 #
-#  DONDE ESTAN LOS NUMEROS: en ningun sitio de aqui. Todo sale de Game.crear_player_combatant y de
+#  DONDE ESTAN LOS NUMEROS: en ningun sitio de aqui. Todo sale de Game.ficha.crear_player_combatant y de
 #  las filas_* de MenuScaffold, que es la MISMA fuente que la ficha de detalle del combate
 #  (combate_detalle.gd). Dos pantallas, un solo juego de formulas: si se reescribiera una cuenta
 #  aqui, las dos empezarian a decir cosas distintas del mismo personaje sin dar ningun error.
@@ -315,7 +315,7 @@ func _toggle() -> void:
 		# hay_modal() en vez de solo inventory_open: cubre la pila ENTERA de menus (tienda, taberna,
 		# herrero, mapa...). En solitario lo tapaba la pausa del arbol; en MULTI nada pausa y la ficha
 		# se abria encima de cualquier menu.
-		if Game._active_layer != null or Game.debug_panel_open or Game.hay_modal():
+		if Game._active_layer != null or Game.partidas.debug_panel_open or Game.hay_modal():
 			return
 		_set_open(true)
 	else:
@@ -634,7 +634,7 @@ func _pagina_a(i: int) -> void:
 # Cada cuenta es la MISMA llamada que hace combate_detalle._rejilla_stats. Ninguna se reescribe aqui.
 func _pagina_atributos(c: Combatant) -> void:
 	var pj: PersonajeData = _pj()
-	var magico: bool = Game.lleva_arma_magica(pj)
+	var magico: bool = Game.consumo.lleva_arma_magica(pj)
 	_row("Vida máxima", "%.0f" % c.max_hp)
 	# MANA Y ENERGIA aqui, con el resto de numeros: son atributos como los demas y las barras de
 	# debajo del muñeco se fueron (ver _sec_detalles). El maná solo si lo tiene.
@@ -905,7 +905,7 @@ func _abrir_modal_atributos() -> void:
 	# El COSTE DE MANA se queda (es un numero que te cambia lo que puedes lanzar), pero el bloque de
 	# "Poder mágico" y su desglose se fueron: el ataque mágico ya sale arriba en la misma moneda que
 	# el físico, y el multiplicador en crudo solo servia para explicar de donde salia ese numero.
-	var lm: Dictionary = Game.loadout_mods(pj)
+	var lm: Dictionary = Game.ficha.loadout_mods(pj)
 	if float(lm["mana_reduccion"]) > 0.0:
 		MenuScaffold.fila(vb, "  Coste de maná",
 			"-%.0f%%" % (float(lm["mana_reduccion"]) * 100.0), 210)
@@ -958,7 +958,7 @@ func _sec_arma() -> void:
 	# el bonus de ir a dual, lo que aporta la secundaria por su tamaño y las mejoras de Rapidez de las
 	# dos manos (la de la izquierda, a mitad). Sin esta linea el jugador ve dos fichas con dos numeros
 	# y ninguno es el que manda.
-	var lm: Dictionary = Game.loadout_mods(pj)
+	var lm: Dictionary = Game.ficha.loadout_mods(pj)
 	MenuScaffold.fila(_lista, "Velocidad del conjunto", "×%.2f" % float(lm["velocidad_mult"]))
 	if pj.equipped_off is WeaponData:
 		MenuScaffold.nota(_lista, "Lleva dos armas: se alternan golpe a golpe, cada una con su daño "
@@ -976,9 +976,9 @@ func _sec_arma() -> void:
 		_note("Sin arma: pelea a puños (poco daño, pero rápido y sin peso)." if es_main
 			else "Sin mano secundaria. Ahí caben otra arma, un escudo o una varita.")
 	else:
-		MenuScaffold.titulo_item(_content, Game.item_display_name(item),
-			Game.color_rareza_de(item), Game.intensidad_rareza_de(item), 17)
-		MenuScaffold.banner_item(_content, item, Game.item_plus(item),
+		MenuScaffold.titulo_item(_content, Game.escaparate.item_display_name(item),
+			Game.escaparate.color_rareza_de(item), Game.escaparate.intensidad_rareza_de(item), 17)
+		MenuScaffold.banner_item(_content, item, Game.escaparate.item_plus(item),
 			"Principal" if es_main else "Secundaria")
 		_resumen_pieza(_content, item)   # lo importante + runas; lo demas en ⌕ Información
 
@@ -1023,7 +1023,7 @@ func _pick_cand(i: int) -> void:
 # equipar o desequipar) es identica, y tenerla dos veces es tenerla desincronizada.
 func _catalogo() -> Array:
 	if _sec == SEC_ARMADURA:
-		return Game.owned_armor_de_slot(ARMOR_SLOTS[clampi(_sel, 0, 4)])
+		return Game.escaparate.owned_armor_de_slot(ARMOR_SLOTS[clampi(_sel, 0, 4)])
 	if _sel == 0:
 		# Armas validas como PRINCIPAL: solo las WeaponData del baul.
 		var r: Array = []
@@ -1110,18 +1110,18 @@ func _cambiar_arma() -> void:
 	var piezas: Array = []
 	for i in cat.size():
 		var it: Resource = cat[i]
-		var otro: PersonajeData = Game.quien_lleva(it)
+		var otro: PersonajeData = Game.mejora.quien_lleva(it)
 		var activo: bool = true
 		# Las secundarias incompatibles con la principal se dejan VER pero no elegir.
-		if not es_armadura and _sel == 1 and not Game._secundaria_valida(pj.equipped_main, it):
+		if not es_armadura and _sel == 1 and not Game.ficha._secundaria_valida(pj.equipped_main, it):
 			activo = false
 		# Lo que se ha llevado alguien de encargo tampoco: no esta en casa para quitarselo.
-		if otro != null and otro != pj and Game.esta_de_encargo(otro):
+		if otro != null and otro != pj and Game.encargos_grupo.esta_de_encargo(otro):
 			activo = false
 		# Sin "pie": el +N que iba ahi lo pinta la celda en su esquina, con el color de su nivel.
 		piezas.append({
 			"item": it, "pie": "",
-			"tooltip": _etiqueta_con_dueno(it, Game.item_display_name(it)),
+			"tooltip": _etiqueta_con_dueno(it, Game.escaparate.item_display_name(it)),
 			"marca": "" if otro == null else otro.nombre, "activo": activo,
 		})
 	var marcada: bool = _solo_seleccion and MenuScaffold.marcar_en_rejilla(_lista, _cand)
@@ -1145,9 +1145,9 @@ func _cambiar_arma() -> void:
 	_vitrina_item = item
 	_poner_retrato(item)
 	_vitrina.queue_redraw()
-	MenuScaffold.titulo_item(_content, Game.item_display_name(item),
-		Game.color_rareza_de(item), Game.intensidad_rareza_de(item), 17)
-	MenuScaffold.banner_item(_content, item, Game.item_plus(item), rotulo)
+	MenuScaffold.titulo_item(_content, Game.escaparate.item_display_name(item),
+		Game.escaparate.color_rareza_de(item), Game.escaparate.intensidad_rareza_de(item), 17)
+	MenuScaffold.banner_item(_content, item, Game.escaparate.item_plus(item), rotulo)
 	_aviso_dueno(item)
 	_resumen_pieza(_content, item)   # como la puesta: lo importante + runas; lo demas en ⌕ Información
 
@@ -1162,7 +1162,7 @@ func _cambiar_arma() -> void:
 	elif not es_armadura and _sel == 1:
 		if item == pj.equipped_main:
 			_note("Ya la lleva en la mano principal: para llevar dos hace falta otra igual.")
-		elif not Game._secundaria_valida(pj.equipped_main, item):
+		elif not Game.ficha._secundaria_valida(pj.equipped_main, item):
 			_note("No es compatible con el arma principal que lleva.")
 
 	var pueblo: bool = _se_puede_tocar()
@@ -1171,8 +1171,8 @@ func _cambiar_arma() -> void:
 	var fila := HBoxContainer.new()
 	fila.add_theme_constant_override("separation", 8)
 	_content.add_child(fila)
-	var puede: bool = pueblo and not Game.equipo_bloqueado_por_encargo(item, pj) and (es_armadura
-		or _sel == 0 or Game._secundaria_valida(pj.equipped_main, item) or item == _equipado())
+	var puede: bool = pueblo and not Game.ficha.equipo_bloqueado_por_encargo(item, pj) and (es_armadura
+		or _sel == 0 or Game.ficha._secundaria_valida(pj.equipped_main, item) or item == _equipado())
 	var eq: Button = MenuScaffold.pastilla(fila,
 		"Desequipar" if _cand_equipado() else "Equipar", _equipar, true, puede)
 	eq.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1250,7 +1250,7 @@ func _pintar_vitrina() -> void:
 	else:
 		IconoItem.pintar(_vitrina, centro, radio * 1.05, item, true)
 	# EL +N, en una pastilla bajo el aro. Solo si lo hay: "+0" no dice nada.
-	var n: int = Game.mejoras_actuales(item)
+	var n: int = Game.mejora.mejoras_actuales(item)
 	if n <= 0:
 		return
 	var fuente: Font = _vitrina.get_theme_font(&"font")
@@ -1275,7 +1275,7 @@ func _equipar() -> void:
 	if _cand < 0 or _cand >= cat.size():
 		return
 	var elegido: Resource = null if _cand_equipado() else cat[_cand]
-	if not _se_puede_tocar() or Game.equipo_bloqueado_por_encargo(elegido, _pj()):
+	if not _se_puede_tocar() or Game.ficha.equipo_bloqueado_por_encargo(elegido, _pj()):
 		return
 	var es_armadura: bool = (_sec == SEC_ARMADURA)
 	var slot: String = ARMOR_SLOTS[clampi(_sel, 0, 4)]
@@ -1283,11 +1283,11 @@ func _equipar() -> void:
 	# Si lo lleva otro, se pregunta antes: el modal llama a esto solo si dices que si.
 	_confirmar_robo(elegido, func():
 		if es_armadura:
-			Game.equipar_armadura(slot, elegido as ArmorData, _pj())
+			Game.ficha.equipar_armadura(slot, elegido as ArmorData, _pj())
 		elif es_main:
-			Game.equipar_arma(elegido as WeaponData, _pj())
+			Game.ficha.equipar_arma(elegido as WeaponData, _pj())
 		else:
-			Game.equipar_secundaria(elegido, _pj())
+			Game.ficha.equipar_secundaria(elegido, _pj())
 		# SE QUEDA EN CAMBIAR: aqui se equipa pieza a pieza (casco, luego guantes...) y echarte a la
 		# seccion tras cada una obligaba a volver a entrar. El candidato va a lo que te acabas de poner;
 		# si has desequipado, se queda donde estaba.
@@ -1338,22 +1338,22 @@ func _kit_habilidades(pj: PersonajeData) -> void:
 	# CON LOS HUECOS. Con la lista compactada (habilidades_equipadas) la posicion que se ve no era la
 	# posicion real: dejando el hueco 1 vacio, lo del 2 se pintaba en el 1 -- y como _soltar_kit usa la
 	# posicion VISUAL como indice al soltar, arrastrar apuntaba al hueco equivocado.
-	var puestas: Array = Game.habilidades_con_huecos(pj)
+	var puestas: Array = Game.saber.habilidades_con_huecos(pj)
 	var arma: WeaponData = Game.arma_main(pj)
 	var tipo: String = WEAPON_TIPO_LABELS[clampi(int(arma.tipo), 0,
 		WEAPON_TIPO_LABELS.size() - 1)]
 	# El rotulo dice con QUE arma es este kit porque el set se guarda por TIPO de arma (ver
-	# Game.clave_loadout): cambiar de espada a hacha cambia lo que sale aqui, y es a proposito.
+	# Game.saber.clave_loadout): cambiar de espada a hacha cambia lo que sale aqui, y es a proposito.
 	MenuScaffold.titulo(_kit_fijo, "Kit de %s" % tipo.to_lower(), 15)
 	_pista_arrastre()
 
 	# Lo que su equipo le PERMITE y ademas se sabe. El pool sale del arma y del escudo; el filtro de
 	# "desbloqueada" es lo que le ha enseñado el maestro (las `inicial` se saben siempre).
 	var disponibles: Array = []
-	for ab in Game.pool_habilidades(pj):
-		if not puestas.has(ab) and Game.habilidad_desbloqueada(ab, pj):
+	for ab in Game.saber.pool_habilidades(pj):
+		if not puestas.has(ab) and Game.saber.habilidad_desbloqueada(ab, pj):
 			disponibles.append(ab)
-	_pintar_kit(puestas, disponibles, Game.MAX_HABILIDADES, "hueco",
+	_pintar_kit(puestas, disponibles, Game.saber.MAX_HABILIDADES, "hueco",
 		"Lo que su equipo le permite", "Su arma no aporta ninguna técnica que sepa usar. "
 		+ "El maestro de armas enseña las que faltan.")
 
@@ -1371,17 +1371,17 @@ func _kit_magias(pj: PersonajeData) -> void:
 		+ "una, el hechizo se vuelve contra quien lo recita.")
 	_pista_arrastre()
 	# CON LOS HUECOS, por lo mismo que las habilidades: la ranura donde sueltas es la ranura donde
-	# se guarda (ver Game._set_hechizos). Con la lista compacta de antes, soltar en la 2 con la 1
+	# se guarda (ver Game.saber._set_hechizos). Con la lista compacta de antes, soltar en la 2 con la 1
 	# vacia acababa pintandolo en la 1.
-	var puestas: Array = Game.hechizos_con_huecos(pj)
+	var puestas: Array = Game.saber.hechizos_con_huecos(pj)
 	# DISPONIBLES y no sabidos: aqui tiene que salir tambien el hechizo que presta el arma (el pulso
 	# menor del baston / la varita), que se puede lanzar sin haberlo aprendido. Si se quita de la
 	# ranura cae a este pool y se puede volver a poner; al soltar el arma desaparece de los dos.
 	var disponibles: Array = []
-	for s in Game.hechizos_disponibles(pj):
+	for s in Game.saber.hechizos_disponibles(pj):
 		if not puestas.has(s):
 			disponibles.append(s)
-	_pintar_kit(puestas, disponibles, Game.MAX_HECHIZOS, "ranura",
+	_pintar_kit(puestas, disponibles, Game.saber.MAX_HECHIZOS, "ranura",
 		"Se las sabe, pero no las lleva",
 		"Se sabe todas las que lleva puestas. Los grimorios enseñan más.")
 	_ficha_kit(pj, true)
@@ -1461,7 +1461,7 @@ func _celda_kit(grid: GridContainer, it: Resource, pos: int, es_ranura: bool, tx
 # Cuantas RANURAS tiene la subpestaña abierta. Sale de la seccion y no de un parametro porque lo
 # preguntan tres sitios distintos y con tres copias acaban discrepando.
 func _topes_kit() -> int:
-	return Game.MAX_HECHIZOS if _es_magia() else Game.MAX_HABILIDADES
+	return Game.saber.MAX_HECHIZOS if _es_magia() else Game.saber.MAX_HABILIDADES
 
 
 func _es_magia() -> bool:
@@ -1482,14 +1482,14 @@ func _soltar_kit(it: Resource, _origen_pos: int, origen_ranura: bool,
 	var pj: PersonajeData = _pj()
 	if destino_ranura:
 		if _es_magia():
-			Game.colocar_hechizo(it as SpellData, destino_pos, pj)
+			Game.saber.colocar_hechizo(it as SpellData, destino_pos, pj)
 		else:
-			Game.colocar_habilidad(it as AbilityData, destino_pos, pj)
+			Game.saber.colocar_habilidad(it as AbilityData, destino_pos, pj)
 	elif origen_ranura:
 		if _es_magia():
-			Game.quitar_hechizo(it as SpellData, pj)
+			Game.saber.quitar_hechizo(it as SpellData, pj)
 		else:
-			Game.desequipar_habilidad(it as AbilityData, pj)
+			Game.saber.desequipar_habilidad(it as AbilityData, pj)
 	else:
 		return   # de abajo a abajo: no hay nada que cambiar
 	_rebuild()
@@ -1551,7 +1551,7 @@ func _ficha_kit(pj: PersonajeData, es_magia: bool) -> void:
 		if it.has_method("es_area"):
 			_row("Alcance", "Área" if it.es_area() else "Individual")
 		var l := Label.new()
-		l.text = it.resumen(Game.manos_de(it, pj)) if it.has_method("resumen") \
+		l.text = it.resumen(Game.saber.manos_de(it, pj)) if it.has_method("resumen") \
 			else str(it.get("descripcion"))
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1559,7 +1559,7 @@ func _ficha_kit(pj: PersonajeData, es_magia: bool) -> void:
 
 	# EL BOTON. Solo en el pueblo, como el resto del equipo.
 	var pueblo: bool = _se_puede_tocar()
-	var lleno: bool = Game.hechizos_llenos(pj) if es_magia else Game.habilidades_llenas(pj)
+	var lleno: bool = Game.saber.hechizos_llenos(pj) if es_magia else Game.saber.habilidades_llenas(pj)
 	_content.add_child(HSeparator.new())
 	if not pueblo:
 		_nota_no_se_toca("Solo se cambia en el pueblo. Aquí es solo consulta.")
@@ -1583,14 +1583,14 @@ func _alternar_kit(it: Resource, puesto: bool, es_magia: bool) -> void:
 	var pj: PersonajeData = _pj()
 	if es_magia:
 		if puesto:
-			Game.quitar_hechizo(it as SpellData, pj)
+			Game.saber.quitar_hechizo(it as SpellData, pj)
 		else:
-			Game.equipar_hechizo(it as SpellData, pj)
+			Game.saber.equipar_hechizo(it as SpellData, pj)
 	else:
 		if puesto:
-			Game.desequipar_habilidad(it as AbilityData, pj)
+			Game.saber.desequipar_habilidad(it as AbilityData, pj)
 		else:
-			Game.equipar_habilidad(it as AbilityData, pj)
+			Game.saber.equipar_habilidad(it as AbilityData, pj)
 	_sel = 0
 	_rebuild()
 
@@ -1609,12 +1609,12 @@ func _ficha_hechizo(s: SpellData) -> void:
 	# el combate, no una cifra de catalogo. La etiqueta lleva el "(100%)" porque este numero es la
 	# REFERENCIA de la que salen todos los porcentajes de la frase de abajo, y NO el daño total que
 	# reparte el hechizo (la Andanada pone 43 y luego dice 150% + 75%, que suman bastante mas).
-	var ref: float = s.dano_mostrado() * Game.poder_magico(_pj())
+	var ref: float = s.dano_mostrado() * Game.ficha.poder_magico(_pj())
 	if s.tipo == SpellData.TipoEfecto.ATAQUE and s.dano_base > 0.0:
 		_row("Daño base (100 %)", "%.0f" % ref)
 	# CURA: lo que pone ESTE personaje (su Magia y su baston), aparte del % de vida. La cura no escala
 	# como el daño (ver StatsMath.resolve_heal), por eso no sale de 'ref'.
-	var cura_magica: float = Game.cura_magica_de(s, _pj())
+	var cura_magica: float = Game.estados_mapa.cura_magica_de(s, _pj())
 	if s.tipo == SpellData.TipoEfecto.CURACION:
 		_row("Cura", "%s de la vida máxima + %.0f" % [s._pct(s.cura_pct), cura_magica])
 
@@ -1651,7 +1651,7 @@ func _ficha_hechizo(s: SpellData) -> void:
 	# sin esta linea el dia que cambias de arma la magia desaparece de la ficha y parece un fallo del
 	# juego. Solo sale si NO te lo has aprendido: leido el grimorio ya es tuyo y deja de ser prestado.
 	var p_pres: PersonajeData = _pj()
-	if s == Game.hechizo_del_arma(p_pres) and not Game.hechizos_sabidos(p_pres).has(s):
+	if s == Game.saber.hechizo_del_arma(p_pres) and not Game.saber.hechizos_sabidos(p_pres).has(s):
 		var fuente = p_pres.equipped_main
 		if not (fuente is WeaponData and fuente.hechizo_base == s):
 			fuente = p_pres.equipped_off
@@ -1707,7 +1707,7 @@ func _sec_armadura() -> void:
 	for slot in ARMOR_SLOTS:
 		var pieza: Resource = pj.get("equipped_" + slot) as Resource
 		piezas.append(_celda_equipo(pieza, ARMOR_SLOT_LABELS[slot],
-			Game.item_display_name(pieza) if pieza != null else "(sin pieza)"))
+			Game.escaparate.item_display_name(pieza) if pieza != null else "(sin pieza)"))
 	MenuScaffold.rejilla_objetos(_lista, piezas, _sel, _pick, _columnas(), LADO_CELDA)
 	# Los SETS DE RUNAS de la armadura que llevas (x/5; en verde desde 2, que es cuando empieza a dar).
 	_lista.add_child(HSeparator.new())
@@ -1720,9 +1720,9 @@ func _sec_armadura() -> void:
 		_title(ARMOR_SLOT_LABELS[slot_sel])
 		_note("Sin pieza. Va ligero: más velocidad y ninguna defensa en esta ranura.")
 	else:
-		MenuScaffold.titulo_item(_content, Game.item_display_name(actual),
-			Game.color_rareza_de(actual), Game.intensidad_rareza_de(actual), 17)
-		MenuScaffold.banner_item(_content, actual, Game.item_plus(actual),
+		MenuScaffold.titulo_item(_content, Game.escaparate.item_display_name(actual),
+			Game.escaparate.color_rareza_de(actual), Game.escaparate.intensidad_rareza_de(actual), 17)
+		MenuScaffold.banner_item(_content, actual, Game.escaparate.item_plus(actual),
 			ARMOR_SLOT_LABELS[slot_sel])
 		_resumen_pieza(_content, actual)   # lo importante + runas; lo demas en ⌕ Información
 
@@ -1742,7 +1742,7 @@ func _sec_armadura() -> void:
 #  Las dos capas de perks de este personaje, cada una con su regla:
 #    - DESARROLLO: lo eliges tu al subir de nivel, y sube de rango (I..S) solo, con su contador
 #      OCULTO. Lo que NO se enseña nunca es cuanto te falta para desbloquear uno (ver el comentario
-#      de Game.DESARROLLOS): el contador es secreto a proposito.
+#      de Game.excelia.DESARROLLOS): el contador es secreto a proposito.
 #    - PASIVAS: no se eligen. Caen solas, rarisimo, y solo aparecen al actualizar el estado en el
 #      altar. Aqui se ven las que YA tienes; las pendientes no salen, que para eso son pendientes.
 # ============================================================
@@ -1778,7 +1778,7 @@ func _sec_desarrollo() -> void:
 # Los desarrollos que este personaje TIENE (rango > 0), cada uno ya con su rango leido.
 func _mis_desarrollos(pj: PersonajeData) -> Array:
 	var out: Array = []
-	for d in Game.DESARROLLOS:
+	for d in Game.excelia.DESARROLLOS:
 		var rango: int = Game.desarrollos.desarrollo_rango(str(d["id"]), pj)
 		if rango <= 0:
 			continue
@@ -1789,12 +1789,12 @@ func _mis_desarrollos(pj: PersonajeData) -> Array:
 
 func _mis_pasivas(pj: PersonajeData) -> Array:
 	var out: Array = []
-	for p in Game.PASIVAS_RNG:
-		if not Game.tiene_pasiva(str(p["id"]), pj):
+	for p in Game.excelia.PASIVAS_RNG:
+		if not Game.excelia.tiene_pasiva(str(p["id"]), pj):
 			continue
 		# Amarillo legendario y centelleando, igual que cuando aparecio en el altar: es lo mas raro
 		# que hay en el juego y tiene que seguir cantando cada vez que abres la ficha.
-		out.append({"nombre": str(p["nombre"]), "desc": Game.pasiva_desc(p),
+		out.append({"nombre": str(p["nombre"]), "desc": Game.excelia.pasiva_desc(p),
 			"pie": "pasiva", "color": Upgrades.rareza_color(4), "brillo": 1.0})
 	return out
 
@@ -1849,14 +1849,14 @@ func _lista_desarrollo(nodos: Array, titulo: String, nota: String, vacio: String
 # ============================================================
 #  ¿QUIEN LLEVA ESTO?
 #  El baul es COMUN a todo el grupo, asi que la misma espada aparece en el catalogo de los tres.
-#  Equiparsela a uno se la quita al otro (Game._quitar_a_los_demas): es lo que se quiere, pero tiene
+#  Equiparsela a uno se la quita al otro (Game.ficha._quitar_a_los_demas): es lo que se quiere, pero tiene
 #  que VERSE antes de pulsar, o le dejas a alguien en pelotas sin enterarte.
 # ============================================================
 
 # El companero que lleva PUESTO este objeto, o null si no lo lleva nadie mas. Nunca devuelve al
 # personaje que estas mirando: que lo lleve el no es un conflicto, es el estado normal.
 func _quien_lleva(item: Resource) -> PersonajeData:
-	var otro: PersonajeData = Game.quien_lleva(item)
+	var otro: PersonajeData = Game.mejora.quien_lleva(item)
 	return null if otro == _pj() else otro
 
 
@@ -1864,12 +1864,12 @@ func _quien_lleva(item: Resource) -> PersonajeData:
 # solo si no esta DE ENCARGO: quien esta fuera se ha llevado lo que tiene puesto. Se le sigue pudiendo
 # mirar la ficha, que es solo consulta.
 func _se_puede_tocar() -> bool:
-	return Game.en_pueblo() and not Game.esta_de_encargo(_pj())
+	return Game.en_pueblo() and not Game.encargos_grupo.esta_de_encargo(_pj())
 
 
 # La nota que explica por que no se puede tocar. 'fuera_del_pueblo' es la de cada seccion.
 func _nota_no_se_toca(fuera_del_pueblo: String) -> void:
-	if Game.esta_de_encargo(_pj()):
+	if Game.encargos_grupo.esta_de_encargo(_pj()):
 		_note("Está de encargo: no se le puede cambiar nada hasta que recojas el encargo.")
 	elif not Game.en_pueblo():
 		_note(fuera_del_pueblo)
@@ -1889,7 +1889,7 @@ func _aviso_dueno(item: Resource) -> void:
 		return
 	var l := Label.new()
 	l.text = "🔒 Lo lleva puesto %s. Si lo equipas, se lo quitas." % otro.nombre
-	if Game.esta_de_encargo(otro):
+	if Game.encargos_grupo.esta_de_encargo(otro):
 		l.text = "🔒 Lo lleva %s, que está de encargo: no se le puede quitar." % otro.nombre
 	l.add_theme_color_override("font_color", Color(0.9, 0.5, 0.5))
 	l.add_theme_font_size_override("font_size", 12)
@@ -1917,8 +1917,8 @@ func _confirmar_robo(item: Resource, al_aceptar: Callable) -> void:
 	d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	d.add_theme_color_override("font_color", GRIS)
 	cuerpo.add_child(d)
-	MenuScaffold.titulo_item(cuerpo, Game.item_display_name(item), Game.color_rareza_de(item),
-		Game.intensidad_rareza_de(item), 16)
+	MenuScaffold.titulo_item(cuerpo, Game.escaparate.item_display_name(item), Game.escaparate.color_rareza_de(item),
+		Game.escaparate.intensidad_rareza_de(item), 16)
 	MenuScaffold.pastilla(m["acciones"], "Cancelar", _cerrar_modal, false)
 	MenuScaffold.pastilla(m["acciones"], "Sí, quitárselo", func():
 		_cerrar_modal()
@@ -1935,11 +1935,11 @@ func _confirmar_robo(item: Resource, al_aceptar: Callable) -> void:
 func _weapon_stats(vb: VBoxContainer, w: WeaponData) -> void:
 	if w == null:
 		return
-	var m: Dictionary = Game.meta_de(w)
+	var m: Dictionary = Game.desgaste.meta_de(w)
 	var tier: int = int(m["tier"])
 	var rareza: int = int(m["rareza"])
 	var mejoras: Dictionary = m["mejoras"]
-	var tmult: float = Game.tier_mult(tier)
+	var tmult: float = Game.desgaste.tier_mult(tier)
 	var mods: Dictionary = Upgrades.weapon_mods(w, tmult, rareza, mejoras)
 	# El BASE de ESTA arma no es el del .tres: es el suyo con su tier y su rareza, sin las mejoras.
 	var base: Dictionary = Upgrades.weapon_mods(w, tmult, rareza, {})
@@ -1951,7 +1951,7 @@ func _weapon_stats(vb: VBoxContainer, w: WeaponData) -> void:
 	# antes de llegar al enemigo. El motion value no tiene fila propia porque va dentro de este
 	# numero. El DESGASTE de ESTA pieza entra en la cuenta: decir "20 de ataque" con la fila de abajo
 	# marcando un 60% es contar dos cosas que no casan (el combate ya le aplica el ×0.90).
-	var dur: float = Game.durabilidad_item(w)
+	var dur: float = Game.desgaste.durabilidad_item(w)
 	_row_en(vb, "Ataque", _con_mejoras("%.1f",
 		MenuScaffold.dano_arma(w, float(base["raw"]), _pj(), dur),
 		MenuScaffold.dano_arma(w, float(mods["raw"]), _pj(), dur)))
@@ -1982,7 +1982,7 @@ func _weapon_stats(vb: VBoxContainer, w: WeaponData) -> void:
 # 15%" y no habia forma de saber que 5 de esos puntos los ponia el Refuerzo que acababas de forjar.
 func _shield_stats(vb: VBoxContainer, sh: ShieldData, tier: int, rareza: int,
 		mejoras: Dictionary) -> void:
-	var tmult: float = Game.tier_mult(tier)
+	var tmult: float = Game.desgaste.tier_mult(tier)
 	var mods: Dictionary = Upgrades.shield_mods(sh, tmult, rareza, mejoras)
 	var base: Dictionary = Upgrades.shield_mods(sh, tmult, rareza, {})
 	var tamanos: Array = MenuScaffold.SHIELD_TAMANO_LABELS
@@ -2042,7 +2042,7 @@ func _off_stats(vb: VBoxContainer, item: Resource) -> void:
 		_weapon_stats(vb, item as WeaponData)
 		return
 	# Escudo y varita tambien tienen su tier/rareza/mejoras.
-	var m: Dictionary = Game.meta_de(item)
+	var m: Dictionary = Game.desgaste.meta_de(item)
 	var tier: int = int(m["tier"])
 	var rareza: int = int(m["rareza"])
 	var mejoras: Dictionary = m["mejoras"]
@@ -2050,7 +2050,7 @@ func _off_stats(vb: VBoxContainer, item: Resource) -> void:
 		_shield_stats(vb, item as ShieldData, tier, rareza, mejoras)
 	elif item is WandData:
 		var wd := item as WandData
-		var tm: float = Game.tier_mult(tier)
+		var tm: float = Game.desgaste.tier_mult(tier)
 		_magic_stats(vb, Upgrades.magic_mods(wd.magic_amp, tm, rareza, mejoras),
 			Upgrades.magic_mods(wd.magic_amp, tm, rareza, {}), wd.mp_regen_turno, wd.cast_vel_mult)
 	_pie_pieza(vb, item, mejoras, rareza)
@@ -2063,13 +2063,13 @@ func _off_stats(vb: VBoxContainer, item: Resource) -> void:
 func _armor_stats(vb: VBoxContainer, a: ArmorData) -> void:
 	if a == null:
 		return
-	var am: Dictionary = Game.meta_de(a)
+	var am: Dictionary = Game.desgaste.meta_de(a)
 	var mejoras: Dictionary = am["mejoras"]
 	for f in MenuScaffold.filas_armadura(a, int(am["tier"]), int(am["rareza"]), mejoras,
-			Game.durabilidad_item(a), MenuScaffold.factor_resistencia(_pj()),
+			Game.desgaste.durabilidad_item(a), MenuScaffold.factor_resistencia(_pj()),
 			MenuScaffold.factor_voluntad(_pj())):
 		_row_en(vb, str(f[0]), str(f[1]))
-	_row_en(vb, "Durabilidad", Game.durabilidad_txt_item(a), Game.durabilidad_color(a))
+	_row_en(vb, "Durabilidad", Game.desgaste.durabilidad_txt_item(a), Game.desgaste.durabilidad_color(a))
 	if not mejoras.is_empty():
 		MenuScaffold.nota(vb, _lista_mejoras(mejoras))
 
@@ -2081,7 +2081,7 @@ func _pie_pieza(vb: VBoxContainer, item: Resource, mejoras: Dictionary, rareza: 
 	_row_en(vb, "Mejoras", "%d / %d" % [
 		Upgrades.total_mejoras(mejoras), Upgrades.rareza_slots(rareza)])
 	# DESGASTE: gastada pega menos y ROTA se va a los suelos. Se repara en el herrero.
-	_row_en(vb, "Durabilidad", Game.durabilidad_txt_item(item), Game.durabilidad_color(item))
+	_row_en(vb, "Durabilidad", Game.desgaste.durabilidad_txt_item(item), Game.desgaste.durabilidad_color(item))
 	if not mejoras.is_empty():
 		MenuScaffold.nota(vb, _lista_mejoras(mejoras))
 
@@ -2090,8 +2090,8 @@ func _pie_pieza(vb: VBoxContainer, item: Resource, mejoras: Dictionary, rareza: 
 # el de info"): los dos o tres numeros que deciden, sus RUNAS (set con las piezas que llevas, en verde si funciona) y la
 # durabilidad. Todo lo demas, en el modal de _abrir_ficha_completa.
 func _resumen_pieza(vb: VBoxContainer, item: Resource) -> void:
-	var m: Dictionary = Game.meta_de(item)
-	var tmult: float = Game.tier_mult(int(m["tier"]))
+	var m: Dictionary = Game.desgaste.meta_de(item)
+	var tmult: float = Game.desgaste.tier_mult(int(m["tier"]))
 	var rareza: int = int(m["rareza"])
 	var mejoras: Dictionary = m["mejoras"]
 	if item is WeaponData:
@@ -2102,7 +2102,7 @@ func _resumen_pieza(vb: VBoxContainer, item: Resource) -> void:
 		if w.es_magica:
 			var mg: Dictionary = Upgrades.magic_mods(w.magic_amp, tmult, rareza, mejoras)
 			_row_en(vb, "Ataque mágico", "%.1f" % MenuScaffold.dano_magico(_pj(), float(mg["magic_amp"])))
-		_row_en(vb, "Ataque", "%.1f" % MenuScaffold.dano_arma(w, float(mods["raw"]), _pj(), Game.durabilidad_item(w)))
+		_row_en(vb, "Ataque", "%.1f" % MenuScaffold.dano_arma(w, float(mods["raw"]), _pj(), Game.desgaste.durabilidad_item(w)))
 		_row_en(vb, "Probabilidad de crítico", _fmt_pct(float(mods["crit"])))
 		_row_en(vb, "Daño crítico", "×%.2f" % (StatsMath.CRIT_MULT + float(mods["crit_dmg"])))
 	elif item is ShieldData:
@@ -2118,11 +2118,11 @@ func _resumen_pieza(vb: VBoxContainer, item: Resource) -> void:
 		_row_en(vb, "Crítico mágico", _fmt_pct(float(mgw["crit_magico"])))
 	elif item is ArmorData:
 		for f in MenuScaffold.filas_armadura(item as ArmorData, int(m["tier"]), rareza, mejoras,
-				Game.durabilidad_item(item), MenuScaffold.factor_resistencia(_pj()), MenuScaffold.factor_voluntad(_pj())):
+				Game.desgaste.durabilidad_item(item), MenuScaffold.factor_resistencia(_pj()), MenuScaffold.factor_voluntad(_pj())):
 			if str(f[0]) in ["Defensa", "Defensa mágica", "Defensa de la pieza", "Defensa mágica de la pieza"]:
 				_row_en(vb, str(f[0]), str(f[1]))
 	_row_en(vb, "Mejoras", "%d / %d" % [Upgrades.total_mejoras(mejoras), Upgrades.rareza_slots(rareza)])
-	_row_en(vb, "Durabilidad", Game.durabilidad_txt_item(item), Game.durabilidad_color(item))
+	_row_en(vb, "Durabilidad", Game.desgaste.durabilidad_txt_item(item), Game.desgaste.durabilidad_color(item))
 	MenuScaffold.bloque_runas(vb, item)
 	# LA LUPA de la pieza: la ficha entera en un modal.
 	var lupa := HBoxContainer.new()
@@ -2135,7 +2135,7 @@ func _resumen_pieza(vb: VBoxContainer, item: Resource) -> void:
 # La FICHA ENTERA de una pieza, en un modal con scroll (lo de antes en la columna, mas sus runas).
 func _abrir_ficha_completa(item: Resource) -> void:
 	_cerrar_modal()
-	var m: Dictionary = MenuScaffold.modal(_root, Game.item_display_name(item), 640.0, _cerrar_modal)
+	var m: Dictionary = MenuScaffold.modal(_root, Game.escaparate.item_display_name(item), 640.0, _cerrar_modal)
 	_modal = m["capa"]
 	_ver_muneco(false)
 	var scroll := ScrollContainer.new()
@@ -2181,11 +2181,11 @@ func _con_mejoras_pct(base: float, total: float) -> String:
 
 
 func _main_nombre(item: Resource) -> String:
-	return "— (sin arma)" if item == null else Game.item_display_name(item)
+	return "— (sin arma)" if item == null else Game.escaparate.item_display_name(item)
 
 
 func _off_nombre(item: Resource) -> String:
-	return "— (sin secundaria)" if item == null else Game.item_display_name(item)
+	return "— (sin secundaria)" if item == null else Game.escaparate.item_display_name(item)
 
 
 # UNA CELDA de la rejilla de equipo: el objeto puesto en esa ranura, o la ranura vacia. El rotulo del
@@ -2207,7 +2207,7 @@ func _combatiente() -> Combatant:
 	var pj: PersonajeData = _pj()
 	var hp_was: float = pj.current_hp
 	var mp_was: float = pj.current_mp
-	var c: Combatant = Game.crear_player_combatant(pj)
+	var c: Combatant = Game.ficha.crear_player_combatant(pj)
 	pj.current_hp = hp_was
 	pj.current_mp = mp_was
 	return c

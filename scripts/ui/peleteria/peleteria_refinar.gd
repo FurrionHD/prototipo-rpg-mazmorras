@@ -141,17 +141,17 @@ func _recoger(modo: int) -> Array:
 	var origenes: Array = []
 	match modo:
 		Modo.CORREAS:
-			for c in Game.correas_forja():
+			for c in Game.materiales_taller.correas_forja():
 				var tier: int = int((c as MaterialData).tier)
-				var cuero: MaterialData = Game.cuero_de_tier(tier)
+				var cuero: MaterialData = Game.materiales_taller.cuero_de_tier(tier)
 				if cuero != null:
 					origenes.append(cuero)
 		Modo.CUERDAS:
-			origenes = Game.curtidos_para_cuerda()
+			origenes = Game.materiales_taller.curtidos_para_cuerda()
 		Modo.HILAR:
-			origenes = Game.plantas_hilables_conocidas()
+			origenes = Game.materiales_taller.plantas_hilables_conocidas()
 		_:
-			origenes = Game.cueros_crudos_conocidos()
+			origenes = Game.materiales_taller.cueros_crudos_conocidos()
 
 	var por_uno: int = Forge.CUERO_POR_CURTIDO
 	match modo:
@@ -162,11 +162,11 @@ func _recoger(modo: int) -> Array:
 		var origen: MaterialData = o as MaterialData
 		if origen == null:
 			continue
-		var destino: MaterialData = Game.curtido_de(origen)
+		var destino: MaterialData = Game.materiales_taller.curtido_de(origen)
 		match modo:
-			Modo.CORREAS: destino = Game.correa_de_tier(int(origen.tier))
-			Modo.CUERDAS: destino = Game.cuerda_de(origen)
-			Modo.HILAR: destino = Game.tela_de(origen)
+			Modo.CORREAS: destino = Game.materiales_taller.correa_de_tier(int(origen.tier))
+			Modo.CUERDAS: destino = Game.materiales_taller.cuerda_de(origen)
+			Modo.HILAR: destino = Game.materiales_taller.tela_de(origen)
 		if destino == null:
 			continue
 		# LO DESBLOQUEADO SALE SIEMPRE (lo pidio el usuario): sin nada de esa piel queda una celda
@@ -245,7 +245,7 @@ func _ficha(vb: VBoxContainer, modo: int) -> void:
 func _en_el_almacen(vb: VBoxContainer, destino: MaterialData) -> void:
 	var hay: Array = []
 	for cal in t.CALIDADES:
-		var n: int = Game.items_calidad_en_hogar(destino, int(cal))
+		var n: int = Game.mejora.items_calidad_en_hogar(destino, int(cal))
 		if n > 0:
 			hay.append({"cal": int(cal), "n": n})
 	vb.add_child(HSeparator.new())
@@ -311,10 +311,10 @@ func _refinar(modo: int, s: Dictionary) -> void:
 		return
 	var n: int = 0
 	match modo:
-		Modo.CORREAS: n = Game.hacer_correa(int(s["cal"]), veces, int(s["tier"]))
-		Modo.CUERDAS: n = Game.hacer_cuerda(s["mat"] as MaterialData, int(s["cal"]), veces)
-		Modo.HILAR: n = Game.hilar(int(s["cal"]), veces, s["mat"] as MaterialData)
-		_: n = Game.curtir(int(s["cal"]), veces, s["mat"] as MaterialData)
+		Modo.CORREAS: n = Game.materiales_taller.hacer_correa(int(s["cal"]), veces, int(s["tier"]))
+		Modo.CUERDAS: n = Game.materiales_taller.hacer_cuerda(s["mat"] as MaterialData, int(s["cal"]), veces)
+		Modo.HILAR: n = Game.materiales_taller.hilar(int(s["cal"]), veces, s["mat"] as MaterialData)
+		_: n = Game.materiales_taller.curtir(int(s["cal"]), veces, s["mat"] as MaterialData)
 	Net.hogar.cerrar_taller()
 	if n > 0:
 		t.decir("Sacas %d %s de calidad %s." % [n,

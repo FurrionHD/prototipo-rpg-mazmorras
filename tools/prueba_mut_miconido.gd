@@ -255,7 +255,7 @@ func _correr() -> void:
 	var al: Combatant = combat._aliados[1] if combat._aliados.size() > 1 else null
 	_ver(al != null, "hay un segundo de los tuyos")
 	if al != null:
-		var pj_al: PersonajeData = Game.pj_de_combatant(al)
+		var pj_al: PersonajeData = Game.estados_mapa.pj_de_combatant(al)
 		var max_al: float = al.max_hp
 		al.max_energy = 120.0
 		al.current_energy = 37.0
@@ -488,7 +488,7 @@ func _correr() -> void:
 			var entro: bool = true
 			for _int in 12:
 				fp.current_hp = fp.max_hp
-				entro = combat._golpe_basico(fp, 1.0, "", true, 0, "su arma", 1.0, Game.pj_de_combatant(yo))
+				entro = combat._golpe_basico(fp, 1.0, "", true, 0, "su arma", 1.0, Game.estados_mapa.pj_de_combatant(yo))
 				if not entro:
 					break
 			combat._player = jugador_antes

@@ -77,7 +77,7 @@ func _correr() -> void:
 		pisos[en.enemy_data.enemy_name] = [en.piso_min, en.piso_max]
 	_ver(pisos.get("Polilla de esporas", []) == [9, 11] and pisos.get("Polilla de luto", []) == [11, 12],
 		"spawns: pavon 9-11, de luto 11-12 (%s)" % str(pisos))
-	_ver(Game.rutas_enemigos().has(LUTO) if Game.has_method("rutas_enemigos") else true, "la de luto, en la lista de enemigos")
+	_ver(Game.plantillas_item.rutas_enemigos().has(LUTO), "la de luto, en la lista de enemigos")
 
 	print("2) EL ARBOL")
 	var vig: MutacionData = pav.mutacion_de(&"vigilia")

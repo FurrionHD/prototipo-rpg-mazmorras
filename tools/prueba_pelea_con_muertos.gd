@@ -55,7 +55,7 @@ func _correr() -> void:
 	print("1) una pelea solo contra un cadaver no se abre")
 	_ver(not (await sala.pelear([muerto], false) != null), "start_combat([muerto]) = no")
 	await _esperar(5)
-	_ver(not Game.combate_activo(), "no hay pelea")
+	_ver(not Game.en_pelea.combate_activo(), "no hay pelea")
 	print("2) con un vivo y un cadaver: solo entra el vivo")
 	_ver((await sala.pelear([muerto, vivo], false) != null), "se abre contra el vivo")
 	await _esperar(8)
@@ -68,7 +68,7 @@ func _correr() -> void:
 	_ver(combat != null and combat._enemies.size() == 1 and combat._enemies[0].is_alive(),
 		"un solo enemigo, vivo (%d)" % (combat._enemies.size() if combat != null else -1))
 	print("3) un cadaver no se une a la pelea empezada")
-	_ver(not Game.unir_enemigo_al_combate(otro_muerto), "unir_enemigo_al_combate(cadaver) = no")
+	_ver(not Game.en_pelea.unir_enemigo_al_combate(otro_muerto), "unir_enemigo_al_combate(cadaver) = no")
 	_ver(combat._enemies.size() == 1, "sigue habiendo uno")
 	print("FIN: %s (%d MAL)" % ["TODO BIEN" if _mal == 0 else "HAY FALLOS", _mal])
 	get_tree().quit(1 if _mal > 0 else 0)

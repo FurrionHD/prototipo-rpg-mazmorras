@@ -24,7 +24,7 @@ func _ready() -> void:
 		push_error("[sacar jugador] no hay Player")
 		get_tree().quit(1)
 		return
-	Game.set_imagen_cuerpo(PackedByteArray())
+	Game.caras.set_imagen_cuerpo(PackedByteArray())
 	var pj: PersonajeData = Game.lider()
 	var pc: Dictionary = pj.pieza("cara")
 	pj.poner_pieza("cara", "chibi", pc["color"], pc["metal"])

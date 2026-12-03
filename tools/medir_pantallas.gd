@@ -28,7 +28,7 @@ func _ready() -> void:
 func _correr() -> void:
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 	Game.asegurar_uids()
 	_falso_jugador()
 	# EL PUEBLO DE MENTIRA: el equipo solo se cambia en el pueblo (Game.en_pueblo mira la escena actual).
@@ -269,18 +269,18 @@ func _p_taller() -> void:
 	await _medir("   boticaria: pintar_artesanos", func():
 		men.pintar_artesanos(men.oficio(), "pocion", "Tiene Mezcla"))
 	await _medir("   boticaria: _cuantas_salen x todas", func():
-		Game.abrir_recuento_hogar()
+		Game.mejora.abrir_recuento_hogar()
 		for r in men.stacks:
 			men.recetas._cuantas_salen(r)
-		Game.cerrar_recuento_hogar())
+		Game.mejora.cerrar_recuento_hogar())
 	await _medir("   boticaria: _cuantas_salen SIN recuento", func():
 		for r in men.stacks:
 			men.recetas._cuantas_salen(r))
 	await _medir("   boticaria: _ficha", func():
-		Game.abrir_recuento_hogar()
+		Game.mejora.abrir_recuento_hogar()
 		MenuScaffold.vaciar(men._content)
 		men.recetas._ficha(men._content)
-		Game.cerrar_recuento_hogar())
+		Game.mejora.cerrar_recuento_hogar())
 	var R = men.recetas
 	var r: RecipeData = men.stacks[men.sel]
 	var vb: VBoxContainer = men._content
@@ -290,13 +290,13 @@ func _p_taller() -> void:
 		return func():
 			MenuScaffold.vaciar(men._content)
 			MenuScaffold.vaciar(men._acciones)
-			Game.abrir_recuento_hogar()
+			Game.mejora.abrir_recuento_hogar()
 			f.call()
-			Game.cerrar_recuento_hogar()
+			Game.mejora.cerrar_recuento_hogar()
 	await _medir("   ficha: _capar_y_publicar", envuelto.call(func(): R._capar_y_publicar(r)))
 	await _medir("   ficha: banner_item", func(): MenuScaffold.vaciar(vb); MenuScaffold.banner_item(vb, r.resultado, "", "x"))
 	await _medir("   ficha: resumen", func(): r.resultado.resumen(Game.player_max_hp(), Game.player_max_mp()))
-	await _medir("   ficha: pociones_de_seleccion", func(): Game.pociones_de_seleccion(r, R._seleccion))
+	await _medir("   ficha: pociones_de_seleccion", func(): Game.mejora.pociones_de_seleccion(r, R._seleccion))
 	await _medir("   ficha: _ingrediente x todos", envuelto.call(func():
 		for i in r.ingredientes.size():
 			if r.ingredientes[i] != null and r.ingredientes[i].material != null:
@@ -395,7 +395,7 @@ func _p_mapa() -> void:
 	await get_tree().process_frame
 	# La partida de referencia no trae libreta: se monta un piso de verdad, se da por EXPLORADO entero y se
 	# cartografia (lo mismo que al salir del piso). El peor caso: todo el piso en el plano.
-	if Game.mapa_visible().is_empty():
+	if Game.mapa_visto.mapa_visible().is_empty():
 		# Fuera de la escena actual, o el cambio de escena se lleva por delante a esta herramienta (ver medir_fotograma).
 		if get_tree().current_scene == self:
 			reparent(get_tree().root)
@@ -418,17 +418,17 @@ func _p_mapa() -> void:
 				break
 		for k in 30:
 			await get_tree().process_frame
-		var vistas: Dictionary = Game.persistente_piso(8)["zonas_vistas"]
+		var vistas: Dictionary = Game.mapa_visto.persistente_piso(8)["zonas_vistas"]
 		for z in piso.gen.zonas.size():
 			vistas[z] = true
-		Game.capturar_mapa()
+		Game.mapa_visto.capturar_mapa()
 		Game.mapa_snapshot[8] = Game.mapa_trabajo[8]
-	var pisos: Array = Game.mapa_visible().keys()
+	var pisos: Array = Game.mapa_visto.mapa_visible().keys()
 	pisos.sort()
 	var grande: int = -1
 	var celdas: int = 0
 	for k in pisos:
-		var n: int = (Game.mapa_visible()[k].get("suelo", []) as Array).size()
+		var n: int = (Game.mapa_visto.mapa_visible()[k].get("suelo", []) as Array).size()
 		if n > celdas:
 			celdas = n
 			grande = k

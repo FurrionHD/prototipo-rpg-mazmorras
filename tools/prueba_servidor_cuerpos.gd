@@ -71,7 +71,7 @@ func _registrar(pid: int, nombre: String, lugar: String) -> void:
 func _correr() -> void:
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 	Game.semilla_mundo = 4016831469
 	Game.current_floor = 1
 	# La sala, sin red: lo que mira el codigo de los cuerpos es que soy la sala y el anfitrion, con sesion abierta.

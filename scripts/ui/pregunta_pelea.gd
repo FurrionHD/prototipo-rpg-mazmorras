@@ -1,8 +1,8 @@
 # ============================================================
-#  pregunta_pelea.gd  (CanvasLayer creada por codigo desde Game._preguntar_entrar)
+#  pregunta_pelea.gd  (CanvasLayer creada por codigo desde Game.arena_mapa._preguntar_entrar)
 #  "¿QUIERES ENTRAR EN LA PELEA?" al chocar con la linea de la pelea de otro jugador (multi, 11/10).
 #
-#  Con Si entra por donde esta (Game.entrar_en_pelea_ajena). Con No no pasa nada: la linea le sigue
+#  Con Si entra por donde esta (Game.arena_mapa.entrar_en_pelea_ajena). Con No no pasa nada: la linea le sigue
 #  frenando, y si se despega y vuelve a chocar se le pregunta otra vez (ver ArenaCombate._mirar_desde_fuera).
 #  Es la misma tarjeta que la oferta de la piedra de retorno (retorno_menu.gd): una frase y dos botones,
 #  sin velo, y mientras esta delante el jugador no anda (Game.abrir_menu).
@@ -84,7 +84,7 @@ func _boton(txt: String, al_pulsar: Callable) -> Button:
 
 # La pelea se ha acabado (o me ha caido otra encima) con la pregunta delante: ya no hay nada que contestar.
 func _process(_delta: float) -> void:
-	if not Game.hay_zona_ajena(_anfitrion) or Game._active_layer != null:
+	if not Game.arena_mapa.hay_zona_ajena(_anfitrion) or Game._active_layer != null:
 		_cerrar()
 
 
@@ -97,7 +97,7 @@ func _input(event: InputEvent) -> void:
 
 func _si() -> void:
 	_cerrar()
-	Game.entrar_en_pelea_ajena(_anfitrion)
+	Game.arena_mapa.entrar_en_pelea_ajena(_anfitrion)
 
 
 func _no() -> void:

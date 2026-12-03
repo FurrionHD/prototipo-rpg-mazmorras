@@ -50,9 +50,9 @@ func _esperar_a(cond: Callable, tope_s: float) -> bool:
 func _correr() -> void:
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 	Game.semilla_mundo = 424242
-	Game.equipar_arma(load("res://resources/weapons/arco.tres") as WeaponData)
+	Game.ficha.equipar_arma(load("res://resources/weapons/arco.tres") as WeaponData)
 	var flecha: MaterialData = load("res://resources/materials/flecha_acero.tres")
 	for _i in 20:
 		Game.bolsa.anadir(MaterialItem.crear(flecha))
@@ -117,8 +117,8 @@ func _correr() -> void:
 	_afirmar(llega and combat._preps_turno.is_empty() and combat._accion_disponible(combat.Action.HABILIDAD),
 		"el turno siguiente (el de otro del grupo) vuelve a tener todo")
 	# AL ACABAR la pelea lo cargado y sin disparar se QUEDA PUESTO (03/10): en la ficha, no en la bolsa.
-	var pj: PersonajeData = Game.pj_de_combatant(quien)
-	var en_bolsa: int = Game.municion_en_bolsa(WeaponData.Tipo.ARCO).reduce(func(a, f): return a + int(f["n"]), 0)
+	var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(quien)
+	var en_bolsa: int = Game.consumo.municion_en_bolsa(WeaponData.Tipo.ARCO).reduce(func(a, f): return a + int(f["n"]), 0)
 	# LAS FLECHAS QUE SE RECUPERAN caen en el piso de ESTA pelea (26/10): la pelea la lleva la sala, cuyo lugar es "sala",
 	# y se apuntaban alli, donde no las veia nadie. Doce clavadas en el suelo, con el dado fijo (alguna se rompe).
 	var donde_flechas: Vector2 = t.pies_de(quien) + Vector2(30, 0)
@@ -140,7 +140,7 @@ func _correr() -> void:
 		en_su_piso, en_otro])
 	combat._on_continue_pressed()
 	await _esperar(10)
-	var en_bolsa_fin: int = Game.municion_en_bolsa(WeaponData.Tipo.ARCO).reduce(func(a, f): return a + int(f["n"]), 0)
+	var en_bolsa_fin: int = Game.consumo.municion_en_bolsa(WeaponData.Tipo.ARCO).reduce(func(a, f): return a + int(f["n"]), 0)
 	print("al acabar: cargada %s | bolsa %d -> %d" % [pj.municion_cargada, en_bolsa, en_bolsa_fin])
 	_afirmar((pj.municion_cargada.get("cals", []) as Array).size() == Game.HAB_CARGAR.cargar_municion
 		and en_bolsa_fin == en_bolsa, "al acabar, la municion se queda cargada (no vuelve a la bolsa)")

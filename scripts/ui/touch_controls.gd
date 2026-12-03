@@ -102,7 +102,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	# Con una pantalla delante, fuera: el combate, la bolsa y los minijuegos traen sus propios
 	# botones y este overlay solo estorbaria (y el joystick moveria al jugador por detras).
-	var estorba: bool = Game.hay_modal() or Game.inventory_open or Game.debug_panel_open
+	var estorba: bool = Game.hay_modal() or Game.inventory_open or Game.partidas.debug_panel_open
 	if estorba == visible:
 		visible = not estorba
 		if estorba:

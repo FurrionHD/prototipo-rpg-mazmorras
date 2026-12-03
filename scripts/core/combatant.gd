@@ -60,7 +60,7 @@ func municion_cargada_dict() -> Dictionary:
 		return {}
 	return {"ruta": String(municion.resource_path), "cals": municion_cals.duplicate()}
 
-# Y su vuelta al empezar la pelea (Game.crear_player_combatant), solo si es de esta arma.
+# Y su vuelta al empezar la pelea (Game.ficha.crear_player_combatant), solo si es de esta arma.
 func poner_municion_de_ficha(d: Dictionary, arma: int) -> void:
 	if d.is_empty():
 		return
@@ -113,7 +113,7 @@ var amp_cura_corr: float = 1.0
 # tier × rareza × mejoras). 0 = sin arma magica: no regeneras por turno, y ademas los nucleos
 # de los enemigos te cunden lo minimo (ver StatsMath.mp_por_kill).
 var mp_regen_turno: float = 0.0
-# Mana al acertar el BASICO, en % del maximo (baston / varita; Game.loadout_mods). 0 = el pellizco plano de siempre.
+# Mana al acertar el BASICO, en % del maximo (baston / varita; Game.ficha.loadout_mods). 0 = el pellizco plano de siempre.
 var mana_golpe_pct: float = 0.0
 # Reduccion PORCENTUAL del coste de maná (mejora Eficiencia, KAN-95). 0 = sin descuento.
 var mana_reduccion: float = 0.0
@@ -123,7 +123,7 @@ var cast_velocidad_mult: float = 1.0
 
 # --- Modificadores del LOADOUT (arma + secundaria). Neutros por defecto, asi un
 # combatiente SIN equipo (p.ej. enemigos) se comporta como antes. El jugador los
-# rellena en Game.crear_player_combatant() con Game.loadout_mods(). ---
+# rellena en Game.ficha.crear_player_combatant() con Game.ficha.loadout_mods(). ---
 # Estos son los del ARMA ACTIVA (la mano con la que golpeas AHORA). En dual-wield
 # alternan entre las dos manos golpe a golpe (ver hands / advance_hand).
 var ataque_arma: float = 0.0     # RAW que aporta el arma (se suma al raw del jugador)
@@ -140,7 +140,7 @@ var magia_base_factor: float = 1.0
 var mult_arbol_basico: float = 1.0
 
 # ---- EL ARBOL DEL BASICO EN LA PELEA (23/11, basico_arbol.gd) ----
-# Lo de la mano ACTIVA (Game._hand_from -> "arbol"): {"tipo", "dano", "energia", "mana_extra", "marca", "fac" {id: valor},
+# Lo de la mano ACTIVA (Game.ficha._hand_from -> "arbol"): {"tipo", "dano", "energia", "mana_extra", "marca", "fac" {id: valor},
 # "rangos" {id: rango}}. Vacio en los enemigos y con los puños.
 func arbol_mano() -> Dictionary:
 	return hands[_hand_idx].get("arbol", {}) if hands.size() > 0 else {}
@@ -385,7 +385,7 @@ var crit_dmg: float = 0.0        # se suma al MULTIPLICADOR de daño critico (St
 var precision: float = 0.0       # ACIERTO (mejora Precision): baja la evasion del rival
 # CRITICO MAGICO (29/07). Van APARTE de crit_bonus/crit_dmg y no por mano a proposito: recitar un
 # hechizo no se hace con una mano concreta, asi que no puede alternar en dual-wield. Salen de la
-# mejora de Precision del BASTON y/o la VARITA, sumados en Game.loadout_mods(). Un guerrero que
+# mejora de Precision del BASTON y/o la VARITA, sumados en Game.ficha.loadout_mods(). Un guerrero que
 # lance un hechizo los deja en 0 y critea solo con lo que le da su Destreza. Ver
 # StatsMath.resolve_spell.
 var crit_magico: float = 0.0     # se suma a la prob. de critico de los HECHIZOS
@@ -533,7 +533,7 @@ func consumir_foco() -> float:
 		return 1.0 + FOCO_BONUS
 	return 1.0
 
-# --- ARMADURA (loadout de 5 piezas, ver Game.armor_mods()). Neutros por defecto,
+# --- ARMADURA (loadout de 5 piezas, ver Game.ficha.armor_mods()). Neutros por defecto,
 # asi un combatiente SIN armadura (enemigos) se comporta igual que antes. ---
 var extra_defense: float = 0.0   # DEF plana ADITIVA de la armadura (sube la mitigacion)
 var armor_reduction: float = 0.0 # % de reduccion de dano (SIEMPRE activo, acotado)
@@ -748,7 +748,7 @@ var elemento: int = Elementos.Elemento.NINGUNO
 # con su color_visual(t). Es dato de PRESENTACION, no de combate: existe aqui porque la
 # pantalla de combate solo recibe Combatants, y necesita pintar el marcador de la barra de
 # accion con el mismo color que tiene el bicho en la mazmorra. El JUGADOR no lo usa (su
-# aspecto sale de Game.player_color / Game.material_cuerpo()).
+# aspecto sale de Game.player_color / Game.caras.material_cuerpo()).
 var color_visual: Color = Color(0.9, 0.35, 0.3)
 # JEFE que se queda SIEMPRE en el centro de la fila (ver EnemyData.centrado_en_fila). Como el
 # color, es dato de PRESENTACION que viaja aqui porque la pantalla de combate solo ve Combatants.
@@ -943,7 +943,7 @@ func mult_rabia_tramos() -> float:
 	return 1.0 + rabia_por_tramo * float(rabia_tramos())
 # FICHA DE ESCAPARATE para pintar el muñeco de un aliado ESPEJADO. Solo la rellena combat.gd al
 # montar un maniqui desde el roster; en la maquina que ejecuta la pelea es null y el muñeco sale de
-# Game.pj_de_combatant, como siempre. Es Resource y no PersonajeData para no atar Combatant (que es
+# Game.estados_mapa.pj_de_combatant, como siempre. Es Resource y no PersonajeData para no atar Combatant (que es
 # puro modelo de combate) a la ficha del jugador.
 var pj_escaparate: Resource = null
 # COMO PEGA cuando NO usa habilidad. Las habilidades piden su dibujo por AbilityData.fx_estilo,
@@ -1287,7 +1287,7 @@ func gastar_imbue_defensiva() -> bool:
 
 # ¿Lleva imbuicion puesta? Hay DOS clases y la segunda no tiene elemento: el Filo emponzoñado (el
 # veneno de la daga) va con elemento NINGUNO y solo mete ESTADO. Preguntar solo por el elemento la
-# dejaba fuera — el mismo error que ya se arreglo una vez en Game.guardar_imbue_en_ficha, que aqui
+# dejaba fuera — el mismo error que ya se arreglo una vez en Game.estados_mapa.guardar_imbue_en_ficha, que aqui
 # hacia que el chip no saliera nunca: envenenabas el arma y no habia forma de saber si seguia puesta.
 func tiene_imbue() -> bool:
 	return imbue_usos > 0 and (imbue_elemento != Elementos.Elemento.NINGUNO or imbue_estado >= 0)
@@ -2596,7 +2596,7 @@ func tick_statuses() -> Dictionary:
 		# y a uno le quedan 6 minutos cuando al otro ya se le ha acabado. Y con la velocidad de
 		# combate x2, mas rapido todavia.
 		#
-		# Se los gasta el reloj DE VERDAD (combat._tick_platos y Game.tick_estados), que corre igual
+		# Se los gasta el reloj DE VERDAD (combat._tick_platos y Game.estados_mapa.tick_estados), que corre igual
 		# para todos y no sabe de turnos ni de ATB.
 		if e.es_tiempo_real():
 			kept.append(e)
@@ -2626,9 +2626,9 @@ func tick_statuses() -> Dictionary:
 		# Y cada tick que AGUANTAS enseña Voluntad (08/10/2026). Solo a los personajes en pelea: fuera
 		# de ella no hay ficha a la que apuntarlo (pj_de_combatant devuelve null).
 		if stats_multiplicativas:
-			var pj_dot: PersonajeData = Game.pj_de_combatant(self)
+			var pj_dot: PersonajeData = Game.estados_mapa.pj_de_combatant(self)
 			if pj_dot != null:
-				Game.ganar_voluntad_dot(total_dmg, max_hp, pj_dot)
+				Game.excelia.ganar_voluntad_dot(total_dmg, max_hp, pj_dot)
 	if total_heal > 0.0:
 		heal(total_heal)
 	if total_mana > 0.0:
@@ -2679,7 +2679,7 @@ func regen_mana_pendiente() -> float:
 
 # TURNOS que le quedan a la Regeneración mas larga (el de mana, en el hermano). Al salir del
 # combate la cura pendiente se lleva SUS turnos al mapa, para que si vuelves a entrar siga
-# entrando al mismo ritmo por turno en vez de comprimirse. Ver Game._turnos_de_cola.
+# entrando al mismo ritmo por turno en vez de comprimirse. Ver Game.consumo._turnos_de_cola.
 func regen_turnos_pendientes() -> int:
 	var t: int = 0
 	for e in statuses:
@@ -2989,7 +2989,7 @@ var eficacia: float = 0.0
 var eficacia_bake: float = 0.0
 var resist_voluntad_bake: float = 0.0
 
-# EL PODER de este combatiente visto como ENEMIGO: el numerador del reto (Game.reto). La suma de sus
+# EL PODER de este combatiente visto como ENEMIGO: el numerador del reto (Game.excelia.reto). La suma de sus
 # basicas de PODER (la Voluntad no cuenta, ver Abilities.NOMBRES_PODER).
 #
 # UN MUTANTE entrena mas, y hay que decirlo aqui porque sus habilidades son las MISMAS que las del
@@ -3015,9 +3015,9 @@ func poder_como_enemigo() -> float:
 func anotar_intento_estado(atacante: Combatant, id: int, entro: bool) -> void:
 	if atacante == null or not stats_multiplicativas or atacante.stats_multiplicativas:
 		return
-	var pj: PersonajeData = Game.pj_de_combatant(self)
+	var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(self)
 	if pj != null:
-		Game.ganar_voluntad_estado(atacante.poder_como_enemigo(), atacante.level, id, entro, pj)
+		Game.excelia.ganar_voluntad_estado(atacante.poder_como_enemigo(), atacante.level, id, entro, pj)
 
 
 # LA DEFENSA MAGICA de este combatiente, en UN sitio: el jugador por la formula multiplicativa (base
@@ -3213,7 +3213,7 @@ func status_resist_flat() -> float:
 		s += e.flat_de("status_resist_flat")
 	return s
 
-# PESO EXTRA que puedes cargar por ir comido (plato de Fuerza). Lo lee Game.capacidad_carga.
+# PESO EXTRA que puedes cargar por ir comido (plato de Fuerza). Lo lee Game.ficha.capacidad_carga.
 func status_mochila_extra() -> float:
 	var s: float = 0.0
 	for e in statuses:
@@ -3232,7 +3232,7 @@ func status_mochila_extra() -> float:
 #   - max_hp / max_mp: se calculan UNA vez en _init. Si la Resistencia del plato entrara ahi, comer
 #     te subiria la vida maxima y al caducar te la bajaria — que es justo el lio del 'hp_mult' de la
 #     Guardia de carne, y por eso ese estado no puede salir de la pelea.
-#   - Game.poder_jugador_eff / poder_jugador_nivel: el denominador del reto sale de PersonajeData,
+#   - Game.excelia.poder_jugador_eff / poder_jugador_nivel: el denominador del reto sale de PersonajeData,
 #     no de Combatant, asi que no lo tocan solos. Que siga asi: un plato NO puede falsear la excelia.
 var _abilities_eff = null   # cache; null = hay que recalcularla
 

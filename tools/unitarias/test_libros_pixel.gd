@@ -12,7 +12,7 @@ const SpritesObjeto = preload("res://scripts/ui/sprites_objeto.gd")
 
 func _libros() -> Array:
 	var out: Array = []
-	for r in Game.rutas_consumibles():
+	for r in Game.plantillas_item.rutas_consumibles():
 		var c := load(r) as ConsumableData
 		if c != null and c.en_biblioteca():
 			out.append(c)

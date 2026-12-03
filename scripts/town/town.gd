@@ -21,9 +21,9 @@ var _tm: Dictionary = {}
 func _ready() -> void:
 	# RED DE SEGURIDAD de la arena: se llegue al pueblo por donde se llegue (puerta, caer, piedra de
 	# retorno, una caida de la sala...), lo de la arena no sale de ella.
-	_de_la_arena = Game.es_arena() or Game.en_foto_de_arena() or Game.vuelta_de_arena
-	Game.salir_de_arena()
-	Game.vuelta_de_arena = false
+	_de_la_arena = Game.arena_mapa.es_arena() or Game.dev.en_foto_de_arena() or Game.dev.vuelta_de_arena
+	Game.dev.salir_de_arena()
+	Game.dev.vuelta_de_arena = false
 	_suelo = Node2D.new()
 	_suelo.name = "Suelo"
 	_suelo.z_index = -1
@@ -421,8 +421,8 @@ func _colocar_jugador() -> void:
 	# Vuelves de la ARENA: por su porton, no por la escalera de la plaza.
 	var donde: Vector2 = PuebloPlano.vuelta_de_arena_px() if _de_la_arena else PuebloPlano.aparicion_px()
 	# Al CARGAR la partida (o volver a un mundo): donde estabas, si cae dentro del pueblo. De un solo uso.
-	var guardada: Vector2 = Game.pos_cargada_pueblo
-	Game.pos_cargada_pueblo = Vector2.INF
+	var guardada: Vector2 = Game.partidas.pos_cargada_pueblo
+	Game.partidas.pos_cargada_pueblo = Vector2.INF
 	if not _de_la_arena and guardada != Vector2.INF and Rect2(Vector2.ZERO, PuebloPlano.tam_px()).has_point(guardada):
 		donde = guardada
 	# RECOLOCAR y no mover a pelo: el sequito se sembro en el _ready del jugador, en el sitio donde lo

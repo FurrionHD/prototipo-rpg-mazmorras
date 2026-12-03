@@ -224,14 +224,14 @@ func _accion_habilidad() -> void:
 # ============================================================
 # El arma de la mano activa (WeaponData.Tipo), que es la que dice si son flechas o virotes.
 func _arma_activa() -> int:
-	var pj: PersonajeData = Game.pj_de_combatant(_pantalla._player)
+	var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(_pantalla._player)
 	var w: WeaponData = pj.equipped_main as WeaponData if pj != null else null
 	return int(w.tipo) if w != null else -1
 
 # El TIER del arma de la mano activa (1 si no hay ficha): el tope del veneno de la daga va por el.
 func _tier_arma_activa() -> int:
-	var pj: PersonajeData = Game.pj_de_combatant(_pantalla._player)
-	return maxi(1, Game.equip_tier("main", pj)) if pj != null else 1
+	var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(_pantalla._player)
+	return maxi(1, Game.desgaste.equip_tier("main", pj)) if pj != null else 1
 
 func _boton_cargar(ab: AbilityData) -> Button:
 	var b := TooltipButton.new()
@@ -244,7 +244,7 @@ func _boton_cargar(ab: AbilityData) -> Button:
 	if _pantalla.prep_hecha(ab):
 		b.disabled = true
 		b.tooltip_text = "⛔ Ya has cargado este turno\n\n%s" % b.tooltip_text
-	elif Game.municion_en_bolsa(_arma_activa()).is_empty():
+	elif Game.consumo.municion_en_bolsa(_arma_activa()).is_empty():
 		b.disabled = true
 		b.tooltip_text = "⛔ No llevas munición para esta arma en la bolsa\n\n%s" % b.tooltip_text
 	b.pressed.connect(_elegir_municion.bind(ab))
@@ -256,7 +256,7 @@ func _elegir_municion(ab: AbilityData) -> void:
 	for c in _pantalla._ability_box.get_children():
 		c.queue_free()
 	var grid := _pantalla._rejilla_submenu(_pantalla._ability_box)
-	var lista: Array = Game.municion_en_bolsa(_arma_activa())
+	var lista: Array = Game.consumo.municion_en_bolsa(_arma_activa())
 	for fila in lista:
 		var md: MunicionData = fila["md"]
 		var b := TooltipButton.new()
@@ -272,7 +272,7 @@ func _elegir_municion(ab: AbilityData) -> void:
 func _cargar(ab: AbilityData, md: MunicionData) -> void:
 	if _pantalla._state != _pantalla.State.WAITING_PLAYER and not _pantalla._espejo:
 		return
-	var cals: Array = Game.sacar_municion_de_bolsa(md, ab.cargar_municion)
+	var cals: Array = Game.consumo.sacar_municion_de_bolsa(md, ab.cargar_municion)
 	if cals.is_empty():
 		return
 	if _pantalla._espejo:
@@ -339,7 +339,7 @@ func _elegir_untura(ab: AbilityData) -> void:
 func _untar(ab: AbilityData, cons: ConsumableData) -> void:
 	if _pantalla._state != _pantalla.State.WAITING_PLAYER and not _pantalla._espejo:
 		return
-	if not Game.gastar_consumible(cons):
+	if not Game.consumo.gastar_consumible(cons):
 		return
 	if _pantalla._espejo:
 		_pantalla.espejo._responder_al_anfitrion({"tipo": "untar", "ruta": cons.resource_path, "hab": ab.resource_path})
@@ -529,7 +529,7 @@ func poner_guardia(pg: Combatant, ab: AbilityData, de_la_habilidad: bool) -> Arr
 
 # ¿Lleva un escudo PEQUEÑO en la otra mano? (En guardia con rodela)
 static func lleva_rodela(c: Combatant) -> bool:
-	var pj: PersonajeData = Game.pj_de_combatant(c)
+	var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 	return pj != null and pj.equipped_off is ShieldData \
 		and int((pj.equipped_off as ShieldData).tamano) == ShieldData.Tamano.PEQUENO
 
@@ -543,7 +543,7 @@ func _tu_en_guardia(p: Combatant) -> AbilityData:
 			return ab
 	# sin llevarla puesta: la ficha con los nodos que tenga cogidos (si es un personaje), o tal cual
 	var base: AbilityData = load(RUTA_EN_GUARDIA) as AbilityData
-	var pj: PersonajeData = Game.pj_de_combatant(p)
+	var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(p)
 	return Mejoras.para_combate(pj, base) as AbilityData if pj != null else base
 
 # (25/11) EL ARBOL DEL ESTOQUE, acabados los golpes: 'entraron' = a los que les entro algun golpe.
@@ -1619,7 +1619,7 @@ static func forma_del_buey(p: Combatant, ab: AbilityData) -> AbilityData:
 
 
 func _sumar_dominio(ab: AbilityData) -> void:
-	Mejoras.sumar_dominio(Game.pj_de_combatant(_pantalla._player), ab)
+	Mejoras.sumar_dominio(Game.estados_mapa.pj_de_combatant(_pantalla._player), ab)
 
 
 func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
@@ -2088,8 +2088,8 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 		tiro.tras_golpes(ab, _pantalla._player, reparto_mapa, tocados.filter(func(t): return int(conecto_por_obj.get(t, 0)) > 0),
 			en_mapa, estados_log)
 		# Excelia: como el ataque, entrena la stat de su arma (por impacto medio, contra el principal).
-		var pj_hab: PersonajeData = Game.pj_de_combatant(_pantalla._player)
-		Game.ganar_golpe(_pantalla._reto(obj, pj_hab) * _pantalla._player.motion_value, pj_hab, _pantalla._player)
+		var pj_hab: PersonajeData = Game.estados_mapa.pj_de_combatant(_pantalla._player)
+		Game.excelia.ganar_golpe(_pantalla._reto(obj, pj_hab) * _pantalla._player.motion_value, pj_hab, _pantalla._player)
 		# Y si en la habilidad ha entrado algun CRITICO, entrena Agilidad igual que el basico: el
 		# hueco lo encuentras igual con una habilidad que con un espadazo suelto. Antes esta rama
 		# solo pagaba Fuerza, asi que a quien juega a base de habilidades —o sea, cualquiera en
@@ -2097,9 +2097,9 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 		# Se paga UNA vez por habilidad aunque hayan criteado varios golpes (mismo criterio que la
 		# esquiva de las habilidades enemigas) y con el mismo tope de peso que el basico.
 		if hubo_critico:
-			Game.ganar("agilidad", _pantalla._reto(obj, pj_hab)
+			Game.excelia.ganar("agilidad", _pantalla._reto(obj, pj_hab)
 				* minf(_pantalla._player.motion_value, Game.GAIN_AGILIDAD_CRIT_MV_MAX),
-				Game.GAIN_AGILIDAD_CRITICO, Game.RETO_MAX_FISICO, pj_hab)
+				Game.GAIN_AGILIDAD_CRITICO, Game.recolectar.RETO_MAX_FISICO, pj_hab)
 		# (10/10, logs del 09/10: "0.00 de daño" justo cuando el enemigo se apartaba) Sin nadie en la huella, que lo diga.
 		print("        total: %.2f de daño en %d golpe%s%s%s | EN -%.0f -> %.1f/%.1f%s" % [
 			total, golpes, "" if golpes == 1 else "s",
@@ -2586,7 +2586,7 @@ func _tirar_efectos_habilidad(ab: AbilityData, objetivo: Combatant, fue_critico:
 			var seguro: bool = al_enemigo and grandes.prob_segura and ab != null and not ab.efectos.is_empty() and a == ab.efectos[0]
 			if al_enemigo:
 				# ATURDIR: la probabilidad de la habilidad es solo la BASE; encima suma el aturdir
-				# del ARMA (que ya viene con Peso y rareza aplicados, ver Game._hand_from). Sin esto,
+				# del ARMA (que ya viene con Peso y rareza aplicados, ver Game.ficha._hand_from). Sin esto,
 				# mejorar Peso no le hacia nada a Golpe sismico ni a Aplastamiento.
 				var base: float = p
 				if a.estado == StatusEffects.Id.ATURDIDO:

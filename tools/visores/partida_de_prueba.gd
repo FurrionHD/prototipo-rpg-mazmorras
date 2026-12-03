@@ -19,7 +19,7 @@
 extends RefCounted
 
 # El BASTON y la ESPADA CORTA no son de adorno en esta lista: el baston es lo unico que enciende la
-# rama MAGICA de los atributos (Game.lleva_arma_magica) y la espada corta es la unica de una mano
+# rama MAGICA de los atributos (Game.consumo.lleva_arma_magica) y la espada corta es la unica de una mano
 # que admite escudo. Sin ellos, dos de las cinco ramas de la pantalla no se capturan nunca.
 const ARMAS := ["espada_larga", "espada_corta", "daga", "mandobles", "hacha_grande", "estoque",
 	"maza_peq", "baston"]
@@ -151,16 +151,16 @@ static func equipar(i: int, main: String, off: String) -> void:
 	for it in Game.owned_weapons:
 		var nom: String = String(it.get("nombre")).to_lower()
 		if main != "" and pj.equipped_main == null and it is WeaponData and nom.contains(main):
-			Game.equipar_arma(it as WeaponData, pj)
+			Game.ficha.equipar_arma(it as WeaponData, pj)
 			continue
 		if off != "" and pj.equipped_off == null and it != pj.equipped_main and nom.contains(off):
-			Game.equipar_secundaria(it, pj)
+			Game.ficha.equipar_secundaria(it, pj)
 	for slot in ["casco", "pecho", "manos", "pantalones", "botas"]:
-		for a in Game.owned_armor_de_slot(slot):
+		for a in Game.escaparate.owned_armor_de_slot(slot):
 			# Solo lo que no lleve ya otro: si no, los cuatro se pelean por la misma pieza y los tres
 			# ultimos acaban desnudos (el baul es COMUN a todo el grupo).
-			if Game.quien_lleva(a) == null:
-				Game.equipar_armadura(slot, a as ArmorData, pj)
+			if Game.mejora.quien_lleva(a) == null:
+				Game.ficha.equipar_armadura(slot, a as ArmorData, pj)
 				break
 
 
@@ -176,7 +176,7 @@ static func _hechizos(pj: PersonajeData) -> void:
 			continue
 		var s: SpellData = load("res://resources/spells/" + f) as SpellData
 		if s != null:
-			Game.aprender_hechizo(s, pj)   # equipa solo mientras quepan (ver Game)
+			Game.saber.aprender_hechizo(s, pj)   # equipa solo mientras quepan (ver Game)
 
 
 # Le enseña las tecnicas de TODAS las armas del baul, no solo las de la que lleva ahora: la
@@ -187,7 +187,7 @@ static func _hechizos(pj: PersonajeData) -> void:
 # bloque de abajo sale vacio: justo la mitad que hay que mirar (poner una tecnica en un hueco).
 static func _habilidades(pj: PersonajeData) -> void:
 	for it in Game.owned_weapons:
-		for ab in Game.habilidades_de_item(it):
+		for ab in Game.saber.habilidades_de_item(it):
 			if ab != null and not pj.habilidades_aprendidas.has(ab):
 				pj.habilidades_aprendidas.append(ab)
 
@@ -196,14 +196,14 @@ static func _habilidades(pj: PersonajeData) -> void:
 # Con uno solo de cada no se ve si la rejilla respira ni si la letra de rango cambia de sitio.
 static func _perks(pj: PersonajeData) -> void:
 	var n: int = 0
-	for dd in Game.DESARROLLOS:
+	for dd in Game.excelia.DESARROLLOS:
 		pj.desarrollos_rango[str(dd["id"])] = 1 + n * 2
 		n += 1
 		if n >= 3:
 			break
-	# pasivas_rng es un Dictionary id -> bool (lo lee Game.tiene_pasiva), no una lista.
-	if not Game.PASIVAS_RNG.is_empty():
-		pj.pasivas_rng[str(Game.PASIVAS_RNG[0]["id"])] = true
+	# pasivas_rng es un Dictionary id -> bool (lo lee Game.excelia.tiene_pasiva), no una lista.
+	if not Game.excelia.PASIVAS_RNG.is_empty():
+		pj.pasivas_rng[str(Game.excelia.PASIVAS_RNG[0]["id"])] = true
 
 
 # MEJORAS VARIADAS: piezas a pelo, a medias y alguna al tope de su rareza. Sin ellas el baul entero

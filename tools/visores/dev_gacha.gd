@@ -430,7 +430,7 @@ func _probar_por_banner() -> void:
 # cosa. Se vio jugando: trece paginas de historial sin apenas una curiosidad.
 #
 # Lo repetido ya no desaparece del reparto: se entrega y se convierte en monedas al entrar en la
-# bolsa (ver Game.add_consumable). Asi que lo que hay que comprobar es que el reparto sale IGUAL con
+# bolsa (ver Game.consumo.add_consumable). Asi que lo que hay que comprobar es que el reparto sale IGUAL con
 # la biblioteca vacia y con ella llena.
 func _probar_relleno_agotado() -> void:
 	print("\n-- Tenerlos leídos NO cambia el reparto --")
@@ -485,7 +485,7 @@ func _probar_guardado() -> void:
 	# Y el CUPO del novato, que es del mundo y va por su cuenta.
 	Game.tiradas_novato = 12
 	Game.gacha.gacha_apuntar(lider, _grimorio_consumible(), Upgrades.Rareza.EPICO)
-	var d: SaveData = Game.exportar_partida()
+	var d: SaveData = Game.partidas.exportar_partida()
 	_ok("el save se lleva el pity del líder, por banner",
 		int(((d.player_gacha_pity.get(&"ataque", {}) as Dictionary).get("n", {}) as Dictionary)
 			.get(Upgrades.Rareza.EPICO, 0)) == 37)
@@ -500,7 +500,7 @@ func _probar_guardado() -> void:
 	Game.tiradas_novato = 0
 	Game.gacha_historial.clear()
 	Game.gacha_historial.append({"nombre": "basura que no debería sobrevivir"})
-	Game.importar_partida(d)
+	Game.partidas.importar_partida(d)
 	var l2: PersonajeData = Game.lider()
 	_ok("al cargar vuelve el pity del líder",
 		_cuenta(l2, Upgrades.Rareza.EPICO) == 37 and _cuenta(l2, Upgrades.Rareza.LEGENDARIO) == 87)

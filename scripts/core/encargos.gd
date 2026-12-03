@@ -380,11 +380,11 @@ static func puntos_equipo(pj: PersonajeData) -> float:
 	if pj == null:
 		return 0.0
 	var total: float = 0.0
-	for slot in Game.EQUIP_SLOTS:
-		var item: Resource = Game._item_equipado_de(slot, pj)
+	for slot in Game.mejora.EQUIP_SLOTS:
+		var item: Resource = Game.desgaste._item_equipado_de(slot, pj)
 		if item == null:
 			continue
-		total += puntos_pieza(item, Game._meta(slot, pj)) * _peso_slot(slot, pj)
+		total += puntos_pieza(item, Game.desgaste._meta(slot, pj)) * _peso_slot(slot, pj)
 	return total
 
 # El arma vale por DOS, y por TRES a dos manos: ocupa la secundaria y no puede llenarla.
@@ -401,7 +401,7 @@ static func mult_equipo(pj: PersonajeData) -> float:
 static func poder(pj: PersonajeData) -> float:
 	if pj == null:
 		return 0.0
-	return Game.poder_jugador_puesto(pj) * mult_equipo(pj)
+	return Game.excelia.poder_jugador_puesto(pj) * mult_equipo(pj)
 
 # El del GRUPO: el que mas, entero, y los demas a fraccion. Cuatro clones valen x2.2, no x4.
 const REPARTO := 0.4
@@ -524,29 +524,29 @@ static func tirar_desenlace(poder_del_grupo: float, piso: int, rng: RandomNumber
 static func oficio_de(grupo: int) -> Dictionary:
 	match grupo:
 		Grupo.MINERAL:
-			return {"stat": "fuerza", "suelo": Game.MINERIA_FUERZA_FLOOR, "tool": ToolData.Tipo.PICO,
-				"gain": Game.GAIN_FUERZA_MINERIA, "pivote": Game.MINERIA_PIVOTE,
-				"slope": Game.MINERIA_SLOPE, "tope": Game.RETO_MAX_FISICO}
+			return {"stat": "fuerza", "suelo": Game.recolectar.MINERIA_FUERZA_FLOOR, "tool": ToolData.Tipo.PICO,
+				"gain": Game.recolectar.GAIN_FUERZA_MINERIA, "pivote": Game.recolectar.MINERIA_PIVOTE,
+				"slope": Game.recolectar.MINERIA_SLOPE, "tope": Game.recolectar.RETO_MAX_FISICO}
 		Grupo.MADERA:
-			return {"stat": "agilidad", "suelo": Game.TALA_AGILIDAD_FLOOR, "tool": ToolData.Tipo.HACHA,
-				"gain": Game.GAIN_AGILIDAD_TALA, "pivote": Game.TALA_PIVOTE,
-				"slope": Game.TALA_SLOPE, "tope": Game.RETO_MAX_FISICO}
+			return {"stat": "agilidad", "suelo": Game.recolectar.TALA_AGILIDAD_FLOOR, "tool": ToolData.Tipo.HACHA,
+				"gain": Game.recolectar.GAIN_AGILIDAD_TALA, "pivote": Game.recolectar.TALA_PIVOTE,
+				"slope": Game.recolectar.TALA_SLOPE, "tope": Game.recolectar.RETO_MAX_FISICO}
 		Grupo.PESCADO:
-			return {"stat": "resistencia", "suelo": Game.PESCA_RESISTENCIA_FLOOR,
-				"tool": ToolData.Tipo.CANA, "gain": Game.GAIN_RESISTENCIA_PESCA,
-				"pivote": Game.PESCA_PIVOTE, "slope": Game.PESCA_SLOPE,
-				"tope": Game.RETO_MAX_FISICO}
+			return {"stat": "resistencia", "suelo": Game.recolectar.PESCA_RESISTENCIA_FLOOR,
+				"tool": ToolData.Tipo.CANA, "gain": Game.recolectar.GAIN_RESISTENCIA_PESCA,
+				"pivote": Game.recolectar.PESCA_PIVOTE, "slope": Game.recolectar.PESCA_SLOPE,
+				"tope": Game.recolectar.RETO_MAX_FISICO}
 		Grupo.PLANTA, Grupo.COMIDA:
 			# La sal se pica con pico, pero va dentro de COMIDA y manda el oficio del grupo.
-			return {"stat": "destreza", "suelo": Game.HERB_DESTREZA_FLOOR, "tool": ToolData.Tipo.HOZ,
-				"gain": Game.GAIN_DESTREZA_PLANTA, "pivote": Game.HERB_PIVOTE,
-				"slope": Game.HERB_SLOPE, "tope": Game.RETO_MAX}
+			return {"stat": "destreza", "suelo": Game.recolectar.HERB_DESTREZA_FLOOR, "tool": ToolData.Tipo.HOZ,
+				"gain": Game.recolectar.GAIN_DESTREZA_PLANTA, "pivote": Game.recolectar.HERB_PIVOTE,
+				"slope": Game.recolectar.HERB_SLOPE, "tope": Game.recolectar.RETO_MAX}
 		_:
 			# CAZA: extraer el cristal del cadaver, con Destreza y cuchillo, igual que jugando.
-			return {"stat": "destreza", "suelo": Game.EXTRACTION_DESTREZA_FLOOR,
-				"tool": ToolData.Tipo.CUCHILLO, "gain": Game.GAIN_DESTREZA_MINIJUEGO,
-				"pivote": Game.EXTRACTION_DESTREZA_PIVOTE, "slope": Game.EXTRACTION_DESTREZA_SLOPE,
-				"tope": Game.EXTRACTION_DESTREZA_RETO_MAX}
+			return {"stat": "destreza", "suelo": Game.recolectar.EXTRACTION_DESTREZA_FLOOR,
+				"tool": ToolData.Tipo.CUCHILLO, "gain": Game.recolectar.GAIN_DESTREZA_MINIJUEGO,
+				"pivote": Game.recolectar.EXTRACTION_DESTREZA_PIVOTE, "slope": Game.recolectar.EXTRACTION_DESTREZA_SLOPE,
+				"tope": Game.recolectar.EXTRACTION_DESTREZA_RETO_MAX}
 
 static func tablas_de(grupo: int) -> Array:
 	var out: Array = []
@@ -590,7 +590,7 @@ static func opciones(grupo: int, piso: int) -> Array:
 	# De los bichos: lo de caza y la carne de la comida. En MINERAL o MADERA no se lista lo que suelta
 	# algun constructo: sale poco y confundiria el icono del grupo.
 	if grupo != Grupo.CRISTAL and (es_de_caza(grupo) or grupo == Grupo.COMIDA):
-		for o in Game.materiales_de_bicho_en(piso):
+		for o in Game.encargos_grupo.materiales_de_bicho_en(piso):
 			if grupo_de_drop(o["material"] as MaterialData) == grupo:
 				out.append(o)
 	return out
@@ -608,7 +608,7 @@ static func pool_recogible(grupo: int, piso: int) -> Array:
 			continue
 		for e in disp:
 			pool.append({"material": e.material, "peso": e.peso_en(piso) / total,
-				"exigencia": Game._exigencia_material(e.material, piso)})
+				"exigencia": Game.recolectar._exigencia_material(e.material, piso)})
 	return pool
 
 static func elegir_material(grupo: int, piso: int, rng: RandomNumberGenerator) -> MaterialData:
@@ -645,8 +645,8 @@ static func reto_medio(grupo: int, piso: int, suyo: float, of: Dictionary) -> fl
 			continue
 		for e in disp:
 			var w: float = e.peso_en(piso) / total
-			var ex: float = Game._exigencia_material(e.material, piso)
-			suma += Game.curva_reto(ex / maxf(1.0, suyo), float(of["pivote"]), float(of["slope"]),
+			var ex: float = Game.recolectar._exigencia_material(e.material, piso)
+			suma += Game.excelia.curva_reto(ex / maxf(1.0, suyo), float(of["pivote"]), float(of["slope"]),
 				float(of["tope"])) * w
 			peso += w
 	return suma / maxf(0.001, peso)
@@ -821,11 +821,11 @@ static func capacidad_util(entrada: Dictionary) -> float:
 	var d: Dictionary = entrada.get("dict", {})
 	if String(d.get("clase", "")) != "mochila":
 		return 0.0
-	return float(d.get("capacidad", 0)) * Game.mochila_tier_factor(int(d.get("tier", 1))) \
+	return float(d.get("capacidad", 0)) * Game.ficha.mochila_tier_factor(int(d.get("tier", 1))) \
 		* Upgrades.rareza_mult_capacidad(int(d.get("rareza", 0)))
 
 static func tope_carga(pjs: Array, entradas: Array) -> float:
-	return CARGA_MAX * Game._capacidad_con(Game.base_capacity + _capacidad_utiles(entradas),
+	return CARGA_MAX * Game.ficha._capacidad_con(Game.ficha.base_capacity + _capacidad_utiles(entradas),
 		_saturacion_utiles(entradas), pjs)
 
 # Lo mismo desde las FUERZAS, para el pronostico del invitado.
@@ -836,9 +836,9 @@ static func tope_carga_de(fuerzas: Array, entradas: Array) -> float:
 		suma += float(f)
 	var media: float = suma / float(n)
 	var sat: float = _saturacion_utiles(entradas)
-	var mult: float = 1.0 + clampf(media / maxf(1.0, sat), 0.0, 1.0) * Game.fuerza_capacity_bonus_max
-	var manos: float = 1.0 + Game.CARGA_POR_ACOMPANANTE * float(n - 1)
-	return CARGA_MAX * (Game.base_capacity + _capacidad_utiles(entradas)) * mult * manos
+	var mult: float = 1.0 + clampf(media / maxf(1.0, sat), 0.0, 1.0) * Game.ficha.fuerza_capacity_bonus_max
+	var manos: float = 1.0 + Game.ficha.CARGA_POR_ACOMPANANTE * float(n - 1)
+	return CARGA_MAX * (Game.ficha.base_capacity + _capacidad_utiles(entradas)) * mult * manos
 
 static func _capacidad_utiles(entradas: Array) -> float:
 	var extra: float = 0.0
@@ -853,9 +853,9 @@ static func _saturacion_utiles(entradas: Array) -> float:
 			continue
 		mejor_tier = maxi(mejor_tier, int(((e as Dictionary).get("dict", {}) as Dictionary).get("tier", 1)))
 	if mejor_tier <= 0:
-		return Game.SATURACION_SIN_MOCHILA
-	return float(Game.MOCHILA_FUERZA_SATURACION[
-		clampi(mejor_tier, 1, Game.MOCHILA_FUERZA_SATURACION.size()) - 1])
+		return Game.ficha.SATURACION_SIN_MOCHILA
+	return float(Game.ficha.MOCHILA_FUERZA_SATURACION[
+		clampi(mejor_tier, 1, Game.ficha.MOCHILA_FUERZA_SATURACION.size()) - 1])
 
 static func _peso_de(pieza: Dictionary) -> float:
 	if pieza.has("cristal"):
@@ -1073,7 +1073,7 @@ static func excelia_de(pjs: Array, piso: int, peleas_n: int, trabajo: Dictionary
 			continue
 		# DE QUIEN ES ESTE PERSONAJE, en cada entrada, igual que en partes_de. NO es un adorno: quien
 		# resuelve el encargo es el host —y en la fase 3 el host es LA SALA, que no tiene a nadie en su
-		# plantilla—, asi que sin dueño Game.recoger_encargo no sabe a que maquina mandarsela
+		# plantilla—, asi que sin dueño Game.encargos_grupo.recoger_encargo no sabe a que maquina mandarsela
 		# (Net.peer_de_identidad("") = 0) y acababa escribiendola sobre la copia aparcada del jugador en
 		# jugadores_mundo... que el siguiente autoguardado del dueño pisa entera. Resultado del playtest
 		# del 23/09: ocho horas de encargo y CERO en todas las stats, sin un solo aviso.
@@ -1086,8 +1086,8 @@ static func excelia_de(pjs: Array, piso: int, peleas_n: int, trabajo: Dictionary
 				continue
 			var of: Dictionary = oficio_de(int(g))
 			# RETO, no efecto: con la INTERNA y SIN plato, como los minijuegos.
-			var suyo: float = float(Game.stat_total(String(of["stat"]), pj)) \
-				* Game.RECOLECCION_STAT_PESO + float(of["suelo"]) + float(afinidades.get(int(g), 0.0))
+			var suyo: float = float(Game.excelia.stat_total(String(of["stat"]), pj)) \
+				* Game.recolectar.RECOLECCION_STAT_PESO + float(of["suelo"]) + float(afinidades.get(int(g), 0.0))
 			salida.append({
 				"uid": pj.uid, "dueno": dueno, "abil": String(of["stat"]),
 				"reto": reto_medio(int(g), piso, suyo, of), "max_reto": float(of["tope"]),
@@ -1100,13 +1100,13 @@ static func excelia_de(pjs: Array, piso: int, peleas_n: int, trabajo: Dictionary
 			salida.append({
 				"uid": pj.uid, "dueno": dueno, "abil": "destreza",
 				"reto": float(ex.get("reto", 0.0)) / float(n_ex),
-				"max_reto": Game.EXTRACTION_DESTREZA_RETO_MAX,
-				"base": Game.GAIN_DESTREZA_MINIJUEGO * float(n_ex) * mult * RENDIMIENTO,
+				"max_reto": Game.recolectar.EXTRACTION_DESTREZA_RETO_MAX,
+				"base": Game.recolectar.GAIN_DESTREZA_MINIJUEGO * float(n_ex) * mult * RENDIMIENTO,
 			})
 		# --- C) por PELEAR, todos, repartido por la CLASE que le pusiste.
 		# EL 1 ES EL NIVEL DEL ENEMIGO: hoy todos los bichos son de nivel 1. El dia que no, esta linea
 		# medira contra el denominador equivocado sin dar error.
-		var reto_c: float = Game.reto(req, 1, pj)
+		var reto_c: float = Game.excelia.reto(req, 1, pj)
 		var base_c: float = float(peleas_n) * VALE_UNA_PELEA * mult * RENDIMIENTO
 		var pesos: Dictionary = pesos_clase_de(clase_de(miembros, pj.uid), pj)
 		for abil in pesos:
@@ -1114,7 +1114,7 @@ static func excelia_de(pjs: Array, piso: int, peleas_n: int, trabajo: Dictionary
 			if peso <= 0.0:
 				continue
 			salida.append({"uid": pj.uid, "dueno": dueno, "abil": String(abil), "reto": reto_c,
-				"max_reto": Game.RETO_MAX if abil == "magia" else Game.RETO_MAX_FISICO,
+				"max_reto": Game.recolectar.RETO_MAX if abil == "magia" else Game.recolectar.RETO_MAX_FISICO,
 				"base": base_c * peso})
 	return salida
 
@@ -1188,7 +1188,7 @@ static func resolver(e: Dictionary, pjs: Array, entradas_cofre: Array) -> Dictio
 			var m: MaterialData = o["material"] as MaterialData
 			suyo[g] = int(suyo.get(g, 0)) + 1
 			trabajadas += 1
-			var stat: float = Game.stat_consolidado_eff(String(oficio_de(g)["stat"]), pj)
+			var stat: float = Game.excelia.stat_consolidado_eff(String(oficio_de(g)["stat"]), pj)
 			var cal: int = calidad_tirada(margen_de(stat, g, float(afinidades.get(g, 0.0)),
 				float(o["exigencia"])), rng)
 			if cal == MaterialItem.Calidad.ROTO:
@@ -1201,7 +1201,7 @@ static func resolver(e: Dictionary, pjs: Array, entradas_cofre: Array) -> Dictio
 
 	# --- CAZAR: enemigos reales de la tabla del piso.
 	var peleas_n: int = _entero_con_resto(PELEAS_HORA * horas, rng)
-	var tabla: SpawnTable = load(Game.TABLA_SPAWNS) as SpawnTable
+	var tabla: SpawnTable = load(Game.encargos_grupo.TABLA_SPAWNS) as SpawnTable
 	var filas: Array = tabla.aplanar(piso) if tabla != null else []
 	# Quien extrae: los que van a por algo de caza (o a por comida, por la carne). Si nadie marco nada
 	# de eso, nadie se para a destripar: pelean y siguen.
@@ -1233,17 +1233,17 @@ static func resolver(e: Dictionary, pjs: Array, entradas_cofre: Array) -> Dictio
 				continue
 			var quien: PersonajeData = cazadores[rng.randi() % cazadores.size()]
 			var cat: int = _categoria_cristal(data, rng)
-			var req: float = maxf(1.0, Game._extraction_req(cat))
+			var req: float = maxf(1.0, Game.recolectar._extraction_req(cat))
 			var afin_c: float = float(afinidades.get(int(Grupo.CRISTAL), 0.0))
-			var destreza: float = Game.stat_consolidado_eff("destreza", quien)
+			var destreza: float = Game.excelia.stat_consolidado_eff("destreza", quien)
 			var cal_c: int = calidad_tirada(margen_de(destreza, Grupo.CRISTAL, afin_c, req), rng)
 			var ex: Dictionary = extracciones.get(quien.uid, {"n": 0, "reto": 0.0})
 			ex["n"] = int(ex["n"]) + 1
-			ex["reto"] = float(ex["reto"]) + Game.curva_reto(
-				req / (float(Game.stat_total("destreza", quien)) * Game.RECOLECCION_STAT_PESO
-					+ Game.EXTRACTION_DESTREZA_FLOOR),
-				Game.EXTRACTION_DESTREZA_PIVOTE, Game.EXTRACTION_DESTREZA_SLOPE,
-				Game.EXTRACTION_DESTREZA_RETO_MAX)
+			ex["reto"] = float(ex["reto"]) + Game.excelia.curva_reto(
+				req / (float(Game.excelia.stat_total("destreza", quien)) * Game.recolectar.RECOLECCION_STAT_PESO
+					+ Game.recolectar.EXTRACTION_DESTREZA_FLOOR),
+				Game.recolectar.EXTRACTION_DESTREZA_PIVOTE, Game.recolectar.EXTRACTION_DESTREZA_SLOPE,
+				Game.recolectar.EXTRACTION_DESTREZA_RETO_MAX)
 			extracciones[quien.uid] = ex
 			if grupos.has(int(Grupo.CRISTAL)):
 				if cal_c == MaterialItem.Calidad.ROTO:
@@ -1328,7 +1328,7 @@ static func _soltar(piezas: Array, grupos: Dictionary, m: MaterialData, chance: 
 # ============================================================
 # Las pasivas RNG, los contadores de desarrollo y el DESGASTE del equipo viven en Game y en los
 # PersonajeData, asi que aqui solo se cuenta lo que han hecho, en primitivos, y lo aplica la maquina
-# del DUEÑO de cada personaje (Game.aplicar_parte_encargo).
+# del DUEÑO de cada personaje (Game.encargos_grupo.aplicar_parte_encargo).
 const DANO_DADO_POR_PELEA := 60.0
 const DANO_RECIBIDO_POR_PELEA := 25.0
 # Lo que PARA levantando la guardia (contador de la Autorregeneracion). PROVISIONAL.

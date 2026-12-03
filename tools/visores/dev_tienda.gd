@@ -33,7 +33,7 @@ func _ready() -> void:
 		DisplayServer.window_set_size(Vector2i(1280, 720))
 		DirAccess.make_dir_recursive_absolute(SALIDA)
 	PartidaDePrueba.llenar()
-	Game.bosses_derrotados[Game.PISO_TIENDA_T2] = true
+	Game.bosses_derrotados[Game.tienda.PISO_TIENDA_T2] = true
 	var extra: Dictionary = _llenar_tienda()
 
 	var men: CanvasLayer = preload("res://scripts/ui/shop_menu.gd").new()
@@ -70,7 +70,7 @@ func _ready() -> void:
 	_ok("Equipo · Herramientas: sale la herramienta forjada", _hay(men.stacks, func(s): return s["modelo"] == extra["herramienta"]))
 	_ok("Equipo · Herramientas: solo herramientas", not men.stacks.is_empty()
 		and not _hay(men.stacks, func(s): return not (s["modelo"] is ToolData) or s["modelo"].es_lampara()))
-	_ok("Equipo: no sale nada equipado", not _hay(men.stacks, func(s): return Game.item_equipado(s["modelo"])))
+	_ok("Equipo: no sale nada equipado", not _hay(men.stacks, func(s): return Game.mejora.item_equipado(s["modelo"])))
 	await _captura("vender_equipo")
 	await _ir(men, men.TAB_VENDER, V, V.SUB_EQUIPO, 0)
 	_ok("Equipo · Mochila: solo mochilas", not _hay(men.stacks, func(s): return not (s["modelo"] is BackpackData)))
@@ -209,7 +209,7 @@ func _ready() -> void:
 	C._comprar([{"base": s_arma["base"], "tier": 2, "n": 1}], 1, C.nombre_de(s_arma))
 	var nueva: Resource = Game.owned_weapons.back()
 	_ok("comprar a T2 mete un arma nueva en el baúl", Game.owned_weapons.size() == armas_antes + 1)
-	_ok("y es T2", int(Game.meta_de(nueva)["tier"]) == 2)
+	_ok("y es T2", int(Game.desgaste.meta_de(nueva)["tier"]) == 2)
 	_ok("y no es la copia del escaparate", not men._es_vitrina(nueva))
 
 	# La cesta de la compra es TODO O NADA.
@@ -217,9 +217,9 @@ func _ready() -> void:
 	await _ir(men, men.TAB_COMPRAR, C, C.SUB_CONSUMIBLES)
 	C.cesta.poner(men.stacks[0], 5)
 	Game.money = C.cesta.total(C.precio_unidad) - 1
-	var cons_antes: int = Game.consumibles_total()
-	_ok("sin dinero para la cesta no se compra nada", Game.comprar_lote([{"base": men.stacks[0]["base"], "tier": 1, "n": 5}]) == 0
-		and Game.consumibles_total() == cons_antes)
+	var cons_antes: int = Game.consumo.consumibles_total()
+	_ok("sin dinero para la cesta no se compra nada", Game.tienda.comprar_lote([{"base": men.stacks[0]["base"], "tier": 1, "n": 5}]) == 0
+		and Game.consumo.consumibles_total() == cons_antes)
 	C.cesta.vaciar()
 	Game.money = 4820
 
@@ -314,7 +314,7 @@ func _llenar_tienda() -> Dictionary:
 	for i in 4:
 		Game.baul.anadir(MaterialItem.crear(load("res://resources/materials/tomate.tres")))
 	var espada: Resource = Game.crear_item(load("res://resources/weapons/daga.tres"), 2, Upgrades.Rareza.EPICO, {}, false)
-	var d_esp: Dictionary = Game.serializar_equipo(espada)
+	var d_esp: Dictionary = Game.escaparate.serializar_equipo(espada)
 	Game.cofre_equipo.clear()
 	Game.cofre_equipo.append({"id": 901, "dict": d_esp, "clase": str(d_esp.get("clase", "arma")), "desc": "?", "encargo": 0})
 	Game.cofre_equipo.append({"id": 902, "dict": d_esp.duplicate(true), "clase": str(d_esp.get("clase", "arma")), "desc": "?", "encargo": 7})

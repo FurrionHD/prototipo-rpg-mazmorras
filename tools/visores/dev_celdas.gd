@@ -206,7 +206,7 @@ func _cristales() -> Array:
 
 
 # LOS 8 PELDAÑOS DE RAREZA, que es la escala mas larga y la que peor lo tiene: si dos colores
-# vecinos se confunden, es aqui. Se le escribe la meta a mano (Game.meta_de devuelve COMUN para
+# vecinos se confunden, es aqui. Se le escribe la meta a mano (Game.desgaste.meta_de devuelve COMUN para
 # cualquier pieza que no este registrada, asi que sin esto saldrian las ocho grises).
 func _equipo() -> Array:
 	var arma: WeaponData = load("res://resources/weapons/espada_corta.tres") as WeaponData
@@ -273,7 +273,7 @@ func _comprobar_plus_pociones() -> void:
 		if cd == null:
 			fallos.append("%s no se puede cargar" % id)
 			continue
-		var n: int = Game.mejoras_actuales(cd)
+		var n: int = Game.mejora.mejoras_actuales(cd)
 		if n != int(casos[id]):
 			fallos.append("%s ('%s') deberia dar +%d y da +%d" % [id, cd.nombre, casos[id], n])
 	if fallos.is_empty():

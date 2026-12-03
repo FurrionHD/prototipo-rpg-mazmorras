@@ -81,7 +81,7 @@ func _datos_enemigo(nodo: Node) -> Dictionary:
 	# con la escala equivocada.
 	d["boss"] = bool(nodo.get("es_boss"))
 	# El MUÑECO de la arena: la pelea la ejecuta la sala, y quien la tenga en espejo solo tiene el ESPEJO de
-	# este bicho, asi que el modo tiene que venir con el (ver Game.muneco_de).
+	# este bicho, asi que el modo tiene que venir con el (ver Game.en_pelea.muneco_de).
 	if nodo.has_meta("muneco"):
 		d["muneco"] = nodo.get_meta("muneco")
 	if nodo.has_method("esta_muerto"):
@@ -315,7 +315,7 @@ func _tick_enemigos(lote: Array) -> void:
 	# manda la sala de la pelea (el turno, los vuelos de las crias, quien se ve). El tick va por otro lado y con retraso:
 	# aplicandolo, el bicho daba tirones hacia atras mientras andaba y la cria se veia formada antes de caer de su vuelo
 	# (prueba_town_crias_red, prueba_tactico_turno). De el solo me quedo con de quien es la pelea.
-	var mios_tactico: bool = Game.pelea_tactica_en_curso()
+	var mios_tactico: bool = Game.arena_mapa.pelea_tactica_en_curso()
 	for par in filas_de_tick(lote):
 		var n = _enem_nodos.get(par[0])
 		if n == null or not is_instance_valid(n):

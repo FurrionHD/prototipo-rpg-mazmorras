@@ -83,7 +83,7 @@ func encender(on: bool) -> void:
 func _menu_abierto() -> bool:
 	if Game._active_layer != null:
 		return false   # combate / minijuego: aqui SI queremos verlo
-	return Game.inventory_open or Game.debug_panel_open or get_tree().paused
+	return Game.inventory_open or Game.partidas.debug_panel_open or get_tree().paused
 
 
 func _process(delta: float) -> void:

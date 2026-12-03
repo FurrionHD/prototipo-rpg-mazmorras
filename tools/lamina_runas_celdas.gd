@@ -41,7 +41,7 @@ func _ready() -> void:
 			var subs: Array = []
 			for k in int(d[4]):
 				subs.append({"s": "crit", "v": 0.04})
-			Game.meta_de(it)["runas"] = {"set": String(d[0]), "subs": subs}
+			Game.desgaste.meta_de(it)["runas"] = {"set": String(d[0]), "subs": subs}
 		piezas.append({"item": it, "pie": "", "activo": true, "marca": "", "tooltip": ""})
 	var vb := VBoxContainer.new()
 	vb.position = Vector2(30, 20)

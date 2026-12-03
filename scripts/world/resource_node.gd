@@ -27,7 +27,7 @@ extends Node2D
 # propio: la sal es roca y va con el de mineria, el huerto es tallo y va con el de herboristeria. Lo
 # que los hace distintos de una veta o una planta es que tienen su PROPIA tabla y su propio cupo (asi
 # no le quitan sitio al mineral de forjar) y que tardan el DOBLE en volver (ver
-# Game.RESPAWN_LENTO_SEGUNDOS): son el grifo de la comida.
+# Game.recolectar.RESPAWN_LENTO_SEGUNDOS): son el grifo de la comida.
 # CARBON va el ULTIMO, como todo valor nuevo: este enum viaja por RED como numero (ver Net) y se
 # guarda en el save. Es roca, asi que se pica con el pico y comparte el minijuego de la veta; lo
 # que lo separa es que tiene TABLA y CUPO propios -- si saliera de la tabla de vetas, cada carbon
@@ -81,7 +81,7 @@ func es_veta() -> bool:
 func es_madera() -> bool:
 	return tipo == Tipo.MADERA
 
-# ¿Es de la DESPENSA? Lo unico que cambia: tarda el doble en volver (ver Game._cerrar_recoleccion).
+# ¿Es de la DESPENSA? Lo unico que cambia: tarda el doble en volver (ver Game.recolectar._cerrar_recoleccion).
 func es_despensa() -> bool:
 	return tipo == Tipo.SAL or tipo == Tipo.HUERTO
 
@@ -107,7 +107,7 @@ func interactuar() -> void:
 	# abre el minijuego (abrir_minijuego via Net); si no, te llega el toast "esta ocupado".
 	# En la ARENA no: lo que planta el spawner de materiales es de quien lo planta, y su celda (0,0) y
 	# su piso (el de juego) chocarian con las vetas de verdad del piso 1 en el candado del host.
-	if not Game.es_arena():
+	if not Game.arena_mapa.es_arena():
 		Net.recoleccion.solicitar_veta(celda, Game.current_floor)
 		return
 	abrir_minijuego()
@@ -119,11 +119,11 @@ func abrir_minijuego() -> void:
 	if agotado or material_data == null:
 		return
 	if es_veta():
-		Game.start_mineria(self)
+		Game.recolectar.start_mineria(self)
 	elif es_madera():
-		Game.start_talado(self)
+		Game.recolectar.start_talado(self)
 	else:
-		Game.start_herboristeria(self)
+		Game.recolectar.start_herboristeria(self)
 
 
 # Ya lo has sacado: se desvanece. Quien avisa a la memoria del piso es Game (que sabe

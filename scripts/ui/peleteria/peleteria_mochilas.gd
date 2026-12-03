@@ -10,7 +10,7 @@
 #  ANCHO_FICHA_MOCHILA), lleva los tres ingredientes con su celda, sus unidades y una fila por
 #  calidad; la tabla de rarezas; y en el pie fijo la cantidad, los dos Autos y Coser.
 #
-#  Lo que se cose de verdad sale de la SELECCION (Game.piezas_de_coste), no de la cantidad: si
+#  Lo que se cose de verdad sale de la SELECCION (Game.forja.piezas_de_coste), no de la cantidad: si
 #  pides 5 y solo da para 4, salen 4. La cantidad es solo para los Autos.
 # ============================================================
 extends RefCounted
@@ -42,7 +42,7 @@ func limpiar() -> void:
 # ============================================================
 #  LAS COPIAS DE ESCAPARATE
 #  La mochila que se enseña en la celda y en el banner es una COPIA con el tier puesto, no el .tres
-#  del catalogo: Game.meta_de le crearia meta T1 al .tres COMPARTIDO y la mochila T2 saldria diciendo
+#  del catalogo: Game.desgaste.meta_de le crearia meta T1 al .tres COMPARTIDO y la mochila T2 saldria diciendo
 #  T1 (pasa igual en la tienda, ver shop_menu.vitrina). Se crean sin registrar -- si no, irian a
 #  parar a tu baul -- y sus metas se borran al cerrar, o quedarian colgando para siempre.
 # ============================================================
@@ -51,7 +51,7 @@ var _vitrina_tier: Dictionary = {}
 
 func _vitrina(tier: int) -> Resource:
 	if not _vitrina_tier.has(tier):
-		_vitrina_tier[tier] = Game.crear_item(Game.mochila_base(), tier, Upgrades.Rareza.COMUN, {}, false)
+		_vitrina_tier[tier] = Game.crear_item(Game.forja.mochila_base(), tier, Upgrades.Rareza.COMUN, {}, false)
 	return _vitrina_tier[tier]
 
 
@@ -67,13 +67,13 @@ func vaciar_vitrina() -> void:
 
 func build() -> void:
 	# Solo los metales que conoces (mismo criterio que la herreria: ver Game.materiales_vistos).
-	var hebillas: Array = Game.hebillas_conocidas()
+	var hebillas: Array = Game.materiales_taller.hebillas_conocidas()
 	t.stacks = hebillas
-	t.contador("Llevas %d de capacidad" % roundi(Game.capacidad_carga()))
+	t.contador("Llevas %d de capacidad" % roundi(Game.ficha.capacidad_carga()))
 	var piezas: Array = []
 	for h in hebillas:
 		var heb: MaterialData = h as MaterialData
-		var uds: int = Game.disponible_unidades_material_en_hogar(heb)
+		var uds: int = Game.mejora.disponible_unidades_material_en_hogar(heb)
 		var tier: int = Forge.tier_de_metal(heb)
 		# EL DIBUJO ES LA MOCHILA QUE SALE, no las hebillas que metes (lo pidio el usuario). Va con
 		# una COPIA DE ESCAPARATE para que la muesca diga su tier de verdad: el .tres del catalogo no
@@ -91,8 +91,8 @@ func _ficha(vb: VBoxContainer) -> void:
 	# La CORREA y el CUERO son los de ESE tier, no los de T1. Si a ese tier aun no le existe su
 	# correa (o su curtido), no hay mochila que coser y se dice, en vez de dejarte pelear con
 	# contadores vacios.
-	var cor: MaterialData = Game.correa_de_mochila(heb)
-	var cue: MaterialData = Game.cuero_de_mochila(heb)
+	var cor: MaterialData = Game.forja.correa_de_mochila(heb)
+	var cue: MaterialData = Game.forja.cuero_de_mochila(heb)
 
 	MenuScaffold.titulo_item(vb, "Mochila  ·  T%d" % tier, IconoItem.color_tier(tier))
 	# El nombre del material YA dice "Hebillas de cobre": ponerle delante otro "Hebillas de" dejaba
@@ -114,11 +114,11 @@ func _ficha(vb: VBoxContainer) -> void:
 	Net.hogar.reservar(claim)
 
 	# CUANTAS mochilas salen con lo elegido: los contadores cuentan la TANDA entera, no una pieza.
-	var coste: Dictionary = Game.MOCHILA_COSTE
+	var coste: Dictionary = Game.mejora.MOCHILA_COSTE
 	var mats: Array = [heb, cor, cue]
 	var sels: Array = [_sel_heb, _sel_cor, _sel_cue]
 	var uds: Array = [int(coste["hebillas"]), int(coste["correa"]), int(coste["cuero"])]
-	var piezas: int = Game.piezas_de_coste(mats, sels, uds)
+	var piezas: int = Game.forja.piezas_de_coste(mats, sels, uds)
 	var cuantas: int = maxi(1, piezas)
 
 	vb.add_child(HSeparator.new())
@@ -151,7 +151,7 @@ func _ficha(vb: VBoxContainer) -> void:
 # ============================================================
 
 func _ingrediente(vb: VBoxContainer, mat: MaterialData, sel: Dictionary, necesita: int) -> void:
-	var puestas: int = Game.uds_seleccion(sel)
+	var puestas: int = Game.forja.uds_seleccion(sel)
 	var fila := HBoxContainer.new()
 	fila.add_theme_constant_override("separation", 8)
 	# LA CELDA del material, del mismo dibujo que la rejilla: se ve de que estamos hablando sin
@@ -174,8 +174,8 @@ func _ingrediente(vb: VBoxContainer, mat: MaterialData, sel: Dictionary, necesit
 
 	# Si te pasas, decir lo que se gasta DE VERDAD (el resto se queda en el hogar).
 	if puestas >= necesita and necesita > 0:
-		var gasto: Dictionary = Game.recortar_seleccion(sel, necesita)
-		var gastadas: int = Game.uds_seleccion(gasto)
+		var gasto: Dictionary = Game.forja.recortar_seleccion(sel, necesita)
+		var gastadas: int = Game.forja.uds_seleccion(gasto)
 		var sobra: int = gastadas - necesita
 		var partes: PackedStringArray = []
 		if puestas > gastadas:
@@ -187,7 +187,7 @@ func _ingrediente(vb: VBoxContainer, mat: MaterialData, sel: Dictionary, necesit
 
 	var hubo: bool = false
 	for cal in t.CALIDADES:
-		var disp: int = Game.disponible_calidad_en_hogar(mat, int(cal))   # resta lo reservado
+		var disp: int = Game.mejora.disponible_calidad_en_hogar(mat, int(cal))   # resta lo reservado
 		if disp <= 0:
 			continue
 		hubo = true
@@ -215,14 +215,14 @@ func _rarezas(vb: VBoxContainer, heb: MaterialData, tier: int, mats: Array, sels
 		uds: Array, piezas: int) -> void:
 	vb.add_child(HSeparator.new())
 	# Con una TANDA, cada mochila se cose con SU lote de material (el mejor va a las primeras, ver
-	# Game.lotes_de_seleccion) y por tanto tira su propia rareza: eso va en rejilla de columnas.
+	# Game.forja.lotes_de_seleccion) y por tanto tira su propia rareza: eso va en rejilla de columnas.
 	var materiales: Array = []
 	if piezas > 1:
 		var gastos: Array = []
 		for i in mats.size():
-			gastos.append(Game.recortar_seleccion(sels[i], int(uds[i]) * piezas))
-		for lote in Game.lotes_de_seleccion(gastos, uds, piezas):
-			materiales.append(Game.score_uds(lote))
+			gastos.append(Game.forja.recortar_seleccion(sels[i], int(uds[i]) * piezas))
+		for lote in Game.forja.lotes_de_seleccion(gastos, uds, piezas):
+			materiales.append(Game.forja.score_uds(lote))
 	var tramos: Array = MenuScaffold.tramos_por_calidad(materiales, MAX_COLUMNAS_RAREZA)
 	if piezas > 1 and tramos.size() > 1:
 		MenuScaffold.titulo(vb, "PROBABILIDAD DE CADA RAREZA  ·  %d mochilas, cada una con su material" % piezas, 13)
@@ -233,7 +233,7 @@ func _rarezas(vb: VBoxContainer, heb: MaterialData, tier: int, mats: Array, sels
 			cargas.append("+%.0f de carga" % _carga_de(tier, i))
 		_rejilla(vb, materiales, tramos, heb, cargas)
 		return
-	var score: float = Game.score_mochila(heb, _sel_heb, _sel_cor, _sel_cue)
+	var score: float = Game.forja.score_mochila(heb, _sel_heb, _sel_cor, _sel_cue)
 	MenuScaffold.titulo(vb, "PROBABILIDAD DE CADA RAREZA%s" % (
 		"" if piezas <= 1 else "  ·  %d mochilas con el mismo material" % piezas), 13)
 	var probs: Array = Forge.probs_rareza(score)
@@ -248,7 +248,7 @@ func _rarezas(vb: VBoxContainer, heb: MaterialData, tier: int, mats: Array, sels
 # La rejilla de una tanda: una columna por tramo de piezas iguales, una fila por rareza. Misma forma
 # que la de la forja (MenuScaffold.rejilla_probs), que las dos tiran con score_final.
 func _rejilla(vb: VBoxContainer, materiales: Array, tramos: Array, heb: MaterialData, cargas: Array) -> void:
-	var oficio: float = Forge.bonus_herreria(Game.peleteria_activa())
+	var oficio: float = Forge.bonus_herreria(Game.materiales_taller.peleteria_activa())
 	var bono_metal: float = Forge.bonus_metal(heb)
 	var corto: bool = tramos.size() > 6
 	var cabeceras: Array = []
@@ -294,7 +294,7 @@ func _rejilla(vb: VBoxContainer, materiales: Array, tramos: Array, heb: Material
 
 # Lo que daria una mochila de este tier y esta rareza (derivado, nunca escrito a mano).
 func _carga_de(tier: int, rareza: int) -> float:
-	return Game.mochila_base().capacidad * Game.mochila_tier_factor(tier) \
+	return Game.forja.mochila_base().capacidad * Game.ficha.mochila_tier_factor(tier) \
 		* Upgrades.rareza_mult_capacidad(rareza)
 
 
@@ -345,16 +345,16 @@ func limpiar_seleccion() -> void:
 # Los dos Autos: ▲ empieza por el mejor material, ▼ por el peor. Rellenan para `_cantidad` mochilas;
 # si no llega, rellenan lo que salga (el boton de coser ya dice cuantas cubre eso).
 func _on_auto(mejor_primero: bool) -> void:
-	var hebillas: Array = Game.hebillas_conocidas()
+	var hebillas: Array = Game.materiales_taller.hebillas_conocidas()
 	if hebillas.is_empty():
 		return
 	var heb: MaterialData = hebillas[clampi(t.sel, 0, hebillas.size() - 1)]
-	var cor: MaterialData = Game.correa_de_mochila(heb)
-	var cue: MaterialData = Game.cuero_de_mochila(heb)
+	var cor: MaterialData = Game.forja.correa_de_mochila(heb)
+	var cue: MaterialData = Game.forja.cuero_de_mochila(heb)
 	if cor == null or cue == null:
 		return
 	var veces: int = maxi(1, _cantidad)
-	var coste: Dictionary = Game.MOCHILA_COSTE
+	var coste: Dictionary = Game.mejora.MOCHILA_COSTE
 	_sel_heb = _auto_sel(heb, int(coste["hebillas"]) * veces, mejor_primero)
 	_sel_cor = _auto_sel(cor, int(coste["correa"]) * veces, mejor_primero)
 	_sel_cue = _auto_sel(cue, int(coste["cuero"]) * veces, mejor_primero)
@@ -372,7 +372,7 @@ func _auto_sel(mat: MaterialData, necesita: int, mejor_primero: bool) -> Diction
 	for cal in orden:
 		if restante <= 0:
 			break
-		var disp: int = Game.disponible_calidad_en_hogar(mat, int(cal))
+		var disp: int = Game.mejora.disponible_calidad_en_hogar(mat, int(cal))
 		var uds: int = MaterialItem.crear(null, int(cal)).unidades_crafteo()
 		if disp <= 0 or uds <= 0:
 			continue
@@ -389,21 +389,21 @@ func _coser(heb: MaterialData) -> void:
 		t.rebuild()
 		return
 	# TANDA: se cosen todas las que cubra lo elegido, cada una con su lote de material y su tirada.
-	var coste: Dictionary = Game.MOCHILA_COSTE
-	var piezas: int = Game.piezas_de_coste(
-		[heb, Game.correa_de_mochila(heb), Game.cuero_de_mochila(heb)],
+	var coste: Dictionary = Game.mejora.MOCHILA_COSTE
+	var piezas: int = Game.forja.piezas_de_coste(
+		[heb, Game.forja.correa_de_mochila(heb), Game.forja.cuero_de_mochila(heb)],
 		[_sel_heb, _sel_cor, _sel_cue],
 		[int(coste["hebillas"]), int(coste["correa"]), int(coste["cuero"])])
-	var hechas: Array = Game.fabricar_mochila_tanda(heb, _sel_heb, _sel_cor, _sel_cue, piezas)
+	var hechas: Array = Game.forja.fabricar_mochila_tanda(heb, _sel_heb, _sel_cor, _sel_cue, piezas)
 	Net.hogar.cerrar_taller()
 	Net.hogar.liberar_mis_reservas()   # consumido: suelto la reserva
 	if hechas.size() == 1:
 		t.decir("Coses %s: +%.0f de carga. Equípala en el menú de personaje [C]." % [
-			Game.item_display_name(hechas[0]), Game.capacidad_mochila(hechas[0] as BackpackData)])
+			Game.escaparate.item_display_name(hechas[0]), Game.ficha.capacidad_mochila(hechas[0] as BackpackData)])
 	elif hechas.size() > 1:
 		var nombres: PackedStringArray = []
 		for m in hechas:
-			nombres.append(Game.item_display_name(m as Resource))
+			nombres.append(Game.escaparate.item_display_name(m as Resource))
 		t.decir("Coses %d mochilas: %s. Están en tu baúl [C]." % [hechas.size(), ", ".join(nombres)])
 	else:
 		t.decir("Te faltan materiales.", false)
@@ -420,7 +420,7 @@ func _capar(mat: MaterialData, sel: Dictionary) -> void:
 	if mat == null:
 		return
 	for cal in sel.keys():
-		var disp: int = Game.disponible_calidad_en_hogar(mat, int(cal))
+		var disp: int = Game.mejora.disponible_calidad_en_hogar(mat, int(cal))
 		var n: int = clampi(int(sel[cal]), 0, disp)
 		if n <= 0:
 			sel.erase(cal)

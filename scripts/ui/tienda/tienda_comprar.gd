@@ -84,11 +84,11 @@ func al_cerrar() -> void:
 # ============================================================
 
 func build() -> void:
-	if not Game.tienda_t2_abierta():
+	if not Game.tienda.tienda_t2_abierta():
 		_tier = 1
 	# PRIMERO EL MOSTRADOR, en su fila de iconos encima de las subpestañas (lo pidio el usuario: antes era
 	# un par de chips abajo, lejos de lo que cambia). Sin el Rey Slime muerto no hay nada que elegir.
-	if Game.tienda_t2_abierta():
+	if Game.tienda.tienda_t2_abierta():
 		MenuScaffold.subpestanas(t.barra_tier, ["Mostrador T1", "Mostrador T2"], ["tier_1", "tier_2"],
 			_tier - 1, _on_tier)
 	var subs: Array = _subs_visibles()
@@ -170,7 +170,7 @@ func _recoger() -> Array:
 		SUB_ARMAS: rutas = CAT_ARMAS + CAT_SECUNDARIAS
 		SUB_ARMADURAS:
 			for tipo in ARMOR_TIPOS:
-				for slot in Game.ARMOR_SLOT_ORDEN:
+				for slot in Game.escaparate.ARMOR_SLOT_ORDEN:
 					rutas.append("res://resources/armor/%s_%s.tres" % [tipo, slot])
 		SUB_MOCHILAS: rutas = CAT_MOCHILAS
 		SUB_CONSUMIBLES: rutas = CAT_POCIONES_T2 if _tier >= 2 else CAT_POCIONES
@@ -220,7 +220,7 @@ func _ficha(vb: VBoxContainer) -> void:
 			cesta.poner(s, n)
 			t.rebuild(),
 		cesta.cantidad_de(String(s["clave"])))
-	if not Game.puede_pagar(precio):
+	if not Game.tienda.puede_pagar(precio):
 		t.note(vb, "No te llega. Baja a por más cristales.")
 
 
@@ -229,7 +229,7 @@ func _ficha(vb: VBoxContainer) -> void:
 # ============================================================
 
 func precio_unidad(s: Dictionary) -> int:
-	return Game.precio_mostrador(s["base"], int(s["tier"]))
+	return Game.tienda.precio_mostrador(s["base"], int(s["tier"]))
 
 
 func nombre_de(s: Dictionary) -> String:
@@ -276,7 +276,7 @@ func pie_extra(_barra: HBoxContainer) -> void:
 # ============================================================
 
 func _comprar(entradas: Array, n: int, nombre: String) -> void:
-	var cobrado: int = Game.comprar_lote(entradas)
+	var cobrado: int = Game.tienda.comprar_lote(entradas)
 	if cobrado <= 0:
 		t.decir("No te llega para %s." % nombre, false)
 	else:
@@ -300,7 +300,7 @@ func confirmar_cesta() -> void:
 	cuerpo.add_child(HSeparator.new())
 	t.row(cuerpo, "Total", "%d monedas" % total, t.AMBAR)
 	t.row(cuerpo, "Tu dinero", "%d monedas" % Game.money)
-	var llego: bool = Game.puede_pagar(total)
+	var llego: bool = Game.tienda.puede_pagar(total)
 	if not llego:
 		t.note(cuerpo, "No te llega para toda la cesta: quita algo o baja a por más cristales.")
 	MenuScaffold.pastilla(m["acciones"], "Cancelar", t.cerrar_modal, false)
@@ -310,7 +310,7 @@ func confirmar_cesta() -> void:
 		for e in cesta.entradas:
 			entradas.append({"base": e["stack"]["base"], "tier": int(e["stack"]["tier"]), "n": int(e["n"])})
 		var cosas: int = entradas.size()
-		var cobrado: int = Game.comprar_lote(entradas)
+		var cobrado: int = Game.tienda.comprar_lote(entradas)
 		if cobrado <= 0:
 			t.decir("No te llega para la cesta.", false)
 		else:

@@ -82,8 +82,8 @@ func build(que: int) -> void:
 func _contador(que: int, montones: Array) -> String:
 	if que == Que.CARBON:
 		# En la carbonera lo que importa es cuanta luz te queda, no cuanta madera hay.
-		var trozos: int = Game.carbon_restante()
-		return "" if trozos == 0 else "Carbón: %s de luz" % _mmss(Game.luz_total_restante() - Game.lampara_llama)
+		var trozos: int = Game.utiles.carbon_restante()
+		return "" if trozos == 0 else "Carbón: %s de luz" % _mmss(Game.utiles.luz_total_restante() - Game.lampara_llama)
 	var total: int = 0
 	for m in montones:
 		total += int(m["tengo"])
@@ -121,16 +121,16 @@ func _recoger(que: int) -> Array:
 	var vistos: Dictionary = {}
 	match que:
 		Que.TABLONES, Que.CARBON:
-			for md in Game.maderas_conocidas():
+			for md in Game.materiales_taller.maderas_conocidas():
 				var madera: MaterialData = md as MaterialData
-				pares.append([madera, Game.carbon_de(madera) if que == Que.CARBON else Game.tablon_de(madera)])
+				pares.append([madera, Game.materiales_taller.carbon_de(madera) if que == Que.CARBON else Game.materiales_taller.tablon_de(madera)])
 		Que.FLECHAS, Que.VIROTES:
 			# Todos los metales que conoces, con su banda: la flecha de cobre profundo pega mas que la de cobre.
-			for fila in Game.metales_forja_conocidos():
+			for fila in Game.materiales_taller.metales_forja_conocidos():
 				var lingote: MaterialData = fila["lingote"]
-				pares.append([lingote, Game.municion_de(lingote, _arma_de(que))])
+				pares.append([lingote, Game.materiales_taller.municion_de(lingote, _arma_de(que))])
 		_:
-			for fila in Game.metales_forja_conocidos():
+			for fila in Game.materiales_taller.metales_forja_conocidos():
 				# HEBILLAS: solo el metal BASE de cada tier. La hebilla no tiene banda de mejora, y batirla
 				# de cobre veteado seria gastar mejor metal para obtener exactamente lo mismo.
 				if que == Que.HEBILLAS and int((fila["mineral"] as MaterialData).mejora_min) != 0:
@@ -194,7 +194,7 @@ func _ficha(vb: VBoxContainer, que: int) -> void:
 	var tengo: int = int(s["tengo"])
 	var salen: int = tengo / maxi(1, por_uno)
 	# La MUNICION gasta ademas un tablon por tanda: lo que no llegue de tablones tambien frena.
-	var tablones: int = Game.tablones_para_municion(origen) if _es_municion(que) else 0
+	var tablones: int = Game.materiales_taller.tablones_para_municion(origen) if _es_municion(que) else 0
 	if _es_municion(que):
 		salen = mini(salen, tablones / Forge.TABLON_POR_TANDA)
 
@@ -206,7 +206,7 @@ func _ficha(vb: VBoxContainer, que: int) -> void:
 	t.row(vb, "Tienes", "%d  ·  dan para %d" % [tengo, salen], t.VERDE if salen > 0 else t.ROJO)
 	if _es_municion(que):
 		var mun: MunicionData = destino as MunicionData
-		var tab: MaterialData = Game.tablon_para_municion(origen)
+		var tab: MaterialData = Game.materiales_taller.tablon_para_municion(origen)
 		t.row(vb, "Y además", "%d × %s por tanda  ·  tienes %d" % [Forge.TABLON_POR_TANDA,
 			tab.nombre.to_lower() if tab else "tablón", tablones], t.VERDE if tablones > 0 else t.ROJO)
 		t.row(vb, "Salen", "%d por tanda" % int(Forge.MUNICION_POR_TANDA.get(_arma_de(que), 1)))
@@ -242,7 +242,7 @@ func _nota(que: int, por_uno: int) -> String:
 func _en_el_almacen(vb: VBoxContainer, destino: MaterialData) -> void:
 	var hay: Array = []
 	for cal in t.CALIDADES:
-		var n: int = Game.items_calidad_en_hogar(destino, int(cal))
+		var n: int = Game.mejora.items_calidad_en_hogar(destino, int(cal))
 		if n > 0:
 			hay.append({"cal": int(cal), "n": n})
 	vb.add_child(HSeparator.new())
@@ -261,12 +261,12 @@ func _en_el_almacen(vb: VBoxContainer, destino: MaterialData) -> void:
 func _en_la_carbonera(vb: VBoxContainer) -> void:
 	vb.add_child(HSeparator.new())
 	MenuScaffold.titulo(vb, "EN LA CARBONERA", 13)
-	var trozos: int = Game.carbon_restante()
+	var trozos: int = Game.utiles.carbon_restante()
 	if trozos == 0:
 		t.note(vb, "No te queda carbón.")
 		return
 	t.row(vb, "Llevas", "%d trozos  ·  %s de luz en total" % [
-		trozos, _mmss(Game.luz_total_restante() - Game.lampara_llama)])
+		trozos, _mmss(Game.utiles.luz_total_restante() - Game.lampara_llama)])
 
 
 # Segundos como "m:ss": los escalones del carbon son de 30 s y en minutos a secas no se verian.
@@ -309,7 +309,7 @@ func _pie(que: int, s: Dictionary, salen: int) -> void:
 	vb.add_child(total)
 	# El tope de las tandas tambien lo ponen los tablones (municion).
 	if _es_municion(que):
-		salen = mini(salen, Game.tablones_para_municion(s["mat"] as MaterialData))
+		salen = mini(salen, Game.materiales_taller.tablones_para_municion(s["mat"] as MaterialData))
 	MenuScaffold.pastilla(vb, _verbo(que), func() -> void: refinar(que, s), true, salen > 0)
 
 
@@ -339,12 +339,12 @@ func refinar(que: int, s: Dictionary) -> void:
 	var cal: int = int(s["cal"])
 	var n: int = 0
 	match que:
-		Que.CHAPAS: n = Game.batir_chapa(origen, cal, veces)
-		Que.HEBILLAS: n = Game.hacer_hebillas(origen, cal, veces)
-		Que.TABLONES: n = Game.aserrar(origen, cal, veces)
-		Que.CARBON: n = Game.carbonizar(origen, cal, veces)
-		Que.FLECHAS, Que.VIROTES: n = Game.fabricar_municion(origen, cal, veces, _arma_de(que)) * _sale_por_tanda(que)
-		_: n = Game.fundir(origen, cal, veces)
+		Que.CHAPAS: n = Game.materiales_taller.batir_chapa(origen, cal, veces)
+		Que.HEBILLAS: n = Game.materiales_taller.hacer_hebillas(origen, cal, veces)
+		Que.TABLONES: n = Game.materiales_taller.aserrar(origen, cal, veces)
+		Que.CARBON: n = Game.materiales_taller.carbonizar(origen, cal, veces)
+		Que.FLECHAS, Que.VIROTES: n = Game.materiales_taller.fabricar_municion(origen, cal, veces, _arma_de(que)) * _sale_por_tanda(que)
+		_: n = Game.materiales_taller.fundir(origen, cal, veces)
 	Net.hogar.cerrar_taller()
 	if n > 0:
 		t.decir("Sacas %d × %s de calidad %s." % [n, (s["destino"] as MaterialData).nombre.to_lower(),

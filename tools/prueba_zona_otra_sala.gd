@@ -43,7 +43,7 @@ func _sala(gen: DungeonGenerator, c: Vector2i) -> int:
 func _correr() -> void:
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 	var hecho: bool = false
 	for semilla in [424242, 1234, 98765, 55555, 777]:
 		Game.semilla_mundo = semilla
@@ -105,7 +105,7 @@ func _correr() -> void:
 			_ver(not v.has(eb), "el de la otra sala NO entra de refuerzo")
 			# Aunque entrara (por lo que sea), la zona se queda en la sala del que pegas.
 			# La zona de la pelea de verdad (el que pegas y sus refuerzos, que ya no cruzan muros): en su sala y no en la otra.
-			var forma: Dictionary = Game._forma_de_arena(v)
+			var forma: Dictionary = Game.arena_mapa._forma_de_arena(v)
 			var r: Rect2i = forma["rect"]
 			_ver(ArenaCalculo.en_forma(r, forma["mascara"], par[0]), "la zona cubre al que pegas (rect %s)" % r)
 			_ver(not ArenaCalculo.en_forma(r, forma["mascara"], par[1]), "la zona NO se va a la otra sala")
@@ -161,7 +161,7 @@ func _correr() -> void:
 			(aliados[i] as Node2D).global_position = (Vector2(cg) + Vector2(0.5, 0.5)) * C2
 			celdas_grupo.append(cg)
 		await _esperar(1)
-		var f3: Dictionary = Game._forma_de_arena([en])
+		var f3: Dictionary = Game.arena_mapa._forma_de_arena([en])
 		var r3: Rect2i = f3["rect"]
 		_ver(ArenaCalculo.en_forma(r3, f3["mascara"], cel), "la zona coge al enemigo (rect %s)" % r3)
 		for i in celdas_grupo.size():

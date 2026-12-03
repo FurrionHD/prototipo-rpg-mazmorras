@@ -263,7 +263,7 @@ func _guardar_materiales() -> void:
 		hogar._aviso_ok = false
 		hogar._rebuild()
 		return
-	var n: int = Game.guardar_materiales_en_hogar()
+	var n: int = Game.escaparate.guardar_materiales_en_hogar()
 	Net.hogar.cerrar_taller()
 	hogar._aviso = "Guardas %d material%s en casa." % [n, "" if n == 1 else "es"] if n > 0 \
 		else "No llevas materiales."

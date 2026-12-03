@@ -16,7 +16,7 @@ func _frames(n: int) -> void:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Game.semilla_mundo = 1
-	for r in Game.rutas_materiales():
+	for r in Game.plantillas_item.rutas_materiales():
 		var d = load(r)
 		if d is MaterialData:
 			for cal in [MaterialItem.Calidad.PURO, MaterialItem.Calidad.INTACTO, MaterialItem.Calidad.NORMAL, MaterialItem.Calidad.DANADO]:

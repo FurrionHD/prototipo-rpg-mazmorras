@@ -7,7 +7,7 @@
 # "recogi los encargos, fui al altar y ninguno tenia excelia pendiente; le subio 0 en todo".
 #
 # dev_encargos_rework.gd ya imprimia la excelia BASE y sale sana (47-60 por persona en 8 h), asi que
-# el cero tiene que estar despues: o en el reto -- Game.ganar multiplica por el, y un reto 0 anula la
+# el cero tiene que estar despues: o en el reto -- Game.excelia.ganar multiplica por el, y un reto 0 anula la
 # ganancia entera -- o en el reparto, donde una entrada sin dueño se descarta en silencio.
 #
 # Imprime por personaje la subida real, y con desglose_excelia el reparto base x reto x dimin.
@@ -87,18 +87,18 @@ func _caso(etiqueta: String, stat: float, piso: int) -> void:
 	for s in ABILS:
 		antes[s] = float(pj.ability_internal[s])
 
-	var id: int = Game.enviar_encargo(piso, {Encargos.Grupo.MINERAL: 100}, HORAS * 3600, [pj.uid], [])
+	var id: int = Game.encargos_grupo.enviar_encargo(piso, {Encargos.Grupo.MINERAL: 100}, HORAS * 3600, [pj.uid], [])
 	if id == 0:
-		print("  %-24s NO SALE: %s" % [etiqueta, Game.motivo_encargo])
+		print("  %-24s NO SALE: %s" % [etiqueta, Game.encargos_grupo.motivo_encargo])
 		_fallos += 1
 		return
 	# Que venza ya: se le atrasa el arranque mas que su duracion.
-	var e: Dictionary = Game.encargo_por_id(id)
+	var e: Dictionary = Game.encargos_grupo.encargo_por_id(id)
 	e["t_inicio"] = Encargos.ahora() - HORAS * 3600 - 60
-	Game.repasar_encargos()
-	Game.desglose_excelia = true
-	var inf: Dictionary = Game.recoger_encargo(id)
-	Game.desglose_excelia = false
+	Game.encargos_grupo.repasar_encargos()
+	Game.excelia.desglose_excelia = true
+	var inf: Dictionary = Game.encargos_grupo.recoger_encargo(id)
+	Game.excelia.desglose_excelia = false
 
 	var total: float = 0.0
 	var linea: String = ""

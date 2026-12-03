@@ -100,10 +100,10 @@ func _veta_ocupada() -> void:
 		hud.mostrar_toast("Está ocupado: tu compañero ya lo está trabajando.")
 
 
-# La llama Game._cerrar_recoleccion (rama multi) al terminar el minijuego de una celda.
+# La llama Game.recolectar._cerrar_recoleccion (rama multi) al terminar el minijuego de una celda.
 #
 # 'retraso' = lo que ESTE sitio tarda de mas en volver (la despensa, el doble; ver
-# Game.RESPAWN_RETRASO_DESPENSA). Viaja con el mensaje porque el host no puede deducirlo: solo
+# Game.recolectar.RESPAWN_RETRASO_DESPENSA). Viaja con el mensaje porque el host no puede deducirlo: solo
 # recibe la celda, y puede no estar ni en ese piso para mirar que hay plantado en ella.
 func notificar_agotado(celda: Vector2i, piso: int, retraso: float = 0.0) -> void:
 	if Net.es_host:
@@ -130,7 +130,7 @@ func _registrar_agotado(celda: Vector2i, piso: int, retraso: float = 0.0) -> voi
 	var sello: float = Game.reloj_mundo() + retraso
 	_vetas_ocupadas.erase(s)
 	_agotados_sesion[s] = sello
-	(Game.persistente_piso(piso)["agotados"] as Dictionary)[celda] = sello
+	(Game.mapa_visto.persistente_piso(piso)["agotados"] as Dictionary)[celda] = sello
 	for p in Net.peers_en("piso:%d" % piso):   # los demas lo traen al viajar alli (_viaje_ok)
 		_agotar_celda.rpc_id(p, celda, piso, retraso)
 	_agotar_celda(celda, piso, retraso)
@@ -171,7 +171,7 @@ func _barrer_respawns() -> void:
 	if _agotados_sesion.is_empty():
 		return
 	for s in _agotados_sesion.keys():
-		if Game.reloj_mundo() - float(_agotados_sesion[s]) < Game.RESPAWN_SEGUNDOS:
+		if Game.reloj_mundo() - float(_agotados_sesion[s]) < Game.recolectar.RESPAWN_SEGUNDOS:
 			continue
 		_agotados_sesion.erase(s)
 		var celda := Vector2i(s.y, s.z)
@@ -215,7 +215,7 @@ func _revivir_celda(celda: Vector2i, piso: int, nonce: int = 0) -> void:
 	# que acaba de revivir nacería agotada otra vez. Es lo mismo que hace _olvidar_agotado en
 	# solitario. Solo el host: en el invitado ese diccionario es de SU mundo, no de este.
 	if Net.es_host:
-		(Game.persistente_piso(piso)["agotados"] as Dictionary).erase(celda)
+		(Game.mapa_visto.persistente_piso(piso)["agotados"] as Dictionary).erase(celda)
 	if not _llevo_el_piso(piso):
 		Net.contar_de_otro_sitio()
 		return

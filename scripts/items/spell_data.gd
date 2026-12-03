@@ -520,7 +520,7 @@ func dano_mostrado() -> float:
 #  proporcion; el numero dice si el hechizo mata algo. A 0 (sin personaje delante) se enseñan
 #  solo los porcentajes.
 #
-#  'cura_magica' = la parte de la cura que pone quien la lee (Game.cura_magica_de). Solo la miran las
+#  'cura_magica' = la parte de la cura que pone quien la lee (Game.estados_mapa.cura_magica_de). Solo la miran las
 #  CURACIONES, y va aparte de 'ref' porque la cura NO escala como el daño (ver StatsMath.resolve_heal).
 #  < 0 = no hay nadie delante y se dice sin numero.
 func descripcion_mecanica(ref: float = 0.0, cura_magica: float = -1.0) -> String:

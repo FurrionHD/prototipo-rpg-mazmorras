@@ -50,7 +50,7 @@ func _exit_tree() -> void:
 		Net.peleas.olvidar_pelea(self)   # se va sin cerrarse (su piso desmontado): que no quede apuntada
 
 
-# ¿Hay una pelea en marcha en esta caja? (lo mismo que Game.combate_activo sin el destrabe)
+# ¿Hay una pelea en marcha en esta caja? (lo mismo que Game.en_pelea.combate_activo sin el destrabe)
 func en_marcha() -> bool:
 	return not enemigos.is_empty()
 

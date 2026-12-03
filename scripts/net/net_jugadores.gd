@@ -167,9 +167,9 @@ func avisar_combate(peleando: bool) -> void:
 func _set_peleando(emisor: int, peleando: bool) -> void:
 	if Net._peers.has(emisor):
 		Net._peers[emisor]["peleando"] = peleando
-	# Deja de pelear: su zona deja de pintarse en mi suelo (ver Game.zona_ajena).
+	# Deja de pelear: su zona deja de pintarse en mi suelo (ver Game.arena_mapa.zona_ajena).
 	if not peleando:
-		Game.zona_ajena_cerrada(emisor)
+		Game.arena_mapa.zona_ajena_cerrada(emisor)
 
 
 @rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
@@ -187,9 +187,9 @@ func _rel_peleando(peleando: bool) -> void:
 # Dos avisos, con el mismo molde que avisar_combate (el cliente pasa por el host y el host reparte a
 # los de SU MISMO LUGAR):
 #   IMPACTO  me acaban de pegar (o he pegado): el que este cerca se queda QUIETO en ese momento, a la
-#            espera de saber si la zona le pilla dentro (ver Game.impacto_ajeno).
+#            espera de saber si la zona le pilla dentro (ver Game.arena_mapa.impacto_ajeno).
 #   ZONA     la forma de la pelea, en celdas: se pinta en su suelo, le frena en la linea y, si estaba
-#            quieto por el impacto y le pilla dentro, entra solo (ver Game.zona_ajena).
+#            quieto por el impacto y le pilla dentro, entra solo (ver Game.arena_mapa.zona_ajena).
 func avisar_impacto(pos: Vector2) -> void:
 	if not Net.activo or multiplayer.multiplayer_peer == null:
 		return
@@ -208,7 +208,7 @@ func _rel_impacto(pos: Vector2) -> void:
 func _repartir_impacto(de: int, pos: Vector2) -> void:
 	var lugar: String = _lugar_de(de)
 	if de != Net._mi_id() and PisoVivo.lleva(lugar):
-		Game.impacto_ajeno(de, pos)
+		Game.arena_mapa.impacto_ajeno(de, pos)
 	for pid in Net._peers:
 		if pid != de and Net._peers[pid].get("lugar", "") == lugar:
 			_impacto.rpc_id(pid, de, pos)
@@ -216,7 +216,7 @@ func _repartir_impacto(de: int, pos: Vector2) -> void:
 
 @rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
 func _impacto(de: int, pos: Vector2) -> void:
-	Game.impacto_ajeno(de, pos)
+	Game.arena_mapa.impacto_ajeno(de, pos)
 
 
 # 'anfitrion' = quien EJECUTA la pelea (la sala, cuyo espejo veo): es a quien se
@@ -250,7 +250,7 @@ func _repartir_zona(de: int, anfitrion: int, r: Array, mascara: PackedByteArray)
 func _zona(de: int, anfitrion: int, r: Array, mascara: PackedByteArray) -> void:
 	if r.size() != 4:
 		return
-	Game.zona_ajena(de, anfitrion, Rect2i(int(r[0]), int(r[1]), int(r[2]), int(r[3])), mascara)
+	Game.arena_mapa.zona_ajena(de, anfitrion, Rect2i(int(r[0]), int(r[1]), int(r[2]), int(r[3])), mascara)
 
 
 func _lugar_de(peer: int) -> String:
@@ -260,7 +260,7 @@ func _lugar_de(peer: int) -> String:
 
 
 # --- PIEDRA DE RETORNO: el viaje es COMPARTIDO ----------------------------------------------
-# El que la gasta se va al instante (Game.volver_al_pueblo_con_objeto) y a los demas se les OFRECE
+# El que la gasta se va al instante (Game.consumo.volver_al_pueblo_con_objeto) y a los demas se les OFRECE
 # subirse, gratis. Aqui solo se reparte el aviso; lo de enseñarlo y esperar a que el jugador este
 # libre es cosa de la UI (retorno_menu.gd).
 #
@@ -293,7 +293,7 @@ func _repartir_retorno(piso_max: int, quien: String, de: int) -> void:
 	if not Net.es_host:
 		return
 	if de != 1 and _alcanza_la_piedra(Net._mi_lugar, piso_max):
-		Game.recibir_oferta_retorno(quien, piso_max)
+		Game.consumo.recibir_oferta_retorno(quien, piso_max)
 	for pid in Net._peers:
 		if pid == de:
 			continue
@@ -311,7 +311,7 @@ func _alcanza_la_piedra(lugar: String, piso_max: int) -> bool:
 
 @rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
 func _ofrecer_retorno(piso_max: int, quien: String) -> void:
-	Game.recibir_oferta_retorno(quien, piso_max)
+	Game.consumo.recibir_oferta_retorno(quien, piso_max)
 
 
 # Donde esta cada OTRO jugador de un lugar (por defecto, el mio) y si esta peleando. Lo consultan las zonas de
@@ -357,7 +357,7 @@ func _datos_grupo() -> Array:
 			"piezas": pj.aspecto_completo()["piezas"],
 			# Lo que lleva puesto, igual que el lider (ver anunciar_aspecto). Aqui sale gratis porque
 			# esto ya viajaba como diccionario.
-			"equipo": Game.pj_a_dict(pj).get("equipo", {})})
+			"equipo": Game.escaparate.pj_a_dict(pj).get("equipo", {})})
 	return datos
 
 
@@ -471,13 +471,13 @@ func _imbue_en(elems: PackedInt32Array, i: int) -> int:
 # La ficha de ese personaje vive en la maquina de su dueño, asi que se aplica ALLI. Viaja la ruta del
 # hechizo y a quien: 'idx' en el orden [lider] + companeros() (el de _mis_imbues) y el nombre como
 # comprobacion, por si su grupo ha cambiado entre medias; 'grupo' = a todos los suyos. La cura que pone
-# el que lanza ya va calculada (Game.cura_magica_de). El mana ya lo cobro quien lo recito.
+# el que lanza ya va calculada (Game.estados_mapa.cura_magica_de). El mana ya lo cobro quien lo recito.
 # 'entre' = a cuantos se reparte la cura (la de area divide entre todos los que alcanza).
 func apoyo_a_otro(spell: SpellData, peer: int, idx: int, nombre: String, grupo: bool, entre: int = 1) -> void:
 	if not Net.activo or spell == null or peer == 0:
 		return
 	var lanzador: String = Game.lider().nombre
-	var cura: float = Game.cura_magica_de(spell, Game.lider())
+	var cura: float = Game.estados_mapa.cura_magica_de(spell, Game.lider())
 	if Net.es_host:
 		_apoyarte.rpc_id(peer, IdsRed.de(spell), idx, nombre, lanzador, cura, grupo, entre)
 	else:
@@ -505,7 +505,7 @@ func _apoyarte(hechizo: int, idx: int, nombre: String, lanzador: String, cura: f
 	var sp: SpellData = spell
 	# Metido en una pelea, la ficha la lleva el combate y la pisaria al cerrarse. No deberia llegar aqui
 	# (quien lanza te ve peleando y entra en tu pelea en vez de mandar esto), pero la carrera existe.
-	if Game.hay_pelea_en_pantalla():
+	if Game.en_pelea.hay_pelea_en_pantalla():
 		Net._toast("✨ %s ha intentado lanzarte %s, pero estabas en una pelea." % [lanzador, sp.nombre])
 		return
 	var mios: Array = [Game.lider()]
@@ -522,7 +522,7 @@ func _apoyarte(hechizo: int, idx: int, nombre: String, lanzador: String, cura: f
 				break
 	var partes: PackedStringArray = []
 	for pj in destinos:
-		var hecho: String = Game.apoyo_desde_mapa(sp, pj, lanzador, cura, entre)
+		var hecho: String = Game.estados_mapa.apoyo_desde_mapa(sp, pj, lanzador, cura, entre)
 		if hecho != "":
 			partes.append("%s: %s" % ["tú" if pj == Game.lider() else (pj as PersonajeData).nombre, hecho])
 	if not partes.is_empty():
@@ -632,7 +632,7 @@ func _dime_tu_pelea() -> void:
 func _esta_es_mi_pelea(anfitrion: int) -> void:
 	if anfitrion == 0:
 		Net._toast("Esa pelea ya ha terminado.")
-		return   # la nota del conjuro caduca sola y devuelve el mana (Game.tick_hechizo_de_entrada)
+		return   # la nota del conjuro caduca sola y devuelve el mana (Game.conjuros.tick_hechizo_de_entrada)
 	Net.peleas.solicitar_unirse(anfitrion)
 
 
@@ -730,7 +730,7 @@ var _luz_anunciada: float = -1.0
 func anunciar_luz() -> void:
 	if not Net.activo or multiplayer.multiplayer_peer == null:
 		return
-	var r: float = Game.radio_lampara()
+	var r: float = Game.utiles.radio_lampara()
 	if is_equal_approx(r, _luz_anunciada):
 		return
 	_luz_anunciada = r
@@ -774,7 +774,7 @@ func _rel_luz(radio: float) -> void:
 # --- CANTAR HECHIZOS EN EL MAPA: lo que ven los demas ------------------------------------------
 # Puro ADORNO, y por eso va por su propio canal y no con la pelea: el bocadillo sobre la cabeza del
 # que esta recitando y el conjuro que sale disparado. Nada de esto decide nada — quien resuelve el
-# hechizo es la maquina que acaba montando el combate (ver Game._soltar_hechizo_de_entrada).
+# hechizo es la maquina que acaba montando el combate (ver Game.conjuros._soltar_hechizo_de_entrada).
 #
 # 'texto' vacio = ha dejado de cantar (lo ha soltado, ha fallado o lo ha cancelado).
 func anunciar_canto(texto: String, color: Color) -> void:

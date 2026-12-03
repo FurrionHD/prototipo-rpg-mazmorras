@@ -27,8 +27,8 @@ func _correr() -> void:
 		return
 	print("Fichero: %s" % fichero.get_file())
 	# Lo que se guarda es lo EXPORTADO (el juego ya cambia cosas al cargar: ver prueba_huella_save).
-	Game.importar_partida(s)
-	s = Game.exportar_partida()
+	Game.partidas.importar_partida(s)
+	s = Game.partidas.exportar_partida()
 	var fallos: int = 0
 
 	var ids := BDFilas.Ids.new()

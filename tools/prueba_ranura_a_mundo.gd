@@ -29,7 +29,7 @@ func _persona() -> Dictionary:
 		"grupo": Game.party.map(func(p): return p.nombre),
 		"plantilla": Game.plantilla.map(func(p): return p.nombre),
 		"bolsa": Game.bolsa.a_lista().size(),
-		"armas_sueltas": Game._baul_sin_equipar().size(),
+		"armas_sueltas": Game.partidas._baul_sin_equipar().size(),
 	}
 
 
@@ -88,7 +88,7 @@ func _correr() -> void:
 	print("1) lo que hay en la ranura de solo")
 	_ver(Perfil.cargar(SLOT), "se carga")
 	# Lo que haria el menu al cargarla en solo: seguir en el piso o salir al pueblo si se rehace con este build.
-	var dentro_antes: bool = d.en_mazmorra and not Game.forzar_pueblo_al_cargar
+	var dentro_antes: bool = d.en_mazmorra and not Game.partidas.forzar_pueblo_al_cargar
 	var persona_antes: Dictionary = _persona()
 	var mundo_antes: Dictionary = _mundo()
 	Perfil._cerrar_bd()
@@ -109,10 +109,10 @@ func _correr() -> void:
 
 	print("3) la abre la sala")
 	Game.sin_jugador = true
-	Game.sala_dueno = Identidad.id
+	Game.partidas.sala_dueno = Identidad.id
 	var datos: SaveData = Perfil._inspeccionar_bd(SLOT, BDFilas.Ids.new()).get("datos")
 	_ver(datos != null and datos.mundo_compartido, "la sala la lee como mundo")
-	Game.importar_partida(datos)
+	Game.partidas.importar_partida(datos)
 	_ver(Game.jugadores_mundo.has(Identidad.id), "y en el estan mis personajes, a mi nombre")
 	_ver(Game.plantilla.is_empty() and Game.party.is_empty(), "la sala no juega con ellos (grupo vacio)")
 	if dentro_antes:
@@ -131,7 +131,7 @@ func _correr() -> void:
 	print("4) entro yo y adopto mi ficha")
 	var jd: JugadorData = Game.jugadores_mundo[Identidad.id]
 	Game.sin_jugador = false
-	Game.aplicar_jugador_mundo(jd, 0)
+	Game.partidas.aplicar_jugador_mundo(jd, 0)
 	var persona_despues: Dictionary = _persona()
 	_ver(persona_despues == persona_antes, "lo mio, igual: %s / antes %s" % [persona_despues, persona_antes])
 	_ver(jd.en_mazmorra == dentro_antes, "estoy donde me pondria cargarla en solo (en la mazmorra: %s)" % dentro_antes)
@@ -139,7 +139,7 @@ func _correr() -> void:
 		_ver(jd.current_floor == 7 and jd.pos.distance_to(Vector2(321, 654)) < 0.5,
 			"y en el piso 7, en mi sitio (%d, %s)" % [jd.current_floor, jd.pos])
 
-	Game.sala_dueno = ""
+	Game.partidas.sala_dueno = ""
 	Game.mundo_compartido = false
 	Game.jugadores_mundo.clear()
 	_borrar_ranura()

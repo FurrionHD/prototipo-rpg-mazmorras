@@ -12,7 +12,7 @@
 #  COLOCARLAS EN LOS CUATRO HUECOS NO SE HACE AQUI, se hace en la ficha del personaje, que es donde
 #  se arrastran. Aqui hubo una pestaña "Equipar" que hacia lo mismo con botones, y tener el mismo
 #  trabajo en dos sitios con dos gestos distintos solo servia para que uno de los dos se quedara
-#  atras. Lo que si hace aprender es PONERLA SOLA si le cabe (ver Game.aprender_habilidad), para
+#  atras. Lo que si hace aprender es PONERLA SOLA si le cabe (ver Game.saber.aprender_habilidad), para
 #  que pagar por una tecnica se note en el sitio sin tener que ir a buscarla.
 # ============================================================
 
@@ -227,7 +227,7 @@ func _construir() -> void:
 
 
 func abrir(modo: String = "maestro") -> void:
-	if Game._active_layer != null or Game.debug_panel_open:
+	if Game._active_layer != null or Game.partidas.debug_panel_open:
 		return
 	_aviso = ""
 	_pj_sel = 0
@@ -308,7 +308,7 @@ func _pj() -> PersonajeData:
 # Quien esta de encargo no esta en casa: ni aprende tecnicas ni medita hasta que lo recojas. Se le
 # puede elegir en la fila (para mirar), pero la accion se corta aqui con su aviso.
 func _de_encargo_avisa(pj: PersonajeData) -> bool:
-	if not Game.esta_de_encargo(pj):
+	if not Game.encargos_grupo.esta_de_encargo(pj):
 		return false
 	_aviso = "%s está de encargo: volverá cuando recojas el encargo." % pj.nombre
 	_aviso_ok = false
@@ -376,7 +376,7 @@ func _pick_persona(i: int) -> void:
 # es mejor que saltar a una cualquiera.
 func _abrir_por_su_arma() -> void:
 	var pj: PersonajeData = _pj()
-	var ruta: String = Game.ruta_base_de(pj.equipped_main) if pj.equipped_main != null else ""
+	var ruta: String = Game.plantillas_item.ruta_base_de(pj.equipped_main) if pj.equipped_main != null else ""
 	if ruta == "":
 		return
 	var todas: Array = _plantillas()
@@ -524,12 +524,12 @@ func _rebuild_real() -> void:
 			var arma_a: Resource = _arma()
 			_titulo_seccion.text = "ÁRBOL · " + String(arma_a.nombre).to_upper()
 			_pintar_armas(pj)
-			_arbol_ui.pintar(_lista, _content, pj, _tecnicas(), func(ab): return Game.habilidad_desbloqueada(ab, pj),
+			_arbol_ui.pintar(_lista, _content, pj, _tecnicas(), func(ab): return Game.saber.habilidad_desbloqueada(ab, pj),
 				"Esta arma todavía no tiene habilidades que mejorar.", arma_a)
 		TAB_ARBOL_MAGIA:
 			_titulo_seccion.text = "ÁRBOL DE MAGIAS"
 			# Solo las que SABE (aprendidas); sin ninguna, el aviso.
-			_arbol_ui.pintar(_lista, _content, pj, Game.hechizos_sabidos(pj), func(_s): return true,
+			_arbol_ui.pintar(_lista, _content, pj, Game.saber.hechizos_sabidos(pj), func(_s): return true,
 				"Todavía no conoces ninguna magia. Medita en la torre para despertar tu primer grimorio.")
 
 
@@ -556,7 +556,7 @@ func _pintar_armas(pj: PersonajeData) -> void:
 	# comparar objetos no acierta nunca. ruta_base_de ademas repara las metas antiguas.
 	var puestas: Array = []
 	for it in [pj.equipped_main, pj.equipped_off]:
-		var r: String = Game.ruta_base_de(it) if it != null else ""
+		var r: String = Game.plantillas_item.ruta_base_de(it) if it != null else ""
 		if r != "":
 			puestas.append(r)
 	for i in todas.size():
@@ -917,14 +917,14 @@ func _refrescar_botones_med() -> void:
 	var ya: int = Net.hogar.tiradas_novato_visibles()
 	var c1: int = Game.gacha.gacha_precio_tanda(_banner_idx, ya, 1)
 	_bt_x1.text = "Meditar ×1      %s" % _precio_txt(c1)
-	_bt_x1.disabled = agotado or not Game.puede_pagar(c1)
+	_bt_x1.disabled = agotado or not Game.tienda.puede_pagar(c1)
 	# Con menos de 10 de cupo, el boton dice lo que va a pasar de verdad: cuantas van a caer y cuanto
 	# cuestan. Un boton que promete diez y da tres es la clase de mentira que no se perdona en un gacha.
 	var n10: int = quedan if quedan > 0 and quedan < 10 else 10
 	var c10: int = Game.gacha.gacha_precio_tanda(_banner_idx, ya, n10)
 	if n10 != 10:
 		_bt_x10.text = "Meditar ×%d      %s" % [n10, _precio_txt(c10)]
-		_bt_x10.disabled = not Game.puede_pagar(c10)
+		_bt_x10.disabled = not Game.tienda.puede_pagar(c10)
 	else:
 		# LA COLETILLA DICE POR QUE ESE PRECIO, y manda la gratis sobre el descuento del pack. Con una
 		# gratis dentro se cobran nueve SUELTAS y el pack no se aplica -- da la casualidad de que en el
@@ -937,7 +937,7 @@ func _refrescar_botones_med() -> void:
 		elif c10 == int(b["precio_x10"]):
 			coletilla = "  (pagas %d)" % roundi(float(b["precio_x10"]) / maxf(1.0, float(b["precio"])))
 		_bt_x10.text = "Meditar ×10     %s%s" % [_precio_txt(c10), coletilla]
-		_bt_x10.disabled = agotado or not Game.puede_pagar(c10)
+		_bt_x10.disabled = agotado or not Game.tienda.puede_pagar(c10)
 
 
 # Un precio para un boton. Cero no se escribe "0 monedas": se escribe GRATIS, que es lo que hace que
@@ -1087,7 +1087,7 @@ var _aviso_cupo_corto: int = 0
 
 
 func _meditar_ya(cuantas: int, precio: int) -> void:
-	if not Game.gastar(precio):
+	if not Game.tienda.gastar(precio):
 		_aviso = "No te llega."
 		_aviso_ok = false
 		_rebuild()
@@ -1115,7 +1115,7 @@ func _meditar_ya(cuantas: int, precio: int) -> void:
 		var c: ConsumableData = t.get("item")
 		if c == null:
 			continue
-		Game.add_consumable(c, 1)
+		Game.consumo.add_consumable(c, 1)
 		Game.gacha.gacha_apuntar(pj, c, int(t.get("pity", -1)))
 		_revelado.append(t)
 	if _aviso_cupo_corto > 0:
@@ -1157,7 +1157,7 @@ func _meditar_ya(cuantas: int, precio: int) -> void:
 # En disco esta desde el primer instante igual, porque `autoguardar` escribe antes de subir.
 func _guardar_tirada() -> void:
 	if Mundos.abierto == "":
-		Game.guardar_mi_partida()
+		Game.partidas.guardar_mi_partida()
 		return
 	await Mundos.autoguardar()
 
@@ -1912,7 +1912,7 @@ func _tabla_probs(pj: PersonajeData, vb: VBoxContainer) -> void:
 		var d: Dictionary = por_banda.get(r, {"total": 0.0, "cuantos": 0, "sabidos": 0})
 		d["total"] = float(d["total"]) + float(probs[s])
 		d["cuantos"] = int(d["cuantos"]) + 1
-		if Game.hechizos_sabidos(pj).has(s):
+		if Game.saber.hechizos_sabidos(pj).has(s):
 			d["sabidos"] = int(d["sabidos"]) + 1
 		por_banda[r] = d
 
@@ -2574,7 +2574,7 @@ func _fila_tecnica(grid: GridContainer, pj: PersonajeData, ab: AbilityData, i: i
 	# fuente de iconos). Antes de comprarla, que se vea con que se puede usar.
 	var req: String = ab.iconos_requisito()
 	b.text = "  " + (req + " " if req != "" else "") + ab.nombre
-	b.tooltip_text = ab.resumen(Game.manos_de(ab, pj))
+	b.tooltip_text = ab.resumen(Game.saber.manos_de(ab, pj))
 	if req != "":
 		b.tooltip_text = ab.texto_requisito() + "\n\n" + b.tooltip_text
 	if ab.descripcion != "":
@@ -2596,17 +2596,17 @@ func _fila_tecnica(grid: GridContainer, pj: PersonajeData, ab: AbilityData, i: i
 func _estado_de(pj: PersonajeData, ab: AbilityData) -> String:
 	if ab.inicial:
 		return "viene con el arma"
-	if Game.habilidad_desbloqueada(ab, pj):
+	if Game.saber.habilidad_desbloqueada(ab, pj):
 		return "ya la sabe"
-	if not Game.puede_pagar(ab.precio):
+	if not Game.tienda.puede_pagar(ab.precio):
 		return "te faltan %d" % (ab.precio - Game.money)
 	return "%d monedas" % ab.precio
 
 
 func _color_estado(pj: PersonajeData, ab: AbilityData) -> Color:
-	if ab.inicial or Game.habilidad_desbloqueada(ab, pj):
+	if ab.inicial or Game.saber.habilidad_desbloqueada(ab, pj):
 		return VERDE
-	return GRIS if not Game.puede_pagar(ab.precio) else AMBAR
+	return GRIS if not Game.tienda.puede_pagar(ab.precio) else AMBAR
 
 
 # LA FICHA de la tecnica elegida, con su boton. Todo sale de resumen(), asi que tocar un numero en
@@ -2634,7 +2634,7 @@ func _pintar_ficha(pj: PersonajeData) -> void:
 	if ab.has_method("es_area"):
 		MenuScaffold.fila(_content, "Alcance", "Área" if ab.es_area() else "Individual")
 	var l := Label.new()
-	l.text = ab.resumen(Game.manos_de(ab, pj))
+	l.text = ab.resumen(Game.saber.manos_de(ab, pj))
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_content.add_child(l)
@@ -2642,21 +2642,21 @@ func _pintar_ficha(pj: PersonajeData) -> void:
 		MenuScaffold.nota(_content, ab.descripcion)
 	_content.add_child(HSeparator.new())
 
-	var sabida: bool = ab.inicial or Game.habilidad_desbloqueada(ab, pj)
-	var fuera: bool = Game.esta_de_encargo(pj)
+	var sabida: bool = ab.inicial or Game.saber.habilidad_desbloqueada(ab, pj)
+	var fuera: bool = Game.encargos_grupo.esta_de_encargo(pj)
 	if fuera:
 		MenuScaffold.nota(_content, "%s está de encargo: volverá cuando recojas el encargo." % pj.nombre)
 	elif sabida:
 		MenuScaffold.nota(_content, ("%s ya se la sabe. Los %d huecos se ordenan en su ficha "
-			+ "[C], arrastrando.") % [pj.nombre, Game.MAX_HABILIDADES])
-	elif not Game.puede_pagar(ab.precio):
+			+ "[C], arrastrando.") % [pj.nombre, Game.saber.MAX_HABILIDADES])
+	elif not Game.tienda.puede_pagar(ab.precio):
 		MenuScaffold.nota(_content, "Te faltan %d monedas." % (ab.precio - Game.money))
 	var fila := HBoxContainer.new()
 	fila.alignment = BoxContainer.ALIGNMENT_CENTER
 	_content.add_child(fila)
 	var texto: String = "Ya la sabe" if sabida else "Aprender por %d" % ab.precio
 	var b: Button = MenuScaffold.pastilla(fila, texto, _aprender.bind(ab), true,
-		not sabida and not fuera and Game.puede_pagar(ab.precio))
+		not sabida and not fuera and Game.tienda.puede_pagar(ab.precio))
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# Con los dedos no hay "pasar el raton por encima", asi que la ficha completa necesita su boton.
 	MenuScaffold.info(fila, b, String(ab.nombre))
@@ -2666,15 +2666,15 @@ func _aprender(ab: AbilityData) -> void:
 	var pj: PersonajeData = _pj()
 	if _de_encargo_avisa(pj):
 		return
-	if not Game.aprender_habilidad(ab, pj):
+	if not Game.saber.aprender_habilidad(ab, pj):
 		_aviso = "No te llega el dinero."
 		_aviso_ok = false
 		_rebuild()
 		return
-	# APRENDER LA PONE SOLA si le cabe (lo hace Game.aprender_habilidad, igual que un grimorio con
+	# APRENDER LA PONE SOLA si le cabe (lo hace Game.saber.aprender_habilidad, igual que un grimorio con
 	# las magias). El aviso dice cual de las dos cosas ha pasado: pagar por una tecnica y que no
 	# aparezca en ningun sitio es lo que hace pensar que se ha perdido.
-	if Game.habilidades_con_huecos(pj).has(ab):
+	if Game.saber.habilidades_con_huecos(pj).has(ab):
 		_aviso = "%s aprende %s y se la prepara." % [pj.nombre, ab.nombre]
 	else:
 		_aviso = "%s aprende %s, pero tendrá que colocarla en su ficha [C]." % [pj.nombre, ab.nombre]
@@ -2696,6 +2696,6 @@ func _otra_mano_txt(pj: PersonajeData) -> String:
 func _la_lleva(pj: PersonajeData, arma: Resource) -> bool:
 	var ruta: String = String(arma.resource_path)
 	for it in [pj.equipped_main, pj.equipped_off]:
-		if it != null and Game.ruta_base_de(it) == ruta:
+		if it != null and Game.plantillas_item.ruta_base_de(it) == ruta:
 			return true
 	return false

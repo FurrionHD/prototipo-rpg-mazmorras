@@ -138,12 +138,12 @@ func _correr() -> void:
 		return
 	# UN ARMA CHETADA (lo propuso el, 13/10): una espada larga T3 pristina +15, para rematar rapido al brotado y a las
 	# crias (con el baston de la partida de referencia la pelea del brotado se iba a mas de un minuto).
-	Game.equipar_arma(load("res://resources/weapons/espada_larga.tres") as WeaponData)
+	Game.ficha.equipar_arma(load("res://resources/weapons/espada_larga.tres") as WeaponData)
 	Game.lider().equip_meta["main"] = {"tier": 3, "rareza": Upgrades.RAREZA_SLOTS.size() - 1,
 		"mejoras": {Upgrades.AGUDEZA: 15}, "durabilidad": 1.0, "banda": 0}
-	Game.entrar_arena_de_pruebas()
+	Game.dev.entrar_arena_de_pruebas()
 	var t := 0.0
-	while (get_tree().get_first_node_in_group("dungeon_floor") == null or not Game.es_arena()) and t < 30.0:
+	while (get_tree().get_first_node_in_group("dungeon_floor") == null or not Game.arena_mapa.es_arena()) and t < 30.0:
 		await _esperar(0.5)
 		t += 0.5
 	await _esperar(3.0)
@@ -192,7 +192,7 @@ func _escena(titulo: String, ruta: String, muneco: Dictionary, pegarle: bool) ->
 func _escena_una(titulo: String, ruta: String, muneco: Dictionary, pegarle: bool) -> bool:
 	print("[ver] ===== %s =====" % titulo)
 	var tc := 0.0
-	while (Game.hay_pelea_en_pantalla() or Net.peleas._desgaste_pendiente) and tc < 10.0:
+	while (Game.en_pelea.hay_pelea_en_pantalla() or Net.peleas._desgaste_pendiente) and tc < 10.0:
 		await _esperar(0.25)
 		tc += 0.25
 	# (Hasta la etapa 3 aqui se esperaba a un trabajador de pelea en la arena: ahora la pelea la monta la sala.)
@@ -228,7 +228,7 @@ func _escena_una(titulo: String, ruta: String, muneco: Dictionary, pegarle: bool
 	jug.recolocar(presa.global_position + Vector2(0, -110))
 	presa.atacado_por_jugador(0.3)
 	t = 0.0
-	while not Game.hay_pelea_en_pantalla() and t < 10.0:
+	while not Game.en_pelea.hay_pelea_en_pantalla() and t < 10.0:
 		await _esperar(0.25)
 		t += 0.25
 	var p: Node = Net.peleas._pantalla_combate()
@@ -281,7 +281,7 @@ func _escena_una(titulo: String, ruta: String, muneco: Dictionary, pegarle: bool
 	else:
 		await _huir(p)
 	t = 0.0
-	while (Game.hay_pelea_en_pantalla() or Net.peleas._desgaste_pendiente) and t < 10.0:
+	while (Game.en_pelea.hay_pelea_en_pantalla() or Net.peleas._desgaste_pendiente) and t < 10.0:
 		await _esperar(0.25)
 		t += 0.25
 	Net.pisos.pedir_limpiar_arena()
@@ -382,7 +382,7 @@ func _pasar(p: Node) -> bool:
 
 func _huir(p: Node) -> void:
 	var t := 0.0
-	while is_instance_valid(p) and not p.acabada() and Game.hay_pelea_en_pantalla() and t < 20.0:
+	while is_instance_valid(p) and not p.acabada() and Game.en_pelea.hay_pelea_en_pantalla() and t < 20.0:
 		if int(p.get("_state")) == 1 and not _caja_abierta(p):
 			var tm = p.turno_mapa
 			if tm._fase == tm.Fase.MOVIENDO and is_instance_valid(tm._cuerpo) and not tm.en_el_borde():

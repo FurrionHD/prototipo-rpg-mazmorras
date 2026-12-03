@@ -1,7 +1,7 @@
 # ============================================================
 #  net_jefes.gd  (hijo de Net: /root/Net/Jefes)
 #  LOS JEFES en multi: al caer uno se abren atajo y tienda para toda la sesion, se sella su piso con
-#  el momento de la muerte y el host lo levanta por reloj de pared (Game.BOSS_RESPAWN). Los sellos
+#  el momento de la muerte y el host lo levanta por reloj de pared (Game.reloj_jefes.BOSS_RESPAWN). Los sellos
 #  viajan como SEGUNDOS QUE FALTAN. Se llama como Net.jefes.<funcion>.
 # ============================================================
 extends Node
@@ -10,7 +10,7 @@ extends Node
 const Canal := preload("res://scripts/net/net_canales.gd")
 
 # JEFES caidos de la sesion: piso -> unix time (reloj de pared) en que cayo. Mismo mecanismo que
-# _agotados_sesion y por la misma razon: el jefe reaparece por RELOJ (Game.BOSS_RESPAWN) y su cuenta
+# _agotados_sesion y por la misma razon: el jefe reaparece por RELOJ (Game.reloj_jefes.BOSS_RESPAWN) y su cuenta
 # atras tiene que sobrevivir a que os subais todos al pueblo.
 #
 # ESTAR EN LA TABLA = ESTA MUERTO. La resta contra el reloj la hace SOLO el host (_barrer_bosses), y
@@ -29,7 +29,7 @@ var _t_bosses := 0.0
 # Lo llama enemy.morir() del jefe, en la maquina que simula ese piso. Decision del usuario: el
 # ATAJO y la TIENDA se abren para TODOS los de la sesion (lo habeis hecho juntos), pero el CREDITO
 # DE NIVEL es POR PERSONAJE y no se toca aqui: guardianes_vencidos solo lo apuntan los personajes
-# que estuvieron en ESA pelea (ver Game._on_combat_finished). Si no participaste, se te abre el
+# que estuvieron en ESA pelea (ver Game.en_pelea._on_combat_finished). Si no participaste, se te abre el
 # atajo pero no cuentas con haberlo matado.
 func avisar_boss_caido(piso: int) -> void:
 	if not Net.activo or multiplayer.multiplayer_peer == null:
@@ -53,16 +53,16 @@ func _pedir_sellar_boss(piso: int) -> void:
 # Solo host: el jefe de ese piso queda MUERTO en la tabla de sesion, y se difunde para que todos
 # sepan que no toca plantarlo (el dueño del piso puede ser cualquiera).
 func _sellar_boss_host(piso: int) -> void:
-	if not Game.BOSSES.has(piso):
+	if not Game.reloj_jefes.BOSSES.has(piso):
 		return
 	_bosses_sello[piso] = float(Encargos.ahora())
 	# Acaba de caer: le queda la espera entera, y eso es lo que se manda (no el instante, ver
 	# _conceder_entrada). El _marcar_boss local no toca nada, que la clave ya esta puesta arriba.
-	var espera: float = float(Game.BOSS_RESPAWN.get(piso, 0.0))
+	var espera: float = float(Game.reloj_jefes.BOSS_RESPAWN.get(piso, 0.0))
 	_marcar_boss(piso, true, espera)
 	_marcar_boss.rpc(piso, true, espera)
 	print("[multi] jefe del piso %d abatido: vuelve en %d s" % [
-		piso, roundi(float(Game.BOSS_RESPAWN.get(piso, 0.0)))])
+		piso, roundi(float(Game.reloj_jefes.BOSS_RESPAWN.get(piso, 0.0)))])
 
 
 @rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
@@ -74,7 +74,7 @@ func _marcar_boss(piso: int, muerto: bool, restan: float = -1.0) -> void:
 		# lo mismo que en _conceder_entrada: los relojes de pared de dos maquinas no van a la par.
 		# Sin 'restan' (el jefe acaba de caer aqui mismo) la cuenta arranca entera.
 		if not _bosses_sello.has(piso):
-			var espera: float = float(Game.BOSS_RESPAWN.get(piso, 0.0))
+			var espera: float = float(Game.reloj_jefes.BOSS_RESPAWN.get(piso, 0.0))
 			var falta: float = espera if restan < 0.0 else restan
 			_bosses_sello[piso] = float(Encargos.ahora()) - (espera - falta)
 	else:
@@ -92,8 +92,8 @@ func _barrer_bosses() -> void:
 	if not Net.es_host:
 		return
 	for piso in _bosses_sello.keys():
-		var espera: float = float(Game.BOSS_RESPAWN.get(piso, 0.0))
-		# RELOJ DE PARED, el mismo que en solitario (ver Game.bosses_sello). Con tiempo_mazmorra el
+		var espera: float = float(Game.reloj_jefes.BOSS_RESPAWN.get(piso, 0.0))
+		# RELOJ DE PARED, el mismo que en solitario (ver Game.reloj_jefes.bosses_sello). Con tiempo_mazmorra el
 		# barrido iba al ritmo de los MENUS DEL HOST: si el anfitrion tenia el hogar abierto, el jefe
 		# no se rehacia para nadie. Era la mitad del "el Rey Slime tardo media hora".
 		var pasado: float = float(Encargos.ahora()) - float(_bosses_sello[piso])
@@ -112,7 +112,7 @@ func _barrer_bosses() -> void:
 			piso, roundi(espera), roundi(pasado)])
 
 
-# ¿Toca que el jefe de ese piso este de pie? Lo pregunta Game.boss_disponible cuando hay sesion.
+# ¿Toca que el jefe de ese piso este de pie? Lo pregunta Game.reloj_jefes.boss_disponible cuando hay sesion.
 # Es una consulta de TABLA, sin relojes: la resta la hace el host en _barrer_bosses.
 func boss_disponible(piso: int) -> bool:
 	return not _bosses_sello.has(piso)
@@ -125,7 +125,7 @@ func boss_disponible(piso: int) -> bool:
 func boss_restante(piso: int) -> float:
 	if not _bosses_sello.has(piso):
 		return 0.0
-	var espera: float = float(Game.BOSS_RESPAWN.get(piso, 0.0))
+	var espera: float = float(Game.reloj_jefes.BOSS_RESPAWN.get(piso, 0.0))
 	return maxf(0.0, espera - (float(Encargos.ahora()) - float(_bosses_sello[piso])))
 
 
@@ -134,7 +134,7 @@ func boss_restante(piso: int) -> float:
 # veria aparecer la bajada.
 @rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
 func _boss_caido(piso: int) -> void:
-	Game.marcar_boss_derrotado(piso)
+	Game.reloj_jefes.marcar_boss_derrotado(piso)
 	if Net.pisos.mi_piso() != piso:
 		return
 	var f: Node = get_tree().get_first_node_in_group("dungeon_floor")

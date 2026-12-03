@@ -167,7 +167,7 @@ func jd_a_dict(jd: JugadorData) -> Dictionary:
 	# SU INVENTARIO (lo no equipado, ver JugadorData.baul): cada pieza con su identidad entera.
 	var baul: Array = []
 	for it in jd.baul:
-		var e: Dictionary = Game.serializar_equipo(it as Resource)
+		var e: Dictionary = Game.escaparate.serializar_equipo(it as Resource)
 		if not e.is_empty():
 			baul.append(e)
 	return {
@@ -178,18 +178,18 @@ func jd_a_dict(jd: JugadorData) -> Dictionary:
 		"personajes": fichas, "equipo": huecos, "lider_pos": jd.lider_pos,
 		"dinero": jd.dinero, "materiales": bolsa, "crystals": cris,
 		"consumibles": jd.consumibles.duplicate(),
-		"mochila": Game.serializar_equipo(jd.equipped_mochila),
+		"mochila": Game.escaparate.serializar_equipo(jd.equipped_mochila),
 		# Las HERRAMIENTAS equipadas. Solo viajan las puestas, como la mochila: el baul de
 		# herramientas de cada uno se queda en su save y no tiene por que existir en este mundo.
-		"pico": Game.serializar_equipo(jd.equipped_pico),
-		"hoz": Game.serializar_equipo(jd.equipped_hoz),
-		"hacha": Game.serializar_equipo(jd.equipped_hacha),
-		"cana": Game.serializar_equipo(jd.equipped_cana),
-		"cuchillo": Game.serializar_equipo(jd.equipped_cuchillo),
+		"pico": Game.escaparate.serializar_equipo(jd.equipped_pico),
+		"hoz": Game.escaparate.serializar_equipo(jd.equipped_hoz),
+		"hacha": Game.escaparate.serializar_equipo(jd.equipped_hacha),
+		"cana": Game.escaparate.serializar_equipo(jd.equipped_cana),
+		"cuchillo": Game.escaparate.serializar_equipo(jd.equipped_cuchillo),
 		# EL FAROLILLO Y SU CARBON. No viajaban: cada autoguardado del mundo escribia al invitado sin
 		# lampara, sin carbonera y sin la llama que llevaba encendida, y al volver a entrar se lo
 		# encontraba a oscuras (playtest del 11/09/2026). El cebo tampoco venia.
-		"lampara": Game.serializar_equipo(jd.equipped_lampara),
+		"lampara": Game.escaparate.serializar_equipo(jd.equipped_lampara),
 		"carbon": carbonera,
 		"lampara_llama": jd.lampara_llama, "lampara_llama_total": jd.lampara_llama_total,
 		"cebo": jd.cebo,
@@ -244,9 +244,9 @@ func jd_de_dict(d: Dictionary, registrar := true) -> JugadorData:
 	jd.consumibles = (d.get("consumibles", {}) as Dictionary).duplicate()
 	# La mochila va por el MISMO criterio que el resto del equipo (antes llevaba un `true` a pelo, y
 	# por ahi se colaba una mochila nueva en el baul en cada sincronizacion). Es suya y vive en este
-	# mundo, pero eso se decide al darla de alta, no cada minuto. Ver Game.serializar_equipo, que le
+	# mundo, pero eso se decide al darla de alta, no cada minuto. Ver Game.escaparate.serializar_equipo, que le
 	# guarda la capacidad porque es el unico campo de instancia que no esta en la meta.
-	var mo: Resource = Game.deserializar_equipo(d.get("mochila", {}), registrar)
+	var mo: Resource = Game.escaparate.deserializar_equipo(d.get("mochila", {}), registrar)
 	if mo is BackpackData:
 		jd.equipped_mochila = mo
 		jd.owned_mochilas = [mo]
@@ -256,7 +256,7 @@ func jd_de_dict(d: Dictionary, registrar := true) -> JugadorData:
 	jd.owned_tools = []
 	for par in [["pico", "equipped_pico"], ["hoz", "equipped_hoz"], ["hacha", "equipped_hacha"],
 			["cana", "equipped_cana"], ["cuchillo", "equipped_cuchillo"], ["lampara", "equipped_lampara"]]:
-		var t: Resource = Game.deserializar_equipo(d.get(String(par[0]), {}), registrar)
+		var t: Resource = Game.escaparate.deserializar_equipo(d.get(String(par[0]), {}), registrar)
 		if t is ToolData:
 			jd.set(String(par[1]), t)
 			jd.owned_tools.append(t)
@@ -265,7 +265,7 @@ func jd_de_dict(d: Dictionary, registrar := true) -> JugadorData:
 	# repuesto van tambien a sus listas del JugadorData: _adoptar_jugador las ASIGNA y se perderian.
 	jd.baul = []
 	for e in d.get("baul", []):
-		var it4: Resource = Game.deserializar_equipo(e as Dictionary, registrar)
+		var it4: Resource = Game.escaparate.deserializar_equipo(e as Dictionary, registrar)
 		if it4 == null:
 			continue
 		jd.baul.append(it4)
@@ -319,11 +319,11 @@ func ficha_a_dict(pj: PersonajeData) -> Dictionary:
 	var sin_viajar: Array = []
 	for r in Net.peleas._RANURAS:
 		var pieza: Resource = pj.get(r)
-		d[r] = Game.serializar_equipo(pieza)
+		d[r] = Game.escaparate.serializar_equipo(pieza)
 		# No basta con que el diccionario no este vacio: tiene que llevar una ruta USABLE. Una
 		# version anterior mandaba la ruta del propio guardado ("user://saves/...::Resource_x"), que
 		# al otro lado no carga — y como el dict no venia vacio, este aviso no saltaba.
-		if pieza != null and not Game._ruta_plantilla_valida(str((d[r] as Dictionary).get("ruta", ""))):
+		if pieza != null and not Game.plantillas_item._ruta_plantilla_valida(str((d[r] as Dictionary).get("ruta", ""))):
 			sin_viajar.append(str(pieza.get("nombre")))
 	# Una pieza que no viaja NO es un detalle: el doble entra sin ella y pelea con los puños, que es
 	# un bug de balance silencioso. Se dice UNA vez por ficha, con nombres, en vez de callarlo.
@@ -331,10 +331,10 @@ func ficha_a_dict(pj: PersonajeData) -> Dictionary:
 		push_warning("[multi] %s viaja SIN: %s (no se pudo identificar su plantilla)" % [
 			pj.nombre, ", ".join(sin_viajar)])
 	# CON LOS HUECOS, y el hueco viaja como "". El set de magias guarda la RANURA de cada una (ver
-	# Game._set_hechizos), asi que saltarse los null aqui corria las magias del doble una posicion:
+	# Game.saber._set_hechizos), asi que saltarse los null aqui corria las magias del doble una posicion:
 	# el clasico campo que se pierde solo en multi y no da ningun error.
 	var hechizos: Array = []
-	for s in Game.hechizos_con_huecos(pj):
+	for s in Game.saber.hechizos_con_huecos(pj):
 		if s != null and not String(s.resource_path).is_empty():
 			hechizos.append(s.resource_path)
 		else:
@@ -344,7 +344,7 @@ func ficha_a_dict(pj: PersonajeData) -> Dictionary:
 	# otro lado el doble llega sin lista de sabidos y su pantalla de magias sale vacia -- no podria
 	# volver a ponerse uno que se acaba de quitar. Es justo el fallo que solo se ve en multi.
 	var sabidos: Array = []
-	for s in Game.hechizos_sabidos(pj):
+	for s in Game.saber.hechizos_sabidos(pj):
 		if s != null and not String(s.resource_path).is_empty():
 			sabidos.append(s.resource_path)
 	d["spells_sabidos"] = sabidos
@@ -363,7 +363,7 @@ func ficha_a_dict(pj: PersonajeData) -> Dictionary:
 		var rutas: Array = []
 		for ab in pj.loadout_habilidades[clave]:
 			# Los HUECOS viajan como "" y NO se saltan. Saltarlos acorta el array, y un set corto
-			# es justo lo que Game._set_guardado interpreta como "posiciones que nunca han
+			# es justo lo que Game.saber._set_guardado interpreta como "posiciones que nunca han
 			# existido" -> se las autorrellena. Resultado: el doble entraba con cuatro habilidades
 			# donde su dueño llevaba una a proposito.
 			rutas.append(ab.resource_path if ab != null and not String(ab.resource_path).is_empty() else "")
@@ -375,9 +375,9 @@ func ficha_a_dict(pj: PersonajeData) -> Dictionary:
 	# AGOTAMIENTO (correr sin fuelle) y COOLDOWNS pendientes de sus habilidades. Los dos duran ENTRE
 	# combates y los dos se perdian al unirse a la pelea de otro: el doble entraba descansado y con
 	# los CD a cero. Van aqui, no en _LO_PUESTO, porque no son campos de la ficha (uno es una meta y
-	# el otro vive en Game.ability_cooldowns_persist). Los CD viajan por RUTA, ver Game.cds_a_rutas.
+	# el otro vive en Game.en_pelea.ability_cooldowns_persist). Los CD viajan por RUTA, ver Game.en_pelea.cds_a_rutas.
 	d["sin_fuelle"] = bool(pj.get_meta("sin_fuelle", false))
-	d["cds"] = Game.cds_a_rutas(Game.ability_cooldowns_persist.get(pj, {}))
+	d["cds"] = Game.en_pelea.cds_a_rutas(Game.en_pelea.ability_cooldowns_persist.get(pj, {}))
 	# Y SU AGUANTE [actual, maximo], medido AQUI, que es donde esta su cuerpo. La pelea que ejecuta la
 	# sala no tiene jugador en el mapa del que leerlo; y aun con jugador, el del LIDER vive en
 	# variables del cuerpo (current_stamina), no en la ficha, asi que el doble entraba con el rancio.
@@ -389,7 +389,7 @@ func ficha_a_dict(pj: PersonajeData) -> Dictionary:
 	# que es el mismo en el que viajan sus posiciones (party_trail.posiciones_red). Lo necesita el
 	# combate en el mapa: quien lleva la pelea tiene que saber a que cuerpo de los mios -- el avatar, o
 	# el cuerpo de compañero numero tal -- corresponde este doble para ver donde esta. -1 = sin cuerpo.
-	d["cuerpo"] = Game.indice_de_cuerpo(pj)
+	d["cuerpo"] = Game.arena_mapa.indice_de_cuerpo(pj)
 	return d
 
 
@@ -416,16 +416,16 @@ func ficha_de_dict(d: Dictionary, registrar := false) -> PersonajeData:
 	# La foto: ya, o en cuanto llegue (ver ficha_a_dict).
 	Net.fotos.poner_en(pj, int(d.get(_HUELLA, 0)))
 	for r in Net.peleas._RANURAS:
-		var item: Resource = Game.deserializar_equipo(d.get(r, {}), registrar)
+		var item: Resource = Game.escaparate.deserializar_equipo(d.get(r, {}), registrar)
 		if item != null:
 			pj.set(r, item)
 			# Y su meta EQUIPADA apuntando al MISMO dict que la del objeto. Sin esto el doble
 			# llevaba el arma pero con tier 1 y rareza comun: la identidad la lee equip_meta[slot]
-			# (ver Game._meta), no el objeto. Es la misma invariante que restaura
+			# (ver Game.desgaste._meta), no el objeto. Es la misma invariante que restaura
 			# _realinear_equip_meta al cargar una partida.
-			pj.equip_meta[r.replace("equipped_", "")] = Game.meta_de(item)
+			pj.equip_meta[r.replace("equipped_", "")] = Game.desgaste.meta_de(item)
 	# El "" es un hueco VACIO y se restaura como tal: las ranuras del doble son las del original.
-	# Una ficha vieja llega compacta y sin "": entra tal cual y Game._set_hechizos la rellena de
+	# Una ficha vieja llega compacta y sin "": entra tal cual y Game.saber._set_hechizos la rellena de
 	# huecos por detras, que es exactamente lo que era.
 	var hechizos: Array = []
 	for ruta in d.get("spells", []):
@@ -433,7 +433,7 @@ func ficha_de_dict(d: Dictionary, registrar := false) -> PersonajeData:
 		hechizos.append(s)
 	pj.equipped_spells = hechizos
 	# Los SABIDOS. Una ficha de una version anterior no trae la clave: se queda vacia y
-	# Game.hechizos_sabidos la reconstruye desde los equipados, que es lo que habia antes.
+	# Game.saber.hechizos_sabidos la reconstruye desde los equipados, que es lo que habia antes.
 	var sabidos: Array = []
 	for ruta in d.get("spells_sabidos", []):
 		var s2 = load(String(ruta))
@@ -441,7 +441,7 @@ func ficha_de_dict(d: Dictionary, registrar := false) -> PersonajeData:
 			sabidos.append(s2)
 	pj.hechizos_aprendidos = sabidos
 	# Habilidades de arma (ver ficha_a_dict). La clave del set vuelve a int: es el
-	# WeaponData.Tipo con el que la guardo Game.clave_loadout.
+	# WeaponData.Tipo con el que la guardo Game.saber.clave_loadout.
 	var sabidas: Array = []
 	for ruta in d.get("habs_sabidas", []):
 		var ab = load(String(ruta))
@@ -462,7 +462,7 @@ func ficha_de_dict(d: Dictionary, registrar := false) -> PersonajeData:
 	pj.set_meta("sin_fuelle", bool(d.get("sin_fuelle", false)))
 	pj.set_meta("cds", d.get("cds", {}))
 	if d.has("aguante"):
-		pj.set_meta("aguante", d["aguante"])   # lo lee Game.aguante_para_combate
+		pj.set_meta("aguante", d["aguante"])   # lo lee Game.en_pelea.aguante_para_combate
 	pj.set_meta("cuerpo_red", int(d.get("cuerpo", -1)))   # que cuerpo de su dueño es (ver ficha_a_dict)
 	pj.asegurar_stats()   # una ficha de una version de antes de la Voluntad no trae su clave
 	return pj
@@ -485,14 +485,14 @@ func desgaste_a_dict(pj: PersonajeData) -> Dictionary:
 	# encima de otro -- excelia, nivel, las cinco stats, vida y contadores.
 	d["uid"] = String(pj.uid)
 	# Los COOLDOWNS que le queden al doble: van APARTE de _VUELVE porque no son un campo de la ficha
-	# (viven en Game.ability_cooldowns_persist, ver Game.cds_a_rutas). Si no vuelven, el que se une a
+	# (viven en Game.en_pelea.ability_cooldowns_persist, ver Game.en_pelea.cds_a_rutas). Si no vuelven, el que se une a
 	# la pelea de otro sale de ella con todas sus habilidades listas. Mientras se pelea los buenos
 	# son los del COMBATIENTE (el dict de Game solo tiene los de la entrada): asi tambien salen bien
 	# si se marcha a mitad, que es el otro camino que pasa por aqui.
-	var vivo: Combatant = Game.combatant_de_pj(pj)
-	# Por id (IdsRed): el lote solo viaja, no se guarda. Game.cds_de_rutas entiende los dos.
-	d["cds"] = IdsRed.claves_a_red(Game.cds_a_rutas(vivo.ability_cooldowns if vivo != null \
-		else Game.ability_cooldowns_persist.get(pj, {})))
+	var vivo: Combatant = Game.estados_mapa.combatant_de_pj(pj)
+	# Por id (IdsRed): el lote solo viaja, no se guarda. Game.en_pelea.cds_de_rutas entiende los dos.
+	d["cds"] = IdsRed.claves_a_red(Game.en_pelea.cds_a_rutas(vivo.ability_cooldowns if vivo != null \
+		else Game.en_pelea.ability_cooldowns_persist.get(pj, {})))
 	# LA DURABILIDAD de lo que lleva puesto, por ranura. La pelea desgasta el arma y la armadura DEL
 	# DOBLE (su equip_meta), que es una copia: sin esto el equipo de quien peleaba en otra maquina no se
 	# gastaba nunca. Con la pelea en la sala eso seria el de TODOS.
@@ -578,18 +578,18 @@ func aplicar_desgaste(pj: PersonajeData, d: Dictionary) -> void:
 		else:
 			pj.set(campo, d[campo])
 	if d.has("cds"):
-		Game.ability_cooldowns_persist[pj] = Game.cds_de_rutas(d["cds"] as Dictionary)
+		Game.en_pelea.ability_cooldowns_persist[pj] = Game.en_pelea.cds_de_rutas(d["cds"] as Dictionary)
 	# La durabilidad solo BAJA en una pelea: se queda la menor (un lote rezagado no puede reparar nada).
 	# El aviso de pieza gastada/rota sale aqui, en la maquina de su dueño, que es quien lo tiene que ver.
 	var dur: Dictionary = d.get("dur", {})
 	for slot in dur:
 		if not (pj.equip_meta.get(slot) is Dictionary):
 			continue
-		var antes: float = Game.durabilidad_slot(String(slot), pj)
+		var antes: float = Game.desgaste.durabilidad_slot(String(slot), pj)
 		var ahora: float = minf(antes, float(dur[slot]))
 		if ahora < antes:
 			pj.equip_meta[slot]["durabilidad"] = ahora
-			Game._avisar_durabilidad(String(slot), pj, antes, ahora)
+			Game.desgaste._avisar_durabilidad(String(slot), pj, antes, ahora)
 	for id in (d.get("pasivas_pendientes", {}) as Dictionary):
 		pj.pasivas_pendientes[id] = true
 	var mun: Array = []
@@ -597,11 +597,11 @@ func aplicar_desgaste(pj: PersonajeData, d: Dictionary) -> void:
 		var md: MunicionData = (IdsRed.cargar(int(par[0])) if par[0] is int else load(String(par[0]))) as MunicionData
 		if md != null:
 			mun.append([md, int(par[1])])
-	Game.devolver_municion_a_bolsa(mun)
+	Game.consumo.devolver_municion_a_bolsa(mun)
 	# Los estados vuelven como datos, pero lo que el mapa lee de ellos (cuanto te frenan, sus chips)
 	# esta CACHEADO en la ficha: sin recalcularlo, el que se une a una pelea salia con el Pegajoso
 	# puesto y andando a velocidad normal, y sin chips que lo dijeran.
-	Game.refrescar_cache_estados(pj)
+	Game.estados_mapa.refrescar_cache_estados(pj)
 
 
 # Dos dicts de habilidad, quedandose con el mayor de cada stat. Las claves que solo esten en uno de
@@ -647,7 +647,7 @@ func _congelar_mi_mundo() -> void:
 		# Los ENCARGOS son del mundo, igual que el cofre: los del host apuntan a gente y herramientas
 		# que en mi partida no existen, asi que los mios se apartan y vuelven al desconectar.
 		"encargos": Game.encargos.duplicate(true),
-		"encargo_next_id": Game._encargo_next_id,
+		"encargo_next_id": Game.encargos_grupo._encargo_next_id,
 		"mazmorra_persistente": Game.mazmorra_persistente.duplicate(true),
 		"mapa_snapshot": Game.mapa_snapshot.duplicate(true),
 		"mapa_trabajo": Game.mapa_trabajo.duplicate(true),
@@ -656,7 +656,7 @@ func _congelar_mi_mundo() -> void:
 		# se descubre picando aqui sale de las vetas del host, y si se queda pegado, al volver a mi
 		# partida el herrero me ofrece sub-tiers que en mi mundo no he sacado nunca. Es la mitad
 		# "LAN de siempre" del bug de los sub-tiers regalados; la otra mitad (mundo compartido) la
-		# tapa Game.limpiar_mundo_heredado.
+		# tapa Game.partidas.limpiar_mundo_heredado.
 		"materiales_vistos": Game.materiales_vistos.duplicate(),
 		# LA BIBLIOTECA con la que entre. Mientras dure la sesion es COMUN (lo que lea uno vale para
 		# todos, ver _set_biblioteca), pero al salir cada uno recupera la suya: una tarde jugando con
@@ -664,12 +664,12 @@ func _congelar_mi_mundo() -> void:
 		# con los materiales conocidos.
 		"biblioteca": Game.biblioteca.duplicate(),
 		# El cupo del novato de MI mundo. Mientras juegue de invitado gasto el del host, y este vuelve
-		# intacto al salir (Game.exportar_partida_invitado).
+		# intacto al salir (Game.partidas.exportar_partida_invitado).
 		"tiradas_novato": Game.tiradas_novato,
 	}
 
 
-# ¿Estoy jugando de invitado en el mundo de otro? Lo consulta Game.exportar_partida_invitado.
+# ¿Estoy jugando de invitado en el mundo de otro? Lo consulta Game.partidas.exportar_partida_invitado.
 func mundo_propio_congelado() -> Dictionary:
 	return _mundo_propio
 
@@ -719,7 +719,7 @@ func _dame_tu_estado(cerrando: bool, hay_base: bool = false, barrera: int = 0) -
 	await Net.canales.pasada(multiplayer.get_remote_sender_id(), barrera)
 	# SOLO LO QUE HA CAMBIADO (fase 3, 28/10): eran ~83 KB en cada guardado (el baul entero, cada minuto), y
 	# casi nada cambia de uno a otro. Sin base en la sala (sala nueva, o es la primera vez), entero.
-	var d: Dictionary = jd_a_red(jd_a_dict(Game.mi_jugador_data()))   # con ids: las partes se comparan ya asi
+	var d: Dictionary = jd_a_red(jd_a_dict(Game.partidas.mi_jugador_data()))   # con ids: las partes se comparan ya asi
 	if not hay_base:
 		_hash_enviado.clear()
 	var r: Array = solo_lo_cambiado(d, _hash_enviado)
@@ -861,7 +861,7 @@ func _olvidar_meta_item(item) -> void:
 	# acumulado este bug), su meta es la buena y borrarla la degradaria a T1/Comun -- meta_de fabrica
 	# un por-defecto cuando no encuentra la entrada. Solo se olvida lo que no es de nadie.
 	# Se pregunta por TIPO antes del has(): los arrays estan tipados y preguntarle a owned_armor por
-	# un arma revienta (ver la nota de Game.sacar_de_baul).
+	# un arma revienta (ver la nota de Game.escaparate.sacar_de_baul).
 	if item is ArmorData:
 		if Game.owned_armor.has(item):
 			return
@@ -922,7 +922,7 @@ func _pedir_guardar(cerrando: bool = false) -> void:
 		_aviso_guardado.rpc_id(quien, bien)
 		return
 	# El guardado del host lo hace Game (es quien habla con Perfil: ver la nota de _guardar_ahora).
-	var ok: bool = Game.guardar_mi_partida()
+	var ok: bool = Game.partidas.guardar_mi_partida()
 	_aviso_guardado.rpc_id(quien, ok)
 	if ok:
 		# Y de aqui salen los guardados de TODOS los invitados, el que lo pidio incluido.
@@ -943,7 +943,7 @@ func _guardar_ahora(cerrando: bool = false, barrera: int = 0) -> void:
 	await Net.canales.pasada(multiplayer.get_remote_sender_id(), barrera)
 	# El guardado en si lo hace Game (es quien habla con Perfil): si net.gd llamara a Perfil se cerraria
 	# un ciclo net -> Perfil -> Game -> net y GDScript deja de inferir los tipos de Game.* aqui dentro.
-	var ok: bool = Game.guardar_partida_invitado()
+	var ok: bool = Game.partidas.guardar_partida_invitado()
 	if not cerrando:
 		# El exito es rutina (va a la esquina); el FALLO si es una noticia y sale en grande.
 		if ok:
@@ -956,12 +956,12 @@ func _guardar_ahora(cerrando: bool = false, barrera: int = 0) -> void:
 	# bosses, el piso en el que estaba). Salgo de la sesion PRIMERO, o desconectar pisaria lo cargado
 	# restaurando el baul de antes.
 	Net.desconectar()
-	if ok and Game.recargar_mi_partida():
+	if ok and Game.partidas.recargar_mi_partida():
 		Net.estado_cambiado.emit("El anfitrión ha guardado y cerrado. Vuelves a tu mundo.")
 	else:
 		# No se pudo guardar/recargar: al menos no dejarle dentro de un piso del mundo del host.
 		Game.current_floor = 1
-		Game.olvidar_mazmorra()
+		Game.mapa_visto.olvidar_mazmorra()
 		Net.estado_cambiado.emit("El anfitrión ha cerrado la partida.")
 	Net._sacar_a_escena("res://scenes/levels/town.tscn")
 
@@ -992,7 +992,7 @@ func mandar_alta_personaje(pj: PersonajeData) -> void:
 
 
 # MUDANZA: en vez de un personaje recien creado, se manda uno TRAIDO de una partida de un jugador,
-# con sus acompañantes, su equipo puesto y su bolsa (ver Game.jugador_data_desde_ranura).
+# con sus acompañantes, su equipo puesto y su bolsa (ver Game.partidas.jugador_data_desde_ranura).
 func mandar_alta_jugador(jd: JugadorData) -> void:
 	if not Net.activo or Net.es_host or jd == null:
 		return
@@ -1108,15 +1108,15 @@ func _tu_jugador(z: Array, semilla: int, donde: Dictionary = {}) -> void:
 	Net.fase_entrada("presentacion")   # mando _listo aqui abajo: ahora la sala tiene que presentarme
 	# LO PRIMERO, antes de reconstruir nada: fuera lo que quede de mi partida anterior. Game es un
 	# autoload y si venia de "Continuar" en una de mis ranuras, mi baul/almacen/mapa siguen puestos y
-	# me los llevaba dentro del mundo de otro (ver Game.limpiar_mundo_heredado). Y va ANTES de
+	# me los llevaba dentro del mundo de otro (ver Game.partidas.limpiar_mundo_heredado). Y va ANTES de
 	# jd_de_dict porque ese registra en owned_*/item_meta el equipo que trae puesto mi personaje:
 	# limpiar despues seria borrarselo.
-	Game.limpiar_mundo_heredado()
+	Game.partidas.limpiar_mundo_heredado()
 	var jd: JugadorData = jd_de_dict(d)
-	Game.aplicar_jugador_mundo(jd, semilla)
+	Game.partidas.aplicar_jugador_mundo(jd, semilla)
 	# Entro SIEMPRE por el pueblo: la posicion de la mazmorra que traiga mi JugadorData es de una
 	# expedicion que no es esta, y sin esto mi primera bajada me dejaba en ese sitio viejo.
-	Game.pos_cargada = Vector2.INF
+	Game.partidas.pos_cargada = Vector2.INF
 	Net.mundo_compartido = true
 	var l: PersonajeData = Game.lider()
 	# Y ahora si tengo cara: se manda con el "estoy listo" para que el host me registre con ella.

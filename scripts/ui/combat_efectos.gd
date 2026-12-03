@@ -775,7 +775,7 @@ Solo tiene ojos para quien lo provocó: todo lo que haga irá contra ese persona
 	var imb: String = c.imbue_etiqueta()
 	if imb != "":
 		out.append([imb, c.imbue_resumen()])
-	# FOCO ARCANO. Faltaba: por el mapa se pinta (Game.refrescar_cache_estados) y dentro de la pelea
+	# FOCO ARCANO. Faltaba: por el mapa se pinta (Game.estados_mapa.refrescar_cache_estados) y dentro de la pelea
 	# no, que es justo donde importa — canalizabas, te quedaban dos cargas y no habia forma de saberlo
 	# mas que acordandote. No lleva turnos porque no caduca: es MUNICION, la gasta lanzar.
 	# POSTURA DE GUARDIA (estoque). Es un buff con duración —"hasta tu próxima acción"— que te frena

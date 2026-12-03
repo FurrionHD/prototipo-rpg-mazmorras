@@ -97,7 +97,7 @@ var _mi_reserva_local: Dictionary = {}
 func depositar_bote(n: int) -> bool:
 	if n <= 0:
 		return false
-	if not Game.gastar(n):   # el dinero sale de MI bolsillo ya (personal, local)
+	if not Game.tienda.gastar(n):   # el dinero sale de MI bolsillo ya (personal, local)
 		return false
 	if Net._soy_cliente():
 		_pedir_depositar.rpc_id(1, n)
@@ -143,14 +143,14 @@ func _resolver_retiro(n: int, quien: int) -> void:
 	Game.bote_dinero -= n
 	_difundir_bote()
 	if quien == 1:
-		Game.ingresar(n)
+		Game.tienda.ingresar(n)
 	else:
 		_retiro_ok.rpc_id(quien, n)
 
 
 @rpc("any_peer", "call_remote", "reliable", Canal.HOGAR)
 func _retiro_ok(n: int) -> void:
-	Game.ingresar(n)   # el dinero entra en MI bolsillo
+	Game.tienda.ingresar(n)   # el dinero entra en MI bolsillo
 
 
 @rpc("any_peer", "call_remote", "reliable", Canal.HOGAR)
@@ -286,31 +286,31 @@ func apuntar_tomo_en_la_sesion(id: StringName) -> void:
 
 # --- LO DESCUBIERTO EN EL MUNDO (recetas del crafteo) -----------------------------------------
 #
-# El herrero, el carpintero, el peletero y la boticaria enseñan lo que has VISTO (Game.material_visto).
+# El herrero, el carpintero, el peletero y la boticaria enseñan lo que has VISTO (Game.materiales_taller.material_visto).
 # Eso es por persona, y en el playtest del 11/09/2026 el invitado solo veia T1 aunque el host ya forjaba
 # T2. Decision del usuario: lo que descubra CUALQUIERA se desbloquea para TODOS. Mismo patron que la
 # biblioteca: se SUMA, nunca se pisa, y va por el host.
 #
 # Lo propio de cada uno sigue en su materiales_vistos (y en su JugadorData); lo de los demas vive en
-# Game.vistos_mundo, que es de la sesion. Asi nadie se lleva a su partida lo que descubrio otro.
+# Game.materiales_taller.vistos_mundo, que es de la sesion. Asi nadie se lleva a su partida lo que descubrio otro.
 @rpc("authority", "call_remote", "reliable", Canal.HOGAR)
 func _set_vistos_mundo(v: Dictionary) -> void:
 	for k in v:
-		Game.vistos_mundo[String(k)] = true
+		Game.materiales_taller.vistos_mundo[String(k)] = true
 	Net.hogar_cambiado.emit()   # los menus de crafteo abiertos se repintan con lo nuevo
 
 
 @rpc("any_peer", "call_remote", "reliable", Canal.HOGAR)
 func _apuntar_visto(id: String) -> void:
-	if id == "" or Game.vistos_mundo.has(id):
+	if id == "" or Game.materiales_taller.vistos_mundo.has(id):
 		return
-	Game.vistos_mundo[id] = true
+	Game.materiales_taller.vistos_mundo[id] = true
 	Net.hogar_cambiado.emit()
 	if Net.es_host:
 		_apuntar_visto.rpc(id)   # el host lo reparte a los demas (en estrella no se ven entre ellos)
 
 
-# Lo llama Game.descubrir cuando alguien ve un material por primera vez.
+# Lo llama Game.materiales_taller.descubrir cuando alguien ve un material por primera vez.
 func apuntar_visto_en_la_sesion(id: String) -> void:
 	if not Net.activo or id == "":
 		return
@@ -324,7 +324,7 @@ func apuntar_visto_en_la_sesion(id: String) -> void:
 # sesion y lo que tenga guardado cada jugador del mundo (aunque hoy no este).
 func _vistos_de_todos() -> Dictionary:
 	var out: Dictionary = Game.materiales_vistos.duplicate()
-	for k in Game.vistos_mundo:
+	for k in Game.materiales_taller.vistos_mundo:
 		out[k] = true
 	for ident in Game.jugadores_mundo:
 		var jd = Game.jugadores_mundo[ident]
@@ -343,10 +343,10 @@ func _vistos_de_todos() -> Dictionary:
 
 # La UI llama a esta con una pieza de owned_* NO equipada. false si no se puede serializar/sacar.
 func meter_en_cofre(item: Resource) -> bool:
-	var d: Dictionary = Game.serializar_equipo(item)
+	var d: Dictionary = Game.escaparate.serializar_equipo(item)
 	if d.is_empty():
 		return false
-	if not Game.sacar_de_baul(item):   # se va de MI baul ya
+	if not Game.escaparate.sacar_de_baul(item):   # se va de MI baul ya
 		return false
 	if Net._soy_cliente():
 		_pedir_meter_cofre.rpc_id(1, d)
@@ -367,9 +367,9 @@ func _apuntar_en_cofre(d: Dictionary) -> void:
 	# "encargo": id del encargo que la esta usando ahi abajo, o 0 si esta libre. Vive DENTRO de la
 	# entrada y no en un diccionario aparte porque asi persiste y viaja gratis: cofre_equipo ya es
 	# @export en SaveData y ya se difunde entero con _set_cofre.
-	Game.cofre_equipo.append({"id": Game._cofre_next_id, "dict": d,
+	Game.cofre_equipo.append({"id": Game.partidas._cofre_next_id, "dict": d,
 		"clase": str(d.get("clase", "arma")), "desc": str(d.get("desc", "?")), "encargo": 0})
-	Game._cofre_next_id += 1
+	Game.partidas._cofre_next_id += 1
 	_difundir_cofre()
 
 
@@ -427,11 +427,11 @@ func _cofre_concedido(d: Dictionary, vender: bool) -> void:
 # La pieza se reconstruye en MI baul; si era para vender, se vende ahi mismo (y queda en Recomprar, como
 # cualquier venta de equipo: si te equivocas, vuelve a tu baul, no al cofre).
 func _recibir_del_cofre(d: Dictionary, vender: bool) -> void:
-	var item: Resource = Game.deserializar_equipo(d)
+	var item: Resource = Game.escaparate.deserializar_equipo(d)
 	if not vender or item == null:
 		return
-	var nombre: String = Game.item_display_name(item)
-	var cobrado: int = Game.vender_equipo(item)
+	var nombre: String = Game.escaparate.item_display_name(item)
+	var cobrado: int = Game.tienda.vender_equipo(item)
 	Net.venta_cofre.emit("Vendes %s por %d monedas." % [nombre, cobrado])
 
 
@@ -481,14 +481,14 @@ func solicitar_encargo(piso: int, grupos: Dictionary, duracion: int, uids: Array
 		_pedir_encargo.rpc_id(1, piso, grupos, duracion, uids, cofre_ids, faenas, clases)
 		return ""
 	# El host tambien pasa por la aduana: el que se le puede haber ido del selector es un
-	# personaje DEL COMPAÑERO, y eso Game.enviar_encargo no lo sabe mirar (su party es la de aqui).
+	# personaje DEL COMPAÑERO, y eso Game.encargos_grupo.enviar_encargo no lo sabe mirar (su party es la de aqui).
 	if Net.activo:
 		var motivo: String = _motivo_no_disponible(uids)
 		if not motivo.is_empty():
 			_difundir_hogar()
 			return motivo
-	if Game.enviar_encargo(piso, grupos, duracion, uids, cofre_ids, faenas, clases) == 0:
-		return Game.motivo_encargo if not Game.motivo_encargo.is_empty() else "No se ha podido mandar ese encargo."
+	if Game.encargos_grupo.enviar_encargo(piso, grupos, duracion, uids, cofre_ids, faenas, clases) == 0:
+		return Game.encargos_grupo.motivo_encargo if not Game.encargos_grupo.motivo_encargo.is_empty() else "No se ha podido mandar ese encargo."
 	_difundir_hogar()
 	return ""
 
@@ -508,13 +508,13 @@ func _pedir_encargo(piso: int, grupos: Dictionary, duracion: int, uids: Array, c
 		_difundir_hogar()
 		return
 	# enviar_encargo revalida la clase contra el equipo real: lo que mande el cliente es una peticion.
-	var id: int = Game.enviar_encargo(piso, grupos, duracion, uids, cofre_ids, faenas, clases)
+	var id: int = Game.encargos_grupo.enviar_encargo(piso, grupos, duracion, uids, cofre_ids, faenas, clases)
 	if id == 0:
-		_aviso_remoto.rpc_id(quien, Game.motivo_encargo if not Game.motivo_encargo.is_empty()
+		_aviso_remoto.rpc_id(quien, Game.encargos_grupo.motivo_encargo if not Game.encargos_grupo.motivo_encargo.is_empty()
 			else "No se ha podido mandar ese encargo.")
 		return
 	# Quien lo manda es el que lo pidio, no el host: es quien puede traerlos de vuelta.
-	var e: Dictionary = Game.encargo_por_id(id)
+	var e: Dictionary = Game.encargos_grupo.encargo_por_id(id)
 	if not e.is_empty():
 		e["quien_manda"] = Net._identidad_de_peer(quien)
 	_difundir_hogar()
@@ -545,13 +545,13 @@ func solicitar_traer_encargo(id: int) -> void:
 	if Net._soy_cliente():
 		_pedir_traer_encargo.rpc_id(1, id)
 	else:
-		if Game.traer_encargo(id):
+		if Game.encargos_grupo.traer_encargo(id):
 			_difundir_hogar()
 
 
 @rpc("any_peer", "call_remote", "reliable", Canal.HOGAR)
 func _pedir_traer_encargo(id: int) -> void:
-	if Net.es_host and Game.traer_encargo(id):
+	if Net.es_host and Game.encargos_grupo.traer_encargo(id):
 		_difundir_hogar()
 
 
@@ -560,13 +560,13 @@ func _pedir_traer_encargo(id: int) -> void:
 func solicitar_dev_terminar_encargo(id: int) -> void:
 	if Net._soy_cliente():
 		_pedir_dev_terminar_encargo.rpc_id(1, id)
-	elif Game.dev_terminar_encargo(id):
+	elif Game.encargos_grupo.dev_terminar_encargo(id):
 		_difundir_hogar()
 
 
 @rpc("any_peer", "call_remote", "reliable", Canal.HOGAR)
 func _pedir_dev_terminar_encargo(id: int) -> void:
-	if Net.es_host and Game.dev_terminar_encargo(id):
+	if Net.es_host and Game.encargos_grupo.dev_terminar_encargo(id):
 		_difundir_hogar()
 
 
@@ -574,7 +574,7 @@ func solicitar_recoger_encargo(id: int) -> void:
 	if Net._soy_cliente():
 		_pedir_recoger_encargo.rpc_id(1, id)
 	else:
-		var inf: Dictionary = Game.recoger_encargo(id)
+		var inf: Dictionary = Game.encargos_grupo.recoger_encargo(id)
 		if not inf.is_empty():
 			_difundir_hogar()
 
@@ -583,7 +583,7 @@ func solicitar_recoger_encargo(id: int) -> void:
 func _pedir_recoger_encargo(id: int) -> void:
 	if not Net.es_host:
 		return
-	var inf: Dictionary = Game.recoger_encargo(id)
+	var inf: Dictionary = Game.encargos_grupo.recoger_encargo(id)
 	var quien: int = multiplayer.get_remote_sender_id()
 	if inf.is_empty():
 		return
@@ -600,13 +600,13 @@ func _pedir_recoger_encargo(id: int) -> void:
 func pedir_repasar_encargos() -> void:
 	if Net._soy_cliente():
 		_pedir_repaso_encargos.rpc_id(1)
-	elif Game.repasar_encargos() > 0:
+	elif Game.encargos_grupo.repasar_encargos() > 0:
 		_difundir_hogar()
 
 
 @rpc("any_peer", "call_remote", "reliable", Canal.HOGAR)
 func _pedir_repaso_encargos() -> void:
-	if Net.es_host and Game.repasar_encargos() > 0:
+	if Net.es_host and Game.encargos_grupo.repasar_encargos() > 0:
 		_difundir_hogar()
 
 
@@ -636,7 +636,7 @@ func _set_encargos(lista: Array) -> void:
 	# equipo aqui mismo. Es lo que hace _aplicar_cupo con el cupo de sesion: nada de handshakes,
 	# gana el estado que difunde el host y cada maquina se ajusta sola.
 	for pj in Game.plantilla.duplicate():
-		if Game.party.has(pj) and Game.esta_de_encargo(pj):
+		if Game.party.has(pj) and Game.encargos_grupo.esta_de_encargo(pj):
 			Game.sacar_del_equipo(pj)
 	Net.hogar_cambiado.emit()
 
@@ -681,7 +681,7 @@ func _construir_roster() -> Array:
 			var fila: Dictionary = (f as Dictionary).duplicate()
 			# 'de_encargo' lo sella el HOST y solo el: Game.encargos vive aqui, y el dueño no puede
 			# saber si a uno suyo lo ha mandado ya el compañero.
-			fila["de_encargo"] = Game.uid_de_encargo(String(fila.get("uid", ""))) != 0
+			fila["de_encargo"] = Game.encargos_grupo.uid_de_encargo(String(fila.get("uid", ""))) != 0
 			if String(fila.get("dueno_nombre", "")).is_empty():
 				fila["dueno_nombre"] = jd.nombre_visible
 			if vistos.has(String(fila.get("uid", ""))):
@@ -759,7 +759,7 @@ func _fila_roster(pj: PersonajeData, dueno: String, dueno_nombre: String) -> Dic
 	return {
 		"uid": String(pj.uid), "nombre": pj.nombre, "level": pj.level,
 		"dueno": dueno, "dueno_nombre": dueno_nombre,
-		"en_equipo": en_equipo, "de_encargo": Game.esta_de_encargo(pj),
+		"en_equipo": en_equipo, "de_encargo": Game.encargos_grupo.esta_de_encargo(pj),
 		# El poder viaja YA CALCULADO (el invitado no tiene el equipo del compañero para sacarlo) y
 		# las STATS DE EFECTO van sueltas, porque el pronostico de recoleccion necesita la stat del
 		# oficio persona a persona. Son cinco numeros: sale mas barato que pedirselas al host cada
@@ -768,11 +768,11 @@ func _fila_roster(pj: PersonajeData, dueno: String, dueno_nombre: String) -> Dic
 		# plato): si aqui viajara otra cosa, el invitado veria una calidad prevista y le llegaria otra.
 		"poder": int(round(Encargos.poder(pj))),
 		"stats": {
-			"fuerza": Game.stat_consolidado_eff("fuerza", pj),
-			"resistencia": Game.stat_consolidado_eff("resistencia", pj),
-			"destreza": Game.stat_consolidado_eff("destreza", pj),
-			"agilidad": Game.stat_consolidado_eff("agilidad", pj),
-			"magia": Game.stat_consolidado_eff("magia", pj),
+			"fuerza": Game.excelia.stat_consolidado_eff("fuerza", pj),
+			"resistencia": Game.excelia.stat_consolidado_eff("resistencia", pj),
+			"destreza": Game.excelia.stat_consolidado_eff("destreza", pj),
+			"agilidad": Game.excelia.stat_consolidado_eff("agilidad", pj),
+			"magia": Game.excelia.stat_consolidado_eff("magia", pj),
 		},
 		# Las CLASES de combate que puede elegir hoy, tambien ya calculadas. Salen de lo que lleve
 		# puesto (escudo, dagas, magias...) y el invitado no tiene su equipo, asi que si no viajan aqui
@@ -794,7 +794,7 @@ func _fila_roster(pj: PersonajeData, dueno: String, dueno_nombre: String) -> Dic
 
 
 static func _aspecto_sin_foto(pj: PersonajeData, con_equipo: bool) -> Dictionary:
-	var d: Dictionary = Game.pj_a_dict(pj) if con_equipo else pj.aspecto_completo()
+	var d: Dictionary = Game.escaparate.pj_a_dict(pj) if con_equipo else pj.aspecto_completo()
 	d.erase("imagen")
 	d.erase("imagen_huella")   # va una vez, en la fila (pj_de_fila)
 	d["nombre"] = pj.nombre
@@ -807,7 +807,7 @@ func pj_de_fila(ficha: Dictionary) -> PersonajeData:
 	var asp: Dictionary = ficha.get("aspecto", {})
 	if asp.is_empty():
 		return null
-	var pj: PersonajeData = Game.pj_de_dict(asp)
+	var pj: PersonajeData = Game.escaparate.pj_de_dict(asp)
 	# La foto, si esta maquina la tiene; si no, se pide y al llegar se repinta el hogar (_on_foto_llegada).
 	var png: PackedByteArray = Net.fotos.pedir(int(ficha.get("imagen_huella", 0)))
 	if not png.is_empty():
@@ -836,7 +836,7 @@ func _identidad_de_peer(peer: int) -> String:
 
 
 # El peer de una identidad, o 0 si no esta conectada. Es lo que decide cual de las DOS VIAS de la
-# excelia se toma (ver Game.recoger_encargo): mandarsela, o escribirla en su JugadorData.
+# excelia se toma (ver Game.encargos_grupo.recoger_encargo): mandarsela, o escribirla en su JugadorData.
 func peer_de_identidad(identidad: String) -> int:
 	if identidad.is_empty() or not Net.activo:
 		return 0
@@ -866,7 +866,7 @@ func _set_excelia_encargo(entradas: Array) -> void:
 			# un sistema que tarda ocho horas en dar su premio.
 			push_warning("[encargos] llega excelia para un uid que no tengo: %s" % String(d.get("uid", "")))
 			continue
-		Game.ganar(String(d["abil"]), float(d["reto"]), float(d["base"]), float(d["max_reto"]), pj)
+		Game.excelia.ganar(String(d["abil"]), float(d["reto"]), float(d["base"]), float(d["max_reto"]), pj)
 		tocados += 1
 	if tocados > 0:
 		Net._aviso_esquina("Los tuyos han vuelto de un encargo")
@@ -874,7 +874,7 @@ func _set_excelia_encargo(entradas: Array) -> void:
 
 # Y el PARTE DE TRABAJO: las pasivas RNG y los contadores ocultos de los desarrollos. Va por su
 # propio RPC pero por la MISMA via y el mismo motivo que la excelia — solo esta maquina tiene sus
-# PersonajeData. Si esto solo se enganchara en Game.recoger_encargo, el compañero conectado se
+# PersonajeData. Si esto solo se enganchara en Game.encargos_grupo.recoger_encargo, el compañero conectado se
 # quedaria sin pasivas y sin contadores y no habria ni un error que lo dijera.
 func mandar_partes_encargo(identidad: String, partes: Array) -> void:
 	var peer: int = Net.peer_de_identidad(identidad)
@@ -891,13 +891,13 @@ func _set_partes_encargo(partes: Array) -> void:
 			push_warning("[encargos] llega un parte de trabajo para un uid que no tengo: %s"
 				% String(parte.get("uid", "")))
 			continue
-		Game.aplicar_parte_encargo(parte, int(parte.get("piso", 1)), pj)
+		Game.encargos_grupo.aplicar_parte_encargo(parte, int(parte.get("piso", 1)), pj)
 
 
 # --- COFRE de CONSUMIBLES (pociones/grimorios): stackeable, ruta -> cantidad -----------------
 
 func meter_consumible_cofre(ruta: String, n: int) -> void:
-	var quita: int = Game.quitar_consumible(load(ruta), n)   # sale de MI inventario
+	var quita: int = Game.consumo.quitar_consumible(load(ruta), n)   # sale de MI inventario
 	if quita <= 0:
 		return
 	if Net._soy_cliente():
@@ -965,12 +965,12 @@ func _consumible_concedido(id: int, n: int, vender: bool) -> void:
 func _recibir_consumible(ruta: String, n: int, vender: bool) -> void:
 	var c: Resource = load(ruta)
 	if not vender:
-		Game.add_consumable(c, n)
+		Game.consumo.add_consumable(c, n)
 		return
 	if not (c is ConsumableData):
 		return
-	var cobrado: int = Game.precio_venta_consumible(c) * n
-	Game.ingresar(cobrado)
+	var cobrado: int = Game.tienda.precio_venta_consumible(c) * n
+	Game.tienda.ingresar(cobrado)
 	Net.venta_cofre.emit("Vendes %s ×%d por %d monedas." % [(c as ConsumableData).nombre, n, cobrado])
 
 

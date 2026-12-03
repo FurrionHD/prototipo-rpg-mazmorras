@@ -18,8 +18,8 @@ func _con(off_ruta: String) -> Array:
 	var off_antes = p.equipped_off
 	p.equipped_main = load("res://resources/weapons/espada_larga.tres")
 	p.equipped_off = load(off_ruta) if off_ruta != "" else null
-	var nombres: Array = Game.pool_habilidades(p).map(func(a): return String(a.resource_path).get_file().get_basename())
-	var mods: Dictionary = Game.loadout_mods(p)
+	var nombres: Array = Game.saber.pool_habilidades(p).map(func(a): return String(a.resource_path).get_file().get_basename())
+	var mods: Dictionary = Game.ficha.loadout_mods(p)
 	p.equipped_main = main_antes
 	p.equipped_off = off_antes
 	return [nombres, mods]

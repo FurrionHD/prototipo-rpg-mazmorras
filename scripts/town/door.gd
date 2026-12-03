@@ -16,7 +16,7 @@ var radio_extra: float = 0.0
 func _ready() -> void:
 	add_to_group("interactable")
 	# En la mazmorra esta puerta ES la vuelta al pueblo del piso 1, asi que va a la libreta como
-	# tal (Game.capturar_mapa). En el pueblo tambien entra al grupo, pero alli no hay mapa que
+	# tal (Game.mapa_visto.capturar_mapa). En el pueblo tambien entra al grupo, pero alli no hay mapa que
 	# capturar. En los pisos 2+ se aparta a la quinta puñeta (ver DungeonFloor._colocar_actores):
 	# su celda cae fuera del mapa, la libreta la descarta sola y no hace falta comprobarlo aqui.
 	add_to_group("salida_pueblo")
@@ -40,7 +40,7 @@ func _vestir() -> void:
 		return
 	# EN LA ARENA la salida es un PORTON (el mismo del pueblo, lo dibuja DungeonFloor._construir_arena en
 	# la pared), no una escalera: se vuelve por donde se entro.
-	if Game.es_arena():
+	if Game.arena_mapa.es_arena():
 		viejo.color = Color(0, 0, 0, 0)
 		var lb: Label = viejo.get_node_or_null("Label") as Label
 		if lb != null:
@@ -68,26 +68,26 @@ func _detectar_destino() -> void:
 
 # Lo que dice el boton flotante del HUD al tenerlo a mano (ver player.texto_interaccion).
 func texto_interaccion() -> String:
-	if Game.es_arena() and _destination == town_path:
+	if Game.arena_mapa.es_arena() and _destination == town_path:
 		return "Volver al pueblo"
 	return "Bajar a la mazmorra" if _destination == dungeon_path else "Salir al pueblo"
 
 
 func interact_with_player() -> void:
 	# LA ARENA: se sale sin mapa que guardar ni piso que congelar, y todo lo tuyo vuelve a como estaba
-	# al entrar (ver Game.salir_de_arena).
-	if Game.es_arena() and _destination == town_path:
-		Game.salir_de_arena()
+	# al entrar (ver Game.dev.salir_de_arena).
+	if Game.arena_mapa.es_arena() and _destination == town_path:
+		Game.dev.salir_de_arena()
 		Net.pisos.viajar_al_pueblo()
 		return
 	# MULTIJUGADOR (hito 3b): la expedicion es COMPARTIDA y la coordina Net. El primero que
 	# entra la abre; el que llega despues se une sin resetear nada al que ya esta dentro; el ultimo
-	# que sale la cierra. Los ATAJOS tambien valen aqui (ver Game.pisos_desbloqueados): si hay mas
+	# que sale la cierra. Los ATAJOS tambien valen aqui (ver Game.reloj_jefes.pisos_desbloqueados): si hay mas
 	# de uno, se elige por donde entras. Quien ejecuta el viaje es Net.pisos.solicitar_entrar(piso),
 	# que es el que reparte los dueños de piso.
 	if _destination == dungeon_path:
 		var menu: Node = get_tree().get_first_node_in_group("floor_menu")
-		if Game.pisos_desbloqueados().size() > 1 and menu != null and menu.has_method("abrir"):
+		if Game.reloj_jefes.pisos_desbloqueados().size() > 1 and menu != null and menu.has_method("abrir"):
 			menu.abrir()
 			return
 		Net.pisos.solicitar_entrar()
@@ -95,6 +95,6 @@ func interact_with_player() -> void:
 		# Volver a casa con vida: se captura el mapa y se COMETE, lo seas o no host. comprometer_mapa
 		# distingue por dentro y en sesion NO escribe en tu save, se lo manda al host para que lo fusione y
 		# te devuelva la libreta entera.
-		Game.capturar_mapa()
-		Game.comprometer_mapa()
+		Game.mapa_visto.capturar_mapa()
+		Game.mapa_visto.comprometer_mapa()
 		Net.pisos.viajar_al_pueblo()

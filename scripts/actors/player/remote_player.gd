@@ -120,7 +120,7 @@ func _ready() -> void:
 
 
 # Su cara: color plano + brillo metalico + SU IMAGEN, con el mismo shader que usa el cuerpo del
-# jugador local (Game.material_aspecto), asi que se le ve igual que se ve a si mismo. El PNG llega
+# jugador local (Game.caras.material_aspecto), asi que se le ve igual que se ve a si mismo. El PNG llega
 # ya recortado a 128x128 en el handshake y se convierte a textura aqui.
 func aplicar_aspecto(color: Color, metal: float, nombre: String,
 		imagen: PackedByteArray = PackedByteArray(), alpha: float = 1.0,
@@ -139,8 +139,8 @@ func aplicar_aspecto(color: Color, metal: float, nombre: String,
 	# Y 'equipo' es la otra mitad de lo mismo: JugadorSprites saca las capas de armadura y de arma de
 	# los campos equipped_* de la ficha (ver _capas_armadura/_capas_arma), que en un PersonajeData
 	# recien estrenado son todos null. Por eso al otro jugador se le veia siempre sin peto, sin arma
-	# y sin escudo por la mazmorra, llevara lo que llevara. Ver Game.pj_de_dict.
-	var pj: PersonajeData = Game.pj_de_dict({"equipo": equipo})
+	# y sin escudo por la mazmorra, llevara lo que llevara. Ver Game.escaparate.pj_de_dict.
+	var pj: PersonajeData = Game.escaparate.pj_de_dict({"equipo": equipo})
 	pj.color = Color(color.r, color.g, color.b, 1.0)
 	pj.aspecto = PersonajeData.aspecto_nuevo(pj.color)
 	# Y SU FOTO VA EN LA FICHA, ANTES de montar. No es adorno: quien decide si se dibujan los ojos y la
@@ -159,7 +159,7 @@ func aplicar_aspecto(color: Color, metal: float, nombre: String,
 		# Su cara sale de los MISMOS bytes que ya llegan en el handshake, convertidos a textura por
 		# el camino de siempre. No hace falta ningun mensaje nuevo: la imagen ya viajaba, lo que
 		# faltaba era donde pegarla.
-		_muneco.poner_cara(Game.textura_de_png(imagen))
+		_muneco.poner_cara(Game.caras.textura_de_png(imagen))
 		if _cuerpo != null:
 			_cuerpo.visible = false
 	elif _cuerpo != null:
@@ -170,7 +170,7 @@ func aplicar_aspecto(color: Color, metal: float, nombre: String,
 		_cuerpo.color = Color(color.r, color.g, color.b, 1.0)
 		# 'alpha' es el color_alpha real del compañero (viaja en el handshake): sin el, el color
 		# tapaba del todo su cara — se fijaba a 1.0.
-		_cuerpo.material = Game.material_aspecto(metal, Game.textura_de_png(imagen), alpha)
+		_cuerpo.material = Game.caras.material_aspecto(metal, Game.caras.textura_de_png(imagen), alpha)
 	if _nombre != null:
 		_nombre.text = nombre
 

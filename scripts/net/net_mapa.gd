@@ -37,13 +37,13 @@ func _sembrar_mapa_sesion() -> void:
 			_vistas_sesion[p] = vistas.duplicate()
 
 
-# Lo que DIBUJA el mapa (lo lee Game.mapa_visible).
+# Lo que DIBUJA el mapa (lo lee Game.mapa_visto.mapa_visible).
 func mapa_sesion() -> Dictionary:
 	return _mapa_sesion
 
 
 # La niebla de un piso, creandola vacia si no existe. Es la que se escribe EN VIVO al andar
-# (DungeonFloor) y la que lee la captura de la libreta (Game.capturar_mapa).
+# (DungeonFloor) y la que lee la captura de la libreta (Game.mapa_visto.capturar_mapa).
 func vistas_sesion(piso: int) -> Dictionary:
 	if not _vistas_sesion.has(piso):
 		_vistas_sesion[piso] = {}
@@ -63,7 +63,7 @@ func revertir_vistas_sesion(baseline: Dictionary) -> void:
 		_vistas_sesion[p] = vb.duplicate()
 
 
-# Lo llama Game.comprometer_mapa al SUBIR AL PUEBLO con vida: mando lo que he cartografiado esta
+# Lo llama Game.mapa_visto.comprometer_mapa al SUBIR AL PUEBLO con vida: mando lo que he cartografiado esta
 # bajada y, de vuelta, recibo la libreta fusionada. El host fusiona y me la devuelve solo a mi.
 func comprometer_mapa_sesion(trabajo: Dictionary) -> void:
 	if not Net.activo or multiplayer.multiplayer_peer == null:
@@ -182,7 +182,7 @@ func _fusionar_mapa(trabajo: Dictionary, vistas: Dictionary) -> void:
 # campo y no reemplazando el snapshot entero, porque el que sube solo ha horneado SU niebla y
 # reemplazar borraria del plano las zonas que descubrio el otro.
 #
-# ¡OJO! CAMPO A CAMPO SIGNIFICA QUE ESTA LISTA HAY QUE MANTENERLA. Lo que Game.capturar_mapa meta en
+# ¡OJO! CAMPO A CAMPO SIGNIFICA QUE ESTA LISTA HAY QUE MANTENERLA. Lo que Game.mapa_visto.capturar_mapa meta en
 # el snapshot y no se copie AQUI se pierde en cada fusion, y solo en MULTIJUGADOR: en solitario
 # comprometer_mapa reemplaza el diccionario entero y el campo nuevo llega igual. Asi se perdio
 # "estanques" -- el plano pintaba los charcos en el editor y no en la partida con un compañero, que

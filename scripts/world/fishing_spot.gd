@@ -238,7 +238,7 @@ const COBRO_DUR := 0.55
 #  simplemente no repone hasta que queden menos de cuatro. El charco cambia de humor sin que
 #  desaparezca nada delante de tus narices.
 #
-#  Y todo esto se PERSISTE por piso y celda (Game.persistente_piso -> "charcos"), como los sellos de
+#  Y todo esto se PERSISTE por piso y celda (Game.mapa_visto.persistente_piso -> "charcos"), como los sellos de
 #  las vetas agotadas. Sin eso el gate de 10 minutos no valdria nada: bastaria con bajar un piso y
 #  subir para encontrarte el charco lleno otra vez.
 const STOCK_MAX := 10
@@ -297,7 +297,7 @@ func _soy_dueno() -> bool:
 func _ready() -> void:
 	add_to_group("recolectable")
 	# Y ademas en su propio grupo, para el MAPA. En "recolectable" el charco es el raro: no tiene
-	# material_data (su pez se sortea en cada captura), y Game.capturar_mapa filtra justo por eso, asi
+	# material_data (su pez se sortea en cada captura), y Game.mapa_visto.capturar_mapa filtra justo por eso, asi
 	# que el estanque se caia del plano — el unico sitio del piso al que vuelves a proposito y el
 	# unico que no salia marcado. Con grupo propio se cartografia como lo que es: un hito, no un nodo.
 	add_to_group("estanque")
@@ -570,7 +570,7 @@ func _poblar() -> void:
 # ------------------------------------------------------------
 #  ESTADO PERSISTENTE del charco (por piso y celda)
 # ------------------------------------------------------------
-# Vive donde los sellos de las vetas agotadas: Game.persistente_piso(piso). Se escribe en el momento
+# Vive donde los sellos de las vetas agotadas: Game.mapa_visto.persistente_piso(piso). Se escribe en el momento
 # de cada cambio y no al salir de la escena, porque el nodo se libera de golpe al regenerar el piso y
 # un _exit_tree no es sitio para tocar el save.
 #
@@ -581,7 +581,7 @@ func _poblar() -> void:
 func _guardar_estado() -> void:
 	if not _soy_dueno():
 		return
-	var piso: Dictionary = Game.persistente_piso(_piso())
+	var piso: Dictionary = Game.mapa_visto.persistente_piso(_piso())
 	if not piso.has("charcos"):
 		piso["charcos"] = {}   # las partidas anteriores a la pesca no traen la clave
 	var estado := {
@@ -603,7 +603,7 @@ func _cargar_estado() -> void:
 	# arranca vacio y su banco lo pone la primera foto que le llega.
 	var guardado: Dictionary = {}
 	if _soy_dueno():
-		guardado = ((Game.persistente_piso(_piso()).get("charcos", {}) as Dictionary)
+		guardado = ((Game.mapa_visto.persistente_piso(_piso()).get("charcos", {}) as Dictionary)
 			.get(celda, {}) as Dictionary)
 	if guardado.is_empty():
 		return   # charco virgen: lleno, como debe estar
@@ -929,12 +929,12 @@ func _nadar(delta: float) -> void:
 # 26, acababa a 55 px. Con el pestillo, lo que el radio decide es QUIEN se entera del cebo, y el que
 # se entera viene.
 func _atrae_el_cebo(p: Dictionary) -> bool:
-	if _estado != ESPERA or not _pez.is_empty() or Game.cebo_radio() <= 0.0:
+	if _estado != ESPERA or not _pez.is_empty() or Game.consumo.cebo_radio() <= 0.0:
 		p["cebo"] = false
 		return false
 	if bool(p.get("cebo", false)):
 		return true
-	var r: float = Game.cebo_radio()
+	var r: float = Game.consumo.cebo_radio()
 	p["cebo"] = ((p["pos"] as Vector2) - _corcho_base).length_squared() <= r * r
 	return bool(p["cebo"])
 
@@ -954,9 +954,9 @@ func texto_interaccion() -> String:
 func interactuar() -> void:
 	if _estado != LIBRE:
 		return
-	# Sin CAÑA no se pesca, y punto. Es la unica herramienta sin version "de serie" (ver Game.cana):
+	# Sin CAÑA no se pesca, y punto. Es la unica herramienta sin version "de serie" (ver Game.utiles.cana):
 	# picar a mano se puede, pescar sin sedal no.
-	if Game.cana() == null:
+	if Game.utiles.cana() == null:
 		_decir("Necesitas una caña de pescar. Se forja en la herrería.")
 		return
 	if _peces.is_empty():
@@ -1234,7 +1234,7 @@ func _morder(p: Dictionary) -> void:
 	_toques_max = randi_range(2, 4)
 	# La CAÑA se cobra AQUI: su 'golpes_menos' no quita tirones (no hay), alarga la ventana en la
 	# que puedes clavarlo. Es donde de verdad se pierden los peces cuando empiezas.
-	var tm: Dictionary = Game.tool_mods(Game.cana())
+	var tm: Dictionary = Game.utiles.tool_mods(Game.utiles.cana())
 	_ventana = VENTANA_BASE + float(int(tm["golpes_menos"])) * VENTANA_POR_PUNTO
 
 
@@ -1310,7 +1310,7 @@ func _pelear() -> void:
 	# La lucha monta SU propia zona de toque (ver fishing.gd) y las dos empujarian la misma accion:
 	# con las dos puestas, levantar el dedo soltaba solo una y el sedal se quedaba tirando solo.
 	_quitar_tactil()
-	Game.start_pesca(self, _pez["data"], float(_pez["cm"]))
+	Game.recolectar.start_pesca(self, _pez["data"], float(_pez["cm"]))
 
 
 # Lo llama Game al terminar el minijuego. 'logrado' = has llenado la barra de tension.
@@ -1404,7 +1404,7 @@ func _volver_a_apuntar() -> void:
 	# unidad, asi que esto casi nunca llega a hacer nada: va para que la regla ("si te quedan mas,
 	# sigue puesto") este escrita aqui y no dependa de un detalle de gastar_cebo_al_cobrar.
 	if Game.cebo_activo == null and _ultimo_cebo != null:
-		Game.poner_cebo(_ultimo_cebo)   # el se niega solo si te quedan 0
+		Game.consumo.poner_cebo(_ultimo_cebo)   # el se niega solo si te quedan 0
 
 	# Se conserva el ANGULO (estas trabajando el mismo sitio del agua: re-apuntar a mano despues de
 	# cada pez seria el mismo peaje por otro camino) y se tira la FUERZA, que es la decision del tiro.
@@ -1529,10 +1529,10 @@ func _cobrar() -> void:
 	# EL ORDEN IMPORTA: primero se cobra y se paga el cebo, y la vuelta a la mira va LA ULTIMA. Al
 	# reves, el re-equipado de _volver_a_apuntar pondria un cebo que la linea siguiente se gasta.
 	if d != null:
-		Game.cobrar_pesca(d, cm)
+		Game.recolectar.cobrar_pesca(d, cm)
 		# EL CEBO SE PAGA AQUI Y SOLO AQUI: con la pieza ya en la mano. Ni al escaparse el pez ni al
 		# recoger el sedal, para que fallar el tiron no cueste dos veces.
-		var aviso: String = Game.gastar_cebo_al_cobrar()
+		var aviso: String = Game.consumo.gastar_cebo_al_cobrar()
 		if aviso != "":
 			_decir(aviso)
 	_volver_a_apuntar()

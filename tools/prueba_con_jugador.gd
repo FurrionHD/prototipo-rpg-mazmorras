@@ -91,7 +91,7 @@ func arrancar(nombre: String, ranura: int, destino: int = Game.PISO_ARENA) -> bo
 		print("[con jugador] %s: sala en el puerto %d, ranura %d, en el pueblo" % [nombre, puerto, slot])
 		return true
 	if destino == Game.PISO_ARENA:
-		Game.entrar_arena_de_pruebas()
+		Game.dev.entrar_arena_de_pruebas()
 	else:
 		Net.pisos.solicitar_entrar(destino)
 	if not await _hasta(func(): return Net._mi_lugar == "piso:%d" % destino \

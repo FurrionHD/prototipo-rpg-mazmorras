@@ -24,7 +24,7 @@ func _ready() -> void:
 func _correr() -> void:
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 	var mu := MunecoJugador.new()
 	add_child(mu)
 	mu.montar(Game.lider())

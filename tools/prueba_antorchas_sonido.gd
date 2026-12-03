@@ -29,7 +29,7 @@ func _empezar() -> void:
 	get_tree().current_scene = hueco
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 	Game.current_floor = 0
 	CicloDia.hora_forzada = _hora_de_noche()
 	get_tree().change_scene_to_file("res://scenes/levels/town.tscn")

@@ -4,7 +4,7 @@
 #  nueve, sub-tiers incluidos). Es un MaterialData mas -- vive en la bolsa y en el baul, tiene calidad y
 #  se apila --, con tres datos propios. La normal (la infinita) NO es esto: no existe como objeto.
 #
-#  Se fabrica en el CARPINTERO (lingote + tablon, ver Game.fabricar_municion) y se carga con la habilidad
+#  Se fabrica en el CARPINTERO (lingote + tablon, ver Game.materiales_taller.fabricar_municion) y se carga con la habilidad
 #  Cargar. Diseño entero en la memoria municion-flechas-diseno.
 # ============================================================
 extends MaterialData

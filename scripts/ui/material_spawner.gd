@@ -51,7 +51,7 @@ var _info_lbl: Label = null
 
 
 func _ready() -> void:
-	if not Game.es_arena():
+	if not Game.arena_mapa.es_arena():
 		queue_free()
 		return
 
@@ -166,7 +166,7 @@ func _materiales() -> Array:
 		# Por el MANIFIESTO de Game y no por DirAccess: en el .exe exportado DirAccess no enumera el
 		# .pck y esta lista salia VACIA, o sea que en la version compilada no habia materiales que
 		# colocar.
-		for ruta in Game.rutas_materiales():
+		for ruta in Game.plantillas_item.rutas_materiales():
 			var m: MaterialData = load(ruta) as MaterialData
 			if m != null and int(m.tipo) == tipo and m.exigencia > 0.0:
 				out.append(m)
@@ -233,9 +233,9 @@ func _refrescar() -> void:
 		stat = "agilidad"
 	elif nodo_tipo == _RECO.Tipo.PLANTA or nodo_tipo == _RECO.Tipo.HUERTO:
 		stat = "destreza"
-	var d: float = Game._exigencia_material(m) / (float(Game.stat_total(stat)) * Game.RECOLECCION_STAT_PESO + 30.0)
+	var d: float = Game.recolectar._exigencia_material(m) / (float(Game.excelia.stat_total(stat)) * Game.recolectar.RECOLECCION_STAT_PESO + 30.0)
 	_info_lbl.text = "  %s %d · dificultad %.2f\n  puestos: %d" % [
-		stat.substr(0, 3).to_upper(), Game.stat_total(stat), d, _puestos.size()]
+		stat.substr(0, 3).to_upper(), Game.excelia.stat_total(stat), d, _puestos.size()]
 
 
 func _material_elegido() -> MaterialData:

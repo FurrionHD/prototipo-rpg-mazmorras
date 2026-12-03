@@ -90,14 +90,14 @@ func _usar_objeto(cons: ConsumableData, objetivo: Combatant, cobrar: bool = true
 	# La POCION la pone quien la usa, no el anfitrion: las bolsas son por jugador y nunca se
 	# sincronizan, asi que se gasta AQUI y el anfitrion resuelve el efecto sin cobrar nada.
 	if _pantalla._espejo and cons != null:
-		if not Game.gastar_consumible(cons):
+		if not Game.consumo.gastar_consumible(cons):
 			return
 		_pantalla.espejo._responder_al_anfitrion({"tipo": "objeto", "ruta": cons.resource_path,
 			"aliado": _pantalla._aliados.find(objetivo)})
 		return
 	if _pantalla._state != _pantalla.State.WAITING_PLAYER or objetivo == null or not objetivo.is_alive():
 		return
-	if cobrar and not Game.gastar_consumible(cons):
+	if cobrar and not Game.consumo.gastar_consumible(cons):
 		return
 	# UN PLATO DE COCINA no cura: pone un buff largo. Sale antes que el reparto de la poción porque
 	# no tiene nada que repartir (turnos = 0), y va por apply_status como todo lo demas: es el que

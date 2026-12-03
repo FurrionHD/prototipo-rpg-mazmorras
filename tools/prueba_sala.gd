@@ -35,7 +35,7 @@ func _ready() -> void:
 	ok(r.get("ok", false), "mundo creado en el almacen local")
 	Mundos._escribir_entrada(clave, {"nombre": "prueba sala", "mio": true, "id_nube": clave,
 		"contrasena": "clave", "direccion": "", "fecha": "", "cab": ""})
-	Game.nueva_partida("Ana", {})
+	Game.partidas.nueva_partida("Ana", {})
 	var otro := JugadorData.new()
 	otro.id = OTRO
 	otro.nombre_visible = "Otro"

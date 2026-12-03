@@ -265,7 +265,7 @@ func _construir() -> void:
 
 func abrir() -> void:
 	# No abrir sobre un combate/extraccion ni con el panel DEBUG abierto.
-	if Game._active_layer != null or Game.debug_panel_open:
+	if Game._active_layer != null or Game.partidas.debug_panel_open:
 		return
 	# Se vende tambien desde el baul de casa: en multi se pide a la sala la primera vez (Net.hogar.necesito_baul).
 	if not await Net.hogar.necesito_baul():
@@ -358,7 +358,7 @@ func _rebuild_real() -> void:
 	for zona in ([_header, _content, _acciones] if _solo_seleccion else [_header, _lista, _content, _acciones]):
 		MenuScaffold.vaciar(zona)
 	# Pestañas que solo existen cuando tienen algo dentro: recompra y pack inicial.
-	var visible_tab := {TAB_RECOMPRAR: not Game.recompra.is_empty(), TAB_PACK: not Game.pack_inicial_reclamado}
+	var visible_tab := {TAB_RECOMPRAR: not Game.tienda.recompra.is_empty(), TAB_PACK: not Game.pack_inicial_reclamado}
 	if not bool(visible_tab.get(_tab, true)):
 		_tab = TAB_VENDER
 	for i in _tab_buttons.size():
@@ -702,16 +702,16 @@ func ficha_objeto(vb: VBoxContainer, m: Resource, cantidad: int = 0) -> void:
 
 
 func _ficha_equipo(vb: VBoxContainer, m: Resource) -> void:
-	var meta: Dictionary = Game.meta_de(m)
+	var meta: Dictionary = Game.desgaste.meta_de(m)
 	var tier: int = int(meta["tier"])
 	var rareza: int = int(meta["rareza"])
-	var dueno: PersonajeData = Game.quien_lleva(m)
-	MenuScaffold.titulo_item(vb, Game.item_display_name(m) + ("   [lo lleva %s]" % dueno.nombre if dueno != null else ""),
-		Game.color_rareza_de(m), Game.intensidad_rareza_de(m))
+	var dueno: PersonajeData = Game.mejora.quien_lleva(m)
+	MenuScaffold.titulo_item(vb, Game.escaparate.item_display_name(m) + ("   [lo lleva %s]" % dueno.nombre if dueno != null else ""),
+		Game.escaparate.color_rareza_de(m), Game.escaparate.intensidad_rareza_de(m))
 	if m is WeaponData:
 		var w := m as WeaponData
 		MenuScaffold.banner_item(vb, w, "", WEAPON_TIPO_LABELS[clampi(int(w.tipo), 0, WEAPON_TIPO_LABELS.size() - 1)])
-		for fila in MenuScaffold.filas_arma(w, tier, rareza, meta["mejoras"], null, Game.durabilidad_item(w)):
+		for fila in MenuScaffold.filas_arma(w, tier, rareza, meta["mejoras"], null, Game.desgaste.durabilidad_item(w)):
 			row(vb, fila[0], fila[1])
 	elif m is ShieldData:
 		MenuScaffold.banner_item(vb, m, "", "Escudo")
@@ -720,7 +720,7 @@ func _ficha_equipo(vb: VBoxContainer, m: Resource) -> void:
 	elif m is WandData:
 		var wd := m as WandData
 		MenuScaffold.banner_item(vb, wd, "", "Varita")
-		var mg: Dictionary = Upgrades.magic_mods(wd.magic_amp, Game.tier_mult(tier), rareza, meta["mejoras"])
+		var mg: Dictionary = Upgrades.magic_mods(wd.magic_amp, Game.desgaste.tier_mult(tier), rareza, meta["mejoras"])
 		row(vb, "Amplificación mágica", "×%s" % StatusEffects.num(float(mg["magic_amp"])))
 		row(vb, "Velocidad de recitado", "×%s" % StatusEffects.num(wd.cast_vel_mult + float(mg["cast_vel_add"])))
 		for fila in MenuScaffold.filas_critico_magico(mg, wd.crit_bonus):
@@ -728,12 +728,12 @@ func _ficha_equipo(vb: VBoxContainer, m: Resource) -> void:
 	elif m is ArmorData:
 		var a := m as ArmorData
 		MenuScaffold.banner_item(vb, a, "", ARMOR_SLOT_LABELS[clampi(int(a.slot), 0, 4)])
-		for fila in MenuScaffold.filas_armadura(a, tier, rareza, meta["mejoras"], Game.durabilidad_item(a)):
+		for fila in MenuScaffold.filas_armadura(a, tier, rareza, meta["mejoras"], Game.desgaste.durabilidad_item(a)):
 			row(vb, fila[0], fila[1])
 	elif m is BackpackData:
 		MenuScaffold.banner_item(vb, m, "", "Mochila del equipo")
-		row(vb, "Capacidad", "+%.0f de carga" % Game.capacidad_mochila(m as BackpackData))
-		row(vb, "Carga ahora", "%d" % roundi(Game.capacidad_carga()))
+		row(vb, "Capacidad", "+%.0f de carga" % Game.ficha.capacidad_mochila(m as BackpackData))
+		row(vb, "Carga ahora", "%d" % roundi(Game.ficha.capacidad_carga()))
 	elif m is ToolData:
 		var t := m as ToolData
 		MenuScaffold.banner_item(vb, t, "", t.tipo_texto())
@@ -741,7 +741,7 @@ func _ficha_equipo(vb: VBoxContainer, m: Resource) -> void:
 			row(vb, fila[0], fila[1])
 	# La durabilidad solo dice algo de una pieza USADA; en el mostrador todo sale nuevo.
 	if not _es_vitrina(m):
-		row(vb, "Durabilidad", Game.durabilidad_txt_item(m), Game.durabilidad_color(m))
+		row(vb, "Durabilidad", Game.desgaste.durabilidad_txt_item(m), Game.desgaste.durabilidad_color(m))
 		MenuScaffold.bloque_runas(vb, m)   # lo que vendes con sus runas (en el mostrador todo sale limpio)
 	var desc: Variant = m.get("descripcion")
 	if desc != null and str(desc) != "":
@@ -857,7 +857,7 @@ func fila_accion(maximo: int, precio: int, verbo: String, al_hacer: Callable,
 # ============================================================
 #  LA VITRINA: copias de escaparate del catalogo
 #  Los .tres del catalogo son COMPARTIDOS y no tienen tier: la celda y la ficha los leen por
-#  Game.meta_de, que les crearia una meta T1 (en el mostrador T2 la muesca diria "T1") y ensuciaria
+#  Game.desgaste.meta_de, que les crearia una meta T1 (en el mostrador T2 la muesca diria "T1") y ensuciaria
 #  item_meta con recursos que no son de nadie. Se enseña una COPIA con su meta (Game.crear_item sin
 #  registrar), la misma forma que tendra lo que te llevas. Las metas se borran al cerrar la tienda.
 # ============================================================
@@ -886,24 +886,24 @@ func vaciar_vitrina() -> void:
 # ============================================================
 
 func _build_recomprar() -> void:
-	contador("%d / %d" % [Game.recompra.size(), Game.RECOMPRA_MAX])
+	contador("%d / %d" % [Game.tienda.recompra.size(), Game.tienda.RECOMPRA_MAX])
 	stacks = []
-	for i in Game.recompra.size():
-		stacks.append({"modelo": Game.recompra[i]["item"], "idx": i, "precio": int(Game.recompra[i]["precio"])})
+	for i in Game.tienda.recompra.size():
+		stacks.append({"modelo": Game.tienda.recompra[i]["item"], "idx": i, "precio": int(Game.tienda.recompra[i]["precio"])})
 	var piezas: Array = []
 	for s in stacks:
-		piezas.append(pieza(s["modelo"], "%d" % int(s["precio"]), Game.item_display_name(s["modelo"])))
+		piezas.append(pieza(s["modelo"], "%d" % int(s["precio"]), Game.escaparate.item_display_name(s["modelo"])))
 	grid_detail(piezas, _preview_recompra)
 
 
 func _preview_recompra(vb: VBoxContainer) -> void:
 	var s: Dictionary = stacks[sel]
 	var precio: int = int(s["precio"])
-	var llego: bool = Game.puede_pagar(precio)
+	var llego: bool = Game.tienda.puede_pagar(precio)
 	ficha_objeto(vb, s["modelo"])
 	vb.add_child(HSeparator.new())
 	row(vb, "Precio", "%d monedas" % precio, AMBAR)
-	note(vb, "Vuelve tal y como estaba, con su tier y sus mejoras, por lo mismo que te pagó el tendero. Solo guarda las últimas %d piezas: las más viejas se pierden." % Game.RECOMPRA_MAX)
+	note(vb, "Vuelve tal y como estaba, con su tier y sus mejoras, por lo mismo que te pagó el tendero. Solo guarda las últimas %d piezas: las más viejas se pierden." % Game.tienda.RECOMPRA_MAX)
 	if not llego:
 		note(vb, "No te llega.")
 	var botones := HBoxContainer.new()
@@ -914,8 +914,8 @@ func _preview_recompra(vb: VBoxContainer) -> void:
 
 func _on_recomprar() -> void:
 	var s: Dictionary = stacks[sel]
-	var nombre: String = Game.item_display_name(s["modelo"])
-	if Game.recomprar(int(s["idx"])):
+	var nombre: String = Game.escaparate.item_display_name(s["modelo"])
+	if Game.tienda.recomprar(int(s["idx"])):
 		decir("Recompras %s por %d monedas." % [nombre, int(s["precio"])])
 	else:
 		decir("No te llega para recomprar %s." % nombre, false)

@@ -33,7 +33,7 @@ var _letrero_visto: String = ""
 
 func setup(jugador: Node2D) -> void:
 	_jugador = jugador
-	_spell = Game.conjuro_cargado()
+	_spell = Game.conjuros.conjuro_cargado()
 	if _spell != null:
 		_ab = CombatTactico.crear_huella_apunte(_spell)
 
@@ -63,13 +63,13 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if Game.conjuro_cargado() == null or Game.conjuro_cargado() != _spell or Game.combate_activo():
+	if Game.conjuros.conjuro_cargado() == null or Game.conjuros.conjuro_cargado() != _spell or Game.en_pelea.combate_activo():
 		_cerrar()
 		return
 	if _esperando_t > 0.0:
 		_esperando_t -= delta
 		if _esperando_t <= 0.0:
-			Game.sitio_de_conjuro(null)
+			Game.conjuros.sitio_de_conjuro(null)
 	if _apuntando:
 		mover_area(get_global_mouse_position())
 	_actualizar_letrero()
@@ -123,9 +123,9 @@ func elegir_sitio(punto: Vector2) -> bool:
 	if _pillado == null or not _pillado.has_method("atacado_por_jugador"):
 		_toast("No hay nadie ahí: %s sigue cargado." % _spell.nombre)
 		return false
-	Game.sitio_de_conjuro(punto)
+	Game.conjuros.sitio_de_conjuro(punto)
 	if not bool(_pillado.atacado_por_jugador(0.0)):
-		Game.sitio_de_conjuro(null)
+		Game.conjuros.sitio_de_conjuro(null)
 		_toast("No puedes entrar en esa pelea ahora mismo.")
 		return false
 	if _jugador.has_method("_arrancar_golpe"):

@@ -258,7 +258,7 @@ func _toggle() -> void:
 		# otro menu antes lo tapaba la pausa del arbol ("con el menu de personaje abierto esto ni
 		# corre"), pero en MULTI nada pausa: la bolsa se abria encima de la tienda. hay_modal() cubre
 		# la pila entera.
-		if Game._active_layer != null or Game.debug_panel_open or Game.hay_modal():
+		if Game._active_layer != null or Game.partidas.debug_panel_open or Game.hay_modal():
 			return
 		_set_open(true)
 	else:
@@ -305,10 +305,10 @@ func _rebuild() -> void:
 		return
 	_construir()
 	_reconstruyendo = true
-	# El baul se cuenta UNA vez por repintado (ver Game.abrir_recuento_hogar).
-	Game.abrir_recuento_hogar()
+	# El baul se cuenta UNA vez por repintado (ver Game.mejora.abrir_recuento_hogar).
+	Game.mejora.abrir_recuento_hogar()
 	_rebuild_real()
-	Game.cerrar_recuento_hogar()
+	Game.mejora.cerrar_recuento_hogar()
 	_reconstruyendo = false
 
 
@@ -374,14 +374,14 @@ func _title(vb: VBoxContainer, txt: String, color: Color = AMBAR) -> Label:
 # DESPUES del padre, asi que caen por encima del texto. Y al ser hijos heredan su colocacion, que es
 # lo unico que hace que sigan al nombre cuando el contenedor lo mueve.
 #
-# Aqui NO va una fila "Tier / rareza": Game.item_display_name YA termina en "· T1 Obra maestra", asi
+# Aqui NO va una fila "Tier / rareza": Game.escaparate.item_display_name YA termina en "· T1 Obra maestra", asi
 # que esa fila repetia el titulo palabra por palabra.
 #
 # Las particulas van en la ficha (= UN objeto protagonista) y NO en la cuadricula de la izquierda:
 # alli hay 20-40 botones a la vez y serian ruido y coste por nada.
 func _titulo_rareza(vb: VBoxContainer, item: Resource, sufijo: String = "") -> void:
-	MenuScaffold.titulo_item(vb, Game.item_display_name(item) + sufijo,
-		Game.color_rareza_de(item), Game.intensidad_rareza_de(item))
+	MenuScaffold.titulo_item(vb, Game.escaparate.item_display_name(item) + sufijo,
+		Game.escaparate.color_rareza_de(item), Game.escaparate.intensidad_rareza_de(item))
 
 
 # EL BANNER de la ficha: el objeto en grande justo debajo de su nombre. Va SIEMPRE, en las ocho
@@ -561,10 +561,10 @@ func _pick(i: int) -> void:
 	# real: 702 montones de 18.000 materiales, 23 ms por clic).
 	if not _reconstruyendo and _preview_pintado.is_valid() and _tab_pintado == _tab and i >= 0 			and i < _stacks.size() and MenuScaffold.marcar_en_rejilla(_lista, i):
 		_reconstruyendo = true
-		Game.abrir_recuento_hogar()
+		Game.mejora.abrir_recuento_hogar()
 		MenuScaffold.vaciar(_content)
 		_preview_pintado.call(_content)
-		Game.cerrar_recuento_hogar()
+		Game.mejora.cerrar_recuento_hogar()
 		_reconstruyendo = false
 		return
 	_solo_seleccion = true
@@ -611,8 +611,8 @@ func _build_bolsa() -> void:
 	# siempre a la vista en vez de comerse una linea de la pantalla.
 	# Sin la palabra "SOBRECARGADO": los propios numeros ya lo dicen (el de la izquierda pasa al de
 	# la derecha) y ademas se pinta en rojo. La palabra doblaba el ancho del contador.
-	_contador("Peso  %d / %d" % [roundi(Game.peso_actual()), roundi(Game.capacidad_carga())],
-		Game.esta_sobrecargado())
+	_contador("Peso  %d / %d" % [roundi(Game.ficha.peso_actual()), roundi(Game.ficha.capacidad_carga())],
+		Game.ficha.esta_sobrecargado())
 
 	var items: Array = Game.cristales.montones() + Game.bolsa.montones()
 	_stacks = _aplicar(_agrupar(items))
@@ -659,7 +659,7 @@ func _on_soltar() -> void:
 
 func _confirmar_soltar(cant: int) -> void:
 	if _pending_modelo != null:
-		Game.soltar_item(_pending_modelo, cant)
+		Game.al_suelo.soltar_item(_pending_modelo, cant)
 		_pending_modelo = null
 	_rebuild()
 
@@ -700,7 +700,7 @@ func _on_sub_equipo(i: int) -> void:
 
 
 func _build_mochila() -> void:
-	_contador("Peso  %d / %d" % [roundi(Game.peso_actual()), roundi(Game.capacidad_carga())])
+	_contador("Peso  %d / %d" % [roundi(Game.ficha.peso_actual()), roundi(Game.ficha.capacidad_carga())])
 
 	_stacks = []
 	for mo in Game.owned_mochilas:
@@ -708,7 +708,7 @@ func _build_mochila() -> void:
 	var piezas: Array = []
 	for s in _stacks:
 		var mo: BackpackData = s["modelo"]
-		piezas.append(_pieza(mo, "", Game.item_display_name(mo),
+		piezas.append(_pieza(mo, "", Game.escaparate.item_display_name(mo),
 			"PUESTA" if mo == Game.mochila_equipo else ""))
 	_grid_detail(piezas, _preview_mochila)
 
@@ -719,23 +719,23 @@ func _build_mochila() -> void:
 func _preview_mochila(vb: VBoxContainer) -> void:
 	var m: BackpackData = _stacks[_sel]["modelo"]
 	var puesta: bool = m == Game.mochila_equipo
-	var meta: Dictionary = Game.meta_de(m)
+	var meta: Dictionary = Game.desgaste.meta_de(m)
 	_titulo_rareza(vb, m, "   [puesta]" if puesta else "")
 	_banner(vb, m, 0, "Mochila del equipo")
-	_row(vb, "Capacidad", "+%.0f de carga" % Game.capacidad_mochila(m))
+	_row(vb, "Capacidad", "+%.0f de carga" % Game.ficha.capacidad_mochila(m))
 	_row(vb, "Carga máxima con esta", "%.0f  (ahora: %.0f)" % [
-		Game.capacidad_con_mochila(m), Game.capacidad_carga()])
+		Game.ficha.capacidad_con_mochila(m), Game.ficha.capacidad_carga()])
 	if m.descripcion != "":
 		_note(vb, m.descripcion)
 
 	vb.add_child(HSeparator.new())
 	MenuScaffold.pastilla(vb, "Quitar" if puesta else "Equipar", func():
-		Game.equipar_mochila(null if puesta else m)
+		Game.ficha.equipar_mochila(null if puesta else m)
 		_rebuild(), not puesta, Game.en_pueblo())
 	if not Game.en_pueblo():
 		_note(vb, "El equipo solo se puede cambiar en el pueblo.")
 	if puesta:
-		_note(vb, "Al quitarla os quedáis con el zurrón de serie (%d de carga)." % roundi(Game.base_capacity))
+		_note(vb, "Al quitarla os quedáis con el zurrón de serie (%d de carga)." % roundi(Game.ficha.base_capacity))
 
 
 # --- HERRAMIENTAS: pico, hoz, hacha y caña. Del grupo, como la mochila. ---
@@ -744,7 +744,7 @@ func _build_herramientas() -> void:
 	# puestas con su etiqueta de esquina, que es el mismo dato en el sitio donde se actua sobre el.
 	# La CAÑA es la unica que puede faltar del todo (sin caña forjada no se pesca, no hay una de
 	# serie a la que volver), asi que ESO si se avisa, porque no se deduce mirando la rejilla.
-	if Game.herramienta_de_tipo(int(ToolData.Tipo.CANA)) == null:
+	if Game.utiles.herramienta_de_tipo(int(ToolData.Tipo.CANA)) == null:
 		_contador("Sin caña", true)
 
 	_stacks = []
@@ -761,8 +761,8 @@ func _build_herramientas() -> void:
 	var piezas: Array = []
 	for s in _stacks:
 		var t: ToolData = s["modelo"]
-		piezas.append(_pieza(t, t.tipo_texto(), Game.item_display_name(t),
-			"PUESTA" if Game.herramienta_equipada(t) else ""))
+		piezas.append(_pieza(t, t.tipo_texto(), Game.escaparate.item_display_name(t),
+			"PUESTA" if Game.utiles.herramienta_equipada(t) else ""))
 	_grid_detail(piezas, _preview_herramienta)
 
 
@@ -774,7 +774,7 @@ func _build_farolillo() -> void:
 	if Game.equipped_lampara == null:
 		_contador("Sin farolillo", true)
 	else:
-		var luz: float = Game.luz_total_restante()
+		var luz: float = Game.utiles.luz_total_restante()
 		_contador("Luz  %s" % _mmss(luz), luz <= 0.0)
 
 	# EL CARBON, EN LA REJILLA junto a los farolillos y no en una linea de texto del cabecero. Dos
@@ -799,8 +799,8 @@ func _build_farolillo() -> void:
 	for s in _stacks:
 		var modelo: Resource = s["modelo"]
 		if modelo is ToolData:
-			piezas.append(_pieza(modelo, "", Game.item_display_name(modelo),
-				"PUESTO" if Game.herramienta_equipada(modelo) else ""))
+			piezas.append(_pieza(modelo, "", Game.escaparate.item_display_name(modelo),
+				"PUESTO" if Game.utiles.herramienta_equipada(modelo) else ""))
 		else:
 			# El CARBON lleva en la banda lo que dura UNO, que es el numero con el que se comparan
 			# entre si; la cantidad se va al tooltip. Al reves (la cantidad en la banda) la rejilla
@@ -850,7 +850,7 @@ func _preview_carbon(vb: VBoxContainer) -> void:
 
 func _preview_herramienta(vb: VBoxContainer) -> void:
 	var t: ToolData = _stacks[_sel]["modelo"]
-	var puesta: bool = Game.herramienta_equipada(t)
+	var puesta: bool = Game.utiles.herramienta_equipada(t)
 	_titulo_rareza(vb, t, "   [puesta]" if puesta else "")
 	_banner(vb, t, 0, t.tipo_texto())
 	# Las filas salen de MenuScaffold, que las deriva de la MISMA math que usa el minijuego: lo que
@@ -863,9 +863,9 @@ func _preview_herramienta(vb: VBoxContainer) -> void:
 	vb.add_child(HSeparator.new())
 	MenuScaffold.pastilla(vb, "Quitar" if puesta else "Equipar", func():
 		if puesta:
-			Game.desequipar_herramienta(int(t.tipo))
+			Game.utiles.desequipar_herramienta(int(t.tipo))
 		else:
-			Game.equipar_herramienta(t)
+			Game.utiles.equipar_herramienta(t)
 		_rebuild(), not puesta, Game.en_pueblo())
 	if not Game.en_pueblo():
 		_note(vb, "El equipo solo se puede cambiar en el pueblo.")
@@ -937,8 +937,8 @@ func _preview_consumible(vb: VBoxContainer) -> void:
 		# Lo que el lider SABE y lo que lleva PUESTO, que ya no son lo mismo: aprender no tiene tope
 		# y el %d/%d es solo de las manos.
 		_row(vb, "Hechizos", "%d sabidos  ·  lleva %d / %d" % [
-			Game.hechizos_sabidos(Game.lider()).size(),
-			Game.hechizos_equipados(Game.lider()).size(), Game.MAX_HECHIZOS])
+			Game.saber.hechizos_sabidos(Game.lider()).size(),
+			Game.saber.hechizos_equipados(Game.lider()).size(), Game.saber.MAX_HECHIZOS])
 	elif cons.es_plato() or cons.es_brebaje_de_estado():
 		# La ficha del plato ya trae QUE hace y CUANTO dura, todo derivado de sus efectos: aqui no se
 		# escribe ni un numero (ver ConsumableData.resumen_plato). El ANTIDOTO tambien (06/11: salia por la rama de
@@ -1005,7 +1005,7 @@ func _preview_consumible(vb: VBoxContainer) -> void:
 
 
 func _on_usar(cons: ConsumableData, pj: PersonajeData = null) -> void:
-	Game.usar_consumible(cons, pj)   # poción -> se la bebe 'pj'; grimorio -> se estudia
+	Game.consumo.usar_consumible(cons, pj)   # poción -> se la bebe 'pj'; grimorio -> se estudia
 	_rebuild()
 
 
@@ -1124,7 +1124,7 @@ func _build_armas() -> void:
 		var w: Resource = s["modelo"]
 		# La marca de esquina es QUIEN LA LLEVA, no un "[equipada]" a secas: con grupo, la misma
 		# espada puede estar puesta en cualquiera de los tuyos (ver _marca_dueno).
-		var dueno: PersonajeData = Game.quien_lleva(w)
+		var dueno: PersonajeData = Game.mejora.quien_lleva(w)
 		# La banda va VACIA: el +N que llevaba se pinta ahora en su esquina, con el color de su nivel
 		# (ver CeldaObjeto), que es donde se lee sin tener que buscarlo.
 		piezas.append(_pieza(w, "", _nombre_equipo(w).replace("\n", " "),
@@ -1134,11 +1134,11 @@ func _build_armas() -> void:
 
 func _nombre_equipo(item: Resource) -> String:
 	if item is WeaponData:
-		return (item as WeaponData).nombre + Game.item_plus(item)
+		return (item as WeaponData).nombre + Game.escaparate.item_plus(item)
 	if item is ShieldData:
-		return (item as ShieldData).nombre + Game.item_plus(item) + "\n(escudo)"
+		return (item as ShieldData).nombre + Game.escaparate.item_plus(item) + "\n(escudo)"
 	if item is WandData:
-		return (item as WandData).nombre + Game.item_plus(item) + "\n(varita)"
+		return (item as WandData).nombre + Game.escaparate.item_plus(item) + "\n(varita)"
 	return "?"
 
 
@@ -1146,7 +1146,7 @@ func _nombre_equipo(item: Resource) -> String:
 # espada puede estar puesta en cualquiera de los tuyos, y mirando solo al lider (que es lo que se
 # hacia) la de un compañero salia como si estuviera en el baul, suelta.
 func _marca_dueno(item: Resource) -> String:
-	var dueno: PersonajeData = Game.quien_lleva(item)
+	var dueno: PersonajeData = Game.mejora.quien_lleva(item)
 	return "" if dueno == null else "   [la lleva %s]" % dueno.nombre
 
 
@@ -1160,14 +1160,14 @@ func _preview_arma(vb: VBoxContainer) -> void:
 		# Ficha COMPARTIDA (MenuScaffold.filas_arma): las mismas stats resueltas que ve la tienda
 		# y el menu de personaje, con el tier/rareza/mejoras REALES de esta pieza (antes se
 		# enseñaban los valores base a secas, ignorando las mejoras y sin la evasion).
-		var meta: Dictionary = Game.meta_de(w)
+		var meta: Dictionary = Game.desgaste.meta_de(w)
 		# La DURABILIDAD de ESTA arma entra en la cuenta: aqui se mira una pieza concreta del baul,
 		# no un modelo de catalogo, y decir "20 de ataque" con la fila de abajo marcando un 60% de
 		# desgaste es contar dos cosas que no casan (el combate ya le aplica el ×0.90).
 		for fila in MenuScaffold.filas_arma(w, int(meta["tier"]), int(meta["rareza"]),
-				meta["mejoras"], null, Game.durabilidad_item(w)):
+				meta["mejoras"], null, Game.desgaste.durabilidad_item(w)):
 			_row(vb, fila[0], fila[1])
-		_row(vb, "Durabilidad", Game.durabilidad_txt_item(w), Game.durabilidad_color(w))
+		_row(vb, "Durabilidad", Game.desgaste.durabilidad_txt_item(w), Game.desgaste.durabilidad_color(w))
 		MenuScaffold.bloque_runas(vb, w)   # set (con sus piezas) y sub-stats de las runas
 	elif item is ShieldData:
 		var s := item as ShieldData
@@ -1175,10 +1175,10 @@ func _preview_arma(vb: VBoxContainer) -> void:
 		_banner(vb, s, 0, "Escudo")
 		# Ficha COMPARTIDA, igual que el arma de arriba: antes se pintaba el .tres crudo y un T3
 		# pristino enseñaba (y rendia) exactamente lo mismo que uno comun.
-		var meta_s: Dictionary = Game.meta_de(s)
+		var meta_s: Dictionary = Game.desgaste.meta_de(s)
 		for fila in MenuScaffold.filas_escudo(s, int(meta_s["tier"]), int(meta_s["rareza"]), meta_s["mejoras"]):
 			_row(vb, fila[0], fila[1])
-		_row(vb, "Durabilidad", Game.durabilidad_txt_item(s), Game.durabilidad_color(s))
+		_row(vb, "Durabilidad", Game.desgaste.durabilidad_txt_item(s), Game.desgaste.durabilidad_color(s))
 		MenuScaffold.bloque_runas(vb, s)
 	elif item is WandData:
 		var wd := item as WandData
@@ -1187,8 +1187,8 @@ func _preview_arma(vb: VBoxContainer) -> void:
 		# Por su math (Upgrades.magic_mods) con el tier/rareza/mejoras REALES de esta varita, como
 		# el baston y el resto de equipo: antes se pintaba el .tres crudo (una varita T3 pristina
 		# amplificaba y regeneraba lo mismo que una comun).
-		var meta_w: Dictionary = Game.meta_de(wd)
-		var mg: Dictionary = Upgrades.magic_mods(wd.magic_amp, Game.tier_mult(int(meta_w["tier"])),
+		var meta_w: Dictionary = Game.desgaste.meta_de(wd)
+		var mg: Dictionary = Upgrades.magic_mods(wd.magic_amp, Game.desgaste.tier_mult(int(meta_w["tier"])),
 			int(meta_w["rareza"]), meta_w["mejoras"])
 		_row(vb, "Amplificación mágica", "×%.2f" % float(mg["magic_amp"]))
 		_row(vb, "Regeneración de maná", "%.2f/turno" % (wd.mp_regen_turno * float(mg["regen_mult"])))
@@ -1197,7 +1197,7 @@ func _preview_arma(vb: VBoxContainer) -> void:
 			_row(vb, "Coste de maná", "-%.0f%%" % (float(mg["mana_reduccion"]) * 100.0))
 		for fila in MenuScaffold.filas_critico_magico(mg, wd.crit_bonus):
 			_row(vb, fila[0], fila[1])
-		_row(vb, "Durabilidad", Game.durabilidad_txt_item(wd), Game.durabilidad_color(wd))
+		_row(vb, "Durabilidad", Game.desgaste.durabilidad_txt_item(wd), Game.desgaste.durabilidad_color(wd))
 		MenuScaffold.bloque_runas(vb, wd)
 
 
@@ -1221,9 +1221,9 @@ func _build_armaduras() -> void:
 	var piezas: Array = []
 	for s in _stacks:
 		var a: ArmorData = s["modelo"]
-		var dueno_a: PersonajeData = Game.quien_lleva(a)
+		var dueno_a: PersonajeData = Game.mejora.quien_lleva(a)
 		piezas.append(_pieza(a, ARMOR_SLOT_LABELS[clampi(int(a.slot), 0, 4)],
-			"%s%s" % [a.nombre, Game.item_plus(a)],
+			"%s%s" % [a.nombre, Game.escaparate.item_plus(a)],
 			"" if dueno_a == null else dueno_a.nombre))
 	_grid_detail(piezas, _preview_armadura)
 
@@ -1237,7 +1237,7 @@ func _preview_armadura(vb: VBoxContainer) -> void:
 	_row(vb, "Defensa base", "%.2f" % (a.defensa_base * a.motion_def))
 	_row(vb, "Reducción de daño", "%.0f%%" % (a.reduccion * 100.0))
 	_row(vb, "Velocidad", "×%.2f" % a.velocidad_mult)
-	_row(vb, "Durabilidad", Game.durabilidad_txt_item(a), Game.durabilidad_color(a))
+	_row(vb, "Durabilidad", Game.desgaste.durabilidad_txt_item(a), Game.desgaste.durabilidad_color(a))
 	MenuScaffold.bloque_runas(vb, a)
 
 
@@ -1442,11 +1442,11 @@ func _valor_orden(s: Dictionary, campo: String) -> float:
 			# nucleos de gargola se iban al final como si fueran T5.
 			return float(IconoItem.tier_de(m))
 		"rareza":
-			return float(Game.meta_de(m)["rareza"])
+			return float(Game.desgaste.meta_de(m)["rareza"])
 		"mejoras":
-			return float(Upgrades.total_mejoras(Game.meta_de(m)["mejoras"]))
+			return float(Upgrades.total_mejoras(Game.desgaste.meta_de(m)["mejoras"]))
 		"durabilidad":
-			return Game.durabilidad_item(m)
+			return Game.desgaste.durabilidad_item(m)
 		"ataque":
 			return (m as WeaponData).ataque_base * (m as WeaponData).motion_value if m is WeaponData else 0.0
 		"velocidad":
@@ -1478,7 +1478,7 @@ func _nombre_orden(s: Dictionary) -> String:
 		return _nombre_item(m).replace("\n", " ")
 	if m is ConsumableData:
 		return (m as ConsumableData).nombre
-	return Game.item_display_name(m)
+	return Game.escaparate.item_display_name(m)
 
 
 # PREDETERMINADO: el orden en el que lo conseguiste, CON LOS ESTADOS DE UN MISMO MATERIAL JUNTOS Y DE
@@ -1673,7 +1673,7 @@ func _valor_filtro(s: Dictionary, clave: String) -> int:
 			var d: MaterialData = (m as MaterialItem).data if m is MaterialItem else null
 			return int(d.tipo) if d != null else -9999
 		"rareza":
-			return int(Game.meta_de(m)["rareza"])
+			return int(Game.desgaste.meta_de(m)["rareza"])
 		"tier":
 			# Igual que el orden: por la fuente unica, no por la meta del equipo. Asi el filtro "T2"
 			# se queda con lo que la celda pinta como T2, materiales incluidos.
@@ -1683,9 +1683,9 @@ func _valor_filtro(s: Dictionary, clave: String) -> int:
 		"estado":
 			# ROTA O CASI manda sobre las otras dos: si te queda un 15% de durabilidad, lo que
 			# quieres saber es eso y no si la lleva puesta alguien.
-			if Game.durabilidad_item(m) <= UMBRAL_ROTA:
+			if Game.desgaste.durabilidad_item(m) <= UMBRAL_ROTA:
 				return 2
-			return 0 if Game.quien_lleva(m) != null else 1
+			return 0 if Game.mejora.quien_lleva(m) != null else 1
 		"clase_consumible":
 			var c := m as ConsumableData
 			if c == null:
@@ -1704,7 +1704,7 @@ func _valor_filtro(s: Dictionary, clave: String) -> int:
 	return -9999
 
 # Por debajo de esto una pieza se considera "rota o casi". Es el mismo escalon en el que
-# Game.durabilidad_color ya la pinta en rojo, para que el filtro y el color digan lo mismo.
+# Game.desgaste.durabilidad_color ya la pinta en rojo, para que el filtro y el color digan lo mismo.
 const UMBRAL_ROTA := 0.25
 
 
@@ -1924,10 +1924,10 @@ func _candidatos_uso(c: ConsumableData) -> Array[PersonajeData]:
 # boton directo del grupo de uno, y si cada uno lo dedujera por su cuenta acabarian discrepando.
 func _motivo_bloqueo(c: ConsumableData, pj: PersonajeData) -> String:
 	if c.es_grimorio():
-		if Game.hechizos_sabidos(pj).has(c.spell):
+		if Game.saber.hechizos_sabidos(pj).has(c.spell):
 			return "%s ya se sabe este hechizo." % pj.nombre
 		# El tope YA NO BLOQUEA aprender: aprender no tiene limite, lo tiene lo que se lleva puesto
-		# (ver Game.aprender_de_grimorio). Con la cabeza llena se aprende igual y se coloca luego
+		# (ver Game.consumo.aprender_de_grimorio). Con la cabeza llena se aprende igual y se coloca luego
 		# desde la ficha del personaje.
 		return ""
 	if c.es_plato():
@@ -1962,9 +1962,9 @@ func _aviso_uso(c: ConsumableData, pj: PersonajeData) -> String:
 	# solo. Es un AVISO y no un bloqueo, y hay que darlo: si no, el libro se gasta y el hechizo no
 	# aparece en las manos, que parece que se ha perdido.
 	if c.es_grimorio():
-		if Game.hechizos_llenos(pj):
+		if Game.saber.hechizos_llenos(pj):
 			return "%s ya lleva %d magias puestas: la aprenderá, pero tendrá que colocarla en su ficha." % [
-				pj.nombre, Game.MAX_HECHIZOS]
+				pj.nombre, Game.saber.MAX_HECHIZOS]
 		return ""
 	# TOMO DE SABIDURIA repetido: releerlo SI merece la pena (vuelve a dar excelia), pero gasta el
 	# ejemplar. Hay que decirlo antes, no despues: el que colecciona da por hecho que un repetido no
@@ -1975,7 +1975,7 @@ func _aviso_uso(c: ConsumableData, pj: PersonajeData) -> String:
 		return ""
 	if not c.es_plato():
 		return ""
-	var puesto: String = Game.plato_puesto(pj)
+	var puesto: String = Game.consumo.plato_puesto(pj)
 	return "" if puesto == "" else "%s lleva %s: se le quitará." % [pj.nombre, puesto]
 
 

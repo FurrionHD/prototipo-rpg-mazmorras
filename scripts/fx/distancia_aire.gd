@@ -59,13 +59,13 @@ const PLUMA_RANCIA := Color(0.52, 0.48, 0.40)
 const PLUMA_RANCIA_OSC := Color(0.36, 0.33, 0.28)
 
 # DE QUE ES LA PUNTA viaja dentro de la SEMILLA del golpe (bits 26-29), que si viaja por red con cada disparo:
-# 0 = madera (la normal), 1..9 = el metal en el orden de Game._MUNICION. Asi todas las pantallas pintan la misma.
+# 0 = madera (la normal), 1..9 = el metal en el orden de Game.materiales_taller._MUNICION. Asi todas las pantallas pintan la misma.
 const BITS_PUNTA := 26
 
 static func semilla_con_punta(semilla: int, md: MunicionData) -> int:
 	var idx: int = 0
 	if md != null:
-		var lista: Array = Game.municiones()
+		var lista: Array = Game.materiales_taller.municiones()
 		var pos: int = lista.find(md)
 		idx = (pos % 9) + 1 if pos >= 0 else 0
 	return (semilla & ((1 << BITS_PUNTA) - 1)) | (idx << BITS_PUNTA) | 1
@@ -77,7 +77,7 @@ static func punta_de_semilla(semilla: int) -> int:
 static func color_punta(idx: int) -> Color:
 	if idx <= 0:
 		return PUNTA_RANCIA
-	var lista: Array = Game.municiones()
+	var lista: Array = Game.materiales_taller.municiones()
 	return (lista[idx - 1] as MaterialData).color if idx - 1 < lista.size() else ACERO
 const Z_ENCIMA := Game.Z_ENCIMA_PERSONAJES + 80
 

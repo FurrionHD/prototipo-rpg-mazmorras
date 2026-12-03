@@ -2,7 +2,7 @@
 #  tool_data.gd
 #  HERRAMIENTA de recoleccion: el PICO (minerales), la HOZ (plantas) y el HACHA (madera).
 #  Un .tres por TIPO: son PLANTILLAS, no piezas. La pieza de verdad la hace el herrero
-#  (Game.fabricar_herramienta -> crear_item), y su identidad —tier, rareza y BANDA del metal—
+#  (Game.forja.fabricar_herramienta -> crear_item), y su identidad —tier, rareza y BANDA del metal—
 #  vive en item_meta, igual que en las armas y la mochila.
 #
 #  NO son armas: no ocupan mano, no pesan y no entran en el loadout de combate. Viven en
@@ -44,7 +44,7 @@ class_name ToolData
 #  El CUCHILLO de desollar es la sexta: la de la EXTRACCION del cristal de los cadaveres. Tampoco
 #  quita pulsaciones (el jefe lo vio demasiado roto para esto): lo suyo es ENSANCHAR la zona sin
 #  frenar el marcador, PERDONAR fallos en las rarezas altas y mejorar el botin del cuerpo. Ver
-#  Upgrades.CUCHILLO_PERDONA / cuchillo_drop_mult y Game.start_extraction.
+#  Upgrades.CUCHILLO_PERDONA / cuchillo_drop_mult y Game.recolectar.start_extraction.
 enum Tipo { PICO, HOZ, HACHA, CANA, LAMPARA, CUCHILLO }
 
 @export var tipo: Tipo = Tipo.PICO

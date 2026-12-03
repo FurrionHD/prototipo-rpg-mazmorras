@@ -26,7 +26,7 @@ func _ready() -> void:
 		await get_tree().process_frame
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 		Game.party.clear()
 		for i in mini(4, Game.plantilla.size()):
 			Game.party.append(Game.plantilla[i])

@@ -29,7 +29,7 @@ func _ready() -> void:
 	await esperar_fase(2, 60.0)
 	var t0 := Time.get_ticks_msec()
 	var ok: bool = await Net.hogar.abrir_taller()
-	Game._consumir_unidades(baba, 6)
+	Game.mejora._consumir_unidades(baba, 6)
 	Game.baul.anadir(MaterialItem.crear(runa, MaterialItem.Calidad.NORMAL))
 	Net.hogar.cerrar_taller()
 	var ms: int = Time.get_ticks_msec() - t0

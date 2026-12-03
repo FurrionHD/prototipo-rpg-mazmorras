@@ -322,7 +322,7 @@ func _enemy_turn(e: Combatant) -> void:
 			else e.basico_propio, obj)
 		return
 
-	var pj_obj: PersonajeData = Game.pj_de_combatant(obj)   # a quien se le apunta la excelia
+	var pj_obj: PersonajeData = Game.estados_mapa.pj_de_combatant(obj)   # a quien se le apunta la excelia
 	# La postura de guardia del estoque reduce el daño como el Defender (rama defending). En el mapa, las
 	# dos SOLO si el golpe viene de delante (CombatTactico.cubre_de_frente).
 	var defendiendo: bool = (bool(_pantalla._defendiendo.get(obj, false)) or obj.en_guardia) \
@@ -347,9 +347,9 @@ func _enemy_turn(e: Combatant) -> void:
 			AbilityData.Gesto.AUTO, e.anim_basico)
 		# Excelia: esquivar un golpe entrena Agilidad (en vez de correr en circulos). La entrena
 		# EL QUE ESQUIVA, no el que llevas delante.
-		Game.ganar("agilidad", _pantalla._reto(e, pj_obj), Game.GAIN_AGILIDAD_ESQUIVAR,
-			Game.RETO_MAX_FISICO, pj_obj)
-		Game.contar_esquiva(pj_obj)   # contador oculto de Reflejos
+		Game.excelia.ganar("agilidad", _pantalla._reto(e, pj_obj), Game.GAIN_AGILIDAD_ESQUIVAR,
+			Game.recolectar.RETO_MAX_FISICO, pj_obj)
+		Game.contadores.contar_esquiva(pj_obj)   # contador oculto de Reflejos
 		# CONTRAATAQUE (estoque, KAN-57): en guardia, cada golpe esquivado lo devuelves.
 		# Se lo devuelves A QUIEN TE HA ATACADO, no a tu objetivo seleccionado.
 		if obj.en_guardia:
@@ -395,14 +395,14 @@ func _enemy_turn(e: Combatant) -> void:
 	# El MANTO ha recortado el golpe por su elemento: se le cobra la carga (tope de una por accion).
 	if obj.resiste_por_afinidad(e.elemento_ataque):
 		obj.gastar_imbue_defensiva()
-	Game.desgastar_armadura(pj_obj)   # DURABILIDAD: encajar un golpe gasta un poco SU armadura
-	Game.contar_dano_recibido(dmg, pj_obj)   # daño encajado (informe; ya no gatea ningun desarrollo)
+	Game.desgaste.desgastar_armadura(pj_obj)   # DURABILIDAD: encajar un golpe gasta un poco SU armadura
+	Game.contadores.contar_dano_recibido(dmg, pj_obj)   # daño encajado (informe; ya no gatea ningun desarrollo)
 	# AUTORREGENERACION: solo cuenta lo que paras habiendo LEVANTADO LA GUARDIA. El bruto va aqui con
 	# el dummy_dmg_out_mult puesto (que 'dmg' ya lleva): contra el Saco, que pega 0, si no se
 	# multiplicara se estaria regalando el bloqueo del golpe entero por cada porrazo de mentira.
 	if defendiendo:
-		Game.contar_dano_bloqueado(dmg_bruto * e.dummy_dmg_out_mult, dmg, pj_obj)
-		Game.desgastar_escudo(pj_obj)   # DURABILIDAD: parar el golpe gasta el escudo
+		Game.contadores.contar_dano_bloqueado(dmg_bruto * e.dummy_dmg_out_mult, dmg, pj_obj)
+		Game.desgaste.desgastar_escudo(pj_obj)   # DURABILIDAD: parar el golpe gasta el escudo
 	if _pantalla._dps_on:
 		_pantalla._dmg_taken_total += dmg
 		_pantalla._dmg_taken_hits += 1
@@ -417,13 +417,13 @@ func _enemy_turn(e: Combatant) -> void:
 	# El reparto por AGGRO va en el 'base', NO en el reto_val: el reto_val lo capa RETO_MAX_FISICO
 	# dentro de ganar(), y con un enemigo duro el bono se lo comeria el techo sin dejar rastro.
 	var aggro_mult: float = _pantalla.objetivos._mult_resistencia_aggro(obj)
-	Game.ganar("resistencia", _pantalla._reto(e, pj_obj) * dmg_mult, Game.GAIN_RESISTENCIA_GOLPE * aggro_mult,
-		Game.RETO_MAX_FISICO, pj_obj)
+	Game.excelia.ganar("resistencia", _pantalla._reto(e, pj_obj) * dmg_mult, Game.GAIN_RESISTENCIA_GOLPE * aggro_mult,
+		Game.recolectar.RETO_MAX_FISICO, pj_obj)
 	# Excelia: si BLOQUEAS (Defender), entrenas Resistencia EXTRA segun cuanto
 	# bloquees (escudo grande entrena mas). Formaliza KAN-81 y premia el escudo.
 	if bool(_pantalla._defendiendo.get(obj, false)):
-		Game.ganar("resistencia", _pantalla._reto(e, pj_obj) * obj.defend_block,
-			Game.GAIN_RESISTENCIA_BLOQUEO * aggro_mult, Game.RETO_MAX_FISICO, pj_obj)
+		Game.excelia.ganar("resistencia", _pantalla._reto(e, pj_obj) * obj.defend_block,
+			Game.GAIN_RESISTENCIA_BLOQUEO * aggro_mult, Game.recolectar.RETO_MAX_FISICO, pj_obj)
 	var msg: String
 	if result.crit:
 		msg = "¡Crítico! %s ataca a %s y le inflige %s de daño. 💥" % [_pantalla._etq(e), obj.nombre, _pantalla._n(dmg)]
@@ -722,8 +722,8 @@ func _propio_florecido(e: Combatant, ab: AbilityData, tocados: Array = []) -> Ar
 			out.append("provoca a %s: durante %d turno%s, sus ataques tienen que alcanzarle a él" % [
 				_y_nombres(suyos), ab.provoca_turnos, "" if ab.provoca_turnos == 1 else "s"])
 	if ab.es_imbuicion():
-		var pj: PersonajeData = Game.pj_de_combatant(e)
-		var tier: int = maxi(1, Game.equip_tier("main", pj)) if pj != null else 1
+		var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(e)
+		var tier: int = maxi(1, Game.desgaste.equip_tier("main", pj)) if pj != null else 1
 		e.aplicar_imbue(ab.imbue_elemento, ab.imbue_pct, ab.imbue_usos, false, ab.imbue_estado, ab.imbue_prob,
 			Elementos.INTENSIDAD_IMBUIDO, ab.imbue_prob_doble, ab.imbue_por_destreza, 1.0, false,
 			ab.imbue_tope(tier), ab.imbue_reparto(tier))
@@ -2129,7 +2129,7 @@ func _enemy_resolver_golpes(e: Combatant, ab: AbilityData, t: Combatant, n_golpe
 func _enemy_resolver_golpes_(e: Combatant, ab: AbilityData, t: Combatant, n_golpes: int,
 		escala: float, permitir_contra: bool, aplicar_efectos: bool, escala_prob: float = 1.0,
 		tanda_base: int = 0) -> Dictionary:
-	var pj_t: PersonajeData = Game.pj_de_combatant(t)
+	var pj_t: PersonajeData = Game.estados_mapa.pj_de_combatant(t)
 	# LO MAGICO (AbilityData.es_magico) TAMBIEN se para defendiendo desde el 17/11: la Defensa magica del escudo, una
 	# parte del bloqueo y el critico a la mitad (StatsMath.resolve_magico_enemigo). Pararlo entrena la VOLUNTAD (no la
 	# Resistencia) y NO salta el riposte (paras el hechizo, no se lo devuelves).
@@ -2204,7 +2204,7 @@ func _enemy_resolver_golpes_(e: Combatant, ab: AbilityData, t: Combatant, n_golp
 		_pantalla._aplicar_pasivas(result, e, t)
 		if result.evaded:
 			print("        [%s] golpe %d: esquivado 💨" % [t.nombre, i + 1])
-			Game.contar_esquiva(pj_t)   # contador oculto de Reflejos
+			Game.contadores.contar_esquiva(pj_t)   # contador oculto de Reflejos
 			esquivados += 1
 			rastro.append({"t": "falla", "c": t})
 			_pantalla.efectos._fx_golpe(e, t, 0.0, false, true, e.elemento_ataque, estilo_g, peso_rayo(e, ab), false, sfx_ab, gesto_ab,
@@ -2263,12 +2263,12 @@ func _enemy_resolver_golpes_(e: Combatant, ab: AbilityData, t: Combatant, n_golp
 			# El tope por accion hace que una habilidad de cinco golpes cueste una, no cinco.
 			if t.resiste_por_afinidad(e.elemento_ataque):
 				t.gastar_imbue_defensiva()
-			Game.desgastar_armadura(pj_t)   # DURABILIDAD: cada golpe encajado gasta las piezas
-			Game.contar_dano_recibido(dmg, pj_t)   # daño encajado (informe; ya no gatea ningun desarrollo)
+			Game.desgaste.desgastar_armadura(pj_t)   # DURABILIDAD: cada golpe encajado gasta las piezas
+			Game.contadores.contar_dano_recibido(dmg, pj_t)   # daño encajado (informe; ya no gatea ningun desarrollo)
 			# AUTORREGENERACION: solo lo que paras con la guardia arriba, igual que en el golpe basico.
 			if defendiendo:
-				Game.contar_dano_bloqueado(dmg_bruto, dmg, pj_t)
-				Game.desgastar_escudo(pj_t)   # DURABILIDAD: cada golpe parado gasta el escudo
+				Game.contadores.contar_dano_bloqueado(dmg_bruto, dmg, pj_t)
+				Game.desgaste.desgastar_escudo(pj_t)   # DURABILIDAD: cada golpe parado gasta el escudo
 			total += dmg
 			# El bruto se acumula golpe a golpe: es con lo que se mide la Resistencia (abajo), igual
 			# que en el golpe basico.
@@ -2339,24 +2339,24 @@ func _enemy_resolver_golpes_(e: Combatant, ab: AbilityData, t: Combatant, n_golp
 	var aggro_mult: float = _pantalla.objetivos._mult_resistencia_aggro(t)
 	if total > 0.0:
 		var dmg_mult: float = clampf(total_bruto / maxf(1.0, float(t.max_hp) * 0.1), 0.5, 2.0)
-		Game.ganar("resistencia", _pantalla._reto(e, pj_t) * dmg_mult,
-			Game.GAIN_RESISTENCIA_GOLPE * aggro_mult, Game.RETO_MAX_FISICO, pj_t)
+		Game.excelia.ganar("resistencia", _pantalla._reto(e, pj_t) * dmg_mult,
+			Game.GAIN_RESISTENCIA_GOLPE * aggro_mult, Game.recolectar.RETO_MAX_FISICO, pj_t)
 		# Y si era MAGICO, ademas la Voluntad (lo dijo el usuario: la Resistencia no puede subir menos que antes).
 		if magico:
-			Game.ganar_voluntad_golpe_magico(_pantalla._reto(e, pj_t), total_bruto, float(t.max_hp), pj_t)
+			Game.excelia.ganar_voluntad_golpe_magico(_pantalla._reto(e, pj_t), total_bruto, float(t.max_hp), pj_t)
 		if not magico and bool(_pantalla._defendiendo.get(t, false)):
-			Game.ganar("resistencia", _pantalla._reto(e, pj_t) * t.defend_block,
-				Game.GAIN_RESISTENCIA_BLOQUEO * aggro_mult, Game.RETO_MAX_FISICO, pj_t)
+			Game.excelia.ganar("resistencia", _pantalla._reto(e, pj_t) * t.defend_block,
+				Game.GAIN_RESISTENCIA_BLOQUEO * aggro_mult, Game.recolectar.RETO_MAX_FISICO, pj_t)
 		# Y PARAR MAGIA defendiendo entrena la VOLUNTAD (17/11), el espejo de lo de arriba.
 		if magico and defendiendo and bool(_pantalla._defendiendo.get(t, false)):
-			Game.ganar_voluntad_bloqueo_magico(_pantalla._reto(e, pj_t), t, aggro_mult, pj_t)
+			Game.excelia.ganar_voluntad_bloqueo_magico(_pantalla._reto(e, pj_t), t, aggro_mult, pj_t)
 	# Y esquivar entrena Agilidad, igual que en el basico. Se paga UNA sola vez por habilidad y no
 	# por golpe esquivado: una de cinco golpes no puede rendir cinco veces mas que un ataque normal.
 	# Los golpes de mas suben el reto (aguantar un chaparron es mas dificil que un golpe suelto) pero
 	# con tope, para que la habilidad larga sea mejor que la corta sin ser cinco veces mejor.
 	if esquivados > 0:
-		Game.ganar("agilidad", _pantalla._reto(e, pj_t) * minf(float(esquivados), ESQUIVA_HAB_MAX),
-			Game.GAIN_AGILIDAD_ESQUIVAR, Game.RETO_MAX_FISICO, pj_t)
+		Game.excelia.ganar("agilidad", _pantalla._reto(e, pj_t) * minf(float(esquivados), ESQUIVA_HAB_MAX),
+			Game.GAIN_AGILIDAD_ESQUIVAR, Game.recolectar.RETO_MAX_FISICO, pj_t)
 	# 'defendio' sube al log: la guardia dura TODO el turno y tapa todos los golpes, pero si no se
 	# dice, con una habilidad multi-golpe parece que el escudo no ha hecho nada.
 	# El multiplicador ELEMENTAL de este atacante contra ESTE objetivo. Es constante para el par
@@ -2473,9 +2473,9 @@ func _enemy_apretar(e: Combatant, presa: Combatant, cerrar: bool = true) -> void
 	_pantalla.efectos._fx_golpe(e, presa, dmg, result.crit, false, e.elemento_ataque,
 		estilo_ap, 1.0, false, "", AbilityData.Gesto.EN_SITIO, null, 0,
 		float(result.get("mult_elem", 1.0)))
-	var pj_p: PersonajeData = Game.pj_de_combatant(presa)
-	Game.desgastar_armadura(pj_p)
-	Game.contar_dano_recibido(dmg, pj_p)
+	var pj_p: PersonajeData = Game.estados_mapa.pj_de_combatant(presa)
+	Game.desgaste.desgastar_armadura(pj_p)
+	Game.contadores.contar_dano_recibido(dmg, pj_p)
 	_pantalla._set_log("🐛 %s aprieta a %s y le inflige %s de daño." % [_pantalla._etq(e), presa.nombre, _pantalla._n(dmg)])
 	_pantalla._update_hp()
 	if not presa.is_alive():
@@ -2520,9 +2520,9 @@ func _morder_con_la_libre(e: Combatant) -> void:
 	obj.take_damage(dmg)
 	_pantalla.efectos._fx_golpe(e, obj, dmg, result.crit, false, e.elemento_ataque, estilo, 1.0, false, "",
 		AbilityData.Gesto.EN_SITIO, null, 0, float(result.get("mult_elem", 1.0)))
-	var pj: PersonajeData = Game.pj_de_combatant(obj)
-	Game.desgastar_armadura(pj)
-	Game.contar_dano_recibido(dmg, pj)
+	var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(obj)
+	Game.desgaste.desgastar_armadura(pj)
+	Game.contadores.contar_dano_recibido(dmg, pj)
 	_pantalla._set_log("🐛 La otra cabeza de %s muerde a %s y le inflige %s de daño." % [_pantalla._etq(e), obj.nombre, _pantalla._n(dmg)])
 	_pantalla._update_hp()
 	if not obj.is_alive():
@@ -2856,8 +2856,8 @@ func _contraatacar(atacante: Combatant, quien: Combatant, mult: float = -1.0,
 		_pantalla.boca_simas_golpe(quien, dmg)
 		_pantalla._ganar_mana_golpe()   # el riposte es un golpe de arma que conecta: repone maná como los demas
 		# Excelia: el contraataque golpea, entrena como un ataque normal (Fuerza, o Destreza si es de distancia).
-		var pj_contra: PersonajeData = Game.pj_de_combatant(quien)
-		Game.ganar_golpe(_pantalla._reto(atacante, pj_contra) * quien.motion_value, pj_contra, quien)
+		var pj_contra: PersonajeData = Game.estados_mapa.pj_de_combatant(quien)
+		Game.excelia.ganar_golpe(_pantalla._reto(atacante, pj_contra) * quien.motion_value, pj_contra, quien)
 	var extra := "un crítico 💥 " if result.crit else ""
 	# EL ARMA SALE DEL COMBATIENTE, no escrita a mano. Decia "el estoque" siempre, y desde que el
 	# escudo pequeño tambien ripostea eso mentia con cualquier otra arma. set_active_hand(0) de

@@ -24,7 +24,7 @@ func _ready() -> void:
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	_ok(ref is SaveData, "cargada la partida de referencia")
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 	var menu = load("res://scripts/ui/inventory_menu.gd").new()
 	get_tree().root.add_child.call_deferred(menu)
 	await _frames(3)

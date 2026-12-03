@@ -6,7 +6,7 @@ extends "res://tools/unitarias/caso.gd"
 
 
 func _pj() -> PersonajeData:
-	Game.nueva_partida("Prueba")
+	Game.partidas.nueva_partida("Prueba")
 	return Game.lider()
 
 

@@ -141,7 +141,7 @@ func _genero() -> void:
 		var g: Array = VendedoresPlan.genero(v)
 		var bien: bool = g.size() == nombres.size()
 		for m in g:
-			bien = bien and m is MaterialData and Game.precio_mostrador(m, 1) > 0
+			bien = bien and m is MaterialData and Game.tienda.precio_mostrador(m, 1) > 0
 			vendido.append(m.resource_path)
 		_ok("%s: %d productos que existen y tienen precio" % [VendedoresPlan.VENDEDORES[v]["nombre"], g.size()], bien)
 		_ok("  vende a mediodia solo si tiene genero", VendedoresPlan.vende(v, mediodia) == not nombres.is_empty())
@@ -152,7 +152,7 @@ func _genero() -> void:
 	var se_compra: Dictionary = {}
 	for r in vendido:
 		se_compra[r] = true
-	var recetas: Array = Game.recetas_cocina()
+	var recetas: Array = Game.botica.recetas_cocina()
 	_ok("hay %d recetas de cocina (16 + 3 de fruta)" % recetas.size(), recetas.size() == 19)
 	for rec in recetas:
 		var todo_comprado: bool = true

@@ -114,7 +114,7 @@ func configurar(objeto: Resource, pie: String = "", etiqueta: String = "", nivel
 func _plus() -> int:
 	if plus >= 0:
 		return plus
-	return Game.mejoras_actuales(item) if item != null else 0
+	return Game.mejora.mejoras_actuales(item) if item != null else 0
 
 
 # EN EL _init Y NO EN EL _ready, Y NO ES UN DETALLE: BaseButton.set_pressed() SE SALE SIN HACER NADA

@@ -86,7 +86,7 @@ func anadir_aliado(c: Combatant, agotado: bool = false) -> bool:
 # array se cruza por INDICE con Game._active_player_pjs, ver _retirar_aliado), asi que al reentrar
 # anadir_aliado hacia un append y en la pelea acababa habiendo DOS entradas del mismo personaje:
 # _desambiguar le ponia "(2)" al nuevo, y en el espejo -que no recibe quien ha huido y solo añade
-# por el final- se veian los dos bloques. La guarda de Game.unir_aliado_al_combate no lo pillaba
+# por el final- se veian los dos bloques. La guarda de Game.en_pelea.unir_aliado_al_combate no lo pillaba
 # porque compara identidad de objeto, y el que reentra llega por Net.partida.ficha_de_dict, que crea un
 # PersonajeData NUEVO cada vez.
 #
@@ -98,7 +98,7 @@ func hueco_huido_de(uid: String) -> int:
 		var c: Combatant = _pantalla._aliados[i]
 		if not _pantalla._huidos.has(c):
 			continue
-		var pj: PersonajeData = Game.pj_de_combatant(c)
+		var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 		if pj != null and pj.uid == uid:
 			return i
 	return -1
@@ -581,7 +581,7 @@ func anadir_enemigo(data: EnemyData, t: float, hp: float = -1.0, estados: Array 
 	# MODO PRUEBA: el refuerzo tambien es muñeco. Este es el SEGUNDO camino de entrada al combate y
 	# es el que siempre se queda sin lo que se escribe en el otro: sin esto, el que llegaba tarde
 	# entraba con sus stats de verdad y ensuciaba la medida en silencio.
-	Game.volver_muneco(c, _pantalla._player, muneco)
+	Game.en_pelea.volver_muneco(c, _pantalla._player, muneco)
 	return _meter_enemigo(c, false, hueco)
 
 
@@ -630,7 +630,7 @@ func _meter_enemigo(c: Combatant, es_invocado: bool, hueco: int = -1) -> int:
 	if c == null:
 		return -1
 	var idx: int = -1
-	# Un hueco CONCRETO (el del que acaba de caer, ver Game.meter_de_la_cola), si de verdad esta libre.
+	# Un hueco CONCRETO (el del que acaba de caer, ver Game.en_pelea.meter_de_la_cola), si de verdad esta libre.
 	if hueco >= 0 and hueco < _pantalla._enemies.size() and not _pantalla._enemies[hueco].is_alive():
 		idx = hueco
 	for i in _pantalla._enemies.size():

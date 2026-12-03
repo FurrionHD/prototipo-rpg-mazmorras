@@ -28,7 +28,7 @@ static var _recortes: Dictionary = {}   # id del fotograma -> su recorte (ver mi
 # Rellena 'padre' (un Control cuadrado, con clip) con el retrato de 'c'. Devuelve si ha pintado algo;
 # si no, quien llama se queda con el color que ya tuviera de fondo.
 static func poner(padre: Control, c: Combatant) -> bool:
-	var pj: PersonajeData = Game.pj_de_combatant(c)
+	var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 	if pj != null:
 		var foto: Texture2D = pj.textura()
 		if foto != null:
@@ -113,7 +113,7 @@ static func _solo_de(pj: PersonajeData) -> PersonajeData:
 
 
 # DEJAR LISTA la cara de 'pj' para un cuadro de 'lado' ANTES de la pelea (optimizacion 1E, 19/10/2026): lo llama
-# Game.precalentar_pelea mientras la pantalla de carga tapa el piso. La primera pelea de la sesion montaba aqui un
+# Game.en_pelea.precalentar_pelea mientras la pantalla de carga tapa el piso. La primera pelea de la sesion montaba aqui un
 # muneco vivo y empezaba a hornear su cara: ~45 ms en el fotograma de abrirla. La foto (si la tiene) se decodifica.
 static func precalentar(pj: PersonajeData, lado: float) -> void:
 	if pj == null:

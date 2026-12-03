@@ -38,7 +38,7 @@ func _correr() -> void:
 	Engine.max_fps = 0
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 	Game.semilla_mundo = 4016831469
 	var piso: int = _arg("--piso", -1)
 	Game.current_floor = maxi(0, piso)

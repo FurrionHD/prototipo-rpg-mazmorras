@@ -46,7 +46,7 @@ func _esperar(n: int) -> void:
 func _correr() -> void:
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 	# UN personaje: el caso malo (todos van a por el mismo).
 	var lider: PersonajeData = Game.lider()
 	Game.party.clear()

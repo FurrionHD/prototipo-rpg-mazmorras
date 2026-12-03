@@ -74,7 +74,7 @@ func _tiradas() -> void:
 	_ok(is_equal_approx(Runas.tirar_valor("crit", 1, true, 1.0), 0.12), "a DOS MANOS, x2")
 	# Hasta 2 iguales: una pieza con dos criticos ya no puede sacar un tercero.
 	var espada: Resource = _w("res://resources/weapons/espada_corta.tres")
-	Game.meta_de(espada)["runas"] = {"set": "fuego", "subs": [{"s": "crit", "v": 0.03}, {"s": "crit", "v": 0.04}]}
+	Game.desgaste.meta_de(espada)["runas"] = {"set": "fuego", "subs": [{"s": "crit", "v": 0.03}, {"s": "crit", "v": 0.04}]}
 	var tercero: bool = false
 	for i in 500:
 		if Runas.elegir_sub(espada) == "crit":
@@ -91,15 +91,15 @@ func _taller() -> void:
 	print("=== EL TALLER ===")
 	var s: RunaSetData = Runas.set_por_id(&"slime")
 	var peto: Resource = _w("res://resources/armor/cuero_pecho.tres")
-	_ok(not Runas.puede_activar(peto, s) or Game.unidades_material_en_hogar(s.material) >= 6,
+	_ok(not Runas.puede_activar(peto, s) or Game.mejora.unidades_material_en_hogar(s.material) >= 6,
 		"sin material no se activa")
 	_dar(s.material, 3)   # 3 normales = 6 unidades
 	_dar(s.nucleo, 3)
 	_dar(s.runa, 7)
-	var mat0: int = Game.unidades_material_en_hogar(s.material)
-	var nuc0: int = Game.nucleos_en_hogar(s.nucleo)
+	var mat0: int = Game.mejora.unidades_material_en_hogar(s.material)
+	var nuc0: int = Game.mejora.nucleos_en_hogar(s.nucleo)
 	_ok(Runas.activar(peto, s) == "", "activa el set de slime en un peto")
-	_ok(Game.unidades_material_en_hogar(s.material) == mat0 - 6 and Game.nucleos_en_hogar(s.nucleo) == nuc0 - 3,
+	_ok(Game.mejora.unidades_material_en_hogar(s.material) == mat0 - 6 and Game.mejora.nucleos_en_hogar(s.nucleo) == nuc0 - 3,
 		"gasta 6 unidades de baba y 3 nucleos")
 	_ok(Runas.activar(peto, s) != "", "no se activa dos veces")
 	_ok(Runas.activar(_w("res://resources/weapons/espada_corta.tres"), s) != "", "un set de armadura no va en un arma")
@@ -124,9 +124,9 @@ func _taller() -> void:
 func _red() -> void:
 	print("=== POR LA RED ===")
 	var peto: Resource = _w("res://resources/armor/cuero_pecho.tres")
-	Game.meta_de(peto)["runas"] = {"set": "slime", "subs": [{"s": "vida_pct", "v": 0.05}]}
-	var d: Dictionary = Game.serializar_equipo(peto)
-	var copia: Resource = Game.deserializar_equipo(d, false)
+	Game.desgaste.meta_de(peto)["runas"] = {"set": "slime", "subs": [{"s": "vida_pct", "v": 0.05}]}
+	var d: Dictionary = Game.escaparate.serializar_equipo(peto)
+	var copia: Resource = Game.escaparate.deserializar_equipo(d, false)
 	_ok(Runas.set_de(copia) != null and Runas.set_de(copia).id == &"slime", "el set llega al otro lado")
 	_ok(is_equal_approx(float(Runas.subs_de(copia)[0]["v"]), 0.05), "y sus sub-stats")
 	Runas.subs_de(copia)[0]["v"] = 0.09
@@ -142,9 +142,9 @@ func _combate() -> void:
 	pj.equipped_off = null
 	pj.equipped_pecho = null
 	pj.equipped_casco = null
-	var c0: Combatant = Game.crear_player_combatant(pj)
-	Game.meta_de(espada)["runas"] = {"set": "fuego", "subs": [{"s": "ataque_pct", "v": 0.10}, {"s": "crit", "v": 0.05}]}
-	var c1: Combatant = Game.crear_player_combatant(pj)
+	var c0: Combatant = Game.ficha.crear_player_combatant(pj)
+	Game.desgaste.meta_de(espada)["runas"] = {"set": "fuego", "subs": [{"s": "ataque_pct", "v": 0.10}, {"s": "crit", "v": 0.05}]}
+	var c1: Combatant = Game.ficha.crear_player_combatant(pj)
 	_ok(is_equal_approx(c1.ataque_arma, c0.ataque_arma * 1.10), "Ataque +10 %% en el arma (%.2f -> %.2f)" % [c0.ataque_arma, c1.ataque_arma])
 	_ok(is_equal_approx(c1.crit_bonus, c0.crit_bonus + 0.05), "critico +5 %")
 	_ok(c1.runa_ignicion_prob == 0.0, "una pieza de Ignicion sola no activa el set (pide 2)")
@@ -153,13 +153,13 @@ func _combate() -> void:
 	var casco: Resource = _w("res://resources/armor/cuero_casco.tres")
 	pj.equipped_pecho = peto
 	pj.equipped_casco = casco
-	var c2: Combatant = Game.crear_player_combatant(pj)
-	Game.meta_de(peto)["runas"] = {"set": "slime", "subs": [{"s": "defensa_pct", "v": 0.10}]}
-	Game.meta_de(casco)["runas"] = {"set": "slime", "subs": []}
-	var c3: Combatant = Game.crear_player_combatant(pj)
+	var c2: Combatant = Game.ficha.crear_player_combatant(pj)
+	Game.desgaste.meta_de(peto)["runas"] = {"set": "slime", "subs": [{"s": "defensa_pct", "v": 0.10}]}
+	Game.desgaste.meta_de(casco)["runas"] = {"set": "slime", "subs": []}
+	var c3: Combatant = Game.ficha.crear_player_combatant(pj)
 	_ok(is_equal_approx(float(c3.max_hp), float(c2.max_hp) * 1.12), "2 piezas de slime: Vida +12 %% (%.1f -> %.1f)" % [c2.max_hp, c3.max_hp])
 	_ok(is_equal_approx(c3.def_value(), c2.def_value() * 1.10), "Defensa +10 %")
-	Game._aplicar_loadout(c3, pj)
+	Game.ficha._aplicar_loadout(c3, pj)
 	_ok(is_equal_approx(c3.def_value(), c2.def_value() * 1.10), "reaplicar el equipo en la pelea NO lo acumula")
 	_ok(c3.runa_gordo_reduce == 0.0, "el efecto de 5 piezas no salta con 2")
 	# El daño final: un % encima del golpe.
@@ -190,20 +190,20 @@ func _combate() -> void:
 	var esp2: Resource = _w("res://resources/weapons/espada_corta.tres")
 	pj.equipped_main = espada
 	pj.equipped_off = esp2
-	Game.meta_de(espada)["runas"] = {"set": "rata", "subs": []}
-	Game.meta_de(esp2)["runas"] = {"set": "rata", "subs": []}
-	var c4: Combatant = Game.crear_player_combatant(pj)
+	Game.desgaste.meta_de(espada)["runas"] = {"set": "rata", "subs": []}
+	Game.desgaste.meta_de(esp2)["runas"] = {"set": "rata", "subs": []}
+	var c4: Combatant = Game.ficha.crear_player_combatant(pj)
 	_ok(is_equal_approx(c4.runa_alcantarilla_prob, 0.1) and is_equal_approx(c4.runa_alcantarilla_dano, 0.05),
 		"2 armas de Alcantarilla: +10 %% prob. y +5 %% del golpe (%.2f, %.2f)" % [c4.runa_alcantarilla_prob, c4.runa_alcantarilla_dano])
 	# Hilo conductor (03/11, las arañas): los numeros llegan al combatiente (el rebote lo mira prueba_tactico_turno).
-	Game.meta_de(espada)["runas"] = {"set": "arana", "subs": []}
-	Game.meta_de(esp2)["runas"] = {"set": "arana", "subs": []}
-	var c_hilo: Combatant = Game.crear_player_combatant(pj)
+	Game.desgaste.meta_de(espada)["runas"] = {"set": "arana", "subs": []}
+	Game.desgaste.meta_de(esp2)["runas"] = {"set": "arana", "subs": []}
+	var c_hilo: Combatant = Game.ficha.crear_player_combatant(pj)
 	_ok(is_equal_approx(c_hilo.runa_hilo_prob, 0.25) and is_equal_approx(c_hilo.runa_hilo_dano, 0.4) \
 		and is_equal_approx(c_hilo.runa_hilo_radio, 60.0), "2 armas de Hilo conductor: 25 %% de rebote, 40 %% a 60 px")
-	Game.meta_de(espada)["runas"] = {"set": "rata", "subs": []}
-	Game.meta_de(esp2)["runas"] = {"set": "rata", "subs": []}
-	c4 = Game.crear_player_combatant(pj)
+	Game.desgaste.meta_de(espada)["runas"] = {"set": "rata", "subs": []}
+	Game.desgaste.meta_de(esp2)["runas"] = {"set": "rata", "subs": []}
+	c4 = Game.ficha.crear_player_combatant(pj)
 	var v := Combatant.new("Victima", 1, Abilities.new(), 500.0, 3.0, 3.0, 3.0)
 	_ok(is_equal_approx(c4.runa_mag(StatusEffects.Id.SANGRADO, 6.0, v), 6.0), "sin golpe de ahora, el Sangrado no cambia")
 	v.take_damage(40.0)
@@ -256,8 +256,8 @@ func _combate() -> void:
 	tm.apply_status(StatusEffects.Id.QUEMADURA, 2, 3.0)
 	_ok(is_equal_approx(en._runa_musgo_mult(tm, pis), 1.0), "quemado: el musgo arde y no protege")
 	_ambar(pj)
-	Game.meta_de(espada).erase("runas")
-	Game.meta_de(esp2).erase("runas")
+	Game.desgaste.meta_de(espada).erase("runas")
+	Game.desgaste.meta_de(esp2).erase("runas")
 	pj.equipped_main = guardado[0]
 	pj.equipped_off = guardado[1]
 	pj.equipped_pecho = guardado[2]
@@ -279,15 +279,15 @@ func _ambar(pj: PersonajeData) -> void:
 	for i in 5:
 		antes.append(pj.get(huecos[i]))
 		pj.set(huecos[i], null)
-	var c0: Combatant = Game.crear_player_combatant(pj)
+	var c0: Combatant = Game.ficha.crear_player_combatant(pj)
 	_ok(c0.costra_max == 0.0 and c0.costra == 0.0, "sin el set, sin capa")
 	var items: Array = []
 	for i in 5:
 		var it: Resource = _w("res://resources/armor/%s.tres" % piezas[i])
-		Game.meta_de(it)["runas"] = {"set": "trent", "subs": []}
+		Game.desgaste.meta_de(it)["runas"] = {"set": "trent", "subs": []}
 		pj.set(huecos[i], it)
 		items.append(it)
-	var c5: Combatant = Game.crear_player_combatant(pj)
+	var c5: Combatant = Game.ficha.crear_player_combatant(pj)
 	_ok(is_equal_approx(c5.costra_max, float(c5.max_hp) * 0.08) and is_equal_approx(c5.costra, c5.costra_max),
 		"5 piezas: empieza con la capa del 8 %% de su vida (%.1f de %.1f)" % [c5.costra, c5.max_hp])
 	var vida: float = c5.current_hp
@@ -306,7 +306,7 @@ func _ambar(pj: PersonajeData) -> void:
 	_ok(is_equal_approx(c5.costra, c5.costra_max), "al 3o vuelve entera")
 	pan.free()
 	for i in 5:
-		Game.meta_de(items[i]).erase("runas")
+		Game.desgaste.meta_de(items[i]).erase("runas")
 		pj.set(huecos[i], antes[i])
 
 

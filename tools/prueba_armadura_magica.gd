@@ -70,14 +70,14 @@ func _al_combatiente() -> void:
 	var pj: PersonajeData = Game.lider()
 	var guardado: Array = [pj.equipped_pecho, pj.voluntad]
 	pj.equipped_pecho = null
-	var c0: Combatant = Game.crear_player_combatant(pj)
+	var c0: Combatant = Game.ficha.crear_player_combatant(pj)
 	pj.equipped_pecho = load(PECHOS["cuero"])
-	var c1: Combatant = Game.crear_player_combatant(pj)
+	var c1: Combatant = Game.ficha.crear_player_combatant(pj)
 	_ok(c1.extra_magic_def > 0.0 and c1.mdef_value() > c0.mdef_value(),
 		"con peto de cuero sube la DEF magica (%.2f -> %.2f)" % [c0.mdef_value(), c1.mdef_value()])
 	_ok(c1.armor_reduction_magica > 0.0, "y la reduccion magica (%.3f)" % c1.armor_reduction_magica)
 	pj.voluntad = 250
-	var c2: Combatant = Game.crear_player_combatant(pj)
+	var c2: Combatant = Game.ficha.crear_player_combatant(pj)
 	_ok(is_equal_approx(c2.mdef_value(), c1.mdef_value() * 2.0),
 		"Voluntad 250 dobla TODA la DEF magica, la de la armadura incluida")
 	pj.equipped_pecho = guardado[0]
@@ -116,19 +116,19 @@ func _mat(id: String) -> MaterialData:
 
 func _tela() -> void:
 	print("=== LA TELA: HILAR Y COSER ===")
-	_ok(Game.tela_de(_mat("hierba_palida")) == _mat("tela_hierba"), "hierba palida -> tela de hierba")
-	_ok(Game.tela_de(_mat("sanguinaria")) == _mat("tela_sanguina"), "sanguinaria -> tela sanguina (T1 +2)")
-	_ok(Game.tela_de(_mat("esporas_densas")) == _mat("tela_moho"), "esporas densas -> tela de moho (equivalente)")
-	_ok(Game.tela_de(_mat("polvo_de_alas")) == _mat("tela_umbria"), "polvo de alas -> tela umbria (equivalente)")
+	_ok(Game.materiales_taller.tela_de(_mat("hierba_palida")) == _mat("tela_hierba"), "hierba palida -> tela de hierba")
+	_ok(Game.materiales_taller.tela_de(_mat("sanguinaria")) == _mat("tela_sanguina"), "sanguinaria -> tela sanguina (T1 +2)")
+	_ok(Game.materiales_taller.tela_de(_mat("esporas_densas")) == _mat("tela_moho"), "esporas densas -> tela de moho (equivalente)")
+	_ok(Game.materiales_taller.tela_de(_mat("polvo_de_alas")) == _mat("tela_umbria"), "polvo de alas -> tela umbria (equivalente)")
 	var tunica: ArmorData = load("res://resources/armor/tela_pecho.tres")
 	var peto: ArmorData = load("res://resources/armor/cuero_pecho.tres")
-	_ok(Game.es_armadura_cosida(tunica) and Game.es_armadura_tela(tunica), "la tunica se cose en la peleteria")
+	_ok(Game.forja.es_armadura_cosida(tunica) and Game.forja.es_armadura_tela(tunica), "la tunica se cose en la peleteria")
 	_ok(String(Forge.coste(tunica)["forma"]) == "hebillas", "y lleva hebillas, como el cuero")
 	var heb: MaterialData = _mat("hebillas_cobre")
-	var ings: Array = Game.ingredientes_forja(tunica, heb)
+	var ings: Array = Game.materiales_taller.ingredientes_forja(tunica, heb)
 	_ok(ings.size() == 2 and ings[1]["material"] == _mat("tela_hierba"), "coserla pide tela de hierba (T1)")
-	_ok(Game.ingredientes_forja(peto, heb)[1]["material"] == Game.cuero_de_tier(1), "el peto sigue pidiendo cuero")
-	_ok(Game.fibra_de_forja(tunica, heb, 4) == _mat("tela_raiz"), "mejorarla del +4 pide tela de raiz (su banda)")
+	_ok(Game.materiales_taller.ingredientes_forja(peto, heb)[1]["material"] == Game.materiales_taller.cuero_de_tier(1), "el peto sigue pidiendo cuero")
+	_ok(Game.materiales_taller.fibra_de_forja(tunica, heb, 4) == _mat("tela_raiz"), "mejorarla del +4 pide tela de raiz (su banda)")
 	var mt := Upgrades.armor_piece_mods(tunica, 1.0, 0, {}, 1)
 	var mc := Upgrades.armor_piece_mods(peto, 1.0, 0, {}, 1)
 	_ok(float(mt["mdef"]) > float(mc["mdef"]) and float(mt["def"]) < float(mc["def"]),
@@ -137,15 +137,15 @@ func _tela() -> void:
 	# HILAR de verdad: 9 hierbas normales dan 2 telas (4 por tela) y sobra 1.
 	var hierba: MaterialData = _mat("hierba_palida")
 	var cal: int = MaterialItem.Calidad.NORMAL
-	var antes_h: int = Game.items_calidad_en_hogar(hierba, cal)
+	var antes_h: int = Game.mejora.items_calidad_en_hogar(hierba, cal)
 	var antes_t: int = 0
 	for c in [MaterialItem.Calidad.NORMAL, MaterialItem.Calidad.INTACTO]:
-		antes_t += Game.items_calidad_en_hogar(_mat("tela_hierba"), c)
+		antes_t += Game.mejora.items_calidad_en_hogar(_mat("tela_hierba"), c)
 	for i in 9:
 		Game.baul.anadir(MaterialItem.crear(hierba, cal))
-	var n: int = Game.hilar(cal, 5, hierba)
+	var n: int = Game.materiales_taller.hilar(cal, 5, hierba)
 	var despues_t: int = 0
 	for c in [MaterialItem.Calidad.NORMAL, MaterialItem.Calidad.INTACTO]:
-		despues_t += Game.items_calidad_en_hogar(_mat("tela_hierba"), c)
+		despues_t += Game.mejora.items_calidad_en_hogar(_mat("tela_hierba"), c)
 	_ok(n == 2 and despues_t - antes_t >= 2, "hilar 9 hierbas da 2 telas (%d)" % n)
-	_ok(Game.items_calidad_en_hogar(hierba, cal) - antes_h <= 1, "y gasta 4 por tela")
+	_ok(Game.mejora.items_calidad_en_hogar(hierba, cal) - antes_h <= 1, "y gasta 4 por tela")

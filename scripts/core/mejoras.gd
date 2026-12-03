@@ -11,7 +11,7 @@
 #      sigue dando "venablo_de_tormenta" (lo que buscan los sellos, los sonidos y los grimorios).
 #    - IdsRed ya deja pasar en texto una ruta que no esta en su tabla ("un recurso hecho en runtime").
 #    - Se separa con '#' y no con '::' porque '::' es como Godot nombra los sub-recursos de un .tres.
-#  Solo se monta para el COMBATE (Game.crear_player_combatant): lo que se guarda y se equipa sigue siendo la ficha.
+#  Solo se monta para el COMBATE (Game.ficha.crear_player_combatant): lo que se guarda y se equipa sigue siendo la ficha.
 #
 #  Sin class_name (ver nodo_mejora.gd): se usa por preload.
 # ============================================================

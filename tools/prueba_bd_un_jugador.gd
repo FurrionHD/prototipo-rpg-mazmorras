@@ -55,7 +55,7 @@ func _correr() -> void:
 	Perfil.nube_activa = true
 	_limpiar_slot(SLOT)
 	print("--- 1. subir")
-	Game.nueva_partida("Uno", {})
+	Game.partidas.nueva_partida("Uno", {})
 	Game.money = 100
 	ok(Perfil.guardar(SLOT), "partida en la ranura %d" % SLOT)
 	var pid: String = Perfil.nube_id(SLOT)

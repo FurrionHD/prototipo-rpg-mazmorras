@@ -168,14 +168,14 @@ func _ready() -> void:
 	# limpia y sale sin llevarse nada. Yo entro para ver lo que coloca.
 	await _esperar(2.0)
 	await acabar_pelea_suelta()
-	Game.entrar_arena_de_pruebas()
+	Game.dev.entrar_arena_de_pruebas()
 	escribir_fase(4)
 	t = 0.0
 	while (Net._mi_lugar != "piso:%d" % Game.PISO_ARENA or piso_de_b() != Game.PISO_ARENA) and t < 30.0:
 		# Si un bicho me pilla justo al pedirla, la sala no me da el viaje (en pelea no se viaja): la acabo y la vuelvo a pedir.
-		if Game.hay_pelea_en_pantalla():
+		if Game.en_pelea.hay_pelea_en_pantalla():
 			await pelear_hasta_el_final(60.0)
-			Game.entrar_arena_de_pruebas()
+			Game.dev.entrar_arena_de_pruebas()
 		await _esperar(0.5)
 		t += 0.5
 	_ok(Net._mi_lugar == "piso:%d" % Game.PISO_ARENA and piso_de_b() == Game.PISO_ARENA,
@@ -188,7 +188,7 @@ func _ready() -> void:
 	while not visto and t < 30.0:
 		for nid in Net.enemigos._enem_nodos:
 			var n = Net.enemigos._enem_nodos[nid]
-			if is_instance_valid(n) and int(Game.muneco_de(n).get("modo", 0)) == 1:
+			if is_instance_valid(n) and int(Game.en_pelea.muneco_de(n).get("modo", 0)) == 1:
 				visto = true
 		await _esperar(0.25)
 		t += 0.25

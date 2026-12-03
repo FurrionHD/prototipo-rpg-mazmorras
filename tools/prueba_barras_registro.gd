@@ -110,7 +110,7 @@ func _correr() -> void:
 			otros._poner(col["mp"], col["mp_lbl"], fi[7], fi[8], "%.1f/%.1f")
 	await _esperar(3)
 	var vp_w: float = get_viewport().get_visible_rect().size.x
-	var col_izq: float = vp_w - (Game._combat_montaje_script.ANCHO_COL_DER + Game._combat_script.MARGEN_UI + Tactil.borde.x)
+	var col_izq: float = vp_w - (Game.arena_mapa._combat_montaje_script.ANCHO_COL_DER + Game.arena_mapa._combat_script.MARGEN_UI + Tactil.borde.x)
 	var f: float = yo.escala_fila()
 	var borde: float = (otros.position.x + otros.ancho()) * f
 	_ver(is_equal_approx(otros.position.x, yo.x_otros()), "las del otro grupo, pegadas a las tuyas")
@@ -125,7 +125,7 @@ func _correr() -> void:
 		var img: Image = get_tree().root.get_viewport().get_texture().get_image()
 		img.save_png(salida + ".png")
 		print("     captura: %s.png" % salida)
-	Game.call("_desmontar_arena_tactica")
+	Game.arena_mapa.call("_desmontar_arena_tactica")
 	await _esperar(3)
 	var f_fuera: float = yo.escala_fila()
 	print("     fuera de la pelea: escala %.2f" % f_fuera)

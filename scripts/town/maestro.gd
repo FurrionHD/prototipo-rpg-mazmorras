@@ -2,7 +2,7 @@ extends Node2D
 
 # MAESTRO DE HABILIDADES del pueblo: presionar F abre maestro_menu.gd. Ahi se APRENDEN las
 # habilidades de arma (las que no vienen de fabrica cuestan dinero) y se elige cuales de ellas
-# lleva puestas cada personaje, con el tope de Game.MAX_HABILIDADES.
+# lleva puestas cada personaje, con el tope de Game.saber.MAX_HABILIDADES.
 
 func _ready() -> void:
 	add_to_group("interactable")

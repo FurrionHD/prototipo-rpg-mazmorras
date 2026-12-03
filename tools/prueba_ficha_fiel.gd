@@ -15,12 +15,12 @@ func _ready() -> void:
 		print("[ficha] SIN PARTIDA DE REFERENCIA")
 		get_tree().quit(1)
 		return
-	Game.importar_partida(ref)
+	Game.partidas.importar_partida(ref)
 	var fallos := 0
 	for pj in Game.plantilla:
-		var local: Combatant = Game.crear_player_combatant(pj)
+		var local: Combatant = Game.ficha.crear_player_combatant(pj)
 		var doble: PersonajeData = Net.partida.ficha_de_dict(Net.partida.ficha_a_dict(pj))
-		var remoto: Combatant = Game.crear_player_combatant(doble)
+		var remoto: Combatant = Game.ficha.crear_player_combatant(doble)
 		var a := _numeros(local)
 		var b := _numeros(remoto)
 		var distintos: Array = []

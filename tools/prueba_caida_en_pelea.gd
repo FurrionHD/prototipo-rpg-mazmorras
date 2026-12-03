@@ -85,7 +85,7 @@ func _correr() -> void:
 	var c2: Combatant = combat._aliados[1]
 	var pj2: PersonajeData = null
 	for pj in Game.party:
-		if Game.combatant_de_pj(pj) == c2:
+		if Game.estados_mapa.combatant_de_pj(pj) == c2:
 			pj2 = pj
 	combat.marcar_dueno(c2, PEER)
 	# En SU pelea de la sala (no en la de la maquina), y apuntada donde la sala busca la pelea de cada humano

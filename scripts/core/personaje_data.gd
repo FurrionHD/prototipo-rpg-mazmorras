@@ -22,7 +22,7 @@
 extends Resource
 class_name PersonajeData
 
-# --- Identidad y aspecto (lo que se ve por el mapa; ver Game.material_cuerpo) ---
+# --- Identidad y aspecto (lo que se ve por el mapa; ver Game.caras.material_cuerpo) ---
 @export var nombre: String = "Aventurero"
 @export var color: Color = Color(1, 1, 1)
 # METALICO y COLOR_ALPHA son SOLO DE LA IMAGEN DE LA CARA. Nacieron cuando el cuerpo era un
@@ -106,7 +106,7 @@ func poner_pieza(clave: String, modelo: String, col: Color, metal: float = 0.0) 
 # ============================================================
 # TODO lo que se ve de una persona en un solo dict: los cuatro campos de la cara y las piezas.
 #
-# Existe para que la pantalla de creacion, 'Game.nueva_partida', la taberna y la red hablen el MISMO
+# Existe para que la pantalla de creacion, 'Game.partidas.nueva_partida', la taberna y la red hablen el MISMO
 # idioma. Antes esto eran cuatro argumentos sueltos repetidos en siete firmas, y cada pieza nueva
 # eran siete sitios que tocar -- que es como se pierde una punta y algo se ve solo en multijugador.
 func aspecto_completo() -> Dictionary:
@@ -212,7 +212,7 @@ func aplicar_aspecto(d: Dictionary) -> void:
 
 # CURA DE POCIÓN pendiente FUERA de combate (heal-over-time por tiempo real). Es de la PERSONA,
 # no del que va en cabeza: si le das una poción a uno y luego cambias de lider, la cura sigue
-# cayendo sobre QUIEN se la bebio. Game.tick_heal/tick_mana_pocion tiquean estas colas cada frame.
+# cayendo sobre QUIEN se la bebio. Game.estados_mapa.tick_heal/tick_mana_pocion tiquean estas colas cada frame.
 # NO son @export a proposito: una poción a medias no se guarda en la partida (igual que antes).
 var heal_left: float = 0.0        # vida que queda por curar
 var heal_rate: float = 0.0        # vida/seg a la que cae
@@ -230,30 +230,30 @@ var mana_heal_turnos: float = 0.0
 # sus cargas. Como las colas de pocion, NO es @export: aguanta la sesion pero no el guardado --
 # volver a cargar la partida es empezar limpio.
 # Formato: {"elem": int, "pct": float, "usos": int, "cuerpo": bool, "estado": int, "prob": float,
-#           "intensidad": float}. Lo escribe Game.guardar_imbue_en_ficha y lo lee
-# Game.crear_player_combatant, que se lo pasa tal cual a Combatant.aplicar_imbue.
+#           "intensidad": float}. Lo escribe Game.estados_mapa.guardar_imbue_en_ficha y lo lee
+# Game.ficha.crear_player_combatant, que se lo pasa tal cual a Combatant.aplicar_imbue.
 var imbue: Dictionary = {}
 
 # LA MUNICION CARGADA en el arco o la ballesta (03/10, su decision: "como si fuera un buff de imbuicion"): lo que
 # no se disparo se queda puesto de una pelea a la siguiente, en vez de volver a la bolsa. {"ruta": String de la
 # MunicionData, "cals": [calidades]}; vacio = nada. A diferencia de imbue, SI va en el guardado: son flechas que
 # salieron de tu bolsa, y perderlas al recargar seria perder objetos. Si cambias a un arma que no la dispara,
-# vuelve a la bolsa (Game.equipar_arma).
+# vuelve a la bolsa (Game.ficha.equipar_arma).
 @export var municion_cargada: Dictionary = {}
 
 # ESTADOS ALTERADOS que se lleva puestos FUERA del combate (veneno, Pegajoso, Fortaleza...). Antes
 # morian con el Combatant al cerrar la pantalla: escapabas envenenado y salias limpio. Ahora salen
-# de la pelea contigo y siguen corriendo por el mapa a Game.SEG_POR_TURNO_FUERA segundos por turno.
+# de la pelea contigo y siguen corriendo por el mapa a Game.estados_mapa.SEG_POR_TURNO_FUERA segundos por turno.
 # Formato: una lista de dicts de StatusEffects.dict_de_instancia. SI se guardan (a diferencia del
 # imbue y de las colas de pocion, que son de sesion): un plato de cocina dura 20 minutos y cuesta
 # ingredientes, asi que evaporarse al guardar y salir seria un robo. Al LIDER no le vale con esto —
 # no viaja como PersonajeData sino en los campos planos del save (SaveData.player_estados).
 @export var estados: Array = []
-# Segundos acumulados hacia el proximo turno fuera de combate (ver Game.tick_estados).
+# Segundos acumulados hacia el proximo turno fuera de combate (ver Game.estados_mapa.tick_estados).
 @export var estados_reloj: float = 0.0
 # Cuanto le FRENAN esos estados por el mapa (1.0 = nada), como se pintan sus chips en el HUD (texto
 # plano y datos por chip) y cuanta carga extra le dan. Van CACHEADOS porque el mapa los pregunta en
-# cada frame: los pone Game.refrescar_cache_estados cada vez que `estados` cambia, no al leerlos.
+# cada frame: los pone Game.estados_mapa.refrescar_cache_estados cada vez que `estados` cambia, no al leerlos.
 var estados_spd: float = 1.0
 var estados_chip: String = ""
 # Un elemento por chip: [etiqueta, tooltip, icono, color]. Mismo contenido que estados_chip pero sin
@@ -263,11 +263,11 @@ var estados_mochila: float = 0.0
 # MULTIPLICADOR DE HABILIDAD por estado (clave -> factor; vacio o 1.0 = nada). Es el "10% mas de
 # Fuerza" del plato, y por el mapa hace falta en sitios que se leen constantemente (la vida maxima
 # del HUD, la capacidad de carga, la dificultad de cada minijuego de recoleccion), asi que se cachea
-# igual que los de arriba. Lo consumen Game.abilities_eff_de (dentro del combate) y
-# Game.stat_consolidado_eff (fuera). NUNCA stat_total: el plato no toca el reto ni la excelia.
+# igual que los de arriba. Lo consumen Game.ficha.abilities_eff_de (dentro del combate) y
+# Game.excelia.stat_consolidado_eff (fuera). NUNCA stat_total: el plato no toca el reto ni la excelia.
 var estados_hab: Dictionary = {}
 # SUERTE del plato de la fortuna: cuanto multiplica la probabilidad de drop, y que probabilidad hay
-# de que la cantidad salga DOBLE. Lo lee Game._tirar_drop, que corre una vez por bicho muerto.
+# de que la cantidad salga DOBLE. Lo lee Game.recolectar._tirar_drop, que corre una vez por bicho muerto.
 var estados_drop_mult: float = 1.0
 var estados_drop_doble: float = 0.0
 
@@ -297,7 +297,7 @@ func base_ataque_destreza() -> float:
 @export var pasivas_rng: Dictionary = {}
 # Pasivas que YA te han tocado pero que aun no sabes que tienes: la tirada cae mientras juegas y se
 # queda AQUI, callada y sin efecto, hasta que actualizas tu estado en el altar. Ahi se pasan a
-# pasivas_rng y se te enseñan (ver Game.consolidar_pasivas). Es la misma idea que la excelia
+# pasivas_rng y se te enseñan (ver Game.excelia.consolidar_pasivas). Es la misma idea que la excelia
 # pendiente: lo que haces cuenta desde el minuto uno, pero no se lee hasta que alguien te lo lee.
 @export var pasivas_pendientes: Dictionary = {}
 # Contadores OCULTOS de los perks de COMBATE.
@@ -306,7 +306,7 @@ func base_ataque_destreza() -> float:
 @export var recitado_exp: float = 0.0
 @export var dano_recibido_exp: float = 0.0
 @export var dano_infligido_exp: float = 0.0
-# El daño que has PARADO levantando la guardia (ver Game.contar_dano_bloqueado). Es el contador de
+# El daño que has PARADO levantando la guardia (ver Game.contadores.contar_dano_bloqueado). Es el contador de
 # la Autorregeneracion desde que dejo de ir por dano_recibido_exp, que premiaba justo lo contrario:
 # cuanto mejor te defendias, mas despacio subia.
 @export var dano_bloqueado_exp: float = 0.0
@@ -344,7 +344,7 @@ func base_ataque_destreza() -> float:
 # Los aprendidos NO tienen tope; los equipados, MAX_HECHIZOS (ver Game).
 @export var hechizos_aprendidos: Array = []
 @export var equipped_spells: Array = []
-# --- HABILIDADES de arma: lo que SABE y lo que LLEVA PUESTO (ver Game.habilidades_equipadas) ---
+# --- HABILIDADES de arma: lo que SABE y lo que LLEVA PUESTO (ver Game.saber.habilidades_equipadas) ---
 # Las que le ha enseñado el maestro del pueblo (Array[AbilityData]). Las `inicial` NO estan aqui:
 # esas se saben siempre, vengan con el arma que vengan. Es POR PERSONAJE: cada compañero paga
 # las suyas.
@@ -453,7 +453,7 @@ func asegurar_stats() -> void:
 
 
 # SUBIR DE NIVEL: congelar en las BASES lo que dan las basicas VISIBLES 'a' (x spike). UNA SOLA COPIA (23/11): la usan
-# Game.subir_nivel y el simulador de peleas. Antes el simulador la tenia copiada a mano y se dejo el mana maximo, el
+# Game.excelia.subir_nivel y el simulador de peleas. Antes el simulador la tenia copiada a mano y se dejo el mana maximo, el
 # ataque por Destreza, el critico, la eficacia y la resistencia por Voluntad: sus personajes de los niveles 2+ salian
 # mas flojos que los del juego. Lo vigila tools/unitarias/test_subida_nivel.gd.
 # Se bakea con las MISMAS formulas multiplicativas que usa el jugador en combate (*_jugador), asi lo que se congela es
@@ -476,8 +476,8 @@ func bakear_subida(a: Abilities, spike: float) -> void:
 	base_resist_voluntad += StatsMath.resist_de_voluntad(float(a.voluntad)) * spike
 
 
-# Y el TOTAL OCULTO al subir (ver Game.subir_nivel): se infla x spike y la marca del nivel sube a el. Tambien compartido
-# con el simulador: de este total (el consolidado) sale la ENERGIA MAXIMA (Game.max_aguante_de).
+# Y el TOTAL OCULTO al subir (ver Game.excelia.subir_nivel): se infla x spike y la marca del nivel sube a el. Tambien compartido
+# con el simulador: de este total (el consolidado) sale la ENERGIA MAXIMA (Game.excelia.max_aguante_de).
 func inflar_total_al_subir(spike: float) -> void:
 	asegurar_stats()
 	for s in Abilities.NOMBRES:

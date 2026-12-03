@@ -9,7 +9,7 @@
 #  96 (MenuScaffold.rejilla_objetos) y la ficha del producto, la cantidad − n + y el boton.
 #
 #  Lo que vende cada puesto y cuando esta abierto: VendedoresPlan. El precio y el cobro, los de la tienda
-#  (Game.precio_mostrador / Game.comprar_lote).
+#  (Game.tienda.precio_mostrador / Game.tienda.comprar_lote).
 # ============================================================
 extends CanvasLayer
 const HudEstilo = preload("res://scripts/ui/hud_estilo.gd")
@@ -128,7 +128,7 @@ func _construir() -> void:
 #  ABRIR Y CERRAR
 # ============================================================
 func abrir(vendedor: int) -> void:
-	if Game._active_layer != null or Game.debug_panel_open:
+	if Game._active_layer != null or Game.partidas.debug_panel_open:
 		return
 	if not VendedoresPlan.vende(vendedor, CicloDia.segundo()):
 		return
@@ -212,7 +212,7 @@ func _elegir(i: int) -> void:
 
 
 func _precio(m: Resource) -> int:
-	return Game.precio_mostrador(m, 1)
+	return Game.tienda.precio_mostrador(m, 1)
 
 
 # La ficha del producto: la de un ingrediente en la tienda (shop_menu.ficha_objeto, rama MaterialData),
@@ -255,14 +255,14 @@ func _pintar_ficha() -> void:
 	var botones := HBoxContainer.new()
 	botones.alignment = BoxContainer.ALIGNMENT_END
 	_acciones.add_child(botones)
-	MenuScaffold.pastilla(botones, "Comprar", func(): _comprar(md), true, Game.puede_pagar(precio))
+	MenuScaffold.pastilla(botones, "Comprar", func(): _comprar(md), true, Game.tienda.puede_pagar(precio))
 
 
 const TOPE := 99
 
 func _comprar(md: MaterialData) -> void:
 	var n: int = _cant
-	var cobrado: int = Game.comprar_lote([{"base": md, "tier": 1, "n": n}])
+	var cobrado: int = Game.tienda.comprar_lote([{"base": md, "tier": 1, "n": n}])
 	if cobrado <= 0:
 		_aviso.add_theme_color_override("font_color", Color(0.9, 0.5, 0.5))
 		_aviso.text = "No te llega para %s ×%d." % [md.nombre, n]

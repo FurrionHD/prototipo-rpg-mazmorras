@@ -19,14 +19,14 @@ func _ready() -> void:
 	# UN GRUPO DE VERDAD (el de la partida de referencia), para que salga la fila de retratos como en el juego.
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 		Game.party.clear()
 		for i in mini(4, Game.plantilla.size()):
 			Game.party.append(Game.plantilla[i])
 		Game.lider_idx = 0
 	var pj: PersonajeData = Game.lider()
 	pj.equipped_main = Game.crear_item(load("res://resources/weapons/daga.tres"), 1, 0, {})
-	pj.habilidades_aprendidas = Game.pool_habilidades(pj).duplicate()
+	pj.habilidades_aprendidas = Game.saber.pool_habilidades(pj).duplicate()
 	pj.level = 2
 	Game.money = 6000
 	var rafaga: String = "res://resources/abilities/rafaga.tres"

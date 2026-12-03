@@ -54,7 +54,7 @@ func _revisar(arena: ArenaCombate, que: String) -> void:
 func _correr() -> void:
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 	Game.semilla_mundo = 424242
 	# EN SU SALA (etapa 4, 26/10): la prueba es la sala, con el piso 1 montado como lo monta ella (mundo_ref ya cargado).
 	mi_sala = preload("res://tools/prueba_sala_propia.gd").new()
@@ -105,7 +105,7 @@ func _correr() -> void:
 	_ver(brotes > 0, "salen brotes en plena pelea (%d de 4)" % brotes)
 	print("2) los que quedan por el piso, persiguiendote desde lejos")
 	for n in get_tree().get_nodes_in_group("enemy"):
-		if is_instance_valid(n) and not Game.esta_en_combate(n) and not n.esta_muerto():
+		if is_instance_valid(n) and not Game.en_pelea.esta_en_combate(n) and not n.esta_muerto():
 			n._objetivo = jug
 			n._state = n.State.CHASE
 	await _segundos(6.0)
@@ -113,7 +113,7 @@ func _correr() -> void:
 	print("3) uno LEJOS de la zona intenta unirse (lo que pasa en multi, con el mapa sin pausa)")
 	var lejos: Node2D = null
 	for n in get_tree().get_nodes_in_group("enemy"):
-		if is_instance_valid(n) and not Game.esta_en_combate(n) and not n.esta_muerto() 				and arena.distancia_al_borde((n as Node2D).global_position) < -100.0:
+		if is_instance_valid(n) and not Game.en_pelea.esta_en_combate(n) and not n.esta_muerto() 				and arena.distancia_al_borde((n as Node2D).global_position) < -100.0:
 			lejos = n
 			break
 	_ver(lejos != null, "hay un enemigo lejos de la zona")
@@ -125,7 +125,7 @@ func _correr() -> void:
 	print("4) uno que llega AL BORDE desde fuera entra solo, colocado dentro")
 	var otro: Node2D = null
 	for n in get_tree().get_nodes_in_group("enemy"):
-		if is_instance_valid(n) and not Game.esta_en_combate(n) and not n.esta_muerto():
+		if is_instance_valid(n) and not Game.en_pelea.esta_en_combate(n) and not n.esta_muerto():
 			otro = n
 			break
 	var sitio := Vector2.INF
@@ -143,7 +143,7 @@ func _correr() -> void:
 		# Si la pelea esta llena (5), se queda en la cola: se mata a uno para que haya hueco.
 		otro.global_position = sitio
 		await _segundos(1.5)
-		_ver(Game.esta_en_combate(otro) or Game._cola_combate.has(otro), "entra en la pelea (o a su cola)")
+		_ver(Game.en_pelea.esta_en_combate(otro) or Game._cola_combate.has(otro), "entra en la pelea (o a su cola)")
 		_ver(arena.contiene(otro.global_position), "y esta DENTRO de la zona (%s)" % otro.global_position.round())
 	print("FIN: %s (%d MAL)" % ["TODO BIEN" if _mal == 0 else "HAY FALLOS", _mal])
 	get_tree().quit(1 if _mal > 0 else 0)

@@ -37,26 +37,26 @@ func _on_filtro(i: int) -> void:
 
 func _ficha(vb: VBoxContainer) -> void:
 	var item: Resource = t.stacks[t.sel]
-	MenuScaffold.titulo_item(vb, Game.item_display_name(item), Game.color_rareza_de(item),
-		Game.intensidad_rareza_de(item))
+	MenuScaffold.titulo_item(vb, Game.escaparate.item_display_name(item), Game.escaparate.color_rareza_de(item),
+		Game.escaparate.intensidad_rareza_de(item))
 	MenuScaffold.banner_item(vb, item, "", "En el baúl")
 	vb.add_child(HSeparator.new())
 	# LO QUE PIERDES. Una mochila o una herramienta no se mejoran ni se desgastan: de ellas importa lo
 	# que cargan o lo que te ahorran.
 	if item is BackpackData:
-		t.row(vb, "Capacidad", "+%.0f de carga" % Game.capacidad_mochila(item as BackpackData))
+		t.row(vb, "Capacidad", "+%.0f de carga" % Game.ficha.capacidad_mochila(item as BackpackData))
 	elif item is ToolData:
-		t.row(vb, "Aporta", MenuScaffold.texto_efecto_herramienta(item as ToolData, Game.tool_mods(item as ToolData)))
+		t.row(vb, "Aporta", MenuScaffold.texto_efecto_herramienta(item as ToolData, Game.utiles.tool_mods(item as ToolData)))
 	else:
-		t.row(vb, "Mejoras", "+%d" % Game.mejoras_actuales(item))
-		t.row(vb, "Durabilidad", Game.durabilidad_txt_item(item), Game.durabilidad_color(item))
+		t.row(vb, "Mejoras", "+%d" % Game.mejora.mejoras_actuales(item))
+		t.row(vb, "Durabilidad", Game.desgaste.durabilidad_txt_item(item), Game.desgaste.durabilidad_color(item))
 		MenuScaffold.bloque_runas(vb, item)
 		# Fundirla se lleva sus runas por delante: que se sepa ANTES de pulsar.
 		if not Runas.runas_de(item).is_empty():
 			MenuScaffold._linea_color(vb, "⚠ Al fundirla pierdes su set y los atributos secundarios de sus runas (las runas no vuelven).",
 				Color(0.95, 0.55, 0.45), 12)
 
-	var d: Dictionary = Game.fundir_devuelve(item)
+	var d: Dictionary = Game.mejora.fundir_devuelve(item)
 	vb.add_child(HSeparator.new())
 	MenuScaffold.titulo(vb, "RECUPERAS", 13)
 	var fila := HFlowContainer.new()
@@ -78,16 +78,16 @@ func _ficha(vb: VBoxContainer) -> void:
 
 	var pie: VBoxContainer = t.acciones()
 	pie.add_child(HSeparator.new())
-	MenuScaffold.pastilla(pie, "Deshacer", func() -> void: _deshacer(item), true, Game.puede_fundir(item))
+	MenuScaffold.pastilla(pie, "Deshacer", func() -> void: _deshacer(item), true, Game.mejora.puede_fundir(item))
 
 
 func _deshacer(item: Resource) -> void:
-	var nombre: String = Game.item_display_name(item)
+	var nombre: String = Game.escaparate.item_display_name(item)
 	if not await Net.hogar.abrir_taller():
 		t.ocupado()
 		t.rebuild()
 		return
-	var ok: bool = Game.fundir_item(item)
+	var ok: bool = Game.mejora.fundir_item(item)
 	Net.hogar.cerrar_taller()
 	if ok:
 		t.sel = 0   # la pieza ya no existe

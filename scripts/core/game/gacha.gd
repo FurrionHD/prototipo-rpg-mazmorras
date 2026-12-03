@@ -100,7 +100,7 @@ func pesos_grimorio(pool: Array, pj: PersonajeData = null) -> Dictionary:
 			continue
 		var r: int = int(s.rareza)
 		por_banda[r] = int(por_banda.get(r, 0)) + 1
-	var sabidos: Array = Game.hechizos_sabidos(p) if p != null else []
+	var sabidos: Array = Game.saber.hechizos_sabidos(p) if p != null else []
 	var out := {}
 	for s in pool:
 		if s == null:

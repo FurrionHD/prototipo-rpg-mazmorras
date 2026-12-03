@@ -388,7 +388,7 @@ func _ready() -> void:
 		return
 
 	_construir()
-	Game.precalentar_pelea()  # lo que pagaba la primera pelea, ahora tapado por la pantalla de carga
+	Game.en_pelea.precalentar_pelea()  # lo que pagaba la primera pelea, ahora tapado por la pantalla de carga
 	Cargando.piso_montado()   # la pantalla de carga se va cuando el piso va fluido (ver Cargando)
 
 
@@ -472,7 +472,7 @@ func _construir(por_la_bajada: bool = false) -> void:
 	# Y si el piso tiene JEFE, se le reserva su sala (mas grande, con los accesos mas anchos). El
 	# minimo de sala se mide entonces contra el pasillo MAS ANCHO del piso -el suyo, ancho_pas+1-, o
 	# en los pisos hondos la sala mas pequeña se confundiria con el camino a su puerta.
-	var jefe: bool = Game.BOSSES.has(_piso_construido)
+	var jefe: bool = Game.reloj_jefes.BOSSES.has(_piso_construido)
 	var pas_max: int = ancho_pas + (1 if jefe else 0)
 	gen.generar(w, h, _semilla_del_piso(),
 		salas, _sala_min_piso(pas_max), sala_max, ancho_pas,
@@ -548,7 +548,7 @@ func _construir_arena() -> void:
 	var destino: Vector2 = gen.centro_px(Vector2i(cx, fondo - 4))
 	# Los recados de un solo uso se consumen igual, aunque aqui no signifiquen nada.
 	Game.entrada_por_atajo = false
-	Game.pos_cargada = Vector2.INF
+	Game.partidas.pos_cargada = Vector2.INF
 	_zona_aterrizaje = gen.zona_en(Vector2i((destino / celda).floor()))
 	var player := PisoVivo.primero_de(self, &"player")
 	if player != null and player.has_method("recolocar"):
@@ -599,7 +599,7 @@ func limpiar_arena() -> void:
 				continue   # los de una pelea en marcha se quedan: la pelea los necesita
 			e.remove_from_group(grupo)
 			e.queue_free()
-	Game.combate_activo()
+	Game.en_pelea.combate_activo()
 
 
 # Cada piso, su mapa. La base es la SEMILLA DEL MUNDO de ESTA PARTIDA: cada jugador (y cada
@@ -615,7 +615,7 @@ func _numero() -> int:
 # los de la maquina, como antes.
 func _es_arena() -> bool:
 	var pv: PisoVivo = PisoVivo.de(self)
-	return pv.es_arena if pv != null else Game.es_arena()
+	return pv.es_arena if pv != null else Game.arena_mapa.es_arena()
 
 
 func _piso_red() -> int:
@@ -831,7 +831,7 @@ func _apagar_la_luz() -> void:
 	# Y los BROTES de la sala del jefe, que son la unica luz que tiene: van despues (acumulan sobre
 	# las flores, no las sustituyen) y con el radio y la intensidad que pida SU jefe.
 	if not _celdas_brote.is_empty():
-		var jefe: EnemyData = Game.boss_del_piso(_piso_construido)
+		var jefe: EnemyData = Game.reloj_jefes.boss_del_piso(_piso_construido)
 		if jefe != null:
 			_niebla.poner_brotes(_celdas_brote, jefe.sala_luz_radio, jefe.sala_luz_intensidad)
 
@@ -926,7 +926,7 @@ const SALA_JEFE_DEGRADADO := 7   # celdas de pasillo por las que se va deshacien
 func _decorar_sala_jefe() -> void:
 	if _boss_sala.size == Vector2i.ZERO:
 		return
-	var data: EnemyData = Game.boss_del_piso(_piso_construido)
+	var data: EnemyData = Game.reloj_jefes.boss_del_piso(_piso_construido)
 	if data == null:
 		return
 	_freno_mancha = data.sala_freno
@@ -1096,9 +1096,9 @@ func _colocar_actores(por_la_bajada: bool = false) -> void:
 	var por_atajo: bool = Game.entrada_por_atajo
 	Game.entrada_por_atajo = false
 	var destino: Vector2 = fondo if (por_la_bajada or por_atajo) else centro
-	if Game.pos_cargada != Vector2.INF:
-		destino = Game.pos_cargada
-		Game.pos_cargada = Vector2.INF   # de un solo uso: solo al cargar la partida
+	if Game.partidas.pos_cargada != Vector2.INF:
+		destino = Game.partidas.pos_cargada
+		Game.partidas.pos_cargada = Vector2.INF   # de un solo uso: solo al cargar la partida
 
 	# La zona en la que caes, sea cual sea el camino por el que has llegado (boca, fondo o el sitio
 	# exacto de una partida cargada): _crear_zonas la lee para NO poblarla. Se saca del destino YA
@@ -1146,7 +1146,7 @@ func _colocar_actores(por_la_bajada: bool = false) -> void:
 	# EXCEPCION: en un piso con boss SIN MATAR no hay bajada ni salida. Es un callejon: o lo
 	# matas, o te vuelves por donde has venido.
 	_salida_pos = fondo + Vector2(0.0, -2.0 * float(DungeonGenerator.CELDA))
-	if lejana.size != Vector2i.ZERO and not Game.piso_bloqueado(_numero()):
+	if lejana.size != Vector2i.ZERO and not Game.reloj_jefes.piso_bloqueado(_numero()):
 		abrir_salidas()
 
 
@@ -1164,7 +1164,7 @@ func abrir_salidas() -> void:
 	# Salida al PUEBLO junto a la bajada: el premio del boss es no tener que desandar el
 	# camino. Van separadas 3 celdas porque el jugador solo puede interactuar con el
 	# interactable MAS CERCANO (player._try_interact): pegadas, una taparia a la otra.
-	if not Game.BOSSES.has(_numero()):
+	if not Game.reloj_jefes.BOSSES.has(_numero()):
 		return
 	var puerta = _exit_script.new()
 	puerta.position = _salida_pos + Vector2(3.0 * float(DungeonGenerator.CELDA), 0.0)
@@ -1181,7 +1181,7 @@ func _colocar_boss() -> void:
 	# transicion de escalera, una construccion diferida desde _ready, o el piso de otro jugador en
 	# multi. Cuando divergen se planta el jefe EQUIVOCADO, o ninguno -- y como piso_bloqueado() cierra
 	# la bajada y la salida hasta que cae, el piso se queda en callejon sin salida.
-	var data: EnemyData = Game.boss_del_piso(_piso_construido)
+	var data: EnemyData = Game.reloj_jefes.boss_del_piso(_piso_construido)
 	if data == null:
 		return
 	# LA SALA RESERVADA del generador (la grande del centro, ver SALA_JEFE_MULT). _sala_central se
@@ -1216,8 +1216,8 @@ func _colocar_boss() -> void:
 	if Game.memoria_pisos.has(_piso_construido):
 		return
 	# Y si esta MUERTO y su reloj no ha cumplido, no se planta: la mazmorra ya no se olvida al pasar
-	# por el pueblo, asi que el jefe vuelve por tiempo (ver Game.BOSS_RESPAWN).
-	if not Game.boss_disponible(_piso_construido):
+	# por el pueblo, asi que el jefe vuelve por tiempo (ver Game.reloj_jefes.BOSS_RESPAWN).
+	if not Game.reloj_jefes.boss_disponible(_piso_construido):
 		print("[mazmorra] el jefe del piso ", _piso_construido, " sigue muerto: aun le queda reloj")
 		return
 	# Y se le abre hueco en el aforo, igual que en el respawn por reloj (ver _hacer_sitio_al_jefe).
@@ -1454,7 +1454,7 @@ const BOSS_ALCANCE_SONDA := 6    # hasta cuantas celdas se mira en cada una
 func _mandarlo_al_hueco(e: Node2D, centro: Vector2) -> Vector2:
 	if e == null or not is_instance_valid(e) or gen == null:
 		return centro
-	var data: EnemyData = Game.boss_del_piso(_piso_construido)
+	var data: EnemyData = Game.reloj_jefes.boss_del_piso(_piso_construido)
 	var cel_centro: Vector2i = celda_de_px(centro)
 	var radio_b: int = _radio_aviso_de(data)
 	var anchas: int = maxi(1, _celdas_de_ancho(data))
@@ -1871,7 +1871,7 @@ func _crear_recolectable(tipo: int, celda: Vector2i) -> bool:
 	# ¿Agotada? Reaparece cuando han pasado RESPAWN_SEGUNDOS de RELOJ DE PARED desde que la picaste.
 	# le toca, se limpia el sello y nace como nueva; si no, no nace todavia.
 	if _agotados.has(celda):
-		if Game.reloj_mundo() - float(_agotados[celda]) < Game.RESPAWN_SEGUNDOS:
+		if Game.reloj_mundo() - float(_agotados[celda]) < Game.recolectar.RESPAWN_SEGUNDOS:
 			return false
 		_olvidar_agotado(celda)
 	var m: MaterialData = _material_del_sitio(celda, _nonce_del_sitio(celda))
@@ -1958,9 +1958,9 @@ func _olvidar_agotado(celda: Vector2i) -> void:
 
 # RESPAWN DEL JEFE, EN CALIENTE. Por el mismo motivo que el de las vetas (Net.recoleccion._barrer_respawns): el jefe ya no
 # vuelve porque la mazmorra se olvide al pasar por el pueblo (ya no se olvida), vuelve por reloj (ver
-# Game.BOSS_RESPAWN), y hay que poder verlo volver estando plantado en su sala.
+# Game.reloj_jefes.BOSS_RESPAWN), y hay que poder verlo volver estando plantado en su sala.
 #
-# Quien decide si "toca" es Game.boss_disponible, que en sesion pregunta al host: aqui solo se planta.
+# Quien decide si "toca" es Game.reloj_jefes.boss_disponible, que en sesion pregunta al host: aqui solo se planta.
 # Lleva su propio latido (_t_boss) y se comprueba lo minimo, que esto corre en cada frame.
 func _repoblar_boss(delta: float) -> void:
 	if _boss_pos == Vector2.INF or _boss_naciendo:
@@ -1983,13 +1983,13 @@ func _repoblar_boss(delta: float) -> void:
 	_t_boss = RESPAWN_CHECK_CADA
 	# MULTIJUGADOR: lo planta el DUEÑO del piso, el mismo que lo coloca al construirlo. El que espeja
 	# lo vera aparecer por red.
-	if not Net.pisos.simulo_el_piso_de(self) or not Game.boss_disponible(_piso_construido):
+	if not Net.pisos.simulo_el_piso_de(self) or not Game.reloj_jefes.boss_disponible(_piso_construido):
 		return
 	# ¿Ya hay uno de pie? Los cadaveres estan en el grupo "corpse", asi que basta con mirar "enemy".
 	for n in PisoVivo.nodos_de(self, "enemy"):
 		if is_instance_valid(n) and n.es_boss:
 			return
-	var data: EnemyData = Game.boss_del_piso(_piso_construido)
+	var data: EnemyData = Game.reloj_jefes.boss_del_piso(_piso_construido)
 	if data == null:
 		return
 	_hacer_sitio_al_jefe()
@@ -2003,7 +2003,7 @@ func _repoblar_boss(delta: float) -> void:
 #
 # OJO CON LA INVARIANTE: esto NO es un permiso, es una cortesia. El valor que devuelve hay_sitio se
 # IGNORA y el jefe nace pase lo que pase. Un jefe que no naciera por aforo dejaria el piso tapiado
-# para siempre, porque Game.piso_bloqueado() cierra la bajada y la salida hasta que caiga.
+# para siempre, porque Game.reloj_jefes.piso_bloqueado() cierra la bajada y la salida hasta que caiga.
 #
 # Se fuerza (el segundo true) como hacen los brotes gordos: se recicla al vivo mas lejano sea cual
 # sea su distancia. _reciclar_lejano ya se salta al propio boss y a los espejos, y los cadaveres
@@ -2033,7 +2033,7 @@ var _boss_cartel: Label = null
 var _t_cartel: float = 0.0
 
 func _refrescar_cartel_boss() -> void:
-	var falta: float = Game.boss_restante(_piso_construido)
+	var falta: float = Game.reloj_jefes.boss_restante(_piso_construido)
 	# -1 = el piso no tiene jefe; 0 = ya toca (y entonces esta a punto de plantarse, o ya esta de pie).
 	var mostrar: bool = falta > 0.0 and _boss_pos != Vector2.INF and _jugador_en_la_sala_del_jefe()
 	if not mostrar:
@@ -2208,7 +2208,7 @@ var _sitios: Dictionary = {}
 
 
 # Que material y de que tipo brota en esa celda, o {} si ahi no hay sitio de recoleccion. Lo usa
-# Game.capturar_mapa para que el plano sepa dibujar una celda AGOTADA cuando le venza el respawn:
+# Game.mapa_visto.capturar_mapa para que el plano sepa dibujar una celda AGOTADA cuando le venza el respawn:
 # sin esto, el mapa se queda sin saber de que color pintarla y la celda desaparece del plano.
 func sitio_de(celda: Vector2i) -> Dictionary:
 	return _sitios.get(celda, {})
@@ -2233,7 +2233,7 @@ func material_de_sitio(celda: Vector2i) -> MaterialData:
 #
 # 'retraso' es lo que tarda de MAS que un nodo normal (la despensa, el doble). Se suma al sello en
 # vez de guardarse aparte para que las restas de ahi abajo no tengan que saber de tipos: ver
-# Game.RESPAWN_RETRASO_DESPENSA.
+# Game.recolectar.RESPAWN_RETRASO_DESPENSA.
 func marcar_agotado(celda: Vector2i, retraso: float = 0.0) -> void:
 	var sello: float = Game.reloj_mundo() + retraso
 	_agotados[celda] = sello
@@ -2266,7 +2266,7 @@ func _marcar_seguras(celdas: Array) -> void:
 		if (gen.zonas[i]["celdas"] as Array).is_empty() or gen.celdas_de_parto(i).is_empty():
 			continue
 		paridoras += 1
-	if Game.BOSSES.has(_piso_construido):
+	if Game.reloj_jefes.BOSSES.has(_piso_construido):
 		paridoras -= 1   # la sala central se la queda el jefe y tampoco pare
 
 	if paridoras < 2:
@@ -2417,7 +2417,7 @@ func _precalentar_sprites() -> void:
 		for e in spawn_table.aplanar(_numero()):
 			datas.append(e["data"])
 	# El jefe va aparte: no esta en la tabla de partos, y es justo el mas caro de generar.
-	var jefe: EnemyData = Game.boss_del_piso(_numero())
+	var jefe: EnemyData = Game.reloj_jefes.boss_del_piso(_numero())
 	if jefe != null:
 		datas.append(jefe)
 	if datas.is_empty():
@@ -2585,7 +2585,7 @@ func _restaurar_estado() -> void:
 	if mem.is_empty():
 		return
 
-	var data_boss: EnemyData = Game.boss_del_piso(_piso_construido)
+	var data_boss: EnemyData = Game.reloj_jefes.boss_del_piso(_piso_construido)
 	for d in (mem.get("enemigos", []) as Array):
 		# zona < 0 = la foto no sabe de que sala era (la rehizo un espejo tras caerse su dueño,
 		# ver Net.pisos._foto_de_mis_espejos): se le busca la mas cercana, o la sala no lo contaria en su
@@ -2790,7 +2790,7 @@ func crear_enemigo(data: EnemyData, pos: Vector2, radio: float, t: float = -1.0,
 	var e = _enemy_scene.instantiate()
 	e.data = data
 	# MUÑECO DE PRUEBAS (solo la arena): el modo va EN EL ENEMIGO y viaja con su alta, asi vale tambien
-	# en la sala, que es la que ejecuta la pelea (ver Game.volver_muneco).
+	# en la sala, que es la que ejecuta la pelea (ver Game.en_pelea.volver_muneco).
 	if not muneco.is_empty():
 		e.set_meta("muneco", muneco)
 	e.wander_radius = radio
@@ -2852,7 +2852,7 @@ func _process(delta: float) -> void:
 		var celda: Vector2i = Vector2i((pj / DungeonGenerator.CELDA).floor())
 		var z: int = gen.zona_en(celda)
 		if z >= 0 and not _es_arena():   # la arena no va a la libreta
-			Game.vistas_de_piso(_piso_construido)[z] = true
+			Game.mapa_visto.vistas_de_piso(_piso_construido)[z] = true
 
 	# MULTIJUGADOR (hito 5.4): el congelado se mide contra el aliado MAS CERCANO, no solo contra mi.
 	# Yo simulo el piso para TODOS, asi que medir solo desde mi cuerpo dejaba dormidos a los bichos
@@ -2921,7 +2921,7 @@ func _pudrir_cadaveres() -> void:
 		if sello < 0.0 or Game.tiempo_mazmorra < sello:
 			continue
 		# El BOSS no se pudre: su cuerpo es el hito que dice que el piso esta abierto, y su vuelta la
-		# lleva su propio reloj (Game.BOSS_RESPAWN), no este.
+		# lleva su propio reloj (Game.reloj_jefes.BOSS_RESPAWN), no este.
 		if c.get("es_boss"):
 			continue
 		# Su cristal se queda en el suelo, DAÑADO (ver Enemy.cristal_podrido). Por soltar_en_suelo y no
@@ -2929,7 +2929,7 @@ func _pudrir_cadaveres() -> void:
 		var cri: Cristal = c.cristal_podrido()
 		if cri != null:
 			var pv: PisoVivo = PisoVivo.de(self)
-			Game.soltar_en_suelo(cri, c.global_position, 1, pv.lugar if pv != null else "")
+			Game.al_suelo.soltar_en_suelo(cri, c.global_position, 1, pv.lugar if pv != null else "")
 		c.desvanecer()
 
 
@@ -3030,7 +3030,7 @@ func dev_forzar_jefe() -> String:
 	for n in PisoVivo.nodos_de(self, "enemy"):
 		if is_instance_valid(n) and n.es_boss:
 			return "el jefe ya está de pie"
-	var data: EnemyData = Game.boss_del_piso(_piso_construido)
+	var data: EnemyData = Game.reloj_jefes.boss_del_piso(_piso_construido)
 	if data == null:
 		return "el piso %d no tiene jefe" % _piso_construido
 	_hacer_sitio_al_jefe()

@@ -57,34 +57,34 @@ func _correr() -> void:
 		nom = "temblor"
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 	Game.semilla_mundo = 424242
 	# SUELO_DUAL=espada_corta,daga: la principal y la secundaria (la mano que se ve pegar en cada golpe).
 	var dual: String = OS.get_environment("SUELO_DUAL")
 	if dual != "":
 		var pz: PackedStringArray = dual.split(",")
-		Game.equipar_arma(load("res://resources/weapons/%s.tres" % pz[0]))
+		Game.ficha.equipar_arma(load("res://resources/weapons/%s.tres" % pz[0]))
 		# Dos iguales (dos mazas): la segunda, una COPIA (la misma arma fisica no va en las dos manos).
 		var otra: Resource = load("res://resources/weapons/%s.tres" % pz[1])
 		if pz[0] == pz[1]:
 			otra = otra.duplicate()
-		print("  secundaria: ", Game.equipar_secundaria(otra))
+		print("  secundaria: ", Game.ficha.equipar_secundaria(otra))
 		# Y la habilidad EQUIPADA: sin eso no se sabe que arma la aporta y cae a la principal.
 		var hab: String = OS.get_environment("SUELO_HAB")
-		print("  equipada: ", Game.colocar_habilidad(load("res://resources/abilities/%s.tres" % hab), 0))
+		print("  equipada: ", Game.saber.colocar_habilidad(load("res://resources/abilities/%s.tres" % hab), 0))
 	# SUELO_ARMA=baston, o daga+varita: la principal y, si va, la varita en la izquierda (26/09).
 	var arma: String = OS.get_environment("SUELO_ARMA")
 	if arma != "":
 		var pa: PackedStringArray = arma.split("+")
-		Game.equipar_arma(load("res://resources/weapons/%s.tres" % pa[0]))
+		Game.ficha.equipar_arma(load("res://resources/weapons/%s.tres" % pa[0]))
 		if pa.size() > 1 and pa[1] == "varita":
-			print("  varita: ", Game.equipar_secundaria(load("res://resources/wands/varita.tres")))
+			print("  varita: ", Game.ficha.equipar_secundaria(load("res://resources/wands/varita.tres")))
 	# SUELO_ESCUDO=escudo_pequeno (26/11): el escudo en la izquierda (el Avance cubierto del estoque, con rodela).
 	if OS.get_environment("SUELO_ESCUDO") != "":
-		print("  escudo: ", Game.equipar_secundaria(load("res://resources/shields/%s.tres" % OS.get_environment("SUELO_ESCUDO"))))
+		print("  escudo: ", Game.ficha.equipar_secundaria(load("res://resources/shields/%s.tres" % OS.get_environment("SUELO_ESCUDO"))))
 	get_tree().change_scene_to_file("res://scenes/levels/town.tscn")
 	await _esperar(5)
-	Game.entrar_arena_de_pruebas()
+	Game.dev.entrar_arena_de_pruebas()
 	await _esperar(15)
 	var jug: Node2D = get_tree().get_first_node_in_group("player") as Node2D
 	if jug == null:
@@ -291,9 +291,9 @@ func _correr() -> void:
 	if dual != "" and not combat._player.ability_hands.has(ab):
 		var idxs: Array = []
 		var pj: PersonajeData = Game.lider()
-		if Game.habilidades_de_item(pj.equipped_main).has(ab):
+		if Game.saber.habilidades_de_item(pj.equipped_main).has(ab):
 			idxs.append(0)
-		if pj.equipped_off is WeaponData and Game.habilidades_de_item(pj.equipped_off).has(ab):
+		if pj.equipped_off is WeaponData and Game.saber.habilidades_de_item(pj.equipped_off).has(ab):
 			idxs.append(1)
 		combat._player.ability_hands[ab] = idxs if not idxs.is_empty() else [0]
 		print("  manos de la habilidad: ", combat._player.ability_hands[ab])

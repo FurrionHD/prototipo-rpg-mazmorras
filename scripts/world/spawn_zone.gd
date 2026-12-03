@@ -7,7 +7,7 @@
 #  RITMO: espera un tiempo ALEATORIO dentro de una franja y lo vuelve a tirar tras cada
 #  parto -no es un metronomo- y la franja es LENTA a proposito: entre pelear, extraer el
 #  cristal y moverte pasa mucho tiempo real, y una sala escupiendo bichos cada 10 s te
-#  ahoga. Ademas, mientras peleas el arbol esta en pausa (Game._abrir_pelea), asi que
+#  ahoga. Ademas, mientras peleas el arbol esta en pausa (Game.en_pelea._abrir_pelea), asi que
 #  estos relojes se congelan solos: al salir de un combate no te encuentras la sala
 #  repoblada de golpe.
 #
@@ -343,7 +343,7 @@ func _puestos_a_respetar() -> Array:
 	var jugador := get_tree().get_first_node_in_group("player")
 	if jugador is Node2D and not Net.soy_sala:
 		# Espejar la pelea de otro cuenta como estar peleando: tampoco ves venir al que nace al lado.
-		var d: float = DIST_MIN_PELEANDO if Game.hay_pelea_en_pantalla() else dist_min_jugador
+		var d: float = DIST_MIN_PELEANDO if Game.en_pelea.hay_pelea_en_pantalla() else dist_min_jugador
 		out.append([(jugador as Node2D).global_position, d])
 	for r in Net.jugadores.jugadores_remotos_aqui(_lugar()):
 		out.append([r["pos"], DIST_MIN_PELEANDO if r["peleando"] else dist_min_jugador])

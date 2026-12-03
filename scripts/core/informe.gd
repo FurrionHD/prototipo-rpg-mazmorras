@@ -50,7 +50,7 @@ static func _recoger() -> Array:
 		if pj == lider:
 			etq.append("LIDER")
 		etq.append("EQUIPO" if Game.party.has(pj) else "banquillo")
-		if Game.esta_de_encargo(pj):
+		if Game.encargos_grupo.esta_de_encargo(pj):
 			etq.append("DE ENCARGO")
 		if pj.es_original:
 			etq.append("original")
@@ -97,7 +97,7 @@ static func _resumen(L: Array[String], fichas: Array) -> void:
 			nota = "DUPLICADO (copia rancia, clave '%s')" % String(f.get("clave", "?"))
 		L.append("  %-22s %-12s %8.0f %7.3f %10.2f  %s" % [
 			pj.nombre.substr(0, 22), String(f["dueno"]).substr(0, 12),
-			Game.poder_jugador_nivel(pj), Game.reto(128.0, 1, pj), pend, nota])
+			Game.excelia.poder_jugador_nivel(pj), Game.excelia.reto(128.0, 1, pj), pend, nota])
 	_avisar_duplicados(L, fichas)
 
 
@@ -183,7 +183,7 @@ static func _cabecera(L: Array[String]) -> void:
 static func _oficios(L: Array[String]) -> void:
 	L.append("")
 	L.append("[OFICIOS]  (quien lo trabaja hoy y su contador; el de cada uno sale en su ficha)")
-	for d in Game.DESARROLLOS:
+	for d in Game.excelia.DESARROLLOS:
 		if str(d.get("tipo", "")) != "oficio":
 			continue
 		var id: String = str(d["id"])
@@ -233,14 +233,14 @@ static func _habilidades(L: Array[String], pj: PersonajeData) -> void:
 	# Y con el PLATO puesto, que es lo que de verdad arma los minijuegos y los oficios.
 	var con_plato: Array[String] = []
 	for s in STATS:
-		con_plato.append("%s %.1f" % [s.substr(0, 3), Game.stat_consolidado_eff(s, pj)])
+		con_plato.append("%s %.1f" % [s.substr(0, 3), Game.excelia.stat_consolidado_eff(s, pj)])
 	L.append("    con plato (stat_consolidado_eff): %s" % "  ".join(con_plato))
 
 
 # LOS DENOMINADORES DEL RETO. Sin esto no hay forma de explicar por que alguien gana poco.
 static func _denominadores(L: Array[String], pj: PersonajeData) -> void:
-	var nivel: float = Game.poder_jugador_nivel(pj)
-	var vida: float = Game.poder_jugador_eff(pj)
+	var nivel: float = Game.excelia.poder_jugador_nivel(pj)
+	var vida: float = Game.excelia.poder_jugador_eff(pj)
 	L.append("")
 	L.append("  RETO (cuanto gana este personaje)")
 	L.append("    poder de ESTE nivel .. %9.2f   <-- divisor contra bichos de tu nivel o mayor" % nivel)
@@ -249,7 +249,7 @@ static func _denominadores(L: Array[String], pj: PersonajeData) -> void:
 	# para poder comparar dos personajes de un vistazo.
 	for poder in [60.0, 128.0, 250.0]:
 		L.append("    reto vs bicho de poder %6.0f: %.3f   (magia: %.3f)" % [poder,
-			Game.reto(poder, 1, pj), Game.reto_stat(poder, "magia", 1, pj)])
+			Game.excelia.reto(poder, 1, pj), Game.excelia.reto_stat(poder, "magia", 1, pj)])
 
 
 static func _equipo(L: Array[String], pj: PersonajeData) -> void:
@@ -298,7 +298,7 @@ static func _equipo(L: Array[String], pj: PersonajeData) -> void:
 
 static func _kit(L: Array[String], pj: PersonajeData) -> void:
 	# CON los huecos, igual que el loadout de habilidades: desde que las magias guardan su ranura
-	# (ver Game._set_hechizos) colapsarlas aqui hacia que el informe mintiera sobre las posiciones,
+	# (ver Game.saber._set_hechizos) colapsarlas aqui hacia que el informe mintiera sobre las posiciones,
 	# que es justo lo que uno viene a mirar cuando algo se coloca donde no es.
 	var hechizos: Array[String] = []
 	for sp in pj.equipped_spells:
@@ -312,7 +312,7 @@ static func _kit(L: Array[String], pj: PersonajeData) -> void:
 	L.append("    hechizos ....... %s" % ("-" if hechizos.is_empty() else ", ".join(hechizos)))
 	L.append("    habs sabidas ... %s" % ("-" if sabidas.is_empty() else ", ".join(sabidas)))
 	# El loadout va POR TIPO DE ARMA: un hueco null es un hueco que su dueño dejo vacio a proposito
-	# (ver Game.habilidades_equipadas), asi que se marca como tal y no se colapsa.
+	# (ver Game.saber.habilidades_equipadas), asi que se marca como tal y no se colapsa.
 	for tipo in pj.loadout_habilidades:
 		var puestas: Array[String] = []
 		for ab in (pj.loadout_habilidades[tipo] as Array):
@@ -357,7 +357,7 @@ static func _ocultos(L: Array[String], pj: PersonajeData) -> void:
 	L.append("  DESARROLLOS   (contadores SUYOS, tambien los de oficio; quien trabaja cada uno, en [OFICIOS])")
 	L.append("    %-22s %-10s %9s / %-9s  %s  %s" % [
 		"", "tipo", "contador", "umbral I", "esc.", "estado"])
-	for d in Game.DESARROLLOS:
+	for d in Game.excelia.DESARROLLOS:
 		var id: String = str(d["id"])
 		var rango: int = int(pj.desarrollos_rango.get(id, 0))
 		var umbral: float = float(d.get("umbral", 0.0))
@@ -386,12 +386,12 @@ static func _ocultos(L: Array[String], pj: PersonajeData) -> void:
 	var pas: Array[String] = []
 	for id in pj.pasivas_rng:
 		if bool(pj.pasivas_rng[id]):
-			pas.append(str(Game.pasiva_por_id(str(id)).get("nombre", id)))
+			pas.append(str(Game.excelia.pasiva_por_id(str(id)).get("nombre", id)))
 	L.append("    pasivas RNG .... %s" % ("-" if pas.is_empty() else ", ".join(pas)))
 	if not pj.pasivas_pendientes.is_empty():
 		var pend: Array[String] = []
 		for id in pj.pasivas_pendientes:
-			pend.append(str(Game.pasiva_por_id(str(id)).get("nombre", id)))
+			pend.append(str(Game.excelia.pasiva_por_id(str(id)).get("nombre", id)))
 		L.append("    pendientes ..... %s   <-- le tocaron y aun no lo sabe (falta altar)"
 			% ", ".join(pend))
 	L.append("    guardianes ..... %s" % ("-" if pj.guardianes_vencidos.is_empty()

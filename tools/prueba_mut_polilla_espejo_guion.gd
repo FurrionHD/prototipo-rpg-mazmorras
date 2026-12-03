@@ -53,7 +53,7 @@ func _de(p: Node, mut: StringName) -> Combatant:
 
 func _guion() -> void:
 	# 1) LA ARENA Y LA PELEA
-	Game.entrar_arena_de_pruebas()
+	Game.dev.entrar_arena_de_pruebas()
 	var t0 := await _hasta(func(): return Net._mi_lugar == "piso:%d" % Game.PISO_ARENA, 40.0)
 	if not _ok_y(Net._mi_lugar == "piso:%d" % Game.PISO_ARENA, "estoy en la arena (%.1f s)" % t0):
 		return

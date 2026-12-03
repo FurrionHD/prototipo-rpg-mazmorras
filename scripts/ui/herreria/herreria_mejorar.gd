@@ -73,11 +73,11 @@ static func piezas_del_baul(armazon, deshacer: bool, filtro: int, al_filtrar: Ca
 	else:
 		# El farolillo es la unica herramienta que se mejora.
 		for tl in Game.owned_tools:
-			if Game.es_lampara_item(tl):
+			if Game.mejora.es_lampara_item(tl):
 				todo.append(tl)
 	var out: Array = []
 	for item in todo:
-		if deshacer and Game.item_equipado(item):
+		if deshacer and Game.mejora.item_equipado(item):
 			continue
 		if slot != "" and slot_de(item) != slot:
 			continue
@@ -89,7 +89,7 @@ static func piezas_del_baul(armazon, deshacer: bool, filtro: int, al_filtrar: Ca
 static func slot_de(item: Resource) -> String:
 	if item is ArmorData:
 		var i: int = int((item as ArmorData).slot)
-		return String(Game.ARMOR_SLOT_ORDEN[i]) if i >= 0 and i < Game.ARMOR_SLOT_ORDEN.size() else "pecho"
+		return String(Game.escaparate.ARMOR_SLOT_ORDEN[i]) if i >= 0 and i < Game.escaparate.ARMOR_SLOT_ORDEN.size() else "pecho"
 	if item is BackpackData:
 		return "mochila"
 	if item is ToolData:
@@ -103,10 +103,10 @@ static func slot_de(item: Resource) -> String:
 static func celdas(items: Array, con_portador: bool) -> Array:
 	var out: Array = []
 	for item in items:
-		var duenno: PersonajeData = Game.quien_lleva(item) if con_portador else null
+		var duenno: PersonajeData = Game.mejora.quien_lleva(item) if con_portador else null
 		out.append({"item": item, "pie": "", "activo": true,
 			"marca": duenno.nombre if duenno != null else "",
-			"tooltip": "%s%s" % [Game.item_display_name(item),
+			"tooltip": "%s%s" % [Game.escaparate.item_display_name(item),
 				"  ·  la lleva %s" % duenno.nombre if duenno != null else ""]})
 	return out
 
@@ -131,19 +131,19 @@ func _on_filtro(i: int) -> void:
 
 func _ficha(vb: VBoxContainer) -> void:
 	var item: Resource = t.stacks[t.sel]
-	MenuScaffold.titulo_item(vb, Game.item_display_name(item), Game.color_rareza_de(item),
-		Game.intensidad_rareza_de(item))
+	MenuScaffold.titulo_item(vb, Game.escaparate.item_display_name(item), Game.escaparate.color_rareza_de(item),
+		Game.escaparate.intensidad_rareza_de(item))
 	# Quien la lleva, arriba del todo: mejorar la pieza equivocada no tiene vuelta atras.
-	var duenno: PersonajeData = Game.quien_lleva(item)
+	var duenno: PersonajeData = Game.mejora.quien_lleva(item)
 	MenuScaffold.banner_item(vb, item, "", "La lleva %s" % duenno.nombre if duenno != null else "En el baúl")
 
-	var meta: Dictionary = Game.meta_de(item)
+	var meta: Dictionary = Game.desgaste.meta_de(item)
 	var rareza: int = int(meta["rareza"])
-	var actuales: int = Game.mejoras_actuales(item)
+	var actuales: int = Game.mejora.mejoras_actuales(item)
 	var por_rareza: int = Upgrades.rareza_slots(rareza)
-	var es_farol: bool = Game.es_lampara_item(item)
+	var es_farol: bool = Game.mejora.es_lampara_item(item)
 	# El nucleo lo pone el sistema segun el +N; nucleo_auto devuelve el que TOCA aunque no lo tengas.
-	var nucleo: MaterialData = Game.nucleo_auto(item)
+	var nucleo: MaterialData = Game.materiales_taller.nucleo_auto(item)
 	var al_tope: bool = actuales >= por_rareza or nucleo == null
 
 	vb.add_child(HSeparator.new())
@@ -157,14 +157,14 @@ func _ficha(vb: VBoxContainer) -> void:
 		fila.add_theme_constant_override("h_separation", 16)
 		fila.add_theme_constant_override("v_separation", 8)
 		vb.add_child(fila)
-		_coste(fila, nucleo, cuesta, Game.nucleos_en_hogar(nucleo), "")
+		_coste(fila, nucleo, cuesta, Game.mejora.nucleos_en_hogar(nucleo), "")
 		# EL FAROLILLO pide UNO DE CADA RAMA: la pareja, en rojo si falta.
 		if es_farol:
-			var otro: MaterialData = Game.pareja_de_nucleo(nucleo)
+			var otro: MaterialData = Game.mejora.pareja_de_nucleo(nucleo)
 			if otro != null:
-				_coste(fila, otro, 1, Game.nucleos_en_hogar(otro), "")
+				_coste(fila, otro, 1, Game.mejora.nucleos_en_hogar(otro), "")
 		# El MATERIAL de refuerzo, de la banda que cubre este nivel.
-		var mats: Dictionary = Game.materiales_mejora(item)
+		var mats: Dictionary = Game.mejora.materiales_mejora(item)
 		var cmat: Dictionary = Forge.material_para_mejora(actuales, item, mats["metal"], mats["fibra"])
 		for clave in ["metal", "fibra"]:
 			var m: MaterialData = mats[clave]
@@ -172,8 +172,8 @@ func _ficha(vb: VBoxContainer) -> void:
 				if not (es_farol and clave == "fibra"):
 					t.note(vb, "No existe material a este nivel: esta pieza no se puede reforzar más.")
 				continue
-			var necesita: int = Game.LAMPARA_MEJORA_METAL if es_farol else int(cmat[clave])
-			_coste(fila, m, necesita, Game.disponible_unidades_material_en_hogar(m), " unidades")
+			var necesita: int = Game.mejora.LAMPARA_MEJORA_METAL if es_farol else int(cmat[clave])
+			_coste(fila, m, necesita, Game.mejora.disponible_unidades_material_en_hogar(m), " unidades")
 
 	if es_farol:
 		_farol(vb, item, nucleo, al_tope)
@@ -203,13 +203,13 @@ func _ficha(vb: VBoxContainer) -> void:
 	for f in MenuScaffold.filas_mejora(item, int(meta["tier"]), rareza, mj, cat_sel):
 		_atributo(rejilla, str(f[0]), str(f[1]), "" if al_tope else str(f[2]))
 	# DURABILIDAD en puntos: una mejora de Durabilidad sube el MAXIMO, no el %.
-	var maxd: float = Game.max_durabilidad_item(item)
-	var frac: float = Game.durabilidad_item(item)
+	var maxd: float = Game.desgaste.max_durabilidad_item(item)
+	var frac: float = Game.desgaste.durabilidad_item(item)
 	var delta: String = ""
 	if cat_sel == Upgrades.DURABILIDAD and not al_tope:
 		var n_dur: int = int(mj.get(Upgrades.DURABILIDAD, 0))
-		var nuevo_max: float = maxd / (1.0 + float(n_dur) * Game.DURABILIDAD_MEJORA_PCT) \
-			* (1.0 + float(n_dur + 1) * Game.DURABILIDAD_MEJORA_PCT)
+		var nuevo_max: float = maxd / (1.0 + float(n_dur) * Game.desgaste.DURABILIDAD_MEJORA_PCT) \
+			* (1.0 + float(n_dur + 1) * Game.desgaste.DURABILIDAD_MEJORA_PCT)
 		delta = "+%d" % round(nuevo_max - maxd)
 	_atributo(rejilla, "Durabilidad", "%d / %d (%d %%)" % [round(frac * maxd), round(maxd), round(frac * 100.0)], "")
 	# El "+N" va en su PROPIA fila: con la etiqueta delante dice de que es (sube el maximo, no la actual), y en la
@@ -219,12 +219,12 @@ func _ficha(vb: VBoxContainer) -> void:
 	MenuScaffold.bloque_runas(vb, item, true)   # sus runas (mejorar no las toca), compactas
 	t.note(vb, "El núcleo que pide depende del nivel de la pieza, y dentro de su tramo cada mejora cuesta uno más. Gasta también material de su tier, del peor que tengas: la rareza ya está echada.")
 
-	var puede: bool = nucleo != null and Game.puede_mejorar(item, nucleo)
+	var puede: bool = nucleo != null and Game.mejora.puede_mejorar(item, nucleo)
 	var txt: String = "Al máximo que permite la rareza (+%d)" % por_rareza
 	if not al_tope:
 		txt = "Mejorar %s" % Upgrades.cat_nombre(cat_sel)
-		if Game.nucleos_en_hogar(nucleo) < cuesta:
-			txt = "Te faltan núcleos (%d de %d)" % [Game.nucleos_en_hogar(nucleo), cuesta]
+		if Game.mejora.nucleos_en_hogar(nucleo) < cuesta:
+			txt = "Te faltan núcleos (%d de %d)" % [Game.mejora.nucleos_en_hogar(nucleo), cuesta]
 		elif not puede:
 			txt = "Te falta material"
 	var pie: VBoxContainer = t.acciones()
@@ -283,7 +283,7 @@ func _atributo(vb: Container, etiqueta: String, valor: String, delta: String) ->
 
 # EL FAROLILLO: una sola categoria (la luz). Se enseña el ALCANCE que ganaria, no un "+1".
 func _farol(vb: VBoxContainer, item: Resource, nucleo: MaterialData, al_tope: bool) -> void:
-	var meta: Dictionary = Game.meta_de(item)
+	var meta: Dictionary = Game.desgaste.meta_de(item)
 	var mej: int = int((meta["mejoras"] as Dictionary).get(Upgrades.LUMINOSIDAD, 0))
 	var piso: int = maxi(1, Game.current_floor)
 	var tier: int = int(meta["tier"])
@@ -295,7 +295,7 @@ func _farol(vb: VBoxContainer, item: Resource, nucleo: MaterialData, al_tope: bo
 	_atributo(vb, "Luz", "%s casillas en el piso %d" % [StatusEffects.num(snappedf(ahora, 0.1)), piso],
 		"" if al_tope else "→ %s" % StatusEffects.num(snappedf(luego, 0.1)))
 	t.note(vb, "El farolillo se mejora a secas: cada mejora sube la potencia de la luz. Pide un núcleo de cada rama de la banda que le toque, más un poco de metal, y el coste no sube con el nivel.")
-	var puede: bool = nucleo != null and Game.puede_mejorar(item, nucleo)
+	var puede: bool = nucleo != null and Game.mejora.puede_mejorar(item, nucleo)
 	var txt: String = "Al máximo que permite la rareza (+%d)" % Upgrades.rareza_slots(rar)
 	if not al_tope:
 		txt = "Mejorar  →  %s casillas" % StatusEffects.num(snappedf(luego, 0.1)) if puede else "Te falta material o alguno de los dos núcleos"
@@ -305,7 +305,7 @@ func _farol(vb: VBoxContainer, item: Resource, nucleo: MaterialData, al_tope: bo
 
 
 static func categorias(item: Resource) -> Array:
-	if Game.es_lampara_item(item):
+	if Game.mejora.es_lampara_item(item):
 		return [Upgrades.LUMINOSIDAD]
 	if item is ArmorData:
 		return Upgrades.armor_categories(item as ArmorData)
@@ -324,7 +324,7 @@ func _on_cat(i: int) -> void:
 
 
 func _mejorar(item: Resource, cat: String) -> void:
-	var nucleo: MaterialData = Game.nucleo_auto(item)
+	var nucleo: MaterialData = Game.materiales_taller.nucleo_auto(item)
 	if nucleo == null:
 		t.decir("No se ha podido mejorar.", false)
 		return
@@ -332,13 +332,13 @@ func _mejorar(item: Resource, cat: String) -> void:
 		t.ocupado()
 		t.rebuild()
 		return
-	var ok: bool = Game.mejorar_item(item, cat, nucleo)
+	var ok: bool = Game.mejora.mejorar_item(item, cat, nucleo)
 	Net.hogar.cerrar_taller()
 	if ok:
 		if cat == Upgrades.LUMINOSIDAD:
-			t.decir("El %s alumbra más: %s casillas." % [str(item.get("nombre")).to_lower(), StatusEffects.num(snappedf(Game.radio_lampara(), 0.1))])
+			t.decir("El %s alumbra más: %s casillas." % [str(item.get("nombre")).to_lower(), StatusEffects.num(snappedf(Game.utiles.radio_lampara(), 0.1))])
 		else:
-			t.decir("%s ahora es %s." % [Upgrades.cat_nombre(cat), Game.item_display_name(item)])
+			t.decir("%s ahora es %s." % [Upgrades.cat_nombre(cat), Game.escaparate.item_display_name(item)])
 	else:
 		t.decir("No se ha podido mejorar.", false)
 	t.rebuild()

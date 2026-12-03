@@ -91,7 +91,7 @@ func _hacer() -> void:
 		pj.add_child(m)
 		m.montar(Game.lider())
 		m.tenir(Game.player_color, Game.player_metalico)
-		m.poner_cara(Game.textura_cuerpo())
+		m.poner_cara(Game.caras.textura_cuerpo())
 		m.animar(PoseJugador.animacion(Vector2.DOWN, 0, false))
 		pjs.append(pj)
 	queue_redraw()

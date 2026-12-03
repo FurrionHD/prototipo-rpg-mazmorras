@@ -208,7 +208,7 @@ func _huir(p: Node) -> void:
 		if bar is ProgressBar and bl.has("hp_meta") and not p._fx._barra_llego(bar, float(bl["hp_meta"])):
 			q = false
 	_ver(q, "las barras han llegado aunque la vida lleve decimales")
-	await j._hasta(func(): return not Game.hay_pelea_en_pantalla() and not Net.peleas.espejando(), 10.0)
+	await j._hasta(func(): return not Game.en_pelea.hay_pelea_en_pantalla() and not Net.peleas.espejando(), 10.0)
 
 
 func _correr() -> void:

@@ -88,10 +88,10 @@ func _ready() -> void:
 	await _captura("2_kit_habilidades")
 	# PONER una del pool y QUITAR una de las ranuras: es lo unico que comprueba que los botones
 	# hacen algo. Si tras pulsar la rejilla de arriba no cambia, el camino esta roto.
-	men._pick(Game.MAX_HABILIDADES)   # la primera del pool
+	men._pick(Game.saber.MAX_HABILIDADES)   # la primera del pool
 	await _captura("2_habilidad_pool")
-	if men._kit.size() > Game.MAX_HABILIDADES:
-		var h = men._kit[Game.MAX_HABILIDADES]["item"]
+	if men._kit.size() > Game.saber.MAX_HABILIDADES:
+		var h = men._kit[Game.saber.MAX_HABILIDADES]["item"]
 		men._alternar_kit(h, false, false)
 		await _captura("2_habilidad_puesta")
 	men._on_sub(1)
@@ -99,7 +99,7 @@ func _ready() -> void:
 	# LA CABEZA LLENA: el personaje 0 se sabe mas magias de las que caben (ver _hechizos), asi que
 	# esta es la pantalla donde se ve el bloque de "se las sabe pero no las lleva" y el aviso de que
 	# hay que quitar una antes. Es el caso que motivo todo el cambio.
-	men._pick(Game.MAX_HECHIZOS)
+	men._pick(Game.saber.MAX_HECHIZOS)
 	await _captura("2_magia_sin_ranura")
 	men._pick(0)
 	men._alternar_kit(men._kit[0]["item"], true, true)
@@ -109,7 +109,7 @@ func _ready() -> void:
 	# lo lleva el motor y en una captura no hay raton que lo haga; lo que se comprueba aqui es la
 	# LOGICA (donde acaba cada cosa), que es lo unico que se puede romper solo.
 	#   1) del monton de abajo a una ranura CONCRETA -- no al primer hueco libre.
-	var suelta = men._kit[Game.MAX_HECHIZOS]["item"]
+	var suelta = men._kit[Game.saber.MAX_HECHIZOS]["item"]
 	men._soltar_kit(suelta, 0, false, 5, true)
 	await _captura("2_arrastre_magia_a_ranura")
 	#   2) una ranura sobre OTRA: se cruzan.
@@ -183,7 +183,7 @@ func _ready() -> void:
 	# desde el minuto uno, ahora que los grimorios no se compran. Y aqui SI sale la nota de "lo trae
 	# el arma de serie", que con Sedaki no se ve porque el se lo sabe de verdad.
 	men._pick_persona(3)
-	Game.equipar_arma(load("res://resources/weapons/baston.tres"), men._pj())
+	Game.ficha.equipar_arma(load("res://resources/weapons/baston.tres"), men._pj())
 	men._on_seccion(men.SEC_HABILIDADES)
 	men._on_sub(1)
 	await _captura("7_mago_novato_magias")
@@ -274,7 +274,7 @@ func _comprobar_arrastre_tactil(men: Node) -> void:
 
 # ¿LAS MAGIAS SE QUEDAN DONDE LAS SUELTAS? Esto no se ve en una captura: en la pantalla salen seis
 # ranuras numeradas, y que la magia aparezca "en la 2" no dice nada si el guardado la tiene en otro
-# sitio. Se mira el DATO (Game.hechizos_con_huecos), que es lo que luego lee el combate.
+# sitio. Se mira el DATO (Game.saber.hechizos_con_huecos), que es lo que luego lee el combate.
 #
 # Era el fallo: equipped_spells era una lista COMPACTA, asi que soltar en la ranura 4 con las tres
 # de delante vacias caia en un append() y la magia salia en la 1.
@@ -283,16 +283,16 @@ func _comprobar_huecos_magias(men: Node) -> void:
 	var fallos: Array[String] = []
 
 	# 1) DEL MONTON A UNA RANURA CONCRETA, con las de delante vacias.
-	for s in Game.hechizos_con_huecos(pj):
+	for s in Game.saber.hechizos_con_huecos(pj):
 		if s != null:
-			Game.quitar_hechizo(s, pj)
-	var pool: Array = Game.hechizos_sabidos(pj)
+			Game.saber.quitar_hechizo(s, pj)
+	var pool: Array = Game.saber.hechizos_sabidos(pj)
 	if pool.size() < 2:
 		printerr("[magias] El personaje no se sabe ni dos magias: la comprobacion no vale.")
 		return
 	men._rebuild()
 	men._soltar_kit(pool[0], 0, false, 3, true)
-	var set1: Array = Game.hechizos_con_huecos(pj)
+	var set1: Array = Game.saber.hechizos_con_huecos(pj)
 	if set1[3] != pool[0] or set1[0] != null:
 		fallos.append("soltada en la ranura 4 con las tres de delante vacias -> acabo en la %d"
 			% (set1.find(pool[0]) + 1))
@@ -300,48 +300,48 @@ func _comprobar_huecos_magias(men: Node) -> void:
 	# 2) RANURA -> RANURA: se cruzan y no se pierde ninguna.
 	men._soltar_kit(pool[1], 0, false, 1, true)   # la segunda, en la ranura 2
 	men._soltar_kit(pool[1], 1, true, 3, true)    # y encima de la primera: se cambian
-	var set2: Array = Game.hechizos_con_huecos(pj)
+	var set2: Array = Game.saber.hechizos_con_huecos(pj)
 	if set2[3] != pool[1] or set2[1] != pool[0]:
 		fallos.append("cruzar dos ranuras no las intercambia (quedo %s)" % [_nombres(set2)])
 
 	# 3) EQUIPAR con el boton entra en el PRIMER hueco libre, que ahora es el 1.
 	if pool.size() > 2:
-		Game.equipar_hechizo(pool[2], pj)
-		if Game.hechizos_con_huecos(pj)[0] != pool[2]:
+		Game.saber.equipar_hechizo(pool[2], pj)
+		if Game.saber.hechizos_con_huecos(pj)[0] != pool[2]:
 			fallos.append("equipar_hechizo no usa el primer hueco libre")
 
 	# 4) SOLTAR EN EL VACIO: quita la magia y DEJA EL HUECO en su sitio. Se simula el gesto entero
 	#    (empieza el arrastre, nadie lo recoge, llega el DRAG_END), que es lo unico que prueba el
 	#    camino de verdad -- llamar a _soltar_kit a pelo no pasaria por CeldaKit.
-	var antes: Array = Game.hechizos_con_huecos(pj)
+	var antes: Array = Game.saber.hechizos_con_huecos(pj)
 	CeldaKit.en_vuelo = {"marca": CeldaKit.MARCA, "item": antes[3], "indice": 3, "es_ranura": true}
 	CeldaKit.recogido = false
 	men._notification(Node.NOTIFICATION_DRAG_END)
-	var set4: Array = Game.hechizos_con_huecos(pj)
+	var set4: Array = Game.saber.hechizos_con_huecos(pj)
 	if set4[3] != null:
 		fallos.append("soltar fuera no quita la magia de la ranura 4")
 	elif set4[1] != antes[1]:
 		fallos.append("soltar fuera movio a las demas de ranura")
-	elif not Game.hechizos_sabidos(pj).has(antes[3]):
+	elif not Game.saber.hechizos_sabidos(pj).has(antes[3]):
 		fallos.append("soltar fuera la OLVIDA en vez de solo quitarla")
 
 	# 4b) EL GESTO DE VERDAD. Lo de arriba llama a _notification a mano, asi que prueba la logica
 	#     pero NO que el motor avise. Aqui se arrastra con force_drag y se suelta un click en un
 	#     sitio sin celdas: si Godot no le entregase NOTIFICATION_DRAG_END a la CanvasLayer del menu
 	#     (que es lo unico que no se puede saber leyendo el codigo), soltar fuera no haria nada.
-	Game.colocar_hechizo(pool[0], 2, pj)
+	Game.saber.colocar_hechizo(pool[0], 2, pj)
 	men._rebuild()
 	await _soltar_en_el_vacio(men)
-	if Game.hechizos_con_huecos(pj)[2] != null:
+	if Game.saber.hechizos_con_huecos(pj)[2] != null:
 		fallos.append("con el gesto REAL (force_drag + soltar en el vacio) la magia no se quita: "
 			+ "el motor no esta entregando el DRAG_END al menu")
 
 	# 5) Y devolverla a su propia celda (el arrastre que uno cancela) NO la quita.
-	Game.colocar_hechizo(antes[3], 3, pj)
+	Game.saber.colocar_hechizo(antes[3], 3, pj)
 	CeldaKit.en_vuelo = {"marca": CeldaKit.MARCA, "item": antes[3], "indice": 3, "es_ranura": true}
 	CeldaKit.recogido = true   # lo que hace la propia celda al aceptarse a si misma
 	men._notification(Node.NOTIFICATION_DRAG_END)
-	if Game.hechizos_con_huecos(pj)[3] != antes[3]:
+	if Game.saber.hechizos_con_huecos(pj)[3] != antes[3]:
 		fallos.append("cancelar el arrastre soltandola en su sitio la quita")
 
 	men._rebuild()

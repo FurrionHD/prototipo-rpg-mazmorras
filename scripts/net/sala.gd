@@ -107,7 +107,7 @@ func arrancar(args: PackedStringArray) -> void:
 	Identidad.id = "sala:" + clave
 	Identidad.id_cerrojo = lanza
 	Game.sin_jugador = true
-	Game.sala_dueno = lanza
+	Game.partidas.sala_dueno = lanza
 
 	var contrasena := _leer_pedido()
 	# TU RANURA (fase 2, 20/10: toda partida va por la sala, tambien la de solo): la sala sube a TU nube personal, con
@@ -136,7 +136,7 @@ func arrancar(args: PackedStringArray) -> void:
 		"nuevo":
 			# Mundo recien creado: se estrena VACIO (sin nadie dentro). El primero que entre se hace el
 			# personaje por el camino de siempre, como quien entra por primera vez al mundo de otro.
-			Game.nueva_partida()
+			Game.partidas.nueva_partida()
 			Game.plantilla.clear()
 			Game.party.clear()
 			if not Mundos.estrenar(clave):

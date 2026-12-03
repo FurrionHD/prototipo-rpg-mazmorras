@@ -45,7 +45,7 @@ func _ready() -> void:
 	ok((await Nube.crear_mundo(clave, CLAVE_SALA)).get("ok", false), "mundo creado (miembro: Ana)")
 	Mundos._escribir_entrada(clave, {"nombre": "prueba sala 2", "mio": true, "id_nube": clave,
 		"contrasena": CLAVE_SALA, "direccion": "", "fecha": "", "cab": ""})
-	Game.nueva_partida()
+	Game.partidas.nueva_partida()
 	Game.sin_jugador = true
 	Game.plantilla.clear()
 	Game.party.clear()
@@ -61,7 +61,7 @@ func _ready() -> void:
 	ana.equipo = [pj]
 	ana.dinero = 100
 	Game.jugadores_mundo[A_ID] = ana
-	Game.sala_dueno = A_ID
+	Game.partidas.sala_dueno = A_ID
 	ok(Mundos.estrenar(clave), "mundo escrito con Ana")
 	Game.sin_jugador = false
 	Mundos.abandonar()

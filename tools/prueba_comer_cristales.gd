@@ -101,7 +101,7 @@ func _correr() -> void:
 		get_tree().quit(1)
 		return
 	e._facing = Vector2.RIGHT
-	Game.soltar_en_suelo(_cristal(1, Cristal.Calidad.NORMAL), e.global_position + Vector2(40, 0), 1, sala.piso.lugar)  # dentro del olfato: lo nota mire donde mire
+	Game.al_suelo.soltar_en_suelo(_cristal(1, Cristal.Calidad.NORMAL), e.global_position + Vector2(40, 0), 1, sala.piso.lugar)  # dentro del olfato: lo nota mire donde mire
 	await _esperar(2)
 	_ver(_cristales_en_suelo().size() == 1, "el cristal esta en el suelo")
 	_ver(await _esperar_a(func() -> bool: return e._state == e.State.COMER, 2.0), "va a por el (estado COMER)")
@@ -118,7 +118,7 @@ func _correr() -> void:
 	e._state = e.State.CHASE
 	e._facing = Vector2.LEFT
 	await _esperar(3)
-	Game.soltar_en_suelo(_cristal(1, Cristal.Calidad.NORMAL), e.global_position + Vector2(-50, 0), 1, sala.piso.lugar)
+	Game.al_suelo.soltar_en_suelo(_cristal(1, Cristal.Calidad.NORMAL), e.global_position + Vector2(-50, 0), 1, sala.piso.lugar)
 	_ver(await _esperar_a(func() -> bool: return e._state == e.State.COMER, 2.0), "deja de perseguir y va al cristal")
 	await _esperar_a(func() -> bool: return _cristales_en_suelo().is_empty(), 6.0)
 	jug.global_position = e.global_position + Vector2(-1500, -1500)
@@ -135,7 +135,7 @@ func _correr() -> void:
 		var tx: Texture2D = e._sprite.sprite_frames.get_frame_texture(e._sprite.animation, 0)
 		return e._sprite.scale.y * (tx.get_height() if tx != null else 1.0)
 	var esc0: float = alto_visto.call()
-	Game.soltar_en_suelo(_cristal(1, Cristal.Calidad.NORMAL), e.global_position + Vector2(40, 0), 1, sala.piso.lugar)
+	Game.al_suelo.soltar_en_suelo(_cristal(1, Cristal.Calidad.NORMAL), e.global_position + Vector2(40, 0), 1, sala.piso.lugar)
 	_ver(await _esperar_a(func() -> bool: return e.mutante, 8.0), "muta")
 	await _esperar(2)
 	_ver(String(e._sprite.animation).begins_with("evolucion"), "con su animacion de transformacion (%s; es %s, visible %s, tiene evolucion_0: %s, meta gesto_comer %s)" % [

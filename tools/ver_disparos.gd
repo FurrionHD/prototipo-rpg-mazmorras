@@ -185,7 +185,7 @@ func _hoja_puntas(salida: String) -> void:
 			false, false, 77 + idx, 0.2, 1.0, idx)
 		d.set_process(false)
 		var hecho: float = -d._vuelo
-		var nombre: String = "madera" if idx == 0 else String((Game.municiones()[idx - 1] as MaterialData).nombre)
+		var nombre: String = "madera" if idx == 0 else String((Game.materiales_taller.municiones()[idx - 1] as MaterialData).nombre)
 		for c in tiempos.size():
 			while hecho + 0.005 <= float(tiempos[c]):
 				for n in [d] + get_tree().get_nodes_in_group(DistanciaAire.GRUPO_CLAVADAS):

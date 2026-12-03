@@ -1,7 +1,7 @@
 # ============================================================
 #  porton_arena.gd  (el porton NORTE del pueblo, ver PuebloPlano.PORTON_ARENA)
 #  Lleva a la ARENA DE PRUEBAS: una sala grande con el spawner de enemigos y de materiales, compartida en
-#  multi (la lleva la sala). Nada de lo que pase alli sale de alli (ver Game.entrar_en_arena).
+#  multi (la lleva la sala). Nada de lo que pase alli sale de alli (ver Game.dev.entrar_en_arena).
 # ============================================================
 extends Node2D
 
@@ -15,4 +15,4 @@ func texto_interaccion() -> String:
 
 
 func interact_with_player() -> void:
-	Game.entrar_arena_de_pruebas()
+	Game.dev.entrar_arena_de_pruebas()

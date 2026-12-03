@@ -15,7 +15,7 @@
 #    DE FUERA, JUGADOR  se le pregunta Si/No. Con Si entra como el enemigo. Con No LA LINEA LE FRENA
 #               (decision del usuario 11/10, antes atravesaba): no se le vuelve a preguntar mientras siga
 #               pegado, y si se despega y vuelve a chocar, se le pregunta otra vez. El freno es frenar():
-#               lo aplica el jugador de fuera a su propio movimiento (ver Game.frenar_en_zonas_ajenas).
+#               lo aplica el jugador de fuera a su propio movimiento (ver Game.arena_mapa.frenar_en_zonas_ajenas).
 #
 #  Por eso no hay colision de ninguna clase: es vigilancia por posicion y tres señales. Quien decide
 #  que hacer con ellas es la pelea, no esto. Asi esta pieza se puede probar sola, sin combate.

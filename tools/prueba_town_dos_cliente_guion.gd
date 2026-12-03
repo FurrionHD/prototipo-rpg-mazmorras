@@ -65,7 +65,7 @@ func _ready() -> void:
 	print("[B] dato cara_companero_host=%d" % int(cara_comp))
 	# Y LO QUE HE MANDADO, para que A lo compare con lo que le ha llegado (29/10: aspecto y grupo van comprimidos).
 	print("[B] dato piezas_mias=%d" % hash(Game.lider().aspecto_completo()["piezas"]))
-	print("[B] dato equipo_mio=%d" % hash(Game.pj_a_dict(Game.lider()).get("equipo", {})))
+	print("[B] dato equipo_mio=%d" % hash(Game.escaparate.pj_a_dict(Game.lider()).get("equipo", {})))
 	print("[B] dato comp_piezas=%d" % hash(Game.companeros()[0].aspecto_completo()["piezas"]))
 
 	# FASE 1: bajo al piso 1.
@@ -79,7 +79,7 @@ func _ready() -> void:
 	await acabar_pelea_suelta()
 	var excelia_antes := excelia_grupo()
 	await pelear_con(enemigo_libre(Net.posicion_de_peer(peer_a)))
-	_ok(Net.peleas.espejando() and not Game.combate_activo(),
+	_ok(Net.peleas.espejando() and not Game.en_pelea.combate_activo(),
 		"mi pelea la ejecuta otro y yo la espejo (anfitrion=%d)" % Net.peleas._pelea_anfitrion)
 	print("[B] dato anfitrion_fase2=%d" % Net.peleas._pelea_sigo)   # el ID de mi pelea (etapa 3)
 	# MI CARA EN EL ESPEJO (paso 6 de las fotos): el roster de la pelea trae la huella y el maniqui de mi lider sale con
@@ -135,10 +135,10 @@ func _ready() -> void:
 		await _esperar(0.25)
 		t += 0.25
 	t = 0.0
-	while (Game.hay_pelea_en_pantalla() or Net.peleas._desgaste_pendiente) and t < 10.0:
+	while (Game.en_pelea.hay_pelea_en_pantalla() or Net.peleas._desgaste_pendiente) and t < 10.0:
 		await _esperar(0.25)
 		t += 0.25
-	_ok(not Net.peleas.espejando() and not Game.hay_pelea_en_pantalla(), "huyo y salgo de la pelea de A")
+	_ok(not Net.peleas.espejando() and not Game.en_pelea.hay_pelea_en_pantalla(), "huyo y salgo de la pelea de A")
 	_ok(agilidad_grupo() > agilidad_antes, "huir me entrena la Agilidad (%.3f -> %.3f)" % [agilidad_antes, agilidad_grupo()])
 	print("[B] dato fase3_fin")
 
@@ -146,15 +146,15 @@ func _ready() -> void:
 	await esperar_fase(4, 180.0)
 	await acabar_pelea_suelta()
 	var excelia_arena := excelia_grupo()
-	Game.entrar_arena_de_pruebas()
+	Game.dev.entrar_arena_de_pruebas()
 	var ta := 0.0
 	while Net._mi_lugar != "piso:%d" % Game.PISO_ARENA and ta < 20.0:
 		# Si un bicho me pilla justo al pedirla, la sala no me da el viaje (en pelea no se viaja): la acabo y la vuelvo a
 		# pedir. Lo ganado en esa pelea es de verdad (la foto de la arena se saca al llegar): se cuenta desde ahi.
-		if Game.hay_pelea_en_pantalla():
+		if Game.en_pelea.hay_pelea_en_pantalla():
 			await pelear_hasta_el_final(60.0)
 			excelia_arena = excelia_grupo()
-			Game.entrar_arena_de_pruebas()
+			Game.dev.entrar_arena_de_pruebas()
 		await _esperar(0.5)
 		ta += 0.5
 	_ok(Net._mi_lugar == "piso:%d" % Game.PISO_ARENA and not PisoVivo.dueno_de(Net._mi_lugar),
@@ -169,14 +169,14 @@ func _ready() -> void:
 		mio = enemigo_libre()
 		await _esperar(0.25)
 		ta += 0.25
-	_ok(mio != null and int(Game.muneco_de(mio).get("modo", 0)) == 1,
+	_ok(mio != null and int(Game.en_pelea.muneco_de(mio).get("modo", 0)) == 1,
 		"pongo un enemigo con el spawner sin ser el dueño, y me llega con su muñeco")
 	await pelear_con(mio)
 	# QUIEN EJECUTA la pelea de la arena: la sala, y yo la veo en espejo (desde el 27/09
 	# tambien con el combate tactico: el espejo se pinta en el mapa).
 	_ok(Net.peleas.espejando(),
 		"la pelea de la arena la ejecuta otro (anfitrion=%d)" % Net.peleas._pelea_anfitrion)
-	_ok(not Game.TACTICO_EN_ARENA or (pantalla() != null and bool(pantalla().tactico)),
+	_ok(not Game.arena_mapa.TACTICO_EN_ARENA or (pantalla() != null and bool(pantalla().tactico)),
 		"y la veo EN EL MAPA")
 	_ok(await pelear_hasta_el_final(60.0), "la pelea contra el muñeco termina")
 	var excelia_dentro := excelia_grupo()
@@ -197,7 +197,7 @@ func _ready() -> void:
 		await _esperar(0.5)
 		ta += 0.5
 	await _esperar(1.0)
-	_ok(Net._mi_lugar == "pueblo" and not Game.es_arena(), "salgo de la arena al pueblo")
+	_ok(Net._mi_lugar == "pueblo" and not Game.arena_mapa.es_arena(), "salgo de la arena al pueblo")
 	_ok(absf(excelia_grupo() - excelia_arena) < 0.0001,
 		"lo de la arena no sale de ella (excelia %.3f, al entrar %.3f)" % [excelia_grupo(), excelia_arena])
 	print("[B] dato arena_fin")

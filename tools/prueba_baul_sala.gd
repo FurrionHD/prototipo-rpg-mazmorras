@@ -13,7 +13,7 @@ func _ready() -> void:
 func _correr() -> void:
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 	var fallos: int = 0
 	# Lo suelto: dos martillos, un mandoble, una pieza de armadura y una mochila de repuesto.
 	var sueltas: Array = [
@@ -32,15 +32,15 @@ func _correr() -> void:
 		antes_armas, antes_arm, antes_moch, sueltas.size(), str(puesta)])
 
 	# 1) Mi juego manda lo mio. 2) La SALA lo apunta dos veces (dos autoguardados), SIN registrar.
-	var paquete: Dictionary = Net.partida.jd_a_dict(Game.mi_jugador_data())
+	var paquete: Dictionary = Net.partida.jd_a_dict(Game.partidas.mi_jugador_data())
 	print("  el paquete lleva %d piezas en el baul" % (paquete.get("baul", []) as Array).size())
 	var en_sala: JugadorData = Net.partida.jd_de_dict(paquete, false)
 	en_sala = Net.partida.jd_de_dict(Net.partida.jd_a_dict(en_sala), false)
 	# 3) Vuelvo a entrar: la sala me manda lo que tiene apuntado, y lo adopto.
 	var vuelta: Dictionary = Net.partida.jd_a_dict(en_sala)
-	Game.limpiar_mundo_heredado()
+	Game.partidas.limpiar_mundo_heredado()
 	var jd: JugadorData = Net.partida.jd_de_dict(vuelta, true)
-	Game.aplicar_jugador_mundo(jd, Game.semilla_mundo)
+	Game.partidas.aplicar_jugador_mundo(jd, Game.semilla_mundo)
 	print("despues: %d armas, %d armaduras, %d mochilas" % [
 		Game.owned_weapons.size(), Game.owned_armor.size(), Game.owned_mochilas.size()])
 	if Game.owned_weapons.size() != antes_armas:
@@ -55,7 +55,7 @@ func _correr() -> void:
 	# El mandoble T3 raro tiene que volver con su tier y su rareza.
 	var hay_mandoble: bool = false
 	for w in Game.owned_weapons:
-		var m: Dictionary = Game.meta_de(w)
+		var m: Dictionary = Game.desgaste.meta_de(w)
 		if String(w.get("nombre")) == "Mandobles" and int(m.get("tier", 0)) == 3 and int(m.get("rareza", 0)) == 2:
 			hay_mandoble = true
 	if not hay_mandoble:

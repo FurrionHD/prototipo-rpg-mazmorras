@@ -194,11 +194,11 @@ func valor_orden(s: Dictionary, campo: String, seccion) -> float:
 		"tier":
 			return float(IconoItem.tier_de(m))
 		"rareza":
-			return float(Game.meta_de(m)["rareza"]) if _es_equipo(m) else float(IconoItem.escalon(m))
+			return float(Game.desgaste.meta_de(m)["rareza"]) if _es_equipo(m) else float(IconoItem.escalon(m))
 		"mejoras":
-			return float(Game.mejoras_actuales(m))
+			return float(Game.mejora.mejoras_actuales(m))
 		"durabilidad":
-			return Game.durabilidad_item(m) if _es_equipo(m) else 1.0
+			return Game.desgaste.durabilidad_item(m) if _es_equipo(m) else 1.0
 	return 0.0
 
 
@@ -257,13 +257,13 @@ func valor_filtro(s: Dictionary, grupo: String) -> int:
 		"calidad":
 			return int((m as MaterialItem).calidad) if m is MaterialItem else -9999
 		"rareza":
-			return int(Game.meta_de(m)["rareza"]) if _es_equipo(m) else -9999
+			return int(Game.desgaste.meta_de(m)["rareza"]) if _es_equipo(m) else -9999
 		"tier":
 			return IconoItem.tier_de(m)
 		"estado":
 			if not _es_equipo(m):
 				return -9999
-			return 0 if Game.durabilidad_item(m) <= UMBRAL_ROTA else 1
+			return 0 if Game.desgaste.durabilidad_item(m) <= UMBRAL_ROTA else 1
 		"material_armadura":
 			return int((m as ArmorData).tipo) if m is ArmorData else -9999
 		"slot":

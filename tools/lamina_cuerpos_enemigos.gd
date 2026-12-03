@@ -72,7 +72,7 @@ func _personaje_al_lado(e: Node2D) -> void:
 	n.add_child(m)
 	m.montar(Game.lider())
 	m.tenir(Game.player_color, Game.player_metalico)
-	m.poner_cara(Game.textura_cuerpo())
+	m.poner_cara(Game.caras.textura_cuerpo())
 	m.animar(PoseJugador.animacion(Vector2.DOWN, 0, false))
 
 
@@ -98,7 +98,7 @@ func _muneco_florecido(pj: PersonajeData, pos: Vector2, semilla: int) -> void:
 	m.montar(pj)
 	m.tenir(pj.color, pj.metalico)
 	if pj == Game.lider():
-		m.poner_cara(Game.textura_cuerpo())
+		m.poner_cara(Game.caras.textura_cuerpo())
 	m.animar(PoseJugador.animacion(Vector2.DOWN, 0, false))
 	m.modulate = TacticoHongos.TINTE
 	var caja := Rect2(pos + PoseJugador.CAJA_CUERPO.position, PoseJugador.CAJA_CUERPO.size)   # la misma que en la pelea

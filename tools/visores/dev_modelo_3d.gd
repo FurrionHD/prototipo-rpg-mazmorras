@@ -433,7 +433,7 @@ func _montar_muneco() -> void:
 	_svp2d.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(_svp2d)
 	# Sin foto y con ojos dibujados, que es la cara que se esta rehaciendo.
-	Game.set_imagen_cuerpo(PackedByteArray())
+	Game.caras.set_imagen_cuerpo(PackedByteArray())
 	var pj: PersonajeData = Game.lider()
 	var pc: Dictionary = pj.pieza("cara")
 	pj.poner_pieza("cara", "chibi", pc["color"], pc["metal"])

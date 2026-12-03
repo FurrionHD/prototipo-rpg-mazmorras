@@ -85,9 +85,9 @@ func _correr() -> void:
 	print("arena %s | el de lejos en %s" % [str(arena.rect), str(lejos.global_position)])
 	_afirmar(arena.contiene(lejos.global_position), "el de lejos esta DENTRO de la arena")
 	var t0: int = Time.get_ticks_msec()
-	while not Game.esta_en_combate(lejos) and Time.get_ticks_msec() - t0 < 3000:
+	while not Game.en_pelea.esta_en_combate(lejos) and Time.get_ticks_msec() - t0 < 3000:
 		await get_tree().process_frame
-	_afirmar(Game.esta_en_combate(lejos), "el de dentro de la arena entra a la pelea")
+	_afirmar(Game.en_pelea.esta_en_combate(lejos), "el de dentro de la arena entra a la pelea")
 	_afirmar(combat._enemies.size() == 2, "la pelea tiene a los dos (%d)" % combat._enemies.size())
 	await _esperar(3)
 	var fichas: int = combat.figuras_mapa._fichas.size()
@@ -111,7 +111,7 @@ func _correr() -> void:
 	for e in get_tree().get_nodes_in_group("enemy"):
 		if arena.contiene((e as Node2D).global_position):
 			en_zona += 1
-			if not Game.esta_en_combate(e):
+			if not Game.en_pelea.esta_en_combate(e):
 				fuera_de_pelea += 1
 	_afirmar(dentro.size() == 6, "los seis nuevos caen dentro de la zona (%d)" % dentro.size())
 	_afirmar(combat._enemies.size() >= 8, "la pelea tiene mas de cinco: %d" % combat._enemies.size())

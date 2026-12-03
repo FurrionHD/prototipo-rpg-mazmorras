@@ -12,7 +12,7 @@
 #  equipo de al lado) y se amplia sin suavizar. El agua sube por columnas enteras, con la cresta un tono mas clara y el
 #  costado derecho un tono mas oscuro; y se mece A SALTOS (PASOS_SEG), como cualquier animacion de pixel.
 #
-#  El color lo pone Game.color_carga (blanco vacio -> amarillo -> naranja al empezar a ir lento ->
+#  El color lo pone Game.desgaste.color_carga (blanco vacio -> amarillo -> naranja al empezar a ir lento ->
 #  rojo lleno -> rojo oscuro a tope), asi que los escalones son los MISMOS del balance de sobrepeso.
 # ============================================================
 
@@ -51,7 +51,7 @@ func _process(_delta: float) -> void:
 	if firma == _firma:
 		return
 	_firma = firma
-	_img = imagen(ratio, Game.color_carga(ratio), float(paso) / PASOS_SEG, _img)
+	_img = imagen(ratio, Game.desgaste.color_carga(ratio), float(paso) / PASOS_SEG, _img)
 	if _tex == null:
 		_tex = ImageTexture.create_from_image(_img)
 	else:

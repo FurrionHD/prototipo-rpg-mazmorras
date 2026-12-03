@@ -2,7 +2,7 @@
 #  desarrollo_menu.gd  (CanvasLayer creada por codigo desde el jugador)
 #  SELECTOR de habilidad de desarrollo al SUBIR DE NIVEL. Lo abre el menu del altar cuando
 #  puede_subir_nivel(). Eliges 1 (o ninguna); Esc = APLAZAR (sigues con el nivel actual para farmear
-#  un poco mas). Elegir llama Game.subir_nivel(id).
+#  un poco mas). Elegir llama Game.excelia.subir_nivel(id).
 #
 #  EL REPARTO es el de los menus nuevos: el nivel en la columna izquierda, las disponibles en una
 #  rejilla de tarjetas en el centro (con su scroll) y la elegida en la ficha de la derecha, con los
@@ -82,7 +82,7 @@ var _desde_altar := false
 
 func abrir(desde_altar: bool = false) -> void:
 	_construir()
-	if Game.debug_panel_open:
+	if Game.partidas.debug_panel_open:
 		return
 	_sel = 0
 	_desde_altar = desde_altar
@@ -134,7 +134,7 @@ func _rebuild_real() -> void:
 
 	_titulo_nivel.text = "NIVEL %d → %d" % [Game.player_level, Game.player_level + 1]
 	MenuScaffold.nota(_side, "Su poder se graba en sus atributos base (+%d %%) y sus básicas vuelven a rango I."
-		% roundi(Game.NIVEL_SPIKE * 100.0))
+		% roundi(Game.excelia.NIVEL_SPIKE * 100.0))
 	MenuScaffold.nota(_side, "[Esc]: volver al altar sin subir." if _desde_altar
 		else "[Esc]: aplazar la subida.")
 
@@ -267,7 +267,7 @@ func _pick(i: int) -> void:
 
 
 func _elegir(id: String) -> void:
-	var subio: bool = Game.subir_nivel(id)
+	var subio: bool = Game.excelia.subir_nivel(id)
 	if subio:
 		print("[desarrollo] Subes de nivel eligiendo ", id)
 	_cerrar()   # si venias del altar, esto ya lo ha vuelto a abrir

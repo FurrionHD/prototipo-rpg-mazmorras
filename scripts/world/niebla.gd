@@ -169,7 +169,7 @@ func _process(delta: float) -> void:
 	# El carbon se quema AQUI, en un _process normal y sin process_mode = ALWAYS. Los menus paran
 	# el arbol a proposito (ver Game.abrir_menu), asi que con ALWAYS revisar el inventario o
 	# pararte en la forja te iria quemando el carbon: cobrarte luz por no estar jugando.
-	Game.gastar_llama(delta)
+	Game.utiles.gastar_llama(delta)
 	_seguir(delta)
 
 
@@ -313,7 +313,7 @@ func _radio_de(n: Node2D, mio: float) -> float:
 # piso (ver Lampara). Sin farolillo, apagado o sin carbon devuelve el suelo duro: ves tu corro y
 # nada mas, que es la promesa de que la oscuridad no te deja ciego del todo.
 func radio_actual() -> float:
-	return Game.radio_lampara()
+	return Game.utiles.radio_lampara()
 
 
 # ------------------------------------------------------------

@@ -318,8 +318,8 @@ func _correr() -> void:
 		_ver(cuerpo_m.modulate.a < 0.05, "y se desvanece (alfa %.2f)" % cuerpo_m.modulate.a)
 		# Su muerte de verdad (la que hace el cierre, o el relevo de su hueco, o el aviso por red). A MITAD de pelea
 		# (09/10) se queda OCULTO y apuntado: vuelve al suelo como cadaver cuando la pelea se cierra.
-		Game.matar_enemigo_de_combate(cuerpo_m)
-		_ver(cuerpo_m.esta_muerto() and cuerpo_m.modulate.a < 0.05 and Game._cadaveres_ocultos.has(cuerpo_m),
+		Game.en_pelea.matar_enemigo_de_combate(cuerpo_m)
+		_ver(cuerpo_m.esta_muerto() and cuerpo_m.modulate.a < 0.05 and Game.en_pelea._cadaveres_ocultos.has(cuerpo_m),
 			"muerto a mitad de pelea: sigue oculto y apuntado para verse al acabar")
 		print("  cadaver: anim %s" % (cuerpo_m.get("_sprite") as AnimatedSprite2D).animation)
 
@@ -332,7 +332,7 @@ func _correr() -> void:
 	var p_otro0: Vector2 = cu_otro.global_position
 	Net.activo = true                     # (solo para que cuente como pelea en red)
 	combat._dueno_aliado[otro] = 99       # es de otro humano...
-	var pj_otro: PersonajeData = Game.pj_de_combatant(otro)
+	var pj_otro: PersonajeData = Game.estados_mapa.pj_de_combatant(otro)
 	pj_otro.set_meta("cuerpo_red", 0)     # ...y este es el cuerpo que me pinta la red
 	Net._avatares[99] = cu_otro
 	t._pos[otro] = p_otro0

@@ -6,7 +6,7 @@
 #
 #  Por que existe: marcar la casilla de un hechizo SIN APRENDER no hacia nada (equipar_hechizo corta
 #  si no esta entre los disponibles), asi que solo se dejaban poner y quitar los que ya te sabias.
-#  La logica arreglada vive en Game.conceder_y_equipar_hechizo y su prueba de mesa esta en
+#  La logica arreglada vive en Game.saber.conceder_y_equipar_hechizo y su prueba de mesa esta en
 #  dev_grimorios; ESTE visor comprueba la otra mitad, que es que el panel la llame de verdad y que
 #  la casilla acabe reflejando lo que ha pasado.
 #
@@ -40,7 +40,7 @@ func _ready() -> void:
 	var pj: PersonajeData = Game.lider()
 	pj.hechizos_aprendidos = []
 	pj.equipped_spells = []
-	_ok("el líder empieza sin ninguna magia", Game.hechizos_sabidos(pj).is_empty())
+	_ok("el líder empieza sin ninguna magia", Game.saber.hechizos_sabidos(pj).is_empty())
 
 	# LA CASILLA DEL SHOCK TERMICO, que es el hechizo que no se podia activar.
 	var ruta := "res://resources/spells/shock_termico.tres"
@@ -55,14 +55,14 @@ func _ready() -> void:
 		cb.button_pressed = true
 		await get_tree().process_frame
 		var s: SpellData = load(ruta)
-		_ok("al marcarla, se aprende", Game.hechizos_sabidos(pj).has(s))
-		_ok("y se la pone", Game.hechizos_con_huecos(pj).has(s))
+		_ok("al marcarla, se aprende", Game.saber.hechizos_sabidos(pj).has(s))
+		_ok("y se la pone", Game.saber.hechizos_con_huecos(pj).has(s))
 		_ok("y la casilla se queda marcada", cb.button_pressed)
 
 		cb.button_pressed = false
 		await get_tree().process_frame
-		_ok("al desmarcarla, se la quita", not Game.hechizos_con_huecos(pj).has(s))
-		_ok("pero sigue sabiéndosela", Game.hechizos_sabidos(pj).has(s))
+		_ok("al desmarcarla, se la quita", not Game.saber.hechizos_con_huecos(pj).has(s))
+		_ok("pero sigue sabiéndosela", Game.saber.hechizos_sabidos(pj).has(s))
 
 	# Y AHORA TODAS, para cazar el tope: con mas hechizos que huecos, las que sobren tienen que
 	# quedarse DESMARCADAS solas -- una casilla marcada sobre un hechizo que no llevas miente.
@@ -76,8 +76,8 @@ func _ready() -> void:
 		if cb2.button_pressed:
 			marcadas += 1
 	_ok("marcando las %d, quedan marcadas %d (el tope es %d)" % [
-		Libros.HECHIZOS.size(), marcadas, Game.MAX_HECHIZOS], marcadas == Game.MAX_HECHIZOS)
-	_ok("y lleva puestas justo esas", Game.hechizos_equipados(pj).size() == Game.MAX_HECHIZOS)
+		Libros.HECHIZOS.size(), marcadas, Game.saber.MAX_HECHIZOS], marcadas == Game.saber.MAX_HECHIZOS)
+	_ok("y lleva puestas justo esas", Game.saber.hechizos_equipados(pj).size() == Game.saber.MAX_HECHIZOS)
 
 	# LA FOTO TIENE QUE ENSEÑAR LAS CASILLAS. El panel nace por arriba del todo y la seccion de
 	# hechizos queda a varias pantallas de scroll: la primera captura salio con los atajos de dev y

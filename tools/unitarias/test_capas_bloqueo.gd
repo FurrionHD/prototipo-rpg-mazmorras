@@ -23,7 +23,7 @@ func test_cada_escudo_sin_forja() -> void:
 	for i in 3:
 		var sh: ShieldData = load(RUTAS[i])
 		var m: Dictionary = Upgrades.shield_mods(sh, 1.0, 0, {})
-		cerca(StatsMath.capa(Game.DEFEND_BLOCK_BASE, float(m["bloqueo"])), esperado[i], 0.0001,
+		cerca(StatsMath.capa(Game.ficha.DEFEND_BLOCK_BASE, float(m["bloqueo"])), esperado[i], 0.0001,
 			"%s sin Refuerzo: %d %% al defender" % [sh.nombre, roundi(esperado[i] * 100.0)])
 
 

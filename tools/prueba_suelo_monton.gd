@@ -33,7 +33,7 @@ func _ver(ok: bool, que: String) -> void:
 func _correr() -> void:
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 	# EN SU SALA (etapa 4, 26/10): la prueba es la sala, con el piso montado como lo monta ella.
 	mi_sala = preload("res://tools/prueba_sala_propia.gd").new()
 	add_child(mi_sala)

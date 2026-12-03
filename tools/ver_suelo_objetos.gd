@@ -49,7 +49,7 @@ func _ready() -> void:
 		p.setup(items[i])
 		p.position = Vector2(-por_fila * PASO * 0.5 + (i % por_fila) * PASO, -60 + (i / por_fila) * PASO)
 		add_child(p)
-		print(i, ": ", Game.item_display_name(items[i]))
+		print(i, ": ", Game.escaparate.item_display_name(items[i]))
 	call_deferred("_correr")
 
 

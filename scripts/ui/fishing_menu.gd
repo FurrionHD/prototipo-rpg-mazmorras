@@ -4,7 +4,7 @@
 #  a echar el sedal: eliges CEBO y le das a tirar la caña.
 #
 #  Existe por el cebo. Poner cebo no es "usar un objeto" (no hace nada en la bolsa: mira
-#  Game.usar_consumible, que se planta con los cebos a proposito), es una decision que solo
+#  Game.consumo.usar_consumible, que se planta con los cebos a proposito), es una decision que solo
 #  significa algo con el agua delante — y este es el unico sitio del juego donde la tienes delante.
 #  De paso, meter una pantalla entre la F y el lanzamiento le da a la pesca el arranque pausado que
 #  el resto de oficios sacan de su minijuego a pantalla completa.
@@ -22,7 +22,7 @@ var _lista: VBoxContainer = null
 # El charco que lo abrio: a el vuelve el "Tirar la caña". Se guarda porque el menu es UNO solo
 # (cuelga del jugador) y viaja con el de un piso a otro.
 var _spot: Node = null
-# Que hay marcado en la lista: -1 = "Sin cebo", 0..n = indice en Game.cebos().
+# Que hay marcado en la lista: -1 = "Sin cebo", 0..n = indice en Game.consumo.cebos().
 var _sel: int = -1
 
 const AMBAR := Color(0.95, 0.72, 0.36)
@@ -56,12 +56,12 @@ func _construir() -> void:
 
 func abrir(spot: Node) -> void:
 	_construir()
-	if Game._active_layer != null or Game.debug_panel_open:
+	if Game._active_layer != null or Game.partidas.debug_panel_open:
 		return
 	_spot = spot
 	# Se abre marcando lo que ya llevas puesto: el caso normal es tirar otra vez con el mismo cebo,
 	# y en ese caso no hay que tocar nada.
-	_sel = Game.cebos().find(Game.cebo_activo) if Game.cebo_activo != null else -1
+	_sel = Game.consumo.cebos().find(Game.cebo_activo) if Game.cebo_activo != null else -1
 	_root.visible = true
 	Game.abrir_menu(self)
 	_rebuild()
@@ -107,7 +107,7 @@ func _rebuild_real() -> void:
 	MenuScaffold.nota(_header, "En el anzuelo: %s" % puesto)
 	_header.add_child(HSeparator.new())
 
-	var cebos: Array = Game.cebos()
+	var cebos: Array = Game.consumo.cebos()
 	_lista.add_child(_boton_cebo("Sin cebo", "", -1))
 	for i in cebos.size():
 		var c: ConsumableData = cebos[i]
@@ -138,8 +138,8 @@ func _on_sel(i: int) -> void:
 	_sel = i
 	# Marcarlo YA lo pone: no hay un boton de "confirmar cebo" porque no hay nada que confirmar
 	# (ponerlo y quitarlo es gratis, lo que cuesta es pescar con el).
-	var cebos: Array = Game.cebos()
-	Game.poner_cebo(cebos[i] if i >= 0 and i < cebos.size() else null)
+	var cebos: Array = Game.consumo.cebos()
+	Game.consumo.poner_cebo(cebos[i] if i >= 0 and i < cebos.size() else null)
 	_rebuild()
 
 
@@ -167,7 +167,7 @@ func _ficha(cebos: Array) -> void:
 	MenuScaffold.fila(_content, "Atracción", c.resumen(0.0, 0.0), 140, VERDE)
 	MenuScaffold.fila(_content, "Te quedan", str(int(Game.consumables.get(c, 0))), 140)
 	MenuScaffold.fila(_content, "Se gasta", "un %d %% de las veces que cobras una pieza"
-		% int(round(Game.CEBO_GASTO * 100.0)), 140)
+		% int(round(Game.consumo.CEBO_GASTO * 100.0)), 140)
 	_content.add_child(HSeparator.new())
 	MenuScaffold.nota(_content, c.descripcion)
 	MenuScaffold.nota(_content, "Los peces que entren en su radio virarán hacia el corcho. Si el pez "

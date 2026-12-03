@@ -43,7 +43,7 @@ func _caja_del_lider(jug: Node) -> HBoxContainer:
 func _correr() -> void:
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 	Game.semilla_mundo = 424242
 	# EN SU SALA (etapa 4, 26/10): la prueba es la sala, con el piso 1 montado como lo monta ella (mundo_ref ya cargado).
 	mi_sala = preload("res://tools/prueba_sala_propia.gd").new()
@@ -85,7 +85,7 @@ func _correr() -> void:
 	# de acciones; si no, un enemigo detras de "Atacar" se llevaba el clic.
 	_ver(combat.figuras_mapa._capa.get_index() < combat._panel_acciones.get_index(),
 			"los cristales de clic de los enemigos van DEBAJO de la barra de acciones")
-	var c: Combatant = Game.combatant_de_pj(Game.lider())
+	var c: Combatant = Game.estados_mapa.combatant_de_pj(Game.lider())
 	_ver(c != null, "el lider tiene combatiente")
 	c.apply_status(StatusEffects.Id.QUEMADURA, 3, 5.0)
 	c.apply_status(StatusEffects.Id.VENENO, 3, 5.0)

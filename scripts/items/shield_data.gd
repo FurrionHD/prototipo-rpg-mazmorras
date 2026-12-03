@@ -4,7 +4,7 @@
 #  Va en la mano SECUNDARIA: aporta MUCHO bloqueo al Defender (mas que
 #  cualquier arma), pero penaliza algo la velocidad de combate y la esquiva.
 #  Un escudo grande protege mas pero pesa/estorba mas.
-#  Ver Game.loadout_mods(), que lo combina con la mano principal.
+#  Ver Game.ficha.loadout_mods(), que lo combina con la mano principal.
 #
 #  QUE ESCALA Y QUE NO (lo que arregla el "todos los escudos son iguales"):
 #   - La DEFENSA es lo que crece con tier, rareza y mejoras. Es el numero del escudo.

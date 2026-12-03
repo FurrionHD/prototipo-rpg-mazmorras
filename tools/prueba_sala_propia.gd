@@ -3,7 +3,7 @@
 # Decidido el 26/10: LA PRUEBA ES LA SALA. El proceso de la prueba arranca como la sala (su puerto, sacado del nombre de
 # la prueba, para que vayan varias a la vez), monta el piso o la arena como lo monta ella (servidor_pisos, cada piso en
 # su mundo), mete DENTRO al jugador con su grupo (player.tscn, que trae a sus compañeros) y abre la pelea por donde la
-# abre la sala (Game.abrir_pelea_de_fichas con las fichas del grupo, colgada de un PeleaViva del piso).
+# abre la sala (Game.en_pelea.abrir_pelea_de_fichas con las fichas del grupo, colgada de un PeleaViva del piso).
 #
 # El grupo entra con peer 0, un JUGADOR DE MENTIRA: sus combatientes no tienen dueño, asi que la pantalla de la sala los
 # juega desde esta maquina (combat_tactico._es_mio) y la prueba puede seguir tocando la pelea por dentro como antes. Un
@@ -40,7 +40,7 @@ func arrancar(nombre: String, numero: int, semilla: int = 424242, cargar_ref: bo
 	if cargar_ref:
 		var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 		if ref is SaveData:
-			Game.importar_partida(ref)
+			Game.partidas.importar_partida(ref)
 	Game.semilla_mundo = semilla
 	Net.soy_sala = true
 	Net._mi_lugar = _SALA.ARG
@@ -122,7 +122,7 @@ func enemigos() -> Array:
 
 # Abre la pelea como la abre la sala: un PeleaViva colgado del piso, con el grupo del jugador de mentira, contra
 # 'contra' (todos los del piso si va vacio). Va con los PERSONAJES DE VERDAD y no con dobles de sus fichas (lo que hace
-# la sala con un humano de verdad, Game.abrir_pelea_de_fichas): asi sus cuerpos son los del jugador de este piso y lo que
+# la sala con un humano de verdad, Game.en_pelea.abrir_pelea_de_fichas): asi sus cuerpos son los del jugador de este piso y lo que
 # pasa en la pelea les pasa a ellos, como miran las pruebas. Devuelve la pantalla de combate (o null).
 func pelear(contra: Array = [], emboscada: bool = false) -> Node:
 	var nodos: Array = contra if not contra.is_empty() else enemigos()
@@ -133,7 +133,7 @@ func pelear(contra: Array = [], emboscada: bool = false) -> Node:
 	pe.humano = 0
 	piso.add_child(pe, true)
 	var pjs: Array = [Game.lider()] + Game.companeros()
-	var p: Node = Net.peleas._pantalla_combate(pe) if Game._abrir_pelea(nodos, emboscada, pjs, pe) else null
+	var p: Node = Net.peleas._pantalla_combate(pe) if Game.en_pelea._abrir_pelea(nodos, emboscada, pjs, pe) else null
 	if p == null or pe.id == 0:
 		push_error("[sala propia] no se ha podido abrir la pelea (%d enemigos)" % nodos.size())
 		pe.queue_free()
@@ -181,10 +181,10 @@ func _reservar(n) -> void:
 
 
 # Un refuerzo que entra en la pelea en marcha, como en la sala (Net.peleas._meter_reservados): reservado y a SU pelea
-# (Game.unir_enemigo_al_combate sin pelea es la de la maquina, que en la sala no es ninguna). 'hueco' -1 = el que toque.
+# (Game.en_pelea.unir_enemigo_al_combate sin pelea es la de la maquina, que en la sala no es ninguna). 'hueco' -1 = el que toque.
 func unir(nodo, hueco: int = -1) -> bool:
 	_reservar(nodo)
-	if Game.unir_enemigo_al_combate(nodo, hueco, pe):
+	if Game.en_pelea.unir_enemigo_al_combate(nodo, hueco, pe):
 		return true
 	# No entra: se le suelta y sigue con lo suyo, como hace la sala (Net.peleas._soltar_reservados).
 	if is_instance_valid(nodo) and nodo.has_meta("net_id"):
@@ -196,7 +196,7 @@ func unir(nodo, hueco: int = -1) -> bool:
 
 # ¿Sigue la pelea? (al cerrarse, su PeleaViva se libera: no se le puede preguntar a Game por ella sin mirar esto)
 func peleando() -> bool:
-	return pe != null and is_instance_valid(pe) and (Game.combate_activo(pe) or Game.hay_pelea_en_pantalla(pe))
+	return pe != null and is_instance_valid(pe) and (Game.en_pelea.combate_activo(pe) or Game.en_pelea.hay_pelea_en_pantalla(pe))
 
 
 # La pelea que abre un enemigo al alcanzarte: EL Y SUS VECINOS, como la sala (Net.peleas._reservar_grupo con nodo.vecinos()).

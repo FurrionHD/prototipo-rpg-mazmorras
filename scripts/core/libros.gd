@@ -3,7 +3,7 @@
 #
 #  La lista de TODOS los libros que existen, para que la Biblioteca pueda enseñar los que
 #  te faltan y no solo los que tienes. Va escrita y no escaneada porque DirAccess sobre
-#  res:// no es de fiar en el .exe (mismo motivo que Game._MANIFIESTO_PLANTILLAS).
+#  res:// no es de fiar en el .exe (mismo motivo que Game.plantillas_item._MANIFIESTO_PLANTILLAS).
 #
 #  Para cambiarla: toca la tabla de tools/generar_tochos.gd y vuelve a pasar
 #  herramientas/generar_tochos.bat.

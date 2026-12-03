@@ -172,7 +172,7 @@ func _nueva_vuelta() -> void:
 
 # Fraccion de la tarea que llegaste a COMPLETAR (0..1). La usa Game para pagar la excelia aunque
 # falles: hasta el 29/07 la ganancia no miraba tus aciertos en absoluto, asi que abandonar a la
-# primera pagaba lo mismo que terminarlo. Ver Game.ganar_recoleccion.
+# primera pagaba lo mismo que terminarlo. Ver Game.excelia.ganar_recoleccion.
 func progreso_frac() -> float:
 	return clampf(float(_progreso) / float(maxi(1, _hachazos)), 0.0, 1.0)
 

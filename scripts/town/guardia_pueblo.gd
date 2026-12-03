@@ -123,7 +123,7 @@ static func paisano(i: int) -> PersonajeData:
 
 
 # El mismo guardia con el equipo puesto. El tier va en equip_meta, que es de donde JugadorSprites saca
-# la paleta (ver _tier_de); no se pasa por Game.meta_de, que CREA entradas en el baul del jugador.
+# la paleta (ver _tier_de); no se pasa por Game.desgaste.meta_de, que CREA entradas en el baul del jugador.
 static func armado(i: int) -> PersonajeData:
 	var pj: PersonajeData = paisano(i)
 	for slot in ["casco", "pecho", "manos", "pantalones", "botas"]:

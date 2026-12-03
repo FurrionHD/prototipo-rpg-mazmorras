@@ -11,7 +11,7 @@
 #
 #  Ademas modula critico, bloqueo (si va en la mano secundaria) y, si es
 #  CONTUNDENTE, la probabilidad de aturdir/retrasar (menos daño, no corta).
-#  El "loadout" son DOS manos (principal + secundaria); ver Game.loadout_mods().
+#  El "loadout" son DOS manos (principal + secundaria); ver Game.ficha.loadout_mods().
 # ============================================================
 
 extends Resource
@@ -58,11 +58,11 @@ enum DanoTipo { CORTE, CONTUNDENTE }
 @export var evasion_bonus: float = 0.0    # +esquiva propia (armas agiles: daga). Se aplica de la mano principal
 # Aporte al Defender si el arma es a DOS MANOS (main) o va en la mano SECUNDARIA (dual). A PROPOSITO
 # por debajo del bloqueo del escudo mas pequeno (0.10): un ESCUDO siempre bloquea mas que cualquier
-# arma. El 2 manos es ofensivo, casi no bloquea. Ver Game.loadout_mods y ShieldData.bloqueo.
+# arma. El 2 manos es ofensivo, casi no bloquea. Ver Game.ficha.loadout_mods y ShieldData.bloqueo.
 @export var bloqueo: float = 0.0
 # (27/11, el jefe) EL AGARRE A DOS MANOS de un arma de una mano (la espada larga = espada bastarda): con la otra mano VACIA se
 # coge con las dos y el golpe pega con este motion_value (0 = no tiene agarre) a esta velocidad. Por debajo del mandoble
-# (motion x velocidad: espada larga 1,0; a dos manos 1,2 x 0,92 = 1,10; mandoble 1,55 x 0,75 = 1,16). Game.loadout_mods.
+# (motion x velocidad: espada larga 1,0; a dos manos 1,2 x 0,92 = 1,10; mandoble 1,55 x 0,75 = 1,16). Game.ficha.loadout_mods.
 @export var agarre_motion: float = 0.0
 @export var agarre_velocidad: float = 1.0
 
@@ -122,7 +122,7 @@ func alcance_real() -> float:
 @export var habilidades: Array = []
 
 # PRECIO base de la tienda (lo que cuesta comprarla a T1/Comun, que es lo unico que vende
-# el tendero). Vendersela de vuelta paga solo una fraccion; ver Game.precio_venta_equipo.
+# el tendero). Vendersela de vuelta paga solo una fraccion; ver Game.tienda.precio_venta_equipo.
 @export var valor_base: int = 400
 
 # --- MAGIA (KAN-95): armas de mago (bastón) ---
@@ -143,7 +143,7 @@ func alcance_real() -> float:
 # MANA AL ACERTAR EL BASICO, en % del mana MAXIMO (23/11, el jefe; memoria rangos-magias-y-habilidades): el baston 0,04.
 # En % del maximo a proposito: las mejoras de las magias cuestan x2,5 por nivel y el maximo sube x2,46, asi que esto
 # crece a la par sin retocarlo. Solo el BASICO (no cada golpe de una habilidad). Se lee de la FICHA BASE del arma
-# (Game.mana_golpe_pct_de), no de la copia guardada: asi vale tambien para los bastones que ya llevas.
+# (Game.plantillas_item.mana_golpe_pct_de), no de la copia guardada: asi vale tambien para los bastones que ya llevas.
 @export var mana_golpe_pct: float = 0.0
 # Velocidad de CASTEO (multiplica la barra mientras recitas). Es un campo APARTE de
 # velocidad_mult a proposito: esa es lo rapido que BLANDES el arma, y no tiene por que ser
@@ -153,7 +153,7 @@ func alcance_real() -> float:
 # HECHIZO DE SERIE del arma: lo puedes lanzar MIENTRAS la lleves puesta, sin haberlo aprendido.
 # Es el gemelo de 'habilidades' (el arma es la fuente de verdad del pool), y existe porque un mago
 # recien hecho no tiene de donde sacar su primer hechizo: los grimorios ya no se compran.
-# NO se aprende: al soltar el arma se va, y la ranura se vacia sola (ver Game.hechizos_disponibles).
+# NO se aprende: al soltar el arma se va, y la ranura se vacia sola (ver Game.saber.hechizos_disponibles).
 # Se puede quitar de la ranura a mano como cualquier otro, y entonces NO vuelve solo.
 @export var hechizo_base: SpellData = null
 

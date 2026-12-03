@@ -169,7 +169,7 @@ func _process(delta: float) -> void:
 	if not Net.soy_sala:
 		# Con una pelea en pantalla NO se guarda: el combate no vive en el save, asi que la foto saldria
 		# a medias. Se espera al siguiente tick, que llegara en cuanto se cierre la pantalla.
-		if Game.hay_pelea_en_pantalla():
+		if Game.en_pelea.hay_pelea_en_pantalla():
 			return
 		# Y tampoco desde el menu: exportar_partida() lee el ARBOL VIVO (el nodo del jugador, la
 		# mazmorra), y sin ellos guardaria una partida mutilada.
@@ -732,7 +732,7 @@ func entrar_al_mundo() -> void:
 	var lugar: String = String(donde.get("lugar", ""))
 	var pos = donde.get("pos", Vector2.INF)
 	if lugar == "pueblo" and pos is Vector2:
-		Game.pos_cargada_pueblo = pos
+		Game.partidas.pos_cargada_pueblo = pos
 	var a_piso: bool = lugar.begins_with("piso:") and pos is Vector2
 	# DE VUELTA A UN PISO, la capa de carga no se quita al llegar al pueblo (30/10, playtest: "al entrar teniendo el
 	# guardado dentro de la mazmorra primero sale un flashazo de ti fuera en el pueblo y luego ya en el sitio correcto"):
@@ -742,7 +742,7 @@ func entrar_al_mundo() -> void:
 	await Cargando.cambiar_escena(arbol, PUEBLO, "Entrando en el mundo...")
 	Net.anunciar_lugar("pueblo")
 	if a_piso:
-		Game.pos_cargada = pos
+		Game.partidas.pos_cargada = pos
 		Net.pisos.solicitar_volver(int(lugar.substr(5)))
 
 
@@ -894,7 +894,7 @@ func quitar_temporales() -> void:
 			borrar(clave)
 
 
-# ESTRENAR un mundo recien creado: se llama DESPUES de Game.nueva_partida(). Deja el mundo por
+# ESTRENAR un mundo recien creado: se llama DESPUES de Game.partidas.nueva_partida(). Deja el mundo por
 # abierto y escrito en disco, listo para irse al pueblo.
 func estrenar(clave: String) -> bool:
 	abierto = clave
@@ -934,7 +934,7 @@ func cargar(clave: String) -> bool:
 		push_warning("[mundos] no se puede cargar %s: %s" % [clave, SaveIO.motivo_texto(info)])
 		return false
 	var datos: SaveData = info["datos"] as SaveData
-	Game.importar_partida(datos)
+	Game.partidas.importar_partida(datos)
 	abierto = clave
 	_cab_en_mano = null   # la de este mundo aun no se ha escrito: hasta el primer guardado, a releerla
 	# Un mundo NO es una ranura: dejar aqui la ranura vieja haria que un Perfil.guardar_actual()
@@ -965,7 +965,7 @@ func guardar_actual() -> bool:
 	# jugandose bien, pero el mundo habria dejado de recordar de quien es cada personaje EN SILENCIO,
 	# que es justo lo unico que tiene que hacer.
 	Game.mundo_compartido = true
-	var datos: SaveData = Game.exportar_partida()
+	var datos: SaveData = Game.partidas.exportar_partida()
 	# Y el mundo va SIEMPRE marcado como tal, con su version de esquema: es lo que permite que un
 	# build viejo se niegue a abrirlo en vez de comerse los jugadores de dentro.
 	datos.mundo_compartido = true
@@ -1114,7 +1114,7 @@ func cerrar_y_subir() -> Dictionary:
 #
 # Hay caminos anomalos que vuelven al menu sin pasar por "guardar y salir" (por ejemplo
 # dungeon_floor cuando se encuentra sin partida cargada). Si el mundo se quedara marcado como
-# abierto, lo siguiente seria GORDO: Game.guardar_mi_partida() mira `abierto` ANTES que la ranura,
+# abierto, lo siguiente seria GORDO: Game.partidas.guardar_mi_partida() mira `abierto` ANTES que la ranura,
 # asi que al cargar despues una partida de un jugador sus autoguardados (morir, subir de nivel)
 # irian a parar DENTRO del fichero del mundo, y su ranura no se guardaria nunca.
 #

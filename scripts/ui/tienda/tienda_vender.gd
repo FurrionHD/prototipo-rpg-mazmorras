@@ -97,8 +97,8 @@ func build() -> void:
 	t.stacks = t.orden.aplicar(clave(), todos, self, por_defecto())
 	match _sub:
 		SUB_BOTIN:
-			t.contador("Peso  %d / %d" % [roundi(Game.peso_actual()), roundi(Game.capacidad_carga())],
-				Game.esta_sobrecargado())
+			t.contador("Peso  %d / %d" % [roundi(Game.ficha.peso_actual()), roundi(Game.ficha.capacidad_carga())],
+				Game.ficha.esta_sobrecargado())
 		_:
 			# El "de N" cuenta la seccion ENTERA, no lo que deja la fila de filtros: con el filtro de
 			# dagas puesto, un "2 de 2" hace pensar que solo tienes dos armas en el baul.
@@ -226,7 +226,7 @@ func _ficha(vb: VBoxContainer) -> void:
 		"hogar":
 			t.note(vb, "Sale del baúl del hogar. Lo que vendas hoy tendrás que bajar a buscarlo mañana para fabricar.")
 		"equipo":
-			t.note(vb, "Si te arrepientes, lo recompras por lo mismo en la pestaña Recomprar (guarda los últimos %d)." % Game.RECOMPRA_MAX)
+			t.note(vb, "Si te arrepientes, lo recompras por lo mismo en la pestaña Recomprar (guarda los últimos %d)." % Game.tienda.RECOMPRA_MAX)
 	if m is ConsumableData and (m as ConsumableData).es_grimorio():
 		t.note(vb, "Ojo: el tendero no vende grimorios. Uno que vendas aquí no se recupera.")
 	t.fila_accion(n, precio, "Vender",
@@ -319,13 +319,13 @@ func _recoger() -> Array:
 func _montones_equipo(items: Array, todos: Array = []) -> Array:
 	var out: Array = []
 	for it in items:
-		if it != null and not Game.item_equipado(it):
+		if it != null and not Game.mejora.item_equipado(it):
 			out.append(_monton(it, 1, "equipo", "e|%d" % it.get_instance_id()))
 	_total_sin_filtro = out.size()
 	if not todos.is_empty():
 		_total_sin_filtro = 0
 		for it2 in todos:
-			if it2 != null and not Game.item_equipado(it2):
+			if it2 != null and not Game.mejora.item_equipado(it2):
 				_total_sin_filtro += 1
 	return out
 
@@ -346,7 +346,7 @@ func _del_cofre() -> Array:
 		if int(entrada.get("encargo", 0)) != 0:
 			continue
 		if not _cache_cofre.has(id):
-			_cache_cofre[id] = Game.deserializar_equipo(entrada.get("dict", {}), false)
+			_cache_cofre[id] = Game.escaparate.deserializar_equipo(entrada.get("dict", {}), false)
 		var item: Resource = _cache_cofre[id]
 		if item == null:
 			continue
@@ -361,7 +361,7 @@ func _del_cofre() -> Array:
 
 
 # Agrupa cristales y materiales en montones iguales. La TALLA entra en la clave (dos peces de la misma
-# especie con tallas distintas valen distinto), y Game._sacar_de_bolsa saca por la misma regla.
+# especie con tallas distintas valen distinto), y Game.al_suelo._sacar_de_bolsa saca por la misma regla.
 func _agrupar(items: Array) -> Array:
 	return Monton.agrupar(items)
 
@@ -379,11 +379,11 @@ func precio_unidad(s: Dictionary) -> int:
 	var m: Resource = s["modelo"]
 	match String(s.get("origen", "")):
 		"bolsa", "hogar":
-			return Game.precio_venta_item(m)
+			return Game.tienda.precio_venta_item(m)
 		"equipo", "cofre":
-			return Game.precio_venta_equipo(m)
+			return Game.tienda.precio_venta_equipo(m)
 		"consumible", "cofre_c":
-			return Game.precio_venta_consumible(m as ConsumableData)
+			return Game.tienda.precio_venta_consumible(m as ConsumableData)
 	return 0
 
 
@@ -397,7 +397,7 @@ func nombre_de(s: Dictionary) -> String:
 		return "%s (%s)" % [mi.nombre_mostrado(), mi.calidad_texto()]
 	if m is ConsumableData:
 		return (m as ConsumableData).nombre
-	return Game.item_display_name(m)
+	return Game.escaparate.item_display_name(m)
 
 
 func nombre_corto(s: Dictionary) -> String:
@@ -407,7 +407,7 @@ func nombre_corto(s: Dictionary) -> String:
 	if m is Cristal:
 		return "Cristal de categoría %d" % (m as Cristal).categoria
 	var n: Variant = m.get("nombre")
-	return str(n) + Game.item_plus(m) if n != null else nombre_de(s)
+	return str(n) + Game.escaparate.item_plus(m) if n != null else nombre_de(s)
 
 
 # Cuanto queda AHORA de un monton apuntado (para sanear la cesta).
@@ -429,7 +429,7 @@ func disponible(s: Dictionary) -> int:
 				mio = Game.owned_tools.has(m)
 			else:
 				mio = Game.owned_weapons.has(m)
-			return 1 if mio and not Game.item_equipado(m) else 0
+			return 1 if mio and not Game.mejora.item_equipado(m) else 0
 		"consumible":
 			return int(Game.consumables.get(m, 0))
 		"cofre":
@@ -519,10 +519,10 @@ func pie_extra(barra: HBoxContainer) -> void:
 		return
 	var total: int = 0
 	for c in Game.cristales.montones():
-		total += Game.precio_venta_item(c) * int(c.n)
+		total += Game.tienda.precio_venta_item(c) * int(c.n)
 	MenuScaffold.pastilla(barra, "Vender los %d cristales por %d monedas" % [Game.cristales.total(), total], func():
 		var n: int = Game.cristales.total()
-		var cobrado: int = Game.vender_todos_cristales()
+		var cobrado: int = Game.tienda.vender_todos_cristales()
 		t.decir("Vendes %d cristales por %d monedas." % [n, cobrado])
 		t.cant = -1
 		t.rebuild(), false)
@@ -552,21 +552,21 @@ func _vender(s: Dictionary, n: int) -> int:
 	var m: Resource = s["modelo"]
 	match String(s["origen"]):
 		"bolsa":
-			return Game.vender_item(m, n)
+			return Game.tienda.vender_item(m, n)
 		"hogar":
-			# El baul es COMPARTIDO en multi: sin candado, Game.vender_item no hace nada.
+			# El baul es COMPARTIDO en multi: sin candado, Game.tienda.vender_item no hace nada.
 			if not Net.hogar.tengo_taller():
 				if not await Net.hogar.abrir_taller():
 					t.decir("El hogar está ocupado: tu compañero está en el taller.", false)
 					return 0
-				var c: int = Game.vender_item(m, n, true)
+				var c: int = Game.tienda.vender_item(m, n, true)
 				Net.hogar.cerrar_taller()
 				return c
-			return Game.vender_item(m, n, true)
+			return Game.tienda.vender_item(m, n, true)
 		"equipo":
-			return Game.vender_equipo(m)
+			return Game.tienda.vender_equipo(m)
 		"consumible":
-			return Game.vender_consumible(m as ConsumableData, n)
+			return Game.tienda.vender_consumible(m as ConsumableData, n)
 		"cofre":
 			var antes: int = Game.money
 			Net.hogar.sacar_de_cofre(int(s["id"]), true)
@@ -594,8 +594,8 @@ func confirmar_cesta() -> void:
 		t.row(cuerpo, "%s  ×%d" % [nombre_corto(s), int(e["n"])], "%d monedas" % (precio_unidad(s) * int(e["n"])))
 	cuerpo.add_child(HSeparator.new())
 	t.row(cuerpo, "Total", "%d monedas" % cesta.total(precio_unidad), t.AMBAR)
-	if equipos > Game.RECOMPRA_MAX:
-		t.note(cuerpo, "Vendes %d piezas de equipo: el tendero solo guarda las últimas %d para recomprar." % [equipos, Game.RECOMPRA_MAX])
+	if equipos > Game.tienda.RECOMPRA_MAX:
+		t.note(cuerpo, "Vendes %d piezas de equipo: el tendero solo guarda las últimas %d para recomprar." % [equipos, Game.tienda.RECOMPRA_MAX])
 	MenuScaffold.pastilla(m["acciones"], "Cancelar", t.cerrar_modal, false)
 	MenuScaffold.pastilla(m["acciones"], "Vender", func():
 		t.cerrar_modal()

@@ -248,7 +248,7 @@ func montones() -> Array:
 
 
 # El peso de todo (lo que diga peso() de cada clase, por su cantidad). Va en cache.
-# 'sin_combustible': el carbon no pesa en la bolsa (ver Game.peso_actual).
+# 'sin_combustible': el carbon no pesa en la bolsa (ver Game.ficha.peso_actual).
 func peso(sin_combustible: bool = false) -> float:
 	if _peso >= 0.0 and not sin_combustible:
 		return _peso

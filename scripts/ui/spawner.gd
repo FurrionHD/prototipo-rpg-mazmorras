@@ -6,13 +6,13 @@
 #     spawnea un enemigo del tipo elegido en esa posicion (clic derecho = desarma).
 #   - Selector de TIPO de enemigo (de momento solo Slime; preparado para mas).
 #   - Boton "Limpiar" -> borra todos los enemigos/cadaveres spawneados.
-#  Todo por codigo (UI placeholder). Solo existe en la ARENA de pruebas (Game.es_arena).
+#  Todo por codigo (UI placeholder). Solo existe en la ARENA de pruebas (Game.arena_mapa.es_arena).
 # ============================================================
 
 extends CanvasLayer
 
 # Tipos de enemigo colocables: [etiqueta, ruta EnemyData]. Todos usan la misma escena enemy.tscn;
-# solo cambia el .tres de datos. La lista se MONTA SOLA desde Game.rutas_enemigos() (el manifiesto),
+# solo cambia el .tres de datos. La lista se MONTA SOLA desde Game.plantillas_item.rutas_enemigos() (el manifiesto),
 # con el nombre que cada bicho lleva dentro: antes eran cuatro rutas escritas a mano de los veinte
 # que hay, asi que en la arena no se podia probar contra el 80% del bestiario. Al meter un enemigo
 # nuevo basta con apuntarlo en el manifiesto y aparece aqui; en el editor ademas se avisa si falta.
@@ -36,7 +36,7 @@ var _dummy_hp_edit: LineEdit = null
 func _ready() -> void:
 	# Herramienta de dev solo para la ARENA de pruebas: en el resto de salas
 	# (pueblo/mazmorra) se autodestruye para no ensuciar la interfaz.
-	if not Game.es_arena():
+	if not Game.arena_mapa.es_arena():
 		_apagar_muneco()   # por si vienes de la arena con el saco puesto
 		queue_free()
 		return
@@ -137,17 +137,17 @@ func _ready() -> void:
 
 
 # Al irse de la arena, el modo prueba se va con ella. Es lo que impide que te lleves puesta la
-# invulnerabilidad a la mazmorra de verdad sin enterarte (ver Game.volver_muneco).
+# invulnerabilidad a la mazmorra de verdad sin enterarte (ver Game.en_pelea.volver_muneco).
 func _exit_tree() -> void:
 	_apagar_muneco()
 
 
 func _apagar_muneco() -> void:
-	Game.debug_dummy_mode = 0
+	Game.en_pelea.debug_dummy_mode = 0
 
 
 func _set_dummy(modo: int) -> void:
-	Game.debug_dummy_mode = modo
+	Game.en_pelea.debug_dummy_mode = modo
 	_sync_dummy()
 
 
@@ -155,15 +155,15 @@ func _apply_dummy_hp() -> void:
 	if _dummy_hp_edit == null:
 		return
 	var v: float = maxf(1.0, float(_dummy_hp_edit.text.to_float()))
-	Game.debug_dummy_hp = v
+	Game.en_pelea.debug_dummy_hp = v
 	_dummy_hp_edit.text = str(int(v))
 
 
 func _sync_dummy() -> void:
 	for pair in _dummy_buttons:
-		(pair[0] as Button).button_pressed = (pair[1] == Game.debug_dummy_mode)
+		(pair[0] as Button).button_pressed = (pair[1] == Game.en_pelea.debug_dummy_mode)
 	if _dummy_hp_edit != null:
-		_dummy_hp_edit.text = str(int(Game.debug_dummy_hp))
+		_dummy_hp_edit.text = str(int(Game.en_pelea.debug_dummy_hp))
 
 
 # Monta la lista desde el manifiesto: etiqueta = el nombre del propio EnemyData (+ su nivel si no es
@@ -171,7 +171,7 @@ func _sync_dummy() -> void:
 # los primeros pisos queden arriba y buscar uno concreto no sea una loteria.
 func _cargar_tipos() -> void:
 	_enemy_types.clear()
-	for ruta in Game.rutas_enemigos():
+	for ruta in Game.plantillas_item.rutas_enemigos():
 		var d: EnemyData = load(ruta) as EnemyData
 		if d == null:
 			continue
@@ -233,7 +233,7 @@ func _colocar_en_raton() -> void:
 		return
 	var pos: Vector2 = _pos_raton_mundo(mundo)
 	Net.pisos.pedir_spawn_arena(String(_enemy_types[_type_idx][1]), pos,
-		{"modo": Game.debug_dummy_mode, "hp": Game.debug_dummy_hp})
+		{"modo": Game.en_pelea.debug_dummy_mode, "hp": Game.en_pelea.debug_dummy_hp})
 	_refrescar()
 
 

@@ -112,7 +112,7 @@ var hp_restante: float = -1.0
 # ESTADOS con los que quedo de ese combate (el veneno que le dejaste al huir). Espejo exacto de
 # hp_restante, y por lo mismo en el NODO y no en el EnemyData: son de ESTE bicho, no de su especie.
 # Formato: la lista de dicts de StatusEffects.dict_de_instancia. Siguen corriendo por el mapa a
-# Game.SEG_POR_TURNO_FUERA segundos por turno (ver _tick_estados_fuera), asi que un bicho al que
+# Game.estados_mapa.SEG_POR_TURNO_FUERA segundos por turno (ver _tick_estados_fuera), asi que un bicho al que
 # huyes envenenado puede morirse solo: escapar con el veneno puesto es una forma legitima de matar.
 var estados_restantes: Array = []
 var _reloj_estados: float = 0.0
@@ -718,14 +718,14 @@ func _physics_process(delta: float) -> void:
 	if _esperando_hueco:
 		# Vale igual si la pelea es MIA o la esta espejando el jugador: mientras haya pantalla
 		# delante, sigo llamando a la puerta.
-		if not Game.hay_pelea_en_pantalla():
+		if not Game.en_pelea.hay_pelea_en_pantalla():
 			_esperando_hueco = false
 		else:
 			velocity = Vector2.ZERO
 			_t_reintento -= delta
 			if _t_reintento <= 0.0:
 				_t_reintento = REINTENTO_HUECO
-				if Game.unir_enemigo_al_combate(self):
+				if Game.en_pelea.unir_enemigo_al_combate(self):
 					_esperando_hueco = false
 					_combat_triggered = true
 			return
@@ -1686,7 +1686,7 @@ func nacer_embistiendo() -> void:
 
 # True si este bicho es el BOSS de su piso (lo pone DungeonFloor al colocarlo). Un boss no lo
 # recicla el spawner y, al morir, abre el piso: bajada, salida al pueblo y atajo desde el
-# pueblo (ver Game.marcar_boss_derrotado).
+# pueblo (ver Game.reloj_jefes.marcar_boss_derrotado).
 var es_boss: bool = false
 
 # EN QUE PISO nacio (lo pone DungeonFloor.crear_enemigo con su _piso_construido). -1 = no lo puso
@@ -1739,7 +1739,7 @@ func pintar_podrido() -> void:
 # Lo llama Game al GANAR el combate: el enemigo queda como CADAVER (no se
 # borra), apagado e interactuable para extraerle el cristal (minijuego).
 func morir() -> void:
-	Game.quitar_muerto_o_aplazar(self)   # a mitad de pelea sigue oculto (09/10)
+	Game.en_pelea.quitar_muerto_o_aplazar(self)   # a mitad de pelea sigue oculto (09/10)
 	_dead = true
 	_winding = false
 	set_physics_process(false)  # detiene la IA
@@ -1786,10 +1786,10 @@ func morir() -> void:
 		# EL PISO DEL JEFE, no el del jugador (ver piso_nacido). Los tres avisos de abajo van al
 		# MISMO numero: si se desacompasaran, se abriria un piso y se sellaria otro.
 		var mi_piso: int = piso_nacido if piso_nacido > 0 else PisoVivo.numero_de(self)
-		Game.marcar_boss_derrotado(mi_piso)
+		Game.reloj_jefes.marcar_boss_derrotado(mi_piso)
 		# Y arranca su cuenta atras: el jefe ya no vuelve por que la mazmorra se olvide al pasar por el
-		# pueblo (ya no se olvida), vuelve por reloj (ver Game.BOSS_RESPAWN).
-		Game.sellar_boss_caido(mi_piso)
+		# pueblo (ya no se olvida), vuelve por reloj (ver Game.reloj_jefes.BOSS_RESPAWN).
+		Game.reloj_jefes.sellar_boss_caido(mi_piso)
 		var piso: Node = PisoVivo.primero_de(self, &"dungeon_floor")
 		if piso != null and piso.has_method("abrir_salidas"):
 			piso.abrir_salidas()
@@ -1802,7 +1802,7 @@ func esta_muerto() -> bool:
 	return _dead
 
 
-# UN turno de estados cada Game.SEG_POR_TURNO_FUERA segundos: cobra el DoT, baja las duraciones y
+# UN turno de estados cada Game.estados_mapa.SEG_POR_TURNO_FUERA segundos: cobra el DoT, baja las duraciones y
 # expira lo que se acabe. Al bicho SI lo mata (a diferencia del jugador, que se queda a 1): huir con
 # el veneno puesto y que se muera solo por el pasillo es justo lo que hace que envenenar sirva para
 # algo cuando la pelea se te va de las manos. Al caer queda como CADAVER normal, con su cristal
@@ -1810,9 +1810,9 @@ func esta_muerto() -> bool:
 # no hay pantalla.
 func _tick_estados_fuera(delta: float) -> void:
 	_reloj_estados += delta
-	if _reloj_estados < Game.SEG_POR_TURNO_FUERA:
+	if _reloj_estados < Game.estados_mapa.SEG_POR_TURNO_FUERA:
 		return
-	_reloj_estados -= Game.SEG_POR_TURNO_FUERA
+	_reloj_estados -= Game.estados_mapa.SEG_POR_TURNO_FUERA
 	var dano: float = 0.0
 	var quedan: Array = []
 	var insts: Array = []

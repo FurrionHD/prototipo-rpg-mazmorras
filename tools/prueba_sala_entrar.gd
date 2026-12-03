@@ -45,7 +45,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	# Lo que hace el menu: al pedir personaje, se hace uno; al tenerlo, se entra.
-	var img := Image.create(Game.IMAGEN_CUERPO_MAX, Game.IMAGEN_CUERPO_MAX, false, Image.FORMAT_RGBA8)
+	var img := Image.create(Game.caras.IMAGEN_CUERPO_MAX, Game.caras.IMAGEN_CUERPO_MAX, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0.3, 0.6, 0.9))
 	_foto = img.save_png_to_buffer()
 	Net.partida.pedir_personaje.connect(func(_n: String):

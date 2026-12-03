@@ -157,13 +157,13 @@ func test_la_red_manda_la_montada_en_texto() -> void:
 
 
 func test_el_combatiente_lleva_las_montadas() -> void:
-	# Por la fabrica de verdad (Game.crear_player_combatant): un personaje con un nodo en una de sus habilidades.
+	# Por la fabrica de verdad (Game.ficha.crear_player_combatant): un personaje con un nodo en una de sus habilidades.
 	var p: PersonajeData = Game.lider()
 	var arma_antes = p.equipped_main
 	var sabidas_antes: Array = p.habilidades_aprendidas.duplicate()
 	p.equipped_main = load("res://resources/weapons/daga.tres")
-	p.habilidades_aprendidas = Game.pool_habilidades(p).duplicate()
-	var habs: Array = Game.habilidades_con_huecos(p)
+	p.habilidades_aprendidas = Game.saber.pool_habilidades(p).duplicate()
+	var habs: Array = Game.saber.habilidades_con_huecos(p)
 	var ab: AbilityData = null
 	for h in habs:
 		if h != null:
@@ -176,7 +176,7 @@ func test_el_combatiente_lleva_las_montadas() -> void:
 	var nodos_antes = p.nodos_elegidos.get(ruta)
 	ab.arbol = [_nodo("x", [], {"dano_mult": ["mult", 1.5]})]
 	p.nodos_elegidos[ruta] = ["x"]
-	var c: Combatant = Game.crear_player_combatant(p)
+	var c: Combatant = Game.ficha.crear_player_combatant(p)
 	var montada: AbilityData = null
 	for h in c.abilities_combate:
 		if h != null and Mejoras.ruta_base(h) == ruta:
@@ -795,22 +795,22 @@ func test_estoque_y_escudos() -> void:
 	var postura: AbilityData = load("res://resources/abilities/postura_rodela.tres")
 	p.equipped_main = load("res://resources/weapons/estoque.tres")
 	p.equipped_off = null
-	var pool: Array = Game.pool_habilidades(p)
+	var pool: Array = Game.saber.pool_habilidades(p)
 	cierto(pool.has(guardia) and not pool.has(avance), "estoque solo: En guardia, sin Avance")
 	p.equipped_off = load("res://resources/shields/escudo_pequeno.tres")
-	pool = Game.pool_habilidades(p)
+	pool = Game.saber.pool_habilidades(p)
 	cierto(pool.has(guardia) and pool.has(avance), "estoque y rodela: En guardia y Avance cubierto")
 	cierto(not pool.has(postura), "y la Postura de rodela no sale (la tapa En guardia)")
 	p.equipped_off = load("res://resources/shields/escudo_normal.tres")
-	pool = Game.pool_habilidades(p)
+	pool = Game.saber.pool_habilidades(p)
 	cierto(not pool.has(guardia) and not pool.has(avance), "estoque y escudo normal: ni En guardia ni Avance")
 	p.equipped_main = load("res://resources/weapons/espada_larga.tres")
 	p.equipped_off = load("res://resources/shields/escudo_pequeno.tres")
-	pool = Game.pool_habilidades(p)
+	pool = Game.saber.pool_habilidades(p)
 	cierto(not pool.has(load("res://resources/abilities/guardia_rota.tres")), "la Guardia rota NO sale con rodela")
 	cierto(pool.has(postura), "y sin estoque la Postura de rodela sale")
 	p.equipped_off = load("res://resources/shields/escudo_normal.tres")
-	pool = Game.pool_habilidades(p)
+	pool = Game.saber.pool_habilidades(p)
 	cierto(pool.has(load("res://resources/abilities/guardia_rota.tres")), "con el escudo MEDIANO, si")
 	p.equipped_main = main_antes
 	p.equipped_off = off_antes

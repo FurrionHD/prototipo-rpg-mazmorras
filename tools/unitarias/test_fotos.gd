@@ -45,7 +45,7 @@ func test_solo_valen_fotos_png_de_tamano_de_cara() -> void:
 	grande.resize(Net.fotos.TOPE_PNG + 1)
 	cierto(not Net.fotos.valida(grande), "uno mas grande que el tope no")
 	# La foto mas grande que puede salir del juego cabe (ruido: no se comprime nada).
-	var img := Image.create(Game.IMAGEN_CUERPO_MAX, Game.IMAGEN_CUERPO_MAX, false, Image.FORMAT_RGBA8)
+	var img := Image.create(Game.caras.IMAGEN_CUERPO_MAX, Game.caras.IMAGEN_CUERPO_MAX, false, Image.FORMAT_RGBA8)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	for y in img.get_height():
@@ -132,7 +132,7 @@ func test_olvidar_la_sesion_no_tira_las_fotos() -> void:
 
 func test_el_roster_lleva_la_huella_y_la_foto_sale_de_ella() -> void:
 	_limpio()
-	Game.nueva_partida("Prueba")
+	Game.partidas.nueva_partida("Prueba")
 	var pj: PersonajeData = Game.lider()
 	var a := _png(Color.RED)
 	pj.set_imagen(a)
@@ -171,7 +171,7 @@ func test_el_cliente_no_sube_ni_pide_hasta_que_la_sala_le_admite() -> void:
 
 func test_la_ficha_lleva_la_huella_y_vuelve_con_su_foto() -> void:
 	_limpio()
-	Game.nueva_partida("Prueba")
+	Game.partidas.nueva_partida("Prueba")
 	var pj: PersonajeData = Game.lider()
 	var a := _png(Color.RED)
 	pj.set_imagen(a)
@@ -225,14 +225,14 @@ func test_la_sala_no_pierde_la_foto_si_la_nueva_aun_no_ha_llegado() -> void:
 
 func test_la_ficha_de_escaparate_lleva_la_huella_y_no_la_foto() -> void:
 	_limpio()
-	Game.nueva_partida("Prueba")
+	Game.partidas.nueva_partida("Prueba")
 	var pj: PersonajeData = Game.lider()
 	var a := _png(Color.RED)
 	pj.set_imagen(a)
-	var d: Dictionary = Game.pj_a_dict(pj)
+	var d: Dictionary = Game.escaparate.pj_a_dict(pj)
 	cierto(not d.has("imagen"), "el roster de una pelea no lleva la foto")
 	igual(int(d["imagen_huella"]), PersonajeData.huella_de(a), "lleva su huella")
-	igual(Game.pj_de_dict(d).imagen, a, "y el maniqui del espejo sale con su foto")
+	igual(Game.escaparate.pj_de_dict(d).imagen, a, "y el maniqui del espejo sale con su foto")
 
 
 func test_el_marcador_de_turnos_se_repinta_sin_perder_su_sitio() -> void:

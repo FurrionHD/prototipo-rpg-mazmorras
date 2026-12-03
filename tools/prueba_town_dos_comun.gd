@@ -151,7 +151,7 @@ func pelear_hasta_el_final(plazo: float) -> bool:
 				"el Continuar sale cuando ya se ha visto el ultimo golpe (a los %.1f s)" % t_c)
 			p._on_continue_pressed()
 	t = 0.0
-	while (Game.hay_pelea_en_pantalla() or Net.peleas._desgaste_pendiente) and t < 10.0:
+	while (Game.en_pelea.hay_pelea_en_pantalla() or Net.peleas._desgaste_pendiente) and t < 10.0:
 		await _esperar(0.25)
 		t += 0.25
 	return acabo
@@ -192,7 +192,7 @@ func acercarme(p: Node) -> bool:
 # con el guion: si no, lo siguiente que mira la prueba cree que es la suya (23/10, con carga: B se unia "a la pelea de A"
 # estando en la de una rata que le habia saltado encima). En pelea tampoco se va a la arena.
 func acabar_pelea_suelta() -> void:
-	if Game.hay_pelea_en_pantalla() or Net.peleas.espejando():
+	if Game.en_pelea.hay_pelea_en_pantalla() or Net.peleas.espejando():
 		print(prefijo + "[dev] me ha pillado una pelea suelta: la acabo antes de seguir")
 		await pelear_hasta_el_final(60.0)
 
@@ -275,13 +275,13 @@ func pelear_con(presa: Node2D) -> void:
 		return
 	jugador.recolocar(presa.global_position + Vector2(40, 0))
 	var t := 0.0
-	while not Game.hay_pelea_en_pantalla() and t < 2.0:
+	while not Game.en_pelea.hay_pelea_en_pantalla() and t < 2.0:
 		await _esperar(0.25)
 		t += 0.25
-	if not Game.hay_pelea_en_pantalla() and is_instance_valid(presa):
+	if not Game.en_pelea.hay_pelea_en_pantalla() and is_instance_valid(presa):
 		presa.atacado_por_jugador(0.3)
 		t = 0.0
-		while not Game.hay_pelea_en_pantalla() and t < 8.0:
+		while not Game.en_pelea.hay_pelea_en_pantalla() and t < 8.0:
 			await _esperar(0.25)
 			t += 0.25
 
@@ -367,7 +367,7 @@ func veo_cara_de_companero(peer: int, plazo: float) -> bool:
 
 # Una foto de cara de mentira (un cuadrado liso del tamaño de las de verdad), para probar que viaja.
 func foto_de_prueba(col: Color) -> PackedByteArray:
-	var img := Image.create(Game.IMAGEN_CUERPO_MAX, Game.IMAGEN_CUERPO_MAX, false, Image.FORMAT_RGBA8)
+	var img := Image.create(Game.caras.IMAGEN_CUERPO_MAX, Game.caras.IMAGEN_CUERPO_MAX, false, Image.FORMAT_RGBA8)
 	img.fill(col)
 	return img.save_png_to_buffer()
 
@@ -406,7 +406,7 @@ func entrar_en_la_sala() -> Array:
 func cargar_grupo(cuales: Array) -> void:
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 	var pl: Array = Game.plantilla
 	var elegidos: Array = cuales.filter(func(i): return i < pl.size()).map(func(i): return pl[i])
 	if elegidos.size() == cuales.size():

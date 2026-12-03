@@ -199,7 +199,7 @@ func _on_hogar_cambiado() -> void:
 
 
 func abrir() -> void:
-	if Game._active_layer != null or Game.debug_panel_open:
+	if Game._active_layer != null or Game.partidas.debug_panel_open:
 		return
 	# El almacen enseña el baul de casa: en multi se pide a la sala la primera vez (Net.hogar.necesito_baul).
 	if not await Net.hogar.necesito_baul():
@@ -276,10 +276,10 @@ func _rebuild() -> void:
 		return
 	_construir()
 	_reconstruyendo = true
-	# El baul se cuenta UNA vez por repintado (ver Game.abrir_recuento_hogar).
-	Game.abrir_recuento_hogar()
+	# El baul se cuenta UNA vez por repintado (ver Game.mejora.abrir_recuento_hogar).
+	Game.mejora.abrir_recuento_hogar()
 	_rebuild_real()
-	Game.cerrar_recuento_hogar()
+	Game.mejora.cerrar_recuento_hogar()
 	_reconstruyendo = false
 	if _rebuild_pendiente:
 		_rebuild_pendiente = false
@@ -353,7 +353,7 @@ func _punto(pj: PersonajeData) -> ColorRect:
 	var punto := ColorRect.new()
 	punto.custom_minimum_size = Vector2(18, 18)
 	punto.color = pj.color
-	punto.material = Game.material_de(pj)
+	punto.material = Game.caras.material_de(pj)
 	return punto
 
 

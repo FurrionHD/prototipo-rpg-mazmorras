@@ -71,7 +71,7 @@ func _huir_con(quien: int) -> Vector2:
 		elif p != null and is_instance_valid(p) and int(p.get("_state")) == 1:
 			print("  [dev] me toca (estado 1) pero fase %s, quien %s" % [t._fase, t._quien.nombre if t._quien != null else "-"])
 		await _esperar(5)
-	await j._hasta(func(): return not Game.hay_pelea_en_pantalla() and not Net.peleas.espejando(), 10.0)
+	await j._hasta(func(): return not Game.en_pelea.hay_pelea_en_pantalla() and not Net.peleas.espejando(), 10.0)
 	await _esperar(10)
 	return donde
 

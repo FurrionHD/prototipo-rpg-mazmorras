@@ -17,7 +17,7 @@ func _ready() -> void:
 
 	await esperar_fase(1, 90.0)
 	await _esperar(2.0)
-	Game.entrar_arena_de_pruebas()
+	Game.dev.entrar_arena_de_pruebas()
 	t = 0.0
 	while Net._mi_lugar != "piso:%d" % Game.PISO_ARENA and t < 30.0:
 		await _esperar(0.5)
@@ -50,17 +50,17 @@ func _ready() -> void:
 	var quieto := false
 	t = 0.0
 	while int(leer_fase()[0]) < 3 and t < 60.0:
-		quieto = quieto or Game.entrando_en_pelea()
+		quieto = quieto or Game.en_pelea.entrando_en_pelea()
 		await _esperar(0.05)
 		t += 0.05
 	t = 0.0
-	while Game._zonas_ajenas.is_empty() and t < 10.0:
-		quieto = quieto or Game.entrando_en_pelea()
+	while Game.arena_mapa._zonas_ajenas.is_empty() and t < 10.0:
+		quieto = quieto or Game.en_pelea.entrando_en_pelea()
 		await _esperar(0.1)
 		t += 0.1
 	print("[B] dato quieto_lejos=%d" % (1 if quieto else 0))
-	var anfitrion: int = int(Game._zonas_ajenas.keys()[0]) if not Game._zonas_ajenas.is_empty() else 0
-	var nodo = Game._zonas_ajenas.get(anfitrion, {}).get("nodo")
+	var anfitrion: int = int(Game.arena_mapa._zonas_ajenas.keys()[0]) if not Game.arena_mapa._zonas_ajenas.is_empty() else 0
+	var nodo = Game.arena_mapa._zonas_ajenas.get(anfitrion, {}).get("nodo")
 	print("[B] dato ve_zona=%d" % (1 if nodo != null and is_instance_valid(nodo) and nodo.visible else 0))
 	print("[B] [dev] zona de %d; yo en %s" % [anfitrion, str(yo.global_position.round())])
 
@@ -72,7 +72,7 @@ func _ready() -> void:
 	while t < 15.0:
 		if nodo != null and is_instance_valid(nodo) and (nodo as ArenaCombate).contiene(yo.global_position):
 			nunca_dentro = false
-		if Game._pregunta_pelea != null and is_instance_valid(Game._pregunta_pelea):
+		if Game.arena_mapa._pregunta_pelea != null and is_instance_valid(Game.arena_mapa._pregunta_pelea):
 			pregunta = true
 			break
 		await _esperar(0.05)
@@ -83,7 +83,7 @@ func _ready() -> void:
 	print("[B] dato frenado=%d" % (1 if nunca_dentro and pregunta else 0))
 	print("[B] dato pregunta=%d" % (1 if pregunta else 0))
 	if pregunta:
-		Game._pregunta_pelea._si()
+		Game.arena_mapa._pregunta_pelea._si()
 	t = 0.0
 	while not Net.peleas.espejando() and t < 20.0:
 		await _esperar(0.25)
@@ -93,15 +93,15 @@ func _ready() -> void:
 	# (11/10, su dibujo) MIS DOS PERSONAJES ENTRAN UNO AL LADO DEL OTRO a lo largo de la linea, no uno encima del otro.
 	for _k in 8:
 		var am: ArenaCombate = Game._arena_nodo as ArenaCombate
-		var k0: Node2D = Game.cuerpo_de_red(0, 0)
-		var k1: Node2D = Game.cuerpo_de_red(0, 1)
+		var k0: Node2D = Game.arena_mapa.cuerpo_de_red(0, 0)
+		var k1: Node2D = Game.arena_mapa.cuerpo_de_red(0, 1)
 		if am != null and k0 != null and k1 != null:
 			print("[B] [dev] t: %s %s  borde %.1f %.1f" % [k0.global_position.round(), k1.global_position.round(),
 				am.distancia_al_borde(k0.global_position), am.distancia_al_borde(k1.global_position)])
 		await _esperar(0.5)
 	var arena_m: ArenaCombate = Game._arena_nodo as ArenaCombate
-	var c0: Node2D = Game.cuerpo_de_red(0, 0)
-	var c1: Node2D = Game.cuerpo_de_red(0, 1)
+	var c0: Node2D = Game.arena_mapa.cuerpo_de_red(0, 0)
+	var c1: Node2D = Game.arena_mapa.cuerpo_de_red(0, 1)
 	if arena_m != null and c0 != null and c1 != null:
 		var pie := Vector2(0.0, PoseJugador.PIES_BAJO_NODO)
 		var d01: float = c0.global_position.distance_to(c1.global_position)

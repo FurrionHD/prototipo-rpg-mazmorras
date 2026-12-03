@@ -6,7 +6,7 @@
 #  (poco) y, sobre todo, define la VELOCIDAD DE CASTEO: al lanzar hechizos la
 #  barra ATB se llena a la velocidad de la varita (no la del arma principal).
 #  Solo compatible con armas ligeras (daga / espada corta / maza pequeña).
-#  Ver Game.loadout_mods() / _secundaria_valida().
+#  Ver Game.ficha.loadout_mods() / _secundaria_valida().
 # ============================================================
 
 extends Resource

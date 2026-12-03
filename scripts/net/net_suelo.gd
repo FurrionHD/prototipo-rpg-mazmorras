@@ -68,7 +68,7 @@ func _item_de_dict(d: Dictionary) -> Resource:
 	return null
 
 
-# La llama Game.soltar_item cuando hay sesion: en vez de plantar el pickup en local, se pide
+# La llama Game.al_suelo.soltar_item cuando hay sesion: en vez de plantar el pickup en local, se pide
 # al host (que asigna id y lo difunde a TODOS, tu incluido). El offset aleatorio ya viene
 # calculado en pos por quien suelta: asi ambas maquinas ven el drop en el MISMO sitio.
 # 'lugar' vacio = donde estoy. LA SALA tiene que decirlo (26/10): su lugar es "sala", no un piso, y lo que suelta ella
@@ -200,7 +200,7 @@ func _recoger_concedido(d: Dictionary) -> void:
 	# pieza, un monton de 5 flechas embolsaba 5 x 5 = 25.
 	var item := _item_de_dict(IdsRed.de_red(d))
 	if item != null:
-		Game.embolsar(item, int(d.get("n", 1)))
+		Game.al_suelo.embolsar(item, int(d.get("n", 1)))
 
 
 # --- UN ENEMIGO SE COME UN CRISTAL DEL SUELO (05/10, ver ComerCristales) ---------------------

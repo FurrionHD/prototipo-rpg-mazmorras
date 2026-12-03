@@ -14,7 +14,7 @@
 #  Se lee asi: EL MISMO FAROLILLO ALUMBRA MENOS CUANTO MAS BAJAS. El requisito del piso sube con
 #  la profundidad, asi que para recuperar el corro hay que subir de sub-tier, de tier, sacar mejor
 #  tirada en la forja o meterle mejoras. Es la misma forma que ya tiene la recoleccion
-#  (Game._exigencia_material): una rampa por profundidad contra la que compite tu equipo.
+#  (Game.recolectar._exigencia_material): una rampa por profundidad contra la que compite tu equipo.
 #
 #  Y HAY UN SUELO DURO. Por hondo que vayas -- aunque el requisito fuese diez mil millones --
 #  nunca bajas de RADIO_MINIMO. Es una promesa al jugador: la oscuridad puede dejarte casi ciego,

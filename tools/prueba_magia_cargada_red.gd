@@ -83,9 +83,9 @@ func _correr() -> void:
 	for k in sp.longitud():
 		c._responder(sp.frases[k], sp.frases[k])
 	await j._esperar(0.3)
-	_ver(Game.conjuro_cargado() == sp, "recitado sin enemigos: queda cargado")
+	_ver(Game.conjuros.conjuro_cargado() == sp, "recitado sin enemigos: queda cargado")
 	_ver(Game.player_mp(pj) < mp0, "y ya esta pagado")
-	_ver(not Game.combate_activo(), "y no abre pelea")
+	_ver(not Game.en_pelea.combate_activo(), "y no abre pelea")
 	var carga: Node = yo._conjuro_cargado
 	_ver(is_instance_valid(carga), "sale su pieza en el mapa")
 	if not is_instance_valid(carga):
@@ -105,7 +105,7 @@ func _correr() -> void:
 	_ver(carga.esta_apuntando(), "el clic saca el area")
 	var f = carga.forma_en(sp, carga._ab, yo, lejos)
 	var abrio: bool = carga.elegir_sitio(lejos) if not f.toca(Cuerpos.caja_de(slime)) else false
-	_ver(not abrio and Game.conjuro_cargado() == sp and not Game.conjuro_con_sitio(), "sin nadie dentro: sigue cargado")
+	_ver(not abrio and Game.conjuros.conjuro_cargado() == sp and not Game.conjuros.conjuro_con_sitio(), "sin nadie dentro: sigue cargado")
 
 	# 3) CLIC SOBRE EL ENEMIGO: se abre la pelea y sale solo.
 	_ver(carga.elegir_sitio(slime.global_position), "el clic sobre el slime pide la pelea")
@@ -114,7 +114,7 @@ func _correr() -> void:
 		await _salir()
 		return
 	var p: Node = j.pantalla()
-	_ver(Game.conjuro_cargado() == null, "el conjuro se va con la ficha")
+	_ver(Game.conjuros.conjuro_cargado() == null, "el conjuro se va con la ficha")
 	var v0: float = _vida_enemigos(p)
 	var mp_dentro: float = Game.player_mp(pj)
 	var bajo: bool = await _hasta_pasando(p, func() -> bool: return _vida_enemigos(p) < v0 or Net.peleas.espejando() == false, 40.0)
@@ -127,7 +127,7 @@ func _correr() -> void:
 	await j._esperar(1.0)
 
 	# 4) ENTRAR EN OTRA PELEA CARGADO Y SIN SITIO: apunta en su turno y sale al elegir.
-	Game.cargar_conjuro(sp, pj)
+	Game.conjuros.cargar_conjuro(sp, pj)
 	var s2: Node2D = await j.poner("res://scenes/actors/enemy/slime.tres", Vector2(40, 0))
 	var p2: Node = await j.pelear(s2) if s2 != null else null
 	_ver(p2 != null, "entra pegando con el arma, con el conjuro cargado")

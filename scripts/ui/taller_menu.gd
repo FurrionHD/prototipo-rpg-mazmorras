@@ -11,7 +11,7 @@
 #    - _pintar(): lo que se pinta en cada repintado (llamando a grid_detail, anchos, pintar_artesanos...)
 #    - opcionales: _al_cerrar(), _al_cambiar_pantalla(), _al_elegir_otra()
 #
-#  El repintado cuenta el baul UNA vez (Game.abrir_recuento_hogar): con el mundo lleno del usuario
+#  El repintado cuenta el baul UNA vez (Game.mejora.abrir_recuento_hogar): con el mundo lleno del usuario
 #  (19.000 materiales) contarlo en cada pregunta costaba mas de un segundo por pestaña.
 # ============================================================
 extends CanvasLayer
@@ -227,7 +227,7 @@ func anchos(rejilla: float, ficha: float) -> void:
 # Deja el menu abierto y pintado. Devuelve false si no se puede abrir ahora (combate, panel de debug, o en multi el
 # baul de casa no llega).
 func abrir_taller() -> bool:
-	if Game._active_layer != null or Game.debug_panel_open:
+	if Game._active_layer != null or Game.partidas.debug_panel_open:
 		return false
 	# Los talleres cuentan lo que hay en el baul de casa: en multi se pide a la sala la primera vez (Net.hogar).
 	if _usa_baul() and not await Net.hogar.necesito_baul():
@@ -319,9 +319,9 @@ func _rebuild() -> void:
 		return
 	asegurar_ui()
 	_reconstruyendo = true
-	Game.abrir_recuento_hogar()
+	Game.mejora.abrir_recuento_hogar()
 	_rebuild_real()
-	Game.cerrar_recuento_hogar()
+	Game.mejora.cerrar_recuento_hogar()
 	_reconstruyendo = false
 
 
@@ -426,7 +426,7 @@ func _on_artesano(i: int) -> void:
 	var gente: Array = _gente()
 	if _oficio_artesano == "" or i < 0 or i >= gente.size():
 		return
-	if Game.esta_de_encargo(gente[i] as PersonajeData):
+	if Game.encargos_grupo.esta_de_encargo(gente[i] as PersonajeData):
 		_aviso = "%s está de encargo: volverá cuando recojas el encargo." % (gente[i] as PersonajeData).nombre
 		_aviso_ok = false
 		_rebuild()
@@ -506,7 +506,7 @@ func _al_elegir_otra() -> void:
 static func montones_o_vacio(mat: MaterialData) -> Array:
 	var out: Array = []
 	for cal in CALIDADES:
-		var tengo: int = Game.disponible_calidad_en_hogar(mat, int(cal))
+		var tengo: int = Game.mejora.disponible_calidad_en_hogar(mat, int(cal))
 		if tengo > 0:
 			out.append([int(cal), tengo])
 	if out.is_empty():

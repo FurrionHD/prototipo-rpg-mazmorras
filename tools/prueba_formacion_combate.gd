@@ -22,7 +22,7 @@ func _ready() -> void:
 		print("[formacion] SIN PARTIDA DE REFERENCIA: no se puede probar")
 		get_tree().quit()
 		return
-	Game.importar_partida(ResourceLoader.load(MUNDO_REF, "", ResourceLoader.CACHE_MODE_IGNORE))
+	Game.partidas.importar_partida(ResourceLoader.load(MUNDO_REF, "", ResourceLoader.CACHE_MODE_IGNORE))
 	Game.asegurar_uids()
 	var pjs: Array = [Game.lider()]
 	for comp in Game.companeros():
@@ -48,7 +48,7 @@ func _ready() -> void:
 		if pj == tardio:
 			continue
 		entran.append(pj)
-		var c: Combatant = Game.crear_player_combatant(pj)
+		var c: Combatant = Game.ficha.crear_player_combatant(pj)
 		c.max_energy = 100.0
 		c.current_energy = 100.0
 		pcs.append(c)
@@ -66,7 +66,7 @@ func _ready() -> void:
 		_esperar(pelea._aliados[i] == pcs[i], "3) _aliados[%d] sigue siendo el que entro %d" % [i, i])
 
 	# 4) EL TARDIO: entra el ultimo y tiene que ir el PRIMERO.
-	var ct: Combatant = Game.crear_player_combatant(tardio)
+	var ct: Combatant = Game.ficha.crear_player_combatant(tardio)
 	ct.max_energy = 100.0
 	ct.current_energy = 100.0
 	pelea.altas.anadir_aliado(ct)

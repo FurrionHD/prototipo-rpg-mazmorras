@@ -618,7 +618,7 @@ static func bloque_runas(vb: VBoxContainer, item: Resource, compacto: bool = fal
 	if s == null:
 		_linea_color(vb, "Runas: sin set (se activan en el taller de runas).", RUNA_GRIS)
 		return
-	var duenno: PersonajeData = Game.quien_lleva(item)
+	var duenno: PersonajeData = Game.mejora.quien_lleva(item)
 	var n: int = Runas.piezas_de_set(duenno, s) if duenno != null else -1
 	var tope: int = s.piezas_efecto()
 	var cab: String = "SET %s" % s.nombre.to_upper()
@@ -1103,7 +1103,7 @@ const WEAPON_TIPO_LABELS := ["Puños", "Daga", "Espada corta", "Espada larga", "
 # SIN DUEÑO (tienda, baul) no hay Fuerza que aplicar, asi que se queda el raw y su motion value.
 static func filas_arma(w: WeaponData, tier: int, rareza: int, mejoras: Dictionary,
 		pj: PersonajeData = null, durabilidad: float = 1.0) -> Array:
-	var m: Dictionary = Upgrades.weapon_mods(w, Game.tier_mult(tier), rareza, mejoras)
+	var m: Dictionary = Upgrades.weapon_mods(w, Game.desgaste.tier_mult(tier), rareza, mejoras)
 	var filas: Array = [
 		["Tipo", WEAPON_TIPO_LABELS[clampi(int(w.tipo), 0, WEAPON_TIPO_LABELS.size() - 1)]
 			+ ("  ·  magia" if w.es_magica else "")],
@@ -1115,7 +1115,7 @@ static func filas_arma(w: WeaponData, tier: int, rareza: int, mejoras: Dictionar
 		# El desgaste cuenta igual sin dueño: es de ESTA pieza, no de quien la lleve. Lo que no se
 		# puede aplicar aqui es la Fuerza, asi que se queda el raw y su motion value aparte.
 		filas.append(["Ataque", "%.1f" % (float(m["raw"])
-			* Game.durabilidad_mult(clampf(durabilidad, 0.0, 1.0)))])
+			* Game.desgaste.durabilidad_mult(clampf(durabilidad, 0.0, 1.0)))])
 		filas.append(["Multiplicador de daño", "×%.2f" % w.motion_value])
 	filas.append(["Velocidad", "×%.2f" % (w.velocidad_mult * float(m["vel_mult"]))])
 	if float(m["crit"]) != 0.0:
@@ -1137,7 +1137,7 @@ static func filas_arma(w: WeaponData, tier: int, rareza: int, mejoras: Dictionar
 		# Lo MAGICO tambien pasa por su math (Upgrades.magic_mods): antes se pintaba el magic_amp
 		# CRUDO del .tres (1.70) y se callaban regen/coste/casteo, asi que el inventario enseñaba
 		# un baston T3 legendario como uno de madera. Ahora sale lo REAL, igual que el menu C.
-		var mg: Dictionary = Upgrades.magic_mods(w.magic_amp, Game.tier_mult(tier), rareza, mejoras)
+		var mg: Dictionary = Upgrades.magic_mods(w.magic_amp, Game.desgaste.tier_mult(tier), rareza, mejoras)
 		# Con dueño, el ATAQUE MAGICO que sale de juntar esta pieza con el; sin el, la amplificacion
 		# pelada, que es lo unico que se puede decir de un arma sin saber quien la lleva.
 		if pj != null:
@@ -1165,7 +1165,7 @@ static func filas_critico_magico(mg: Dictionary, crit_base: float = 0.0) -> Arra
 	return filas
 
 
-# La ficha de una HERRAMIENTA. Sale de Game.tool_mods, o sea de la MISMA math que arma el minijuego:
+# La ficha de una HERRAMIENTA. Sale de Game.utiles.tool_mods, o sea de la MISMA math que arma el minijuego:
 # lo que lees aqui es exactamente lo que vas a jugar. Los numeros nunca en la descripcion del .tres.
 #
 # Se enseñan las DOS cosas que la herramienta hace: la AFINIDAD (lo que te abre la ventana del
@@ -1175,14 +1175,14 @@ static func filas_critico_magico(mg: Dictionary, crit_base: float = 0.0) -> Arra
 static func filas_herramienta(t: ToolData) -> Array:
 	if t == null:
 		return []
-	var m: Dictionary = Game.tool_mods(t)
-	var meta: Dictionary = Game.meta_si_hay(t)
+	var m: Dictionary = Game.utiles.tool_mods(t)
+	var meta: Dictionary = Game.desgaste.meta_si_hay(t)
 	var filas: Array = [["Tipo", t.tipo_texto()], ["Sirve para", TOOL_PARA[int(t.tipo)]]]
 	# EL FAROLILLO se sale del molde de las otras cuatro: no tiene minijuego, asi que ni afinidad
 	# ni golpes ahorrados. Lo que da es RANGO DE VISION, y lo gasta en CARBON.
 	if t.es_lampara():
 		return filas + _filas_farolillo(t, meta)
-	if not Game.es_herramienta_forjada(t):
+	if not Game.utiles.es_herramienta_forjada(t):
 		filas.append(["Ayuda", "ninguna: es la de serie"])
 		return filas
 	filas.append(["Metal", "T%d  ·  %s" % [int(meta.get("tier", 1)),
@@ -1216,7 +1216,7 @@ static func filas_herramienta(t: ToolData) -> Array:
 # Los numeros son los que se juegan, derivados de Lampara: aqui no se reescribe ni una cuenta (ver
 # la regla de no hardcodear numeros en los textos).
 static func _filas_farolillo(t: ToolData, meta: Dictionary) -> Array:
-	if not Game.es_herramienta_forjada(t):
+	if not Game.utiles.es_herramienta_forjada(t):
 		return [["Luz", "ninguna: no está forjado"]]
 	var mejoras: int = int((meta.get("mejoras", {}) as Dictionary).get(Upgrades.LUMINOSIDAD, 0))
 	var pot: float = Lampara.potencia(int(meta.get("tier", 1)),
@@ -1234,7 +1234,7 @@ static func _filas_farolillo(t: ToolData, meta: Dictionary) -> Array:
 	if Game.equipped_lampara == t:
 		filas.append(["Llama", "%d:%02d restantes" % [int(Game.lampara_llama) / 60,
 			int(Game.lampara_llama) % 60]])
-		filas.append(["Carbón", "%d trozos" % Game.carbon_restante()])
+		filas.append(["Carbón", "%d trozos" % Game.utiles.carbon_restante()])
 	return filas
 
 
@@ -1265,8 +1265,8 @@ static func texto_efecto_herramienta(t: ToolData, m: Dictionary) -> String:
 # El botin del cuerpo con este cuchillo, en un tier bajo y en uno alto: el bono se apaga segun sube el
 # cristal, y enseñar un solo numero haria creer que es plano.
 static func texto_botin_cuchillo(afinidad: float) -> String:
-	var bajo: float = Upgrades.cuchillo_drop_mult(afinidad, Game.exigencia_extraccion(1))
-	var alto: float = Upgrades.cuchillo_drop_mult(afinidad, Game.exigencia_extraccion(4))
+	var bajo: float = Upgrades.cuchillo_drop_mult(afinidad, Game.recolectar.exigencia_extraccion(1))
+	var alto: float = Upgrades.cuchillo_drop_mult(afinidad, Game.recolectar.exigencia_extraccion(4))
 	return "+%.0f%% en cristales T1  ·  +%.0f%% en T4" % [(bajo - 1.0) * 100.0, (alto - 1.0) * 100.0]
 const TOOL_VETA := ["en bruto", "veteado", "profundo"]
 
@@ -1278,7 +1278,7 @@ const SHIELD_TAMANO_LABELS := ["Pequeño", "Normal", "Grande"]
 # CRUDO: enseñaban el mismo bloqueo para un T1 comun que para un T3 pristino. Ahora sale de aqui.
 static func filas_escudo(sh: ShieldData, tier: int, rareza: int, mejoras: Dictionary,
 		pj: PersonajeData = null) -> Array:
-	var m: Dictionary = Upgrades.shield_mods(sh, Game.tier_mult(tier), rareza, mejoras)
+	var m: Dictionary = Upgrades.shield_mods(sh, Game.desgaste.tier_mult(tier), rareza, mejoras)
 	var filas: Array = [
 		["Tipo", "Escudo %s  ·  mano secundaria"
 			% SHIELD_TAMANO_LABELS[clampi(int(sh.tamano), 0, SHIELD_TAMANO_LABELS.size() - 1)].to_lower()],
@@ -1322,7 +1322,7 @@ static func filas_escudo(sh: ShieldData, tier: int, rareza: int, mejoras: Dictio
 #  copia unica decia DOS cosas que no eran verdad, que es lo que se arregla aqui:
 #
 #    1) Ensenaba los valores A ESTRENAR. Upgrades.armor_piece_mods no sabe nada de durabilidad
-#       (el desgaste lo aplica Game.armor_mods), asi que un peto al 60% ponia "21.87 de defensa"
+#       (el desgaste lo aplica Game.ficha.armor_mods), asi que un peto al 60% ponia "21.87 de defensa"
 #       cuando de verdad daba 19.68, y "11% de reduccion" cuando daba 9.9%. De ahi la sensacion
 #       de que los numeros del personaje no cuadraban con los de las piezas.
 #    2) La DEFENSA de una pieza no es lo que te da a TI. Combatant.def_value mete la defensa de la
@@ -1352,11 +1352,11 @@ static func filas_armadura(a: ArmorData, tier: int, rareza: int, mejoras: Dictio
 		durabilidad: float = 1.0, factor_res: float = 0.0, factor_vol: float = 0.0) -> Array:
 	if a == null:
 		return []
-	var tm: float = Game.tier_mult(tier)
+	var tm: float = Game.desgaste.tier_mult(tier)
 	var mods: Dictionary = Upgrades.armor_piece_mods(a, tm, rareza, mejoras, tier)
 	var base: Dictionary = Upgrades.armor_piece_mods(a, tm, rareza, {}, tier)
-	# El MISMO desgaste que aplica Game.armor_mods, no una cuenta paralela.
-	var dur: float = Game.durabilidad_mult(clampf(durabilidad, 0.0, 1.0))
+	# El MISMO desgaste que aplica Game.ficha.armor_mods, no una cuenta paralela.
+	var dur: float = Game.desgaste.durabilidad_mult(clampf(durabilidad, 0.0, 1.0))
 	var def_estreno: float = float(mods["def"])
 	var def_real: float = def_estreno * dur
 	var mdef_estreno: float = float(mods["mdef"])
@@ -1364,7 +1364,7 @@ static func filas_armadura(a: ArmorData, tier: int, rareza: int, mejoras: Dictio
 
 	var filas: Array = [["Ranura", str(ARMOR_SLOT_LABELS.get(int(a.slot), "?"))]]
 	var red_estreno: float = float(mods["reduccion"])
-	var cob: float = Game.cobertura_de_pieza(a)
+	var cob: float = Game.desgaste.cobertura_de_pieza(a)
 	if factor_res > 0.0:
 		# CON DUEÑO: solo el numero final. La defensa ya multiplicada por su Resistencia, y la
 		# reduccion ya ponderada por la cobertura del slot -- que es lo que esta pieza le suma al
@@ -1415,7 +1415,7 @@ static func filas_armadura(a: ArmorData, tier: int, rareza: int, mejoras: Dictio
 # calcula el combate (ver Combatant.atk): lo que se enseñaba antes era el raw pelado, y con eso un
 # baston ponia "25.4" cuando de verdad arrea 22.6 -- y con Fuerza alta, tres veces mas.
 #
-# EL DESGASTE VA DENTRO, igual que en la armadura y por el mismo motivo: Game._hand_from se lo
+# EL DESGASTE VA DENTRO, igual que en la armadura y por el mismo motivo: Game.ficha._hand_from se lo
 # aplica al raw antes de metérselo al combatiente (`wm["raw"] * dur_mult`), asi que una ficha que
 # lo ignore enseña el arma a estrenar y no la que llevas. Medido: con el baston al 60% la ficha
 # decia 26.4 y el combate pegaba 23.8.
@@ -1423,7 +1423,7 @@ static func dano_arma(w: WeaponData, raw: float, pj: PersonajeData,
 		durabilidad: float = 1.0) -> float:
 	if w == null or pj == null:
 		return raw
-	return raw * Game.durabilidad_mult(clampf(durabilidad, 0.0, 1.0)) \
+	return raw * Game.desgaste.durabilidad_mult(clampf(durabilidad, 0.0, 1.0)) \
 		* StatsMath.ataque_factor(float(pj.fuerza), float(pj.destreza), w.escala_destreza) * w.motion_value
 
 
@@ -1443,13 +1443,13 @@ const HECHIZO_REFERENCIA := "res://resources/spells/pulso_menor.tres"
 static func dano_magico(pj: PersonajeData, amp: float = -1.0) -> float:
 	if pj == null:
 		return 0.0
-	var poder: float = Game.poder_magico(pj) if amp < 0.0 \
+	var poder: float = Game.ficha.poder_magico(pj) if amp < 0.0 \
 		else StatsMath.magia_factor(float(pj.magia)) * pj.base_magia_factor * amp
 	if not ResourceLoader.exists(HECHIZO_REFERENCIA):
 		return poder   # sin el hechizo no hay con que medir: al menos no revienta
 	var sp: SpellData = load(HECHIZO_REFERENCIA) as SpellData
 	# dano_mostrado() lleva dentro el SPELL_DAMAGE_MULT global; poder_magico NO (a proposito, ver
-	# Game.poder_magico). Multiplicarlos es la cuenta canonica, la misma que usa el tooltip de un
+	# Game.ficha.poder_magico). Multiplicarlos es la cuenta canonica, la misma que usa el tooltip de un
 	# hechizo en combate.
 	return sp.dano_mostrado() * poder if sp != null else poder
 
@@ -1544,7 +1544,7 @@ static func _pct1(x: float) -> String:
 static func filas_mejora(item: Resource, tier: int, rareza: int, mejoras: Dictionary, cat: String) -> Array:
 	var despues: Dictionary = mejoras.duplicate(true)
 	despues[cat] = int(despues.get(cat, 0)) + 1
-	var tm: float = Game.tier_mult(tier)
+	var tm: float = Game.desgaste.tier_mult(tier)
 	var filas: Array = []
 	if item is WeaponData:
 		var w := item as WeaponData
@@ -1611,7 +1611,7 @@ static func filas_mejora(item: Resource, tier: int, rareza: int, mejoras: Dictio
 		if float(a["resist_estados"]) > 0.0 or float(b["resist_estados"]) > 0.0:
 			# Ponderada por la cobertura de SU slot, como en filas_armadura: si no, el herrero
 			# prometeria una subida mucho mayor que la que se va a notar.
-			var cob_r: float = Game.cobertura_de_pieza(ar)
+			var cob_r: float = Game.desgaste.cobertura_de_pieza(ar)
 			_attr(filas, "Resistencia a estados", "+%.1f%%" % (float(a["resist_estados"]) * cob_r * 100.0),
 				_d(float(a["resist_estados"]) * cob_r * 100.0,
 					float(b["resist_estados"]) * cob_r * 100.0, "+%.1f%%"))
@@ -1860,7 +1860,7 @@ static func celda_item(grid: Node, texto: String, tam: Vector2, sel: bool, on_pi
 #   material                                     -> su RANGO (banda / fase de pocion / nucleo)
 #   cristal, pocion, o nada                      -> null (el cristal tiene su propia escala de
 #                                                   categoria y calidad, que no es esta)
-# Las clases se miran una a una a proposito: Game.meta_de solo entiende de equipo, asi que
+# Las clases se miran una a una a proposito: Game.desgaste.meta_de solo entiende de equipo, asi que
 # preguntarle por una pocion seria buscarse un problema.
 static func color_de_item(m: Resource) -> Variant:
 	if m == null:
@@ -1872,7 +1872,7 @@ static func color_de_item(m: Resource) -> Variant:
 		return (m as MaterialData).color_rango()
 	if m is WeaponData or m is ShieldData or m is WandData or m is ArmorData \
 			or m is BackpackData or m is ToolData:
-		return Game.color_rareza_de(m)
+		return Game.escaparate.color_rareza_de(m)
 	return null
 
 
@@ -2917,7 +2917,7 @@ static func _retrato(fila: HBoxContainer, pj: PersonajeData, i: int, elegido: bo
 	# DE ENCARGO: se le sigue pudiendo elegir (para mirar su ficha), pero sale velado y con la ✕ gris
 	# en la esquina de abajo, la misma en todas las filas de retratos. Quien lo necesite (el menu de
 	# personaje, los talleres, el maestro) ya le cierra lo que no se puede hacer con alguien fuera.
-	var fuera: bool = Game.esta_de_encargo(pj)
+	var fuera: bool = Game.encargos_grupo.esta_de_encargo(pj)
 	if fuera:
 		b.tooltip_text += "\n✕ Está de encargo: volverá cuando recojas el encargo"
 	for estado in ["normal", "hover", "pressed", "focus", "disabled"]:

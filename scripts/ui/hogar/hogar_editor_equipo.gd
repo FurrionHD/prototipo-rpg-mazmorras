@@ -125,7 +125,7 @@ func _pintar_lista() -> void:
 		n += 1
 		var uid: String = String(pj.uid)
 		var pos: int = _borrador.find(uid)
-		var de_encargo: bool = Game.esta_de_encargo(pj)
+		var de_encargo: bool = Game.encargos_grupo.esta_de_encargo(pj)
 		MenuScaffold._retrato(fila, pj, 0, pos >= 0, pos >= 0, func(_i): _alternar(pj))
 		var b: Button = fila.get_child(fila.get_child_count() - 1)
 		if de_encargo:
@@ -141,7 +141,7 @@ func _pintar_lista() -> void:
 	var con_piezas: Array = []
 	for pj in Game.en_el_banquillo():
 		# Quien esta de encargo se ha llevado lo suyo: no esta en casa para dejarlo en el baul.
-		if not _borrador.has(String(pj.uid)) and _piezas_puestas(pj) > 0 and not Game.esta_de_encargo(pj):
+		if not _borrador.has(String(pj.uid)) and _piezas_puestas(pj) > 0 and not Game.encargos_grupo.esta_de_encargo(pj):
 			con_piezas.append(pj)
 	if not con_piezas.is_empty():
 		var hueco := Control.new()
@@ -150,7 +150,7 @@ func _pintar_lista() -> void:
 		MenuScaffold.pastilla(hogar._lista, "Recoger el equipo de los de casa", func():
 			var total: int = 0
 			for pj in con_piezas:
-				total += Game.desequipar_todo(pj)
+				total += Game.mejora.desequipar_todo(pj)
 			hogar._aviso = "Dejan %d pieza%s en el baúl." % [total, "" if total == 1 else "s"]
 			hogar._aviso_ok = true
 			hogar._rebuild(), false)
@@ -305,7 +305,7 @@ func _datos(uid: String) -> Dictionary:
 
 func _piezas_puestas(pj: PersonajeData) -> int:
 	var n: int = 0
-	for slot in Game.EQUIP_SLOTS:
+	for slot in Game.mejora.EQUIP_SLOTS:
 		if pj.get("equipped_" + slot) != null:
 			n += 1
 	return n
@@ -325,7 +325,7 @@ func _alternar(pj: PersonajeData) -> void:
 		_borrador[_borrador.find(uid)] = ""
 		_decir("%s se queda en casa." % pj.nombre, true)
 		return
-	if Game.esta_de_encargo(pj):
+	if Game.encargos_grupo.esta_de_encargo(pj):
 		_decir("%s está de encargo." % pj.nombre, false)
 		return
 	if _mios().size() >= vista._cupo():

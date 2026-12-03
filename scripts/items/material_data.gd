@@ -34,7 +34,7 @@ enum Familia { CORRIENTE, NUCLEO }
 #   se pica con el pico y el puerro se corta con la hoz siendo los dos DESPENSA—; quien decide la
 #   herramienta es el NODO del mapa (ver ResourceNode.Tipo), no esto.
 #   COMBUSTIBLE es lo que ARDE en el farolillo: el carbon. Tiene una particularidad que no tiene
-#   ningun otro material -- NO PESA (ver Game.peso_actual) --, y no por capricho: la luz no es
+#   ningun otro material -- NO PESA (ver Game.ficha.peso_actual) --, y no por capricho: la luz no es
 #   equipo opcional sino el requisito para ver, asi que cobrar carga por llevar con que ver seria
 #   cobrar dos veces por lo mismo. Vive igual en la bolsa que el resto (con su calidad, su
 #   minijuego y su pila); lo unico que cambia es que la balanza no lo mira.
@@ -405,7 +405,7 @@ func _fase_pocion() -> int:
 static func _indice_fases() -> Dictionary:
 	if _fases_listas:
 		return _fase_de_baba
-	var recetas: Array = Game.recetas_boticaria()
+	var recetas: Array = Game.botica.recetas_boticaria()
 	if recetas.is_empty():
 		# Game aun no esta listo. NO se cachea: se reintenta a la siguiente.
 		return {}

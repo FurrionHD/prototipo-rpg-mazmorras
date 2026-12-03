@@ -180,7 +180,7 @@ func _ir_al_menu_multi() -> void:
 		if esc.has_method("atender_invitacion"):
 			esc.atender_invitacion()
 		return
-	if Game.hay_pelea_en_pantalla() or Game.combate_activo():
+	if Game.en_pelea.hay_pelea_en_pantalla() or Game.en_pelea.combate_activo():
 		_avisar("Te han invitado a «%s»: termina la pelea y vuelve a pulsar «Unirse»." % Mundos.invitacion["nombre"])
 		Mundos.invitacion = {}
 		return

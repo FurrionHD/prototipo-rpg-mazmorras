@@ -86,7 +86,7 @@ func _nuevo_y_otro_pc(id: String) -> void:
 	print("--- 1. mundo nuevo")
 	ok((await Nube.crear_mundo(id, PASS)).get("ok", false), "mundo creado en la nube")
 	_alta(id)
-	Game.nueva_partida("Ana", {})
+	Game.partidas.nueva_partida("Ana", {})
 	var r: Dictionary = await Mundos.abrir(id, PASS)
 	ok(String(r.get("resultado", "")) == "nuevo", "abrir dice 'nuevo': %s" % str(r))
 	ok(Mundos.estrenar(id), "estrenado")

@@ -150,18 +150,18 @@ func _correr() -> void:
 
 	# 6) LA NOTA DE GAME: viaja con su sitio, una vez, y si no te dejan entrar vuelve SIN sitio y sigue cargada.
 	var pj: PersonajeData = Game.lider()
-	Game.cargar_conjuro(desc, pj)
-	Game.sitio_de_conjuro(sobre)
-	_ver(Game.conjuro_cargado() == desc and Game.conjuro_con_sitio(), "cargado y con sitio")
-	var d: Dictionary = Game.casteo_para_viajar(pj)
+	Game.conjuros.cargar_conjuro(desc, pj)
+	Game.conjuros.sitio_de_conjuro(sobre)
+	_ver(Game.conjuros.conjuro_cargado() == desc and Game.conjuros.conjuro_con_sitio(), "cargado y con sitio")
+	var d: Dictionary = Game.conjuros.casteo_para_viajar(pj)
 	_ver(int(d.get("frase", -1)) == desc.longitud() and bool(d.get("pagado", false)) and (d.get("punto", []) as Array).size() == 2,
 		"viaja entero, pagado y con su sitio")
-	_ver(Game.conjuro_cargado() == null and Game.casteo_para_viajar(pj).is_empty(), "y sale una sola vez")
+	_ver(Game.conjuros.conjuro_cargado() == null and Game.conjuros.casteo_para_viajar(pj).is_empty(), "y sale una sola vez")
 	# (la llamada de arriba vacia no borra lo que hay en vuelo)
-	Game.devolver_casteo_en_vuelo()
-	_ver(Game.conjuro_cargado() == desc and not Game.conjuro_con_sitio(), "denegada: sigue cargado y hay que elegir sitio otra vez")
-	Game.olvidar_conjuro_cargado()
-	_ver(Game.conjuro_cargado() == null, "deshecho")
+	Game.conjuros.devolver_casteo_en_vuelo()
+	_ver(Game.conjuros.conjuro_cargado() == desc and not Game.conjuros.conjuro_con_sitio(), "denegada: sigue cargado y hay que elegir sitio otra vez")
+	Game.conjuros.olvidar_conjuro_cargado()
+	_ver(Game.conjuros.conjuro_cargado() == null, "deshecho")
 
 	print("=== FIN (%s) ===" % ("TODO BIEN" if _mal == 0 else "%d MAL" % _mal))
 	get_tree().quit(0 if _mal == 0 else 1)

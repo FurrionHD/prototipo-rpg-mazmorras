@@ -68,12 +68,12 @@ func _correr() -> void:
 	var bolsa_antes: int = Game.bolsa.total()
 
 	# 1) ENTRAR (lo que hace el porton del pueblo).
-	Game.entrar_arena_de_pruebas()
+	Game.dev.entrar_arena_de_pruebas()
 	await j._hasta(func(): return Net._mi_lugar == "piso:%d" % Game.PISO_ARENA 		and get_tree().get_first_node_in_group("dungeon_floor") != null, 40.0)
 	await _esperar(10)
 	var piso: Node = get_tree().get_first_node_in_group("dungeon_floor")
 	_ok("estoy en la arena (arena_activa y piso de juego %d)" % Game.current_floor,
-		Game.es_arena() and Game.current_floor == Game.ARENA_PISO_JUEGO)
+		Game.arena_mapa.es_arena() and Game.current_floor == Game.ARENA_PISO_JUEGO)
 	_ok("la sala se ha construido: una sola sala de %s" % str(piso.gen.salas[0].size if piso != null else "-"),
 		piso != null and piso.gen.salas.size() == 1 and piso.gen.salas[0].size == piso.ARENA_SALA)
 	_ok("con su porton dibujado", piso != null and piso.get_node_or_null("Geo/PortonArena") != null)
@@ -102,13 +102,13 @@ func _correr() -> void:
 	var enem: Array = get_tree().get_nodes_in_group("enemy")
 	_ok("el spawner pone un enemigo", enem.size() == 1)
 	_ok("con el muñeco EN el enemigo (Saco, 777 de vida)", enem.size() == 1
-		and int(Game.muneco_de(enem[0]).get("modo", 0)) == 1 and float(Game.muneco_de(enem[0]).get("hp", 0)) == 777.0)
+		and int(Game.en_pelea.muneco_de(enem[0]).get("modo", 0)) == 1 and float(Game.en_pelea.muneco_de(enem[0]).get("hp", 0)) == 777.0)
 	Net.pisos.pedir_limpiar_arena()
 	await j._hasta(func(): return get_tree().get_nodes_in_group("enemy").is_empty(), 10.0)
 	_ok("Limpiar la deja vacia", get_tree().get_nodes_in_group("enemy").is_empty())
 
 	# 3) HACER COSAS DENTRO: comer, ganar excelia, dinero y un material.
-	_ok("me como un plato", Game.comer_plato(plato, lider))
+	_ok("me como un plato", Game.consumo.comer_plato(plato, lider))
 	lider.ability_internal["fuerza"] = fuerza_antes + 500.0
 	Game.money = dinero_antes + 12345
 	var mat: MaterialItem = null
@@ -121,11 +121,11 @@ func _correr() -> void:
 		int(Game.consumables.get(plato, 0)) == 2 and lider.estados.size() > estados_antes)
 
 	# 4) GUARDAR DENTRO guarda lo de ANTES, en el pueblo, y no toca lo de dentro.
-	var d: SaveData = Game.exportar_partida()
+	var d: SaveData = Game.partidas.exportar_partida()
 	_ok("el save es del pueblo (piso %d, en mazmorra=%s)" % [d.current_floor, str(d.en_mazmorra)],
 		d.current_floor == 1 and not d.en_mazmorra)
 	_ok("con el dinero de antes de entrar (%d)" % d.money, d.money == dinero_antes)
-	_ok("y dentro sigo con lo de dentro", Game.money == dinero_antes + 12345 and Game.es_arena())
+	_ok("y dentro sigo con lo de dentro", Game.money == dinero_antes + 12345 and Game.arena_mapa.es_arena())
 
 	# 5) SALIR por la puerta.
 	var puerta: Node = null
@@ -133,9 +133,9 @@ func _correr() -> void:
 		puerta = n
 	_ok("la puerta dice 'Volver al pueblo'", puerta != null and puerta.texto_interaccion() == "Volver al pueblo")
 	puerta.interact_with_player()
-	await j._hasta(func(): return not Game.es_arena() and get_tree().get_first_node_in_group("dungeon_floor") == null 		and get_tree().get_first_node_in_group("player") != null, 40.0)
+	await j._hasta(func(): return not Game.arena_mapa.es_arena() and get_tree().get_first_node_in_group("dungeon_floor") == null 		and get_tree().get_first_node_in_group("player") != null, 40.0)
 	await _esperar(10)
-	_ok("fuera de la arena", not Game.es_arena() and not Game.en_foto_de_arena())
+	_ok("fuera de la arena", not Game.arena_mapa.es_arena() and not Game.dev.en_foto_de_arena())
 	_ok("el plato vuelve a estar en la bolsa (3)", int(Game.consumables.get(plato, 0)) == 3)
 	_ok("y su estado se ha ido", lider.estados.size() == estados_antes)
 	_ok("la excelia vuelve a la de antes", float(lider.ability_internal.get("fuerza", 0.0)) == fuerza_antes)

@@ -57,10 +57,10 @@ func _ficha_vieja() -> PersonajeData:
 func _partida_vieja() -> void:
 	print("=== PARTIDA DE ANTES DE LA VOLUNTAD ===")
 	var pj := _ficha_vieja()
-	_ok(Game.stat_total("voluntad", pj) == 0, "stat_total sin clave = 0, sin petar")
-	Game.ganar("voluntad", 1.0, 1.0, Game.RETO_MAX_FISICO, pj)
+	_ok(Game.excelia.stat_total("voluntad", pj) == 0, "stat_total sin clave = 0, sin petar")
+	Game.excelia.ganar("voluntad", 1.0, 1.0, Game.recolectar.RETO_MAX_FISICO, pj)
 	_ok(float(pj.ability_internal.get("voluntad", 0.0)) > 0.0, "ganar() le crea la clave y entrena")
-	Game.actualizar_estado(pj)
+	Game.excelia.actualizar_estado(pj)
 	_ok(pj.voluntad >= 1, "el altar la consolida y sale en lo visible (%d)" % pj.voluntad)
 	_ok(pj.fuerza == 0, "lo demas sigue igual (visible = consolidado - base = 0)")
 
@@ -138,29 +138,29 @@ func _excelia() -> void:
 	print("=== DE DONDE SALE LA VOLUNTAD ===")
 	var poder: float = 150.0
 	var a := _ficha_limpia()
-	Game.ganar_voluntad_estado(poder, 1, StatusEffects.Id.VENENO, false, a)
+	Game.excelia.ganar_voluntad_estado(poder, 1, StatusEffects.Id.VENENO, false, a)
 	var resistido: float = _subida(a)
 	var b := _ficha_limpia()
-	Game.ganar_voluntad_estado(poder, 1, StatusEffects.Id.VENENO, true, b)
+	Game.excelia.ganar_voluntad_estado(poder, 1, StatusEffects.Id.VENENO, true, b)
 	var entro: float = _subida(b)
 	var m := _ficha_limpia()
-	Game.ganar_voluntad_estado(poder, 1, StatusEffects.Id.MIEDO, false, m)
+	Game.excelia.ganar_voluntad_estado(poder, 1, StatusEffects.Id.MIEDO, false, m)
 	var mental: float = _subida(m)
 	print("    resistido %.4f · entro %.4f · miedo resistido %.4f" % [resistido, entro, mental])
 	_ok(resistido > 0.0, "resistir un estado entrena")
-	_ok(is_equal_approx(entro, resistido * Game.VOLUNTAD_ESTADO_ENTRA), "comerselo entrena la mitad")
+	_ok(is_equal_approx(entro, resistido * Game.excelia.VOLUNTAD_ESTADO_ENTRA), "comerselo entrena la mitad")
 	_ok(is_equal_approx(mental, resistido), "el Miedo enseña lo mismo que el veneno (todos por igual)")
 	var d := _ficha_limpia()
-	Game.ganar_voluntad_dot(5.0, 100.0, d)
+	Game.excelia.ganar_voluntad_dot(5.0, 100.0, d)
 	_ok(_subida(d) > 0.0, "un tick de veneno entrena (%.4f)" % _subida(d))
 	var o := _ficha_limpia()
-	Game.ganar_voluntad_oscuridad(1.0, o)
+	Game.excelia.ganar_voluntad_oscuridad(1.0, o)
 	var o2 := _ficha_limpia()
-	Game.ganar_voluntad_oscuridad(0.0, o2)
+	Game.excelia.ganar_voluntad_oscuridad(0.0, o2)
 	_ok(_subida(o) > 0.0 and is_zero_approx(_subida(o2)), "la oscuridad entrena; con luz plena, nada")
 	var g := _ficha_limpia()
 	var res_antes: float = float(g.ability_internal["resistencia"])
-	Game.ganar_voluntad_golpe_magico(1.0, 20.0, 100.0, g)
+	Game.excelia.ganar_voluntad_golpe_magico(1.0, 20.0, 100.0, g)
 	_ok(_subida(g) > 0.0 and is_equal_approx(float(g.ability_internal["resistencia"]), res_antes),
 		"un golpe magico entrena Voluntad (la Resistencia la pone el golpe, aparte)")
 	# PARAR MAGIA DEFENDIENDO (17/11): Voluntad por lo que bloqueas contra la magia, como la Resistencia con lo fisico.
@@ -171,9 +171,9 @@ func _excelia() -> void:
 	torre.defend_block = 0.80
 	torre.defend_bloqueo_magia = 0.4
 	var bc := _ficha_limpia()
-	Game.ganar_voluntad_bloqueo_magico(1.0, caballero, 1.0, bc)
+	Game.excelia.ganar_voluntad_bloqueo_magico(1.0, caballero, 1.0, bc)
 	var bt := _ficha_limpia()
-	Game.ganar_voluntad_bloqueo_magico(1.0, torre, 1.0, bt)
+	Game.excelia.ganar_voluntad_bloqueo_magico(1.0, torre, 1.0, bt)
 	print("    parar magia: caballero %.4f · torre %.4f" % [_subida(bc), _subida(bt)])
 	_ok(_subida(bc) > 0.0, "parar magia defendiendo entrena Voluntad")
 	_ok(_subida(bc) > _subida(bt), "mas el que mas magia para (el caballero, no la torre)")
@@ -193,15 +193,15 @@ func _ascenso() -> void:
 	var guardado: Dictionary = {}
 	for k in ["level", "base_eficacia", "base_resist_voluntad", "base_magic", "base_crit"]:
 		guardado[k] = lider.get(k)
-	Game.debug_set_abilities(600, 0, 500, 0, 0, 500)
+	Game.dev.debug_set_abilities(600, 0, 500, 0, 0, 500)
 	_ok(lider.voluntad == 500 and lider.destreza == 500, "el debug pone la Voluntad (%d)" % lider.voluntad)
 	var ef_antes: float = lider.base_eficacia
 	var rm_antes: float = lider.base_resist_voluntad
 	var mdef_antes: float = lider.base_magic
 	Game.guardianes_vencidos[Game.player_level + 1] = true
-	var subio: bool = Game.subir_nivel("cazador")
+	var subio: bool = Game.excelia.subir_nivel("cazador")
 	_ok(subio, "sube de nivel")
-	var spike: float = 1.0 + Game.NIVEL_SPIKE
+	var spike: float = 1.0 + Game.excelia.NIVEL_SPIKE
 	_ok(is_equal_approx(lider.base_eficacia - ef_antes, StatsMath.eficacia_de_destreza(500.0) * spike),
 		"graba la eficacia de la Destreza (+%.3f)" % (lider.base_eficacia - ef_antes))
 	_ok(is_equal_approx(lider.base_resist_voluntad - rm_antes, StatsMath.resist_de_voluntad(500.0) * spike),
@@ -209,7 +209,7 @@ func _ascenso() -> void:
 	_ok(lider.base_magic > mdef_antes * 2.9, "y la defensa magica de la Voluntad (%.1f -> %.1f)" % [mdef_antes, lider.base_magic])
 	_ok(lider.voluntad == 0, "el visible vuelve a 0")
 	# Guardar y cargar.
-	var sd: SaveData = Game.exportar_partida()
+	var sd: SaveData = Game.partidas.exportar_partida()
 	_ok(is_equal_approx(sd.player_base_eficacia, lider.base_eficacia) and sd.ability_internal.has("voluntad"),
 		"el guardado lleva lo grabado y la Voluntad")
 	for k in guardado:

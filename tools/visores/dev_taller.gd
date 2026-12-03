@@ -59,13 +59,13 @@ func _boticaria() -> void:
 	await _ir(men, 1)
 	_ok("no está vacía", not men.stacks.is_empty())
 	_ok("son las recetas de las menores",
-		men.stacks.size() == Game.recetas_boticaria_tier(1).size())
+		men.stacks.size() == Game.botica.recetas_boticaria_tier(1).size())
 	_ok("la celda enseña la poción que sale (el primero es un ConsumableData)",
 		men._lista.get_child(0).get_child(0).item is ConsumableData)
 	_ok("van en orden de cadena: vida delante",
 		R._tipo_de((men.stacks[0] as RecipeData).resultado) == R.TIPO_VIDA)
 	_ok("la pestaña de medianas sale solo si están desbloqueadas",
-		(men._tab_buttons[1] as Button).visible == Game.medianas_desbloqueadas())
+		(men._tab_buttons[1] as Button).visible == Game.botica.medianas_desbloqueadas())
 	_ok("arranca en una receta con material", R._hay_material_para(men.stacks[men.sel]))
 	_ok("la cantidad arranca en 1", R._cantidad == 1)
 	await _captura(men, "pociones")
@@ -83,7 +83,7 @@ func _boticaria() -> void:
 		filtros_t1.size() == 4 and filtros_t1.has("Unturas") and not filtros_t1.has("Antídotos"))
 	R._on_filtro(0)
 	await get_tree().process_frame
-	_ok("Todo las devuelve todas", men.stacks.size() == Game.recetas_boticaria_tier(1).size())
+	_ok("Todo las devuelve todas", men.stacks.size() == Game.botica.recetas_boticaria_tier(1).size())
 
 	print("\n=== BOTICARIA: fabricar ===")
 	# La lambda en UNA linea: partida, el parser corta en el salto y headless se cuelga sin decir por que.
@@ -96,18 +96,18 @@ func _boticaria() -> void:
 		R._cantidad = 2
 		R._on_auto(true)
 		await get_tree().process_frame
-		var hornadas: int = Game.pociones_de_seleccion(r, R._seleccion)
+		var hornadas: int = Game.mejora.pociones_de_seleccion(r, R._seleccion)
 		_ok("el Auto ▲ llena para 2", hornadas == 2)
 		var ing: MaterialData = r.ingredientes[0].material
 		_ok("y no pide más de lo que hay",
-			Game.uds_seleccion(R._seleccion[0]) <= Game.disponible_unidades_material_en_hogar(ing))
+			Game.forja.uds_seleccion(R._seleccion[0]) <= Game.mejora.disponible_unidades_material_en_hogar(ing))
 		await _captura(men, "pociones_auto")
 		var antes: int = int(Game.consumables.get(r.resultado, 0))
-		var antes_mat: int = Game.disponible_unidades_material_en_hogar(ing)
+		var antes_mat: int = Game.mejora.disponible_unidades_material_en_hogar(ing)
 		await R._on_fabricar()
 		var gano: int = int(Game.consumables.get(r.resultado, 0)) - antes
 		_ok("fabricar da 2 pociones (o 3-4 si sale doble): %d" % gano, gano >= 2 and gano <= 4)
-		_ok("y cobra el material", Game.disponible_unidades_material_en_hogar(ing) < antes_mat)
+		_ok("y cobra el material", Game.mejora.disponible_unidades_material_en_hogar(ing) < antes_mat)
 		_ok("y suelta la selección", not R._seleccion.any(func(d): return not (d as Dictionary).is_empty()))
 		# Cambiar de receta devuelve la cantidad a 1.
 		men._pick(i_base + 1)
@@ -125,9 +125,9 @@ func _boticaria() -> void:
 				int(Game.consumables.get(mejora.pocion_base, 0)) == base_antes - 1)
 
 	print("\n=== BOTICARIA: medianas ===")
-	if Game.medianas_desbloqueadas():
+	if Game.botica.medianas_desbloqueadas():
 		await _ir(men, 2)
-		_ok("las medianas son las suyas", men.stacks.size() == Game.recetas_boticaria_tier(2).size())
+		_ok("las medianas son las suyas", men.stacks.size() == Game.botica.recetas_boticaria_tier(2).size())
 		await _captura(men, "pociones_medianas")
 		R._on_filtro(3)
 		await get_tree().process_frame
@@ -150,7 +150,7 @@ func _boticaria() -> void:
 	_ok("elegir a otro lo pone al mando", Game.artesano("mezcla") == otro)
 	_ok("y NO cambia quien cocina", Game.artesano("cocina") == Game.lider())
 	_ok("ni quien curte", Game.artesano("peleteria") == Game.lider())
-	_ok("su Mezcla es la del taller", Game.mezcla_activa() > 0.0)
+	_ok("su Mezcla es la del taller", Game.materiales_taller.mezcla_activa() > 0.0)
 	var antes_otro: float = otro.mezcla_exp
 	var antes_lider: float = Game.lider().mezcla_exp
 	men.sel = 0
@@ -177,7 +177,7 @@ func _cocina() -> void:
 	print("\n=== COCINA ===")
 	await _ir(men, 1)
 	_ok("es la cocina", men.is_in_group("cocina_menu"))
-	_ok("son los platos de la cueva", men.stacks.size() == Game.recetas_cocina_tier(1).size())
+	_ok("son los platos de la cueva", men.stacks.size() == Game.botica.recetas_cocina_tier(1).size())
 	_ok("no lleva filtro de tipo", men.barra_sub.get_child_count() == 0)
 	_ok("las dos pestañas se ven desde el primer día", (men._tab_buttons[1] as Button).visible)
 	await _captura(men, "cocina")
@@ -204,14 +204,14 @@ func _cocina() -> void:
 		men._on_artesano(men._gente().find(Game.lider()))
 
 	await _ir(men, 2)
-	_ok("de lo hondo son los suyos", men.stacks.size() == Game.recetas_cocina_tier(2).size())
+	_ok("de lo hondo son los suyos", men.stacks.size() == Game.botica.recetas_cocina_tier(2).size())
 	await _captura(men, "cocina_hondo")
 
 	print("\n=== SIN NADA ===")
 	Game.baul.vaciar()
 	await _ir(men, 1)
 	_ok("con el baúl vacío la rejilla sigue (las recetas se ven igual) y no revienta",
-		men.stacks.size() == Game.recetas_cocina_tier(1).size())
+		men.stacks.size() == Game.botica.recetas_cocina_tier(1).size())
 	await _captura(men, "cocina_vacio")
 	men._cerrar()
 
@@ -221,14 +221,14 @@ func _cocina() -> void:
 func _llenar_hogar() -> void:
 	Game.baul.vaciar()
 	var vistos: Dictionary = {}
-	var todas: Array = Game.recetas_boticaria() + Game.recetas_cocina()
+	var todas: Array = Game.botica.recetas_boticaria() + Game.botica.recetas_cocina()
 	for r in todas:
 		for ing in (r as RecipeData).ingredientes:
 			if ing == null or ing.material == null or vistos.has(ing.material):
 				continue
 			var md: MaterialData = ing.material
 			vistos[md] = true
-			Game.descubrir(md)
+			Game.materiales_taller.descubrir(md)
 			var cals: Array = [MaterialItem.Calidad.INTACTO, MaterialItem.Calidad.NORMAL]
 			if vistos.size() % 3 == 0:
 				cals.append(MaterialItem.Calidad.DANADO)

@@ -42,7 +42,7 @@ func _ready() -> void:
 	_ok("con la plantilla de uno toca el fichaje gratis", Game.fichaje_gratis())
 	_ok("y cuesta 0", Game.precio_fichar() == 0)
 	_ok("la rejilla son las armas del pack", men.stacks.size() == Game.PACK_ARMAS.size())
-	_ok("y ninguna es mágica", not men.stacks.any(func(b): return Game._es_arma_magica(b)))
+	_ok("y ninguna es mágica", not men.stacks.any(func(b): return Game.forja._es_arma_magica(b)))
 	await _captura(men, "gratis")
 	men._pick(3)
 	await get_tree().process_frame
@@ -56,9 +56,9 @@ func _ready() -> void:
 	_ok("se une", pj != null and Game.plantilla.size() == 2)
 	_ok("no cobra nada", Game.money == dinero)
 	_ok("y lleva el arma puesta", pj != null and pj.equipped_main != null
-		and String(Game.meta_de(pj.equipped_main).get("ruta_base", "")) == arma.resource_path)
-	_ok("T1 Común", pj != null and pj.equipped_main != null and int(Game.meta_de(pj.equipped_main)["tier"]) == 1
-		and int(Game.meta_de(pj.equipped_main)["rareza"]) == Upgrades.Rareza.COMUN)
+		and String(Game.desgaste.meta_de(pj.equipped_main).get("ruta_base", "")) == arma.resource_path)
+	_ok("T1 Común", pj != null and pj.equipped_main != null and int(Game.desgaste.meta_de(pj.equipped_main)["tier"]) == 1
+		and int(Game.desgaste.meta_de(pj.equipped_main)["rareza"]) == Upgrades.Rareza.COMUN)
 
 	print("\n=== LOS SIGUIENTES SE PAGAN ===")
 	_ok("ya no es gratis", not Game.fichaje_gratis())

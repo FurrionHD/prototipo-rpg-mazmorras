@@ -4,7 +4,7 @@
 #
 #  Solo aparece si hay a donde saltar: al empezar la partida el unico destino es el piso 1, asi
 #  que la puerta te mete directamente y este menu ni se abre. Cada BOSS que matas añade su piso
-#  a la lista (Game.pisos_desbloqueados): ese es su premio, no volver a caminar lo ya caminado.
+#  a la lista (Game.reloj_jefes.pisos_desbloqueados): ese es su premio, no volver a caminar lo ya caminado.
 #
 #  Saltar a un piso es EMPEZAR UNA EXPEDICION ahi: la mazmorra se repuebla igual que si
 #  entraras por el piso 1.
@@ -42,7 +42,7 @@ func _construir() -> void:
 
 func abrir() -> void:
 	_construir()
-	if Game._active_layer != null or Game.debug_panel_open:
+	if Game._active_layer != null or Game.partidas.debug_panel_open:
 		return
 	_root.visible = true
 	Game.abrir_menu(self)   # para el mundo entero mientras el menu esta abierto
@@ -86,7 +86,7 @@ func _rebuild_real() -> void:
 	MenuScaffold.titulo(_content, "¿POR DÓNDE ENTRAS?")
 	_content.add_child(HSeparator.new())
 
-	for piso in Game.pisos_desbloqueados():
+	for piso in Game.reloj_jefes.pisos_desbloqueados():
 		var b := Button.new()
 		b.text = "Piso %d" % piso
 		if piso > 1:

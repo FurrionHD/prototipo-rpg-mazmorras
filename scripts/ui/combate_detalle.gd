@@ -305,7 +305,7 @@ func _pintar_tira() -> void:
 			caja.set_content_margin_all(4)
 		for estado in ["normal", "hover", "pressed", "focus"]:
 			b.add_theme_stylebox_override(estado, caja)
-		var pj: PersonajeData = Game.pj_de_combatant(c)
+		var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 		var retrato: Texture2D = pj.textura() if pj != null else null
 		if retrato == null and _es_enemigo():
 			retrato = _miniatura_enemigo(c)   # su primer fotograma, para reconocerlo de un vistazo
@@ -447,7 +447,7 @@ func _pintar_figura(c: Combatant) -> void:
 	# espalda a la cámara para mirar a los enemigos) -- las dos direcciones van a propósito por
 	# separado.
 	if not _es_enemigo():
-		var pj: PersonajeData = Game.pj_de_combatant(c)
+		var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 		if pj != null:
 			var m := MunecoJugador.new()
 			m.montar(pj)
@@ -810,7 +810,7 @@ func _rejilla_stats(c: Combatant) -> void:
 	if float(n[10]) > 0.0:
 		MenuScaffold.fila(_panel, "Regeneración de maná", "%.2f/turno" % float(n[10]))
 	# Sus SETS DE RUNAS (en verde los que funcionan). Solo si es uno de los MIOS: de los demas no tengo la ficha.
-	var pj_c: PersonajeData = Game.pj_de_combatant(c)
+	var pj_c: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 	# Y lo de las runas que no tiene fila propia (daño de habilidades, de un elemento...), solo si lo lleva.
 	MenuScaffold.filas_runas(_panel, pj_c)
 	if pj_c != null:
@@ -834,7 +834,7 @@ func _rejilla_stats(c: Combatant) -> void:
 const NUMEROS_TAM := 11
 
 static func numeros_aliado(c: Combatant) -> Array:
-	var pj: PersonajeData = Game.pj_de_combatant(c)
+	var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 	return [_atk_total(c), MenuScaffold.dano_magico(pj) if pj != null else -1.0, c.def_value(),
 		c.mdef_value(), c.spd(), c.cast_spd(),
 		_crit_fisico(c), c.crit_dmg, _crit_magico(c), c.crit_dmg_magico, c.mp_regen_turno]
@@ -998,7 +998,7 @@ const SLOTS_EQUIPO := [
 # nombre pelado ("Yelmo de placas") y no habia forma de saber ni su tier, ni su rareza, ni cuantas
 # mejoras llevaba, que es justo lo que decide si una pieza es buena.
 func _tab_equipo(c: Combatant) -> void:
-	var pj: PersonajeData = Game.pj_de_combatant(c)
+	var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 	if pj == null:
 		MenuScaffold.nota(_panel, "No hay ficha de este personaje.")
 		return
@@ -1020,9 +1020,9 @@ func _tab_equipo(c: Combatant) -> void:
 		algo = true
 		# item_display_name es el MISMO texto que en el inventario y el menu C: "Yelmo de placas
 		# +15  ·  T3 Pristino". Y el color de su rareza, para reconocerla sin leer.
-		b.text = "%s:  %s" % [str(par[1]), Game.item_display_name(res)]
-		b.add_theme_color_override("font_color", Game.color_rareza_de(res))
-		b.add_theme_color_override("font_hover_color", Game.color_rareza_de(res))
+		b.text = "%s:  %s" % [str(par[1]), Game.escaparate.item_display_name(res)]
+		b.add_theme_color_override("font_color", Game.escaparate.color_rareza_de(res))
+		b.add_theme_color_override("font_hover_color", Game.escaparate.color_rareza_de(res))
 		b.pressed.connect(func() -> void:
 			_slot_sel = "" if _slot_sel == slot else slot
 			_refrescar())
@@ -1036,22 +1036,22 @@ func _tab_equipo(c: Combatant) -> void:
 # Las stats de UNA pieza, por la misma via que el menu de personaje (MenuScaffold.filas_*): asi las
 # dos pantallas no pueden decir numeros distintos del mismo objeto.
 func _ficha_pieza(res: Resource, pj: PersonajeData) -> void:
-	var m: Dictionary = Game.meta_de(res)
+	var m: Dictionary = Game.desgaste.meta_de(res)
 	var tier: int = int(m["tier"])
 	var rareza: int = int(m["rareza"])
 	var mejoras: Dictionary = m["mejoras"]
 	var filas: Array = []
 	if res is ArmorData:
 		filas = MenuScaffold.filas_armadura(res as ArmorData, tier, rareza, mejoras,
-			Game.durabilidad_item(res), MenuScaffold.factor_resistencia(pj), MenuScaffold.factor_voluntad(pj))
+			Game.desgaste.durabilidad_item(res), MenuScaffold.factor_resistencia(pj), MenuScaffold.factor_voluntad(pj))
 	elif res is WeaponData:
 		filas = MenuScaffold.filas_arma(res as WeaponData, tier, rareza, mejoras, pj,
-			Game.durabilidad_item(res))
+			Game.desgaste.durabilidad_item(res))
 	elif res is ShieldData:
 		filas = MenuScaffold.filas_escudo(res as ShieldData, tier, rareza, mejoras, pj)
 	elif res is WandData:
 		var wd := res as WandData
-		var mg: Dictionary = Upgrades.magic_mods(wd.magic_amp, Game.tier_mult(tier), rareza, mejoras)
+		var mg: Dictionary = Upgrades.magic_mods(wd.magic_amp, Game.desgaste.tier_mult(tier), rareza, mejoras)
 		filas = [["Tipo", "Varita  ·  mano secundaria"],
 			["Ataque mágico", "%.1f" % MenuScaffold.dano_magico(pj, float(mg["magic_amp"]))]]
 		filas += MenuScaffold.filas_critico_magico(mg, wd.crit_bonus)
@@ -1060,8 +1060,8 @@ func _ficha_pieza(res: Resource, pj: PersonajeData) -> void:
 	caja.add_child(vb)
 	for f in filas:
 		MenuScaffold.fila(vb, "   " + str(f[0]), str(f[1]), 200)
-	MenuScaffold.fila(vb, "   Durabilidad", Game.durabilidad_txt_item(res), 200,
-		Game.durabilidad_color(res))
+	MenuScaffold.fila(vb, "   Durabilidad", Game.desgaste.durabilidad_txt_item(res), 200,
+		Game.desgaste.durabilidad_color(res))
 	MenuScaffold.bloque_runas(vb, res)   # set (con sus piezas, en verde si funciona) y sub-stats
 	_panel.add_child(caja)
 
@@ -1129,7 +1129,7 @@ func _abrir_modal_atributos(c: Combatant) -> void:
 
 	# LA LUPA SI mantiene el desglose "lo que pone el equipo", que es justo para lo que existe: la
 	# rejilla de fuera se quedo con el total pelado.
-	var pj_l: PersonajeData = Game.pj_de_combatant(c)
+	var pj_l: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 	MenuScaffold.titulo(vb, "Básicos", 14, GRIS)
 	_fila_modal(vb, "Vida máxima", "%d" % roundi(c.max_hp), 0.0)
 	_fila_modal(vb, "Ataque", "%d" % roundi(_atk_total(c)), _atk_arma(c),
@@ -1171,7 +1171,7 @@ func _abrir_modal_atributos(c: Combatant) -> void:
 			_pct(c.eficacia_estados()), 1.0 + c.eficacia_estados()], 0.0)
 	# El multiplicador crudo se queda SOLO aqui: fuera se enseña ya convertido a daño (ATQ mágico).
 	if pj_l != null:
-		_fila_modal(vb, "Poder mágico", "×%.2f" % Game.poder_magico(pj_l), 0.0,
+		_fila_modal(vb, "Poder mágico", "×%.2f" % Game.ficha.poder_magico(pj_l), 0.0,
 			"El multiplicador en crudo. Es lo que convierte el daño de la ficha de un hechizo "
 			+ "en el daño que inflige este personaje.")
 	if c.max_mp > 0.0:

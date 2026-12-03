@@ -12,7 +12,7 @@
 #  grupo "aliado", asi que un bicho puede ir a por ellos y empezar el combate. Este nodo no los
 #  teletransporta: les dice a que punto ir y ellos se mueven con move_and_slide.
 #
-#  Se pintan con el MISMO ColorRect + shader que el cuerpo del lider (Game.material_de), asi que
+#  Se pintan con el MISMO ColorRect + shader que el cuerpo del lider (Game.caras.material_de), asi que
 #  cada uno se ve con SU color, SU brillo y SU imagen: los distingues de un vistazo.
 #
 #  Cuelga del jugador pero es top_level: sus hijos viven en coordenadas de MUNDO, o se moverian
@@ -166,7 +166,7 @@ func _physics_process(delta: float) -> void:
 	# EN UNA PELEA TACTICA CADA UNO ANDA EN SU TURNO, no detras del lider. En solitario esto ya no
 	# corria (el arbol se pausa con la pelea), pero en multi si, y los compañeros seguian al lider
 	# cada vez que este andaba su turno.
-	if Game.pelea_tactica_en_curso():
+	if Game.arena_mapa.pelea_tactica_en_curso():
 		return
 	var p: Vector2 = _pos_lider()
 	# Un punto nuevo solo cuando te has movido lo suficiente. Si se apuntara cada frame, el rastro

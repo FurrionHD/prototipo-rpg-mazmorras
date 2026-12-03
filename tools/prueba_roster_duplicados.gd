@@ -52,7 +52,7 @@ func _ready() -> void:
 
 	var motivo: String = Net.hogar.solicitar_encargo(1, {0: 100}, 3600, [String(libre.uid)], [])
 	_ok(motivo.is_empty(), "el encargo sale (motivo: '%s')" % motivo)
-	_ok(Game.uid_de_encargo(String(libre.uid)) != 0, "y queda apuntado como de encargo")
+	_ok(Game.encargos_grupo.uid_de_encargo(String(libre.uid)) != 0, "y queda apuntado como de encargo")
 
 	# Y si NO puede salir, se sabe por que.
 	var otra: String = Net.hogar.solicitar_encargo(1, {0: 100}, 3600, [String(libre.uid)], [])

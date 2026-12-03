@@ -114,7 +114,7 @@ func _suma_barras(p: Node) -> float:
 
 func _guion() -> void:
 	# --- 1) La arena, con dos slimes lejos ---
-	Game.entrar_arena_de_pruebas()
+	Game.dev.entrar_arena_de_pruebas()
 	_ok(await _hasta(func(): return Net._mi_lugar == "piso:%d" % Game.PISO_ARENA, 40.0), "entro en la arena")
 	await _esperar(3.0)
 	Net.pisos.pedir_piso_arena(15)   # que la pelea dure: con los del piso 1 mi grupo acaba en dos golpes
@@ -195,7 +195,7 @@ func _guion() -> void:
 	_ok(is_instance_valid(p) and p.acabada(), "la pelea acaba (%.1f s)" % t)
 	if is_instance_valid(p) and p.acabada():
 		p._on_continue_pressed()
-	_ok(await _hasta(func(): return not Game.hay_pelea_en_pantalla(), 10.0), "salgo de la pelea")
+	_ok(await _hasta(func(): return not Game.en_pelea.hay_pelea_en_pantalla(), 10.0), "salgo de la pelea")
 	_ok(await _hasta(func(): return Net.pausa_solo == 0, 10.0), "y el mapa vuelve a ir (%d)" % Net.pausa_solo)
 
 	# --- 5) En la mazmorra de verdad: lo que gano peleando se queda en mi ranura ---
@@ -213,7 +213,7 @@ func _guion() -> void:
 		antes[pj.uid] = _excelia(pj)
 	var antes_grupo := excelia_grupo()
 	await pelear_con(enemigo_libre())
-	_ok(Game.hay_pelea_en_pantalla(), "peleo en el piso 1 (la pelea la monta la sala)")
+	_ok(Game.en_pelea.hay_pelea_en_pantalla(), "peleo en el piso 1 (la pelea la monta la sala)")
 	_ok(await pelear_hasta_el_final(90.0), "y la gano")
 	_ok(excelia_grupo() > antes_grupo, "peleando gana excelia el grupo (%.4f -> %.4f)" % [antes_grupo, excelia_grupo()])
 	_ok(Net._mi_lugar == "piso:1", "y sigo en el piso 1 (%s)" % Net._mi_lugar)

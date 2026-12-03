@@ -114,7 +114,7 @@ func _ready() -> void:
 	_ok(l1.text.contains("1/5") and l1.get_theme_color("font_color") == MenuScaffold.RUNA_GRIS, "puesta sola: 1/5 en gris")
 	vb2.free()
 	var casco: Resource = Game.crear_item(load("res://resources/armor/cuero_casco.tres"), 1, 0, {})
-	Game.meta_de(casco)["runas"] = {"set": "slime", "subs": []}
+	Game.desgaste.meta_de(casco)["runas"] = {"set": "slime", "subs": []}
 	pj.equipped_casco = casco
 	var vb3 := VBoxContainer.new()
 	MenuScaffold.resumen_sets(vb3, pj, RunaSetData.Tipo.ARMADURA, false)

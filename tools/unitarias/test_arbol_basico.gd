@@ -88,7 +88,7 @@ func test_la_mano_del_combatiente() -> void:
 	p.equipped_main = load("res://resources/weapons/daga.tres")
 	p.equipped_off = load("res://resources/weapons/espada_corta.tres")
 	p.basico_arbol = {str(T.DAGA): {"pasos": 3, "fac": {"sangrado": 1}}, str(T.ESPADA_CORTA): {"pasos": 1, "fac": {}}}
-	var c: Combatant = Game.crear_player_combatant(p)
+	var c: Combatant = Game.ficha.crear_player_combatant(p)
 	cerca(float(c.arbol_mano().get("dano", 0.0)), 1.40, 0.0001, "la principal, con lo de la daga")
 	cerca(c.fac("sangrado"), 0.10, 0.0001, "su facultad")
 	c.advance_hand()
@@ -184,7 +184,7 @@ func test_la_ficha_y_el_arbol_del_basico() -> void:
 	cierto(t1.contains("Martilleo") and t1.contains("Mejorar ("), "elegido un nodo: lo que hace y pagarlo")
 	c1.free()
 	# Cogida la principal: la otra, cerrada; y lo cogido sube el rango y los pasos.
-	var d2: Dictionary = BasicoArbol.con_nodo(Game.basico_de(T.MAZA_PEQ, pj), "cerrojo")
+	var d2: Dictionary = BasicoArbol.con_nodo(Game.saber.basico_de(T.MAZA_PEQ, pj), "cerrojo")
 	igual(int(d2["pasos"]), 3, "coger el nodo es el paso del piso 12")
 	igual(int(d2["fac"]["cerrojo"]), 1, "rango 1")
 	pj.basico_arbol = {str(T.MAZA_PEQ): d2}

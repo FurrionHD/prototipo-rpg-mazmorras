@@ -32,7 +32,7 @@ func _ready() -> void:
 		await _esperar(0.3)
 		var t0: int = Time.get_ticks_msec()
 		suya.atacado_por_jugador(0.6)
-		_ok(await _hasta(func(): return Game.hay_pelea_en_pantalla(), 15.0), "entro en la pelea de A")
+		_ok(await _hasta(func(): return Game.en_pelea.hay_pelea_en_pantalla(), 15.0), "entro en la pelea de A")
 		var t: float = float(Time.get_ticks_msec() - t0) / 1000.0
 		# (La zona de A puede meterme antes si me pilla dentro: entonces no hay golpe que esperar.)
 		_ok(t <= 1.0, "RESERVAR AL PULSAR: entro como mucho al tocar mi golpe de 0,6 s (a los %.2f s)" % t)
@@ -55,7 +55,7 @@ func _ready() -> void:
 	_ok(presa != null, "hay un enemigo libre para mi (fase 6)")
 	if presa != null:
 		await pelear_con(presa)
-		_ok(Game.hay_pelea_en_pantalla() and Net.peleas.espejando(), "tengo mi pelea (fase 6)")
+		_ok(Game.en_pelea.hay_pelea_en_pantalla() and Net.peleas.espejando(), "tengo mi pelea (fase 6)")
 	await _esperar(1.5)
 	print("[B] RESULTADO: ", "TODO PASA" if fallos.is_empty() else "FALLAN %d" % fallos.size())
 	get_tree().quit(0 if fallos.is_empty() else 1)
@@ -71,7 +71,7 @@ func _mi_pelea(fase: int) -> void:
 	if presa == null:
 		return
 	await pelear_con(presa)
-	_ok(Game.hay_pelea_en_pantalla() and Net.peleas.espejando(), "tengo mi pelea en ESPEJO (fase %d)" % fase)
+	_ok(Game.en_pelea.hay_pelea_en_pantalla() and Net.peleas.espejando(), "tengo mi pelea en ESPEJO (fase %d)" % fase)
 	_ok(await pelear_hasta_el_final(90.0), "gano mi pelea (fase %d)" % fase)
 
 

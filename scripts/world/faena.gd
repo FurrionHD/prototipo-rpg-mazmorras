@@ -2,7 +2,7 @@
 #  faena.gd
 #  LA FAENA EN EL MAPA: picar (y, por fases, talar, segar y extraer) sin salir de la mazmorra.
 #
-#  Hasta ahora cada minijuego era una pantalla negra con una barra encima (Game._abrir_pantalla
+#  Hasta ahora cada minijuego era una pantalla negra con una barra encima (Game.recolectar._abrir_pantalla
 #  escondia el mundo entero). El jefe lo queria como la pesca: que SE VEA al personaje dando golpes al
 #  recurso, en tiempo real, y la barra pequeña al lado. Esto es lo que lo monta:
 #
@@ -102,7 +102,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
-# Lo monta Game.start_mineria. 'tier' es el de la herramienta (el color del pico en la mano) y
+# Lo monta Game.recolectar.start_mineria. 'tier' es el de la herramienta (el color del pico en la mano) y
 # 'mejoras' su +N, igual que su icono.
 func empezar(faena_: String, nodo_, jugador_, medidor_: Control, layer_: CanvasLayer,
 		tier: int, mejoras: int) -> void:
@@ -422,7 +422,7 @@ static func buscar_objetivo(arbol: SceneTree, f: String, pos: Vector2) -> Node2D
 
 
 # ============================================================
-#  CERRAR (lo llama Game._cerrar_recoleccion)
+#  CERRAR (lo llama Game.recolectar._cerrar_recoleccion)
 # ============================================================
 func cerrar() -> void:
 	_devolver_camara()

@@ -15,7 +15,7 @@ class_name AbilityData
 
 # --- APRENDIZAJE (maestro de habilidades) ---
 # El arma define su POOL entero, pero de ese pool solo puedes usar lo que SABES y lo que
-# llevas EQUIPADO (Game.MAX_HABILIDADES a la vez). Estos dos campos son la parte de "lo que
+# llevas EQUIPADO (Game.saber.MAX_HABILIDADES a la vez). Estos dos campos son la parte de "lo que
 # sabes": inicial = viene de fabrica con el arma (si no, comprar un arma nueva te dejaria sin
 # nada que pulsar); el resto te las tiene que enseñar el maestro del pueblo por `precio`.
 # Las habilidades de ENEMIGO se quedan con los valores por defecto: no pasan por aqui.
@@ -393,7 +393,7 @@ enum AreaModo { NINGUNO, SPLASH, BARRIDO }
 @export var forma_escudo_largo: float = 0.0
 # CARGAR MUNICION (02/10, arco y ballesta): no pega; abre la lista de flechas (o virotes) que llevas en la bolsa y
 # carga hasta ESTAS. Los proximos disparos pegan con su bonus. 0 = no es Cargar. Va siempre con el arma, fuera de
-# los cuatro huecos (ver Game._aplicar_loadout). Es una PREPARACION (ver es_preparacion): no acaba el turno.
+# los cuatro huecos (ver Game.ficha._aplicar_loadout). Es una PREPARACION (ver es_preparacion): no acaba el turno.
 @export var cargar_municion: int = 0
 
 # PREPARACION (03/10, su decision): Cargar (y Untar) NO acaban el turno. Despues de una solo te deja la OTRA
@@ -1684,7 +1684,7 @@ enum Gesto { AUTO = -1, QUIETO, EN_SITIO, PASO, VIAJE, SALTO, ATRAVESAR }
 @export var requiere_off_libre: bool = false
 # QUE ESCUDOS VALEN (26/11, el jefe: "estoque con rodela; la espada larga, mediano; la maza, mediano y grande"), por
 # ShieldData.Tamano. Con requiere_escudo: solo con estos (vacio = cualquiera). Con requiere_off_libre: con la mano libre
-# O con uno de estos (En guardia, tambien con rodela). Lo mira Game.pool_habilidades.
+# O con uno de estos (En guardia, tambien con rodela). Lo mira Game.saber.pool_habilidades.
 @export var escudos_tamanos: Array = []
 # LAS QUE TAPA (26/11): si esta sale, estas no (En guardia con rodela se come la Postura de rodela: serian dos posturas
 # casi iguales; la suya ya hace lo de la rodela, ver CombatHabilidades.poner_guardia).
@@ -1719,7 +1719,7 @@ func texto_requisito() -> String:
 	return ""
 
 
-# ¿Sale con ESTO en la otra mano? La misma regla que Game.pool_habilidades (la mano libre = vacia o con varita).
+# ¿Sale con ESTO en la otra mano? La misma regla que Game.saber.pool_habilidades (la mano libre = vacia o con varita).
 func vale_con_otra_mano(off) -> bool:
 	var libre: bool = off == null or off is WandData
 	var escudo_ok: bool = off is ShieldData and vale_con_escudo(off)

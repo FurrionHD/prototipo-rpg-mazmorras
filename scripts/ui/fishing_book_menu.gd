@@ -42,7 +42,7 @@ const ANCHO_PEZ_FOTO := 220.0
 const AUMENTO_FOTO := 6.0
 const ANCHO_FICHA_PESCADOR := 700.0
 
-# EL MOSTRADOR. El T2 va aparte porque lo gatea el Rey Slime (Game.tienda_t2_abierta).
+# EL MOSTRADOR. El T2 va aparte porque lo gatea el Rey Slime (Game.tienda.tienda_t2_abierta).
 const CAT_CEBOS: Array[String] = [
 	"res://resources/consumables/cebo_gusano.tres",
 ]
@@ -233,7 +233,7 @@ func _foto(d: MaterialData, conocido: bool) -> Control:
 func _build_cebos() -> void:
 	stacks = []
 	var rutas: Array[String] = CAT_CEBOS.duplicate()
-	if Game.tienda_t2_abierta():
+	if Game.tienda.tienda_t2_abierta():
 		rutas.append_array(CAT_CEBOS_T2)
 	var piezas: Array = []
 	for ruta in rutas:
@@ -243,26 +243,26 @@ func _build_cebos() -> void:
 		stacks.append(base)
 		var c: ConsumableData = base
 		var llevas: int = int(Game.consumables.get(c, 0))
-		piezas.append({"item": c, "pie": "%d" % Game.precio_compra(c), "marca": "", "activo": true,
-			"tooltip": "%s  ·  %d monedas%s" % [c.nombre, Game.precio_compra(c),
+		piezas.append({"item": c, "pie": "%d" % Game.tienda.precio_compra(c), "marca": "", "activo": true,
+			"tooltip": "%s  ·  %d monedas%s" % [c.nombre, Game.tienda.precio_compra(c),
 				"  ·  llevas %d" % llevas if llevas > 0 else ""]})
 	grid_detail(piezas, _ficha_cebo, "Hoy no tiene nada en el mostrador.")
 
 
 func _ficha_cebo(vb: VBoxContainer) -> void:
 	var c: ConsumableData = stacks[sel]
-	var precio: int = Game.precio_compra(c)
+	var precio: int = Game.tienda.precio_compra(c)
 	MenuScaffold.titulo_item(vb, c.nombre, AMBAR)
 	MenuScaffold.banner_item(vb, c, "", "Se pone en el estanque, con [F] sobre el agua")
 	vb.add_child(HSeparator.new())
 	# Igual que en el libro: el numero sale del CAMPO (resumen()), no de la descripcion.
 	row(vb, "Atracción", c.resumen(0.0, 0.0), VERDE)
-	row(vb, "Precio", "%d monedas" % precio, AMBAR if Game.puede_pagar(precio) else ROJO)
+	row(vb, "Precio", "%d monedas" % precio, AMBAR if Game.tienda.puede_pagar(precio) else ROJO)
 	row(vb, "Llevas", str(int(Game.consumables.get(c, 0))))
 	vb.add_child(HSeparator.new())
 	note(vb, c.descripcion)
 	note(vb, "Se gasta el %d %% de las veces que cobras una pieza. Si el pez se escapa o recoges el sedal, no pagas nada."
-		% int(round(Game.CEBO_GASTO * 100.0)))
+		% int(round(Game.consumo.CEBO_GASTO * 100.0)))
 
 	# EL PIE: cantidad (arranca en 1; el maximo es lo que te llega) y comprar.
 	var pie: VBoxContainer = acciones()
@@ -287,13 +287,13 @@ func _ficha_cebo(vb: VBoxContainer) -> void:
 	fila.add_child(total)
 	refrescar.call(_cuantas)
 	pie.add_child(fila)
-	MenuScaffold.pastilla(pie, "Comprar" if Game.puede_pagar(precio) else "No te llega",
-		func() -> void: _comprar(c), true, Game.puede_pagar(precio))
+	MenuScaffold.pastilla(pie, "Comprar" if Game.tienda.puede_pagar(precio) else "No te llega",
+		func() -> void: _comprar(c), true, Game.tienda.puede_pagar(precio))
 
 
 func _comprar(c: ConsumableData) -> void:
 	var n: int = _cuantas
-	if Game.comprar_consumible(c, n):
+	if Game.tienda.comprar_consumible(c, n):
 		decir("Compras %s ×%d. Se pone en el estanque, con [F] sobre el agua." % [c.nombre, n])
 	else:
 		decir("No te llega para %s ×%d." % [c.nombre, n], false)

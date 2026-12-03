@@ -16,8 +16,8 @@
 #  tiene un rato con el pulso apretado, que es de donde sale la RESISTENCIA.
 #
 #  Y LO QUE NO HACE, que es lo importante: NO tapa el mundo. Los otros tres minijuegos abren una
-#  pantalla a pantalla completa y esconden la mazmorra (Game.esconder_mundo); este se pega a un
-#  lado y deja ver el agua, el hilo y al pez forcejeando. Ver Game.start_pesca.
+#  pantalla a pantalla completa y esconden la mazmorra (Game.recolectar.esconder_mundo); este se pega a un
+#  lado y deja ver el agua, el hilo y al pez forcejeando. Ver Game.recolectar.start_pesca.
 #
 #  Se crea por codigo (sin .tscn), como sus tres hermanos.
 # ============================================================
@@ -31,7 +31,7 @@ enum { READY, RUNNING, FINISHED }
 var _data: MaterialData = null
 var _cm: float = 0.0
 
-# --- Parametros que pone Game.start_pesca desde la dificultad ---
+# --- Parametros que pone Game.recolectar.start_pesca desde la dificultad ---
 var _alto_tramo: float = 0.22   # alto de TU tramo, en fraccion de la barra
 var _vel_pez: float = 0.5       # lo rapido que se mueve el pez (barras/seg)
 var _erratico: float = 1.0      # cada cuanto cambia de destino (mas alto = mas nervioso)
@@ -223,7 +223,7 @@ func _terminar(logrado: bool) -> void:
 
 
 # Lo que llegaste a hacer, 0..1. Paga la excelia aunque el pez se escape (mismo criterio que los
-# otros tres minijuegos, ver Game.ganar_recoleccion): pelear diez segundos y perderlo entrena;
+# otros tres minijuegos, ver Game.excelia.ganar_recoleccion): pelear diez segundos y perderlo entrena;
 # soltar la caña a la primera, no.
 func progreso_frac() -> float:
 	return clampf(_tension, 0.0, 1.0)

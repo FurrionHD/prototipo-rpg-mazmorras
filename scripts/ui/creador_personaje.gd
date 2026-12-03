@@ -163,7 +163,7 @@ func _montar(titulo: String, subtitulo: String, texto_boton: String, previo: Dic
 
 	var es_personaje: bool = bool(previo.get("personaje", true))
 	_png = previo.get("imagen", PackedByteArray())
-	_tex = Game.textura_de_png(_png)
+	_tex = Game.caras.textura_de_png(_png)
 	# Lo guardado ya es un cuadrado, asi que entra de fuente tal cual (zoom 1, centrada). Se puede
 	# reencuadrar, pero sobre lo ya recortado: la foto original no viaja en la partida.
 	_src = _imagen_de_png(_png)
@@ -654,14 +654,14 @@ func _bloque_imagen(v: VBoxContainer) -> void:
 	# ENCUADRE: cuanto se acerca el recorte. Mover se hace ARRASTRANDO sobre la muestra (el aviso de
 	# abajo lo dice): dos sliders mas de X/Y serian peor, y arrastrar la propia imagen es lo que
 	# espera cualquiera.
-	# DE ALEJAR A ACERCAR. El minimo baja por debajo de 1 (Game.ZOOM_CARA_MIN): ahi el recorte es mas
+	# DE ALEJAR A ACERCAR. El minimo baja por debajo de 1 (Game.caras.ZOOM_CARA_MIN): ahi el recorte es mas
 	# grande que la foto y alrededor queda transparente, que es lo que deja meter una foto vertical
 	# ENTERA. Antes el suelo era 1 = "el cuadrado mas grande que quepa", y de una foto alargada
 	# siempre se perdia algo.
 	var lbl_zoom: Label = MenuScaffold.titulo(v, "Alejar o acercar", 12, GRIS)
 	var zoom := HSlider.new()
-	zoom.min_value = Game.ZOOM_CARA_MIN
-	zoom.max_value = Game.ZOOM_CARA_MAX
+	zoom.min_value = Game.caras.ZOOM_CARA_MIN
+	zoom.max_value = Game.caras.ZOOM_CARA_MAX
 	zoom.step = 0.05
 	zoom.value = 1.0
 	zoom.editable = _src != null   # sin imagen no hay nada que encuadrar
@@ -706,8 +706,8 @@ func _bloque_imagen(v: VBoxContainer) -> void:
 	# de que el preview y lo guardado se separen.
 	var refrescar := func() -> void:
 		if _src != null:
-			_png = Game.png_cuadrado(_src, _zoom, _centro, _giro, _espejo)
-			_tex = Game.textura_de_png(_png)
+			_png = Game.caras.png_cuadrado(_src, _zoom, _centro, _giro, _espejo)
+			_tex = Game.caras.textura_de_png(_png)
 		_metal = float(metal.value)
 		_tinte = float(tinte.value)
 		tinte.editable = _tex != null
@@ -715,7 +715,7 @@ func _bloque_imagen(v: VBoxContainer) -> void:
 		# material_aspecto y NO material_cuerpo: aqui _tex null significa "este todavia no tiene
 		# imagen", y material_cuerpo lo interpretaria como "usa la del lider" -- que es justo lo que
 		# hacia que al contratar a alguien nuevo la muestra saliera con la cara del anterior.
-		muestra.material = Game.material_aspecto(_metal, _tex, _tinte)
+		muestra.material = Game.caras.material_aspecto(_metal, _tex, _tinte)
 		muestra.color = _pj.color
 		zoom.editable = _src != null
 		lbl_zoom.modulate = Color(1, 1, 1) if _src != null else Color(1, 1, 1, 0.4)
@@ -785,7 +785,7 @@ func _bloque_imagen(v: VBoxContainer) -> void:
 		fd.canceled.connect(fd.queue_free)
 		fd.file_selected.connect(func(ruta: String) -> void:
 			fd.queue_free()
-			var src: Image = Game.imagen_de_archivo(ruta)
+			var src: Image = Game.caras.imagen_de_archivo(ruta)
 			if src == null:
 				aviso_img.text = "Esa imagen no se ha podido leer. Prueba con un PNG o un JPG."
 				MenuScaffold.decir(_aviso, "Esa imagen no se ha podido leer.", false)

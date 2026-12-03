@@ -2,7 +2,7 @@
 #  pause_menu.gd  (CanvasLayer creada por codigo desde el jugador, como el HUD)
 #  Menu de PAUSA (ESC): Reanudar / Ajustes / Multijugador / Guardar / Guardar y salir.
 #  Se puede guardar en CUALQUIER sitio, tambien en mitad de la mazmorra: la partida recuerda
-#  el piso, tu posicion exacta y los bichos que hubiera (ver Game.exportar_partida).
+#  el piso, tu posicion exacta y los bichos que hubiera (ver Game.partidas.exportar_partida).
 #
 #  NO se abre durante un COMBATE ni durante la EXTRACCION: esas pantallas ya tienen el arbol
 #  en pausa y su propio flujo, y guardar a mitad de un combate seria guardar un estado que

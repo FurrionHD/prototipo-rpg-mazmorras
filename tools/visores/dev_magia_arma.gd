@@ -53,43 +53,43 @@ func _ok(que: String, cond: bool) -> void:
 func _probar_baston(pulso: SpellData) -> void:
 	print("\n-- Baston (mano principal) --")
 	var p := PersonajeData.new()
-	_ok("de partida no puede lanzar nada", Game.hechizos_disponibles(p).is_empty())
+	_ok("de partida no puede lanzar nada", Game.saber.hechizos_disponibles(p).is_empty())
 
-	Game.equipar_arma(load(BASTON), p)
-	_ok("con el baston, el pulso esta disponible", Game.hechizos_disponibles(p).has(pulso))
-	_ok("y entra puesto en la ranura 1", Game.hechizos_con_huecos(p)[0] == pulso)
-	_ok("pero NO se ha aprendido", not Game.hechizos_sabidos(p).has(pulso))
+	Game.ficha.equipar_arma(load(BASTON), p)
+	_ok("con el baston, el pulso esta disponible", Game.saber.hechizos_disponibles(p).has(pulso))
+	_ok("y entra puesto en la ranura 1", Game.saber.hechizos_con_huecos(p)[0] == pulso)
+	_ok("pero NO se ha aprendido", not Game.saber.hechizos_sabidos(p).has(pulso))
 
 	# 2) Quitarlo a mano tiene que quedarse quitado. Se lee DOS veces a proposito: el saneado corre
 	# en cada lectura, asi que un reinyectado tardio se veria en la segunda y no en la primera.
-	Game.quitar_hechizo(pulso, p)
-	_ok("quitado a mano: la ranura queda vacia", Game.hechizos_con_huecos(p)[0] == null)
-	_ok("y sigue vacia al releer (no se reinyecta)", Game.hechizos_con_huecos(p)[0] == null)
-	_ok("pero se puede volver a poner a mano", Game.equipar_hechizo(pulso, p))
+	Game.saber.quitar_hechizo(pulso, p)
+	_ok("quitado a mano: la ranura queda vacia", Game.saber.hechizos_con_huecos(p)[0] == null)
+	_ok("y sigue vacia al releer (no se reinyecta)", Game.saber.hechizos_con_huecos(p)[0] == null)
+	_ok("pero se puede volver a poner a mano", Game.saber.equipar_hechizo(pulso, p))
 
 	# 3) Soltar el arma: sin codigo de desequipar, lo hace el saneado.
-	Game.equipar_arma(null, p)
-	_ok("sin baston ya no esta disponible", not Game.hechizos_disponibles(p).has(pulso))
-	_ok("y su ranura se ha vaciado sola", not Game.hechizos_con_huecos(p).has(pulso))
+	Game.ficha.equipar_arma(null, p)
+	_ok("sin baston ya no esta disponible", not Game.saber.hechizos_disponibles(p).has(pulso))
+	_ok("y su ranura se ha vaciado sola", not Game.saber.hechizos_con_huecos(p).has(pulso))
 
-	Game.equipar_arma(load(BASTON), p)
-	_ok("al reequiparlo vuelve", Game.hechizos_con_huecos(p).has(pulso))
-	_ok("y sigue sin estar aprendido", Game.hechizos_sabidos(p).is_empty())
+	Game.ficha.equipar_arma(load(BASTON), p)
+	_ok("al reequiparlo vuelve", Game.saber.hechizos_con_huecos(p).has(pulso))
+	_ok("y sigue sin estar aprendido", Game.saber.hechizos_sabidos(p).is_empty())
 
 
 # La VARITA: va en la secundaria, con un arma ligera en la principal.
 func _probar_varita(pulso: SpellData) -> void:
 	print("\n-- Varita (mano secundaria) --")
 	var p := PersonajeData.new()
-	Game.equipar_arma(load("res://resources/weapons/daga.tres"), p)
-	_ok("con solo la daga no puede lanzar nada", Game.hechizos_disponibles(p).is_empty())
+	Game.ficha.equipar_arma(load("res://resources/weapons/daga.tres"), p)
+	_ok("con solo la daga no puede lanzar nada", Game.saber.hechizos_disponibles(p).is_empty())
 
-	_ok("la varita se admite en la off", Game.equipar_secundaria(load(VARITA), p))
-	_ok("con la varita, el pulso esta puesto", Game.hechizos_con_huecos(p).has(pulso))
-	_ok("y no se ha aprendido", Game.hechizos_sabidos(p).is_empty())
+	_ok("la varita se admite en la off", Game.ficha.equipar_secundaria(load(VARITA), p))
+	_ok("con la varita, el pulso esta puesto", Game.saber.hechizos_con_huecos(p).has(pulso))
+	_ok("y no se ha aprendido", Game.saber.hechizos_sabidos(p).is_empty())
 
-	Game.equipar_secundaria(null, p)
-	_ok("al soltarla, la ranura se vacia", not Game.hechizos_con_huecos(p).has(pulso))
+	Game.ficha.equipar_secundaria(null, p)
+	_ok("al soltarla, la ranura se vacia", not Game.saber.hechizos_con_huecos(p).has(pulso))
 
 
 # EL CASO FEO: leer el grimorio de un hechizo que YA te presta el arma. Tiene que aprenderse de
@@ -97,15 +97,15 @@ func _probar_varita(pulso: SpellData) -> void:
 func _probar_grimorio(pulso: SpellData) -> void:
 	print("\n-- Grimorio de lo que ya te presta el arma --")
 	var p := PersonajeData.new()
-	Game.equipar_arma(load(BASTON), p)
-	_ok("prestado, pero no sabido", not Game.hechizos_sabidos(p).has(pulso))
+	Game.ficha.equipar_arma(load(BASTON), p)
+	_ok("prestado, pero no sabido", not Game.saber.hechizos_sabidos(p).has(pulso))
 
-	_ok("se puede aprender igualmente", Game.aprender_hechizo(pulso, p))
-	_ok("ahora si esta aprendido", Game.hechizos_sabidos(p).has(pulso))
-	_ok("y no se ha duplicado en el kit", _veces(Game.hechizos_con_huecos(p), pulso) == 1)
+	_ok("se puede aprender igualmente", Game.saber.aprender_hechizo(pulso, p))
+	_ok("ahora si esta aprendido", Game.saber.hechizos_sabidos(p).has(pulso))
+	_ok("y no se ha duplicado en el kit", _veces(Game.saber.hechizos_con_huecos(p), pulso) == 1)
 
-	Game.equipar_arma(null, p)
-	_ok("y al soltar el baston AHORA se queda", Game.hechizos_con_huecos(p).has(pulso))
+	Game.ficha.equipar_arma(null, p)
+	_ok("y al soltar el baston AHORA se queda", Game.saber.hechizos_con_huecos(p).has(pulso))
 
 
 func _veces(a: Array, x) -> int:

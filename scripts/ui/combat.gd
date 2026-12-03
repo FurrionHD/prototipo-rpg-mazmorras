@@ -102,7 +102,7 @@ var pelea: PeleaViva:
 # combates, y solo puede mirarlo la GEOMETRIA y la PUESTA EN ESCENA: si acaba dentro de una funcion
 # que resuelve daño, la costura esta en el sitio equivocado.
 var tactico: bool = false
-# La arena de la pelea tactica, en CELDAS. La pone quien la calcula (Game._abrir_pelea) y viaja a los
+# La arena de la pelea tactica, en CELDAS. La pone quien la calcula (Game.en_pelea._abrir_pelea) y viaja a los
 # espejos en el roster: la calcula UNA maquina, nunca cada una la suya.
 var arena_celdas: Rect2i = Rect2i()
 # Y su FORMA (03/10, en la mazmorra): fila a fila, 1 = arena (ver ArenaCalculo.forma_de_arena). Vacia = el
@@ -881,7 +881,7 @@ func _florecer(e: Combatant) -> void:
 
 
 # TU PERSONAJE FLORECIDO (09/11, parte D, fase 1, memoria miconido-mutante): el tuyo que cae INFECTADO se levanta en el
-# bando del hongo. Es OTRO luchador hecho con su ficha (Game.crear_player_combatant: sus stats y su arma), con la vida
+# bando del hongo. Es OTRO luchador hecho con su ficha (Game.ficha.crear_player_combatant: sus stats y su arma), con la vida
 # x FLORECIDO_PJ_VIDA entera, el estado FLORECIDO, sin botin (entra como invocado) y, en esta fase, solo su BASICO (el
 # de su arma). Su cuerpo es el MUÑECO del caido, prestado (CombatTactico.prestar_cuerpo). El personaje sigue caido
 # como siempre: al acabar la pelea se levanta con 1, igual que cualquier KO.
@@ -976,10 +976,10 @@ static func habilidad_de_hechizo(sp: SpellData) -> AbilityData:
 func _florecer_personaje(al: Combatant) -> void:
 	if al == null or _espejo:
 		return
-	var pj: PersonajeData = Game.pj_de_combatant(al)
+	var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(al)
 	if pj == null:
 		return
-	var c: Combatant = Game.crear_player_combatant(pj)
+	var c: Combatant = Game.ficha.crear_player_combatant(pj)
 	if c == null:
 		return
 	c.statuses.clear()
@@ -1000,7 +1000,7 @@ func _florecer_personaje(al: Combatant) -> void:
 		c.max_energy = al.max_energy
 		c.current_energy = clampf(al.current_energy, 0.0, al.max_energy)
 	else:
-		var ag: Vector2 = Game.aguante_para_combate(pj)
+		var ag: Vector2 = Game.en_pelea.aguante_para_combate(pj)
 		c.max_energy = maxf(1.0, ag.y)
 		c.current_energy = c.max_energy
 	var w: WeaponData = pj.equipped_main as WeaponData
@@ -1375,8 +1375,8 @@ func _apuntar_dano(objetivo: Combatant, dmg: float, quien: Combatant, mult_amena
 	# golpes de los tuyos a un enemigo. 'mult_amenaza': los golpes de escudo (CombatObjetivos.AMENAZA_ESCUDO).
 	if objetivo != null and quien != null and dmg > 0.0 and _enemies.has(objetivo):
 		objetivo.sumar_amenaza(quien, dmg * objetivos.generacion_amenaza(quien) * mult_amenaza)
-	var pj: PersonajeData = Game.pj_de_combatant(quien)
-	Game.contar_dano_infligido(dmg, pj)
+	var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(quien)
+	Game.contadores.contar_dano_infligido(dmg, pj)
 	if pj != null and objetivo != null:
 		_ultimo_en_golpear[objetivo] = pj
 	# (30/11, el jefe: "como en HSR, sobre el daño que has hecho un porcentaje fijo que no se vea afectado por la defensa")
@@ -1439,7 +1439,7 @@ func _detonar_hueco(objetivo: Combatant, quien: Combatant) -> void:
 # (su hoja horneada y miles de recortes, ~11 MB) costaba ~150 ms justo en mitad del Brote. Se cargan al montar la pelea
 # los de todo lo que pueden sacar sus enemigos (Brote, Orden real, dividirse), con sus parpados; quedan en la cache
 # de SpritesEnemigo.
-const T_CRIA := 0.2   # el de Game.dar_cuerpo_a_cria
+const T_CRIA := 0.2   # el de Game.en_pelea.dar_cuerpo_a_cria
 # Lo precalentado se queda AQUI mientras dure la pelea: si no, la limpieza de hojas sin usar lo soltaria
 # (SpriteLienzo.soltar_sin_usar) antes de que salga la primera cria.
 var _precalentado: Array = []
@@ -1502,7 +1502,7 @@ func setup(player_cs: Array, enemy_cs: Array, enemy_initiated: bool,
 			_lentas[_aliados[i]] = EXHAUSTED_SLOW_ACTIONS
 	_injected = true
 	# ¿Es una prueba de muñeco? Basta con que lo sea el primero: la conversion es de la pelea
-	# entera (ver Game.volver_muneco), refuerzos incluidos. Ya NO es 1v1 -- en la arena se entra en
+	# entera (ver Game.en_pelea.volver_muneco), refuerzos incluidos. Ya NO es 1v1 -- en la arena se entra en
 	# grupo como en cualquier combate --, asi que con varios el DPS por turno enemigo va repartido
 	# entre todos los que peguen (el resumen final lo avisa).
 	_dps_on = not _enemies.is_empty() and _enemies[0].es_dummy
@@ -2064,7 +2064,7 @@ func _alternar_ajustes() -> void:
 
 # LOS PLATOS SE GASTAN POR RELOJ, tambien dentro de la pelea. Un plato se vende como "20 minutos" y
 # su duracion esta escrita como los turnos que caben en 20 min al ritmo de FUERA (5 s por turno,
-# Game.SEG_POR_TURNO_FUERA). Bajarselos por turno de combate rompia eso por partida doble:
+# Game.estados_mapa.SEG_POR_TURNO_FUERA). Bajarselos por turno de combate rompia eso por partida doble:
 #   - un turno de pelea dura uno o dos segundos, no cinco: la comida se evaporaba;
 #   - y cada combatiente tiene los SUYOS, mas o menos seguidos segun su velocidad, asi que dos que
 #     comieron a la vez acababan con tiempos MUY distintos (medido en el playtest: a uno le quedaban
@@ -2077,9 +2077,9 @@ var _t_plato: float = 0.0
 
 func _tick_platos(delta: float) -> void:
 	_t_plato += delta
-	if _t_plato < Game.SEG_POR_TURNO_FUERA:
+	if _t_plato < Game.estados_mapa.SEG_POR_TURNO_FUERA:
 		return
-	_t_plato -= Game.SEG_POR_TURNO_FUERA
+	_t_plato -= Game.estados_mapa.SEG_POR_TURNO_FUERA
 	for c in _aliados + _enemies:
 		if not c.is_alive():
 			continue
@@ -2360,7 +2360,7 @@ func _begin_player_turn() -> void:
 	# turno. Va DESPUES del DoT (el veneno te pega igual, esto solo lo compensa un poco) pero
 	# ANTES del corte por aturdido: es pasiva, y un turno perdido no la apaga. El rango es el de
 	# SU ficha: cada uno tiene sus desarrollos.
-	var autoreg: float = Game.desarrollos.factor_desarrollo("autorregeneracion", Game.pj_de_combatant(_player))
+	var autoreg: float = Game.desarrollos.factor_desarrollo("autorregeneracion", Game.estados_mapa.pj_de_combatant(_player))
 	if autoreg > 0.0:
 		var antes: float = _player.current_hp
 		_player.heal(_player.max_hp * AUTORREGEN_PCT * autoreg)
@@ -2648,12 +2648,12 @@ func _accion_disponible(id: int) -> bool:
 		# para abrir un submenu sin nada dentro.
 		Action.HABILIDAD: return _tiene_alguna_habilidad() \
 			and not _player.silenciado() and not (_player.enraizado() and not tactico)
-		Action.OBJETO: return Game.consumibles_total() > 0 and not _player.pringado()
+		Action.OBJETO: return Game.consumo.consumibles_total() > 0 and not _player.pringado()
 	return false
 
 
 # ¿Lleva puesta alguna habilidad? Los huecos vacios de abilities_combate son null (ver
-# Game.habilidades_con_huecos), asi que hay que mirar el contenido, no el tamaño.
+# Game.saber.habilidades_con_huecos), asi que hay que mirar el contenido, no el tamaño.
 func _tiene_alguna_habilidad() -> bool:
 	for ab in _player.abilities_combate:
 		if ab != null:
@@ -2729,11 +2729,11 @@ func _on_continue_pressed() -> void:
 	# combate (no se malgasta). Si caiste, no hay nada que arrastrar. (KAN-57)
 	# CADA superviviente arrastra la SUYA a su ficha: la cola de goteo del mapa es por persona.
 	for c in _aliados_vivos():
-		var pj_c: PersonajeData = Game.pj_de_combatant(c)
+		var pj_c: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 		if pj_c == null:
 			continue   # combatiente de prueba (F6): no tiene ficha a la que arrastrar nada
-		Game.arrastrar_regen(c.regen_pendiente(), pj_c, c.regen_turnos_pendientes())
-		Game.arrastrar_regen_mana(c.regen_mana_pendiente(), pj_c, c.regen_mana_turnos_pendientes())
+		Game.consumo.arrastrar_regen(c.regen_pendiente(), pj_c, c.regen_turnos_pendientes())
+		Game.consumo.arrastrar_regen_mana(c.regen_mana_pendiente(), pj_c, c.regen_mana_turnos_pendientes())
 	# Quien cayo y con cuanta vida se queda cada superviviente (huir no los cura: te vuelves a
 	# encontrar al mismo bicho herido que dejaste).
 	var muertos: Array = []
@@ -2744,7 +2744,7 @@ func _on_continue_pressed() -> void:
 		# Los INVOCADOS (Rey Slime) van SIEMPRE como muertos: no tienen nodo en la mazmorra, asi que
 		# no dejan cadaver que reanimar. Ademas, si el slot reutiliza el hueco de un enemigo real que
 		# cayo, forzarlo a muerto evita que Game reanime al original (con la vida del invocado) al huir.
-		# EN EL MAPA (28/09) el invocado SI tiene nodo, el suyo (Game.dar_cuerpo_a_cria): va como cualquiera, y
+		# EN EL MAPA (28/09) el invocado SI tiene nodo, el suyo (Game.en_pelea.dar_cuerpo_a_cria): va como cualquiera, y
 		# el que sobrevive se deshace en baba al reanudarlo (enemy.reanudar_tras_combate, meta 'cria_brote').
 		if e_muerto or (_slots_invocados.has(i) and not tactico):
 			muertos.append(i)
@@ -2823,8 +2823,8 @@ func _accion_atacar() -> void:
 	# Excelia: atacar sube Fuerza aunque el enemigo esquive (has practicado el
 	# golpe). arma_factor = motion_value de la MANO ACTIVA (KAN-82); tope fisico (5).
 	var arma_factor: float = _player.motion_value
-	var pj_atacante: PersonajeData = Game.pj_de_combatant(_player)
-	Game.ganar_golpe(_reto(obj, pj_atacante) * arma_factor, pj_atacante, _player)
+	var pj_atacante: PersonajeData = Game.estados_mapa.pj_de_combatant(_player)
+	Game.excelia.ganar_golpe(_reto(obj, pj_atacante) * arma_factor, pj_atacante, _player)
 	var con_arma: String = _player.current_hand_name()
 	if con_arma == "":
 		con_arma = "los puños"   # sin arma salia "golpea con  e inflige" (pase de textos 06/11)
@@ -2872,8 +2872,8 @@ func _accion_atacar() -> void:
 		_player.municion_disparada.append({"md": tiro["md"], "cal": int(tiro["cal"]), "en": clavada, "pos": al_suelo})
 	magia._gastar_imbue()   # blandir el arma gasta un uso, acierte o falle
 	# DURABILIDAD: blandir el arma la desgasta (acierte o falle: has dado el golpe). Los puños
-	# (main vacio) no se gastan (lo filtra Game.desgastar_arma).
-	Game.desgastar_arma(_player.current_hand_slot(), pj_atacante)
+	# (main vacio) no se gastan (lo filtra Game.desgaste.desgastar_arma).
+	Game.desgaste.desgastar_arma(_player.current_hand_slot(), pj_atacante)
 	# El ataque basico REGENERA energia (KAN-57): te "cargas" pegando. Las armas PESADAS reponen mas
 	# por golpe (su energia_regen propia): pegan menos veces, asi que cada golpe carga mas.
 	# (23/11) con la linea del arbol del basico de esta mano (Combatant.arbol_mano: piso 8 y 12 de cada nivel).
@@ -3008,8 +3008,8 @@ func _golpe_basico(obj: Combatant, escala: float, nota: String, principal: bool,
 			# va CAPADO (ver GAIN_AGILIDAD_CRIT_MV_MAX): ahora que las pesadas critean de verdad,
 			# sin tope entrenarian Agilidad de mas.
 			var agi_factor: float = minf(arma_factor, Game.GAIN_AGILIDAD_CRIT_MV_MAX)
-			Game.ganar("agilidad", _reto(obj, pj_atacante) * agi_factor, Game.GAIN_AGILIDAD_CRITICO,
-				Game.RETO_MAX_FISICO, pj_atacante)
+			Game.excelia.ganar("agilidad", _reto(obj, pj_atacante) * agi_factor, Game.GAIN_AGILIDAD_CRITICO,
+				Game.recolectar.RETO_MAX_FISICO, pj_atacante)
 		else:
 			txt = "%s golpea con %s%s e inflige %s de daño." % [_player.nombre, con_arma, de_nota, _n(result.damage)]
 		# Cuanto de ese daño lo ha puesto la IMBUICION, y si el objetivo era debil/resistente
@@ -3074,7 +3074,7 @@ func _recoger_flechas() -> void:
 	for k in montones:
 		var m: Dictionary = montones[k]
 		# En el piso de ESTA pelea (en la sala, el de sus enemigos: su lugar no es ningun piso).
-		Game.soltar_en_suelo(MaterialItem.crear(m["md"], int(m["cal"])), m["pos"], int(m["n"]),
+		Game.al_suelo.soltar_en_suelo(MaterialItem.crear(m["md"], int(m["cal"])), m["pos"], int(m["n"]),
 			pelea.piso.lugar if pelea != null and is_instance_valid(pelea.piso) else "")
 	if rotas + quedan > 0:
 		print("[municion] al acabar: %d rotas, %d quedan en el suelo para recoger" % [rotas, quedan])
@@ -3207,14 +3207,14 @@ func _accion_huir() -> void:
 	# todos son de otros- nadie ganaba nada por huir.
 	if dueno != 0:
 		for c in _aliados:
-			var pj_d: PersonajeData = Game.pj_de_combatant(c) if int(_dueno_aliado.get(c, 0)) == dueno else null
+			var pj_d: PersonajeData = Game.estados_mapa.pj_de_combatant(c) if int(_dueno_aliado.get(c, 0)) == dueno else null
 			if pj_d != null:
-				Game.ganar("agilidad", _reto(perseguidor, pj_d), Game.GAIN_AGILIDAD_HUIDA_COMBATE,
-					Game.RETO_MAX_FISICO, pj_d)
+				Game.excelia.ganar("agilidad", _reto(perseguidor, pj_d), Game.GAIN_AGILIDAD_HUIDA_COMBATE,
+					Game.recolectar.RETO_MAX_FISICO, pj_d)
 	if dueno == 0:
 		for pj in Game.party:
-			Game.ganar("agilidad", _reto(perseguidor, pj), Game.GAIN_AGILIDAD_HUIDA_COMBATE,
-				Game.RETO_MAX_FISICO, pj)
+			Game.excelia.ganar("agilidad", _reto(perseguidor, pj), Game.GAIN_AGILIDAD_HUIDA_COMBATE,
+				Game.recolectar.RETO_MAX_FISICO, pj)
 	if ok:
 		if dueno == 0:
 			Game.apuntar_huida(pj_huye, false)
@@ -3455,7 +3455,7 @@ func _morir_enemigo(e: Combatant) -> void:
 		var hueco: int = _enemies.find(e)
 		_revienta(e)   # antes de la cola: su nube con su codigo y sus pies
 		_reventon_garrapata(e)
-		Game.meter_de_la_cola(hueco, pelea)
+		Game.en_pelea.meter_de_la_cola(hueco, pelea)
 		# DIVIDIRSE (06/10): el que se divide suelta a los suyos al caer (despues de la cola: si entra uno, ocupa el hueco).
 		_dividirse(e)
 		_florecer(e)
@@ -3606,7 +3606,7 @@ func _disparar_un_seguimiento(esc: Combatant, obj: Combatant, pct: float, inst, 
 	# momento al escolta para que el golpe salga con SUS numeros, y se devuelve al acabar. TODO
 	# lo que lea _player (la imbuicion, la excelia, el mana) tiene que quedar dentro del prestamo.
 	_player = esc
-	var pj_esc: PersonajeData = Game.pj_de_combatant(esc)
+	var pj_esc: PersonajeData = Game.estados_mapa.pj_de_combatant(esc)
 	# CON DOS ARMAS SE ENTRA DOS VECES, una por mano. Antes pegaba un solo golpe con la mano que
 	# le hubiera quedado puesta del turno anterior, asi que el dual no se notaba en absoluto.
 	# El segundo va al DUAL_SEGUIMIENTO_MULT, igual que la mano mala de cualquier habilidad.
@@ -3652,13 +3652,13 @@ func _disparar_un_seguimiento(esc: Combatant, obj: Combatant, pct: float, inst, 
 		# EXCELIA. Es un golpe de verdad y entrena como tal, con el mismo reto y el mismo peso de
 		# arma que el basico (ver _accion_atacar).
 		var mv: float = esc.motion_value
-		Game.ganar_golpe(_reto(obj, pj_esc) * mv, pj_esc, esc)
+		Game.excelia.ganar_golpe(_reto(obj, pj_esc) * mv, pj_esc, esc)
 		var linea: String = "%s %s con %s e inflige %s de daño%s" % [
 			esc.nombre, verbo if verbo != "" else "entra detrás", arma, _n(dmg), " 💥" if r.crit else ""]
 		if r.crit:
 			var agi: float = minf(mv, Game.GAIN_AGILIDAD_CRIT_MV_MAX)
-			Game.ganar("agilidad", _reto(obj, pj_esc) * agi, Game.GAIN_AGILIDAD_CRITICO,
-				Game.RETO_MAX_FISICO, pj_esc)
+			Game.excelia.ganar("agilidad", _reto(obj, pj_esc) * agi, Game.GAIN_AGILIDAD_CRITICO,
+				Game.recolectar.RETO_MAX_FISICO, pj_esc)
 		# LA IMBUICION, COMPLETA. El daño elemental ya venia dentro de 'damage' -- o sea que
 		# entraba gratis --, pero lo demas no estaba: ni se gastaban los amplificadores, ni se
 		# tiraban los estados, asi que el veneno del Filo emponzoñado NO PRENDIA NUNCA por aqui.
@@ -3680,7 +3680,7 @@ func _disparar_un_seguimiento(esc: Combatant, obj: Combatant, pct: float, inst, 
 			linea += "  (+1 hueco)"
 		_log_extra(linea)
 		# DURABILIDAD: el arma que entra se gasta, como en cualquier golpe.
-		Game.desgastar_arma(esc.current_hand_slot(), pj_esc)
+		Game.desgaste.desgastar_arma(esc.current_hand_slot(), pj_esc)
 	# UNA carga de imbuicion por ENTRADA, no por golpe: la misma regla que las habilidades ("una
 	# habilidad = un uso, traiga los golpes que traiga"). Solo si de verdad ha entrado algo.
 	if conecto and imbuido:
@@ -3821,7 +3821,7 @@ func _end(player_won: bool, fled: bool = false) -> void:
 	if not _espejo and _state != State.FINISHED:
 		for e in _enemies:
 			if not e.is_alive():
-				Game.rodar_slayer_por_familia(int(e.familia), _ultimo_en_golpear.get(e))
+				Game.excelia.rodar_slayer_por_familia(int(e.familia), _ultimo_en_golpear.get(e))
 		_recoger_flechas()
 	_state = State.FINISHED
 	# (06/11) Un conjuro a medias se queda en el registro: cual era y que frases llevaba.
@@ -3836,7 +3836,7 @@ func _end(player_won: bool, fled: bool = false) -> void:
 	_ocultar_cajas()
 	mostrar_continuar()
 	# EL REMATE SUENA AQUI, con el "Continuar" en pantalla, que es cuando el jugador esta leyendo el
-	# resultado. Estaba en Game._on_combat_finished, o sea al PULSAR el boton: la fanfarria empezaba
+	# resultado. Estaba en Game.en_pelea._on_combat_finished, o sea al PULSAR el boton: la fanfarria empezaba
 	# justo cuando te ibas y se quedaba sonando encima del mapa. Al pulsar se corta (Musica.desapilar).
 	#
 	# HUIR NO LLEVA REMATE: no has ganado, pero tampoco es para tocar la marcha funebre.
@@ -4192,7 +4192,7 @@ func _poder_enemigo(c: Combatant) -> float:
 
 
 # Dificultad relativa contra ESTE bicho. Pasa su NIVEL (el tier del contenido, de EnemyData.level)
-# ademas de su poder: Game.reto() lo necesita para saber contra que medirte (tu progreso de este
+# ademas de su poder: Game.excelia.reto() lo necesita para saber contra que medirte (tu progreso de este
 # nivel si el bicho es de tu nivel o superior, tu acumulado de por vida si es de uno anterior).
 # 'pj' = contra QUIEN se mide el reto (null = el lider). Cada aliado tiene su propio poder
 # acumulado, asi que el mismo slime es un reto distinto para la veterana que para el novato: al
@@ -4200,7 +4200,7 @@ func _poder_enemigo(c: Combatant) -> float:
 func _reto(c: Combatant, pj: PersonajeData = null) -> float:
 	if c == null:
 		return 0.0
-	return Game.reto(_poder_enemigo(c), c.level, pj)
+	return Game.excelia.reto(_poder_enemigo(c), c.level, pj)
 
 
 # LA FICHA DEL QUE HACE MAGIA, con la lupa puesta. Los contadores de hechizo/frase son los UNICOS
@@ -4212,7 +4212,7 @@ func _reto(c: Combatant, pj: PersonajeData = null) -> float:
 # INSTRUMENTACION TEMPORAL (16/08/2026): escribe en el log a QUIEN se le apunta cada cosa, y si la
 # ficha no aparece, todo lo que hace falta para saber por que. Se quita cuando el log conteste.
 func _pj_de_magia(c: Combatant, que: String) -> PersonajeData:
-	var pj: PersonajeData = Game.pj_de_combatant(c)
+	var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 	if pj == null:
 		var nom: String = c.nombre if c != null else "(nadie)"
 		push_warning("[magia] '%s' sin ficha: %s no esta en la pelea de Game" % [que, nom])
@@ -4229,7 +4229,7 @@ func _pj_de_magia(c: Combatant, que: String) -> PersonajeData:
 # locales-, del aspecto que vino en el roster. Sin esto, en el espejo TODOS salian de un gris casi
 # blanco (el caso de "prueba F6, sin ficha detras") y no se distinguia a nadie.
 func _color_de(c: Combatant) -> Color:
-	var pj: PersonajeData = Game.pj_de_combatant(c)
+	var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 	if pj != null:
 		return pj.color
 	return c.color_visual
@@ -4237,8 +4237,8 @@ func _color_de(c: Combatant) -> Color:
 
 func _material_de(c: Combatant) -> ShaderMaterial:
 	# En el espejo tambien: la ficha de escaparate del roster lleva su cara (ver combat_espejo).
-	var pj: PersonajeData = Game.pj_de_combatant(c)
-	return Game.material_de(pj) if pj != null else null
+	var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
+	return Game.caras.material_de(pj) if pj != null else null
 
 
 func _update_timeline() -> void:

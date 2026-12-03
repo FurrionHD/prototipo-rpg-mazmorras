@@ -17,7 +17,7 @@ extends Node2D
 
 func _ready() -> void:
 	add_to_group("interactable")
-	add_to_group("salida_pueblo")   # para que la libreta (Game.capturar_mapa) la cartografie
+	add_to_group("salida_pueblo")   # para que la libreta (Game.mapa_visto.capturar_mapa) la cartografie
 	_crear_aspecto()
 
 
@@ -29,15 +29,15 @@ func texto_interaccion() -> String:
 func interact_with_player() -> void:
 	# Salir por aqui es lo MISMO que salir por la boca de la mazmorra (ver door.gd): la mazmorra NO se
 	# olvida, los pisos siguen como los dejaste y lo que se te cayo por el suelo sigue ahi. Antes esto
-	# llamaba a Game.olvidar_mazmorra() y era la puerta la que hacia respawnear al jefe; ahora el jefe
-	# vuelve por reloj (Game.BOSS_RESPAWN) y esta puerta solo es un atajo a casa.
+	# llamaba a Game.mapa_visto.olvidar_mazmorra() y era la puerta la que hacia respawnear al jefe; ahora el jefe
+	# vuelve por reloj (Game.reloj_jefes.BOSS_RESPAWN) y esta puerta solo es un atajo a casa.
 	# La libreta del mapa se consolida ANTES de tocar current_floor: captura el piso del boss en el
 	# que estas (no el 1 al que vas a saltar) y COMETE al permanente lo cartografiado esta bajada.
-	Game.capturar_mapa()
+	Game.mapa_visto.capturar_mapa()
 	# MULTIJUGADOR: salir YO no termina la expedicion si queda gente dentro; se avisa al host
 	# y el decide (el ultimo en salir la cierra). El viaje lo hace Net. Se comete el mapa seas o no
 	# host: comprometer_mapa ya distingue por dentro y en sesion no escribe en tu save (ver door.gd).
-	Game.comprometer_mapa()
+	Game.mapa_visto.comprometer_mapa()
 	Net.pisos.viajar_al_pueblo()
 
 

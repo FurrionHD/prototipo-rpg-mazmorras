@@ -68,7 +68,7 @@ static func aplicar(g, foto: Dictionary) -> void:
 	g.lampara_llama_total = float(foto["llama_total"])
 	g.registro_pesca = (foto["registro_pesca"] as Dictionary).duplicate(true)
 	for pj in g.plantilla:
-		g.refrescar_cache_estados(pj)
+		g.estados_mapa.refrescar_cache_estados(pj)
 
 
 static func _ficha(pj: Object) -> Dictionary:

@@ -41,8 +41,8 @@ func _ready() -> void:
 	# Algo de desgaste, para que Reparar tenga que hacer.
 	for pj in Game.party:
 		for k in 40:
-			Game.desgastar_arma("main", pj)
-			Game.desgastar_armadura(pj)
+			Game.desgaste.desgastar_arma("main", pj)
+			Game.desgaste.desgastar_armadura(pj)
 
 	await _herreria()
 	await _carpinteria()
@@ -71,7 +71,7 @@ func _herreria() -> void:
 	await _ir(men, 0)
 	var R = men.refinar
 	_ok("la celda enseña el lingote, no el mineral",
-		not men.stacks.any(func(s): return (s["sale"] as MaterialItem).data != Game.lingote_de(s["mat"])))
+		not men.stacks.any(func(s): return (s["sale"] as MaterialItem).data != Game.materiales_taller.lingote_de(s["mat"])))
 	var i_util: int = _indice(men.stacks, func(s): return int(s["tengo"]) >= int(s["por_uno"]))
 	_ok("hay un montón que da para fundir", i_util >= 0)
 	var herrero: PersonajeData = Game.party[1]
@@ -81,13 +81,13 @@ func _herreria() -> void:
 	if i_util >= 0:
 		men.sel = i_util
 		var s: Dictionary = men.stacks[i_util]
-		var antes_orig: int = Game.items_calidad_en_hogar(s["mat"], int(s["cal"]))
+		var antes_orig: int = Game.mejora.items_calidad_en_hogar(s["mat"], int(s["cal"]))
 		var antes_exp: float = herrero.herreria_exp
 		var antes_lider: float = Game.lider().herreria_exp
 		_ok("la cantidad arranca en 1", R._cant == 1)
 		await R.refinar(R.Que.FUNDIR, s)
 		# El oficio puede DEVOLVER uno de los que gasta (Forge.prob_devolver_material): uno menos tambien vale.
-		var gastados: int = antes_orig - Game.items_calidad_en_hogar(s["mat"], int(s["cal"]))
+		var gastados: int = antes_orig - Game.mejora.items_calidad_en_hogar(s["mat"], int(s["cal"]))
 		_ok("fundir 1 gasta %d minerales (o uno menos si el oficio devuelve uno): %d" % [int(s["por_uno"]), gastados],
 			gastados == int(s["por_uno"]) or gastados == int(s["por_uno"]) - 1)
 		_ok("y la Herrería va al artesano", herrero.herreria_exp > antes_exp)
@@ -115,14 +115,14 @@ func _herreria() -> void:
 	var i_forjar: int = _tab(men, "forjar")
 	await _ir(men, i_forjar)
 	var F = men.forjar
-	_ok("Armas: ninguna mágica", not men.stacks.any(func(b): return Game._es_arma_magica(b)))
+	_ok("Armas: ninguna mágica", not men.stacks.any(func(b): return Game.forja._es_arma_magica(b)))
 	var celda0 = men._lista.get_child(0).get_child(0)
-	_ok("la celda es la pieza con SU tier", int(Game.meta_de(celda0.item)["tier"]) == F._tier)
+	_ok("la celda es la pieza con SU tier", int(Game.desgaste.meta_de(celda0.item)["tier"]) == F._tier)
 	var hay_cuero: bool = false
 	for f in F.FILTROS_HERRERIA.size():
 		F._on_filtro(f)
 		await get_tree().process_frame
-		if men.stacks.any(func(b): return Game.es_armadura_cosida(b)):
+		if men.stacks.any(func(b): return Game.forja.es_armadura_cosida(b)):
 			hay_cuero = true
 		if f == 2:
 			await _captura(men, "forjar_armaduras")
@@ -136,7 +136,7 @@ func _herreria() -> void:
 	var metal: MaterialData = F._metal(base)
 	F._on_auto(base, metal, true)
 	await get_tree().process_frame
-	var piezas: int = Game.piezas_de_seleccion_forja(base, metal, F._sel)
+	var piezas: int = Game.forja.piezas_de_seleccion_forja(base, metal, F._sel)
 	_ok("el Auto ▲ llena para una pieza", piezas >= 1)
 	await _captura(men, "forjar_auto")
 	if piezas >= 1:
@@ -161,10 +161,10 @@ func _herreria() -> void:
 	_ok("mejorar lista equipo", not men.stacks.is_empty())
 	_ok("dos filas de filtros por ranura", men.barra_sub.get_child_count() > 0 and men.barra_sub2.get_child_count() > 0)
 	await _ir(men, _tab(men, "deshacer"))
-	_ok("deshacer no lista nada equipado", not men.stacks.any(func(it): return Game.item_equipado(it)))
+	_ok("deshacer no lista nada equipado", not men.stacks.any(func(it): return Game.mejora.item_equipado(it)))
 	var n_antes: int = Game.owned_weapons.size() + Game.owned_armor.size() + Game.owned_mochilas.size() + Game.owned_tools.size()
 	var pieza_d: Resource = men.stacks[0]
-	if Game.puede_fundir(pieza_d):
+	if Game.mejora.puede_fundir(pieza_d):
 		await men.deshacer._deshacer(pieza_d)
 		var n_despues: int = Game.owned_weapons.size() + Game.owned_armor.size() + Game.owned_mochilas.size() + Game.owned_tools.size()
 		_ok("deshacer quita la pieza", n_despues == n_antes - 1)
@@ -198,12 +198,12 @@ func _carpinteria() -> void:
 		_ok("%s pinta algo" % men.tab_id(), not men.stacks.is_empty())
 		await _captura(men, "carpinteria_%d_%s" % [i, men.tab_id()])
 	await _ir(men, _tab(men, "forjar"))
-	# Solo lo del CARPINTERO (Game.es_de_carpintero): las armas magicas Y, desde el 85a472f8, el arco y la ballesta.
+	# Solo lo del CARPINTERO (Game.forja.es_de_carpintero): las armas magicas Y, desde el 85a472f8, el arco y la ballesta.
 	# Antes decia "solo armas magicas" y se quedo vieja al entrar las de distancia.
 	var nombres: Array = men.stacks.map(func(b): return String(b.resource_path.get_file().get_basename()))
 	_ok("solo lo del carpintero: mágicas, arco y ballesta (%s)" % str(nombres), not men.stacks.is_empty()
-		and men.stacks.all(func(b): return Game.es_de_carpintero(b))
-		and men.stacks.any(func(b): return Game._es_arma_magica(b))
+		and men.stacks.all(func(b): return Game.forja.es_de_carpintero(b))
+		and men.stacks.any(func(b): return Game.forja._es_arma_magica(b))
 		and nombres.has("arco") and nombres.has("ballesta"))
 	await _ir(men, _tab(men, "tablones"))
 	var carp: PersonajeData = Game.party[2]
@@ -231,11 +231,11 @@ func _llenar_hogar() -> void:
 		var md: MaterialData = load("res://resources/materials/%s.tres" % id) as MaterialData
 		if md == null:
 			continue
-		Game.descubrir(md)
+		Game.materiales_taller.descubrir(md)
 		for cal in [MaterialItem.Calidad.INTACTO, MaterialItem.Calidad.NORMAL]:
 			for i in 12:
 				Game.baul.anadir(MaterialItem.crear(md, int(cal)))
-	for n in Game.todos_los_nucleos():
+	for n in Game.mejora.todos_los_nucleos():
 		for i in 6:
 			Game.baul.anadir(MaterialItem.crear(n as MaterialData, MaterialItem.Calidad.NORMAL))
 

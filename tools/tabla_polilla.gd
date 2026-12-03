@@ -86,8 +86,8 @@ func _referencia(tipo: String, tier: int) -> Combatant:
 	var red_m: float = 0.0
 	for slot in SLOTS:
 		var pieza: ArmorData = load("res://resources/armor/%s_%s.tres" % [tipo, slot])
-		var pm: Dictionary = Upgrades.armor_piece_mods(pieza, Game.tier_mult(tier), 0, {}, tier)
-		var cob: float = Game.cobertura_slot(slot)
+		var pm: Dictionary = Upgrades.armor_piece_mods(pieza, Game.desgaste.tier_mult(tier), 0, {}, tier)
+		var cob: float = Game.desgaste.cobertura_slot(slot)
 		c.extra_defense += float(pm["def"])
 		c.extra_magic_def += float(pm["mdef"])
 		red += cob * float(pm["reduccion"])

@@ -113,7 +113,7 @@ func _construir() -> void:
 
 func abrir() -> void:
 	_construir()
-	if Game._active_layer != null or Game.debug_panel_open:
+	if Game._active_layer != null or Game.partidas.debug_panel_open:
 		return
 	_pj_sel = 0
 	_deltas = {}
@@ -126,7 +126,7 @@ func abrir() -> void:
 		pj.current_hp = -1.0
 		pj.current_mp = -1.0
 		pj.stamina = -1.0
-	Game.ability_cooldowns_persist.clear()
+	Game.en_pelea.ability_cooldowns_persist.clear()
 	# Y LIMPIA LOS ESTADOS NEGATIVOS (lo pidio el usuario): veneno, Pegajoso, Mojado... Solo los
 	# estorbos (debuff o baja_fuera, la misma regla que StatusEffects.corre_fuera usa para gastarlos
 	# por el mapa); los buffs se quedan, que un plato de cocina cuesta ingredientes.
@@ -141,7 +141,7 @@ func abrir() -> void:
 				quedan.append(e)
 		if quedan.size() != pj.estados.size():
 			pj.estados = quedan
-			Game.refrescar_cache_estados(pj)
+			Game.estados_mapa.refrescar_cache_estados(pj)
 	_aviso = ("Descansas: vida, maná y aguante al máximo." if Game.party.size() == 1
 		else "Descansa el grupo (%d): vida, maná y aguante al máximo." % Game.party.size())
 	if quitados > 0:
@@ -257,7 +257,7 @@ func _rebuild_real() -> void:
 	# hay que venir a actualizar sin tener que ir tocandolos uno a uno.
 	var marcas: Array = []
 	for i in todos.size():
-		if Game.tiene_pendiente(todos[i]):
+		if Game.excelia.tiene_pendiente(todos[i]):
 			marcas.append(i)
 	MenuScaffold.retratos(_fila_retratos, todos, _pj_sel, Game.party.size(), _pick_persona, marcas)
 
@@ -280,7 +280,7 @@ func _pintar_lateral(pj: PersonajeData) -> void:
 	if not Game.party.has(pj):
 		# Los de casa SI pueden consolidar (es como se cobra lo que ganan en los encargos), pero ni
 		# descansan ni suben de nivel: para eso hay que bajarlos a la mazmorra.
-		var fuera: bool = Game.esta_de_encargo(pj)
+		var fuera: bool = Game.encargos_grupo.esta_de_encargo(pj)
 		MenuScaffold.titulo(_side, "De encargo" if fuera else "En el hogar", 13, GRIS)
 		MenuScaffold.nota(_side, "Consolida aquí lo que ha aprendido. Para descansar o subir de "
 			+ "nivel tiene que bajar contigo.")
@@ -293,10 +293,10 @@ func _pintar_lateral(pj: PersonajeData) -> void:
 
 	# EL LIDER: los dos requisitos, marcados, y dichos SIN desvelar el como (ni que es un guardian, ni
 	# que es un 600): el jugador tiene que intuirlo. El rango se mira en lo VISIBLE, igual que
-	# Game.puede_subir_nivel, asi que hasta que no actualizas el estado no se marca.
+	# Game.excelia.puede_subir_nivel, asi que hasta que no actualizas el estado no se marca.
 	MenuScaffold.titulo(_side, "Requisitos para ascender", 13, GRIS)
 	var guardian: bool = bool(Game.guardianes_vencidos.get(pj.level + 1, false))
-	var rango_c: bool = Game.tiene_rango_c(pj)
+	var rango_c: bool = Game.excelia.tiene_rango_c(pj)
 	_requisito("He logrado una hazaña digna de ascender" if guardian
 		else "Lograr una hazaña digna de ascender", guardian)
 	_requisito("Ya me siento lo bastante fuerte" if rango_c
@@ -378,7 +378,7 @@ func _muneco_grande(pj: PersonajeData) -> void:
 
 func _pintar_ficha(pj: PersonajeData) -> void:
 	MenuScaffold.titulo(_content, "Nivel %d" % pj.level, 20, Color(0.94, 0.95, 0.98))
-	if Game.tiene_pendiente(pj):
+	if Game.excelia.tiene_pendiente(pj):
 		MenuScaffold.titulo(_content, "● Tiene experiencia sin consolidar", 12, AMBAR)
 	_content.add_child(HSeparator.new())
 
@@ -407,7 +407,7 @@ func _pintar_ficha(pj: PersonajeData) -> void:
 	_content.add_child(acc)
 	var b_act: Button = MenuScaffold.pastilla(acc, "Actualizar estado", _actualizar.bind(pj))
 	b_act.custom_minimum_size = Vector2(0, MenuScaffold.ALTO_BOTON)
-	if pj == Game.lider() and Game.puede_subir_nivel():
+	if pj == Game.lider() and Game.excelia.puede_subir_nivel():
 		var b_lvl: Button = MenuScaffold.pastilla(acc, "★ Subir de nivel  (%d → %d)" % [
 			pj.level, pj.level + 1], _subir, false)
 		b_lvl.custom_minimum_size = Vector2(0, MenuScaffold.ALTO_BOTON)
@@ -486,12 +486,12 @@ func _pintar_perks(pj: PersonajeData) -> void:
 	var nuevas: Array = _nuevas.get(pj, [])             # ids de pasivas recien despertadas
 
 	var hay_des: bool = false
-	for d in Game.DESARROLLOS:
+	for d in Game.excelia.DESARROLLOS:
 		if Game.desarrollos.desarrollo_rango(str(d["id"]), pj) > 0:
 			hay_des = true
 	var hay_pas: bool = false
-	for p in Game.PASIVAS_RNG:
-		if Game.tiene_pasiva(str(p["id"]), pj):
+	for p in Game.excelia.PASIVAS_RNG:
+		if Game.excelia.tiene_pasiva(str(p["id"]), pj):
 			hay_pas = true
 
 	var hueco := Control.new()
@@ -502,7 +502,7 @@ func _pintar_perks(pj: PersonajeData) -> void:
 	_content.add_child(HSeparator.new())
 	if not hay_des:
 		MenuScaffold.nota(_content, "Ninguna todavía. Se elige una al subir de nivel.")
-	for d in Game.DESARROLLOS:
+	for d in Game.excelia.DESARROLLOS:
 		var id: String = str(d["id"])
 		var r: int = Game.desarrollos.desarrollo_rango(id, pj)
 		if r <= 0:
@@ -520,11 +520,11 @@ func _pintar_perks(pj: PersonajeData) -> void:
 		MenuScaffold.nota(_content, "Ninguna. Aparecen solas, muy de vez en cuando, al actualizar el estado.")
 	# Las NUEVAS primero: son lo que se viene a ver.
 	var orden: Array = []
-	for p in Game.PASIVAS_RNG:
+	for p in Game.excelia.PASIVAS_RNG:
 		if nuevas.has(str(p["id"])):
 			orden.append(p)
-	for p in Game.PASIVAS_RNG:
-		if Game.tiene_pasiva(str(p["id"]), pj) and not nuevas.has(str(p["id"])):
+	for p in Game.excelia.PASIVAS_RNG:
+		if Game.excelia.tiene_pasiva(str(p["id"]), pj) and not nuevas.has(str(p["id"])):
 			orden.append(p)
 	for p in orden:
 		if nuevas.has(str(p["id"])):
@@ -532,7 +532,7 @@ func _pintar_perks(pj: PersonajeData) -> void:
 		# Amarillo legendario y centelleando: es lo mas raro que te puede pasar en una partida (la
 		# tirada cayo en silencio y este es el unico sitio donde aparece por primera vez).
 		MenuScaffold.titulo_item(_content, str(p.get("nombre", "")), Upgrades.rareza_color(4), 1.0, 15)
-		MenuScaffold.nota(_content, Game.pasiva_desc(p))
+		MenuScaffold.nota(_content, Game.excelia.pasiva_desc(p))
 		if nuevas.has(str(p["id"])):
 			_por_ver_si_nuevo(pj, "pas:" + str(p["id"]))
 
@@ -671,7 +671,7 @@ func _actualizar(pj: PersonajeData) -> void:
 	var rangos_antes: Dictionary = pj.desarrollos_rango.duplicate()
 	# Lo que devuelve es lo que ha salido a la luz al leer el estado: pasivas que te habian tocado
 	# sin saberlo y desarrollos que han subido de rango.
-	var revelado: Dictionary = Game.actualizar_estado(pj)
+	var revelado: Dictionary = Game.excelia.actualizar_estado(pj)
 	var d: Dictionary = {}
 	for s in STATS:
 		d[s] = [antes[s], int(pj.get(s))]
@@ -679,7 +679,7 @@ func _actualizar(pj: PersonajeData) -> void:
 	_vistas[pj] = []   # lo de este Actualizar es nuevo aunque la misma clave ya se viera otra vez
 	# Se apunta POR ID con el rango de antes: la lista de desarrollos que devuelve Game va por nombre.
 	var sub: Dictionary = {}
-	for dd in Game.DESARROLLOS:
+	for dd in Game.excelia.DESARROLLOS:
 		var id: String = str(dd["id"])
 		var r_hoy: int = Game.desarrollos.desarrollo_rango(id, pj)
 		var r_ant: int = int(rangos_antes.get(id, 0))
@@ -707,7 +707,7 @@ func _subir() -> void:
 # ni borrar los cambios que estabas mirando (abrir() hace las dos cosas).
 func volver() -> void:
 	_construir()
-	if Game._active_layer != null or Game.debug_panel_open:
+	if Game._active_layer != null or Game.partidas.debug_panel_open:
 		return
 	_root.visible = true
 	Game.abrir_menu(self)

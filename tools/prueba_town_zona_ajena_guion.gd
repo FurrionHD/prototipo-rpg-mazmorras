@@ -20,7 +20,7 @@ func _ready() -> void:
 		await _fin()
 		return
 
-	Game.entrar_arena_de_pruebas()
+	Game.dev.entrar_arena_de_pruebas()
 	escribir_fase(1)
 	var t := 0.0
 	while (Net._mi_lugar != "piso:%d" % Game.PISO_ARENA or piso_de_b() != Game.PISO_ARENA) and t < 40.0:

@@ -329,7 +329,7 @@ func _detalle_encargo(e: Dictionary) -> void:
 			hogar._aviso = "Recogiendo…"
 			hogar._aviso_ok = true
 		else:
-			var inf: Dictionary = Game.recoger_encargo(id)
+			var inf: Dictionary = Game.encargos_grupo.recoger_encargo(id)
 			hogar._aviso = _texto_informe(inf)
 			hogar._aviso_ok = int(inf.get("desenlace", 0)) != Encargos.FRACASO
 			Net.hogar._difundir_hogar()
@@ -393,10 +393,10 @@ const LADO_CELDA_GRUPO := 82.0
 const COLUMNAS_GRUPO := 5
 
 # HASTA DONDE HAS LLEGADO: la libreta del mapa (los pisos traidos a salvo al pueblo). No
-# Game.pisos_desbloqueados(), que son los ATAJOS de los jefes y devolvia [1] hasta matar al Rey Slime.
+# Game.reloj_jefes.pisos_desbloqueados(), que son los ATAJOS de los jefes y devolvia [1] hasta matar al Rey Slime.
 func _piso_tope() -> int:
 	var tope: int = 1
-	for p in Game.mapa_visible().keys():
+	for p in Game.mapa_visto.mapa_visible().keys():
 		tope = maxi(tope, int(p))
 	return tope
 
@@ -450,7 +450,7 @@ func _icono_grupo(g: int, pool: Array) -> Resource:
 
 # La categoria de cristal del bicho que MAS sale en el piso. Solo es para la cara de la celda.
 func _categoria_tipica(piso: int) -> int:
-	var tabla: SpawnTable = load(Game.TABLA_SPAWNS) as SpawnTable
+	var tabla: SpawnTable = load(Game.encargos_grupo.TABLA_SPAWNS) as SpawnTable
 	if tabla == null:
 		return 1
 	var mejor: Dictionary = {}
@@ -900,7 +900,7 @@ func _build_encargo_utiles() -> void:
 			c.pressed.connect(func(): _alternar_util(e, entradas))
 		grid.add_child(c)
 		if not _cache_utiles.has(id):
-			_cache_utiles[id] = Game.deserializar_equipo(e.get("dict", {}), false)
+			_cache_utiles[id] = Game.escaparate.deserializar_equipo(e.get("dict", {}), false)
 		var aporte: float = Encargos.aporte_util(e)
 		var pie: String = ("+%d kg" % int(round(aporte))) if tipo < 0 else ("+%d" % int(round(aporte)))
 		c.configurar(_cache_utiles[id] as Resource, pie, "FUERA" if fuera else "")

@@ -4,7 +4,7 @@
 #  god"). Mientras haya un Cazador lunar vivo en la pelea, flota sobre el centro de la pelea:
 #    - su FASE (nueva, creciente, llena, menguante) es la de su turno (la magnitud de su pasiva FASES_LUNA, que viaja);
 #    - encima, LOS PUNTOS DE LA PACIENCIA (como los contadores de las tejedoras);
-#    - es LA LUZ DE LA PELEA: los farolillos se apagan (Game.radio_lampara) y ella alumbra, tenue (Niebla._focos), y lo
+#    - es LA LUZ DE LA PELEA: los farolillos se apagan (Game.utiles.radio_lampara) y ella alumbra, tenue (Niebla._focos), y lo
 #      tiñe todo de azul (un CanvasModulate mientras esta);
 #    - la CAIDA DE LA LUNA: cae sobre ellos, golpea y vuelve flotando despacio a su sitio (caer()).
 #  Las hojas: tools/sprites_sdf/acechador_efectos_pixel.py --hornear (assets/sprites/efectos/acechador/luna_*, puntos_*).
@@ -62,7 +62,7 @@ func foco() -> Dictionary:
 	return {"pos": global_position, "radio": RADIO_LUZ, "intensidad": INTENSIDAD_LUZ}
 
 
-# ¿Hay una luna en la pelea? (Game.radio_lampara: entonces los farolillos no alumbran.)
+# ¿Hay una luna en la pelea? (Game.utiles.radio_lampara: entonces los farolillos no alumbran.)
 static func hay(arbol: SceneTree) -> bool:
 	return arbol != null and arbol.get_first_node_in_group(GRUPO) != null
 

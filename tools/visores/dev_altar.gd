@@ -16,7 +16,7 @@
 #  NO SE CIERRA SOLO. Abajo a la izquierda hay una barrita para reabrir el altar si lo cierras con
 #  Esc, rehacer el escenario (para volver a pulsar Actualizar) o ir directo a subir de nivel.
 #
-#  NO TOCA TU PARTIDA: sin ranura activa ni mundo abierto, Game.guardar_mi_partida() no escribe nada
+#  NO TOCA TU PARTIDA: sin ranura activa ni mundo abierto, Game.partidas.guardar_mi_partida() no escribe nada
 #  (ver Perfil.guardar_actual), y subir de nivel guarda. Se fuerzan las dos cosas al arrancar.
 #
 #  Con el argumento "capturas" hace una pasada sola, guarda tools/salida/altar_*.png y se cierra:
@@ -98,7 +98,7 @@ func _escenario() -> void:
 		pj.pasivas_rng.clear()
 		pj.pasivas_pendientes.clear()
 		pj.desarrollos_rango.clear()
-		for d in Game.DESARROLLOS:
+		for d in Game.excelia.DESARROLLOS:
 			pj.set(str(d["contador"]), 0.0)
 		# Lo VISIBLE sale de consolidado - base_nivel: se parte de lo que ya enseña la ficha.
 		for s in ["fuerza", "resistencia", "destreza", "agilidad", "magia"]:
@@ -113,22 +113,22 @@ func _escenario() -> void:
 		for s in ["fuerza", "resistencia", "destreza", "agilidad", "magia"]:
 			pj.ability_internal[s] = float(pj.ability_consolidado[s]) + 15.0 + 22.0 * float(k)
 			k += 1
-		for p in Game.PASIVAS_RNG:
+		for p in Game.excelia.PASIVAS_RNG:
 			pj.pasivas_pendientes[str(p["id"])] = true
 
 	# EL LIDER: nivel 1, guardian del 2 vencido y rango C en Fuerza (por el total oculto).
 	lider.level = 1
 	lider.guardianes_vencidos[2] = true
 	lider.ability_internal["fuerza"] = maxf(float(lider.ability_internal["fuerza"]),
-		float(Game.RANGO_C_MIN) + 20.0)
+		float(Game.excelia.RANGO_C_MIN) + 20.0)
 	# Sin ningun desarrollo y con todos los contadores llenos: al subir se ofrecen los once.
-	for d in Game.DESARROLLOS:
+	for d in Game.excelia.DESARROLLOS:
 		lider.set(str(d["contador"]), float(d["umbral"]) * 1.05)
 
 	# SEDAKI: los once en rango I, con contador para subir a rangos distintos (del II al VII), asi los
 	# rombos del modal no salen todos iguales.
 	var n: int = 0
-	for d in Game.DESARROLLOS:
+	for d in Game.excelia.DESARROLLOS:
 		var id: String = str(d["id"])
 		sedaki.desarrollos_rango[id] = 1
 		var objetivo: int = 2 + (n % 6)
@@ -200,7 +200,7 @@ func _rehacer() -> void:
 
 
 # Por el ALTAR, como en el juego: asi al elegir o al aplazar se vuelve a el y no a la nada.
-# Actualiza antes al lider: el rango C se mira en lo VISIBLE (ver Game.puede_subir_nivel), y sin
+# Actualiza antes al lider: el rango C se mira en lo VISIBLE (ver Game.excelia.puede_subir_nivel), y sin
 # consolidar su Fuerza sigue en 320 a la vista y la subida no se deja hacer.
 func _subir_directo() -> void:
 	_cerrar_todo()

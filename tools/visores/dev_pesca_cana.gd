@@ -18,7 +18,7 @@ func _ready() -> void:
 	DisplayServer.window_set_size(Vector2i(1280, 720))
 	DirAccess.make_dir_recursive_absolute(SALIDA)
 	PartidaDePrueba.llenar()
-	Game.equipped_cana = Game.herramienta_base(ToolData.Tipo.CANA)
+	Game.equipped_cana = Game.forja.herramienta_base(ToolData.Tipo.CANA)
 	get_tree().current_scene.scene_file_path = PUEBLO
 	var pueblo := (load(PUEBLO) as PackedScene).instantiate() as Node2D
 	add_child(pueblo)

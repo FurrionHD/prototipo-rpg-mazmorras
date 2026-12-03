@@ -137,7 +137,7 @@ func _correr() -> void:
 func _avance() -> void:
 	print("--- AVANCE CUBIERTO")
 	for c in combat._aliados:
-		var pj: PersonajeData = Game.pj_de_combatant(c)
+		var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 		print("    %s: nivel %d, atk %.1f, atk_escudo %.1f (def %.1f + escudo %.1f), arma %s" % [c.nombre, c.level, c.atk(),
 			c.atk_escudo(), c.def_value(), c.defend_defense, pj.equipped_main.nombre if pj != null and pj.equipped_main != null else "?"])
 	print("    enemigo: def %.1f" % es[0].def_value())
@@ -271,7 +271,7 @@ func _guardia_rodela() -> void:
 	print("--- EN GUARDIA CON RODELA")
 	var yo: Combatant = await _turno()
 	await _colocar(yo, [40.0, 95.0, 130.0])
-	var pool: Array = Game.pool_habilidades(Game.pj_de_combatant(yo))
+	var pool: Array = Game.saber.pool_habilidades(Game.estados_mapa.pj_de_combatant(yo))
 	_ver(pool.has(load("res://resources/abilities/en_guardia.tres")), "con rodela sale En guardia")
 	_ver(not pool.has(load("res://resources/abilities/postura_rodela.tres")), "y la Postura de rodela no")
 	combat._defendiendo.erase(yo)

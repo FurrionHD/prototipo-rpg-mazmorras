@@ -6,7 +6,7 @@
 #  mayus+clic suelta cinco. Se cierra con G, Esc, clic derecho o al quedarte sin cristales.
 #
 #  Para el mundo como cualquier menu (Game.abrir_menu): mientras eliges no te embisten. Lo soltado pasa por
-#  Game.soltar_item, asi que en multi va por el suelo del host como siempre.
+#  Game.al_suelo.soltar_item, asi que en multi va por el suelo del host como siempre.
 # ============================================================
 
 extends CanvasLayer
@@ -65,7 +65,7 @@ func _input(event: InputEvent) -> void:
 
 func _abrir() -> void:
 	# Ni encima de una pelea o una extraccion, ni del panel de dev, ni de otro menu (en multi nada pausa).
-	if Game._active_layer != null or Game.debug_panel_open or Game.hay_modal():
+	if Game._active_layer != null or Game.partidas.debug_panel_open or Game.hay_modal():
 		return
 	_rehacer_grupos()
 	if _grupos.is_empty():
@@ -139,9 +139,9 @@ func _gui_input(event: InputEvent) -> void:
 
 func _soltar(i: int, n: int) -> void:
 	var g: Dictionary = _grupos[i]
-	var hechos: int = Game.soltar_item(g["modelo"], mini(n, int(g["n"])), true)
+	var hechos: int = Game.al_suelo.soltar_item(g["modelo"], mini(n, int(g["n"])), true)
 	if hechos > 0:
-		Net._toast("Sueltas %s%s" % [Game._nombre_item(g["modelo"]), "" if hechos == 1 else " ×%d" % hechos])
+		Net._toast("Sueltas %s%s" % [Game.al_suelo._nombre_item(g["modelo"]), "" if hechos == 1 else " ×%d" % hechos])
 	_rehacer_grupos()
 	if _grupos.is_empty():
 		_cerrar()
@@ -186,7 +186,7 @@ func _pintar() -> void:
 	var l1: String = "Soltar cristal"
 	var l2: String = "Clic: 1   ·   Mayús + clic: %d" % DE_GOLPE
 	if _sel >= 0:
-		l1 = Game._nombre_item(_grupos[_sel]["modelo"])
+		l1 = Game.al_suelo._nombre_item(_grupos[_sel]["modelo"])
 	for k in 2:
 		var t: String = [l1, l2][k]
 		var ts: int = [16, 12][k]

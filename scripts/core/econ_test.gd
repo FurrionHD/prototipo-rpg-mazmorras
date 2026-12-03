@@ -56,21 +56,21 @@ func _ready() -> void:
 
 	print("\n=========== DIFICULTAD DE LOS MINIJUEGOS ===========")
 	print("(stat esperada = %d x piso; el reto sale de exigencia / (stat + suelo))" % int(STAT_POR_PISO))
-	_curva_material("PLANTAS  (Destreza, suelo %d)" % int(Game.HERB_DESTREZA_FLOOR),
+	_curva_material("PLANTAS  (Destreza, suelo %d)" % int(Game.recolectar.HERB_DESTREZA_FLOOR),
 		["res://resources/materials/hierba_palida.tres",
 		 "res://resources/materials/raiz_amarga.tres"],
-		Game.HERB_DESTREZA_FLOOR)
-	_curva_material("VETAS    (Fuerza, suelo %d)" % int(Game.MINERIA_FUERZA_FLOOR),
+		Game.recolectar.HERB_DESTREZA_FLOOR)
+	_curva_material("VETAS    (Fuerza, suelo %d)" % int(Game.recolectar.MINERIA_FUERZA_FLOOR),
 		["res://resources/materials/cobre.tres",
 		 "res://resources/materials/hierro.tres",
 		 "res://resources/materials/acero.tres"],
-		Game.MINERIA_FUERZA_FLOOR)
+		Game.recolectar.MINERIA_FUERZA_FLOOR)
 
-	_curva_material("MADERAS  (Agilidad, suelo %d)" % int(Game.TALA_AGILIDAD_FLOOR),
+	_curva_material("MADERAS  (Agilidad, suelo %d)" % int(Game.recolectar.TALA_AGILIDAD_FLOOR),
 		["res://resources/materials/madera_comun.tres",
 		 "res://resources/materials/madera_dura.tres",
 		 "res://resources/materials/madera_negra.tres"],
-		Game.TALA_AGILIDAD_FLOOR)
+		Game.recolectar.TALA_AGILIDAD_FLOOR)
 
 	print("\n=========== QUE SALE EN CADA PISO ===========")
 	_reparto("PLANTAS", "res://resources/world/plantas.tres")
@@ -256,7 +256,7 @@ func _curva_material(titulo: String, rutas: Array, suelo: float) -> void:
 		var linea: String = "  %-18s (piso %2d+, exigencia %4.0f): " % [m.nombre, m.piso_min, m.exigencia]
 		# El reto en el piso donde aparece, y en los dos siguientes multiplos de 5.
 		for piso in [m.piso_min, m.piso_min + 4, m.piso_min + 8]:
-			var exig: float = m.exigencia * pow(Game.RECOLECCION_PISO_FACTOR, float(piso - 1))
+			var exig: float = m.exigencia * pow(Game.recolectar.RECOLECCION_PISO_FACTOR, float(piso - 1))
 			var stat: float = STAT_POR_PISO * float(piso)
 			var reto: float = exig / (stat + suelo)
 			linea += "p%-2d reto %.2f   " % [piso, reto]

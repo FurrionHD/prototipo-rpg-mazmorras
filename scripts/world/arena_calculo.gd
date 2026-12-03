@@ -247,7 +247,7 @@ static func _forma_base(gen: DungeonGenerator, semilla_px: Vector2, deseado: Vec
 # ---- EL LOG DE LA ZONA (07/10, playtest: "a veces salen dos cuadrados de combate separados, uno en la sala de
 # arriba, sin pasillo entre medias") ----------------------------------------------------------------------------
 # forma_de_arena deja aqui, paso a paso, de donde ha salido cada trozo; Game lo vuelca al log con el dibujo
-# (ver Game._log_forma_arena). Solo diagnostico: no cambia nada de la forma.
+# (ver Game.arena_mapa._log_forma_arena). Solo diagnostico: no cambia nada de la forma.
 static var traza: Array[String] = []
 
 

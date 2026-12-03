@@ -51,7 +51,7 @@ func _sala_limpia(que: String) -> void:
 
 
 func _en_espejo_de_la_sala(que: String) -> void:
-	_ok(Game.hay_pelea_en_pantalla() and Net.peleas.espejando(), "tengo mi pelea en ESPEJO (%s)" % que)
+	_ok(Game.en_pelea.hay_pelea_en_pantalla() and Net.peleas.espejando(), "tengo mi pelea en ESPEJO (%s)" % que)
 	_ok(Net.peleas._pelea_id == 0 and Net.peleas.ejecutor_de(Net.peleas._pelea_sigo) == 1,
 		"la ejecuta la sala (pelea %d)" % Net.peleas._pelea_sigo)
 
@@ -79,7 +79,7 @@ func _al_pulsar(presa: Node2D, golpe: float) -> float:
 	jugador.recolocar(presa.global_position + Vector2(40, 0))
 	var t0: int = Time.get_ticks_msec()
 	presa.atacado_por_jugador(golpe)
-	await _hasta(func(): return Game.hay_pelea_en_pantalla(), 10.0)
+	await _hasta(func(): return Game.en_pelea.hay_pelea_en_pantalla(), 10.0)
 	return float(Time.get_ticks_msec() - t0) / 1000.0
 
 
@@ -113,9 +113,9 @@ func _me_embisten(fase: int) -> void:
 	if presa == null or jugador == null:
 		return
 	jugador.recolocar(delante_de(presa, 40.0))   # DELANTE de el, donde te ve (quieto a su espalda no te nota)
-	_ok(await _hasta(func(): return Game.hay_pelea_en_pantalla(), 20.0),
+	_ok(await _hasta(func(): return Game.en_pelea.hay_pelea_en_pantalla(), 20.0),
 		"un enemigo me embiste y se abre la pelea SIN que yo ataque")
-	if not Game.hay_pelea_en_pantalla():
+	if not Game.en_pelea.hay_pelea_en_pantalla():
 		# (28/10) Paso 1 vez de 10 con carga y no se sabe si es el juego: quien era y donde.
 		print("[dev] NO ME EMBISTE: %s (net_id %s) en %s, yo en %s (a %.0f px), pelea_de %s" % [
 			presa.get("nombre") if presa.get("nombre") != null else presa.name, str(presa.get_meta("net_id", -1)),

@@ -25,7 +25,7 @@ func _ready() -> void:
 	await _esperar(3.0)
 	await _abrir_pelea_con_un_enemigo()
 	var mia: Node = Net.peleas._pantalla_combate()
-	if not _ok_y(Game.hay_pelea_en_pantalla() and is_instance_valid(mia) and Net.peleas.espejando(), "se abre la pelea en espejo"):
+	if not _ok_y(Game.en_pelea.hay_pelea_en_pantalla() and is_instance_valid(mia) and Net.peleas.espejando(), "se abre la pelea en espejo"):
 		await _fin_solo()
 		return
 	var t := 0.0
@@ -51,7 +51,7 @@ func _ready() -> void:
 	Net.peleas._anfitrion_perdido()
 	Net.desconectar()
 	get_tree().change_scene_to_node(Node.new())
-	_ok(await _hasta(func(): return not Game.hay_pelea_en_pantalla(), 5.0), "se cierra mi espejo")
+	_ok(await _hasta(func(): return not Game.en_pelea.hay_pelea_en_pantalla(), 5.0), "se cierra mi espejo")
 	t = 0.0
 	while OS.is_process_running(_pid_sala) and t < 30.0:
 		await _esperar(0.5)
@@ -74,10 +74,10 @@ func _ready() -> void:
 	Net.partida.donde_volver = {}
 	_ok(String(donde.get("lugar", "")) == "piso:1" and donde.get("pos") is Vector2,
 		"la sala me devuelve a donde estaba (%s)" % str(donde))
-	Game.pos_cargada = donde.get("pos", Vector2.INF)
+	Game.partidas.pos_cargada = donde.get("pos", Vector2.INF)
 	Net.pisos.solicitar_volver(1)
 	_ok(await _hasta(func(): return Net._mi_lugar == "piso:1", 40.0), "vuelvo al piso 1")
-	_ok(await _hasta(func(): return Game.hay_pelea_en_pantalla() and Net.peleas.espejando(), 20.0),
+	_ok(await _hasta(func(): return Game.en_pelea.hay_pelea_en_pantalla() and Net.peleas.espejando(), 20.0),
 		"se me abre sola la pelea que deje a medias")
 	_ok(_lineas_sala("[pelea] la sala rehace la pelea guardada en piso:1") > 0, "la rehace la sala")
 	_ok(_lineas_sala("ha vuelto (peer") > 0, "y me devuelve a mis personajes")

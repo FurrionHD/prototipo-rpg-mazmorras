@@ -855,7 +855,7 @@ func _elegir_ranura_a_importar(creador: Node, al_elegir: Callable) -> void:
 
 # Empaqueta la ranura elegida y la manda. El anfitrion la valida y la guarda en el mundo.
 func _mudar_personaje(slot: int, capa: Control, creador: Node) -> void:
-	var jd: JugadorData = Game.jugador_data_desde_ranura(slot)
+	var jd: JugadorData = Game.partidas.jugador_data_desde_ranura(slot)
 	if jd == null:
 		# La lista se queda abierta a proposito: asi se puede probar con otra.
 		_decir("No se puede leer esa partida: no se ha importado nada.", false)

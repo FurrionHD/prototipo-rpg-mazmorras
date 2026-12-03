@@ -52,7 +52,7 @@ func _process(delta: float) -> void:
 	# CON EL COMBATE TACTICO (03/10, lo pidio el jefe) LAS LINEAS SOBRAN: a la pelea entra todo lo que
 	# quede dentro de su arena (combat_tactico._recoger_de_la_arena), no lo atado, asi que la promesa
 	# ya no se cumple. Se apagan, y tambien asi dejan de quedarse pintadas en su sitio durante la pelea.
-	if Game._tactico_aqui():
+	if Game.arena_mapa._tactico_aqui():
 		if visible:
 			visible = false
 		return

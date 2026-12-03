@@ -24,7 +24,7 @@ func _ready() -> void:
 	cam.make_current()
 
 	var ruta: String = ""
-	for r in Game.rutas_enemigos():
+	for r in Game.plantillas_item.rutas_enemigos():
 		if String(r).get_file().begins_with("slime"):
 			ruta = r
 			break

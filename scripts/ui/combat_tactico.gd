@@ -120,7 +120,7 @@ var _radio: float = 0.0
 var _andando: bool = false
 
 # A QUIEN SIGUE LA CAMARA: el cuerpo del ultimo que ha tenido el turno (tuyo, de un compañero o de un
-# enemigo). Se queda en el mientras se resuelve la accion. Ver Game.camara_tactica_sigue.
+# enemigo). Se queda en el mientras se resuelve la accion. Ver Game.arena_mapa.camara_tactica_sigue.
 var _foco: Node2D = null
 
 # EL ACERCAMIENTO del enemigo.
@@ -228,11 +228,11 @@ func pintar_escudos_agua(soltar: bool = false) -> void:
 
 
 # El combatiente de uno de MIS personajes, para sus barras de arriba. En quien lleva la pelea sale de
-# Game; en el ESPEJO, del roster: la fila que es mia y lleva su mismo cuerpo (Game.indice_de_cuerpo).
+# Game; en el ESPEJO, del roster: la fila que es mia y lleva su mismo cuerpo (Game.arena_mapa.indice_de_cuerpo).
 func combatiente_de_mi_pj(pj: PersonajeData) -> Combatant:
 	if not _pantalla._espejo:
-		return Game.combatant_de_pj(pj)
-	var k: int = Game.indice_de_cuerpo(pj)
+		return Game.estados_mapa.combatant_de_pj(pj)
+	var k: int = Game.arena_mapa.indice_de_cuerpo(pj)
 	var filas: Array = roster_red.get("aliados", [])
 	for i in mini(filas.size(), _pantalla._aliados.size()):
 		var d: Dictionary = filas[i]
@@ -319,7 +319,7 @@ func _preparar_altas() -> void:
 # enemigo de fuera se mete en la pelea", que estaba escrita en la arena y nunca se enchufo.
 #
 # Lo mira SOLO quien lleva la pelea, cada RECOGER_CADA segundos, y entra por los caminos de siempre:
-#   - un cuerpo DE VERDAD (solitario, o soy el dueño del piso): Game.unir_enemigo_al_combate, igual
+#   - un cuerpo DE VERDAD (solitario, o soy el dueño del piso): Game.en_pelea.unir_enemigo_al_combate, igual
 #     que cuando un enemigo te alcanza andando (enemy._start_combat);
 #   - un ESPEJO (el dueño es otro): se le pide a su dueño con Net.peleas.solicitar_pelea, la misma
 #     peticion que al atacarle; como ya estoy peleando, al llegar se une a esta (_llega_pelea). No se
@@ -346,7 +346,7 @@ func _recoger_de_la_arena(delta: float) -> void:
 		arena.enemigo_entra.connect(_entra_por_el_borde)
 	var de_fuera: Array = []
 	for n in PisoVivo.nodos_de(_pantalla, &"enemy"):
-		if is_instance_valid(n) and n is Node2D and not Game.esta_en_combate(n) \
+		if is_instance_valid(n) and n is Node2D and not Game.en_pelea.esta_en_combate(n) \
 				and not (n.has_method("esta_muerto") and n.esta_muerto()) \
 				and not arena.contiene((n as Node2D).global_position):
 			de_fuera.append(n)
@@ -355,7 +355,7 @@ func _recoger_de_la_arena(delta: float) -> void:
 	for n in PisoVivo.nodos_de(_pantalla, &"enemy"):
 		if not is_instance_valid(n) or not (n is Node2D) or not arena.contiene((n as Node2D).global_position):
 			continue
-		if Game.esta_en_combate(n) or (n.has_method("esta_muerto") and n.esta_muerto()):
+		if Game.en_pelea.esta_en_combate(n) or (n.has_method("esta_muerto") and n.esta_muerto()):
 			continue
 		if n.has_meta("es_espejo"):
 			if not Net.activo or not n.has_meta("net_id") or Net.peleas.pelea_de_enemigo(n) != 0:
@@ -377,7 +377,7 @@ func _recoger_de_la_arena(delta: float) -> void:
 			n.call("_cancelar_aviso")
 		# (11/10) Los de un brote que caen dentro, pegados entre ellos: se separan un poco antes de entrar.
 		(n as Node2D).global_position = _sitio_sin_pisar(n, (n as Node2D).global_position)
-		if Game.unir_enemigo_al_combate(n, -1, _pantalla.pelea):
+		if Game.en_pelea.unir_enemigo_al_combate(n, -1, _pantalla.pelea):
 			print("[arena] %s estaba dentro de la arena: entra a la pelea" % n.name)
 		else:
 			n.set("_combat_triggered", false)
@@ -386,7 +386,7 @@ func _recoger_de_la_arena(delta: float) -> void:
 # Uno de fuera ha tocado el borde (ver _recoger_de_la_arena): se le pone DENTRO, en su punto de entrada, y entra en la
 # pelea. Un espejo se le pide a su dueño, como al recoger (al llegar, la pelea lo coloca con lo que mande su dueño).
 func _entra_por_el_borde(cuerpo: Node2D, punto: Vector2) -> void:
-	if _pantalla._espejo or not is_instance_valid(cuerpo) or Game.esta_en_combate(cuerpo):
+	if _pantalla._espejo or not is_instance_valid(cuerpo) or Game.en_pelea.esta_en_combate(cuerpo):
 		return
 	if _pantalla._state == _pantalla.State.FINISHED:
 		return
@@ -402,7 +402,7 @@ func _entra_por_el_borde(cuerpo: Node2D, punto: Vector2) -> void:
 	cuerpo.set("velocity", Vector2.ZERO)
 	if cuerpo.has_method("_cancelar_aviso"):
 		cuerpo.call("_cancelar_aviso")
-	if Game.unir_enemigo_al_combate(cuerpo, -1, _pantalla.pelea):
+	if Game.en_pelea.unir_enemigo_al_combate(cuerpo, -1, _pantalla.pelea):
 		print("[arena] %s llega al borde: entra a la pelea por %s" % [cuerpo.name, punto.round()])
 	else:
 		cuerpo.global_position = antes
@@ -775,21 +775,21 @@ func cuerpo_de(c: Combatant) -> Node2D:
 	if i >= 0 and _prestados.has(c):
 		return cuerpo_de(_prestados[c])
 	if i >= 0:
-		# El orden es el mismo por construccion: Game._abrir_pelea crea un Combatant por nodo, en el
+		# El orden es el mismo por construccion: Game.en_pelea._abrir_pelea crea un Combatant por nodo, en el
 		# orden de _active_enemies. Los invocados no tienen nodo y se quedan en null.
 		var nodos: Array = _pantalla.pelea.enemigos
 		var n = nodos[i] if i < nodos.size() else null
 		return n as Node2D if n != null and is_instance_valid(n) else null
 	if not _pantalla._aliados.has(c):
 		return null
-	var pj: PersonajeData = Game.pj_de_combatant(c)
+	var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 	if pj == null:
 		return null
 	var dueno: int = int(_pantalla._dueno_aliado.get(c, 0))
 	if dueno == 0:
-		return Game.cuerpo_de(pj)
+		return Game.estados_mapa.cuerpo_de(pj)
 	# El DOBLE de otro humano: su cuerpo es el que me pinta la red, el personaje k de ese jugador.
-	return Game.cuerpo_de_red(dueno, int(pj.get_meta("cuerpo_red", -1)))
+	return Game.arena_mapa.cuerpo_de_red(dueno, int(pj.get_meta("cuerpo_red", -1)))
 
 
 func _cuerpo_en_espejo(c: Combatant) -> Node2D:
@@ -799,7 +799,7 @@ func _cuerpo_en_espejo(c: Combatant) -> Node2D:
 		# (09/11) TU PERSONAJE FLORECIDO: su fila trae la direccion de un personaje (el muñeco prestado), no un bicho.
 		if i < filas.size() and (filas[i] as Dictionary).has("peer"):
 			var dp: Dictionary = filas[i]
-			return Game.cuerpo_de_red(int(dp.get("peer", 0)), int(dp.get("cuerpo", -1)))
+			return Game.arena_mapa.cuerpo_de_red(int(dp.get("peer", 0)), int(dp.get("cuerpo", -1)))
 		return _nodo_de_bicho(int((filas[i] as Dictionary).get("nid", 0))) if i < filas.size() else null
 	i = _pantalla._aliados.find(c)
 	if i >= 0:
@@ -807,7 +807,7 @@ func _cuerpo_en_espejo(c: Combatant) -> Node2D:
 		if i >= filas.size():
 			return null
 		var d: Dictionary = filas[i]
-		return Game.cuerpo_de_red(int(d.get("peer", 0)), int(d.get("cuerpo", -1)))
+		return Game.arena_mapa.cuerpo_de_red(int(d.get("peer", 0)), int(d.get("cuerpo", -1)))
 	return null
 
 
@@ -831,10 +831,10 @@ func direccion_red(c: Combatant) -> Dictionary:
 	if i >= 0:
 		var cuerpo: Node2D = cuerpo_de(c)
 		return {"nid": int(cuerpo.get_meta("net_id", 0)) if cuerpo != null else 0}
-	var pj: PersonajeData = Game.pj_de_combatant(c)
+	var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 	var dueno: int = int(_pantalla._dueno_aliado.get(c, 0))
 	if dueno == 0:
-		return {"peer": _mi_id(), "cuerpo": Game.indice_de_cuerpo(pj)}
+		return {"peer": _mi_id(), "cuerpo": Game.arena_mapa.indice_de_cuerpo(pj)}
 	return {"peer": dueno, "cuerpo": int(pj.get_meta("cuerpo_red", -1)) if pj != null else -1}
 
 
@@ -879,7 +879,7 @@ func radio_de(c: Combatant) -> float:
 	if c.pegado() and _pantalla._enemies.has(c):
 		return 0.0
 	var r: float = StatsMath.radio_movimiento(float(c.abilities.agilidad),
-		Game.agilidad_esperada_piso(), c.overload_factor)
+		Game.excelia.agilidad_esperada_piso(), c.overload_factor)
 	# CONGELADO (07/10, el slime de escarcha): la mitad del camino.
 	if c.congelado():
 		r *= StatusEffects.CONGELACION_MOV
@@ -1157,7 +1157,7 @@ func _vigilar_cuerpo_de_golpe(c: Combatant) -> void:
 	var filas: Array = roster_red.get("aliados", [])
 	print("[golpe-red] el golpe a %s se pinta en el cuerpo de '%s' (aliado %d, fila %s, espejo %s, dueno %s, cuerpo_red %s)" % [
 		c.nombre, (etq as Label).text, i, str(filas[i]) if i >= 0 and i < filas.size() else "-", str(_pantalla._espejo),
-		str(_pantalla._dueno_aliado.get(c, 0)), str(Game.pj_de_combatant(c).get_meta("cuerpo_red", -1)) 			if Game.pj_de_combatant(c) != null else "-"])
+		str(_pantalla._dueno_aliado.get(c, 0)), str(Game.estados_mapa.pj_de_combatant(c).get_meta("cuerpo_red", -1)) 			if Game.estados_mapa.pj_de_combatant(c) != null else "-"])
 
 
 # QUIEN ESTA BAJO UN PUNTO DE LA PANTALLA, para el mantener pulsado que abre la ficha de detalle: su
@@ -1377,11 +1377,11 @@ var _tras_cam: Callable = Callable()
 var _t_cam: float = 0.0
 
 func _tras_camara(e: Combatant, cuerpo: Node2D, f: Callable) -> void:
-	if cuerpo == null or not is_instance_valid(cuerpo) or Game.CAMARA_FIJA_EN_PELEA:
+	if cuerpo == null or not is_instance_valid(cuerpo) or Game.arena_mapa.CAMARA_FIJA_EN_PELEA:
 		f.call()
 		return
 	_foco = cuerpo
-	if Game.camara_tactica_cerca(cuerpo.global_position):
+	if Game.arena_mapa.camara_tactica_cerca(cuerpo.global_position):
 		f.call()
 		return
 	_quien = e
@@ -1423,7 +1423,7 @@ func _tick_enfocando(delta: float) -> void:
 		if _t_cam < _ver_hasta:
 			return
 		_ver_hasta = 0.0
-	if is_instance_valid(_foco) and not Game.camara_tactica_cerca(_foco.global_position)			 and _t_cam < ESPERA_CAMARA_MAX:
+	if is_instance_valid(_foco) and not Game.arena_mapa.camara_tactica_cerca(_foco.global_position)			 and _t_cam < ESPERA_CAMARA_MAX:
 		return
 	var f: Callable = _tras_cam
 	_tras_cam = Callable()
@@ -1535,7 +1535,7 @@ func radio_del_turno() -> float:
 # (un enemigo acercandose) y la pantalla no debe hacer nada mas este fotograma.
 func tick(delta: float) -> bool:
 	if is_instance_valid(_foco):
-		Game.camara_tactica_sigue(_foco.global_position)
+		Game.arena_mapa.camara_tactica_sigue(_foco.global_position)
 	# LA OSCURIDAD SIGUE A LA PELEA aunque el arbol este en pausa (jugando solo): con la niebla congelada, la luz y lo
 	# que se ve se quedaban como al empezar, y el compañero que andaba en su turno se metia en lo negro.
 	var niebla: Node = PisoVivo.primero_de(_pantalla, &"niebla")
@@ -2703,7 +2703,7 @@ func _mostrar_volver() -> void:
 	_boton_volver.focus_mode = Control.FOCUS_NONE
 	_boton_volver.pressed.connect(_cancelar_apunte)
 	_pantalla.add_child(_boton_volver)
-	var util: Rect2 = Game._rect_util_tactico()
+	var util: Rect2 = Game.arena_mapa._rect_util_tactico()
 	_boton_volver.position = Vector2(util.get_center().x - 60.0, util.end.y - 56.0)
 	_boton_volver.custom_minimum_size = Vector2(120, 44)
 	_letrero = Label.new()
@@ -4234,11 +4234,11 @@ func _reventar_burbuja(clave: String, a: Combatant = null) -> void:
 			var r_m: Dictionary = StatsMath.resolve_magico_enemigo(dueno, c, false, def_m)
 			# Pararla defendiendo entrena la Voluntad (17/11), como en las habilidades magicas.
 			if def_m and bool(_pantalla._defendiendo.get(c, false)):
-				Game.ganar_voluntad_bloqueo_magico(_pantalla._reto(dueno, Game.pj_de_combatant(c)), c, 1.0,
-					Game.pj_de_combatant(c))
+				Game.excelia.ganar_voluntad_bloqueo_magico(_pantalla._reto(dueno, Game.estados_mapa.pj_de_combatant(c)), c, 1.0,
+					Game.estados_mapa.pj_de_combatant(c))
 			dano = float(r_m["damage"]) * ab.burbuja_dano
-			Game.ganar_voluntad_golpe_magico(_pantalla._reto(dueno, Game.pj_de_combatant(c)),
-				float(r_m["dmg_sin_mitigar"]) * ab.burbuja_dano, float(c.max_hp), Game.pj_de_combatant(c))
+			Game.excelia.ganar_voluntad_golpe_magico(_pantalla._reto(dueno, Game.estados_mapa.pj_de_combatant(c)),
+				float(r_m["dmg_sin_mitigar"]) * ab.burbuja_dano, float(c.max_hp), Game.estados_mapa.pj_de_combatant(c))
 		c.take_damage(dano)
 		var puestos: Array = _pantalla.enemigos._enemy_tirar_efectos(dueno, ab, c, 1.0, "objetivo")
 		nombres.append("%s (%d%s)" % [c.nombre, roundi(dano), (": " + ", ".join(puestos)) if not puestos.is_empty() else ""])
@@ -8035,7 +8035,7 @@ func _dibujo_mapa(ev: Dictionary, vuelo: float) -> void:
 			hacia_b = (pies_de(mas_cerca_b) - pies_de(v)) if mas_cerca_b != null else Vector2.RIGHT
 		var esc_b: float = 1.0
 		if m_b == BastonAire.Modo.FOCO:
-			var pj_b: PersonajeData = Game.pj_de_combatant(v)
+			var pj_b: PersonajeData = Game.estados_mapa.pj_de_combatant(v)
 			if pj_b != null and not (pj_b.equipped_main is WeaponData and int(pj_b.equipped_main.tipo) == WeaponData.Tipo.BASTON):
 				esc_b = 0.7
 		BastonAire.golpe(arena, m_b, desde_b, caja_b, bool(ev.get("evadido", false)), bool(ev.get("crit", false)),
@@ -9183,7 +9183,7 @@ func lanzar_cria(cria: Combatant, data: EnemyData, origen: Vector2, hasta: Vecto
 		_pantalla.espejo._apuntar_desliz_red(cria, hasta, Desliz.CRIA, 2, T_SALTO_GRIETA, ALTO_GRIETA)
 	else:
 		_pantalla.espejo._apuntar_desliz_red(cria, hasta, Desliz.CRIA, 1 if con_gota else 0, T_VUELO_CRIA, ALTO_VUELO_CRIA)
-	Game.dar_cuerpo_a_cria(slot, data, origen, 0.2, _pantalla.pelea, mutacion)
+	Game.en_pelea.dar_cuerpo_a_cria(slot, data, origen, 0.2, _pantalla.pelea, mutacion)
 
 
 # LA GRIETA DE LA LLAMADA (31/10, los mutantes del rey rata): junto al rey, hacia los tuyos, a GRIETA_LEJOS px de su
@@ -9655,7 +9655,7 @@ func morir_en_mapa(c: Combatant) -> void:
 	t.tween_interval(maxf(natural, 0.0) + 0.3)
 	t.tween_property(cuerpo, "modulate:a", 0.0, T_DESVANECE_MUERTO)
 	cuerpo.set_meta("muerto_en_pelea", t)
-	# EN QUE PELEA ha caido (26/10): en la sala hay varias, y Game.quitar_muerto_o_aplazar tiene que mirar ESTA.
+	# EN QUE PELEA ha caido (26/10): en la sala hay varias, y Game.en_pelea.quitar_muerto_o_aplazar tiene que mirar ESTA.
 	cuerpo.set_meta("muerto_en_pelea_pe", _pantalla.pelea)
 
 

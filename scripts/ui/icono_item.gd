@@ -306,7 +306,7 @@ static func escalon(item: Resource) -> int:
 			_: return 0
 	if item is WeaponData or item is ShieldData or item is WandData or item is ArmorData \
 			or item is BackpackData or item is ToolData:
-		return int(Game.meta_de(item)["rareza"])
+		return int(Game.desgaste.meta_de(item)["rareza"])
 	return 0
 
 
@@ -464,7 +464,7 @@ static func tier_de(item: Resource) -> int:
 		return int((item as ConsumableData).tier)
 	if item is WeaponData or item is ShieldData or item is WandData or item is ArmorData \
 			or item is BackpackData or item is ToolData:
-		return int(Game.meta_de(item)["tier"])
+		return int(Game.desgaste.meta_de(item)["tier"])
 	return 0
 
 

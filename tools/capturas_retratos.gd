@@ -17,7 +17,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(CARPETA)
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 	var fondo := ColorRect.new()
 	fondo.color = Color(0.12, 0.13, 0.16)
 	fondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

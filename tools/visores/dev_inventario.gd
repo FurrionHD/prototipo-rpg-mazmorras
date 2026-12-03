@@ -353,7 +353,7 @@ func _equipo() -> void:
 	# Un CUCHILLO puesto, para ver la marca de esquina y su ficha (la unica que no habla de golpes).
 	for t in Game.owned_tools:
 		if (t as ToolData).es_cuchillo():
-			Game.equipar_herramienta(t)
+			Game.utiles.equipar_herramienta(t)
 			break
 
 	# CARBON: dos calidades del mismo material, que es el caso que la cabecera vieja contaba mal

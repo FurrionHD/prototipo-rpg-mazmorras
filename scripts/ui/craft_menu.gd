@@ -93,7 +93,7 @@ func _al_elegir_otra() -> void:
 func _pintar() -> void:
 	# Las MEDIANAS solo salen cuando has conseguido algun material para hacerlas; la cocina enseña sus
 	# dos tiers desde el primer dia (verlo es la mitad de la gracia: te dice a que sabe seguir bajando).
-	var hay_t2: bool = es_cocina() or Game.medianas_desbloqueadas()
+	var hay_t2: bool = es_cocina() or Game.botica.medianas_desbloqueadas()
 	if tier >= 2 and not hay_t2:
 		tier = 1
 	for i in _tab_buttons.size():

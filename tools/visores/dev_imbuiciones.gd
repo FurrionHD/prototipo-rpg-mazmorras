@@ -186,14 +186,14 @@ func _probar_viaja_en_la_ficha() -> void:
 		p.imbue_estado, p.imbue_prob, p.imbue_intensidad, 0.0, false, p.imbue_spd_mult)
 	for i in 5:
 		c.consumir_imbue()
-	Game.guardar_imbue_en_ficha(c, pj)
+	Game.estados_mapa.guardar_imbue_en_ficha(c, pj)
 	_ok("la ficha se queda con los 20 usos que quedaban",
 		int(pj.imbue.get("usos", 0)) == 20)
 	_ok("y con la velocidad", is_equal_approx(float(pj.imbue.get("spd", 1.0)), 1.1))
 	# Y AL VOLVER A ENTRAR: lo que no se copie campo a campo se pierde sin dar error.
 	var c2: Combatant = _c()
 	var normal: float = c2.spd()
-	Game.restaurar_imbue_de_ficha(c2, pj)
+	Game.estados_mapa.restaurar_imbue_de_ficha(c2, pj)
 	_ok("al entrar al siguiente combate vuelve con sus 20 usos", c2.imbue_usos == 20)
 	_ok("y sigue yendo un 10% más rápido", is_equal_approx(c2.spd(), normal * 1.1))
 	_ok("y con la afinidad del rayo puesta", c2.elemento == Elementos.Elemento.RAYO)
@@ -202,7 +202,7 @@ func _probar_viaja_en_la_ficha() -> void:
 	# simplemente no volveria a jugar un turno.
 	pj.imbue.erase("spd")
 	var c3: Combatant = _c()
-	Game.restaurar_imbue_de_ficha(c3, pj)
+	Game.estados_mapa.restaurar_imbue_de_ficha(c3, pj)
 	_ok("y una ficha vieja sin ese dato entra a velocidad normal, no a cero",
 		is_equal_approx(c3.spd(), normal))
 

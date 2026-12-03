@@ -26,18 +26,18 @@ var muerto := false            # ya es cadaver (lo dice quien simula el piso)
 
 # --- Lo que lo hace PELEABLE y EXTRAIBLE (hito 5.3) -------------------------------------------
 # Con solo un ColorRect no se podia ni pulsar F encima: player._mas_cercano_en_grupo busca por
-# grupo, y Game.start_extraction aborta sin 'data'. Ahora el alta de red trae la RUTA del .tres y
+# grupo, y Game.recolectar.start_extraction aborta sin 'data'. Ahora el alta de red trae la RUTA del .tres y
 # la 't', que es TODO lo que hace falta para reconstruir sus stats (load() cachea, asi que sale la
 # misma instancia de EnemyData que en la maquina que lo simula).
 var data: EnemyData = null
 var current_t: float = 0.5
 var extracted: bool = false    # lo mira player._mas_cercano_en_grupo para no ofrecerlo dos veces
 var radio_extra: float = 0.0   # los elites son mas gordos: se descuenta al medir la distancia
-# Vida arrastrada y bandera de jefe: Game._abrir_pelea las lee con "in", asi que un espejo con
+# Vida arrastrada y bandera de jefe: Game.en_pelea._abrir_pelea las lee con "in", asi que un espejo con
 # estos campos se puede pasar TAL CUAL a _abrir_pelea como si fuera un enemigo real.
 var hp_restante: float = -1.0
 var es_boss: bool = false
-# MUTANTE (mini-jefe). Parte del contrato del grupo "enemy" igual que es_boss: Game._abrir_pelea lo
+# MUTANTE (mini-jefe). Parte del contrato del grupo "enemy" igual que es_boss: Game.en_pelea._abrir_pelea lo
 # lee con get() para montarle sus multiplicadores, asi que sin esto el invitado pelearia una rata
 # normal donde el anfitrion tiene un mutante con el triple de vida. Llega en el alta (Net.enemigos._datos_enemigo).
 var mutante: bool = false
@@ -499,19 +499,19 @@ func _pedir_pelea_ya() -> void:
 		Net.peleas.unirme_a_la_pelea_de(get_meta("net_id"))
 		return
 	Medidor.marca("pelea", "pedida")
-	Game.marcar_entrando_en_pelea()   # le he pegado: quieto hasta que se abra (o me digan que no)
+	Game.en_pelea.marcar_entrando_en_pelea()   # le he pegado: quieto hasta que se abra (o me digan que no)
 	Net.peleas.solicitar_pelea(get_meta("net_id"))
 
 
 # Se acabo el espadazo (la pelea ya esta pedida desde la pulsacion): el compañero que este cerca se queda quieto al
-# impacto (ver Game.impacto_ajeno) y se puede volver a pegar.
+# impacto (ver Game.arena_mapa.impacto_ajeno) y se puede volver a pegar.
 func _lanzar_peticion() -> void:
 	_peticion_t = -1.0
 	_pidiendo_pelea = false
 	if muerto or not has_meta("net_id"):
 		return
 	if not Net.peleas.espejando():
-		Game.avisar_impacto(global_position)
+		Game.arena_mapa.avisar_impacto(global_position)
 
 
 # Corre SIEMPRE, tambien antes del primer paquete de posicion (por eso esta arriba del todo de
@@ -546,7 +546,7 @@ func desvanecer() -> void:
 	t.tween_callback(queue_free)
 
 
-# Game._on_combat_finished llama a esto sobre los que CAYERON. Se pinta el cadaver aqui y se le
+# Game.en_pelea._on_combat_finished llama a esto sobre los que CAYERON. Se pinta el cadaver aqui y se le
 # dice al dueño, que es quien lo mata de verdad (y quien lo difunde a los demas).
 func morir() -> void:
 	_combat_triggered = false
@@ -619,7 +619,7 @@ func pintar_podrido() -> void:
 
 
 func marcar_cadaver() -> void:
-	Game.quitar_muerto_o_aplazar(self)   # a mitad de pelea sigue oculto (09/10)
+	Game.en_pelea.quitar_muerto_o_aplazar(self)   # a mitad de pelea sigue oculto (09/10)
 	if muerto:
 		return
 	muerto = true

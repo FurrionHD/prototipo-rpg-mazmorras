@@ -27,7 +27,7 @@ func _ready() -> void:
 	var mods: Array = []
 	for r in ESCUDOS:
 		var sh: ShieldData = load(r)
-		var m: Dictionary = Upgrades.shield_mods(sh, Game.tier_mult(1), 0, {})
+		var m: Dictionary = Upgrades.shield_mods(sh, Game.desgaste.tier_mult(1), 0, {})
 		mods.append(m)
 		print("\n%s" % sh.nombre)
 		print("  def al bloquear   %.2f" % float(m["def"]))

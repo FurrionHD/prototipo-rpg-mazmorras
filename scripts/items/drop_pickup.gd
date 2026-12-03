@@ -56,7 +56,7 @@ func _process(delta: float) -> void:
 func _mirar_arquero() -> void:
 	if not _es_municion():
 		return
-	var ve: bool = Game.lleva_arma_distancia(Game.lider())
+	var ve: bool = Game.consumo.lleva_arma_distancia(Game.lider())
 	visible = ve
 	if ve and not is_in_group("pickup"):
 		add_to_group("pickup")
@@ -102,8 +102,8 @@ func _crear_destellos() -> void:
 
 
 # El jugador lo recoge: devuelve el item y se elimina del suelo. Quien llama decide
-# en que parte de la bolsa lo mete (Game.embolsar: cristales / materiales / consumibles). Si es un monton, quien
-# llama lee antes 'cantidad' y se la pasa a Game.embolsar: entran todas de golpe.
+# en que parte de la bolsa lo mete (Game.al_suelo.embolsar: cristales / materiales / consumibles). Si es un monton, quien
+# llama lee antes 'cantidad' y se la pasa a Game.al_suelo.embolsar: entran todas de golpe.
 func recoger() -> Resource:
 	var i := item
 	queue_free()

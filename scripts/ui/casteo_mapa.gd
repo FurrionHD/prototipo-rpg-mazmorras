@@ -153,9 +153,9 @@ func _exit_tree() -> void:
 func _menu_hechizos() -> void:
 	_vaciar()
 	_apagar_circulo()   # volviendo atras desde las frases de una cura de area
-	# SIN huecos: el set de magias los guarda (ver Game._set_hechizos) y el sort_custom de abajo
+	# SIN huecos: el set de magias los guarda (ver Game.saber._set_hechizos) y el sort_custom de abajo
 	# pide el coste de cada uno -- un null aqui reventaba el panel de recitado.
-	var spells: Array = Game.hechizos_equipados(_pj)
+	var spells: Array = Game.saber.hechizos_equipados(_pj)
 	spells.sort_custom(func(a, b): return _coste(a) > _coste(b))
 	var grid := _rejilla()
 	for sp in spells:
@@ -164,7 +164,7 @@ func _menu_hechizos() -> void:
 		var b := Button.new()
 		var coste: float = _coste(sp)
 		b.text = "%s  (%s de maná)" % [sp.nombre, StatusEffects.num(coste)]
-		b.tooltip_text = sp.descripcion_mecanica(sp.dano_mostrado() * Game.poder_magico(_pj), Game.cura_magica_de(sp, _pj))
+		b.tooltip_text = sp.descripcion_mecanica(sp.dano_mostrado() * Game.ficha.poder_magico(_pj), Game.estados_mapa.cura_magica_de(sp, _pj))
 		if Game.player_mp(_pj) < coste:
 			b.disabled = true
 			b.tooltip_text = "⛔ Maná insuficiente\n\n%s" % b.tooltip_text
@@ -358,7 +358,7 @@ func _boton_de_otro(d: Dictionary) -> Button:
 # — es el mismo apaño que ya hace Game para pintarlo en la hoja de personaje.
 func _imbue_puesta(pj: PersonajeData) -> String:
 	var c := Combatant.new(pj.nombre, 1, Abilities.new(), 1.0, 0.0, 0.0, 0.0)
-	Game.restaurar_imbue_de_ficha(c, pj)
+	Game.estados_mapa.restaurar_imbue_de_ficha(c, pj)
 	return c.imbue_etiqueta() if c.tiene_imbue() else ""
 
 
@@ -414,7 +414,7 @@ func _responder(elegida: String, correcta: String) -> void:
 		return
 	_frase += 1
 	_circulo_magico(CirculoMagico.Fin.SIGUE)
-	Game.contar_frase_recitada(_pj)   # el mismo contador oculto que en combate (Encantamiento rapido)
+	Game.contadores.contar_frase_recitada(_pj)   # el mismo contador oculto que en combate (Encantamiento rapido)
 	if _frase < _spell.longitud():
 		_mostrar_frase()
 	else:
@@ -481,7 +481,7 @@ func _cancelar() -> void:
 #
 # Devuelve por donde ibas ({} si no habias empezado ninguno). Que te interrumpan NO tira el conjuro:
 # si lo que te ha cortado es una pelea, sigues cantandolo DENTRO por la frase que llevabas (ver
-# player.interrumpir_casteo -> Game.apuntar_canto_a_medias). Perder tres frases porque un bicho te
+# player.interrumpir_casteo -> Game.conjuros.apuntar_canto_a_medias). Perder tres frases porque un bicho te
 # alcanza en la ultima era el peor momento posible para castigar.
 func interrumpir() -> Dictionary:
 	if _cerrado:

@@ -13,7 +13,7 @@
 #  deshace. Asi lo que se guarda no depende nunca de la tabla.
 #
 #  Se lista con ResourceLoader.list_directory, que en el .exe tambien enumera el .pck con los nombres de antes de
-#  exportar (ver Game._rutas_de). Una ruta que no este en la tabla da 0 y un error: lo que viaja tiene que estar.
+#  exportar (ver Game.plantillas_item._rutas_de). Una ruta que no este en la tabla da 0 y un error: lo que viaja tiene que estar.
 # ============================================================
 class_name IdsRed
 extends RefCounted

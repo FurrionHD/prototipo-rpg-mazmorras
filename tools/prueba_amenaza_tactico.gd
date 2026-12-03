@@ -57,7 +57,7 @@ func _correr() -> void:
 			Vector2(-300 + 110 * i, 60 + 70 * (i % 2)), {})
 	await _esperar(25)
 	# Si algun enemigo ya ha llegado al grupo y la ha abierto el (pasa a veces: nacen a 60-120 px), tambien vale.
-	if not Game.combate_activo() and not (await sala.pelear(get_tree().get_nodes_in_group("enemy"), false) != null):
+	if not Game.en_pelea.combate_activo() and not (await sala.pelear(get_tree().get_nodes_in_group("enemy"), false) != null):
 		print("MAL: no se abre la pelea")
 		get_tree().quit(1)
 		return

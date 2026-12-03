@@ -66,7 +66,7 @@ func _process(delta: float) -> void:
 	# LA VIDA SUBE AL RITMO DE LA ESPIRAL. Si se abre una pelea a mitad, lo que faltaba entra de golpe
 	# ANTES de que el combate lea la ficha... o se perderia: la pelea escribe su vida al terminar.
 	if _pj != null and _por_curar > 0.0:
-		var parte: float = _por_curar if (_t >= DURACION or Game.combate_activo()) \
+		var parte: float = _por_curar if (_t >= DURACION or Game.en_pelea.combate_activo()) \
 			else _por_curar * (_t - antes) / maxf(DURACION - antes, 0.001)
 		_pj.current_hp = minf(Game.player_max_hp(_pj), Game.player_hp(_pj) + parte)
 		_por_curar -= parte

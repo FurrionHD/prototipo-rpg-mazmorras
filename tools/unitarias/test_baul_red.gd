@@ -8,7 +8,7 @@ func test_mensaje_del_baul_contado_con_la_partida_de_referencia() -> void:
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if not cierto(ref is SaveData, "esta la partida de referencia (tools/huellas/mundo_ref.tres)"):
 		return
-	Game.importar_partida(ref)
+	Game.partidas.importar_partida(ref)
 	var unidades: int = Game.baul.total()
 	var clases: int = Game.baul.clases()
 	cierto(unidades > 10000, "el baul de referencia es el grande (%d piezas)" % unidades)
@@ -32,7 +32,7 @@ func test_mensaje_del_baul_contado_con_la_partida_de_referencia() -> void:
 
 
 func test_delta_del_taller_sobre_el_baul_contado() -> void:
-	Game.nueva_partida("Prueba")
+	Game.partidas.nueva_partida("Prueba")
 	var acero: MaterialData = load("res://resources/materials/acero.tres")
 	Game.baul.anadir_de(acero, MaterialItem.Calidad.NORMAL, 10)
 	var foto: Dictionary = Net.hogar._conteo_almacen()

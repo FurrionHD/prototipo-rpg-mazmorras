@@ -35,8 +35,8 @@ func _ready() -> void:
 	Game.semilla_mundo = 12345
 	# Los jefes de los pisos 6 y 12, muertos: sin eso no hay bajada ni salida al pueblo en su piso.
 	for p in PISOS:
-		if Game.BOSSES.has(p):
-			Game.marcar_boss_derrotado(p)
+		if Game.reloj_jefes.BOSSES.has(p):
+			Game.reloj_jefes.marcar_boss_derrotado(p)
 	for piso in PISOS:
 		await _piso(piso)
 	get_tree().quit()

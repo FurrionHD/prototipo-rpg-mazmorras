@@ -49,7 +49,7 @@ func _ready() -> void:
 		"zonas_vistas": {0: true}}}
 	var d := SaveData.new()
 	d.recolectables = 0   # partida de antes de que la colocacion cambiara
-	Game._olvidar_marcas_de_otra_colocacion(d)
+	Game.partidas._olvidar_marcas_de_otra_colocacion(d)
 	_ok("con la colocacion nueva, fuera las marcas del mapa", _sin_marcas(Game.mapa_snapshot[3]))
 	_ok("y las del snapshot de trabajo tambien", _sin_marcas(Game.mapa_trabajo[3]))
 	_ok("pero la exploracion se queda entera", _sigue_entera(Game.mapa_snapshot[3]))
@@ -62,7 +62,7 @@ func _ready() -> void:
 	Game.mapa_snapshot = {3: _piso_de_pruebas()}
 	var d2 := SaveData.new()
 	d2.recolectables = SaveData.RECOLECTABLES_ACTUAL
-	Game._olvidar_marcas_de_otra_colocacion(d2)
+	Game.partidas._olvidar_marcas_de_otra_colocacion(d2)
 	_ok("con el sello al dia, la libreta se queda como estaba", not _sin_marcas(Game.mapa_snapshot[3]))
 
 	# 3) CERRAR LA MAZMORRA (epoca nueva): el material de cada sitio se rebaraja, asi que el color y
@@ -70,7 +70,7 @@ func _ready() -> void:
 	Game.mapa_snapshot = {3: _piso_de_pruebas()}
 	Game.mapa_trabajo = {}
 	var epoca_antes: int = Game.epoca_actual()
-	Game.olvidar_mazmorra()
+	Game.mapa_visto.olvidar_mazmorra()
 	_ok("cerrar la mazmorra rebaraja la epoca", Game.epoca_actual() != epoca_antes)
 	_ok("y con ella se van las marcas del plano", _sin_marcas(Game.mapa_snapshot[3]))
 	_ok("sin llevarse lo explorado", _sigue_entera(Game.mapa_snapshot[3]))

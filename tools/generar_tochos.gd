@@ -274,7 +274,7 @@ func _ready() -> void:
 # tienes (en negro, como el libro del Pescador con los peces que te faltan).
 #
 # Hace falta una lista escrita y no un escaneo de la carpeta porque DirAccess sobre res:// no es de
-# fiar en el .exe — es exactamente el motivo por el que existe Game._MANIFIESTO_PLANTILLAS. Y se
+# fiar en el .exe — es exactamente el motivo por el que existe Game.plantillas_item._MANIFIESTO_PLANTILLAS. Y se
 # GENERA en vez de mantenerse a mano justamente para que no se quede corta: una lista a mano se
 # olvida el dia que añades un tocho, y entonces la coleccion dice "29 de 29" para siempre.
 func _escribir_manifiesto() -> bool:
@@ -296,7 +296,7 @@ func _escribir_manifiesto() -> bool:
 	txt += "#\n"
 	txt += "#  La lista de TODOS los libros que existen, para que la Biblioteca pueda enseñar los que\n"
 	txt += "#  te faltan y no solo los que tienes. Va escrita y no escaneada porque DirAccess sobre\n"
-	txt += "#  res:// no es de fiar en el .exe (mismo motivo que Game._MANIFIESTO_PLANTILLAS).\n"
+	txt += "#  res:// no es de fiar en el .exe (mismo motivo que Game.plantillas_item._MANIFIESTO_PLANTILLAS).\n"
 	txt += "#\n"
 	txt += "#  Para cambiarla: toca la tabla de tools/generar_tochos.gd y vuelve a pasar\n"
 	txt += "#  herramientas/generar_tochos.bat.\n"

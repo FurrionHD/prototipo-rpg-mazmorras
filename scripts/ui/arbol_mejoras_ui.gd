@@ -419,7 +419,7 @@ func _nodos_basico(pj: PersonajeData, arma: Resource) -> Dictionary:
 	if tipo < 0:
 		return {}
 	var escudo: bool = BasicoArbol.es_escudo(tipo)   # sin pisos 4 y 8: cada nivel es su nodo
-	var d: Dictionary = Game.basico_de(tipo, pj)
+	var d: Dictionary = Game.saber.basico_de(tipo, pj)
 	var pasos: int = int(d.get("pasos", 0))
 	var elec: Array = d.get("elec", [])
 	var nodos: Array = []
@@ -586,7 +586,7 @@ func _pintar_ficha_basico(content: VBoxContainer, pj: PersonajeData, arma: Resou
 		MenuScaffold.nota(content, "Los puños no tienen árbol.")
 		return
 	var tipo: int = int(arma.tipo)
-	var d: Dictionary = Game.basico_de(tipo, pj)
+	var d: Dictionary = Game.saber.basico_de(tipo, pj)
 	var pasos: int = int(d.get("pasos", 0))
 	var elec: Array = d.get("elec", [])
 	MenuScaffold.nota(content, "Con %s. Lo que mejoras aquí vale para el básico de cualquier %s." % [String(arma.nombre),
@@ -628,7 +628,7 @@ func _pintar_ficha_basico(content: VBoxContainer, pj: PersonajeData, arma: Resou
 		_req(content, "%d monedas" % BasicoArbol.oro_paso(k), Game.money >= BasicoArbol.oro_paso(k))
 		var ml: String = BasicoArbol.motivo_no_paso(pasos, int(pj.level), int(pj.piso_hondo), Game.money) if k == pasos else "falta lo anterior"
 		MenuScaffold.boton(content, "Mejorar (%d monedas)" % BasicoArbol.oro_paso(k), func() -> void:
-			var r: String = Game.comprar_paso_basico(tipo, pj)
+			var r: String = Game.saber.comprar_paso_basico(tipo, pj)
 			_menu._aviso = "Básico mejorado." if r == "" else ("No se puede: " + r)
 			_menu._aviso_ok = (r == "")
 			_menu._rebuild(), ml == "")
@@ -662,7 +662,7 @@ func _pintar_ficha_basico(content: VBoxContainer, pj: PersonajeData, arma: Resou
 	MenuScaffold.nota(content, "Trae también el paso del piso %d: más daño y energía." % BasicoArbol.piso_de_paso(paso_12))
 	var m: String = BasicoArbol.motivo_no_nodo(tipo, d, col, id, int(pj.level), int(pj.piso_hondo), Game.money)
 	MenuScaffold.boton(content, "Mejorar (%d monedas)" % BasicoArbol.oro_paso(paso_12), func() -> void:
-		var r: String = Game.comprar_nodo_basico(tipo, col, id, pj)
+		var r: String = Game.saber.comprar_nodo_basico(tipo, col, id, pj)
 		_menu._aviso = ("%s conseguida." % String(fd.get("nombre", id))) if r == "" else ("No se puede: " + r)
 		_menu._aviso_ok = (r == "")
 		_menu._rebuild(), m == "")
@@ -673,7 +673,7 @@ func _pintar_ficha_basico(content: VBoxContainer, pj: PersonajeData, arma: Resou
 func _pintar_ficha_escudo(content: VBoxContainer, pj: PersonajeData, sh: ShieldData) -> void:
 	var tipo: int = _tipo_basico(sh)
 	MenuScaffold.titulo(content, "Defender", 18)
-	var d: Dictionary = Game.basico_de(tipo, pj)
+	var d: Dictionary = Game.saber.basico_de(tipo, pj)
 	var elec: Array = d.get("elec", [])
 	MenuScaffold.nota(content, "Con %s. Lo que mejoras aquí vale al defender con cualquier %s." % [String(sh.nombre),
 		String(sh.nombre).to_lower()])
@@ -716,7 +716,7 @@ func _pintar_ficha_escudo(content: VBoxContainer, pj: PersonajeData, sh: ShieldD
 	_req(content, "%d monedas" % BasicoArbol.oro_paso(paso_12), Game.money >= BasicoArbol.oro_paso(paso_12))
 	var m: String = BasicoArbol.motivo_no_nodo(tipo, d, col, id, int(pj.level), int(pj.piso_hondo), Game.money)
 	MenuScaffold.boton(content, "Mejorar (%d monedas)" % BasicoArbol.oro_paso(paso_12), func() -> void:
-		var r: String = Game.comprar_nodo_basico(tipo, col, id, pj)
+		var r: String = Game.saber.comprar_nodo_basico(tipo, col, id, pj)
 		_menu._aviso = ("%s conseguida." % String(fd.get("nombre", id))) if r == "" else ("No se puede: " + r)
 		_menu._aviso_ok = (r == "")
 		_menu._rebuild(), m == "")
@@ -742,7 +742,7 @@ func _pintar_ficha(content: VBoxContainer, pj: PersonajeData, base: Resource, sa
 	sin.button_pressed = bool((pj.sin_mejoras as Dictionary).get(ruta, false))
 	sin.add_theme_font_size_override("font_size", 13)
 	sin.toggled.connect(func(on: bool) -> void:
-		Game.poner_sin_mejoras(base, on, pj)
+		Game.saber.poner_sin_mejoras(base, on, pj)
 		_menu._rebuild())
 	content.add_child(sin)
 	_pintar_dominio(content, pj, base)
@@ -804,7 +804,7 @@ func _pintar_ficha(content: VBoxContainer, pj: PersonajeData, base: Resource, sa
 		return
 	var motivo: String = Mejoras.motivo_no(pj, base, StringName(n.id), int(pj.level), Game.money)
 	MenuScaffold.boton(content, "Mejorar (%d monedas)" % int(n.oro), func() -> void:
-		var r: String = Game.coger_nodo(base, StringName(n.id), pj)
+		var r: String = Game.saber.coger_nodo(base, StringName(n.id), pj)
 		_menu._aviso = ("Mejora conseguida: %s" % n.nombre) if r == "" else ("No se puede: " + r)
 		_menu._aviso_ok = (r == "")
 		_menu._rebuild(), motivo == "")

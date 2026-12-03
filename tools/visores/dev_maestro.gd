@@ -82,9 +82,9 @@ func _ready() -> void:
 		var pago: int = antes_dinero - Game.money
 		if pago != cual.precio:
 			printerr("[maestro] MAL: %s cuesta %d y se han cobrado %d." % [cual.nombre, cual.precio, pago])
-		elif not Game.habilidad_desbloqueada(cual, pj):
+		elif not Game.saber.habilidad_desbloqueada(cual, pj):
 			printerr("[maestro] MAL: se ha cobrado y no la sabe.")
-		elif not Game.habilidades_con_huecos(pj).has(cual):
+		elif not Game.saber.habilidades_con_huecos(pj).has(cual):
 			printerr("[maestro] MAL: lleva el arma y le quedaban huecos, pero %s no se ha puesto sola."
 				% cual.nombre)
 		else:
@@ -140,7 +140,7 @@ func _ready() -> void:
 	var antes_gacha: int = Game.money
 	men._meditar_x10()
 	# EL NETO NO ES EL PRECIO, y comprobarlo asi era una trampa que acabo saltando: los libros
-	# REPETIDOS se venden solos al entrar en la bolsa (ver Game.add_consumable, del 65% que vuelve al
+	# REPETIDOS se venden solos al entrar en la bolsa (ver Game.consumo.add_consumable, del 65% que vuelve al
 	# gacha), asi que una x10 con repetidos devuelve unas monedas y el neto sale por debajo del precio.
 	# Lo que se puede afirmar es que se ha cobrado el precio Y ALGO SE HA DEVUELTO, nunca lo contrario.
 	var neto: int = antes_gacha - Game.money
@@ -370,7 +370,7 @@ func _ready() -> void:
 # ¿ABRE POR EL ARMA QUE LLEVA EN LA MANO? Con el lider, que va con espada larga.
 func _comprobar_arma_inicial(men: Node) -> void:
 	var pj: PersonajeData = men._pj()
-	var esperada: String = Game.ruta_base_de(pj.equipped_main) if pj.equipped_main != null else ""
+	var esperada: String = Game.plantillas_item.ruta_base_de(pj.equipped_main) if pj.equipped_main != null else ""
 	var abierta: String = String(men._arma().resource_path)
 	if esperada == "" or esperada == abierta:
 		print("[maestro] OK: abre por %s, que es lo que lleva %s en la mano." % [
@@ -387,7 +387,7 @@ func _comprobar_marca(men: Node) -> void:
 	var pj: PersonajeData = men._pj()
 	var esperadas: Array = []
 	for it in [pj.equipped_main, pj.equipped_off]:
-		var r: String = Game.ruta_base_de(it) if it != null else ""
+		var r: String = Game.plantillas_item.ruta_base_de(it) if it != null else ""
 		if r != "":
 			esperadas.append(r)
 	var salen: Array = []
@@ -419,7 +419,7 @@ func _idx_de(men: Node, trozo: String) -> int:
 func _primera_por_aprender(men: Node) -> AbilityData:
 	var pj: PersonajeData = men._pj()
 	for ab in men._tecnicas():
-		if not Game.habilidad_desbloqueada(ab, pj) and Game.puede_pagar(ab.precio):
+		if not Game.saber.habilidad_desbloqueada(ab, pj) and Game.tienda.puede_pagar(ab.precio):
 			return ab
 	return null
 

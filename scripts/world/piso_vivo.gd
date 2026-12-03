@@ -45,7 +45,7 @@ var soy_dueno: bool:
 		return dueno_fijo == 1
 
 # EL NUMERO PARA LA RED (el de su lugar: 1000 en la arena, Game.PISO_ARENA) y si es la arena. Sin lugar fijado, los de la
-# maquina (Game.piso_de_red, Game.es_arena), como siempre. En la arena 'numero' es el piso de juego que imita.
+# maquina (Game.piso_de_red, Game.arena_mapa.es_arena), como siempre. En la arena 'numero' es el piso de juego que imita.
 var piso_red: int:
 	get:
 		if lugar_fijo.begins_with("piso:"):
@@ -55,7 +55,7 @@ var es_arena: bool:
 	get:
 		if lugar_fijo != "":
 			return piso_red == Game.PISO_ARENA
-		return Game.es_arena()
+		return Game.arena_mapa.es_arena()
 
 # EL ALBOROTO DE ESTE PISO, en la sala (etapa 2): alli cada piso lleva su medidor (Game.sumar_alboroto con lugar). En
 # un cliente vive en Game, como siempre: un piso por maquina.

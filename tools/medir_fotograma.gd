@@ -37,7 +37,7 @@ func _arg(nombre: String, defecto: int) -> int:
 func _correr() -> void:
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 	Game.semilla_mundo = 4016831469
 	var n_piso: int = _arg("--piso", 1)   # -1 = el pueblo (town.tscn)
 	Game.current_floor = maxi(0, n_piso)
@@ -128,8 +128,8 @@ func _medir_guardado() -> void:
 		print("[FOTOGRAMA] no se pudo abrir la BD de prueba")
 		return
 	# QUIEN SE LLEVA EL PASO A FILAS: tarea a tarea (paso(0) hace una y vuelve), sumado por campo / clase de objeto.
-	BDFilas.a_filas(Game.exportar_partida(), ids)   # en caliente, como en partida (lo aprendido de la vez anterior)
-	var v := BDFilas.Volcado.new(Game.exportar_partida(), ids)
+	BDFilas.a_filas(Game.partidas.exportar_partida(), ids)   # en caliente, como en partida (lo aprendido de la vez anterior)
+	var v := BDFilas.Volcado.new(Game.partidas.exportar_partida(), ids)
 	var por: Dictionary = {}
 	var t_ant: int = Time.get_ticks_usec()
 	while true:
@@ -177,7 +177,7 @@ func _medir_guardado() -> void:
 		["encargos dup", func(): Game.encargos.duplicate(true)],
 		["equip_meta dup", func(): Game.equip_meta.duplicate(true)],
 		["item_meta (bucle)", func():
-			var por_defecto: Dictionary = Game._meta_por_defecto()
+			var por_defecto: Dictionary = Game.desgaste._meta_por_defecto()
 			var a: Array = []
 			for item in Game.item_meta:
 				if (item is MaterialItem or item is Cristal) and Game.item_meta[item] == por_defecto:
@@ -193,8 +193,8 @@ func _medir_guardado() -> void:
 		["jugadores_mundo dup", func(): Game.jugadores_mundo.duplicate()],
 		["companeros()", func(): Game.companeros()],
 		["volcar piso", func(): var pi = get_tree().get_first_node_in_group("dungeon_floor"); if pi: pi.volcar_a_memoria()],
-		["exportar ENTERO", func(): Game.exportar_partida()],
-		["exportar PARA VOLCADO", func(): Game.exportar_partida(true)],
+		["exportar ENTERO", func(): Game.partidas.exportar_partida()],
+		["exportar PARA VOLCADO", func(): Game.partidas.exportar_partida(true)],
 	]
 	for c in copias:
 		var mejor: float = INF
@@ -213,13 +213,13 @@ func _medir_guardado() -> void:
 		var t2: int = Time.get_ticks_usec()
 		print("[FOTOGRAMA]   carga: filas -> partida (leer la BD) %.1f ms" % [(t2 - t1) / 1000.0])
 		var t3: int = Time.get_ticks_usec()
-		Game.importar_partida(de_bd)
+		Game.partidas.importar_partida(de_bd)
 		print("[FOTOGRAMA]   carga: importar_partida %.1f ms" % [(Time.get_ticks_usec() - t3) / 1000.0])
 	print("[FOTOGRAMA]   item_meta: %d entradas, baul %d montones" % [Game.item_meta.size(), Game.baul.montones().size()])
 	# ¿El atajo del texto contado da LO MISMO? Las filas de una foto con un Ids calentado contra uno nuevo.
-	var foto: SaveData = Game.exportar_partida()
+	var foto: SaveData = Game.partidas.exportar_partida()
 	var caliente := BDFilas.Ids.new()
-	BDFilas.a_filas(Game.exportar_partida(), caliente)
+	BDFilas.a_filas(Game.partidas.exportar_partida(), caliente)
 	var fa: Dictionary = BDFilas.a_filas(foto, caliente)
 	var fb: Dictionary = BDFilas.a_filas(foto, BDFilas.Ids.new())
 	var dif: int = 0
@@ -245,7 +245,7 @@ func _medir_guardado() -> void:
 	print("[FOTOGRAMA] atajo contado: %d diferencias" % dif)
 	for k in 4:
 		var t0: int = Time.get_ticks_usec()
-		var datos: SaveData = Game.exportar_partida(true)   # como Profile._process
+		var datos: SaveData = Game.partidas.exportar_partida(true)   # como Profile._process
 		var t1: int = Time.get_ticks_usec()
 		var filas: Dictionary = BDFilas.a_filas(datos, ids)
 		if k > 0:
@@ -319,15 +319,15 @@ func _detalle_jugador(j: Node) -> void:
 		["_perseguidor", func(): j._perseguidor()],
 		["_pj_agotado", func(): j._pj_agotado()],
 		["objetivo_interaccion", func(): j.objetivo_interaccion()],
-		["Game.tick_heal", func(): Game.tick_heal(d)],
-		["Game.tick_mana_pocion", func(): Game.tick_mana_pocion(d)],
-		["Game.tick_estados", func(): Game.tick_estados(d)],
-		["Game.tick_hechizo_de_entrada", func(): Game.tick_hechizo_de_entrada(d)],
-		["Game.estados_speed_mult_grupo", func(): Game.estados_speed_mult_grupo()],
-		["Game.agilidad_speed_mult", func(): Game.agilidad_speed_mult()],
-		["Game.armor_speed_mult", func(): Game.armor_speed_mult()],
+		["Game.estados_mapa.tick_heal", func(): Game.estados_mapa.tick_heal(d)],
+		["Game.estados_mapa.tick_mana_pocion", func(): Game.estados_mapa.tick_mana_pocion(d)],
+		["Game.estados_mapa.tick_estados", func(): Game.estados_mapa.tick_estados(d)],
+		["Game.conjuros.tick_hechizo_de_entrada", func(): Game.conjuros.tick_hechizo_de_entrada(d)],
+		["Game.estados_mapa.estados_speed_mult_grupo", func(): Game.estados_mapa.estados_speed_mult_grupo()],
+		["Game.excelia.agilidad_speed_mult", func(): Game.excelia.agilidad_speed_mult()],
+		["Game.ficha.armor_speed_mult", func(): Game.ficha.armor_speed_mult()],
 		["Game.overload_speed_factor", func(): Game.overload_speed_factor()],
-		["Game.entrando_en_pelea", func(): Game.entrando_en_pelea()],
+		["Game.en_pelea.entrando_en_pelea", func(): Game.en_pelea.entrando_en_pelea()],
 	]
 	# Y por dentro de las barras: lo que hace por cada miembro del grupo (sumado para todos).
 	var grupo: Array = j._barras.map(func(f): return f["pj"])
@@ -337,15 +337,15 @@ func _detalle_jugador(j: Node) -> void:
 		["  barras: hp+mp actual x grupo", func(): for pj in grupo: Game.player_hp(pj); Game.player_mp(pj)],
 		["  barras: aguante x grupo", func(): for pj in grupo: j._calc_max_aguante(pj); j._aguante_de(pj)],
 		["  vida: Runas.vida_mult x grupo", func(): for pj in grupo: Runas.vida_mult(pj)],
-		["  vida: abilities_eff_de x grupo", func(): for pj in grupo: Game.abilities_eff_de(pj)],
-		["  vida: StatsMath x grupo", func(): for pj in grupo: StatsMath.max_hp_jugador(Game.abilities_eff_de(pj), pj.base_hp)],
-		["  hud: peso_actual", func(): Game.peso_actual()],
-		["  hud: capacidad_carga", func(): Game.capacidad_carga()],
-		["  hud: luz_total_restante", func(): Game.luz_total_restante()],
-		["  hud: radio_lampara", func(): Game.radio_lampara()],
-		["  hud: carbon_restante", func(): Game.carbon_restante()],
-		["  hud: llama_fraccion", func(): Game.llama_fraccion()],
-		["  barras: etiqueta_estados", func(): for pj in grupo: Game.etiqueta_estados(pj)],
+		["  vida: abilities_eff_de x grupo", func(): for pj in grupo: Game.ficha.abilities_eff_de(pj)],
+		["  vida: StatsMath x grupo", func(): for pj in grupo: StatsMath.max_hp_jugador(Game.ficha.abilities_eff_de(pj), pj.base_hp)],
+		["  hud: peso_actual", func(): Game.ficha.peso_actual()],
+		["  hud: capacidad_carga", func(): Game.ficha.capacidad_carga()],
+		["  hud: luz_total_restante", func(): Game.utiles.luz_total_restante()],
+		["  hud: radio_lampara", func(): Game.utiles.radio_lampara()],
+		["  hud: carbon_restante", func(): Game.utiles.carbon_restante()],
+		["  hud: llama_fraccion", func(): Game.utiles.llama_fraccion()],
+		["  barras: etiqueta_estados", func(): for pj in grupo: Game.estados_mapa.etiqueta_estados(pj)],
 		["  barras: cuadro equipo", func(): for f in j._barras: if f.get("equipo") != null: f["equipo"].refrescar_si_toca()],
 		["  barras: mis_barras (red)", func(): Net.jugadores.mis_barras([])],
 		["  barras: barras_otros", func(): if j._barras_otros != null: j._barras_otros.refrescar()],

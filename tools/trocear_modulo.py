@@ -1,0 +1,186 @@
+"""Como trocear_game.py pero para un MODULO de la pantalla de combate (RefCounted con _pantalla): saca funciones de el a un TEMA suyo en
+scripts/ui/<carpeta>/<tema>.gd, que se usa <modulo>.<tema>.<funcion> (03/12, memoria trocear-tras-ballesta).
+
+  python tools/trocear_modulo.py <modulo> <tema> "<cabecera>" <func1>..<func2> [<funcX>] [-<func>]     (SECO=1: solo informa)
+
+El tema llega a su modulo por _pantalla (no guarda una referencia: los RefCounted en circulo no se sueltan nunca). Las const, enum y static
+del modulo, por el script (Mod.X). Despues: tools/verificar_modulos.py y prueba_cargar_todo."""
+import os
+import re
+import sys
+
+import trocear_game as T
+from trocear_game import RAIZ, leer, escribir, partir, recorrer, tokens, ant, locales, archivos
+
+# modulo -> (archivo, carpeta de sus temas, como se llama en combat.gd, como lo llaman sus temas)
+MODULOS = {
+    "tactico": ("scripts/ui/combat_tactico.gd", "scripts/ui/tactico", "turno_mapa", "_tm"),
+    "enemigos": ("scripts/ui/combat_enemigos.gd", "scripts/ui/enemigos", "enemigos", "_en"),
+    "habilidades": ("scripts/ui/combat_habilidades.gd", "scripts/ui/habilidades", "habilidades", "_hab"),
+    "magia": ("scripts/ui/combat_magia.gd", "scripts/ui/magia", "magia", "_mag"),
+    "espejo": ("scripts/ui/combat_espejo.gd", "scripts/ui/espejo", "espejo", "_esp"),
+}
+MARCA = "# <<< FIN DE LOS TEMAS >>>\n"
+
+
+def temas_de(txt):
+    return dict(re.findall(r"^var (\w+): (_T\w+)   # ", txt, re.M))
+
+
+def alias_de(t, acceso, propio):
+    """Nombres que en ese archivo valen por el modulo (var tm = combat.turno_mapa...)."""
+    a = {propio}
+    a |= set(re.findall(r"\b(\w+)\s*(?::[^=\n]*)?=\s*[\w.\[\]()]*\b%s\s*(?:#.*)?$" % acceso, t, re.M))
+    a |= set(re.findall(r"\b(\w+)\s*(?::[^=\n]*)?=\s*[\w.]+\.get\(\"%s\"\)" % acceso, t))
+    a |= set(re.findall(r"(\w+)\s*:\s*\w*Tactico\w*", t)) if acceso == "turno_mapa" else set()
+    return a
+
+
+def scripts_de(t, ruta):
+    """Nombres de const/var que son el SCRIPT del modulo (preload/load)."""
+    return set(re.findall(r"\b(\w+)\s*(?::[^=\n]*)?=\s*(?:pre)?load\(\"res://%s\"\)" % re.escape(ruta), t))
+
+
+def main():
+    modulo, tema, cabecera, marcas = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
+    seco = os.environ.get("SECO") == "1"
+    ruta_m, carpeta, acceso, propio = MODULOS[modulo]
+    MOD = os.path.join(RAIZ, *ruta_m.split("/"))
+    ruta = os.path.join(RAIZ, *carpeta.split("/"), tema + ".gd")
+    txt = leer(MOD)
+    cab, piezas, cola = partir(txt)
+    assert cab + "".join(p.pre + p.texto for p in piezas) + cola == txt, "el partidor no cuadra"
+    nombres = {p.nombre: p.tipo for p in piezas if p.nombre and p.tipo not in ("extends", "class_name")}
+    assert tema not in {v for g, v in tokens(txt) if g == "id"}, "el nombre '%s' ya se usa en el modulo" % tema
+    assert propio not in {v for g, v in tokens(txt) if g == "id"}, "'%s' ya se usa en el modulo" % propio
+    ordf = [p.nombre for p in piezas if p.tipo == "func"]
+    elegidas = []
+    for m in marcas:
+        if m.startswith("-"):
+            assert m[1:] in elegidas, m
+            elegidas.remove(m[1:])
+        elif ".." in m:
+            a, b = m.split("..")
+            assert ordf.index(a) <= ordf.index(b), m
+            elegidas += ordf[ordf.index(a):ordf.index(b) + 1]
+        else:
+            assert m in ordf, m
+            elegidas.append(m)
+    assert "_init" not in elegidas
+    mudadas = set(elegidas)
+    por = {p.nombre: p for p in piezas if p.nombre}
+    estat = {n for n, p in por.items() if p.tipo in ("const", "enum") or re.match(r"(@\w+\s+)*static ", p.texto)}
+    usos = {n: set() for n in nombres}
+    for p in piezas:
+        for r in p.usa(nombres):
+            if r != p.nombre:
+                usos[r].add(p.nombre)
+    todo = {f: leer(f) for f in archivos()}
+    cadenas = set()
+    for f, t in todo.items():
+        cadenas |= set(re.findall(r"[\"'](\w+)[\"']", t))
+    es_preload = {n for n, p in por.items() if p.tipo == "const" and re.search(r"=\s*preload\(", p.texto)}
+    cand = {n for n, p in por.items() if p.tipo in ("const", "var", "enum") and n not in es_preload and usos[n] and n != "_pantalla"
+            and not (p.tipo == "var" and (n in cadenas or p.texto.lstrip().startswith("@") or re.search(r":\s*\n\s+(get|set)\b", p.texto)
+                                          or re.match(r"var \w+: _T\w+   # ", p.texto)))}
+    cambia = True
+    while cambia:
+        cambia = False
+        for n in list(cand):
+            dentro = por[n].usa(nombres) - {n} - es_preload
+            if not usos[n] <= (mudadas | cand) or not dentro <= (mudadas | cand) or dentro & set(ordf):
+                cand.discard(n)
+                cambia = True
+    mudadas |= cand
+    copias = set()
+    for n in mudadas:
+        copias |= por[n].usa(nombres) & es_preload
+    copias |= {"Pantalla"} & set(nombres)
+    quedan = {n: t for n, t in nombres.items() if n not in mudadas and n not in copias and n != "_pantalla"}
+
+    usa_mod = [False]
+
+    def de_fuera(n):
+        if n in estat:
+            usa_mod[0] = True
+            return "Mod." + n
+        return propio + "." + n
+
+    def en_tema(t):
+        t = recorrer(t, quedan, de_fuera)
+        tk = tokens(t)
+        return "".join(propio if (g == "id" and v == "self" and ant(tk, i) != ".") else v for i, (g, v) in enumerate(tk))
+
+    cuerpo = "".join(en_tema(p.pre + p.texto) for p in piezas if p.nombre in mudadas)
+    raya = "# " + "=" * 60 + "\n"
+    cps = "".join(p.texto for p in piezas if p.nombre in copias)
+    cab_mod = 'const Mod = preload("res://%s")\n' % ruta_m if usa_mod[0] else ""
+    nuevo = (raya + "# %s\n" % cabecera + "# (tema de %s: combat.%s.%s; llega a el por %s)\n" % (os.path.basename(ruta_m), acceso, tema, propio)
+             + raya + "extends RefCounted\n\n" + cps + cab_mod + "\nvar _pantalla: Pantalla\nvar %s:\n\tget: return _pantalla.%s\n\n\n" % (propio, acceso)
+             + "func _init(pantalla: Pantalla) -> void:\n\t_pantalla = pantalla\n\n\n" + cuerpo.strip("\n") + "\n")
+
+    clase = "_T" + "".join(x.capitalize() for x in tema.split("_"))
+    mud_t = {n: nombres[n] for n in mudadas}
+    resto = cab
+    for p in piezas:
+        if p.nombre in mudadas:
+            continue
+        en_static = p.nombre in estat
+
+        def a_tema(n, en_static=en_static):
+            return (clase if n in estat and (en_static or por[n].tipo != "func") else tema) + "." + n
+        resto += p.pre + recorrer(p.texto, mud_t, a_tema)
+    resto += cola
+    if MARCA not in resto:
+        m = re.search(r"^var _pantalla[^\n]*\n", resto, re.M)
+        resto = resto[:m.end()] + "\n# LOS TEMAS (03/12): cada cosa en su archivo de %s/. LO NUEVO VA EN SU TEMA, no aqui.\n%s" % (carpeta, MARCA) + resto[m.end():]
+    linea = 'const %s = preload("res://%s/%s.gd")\nvar %s: %s   # %s\n' % (clase, carpeta, tema, tema, clase, cabecera.split(":")[0].strip().lower())
+    resto = resto.replace(MARCA, linea + MARCA)
+    resto, k = re.subn(r"(^func _init\(pantalla: Pantalla\) -> void:\n\t_pantalla = pantalla\n)", r"\1\t%s = %s.new(pantalla)\n" % (tema, clase), resto, flags=re.M)
+    assert k == 1, "no encuentro el _init del modulo"
+
+    print("%s.%s: %d funciones, %d const/var, %d lineas; %s %d -> %d" % (
+        modulo, tema, len(elegidas), len(cand), nuevo.count("\n"), os.path.basename(ruta_m), txt.count("\n"), resto.count("\n")))
+    if seco:
+        return
+    os.makedirs(os.path.dirname(ruta), exist_ok=True)
+    assert not os.path.exists(ruta), "ya existe " + ruta
+    open(ruta, "w", encoding="utf-8", newline="").write(nuevo)
+    escribir(MOD, resto)
+
+    alt = "|".join(sorted(map(re.escape, mudadas), key=len, reverse=True))
+    n_f = 0
+    for f, t in todo.items():
+        if os.path.abspath(f) in (os.path.abspath(MOD), os.path.abspath(ruta)):
+            continue
+        t2 = re.sub(r"\b%s\.(%s)\b" % (acceso, alt), lambda m: "%s.%s.%s" % (acceso, tema, m.group(1)), t)
+        al = alias_de(t, acceso, propio)
+        t2 = re.sub(r"(?<![\w.])(%s)\.(%s)\b" % ("|".join(al), alt), lambda m: "%s.%s.%s" % (m.group(1), tema, m.group(2)), t2)
+        sc = scripts_de(t, ruta_m)
+        if sc:
+            t2 = re.sub(r"(?<![\w.])(%s)\.(%s)\b" % ("|".join(sc), alt), lambda m: "%s.%s.%s" % (m.group(1), clase, m.group(2)), t2)
+        t2 = re.sub(r"(load\(\"res://%s\"\))\.(%s)\b" % (re.escape(ruta_m), alt), lambda m: "%s.%s.%s" % (m.group(1), clase, m.group(2)), t2)
+        if t2 != t:
+            escribir(f, t2)
+            n_f += 1
+    print("  llamadas cambiadas en %d archivos" % n_f)
+
+    otras = set()
+    for f in archivos():
+        if os.path.abspath(f) not in (os.path.abspath(MOD), os.path.abspath(ruta)):
+            otras |= set(re.findall(r"^\s*(?:static\s+)?(?:func|var|const)\s+(\w+)", leer(f), re.M))
+    for f in archivos():
+        rel = os.path.relpath(f, RAIZ)
+        for n, l in enumerate(leer(f).split("\n"), 1):
+            if l.lstrip().startswith("#"):
+                continue
+            for m in re.finditer(r"[\"'](\w+)[\"']", l):
+                if m.group(1) in mudadas and re.search(r"(call|call_deferred|get|set|has_method|Callable)\w*\([^)]*$", l[:m.start()]):
+                    print("  CADENA %s:%d  %s" % (rel, n, l.strip()[:120]))
+            for m in re.finditer(r"([\w)\]]+)\.(\w+)\b", l):
+                if m.group(2) in mudadas and m.group(2) not in otras and m.group(1) not in (tema, clase):
+                    print("  ACCESO %s:%d  %s" % (rel, n, l.strip()[:120]))
+
+
+if __name__ == "__main__":
+    main()

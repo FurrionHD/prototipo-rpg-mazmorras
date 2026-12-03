@@ -249,7 +249,7 @@ func _siguiente_pista(contexto: String) -> AudioStream:
 
 
 # Cargar YA las pistas de estos contextos (optimizacion 1E, 19/10/2026): la primera pelea de la sesion las leia todas
-# al apilar la musica de pelea (~37 ms en el fotograma de abrirla). Lo llama Game.precalentar_pelea tras la carga.
+# al apilar la musica de pelea (~37 ms en el fotograma de abrirla). Lo llama Game.en_pelea.precalentar_pelea tras la carga.
 func precargar(contextos: Array) -> void:
 	for c in contextos:
 		_lista(String(c))

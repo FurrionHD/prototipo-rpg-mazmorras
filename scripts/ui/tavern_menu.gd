@@ -100,7 +100,7 @@ func _ficha_pago(vb: VBoxContainer) -> void:
 	var precio: int = Game.precio_fichar()
 	MenuScaffold.titulo_item(vb, "Contratar a alguien más", AMBAR)
 	vb.add_child(HSeparator.new())
-	row(vb, "Cuesta", "%d monedas" % precio, VERDE if Game.puede_pagar(precio) else ROJO)
+	row(vb, "Cuesta", "%d monedas" % precio, VERDE if Game.tienda.puede_pagar(precio) else ROJO)
 	row(vb, "Tienes", "%d monedas" % Game.money)
 	_filas_comunes(vb)
 	note(vb, "Cada contrato cuesta el doble que el anterior. Se paga una vez: no hay sueldos ni cuotas, pero armar y reparar a tres cuesta lo que cuesta.")
@@ -108,9 +108,9 @@ func _ficha_pago(vb: VBoxContainer) -> void:
 	var pie: VBoxContainer = acciones()
 	pie.add_child(HSeparator.new())
 	var txt: String = "Contratar por %d monedas" % precio
-	if not Game.puede_pagar(precio):
+	if not Game.tienda.puede_pagar(precio):
 		txt = "Te faltan %d monedas" % (precio - Game.money)
-	MenuScaffold.pastilla(pie, txt, func() -> void: _abrir_creador(null), true, Game.puede_pagar(precio))
+	MenuScaffold.pastilla(pie, txt, func() -> void: _abrir_creador(null), true, Game.tienda.puede_pagar(precio))
 
 
 func _filas_comunes(vb: VBoxContainer) -> void:

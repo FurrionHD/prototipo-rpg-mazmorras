@@ -121,16 +121,16 @@ func _pasada_encargos() -> void:
 	_menu._rebuild()
 	await _captura("enc_en_marcha")
 	var id: int = int((Game.encargos.back() as Dictionary).get("id", 0)) if not Game.encargos.is_empty() else 0
-	Game.dev_terminar_encargo(id)
+	Game.encargos_grupo.dev_terminar_encargo(id)
 	_menu._rebuild()
 	await _captura("enc_de_vuelta")
-	var e: Dictionary = Game.encargo_por_id(id)
+	var e: Dictionary = Game.encargos_grupo.encargo_por_id(id)
 	print("[hogar] vuelta: desenlace %s, botin %s, cristales %s, dinero %d, rotos %d, perdido %d, peleas %d" % [
 		str(e.get("desenlace")), str((e.get("botin", []) as Array).size()), str(e.get("cristales")),
 		int(e.get("dinero", 0)), int(e.get("rotos", 0)), int(e.get("perdido", 0)), int(e.get("peleas", 0))])
 	var bote_antes: int = Game.bote_dinero
 	var almacen_antes: int = Game.baul.total()
-	var inf: Dictionary = Game.recoger_encargo(id)
+	var inf: Dictionary = Game.encargos_grupo.recoger_encargo(id)
 	print("[hogar] recoger: %s | hucha %d -> %d | almacen %d -> %d" % [str(inf), bote_antes, Game.bote_dinero,
 		almacen_antes, Game.baul.total()])
 	enc._enc_sub = 0
@@ -179,7 +179,7 @@ func _llenar_hogar() -> void:
 		for it3 in lista.duplicate():
 			if n >= 3:
 				break
-			if not Game.item_equipado(it3) and Net.hogar.meter_en_cofre(it3):
+			if not Game.mejora.item_equipado(it3) and Net.hogar.meter_en_cofre(it3):
 				n += 1
 	# CONSUMIBLES dentro y fuera.
 	for ruta in ["res://resources/consumables/pocion_menor.tres", "res://resources/consumables/piedra_retorno.tres",

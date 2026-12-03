@@ -23,7 +23,7 @@ func _ready() -> void:
 func _correr() -> void:
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 	# MIS personajes son de MI identidad, la de este PC. mundo_ref los trae con la del PC que la grabo, y al volver el
 	# mundo se los pone a quien entra: la prueba solo pasaba en ese PC (29/10, en el banco de pruebas, que tiene su
 	# propia carpeta de usuario y otra identidad).
@@ -38,7 +38,7 @@ func _correr() -> void:
 	var antes_pjs: Dictionary = {}
 	for pj in Game.plantilla:
 		antes_pjs[String(pj.uid)] = _campos(pj)
-	var antes_jd: Dictionary = _campos(Game.mi_jugador_data())
+	var antes_jd: Dictionary = _campos(Game.partidas.mi_jugador_data())
 	var antes_game: Dictionary = _game()
 
 	# LOS QUE NO SALEN EN EL PAQUETE, valgan lo que valgan (la comparacion de abajo no ve los que en la
@@ -49,18 +49,18 @@ func _correr() -> void:
 		if not claves_pj.has(n):
 			no_salen.append(n)
 	print("CAMPOS DEL PERSONAJE QUE NO VAN EN EL PAQUETE: %s" % ", ".join(no_salen))
-	var claves_jd: Dictionary = Net.partida.jd_a_dict(Game.mi_jugador_data())
+	var claves_jd: Dictionary = Net.partida.jd_a_dict(Game.partidas.mi_jugador_data())
 	var no_salen_jd: Array = []
-	for n in _campos(Game.mi_jugador_data()):
+	for n in _campos(Game.partidas.mi_jugador_data()):
 		if not claves_jd.has(n):
 			no_salen_jd.append(n)
 	print("CAMPOS DEL JUGADOR QUE NO VAN EN EL PAQUETE (con su nombre): %s" % ", ".join(no_salen_jd))
-	var paquete: Dictionary = Net.partida.jd_a_dict(Game.mi_jugador_data())
+	var paquete: Dictionary = Net.partida.jd_a_dict(Game.partidas.mi_jugador_data())
 	var en_sala: JugadorData = Net.partida.jd_de_dict(paquete, false)
 	en_sala = Net.partida.jd_de_dict(Net.partida.jd_a_dict(en_sala), false)
 	var vuelta: Dictionary = Net.partida.jd_a_dict(en_sala)
-	Game.limpiar_mundo_heredado()
-	Game.aplicar_jugador_mundo(Net.partida.jd_de_dict(vuelta, true), Game.semilla_mundo)
+	Game.partidas.limpiar_mundo_heredado()
+	Game.partidas.aplicar_jugador_mundo(Net.partida.jd_de_dict(vuelta, true), Game.semilla_mundo)
 
 	var fallos: int = 0
 	print("--- PERSONAJES (%d) ---" % antes_pjs.size())
@@ -78,7 +78,7 @@ func _correr() -> void:
 			print("MAL: se ha perdido un personaje (uid %s)" % uid)
 			fallos += 1
 	print("--- JUGADOR ---")
-	fallos += _comparar("JugadorData", antes_jd, _campos(Game.mi_jugador_data()))
+	fallos += _comparar("JugadorData", antes_jd, _campos(Game.partidas.mi_jugador_data()))
 	print("--- LO SUYO EN GAME ---")
 	fallos += _comparar("Game", antes_game, _game())
 	print("=== %s ===" % ("TODO VIAJA" if fallos == 0 else "%d CAMPOS SE PIERDEN O CAMBIAN" % fallos))
@@ -159,7 +159,7 @@ func _norm(v, hondo: int = 0):
 		var r: Resource = v
 		if r.resource_path != "" and not r.resource_path.contains("::"):
 			return r.resource_path
-		var s: Dictionary = Game.serializar_equipo(r)
+		var s: Dictionary = Game.escaparate.serializar_equipo(r)
 		if not s.is_empty():
 			s.erase("desc")
 			return JSON.stringify(s, "", true)

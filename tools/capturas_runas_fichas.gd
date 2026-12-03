@@ -19,11 +19,11 @@ func _ready() -> void:
 	var pj: PersonajeData = Game.lider()
 	var d1: Resource = Game.crear_item(load("res://resources/weapons/daga.tres"), 3, 7, {})
 	var d2: Resource = Game.crear_item(load("res://resources/weapons/daga.tres"), 3, 7, {})
-	Game.meta_de(d1)["runas"] = {"set": "venenoso", "subs": [{"s": "crit", "v": 0.036}, {"s": "penetracion", "v": 0.084},
+	Game.desgaste.meta_de(d1)["runas"] = {"set": "venenoso", "subs": [{"s": "crit", "v": 0.036}, {"s": "penetracion", "v": 0.084},
 		{"s": "dano_jefes", "v": 0.197}, {"s": "crit_dmg", "v": 0.179}]}
-	Game.meta_de(d2)["runas"] = {"set": "venenoso", "subs": [{"s": "ataque_pct", "v": 0.07}]}
+	Game.desgaste.meta_de(d2)["runas"] = {"set": "venenoso", "subs": [{"s": "ataque_pct", "v": 0.07}]}
 	var peto: Resource = Game.crear_item(load("res://resources/armor/hierro_pecho.tres"), 2, 3, {})
-	Game.meta_de(peto)["runas"] = {"set": "slime", "subs": [{"s": "vida_pct", "v": 0.062}, {"s": "res_fuego", "v": 0.041}]}
+	Game.desgaste.meta_de(peto)["runas"] = {"set": "slime", "subs": [{"s": "vida_pct", "v": 0.062}, {"s": "res_fuego", "v": 0.041}]}
 	pj.equipped_main = d1
 	pj.equipped_off = d2
 	pj.equipped_pecho = peto

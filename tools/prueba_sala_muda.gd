@@ -137,8 +137,8 @@ func _correr() -> void:
 	# La ficha que da la sala a medias en D: la de la partida de referencia, como viajaria.
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
-		Game.importar_partida(ref)
-	_jd_red = Net.zip(Net.partida.jd_a_red(Net.partida.jd_a_dict(Game.mi_jugador_data())))
+		Game.partidas.importar_partida(ref)
+	_jd_red = Net.zip(Net.partida.jd_a_red(Net.partida.jd_a_dict(Game.partidas.mi_jugador_data())))
 
 	await _caso("A) nadie escucha", PUERTO_NADIE, "ninguna partida", 45.0)
 

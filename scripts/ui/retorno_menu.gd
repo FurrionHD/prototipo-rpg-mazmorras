@@ -3,7 +3,7 @@
 #  LA OFERTA DE SUBIRSE al viaje de la piedra de retorno de otro (solo multijugador).
 #
 #  Un compañero gasta su piedra y se va al pueblo; a los que estaban dentro y a tiro de esa piedra
-#  les llega la oferta de subirse GRATIS (ver Game.oferta_retorno y Net.jugadores.anunciar_retorno). Este
+#  les llega la oferta de subirse GRATIS (ver Game.consumo.oferta_retorno y Net.jugadores.anunciar_retorno). Este
 #  nodo es el que decide CUANDO se enseña y en que forma. Tiene dos caras:
 #
 #   - TARJETA: una frase y tres botones pequeños en UNA fila. Mientras esta delante no corre
@@ -167,10 +167,10 @@ func _crear_pildora() -> void:
 func _process(delta: float) -> void:
 	# Sin oferta, o sin sesion: fuera. Lo segundo cubre que se caiga la conexion con la oferta
 	# delante -- sin esto te quedarias con un modal que ya no puede llevarte a ninguna parte.
-	if not Game.hay_oferta_retorno() or not Net.activo:
+	if not Game.consumo.hay_oferta_retorno() or not Net.activo:
 		if _construido and (_root.visible or _pildora.visible):
 			_ocultar_todo()
-		Game.descartar_oferta_retorno()
+		Game.consumo.descartar_oferta_retorno()
 		return
 	_construir()   # hay oferta: hace falta la tarjeta
 	if _root.visible:
@@ -197,7 +197,7 @@ func _process(delta: float) -> void:
 # ¿Puede el jugador atender a esto AHORA? Sin pantalla de combate/minijuego delante y sin ningun
 # menu abierto. Manda las dos cosas: cuando se enseña la oferta y cuando corre su cuenta atras.
 func _jugador_libre() -> bool:
-	return Game._active_layer == null and not Game.hay_modal() and not Game.debug_panel_open
+	return Game._active_layer == null and not Game.hay_modal() and not Game.partidas.debug_panel_open
 
 
 func _abrir() -> void:
@@ -211,7 +211,7 @@ func _abrir() -> void:
 # Reabrir desde la pildora: el contador se PARA y conserva lo que quedaba (no se reinicia). Volver
 # a minimizar sigue por donde iba.
 func _abrir_desde_pildora() -> void:
-	if not Game.hay_oferta_retorno():
+	if not Game.consumo.hay_oferta_retorno():
 		return
 	_abrir()
 
@@ -222,18 +222,18 @@ func _minimizar() -> void:
 		_root.visible = false
 		Game.cerrar_menu(self)
 	_minimizado = true
-	_pildora.visible = Game.hay_oferta_retorno()
+	_pildora.visible = Game.consumo.hay_oferta_retorno()
 	_pildora_lbl.text = "  ↑ Volver al pueblo   ·   %d s" % ceili(_restante)
 
 
 func _rechazar() -> void:
-	Game.descartar_oferta_retorno()
+	Game.consumo.descartar_oferta_retorno()
 	_ocultar_todo()
 	print("[retorno] Rechazas el viaje: te quedas abajo.")
 
 
 func _expirar() -> void:
-	Game.descartar_oferta_retorno()
+	Game.consumo.descartar_oferta_retorno()
 	_ocultar_todo()
 	var hud: Node = get_tree().get_first_node_in_group("hud")
 	if hud != null and hud.has_method("mostrar_toast"):
@@ -257,7 +257,7 @@ func _aceptar() -> void:
 		Game.cerrar_menu(self)
 	_pildora.visible = false
 	_minimizado = false
-	if not Game.aceptar_oferta_retorno():
+	if not Game.consumo.aceptar_oferta_retorno():
 		var hud: Node = get_tree().get_first_node_in_group("hud")
 		if hud != null and hud.has_method("mostrar_toast"):
 			hud.mostrar_toast("Esa piedra no llega hasta este piso.")
@@ -276,4 +276,4 @@ func _input(event: InputEvent) -> void:
 # una linea, no un menu que se reconstruya.
 func _rebuild() -> void:
 	_frase.text = "%s ha usado una piedra de retorno. ¿Quieres volver al pueblo?" % str(
-		Game.oferta_retorno.get("quien", "Alguien"))
+		Game.consumo.oferta_retorno.get("quien", "Alguien"))

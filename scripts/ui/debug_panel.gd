@@ -187,41 +187,41 @@ func _build_atajos(vb: VBoxContainer) -> void:
 	cons.tooltip_text = "Vuelca lo ganado al visible, como el altar pero desde donde estes. " \
 		+ "OJO: cambia la partida de verdad y falsea cualquier medicion a medias."
 	cons.pressed.connect(func():
-		Game.actualizar_estado()
+		Game.excelia.actualizar_estado()
 		_sync_from_game())
 	vb.add_child(cons)
 
 	var fila1 := HBoxContainer.new()
 	fila1.add_theme_constant_override("separation", 6)
 	vb.add_child(fila1)
-	_atajo(fila1, "Curar (H)", "Vida y maná llenos en el próximo combate.", Game.dev_curar)
-	_atajo(fila1, "Respawn (R)", "Recarga la sala: bichos y nodos vuelven a nacer.", Game.dev_respawn)
+	_atajo(fila1, "Curar (H)", "Vida y maná llenos en el próximo combate.", Game.dev.dev_curar)
+	_atajo(fila1, "Respawn (R)", "Recarga la sala: bichos y nodos vuelven a nacer.", Game.dev.dev_respawn)
 
 	var fila2 := HBoxContainer.new()
 	fila2.add_theme_constant_override("separation", 6)
 	vb.add_child(fila2)
 	# La arena de pruebas ya no esta aqui: se entra por su porton del pueblo.
-	_atajo(fila2, "Brote", "Fuerza un brote en la zona más cercana.", Game.dev_brote)
+	_atajo(fila2, "Brote", "Fuerza un brote en la zona más cercana.", Game.dev.dev_brote)
 
 	var fila3 := HBoxContainer.new()
 	fila3.add_theme_constant_override("separation", 6)
 	vb.add_child(fila3)
 	_atajo(fila3, "Tabla spawns (P)", "Tira 200 veces la tabla del piso y cuenta qué sale (consola).",
-		Game.dev_test_spawns)
+		Game.dev.dev_test_spawns)
 	_atajo(fila3, "+10 min (N)", "Salta el reloj de mazmorra: para probar el respawn de recursos.",
-		Game.dev_saltar_reloj)
+		Game.dev.dev_saltar_reloj)
 
-	# EL JEFE, YA. Un jefe caido tarda diez minutos de RELOJ DE PARED en volver (Game.BOSS_RESPAWN):
+	# EL JEFE, YA. Un jefe caido tarda diez minutos de RELOJ DE PARED en volver (Game.reloj_jefes.BOSS_RESPAWN):
 	# probar dos veces seguidas su pelea costaba mas espera que juego. El boton lo planta por el camino
 	# normal (temblor, boquete, salida del agujero), asi que lo que se prueba es la escena de verdad.
 	var jefe := Button.new()
 	jefe.text = "Traer al jefe ahora (pisos %s)" % ", ".join(
-		Game.BOSSES.keys().map(func(p): return str(p)))
+		Game.reloj_jefes.BOSSES.keys().map(func(p): return str(p)))
 	jefe.tooltip_text = "Planta el jefe de ESTE piso sin esperar sus 10 minutos, y le levanta el " \
 		+ "sello (el cartel de la sala deja de contar).\n\nSolo en un piso de jefe, y solo si no " \
 		+ "hay uno de pie ya."
 	jefe.pressed.connect(func():
-		var motivo: String = Game.dev_forzar_jefe()
+		var motivo: String = Game.dev.dev_forzar_jefe()
 		var hud: Node = get_tree().get_first_node_in_group("hud")
 		if hud != null and hud.has_method("mostrar_toast"):
 			hud.mostrar_toast("[dev] " + ("el jefe está saliendo" if motivo.is_empty() else motivo))
@@ -232,7 +232,7 @@ func _build_atajos(vb: VBoxContainer) -> void:
 	var inf := Button.new()
 	inf.text = "Informe de la partida (sigue en la tecla Ñ)"
 	inf.tooltip_text = "Vuelca al log y a un fichero el estado de todos los personajes. Solo LEE."
-	inf.pressed.connect(Game.dev_informe)
+	inf.pressed.connect(Game.dev.dev_informe)
 	vb.add_child(inf)
 
 	_build_hitboxes(vb)
@@ -376,7 +376,7 @@ func _build_encargos(vb: VBoxContainer) -> void:
 	b.tooltip_text = "Como si hubiera pasado su tiempo entero: el resultado es el mismo que si " \
 		+ "hubieras esperado de verdad, así que sirve para mirar el balance y no solo la UI."
 	b.pressed.connect(func():
-		var n: int = Game.dev_terminar_encargos()
+		var n: int = Game.encargos_grupo.dev_terminar_encargos()
 		print("[dev] %d encargo(s) terminados: pásate por el Hogar a recogerlos." % n)
 		var hud: Node = get_tree().get_first_node_in_group("hud")
 		if hud != null and hud.has_method("mostrar_toast"):
@@ -412,9 +412,9 @@ func _build_encargos(vb: VBoxContainer) -> void:
 		+ "fallo.\n\nEnciende también el desglose de excelia (base × reto × rendimientos " \
 		+ "decrecientes) en la consola."
 	cmp.pressed.connect(func():
-		Game.desglose_excelia = true
+		Game.excelia.desglose_excelia = true
 		for e_ in Game.encargos:
-			Game.dev_comparar_traer(int((e_ as Dictionary).get("id", 0)))
+			Game.encargos_grupo.dev_comparar_traer(int((e_ as Dictionary).get("id", 0)))
 		if Game.encargos.is_empty():
 			print("[dev] no hay encargos en marcha que medir."))
 	vb.add_child(cmp)
@@ -436,7 +436,7 @@ func _build_desarrollo(vb: VBoxContainer) -> void:
 	var b_c := Button.new()
 	b_c.text = "Fuerza a rango C (600)"
 	b_c.pressed.connect(func():
-		Game.debug_set_abilities(600, Game.player_resistencia, Game.player_destreza,
+		Game.dev.debug_set_abilities(600, Game.player_resistencia, Game.player_destreza,
 			Game.player_agilidad, Game.player_magia)
 		print("[debug] Fuerza fijada a 600 (rango C)."))
 	row.add_child(b_c)
@@ -444,10 +444,10 @@ func _build_desarrollo(vb: VBoxContainer) -> void:
 	var b_up := Button.new()
 	b_up.text = "Forzar subida (elegir desarrollo)"
 	b_up.pressed.connect(func():
-		if not Game.puede_subir_nivel():
+		if not Game.excelia.puede_subir_nivel():
 			Game.guardianes_vencidos[Game.player_level + 1] = true
-			if not Game.tiene_rango_c(Game.lider()):
-				Game.debug_set_abilities(600, Game.player_resistencia, Game.player_destreza,
+			if not Game.excelia.tiene_rango_c(Game.lider()):
+				Game.dev.debug_set_abilities(600, Game.player_resistencia, Game.player_destreza,
 					Game.player_agilidad, Game.player_magia)
 		_toggle()   # cierra el panel de debug
 		var menu: Node = get_tree().get_first_node_in_group("desarrollo_menu")
@@ -472,7 +472,7 @@ func _build_desarrollo(vb: VBoxContainer) -> void:
 	b_fill.text = "Rellenar contadores del líder (desbloquear todo)"
 	b_fill.pressed.connect(func():
 		var pj: PersonajeData = Game.lider()
-		for d in Game.DESARROLLOS:
+		for d in Game.excelia.DESARROLLOS:
 			if str(d.get("req", "")) != "exp":
 				continue
 			Game.desarrollos.poner_contador(pj, str(d["contador"]), float(d["umbral"]))
@@ -487,7 +487,7 @@ func _sync_desarrollo() -> void:
 		return
 	MenuScaffold.vaciar(_desarrollo_list)
 	var quien: PersonajeData = Game.lider()
-	for d in Game.DESARROLLOS:
+	for d in Game.excelia.DESARROLLOS:
 		var p: Dictionary = Game.desarrollos.desarrollo_progreso(d, quien)
 		var rango: int = int(p["rango"])
 		var estado: String
@@ -634,7 +634,7 @@ func _build_dinero(vb: VBoxContainer) -> void:
 
 
 func _dar_dinero(n: int) -> void:
-	# NO se usa Game.ingresar: esa suma solo positivos (maxi(0, n)), asi que no sabe restar y el
+	# NO se usa Game.tienda.ingresar: esa suma solo positivos (maxi(0, n)), asi que no sabe restar y el
 	# boton de "A cero" no haria nada. Aqui se toca el campo, que para eso es el panel de trampas.
 	Game.money = maxi(0, Game.money + n)
 	_sync_dinero()
@@ -707,7 +707,7 @@ func _forja_cat() -> String:
 func _forja_paths() -> Array:
 	var cat := _forja_cat()
 	if cat == "arma":
-		return Game._dev_weapons
+		return Game.dev._dev_weapons
 	if cat == "escudo":
 		return FORJA_SHIELDS
 	if cat == "varita":
@@ -715,9 +715,9 @@ func _forja_paths() -> Array:
 	if cat == "herramienta":
 		# Las tres plantillas salen de la MISMA constante que usa el herrero: si algun dia se añade
 		# una cuarta herramienta, aparece aqui sola.
-		return Game.HERRAMIENTA_BASE.values()
+		return Game.forja.HERRAMIENTA_BASE.values()
 	if cat == "mochila":
-		return [Game.MOCHILA_BASE]
+		return [Game.forja.MOCHILA_BASE]
 	var res: Array = []
 	for pref in ARMOR_PREFIX:
 		res.append("res://resources/armor/%s_%s.tres" % [pref, cat])
@@ -842,12 +842,12 @@ func _on_crear() -> void:
 	# que es el default con el que crear_item ha nacido siempre.
 	var banda: int = _forja_banda if _forja_cat() == "herramienta" else 0
 	var item: Resource = Game.crear_item(base, _forja_tier, _forja_rareza, _forja_mejoras, true, banda)
-	print("[dev] Forjado y añadido al baúl: ", Game.item_display_name(item))
+	print("[dev] Forjado y añadido al baúl: ", Game.escaparate.item_display_name(item))
 
 
 # OBJETOS (KAN-57): botones para AÑADIR pociones al inventario (Game.consumables).
 # El jugador las usa con "Objeto" en combate o con [Q] fuera de combate.
-# TODOS los consumibles, sacados de las carpetas (Game.rutas_consumibles): antes eran seis pociones
+# TODOS los consumibles, sacados de las carpetas (Game.plantillas_item.rutas_consumibles): antes eran seis pociones
 # escritas a mano y el resto (grimorios, platos, cebos, antidotos...) no se podia añadir para probar.
 # Misma cascada que los materiales: clase -> objeto (o todos) -> cantidad -> Añadir.
 func _build_objetos(vb: VBoxContainer) -> void:
@@ -911,7 +911,7 @@ func _on_add_objetos() -> void:
 	for r in rutas:
 		var c: ConsumableData = load(r) as ConsumableData
 		if c != null:
-			Game.add_consumable(c, n)
+			Game.consumo.add_consumable(c, n)
 			total += n
 	print("[dev] Bolsa: +", total, " consumibles")
 
@@ -938,7 +938,7 @@ func _clase_de(c: ConsumableData) -> String:
 
 
 func _categorias_consumibles() -> Array:
-	var todas: Array = Game.rutas_consumibles()
+	var todas: Array = Game.plantillas_item.rutas_consumibles()
 	var por: Dictionary = {}
 	for r in todas:
 		var c: ConsumableData = load(r) as ConsumableData
@@ -1088,7 +1088,7 @@ func _on_add_materiales() -> void:
 		# DESCUBRIR el material (marcarlo como visto): es lo que desbloquea su tier en los menús de
 		# oficio (metales_forja_conocidos / maderas_conocidas) y la categoría de medianas de la
 		# boticaria. Meterlo solo en el baúl NO bastaba: por eso el T2/T3 no aparecía al sembrarlo.
-		Game.descubrir(d)
+		Game.materiales_taller.descubrir(d)
 		for cal in cals:
 			Game.baul.anadir_de(d, cal, n)
 			total += n
@@ -1102,7 +1102,7 @@ func _on_add_materiales() -> void:
 # res://, que en el .exe exportado no enumera nada (el .pck): en la version compilada esta lista
 # salia vacia. El manifiesto ya avisa por consola en el editor si se queda corto.
 func _escanear_materiales() -> Array:
-	var rutas: Array = Game.rutas_materiales().duplicate()
+	var rutas: Array = Game.plantillas_item.rutas_materiales().duplicate()
 	rutas.sort()
 	return rutas
 
@@ -1178,14 +1178,14 @@ func _build_spells(vb: VBoxContainer) -> void:
 func _set_spell(pressed: bool, spell: SpellData) -> void:
 	var pj: PersonajeData = Game.lider()
 	if not pressed:
-		Game.quitar_hechizo(spell, pj)
+		Game.saber.quitar_hechizo(spell, pj)
 		return
 
 	# Marcar la casilla CONCEDE el hechizo: este panel esta justo para eso, para dar contenido y
-	# probarlo. Toda la maña esta en Game.conceder_y_equipar_hechizo, y no aqui, porque su visor
+	# probarlo. Toda la maña esta en Game.saber.conceder_y_equipar_hechizo, y no aqui, porque su visor
 	# llama a lo mismo -- con una copia en cada sitio, la prueba seguiria pasando mientras esto se
 	# rompe.
-	if Game.conceder_y_equipar_hechizo(spell, pj):
+	if Game.saber.conceder_y_equipar_hechizo(spell, pj):
 		return
 	# No ha entrado: la casilla no puede quedarse marcada mintiendo. El motivo se dice de verdad —
 	# antes se imprimia "no caben mas" pasara lo que pasara, y con la causa real siendo "no te lo
@@ -1194,7 +1194,7 @@ func _set_spell(pressed: bool, spell: SpellData) -> void:
 	if cb != null:
 		cb.set_pressed_no_signal(false)
 	print("[debug] %s no entra: %s lleva %d puestos y el tope es %d." % [
-		spell.nombre, pj.nombre, Game.hechizos_equipados(pj).size(), Game.MAX_HECHIZOS])
+		spell.nombre, pj.nombre, Game.saber.hechizos_equipados(pj).size(), Game.saber.MAX_HECHIZOS])
 
 
 func _build_mejoras(vb: VBoxContainer) -> void:
@@ -1242,8 +1242,8 @@ func _rebuild_mejoras() -> void:
 	MenuScaffold.vaciar(_mej_rows)
 	var slot := _current_mej_slot()
 	var cats := _slot_categories(slot)
-	var mj: Dictionary = Game.equip_mejoras(slot)
-	var maxm: int = Upgrades.rareza_slots(Game.equip_rareza(slot))
+	var mj: Dictionary = Game.desgaste.equip_mejoras(slot)
+	var maxm: int = Upgrades.rareza_slots(Game.desgaste.equip_rareza(slot))
 	_mej_info.text = "  usadas %d / %d" % [Upgrades.total_mejoras(mj), maxm]
 	if cats.is_empty():
 		var l := Label.new()
@@ -1260,7 +1260,7 @@ func _rebuild_mejoras() -> void:
 		row.add_child(name_l)
 		var minus := Button.new()
 		minus.text = "-"
-		minus.pressed.connect(func(): Game.add_mejora(slot, cat, -1); _rebuild_mejoras())
+		minus.pressed.connect(func(): Game.desgaste.add_mejora(slot, cat, -1); _rebuild_mejoras())
 		row.add_child(minus)
 		var cnt := Label.new()
 		cnt.text = str(int(mj.get(cat, 0)))
@@ -1269,7 +1269,7 @@ func _rebuild_mejoras() -> void:
 		row.add_child(cnt)
 		var plus := Button.new()
 		plus.text = "+"
-		plus.pressed.connect(func(): Game.add_mejora(slot, cat, 1); _rebuild_mejoras())
+		plus.pressed.connect(func(): Game.desgaste.add_mejora(slot, cat, 1); _rebuild_mejoras())
 		row.add_child(plus)
 
 
@@ -1279,14 +1279,14 @@ func _toggle() -> void:
 	_construir()
 	_open = not _open
 	_panel.visible = _open
-	Game.debug_panel_open = _open
+	Game.partidas.debug_panel_open = _open
 	if _open:
 		MenuScaffold.al_frente(self)   # el que se abre manda: en la arena hay otros dos paneles
 		_sync_from_game()
 
 
 func _apply_stats() -> void:
-	Game.debug_set_abilities(
+	Game.dev.debug_set_abilities(
 		_stat_edits["fuerza"].text.to_int(),
 		_stat_edits["resistencia"].text.to_int(),
 		_stat_edits["destreza"].text.to_int(),

@@ -63,7 +63,7 @@ func _pj(piso: int) -> Combatant:
 		var s: String = SLOTS[(i + 1) % 5] if int(pr[5]) < 5 else SLOTS[i]
 		p.set("equipped_" + s, load("res://resources/armor/placas_%s.tres" % s))
 		p.equip_meta[s] = {"tier": int(pr[3]), "rareza": 0, "mejoras": {Upgrades.DUREZA: int(pr[4])}, "durabilidad": 1.0, "banda": 0}
-	return Game.crear_player_combatant(p)
+	return Game.ficha.crear_player_combatant(p)
 
 
 # EL MAGO DE REFERENCIA (19/11): el mismo nivel y lo bakeado, pero la habilidad del nivel en la MAGIA (Resistencia y
@@ -92,7 +92,7 @@ func _mago(piso: int) -> Array:
 		var s: String = SLOTS[(i + 1) % 5] if int(pr[5]) < 5 else SLOTS[i]
 		p.set("equipped_" + s, load("res://resources/armor/tela_%s.tres" % s))
 		p.equip_meta[s] = {"tier": int(pr[3]), "rareza": 0, "mejoras": {Upgrades.DUREZA: int(pr[4])}, "durabilidad": 1.0, "banda": 0}
-	var c: Combatant = Game.crear_player_combatant(p)
+	var c: Combatant = Game.ficha.crear_player_combatant(p)
 	var sp: SpellData = load("res://resources/spells/tormenta.tres")
 	var por_turno: float = sp.dano_base * StatsMath.magia_factor(c.hab("magia")) * c.magic_amp * c.magia_base_factor \
 		* StatsMath.SPELL_DAMAGE_MULT / float(sp.frases.size())

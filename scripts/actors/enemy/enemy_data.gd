@@ -476,7 +476,7 @@ func drop_factor_piso(piso: int) -> float:
 
 # --- SUBIR DE NIVEL ---
 # Si es > 0, este enemigo es el "guardián del rango" de ESE nivel: vencerlo desbloquea poder subir
-# a ese nivel (junto con tener rango C en alguna habilidad, ver Game.puede_subir_nivel). 0 = no lo es.
+# a ese nivel (junto con tener rango C en alguna habilidad, ver Game.excelia.puede_subir_nivel). 0 = no lo es.
 @export var nivel_que_otorga: int = 0
 
 # --- SEQUITO (mecanica del Rey Slime, jefe del piso 6) ---
@@ -1181,7 +1181,7 @@ func crear_combatant(t: float = 0.5, mutante: bool = false, es_jefe: bool = fals
 
 
 # LA CATEGORIA DEL CRISTAL QUE LLEVA DENTRO un cuerpo de este bicho, mutacion incluida. Un solo sitio porque
-# la usan dos caminos que no pueden discrepar: sacarlo con el minijuego (Game.start_extraction) y el que se
+# la usan dos caminos que no pueden discrepar: sacarlo con el minijuego (Game.recolectar.start_extraction) y el que se
 # queda en el suelo cuando el cadaver se pudre (Enemy.cristal_podrido, 05/10). Si se separan, un mutante
 # podrido soltaria un cristal de su especie normal.
 #

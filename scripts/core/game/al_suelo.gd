@@ -1,0 +1,144 @@
+# ============================================================
+# SOLTAR AL SUELO Y RECOGER
+# ============================================================
+extends Node
+
+
+# ============================================================
+#  SOLTAR items de la bolsa al SUELO (se pueden recoger con F)
+# ============================================================
+
+# Suelta `cantidad` unidades EQUIVALENTES a `modelo` (mismo tipo/categoria/calidad) de la
+# bolsa, dejandolas en el suelo junto al jugador. Devuelve cuantas solto.
+const SOLTAR_DELANTE := 30.0   # px por delante de los pies
+# delante = true: cae DELANTE de ti, a donde miras (la ruedita de cristales: es para cebar a un enemigo).
+func soltar_item(modelo: Resource, cantidad: int, delante: bool = false) -> int:
+	if modelo == null or cantidad <= 0:
+		return 0
+	var pnode := get_tree().get_first_node_in_group("player")
+	if pnode == null:
+		return 0
+	var parent: Node = pnode.get_parent()
+	if parent == null:
+		return 0
+
+	# UN SOLO MONTON EN EL SUELO (optimizacion 1A, 16/10): soltar 40 de cobre eran 40 nodos y, en multi, 40 viajes
+	# al host; ahora es un drop con su cantidad (DropPickup.cantidad, el "x40" que pinta). Los CRISTALES no: siguen
+	# cayendo de uno en uno, porque son cebo -- el slime se come UNO (ComerCristales) y un monton entero se lo
+	# tragaria de golpe.
+	var de_uno: bool = modelo is Cristal
+	var soltados: int = 0
+	while soltados < cantidad:
+		var item: Resource = _sacar_de_bolsa(modelo)
+		if item == null:
+			break
+		var n: int = 1
+		if not de_uno:
+			while soltados + n < cantidad and _sacar_de_bolsa(modelo) != null:
+				n += 1
+		# Pequeño offset aleatorio para que no queden todos apilados en el mismo pixel. Se
+		# calcula AQUI (quien suelta) tambien en multi: la posicion viaja ya resuelta y ambas
+		# maquinas ven el drop en el MISMO sitio.
+		var pos: Vector2 = pnode.global_position + Vector2(
+			randf_range(-18.0, 18.0), randf_range(-18.0, 18.0))
+		if delante:
+			var mira: Vector2 = pnode.get("_facing") if pnode.get("_facing") is Vector2 else Vector2.DOWN
+			pos = pnode.global_position + mira.normalized() * SOLTAR_DELANTE + Vector2(
+				randf_range(-6.0, 6.0), randf_range(-6.0, 6.0))
+		# El suelo es de la sala. El drop lo planta Net en TODOS los mundos (el mio incluido) con su id de
+		# red; aqui solo se saca de la bolsa.
+		Net.suelo.solicitar_soltar(item, pos, n)
+		soltados += n
+	if soltados > 0:
+		print("[bolsa] Sueltas %d x %s al suelo" % [soltados, _nombre_item(modelo)])
+	return soltados
+
+
+# Planta en el SUELO 'item' (n unidades iguales en un solo monton) en 'pos'. Sin sacarlo de ninguna bolsa: lo
+# usa lo que sale de una pelea (las flechas que se recuperan). En multi lo reparte Net, como todo el suelo.
+# 'lugar': el sitio donde cae, si no es el de esta maquina (en la sala: el piso de quien lo suelta, ver Net.suelo).
+func soltar_en_suelo(item: Resource, pos: Vector2, n: int = 1, lugar: String = "") -> void:
+	if item == null or n <= 0:
+		return
+	Net.suelo.solicitar_soltar(item, pos, n, lugar)
+
+
+# Mete un item recogido del suelo en la bolsa, con su descubrimiento, su log y su aviso del
+# HUD. Lo comparten la recogida local (player.gd, tecla F) y la concedida por red (Net): como
+# solo corre en el proceso de QUIEN recoge, el aviso sale solo en su pantalla.
+# n = cuantas iguales (un monton del suelo, DropPickup.cantidad): entran de golpe, sin un objeto por unidad.
+# El n que traiga el propio item NO cuenta: manda el del monton del suelo.
+func embolsar(item: Resource, n: int = 1) -> void:
+	n = maxi(1, n)
+	if item is MaterialItem:
+		var m := item as MaterialItem
+		m.n = n
+		# POR EL EMBUDO, no a 'materiales' a pelo: el COMBUSTIBLE va a la carbonera. Ahora que el
+		# carbon se puede soltar para pasarselo a un compañero, recogerlo por aqui lo metia en la
+		# bolsa -donde pesa, se guarda en el almacen y el farolillo no lo encuentra-, o sea que darle
+		# carbon a alguien se lo convertia en otra cosa.
+		Game.guardar_material(m)
+		Game.materiales_taller.descubrir(m.data)
+		print("Recoges: ", n, " x ", m.nombre(), " (", m.calidad_texto(), "). Total materiales: ",
+			Game.bolsa.total())
+		Game.recolectar._aviso_recogida(m.nombre(), n, m.calidad_texto())
+	elif item is Cristal:
+		var c := item as Cristal
+		Game.cristales.anadir(c, n)
+		print("Recoges: ", n, " x Cristal Cat ", c.categoria, " (", c.calidad_texto(),
+			"). Total cristales: ", Game.cristales.total())
+		Game.recolectar._aviso_recogida("Cristal T%d" % c.categoria, n, c.calidad_texto())
+	elif item is ConsumableData:
+		# Por el mismo embudo que las compra la tienda: es un contador, no una lista.
+		var cd := item as ConsumableData
+		# Si era un libro ya leido, add_consumable lo ha vendido y YA ha avisado el: aqui no se vuelve
+		# a avisar, o saldrian dos carteles seguidos diciendo cosas distintas del mismo objeto.
+		if Game.consumo.add_consumable(cd, n) > 0:
+			return
+		print("Recoges: ", n, " x ", cd.nombre, ". Total consumibles: ", Game.consumo.consumibles_total())
+		Game.recolectar._aviso_recogida(cd.nombre, n, "")
+
+
+# Saca de la bolsa UNA unidad equivalente al modelo (y la devuelve). null si no queda.
+func _sacar_de_bolsa(modelo: Resource) -> Resource:
+	if modelo is Cristal:
+		var c: Resource = Game.cristales.sacar_uno(modelo)
+		if c != null:
+			return c
+	elif modelo is MaterialItem:
+		var mm := modelo as MaterialItem
+		var m: Resource = Game.bolsa.sacar_uno(mm)
+		if m != null:
+			return m
+		# Y LA CARBONERA, que es otro saco. El carbon vive fuera de 'materiales' (no pesa, no va al
+		# almacen: ver la nota de Game.carbon), asi que mirando solo ahi arriba soltar un carbon
+		# devolvia 0 EN SILENCIO -- no habia ningun filtro que lo prohibiera, simplemente no se le
+		# buscaba donde esta. Al recogerlo, guardar_material() ya lo devuelve solo a la carbonera.
+		var c2: Resource = Game.carbonera.sacar_uno(mm)
+		if c2 != null:
+			return c2
+	elif modelo is ConsumableData:
+		# LAS POCIONES NO SON ITEMS: la bolsa las lleva como un contador por .tres
+		# (Game.consumables), asi que aqui no hay nada que "sacar" de un array -- se resta una y se
+		# devuelve el PROPIO recurso, que es lo unico que hace falta para saber que hay en el suelo.
+		# Como el .tres es compartido, el pickup no puede guardar estado por unidad; tampoco lo
+		# necesita.
+		var cd := modelo as ConsumableData
+		# Si era el ultimo cebo puesto, quitar_consumible ya lo saca del anzuelo.
+		if Game.consumo.quitar_consumible(cd, 1) <= 0:
+			return null
+		return cd
+	return null
+
+
+# Nombre legible de un item de bolsa (para logs / UI).
+func _nombre_item(item: Resource) -> String:
+	if item is Cristal:
+		var c := item as Cristal
+		return "Cristal de categoría %d (%s)" % [c.categoria, c.calidad_texto()]
+	if item is MaterialItem:
+		var m := item as MaterialItem
+		return "%s (%s)" % [m.nombre(), m.calidad_texto()]
+	if item is ConsumableData:
+		return (item as ConsumableData).nombre
+	return "?"

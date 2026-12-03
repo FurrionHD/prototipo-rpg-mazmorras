@@ -8,4 +8,4 @@ extends RefCounted
 static func abrir(enemigos: Array, embiste: bool = false) -> bool:
 	var pjs: Array = [Game.lider()]
 	pjs.append_array(Game.companeros())
-	return Game._abrir_pelea(enemigos, embiste, pjs)
+	return Game.en_pelea._abrir_pelea(enemigos, embiste, pjs)

@@ -84,15 +84,15 @@ func _extraccion_concedida(id: int, ok: bool) -> void:
 		return
 	var n = Net.enemigos._enem_nodos.get(id)
 	# Si el cuerpo ya no esta, o si mientras viajaba la respuesta se me ha puesto una pantalla delante
-	# (una pelea, otro minijuego), Game.start_extraction se iria de vacio y el candado se quedaria
+	# (una pelea, otro minijuego), Game.recolectar.start_extraction se iria de vacio y el candado se quedaria
 	# puesto PARA SIEMPRE: ese cuerpo diria "ocupado" el resto de la sesion aunque nadie lo trabajara.
 	# Era la razon de que el bug se "pegara" y reapareciera luego sin motivo. Se devuelve el candado.
-	if n == null or not is_instance_valid(n) or Game.hay_pelea_en_pantalla():
+	if n == null or not is_instance_valid(n) or Game.en_pelea.hay_pelea_en_pantalla():
 		soltar_extraccion(id)
 		return
 	# La marca ANTES de reentrar, o start_extraction volveria a pedir permiso en bucle.
 	n.set_meta("permiso_extraccion", true)
-	Game.start_extraction(n)
+	Game.recolectar.start_extraction(n)
 
 
 # La llama Game al TERMINAR de extraer: el cuerpo de verdad se desvanece en la maquina del dueño

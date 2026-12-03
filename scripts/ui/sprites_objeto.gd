@@ -213,14 +213,14 @@ static func _imagen_de(e: Dictionary) -> Image:
 # consumible y los cristales T1..T10 en sus estados. Lo usan el horno y la precarga.
 static func items_con_icono() -> Array:
 	var out: Array = []
-	for r in Game.rutas_materiales():
+	for r in Game.plantillas_item.rutas_materiales():
 		var d: MaterialData = load(r) as MaterialData
 		if d == null:
 			continue
 		for cal in [MaterialItem.Calidad.PURO, MaterialItem.Calidad.INTACTO,
 				MaterialItem.Calidad.NORMAL, MaterialItem.Calidad.DANADO]:
 			out.append(MaterialItem.crear(d, cal))
-	for r in Game.rutas_consumibles():
+	for r in Game.plantillas_item.rutas_consumibles():
 		var c: Resource = load(r)
 		if c != null:
 			out.append(c)
@@ -280,7 +280,7 @@ static func precargar(arbol: SceneTree, por_fotograma: int = 10) -> void:
 	# Tambien la CARGA de los .tres va repartida: cargar los ~250 de golpe antes de empezar era un
 	# tiron de 43 ms en un solo fotograma (medido).
 	var n: int = 0
-	for r in Game.rutas_materiales() + Game.rutas_consumibles():
+	for r in Game.plantillas_item.rutas_materiales() + Game.plantillas_item.rutas_consumibles():
 		var res: Resource = load(r)
 		if res is MaterialData:
 			for cal in [MaterialItem.Calidad.PURO, MaterialItem.Calidad.INTACTO,
@@ -410,7 +410,7 @@ static func _encargo(item: Resource) -> Dictionary:
 		return {"forma": "libro_" + marca, "color": cd.color_suelo()}
 	if item is ToolData:
 		var td := item as ToolData
-		var meta: Dictionary = Game.meta_de(item)
+		var meta: Dictionary = Game.desgaste.meta_de(item)
 		var tier: int = maxi(int(meta.get("tier", 1)), 1)
 		if td.es_lampara():
 			# EL FAROLILLO CAMBIA DE ASPECTO CON EL TIER (las tres referencias del jefe): farol cuadrado,
@@ -423,7 +423,7 @@ static func _encargo(item: Resource) -> Dictionary:
 			return {"forma": "farol_%d" % ft, "color": FAROL_COLOR[ft - 1]}
 		var forma_h: String = ["pico", "hoz", "hacha", "cana", "farol_1", "cuchillo"][int(td.tipo)]
 		# La cabeza, del METAL de su tier y su mejora -- el mismo que una espada (PaletaEquipo).
-		var mej_h: int = Game.mejoras_actuales(item)
+		var mej_h: int = Game.mejora.mejoras_actuales(item)
 		var col_h: Color = PaletaEquipo.base(PaletaEquipo.METAL, tier, mej_h)
 		# (06/11) EN PIXEL ART DE VERDAD si tiene su PNG (tools/equipo_herramientas.py --hornear): grises de indice
 		# tenidos aqui con la paleta del arma. Otra forma ("herr_px_") para no cargar el icono horneado viejo.
@@ -433,8 +433,8 @@ static func _encargo(item: Resource) -> Dictionary:
 	if item is BackpackData:
 		# EL CUERO DE SU TIER Y SU MEJORA, el mismo que lleva una armadura de cuero (PaletaEquipo): antes
 		# todas las mochilas salian del mismo marron y una T3 no se distinguia de la basica.
-		var m: Dictionary = Game.meta_de(item)
-		var mej: int = Game.mejoras_actuales(item)
+		var m: Dictionary = Game.desgaste.meta_de(item)
+		var mej: int = Game.mejora.mejoras_actuales(item)
 		# (06/11) En pixel si tiene su PNG: grises de indice tenidos con el CUERO de la armadura (FIBRA).
 		if ResourceLoader.exists(ruta_herramienta("mochila")):
 			return {"herramienta": "mochila", "tier": maxi(int(m.get("tier", 1)), 1), "mej": mej,

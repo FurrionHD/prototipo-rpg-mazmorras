@@ -12,7 +12,7 @@
 #     DECRECIENTE (dim_sum). En un arma, por tanto, CADA mejora sube el daño raw.
 #   - Categorias DISTINTAS por tipo, con GATING por clase de armadura. Durabilidad
 #     (mantenimiento) y Resistencia a estados ya estan ACTIVAS. La Durabilidad no da un
-#     stat de combate: sube el MAXIMO de durabilidad del item (ver Game.max_durabilidad).
+#     stat de combate: sube el MAXIMO de durabilidad del item (ver Game.desgaste.max_durabilidad).
 # ============================================================
 
 extends RefCounted
@@ -172,7 +172,7 @@ const RESISTENCIA_STEP := 0.03    # -prob. de estados: la mejora dedicada en un 
 # exactamente lo mismo que ir DESNUDO (medido: los dos al 15%, que era el suelo de la carne). Un
 # equipo entero no puede valer cero en un eje del juego, y menos uno que se compra con el tier.
 #
-# Tres sumandos, y los tres se PONDERAN POR COBERTURA de slot en Game.armor_mods (igual que la
+# Tres sumandos, y los tres se PONDERAN POR COBERTURA de slot en Game.ficha.armor_mods (igual que la
 # reduccion de daño). Eso es lo que hace que la armadura COMPLETA valga mas que dos piezas sueltas,
 # que es justo lo que no pasaba: sin ponderar, un guantelete con la mejora rendia como un peto.
 #
@@ -200,7 +200,7 @@ const RESISTENCIA_STEP_ARMADURA := 0.10
 
 
 # Lo que una PIEZA de armadura aporta de resistencia a estados SI CUBRIERA EL CUERPO ENTERO. Quien
-# la llama la pondera por la cobertura de su slot (Game.armor_mods, y la ficha en
+# la llama la pondera por la cobertura de su slot (Game.ficha.armor_mods, y la ficha en
 # MenuScaffold.filas_armadura): aqui no se puede hacer porque una pieza no sabe cuanto tapa.
 static func resist_de_armadura(rareza: int, mejoras: Dictionary, tier: int = 1) -> float:
 	var base: float = RESIST_BASE_COBERTURA + RESIST_BASE_RAREZA * float(maxi(rareza, 0)) \
@@ -324,7 +324,7 @@ static func rareza_mult_capacidad(r: int) -> float:
 #  ventana, el tempo y el numero de golpes, que es lo que hace que se note como "esta herramienta va
 #  conmigo" y no como un numerito.
 #
-#  Precedente en el codigo: tool_destreza_bonus hace justo esto en Game.start_extraction.
+#  Precedente en el codigo: tool_destreza_bonus hace justo esto en Game.recolectar.start_extraction.
 #
 #  BAJADO A LA MITAD (de [20,32,46]) el 29/07: con 20 de suelo, una herramienta COMUN ya se comia el
 #  grueso del problema y lo que quedaba por delante era poco. Con 10 la de andar por casa ayuda un
@@ -358,7 +358,7 @@ const TOOL_AFINIDAD_VETA := [1.00, 1.12, 1.25]
 # -N GOLPES/CORTES/HACHAZOS. Filas = rareza 0..7 (Comun..Pristino), columnas = BANDA del metal
 # (bruto / veteado / profundo). Que el sub-tier del mineral decida la columna es LA razon de ser
 # de esta tabla: hasta ahora el sub-tier solo servia para gatear mejoras y no se podia fabricar
-# nada con el (ver Game.lingotes_herramienta, que es la excepcion deliberada a esa regla).
+# nada con el (ver Game.materiales_taller.lingotes_herramienta, que es la excepcion deliberada a esa regla).
 #
 # Los topes los fijo el usuario: bruto llega a -2 en Mitico; veteado a -2 ya en Legendario;
 # profundo empieza a -2 en Epico y es el UNICO que llega a -3, en Obra maestra y Pristino.
@@ -394,7 +394,7 @@ static func banda_columna(mejora_min: int) -> int:
 #
 # La CAÑA es la que mas se aleja del molde: su 'golpes_menos' no descuenta golpes (no los hay), lo
 # gasta en ALARGAR la ventana del tiron (ver fishing_spot.VENTANA_POR_PUNTO). La afinidad si entra
-# igual que en los otros tres, por el denominador de Game._reto_recoleccion.
+# igual que en los otros tres, por el denominador de Game.recolectar._reto_recoleccion.
 static func tool_mods(tipo: int, tier: int, rareza: int, banda: int) -> Dictionary:
 	var t: int = clampi(tier - 1, 0, TOOL_AFINIDAD_TIER.size() - 1)
 	var r: int = clampi(rareza, 0, TOOL_GOLPES_MENOS.size() - 1)
@@ -415,7 +415,7 @@ static func tool_mods(tipo: int, tier: int, rareza: int, banda: int) -> Dictiona
 # roto para esto. Lo que da:
 #
 #   afinidad  -> SOLO ensancha la zona. Entra en el denominador de la dificultad con la que se
-#                calcula el ANCHO (Game.start_extraction), no en la del marcador ni en la de las
+#                calcula el ANCHO (Game.recolectar.start_extraction), no en la del marcador ni en la de las
 #                pulsaciones: te da margen, no te frena el minijuego.
 #   perdona   -> fallos que no cuentan, por RAREZA (Epico+ uno, Obra maestra y Pristino dos).
 #   drop      -> ver cuchillo_drop_mult.
@@ -511,7 +511,7 @@ static func weapon_categories(w: WeaponData) -> Array:
 	if w != null and w.es_magica:
 		# El baston lleva LAS MISMAS que la varita (decision del usuario del 15/09/2026): Agudeza y Peso,
 		# las de cuerpo a cuerpo, "molestaban y lo hacian confuso". Las que ya tuviera se devuelven al
-		# cargar la partida (Game._devolver_mejoras_melee_de_baston).
+		# cargar la partida (Game.mejora._devolver_mejoras_melee_de_baston).
 		return wand_categories()
 	var cats: Array = [AGUDEZA, PRECISION]
 	if w != null and int(w.dano_tipo) == 1:  # CONTUNDENTE
@@ -762,7 +762,7 @@ static func armor_piece_mods(a: ArmorData, tmult: float, rareza: int, mejoras: D
 # CALIDAD (la defensa) escala con tier/rareza/mejoras, y lo que es del TAMAÑO (velocidad, esquiva)
 # sale crudo del .tres.
 #
-# Hasta ahora esto no existia y Game.loadout_mods() leia los tres campos del .tres a pelo: era la
+# Hasta ahora esto no existia y Game.ficha.loadout_mods() leia los tres campos del .tres a pelo: era la
 # UNICA rama del loadout que no pasaba por aqui (un arma a dos manos, e incluso una daga en la
 # secundaria, si escalaban su bloqueo). De ahi que todos los escudos rindieran igual por mucho que
 # la ficha enseñara T3 Pristino... y que la tienda cobrara el tier igual que a todo lo demas.

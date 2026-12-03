@@ -15,7 +15,7 @@
 #
 #  OJO con los diccionarios indexados por Resource (item_meta, consumables): no me fio de que
 #  sobrevivan a la ida y vuelta como CLAVES, asi que se guardan "desmontados" en arrays
-#  paralelos y Game los rearma al cargar (ver Game.exportar_partida / importar_partida).
+#  paralelos y Game los rearma al cargar (ver Game.partidas.exportar_partida / importar_partida).
 # ============================================================
 
 extends Resource
@@ -55,7 +55,7 @@ const VERSION_MUNDO := 1
 @export var metalico: float = 0.0
 # IMAGEN del cuerpo: los BYTES de un PNG ya encogido y CUADRADO (vacio = sin imagen, cuerpo de
 # color plano). Van los bytes y no la ruta al fichero original a proposito: asi la ranura es
-# AUTONOMA y no se queda sin cara porque el jugador moviera la foto de sitio. Ver Game.png_cuadrado.
+# AUTONOMA y no se queda sin cara porque el jugador moviera la foto de sitio. Ver Game.caras.png_cuadrado.
 @export var imagen: PackedByteArray = PackedByteArray()
 # Cuanto tiñe el color por encima de esa imagen (0 = imagen limpia, 1 = solo color). Sin imagen
 # no pinta nada. Default 1 = como se comportaba antes de que existieran las imagenes.
@@ -109,7 +109,7 @@ const VERSION_MUNDO := 1
 
 # --- Personaje ---
 # ability_internal es la FUENTE DE VERDAD de las stats (las player_* se derivan de ella con
-# Game.actualizar_estado()). Guardar solo las visibles perderia el progreso a medio cocer.
+# Game.excelia.actualizar_estado()). Guardar solo las visibles perderia el progreso a medio cocer.
 @export var ability_internal: Dictionary = {}
 # Lo que YA esta CONSOLIDADO: el interno en el momento del ultimo descanso. Las player_* se
 # derivan de ESTO, no del interno, asi que lo ganado desde el ultimo altar queda pendiente.
@@ -197,7 +197,7 @@ const VERSION_MUNDO := 1
 @export var money: int = 0
 # Los contadores OCULTOS de los OFICIOS (調合 y compañia): suben solos al craftear pociones
 # (mezcla), fundir/batir (metalurgia), curtir (peleteria) y forjar (herreria). Son lo que
-# DESBLOQUEA su habilidad de desarrollo al subir de nivel (ver Game.DESARROLLOS/_req_cumplido).
+# DESBLOQUEA su habilidad de desarrollo al subir de nivel (ver Game.excelia.DESARROLLOS/_req_cumplido).
 # El interruptor de cada oficio NO se guarda aparte: se re-enciende al importar iterando
 # desarrollos_elegidos.
 @export var mezcla_exp: float = 0.0
@@ -232,7 +232,7 @@ const VERSION_MUNDO := 1
 # JugadorData —al reves que registro_pesca— porque el texto lo lee EL JUGADOR, no el personaje.
 #
 # Y NO viaja en el snapshot del mundo del host (Net.partida._congelar_mi_mundo) ni se borra al entrar en un
-# mundo ajeno (Game.limpiar_mundo_heredado), a diferencia de bosses_derrotados: no es progreso DEL
+# mundo ajeno (Game.partidas.limpiar_mundo_heredado), a diferencia de bosses_derrotados: no es progreso DEL
 # MUNDO. Lo que has leido lo has leido, juegues donde juegues, y la coleccion del host no es la tuya.
 @export var biblioteca: Dictionary = {}
 
@@ -322,7 +322,7 @@ const VERSION_MUNDO := 1
 @export var equipped_spells: Array = []     # .tres de los hechizos que el lider LLEVA PUESTOS
 # Y los que SABE, que ya no son los mismos: aprender no tiene tope y llevar puesto si (MAX_HECHIZOS).
 # Las partidas anteriores al reparto llegan con esto vacio y se reparan solas al leerlas -- lo que
-# hubiera en equipped_spells era justo lo que se sabia (ver Game.hechizos_sabidos).
+# hubiera en equipped_spells era justo lo que se sabia (ver Game.saber.hechizos_sabidos).
 @export var hechizos_aprendidos: Array = []
 # HABILIDADES de arma del LIDER (los compañeros las llevan dentro de su PersonajeData, que ya
 # viaja en `plantilla`). Ver PersonajeData.habilidades_aprendidas / loadout_habilidades.
@@ -343,7 +343,7 @@ const VERSION_MUNDO := 1
 
 # LEGACY (partidas anteriores al 29/07). Cuando las herramientas eran .tres del proyecto sin
 # identidad propia bastaba su RUTA. Ya no se ESCRIBEN; se conservan los campos para que un save
-# viejo cargue sin quejarse. Ver el bloque de migracion en Game.importar_partida: la unica ruta que
+# viejo cargue sin quejarse. Ver el bloque de migracion en Game.partidas.importar_partida: la unica ruta que
 # pueden contener es la de una de las tres basicas (no habia forma de conseguir ninguna otra
 # herramienta en el juego), asi que descartarlas no pierde absolutamente nada.
 @export var pico: String = ""
@@ -423,7 +423,7 @@ const VERSION_MUNDO := 1
 @export var vistas_baseline: Dictionary = {}
 @export var tiempo_mazmorra: float = 0.0
 # {piso: unix time en que cayo el jefe}. Va al save y NO a la RAM porque su reloj es el de PARED
-# (ver Game.bosses_sello): un jefe muerto sigue rehaciendose con el juego cerrado, asi que apagar y
+# (ver Game.reloj_jefes.bosses_sello): un jefe muerto sigue rehaciendose con el juego cerrado, asi que apagar y
 # volver a entrar ya no lo resucita de golpe. Con default {} no invalida partidas viejas -arrancan
 # con todos los jefes de pie, que es lo que pasaba antes al cerrar-, asi que no sube VERSION.
 @export var bosses_sello: Dictionary = {}

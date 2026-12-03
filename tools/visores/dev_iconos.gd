@@ -77,7 +77,7 @@ func _ready() -> void:
 		items.append(load(f))
 	for t in [2, 3]:
 		var far: Resource = (load("res://resources/tools/farolillo_basico.tres") as Resource).duplicate()
-		Game.meta_de(far)["tier"] = t
+		Game.desgaste.meta_de(far)["tier"] = t
 		items.append(far)
 	# LOS CRISTALES: T1..T10 normales, luego los estados de T1, T5 y T10, y un T11 y un T21.
 	for t in range(1, 11):

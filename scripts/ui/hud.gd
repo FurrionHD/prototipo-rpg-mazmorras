@@ -302,7 +302,7 @@ func _refrescar_interaccion() -> void:
 	# Nada que enseñar con un menu, un minijuego o una pelea delante. En MULTI (o en un mundo compartido) el arbol NO se
 	# pausa: pescando o picando una veta el cartel seguia diciendo "F Pescar" y la F ya era otra cosa (playtest 09/10).
 	# Por eso tambien hay_modal(): la pesca y las faenas ponen el suyo.
-	if jugador != null and jugador.has_method("objetivo_interaccion") and not get_tree().paused 			and Game._active_layer == null and not Game.combate_activo() and not Game.hay_modal():
+	if jugador != null and jugador.has_method("objetivo_interaccion") and not get_tree().paused 			and Game._active_layer == null and not Game.en_pelea.combate_activo() and not Game.hay_modal():
 		objetivo = jugador.objetivo_interaccion()
 	if objetivo == null:
 		_inter.visible = false
@@ -735,10 +735,10 @@ func _refrescar_farol() -> void:
 	if not puesto:
 		return
 	_farol_box.hay_luz = Game.lampara_llama > 0.0
-	_farol_box.llama = Game.llama_fraccion()
-	var total: float = Game.luz_total_restante()
-	var carbon: int = Game.carbon_restante()
-	var radio: float = Game.radio_lampara()
+	_farol_box.llama = Game.utiles.llama_fraccion()
+	var total: float = Game.utiles.luz_total_restante()
+	var carbon: int = Game.utiles.carbon_restante()
+	var radio: float = Game.utiles.radio_lampara()
 	# Los textos y el COLOR solo si cambian: add_theme_color_override en cada fotograma avisa al Label de un cambio de
 	# tema 60 veces por segundo (optimizacion 1B, 16/10).
 	var firma: String = "%d|%s|%s|%.1f" % [carbon, _texto_luz(total), total < AVISO_LUZ, radio]
@@ -786,12 +786,12 @@ func _process(_delta: float) -> void:
 		_counts.text = "[F] Interactuar   [I/B] Inventario   [C] Personaje   [Q] Curación óptima\n[G] Soltar cristales   [F1] Ayuda   [F3] FPS   [Esc] Pausa"
 
 	# LA MOCHILA: el numero encima, y el nivel + el color del agua los pinta ella sola con el ratio
-	# de carga (ver cuadro_carga.gd y Game.color_carga).
+	# de carga (ver cuadro_carga.gd y Game.desgaste.color_carga).
 	# Cada numero UNA vez (optimizacion 1B, 16/10): antes la capacidad se calculaba 4 veces por fotograma (recorre el
 	# grupo entero) y el peso 3. Y los textos solo se reescriben si cambian.
-	var peso: float = Game.peso_actual()
-	var cap: float = Game.capacidad_carga()
-	var ratio: float = 0.0 if cap <= 0.0 else peso / cap   # = Game.ratio_carga
+	var peso: float = Game.ficha.peso_actual()
+	var cap: float = Game.ficha.capacidad_carga()
+	var ratio: float = 0.0 if cap <= 0.0 else peso / cap   # = Game.ficha.ratio_carga
 	_peso_box.ratio = ratio
 	var firma: String = "%d|%d|%d|%s" % [roundi(peso), roundi(cap), roundi(ratio * 100.0), ratio >= Game.overload_threshold]
 	if firma != _firma_peso:

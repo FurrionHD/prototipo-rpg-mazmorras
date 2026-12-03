@@ -359,13 +359,13 @@ func _marcar_mutante(actor: Control, fig: ColorRect, c: Combatant) -> void:
 # SIN FICHA, NO HAY MUÑECO. Un combate suelto de pruebas (F6) o un compañero espejado en red antes
 # de que llegue su roster no tienen PersonajeData detrás -- MunecoJugador.montar() necesita uno de
 # verdad, así que en esos casos no se toca nada y se queda el ColorRect tintado de _montar_figura
-# (que ya sabe degradar: mira Game.pj_de_combatant en _color_de/_material_de).
+# (que ya sabe degradar: mira Game.estados_mapa.pj_de_combatant en _color_de/_material_de).
 #
 # MIRA AL NORTE (dir 4, de espaldas a cámara): en combate el jugador mira a los enemigos. Es la
 # dirección CONTRARIA a la ficha de detalle (combate_detalle.gd, que lo enseña de cara) -- las dos
 # van a propósito por separado, no las unifiques en una constante compartida.
 func _poner_muneco(fig: ColorRect, c: Combatant) -> void:
-	var pj: PersonajeData = Game.pj_de_combatant(c)
+	var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 	if pj == null:
 		return
 	var m := MunecoJugador.new()
@@ -405,7 +405,7 @@ func repintar_cara(c: Combatant, i: int) -> void:
 	if i < 0 or i >= _pantalla._bloques_aliados.size():
 		return
 	var b: Dictionary = _pantalla._bloques_aliados[i]
-	var pj: PersonajeData = Game.pj_de_combatant(c)
+	var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 	var m: MunecoJugador = _muneco_de(b)
 	if m != null and pj != null:
 		m.montar(pj)
@@ -434,7 +434,7 @@ func _combatant_de_bloque_aliado(b: Dictionary) -> Combatant:
 # _golpe_mano); si no, siempre la derecha.
 # 'mano': la del golpe (0 derecha, 1 izquierda); -1 = no se sabe y se alterna.
 func _anim_golpe_de(c: Combatant, mano: int = -1) -> String:
-	var pj: PersonajeData = Game.pj_de_combatant(c)
+	var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 	if pj == null:
 		return "golpe"
 	var main = pj.equipped_main

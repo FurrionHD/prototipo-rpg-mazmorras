@@ -284,7 +284,7 @@ var tienda_t2_host: bool = false
 
 # ATAJOS por piso del MUNDO DEL HOST (los jefes que el ha matado). Misma regla que la tienda T2:
 # estas en SU mundo, asi que sus accesos abiertos existen para todos. Llega en el handshake y se
-# UNE con los tuyos en Game.pisos_desbloqueados() -- lo que abras en sesion (ver _boss_caido) se
+# UNE con los tuyos en Game.reloj_jefes.pisos_desbloqueados() -- lo que abras en sesion (ver _boss_caido) se
 # apunta ya en el Game de cada uno, asi que no hace falta re-difundir esta lista.
 var pisos_host: Array = []
 
@@ -443,7 +443,7 @@ func _pedir_abrir_lan(codigo: String) -> void:
 		return
 	var quien := multiplayer.get_remote_sender_id()
 	# Solo el DUEÑO de la partida: un amigo que ya esta dentro no puede cambiarle la puerta.
-	if String(_identidades.get(quien, "")) != Game.sala_dueno:
+	if String(_identidades.get(quien, "")) != Game.partidas.sala_dueno:
 		_lan_respuesta.rpc_id(quien, false, [], "Solo quien abrió la partida puede abrirla a la LAN.")
 		return
 	_codigo_lan = codigo
@@ -747,7 +747,7 @@ func hostear(codigo: String, puerto: int = PUERTO) -> int:
 	mapa._sembrar_mapa_sesion()    # el mapa de la sesion arranca siendo el MIO: se juega en mi mundo
 	# Y la MAZMORRA VIVA del mundo, como quedo al guardarse (pisos congelados, suelo, jefes...).
 	if mundo_compartido:
-		pisos.sembrar_sesion(Game.sesion_guardada)
+		pisos.sembrar_sesion(Game.partidas.sesion_guardada)
 	Game._refrescar_pausa()   # regimen multi: los menus dejan de pausar el arbol
 	estado_cambiado.emit("Partida abierta. Esperando a que se unan...")
 	return OK
@@ -849,7 +849,7 @@ func desconectar() -> void:
 	_mis_modales = []
 	_modales_de.clear()
 	lan_abierta = false
-	Game.vistos_mundo.clear()   # lo descubierto por los demas era de la sesion, no mio
+	Game.materiales_taller.vistos_mundo.clear()   # lo descubierto por los demas era de la sesion, no mio
 	_peleando = false
 	peleas._pelea_id = 0
 	peleas._pelea_participantes.clear()
@@ -945,7 +945,7 @@ func _mi_id() -> int:
 func anunciar_lugar(lugar: String) -> void:
 	_mi_lugar = lugar
 	jugadores.forzar_estado()   # los del sitio nuevo tienen que verme ya, aunque este quieto
-	Game.olvidar_zonas_ajenas()   # las zonas de pelea de los demas eran del sitio de antes
+	Game.arena_mapa.olvidar_zonas_ajenas()   # las zonas de pelea de los demas eran del sitio de antes
 	if activo:
 		if es_host:
 			for pid in _peers:
@@ -971,7 +971,7 @@ func _cambiar_lugar(emisor: int, lugar: String) -> void:
 			a = null
 		if a == null or not is_instance_valid(a):
 			_crear_avatar_nodo(emisor)
-		Game.reanunciar_mi_zona()   # llega con mi pelea empezada: que la vea desde fuera
+		Game.arena_mapa.reanunciar_mi_zona()   # llega con mi pelea empezada: que la vea desde fuera
 	else:
 		if a != null and is_instance_valid(a):
 			a.queue_free()
@@ -1146,7 +1146,7 @@ func _liberar_vetas_de(quien: int) -> void:
 func _identidad_de_peer(peer: int) -> String:
 	return String(_identidades.get(peer, ""))
 # El peer de una identidad, o 0 si no esta conectada. Es lo que decide cual de las DOS VIAS de la
-# excelia se toma (ver Game.recoger_encargo): mandarsela, o escribirla en su JugadorData.
+# excelia se toma (ver Game.encargos_grupo.recoger_encargo): mandarsela, o escribirla en su JugadorData.
 func peer_de_identidad(identidad: String) -> int:
 	if identidad.is_empty() or not activo:
 		return 0
@@ -1318,7 +1318,7 @@ func _saludar(codigo: String, protocolo: int, identidad: String, nombre_visible:
 			# mundo sin que nadie se enterase.
 			# Salvo QUIEN LANZO LA SALA, que es su mundo: en uno recien creado todavia no tiene personaje
 			# (la sala lo estrena vacio) y no hay nadie dentro a quien preguntarle.
-			if soy_sala and identidad == Game.sala_dueno:
+			if soy_sala and identidad == Game.partidas.sala_dueno:
 				estado_cambiado.emit("%s estrena el mundo: está creando su personaje." % nombre_visible)
 				partida._crea_tu_personaje.rpc_id(quien, nombre_para_invitados())
 				return
@@ -1443,7 +1443,7 @@ func humanos_dentro() -> Array:
 func nombre_para_invitados() -> String:
 	if not soy_sala:
 		return Game.player_nombre
-	var jd = Game.jugadores_mundo.get(Game.sala_dueno)
+	var jd = Game.jugadores_mundo.get(Game.partidas.sala_dueno)
 	if jd is JugadorData and not (jd as JugadorData).nombre_visible.is_empty():
 		return (jd as JugadorData).nombre_visible
 	return String(Mundos.entrada(Mundos.abierto).get("nombre", "este mundo"))
@@ -1514,8 +1514,8 @@ func _admitir(quien: int, color: Color, metal: float, nombre: String, lugar: Str
 	# aun no me tendria en _peers y lo tiraria en la puerta (mi sequito no le apareceria). Viaja la
 	# SEMILLA del mundo del host (para generar la MISMA mazmorra sin replicar geometria) y mi lugar.
 	_presentarse.rpc_id(quien, Game.player_color, Game.player_metalico, Game.player_nombre,
-		_mi_lugar, Game.semilla_mundo, Game.tienda_t2_abierta(), fotos.publicar_pj(Game.lider()),
-		Game.player_color_alpha, PackedInt32Array(Game.pisos_desbloqueados()),
+		_mi_lugar, Game.semilla_mundo, Game.tienda.tienda_t2_abierta(), fotos.publicar_pj(Game.lider()),
+		Game.player_color_alpha, PackedInt32Array(Game.reloj_jefes.pisos_desbloqueados()),
 		Game.lider().aspecto_completo()["piezas"])
 	# Registro mutuo (en el host): apunta al nuevo y me re-anuncia el grupo a todos, el ya incluido.
 	_registrar_peer(quien, color, metal, nombre, lugar, huella, alpha, true, piezas)
@@ -1538,7 +1538,7 @@ func _admitir(quien: int, color: Color, metal: float, nombre: String, lugar: Str
 	# LA BIBLIOTECA DEL MUNDO. Mientras jugais juntos es COMUN: lo que lea uno cuenta para todos, que
 	# es lo que se espera de una estanteria compartida -- si tu hermano ya se ha leido el del kebab,
 	# el texto esta desbloqueado y no tiene sentido que a ti te lo vuelva a dar el gacha.
-	# Al desconectar, cada uno recupera la suya (ver Game.exportar_partida_invitado).
+	# Al desconectar, cada uno recupera la suya (ver Game.partidas.exportar_partida_invitado).
 	hogar._set_biblioteca.rpc_id(quien, Game.biblioteca)
 	# Y LO DESCUBIERTO: las recetas que ya se enseñan en este mundo (ver _set_vistos_mundo).
 	hogar._set_vistos_mundo.rpc_id(quien, hogar._vistos_de_todos())
@@ -1890,5 +1890,5 @@ func _on_server_disconnected() -> void:
 	desconectar()
 	if en_mazmorra:
 		Game.current_floor = 1
-		Game.olvidar_mazmorra()
+		Game.mapa_visto.olvidar_mazmorra()
 		_sacar_a_escena("res://scenes/levels/town.tscn")

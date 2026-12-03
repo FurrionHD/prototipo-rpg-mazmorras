@@ -15,7 +15,7 @@
 #     HIERRO_COMPLETO  -> -vel, DEF alta
 #     PLACAS (maxima)  -> -vel (lo mas lento), DEF maxima
 #
-#  Cada pieza aporta TRES cosas (ver Game.armor_mods()):
+#  Cada pieza aporta TRES cosas (ver Game.ficha.armor_mods()):
 #   1) DEF plana ADITIVA (defensa_base x motion_def x tier): suma a la DEF del
 #      jugador y pasa por la mitigacion K/(K+DEF). SIN techo (escala con el tier).
 #   2) % de REDUCCION de dano: NO se suma, se PROMEDIA por cobertura de slot. Acotado.
@@ -79,7 +79,7 @@ static func es_ligera(t: int) -> bool:
 	return t == Tipo.CUERO or t == Tipo.HIERRO or t == Tipo.TELA
 
 # --- Durabilidad por CATEGORIA ---
-# Cuanto mas pesada, mas aguanta: multiplica el maximo de durabilidad (ver Game.max_durabilidad).
+# Cuanto mas pesada, mas aguanta: multiplica el maximo de durabilidad (ver Game.desgaste.max_durabilidad).
 # Sigue la misma escalera que motion_def (15/09/2026): cuero 1.0, hierro 1.4, hierro completo 1.8,
 # placas 2.2. Solo cambia el maximo; lo guardado es la fraccion, asi que las piezas viejas conservan
 # su % y a partir de ahi duran mas.
@@ -92,7 +92,7 @@ static func es_ligera(t: int) -> bool:
 
 # --- Velocidad (como las armas: >1 acelera, <1 frena) ---
 # cuero 1.04, hierro 1.00 (base), hierro completo 0.93, placas 0.88. Se combina por
-# cobertura en Game.armor_mods() y afecta al ATB de combate y al movimiento en mapa.
+# cobertura en Game.ficha.armor_mods() y afecta al ATB de combate y al movimiento en mapa.
 @export var velocidad_mult: float = 1.0
 
 # PRECIO base (ver WeaponData.valor_base). La tienda las vende (mostradores T1 y T2, siempre a

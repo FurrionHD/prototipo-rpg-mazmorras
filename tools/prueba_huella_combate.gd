@@ -144,7 +144,7 @@ func _jugar(escenario: String) -> PackedStringArray:
 
 
 # ------------------------------------------------------------
-#  LA PELEA DE LA SALA: montada SOLO CON FICHAS (Game.abrir_pelea_de_fichas), sin grupo propio.
+#  LA PELEA DE LA SALA: montada SOLO CON FICHAS (Game.en_pelea.abrir_pelea_de_fichas), sin grupo propio.
 #  El grupo de la partida de referencia se reparte entre DOS humanos falsos; cada uno tiene su pantalla
 #  espejo, y el piloto pulsa en la del humano al que el anfitrion le ha pedido el turno. La huella es
 #  la pantalla del anfitrion (la de la sala) y lo que pulsa cada humano.
@@ -162,7 +162,7 @@ func _jugar_fichas(escenario: String) -> PackedStringArray:
 	var base: String = escenario.replace("fichas_", "mundo_")
 	if not FileAccess.file_exists(MUNDO_REF):
 		return PackedStringArray(["SIN PARTIDA DE REFERENCIA (tools/huellas/mundo_ref.tres)"])
-	Game.importar_partida(ResourceLoader.load(MUNDO_REF, "", ResourceLoader.CACHE_MODE_IGNORE))
+	Game.partidas.importar_partida(ResourceLoader.load(MUNDO_REF, "", ResourceLoader.CACHE_MODE_IGNORE))
 	var pjs: Array = [Game.lider()]
 	for comp in Game.companeros():
 		pjs.append(comp)
@@ -178,7 +178,7 @@ func _jugar_fichas(escenario: String) -> PackedStringArray:
 		for pj in suyos:
 			var f: Dictionary = Net.partida.ficha_a_dict(pj)
 			# Sin cuerpo en el mapa no hay aguante que medir: entra descansado (misma formula que el jugador).
-			var maxi_: float = Game.max_aguante_de(pj)
+			var maxi_: float = Game.excelia.max_aguante_de(pj)
 			f["aguante"] = [maxi_, maxi_]
 			fichas.append(f)
 			dueno_de[pj] = PEERS_FALSOS[g]
@@ -197,7 +197,7 @@ func _jugar_fichas(escenario: String) -> PackedStringArray:
 	var peleas_de_verdad = Net.peleas
 	Net.peleas = red_falsa
 	Net.activo = true
-	var huecos: Dictionary = Game.abrir_pelea_de_fichas(nodos, false, grupos)
+	var huecos: Dictionary = Game.en_pelea.abrir_pelea_de_fichas(nodos, false, grupos)
 	var pelea: Node = Game._active_layer.get_child(0) if is_instance_valid(Game._active_layer) else null
 	if pelea == null or huecos.is_empty():
 		_traza.append("NO SE HA MONTADO la pelea de fichas")
@@ -266,7 +266,7 @@ func _jugar_fichas(escenario: String) -> PackedStringArray:
 	Game._active_enemies.clear()
 	Game._active_player_cs = []
 	Game._active_player_pjs = []
-	Game.esconder_mundo(false)
+	Game.recolectar.esconder_mundo(false)
 	for n in nodos:
 		n.queue_free()
 	Net.peleas = peleas_de_verdad
@@ -291,16 +291,16 @@ func _montar_con_mundo(pelea: Node, escenario: String) -> bool:
 	var d = ResourceLoader.load(MUNDO_REF, "", ResourceLoader.CACHE_MODE_IGNORE)
 	if not (d is SaveData):
 		return false
-	Game.importar_partida(d)
+	Game.partidas.importar_partida(d)
 	var pjs: Array = [Game.lider()]
 	for comp in Game.companeros():
 		pjs.append(comp)
 	var pcs: Array = []
 	for pj in pjs:
-		var c: Combatant = Game.crear_player_combatant(pj)
+		var c: Combatant = Game.ficha.crear_player_combatant(pj)
 		# La energia la pone start_combat con el aguante del mapa (player._calc_max_aguante), que aqui no
 		# hay: se calcula con la misma formula y se entra descansado.
-		c.max_energy = maxf(1.0, Game.max_aguante_de(pj))
+		c.max_energy = maxf(1.0, Game.excelia.max_aguante_de(pj))
 		c.current_energy = c.max_energy
 		pcs.append(c)
 	Game._active_player_pjs = pjs

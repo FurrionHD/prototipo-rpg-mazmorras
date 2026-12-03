@@ -95,7 +95,7 @@ func _correr() -> void:
 
 
 const RANURA := 85   # la de esta herramienta (las pruebas de red usan 70-84 y 86-89)
-const ATAJO := 6     # el piso con jefe mas cercano al 8 (Game.BOSSES)
+const ATAJO := 6     # el piso con jefe mas cercano al 8 (Game.reloj_jefes.BOSSES)
 
 
 # HUIR de la pelea que tenga en pantalla (si hay): en mi turno, el cuerpo al borde de la zona y el sexto boton, que ahi
@@ -103,7 +103,7 @@ const ATAJO := 6     # el piso con jefe mas cercano al 8 (Game.BOSSES)
 # prueba_town_dos_comun.huir(), que solo la busca en Game. Devuelve si salio.
 func _salir_de_pelea(j) -> bool:
 	var t := 0.0
-	while (Game.hay_pelea_en_pantalla() or Net.peleas.espejando()) and t < 60.0:
+	while (Game.en_pelea.hay_pelea_en_pantalla() or Net.peleas.espejando()) and t < 60.0:
 		var p: Node = j.pantalla()
 		if p != null and p.tactico and int(p.get("_state")) == 1:
 			var arena = p.turno_mapa._arena()
@@ -118,7 +118,7 @@ func _salir_de_pelea(j) -> bool:
 			p._on_continue_pressed()
 		await j._esperar(0.25)
 		t += 0.25
-	return not Game.hay_pelea_en_pantalla()
+	return not Game.en_pelea.hay_pelea_en_pantalla()
 
 
 func _en_piso(piso: int) -> bool:

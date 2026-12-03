@@ -25,7 +25,7 @@ func _empezar() -> void:
 	Engine.max_fps = 60   # lo que llevara la sala
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 	Game.semilla_mundo = 424242
 	Game.current_floor = 1
 	Net.soy_sala = true

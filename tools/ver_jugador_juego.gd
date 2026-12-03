@@ -68,9 +68,9 @@ func _ready() -> void:
 		Game.player_color = TINTE
 	# "sinfoto": con los ojos DIBUJADOS (CaraSprites) en vez de una foto, que los tapa.
 	if OS.get_cmdline_user_args().has("sinfoto"):
-		Game.set_imagen_cuerpo(PackedByteArray())
-	elif not Game.tiene_imagen_cuerpo():
-		Game.set_imagen_cuerpo(_cara_de_prueba())
+		Game.caras.set_imagen_cuerpo(PackedByteArray())
+	elif not Game.caras.tiene_imagen_cuerpo():
+		Game.caras.set_imagen_cuerpo(_cara_de_prueba())
 	if args.size() > 2:
 		_equipar_para_ver(String(args[2]))
 	# 4o argumento: una ARMADURA entera por su prefijo ("hierro_completo", "cuero"...). La pose mueve
@@ -159,7 +159,7 @@ func _hoja_modelos(pieza: String) -> void:
 	# como se ven los compañeros sin imagen (las capturas de la barba del 17/09 eran asi).
 	var sin_foto: bool = OS.get_cmdline_user_args().has("sinfoto")
 	if pieza == "cara" or sin_foto:
-		Game.set_imagen_cuerpo(PackedByteArray())
+		Game.caras.set_imagen_cuerpo(PackedByteArray())
 		if sin_foto:
 			var pc: Dictionary = Game.lider().pieza("cara")
 			Game.lider().poner_pieza("cara", "chibi", pc["color"], pc["metal"])
@@ -168,8 +168,8 @@ func _hoja_modelos(pieza: String) -> void:
 			var pp: Dictionary = Game.lider().pieza("pelo")
 			Game.lider().poner_pieza("pelo", pp["modelo"], Color(0.95, 0.55, 0.30), pp["metal"])
 			Game.lider().poner_pieza("barba", "", Color(0.22, 0.14, 0.10), 0.0)
-	elif not Game.tiene_imagen_cuerpo():
-		Game.set_imagen_cuerpo(_cara_de_prueba())
+	elif not Game.caras.tiene_imagen_cuerpo():
+		Game.caras.set_imagen_cuerpo(_cara_de_prueba())
 	p.set_physics_process(false)
 	var modelos: Array = []
 	for m in (JugadorSprites.CATALOGO[pieza]["modelos"] as Dictionary):
@@ -262,7 +262,7 @@ func _arma_de_tipo(tn: String) -> WeaponData:
 
 
 func _cara_de_prueba() -> PackedByteArray:
-	var n: int = Game.IMAGEN_CUERPO_MAX
+	var n: int = Game.caras.IMAGEN_CUERPO_MAX
 	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0.25, 0.45, 0.80))
 	# La franja de arriba: dice para donde esta el "arriba" de la imagen.

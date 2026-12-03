@@ -81,7 +81,7 @@ func _subir() -> void:
 	await acabar_pelea_suelta()
 	Net.pisos.viajar_al_pueblo()
 	_ok(await _hasta(func(): return Net._mi_lugar == "pueblo", 20.0), "subo al pueblo (lugar %s, pelea en pantalla %s, espejando %s)" % [
-		Net._mi_lugar, Game.hay_pelea_en_pantalla(), Net.peleas.espejando()])
+		Net._mi_lugar, Game.en_pelea.hay_pelea_en_pantalla(), Net.peleas.espejando()])
 	await _esperar(0.5)
 
 

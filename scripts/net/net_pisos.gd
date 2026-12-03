@@ -178,8 +178,8 @@ func anunciar_aspecto() -> void:
 	# Y LO QUE LLEVA PUESTO. Mismo motivo que las piezas, un escalon mas arriba: sin esto el otro
 	# jugador te ve sin armadura, sin arma y sin escudo llevaras lo que llevaras, porque las capas de
 	# equipo salen de los campos equipped_* de la ficha (ver JugadorSprites._capas_armadura). Viaja la
-	# IDENTIDAD de cada pieza (ruta + tier/rareza/mejoras), no el objeto: ver Game.pj_a_dict.
-	var eq: Dictionary = Game.pj_a_dict(Game.lider()).get("equipo", {})
+	# IDENTIDAD de cada pieza (ruta + tier/rareza/mejoras), no el objeto: ver Game.escaparate.pj_a_dict.
+	var eq: Dictionary = Game.escaparate.pj_a_dict(Game.lider()).get("equipo", {})
 	# Piezas y equipo, COMPRIMIDOS (29/10: ~2,7 KB por anuncio, diccionarios con las mismas claves) y con ids (Net.zip).
 	# La sala lo reenvia tal cual, sin deshacerlo.
 	var z: Array = Net.zip([pz, eq])
@@ -257,7 +257,7 @@ func _pedir_entrar(piso: int = 1) -> void:
 # volver = es VOLVER A TU SITIO al entrar en el mundo (ver _pedir_volver): ese piso ya se comprobo alli.
 func _conceder_entrada(quien: int, piso: int = 1, volver := false) -> void:
 	# La ARENA de pruebas tambien pasa: es un piso mas para la red (ver Game.PISO_ARENA).
-	if not volver and piso != Game.PISO_ARENA and (piso <= 1 or not Game.BOSSES.has(piso)):
+	if not volver and piso != Game.PISO_ARENA and (piso <= 1 or not Game.reloj_jefes.BOSSES.has(piso)):
 		piso = 1
 	# Alguien baja: el pueblo se recoloca (las cañas del muelle), igual para todos.
 	Net.renovar_semilla_pueblo()
@@ -297,7 +297,7 @@ func _conceder_entrada(quien: int, piso: int = 1, volver := false) -> void:
 # ============================================================
 #  LA MAZMORRA VIVA DEL MUNDO EN EL GUARDADO (fase 4 de la BD)
 #  La sala la llevaba solo en memoria: al cerrarse (o caerse) el mundo volvia con la mazmorra nueva. Ahora
-#  va al guardado (Game._exportar_sesion -> SaveData.sesion_*) y se siembra al abrir la sala.
+#  va al guardado (Game.partidas._exportar_sesion -> SaveData.sesion_*) y se siembra al abrir la sala.
 # ------------------------------------------------------------
 ## Lo que hay que guardar de la sesion.
 func sesion_para_guardar() -> Dictionary:
@@ -377,7 +377,7 @@ func _pedir_volver(piso: int) -> void:
 # No se puede volver (la mazmorra se olvido: habiais caido todos): te quedas en el pueblo.
 @rpc("authority", "call_remote", "reliable", Canal.MUNDO)
 func _volver_no() -> void:
-	Game.pos_cargada = Vector2.INF
+	Game.partidas.pos_cargada = Vector2.INF
 	Cargando.soltar_piso()   # la capa que tapaba el pueblo mientras se volvia al piso (Mundos.entrar_al_mundo)
 
 
@@ -386,7 +386,7 @@ func _volver_no() -> void:
 func _restantes_boss() -> Dictionary:
 	var d: Dictionary = {}
 	for piso in Net.jefes._bosses_sello:
-		var espera: float = float(Game.BOSS_RESPAWN.get(piso, 0.0))
+		var espera: float = float(Game.reloj_jefes.BOSS_RESPAWN.get(piso, 0.0))
 		var pasado: float = float(Encargos.ahora()) - float(Net.jefes._bosses_sello[piso])
 		d[piso] = maxf(0.0, espera - pasado)
 	return d
@@ -415,7 +415,7 @@ func _entrar_ok(piso: int, agotados: Dictionary, sellos_boss: Dictionary = {}, e
 		Net.jefes._bosses_sello.clear()
 		# 'p' y no 'piso': el parametro de esta funcion ya se llama asi (el piso al que entro).
 		for p in sellos_boss:
-			var espera: float = float(Game.BOSS_RESPAWN.get(p, 0.0))
+			var espera: float = float(Game.reloj_jefes.BOSS_RESPAWN.get(p, 0.0))
 			Net.jefes._bosses_sello[p] = float(Encargos.ahora()) - (espera - float(sellos_boss[p]))
 	Game.fijar_piso(piso)
 	# La EPOCA y los NONCES del mundo del host: sin ellos el invitado tiraria por su cuenta que
@@ -423,7 +423,7 @@ func _entrar_ok(piso: int, agotados: Dictionary, sellos_boss: Dictionary = {}, e
 	# Se cogen ANTES de olvidar_mazmorra a proposito: esa renueva la epoca LOCAL (la de mi propio
 	# mundo, que aqui no pinta nada) y lo que vale mientras dure la sesion es epoca_sesion.
 	Net.recoleccion._nonces_sesion = nonces.duplicate()
-	Game.olvidar_mazmorra()
+	Game.mapa_visto.olvidar_mazmorra()
 	if epoca != 0:
 		Net.epoca_sesion = epoca
 	_olvidar_mis_enemigos()
@@ -431,7 +431,7 @@ func _entrar_ok(piso: int, agotados: Dictionary, sellos_boss: Dictionary = {}, e
 	# Por un ATAJO se aparece en la salida al pueblo de ESE piso (en el fondo), no en su boca:
 	# mismo recado que pone floor_select_menu en solitario (lo consume DungeonFloor al construirse).
 	Game.entrada_por_atajo = piso > 1 and piso != Game.PISO_ARENA
-	Game.iniciar_expedicion_mapa()
+	Game.mapa_visto.iniciar_expedicion_mapa()
 	Cargando.cubrir_piso("Piso %d" % piso)   # sin esperar: no se cambia el orden de la red (ver Cargando)
 	get_tree().change_scene_to_file("res://scenes/levels/main.tscn")
 	Net.anunciar_lugar("piso:%d" % piso)
@@ -511,7 +511,7 @@ func _registrar_muerte(quien: int) -> void:
 
 # Solo host: habeis caido TODOS. ESTO es cerrar la mazmorra de verdad (lo otro, _cerrar_expedicion,
 # solo suelta los cargos): se olvidan los pisos congelados, el botin que quedo tirado por ellos y los
-# jefes se levantan. Es el equivalente en sesion de Game.olvidar_mazmorra.
+# jefes se levantan. Es el equivalente en sesion de Game.mapa_visto.olvidar_mazmorra.
 #
 # Lo picado (_agotados_sesion) NO entra: en solitario tampoco se pierde al morir, los sellos viven en
 # mazmorra_persistente. Su CD es su CD.
@@ -519,7 +519,7 @@ func _olvidar_expedicion() -> void:
 	Net._fotos_piso.clear()
 	Net._fotos_vivas.clear()
 	Net._muertos.clear()
-	# EPOCA NUEVA, como en solitario (Game.olvidar_mazmorra): la mazmorra vuelve a nacer, asi que se
+	# EPOCA NUEVA, como en solitario (Game.mapa_visto.olvidar_mazmorra): la mazmorra vuelve a nacer, asi que se
 	# rebaraja QUE hay en ella. Los nonces vivos se van con ella —ya no significan nada— y a los
 	# demas les llega todo en el _entrar_ok de la proxima bajada.
 	Game.renovar_epoca()
@@ -554,7 +554,7 @@ func _olvidar_expedicion() -> void:
 #     Salir y volver a entrar regalaba la mazmorra entera sin CD.
 #   - _fotos_piso y los drops de "piso:N": lo mismo con los bichos y el botin. Se borraban aqui.
 #   - _bosses_sello: los jefes ya no vuelven porque la mazmorra se olvide, vuelven por RELOJ
-#     (Game.BOSS_RESPAWN); limpiarlo aqui seria un jefe nuevo por cada viaje al pueblo.
+#     (Game.reloj_jefes.BOSS_RESPAWN); limpiarlo aqui seria un jefe nuevo por cada viaje al pueblo.
 func _cerrar_expedicion() -> void:
 	Net.expedicion_abierta = false
 	# Los pisos se quedan apuntados a la sala: siguen montados hasta que se congelan (sala_reloj, a los 10 s) y es
@@ -593,7 +593,7 @@ func _pedir_forzar_jefe(lugar: String) -> void:
 
 func _encaminar_forzar_jefe(lugar: String) -> void:
 	if PisoVivo.dueno_de(lugar):
-		print("[dev] traer al jefe: ", Game.dev_forzar_jefe(lugar))
+		print("[dev] traer al jefe: ", Game.dev.dev_forzar_jefe(lugar))
 	else:
 		print("[dev] traer al jefe: nadie lleva %s" % lugar)
 

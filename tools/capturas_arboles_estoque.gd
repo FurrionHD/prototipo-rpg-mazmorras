@@ -30,7 +30,7 @@ func _ready() -> void:
 		await get_tree().process_frame
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 		Game.party.clear()
 		for i in mini(4, Game.plantilla.size()):
 			Game.party.append(Game.plantilla[i])
@@ -38,7 +38,7 @@ func _ready() -> void:
 	var pj: PersonajeData = Game.lider()
 	pj.equipped_main = Game.crear_item(load("res://resources/weapons/estoque.tres"), 1, 0, {})
 	pj.equipped_off = load("res://resources/shields/escudo_pequeno.tres")   # (26/11) la rodela: el Avance cubierto
-	pj.habilidades_aprendidas = Game.pool_habilidades(pj).duplicate()
+	pj.habilidades_aprendidas = Game.saber.pool_habilidades(pj).duplicate()
 	pj.level = 4
 	pj.piso_hondo = 40
 	Game.money = 30000

@@ -344,7 +344,7 @@ static func magnitud_por_golpe(id: int, applier_atk: float, golpe: float = -1.0)
 	return -1.0
 
 # PLATOS: 20 minutos de mapa. No es un numero suelto — son los turnos que caben en 20 min al ritmo
-# del reloj de fuera de combate (Game.SEG_POR_TURNO_FUERA = 5 s), y esta escrito asi para que
+# del reloj de fuera de combate (Game.estados_mapa.SEG_POR_TURNO_FUERA = 5 s), y esta escrito asi para que
 # cambiar ese reloj no deje los platos durando otra cosa. Dentro de una pelea gastan un turno por
 # turno como cualquier estado, que en 20 min de comida no se nota.
 # Nombre bonito de cada habilidad base, para los textos de los platos. Las claves son las del
@@ -356,7 +356,7 @@ const NOMBRE_HABILIDAD := {
 }
 
 const PLATO_SEGUNDOS := 20.0 * 60.0
-const PLATO_TURNOS := int(PLATO_SEGUNDOS / 5.0)   # 5.0 = Game.SEG_POR_TURNO_FUERA (no se puede
+const PLATO_TURNOS := int(PLATO_SEGUNDOS / 5.0)   # 5.0 = Game.estados_mapa.SEG_POR_TURNO_FUERA (no se puede
                                                   # referenciar: Game es autoload y esto es estatico)
 
 # Catalogo. Cada entrada trae solo los campos que usa (el resto = neutro por defecto,
@@ -776,8 +776,8 @@ static var _defs: Dictionary = {
 		"descripcion": "Huele el maná. Al que más lleva, antes le encuentra.",
 	},
 	# (18/11, los mutantes del CHILLON) A OSCURAS: el Chillido de oscuridad te deja el farolillo AL MINIMO
-	# (Vision.RADIO_MINIMO; ver Game.a_oscuras). Fuera del combate sigue 'seg_fuera' s por cada turno que le quedaba, y al
-	# acabar la pelea pasa a TODO el grupo con lo del que mas le quedaba (Game.a_oscuras_seg, el reloj del grupo).
+	# (Vision.RADIO_MINIMO; ver Game.estados_mapa.a_oscuras). Fuera del combate sigue 'seg_fuera' s por cada turno que le quedaba, y al
+	# acabar la pelea pasa a TODO el grupo con lo del que mas le quedaba (Game.estados_mapa.a_oscuras_seg, el reloj del grupo).
 	Id.A_OSCURAS: {
 		"id": Id.A_OSCURAS, "nombre": "A oscuras", "icono": "🏮", "color": Color(0.32, 0.34, 0.52),
 		"turns": 2, "debuff": true, "apaga_luz": true, "seg_fuera": 30.0,
@@ -1117,7 +1117,7 @@ static var _defs: Dictionary = {
 	#   - drop_mult   -> tiras mas veces (mas bichos sueltan algo).
 	#   - drop_doble_flat -> cuando sale, a veces sale DOBLE (el golpe de suerte que se nota).
 	# Uno solo de los dos seria un numero aburrido; los dos juntos hacen que una bajada con este plato
-	# se recuerde. Lo lee Game._tirar_drop por la cache PersonajeData.estados_drop_*.
+	# se recuerde. Lo lee Game.recolectar._tirar_drop por la cache PersonajeData.estados_drop_*.
 	Id.PLATO_FORTUNA: {
 		"id": Id.PLATO_FORTUNA, "nombre": "Fortuna", "icono": "🍀", "color": Color(0.45, 0.85, 0.5),
 		"turns": PLATO_TURNOS, "familia": "plato", "tiempo_real": true,
@@ -1354,7 +1354,7 @@ class Instance extends RefCounted:
 	func es_tiempo_real() -> bool: return bool(d.get("tiempo_real", false))
 
 	# Lo que le queda, en mm:ss. Solo para los estados de 'tiempo_real' (platos): un buff de 20
-	# minutos en "240t" no lo lee nadie. El 5.0 es Game.SEG_POR_TURNO_FUERA.
+	# minutos en "240t" no lo lee nadie. El 5.0 es Game.estados_mapa.SEG_POR_TURNO_FUERA.
 	func tiempo_restante() -> String:
 		var seg: int = int(round(float(turns) * 5.0))
 		@warning_ignore("integer_division")
@@ -1685,7 +1685,7 @@ static func texto_extras(extras: Dictionary) -> PackedStringArray:
 # enemigos) y tienen que contestar lo mismo.
 #
 # Dos exclusiones, cada una por su motivo:
-#   - Regeneración / Regen. mana: ya tienen su propio camino de vuelta al mapa (Game.arrastrar_regen
+#   - Regeneración / Regen. mana: ya tienen su propio camino de vuelta al mapa (Game.consumo.arrastrar_regen
 #     -> heal_left -> tick_heal). Sacarlas tambien por aqui seria curar dos veces la misma pocion.
 #   - Los que escalan la VIDA MAXIMA (Guardia de carne): el escalado es del combatiente (toca max_hp
 #     y current_hp de verdad) y no puede quedarse a medias fuera de una pelea.

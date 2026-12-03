@@ -41,18 +41,18 @@ func _por_la_bd(d: SaveData) -> SaveData:
 
 func _correr() -> void:
 	print("--- 1. un jugador")
-	Game.nueva_partida("Viva", {})
+	Game.partidas.nueva_partida("Viva", {})
 	Game.memoria_pisos = {2: {"enemigos": [{"pos": Vector2(1, 2)}]}, 3: {"enemigos": [], "suelo": [{"x": 1}]}}
-	var d: SaveData = Game.exportar_partida()
+	var d: SaveData = Game.partidas.exportar_partida()
 	d.pos_jugador = Vector2(321, 456)   # sin escena no hay jugador: su calle del pueblo, a mano
 	var v: SaveData = _por_la_bd(d)
 	Game.memoria_pisos = {}
-	Game.importar_partida(v)
+	Game.partidas.importar_partida(v)
 	ok(Game.memoria_pisos.has(2) and Game.memoria_pisos.has(3), "vuelven los dos pisos: %s" % str(Game.memoria_pisos.keys()))
-	ok(Game.pos_cargada_pueblo == Vector2(321, 456), "y vuelves a tu calle del pueblo: %s" % str(Game.pos_cargada_pueblo))
+	ok(Game.partidas.pos_cargada_pueblo == Vector2(321, 456), "y vuelves a tu calle del pueblo: %s" % str(Game.partidas.pos_cargada_pueblo))
 
 	print("--- 2. mundo compartido: lo de la sala")
-	Game.nueva_partida("Sala", {})
+	Game.partidas.nueva_partida("Sala", {})
 	Game.mundo_compartido = true
 	Net.activo = true
 	Net.es_host = true
@@ -68,7 +68,7 @@ func _correr() -> void:
 	Net._identidades = {50: "aaaaaaaaaaaaaaaaaaaaaaaa", 51: "bbbbbbbbbbbbbbbbbbbbbbbb"}
 	Net._peers = {50: {"lugar": "piso:4", "pos": Vector2(100, 200)}, 51: {"lugar": "pueblo", "pos": Vector2(30, 40)}}
 	Net._posiciones = {"cccccccccccccccccccccccc": {"lugar": "pueblo", "pos": Vector2(9, 9)}}   # uno que ya se fue
-	d = Game.exportar_partida()
+	d = Game.partidas.exportar_partida()
 	var n_fotos: int = d.sesion_fotos_piso.size()
 	ok(d.sesion_fotos_piso.has(4) and d.sesion_fotos_piso.has(5) and not d.sesion_fotos_piso.has(6),
 		"pisos congelados y el vivo (no el que ya no tiene dueño): %s" % str(d.sesion_fotos_piso.keys()))
@@ -85,8 +85,8 @@ func _correr() -> void:
 	Net._posiciones = {}
 	Net._peers = {}
 	Net._identidades = {}
-	Game.importar_partida(v)
-	Net.pisos.sembrar_sesion(Game.sesion_guardada)
+	Game.partidas.importar_partida(v)
+	Net.pisos.sembrar_sesion(Game.partidas.sesion_guardada)
 	ok(Net._fotos_piso.size() == n_fotos and Net._fotos_piso.has(4) and Net._fotos_piso.has(5), "pisos congelados al abrir: %s" % str(Net._fotos_piso.keys()))
 	ok(var_to_str(Net._fotos_piso.get(4)) == var_to_str({"enemigos": [{"pos": Vector2(5, 6), "hp": 12.5}]}), "la foto del 4 igual")
 	ok(Net.suelo._suelo.size() == 2 and Net.suelo._next_id == 9, "lo tirado (%d) y el siguiente id (%d)" % [Net.suelo._suelo.size(), Net.suelo._next_id])
@@ -99,7 +99,7 @@ func _correr() -> void:
 	print("--- 3. guardar antes de abrir la sala")
 	Net.activo = false
 	Net.es_host = false
-	d = Game.exportar_partida()
+	d = Game.partidas.exportar_partida()
 	ok(d.sesion_fotos_piso.has(4) and d.sesion_suelo.size() == 2 and d.posiciones.size() == 3,
 		"sin sesion se vuelve a escribir lo que vino")
 

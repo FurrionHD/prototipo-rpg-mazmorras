@@ -15,7 +15,7 @@ import sys
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GAME = os.path.join(RAIZ, "scripts", "core", "game.gd")
 CARPETA = os.path.join(RAIZ, "scripts", "core", "game")
-TOK = re.compile(r'(?P<com>#[^\n]*)|(?P<str>[&^$r]?"""[\s\S]*?"""|[&^$r]?"(?:\\.|[^"\\\n])*"|[&^$r]?\'(?:\\.|[^\'\\\n])*\')'
+TOK = re.compile(r'(?P<com>#[^\n]*)|(?P<str>[&^$r]?"""[\s\S]*?"""|[&^$r]?"(?:\\[\s\S]|[^"\\])*"|[&^$r]?\'(?:\\[\s\S]|[^\'\\])*\')'
                  r'|(?P<num>\d[\w.]*)|(?P<id>[A-Za-z_]\w*)|(?P<esp>[ \t\r]+)|(?P<nl>\n)|(?P<otro>.)')
 # metodos de Node que en el tema tienen que seguir siendo los de Game
 DE_NODO = {"add_child", "remove_child", "get_children", "get_child", "get_child_count", "get_node", "get_node_or_null", "has_node",
@@ -125,7 +125,9 @@ def partir(txt):
             prof -= 1; col0 = False
         else:
             if col0 and prof == 0 and (g == "id" or v == "@"):
-                ini.append(pos)
+                # una anotacion sola en su linea (@rpc(...)) es de la funcion de debajo
+                if not (ini and re.match(r"@\w+(\([^)]*\))?(\s|#[^\n]*\n)*\Z", txt[ini[-1]:pos])):
+                    ini.append(pos)
             col0 = False
         pos += len(v)
     piezas, fin_ant = [], None
@@ -142,7 +144,7 @@ def partir(txt):
         if n < len(lin):
             cuerpo += "\n"
         pre = fin_ant if fin_ant is not None else ""
-        m = re.match(r"(?:@[\w]+(?:\([^)]*\))?\s+)*(?:static\s+)?(func|var|const|enum|class|signal|extends|class_name)\b\s*(\w*)", cuerpo)
+        m = re.match(r"(?:@[\w]+(?:\([^)]*\))?(?:\s|#[^\n]*\n)+)*(?:static\s+)?(func|var|const|enum|class|signal|extends|class_name)\b\s*(\w*)", cuerpo)
         assert m, cuerpo[:80]
         piezas.append(Pieza(cuerpo, m.group(1), m.group(2), pre))
         fin_ant = cola

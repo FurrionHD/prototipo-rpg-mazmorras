@@ -31,7 +31,7 @@ const LADO := 32.0    # el ColorRect de respaldo, para cuando no hay dibujo
 # engancharse en una esquina, o al cambiar de lider. Por encima de la velocidad MAXIMA del lider
 # para que recupere el hueco, pero acotado: sin tope, un salto del rastro lo dispararia de golpe.
 # Se mueve con la velocidad MAXIMA del lider, ~15% por encima. Con walk_speed 100 y el bonus de
-# Agilidad en +30% (Game.AGILIDAD_VEL_MAX), el lider tope corre a ~230 (170 x 1.30 x 1.04 de
+# Agilidad en +30% (Game.excelia.AGILIDAD_VEL_MAX), el lider tope corre a ~230 (170 x 1.30 x 1.04 de
 # armadura ligera), asi que 265. Antes eran 380 porque el lider llegaba a ~330.
 const VEL_MAX := 265.0
 # A partir de cuanto se le da por encallado y se le teletransporta a su sitio (ver seguir()). Tres
@@ -91,7 +91,7 @@ func _ready() -> void:
 
 
 # El aspecto de su dueño: su color, su brillo y su imagen (el mismo shader que el lider, ver
-# Game.material_de). Es lo que te permite distinguirlos de un vistazo.
+# Game.caras.material_de). Es lo que te permite distinguirlos de un vistazo.
 func pintar(nuevo: PersonajeData) -> void:
 	pj = nuevo
 	if _cuerpo == null or pj == null:
@@ -111,7 +111,7 @@ func pintar(nuevo: PersonajeData) -> void:
 	else:
 		_cuerpo.visible = true
 		_cuerpo.color = pj.color
-		_cuerpo.material = Game.material_de(pj)
+		_cuerpo.material = Game.caras.material_de(pj)
 	refrescar_imbue()
 
 

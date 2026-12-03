@@ -2,7 +2,7 @@
 #  herreria_reparar.gd  --  REPARAR el equipo (mantenimiento). Ver forge_menu.gd.
 #
 #  El equipo se desgasta al usarlo: gastado pega/protege menos y ROTO se va a los suelos. El precio
-#  depende de lo roto que este; el tier y las mejoras lo suben un poco (Game.precio_reparar).
+#  depende de lo roto que este; el tier y las mejoras lo suben un poco (Game.desgaste.precio_reparar).
 #
 #  Forma que eligio el usuario (16/09/2026): la fila de retratos elige DE QUIEN es el equipo (solo el
 #  grupo que baja: lo del Hogar no se gasta), la rejilla son sus piezas puestas con su desgaste en el
@@ -34,7 +34,7 @@ func build() -> void:
 	t.stacks = piezas
 	var celdas: Array = []
 	for p in piezas:
-		var frac: float = Game.durabilidad_slot(String(p["slot"]), pj)
+		var frac: float = Game.desgaste.durabilidad_slot(String(p["slot"]), pj)
 		celdas.append({"item": p["item"], "activo": true, "marca": "",
 			"pie": "ROTO" if frac <= 0.0 else "%d%%" % roundi(frac * 100.0),
 			"tooltip": "%s  ·  %s" % [SLOT_NOMBRES[p["slot"]], str(p["item"].get("nombre"))]})
@@ -54,7 +54,7 @@ func _on_persona(i: int) -> void:
 # Las piezas de 'pj' que pasan por el herrero, en el orden de EQUIP_SLOTS.
 func _reparables(pj: PersonajeData) -> Array:
 	var out: Array = []
-	for slot in Game.EQUIP_SLOTS:
+	for slot in Game.mejora.EQUIP_SLOTS:
 		var item = pj.get("equipped_" + slot)
 		if item == null:
 			continue   # la secundaria, sea arma, escudo o varita, se repara aqui (desde el 09/10)
@@ -66,20 +66,20 @@ func _ficha(vb: VBoxContainer, pj: PersonajeData) -> void:
 	var p: Dictionary = t.stacks[t.sel]
 	var slot: String = String(p["slot"])
 	var item: Resource = p["item"]
-	MenuScaffold.titulo_item(vb, Game.item_display_name(item), Game.color_rareza_de(item),
-		Game.intensidad_rareza_de(item))
+	MenuScaffold.titulo_item(vb, Game.escaparate.item_display_name(item), Game.escaparate.color_rareza_de(item),
+		Game.escaparate.intensidad_rareza_de(item))
 	MenuScaffold.banner_item(vb, item, "", "%s  ·  %s" % [SLOT_NOMBRES[slot], pj.nombre])
 	vb.add_child(HSeparator.new())
-	var frac: float = Game.durabilidad_slot(slot, pj)
-	var maxd: float = Game.max_durabilidad(slot, pj)
+	var frac: float = Game.desgaste.durabilidad_slot(slot, pj)
+	var maxd: float = Game.desgaste.max_durabilidad(slot, pj)
 	# % (lo que manda para el precio) y los PUNTOS: el maximo sube con tier/rareza/mejoras.
 	t.row(vb, "Durabilidad", "%d %%  (%s / %s)" % [roundi(frac * 100.0), StatusEffects.num(snappedf(frac * maxd, 0.1)),
-		StatusEffects.num(snappedf(maxd, 0.1))], Game.durabilidad_color(item))
-	var precio: int = Game.precio_reparar(slot, pj)
+		StatusEffects.num(snappedf(maxd, 0.1))], Game.desgaste.durabilidad_color(item))
+	var precio: int = Game.desgaste.precio_reparar(slot, pj)
 	t.row(vb, "Reparar", "%d monedas" % precio if precio > 0 else "A punto")
 	t.note(vb, ("Con la durabilidad baja, el arma inflige menos daño y la armadura protege menos: hasta un %d %% menos, "
 		+ "y un %d %% menos si llega a 0 %%. La mejora de Durabilidad hace que aguante más y no encarece reparar.") % [
-		roundi(Game.PENAL_MAX * 100.0), roundi(Game.PENAL_ROTO * 100.0)])
+		roundi(Game.desgaste.PENAL_MAX * 100.0), roundi(Game.desgaste.PENAL_ROTO * 100.0)])
 	_pie(pj, p)
 
 
@@ -89,21 +89,21 @@ func _pie(pj: PersonajeData, p: Dictionary) -> void:
 	var vb: VBoxContainer = t.acciones()
 	vb.add_child(HSeparator.new())
 	if not p.is_empty():
-		var precio: int = Game.precio_reparar(String(p["slot"]), pj)
+		var precio: int = Game.desgaste.precio_reparar(String(p["slot"]), pj)
 		MenuScaffold.pastilla(vb, "Reparar  ·  %d monedas" % precio if precio > 0 else "Está a punto",
-			func() -> void: _reparar(String(p["slot"]), pj), true, precio > 0 and Game.puede_pagar(precio))
-	var suyo: int = Game.precio_reparar_todo(pj)
+			func() -> void: _reparar(String(p["slot"]), pj), true, precio > 0 and Game.tienda.puede_pagar(precio))
+	var suyo: int = Game.desgaste.precio_reparar_todo(pj)
 	MenuScaffold.pastilla(vb, "Todo lo de %s  ·  %d monedas" % [pj.nombre, suyo] if suyo > 0
 		else "%s está a punto" % pj.nombre,
-		func() -> void: _reparar_todo(pj), false, suyo > 0 and Game.puede_pagar(suyo))
-	var total: int = Game.precio_reparar_todo()
+		func() -> void: _reparar_todo(pj), false, suyo > 0 and Game.tienda.puede_pagar(suyo))
+	var total: int = Game.desgaste.precio_reparar_todo()
 	MenuScaffold.pastilla(vb, "Todo el grupo  ·  %d monedas" % total if total > 0
 		else "Todo el grupo está a punto",
-		func() -> void: _reparar_todo(null), false, total > 0 and Game.puede_pagar(total))
+		func() -> void: _reparar_todo(null), false, total > 0 and Game.tienda.puede_pagar(total))
 
 
 func _reparar(slot: String, pj: PersonajeData) -> void:
-	if Game.reparar_slot(slot, pj):
+	if Game.desgaste.reparar_slot(slot, pj):
 		t.decir("Reparada. Como nueva.")
 	else:
 		t.decir("No te llega para repararla.", false)
@@ -112,7 +112,7 @@ func _reparar(slot: String, pj: PersonajeData) -> void:
 
 # Sin pj = el grupo entero.
 func _reparar_todo(pj: PersonajeData) -> void:
-	var gastado: int = Game.reparar_todo(pj)
+	var gastado: int = Game.desgaste.reparar_todo(pj)
 	if gastado > 0:
 		t.decir("%s reparado por %d monedas." % ["Equipo de " + pj.nombre if pj != null else "Equipo del grupo", gastado])
 	else:

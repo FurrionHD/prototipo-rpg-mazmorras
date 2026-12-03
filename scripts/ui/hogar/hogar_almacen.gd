@@ -93,8 +93,8 @@ func _build_seccion() -> void:
 	hogar.modo_rejilla(true)
 	_vigilar_ancho()
 	_cols_pintadas = _columnas()
-	hogar.contador("Peso  %d / %d" % [roundi(Game.peso_actual()), roundi(Game.capacidad_carga())],
-		Game.esta_sobrecargado())
+	hogar.contador("Peso  %d / %d" % [roundi(Game.ficha.peso_actual()), roundi(Game.ficha.capacidad_carga())],
+		Game.ficha.esta_sobrecargado())
 	_pintar_subcategorias()
 	if _cat == CAT_MATERIALES and not _taller_listo():
 		return
@@ -207,11 +207,11 @@ func _recoger(lado: int) -> Array:
 				for it in _encima():
 					# LO EQUIPADO NO SALE (lo pidio el usuario): ni el arma que lleva alguien, ni la mochila
 					# puesta, ni la herramienta equipada. Asi no hay nada que avisar: lo que ves, se guarda.
-					if Game.item_equipado(it):
+					if Game.mejora.item_equipado(it):
 						continue
 					if _pasa_filtro(it):
 						var e3: Dictionary = _entrada(it, 1, lado)
-						var dueno: PersonajeData = Game.quien_lleva(it)
+						var dueno: PersonajeData = Game.mejora.quien_lleva(it)
 						e3["dueno"] = "" if dueno == null else dueno.nombre
 						out.append(e3)
 	return out
@@ -250,7 +250,7 @@ func _del_cofre() -> Array:
 		if not _clase_encaja(clase):
 			continue
 		if not _cache_cofre.has(id):
-			_cache_cofre[id] = Game.deserializar_equipo(entrada.get("dict", {}), false)
+			_cache_cofre[id] = Game.escaparate.deserializar_equipo(entrada.get("dict", {}), false)
 		var item: Resource = _cache_cofre[id]
 		if item == null or not _pasa_filtro(item):
 			continue
@@ -328,7 +328,7 @@ func _color_de(m: Resource) -> Color:
 		return (m as MaterialItem).data.color_rango()
 	if m is ConsumableData:
 		return Color(0.94, 0.95, 0.98)
-	return Game.color_rareza_de(m)
+	return Game.escaparate.color_rareza_de(m)
 
 
 func _boton_bloque(fila: Control, icono: String, pista: String, al_pulsar: Callable) -> void:
@@ -352,24 +352,24 @@ func _confirmar_bloque(que: String) -> void:
 			titulo = "Guardar todos los materiales"
 			texto = "Dejas en casa los %d materiales de tu inventario. Los cristales no: esos se venden en la tienda." % en_bolsa
 			accion = func():
-				var n: int = Game.guardar_materiales_en_hogar()
+				var n: int = Game.escaparate.guardar_materiales_en_hogar()
 				_decir("Guardas %d material%s en casa." % [n, "" if n == 1 else "es"] if n > 0
 					else "No tienes materiales en el inventario.", n > 0)
 		"recoger":
 			titulo = "Recoger sin sobrecargarte"
 			texto = "Te llevas de casa todo lo que puedas cargar sin empezar a ir lento. Lo que no quepa se queda guardado."
 			accion = func():
-				var n: int = Game.recoger_materiales_del_hogar(false)
+				var n: int = Game.escaparate.recoger_materiales_del_hogar(false)
 				_decir("Te llevas %d material%s." % [n, "" if n == 1 else "es"] if n > 0
 					else "Ya vas cargado: llevar más te dejaría lento.", n > 0)
 		_:
 			titulo = "Recoger todo"
 			texto = "Te llevas los %d materiales que hay en casa, aunque vayas sobrecargado y te muevas lento." % en_casa
 			accion = func():
-				var n: int = Game.recoger_materiales_del_hogar(true)
+				var n: int = Game.escaparate.recoger_materiales_del_hogar(true)
 				var txt: String = "Te llevas %d material%s." % [n, "" if n == 1 else "es"] if n > 0 \
 					else "No hay materiales en casa."
-				if n > 0 and Game.esta_sobrecargado():
+				if n > 0 and Game.ficha.esta_sobrecargado():
 					txt += "  Vas sobrecargado: te moverás lento."
 				_decir(txt, n > 0)
 	var m: Dictionary = MenuScaffold.modal(hogar._root, titulo, 460.0, cerrar_modal)
@@ -586,7 +586,7 @@ func _nombre(it: Resource) -> String:
 		return (it as MaterialItem).nombre_mostrado()
 	if it is ConsumableData:
 		return (it as ConsumableData).nombre
-	return Game.item_display_name(it)
+	return Game.escaparate.item_display_name(it)
 
 
 # ============================================================
@@ -608,8 +608,8 @@ func _ficha() -> void:
 	elif m is ConsumableData:
 		MenuScaffold.titulo(vb, (m as ConsumableData).nombre, 16, Color(0.94, 0.95, 0.98))
 	else:
-		MenuScaffold.titulo_item(vb, Game.item_display_name(m), Game.color_rareza_de(m),
-			Game.intensidad_rareza_de(m))
+		MenuScaffold.titulo_item(vb, Game.escaparate.item_display_name(m), Game.escaparate.color_rareza_de(m),
+			Game.escaparate.intensidad_rareza_de(m))
 	MenuScaffold.banner_item(vb, m, ("× %d" % n) if n > 1 else "",
 		"En casa" if int(s["lado"]) == LADO_CASA else "Inventario")
 	for fila in _filas(m):
@@ -655,22 +655,22 @@ func _filas(m: Resource) -> Array:
 		return out
 	if m is ConsumableData:
 		return out   # su descripcion va aparte, a todo lo ancho (ver _ficha)
-	var meta: Dictionary = Game.meta_de(m)
+	var meta: Dictionary = Game.desgaste.meta_de(m)
 	if m is WeaponData:
 		out.append_array(MenuScaffold.filas_arma(m, int(meta["tier"]), int(meta["rareza"]),
-			meta["mejoras"], null, Game.durabilidad_item(m)))
+			meta["mejoras"], null, Game.desgaste.durabilidad_item(m)))
 	elif m is ShieldData:
 		out.append_array(MenuScaffold.filas_escudo(m, int(meta["tier"]), int(meta["rareza"]), meta["mejoras"]))
 	elif m is ArmorData:
 		out.append(["Pieza", ARMOR_SLOT_LABELS[clampi(int((m as ArmorData).slot), 0, 4)]])
 		out.append_array(MenuScaffold.filas_armadura(m, int(meta["tier"]), int(meta["rareza"]),
-			meta["mejoras"], Game.durabilidad_item(m)))
+			meta["mejoras"], Game.desgaste.durabilidad_item(m)))
 	elif m is ToolData:
 		out.append_array(MenuScaffold.filas_herramienta(m))
 	elif m is BackpackData:
-		out.append(["Capacidad", "+%.0f de carga" % Game.capacidad_mochila(m)])
+		out.append(["Capacidad", "+%.0f de carga" % Game.ficha.capacidad_mochila(m)])
 	if not (m is BackpackData):
-		out.append(["Durabilidad", Game.durabilidad_txt_item(m)])
+		out.append(["Durabilidad", Game.desgaste.durabilidad_txt_item(m)])
 	return out
 
 
@@ -690,7 +690,7 @@ func _mover(s: Dictionary, cuantos: int) -> void:
 			if not await Net.hogar.abrir_taller():
 				_decir("Tu compañero está usando el baúl justo ahora: inténtalo de nuevo.", false)
 				return
-			movidos = Game.mover_monton_material(m, a_casa, cuantos)
+			movidos = Game.escaparate.mover_monton_material(m, a_casa, cuantos)
 			Net.hogar.cerrar_taller()
 			if movidos <= 0:
 				_decir("No se ha podido mover.", false)
@@ -704,7 +704,7 @@ func _mover(s: Dictionary, cuantos: int) -> void:
 			_decir("%s %s ×%d." % ["Guardas" if a_casa else "Sacas", nombre, cuantos], true)
 		_:
 			if a_casa:
-				if Game.item_equipado(m):
+				if Game.mejora.item_equipado(m):
 					_decir("Está puesto: quítaselo antes de guardarlo.", false)
 					return
 				if not Net.hogar.meter_en_cofre(m):

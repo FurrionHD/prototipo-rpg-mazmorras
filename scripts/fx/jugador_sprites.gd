@@ -624,7 +624,7 @@ static func _arma_de(out: Array, item, lado: int, pj: PersonajeData) -> void:
 # LAS CAPAS DEL ESCUDO. Solo dos, y ninguna con 'lado' -- un escudo siempre va en la mano
 # secundaria (equipped_off), nunca en la principal. Envainado comparte P_ESPALDA con las armas a
 # dos manos: nunca chocan, porque equipped_off tiene que ser null si el arma principal es a dos
-# manos (ver Game._secundaria_valida) -- por eso reutiliza Z_ARMA_ESPALDA_DELANTE tal cual.
+# manos (ver Game.ficha._secundaria_valida) -- por eso reutiliza Z_ARMA_ESPALDA_DELANTE tal cual.
 static func _escudo_de(out: Array, sh: ShieldData, pj: PersonajeData) -> void:
 	var tn: String = EscudoSprites.TAMANO_NOMBRE[clampi(int(sh.tamano), 0,
 		EscudoSprites.TAMANO_NOMBRE.size() - 1)]

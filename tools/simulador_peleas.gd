@@ -250,7 +250,7 @@ const TOPE_TURNOS := 200       # turnos de los tuyos (todos): mas = tablas
 const TOPE_SEGUNDOS := 45.0    # reloj de verdad por pelea: mas = atascada (se apunta y se sigue)
 const DIST_INICIO := 220.0
 # EL MUÑECO DE DPS (19/11): cada enemigo del piso con su defensa y su esquiva de verdad, pero con vida de sobra y sin hacer
-# daño (Game.volver_muneco modo 2 + dummy_dmg_out_mult 0). Se corta a los CICLOS_MUNECO: varias rotaciones enteras de
+# daño (Game.en_pelea.volver_muneco modo 2 + dummy_dmg_out_mult 0). Se corta a los CICLOS_MUNECO: varias rotaciones enteras de
 # cada arma (energia, recargas, cargas), y su daño por ciclo sin que cuente lo que tarda en morir el enemigo.
 const CICLOS_MUNECO := 12.0
 const VIDA_MUNECO := 9999999.0
@@ -572,9 +572,9 @@ func _personaje(piso: int, rol: String, en_grupo: bool, arma_g: String = "") -> 
 	p.nombre = NOMBRES[rol]
 	p.set_meta("rol", rol)
 	# LOS NIVELES DE ANTES, CON LA SUBIDA DEL JUEGO (23/11): PersonajeData.bakear_subida e inflar_total_al_subir, las
-	# mismas que Game.subir_nivel. Antes aqui habia una copia a mano que se dejaba el mana maximo, el ataque por Destreza,
+	# mismas que Game.excelia.subir_nivel. Antes aqui habia una copia a mano que se dejaba el mana maximo, el ataque por Destreza,
 	# el critico, la eficacia y la resistencia por Voluntad, y sin el total oculto la ENERGIA MAXIMA salia siempre 100.
-	var spike: float = 1.0 + Game.NIVEL_SPIKE
+	var spike: float = 1.0 + Game.excelia.NIVEL_SPIKE
 	p.asegurar_stats()
 	for s in pr[2]:
 		var a := Abilities.new()
@@ -620,12 +620,12 @@ func _personaje(piso: int, rol: String, en_grupo: bool, arma_g: String = "") -> 
 		p.equip_meta[s] = {"tier": int(pr[3]), "rareza": 0, "mejoras": {Upgrades.DUREZA: int(pr[4])}, "durabilidad": 1.0, "banda": 0}
 	p.set_meta("armadura_entera", juego)
 	# Las habilidades del arma: todas sabidas; las cuatro primeras puestas (el tanque, las suyas).
-	p.habilidades_aprendidas = Game.pool_habilidades(p).duplicate()
+	p.habilidades_aprendidas = Game.saber.pool_habilidades(p).duplicate()
 	if rol == "tanque":
 		var set_t: Array = []
 		for n in HABS_TANQUE:
 			set_t.append(load("res://resources/abilities/%s.tres" % n))
-		p.loadout_habilidades[Game.clave_loadout(p)] = set_t
+		p.loadout_habilidades[Game.saber.clave_loadout(p)] = set_t
 	elif not set_forzado.is_empty() and rol in ["guerrero", "arquero"]:
 		var set_g: Array = []
 		for n in set_forzado:
@@ -636,9 +636,9 @@ func _personaje(piso: int, rol: String, en_grupo: bool, arma_g: String = "") -> 
 			set_g.append(ab_f)
 			if String(n).contains(":"):
 				p.nodos_elegidos[String(ab_f.resource_path)] = Array(String(n).get_slice(":", 1).split(".", false))
-		while set_g.size() < Game.MAX_HABILIDADES:
+		while set_g.size() < Game.saber.MAX_HABILIDADES:
 			set_g.append(null)
-		p.loadout_habilidades[Game.clave_loadout(p)] = set_g
+		p.loadout_habilidades[Game.saber.clave_loadout(p)] = set_g
 	var magias: Array = []
 	match rol:
 		"mago": magias = magias_forzadas if not magias_forzadas.is_empty() else (MAGIAS_MAGO_GRUPO if en_grupo else MAGIAS_MAGO)
@@ -647,7 +647,7 @@ func _personaje(piso: int, rol: String, en_grupo: bool, arma_g: String = "") -> 
 	for m in magias:
 		hz.append(load("res://resources/spells/%s.tres" % m))
 	p.hechizos_aprendidos = hz.duplicate()
-	p.equipped_spells = hz.slice(0, Game.MAX_HECHIZOS) if rol == "mago" else []
+	p.equipped_spells = hz.slice(0, Game.saber.MAX_HECHIZOS) if rol == "mago" else []
 	if _mejoras:
 		_poner_arbol_basico(p, piso)
 	return p
@@ -754,7 +754,7 @@ func _poner_magias_guerrero(p: PersonajeData, ed: EnemyData, mutacion: StringNam
 func _reponer(p: PersonajeData) -> void:
 	p.current_hp = -1.0
 	p.current_mp = -1.0
-	var maxi_: float = Game.max_aguante_de(p)
+	var maxi_: float = Game.excelia.max_aguante_de(p)
 	p.set_meta("aguante", [maxi_, maxi_])
 	p.remove_meta("sin_fuelle")
 	p.estados = []
@@ -803,9 +803,9 @@ func _llenar_bolsa(piso: int, jefe: bool) -> void:
 			pv = pv.duplicate()
 			pv.cura_total = 0.0
 			pv.cura_pct = POCION_TIER_PCT
-		Game.add_consumable(pv, v)
+		Game.consumo.add_consumable(pv, v)
 	if m > 0:
-		Game.add_consumable(load("res://resources/consumables/pocion_mana_%s.tres" % tam_m), m)
+		Game.consumo.add_consumable(load("res://resources/consumables/pocion_mana_%s.tres" % tam_m), m)
 
 
 # ENEMIGOS CON NIVEL (reglas nuevas; memoria stats-misma-formula-todos, "espejo del jugador"): cada nivel ocupa 12
@@ -903,7 +903,7 @@ func _vel_ref(piso: int) -> float:
 	if not _vel_ref_cache.has(piso):
 		var suma: float = 0.0
 		for rol in ["tanque", "guerrero", "arquero", "mago"]:
-			var c: Combatant = Game.crear_player_combatant(_personaje(piso, rol, rol != "guerrero", "mandobles" if rol == "guerrero" else ""))
+			var c: Combatant = Game.ficha.crear_player_combatant(_personaje(piso, rol, rol != "guerrero", "mandobles" if rol == "guerrero" else ""))
 			suma += c.spd()
 		_vel_ref_cache[piso] = maxf(0.1, suma / 4.0)
 	return float(_vel_ref_cache[piso])
@@ -956,7 +956,7 @@ func _casos() -> Array:
 		var vistos: Dictionary = {}
 		for a in armas:
 			var pj: PersonajeData = _personaje(1, "guerrero", false, a)
-			var pool: Array = Game.pool_habilidades(pj)
+			var pool: Array = Game.saber.pool_habilidades(pj)
 			var nombres: Array = pool.map(func(ab): return ab.resource_path.get_file().get_basename())
 			for combo in _combinaciones(nombres, mini(4, nombres.size())):
 				var clave: String = "%s#%s" % [a, ";".join(combo)]
@@ -1102,7 +1102,7 @@ func _corro_del_piso(piso: int, n: int) -> Array:
 func _correr() -> void:
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 	Game.party = [Game.lider()]
 	Game.lider_idx = 0
 	sala = preload("res://tools/prueba_sala_propia.gd").new()
@@ -1207,7 +1207,7 @@ var _elem_accion: Dictionary = {}         # Combatant -> {accion: {elemento: da�
 
 
 func _rol(c: Combatant) -> String:
-	var pj: PersonajeData = Game.pj_de_combatant(c)
+	var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 	return String(pj.get_meta("rol", "guerrero")) if pj != null else "guerrero"
 
 
@@ -1221,7 +1221,7 @@ func _linea_error(caso: Array, que: String) -> String:
 func _seguida(caso: Array) -> void:
 	for p in Game.party:
 		_reponer(p)
-	Game.ability_cooldowns_persist.clear()
+	Game.en_pelea.ability_cooldowns_persist.clear()
 	_llenar_bolsa(caso[0], true)   # la bolsa de la bajada (dos y dos)
 	var ganadas: int = 0
 	var final: String = "TOPE"
@@ -1242,7 +1242,7 @@ func _seguida(caso: Array) -> void:
 	for p in Game.party:
 		vida.append("%s:%.0f" % [String(p.get_meta("rol", "?")), maxf(0.0, p.current_hp)])
 	print("S|%s|%s|%d|%s|%s|%d|%s|%d|%s" % [_tanda, _reglas, caso[0], caso[1], caso[7] if caso[7] != "" else "-", ganadas, final,
-		Game.consumibles_total(), ",".join(vida)])
+		Game.consumo.consumibles_total(), ",".join(vida)])
 	_n_seguida = 0
 
 
@@ -1375,13 +1375,13 @@ func _pelea(caso: Array, reponer: bool = true) -> String:
 			_reponer(p)
 		else:
 			# EN LA SEGUIDA solo vuelve el aguante (se repone andando); la vida y el mana, como salio de la anterior
-			var maxi_: float = Game.max_aguante_de(p)
+			var maxi_: float = Game.excelia.max_aguante_de(p)
 			p.set_meta("aguante", [maxi_, maxi_])
 			p.remove_meta("sin_fuelle")
 		if String(p.get_meta("rol", "")) == "guerrero":
 			_poner_magias_guerrero(p, corro[0][0], corro[0][1])
 	if reponer:
-		Game.ability_cooldowns_persist.clear()
+		Game.en_pelea.ability_cooldowns_persist.clear()
 		_llenar_bolsa(piso, corro.any(func(c): return c[3]))
 	var suelo: Node = sala.piso.primero(&"dungeon_floor")
 	if suelo != null and suelo.has_method("limpiar_arena"):
@@ -1560,7 +1560,7 @@ func _pelea(caso: Array, reponer: bool = true) -> String:
 			sus_turnos += int(_turnos[c])
 	# LO QUE LE QUEDA va a su ficha (la mazmorra seguida lo arrastra): el que cae se levanta con 1 si el grupo gana.
 	for a in aliados:
-		var pj_a: PersonajeData = Game.pj_de_combatant(a)
+		var pj_a: PersonajeData = Game.estados_mapa.pj_de_combatant(a)
 		if pj_a != null:
 			pj_a.current_hp = maxf(1.0, a.current_hp) if resultado == "GANA" else maxf(0.0, a.current_hp)
 			pj_a.current_mp = maxf(0.0, a.current_mp)
@@ -1603,7 +1603,7 @@ func _pelea(caso: Array, reponer: bool = true) -> String:
 		_txt_reparto(_por_estado["enemigos"]), _n_seguida, repetir, _vel_ref(piso), _vel_ciclo(piso), 1 if _emboscada else 0]
 	var comun: String = "%s|%s|%s|%d|%s|%s|%d|%s" % [_tanda, _reglas, pelea_id, piso, caso[1], caso[2], enems.size(), resultado]
 	for a in aliados:
-		var pj: PersonajeData = Game.pj_de_combatant(a)
+		var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(a)
 		var rec: Dictionary = _recursos.get(a, {})
 		var n_t: int = int(_turnos.get(a, 0))
 		var acc_a: Array = []
@@ -1631,7 +1631,7 @@ func _pelea(caso: Array, reponer: bool = true) -> String:
 			int(_prog(piso)[4]), _habs(a), a.atk(), a.spd(), a.max_mp, a.max_energy, a.armor_reduction, a.armor_reduction_magica]
 			+ "|%.2f|%.2f|%.2f|%.2f|%s" % [ciclos, float(_hecho.get(a, 0.0)) / ciclos, float(n_t) / ciclos,
 			float(_recibido.get(a, 0.0)) / ciclos, _txt_reparto(_por_elem.get(a, {}))]
-			+ "|" + ";".join(Game.habilidades_equipadas(pj).map(func(ab): return ab.nombre)) if pj != null else "")
+			+ "|" + ";".join(Game.saber.habilidades_equipadas(pj).map(func(ab): return ab.nombre)) if pj != null else "")
 		_lineas_extra[_lineas_extra.size() - 1] += "|" + _txt_equipo(pj)
 		# A CUANTOS PILLA CADA ACCION (20/11): "accion:enemigos pillados en total" (entre sus usos de la columna acciones).
 		var obj_a: Array = []
@@ -2001,7 +2001,7 @@ func _cerrar() -> void:
 			print("   [raiz] %s (%s) escena=%s hijos=%d" % [h.name, h.get_class(), h.scene_file_path, h.find_children("*", "", true, false).size()])
 		print("   [nodos tras la pelea] total %d: %s" % [get_tree().root.find_children("*", "", true, false).size(),
 			", ".join(ks.slice(0, 12).map(func(k): return "%s=%d" % [k, cuenta[k]]))])
-	if _rehacer_arena or not Game.es_arena() or not is_instance_valid(sala.jugador):
+	if _rehacer_arena or not Game.arena_mapa.es_arena() or not is_instance_valid(sala.jugador):
 		_rehacer_arena = false
 		await sala.remontar(Game.PISO_ARENA)
 
@@ -2805,7 +2805,7 @@ func _decidir(yo: Combatant, obj: Combatant, rol: String) -> Dictionary:
 const VIDA_POCION := 0.25
 
 func _plan_pocion(yo: Combatant, rol: String):
-	if Game.consumibles_total() <= 0:
+	if Game.consumo.consumibles_total() <= 0:
 		return null
 	var b: BaseButton = _cb._action_buttons.get(4)
 	if b == null or b.disabled:

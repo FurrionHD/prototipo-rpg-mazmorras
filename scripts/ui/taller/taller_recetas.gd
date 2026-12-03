@@ -11,7 +11,7 @@
 #  fila por calidad (como Mochilas en la peleteria) y la racion doble. En el pie fijo: la cantidad, los
 #  dos Autos, Limpiar y Fabricar / Cocinar.
 #
-#  Lo que se fabrica de verdad sale de la SELECCION (Game.pociones_de_seleccion), no de la cantidad: si
+#  Lo que se fabrica de verdad sale de la SELECCION (Game.mejora.pociones_de_seleccion), no de la cantidad: si
 #  pides 5 y solo da para 4, salen 4. La cantidad es solo para los Autos.
 # ============================================================
 extends RefCounted
@@ -65,8 +65,8 @@ func cambio_de_receta() -> void:
 # ============================================================
 
 func build() -> void:
-	var todas: Array = Game.recetas_cocina_tier(t.tier) if t.es_cocina() \
-		else Game.recetas_boticaria_tier(t.tier)
+	var todas: Array = Game.botica.recetas_cocina_tier(t.tier) if t.es_cocina() \
+		else Game.botica.recetas_boticaria_tier(t.tier)
 	var lista: Array = todas
 	if not t.es_cocina():
 		lista = _en_orden_de_cadena(todas)
@@ -168,7 +168,7 @@ func _hay_material_para(r: RecipeData) -> bool:
 	for ing in r.ingredientes:
 		if ing == null or ing.material == null:
 			continue
-		if Game.disponible_unidades_material_en_hogar(ing.material) < ing.unidades:
+		if Game.mejora.disponible_unidades_material_en_hogar(ing.material) < ing.unidades:
 			return false
 	return true
 
@@ -184,7 +184,7 @@ func _cuantas_salen(r: RecipeData) -> int:
 	for ing in r.ingredientes:
 		if ing == null or ing.material == null or int(ing.unidades) <= 0:
 			continue
-		hornadas = mini(hornadas, Game.disponible_unidades_material_en_hogar(ing.material) / int(ing.unidades))
+		hornadas = mini(hornadas, Game.mejora.disponible_unidades_material_en_hogar(ing.material) / int(ing.unidades))
 	if hornadas >= 1 << 30:
 		return 0
 	return hornadas * maxi(1, r.unidades_resultado)
@@ -226,7 +226,7 @@ func _ficha(vb: VBoxContainer) -> void:
 	if res.descripcion != "":
 		t.note(vb, res.descripcion)
 
-	var hornadas: int = Game.pociones_de_seleccion(r, _seleccion)
+	var hornadas: int = Game.mejora.pociones_de_seleccion(r, _seleccion)
 	var cuantas: int = maxi(1, hornadas)
 
 	vb.add_child(HSeparator.new())
@@ -284,7 +284,7 @@ func _ficha(vb: VBoxContainer) -> void:
 
 func _ingrediente(vb: VBoxContainer, i: int, mat: MaterialData, necesita: int) -> void:
 	var sel: Dictionary = _seleccion[i]
-	var puestas: int = Game.uds_seleccion(sel)
+	var puestas: int = Game.forja.uds_seleccion(sel)
 	var fila := HBoxContainer.new()
 	fila.add_theme_constant_override("separation", 8)
 	MenuScaffold.celda_suelta(fila, mat, LADO_CELDA_ING, "T%d" % int(mat.tier))
@@ -304,8 +304,8 @@ func _ingrediente(vb: VBoxContainer, i: int, mat: MaterialData, necesita: int) -
 
 	# Si te pasas, decir lo que se gasta DE VERDAD (el resto se queda en el hogar).
 	if puestas >= necesita and necesita > 0:
-		var gasto: Dictionary = Game.recortar_seleccion(sel, necesita)
-		var gastadas: int = Game.uds_seleccion(gasto)
+		var gasto: Dictionary = Game.forja.recortar_seleccion(sel, necesita)
+		var gastadas: int = Game.forja.uds_seleccion(gasto)
 		var sobra: int = gastadas - necesita
 		var partes: PackedStringArray = []
 		if puestas > gastadas:
@@ -317,7 +317,7 @@ func _ingrediente(vb: VBoxContainer, i: int, mat: MaterialData, necesita: int) -
 
 	var hubo: bool = false
 	for cal in t.CALIDADES:
-		var disp: int = Game.disponible_calidad_en_hogar(mat, int(cal))   # resta lo reservado
+		var disp: int = Game.mejora.disponible_calidad_en_hogar(mat, int(cal))   # resta lo reservado
 		if disp <= 0:
 			continue
 		hubo = true
@@ -342,15 +342,15 @@ func _ingrediente(vb: VBoxContainer, i: int, mat: MaterialData, necesita: int) -
 # ============================================================
 
 # Segun lo que se va a GASTAR (en vivo). Es POR pieza fabricada, y cada una tira con SU material (ver
-# Game.lotes_de_seleccion): con material bueno para dos y del malo para otros dos, los dos primeros van
+# Game.forja.lotes_de_seleccion): con material bueno para dos y del malo para otros dos, los dos primeros van
 # al tope y los otros dos abajo.
 func _doble(vb: VBoxContainer, r: RecipeData, hornadas: int) -> void:
 	vb.add_child(HSeparator.new())
-	var gasto: Array = Game.gasto_crafteo(r, _seleccion)
-	var probs: Array = Game.probs_doble_por_pieza(r, gasto, hornadas)
+	var gasto: Array = Game.mejora.gasto_crafteo(r, _seleccion)
+	var probs: Array = Game.mejora.probs_doble_por_pieza(r, gasto, hornadas)
 	var pieza: String = t.pieza_txt()
 	if probs.size() <= 1:
-		var prob: float = float(probs[0]) if probs.size() == 1 else Game.prob_doble_desde_seleccion(r, gasto)
+		var prob: float = float(probs[0]) if probs.size() == 1 else Game.mejora.prob_doble_desde_seleccion(r, gasto)
 		MenuScaffold.titulo(vb, "PROBABILIDAD DE QUE SALGA DOBLE", 13)
 		var l := Label.new()
 		l.text = "%d %%  por %s" % [roundi(prob * 100.0), pieza]
@@ -422,7 +422,7 @@ func _set_sel(i: int, cal: int, n: int, repintar: bool = true) -> void:
 	var ing = (t.stacks[t.sel] as RecipeData).ingredientes[i]
 	if ing == null or ing.material == null:
 		return
-	var disp: int = Game.disponible_calidad_en_hogar(ing.material, int(cal))
+	var disp: int = Game.mejora.disponible_calidad_en_hogar(ing.material, int(cal))
 	var d: Dictionary = _seleccion[i]
 	var nuevo: int = clampi(n, 0, disp)
 	var cambia: bool = nuevo != int(d.get(cal, 0))
@@ -444,7 +444,7 @@ func _set_sel(i: int, cal: int, n: int, repintar: bool = true) -> void:
 func _on_auto(mejor_primero: bool) -> void:
 	if t.stacks.is_empty():
 		return
-	_seleccion = Game.seleccion_auto(t.stacks[t.sel], _cantidad, mejor_primero)
+	_seleccion = Game.botica.seleccion_auto(t.stacks[t.sel], _cantidad, mejor_primero)
 	t.rebuild()
 
 
@@ -462,7 +462,7 @@ func _on_fabricar() -> void:
 		t.ocupado()
 		t.rebuild()
 		return
-	var total: int = Game.craftear_con(receta, _seleccion)
+	var total: int = Game.botica.craftear_con(receta, _seleccion)
 	Net.hogar.cerrar_taller()
 	Net.hogar.liberar_mis_reservas()   # consumido: suelto la reserva
 	if total > 0:
@@ -487,7 +487,7 @@ func _capar_y_publicar(r: RecipeData) -> void:
 			continue
 		var sel: Dictionary = _seleccion[i]
 		for cal in sel.keys():
-			var disp: int = Game.disponible_calidad_en_hogar(ing.material, int(cal))
+			var disp: int = Game.mejora.disponible_calidad_en_hogar(ing.material, int(cal))
 			var n: int = clampi(int(sel[cal]), 0, disp)
 			if n <= 0:
 				sel.erase(cal)

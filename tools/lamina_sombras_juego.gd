@@ -33,7 +33,7 @@ func _correr() -> void:
 	DirAccess.make_dir_recursive_absolute(_salida.get_base_dir())
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 	Game.semilla_mundo = 4016831469
 	# EL PUEBLO a cuatro horas.
 	CicloDia.hora_forzada = CicloDia.T_DIA + 200.0

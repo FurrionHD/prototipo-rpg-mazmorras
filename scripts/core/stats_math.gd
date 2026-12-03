@@ -191,7 +191,7 @@ static func max_hp_value(ab: Abilities, _level: int, base_hp: float) -> float:
 # ============================================================
 #  FORMULAS DEL JUGADOR (MULTIPLICATIVAS) — SUBIR DE NIVEL
 #  Aqui la habilidad MULTIPLICA su base, igual que la Fuerza hace con el ataque. Es lo que hace
-#  que SUBIR DE NIVEL valga: al ascender se BAKEAN las bases (ver Game.subir_nivel), y como el
+#  que SUBIR DE NIVEL valga: al ascender se BAKEAN las bases (ver Game.excelia.subir_nivel), y como el
 #  punto multiplica una base mayor, un punto de nivel 4 rinde mucho mas que uno de nivel 1. Con
 #  las aditivas de arriba eso NO pasaba: +0.15 de vida por Resistencia daba igual tu base.
 #
@@ -440,7 +440,7 @@ const DEFEND_BLOQUEO_MAGIA := 0.5
 # Armadura: reduccion PORCENTUAL SIEMPRE activa (aparte de la DEF plana, que va por
 # la mitigacion K/(K+DEF)). Se aplica a TODO golpe recibido, criticos incluidos.
 # Tope para que ni con set pesado de tier alto te vuelvas invulnerable (la DEF
-# plana NO tiene techo; el % SI). Ver Game.armor_mods() (media ponderada por slot).
+# plana NO tiene techo; el % SI). Ver Game.ficha.armor_mods() (media ponderada por slot).
 const ARMOR_REDUCTION_MAX := 0.20
 
 # El aturdir YA NO TIENE TOPE PROPIO. Tenia uno (0.6) porque corria por su carril: probabilidad del
@@ -494,7 +494,7 @@ static func flee_chance(own_agilidad: float, rival_agilidad: float) -> float:
 
 # ------------------------------------------------------------
 # RADIO DE MOVIMIENTO EN EL COMBATE TACTICO: cuanto puede andar alguien en SU turno, en px de mundo.
-# Sale de la AGILIDAD contra el liston del piso (Game.agilidad_esperada_piso), el mismo que manda en
+# Sale de la AGILIDAD contra el liston del piso (Game.excelia.agilidad_esperada_piso), el mismo que manda en
 # la velocidad por el mapa: quien cumple el liston anda RADIO_MOV_BASE, y el suelo y el techo lo
 # acotan para que ni el torpe se quede clavado ni el agil cruce la arena de una zancada.
 #

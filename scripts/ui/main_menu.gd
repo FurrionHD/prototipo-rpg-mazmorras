@@ -454,7 +454,7 @@ La otra no se pierde: se guarda aparte."
 #  ranura (no al perfil): cada partida es un personaje distinto.
 #    - PIEZAS:  el pelo y la ropa, cada una con su modelo y su color. De ahi sale tu color.
 #    - IMAGEN:  opcional, tuya, del disco. La encuadras en un CUADRADO (zoom + arrastre) y se
-#      guarda ya recortada DENTRO de la partida (ver Game.png_cuadrado).
+#      guarda ya recortada DENTRO de la partida (ver Game.caras.png_cuadrado).
 #    - TINTE y METAL: los dos son de ESA imagen, y de nada mas (ver creador_personaje.gd).
 #
 #  Esta pantalla tenia tambien un modo EDITAR, que llegaba desde un boton "Editar" de cada fila.
@@ -479,7 +479,7 @@ const COLOR_INICIAL := Color(0.45, 0.72, 1.0)
 func _empezar(slot: int, nombre: String, asp: Dictionary) -> void:
 	# el nombre vacio lo resuelve Game (NOMBRE_POR_DEFECTO)
 	await Cargando.mostrar("Creando la partida...")
-	Game.nueva_partida(nombre, asp)
+	Game.partidas.nueva_partida(nombre, asp)
 	Perfil.ranura_actual = slot
 	Perfil.guardar(slot)   # la ranura queda ocupada desde el minuto uno, ya con nombre y aspecto
 	# Y se entra como a cualquier otra: por su sala (la convierte al formato de mundo y la abre).

@@ -151,19 +151,19 @@ func _maniqui_de_fila(d: Dictionary) -> Combatant:
 			c.costra_sangre = m_f.costra_sangre
 	# LA FICHA DE ESCAPARATE del aliado (aspecto + equipo). No es un PersonajeData de verdad -- no
 	# tiene stats ni inventario --, solo lo justo para que JugadorSprites le monte las capas. Se
-	# cuelga del maniqui porque Game.pj_de_combatant no lo puede encontrar: en un espejo
+	# cuelga del maniqui porque Game.estados_mapa.pj_de_combatant no lo puede encontrar: en un espejo
 	# _active_player_cs esta vacio (los personajes de verdad los lleva quien ejecuta la pelea).
 	var pjd: Dictionary = d.get("pj", {})
 	if not pjd.is_empty():
-		c.pj_escaparate = Game.pj_de_dict(pjd)
+		c.pj_escaparate = Game.escaparate.pj_de_dict(pjd)
 		# EL TAMAÑO DE SU ESCUDO, que es lo que decide que escudo se dibuja en sus golpes (Escudazo,
 		# Muro, Cobertura...: ver CapaHechizos._escudo_cara). En el que ejecuta la pelea lo pone
-		# Game.crear_player_combatant; el maniqui no pasa por ahi y se quedaba en -1, o sea el escudo por
+		# Game.ficha.crear_player_combatant; el maniqui no pasa por ahi y se quedaba en -1, o sea el escudo por
 		# defecto, aunque llevara uno grande (playtest del 15/09). Sale de la ficha de escaparate, que ya
 		# trae la pieza puesta, y no hace falta mandar nada mas.
 		var off = c.pj_escaparate.equipped_off
 		c.fx_escudo = int((off as ShieldData).tamano) if off is ShieldData else -1
-	# Su CARA sale de esa ficha (Game.pj_de_combatant -> pj_escaparate), con su foto: la trae por huella y, si aun no
+	# Su CARA sale de esa ficha (Game.estados_mapa.pj_de_combatant -> pj_escaparate), con su foto: la trae por huella y, si aun no
 	# esta en esta maquina, llega luego y se repinta (repintar_foto).
 	return c
 
@@ -190,7 +190,7 @@ func roster_para_espejo() -> Dictionary:
 	var r: Dictionary = {"aliados": _fila_de_roster(_pantalla._aliados),
 		"enemigos": _fila_de_roster(_pantalla._enemies), "rev": _rev}
 	# EN EL MAPA: la arena viaja con el roster, y el espejo se monta en el mapa si la trae (ver
-	# Game.abrir_combate_espejo). Sin ella, el espejo abre la pantalla de siempre.
+	# Game.en_pelea.abrir_combate_espejo). Sin ella, el espejo abre la pantalla de siempre.
 	var a: Rect2i = _pantalla.arena_celdas
 	if _pantalla.tactico and a.has_area():
 		r["arena"] = [a.position.x, a.position.y, a.size.x, a.size.y]
@@ -207,7 +207,7 @@ func _cria_sin_formar(c: Combatant) -> bool:
 	# UN CUERPO QUE AUN NO ES EL SUYO tambien cuenta como sin formar (27/10): la primera cria del brotado estrena el hueco
 	# del propio brotado, y al darla de alta ese hueco aun apunta a su cuerpo (sin la marca de cria). Asi la marca salia
 	# false, el espejo no la escondia y se veia formada antes de su vuelo (prueba_town_crias_red, a ratos). Todas las
-	# invocaciones son crias (altas._invocar_slime) y su cuerpo lleva 'cria_brote' (Game.nacer_cria_aqui).
+	# invocaciones son crias (altas._invocar_slime) y su cuerpo lleva 'cria_brote' (Game.en_pelea.nacer_cria_aqui).
 	return cu == null or not cu.has_meta("cria_brote") or _pantalla.turno_mapa.cria_sin_formar(cu)
 
 
@@ -216,7 +216,7 @@ func _fila_de_roster(lista: Array) -> Array:
 	for c in lista:
 		# El COLOR y la CARA salen de la ficha cuando la hay (los aliados): son los mismos con los
 		# que se les ve en el mapa. Los enemigos no tienen ficha y usan su color_visual.
-		var pj: PersonajeData = Game.pj_de_combatant(c)
+		var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 		out.append({"nombre": c.nombre, "nivel": c.level, "uid": _uid_de(c),
 			# SI SE HA IDO POR SU PIE. En el anfitrion el bloque del que huye se esconde, pero el
 			# espejo no se enteraba (solo añade por el final) y seguia enseñando su tarjeta como si
@@ -254,8 +254,8 @@ func _fila_de_roster(lista: Array) -> Array:
 			"eco": c.runa_eco,
 			# EL EQUIPO Y EL ASPECTO del aliado, para que el espejo pueda montarle el muñeco. Los
 			# enemigos viajan con su sprite (spr/spr_t) y por eso SI se veian; los aliados no llevaban
-			# nada y salian de cuadrado de color con la cara pegada. Ver Game.pj_de_dict.
-			"pj": Game.pj_a_dict(pj) if pj != null else {}})
+			# nada y salian de cuadrado de color con la cara pegada. Ver Game.escaparate.pj_de_dict.
+			"pj": Game.escaparate.pj_a_dict(pj) if pj != null else {}})
 		# QUE CUERPO DEL MAPA ES, para el combate en el mapa: un aliado es "el personaje k del jugador
 		# peer" y un bicho es su id de red. Con eso cada maquina encuentra el cuerpo en SU mundo
 		# (ver combat_tactico.cuerpo_de). Van siempre: son tres enteros y la pantalla de fila los ignora.
@@ -347,7 +347,7 @@ func aplicar_roster(roster: Dictionary) -> void:
 	_pantalla.altas._recomponer_fila_enemigos()
 	_pantalla._update_hp()
 	# ...y uno de ellos puede ser un JEFE que entra a mitad. En la maquina que ejecuta la pelea de
-	# esto se encarga Game.unir_enemigo_al_combate; el espejo se entera por aqui, que es su UNICA via
+	# esto se encarga Game.en_pelea.unir_enemigo_al_combate; el espejo se entera por aqui, que es su UNICA via
 	# de altas.
 	for e in _pantalla._enemies:
 		if e.es_jefe and e.is_alive():
@@ -709,7 +709,7 @@ func estado_para_guardar(base: int = 0) -> Dictionary:
 	for c in _pantalla._aliados:
 		if _pantalla._huidos.has(c):
 			continue
-		var pj: PersonajeData = Game.pj_de_combatant(c)
+		var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 		var fila: Dictionary = {"uid": String(pj.uid) if pj != null else "", "vol": _volatil(c),
 			"gauge": float(_pantalla._gauge.get(c, 0.0)), "lentas": int(_pantalla._lentas.get(c, 0)),
 			"defendiendo": bool(_pantalla._defendiendo.get(c, false)), "nombre": c.nombre,
@@ -820,7 +820,7 @@ func turno_mio(idx: int, seq: int = 0, radio: float = 0.0, preps: Array = [], ma
 	# ESTE hueco, que puede ser mi lider o un acompañante mio—: aqui solo sirven para ELEGIR, quien
 	# lo resuelve es el anfitrion. La vida, el mana y la energia NO se tocan: manda su instantanea.
 	var mio: PersonajeData = Net.peleas.mi_pj_en_pelea(idx)
-	var real: Combatant = Game.crear_player_combatant(mio) if mio != null else null
+	var real: Combatant = Game.ficha.crear_player_combatant(mio) if mio != null else null
 	if real != null:
 		_vestir_maniqui(_pantalla._player, real)
 	_pantalla._state = _pantalla.State.WAITING_PLAYER
@@ -836,7 +836,7 @@ func turno_mio(idx: int, seq: int = 0, radio: float = 0.0, preps: Array = [], ma
 
 
 # ESPEJO: le pone al maniqui todo lo que la barra de acciones necesita para ELEGIR, copiado del
-# combatiente de VERDAD (el que monta Game.crear_player_combatant con mi ficha y mi equipo).
+# combatiente de VERDAD (el que monta Game.ficha.crear_player_combatant con mi ficha y mi equipo).
 #
 # TODO LO QUE LOS MENUS CONSULTEN VA AQUI. El maniqui nace con lo minimo (ver _maniqui_de_fila) y
 # cada campo que falte no da error: devuelve su valor por defecto y MIENTE en silencio. Asi se

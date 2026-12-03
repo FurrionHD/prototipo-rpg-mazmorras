@@ -47,11 +47,11 @@ func _correr() -> void:
 	DirAccess.make_dir_recursive_absolute(_salida)
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 	Game.semilla_mundo = 424242
 	get_tree().change_scene_to_file("res://scenes/levels/town.tscn")
 	await _esperar(5)
-	Game.entrar_arena_de_pruebas()
+	Game.dev.entrar_arena_de_pruebas()
 	await _esperar(15)
 	var jug: Node2D = get_tree().get_first_node_in_group("player") as Node2D
 	Net.pisos.pedir_spawn_arena("res://scenes/actors/enemy/rey_slime.tres", jug.global_position + Vector2(150, 0), {})

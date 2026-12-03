@@ -21,7 +21,7 @@ func _ready() -> void:
 		return
 
 	# 1) LA ARENA, los dos.
-	Game.entrar_arena_de_pruebas()
+	Game.dev.entrar_arena_de_pruebas()
 	escribir_fase(1)
 	var t := 0.0
 	while (Net._mi_lugar != "piso:%d" % Game.PISO_ARENA or piso_de_b() != Game.PISO_ARENA) and t < 40.0:
@@ -51,7 +51,7 @@ func _ready() -> void:
 	_ok(p != null and bool(p.tactico), "la pelea se abre EN EL MAPA")
 	_ok(p != null and Net.peleas.espejando() and Net.peleas.ejecutor_de(Net.peleas._pelea_sigo) == 1,
 		"la pelea la ejecuta la SALA (pelea %d) y yo la veo en espejo" % Net.peleas._pelea_sigo)
-	_ok(Game.pelea_tactica_en_curso(), "con su arena montada en mi mapa")
+	_ok(Game.arena_mapa.pelea_tactica_en_curso(), "con su arena montada en mi mapa")
 	if p == null or not bool(p.tactico):
 		await _fin()
 		return
@@ -83,7 +83,7 @@ func _ready() -> void:
 			print("[dev] mi turno (%s): ando %.1f px (radio %.1f)" % [tm._quien.nombre, d, tm._radio])
 			st["yo"] = maxf(float(st["yo"]), d)
 			pulsar(3)
-	# (11/10) B esta a mi lado: la zona le pilla dentro y entra SOLO al empezar (Game.zona_ajena), asi que puede
+	# (11/10) B esta a mi lado: la zona le pilla dentro y entra SOLO al empezar (Game.arena_mapa.zona_ajena), asi que puede
 	# estar ya dentro antes de contar. Se mira que este, no que entre despues.
 	t = 0.0
 	while not _b_en_pelea(p) and t < 40.0:
@@ -105,7 +105,7 @@ func _ready() -> void:
 	_ok(p._enemies.size() > enemigos_antes, "un enemigo que aparece DENTRO de la arena entra a la pelea (%.1f s)" % t)
 
 	# 3) LOS TURNOS: ando en los mios, y miro moverse a B y a los bichos (los mueve la sala).
-	var cuerpo_b: Node2D = Game.cuerpo_de_red(_b(), 0)
+	var cuerpo_b: Node2D = Game.arena_mapa.cuerpo_de_red(_b(), 0)
 	var b_desde: Vector2 = cuerpo_b.global_position if cuerpo_b != null else Vector2.ZERO
 	var b_max := 0.0
 	var bichos_desde: Dictionary = {}

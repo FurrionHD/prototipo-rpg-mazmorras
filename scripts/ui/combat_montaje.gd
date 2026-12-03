@@ -192,7 +192,7 @@ func _crear_timeline() -> void:
 	# encima de la primera columna: el "ACCION" y el primer retrato tapaban su vida (captura del
 	# 24/09). Arranca debajo de la fila, en el mismo alto que el hueco del tablero.
 	if _pantalla.tactico:
-		_pantalla._timeline.offset_top = Game._rect_util_tactico().position.y
+		_pantalla._timeline.offset_top = Game.arena_mapa._rect_util_tactico().position.y
 	_pantalla._timeline.offset_bottom = -Tactil.borde.y
 	# Solo dibuja -> IGNORE (que no robe clics a lo que quede por encima).
 	_pantalla._timeline.mouse_filter = Control.MOUSE_FILTER_IGNORE

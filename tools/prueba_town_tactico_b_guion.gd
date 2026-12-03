@@ -21,7 +21,7 @@ func _ready() -> void:
 	# FASE 1: a la arena.
 	await esperar_fase(1, 90.0)
 	await _esperar(2.0)
-	Game.entrar_arena_de_pruebas()
+	Game.dev.entrar_arena_de_pruebas()
 	t = 0.0
 	while Net._mi_lugar != "piso:%d" % Game.PISO_ARENA and t < 30.0:
 		await _esperar(0.5)
@@ -37,7 +37,7 @@ func _ready() -> void:
 	var p: Node = pantalla()
 	_ok(Net.peleas.espejando() and p != null, "me uno a la pelea del host")
 	var tactico: bool = p != null and bool(p.tactico)
-	_ok(tactico and Game.pelea_tactica_en_curso(), "la veo EN EL MAPA, con su arena montada")
+	_ok(tactico and Game.arena_mapa.pelea_tactica_en_curso(), "la veo EN EL MAPA, con su arena montada")
 	print("[B] dato espejo_tactico=%d" % (1 if tactico else 0))
 	if not tactico:
 		await esperar_fase(9, 120.0)
@@ -45,13 +45,13 @@ func _ready() -> void:
 		return
 
 	# FASE 2-3: jugar mis turnos (andar y Defender) y mirar como se mueven los demas.
-	var host: Node2D = Game.cuerpo_de_red(peer_a, 0)
+	var host: Node2D = Game.arena_mapa.cuerpo_de_red(peer_a, 0)
 	var host_desde: Vector2 = host.global_position if host != null else Vector2.ZERO
 	# TODOS los personajes del host, no solo el primero (09/10): con los cuerpos marcados el primero empieza pegado a un
 	# slime y con uno de los mios encima, y la regla de choque no le deja meterse mas; el que anda es el otro.
 	var hosts: Dictionary = {}
 	for k in 4:
-		var hk: Node2D = Game.cuerpo_de_red(peer_a, k)
+		var hk: Node2D = Game.arena_mapa.cuerpo_de_red(peer_a, k)
 		if hk != null:
 			hosts[hk] = hk.global_position
 	# TODOS los bichos de la pelea, no solo por el que entre: el que anda en su turno puede ser otro.

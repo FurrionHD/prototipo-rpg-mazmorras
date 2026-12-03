@@ -314,10 +314,10 @@ func _dev_swap_weapon(main: bool) -> void:
 	if not _pantalla._injected:
 		return
 	if main:
-		Game._dev_cycle_weapon()
+		Game.dev._dev_cycle_weapon()
 	else:
-		Game._dev_cycle_off()
-	Game._aplicar_loadout(_pantalla._player)
+		Game.dev._dev_cycle_off()
+	Game.ficha._aplicar_loadout(_pantalla._player)
 	_pantalla._update_hp()
 	var oname := "—"
 	if Game.equipped_off is WeaponData:

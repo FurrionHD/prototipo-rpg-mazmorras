@@ -67,7 +67,7 @@ const CAZADOR_GAIN_BONUS := 0.05
 
 # Ficha del catalogo por id ({} si no existe).
 func desarrollo_por_id(id: String) -> Dictionary:
-	for d in Game.DESARROLLOS:
+	for d in Game.excelia.DESARROLLOS:
 		if d["id"] == id:
 			return d
 	return {}
@@ -76,7 +76,7 @@ func desarrollo_por_id(id: String) -> Dictionary:
 # ofrecen al SUBIR DE NIVEL. solo_nivel_1 (cazador/autorregen) exige estar en el nivel 1.
 func desarrollos_disponibles() -> Array:
 	var out: Array = []
-	for d in Game.DESARROLLOS:
+	for d in Game.excelia.DESARROLLOS:
 		if not tiene_desarrollo(str(d["id"])) and _req_cumplido(d):
 			out.append(d)
 	return out
@@ -180,7 +180,7 @@ func desarrollo_gain_mult(_abil: String, pj: PersonajeData = null) -> float:
 # así que subir de nivel el líder le borraba al herrero de la cuadrilla lo que llevaba fundido.
 func _reset_contadores_no_elegidos(pj: PersonajeData = null) -> void:
 	var p: PersonajeData = pj if pj != null else Game.lider()
-	for d in Game.DESARROLLOS:
+	for d in Game.excelia.DESARROLLOS:
 		if desarrollo_rango(str(d["id"]), p) > 0:
 			continue
 		var cont: String = str(d.get("contador", ""))

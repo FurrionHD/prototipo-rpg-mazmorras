@@ -27,7 +27,7 @@ func _correr() -> void:
 	DirAccess.make_dir_recursive_absolute("res://tools/salida/")
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
-		Game.importar_partida(ref)
+		Game.partidas.importar_partida(ref)
 	Game.semilla_mundo = 4016831469
 	CicloDia.hora_forzada = CicloDia.CICLO * 0.45   # de dia: guardias en su puesto y vendedores en el mercadillo
 	Game.current_floor = 0
