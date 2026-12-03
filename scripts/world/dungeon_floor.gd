@@ -125,7 +125,9 @@ var _boss_naciendo: bool = false
 
 # --- Distancias (px) ---
 # Mas lejos de esto, a un enemigo se le apaga la IA (no lo ves: no hace falta simularlo).
-@export var dist_congelar: float = 1400.0
+# (03/12, deuda 1E) 1400 -> 800: la camara (zoom 1,8 en 1280x720) ve ~510 px en diagonal aun en ultrapanoramica;
+# 800 deja ~300 px para que entren en pantalla ya moviendose.
+@export var dist_congelar: float = 800.0
 # Al tope global, se RECICLA (despawnea) al vivo mas lejano para que la sala donde estas
 # pueda seguir pariendo. Solo si esta MAS lejos que esto: nunca se borra algo que puedas ver.
 @export var dist_reciclar: float = 2000.0

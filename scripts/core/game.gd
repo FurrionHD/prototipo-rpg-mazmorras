@@ -793,9 +793,11 @@ func _ready() -> void:
 # el unico sitio por el que pasan TODOS los nodos que nacen. El juego es raton y tactil; no se
 # navegan menus con el teclado, asi que no se pierde nada.
 func _tema_de_capa(n: Node) -> void:
+	if not (n is Control):
+		return   # (03/12) casi todo lo que nace en partida es Node2D (efectos, numeros, bichos): fuera a la primera
 	if n is BaseButton:
 		(n as BaseButton).focus_mode = Control.FOCUS_NONE
-	if n is Control and n.get_parent() is CanvasLayer and (n as Control).theme == null:
+	if n.get_parent() is CanvasLayer and (n as Control).theme == null:
 		(n as Control).theme = MenuScaffold.tema()
 
 
