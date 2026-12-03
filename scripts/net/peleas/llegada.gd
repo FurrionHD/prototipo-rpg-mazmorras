@@ -19,7 +19,7 @@ func _llega_pelea(ids: Array, emboscada: bool, anfitrion: int, ejecutor: int) ->
 		# Ese bicho ya lo pelea alguien: en vez de rebotar, ME UNO A SU PELEA. Es lo que espera el
 		# jugador al ver a su compañero peleando e ir a ayudarle. ('anfitrion' es el id de esa pelea.)
 		if anfitrion != 0:
-			_np.solicitar_unirse(anfitrion)
+			_np.unirse_pelea.solicitar_unirse(anfitrion)
 		else:
 			# NO HAY PELEA QUE DAR (etapa 3, paso 5): el golpe se queda en golpe, SIN aviso. La peticion sale al
 			# pulsar, asi que esto llega con el espadazo aun en el aire; antes salia "Ese enemigo ya esta peleando

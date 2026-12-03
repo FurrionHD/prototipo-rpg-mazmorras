@@ -85,6 +85,8 @@ const _TCaidosRed = preload("res://scripts/net/peleas/caidos_red.gd")
 var caidos_red: _TCaidosRed = _TCaidosRed.new(self)   # los caidos y las peleas guardadas
 const _TTurnosRed = preload("res://scripts/net/peleas/turnos_red.gd")
 var turnos_red: _TTurnosRed = _TTurnosRed.new(self)   # los turnos por red
+const _TUnirsePelea = preload("res://scripts/net/peleas/unirse_pelea.gd")
+var unirse_pelea: _TUnirsePelea = _TUnirsePelea.new(self)   # unirse a una pelea
 # <<< FIN DE LOS TEMAS >>>
 
 
@@ -667,32 +669,6 @@ func ocupado_en_pelea() -> bool:
 	return true
 
 
-# Le he pegado a un bicho que YA esta en una pelea: quiero entrar a ayudar. Quien sabe de quien es
-# esa pelea es el DUEÑO del piso (lleva las reservas), asi que si no lo soy, se lo pregunto por la
-# via de siempre —solicitar_pelea ya devuelve el anfitrion al que unirse—.
-func unirme_a_la_pelea_de(id: int) -> void:
-	if not Net.activo:
-		return
-	Medidor.marca("pelea_compa", "pido_unirme")
-	# Ya estoy en una pelea (la mia o espejando otra): una pantalla de combate por maquina.
-	if Game.en_pelea.combate_activo() or ocupado_en_pelea():
-		return
-	if not _soy_servidor():
-		# Si el tick ya me ha dicho en que pelea esta, voy directo; si no (o aun se esta montando: id negativo), se lo
-		# pregunto a la sala, que lleva las reservas. Si el dato del tick se ha quedado viejo, _pedir_unirme lo rechaza
-		# con su aviso, que es lo mismo que pasaria preguntando.
-		var n = Net.enemigos._enem_nodos.get(id)
-		var directo: int = int(n.pelea_de) if n != null and is_instance_valid(n) else 0
-		if directo > 0 and directo != mi_pelea():
-			solicitar_unirse(directo)
-		else:
-			solicitar_pelea(id)
-		return
-	var pelea: int = pedir_pelea._pelea_del_enemigo(id, llegada._nodo_de_id(id))
-	if pelea > 0 and pelea != mi_pelea():
-		solicitar_unirse(pelea)
-
-
 # --- LA FICHA DE UN PERSONAJE POR RED --------------------------------------------------------
 #
 # Para que el que se une PELEE de verdad, sus stats tienen que estar en la maquina que ejecuta la
@@ -729,24 +705,6 @@ const _VUELVE := ["current_hp", "current_mp", "stamina", "level",
 	"dominio"]   # (22/11) el dominio de habilidades y magias ganado en la pelea (se funde por maximo)
 
 
-# --- UNIRSE ---------------------------------------------------------------------------------
-
-# La llama el jugador al querer meterse en la pelea de un compañero que tiene al lado.
-func solicitar_unirse(pelea: int) -> void:
-	if not Net.activo or pelea <= 0 or Game.en_pelea.combate_activo() or ocupado_en_pelea() or pelea == mi_pelea():
-		return
-	# A QUIEN se le pide: a quien la ejecuta, que sale del propio id (etapa 3: la sala).
-	var a: int = ejecutor_de(pelea)
-	if a == 0 or a == multiplayer.get_unique_id():
-		return
-	# Ya le he mandado mis fichas a ESE para MI pelea (me la abre ahora mismo): no hay nada a lo que unirse. Pasaba
-	# cuando el bicho me embestia (la pelea me llegaba por el empuje) y detras llegaba la respuesta a mi golpe (12/10).
-	if _fichas_mandadas_a != 0 and _fichas_mandadas_a == a:
-		return
-	Game.en_pelea.marcar_entrando_en_pelea()   # quieto mientras me contestan (ver _llega_pelea)
-	_pedir_unirme.rpc_id(a, Net.zip(Net.partida.fichas_a_red(_fichas_de_mi_grupo())), pelea, _espera_golpe())
-
-
 # LAS FICHAS DE MI GRUPO para una pelea que ejecuta la sala (la mia, o unirme a la de otro). Apunta a quien mando (_mis_en_pelea) y se lleva el conjuro que traiga cada uno.
 func _fichas_de_mi_grupo() -> Array:
 	# EL CANTO SE CORTA AQUI, y no en Game.en_pelea._montar_pantalla_combate como en las demas peleas: alli
@@ -758,7 +716,7 @@ func _fichas_de_mi_grupo() -> Array:
 	Game.conjuros.soltar_casteo_en_vuelo()   # lo de una union anterior ya no vuelve
 	# Va MI GRUPO ENTERO, en orden de formacion: sin sus fichas el anfitrion no puede tirar los
 	# dados por ellos. Entra lo que quepa (el decide, ver _pedir_unirme); mi pos 1 siempre.
-	_mis_en_pelea = _mi_formacion()
+	_mis_en_pelea = unirse_pelea._mi_formacion()
 	var fichas: Array = []
 	for pj in _mis_en_pelea:
 		var f: Dictionary = Net.partida.ficha_a_dict(pj)
@@ -770,15 +728,6 @@ func _fichas_de_mi_grupo() -> Array:
 			f["casteo"] = cast
 		fichas.append(f)
 	return fichas
-
-
-# Mi grupo en ORDEN DE FORMACION: el lider primero y detras los acompañantes. Es el orden en el que
-# se ofrecen para la pelea compartida (formacion decidida: pos 1 seguro, pos 2 si queda hueco).
-func _mi_formacion() -> Array:
-	var out: Array = [Game.grupo.lider()]
-	for comp in Game.grupo.companeros():
-		out.append(comp)
-	return out
 
 
 # Corre en EL ANFITRION: alguien quiere entrar en mi pelea, con la ficha de su personaje. En la sala, en la pelea
@@ -813,7 +762,7 @@ func _pedir_unirme(z: Array, pelea: int = 0, espera: float = 0.0) -> void:
 	# dejando al que venia de rescate con una pelea muerta.
 	if p.has_method("esperar_refuerzo"):
 		p.esperar_refuerzo(true)
-	var r: Dictionary = meter_dobles(p, quien, fichas, pe)
+	var r: Dictionary = unirse_pelea.meter_dobles(p, quien, fichas, pe)
 	var dobles: Array = r["dobles"]
 	var idxs: Array = r["idxs"]
 	if p.has_method("esperar_refuerzo"):
@@ -830,48 +779,6 @@ func _pedir_unirme(z: Array, pelea: int = 0, espera: float = 0.0) -> void:
 	# significa lo mismo en las dos maquinas (y lo que necesita para saber a quien mover).
 	olvidar_filas(pe, quien)
 	_union_ok.rpc_id(quien, pe.id, Net.zip(p.roster_para_espejo()), idxs)
-
-
-# Mete en la pelea de la pantalla 'p' un DOBLE por cada ficha de 'quien', marcados como suyos y con el
-# conjuro que traigan sembrado. Devuelve {"dobles": [...], "idxs": [huecos en la fila de aliados]}.
-# Lo usan las dos formas de meter a un humano: que se una a una pelea (_pedir_unirme) y que la pelea
-# se monte entera con fichas en la sala (Game.en_pelea.abrir_pelea_de_fichas).
-func meter_dobles(p: Node, quien: int, fichas: Array, pe: PeleaViva = null) -> Dictionary:
-	if pe == null:
-		pe = Game.pelea
-	# Un DOBLE por personaje suyo: pelean aqui con sus stats y su equipo. Se meten POR ORDEN DE
-	# FORMACION y entra lo que quepa (MAX_ALIADOS): su pos 1 seguro, la pos 2 si queda hueco.
-	var dobles: Array = []
-	var idxs: Array = []
-	for f in fichas:
-		var doble: PersonajeData = Net.partida.ficha_de_dict(f)
-		if not Game.en_pelea.unir_aliado_al_combate(doble, float(f.get("overload", 1.0)), pe):
-			break   # la pelea esta llena: los que falten se quedan fuera
-		dobles.append(doble)
-		# Y que la pelea sepa que ese personaje lo mueve EL, no yo: cuando le toque el turno se le
-		# pediran a el los botones (ver combat.turno_jugador._begin_player_turn).
-		var suyo: Combatant = Game.estados_mapa.combatant_de_pj(doble)
-		if suyo != null and p.has_method("marcar_dueno"):
-			p.marcar_dueno(suyo, quien)
-		var idx_al: int = p.indice_de_aliado(suyo)
-		idxs.append(idx_al)
-		# El conjuro que traia se siembra sobre SU doble. A partir de ahi lo lleva el flujo de turnos
-		# de siempre: al llegarle el turno se le pedira a EL el disparo (o la frase por la que iba).
-		var cast := (f as Dictionary).get("casteo", {}) as Dictionary
-		if not cast.is_empty() and p.has_method("aplicar_casteo_entrante"):
-			p.aplicar_casteo_entrante(idx_al, cast)
-	return {"dobles": dobles, "idxs": idxs}
-
-
-# La pelea que acabo de montar con fichas (Game.en_pelea.abrir_pelea_de_fichas) es de ESTOS humanos: sus dobles
-# (para devolverles lo suyo al cerrar) y como participantes (reciben instantaneas y se les piden turnos).
-func adoptar_pelea(dobles_por_peer: Dictionary, pe: PeleaViva = null) -> void:
-	if pe == null:
-		pe = Game.pelea
-	for peer in dobles_por_peer:
-		pe.dobles[peer] = dobles_por_peer[peer]
-		if not pe.participantes.has(peer):
-			pe.participantes.append(peer)
 
 
 @rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)

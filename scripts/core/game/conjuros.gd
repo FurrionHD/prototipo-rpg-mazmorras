@@ -151,7 +151,7 @@ var _casteo_en_vuelo: Dictionary = {}
 # OJO: NO limpia _casteo_en_vuelo al entrar. Se llama en bucle, una vez por personaje del grupo, y
 # solo UNO puede traer nota; si limpiara aqui, la llamada del segundo (que devuelve {}) borraria la
 # del primero y ya no habria nada que devolver si la union se deniega. Lo limpia quien abre el
-# viaje: Net.peleas.solicitar_unirse (ver soltar_casteo_en_vuelo).
+# viaje: Net.peleas.unirse_pelea.solicitar_unirse (ver soltar_casteo_en_vuelo).
 func casteo_para_viajar(pj: PersonajeData) -> Dictionary:
 	if not _conjuro_cargado.is_empty() and _conjuro_cargado.get("pj") == pj:
 		var sp0: SpellData = _conjuro_cargado.get("spell")

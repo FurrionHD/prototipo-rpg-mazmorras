@@ -201,7 +201,7 @@ func pelea_tactica_en_curso(pe: PeleaViva = null) -> bool:
 #
 #  1) AL IMPACTO: cuando a un compañero le pega un enemigo (o pega el), el que este cerca y a la vista se
 #     queda QUIETO en ese mismo momento (impacto_ajeno). Cuando llega la zona de esa pelea: si le pilla
-#     DENTRO, entra solo, con su grupo (Net.peleas.solicitar_unirse, el camino de unirse de siempre); si
+#     DENTRO, entra solo, con su grupo (Net.peleas.unirse_pelea.solicitar_unirse, el camino de unirse de siempre); si
 #     no, se le suelta.
 #  2) DESDE FUERA: la zona se pinta en su suelo (ArenaCombate.ajena) y la linea le FRENA. Al chocar se le
 #     pregunta si entra: con Si entra por ahi; con No sigue frenado, y se le vuelve a preguntar si se
@@ -277,14 +277,14 @@ func zona_ajena(emisor: int, anfitrion: int, rect: Rect2i, mascara: PackedByteAr
 			if yo2 != null and ArenaCalculo.en_forma(rect, mascara, ArenaCalculo.celda_de_px(yo2.global_position)):
 				print("[zona ajena] la pelea de %d empieza conmigo dentro: entro con mi grupo" % anfitrion)
 				_entrada_por_zona = anfitrion
-				Net.peleas.solicitar_unirse(anfitrion)
+				Net.peleas.unirse_pelea.solicitar_unirse(anfitrion)
 		return
 	_impacto_de = 0
 	var yo: Node2D = get_tree().get_first_node_in_group("player") as Node2D
 	if yo != null and Game.en_pelea.entrando_en_pelea() \
 			and ArenaCalculo.en_forma(rect, mascara, ArenaCalculo.celda_de_px(yo.global_position)):
 		print("[zona ajena] me pilla dentro de la pelea de %d: entro con mi grupo" % anfitrion)
-		Net.peleas.solicitar_unirse(anfitrion)
+		Net.peleas.unirse_pelea.solicitar_unirse(anfitrion)
 	elif Game._active_layer == null:
 		Game.en_pelea.soltar_entrando_en_pelea()
 
@@ -431,7 +431,7 @@ func entrar_en_pelea_ajena(anfitrion: int) -> void:
 	if not _zonas_ajenas.has(anfitrion):
 		return
 	Game.en_pelea.marcar_entrando_en_pelea()
-	Net.peleas.solicitar_unirse(anfitrion)
+	Net.peleas.unirse_pelea.solicitar_unirse(anfitrion)
 
 
 # MI zona, a los de mi piso. 'anfitrion' = quien ejecuta mi pelea (la sala, cuyo

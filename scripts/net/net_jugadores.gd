@@ -631,7 +631,7 @@ func _esta_es_mi_pelea(anfitrion: int) -> void:
 	if anfitrion == 0:
 		Net._toast("Esa pelea ya ha terminado.")
 		return   # la nota del conjuro caduca sola y devuelve el mana (Game.conjuros.tick_hechizo_de_entrada)
-	Net.peleas.solicitar_unirse(anfitrion)
+	Net.peleas.unirse_pelea.solicitar_unirse(anfitrion)
 
 
 @rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)

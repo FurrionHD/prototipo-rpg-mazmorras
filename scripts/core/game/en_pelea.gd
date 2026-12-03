@@ -560,12 +560,12 @@ func abrir_pelea_de_fichas(enemy_nodes: Array, enemy_initiated: bool, grupos: Ar
 			combat.aplicar_casteo_entrante(idx, cast)
 	for g in grupos.slice(1):
 		var peer: int = int((g as Dictionary).get("peer", 0))
-		var r: Dictionary = Net.peleas.meter_dobles(combat, peer, (g as Dictionary).get("fichas", []), pe)
+		var r: Dictionary = Net.peleas.unirse_pelea.meter_dobles(combat, peer, (g as Dictionary).get("fichas", []), pe)
 		if (r["dobles"] as Array).is_empty():
 			continue
 		dobles_por_peer[peer] = r["dobles"]
 		huecos[peer] = r["idxs"]
-	Net.peleas.adoptar_pelea(dobles_por_peer, pe)
+	Net.peleas.unirse_pelea.adoptar_pelea(dobles_por_peer, pe)
 	# LOS NUMEROS CON LOS QUE PELEA CADA DOBLE, al registro de quien ejecuta la pelea. Es lo unico que dice, sin
 	# ventana, si un personaje entro con menos defensa de la que tiene en casa (lo miran las pruebas de la sala).
 	for i in pe.aliados_cs.size():

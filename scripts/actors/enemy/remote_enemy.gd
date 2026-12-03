@@ -496,7 +496,7 @@ func _pedir_pelea_ya() -> void:
 	# para ECHAR UNA MANO (enemy.gd) y el espejo se la habia quedado sin ella, asi que si el piso lo
 	# simulaba tu compañero no habia forma de entrar en su pelea pegandole a un bicho.
 	if _combat_triggered or pelea_de != 0:
-		Net.peleas.unirme_a_la_pelea_de(get_meta("net_id"))
+		Net.peleas.unirse_pelea.unirme_a_la_pelea_de(get_meta("net_id"))
 		return
 	Medidor.marca("pelea", "pedida")
 	Game.en_pelea.marcar_entrando_en_pelea()   # le he pegado: quieto hasta que se abra (o me digan que no)
