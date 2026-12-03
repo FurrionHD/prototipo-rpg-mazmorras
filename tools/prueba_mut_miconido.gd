@@ -293,7 +293,7 @@ func _correr() -> void:
 			_ver(fila.has("peer") and int(fila.get("peer", -1)) == int(dir_al.get("peer", -2))
 				and int(fila.get("cuerpo", -1)) == int(dir_al.get("cuerpo", -2)),
 				"en el roster su fila lleva la direccion del muñeco del caido (%s)" % str(dir_al))
-			_ver(cu_a != null and not cu_a.has_meta(t.MARCA_CAIDO), "y el muñeco esta de pie")
+			_ver(cu_a != null and not cu_a.has_meta(t.caidos.MARCA_CAIDO), "y el muñeco esta de pie")
 			# (10/11) SUS SETAS, CLAVADAS EN EL CUERPO DE SU MUÑECO (la capa "cuerpo"), fotograma a fotograma.
 			for _k in 10:
 				await get_tree().process_frame
@@ -310,7 +310,7 @@ func _correr() -> void:
 			var hp_yo: float = yo.current_hp
 			var log0: int = combat.log_entero().size()
 			combat._state = combat.State.ADVANCING
-			t.turno_enemigo(fp)
+			t.ia_mapa.turno_enemigo(fp)
 			for _i in 300:
 				await get_tree().process_frame
 				t.tick(1.0 / 60.0)
@@ -536,8 +536,8 @@ func _correr() -> void:
 			await _fase3_magias(combat, t, fp, yo)
 			# LO TUMBAS: su muñeco vuelve a caer (no se desvanece como un bicho).
 			fp.take_damage(fp.current_hp + 10.0)
-			t.morir_en_mapa(fp)
-			_ver(cu_a != null and cu_a.has_meta(t.MARCA_CAIDO) and cu_a.modulate.a > 0.9,
+			t.caidos.morir_en_mapa(fp)
+			_ver(cu_a != null and cu_a.has_meta(t.caidos.MARCA_CAIDO) and cu_a.modulate.a > 0.9,
 				"al tumbarlo, el muñeco vuelve a caer (sin desvanecerse)")
 
 	print("6) EL ELEMENTO EXPLICITO")
@@ -642,10 +642,10 @@ func _efectos_pixel(t, campana: Combatant, florecido: Combatant, yo: Combatant) 
 		[campana, CombatFX.Estilo.SIMA_ATRAE, "atrae"]]
 	for caso in casos:
 		var n0: int = cuenta.call(caso[2])
-		t._miconido_pixel(arena, caso[1], caso[0], yo, 0.0, 1.0)
+		t.pixel_bichos._miconido_pixel(arena, caso[1], caso[0], yo, 0.0, 1.0)
 		_ver(cuenta.call(caso[2]) > n0, "%s: %s, en pixel" % [(caso[0] as Combatant).nombre, caso[2]])
 	var c0: int = arena.get_children().filter(func(n): return n is CintaPixel).size()
-	t._miconido_pixel(arena, CombatFX.Estilo.SIMA_LATIGO, campana, yo, 0.0, 1.0)
+	t.pixel_bichos._miconido_pixel(arena, CombatFX.Estilo.SIMA_LATIGO, campana, yo, 0.0, 1.0)
 	_ver(arena.get_children().filter(func(n): return n is CintaPixel).size() > c0, "el Latigazo de micelio: su cordon, en pixel")
 	# LOS GESTOS: la estela de la espada, los filamentos, la carga y el cono del Destello
 	var gestos: Array = [[florecido, "embestida", "tajo"], [florecido, "estocada", "estocada"], [campana, "embestida", "filamentos"],
@@ -716,25 +716,25 @@ func _tanda4_provocacion(combat: Node, t, fp: Combatant, yo: Combatant, cargar: 
 	t._quien = yo
 	t.apunte = t.pies_de(fp)
 	t._hay_apunte = true
-	_ver(t.bloqueo_provocado(tajo, yo) == "", "un Aplastamiento hacia el: vale")
+	_ver(t.apuntado.bloqueo_provocado(tajo, yo) == "", "un Aplastamiento hacia el: vale")
 	if otro != null:
 		# al otro lado de ti: el area hacia alli ya no pilla al florecido
 		_poner(t, otro, t.pies_de(yo) + Vector2(-120, 0))
 		t.apunte = t.pies_de(otro)
-		var rep: Array = t.reparto_habilidad(tajo, yo).map(func(o): return o["c"])
-		_ver(not rep.has(fp) and t.bloqueo_provocado(tajo, yo) != "",
-			"un Aplastamiento hacia otro, sin el dentro: no deja (%s)" % t.bloqueo_provocado(tajo, yo))
+		var rep: Array = t.formas_golpe.reparto_habilidad(tajo, yo).map(func(o): return o["c"])
+		_ver(not rep.has(fp) and t.apuntado.bloqueo_provocado(tajo, yo) != "",
+			"un Aplastamiento hacia otro, sin el dentro: no deja (%s)" % t.apuntado.bloqueo_provocado(tajo, yo))
 	# UN HECHIZO DE DAÑO, igual; una CURA, libre.
 	var bola: SpellData = load("res://resources/spells/bola_fuego.tres")
 	t.apunte = t.pies_de(fp)
-	_ver(t.bloqueo_provocado(null, yo, bola) == "", "una bola de fuego encima de el: vale")
+	_ver(t.apuntado.bloqueo_provocado(null, yo, bola) == "", "una bola de fuego encima de el: vale")
 	t.apunte = t.pies_de(yo) + Vector2(-400, 300)
-	_ver(t.bloqueo_provocado(null, yo, bola) != "", "una bola de fuego lejos de el: no deja")
+	_ver(t.apuntado.bloqueo_provocado(null, yo, bola) != "", "una bola de fuego lejos de el: no deja")
 	var cura: AbilityData = AbilityData.new()
 	cura.forma = 1
 	cura.forma_apunte = 2
 	cura.forma_a_aliados = true
-	_ver(t.bloqueo_provocado(cura, yo) == "", "lo que va a los tuyos: libre")
+	_ver(t.apuntado.bloqueo_provocado(cura, yo) == "", "lo que va a los tuyos: libre")
 	# LA SALA: si le llega una habilidad que no le pilla, pega su basico a el (sin perder el turno).
 	_ver(combat.espejo._provocado_no_deja("", "habilidad", 0) == false, "(la sala deja pasar lo que vale)")
 	# A TU PANTALLA (espejo): el campo 14 de la instantanea dice quien te provoca.
@@ -878,7 +878,7 @@ func _lanza_hasta(combat: Node, t, e: Combatant, yo: Combatant, ab: AbilityData,
 			if not empezo:
 				_mp_al_empezar = e.current_mp
 			empezo = true
-			if t._circulos.has(e) and is_instance_valid(t._circulos[e]):
+			if t.circulos_magicos._circulos.has(e) and is_instance_valid(t.circulos_magicos._circulos[e]):
 				_circulo_visto = true
 		var txt: String = " | ".join(combat.log_entero().slice(log0).map(func(l): return str(l)))
 		if txt.contains("usa " + ab.nombre) or (empezo and e.charging == null):
@@ -914,7 +914,7 @@ func _usa_hasta(combat: Node, t, e: Combatant, yo: Combatant, ab: AbilityData, s
 func _turno_de(combat: Node, t, e: Combatant, yo: Combatant, _hp_antes: float) -> void:
 	var log0: int = combat.log_entero().size()
 	combat._state = combat.State.ADVANCING
-	t.turno_enemigo(e)
+	t.ia_mapa.turno_enemigo(e)
 	for _i in 300:
 		await get_tree().process_frame
 		t.tick(1.0 / 60.0)

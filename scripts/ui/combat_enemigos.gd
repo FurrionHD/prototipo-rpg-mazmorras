@@ -66,7 +66,7 @@ func _enemy_turn(e: Combatant) -> void:
 	if e.has_meta(&"sin_esquiva"):
 		e.remove_meta(&"sin_esquiva")   # (02/12) Suelo traicionero: le llega su turno y recupera el pie
 	# Sus CHARCOS (la Savia del trent) se secan un turno suyo mas (CombatTactico.charcos_turno_enemigo).
-	_pantalla.turno_mapa.charcos_turno_enemigo(e)
+	_pantalla.turno_mapa.charcos.charcos_turno_enemigo(e)
 	if not e.is_alive():   # (02/12) lo ha tumbado el Temblor que sigue (ya dado por caido en golpe_de_zona)
 		if _pantalla._vivos().is_empty():
 			_pantalla._end(true)
@@ -102,7 +102,7 @@ func _enemy_turn(e: Combatant) -> void:
 	_soltar_cria(e)
 	if _pantalla._state == _pantalla.State.FINISHED:
 		return
-	_pantalla.turno_mapa.nube_infecta(e)
+	_pantalla.turno_mapa.charcos.nube_infecta(e)
 	# Estados alterados (KAN-58): tick al inicio del turno del enemigo.
 	var ev: Dictionary = e.tick_statuses()
 	_pantalla._log_tick(e, ev)
@@ -157,7 +157,7 @@ func _enemy_turn(e: Combatant) -> void:
 			var interrumpida: String = e.charging.nombre
 			e.charging = null
 			e.charge_left = 0
-			_pantalla.turno_mapa.olvidar_carga(e)   # su huella roja se va con ella
+			_pantalla.turno_mapa.ataque_enemigo.olvidar_carga(e)   # su huella roja se va con ella
 			print("[habilidad enemigo] %s ATURDIDO: se le INTERRUMPE %s" % [e.nombre, interrumpida])
 			_pantalla._set_log("A %s se le interrumpe %s: está %s. 💫" % [_pantalla._etq(e), interrumpida,
 				"Paralizado" if ev.paralizado else "Aturdido"])
@@ -189,15 +189,15 @@ func _enemy_turn(e: Combatant) -> void:
 
 	# ENROSCADO (el Enrosque del ciempies, 29/09): mientras tenga a alguien enroscado no hace otra cosa que
 	# apretarle. Ni ataca a nadie mas ni se suelta solo (ver CombatTactico.empezar_enrosque).
-	var enroscada: Combatant = _pantalla.turno_mapa.enrosque_de(e)
+	var enroscada: Combatant = _pantalla.turno_mapa.agarres.enrosque_de(e)
 	if enroscada != null:
 		_enemy_apretar_turno(e)
 		return
 	# PEGADA (el Adherirse del chupasimas, 30/09): mientras lleve a alguien pegado, cada turno suyo le chupa (su
 	# habilidad que roba vida, el Drenaje, este o no en espera) sin andar ni cambiar de presa. Cuenta sus turnos.
-	var pegada: Combatant = _pantalla.turno_mapa.pegada_de(e)
+	var pegada: Combatant = _pantalla.turno_mapa.agarres.pegada_de(e)
 	if pegada != null and e.suelta_con_rayo and e.mana_bebido >= e.rayo_tope - 0.001:
-		_pantalla.turno_mapa.soltar_pegada(e, "⚡ %s, llena de maná, se despega de %s." % [_pantalla._etq(e), pegada.nombre])
+		_pantalla.turno_mapa.agarres.soltar_pegada(e, "⚡ %s, llena de maná, se despega de %s." % [_pantalla._etq(e), pegada.nombre])
 		pegada = null
 	if pegada != null:
 		var chupa: AbilityData = null
@@ -209,7 +209,7 @@ func _enemy_turn(e: Combatant) -> void:
 		else:
 			_pantalla._set_log("%s sigue pegada a %s. 🩸" % [_pantalla._etq(e), pegada.nombre])
 			_pantalla._pausa_lectura()
-		_pantalla.turno_mapa.gastar_turno_pegada(e)
+		_pantalla.turno_mapa.agarres.gastar_turno_pegada(e)
 		return
 
 	# ORDEN REAL (07/10, el Rey tirano): al empezar su turno, si le caben subditos, saca uno GRATIS y sigue con su turno.
@@ -248,13 +248,13 @@ func _enemy_turn(e: Combatant) -> void:
 	# EN EL MAPA solo valen las que llegan desde donde esta: las de huella si pillan a alguien (aunque no
 	# tenga a nadie a tiro de su basico: un escupitajo llega mas lejos), las demas si hay a quien pegar.
 	var decidida: AbilityData = null
-	decidida = _pantalla.turno_mapa.sacar_decidida(e)
+	decidida = _pantalla.turno_mapa.ia_mapa.sacar_decidida(e)
 	listas = listas.filter(func(ab):
 		if _es_apoyo_florecido(e, ab):
 			return not _destinos_apoyo(e, ab).is_empty()
 		if e.energia_de_jugador and ab.paso:
-			return _pantalla.turno_mapa.paso_llega(e, ab, obj)
-		return _pantalla.turno_mapa.sirve_en_mapa(e, ab, obj))
+			return _pantalla.turno_mapa.ataque_enemigo.paso_llega(e, ab, obj)
+		return _pantalla.turno_mapa.ataque_enemigo.sirve_en_mapa(e, ab, obj))
 	# EL RAYO DE MANA (18/11, la Vidriada y la Madre): lleno lo suelta SEGURO; con rayo_min o mas, con su tirada; sin carga,
 	# no (no tiene que soltar). Va por encima de la tirada de habilidad normal.
 	for ab_r in listas.duplicate():
@@ -287,7 +287,7 @@ func _enemy_turn(e: Combatant) -> void:
 	var elegida: AbilityData = decidida if decidida != null and listas.has(decidida) else null
 	# (el florecido no tira: con energia para alguna, la usa)
 	if elegida == null and not listas.is_empty() and (atado or obj == null or e.energia_de_jugador or (
-			_pantalla.turno_mapa.sacar_tirada(e))):
+			_pantalla.turno_mapa.ia_mapa.sacar_tirada(e))):
 		elegida = listas[randi() % listas.size()]
 	if elegida != null:
 		if e.energia_de_jugador:
@@ -319,7 +319,7 @@ func _enemy_turn(e: Combatant) -> void:
 	# La postura de guardia del estoque reduce el daño como el Defender (rama defending). En el mapa, las
 	# dos SOLO si el golpe viene de delante (CombatTactico.cubre_de_frente).
 	var defendiendo: bool = (bool(_pantalla._defendiendo.get(obj, false)) or obj.en_guardia) \
-		and _pantalla.turno_mapa.cubre_de_frente(obj, e)
+		and _pantalla.turno_mapa.impactos.cubre_de_frente(obj, e)
 	# COMO PEGA ESTE BICHO a secas. Este es EL OTRO CAMINO del golpe enemigo: sin habilidad de por
 	# medio, asi que el estilo sale entero del Combatant (EnemyData.fx_basico). Hay que ponerlo en
 	# las dos ramas de aqui abajo -la que falla y la que acierta- igual que hace la de habilidades.
@@ -558,7 +558,7 @@ func _seguimientos_hongo(quien: Combatant, obj: Combatant) -> void:
 			esc.quitar_estado(inst.id())
 		var crit_extra: float = float(oport.d.get("crit_extra", 0.0)) if oport != null else 0.0
 		if oport != null:
-			_pantalla.turno_mapa.pedir_salto(esc, obj, quien)
+			_pantalla.turno_mapa.deslices.pedir_salto(esc, obj, quien)
 		var manos: int = 2 if esc.hands.size() >= 2 else 1
 		for i in manos:
 			if not obj.is_alive():
@@ -567,7 +567,7 @@ func _seguimientos_hongo(quien: Combatant, obj: Combatant) -> void:
 			var estilo: int = CombatFX.Estilo.PUNALADA if oport != null else _pantalla.efectos._estilo_de_habilidad(null, esc)
 			var m_mano: float = 1.0 if i == 0 else _pantalla.DUAL_SEGUIMIENTO_MULT
 			_pantalla.efectos._fx_tanda(_pantalla._fx.ultima_tanda() + 1 if _pantalla._fx != null else i)
-			var defiende: bool = bool(_pantalla._defendiendo.get(obj, false)) and _pantalla.turno_mapa.cubre_de_frente(obj, esc)
+			var defiende: bool = bool(_pantalla._defendiendo.get(obj, false)) and _pantalla.turno_mapa.impactos.cubre_de_frente(obj, esc)
 			var r := StatsMath.resolve_attack(esc, obj, defiende, -1.0, crit_extra)
 			_pantalla._aplicar_pasivas(r, esc, obj)
 			if r.evaded:
@@ -596,7 +596,7 @@ func _es_apoyo_florecido(e: Combatant, ab: AbilityData) -> bool:
 # A quien ayuda: en el mapa, los de su huella (CombatTactico.apoyo_de_enemigo); en la fila, todo su bando o el que mas lo
 # necesita. [] = no hay a quien (y no la usa).
 func _destinos_apoyo(e: Combatant, ab: AbilityData) -> Array:
-	return _pantalla.turno_mapa.apoyo_de_enemigo(e, ab)
+	return _pantalla.turno_mapa.formas_golpe.apoyo_de_enemigo(e, ab)
 
 
 func _apoyo_florecido(e: Combatant, ab: AbilityData) -> void:
@@ -651,7 +651,7 @@ func _apoyo_florecido(e: Combatant, ab: AbilityData) -> void:
 		a_cubrir.protegido_por = e
 		e.proteger_turnos = ab.protege_turnos
 		_pantalla._defendiendo[e] = true
-		_pantalla.turno_mapa.pedir_ponerse_delante(e, a_cubrir, _pantalla._aliados_vivos())
+		_pantalla.turno_mapa.deslices.pedir_ponerse_delante(e, a_cubrir, _pantalla._aliados_vivos())
 		estados_log.append("se pone delante de %s" % _pantalla._etq(a_cubrir))
 	# EL VOTO DE GUARDIA (defensa_a_aliados): los de su huella, en defensa.
 	if ab.defensa_a_aliados:
@@ -663,7 +663,7 @@ func _apoyo_florecido(e: Combatant, ab: AbilityData) -> void:
 	if ab.junta_aliados > 0.0:
 		for d in destinos:
 			if d != e:
-				_pantalla.turno_mapa.pedir_juntar(d, e, ab.junta_aliados)
+				_pantalla.turno_mapa.deslices.pedir_juntar(d, e, ab.junta_aliados)
 	# Y lo que le deja a EL (la guardia de los de escudo: el Muro, el Voto).
 	if ab.bloqueo_turnos > 0 and ab.protege_turnos <= 0:
 		_pantalla._poner_en_defensa(e)
@@ -756,13 +756,13 @@ func _hechizo_florecido(e: Combatant, ab: AbilityData, victima: Combatant) -> vo
 		_pantalla._pausa_lectura()
 		return
 	var punto = null
-	var cg = _pantalla.turno_mapa._cargas.get(e)
+	var cg = _pantalla.turno_mapa.caidos._cargas.get(e)
 	if cg is Array and (cg as Array).size() >= 2 and cg[1] is Vector2:
 		punto = cg[1]
 	if punto == null:
-		punto = _pantalla.turno_mapa.mejor_apunte(e, ab, obj)["punto"]
-	_pantalla.turno_mapa.olvidar_carga(e)
-	_pantalla.turno_mapa.circulo_acaba(e, true, sp)
+		punto = _pantalla.turno_mapa.ataque_enemigo.mejor_apunte(e, ab, obj)["punto"]
+	_pantalla.turno_mapa.ataque_enemigo.olvidar_carga(e)
+	_pantalla.turno_mapa.circulos_magicos.circulo_acaba(e, true, sp)
 	print("[hechizo enemigo] %s suelta %s hacia %s" % [e.nombre, sp.nombre, str(punto)])
 	var tocados: Array = _pantalla.magia.lanzar_de_enemigo(e, sp, punto, obj)
 	_pantalla._update_hp()
@@ -890,8 +890,8 @@ func _orden_real(e: Combatant) -> void:
 		return
 	e.orden_espera = maxi(0, e.orden_cada - 1)
 	# EN EL MAPA la escupe en arco DETRAS de los tuyos (09/10, el 16: sitio_cria_acorrala); su "gota" es ella volando.
-	_pantalla.turno_mapa.lanzar_cria(cria, pick, _pantalla.turno_mapa.pos_de(e),
-		_pantalla.turno_mapa.sitio_cria_acorrala(e, pick), true)
+	_pantalla.turno_mapa.crias.lanzar_cria(cria, pick, _pantalla.turno_mapa.pos_de(e),
+		_pantalla.turno_mapa.crias.sitio_cria_acorrala(e, pick), true)
 	if _pantalla._fx != null:
 		_pantalla.efectos._fx_tanda(_pantalla._fx.ultima_tanda() + 1)
 	_pantalla.efectos._fx_golpe(e, cria, 0.0, false, false, e.elemento_ataque,
@@ -914,7 +914,7 @@ func _llamada(e: Combatant) -> void:
 	if n <= 0:
 		return
 	var data: EnemyData = RATA_ACORAZADA if e.camada_acorazada else RATA_CAMADA
-	var hoyo: Vector2 = _pantalla.turno_mapa.sitio_grieta(e, data)
+	var hoyo: Vector2 = _pantalla.turno_mapa.crias.sitio_grieta(e, data)
 	if _pantalla._fx != null:
 		_pantalla.efectos._fx_tanda(_pantalla._fx.ultima_tanda() + 1)
 	var salen: int = 0
@@ -928,7 +928,7 @@ func _llamada(e: Combatant) -> void:
 		if _pantalla.altas._meter_enemigo(cria, true) < 0:
 			break   # no cabe ninguna mas
 		salen += 1
-		_pantalla.turno_mapa.lanzar_cria(cria, data, hoyo, _pantalla.turno_mapa.sitio_salida_grieta(hoyo, data, k),
+		_pantalla.turno_mapa.crias.lanzar_cria(cria, data, hoyo, _pantalla.turno_mapa.crias.sitio_salida_grieta(hoyo, data, k),
 			true, Color(0, 0, 0, 0), true)
 		_pantalla.efectos._fx_golpe(e, cria, 0.0, false, false, Elementos.Elemento.NINGUNO,
 			CombatFX.Estilo.REY_LLAMADA, 1.0, true, "", AbilityData.Gesto.QUIETO, &"")
@@ -959,8 +959,8 @@ func costra_rota(e: Combatant) -> void:
 	if _pantalla.altas._meter_enemigo(bicho, true) < 0:
 		return   # no cabe
 	# Salta del ambar roto a su lado, hacia los tuyos (sin gota ni grieta: cae por tiempo, como la cria del brotado).
-	_pantalla.turno_mapa.lanzar_cria(bicho, data, _pantalla.turno_mapa.pos_de(e),
-		_pantalla.turno_mapa.sitio_grieta(e, data))
+	_pantalla.turno_mapa.crias.lanzar_cria(bicho, data, _pantalla.turno_mapa.pos_de(e),
+		_pantalla.turno_mapa.crias.sitio_grieta(e, data))
 	_pantalla._update_hp()
 	_pantalla._log_extra("🪲 Del ámbar roto sale %s." % data.enemy_name.to_lower())
 
@@ -992,8 +992,8 @@ func _soltar_cria(e: Combatant) -> void:
 	if _pantalla.altas._meter_enemigo(cria, true) < 0:
 		return   # no cabe
 	_pantalla.efectos.golpe_al_aire(e, &"soltar")
-	_pantalla.turno_mapa.lanzar_cria(cria, data, _pantalla.turno_mapa.pos_de(e),
-		_pantalla.turno_mapa.sitio_grieta(e, data))
+	_pantalla.turno_mapa.crias.lanzar_cria(cria, data, _pantalla.turno_mapa.pos_de(e),
+		_pantalla.turno_mapa.crias.sitio_grieta(e, data))
 	_pantalla._update_hp()
 	_pantalla._log_extra("🍇 Del racimo de %s se suelta una cría." % _pantalla._etq(e))
 
@@ -1078,7 +1078,7 @@ func _luz_que_atrae(e: Combatant) -> void:
 	for al in _pantalla._aliados_vivos():
 		if t.cuerpo_de(al) == null or t.pies_de(e).distance_to(t.pies_de(al)) > e.atrae_radio:
 			continue
-		t.pedir_juntar(al, e, e.atrae_px)
+		t.deslices.pedir_juntar(al, e, e.atrae_px)
 		nombres.append(_pantalla._etq(al))
 		# (10/11) las motas de luz que vuelven a su campana (en pixel: TacticoMapa._miconido_pixel, SIMA_ATRAE)
 		_pantalla.efectos._fx_golpe(e, al, 0.0, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.SIMA_ATRAE, 1.0, true)
@@ -1195,7 +1195,7 @@ func poner_capullo(e: Combatant, presa: Combatant) -> void:
 		return   # no cabe
 	presa.apply_status(StatusEffects.Id.ENCAPULLADO)
 	var donde: Vector2 = _pantalla.turno_mapa.pos_de(presa)
-	_pantalla.turno_mapa.lanzar_cria(c, CAPULLO, donde, donde)
+	_pantalla.turno_mapa.crias.lanzar_cria(c, CAPULLO, donde, donde)
 	_pantalla._update_hp()
 	_pantalla._log_extra("🕸️ %s envuelve a %s en un capullo de seda ardiendo." % [_pantalla._etq(e), presa.nombre])
 
@@ -1299,7 +1299,7 @@ func _pega_y_se_va(e: Combatant, t: Combatant) -> void:
 		return
 	if e.orbita and _pantalla._aliados.any(func(a): return a.is_alive() and a.has_status(StatusEffects.Id.IMANTADO)):
 		return
-	_pantalla.turno_mapa.pedir_retirada(e, t, e.pega_y_se_va)
+	_pantalla.turno_mapa.impactos.pedir_retirada(e, t, e.pega_y_se_va)
 
 
 # ADHERENCIA: si el turno de 'c' empieza a su lado, mueve la mitad (Id.ADHERIDO se va al empezar el siguiente).
@@ -1566,8 +1566,8 @@ func _enemy_begin_retraso(e: Combatant, ab: AbilityData, obj: Combatant = null) 
 	e.charge_left = 0
 	e.retrasando = true
 	e.start_cooldown(ab)
-	if _pantalla.turno_mapa.usa_huella(ab):
-		_pantalla.turno_mapa.guardar_carga_enemigo(e, ab, obj)
+	if _pantalla.turno_mapa.formas_golpe.usa_huella(ab):
+		_pantalla.turno_mapa.ataque_enemigo.guardar_carga_enemigo(e, ab, obj)
 	else:
 		_victima_retraso[e] = obj
 	_pantalla.echar_atras(e)
@@ -1591,7 +1591,7 @@ func _llega_retrasada(e: Combatant) -> void:
 		return
 	e.charging = null
 	e.charge_left = 0
-	if victima is Combatant and not _pantalla.turno_mapa.solo_a_si_mismo(ab) 			and not ((victima as Combatant).is_alive() and _pantalla.turno_mapa.llega(e, victima)):
+	if victima is Combatant and not _pantalla.turno_mapa.ataque_enemigo.solo_a_si_mismo(ab) 			and not ((victima as Combatant).is_alive() and _pantalla.turno_mapa.llega(e, victima)):
 		victima = null   # se le ha ido: a quien tenga a tiro ahora (el sorteo ya mira el alcance)
 	_enemy_use_ability(e, ab, victima if victima is Combatant else null)
 
@@ -1605,8 +1605,8 @@ func _enemy_begin_charge(e: Combatant, ab: AbilityData, obj: Combatant = null, t
 		e.start_cooldown(ab)   # tras el retraso ya lo arranco al elegirla
 	# EN EL MAPA elige YA donde va a caer y lo deja pintado en rojo: tienes la carga para salirte (tras el retraso,
 	# el sitio ya esta elegido y pintado desde que la eligio).
-	if _pantalla.turno_mapa.usa_huella(ab) 			and not (tras_retraso and _pantalla.turno_mapa.tiene_carga(e)):
-		_pantalla.turno_mapa.guardar_carga_enemigo(e, ab, obj)
+	if _pantalla.turno_mapa.formas_golpe.usa_huella(ab) 			and not (tras_retraso and _pantalla.turno_mapa.ataque_enemigo.tiene_carga(e)):
+		_pantalla.turno_mapa.ataque_enemigo.guardar_carga_enemigo(e, ab, obj)
 	print("[habilidad enemigo] %s empieza a cargar %s (%d turno%s)" % [
 		e.nombre, ab.nombre, ab.carga_turnos, "" if ab.carga_turnos == 1 else "s"])
 	if ab.has_meta(&"hechizo"):
@@ -1622,9 +1622,9 @@ func _enemy_begin_charge(e: Combatant, ab: AbilityData, obj: Combatant = null, t
 # SU EFECTO POR EL SUELO (el surco, el charco, la Marea...), con el COLOR del slime en la semilla (SlimeAire).
 # (La Carga acorazada lleva en el nucleo el radio de su PISOTON: la linea no usa nucleo. FieraAire.area.)
 func _suelo_de_habilidad(e: Combatant, ab: AbilityData) -> void:
-	if ab.suelo_roto < 0 or _pantalla.turno_mapa.ultima_forma_enemigo == null:
+	if ab.suelo_roto < 0 or _pantalla.turno_mapa.tirones.ultima_forma_enemigo == null:
 		return
-	_pantalla.efectos.fijar_suelo(ab.suelo_roto, _pantalla.turno_mapa.ultima_forma_enemigo,
+	_pantalla.efectos.fijar_suelo(ab.suelo_roto, _pantalla.turno_mapa.tirones.ultima_forma_enemigo,
 		SlimeAire.semilla_con_color(randi(), ab.color_fx if ab.color_fx.a > 0.0 else e.color_visual),
 		ab.pisoton_final if ab.pisoton_final > 0.0 else (float(ab.estrellas_fugaces) if ab.estrellas_fugaces > 0
 			else ab.forma_nucleo))
@@ -1663,7 +1663,7 @@ func _enemy_use_ability(e: Combatant, ab: AbilityData, victima: Combatant = null
 	# hasta que alguien las atraviesa o revientan solas (CombatTactico.poner_burbujas). Solo en el mapa.
 	if ab.burbujas_max > 0:
 		e.start_cooldown(ab)
-		var n_b: int = _pantalla.turno_mapa.poner_burbujas(e, ab)
+		var n_b: int = _pantalla.turno_mapa.charcos.poner_burbujas(e, ab)
 		# Su gesto (se sacude y se le van las burbujas de la piel), que viaja a los espejos con el golpe.
 		_pantalla.efectos._fx_golpe(e, e, 0.0, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.MELEE, 1.0,
 			true, "", AbilityData.Gesto.AUTO, ab)
@@ -1675,42 +1675,42 @@ func _enemy_use_ability(e: Combatant, ab: AbilityData, victima: Combatant = null
 	# donde esta), no a la fila. [{c, escala}], el principal el primero. null = como en la fila.
 	var lista_mapa = null
 	var obj: Combatant = null
-	var con_forma := false   # acaba de apuntar su forma en el mapa (turno_mapa.ultima_forma_enemigo es ESTA)
+	var con_forma := false   # acaba de apuntar su forma en el mapa (turno_mapa.tirones.ultima_forma_enemigo es ESTA)
 	# (06/10, el abisal) LOS RAYOS de la Constelacion y de la Mirada estelar: a quien crucen (con su dibujo).
 	if (ab.constelacion or ab.mirada):
-		lista_mapa = _pantalla.turno_mapa.reparto_rayos(e, ab, victima)
+		lista_mapa = _pantalla.turno_mapa.charcos.reparto_rayos(e, ab, victima)
 		obj = (lista_mapa as Array)[0]["c"] if not (lista_mapa as Array).is_empty() else null
 	elif e.energia_de_jugador and ab.paso:
 		# (09/11) EL PASO de tu personaje florecido: su circulo es DONDE ATERRIZA, no donde pega (como tu plan_paso). Le pega
 		# al que tenia a tiro (CombatTactico.paso_llega) y el movimiento lo hace mover_enemigo.
 		var presa_p: Combatant = victima if victima != null and victima.is_alive() 			else _pantalla.objetivos._elegir_objetivo_enemigo()
 		lista_mapa = []
-		if presa_p != null and _pantalla.turno_mapa.paso_llega(e, ab, presa_p):
+		if presa_p != null and _pantalla.turno_mapa.ataque_enemigo.paso_llega(e, ab, presa_p):
 			lista_mapa = [{"c": presa_p, "escala": 1.0}]
-			_pantalla.turno_mapa.ultima_forma_enemigo = _pantalla.turno_mapa.forma_de(ab, e, _pantalla.turno_mapa.pies_de(presa_p))
+			_pantalla.turno_mapa.tirones.ultima_forma_enemigo = _pantalla.turno_mapa.formas_golpe.forma_de(ab, e, _pantalla.turno_mapa.pies_de(presa_p))
 		obj = presa_p if not (lista_mapa as Array).is_empty() else null
-	elif _pantalla.turno_mapa.usa_huella(ab):
-		lista_mapa = _pantalla.turno_mapa.reparto_enemigo(e, ab, victima)
+	elif _pantalla.turno_mapa.formas_golpe.usa_huella(ab):
+		lista_mapa = _pantalla.turno_mapa.ataque_enemigo.reparto_enemigo(e, ab, victima)
 		con_forma = true
 		# LA LLUVIA DE ESTRELLAS: no a todos los de la huella, a los que les cae una cerca (y una vez por estrella).
 		if ab.estrellas_fugaces > 0:
-			lista_mapa = _pantalla.turno_mapa.reparto_lluvia(e, ab)
+			lista_mapa = _pantalla.turno_mapa.charcos.reparto_lluvia(e, ab)
 		obj = (lista_mapa as Array)[0]["c"] if not (lista_mapa as Array).is_empty() else null
 	else:
 		obj = victima if victima != null and victima.is_alive() else _pantalla.objetivos._elegir_objetivo_enemigo()
 		# LAS QUE SOLO SE ECHA ENCIMA (la Ignicion) no necesitan a nadie a tiro. Ni LA INVOCACION (30/10, playtest: el
 		# Brote del Rey "no llegaba a nadie" con los tuyos lejos y no sacaba ni una cria): saca las suyas igual.
-		if (_pantalla.turno_mapa.solo_a_si_mismo(ab) or (ab.invoca_cantidad > 0 and ab.dano_mult <= 0.0)) \
+		if (_pantalla.turno_mapa.ataque_enemigo.solo_a_si_mismo(ab) or (ab.invoca_cantidad > 0 and ab.dano_mult <= 0.0)) \
 				and (obj == null or ab.invoca_cantidad > 0):
 			obj = e
 	if obj == null:
 		e.start_cooldown(ab)   # la solto igual (contra el suelo): no vale repetirla al turno siguiente
 		# LA LLUVIA DE ESTRELLAS cae igual aunque no pille a nadie (con su gesto): se ve donde ha caido.
 		if lista_mapa != null and ab.estrellas_fugaces > 0 and ab.suelo_roto >= 0 \
-				and _pantalla.turno_mapa.ultima_forma_enemigo != null:
+				and _pantalla.turno_mapa.tirones.ultima_forma_enemigo != null:
 			_pantalla.efectos._fx_golpe(e, e, 0.0, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.MELEE, 1.0,
 				true, _pantalla.efectos._clave_sfx(ab), AbilityData.Gesto.AUTO, ab)
-			_pantalla.efectos.fijar_suelo(ab.suelo_roto, _pantalla.turno_mapa.ultima_forma_enemigo, randi(),
+			_pantalla.efectos.fijar_suelo(ab.suelo_roto, _pantalla.turno_mapa.tirones.ultima_forma_enemigo, randi(),
 				float(ab.estrellas_fugaces))
 			_pantalla.efectos.soltar_suelo()
 		# SALE AUNQUE NO HAYA NADIE, como si le diera a alguien pero sin golpes. Primero fue la embestida (10/10, el jefe:
@@ -1718,16 +1718,16 @@ func _enemy_use_ability(e: Combatant, ab: AbilityData, victima: Combatant = null
 		# jefe: el Reventon salta y cae en su sitio, la Llamarada y las raices del Trent salen igual): se mueve si es de
 		# moverse (el salto, la embestida), echa su efecto por el suelo sobre la forma que ha apuntado, deja lo que se
 		# queda en el suelo (el charco de la Savia, los pedazos) y hace su gesto. Lo mismo que el camino de los golpes.
-		elif con_forma and _pantalla.turno_mapa.ultima_forma_enemigo != null:
-			var forma_suelta = _pantalla.turno_mapa.ultima_forma_enemigo
-			_pantalla.turno_mapa.mover_enemigo(e, ab, [], 1)
+		elif con_forma and _pantalla.turno_mapa.tirones.ultima_forma_enemigo != null:
+			var forma_suelta = _pantalla.turno_mapa.tirones.ultima_forma_enemigo
+			_pantalla.turno_mapa.ataque_enemigo.mover_enemigo(e, ab, [], 1)
 			if ab.suelo_roto >= SueloRoto.Tipo.INSECTO_TELARANA:
-				_pantalla.turno_mapa.desde_quien_lanza(e, forma_suelta)
+				_pantalla.turno_mapa.ataque_enemigo.desde_quien_lanza(e, forma_suelta)
 			_suelo_de_habilidad(e, ab)
 			if ab.charco_turnos > 0:
-				_pantalla.turno_mapa.poner_charco(e, ab, forma_suelta)
+				_pantalla.turno_mapa.charcos.poner_charco(e, ab, forma_suelta)
 			if ab.piezas > 0:
-				_pantalla.turno_mapa.poner_piezas(e, ab, forma_suelta)
+				_pantalla.turno_mapa.charcos.poner_piezas(e, ab, forma_suelta)
 			_pantalla.efectos.golpe_al_aire(e, ab, _pantalla.efectos._clave_sfx(ab))
 			_pantalla.efectos.soltar_suelo()
 		_no_llega(e, ab)
@@ -1777,28 +1777,28 @@ func _enemy_use_ability(e: Combatant, ab: AbilityData, victima: Combatant = null
 			# de arma por el tajo; a quien solo pilla el escudazo, solo le llegan los de escudo.
 			_tajo_florecido = []
 			_escudazo_florecido = []
-			if ab.forma_escudo_largo > 0.0 and lista_mapa != null and _pantalla.turno_mapa.ultima_forma_enemigo != null:
+			if ab.forma_escudo_largo > 0.0 and lista_mapa != null and _pantalla.turno_mapa.tirones.ultima_forma_enemigo != null:
 				_tajo_florecido = (lista_mapa as Array).map(func(o): return o["c"])
-				var f_esc = _pantalla.turno_mapa.forma_escudazo(ab, e, _pantalla.turno_mapa.ultima_forma_enemigo.centro)
-				_escudazo_florecido = _pantalla.turno_mapa._reparto_en(ab, e, f_esc).map(func(o): return o["c"])
+				var f_esc = _pantalla.turno_mapa.formas_golpe.forma_escudazo(ab, e, _pantalla.turno_mapa.tirones.ultima_forma_enemigo.centro)
+				_escudazo_florecido = _pantalla.turno_mapa.formas_golpe._reparto_en(ab, e, f_esc).map(func(o): return o["c"])
 				for c_esc in _escudazo_florecido:
 					if not _tajo_florecido.has(c_esc):
 						(lista_mapa as Array).append({"c": c_esc, "escala": 1.0})
 				lista_area = lista_mapa
 		# EN EL MAPA el salto y la embestida mueven al bicho con su gesto (antes de encolar los golpes).
 		if lista_mapa != null:
-			_pantalla.turno_mapa.mover_enemigo(e, ab, lista_mapa, golpes)
+			_pantalla.turno_mapa.ataque_enemigo.mover_enemigo(e, ab, lista_mapa, golpes)
 			# Y SU EFECTO POR EL SUELO (el charco del Reventon, la Marea...): desde aqui a cada uno de los tuyos
 			# el golpe le llega cuando el frente le alcanza. Con el COLOR del slime en la semilla (SlimeAire).
 			if ab.suelo_roto >= SueloRoto.Tipo.INSECTO_TELARANA:
-				_pantalla.turno_mapa.desde_quien_lanza(e, _pantalla.turno_mapa.ultima_forma_enemigo)
+				_pantalla.turno_mapa.ataque_enemigo.desde_quien_lanza(e, _pantalla.turno_mapa.tirones.ultima_forma_enemigo)
 			_suelo_de_habilidad(e, ab)
 			# Y EL CHARCO QUE SE QUEDA (la Savia): varios turnos suyos en el suelo, envenenando al que lo pise.
-			if ab.charco_turnos > 0 and _pantalla.turno_mapa.ultima_forma_enemigo != null:
-				_pantalla.turno_mapa.poner_charco(e, ab, _pantalla.turno_mapa.ultima_forma_enemigo)
+			if ab.charco_turnos > 0 and _pantalla.turno_mapa.tirones.ultima_forma_enemigo != null:
+				_pantalla.turno_mapa.charcos.poner_charco(e, ab, _pantalla.turno_mapa.tirones.ultima_forma_enemigo)
 			# (07/10, el Rey destronado) LAS PIEZAS que se quedan: los pedazos de la Escision, las esquirlas clavadas.
-			if ab.piezas > 0 and _pantalla.turno_mapa.ultima_forma_enemigo != null:
-				_pantalla.turno_mapa.poner_piezas(e, ab, _pantalla.turno_mapa.ultima_forma_enemigo)
+			if ab.piezas > 0 and _pantalla.turno_mapa.tirones.ultima_forma_enemigo != null:
+				_pantalla.turno_mapa.charcos.poner_piezas(e, ab, _pantalla.turno_mapa.tirones.ultima_forma_enemigo)
 		# LOS GOLPES SE REPARTEN por la huella (forma_reparte: la Tromba, la Escision): uno a cada uno de
 		# los de dentro, por turnos y del mas cercano al centro al mas lejano. Va por la rama del reparto.
 		var reparte_mapa: bool = lista_mapa != null and ab.forma_reparte
@@ -1827,15 +1827,15 @@ func _enemy_use_ability(e: Combatant, ab: AbilityData, victima: Combatant = null
 				# EL AGUJERO NEGRO (06/10, el abisal): al que le entra, se lo traga hacia su centro.
 				# LA EMBESTIDA IMANTADA (04/11): al primero que pilla se lo lleva hasta el final de su linea.
 				if lista_mapa != null and ab.arrastra_primero and es_princ and int(sub["conecto"]) > 0 and t.is_alive() \
-						and _pantalla.turno_mapa.ultima_forma_enemigo != null:
-					var fl = _pantalla.turno_mapa.ultima_forma_enemigo
-					_pantalla.turno_mapa.pedir_atraccion(t, e, fl.centro + fl.dir * fl.radio, fl.radio)
+						and _pantalla.turno_mapa.tirones.ultima_forma_enemigo != null:
+					var fl = _pantalla.turno_mapa.tirones.ultima_forma_enemigo
+					_pantalla.turno_mapa.tirones.pedir_atraccion(t, e, fl.centro + fl.dir * fl.radio, fl.radio)
 				if lista_mapa != null and ab.atrae > 0.0 and int(sub["conecto"]) > 0 and t.is_alive() \
-						and _pantalla.turno_mapa.ultima_forma_enemigo != null:
-					_pantalla.turno_mapa.pedir_atraccion(t, e, _pantalla.turno_mapa.ultima_forma_enemigo.centro, ab.atrae)
+						and _pantalla.turno_mapa.tirones.ultima_forma_enemigo != null:
+					_pantalla.turno_mapa.tirones.pedir_atraccion(t, e, _pantalla.turno_mapa.tirones.ultima_forma_enemigo.centro, ab.atrae)
 				# EL EMPUJON (la Marea corrosiva, 28/09): al que le entra, cuando se ve llegar el golpe.
 				if lista_mapa != null and not is_zero_approx(ab.tiron) and int(sub["conecto"]) > 0:
-					_pantalla.turno_mapa.pedir_tiron(t, e, ab.tiron)
+					_pantalla.turno_mapa.tirones.pedir_tiron(t, e, ab.tiron)
 					# Y lo que le hace el empujon: grande, le corta lo que prepare; pequeño, le retrasa.
 					var dsp: String = _pantalla.desplazado(t, ab.tiron, e)
 					if dsp != "":
@@ -1847,7 +1847,7 @@ func _enemy_use_ability(e: Combatant, ab: AbilityData, victima: Combatant = null
 						_pantalla._set_log(dsp2)
 				# Y LA QUE SE PEGA (el Adherirse del chupasimas, 30/09): al primero al que le entre, se le queda encima.
 				if lista_mapa != null and ab.pega and int(sub["conecto"]) > 0 and t.is_alive() and e.is_alive() \
-						and _pantalla.turno_mapa.empezar_pegada(e, t):
+						and _pantalla.turno_mapa.agarres.empezar_pegada(e, t):
 					sub["estados"].append(str(StatusEffects.def(StatusEffects.Id.PEGADO).get("nombre", "?")))
 				# Y EL QUE LOS APARTA A LOS LADOS (la Embestida del jabali, 28/09).
 				# La embestida que te cruza te quita de en medio (10/10): eso es un desplazamiento, con lo que te corta o te
@@ -1856,7 +1856,7 @@ func _enemy_use_ability(e: Combatant, ab: AbilityData, victima: Combatant = null
 				# ya cuenta con que no estara ahi al llegar al final (CombatTactico.mover_enemigo).
 				var cruzado: bool = ab.carga and not ab.forma_solo_primero
 				if lista_mapa != null and ab.aparta_lados > 0.0 and (int(sub["conecto"]) > 0 or cruzado) and t.is_alive():
-					_pantalla.turno_mapa.pedir_apartar(t, e, ab.aparta_lados, ab.carga)
+					_pantalla.turno_mapa.tirones.pedir_apartar(t, e, ab.aparta_lados, ab.carga)
 					if ab.carga and not ab.atraviesa and int(sub["conecto"]) > 0:
 						var dsp3: String = _pantalla.desplazado(t, ab.aparta_lados, e)
 						if dsp3 != "":
@@ -1923,7 +1923,7 @@ func _enemy_use_ability(e: Combatant, ab: AbilityData, victima: Combatant = null
 				poner_capullo(e, obj)
 			# EL ENROSQUE (el ciempies, en el mapa): si ha entrado, se queda enroscado en el.
 			if ab.enrosca and int(sub["conecto"]) > 0 and obj.is_alive() and e.is_alive() \
-					and _pantalla.turno_mapa.empezar_enrosque(e, obj):
+					and _pantalla.turno_mapa.agarres.empezar_enrosque(e, obj):
 				estados_log.append(str(StatusEffects.def(StatusEffects.Id.ENROSCADO).get("nombre", "?")))
 		_pantalla.efectos.soltar_suelo()
 		print("        total: %.2f de daño en %d golpe%s (%d objetivo%s)" % [
@@ -1932,12 +1932,12 @@ func _enemy_use_ability(e: Combatant, ab: AbilityData, victima: Combatant = null
 		# Habilidad de PURO ESTADO (sin daño): tira sus efectos a-objetivo. Si es de area (Bramido,
 		# Alarido), el debuff cae sobre TODA la fila alcanzada; si no, solo sobre el objetivo.
 		# (06/10, el Eclipse del abisal) EN EL MAPA, con su dibujo por el suelo y su gesto (sin golpes no salian).
-		if lista_mapa != null and ab.suelo_roto >= 0 and _pantalla.turno_mapa.ultima_forma_enemigo != null:
+		if lista_mapa != null and ab.suelo_roto >= 0 and _pantalla.turno_mapa.tirones.ultima_forma_enemigo != null:
 			_pantalla.efectos._fx_tanda(_pantalla._fx.ultima_tanda() + 1 if _pantalla._fx != null else 0)
 			_pantalla.efectos._fx_golpe(e, e, 0.0, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.MELEE, 1.0,
 				true, _pantalla.efectos._clave_sfx(ab), AbilityData.Gesto.AUTO, ab)
-			_pantalla.turno_mapa.desde_quien_lanza(e, _pantalla.turno_mapa.ultima_forma_enemigo)
-			_pantalla.efectos.fijar_suelo(ab.suelo_roto, _pantalla.turno_mapa.ultima_forma_enemigo,
+			_pantalla.turno_mapa.ataque_enemigo.desde_quien_lanza(e, _pantalla.turno_mapa.tirones.ultima_forma_enemigo)
+			_pantalla.efectos.fijar_suelo(ab.suelo_roto, _pantalla.turno_mapa.tirones.ultima_forma_enemigo,
 				SlimeAire.semilla_con_color(randi(), ab.color_fx if ab.color_fx.a > 0.0 else e.color_visual), ab.forma_nucleo)
 			_pantalla.efectos.soltar_suelo()
 		if lista_area != null:
@@ -1971,8 +1971,8 @@ func _enemy_use_ability(e: Combatant, ab: AbilityData, victima: Combatant = null
 			invocados += 1
 			# EN EL MAPA nace con CUERPO y la escupe en arco DETRAS de los tuyos, para acorralarlos (09/10, el 16 del playtest
 			# 08/10: antes salia ENTRE el Rey y los tuyos, medido desde el centro de su dibujo, y a veces DENTRO de el).
-			_pantalla.turno_mapa.lanzar_cria(cria, pick, _pantalla.turno_mapa.pos_de(e),
-				_pantalla.turno_mapa.sitio_cria_acorrala(e, pick), true)
+			_pantalla.turno_mapa.crias.lanzar_cria(cria, pick, _pantalla.turno_mapa.pos_de(e),
+				_pantalla.turno_mapa.crias.sitio_cria_acorrala(e, pick), true)
 			# EL BROTE SE VE SALIR DE EL. Una gota gorda se DESPRENDE de la tarjeta del Rey y cae en
 			# el hueco donde nace el secuaz, con su mismo color. Sin esto los slimes aparecian de la
 			# nada y no se leia que habian salido de su masa, que es toda la gracia de la habilidad.
@@ -2107,7 +2107,7 @@ func _enemy_resolver_golpes_(e: Combatant, ab: AbilityData, t: Combatant, n_golp
 	# Resistencia) y NO salta el riposte (paras el hechizo, no se lo devuelves).
 	var magico: bool = ab != null and ab.es_magico
 	var defendiendo: bool = (bool(_pantalla._defendiendo.get(t, false)) or t.en_guardia) \
-		and _pantalla.turno_mapa.cubre_de_frente(t, e)
+		and _pantalla.turno_mapa.impactos.cubre_de_frente(t, e)
 	var total: float = 0.0
 	var total_bruto: float = 0.0   # el mismo daño SIN mitigar, para la excelia de Resistencia
 	var conecto: int = 0
@@ -2140,7 +2140,7 @@ func _enemy_resolver_golpes_(e: Combatant, ab: AbilityData, t: Combatant, n_golp
 	if magico and e.fase_luna == Combatant.FASE_LLENA:
 		escala *= 1.0 + e.luna_magia
 	# POR LA ESPALDA (30/10, el Mordisco a traicion): si su salto le dejo detras de 't', duele mas.
-	if ab != null and ab.extra_espalda > 0.0 and _pantalla.turno_mapa.por_la_espalda(e, t):
+	if ab != null and ab.extra_espalda > 0.0 and _pantalla.turno_mapa.ataque_enemigo.por_la_espalda(e, t):
 		escala *= 1.0 + ab.extra_espalda
 		print("        [%s] por la espalda: +%d %%" % [t.nombre, roundi(ab.extra_espalda * 100.0)])
 	# (09/11) TU PERSONAJE FLORECIDO, golpe a golpe como en tu camino (CombatHabilidades._resolver_golpe_hab): cada golpe
@@ -2295,7 +2295,7 @@ func _enemy_resolver_golpes_(e: Combatant, ab: AbilityData, t: Combatant, n_golp
 		if bebido > 0.0:
 			_pantalla._log_extra("💧 %s le bebe %s de maná a %s." % [_pantalla._etq(e), _pantalla._n(bebido), t.nombre])
 	if ab != null and conecto > 0 and ab.se_aparta > 0.0 and not _pantalla._espejo:
-		_pantalla.turno_mapa.pedir_retirada(e, t, ab.se_aparta)
+		_pantalla.turno_mapa.impactos.pedir_retirada(e, t, ab.se_aparta)
 	if costra_hecha > 0.0:
 		_pantalla._log_extra("🩸 A %s se le endurece la costra de sangre (+%s)." % [_pantalla._etq(e), _pantalla._n(costra_hecha)])
 	if conecto > 0 and e.camada_salto > 0.0 and t.is_alive():
@@ -2360,7 +2360,7 @@ const CORTE_ANCHO := 18.0
 func defiende_de(t: Combatant, e: Combatant) -> bool:
 	if t == null or e == null:
 		return false
-	return (bool(_pantalla._defendiendo.get(t, false)) or t.en_guardia) and _pantalla.turno_mapa.cubre_de_frente(t, e)
+	return (bool(_pantalla._defendiendo.get(t, false)) or t.en_guardia) and _pantalla.turno_mapa.impactos.cubre_de_frente(t, e)
 
 
 # EL TAJO DE LA ZONA DE SIEGA (la de sierra, CombatTactico._zona_siega): un golpe de arma suyo de zona_siega x lo normal,
@@ -2370,7 +2370,7 @@ func tajo_zona_siega(e: Combatant, t: Combatant) -> void:
 	if e == null or t == null or not e.is_alive() or not t.is_alive():
 		return
 	var defendiendo: bool = (bool(_pantalla._defendiendo.get(t, false)) or t.en_guardia) \
-		and _pantalla.turno_mapa.cubre_de_frente(t, e)
+		and _pantalla.turno_mapa.impactos.cubre_de_frente(t, e)
 	var r: Dictionary = StatsMath.resolve_attack(e, t, defendiendo)
 	_pantalla._aplicar_pasivas(r, e, t)
 	if r.get("evaded", false):
@@ -2398,7 +2398,7 @@ func tajo_zona_siega(e: Combatant, t: Combatant) -> void:
 # Tras un golpe de arma del Vendaval rojo a 't': su corte a 't' y a quien este en la linea que sigue detras de el.
 func cortes_tras_golpe(e: Combatant, t: Combatant) -> void:
 	var a_quien: Array = [t]
-	for o in _pantalla.turno_mapa.en_linea_detras(e, t, CORTE_SIGUE, CORTE_ANCHO):
+	for o in _pantalla.turno_mapa.charcos.en_linea_detras(e, t, CORTE_SIGUE, CORTE_ANCHO):
 		if not a_quien.has(o):
 			a_quien.append(o)
 	var partes: Array = []
@@ -2416,7 +2416,7 @@ func _enemy_resolver_mitades(e: Combatant, ab: AbilityData, t: Combatant, escala
 		permitir_contra: bool, aplicar_efectos: bool, escala_prob: float) -> Dictionary:
 	var out: Dictionary = {"total": 0.0, "conecto": 0, "estados": [], "contra": "", "defendio": false,
 		"rastro": [], "robado": 0.0, "mult_elem": Elementos.mult_recibido(e.elemento_ataque, t)}
-	for k in _pantalla.turno_mapa.mitades_que_toca(t):
+	for k in _pantalla.turno_mapa.agarres.mitades_que_toca(t):
 		if not t.is_alive() or not e.is_alive():
 			break
 		var sub := _enemy_resolver_golpes(e, ab, t, 1, escala, permitir_contra and String(out["contra"]) == "",
@@ -2437,7 +2437,7 @@ func _enemy_resolver_mitades(e: Combatant, ab: AbilityData, t: Combatant, escala
 func _enemy_apretar(e: Combatant, presa: Combatant, cerrar: bool = true) -> void:
 	var result := StatsMath.resolve_attack(e, presa, false, -1.0, 0.0, 0.0, false)
 	# APRIETA MAS (el Nudo carmesi): cuantos mas turnos lleva, mas fuerte.
-	var dmg: float = result.damage * e.dummy_dmg_out_mult * _pantalla.turno_mapa.mult_apreton(e)
+	var dmg: float = result.damage * e.dummy_dmg_out_mult * _pantalla.turno_mapa.agarres.mult_apreton(e)
 	presa.take_damage(dmg)
 	# EL APRETON (29/09): su dibujo propio en el mapa; el sprite enroscado aprieta a la vez (CombatTactico).
 	var estilo_ap: int = CombatFX.Estilo.INSECTO_APRETON
@@ -2461,8 +2461,8 @@ func _enemy_apretar(e: Combatant, presa: Combatant, cerrar: bool = true) -> void
 # EL TURNO DEL QUE ENROSCA (05/11): aprieta a todas sus presas (el Nudo puede tener dos) y, si le queda una cabeza
 # libre y despierta, esa muerde a otro que tenga a tiro. El ciempies normal solo aprieta, como siempre.
 func _enemy_apretar_turno(e: Combatant) -> void:
-	_pantalla.turno_mapa.contar_apreton(e)
-	for presa in _pantalla.turno_mapa.presas_de(e):
+	_pantalla.turno_mapa.agarres.contar_apreton(e)
+	for presa in _pantalla.turno_mapa.agarres.presas_de(e):
 		_enemy_apretar(e, presa, false)
 		if _pantalla._state == _pantalla.State.FINISHED:
 			return
@@ -2474,13 +2474,13 @@ func _enemy_apretar_turno(e: Combatant) -> void:
 
 # LA CABEZA QUE NO ENROSCA (el Bicefalo): su mordisco a otro. A nadie a tiro, nada: no anda, esta atado a la presa.
 func _morder_con_la_libre(e: Combatant) -> void:
-	if e.cabeza_libre_mult <= 0.0 or bool(e.cabezas_este_turno[1]) or _pantalla.turno_mapa.presas_de(e).size() != 1:
+	if e.cabeza_libre_mult <= 0.0 or bool(e.cabezas_este_turno[1]) or _pantalla.turno_mapa.agarres.presas_de(e).size() != 1:
 		return
-	var obj: Combatant = _pantalla.turno_mapa.a_tiro_de_la_libre(e)
+	var obj: Combatant = _pantalla.turno_mapa.agarres.a_tiro_de_la_libre(e)
 	if obj == null:
 		return
 	var defendiendo: bool = (bool(_pantalla._defendiendo.get(obj, false)) or obj.en_guardia) \
-		and _pantalla.turno_mapa.cubre_de_frente(obj, e)
+		and _pantalla.turno_mapa.impactos.cubre_de_frente(obj, e)
 	var result := StatsMath.resolve_attack(e, obj, defendiendo)
 	var estilo: int = _pantalla.efectos._estilo_de_habilidad(null, e)
 	if result.evaded:
@@ -2733,7 +2733,7 @@ func _devuelve_en_guardia(quien: Combatant, atacante: Combatant) -> bool:
 	# (25/11) SALIR AL PASO (En guardia): si con un paso corto le alcanzas, lo das y se la devuelves.
 	if quien.guardia_paso > 0.0 and _pantalla.turno_mapa.hueco_entre(quien, atacante) \
 			<= _pantalla.turno_mapa.alcance_de(quien) + quien.guardia_paso:
-		_pantalla.turno_mapa.pedir_juntar(quien, atacante, quien.guardia_paso)
+		_pantalla.turno_mapa.deslices.pedir_juntar(quien, atacante, quien.guardia_paso)
 		return true
 	return false
 
@@ -2747,7 +2747,7 @@ func al_esquivar_en_guardia(quien: Combatant, atacante: Combatant = null) -> voi
 	if quien.guardia_baila > 0.0 and _pantalla._gauge.has(quien):
 		_pantalla._gauge[quien] = float(_pantalla._gauge[quien]) + _pantalla.UMBRAL * quien.guardia_baila
 	if quien.guardia_aparta > 0.0 and atacante != null and not _pantalla._espejo:
-		_pantalla.turno_mapa.pedir_retirada(quien, atacante, quien.guardia_aparta)
+		_pantalla.turno_mapa.impactos.pedir_retirada(quien, atacante, quien.guardia_aparta)
 	if quien.guardia_lee > 0.0:
 		quien.crit_siguiente = maxf(quien.crit_siguiente, quien.guardia_lee)
 		quien.crit_siguiente_vivo = false

@@ -62,7 +62,7 @@ func _segundos(s: float) -> void:
 
 func _turno() -> Combatant:
 	await _esperar_a(func() -> bool: return combat._fx == null or not combat._fx.ocupado(), 15.0)
-	await _esperar_a(func() -> bool: return t._deslices.is_empty(), 8.0)
+	await _esperar_a(func() -> bool: return t.crias._deslices.is_empty(), 8.0)
 	if not await _esperar_a(func() -> bool: return t._fase == t.Fase.MOVIENDO, 40.0):
 		return null
 	var yo: Combatant = combat._player
@@ -88,7 +88,7 @@ func _colocar(yo: Combatant, seps: Array, fuera: Array) -> void:
 		e.en_guardia = false
 	# mirando al primero, como si hubiera llegado andando hacia el (el visor le coloca de golpe)
 	if not es.is_empty():
-		t.encarar_hacia(yo, t.pies_de(es[0]) - t.pies_de(yo))
+		t.ataque_enemigo.encarar_hacia(yo, t.pies_de(es[0]) - t.pies_de(yo))
 	await _esperar(3)
 
 
@@ -250,7 +250,7 @@ func _correr() -> void:
 			if ab.forma_a_aliados:
 				var al: Combatant = combat._aliados[(combat._aliados.find(yo) + 1) % combat._aliados.size()]
 				punto = t.pies_de(al)
-			t.anotar_apunte([punto.x, punto.y])
+			t.ataque_enemigo.anotar_apunte([punto.x, punto.y])
 			combat.habilidades._usar_habilidad(ab, true)
 		if OS.get_environment("VER_FOTO") != "" and k == 0:
 			# VER_FOTO=/ruta/pref: fotos a 0,3 / 0,6 / 1,0 / 1,6 / 2,4 s (pref_1.png ...)
@@ -263,7 +263,7 @@ func _correr() -> void:
 				get_viewport().get_texture().get_image().save_png("%s_%d.png" % [OS.get_environment("VER_FOTO"), n_f + 1])
 		await _esperar(2)
 		await _esperar_a(func() -> bool: return combat._fx == null or not combat._fx.ocupado(), 15.0)
-		await _esperar_a(func() -> bool: return t._deslices.is_empty(), 8.0)
+		await _esperar_a(func() -> bool: return t.crias._deslices.is_empty(), 8.0)
 		print("  %s: %.2f s" % ["basico" if ab == null else ab.nombre, (Time.get_ticks_msec() - t0) / 1000.0])
 
 		await _segundos(1.2)

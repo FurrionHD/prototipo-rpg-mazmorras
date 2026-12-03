@@ -70,11 +70,11 @@ func _correr() -> void:
 	var linea := CombatFormas.linea(pie + Vector2(-60, -40), Vector2.DOWN, 120.0, 16.0)
 	linea.origen = pie + Vector2(30, -60)
 	linea.centro = linea.origen + Vector2.DOWN * 60.0
-	tm.poner_charco(e, espinoso, linea)
-	tm.poner_charco(e, pegajoso, CombatFormas.circulo(pie + Vector2(-200, 0), 40.0))
+	tm.charcos.poner_charco(e, espinoso, linea)
+	tm.charcos.poner_charco(e, pegajoso, CombatFormas.circulo(pie + Vector2(-200, 0), 40.0))
 	await _esperar(2)
 	_ver(tm._charcos.size() == 2, "el rastro y el charco a la vez (%d)" % tm._charcos.size())
-	var vis = tm._charco_vis.get("rastro_%d" % tm._cod(e))
+	var vis = tm.charcos_vista._charco_vis.get("rastro_%d" % tm.huellas_red._cod(e))
 	_ver(vis is PiezaPixel, "el rastro es UNA sola mancha de baba (en pixel art: PiezaPixel)")
 	_ver(vis is PiezaPixel and (vis as PiezaPixel)._dura == "baba_l_p_dura", "en linea y con pinchos")
 	print("1) cruza el rastro andando")
@@ -82,10 +82,10 @@ func _correr() -> void:
 	al.status_resist = 0.0
 	seed(4242)
 	var hp0: float = al.current_hp
-	tm.charcos_empezar_turno(al)
+	tm.charcos.charcos_empezar_turno(al)
 	var cu: Node2D = tm.cuerpo_de(al)
 	cu.global_position += Vector2(60, 0)   # anda a la derecha, cruzando la linea x = pie.x + 30
-	tm.charcos_tras_andar(al)
+	tm.charcos.charcos_tras_andar(al)
 	var quito: float = hp0 - al.current_hp
 	print("    le quita %.1f (el 50 %% del ataque son %.1f)" % [quito, e.atk() * 0.5])
 	_ver(absf(quito - e.atk() * 0.5) < 0.6, "el 50 % de su ataque")
@@ -93,16 +93,16 @@ func _correr() -> void:
 	print("2) vuelve a cruzarlo en el MISMO turno: nada")
 	var hp1: float = al.current_hp
 	cu.global_position += Vector2(-60, 0)
-	tm.charcos_tras_andar(al)
+	tm.charcos.charcos_tras_andar(al)
 	_ver(is_equal_approx(hp1, al.current_hp), "una vez por turno")
 	print("3) turno siguiente: otra vez")
-	tm.charcos_empezar_turno(al)
+	tm.charcos.charcos_empezar_turno(al)
 	cu.global_position += Vector2(60, 0)
-	tm.charcos_tras_andar(al)
+	tm.charcos.charcos_tras_andar(al)
 	_ver(al.current_hp < hp1 - 1.0, "vuelve a dolerle (%.1f)" % (hp1 - al.current_hp))
 	print("4) se secan a los 3 turnos del slime")
 	for i in 3:
-		tm.charcos_turno_enemigo(e)
+		tm.charcos.charcos_turno_enemigo(e)
 	_ver(tm._charcos.is_empty(), "secos (%d)" % tm._charcos.size())
 	print("FIN: %s (%d MAL)" % ["TODO BIEN" if _mal == 0 else "HAY FALLOS", _mal])
 	get_tree().quit(1 if _mal > 0 else 0)

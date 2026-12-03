@@ -128,10 +128,10 @@ func _probar_minotauro(combat, t, e, al: Array) -> void:
 	# LA CORNADA: linea cargada, embiste y desplaza lejos (interrumpe).
 	var cor: AbilityData = load("res://resources/abilities/minotauro_cornada.tres")
 	_ver(cor.forma == CombatFormas.Tipo.LINEA and cor.carga and cor.carga_turnos == 1, "la Cornada es una linea cargada un turno")
-	var f_c = t.forma_de(cor, e, pe + Vector2(200, 0))
+	var f_c = t.formas_golpe.forma_de(cor, e, pe + Vector2(200, 0))
 	_colocar(t, al, [pe + Vector2(r0 + 60, 0), pe + Vector2(-200, 90)])
 	await _esperar(2)
-	var rep_c: Array = t._reparto_en(cor, e, f_c)
+	var rep_c: Array = t.formas_golpe._reparto_en(cor, e, f_c)
 	_ver(_escala_de(rep_c, al[0]) > 0.0 and _escala_de(rep_c, al[1]) < 0.0, "le pilla al de la linea y no al de fuera (%s)" % _txt(rep_c))
 	al[0].charging = cor
 	al[0].charge_left = 1
@@ -143,20 +143,20 @@ func _probar_minotauro(combat, t, e, al: Array) -> void:
 	# EL PISOTON: alrededor, a tramos, sin carga.
 	var pis: AbilityData = load("res://resources/abilities/minotauro_pisoton.tres")
 	_ver(pis.carga_turnos == 0, "el Pisoton sale sin cargar")
-	var f_p = t.forma_de(pis, e, pe + Vector2(100, 0))
+	var f_p = t.formas_golpe.forma_de(pis, e, pe + Vector2(100, 0))
 	_colocar(t, al, [pe + Vector2(r0 + 6, 0), pe + Vector2(-f_p.radio + 6, 0)])
 	await _esperar(2)
-	var rep_p: Array = t._reparto_en(pis, e, f_p)
+	var rep_p: Array = t.formas_golpe._reparto_en(pis, e, f_p)
 	_ver(_escala_de(rep_p, al[0]) > _escala_de(rep_p, al[1]) and _escala_de(rep_p, al[1]) > 0.0, "el Pisoton pilla alrededor, mas a los de cerca (%s)" % _txt(rep_p))
 	_colocar(t, al, [pe + Vector2(r0 + 6, 0), pe + Vector2(-f_p.radio - 50, 0)])
 	await _esperar(2)
-	_ver(_escala_de(t._reparto_en(pis, e, f_p), al[1]) < 0.0, "fuera del Pisoton, nada")
+	_ver(_escala_de(t.formas_golpe._reparto_en(pis, e, f_p), al[1]) < 0.0, "fuera del Pisoton, nada")
 	# EL BRAMIDO: el circulo grande.
 	var bra: AbilityData = load("res://resources/abilities/minotauro_bramido.tres")
-	var f_b = t.forma_de(bra, e, pe + Vector2(100, 0))
+	var f_b = t.formas_golpe.forma_de(bra, e, pe + Vector2(100, 0))
 	_colocar(t, al, [pe + Vector2(120, 0), pe + Vector2(-f_b.radio - 50, 0)])
 	await _esperar(2)
-	var rep_b: Array = t._reparto_en(bra, e, f_b)
+	var rep_b: Array = t.formas_golpe._reparto_en(bra, e, f_b)
 	_ver(_escala_de(rep_b, al[0]) > 0.0 and _escala_de(rep_b, al[1]) < 0.0, "el Bramido llega a 120 px y no mas alla de su circulo (%s)" % _txt(rep_b))
 	# LA RABIA.
 	e.current_hp = e.max_hp * 0.5

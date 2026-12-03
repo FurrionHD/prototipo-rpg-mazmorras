@@ -112,7 +112,7 @@ func seguir() -> void:
 		# LA CRIA QUE AUN NO SE HA FORMADO (09/10, el jefe: "que la barra de vida salga cuando ya se han formado en el
 		# suelo, no en el aire") no lleva barra: ni escondida en el Rey, ni volando, ni mientras se levanta del charco.
 		# Solo se la quita y se la devuelve esto (la marca), para no pisar a quien apaga la de un muerto.
-		if _pantalla.turno_mapa.cria_sin_formar(cuerpo):
+		if _pantalla.turno_mapa.crias.cria_sin_formar(cuerpo):
 			if col.visible:
 				col.visible = false
 				col.set_meta(&"oculta_cria", true)

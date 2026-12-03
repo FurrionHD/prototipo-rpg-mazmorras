@@ -112,8 +112,8 @@ func _correr() -> void:
 			# Sin cargas a medias (cargando no anda): aqui se mira como se reparten, no sus habilidades.
 			e.charging = null
 			e.retrasando = false
-			t._cargas.erase(e)
-			t.turno_enemigo(e)
+			t.caidos._cargas.erase(e)
+			t.ia_mapa.turno_enemigo(e)
 			var t0: int = Time.get_ticks_msec()
 			while t._fase != t.Fase.NADA and Time.get_ticks_msec() - t0 < 5000:
 				t.tick(1.0 / 60.0)
@@ -134,7 +134,7 @@ func _mirar(combat: Node, t, yo: Combatant, colocados: bool) -> void:
 		if not (e as Combatant).is_alive():
 			continue
 		var p: Vector2 = t.pies_de(e)
-		var pega: bool = t.hueco_entre(e, yo) <= t.alcance_de(e) * t.ARRIMARSE + 6.0
+		var pega: bool = t.hueco_entre(e, yo) <= t.alcance_de(e) * t.ia_mapa.ARRIMARSE + 6.0
 		if pega:
 			pegados += 1
 		print("    %s en %s, a %.0f px de ti%s" % [e.nombre, p.round(), p.distance_to(t.pies_de(yo)),
@@ -152,7 +152,7 @@ func _mirar(combat: Node, t, yo: Combatant, colocados: bool) -> void:
 				n += 1
 		en_area_max = maxi(en_area_max, n)
 	_ver(cerca_min >= SEPARADOS, "ninguno encima de otro (los dos mas juntos a %.0f px)" % cerca_min)
-	_ver(pegados <= t.MAX_PEGADOS, "te pegan %d a la vez (tope %d)" % [pegados, t.MAX_PEGADOS])
+	_ver(pegados <= t.ia_mapa.MAX_PEGADOS, "te pegan %d a la vez (tope %d)" % [pegados, t.ia_mapa.MAX_PEGADOS])
 	if colocados:
 		_ver(en_area_max <= MAX_EN_AREA, "un area de %d px pilla como mucho a %d (pilla %d)" % [int(AREA), MAX_EN_AREA, en_area_max])
 

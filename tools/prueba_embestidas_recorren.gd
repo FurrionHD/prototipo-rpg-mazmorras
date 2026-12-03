@@ -113,7 +113,7 @@ func _correr() -> void:
 	pe = t.pies_de(e)
 	# Hacia la derecha, si cabe; si no, a la izquierda.
 	var dir := Vector2.RIGHT if t._en_arena(t.pos_de(e) + Vector2(160, 0)) else Vector2.LEFT
-	var borde: float = t._hasta_el_borde(pe, dir, t.bulto_de(e))
+	var borde: float = t.formas_golpe._hasta_el_borde(pe, dir, t.bulto_de(e))
 	_colocar(t, al, [pe + dir * (borde + 30), pe + dir * (borde + 80)])
 	await _esperar(3)
 	var hp0: Array = [al[0].current_hp, al[1].current_hp]
@@ -142,11 +142,11 @@ func _correr() -> void:
 	# (diagnostico) lo que pide apartar al que esta en el centro de la raya
 	_colocar(t, al, [t.pies_de(e) + dir * (borde + 30), t.pies_de(e) + dir * (borde + 80)])
 	await _esperar(2)
-	t.ultima_forma_enemigo = t.forma_de(cor, e, t.pies_de(e) + dir * 100)
+	t.tirones.ultima_forma_enemigo = t.formas_golpe.forma_de(cor, e, t.pies_de(e) + dir * 100)
 	var n_t: int = t._tirones.size()
-	t.pedir_apartar(al[0], e, cor.aparta_lados, true)
+	t.tirones.pedir_apartar(al[0], e, cor.aparta_lados, true)
 	if t._tirones.size() > n_t:
-		print("     apartar pide %s (raya %.0f)" % [t._tirones.back()["desplaza"], t.ultima_forma_enemigo.ancho])
+		print("     apartar pide %s (raya %.0f)" % [t._tirones.back()["desplaza"], t.tirones.ultima_forma_enemigo.ancho])
 		var p_a: Vector2 = t.pies_de(al[0])
 		var nodo0: Vector2 = t.pos_de(al[0])
 		var camino: Array = []
@@ -163,20 +163,20 @@ func _correr() -> void:
 	pe = t.pies_de(e)
 	_colocar(t, al, [pe + dir * (borde + 30), pe + dir * (borde + 80)])
 	await _esperar(3)
-	t.ultima_forma_enemigo = t.forma_de(yug, e, t.pies_de(al[0]))
-	var n0: int = t._deslices.size()
-	t.mover_enemigo(e, yug, lista, 1)
-	var hasta: Vector2 = t._deslices.back()["hasta"] if t._deslices.size() > n0 else t.pos_de(e)
-	var pies_hasta: Vector2 = hasta + t._bajo_de(e)
+	t.tirones.ultima_forma_enemigo = t.formas_golpe.forma_de(yug, e, t.pies_de(al[0]))
+	var n0: int = t.crias._deslices.size()
+	t.ataque_enemigo.mover_enemigo(e, yug, lista, 1)
+	var hasta: Vector2 = t.crias._deslices.back()["hasta"] if t.crias._deslices.size() > n0 else t.pos_de(e)
+	var pies_hasta: Vector2 = hasta + t.deslices._bajo_de(e)
 	print("     se para en %s (el primero en %s)" % [pies_hasta, t.pies_de(al[0])])
 	_ver(pies_hasta.distance_to(t.pies_de(al[0])) < t.pies_de(al[1]).distance_to(pies_hasta), "se queda delante del primero")
-	t._deslices.clear()
+	t.crias._deslices.clear()
 
 	# 4) LAS QUE NO PILLAN A NADIE TAMBIEN SE VEN (29/10, el jefe: "reventon aunque falle debe saltar igual y llegar a su
 	#    sitio", "llamarada o las raices del trent deben salir visualmente aunque no le den a nadie"): con los tuyos lejos,
 	#    cada una lanza su efecto por el suelo, y el Reventon ademas salta (un desliz por el aire) y cae en otro sitio.
 	print("4) las que no pillan a nadie tambien se ven")
-	await _esperar_a(func() -> bool: return t._deslices.is_empty(), 6.0)
+	await _esperar_a(func() -> bool: return t.crias._deslices.is_empty(), 6.0)
 	for nombre in ["slime_reventon", "slime_llamarada", "trent_raices_atenazantes"]:
 		var hab: AbilityData = load("res://resources/abilities/%s.tres" % nombre)
 		pe = t.pies_de(e)
@@ -200,10 +200,10 @@ func _correr() -> void:
 		var suelos: Array = []
 		var oye := func(tipo: int, _espera: float): suelos.append(tipo)
 		combat._fx.suelo_lanzado.connect(oye)
-		var n_d: int = t._deslices.size()
+		var n_d: int = t.crias._deslices.size()
 		e.ability_cooldowns.erase(hab)
 		combat.enemigos._enemy_use_ability(e, hab, al[0])
-		var d: Dictionary = t._deslices.back() if t._deslices.size() > n_d else {}
+		var d: Dictionary = t.crias._deslices.back() if t.crias._deslices.size() > n_d else {}
 		var le_da: bool = contra_al.call() > antes_al
 		await _esperar_a(func() -> bool: return suelos.has(hab.suelo_roto), 4.0)
 		await get_tree().create_timer(1.2).timeout
@@ -213,7 +213,7 @@ func _correr() -> void:
 		if hab.salta:
 			_ver(not d.is_empty() and float(d.get("arco", 0.0)) > 0.0, "%s: salta (por el aire)" % hab.nombre)
 			_ver(t.pies_de(e).distance_to(pe) > 8.0, "%s: y cae en otro sitio (%.0f px)" % [hab.nombre, t.pies_de(e).distance_to(pe)])
-		await _esperar_a(func() -> bool: return t._deslices.is_empty(), 6.0)
+		await _esperar_a(func() -> bool: return t.crias._deslices.is_empty(), 6.0)
 
 	print("=== FIN (%s) ===" % ("TODO BIEN" if _mal == 0 else "%d MAL" % _mal))
 	get_tree().quit(0 if _mal == 0 else 1)
@@ -226,14 +226,14 @@ func _embestir(combat, t, e: Combatant, ab: AbilityData, preferido, al: Array) -
 	var hp: Dictionary = {}
 	for a in al:
 		hp[a] = a.current_hp
-	var n0: int = t._deslices.size()
+	var n0: int = t.crias._deslices.size()
 	var pos_antes: Array = al.map(func(a): return t.pies_de(a))
 	combat.enemigos._enemy_use_ability(e, ab, preferido)
-	var f = t.ultima_forma_enemigo
+	var f = t.tirones.ultima_forma_enemigo
 	for tr in t._tirones:
 		print("     tiron a %s: %s" % [tr["c"].nombre, tr.get("desplaza", tr["px"])])
 	var vistos_t: Dictionary = {}
-	var d: Dictionary = t._deslices.back() if t._deslices.size() > n0 else {}
+	var d: Dictionary = t.crias._deslices.back() if t.crias._deslices.size() > n0 else {}
 	var golpes: Dictionary = {}
 	var t_golpe: Dictionary = {}
 	var en_cola: Dictionary = {}
@@ -262,7 +262,7 @@ func _embestir(combat, t, e: Combatant, ab: AbilityData, preferido, al: Array) -
 			if mov.length() > 1.0 and not vistos_t.has(i):
 				vistos_t[i] = true
 				print("     %s empieza a moverse a los %.2f s" % [al[i].nombre, (Time.get_ticks_msec() - t_ini) / 1000.0])
-		if fin < 0 and arranque >= 0 and not t._deslices.has(d):
+		if fin < 0 and arranque >= 0 and not t.crias._deslices.has(d):
 			fin = Time.get_ticks_msec()
 		if fin >= 0 and Time.get_ticks_msec() - fin > 700:
 			break

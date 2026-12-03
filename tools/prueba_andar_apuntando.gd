@@ -76,7 +76,7 @@ func _correr() -> void:
 		return
 	var ab: AbilityData = load("res://resources/abilities/temblor.tres")
 	combat._player.current_energy = combat._player.max_energy
-	t.apuntar(ab)
+	t.apuntado.apuntar(ab)
 	await _esperar(2)
 	var muneco = t._cuerpo.get("_muneco")
 	# ANDANDO hacia abajo (el raton se queda donde este).
@@ -90,13 +90,13 @@ func _correr() -> void:
 	print("andando: %s %.3f -> %s %.3f" % [anim_1, reloj_1, anim_2, reloj_2])
 	_afirmar(anim_1 == anim_2 and reloj_2 > reloj_1 + 0.05 and t._andando,
 		"apuntando y andando, la animacion de andar corre (no se reinicia)")
-	t._confirmar_apunte()
+	t.apuntado._confirmar_apunte()
 	await _esperar(2)
-	_afirmar(t.esta_apuntando() and combat._state == combat.State.WAITING_PLAYER,
+	_afirmar(t.apuntado.esta_apuntando() and combat._state == combat.State.WAITING_PLAYER,
 		"andando, el clic no suelta la habilidad")
 	Input.action_release("move_down")
 	await _esperar(4)
-	var al_raton: Vector2 = t._raton_en_mundo() - t._cuerpo.global_position
+	var al_raton: Vector2 = t.apuntado._raton_en_mundo() - t._cuerpo.global_position
 	var mira: Vector2 = t._cuerpo.get("_facing")
 	print("parado: %s | mira %s | raton %s" % [muneco._anim, str(mira), str(al_raton.normalized())])
 	_afirmar(not t._andando and mira.dot(al_raton.normalized()) > 0.99, "al pararse mira hacia el raton")
@@ -119,8 +119,8 @@ func _correr() -> void:
 	combat._aplicar_velocidad(vel_antes)
 	Input.action_release("move_up")
 	await _esperar(3)
-	t._confirmar_apunte()
+	t.apuntado._confirmar_apunte()
 	await _esperar(3)
-	_afirmar(not t.esta_apuntando(), "quieto, el clic la suelta")
+	_afirmar(not t.apuntado.esta_apuntando(), "quieto, el clic la suelta")
 	print("[andar-apuntando] RESULTADO: %s (%d fallos)" % ["TODO BIEN" if _fallos == 0 else "HAY FALLOS", _fallos])
 	get_tree().quit(1 if _fallos > 0 else 0)

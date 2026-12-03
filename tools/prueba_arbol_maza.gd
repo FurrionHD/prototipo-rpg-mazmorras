@@ -61,7 +61,7 @@ func _montar(hab: String, ids: Array) -> AbilityData:
 
 func _turno() -> Combatant:
 	await _esperar_a(func() -> bool: return combat._fx == null or not combat._fx.ocupado(), 10.0)
-	await _esperar_a(func() -> bool: return t._deslices.is_empty(), 5.0)
+	await _esperar_a(func() -> bool: return t.crias._deslices.is_empty(), 5.0)
 	await _esperar_a(func() -> bool: return t._tirones.is_empty(), 5.0)
 	if not await _esperar_a(func() -> bool: return t._fase == t.Fase.MOVIENDO, 30.0):
 		print("MAL: no llego un turno de los tuyos")
@@ -93,7 +93,7 @@ func _colocar(yo: Combatant, seps: Array) -> void:
 
 func _lanzar(ab: AbilityData, punto: Vector2) -> void:
 	combat._state = combat.State.WAITING_PLAYER
-	t.anotar_apunte([punto.x, punto.y])
+	t.ataque_enemigo.anotar_apunte([punto.x, punto.y])
 	combat.habilidades._usar_habilidad(ab, true)
 
 
@@ -212,7 +212,7 @@ func _rompepiernas() -> void:
 	_ver(es[0].has_status(StatusEffects.Id.DERRIBADO), "Derribado: al que ya iba Lento")
 	combat._cortar_por_control()
 	_ver(float(combat._gauge[es[0]]) <= g1 - combat.UMBRAL * 0.45, "y cae con media barra menos (%.0f -> %.0f)" % [g1, float(combat._gauge[es[0]])])
-	_ver(t.por_la_espalda(yo, es[0]), "derribado, todo le entra por la espalda")
+	_ver(t.ataque_enemigo.por_la_espalda(yo, es[0]), "derribado, todo le entra por la espalda")
 	var tick: Dictionary = es[0].tick_statuses()
 	_ver(not bool(tick.stunned) and not es[0].has_status(StatusEffects.Id.DERRIBADO), "se levanta al llegarle el turno (y juega)")
 

@@ -175,7 +175,7 @@ func _ready() -> void:
 			var xf: Transform2D = p.get_viewport().get_canvas_transform()
 			var r_suyo: Rect2 = tm.bulto_visual(c)
 			r_suyo = Rect2(xf * r_suyo.position, r_suyo.size * xf.get_scale().abs())
-			var de_quien: Combatant = tm._de_bloque(bq)
+			var de_quien: Combatant = tm.dibujos._de_bloque(bq)
 			print("[dev] %s: su golpe se pinta en %s (su cuerpo %s); su bloque es de %s; bloques %d / aliados %d" % [
 				c.nombre, str(r_golpe.get_center().round()), str(r_suyo.get_center().round()),
 				de_quien.nombre if de_quien != null else "nadie", p._bloques_aliados.size(), p._aliados.size()])

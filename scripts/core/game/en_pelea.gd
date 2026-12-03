@@ -468,7 +468,7 @@ func _poner_cuerpo_de_cria(slot: int, n, pe: PeleaViva = null) -> void:
 	var combat: Node = pe.capa.get_child(0) if is_instance_valid(pe.capa) \
 		and pe.capa.get_child_count() > 0 else null
 	if combat != null and (combat.get("turno_mapa") != null):
-		combat.turno_mapa.cria_con_cuerpo(slot)
+		combat.turno_mapa.crias.cria_con_cuerpo(slot)
 		combat.altas._alta_de_combatiente()   # que los espejos le encuentren el cuerpo (su net_id)
 
 

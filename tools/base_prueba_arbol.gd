@@ -74,7 +74,7 @@ func _montar(hab: String, ids: Array) -> AbilityData:
 
 func _turno() -> Combatant:
 	await _esperar_a(func() -> bool: return combat._fx == null or not combat._fx.ocupado(), 10.0)
-	await _esperar_a(func() -> bool: return t._deslices.is_empty(), 5.0)
+	await _esperar_a(func() -> bool: return t.crias._deslices.is_empty(), 5.0)
 	await _esperar_a(func() -> bool: return t._tirones.is_empty(), 5.0)
 	if not await _esperar_a(func() -> bool: return t._fase == t.Fase.MOVIENDO, 30.0):
 		print("MAL: no llego un turno de los tuyos")
@@ -122,7 +122,7 @@ func _limpiar(e: Combatant) -> void:
 
 func _lanzar(ab: AbilityData, punto: Vector2) -> void:
 	combat._state = combat.State.WAITING_PLAYER
-	t.anotar_apunte([punto.x, punto.y])
+	t.ataque_enemigo.anotar_apunte([punto.x, punto.y])
 	combat.habilidades._usar_habilidad(ab, true)
 
 

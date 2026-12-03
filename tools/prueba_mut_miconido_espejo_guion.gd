@@ -131,12 +131,12 @@ func _guion() -> void:
 	_ok(fps.size() == 1, "en mi pantalla %s se levanta en el bando del hongo (%.1f s)" % [COMPANERO, espera])
 	if fps.size() == 1:
 		var fp: Combatant = fps[0]
-		_ok(t.cuerpo_prestado(fp), "su fila del roster trae la direccion de un personaje (peer): %s" % str(
+		_ok(t.caidos.cuerpo_prestado(fp), "su fila del roster trae la direccion de un personaje (peer): %s" % str(
 			t.roster_red.get("enemigos", [])[p._enemies.find(fp)] if p._enemies.find(fp) < t.roster_red.get("enemigos", []).size() else {}))
 		var cu_fp: Node2D = t.cuerpo_de(fp)
 		_ok(cu_fp != null and cu_fp == cu_al, "usa el MUÑECO de %s (el mismo nodo)" % COMPANERO)
-		await _hasta(func(): return cu_fp != null and not cu_fp.has_meta(t.MARCA_CAIDO) and _setas_de(t, fp) != null, 10.0)
-		_ok(cu_fp != null and not cu_fp.has_meta(t.MARCA_CAIDO), "y el muñeco esta DE PIE")
+		await _hasta(func(): return cu_fp != null and not cu_fp.has_meta(t.caidos.MARCA_CAIDO) and _setas_de(t, fp) != null, 10.0)
+		_ok(cu_fp != null and not cu_fp.has_meta(t.caidos.MARCA_CAIDO), "y el muñeco esta DE PIE")
 		_ok(cu_fp != null and cu_fp.has_meta(TacticoHongos.MARCA), "con el gris de muerto")
 		var mo2 := _gris_de(cu_fp)
 		_ok(mo2.r < 0.8 and mo2.g < 0.8, "que se ve (self_modulate del muñeco %s)" % str(mo2))
@@ -164,8 +164,8 @@ func _guion() -> void:
 
 		# 3c) (10/11, FASE 3) RECITA: su circulo magico a sus pies, en MI pantalla
 		_ok(await _ordenar("empezar_recitar", COMPANERO) == "ok", "la sala hace que %s empiece a recitar" % COMPANERO)
-		espera = await _hasta(func(): return t._circulos.has(fp) and is_instance_valid(t._circulos[fp]), 10.0)
-		_ok(t._circulos.has(fp) and is_instance_valid(t._circulos[fp]), "en mi pantalla le sale su circulo magico (%.1f s)" % espera)
+		espera = await _hasta(func(): return t.circulos_magicos._circulos.has(fp) and is_instance_valid(t.circulos_magicos._circulos[fp]), 10.0)
+		_ok(t.circulos_magicos._circulos.has(fp) and is_instance_valid(t.circulos_magicos._circulos[fp]), "en mi pantalla le sale su circulo magico (%.1f s)" % espera)
 		# Y LO SUELTA: llega a mi pantalla (registro y golpe)
 		var n_log: int = p.log_entero().size()
 		_ok(await _ordenar("soltar_hechizo", COMPANERO) == "ok", "la sala hace que %s suelte su Andanada ignea" % COMPANERO)
@@ -175,8 +175,8 @@ func _guion() -> void:
 
 		# 4) LO TUMBAN: el muñeco vuelve a caer
 		_ok(await _ordenar("tumbar", COMPANERO) == "ok", "la sala tumba al %s florecido" % COMPANERO)
-		espera = await _hasta(func(): return cu_fp != null and cu_fp.has_meta(t.MARCA_CAIDO), 15.0)
-		_ok(cu_fp != null and cu_fp.has_meta(t.MARCA_CAIDO), "en mi pantalla su muñeco vuelve a caer (%.1f s)" % espera)
+		espera = await _hasta(func(): return cu_fp != null and cu_fp.has_meta(t.caidos.MARCA_CAIDO), 15.0)
+		_ok(cu_fp != null and cu_fp.has_meta(t.caidos.MARCA_CAIDO), "en mi pantalla su muñeco vuelve a caer (%.1f s)" % espera)
 		await _esperar(2.0)
 		_ok(cu_fp != null and cu_fp.modulate.a > 0.9, "sin desvanecerse (alfa %.2f)" % (cu_fp.modulate.a if cu_fp != null else -1.0))
 		_ok(_setas_de(t, fp) == null, "y sus setas se van")

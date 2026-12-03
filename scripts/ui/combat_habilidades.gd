@@ -205,10 +205,10 @@ func _accion_habilidad() -> void:
 			b.disabled = true
 			b.tooltip_text = "⛔ No tienes a nadie más a quien cubrir\n\n%s" % b.tooltip_text
 		# Las que caen sobre un aliado preguntan A QUIEN antes de resolverse, igual que un Filo.
-		# EN EL MAPA, las que ya estan hechas se APUNTAN antes de salir (ver turno_mapa.apuntar). Tambien las de
+		# EN EL MAPA, las que ya estan hechas se APUNTAN antes de salir (ver turno_mapa.apuntado.apuntar). Tambien las de
 		# un aliado (Escolta, Muro): se le apunta en el suelo en vez de elegirlo en una lista.
-		if _pantalla.turno_mapa.usa_huella(ab):
-			b.pressed.connect(_pantalla.turno_mapa.apuntar.bind(ab))
+		if _pantalla.turno_mapa.formas_golpe.usa_huella(ab):
+			b.pressed.connect(_pantalla.turno_mapa.apuntado.apuntar.bind(ab))
 		elif ab.objetivo_aliado == AbilityData.Objetivo.ALIADO:
 			b.pressed.connect(_elegir_aliado_habilidad.bind(ab))
 		else:
@@ -412,7 +412,7 @@ func cerrar_tiros_hab() -> void:
 		var g: Dictionary = _golpes_mun[mini(k, _golpes_mun.size() - 1)] if not _golpes_mun.is_empty() else {}
 		var v: Combatant = g.get("c")
 		var clavada: Combatant = v if v != null and not bool(g.get("evadido", false)) else null
-		var al_suelo: Vector2 = _pantalla.turno_mapa.detras_de(p, v) if v != null else Vector2.INF
+		var al_suelo: Vector2 = _pantalla.turno_mapa.disparos.detras_de(p, v) if v != null else Vector2.INF
 		p.municion_disparada.append({"md": _tiros_hab[k]["md"], "cal": int(_tiros_hab[k]["cal"]), "en": clavada,
 			"pos": al_suelo})
 	_tiros_hab = []
@@ -634,7 +634,7 @@ func _arbol_tras_usar(ab: AbilityData, obj: Combatant, en_mapa: bool, reparto_ma
 			out.append("%d al abrigo de %s" % [cubiertos.size(), p.nombre])
 	# (30/11, Golpe de escudo del pequeño) PASO ATRAS: acabado el golpe, te apartas de quien le has dado.
 	if ab.se_aparta > 0.0 and en_mapa and not _pantalla._espejo and obj != null and obj.is_alive():
-		_pantalla.turno_mapa.pedir_retirada(p, obj, ab.se_aparta)
+		_pantalla.turno_mapa.impactos.pedir_retirada(p, obj, ab.se_aparta)
 	# (27/11, espada larga) INERCIA (Corte en cruz): por cada uno al que le entraron los dos tajos, tu siguiente ataque mas.
 	if ab.inercia > 0.0:
 		var dos: int = _tocados_hab.values().filter(func(v): return int(v) >= 2).size()
@@ -675,7 +675,7 @@ func _arbol_tras_usar(ab: AbilityData, obj: Combatant, en_mapa: bool, reparto_ma
 			out.append("%s recibe Sigilo" % al.nombre)
 	# HUMO ESPESO: la nube se queda en el suelo y ciega al que empiece su turno dentro.
 	if ab.nube_turnos > 0 and en_mapa:
-		_pantalla.turno_mapa.poner_nube_jugador(p, ab)
+		_pantalla.turno_mapa.charcos.poner_nube_jugador(p, ab)
 	# OPORTUNISTA: su arbol cambia el estado que se acaba de poner (una copia de su ficha del catalogo, solo para este).
 	if ab.oport_usos > 0 or ab.oport_seguimiento > 0.0 or ab.oport_alcance > 0.0 or ab.oport_cadena > 0 \
 			or ab.oport_oculto > 0 or ab.oport_energia > 0.0 or ab.oport_dual_entero:
@@ -818,7 +818,7 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 	# (24/11) HASTA EL MANGO: el critico de esta habilidad pega mas. POR LA ESPALDA: como el Mordisco a traicion enemigo.
 	if result.crit and not is_equal_approx(ab.crit_dano_mult, 1.0):
 		dmg *= ab.crit_dano_mult
-	if ab.extra_espalda > 0.0 and _pantalla.turno_mapa.por_la_espalda(_pantalla._player, objetivo):
+	if ab.extra_espalda > 0.0 and _pantalla.turno_mapa.ataque_enemigo.por_la_espalda(_pantalla._player, objetivo):
 		dmg *= 1.0 + ab.extra_espalda
 		print("        [%s] por la espalda: +%d %%" % [objetivo.nombre, roundi(ab.extra_espalda * 100.0)])
 	# (26/11) PESO DE LA CARRERA (Avance cubierto): los golpes de arma, segun lo que corriste (_carrera_hab, de 0 a 1).
@@ -827,7 +827,7 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 		print("        [%s] peso de la carrera (%d %%): +%d %%" % [objetivo.nombre, roundi(_carrera_hab * 100.0),
 			roundi(ab.carga_peso_max * _carrera_hab * 100.0)])
 	# (25/11) AL COSTADO (Paso ligero): de lado o por la espalda, desde donde pega.
-	if ab.extra_costado > 0.0 and _pantalla.turno_mapa.golpe_de_costado(_pantalla._player, objetivo):
+	if ab.extra_costado > 0.0 and _pantalla.turno_mapa.deslices.golpe_de_costado(_pantalla._player, objetivo):
 		dmg *= 1.0 + ab.extra_costado
 		print("        [%s] de costado: +%d %%" % [objetivo.nombre, roundi(ab.extra_costado * 100.0)])
 	r.dmg = dmg
@@ -1355,7 +1355,7 @@ func _empezar_carga_jugador(ab: AbilityData) -> void:
 	# (02/12) LO VEN VENIR (Tajo del verdugo): los de su huella, al verle cargar, pierden barra.
 	if ab.carga_retrasa > 0.0:
 		var n_v: int = 0
-		for o in _pantalla.turno_mapa.reparto_de_carga(_pantalla._player):
+		for o in _pantalla.turno_mapa.charcos.reparto_de_carga(_pantalla._player):
 			var c: Combatant = o["c"]
 			if c.is_alive() and _pantalla._gauge.has(c) and not c.plantado_por_muro() and not c.carne_plantado():
 				_pantalla._gauge[c] = float(_pantalla._gauge[c]) - _pantalla.UMBRAL * ab.carga_retrasa
@@ -1639,9 +1639,9 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 			ia_h = _pantalla._aliados.find(_pantalla._hab_aliado)
 		var resp: Dictionary = {"tipo": "habilidad", "ruta": ab.resource_path, "obj": _pantalla._target_idx,
 			"aliado": ia_h}
-		# EN EL MAPA, a donde la apunte: sellado con la accion (ver turno_mapa.anotar_apunte).
-		if _pantalla.turno_mapa.usa_huella(ab):
-			resp["apunte"] = _pantalla.turno_mapa.apunte_para_red()
+		# EN EL MAPA, a donde la apunte: sellado con la accion (ver turno_mapa.ataque_enemigo.anotar_apunte).
+		if _pantalla.turno_mapa.formas_golpe.usa_huella(ab):
+			resp["apunte"] = _pantalla.turno_mapa.apuntado.apunte_para_red()
 		_pantalla.espejo._responder_al_anfitrion(resp)
 		return
 	# OBJETIVO capturado UNA vez, al principio de la accion. No se vuelve a preguntar por el
@@ -1662,7 +1662,7 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 			ab = fb
 	if not soltando:
 		tiro.fijar_quieto(_pantalla._player)   # (03/12) PLANTADO: se ha movido o no, desde aqui hasta su siguiente turno
-	var en_mapa: bool = _pantalla.turno_mapa.usa_huella(ab)
+	var en_mapa: bool = _pantalla.turno_mapa.formas_golpe.usa_huella(ab)
 	var reparto_mapa: Array = []
 	# Manos que aportan ESTA habilidad (dual solo si son 2: daga+daga, no daga+estoque).
 	var idxs: Array = _pantalla._player.ability_hand_indices(ab)
@@ -1726,7 +1726,7 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 			if es_conversion and coste > 0.0:
 				_pantalla._player.regen_mana(coste / ab.energia_a_mana)
 			if en_mapa:
-				_pantalla.turno_mapa.guardar_carga(_pantalla._player, ab)
+				_pantalla.turno_mapa.ataque_enemigo.guardar_carga(_pantalla._player, ab)
 			_empezar_retraso_jugador(ab)
 			return
 		if ab.carga_turnos > 0 and not ArmasGrandes.sale_sin_cargar(_pantalla._player, ab):
@@ -1736,7 +1736,7 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 			_sumar_dominio(ab_cd)
 			# En el mapa el sitio se elige AL EMPEZAR y se queda: al soltarla cae ahi.
 			if en_mapa:
-				_pantalla.turno_mapa.guardar_carga(_pantalla._player, ab)
+				_pantalla.turno_mapa.ataque_enemigo.guardar_carga(_pantalla._player, ab)
 			_empezar_carga_jugador(ab)
 			return
 		_pantalla._player.spend_energy(coste)
@@ -1774,12 +1774,12 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 	var reparto_escudo: Array = []   # a quien le cae el escudazo, si tiene huella propia (Guardia rota)
 	var pre_tiro: Array = []
 	if en_mapa:
-		reparto_mapa = _pantalla.turno_mapa.reparto_habilidad(ab, _pantalla._player)
-		reparto_escudo = _pantalla.turno_mapa.reparto_escudazo(ab, _pantalla._player)
+		reparto_mapa = _pantalla.turno_mapa.formas_golpe.reparto_habilidad(ab, _pantalla._player)
+		reparto_escudo = _pantalla.turno_mapa.formas_golpe.reparto_escudazo(ab, _pantalla._player)
 		# LAS DE LOS TUYOS (Voz de mando, Cobertura, Voto, Escolta, Muro): a quien pillo la huella. La de UN
 		# aliado se queda con el mas cercano al centro; sin nadie, con nadie (no se cae al que la lanza).
 		if ab.forma_a_aliados:
-			_aliados_mapa = _pantalla.turno_mapa.aliados_de_huella(ab, _pantalla._player)
+			_aliados_mapa = _pantalla.turno_mapa.formas_golpe.aliados_de_huella(ab, _pantalla._player)
 			if ab.objetivo_aliado == AbilityData.Objetivo.ALIADO:
 				_pantalla._hab_aliado = null if _aliados_mapa.is_empty() else _aliados_mapa[0]
 		# A LA ESPALDA (Oportunista): uno solo, el mas cercano al centro, y apareces detras de el. El
@@ -1789,38 +1789,38 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 		if not reparto_mapa.is_empty():
 			obj = reparto_mapa[0]["c"]
 			if ab.salto_espalda:
-				_pantalla.turno_mapa.pedir_salto(_pantalla._player, obj, _pantalla._player)
+				_pantalla.turno_mapa.deslices.pedir_salto(_pantalla._player, obj, _pantalla._player)
 		# SIN NADIE, SE LANZA IGUAL (29/10, el jefe: "aunque el enemigo muera el personaje se lanzara a su sitio"): al
 		# sitio que apuntaste, con el mismo salto.
 		elif ab.salto_espalda:
-			_pantalla.turno_mapa.pedir_salto_al_sitio(_pantalla._player,
-				_pantalla.turno_mapa.forma_de(ab, _pantalla._player, _pantalla.turno_mapa.apunte).centro)
+			_pantalla.turno_mapa.deslices.pedir_salto_al_sitio(_pantalla._player,
+				_pantalla.turno_mapa.formas_golpe.forma_de(ab, _pantalla._player, _pantalla.turno_mapa.apunte).centro)
 		# (03/12) EL ARCO Y LA BALLESTA: como esta cada uno ANTES de que te muevas (a que distancia, quien tienes pegado...)
 		pre_tiro = tiro.antes(ab, _pantalla._player, reparto_mapa)
 		# EL PASO (Paso ligero) y EL AVANCE (Danza de acero): te mueves, antes o despues de pegar. Se pide
 		# ANTES de los golpes, que es el orden en que viaja al espejo (como el salto).
 		if ab.paso or ab.avance:
-			_pantalla.turno_mapa.pedir_movimiento(ab, _pantalla._player,
+			_pantalla.turno_mapa.deslices.pedir_movimiento(ab, _pantalla._player,
 				0 if reparto_mapa.is_empty() else ab.num_golpes(manos, reparto_mapa.size()))
 		# (24/11) ENTRAR BAILANDO (Rafaga): te acercas antes de pegar. ESCABULLIRSE (Desaparecer): te vas al sitio del
 		# segundo clic cuando acaban los golpes. Tambien antes de los golpes, por el orden en que viajan al espejo.
 		if ab.acercarse > 0.0:
-			_pantalla.turno_mapa.pedir_acercarse(ab, _pantalla._player,
+			_pantalla.turno_mapa.deslices.pedir_acercarse(ab, _pantalla._player,
 				0 if reparto_mapa.is_empty() else ab.num_golpes(manos, reparto_mapa.size()))
 		if ab.se_mueve > 0.0:
-			_pantalla.turno_mapa.pedir_escabullirse(ab, _pantalla._player,
+			_pantalla.turno_mapa.deslices.pedir_escabullirse(ab, _pantalla._player,
 				0 if reparto_mapa.is_empty() else ab.num_golpes(manos, reparto_mapa.size()))
 		# LA CARGA (Embestida): corres hasta el primero que pilla, y le pegas al llegar.
 		if ab.carga:
-			_carrera_hab = _pantalla.turno_mapa.carrera_de_carga(ab, _pantalla._player,
+			_carrera_hab = _pantalla.turno_mapa.deslices.carrera_de_carga(ab, _pantalla._player,
 				null if reparto_mapa.is_empty() else reparto_mapa[0]["c"])
-			_pantalla.turno_mapa.pedir_carga(ab, _pantalla._player,
+			_pantalla.turno_mapa.deslices.pedir_carga(ab, _pantalla._player,
 				null if reparto_mapa.is_empty() else reparto_mapa[0]["c"],
 				0 if reparto_mapa.is_empty() else ab.num_golpes(manos, reparto_mapa.size()))
 		# EL SUELO QUE SE ROMPE: desde aqui cada golpe que se encole llega cuando la rotura alcanza a
 		# su victima (ver efectos.fijar_suelo). Se quita al acabar los golpes, mas abajo.
 		if ab.suelo_roto >= 0:
-			var f_suelo = _pantalla.turno_mapa.forma_de(ab, _pantalla._player, _pantalla.turno_mapa.apunte)
+			var f_suelo = _pantalla.turno_mapa.formas_golpe.forma_de(ab, _pantalla._player, _pantalla.turno_mapa.apunte)
 			# La ESTELA no cae en la huella: sale del que golpea hacia donde golpea (un cono sin abrir).
 			if ab.suelo_roto == SueloRoto.Tipo.ESTELA:
 				var pies: Vector2 = _pantalla.turno_mapa.pies_de(_pantalla._player)
@@ -2073,9 +2073,9 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 						var choque: Dictionary = {}
 						if ab.pared_aturde > 0.0 or ab.aplastado > 0.0 or ab.choque_cadena > 0.0 or ab.pared_extra > 0.0 \
 								or ab.pared_mareo > 0 or ab.pared_enraiza > 0 or ab.bola_bolera > 0.0:
-							choque = _pantalla.turno_mapa.choque_de_tiron(t, _pantalla._player, ab.tiron)
+							choque = _pantalla.turno_mapa.tirones.choque_de_tiron(t, _pantalla._player, ab.tiron)
 							estados_log += _estampar(ab, t, choque)
-						_pantalla.turno_mapa.pedir_tiron(t, _pantalla._player, ab.tiron, null, choque.get("desplaza"))
+						_pantalla.turno_mapa.tirones.pedir_tiron(t, _pantalla._player, ab.tiron, null, choque.get("desplaza"))
 						# Grande, le corta la carga que tenga; pequeño, le retrasa en la barra.
 						var dsp: String = _pantalla.desplazado(t, ab.tiron, _pantalla._player)
 						if dsp != "":
@@ -2250,7 +2250,7 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 					cor.sumar_autor(pm, ab, ab.extras_de_estado(StatusEffects.Id.CORAZA_ALZADA))
 			# EN EL MAPA te pones a su lado, de donde le viene el enemigo.
 			if en_mapa:
-				_pantalla.turno_mapa.pedir_ponerse_delante(_pantalla._player, a_cubrir)
+				_pantalla.turno_mapa.deslices.pedir_ponerse_delante(_pantalla._player, a_cubrir)
 	# EN DEFENSA A LOS TUYOS (Voto de guardia): en el mapa, los de la huella; en la fila, todo el grupo.
 	if ab.defensa_a_aliados:
 		var a_defender: Array = []
@@ -2266,7 +2266,7 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 	if ab.junta_aliados > 0.0 and _aliados_mapa != null:
 		for al in _aliados_mapa:
 			if al != _pantalla._player and al.is_alive():
-				_pantalla.turno_mapa.pedir_juntar(al, _pantalla._player, ab.junta_aliados)
+				_pantalla.turno_mapa.deslices.pedir_juntar(al, _pantalla._player, ab.junta_aliados)
 	# IMBUICION DESDE EL ARMA (el veneno de la daga). Reutiliza la misma maquinaria que los Filos:
 	# se gasta 1 carga por ATAQUE, aguanta entre combates y se ve en el mismo chip. OJO: aplicar_imbue
 	# SUSTITUYE, asi que envenenar la daga te quita el Filo o el Manto que llevaras -- hay una sola
@@ -2329,7 +2329,7 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 		estados_log.append("%s vuelve a estar lista" % ab.nombre)
 	# (24/11) GOLPE Y FUERA: tras clavarla, un salto hacia atras (como el Sorbo de la Vidriada enemigo).
 	if ab.se_aparta > 0.0 and total > 0.0 and not _pantalla._espejo and obj != null:
-		_pantalla.turno_mapa.pedir_retirada(_pantalla._player, obj, ab.se_aparta)
+		_pantalla.turno_mapa.impactos.pedir_retirada(_pantalla._player, obj, ab.se_aparta)
 	# RECORTE DE COOLDOWNS: a las OTRAS habilidades, nunca a la suya (ver AbilityData).
 	if ab.reduce_cooldowns > 0:
 		var destrabadas: int = _pantalla._player.reducir_cooldowns(ab.reduce_cooldowns, ab)
@@ -2502,14 +2502,14 @@ func filo_de_aire(p: Combatant, ab: AbilityData, ya: Array, obj: Combatant) -> A
 		return out
 	var t = _pantalla.turno_mapa
 	var nuevos: Array = []
-	var f = t.forma_de(ab, p, t.apunte) if ab != null and int(ab.forma) >= 0 else null
+	var f = t.formas_golpe.forma_de(ab, p, t.apunte) if ab != null and int(ab.forma) >= 0 else null
 	var f2 = forma_alargada(f, p) if f != null else null
 	if f2 != null:
 		for e in _pantalla._vivos():
 			if not ya.has(e) and not (e as Combatant).no_elegible() and t.cuerpo_de(e) != null and f2.toca(t.bulto_de(e)):
 				nuevos.append(e)
 	elif obj != null and t.cuerpo_de(obj) != null:
-		for e in t.en_linea_detras(p, obj, p.runa_filo_detras, FILO_ANCHO):
+		for e in t.charcos.en_linea_detras(p, obj, p.runa_filo_detras, FILO_ANCHO):
 			if not ya.has(e) and not (e as Combatant).no_elegible():
 				nuevos.append(e)
 	var partes: Array = []

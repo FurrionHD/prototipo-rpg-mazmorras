@@ -65,7 +65,7 @@ func _vigilar(p: Node) -> void:
 		var r: Dictionary = _crias[e]
 		if float(r["nacida"]) >= 0.0:
 			continue
-		for d in tm._deslices:
+		for d in tm.crias._deslices:
 			if d["c"] == e and bool(d.get("cria", false)):
 				r["hasta"] = Vector2(d["hasta"])
 		var sp = cu.get("_sprite")
@@ -74,11 +74,11 @@ func _vigilar(p: Node) -> void:
 			r["donde"] = cu.global_position
 		elif cu.visible and cu.modulate.a > 0.01 and e.is_alive() and String(r["vista_antes"]) == "":
 			var con_vuelo: bool = false
-			for d in tm._deslices:
+			for d in tm.crias._deslices:
 				con_vuelo = con_vuelo or (d["c"] == e and bool(d.get("cria", false)))
 			r["vista_antes"] = "a los %.2f s, %s en %s, a=%.2f; por llegar %s, con vuelo %s, oculta %s" % [ahora - float(r["t0"]),
 				String(sp.animation) if sp is AnimatedSprite2D else "-", str(cu.global_position.round()), cu.modulate.a,
-				tm._cria_red.has(e), con_vuelo, tm._crias_ocultas.has(cu)]
+				tm.crias._cria_red.has(e), con_vuelo, tm._crias_ocultas.has(cu)]
 
 
 func _comprobar_crias(titulo: String) -> void:
@@ -329,12 +329,12 @@ func _traza(p: Node, t: float) -> void:
 			var sp = cu.get("_sprite")
 			var anim: String = "%s:%d%s" % [sp.animation, sp.frame, "" if sp.is_playing() else "(quieto)"] if sp is AnimatedSprite2D else "-"
 			var desl: String = ""
-			for d in tm._deslices:
+			for d in tm.crias._deslices:
 				if d["c"] == e:
 					desl = " desliz(t=%.2f tope=%s espera=%.2f)" % [float(d["t"]), str(d["tope"]), float(d["espera"])]
 			linea = "visible=%s a=%.2f pos=%s anim=%s%s%s sin_formar=%s" % [cu.visible, cu.modulate.a,
-				str(cu.global_position.round()), anim, desl, " por_nacer" if tm._por_nacer.has(e) else "",
-				tm.cria_sin_formar(cu)]
+				str(cu.global_position.round()), anim, desl, " por_nacer" if tm.caidos._por_nacer.has(e) else "",
+				tm.crias.cria_sin_formar(cu)]
 		var clave: String = "%d" % i
 		if _ult_traza.get(clave, "") != linea:
 			_ult_traza[clave] = linea

@@ -177,10 +177,10 @@ func _mueve(ab: AbilityData, enemigo: bool) -> bool:
 func _una(combat, t, quien: Combatant, otros: Array, ab: AbilityData, enemigo: bool) -> void:
 	if ab == null:
 		return
-	if not t.usa_huella(ab) or ab.forma_a_aliados or ab.constelacion or ab.mirada:
+	if not t.formas_golpe.usa_huella(ab) or ab.forma_a_aliados or ab.constelacion or ab.mirada:
 		_saltadas += 1
 		return
-	await _esperar_a(func() -> bool: return t._deslices.is_empty() and t._saltos.is_empty(), 6.0)
+	await _esperar_a(func() -> bool: return t.crias._deslices.is_empty() and t.deslices._saltos.is_empty(), 6.0)
 	# (20/11) Y QUE ACABE LA COLA DEL GOLPE DE ANTES: desde que el golpe espera a la animacion del bicho (CombatFX.hoja_cuerpo),
 	# su turno dura lo que su hoja; el juego no da el turno hasta que acaba, y la prueba tampoco puede (los golpes de esta
 	# habilidad se contaban en la cola de la anterior, que aun corria).
@@ -193,8 +193,8 @@ func _una(combat, t, quien: Combatant, otros: Array, ab: AbilityData, enemigo: b
 	combat._fx.suelo_lanzado.connect(oye)
 	var g0: int = _golpes_de(combat, quien)
 	var desde: Vector2 = t.pies_de(quien)
-	var n_d: int = t._deslices.size()
-	var n_s: int = t._saltos.size()
+	var n_d: int = t.crias._deslices.size()
+	var n_s: int = t.deslices._saltos.size()
 	quien.ability_cooldowns.erase(ab)
 	if enemigo:
 		combat.enemigos._enemy_use_ability(quien, ab, otros[0])
@@ -203,12 +203,12 @@ func _una(combat, t, quien: Combatant, otros: Array, ab: AbilityData, enemigo: b
 		var lejos: Vector2 = (t.pies_de(quien) - t.pies_de(otros[0])).normalized()
 		combat._player = quien
 		combat._state = combat.State.WAITING_PLAYER
-		t.anotar_apunte([t.pies_de(quien).x + lejos.x * 40.0, t.pies_de(quien).y + lejos.y * 40.0])
+		t.ataque_enemigo.anotar_apunte([t.pies_de(quien).x + lejos.x * 40.0, t.pies_de(quien).y + lejos.y * 40.0])
 		combat.habilidades._usar_habilidad(ab, true)   # 'soltando': sin cobrar ni cargar, sale ya
 	var golpes: int = _golpes_de(combat, quien) - g0
 	var tocado: bool = _golpes_a(combat, quien, otros) > a0
-	var se_mueve_pedido: bool = t._deslices.size() > n_d or t._saltos.size() > n_s
-	await _esperar_a(func() -> bool: return t._deslices.is_empty() and t._saltos.is_empty(), 3.0)
+	var se_mueve_pedido: bool = t.crias._deslices.size() > n_d or t.deslices._saltos.size() > n_s
+	await _esperar_a(func() -> bool: return t.crias._deslices.is_empty() and t.deslices._saltos.is_empty(), 3.0)
 	await get_tree().create_timer(0.6).timeout
 	combat._fx.suelo_lanzado.disconnect(oye)
 	_probadas += 1
@@ -233,7 +233,7 @@ func _no_pegan(combat, t, e: Combatant, al: Array) -> void:
 	}
 	for ruta in casos:
 		var ab: AbilityData = load(ruta)
-		await _esperar_a(func() -> bool: return t._deslices.is_empty() and t._saltos.is_empty(), 6.0)
+		await _esperar_a(func() -> bool: return t.crias._deslices.is_empty() and t.deslices._saltos.is_empty(), 6.0)
 		_separar(t, e, al)
 		await _esperar(3)
 		e.statuses.clear()
@@ -261,7 +261,7 @@ func _no_pegan(combat, t, e: Combatant, al: Array) -> void:
 
 
 func _magia(combat, t, quien: Combatant, otros: Array, sp: SpellData) -> void:
-	await _esperar_a(func() -> bool: return t._deslices.is_empty() and t._saltos.is_empty(), 6.0)
+	await _esperar_a(func() -> bool: return t.crias._deslices.is_empty() and t.deslices._saltos.is_empty(), 6.0)
 	# (20/11) Y QUE ACABE LA COLA DEL GOLPE DE ANTES: desde que el golpe espera a la animacion del bicho (CombatFX.hoja_cuerpo),
 	# su turno dura lo que su hoja; el juego no da el turno hasta que acaba, y la prueba tampoco puede (los golpes de esta
 	# habilidad se contaban en la cola de la anterior, que aun corria).
@@ -270,7 +270,7 @@ func _magia(combat, t, quien: Combatant, otros: Array, sp: SpellData) -> void:
 	await _esperar(3)
 	var lejos: Vector2 = (t.pies_de(quien) - t.pies_de(otros[0])).normalized()
 	var punto: Vector2 = t.pies_de(quien) + lejos * 60.0
-	if not t.usa_huella_hechizo(sp):
+	if not t.hechizos_mapa.usa_huella_hechizo(sp):
 		_saltadas += 1
 		return
 	var a0: int = _golpes_a(combat, quien, otros)

@@ -87,7 +87,7 @@ func _enemigo(nombre: String, pies: Vector2, dvec: Vector2) -> Dictionary:
 	cuerpo.add_child(spr)
 	spr.play(&"idle_0")
 	spr.pause()
-	var rd: Rect2 = load("res://scripts/ui/combat_tactico.gd").rect_dibujo(cuerpo)
+	var rd: Rect2 = load("res://scripts/ui/combat_tactico.gd")._TFormasGolpe.rect_dibujo(cuerpo)
 	spr.position = -Vector2(rd.get_center().x, rd.position.y + rd.size.y * ed.centro_suelo_real())
 	cuerpo.position = pies
 	var e := {"nodo": cuerpo, "spr": spr, "rd": Rect2(rd.position + spr.position, rd.size), "ed": ed}
@@ -669,7 +669,7 @@ func _hoja_golem_machaca(salida: String) -> void:
 		var ed: EnemyData = g["ed"]
 		var rd: Rect2 = g["rd"]
 		var pisa: float = maxf(rd.size.x * 0.33, 4.0)
-		var frente: float = _TACTICO_G.frente_dibujo(g["nodo"], Vector2.ZERO, dvec)
+		var frente: float = _TACTICO_G._TFormasGolpe.frente_dibujo(g["nodo"], Vector2.ZERO, dvec)
 		var f = CombatFormas.de_habilidad_mapa(ab, Vector2.ZERO, maxf(pisa, frente), ed.alcance_real(), dvec * 70.0, frente * 0.85)
 		var sitios: Array = [f.centro + dvec.orthogonal() * f.radio * 0.4 + Vector2(0, 13), f.centro - dvec.orthogonal() * f.radio * 0.45 + dvec * 6.0 + Vector2(0, 13)]
 		var figs: Array = []
@@ -729,17 +729,17 @@ func _hoja_golem_estados(salida: String) -> void:
 			0:
 				piezas.append({"n": ConstructoAire.sobre_cuerpo(self, ConstructoAire.Modo.COCERSE, Vector2.ZERO, bg, Vector2.ZERO, col, 401, 0.0, 1.0), "t0": 0.0})
 				piezas.append({"n": ConstructoAire.estado(self, ConstructoAire.Modo.DURO, bg, Vector2.ZERO, col, 402), "t0": 0.0})
-				tinte_de = func(t): return [clampf(t / 0.4, 0.0, 1.0), _TACTICO_G.TERRACOTA, 0.0]
+				tinte_de = func(t): return [clampf(t / 0.4, 0.0, 1.0), _TACTICO_G._TPasivasVista.TERRACOTA, 0.0]
 			1:
 				piezas.append({"n": ConstructoAire.sobre_cuerpo(self, ConstructoAire.Modo.VAPOR, Vector2.ZERO, bg, Vector2.ZERO, col, 403, 0.0, 1.0), "t0": 0.0})
 				piezas.append({"n": ConstructoAire.estado(self, ConstructoAire.Modo.BLANDO, bg, Vector2.ZERO, col, 404), "t0": 0.0})
-				tinte_de = func(t): return [1.0, _TACTICO_G.TERRACOTA if t < 0.15 else _TACTICO_G.BARRO_MOJADO, 0.0 if t < 0.15 else 1.0]
+				tinte_de = func(t): return [1.0, _TACTICO_G._TPasivasVista.TERRACOTA if t < 0.15 else _TACTICO_G._TPasivasVista.BARRO_MOJADO, 0.0 if t < 0.15 else 1.0]
 			2:
 				piezas.append({"n": ConstructoAire.estado(self, ConstructoAire.Modo.BLANDO, bg, Vector2.ZERO, col, 405), "t0": 0.0})
-				tinte_de = func(_t): return [1.0, _TACTICO_G.BARRO_MOJADO, 1.0]
+				tinte_de = func(_t): return [1.0, _TACTICO_G._TPasivasVista.BARRO_MOJADO, 1.0]
 			3:
 				piezas.append({"n": ConstructoAire.estado(self, ConstructoAire.Modo.DURO, bg, Vector2.ZERO, col, 406), "t0": 0.0})
-				tinte_de = func(_t): return [1.0, _TACTICO_G.TERRACOTA, 0.0]
+				tinte_de = func(_t): return [1.0, _TACTICO_G._TPasivasVista.TERRACOTA, 0.0]
 		for pz in piezas:
 			(pz["n"] as Node).set_process(false)
 		for c in tiempos.size():
@@ -840,8 +840,8 @@ func _hoja_gargola_picado(salida: String) -> void:
 				"t0": SueloRoto.retraso_caja(f, _caja_fig(fg), ab.suelo_roto)})
 		for pz in piezas:
 			(pz["n"] as Node).set_process(false)
-		var arco: float = _TACTICO_G.ALTO_SALTO_BICHO * clampf(pisa / 10.0, 1.0, 2.5)
-		var t_salto: float = _TACTICO_G.T_SALTO_BICHO
+		var arco: float = _TACTICO_G._TDibujos.ALTO_SALTO_BICHO * clampf(pisa / 10.0, 1.0, 2.5)
+		var t_salto: float = _TACTICO_G._TAtaqueEnemigo.T_SALTO_BICHO
 		for c in tiempos.size():
 			var t: float = tiempos[c]
 			var u: float = clampf((t + t_salto) / t_salto, 0.0, 1.0)
@@ -873,7 +873,7 @@ func _hoja_gargola_mirada(salida: String) -> void:
 		var ed: EnemyData = g["ed"]
 		var rd: Rect2 = g["rd"]
 		var pisa: float = maxf(rd.size.x * 0.33, 4.0)
-		var frente: float = _TACTICO_G.frente_dibujo(g["nodo"], Vector2.ZERO, dvec)
+		var frente: float = _TACTICO_G._TFormasGolpe.frente_dibujo(g["nodo"], Vector2.ZERO, dvec)
 		var f = CombatFormas.de_habilidad_mapa(ab, Vector2.ZERO, maxf(pisa, frente), ed.alcance_real(), dvec * 90.0, frente * 0.85)
 		var sitios: Array = [f.origen + dvec * f.radio * 0.4 + Vector2(0, 13), f.origen + dvec.rotated(0.2) * f.radio * 0.78 + Vector2(0, 13)]
 		var figs: Array = []
@@ -933,7 +933,7 @@ func _hoja_gargola_estados(salida: String) -> void:
 		var gris_de: Callable
 		match fila:
 			0:
-				gris_de = func(t): return clampf(t / _TACTICO_G.T_A_PIEDRA, 0.0, 1.0)
+				gris_de = func(t): return clampf(t / _TACTICO_G._TPasivasVista.T_A_PIEDRA, 0.0, 1.0)
 			1:
 				piezas.append({"n": ConstructoAire.sobre_cuerpo(self, ConstructoAire.Modo.ESTATUA, bg.get_center() - dvec * 40.0,
 					bg, Vector2.ZERO, col, 801, 0.0, 1.0), "t0": 0.1})
@@ -941,7 +941,7 @@ func _hoja_gargola_estados(salida: String) -> void:
 			2:
 				piezas.append({"n": ConstructoAire.sobre_cuerpo(self, ConstructoAire.Modo.DESPEREZA, Vector2.ZERO, bg, Vector2.ZERO,
 					col, 802, 0.0, 1.0), "t0": 0.0})
-				gris_de = func(t): return 1.0 - clampf(t / _TACTICO_G.T_A_PIEDRA, 0.0, 1.0)
+				gris_de = func(t): return 1.0 - clampf(t / _TACTICO_G._TPasivasVista.T_A_PIEDRA, 0.0, 1.0)
 			3:
 				gris_de = func(_t): return 0.0
 		for pz in piezas:
@@ -1073,7 +1073,7 @@ func _hoja_coloso_estados(salida: String) -> void:
 		match fila:
 			0, 1:
 				piezas.append({"n": ConstructoAire.sobre_cuerpo(self, ConstructoAire.Modo.MURALLA, Vector2.ZERO, bg, Vector2.ZERO,
-					col, 941 + fila, 0.0, 1.0), "t0": _TACTICO_G.RUNAS_ESPERA})
+					col, 941 + fila, 0.0, 1.0), "t0": _TACTICO_G._TPasivasVista.RUNAS_ESPERA})
 			3:
 				piezas.append({"n": ConstructoAire.sobre_cuerpo(self, ConstructoAire.Modo.CLAVADO, Vector2.ZERO, bg, Vector2.ZERO,
 					col, 951, 0.0, 1.0), "t0": 0.0})
@@ -1083,7 +1083,7 @@ func _hoja_coloso_estados(salida: String) -> void:
 			var t: float = tiempos[c]
 			var enc: float = 0.0
 			if fila < 2:
-				enc = 1.0 if t >= _TACTICO_G.RUNAS_ESPERA else 0.0
+				enc = 1.0 if t >= _TACTICO_G._TPasivasVista.RUNAS_ESPERA else 0.0
 				_mirar(g, dvec, "muralla", mini(int(t / 0.125), 7))
 			elif fila == 2:
 				enc = 1.0
@@ -1188,7 +1188,7 @@ func _hoja_mino_barrido(salida: String) -> void:
 		var ed: EnemyData = g["ed"]
 		var rd: Rect2 = g["rd"]
 		var pisa: float = maxf(rd.size.x * 0.33, 4.0)
-		var frente: float = _TACTICO_G.frente_dibujo(g["nodo"], Vector2.ZERO, dvec)
+		var frente: float = _TACTICO_G._TFormasGolpe.frente_dibujo(g["nodo"], Vector2.ZERO, dvec)
 		var f = CombatFormas.de_habilidad_mapa(ab, Vector2.ZERO, maxf(pisa, frente), ed.alcance_real(), dvec * 70.0, frente * 0.85)
 		# Tres de los tuyos repartidos por el cono: a un lado, delante y al otro.
 		var sitios: Array = [f.origen + dvec.rotated(1.0) * f.radio * 0.7 + Vector2(0, 13),
@@ -1233,7 +1233,7 @@ func _hoja_mino_cornada(salida: String) -> void:
 		var ed: EnemyData = g["ed"]
 		var rd: Rect2 = g["rd"]
 		var pisa: float = maxf(rd.size.x * 0.33, 4.0)
-		var frente: float = _TACTICO_G.frente_dibujo(g["nodo"], Vector2.ZERO, dvec)
+		var frente: float = _TACTICO_G._TFormasGolpe.frente_dibujo(g["nodo"], Vector2.ZERO, dvec)
 		var f = CombatFormas.de_habilidad_mapa(ab, Vector2.ZERO, maxf(pisa, frente), ed.alcance_real(), dvec * 90.0, frente * 0.85)
 		var vic: Vector2 = f.origen + dvec * f.largo * 0.72 + Vector2(0, 13.0 * maxf(dvec.y, 0.0))
 		var fig := _figura(vic, AZUL)

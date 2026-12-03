@@ -75,10 +75,10 @@ func _correr() -> void:
 	var e: Combatant = combat._enemies[0]
 	# Los cuatro pegados a el (todos a tiro), el tanque el ULTIMO de la lista y sin amenaza: el que menos le tocaria.
 	var pe: Vector2 = t.pies_de(e)
-	var borde: float = t._hasta_el_borde(pe, Vector2.RIGHT, t.bulto_de(e))
+	var borde: float = t.formas_golpe._hasta_el_borde(pe, Vector2.RIGHT, t.bulto_de(e))
 	for i in al.size():
 		var d: Vector2 = Vector2.from_angle(-0.6 + 0.4 * float(i))
-		var b: float = t._hasta_el_borde(pe, d, t.bulto_de(e))
+		var b: float = t.formas_golpe._hasta_el_borde(pe, d, t.bulto_de(e))
 		t._colocar(al[i], t.cuerpo_de(al[i]), pe + d * (b + 8.0) - Vector2(0.0, PoseJugador.PIES_BAJO_NODO))
 	await _esperar(3)
 	var tanque: Combatant = al[al.size() - 1]
@@ -87,7 +87,7 @@ func _correr() -> void:
 		e.amenaza[c] = 10.0
 	e.amenaza[tanque] = 0.0
 	t.atacante = e
-	_ver(t.alcanzables(e, combat._aliados_vivos()).size() == al.size(), "los %d estan a tiro" % al.size())
+	_ver(t.disparos.alcanzables(e, combat._aliados_vivos()).size() == al.size(), "los %d estan a tiro" % al.size())
 
 	print("1) provocado")
 	tanque.provocar_turnos = 3

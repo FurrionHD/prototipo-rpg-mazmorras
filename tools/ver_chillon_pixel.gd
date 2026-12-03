@@ -57,7 +57,7 @@ func _cuerpo(ruta: String, mut: StringName) -> Dictionary:
 
 
 func _pies(d: Dictionary) -> Vector2:
-	var r: Rect2 = TACTICO.rect_dibujo(d["nodo"])
+	var r: Rect2 = TACTICO._TFormasGolpe.rect_dibujo(d["nodo"])
 	var ed: EnemyData = d["ed"]
 	return Vector2(r.get_center().x, r.position.y + r.size.y * ed.centro_suelo_real())
 

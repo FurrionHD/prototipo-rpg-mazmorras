@@ -35,7 +35,7 @@ func setup(jugador: Node2D) -> void:
 	_jugador = jugador
 	_spell = Game.conjuros.conjuro_cargado()
 	if _spell != null:
-		_ab = CombatTactico.crear_huella_apunte(_spell)
+		_ab = CombatTactico._THechizosMapa.crear_huella_apunte(_spell)
 
 
 func _ready() -> void:
@@ -135,7 +135,7 @@ func elegir_sitio(punto: Vector2) -> bool:
 	return true
 
 
-# La huella desde mis pies hacia 'punto'. Los mismos numeros que en la pelea (CombatTactico.forma_de).
+# La huella desde mis pies hacia 'punto'. Los mismos numeros que en la pelea (CombatTactico._TFormasGolpe.forma_de).
 static func forma_en(spell: SpellData, ab: AbilityData, jugador: Node2D, punto: Vector2) -> RefCounted:
 	var pies: Vector2 = jugador.global_position + Vector2(0.0, PoseJugador.PIES_BAJO_NODO)
 	var pisa: float = Cuerpos.caja_de(jugador).size.x * CombatTactico.PISA

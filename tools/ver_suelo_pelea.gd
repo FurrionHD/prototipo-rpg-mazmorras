@@ -242,10 +242,10 @@ func _correr() -> void:
 		for e in combat._enemies:
 			var hacia_e: Vector2 = (t.pies_de(e) - t.pies_de(yo_d)).normalized()
 			t._frente_defensa[yo_d] = hacia_e
-			var de_frente: bool = t.cubre_de_frente(yo_d, e)
+			var de_frente: bool = t.impactos.cubre_de_frente(yo_d, e)
 			t._frente_defensa[yo_d] = -hacia_e
 			print("  %s: mirandole cubre=%s, de espaldas cubre=%s" % [e.nombre, str(de_frente),
-				str(t.cubre_de_frente(yo_d, e))])
+				str(t.impactos.cubre_de_frente(yo_d, e))])
 		print("=== FIN ===")
 		get_tree().quit(0)
 		return
@@ -270,8 +270,8 @@ func _correr() -> void:
 		return
 	t._hay_apunte = true
 	print("%s: pilla a %d, escudazo a %d, de los tuyos %d  (jugador en %s)" % [nom,
-		t.reparto_habilidad(ab, t._quien).size(), t.reparto_escudazo(ab, t._quien).size(),
-		t.aliados_de_huella(ab, t._quien).size() if ab.forma_a_aliados else 0,
+		t.formas_golpe.reparto_habilidad(ab, t._quien).size(), t.formas_golpe.reparto_escudazo(ab, t._quien).size(),
+		t.formas_golpe.aliados_de_huella(ab, t._quien).size() if ab.forma_a_aliados else 0,
 		str(t.pos_de(combat._player).round())])
 	for e in combat._enemies:
 		print("  antes: %s vida=%.1f pos=%s hueco=%.1f" % [e.nombre, e.current_hp, str(t.pos_de(e).round()),
@@ -347,15 +347,15 @@ func _circulo_en_pelea(combat: Node, nom: String) -> void:
 		await _foto("%s_frase%d_sale" % [nom, k])
 		await get_tree().create_timer(0.8, true, false, true).timeout
 		await _foto("%s_frase%d" % [nom, k])
-	print("  circulos vivos: ", t._circulos.size())
-	print("  red (recitando): ", t.circulos_para_red())
-	t.circulo_acaba(yo, true)
+	print("  circulos vivos: ", t.circulos_magicos._circulos.size())
+	print("  red (recitando): ", t.circulos_magicos.circulos_para_red())
+	t.circulos_magicos.circulo_acaba(yo, true)
 	combat._casteos.erase(yo)
-	var red: Dictionary = t.circulos_para_red()
+	var red: Dictionary = t.circulos_magicos.circulos_para_red()
 	print("  red (disparado): ", red)
-	t.aplicar_circulos_red({"c": [[0, IdsRed.de(s), 2]], "f": red["f"]})
-	print("  espejo lee: ", t._casteos_red, " fin_visto=", t._fin_visto)
-	t._casteos_red.clear()
+	t.circulos_magicos.aplicar_circulos_red({"c": [[0, IdsRed.de(s), 2]], "f": red["f"]})
+	print("  espejo lee: ", t.circulos_magicos._casteos_red, " fin_visto=", t.circulos_magicos._fin_visto)
+	t.circulos_magicos._casteos_red.clear()
 	await get_tree().create_timer(0.25, true, false, true).timeout
 	await _foto("%s_disparo1" % nom)
 	await get_tree().create_timer(0.2, true, false, true).timeout
@@ -363,12 +363,12 @@ func _circulo_en_pelea(combat: Node, nom: String) -> void:
 	await get_tree().create_timer(0.5, true, false, true).timeout
 	combat._casteos[yo] = {"spell": s, "idx": 1}
 	await get_tree().create_timer(0.9, true, false, true).timeout
-	t.circulo_acaba(yo, false)
+	t.circulos_magicos.circulo_acaba(yo, false)
 	combat._casteos.erase(yo)
 	await get_tree().create_timer(0.2, true, false, true).timeout
 	await _foto("%s_fallo" % nom)
 	await get_tree().create_timer(1.0, true, false, true).timeout
-	print("  circulos vivos al final: ", t._circulos.size())
+	print("  circulos vivos al final: ", t.circulos_magicos._circulos.size())
 	print("=== FIN ===")
 
 
@@ -388,8 +388,8 @@ func _magia_en_pelea(combat: Node, nom: String, media: Vector2) -> void:
 	print("  yo en %s, apunto a %s" % [str(t.pies_de(yo).round()), str(punto.round())])
 	for e in combat._enemies:
 		print("  enemigo %s en %s (hueco %.1f)" % [e.nombre, str(t.pies_de(e).round()), t.hueco_entre(yo, e)])
-	print("  forma: ", t.forma_hechizo(s, yo, punto))
-	for d in t.reparto_hechizo(s, yo, punto):
+	print("  forma: ", t.hechizos_mapa.forma_hechizo(s, yo, punto))
+	for d in t.hechizos_mapa.reparto_hechizo(s, yo, punto):
 		print("  le cae a %s x%.2f" % [d["c"].nombre, float(d["escala"])])
 	# SUELO_AGUANTAN=1: los enemigos no caen (para ver empujes y cadenas enteras).
 	if OS.get_environment("SUELO_AGUANTAN") != "":

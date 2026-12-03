@@ -589,9 +589,9 @@ func _on_anim_muneco_terminada(m: MunecoJugador) -> void:
 # sacudidas, no como un temblor continuo. Lo que no puede es pisar a algo de mas rango.
 func _on_golpe_encajado(b: Dictionary, dur: float) -> void:
 	# EN EL MAPA el que se sacude es el cuerpo del bicho (la tarjeta esta escondida).
-	var ce: Combatant = _pantalla.turno_mapa._de_bloque(b)
+	var ce: Combatant = _pantalla.turno_mapa.dibujos._de_bloque(b)
 	if ce != null and _pantalla._enemies.has(ce):
-		_pantalla.turno_mapa.gesto_bicho_en_mapa(ce, &"", dur, true)
+		_pantalla.turno_mapa.gestos.gesto_bicho_en_mapa(ce, &"", dur, true)
 	var nodo: Node = _nodo_pose_de(b)
 	if nodo == null:
 		return
@@ -638,14 +638,14 @@ func _on_gesto_iniciado(b: Dictionary, dir: int, dur: float, pide: StringName = 
 	# ANTES SE GIRA HACIA SU VICTIMA (12/10, playtest 11/10: "el mino pego el basico a quien te he marcado y no se ha
 	# girado primero a mirarlo; los personajes igual, deben quedar mirando hacia donde han pegado"). El gesto salia hacia
 	# donde miraba de antes; ahora mira a quien pega y se queda asi.
-	var quien: Combatant = _pantalla.turno_mapa._de_bloque(b)
+	var quien: Combatant = _pantalla.turno_mapa.dibujos._de_bloque(b)
 	if quien == null:
 		quien = _combatant_de_bloque_aliado(b)
 	if quien != null and _pantalla._fx != null:
-		_pantalla.turno_mapa.encarar_hacia(quien, _pantalla._fx.dir_del_gesto(b))
-	var ce: Combatant = _pantalla.turno_mapa._de_bloque(b)
+		_pantalla.turno_mapa.ataque_enemigo.encarar_hacia(quien, _pantalla._fx.dir_del_gesto(b))
+	var ce: Combatant = _pantalla.turno_mapa.dibujos._de_bloque(b)
 	if ce != null and _pantalla._enemies.has(ce):
-		_pantalla.turno_mapa.gesto_bicho_en_mapa(ce, pide, dur)
+		_pantalla.turno_mapa.gestos.gesto_bicho_en_mapa(ce, pide, dur)
 	var nodo: Node = _nodo_pose_de(b)
 	if nodo == null:
 		return   # sin sprite/muñeco el gesto sigue valiendo: lo que se mueve es la figura
@@ -685,7 +685,7 @@ func _on_gesto_iniciado(b: Dictionary, dir: int, dur: float, pide: StringName = 
 		if c == null:
 			return
 		# EN EL MAPA lo hace su cuerpo, hacia donde golpea y con la animacion de la habilidad.
-		_pantalla.turno_mapa.gesto_en_mapa(c, String(pide), dur, mano)
+		_pantalla.turno_mapa.gestos.gesto_en_mapa(c, String(pide), dur, mano)
 		_pose_marcar(nodo, PoseSprite.GESTO)
 		(nodo as MunecoJugador).animar("%s_4" % _anim_golpe_de(c, mano))
 

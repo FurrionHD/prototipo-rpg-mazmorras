@@ -25,7 +25,7 @@ class Capa extends Node2D:
 		for e in enemigos:
 			if not is_instance_valid(e):
 				continue
-			var r: Rect2 = Tactico.rect_dibujo(e)
+			var r: Rect2 = Tactico._TFormasGolpe.rect_dibujo(e)
 			if not r.has_area():
 				r = Cuerpos.caja_de(e)
 			draw_rect(r, Color(0.2, 0.55, 1.0), false, 1.5)

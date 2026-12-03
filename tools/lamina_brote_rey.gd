@@ -73,7 +73,7 @@ func _correr() -> void:
 	var e: Combatant = combat._enemies[0]
 	var centro: Vector2 = tm.pies_de(combat._aliados[0]) + Vector2(10, -20)
 	e.charging = null
-	tm.olvidar_carga(e)
+	tm.ataque_enemigo.olvidar_carga(e)
 	await _esperar(10)
 	await _foto("01_antes", centro)
 	var inv: AbilityData = load("res://resources/abilities/rey_slime_invocacion.tres")

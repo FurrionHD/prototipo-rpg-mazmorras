@@ -213,12 +213,12 @@ func tras_golpes(ab: AbilityData, p: Combatant, obj: Combatant, entraron: Array,
 		log.append_array(_segunda_onda(ab, p, en_mapa))
 	# LAS ZONAS DEL SUELO (Replica, Temblor que sigue): donde cayo, en el mapa.
 	if en_mapa and (ab.replica > 0.0 or ab.temblor_sigue_turnos > 0):
-		var f = _pantalla.turno_mapa.forma_de(ab, p, _pantalla.turno_mapa.apunte)
+		var f = _pantalla.turno_mapa.formas_golpe.forma_de(ab, p, _pantalla.turno_mapa.apunte)
 		if ab.replica > 0.0:
-			_pantalla.turno_mapa.poner_zona_grande(p, ab, f, "replica", 1)
+			_pantalla.turno_mapa.charcos.poner_zona_grande(p, ab, f, "replica", 1)
 			log.append("el suelo queda a punto de replicar")
 		if ab.temblor_sigue_turnos > 0:
-			_pantalla.turno_mapa.poner_zona_grande(p, ab, f, "temblor", ab.temblor_sigue_turnos)
+			_pantalla.turno_mapa.charcos.poner_zona_grande(p, ab, f, "temblor", ab.temblor_sigue_turnos)
 			log.append("el suelo sigue temblando")
 	elif not en_mapa and ab.replica > 0.0:
 		# en la fila no hay sitio: la replica cae en tu siguiente turno a los que se llevaron este golpe
@@ -230,7 +230,7 @@ func _segunda_onda(ab: AbilityData, p: Combatant, en_mapa: bool) -> Array:
 	var out: Array = []
 	var a_quien: Array = []
 	if en_mapa:
-		var f = _pantalla.turno_mapa.forma_de(ab, p, _pantalla.turno_mapa.apunte)
+		var f = _pantalla.turno_mapa.formas_golpe.forma_de(ab, p, _pantalla.turno_mapa.apunte)
 		var f2 = CombatFormas.circulo(f.centro, f.radio * AbilityData.SEGUNDA_ONDA_RADIO)
 		for e in _pantalla._vivos():
 			if f2.toca(_pantalla.turno_mapa.bulto_de(e)):

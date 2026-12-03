@@ -94,18 +94,18 @@ func _correr() -> void:
 	var pe: Vector2 = centro + lado * (90.0 + t.radio_pisa(yo) + t.radio_pisa(e))
 	t._colocar(e, t.cuerpo_de(e), pe - (t.pies_de(e) - t.pos_de(e)))
 	await _esperar(3)
-	t.anotar_apunte([t.pies_de(e).x, t.pies_de(e).y])
-	_ver(t.reparto_habilidad(raf, yo).is_empty(), "sin Entrar bailando no le llega")
+	t.ataque_enemigo.anotar_apunte([t.pies_de(e).x, t.pies_de(e).y])
+	_ver(t.formas_golpe.reparto_habilidad(raf, yo).is_empty(), "sin Entrar bailando no le llega")
 	raf.acercarse = PASO
-	var pilla: Array = t.reparto_habilidad(raf, yo)
+	var pilla: Array = t.formas_golpe.reparto_habilidad(raf, yo)
 	_ver(pilla.size() == 1 and pilla[0]["c"] == e, "con Entrar bailando la huella le pilla (sale de donde acabas)")
 	var desde: Vector2 = t.pies_de(yo)
 	var vida0: float = e.current_hp
 	combat._state = combat.State.WAITING_PLAYER
 	t._terminar()
-	t.anotar_apunte([t.pies_de(e).x, t.pies_de(e).y])
+	t.ataque_enemigo.anotar_apunte([t.pies_de(e).x, t.pies_de(e).y])
 	combat.habilidades._usar_habilidad(raf, true)
-	await _esperar_a(func() -> bool: return t._deslices.is_empty(), 6.0)
+	await _esperar_a(func() -> bool: return t.crias._deslices.is_empty(), 6.0)
 	await _esperar_a(func() -> bool: return combat._fx == null or not combat._fx.ocupado(), 6.0)
 	var anda: float = t.pies_de(yo).distance_to(desde)
 	print("    se ha acercado %.1f px (tope %.0f); vida del enemigo %.0f -> %.0f" % [anda, PASO, vida0, e.current_hp])
@@ -127,25 +127,25 @@ func _correr() -> void:
 	desde = t.pies_de(yo)
 	vida0 = e.current_hp
 	var g0: int = combat._fx._cola.size() if combat._fx != null else 0
-	t.apuntar(des)
-	t.raton_simulado = t.pies_de(e)
-	t._confirmar_apunte()
-	_ver(t.esta_apuntando() and t._eligiendo_retirada, "el primer clic NO la lanza: pide el sitio")
-	_ver(t._arena().huellas.has(t.CLAVE_RETIRADA), "se ve hasta donde puedes retirarte")
+	t.apuntado.apuntar(des)
+	t.apuntado.raton_simulado = t.pies_de(e)
+	t.apuntado._confirmar_apunte()
+	_ver(t.apuntado.esta_apuntando() and t._eligiendo_retirada, "el primer clic NO la lanza: pide el sitio")
+	_ver(t._arena().huellas.has(t.apuntado.CLAVE_RETIRADA), "se ve hasta donde puedes retirarte")
 	# clic derecho: vuelve al primero
-	t._cancelar_apunte()
-	_ver(t.esta_apuntando() and not t._eligiendo_retirada and not t._arena().huellas.has(t.CLAVE_RETIRADA),
+	t.apuntado._cancelar_apunte()
+	_ver(t.apuntado.esta_apuntando() and not t._eligiendo_retirada and not t._arena().huellas.has(t.apuntado.CLAVE_RETIRADA),
 		"el clic derecho vuelve al primer clic")
-	t._confirmar_apunte()
+	t.apuntado._confirmar_apunte()
 	# el sitio: 150 px hacia el otro lado (lejos: se queda en 60)
 	var sitio: Vector2 = desde - lado * 150.0
-	t.raton_simulado = sitio
-	t._refrescar_apunte(sitio)
-	_ver(t._arena().huellas.has(t.CLAVE_RETIRADA_SITIO), "se ve donde acabarias")
-	t._confirmar_apunte()
-	t.raton_simulado = null
-	_ver(not t.esta_apuntando(), "el segundo clic la lanza")
-	var red: Array = t.apunte_para_red()
+	t.apuntado.raton_simulado = sitio
+	t.apuntado._refrescar_apunte(sitio)
+	_ver(t._arena().huellas.has(t.apuntado.CLAVE_RETIRADA_SITIO), "se ve donde acabarias")
+	t.apuntado._confirmar_apunte()
+	t.apuntado.raton_simulado = null
+	_ver(not t.apuntado.esta_apuntando(), "el segundo clic la lanza")
+	var red: Array = t.apuntado.apunte_para_red()
 	_ver(red.size() == 4 and is_equal_approx(float(red[2]), sitio.x), "el sitio viaja con el apunte (%s)" % str(red))
 	# DESAPARECER SE PREPARA (sale al volver a llegar a la barra): la pelea sigue de verdad; los demas de los tuyos se
 	# defienden en su turno, y el sitio tiene que seguir ahi cuando salga (guardar_carga / recuperar_carga).
@@ -155,7 +155,7 @@ func _correr() -> void:
 			combat._accion_defender()
 		await get_tree().process_frame
 	_ver(yo.charging == null, "sale al volver a la barra")
-	await _esperar_a(func() -> bool: return t._deslices.is_empty(), 6.0)
+	await _esperar_a(func() -> bool: return t.crias._deslices.is_empty(), 6.0)
 	await _esperar_a(func() -> bool: return combat._fx == null or not combat._fx.ocupado(), 6.0)
 	anda = t.pies_de(yo).distance_to(desde)
 	print("    se ha ido %.1f px (tope %.0f); vida del enemigo %.0f -> %.0f" % [anda, PASO, vida0, e.current_hp])

@@ -128,19 +128,19 @@ func _mirar(t, e, dir: Vector2) -> void:
 func _probar_acorazada(combat, t, e, al: Array) -> void:
 	var car: AbilityData = load("res://resources/abilities/bestia_carga.tres")
 	var pe: Vector2 = t.pies_de(e)
-	var f = t.forma_de(car, e, pe + Vector2(200, 0))
+	var f = t.formas_golpe.forma_de(car, e, pe + Vector2(200, 0))
 	var fin: Vector2 = f.origen + f.dir * f.largo
 	# Uno en medio de la linea y otro fuera de ella, al lado del final: solo le pilla el pisoton.
 	_colocar(t, al, [f.origen + f.dir * 40.0, fin + Vector2(0, 26)])
 	await _esperar(2)
-	var rep: Array = t._reparto_en(car, e, f)
+	var rep: Array = t.formas_golpe._reparto_en(car, e, f)
 	print("  carga: %s" % _txt(rep))
 	_ver(_escala_de(rep, al[0]) == 1.0, "la Carga arrolla al de la linea")
 	_ver(_escala_de(rep, al[1]) == 1.0, "el pisoton del final pilla entero al de al lado del final")
 	_colocar(t, al, [f.origen + f.dir * 40.0, fin + Vector2(0, 80)])
 	await _esperar(2)
-	_ver(_escala_de(t._reparto_en(car, e, f), al[1]) < 0.0, "y lejos del final no")
-	_ver(t.pisoton_de(car, f) != null, "el pisoton tiene su circulo (se pinta en rojo al cargar)")
+	_ver(_escala_de(t.formas_golpe._reparto_en(car, e, f), al[1]) < 0.0, "y lejos del final no")
+	_ver(t.formas_golpe.pisoton_de(car, f) != null, "el pisoton tiene su circulo (se pinta en rojo al cargar)")
 	# El Caparazon.
 	_colocar(t, al, [pe + Vector2(t.radio_pisa(e) + 12, 0), pe + Vector2(-240, 60)])
 	await _esperar(2)
@@ -181,11 +181,11 @@ func _probar_acechador(combat, t, e, al: Array) -> void:
 		a.quitar_estado(StatusEffects.Id.SANGRADO)
 	al[0].current_hp = al[0].max_hp * 0.5
 	al[1].current_hp = al[1].max_hp
-	_ver(t._presa_de(e) == al[0], "sin nadie sangrando va a por el de menos vida, aunque este lejos")
+	_ver(t.ia_mapa._presa_de(e) == al[0], "sin nadie sangrando va a por el de menos vida, aunque este lejos")
 	al[0].current_hp = al[0].max_hp
 	al[1].current_hp = al[1].max_hp * 0.3
 	al[0].apply_status(StatusEffects.Id.SANGRADO, 3)
-	_ver(t._presa_de(e) == al[0], "con uno sangrando va a por el, aunque otro tenga menos vida")
+	_ver(t.ia_mapa._presa_de(e) == al[0], "con uno sangrando va a por el, aunque otro tenga menos vida")
 	_ver(combat.objetivos.presa_por_olor(e, al) == al[0], "y le pega a el")
 	_ver(is_equal_approx(combat._mult_pasivas(e, al[0]), 1.3), "al que sangra le pega un 30%% mas (%.2f)" % combat._mult_pasivas(e, al[0]))
 	_ver(is_equal_approx(combat._mult_pasivas(e, al[1]), 1.0), "al que no sangra, normal")
@@ -196,7 +196,7 @@ func _probar_acechador(combat, t, e, al: Array) -> void:
 	await _esperar(2)
 	var antes: Vector2 = t.pos_de(e)
 	var hp0: float = al[0].current_hp
-	var plan: Dictionary = t.mejor_apunte(e, sal, al[0])
+	var plan: Dictionary = t.ataque_enemigo.mejor_apunte(e, sal, al[0])
 	_ver(int(plan["n"]) >= 1, "el Salto llega a su presa a 90 px")
 	for _k in 10:
 		combat.enemigos._enemy_use_ability(e, sal, al[0])
@@ -216,14 +216,14 @@ func _probar_aberracion(combat, t, e, al: Array) -> void:
 	var lat: AbilityData = load("res://resources/abilities/aberracion_latigazo.tres")
 	_colocar(t, al, [pe + Vector2(r0 + 30, 0), pe + Vector2(-r0 - 50, 10)])
 	await _esperar(2)
-	var rep: Array = t._reparto_en(lat, e, t.forma_de(lat, e, pe))
+	var rep: Array = t.formas_golpe._reparto_en(lat, e, t.formas_golpe.forma_de(lat, e, pe))
 	_ver(rep.size() == 2 and lat.forma_reparte, "el Latigazo llega a los dos de alrededor y se reparte (%s)" % _txt(rep))
 	var ala: AbilityData = load("res://resources/abilities/aberracion_alarido.tres")
-	_ver(t._reparto_en(ala, e, t.forma_de(ala, e, pe)).size() == 2, "el Alarido pilla a todos los de alrededor")
+	_ver(t.formas_golpe._reparto_en(ala, e, t.formas_golpe.forma_de(ala, e, pe)).size() == 2, "el Alarido pilla a todos los de alrededor")
 	var mir: AbilityData = load("res://resources/abilities/aberracion_mirada.tres")
 	_colocar(t, al, [pe + Vector2(r0 + 60, 0), pe + Vector2(r0 + 20, 60)])
 	await _esperar(2)
-	var rep_m: Array = t._reparto_en(mir, e, t.forma_de(mir, e, t.pies_de(al[0])))
+	var rep_m: Array = t.formas_golpe._reparto_en(mir, e, t.formas_golpe.forma_de(mir, e, t.pies_de(al[0])))
 	_ver(rep_m.size() == 1 and rep_m[0]["c"] == al[0], "la Mirada solo a quien tiene delante (%s)" % _txt(rep_m))
 	# Carne que se cierra.
 	e.regen_cortada = 0

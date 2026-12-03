@@ -117,7 +117,7 @@ func _guion() -> void:
 		if c == null:
 			continue
 		var cu: Node2D = t.cuerpo_de(c)
-		_ok(cu != null and cu.visible and t._de_las_chupasimas(cu), "%s: con su cuerpo en mi mapa, de las chupasimas" % par[1])
+		_ok(cu != null and cu.visible and t.pixel_bichos._de_las_chupasimas(cu), "%s: con su cuerpo en mi mapa, de las chupasimas" % par[1])
 		var spr = cu.get("_sprite") if cu != null else null
 		var sf: SpriteFrames = (spr as AnimatedSprite2D).sprite_frames if spr is AnimatedSprite2D else null
 		var faltan: Array = (par[2] as Array).filter(func(a): return sf == null or not sf.has_animation(StringName(a)))

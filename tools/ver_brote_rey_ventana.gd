@@ -167,7 +167,7 @@ func _on_dibujo(ev: Dictionary, vuelo: float) -> void:
 	print("[ver] el Rey escupe a los %d ms (vuelo %.2f)" % [Time.get_ticks_msec() - _t0, vuelo])
 	var suma: Vector2 = _tm.pies_de(_rey)
 	var n: int = 1
-	for d in _tm._deslices:
+	for d in _tm.crias._deslices:
 		if bool(d.get("cria", false)):
 			suma += Vector2(d["hasta"])
 			n += 1

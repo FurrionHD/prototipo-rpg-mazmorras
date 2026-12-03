@@ -611,7 +611,7 @@ func tick_capas() -> void:
 			if b.get("hp") is ProgressBar:
 				TramoEscudo.poner_costra(b["hp"] as ProgressBar, e.current_hp, e.max_hp, e.costra_vista())
 	if de_los_mios:
-		_pantalla.turno_mapa.refrescar_barras_grupo()
+		_pantalla.turno_mapa.vista_grupo.refrescar_barras_grupo()
 
 
 # Devuelve true si ha cambiado algo de lo que se ve de 'c'.

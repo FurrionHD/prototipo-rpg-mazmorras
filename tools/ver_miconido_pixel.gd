@@ -58,7 +58,7 @@ func _cuerpo(mut: StringName) -> Dictionary:
 
 # Los pies como los cuenta la pelea: el centro de su dibujo y la altura de suelo de su ficha.
 func _pies(d: Dictionary) -> Vector2:
-	var r: Rect2 = TACTICO.rect_dibujo(d["nodo"])
+	var r: Rect2 = TACTICO._TFormasGolpe.rect_dibujo(d["nodo"])
 	var ed: EnemyData = d["ed"]
 	# (10/11: rect_dibujo ya va en MUNDO; antes se le sumaba otra vez la posicion del nodo y los pies salian movidos)
 	return Vector2(r.get_center().x, r.position.y + r.size.y * ed.centro_suelo_real())
@@ -95,7 +95,7 @@ func _lanzar(nombre: String, pos: Vector2, dir: int = 0, sigue: Node2D = null, e
 func _foco(nodo: Node2D, p: Vector2) -> void:
 	var ab: AbilityData = load("res://resources/abilities/miconido_destello.tres")
 	var d: Vector2 = (_pies_v - p).normalized()
-	var o: Vector2 = p + d * TACTICO.frente_dibujo(nodo, p, d) * TACTICO.FRENTE_METIDO
+	var o: Vector2 = p + d * TACTICO._TFormasGolpe.frente_dibujo(nodo, p, d) * TACTICO._TFormasGolpe.FRENTE_METIDO
 	var f := CombatFormas.cono(o, d, ab.forma_radio, ab.forma_apertura)
 	# (10/11 tarde) en CIRCULO alrededor de sus pies: solo los haces; al objetivo le llega si le pilla el circulo
 	if ab.forma == CombatFormas.Tipo.CIRCULO:

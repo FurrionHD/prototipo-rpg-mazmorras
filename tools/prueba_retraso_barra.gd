@@ -82,14 +82,14 @@ func _correr() -> void:
 	_ver(e.retrasando and e.charging == tri, "queda esperando con la habilidad")
 	_ver(is_equal_approx(float(combat._gauge[e]), 53.0), "se le echa media barra atras (3 -> 53): %.1f" % combat._gauge[e])
 	_ver(not e.ability_ready(tri), "el cooldown arranca al elegirla")
-	_ver(not tm.usa_huella(tri) or tm.tiene_carga(e), "su huella se queda pintada mientras espera")
+	_ver(not tm.formas_golpe.usa_huella(tri) or tm.ataque_enemigo.tiene_carga(e), "su huella se queda pintada mientras espera")
 	var chips: Array = combat.efectos._chips_de(e) if combat.efectos.has_method("_chips_de") else []
 	print("    chips: %s" % [chips])
 	var hp0: float = al.current_hp
 	combat._state = combat.State.ADVANCING
 	tm._turno_enemigo_de_siempre(e)
 	_ver(e.charging == null and not e.retrasando, "al llegar sale y se acaba")
-	_ver(not tm.tiene_carga(e), "la huella se borra al soltarla")
+	_ver(not tm.ataque_enemigo.tiene_carga(e), "la huella se borra al soltarla")
 	print("    vida del objetivo %.1f -> %.1f" % [hp0, al.current_hp])
 	await _esperar(3)
 
@@ -103,7 +103,7 @@ func _correr() -> void:
 	tm._turno_enemigo_de_siempre(e)
 	_ver(e.charging == rev and not e.retrasando and e.charge_left == rev.carga_turnos,
 		"al llegar EMPIEZA la carga (%d turno)" % e.charge_left)
-	_ver(tm.tiene_carga(e), "con la huella que ya habia elegido")
+	_ver(tm.ataque_enemigo.tiene_carga(e), "con la huella que ya habia elegido")
 	combat.interrumpir(e)
 	await _esperar(3)
 
@@ -116,7 +116,7 @@ func _correr() -> void:
 	tm._turno_enemigo_de_siempre(e)
 	_ver(e.charging == null and not e.retrasando, "aturdirlo le interrumpe la habilidad")
 	_ver(is_equal_approx(hp1, al.current_hp), "y no pega")
-	_ver(not tm.tiene_carga(e), "su huella se va")
+	_ver(not tm.ataque_enemigo.tiene_carga(e), "su huella se va")
 	e.statuses.clear()
 	await _esperar(3)
 
@@ -148,7 +148,7 @@ func _correr() -> void:
 		combat._player = al
 		combat._state = combat.State.WAITING_PLAYER
 		combat._gauge[al] = 1.0
-		tm.anotar_apunte([tm.pies_de(e).x, tm.pies_de(e).y])
+		tm.ataque_enemigo.anotar_apunte([tm.pies_de(e).x, tm.pies_de(e).y])
 		var en0: float = al.current_energy
 		combat.habilidades._usar_habilidad(ab)
 		_ver(al.retrasando and al.charging == ab, "queda esperando con ella")
@@ -166,7 +166,7 @@ func _correr() -> void:
 		al.ability_cooldowns.clear()
 		combat._player = al
 		combat._state = combat.State.WAITING_PLAYER
-		tm.anotar_apunte([tm.pies_de(e).x, tm.pies_de(e).y])
+		tm.ataque_enemigo.anotar_apunte([tm.pies_de(e).x, tm.pies_de(e).y])
 		combat.habilidades._usar_habilidad(ab)
 		al.apply_status(StatusEffects.Id.ATURDIDO)
 		var hpe: float = e.current_hp
@@ -180,7 +180,7 @@ func _correr() -> void:
 	print("7) JUGADOR, conjuro: una vez, al decir la primera frase")
 	var sp: SpellData = null
 	for s in al.spells:
-		if s != null and not tm.usa_huella_hechizo(s):
+		if s != null and not tm.hechizos_mapa.usa_huella_hechizo(s):
 			sp = s
 			break
 	if sp == null and not al.spells.is_empty():
@@ -221,7 +221,7 @@ func _correr() -> void:
 	e.amenaza = {al: 1000.0}
 	combat._casteos.erase(al)
 	al.charging = null
-	if ab != null and tm.usa_huella(ab):
+	if ab != null and tm.formas_golpe.usa_huella(ab):
 		for pronto in [true, false]:
 			var cu_e2: Node2D = tm.cuerpo_de(e)
 			cu_e2.global_position = cu_a.global_position + Vector2(24, 0)
@@ -232,25 +232,25 @@ func _correr() -> void:
 			al.charging = ab
 			al.retrasando = true
 			var punto: Vector2 = tm.pies_de(e) + Vector2(14, 0)
-			tm._cargas[al] = [ab, punto]
-			var f_hab = tm.forma_de(ab, al, punto)
+			tm.caidos._cargas[al] = [ab, punto]
+			var f_hab = tm.formas_golpe.forma_de(ab, al, punto)
 			combat._gauge[al] = 95.0 if pronto else -400.0
 			combat._state = combat.State.ADVANCING
-			tm.turno_enemigo(e)
-			var dest = tm._destino
+			tm.ia_mapa.turno_enemigo(e)
+			var dest = tm.ia_mapa._destino
 			if pronto:
 				var off: Vector2 = tm.pies_de(e) - cu_e2.global_position
 				var ok: bool = dest != null
 				if ok:
 					var r_dest: Rect2 = tm.bulto_de(e)
 					r_dest.position += (dest as Vector2) - cu_e2.global_position
-					ok = not f_hab.toca(r_dest) and tm._hueco_desde(e, (dest as Vector2) + off, al) <= tm.alcance_de(e) * tm.ARRIMARSE
+					ok = not f_hab.toca(r_dest) and tm.ia_mapa._hueco_desde(e, (dest as Vector2) + off, al) <= tm.alcance_de(e) * tm.ia_mapa.ARRIMARSE
 				_ver(ok, "si le va a caer, va a un sitio FUERA de tu area desde el que te sigue pegando (%s)" % [dest])
 			else:
 				_ver(dest == null, "si tu habilidad tarda en salir, no se molesta en moverse")
 			tm._terminar()
-			tm._destino = null
-			tm._cargas.erase(al)
+			tm.ia_mapa._destino = null
+			tm.caidos._cargas.erase(al)
 			al.charging = null
 			combat._state = combat.State.ADVANCING
 		# Y si NO hay sitio desde el que pegarte fuera del area (centrada en el), se queda y pega.
@@ -260,13 +260,13 @@ func _correr() -> void:
 		ab_grande.forma = CombatFormas.Tipo.CIRCULO
 		ab_grande.forma_radio = 120.0
 		al.charging = ab_grande
-		tm._cargas[al] = [ab_grande, tm.pies_de(e)]
+		tm.caidos._cargas[al] = [ab_grande, tm.pies_de(e)]
 		combat._gauge[al] = 95.0
 		combat._state = combat.State.ADVANCING
-		tm.turno_enemigo(e)
-		_ver(tm._destino == null, "sin sitio desde el que pegar fuera del area, se queda y pega")
+		tm.ia_mapa.turno_enemigo(e)
+		_ver(tm.ia_mapa._destino == null, "sin sitio desde el que pegar fuera del area, se queda y pega")
 		tm._terminar()
-		tm._cargas.erase(al)
+		tm.caidos._cargas.erase(al)
 		al.charging = null
 	e.abilities.agilidad = agi_antes
 

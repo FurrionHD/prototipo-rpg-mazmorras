@@ -96,7 +96,7 @@ func _correr() -> void:
 			cuo.global_position = cu0.global_position + par[1]
 			tm._pos[par[0][0]] = cuo.global_position
 		await _esperar(5)
-	tm.pintar_escudos_agua()
+	tm.vista_grupo.pintar_escudos_agua()
 	var cu: Node2D = tm.cuerpo_de(al)
 	var b: EscudoAgua = EscudoAgua.de(cu)
 	var centro: Vector2 = cu.global_position + b._caja.get_center()   # el centro de la burbuja

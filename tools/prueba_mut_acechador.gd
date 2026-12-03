@@ -426,18 +426,18 @@ func _ritmo_de_las_hojas(combat: Node, ca: Combatant) -> void:
 	print("=== EL GOLPE LLEGA CON LA HOJA ===")
 	var tm = combat.turno_mapa
 	var b: Dictionary = combat._bloque_de(ca)
-	var h: Vector2 = tm.hoja_de_gesto(b, "")
+	var h: Vector2 = tm.gestos.hoja_de_gesto(b, "")
 	_ok(h.x >= 0.0 and h.y >= h.x, "su basico: toca a %.2f s de una hoja de %.2f s" % [h.x, h.y])
-	var hm: Vector2 = tm.hoja_de_gesto(b, "media_luna")
+	var hm: Vector2 = tm.gestos.hoja_de_gesto(b, "media_luna")
 	_ok(hm.x >= 0.0 and hm.y > 0.0, "la Media luna tambien (%.2f de %.2f)" % [hm.x, hm.y])
 	_ok(combat._fx.hoja_cuerpo.is_valid(), "y CombatFX la pregunta")
 	var ev := {"ba": b, "anim": &""}
 	_ok(is_equal_approx(combat._fx._adelanto_anim(ev), h.x * CombatFX.RITMO_BASE),
 		"el gesto arranca lo que tarda la hoja en tocar (%.3f)" % combat._fx._adelanto_anim(ev))
-	tm.gesto_bicho_en_mapa(ca, &"", 0.05)   # un hueco ridiculo: antes la apretaba x6
+	tm.gestos.gesto_bicho_en_mapa(ca, &"", 0.05)   # un hueco ridiculo: antes la apretaba x6
 	var sp: AnimatedSprite2D = tm.cuerpo_de(ca).get("_sprite")
-	_ok(is_equal_approx(sp.speed_scale, tm._ritmo_cuerpo()),
-		"con un hueco corto la hoja NO se aprieta (x%.2f, su ritmo x%.2f)" % [sp.speed_scale, tm._ritmo_cuerpo()])
+	_ok(is_equal_approx(sp.speed_scale, tm.gestos._ritmo_cuerpo()),
+		"con un hueco corto la hoja NO se aprieta (x%.2f, su ritmo x%.2f)" % [sp.speed_scale, tm.gestos._ritmo_cuerpo()])
 	await _esperar(2)
 
 
@@ -461,16 +461,16 @@ func _efectos(combat: Node, so: Combatant, yo: Combatant) -> void:
 		"las fauces y la estela, con 5 direcciones")
 	var tm = combat.turno_mapa
 	var arena: Node = tm._arena()
-	_ok(tm._de_los_acechadores(tm.cuerpo_de(so)), "la Sombra cuenta como acechador (pega con su kit)")
+	_ok(tm.pixel_bichos._de_los_acechadores(tm.cuerpo_de(so)), "la Sombra cuenta como acechador (pega con su kit)")
 	var E := CombatFX.Estilo
 	for par in [[E.FIERA_FAUCES, "fauces"], [E.FIERA_DENTELLADA, "fauces_sangre"]]:
-		tm._acechador_pixel(arena, {}, par[0], so, yo, 0.0, 1.0)
+		tm.pixel_bichos._acechador_pixel(arena, {}, par[0], so, yo, 0.0, 1.0)
 		_ok(_hojas_de(arena).has(par[1]), "%s: %s" % [E.find_key(par[0]), par[1]])
-	tm._acechador_pixel(arena, {}, E.FIERA_YUGULAR, so, yo, 0.0, 1.0)
+	tm.pixel_bichos._acechador_pixel(arena, {}, E.FIERA_YUGULAR, so, yo, 0.0, 1.0)
 	var hy: Array = _hojas_de(arena)
 	_ok(hy.has("estela") and hy.count("fauces_sangre") >= 2, "la Yugular: la estela del salto y el bocado con sangre")
-	tm._acechador_pixel(arena, {"tanda": 0}, E.FIERA_ZARPA, so, yo, 0.0, 1.0)
-	tm._acechador_pixel(arena, {"tanda": 1}, E.FIERA_ZARPA, so, yo, 0.0, 1.0)
+	tm.pixel_bichos._acechador_pixel(arena, {"tanda": 0}, E.FIERA_ZARPA, so, yo, 0.0, 1.0)
+	tm.pixel_bichos._acechador_pixel(arena, {"tanda": 1}, E.FIERA_ZARPA, so, yo, 0.0, 1.0)
 	var hz: Array = _hojas_de(arena)
 	_ok(hz.has("zarpa_i") and hz.has("zarpa_d"), "el Zarpazo doble: un golpe con cada mano")
 	# EL OLOR A SANGRE: motas de quien sangra al acechador; escondido, no (le delataria)
@@ -478,13 +478,13 @@ func _efectos(combat: Node, so: Combatant, yo: Combatant) -> void:
 	for e in combat._enemies:
 		if not e.en_sombras():
 			e.apply_status(StatusEffects.Id.EN_SOMBRAS)
-	tm._olor.clear()
+	tm.charcos_vista._olor.clear()
 	var antes: int = _hojas_de(arena).count("olor_entra")
-	tm._tick_olor()
+	tm.charcos_vista._tick_olor()
 	_ok(_hojas_de(arena).count("olor_entra") == antes, "escondidos, el olor no les delata")
 	so.salir_de_sombras()
-	tm._olor.clear()
-	tm._tick_olor()
+	tm.charcos_vista._olor.clear()
+	tm.charcos_vista._tick_olor()
 	_ok(_hojas_de(arena).count("olor_entra") > antes, "a la vista, de quien sangra vuela una mota a su hocico")
 	await _esperar(2)
 
@@ -500,26 +500,26 @@ func _efectos_cazador(combat: Node, ca: Combatant, yo: Combatant) -> void:
 	var arena: Node = tm._arena()
 	# LA MARCA: la creciente sobre quien la lleva, mientras la lleve
 	yo.apply_status(StatusEffects.Id.MARCA_LUNA, 3)
-	tm._tick_marcas()
+	tm.pixel_bichos._tick_marcas()
 	_ok(_hojas_de(arena).has("marca"), "con la Marca de la luna, la creciente sobre su cabeza")
-	var mk = tm._marcas.get(yo)
+	var mk = tm.pixel_bichos._marcas.get(yo)
 	_ok(mk != null and (mk as Node2D).global_position.y < tm.pies_de(yo).y - PoseJugador.ALTO_MUNDO,
 		"POR ENCIMA de la cabeza (no a media altura): %.0f, la cabeza en %.0f" % [(mk as Node2D).global_position.y if mk != null
 		else 0.0, tm.pies_de(yo).y - PoseJugador.ALTO_MUNDO])
 	yo.statuses = yo.statuses.filter(func(x): return x.id() != StatusEffects.Id.MARCA_LUNA)
-	tm._tick_marcas()
+	tm.pixel_bichos._tick_marcas()
 	await _esperar(2)
 	_ok(not _hojas_de(arena).has("marca"), "y se va con ella")
 	# LA MEDIA LUNA: una hoja por accion aunque pille a varios (antes, que se acaben las de las pruebas de arriba)
 	await get_tree().create_timer(2.0, true).timeout
-	tm._media_luna_hecha.clear()
+	tm.pixel_bichos._media_luna_hecha.clear()
 	var ev := {"semilla": 4242}
-	tm._media_luna_pixel(arena, ev, ca, yo, 0.0, 1.0)
-	tm._media_luna_pixel(arena, ev, ca, yo, 0.0, 1.0)
+	tm.pixel_bichos._media_luna_pixel(arena, ev, ca, yo, 0.0, 1.0)
+	tm.pixel_bichos._media_luna_pixel(arena, ev, ca, yo, 0.0, 1.0)
 	_ok(_hojas_de(arena).count("media_luna") == 1, "la Media luna: una hoja de luna por accion (%d)" % _hojas_de(arena).count("media_luna"))
 	# (20/11) Y POR EL CAMINO DE VERDAD (con el estilo del chillido no se pintaba nada en el juego)
 	await get_tree().create_timer(2.0, true).timeout
-	tm._media_luna_hecha.clear()
+	tm.pixel_bichos._media_luna_hecha.clear()
 	var antes_ml: int = _hojas_de(arena).count("media_luna")
 	# (pegado a 'yo': su cono es corto, 2 casillas)
 	tm._colocar(ca, tm.cuerpo_de(ca), tm.pos_de(yo) + Vector2(70.0, 0.0))
@@ -548,24 +548,24 @@ func _efectos_cazador(combat: Node, ca: Combatant, yo: Combatant) -> void:
 	if not ca.en_sombras():
 		ca.apply_status(StatusEffects.Id.EN_SOMBRAS)
 	cu.remove_meta(&"ya_peleando")
-	tm._en_sombras.erase(cu)
-	tm._sombras_visibles(false, 0.016)
+	tm.escondidos._en_sombras.erase(cu)
+	tm.escondidos._sombras_visibles(false, 0.016)
 	_ok(not _hojas_de(arena).has("charco_cazador"), "escondido desde el principio: no se funde (ya estaba)")
 	ca.salir_de_sombras()
-	tm._sombras_visibles(false, 0.016)
+	tm.escondidos._sombras_visibles(false, 0.016)
 	_ok(_hojas_de(arena).has("emerge_cazador"), "al salir: los ojos en el charco y se abre (la niebla azul)")
 	ca.apply_status(StatusEffects.Id.EN_SOMBRAS)
-	tm._sombras_visibles(false, 0.016)
+	tm.escondidos._sombras_visibles(false, 0.016)
 	_ok(_hojas_de(arena).has("charco_cazador"), "al volver a esconderse: el charco de niebla")
 	_ok(cu.visible and int(cu.get_meta(&"fundiendo_hasta", 0)) > Time.get_ticks_msec(), "y se le ve mientras se funde")
 	# (20/11) EN EL ESPEJO el bicho es un maniqui sin los numeros de su ficha (paciencia_turnos = 0): tambien se funde
 	var pt: int = ca.paciencia_turnos
 	ca.paciencia_turnos = 0
 	ca.salir_de_sombras()
-	tm._sombras_visibles(false, 0.016)
+	tm.escondidos._sombras_visibles(false, 0.016)
 	cu.remove_meta(&"fundiendo_hasta")
 	ca.apply_status(StatusEffects.Id.EN_SOMBRAS)
-	tm._sombras_visibles(false, 0.016)
+	tm.escondidos._sombras_visibles(false, 0.016)
 	_ok(int(cu.get_meta(&"fundiendo_hasta", 0)) > Time.get_ticks_msec(), "en el espejo (sin sus numeros) tambien se funde")
 	ca.paciencia_turnos = pt
 	await _esperar(2)
@@ -579,7 +579,7 @@ func _luna_del_cielo(combat: Node, ca: Combatant, yo: Combatant) -> void:
 	var arena: Node = tm._arena()
 	ca.fase_luna = Combatant.FASE_LLENA
 	ca.paciencia_carga = 2
-	tm._tick_luna()
+	tm.pixel_bichos._tick_luna()
 	var luna: LunaCielo = get_tree().get_first_node_in_group(LunaCielo.GRUPO)
 	_ok(luna != null, "con el Cazador en la pelea, la luna en el cielo")
 	if luna == null:
@@ -597,7 +597,7 @@ func _luna_del_cielo(combat: Node, ca: Combatant, yo: Combatant) -> void:
 		await get_tree().process_frame
 	ca.paciencia_carga = 3
 	ca.fase_luna = Combatant.FASE_MENGUANTE
-	tm._tick_luna()
+	tm.pixel_bichos._tick_luna()
 	_ok(luna.fase == Combatant.FASE_MENGUANTE and luna.puntos == 3, "cambia de fase y de puntos con el")
 	# (20/11, el jefe: "que dibujes como se llena o se vacia, no una transparencia") de llena a menguante, la siguiente: el paso
 	_ok(is_instance_valid(luna._paso) and String(luna._paso.get_meta("hoja", "")) == "luna_paso_llena",
@@ -606,18 +606,18 @@ func _luna_del_cielo(combat: Node, ca: Combatant, yo: Combatant) -> void:
 	var cl0: AbilityData = load("res://resources/abilities/acechador_caida_luna.tres")
 	var carga_antes: AbilityData = ca.charging
 	ca.charging = cl0
-	tm._tick_luna()
+	tm.pixel_bichos._tick_luna()
 	_ok(luna.temblando, "cargando la Caida, la luna tiembla")
 	ca.charging = carga_antes
-	tm._tick_luna()
+	tm.pixel_bichos._tick_luna()
 	luna.caer(luna.global_position + Vector2(0, 40), 0.0)
 	_ok(not luna.temblando, "y al caer deja de temblar")
 	# EL AULLIDO NO SE REPITE: cargando aulla (una vez); al soltar, si su pose de carga es ese mismo aullido, no lo repite
 	var cu_l: Node2D = tm.cuerpo_de(ca)
-	tm.gesto_bicho_en_mapa(ca, &"aullido", -1.0, false, true)
-	_ok(tm._gestos_bicho.has(cu_l) and String(tm._gestos_bicho[cu_l].get("carga", "")) == "aullido", "cargando: aulla")
-	tm.gesto_bicho_en_mapa(ca, &"aullido", 1.0)
-	_ok(not tm._gestos_bicho.has(cu_l), "al soltar la Caida no vuelve a aullar")
+	tm.gestos.gesto_bicho_en_mapa(ca, &"aullido", -1.0, false, true)
+	_ok(tm.caidos._gestos_bicho.has(cu_l) and String(tm.caidos._gestos_bicho[cu_l].get("carga", "")) == "aullido", "cargando: aulla")
+	tm.gestos.gesto_bicho_en_mapa(ca, &"aullido", 1.0)
+	_ok(not tm.caidos._gestos_bicho.has(cu_l), "al soltar la Caida no vuelve a aullar")
 	await get_tree().create_timer(LunaCielo.T_ALZA + LunaCielo.T_CAE + 0.5, true).timeout
 	# (20/11, el jefe: "no le he visto tirarme la luna ni una sola vez") POR EL CAMINO DE VERDAD: la habilidad, su cola de
 	# golpes y el dibujo (no llamando a _caida_luna a mano)
@@ -629,15 +629,15 @@ func _luna_del_cielo(combat: Node, ca: Combatant, yo: Combatant) -> void:
 	_ok(luna.caidas == 1, "la Caida de verdad (su habilidad) hace caer la luna UNA vez (%d)" % luna.caidas)
 	# LA CAIDA: baja hasta ellos, suelta el golpe y vuelve
 	var sitio: Vector2 = luna.global_position
-	tm._media_luna_hecha.clear()
-	tm._caida_luna({"semilla": 99}, ca, yo, 0.0)
+	tm.pixel_bichos._media_luna_hecha.clear()
+	tm.pixel_bichos._caida_luna({"semilla": 99}, ca, yo, 0.0)
 	# (por tiempo: sin ventana los marcos vuelan) se alza, cae y pega
-	await get_tree().create_timer((LunaCielo.T_ALZA + LunaCielo.T_CAE) / tm._ritmo_cuerpo() + 0.2, true).timeout
+	await get_tree().create_timer((LunaCielo.T_ALZA + LunaCielo.T_CAE) / tm.gestos._ritmo_cuerpo() + 0.2, true).timeout
 	_ok(_hojas_de(arena).has("luna_golpe"), "la Caida: cae sobre ellos y suelta el golpe")
 	_ok(luna.global_position.distance_to(sitio) > 5.0, "y aun no ha vuelto a su sitio (vuelve despacio)")
 	# EL CAZADOR CAE: la luna se va
 	ca.current_hp = 0.0
-	tm._tick_luna()
+	tm.pixel_bichos._tick_luna()
 	_ok(not LunaCielo.hay(get_tree()), "cae el Cazador: la luna se va (y los farolillos vuelven)")
 
 

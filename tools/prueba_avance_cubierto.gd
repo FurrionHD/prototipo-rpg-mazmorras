@@ -54,7 +54,7 @@ func _montar(ids: Array) -> AbilityData:
 
 func _turno() -> Combatant:
 	await _esperar_a(func() -> bool: return combat._fx == null or not combat._fx.ocupado(), 10.0)
-	await _esperar_a(func() -> bool: return t._deslices.is_empty(), 5.0)
+	await _esperar_a(func() -> bool: return t.crias._deslices.is_empty(), 5.0)
 	if not await _esperar_a(func() -> bool: return t._fase == t.Fase.MOVIENDO, 30.0):
 		print("MAL: no llego un turno de los tuyos")
 		return null
@@ -81,7 +81,7 @@ func _colocar(yo: Combatant, seps: Array) -> void:
 
 func _lanzar(ab: AbilityData, punto: Vector2) -> void:
 	combat._state = combat.State.WAITING_PLAYER
-	t.anotar_apunte([punto.x, punto.y])
+	t.ataque_enemigo.anotar_apunte([punto.x, punto.y])
 	combat.habilidades._usar_habilidad(ab, true)
 
 
@@ -150,7 +150,7 @@ func _avance() -> void:
 	ab.efectos_prob_de = {7: 10.0}   # (el aturdido, al techo del 95 %)
 	var hp0: Array = es.map(func(e): return e.current_hp)
 	_lanzar(ab, t.pies_de(es[2]))
-	await _esperar_a(func() -> bool: return t._deslices.is_empty(), 10.0)
+	await _esperar_a(func() -> bool: return t.crias._deslices.is_empty(), 10.0)
 	var corrio: float = (t.pies_de(yo) - sitio).dot(lado)
 	print("    corre %.0f px (el primero estaba a %.0f); carrera %.2f" % [corrio, (t.pies_de(es[0]) - sitio).dot(lado),
 		combat.habilidades._carrera_hab])
@@ -226,7 +226,7 @@ func _avance() -> void:
 	combat.turno_empieza.connect(func(c): if c == yo_antes: empezados.append(c.aturdido()))
 	for _k in 16:
 		await _esperar_a(func() -> bool: return combat._fx == null or not combat._fx.ocupado(), 10.0)
-		await _esperar_a(func() -> bool: return t._deslices.is_empty(), 5.0)
+		await _esperar_a(func() -> bool: return t.crias._deslices.is_empty(), 5.0)
 		if not await _esperar_a(func() -> bool: return t._fase == t.Fase.MOVIENDO, 30.0):
 			break
 		print("    turno de %s; %s en guardia: %s (quedan %d); turnos suyos empezados (aturdido?): %s" % [combat._player.nombre,
@@ -295,7 +295,7 @@ func _ver_en_vivo() -> void:
 		t_av = Time.get_ticks_msec()
 		var sitio: Vector2 = t.pies_de(yo)
 		_lanzar(_montar([]), t.pies_de(es[2]))
-		await _esperar_a(func() -> bool: return t._deslices.is_empty(), 5.0)
+		await _esperar_a(func() -> bool: return t.crias._deslices.is_empty(), 5.0)
 		print("  [%d] llega a los %.2f s (corrio %.0f px)" % [k, (Time.get_ticks_msec() - t_av) / 1000.0,
 			t.pies_de(yo).distance_to(sitio)])
 		await _esperar_a(func() -> bool: return combat._fx == null or not combat._fx.ocupado(), 10.0)

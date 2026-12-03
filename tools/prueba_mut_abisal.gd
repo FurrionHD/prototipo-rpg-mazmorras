@@ -134,17 +134,17 @@ func _correr() -> void:
 
 	print("4) LAS ESTRELLAS")
 	for i in 7:
-		tm.poner_estrella(cielo, pc + Vector2(-60 + i * 10, -50))
-	var est: Array = tm.estrellas_de(cielo)
+		tm.charcos.poner_estrella(cielo, pc + Vector2(-60 + i * 10, -50))
+	var est: Array = tm.charcos.estrellas_de(cielo)
 	_ver(est.size() == 6, "tope de 6 estrellas (%d)" % est.size())
 	_ver(est[0].x > pc.x - 60 + 5, "la mas vieja se ha ido")
 	var hay_red: bool = false
-	var hu: PackedFloat32Array = tm.estado_huellas()
-	for i in range(0, hu.size(), tm.FLOATS_HUELLA):
-		if int(hu[i + 1]) >= tm.CLASE_ESTRELLA:
+	var hu: PackedFloat32Array = tm.huellas_red.estado_huellas()
+	for i in range(0, hu.size(), tm.huellas_red.FLOATS_HUELLA):
+		if int(hu[i + 1]) >= tm.charcos.CLASE_ESTRELLA:
 			hay_red = true
 	_ver(hay_red, "viajan con las huellas")
-	var sin_estrellas: Array = tm.estrellas_de(ojos)
+	var sin_estrellas: Array = tm.charcos.estrellas_de(ojos)
 	# Andar deja una: se le aleja la presa y anda su turno.
 	# (18/11, banco f0528f40) DESDE EL CENTRO DE LA ARENA, con sitio para andar: es pequeña (11 x 9 celdas) y antes de la
 	# pelea los slimes deambulan; si el cielo acababa pegado al borde de la izquierda, no podia andar hacia los tuyos (que
@@ -156,45 +156,45 @@ func _correr() -> void:
 	_poner(tm, al[0], c_a - Vector2(r_a.size.x * 0.3, 0.0))
 	for a2 in al.slice(1):
 		_poner(tm, a2, c_a - Vector2(r_a.size.x * 0.3, -30.0))
-	var n0: int = tm.estrellas_de(cielo).size()
-	for k in tm._orden_estrellas.get(cielo, []).duplicate():
-		tm._quitar_estrella(cielo, int(k))
+	var n0: int = tm.charcos.estrellas_de(cielo).size()
+	for k in tm.charcos_vista._orden_estrellas.get(cielo, []).duplicate():
+		tm.charcos._quitar_estrella(cielo, int(k))
 	cielo.ability_cooldowns.clear()
 	for ab in cielo.habilidades:
 		cielo.start_cooldown(ab)   # que solo ande y pegue normal
 	cielo.prob_habilidad = 0.0
 	combat._state = combat.State.ADVANCING
-	tm.turno_enemigo(cielo)
+	tm.ia_mapa.turno_enemigo(cielo)
 	for _i in 200:
 		await get_tree().process_frame
 		tm.tick(1.0 / 60.0)
 		if combat._state != combat.State.PAUSED or combat._pause_left != INF:
 			break
-	if tm.estrellas_de(cielo).size() != 1:   # (09/11) el detalle si falla: fallo 2 de 39 veces, las dos con el PC a tope (horno)
+	if tm.charcos.estrellas_de(cielo).size() != 1:   # (09/11) el detalle si falla: fallo 2 de 39 veces, las dos con el PC a tope (horno)
 		print("  DETALLE: pies_antes %s pies_ahora %s estado %d pausa %s log: %s" % [str(pc), str(tm.pies_de(cielo)), combat._state,
 			str(combat._pause_left), " | ".join(combat.log_entero().slice(-4).map(func(l): return str(l)))])
-	_ver(tm.estrellas_de(cielo).size() == 1, "al andar en su turno deja una estrella donde estaba (%d, antes %d)"
-		% [tm.estrellas_de(cielo).size(), n0])
+	_ver(tm.charcos.estrellas_de(cielo).size() == 1, "al andar en su turno deja una estrella donde estaba (%d, antes %d)"
+		% [tm.charcos.estrellas_de(cielo).size(), n0])
 	_ver(sin_estrellas.is_empty(), "(el otro aun no tiene)")
 	cielo.ability_cooldowns.clear()
 
 	print("5) CONSTELACION")
-	for k in tm._orden_estrellas.get(cielo, []).duplicate():
-		tm._quitar_estrella(cielo, int(k))
+	for k in tm.charcos_vista._orden_estrellas.get(cielo, []).duplicate():
+		tm.charcos._quitar_estrella(cielo, int(k))
 	pc = tm.pies_de(cielo)
-	tm.poner_estrella(cielo, pc + Vector2(-80, -60))
-	tm.poner_estrella(cielo, pc + Vector2(-80, 60))
+	tm.charcos.poner_estrella(cielo, pc + Vector2(-80, -60))
+	tm.charcos.poner_estrella(cielo, pc + Vector2(-80, 60))
 	_poner(tm, al[0], pc + Vector2(-80, 0))   # en medio del primer rayo
 	for a2 in al.slice(1):
 		_poner(tm, a2, pc + Vector2(0, -150))
 	var cons: AbilityData = _ab("slime_constelacion")
-	_ver(tm.constelacion_pilla(cielo, cons), "con dos estrellas, el rayo pilla al que esta en medio")
+	_ver(tm.charcos.constelacion_pilla(cielo, cons), "con dos estrellas, el rayo pilla al que esta en medio")
 	var hp: float = al[0].current_hp
 	seed(4242)
 	en._enemy_use_ability(cielo, cons)
 	_ver(al[0].current_hp < hp, "se lleva el rayo (%.1f -> %.1f)" % [hp, al[0].current_hp])
 	_poner(tm, al[0], pc + Vector2(0, 150))
-	_ver(not tm.constelacion_pilla(cielo, cons), "fuera de los rayos no le sirve")
+	_ver(not tm.charcos.constelacion_pilla(cielo, cons), "fuera de los rayos no le sirve")
 	await _esperar(3)
 
 	print("6) LLUVIA DE ESTRELLAS")
@@ -205,12 +205,12 @@ func _correr() -> void:
 	for a2 in al.slice(1):
 		_poner(tm, a2, pc + Vector2(0, -400))   # (que apunte al que se mide)
 	cielo.ability_cooldowns.clear()
-	tm.guardar_carga_enemigo(cielo, ll, al[0])
+	tm.ataque_enemigo.guardar_carga_enemigo(cielo, ll, al[0])
 	hp = al[0].current_hp
 	seed(4242)
 	en._enemy_use_ability(cielo, ll)
 	_ver(al[0].current_hp < hp, "le caen las estrellas (%.1f -> %.1f)" % [hp, al[0].current_hp])
-	var f_ll = tm.ultima_forma_enemigo
+	var f_ll = tm.tirones.ultima_forma_enemigo
 	_ver(f_ll != null and AbisalAire.puntos_lluvia(f_ll, 4).size() == 4, "4 estrellas fugaces")
 	await _esperar(3)
 
@@ -236,7 +236,7 @@ func _correr() -> void:
 		ef.prob = 1.0
 	_poner(tm, al[0], pc + Vector2(-70, 20))
 	al[0].statuses.clear()
-	tm.guardar_carga_enemigo(cielo, ag, al[0])
+	tm.ataque_enemigo.guardar_carga_enemigo(cielo, ag, al[0])
 	tm._tirones.clear()
 	cielo.precision = 5.0   # (que no lo esquive: aqui se mira lo que hace al entrar)
 	hp = al[0].current_hp
@@ -265,7 +265,7 @@ func _correr() -> void:
 
 	print("10) PARPADEO CEGADOR")
 	_poner(tm, al[0], po + Vector2(-35, 0))
-	tm._animar(tm.cuerpo_de(ojos), Vector2(-1, 0), false)
+	tm.gestos._animar(tm.cuerpo_de(ojos), Vector2(-1, 0), false)
 	hp = al[0].current_hp
 	seed(4242)
 	en._enemy_use_ability(ojos, _ab("slime_parpadeo_cegador"))
@@ -274,20 +274,20 @@ func _correr() -> void:
 
 	print("11) MIRADA ESTELAR")
 	var mi: AbilityData = _ab("slime_mirada_estelar")
-	for k in tm._orden_estrellas.get(ojos, []).duplicate():
-		tm._quitar_estrella(ojos, int(k))
-	tm.poner_estrella(ojos, po + Vector2(0, -90))
-	tm.poner_estrella(ojos, po + Vector2(0, 90))
+	for k in tm.charcos_vista._orden_estrellas.get(ojos, []).duplicate():
+		tm.charcos._quitar_estrella(ojos, int(k))
+	tm.charcos.poner_estrella(ojos, po + Vector2(0, -90))
+	tm.charcos.poner_estrella(ojos, po + Vector2(0, 90))
 	_poner(tm, al[0], po + Vector2(-120, 0))
 	for a2 in al.slice(1):
 		_poner(tm, a2, po + Vector2(150, -150))
-	tm.guardar_carga_enemigo(ojos, mi, al[0])
-	var presa = tm._presas_carga.get(ojos)
+	tm.ataque_enemigo.guardar_carga_enemigo(ojos, mi, al[0])
+	var presa = tm.charcos._presas_carga.get(ojos)
 	print("    presa: %s" % (presa.nombre if presa != null else "ninguna"))
 	if presa != null and presa != al[0]:
 		_poner(tm, presa, po + Vector2(-120, 0))
 		_poner(tm, al[0], po + Vector2(150, 150))
-	var lista: Array = tm.reparto_rayos(ojos, mi, null) if presa != null else []
+	var lista: Array = tm.charcos.reparto_rayos(ojos, mi, null) if presa != null else []
 	var golpes_presa: int = 0
 	for o in lista:
 		if o["c"] == presa:
@@ -299,10 +299,10 @@ func _correr() -> void:
 		if a3 != presa:
 			otro = a3
 	if presa != null and otro != null:
-		tm.guardar_carga_enemigo(ojos, mi, presa)
-		tm._presas_carga[ojos] = presa
+		tm.ataque_enemigo.guardar_carga_enemigo(ojos, mi, presa)
+		tm.charcos._presas_carga[ojos] = presa
 		_poner(tm, otro, po + Vector2(-60, 0))
-		lista = tm.reparto_rayos(ojos, mi, null)
+		lista = tm.charcos.reparto_rayos(ojos, mi, null)
 		var g_p: int = 0
 		var g_o: int = 0
 		for o in lista:
@@ -314,8 +314,8 @@ func _correr() -> void:
 		# Y no falla.
 		for a4 in al:
 			(a4 as Combatant).evasion_bonus = 5.0
-		tm.guardar_carga_enemigo(ojos, mi, presa)
-		tm._presas_carga[ojos] = presa
+		tm.ataque_enemigo.guardar_carga_enemigo(ojos, mi, presa)
+		tm.charcos._presas_carga[ojos] = presa
 		_poner(tm, otro, po + Vector2(150, 150))
 		hp = presa.current_hp
 		seed(4242)
@@ -326,7 +326,7 @@ func _correr() -> void:
 	print("12) CON EL RETRASO DE LA BARRA")
 	ojos.ability_cooldowns.clear()
 	en._enemy_begin_retraso(ojos, mi, presa)
-	_ver(ojos.retrasando and tm._presas_carga.has(ojos), "la Mirada espera media barra con su presa ya fijada")
+	_ver(ojos.retrasando and tm.charcos._presas_carga.has(ojos), "la Mirada espera media barra con su presa ya fijada")
 	combat._state = combat.State.ADVANCING
 	tm._turno_enemigo_de_siempre(ojos)
 	_ver(ojos.charging == mi and not ojos.retrasando and ojos.charge_left == 1, "al llegar empieza a fijar (la carga)")

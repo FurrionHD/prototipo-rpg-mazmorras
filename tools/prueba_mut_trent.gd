@@ -174,9 +174,9 @@ func _pelea() -> void:
 	_ver(not toc.costra_rota and combat._enemies.size() == antes + 1 and bichos.size() == 1,
 		"al romperse suelta un bicho del ambar (%s)" % [bichos.map(func(c): return c.nombre)])
 	await _esperar(30)
-	tm._tick_costra()   # (la pelea va con el _process apagado: el tick, a mano)
+	tm.pasivas_vista._tick_costra()   # (la pelea va con el _process apagado: el tick, a mano)
 	var cu: Node2D = tm.cuerpo_de(toc)
-	_ver(bool(tm._costra_var.get(cu, false)), "rota, se le ve sin ambar")
+	_ver(bool(tm.pasivas_vista._costra_var.get(cu, false)), "rota, se le ve sin ambar")
 	_ver(bichos.size() == 1 and tm.cuerpo_de(bichos[0]) != null, "y el bicho tiene cuerpo en el mapa")
 	# Tope de dos vivos: dos roturas mas, uno mas y ya no.
 	toc.costra = 1.0
@@ -193,8 +193,8 @@ func _pelea() -> void:
 	_ver(toc.costra <= 0.0, "a los dos turnos aun no")
 	en.costra_vuelve(toc)
 	_ver(is_equal_approx(toc.costra, toc.costra_max), "al tercero vuelve entera")
-	tm._tick_costra()
-	_ver(not bool(tm._costra_var.get(cu, true)), "y se le vuelve a ver con su ambar")
+	tm.pasivas_vista._tick_costra()
+	_ver(not bool(tm.pasivas_vista._costra_var.get(cu, true)), "y se le vuelve a ver con su ambar")
 	# EL ESPEJO: viaja en la instantanea (campo 12).
 	toc.costra = toc.costra_max * 0.25
 	var v: Array = combat.espejo._valores([toc])[0]
@@ -233,7 +233,7 @@ func _pelea() -> void:
 	if combat.altas._meter_enemigo(g, true) < 0:
 		_ver(false, "cabe en la pelea")
 		return
-	tm.lanzar_cria(g, dg, tm.pos_de(toc), tm.sitio_grieta(toc, dg))   # el cuerpo se lo da el salto
+	tm.crias.lanzar_cria(g, dg, tm.pos_de(toc), tm.crias.sitio_grieta(toc, dg))   # el cuerpo se lo da el salto
 	await _esperar(60)
 	_ver(tm.cuerpo_de(g) != null, "tiene cuerpo en el mapa")
 	var eng: AbilityData = g.habilidades[0]
@@ -253,12 +253,12 @@ func _pelea() -> void:
 	g.hinchazon = 3
 	en._enemy_use_ability(g, eng, yo)
 	_ver(g.hinchazon == 3, "sin pasar de 3")
-	tm._tick_hinchazon()
-	_ver(int(tm._hincha_var.get(tm.cuerpo_de(g), 0)) == 3, "y se le ve hinchada (su hoja h3)")
+	tm.pasivas_vista._tick_hinchazon()
+	_ver(int(tm.pasivas_vista._hincha_var.get(tm.cuerpo_de(g), 0)) == 3, "y se le ve hinchada (su hoja h3)")
 	var vg: Array = combat.espejo._valores([g])[0]
 	_ver(int(vg[12][2]) == 3, "la hinchazon viaja al espejo")
 	yo.current_hp = yo.max_hp
-	tm.soltar_pegada(g, "")
+	tm.agarres.soltar_pegada(g, "")
 	await _esperar(3)
 	var cug: Node2D = tm.cuerpo_de(g)
 	cug.global_position += ps + Vector2(10, 0) - tm.pies_de(g)
@@ -283,8 +283,8 @@ func _pelea() -> void:
 	tt.tick()
 	_ver(tt._resina.has(yo) and tt._humo.has(yo) and tt._pringue.has(yo) and tt._picor.has(yo),
 		"resinado, savia negra, pringado y picor: cada uno con su dibujo encima")
-	tm._tick_raices()
-	_ver(not tm._raices.has(yo), "el resinado no lleva las raices del enraizado (lleva su cepo)")
+	tm.charcos_vista._tick_raices()
+	_ver(not tm.dibujos._raices.has(yo), "el resinado no lleva las raices del enraizado (lleva su cepo)")
 	yo.statuses.clear()
 	tt.tick()
 	_ver(not tt._resina.has(yo) and not tt._humo.has(yo), "sin los estados, se van")

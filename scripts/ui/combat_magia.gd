@@ -101,7 +101,7 @@ func _accion_magia() -> void:
 			b.tooltip_text = "⛔ Nadie del grupo lleva arma que imbuir\n\n%s" % b.tooltip_text
 		# Los que caen sobre un ALIADO preguntan antes a quien; el resto van directos al enemigo.
 		# EN EL MAPA, el que se apunta sobre un aliado (Vendaje) no pregunta: se elige al apuntar.
-		if _va_a_aliado(spell) and not (_pantalla.turno_mapa.usa_huella_hechizo(spell)):
+		if _va_a_aliado(spell) and not (_pantalla.turno_mapa.hechizos_mapa.usa_huella_hechizo(spell)):
 			b.pressed.connect(_elegir_objetivo_aliado.bind(spell))
 		else:
 			b.pressed.connect(_elegir_hechizo.bind(spell))
@@ -204,12 +204,12 @@ func _coste_efectivo(spell: SpellData) -> float:
 # conjuro se caia por algo que no era culpa tuya: si mataban al ultimo enemigo mientras recitabas, o
 # si te tumbaban a ti, el mana se habia ido igual. Fallar SI sigue costandolo: eso si es tuyo.
 # 'aliado' = a quien va, para los que caen sobre los tuyos (null = al que lanza).
-# 'punto' = EN EL MAPA, donde cae (se apunta al elegirlo, ver turno_mapa.apuntar_hechizo). null = aun sin
+# 'punto' = EN EL MAPA, donde cae (se apunta al elegirlo, ver turno_mapa.hechizos_mapa.apuntar_hechizo). null = aun sin
 # apuntar (si el hechizo tiene huella, primero se apunta); false = no hay punto (viene de fuera sin el).
 func _elegir_hechizo(spell: SpellData, aliado: Combatant = null, punto: Variant = null) -> void:
 	# EN EL MAPA, el que tiene huella se APUNTA antes de la primera frase: el sitio queda sellado.
-	if punto == null and _pantalla.turno_mapa.usa_huella_hechizo(spell):
-		_pantalla.turno_mapa.apuntar_hechizo(spell, aliado)
+	if punto == null and _pantalla.turno_mapa.hechizos_mapa.usa_huella_hechizo(spell):
+		_pantalla.turno_mapa.hechizos_mapa.apuntar_hechizo(spell, aliado)
 		return
 	# ESPEJO: aqui solo se ELIGE. El conjuro entero (mana, frases y disparo) lo lleva el anfitrion;
 	# lo que se enruta despues, turno a turno, son las frases (ver _mostrar_test). El destinatario
@@ -274,7 +274,7 @@ func _falta_sitio() -> bool:
 	var k: Dictionary = _pantalla._casteos.get(_pantalla._player, {})
 	var spell = k.get("spell")
 	return spell is SpellData and not (k.get("punto") is Vector2) \
-		and _pantalla.turno_mapa.usa_huella_hechizo(spell) and not (spell as SpellData).forma_a_aliados
+		and _pantalla.turno_mapa.hechizos_mapa.usa_huella_hechizo(spell) and not (spell as SpellData).forma_a_aliados
 
 
 # Lo que viaja al dueño del conjuro: la ruta del hechizo a apuntar ("" = ya tiene sitio). La ruta y no un si/no: en su
@@ -286,7 +286,7 @@ func _ruta_si_falta_sitio() -> String:
 func _pedir_sitio(spell: SpellData, al_elegir: Callable) -> void:
 	_pantalla._ocultar_cajas()
 	_pantalla._set_log("🔮 Elige dónde cae %s." % spell.nombre, "a")
-	_pantalla.turno_mapa.apuntar_sitio(spell, _pantalla._player, al_elegir)
+	_pantalla.turno_mapa.hechizos_mapa.apuntar_sitio(spell, _pantalla._player, al_elegir)
 
 
 # Pinta el examen de UNA frase. Vale igual para la pantalla que lleva la pelea y para un espejo al
@@ -352,7 +352,7 @@ func recitar_frase(idx: int, opciones: Array, nombre: String, largo: int, seq: i
 	# Repeticion del anfitrion: si ya tengo el examen delante, no se re-sortea (ver turno_mio).
 	if _pantalla._state == _pantalla.State.WAITING_PLAYER and _pantalla._cast_box != null and _pantalla._cast_box.visible:
 		return
-	if _pantalla._state == _pantalla.State.WAITING_PLAYER and _pantalla.turno_mapa.esta_apuntando():
+	if _pantalla._state == _pantalla.State.WAITING_PLAYER and _pantalla.turno_mapa.apuntado.esta_apuntando():
 		return   # repeticion: ya estoy eligiendo el sitio
 	_pantalla._traza_add("ME PIDEN LA FRASE %d (#%d) de %s" % [idx + 1, seq, nombre])
 	_pantalla._state = _pantalla.State.WAITING_PLAYER
@@ -471,7 +471,7 @@ func _cancelar_casteo() -> void:
 
 
 # LO QUE SE CAMBIO AL LANZARLO (quien lleva la pelea): el punto arrastrado, RECORTADO al margen del conjuro desde donde
-# se apunto (no se fia de lo que llega: turno_mapa.punto_reapuntado), y otro de los tuyos si al que iba ha huido (solo
+# se apunto (no se fia de lo que llega: turno_mapa.hechizos_mapa.punto_reapuntado), y otro de los tuyos si al que iba ha huido (solo
 # entonces, y solo a uno que siga en la pelea). Si ha huido y nadie eligio (su dueño se cayo de la red), al primero
 # de los tuyos que quede.
 func aplicar_reapunte(punto_nuevo, aliado_nuevo: Combatant) -> void:
@@ -482,7 +482,7 @@ func aplicar_reapunte(punto_nuevo, aliado_nuevo: Combatant) -> void:
 	if not (spell is SpellData):
 		return
 	if punto_nuevo is Vector2 and k.get("punto") is Vector2:
-		k["punto"] = _pantalla.turno_mapa.punto_reapuntado(spell, _pantalla._player, k["punto"], punto_nuevo)
+		k["punto"] = _pantalla.turno_mapa.hechizos_mapa.punto_reapuntado(spell, _pantalla._player, k["punto"], punto_nuevo)
 	elif punto_nuevo is Vector2 and _falta_sitio():
 		# Entro sin sitio: es el primero que se elige. Hasta donde llega lo recorta su huella (forma_de), como siempre.
 		k["punto"] = punto_nuevo
@@ -536,7 +536,7 @@ func _disparar_en(p: Vector2) -> void:
 # que entonces te deja seleccionar a otro de los que esten dentro de la zona"). Solo quien lleva la pelea lo sabe.
 func _aliado_huyo() -> bool:
 	var spell: SpellData = _pantalla._cast_spell
-	if not _pantalla.turno_mapa.a_un_aliado(spell):
+	if not _pantalla.turno_mapa.hechizos_mapa.a_un_aliado(spell):
 		return false
 	# El guardado TAL CUAL: _cast_aliado ya devuelve al que lanza si el elegido huyo o cayo.
 	var al = (_pantalla._casteos.get(_pantalla._player, {}) as Dictionary).get("aliado")
@@ -544,10 +544,10 @@ func _aliado_huyo() -> bool:
 
 
 # EL CONJURO LISTO de quien lo suelta en ESTA pantalla: [SpellData, punto apuntado o null]. Quien lleva la pelea lo
-# tiene en _casteos; el espejo, en lo que le llega de los circulos (turno_mapa._casteos_red).
+# tiene en _casteos; el espejo, en lo que le llega de los circulos (turno_mapa.circulos_magicos._casteos_red).
 func _conjuro_listo() -> Array:
 	if _pantalla._espejo:
-		var v: Array = _pantalla.turno_mapa._casteos_red.get(_pantalla._player, [])
+		var v: Array = _pantalla.turno_mapa.circulos_magicos._casteos_red.get(_pantalla._player, [])
 		return [v[0], v[2]] if v.size() >= 3 else [null, null]
 	var k: Dictionary = _pantalla._casteos.get(_pantalla._player, {})
 	return [k.get("spell"), k.get("punto")]
@@ -556,16 +556,16 @@ func _conjuro_listo() -> Array:
 func _pintar_disparo(nombre: String, reelegir: bool = false) -> void:
 	_pantalla._ocultar_cajas()
 	# EN EL MAPA, al salir Lanzar: si iba a uno de los tuyos que huyo, a elegir a otro (y se lanza al elegirlo); si se
-	# apunta en el suelo, su huella se puede ARRASTRAR un poco antes de lanzarla (turno_mapa.empezar_recolocar).
+	# apunta en el suelo, su huella se puede ARRASTRAR un poco antes de lanzarla (turno_mapa.hechizos_mapa.empezar_recolocar).
 	var listo: Array = _conjuro_listo()
 	if reelegir and listo[0] is SpellData:
 		var se_fue = (_pantalla._casteos.get(_pantalla._player, {}) as Dictionary).get("aliado")
 		_pantalla._set_log("%s ya no está en la pelea: elige a otro de los tuyos para %s." % [
 			(se_fue as Combatant).nombre if se_fue is Combatant else "Tu aliado", nombre], "a")
-		_pantalla.turno_mapa.reelegir_aliado(listo[0], _pantalla._player)
+		_pantalla.turno_mapa.hechizos_mapa.reelegir_aliado(listo[0], _pantalla._player)
 		return
 	if listo[0] is SpellData and listo[1] is Vector2:
-		_pantalla.turno_mapa.empezar_recolocar(listo[0], _pantalla._player, listo[1])
+		_pantalla.turno_mapa.hechizos_mapa.empezar_recolocar(listo[0], _pantalla._player, listo[1])
 	for c in _pantalla._cast_box.get_children():
 		c.queue_free()
 	var b := Button.new()
@@ -578,7 +578,7 @@ func _pintar_disparo(nombre: String, reelegir: bool = false) -> void:
 	_pantalla._alto_panel(_pantalla.ALTO_BOTON_ACCION)
 	_pantalla._cast_box.visible = true
 	_pantalla._set_log("El conjuro está listo. ¡Lánzalo!%s" % (
-		"  (Puedes arrastrar su huella un poco antes.)" if _pantalla.turno_mapa.recolocando() else ""), "a")
+		"  (Puedes arrastrar su huella un poco antes.)" if _pantalla.turno_mapa.hechizos_mapa.recolocando() else ""), "a")
 	_pantalla._ocultar_log()   # el boton de disparo ocupa el sitio del historial
 
 
@@ -593,7 +593,7 @@ func lanzar_conjuro(nombre: String, seq: int = 0, reelegir: bool = false, apunta
 		_pantalla.espejo._seq_espejo = seq
 	if _pantalla._state == _pantalla.State.WAITING_PLAYER and _pantalla._cast_box != null and _pantalla._cast_box.visible:
 		return   # repeticion del anfitrion: ya tengo el boton delante
-	if _pantalla._state == _pantalla.State.WAITING_PLAYER and _pantalla.turno_mapa.esta_apuntando():
+	if _pantalla._state == _pantalla.State.WAITING_PLAYER and _pantalla.turno_mapa.apuntado.esta_apuntando():
 		return   # repeticion: ya estoy eligiendo el sitio
 	_pantalla._traza_add("ME PIDEN EL DISPARO (#%d) de %s" % [seq, nombre])
 	_pantalla._state = _pantalla.State.WAITING_PLAYER
@@ -610,8 +610,8 @@ func _disparar_hechizo(aliado_nuevo: Combatant = null) -> void:
 	if _pantalla._state != _pantalla.State.WAITING_PLAYER:
 		return
 	# LO RECOLOCADO al lanzarlo (si se arrastro su huella), antes de que se quite.
-	var recolocado = _pantalla.turno_mapa.punto_recolocado()
-	_pantalla.turno_mapa.acabar_recolocar()
+	var recolocado = _pantalla.turno_mapa.hechizos_mapa.punto_recolocado()
+	_pantalla.turno_mapa.hechizos_mapa.acabar_recolocar()
 	# ESPEJO: el objetivo viaja como indice; lo resuelve el anfitrion con el conjuro que ya tiene
 	# recitado en la ficha del doble. Y lo recolocado o el aliado nuevo, que el anfitrion recorta a lo que se puede.
 	if _pantalla._espejo:
@@ -655,7 +655,7 @@ func _disparar_hechizo(aliado_nuevo: Combatant = null) -> void:
 	var tocados: Array = _resolver_hechizo(spell, obj)
 	Game.desgaste.desgastar_por_magia(Game.estados_mapa.pj_de_combatant(_pantalla._player))   # DURABILIDAD: la varita / el baston
 	_pantalla._player.regen_energy(_pantalla.ATTACK_ENERGY_REGEN)   # lanzar es un turno basico: regenera energia (KAN-57)
-	_pantalla.turno_mapa.circulo_acaba(_pantalla._player, true)   # el circulo se cierra en un fogonazo
+	_pantalla.turno_mapa.circulos_magicos.circulo_acaba(_pantalla._player, true)   # el circulo se cierra en un fogonazo
 	_log_frases(_pantalla._player)
 	_limpiar_casteo()
 	_pantalla._update_hp()
@@ -688,12 +688,12 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 	var punto = (_pantalla._casteos.get(_lanza(), {}) as Dictionary).get("punto") if _lanzador == null else _punto_lanzador
 	# EL IMAN (SpellData.forma_iman, 30/10): si alguien esta en su zona de enganche, va a por el.
 	if punto is Vector2:
-		punto = _pantalla.turno_mapa.punto_con_iman(spell, _lanza(), punto)
-	var en_mapa: bool = punto is Vector2 and _pantalla.turno_mapa.usa_huella_hechizo(spell)
+		punto = _pantalla.turno_mapa.hechizos_mapa.punto_con_iman(spell, _lanza(), punto)
+	var en_mapa: bool = punto is Vector2 and _pantalla.turno_mapa.hechizos_mapa.usa_huella_hechizo(spell)
 	var reparto_mapa: Array = []
 	var con_efecto: bool = false
 	if en_mapa:
-		reparto_mapa = _pantalla.turno_mapa.reparto_hechizo(spell, _lanza(), punto)
+		reparto_mapa = _pantalla.turno_mapa.hechizos_mapa.reparto_hechizo(spell, _lanza(), punto)
 		# SU EFECTO EN EL MAPA (MagiaAire, por el suelo): cada golpe llega cuando el efecto alcanza a su victima.
 		if spell.suelo_mapa >= 0:
 			var f_ef = _forma_efecto(spell, punto, reparto_mapa)
@@ -701,7 +701,7 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 				f_ef.puntos = _bolas_a_los_de_dentro(spell, punto)
 			# Los de apoyo en area (Fortaleza) no pillan enemigos: cuentan los tuyos que haya dentro.
 			var hay_alguien: bool = not reparto_mapa.is_empty() or (spell.forma_a_aliados
-				and not _pantalla.turno_mapa.aliados_hechizo(spell, _lanza()).is_empty())
+				and not _pantalla.turno_mapa.hechizos_mapa.aliados_hechizo(spell, _lanza()).is_empty())
 			if not hay_alguien:
 				# Sin nadie no hay golpes que lo lleven: lo lleva un GOLPE AL AIRE (el gesto de lanzar y su efecto, el del
 				# orbe que se apaga), que viaja a los espejos como un golpe. Antes se lanzaba aqui a pelo y solo lo veia
@@ -755,10 +755,10 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 			var puntos: Array = []
 			var dentro: Array = []
 			if en_mapa and spell.forma_salpicon > 0.0:
-				dentro = _pantalla.turno_mapa.dentro_del_hechizo(spell, _lanza(), punto)
+				dentro = _pantalla.turno_mapa.hechizos_mapa.dentro_del_hechizo(spell, _lanza(), punto)
 			elif en_mapa:
 				puntos = _bolas_elegidas if not _bolas_elegidas.is_empty() \
-					else MagiaAire.puntos_andanada(_pantalla.turno_mapa.forma_hechizo(spell, _lanza(), punto))
+					else MagiaAire.puntos_andanada(_pantalla.turno_mapa.hechizos_mapa.forma_hechizo(spell, _lanza(), punto))
 				_bolas_elegidas = []
 			res_area = _resolver_dispersa(spell, foco, puntos, dentro)
 			for r in res_area:
@@ -780,7 +780,7 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 			# principal y el dano_salpicon de la ficha se perdia. Ahora le cae a los que tenga a SALPICON_MIN px de su
 			# cuerpo, y sale DEL PRINCIPAL (revienta en el y de ahi alcanza a sus vecinos).
 			if en_mapa and spell.forma == CombatFormas.Tipo.PUNTO and spell.salpica() and not reparto_mapa.is_empty():
-				for v in _pantalla.turno_mapa.vecinos_de(obj, _pantalla.turno_mapa.SALPICON_MIN):
+				for v in _pantalla.turno_mapa.hechizos_mapa.vecinos_de(obj, _pantalla.turno_mapa.SALPICON_MIN):
 					if tocados.has(v):
 						continue
 					res_area.append(_resolver_golpes_hechizo(spell, v, foco, spell.dano_salpicon, true, obj))
@@ -793,7 +793,7 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 		# llevarse todos los suyos, el resto salta a otros enemigos en vez de perderse.
 		# En un CIRCULO del mapa (la Vorágine) no: ya le cae a cada uno de los de dentro.
 		if spell.sobrantes_saltan() and not res_area.is_empty() and not (en_mapa and spell.forma == CombatFormas.Tipo.CIRCULO):
-			var fila_m = _pantalla.turno_mapa.fila_del_proyectil(spell, _lanza(), punto) if en_mapa else null
+			var fila_m = _pantalla.turno_mapa.hechizos_mapa.fila_del_proyectil(spell, _lanza(), punto) if en_mapa else null
 			for r in _saltar_sobrantes(spell, res_area[0], foco, fila_m):
 				res_reb.append(r)
 				tocados.append(r.c)
@@ -815,7 +815,7 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 				break   # no queda nadie a quien saltar: la cadena se apaga
 			var victima: Combatant = null
 			if cadena:
-				victima = _pantalla.turno_mapa.siguiente_en_cadena(desde, ya, spell.forma_cadena)
+				victima = _pantalla.turno_mapa.hechizos_mapa.siguiente_en_cadena(desde, ya, spell.forma_cadena)
 				# NADIE NUEVO A TIRO: el rebote vuelve sobre uno que ya ha recibido (12/10, playtest 11/10: "Descarga no
 				# hace los rebotes en el enemigo; los rebotes tienen que ser si o si a otros"). Su descripcion lo dice
 				# ("a veces se ensaña con el mismo"): con un solo enemigo, los rebotes le caen a el. Se elige al azar
@@ -849,19 +849,19 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 			for t2 in tocados:
 				if t2.is_alive() and not empujados.has(t2):
 					empujados.append(t2)
-					_pantalla.turno_mapa.pedir_tiron(t2, _lanza(), spell.forma_tiron)
+					_pantalla.turno_mapa.tirones.pedir_tiron(t2, _lanza(), spell.forma_tiron)
 					var dsp: String = _pantalla.desplazado(t2, spell.forma_tiron, _lanza())
 					if dsp != "":
 						_pantalla._set_log(dsp)
 		# EL POZO (Vorágine): arrastra hacia el centro a los que siguen en pie, mas cuanto mas cerca estan.
 		if en_mapa and spell.forma_atrae > 0.0:
-			var f_at = _pantalla.turno_mapa.forma_hechizo(spell, _lanza(), punto)
+			var f_at = _pantalla.turno_mapa.hechizos_mapa.forma_hechizo(spell, _lanza(), punto)
 			var atraidos: Array = []
 			for t3 in tocados:
 				if t3.is_alive() and not atraidos.has(t3):
 					atraidos.append(t3)
-					var cerca_c: float = 1.0 - _pantalla.turno_mapa.lejania_al_centro(f_at, t3)
-					_pantalla.turno_mapa.pedir_atraccion(t3, _lanza(), f_at.centro,
+					var cerca_c: float = 1.0 - _pantalla.turno_mapa.hechizos_mapa.lejania_al_centro(f_at, t3)
+					_pantalla.turno_mapa.tirones.pedir_atraccion(t3, _lanza(), f_at.centro,
 						spell.forma_atrae * lerpf(0.5, 1.0, cerca_c))
 					var dsp2: String = _pantalla.desplazado(t3, spell.forma_atrae * lerpf(0.5, 1.0, cerca_c),
 						_lanza())
@@ -884,7 +884,7 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 				and spell.tipo != SpellData.TipoEfecto.CURACION and spell.imbue_tipo == 0:
 			# EN EL MAPA, a todos los tuyos que pille el circulo (la Fortaleza).
 			var antes_al: Combatant = _pantalla._cast_aliado
-			for al_f in _pantalla.turno_mapa.aliados_hechizo(spell, _lanza()):
+			for al_f in _pantalla.turno_mapa.hechizos_mapa.aliados_hechizo(spell, _lanza()):
 				_pantalla._cast_aliado = al_f
 				_aplicar_estado_hechizo(spell)
 				_pantalla.efectos._fx_golpe(_lanza(), al_f, 0.0, false, false, int(spell.elemento),
@@ -900,7 +900,7 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 	if spell.imbue_tipo > 0 and en_mapa and spell.forma_a_aliados and spell.forma_apunte == CombatFormas.Apunte.ALREDEDOR:
 		# EN EL MAPA, A TODOS LOS TUYOS de alrededor (el Manto prismatico, 26/09): a cada uno el suyo.
 		var antes_im: Combatant = _pantalla._cast_aliado
-		for al_i in _pantalla.turno_mapa.aliados_hechizo(spell, _lanza()):
+		for al_i in _pantalla.turno_mapa.hechizos_mapa.aliados_hechizo(spell, _lanza()):
 			_pantalla._cast_aliado = al_i
 			_aplicar_imbuicion(spell)
 			_pantalla.efectos._fx_golpe(_lanza(), al_i, 0.0, false, false,
@@ -959,7 +959,7 @@ var _bolas_elegidas: Array = []
 
 func _bolas_a_los_de_dentro(spell: SpellData, punto: Vector2) -> Array:
 	_bolas_elegidas = []
-	var dentro: Array = _pantalla.turno_mapa.dentro_del_hechizo(spell, _lanza(), punto)
+	var dentro: Array = _pantalla.turno_mapa.hechizos_mapa.dentro_del_hechizo(spell, _lanza(), punto)
 	if dentro.is_empty():
 		return []
 	for i in maxi(spell.golpes(), 1):
@@ -971,7 +971,7 @@ func _bolas_a_los_de_dentro(spell: SpellData, punto: Vector2) -> Array:
 
 func _forma_efecto(spell: SpellData, punto: Vector2, reparto: Array) -> CombatFormas.Forma:
 	var tm = _pantalla.turno_mapa
-	var f = tm.forma_hechizo(spell, _lanza(), punto)
+	var f = tm.hechizos_mapa.forma_hechizo(spell, _lanza(), punto)
 	var tipo: int = spell.suelo_mapa
 	# EL RAYO DEL CIELO cae sobre los pies del primero (o en el sitio, si no hay nadie).
 	if tipo == SueloRoto.Tipo.MAGIA_RAYO:
@@ -1129,9 +1129,9 @@ func hechizo_de_entrada(spell: SpellData, idx_enemigo: int, idx_lanzador: int) -
 # nada; solo con la parte magica, la cura se quedaria en un rasguño a los pocos tiers.
 func _curar_con_hechizo(spell: SpellData) -> void:
 	var destinos: Array[Combatant] = []
-	if spell.alcance == SpellData.Alcance.TODOS and _pantalla.turno_mapa.usa_huella_hechizo(spell):
+	if spell.alcance == SpellData.Alcance.TODOS and _pantalla.turno_mapa.hechizos_mapa.usa_huella_hechizo(spell):
 		# EN EL MAPA, como fuera de combate: a los tuyos que pille su circulo alrededor del que la lanza.
-		for al in _pantalla.turno_mapa.aliados_hechizo(spell, _pantalla._player):
+		for al in _pantalla.turno_mapa.hechizos_mapa.aliados_hechizo(spell, _pantalla._player):
 			destinos.append(al)
 	elif spell.alcance == SpellData.Alcance.TODOS:
 		destinos = _pantalla._aliados_vivos()
@@ -1300,7 +1300,7 @@ func _resolver_golpes_hechizo(spell: SpellData, objetivo: Combatant, foco: float
 		_pantalla.reacciones.pasiva_magia(lanzador, objetivo)
 		# LAS DRUSAS QUE REFLEJAN (31/10, el Jabali ancestral): por delante, una parte vuelve al que lo lanzo.
 		if objetivo.reflejo_magia > 0.0 and _pantalla._enemies.has(objetivo) and lanzador != null \
-				and not _pantalla._enemies.has(lanzador) and (_pantalla.turno_mapa.de_frente(objetivo, lanzador, objetivo.reflejo_angulo)):
+				and not _pantalla._enemies.has(lanzador) and (_pantalla.turno_mapa.impactos.de_frente(objetivo, lanzador, objetivo.reflejo_angulo)):
 			reflejado += dmg * objetivo.reflejo_magia
 		# Cada golpe del hechizo lleva SU elemento: en un multi-elemento los numeros salen de
 		# colores distintos y con la forma de su elemento, que es justo lo que cuenta el hechizo.
@@ -1438,7 +1438,7 @@ func _resolver_dispersa(spell: SpellData, foco: float, puntos: Array = [], dentr
 			principal = candidatos.pick_random()
 			objetivos = [{"c": principal, "escala": spell.dano_objetivo}]
 			if elem == spell.elemento:
-				for v in _pantalla.turno_mapa.vecinos_de(principal, maxf(spell.forma_salpicon, _pantalla.turno_mapa.SALPICON_MIN)):
+				for v in _pantalla.turno_mapa.hechizos_mapa.vecinos_de(principal, maxf(spell.forma_salpicon, _pantalla.turno_mapa.SALPICON_MIN)):
 					objetivos.append({"c": v, "escala": spell.dano_salpicon})
 		else:
 			principal = vivos.pick_random()
@@ -1810,7 +1810,7 @@ func _backfire(elegida: String = "", correcta: String = "") -> void:
 		% [_pantalla._player.nombre, _pantalla._n(dmg), _pantalla._n(mana_perdido)])
 	_log_frases(_pantalla._player, "«%s» ✗ (era «%s»)" % [elegida, correcta] if elegida != "" else "")
 	_pantalla._player.regen_energy(_pantalla.ATTACK_ENERGY_REGEN)   # aun fallando, es un turno sin gasto de energia (KAN-57)
-	_pantalla.turno_mapa.circulo_acaba(_pantalla._player, false)   # el circulo se agrieta y se rompe
+	_pantalla.turno_mapa.circulos_magicos.circulo_acaba(_pantalla._player, false)   # el circulo se agrieta y se rompe
 	_limpiar_casteo()
 	_pantalla._update_hp()
 	_pantalla._fin_de_eleccion()

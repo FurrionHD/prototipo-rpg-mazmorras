@@ -60,7 +60,7 @@ func _elegir_objetivo_enemigo(atenuado: bool = false) -> Combatant:
 	# ya sabe que hacer con eso (el enemigo pierde el ataque, ver _enemy_turn).
 	var quien: Combatant = _pantalla.turno_mapa.atacante
 	if quien != null:
-		vivos = _pantalla.turno_mapa.alcanzables(quien, vivos)
+		vivos = _pantalla.turno_mapa.disparos.alcanzables(quien, vivos)
 	if vivos.is_empty():
 		return null
 	# OLOR A SANGRE (el acechador): ni aggro ni sorteo, va a por quien sangra. Provocado si hace caso a la Provocacion.

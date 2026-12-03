@@ -1345,7 +1345,7 @@ func _atb(paq: PackedByteArray, pelea: int = 0) -> void:
 
 # LAS HUELLAS DEL MAPA (combate tactico): lo que alguien esta apuntando y lo que se esta cargando, para
 # que todos lo vean en el suelo. Cosmetico y continuo como el ATB: unreliable_ordered. Lo reparte
-# quien lleva la pelea, con TODAS las vivas en un paquete (ver turno_mapa.estado_huellas).
+# quien lleva la pelea, con TODAS las vivas en un paquete (ver turno_mapa.huellas_red.estado_huellas).
 func difundir_huellas(datos: PackedFloat32Array, pe: PeleaViva = null) -> void:
 	if pe == null:
 		pe = Game.pelea

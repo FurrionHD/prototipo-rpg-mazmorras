@@ -117,8 +117,8 @@ func _correr() -> void:
 	var yo: Combatant = combat._aliados[0]
 	var arena: Node = t._arena()
 	for c in [nor, coa, vid, mad]:
-		_ver(t._de_las_chupasimas(t.cuerpo_de(c)), "%s se reconoce como chupasimas" % c.nombre)
-	_ver(not t._de_las_chupasimas(t.cuerpo_de(yo)), "y yo no")
+		_ver(t.pixel_bichos._de_las_chupasimas(t.cuerpo_de(c)), "%s se reconoce como chupasimas" % c.nombre)
+	_ver(not t.pixel_bichos._de_las_chupasimas(t.cuerpo_de(yo)), "y yo no")
 	var p0: Vector2 = t.pies_de(yo)
 	_poner(t, nor, p0 + Vector2(20, 0))
 	_poner(t, vid, p0 + Vector2(-20, 0))
@@ -128,36 +128,36 @@ func _correr() -> void:
 
 	print("3) LA VENTOSA")
 	_limpiar(arena)
-	t._chupasimas_pixel(arena, _ev(CombatFX.Estilo.SIMA_VENTOSA, &"embestida"), CombatFX.Estilo.SIMA_VENTOSA, nor, yo, 0.2, 1.0)
+	t.pixel_bichos._chupasimas_pixel(arena, _ev(CombatFX.Estilo.SIMA_VENTOSA, &"embestida"), CombatFX.Estilo.SIMA_VENTOSA, nor, yo, 0.2, 1.0)
 	_ver(_hojas(arena, "ventosa_dientes") == 1 and _hojas(arena, "gota_entra_mana") == 0, "la normal: de dientes y sin gotas")
 	_limpiar(arena)
-	t._chupasimas_pixel(arena, _ev(CombatFX.Estilo.SIMA_VENTOSA, &"sorbo"), CombatFX.Estilo.SIMA_VENTOSA, vid, yo, 0.2, 1.0)
+	t.pixel_bichos._chupasimas_pixel(arena, _ev(CombatFX.Estilo.SIMA_VENTOSA, &"sorbo"), CombatFX.Estilo.SIMA_VENTOSA, vid, yo, 0.2, 1.0)
 	_ver(_hojas(arena, "ventosa_mana") == 1 and _hojas(arena, "gota_entra_mana") == 4,
 		"la Vidriada (Sorbo): azul y cuatro gotas de mana (%d)" % _hojas(arena, "gota_entra_mana"))
 	_limpiar(arena)
-	t._chupasimas_pixel(arena, _ev(CombatFX.Estilo.SIMA_VENTOSA, &"adherirse"), CombatFX.Estilo.SIMA_VENTOSA, mad, yo, 0.2, 1.0)
+	t.pixel_bichos._chupasimas_pixel(arena, _ev(CombatFX.Estilo.SIMA_VENTOSA, &"adherirse"), CombatFX.Estilo.SIMA_VENTOSA, mad, yo, 0.2, 1.0)
 	_ver(_hojas(arena, "ventosa_dientes") == 1 and _hojas(arena, "gota_entra_mana") == 0, "la Madre al pegarse (fisico): de dientes")
 	_limpiar(arena)
-	t._chupasimas_pixel(arena, _ev(CombatFX.Estilo.SIMA_VENTOSA, &"embestida"), CombatFX.Estilo.SIMA_VENTOSA, mad, yo, 0.2, 1.0)
+	t.pixel_bichos._chupasimas_pixel(arena, _ev(CombatFX.Estilo.SIMA_VENTOSA, &"embestida"), CombatFX.Estilo.SIMA_VENTOSA, mad, yo, 0.2, 1.0)
 	_ver(_hojas(arena, "ventosa_mana") == 1 and _hojas(arena, "gota_entra_mana") == 4, "la Madre, su basico magico: azul y bebe")
 
 	print("4) LA CHUPADA")
 	_limpiar(arena)
-	t._chupasimas_pixel(arena, _ev(CombatFX.Estilo.SIMA_CHUPADA, &"drenaje"), CombatFX.Estilo.SIMA_CHUPADA, nor, yo, 0.2, 1.0)
+	t.pixel_bichos._chupasimas_pixel(arena, _ev(CombatFX.Estilo.SIMA_CHUPADA, &"drenaje"), CombatFX.Estilo.SIMA_CHUPADA, nor, yo, 0.2, 1.0)
 	_ver(_hojas(arena, "gota_entra_sangre") == 6 and _hojas(arena, "cuaja_coagulo") == 0, "la normal: seis gotas de sangre, sin costra")
 	_limpiar(arena)
-	t._chupasimas_pixel(arena, _ev(CombatFX.Estilo.SIMA_CHUPADA, &"drenaje"), CombatFX.Estilo.SIMA_CHUPADA, vid, yo, 0.2, 1.0)
+	t.pixel_bichos._chupasimas_pixel(arena, _ev(CombatFX.Estilo.SIMA_CHUPADA, &"drenaje"), CombatFX.Estilo.SIMA_CHUPADA, vid, yo, 0.2, 1.0)
 	_ver(_hojas(arena, "gota_entra_mana") == 6 and _hojas(arena, "gota_entra_sangre") == 0, "la Vidriada: de mana")
 	_limpiar(arena)
 	var cu_c: Node2D = t.cuerpo_de(coa)
 	if cu_c.has_meta(&"cuaja_hasta"):
 		cu_c.remove_meta(&"cuaja_hasta")
-	t._chupasimas_pixel(arena, _ev(CombatFX.Estilo.SIMA_CHUPADA, &"drenaje"), CombatFX.Estilo.SIMA_CHUPADA, coa, yo, 0.2, 1.0)
-	t._chupasimas_pixel(arena, _ev(CombatFX.Estilo.SIMA_CHUPADA, &"drenaje"), CombatFX.Estilo.SIMA_CHUPADA, coa, yo, 0.2, 1.0)
+	t.pixel_bichos._chupasimas_pixel(arena, _ev(CombatFX.Estilo.SIMA_CHUPADA, &"drenaje"), CombatFX.Estilo.SIMA_CHUPADA, coa, yo, 0.2, 1.0)
+	t.pixel_bichos._chupasimas_pixel(arena, _ev(CombatFX.Estilo.SIMA_CHUPADA, &"drenaje"), CombatFX.Estilo.SIMA_CHUPADA, coa, yo, 0.2, 1.0)
 	_ver(_hojas(arena, "cuaja_coagulo") == 1 and int(cu_c.get_meta(&"cuaja_hasta", 0)) > Time.get_ticks_msec(),
 		"el Coagulo: se le cuaja la costra (una vez aunque chupe a dos) y apunta cuando acaba")
 	_limpiar(arena)
-	t._chupasimas_pixel(arena, _ev(CombatFX.Estilo.SIMA_CHUPADA, &"drenaje"), CombatFX.Estilo.SIMA_CHUPADA, mad, yo, 0.2, 1.0)
+	t.pixel_bichos._chupasimas_pixel(arena, _ev(CombatFX.Estilo.SIMA_CHUPADA, &"drenaje"), CombatFX.Estilo.SIMA_CHUPADA, mad, yo, 0.2, 1.0)
 	_ver(_hojas(arena, "gota_entra_sangre") == 6 and _hojas(arena, "gota_entra_mana") == 6 and _hojas(arena, "cuaja_madre") == 1,
 		"la Madre: sangre y mana, y la costra se le cuaja")
 
@@ -169,23 +169,23 @@ func _correr() -> void:
 	cu_c.set_meta(&"cuaja_hasta", Time.get_ticks_msec() + 700)
 	coa.costra = 30.0
 	coa.vis_costra = 30.0
-	t._tick_costra()
+	t.pasivas_vista._tick_costra()
 	_ver(spr.sprite_frames != sf_con, "recien chupado, aun sin la hoja de la costra (espera a que se cuaje)")
 	await get_tree().create_timer(0.9, true).timeout
-	t._tick_costra()
+	t.pasivas_vista._tick_costra()
 	_ver(spr.sprite_frames == sf_con, "cuajada: ya con la costra puesta")
 	# el agua la hace chorrear; el fuego no
-	t._chupasimas_recibe(arena, _ev(0, &"", 1.0, Elementos.Elemento.FUEGO), coa, 0.1, 1.0)
+	t.pixel_bichos._chupasimas_recibe(arena, _ev(0, &"", 1.0, Elementos.Elemento.FUEGO), coa, 0.1, 1.0)
 	_ver(_hojas(arena, "chorrea_coagulo") == 0, "un golpe de fuego no la hace chorrear")
-	t._chupasimas_recibe(arena, _ev(0, &"", 1.0, Elementos.Elemento.AGUA), coa, 0.1, 1.0)
+	t.pixel_bichos._chupasimas_recibe(arena, _ev(0, &"", 1.0, Elementos.Elemento.AGUA), coa, 0.1, 1.0)
 	_ver(_hojas(arena, "chorrea_coagulo") == 1, "uno de agua, si")
-	t._chupasimas_recibe(arena, _ev(0, &"", 1.0, Elementos.Elemento.AGUA), vid, 0.1, 1.0)
+	t.pixel_bichos._chupasimas_recibe(arena, _ev(0, &"", 1.0, Elementos.Elemento.AGUA), vid, 0.1, 1.0)
 	_ver(_hojas(arena, "chorrea_coagulo") == 1 and _hojas(arena, "chorrea_madre") == 0, "a la Vidriada (sin costra), nada")
 	coa.costra = 0.0
 	coa.vis_costra = 0.0
-	t._tick_costra()
+	t.pasivas_vista._tick_costra()
 	_ver(_hojas(arena, "postillas_coagulo") == 1 and spr.sprite_frames != sf_con, "rota: saltan las postillas y vuelve a la de sin costra")
-	t._chupasimas_recibe(arena, _ev(0, &"", 1.0, Elementos.Elemento.AGUA), coa, 0.1, 1.0)
+	t.pixel_bichos._chupasimas_recibe(arena, _ev(0, &"", 1.0, Elementos.Elemento.AGUA), coa, 0.1, 1.0)
 	_ver(_hojas(arena, "chorrea_coagulo") == 1, "sin costra, el agua ya no chorrea")
 
 	print("6) EL RAYO DE MANA")
@@ -193,9 +193,9 @@ func _correr() -> void:
 	_poner(t, vid, p0 + Vector2(-60, 0))
 	await _esperar(3)
 	var rayos := func() -> Array: return arena.find_children("*", "RayoPixel", true, false)
-	t._chupasimas_pixel(arena, _ev(CombatFX.Estilo.ABERRACION_RAYO, &"rayo", AbilityData.peso_rayo(1.9, 12.5)),
+	t.pixel_bichos._chupasimas_pixel(arena, _ev(CombatFX.Estilo.ABERRACION_RAYO, &"rayo", AbilityData.peso_rayo(1.9, 12.5)),
 		CombatFX.Estilo.ABERRACION_RAYO, vid, yo, 0.3, 1.0)
-	t._chupasimas_pixel(arena, _ev(CombatFX.Estilo.ABERRACION_RAYO, &"rayo", AbilityData.peso_rayo(1.9, 12.5)),
+	t.pixel_bichos._chupasimas_pixel(arena, _ev(CombatFX.Estilo.ABERRACION_RAYO, &"rayo", AbilityData.peso_rayo(1.9, 12.5)),
 		CombatFX.Estilo.ABERRACION_RAYO, vid, combat._aliados[1] if combat._aliados.size() > 1 else yo, 0.3, 1.0)
 	var r1: Array = rayos.call()
 	_ver(r1.size() == 1, "un solo haz aunque pille a dos (%d)" % r1.size())
@@ -203,7 +203,7 @@ func _correr() -> void:
 	_ver(_hojas(arena, "rayo_boca_0") == 1 and _hojas(arena, "chispa_mana") == 0, "con poca carga: poco mana en la boca y sin chispas")
 	await _esperar(2)
 	_limpiar(arena)
-	t._chupasimas_pixel(arena, _ev(CombatFX.Estilo.ABERRACION_RAYO, &"rayo", AbilityData.peso_rayo(12.5, 12.5)),
+	t.pixel_bichos._chupasimas_pixel(arena, _ev(CombatFX.Estilo.ABERRACION_RAYO, &"rayo", AbilityData.peso_rayo(12.5, 12.5)),
 		CombatFX.Estilo.ABERRACION_RAYO, vid, yo, 0.3, 1.0)
 	var r2: Array = rayos.call()
 	var gordo: float = float(r2[0].get("_grueso")) if r2.size() > 0 else 0.0
@@ -273,32 +273,32 @@ func _foto_efectos(t, nor: Combatant, coa: Combatant, vid: Combatant, mad: Comba
 	var C := CombatFX.Estilo.SIMA_CHUPADA
 	var R := CombatFX.Estilo.ABERRACION_RAYO
 	var escenas: Array = [
-		["normal: ventosa", func(): t._chupasimas_pixel(arena, ev.call(V, &"embestida"), V, nor, yo, 0.1, 1.0)],
-		["normal: Drenaje", func(): t._chupasimas_pixel(arena, ev.call(C, &"drenaje"), C, nor, yo, 0.1, 1.0)],
+		["normal: ventosa", func(): t.pixel_bichos._chupasimas_pixel(arena, ev.call(V, &"embestida"), V, nor, yo, 0.1, 1.0)],
+		["normal: Drenaje", func(): t.pixel_bichos._chupasimas_pixel(arena, ev.call(C, &"drenaje"), C, nor, yo, 0.1, 1.0)],
 		["Coagulo: Drenaje y se cuaja", func():
 			_poner(t, coa, c0 + Vector2(-26, 4))
 			coa.costra = 0.0
 			coa.vis_costra = 0.0
-			t._tick_costra()
-			t._chupasimas_pixel(arena, ev.call(C, &"drenaje"), C, coa, yo, 0.1, 1.0)
+			t.pasivas_vista._tick_costra()
+			t.pixel_bichos._chupasimas_pixel(arena, ev.call(C, &"drenaje"), C, coa, yo, 0.1, 1.0)
 			coa.costra = 30.0
 			coa.vis_costra = 30.0],
-		["Coagulo: le pega agua", func(): t._chupasimas_recibe(arena, _ev(0, &"", 1.0, Elementos.Elemento.AGUA), coa, 0.05, 1.0)],
+		["Coagulo: le pega agua", func(): t.pixel_bichos._chupasimas_recibe(arena, _ev(0, &"", 1.0, Elementos.Elemento.AGUA), coa, 0.05, 1.0)],
 		["Coagulo: le rompen la costra", func():
 			coa.costra = 0.0
 			coa.vis_costra = 0.0],
 		["Vidriada: Sorbo", func():
 			_poner(t, coa, c0 + Vector2(-60, -10))
-			t._chupasimas_pixel(arena, ev.call(V, &"sorbo"), V, vid, yo, 0.1, 1.0)],
-		["Vidriada: Drenaje de mana", func(): t._chupasimas_pixel(arena, ev.call(C, &"drenaje"), C, vid, yo, 0.1, 1.0)],
+			t.pixel_bichos._chupasimas_pixel(arena, ev.call(V, &"sorbo"), V, vid, yo, 0.1, 1.0)],
+		["Vidriada: Drenaje de mana", func(): t.pixel_bichos._chupasimas_pixel(arena, ev.call(C, &"drenaje"), C, vid, yo, 0.1, 1.0)],
 		["Vidriada: Rayo con poca carga", func():
 			_poner(t, vid, c0 + Vector2(-50, 4))
-			t._chupasimas_pixel(arena, ev.call(R, &"rayo", AbilityData.peso_rayo(2.0, 12.5)), R, vid, yo, 0.15, 1.0)],
-		["Vidriada: Rayo LLENO", func(): t._chupasimas_pixel(arena, ev.call(R, &"rayo", AbilityData.peso_rayo(12.5, 12.5)), R, vid, yo, 0.15, 1.0)],
+			t.pixel_bichos._chupasimas_pixel(arena, ev.call(R, &"rayo", AbilityData.peso_rayo(2.0, 12.5)), R, vid, yo, 0.15, 1.0)],
+		["Vidriada: Rayo LLENO", func(): t.pixel_bichos._chupasimas_pixel(arena, ev.call(R, &"rayo", AbilityData.peso_rayo(12.5, 12.5)), R, vid, yo, 0.15, 1.0)],
 		["Madre: Drenaje (sangre y mana)", func():
 			_poner(t, vid, c0 + Vector2(-26, 4))
 			_poner(t, mad, c0 + Vector2(30, -6))
-			t._chupasimas_pixel(arena, ev.call(C, &"drenaje"), C, mad, yo, 0.1, 1.0)
+			t.pixel_bichos._chupasimas_pixel(arena, ev.call(C, &"drenaje"), C, mad, yo, 0.1, 1.0)
 			mad.costra = 30.0
 			mad.vis_costra = 30.0],
 		["Madre: le rompen la costra", func():

@@ -104,7 +104,7 @@ func _correr() -> void:
 			_colocar(t, al, [pe + Vector2(t.radio_pisa(e) + 14, 0), pe + Vector2(-220, 40)])
 			await _esperar(2)
 			var esp: AbilityData = load("res://resources/abilities/miconido_esporas.tres")
-			var rep: Array = t._reparto_en(esp, e, t.forma_de(esp, e, pe))
+			var rep: Array = t.formas_golpe._reparto_en(esp, e, t.formas_golpe.forma_de(esp, e, pe))
 			_ver(rep.size() == 1 and rep[0]["c"] == al[0], "la Bocanada pilla al de al lado y no al de lejos")
 			combat.enemigos._enemy_use_ability(e, esp, al[0])
 			combat._fx.arrancar_cola()
@@ -113,7 +113,7 @@ func _correr() -> void:
 			var nubes: Array = t._charcos.values().filter(func(ch): return ch["dueno"] == e)
 			_ver(nubes.size() == 1 and roundi(nubes[0]["f"].apertura) == 2, "la nube se queda (estilo 2)")
 			for _k in 2:
-				t.charcos_turno_enemigo(e)
+				t.charcos.charcos_turno_enemigo(e)
 			_ver(not t._charcos.has(e), "la nube se va a los 2 turnos del miconido")
 			await _probar_pasiva(combat, t, e, al, StatusEffects.Id.VENENO, "el miconido envenena")
 		if clave == "chupasimas":
@@ -132,17 +132,17 @@ func _probar_pegada(combat, t, e, al: Array) -> void:
 	var presa = al[0]
 	_colocar(t, al, [pe + Vector2(50, 0), pe + Vector2(-240, 60)])
 	await _esperar(2)
-	var plan: Dictionary = t.mejor_apunte(e, adh, presa)
+	var plan: Dictionary = t.ataque_enemigo.mejor_apunte(e, adh, presa)
 	_ver(int(plan["n"]) >= 1, "el Adherirse llega de un salto (pilla a %d)" % int(plan["n"]))
 	# Puede fallar (esquiva): se repite hasta que entre.
 	for _k in 30:
 		combat.enemigos._enemy_use_ability(e, adh, presa)
 		combat._fx.arrancar_cola()
 		await _segundos(0.6)
-		if t.pegada_de(e) != null:
+		if t.agarres.pegada_de(e) != null:
 			break
-	_ver(t.pegada_de(e) == presa, "el Adherirse entra y se queda pegada a su presa")
-	if t.pegada_de(e) == null:
+	_ver(t.agarres.pegada_de(e) == presa, "el Adherirse entra y se queda pegada a su presa")
+	if t.agarres.pegada_de(e) == null:
 		return
 	_ver(presa.pegado() and e.pegado(), "los dos llevan la Sanguijuela")
 	_ver(t.radio_de(e) == 0.0 and t.radio_de(presa) > 0.0, "la sanguijuela no anda y la presa si")
@@ -151,14 +151,14 @@ func _probar_pegada(combat, t, e, al: Array) -> void:
 	# mitad del paseo de otro.
 	await _esperar_a(func() -> bool: return t._fase == t.Fase.MOVIENDO, 20.0)
 	await _segundos(0.8)
-	_ver(t.pies_de(presa).distance_to(t.pos_de(e) + t._pegadas[e]["bajo"]) < 4.0, "va a los pies de su presa")
+	_ver(t.pies_de(presa).distance_to(t.pos_de(e) + t.agarres._pegadas[e]["bajo"]) < 4.0, "va a los pies de su presa")
 	# La presa anda: la lleva encima.
 	var lejos: Vector2 = t.pies_de(presa) + Vector2(-60, 30)
 	t._colocar(presa, t.cuerpo_de(presa), lejos - Vector2(0.0, PoseJugador.PIES_BAJO_NODO))
 	await _esperar(3)
-	_ver((t.pos_de(e) + t._pegadas[e]["bajo"]).distance_to(lejos) < 4.0, "la presa anda y se la lleva encima")
+	_ver((t.pos_de(e) + t.agarres._pegadas[e]["bajo"]).distance_to(lejos) < 4.0, "la presa anda y se la lleva encima")
 	var sp = t.cuerpo_de(e).get("_sprite")
-	_ver(t._vis_pegadas.has(t.cuerpo_de(e)) and sp is Node2D and (sp as Node2D).position.y < t._vis_pegadas[t.cuerpo_de(e)]["base"].y,
+	_ver(t.agarres._vis_pegadas.has(t.cuerpo_de(e)) and sp is Node2D and (sp as Node2D).position.y < t.agarres._vis_pegadas[t.cuerpo_de(e)]["base"].y,
 		"su dibujo va subido a la altura del pecho")
 	# (Con un horneado de antes del 30/09 no la tiene, y se queda como estaba: no es un fallo.)
 	var tiene: bool = sp is AnimatedSprite2D and (sp as AnimatedSprite2D).sprite_frames.has_animation(&"adherido_0")
@@ -170,51 +170,51 @@ func _probar_pegada(combat, t, e, al: Array) -> void:
 	var hp0: float = presa.current_hp
 	var hp_e0: float = e.current_hp
 	e.current_hp = e.max_hp * 0.8
-	t._pegadas[e]["hp"] = e.current_hp
+	t.agarres._pegadas[e]["hp"] = e.current_hp
 	hp_e0 = e.current_hp
 	combat.enemigos._enemy_turn(e)
 	# (20/11) LOS TURNOS QUE LE QUEDAN, YA: se gastan en el momento (gastar_turno_pegada). Mirarlo tras la espera era una
 	# carrera: la pelea sigue corriendo y si en esos 1,5 s le tocaba su turno de verdad, gastaba otro (desde que el turno de
 	# un bicho dura lo que su animacion, 1 de cada pocas).
-	var quedan: int = int(t._pegadas[e]["turnos"]) if t._pegadas.has(e) else -1
+	var quedan: int = int(t.agarres._pegadas[e]["turnos"]) if t.agarres._pegadas.has(e) else -1
 	combat._fx.arrancar_cola()
 	await _segundos(1.5)
 	_ver(presa.current_hp < hp0, "en su turno le chupa (%.1f)" % (hp0 - presa.current_hp))
 	_ver(e.current_hp > hp_e0, "y se cura con lo que chupa")
-	_ver(t.pegada_de(e) == presa and quedan == t.PEGADA_TURNOS - 1, "le queda un turno menos (%d)" % quedan)
+	_ver(t.agarres.pegada_de(e) == presa and quedan == t.agarres.PEGADA_TURNOS - 1, "le queda un turno menos (%d)" % quedan)
 	# Se despega a los 3 turnos suyos.
-	t.gastar_turno_pegada(e)
-	t.gastar_turno_pegada(e)
-	_ver(t.pegada_de(e) == null and not presa.pegado() and not e.pegado(), "a los 3 turnos se despega")
+	t.agarres.gastar_turno_pegada(e)
+	t.agarres.gastar_turno_pegada(e)
+	_ver(t.agarres.pegada_de(e) == null and not presa.pegado() and not e.pegado(), "a los 3 turnos se despega")
 	await _segundos(0.8)
 	_ver(t.pos_de(e).distance_to(t.pos_de(presa)) > 10.0, "y cae a su lado (%.0f px)" % t.pos_de(e).distance_to(t.pos_de(presa)))
 	await _esperar(3)
 	var sp2 = t.cuerpo_de(e).get("_sprite")
-	_ver(not t._vis_pegadas.has(t.cuerpo_de(e)), "su dibujo vuelve al suelo")
+	_ver(not t.agarres._vis_pegadas.has(t.cuerpo_de(e)), "su dibujo vuelve al suelo")
 	# A golpes: el 25% de su vida.
 	e.current_hp = e.max_hp
-	_ver(t.empezar_pegada(e, presa), "se vuelve a pegar")
+	_ver(t.agarres.empezar_pegada(e, presa), "se vuelve a pegar")
 	e.current_hp -= e.max_hp * 0.24
 	await _esperar(3)
-	_ver(t.pegada_de(e) == presa, "con el 24% de su vida no se despega")
+	_ver(t.agarres.pegada_de(e) == presa, "con el 24% de su vida no se despega")
 	e.current_hp -= e.max_hp * 0.02
 	await _esperar(3)
-	_ver(t.pegada_de(e) == null, "con el 25% se la arrancan")
+	_ver(t.agarres.pegada_de(e) == null, "con el 25% se la arrancan")
 	# Aturdida.
 	e.current_hp = e.max_hp
 	await _segundos(0.6)
-	t.empezar_pegada(e, presa)
+	t.agarres.empezar_pegada(e, presa)
 	e.apply_status(StatusEffects.Id.ATURDIDO, 1)
 	await _esperar(3)
-	_ver(t.pegada_de(e) == null, "aturdida se despega")
+	_ver(t.agarres.pegada_de(e) == null, "aturdida se despega")
 	e.quitar_estado(StatusEffects.Id.ATURDIDO)
 	# Una por presa, y no sale de la pelea.
 	await _segundos(0.6)
-	t.empezar_pegada(e, presa)
+	t.agarres.empezar_pegada(e, presa)
 	var salen: Array = StatusEffects.estados_que_salen(presa.statuses)
 	_ver(salen.filter(func(d): return int(d.get("id", -1)) == StatusEffects.Id.PEGADO).is_empty(),
 		"la Sanguijuela no sale de la pelea")
-	t.soltar_pegada(e, "")
+	t.agarres.soltar_pegada(e, "")
 
 
 func _probar_chillon(combat, t, e, al: Array) -> void:
@@ -224,7 +224,7 @@ func _probar_chillon(combat, t, e, al: Array) -> void:
 	var pe: Vector2 = t.pies_de(e)
 	_colocar(t, al, [pe + Vector2(t.radio_pisa(e) + 30, 0), pe + Vector2(-t.radio_pisa(e) - 30, 0)])
 	await _esperar(2)
-	var rep: Array = t._reparto_en(chi, e, t.forma_de(chi, e, t.pies_de(al[0])))
+	var rep: Array = t.formas_golpe._reparto_en(chi, e, t.formas_golpe.forma_de(chi, e, t.pies_de(al[0])))
 	_ver(rep.size() == 1 and rep[0]["c"] == al[0], "el Chillido pilla al de delante y no al de detras")
 	# El Picado: baja sobre uno de lejos, muerde y vuelve.
 	# (07/10) CON LA BARRA QUIETA: la pelea seguia corriendo de fondo y a ratos le llegaba al chillon su propio turno en
@@ -232,8 +232,8 @@ func _probar_chillon(combat, t, e, al: Array) -> void:
 	combat.set_process(false)
 	# (y sin lo que el chillon hubiera empezado por su cuenta antes de pararla: con una carga o una habilidad esperando
 	# media barra, el Picado salia con SU huella guardada, que apuntaba a otro sitio)
-	t._cargas.erase(e)
-	t._presas_carga.erase(e)
+	t.caidos._cargas.erase(e)
+	t.charcos._presas_carga.erase(e)
 	e.charging = null
 	e.retrasando = false
 	e.ability_cooldowns.clear()
@@ -290,7 +290,7 @@ func _probar_polilla(combat, t, e, al: Array) -> void:
 	var r0: float = t.radio_pisa(e)
 	_colocar(t, al, [pe + Vector2(r0 + 10, 0), pe + Vector2(r0 + 50, 0)])
 	await _esperar(2)
-	var rep: Array = t._reparto_en(ale, e, t.forma_de(ale, e, t.pies_de(al[1])))
+	var rep: Array = t.formas_golpe._reparto_en(ale, e, t.formas_golpe.forma_de(ale, e, t.pies_de(al[1])))
 	print("  aleteo: %s" % _txt(rep))
 	var esc_cerca: float = -1.0
 	var esc_lejos: float = -1.0
@@ -302,7 +302,7 @@ func _probar_polilla(combat, t, e, al: Array) -> void:
 	var nube: AbilityData = load("res://resources/abilities/polilla_nube.tres")
 	_colocar(t, al, [pe + Vector2(r0 + 20, 0), pe + Vector2(-r0 - 30, 10)])
 	await _esperar(2)
-	var rep_n: Array = t._reparto_en(nube, e, t.forma_de(nube, e, pe))
+	var rep_n: Array = t.formas_golpe._reparto_en(nube, e, t.formas_golpe.forma_de(nube, e, pe))
 	_ver(rep_n.size() == 2, "la Nube pilla a todos los de alrededor (%d)" % rep_n.size())
 	await _probar_pasiva(combat, t, e, al, StatusEffects.Id.CEGUERA, "la polilla ciega")
 

@@ -51,7 +51,7 @@ func _montar(hab: String, ids: Array) -> AbilityData:
 
 func _turno() -> Combatant:
 	await _esperar_a(func() -> bool: return combat._fx == null or not combat._fx.ocupado(), 10.0)
-	await _esperar_a(func() -> bool: return t._deslices.is_empty(), 5.0)
+	await _esperar_a(func() -> bool: return t.crias._deslices.is_empty(), 5.0)
 	if not await _esperar_a(func() -> bool: return t._fase == t.Fase.MOVIENDO, 30.0):
 		print("MAL: no llego un turno de los tuyos")
 		return null
@@ -80,7 +80,7 @@ func _colocar(yo: Combatant, seps: Array) -> void:
 
 func _lanzar(ab: AbilityData, punto: Vector2) -> void:
 	combat._state = combat.State.WAITING_PLAYER
-	t.anotar_apunte([punto.x, punto.y])
+	t.ataque_enemigo.anotar_apunte([punto.x, punto.y])
 	combat.habilidades._usar_habilidad(ab, true)
 
 
@@ -258,8 +258,8 @@ func _doble() -> void:
 	rc_ab.golpes_si_uno = 0
 	rc_ab.forma_apertura = 20.0   # (que el cono solo pille al de delante)
 	var hp2: float = es[2].current_hp
-	t.anotar_apunte([t.pies_de(es[1]).x, t.pies_de(es[1]).y])
-	print("    pilla a %d" % t.reparto_habilidad(rc_ab, yo).size())
+	t.ataque_enemigo.anotar_apunte([t.pies_de(es[1]).x, t.pies_de(es[1]).y])
+	print("    pilla a %d" % t.formas_golpe.reparto_habilidad(rc_ab, yo).size())
 	_lanzar(rc_ab, t.pies_de(es[1]))
 	_ver(not es[1].is_alive() and es[2].current_hp < hp2, "Remate en cruz: tumba al primero y le da al mas cercano")
 

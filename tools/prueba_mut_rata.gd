@@ -205,13 +205,13 @@ func _pelea() -> void:
 			break
 		await get_tree().process_frame
 	_ver(ondas > 0 and pasado >= 9.9, "y de vez en cuando el aire ondula donde esta (la primera a los %.1f s)" % pasado)
-	_ver(float(tm._en_sombras.get(cu, 0.0)) >= 14.9, "y la siguiente, a 15 s o mas (%.1f s)" % float(tm._en_sombras.get(cu, 0.0)))
+	_ver(float(tm.escondidos._en_sombras.get(cu, 0.0)) >= 14.9, "y la siguiente, a 15 s o mas (%.1f s)" % float(tm.escondidos._en_sombras.get(cu, 0.0)))
 	_ver(not cu.visible, "(la niebla no la vuelve a encender)")
 	# Sus huellas no se pintan: una carga suya, guardada pero oculta.
-	tm.guardar_carga_enemigo(som, _ab_mapa("rata_frenesi_sombra"), yo)
+	tm.ataque_enemigo.guardar_carga_enemigo(som, _ab_mapa("rata_frenesi_sombra"), yo)
 	tm.tick(0.016)
 	_ver(tm._arena().huellas.has(som) and tm._arena().huellas_ocultas.has(som), "su huella de carga esta, pero no se pinta")
-	tm.olvidar_carga(som)
+	tm.ataque_enemigo.olvidar_carga(som)
 
 	print("7) EL MORDISCO SOMBRIO DESDE LAS SOMBRAS")
 	var dentro: int = 0
@@ -257,12 +257,12 @@ func _pelea() -> void:
 	var hp1: float = yo.current_hp
 	seed(77)
 	en._enemy_use_ability(som, _segura("rata_mordisco_traicion"), yo)
-	_ver(tm.por_la_espalda(som, yo), "cae detras de su presa")
+	_ver(tm.ataque_enemigo.por_la_espalda(som, yo), "cae detras de su presa")
 	var destino: Vector2 = tm.pos_de(som)
-	for d in tm._deslices:
+	for d in tm.crias._deslices:
 		if d["c"] == som:
 			destino = d["hasta"]
-	var lado: float = (destino + tm._bajo_de(som) - ps).x
+	var lado: float = (destino + tm.deslices._bajo_de(som) - ps).x
 	_ver(lado < 0.0, "del otro lado de donde venia (x %+.0f)" % lado)
 	_ver(yo.current_hp < hp1, "y muerde (%.1f -> %.1f)" % [hp1, yo.current_hp])
 	await _esperar(40)
@@ -275,23 +275,23 @@ func _pelea() -> void:
 	var res := {"evaded": true}
 	combat._aplicar_pasivas(res, yo, som)
 	var hay: bool = false
-	for d in tm._deslices:
+	for d in tm.crias._deslices:
 		if d["c"] == som and int(d["modo"]) == tm.Desliz.EMPUJON:
 			hay = true
 			_ver(absf((d["hasta"] as Vector2).distance_to(antes) - 40.0) < 3.0, "salta 40 px (%.1f)"
 				% (d["hasta"] as Vector2).distance_to(antes))
 			_ver(((d["hasta"] as Vector2) - antes).x > 0.0, "lejos de quien le pegaba")
 	_ver(hay, "al esquivar un golpe cuerpo a cuerpo, se aparta")
-	var n_antes: int = tm._deslices.size()
+	var n_antes: int = tm.crias._deslices.size()
 	var su_salto: float = cua.salto_esquiva
 	cua.salto_esquiva = 0.0
 	combat._aplicar_pasivas({"evaded": true}, yo, cua)
 	cua.salto_esquiva = su_salto
-	_ver(tm._deslices.size() == n_antes, "(los que no lo tienen no saltan)")
+	_ver(tm.crias._deslices.size() == n_antes, "(los que no lo tienen no saltan)")
 	yo.a_distancia = true
 	combat._aplicar_pasivas({"evaded": true}, yo, som)
 	yo.a_distancia = false
-	_ver(tm._deslices.size() == n_antes, "(de una flecha no se aparta: solo cuerpo a cuerpo)")
+	_ver(tm.crias._deslices.size() == n_antes, "(de una flecha no se aparta: solo cuerpo a cuerpo)")
 
 
 # Una habilidad suya con los efectos SEGUROS (para mirar que entran).

@@ -135,11 +135,11 @@ func _correr() -> void:
 		await _salir()
 		return
 	var t = p2.turno_mapa
-	var apunta: bool = await _hasta_pasando(p2, func() -> bool: return t.esta_apuntando(), 40.0)
+	var apunta: bool = await _hasta_pasando(p2, func() -> bool: return t.apuntado.esta_apuntando(), 40.0)
 	_ver(apunta, "en su turno le pide el sitio")
 	if apunta:
 		var v2: float = _vida_enemigos(p2)
-		t.confirmar_sitio(t.bulto_de(p2._enemies[0]).get_center())
+		t.hechizos_mapa.confirmar_sitio(t.bulto_de(p2._enemies[0]).get_center())
 		var bajo2: bool = await j._hasta(func() -> bool: return _vida_enemigos(p2) < v2 or not Net.peleas.espejando(), 15.0)
 		_ver(bajo2, "al elegirlo sale y le da")
 	await _salir()

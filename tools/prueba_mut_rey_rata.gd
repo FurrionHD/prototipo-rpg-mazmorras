@@ -170,15 +170,15 @@ func _pelea() -> void:
 			and is_equal_approx(n.mov_mult, 0.75) and is_equal_approx(n.velocidad_mult, 0.75)
 	_ver(ok_acz, "acorazadas: rata acorazada, x1,5 de vida, un 25 % mas lentas (barra y mapa)")
 	var de_grieta: int = 0
-	for d in tm._deslices:
+	for d in tm.crias._deslices:
 		if nuevas.has(d["c"]) and bool(d.get("cria", false)) and int(d["golpes"]) == 2:
 			de_grieta += 1
 	_ver(de_grieta == nuevas.size(), "cada una espera en la grieta para saltar (%d)" % de_grieta)
 	await _esperar(4)
 	if not nuevas.is_empty():
-		tm._salir_de_grieta(nuevas[0], 9)
+		tm.crias._salir_de_grieta(nuevas[0], 9)
 		if nuevas.size() > 1:
-			tm._salir_de_grieta(nuevas[1], 9)
+			tm.crias._salir_de_grieta(nuevas[1], 9)
 	var grietas: int = 0
 	for n in tm._arena().get_children():
 		if n.has_meta("grieta"):
@@ -269,10 +269,10 @@ func _pelea() -> void:
 	rey.espalda_prob = 1.0
 	_ver(tm._recular(rey), "con poca vida, se esconde")
 	var hasta: Vector2 = tm.pos_de(rey)
-	for d in tm._deslices:
+	for d in tm.crias._deslices:
 		if d["c"] == rey and int(d["modo"]) == tm.Desliz.YA:
 			hasta = d["hasta"]
-	var pies_hasta: Vector2 = hasta + tm._bajo_de(rey)
+	var pies_hasta: Vector2 = hasta + tm.deslices._bajo_de(rey)
 	_ver(pies_hasta.distance_to(ps) > tm.pies_de(rata).distance_to(ps), "recula detras de la rata (mas lejos de ti)")
 	combat._gauge[rata] = 0.0
 	_ver(en._a_mi_espalda(rey) and is_equal_approx(combat._gauge[rata], combat.UMBRAL), "y le cede el turno: la rata actua ya")
@@ -299,16 +299,16 @@ func _pelea() -> void:
 	_ver(is_equal_approx(combat._mult_pasivas(yo, rey), 1.0), "por el costado, entero (su cono es de 120 grados)")
 	cu_rey.set("_facing", Vector2.LEFT)
 	var n_ch: int = 0
-	tm._chispas_si_para({"bv": combat._bloque_de(rey), "ba": combat._bloque_de(yo), "dmg": 5.0,
+	tm.pasivas_vista._chispas_si_para({"bv": combat._bloque_de(rey), "ba": combat._bloque_de(yo), "dmg": 5.0,
 		"elem": Elementos.Elemento.NINGUNO})
 	for n in tm._arena().get_children():
 		if n.get_meta("golpe_rey", -1) == ReyRataAire.Modo.CHISPAS:
 			n_ch += 1
 	_ver(n_ch == 1, "y saltan chispas de la tapa")
 	var ev_n := {"bv": combat._bloque_de(rey), "ba": combat._bloque_de(yo), "dmg": 5.0, "elem": Elementos.Elemento.NINGUNO}
-	_ver(tm.color_numero(ev_n) == tm.GRIS_BLINDADO, "y su numero sale en gris")
+	_ver(tm.pasivas_vista.color_numero(ev_n) == tm.pasivas_vista.GRIS_BLINDADO, "y su numero sale en gris")
 	cu_rey.set("_facing", Vector2.RIGHT)
-	_ver(tm.color_numero(ev_n).a == 0.0, "(por la espalda, del color de siempre)")
+	_ver(tm.pasivas_vista.color_numero(ev_n).a == 0.0, "(por la espalda, del color de siempre)")
 	cu_rey.set("_facing", Vector2.LEFT)
 
 	print("11) EL TAPAZO")

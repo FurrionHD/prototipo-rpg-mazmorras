@@ -113,20 +113,20 @@ func _correr() -> void:
 	# EL MARGEN, con el modo de arrastrar (lo que hace el raton).
 	var base := centro + Vector2(0, 120)
 	for sp in [desc, rayo]:
-		t.empezar_recolocar(sp, quien, base)
-		t.arrastrar_recolocar(base + Vector2(100, 0))
-		var d: float = (t.punto_recolocado() as Vector2).distance_to(base)
+		t.hechizos_mapa.empezar_recolocar(sp, quien, base)
+		t.hechizos_mapa.arrastrar_recolocar(base + Vector2(100, 0))
+		var d: float = (t.hechizos_mapa.punto_recolocado() as Vector2).distance_to(base)
 		_ver(absf(d - 30.0 * sp.longitud()) < 0.5, "%s (%d frase/s) arrastrada 100 px: se queda a %.1f px (tope %d)" % [
 			sp.nombre, sp.longitud(), d, 30 * sp.longitud()])
-		t.acabar_recolocar()
+		t.hechizos_mapa.acabar_recolocar()
 	var pies: Vector2 = t.pies_de(quien)
 	var base_l: Vector2 = pies + Vector2(150, 0)
-	t.empezar_recolocar(ven, quien, base_l)
-	t.arrastrar_recolocar(pies + Vector2(0, 150))
-	var giro: float = rad_to_deg(absf((base_l - pies).angle_to((t.punto_recolocado() as Vector2) - pies)))
+	t.hechizos_mapa.empezar_recolocar(ven, quien, base_l)
+	t.hechizos_mapa.arrastrar_recolocar(pies + Vector2(0, 150))
+	var giro: float = rad_to_deg(absf((base_l - pies).angle_to((t.hechizos_mapa.punto_recolocado() as Vector2) - pies)))
 	_ver(absf(giro - 15.0 * ven.longitud()) < 0.5, "%s (%d frases) girado 90 grados: se queda en %.1f (tope %d)" % [
 		ven.nombre, ven.longitud(), giro, 15 * ven.longitud()])
-	t.acabar_recolocar()
+	t.hechizos_mapa.acabar_recolocar()
 
 	# LO QUE LLEGA DEL ESPEJO pasa por el mismo recorte.
 	combat._player = quien
@@ -145,12 +145,12 @@ func _correr() -> void:
 	combat._player = quien
 	combat._state = combat.State.WAITING_PLAYER
 	combat._casteos[quien] = {"spell": desc, "idx": 1, "punto": fuera}
-	t.empezar_recolocar(desc, quien, fuera)
-	t.arrastrar_recolocar(fuera + Vector2(0, -30))
+	t.hechizos_mapa.empezar_recolocar(desc, quien, fuera)
+	t.hechizos_mapa.arrastrar_recolocar(fuera + Vector2(0, -30))
 	var g0: int = _golpes_a(combat, quien, a)
 	combat.magia._disparar_hechizo()
 	_ver(_golpes_a(combat, quien, a) > g0, "arrastrada 30 px hacia el y lanzada, le da")
-	_ver(not t.recolocando(), "al lanzarla se deja de recolocar")
+	_ver(not t.hechizos_mapa.recolocando(), "al lanzarla se deja de recolocar")
 	combat._casteos.erase(quien)
 
 	# A UN ALIADO QUE HUYE: el Filo iba a 'b', 'b' huye; al lanzarlo se pide a otro y le cae al elegido.
@@ -164,12 +164,12 @@ func _correr() -> void:
 	combat._huidos[b] = true
 	_ver(combat.magia._aliado_huyo(), "el Filo iba a %s, que ha huido: lo sabe" % b.nombre)
 	combat.magia._pintar_disparo(filo.nombre, true)
-	_ver(t.esta_apuntando(), "al lanzarlo pide elegir a otro (apuntando)")
+	_ver(t.apuntado.esta_apuntando(), "al lanzarlo pide elegir a otro (apuntando)")
 	# El raton cerca (no encima) de 'otro': el circulo le engancha.
 	var ro: Rect2 = t.bulto_de(otro)
 	t.apunte = ro.get_center() - Vector2(ro.size.x * 0.5 + 20.0, 0.0)   # por su lado libre (a su derecha esta Daniel)
 	t._hay_apunte = true
-	var bajo: Array = t.aliados_de_huella(t._apuntando, quien)
+	var bajo: Array = t.formas_golpe.aliados_de_huella(t._apuntando, quien)
 	_ver(not bajo.is_empty() and bajo[0] == otro, "el circulo a 20 px de %s le engancha (pilla %s; huella %s r%.0f)" % [otro.nombre, str(bajo.map(func(x): return x.nombre)), t._apuntando.forma, t._apuntando.forma_radio])
 	var antes_imb: String = otro.imbue_etiqueta()
 	combat.magia._disparar_hechizo(otro)
@@ -177,7 +177,7 @@ func _correr() -> void:
 		"el Filo le cae a %s (%s)" % [otro.nombre, otro.imbue_etiqueta()])
 	_ver(b.imbue_etiqueta() == "", "y no al que huyo")
 	combat._huidos.erase(b)
-	t._reeligiendo = null
-	t._dejar_de_apuntar()
+	t.apuntado._reeligiendo = null
+	t.apuntado._dejar_de_apuntar()
 	print("=== FIN (%s) ===" % ("TODO BIEN" if _mal == 0 else "%d MAL" % _mal))
 	get_tree().quit(0 if _mal == 0 else 1)

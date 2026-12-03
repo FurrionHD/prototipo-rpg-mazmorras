@@ -103,15 +103,15 @@ func _correr() -> void:
 	print("2) las dos nubes a la vez (Escupitajo y Exhalar)")
 	var esc: AbilityData = load("res://resources/abilities/slime_escupitajo_pestilente.tres")
 	var exh: AbilityData = load("res://resources/abilities/slime_exhalar_pestilente.tres")
-	tm.poner_charco(e, esc, CombatFormas.circulo(cu_e.global_position + Vector2(60, 40), 12.0))
-	tm.poner_charco(e, exh, CombatFormas.circulo(tm.pies_de(e), exh.forma_radio))
-	var cod: int = tm._cod(e)
+	tm.charcos.poner_charco(e, esc, CombatFormas.circulo(cu_e.global_position + Vector2(60, 40), 12.0))
+	tm.charcos.poner_charco(e, exh, CombatFormas.circulo(tm.pies_de(e), exh.forma_radio))
+	var cod: int = tm.huellas_red._cod(e)
 	_ver(tm._charcos.has("charco6_%d" % cod) and tm._charcos.has("charco7_%d" % cod), "estan las dos, cada una en su hueco")
 	_ver(is_equal_approx((tm._charcos["charco6_%d" % cod]["f"]).radio, 35.0), "la del Escupitajo tiene su radio (35)")
 
 	print("3) burbujas flotantes")
 	var bur: AbilityData = load("res://resources/abilities/slime_burbujas_pestilentes.tres")
-	var n: int = tm.poner_burbujas(e, bur)
+	var n: int = tm.charcos.poner_burbujas(e, bur)
 	var claves: Array = _burbujas(tm)
 	print("    suelta %d" % n)
 	_ver(n >= 2 and n <= 4 and claves.size() == n, "suelta entre 2 y 4")
@@ -125,14 +125,14 @@ func _correr() -> void:
 	var k0: String = claves[0]
 	var c0: Vector2 = (tm._charcos[k0]["f"]).centro
 	var hp0: float = al.current_hp
-	tm._pisar_si(al, c0 - Vector2(40, 0), c0 + Vector2(40, 0))
+	tm.charcos_vista._pisar_si(al, c0 - Vector2(40, 0), c0 + Vector2(40, 0))
 	print("    al atravesarla le quita %.1f (magica desde el 08/10: su Magia x burbuja_dano contra tu defensa magica)" % (hp0 - al.current_hp))
 	_ver(not tm._charcos.has(k0), "atravesada, ya no esta")
 	_ver((hp0 - al.current_hp) > 0.5, "y le hace daño (magico)")
 	# Las demas, solas al acabarse sus turnos.
 	for k in _burbujas(tm):
 		tm._charcos[k]["turnos"] = 1
-	tm.charcos_turno_enemigo(e)
+	tm.charcos.charcos_turno_enemigo(e)
 	_ver(_burbujas(tm).is_empty(), "las que nadie toca revientan solas")
 
 	print("4) revienta al morir (playtest 08/10: la nube no envenenaba a quien lo mata cuerpo a cuerpo)")
@@ -144,7 +144,7 @@ func _correr() -> void:
 			break
 	print("    hueco %.1f px, centro a centro %.1f px" % [tm.hueco_entre(al, e), tm.pies_de(al).distance_to(tm.pies_de(e))])
 	al.statuses.clear()
-	tm._pisado.clear()
+	tm.charcos_vista._pisado.clear()
 	var caja: Rect2 = tm.bulto_de(e)
 	var r_esperado: float = 45.0 + maxf(caja.size.x, caja.size.y) * 0.5
 	e.current_hp = 0.0

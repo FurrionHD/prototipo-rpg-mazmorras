@@ -106,7 +106,7 @@ func _correr() -> void:
 			_colocar(t, al, [pe + Vector2(hueco + 60, -6), pe + Vector2(hueco + 62, 12), pe + Vector2(-190, 0)])
 			await _esperar(2)
 			var tela: AbilityData = load("res://resources/abilities/arana_telarana.tres")
-			var plan: Dictionary = t.mejor_apunte(e, tela, al[0])
+			var plan: Dictionary = t.ataque_enemigo.mejor_apunte(e, tela, al[0])
 			_ver(int(plan["n"]) >= 1, "la Telaraña llega lejos (pilla a %d)" % int(plan["n"]))
 			combat.enemigos._enemy_use_ability(e, tela, al[0])
 			combat._fx.arrancar_cola()
@@ -118,10 +118,10 @@ func _correr() -> void:
 				al[2].quitar_estado(StatusEffects.Id.PEGAJOSO)
 				t._colocar(al[2], t.cuerpo_de(al[2]), fc.centro - Vector2(0.0, PoseJugador.PIES_BAJO_NODO))
 				await _esperar(2)
-				t.charcos_empezar_turno(al[2])
-				_ver(t._pisado.has(al[2]), "empezar el turno dentro de la red la pisa")
+				t.charcos.charcos_empezar_turno(al[2])
+				_ver(t.charcos_vista._pisado.has(al[2]), "empezar el turno dentro de la red la pisa")
 				for _k in 3:
-					t.charcos_turno_enemigo(e)
+					t.charcos.charcos_turno_enemigo(e)
 				_ver(not t._charcos.has(e), "la red se va a los 3 turnos de la araña")
 
 		if clave == "escarabajo":
@@ -129,8 +129,8 @@ func _correr() -> void:
 			_colocar(t, al, [pe + Vector2(hueco, 0), pe + Vector2(hueco + 40, 0), pe + Vector2(-190, 0)])
 			await _esperar(2)
 			var rodar: AbilityData = load("res://resources/abilities/escarabajo_rodar.tres")
-			var f = t.forma_de(rodar, e, t.pies_de(al[1]))
-			var rep: Array = t._reparto_en(rodar, e, f)
+			var f = t.formas_golpe.forma_de(rodar, e, t.pies_de(al[1]))
+			var rep: Array = t.formas_golpe._reparto_en(rodar, e, f)
 			print("  rodar: %s" % _txt(rep))
 			_ver(rep.size() == 2 and rep[0]["c"] == al[0] and is_equal_approx(float(rep[0]["escala"]), 1.0)
 				and is_equal_approx(float(rep[1]["escala"]), rodar.area_secundario),
@@ -141,14 +141,14 @@ func _correr() -> void:
 			# reparto_enemigo. Apunta al CENTRO del bulto, no a los pies, y sale un pelo torcida: 13/10, con la raya recta de
 			# los pies la prueba daba por libre un sitio que la de verdad tenia pegado a otro bicho de la prueba -el
 			# ciempies, donde lo dejara el paso de antes- y fallaba a veces por 4 px)
-			var f0 = t.forma_de(rodar, e, t.mejor_apunte(e, rodar, al[0])["punto"])
+			var f0 = t.formas_golpe.forma_de(rodar, e, t.ataque_enemigo.mejor_apunte(e, rodar, al[0])["punto"])
 			var hasta_detras: float = (t.pies_de(al[1]) - pe).dot(f0.dir)
 			# Sin contar a los que aparta a un lado; al que no cabe apartado (pared al lado) si le para, como en el juego.
 			var apartables: Array = []
 			for o in [al[0], al[1]]:
-				if t._cabe_apartado(o, t._apartado_de(o, e, rodar.aparta_lados, true)):
+				if t.tirones._cabe_apartado(o, t.tirones._apartado_de(o, e, rodar.aparta_lados, true)):
 					apartables.append(o)
-			var libre: float = (t._sitio_libre_hacia(e, t.pies_de(e) + f0.dir * f0.largo, apartables) - antes).dot(f0.dir)
+			var libre: float = (t.deslices._sitio_libre_hacia(e, t.pies_de(e) + f0.dir * f0.largo, apartables) - antes).dot(f0.dir)
 			# LA PELEA PARADA mientras rueda (LEEME_pruebas: "la pelea sigue corriendo"): si no, a veces le llegaba el turno
 			# a otro bicho a media embestida, se le cruzaba y rodaba menos de lo que la prueba habia medido libre.
 			combat.set_process(false)
@@ -173,7 +173,7 @@ func _correr() -> void:
 			_colocar(t, al, [pe + Vector2(hueco, -4), pe + Vector2(hueco + 20, 4), pe + Vector2(-190, 0)])
 			await _esperar(2)
 			var oleada: AbilityData = load("res://resources/abilities/ciempies_oleada.tres")
-			var rep_o: Array = t._reparto_en(oleada, e, t.forma_de(oleada, e, t.pies_de(al[0])))
+			var rep_o: Array = t.formas_golpe._reparto_en(oleada, e, t.formas_golpe.forma_de(oleada, e, t.pies_de(al[0])))
 			print("  oleada: %s" % _txt(rep_o))
 			_ver(rep_o.size() >= 1 and not _tiene(rep_o, al[2]), "la Oleada pilla a los de delante y no al de lejos")
 			await _probar_enrosque(combat, t, e, al)
@@ -214,15 +214,15 @@ func _probar_enrosque(combat, t, e, al: Array) -> void:
 		combat.enemigos._enemy_use_ability(e, enr, presa)
 		combat._fx.arrancar_cola()
 		await _segundos(0.3)
-		if t.enrosque_de(e) != null:
+		if t.agarres.enrosque_de(e) != null:
 			break
-	_ver(t.enrosque_de(e) == presa, "el Enrosque entra y se queda enroscado en su presa")
-	if t.enrosque_de(e) == null:
+	_ver(t.agarres.enrosque_de(e) == presa, "el Enrosque entra y se queda enroscado en su presa")
+	if t.agarres.enrosque_de(e) == null:
 		return
 	_ver(presa.enroscado() and e.enroscado(), "los dos llevan el Enroscado")
 	_ver(t.radio_de(presa) == 0.0 and t.radio_de(e) == 0.0, "ni la presa ni el ciempies andan")
 	var antes: Vector2 = t.pos_de(presa)
-	t.pedir_desliz(presa, antes + Vector2(40, 0), 0, 1)
+	t.deslices.pedir_desliz(presa, antes + Vector2(40, 0), 0, 1)
 	await _esperar(20)
 	_ver(t.pos_de(presa).distance_to(antes) < 1.0, "a la presa no la mueve nadie")
 	var jugador_antes = combat._player
@@ -236,38 +236,38 @@ func _probar_enrosque(combat, t, e, al: Array) -> void:
 	var hp0: float = presa.current_hp
 	combat.enemigos._enemy_apretar(e, presa)
 	await _esperar(2)
-	_ver(presa.current_hp < hp0 and t.enrosque_de(e) == presa, "el apreton le quita vida y no le suelta")
+	_ver(presa.current_hp < hp0 and t.agarres.enrosque_de(e) == presa, "el apreton le quita vida y no le suelta")
 	# Forcejear: tarde o temprano se suelta (30%).
 	var intentos: int = 0
-	while t.enrosque_de(e) != null and intentos < 60:
-		t.forcejear(presa)
+	while t.agarres.enrosque_de(e) != null and intentos < 60:
+		t.agarres.forcejear(presa)
 		intentos += 1
-	_ver(t.enrosque_de(e) == null and not presa.enroscado() and not e.enroscado(),
+	_ver(t.agarres.enrosque_de(e) == null and not presa.enroscado() and not e.enroscado(),
 		"forcejeando se suelta (a los %d intentos)" % intentos)
 	# Los demas le sueltan pegandole el 35% de su vida.
-	_ver(t.empezar_enrosque(e, presa), "se vuelve a enroscar")
+	_ver(t.agarres.empezar_enrosque(e, presa), "se vuelve a enroscar")
 	e.max_hp = maxf(e.max_hp, 100.0)
 	e.current_hp = e.max_hp
-	t._enroscados[e]["hp"] = e.current_hp
+	t.agarres._enroscados[e]["hp"] = e.current_hp
 	e.current_hp -= e.max_hp * 0.34
 	await _esperar(3)
-	_ver(t.enrosque_de(e) == presa, "con el 34% de su vida no suelta")
+	_ver(t.agarres.enrosque_de(e) == presa, "con el 34% de su vida no suelta")
 	e.current_hp -= e.max_hp * 0.02
 	await _esperar(3)
-	_ver(t.enrosque_de(e) == null and not presa.enroscado(), "con el 35% de su vida suelta")
+	_ver(t.agarres.enrosque_de(e) == null and not presa.enroscado(), "con el 35% de su vida suelta")
 	# Y aturdiendole.
 	e.current_hp = e.max_hp
-	t.empezar_enrosque(e, presa)
+	t.agarres.empezar_enrosque(e, presa)
 	e.apply_status(StatusEffects.Id.ATURDIDO, 1)
 	await _esperar(3)
-	_ver(t.enrosque_de(e) == null and not presa.enroscado(), "aturdido suelta")
+	_ver(t.agarres.enrosque_de(e) == null and not presa.enroscado(), "aturdido suelta")
 	e.quitar_estado(StatusEffects.Id.ATURDIDO)
 	# Fuera de la pelea no se lleva el estado.
-	t.empezar_enrosque(e, presa)
+	t.agarres.empezar_enrosque(e, presa)
 	var salen: Array = StatusEffects.estados_que_salen(presa.statuses)
 	_ver(salen.filter(func(d): return int(d.get("id", -1)) == StatusEffects.Id.ENROSCADO).is_empty(),
 		"el Enroscado no sale de la pelea")
-	t.soltar_enrosque(e, "")
+	t.agarres.soltar_enrosque(e, "")
 
 
 func _probar_guadanas(combat, t, e, al: Array) -> void:
@@ -276,15 +276,15 @@ func _probar_guadanas(combat, t, e, al: Array) -> void:
 	# El cono hacia ARRIBA: su izquierda es -x y su derecha +x. Uno a cada lado y el tercero en medio.
 	# (07/10: desde el 29/09 el cono NACE EN SU FRENTE, no en sus pies: se colocan delante de donde nace; puestos desde
 	# los pies, el de en medio quedaba detras del origen y no le tocaba ninguna)
-	var f0 = t.forma_de(gua, e, pe + Vector2(0, -60))
+	var f0 = t.formas_golpe.forma_de(gua, e, pe + Vector2(0, -60))
 	var o: Vector2 = f0.origen
 	_colocar(t, al, [o + Vector2(-26, -18), o + Vector2(26, -18), o + Vector2(0, -24)])
 	await _esperar(2)
-	var f = t.forma_de(gua, e, pe + Vector2(0, -60))
-	t.ultima_forma_enemigo = f
+	var f = t.formas_golpe.forma_de(gua, e, pe + Vector2(0, -60))
+	t.tirones.ultima_forma_enemigo = f
 	var m: Array = []
 	for k in 3:
-		m.append(t.mitades_que_toca(al[k]))
+		m.append(t.agarres.mitades_que_toca(al[k]))
 		print("  %s (%s): mitades %s" % [al[k].nombre, str(t.bulto_de(al[k])), str(m[k])])
 	_ver(m[0] == [0] and m[1] == [1] and m[2] == [0, 1],
 		"la Doble guadaña: la izquierda al de la izquierda, la derecha al de la derecha, las dos al de en medio")
@@ -303,28 +303,28 @@ func _probar_ensarte(combat, t, e, al: Array) -> void:
 	al[0].aggro_base = 50.0
 	var nunca_tanque: bool = true
 	for _k in 12:
-		t.guardar_carga_enemigo(e, ens, al[0])
-		if t._presas_carga.get(e) == al[0] or t._presas_carga.get(e) == null:
+		t.ataque_enemigo.guardar_carga_enemigo(e, ens, al[0])
+		if t.charcos._presas_carga.get(e) == al[0] or t.charcos._presas_carga.get(e) == null:
 			nunca_tanque = false
-		t.olvidar_carga(e)
+		t.ataque_enemigo.olvidar_carga(e)
 	_ver(nunca_tanque, "el Ensarte nunca marca al de mas aggro")
 	combat.enemigos._enemy_begin_charge(e, ens, al[0])
-	var presa = t._presas_carga.get(e)
+	var presa = t.charcos._presas_carga.get(e)
 	_ver(presa != null and presa != al[0] and e.charging == ens, "empieza a cargar y marca a una presa")
 	if presa == null:
 		return
-	_ver(t._huellas_red.has(t._cod(e) * t.CLASES_HUELLA + t.CLASE_CARGA), "la marca viaja como huella de carga")
+	_ver(t.huellas_red._huellas_red.has(t.huellas_red._cod(e) * t.charcos.CLASES_HUELLA + t.huellas_red.CLASE_CARGA), "la marca viaja como huella de carga")
 	# La presa se mueve: la marca la sigue, y al soltar sale hacia donde esta ahora.
 	var nuevo: Vector2 = pe + Vector2(-hueco - 40, 20)
 	var otro = al[1] if presa != al[1] else al[2]
 	t._colocar(otro, t.cuerpo_de(otro), pe + Vector2(0, 160) - Vector2(0.0, PoseJugador.PIES_BAJO_NODO))
 	t._colocar(presa, t.cuerpo_de(presa), nuevo - Vector2(0.0, PoseJugador.PIES_BAJO_NODO))
 	await _esperar(3)
-	_ver((t._cargas[e][1] as Vector2).distance_to(t.pies_de(presa)) < 1.0, "la marca sigue a la presa")
+	_ver((t.caidos._cargas[e][1] as Vector2).distance_to(t.pies_de(presa)) < 1.0, "la marca sigue a la presa")
 	e.charging = null
 	combat.enemigos._enemy_use_ability(e, ens)
 	combat._fx.arrancar_cola()
-	var f = t.ultima_forma_enemigo
+	var f = t.tirones.ultima_forma_enemigo
 	_ver(f != null and f.dir.dot((t.bulto_de(presa).get_center() - f.origen).normalized()) > 0.95,
 		"al soltar, la linea sale hacia donde esta la presa ahora")
 	await _segundos(3.0)
@@ -335,7 +335,7 @@ func _probar_ensarte(combat, t, e, al: Array) -> void:
 	var dir: Vector2 = (hacia - pe).normalized()
 	t._colocar(medio, t.cuerpo_de(medio), pe + dir * (t.radio_pisa(e) + 14.0) - Vector2(0.0, PoseJugador.PIES_BAJO_NODO))
 	await _esperar(2)
-	var rep: Array = t._reparto_en(ens, e, t.forma_de(ens, e, t.bulto_de(presa).get_center()))
+	var rep: Array = t.formas_golpe._reparto_en(ens, e, t.formas_golpe.forma_de(ens, e, t.bulto_de(presa).get_center()))
 	print("  ensarte con uno en medio: %s" % _txt(rep))
 	_ver(rep.size() == 1 and rep[0]["c"] == medio, "con otro en medio, se lo come el de en medio")
 	for i in al.size():

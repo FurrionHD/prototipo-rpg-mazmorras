@@ -51,12 +51,12 @@ func _correr() -> void:
 		await get_tree().process_frame
 	var ed: EnemyData = load("res://scenes/actors/enemy/miconido.tres")
 	# la camara entre la campana y el borde de abajo del circulo
-	var r0: Rect2 = TACTICO.rect_dibujo(nodo)
+	var r0: Rect2 = TACTICO._TFormasGolpe.rect_dibujo(nodo)
 	(get_viewport().get_camera_2d() as Camera2D).global_position = Vector2(r0.get_center().x, r0.end.y)
 	var ab: AbilityData = load("res://resources/abilities/miconido_destello.tres")
 	for v in VERSIONES:
 		spr.play(&"destello_1")
-		var r: Rect2 = TACTICO.rect_dibujo(nodo)
+		var r: Rect2 = TACTICO._TFormasGolpe.rect_dibujo(nodo)
 		var pies := Vector2(r.get_center().x, r.position.y + r.size.y * ed.centro_suelo_real())
 		var n = FOCO.lanzar(self, CombatFormas.circulo(pies, ab.forma_radio), 0.0)
 		n.version = v

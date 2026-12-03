@@ -130,14 +130,14 @@ func _probar_golem(combat, t, e, al: Array) -> void:
 	var pe: Vector2 = t.pies_de(e)
 	var mac: AbilityData = load("res://resources/abilities/golem_machaca.tres")
 	_ver(mac.carga_turnos == 1, "la Machaca se carga un turno (huella roja)")
-	var f = t.forma_de(mac, e, pe + Vector2(200, 0))
+	var f = t.formas_golpe.forma_de(mac, e, pe + Vector2(200, 0))
 	_colocar(t, al, [f.centro + Vector2(-6, 0), f.centro + Vector2(10, 12)])
 	await _esperar(2)
-	var rep: Array = t._reparto_en(mac, e, f)
+	var rep: Array = t.formas_golpe._reparto_en(mac, e, f)
 	_ver(_escala_de(rep, al[0]) == 1.0 and _escala_de(rep, al[1]) == 1.0, "la Machaca pega entera a los dos de dentro (%s)" % _txt(rep))
 	_colocar(t, al, [f.centro + Vector2(-6, 0), f.centro + Vector2(0, 90)])
 	await _esperar(2)
-	_ver(_escala_de(t._reparto_en(mac, e, f), al[1]) < 0.0, "y al que se sale, nada")
+	_ver(_escala_de(t.formas_golpe._reparto_en(mac, e, f), al[1]) < 0.0, "y al que se sale, nada")
 	# Barro blando.
 	e.ablandado = 0
 	e.apply_status(StatusEffects.Id.FORTALEZA, 3)
@@ -157,24 +157,24 @@ func _probar_gargola(combat, t, e, al: Array) -> void:
 	var pic: AbilityData = load("res://resources/abilities/gargola_picado.tres")
 	_colocar(t, al, [pe + Vector2(105, 10), pe + Vector2(-260, 80)])
 	await _esperar(2)
-	var plan: Dictionary = t.mejor_apunte(e, pic, al[0])
+	var plan: Dictionary = t.ataque_enemigo.mejor_apunte(e, pic, al[0])
 	_ver(int(plan["n"]) >= 1 and pic.salta and pic.carga_turnos == 1, "el Picado llega a 105 px, cargado y se queda alli")
 	# (04/11) PERSIGUE: marca a su presa y cae donde este al soltar; andar no sirve.
-	t.guardar_carga_enemigo(e, pic, al[0])
-	var presa: Combatant = t._presas_carga.get(e)
+	t.ataque_enemigo.guardar_carga_enemigo(e, pic, al[0])
+	var presa: Combatant = t.charcos._presas_carga.get(e)
 	_ver(pic.carga_persigue and presa != null, "el Picado marca a una presa, no un sitio")
 	if presa != null:
 		_colocar(t, [presa], [t.pies_de(presa) + Vector2(70, 60)])
 		await _esperar(2)
-		var f_pic = t.forma_de(pic, e, t.bulto_de(presa).get_center())
+		var f_pic = t.formas_golpe.forma_de(pic, e, t.bulto_de(presa).get_center())
 		_ver(f_pic.centro.distance_to(t.pies_de(presa)) <= pic.forma_radio + t.radio_pisa(presa) + 12.0,
 			"y aunque se aparte le cae encima (a %d px)" % int(f_pic.centro.distance_to(t.pies_de(presa))))
-	t.olvidar_carga(e)
+	t.ataque_enemigo.olvidar_carga(e)
 	var mir: AbilityData = load("res://resources/abilities/gargola_mirada.tres")
 	var r0: float = t.radio_pisa(e)
 	_colocar(t, al, [pe + Vector2(r0 + 50, 0), pe + Vector2(-r0 - 50, 0)])
 	await _esperar(2)
-	var rep_m: Array = t._reparto_en(mir, e, t.forma_de(mir, e, t.pies_de(al[0])))
+	var rep_m: Array = t.formas_golpe._reparto_en(mir, e, t.formas_golpe.forma_de(mir, e, t.pies_de(al[0])))
 	_ver(rep_m.size() == 1 and rep_m[0]["c"] == al[0], "la Mirada solo a los de su cono (%s)" % _txt(rep_m))
 	# Posada.
 	t.marcar_inicio_turno(e)
@@ -209,16 +209,16 @@ func _probar_coloso(combat, t, e, al: Array) -> void:
 	var r0: float = t.radio_pisa(e)
 	var pis: AbilityData = load("res://resources/abilities/coloso_pisoton.tres")
 	_ver(pis.carga_turnos == 1, "el Pisoton se carga un turno")
-	var f = t.forma_de(pis, e, pe + Vector2(100, 0))
+	var f = t.formas_golpe.forma_de(pis, e, pe + Vector2(100, 0))
 	_colocar(t, al, [pe + Vector2(r0 + 6, 0), pe + Vector2(-f.radio + 6, 0)])
 	await _esperar(2)
-	var rep: Array = t._reparto_en(pis, e, f)
+	var rep: Array = t.formas_golpe._reparto_en(pis, e, f)
 	var cerca: float = _escala_de(rep, al[0])
 	var lejos: float = _escala_de(rep, al[1])
 	_ver(cerca > 0.0 and lejos > 0.0 and cerca > lejos, "el Pisoton pilla a todos alrededor, mas a los de cerca (%s)" % _txt(rep))
 	_colocar(t, al, [pe + Vector2(r0 + 6, 0), pe + Vector2(-f.radio - 60, 0)])
 	await _esperar(2)
-	_ver(_escala_de(t._reparto_en(pis, e, f), al[1]) < 0.0, "fuera de la huella, nada")
+	_ver(_escala_de(t.formas_golpe._reparto_en(pis, e, f), al[1]) < 0.0, "fuera de la huella, nada")
 	# Imparable.
 	e.charging = pis
 	e.charge_left = 1
@@ -227,7 +227,7 @@ func _probar_coloso(combat, t, e, al: Array) -> void:
 	e.charging = null
 	e.charge_left = 0
 	var n0: int = t._tirones.size()
-	t.pedir_tiron(e, al[0], 60.0)
+	t.tirones.pedir_tiron(e, al[0], 60.0)
 	_ver(t._tirones.size() == n0, "y los tirones no le mueven")
 
 

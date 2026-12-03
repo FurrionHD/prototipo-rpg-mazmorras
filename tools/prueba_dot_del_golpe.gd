@@ -109,7 +109,7 @@ func _correr() -> void:
 			v.evasion_bonus = -5.0   # que no lo esquive
 			v.armor_reduction = armadura
 			var pe: Vector2 = t.pies_de(e)
-			var borde: float = t._hasta_el_borde(pe, Vector2.RIGHT, t.bulto_de(e))
+			var borde: float = t.formas_golpe._hasta_el_borde(pe, Vector2.RIGHT, t.bulto_de(e))
 			t._colocar(v, t.cuerpo_de(v), pe + Vector2(borde + 30, 0) - Vector2(0.0, PoseJugador.PIES_BAJO_NODO))
 			for k in range(1, al.size()):
 				t._colocar(al[k], t.cuerpo_de(al[k]), pe + Vector2(-200 - 40 * k, -150) - Vector2(0.0, PoseJugador.PIES_BAJO_NODO))

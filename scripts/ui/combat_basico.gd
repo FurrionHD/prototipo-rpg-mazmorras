@@ -369,8 +369,8 @@ func _se_ha_movido(yo: Combatant) -> bool:
 
 
 func _cercanos(yo: Combatant) -> Array:
-	return _pantalla.turno_mapa.vecinos_de(yo, RADIO_CERCANOS)
+	return _pantalla.turno_mapa.hechizos_mapa.vecinos_de(yo, RADIO_CERCANOS)
 
 
 func _enemigos_cerca(obj: Combatant, radio: float) -> Array:
-	return _pantalla.turno_mapa.vecinos_de(obj, radio).filter(func(e): return e.is_alive())
+	return _pantalla.turno_mapa.hechizos_mapa.vecinos_de(obj, radio).filter(func(e): return e.is_alive())

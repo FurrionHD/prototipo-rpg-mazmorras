@@ -38,7 +38,7 @@ func tick() -> void:
 			_cargas.erase(cb)
 			continue
 		if n == null or not is_instance_valid(n):
-			n = AranaAire.pegado(arena, _t.bulto_visual(cb), cb.mutacion == &"tejedora", _t._cod(cb))
+			n = AranaAire.pegado(arena, _t.bulto_visual(cb), cb.mutacion == &"tejedora", _t.huellas_red._cod(cb))
 			_cargas[cb] = n
 		n.seguir(_t.bulto_visual(cb))
 		n.poner_nivel(cb.cargas, cb.carga_tope)

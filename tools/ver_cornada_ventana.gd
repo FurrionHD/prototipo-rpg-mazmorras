@@ -76,7 +76,7 @@ func _correr() -> void:
 	Cargando.ocultar()
 	# EN UN HUECO LIBRE, lejos de las paredes: a 150 px del primero de los tuyos, donde quepa su cuerpo con holgura.
 	var cu_m: Node2D = _tm.cuerpo_de(_mino)
-	var bajo_m: Vector2 = _tm._bajo_de(_mino)
+	var bajo_m: Vector2 = _tm.deslices._bajo_de(_mino)
 	var caja_m: Rect2 = _tm.bulto_de(_mino)
 	var p_al: Vector2 = _tm.pies_de(_combat._aliados[0])
 	for k in 16:
@@ -129,7 +129,7 @@ func _grabar() -> void:
 		_fotos.clear()
 		_fin_ms = -1
 		_centro_fijo = _tm.pies_de(_mino) + Vector2(0, -30)
-		var f = _tm._cargas.get(_mino, [null, null, null])[2] if _tm._cargas.has(_mino) else null
+		var f = _tm.caidos._cargas.get(_mino, [null, null, null])[2] if _tm.caidos._cargas.has(_mino) else null
 		if f != null:
 			_centro_fijo = f.origen + f.dir * f.largo * 0.5 + Vector2(0, -30)
 		if _cornadas == 1 and not _apartados:
@@ -144,7 +144,7 @@ func _grabar() -> void:
 	# SE HA LEVANTADO: su gesto se acabo (o no lleva ninguno) y no le queda desliz.
 	var cu: Node2D = _tm.cuerpo_de(_mino)
 	var en_gesto: bool = cu != null and cu.has_meta("gesto_pelea") and _mino.charging == null
-	if _fin_ms < 0 and _mino.charging == null and not en_gesto and _tm._embestida_en_curso(_mino).is_empty() \
+	if _fin_ms < 0 and _mino.charging == null and not en_gesto and _tm.gestos._embestida_en_curso(_mino).is_empty() \
 			and _fotos.size() > 6:
 		_fin_ms = Time.get_ticks_msec()
 	_par += 1

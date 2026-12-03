@@ -129,7 +129,7 @@ func _probar_turnos() -> void:
 	var su_cuerpo: Node2D = t.cuerpos[bicho]
 	var desde: Vector2 = su_cuerpo.global_position
 	var su_radio: float = t.radio_de(bicho)
-	t.turno_enemigo(bicho)
+	t.ia_mapa.turno_enemigo(bicho)
 	_afirmar(t._fase == t.Fase.ACERCANDO, "el bicho no empezo a acercarse")
 	await _esperar_a(func() -> bool: return t._fase == t.Fase.NADA, 4.0)
 	_afirmar(t._fase == t.Fase.NADA, "el bicho no termino de acercarse")
@@ -143,12 +143,12 @@ func _probar_turnos() -> void:
 	pelea._pause_left = INF
 	t.bloqueado = true
 	var otro: Combatant = pelea._enemies[1]
-	t.turno_enemigo(otro)
+	t.ia_mapa.turno_enemigo(otro)
 	var t0: int = Time.get_ticks_msec()
 	await _esperar_a(func() -> bool: return t._fase == t.Fase.NADA, 4.0)
 	var tardo: float = (Time.get_ticks_msec() - t0) / 1000.0
 	_afirmar(t._fase == t.Fase.NADA, "un bicho atascado cuelga la pelea")
-	_afirmar(tardo < Tactico.TOPE_ACERCARSE, "el atascado agoto el tope (%.2f s) en vez de rendirse antes" % tardo)
+	_afirmar(tardo < Tactico._TIaMapa.TOPE_ACERCARSE, "el atascado agoto el tope (%.2f s) en vez de rendirse antes" % tardo)
 
 	pelea.queue_free()
 	await get_tree().process_frame
@@ -340,7 +340,7 @@ func _probar_alcance() -> void:
 	var vidas: Array = []
 	for c in pelea._aliados:
 		vidas.append(c.current_hp)
-	t.turno_enemigo(lejos)
+	t.ia_mapa.turno_enemigo(lejos)
 	await _esperar_a(func() -> bool: return t._fase == t.Fase.NADA, 4.0)
 	var dijo: bool = false
 	for l in pelea._log_lines:
@@ -396,7 +396,7 @@ func _probar_huella() -> void:
 	pelea._pause_left = INF
 	var t: TacticoDePrueba = TacticoDePrueba.new(pelea)
 	pelea.turno_mapa = t
-	_afirmar(t.usa_huella(sismico), "en el mapa el golpe sismico no usa su huella")
+	_afirmar(t.formas_golpe.usa_huella(sismico), "en el mapa el golpe sismico no usa su huella")
 	var yo: Combatant = pelea._aliados[0]
 	yo.alcance = 43.0
 	t.cuerpos[yo] = _cuerpo(Vector2(0, 0))
@@ -404,7 +404,7 @@ func _probar_huella() -> void:
 		t.cuerpos[pelea._aliados[i]] = _cuerpo(Vector2(-600, i * 40))
 	# Apuntando MUY lejos a la derecha: el centro se queda en la punta del arma (16 de medio cuerpo
 	# + 43 de alcance = x 59).
-	var f = t.forma_de(sismico, yo, t.pies_de(yo) + Vector2(1000, 0))
+	var f = t.formas_golpe.forma_de(sismico, yo, t.pies_de(yo) + Vector2(1000, 0))
 	var punta: Vector2 = t.pies_de(yo) + Vector2(t.radio_pisa(yo) + 43.0, 0.0)
 	_afirmar(f.centro.distance_to(punta) < 0.5, "el centro no cae en la punta del arma desde los pies: %s (punta %s)" % [str(f.centro), str(punta)])
 	# Uno en el NUCLEO (en el centro), otro en el ANILLO, otro FUERA, y el resto lejos.
@@ -417,8 +417,8 @@ func _probar_huella() -> void:
 	t.cuerpos[fuera] = _cuerpo(punta + Vector2(0, 200) - sube)
 	for i in range(3, pelea._enemies.size()):
 		t.cuerpos[pelea._enemies[i]] = _cuerpo(Vector2(600, i * 40))
-	t.anotar_apunte([1000.0, PoseJugador.PIES_BAJO_NODO])
-	var rep: Array = t.reparto_habilidad(sismico, yo)
+	t.ataque_enemigo.anotar_apunte([1000.0, PoseJugador.PIES_BAJO_NODO])
+	var rep: Array = t.formas_golpe.reparto_habilidad(sismico, yo)
 	var por: Dictionary = {}
 	for o in rep:
 		por[o["c"]] = float(o["escala"])
@@ -429,15 +429,15 @@ func _probar_huella() -> void:
 	# SIN TOPE: cuatro dentro, cuatro pillados.
 	for i in range(3, pelea._enemies.size()):
 		t.cuerpos[pelea._enemies[i]].global_position = punta + Vector2(i * 6, -20) - sube
-	_afirmar(t.reparto_habilidad(sismico, yo).size() == 2 + pelea._enemies.size() - 3,
+	_afirmar(t.formas_golpe.reparto_habilidad(sismico, yo).size() == 2 + pelea._enemies.size() - 3,
 		"con todos dentro no los pilla a todos: hay tope")
 	# LA ONDA EXPANSIVA, un cono hacia donde apuntas: el de delante entra, el de detras no.
 	var onda: AbilityData = load("res://resources/abilities/onda_expansiva.tres")
 	var temblor: AbilityData = load("res://resources/abilities/temblor.tres")
 	t.cuerpos[en_nucleo].global_position = Vector2(40, 0)
 	t.cuerpos[fuera].global_position = Vector2(-40, 0)
-	t.anotar_apunte([1000.0, PoseJugador.PIES_BAJO_NODO])
-	var por_onda: Array = t.reparto_habilidad(onda, yo).map(func(o): return o["c"])
+	t.ataque_enemigo.anotar_apunte([1000.0, PoseJugador.PIES_BAJO_NODO])
+	var por_onda: Array = t.formas_golpe.reparto_habilidad(onda, yo).map(func(o): return o["c"])
 	_afirmar(por_onda.has(en_nucleo) and not por_onda.has(fuera), "el cono no pilla al de delante o pilla al de detras")
 	# A TROZOS: uno en cada tramo (cerca, medio, lejos) cobra 100 / 75 / 50; pasado el cono, nada.
 	_afirmar(onda.forma_tramos == 3, "la onda no viene partida en 3")
@@ -449,7 +449,7 @@ func _probar_huella() -> void:
 	for i in range(3, pelea._enemies.size()):
 		t.cuerpos[pelea._enemies[i]].global_position = pies_yo + Vector2(onda.forma_radio + 60.0, i * 40)
 	var por_tr: Dictionary = {}
-	for o in t.reparto_habilidad(onda, yo):
+	for o in t.formas_golpe.reparto_habilidad(onda, yo):
 		por_tr[o["c"]] = float(o["escala"])
 	_afirmar(is_equal_approx(float(por_tr.get(en_nucleo, -1.0)), 1.0)
 		and is_equal_approx(float(por_tr.get(en_anillo, -1.0)), 0.75)
@@ -458,7 +458,7 @@ func _probar_huella() -> void:
 	t.cuerpos[en_nucleo].global_position = Vector2(40, 0)
 	t.cuerpos[fuera].global_position = Vector2(-40, 0)
 	# EL SUELO QUE SE ROMPE, por red: lo que empaqueta quien lleva la pelea se lee igual en el espejo.
-	var f_onda = t.forma_de(onda, yo, t.pies_de(yo) + Vector2(100, 30))
+	var f_onda = t.formas_golpe.forma_de(onda, yo, t.pies_de(yo) + Vector2(100, 30))
 	var ida: PackedInt32Array = pelea.espejo._bloques_suelo(onda.suelo_roto, f_onda, 12345, 0.0)
 	var vuelta: Array = pelea.espejo._leer_suelo(ida, 0)
 	var f_vuelta: CombatFormas.Forma = vuelta[1]
@@ -474,23 +474,23 @@ func _probar_huella() -> void:
 	for i in range(3, pelea._enemies.size()):
 		t.cuerpos[pelea._enemies[i]].global_position = punta + Vector2(i * 6, -20) - sube
 	# EL TEMBLOR, alrededor tuyo y al 70% para todos: los dos de antes (delante y detras) entran.
-	var rep_t: Array = t.reparto_habilidad(temblor, yo)
+	var rep_t: Array = t.formas_golpe.reparto_habilidad(temblor, yo)
 	var por_t: Dictionary = {}
 	for o in rep_t:
 		por_t[o["c"]] = float(o["escala"])
 	_afirmar(por_t.has(en_nucleo) and por_t.has(fuera), "el temblor no pilla a los que tienes alrededor")
 	_afirmar(is_equal_approx(float(por_t.get(fuera, 0.0)), temblor.forma_escala), "el temblor no pega su 70%")
 	t.cuerpos[fuera].global_position = Vector2(-300, 0)
-	_afirmar(not t.reparto_habilidad(temblor, yo).map(func(o): return o["c"]).has(fuera), "el temblor pilla al que esta lejos")
+	_afirmar(not t.formas_golpe.reparto_habilidad(temblor, yo).map(func(o): return o["c"]).has(fuera), "el temblor pilla al que esta lejos")
 	t.cuerpos[en_nucleo].global_position = punta - sube
 	t.cuerpos[fuera].global_position = punta + Vector2(0, 200) - sube
 
 	# AL VACIO: hacia la izquierda no hay nadie.
-	t.anotar_apunte([-1000.0, 0.0])
-	_afirmar(t.reparto_habilidad(sismico, yo).is_empty(), "apuntando al vacio pilla a alguien")
+	t.ataque_enemigo.anotar_apunte([-1000.0, 0.0])
+	_afirmar(t.formas_golpe.reparto_habilidad(sismico, yo).is_empty(), "apuntando al vacio pilla a alguien")
 	# Y RESUELTA DE VERDAD (por _usar_habilidad de siempre): al del nucleo le baja la vida o esquiva;
 	# al de fuera, nada.
-	t.anotar_apunte([1000.0, PoseJugador.PIES_BAJO_NODO])
+	t.ataque_enemigo.anotar_apunte([1000.0, PoseJugador.PIES_BAJO_NODO])
 	pelea._player = yo
 	pelea._state = pelea.State.WAITING_PLAYER
 	yo.current_energy = yo.max_energy
@@ -505,17 +505,17 @@ func _probar_huella() -> void:
 
 	# QUE LOS DEMAS LA VEAN: quien lleva la pelea la apunta en su lista, la empaqueta, y un espejo la
 	# pinta en SU arena con el mismo centro y el mismo nucleo.
-	var f_red = t.forma_de(sismico, yo, t.pies_de(yo) + Vector2(1000, 0))
-	t._anotar_huella_red(yo, t.CLASE_APUNTANDO, f_red, sismico.forma_nucleo)
-	var datos: PackedFloat32Array = t.estado_huellas()
+	var f_red = t.formas_golpe.forma_de(sismico, yo, t.pies_de(yo) + Vector2(1000, 0))
+	t.huellas_red._anotar_huella_red(yo, t.huellas_red.CLASE_APUNTANDO, f_red, sismico.forma_nucleo)
+	var datos: PackedFloat32Array = t.huellas_red.estado_huellas()
 	# (07/10) Puede ir MAS DE UNA: desde la barra del 06/10 el golpe sismico de arriba no sale al momento, espera media
 	# barra con su huella pintada (clase CARGA). Lo que se mira es que vayan enteras y que la de apuntar este.
-	var n_huellas: int = datos.size() / t.FLOATS_HUELLA
+	var n_huellas: int = datos.size() / t.huellas_red.FLOATS_HUELLA
 	var va_apuntando: bool = false
 	for i_h in n_huellas:
-		if int(datos[i_h * t.FLOATS_HUELLA + 1]) == t.CLASE_APUNTANDO:
+		if int(datos[i_h * t.huellas_red.FLOATS_HUELLA + 1]) == t.huellas_red.CLASE_APUNTANDO:
 			va_apuntando = true
-	_afirmar(datos.size() % t.FLOATS_HUELLA == 0 and va_apuntando,
+	_afirmar(datos.size() % t.huellas_red.FLOATS_HUELLA == 0 and va_apuntando,
 		"el paquete de huellas no mide lo que tiene que medir (%d) o no lleva la de apuntar" % datos.size())
 	var espejo: Node = escena.instantiate()
 	espejo.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -529,7 +529,7 @@ func _probar_huella() -> void:
 	add_child(arena)
 	var antes_arena = Game._arena_nodo
 	Game._arena_nodo = arena
-	t2.aplicar_huellas(datos)
+	t2.huellas_red.aplicar_huellas(datos)
 	_afirmar(arena.huellas.size() == n_huellas, "el espejo no pinta las huellas que le llegan (%d de %d)"
 		% [arena.huellas.size(), n_huellas])
 	for k in arena.huellas:
@@ -537,14 +537,14 @@ func _probar_huella() -> void:
 		_afirmar((h["forma"].centro as Vector2).distance_to(f_red.centro) < 0.01 and is_equal_approx(float(h["nucleo"]), sismico.forma_nucleo),
 			"la huella del espejo no es la de quien apunta")
 	# Llega un paquete sin ella: se quita.
-	t2.aplicar_huellas(PackedFloat32Array())
+	t2.huellas_red.aplicar_huellas(PackedFloat32Array())
 	_afirmar(arena.huellas.is_empty(), "la huella se queda pintada cuando ya no llega")
 	# La de un espejo que NO tiene el turno (o que no es su dueño) no se acepta.
 	pelea._state = pelea.State.WAITING_PLAYER
 	pelea._player = yo
-	t._huellas_red.clear()
-	t.huella_de_espejo(t._empaquetar(0, t.CLASE_APUNTANDO, f_red, 0.0), 42)
-	_afirmar(t._huellas_red.is_empty(), "acepta la huella de un humano que no es el dueño del que tiene el turno")
+	t.huellas_red._huellas_red.clear()
+	t.huellas_red.huella_de_espejo(t.huellas_red._empaquetar(0, t.huellas_red.CLASE_APUNTANDO, f_red, 0.0), 42)
+	_afirmar(t.huellas_red._huellas_red.is_empty(), "acepta la huella de un humano que no es el dueño del que tiene el turno")
 	Game._arena_nodo = antes_arena
 	arena.queue_free()
 	espejo.queue_free()

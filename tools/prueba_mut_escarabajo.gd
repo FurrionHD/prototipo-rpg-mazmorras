@@ -223,35 +223,35 @@ func _pelea() -> void:
 	print("11) DERRIBADO")
 	sa.statuses.clear()
 	sa.charging = null
-	tm._gestos_bicho.erase(tm.cuerpo_de(sa))
+	tm.caidos._gestos_bicho.erase(tm.cuerpo_de(sa))
 	_aturdir(sa)
-	tm._tick_volcadas()
+	tm.gestos._tick_volcadas()
 	_ver(String((tm.cuerpo_de(sa).get("_sprite") as AnimatedSprite2D).animation).begins_with("caer_"), "aturdido cae (%s)" % (tm.cuerpo_de(sa).get("_sprite") as AnimatedSprite2D).animation)
-	_ver(Array(tm._gestos_bicho[tm.cuerpo_de(sa)]["cola"]) == ["volteado"] and tm._gestos_bicho[tm.cuerpo_de(sa)]["sostener"], "y se queda volteado lo que le dure")
+	_ver(Array(tm.caidos._gestos_bicho[tm.cuerpo_de(sa)]["cola"]) == ["volteado"] and tm.caidos._gestos_bicho[tm.cuerpo_de(sa)]["sostener"], "y se queda volteado lo que le dure")
 	sa.statuses.clear()
-	tm._tick_volcadas()
+	tm.gestos._tick_volcadas()
 	_ver(String((tm.cuerpo_de(sa).get("_sprite") as AnimatedSprite2D).animation).begins_with("recolocarse_"), "se le pasa y se recoloca")
 	im.statuses.clear()
 	_aturdir(im)
-	tm._tick_volcadas()
-	_ver(not tm._volcadas.has(im), "el iman, en el suelo, no se vuelca")
+	tm.gestos._tick_volcadas()
+	_ver(not tm.gestos._volcadas.has(im), "el iman, en el suelo, no se vuelca")
 	im.statuses.clear()
-	tm._gestos_bicho.erase(tm.cuerpo_de(sa))
+	tm.caidos._gestos_bicho.erase(tm.cuerpo_de(sa))
 	# Bajado del aire por un area, sin aturdir: cae y se recoloca enseguida, sin quedarse 1,5 s flotando.
-	tm._poses_carga.clear()
+	tm.caidos._poses_carga.clear()
 	sa.charging = pic
 	sa.apply_status(StatusEffects.Id.EN_VUELO)
-	tm._tick_cargas_bicho(0.0)
+	tm.gestos._tick_cargas_bicho(0.0)
 	_ver(String((tm.cuerpo_de(sa).get("_sprite") as AnimatedSprite2D).animation).begins_with("subir_"), "sube")
 	sa.take_damage(2.0)
 	en.tick_escarabajo()
-	tm._tick_cargas_bicho(0.0)
+	tm.gestos._tick_cargas_bicho(0.0)
 	_ver(String((tm.cuerpo_de(sa).get("_sprite") as AnimatedSprite2D).animation).begins_with("subir_"), "(aun sin el aviso, sigue la pose)")
-	tm._poses_carga[sa]["t"] = tm.T_CARGA_SUELTA   # lo que hace el aviso de ¡INTERRUMPIDO! (_on_impacto)
-	tm._tick_cargas_bicho(0.0)
+	tm.caidos._poses_carga[sa]["t"] = tm.gestos.T_CARGA_SUELTA   # lo que hace el aviso de ¡INTERRUMPIDO! (_on_impacto)
+	tm.gestos._tick_cargas_bicho(0.0)
 	_ver(String((tm.cuerpo_de(sa).get("_sprite") as AnimatedSprite2D).animation).begins_with("caer_"), "con el aviso, cae")
-	_ver(Array(tm._gestos_bicho[tm.cuerpo_de(sa)]["cola"]) == ["recolocarse"], "y se recoloca")
-	tm._gestos_bicho.erase(tm.cuerpo_de(sa))
+	_ver(Array(tm.caidos._gestos_bicho[tm.cuerpo_de(sa)]["cola"]) == ["recolocarse"], "y se recoloca")
+	tm.caidos._gestos_bicho.erase(tm.cuerpo_de(sa))
 
 	print("12) EL PICADO DE VERDAD")
 	for a in al:
@@ -267,11 +267,11 @@ func _pelea() -> void:
 	_poner(tm, er, medio + Vector2(-130, 90))
 	sa.statuses.clear()
 	en._enemy_begin_charge(sa, pic, yo)
-	_ver(tm._presas_carga.has(sa), "marca a su presa al subir")
-	var presa: Combatant = tm._presas_carga.get(sa)
+	_ver(tm.charcos._presas_carga.has(sa), "marca a su presa al subir")
+	var presa: Combatant = tm.charcos._presas_carga.get(sa)
 	var nuevo: Vector2 = tm.pies_de(presa) + Vector2(-60, 40)
 	_poner(tm, presa, nuevo)
-	tm._deslices.clear()
+	tm.crias._deslices.clear()
 	# (05/11, banco) Solo PEGA Y SE VA si acierta: que no lo esquive por azar (salia MAL una vez de cada tantas).
 	var prec_antes: float = sa.precision
 	sa.precision += 10.0
@@ -279,7 +279,7 @@ func _pelea() -> void:
 	sa.precision = prec_antes
 	var hasta = null
 	var retirada = null
-	for d in tm._deslices:
+	for d in tm.crias._deslices:
 		if d["c"] == sa:
 			if hasta == null:
 				hasta = d["hasta"]
@@ -290,12 +290,12 @@ func _pelea() -> void:
 		"tras caer se aparta un poco, desde donde ha caido (%s)" % ["-" if retirada == null or hasta == null else "%d px" % int((retirada as Vector2).distance_to(hasta))])
 	_ver(hasta != null, "al soltar se mueve (no pega sin moverse)")
 	print("     presa %s en %s, cae en %s" % [presa.nombre, tm.cuerpo_de(presa).global_position, hasta])
-	var fu = tm.ultima_forma_enemigo
+	var fu = tm.tirones.ultima_forma_enemigo
 	print("     forma: centro %s; libre hacia ella: %s; desde %s" % [fu.centro if fu != null else null,
-		tm._sitio_libre_hacia(sa, fu.centro) if fu != null else null, tm.pos_de(sa)])
+		tm.deslices._sitio_libre_hacia(sa, fu.centro) if fu != null else null, tm.pos_de(sa)])
 	var pf: Vector2 = tm.pies_de(presa)
 	var otros_ahi: Array = al.filter(func(o): return o != presa and tm.pies_de(o).distance_to(pf) < 30.0).map(func(o): return o.nombre)
-	print("     suelo en la presa: %s, arena: %s, otros a <30 px: %s" % [tm._sobre_suelo(pf - tm._bajo_de(sa), tm.cuerpo_de(sa)), tm._en_arena(pf - tm._bajo_de(sa)), otros_ahi])
+	print("     suelo en la presa: %s, arena: %s, otros a <30 px: %s" % [tm._sobre_suelo(pf - tm.deslices._bajo_de(sa), tm.cuerpo_de(sa)), tm._en_arena(pf - tm.deslices._bajo_de(sa)), otros_ahi])
 	if hasta != null:
 		_ver((hasta as Vector2).distance_to(tm.cuerpo_de(presa).global_position) <= 60.0, "y cae donde esta su presa AHORA, no donde estaba (a %d px)" % int((hasta as Vector2).distance_to(tm.cuerpo_de(presa).global_position)))
 	var pmag: AbilityData = load("res://resources/abilities/escarabajo_picado_magnetico.tres")
@@ -313,11 +313,11 @@ func _pelea() -> void:
 			ef.queue_free()
 	await _esperar(2)
 	var antes: int = contar.call()
-	tm.gesto_bicho_en_mapa(im, &"caparazon", -1.0)
+	tm.gestos.gesto_bicho_en_mapa(im, &"caparazon", -1.0)
 	await _esperar(1)
 	_ver(contar.call() > antes, "la Coraza del iman saca su efecto")
 	antes = contar.call()
-	tm.gesto_bicho_en_mapa(sa, &"pasada", 0.4)
+	tm.gestos.gesto_bicho_en_mapa(sa, &"pasada", 0.4)
 	await _esperar(1)
 	_ver(contar.call() > antes, "la Pasada saca su estela")
 	# Lo de la carga se va con la carga.
@@ -326,11 +326,11 @@ func _pelea() -> void:
 	en._enemy_begin_charge(sa, pic, yo)
 	await _esperar(3)
 	_ver(tm._pixel._cargas.has(sa), "subido al Picado: su sombra persigue")
-	tm.olvidar_carga(sa)
+	tm.ataque_enemigo.olvidar_carga(sa)
 	sa.charging = null
 	tm._pixel.tick()   # (la pelea esta parada en esta prueba: el tick a mano)
 	_ver(not tm._pixel._cargas.has(sa), "y se va al soltar o cortarlo")
-	_ver(not tm._tiene_anim_bicho(tm.cuerpo_de(im), "volteado"), "(el normal y el iman no llevan los del vuelo)")
+	_ver(not tm.gestos._tiene_anim_bicho(tm.cuerpo_de(im), "volteado"), "(el normal y el iman no llevan los del vuelo)")
 
 
 # (02/12, las barras de control) UN ATURDIDO QUE ENTRA: llena justo su barra (a un mutante uno solo ya no se la llena).

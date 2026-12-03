@@ -197,7 +197,7 @@ func _pelea_jugada(gen: DungeonGenerator, px: Vector2) -> void:
 		await _esperar(40)
 		var m = cuerpo_caido.get("_muneco")
 		var anim: String = (m as MunecoJugador).anim_actual() if m is MunecoJugador else "?"
-		_afirmar(cuerpo_caido.has_meta(tm.MARCA_CAIDO) and anim.begins_with("muerte"),
+		_afirmar(cuerpo_caido.has_meta(tm.caidos.MARCA_CAIDO) and anim.begins_with("muerte"),
 			"JUGADA: el compañero que cae se tumba en el mapa (anim %s)" % anim)
 	var t0: int = Time.get_ticks_msec()
 	var turnos: int = 0
@@ -277,7 +277,7 @@ func _pelea_jugada(gen: DungeonGenerator, px: Vector2) -> void:
 	_afirmar(is_instance_valid(e) and e.esta_muerto() and e.modulate.a > 0.99 and not e.has_meta("muerto_en_pelea"),
 		"JUGADA: al acabar vuelve como cadaver, visible (alfa %.2f)" % (e.modulate.a if is_instance_valid(e) else -1.0))
 	if cuerpo_caido != null:
-		_afirmar(not cuerpo_caido.has_meta(tm.MARCA_CAIDO), "JUGADA: el compañero caido se levanta al acabar")
+		_afirmar(not cuerpo_caido.has_meta(tm.caidos.MARCA_CAIDO), "JUGADA: el compañero caido se levanta al acabar")
 	var despues: Dictionary = Game.lider().ability_internal
 	var linea: Array = []
 	for k in despues:

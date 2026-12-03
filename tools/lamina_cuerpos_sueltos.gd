@@ -36,7 +36,7 @@ func _draw() -> void:
 	for par in _cuerpos:
 		var n: Node2D = par[0]
 		var t: String = String((par[1] as EnemyData).enemy_name)
-		var r: Rect2 = Tactico.rect_dibujo(n)
+		var r: Rect2 = Tactico._TFormasGolpe.rect_dibujo(n)
 		var bajo: float = r.end.y + float(fs) * 1.6 if r.has_area() else n.global_position.y + 30.0
 		var p := Vector2(n.global_position.x - f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x * 0.5, bajo)
 		draw_string_outline(f, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 1, Color(0, 0, 0, 0.9))
@@ -81,7 +81,7 @@ func _hacer() -> void:
 	var pjs: Array = []
 	for par in _cuerpos:
 		var n: Node2D = par[0]
-		var r: Rect2 = Tactico.rect_dibujo(n)
+		var r: Rect2 = Tactico._TFormasGolpe.rect_dibujo(n)
 		var pies_y: float = r.position.y + r.size.y * 0.9 if r.has_area() else n.global_position.y
 		var pj := Node2D.new()
 		pj.global_position = Vector2((r.position.x if r.has_area() else n.global_position.x - 16.0) - 26.0,
@@ -104,7 +104,7 @@ func _hacer() -> void:
 	for i in _cuerpos.size():
 		var n: Node2D = _cuerpos[i][0]
 		var ed: EnemyData = _cuerpos[i][1]
-		var r: Rect2 = Tactico.rect_dibujo(n)
+		var r: Rect2 = Tactico._TFormasGolpe.rect_dibujo(n)
 		datos.append({"res": String(ed.resource_path), "nombre": String(ed.enemy_name), "escala": ed.escala_visual,
 			"nodo": _v(xf * n.global_position), "dibujo": [_v(xf * r.position), _v(xf * r.end)],
 			"pj": _v(xf * (pjs[i] as Node2D).global_position), "zoom": cam.zoom.x})

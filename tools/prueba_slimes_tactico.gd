@@ -90,10 +90,10 @@ func _correr() -> void:
 	print("--- punteria ---")
 	for nom in HABS:
 		var ab: AbilityData = load("res://resources/abilities/%s.tres" % nom)
-		var plan: Dictionary = t.mejor_apunte(e, ab, al[0])
-		var f = t.forma_de(ab, e, plan["punto"])
+		var plan: Dictionary = t.ataque_enemigo.mejor_apunte(e, ab, al[0])
+		var f = t.formas_golpe.forma_de(ab, e, plan["punto"])
 		var quienes: Array = []
-		for d in t._reparto_en(ab, e, f):
+		for d in t.formas_golpe._reparto_en(ab, e, f):
 			quienes.append("%s x%.2f" % [d["c"].nombre, float(d["escala"])])
 		print("  %s: %s apunta a %s, pilla %d [%s]" % [nom, str(f), str((plan["punto"] as Vector2).round()),
 			int(plan["n"]), ", ".join(quienes)])
@@ -102,7 +102,7 @@ func _correr() -> void:
 			_ver(int(plan["n"]) == 2, "%s pilla a los DOS de delante y no al de lejos" % nom)
 	# La Marea (r120) llega al de lejos? No: esta a 150. Y los dos de dentro, en el anillo de dentro.
 	var marea: AbilityData = load("res://resources/abilities/rey_slime_marea.tres")
-	var rep_m: Array = t._reparto_en(marea, e, t.forma_de(marea, e, t.pies_de(e)))
+	var rep_m: Array = t.formas_golpe._reparto_en(marea, e, t.formas_golpe.forma_de(marea, e, t.pies_de(e)))
 	# (09/10) La Marea cuenta desde el BORDE del slime: los dos de cerca, en el anillo fuerte; el de lejos ya puede caer en
 	# el de fuera (antes no llegaba: contaba desde su centro).
 	var fuertes: int = rep_m.filter(func(d): return is_equal_approx(float(d["escala"]), 1.0) and (d["c"] == al[0] or d["c"] == al[1])).size()
@@ -119,8 +119,8 @@ func _correr() -> void:
 	t._colocar(al[1], t.cuerpo_de(al[1]), pe + Vector2(95, 30) - Vector2(0.0, PoseJugador.PIES_BAJO_NODO))
 	await _esperar(2)
 	_ver(t.hueco_entre(e, al[0]) > t.alcance_de(e), "el de delante esta FUERA del alcance del basico (%.0f)" % t.hueco_entre(e, al[0]))
-	_ver(t._decidir_de_lejos(e) and t.sacar_decidida(e) == escupe, "decide escupir desde lejos sin andar")
-	t._tiradas.clear()
+	_ver(t.ia_mapa._decidir_de_lejos(e) and t.ia_mapa.sacar_decidida(e) == escupe, "decide escupir desde lejos sin andar")
+	t.ia_mapa._tiradas.clear()
 	e.habilidades = habs_antes
 	e.prob_habilidad = prob_antes
 	t._colocar(al[0], t.cuerpo_de(al[0]), sitios[0] - Vector2(0.0, PoseJugador.PIES_BAJO_NODO))
@@ -134,9 +134,9 @@ func _correr() -> void:
 	var arena: ArenaCombate = t._arena()
 	var h: Dictionary = arena.huellas.get(e, {})
 	_ver(not h.is_empty(), "la carga deja huella en el suelo")
-	_ver(not h.is_empty() and (h["color"] as Color).is_equal_approx(t.COLOR_ENEMIGO), "y es ROJA")
-	_ver(t._huellas_red.has(t._cod(e) * t.CLASES_HUELLA + t.CLASE_CARGA), "y viaja a los espejos")
-	var forma_carga = t._cargas[e][2]
+	_ver(not h.is_empty() and (h["color"] as Color).is_equal_approx(t.huellas_red.COLOR_ENEMIGO), "y es ROJA")
+	_ver(t.huellas_red._huellas_red.has(t.huellas_red._cod(e) * t.charcos.CLASES_HUELLA + t.huellas_red.CLASE_CARGA), "y viaja a los espejos")
+	var forma_carga = t.caidos._cargas[e][2]
 	print("  huella: %s en %s" % [str(forma_carga), str(forma_carga.centro.round())])
 	# El primero se aparta lejos; el segundo se queda.
 	t._colocar(al[0], t.cuerpo_de(al[0]), pe + Vector2(0, -130) - Vector2(0.0, PoseJugador.PIES_BAJO_NODO))
@@ -151,13 +151,13 @@ func _correr() -> void:
 	_ver(is_equal_approx(float(vida[al[0]]), al[0].current_hp), "el que se aparto se libra")
 	_ver(al[1].current_hp < float(vida[al[1]]) or combat._log_lines.back().find("falla") >= 0,
 		"al que se quedo le cae (o lo esquiva)")
-	_ver(not arena.huellas.has(e) and not t._cargas.has(e), "al soltar la huella se borra")
+	_ver(not arena.huellas.has(e) and not t.caidos._cargas.has(e), "al soltar la huella se borra")
 	for l in combat._log_lines.slice(maxi(0, combat._log_lines.size() - 2)):
 		print("  log: ", l)
 
 	# 4) ATURDIDO CARGANDO: se le borra la huella.
 	combat.enemigos._enemy_begin_charge(e, rev, al[1])
-	t.olvidar_carga(e)
+	t.ataque_enemigo.olvidar_carga(e)
 	e.charging = null   # como hace el aturdido de verdad (combat_enemigos)
 	_ver(not arena.huellas.has(e), "interrumpida, la huella se va")
 
@@ -190,8 +190,8 @@ func _correr() -> void:
 			vistas[String(sp.animation)] = true
 			alto_max = maxf(alto_max, sp_y0 - sp.position.y)
 		var movido: float = antes_pos.distance_to(t.pos_de(e))
-		print("    forma %s centro %s; pies slime %s; los tuyos %s / %s; log: %s" % [str(t.ultima_forma_enemigo),
-			str(t.ultima_forma_enemigo.centro.round()) if t.ultima_forma_enemigo != null else "-", str(t.pies_de(e).round()),
+		print("    forma %s centro %s; pies slime %s; los tuyos %s / %s; log: %s" % [str(t.tirones.ultima_forma_enemigo),
+			str(t.tirones.ultima_forma_enemigo.centro.round()) if t.tirones.ultima_forma_enemigo != null else "-", str(t.pies_de(e).round()),
 			str(t.pos_de(al[0]).round()), str(t.pos_de(al[1]).round()), combat._log_lines.back()])
 		print("  %s: se movio %.1f px (de %s a %s), subio %.1f, anims %s" % [prueba[0], movido,
 			str(antes_pos.round()), str(t.pos_de(e).round()), alto_max, str(vistas.keys())])
@@ -224,7 +224,7 @@ func _correr() -> void:
 	_ver(vistas.keys().any(func(k): return String(k).begins_with("inflar")), "al cargar se infla")
 	_ver(String(sp.animation).begins_with("hinchado") and cu.has_meta("gesto_pelea"), "y se queda hinchado")
 	e.charging = null
-	t.olvidar_carga(e)
+	t.ataque_enemigo.olvidar_carga(e)
 	vistas.clear()
 	var t3: int = Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t3 < 3000:
@@ -244,11 +244,11 @@ func _correr() -> void:
 	var lado_r: Vector2 = Vector2.RIGHT
 	for cand in [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP]:
 		# (con sitio para una cria a la espalda del de delante: si no, las crias se van a los lados, con razon)
-		var b_c: float = t._hasta_el_borde(t.pies_de(e), cand, t.bulto_de(e))
-		if t.cabe_cria(t.pies_de(e) + cand * (b_c + 40.0 + 70.0), null) and t._en_arena(t.pos_de(e) + cand * (b_c + 150.0)):
+		var b_c: float = t.formas_golpe._hasta_el_borde(t.pies_de(e), cand, t.bulto_de(e))
+		if t.crias.cabe_cria(t.pies_de(e) + cand * (b_c + 40.0 + 70.0), null) and t._en_arena(t.pos_de(e) + cand * (b_c + 150.0)):
 			lado_r = cand
 			break
-	var borde_r: float = t._hasta_el_borde(t.pies_de(e), lado_r, t.bulto_de(e))
+	var borde_r: float = t.formas_golpe._hasta_el_borde(t.pies_de(e), lado_r, t.bulto_de(e))
 	var de_lado: Vector2 = lado_r.orthogonal()
 	t._colocar(al[0], t.cuerpo_de(al[0]), t.pies_de(e) + lado_r * (borde_r + 40) - de_lado * 10 - Vector2(0.0, PoseJugador.PIES_BAJO_NODO))
 	t._colocar(al[1], t.cuerpo_de(al[1]), t.pies_de(e) + lado_r * (borde_r + 40) + de_lado * 70 - Vector2(0.0, PoseJugador.PIES_BAJO_NODO))
@@ -293,7 +293,7 @@ func _correr() -> void:
 		_ver((t.pies_de(c) - pies_cerca).dot(hacia) > 0.0, "y cae DETRAS del tuyo mas cercano")
 		_ver(not cc.has_meta("gesto_pelea"), "y ya ha acabado de nacer")
 	if crias.size() == 2 and t.cuerpo_de(crias[0]) != null and t.cuerpo_de(crias[1]) != null:
-		_ver(t.pos_de(crias[0]).distance_to(t.pos_de(crias[1])) >= t.SEPARA_CRIA - 0.5, "las dos no se pisan")
+		_ver(t.pos_de(crias[0]).distance_to(t.pos_de(crias[1])) >= t.crias.SEPARA_CRIA - 0.5, "las dos no se pisan")
 	print("  anims de las crias: %s" % str(anims_cria.keys()))
 	_ver(anims_cria.has("nacer"), "se levantan del charco ('nacer')")
 	# (y vuelven a donde estaban, que las pruebas de abajo cuentan con ese sitio)
@@ -336,9 +336,9 @@ func _correr() -> void:
 	pj_otro.set_meta("cuerpo_red", 0)     # ...y este es el cuerpo que me pinta la red
 	Net._avatares[99] = cu_otro
 	t._pos[otro] = p_otro0
-	t._deslices.clear()
-	t.pedir_tiron(otro, e, -40.0)
-	var d_emp: Dictionary = t._deslices.back() if not t._deslices.is_empty() else {}
+	t.crias._deslices.clear()
+	t.tirones.pedir_tiron(otro, e, -40.0)
+	var d_emp: Dictionary = t.crias._deslices.back() if not t.crias._deslices.is_empty() else {}
 	_ver(not d_emp.is_empty() and int(d_emp["modo"]) == t.Desliz.EMPUJON, "sale como desliz EMPUJON (por red)")
 	_ver(t._tirones.is_empty(), "y no como tiron local")
 	var p_fin: Vector2 = t._pos[otro]
@@ -352,8 +352,8 @@ func _correr() -> void:
 	pj_otro.remove_meta("cuerpo_red")
 	Net._avatares.erase(99)
 	Net.activo = false
-	t._deslices.clear()
-	t.anotar_desliz(otro, p_fin, t.Desliz.EMPUJON, 1)
+	t.crias._deslices.clear()
+	t.deslices.anotar_desliz(otro, p_fin, t.Desliz.EMPUJON, 1)
 	await get_tree().create_timer(0.3, true, false, true).timeout
 	_ver(cu_otro.global_position.distance_to(p_otro0) < 0.5, "su maquina espera al golpe")
 	combat._fx.golpe_encajado.emit(combat._bloque_de(otro), 0.2)

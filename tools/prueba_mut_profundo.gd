@@ -221,7 +221,7 @@ func _correr() -> void:
 	_poner(tm, al[0], pa + Vector2(-70, 0))
 	_lejos(tm, al, pa, [al[0]])
 	var rm: AbilityData = _segura("slime_reventon_marea")
-	tm.guardar_carga_enemigo(arr, rm, al[0])
+	tm.ataque_enemigo.guardar_carga_enemigo(arr, rm, al[0])
 	tm._tirones.clear()
 	var hp: float = al[0].current_hp
 	seed(4242)
@@ -237,7 +237,7 @@ func _correr() -> void:
 	_poner(tm, al[0], pa + Vector2(-45, 0))
 	_poner(tm, al[1], pa + Vector2(-95, 0))
 	_lejos(tm, al, pa, [al[0], al[1]])
-	tm._animar(tm.cuerpo_de(arr), Vector2(-1, 0), false)
+	tm.gestos._animar(tm.cuerpo_de(arr), Vector2(-1, 0), false)
 	tm._tirones.clear()
 	var h0: float = al[0].current_hp
 	var h1: float = al[1].current_hp
@@ -266,7 +266,7 @@ func _correr() -> void:
 	_poner(tm, al[0], pe + Vector2(-70, 0))
 	_lejos(tm, al, pe, [al[0]])
 	var eh: AbilityData = _segura("slime_estallido_helado")
-	tm.guardar_carga_enemigo(esc, eh, al[0])
+	tm.ataque_enemigo.guardar_carga_enemigo(esc, eh, al[0])
 	hp = al[0].current_hp
 	seed(4242)
 	en._enemy_use_ability(esc, eh)
@@ -279,7 +279,7 @@ func _correr() -> void:
 	pe = tm.pies_de(esc)
 	_poner(tm, al[0], pe + Vector2(-45, 0))
 	_lejos(tm, al, pe, [al[0]])
-	tm._animar(tm.cuerpo_de(esc), Vector2(-1, 0), false)
+	tm.gestos._animar(tm.cuerpo_de(esc), Vector2(-1, 0), false)
 	seed(4242)
 	en._enemy_use_ability(esc, _segura("slime_aliento_gelido"), al[0])
 	_ver(al[0].has_status(StatusEffects.Id.CONGELACION), "el vaho congela al de delante")
@@ -290,11 +290,11 @@ func _correr() -> void:
 	pe = tm.pies_de(esc)
 	_poner(tm, al[0], pe + Vector2(-80, 0))
 	_lejos(tm, al, pe, [al[0]])
-	tm._animar(tm.cuerpo_de(esc), Vector2(-1, 0), false)
+	tm.gestos._animar(tm.cuerpo_de(esc), Vector2(-1, 0), false)
 	hp = al[0].current_hp
 	seed(4242)
 	en._enemy_use_ability(esc, _segura("slime_carambanos"), al[0])
-	var fc = tm.ultima_forma_enemigo
+	var fc = tm.tirones.ultima_forma_enemigo
 	_ver(fc != null and fc.en_bolas(), "la huella es una fila de circulos")
 	_ver(al[0].current_hp < hp and al[0].has_status(StatusEffects.Id.CONGELACION), "le cae uno y le congela")
 	await _esperar(3)

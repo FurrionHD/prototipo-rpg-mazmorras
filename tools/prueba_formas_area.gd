@@ -78,8 +78,8 @@ func _probar_geometria() -> void:
 	_afirmar(lt.tramo_de(Rect2(Vector2(100, -5), Vector2(10, 10))) == 2, "linea a tramos: al fondo deberia ser el 2")
 	# Y viaja por red entera: largo, ancho y el del fondo.
 	var tac: GDScript = load("res://scripts/ui/combat_tactico.gd")
-	var d: PackedFloat32Array = tac._empaquetar(3, 1, v, 0.0)
-	var vuelta: CombatFormas.Forma = tac._desempaquetar(d, 0)[2]
+	var d: PackedFloat32Array = tac._THuellasRed._empaquetar(3, 1, v, 0.0)
+	var vuelta: CombatFormas.Forma = tac._THuellasRed._desempaquetar(d, 0)[2]
 	_afirmar(is_equal_approx(vuelta.largo, 150.0) and is_equal_approx(vuelta.ancho, 60.0)
 		and is_equal_approx(vuelta.ancho_fin, 0.0), "linea: no vuelve igual por red")
 

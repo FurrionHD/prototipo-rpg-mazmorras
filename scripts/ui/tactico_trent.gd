@@ -58,7 +58,7 @@ func tick() -> void:
 		if cb.costra_max > 0.0 and _t._pantalla._aliados.has(cb):
 			var tenia: bool = bool(_capa.get(cb, cb.costra_vista() > 0.0))
 			if tenia and cb.costra_vista() <= 0.0 and vivo:
-				TrentAire.estallido(arena, caja, _t._cod(cb) + randi() % 97)
+				TrentAire.estallido(arena, caja, _t.huellas_red._cod(cb) + randi() % 97)
 			_capa[cb] = cb.costra_vista() > 0.0
 
 
@@ -72,11 +72,11 @@ func _tick_puntos(arena: ArenaCombate, c: Combatant, vivo: bool) -> void:
 		return
 	# Encima de lo que se ve: los tuyos, del muñeco entero (su caja de choque es solo la parte de abajo).
 	var m = (_t.cuerpo_de(c) as Node2D).get("_muneco")
-	var caja: Rect2 = _t.rect_dibujo_entero(m) if m is Node2D else Rect2()
+	var caja: Rect2 = _t.formas_golpe.rect_dibujo_entero(m) if m is Node2D else Rect2()
 	if not caja.has_area():
 		caja = _t.bulto_visual(c)
 	if n == null or not is_instance_valid(n):
-		n = AranaAire.puntos(arena, caja, _t._cod(c))
+		n = AranaAire.puntos(arena, caja, _t.huellas_red._cod(c))
 		_puntos[c] = n
 	n.seguir(caja)
 	var tope: int = maxi(c.costra_turnos, 1)
@@ -93,8 +93,8 @@ func _uno(arena: ArenaCombate, tabla: Dictionary, c: Combatant, quiere: bool, ca
 		if not hay:
 			var cu_g: Node2D = _t.cuerpo_de(c)
 			var spr_g = cu_g.get("_sprite") if cu_g != null else null
-			n = AmbarAire.pegado(arena, modo, caja, _t._cod(c)) if de_ambar \
-				else TrentAire.pegado(arena, modo, caja, nivel, _t._cod(c), spr_g as AnimatedSprite2D if spr_g is AnimatedSprite2D else null)
+			n = AmbarAire.pegado(arena, modo, caja, _t.huellas_red._cod(c)) if de_ambar \
+				else TrentAire.pegado(arena, modo, caja, nivel, _t.huellas_red._cod(c), spr_g as AnimatedSprite2D if spr_g is AnimatedSprite2D else null)
 			if n == null:
 				return
 			tabla[c] = n

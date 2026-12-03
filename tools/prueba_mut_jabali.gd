@@ -159,8 +159,8 @@ func _pelea() -> void:
 	en._enemy_use_ability(jab, cornada, yo)
 	_ver(not jab.ability_ready(cornada.rota), "con ellos rotos usa la de los muñones (%s)" % cornada.rota.nombre)
 	_ver(not jab.ability_ready(cornada), "(y la de cristal se enfria igual, o la volveria a elegir)")
-	tm._tick_jabali()
-	_ver(String(tm._jabali_var.get(cu, "")) == "rotos", "su sprite pasa a la variante rota")
+	tm.pasivas_vista._tick_jabali()
+	_ver(String(tm.pasivas_vista._jabali_var.get(cu, "")) == "rotos", "su sprite pasa a la variante rota")
 	var est: int = 0
 	for n in tm._arena().get_children():
 		if n.get_meta("jabali", -1) == JabaliAire.Modo.ESTALLIDO:
@@ -172,8 +172,8 @@ func _pelea() -> void:
 		turnos += 1
 	# (se los parte en SU turno: rotos los 2 siguientes, y al empezar el 3o ya le han crecido -> 3 pasos de turno)
 	_ver(turnos == 3, "rotos 2 turnos suyos y al 3o le han crecido (%d pasos de turno)" % turnos)
-	tm._tick_jabali()
-	_ver(String(tm._jabali_var.get(cu, "")) == "", "y vuelve a verse entero")
+	tm.pasivas_vista._tick_jabali()
+	_ver(String(tm.pasivas_vista._jabali_var.get(cu, "")) == "", "y vuelve a verse entero")
 
 	print("7) LAS ESPORAS")
 	_poner(tm, jab, ps + Vector2(24, 0))
@@ -222,7 +222,7 @@ func _pelea() -> void:
 	combat.fuego_al_musgo(jab, Elementos.Elemento.FUEGO)
 	_ver(jab.has_status(StatusEffects.Id.MUSGO_QUEMADO), "un golpe de fuego le quema el musgo")
 	_ver(is_equal_approx(combat.mult_chepa(jab, true), 1.0), "y ya le entran las areas enteras")
-	tm._tick_jabali()
+	tm.pasivas_vista._tick_jabali()
 	var qu: int = 0
 	for n in tm._arena().get_children():
 		if n.get_meta("jabali", -1) == JabaliAire.Modo.QUEMA:
@@ -231,8 +231,8 @@ func _pelea() -> void:
 		"arde: su animacion de quemarse con las llamas")
 	var pelado: bool = false
 	for _i in 300:
-		tm._tick_jabali()
-		if String(tm._jabali_var.get(cu, "")) == "pelado":
+		tm.pasivas_vista._tick_jabali()
+		if String(tm.pasivas_vista._jabali_var.get(cu, "")) == "pelado":
 			pelado = true
 			break
 		await get_tree().process_frame

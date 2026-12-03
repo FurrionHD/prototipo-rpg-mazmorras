@@ -98,7 +98,7 @@ func _hoja(ed: EnemyData, nom: String, salida: String) -> void:
 	cuerpo.add_child(spr)
 	spr.play(&"idle_0")
 	spr.pause()
-	var rd: Rect2 = _TACTICO.rect_dibujo(cuerpo)
+	var rd: Rect2 = _TACTICO._TFormasGolpe.rect_dibujo(cuerpo)
 	spr.position = -Vector2(rd.get_center().x, rd.position.y + rd.size.y * ed.centro_suelo_real())
 	var alto: float = maxf(rd.size.y, rd.size.x)
 	var z: float = float(LADO) / (alto * 1.35)
@@ -125,7 +125,7 @@ func _hoja(ed: EnemyData, nom: String, salida: String) -> void:
 		var span: float = CombatFX.T_ENCADENADO * float(int(at["golpes"]) - 1)
 		var base: String = String(anim).rsplit("_", true, 1)[0]
 		var dur: float = adel + span + CombatFX.T_ANIM_COLA
-		var ritmo: float = 1.0 if base in _TACTICO._GESTO_A_SU_RITMO else natural / dur
+		var ritmo: float = 1.0 if base in _TACTICO._TGestos._GESTO_A_SU_RITMO else natural / dur
 		# El marco que se ve en el instante del impacto (t = 0 es el golpe; el gesto arranco en -adel).
 		var marco_imp: int = clampi(int(floor(adel * ritmo * fps)), 0, n - 1)
 		# EL MARCO DEL GOLPE, medido: mirando al E, el marco en el que el dibujo llega MAS LEJOS hacia delante (en un golpe,
@@ -210,7 +210,7 @@ func _tiras(ed: EnemyData, nom: String, salida: String) -> void:
 	cuerpo.add_child(spr)
 	spr.play(&"idle_0")
 	spr.pause()
-	var rd: Rect2 = _TACTICO.rect_dibujo(cuerpo)
+	var rd: Rect2 = _TACTICO._TFormasGolpe.rect_dibujo(cuerpo)
 	spr.position = -Vector2(rd.get_center().x, rd.position.y + rd.size.y * ed.centro_suelo_real())
 	var z: float = float(LADO) / (maxf(rd.size.y, rd.size.x) * 1.5)
 	_cam.zoom = Vector2(z, z)
@@ -234,7 +234,7 @@ func _tiras(ed: EnemyData, nom: String, salida: String) -> void:
 		var base: String = String(anim).rsplit("_", true, 1)[0]
 		var dur: float = adel + span + CombatFX.T_ANIM_COLA
 		var fps: float = maxf(spr.sprite_frames.get_animation_speed(anim), 0.1)
-		var ritmo: float = 1.0 if base in _TACTICO._GESTO_A_SU_RITMO else (float(n) / fps) / dur
+		var ritmo: float = 1.0 if base in _TACTICO._TGestos._GESTO_A_SU_RITMO else (float(n) / fps) / dur
 		var marco_imp: int = clampi(int(floor(adel * ritmo * fps)), 0, n - 1)
 		for k in n:
 			spr.animation = anim

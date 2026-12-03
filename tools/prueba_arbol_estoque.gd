@@ -57,7 +57,7 @@ func _montar(hab: String, ids: Array) -> AbilityData:
 # EL SIGUIENTE TURNO de uno de los tuyos (el que sea): espera a que acaben los efectos y llegue, y le llena la energia.
 func _turno() -> Combatant:
 	await _esperar_a(func() -> bool: return combat._fx == null or not combat._fx.ocupado(), 10.0)
-	await _esperar_a(func() -> bool: return t._deslices.is_empty(), 5.0)
+	await _esperar_a(func() -> bool: return t.crias._deslices.is_empty(), 5.0)
 	if not await _esperar_a(func() -> bool: return t._fase == t.Fase.MOVIENDO, 30.0):
 		print("MAL: no llego un turno de los tuyos")
 		return null
@@ -86,7 +86,7 @@ func _colocar(yo: Combatant, seps: Array, fuera: Array = [0.0, 0.0, 0.0]) -> voi
 
 func _lanzar(ab: AbilityData, punto: Vector2) -> void:
 	combat._state = combat.State.WAITING_PLAYER
-	t.anotar_apunte([punto.x, punto.y])
+	t.ataque_enemigo.anotar_apunte([punto.x, punto.y])
 	combat.habilidades._usar_habilidad(ab, true)
 
 
@@ -145,12 +145,12 @@ func _estocada() -> void:
 	var yo: Combatant = await _turno()
 	await _colocar(yo, [12.0, 38.0, 64.0])
 	var punta: Vector2 = t.pies_de(es[2]) + lado * 10.0
-	t.anotar_apunte([punta.x, punta.y])
-	var base_rep: Array = t.reparto_habilidad(_montar("estocada_penetrante", []), yo)
+	t.ataque_enemigo.anotar_apunte([punta.x, punta.y])
+	var base_rep: Array = t.formas_golpe.reparto_habilidad(_montar("estocada_penetrante", []), yo)
 	_ver(base_rep.size() == 3 and base_rep.all(func(o): return is_equal_approx(float(o["escala"]), 1.0)),
 		"de serie, la linea pega entera a los tres")
 	var esc_de := {}
-	for o in t.reparto_habilidad(_montar("estocada_penetrante", ["atravesar", "ensartar"]), yo):
+	for o in t.formas_golpe.reparto_habilidad(_montar("estocada_penetrante", ["atravesar", "ensartar"]), yo):
 		esc_de[o["c"]] = float(o["escala"])
 	_ver(is_equal_approx(esc_de.get(es[0], 0.0), 1.0) and is_equal_approx(esc_de.get(es[1], 0.0), 1.15)
 		and is_equal_approx(esc_de.get(es[2], 0.0), 1.3), "Ensartar: el 1o entero, el 2o +15 %, el 3o +30 %")
@@ -186,28 +186,28 @@ func _paso() -> void:
 	var yo: Combatant = await _turno()
 	await _colocar(yo, [4.0, 40.0, 300.0], [0.0, 0.0, 80.0])   # con hueco detras del 2o, donde caer
 	var lejos: Vector2 = t.pies_de(yo) + lado * 200.0
-	t.anotar_apunte([lejos.x, lejos.y])
+	t.ataque_enemigo.anotar_apunte([lejos.x, lejos.y])
 	var corte: AbilityData = _montar("paso_ligero", ["paso_largo", "al_costado", "pasar_cortando"])
 	corte.forma_rango = 170.0   # que caiga pasado el 2o (sus cajas son anchas)
 	var esc := {}
-	for o in t.reparto_habilidad(corte, yo):
+	for o in t.formas_golpe.reparto_habilidad(corte, yo):
 		esc[o["c"]] = float(o["escala"])
 	print("    Pasar cortando: %s" % str(es.map(func(e): return esc.get(e, -1.0))))
-	var plan_c: Dictionary = t.plan_paso(corte, yo)
-	print("    plan: modo %d, de %s a %s; bultos %s" % [int(plan_c["modo"]), str(t.pies_de(yo)), str(Vector2(plan_c["hasta"]) + t._bajo_de(yo)),
+	var plan_c: Dictionary = t.deslices.plan_paso(corte, yo)
+	print("    plan: modo %d, de %s a %s; bultos %s" % [int(plan_c["modo"]), str(t.pies_de(yo)), str(Vector2(plan_c["hasta"]) + t.deslices._bajo_de(yo)),
 		str(es.map(func(e): return t.bulto_de(e)))])
 	_ver(is_equal_approx(esc.get(es[0], 0.0), 1.0) and is_equal_approx(esc.get(es[1], 0.0), 0.3),
 		"Pasar cortando: el de la estocada entero, el que cruzas al 30 %")
 	_ver(not esc.has(es[2]) or is_equal_approx(esc[es[2]], 0.3), "y al que no cruzas, nada")
 
 	# AL COSTADO: de cara, no; de espaldas, si.
-	t._pies_golpe.erase(yo)
+	t.deslices._pies_golpe.erase(yo)
 	t.cuerpo_de(es[0]).set("_facing", -lado)
-	_ver(not t.golpe_de_costado(yo, es[0]), "Al costado: si te mira, no cuenta")
+	_ver(not t.deslices.golpe_de_costado(yo, es[0]), "Al costado: si te mira, no cuenta")
 	t.cuerpo_de(es[0]).set("_facing", lado)
-	_ver(t.golpe_de_costado(yo, es[0]), "Al costado: de espaldas, si")
+	_ver(t.deslices.golpe_de_costado(yo, es[0]), "Al costado: de espaldas, si")
 	t.cuerpo_de(es[0]).set("_facing", lado.orthogonal())
-	_ver(t.golpe_de_costado(yo, es[0]), "Al costado: de lado, si")
+	_ver(t.deslices.golpe_de_costado(yo, es[0]), "Al costado: de lado, si")
 
 	# IDA Y VUELTA + ENCADENAR + PRESTEZA MAYOR: el enemigo a 50 px (paso ANTES), al acabar vuelves a tu sitio.
 	var ida: AbilityData = _montar("paso_ligero", ["al_costado", "encadenar", "presteza_mayor"])
@@ -217,7 +217,7 @@ func _paso() -> void:
 	var sitio: Vector2 = t.pos_de(yo)
 	var hp0: float = es[0].current_hp
 	_lanzar(ida, t.pies_de(yo) + lado * 60.0)
-	var vueltas: int = t._deslices.filter(func(dd): return dd["c"] == yo and int(dd["modo"]) == t.Desliz.VUELTA).size()
+	var vueltas: int = t.crias._deslices.filter(func(dd): return dd["c"] == yo and int(dd["modo"]) == t.Desliz.VUELTA).size()
 	_ver(vueltas == 1, "Ida y vuelta: pide la vuelta")
 	_ver(is_equal_approx(yo.descuento_hab, 0.2), "Encadenar: tu siguiente habilidad, -20 %")
 	var fin: AbilityData = load(HAB % "fintas")
@@ -227,7 +227,7 @@ func _paso() -> void:
 	var lej: Array = [0.0]   # (las lambdas copian las variables: un Array si se comparte)
 	await _esperar_a(func() -> bool:
 		lej[0] = maxf(float(lej[0]), t.cuerpo_de(yo).global_position.distance_to(sitio))
-		return t._deslices.is_empty(), 10.0)
+		return t.crias._deslices.is_empty(), 10.0)
 	var lejos_max: float = float(lej[0])
 	print("    Ida y vuelta: se alejo %.0f px y acaba a %.0f px de donde estaba" % [lejos_max,
 		t.cuerpo_de(yo).global_position.distance_to(sitio)])
@@ -265,10 +265,10 @@ func _punzada() -> void:
 	# el 1o en la linea; el 2o, pegado al 1o pero fuera de la linea; el 3o, detras en la linea y lejos
 	await _colocar(yo, [12.0, 14.0, 90.0], [0.0, 34.0, 0.0])
 	var punta: Vector2 = t.pies_de(es[0]) + lado * 20.0
-	t.anotar_apunte([punta.x, punta.y])
+	t.ataque_enemigo.anotar_apunte([punta.x, punta.y])
 	var cad: AbilityData = _montar("punzada_al_nervio", ["nervio_brazo", "temblor", "cadena_nerviosa"])
 	var esc := {}
-	for o in t.reparto_habilidad(cad, yo):
+	for o in t.formas_golpe.reparto_habilidad(cad, yo):
 		esc[o["c"]] = float(o["escala"])
 	print("    Cadena: %s" % str(es.map(func(e): return esc.get(e, -1.0))))
 	_ver(is_equal_approx(esc.get(es[0], 0.0), 1.0) and is_equal_approx(esc.get(es[1], 0.0), 0.5) and not esc.has(es[2]),
@@ -391,9 +391,9 @@ func _guardia() -> void:
 	# OJOS EN LA ESPALDA
 	t.cuerpo_de(yo).set("_facing", -lado)
 	t._frente_defensa.erase(yo)
-	_ver(not t.cubre_de_frente(yo, e), "sin Ojos en la espalda, por detras no cubre")
+	_ver(not t.impactos.cubre_de_frente(yo, e), "sin Ojos en la espalda, por detras no cubre")
 	yo.guardia_todos_lados = true
-	_ver(t.cubre_de_frente(yo, e), "Ojos en la espalda: cubre por detras")
+	_ver(t.impactos.cubre_de_frente(yo, e), "Ojos en la espalda: cubre por detras")
 	yo.salir_de_guardia()
 
 
@@ -432,7 +432,7 @@ func _fintas_y_danza() -> void:
 	var hp0: Array = es.map(func(e): return e.current_hp)
 	_lanzar(apiñada, t.pies_de(yo) + lado * 200.0)
 	var pegados: int = range(3).filter(func(i): return es[i].current_hp < float(hp0[i])).size()
-	await _esperar_a(func() -> bool: return t._deslices.is_empty(), 10.0)
+	await _esperar_a(func() -> bool: return t.crias._deslices.is_empty(), 10.0)
 	var avanzo: float = (t.pies_de(yo) - sitio).dot(lado)
 	print("    apiñados: pega a %d, avanza %.0f px (el 1o esta a %.0f, el ultimo a %.0f)" % [pegados, avanzo,
 		(t.pies_de(es[0]) - sitio).dot(lado), (t.pies_de(es[2]) - sitio).dot(lado)])

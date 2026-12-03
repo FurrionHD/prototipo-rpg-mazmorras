@@ -55,7 +55,7 @@ func _montar(hab: String, ids: Array) -> AbilityData:
 
 func _turno() -> Combatant:
 	await _esperar_a(func() -> bool: return combat._fx == null or not combat._fx.ocupado(), 10.0)
-	await _esperar_a(func() -> bool: return t._deslices.is_empty(), 5.0)
+	await _esperar_a(func() -> bool: return t.crias._deslices.is_empty(), 5.0)
 	# (los empujones van con retraso: uno del caso anterior moveria a un enemigo ya recolocado)
 	await _esperar_a(func() -> bool: return t._tirones.is_empty(), 5.0)
 	if not await _esperar_a(func() -> bool: return t._fase == t.Fase.MOVIENDO, 30.0):
@@ -87,7 +87,7 @@ func _colocar(yo: Combatant, seps: Array) -> void:
 
 func _lanzar(ab: AbilityData, punto: Vector2) -> void:
 	combat._state = combat.State.WAITING_PLAYER
-	t.anotar_apunte([punto.x, punto.y])
+	t.ataque_enemigo.anotar_apunte([punto.x, punto.y])
 	combat.habilidades._usar_habilidad(ab, true)
 
 
@@ -261,7 +261,7 @@ func _embestida() -> void:
 	await _colocar(yo, [8.0, 8.0 + t.radio_pisa(es[0]) * 2.0 + 2.0, 200.0])
 	var ch: AbilityData = _montar("embestida", ["contra_la_pared", "choque_en_cadena"])
 	ch.infalible = true
-	var choque: Dictionary = t.choque_de_tiron(es[0], yo, ch.tiron)
+	var choque: Dictionary = t.tirones.choque_de_tiron(es[0], yo, ch.tiron)
 	_ver(choque.get("contra") == es[1], "el empujon lo estampa contra el de detras")
 	# (01/12) el de detras SE PUEDE APARTAR: aqui sin esquiva ninguna, para ver el choque entero
 	var penal1: float = es[1].evasion_penal

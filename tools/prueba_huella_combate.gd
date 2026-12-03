@@ -333,14 +333,14 @@ func _piloto(pelea: Node, escenario: String, turno: int, sabe: Node = null) -> S
 	# EN EL MAPA, elegir algo abre el APUNTADO: se apunta al cuerpo del objetivo y se confirma, como un clic.
 	# Si no sale (lejos, tapado...), se cancela y en este turno ya solo se ataca o se defiende.
 	var tm = pelea.get("turno_mapa")
-	if tm != null and tm.esta_apuntando():
+	if tm != null and tm.apuntado.esta_apuntando():
 		var obj: Combatant = pelea._objetivo()
 		var cuerpo: Node2D = tm.cuerpo_de(obj) if obj != null else null
-		tm.raton_simulado = cuerpo.global_position if cuerpo != null else Vector2.ZERO
-		tm._refrescar_apunte(tm.raton_simulado)
-		tm._confirmar_apunte()
-		if tm.esta_apuntando():
-			tm._cancelar_apunte()
+		tm.apuntado.raton_simulado = cuerpo.global_position if cuerpo != null else Vector2.ZERO
+		tm.apuntado._refrescar_apunte(tm.apuntado.raton_simulado)
+		tm.apuntado._confirmar_apunte()
+		if tm.apuntado.esta_apuntando():
+			tm.apuntado._cancelar_apunte()
 			_turno_atras = turno
 			return "apunte: no sale"
 		return "apunte: confirmado"

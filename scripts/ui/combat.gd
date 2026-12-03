@@ -649,7 +649,7 @@ func _vuelo_corto(obj: Combatant, quien: Combatant) -> void:
 		return   # solo cuerpo a cuerpo
 	if randf() >= obj.vuelo_corto_prob:
 		return
-	turno_mapa.pedir_salto_atras(obj, quien, VUELO_CORTO_PX)
+	turno_mapa.impactos.pedir_salto_atras(obj, quien, VUELO_CORTO_PX)
 	var d: float = enemigos.corte_viento(obj, quien, obj.cortes_viento if obj.cortes_viento > 0.0 else 0.5)
 	_update_hp()
 	_log_extra("💨 %s bate las alas, salta atrás y le suelta un corte a %s%s" % [_etq(obj), quien.nombre,
@@ -712,9 +712,9 @@ func _revienta(e: Combatant) -> void:
 	var ab: AbilityData = e.revienta_al_morir
 	var caja: Rect2 = turno_mapa.bulto_de(e)
 	var radio: float = ab.forma_radio + maxf(caja.size.x, caja.size.y) * 0.5
-	turno_mapa.poner_charco(e, ab, CombatFormas.circulo(turno_mapa.pies_de(e), radio), turno_mapa.CLASE_MUERTE)
+	turno_mapa.charcos.poner_charco(e, ab, CombatFormas.circulo(turno_mapa.pies_de(e), radio), turno_mapa.CLASE_MUERTE)
 	_log_extra("💨 %s revienta y deja %s." % [_etq(e), ab.charco_texto])
-	turno_mapa.charcos_al_nacer()
+	turno_mapa.charcos.charcos_al_nacer()
 
 
 # EL SET CONTAGIO (10/11, la runa del micónido; numeros aprobados el 09/11): el enemigo 'e' que 'quien' derrota con Veneno
@@ -806,7 +806,7 @@ func _dividirse(e: Combatant) -> void:
 	var salen: int = 0
 	# (09/10, el 14 del playtest 08/10) De donde salen y hacia donde, ANTES de meterlas: la primera puede estrenar el
 	# hueco del propio brotado y desde ahi ya no se le encuentra el cuerpo. Salen a LADOS OPUESTOS, de lado respecto a
-	# los tuyos, lanzadas en arco a 50-80 px del borde de su cuerpo (CombatTactico.lanzar_cria).
+	# los tuyos, lanzadas en arco a 50-80 px del borde de su cuerpo (CombatTactico._TCrias.lanzar_cria).
 	var origen := Vector2.ZERO
 	var caja := Rect2()
 	var hacia := Vector2.DOWN
@@ -826,8 +826,8 @@ func _dividirse(e: Combatant) -> void:
 			break   # no cabe ninguno mas
 		salen += 1
 		var lado: float = 1.0 if k % 2 == 0 else -1.0
-		var hasta: Vector2 = turno_mapa.sitio_cria_lanzada(caja, normal, hacia.rotated(lado * PI * 0.5))
-		turno_mapa.lanzar_cria(cria, normal, origen, hasta, false, e.color_visual)
+		var hasta: Vector2 = turno_mapa.crias.sitio_cria_lanzada(caja, normal, hacia.rotated(lado * PI * 0.5))
+		turno_mapa.crias.lanzar_cria(cria, normal, origen, hasta, false, e.color_visual)
 	if salen > 0:
 		_update_hp()
 		_log_extra("🫧 %s se encoge... ¡y de él salen %d %s!" % [_etq(e), salen, normal.enemy_name.to_lower()
@@ -860,7 +860,7 @@ func _florecer(e: Combatant) -> void:
 	if altas._meter_enemigo(c, true) < 0:
 		return   # no cabe ninguno mas
 	# Se levanta donde cayo (un saltito en el sitio: el hongo lo pone de pie de un tiron).
-	turno_mapa.lanzar_cria(c, data, pies, pies, false, Color(0, 0, 0, 0), false, mut)
+	turno_mapa.crias.lanzar_cria(c, data, pies, pies, false, Color(0, 0, 0, 0), false, mut)
 	_update_hp()
 	print("[florecer] %s se levanta florecido (%.0f/%.0f)" % [e.nombre, c.current_hp, c.max_hp])
 	_log_extra("🌿 De %s brotan setas por la espalda... y se vuelve a poner en pie." % _etq(e))
@@ -869,7 +869,7 @@ func _florecer(e: Combatant) -> void:
 # TU PERSONAJE FLORECIDO (09/11, parte D, fase 1, memoria miconido-mutante): el tuyo que cae INFECTADO se levanta en el
 # bando del hongo. Es OTRO luchador hecho con su ficha (Game.ficha.crear_player_combatant: sus stats y su arma), con la vida
 # x FLORECIDO_PJ_VIDA entera, el estado FLORECIDO, sin botin (entra como invocado) y, en esta fase, solo su BASICO (el
-# de su arma). Su cuerpo es el MUÑECO del caido, prestado (CombatTactico.prestar_cuerpo). El personaje sigue caido
+# de su arma). Su cuerpo es el MUÑECO del caido, prestado (CombatTactico._TCaidos.prestar_cuerpo). El personaje sigue caido
 # como siempre: al acabar la pelea se levanta con 1, igual que cualquier KO.
 const FLORECIDO_PJ_VIDA := 2.0
 
@@ -880,9 +880,9 @@ const FLORECIDO_PJ_VIDA := 2.0
 # no cuentan (en la fila, las reglas de area de los enemigos); crit_extra, penetracion_extra, escudo_desde_golpe (el golpe
 # de escudo con la DEFENSA) y dual_a_la_vez van golpe a golpe en CombatEnemigos._enemy_resolver_golpes_ (con sus manos);
 # municion_por_uso, sin gastar de tu bolsa (pega con su arma); salto_espalda y avance, con el salto y el recorrido de los
-# enemigos (CombatTactico.mover_enemigo).
+# enemigos (CombatTactico._TAtaqueEnemigo.mover_enemigo).
 # TANDA 3a (ya resueltos): los APOYOS (forma_a_aliados) van a SU bando, los bichos (CombatEnemigos._apoyo_florecido, con
-# CombatTactico.apoyo_de_enemigo: a quien mas lo necesita o donde pille a mas), con limpia_debuffs; la imbuicion de su
+# CombatTactico._TFormasGolpe.apoyo_de_enemigo: a quien mas lo necesita o donde pille a mas), con limpia_debuffs; la imbuicion de su
 # arma (imbue_*) y reduce_cooldowns, a si mismo (_propio_florecido); el paso, en mover_enemigo.
 # TANDA 3b (ya resueltos): las DEFENSAS. Tus golpes ya miran si un enemigo defiende o esta en guardia (y le pueden
 # contestar), y a quien cubre (CombatPantalla.enemigo_defiende / cobertura_enemiga / respuesta_enemiga); el florecido se
@@ -926,7 +926,7 @@ static func habilidad_de_hechizo(sp: SpellData) -> AbilityData:
 		return null
 	if _hab_de_hechizo.has(sp):
 		return _hab_de_hechizo[sp]
-	var ab: AbilityData = CombatTactico.crear_huella_hechizo(sp)
+	var ab: AbilityData = CombatTactico._THechizosMapa.crear_huella_hechizo(sp)
 	ab.es_magico = true
 	ab.elemento_golpe = int(sp.elemento)
 	ab.carga_turnos = maxi(1, sp.longitud())
@@ -995,9 +995,9 @@ func _florecer_personaje(al: Combatant) -> void:
 		c.alcance = w.alcance_real()
 	c.apply_status(StatusEffects.Id.FLORECIDO)
 	# El prestamo ANTES de meterlo: el roster que viaja a los espejos lleva ya su direccion (la del muñeco del caido).
-	turno_mapa.prestar_cuerpo(c, al)
+	turno_mapa.caidos.prestar_cuerpo(c, al)
 	if altas._meter_enemigo(c, true) < 0:
-		turno_mapa.devolver_cuerpo(c)
+		turno_mapa.caidos.devolver_cuerpo(c)
 		return   # no cabe
 	_update_hp()
 	print("[florecer] %s se levanta florecido contra los suyos (%.0f de vida, %.0f/%.0f de energia, habilidades: %s)" % [
@@ -1063,7 +1063,7 @@ func _camada_salta(rey: Combatant, victima: Combatant) -> String:
 	for rata in ratas.slice(0, CAMADA_MAX):
 		if not victima.is_alive():
 			break
-		turno_mapa.pedir_salto(rata, victima, rey)
+		turno_mapa.deslices.pedir_salto(rata, victima, rey)
 		var estilo: int = efectos._estilo_de_habilidad(null, rata)
 		var r := StatsMath.resolve_attack(rata, victima, false)
 		_aplicar_pasivas(r, rata, victima)
@@ -1092,10 +1092,10 @@ func _mult_pasivas(atacante: Combatant, defensor: Combatant) -> float:
 	var m: float = 1.0
 	if defensor.volteo_mult != 1.0 and defensor.aturdido():
 		m *= defensor.volteo_mult
-	elif defensor.caparazon_frente != 1.0 and turno_mapa.cubre_de_frente(defensor, atacante):
+	elif defensor.caparazon_frente != 1.0 and turno_mapa.impactos.cubre_de_frente(defensor, atacante):
 		m *= defensor.caparazon_frente
 	# (31/10) EL FRENTE BLINDADO del Rey del desguace: por delante (su cono) la chatarra se come parte del golpe de arma.
-	elif defensor.frente_blindado > 0.0 and turno_mapa.de_frente(defensor, atacante, defensor.frente_angulo):
+	elif defensor.frente_blindado > 0.0 and turno_mapa.impactos.de_frente(defensor, atacante, defensor.frente_angulo):
 		m *= 1.0 - defensor.frente_blindado
 	if atacante.olor_sangre_mult != 1.0 and defensor.has_status(StatusEffects.Id.SANGRADO):
 		m *= atacante.olor_sangre_mult
@@ -1148,7 +1148,7 @@ func _mult_pasivas(atacante: Combatant, defensor: Combatant) -> float:
 func enemigo_defiende(obj: Combatant, quien: Combatant) -> bool:
 	if obj == null or not _enemies.has(obj):
 		return false
-	return (bool(_defendiendo.get(obj, false)) or obj.en_guardia) and turno_mapa.cubre_de_frente(obj, quien)
+	return (bool(_defendiendo.get(obj, false)) or obj.en_guardia) and turno_mapa.impactos.cubre_de_frente(obj, quien)
 
 
 # A quien le llega tu golpe si 'obj' (un enemigo) lo tiene cubierto otro de los suyos (el Muro del florecido). La misma
@@ -1318,7 +1318,7 @@ func _aplicar_pasivas(result: Dictionary, atacante: Combatant, defensor: Combata
 		# SE APARTA DE UN SALTO (30/10, la rata sombria): si esquiva un golpe CUERPO A CUERPO de los tuyos.
 		if defensor != null and defensor.salto_esquiva > 0.0 and atacante != null \
 				and _enemies.has(defensor) and not _enemies.has(atacante) and not atacante.a_distancia:
-			turno_mapa.pedir_salto_atras(defensor, atacante, defensor.salto_esquiva)
+			turno_mapa.impactos.pedir_salto_atras(defensor, atacante, defensor.salto_esquiva)
 		return
 	# EN EL AIRE (la gargola cargando el Picado): el golpe de arma de los tuyos no le llega. Aqui solo pasan golpes de
 	# arma (la magia va por otro camino), asi que el hechizo si entra.
@@ -1586,22 +1586,22 @@ func _ready() -> void:
 	# EL SPRITE SE MUEVE CON EL CUERPO. CombatFX lleva el reloj y avisa; el dueño de los sprites es
 	# esta pantalla, asi que el cambio de animacion se hace aqui.
 	# El salto del Oportunista va ANTES que el gesto: aparece a la espalda y el gesto sale ya mirandole.
-	_fx.gesto_iniciado.connect(turno_mapa._on_gesto_salto)
-	_fx.gesto_iniciado.connect(turno_mapa._on_gesto_desliz)   # el paso y el avance del estoque
-	_fx.suelo_lanzado.connect(turno_mapa._on_suelo_lanzado)
+	_fx.gesto_iniciado.connect(turno_mapa.deslices._on_gesto_salto)
+	_fx.gesto_iniciado.connect(turno_mapa.deslices._on_gesto_desliz)   # el paso y el avance del estoque
+	_fx.suelo_lanzado.connect(turno_mapa.deslices._on_suelo_lanzado)
 	_fx.gesto_iniciado.connect(figuras._on_gesto_iniciado)
 	_fx.gesto_terminado.connect(figuras._on_gesto_terminado)
 	_fx.golpe_encajado.connect(figuras._on_golpe_encajado)
-	# El tiron del Desgarro arrastra al enemigo justo cuando se ve el golpe (ver turno_mapa.pedir_tiron).
-	_fx.golpe_encajado.connect(turno_mapa._on_golpe_encajado)
-	# La sangre del hacha sale sobre el cuerpo que encaja el golpe (ver turno_mapa._on_impacto).
-	_fx.impacto_visto.connect(turno_mapa._on_impacto)
-	# Los golpes de la daga se pintan sobre el cuerpo de verdad (ver turno_mapa._on_dibujo_mapa).
-	_fx.dibujo_en_mapa.connect(turno_mapa._on_dibujo_mapa)
-	_fx.marca_numero = turno_mapa.marca_numero
-	_fx.color_numero = turno_mapa.color_numero
-	# Y quien esquiva se aparta de lado (ver turno_mapa._on_esquiva).
-	_fx.esquiva_vista.connect(turno_mapa._on_esquiva)
+	# El tiron del Desgarro arrastra al enemigo justo cuando se ve el golpe (ver turno_mapa.tirones.pedir_tiron).
+	_fx.golpe_encajado.connect(turno_mapa.impactos._on_golpe_encajado)
+	# La sangre del hacha sale sobre el cuerpo que encaja el golpe (ver turno_mapa.impactos._on_impacto).
+	_fx.impacto_visto.connect(turno_mapa.impactos._on_impacto)
+	# Los golpes de la daga se pintan sobre el cuerpo de verdad (ver turno_mapa.dibujos._on_dibujo_mapa).
+	_fx.dibujo_en_mapa.connect(turno_mapa.dibujos._on_dibujo_mapa)
+	_fx.marca_numero = turno_mapa.pasivas_vista.marca_numero
+	_fx.color_numero = turno_mapa.pasivas_vista.color_numero
+	# Y quien esquiva se aparta de lado (ver turno_mapa.impactos._on_esquiva).
+	_fx.esquiva_vista.connect(turno_mapa.impactos._on_esquiva)
 	# El gris del cadaver espera a que se vea el golpe que lo mata (ver _apagar_diferido).
 	_fx.apagar_ahora.connect(func(b: Dictionary) -> void:
 		altas._apagar_visual(b, bool(b.get("fx_apagar_aliado", false))))
@@ -1913,7 +1913,7 @@ func _update_hp() -> void:
 		if c.is_alive():
 			efectos._refrescar_chips(c, b, -1)
 	# EN EL MAPA estas tarjetas no se ven: las de tu grupo son las barras de ARRIBA, del jugador.
-	turno_mapa.refrescar_barras_grupo()
+	turno_mapa.vista_grupo.refrescar_barras_grupo()
 # La tarjeta de un combatiente, sea de los tuyos o de enfrente. Vacia si no tiene (un invitado a
 # medio entrar, o alguien que ya no esta en la pelea).
 func _bloque_de(c: Combatant) -> Dictionary:
@@ -1936,11 +1936,11 @@ func _input(event: InputEvent) -> void:
 	if _state == State.FINISHED:
 		return
 	# EN EL MAPA, apuntando una habilidad: el clic es del suelo (confirmar) y el derecho vuelve.
-	if turno_mapa.input_apuntando(event):
+	if turno_mapa.apuntado.input_apuntando(event):
 		get_viewport().set_input_as_handled()
 		return
-	# Al salir Lanzar, arrastrando la huella del conjuro para recolocarla (turno_mapa.input_recolocar).
-	if turno_mapa.input_recolocar(event):
+	# Al salir Lanzar, arrastrando la huella del conjuro para recolocarla (turno_mapa.hechizos_mapa.input_recolocar).
+	if turno_mapa.hechizos_mapa.input_recolocar(event):
 		get_viewport().set_input_as_handled()
 		return
 	# MANTENER PULSADO sobre un combatiente -> ficha de detalle (solo en tu turno). El contador
@@ -2165,7 +2165,7 @@ func _process(delta: float) -> void:
 			_player = mejor   # a partir de aqui, "el jugador" es este
 			_begin_player_turn()
 		else:
-			turno_mapa.turno_enemigo(mejor)   # se acerca a su presa y DESPUES hace su turno de siempre
+			turno_mapa.ia_mapa.turno_enemigo(mejor)   # se acerca a su presa y DESPUES hace su turno de siempre
 
 
 # ¿Esta habilidad se retrasa? Todas menos las preparaciones (Cargar, Untar: no gastan el turno). Tambien en la pantalla
@@ -2205,8 +2205,8 @@ func _llega_retrasada() -> void:
 		habilidades._empezar_carga_jugador(ab)
 		return
 	_player.charge_left = 0
-	if turno_mapa.tiene_carga(_player):
-		turno_mapa.recuperar_carga(_player)
+	if turno_mapa.ataque_enemigo.tiene_carga(_player):
+		turno_mapa.ataque_enemigo.recuperar_carga(_player)
 		habilidades._soltar_la_carga()
 		return
 	habilidades._pedir_soltar_carga(ab)
@@ -2288,7 +2288,7 @@ func _begin_player_turn() -> void:
 	enemigos.revisar_capullos()
 	_log_tick(_player, ev)
 	# (02/12) LA REPLICA (Golpe sismico, Temblor): al empezar tu turno, el suelo vuelve a sacudir donde cayo.
-	var rep_g: Array = turno_mapa.zonas_grandes_dueno(_player)
+	var rep_g: Array = turno_mapa.charcos.zonas_grandes_dueno(_player)
 	rep_g = rep_g.filter(func(x): return String(x) != "")
 	if not rep_g.is_empty():
 		_log_extra("El suelo replica: " + "; ".join(rep_g))
@@ -2330,7 +2330,7 @@ func _begin_player_turn() -> void:
 			var interrumpida: String = _player.charging.nombre
 			_player.charging = null
 			_player.charge_left = 0
-			turno_mapa.olvidar_carga(_player)
+			turno_mapa.ataque_enemigo.olvidar_carga(_player)
 			print("[habilidad] %s ATURDIDO: se le INTERRUMPE %s" % [_player.nombre, interrumpida])
 			_set_log("A %s se le interrumpe %s: está %s. 💫" % [_player.nombre, interrumpida,
 				"Paralizado" if ev.paralizado else "Aturdido"], "s")
@@ -2363,8 +2363,8 @@ func _begin_player_turn() -> void:
 		# EN EL MAPA no se pregunta nada: el sitio se eligio al empezar a cargar y cae ahi, este quien
 		# este (lo que se haya ido, se ha librado). Lo suelta esta maquina aunque el personaje sea de
 		# otro humano: el sitio ya viajo sellado con la accion que empezo la carga.
-		if turno_mapa.tiene_carga(_player):
-			turno_mapa.recuperar_carga(_player)
+		if turno_mapa.ataque_enemigo.tiene_carga(_player):
+			turno_mapa.ataque_enemigo.recuperar_carga(_player)
 			habilidades._soltar_la_carga()
 			return
 		habilidades._pedir_soltar_carga(_player.charging)
@@ -2381,8 +2381,8 @@ func _begin_player_turn() -> void:
 	_update_hp()
 	# EN EL MAPA, aqui empieza a poder andar: el turno ya se juega (ni aturdido ni cargando).
 	turno_mapa.empezar_turno(_player)
-	# Si empieza el turno DENTRO de un charco (la Savia del trent), lo pisa (CombatTactico.charcos_empezar_turno).
-	turno_mapa.charcos_empezar_turno(_player)
+	# Si empieza el turno DENTRO de un charco (la Savia del trent), lo pisa (CombatTactico._TCharcos.charcos_empezar_turno).
+	turno_mapa.charcos.charcos_empezar_turno(_player)
 	# Si estas casteando un hechizo, el turno va al recitado / disparo, NO a las
 	# acciones normales (por diseño no puedes hacer otra cosa mientras cantas).
 	if _cast_spell != null:
@@ -2481,7 +2481,7 @@ func _ayuda_accion(id: int) -> String:
 		Action.FLEE:
 			if _player != null and _player.enroscado():
 				return "Forcejeas para que te suelte y cedes el turno: un %d%% de las veces te sueltas." % roundi(
-					CombatTactico.PROB_SOLTARSE * 100.0)
+					CombatTactico._TAgarres.PROB_SOLTARSE * 100.0)
 			if _huir_es_pasar():
 				return "Te quedas donde has andado y cedes el turno. Recuperas algo de energía, menos que atacando. Pegado al borde de la arena, este botón se convierte en Huir."
 			return "Abandonas el combate. Te llevas lo que ya tengas, pero el enemigo sigue vivo."
@@ -2530,9 +2530,9 @@ func _motivo_bloqueo(id: int) -> String:
 		var prov: Combatant = objetivos.provocador_mio(_player)
 		if prov != null:
 			return "Provocado por %s: tu golpe solo puede ir a por él, y no llegas. Acércate" % prov.nombre
-		if turno_mapa.tapado_por_pared(_player, _objetivo()):
+		if turno_mapa.disparos.tapado_por_pared(_player, _objetivo()):
 			return "Sin línea de tiro: muévete"
-		if not turno_mapa.llega_a_alguno(_player):
+		if not turno_mapa.disparos.llega_a_alguno(_player):
 			return "No tienes a ningún enemigo a tu alcance: acércate andando"
 		return "Fuera de alcance: acércate o elige a otro"
 	match id:
@@ -2618,7 +2618,7 @@ func _fin_de_eleccion() -> void:
 		habilidades.cerrar_tiros_hab()
 	# LO QUE HA ANDADO este turno pasa por encima de algun charco (la Savia del trent)? Solo quien lleva la pelea.
 	if not _espejo:
-		turno_mapa.charcos_tras_andar(_player)
+		turno_mapa.charcos.charcos_tras_andar(_player)
 		_aura_fria(_player)
 	if _slow_actions_left > 0:
 		_slow_actions_left -= 1
@@ -2749,7 +2749,7 @@ func _accion_atacar() -> void:
 	# el elegido), y el virote de la ballesta sigue al de detras. Cada uno con su escala (quemarropa, perforar).
 	var blancos: Array = [{"c": obj, "escala": 1.0, "nota": ""}]
 	if _player.a_distancia:
-		var b: Array = turno_mapa.blancos_del_disparo(_player, obj)
+		var b: Array = turno_mapa.disparos.blancos_del_disparo(_player, obj)
 		if not b.is_empty():
 			blancos = b
 			obj = b[0]["c"]
@@ -2806,7 +2806,7 @@ func _accion_atacar() -> void:
 	if not tiro.is_empty():
 		var ultimo: int = blancos.size() - 1
 		var clavada: Combatant = blancos[ultimo]["c"] if bool(aciertos[ultimo]) else null
-		var al_suelo: Vector2 = turno_mapa.detras_de(_player, blancos[ultimo]["c"])
+		var al_suelo: Vector2 = turno_mapa.disparos.detras_de(_player, blancos[ultimo]["c"])
 		_player.municion_disparada.append({"md": tiro["md"], "cal": int(tiro["cal"]), "en": clavada, "pos": al_suelo})
 	magia._gastar_imbue()   # blandir el arma gasta un uso, acierte o falle
 	# DURABILIDAD: blandir el arma la desgasta (acierte o falle: has dado el golpe). Los puños
@@ -2903,7 +2903,7 @@ func _golpe_basico(obj: Combatant, escala: float, nota: String, principal: bool,
 	# Tambien si lo ESQUIVA: el corte sale al lado, al aire y tenue (con el dibujo viejo salia la raya de antes).
 	var corte_mapa: bool = estilo_bas == CombatFX.Estilo.MANDOBLE_TAJO
 	if corte_mapa:
-		var fc: CombatFormas.Forma = turno_mapa.forma_corte(_player, obj, bool(result.evaded))
+		var fc: CombatFormas.Forma = turno_mapa.gestos.forma_corte(_player, obj, bool(result.evaded))
 		efectos.fijar_suelo(SueloRoto.Tipo.TAJO, fc, (randi() & 0x3FFFFFFF) | 1, 0.0)
 	if result.evaded:
 		_set_log("%s esquiva el golpe de %s. 💨" % [_etq(obj), _player.nombre])
@@ -3026,9 +3026,9 @@ func _accion_esperar() -> void:
 		return
 	var basico: float = _player.energia_regen if _player.energia_regen > 0.0 else ATTACK_ENERGY_REGEN
 	_player.regen_energy(basico * PASAR_ENERGIA_FRAC)
-	# ENROSCADO: pasar es forcejear, con su probabilidad de soltarse (CombatTactico.forcejear).
+	# ENROSCADO: pasar es forcejear, con su probabilidad de soltarse (CombatTactico._TAgarres.forcejear).
 	if _player.enroscado():
-		_set_log(turno_mapa.forcejear(_player))
+		_set_log(turno_mapa.agarres.forcejear(_player))
 	else:
 		_set_log("%s pasa el turno y recupera el aliento. ⏳" % _player.nombre)
 	_update_hp()
@@ -3042,7 +3042,7 @@ func _accion_esperar() -> void:
 # maquinas; el muñeco se queda en su postura hasta su turno. Solo cubre por delante: hacia donde mira AHORA.
 func _poner_en_defensa(c: Combatant) -> void:
 	_defendiendo[c] = true
-	turno_mapa.fijar_frente_defensa(c)
+	turno_mapa.impactos.fijar_frente_defensa(c)
 	efectos._fx_golpe(c, c, 0.0, false, false, Elementos.Elemento.NINGUNO,
 		CombatFX.Estilo.DEFENSA, 1.0, true)
 
@@ -3372,7 +3372,7 @@ func _morir_enemigo(e: Combatant) -> void:
 	_gauge.erase(e)   # fuera del orden de turnos: ya no acumula barra ni puede actuar
 	if _timeline != null:
 		_timeline.quitar(e)
-	turno_mapa.olvidar_carga(e)   # si cae cargando, su huella roja se va con el
+	turno_mapa.ataque_enemigo.olvidar_carga(e)   # si cae cargando, su huella roja se va con el
 	altas._apagar_bloque(e)
 	# (10/10, logs del 09/10: "quedan 0 en pie" cinco veces) Los que caen en el MISMO golpe ya estan a 0 todos cuando se
 	# cuenta el primero: tambien cuentan los que aun no se han dado por caidos (siguen en la barra).
@@ -3528,7 +3528,7 @@ func _disparar_un_seguimiento(esc: Combatant, obj: Combatant, pct: float, inst, 
 	var crit_extra: float = 0.0
 	if oport != null:
 		crit_extra = float(oport.d.get("crit_extra", 0.0))
-		turno_mapa.pedir_salto(esc, obj, quien_actuaba)
+		turno_mapa.deslices.pedir_salto(esc, obj, quien_actuaba)
 	# _player es "quien tiene el turno" en todo el motor de golpes, asi que se le presta un
 	# momento al escolta para que el golpe salga con SUS numeros, y se devuelve al acabar. TODO
 	# lo que lea _player (la imbuicion, la excelia, el mana) tiene que quedar dentro del prestamo.
@@ -4028,13 +4028,13 @@ func interrumpir(c: Combatant, quien: Combatant = null, por_control: bool = fals
 		c.charging = null
 		c.charge_left = 0
 		c.retrasando = false   # la que esperaba (RETRASO_HABILIDAD) tambien se pierde
-		turno_mapa.olvidar_carga(c)
+		turno_mapa.ataque_enemigo.olvidar_carga(c)
 	elif _casteos.has(c):
 		var sp = (_casteos[c] as Dictionary).get("spell")
 		que = (sp as SpellData).nombre if sp is SpellData else "el conjuro"
 		era_conjuro = true
 		# Su circulo se ROMPE (no se apaga sin mas), en todas las maquinas (circulos_para_red).
-		turno_mapa.circulo_acaba(c, false, sp as SpellData)
+		turno_mapa.circulos_magicos.circulo_acaba(c, false, sp as SpellData)
 		_casteos.erase(c)
 		_update_hp()   # se va el chip del conjuro de su bloque
 	if que == "":
@@ -4261,12 +4261,12 @@ func aplicar_accion_remota(accion: Dictionary, emisor: int = 0) -> void:
 func aplicar_atb(paq: PackedByteArray) -> void:
 	espejo.aplicar_atb(paq)
 
-# Las huellas del mapa (lo que se apunta y lo que se carga): ver turno_mapa.estado_huellas.
+# Las huellas del mapa (lo que se apunta y lo que se carga): ver turno_mapa.huellas_red.estado_huellas.
 func aplicar_huellas(datos: PackedFloat32Array) -> void:
-	turno_mapa.aplicar_huellas(datos)
+	turno_mapa.huellas_red.aplicar_huellas(datos)
 
 func huella_de_espejo(datos: PackedFloat32Array, emisor: int = 0) -> void:
-	turno_mapa.huella_de_espejo(datos, emisor)
+	turno_mapa.huellas_red.huella_de_espejo(datos, emisor)
 
 func aplicar_impactos(datos: PackedInt32Array) -> void:
 	espejo.aplicar_impactos(datos)

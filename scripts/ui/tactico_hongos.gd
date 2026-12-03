@@ -31,8 +31,8 @@ func tick() -> void:
 		if cuerpo != null:
 			if quiere:
 				# tu personaje florecido: su muñeco de pie (en el espejo lo tumbo su caida)
-				if _t.cuerpo_prestado(cb):
-					_t.levantar_prestado(cb)
+				if _t.caidos.cuerpo_prestado(cb):
+					_t.caidos.levantar_prestado(cb)
 				cuerpo.set_meta(MARCA, true)
 				_gris(cuerpo, TINTE)
 			elif cuerpo.has_meta(MARCA):
@@ -41,7 +41,7 @@ func tick() -> void:
 		var n = _setas.get(cb)
 		if quiere:
 			if n == null or not is_instance_valid(n):
-				n = HongosPixel.poner(arena, _t.bulto_visual(cb), _t._cod(cb), _sprite_de(cuerpo))
+				n = HongosPixel.poner(arena, _t.bulto_visual(cb), _t.huellas_red._cod(cb), _sprite_de(cuerpo))
 				_setas[cb] = n
 			if n != null:
 				n.seguir(_t.bulto_visual(cb), _sprite_de(cuerpo))

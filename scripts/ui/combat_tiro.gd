@@ -112,7 +112,7 @@ func antes(ab: AbilityData, p: Combatant, reparto: Array) -> Array:
 				p.quitar_estado(id)
 				out.append("%s se sacude %s" % [p.nombre, str(StatusEffects.def(id).get("nombre", "?"))])
 	if ab.paso:
-		_destino = Vector2(_pantalla.turno_mapa.plan_paso(ab, p)["hasta"]) + Vector2(0.0, PoseJugador.PIES_BAJO_NODO)
+		_destino = Vector2(_pantalla.turno_mapa.deslices.plan_paso(ab, p)["hasta"]) + Vector2(0.0, PoseJugador.PIES_BAJO_NODO)
 	# PATADA DE SALIDA: al que tengas pegado (el mas cercano), antes de saltar.
 	if ab.patada > 0.0:
 		var cerca: Combatant = null
@@ -132,7 +132,7 @@ func antes(ab: AbilityData, p: Combatant, reparto: Array) -> Array:
 func _empujar(c: Combatant, de: Combatant, px: float, con_golpe_de: Combatant = null) -> void:
 	var v: Vector2 = _pantalla.turno_mapa.pies_de(c) - _pantalla.turno_mapa.pies_de(de)
 	v = v.normalized() if v.length() > 0.5 else Vector2.RIGHT
-	_pantalla.turno_mapa.pedir_tiron(c, de, -px, con_golpe_de, v * px)
+	_pantalla.turno_mapa.tirones.pedir_tiron(c, de, -px, con_golpe_de, v * px)
 
 
 # ------------------------------------------------------------------ CADA GOLPE
@@ -271,7 +271,7 @@ func tras_golpes(ab: AbilityData, p: Combatant, reparto: Array, entraron: Array,
 	# SIGUE LLOVIENDO / SUELO DE FLECHAS: una sola zona para las dos.
 	var t_zona: int = maxi(ab.lluvia_turnos, ab.zona_frena_turnos)
 	if en_mapa and t_zona > 0:
-		_pantalla.turno_mapa.poner_zona_grande(p, ab, _pantalla.turno_mapa.forma_de(ab, p, _pantalla.turno_mapa.apunte), "lluvia", t_zona)
+		_pantalla.turno_mapa.charcos.poner_zona_grande(p, ab, _pantalla.turno_mapa.formas_golpe.forma_de(ab, p, _pantalla.turno_mapa.apunte), "lluvia", t_zona)
 		log.append("el suelo queda sembrado de flechas")
 
 
@@ -321,7 +321,7 @@ func senalar(ab: AbilityData, p: Combatant) -> String:
 		return ""
 	var a_quien: Combatant = _pantalla._objetivo()
 	a_quien = null
-	for o in _pantalla.turno_mapa.reparto_de_carga(p):
+	for o in _pantalla.turno_mapa.charcos.reparto_de_carga(p):
 		if a_quien == null or _d(p, o["c"]) < _d(p, a_quien):
 			a_quien = o["c"]
 	if a_quien == null or _poner(ab, p, a_quien, S.SENALADO) == null:
@@ -376,7 +376,7 @@ func _explosion(o: Combatant, autor: Combatant, ex: Dictionary, fuerza: float, p
 	var alcanza: Array = [o] if o.is_alive() else []
 	var tuyos: Array = []
 	if tm.cuerpo_de(o) != null:
-		alcanza.append_array(tm.vecinos_de(o, radio))
+		alcanza.append_array(tm.hechizos_mapa.vecinos_de(o, radio))
 		var zona: Rect2 = tm.bulto_de(o).grow(radio)
 		tuyos = _pantalla._aliados_vivos().filter(func(al): return zona.intersects(tm.bulto_de(al)))
 	_portadores.append(o)

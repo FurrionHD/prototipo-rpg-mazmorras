@@ -74,7 +74,7 @@ static func _campana_cerca(padre: Node, o: Vector2) -> Vector2:
 			mejor = hijo
 	if mejor == null:
 		return o + Vector2(0.0, -60.0)
-	var r: Rect2 = TACTICO.rect_dibujo(mejor)
+	var r: Rect2 = TACTICO._TFormasGolpe.rect_dibujo(mejor)
 	if not r.has_area():
 		return o + Vector2(0.0, -60.0)
 	var florecido: bool = _sprite_de(mejor).sprite_frames.has_animation(&"estocada_1")

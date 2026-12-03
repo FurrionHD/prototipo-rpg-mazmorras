@@ -457,12 +457,12 @@ func _apagar_visual(b: Dictionary, es_aliado: bool) -> void:
 	# entra el ultimo porrazo y no antes.
 	var muriendo: bool = _pantalla.figuras._arrancar_muerte(b, nodo_muerto)
 	# EN EL MAPA, su cuerpo: se muere ahi y se desvanece hasta que acabe la pelea (CombatTactico.morir_en_mapa).
-	var ce: Combatant = _pantalla.turno_mapa._de_bloque(b)
+	var ce: Combatant = _pantalla.turno_mapa.dibujos._de_bloque(b)
 	if ce != null:
 		if es_aliado:
-			_pantalla.turno_mapa.caer_en_mapa(ce)   # los tuyos caen al suelo y ahi se quedan
+			_pantalla.turno_mapa.caidos.caer_en_mapa(ce)   # los tuyos caen al suelo y ahi se quedan
 		else:
-			_pantalla.turno_mapa.morir_en_mapa(ce)
+			_pantalla.turno_mapa.caidos.morir_en_mapa(ce)
 	# EL GRIS VA EN LA COLUMNA, no en la tarjeta: asi cae sobre la ficha Y sobre la figura del
 	# escenario de una vez. Y no puede ir en la figura misma, que es de CombatFX -- su modulate se
 	# reescribe cada frame (ver _aplicar) y se comeria el gris al instante.
@@ -641,7 +641,7 @@ func _meter_enemigo(c: Combatant, es_invocado: bool, hueco: int = -1) -> int:
 		# (09/10) EL CADAVER QUE CEDE EL HUECO se muere y se desvanece YA en el mapa: si su apagado estaba esperando a
 		# los golpes (_apagar_diferido), _revivir_bloque se lo cancela y su cuerpo se quedaba de pie toda la pelea.
 		if not _pantalla._espejo:
-			_pantalla.turno_mapa.morir_en_mapa(_pantalla._enemies[idx])
+			_pantalla.turno_mapa.caidos.morir_en_mapa(_pantalla._enemies[idx])
 		_pantalla._enemies[idx] = c            # reemplaza al cadaver en su slot
 		_revivir_bloque(idx, c)
 		_pantalla._slots_invocados.erase(idx)  # el slot se reestrena: hereda la marca del anterior si no

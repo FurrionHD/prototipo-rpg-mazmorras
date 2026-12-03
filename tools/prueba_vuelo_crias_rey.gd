@@ -77,7 +77,7 @@ func _correr() -> void:
 	var tm = combat.turno_mapa
 	var e: Combatant = combat._enemies[0]
 	e.charging = null
-	tm.olvidar_carga(e)
+	tm.ataque_enemigo.olvidar_carga(e)
 	await _esperar(5)
 	var p_rey: Vector2 = tm.pos_de(e)
 	var inv: AbilityData = load("res://resources/abilities/rey_slime_invocacion.tres")
@@ -86,7 +86,7 @@ func _correr() -> void:
 	var escupe: Dictionary = {}   # cuerpo de la cria -> ms
 	combat._fx.dibujo_en_mapa.connect(func(ev: Dictionary, _vuelo: float) -> void:
 		if int(ev.get("estilo", 0)) == CombatFX.Estilo.CRIA_LANZADA:
-			var v: Combatant = tm._de_bloque(ev["bv"])
+			var v: Combatant = tm.dibujos._de_bloque(ev["bv"])
 			if v != null and not escupe.has(v):
 				escupe[v] = Time.get_ticks_msec() - t0)
 	combat.enemigos._enemy_use_ability(e, inv)
@@ -108,7 +108,7 @@ func _correr() -> void:
 				rastro[c] = []
 			(rastro[c] as Array).append([Time.get_ticks_msec() - t0, cu.global_position,
 				(sp as Node2D).position.y if sp is Node2D else 0.0, cu.is_visible_in_tree(), _barra_se_ve(combat, c),
-				"%s/%s" % [(sp as AnimatedSprite2D).animation, str(tm._gestos_bicho.get(cu, {}).get("dur", "-"))]])
+				"%s/%s" % [(sp as AnimatedSprite2D).animation, str(tm.caidos._gestos_bicho.get(cu, {}).get("dur", "-"))]])
 		await get_tree().process_frame
 	for c in crias:
 		var cux: Node2D = tm.cuerpo_de(c)
@@ -118,8 +118,8 @@ func _correr() -> void:
 		for b in combat._bloques:
 			if int((b as Dictionary).get("idx", -99)) == idx:
 				hay_bloque = true
-		print("    [diag] gesto %s sin_formar %s, anim %s jugando %s, por_nacer %s, bloque %s idx %d" % [str(tm._gestos_bicho.get(cux, {})), tm.cria_sin_formar(cux),
-			(spx as AnimatedSprite2D).animation, (spx as AnimatedSprite2D).is_playing(), tm._por_nacer.has(c), hay_bloque, idx])
+		print("    [diag] gesto %s sin_formar %s, anim %s jugando %s, por_nacer %s, bloque %s idx %d" % [str(tm.caidos._gestos_bicho.get(cux, {})), tm.crias.cria_sin_formar(cux),
+			(spx as AnimatedSprite2D).animation, (spx as AnimatedSprite2D).is_playing(), tm.caidos._por_nacer.has(c), hay_bloque, idx])
 	for c in crias:
 		var r: Array = rastro.get(c, [])
 		_ver(r.size() > 10, "la cria %s tiene cuerpo (%d fotogramas)" % [c.nombre, r.size()])

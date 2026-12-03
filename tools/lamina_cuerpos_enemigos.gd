@@ -42,7 +42,7 @@ class Capa extends Node2D:
 			if not is_instance_valid(e):
 				continue
 			var t: String = String(e.data.enemy_name)
-			var r: Rect2 = Tactico.rect_dibujo(e)
+			var r: Rect2 = Tactico._TFormasGolpe.rect_dibujo(e)
 			var bajo: float = r.end.y + 12.0 if r.has_area() else e.global_position.y + 30.0
 			var p: Vector2 = Vector2(e.global_position.x - f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x * 0.5, bajo)
 			draw_string_outline(f, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, Color(0, 0, 0, 0.9))
@@ -60,7 +60,7 @@ func _congelar_todos() -> void:
 
 # Tu personaje, mirando al sur, a la izquierda del enemigo y con los PIES a la altura de los suyos.
 func _personaje_al_lado(e: Node2D) -> void:
-	var r: Rect2 = Tactico.rect_dibujo(e)
+	var r: Rect2 = Tactico._TFormasGolpe.rect_dibujo(e)
 	if not r.has_area():
 		r = Rect2(e.global_position - Vector2(16, 16), Vector2(32, 32))
 	var pies_y: float = r.position.y + r.size.y * Tactico.centro_suelo_de(e)
@@ -81,7 +81,7 @@ func _florecer_dibujo(e: Node2D, semilla: int) -> void:
 	var spr = e.get("_sprite")
 	if spr is CanvasItem:
 		(spr as CanvasItem).self_modulate = TacticoHongos.TINTE
-	var r: Rect2 = Tactico.rect_dibujo(e)
+	var r: Rect2 = Tactico._TFormasGolpe.rect_dibujo(e)
 	if not r.has_area():
 		r = Rect2(e.global_position - Vector2(16, 16), Vector2(32, 32))
 	HongosPixel.poner(get_tree().current_scene, r, semilla, TacticoHongos._sprite_de(e))
@@ -232,7 +232,7 @@ func _correr() -> void:
 		var xf: Transform2D = get_tree().root.get_viewport().get_canvas_transform()
 		var datos: Array = []
 		for e in capa.enemigos:
-			var r: Rect2 = Tactico.rect_dibujo(e)
+			var r: Rect2 = Tactico._TFormasGolpe.rect_dibujo(e)
 			datos.append({"res": String(e.data.resource_path), "nombre": String(e.data.enemy_name),
 				"escala": e.data.escala_visual, "nodo": _v(xf * e.global_position),
 				"dibujo": [_v(xf * r.position), _v(xf * r.end)],
@@ -280,9 +280,9 @@ func _correr() -> void:
 			get_tree().root.get_viewport().get_texture().get_image().save_png("%s_comparar.png" % _salida)
 			print("[foto] %s_comparar.png" % _salida)
 	# LAS ALTURAS QUE SE VEN (en px de mundo), para comparar con el personaje.
-	var rj: Rect2 = Tactico.rect_dibujo(jug)
+	var rj: Rect2 = Tactico._TFormasGolpe.rect_dibujo(jug)
 	print("[alto] personaje (lo que se ve): %.1f x %.1f; caja del cuerpo %.1f" % [rj.size.x, rj.size.y, PoseJugador.CAJA_CUERPO.size.y])
 	for e in enemigos:
-		var r: Rect2 = Tactico.rect_dibujo(e)
+		var r: Rect2 = Tactico._TFormasGolpe.rect_dibujo(e)
 		print("[alto] %s: %.1f x %.1f (escala_visual %.2f)" % [e.data.enemy_name, r.size.x, r.size.y, e.data.escala_visual])
 	get_tree().quit(0)

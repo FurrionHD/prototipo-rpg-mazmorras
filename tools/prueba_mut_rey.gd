@@ -251,7 +251,7 @@ func _correr() -> void:
 	var pd: Vector2 = tm.pies_de(des)
 	_poner(tm, al[0], pd + Vector2(-60, 0))
 	_lejos(tm, al, pd, [al[0]])
-	tm._animar(tm.cuerpo_de(des), Vector2(-1, 0), false)
+	tm.gestos._animar(tm.cuerpo_de(des), Vector2(-1, 0), false)
 	var hp: float = al[0].current_hp
 	seed(4242)
 	en._enemy_use_ability(des, _segura("rey_slime_esquirlas_corona"), al[0])
@@ -264,10 +264,10 @@ func _correr() -> void:
 		al[1].statuses.clear()
 		var ch: Dictionary = tm._charcos[clavadas[0]]
 		_poner(tm, al[1], ch["f"].centro)
-		tm._pisado.erase(al[1])
+		tm.charcos_vista._pisado.erase(al[1])
 		var h1: float = al[1].current_hp
 		seed(4242)
-		tm._pisar_si(al[1], ch["f"].centro, ch["f"].centro)
+		tm.charcos_vista._pisar_si(al[1], ch["f"].centro, ch["f"].centro)
 		_ver(al[1].current_hp < h1 and al[1].has_status(StatusEffects.Id.SANGRADO), "pisar una corta y abre Sangrado")
 		_ver(not tm._charcos.has(clavadas[0]), "y esa ya no esta")
 		_lejos(tm, al, pd, [al[0]])
@@ -287,9 +287,9 @@ func _correr() -> void:
 	await _esperar(3)
 	des.current_hp = des.max_hp * 0.5
 	var hp_d: float = des.current_hp
-	tm.charcos_turno_enemigo(des)
+	tm.charcos.charcos_turno_enemigo(des)
 	_ver(_piezas(tm, des, AbilityData.Pieza.PEDAZO).size() == pedazos.size(), "un turno suyo: siguen ahi")
-	tm.charcos_turno_enemigo(des)
+	tm.charcos.charcos_turno_enemigo(des)
 	_ver(_piezas(tm, des, AbilityData.Pieza.PEDAZO).is_empty(), "al segundo se le vuelven a juntar")
 	_ver(is_equal_approx(des.current_hp - hp_d, des.max_hp * 0.03 * pedazos.size()),
 		"y le curan un 3 %% cada uno (+%.1f)" % (des.current_hp - hp_d))

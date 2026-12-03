@@ -208,7 +208,7 @@ func _cria_sin_formar(c: Combatant) -> bool:
 	# del propio brotado, y al darla de alta ese hueco aun apunta a su cuerpo (sin la marca de cria). Asi la marca salia
 	# false, el espejo no la escondia y se veia formada antes de su vuelo (prueba_town_crias_red, a ratos). Todas las
 	# invocaciones son crias (altas._invocar_slime) y su cuerpo lleva 'cria_brote' (Game.en_pelea.nacer_cria_aqui).
-	return cu == null or not cu.has_meta("cria_brote") or _pantalla.turno_mapa.cria_sin_formar(cu)
+	return cu == null or not cu.has_meta("cria_brote") or _pantalla.turno_mapa.crias.cria_sin_formar(cu)
 
 
 func _fila_de_roster(lista: Array) -> Array:
@@ -325,7 +325,7 @@ func aplicar_roster(roster: Dictionary) -> void:
 			_pantalla._gauge.erase(_pantalla._enemies[i])
 			# (09/10) Su cuerpo se muere y se desvanece YA: si el hueco se reestrena antes de que llegue su apagado
 			# (combat_espejo._toca_apagar espera a los impactos), el cadaver se quedaba de pie el resto de la pelea.
-			_pantalla.turno_mapa.morir_en_mapa(_pantalla._enemies[i])
+			_pantalla.turno_mapa.caidos.morir_en_mapa(_pantalla._enemies[i])
 			_pantalla._enemies[i] = c
 			_pantalla.altas._revivir_bloque(i, c)
 		else:
@@ -337,7 +337,7 @@ func aplicar_roster(roster: Dictionary) -> void:
 		if _pantalla._timeline != null:
 			_pantalla._timeline.anadir(c, c.color_visual, null, str(i + 1))
 		if bool(d.get("cria", false)):
-			_pantalla.turno_mapa.cria_por_llegar(c)
+			_pantalla.turno_mapa.crias.cria_por_llegar(c)
 	# battle_enemies es una referencia COMPARTIDA (la usa el escudo del Rey Slime para contar
 	# slimes vivos): al cambiar la lista hay que repartirla otra vez.
 	for e in _pantalla._enemies:
@@ -380,7 +380,7 @@ func instantanea() -> Dictionary:
 		"huida": _pantalla._acabo_huyendo,   # (26/10) acabo porque huisteis: lo mira Game._aplicar_huida
 		"rev": _rev, "vel": _pantalla._vel_pelea,
 		# Los CIRCULOS MAGICOS (26/09): quien recita, que magia y cuantas frases, y como acabaron los ultimos.
-		"circ": _pantalla.turno_mapa.circulos_para_red()}
+		"circ": _pantalla.turno_mapa.circulos_magicos.circulos_para_red()}
 
 
 # Las frases escritas desde la ultima instantanea (como mucho _LOG_TROZO_MAX, las ultimas).
@@ -521,7 +521,7 @@ func aplicar_instantanea(snap: Dictionary) -> void:
 		Net.peleas.pedir_roster_pelea()
 	_volcar(_pantalla._aliados, snap.get("a", []))
 	if snap.get("circ") is Dictionary:
-		_pantalla.turno_mapa.aplicar_circulos_red(snap["circ"])
+		_pantalla.turno_mapa.circulos_magicos.aplicar_circulos_red(snap["circ"])
 	_volcar(_pantalla._enemies, snap.get("e", []))
 	_apagar_caidos()
 	var t: int = int(snap.get("turno", -1))
@@ -1062,12 +1062,12 @@ func aplicar_accion_remota(accion: Dictionary, emisor: int = 0) -> void:
 			if elegida != null:
 				# EN EL MAPA, a donde la apunto (sellado): la huella se rehace aqui desde su posicion.
 				if accion.has("apunte"):
-					_pantalla.turno_mapa.anotar_apunte(accion.get("apunte", []))
+					_pantalla.turno_mapa.ataque_enemigo.anotar_apunte(accion.get("apunte", []))
 				var ia_h: int = int(accion.get("aliado", -1))
 				_pantalla._hab_aliado = _pantalla._aliados[ia_h] if ia_h >= 0 and ia_h < _pantalla._aliados.size() else null
 				# (10/11) PROVOCADO: la sala lo vuelve a mirar con el apunte sellado. Si no pilla a quien le provoco, no se
 				# pierde el turno: pega su basico a el (su objetivo fijado).
-				if _provocado_no_deja(_pantalla.turno_mapa.bloqueo_provocado(elegida, _pantalla._player), tipo, emisor):
+				if _provocado_no_deja(_pantalla.turno_mapa.apuntado.bloqueo_provocado(elegida, _pantalla._player), tipo, emisor):
 					return
 				_pantalla.habilidades._usar_habilidad(elegida)
 			else:
@@ -1090,7 +1090,7 @@ func aplicar_accion_remota(accion: Dictionary, emisor: int = 0) -> void:
 				if pt_m.size() >= 2:
 					_pantalla.turno_mapa.apunte = Vector2(float(pt_m[0]), float(pt_m[1]))
 					_pantalla.turno_mapa._hay_apunte = true
-					if _provocado_no_deja(_pantalla.turno_mapa.bloqueo_provocado(null, _pantalla._player, hechizo), tipo, emisor):
+					if _provocado_no_deja(_pantalla.turno_mapa.apuntado.bloqueo_provocado(null, _pantalla._player, hechizo), tipo, emisor):
 						return
 				_pantalla.magia._elegir_hechizo(hechizo, al_m,
 					Vector2(float(pt_m[0]), float(pt_m[1])) if pt_m.size() >= 2 else false)
@@ -1405,7 +1405,7 @@ static func _bloques_suelo(tipo: int, f: CombatFormas.Forma, semilla: int, nucle
 
 
 # EL SALTO A LA ESPALDA (Oportunista) viaja igual, DELANTE de los golpes de quien salta: un bloque de
-# cinco enteros [M, quien, x x16, y x16, victima] (x, y = donde queda su nodo). Ver turno_mapa.pedir_salto.
+# cinco enteros [M, quien, x x16, y x16, victima] (x, y = donde queda su nodo). Ver turno_mapa.deslices.pedir_salto.
 # (30/10) LOS PUNTOS de la forma que viene detras (las bolas de la Andanada, Forma.puntos), DELANTE de su MARCA_SUELO:
 #   [M, n, x0 x16, y0 x16, x1 x16, y1 x16, ...] (minimo 5 enteros: se rellena con ceros)
 const MARCA_PUNTOS := -12
@@ -1421,7 +1421,7 @@ func _apuntar_salto_red(c: Combatant, p: Vector2, victima: Combatant) -> void:
 
 
 # EL PASO Y EL AVANCE (estoque) viajan igual que el salto: [M, quien, x x16, y x16, modo + golpes x 8]
-# (x, y = donde acaba su nodo). Ver turno_mapa.pedir_desliz.
+# (x, y = donde acaba su nodo). Ver turno_mapa.deslices.pedir_desliz.
 const MARCA_DESLIZ := -9
 
 # El quinto numero lleva (09/10, PROTOCOLO 34) el modo (3 bits), los golpes (5), la ALTURA del arco en px (8) y la
@@ -1620,9 +1620,9 @@ func _aplicar_impactos_ya(datos: PackedInt32Array) -> void:
 			var quien: Combatant = _de_codigo(datos[j + 1])
 			var vic: Combatant = _de_codigo(datos[j + 4])
 			var a_salto := Vector2(float(datos[j + 2]) / 16.0, float(datos[j + 3]) / 16.0)
-			# Sin victima (el salto al sitio, turno_mapa.pedir_salto_al_sitio): mira hacia donde salta.
+			# Sin victima (el salto al sitio, turno_mapa.deslices.pedir_salto_al_sitio): mira hacia donde salta.
 			if quien != null:
-				_pantalla.turno_mapa.anotar_salto(quien, a_salto, _pantalla.turno_mapa.pies_de(vic) if vic != null
+				_pantalla.turno_mapa.deslices.anotar_salto(quien, a_salto, _pantalla.turno_mapa.pies_de(vic) if vic != null
 					else a_salto + (a_salto - _pantalla.turno_mapa.pos_de(quien)))
 			j += 5
 			continue
@@ -1636,11 +1636,11 @@ func _aplicar_impactos_ya(datos: PackedInt32Array) -> void:
 			var quien_d: Combatant = _de_codigo(datos[j + 1])
 			if quien_d != null:
 				var vd: int = datos[j + 4]
-				_pantalla.turno_mapa.anotar_desliz(quien_d,
+				_pantalla.turno_mapa.deslices.anotar_desliz(quien_d,
 					Vector2(float(datos[j + 2]) / 16.0, float(datos[j + 3]) / 16.0),
 					vd & 7, (vd >> 3) & 31)
 				var dur_d: int = (vd >> 16) & 255
-				_pantalla.turno_mapa.ajustar_ultimo_desliz(float(dur_d) / 100.0 if dur_d > 0 else -1.0,
+				_pantalla.turno_mapa.deslices.ajustar_ultimo_desliz(float(dur_d) / 100.0 if dur_d > 0 else -1.0,
 					float((vd >> 8) & 255))
 			j += 5
 			continue

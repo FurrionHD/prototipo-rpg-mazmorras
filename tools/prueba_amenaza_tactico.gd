@@ -146,15 +146,15 @@ func _probar_presa(combat, t, e: Combatant, al: Array) -> void:
 	for a in al:
 		a.provocar_turnos = 0
 	e.amenaza = {al[0]: 12.0, al[1]: 10.0}
-	_ver(t._presa_de(e) == al[1], "con poca diferencia va al que le llega este turno, no al lejano")
+	_ver(t.ia_mapa._presa_de(e) == al[1], "con poca diferencia va al que le llega este turno, no al lejano")
 	e.amenaza = {al[0]: 200.0, al[1]: 1.0}
-	_ver(t._presa_de(e) == al[0], "si el lejano le saca muchisima amenaza, va a por el")
+	_ver(t.ia_mapa._presa_de(e) == al[0], "si el lejano le saca muchisima amenaza, va a por el")
 	for o in otros:
 		t._colocar(o, t.cuerpo_de(o), otros[o])
 	e.amenaza = {al[0]: 12.0, al[1]: 10.0}
 	al[0].provocar_turnos = 2
 	al[0].provocados = [e]
-	_ver(t._presa_de(e) == al[0], "y si le provoca, tambien")
+	_ver(t.ia_mapa._presa_de(e) == al[0], "y si le provoca, tambien")
 	al[0].provocar_turnos = 0
 	al[0].provocados = []
 
@@ -207,9 +207,9 @@ func _probar_pasivas(combat, t, al: Array) -> void:
 		_ver(combat.objetivos._peso_aggro(al[0], ara) > combat.objetivos._peso_aggro(al[1], ara), "y va a por el")
 		var ev_m := {"estilo": CombatFX.Estilo.INSECTO_QUELICEROS, "ba": combat._bloque_de(ara), "bv": combat._bloque_de(al[0]),
 			"evadido": false}
-		_ver(t.marca_numero(ev_m) == " ✱", "y su numero lleva la marca de la Emboscada")
+		_ver(t.pasivas_vista.marca_numero(ev_m) == " ✱", "y su numero lleva la marca de la Emboscada")
 		ev_m["bv"] = combat._bloque_de(al[1])
-		_ver(t.marca_numero(ev_m) == "", "y al que no esta en la tela, no")
+		_ver(t.pasivas_vista.marca_numero(ev_m) == "", "y al que no esta en la tela, no")
 		al[0].quitar_estado(StatusEffects.Id.PEGAJOSO)
 	# FILO DE REFLEJO
 	var seg: Combatant = _de(combat, t, "segadora")

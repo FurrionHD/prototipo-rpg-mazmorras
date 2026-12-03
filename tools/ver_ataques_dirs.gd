@@ -1515,7 +1515,7 @@ func _hojas_slimes(salida: String, pedidas: String) -> void:
 		cuerpo.add_child(spr)
 		spr.play(&"idle_0")
 		spr.pause()
-		var rd: Rect2 = load("res://scripts/ui/combat_tactico.gd").rect_dibujo(cuerpo)
+		var rd: Rect2 = load("res://scripts/ui/combat_tactico.gd")._TFormasGolpe.rect_dibujo(cuerpo)
 		spr.position = yo - Vector2(rd.get_center().x, rd.position.y + rd.size.y * ed.centro_suelo_real())
 		var pisa: float = maxf(rd.size.x * 0.33, 4.0)
 		var bulto: Rect2 = Rect2(rd.position + spr.position, rd.size)
@@ -1565,7 +1565,7 @@ func _hojas_slimes(salida: String, pedidas: String) -> void:
 				spr.animation = StringName("idle_%d" % SpriteLienzo.dir8(dvec))
 				# EL FRENTE de su cuerpo hacia alli, como en el juego (CombatTactico.forma_de; 07/10: aqui no estaba y los
 				# conos de los slimes grandes salian del centro y parecian sin alcance -el Doble embate del arrecife-).
-				var frente: float = load("res://scripts/ui/combat_tactico.gd").frente_dibujo(cuerpo, yo, dvec)
+				var frente: float = load("res://scripts/ui/combat_tactico.gd")._TFormasGolpe.frente_dibujo(cuerpo, yo, dvec)
 				var f = CombatFormas.de_habilidad_mapa(ab, yo, maxf(pisa, frente), ALCANCE_ENEMIGO, hacia,
 					frente * 0.85) if int(ab.forma) >= 0 else null
 				var hacia_cam: float = 0.0 if f == null or int(ab.forma_apunte) == CombatFormas.Apunte.ALREDEDOR else 0.3
@@ -1938,7 +1938,7 @@ func _hojas_bestias(salida: String, pedidas: String, bestia: String) -> void:
 	cuerpo.add_child(spr)
 	spr.play(&"idle_0")
 	spr.pause()
-	var rd: Rect2 = load("res://scripts/ui/combat_tactico.gd").rect_dibujo(cuerpo)
+	var rd: Rect2 = load("res://scripts/ui/combat_tactico.gd")._TFormasGolpe.rect_dibujo(cuerpo)
 	spr.position = yo - Vector2(rd.get_center().x, rd.position.y + rd.size.y * ed.centro_suelo_real())
 	var pisa: float = maxf(rd.size.x * 0.33, 4.0)
 	var bulto0: Rect2 = Rect2(rd.position + spr.position, rd.size)
@@ -2071,7 +2071,7 @@ func _hojas_bestias(salida: String, pedidas: String, bestia: String) -> void:
 			cuerpo.position = Vector2.ZERO
 			# EL FRENTE de su cuerpo hacia alli, como en el juego (CombatTactico.forma_de): de ahi salen conos y lineas
 			# y de ahi se cuenta el alcance.
-			var frente: float = load("res://scripts/ui/combat_tactico.gd").frente_dibujo(cuerpo, yo, dvec)
+			var frente: float = load("res://scripts/ui/combat_tactico.gd")._TFormasGolpe.frente_dibujo(cuerpo, yo, dvec)
 			var pisa_d: float = maxf(pisa, frente)
 			# La figura que recibe el mordisco suelto (en el juego, uno de los tuyos).
 			var fig_presa: ColorRect = null
@@ -2126,12 +2126,12 @@ func _hojas_bestias(salida: String, pedidas: String, bestia: String) -> void:
 			if ab.salta:
 				cuerpo.position = f.centro - yo
 			# EL SALTO A LA YUGULAR (el acechador): se le ve volar por su arco hasta pegarse a su presa (en el juego,
-			# _sitio_libre_hacia), a lo que dura el salto (_TACTICO.T_SALTO_BICHO), con la estela detras.
+			# _sitio_libre_hacia), a lo que dura el salto (_TACTICO._TAtaqueEnemigo.T_SALTO_BICHO), con la estela detras.
 			var fin_salto: Vector2 = Vector2.INF
 			var arco_salto: float = 0.0
 			if ab.salta and modo_f == FieraAire.Modo.YUGULAR and not cajas.is_empty():
 				fin_salto = _pies_caja(cajas[0]) - dvec * (pisa_d + 6.0)
-				arco_salto = _TACTICO.ALTO_SALTO_BICHO * clampf(pisa / 10.0, 1.0, 2.5)
+				arco_salto = _TACTICO._TDibujos.ALTO_SALTO_BICHO * clampf(pisa / 10.0, 1.0, 2.5)
 				cuerpo.position = Vector2.ZERO
 			# LA CARGA (Yugular): se lanza por la linea y se queda pegada al primero (CombatTactico.mover_enemigo).
 			var fin_carga: Vector2 = Vector2.INF
@@ -2302,7 +2302,7 @@ func _hojas_bestias(salida: String, pedidas: String, bestia: String) -> void:
 						FieraAire.Modo.ZARPA: espera_f = 0.1
 						FieraAire.Modo.FAUCES: espera_f = 0.14
 						FieraAire.Modo.DENTELLADA: espera_f = 0.18
-						FieraAire.Modo.YUGULAR: espera_f = _TACTICO.T_SALTO_BICHO
+						FieraAire.Modo.YUGULAR: espera_f = _TACTICO._TAtaqueEnemigo.T_SALTO_BICHO
 						FieraAire.Modo.TENTACULO: espera_f = 0.16
 					var desde_f: Vector2 = bulto0.get_center() if modo_f == FieraAire.Modo.YUGULAR else bulto.get_center()
 					var fig_f: ColorRect = null
@@ -2377,7 +2377,7 @@ func _hojas_bestias(salida: String, pedidas: String, bestia: String) -> void:
 				var t: float = float(tiempos[c])
 				# El salto a la yugular: por su arco, y al caer se queda pegado.
 				if fin_salto != Vector2.INF:
-					var us: float = clampf((t + _TACTICO.T_SALTO_BICHO) / _TACTICO.T_SALTO_BICHO, 0.0, 1.0)
+					var us: float = clampf((t + _TACTICO._TAtaqueEnemigo.T_SALTO_BICHO) / _TACTICO._TAtaqueEnemigo.T_SALTO_BICHO, 0.0, 1.0)
 					cuerpo.position = (fin_salto - yo) * us - Vector2(0.0, arco_salto * 4.0 * us * (1.0 - us))
 				# La carga: el cuerpo va por la linea con la estela y llega en T_ESTELA (la bola, en T_RODADA).
 				if fin_carga != Vector2.INF:
@@ -2482,7 +2482,7 @@ func _hojas_aura_fria(salida: String) -> void:
 		cuerpo.add_child(spr)
 		spr.play(&"idle_0")
 		spr.pause()
-		var rd: Rect2 = _TACTICO.rect_dibujo(cuerpo)
+		var rd: Rect2 = _TACTICO._TFormasGolpe.rect_dibujo(cuerpo)
 		spr.position = yo - Vector2(rd.get_center().x, rd.position.y + rd.size.y * ed.centro_suelo_real())
 		var bulto: Rect2 = Rect2(rd.position + spr.position, rd.size)
 		NeblinaFria.poner(spr, mut == &"escarcha")
@@ -2585,7 +2585,7 @@ func _hojas_rey(salida: String) -> void:
 		cuerpo.add_child(spr)
 		spr.play(&"idle_0")
 		spr.pause()
-		var rd: Rect2 = _TACTICO.rect_dibujo(cuerpo)
+		var rd: Rect2 = _TACTICO._TFormasGolpe.rect_dibujo(cuerpo)
 		spr.position = yo - Vector2(rd.get_center().x, rd.position.y + rd.size.y * ed.centro_suelo_real())
 		var bulto: Rect2 = Rect2(rd.position + spr.position, rd.size)
 		var zoom: float = float(LADO) / (2.0 * 130.0)

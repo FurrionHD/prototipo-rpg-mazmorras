@@ -302,13 +302,13 @@ func _correr() -> void:
 	_ver(_ab("polilla_polvo_dorado").suelo_roto == SueloRoto.Tipo.POLILLA_ORO and _ab("polilla_nube_ceniza").suelo_roto == SueloRoto.Tipo.POLILLA_CENIZA
 		and _ab("polilla_ojo_que_se_abre").suelo_roto == SueloRoto.Tipo.POLILLA_ROJO and _ab("polilla_lluvia_escamas").suelo_roto == SueloRoto.Tipo.POLILLA_LLUVIA
 		and _ab("polilla_nube").suelo_roto == SueloRoto.Tipo.SIMA_ANILLO, "cada nube con el suelo de su color")
-	_ver([t.color_polilla(por_mut[&"vigilia"]), t.color_polilla(por_mut[&"mortaja"]), t.color_polilla(ins)] == ["oro", "ceniza", "rojo"],
+	_ver([t.pixel_bichos.color_polilla(por_mut[&"vigilia"]), t.pixel_bichos.color_polilla(por_mut[&"mortaja"]), t.pixel_bichos.color_polilla(ins)] == ["oro", "ceniza", "rojo"],
 		"los colores: oro, ceniza y rojo")
 	var cuenta := func() -> int: return arena.find_children("*", "EfectoPixel", true, false).size()
 	var antes_e: int = cuenta.call()
-	t._polilla_pixel(arena, CombatFX.Estilo.SIMA_ALA, por_mut[&"vigilia"], yo, 0.0, 1.0)
-	t._polilla_pixel(arena, CombatFX.Estilo.SIMA_POLVO, por_mut[&"mortaja"], yo, 0.0, 1.0)
-	t._polilla_pixel(arena, CombatFX.Estilo.SIMA_ATRAE, ins, yo, 0.0, 1.0)
+	t.pixel_bichos._polilla_pixel(arena, CombatFX.Estilo.SIMA_ALA, por_mut[&"vigilia"], yo, 0.0, 1.0)
+	t.pixel_bichos._polilla_pixel(arena, CombatFX.Estilo.SIMA_POLVO, por_mut[&"mortaja"], yo, 0.0, 1.0)
+	t.pixel_bichos._polilla_pixel(arena, CombatFX.Estilo.SIMA_ATRAE, ins, yo, 0.0, 1.0)
 	_ver(cuenta.call() >= antes_e + 3, "el roce, el polvo y el Insomnio salen en pixel (%d -> %d)" % [antes_e, cuenta.call()])
 	antes_e = cuenta.call()
 	for par_g in [[por_mut[&"vigilia"], "aletear"], [por_mut[&"mortaja"], "amortajarse"], [ins, "ojo"]]:
@@ -359,10 +359,10 @@ func _foto_efectos(t, por_mut: Dictionary, ins: Combatant, yo: Combatant) -> voi
 		f.radio = radio
 		SueloRoto.lanzar(arena, f, tipo, 7)
 	var escenas: Array = [
-		["roce de luz (Vigilia)", func(): t._polilla_pixel(arena, CombatFX.Estilo.SIMA_ALA, vig, yo, 0.0, 1.0)],
-		["roce de sombra (Mortaja)", func(): t._polilla_pixel(arena, CombatFX.Estilo.SIMA_ALA, mor, yo, 0.0, 1.0)],
+		["roce de luz (Vigilia)", func(): t.pixel_bichos._polilla_pixel(arena, CombatFX.Estilo.SIMA_ALA, vig, yo, 0.0, 1.0)],
+		["roce de sombra (Mortaja)", func(): t.pixel_bichos._polilla_pixel(arena, CombatFX.Estilo.SIMA_ALA, mor, yo, 0.0, 1.0)],
 		["polvo en la cara + velo", func():
-			t._polilla_pixel(arena, CombatFX.Estilo.SIMA_POLVO, vig, yo, 0.0, 1.0)
+			t.pixel_bichos._polilla_pixel(arena, CombatFX.Estilo.SIMA_POLVO, vig, yo, 0.0, 1.0)
 			EfectoPixel.lanzar(arena, "polilla", "velo", t.pies_de(yo), 0, t.cuerpo_de(yo), 0.15)],
 		["Destello de escamas (cono)", func(): t._pixel.al_gesto(vig, t.cuerpo_de(vig), "aletear", 0.6)],
 		["Parpado negro (cono) + miedo", func():
@@ -374,7 +374,7 @@ func _foto_efectos(t, por_mut: Dictionary, ins: Combatant, yo: Combatant) -> voi
 			f_suelo.call(SueloRoto.Tipo.POLILLA_ROJO, c0, 70.0)],
 		["Lluvia de escamas", func(): f_suelo.call(SueloRoto.Tipo.POLILLA_LLUVIA, t.pies_de(yo), 40.0)],
 		["Amortajarse", func(): t._pixel.al_gesto(mor, t.cuerpo_de(mor), "amortajarse", 1.6)],
-		["Insomnio", func(): t._polilla_pixel(arena, CombatFX.Estilo.SIMA_ATRAE, ins, yo, 0.0, 1.0)],
+		["Insomnio", func(): t.pixel_bichos._polilla_pixel(arena, CombatFX.Estilo.SIMA_ATRAE, ins, yo, 0.0, 1.0)],
 	]
 	await RenderingServer.frame_post_draw
 	var tam: Vector2i = vp.get_texture().get_image().get_size()

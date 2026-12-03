@@ -162,7 +162,7 @@ func _correr() -> void:
 		var ed: EnemyData = e.data
 		var caja: Rect2 = Cuerpos.caja_de(e)
 		var pies: Vector2 = e.global_position + (e.centro_golpe() if e.has_method("centro_golpe") else Vector2.ZERO)
-		var refr: Rect2 = Tactico.ancho_de_dibujo(e) if ed.golpe_ancho_dibujo else caja
+		var refr: Rect2 = Tactico._TFormasGolpe.ancho_de_dibujo(e) if ed.golpe_ancho_dibujo else caja
 		var mu: MutacionData = ed.mutacion_de(e.mutacion) if bool(e.mutante) else null
 		var alcance: float = ed.alcance_real(e._mut_escala())
 		muneco.global_position = Vector2(caja.position.x - 30.0, caja.end.y - PoseJugador.CAJA_CUERPO.end.y)
@@ -195,7 +195,7 @@ func _correr() -> void:
 				capa.titulo = "%s - %s" % [quien, String(casillas[idx][0])]
 				if ab != null:
 					var hacia: Vector2 = pies + Vector2(maxf(alcance, 40.0) + 30.0, 0)
-					capa.formas = [[Tactico.forma_enemigo(ab, pies, caja, refr, alcance, hacia), Color(1.0, 0.6, 0.15)]]
+					capa.formas = [[Tactico._TFormasGolpe.forma_enemigo(ab, pies, caja, refr, alcance, hacia), Color(1.0, 0.6, 0.15)]]
 				capa.queue_redraw()
 				await _esperar(3)
 				await RenderingServer.frame_post_draw

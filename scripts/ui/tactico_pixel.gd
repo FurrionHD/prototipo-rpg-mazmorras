@@ -39,22 +39,22 @@ func al_gesto(c: Combatant, cuerpo: Node2D, base: String, dur: float) -> void:
 		return
 	# LA SEGADORA Y SUS MUTANTES (05/11): la ESTELA DE SUS GARRAS, pegada a la hoja (sale de sus pies, la sigue y dura lo que
 	# su gesto). Se reconoce por el Ensarte; la de sierra por la Siega y el Vendaval rojo por su Vendaval.
-	if base in _HOJAS_SEGADORA and _t._tiene_anim_bicho(cuerpo, "ensarte"):
-		var quien: String = "vendaval" if _t._tiene_anim_bicho(cuerpo, "vendaval") \
-			else ("sierra" if _t._tiene_anim_bicho(cuerpo, "siega") else "normal")
+	if base in _HOJAS_SEGADORA and _t.gestos._tiene_anim_bicho(cuerpo, "ensarte"):
+		var quien: String = "vendaval" if _t.gestos._tiene_anim_bicho(cuerpo, "vendaval") \
+			else ("sierra" if _t.gestos._tiene_anim_bicho(cuerpo, "siega") else "normal")
 		var ritmo_s: float = _t._pantalla._fx.escala_tiempo if _t._pantalla._fx != null else 1.0
 		EfectoPixel.lanzar(_t._arena(), "segadora", "%s_%s" % [quien, base], _t.pies_de(c),
-			SpriteLienzo.dir8(_t._mirada_de(cuerpo)), cuerpo, 0.0, dur, ritmo_s)
+			SpriteLienzo.dir8(_t.gestos._mirada_de(cuerpo)), cuerpo, 0.0, dur, ritmo_s)
 		return
 	# EL MICONIDO Y SUS MUTANTES (10/11): la estela de la espada del Florecido (tajo y estocada), los filamentos de luz de la
 	# Campana y el Destello (las motas que se juntan mientras carga y el cono). Los de la Campana y el Florecido se
 	# reconocen por su Destello.
-	if _t._tiene_anim_bicho(cuerpo, "micelio") and _t._tiene_anim_bicho(cuerpo, "destello"):
-		var cual: String = "florecido" if _t._tiene_anim_bicho(cuerpo, "estocada") else "campana"
+	if _t.gestos._tiene_anim_bicho(cuerpo, "micelio") and _t.gestos._tiene_anim_bicho(cuerpo, "destello"):
+		var cual: String = "florecido" if _t.gestos._tiene_anim_bicho(cuerpo, "estocada") else "campana"
 		var ritmo_m: float = _t._pantalla._fx.escala_tiempo if _t._pantalla._fx != null else 1.0
 		# (salen del cuerpo: desde el centro de su sprite, como se hornearon)
 		var pies_m: Vector2 = EfectoPixel.centro_sprite(cuerpo, _t.pies_de(c))
-		var dir_m: int = SpriteLienzo.dir8(_t._mirada_de(cuerpo))
+		var dir_m: int = SpriteLienzo.dir8(_t.gestos._mirada_de(cuerpo))
 		match base:
 			"embestida":
 				EfectoPixel.lanzar(_t._arena(), "miconido", "tajo" if cual == "florecido" else "filamentos", pies_m, dir_m,
@@ -62,7 +62,7 @@ func al_gesto(c: Combatant, cuerpo: Node2D, base: String, dur: float) -> void:
 			"estocada":
 				EfectoPixel.lanzar(_t._arena(), "miconido", "estocada", pies_m, dir_m, cuerpo, 0.0, dur, ritmo_m)
 			"destello_carga":
-				var ab_m: AbilityData = (_t._poses_carga.get(c, {}) as Dictionary).get("ab")
+				var ab_m: AbilityData = (_t.caidos._poses_carga.get(c, {}) as Dictionary).get("ab")
 				_mientras_carga(c, ab_m, [EfectoPixel.lanzar(_t._arena(), "miconido", cual + "_destello_carga", pies_m, dir_m,
 					cuerpo, 0.0, -1.0, ritmo_m)])
 			"destello":
@@ -72,20 +72,20 @@ func al_gesto(c: Combatant, cuerpo: Node2D, base: String, dur: float) -> void:
 	# LA ABERRACION Y SUS MUTANTES (13/11): el CONO de la Mirada (el de la Masa, de chispas) desde el centro de su sprite como
 	# se horneo; el Rayo del ojo, un zigzag gordo del ojo hasta el final de su linea, en el golpe; y el aro de El ojo se abre
 	# en el suelo mientras carga (el estallido lo pinta su suelo, ABERRACION_ARO).
-	if _t._de_las_aberraciones(cuerpo) and base in ["mirada", "rayo", "ojo_carga", "ojo"]:
+	if _t.pixel_bichos._de_las_aberraciones(cuerpo) and base in ["mirada", "rayo", "ojo_carga", "ojo"]:
 		var ritmo_a: float = _t._pantalla._fx.escala_tiempo if _t._pantalla._fx != null else 1.0
-		var dir_a: int = SpriteLienzo.dir8(_t._mirada_de(cuerpo))
+		var dir_a: int = SpriteLienzo.dir8(_t.gestos._mirada_de(cuerpo))
 		match base:
 			"mirada":
 				EfectoPixel.lanzar(_t._arena(), "aberracion", "cono_chispas" if c.mutacion == &"galvanica" else "cono_mirada",
 					EfectoPixel.centro_sprite(cuerpo, _t.pies_de(c)), dir_a, cuerpo, 0.0, dur, ritmo_a)
 			"rayo":
 				var ojo_a: Vector2 = Aberracion3DSprites.punta(cuerpo, _t.pies_de(c), &"ojo")
-				var hasta_a: Vector2 = _t.pies_de(c) + _t._mirada_de(cuerpo).normalized() * RAYO_DEL_OJO_LARGO
+				var hasta_a: Vector2 = _t.pies_de(c) + _t.gestos._mirada_de(cuerpo).normalized() * RAYO_DEL_OJO_LARGO
 				RayoPixel.lanzar(_t._arena(), ojo_a, hasta_a, 4.4, PackedColorArray(RAYO_ABERRACION), 0.05, 0.22, 0.25,
 					dur * 0.5, ritmo_a, RAYO_ABERRACION_B)
 			"ojo_carga":
-				var ab_a: AbilityData = (_t._poses_carga.get(c, {}) as Dictionary).get("ab")
+				var ab_a: AbilityData = (_t.caidos._poses_carga.get(c, {}) as Dictionary).get("ab")
 				_mientras_carga(c, ab_a, [EfectoPixel.lanzar(_t._arena(), "aberracion", "aro_carga", _t.pies_de(c), 0, null, 0.0,
 					-1.0, ritmo_a)])
 			"ojo":
@@ -93,11 +93,11 @@ func al_gesto(c: Combatant, cuerpo: Node2D, base: String, dur: float) -> void:
 		return
 	# LA POLILLA Y SUS MUTANTES (12/11): lo que sale de ella, desde el centro de su sprite (como se horneo). Las polillas, y
 	# solo ellas, aletean; el color sale de su mutacion.
-	if _t._tiene_anim_bicho(cuerpo, "aletear"):
+	if _t.gestos._tiene_anim_bicho(cuerpo, "aletear"):
 		var ritmo_p: float = _t._pantalla._fx.escala_tiempo if _t._pantalla._fx != null else 1.0
 		var centro_p: Vector2 = EfectoPixel.centro_sprite(cuerpo, _t.pies_de(c))
-		var dir_p: int = SpriteLienzo.dir8(_t._mirada_de(cuerpo))
-		var col_p: String = _t.color_polilla(c)
+		var dir_p: int = SpriteLienzo.dir8(_t.gestos._mirada_de(cuerpo))
+		var col_p: String = _t.pixel_bichos.color_polilla(c)
 		match base:
 			"aletear":
 				# el Aleteo cegador de la normal (tres bocanadas) o el cono de su mutante
@@ -107,7 +107,7 @@ func al_gesto(c: Combatant, cuerpo: Node2D, base: String, dur: float) -> void:
 			"amortajarse":
 				EfectoPixel.lanzar(_t._arena(), "polilla", "amortajarse", centro_p, 0, cuerpo, 0.0, dur, ritmo_p)
 			"ojo_carga":
-				var ab_p: AbilityData = (_t._poses_carga.get(c, {}) as Dictionary).get("ab")
+				var ab_p: AbilityData = (_t.caidos._poses_carga.get(c, {}) as Dictionary).get("ab")
 				_mientras_carga(c, ab_p, [EfectoPixel.lanzar(_t._arena(), "polilla", "ojo_carga", centro_p, 0, cuerpo, 0.0, -1.0,
 					ritmo_p)])
 			"ojo":
@@ -115,25 +115,25 @@ func al_gesto(c: Combatant, cuerpo: Node2D, base: String, dur: float) -> void:
 				EfectoPixel.lanzar(_t._arena(), "polilla", "ojo", centro_p, 0, cuerpo, 0.0, -1.0, ritmo_p)
 		return
 	# (los mutantes del ciempies, por su cabeza libre: la Pinza y el Derrumbe)
-	if _t._tiene_anim_bicho(cuerpo, "libre_idle"):
+	if _t.gestos._tiene_anim_bicho(cuerpo, "libre_idle"):
 		var ritmo_c: float = _t._pantalla._fx.escala_tiempo if _t._pantalla._fx != null else 1.0
 		var pies_c: Vector2 = _t.pies_de(c)
 		match base:
 			"pinza":
-				EfectoPixel.lanzar(_t._arena(), "ciempies", "pinza", pies_c, SpriteLienzo.dir8(_t._mirada_de(cuerpo)), null, T_TOCA_PINZA / maxf(ritmo_c, 0.05), -1.0, ritmo_c)
+				EfectoPixel.lanzar(_t._arena(), "ciempies", "pinza", pies_c, SpriteLienzo.dir8(_t.gestos._mirada_de(cuerpo)), null, T_TOCA_PINZA / maxf(ritmo_c, 0.05), -1.0, ritmo_c)
 			"derrumbe_carga":
-				var ab_c: AbilityData = (_t._poses_carga.get(c, {}) as Dictionary).get("ab")
+				var ab_c: AbilityData = (_t.caidos._poses_carga.get(c, {}) as Dictionary).get("ab")
 				_mientras_carga(c, ab_c, [EfectoPixel.lanzar(_t._arena(), "ciempies", "derrumbe_carga", pies_c, 0, cuerpo, 0.0, -1.0, ritmo_c)])
 			"derrumbe":
 				_quitar_carga(c)
 				EfectoPixel.lanzar(_t._arena(), "ciempies", "derrumbe", pies_c, 0, null, T_TOCA_DERRUMBE / maxf(ritmo_c, 0.05), -1.0, ritmo_c)
 		return
 	# (los mutantes del escarabajo se reconocen por lo que trae su hoja: el Pulso o la Pasada)
-	if not _t._tiene_anim_bicho(cuerpo, "pulso") and not _t._tiene_anim_bicho(cuerpo, "pasada"):
+	if not _t.gestos._tiene_anim_bicho(cuerpo, "pulso") and not _t.gestos._tiene_anim_bicho(cuerpo, "pasada"):
 		return
 	var pies: Vector2 = _t.pies_de(c)
-	var dir: int = SpriteLienzo.dir8(_t._mirada_de(cuerpo))
-	var ab: AbilityData = (_t._poses_carga.get(c, {}) as Dictionary).get("ab")
+	var dir: int = SpriteLienzo.dir8(_t.gestos._mirada_de(cuerpo))
+	var ab: AbilityData = (_t.caidos._poses_carga.get(c, {}) as Dictionary).get("ab")
 	var mag: bool = ab != null and ab.atrae > 0.0 and ab.en_vuelo
 	match base:
 		"pulso_carga":
@@ -198,7 +198,7 @@ func centro_marca(c: Combatant, si_no: Vector2) -> Vector2:
 		return si_no
 	var h = arena.huellas.get(c)
 	if h == null:
-		h = arena.huellas.get("red_%d_%d" % [_t._cod(c), _t.CLASE_CARGA])
+		h = arena.huellas.get("red_%d_%d" % [_t.huellas_red._cod(c), _t.huellas_red.CLASE_CARGA])
 	return (h["forma"].centro as Vector2) if h != null and h["forma"] != null else si_no
 
 
@@ -218,7 +218,7 @@ func tick() -> void:
 	for c in _embisten.keys():
 		var e: Dictionary = _embisten[c]
 		var cu = e["cuerpo"]
-		if not is_instance_valid(cu) or not _t._gestos_bicho.has(cu):
+		if not is_instance_valid(cu) or not _t.caidos._gestos_bicho.has(cu):
 			_embisten.erase(c)
 			continue
 		var p: Vector2 = _t.pies_de(c)

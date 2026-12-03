@@ -58,7 +58,7 @@ func _correr() -> void:
 	var al: Combatant = combat._aliados[0]
 	al.runa_escudo_max = 40.0
 	al.runa_escudo_agua = 40.0
-	tm.pintar_escudos_agua()
+	tm.vista_grupo.pintar_escudos_agua()
 	var cu: Node2D = tm.cuerpo_de(al)
 	var b: EscudoAgua = EscudoAgua.de(cu)
 	_ver(b != null, "la burbuja esta en su cuerpo")
@@ -80,7 +80,7 @@ func _correr() -> void:
 	_ver(not al.has_status(StatusEffects.Id.LENTO) and al.runa_agua_paradas == 1, "el agua para el Lento")
 	_ver(b._destello > 0.5, "y la burbuja destella")
 	print("3) la barra de arriba")
-	tm.refrescar_barras_grupo()
+	tm.vista_grupo.refrescar_barras_grupo()
 	var tramo: TramoEscudo = null
 	for t in get_tree().root.find_children("TramoEscudo", "", true, false):
 		tramo = t as TramoEscudo
@@ -104,7 +104,7 @@ func _correr() -> void:
 	while is_instance_valid(b) and Time.get_ticks_msec() - t0 < 2000:
 		await get_tree().process_frame
 	_ver(not is_instance_valid(b), "y se va")
-	tm.refrescar_barras_grupo()
+	tm.vista_grupo.refrescar_barras_grupo()
 	_ver(tramo == null or not is_instance_valid(tramo) or tramo._escudo <= 0.0, "el tramo de la barra desaparece")
 	print("FIN: %s (%d MAL)" % ["TODO BIEN" if _mal == 0 else "HAY FALLOS", _mal])
 	get_tree().quit(1 if _mal > 0 else 0)

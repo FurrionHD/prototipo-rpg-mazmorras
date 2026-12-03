@@ -1943,7 +1943,7 @@ func _volcar_atasco() -> void:
 		print("   [atasco] %s pies %s inicio %s radio %.0f eje %s" % [yo.nombre, str(tm.pies_de(yo).round()),
 			str(tm._inicio.round()), float(tm._radio), str(Input.get_vector("move_left", "move_right", "move_up", "move_down"))])
 	print("   [atasco] estado %d jugador %s plan %s cajas %s apuntando %s fase %d quien %s andando %s" % [int(_cb._state),
-		_cb._player.nombre if _cb._player != null else "-", str(_plan), str(cajas), str(tm.esta_apuntando()), int(tm._fase),
+		_cb._player.nombre if _cb._player != null else "-", str(_plan), str(cajas), str(tm.apuntado.esta_apuntando()), int(tm._fase),
 		tm._quien.nombre if tm._quien != null else "-", str(tm._andando)])
 	for e in _cb._enemies:
 		print("   [atasco]   %s vida %.1f/%.1f elegible %s pies %s" % [e.nombre, e.current_hp, e.max_hp, str(not e.no_elegible()),
@@ -2109,13 +2109,13 @@ func _pilotar() -> void:
 	var cast: Control = _cb._cast_box
 	if cast != null and _visible(cast):
 		_soltar_teclas()
-		if tm.recolocando():
+		if tm.hechizos_mapa.recolocando():
 			var k: Dictionary = _cb._casteos.get(yo, {})
 			var sp_r = k.get("spell")
 			var hacia: Vector2 = tm.pies_de(obj)
 			if sp_r is SpellData and (sp_r as SpellData).forma_a_aliados:
 				hacia = tm.pies_de(yo)
-			tm.arrastrar_recolocar(hacia)
+			tm.hechizos_mapa.arrastrar_recolocar(hacia)
 		var sp = _cb._cast_spell
 		var idx: int = int(_cb._cast_index)
 		var botones: Array = _botones(cast)
@@ -2130,18 +2130,18 @@ func _pilotar() -> void:
 				return
 		return
 	# 2) APUNTANDO una huella: al objetivo del plan (o al aliado, si es para los suyos)
-	if tm.esta_apuntando():
+	if tm.apuntado.esta_apuntando():
 		_soltar_teclas()
 		var ab: AbilityData = tm._apuntando
 		var al: Combatant = _plan.get("aliado") if _plan.get("aliado") != null else yo
 		var punto: Vector2 = tm.pies_de(al) if ab.forma_a_aliados else tm.pies_de(_plan.get("obj", obj) if _plan.get("obj") != null else obj)
-		tm.raton_simulado = punto
+		tm.apuntado.raton_simulado = punto
 		tm._andando = false
-		tm._refrescar_apunte(punto)
-		tm._confirmar_apunte()
+		tm.apuntado._refrescar_apunte(punto)
+		tm.apuntado._confirmar_apunte()
 		_apuntes += 1
-		if tm.esta_apuntando() and _apuntes > 20:
-			tm._cancelar_apunte()
+		if tm.apuntado.esta_apuntando() and _apuntes > 20:
+			tm.apuntado._cancelar_apunte()
 			_plan = {"que": "defender", "quien": yo, "turno": turno_id}
 		return
 	_apuntes = 0
@@ -2319,10 +2319,10 @@ func _me_pilla_carga(yo: Combatant, pies = null, holgado: bool = false) -> bool:
 	var formas: Array = []
 	for e in _cb._enemies:
 		if e.is_alive():
-			var d: Array = tm._cargas.get(e, [])
+			var d: Array = tm.caidos._cargas.get(e, [])
 			if d.size() >= 3 and d[2] != null:
 				formas.append(d[2])
-	return not formas.is_empty() and tm._en_peligro(yo, tm.pies_de(yo) if pies == null else pies, formas, holgado)
+	return not formas.is_empty() and tm.ia_mapa._en_peligro(yo, tm.pies_de(yo) if pies == null else pies, formas, holgado)
 
 
 # Las huellas de lo que estan cargando los enemigos (fijas en el suelo); si me pilla alguna, el sitio mas cerca dentro de
@@ -2333,12 +2333,12 @@ func _sitio_a_salvo(yo: Combatant):
 	for e in _cb._enemies:
 		if not e.is_alive():
 			continue
-		var d: Array = tm._cargas.get(e, [])
+		var d: Array = tm.caidos._cargas.get(e, [])
 		if d.size() >= 3 and d[2] != null:
 			formas.append(d[2])
-	if formas.is_empty() or not tm._en_peligro(yo, tm.pies_de(yo), formas):
+	if formas.is_empty() or not tm.ia_mapa._en_peligro(yo, tm.pies_de(yo), formas):
 		return null
-	return _buscar_sitio(yo, func(p): return not tm._en_peligro(yo, p, formas, true), func(p): return p.distance_to(tm.pies_de(yo)))
+	return _buscar_sitio(yo, func(p): return not tm.ia_mapa._en_peligro(yo, p, formas, true), func(p): return p.distance_to(tm.pies_de(yo)))
 
 
 # EL QUE GUARDA LA DISTANCIA: si el enemigo mas cerca esta a menos de DIST_SEGURA, el sitio de su circulo que mas le
@@ -2533,7 +2533,7 @@ func _mejor_golpe(yo: Combatant, oculto: bool) -> AbilityData:
 	for ab in yo.abilities_combate:
 		if not _habilidad_lista(yo, ab) or ab.dano_mult <= 0.0 or ab.objetivo_aliado == AbilityData.Objetivo.ALIADO:
 			continue
-		if oculto and (not tm.usa_huella(ab) or ab.forma_a_aliados):
+		if oculto and (not tm.formas_golpe.usa_huella(ab) or ab.forma_a_aliados):
 			continue
 		var v: float = ab.dano_mult * float(ab.num_golpes(yo.ability_manos(ab), 1))
 		if v > mejor_v:
@@ -2583,11 +2583,11 @@ func _plan_colocado(yo: Combatant, preferido: Combatant):
 		# ¿desde aqui le pegan sin moverse? (lo cerca que queda del enemigo mas cercano, con su alcance)
 		var fuera: bool = true
 		for e in enemigos:
-			if tm._hueco_desde(yo, q, e) <= tm.alcance_de(e) + 10.0:
+			if tm.ia_mapa._hueco_desde(yo, q, e) <= tm.alcance_de(e) + 10.0:
 				fuera = false
 				break
 		for ab in opciones:
-			var huella: bool = ab != null and tm.usa_huella(ab)
+			var huella: bool = ab != null and tm.formas_golpe.usa_huella(ab)
 			for blanco in enemigos:
 				var v: float = 0.0
 				var pilla_pref: bool = false
@@ -2595,13 +2595,13 @@ func _plan_colocado(yo: Combatant, preferido: Combatant):
 					var f = CombatFormas.de_habilidad_mapa(ab, q, tm.radio_pisa(yo), tm.alcance_de(yo), tm.pies_de(blanco), 0.0)
 					# (02/12) con lo que se lleva CADA UNO de verdad (centro o borde, tramos, barrido...). Antes contaba a todos enteros y
 					# soltaba el Martillo de guerra de lejos, rozando con el borde: un cuarto del golpe.
-					for x in tm._reparto_en(ab, yo, f):
+					for x in tm.formas_golpe._reparto_en(ab, yo, f):
 						v += float(dano[[ab, x["c"]]]) * float(x["escala"])
 						pilla_pref = pilla_pref or x["c"] == preferido
 				else:
 					if blanco.no_elegible() or (blanco.volando() and not yo.a_distancia):
 						continue
-					if tm._hueco_desde(yo, q, blanco) > tm.alcance_de(yo):
+					if tm.ia_mapa._hueco_desde(yo, q, blanco) > tm.alcance_de(yo):
 						continue
 					v = float(dano[[ab, blanco]])
 					pilla_pref = blanco == preferido
@@ -2899,7 +2899,7 @@ func _plan_hechizo(yo: Combatant):
 			continue
 		if apurado and s.frases.size() > 1:
 			continue
-		if ocultos and not tm.usa_huella_hechizo(s):
+		if ocultos and not tm.hechizos_mapa.usa_huella_hechizo(s):
 			continue
 		for e in lista:
 			var d: float = 0.0

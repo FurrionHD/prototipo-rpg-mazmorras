@@ -84,7 +84,7 @@ func _correr() -> void:
 	print("1) el enemigo pega a uno a su izquierda")
 	cu_a.global_position = cu_e.global_position + Vector2(-34, 0)
 	tm._pos[al] = cu_a.global_position
-	tm._animar(cu_e, Vector2.RIGHT, false)
+	tm.gestos._animar(cu_e, Vector2.RIGHT, false)
 	e.habilidades = []   # solo el basico: aqui se mira hacia donde pega, no que habilidad elige
 	combat._player = e
 	combat._state = combat.State.ADVANCING
@@ -104,7 +104,7 @@ func _correr() -> void:
 		if nuevas.contains(o.nombre):
 			victima = o
 	var hacia: Vector2 = (tm.cuerpo_de(victima).global_position - cu_e.global_position).normalized()
-	var m_e: Vector2 = tm._mirada_de(cu_e)
+	var m_e: Vector2 = tm.gestos._mirada_de(cu_e)
 	_ver(m_e.dot(hacia) > 0.5, "mira hacia %s, a quien pego (mira %s, esta hacia %s)" % [victima.nombre,
 		str(m_e.snapped(Vector2(0.01, 0.01))), str(hacia.snapped(Vector2(0.01, 0.01)))])
 
@@ -121,17 +121,17 @@ func _correr() -> void:
 	print("2) uno de los tuyos pega al enemigo que tiene al norte")
 	cu_a.global_position = cu_e.global_position + Vector2(0, 34)
 	tm._pos[al] = cu_a.global_position
-	tm._animar(cu_a, Vector2.DOWN, false)
+	tm.gestos._animar(cu_a, Vector2.DOWN, false)
 	var b_a: Dictionary = combat._bloque_de(al)
 	combat._fx._dir_gesto[b_a] = cu_e.global_position - cu_a.global_position
 	combat.figuras._on_gesto_iniciado(b_a, 0, 0.5)
-	var m_a: Vector2 = tm._mirada_de(cu_a)
+	var m_a: Vector2 = tm.gestos._mirada_de(cu_a)
 	_ver(m_a.y < -0.3, "mira al norte, donde pega (%s)" % str(m_a.snapped(Vector2(0.01, 0.01))))
 
 	print("3) sin direccion no se toca")
-	var antes: Vector2 = tm._mirada_de(cu_a)
-	tm.encarar_hacia(al, Vector2.ZERO)
-	_ver(tm._mirada_de(cu_a).is_equal_approx(antes), "sigue mirando igual")
+	var antes: Vector2 = tm.gestos._mirada_de(cu_a)
+	tm.ataque_enemigo.encarar_hacia(al, Vector2.ZERO)
+	_ver(tm.gestos._mirada_de(cu_a).is_equal_approx(antes), "sigue mirando igual")
 
 	print("FIN: %s (%d MAL)" % ["TODO BIEN" if _mal == 0 else "HAY FALLOS", _mal])
 	get_tree().quit(1 if _mal > 0 else 0)

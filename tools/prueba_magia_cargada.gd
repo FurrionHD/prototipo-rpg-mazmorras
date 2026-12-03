@@ -122,18 +122,18 @@ func _correr() -> void:
 	# 3) CARGADO SIN SITIO: apunta en su turno y sale al elegir.
 	await _sembrar(combat, quien, {"ruta": DESCARGA, "frase": desc.longitud(), "pagado": true})
 	combat.magia._mostrar_disparo()
-	_ver(t.esta_apuntando(), "sin sitio: en su turno apunta")
+	_ver(t.apuntado.esta_apuntando(), "sin sitio: en su turno apunta")
 	_ver(combat._casteos.has(quien), "y aun no ha salido")
 	g0 = _golpes_a(combat, quien, a)
-	t.confirmar_sitio(sobre)
-	_ver(not t.esta_apuntando() and _golpes_a(combat, quien, a) > g0, "al elegir el sitio sale y le da")
+	t.hechizos_mapa.confirmar_sitio(sobre)
+	_ver(not t.apuntado.esta_apuntando() and _golpes_a(combat, quien, a) > g0, "al elegir el sitio sale y le da")
 
 	# 4) INTERRUMPIDO EN LA FRASE 1 DE 2 (ya dicha la primera): apunta y sigue POR ESA FRASE.
 	await _sembrar(combat, quien, {"ruta": RAYO, "frase": 1, "pagado": false})
 	combat.magia._mostrar_test(combat._cast_index)
-	_ver(t.esta_apuntando(), "interrumpido: en su turno apunta primero")
+	_ver(t.apuntado.esta_apuntando(), "interrumpido: en su turno apunta primero")
 	_ver(not combat._cast_box.visible, "y aun sin frases delante")
-	t.confirmar_sitio(sobre)
+	t.hechizos_mapa.confirmar_sitio(sobre)
 	await _esperar(1)
 	_ver(combat._cast_box.visible and combat._cast_index == 1, "al elegir, sigue por su frase (la %d)" % (combat._cast_index + 1))
 	_ver((combat._casteos[quien] as Dictionary).get("punto") == sobre, "con el sitio guardado para cuando lo suelte")

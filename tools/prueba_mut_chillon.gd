@@ -334,19 +334,19 @@ func _efectos(combat: Node, pi: Combatant, yo: Combatant) -> void:
 	var O := CombatFX.Estilo.SIMA_OIDOS
 	# EL CHILLIDO DE OSCURIDAD: a quien NO se ha quedado a oscuras, nada
 	yo.quitar_estado(StatusEffects.Id.A_OSCURAS)
-	tm._chillon_pixel(arena, {"anim": &"chillido_oscuro"}, O, pi, yo, 0.0, 1.0, 7)
+	tm.pixel_bichos._chillon_pixel(arena, {"anim": &"chillido_oscuro"}, O, pi, yo, 0.0, 1.0, 7)
 	var h0: Array = _hojas_de(arena)
 	_ok(not h0.has("farol") and not h0.has("oidos"), "sin quedarse a oscuras, no se le apaga nada")
 	# a quien SI: su luz se apaga y las motas van a la Piña (Bebe la luz)
 	yo.apply_status(StatusEffects.Id.A_OSCURAS, 2)
-	tm._chillon_pixel(arena, {"anim": &"chillido_oscuro"}, O, pi, yo, 0.0, 1.0, 7)
+	tm.pixel_bichos._chillon_pixel(arena, {"anim": &"chillido_oscuro"}, O, pi, yo, 0.0, 1.0, 7)
 	var h1: Array = _hojas_de(arena)
 	_ok(h1.has("farol"), "a oscuras: su luz se apaga")
 	_ok(h1.count("mota_entra") == 4, "y 4 motas de luz vuelan a la Piña (%d)" % h1.count("mota_entra"))
 	# EL CHILLIDO NORMAL: los oidos en blanco
-	tm._chillon_pixel(arena, {"anim": &"chillido"}, O, pi, yo, 0.0, 1.0, 7)
+	tm.pixel_bichos._chillon_pixel(arena, {"anim": &"chillido"}, O, pi, yo, 0.0, 1.0, 7)
 	_ok(_hojas_de(arena).has("oidos"), "el Chillido normal: los oidos en blanco")
-	tm._chillon_pixel(arena, {}, CombatFX.Estilo.SIMA_PALETOS, pi, yo, 0.0, 1.0, 7)
+	tm.pixel_bichos._chillon_pixel(arena, {}, CombatFX.Estilo.SIMA_PALETOS, pi, yo, 0.0, 1.0, 7)
 	_ok(_hojas_de(arena).has("paletos"), "el basico y el Picado: los paletos")
 
 
