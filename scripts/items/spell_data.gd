@@ -809,7 +809,7 @@ func _detalle_estado(a) -> String:
 	var s: String = ""
 	if turnos > 0:
 		s += " durante %d turno%s" % [turnos, "" if turnos == 1 else "s"]
-	var que: String = StatusEffects.efecto_legible(id_est, float(a.mult))
+	var que: String = StatusEffects._TTextosEstado.efecto_legible(id_est, float(a.mult))
 	if que != "":
 		s += " (%s)" % que
 	return s

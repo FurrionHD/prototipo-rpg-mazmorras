@@ -50,7 +50,7 @@ func volcar_desgaste_en_ficha(pj: PersonajeData) -> void:
 	# Y la POCION que le quedara goteando, igual que al pulsar Continuar (combat.acciones._on_continue_pressed). Quien
 	# sale por aqui (huye, o cierra su espejo antes que quien ejecuta la pelea -en la de la sala,
 	# siempre-) no pasa por aquel, y la cura a medias se perdia. Los estados de curacion no se guardan
-	# arriba (StatusEffects.estados_que_salen), asi que no cuenta dos veces.
+	# arriba (StatusEffects._TInstancias.estados_que_salen), asi que no cuenta dos veces.
 	if c.is_alive():
 		Game.consumo.arrastrar_regen(c.regen_pendiente(), pj, c.regen_turnos_pendientes())
 		Game.consumo.arrastrar_regen_mana(c.regen_mana_pendiente(), pj, c.regen_mana_turnos_pendientes())
@@ -214,7 +214,7 @@ func cola_pocion_a_estado(pj: PersonajeData, c: Combatant) -> void:
 # huida individual y la fabrica del combatiente --, porque hay dos caminos de entrada a una pelea y
 # escribirlo solo en uno se lo pierde para el que se une a mitad.
 #
-# QUE sale y que se queda en la pelea lo decide StatusEffects.estados_que_salen, que es la misma
+# QUE sale y que se queda en la pelea lo decide StatusEffects._TInstancias.estados_que_salen, que es la misma
 # regla que usan los enemigos (ver combat.gd): no hay dos versiones de lo que sobrevive.
 # ============================================================
 #  A OSCURAS FUERA DE LA PELEA (18/11, los mutantes del chillon; su regla: "para que no puedas hacer trampa cambiando a un
@@ -261,7 +261,7 @@ func _sacar_oscuras(pj: PersonajeData) -> void:
 func guardar_estados_en_ficha(c: Combatant, pj: PersonajeData) -> void:
 	if c == null or pj == null:
 		return
-	var out: Array = StatusEffects.estados_que_salen(c.statuses)
+	var out: Array = StatusEffects._TInstancias.estados_que_salen(c.statuses)
 	pj.estados = out
 	pj.foco_cargas = c.foco_cargas
 	refrescar_cache_estados(pj)
@@ -285,7 +285,7 @@ func restaurar_estados_de_ficha(c: Combatant, pj: PersonajeData) -> void:
 		c.apply_status(StatusEffects.Id.A_OSCURAS, _oscuras_turnos_pelea)
 	if pj.estados.is_empty():
 		return
-	StatusEffects.aplicar_a(c, pj.estados)
+	StatusEffects._TInstancias.aplicar_a(c, pj.estados)
 	# La ficha NO se vacia aqui: el cierre de la pelea la reescribe con lo que quede
 	# (guardar_estados_en_ficha). Vaciarla seria un agujero por dos sitios -- si la pelea se
 	# abandona sin cerrarse pierdes los estados, y el espejo llama a esta fabrica UNA VEZ POR TURNO
@@ -303,7 +303,7 @@ func aplicar_estados_a_enemigo(c: Combatant, nodo) -> void:
 	var est: Array = nodo.estados_restantes
 	if est.is_empty():
 		return
-	StatusEffects.aplicar_a(c, est)
+	StatusEffects._TInstancias.aplicar_a(c, est)
 	print("[estado] %s entra a la pelea con %d estado(s) de antes" % [c.nombre, est.size()])
 
 
@@ -404,7 +404,7 @@ func _turno_de_estados_fuera(p: PersonajeData) -> void:
 	var expirados: Array = []
 	var insts: Array = []
 	for d in p.estados:
-		insts.append(StatusEffects.instancia_de_dict(d))
+		insts.append(StatusEffects._TInstancias.instancia_de_dict(d))
 	var arde: Dictionary = StatusEffects.brasas_que_arden(insts)
 	for inst in insts:
 		if inst == null:
@@ -415,13 +415,13 @@ func _turno_de_estados_fuera(p: PersonajeData) -> void:
 		# LOS BUFFS NO SE GASTAN ANDANDO: solo corren los estorbos, lo que te cura y los platos
 		# (ver StatusEffects.corre_fuera). Un buff se queda ENTERO para el siguiente combate.
 		if not StatusEffects.corre_fuera(inst.d):
-			quedan.append(StatusEffects.dict_de_instancia(inst))
+			quedan.append(StatusEffects._TInstancias.dict_de_instancia(inst))
 			continue
 		inst.turns -= 1
 		if inst.turns <= 0:
 			expirados.append(str(inst.d.get("nombre", "?")))
 		else:
-			quedan.append(StatusEffects.dict_de_instancia(inst))
+			quedan.append(StatusEffects._TInstancias.dict_de_instancia(inst))
 	p.estados = quedan
 	refrescar_cache_estados(p)
 	# Lo que aguanta el estomago (plato de Encurtidos), igual que dentro del combate: sobre el DoT ya
@@ -524,7 +524,7 @@ func refrescar_cache_estados(p: PersonajeData) -> void:
 	var drop_mult: float = 1.0
 	var drop_doble: float = 0.0
 	for d in p.estados:
-		var inst = StatusEffects.instancia_de_dict(d)
+		var inst = StatusEffects._TInstancias.instancia_de_dict(d)
 		if inst == null:
 			continue
 		mult *= inst.spd_mult()
@@ -533,7 +533,7 @@ func refrescar_cache_estados(p: PersonajeData) -> void:
 		# Combatant._hab_mult, para que dos fuentes de la misma stat compongan igual dentro y fuera
 		# de la pelea. Solo se apuntan las claves que alguien toca: un diccionario vacio (el caso
 		# normal) es lo que le deja a abilities_eff_de devolver las stats crudas sin copiar nada.
-		for clave in StatusEffects.NOMBRE_HABILIDAD:
+		for clave in StatusEffects._TTextosEstado.NOMBRE_HABILIDAD:
 			var m: float = inst.hab_mult(str(clave))
 			if not is_equal_approx(m, 1.0):
 				habs[clave] = float(habs.get(clave, 1.0)) * m
@@ -545,7 +545,7 @@ func refrescar_cache_estados(p: PersonajeData) -> void:
 	# UN chip por estado aunque tenga varias instancias: cuatro capas de Pegajoso son "🕸x4·3t" y no
 	# cuatro iconos iguales en fila (mismo formato y mismo codigo que en el combate).
 	for id_est in por_id:
-		var chip: Array = StatusEffects.chip_de_grupo(por_id[id_est])
+		var chip: Array = StatusEffects._TTextosEstado.chip_de_grupo(por_id[id_est])
 		partes.append(str(chip[0]))
 		chips.append(chip)
 	p.estados_spd = maxf(ESTADOS_SPEED_MIN, mult)
@@ -588,7 +588,7 @@ func estados_mult_fuera(p: PersonajeData, clave: String) -> float:
 		return 1.0
 	var m: float = 1.0
 	for d in p.estados:
-		var inst = StatusEffects.instancia_de_dict(d)
+		var inst = StatusEffects._TInstancias.instancia_de_dict(d)
 		if inst != null:
 			m *= inst.mult_de(clave)
 	return m

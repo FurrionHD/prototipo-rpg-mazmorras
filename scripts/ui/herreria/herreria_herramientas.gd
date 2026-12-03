@@ -180,7 +180,7 @@ func _ficha(vb: VBoxContainer) -> void:
 	_rareza(vb, tipo, lingote, tab, cst, piezas, tier, banda, base_t)
 	vb.add_child(HSeparator.new())
 	if tipo == ToolData.Tipo.LAMPARA:
-		t.row(vb, "Llevas ahora", "alcance %s casillas" % StatusEffects.num(snappedf(Game.utiles.radio_lampara(), 0.1)))
+		t.row(vb, "Llevas ahora", "alcance %s casillas" % StatusEffects._TTextosEstado.num(snappedf(Game.utiles.radio_lampara(), 0.1)))
 	else:
 		t.row(vb, "Llevas ahora", MenuScaffold._TFilasArmas.texto_efecto_herramienta(base_t,
 			Game.utiles.tool_mods(Game.utiles.herramienta_de_tipo(tipo))))
@@ -213,7 +213,7 @@ func _rareza(vb: VBoxContainer, tipo: int, lingote: MaterialData, tab: MaterialD
 		var p: float = float(probs[i])
 		if p <= 0.0:
 			continue
-		t.row(vb, Upgrades.rareza_nombre(i), "%s %%   →  %s" % [StatusEffects.num(snappedf(p * 100.0, 0.1)), efectos[i]],
+		t.row(vb, Upgrades.rareza_nombre(i), "%s %%   →  %s" % [StatusEffects._TTextosEstado.num(snappedf(p * 100.0, 0.1)), efectos[i]],
 			Upgrades.rareza_color(i))
 
 
@@ -222,7 +222,7 @@ func _efecto(tipo: int, tier: int, banda: int, rareza: int, base_t: ToolData) ->
 	if tipo == ToolData.Tipo.LAMPARA:
 		var piso: int = maxi(1, Game.current_floor)
 		return "alcance %s casillas (piso %d)" % [
-			StatusEffects.num(snappedf(Lampara.radio(Lampara.potencia(tier, rareza, banda, 0), piso), 0.1)), piso]
+			StatusEffects._TTextosEstado.num(snappedf(Lampara.radio(Lampara.potencia(tier, rareza, banda, 0), piso), 0.1)), piso]
 	return MenuScaffold._TFilasArmas.texto_efecto_herramienta(base_t, Upgrades.tool_mods(tipo, tier, rareza, banda))
 
 

@@ -36,8 +36,8 @@ func test_estado_a_diccionario_y_de_vuelta() -> void:
 		var inst = StatusEffects.Instance.new(StatusEffects.def(id), 3, 2)
 		inst.magnitude = 7.5
 		inst.escala = 1.2
-		var d := StatusEffects.dict_de_instancia(inst)
-		var vuelta = StatusEffects.instancia_de_dict(d)
+		var d := StatusEffects._TInstancias.dict_de_instancia(inst)
+		var vuelta = StatusEffects._TInstancias.instancia_de_dict(d)
 		if not cierto(vuelta != null, "el estado %s vuelve" % id):
 			continue
 		igual(vuelta.id(), id, "id")
@@ -47,12 +47,12 @@ func test_estado_a_diccionario_y_de_vuelta() -> void:
 
 
 func test_estado_retirado_no_revienta() -> void:
-	cierto(StatusEffects.instancia_de_dict({"id": -999, "turns": 2}) == null, "un id retirado se pierde sin petar")
+	cierto(StatusEffects._TInstancias.instancia_de_dict({"id": -999, "turns": 2}) == null, "un id retirado se pierde sin petar")
 
 
 func test_dict_viejo_sin_escala_vuelve_neutro() -> void:
 	var id: int = StatusEffects.all_ids()[0]
-	var vuelta = StatusEffects.instancia_de_dict({"id": id, "turns": 2, "stacks": 1, "magnitude": 1.0})
+	var vuelta = StatusEffects._TInstancias.instancia_de_dict({"id": id, "turns": 2, "stacks": 1, "magnitude": 1.0})
 	cerca(vuelta.escala, 1.0, 0.0001, "sin 'escala' tiene que volver a 1.0, no a 0")
 
 

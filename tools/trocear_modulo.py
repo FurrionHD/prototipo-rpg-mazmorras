@@ -216,6 +216,13 @@ def main():
         print("  SIN TIPO (ponerlo a mano): var %s := %s.%s" % (m.group(2), propio, m.group(3)))
         return m.group(0)
     nuevo = re.sub(r"(\s)var (\w+) := %s\.(\w+)" % re.escape(propio), tipar, nuevo)
+    # (03/12) DENTRO del propio modulo y del tema, Clase.f (por su class_name, p.ej. StatusEffects.texto_extras en la tabla) -> Clase._TTema.f
+    kn0 = re.search(r"^class_name\s+(\w+)", txt, re.M)
+    if kn0:
+        alt0 = "|".join(sorted(map(re.escape, mudadas), key=len, reverse=True))
+        rx0 = r"(?<![\w.])%s\.(%s)\b" % (kn0.group(1), alt0)
+        resto = re.sub(rx0, lambda m: "%s.%s.%s" % (kn0.group(1), clase, m.group(1)), resto)
+        nuevo = re.sub(rx0, lambda m: "%s.%s.%s" % (kn0.group(1), clase, m.group(1)), nuevo)
     os.makedirs(os.path.dirname(ruta), exist_ok=True)
     assert not os.path.exists(ruta), "ya existe " + ruta
     open(ruta, "w", encoding="utf-8", newline="").write(nuevo)

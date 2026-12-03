@@ -851,7 +851,7 @@ Su siguiente habilidad hace un %d %% más de daño." % roundi(c.extra_huida * 10
 			orden.append(e.id())
 		(por_estado[e.id()] as Array).append(e)
 	for id_est in orden:
-		out.append(StatusEffects.chip_de_grupo(por_estado[id_est], c))
+		out.append(StatusEffects._TTextosEstado.chip_de_grupo(por_estado[id_est], c))
 	return out
 
 

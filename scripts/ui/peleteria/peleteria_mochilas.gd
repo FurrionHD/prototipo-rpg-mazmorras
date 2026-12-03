@@ -242,7 +242,7 @@ func _rarezas(vb: VBoxContainer, heb: MaterialData, tier: int, mats: Array, sels
 		if p <= 0.0:
 			continue
 		t.row(vb, Upgrades.rareza_nombre(i), "%s %%   →  +%.0f de carga" % [
-			StatusEffects.num(snappedf(p * 100.0, 0.1)), _carga_de(tier, i)], Upgrades.rareza_color(i))
+			StatusEffects._TTextosEstado.num(snappedf(p * 100.0, 0.1)), _carga_de(tier, i)], Upgrades.rareza_color(i))
 
 
 # La rejilla de una tanda: una columna por tramo de piezas iguales, una fila por rareza. Misma forma

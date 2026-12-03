@@ -165,7 +165,7 @@ func _pelea() -> void:
 	var en: Variant = combat.enemigos
 	# A LA VISTA, con su texto (los numeros de quien la tiene)
 	_ok(so.has_status(StatusEffects.Id.PACIENCIA), "la pasiva a la vista en su ficha")
-	var txt: String = " ".join(StatusEffects.texto_pasiva_portador(StatusEffects.Id.PACIENCIA, so))
+	var txt: String = " ".join(StatusEffects._TTextosEstado.texto_pasiva_portador(StatusEffects.Id.PACIENCIA, so))
 	_ok(txt.contains("3 cargas") and txt.contains("50 %"), "su texto con sus numeros: %s" % txt)
 	_ok(FileAccess.file_exists("res://assets/ui/estados/paciencia.png"), "con su icono en pixel (el lobo en la sombra)")
 	# SE FUNDE al acabar su turno
@@ -221,10 +221,10 @@ func _cazador(combat: Node, ca: Combatant, yo: Combatant) -> void:
 	var en: Variant = combat.enemigos
 	for id_p in [StatusEffects.Id.PACIENCIA, StatusEffects.Id.FASES_LUNA, StatusEffects.Id.LUZ_LUNA]:
 		_ok(ca.has_status(id_p), "a la vista: %s" % StatusEffects.def(id_p)["nombre"])
-		var clave: String = StatusEffects.clave_icono(id_p)
+		var clave: String = StatusEffects._TTextosEstado.clave_icono(id_p)
 		_ok(FileAccess.file_exists("res://assets/ui/estados/%s.png" % clave), "con su icono (%s)" % clave)
 	_ok(FileAccess.file_exists("res://assets/ui/estados/marca_luna.png"), "la Marca de la luna con su icono")
-	var txt: String = " ".join(StatusEffects.texto_pasiva_portador(StatusEffects.Id.FASES_LUNA, ca))
+	var txt: String = " ".join(StatusEffects._TTextosEstado.texto_pasiva_portador(StatusEffects.Id.FASES_LUNA, ca))
 	_ok(txt.contains("20 %") and txt.contains("40 %") and txt.contains("6 %"), "las fases con sus numeros: %s" % txt)
 	# LUZ DE LUNA: la Luz, x1,0 (el acechador, x1,5)
 	_ok(is_equal_approx(float(ca.resist_elemental.get(Elementos.Elemento.LUZ, 0.0)), 1.0)
@@ -353,7 +353,7 @@ func _set_noche_luna(combat: Node, ca: Combatant, yo: Combatant) -> void:
 	var v_base: float = yo.spd()
 	en.rarezas.fase_de_luna_runa(yo)
 	var inst = yo.get_status(StatusEffects.Id.NOCHE_LUNA) if yo.has_method("get_status") else null
-	var chip: Array = StatusEffects.chip_de_grupo(yo.statuses.filter(func(s): return s.id() == StatusEffects.Id.NOCHE_LUNA), yo)
+	var chip: Array = StatusEffects._TTextosEstado.chip_de_grupo(yo.statuses.filter(func(s): return s.id() == StatusEffects.Id.NOCHE_LUNA), yo)
 	_ok(yo.fase_luna == Combatant.FASE_NUEVA and yo.has_status(StatusEffects.Id.NOCHE_LUNA) and String(chip[5]) == "noche_luna_0",
 		"su primer turno: luna nueva, con su chip (%s)" % chip[5])
 	_ok(is_equal_approx(yo.luna_esquiva(), 0.15), "en luna nueva, +15 % de Esquiva")

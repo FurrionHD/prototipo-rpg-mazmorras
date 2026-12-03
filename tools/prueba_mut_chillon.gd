@@ -115,10 +115,10 @@ func _a_oscuras() -> void:
 		and ab.efectos[0].turns == 2, "el Chillido deja A oscuras: 95 %, 2 turnos")
 	var c := Combatant.new("Yo", 1, Abilities.new(), 100.0, 5.0, 5.0, 5.0)
 	c.apply_status(A, 2)
-	var txt: String = String(StatusEffects.chip_de_grupo(c.statuses.filter(func(e): return e.id() == A), c)[1])
+	var txt: String = String(StatusEffects._TTextosEstado.chip_de_grupo(c.statuses.filter(func(e): return e.id() == A), c)[1])
 	print("     ficha: %s" % txt.replace("\n", " | "))
 	_ok(txt.contains("Su farolillo alumbra lo mínimo") and txt.contains("30 s por cada turno"), "su texto")
-	_ok(StatusEffects.def(A).get("debuff", false) and not StatusEffects.estados_que_salen(c.statuses).is_empty(),
+	_ok(StatusEffects.def(A).get("debuff", false) and not StatusEffects._TInstancias.estados_que_salen(c.statuses).is_empty(),
 		"es un estorbo y sale de la pelea")
 	# FUERA: el reloj del grupo
 	Game.estados_mapa.a_oscuras_seg = 0.0
@@ -191,9 +191,9 @@ func _pasivas(ed: EnemyData) -> void:
 	_ok(pi.crias_tope == 2, "tope de 2 crias")
 	# LOS TEXTOS (con los numeros de quien la tiene)
 	var tb: String = "
-".join(StatusEffects.texto_pasiva_portador(B, ap))
+".join(StatusEffects._TTextosEstado.texto_pasiva_portador(B, ap))
 	var tr: String = "
-".join(StatusEffects.texto_pasiva_portador(R, pi))
+".join(StatusEffects._TTextosEstado.texto_pasiva_portador(R, pi))
 	print("     Bebe la luz: %s" % tb.replace("
 ", " | "))
 	print("     Racimo: %s" % tr.replace("

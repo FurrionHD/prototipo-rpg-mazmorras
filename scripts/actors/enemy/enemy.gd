@@ -111,7 +111,7 @@ var hp_restante: float = -1.0
 
 # ESTADOS con los que quedo de ese combate (el veneno que le dejaste al huir). Espejo exacto de
 # hp_restante, y por lo mismo en el NODO y no en el EnemyData: son de ESTE bicho, no de su especie.
-# Formato: la lista de dicts de StatusEffects.dict_de_instancia. Siguen corriendo por el mapa a
+# Formato: la lista de dicts de StatusEffects._TInstancias.dict_de_instancia. Siguen corriendo por el mapa a
 # Game.estados_mapa.SEG_POR_TURNO_FUERA segundos por turno (ver _tick_estados_fuera), asi que un bicho al que
 # huyes envenenado puede morirse solo: escapar con el veneno puesto es una forma legitima de matar.
 var estados_restantes: Array = []
@@ -1817,7 +1817,7 @@ func _tick_estados_fuera(delta: float) -> void:
 	var quedan: Array = []
 	var insts: Array = []
 	for d in estados_restantes:
-		insts.append(StatusEffects.instancia_de_dict(d))
+		insts.append(StatusEffects._TInstancias.instancia_de_dict(d))
 	var arde: Dictionary = StatusEffects.brasas_que_arden(insts)
 	for inst in insts:
 		if inst == null:
@@ -1826,7 +1826,7 @@ func _tick_estados_fuera(delta: float) -> void:
 			dano += inst.dot_damage()
 		inst.turns -= 1
 		if inst.turns > 0:
-			quedan.append(StatusEffects.dict_de_instancia(inst))
+			quedan.append(StatusEffects._TInstancias.dict_de_instancia(inst))
 	estados_restantes = quedan
 	if dano <= 0.0:
 		return

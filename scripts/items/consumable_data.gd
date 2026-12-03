@@ -400,7 +400,7 @@ func resumen_plato() -> String:
 		var d: Dictionary = StatusEffects.def(int(ap.estado))
 		if d.is_empty():
 			continue
-		var que: String = StatusEffects.efecto_frase(int(ap.estado), quien, escala_efecto)
+		var que: String = StatusEffects._TTextosEstado.efecto_frase(int(ap.estado), quien, escala_efecto)
 		if que != "":
 			lineas.append("%s %s: %s %s." % [str(d.get("icono", "")), str(d.get("nombre", "?")), que, durante])
 			continue

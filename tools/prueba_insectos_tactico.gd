@@ -264,7 +264,7 @@ func _probar_enrosque(combat, t, e, al: Array) -> void:
 	e.quitar_estado(StatusEffects.Id.ATURDIDO)
 	# Fuera de la pelea no se lleva el estado.
 	t.agarres.empezar_enrosque(e, presa)
-	var salen: Array = StatusEffects.estados_que_salen(presa.statuses)
+	var salen: Array = StatusEffects._TInstancias.estados_que_salen(presa.statuses)
 	_ver(salen.filter(func(d): return int(d.get("id", -1)) == StatusEffects.Id.ENROSCADO).is_empty(),
 		"el Enroscado no sale de la pelea")
 	t.agarres.soltar_enrosque(e, "")

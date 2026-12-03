@@ -16,7 +16,7 @@ func _herramienta(tipo: int) -> ToolData:
 
 func test_cada_herramienta_tiene_png() -> void:
 	for f in ["pico", "hoz", "hacha", "cana", "cuchillo"]:
-		var r: String = SpritesObjeto.ruta_herramienta(f)
+		var r: String = SpritesObjeto._TEncargosDibujo.ruta_herramienta(f)
 		if cierto(ResourceLoader.exists(r), "falta el PNG de %s" % f):
 			var t := load(r) as Texture2D
 			igual(Vector2i(t.get_width(), t.get_height()), Vector2i(32, 32), "tamaño de %s" % r)
@@ -44,7 +44,7 @@ func test_el_icono_sale_en_pixel_y_tenido() -> void:
 
 func test_farol_y_mochila_en_pixel() -> void:
 	for f in ["farol_1", "farol_2", "farol_3", "mochila"]:
-		cierto(ResourceLoader.exists(SpritesObjeto.ruta_herramienta(f)), "falta el PNG de %s" % f)
+		cierto(ResourceLoader.exists(SpritesObjeto._TEncargosDibujo.ruta_herramienta(f)), "falta el PNG de %s" % f)
 	var t: Dictionary = SpritesObjeto.textura_item(_herramienta(ToolData.Tipo.LAMPARA))
 	if cierto(t.has("tex"), "el farolillo tiene icono"):
 		cierto((t["tex"] as Texture2D).has_meta("pixel"), "el farolillo es de los PNG en pixel")

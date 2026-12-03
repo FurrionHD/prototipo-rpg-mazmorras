@@ -751,7 +751,7 @@ func _refrescar_farol() -> void:
 	_farol_lbl.add_theme_color_override("font_color",
 		Color(1.0, 0.55, 0.45) if total < AVISO_LUZ else Color.WHITE)
 	_farol_lbl.tooltip_text = "Luz restante: %s\nCarbón: %d trozo%s\nAlcance: %s casillas" % [
-		_texto_luz(total), carbon, "" if carbon == 1 else "s", StatusEffects.num(snappedf(radio, 0.1))]
+		_texto_luz(total), carbon, "" if carbon == 1 else "s", StatusEffects._TTextosEstado.num(snappedf(radio, 0.1))]
 
 
 # Menos de esto y el numero se pone rojo: es lo que tarda en amargarte quedarte a oscuras hondo.

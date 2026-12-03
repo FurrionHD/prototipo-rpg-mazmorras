@@ -21,7 +21,7 @@
 extends CanvasLayer
 
 const STATS := Abilities.NOMBRES
-const NOMBRES := StatusEffects.NOMBRE_HABILIDAD
+const NOMBRES := StatusEffects._TTextosEstado.NOMBRE_HABILIDAD
 
 const AMBAR := Color(0.95, 0.72, 0.36)
 const GRIS := Color(0.6, 0.63, 0.7)

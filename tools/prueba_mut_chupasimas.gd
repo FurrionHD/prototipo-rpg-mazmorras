@@ -170,7 +170,7 @@ func _pasivas(ed: EnemyData) -> void:
 	_ok(vi.has_status(S) and not vi.has_status(C), "la Vidriada: Sed de mana")
 	_ok(ma.has_status(C) and ma.has_status(S), "la Madre: las dos")
 	_ok(not StatusEffects.se_puede_disipar(C) and not StatusEffects.se_puede_disipar(S), "no se pueden disipar")
-	var chip_c: Array = StatusEffects.chip_de_grupo(co.statuses.filter(func(e): return e.id() == C), co)
+	var chip_c: Array = StatusEffects._TTextosEstado.chip_de_grupo(co.statuses.filter(func(e): return e.id() == C), co)
 	var txt_c: String = String(chip_c[1])
 	print("     ficha: %s" % txt_c.replace("\n", " | "))
 	_ok(txt_c.contains("pasiva (no se puede disipar)") and txt_c.contains("150 % de lo drenado")
@@ -178,9 +178,9 @@ func _pasivas(ed: EnemyData) -> void:
 		and txt_c.contains("Rayo le afecta con normalidad") and txt_c.contains("no puede superar su vida máxima"),
 		"el texto de la Costra, con sus numeros")
 	co.costra_sangre = 2.0
-	var txt_c2: String = String(StatusEffects.chip_de_grupo(co.statuses.filter(func(e): return e.id() == C), co)[1])
+	var txt_c2: String = String(StatusEffects._TTextosEstado.chip_de_grupo(co.statuses.filter(func(e): return e.id() == C), co)[1])
 	_ok(txt_c2.contains("200 % de lo drenado"), "y sale del DATO (cambiado a 200 %, dice 200 %)")
-	var txt_s: String = String(StatusEffects.chip_de_grupo(vi.statuses.filter(func(e): return e.id() == S), vi)[1])
+	var txt_s: String = String(StatusEffects._TTextosEstado.chip_de_grupo(vi.statuses.filter(func(e): return e.id() == S), vi)[1])
 	print("     ficha: %s" % txt_s.replace("\n", " | "))
 	_ok(txt_s.contains("Maná máximo") and txt_s.contains("la mitad") and txt_s.contains("el doble"),
 		"el texto de la Sed de mana")

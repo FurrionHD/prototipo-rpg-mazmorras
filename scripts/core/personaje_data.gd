@@ -244,7 +244,7 @@ var imbue: Dictionary = {}
 # ESTADOS ALTERADOS que se lleva puestos FUERA del combate (veneno, Pegajoso, Fortaleza...). Antes
 # morian con el Combatant al cerrar la pantalla: escapabas envenenado y salias limpio. Ahora salen
 # de la pelea contigo y siguen corriendo por el mapa a Game.estados_mapa.SEG_POR_TURNO_FUERA segundos por turno.
-# Formato: una lista de dicts de StatusEffects.dict_de_instancia. SI se guardan (a diferencia del
+# Formato: una lista de dicts de StatusEffects._TInstancias.dict_de_instancia. SI se guardan (a diferencia del
 # imbue y de las colas de pocion, que son de sesion): un plato de cocina dura 20 minutos y cuesta
 # ingredientes, asi que evaporarse al guardar y salir seria un robo. Al LIDER no le vale con esto —
 # no viaja como PersonajeData sino en los campos planos del save (SaveData.player_estados).

@@ -7,7 +7,7 @@ extends "res://tools/unitarias/caso.gd"
 func test_cada_estado_del_catalogo_tiene_su_dibujo() -> void:
 	var faltan: Array = []
 	for id in StatusEffects.all_ids():
-		var clave: String = StatusEffects.clave_icono(int(id))
+		var clave: String = StatusEffects._TTextosEstado.clave_icono(int(id))
 		if StatusChip.textura(clave) == null:
 			faltan.append(clave)
 	igual(faltan, [], "estados sin icono en assets/ui/estados (tools/iconos_estados_pixel.py --hornear)")
@@ -21,7 +21,7 @@ func test_los_chips_del_combate_tienen_su_dibujo() -> void:
 func test_el_chip_de_un_estado_lleva_el_icono_y_no_el_emoji() -> void:
 	var c := Combatant.new("Prueba", 1, Abilities.new(), 100.0, 1.0, 1.0, 1.0)
 	c.apply_status(StatusEffects.Id.VENENO, 3, 5.0)
-	var par: Array = StatusEffects.chip_de_grupo(c.statuses)
+	var par: Array = StatusEffects._TTextosEstado.chip_de_grupo(c.statuses)
 	igual(String(par[2]), "☠", "el emoji sigue en los datos (registro, red, CombatFX)")
 	igual(String(par[5]), "veneno", "y la clave del dibujo va detras")
 	var b: Button = StatusChip.de_par(par)

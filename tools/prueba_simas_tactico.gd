@@ -211,7 +211,7 @@ func _probar_pegada(combat, t, e, al: Array) -> void:
 	# Una por presa, y no sale de la pelea.
 	await _segundos(0.6)
 	t.agarres.empezar_pegada(e, presa)
-	var salen: Array = StatusEffects.estados_que_salen(presa.statuses)
+	var salen: Array = StatusEffects._TInstancias.estados_que_salen(presa.statuses)
 	_ver(salen.filter(func(d): return int(d.get("id", -1)) == StatusEffects.Id.PEGADO).is_empty(),
 		"la Sanguijuela no sale de la pelea")
 	t.agarres.soltar_pegada(e, "")

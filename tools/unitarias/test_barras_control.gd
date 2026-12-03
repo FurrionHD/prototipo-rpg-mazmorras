@@ -96,7 +96,7 @@ func test_lo_que_no_es_control_entra_directo() -> void:
 
 func test_la_vuelta_de_una_pelea_no_pasa_por_la_barra() -> void:
 	var c := _uno(true)
-	StatusEffects.aplicar_a(c, [{"id": AT, "turns": 1}])
+	StatusEffects._TInstancias.aplicar_a(c, [{"id": AT, "turns": 1}])
 	cierto(c.has_status(AT), "un control que ya llevaba vuelve tal cual")
 	c.quitar_estado(AT)
 	c.apply_status(AT)
@@ -136,7 +136,7 @@ func test_cojera() -> void:
 	cerca(c.spd() / v0, 0.85, 0.001, "-15 % de velocidad")
 	c.limpiar_debuffs()
 	cierto(c.has_status(CO), "no se limpia")
-	igual(StatusEffects.estados_que_salen(c.statuses).size(), 0, "y no sale de la pelea")
+	igual(StatusEffects._TInstancias.estados_que_salen(c.statuses).size(), 0, "y no sale de la pelea")
 	for i in 10:
 		c.tick_statuses()
 	cierto(c.has_status(CO), "ni se va con los turnos")

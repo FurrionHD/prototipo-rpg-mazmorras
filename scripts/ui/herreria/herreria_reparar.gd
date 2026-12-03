@@ -73,8 +73,8 @@ func _ficha(vb: VBoxContainer, pj: PersonajeData) -> void:
 	var frac: float = Game.desgaste.durabilidad_slot(slot, pj)
 	var maxd: float = Game.desgaste.max_durabilidad(slot, pj)
 	# % (lo que manda para el precio) y los PUNTOS: el maximo sube con tier/rareza/mejoras.
-	t.row(vb, "Durabilidad", "%d %%  (%s / %s)" % [roundi(frac * 100.0), StatusEffects.num(snappedf(frac * maxd, 0.1)),
-		StatusEffects.num(snappedf(maxd, 0.1))], Game.desgaste.durabilidad_color(item))
+	t.row(vb, "Durabilidad", "%d %%  (%s / %s)" % [roundi(frac * 100.0), StatusEffects._TTextosEstado.num(snappedf(frac * maxd, 0.1)),
+		StatusEffects._TTextosEstado.num(snappedf(maxd, 0.1))], Game.desgaste.durabilidad_color(item))
 	var precio: int = Game.desgaste.precio_reparar(slot, pj)
 	t.row(vb, "Reparar", "%d monedas" % precio if precio > 0 else "A punto")
 	t.note(vb, ("Con la durabilidad baja, el arma inflige menos daño y la armadura protege menos: hasta un %d %% menos, "

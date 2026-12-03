@@ -2231,7 +2231,7 @@ func apply_status(id: int, turns: int = -1, magnitude: float = -1.0,
 	# FAMILIAS EXCLUYENTES: solo un estado de cada familia a la vez (hoy, los platos de cocina: no
 	# puedes ir comido de dos cosas). Va aqui y no en quien da de comer porque por aqui pasan las dos
 	# vias —comer en el mapa y comer en combate— y ademas la vuelta del combate
-	# (StatusEffects.aplicar_a), que si no reconstruiria los dos platos que se excluian.
+	# (StatusEffects._TInstancias.aplicar_a), que si no reconstruiria los dos platos que se excluian.
 	var fam: String = String(d.get("familia", ""))
 	if fam != "":
 		for e in statuses.duplicate():
@@ -3249,7 +3249,7 @@ func abilities_eff() -> Abilities:
 		_abilities_eff = abilities
 		return _abilities_eff
 	var a: Abilities = abilities.duplicate() as Abilities
-	for clave in StatusEffects.NOMBRE_HABILIDAD:
+	for clave in StatusEffects._TTextosEstado.NOMBRE_HABILIDAD:
 		a.set(clave, int(round(float(abilities.get(clave)) * _hab_mult(str(clave)))))
 	_abilities_eff = a
 	return _abilities_eff

@@ -173,7 +173,7 @@ func _guion() -> void:
 	var t_n := await _hasta(func(): return mio != null and mio.has_status(StatusEffects.Id.NOCHE_LUNA), 8.0)
 	_ok(mio != null and mio.has_status(StatusEffects.Id.NOCHE_LUNA), "a %s le llega el chip de Noche de luna (%.1f s)" % [quien, t_n])
 	if mio != null and mio.has_status(StatusEffects.Id.NOCHE_LUNA):
-		var chip: Array = StatusEffects.chip_de_grupo(mio.statuses.filter(func(s): return s.id() == StatusEffects.Id.NOCHE_LUNA), mio)
+		var chip: Array = StatusEffects._TTextosEstado.chip_de_grupo(mio.statuses.filter(func(s): return s.id() == StatusEffects.Id.NOCHE_LUNA), mio)
 		_ok(String(chip[5]) == "noche_luna_2", "con la lunita de su fase: llena (%s)" % chip[5])
 
 

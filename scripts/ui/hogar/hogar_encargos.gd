@@ -476,7 +476,7 @@ func _tooltip_grupo(g: int, pool: Array) -> String:
 	var lineas: PackedStringArray = [nombre]
 	for i in mini(orden.size(), 6):
 		lineas.append("  %s: %s %% de lo que sale" % [(orden[i]["material"] as MaterialData).nombre,
-			StatusEffects.num(snappedf(100.0 * float(orden[i]["peso"]) / maxf(0.001, total), 0.1))])
+			StatusEffects._TTextosEstado.num(snappedf(100.0 * float(orden[i]["peso"]) / maxf(0.001, total), 0.1))])
 	if orden.size() > 6:
 		lineas.append("  y %d más" % (orden.size() - 6))
 	if Encargos.es_de_caza(g):

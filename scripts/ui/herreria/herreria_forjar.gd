@@ -300,7 +300,7 @@ func _rareza(vb: VBoxContainer, base: Resource, metal: MaterialData, piezas: int
 		if p <= 0.0:
 			continue
 		t.row(vb, Upgrades.rareza_nombre(i), "%s %%   ·  %d huecos de mejora" % [
-			StatusEffects.num(snappedf(p * 100.0, 0.1)), Upgrades.rareza_slots(i)], Upgrades.rareza_color(i))
+			StatusEffects._TTextosEstado.num(snappedf(p * 100.0, 0.1)), Upgrades.rareza_slots(i)], Upgrades.rareza_color(i))
 
 
 # ============================================================

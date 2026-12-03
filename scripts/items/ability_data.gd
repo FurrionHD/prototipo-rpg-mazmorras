@@ -399,7 +399,7 @@ enum AreaModo { NINGUNO, SPLASH, BARRIDO }
 # PREPARACION (03/10, su decision): Cargar (y Untar) NO acaban el turno. Despues de una solo te deja la OTRA
 # preparacion, el basico, Defender o Pasar: nada de habilidades, magia ni objetos (ver combat._preps_turno).
 # (26/11) LO QUE ESTA HABILIDAD LE METE DENTRO a su estado con nombre propio (StatusEffects "con_extras"): los numeros de sus
-# nodos, en las claves de StatusEffects.EXTRAS. {} si el estado no es suyo o no lleva nada de mas.
+# nodos, en las claves de StatusEffects._TInstancias.EXTRAS. {} si el estado no es suyo o no lleva nada de mas.
 # El nombre del estado que pone (el primero de sus efectos), para los textos de los nodos.
 func _nombre_estado_principal() -> String:
 	if efectos.is_empty() or efectos[0] == null:
@@ -2153,7 +2153,7 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			if estado_propio < 0 or estado_propio_mult <= 0.0:
 				return ""
 			return "Su %s: %s %s." % [str(StatusEffects.def(estado_propio).get("nombre", "?")),
-				StatusEffects.efecto_legible(estado_propio, estado_propio_mult), "" if estado_propio_turnos <= 0 else "(%d turnos)" % estado_propio_turnos]
+				StatusEffects._TTextosEstado.efecto_legible(estado_propio, estado_propio_mult), "" if estado_propio_turnos <= 0 else "(%d turnos)" % estado_propio_turnos]
 		"impulso_suma":
 			return ("Al usarla, el Impulso sube %d (con %d, acción extra)." % [impulso_suma, IMPULSO_LLENO]) if impulso_suma > 1 else ""
 		"impulso_si_acierta":
@@ -2315,8 +2315,8 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			for a in efectos:
 				if a != null and efectos_mult_de.has(int(a.estado)):
 					fuerzas.append("%s: %s → %s" % [str(StatusEffects.def(int(a.estado)).get("nombre", "?")),
-						StatusEffects.efecto_legible(int(a.estado), antes.mult_de_efecto(a)),
-						StatusEffects.efecto_legible(int(a.estado), mult_de_efecto(a))])
+						StatusEffects._TTextosEstado.efecto_legible(int(a.estado), antes.mult_de_efecto(a)),
+						StatusEffects._TTextosEstado.efecto_legible(int(a.estado), mult_de_efecto(a))])
 			return "\n".join(PackedStringArray(fuerzas))
 		"efectos_prob_de":
 			var probs: Array = []
@@ -2429,7 +2429,7 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			if estado_golpe < 0:
 				return ""
 			# (25/11) con su fuerza propia (Leña al caido: la Marca al +10 %), que se diga
-			var que_hace: String = StatusEffects.efecto_legible(estado_golpe, estado_golpe_mult)
+			var que_hace: String = StatusEffects._TTextosEstado.efecto_legible(estado_golpe, estado_golpe_mult)
 			return "Tiene una probabilidad base del %s de causar %s al enemigo que golpea durante %d turno%s%s." % [
 				_pct_entero(estado_golpe_prob), str(StatusEffects.def(estado_golpe).get("nombre", "?")), estado_golpe_turnos,
 				"" if estado_golpe_turnos == 1 else "s", (" (%s)" % que_hace) if que_hace != "" else ""]
@@ -3387,7 +3387,7 @@ func _frase_causar(sujeto: String, lista: Array, quien: String) -> String:
 	# Si todos son de stats y duran lo mismo, la duracion va una vez al final (no «durante 3 turnos y ... durante 3 turnos»).
 	var junta: bool = lista.size() > 1
 	for e in lista:
-		if int(e[6]) > 1 or StatusEffects._bonus(int(e[3]), float(e[4]), 1.0).is_empty() or String(e[5]) != String(lista[0][5]):
+		if int(e[6]) > 1 or StatusEffects._TTextosEstado._bonus(int(e[3]), float(e[4]), 1.0).is_empty() or String(e[5]) != String(lista[0][5]):
 			junta = false
 	for k in lista.size():
 		var e: Array = lista[k]
@@ -3411,7 +3411,7 @@ func _frase_causar(sujeto: String, lista: Array, quien: String) -> String:
 # o «aumenta la Velocidad de quien la usa en un 25 %». 'quien' vacio = «su» («reducir su Velocidad...»). "" si el estado
 # hace algo mas que cambiar stats (Sangrado, Aturdido...): ese va por su nombre.
 static func accion_stats(id: int, mult: float, quien: String, infinitivo: bool) -> String:
-	var bonus: Array = StatusEffects._bonus(id, mult, 1.0)
+	var bonus: Array = StatusEffects._TTextosEstado._bonus(id, mult, 1.0)
 	if bonus.is_empty():
 		return ""
 	var trozos: Array = []
@@ -3497,7 +3497,7 @@ func _efecto_partes(a) -> Array:
 	if turnos > 0:
 		det += " durante %d turno%s" % [turnos, "" if turnos == 1 else "s"]
 	var extras: Array = []
-	var que_hace: String = StatusEffects.efecto_legible(id_est, mult_de_efecto(a))
+	var que_hace: String = StatusEffects._TTextosEstado.efecto_legible(id_est, mult_de_efecto(a))
 	if que_hace != "":
 		extras.append(que_hace)
 	if id_est == StatusEffects.Id.ATURDIDO and a.en_objetivo:

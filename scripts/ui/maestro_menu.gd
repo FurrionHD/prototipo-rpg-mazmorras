@@ -1927,7 +1927,7 @@ func _tabla_probs(pj: PersonajeData, vb: VBoxContainer) -> void:
 		# El total de la BANDA y, entre parentesis, lo que sale CADA UNO: es la cuenta que hay que
 		# ver junta, porque una banda gorda repartida entre muchos da hechizos individuales raros.
 		pct.text = "%s %%   (cada uno, %s %%)" % [
-			StatusEffects.num(float(d2["total"]) * 100.0), StatusEffects.num(float(d2["total"]) / float(d2["cuantos"]) * 100.0)]
+			StatusEffects._TTextosEstado.num(float(d2["total"]) * 100.0), StatusEffects._TTextosEstado.num(float(d2["total"]) / float(d2["cuantos"]) * 100.0)]
 		fila.add_child(pct)
 		var cuantos := Label.new()
 		var n: int = int(d2["cuantos"])

@@ -98,7 +98,7 @@ func _on_continue_pressed() -> void:
 			muertos.append(i)
 		# (La pasiva slayer de cada abatido se tira en _end, no aqui: ver alli.)
 		hp_left.append(_pantalla._enemies[i].current_hp)
-		estados_left.append(StatusEffects.estados_que_salen(_pantalla._enemies[i].statuses))
+		estados_left.append(StatusEffects._TInstancias.estados_que_salen(_pantalla._enemies[i].statuses))
 	# Como sale cada uno de los tuyos, por indice (el mismo orden que llego a setup()).
 	var mi_hp: Array = []
 	var mi_mp: Array = []

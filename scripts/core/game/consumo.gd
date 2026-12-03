@@ -276,7 +276,7 @@ func comer_plato(c: ConsumableData, pj: PersonajeData = null) -> bool:
 	# inmunidades, de familias excluyentes y de stack_modes. Duplicar esa logica aqui seria pedir que
 	# comer por el mapa y comer en combate acabaran comportandose distinto.
 	var c_tmp := Combatant.new(p.nombre, 1, Game.ficha.abilities_de(p), 1.0, 1.0, 1.0, 1.0)
-	StatusEffects.aplicar_a(c_tmp, p.estados)
+	StatusEffects._TInstancias.aplicar_a(c_tmp, p.estados)
 	# COCINA: el segundo efecto del desarrollo del cocinero. Se aplica AQUI y no al cocinar porque el
 	# inventario apila por instancia de ConsumableData: sellar la potencia en el plato obligaria a
 	# duplicar el recurso por cada rango y cada plato dejaria de apilar con los demas. La lectura es
@@ -291,7 +291,7 @@ func comer_plato(c: ConsumableData, pj: PersonajeData = null) -> bool:
 			continue
 		c_tmp.apply_status(int(ap.estado), int(ap.turns), float(ap.magnitud),
 			maxi(1, int(ap.stacks)), false, int(ap.cap), float(ap.mult), escala)
-	p.estados = StatusEffects.estados_que_salen(c_tmp.statuses)
+	p.estados = StatusEffects._TInstancias.estados_que_salen(c_tmp.statuses)
 	Game.estados_mapa.refrescar_cache_estados(p)
 	if c.es_plato():
 		print("[cocina] %s se come %s" % [p.nombre, c.nombre])

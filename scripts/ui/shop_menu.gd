@@ -721,8 +721,8 @@ func _ficha_equipo(vb: VBoxContainer, m: Resource) -> void:
 		var wd := m as WandData
 		MenuScaffold._TPastillasModal.banner_item(vb, wd, "", "Varita")
 		var mg: Dictionary = Upgrades.magic_mods(wd.magic_amp, Game.desgaste.tier_mult(tier), rareza, meta["mejoras"])
-		row(vb, "Amplificación mágica", "×%s" % StatusEffects.num(float(mg["magic_amp"])))
-		row(vb, "Velocidad de recitado", "×%s" % StatusEffects.num(wd.cast_vel_mult + float(mg["cast_vel_add"])))
+		row(vb, "Amplificación mágica", "×%s" % StatusEffects._TTextosEstado.num(float(mg["magic_amp"])))
+		row(vb, "Velocidad de recitado", "×%s" % StatusEffects._TTextosEstado.num(wd.cast_vel_mult + float(mg["cast_vel_add"])))
 		for fila in MenuScaffold._TFilasArmas.filas_critico_magico(mg, wd.crit_bonus):
 			row(vb, fila[0], fila[1])
 	elif m is ArmorData:

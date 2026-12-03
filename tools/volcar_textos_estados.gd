@@ -15,7 +15,7 @@ func _ready() -> void:
 		inst.magnitude = 5.0
 		print("=== %s  [%d]" % [str(d.get("nombre", "?")), int(id)])
 		print("  " + inst.resumen().replace("\n", "\n  "))
-		var col: String = StatusEffects.efecto_legible(int(id))
+		var col: String = StatusEffects._TTextosEstado.efecto_legible(int(id))
 		if col != "":
 			print("  Coletilla: " + col)
 		if str(d.get("descripcion", "")) != "":

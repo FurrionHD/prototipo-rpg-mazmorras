@@ -912,7 +912,7 @@ func _embolsar_pez(data: MaterialData, cm: float) -> void:
 	Game.apuntar_corona(data.id, corona)
 	Game.guardar_material(item)
 	Game.materiales_taller.descubrir(data)
-	_aviso_recogida(item.nombre(), 1, "%s cm" % StatusEffects.num(snappedf(cm, 0.1)))
+	_aviso_recogida(item.nombre(), 1, "%s cm" % StatusEffects._TTextosEstado.num(snappedf(cm, 0.1)))
 	if corona != MaterialData.Corona.NINGUNA:
 		print("[pesca] %s: %s (%.1f cm)" % [data.nombre, MaterialData.corona_texto(corona), cm])
 		_aviso_recogida(item.nombre(), 1, "¡%s%s!" % [

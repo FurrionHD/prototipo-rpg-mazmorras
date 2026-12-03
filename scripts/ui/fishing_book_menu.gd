@@ -142,13 +142,13 @@ func _ficha_pez(vb: VBoxContainer) -> void:
 	_fila_talla(vb, "El más pequeño", d, float(f["cm_min"]), conocido)
 	if conocido:
 		# La horquilla de la ESPECIE, para que sepas cuanto te queda hasta el ejemplar de museo.
-		row(vb, "Talla de la especie", "%s - %s cm" % [StatusEffects.num(snappedf(d.cm_min, 0.1)), StatusEffects.num(snappedf(d.cm_max, 0.1))])
+		row(vb, "Talla de la especie", "%s - %s cm" % [StatusEffects._TTextosEstado.num(snappedf(d.cm_min, 0.1)), StatusEffects._TTextosEstado.num(snappedf(d.cm_max, 0.1))])
 		row(vb, "Valor base", "%d monedas" % d.valor_base)
 		_coronas(vb, d)
 	vb.add_child(HSeparator.new())
 	if conocido:
 		note(vb, d.descripcion)
-		note(vb, "Los ejemplares grandes se pagan mejor: uno en el máximo de su especie vale %s veces lo que uno en el mínimo." % StatusEffects.num(MaterialItem.VALOR_TALLA_MAX / MaterialItem.VALOR_TALLA_MIN))
+		note(vb, "Los ejemplares grandes se pagan mejor: uno en el máximo de su especie vale %s veces lo que uno en el mínimo." % StatusEffects._TTextosEstado.num(MaterialItem.VALOR_TALLA_MAX / MaterialItem.VALOR_TALLA_MIN))
 	else:
 		note(vb, "Todavía no has sacado ninguno. Búscalo en los estanques de la mazmorra.")
 
@@ -160,7 +160,7 @@ func _fila_talla(vb: VBoxContainer, etiqueta: String, d: MaterialData, cm: float
 		return
 	var c: int = d.corona_de(cm)
 	var g: String = MaterialData.corona_glifo(c)
-	row(vb, etiqueta, "%s cm%s" % [StatusEffects.num(snappedf(cm, 0.1)), ("   " + g + " " + MaterialData.corona_texto(c)) if g != "" else ""],
+	row(vb, etiqueta, "%s cm%s" % [StatusEffects._TTextosEstado.num(snappedf(cm, 0.1)), ("   " + g + " " + MaterialData.corona_texto(c)) if g != "" else ""],
 		MaterialData.corona_color(c) if c != MaterialData.Corona.NINGUNA else AMBAR)
 
 

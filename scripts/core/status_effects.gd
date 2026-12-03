@@ -131,6 +131,12 @@ const VENENO_A_PERSONAJES := [3.0, 10.0, 36.0, 130.0, 470.0]
 
 # El nivel del veneno que le entra a 'victima': el de su piso si es un enemigo, el suyo si es de los tuyos.
 # 'forzado' > 0 = el tipo que dice quien lo pone (el Filo: por el TIER DE SU ARMA, ver veneno_de_tier).
+# LOS TEMAS (03/12): cada cosa en su archivo de scripts/core/estados/. LO NUEVO VA EN SU TEMA, no aqui.
+const _TInstancias = preload("res://scripts/core/estados/instancias.gd")   # instancias
+const _TTextosEstado = preload("res://scripts/core/estados/textos_estado.gd")   # textos
+# <<< FIN DE LOS TEMAS >>>
+
+
 static func veneno_nivel(victima, forzado: int = 0) -> int:
 	if forzado > 0:
 		return clampi(forzado, 1, VENENO_NOMBRES.size())
@@ -342,18 +348,6 @@ static func magnitud_por_golpe(id: int, applier_atk: float, golpe: float = -1.0)
 	if id == Id.RESCOLDO:
 		return maxf(base * RESCOLDO_FRACCION, 0.5)
 	return -1.0
-
-# PLATOS: 20 minutos de mapa. No es un numero suelto — son los turnos que caben en 20 min al ritmo
-# del reloj de fuera de combate (Game.estados_mapa.SEG_POR_TURNO_FUERA = 5 s), y esta escrito asi para que
-# cambiar ese reloj no deje los platos durando otra cosa. Dentro de una pelea gastan un turno por
-# turno como cualquier estado, que en 20 min de comida no se nota.
-# Nombre bonito de cada habilidad base, para los textos de los platos. Las claves son las del
-# sub-dict 'hab_mult' y coinciden con las propiedades de Abilities (asi Combatant.hab() lee la
-# habilidad por el mismo nombre que aparece en la ficha).
-const NOMBRE_HABILIDAD := {
-	"fuerza": "Fuerza", "resistencia": "Resistencia", "destreza": "Destreza",
-	"agilidad": "Agilidad", "magia": "Magia", "voluntad": "Voluntad",
-}
 
 const PLATO_SEGUNDOS := 20.0 * 60.0
 const PLATO_TURNOS := int(PLATO_SEGUNDOS / 5.0)   # 5.0 = Game.estados_mapa.SEG_POR_TURNO_FUERA (no se puede
@@ -1069,7 +1063,7 @@ static var _defs: Dictionary = {
 	#     la stat derivada. Es a proposito: un +10% de Fuerza mueve ataque Y aturdir Y capacidad,
 	#     como si hubieras entrenado, en vez de ser un +10% pegado al daño final.
 	# Lo que NO puede llevar un plato: 'hp_mult' ni claves de cura por turno ('heal'/'mana_heal'),
-	# porque StatusEffects.estados_que_salen los deja fuera de la pelea y el plato tiene que salir.
+	# porque StatusEffects._TInstancias.estados_que_salen los deja fuera de la pelea y el plato tiene que salir.
 	Id.PLATO_GUARDIA: {
 		"id": Id.PLATO_GUARDIA, "nombre": "Aguante", "icono": "🍲", "color": Color(0.55, 0.7, 0.95),
 		"turns": PLATO_TURNOS, "familia": "plato", "tiempo_real": true,
@@ -1199,13 +1193,13 @@ class Instance extends RefCounted:
 	# cargas sin gastar no se quede puesto la pelea entera.
 	var usos: int = 0
 	# (26/11) LOS ESTADOS CON NOMBRE PROPIO (los "con_extras" del catalogo): lo que le añaden los nodos del arbol de la
-	# habilidad que lo puso (clave -> numero o bool; ver StatusEffects.EXTRAS), QUIEN lo puso y CON QUE habilidad. Los
+	# habilidad que lo puso (clave -> numero o bool; ver StatusEffects._TInstancias.EXTRAS), QUIEN lo puso y CON QUE habilidad. Los
 	# extras viajan (red, guardado) y salen en la ficha; autor y fuente son referencias de esta pelea y no viajan.
 	#
 	# VARIOS AUTORES (26/11, el jefe: "que se sumen, apuntando a los dos personajes como marcadores, pero que cada uno se lleve
 	# solo su parte"): el estado es UNO (lo de todos va una vez), pero cada uno que lo pone queda apuntado en 'autores' con SUS
 	# extras y SU habilidad. 'extras' es la SUMA (lo de todos: bool = alguno, numero = el mas fuerte) y lleva "por_autor"
-	# (nombre -> sus extras) para la ficha y la red; las partes PERSONALES (StatusEffects.EXTRAS_PERSONALES) se miran por
+	# (nombre -> sus extras) para la ficha y la red; las partes PERSONALES (StatusEffects._TInstancias.EXTRAS_PERSONALES) se miran por
 	# autor (de_autor). 'autor' y 'fuente' = el ultimo que lo puso.
 	var extras: Dictionary = {}
 	var autor = null
@@ -1434,30 +1428,30 @@ class Instance extends RefCounted:
 		# textos): el chip lo llevan tambien los enemigos y los compañeros, asi que "Te quita..." mentia en cuanto no
 		# eras tu. Como HSR: "reciben un Daño de Rayo con el tiempo... al comienzo de cada turno", "no puede actuar".
 		if dot_damage() > 0.0:
-			lineas.append("Recibe %s de daño al comienzo de cada turno." % StatusEffects.num(dot_damage()))
+			lineas.append("Recibe %s de daño al comienzo de cada turno." % StatusEffects._TTextosEstado.num(dot_damage()))
 		if heal_amount() > 0.0:
-			lineas.append("Recupera %s de vida al comienzo de cada turno." % StatusEffects.num(heal_amount()))
+			lineas.append("Recupera %s de vida al comienzo de cada turno." % StatusEffects._TTextosEstado.num(heal_amount()))
 		if mana_amount() > 0.0:
-			lineas.append("Recupera %s de maná al comienzo de cada turno." % StatusEffects.num(mana_amount()))
+			lineas.append("Recupera %s de maná al comienzo de cada turno." % StatusEffects._TTextosEstado.num(mana_amount()))
 		# LOS BONUS, en el formato corto de la guia ("Ataque -20 %"), con la magnitud de ESTA instancia. Salen de la misma
 		# tabla que las fichas de habilidades y platos (BONUS_MULT / BONUS_FLAT): asi no se vuelven a separar.
 		for clave in (d.get("hab_mult", {}) as Dictionary):
 			var pct_h: int = roundi((hab_mult(str(clave)) - 1.0) * 100.0)
 			if pct_h != 0:
-				lineas.append("%s %+d %%" % [StatusEffects.NOMBRE_HABILIDAD.get(clave, str(clave)), pct_h])
-		for e in StatusEffects.BONUS_MULT:
+				lineas.append("%s %+d %%" % [StatusEffects._TTextosEstado.NOMBRE_HABILIDAD.get(clave, str(clave)), pct_h])
+		for e in StatusEffects._TTextosEstado.BONUS_MULT:
 			if d.has(e[0]) or extras.has("m_" + str(e[0])):
 				var pct: int = roundi((mult_de(str(e[0])) - 1.0) * 100.0)
 				if pct != 0:
 					lineas.append("%s %+d %%" % [e[1], pct])
-		for e in StatusEffects.BONUS_FLAT:
+		for e in StatusEffects._TTextosEstado.BONUS_FLAT:
 			if d.has(e[0]) or extras.has("f_" + str(e[0])):
 				var pct_f: int = roundi(flat_de(str(e[0])) * 100.0)
 				if pct_f != 0:
 					lineas.append("%s %+d %%" % [e[1], pct_f])
 		if d.has("mochila_extra"):
 			lineas.append("Carga %+d" % roundi(flat_de("mochila_extra")))
-		lineas.append_array(StatusEffects.texto_extras(extras))
+		lineas.append_array(StatusEffects._TInstancias.texto_extras(extras))
 		if is_stun():
 			lineas.append("No puede actuar.")
 		if bool(d.get("silencia", false)):
@@ -1478,13 +1472,13 @@ class Instance extends RefCounted:
 			lineas.append("El daño mágico que recibe se reduce en un %d %%." % roundi(magnitude * 100.0))
 		# (18/11) LAS PASIVAS DE LA CHUPASIMAS, con los numeros de quien la lleva.
 		if bool(d.get("texto_portador", false)) and quien != null:
-			lineas.append_array(StatusEffects.texto_pasiva_portador(id(), quien))
+			lineas.append_array(StatusEffects._TTextosEstado.texto_pasiva_portador(id(), quien))
 		if bool(d.get("sin_objetos", false)):
 			lineas.append("No puede usar objetos.")
 		# (18/11) A OSCURAS (el Chillido de oscuridad del chillon): el farolillo al minimo, y lo que dura fuera.
 		if bool(d.get("apaga_luz", false)):
 			lineas.append("Su farolillo alumbra lo mínimo.")
-			lineas.append("Fuera del combate, dura %s s por cada turno que le quede." % StatusEffects.num(float(d.get("seg_fuera", 30.0))))
+			lineas.append("Fuera del combate, dura %s s por cada turno que le quede." % StatusEffects._TTextosEstado.num(float(d.get("seg_fuera", 30.0))))
 		# LO QUE ANDA en su turno (el Congelado: 05/11, el jefe, "no tiene descripcion": salia mudo en la ficha).
 		if d.has("mov_mult") and float(d["mov_mult"]) < 1.0:
 			lineas.append("En su turno, solo recorre un %d %% de la distancia normal." % roundi(float(d["mov_mult"]) * 100.0))
@@ -1500,7 +1494,7 @@ class Instance extends RefCounted:
 		for id_inm in (d.get("inmune", []) as Array):
 			inm.append(str(StatusEffects.def(id_inm).get("nombre", "?")))
 		if inm.size() == 1:
-			lineas.append("Es inmune %s." % StatusEffects.con_articulo(String(inm[0]), true))
+			lineas.append("Es inmune %s." % StatusEffects._TTextosEstado.con_articulo(String(inm[0]), true))
 		elif inm.size() > 1:
 			lineas.append("Es inmune a estos estados: %s y %s." % [", ".join(inm.slice(0, inm.size() - 1)), String(inm[inm.size() - 1])])
 
@@ -1518,507 +1512,3 @@ class Instance extends RefCounted:
 		if not dice_algo and str(d.get("descripcion", "")) != "":
 			lineas.insert(1, str(d["descripcion"]))
 		return "\n".join(lineas)
-
-
-# ------------------------------------------------------------
-#  SERIALIZAR una Instance: los estados VIVEN FUERA DEL COMBATE
-# ------------------------------------------------------------
-# Una Instance es RefCounted y guarda una REFERENCIA al dict del catalogo, asi que no se puede
-# meter tal cual en la ficha de un personaje ni mandar por la red. Estos dos la pasan a un dict
-# plano (id + lo propio de esta aplicacion) y la reconstruyen atandola otra vez al catalogo.
-#
-# Se guarda lo que es DE ESTA APLICACION y nada mas: el resto (que hace, cuanto apila, de que color
-# es) sale del catalogo al rehidratar, asi que retocar el balance de un estado alcanza tambien a los
-# que la gente lleva puestos y no hay dos versiones del mismo veneno.
-static func dict_de_instancia(inst) -> Dictionary:
-	var out: Dictionary = {"id": inst.id(), "turns": inst.turns, "stacks": inst.stacks,
-		"magnitude": inst.magnitude, "mult": inst.mult_override, "escala": inst.escala,
-		"usos": inst.usos}
-	if not inst.extras.is_empty():
-		out["extras"] = inst.extras.duplicate()
-	return out
-
-
-# LO QUE AÑADEN LOS NODOS a un estado con nombre propio (Instance.extras), con su frase para la ficha. Los numeros, en
-# fraccion (0,15 = 15 %); los bool, true. Una clave nueva = una linea aqui y quien la lea en el motor.
-# {quien} = el nombre de quien lo puso (las PERSONALES salen una vez por autor, cada uno con lo suyo); {v} = el numero con
-# signo ("+15 %"), {p} = sin signo ("50 %"). El Temblor no tiene frase: ya sale en la linea de critico del estado (crit_flat).
-const EXTRAS := {
-	"ojo": "{quien} tiene {v} de probabilidad de crítico contra él.",
-	"energia": "Los compañeros de {quien} recuperan un {p} de su energía máxima cada vez que le golpean.",
-	"orden": "No puede esconderse: pierde el sigilo y no le valen sus esquivas de más.",
-	"caza": "Si cae, {quien} vuelve a tener lista la habilidad.",
-	"cura_duele": "Las curas no le curan: le hacen daño, un {p} de lo que le habrían curado.",
-	"herida_duele": "Cada cura que recibe le hace además un {p} de daño.",   # (02/12) Cura que duele (Desgarro)
-	"sed_cura": "Se cura un {p} del daño que hace.",   # (02/12) la Sed de sangre
-	"sed_peor": "Su ataque sube hasta un {p} más cuanta menos vida le queda.",
-	"sig_esquiva": "Suma un {p} a su probabilidad de esquivar.",
-	"sig_energia": "Al empezar cada turno, recupera un {p} de su energía máxima.",
-	"sig_golpe": "Su primer ataque inflige un {p} más, y el velo se acaba.",
-	"op_cadena": "Cada vez que entra detrás con un crítico, gana una entrada más (hasta {n}).",
-	"op_oculto": "Cada vez que entra detrás, queda con Sigilo durante {n} turnos.",
-	"op_energia": "Cada vez que entra detrás, recupera un {p} de su energía máxima.",
-	"op_dual": "Con dos armas, el golpe de la segunda al entrar detrás inflige el daño entero.",
-	"abre_paso": "Los compañeros de {quien} le hacen un {p} más de daño.",
-	"firmes": "No puede quedar Aturdido.",
-	"aguante": "Cada golpe que encaja le devuelve un {p} de su energía máxima.",
-	"piel": "Los estados que le ponen duran 1 turno menos (nunca menos de 1).",
-	"lider": "Tras cada golpe suyo, un {p} de ese daño entra además como daño verdadero (no lo para nada).",
-	"voz_penetra": "Ignora un {p} de la defensa.",
-	"buey_paciencia": "Cada golpe que encaja, su forma del buey hace un {p} más (hasta 3 veces).",
-	"buey_coste": "Su forma del buey cuesta un {p} menos de energía.",
-	"buey_salpica": "Su forma del buey hace un {p} de su daño también a los pegados a su objetivo.",
-	"detona": "Cada vez que lo atacan, venga de quien venga (una vez por turno de cada uno), recibe además un {p} del ataque de {quien}, con su defensa.",
-	"calambre": "El siguiente golpe que reciba, venga de quien venga, tiene una probabilidad base del {p} de dejarlo Aturdido 1 turno; si lo deja, se le quita el Nervio tocado.",
-	"presa": "Contra él, todos tienen {v} de probabilidad de crítico por cada Desjarretado del mismo corte que siga en pie.",
-	# (30/11) la Guardia de carne
-	"carne_cierra": "Cada golpe que encaja le cura un {p} de su vida máxima (una vez por enemigo y turno).",
-	"carne_queda": "Al acabarse, conserva un {p} de la vida de más.",
-	"carne_capa": "Si defiende, una capa de bloqueo más (la de su escudo).",
-	"carne_plantado": "No le pueden empujar ni retrasar en la barra.",
-	"carne_devuelve": "Quien le pega se come un {p} del daño que le ha hecho.",
-	"carne_sangre": "Cada golpe que encaja, un {p} más de ataque (hasta 5).",
-	"carne_furia": "Al acabarse, su siguiente ataque hace un {p} más por cada golpe que encajó (hasta un 40 %).",
-	"carne_viva": "Cada turno suyo se cura un {p} de su vida máxima.",
-	# (30/11) Al abrigo (Cobertura)
-	"abrigo_cargas": "Le quedan {n} cargas: cada golpe que le llega gasta una y se encuentra una capa de bloqueo más.",
-	"abrigo_anima": "Cada carga que gasta le devuelve un {p} de su energía máxima.",
-	"abrigo_ultima": "Al gastar la última carga, se cura un {p} de su vida máxima.",
-	# (01/12) la maza: el Grito de aliento (en la Fortaleza), el Muro de aliados (en el Baluarte) y el Culatazo (en la Marca)
-	"grito_sin_miedo": "El Miedo no le puede entrar.",
-	"grito_anima": "El primer Aturdido que cause {quien} alarga este estado 1 turno (una sola vez).",
-	"grito_guerra": "Sus golpes tienen un {p} más de probabilidad base de aturdir.",
-	"muro_castigo": "Quien le golpea recibe un golpe de {quien} del {p} de su ataque (una vez por enemigo y turno).",
-	"muro_castigo_mareo": "Cada Castigo mete {n} carga(s) de Mareo al que lo recibe.",
-	"muro_ojo": "Cada Castigo le quita un {p} de su barra de turno al que lo recibe.",
-	"muro_castigo_todos": "El Castigo también protege a {quien}.",
-	"muro_capa": "Bloquea además un {p} de cada golpe.",
-	"muro_no_cede": "No le pueden empujar ni retrasar en la barra.",
-	"muro_brecha": "Si baja del {umbral} de su vida, recupera un {p} de su vida máxima (una vez).",
-	"marca_crit": "Contra él, todos tienen un {p} más de probabilidad de crítico.",
-	"abrigo_filas": "Al acabarse, queda en guardia hasta su siguiente turno.",
-	# (30/11) Escolta
-	"esc_pct": "Cada entrada detrás pega al {p} de un básico.",
-	"esc_recibe": "Encaja un {p} de lo que le hacen a quien escolta.",
-	"esc_guardia": "Si defiende, quien escolta para con una capa a la mitad de la suya.",
-	"esc_anima": "Cada golpe que encaja por él le devuelve un {p} de su energía máxima.",
-	"esc_tierra": "Si quien escolta baja del 30 % de su vida, el siguiente golpe que le iba lo encaja entero (una vez).",
-	"esc_remate": "Si el ataque al que sigue deja al enemigo con un estado malo, su entrada pega un {p} más.",
-	"esc_doble": "Detrás de las habilidades (no de los básicos) entra dos veces.",
-	"esc_dos": "Los dos le hacen un {p} más al enemigo recién golpeado, hasta su turno.",
-	"esc_jura": "Si cae quien escolta, se le queda la Promesa rota (+30 % de ataque 3 turnos).",
-	# (30/11) Coraza alzada (Muro)
-	"muro_v": "Cada golpe que encaja gasta una carga y le entra un {p} menos.",
-	"muro_pinchos": "Cada carga que gasta, el que le ha pegado se come un {p} de su defensa.",
-	"muro_rehace": "Cada turno suyo recupera una carga (hasta {n}).",
-	# (30/11) Retado (Provocacion)
-	"duelo_entre": "{quien} le hace un {p} más de daño.",
-	# (03/12) el arco
-	"presa_pct": "Cuando un compañero de {quien} le golpea en su turno, {quien} le suelta otra flecha si lo tiene a tiro: un {p} del daño de su ataque básico.",
-	"presa_barra": "Cada una de esas flechas le quita un {p} de su barra de turno.",
-	"presa_salta": "Si cae, la marca pasa al enemigo más cercano con las flechas que le queden.",
-	"vista_crit": "Los compañeros de {quien} tienen un {p} más de probabilidad de crítico contra él.",
-	"senal": "Mientras {quien} prepara su disparo, sus compañeros le hacen un {p} más de daño.",
-	"clav_facil": "No puede esquivar las flechas de {quien}, que tienen además un {p} más de probabilidad de crítico contra él.",
-	# la ballesta
-	"clav_tieso": "Los disparos de {quien} le hacen un {p} más de daño.",
-	"clav_tiron": "Al acabarse, recibe de golpe todo el daño que le quedaba de su Sangrado.",
-	"deto_dano": "Con el siguiente golpe que reciba, venga de quien venga, o al acabarse, estalla: un {p} del Ataque de {quien} a él y a los enemigos de alrededor, y aparta a todos los que tenga cerca, también a sus compañeros.",
-	"deto_coraza": "La explosión abre la coraza a todos los que alcanza.",
-	"deto_cadena": "Si la explosión derriba a alguien, ese también estalla, con un {p} de la fuerza (una vez).",
-	"garfio": "Mientras sangre, si se mueve o lo mueven recibe un {p} del Ataque de {quien} (una vez por turno).",
-	# la Recarga rapida (dentro de su Presteza)
-	"nido_margen": "Si actúa sin salir del círculo pequeño de su zona de movimiento, cuenta como no haberse movido.",
-	"nido_pies": "Si no se ha movido en su turno, recibe un {p} menos de daño.",
-	"nido_raices": "Si no se ha movido en su turno, no le pueden empujar ni retrasar en la barra.",
-	"nido_firme": "Por cada turno seguido sin moverse, sus disparos hacen un {p} más de daño (hasta 3 turnos).",
-	"nido_tengo": "Al primer enemigo que se le pegue le suelta un virote (un {p} del daño de su ataque básico) y lo aparta.",
-}
-# Las que son de CADA autor (las demas, de todos, una vez).
-const EXTRAS_PERSONALES := ["ojo", "energia", "caza", "abre_paso", "detona", "presa_pct", "vista_crit", "senal", "clav_facil",
-	"clav_tieso", "deto_dano", "garfio"]
-
-
-static func _frase_extra(clave: String, v, quien: String) -> String:
-	if v is bool:
-		return String(EXTRAS[clave]).format({"quien": quien}) if v else ""
-	if float(v) == 0.0:
-		return ""
-	return String(EXTRAS[clave]).format({"quien": quien, "v": "+%d %%" % roundi(float(v) * 100.0),
-		"p": "%d %%" % roundi(float(v) * 100.0), "n": str(roundi(float(v))),
-		"umbral": "%d %%" % roundi(AbilityData.MURO_BRECHA_UMBRAL * 100.0)})   # (01/12) Cerrar la brecha
-
-
-static func texto_extras(extras: Dictionary) -> PackedStringArray:
-	var out: PackedStringArray = []
-	var por: Dictionary = extras.get("por_autor", {})
-	if por.size() > 1:
-		var nombres: Array = por.keys()
-		out.append("Se lo han puesto %s y %s." % [", ".join(nombres.slice(0, nombres.size() - 1)), nombres[nombres.size() - 1]])
-	for clave in EXTRAS:
-		if clave in EXTRAS_PERSONALES:
-			if por.is_empty():
-				if extras.has(clave):
-					var f0: String = _frase_extra(clave, extras[clave], "quien lo puso")
-					if f0 != "":
-						out.append(f0.left(1).to_upper() + f0.substr(1))
-				continue
-			for quien in por:
-				var exq: Dictionary = por[quien]
-				if exq.has(clave):
-					var f1: String = _frase_extra(clave, exq[clave], str(quien))
-					if f1 != "":
-						out.append(f1)
-		elif extras.has(clave):
-			var f2: String = _frase_extra(clave, extras[clave], "")
-			if f2 != "":
-				out.append(f2)
-	return out
-
-
-# LOS ESTADOS QUE SALEN DE UNA PELEA, en dicts. Es la regla de QUE sobrevive a la pantalla de
-# combate, y vive aqui porque la preguntan los dos bandos (Game por el grupo, combat.gd por los
-# enemigos) y tienen que contestar lo mismo.
-#
-# Dos exclusiones, cada una por su motivo:
-#   - Regeneración / Regen. mana: ya tienen su propio camino de vuelta al mapa (Game.consumo.arrastrar_regen
-#     -> heal_left -> tick_heal). Sacarlas tambien por aqui seria curar dos veces la misma pocion.
-#   - Los que escalan la VIDA MAXIMA (Guardia de carne): el escalado es del combatiente (toca max_hp
-#     y current_hp de verdad) y no puede quedarse a medias fuera de una pelea.
-static func estados_que_salen(statuses: Array) -> Array:
-	var out: Array = []
-	for e in statuses:
-		if e.is_heal() or e.is_mana_heal():
-			continue
-		if float(e.d.get("hp_mult", 1.0)) != 1.0:
-			continue
-		# El Enroscado es de la pelea (lo sujeta el ciempies de ESA pelea): fuera no hay quien te suelte.
-		if bool(e.d.get("enrosca", false)) or bool(e.d.get("pega", false)):
-			continue
-		# (12/11) Lo que es de ESTA pelea (la Concentracion) y las pasivas de un bicho, tampoco.
-		if bool(e.d.get("de_la_pelea", false)) or bool(e.d.get("pasiva", false)):
-			continue
-		out.append(dict_de_instancia(e))
-	return out
-
-
-# LA VUELTA: le pone a un combatiente una lista de estados serializados. Va por apply_status y no
-# metiendo instancias en el array, porque apply_status es quien vuelve a aplicar los efectos DE
-# ENTRADA de cada estado (las limpiezas del Mojado) y quien respeta las inmunidades.
-#
-# 'c' sin tipar: este archivo es la capa de DATOS de los estados y Combatant es el motor, asi que
-# tiparlo aqui haria un ciclo de dependencias.
-static func aplicar_a(c, estados: Array) -> void:
-	for d in estados:
-		# (01/12) un control que YA llevaba vuelve tal cual: no pasa otra vez por su barra
-		c._ctrl_lleno = es_control(int(d.get("id", -1)))
-		c.apply_status(int(d.get("id", -1)), int(d.get("turns", 0)), float(d.get("magnitude", -1.0)),
-			# stacks_add = los que traia. En los "merge" (veneno) eso reconstruye el nivel de una
-			# sola aplicacion; en los "independent" (Sangrado, Pegajoso) cada dict es SU instancia y
-			# entra con un stack, que es exactamente como se guardo.
-			maxi(1, int(d.get("stacks", 1))), false, -1, float(d.get("mult", 0.0)),
-			# Las CARGAS que le quedaban (la Escolta a medio gastar). Sin esto, el estado volvia de
-			# cada pelea con las del catalogo: entrabas con cinco entradas por muchas que hubieras
-			# usado. Un dict de antes de que existieran no la trae y se queda en -1 = las del
-			# catalogo, que para el resto de estados es lo correcto.
-			float(d.get("escala", 1.0)), int(d.get("usos", -1)))
-		if d.has("extras"):
-			var inst = c.get_status(int(d.get("id", -1)))
-			if inst != null:
-				inst.extras = (d["extras"] as Dictionary).duplicate()
-
-
-# null si el id ya no existe en el catalogo (un estado retirado entre versiones: mejor perderlo que
-# arrastrar una instancia sin definicion, que reventaria en el primer tick).
-static func instancia_de_dict(d: Dictionary):
-	var def_: Dictionary = def(int(d.get("id", -1)))
-	if def_.is_empty():
-		return null
-	var inst := Instance.new(def_, int(d.get("turns", 0)), maxi(1, int(d.get("stacks", 1))))
-	inst.magnitude = float(d.get("magnitude", 0.0))
-	inst.mult_override = float(d.get("mult", 0.0))
-	# 'escala' con default 1.0: los dicts guardados ANTES de que existieran los platos no la traen
-	# y tienen que rehidratar neutros, no a cero (que apagaria el estado entero).
-	inst.escala = float(d.get("escala", 1.0))
-	# Las CARGAS que le quedaban. Un dict guardado antes de que existieran no la trae, y entonces se
-	# queda con las del catalogo (las que puso _init): estrenar cargas es mejor que quedarse a cero,
-	# que dejaria el estado puesto pero inutil.
-	if d.has("usos"):
-		inst.usos = int(d["usos"])
-	# 'fresh' NO viaja: existe para que un buff recien echado no se coma un turno antes de poder
-	# usarlo DENTRO de la pelea. Fuera no hay accion que proteger, y al volver a entrar en combate
-	# lo que queda es lo que queda.
-	inst.fresh = false
-	return inst
-
-
-# LA TABLA DE BONUS (06/11, pase de textos): [clave, etiqueta, articulo]. La comparten la ficha del chip
-# (Instance.resumen), el formato corto (efecto_legible) y la frase de los platos (efecto_frase).
-const BONUS_MULT := [
-	["atk_mult", "Ataque", "el"], ["def_mult", "Defensa", "la"], ["spd_mult", "Velocidad", "la"],
-	["hp_mult", "Vida máxima", "la"],
-	["dmg_taken_mult", "Daño recibido", "el"], ["heal_recv_mult", "Curación recibida", "la"],
-	["def_flat_mult", "Armadura", "la"], ["aggro_mult", "Atención de los enemigos", "la"],
-	["dmg_dealt_mult", "Daño infligido", "el"], ["spell_dmg_mult", "Daño mágico", "el"],
-	["mana_coste_mult", "Coste de los hechizos", "el"], ["mp_kill_mult", "Maná al derrotar a un enemigo", "el"],
-	["mp_regen_mult", "Regeneración de maná", "la"], ["dot_taken_mult", "Daño con el tiempo recibido", "el"],
-	["energia_regen_mult", "Energía recuperada", "la"],
-	["drop_mult", "Probabilidad de botín", "la"],
-]
-# Los ADITIVOS: puntos porcentuales, no multiplicadores. Un "+5% crítico" no es un x1.05, y pasarlo por la formula de
-# los multiplicadores lo pintaria como "-95%".
-const BONUS_FLAT := [
-	["crit_flat", "Probabilidad de crítico", "la"], ["evade_flat", "Esquiva", "la"],
-	["precision_flat", "Acierto", "el"],
-	["status_resist_flat", "Resistencia a estados", "la"],
-	["drop_doble_flat", "Probabilidad de botín doble", "la"],
-]
-
-
-# Un numero para leer: coma decimal, hasta 2 decimales, sin ceros de mas (igual que el registro de la pelea).
-static func num(x: float) -> String:
-	var s: String = ("%.2f" % x).rstrip("0").rstrip(".")
-	return ("0" if s == "-0" else s).replace(".", ",")
-
-
-# "el Veneno" / "la Quemadura"; con 'a' delante, "al Veneno" / "a la Quemadura". Los nombres de estado que acaban en -a
-# son femeninos (Quemadura, Ceguera, Marca); el resto, masculinos (Veneno, Sangrado, Mojado).
-static func con_articulo(nombre: String, con_a: bool) -> String:
-	var fem: bool = nombre.ends_with("a")
-	if con_a:
-		return ("a la " if fem else "al ") + nombre
-	return ("la " if fem else "el ") + nombre
-
-
-# LOS BONUS DE UN ESTADO, en piezas: [[etiqueta, valor, es_porcentaje, articulo]], en el orden en que se leen (las
-# habilidades base primero: es lo mas gordo que hacen los platos). Lo comparten el formato corto (efecto_legible) y la
-# frase al estilo de Genshin (efecto_frase).
-# 'mult' = el nivel concreto de esta aplicacion (StatusApplication.mult), o 0 para el del catalogo.
-# 'escala' = el tier del plato (1.2 = el T2, que aprieta un 20% mas).
-static func _bonus(id: int, mult: float = 0.0, escala: float = 1.0) -> Array:
-	var d: Dictionary = def(id)
-	var etiquetas: Array = BONUS_MULT
-	var etiquetas_flat: Array = BONUS_FLAT
-	var out: Array = []
-	for clave in (d.get("hab_mult", {}) as Dictionary):
-		out.append([str(NOMBRE_HABILIDAD.get(clave, clave)), (float(d["hab_mult"][clave]) - 1.0) * 100.0 * escala, true, "la"])
-	for e in etiquetas:
-		if d.has(e[0]):
-			var m: float = mult if mult > 0.0 else float(d[e[0]])
-			out.append([e[1], (m - 1.0) * 100.0 * escala, true, e[2]])
-	for e in etiquetas_flat:
-		if d.has(e[0]):
-			out.append([e[1], float(d[e[0]]) * 100.0 * escala, true, e[2]])
-	if d.has("mochila_extra"):
-		out.append(["Carga", float(d["mochila_extra"]) * escala, false, "la"])
-	return out
-
-
-# EL MISMO EFECTO EN UNA FRASE, al estilo de la comida de Genshin (06/11, lo eligio el jefe): "aumenta la Agilidad de
-# quien se lo come en un 12 %, su Probabilidad de crítico en un 6 % y su Esquiva en un 6 %". 'quien' = "quien se lo
-# come", "quien lo bebe"... "" si el estado no mueve ningun numero (entonces lo cuenta su descripcion).
-static func efecto_frase(id: int, quien: String, escala: float = 1.0) -> String:
-	var bonus: Array = _bonus(id, 0.0, escala)
-	if bonus.is_empty():
-		return ""
-	var trozos: Array = []
-	var signo_antes: int = 0
-	for i in bonus.size():
-		var p: Array = bonus[i]
-		var v: float = float(p[1])
-		var signo: int = 1 if v >= 0.0 else -1
-		var cuanto: String = ("en un %d %%" if bool(p[2]) else "en %d") % absi(roundi(v))
-		var art: String = String(p[3])
-		var s: String
-		if i == 0:
-			# "aumenta la Agilidad de quien se lo come en un 12 %"
-			s = "%s %s %s de %s %s" % ["aumenta" if signo > 0 else "reduce", art, String(p[0]), quien, cuanto]
-		elif signo != signo_antes:
-			s = "%s su %s %s" % ["aumenta" if signo > 0 else "reduce", String(p[0]), cuanto]
-		else:
-			s = "su %s %s" % [String(p[0]), cuanto]
-		trozos.append(s)
-		signo_antes = signo
-	if trozos.size() == 1:
-		return String(trozos[0])
-	return ", ".join(trozos.slice(0, trozos.size() - 1)) + " y " + String(trozos[trozos.size() - 1])
-
-
-# QUE hace un estado, en una frase corta y con el NOMBRE de lo que toca ("Defensa -25 %"), para las
-# fichas. Sin el nombre, un "(30%, -25%)" no dice si el -25% es probabilidad, daño o duracion.
-# 'mult' = el nivel concreto de esta aplicacion (StatusApplication.mult), o 0 para el del catalogo.
-# 'escala' = el tier del plato (1.2 = el T2, que aprieta un 20% mas). Escala el BONUS, igual que
-# Instance.escala, para que la ficha del plato T2 diga +12% y no +10%.
-static func efecto_legible(id: int, mult: float = 0.0, escala: float = 1.0) -> String:
-	var d: Dictionary = def(id)
-	var partes: Array = []
-	for p in _bonus(id, mult, escala):
-		partes.append(("%s %+d %%" if bool(p[2]) else "%s %+d") % [String(p[0]), roundi(float(p[1]))])
-	# Formato corto de la guia de textos (06/11): "Agilidad +12 % · Esquiva +6 %". Si se acumula, lo de aqui es POR
-	# acumulacion (el chip ya enseña el total): sin decirlo, la ficha ponia -5 % y el chip -10 % del mismo Pegajoso.
-	if not partes.is_empty():
-		return " · ".join(partes) + (" por acumulación" if int(d.get("max_stacks", 1)) > 1 else "")
-	if bool(d.get("is_stun", false)):
-		return "no puede actuar"
-	if bool(d.get("dot", false)):
-		return "recibe daño al comienzo de cada turno"
-	if bool(d.get("heal", false)):
-		return "recupera vida al comienzo de cada turno"
-	if bool(d.get("mana_heal", false)):
-		return "recupera maná al comienzo de cada turno"
-	if bool(d.get("silencia", false)):
-		return "no puede usar habilidades ni hechizos"
-	if bool(d.get("enraiza", false)):
-		return "no puede atacar ni usar habilidades, pero sí lanzar hechizos"
-	if bool(d.get("enrosca", false)):
-		return "no puede moverse ni hacer nada más que pasar el turno"
-	if bool(d.get("pega", false)):
-		return "se le pega y le quita vida en cada turno"
-	if float(d.get("paralisis", 0.0)) > 0.0:
-		return "puede perder cada uno de sus turnos"
-	if float(d.get("picor", 0.0)) > 0.0:
-		return "pierde energía al comienzo de cada turno"
-	if bool(d.get("sin_objetos", false)):
-		return "no puede usar objetos"
-	if float(d.get("seguimiento_pct", 0.0)) > 0.0:
-		return "acompaña cada ataque del aliado al que escolta con un golpe del %d %% de su propio Ataque como Daño Físico" % roundi(
-			float(d["seguimiento_pct"]) * 100.0)
-	return ""
-
-
-# UN CHIP por estado, aunque tenga varias instancias. Los estados 'independent' (Pegajoso,
-# Sangrado) crean una Instance por aplicacion, asi que la UI pintaba cuatro iconos iguales en fila
-# y no habia forma de saber cuanto le quedaba a cada uno.
-#
-# 'insts' = todas las instancias del MISMO estado. Devuelve
-# [etiqueta, tooltip, icono, color, ultimo_turno]:
-#   - etiqueta: los stacks SUMADOS y los turnos del que MAS le queda (el estado no se te va hasta
-#     que caduca el ultimo), y en los DoT el daño total de todas juntas.
-#   - tooltip: la ficha de la instancia mas larga + una linea con lo que le queda a cada una, que
-#     es justo el dato que se perdia al agrupar.
-#   - icono y color: para pintarlo como CHIP con recuadro (ver scripts/ui/status_chip.gd).
-#   - ultimo_turno: le queda UN turno y se va. La UI lo hace parpadear, que es como se avisa de
-#     que se acaba desde que el chip no lleva escrito lo que le queda.
-#
-# Los tres ultimos van al final para que quien solo queria [etiqueta, tooltip] siga funcionando
-# sin tocar nada (los espejos leen estos mismos arrays y comprueban el size()).
-# El chip va como [etiqueta, tooltip, icono (emoji), color, ultimo turno, CLAVE del icono pixel]. El emoji se queda: lo
-# usan el registro, la red y CombatFX (que busca el estado por el). La clave es el nombre del Id en minusculas, el
-# PNG de assets/ui/estados (05/11: los iconos en pixel art; StatusChip.de_par).
-# EL TEXTO DE LAS PASIVAS DE LA CHUPASIMAS (18/11, aprobado tal cual: "si, asi"), con los numeros de 'quien' (guia de
-# textos: "quien la tiene", cada % dice de que, los limites en frase aparte al final).
-static func texto_pasiva_portador(id_p: int, quien) -> PackedStringArray:
-	var out: PackedStringArray = []
-	if id_p == Id.COSTRA_SANGRE:
-		var agua: float = float(quien.costra_resist.get(Elementos.Elemento.AGUA, 1.0))
-		var rayo: float = float(quien.costra_resist.get(Elementos.Elemento.RAYO, 1.0))
-		var partes: Array = ["recibe un %d %% menos de daño físico" % roundi((1.0 - quien.costra_fisico) * 100.0)]
-		if agua > 1.0:
-			partes.append("un %d %% más de Daño de Agua" % roundi((agua - 1.0) * 100.0))
-		var frase: String = "Mientras tiene escudo, " + ", ".join(partes)
-		if is_equal_approx(rayo, 1.0):
-			frase += " y el Daño de Rayo le afecta con normalidad."
-		else:
-			frase += "."
-		out.append("Lo que drena quien la tiene, con Drenaje o mientras está adherida a alguien, se le convierte en un escudo equivalente al %d %% de lo drenado. %s Si un golpe le rompe el escudo, los siguientes golpes ya no se ven afectados." % [
-			roundi(quien.costra_sangre * 100.0), frase])
-		out.append("El escudo no puede superar su vida máxima.")
-	elif id_p == Id.BEBE_LUZ:
-		out.append("Por cada personaje que esté A oscuras, la velocidad de quien la tiene aumenta en un %d %% y el daño que inflige aumenta en un %d %%." % [
-			roundi(quien.bebe_luz_vel * 100.0), roundi(quien.bebe_luz_dano * 100.0)])
-	elif id_p == Id.RACIMO:
-		out.append("Quien la tiene recibe un %d %% menos de daño. Cada cría suya derrotada reduce este efecto en un %d %%; con %d derrotadas, desaparece." % [
-			roundi(quien.racimo_reduce * 100.0), roundi(quien.racimo_por_cria * 100.0),
-			ceili(quien.racimo_reduce / maxf(quien.racimo_por_cria, 0.001) - 0.001)])
-		out.append("Al empezar cada uno de sus turnos suelta una cría, sin gastar el turno.")
-		out.append("Hasta un máximo de %d crías a la vez." % quien.crias_tope)
-	elif id_p == Id.PACIENCIA:
-		out.append("Al acabar cada uno de sus turnos, quien la tiene se funde con las sombras: no se le puede elegir como objetivo y solo le alcanzan los ataques en área. Recibir un golpe o atacar le saca de ellas.")
-		out.append("Cada turno suyo que empieza aún en las sombras le da una carga. Con %d cargas, su ataque de ese turno inflige un %d %% más de daño y las cargas vuelven a 0." % [
-			quien.paciencia_turnos, roundi(quien.paciencia_extra * 100.0)])
-		out.append("Si le golpean, ese turno no suma carga, pero no pierde las que tenía.")
-		out.append("Cada vez que uno de sus ataques acierta a alguien con la Marca de la luna, gana una carga más (una por ataque).")
-	elif id_p == Id.FASES_LUNA:
-		out.append("Cada uno de sus turnos cambia la fase de la luna: nueva, creciente, llena y menguante, y vuelta a empezar.")
-		out.append("Luna nueva: los golpes no le sacan de las sombras. Luna creciente: su velocidad aumenta en un %d %%. Luna llena: el daño mágico que inflige aumenta en un %d %% y sus habilidades de carga salen sin esperar al turno siguiente. Luna menguante: recupera un %d %% de su vida máxima." % [
-			roundi(quien.luna_vel * 100.0), roundi(quien.luna_magia * 100.0), roundi(quien.luna_cura * 100.0)])
-		if quien.fase_luna >= 0:
-			out.append("Ahora: luna %s." % ["nueva", "creciente", "llena", "menguante"][clampi(quien.fase_luna, 0, 3)])
-	elif id_p == Id.LUZ_LUNA:
-		out.append("La luz de la luna le protege: el Daño de Luz le afecta con normalidad, en vez de hacerle más daño como al resto de los acechadores.")
-		out.append("En luna menguante, recupera un %d %% de su vida máxima al empezar su turno." % roundi(quien.luna_cura * 100.0))
-	elif id_p == Id.NOCHE_LUNA:
-		out.append("Cada turno suyo cambia la fase de la luna: nueva, creciente, llena y menguante, y vuelta a empezar.")
-		out.append("Luna nueva: su Esquiva aumenta en un %d %%. Luna creciente: su Velocidad aumenta en un %d %%. Luna llena: el daño mágico que inflige aumenta en un %d %% y, si está recitando, recita dos frases en ese turno (un hechizo de una sola frase se lanza ese mismo turno). Luna menguante: recupera un %d %% de su vida máxima al empezar su turno." % [
-			roundi(quien.runa_luna_esq * 100.0), roundi(quien.luna_vel * 100.0), roundi(quien.luna_magia * 100.0),
-			roundi(quien.luna_cura * 100.0)])
-		if quien.fase_luna >= 0:
-			out.append("Ahora: luna %s." % ["nueva", "creciente", "llena", "menguante"][clampi(quien.fase_luna, 0, 3)])
-	elif id_p == Id.SED_MANA:
-		out.append("Al elegir a quién atacar, prefiere a los que tienen más Maná máximo: la probabilidad de atacar a cada uno se multiplica por su Maná máximo frente a la media de su grupo.")
-		# (contraccion: «de el doble» -> «del doble»)
-		out.append(("Esa probabilidad no baja de %s ni pasa de %s." % [_veces(SED_MANA_MIN), _veces(SED_MANA_MAX)]).replace(" de el ", " del "))
-	return out
-
-
-static func _veces(x: float) -> String:
-	if is_equal_approx(x, 0.5):
-		return "la mitad"
-	if is_equal_approx(x, 2.0):
-		return "el doble"
-	return "x" + num(x)
-
-
-# SED DE MANA (18/11): el peso de objetivo de cada uno, por su mana maximo frente a la media, entre estos dos.
-const SED_MANA_MIN := 0.5
-const SED_MANA_MAX := 2.0
-
-
-# (20/11) La del chip de UNA instancia: la de su id, salvo NOCHE_LUNA, que enseña la lunita de su fase (su magnitud).
-static func clave_icono_de(inst: Instance) -> String:
-	if inst.id() == Id.NOCHE_LUNA:
-		return "noche_luna_%d" % clampi(int(inst.magnitude), 0, 3)
-	return clave_icono(inst.id())
-
-
-static func clave_icono(id: int) -> String:
-	var k = Id.find_key(id)
-	return String(k).to_lower() if k != null else ""
-
-
-static func chip_de_grupo(insts: Array, quien = null) -> Array:
-	if insts.is_empty():
-		return ["", "", "", Color.WHITE, false, ""]
-	var larga: Instance = insts[0]
-	var stacks_tot: int = 0
-	var dot_tot: float = 0.0
-	var turnos: PackedStringArray = []
-	for e in insts:
-		if e.turns > larga.turns:
-			larga = e
-		stacks_tot += maxi(1, e.stacks)
-		dot_tot += e.dot_damage() + e.heal_amount() + e.mana_amount()
-		turnos.append(e.duracion_texto())
-	# LAS BRASAS (Quemadura, Rescoldo): arde solo la mas fuerte; el chip enseña esa, no la suma.
-	if String(larga.d.get("stack_mode", "")) == "brasas":
-		var fuerte: Instance = insts[0]
-		for e in insts:
-			if e.magnitude > fuerte.magnitude:
-				fuerte = e
-		return [fuerte.etiqueta(), fuerte.resumen(quien) + "\n\n%d quemaduras a la vez (arde la más fuerte): %s" % [
-			insts.size(), ", ".join(turnos)], str(fuerte.d.get("icono", "?")), fuerte.d.get("color", Color.WHITE),
-			larga.turns == 1, clave_icono(fuerte.id())]
-	var ic: String = str(larga.d.get("icono", "?"))
-	var col: Color = larga.d.get("color", Color.WHITE)
-	# Se mira el que MAS le queda, igual que la etiqueta: mientras siga vivo uno, el estado sigue
-	# puesto. Los permanentes (turns < 0) no parpadean nunca: no se van solos.
-	var ultimo: bool = larga.turns == 1
-	if insts.size() == 1:
-		return [larga.etiqueta(), larga.resumen(quien), ic, col, ultimo, clave_icono_de(larga)]
-
-	# Mismo formato corto que etiqueta(): icono, stacks y lo que le queda. El daño total de todas
-	# las instancias juntas y el desglose por aplicacion van al tooltip, aqui debajo.
-	var etq: String = "%sx%d %s" % [ic, stacks_tot, larga.duracion_texto()]
-	var tip: String = larga.resumen(quien) + "\n\n%d aplicaciones: %s" % [
-		insts.size(), ", ".join(turnos)]
-	return [etq, tip, ic, col, ultimo, clave_icono(larga.id())]

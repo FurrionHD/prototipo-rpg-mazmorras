@@ -89,7 +89,7 @@ func _accion_magia() -> void:
 		var b := TooltipButton.new()
 		var coste: float = _coste_efectivo(spell)
 		# A media anchura no cabe el numero de frases; va en el tooltip (descripcion_mecanica).
-		b.text = "%s  (%s de maná)" % [spell.nombre, StatusEffects.num(coste)]
+		b.text = "%s  (%s de maná)" % [spell.nombre, StatusEffects._TTextosEstado.num(coste)]
 		# Tooltip: datos DERIVADOS de los campos (resumen) + el sabor de la descripcion.
 		# Igual que las habilidades (ver _accion_habilidad): la magia lo tenia todo escrito
 		# en SpellData.resumen() y no lo enseñaba nadie.

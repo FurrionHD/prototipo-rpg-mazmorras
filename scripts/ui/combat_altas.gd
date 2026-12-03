@@ -573,7 +573,7 @@ func anadir_enemigo(data: EnemyData, t: float, hp: float = -1.0, estados: Array 
 		c.current_hp = clampf(hp, 1.0, c.max_hp)
 	# Y los ESTADOS que traia, tambien igual que en el arranque: el que se une a mitad no puede
 	# entrar limpio del veneno que le pusiste hace un minuto.
-	StatusEffects.aplicar_a(c, estados)
+	StatusEffects._TInstancias.aplicar_a(c, estados)
 	# MODO PRUEBA: el refuerzo tambien es muñeco. Este es el SEGUNDO camino de entrada al combate y
 	# es el que siempre se queda sin lo que se escribe en el otro: sin esto, el que llegaba tarde
 	# entraba con sus stats de verdad y ensuciaba la medida en silencio.

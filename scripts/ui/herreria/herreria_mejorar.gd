@@ -292,13 +292,13 @@ func _farol(vb: VBoxContainer, item: Resource, nucleo: MaterialData, al_tope: bo
 	var ahora: float = Lampara.radio(Lampara.potencia(tier, rar, banda, mej), piso)
 	var luego: float = Lampara.radio(Lampara.potencia(tier, rar, banda, mej + 1), piso)
 	vb.add_child(HSeparator.new())
-	_atributo(vb, "Luz", "%s casillas en el piso %d" % [StatusEffects.num(snappedf(ahora, 0.1)), piso],
-		"" if al_tope else "→ %s" % StatusEffects.num(snappedf(luego, 0.1)))
+	_atributo(vb, "Luz", "%s casillas en el piso %d" % [StatusEffects._TTextosEstado.num(snappedf(ahora, 0.1)), piso],
+		"" if al_tope else "→ %s" % StatusEffects._TTextosEstado.num(snappedf(luego, 0.1)))
 	t.note(vb, "El farolillo se mejora a secas: cada mejora sube la potencia de la luz. Pide un núcleo de cada rama de la banda que le toque, más un poco de metal, y el coste no sube con el nivel.")
 	var puede: bool = nucleo != null and Game.mejora.puede_mejorar(item, nucleo)
 	var txt: String = "Al máximo que permite la rareza (+%d)" % Upgrades.rareza_slots(rar)
 	if not al_tope:
-		txt = "Mejorar  →  %s casillas" % StatusEffects.num(snappedf(luego, 0.1)) if puede else "Te falta material o alguno de los dos núcleos"
+		txt = "Mejorar  →  %s casillas" % StatusEffects._TTextosEstado.num(snappedf(luego, 0.1)) if puede else "Te falta material o alguno de los dos núcleos"
 	var pie: VBoxContainer = t.acciones()
 	pie.add_child(HSeparator.new())
 	MenuScaffold._TPastillasModal.pastilla(pie, txt, func() -> void: _mejorar(item, Upgrades.LUMINOSIDAD), true, puede)
@@ -336,7 +336,7 @@ func _mejorar(item: Resource, cat: String) -> void:
 	Net.hogar.cerrar_taller()
 	if ok:
 		if cat == Upgrades.LUMINOSIDAD:
-			t.decir("El %s alumbra más: %s casillas." % [str(item.get("nombre")).to_lower(), StatusEffects.num(snappedf(Game.utiles.radio_lampara(), 0.1))])
+			t.decir("El %s alumbra más: %s casillas." % [str(item.get("nombre")).to_lower(), StatusEffects._TTextosEstado.num(snappedf(Game.utiles.radio_lampara(), 0.1))])
 		else:
 			t.decir("%s ahora es %s." % [Upgrades.cat_nombre(cat), Game.escaparate.item_display_name(item)])
 	else:

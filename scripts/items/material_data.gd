@@ -451,7 +451,7 @@ func resumen() -> String:
 			or (tipo == Tipo.DESPENSA and exigencia > 0.0):
 		partes.append("exigencia %d" % roundi(exigencia))
 	if es_pescado() and cm_max > 0.0:
-		partes.append("talla %s–%s cm" % [StatusEffects.num(snappedf(cm_min, 0.1)), StatusEffects.num(snappedf(cm_max, 0.1))])
+		partes.append("talla %s–%s cm" % [StatusEffects._TTextosEstado.num(snappedf(cm_min, 0.1)), StatusEffects._TTextosEstado.num(snappedf(cm_max, 0.1))])
 	if mejora_equipo():
 		var uso: String = uso_mejora_texto()
 		if tier_equipo > 0:

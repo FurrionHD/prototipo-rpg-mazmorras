@@ -178,7 +178,7 @@ func _correr() -> void:
 	_ver(txt.contains("pasiva (no se puede disipar)") and txt.contains("El daño mágico que recibe se reduce en un 50 %."),
 		"su ficha dice que es pasiva y el 50 % (del dato)")
 	_ver(inst != null and inst.duracion_texto() == "∞", "en el chip, ∞")
-	_ver(StatusEffects.estados_que_salen(c_ins.statuses).filter(func(d): return int(d.get("id", -1)) == StatusEffects.Id.OJOS_INSOMNES).is_empty(),
+	_ver(StatusEffects._TInstancias.estados_que_salen(c_ins.statuses).filter(func(d): return int(d.get("id", -1)) == StatusEffects.Id.OJOS_INSOMNES).is_empty(),
 		"no sale de la pelea")
 	var peso: float = float(CombatReacciones.Reaccion.PASIVA) / 10.0 + float(StatusEffects.Id.OJOS_INSOMNES) / 1000.0
 	_ver(CombatReacciones.texto_rotulo(peso) == "OJOS EN VELA", "su rotulo: '%s'" % CombatReacciones.texto_rotulo(peso))
@@ -269,7 +269,7 @@ func _correr() -> void:
 	yo.tick_statuses()
 	yo.tick_statuses()
 	_ver(yo.has_status(StatusEffects.Id.CONCENTRACION), "dos turnos despues siguen (de hechizo en hechizo)")
-	_ver(StatusEffects.estados_que_salen(yo.statuses).filter(func(d): return int(d.get("id", -1)) == StatusEffects.Id.CONCENTRACION).is_empty(),
+	_ver(StatusEffects._TInstancias.estados_que_salen(yo.statuses).filter(func(d): return int(d.get("id", -1)) == StatusEffects.Id.CONCENTRACION).is_empty(),
 		"no salen de la pelea")
 	combat.magia.estado_magia.desconcentrar(yo)
 	_ver(not yo.has_status(StatusEffects.Id.CONCENTRACION) and is_equal_approx(yo.status_spell_dmg_mult(), m0),

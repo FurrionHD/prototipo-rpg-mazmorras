@@ -7,7 +7,7 @@
 #  cosas distintas: en el combate un boton de texto plano y por el mapa una sola linea de texto
 #  recortada debajo de las barras. Un veneno tiene que verse igual esté donde esté.
 #
-#  Lo que pinta se lo dan HECHO: StatusEffects.chip_de_grupo devuelve [etiqueta, tooltip, icono,
+#  Lo que pinta se lo dan HECHO: StatusEffects._TTextosEstado.chip_de_grupo devuelve [etiqueta, tooltip, icono,
 #  color] y este archivo no sabe nada de estados, solo de como se dibuja un chip. El "color" del
 #  catalogo llevaba puesto desde el principio y no lo usaba ninguna UI.
 #

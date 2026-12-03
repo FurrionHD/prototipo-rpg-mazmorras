@@ -40,7 +40,7 @@ func _nombres() -> void:
 	_ok(Abilities.NOMBRES.has("voluntad") and Abilities.NOMBRES.size() == 6, "Abilities.NOMBRES lleva la Voluntad")
 	_ok(not Abilities.NOMBRES_PODER.has("voluntad"), "la Voluntad NO cuenta para el poder (reto neutro)")
 	_ok(PersonajeData._cero_abilities().has("voluntad"), "una ficha nueva nace con la clave")
-	_ok(StatusEffects.NOMBRE_HABILIDAD.has("voluntad"), "tiene nombre bonito (platos, altar)")
+	_ok(StatusEffects._TTextosEstado.NOMBRE_HABILIDAD.has("voluntad"), "tiene nombre bonito (platos, altar)")
 
 
 # Una ficha de antes del 08/10: los tres diccionarios SIN la clave.

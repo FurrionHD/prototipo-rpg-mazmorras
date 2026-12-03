@@ -2019,7 +2019,7 @@ func _magic_stats(vb: VBoxContainer, mg: Dictionary, mgb: Dictionary, regen_base
 	var regen_t: float = regen_base * float(mg["regen_mult"])
 	_row_en(vb, "Regeneración de maná", _con_mejoras("%.2f", regen_b, regen_t) + " /turno")
 	MenuScaffold._TPiezasMenu.nota(vb, "La regeneración sigue mientras recita: un conjuro corto tarda 2 turnos, así que "
-		+ "en ese tiempo recupera %s de maná." % StatusEffects.num(regen_t * 2.0))
+		+ "en ese tiempo recupera %s de maná." % StatusEffects._TTextosEstado.num(regen_t * 2.0))
 	_row_en(vb, "Velocidad de recitado", _con_mejoras("×%.2f",
 		cast_base + float(mgb["cast_vel_add"]), cast_base + float(mg["cast_vel_add"])))
 	if float(mg["mana_reduccion"]) > 0.0:
