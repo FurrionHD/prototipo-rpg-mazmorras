@@ -395,7 +395,7 @@ func _enemigos_persiguiendo(j: Node2D) -> void:
 		["_aliado_en_contacto", func(e): e.persecucion._aliado_en_contacto()],
 		["_aliado_mas_cercano", func(e): e.deteccion._aliado_mas_cercano()],
 		["_chase", func(e): e.persecucion._chase(1.0 / 60.0)],
-		["_vigilar_atasco", func(e): e._vigilar_atasco(1.0 / 60.0, e.global_position, Vector2.RIGHT)],
+		["_vigilar_atasco", func(e): e.atascos._vigilar_atasco(1.0 / 60.0, e.global_position, Vector2.RIGHT)],
 		["_actualizar_animacion", func(e): e._actualizar_animacion(Vector2.RIGHT * 40.0)],
 		["_tick_estados_fuera", func(e): e.muerte_bicho._tick_estados_fuera(1.0 / 60.0)],
 		["_actualizar_rastro", func(e): e._actualizar_rastro(1.0 / 60.0)],

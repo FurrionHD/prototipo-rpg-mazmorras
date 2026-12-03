@@ -160,16 +160,16 @@ func _pick_wander_target() -> void:
 			_bicho.unirse_a(destino)   # adopta SU sala; a partir de aqui es un bicho mas de esa zona
 			# Entra a la sala por su celda pisable mas cercana al corro. No apunta al bicho (que se
 			# mueve): apunta a un sitio FIJO de la sala nueva, y de ahi ya merodea normal.
-			_bicho._wander_target = _celda_pisable_cerca(destino.global_position)
+			_bicho.atascos._wander_target = _celda_pisable_cerca(destino.global_position)
 			_migrando = true
 			return
 
 	if not _bicho.zona_puntos.is_empty():
-		_bicho._wander_target = _bicho.zona_puntos[randi() % _bicho.zona_puntos.size()]
+		_bicho.atascos._wander_target = _bicho.zona_puntos[randi() % _bicho.zona_puntos.size()]
 		return
 	var ang: float = randf() * TAU
 	var rad: float = randf_range(_bicho.wander_radius * 0.3, _bicho.wander_radius)
-	_bicho._wander_target = _bicho._home + Vector2(cos(ang), sin(ang)) * rad
+	_bicho.atascos._wander_target = _bicho._home + Vector2(cos(ang), sin(ang)) * rad
 
 
 # LA EMBESTIDA CONECTO PERO NO HAY PELEA. Se deja al bicho suelto (no esta en ninguna pelea, asi que

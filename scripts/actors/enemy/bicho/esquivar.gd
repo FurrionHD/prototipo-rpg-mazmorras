@@ -156,7 +156,7 @@ func _wander(delta: float) -> void:
 		_bicho.velocity = Vector2.ZERO
 		return
 
-	var to_t: Vector2 = _bicho._wander_target - _bicho.global_position
+	var to_t: Vector2 = _bicho.atascos._wander_target - _bicho.global_position
 	if to_t.length() <= 5.0:
 		# Llegamos: pausa y nuevo destino.
 		_wander_timer = randf_range(_bicho.wander_pause_min, _bicho.wander_pause_max)

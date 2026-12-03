@@ -109,6 +109,8 @@ const _TMuerteBicho = preload("res://scripts/actors/enemy/bicho/muerte_bicho.gd"
 var muerte_bicho: _TMuerteBicho = _TMuerteBicho.new(self)   # pudrirse y morir
 const _TManada = preload("res://scripts/actors/enemy/bicho/manada.gd")
 var manada: _TManada = _TManada.new(self)   # la manada
+const _TAtascos = preload("res://scripts/actors/enemy/bicho/atascos.gd")
+var atascos: _TAtascos = _TAtascos.new(self)   # atascos y vuelta a casa
 # <<< FIN DE LOS TEMAS >>>
 
 
@@ -198,8 +200,6 @@ var _facing: Vector2 = Vector2.RIGHT  # hacia donde mira (su cono)
 # companero, todos en el grupo "aliado"). El que va rezagado es tan cazable como el que llevas
 # delante, asi que descolgarse tiene consecuencias.
 var _objetivo: Node2D = null
-
-var _wander_target: Vector2 = Vector2.ZERO
 var _stuck_time: float = 0.0   # cuanto lleva atascado contra una pared
 var _lado_desvio: int = 0            # por que lado viene esquivando la pared (0 = sin decidir)
 var _dir_desvio: Vector2 = Vector2.ZERO   # la ultima direccion desviada, para no cambiar de idea
@@ -207,7 +207,6 @@ var _desvio_t: float = 0.0           # lo que le queda de compromiso con ese lad
 # DESATASCO: mientras dura, en vez de empujar la roca la BORDEA (ver _desatascar_bordeando).
 var _bordeo: Vector2 = Vector2.ZERO       # la tangente elegida; ZERO = no esta desatascandose
 var _bordeo_t: float = 0.0                # lo que le queda de rodeo
-var _bordeos: int = 0                     # rodeos seguidos sin llegar a despegarse
 var _windup_timer: float = -1.0  # -1 = no esta preparando ataque
 var _winding: bool = false       # true mientras hace el aviso de ataque
 var _embiste_seq: int = 0         # sube en cada embestida que conecta (viaja al espejo, que suena con el)
@@ -662,7 +661,7 @@ func _physics_process(delta: float) -> void:
 		State.WANDER: esquivar._wander(delta)
 		State.CHASE: persecucion._chase(delta)
 		State.EMBESTIDA: persecucion._embestida(delta)
-		State.RETURN: _return()
+		State.RETURN: atascos._return()
 		State.COMER:
 			# Acabado (comido, perdido o ya mutado): vuelve a su sitio, y si de camino te ve, a por ti.
 			if not comer.paso(delta):
@@ -707,7 +706,7 @@ func _physics_process(delta: float) -> void:
 	_actualizar_animacion(velocity)
 	_actualizar_rastro(delta)
 
-	_vigilar_atasco(delta, antes, pedida)
+	atascos._vigilar_atasco(delta, antes, pedida)
 
 
 # ANTI-ATASCO, en TODOS los estados que se mueven. Antes solo existia en WANDER, asi que un bicho
@@ -727,85 +726,6 @@ const ATASCO_AVANCE := 0.35    # fraccion del avance esperado por debajo de la c
 const ATASCO_T := 0.18         # cuanto aguanta asi antes de intentar salir
 const BORDEO_T := 0.3          # lo que dura un rodeo
 const BORDEOS_MAX := 3         # rodeos seguidos antes de rendirse y volverse a su sitio
-func _vigilar_atasco(delta: float, antes: Vector2, vel_pedida: Vector2) -> void:
-	# EMBISTIENDO NO. La carga es un gesto COMPROMETIDO (direccion fijada, animacion corriendo) y
-	# desviarla con un rodeo la convertiria en otra cosa; si acaba contra la roca, el porrazo
-	# (_golpe_alcanza) no alcanza a nadie y _cerrar_embestida la da por fallada al terminar el dibujo. Antes daba igual porque la carga duraba 0,35 s y se
-	# abortaba al primer choque; ahora el gesto llega a 2 s y si no, el rodeo se lo comeria.
-	if _state == State.EMBESTIDA:
-		_stuck_time = 0.0
-		return
-	# Si no pide moverse (esta plantado haciendo el aviso, o esperando) no hay atasco que valer.
-	# 'vel_pedida' es la de ANTES de move_and_slide: leyendo la de despues, un bicho de morros contra
-	# la roca salia con velocity ~0 y entraba justo por aqui, rearmando el contador a cero para
-	# siempre. Ver la nota en _physics_process.
-	var pedido: float = vel_pedida.length() * delta
-	if pedido < 0.5 or _bordeo != Vector2.ZERO:
-		if _bordeo == Vector2.ZERO:
-			_stuck_time = 0.0
-		return
-	var avance: float = global_position.distance_to(antes)
-	if avance >= pedido * ATASCO_AVANCE:
-		_stuck_time = 0.0
-		_bordeos = 0
-		return
-	_stuck_time += delta
-	if _stuck_time < ATASCO_T:
-		return
-	_stuck_time = 0.0
-	_bordeos += 1
-	if _bordeos > BORDEOS_MAX:
-		# No hay manera. Se vuelve a casa ANDANDO, venga de donde venga: merodeando esto era un salto
-		# seco a _home, y desde fuera eso se ve como un bicho cruzando la roca -- que es justo lo que
-		# el jugador reporto ("no recorren los pasillos, aparecen al otro lado de la pared").
-		# Persiguiendote tampoco se le teletransporta delante de las narices: suelta la presa y se
-		# vuelve, que ademas te da la salida.
-		#
-		# EL SALTO SIGUE EXISTIENDO, pero solo como ULTIMO RECURSO: si ya venia de vuelta y ni asi
-		# avanza, es que esta metido dentro de la roca, y de ahi no se sale andando. Sin esa salida
-		# se quedaria clavado para siempre.
-		_bordeos = 0
-		if _state == State.RETURN:
-			global_position = _home
-			manada._pick_wander_target()
-			_state = State.WANDER
-			return
-		_cancelar_aviso()
-		_objetivo = null
-		_state = State.RETURN
-		return
-	_desatascar_bordeando()
-
-
-# Sigue la pared en vez de empujarla. De la normal del choque salen las dos tangentes; se coge la
-# que mas acerca a donde quiere ir. Es wall-following de andar por casa, pero es lo que saca de un
-# rincon concavo, y no hace falta navegacion para eso (en el proyecto no hay ninguna).
-func _desatascar_bordeando() -> void:
-	var destino: Vector2 = _wander_target
-	if _state == State.CHASE and _objetivo != null and is_instance_valid(_objetivo):
-		destino = _objetivo.global_position
-	elif _state == State.RETURN:
-		destino = _home
-	var hacia: Vector2 = (destino - global_position)
-	hacia = hacia.normalized() if hacia.length() > 0.01 else _facing
-	# La normal de la roca contra la que empuja. Sin colision este frame (roce intermitente), se
-	# usa la propia direccion de marcha como si fuera de frente.
-	var normal: Vector2 = -hacia
-	if get_slide_collision_count() > 0:
-		normal = get_slide_collision(0).get_normal()
-	var t1: Vector2 = Vector2(-normal.y, normal.x)
-	var t2: Vector2 = -t1
-	# POR EL LADO QUE YA VENIA. Elegir "la tangente que mas acerca a la presa" es lo natural y es
-	# justo lo que no vale en una esquina: si el hueco esta arriba y la presa abajo, esa cuenta
-	# manda para abajo, deshace lo que la esquiva llevaba ganado, y el bicho se queda subiendo y
-	# bajando delante del hueco sin entrar nunca. Si _direccion_esquivando ya se habia decidido por
-	# un lado, se respeta; solo sin nada decidido se mira hacia donde esta la presa.
-	# Se compara contra la ULTIMA direccion que dio la esquiva, no contra un signo de giro: son dos
-	# sistemas distintos (uno gira sobre la marcha, el otro sobre la normal de la roca) y traducir
-	# de uno a otro era pedir un error de signo.
-	var referencia: Vector2 = _dir_desvio if _dir_desvio != Vector2.ZERO else hacia
-	_bordeo = t1 if t1.dot(referencia) >= t2.dot(referencia) else t2
-	_bordeo_t = BORDEO_T
 
 
 
@@ -1240,19 +1160,6 @@ func desvanecer() -> void:
 	var t := create_tween()
 	t.tween_property(self, "modulate:a", 0.0, 0.6)  # fundido a transparente
 	t.tween_callback(queue_free)
-
-
-func _return() -> void:
-	var to_home: Vector2 = _home - global_position
-	if to_home.length() <= 5.0:
-		global_position = _home
-		velocity = Vector2.ZERO
-		_state = State.WANDER
-		manada._pick_wander_target()
-	else:
-		# Volviendo a casa tampoco se esquiva, por lo mismo que al merodear: nadie mira si vuelve
-		# rapido o lento, y bordear sin llegar es peor que chocar y que el desatasco lo resuelva.
-		velocity = to_home.normalized() * current_move_speed
 
 
 # ============================================================
