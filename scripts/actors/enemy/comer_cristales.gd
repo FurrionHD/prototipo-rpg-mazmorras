@@ -113,7 +113,7 @@ func _lo_ve(p: Node2D, d: float) -> bool:
 			return false
 	# La vista no atraviesa la roca, y el olfato tampoco (como el oido tras la pared, pero sin rebaja: un
 	# cristal no hace ruido).
-	return e._linea_de_vision_libre(p.global_position)
+	return e.deteccion._linea_de_vision_libre(p.global_position)
 
 
 # El movimiento mientras esta en COMER. Devuelve false cuando ya ha acabado (comido, perdido o mutado):
@@ -152,7 +152,7 @@ func paso(delta: float) -> bool:
 		_reclamar()
 		return true
 	# Va con ganas (a velocidad de persecucion) y bordeando la roca, como cuando te persigue.
-	e.velocity = e._direccion_esquivando(hacia) * e._chase_speed()
+	e.velocity = e.esquivar._direccion_esquivando(hacia) * e._chase_speed()
 	return true
 
 

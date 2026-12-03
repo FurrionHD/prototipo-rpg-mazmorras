@@ -51,7 +51,7 @@ var _golpe_sfx_t: float = -1.0
 # pocos bits y ahi no cabe un arma.
 #
 # EL RESPALDO ES MELEE Y NO PUNOS_GOLPE aunque a mano limpia se DIBUJE el puñetazo: es lo que
-# devuelve player._estilo_del_golpe cuando no hay arma, y estas dos ramas tienen que dar la misma
+# devuelve player.golpes_jug._estilo_del_golpe cuando no hay arma, y estas dos ramas tienen que dar la misma
 # clave o el mismo golpe sonaria distinto en cada pantalla, que es justo lo que se viene a arreglar.
 var _fx_main: int = CombatFX.Estilo.MELEE
 var _fx_off: int = CombatFX.Estilo.MELEE
@@ -285,7 +285,7 @@ static func peso_de_oido(donde: Node2D) -> float:
 	return lerpf(1.0, 0.2, (d - OYE_LLENO) / (OYE_NADA - OYE_LLENO))
 
 
-# El gesto que hace un arma suya, con el MISMO respaldo que player._estilo_del_golpe (ver _fx_main).
+# El gesto que hace un arma suya, con el MISMO respaldo que player.golpes_jug._estilo_del_golpe (ver _fx_main).
 func _fx_de_arma(arma) -> int:
 	if not (arma is WeaponData):
 		return CombatFX.Estilo.MELEE
@@ -298,7 +298,7 @@ func fijar_mirada_red(dir: Vector2) -> void:
 		_facing_red = dir.normalized()
 
 
-# ¿VA A POR ESTE BICHO? Lo pregunta el bicho (enemy._es_contra) en la maquina que simula el piso, justo antes de
+# ¿VA A POR ESTE BICHO? Lo pregunta el bicho (enemy.persecucion._es_contra) en la maquina que simula el piso, justo antes de
 # abrir la pelea a su nombre: si este jugador estaba soltando un espadazo hacia el, la pelea la ha empezado EL y la
 # iniciativa es suya. Hasta el 12/10 solo el jugador local tenia esto, y en multi (los trabajadores no tienen
 # jugador local) el golpe del bicho ganaba siempre: "iniciativa: enemigo" aunque le hubieras pegado tu primero.
@@ -335,7 +335,7 @@ func _physics_process(delta: float) -> void:
 	var antes: Vector2 = global_position
 	global_position = global_position.lerp(_objetivo, 1.0 - exp(-SUAVIZADO * delta))
 	# VELOCIDAD derivada del propio movimiento. No es cosmetica: el OIDO del enemigo sale de
-	# velocity.length() (ver enemy._detecta_a), asi que sin esto un jugador remoto seria
+	# velocity.length() (ver enemy.deteccion._detecta_a), asi que sin esto un jugador remoto seria
 	# COMPLETAMENTE silencioso y solo lo detectarian por el cono de vision.
 	velocity = (global_position - antes) / delta
 
@@ -424,7 +424,7 @@ func _faena_golpe_remoto(tipo: int) -> void:
 	hacer_ruido(float(ruidos[clampi(tipo, 0, ruidos.size() - 1)]), _FAENA.RUIDO_DUR)
 
 
-# EL RUIDO QUE HACE, para el oido de los bichos (enemy._detecta_a pregunta por esto antes que por la
+# EL RUIDO QUE HACE, para el oido de los bichos (enemy.deteccion._detecta_a pregunta por esto antes que por la
 # velocidad). Mismo trato que Player.hacer_ruido: se queda el mas fuerte y se desinfla solo.
 var _ruido_pico: float = 0.0
 var _ruido_t: float = 0.0

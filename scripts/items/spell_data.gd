@@ -461,7 +461,7 @@ func sale_directa() -> bool:
 func es_apoyo() -> bool:
 	return imbue_tipo > 0 or tipo == TipoEfecto.CURACION or tipo == TipoEfecto.BUFF
 
-# ¿Es una CURA DE AREA? En el mapa cura a todos los que esten a RADIO_CURA_AREA (ver player._curar_en_area)
+# ¿Es una CURA DE AREA? En el mapa cura a todos los que esten a RADIO_CURA_AREA (ver player.casteo_jug._curar_en_area)
 # y lo reparte entre ellos; en combate, a todo el grupo.
 func es_cura_de_area() -> bool:
 	return tipo == TipoEfecto.CURACION and alcance == Alcance.TODOS

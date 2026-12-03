@@ -10,7 +10,7 @@
 #  mantener sincronizadas con el dibujo.
 #
 #  POR QUE ESTA AQUI Y NO EN CADA UNO. Vivia duplicada: Enemy.hueco_hasta por un lado y
-#  Player._hueco_hasta por otro, cada una con su version de la formula -- y ya se habian separado,
+#  Player.interaccion._hueco_hasta por otro, cada una con su version de la formula -- y ya se habian separado,
 #  porque una usaba una constante con nombre y la otra un 32 escrito a mano. Con las cajas centradas
 #  la duplicacion colaba, porque la cuenta era un simple |distancia| - suma. Desde que el jugador
 #  tiene la caja DESPLAZADA (su cuerpo dibujado cae casi entero por encima del nodo, ver

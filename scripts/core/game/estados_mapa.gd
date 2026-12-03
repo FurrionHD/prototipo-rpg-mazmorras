@@ -451,7 +451,7 @@ const ESTADOS_SPEED_MIN := 0.55
 
 
 # El PEOR del grupo: bajais en fila, asi que la baba del que va detras os frena a todos (mismo
-# criterio que el que se queda sin fuelle, ver player._pj_agotado). Es la que usa el movimiento.
+# criterio que el que se queda sin fuelle, ver player.aguante_jug._pj_agotado). Es la que usa el movimiento.
 func estados_speed_mult_grupo() -> float:
 	var peor: float = 1.0
 	for p in Game.party:

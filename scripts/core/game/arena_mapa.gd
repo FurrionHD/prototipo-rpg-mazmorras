@@ -616,7 +616,7 @@ func camara_tactica_sigue(p: Vector2) -> void:
 # se quedaban encima del tablero -- y ninguno de ellos se puede ni tocar mientras peleas, porque el
 # combate esta en la capa 100 y se come los clics.
 #
-# LAS BARRAS DEL GRUPO NO SE VAN: cuelgan del JUGADOR y no del HUD (ver player._barras_layer), que
+# LAS BARRAS DEL GRUPO NO SE VAN: cuelgan del JUGADOR y no del HUD (ver player.barras_fila._barras_layer), que
 # es justo lo que permite apagar el HUD entero de un golpe sin llevarselas por delante. Ahi es donde
 # se leen las vidas de los tuyos mientras peleas.
 #
@@ -647,8 +647,8 @@ func _despejar_para_tactico(despejar: bool) -> void:
 # La fila de barras deja sitio a la columna del registro mientras dura la pelea tactica (player.escala_fila).
 func _refila_barras() -> void:
 	var yo: Node = get_tree().get_first_node_in_group("player")
-	if yo != null and yo.has_method("_ajustar_escala_fila"):
-		yo._ajustar_escala_fila()
+	if yo != null and (yo.get("barras_fila") != null):
+		yo.barras_fila._ajustar_escala_fila()
 
 
 # EL HUECO QUE LE QUEDA A LA PELEA: la pantalla menos lo que tapa el HUD. En pixeles de PANTALLA.

@@ -69,7 +69,7 @@ const GAIN_VOLUNTAD_BLOQUEO := 0.375        # = GAIN_RESISTENCIA_BLOQUEO (17/11)
 const GAIN_VOLUNTAD_ESTADO := 0.3           # por intento RESISTIDO
 const VOLUNTAD_ESTADO_ENTRA := 0.5          # x si te entra (aguantarlo dentro enseña menos)
 const GAIN_VOLUNTAD_DOT := 0.1              # por tick de daño en el tiempo (x el peso del tick)
-const GAIN_VOLUNTAD_OSCURIDAD := 0.12       # por tramo andado a oscuras del todo (ver player._tick_oscuridad)
+const GAIN_VOLUNTAD_OSCURIDAD := 0.12       # por tramo andado a oscuras del todo (ver player.huida_ruido._tick_oscuridad)
 
 
 # Cuanto acelera (o frena) el andar la AGILIDAD del que va en cabeza. El grupo se mueve al paso del
@@ -510,7 +510,7 @@ func stat_total(s: String, pj: PersonajeData = null) -> int:
 # stat_total (el interno oculto, que crece con cada golpe), esto solo cambia al descansar. Y a
 # diferencia del VISIBLE (consolidado - base_nivel, que cae a 0 al subir de nivel), NO se resetea:
 # por eso sirve para magnitudes que deben crecer solo al consolidar pero sin desplomarse al ascender.
-# EL AGUANTE MAXIMO (= la energia maxima con la que entras a pelear), de lo CONSOLIDADO (ver player._calc_max_aguante).
+# EL AGUANTE MAXIMO (= la energia maxima con la que entras a pelear), de lo CONSOLIDADO (ver player.aguante_jug._calc_max_aguante).
 # UNA SOLA COPIA (23/11): antes las constantes vivian en el jugador y el simulador las copiaba; y como sus personajes no
 # tenian consolidado, entraban siempre con 100 (en el juego ~175 al final del nivel 1).
 const AGUANTE_BASE := 100.0

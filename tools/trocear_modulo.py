@@ -29,7 +29,8 @@ DIBUJO = {"draw_arc", "draw_circle", "draw_line", "draw_polyline", "draw_rect", 
           "set_anchors_and_offsets_preset", "mouse_filter", "process_mode", "clip_contents", "modulate", "get_viewport_rect"}
 DE_PANTALLA = {"add_child", "call_deferred", "get_tree", "get_viewport", "get_viewport_rect", "is_inside_tree", "queue_free",
                "set_anchors_and_offsets_preset", "set", "get", "create_tween", "get_node", "has_node", "get_node_or_null",
-               "set_process", "set_process_input", "remove_child", "move_child", "get_children"}
+               "set_process", "set_process_input", "remove_child", "move_child", "get_children", "get_rid", "remove_from_group",
+               "is_in_group", "get_instance_id", "set_meta", "get_meta", "has_meta", "remove_meta"}
 NODOS = {
     "hechizos": ("scripts/fx/capa_hechizos.gd", "scripts/fx/hechizos", None, "_c", DIBUJO),
     # LA PANTALLA DE COMBATE (combat.gd): sus temas llegan a ella por _pantalla, como los modulos; desde fuera, <x>.<tema>.<funcion>
@@ -43,6 +44,14 @@ NODOS = {
     "maestro": ("scripts/ui/maestro_menu.gd", "scripts/ui/maestro", None, "_menu", DE_PANTALLA | {"add_to_group", "layer", "visible"}),
     "personaje": ("scripts/ui/character_menu.gd", "scripts/ui/personaje", None, "_menu", DE_PANTALLA | {"add_to_group", "layer", "visible"}),
     "inventario": ("scripts/ui/inventory_menu.gd", "scripts/ui/inventario", None, "_menu", DE_PANTALLA | {"add_to_group", "layer", "visible"}),
+    # EL JUGADOR Y LOS BICHOS DEL MAPA (CharacterBody2D)
+    "jugador": ("scripts/actors/player/player.gd", "scripts/actors/player/jugador", None, "_jug",
+                DE_PANTALLA | {"add_to_group", "get_parent", "get_world_2d", "move_and_slide", "collision_mask", "collision_layer",
+                               "motion_mode", "velocity", "visible", "global_position", "position", "modulate", "z_index"}),
+    "bicho": ("scripts/actors/enemy/enemy.gd", "scripts/actors/enemy/bicho", None, "_bicho",
+              DE_PANTALLA | {"add_to_group", "get_parent", "get_world_2d", "move_and_slide", "collision_mask", "collision_layer",
+                             "motion_mode", "velocity", "visible", "global_position", "position", "modulate", "z_index",
+                             "get_slide_collision", "get_slide_collision_count", "set_physics_process"}),
 }
 # BIBLIOTECAS DE FUNCIONES ESTATICAS (03/12): sus temas son solo grupos de static func; desde fuera, Clase._TTema.f
 LIBS = {
@@ -53,7 +62,7 @@ LIBS = {
 }
 NODOS.update(LIBS)
 # Prefijos que SIEMPRE son ese nodo (se reescriben todos los nombres); con cualquier otro, solo los nombres unicos.
-PRE_FUERTE = {"pantalla": r"_pantalla|pantalla|combat|_combat", "fx": r"_fx|fx", "piso": r"piso|_piso|piso_nodo|suelo"}
+PRE_FUERTE = {"jugador": r"__nadie__", "bicho": r"__nadie__", "pantalla": r"_pantalla|pantalla|combat|_combat", "fx": r"_fx|fx", "piso": r"piso|_piso|piso_nodo|suelo"}
 # Como se llama a la pantalla desde fuera (los modulos: _pantalla; la escena: combat; las pruebas: pelea, espejo...)
 PRE_PANTALLA = r"(?:_pantalla|pantalla|combat|_combat|pelea|_pelea|espejo|anfitrion|cp|pv|_espejo|mia|pt|host|_host)"
 
@@ -108,6 +117,12 @@ def main():
             assert m in ordf, m
             elegidas.append(m)
     assert "_init" not in elegidas
+    # SOLO_PRIV=1 (03/12, jugador y bichos): solo lo privado ('_x'), que nadie llama desde fuera; lo publico y lo del motor se quedan.
+    solo_priv = os.environ.get("SOLO_PRIV") == "1"
+    MOTOR = {"_ready", "_process", "_physics_process", "_input", "_unhandled_input", "_unhandled_key_input", "_exit_tree",
+             "_enter_tree", "_notification", "_draw", "_gui_input", "_integrate_forces"}
+    if solo_priv:
+        elegidas = [n for n in elegidas if n.startswith("_") and n not in MOTOR]
     mudadas = set(elegidas)
     por = {p.nombre: p for p in piezas if p.nombre}
     estat = {n for n, p in por.items() if p.tipo in ("const", "enum") or re.match(r"(@\w+\s+)*static ", p.texto)}
@@ -134,6 +149,15 @@ def main():
             if not usos[n] <= (mudadas | cand) or not dentro <= (mudadas | cand) or dentro & set(ordf):
                 cand.discard(n)
                 cambia = True
+    if solo_priv:
+        cand = {n for n in cand if n.startswith("_")}
+        cambia = True
+        while cambia:   # lo que queda fuera puede dejar a otras sin poder irse (usan una var publica que se queda)
+            cambia = False
+            for n in list(cand):
+                if not usos[n] <= (mudadas | cand) or not (por[n].usa(nombres) - {n} - es_preload) <= (mudadas | cand):
+                    cand.discard(n)
+                    cambia = True
     mudadas |= cand
     copias = set()
     for n in mudadas:

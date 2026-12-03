@@ -427,7 +427,7 @@ func _tiras_de_agua() -> Array[Rect2]:
 	return tiras
 
 
-# Cuanto SOBRESALE el charco de su centro. Lo lee player._mas_cercano_en_grupo para medir la
+# Cuanto SOBRESALE el charco de su centro. Lo lee player.interaccion._mas_cercano_en_grupo para medir la
 # distancia contra el BORDE del agua y no contra su centro: si no, un charco de 4x3 celdas te
 # obligaria a meterte dentro para que la F llegase.
 var radio_extra: float:

@@ -197,7 +197,7 @@ func _set_extrayendo(d: Dictionary) -> void:
 	_extrayendo = d.duplicate()
 
 
-# ¿Ese cuerpo lo esta trabajando OTRO? Lo consulta player._mas_cercano_en_grupo para no apuntar a un
+# ¿Ese cuerpo lo esta trabajando OTRO? Lo consulta player.interaccion._mas_cercano_en_grupo para no apuntar a un
 # cuerpo que ya tiene dueño: asi dos jugadores juntos apuntan a cuerpos DISTINTOS en vez de pelearse
 # por el mas cercano y que uno se coma un aviso de "ocupado".
 func cuerpo_ocupado_por_otro(net_id: int) -> bool:

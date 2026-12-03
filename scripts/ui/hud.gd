@@ -324,8 +324,8 @@ func _on_inter_input(ev: InputEvent) -> void:
 		return
 	_inter_pastilla.accept_event()
 	var jugador: Node = get_tree().get_first_node_in_group("player")
-	if jugador != null and jugador.has_method("_try_interact"):
-		jugador._try_interact()
+	if jugador != null and (jugador.get("interaccion") != null):
+		jugador.interaccion._try_interact()
 
 
 # Aparta el cuadrado del PESO para dejar sitio a las columnas de barras del grupo: la tuya y una

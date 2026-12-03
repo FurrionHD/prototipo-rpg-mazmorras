@@ -140,7 +140,7 @@ func _sembrar_rastro() -> void:
 
 
 # ¿Se llega del punto a al b sin roca de por medio? Mismo criterio que el cono de vision del
-# enemigo (ver enemy._linea_de_vision_libre): un rayo contra la capa de los muros.
+# enemigo (ver enemy.deteccion._linea_de_vision_libre): un rayo contra la capa de los muros.
 func _despejado(a: Vector2, b: Vector2) -> bool:
 	var mundo: World2D = get_world_2d()
 	if mundo == null:

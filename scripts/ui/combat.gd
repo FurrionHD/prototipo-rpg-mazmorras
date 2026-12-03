@@ -197,7 +197,7 @@ var _timeline: Control = null
 # OJO: los muertos son la unica fuente de verdad, y NO se deducen de player_won: si huyes tras
 # matar a dos de cuatro, esos dos estan muertos igual y tienen que dejar su cadaver.
 # 'enemy_estados_left' va tambien por indice: los estados con los que se queda cada superviviente
-# (el veneno le sigue corriendo por el mapa, ver Enemy._tick_estados_fuera).
+# (el veneno le sigue corriendo por el mapa, ver Enemy.muerte_bicho._tick_estados_fuera).
 # EL RELOJ DE LA BARRA (19/11, el simulador de peleas): lo que ha avanzado la barra en toda la pelea, en "puntos por punto
 # de velocidad" (quien tenga velocidad V ha juntado V x esto). No cambia nada del juego: es para medir en CICLOS (1 ciclo
 # = lo que tarda alguien con velocidad 5, la base del jugador, en actuar dos veces = 40 de este reloj).

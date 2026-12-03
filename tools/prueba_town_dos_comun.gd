@@ -258,7 +258,7 @@ func enemigo_libre(lejos_de: Vector2 = Vector2.INF, id: int = 0) -> Node2D:
 
 # El sitio a 'px' por DELANTE de 'presa' (hacia donde mira: su _mira, el angulo que llega de la sala). Para que te VEA:
 # el enemigo detecta por su cono de vista (130 px, 50 grados a cada lado) o por el ruido de tus pasos, y uno quieto a su
-# espalda no lo nota (el sigilo, enemy._detecta_a). Plantarse a su lado a ciegas fallaba cuando miraba al otro lado
+# espalda no lo nota (el sigilo, enemy.deteccion._detecta_a). Plantarse a su lado a ciegas fallaba cuando miraba al otro lado
 # (31/10: "un enemigo me embiste" 3 de 3 con la maquina cargada, y el enemigo se alejaba deambulando).
 func delante_de(presa: Node2D, px: float) -> Vector2:
 	var mira = presa.get("_mira")

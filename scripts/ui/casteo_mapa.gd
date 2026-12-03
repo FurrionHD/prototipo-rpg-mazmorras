@@ -200,7 +200,7 @@ func _elegir(sp: SpellData) -> void:
 	_frase = 0
 	_destino_pj = null
 	# LA CURA DE GRUPO NO PREGUNTA A QUIEN: cura a todos los que esten en su area al soltarla (ver
-	# player._curar_en_area). Mientras la recitas se ve el circulo de hasta donde llega, tambien en las
+	# player.casteo_jug._curar_en_area). Mientras la recitas se ve el circulo de hasta donde llega, tambien en las
 	# pantallas de los demas: asi saben si tienen que acercarse.
 	if sp.es_cura_de_area():
 		_destino_pj = {"area": true}
@@ -241,7 +241,7 @@ const RANGO_APOYO := 400.0
 # MULTIJUGADOR: los otros jugadores cerca de ti, y los suyos. Van como diccionario, porque su ficha vive
 # en SU maquina (ver Net.jugadores.apoyo_a_otro). El orden es el de su grupo, [lider] + companeros(), el mismo del
 # canal de imbuiciones. Si estan PELEANDO tambien salen: echarsela es entrar en su pelea con ella lista
-# (ver player._soltar_conjuro). Decision del usuario tras el playtest del 11/09/2026.
+# (ver player.casteo_jug._soltar_conjuro). Decision del usuario tras el playtest del 11/09/2026.
 func _candidatos_imbue(sp: SpellData) -> Array:
 	var out: Array = []
 	var de_grupo: bool = sp.es_de_grupo()

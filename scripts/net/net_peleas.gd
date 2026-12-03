@@ -309,7 +309,7 @@ func empujar_pelea(nodo: Node, peer: int, emboscada: bool = true) -> bool:
 	if ya != null and ya.id != 0:
 		_meter_reservados(ids, ya)
 		return true
-	# EMBOSCADA SOLO SI LO ES (12/10): si el jugador ya le estaba soltando un espadazo (enemy._es_contra mira su
+	# EMBOSCADA SOLO SI LO ES (12/10): si el jugador ya le estaba soltando un espadazo (enemy.persecucion._es_contra mira su
 	# remote_player.quiere_atacarme), la pelea la ha empezado el. Antes iba siempre a true.
 	_responder_pelea(peer, ids, emboscada)
 	return true

@@ -25,13 +25,13 @@ var _cuerpo: ColorRect = null
 var muerto := false            # ya es cadaver (lo dice quien simula el piso)
 
 # --- Lo que lo hace PELEABLE y EXTRAIBLE (hito 5.3) -------------------------------------------
-# Con solo un ColorRect no se podia ni pulsar F encima: player._mas_cercano_en_grupo busca por
+# Con solo un ColorRect no se podia ni pulsar F encima: player.interaccion._mas_cercano_en_grupo busca por
 # grupo, y Game.recolectar.start_extraction aborta sin 'data'. Ahora el alta de red trae la RUTA del .tres y
 # la 't', que es TODO lo que hace falta para reconstruir sus stats (load() cachea, asi que sale la
 # misma instancia de EnemyData que en la maquina que lo simula).
 var data: EnemyData = null
 var current_t: float = 0.5
-var extracted: bool = false    # lo mira player._mas_cercano_en_grupo para no ofrecerlo dos veces
+var extracted: bool = false    # lo mira player.interaccion._mas_cercano_en_grupo para no ofrecerlo dos veces
 var radio_extra: float = 0.0   # los elites son mas gordos: se descuenta al medir la distancia
 # Vida arrastrada y bandera de jefe: Game.en_pelea._abrir_pelea las lee con "in", asi que un espejo con
 # estos campos se puede pasar TAL CUAL a _abrir_pelea como si fuera un enemigo real.
@@ -82,7 +82,7 @@ var _linea: Line2D = null
 var _mira: float = 0.0            # ultimo angulo recibido
 # LA CAJA CON LA QUE CHOCAS (08/10, playtest: "la hitbox de colision entre mi personaje y el Rey Slime esta mal; te metes
 # dentro"). El espejo era solo dibujo y en multi se le atravesaba entero. Ahora lleva la misma caja que el bicho de
-# verdad (enemy._aplicar_colision): la forma de su generador, o 32 x escala; las alargadas giran con el. Capa 2, la de
+# verdad (enemy.mutacion_bicho._aplicar_colision): la forma de su generador, o 32 x escala; las alargadas giran con el. Capa 2, la de
 # los enemigos, que es la que vigila el jugador. Fuera al quedar cadaver.
 var _choque: AnimatableBody2D = null
 var _choque_forma: CollisionShape2D = null
@@ -166,7 +166,7 @@ func configurar(color: Color, lado: float, elem: int = Elementos.Elemento.NINGUN
 	_pintar_elemento(elem, einten, lado)
 
 
-# Mismo rastro que el bicho real (ver enemy._crear_fx_elemental), con el alto atado al lado del
+# Mismo rastro que el bicho real (ver enemy.mutacion_bicho._crear_fx_elemental), con el alto atado al lado del
 # cuerpo para que un elite grande no lleve particulas de enano.
 func _pintar_elemento(elem: int, einten: float, lado: float) -> void:
 	if _fx_elem != null:
@@ -207,7 +207,7 @@ func _montar_choque() -> void:
 	if tam == Vector2.ZERO:
 		tam = Vector2.ONE * (Cuerpos.MEDIO_BASE + radio_extra) * 2.0
 	var centro := Vector2.ZERO
-	if data.tiene_cuerpo():   # el marcado a mano manda (09/10), igual que en enemy._aplicar_colision
+	if data.tiene_cuerpo():   # el marcado a mano manda (09/10), igual que en enemy.mutacion_bicho._aplicar_colision
 		var rc: Rect2 = data.cuerpo_en(_mult_cuerpo())
 		tam = rc.size
 		centro = rc.get_center()
@@ -354,7 +354,7 @@ func aviso_comer(tipo: String, valor: float, extra: String = "") -> void:
 				_ENEMY_GD.animar_transformacion(_sprite, esc_antes, valor, self)
 
 
-# SU EMBESTIDA, OIDA DESDE AQUI. El sonido de embestir lo pone enemy._sonar_embestida, que solo corre
+# SU EMBESTIDA, OIDA DESDE AQUI. El sonido de embestir lo pone enemy.persecucion._sonar_embestida, que solo corre
 # donde se simula el piso: con un trabajador de dueño (sin audio) nadie la oia. Llega como un contador
 # en el tick, igual que el golpe del jugador espejo (remote_player.aplicar_pose): un contador aguanta
 # paquetes perdidos y el primero que llega solo se apunta, para no sonar al aparecer.
@@ -458,11 +458,11 @@ func retirar() -> void:
 # la pelea a su dueño, que reserva el grupo entero (nadie mas puede cogerlo) y me contesta. La
 # pelea se juega AQUI, contra estos espejos, y al acabar se le devuelve el resultado para que la
 # aplique sobre los bichos reales. Mismo espiritu que el candado de las vetas.
-# Devuelve si la pulsacion ha SERVIDO de algo (ver enemy.atacado_por_jugador y player._try_attack):
+# Devuelve si la pulsacion ha SERVIDO de algo (ver enemy.atacado_por_jugador y player.golpes_jug._try_attack):
 # antes no devolvia nada, asi que el jugador daba el espacio por gastado aunque aqui se saliera de
 # vacio — y con la salida de vacio de abajo eso era justo lo que pasaba al ir a ayudar al compañero.
 #
-# ⚠️ LA FIRMA TIENE QUE SER LA DE enemy.atacado_por_jugador. player._try_attack llama SIEMPRE con
+# ⚠️ LA FIRMA TIENE QUE SER LA DE enemy.atacado_por_jugador. player.golpes_jug._try_attack llama SIEMPRE con
 # 'golpe_dur' (lo que le queda al espadazo en el mapa) y no distingue un bicho de su espejo: mientras
 # aqui faltaba el parametro, la llamada reventaba en runtime, ningun candidato admitia la pelea y se
 # acababa en _avisar_no_puedo_entrar(). O sea: quien NO simulaba el piso no podia entrar en combate

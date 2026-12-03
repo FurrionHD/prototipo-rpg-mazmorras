@@ -76,7 +76,7 @@ func _correr() -> void:
 	j.apartar_enemigos()
 	var c: Node = CASTEO_MAPA.new()
 	c.setup(pj, yo)
-	c.lanzado.connect(yo._soltar_conjuro)
+	c.lanzado.connect(yo.casteo_jug._soltar_conjuro)
 	yo.add_child(c)
 	await j._esperar(0.2)
 	c._elegir(sp)
@@ -86,7 +86,7 @@ func _correr() -> void:
 	_ver(Game.conjuros.conjuro_cargado() == sp, "recitado sin enemigos: queda cargado")
 	_ver(Game.player_mp(pj) < mp0, "y ya esta pagado")
 	_ver(not Game.en_pelea.combate_activo(), "y no abre pelea")
-	var carga: Node = yo._conjuro_cargado
+	var carga: Node = yo.casteo_jug._conjuro_cargado
 	_ver(is_instance_valid(carga), "sale su pieza en el mapa")
 	if not is_instance_valid(carga):
 		await _salir()

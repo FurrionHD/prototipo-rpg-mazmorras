@@ -513,7 +513,7 @@ const HUELLA_Y := 11.0
 # Y ES ESTRECHA (22 de ancho, como el dibujo) SIN QUE ESO TE QUITE ALCANCE: attack_range se mide de
 # CENTRO A CENTRO y el filtro lo convierte a hueco restando los dos medios cuerpos, asi que al
 # estrechar la caja el hueco permitido crece lo mismo y llegas igual de lejos. Ver
-# Player._enemigos_a_tiro.
+# Player.golpes_jug._enemigos_a_tiro.
 # 09/10: la marco el jefe sobre la lamina de cuerpos: la parte de ABAJO (cadera y piernas), lo que pisa, y no el
 # cuerpo entero (era Rect2(-11, -24, 22, 42)). Es donde te pegan, en el mapa y en la pelea.
 const CAJA_CUERPO := Rect2(-12.0, 6.0, 24.0, 13.0)

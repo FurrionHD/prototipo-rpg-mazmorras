@@ -38,7 +38,7 @@ var _firma: String = ""   # lo ultimo pintado; sin esto se repintaria en cada fr
 
 func _ready() -> void:
 	# Atrapa el raton para poder dar el tooltip, pero el CLIC se reenvia: la tarjeta entera del
-	# personaje es el boton de cambiar de lider (ver player._rehacer_barras), y comerse ese trozo
+	# personaje es el boton de cambiar de lider (ver player.imbue_barras._rehacer_barras), y comerse ese trozo
 	# dejaria un agujero muerto justo en medio de la fila.
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_entered.connect(func():

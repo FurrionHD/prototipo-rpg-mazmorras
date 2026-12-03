@@ -93,7 +93,7 @@ func _correr() -> void:
 	var par: Array = await _montar()
 	var en = par[0]
 	var jug: Node2D = par[1]
-	en._lanzar_embestida(jug)
+	en.persecucion._lanzar_embestida(jug)
 	var dur: float = en._embiste_dur
 	await get_tree().physics_frame
 	mi_sala.mover_avatar(jug, jug.global_position + Vector2(400, 0))
@@ -108,7 +108,7 @@ func _correr() -> void:
 	par = await _montar()
 	en = par[0]
 	jug = par[1]
-	en._lanzar_embestida(jug)
+	en.persecucion._lanzar_embestida(jug)
 	dur = en._embiste_dur
 	t = 0.0
 	while t < dur + 0.5 and not en._combat_triggered:

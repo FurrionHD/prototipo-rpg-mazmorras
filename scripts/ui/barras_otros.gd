@@ -4,7 +4,7 @@ extends Control
 # mochila y tu farol, mas pequeñas y atenuadas: el nombre del jugador encima y una columna por cada uno de su grupo
 # (vida, aguante, mana). Solo se miran: no se pulsan ni llevan cuadro de equipo ni estados.
 # Los numeros llegan por Net.jugadores.mis_barras (lo que ve SU barra, en pelea lo de su combatiente). Lo monta y lo
-# coloca player._rehacer_barras; player._refrescar_barras lo refresca cada fotograma.
+# coloca player.imbue_barras._rehacer_barras; player.barras_fila._refrescar_barras lo refresca cada fotograma.
 
 signal ancho_cambiado
 

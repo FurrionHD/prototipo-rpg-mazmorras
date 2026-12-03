@@ -235,7 +235,7 @@ func _montar_botones() -> void:
 
 	_conectar_pulso(_actuar, _on_actuar)
 	# ATACAR va de MANTENER, no de tocar: un toque corto es el ataque de siempre y mantenerlo saca
-	# los hechizos (ver player._tick_ataque). Con Tactil.toque -pulsar y soltar al frame siguiente-
+	# los hechizos (ver player.golpes_jug._tick_ataque). Con Tactil.toque -pulsar y soltar al frame siguiente-
 	# mantener el dedo era imposible en el movil: siempre se leia como un toque corto.
 	_conectar_mantener(_atacar, &"atacar")
 	_conectar_pulso(_curar, _on_curar)

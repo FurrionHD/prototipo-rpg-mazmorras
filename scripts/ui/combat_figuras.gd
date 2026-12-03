@@ -427,7 +427,7 @@ func _combatant_de_bloque_aliado(b: Dictionary) -> Combatant:
 	return _pantalla._aliados[i] if i >= 0 and i < _pantalla._aliados.size() else null
 
 
-# QUE ANIMACION DE GOLPE le toca a ESTE combatiente ahora mismo. Calco de player._elegir_golpe(),
+# QUE ANIMACION DE GOLPE le toca a ESTE combatiente ahora mismo. Calco de player.golpes_jug._elegir_golpe(),
 # pero por PersonajeData en vez de Game.equipped_main/equipped_off -- ese par es SOLO del líder, y
 # aqui puede tocarle a cualquiera del grupo. "golpe_2m" si el arma principal es a dos manos; si
 # tiene secundaria de una mano, alterna de mano golpe a golpe (igual que en el mapa, ver

@@ -118,7 +118,7 @@ func _correr() -> void:
 	_ver(borde <= col_izq, "las barras del otro grupo no se meten debajo del registro")
 	var borde_solo: float = (yo.x_columna(Game.party.size()) + 8.0) * escala_sola
 	_ver(borde_solo <= col_izq + 0.5 and escala_sola > f, "sin los otros, tu fila cabe (acaba en %.0f) y se encoge menos" % borde_solo)
-	_ver(is_equal_approx(yo._barras_layer.scale.x, f), "la capa de barras lleva esa escala")
+	_ver(is_equal_approx(yo.barras_fila._barras_layer.scale.x, f), "la capa de barras lleva esa escala")
 	var salida: String = OS.get_environment("BARRAS_SALIDA")
 	if salida != "" and DisplayServer.get_name() != "headless":
 		await _esperar(20)

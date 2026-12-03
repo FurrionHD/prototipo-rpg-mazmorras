@@ -74,7 +74,7 @@ func _factor_lineal_piso() -> float:
 #  al 12, 5 del 13 al 18, y asi. La razon no es estetica sino de SITIO: cuanto mas hondo, mas
 #  grandes son los bichos (y mas caben por zona, ver AFORO_ZONA_GROWTH), y un pasillo de 3 celdas
 #  con un coloso dentro no deja ni pasar ni rodearlo. Los enemigos grandes ya tienen su colision a
-#  medida (ver Enemy._aplicar_colision), asi que el que se queda corto es el hueco.
+#  medida (ver Enemy.mutacion_bicho._aplicar_colision), asi que el que se queda corto es el hueco.
 #
 #  Crece a ESCALONES y no de forma continua a proposito: un pasillo mide celdas enteras, y asi el
 #  cambio se nota como "aqui abajo los tuneles son otra cosa" en vez de diluirse piso a piso.

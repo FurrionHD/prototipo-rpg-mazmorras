@@ -727,7 +727,7 @@ const GAIN_AGILIDAD_HUIDA := 0.15
 # hace mas lento y por tanto la fuga vale mas.
 #
 # No hace falta blindarlo contra el que se cargue aposta para farmear: si te pasas de peso el bicho
-# pasa a ser mas rapido que tu, el hueco no se abre y no cobras NADA (ver player._tick_huida, que
+# pasa a ser mas rapido que tu, el hueco no se abre y no cobras NADA (ver player.huida_ruido._tick_huida, que
 # solo paga lo que bate el record). El exploit se castiga solo.
 #
 # Esto va ENCIMA del reto por poder del enemigo, que es otra cosa: aquel dice CONTRA QUE huyes

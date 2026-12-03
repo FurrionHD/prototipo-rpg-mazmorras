@@ -18,7 +18,7 @@
 #
 #  QUE FLOTA Y QUE NO (decidido mirando como lo hacen los Trails):
 #    TUS PERSONAJES     nada. Sus barras se leen ARRIBA, en la fila del grupo del HUD del mapa (ver
-#                       player._rehacer_barras), que ya las pinta. Tenerlas en los dos sitios era
+#                       player.imbue_barras._rehacer_barras), que ya las pinta. Tenerlas en los dos sitios era
 #                       pintar lo mismo dos veces, y una de las dos copias tapaba la pelea.
 #    LOS ENEMIGOS       una barrita de vida y ya: sin panel, sin nombre, sin cifras. Con siete
 #                       combatientes en un corro de dos celdas, una tarjeta entera por cabeza no cabe
@@ -43,7 +43,7 @@ const SOBRE_LA_CABEZA := 4.0
 # --- EL MODO MINI -------------------------------------------------------------------------------
 # LA BARRA MIDE LO QUE MIDE EL BICHO. No un ancho fijo: una rata y el Rey Slime no pueden llevar la
 # misma barra, porque lo que dice de un vistazo cual es la de cada uno es estar a su medida. El
-# ancho sale de su forma de colision, que enemy._aplicar_colision ya deja a la medida del cuerpo, y
+# ancho sale de su forma de colision, que enemy.mutacion_bicho._aplicar_colision ya deja a la medida del cuerpo, y
 # se pasa a pixeles de PANTALLA con la escala de la transformada de canvas (que es el zoom de la
 # camara: un bicho lejano tiene la barra mas corta, como debe ser).
 const ANCHO_CUERPO_POR_DEFECTO := 32.0   # los que no declaran forma (todavia son un ColorRect)
@@ -228,7 +228,7 @@ func _cuerpo_de_ficha(f: Dictionary) -> Node2D:
 
 
 # DONDE ESTA EL CUERPO DEL BICHO EN LA PANTALLA, y cuanto ocupa. Su forma de colision, que
-# enemy._aplicar_colision ya deja a la medida de cada uno, pasada a pixeles de pantalla.
+# enemy.mutacion_bicho._aplicar_colision ya deja a la medida de cada uno, pasada a pixeles de pantalla.
 #
 # SE MIDE, NO SE SUPONE. Antes esto era una constante de 52 px "porque los cuerpos tienen el origen
 # en los pies"... que es verdad DEL JUGADOR (ver player.tscn) y no de los bichos, que lo tienen en
@@ -405,8 +405,8 @@ func _ancho_fijo_px(cuerpo: Node2D) -> float:
 		var dat = cuerpo.get("data")
 		if dat != null and dat.has_method("tiene_cuerpo") and dat.tiene_cuerpo():
 			var mult: float = 1.0
-			if cuerpo.has_method("_mut_escala"):
-				mult = cuerpo._mut_escala()
+			if (cuerpo.get("mutacion_bicho") != null):
+				mult = cuerpo.mutacion_bicho._mut_escala()
 			elif cuerpo.has_method("_mult_cuerpo"):
 				mult = cuerpo._mult_cuerpo()
 			return dat.ancho_barra(mult) * absf(cuerpo.get_global_transform_with_canvas().get_scale().x)

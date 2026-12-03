@@ -41,7 +41,7 @@ var _exhausted: bool = false
 var movement_mode: int = 1
 
 # --- RUIDO QUE NO ES ANDAR ---------------------------------------------------------------------
-# El oido de los bichos sale de tu VELOCIDAD (enemy._detecta_a), asi que quieto eres MUDO. Cantar un
+# El oido de los bichos sale de tu VELOCIDAD (enemy.deteccion._detecta_a), asi que quieto eres MUDO. Cantar un
 # hechizo en mitad de un pasillo tiene que oirse, y un conjuro que te estalla en la cara, mas: estos
 # dos campos se suman a la velocidad cuando el bicho calcula su radio de oido (ver ruido_oido).
 #
@@ -126,9 +126,6 @@ var _golpe_diferido: bool = false
 @export var interact_range: float = 40.0
 var _interact_was: bool = false
 var _attack_was: bool = false   # antirrebote de ESPACIO (atacar)
-# Cuanto llevas MANTENIENDO el boton de atacar. -1 = este mantenido ya se gasto (o ya entraste en
-# combate con el flanco), asi que hay que soltar y volver a pulsar. Ver _tick_ataque.
-var _atk_hold: float = 0.0
 # El panel de recitar en el mapa mientras esta abierto (null = no estas cantando).
 var _casteo: Node = null
 
@@ -151,8 +148,6 @@ var _sequito: Node2D = null
 # Quien esta llevando este cuerpo ahora mismo. Se guarda para saber a QUIEN devolverle el aguante
 # cuando cambias de lider: cada personaje lleva el suyo, y el que se va atras no puede perderlo.
 var _pj_actual: PersonajeData = null
-# La CAPA de las barras (la crea _crear_capa_barras): aqui cuelgan todas las columnas.
-var _barras_layer: CanvasLayer = null
 # UNA columna por miembro del grupo, en su ORDEN FIJO de party (no reordenadas por quien manda):
 # {"pj", "raiz", "corona", "nombre", "punto", "hp", "hp_lbl", "en", "en_lbl", "mp", "mp_lbl"}. Se
 # rehacen cuando cambia el grupo. La columna del lider lleva una coronita; las teclas 1/2/3 solo
@@ -179,28 +174,6 @@ var _lider_was: Array[bool] = [false, false, false, false]
 # lista y el de _lider_was tienen que ir a la par.
 const ACCIONES_LIDER: Array[StringName] = [&"lider_1", &"lider_2", &"lider_3", &"lider_4"]
 
-# Excelia de AGILIDAD: HUIR de un enemigo que te persigue (ver _tick_huida).
-#   _huida_perseguidor = el bicho que nos persigue AHORA (null = no estamos huyendo).
-#   _huida_record      = la mayor distancia que le hemos sacado en ESTA persecucion (marca de
-#                        agua). Solo se cobra lo que la supera: es lo que impide farmear dandole
-#                        vueltas alrededor o dejandose alcanzar para volver a huir (yo-yo).
-#   _huida_acum        = hueco nuevo acumulado, pendiente de convertirse en ticks.
-var _huida_perseguidor: Node2D = null
-# A QUIEN persigue: tu o un companero. La distancia (y por tanto el hueco que se paga) se mide entre
-# el bicho y ESTE, no siempre desde el lider.
-var _huida_presa: Node2D = null
-var _huida_record: float = 0.0
-var _huida_acum: float = 0.0
-# Px de hueco NUEVO por cada "tick" de ganancia. Se probo a 35 y pagaba de sobra (4 ticks en una sola
-# fuga), asi que vuelve a 55: con lose_range en 300 la ventana ya da para 2-3 ticks por fuga, que es
-# el ritmo que se busca. Ver tambien Enemy.lose_range, que es lo que abre la ventana.
-const _HUIDA_TICK := 55.0
-# LA OSCURIDAD ENSEÑA VOLUNTAD: px andados (ya pesados por lo oscuro que esta, ver _tick_oscuridad)
-# por cada tick de ganancia. Va por DISTANCIA y no por tiempo para que quedarse quieto a oscuras con
-# el juego abierto no pague nada: lo que enseña es atreverse a avanzar sin ver.
-const _OSCURIDAD_TICK := 160.0
-var _oscuridad_acum: float = 0.0
-
 # Radio de PELIGRO: correr solo cuesta aguante si hay un bicho a menos de esto. Correr por el
 # pueblo o por un pasillo vacio no tiene riesgo, asi que tampoco debe cansar. Va APARTE de
 # _AGILIDAD_RANGE a proposito: aquella es la regla de la Excelia y tiene su propia semantica.
@@ -208,6 +181,24 @@ const _PELIGRO_RANGE := 300.0
 # Máscara de colisión de las PAREDES (roca), la misma que usa el enemigo para su línea de visión
 # (Enemy.CAPA_ROCA). Con ella el rayo de _vision_libre solo choca con muros, no con bichos.
 const CAPA_ROCA := 1
+
+
+# LOS TEMAS (03/12): cada cosa en su archivo de scripts/actors/player/jugador/. LO NUEVO VA EN SU TEMA, no aqui.
+const _TAguanteJug = preload("res://scripts/actors/player/jugador/aguante_jug.gd")
+var aguante_jug: _TAguanteJug = _TAguanteJug.new(self)   # el aguante
+const _TImbueBarras = preload("res://scripts/actors/player/jugador/imbue_barras.gd")
+var imbue_barras: _TImbueBarras = _TImbueBarras.new(self)   # imbuicion y barras del mapa
+const _THuidaRuido = preload("res://scripts/actors/player/jugador/huida_ruido.gd")
+var huida_ruido: _THuidaRuido = _THuidaRuido.new(self)   # huida, oscuridad y ruido
+const _TGolpesJug = preload("res://scripts/actors/player/jugador/golpes_jug.gd")
+var golpes_jug: _TGolpesJug = _TGolpesJug.new(self)   # los golpes en el mapa
+const _TCasteoJug = preload("res://scripts/actors/player/jugador/casteo_jug.gd")
+var casteo_jug: _TCasteoJug = _TCasteoJug.new(self)   # conjuros en el mapa
+const _TInteraccion = preload("res://scripts/actors/player/jugador/interaccion.gd")
+var interaccion: _TInteraccion = _TInteraccion.new(self)   # interaccion
+const _TBarrasFila = preload("res://scripts/actors/player/jugador/barras_fila.gd")
+var barras_fila: _TBarrasFila = _TBarrasFila.new(self)   # las barras de la fila
+# <<< FIN DE LOS TEMAS >>>
 
 
 func _ready() -> void:
@@ -229,7 +220,7 @@ func _ready() -> void:
 	# EL FUEGO DEL FAROLILLO. No hay antorchas puestas por la mazmorra: la luz la llevas TU, asi que
 	# el chisporroteo va colgado de ti. Muy flojo, que es un fondo constante y no un efecto.
 	Ambiente.pegar(self, "antorcha", -14.0, 220.0)
-	_crear_capa_barras()
+	barras_fila._crear_capa_barras()
 	add_child(preload("res://scripts/ui/hud.gd").new())  # HUD (barras, peso, piso, ayudas)
 	if Tactil.activo:
 		add_child(preload("res://scripts/ui/touch_controls.gd").new())  # joystick y botones (movil)
@@ -283,8 +274,8 @@ func _ready() -> void:
 	# VUELCA current_stamina en la ficha del lider. Si se hiciera primero, volcaria el 100 por
 	# defecto de la variable y machacaria justo el aguante que veniamos a recuperar.
 	_pj_actual = Game.lider()
-	max_stamina = _calc_max_aguante()
-	current_stamina = _aguante_de(_pj_actual)
+	max_stamina = aguante_jug._calc_max_aguante()
+	current_stamina = aguante_jug._aguante_de(_pj_actual)
 	_exhausted = bool(_pj_actual.get_meta("sin_fuelle", false))
 
 	# ASPECTO del personaje: el color y el acabado que eligio al crear la partida (van en el
@@ -327,7 +318,7 @@ func _physics_process(delta: float) -> void:
 		# Game.estados_mapa.SEG_POR_TURNO_FUERA segundos por turno. Con una pelea delante NO, por lo mismo que la
 		# cola de poción: ahi los estados ya viven en el combatiente y los tiquea el combate.
 		Game.estados_mapa.tick_estados(delta)
-	_actualizar_max_aguante()     # el maximo escala con Resistencia/Agilidad (refresca si cambian las stats)
+	aguante_jug._actualizar_max_aguante()     # el maximo escala con Resistencia/Agilidad (refresca si cambian las stats)
 	# hay_modal() cubre TODOS los menus de la pila (personaje, ayuda, pausa, panel multi...),
 	# no solo el inventario. En solitario esta rama casi no corria (la pausa congelaba el arbol
 	# entero); en MULTI el arbol sigue vivo con menus abiertos y esta rama es la que evita que
@@ -347,17 +338,17 @@ func _physics_process(delta: float) -> void:
 		# regenera, como siempre.
 		if not Game.hay_modal_de(Game.Modal.COMBATE):
 			current_stamina = minf(max_stamina, current_stamina + _regen_actual * delta)
-			_tick_aguante_companeros(delta, false)   # el tiempo pasa para todos, no solo para ti
+			aguante_jug._tick_aguante_companeros(delta, false)   # el tiempo pasa para todos, no solo para ti
 			if _exhausted and current_stamina >= max_stamina * exhausted_recover_ratio:
 				_exhausted = false
-		_refrescar_barras()
+		barras_fila._refrescar_barras()
 		# EL RUIDO SE DESINFLA TAMBIEN AQUI. Con una faena abierta (picar, talar...) se esta en esta
 		# rama, y en multijugador el mundo sigue: sin esto, el primer golpe bruto dejaba el ruido
 		# clavado en su pico toda la faena, porque hacer_ruido no acepta uno mas flojo encima.
-		_tick_ruido(delta)
+		huida_ruido._tick_ruido(delta)
 		if Net.activo:
 			# Que el otro te vea QUIETO, no congelado. Con tu sequito: sus cuerpos tambien viajan.
-			Net.jugadores.enviar_estado(global_position, _facing, _sequito.posiciones_red(), _pose_red())
+			Net.jugadores.enviar_estado(global_position, _facing, _sequito.posiciones_red(), huida_ruido._pose_red())
 		return
 
 	var direction: Vector2 = Input.get_vector(
@@ -378,7 +369,7 @@ func _physics_process(delta: float) -> void:
 	# El grupo va al paso del MAS CANSADO: basta con que UNO este sin fuelle para que el grupo entero
 	# se arrastre, sea el lider o un companero. Antes, si el agotado era un companero, solo se perdia
 	# el correr (seguias andando normal) y el que no podia mas te seguia el paso como si nada.
-	var agotado: PersonajeData = _pj_agotado()
+	var agotado: PersonajeData = aguante_jug._pj_agotado()
 	var running: bool = Input.is_action_pressed(&"correr") and not sneaking \
 		and moving and agotado == null
 
@@ -398,7 +389,7 @@ func _physics_process(delta: float) -> void:
 
 	# Enemigo mas cercano. Se calcula UNA vez por frame y lo comparten el aguante, la Excelia de
 	# Agilidad y el desenvainar. Antes solo se miraba al correr; ahora el arma tambien lo necesita.
-	var cercano: Array = _enemigo_mas_cercano()
+	var cercano: Array = huida_ruido._enemigo_mas_cercano()
 	var enemigo_cerca: Node = cercano[0]
 	var dist_enemigo: float = float(cercano[1])
 
@@ -414,10 +405,10 @@ func _physics_process(delta: float) -> void:
 	if running:
 		# (A) Te persigue alguien (a ti o a un companero): pagas AUNQUE metas una pared de por medio.
 		# Huir es correr con uno pegado a los talones, y cortar la esquina no te libra del esfuerzo.
-		var persiguiendo: bool = _perseguidor()[0] != null
+		var persiguiendo: bool = huida_ruido._perseguidor()[0] != null
 		# (B) O un enemigo dentro del radio de peligro al que VES (sin pared en medio). Correr a la
 		# vista de un bicho cuesta; al otro lado de un muro que no te ve, correr es gratis.
-		var cerca_visible: bool = enemigo_cerca != null and dist_enemigo <= _PELIGRO_RANGE and _vision_libre((enemigo_cerca as Node2D).global_position)
+		var cerca_visible: bool = enemigo_cerca != null and dist_enemigo <= _PELIGRO_RANGE and huida_ruido._vision_libre((enemigo_cerca as Node2D).global_position)
 		gastando = persiguiendo or cerca_visible
 	if gastando:
 		current_stamina -= run_drain * delta
@@ -429,15 +420,15 @@ func _physics_process(delta: float) -> void:
 		# Salimos de agotado al recuperar la mitad del aguante.
 		if _exhausted and current_stamina >= max_stamina * exhausted_recover_ratio:
 			_exhausted = false
-	_tick_aguante_companeros(delta, gastando)
+	aguante_jug._tick_aguante_companeros(delta, gastando)
 
-	_refrescar_barras()
+	barras_fila._refrescar_barras()
 
 	# Sobrecarga (loot): cuanto mas peso en la mochila, mas lento (gradual).
 	speed *= Game.overload_speed_factor()
 	# Armadura: la categoria modula la velocidad de movimiento (placas te frenan,
 	# ir ligero/sin armadura te acelera un pelin). Igual que en el ATB de combate.
-	speed *= _freno_armadura()
+	speed *= barras_fila._freno_armadura()
 	# La AGILIDAD del que marca el paso: normalmente el que va en cabeza (por eso cambiar de lider
 	# con 1/2/3 se nota tambien fuera del combate), pero si alguien va sin fuelle manda EL, que es
 	# quien se arrastra. Con dos agotados, el de menos Agilidad (ver _pj_agotado).
@@ -483,15 +474,15 @@ func _physics_process(delta: float) -> void:
 	# ALBOROTO: la mazmorra te oye. Correr mete ruido (llena el medidor de los brotes), ir en
 	# sigilo lo baja. El modo ya esta calculado arriba (0 sigilo, 1 andar, 2 correr).
 	Game.tick_alboroto(delta, movement_mode)
-	_tick_ruido(delta)   # desinfla el estallido de un conjuro fallido (ver hacer_ruido)
+	huida_ruido._tick_ruido(delta)   # desinfla el estallido de un conjuro fallido (ver hacer_ruido)
 	Game.conjuros.tick_hechizo_de_entrada(delta)   # devuelve el maná si la pelea del conjuro no llego a abrirse
 
 	# --- Excelia: subida de habilidades por uso (interno; se aplica en el hogar) ---
 	# Agilidad: HUIR de verdad. Ver _tick_huida. No le pasamos la velocidad del grupo: cada
 	# personaje se mide con la SUYA (_vel_carrera_de), que es lo que de verdad le cuesta la fuga.
-	_tick_huida()
+	huida_ruido._tick_huida()
 	# Voluntad: andar a OSCURAS (08/10/2026). Ver _tick_oscuridad.
-	_tick_oscuridad(delta)
+	huida_ruido._tick_oscuridad(delta)
 
 	# DOS teclas, y no una: ATACAR y TOCAR COSAS son intenciones distintas y no se pueden
 	# confundir. Con una sola tecla, ir a extraer un cristal con un bicho cerca podia
@@ -502,17 +493,17 @@ func _physics_process(delta: float) -> void:
 	# El ESPACIO no se tira si no habia nadie a tiro: se RECUERDA (ver ATK_BUFFER) y se reintenta cada
 	# frame mientras dure. Es lo que hace que "pulsar cuando le ves venir" funcione contra una embestida
 	# en vez de gastarse en balde a 20 px del bicho.
-	_tick_ataque(delta)
+	golpes_jug._tick_ataque(delta)
 
 	var inter: bool = Input.is_action_pressed(&"interactuar")
 	if inter and not _interact_was:
-		_try_interact()
+		interaccion._try_interact()
 	_interact_was = inter
 
 	# Beber una pocion (Q): cura por el tiempo fuera de combate.
 	var drink: bool = Input.is_action_pressed(&"curar")
 	if drink and not _drink_was:
-		_beber_pocion()
+		barras_fila._beber_pocion()
 	_drink_was = drink
 
 	# 1/2/3: quien va EN CABEZA. Cambia el cuerpo que mueves, su aguante y su velocidad, y en
@@ -530,86 +521,7 @@ func _physics_process(delta: float) -> void:
 	# MULTIJUGADOR (hito 1): si hay sesion de red, difunde donde estoy para que el otro me vea
 	# moverme. En un jugador (Net.activo == false) esto no hace nada.
 	if Net.activo:
-		Net.jugadores.enviar_estado(global_position, _facing, _sequito.posiciones_red(), _pose_red())
-
-
-# Aguante maximo segun la Resistencia y la Agilidad. Usa lo CONSOLIDADO (lo del ultimo altar), no
-# el total oculto: ese crece con CADA golpe (Game.excelia.ganar escribe en ability_internal), asi que el
-# aguante maximo subia en vivo mientras el resto de stats esperaba al altar —una incoherencia que
-# se veia jugando—. El consolidado tampoco se desploma al subir de nivel (a diferencia del visible),
-# asi que crece solo al descansar sin caer a base_stamina en cada ascenso. Ver Game.excelia.stat_consolidado.
-func _calc_max_aguante(pj: PersonajeData = null) -> float:
-	return Game.excelia.max_aguante_de(pj)
-
-
-# El aguante ACTUAL de un companero, concretando el -1 (= "nunca ha corrido" -> lleno).
-func _aguante_de(pj: PersonajeData) -> float:
-	var maxi_: float = _calc_max_aguante(pj)
-	return maxi_ if pj.stamina < 0.0 else clampf(pj.stamina, 0.0, maxi_)
-
-
-# ============================================================
-#  AGUANTE DEL GRUPO
-#  Correr lo pagan TODOS: el grupo corre junto, asi que el aguante baja en las tres barras a la
-#  vez. Y el grupo va al paso del MAS CANSADO: si CUALQUIERA se agota, nadie corre hasta que se
-#  recupere (ver _pj_agotado). Eso hace que la Resistencia de todo el mundo importe y que
-#  meter en el equipo a uno que no aguanta tenga un coste de verdad.
-#
-#  Este aguante es la MISMA barra que la energia con la que entras al combate (el que llega
-#  agotado actua lento las primeras acciones). Correr antes de pelear se paga: es la decision.
-# ============================================================
-
-# Gasta o repone aguante a los COMPANEROS (el del lider lo lleva current_stamina, aparte, porque
-# es el que pinta la barra grande y el que ya existia).
-func _tick_aguante_companeros(delta: float, corriendo: bool) -> void:
-	for pj in Game.companeros():
-		var maxi_: float = _calc_max_aguante(pj)
-		var actual: float = _aguante_de(pj)
-		if corriendo:
-			actual = maxf(0.0, actual - run_drain * delta)
-		else:
-			actual = minf(maxi_, actual + _regen_actual * delta)
-		pj.stamina = actual
-
-
-# QUIEN del equipo (tu incluido) esta sin fuelle y MAS frena al grupo; null si nadie lo esta. Un
-# companero se considera agotado por debajo del mismo umbral de recuperacion que tu: se queda tirado
-# hasta recuperar la mitad, o si no bastaria con soltar Shift un instante para volver a correr con
-# el a cero.
-# Devuelve al agotado de MENOS Agilidad porque el grupo va al paso del mas lento: si se arrastran
-# dos, manda el peor. Y devuelve la FICHA (no un bool) porque el que frena decide tambien CUANTO se
-# frena el grupo: su Agilidad es la que multiplica la velocidad (ver _physics_process).
-func _pj_agotado() -> PersonajeData:
-	var peor: PersonajeData = null
-	# Con la CONSOLIDADA (y su plato), que es la misma que luego decide CUANTO se frena el grupo en
-	# Game.excelia.agilidad_speed_mult. Con la interna, el que mandaba aqui no era siempre el que mas frena.
-	var peor_agi: float = 0.0
-	if _exhausted:
-		peor = _pj_actual
-		peor_agi = Game.excelia.stat_consolidado_eff("agilidad", _pj_actual)
-	for pj in Game.companeros():
-		var maxi_: float = _calc_max_aguante(pj)
-		if _aguante_de(pj) <= 0.0:
-			pj.set_meta("sin_fuelle", true)
-		elif _aguante_de(pj) >= maxi_ * exhausted_recover_ratio:
-			pj.set_meta("sin_fuelle", false)
-		if not bool(pj.get_meta("sin_fuelle", false)):
-			continue
-		var agi: float = Game.excelia.stat_consolidado_eff("agilidad", pj)
-		if peor == null or agi < peor_agi:
-			peor = pj
-			peor_agi = agi
-	return peor
-
-# Recalcula el aguante maximo por si las stats cambiaron (panel DEBUG, tecla U, subida en
-# el hogar...). Si la barra estaba llena, la mantiene llena; si no, respeta lo que quede.
-func _actualizar_max_aguante() -> void:
-	var nuevo: float = _calc_max_aguante()
-	if is_equal_approx(nuevo, max_stamina):
-		return
-	var estaba_llena: bool = current_stamina >= max_stamina - 0.01
-	max_stamina = nuevo
-	current_stamina = max_stamina if estaba_llena else minf(current_stamina, max_stamina)
+		Net.jugadores.enviar_estado(global_position, _facing, _sequito.posiciones_red(), huida_ruido._pose_red())
 
 
 # ============================================================
@@ -642,7 +554,7 @@ func refrescar_lider() -> void:
 		global_position = previas[nuevo]
 		# Cambiar de lider NO es huir: el cuerpo salta al sitio del que iba delante, y sin esto ese
 		# salto contaria como hueco abierto al perseguidor y regalaria excelia de Agilidad.
-		_reset_huida()
+		huida_ruido._reset_huida()
 
 	# El aguante del que hasta ahora iba delante se queda en SU ficha, incluido si estaba sin
 	# fuelle: mandarlo atras no lo descansa.
@@ -651,8 +563,8 @@ func refrescar_lider() -> void:
 		_pj_actual.set_meta("sin_fuelle", _exhausted)
 	_pj_actual = nuevo
 	# Y el del nuevo: -1 = nunca ha corrido (companero recien contratado) -> entra descansado.
-	max_stamina = _calc_max_aguante()
-	current_stamina = _aguante_de(_pj_actual)
+	max_stamina = aguante_jug._calc_max_aguante()
+	current_stamina = aguante_jug._aguante_de(_pj_actual)
 	# El cansancio viaja CON la persona: si el que pones delante venia agotado, sigue agotado.
 	_exhausted = bool(_pj_actual.get_meta("sin_fuelle", false))
 	refrescar_grupo()
@@ -687,8 +599,8 @@ func refrescar_grupo() -> void:
 	# Y sus imbuiciones: al cambiar el equipo cambia QUIEN va en cada hueco, asi que el paquete de
 	# imbuiciones (que va por posicion) se queda desfasado si no se reemite aqui tambien.
 	Net.jugadores.anunciar_imbue()
-	_rehacer_barras()
-	_refrescar_barras()
+	imbue_barras._rehacer_barras()
+	barras_fila._refrescar_barras()
 	# La MOCHILA del HUD va detras de la ultima columna de barras: si el grupo crece o mengua,
 	# tiene que apartarse. Se le avisa aqui en vez de que ella lo mire cada frame.
 	var hud: Node = get_tree().get_first_node_in_group("hud")
@@ -706,7 +618,7 @@ func refrescar_grupo() -> void:
 func _comprobar_grupo() -> void:
 	if _grupo_visto != Game.party:
 		refrescar_grupo()
-	elif _imbue_visto != _firma_imbue():
+	elif _imbue_visto != imbue_barras._firma_imbue():
 		# Solo ha cambiado la imbuicion: NO vale llamar a refrescar_grupo, que re-difunde por red el
 		# aspecto entero (el PNG de 128x128 de cada uno). Las cargas se gastan en cada combate, asi
 		# que eso seria mandar las imagenes del grupo cada dos por tres.
@@ -723,15 +635,6 @@ func refrescar_imbue() -> void:
 		_sequito.refrescar_imbue()
 	# MULTIJUGADOR: canal propio y barato (un int por persona), no el aspecto completo.
 	Net.jugadores.anunciar_imbue()
-
-
-# Las imbuiciones del grupo, en orden. Por el CODIGO entero (ImbueVisual) y no solo el elemento: el
-# Filo emponzoñado no tiene elemento, y pasar de Filo a Manto del mismo elemento tambien se ve.
-func _firma_imbue() -> Array:
-	var out: Array = []
-	for pj in Game.party:
-		out.append(ImbueVisual.de_ficha(pj as PersonajeData))
-	return out
 
 
 # Las barras de los COMPANEROS, debajo de las tuyas: mas finas y sin numeros gordos, porque son
@@ -831,149 +734,6 @@ func x_otros() -> float:
 # una coronita en el nombre. Se llama al cambiar el grupo o el lider (refrescar_grupo).
 var _barras_otros: BarrasOtros = null
 
-func _rehacer_barras() -> void:
-	for fila in _barras:
-		(fila["raiz"] as Node).queue_free()
-	_barras.clear()
-	if _barras_layer == null:
-		return
-	# LOS DEL OTRO JUGADOR (10/10, playtest 09/10): detras de la mochila y el farol, mas pequeños y de solo mirar.
-	if _barras_otros == null:
-		_barras_otros = BarrasOtros.new()
-		_barras_otros.medidas = {"Y_NOMBRE": Y_NOMBRE, "Y_HP": Y_HP, "ALTO_HP": ALTO_HP, "Y_EN": Y_EN,
-			"ALTO_EN": ALTO_EN, "Y_MP": Y_MP, "ALTO_MP": ALTO_MP}
-		_barras_otros.ancho_cambiado.connect(_ajustar_escala_fila)
-		_barras_layer.add_child(_barras_otros)
-	_barras_otros.position = Vector2(x_otros(), Tactil.borde.y)
-	var lider: PersonajeData = Game.lider()
-	for i in Game.party.size():
-		var pj: PersonajeData = Game.party[i]
-		var raiz := Control.new()
-		# La y tambien baja por el borde seguro: la muesca y la esquina redondeada se comen la fila
-		# de arriba igual que el canto lateral.
-		raiz.position = Vector2(x_columna(i), Tactil.borde.y)
-		raiz.size = Vector2(ANCHO_COL + ancho_retrato(), ALTO_BLOQUE)
-		# LA TARJETA ENTERA ES EL BOTON de cambiar de lider: las tres barras, el nombre y el hueco
-		# entre medias. Sale por el mismo sitio que las teclas 1/2/3 (cambiar_lider + refrescar), asi
-		# que no hay una segunda version de la regla.
-		#
-		# Se pulsa TAMBIEN con el raton, y no solo con los dedos: la tarjeta se ve igual en las dos, y
-		# tener una zona que responde en el movil y no en el escritorio no hay quien lo adivine. Las
-		# teclas siguen igual.
-		raiz.mouse_filter = Control.MOUSE_FILTER_STOP
-		raiz.gui_input.connect(func(event: InputEvent) -> void:
-			var toque: bool = (event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed) \
-				or (event is InputEventMouseButton and (event as InputEventMouseButton).pressed \
-					and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT)
-			# EN PELEA NO: ahi mantenerla pulsada abre la ficha de detalle (combat_tactico.combatiente_en_pantalla),
-			# y en multi el arbol no se pausa, asi que el toque cambiaba de lider a media pelea.
-			if toque and not Game.hay_modal_de(Game.Modal.COMBATE) and Game.cambiar_lider(i):
-				refrescar_lider()
-		)
-		_barras_layer.add_child(raiz)
-		# (06/11) EL RETRATO, a la izquierda (RetratoCombate: tu foto o tu cara sin casco), y lo demas en 'cuerpo',
-		# corrido lo que mide. Sin retratos 'cuerpo' esta en 0 y todo queda donde siempre.
-		var cuerpo := Control.new()
-		cuerpo.position = Vector2(ancho_retrato(), 0)
-		cuerpo.size = Vector2(ANCHO_COL, ALTO_BLOQUE)
-		cuerpo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		raiz.add_child(cuerpo)
-		if HudEstilo.retratos:
-			var marco := PanelContainer.new()
-			marco.position = Vector2(0, Y_NOMBRE)
-			marco.size = Vector2(LADO_RETRATO, LADO_RETRATO)
-			marco.add_theme_stylebox_override("panel", HudEstilo.caja_retrato())
-			marco.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			raiz.add_child(marco)
-			var cara := Control.new()
-			cara.clip_contents = true
-			cara.custom_minimum_size = Vector2(LADO_RETRATO - 8.0, LADO_RETRATO - 8.0)
-			cara.size = cara.custom_minimum_size
-			cara.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			marco.add_child(cara)
-			RETRATO_COMBATE.poner_pj(cara, pj)
-		var tarjeta: Control = raiz   # la de verdad (la que se pulsa y se borra); lo de dentro cuelga de cuerpo
-		raiz = cuerpo
-
-		# El cuadradito de color y el nombre encima, lo unico que distingue una columna de otra.
-		var punto := ColorRect.new()
-		punto.size = Vector2(9, 9)
-		punto.position = Vector2(0, Y_NOMBRE + 1.0)
-		punto.color = pj.color
-		punto.material = Game.caras.material_de(pj)
-		punto.mouse_filter = Control.MOUSE_FILTER_IGNORE   # que el toque llegue a la tarjeta
-		raiz.add_child(punto)
-
-		# La CORONA va aparte del nombre (mismo Label lleva el emoji + el texto): asi al cambiar de
-		# lider solo hay que reescribir el text, sin recrear la columna.
-		var nombre := Label.new()
-		nombre.text = ("👑 " if pj == lider else "") + pj.nombre
-		nombre.position = Vector2(12, Y_NOMBRE - 4.0)
-		nombre.add_theme_font_size_override("font_size", 10)
-		nombre.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-		nombre.add_theme_constant_override("outline_size", 3)
-		nombre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		raiz.add_child(nombre)
-
-		# Las tres barras, iguales para todos (vida, aguante, mana).
-		var hp: ProgressBar = _barra_col(raiz, Y_HP, ALTO_HP, HudEstilo.VIDA)
-		var hp_lbl: Label = _crear_label_barra(hp)
-		var en: ProgressBar = _barra_col(raiz, Y_EN, ALTO_EN, HudEstilo.ENERGIA)
-		var en_lbl: Label = _crear_label_barra(en)
-		var mp: ProgressBar = _barra_col(raiz, Y_MP, ALTO_MP, HudEstilo.MANA)
-		var mp_lbl: Label = _crear_label_barra(mp)
-
-		# EL CUADRO DE EQUIPO, pegado a la derecha de las tres barras y con su mismo alto (de la de
-		# vida al fondo de la de mana). Alterna solo entre armadura y armas; ver cuadro_equipo.gd.
-		var equipo := CuadroEquipo.new()
-		equipo.pj = pj
-		equipo.position = Vector2(ANCHO_BARRA + SEP_EQUIPO, Y_NOMBRE)
-		equipo.size = Vector2(LADO_EQUIPO, ALTO_EQUIPO)
-		raiz.add_child(equipo)
-
-		# Los ESTADOS que lleva puestos, en una fila de CHIPS debajo de las barras. Los estados duran
-		# fuera del combate (el veneno sigue corriendo, el Pegajoso te frena, el plato de cocina dura
-		# 20 minutos), asi que hace falta poder verlos sin abrir nada: si no, la vida baja sola y no
-		# hay forma de saber por que.
-		var estados := HBoxContainer.new()
-		estados.position = Vector2(0, Y_ESTADOS)
-		# El ancho ENTERO de la columna: el cuadro de equipo acaba en la linea de las barras
-		# (Y_LINEA_BAJA), asi que por debajo no estorba y los chips tienen todo el sitio.
-		estados.size = Vector2(ANCHO_COL, ALTO_ESTADOS)
-		estados.add_theme_constant_override("separation", 3)
-		estados.clip_contents = true
-		# La FILA no atrapa el toque (asi el hueco entre chips sigue cambiando de lider); los chips que
-		# van dentro si lo hacen, que cada uno tiene su tooltip.
-		estados.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		raiz.add_child(estados)
-
-		# La FIRMA de lo que hay pintado ahora mismo. _refrescar_barras corre en CADA frame y los
-		# chips son nodos: sin esto se reconstruirian sesenta veces por segundo para pintar lo mismo.
-		_barras.append({"pj": pj, "raiz": tarjeta, "nombre": nombre, "hp": hp, "hp_lbl": hp_lbl,
-			"en": en, "en_lbl": en_lbl, "mp": mp, "mp_lbl": mp_lbl, "equipo": equipo,
-			"estados": estados, "estados_firma": ""})
-
-	# La fila acaba de cambiar de ancho (un companero mas o uno menos): puede que ya no quepa.
-	_ajustar_escala_fila()
-
-
-# Una barra de una columna (mismo ancho para las tres, solo cambian el alto y el color).
-func _barra_col(raiz: Control, y: float, alto: float, color: Color) -> ProgressBar:
-	var b := ProgressBar.new()
-	b.show_percentage = false
-	b.custom_minimum_size = Vector2(ANCHO_BARRA, alto)
-	b.size = Vector2(ANCHO_BARRA, alto)
-	b.position = Vector2(0, y)
-	# OPACAS (06/11, rework del HUD): con las cajas de serie, semitransparentes, el borde de la arena y lo que hubiera
-	# detras se veia a traves de las barras (unas rayas claras cruzando la energia). Las cajas y el color, del estilo.
-	HudEstilo.vestir_barra(b, color)
-	# UNA BARRA NO SE PULSA: se deja pasar el toque a la tarjeta, que es la que cambia de lider. Un
-	# Control atrapa el raton por defecto, y como las tres barras ocupan casi toda la tarjeta, lo
-	# unico que quedaba vivo era la tira del nombre y los huecos entre barras.
-	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	raiz.add_child(b)
-	return b
-
 
 # EL CUERPO. Desde que hay arte es un MunecoJugador: la pila de capas (cuerpo, armadura, armas) que
 # se tiñe con tu color. El ColorRect de player.tscn se queda de RESPALDO y solo se ve si el muñeco
@@ -1022,10 +782,10 @@ func _actualizar_animacion(moviendose: bool, delta: float) -> void:
 		#
 		# Ahora _try_attack mira _enemigos_a_tiro() en el ULTIMO fotograma y corta en el acto: lo que
 		# cuenta es donde esta el bicho cuando el golpe termina. (La embestida del enemigo siguio esta
-		# misma regla hasta el 08/10; ahora se mira en su porrazo, ver enemy._golpe_alcanza.)
+		# misma regla hasta el 08/10; ahora se mira en su porrazo, ver enemy.persecucion._golpe_alcanza.)
 		if _golpe_t <= 0.0 and _golpe_pendiente:
 			_golpe_pendiente = false
-			_try_attack(0.0)
+			golpes_jug._try_attack(0.0)
 	# EL SONIDO DEL ESPADAZO, en el instante en que el arma contacta y no al pulsar (ver
 	# _tick_ataque). Va aqui, pegado al reloj de la animacion, porque es lo que lo hace caer en el
 	# fotograma correcto: el gesto y el golpe van al mismo compas. SUENA AUNQUE FALLE: golpear al aire
@@ -1033,7 +793,7 @@ func _actualizar_animacion(moviendose: bool, delta: float) -> void:
 	if _golpe_sfx_t >= 0.0:
 		_golpe_sfx_t -= delta
 		if _golpe_sfx_t < 0.0:
-			Sonido.golpe("", _estilo_del_golpe())
+			Sonido.golpe("", golpes_jug._estilo_del_golpe())
 	if _desenv_t > 0.0:
 		_desenv_t -= delta
 	if _muneco == null or not _muneco.hay_dibujo() or _en_faena:
@@ -1084,7 +844,7 @@ func _tick_arma(enemigo: Node, dist: float) -> void:
 			_desenvainado = false
 		return
 	var visible: bool = enemigo != null and is_instance_valid(enemigo) \
-		and _vision_libre((enemigo as Node2D).global_position)
+		and huida_ruido._vision_libre((enemigo as Node2D).global_position)
 	var quiere: bool
 	if _desenvainado:
 		quiere = visible and dist <= _ARMA_RANGE_SALIR
@@ -1107,7 +867,7 @@ func _tick_arma(enemigo: Node, dist: float) -> void:
 func _pintar_imbue() -> void:
 	# La firma se apunta AQUI (no en refrescar_grupo) porque este es el punto por el que pasan todos
 	# los repintados del cuerpo, vengan de donde vengan.
-	_imbue_visto = _firma_imbue()
+	_imbue_visto = imbue_barras._firma_imbue()
 	if _muneco != null:
 		_muneco.poner_imbue(ImbueVisual.de_ficha(Game.lider()))
 
@@ -1126,8 +886,8 @@ func is_exhausted() -> bool:
 # todo lo que paso en la pelea.
 func recargar_aguante_lider() -> void:
 	_pj_actual = Game.lider()
-	max_stamina = _calc_max_aguante()
-	current_stamina = _aguante_de(_pj_actual)
+	max_stamina = aguante_jug._calc_max_aguante()
+	current_stamina = aguante_jug._aguante_de(_pj_actual)
 	_exhausted = bool(_pj_actual.get_meta("sin_fuelle", false))
 
 
@@ -1137,121 +897,7 @@ func recargar_aguante_lider() -> void:
 func aguante_de_grupo(pj: PersonajeData) -> Vector2:
 	if pj == _pj_actual:
 		return Vector2(current_stamina, max_stamina)
-	return Vector2(_aguante_de(pj), _calc_max_aguante(pj))
-
-
-# ============================================================
-#  EXCELIA DE AGILIDAD: HUIR
-#  Huir no es "correr con un bicho al lado": es ABRIR HUECO con uno que te esta persiguiendo a TI.
-#  La diferencia importa, porque lo primero se farmea trivialmente dandole vueltas alrededor.
-#
-#  La regla es una MARCA DE AGUA: se guarda la mayor distancia que le has sacado al perseguidor en
-#  esta misma persecucion y solo se cobra lo que la SUPERA. De ahi salen las dos garantias:
-#   - Dar vueltas en circulo: la distancia oscila pero nunca bate el record -> no paga nada.
-#   - Yo-yo (dejarse alcanzar y volver a huir): el tramo ya cobrado no se vuelve a pagar, porque
-#     el record NO se reinicia mientras el mismo bicho te siga persiguiendo.
-#  El techo lo pone el propio bicho: al pasar de su lose_range te pierde y la persecucion acaba.
-#
-#  Y hay que estar CORRIENDO: huir andando no es huir. Eso ademas lo cose con el aguante, que se
-#  gasta justo cuando tienes a alguien dentro de _PELIGRO_RANGE.
-#
-#  Lo que se cobra tiene DOS ejes que se multiplican, y no hay que confundirlos:
-#   - CONTRA QUE huyes: Game.excelia.reto(poder, nivel) del perseguidor (hasta x5). Un bicho de un nivel
-#     por debajo del tuyo te mide contra tu poder de por vida, o sea que no da casi nada: es lo
-#     que impide farmear el piso 1 cuando ya has ascendido.
-#   - CUANTO TE COSTO: Game.huida_dificultad_mult(vel_del_bicho, tu_velocidad_real). Dejar atras a
-#     un lento siendo un rayo no entrena; despegarte de uno que te pisa los talones, si.
-#
-#  Y lo cobra el GRUPO ENTERO, cada uno con SU reto: corriendo va todo el mundo y el aguante lo
-#  pagan todos, asi que la Agilidad no puede quedarsela el que va en cabeza.
-# ============================================================
-
-# Solo en la MAZMORRA (en el pueblo no hay farolillo que valga), fuera de pelea, y lo cobra el GRUPO
-# entero: a oscuras va todo el mundo. Cuanto menos alumbre tu luz, mas pesa cada paso
-# (Game.excelia.oscuridad_actual: 0 con el corro al maximo, 1 sin luz).
-func _tick_oscuridad(delta: float) -> void:
-	if Game.current_floor <= 0 or Game.en_pelea.combate_activo():
-		return
-	var paso: float = velocity.length() * delta
-	if paso <= 0.0:
-		return
-	var osc: float = Game.excelia.oscuridad_actual()
-	if osc <= 0.0:
-		return
-	_oscuridad_acum += paso * osc
-	while _oscuridad_acum >= _OSCURIDAD_TICK:
-		_oscuridad_acum -= _OSCURIDAD_TICK
-		for pj in Game.party:
-			Game.excelia.ganar_voluntad_oscuridad(1.0, pj)
-
-
-func _tick_huida() -> void:
-	# ¿Nos sigue persiguiendo el mismo? (O(1): no hace falta barrer el grupo entero.)
-	if _huida_perseguidor != null and (not is_instance_valid(_huida_perseguidor) \
-			or _huida_presa == null or not is_instance_valid(_huida_presa) \
-			or not _huida_perseguidor.persigue_a(_huida_presa)):
-		_reset_huida()
-
-	# Sin perseguidor, buscamos uno nuevo, pero solo si estamos corriendo (es cuando puede pagar).
-	if _huida_perseguidor == null:
-		if movement_mode != 2:
-			return
-		var par: Array = _perseguidor()
-		var nuevo: Node2D = par[0]
-		if nuevo == null:
-			return
-		_huida_perseguidor = nuevo
-		_huida_presa = par[1]
-		# El record arranca en la distancia ACTUAL: lo que ya tenias de ventaja no se te paga.
-		_huida_record = _dist_huida()
-		_huida_acum = 0.0
-		return
-
-	# Solo se cobra corriendo, y solo el hueco que bate el record.
-	if movement_mode != 2:
-		return
-	var d: float = _dist_huida()
-	if d < 0.0:
-		return
-	if d <= _huida_record:
-		return
-	_huida_acum += d - _huida_record
-	_huida_record = d
-	if _huida_acum < _HUIDA_TICK:
-		return
-	# Lo que COSTO la fuga (velocidad del bicho contra la tuya real) multiplica la base; el reto por
-	# poder del enemigo va aparte y dice contra QUE huias. Son los dos ejes y se acumulan.
-	var vel_bicho: float = 0.0
-	if _huida_perseguidor.has_method("vel_persecucion"):
-		vel_bicho = _huida_perseguidor.vel_persecucion()
-	var poder: float = _poder_enemigo_nodo(_huida_perseguidor)
-	var nivel: int = _nivel_enemigo_nodo(_huida_perseguidor)
-	while _huida_acum >= _HUIDA_TICK:
-		_huida_acum -= _HUIDA_TICK
-		# Entrena el GRUPO ENTERO, no solo el lider: huir corre todo el mundo y el aguante lo pagan
-		# los tres (ver _tick_aguante_companeros), asi que seria absurdo que la Agilidad se la
-		# quedara el que va delante. Mismo criterio que el combate, que ya reparte por persona.
-		#
-		# Y los DOS ejes se calculan para CADA UNO:
-		#   - el RETO, contra su propio poder: al mas flojo el mismo bicho le exige mas.
-		#   - la DIFICULTAD, contra SU velocidad maxima real y no la del grupo. El grupo va al paso
-		#     del lider, pero eso es prestado: al que va arrastrado esta misma fuga le habria
-		#     costado la vida yendo solo, y es lo que tiene que aprender. Si se midiera con la
-		#     velocidad del grupo, llevar de lider a un rayo le robaria el aprendizaje a los demas.
-		for pj in Game.party:
-			var base_pj: float = Game.GAIN_AGILIDAD_HUIDA \
-				* Game.huida_dificultad_mult(vel_bicho, _vel_carrera_de(pj))
-			Game.excelia.ganar("agilidad", Game.excelia.reto(poder, nivel, pj), base_pj, Game.recolectar.RETO_MAX_FISICO, pj)
-
-
-# Velocidad de carrera que tendria ESTE personaje si fuera el que marca el paso. No es a la que se
-# mueve ahora (el grupo va al ritmo del lider): es SU tope real, con su Agilidad y su armadura. La
-# carga si es comun a todos, porque la mochila es una sola.
-func _vel_carrera_de(pj: PersonajeData) -> float:
-	return walk_speed * run_multiplier \
-		* Game.excelia.agilidad_speed_mult(pj) \
-		* Game.ficha.armor_speed_mult(pj) \
-		* Game.overload_speed_factor()
+	return Vector2(aguante_jug._aguante_de(pj), aguante_jug._calc_max_aguante(pj))
 
 
 # Olvida la persecucion en curso. Se llama al perderla y, MUY importante, en los teletransportes:
@@ -1260,52 +906,11 @@ func _vel_carrera_de(pj: PersonajeData) -> float:
 # Version publica: la llama Game al SALIR de un combate. En multi el mundo sigue vivo mientras
 # peleas, asi que la distancia al perseguidor puede haber dado un salto que no has corrido tu.
 func reset_huida() -> void:
-	_reset_huida()
-
-
-func _reset_huida() -> void:
-	_huida_perseguidor = null
-	_huida_presa = null
-	_huida_record = 0.0
-	_huida_acum = 0.0
-
-
-# El enemigo que persigue a ALGUIEN DEL GRUPO, y a quien persigue: [enemigo, presa]. [null, null] si
-# ninguno. Cuenta el grupo ENTERO y no solo el lider: la Excelia de la huida ya se reparte entre
-# todos (ver _tick_huida), asi que si el bicho va a por el que llevas detras estais huyendo igual.
-# Antes solo miraba persigue_a(self) y por eso huir de algo que perseguia a un companero no pagaba
-# NADA, aunque acabaras en combate con el.
-func _perseguidor() -> Array:
-	for e in PisoVivo.nodos_de(self, &"enemy"):
-		if not (is_instance_valid(e) and e.has_method("persigue_a")):
-			continue
-		if e.persigue_a(self):
-			return [e as Node2D, self as Node2D]
-		for c in PisoVivo.nodos_de(self, &"aliado"):
-			if c == self or not is_instance_valid(c) or not (c is Node2D):
-				continue
-			# MULTIJUGADOR: los cuerpos de OTROS JUGADORES estan en "aliado" (para que los bichos
-			# los persigan, hito 5.4), pero su huida es SUYA: si contaran aqui, entrenarias
-			# Agilidad porque a tu compañero lo persiguen. Solo cuentan tus acompañantes.
-			if c.has_meta("peer_id"):
-				continue
-			if e.persigue_a(c):
-				return [e as Node2D, c as Node2D]
-	return [null, null]
-
-
-# La distancia que de verdad manda: la que hay entre el bicho y LA PRESA que persigue (que puede ser
-# un companero, no tu). Si midiera siempre desde el lider, correr tu mientras el bicho alcanza al de
-# atras contaria como "abrir hueco", que es justo lo contrario de lo que pasa.
-func _dist_huida() -> float:
-	if _huida_presa == null or not is_instance_valid(_huida_presa) \
-			or _huida_perseguidor == null or not is_instance_valid(_huida_perseguidor):
-		return -1.0
-	return _huida_presa.global_position.distance_to(_huida_perseguidor.global_position)
+	huida_ruido._reset_huida()
 
 
 # Lo que un bicho "oye" de mi: mi velocidad de verdad + el ruido que estoy haciendo por otras vias
-# (cantar, un conjuro que revienta). Lo pregunta enemy._detecta_a; quien no tenga este metodo (un
+# (cantar, un conjuro que revienta). Lo pregunta enemy.deteccion._detecta_a; quien no tenga este metodo (un
 # companero, el avatar de otro humano) sigue midiendose solo por su velocidad, como siempre.
 func ruido_oido() -> float:
 	return velocity.length() + ruido_extra + _ruido_pico
@@ -1320,73 +925,6 @@ func hacer_ruido(cuanto: float, segundos: float) -> void:
 	_ruido_pico = cuanto
 	_ruido_pico_dur = maxf(0.01, segundos)
 	_ruido_pico_t = _ruido_pico_dur
-
-
-# Desinfla el pico de ruido. Se llama desde _physics_process.
-func _tick_ruido(delta: float) -> void:
-	if _ruido_pico_t <= 0.0:
-		return
-	_ruido_pico_t -= delta
-	if _ruido_pico_t <= 0.0:
-		_ruido_pico = 0.0
-		_ruido_pico_t = 0.0
-		return
-	# Baja en rampa: el estallido se apaga, no se corta de cuajo.
-	_ruido_pico *= _ruido_pico_t / maxf(_ruido_pico_t + delta, 0.001)
-
-
-
-func _vision_libre(punto: Vector2) -> bool:
-	var espacio: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
-	var query := PhysicsRayQueryParameters2D.create(global_position, punto, CAPA_ROCA)
-	query.exclude = _excluir_del_rayo()
-	return espacio.intersect_ray(query).is_empty()
-
-
-# Cuerpos que el rayo de vision NUNCA debe tomar por pared: todo el grupo (grupo "aliado" = lider
-# + companeros), que comparte capa con la roca. Los enemigos no estan en CAPA_ROCA, asi que el
-# rayo ya no los ve: solo detecta muros.
-func _excluir_del_rayo() -> Array[RID]:
-	var out: Array[RID] = []
-	for n in PisoVivo.nodos_de(self, &"aliado"):
-		if n is CollisionObject2D:
-			out.append((n as CollisionObject2D).get_rid())
-	return out
-
-
-# Enemigo VIVO mas cercano y a que distancia esta: [Node, float]. Sin nadie cerca devuelve
-# [null, INF]. Se barre UNA vez por frame y el resultado lo comparten los dos radios que lo
-# necesitan (el aguante con _PELIGRO_RANGE y la Excelia de Agilidad con _AGILIDAD_RANGE), que
-# antes hacian su propia pasada. Los cadaveres no cuentan: enemy.morir() los saca del grupo.
-func _enemigo_mas_cercano() -> Array:
-	var best: float = INF
-	var nearest: Node = null
-	for e in PisoVivo.nodos_de(self, &"enemy"):
-		if not is_instance_valid(e):
-			continue
-		var d: float = global_position.distance_to(e.global_position)
-		if d < best:
-			best = d
-			nearest = e
-	return [nearest, best]
-
-
-# Poder de un enemigo (suma de habilidades segun su 't') para el "reto".
-func _poder_enemigo_nodo(e: Node) -> float:
-	if e == null or not is_instance_valid(e) or e.data == null:
-		return 0.0
-	var t: float = 0.5
-	if "current_t" in e:
-		t = e.current_t
-	return float(e.data.suma_habilidades(t))
-
-
-# NIVEL (tier de contenido) de un enemigo del mapa. Game.excelia.reto() lo necesita para saber contra que
-# medirte: el progreso de tu nivel actual, o el acumulado de por vida si el bicho es de uno anterior.
-func _nivel_enemigo_nodo(e: Node) -> int:
-	if e == null or not is_instance_valid(e) or e.data == null:
-		return 1
-	return e.data.level
 
 
 # TODO lo que hace el boton de atacar, que ya no es una sola cosa:
@@ -1405,17 +943,6 @@ func _nivel_enemigo_nodo(e: Node) -> int:
 # Solo si el flanco NO ha entrado en combate empieza a contar el mantenido: teniendo al bicho
 # pegado, la pulsacion ya se ha gastado en pegarle.
 const CASTEO_MANTENER := 1.0   # segundos aguantando el boton para sacar los hechizos
-
-# QUE GOLPE toca: a dos manos si el arma principal es de dos manos; si llevas arma en la otra mano
-# (dual) alterna derecha/izquierda golpe a golpe; si no, siempre la derecha. Es solo el DIBUJO --
-# el cono y el daño de _try_attack no cambian (el combate va aparte).
-# LO QUE HAY QUE MANDAR PARA QUE ME DIBUJEN HACIENDO ALGO: como ando, si llevo el arma fuera y el
-# espadazo en curso. Va empaquetado en un int dentro del paquete de posicion (ver Net.jugadores.empaquetar_pose
-# y remote_player.aplicar_pose): sin esto los demas me ven cruzar la mazmorra a paso de andar, sin
-# arma en la mano y sin dar un solo golpe.
-func _pose_red() -> int:
-	return Net.jugadores.empaquetar_pose(movement_mode, _desenvainado, _golpe_variante, _golpe_seq,
-		_faena_red, _faena_volteo, _faena_tier, _faena_golpe_tipo)
 
 
 # ============================================================
@@ -1470,240 +997,9 @@ func en_faena() -> bool:
 	return _en_faena
 
 
-func _elegir_golpe() -> int:
-	var m = Game.equipped_main
-	if m is WeaponData and bool(m.dos_manos):
-		return 2
-	if Game.equipped_off is WeaponData:
-		_ultima_mano_golpe = 1 - _ultima_mano_golpe
-		return _ultima_mano_golpe
-	return 0
-
-
-# CON QUE SUENA el espadazo del mapa: el gesto del arma de la mano que pega, por la MISMA tabla
-# (CombatFX.FX_ARMA) con la que se decide dentro del combate. Sin arma, MELEE -- el puñetazo.
-#
-# Se mira _golpe_variante porque en dual las dos manos pueden llevar armas distintas: el golpe de
-# la izquierda tiene que sonar a lo que hay en la izquierda.
-func _estilo_del_golpe() -> int:
-	var arma = Game.equipped_off if _golpe_variante == 1 else Game.equipped_main
-	if not (arma is WeaponData):
-		return CombatFX.Estilo.MELEE
-	return int(CombatFX.FX_ARMA.get(int(arma.tipo), CombatFX.Estilo.MELEE))
-
-
-func _tick_ataque(delta: float) -> void:
-	var atk: bool = Input.is_action_pressed(&"atacar")
-	_tick_conjuro_cargado()
-	# Mientras recitas, el boton no hace nada mas: las frases se tocan en la banda de abajo.
-	if is_instance_valid(_casteo):
-		_attack_was = atk
-		_atk_hold = 0.0
-		_golpe_diferido = false
-		return
-	if atk and not _attack_was:
-		_atk_hold = 0.0
-		# El golpe NO se resuelve aqui: sale el espadazo y se pega cuando el filo llega (ver
-		# _golpe_pendiente). Solo se mira si hay alguien delante para saber si la pulsacion va a por
-		# alguien o se queda en el buffer esperando a que alguien entre.
-		if not _enemigos_a_tiro().is_empty():
-			_arrancar_golpe()
-			_golpe_pendiente = true
-			_atk_hold = -1.0   # va a por alguien: este mantenido no cuenta
-		elif _mantener_recita():
-			# Puede ser un TOQUE o el principio de un recitado: todavia no se sabe, asi que no sale
-			# el bastonazo. Sale al soltar (toque) o no sale (recitado). Ver _golpe_diferido.
-			_golpe_diferido = true
-			_atk_buffer = ATK_BUFFER
-		else:
-			_arrancar_golpe()
-			_atk_buffer = ATK_BUFFER
-	elif atk and _atk_hold >= 0.0:
-		_atk_hold += delta
-		if _atk_hold >= CASTEO_MANTENER:
-			_atk_hold = -1.0   # un canto por pulsacion: hay que soltar y volver a mantener
-			var diferido: bool = _golpe_diferido
-			_golpe_diferido = false
-			_atk_buffer = 0.0   # recitar no deja un espadazo esperando
-			var deshace: bool = Game.conjuros.conjuro_cargado() != null
-			_abrir_casteo()
-			# No se ha podido abrir: el golpe que se guardaba sale ahora, al aire, para que el boton no parezca muerto.
-			if diferido and not deshace and not is_instance_valid(_casteo):
-				_arrancar_golpe()
-	if not atk:
-		if _golpe_diferido:
-			# Era un TOQUE: ahora si, el espadazo. Y el buffer cuenta desde aqui, como si acabaras de pulsar.
-			_golpe_diferido = false
-			_arrancar_golpe()
-			if not _enemigos_a_tiro().is_empty():
-				_golpe_pendiente = true
-				_atk_buffer = 0.0
-			else:
-				_atk_buffer = ATK_BUFFER
-				# Toque corto a distancia de CONJURO: no ha llegado el espadazo, pero algo se puede
-				# hacer. Se dice, que si no el boton esta encendido y parece que no responde.
-				if Game.consumo.lleva_arma_magica(Game.lider()) and not _enemigos_a_tiro(RANGO_CASTEO).is_empty():
-					_toast("Está demasiado lejos: mantén pulsado para recitar un hechizo.")
-		_atk_hold = 0.0
-	# El ESPACIO que no encontro a nadie se RECUERDA y se reintenta (ver ATK_BUFFER). Ojo: esto corre
-	# tambien mientras mantienes, y es lo que quieres — si el bicho llega hasta ti a mitad del
-	# mantenido, le pegas y el canto no llega a abrirse.
-	# Con el golpe DIFERIDO (manteniendo con baston) el buffer no caduca: la intencion de pegar sigue
-	# ahi mientras no sueltes, y es lo que mantiene vivo el contra (quiere_atacarme) durante el mantenido.
-	if not (atk and not _attack_was) and _atk_buffer > 0.0:
-		if not _golpe_diferido:
-			_atk_buffer -= delta
-		if not _enemigos_a_tiro().is_empty():
-			# Alguien ha entrado a tiro con el espacio recordado. Si el espadazo aun no ha llegado, este
-			# mismo lo alcanza; si ya paso (o nunca salio, por diferido), sale uno nuevo. En los dos
-			# casos pega al contactar.
-			# Solo sale un espadazo NUEVO si no hay ninguno en el aire. Antes la condicion era
-			# "_golpe_sfx_t < 0.0", o sea "ya ha pasado el momento de pegar"; ahora ese momento es el
-			# FINAL del gesto, asi que un golpe al que solo le falta la segunda mitad todavia sirve y
-			# rearrancarlo solo conseguia cortar la animacion por la mitad.
-			if _golpe_t <= 0.0 or _golpe_diferido:
-				_arrancar_golpe()
-			_golpe_diferido = false
-			_golpe_pendiente = true
-			_atk_buffer = 0.0
-			_atk_hold = -1.0
-	_attack_was = atk
-
-
-# Arranca el ESPADAZO del mapa: la animacion, la red y el reloj del instante en que el filo llega.
-#
-# EL ESPADAZO SE VE Y SE OYE AUNQUE NO ACIERTE, y ese es justo el caso que importa: golpear al aire es
-# lo que el jugador necesita distinguir de "el boton no ha respondido". Pero NO suena al pulsar: ahi
-# el brazo apenas se echa hacia atras. Se apunta CUANDO tiene que sonar y lo suelta el reloj de
-# _actualizar_animacion.
-#
-# DOS RELOJES, NO UNO: _golpe_sfx_t es el fotograma en que el arma contacta (suena) y _golpe_t es el
-# final del gesto (se resuelve el golpe y se entra en combate). Iban juntos y eran cosas distintas.
-func _arrancar_golpe() -> void:
-	_golpe_variante = _elegir_golpe()
-	_golpe_t = DUR_GOLPE_2M if _golpe_variante == 2 else DUR_GOLPE
-	# CON ARCO O BALLESTA el gesto es su disparo (MunecoJugador lo cambia) y la flecha sale cuando SUELTA: se
-	# acaba ahi, no a los 0,8 s del hachazo.
-	if Game.consumo.lleva_arma_distancia(Game.lider()):
-		var ballesta: bool = Game.equipped_main is WeaponData \
-			and int((Game.equipped_main as WeaponData).tipo) == WeaponData.Tipo.BALLESTA
-		_golpe_t = PoseDistancia.SUELTA_BALLESTA if ballesta else PoseDistancia.SUELTA_ARCO
-	_golpe_seq = (_golpe_seq + 1) & 0xFF   # que los demas vean el espadazo (ver _pose_red)
-	_golpe_sfx_t = _golpe_t * (CONTACTO_GOLPE_2M if _golpe_variante == 2 else CONTACTO_GOLPE)
-
-
 # La zona que barre el espadazo ahora mismo (ver ZONA_GOLPE_FONDO). La usa tambien el visor de hitboxes.
 func zona_golpe() -> Rect2:
 	return Cuerpos.zona_delante(self, _facing, ZONA_GOLPE_FONDO, ZONA_GOLPE_ANCHO)
-
-
-# Busca un enemigo VIVO en la zona del espadazo; si lo hay, inicia el combate con NUESTRA iniciativa.
-#
-# SE LLAMA AL TERMINAR EL GESTO (ver _actualizar_animacion), asi que esta busqueda es la del ULTIMO
-# fotograma: el bicho que se aparto durante tu arco NO entra en combate. 'golpe_restante' es lo que
-# le queda a la animacion (0 en el caso normal: ya no queda nada que esperar y la pelea abre en el
-# acto); se conserva por si algun dia vuelve a hacer falta pegar a media animacion.
-func _try_attack(golpe_restante: float = -1.0) -> bool:
-	if golpe_restante < 0.0:
-		golpe_restante = _golpe_t
-	var candidatos: Array = _enemigos_a_tiro()
-	# CON ARCO O BALLESTA (02/10): sale un disparo hacia el mas cercano y la pelea se abre CUANDO LE LLEGA, igual
-	# que el conjuro. Empiezas lejos, que es justo la gracia.
-	if Game.consumo.lleva_arma_distancia(Game.lider()):
-		for par in candidatos:
-			if par[1].has_method("atacado_por_jugador"):
-				_disparar_en_mapa(par[1])
-				return true
-		return false
-	for par in candidatos:
-		var e = par[1]
-		if not e.has_method("atacado_por_jugador"):
-			continue
-		# El resultado MANDA. Antes esto era `e.atacado_por_jugador(); return true`, o sea que la
-		# pulsacion se daba por gastada aunque el otro lado no hubiera hecho NADA (el caso tipico: un
-		# espejo que se niega). Y como se salia del bucle, ni se probaba el siguiente: por eso "entrar
-		# en una pelea ya empezada" obligaba a recolocarse y repulsar hasta acertar.
-		#
-		# _golpe_t: lo que queda del espadazo en el mapa. El bicho se paraliza ese rato antes de que
-		# la pantalla de combate se lleve la escena -- antes se cortaba el mismo fotograma y el
-		# espadazo (que YA se planta y dura lo suyo, ver _tick_ataque) no se llegaba a ver nunca.
-		if bool(e.atacado_por_jugador(golpe_restante)):
-			return true
-	# Habia bichos a tiro pero ninguno ha admitido la pelea: decirlo. Callarse era lo que dejaba al
-	# jugador pensando que estaba mal colocado.
-	if not candidatos.is_empty():
-		_avisar_no_puedo_entrar()
-	return false
-
-
-# Los enemigos a los que PODRIA pegar ahora mismo, ORDENADOS del mas cercano al mas lejano, como
-# [hueco, nodo]. El orden importa: antes se cogia el primero de get_nodes_in_group("enemy"), que va en
-# un orden arbitrario, asi que con 2-5 bichos apelotonados (o sea, en cualquier pelea) le pegabas al
-# que no querias.
-# 'alcance' = de centro a centro, como attack_range (el filtro real es el HUECO, que le resta los
-# dos medios cuerpos). Se le pasa otro numero para el CANTO, que llega mucho mas lejos que un
-# espadazo: el filtro (hueco + cono + pared) tiene que ser el mismo, solo cambia la distancia.
-func _enemigos_a_tiro(alcance: float = -1.0) -> Array:
-	if alcance <= 0.0:
-		# Con arco o ballesta, "a tiro" es su ALCANCE (en hueco, como en la pelea), con el mismo cono y la misma
-		# pared que el conjuro. Sin eso, el boton se encenderia a distancia de espadazo.
-		if Game.consumo.lleva_arma_distancia(Game.lider()):
-			return _enemigos_a_tiro(_rango_disparo())
-		return _enemigos_en_zona_golpe()
-	var rango: float = alcance
-	var out: Array = []
-	for e in PisoVivo.nodos_de(self, &"enemy"):
-		if not is_instance_valid(e):
-			continue
-		var to_e: Vector2 = e.global_position - global_position
-		var dist: float = to_e.length()
-		if dist <= 0.01:
-			continue
-		# El alcance se mide por el HUECO entre los dos cuerpos, no entre sus centros: dos
-		# cuadrados de 32x32 tocandose POR LA ESQUINA tienen los centros a 45.2 px, o sea mas
-		# de lo que era attack_range (44) -> estabas pegado al slime y no podias pegarle. Con un elite
-		# (1.6x de tamaño) la esquina son ~59 px: era intocable en diagonal. Ver enemy.hueco_hasta().
-		var hueco: float = _hueco_hasta(e)
-		# 'rango' es de CENTRO A CENTRO y 'hueco' es entre cuerpos, asi que hay que descontar los dos
-		# medios cuerpos para poder compararlos. Sale de la caja y no de un 32 escrito a mano
-		# como estaba: escrito a mano, el dia que cambie el cuerpo del jugador este filtro se queda
-		# con el numero viejo y el alcance del espadazo se desplaza sin que nadie lo pida.
-		if hueco > rango - (PoseJugador.CAJA_CUERPO.size.x * 0.5 + Cuerpos.MEDIO_BASE):
-			continue
-		# El CONO sigue mandando: atacar exige mirar al bicho, es una accion deliberada.
-		if absf(_facing.angle_to(to_e / dist)) > deg_to_rad(attack_half_angle_deg):
-			continue
-		# PARED EN MEDIO. Con los 12 px de hueco de antes daba igual; con 68 es de lo mas normal tener
-		# un muro entre los dos, y encender el boton ahi seria prometer una pelea que no existe.
-		# Va el ULTIMO porque es lo unico que cuesta (un rayo): el hueco y el cono ya han descartado a
-		# casi todos. Y solo se pregunta FUERA del cuerpo a cuerpo de siempre: si el bicho esta
-		# encima, se acepta sin rayo — asi el alcance nuevo es el unico que paga la comprobacion y no
-		# hay forma de que un corte raro del rayo estropee lo que hoy ya funciona.
-		if hueco > HUECO_CUERPO_A_CUERPO and not _vision_libre(e.global_position):
-			continue
-		out.append([hueco, e])
-	out.sort_custom(func(a, b): return a[0] < b[0])
-	return out
-
-
-# El ESPADAZO: los que tocan la zona de delante (zona_golpe), ordenados del mas cercano a la punta del
-# filo al mas lejano. Formato [hueco, nodo] como el de _enemigos_a_tiro. La pared en medio sigue
-# mandando, igual que antes, salvo con el bicho encima.
-func _enemigos_en_zona_golpe() -> Array:
-	var zona: Rect2 = zona_golpe()
-	var punta: Vector2 = zona.get_center()
-	var out: Array = []
-	for e in PisoVivo.nodos_de(self, &"enemy"):
-		if not is_instance_valid(e) or not (e is Node2D):
-			continue
-		if Cuerpos.hueco_entre(zona, Cuerpos.caja_de(e)) > 0.0:
-			continue
-		var hueco: float = _hueco_hasta(e)
-		if hueco > HUECO_CUERPO_A_CUERPO and not _vision_libre(e.global_position):
-			continue
-		out.append([punta.distance_to((e as Node2D).global_position), e])
-	out.sort_custom(func(a, b): return a[0] < b[0])
-	return out
 
 
 # ¿Tengo la intencion de atacar a ESTE bicho ahora mismo? La pregunta el enemigo antes de abrirse la
@@ -1713,7 +1009,7 @@ func _enemigos_en_zona_golpe() -> Array:
 func quiere_atacarme(bicho: Node) -> bool:
 	if (_atk_buffer <= 0.0 and not _golpe_pendiente) or bicho == null or not is_instance_valid(bicho):
 		return false
-	for par in _enemigos_a_tiro():
+	for par in golpes_jug._enemigos_a_tiro():
 		if par[1] == bicho:
 			return true
 	return false
@@ -1735,165 +1031,6 @@ const CONJURO_CARGADO = preload("res://scripts/ui/conjuro_cargado.gd")
 const RANGO_CASTEO := 200.0
 
 
-func _abrir_casteo() -> void:
-	if is_instance_valid(_casteo) or Game.en_pelea.combate_activo():
-		return
-	var pj: PersonajeData = Game.lider()
-	if not Game.consumo.lleva_arma_magica(pj):
-		return   # sin baston ni varita no hay nada que sacar: ni aviso, seria ruido de UI
-	if Game.saber.hechizos_equipados(pj).is_empty():
-		_toast("No llevas hechizos equipados.")
-		return
-	# YA LLEVAS UNO CARGADO: mantener lo deshace (el maná recitado no vuelve), y ya podras recitar otro.
-	if Game.conjuros.conjuro_cargado() != null:
-		_toast("Deshaces %s." % Game.conjuros.conjuro_cargado().nombre)
-		Game.conjuros.olvidar_conjuro_cargado()
-		return
-	# Sin bicho a tiro se abre igual: lo de ataque se queda cargado y lo sueltas cuando encuentres a quien.
-	var c: Node = CASTEO_MAPA.new()
-	c.setup(pj, self)
-	c.lanzado.connect(_soltar_conjuro)
-	c.fallado.connect(func(_sp, _dano, _muerto) -> void: _casteo = null)
-	c.cancelado.connect(func() -> void: _casteo = null)
-	add_child(c)
-	_casteo = c
-
-
-# ¿Puede un MANTENIDO del espacio acabar en recitado? Es lo que decide si el espadazo espera a saber
-# si es toque o mantenido (ver _golpe_diferido). Un guerrero no tiene nada que mantener: pega al pulsar.
-func _mantener_recita() -> bool:
-	if Game.en_pelea.combate_activo():
-		return false
-	var pj: PersonajeData = Game.lider()
-	return Game.consumo.lleva_arma_magica(pj) and not Game.saber.hechizos_equipados(pj).is_empty()
-
-
-# Cantado entero. El mana ya lo cobro el panel.
-#
-# 'destino' solo viene en las de APOYO: entonces no se abre pelea, se le pone al personaje elegido y ya.
-# Lo demas se queda CARGADO (04/11, el jefe): andas con el y eliges donde cae (conjuro_cargado.gd).
-func _soltar_conjuro(spell: SpellData, destino: Variant = null) -> void:
-	_casteo = null
-	if destino == null:
-		Game.conjuros.cargar_conjuro(spell, Game.lider())
-		return
-	# EL GESTO va aqui y no al empezar a mantener: el baston se mueve cuando el conjuro sale. Solo la
-	# animacion (y su sonido y la red), sin _golpe_pendiente: no pega a nadie cuerpo a cuerpo.
-	_arrancar_golpe()
-	if destino is Dictionary:
-		_soltar_apoyo(spell, destino)
-		return
-	if destino is PersonajeData:
-		_apoyo_a_los_mios(spell, [destino])
-
-
-# LO CARGADO SE VE Y SE APUNTA con su pieza: se monta aqui porque la nota puede volver sola (la sala no te dejo entrar en
-# esa pelea), y se quita ella sola cuando la nota se va o entras en una pelea.
-var _conjuro_cargado: Node = null
-
-func _tick_conjuro_cargado() -> void:
-	if is_instance_valid(_conjuro_cargado) or Game.conjuros.conjuro_cargado() == null or Game.en_pelea.combate_activo():
-		return
-	_conjuro_cargado = CONJURO_CARGADO.new()
-	_conjuro_cargado.setup(self)
-	add_child(_conjuro_cargado)
-
-
-# Un destino que no es un personaje mio suelto: mi grupo entero, o alguien de OTRO jugador.
-#   - de otro y PELEANDO -> entro en su pelea con el conjuro ya recitado y apuntado a el (o a todos).
-#     Es la misma nota que el conjuro de ataque con el que abres una pelea: viaja con mi ficha y el
-#     anfitrion me saca el disparo en mi primer turno (ver Game.conjuros.apuntar_hechizo_de_entrada).
-#   - de otro y libre    -> se le aplica en su maquina (Net.jugadores.apoyo_a_otro).
-func _soltar_apoyo(spell: SpellData, d: Dictionary) -> void:
-	if bool(d.get("area", false)):
-		_curar_en_area(spell)
-		return
-	var peer: int = int(d.get("peer", 0))
-	var grupo: bool = bool(d.get("grupo", false))
-	var nombre: String = String(d.get("nombre", "?"))
-	if peer == 0:
-		_apoyo_a_los_mios(spell, Game.party)
-		return
-	# Se vuelve a mirar AHORA si pelea: se eligio hace tres frases y la pelea puede haber empezado o
-	# acabado entre medias.
-	var peleando: bool = Net._peers.has(peer) and bool((Net._peers[peer] as Dictionary).get("peleando", false))
-	if peleando:
-		Game.conjuros.apuntar_hechizo_de_entrada(spell, null, Game.lider(),
-			{"peer": peer, "nombre": nombre, "grupo": grupo})
-		Net.jugadores.unirme_a_la_pelea_del_jugador(peer)
-		_toast("⚔ Entras en la pelea con %s listo." % spell.nombre)
-		return
-	Net.jugadores.apoyo_a_otro(spell, peer, int(d.get("idx", 0)), nombre, grupo)
-	_toast("✨ Lanzas %s a %s." % [spell.nombre, nombre])
-
-
-# LA CURA DE GRUPO EN EL MAPA (decision del usuario, 21/09/2026). Antes te hacia elegir "tu grupo" o
-# "el grupo de fulano"; ahora cura a TODOS los que esten a SpellData.RADIO_CURA_AREA de ti al soltarla:
-# los tuyos, los otros jugadores y los suyos. Lo que cura se REPARTE entre todos ellos.
-#
-# Sale una onda de ti hacia fuera (AreaCuracion) y a cada uno le cura cuando le llega, asi que se
-# retrasa por su distancia. Los que estan peleando se quedan fuera: su vida la lleva la pelea.
-func _curar_en_area(spell: SpellData) -> void:
-	var radio: float = SpellData.RADIO_CURA_AREA
-	var centro: Vector2 = global_position
-	var mios: Array = []      # [PersonajeData, distancia]
-	for pj in Game.party:
-		var p := pj as PersonajeData
-		var cuerpo: Node2D = cuerpo_de(p)
-		if p == null or Game.player_hp(p) <= 0.0 or cuerpo == null:
-			continue
-		var dist: float = cuerpo.global_position.distance_to(centro)
-		if dist <= radio:
-			mios.append([p, dist])
-	var otros: Array = []     # [peer, idx, nombre, cuerpo, distancia]
-	if Net.activo:
-		for pid in Net._peers:
-			var peer: Dictionary = Net._peers[pid]
-			if String(peer.get("lugar", "")) != Net._mi_lugar or bool(peer.get("peleando", false)):
-				continue
-			var cuerpos: Array = [Net._avatares.get(pid)]
-			cuerpos.append_array(Net._avatares_comp.get(pid, []) as Array)
-			var fichas: Array = [{"nombre": String(peer.get("nombre", "?"))}]
-			fichas.append_array(peer.get("comps", []) as Array)
-			for i in cuerpos.size():
-				var cu = cuerpos[i]   # SIN tipar: puede estar liberado
-				if cu == null or not is_instance_valid(cu):
-					continue
-				var dist2: float = (cu as Node2D).global_position.distance_to(centro)
-				if dist2 <= radio:
-					var nom: String = String((fichas[i] as Dictionary).get("nombre", "?")) if i < fichas.size() else "?"
-					otros.append([int(pid), i, nom, cu, dist2])
-	var entre: int = maxi(1, mios.size() + otros.size())
-	var cura: float = Game.estados_mapa.cura_magica_de(spell, Game.lider())
-	AreaCuracion.onda(self)
-	Net.jugadores.anunciar_fx_cura(Net.jugadores.FX_CURA_ONDA)
-	for m in mios:
-		var pj_m: PersonajeData = m[0]
-		var cuerpo_m: Node2D = cuerpo_de(pj_m)
-		_tras(AreaCuracion.retraso(float(m[1])), func() -> void:
-			Game.estados_mapa.apoyo_desde_mapa(spell, pj_m, Game.lider().nombre, cura, entre)
-			# Su COLUMNA DE LUZ al llegarle la onda (como en la pelea).
-			if is_instance_valid(cuerpo_m) and cuerpo_m.get_parent() != null:
-				MagiaMayor.columna_luz(cuerpo_m.get_parent(), Cuerpos.caja_de(cuerpo_m), randi() | 1, 0.0, 1.0))
-	for o in otros:
-		var datos: Array = o
-		_tras(AreaCuracion.retraso(float(datos[4])), func() -> void:
-			Net.jugadores.apoyo_a_otro(spell, int(datos[0]), int(datos[1]), String(datos[2]), false, entre)
-			# Aqui solo el DIBUJO: su vida se cura en la maquina de su dueño, que es quien sabe cuanta tiene.
-			if is_instance_valid(datos[3]):
-				CuraEnCurso.lanzar(datos[3], null, 0.0, 0.0)
-				var cu_o: Node2D = datos[3]
-				if cu_o.get_parent() != null:
-					MagiaMayor.columna_luz(cu_o.get_parent(), Cuerpos.caja_de(cu_o), randi() | 1, 0.0, 1.0))
-	_toast("✨ %s: %d aliado%s en el área." % [spell.nombre, entre, "" if entre == 1 else "s"])
-
-
-# Algo que pasa dentro de 's' segundos, sin atarse a un nodo que pueda morir antes (el temporizador es
-# del arbol). Con 0 pasa en el siguiente frame, que para la onda es "ya".
-func _tras(s: float, que: Callable) -> void:
-	get_tree().create_timer(maxf(s, 0.0)).timeout.connect(que)
-
-
 # EL CUERPO DEL MUNDO de uno de mis personajes: yo si va en cabeza, su hueco del sequito si no.
 func cuerpo_de(pj: PersonajeData) -> Node2D:
 	if pj == null:
@@ -1904,50 +1041,9 @@ func cuerpo_de(pj: PersonajeData) -> Node2D:
 		return _sequito.cuerpo_de(pj)
 	return null
 
-
-# APOYO A LOS DE MI GRUPO desde el mapa (imbuir, curar o buff). Se aplica en la ficha y ya: nada vuela
-# ni abre pelea. Ver Game.estados_mapa.apoyo_desde_mapa, que es la que manda.
-func _apoyo_a_los_mios(spell: SpellData, quienes: Array) -> void:
-	var cura: float = Game.estados_mapa.cura_magica_de(spell, Game.lider())
-	var partes: PackedStringArray = []
-	for q in quienes:
-		var pj := q as PersonajeData
-		if pj == null:
-			continue
-		var hecho: String = Game.estados_mapa.apoyo_desde_mapa(spell, pj, Game.lider().nombre, cura)
-		if hecho != "":
-			partes.append("%s: %s" % ["tú" if pj == Game.lider() else pj.nombre, hecho])
-	if not partes.is_empty():
-		_toast("✨ %s.  %s" % [spell.nombre, "  ·  ".join(partes)])
-
-
-# EL DISPARO EN EL MAPA (arco y ballesta, 02/10). De centro a centro: el alcance del arma (que es HUECO, como en la
-# pelea) mas los dos medios cuerpos que _enemigos_a_tiro le vuelve a restar.
-func _rango_disparo() -> float:
-	var w: WeaponData = Game.lider().equipped_main as WeaponData
-	var alcance: float = w.alcance_real() if w != null else 0.0
-	return alcance + PoseJugador.CAJA_CUERPO.size.x * 0.5 + Cuerpos.MEDIO_BASE
-
 # Sale el disparo hacia 'objetivo' y, al llegar, abre la pelea. PROVISIONAL: vuela el proyectil de los
 # conjuros (sin hechizo, su forma de siempre) hasta que la flecha y el virote tengan su dibujo.
 const COLOR_DISPARO := Color(0.82, 0.72, 0.52)
-
-func _disparar_en_mapa(objetivo: Node) -> void:
-	var p: Node2D = PROYECTIL_HECHIZO.new()
-	p.setup(objetivo, COLOR_DISPARO, null)
-	p.global_position = global_position
-	var mundo: Node = get_parent()
-	if mundo == null:
-		return
-	mundo.add_child(p)
-	p.impacto.connect(_impacto_disparo)
-	Net.jugadores.anunciar_conjuro(objetivo, COLOR_DISPARO)   # que se vea volar en las otras pantallas
-
-func _impacto_disparo(objetivo: Node) -> void:
-	if not is_instance_valid(objetivo) or not objetivo.has_method("atacado_por_jugador"):
-		return
-	if not bool(objetivo.atacado_por_jugador(0.0)):
-		_avisar_no_puedo_entrar()
 
 
 # Algo de fuera se lleva el canto por delante (un bicho que me alcanza y abre la pelea). Lo llama
@@ -1989,18 +1085,6 @@ func caja_cuerpo() -> Rect2:
 	return PoseJugador.CAJA_CUERPO
 
 
-# Hueco entre el cuerpo del jugador y el de 'otro' (0 = tocandose, de lado o de esquina).
-#
-# Delega en Cuerpos, que es EL MISMO sitio del que sale el hueco cuando lo pregunta el bicho. Aqui
-# habia una copia de la formula y ya se habia separado de la otra (esta llevaba un 32 escrito a mano
-# donde aquella usaba su constante). Con la caja del jugador desplazada eso deja de ser un detalle:
-# la cuenta es un AABB contra AABB y dos versiones de ella se van a desincronizar seguro.
-func _hueco_hasta(otro: Node) -> float:
-	if not (otro is Node2D):
-		return INF
-	return Cuerpos.hueco(self, otro as Node2D)
-
-
 # INTERACTUAR (F). El orden NO es por distancia entre categorias, es por lo EFIMERO que es cada
 # cosa: primero lo que se te puede escapar, y al final lo que va a seguir ahi dentro de una hora.
 #   1) NPC interactuable (altar, tienda, puerta, escalera, hogar).
@@ -2031,18 +1115,18 @@ func hay_algo_que_tocar() -> bool:
 # preguntas (la F, el boton tactil y el boton flotante del HUD): si cada una buscara por su cuenta, el
 # boton podria decir "Talar" y la F abrir la tienda.
 func objetivo_interaccion() -> Node:
-	var n: Node = _mas_cercano_en_grupo("interactable", false)
+	var n: Node = interaccion._mas_cercano_en_grupo("interactable", false)
 	if n != null and n.has_method("interact_with_player"):
 		return n
-	n = _mas_cercano_en_grupo("corpse", true)
+	n = interaccion._mas_cercano_en_grupo("corpse", true)
 	if n != null:
 		return n
-	n = _mas_cercano_en_grupo("pickup", false)
+	n = interaccion._mas_cercano_en_grupo("pickup", false)
 	if n != null and n.has_method("recoger"):
 		return n
-	n = _mas_cercano_en_grupo("recolectable", false, "estanque")
+	n = interaccion._mas_cercano_en_grupo("recolectable", false, "estanque")
 	if n == null:
-		n = _mas_cercano_en_grupo("estanque", false)
+		n = interaccion._mas_cercano_en_grupo("estanque", false)
 	if n != null and n.has_method("interactuar"):
 		return n
 	return null
@@ -2085,7 +1169,7 @@ static func icono_interaccion(n: Node) -> String:
 
 
 func hay_enemigo_a_tiro() -> bool:
-	return not _enemigos_a_tiro().is_empty()
+	return not golpes_jug._enemigos_a_tiro().is_empty()
 
 
 # ¿Puedo recitar algo? Con baston o varita y hechizos equipados, siempre: lo de apoyo se lo pones a los tuyos y lo de
@@ -2109,35 +1193,7 @@ func hay_algo_que_atacar() -> bool:
 # ¿Se ha quedado sin fuelle el que marca el paso? Lo mira la barra tactil para apagar el boton de
 # correr: el codigo ya deja de correr solo, pero el boton se quedaria hundido diciendo que corres.
 func sin_fuelle() -> bool:
-	return _exhausted or _pj_agotado() != null
-
-
-# Hace lo que diga objetivo_interaccion (que es quien lleva el orden de prioridad).
-func _try_interact() -> void:
-	var n: Node = objetivo_interaccion()
-	if n == null:
-		return
-	# 1) NPCs interactuables (altar, tienda, puerta, etc).
-	if n.is_in_group("interactable"):
-		n.interact_with_player()
-	# 2) Cadaver para extraer.
-	elif n.is_in_group("corpse"):
-		Game.recolectar.start_extraction(n)
-	# 3) Item del suelo para recoger (lo que solto el monstruo, o algo que tiraste tu).
-	elif n.is_in_group("pickup"):
-		# MULTIJUGADOR: un drop replicado (con net_id) no se coge a pelo: se le PIDE al host,
-		# que arbitra la carrera (el primero se lo lleva; a los demas, silencio). El item
-		# llegara por Net.suelo._recoger_concedido -> Game.al_suelo.embolsar si me lo dan.
-		if Net.activo and n.has_meta("net_id"):
-			Net.suelo.solicitar_recoger(n.get_meta("net_id"))
-			return
-		var cuantos: int = int(n.cantidad)
-		Game.al_suelo.embolsar(n.recoger(), cuantos)
-	# 4) Veta, planta o, lo ultimo de todo, el estanque: abre su minijuego. El ESTANQUE va el ultimo
-	# (ver objetivo_interaccion): ocupa 5x4 celdas y mide la distancia desde su BORDE (radio_extra), asi
-	# que a igualdad de cercania le ganaria a cualquier veta de la sala.
-	else:
-		n.interactuar()
+	return _exhausted or aguante_jug._pj_agotado() != null
 
 
 # Recoloca al jugador (lo usa el generador del piso para plantarte en la sala de
@@ -2145,7 +1201,7 @@ func _try_interact() -> void:
 # teletransporte NO es huir y no debe contar como excelia.
 func recolocar(pos: Vector2) -> void:
 	global_position = pos
-	_reset_huida()
+	huida_ruido._reset_huida()
 	# EL SEQUITO VIENE CONTIGO. Esto no es un detalle: los companeros son cuerpos con colision, y
 	# el rastro que traian apunta al sitio del que acabas de salir. Sin rehacerlo aqui se quedaban
 	# plantados donde nace el jugador en la escena -que en la mazmorra es roca maciza-, sin poder
@@ -2167,56 +1223,6 @@ func bloquear_interaccion() -> void:
 	_interact_was = true
 	_attack_was = true
 	_golpe_diferido = false
-
-
-# Devuelve el nodo mas cercano del grupo dentro del rango de interaccion.
-# Si skip_extracted, ignora los cadaveres ya extraidos.
-# Si excluir != "", se salta los nodos que ademas esten en ESE grupo (lo usa la F para dejar el
-# estanque fuera del reparto de "recolectable" y probarlo aparte, al final).
-func _mas_cercano_en_grupo(grupo: String, skip_extracted: bool, excluir: String = "") -> Node:
-	var nearest: Node = null
-	var best: float = INF
-	for n in PisoVivo.nodos_de(self, grupo):
-		if not is_instance_valid(n):
-			continue
-		if excluir != "" and n.is_in_group(excluir):
-			continue
-		if skip_extracted and "extracted" in n and n.extracted:
-			continue
-		# MULTIJUGADOR: un cuerpo que ya esta trabajando tu compañero no es un objetivo valido. Sin
-		# esto, los dos juntos con dos cuerpos al lado apuntaban al MISMO (el mas cercano de cada uno)
-		# y el segundo se comia un "esta ocupado" creyendo que iba al otro cuerpo. Ahora se salta y la
-		# F cae en el siguiente, que es lo que el jugador creia estar haciendo.
-		if skip_extracted and n.has_meta("net_id") and Net.extraccion.cuerpo_ocupado_por_otro(n.get_meta("net_id")):
-			continue
-		# Los cuerpos GRANDES (elites) te empujan mas lejos de su centro con su propia
-		# colision, asi que descontamos lo que sobresalen: la distancia se mide contra el
-		# BORDE del bicho, no su centro. Tamaño normal -> radio_extra 0 (nada cambia).
-		var extra: float = float(n.radio_extra) if "radio_extra" in n else 0.0
-		var d: float = maxf(0.0, global_position.distance_to(n.global_position) - extra)
-		if d <= interact_range and d < best:
-			best = d
-			nearest = n
-	return nearest
-
-
-# Crea la CAPA donde viven las columnas de barras (arriba a la izquierda). Va en su propia
-# CanvasLayer para que no la mueva la camara. Las columnas las monta _rehacer_barras (una por
-# personaje) cuando el grupo ya esta listo.
-func _crear_capa_barras() -> void:
-	var layer := CanvasLayer.new()
-	layer.layer = 10
-	# SIEMPRE VIVA (05/11, el jefe: "en combate no sale el modal de los estados"): la pelea apaga al jugador
-	# (pausa en solitario, process_mode en el tactico) y en Godot 4 un Control apagado no recibe el raton, asi
-	# que los chips se pintaban pero su ficha no salia nunca. El cambio de lider ya mira que no haya pelea.
-	layer.process_mode = Node.PROCESS_MODE_ALWAYS
-	add_child(layer)
-	_barras_layer = layer
-	# LA FILA SE AJUSTA A LA VENTANA. Con cuatro companeros la fila mide ~850 px, asi que en una
-	# ventana pequeña se metia debajo de la botonera y se solapaba todo. En vez de recortar lo que
-	# se enseña, la fila entera se ENCOGE hasta caber: se ve mas pequeña, pero se ve TODA y no pisa
-	# nada. Hay que rehacerlo cada vez que cambia el tamaño de la ventana.
-	get_viewport().size_changed.connect(_ajustar_escala_fila)
 
 
 # Cuanto hay que encoger la fila del grupo para que quepa entre el borde izquierdo y la botonera.
@@ -2265,36 +1271,6 @@ func escala_fila() -> float:
 	return clampf(disponible / necesario, ESCALA_FILA_MIN, 1.0)
 
 
-# Aplica esa escala a la capa de barras y le pide al HUD que recoloque la mochila, que va detras de
-# la ultima columna y tiene que encogerse con ellas.
-func _ajustar_escala_fila() -> void:
-	if _barras_layer == null:
-		return
-	var f: float = escala_fila()
-	_barras_layer.scale = Vector2(f, f)
-	if _barras_otros != null:
-		_barras_otros.position.x = x_otros()   # (cambia al entrar y salir de la pelea tactica)
-	var hud: Node = get_tree().get_first_node_in_group("hud")
-	if hud != null and hud.has_method("recolocar"):
-		hud.recolocar()
-
-
-# Crea un Label centrado que cubre toda la barra, para pintar el numero DENTRO.
-# Con outline oscuro para leerse sobre cualquier color de relleno.
-func _crear_label_barra(bar: ProgressBar, tam: int = 11) -> Label:
-	var l := Label.new()
-	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", tam)
-	l.add_theme_color_override("font_color", Color.WHITE)
-	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	l.add_theme_constant_override("outline_size", 4)
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bar.add_child(l)
-	return l
-
-
 # EN LA PELEA TACTICA las barras de arriba leen del combatiente de cada uno (ver _refrescar_barras).
 # La pelea lo engancha al montarse y lo suelta (Callable vacio) al desmontarse, y las repinta ella
 # tras cada cambio: en solitario el arbol esta en pausa y este _process no corre.
@@ -2307,13 +1283,13 @@ func usar_barras_de_pelea(f: Callable, chips: Callable = Callable()) -> void:
 	_combatiente_de = f
 	_chips_de_pelea = chips if f.is_valid() else Callable()
 	_maximos.clear()
-	_refrescar_barras()
+	barras_fila._refrescar_barras()
 
 
 func refrescar_barras() -> void:
 	_maximos.clear()   # quien lo pide acaba de cambiar algo (el equipo, la formacion): los maximos, al dia ya
 	_freno[0] = -1000
-	_refrescar_barras()
+	barras_fila._refrescar_barras()
 
 
 # LOS MAXIMOS DE CADA BARRA (vida, aguante, mana), recordados MAXIMOS_FOTOGRAMAS (optimizacion 1E, 19/10/2026): salen
@@ -2324,21 +1300,7 @@ const MAXIMOS_FOTOGRAMAS := 6
 # Y EL FRENO DE LA ARMADURA AL ANDAR (Game.ficha.armor_speed_mult recorre las cinco piezas con sus metas, ~40 us): igual.
 var _freno: Array = [-1000, 1.0]   # [fotograma, multiplicador]
 
-func _freno_armadura() -> float:
-	var f: int = Engine.get_physics_frames()
-	if f - int(_freno[0]) >= MAXIMOS_FOTOGRAMAS:
-		_freno = [f, Game.ficha.armor_speed_mult()]
-	return float(_freno[1])
-
 var _maximos: Dictionary = {}   # PersonajeData -> [fotograma, vida, aguante, mana]
-
-func _maximos_de(pj: PersonajeData) -> Array:
-	var f: int = Engine.get_physics_frames()
-	var m: Array = _maximos.get(pj, [])
-	if m.is_empty() or f - int(m[0]) >= MAXIMOS_FOTOGRAMAS:
-		m = [f, Game.player_max_hp(pj), _calc_max_aguante(pj), Game.player_max_mp(pj)]
-		_maximos[pj] = m
-	return m
 
 
 # De quien es la columna de arriba bajo ese punto de la PANTALLA (null = de nadie). Por la transformada
@@ -2351,104 +1313,3 @@ func pj_en_pantalla(pos: Vector2) -> PersonajeData:
 		if (raiz.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, raiz.size)).has_point(pos):
 			return fila["pj"]
 	return null
-
-
-# Refresca TODAS las columnas (vida, aguante y mana de cada miembro del grupo). Se llama cada
-# frame. Sirve tanto explorando como con el inventario abierto (la vida sube con la cura de
-# pociones, el aguante se recupera con el tiempo...).
-func _refrescar_barras() -> void:
-	# El aguante y el cansancio del LIDER viven en las variables vivas (current_stamina/_exhausted)
-	# porque los usa el movimiento; aqui se vuelcan a SU ficha para que (a) su columna se pinte con
-	# el mismo codigo que las demas y (b) el valor persista al cambiar de piso o de escena.
-	if _pj_actual != null:
-		_pj_actual.stamina = current_stamina
-		_pj_actual.set_meta("sin_fuelle", _exhausted)
-	var para_red: Array = []   # lo que ve esta barra, para el otro jugador (Net.jugadores.mis_barras)
-	var lider_red: PersonajeData = Game.lider()
-	for fila in _barras:
-		var pj: PersonajeData = fila["pj"]
-		# EN PELEA, LO VIVO ESTA EN SU COMBATIENTE: la ficha solo se pone al dia al cerrar la pelea
-		# (Game.estados_mapa.volcar_desgaste_en_ficha / _on_combat_finished). En el combate tactico estas son LAS
-		# barras de tu grupo (no hay tarjetas de aliados abajo), y leyendo la ficha se quedaban
-		# congeladas toda la pelea (lo vio el usuario el 24/09). La del medio es entonces la ENERGIA
-		# de combate, que nace del aguante y es la que gastan las habilidades. Quien es su combatiente
-		# lo dice la pelea (combat_tactico.combatiente_de_mi_pj): en el espejo no pasa por Game.
-		var c: Combatant = _combatiente_de.call(pj) if _combatiente_de.is_valid() else null
-		var maximos: Array = _maximos_de(pj) if c == null else []
-		# El maximo UNA vez (optimizacion 1B, 16/10): player_hp(pj) lo volvia a calcular entero cuando la vida esta llena
-		# (current_hp = -1), y es lo mas caro de las barras (stats con estados + runas). Mismo resultado que player_hp.
-		var maxhp_c: float = c.max_hp if c != null else float(maximos[1])
-		var hp_c: float = c.vida_vista() if c != null else (pj.current_hp if pj.current_hp >= 0.0 else maxhp_c)
-		(fila["hp"] as ProgressBar).max_value = maxf(1.0, maxhp_c)
-		(fila["hp"] as ProgressBar).value = hp_c
-		# EL ESCUDO DE AGUA (set Marea, 09/10): su tramo azul encima de la vida, solo en la pelea.
-		var escudo_c: float = c.agua_vista() if c != null else 0.0
-		# Y LA CAPA DE AMBAR (set Ambar, 03/11): su tramo dorado, como la costra del Tocon.
-		var costra_c: float = c.costra_vista() if c != null else 0.0
-		(fila["hp_lbl"] as Label).text = Preferencias.barra("%.1f/%.1f", hp_c, maxhp_c) \
-			+ TramoEscudo.poner(fila["hp"] as ProgressBar, hp_c, maxhp_c, escudo_c, c != null and c.escudo_es_jaula()) \
-			+ TramoEscudo.poner_costra(fila["hp"] as ProgressBar, hp_c, maxhp_c, costra_c)
-		var en_bar: ProgressBar = fila["en"]
-		var maxen_c: float = c.max_energy if c != null else float(maximos[2])
-		var en_c: float = c.current_energy if c != null else (maxen_c if pj.stamina < 0.0 else clampf(pj.stamina, 0.0, maxen_c))   # = _aguante_de
-		en_bar.max_value = maxf(1.0, maxen_c)
-		en_bar.value = en_c
-		# Rojiza cuando ese se ha quedado sin fuelle (el lider por _exhausted, via el meta de arriba).
-		en_bar.self_modulate = HudEstilo.SIN_FUELLE if c == null and bool(pj.get_meta("sin_fuelle", false)) \
-			else HudEstilo.ENERGIA
-		(fila["en_lbl"] as Label).text = Preferencias.barra("%.0f/%.0f", en_c, maxen_c)
-		var mp_bar: ProgressBar = fila["mp"]
-		var maxmp_c: float = c.max_mp if c != null else float(maximos[3])
-		var mp_c: float = c.current_mp if c != null else (pj.current_mp if pj.current_mp >= 0.0 else maxmp_c)   # = player_mp
-		mp_bar.max_value = maxf(1.0, maxmp_c)
-		mp_bar.value = mp_c
-		(fila["mp_lbl"] as Label).text = Preferencias.barra("%.2f/%.2f", mp_c, maxmp_c)
-		para_red.append([String(pj.uid), pj.nombre, pj.color, snappedf(hp_c, 0.1), snappedf(maxhp_c, 0.1),
-			snappedf(en_c, 1.0), snappedf(maxen_c, 1.0), snappedf(mp_c, 0.01), snappedf(maxmp_c, 0.01), pj == lider_red])
-		# Los estados que lleva encima fuera del combate (y las cargas de Foco), como chips.
-		#
-		# Esto corre en CADA FRAME y los chips son nodos, asi que se comparan primero por su FIRMA
-		# (el texto ya montado, que lleva dentro lo que le queda a cada estado): solo se reconstruyen
-		# cuando de verdad cambia algo, o serian sesenta reconstrucciones por segundo para pintar lo
-		# mismo. Los estados solo cambian cada SEG_POR_TURNO_FUERA, asi que casi siempre no hay nada
-		# que hacer aqui.
-		# El cuadro de equipo (armadura / armas y su desgaste). Se refresca con el mismo criterio que
-		# los chips: el se guarda su propia firma y solo se repinta si algo ha cambiado de verdad.
-		var eq = fila.get("equipo")
-		if eq != null and is_instance_valid(eq):
-			eq.refrescar_si_toca()
-		var caja: HBoxContainer = fila["estados"]
-		if c != null and _chips_de_pelea.is_valid():
-			_pintar_chips_pelea(fila, caja, _chips_de_pelea.call(pj))
-			continue
-		var firma: String = Game.estados_mapa.etiqueta_estados(pj)
-		if firma != String(fila["estados_firma"]):
-			fila["estados_firma"] = firma
-			for viejo in caja.get_children():
-				viejo.queue_free()
-			for chip in Game.estados_mapa.chips_estados(pj):
-				caja.add_child(StatusChip.de_par(chip))
-	Net.jugadores.mis_barras(para_red)
-	if _barras_otros != null:
-		_barras_otros.refrescar()
-
-
-# Los chips de la PELEA bajo la barra de uno de los tuyos. Mismo formato que los pinta la pantalla de combate
-# (combat_efectos._refrescar_chips): los de estado traen [texto, tooltip, icono, color, ultimo turno]; los de mecanica
-# (cargando, recitando...) solo [texto, tooltip] y van en gris. Misma firma que los de fuera: solo se rehacen si cambian.
-func _pintar_chips_pelea(fila: Dictionary, caja: HBoxContainer, pares: Array) -> void:
-	var firma: String = "pelea|" + str(pares)
-	if firma == String(fila["estados_firma"]):
-		return
-	fila["estados_firma"] = firma
-	for viejo in caja.get_children():
-		viejo.queue_free()
-	for par in pares:
-		caja.add_child(StatusChip.de_par(par))
-
-
-# Bebe la PRIMERA poción del inventario (tecla Q, fuera de combate). Arranca la
-# cura-por-tiempo de Game (no hace nada si no tienes pociones o ya estas a tope).
-func _beber_pocion() -> void:
-	# Q = recuperación óptima (auto). Para ELEGIR una poción concreta, abre el inventario (I).
-	Game.consumo.beber_optima()

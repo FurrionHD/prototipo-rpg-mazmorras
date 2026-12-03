@@ -213,7 +213,7 @@ func _puertas() -> void:
 		"este": Vector2(medio + 13.0, 0), "oeste": Vector2(-medio - 13.0, 0)}
 	for lado in lados:
 		_jugador.global_position = cen + lados[lado]
-		var cual: Node = _jugador._mas_cercano_en_grupo("interactable", false)
+		var cual: Node = _jugador.interaccion._mas_cercano_en_grupo("interactable", false)
 		_ok("la escalera se usa desde el %s" % lado, cual != null and cual.is_in_group("salida_pueblo"))
 	_jugador.global_position = PuebloPlano.aparicion_px()
 	_ok("se llega al altar", alcanzables.has(PuebloPlano.ALTAR + Vector2i(0, 1)))

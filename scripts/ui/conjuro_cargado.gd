@@ -128,8 +128,8 @@ func elegir_sitio(punto: Vector2) -> bool:
 		Game.conjuros.sitio_de_conjuro(null)
 		_toast("No puedes entrar en esa pelea ahora mismo.")
 		return false
-	if _jugador.has_method("_arrancar_golpe"):
-		_jugador._arrancar_golpe()   # el gesto de lanzarlo
+	if (_jugador.get("golpes_jug") != null):
+		_jugador.golpes_jug._arrancar_golpe()   # el gesto de lanzarlo
 	guardar_area()
 	_esperando_t = ESPERA_PELEA
 	return true
@@ -156,7 +156,7 @@ static func enemigo_en(f: RefCounted, jugador: Node2D) -> Node2D:
 		var r: Rect2 = Cuerpos.caja_de(e)
 		if not f.toca(r):
 			continue
-		if jugador.has_method("_vision_libre") and not jugador._vision_libre((e as Node2D).global_position):
+		if (jugador.get("huida_ruido") != null) and not jugador.huida_ruido._vision_libre((e as Node2D).global_position):
 			continue
 		var d: float = r.get_center().distance_squared_to(f.centro)
 		if d < mejor_d:

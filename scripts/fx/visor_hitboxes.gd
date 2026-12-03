@@ -144,7 +144,7 @@ func _buscar_estaticos(n: Node) -> void:
 # ============================================================
 # Se leen del arbol y no de una constante a proposito: lo que hay que poder ver es lo que el motor
 # esta usando, no lo que el codigo cree que puso. Un CollisionShape2D desplazado o girado (el
-# enemigo gira el suyo cuando es mas largo que ancho, ver Enemy._aplicar_colision) sale en su sitio
+# enemigo gira el suyo cuando es mas largo que ancho, ver Enemy.mutacion_bicho._aplicar_colision) sale en su sitio
 # porque se dibuja con SU transform, no con el del cuerpo.
 func _cajas_de(raiz: Node, centro: Vector2, color: Color, grosor: float) -> void:
 	for hijo in raiz.get_children():

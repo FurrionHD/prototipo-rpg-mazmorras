@@ -9,7 +9,7 @@
 #  ni que una veta te empuje contra la pared. Estorbar no es interesante; decidir si te
 #  paras a picar con bichos deambulando, si.
 #
-#  Grupo propio "recolectable" (y no "interactable"): en player._try_interact los
+#  Grupo propio "recolectable" (y no "interactable"): en player.interaccion._try_interact los
 #  interactuables van ANTES que los cadaveres, asi que una veta en el grupo equivocado
 #  volveria inextraible al bicho que muriese encima de ella.
 #
@@ -99,7 +99,7 @@ func texto_interaccion() -> String:
 	return ("%s %s" % [verbo, nombre]).strip_edges()
 
 
-# Lo llama el jugador al pulsar F (ver player._try_interact).
+# Lo llama el jugador al pulsar F (ver player.interaccion._try_interact).
 func interactuar() -> void:
 	if agotado or material_data == null:
 		return

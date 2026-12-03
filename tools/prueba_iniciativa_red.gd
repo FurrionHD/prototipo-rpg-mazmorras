@@ -88,21 +88,21 @@ func _correr() -> void:
 
 	print("1) parado y sin golpear")
 	av.fijar_mirada_red(Vector2.RIGHT)
-	_ver(not bicho._es_contra(av), "no es un contra: el golpe del bicho seria emboscada")
+	_ver(not bicho.persecucion._es_contra(av), "no es un contra: el golpe del bicho seria emboscada")
 
 	print("2) soltando un espadazo HACIA el bicho")
 	av._golpe_t = 0.5
-	_ver(bicho._es_contra(av), "es un contra: la pelea la empieza el jugador")
+	_ver(bicho.persecucion._es_contra(av), "es un contra: la pelea la empieza el jugador")
 
 	print("3) soltando el espadazo hacia el otro lado")
 	av.fijar_mirada_red(Vector2.LEFT)
-	_ver(not bicho._es_contra(av), "de espaldas: no")
+	_ver(not bicho.persecucion._es_contra(av), "de espaldas: no")
 
 	print("4) golpeando hacia el, pero lejos")
 	av.fijar_mirada_red(Vector2.RIGHT)
 	av.global_position += Vector2(-120, 0)
 	av.ir_a(av.global_position)
-	_ver(not bicho._es_contra(av), "a 140 px: no")
+	_ver(not bicho.persecucion._es_contra(av), "a 140 px: no")
 
 	print("5) su muñeco mira a donde pega")
 	av.global_position += Vector2(120, 0)

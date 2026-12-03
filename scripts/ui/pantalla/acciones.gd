@@ -534,7 +534,7 @@ func _accion_huir() -> void:
 	_pantalla.turno_jugador._fin_de_eleccion()
 	var dueno: int = int(_pantalla.salidas._dueno_aliado.get(_pantalla._player, 0))
 	# Excelia: escaparse entrena Agilidad, igual que abrir hueco corriendo por el mapa
-	# (player._tick_huida). Antes esta accion no pagaba NADA a nadie, y era el agujero que se notaba
+	# (player.huida_ruido._tick_huida). Antes esta accion no pagaba NADA a nadie, y era el agujero que se notaba
 	# en el playtest: el que va de acompañante no veia subir su Agilidad por mucho que huyerais.
 	#
 	# Se paga por INTENTARLO, salga o no: el dado decide si escapas, no lo que aprendes de intentarlo,

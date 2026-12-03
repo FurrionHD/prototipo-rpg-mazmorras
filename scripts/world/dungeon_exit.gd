@@ -41,7 +41,7 @@ func interact_with_player() -> void:
 	Net.pisos.viajar_al_pueblo()
 
 
-# La F desde cualquier lado de la caracol (ver player._mas_cercano_en_grupo), como la de la plaza.
+# La F desde cualquier lado de la caracol (ver player.interaccion._mas_cercano_en_grupo), como la de la plaza.
 var radio_extra: float = EscaleraSprites.C_PRETIL_R
 
 

@@ -116,7 +116,7 @@ func _actualizar() -> void:
 # ============================================================
 #  COMPRAR (F delante del mostrador)
 # ============================================================
-# Todo el frente del puesto cuenta como cerca (el nodo esta en su centro): ver player._mas_cercano_en_grupo.
+# Todo el frente del puesto cuenta como cerca (el nodo esta en su centro): ver player.interaccion._mas_cercano_en_grupo.
 var radio_extra: float = 40.0
 
 func texto_interaccion() -> String:

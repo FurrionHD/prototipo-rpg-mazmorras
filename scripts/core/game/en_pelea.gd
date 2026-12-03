@@ -745,7 +745,7 @@ func _abrir_pelea(enemy_nodes: Array, enemy_initiated: bool, pjs: Array, pe: Pel
 	if Net.activo and not Net.soy_sala:
 		Game.arena_mapa.anunciar_mi_zona(pe.id, pe)
 	pe.montaje_ms = 0   # ya hay pantalla: el destrabe puede volver a vigilar
-	# La magia de apoyo con la que has entrado (ver player._soltar_apoyo).
+	# La magia de apoyo con la que has entrado (ver player.casteo_jug._soltar_apoyo).
 	var quien: PersonajeData = pe.aliados_pjs[0] if not pe.aliados_pjs.is_empty() else Game.lider()
 	Game.conjuros._soltar_hechizo_de_entrada(combat, quien, pe)
 	# Y el canto que te interrumpieron al abrirse esta misma pelea: se sigue por su frase.

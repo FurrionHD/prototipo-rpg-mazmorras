@@ -164,7 +164,7 @@ func _correr() -> void:
 		var pies: Vector2 = e.global_position + (e.centro_golpe() if e.has_method("centro_golpe") else Vector2.ZERO)
 		var refr: Rect2 = Tactico._TFormasGolpe.ancho_de_dibujo(e) if ed.golpe_ancho_dibujo else caja
 		var mu: MutacionData = ed.mutacion_de(e.mutacion) if bool(e.mutante) else null
-		var alcance: float = ed.alcance_real(e._mut_escala())
+		var alcance: float = ed.alcance_real(e.mutacion_bicho._mut_escala())
 		muneco.global_position = Vector2(caja.position.x - 30.0, caja.end.y - PoseJugador.CAJA_CUERPO.end.y)
 		cam.global_position = e.global_position + Vector2(60, 0)
 		capa.e = e

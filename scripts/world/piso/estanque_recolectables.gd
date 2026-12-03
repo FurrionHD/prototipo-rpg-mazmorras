@@ -105,7 +105,7 @@ func _crear_estanque() -> void:
 
 
 # ¿Esta celda es agua (o su orilla inmediata)? La consulta el MERODEO de los bichos
-# (Enemy._pick_wander_target) para no elegir un destino dentro del charco.
+# (Enemy.manada._pick_wander_target) para no elegir un destino dentro del charco.
 #
 # El agua ya tiene colision, asi que fisicamente no entran; el problema era que SI la elegian como
 # destino, se quedaban empujando contra el borde hasta que saltaba el anti-atasco y los teletransportaba

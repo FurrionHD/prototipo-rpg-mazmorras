@@ -298,7 +298,7 @@ func _montar_con_mundo(pelea: Node, escenario: String) -> bool:
 	var pcs: Array = []
 	for pj in pjs:
 		var c: Combatant = Game.ficha.crear_player_combatant(pj)
-		# La energia la pone start_combat con el aguante del mapa (player._calc_max_aguante), que aqui no
+		# La energia la pone start_combat con el aguante del mapa (player.aguante_jug._calc_max_aguante), que aqui no
 		# hay: se calcula con la misma formula y se entra descansado.
 		c.max_energy = maxf(1.0, Game.excelia.max_aguante_de(pj))
 		c.current_energy = c.max_energy

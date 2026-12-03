@@ -112,7 +112,7 @@ func abrir_salidas() -> void:
 
 	# Salida al PUEBLO junto a la bajada: el premio del boss es no tener que desandar el
 	# camino. Van separadas 3 celdas porque el jugador solo puede interactuar con el
-	# interactable MAS CERCANO (player._try_interact): pegadas, una taparia a la otra.
+	# interactable MAS CERCANO (player.interaccion._try_interact): pegadas, una taparia a la otra.
 	if not Game.reloj_jefes.BOSSES.has(_piso._numero()):
 		return
 	var puerta = _exit_script.new()
