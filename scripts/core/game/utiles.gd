@@ -50,7 +50,7 @@ func es_herramienta_forjada(t: ToolData) -> bool:
 	return Game.desgaste.tiene_meta(t)
 
 # Lo que aporta la herramienta al minijuego: {"afinidad", "golpes_menos"}. Fuente UNICA, la usan
-# los tres start_* y tambien la ficha del inventario (MenuScaffold.filas_herramienta), asi que lo
+# los tres start_* y tambien la ficha del inventario (MenuScaffold._TFilasArmas.filas_herramienta), asi que lo
 # que lees es exactamente lo que juegas. Una basica (o null) no aporta nada: es la linea base.
 func tool_mods(t: ToolData) -> Dictionary:
 	if not es_herramienta_forjada(t):

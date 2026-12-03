@@ -87,7 +87,7 @@ func al_cerrar() -> void:
 # ============================================================
 
 func build() -> void:
-	MenuScaffold.subpestanas(t.barra_sub, SUBS, SUBS_ICONOS, _sub, _on_sub)
+	MenuScaffold._TPiezasMenu.subpestanas(t.barra_sub, SUBS, SUBS_ICONOS, _sub, _on_sub)
 	t.titulo_seccion(SUBS[_sub])
 	_pintar_filtros()
 	if _pide_taller():
@@ -146,8 +146,8 @@ func _pintar_filtros() -> void:
 		return
 	var s: int = clampi(_sub2_de(_sub), 0, tabla.size() - 1)
 	_sub2[_sub] = s
-	MenuScaffold.subpestanas(t.barra_sub2, MenuScaffold.campos(tabla, "nombre"),
-		MenuScaffold.campos(tabla, "icono"), s, _on_sub2)
+	MenuScaffold._TPiezasMenu.subpestanas(t.barra_sub2, MenuScaffold._TPiezasMenu.campos(tabla, "nombre"),
+		MenuScaffold._TPiezasMenu.campos(tabla, "icono"), s, _on_sub2)
 	# El nombre del filtro manda arriba, igual que en el hogar: "Farolillo" dice mas que "Equipo". En
 	# los "Todas/Todo" se queda el de la seccion, que ahi el filtro no aporta nada.
 	if _sub != SUB_ARMAS and _sub != SUB_ARMADURAS:
@@ -279,14 +279,14 @@ func _recoger() -> Array:
 			var f: Array = MenuScaffold.FILTROS_ARMAS
 			var arm: Array = []
 			for w in Game.owned_weapons:
-				if MenuScaffold.pasa_filtro_arma(w, f[clampi(_sub2_de(SUB_ARMAS), 0, f.size() - 1)]):
+				if MenuScaffold._TFilasArmas.pasa_filtro_arma(w, f[clampi(_sub2_de(SUB_ARMAS), 0, f.size() - 1)]):
 					arm.append(w)
 			out.append_array(_montones_equipo(arm, Game.owned_weapons))
 		SUB_ARMADURAS:
 			var fa: Array = MenuScaffold.FILTROS_ARMADURA
 			var piezas: Array = []
 			for p in Game.owned_armor:
-				if MenuScaffold.pasa_filtro_armadura(p, fa[clampi(_sub2_de(SUB_ARMADURAS), 0, fa.size() - 1)]):
+				if MenuScaffold._TFilasArmas.pasa_filtro_armadura(p, fa[clampi(_sub2_de(SUB_ARMADURAS), 0, fa.size() - 1)]):
 					piezas.append(p)
 			out.append_array(_montones_equipo(piezas, Game.owned_armor))
 		SUB_HOGAR:
@@ -520,7 +520,7 @@ func pie_extra(barra: HBoxContainer) -> void:
 	var total: int = 0
 	for c in Game.cristales.montones():
 		total += Game.tienda.precio_venta_item(c) * int(c.n)
-	MenuScaffold.pastilla(barra, "Vender los %d cristales por %d monedas" % [Game.cristales.total(), total], func():
+	MenuScaffold._TPastillasModal.pastilla(barra, "Vender los %d cristales por %d monedas" % [Game.cristales.total(), total], func():
 		var n: int = Game.cristales.total()
 		var cobrado: int = Game.tienda.vender_todos_cristales()
 		t.decir("Vendes %d cristales por %d monedas." % [n, cobrado])
@@ -596,8 +596,8 @@ func confirmar_cesta() -> void:
 	t.row(cuerpo, "Total", "%d monedas" % cesta.total(precio_unidad), t.AMBAR)
 	if equipos > Game.tienda.RECOMPRA_MAX:
 		t.note(cuerpo, "Vendes %d piezas de equipo: el tendero solo guarda las últimas %d para recomprar." % [equipos, Game.tienda.RECOMPRA_MAX])
-	MenuScaffold.pastilla(m["acciones"], "Cancelar", t.cerrar_modal, false)
-	MenuScaffold.pastilla(m["acciones"], "Vender", func():
+	MenuScaffold._TPastillasModal.pastilla(m["acciones"], "Cancelar", t.cerrar_modal, false)
+	MenuScaffold._TPastillasModal.pastilla(m["acciones"], "Vender", func():
 		t.cerrar_modal()
 		_cobrar_cesta())
 

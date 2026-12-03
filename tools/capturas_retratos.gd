@@ -30,7 +30,7 @@ func _ready() -> void:
 
 	# 1) VIVOS (la primera vez no hay nada horneado: salen vivos y piden hornearse)
 	var t0: int = Time.get_ticks_usec()
-	MenuScaffold.retratos(_fila, gente, 0, Game.party.size(), func(_i): pass)
+	MenuScaffold._TRetratosMenu.retratos(_fila, gente, 0, Game.party.size(), func(_i): pass)
 	print("[RETRATOS] montar la fila VIVA: %.1f ms" % ((Time.get_ticks_usec() - t0) / 1000.0))
 	var vivos: Array = _munecos()
 	var vivas: Array = []
@@ -62,7 +62,7 @@ func _ready() -> void:
 		n_h += 1
 	# 3) HORNEADOS
 	var t1: int = Time.get_ticks_usec()
-	MenuScaffold.retratos(_fila, gente, 0, Game.party.size(), func(_i): pass)
+	MenuScaffold._TRetratosMenu.retratos(_fila, gente, 0, Game.party.size(), func(_i): pass)
 	print("[RETRATOS] montar la fila HORNEADA: %.1f ms" % ((Time.get_ticks_usec() - t1) / 1000.0))
 	await get_tree().process_frame
 	var horneados: Array = []

@@ -253,7 +253,7 @@ func _ficha_cebo(vb: VBoxContainer) -> void:
 	var c: ConsumableData = stacks[sel]
 	var precio: int = Game.tienda.precio_compra(c)
 	MenuScaffold.titulo_item(vb, c.nombre, AMBAR)
-	MenuScaffold.banner_item(vb, c, "", "Se pone en el estanque, con [F] sobre el agua")
+	MenuScaffold._TPastillasModal.banner_item(vb, c, "", "Se pone en el estanque, con [F] sobre el agua")
 	vb.add_child(HSeparator.new())
 	# Igual que en el libro: el numero sale del CAMPO (resumen()), no de la descripcion.
 	row(vb, "Atracción", c.resumen(0.0, 0.0), VERDE)
@@ -280,14 +280,14 @@ func _ficha_cebo(vb: VBoxContainer) -> void:
 	total.add_theme_color_override("font_color", AMBAR)
 	var refrescar := func(n: int) -> void:
 		total.text = "  %d monedas" % (n * precio)
-	MenuScaffold.stepper(fila, _cuantas, 1, maximo,
+	MenuScaffold._TRejillas.stepper(fila, _cuantas, 1, maximo,
 		func(n: int) -> void:
 			_cuantas = n
 			refrescar.call(n))
 	fila.add_child(total)
 	refrescar.call(_cuantas)
 	pie.add_child(fila)
-	MenuScaffold.pastilla(pie, "Comprar" if Game.tienda.puede_pagar(precio) else "No te llega",
+	MenuScaffold._TPastillasModal.pastilla(pie, "Comprar" if Game.tienda.puede_pagar(precio) else "No te llega",
 		func() -> void: _comprar(c), true, Game.tienda.puede_pagar(precio))
 
 

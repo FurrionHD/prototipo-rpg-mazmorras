@@ -30,7 +30,7 @@ enum Tono {
 	TELA_L,     # el brillo de arriba
 }
 
-const R := PoseJugador.CABEZA_R
+const R := PoseJugador._TMontajeEsqueleto.CABEZA_R
 
 # DONDE SE APOYA EL GORRO. Va por encima de la coronilla y un poco hacia atras, igual que el casquete
 # del pelo (ver PeloSprites.ARRIBA/ATRAS) y por el mismo motivo: en esta camara "hacia atras" sube en
@@ -78,7 +78,7 @@ static func colores() -> Array:
 # ============================================================
 static func pintar(esq: Dictionary, piezas: Array, modelo: String) -> void:
 	var p: Dictionary = esq["puntos"]
-	var cab: Vector3 = p[PoseJugador.P_CABEZA]
+	var cab: Vector3 = p[PoseJugador._TMontajeEsqueleto.P_CABEZA]
 
 	match modelo:
 		"mago":
@@ -119,7 +119,7 @@ static func pintar(esq: Dictionary, piezas: Array, modelo: String) -> void:
 # Aplastarla en Y no se nota como "ala estrecha": desde arriba sigue viendose el disco entero, porque
 # lo que la camara acorta es precisamente ese eje.
 static func _ala(piezas: Array, esq: Dictionary, cab: Vector3, ancho: float, alto: float) -> void:
-	PoseJugador.poner(piezas, esq,
+	PoseJugador._TProyeccion.poner(piezas, esq,
 		cab + Vector3(0.0, -ATRAS * 0.5, POSA * 1.15),
 		Vector3(R * ancho, R * ancho * 0.48, R * alto), Tono.TELA)
 
@@ -131,14 +131,14 @@ static func _ala(piezas: Array, esq: Dictionary, cab: Vector3, ancho: float, alt
 # la copa se apoya mas arriba y tiene menos margen que ganar.
 static func _copa(piezas: Array, esq: Dictionary, cab: Vector3, alto: float, ancho: float) -> void:
 	var g: float = GROSOR
-	PoseJugador.poner(piezas, esq,
+	PoseJugador._TProyeccion.poner(piezas, esq,
 		cab + Vector3(0.0, -ATRAS, POSA + R * alto * 0.35),
 		Vector3(R * ancho + g * 0.5, R * ancho * 0.66 + g * 0.3, R * alto + g * 0.4), Tono.TELA)
 
 
 # LA VUELTA del gorro de lana: la franja de abajo, mas gorda. Es lo que lo hace gorro y no calva.
 static func _vuelta(piezas: Array, esq: Dictionary, cab: Vector3) -> void:
-	PoseJugador.poner(piezas, esq,
+	PoseJugador._TProyeccion.poner(piezas, esq,
 		cab + Vector3(0.0, -ATRAS * 0.6, POSA * 0.55),
 		Vector3(R * 1.12, R * 1.02, R * 0.22), Tono.TELA_L)
 
@@ -154,8 +154,8 @@ static func _cono(piezas: Array, esq: Dictionary, cab: Vector3, alto: float, cae
 	var punta: Vector3 = base + Vector3(0.0, -R * cae * 1.35, R * alto)
 	# La base va del tono de fondo para que el ala, que se pinta antes y por delante, no se pierda
 	# contra ella.
-	PoseJugador.cadena(piezas, esq, base, medio, R * 0.62, R * 0.34, Tono.TELA)
-	PoseJugador.cadena(piezas, esq, medio, punta, R * 0.34, R * 0.08, Tono.TELA_S)
+	PoseJugador._TProyeccion.cadena(piezas, esq, base, medio, R * 0.62, R * 0.34, Tono.TELA)
+	PoseJugador._TProyeccion.cadena(piezas, esq, medio, punta, R * 0.34, R * 0.08, Tono.TELA_S)
 
 
 # LA CAPUCHA
@@ -228,7 +228,7 @@ static func _capucha(piezas: Array, esq: Dictionary, cab: Vector3, caida: float)
 	# de ser una fusion y es un bulto (asi salio el moño).
 	var dentro: Vector3 = cab + Vector3(0.0, -R * 0.30, R * 0.10)
 	var nuca: Vector3 = cab + Vector3(0.0, -R * (0.30 + 0.34 * largo), -R * 0.34 * largo)
-	PoseJugador.cadena(piezas, esq, dentro, nuca,
+	PoseJugador._TProyeccion.cadena(piezas, esq, dentro, nuca,
 		R * 0.55, R * (0.26 + 0.16 * largo), Tono.TELA_S)
 
 	# 2. LA TELA QUE BAJA POR LOS LADOS DE LA CARA, y va antes que la cazoleta para que esta le tape
@@ -243,15 +243,15 @@ static func _capucha(piezas: Array, esq: Dictionary, cab: Vector3, caida: float)
 	# pomulo sin estorbar. Mis faldones iban gordos en X y por eso salian como orejas.
 	var p: float = CAP_MEJILLA
 	for lado in [-1.0, 1.0]:
-		PoseJugador.poner(piezas, esq, cab + Vector3(lado * R * 0.84, -0.8, -R * 0.14 * p),
+		PoseJugador._TProyeccion.poner(piezas, esq, cab + Vector3(lado * R * 0.84, -0.8, -R * 0.14 * p),
 			Vector3(R * 0.26, R * 0.56, R * (0.30 + 0.42 * p)), Tono.TELA_S)
 
 	# 3. LA CAZOLETA con su volumen, igual que la chapa del casco: la masa en sombra, la misma masa en
 	# tono base un poco mas arriba (lo que asoma por debajo es el filo de la abertura) y un parche de
 	# luz pequeño y alto. En el casco eso lee "acero curvo"; con los grises mas claros del gorro y el
 	# canto fino, lee "tela".
-	PoseJugador.poner(piezas, esq, centro, r, Tono.TELA_S)
-	PoseJugador.poner(piezas, esq, centro + Vector3(0.0, 0.0, CAP_CANTO), r, Tono.TELA,
+	PoseJugador._TProyeccion.poner(piezas, esq, centro, r, Tono.TELA_S)
+	PoseJugador._TProyeccion.poner(piezas, esq, centro + Vector3(0.0, 0.0, CAP_CANTO), r, Tono.TELA,
 		{"solo_sobre": [Tono.TELA_S]})
-	PoseJugador.poner(piezas, esq, centro + Vector3(0.0, -r.y * 0.10, r.z * 0.46),
+	PoseJugador._TProyeccion.poner(piezas, esq, centro + Vector3(0.0, -r.y * 0.10, r.z * 0.46),
 		Vector3(r.x * 0.58, r.y * 0.52, r.z * 0.28), Tono.TELA_L, {"solo_sobre": [Tono.TELA]})

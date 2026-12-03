@@ -5,7 +5,7 @@
 # ¿SE VEN LAS SUB-STATS DE LAS RUNAS EN EL MENU DE PERSONAJE? (09/10, su pregunta). Le pone al lider una runa con UNA
 # sub-stat cada vez (en la espada o en el peto, segun su lista) y mide las filas de "Atributos" del menu con las mismas
 # cuentas que character_menu.gd (todas salen de Game.ficha.crear_player_combatant). Dice cuales cambian y cuales no.
-# (09/10, tras el arreglo) Las que no tienen fila propia salen como LINEAS DE MAS (MenuScaffold.filas_runas); la Vida %
+# (09/10, tras el arreglo) Las que no tienen fila propia salen como LINEAS DE MAS (MenuScaffold._TRunasSets.filas_runas); la Vida %
 # tambien fuera de la pelea (Game.player_max_hp: la barra del mapa). Al final, FIN: TODO BIEN si todas se ven.
 extends Node
 
@@ -20,7 +20,7 @@ func _filas(pj: PersonajeData) -> Dictionary:
 	return {
 		"Vida máxima": c.max_hp,
 		"Ataque": (c.base_ataque() + c.ataque_arma) * c.factor_ataque_crudo() * c.status_atk_mult(),
-		"Ataque mágico": MenuScaffold.dano_magico(pj),
+		"Ataque mágico": MenuScaffold._TFilasDefensa.dano_magico(pj),
 		"Defensa": c.def_value(),
 		"Defensa mágica": c.mdef_value(),
 		"Velocidad": c.spd(),
@@ -58,7 +58,7 @@ func _ready() -> void:
 			if absf(float(f[fila]) - float(base[fila])) > 0.0001:
 				cambian.append("%s %.2f -> %.2f" % [fila, float(base[fila]), float(f[fila])])
 		var vb := VBoxContainer.new()
-		var extra: int = MenuScaffold.filas_runas(vb, pj)
+		var extra: int = MenuScaffold._TRunasSets.filas_runas(vb, pj)
 		var txt: String = ""
 		for row in vb.get_children():
 			for l in row.get_children():

@@ -107,7 +107,7 @@ var ancho_pintado: float = 0.0   # el ancho con el que se pinto (maestro_menu re
 func pintar(lista: VBoxContainer, content: VBoxContainer, pj: PersonajeData, fichas: Array, sabida: Callable,
 		que: String, arma: Resource = null) -> void:
 	if fichas.is_empty() and arma == null:
-		MenuScaffold.nota(lista, que)   # el aviso lo da quien llama (la torre: aun no conoce ninguna magia)
+		MenuScaffold._TPiezasMenu.nota(lista, que)   # el aviso lo da quien llama (la torre: aun no conoce ninguna magia)
 		return
 	var filas: Array = []   # [clave, ficha o null (el basico)]
 	if arma != null:
@@ -569,8 +569,8 @@ func _dibujo_icono(f: Resource, arma: Resource) -> Callable:
 			return func(ci: CanvasItem, pos: Vector2, lado: float, col: Color) -> void:
 				ci.draw_texture_rect(tex, Rect2(pos, Vector2(lado, lado)), false, Color(1, 1, 1, col.a))
 		return Callable(Iconos, "libro")
-	# El mismo icono que el arma en la fila de armas (MenuScaffold.icono_de_arma: siempre uno que existe en Iconos).
-	return Callable(Iconos, MenuScaffold.icono_de_arma(arma) if arma != null else "habilidades")
+	# El mismo icono que el arma en la fila de armas (MenuScaffold._TFilasArmas.icono_de_arma: siempre uno que existe en Iconos).
+	return Callable(Iconos, MenuScaffold._TFilasArmas.icono_de_arma(arma) if arma != null else "habilidades")
 
 
 # LA FICHA DEL BASICO (23/11, basico_arbol.gd). Sin nodo elegido: la LINEA (daño, energia, sus pasos) y el boton de los
@@ -581,41 +581,41 @@ func _pintar_ficha_basico(content: VBoxContainer, pj: PersonajeData, arma: Resou
 		return
 	MenuScaffold.titulo(content, "Ataque básico", 18)
 	if not (arma is WeaponData) or int(arma.tipo) == WeaponData.Tipo.PUNOS:
-		MenuScaffold.nota(content, "Los puños no tienen árbol.")
+		MenuScaffold._TPiezasMenu.nota(content, "Los puños no tienen árbol.")
 		return
 	var tipo: int = int(arma.tipo)
 	var d: Dictionary = Game.saber.basico_de(tipo, pj)
 	var pasos: int = int(d.get("pasos", 0))
 	var elec: Array = d.get("elec", [])
-	MenuScaffold.nota(content, "Con %s. Lo que mejoras aquí vale para el básico de cualquier %s." % [String(arma.nombre),
+	MenuScaffold._TPiezasMenu.nota(content, "Con %s. Lo que mejoras aquí vale para el básico de cualquier %s." % [String(arma.nombre),
 		String(arma.nombre).to_lower()])
-	MenuScaffold.separador(content)
+	MenuScaffold._TPiezasMenu.separador(content)
 	# LA LINEA, siempre arriba
 	if tipo == WeaponData.Tipo.BASTON:
 		var arb: Dictionary = BasicoArbol.de_mano(d, tipo)
-		MenuScaffold.fila(content, "Maná al acertar", "+%s del máximo" % BasicoArbol._pct(float(arb["mana_extra"])))
-		MenuScaffold.fila(content, "Marca", ("+%s al siguiente hechizo (hasta %d)" % [BasicoArbol._pct(float(arb["marca"])),
+		MenuScaffold._TPiezasMenu.fila(content, "Maná al acertar", "+%s del máximo" % BasicoArbol._pct(float(arb["mana_extra"])))
+		MenuScaffold._TPiezasMenu.fila(content, "Marca", ("+%s al siguiente hechizo (hasta %d)" % [BasicoArbol._pct(float(arb["marca"])),
 			BasicoArbol.MARCA_TOPE]) if float(arb["marca"]) > 0.0 else "todavía no")
 	else:
-		MenuScaffold.fila(content, "Daño del básico", BasicoArbol._pct(BasicoArbol.mult_dano(pasos)))
-	MenuScaffold.fila(content, "Energía que repone", "x%s" % String.num(BasicoArbol.mult_energia(pasos), 2).replace(".", ","))
+		MenuScaffold._TPiezasMenu.fila(content, "Daño del básico", BasicoArbol._pct(BasicoArbol.mult_dano(pasos)))
+	MenuScaffold._TPiezasMenu.fila(content, "Energía que repone", "x%s" % String.num(BasicoArbol.mult_energia(pasos), 2).replace(".", ","))
 	var sel: String = String(nodo_sel)
 	if sel == "":
-		MenuScaffold.nota(content, "Clica un nodo del árbol para ver qué da y mejorarlo: los círculos son los pisos 4 y 8 de cada nivel; en el 12 eliges una de dos.")
+		MenuScaffold._TPiezasMenu.nota(content, "Clica un nodo del árbol para ver qué da y mejorarlo: los círculos son los pisos 4 y 8 de cada nivel; en el 12 eliges una de dos.")
 		if not elec.is_empty():
-			MenuScaffold.separador(content)
+			MenuScaffold._TPiezasMenu.separador(content)
 			MenuScaffold.titulo(content, "Lo que llevas", 14, VERDE)
 			var fac: Dictionary = d.get("fac", {})
 			for id in fac:
-				MenuScaffold.nota(content, "· %s (rango %d): %s" % [String(BasicoArbol.facultad(tipo, String(id)).get("nombre", id)),
+				MenuScaffold._TPiezasMenu.nota(content, "· %s (rango %d): %s" % [String(BasicoArbol.facultad(tipo, String(id)).get("nombre", id)),
 					int(fac[id]), BasicoArbol.frase(tipo, String(id), int(fac[id]))])
 		return
 	# UN PASO DE LA LINEA ELEGIDO (pisos 4 y 8)
 	if sel.begins_with("l"):
 		var k: int = int(sel.substr(1))
-		MenuScaffold.separador(content)
+		MenuScaffold._TPiezasMenu.separador(content)
 		MenuScaffold.titulo(content, "Nivel %d, piso %d" % [BasicoArbol.nivel_de_paso(k), BasicoArbol.piso_de_paso(k)], 16, AMBAR)
-		MenuScaffold.nota(content, _que_da_paso(tipo, k))
+		MenuScaffold._TPiezasMenu.nota(content, _que_da_paso(tipo, k))
 		if k < pasos:
 			MenuScaffold.titulo(content, "Ya lo tienes", 14, VERDE)
 			return
@@ -625,7 +625,7 @@ func _pintar_ficha_basico(content: VBoxContainer, pj: PersonajeData, arma: Resou
 			_req(content, "Lo anterior del árbol", false)
 		_req(content, "%d monedas" % BasicoArbol.oro_paso(k), Game.money >= BasicoArbol.oro_paso(k))
 		var ml: String = BasicoArbol.motivo_no_paso(pasos, int(pj.level), int(pj.piso_hondo), Game.money) if k == pasos else "falta lo anterior"
-		MenuScaffold.boton(content, "Mejorar (%d monedas)" % BasicoArbol.oro_paso(k), func() -> void:
+		MenuScaffold._TPiezasMenu.boton(content, "Mejorar (%d monedas)" % BasicoArbol.oro_paso(k), func() -> void:
 			var r: String = Game.saber.comprar_paso_basico(tipo, pj)
 			_menu._aviso = "Básico mejorado." if r == "" else ("No se puede: " + r)
 			_menu._aviso_ok = (r == "")
@@ -635,19 +635,19 @@ func _pintar_ficha_basico(content: VBoxContainer, pj: PersonajeData, arma: Resou
 	var col: int = int(sel.get_slice("_", 0).substr(1))
 	var id: String = sel.substr(sel.find("_") + 1)
 	var fd: Dictionary = BasicoArbol.facultad(tipo, id)
-	MenuScaffold.separador(content)
+	MenuScaffold._TPiezasMenu.separador(content)
 	var rango_ahora: int = int((d.get("fac", {}) as Dictionary).get(id, 0))
 	var tuyo: bool = col < elec.size() and String(elec[col]) == id
 	var rango: int = rango_ahora if tuyo else mini(rango_ahora + 1, BasicoArbol.RANGO_MAX)
 	MenuScaffold.titulo(content, "%s (rango %d)" % [String(fd.get("nombre", id)), rango], 16, AMBAR)
-	MenuScaffold.nota(content, BasicoArbol.frase(tipo, id, rango))
+	MenuScaffold._TPiezasMenu.nota(content, BasicoArbol.frase(tipo, id, rango))
 	if bool(fd.get("excl", false)):
-		MenuScaffold.nota(content, "Principal: elegirla cierra la otra para siempre.")
+		MenuScaffold._TPiezasMenu.nota(content, "Principal: elegirla cierra la otra para siempre.")
 	if tuyo:
 		MenuScaffold.titulo(content, "Ya la tienes", 14, VERDE)
 		return
 	if col < elec.size():
-		MenuScaffold.nota(content, "En este nivel elegiste %s." % String(BasicoArbol.facultad(tipo, String(elec[col])).get("nombre", "")))
+		MenuScaffold._TPiezasMenu.nota(content, "En este nivel elegiste %s." % String(BasicoArbol.facultad(tipo, String(elec[col])).get("nombre", "")))
 		return
 	MenuScaffold.titulo(content, "Pide", 14)
 	var paso_12: int = col * 3 + 2
@@ -657,9 +657,9 @@ func _pintar_ficha_basico(content: VBoxContainer, pj: PersonajeData, arma: Resou
 	if col > elec.size():
 		_req(content, "Lo del nivel anterior", false)
 	_req(content, "%d monedas" % BasicoArbol.oro_paso(paso_12), Game.money >= BasicoArbol.oro_paso(paso_12))
-	MenuScaffold.nota(content, "Trae también el paso del piso %d: más daño y energía." % BasicoArbol.piso_de_paso(paso_12))
+	MenuScaffold._TPiezasMenu.nota(content, "Trae también el paso del piso %d: más daño y energía." % BasicoArbol.piso_de_paso(paso_12))
 	var m: String = BasicoArbol.motivo_no_nodo(tipo, d, col, id, int(pj.level), int(pj.piso_hondo), Game.money)
-	MenuScaffold.boton(content, "Mejorar (%d monedas)" % BasicoArbol.oro_paso(paso_12), func() -> void:
+	MenuScaffold._TPiezasMenu.boton(content, "Mejorar (%d monedas)" % BasicoArbol.oro_paso(paso_12), func() -> void:
 		var r: String = Game.saber.comprar_nodo_basico(tipo, col, id, pj)
 		_menu._aviso = ("%s conseguida." % String(fd.get("nombre", id))) if r == "" else ("No se puede: " + r)
 		_menu._aviso_ok = (r == "")
@@ -673,37 +673,37 @@ func _pintar_ficha_escudo(content: VBoxContainer, pj: PersonajeData, sh: ShieldD
 	MenuScaffold.titulo(content, "Defender", 18)
 	var d: Dictionary = Game.saber.basico_de(tipo, pj)
 	var elec: Array = d.get("elec", [])
-	MenuScaffold.nota(content, "Con %s. Lo que mejoras aquí vale al defender con cualquier %s." % [String(sh.nombre),
+	MenuScaffold._TPiezasMenu.nota(content, "Con %s. Lo que mejoras aquí vale al defender con cualquier %s." % [String(sh.nombre),
 		String(sh.nombre).to_lower()])
-	MenuScaffold.separador(content)
-	MenuScaffold.nota(content, "Cada nivel que coges: " + _que_da_linea_escudo(tipo))
+	MenuScaffold._TPiezasMenu.separador(content)
+	MenuScaffold._TPiezasMenu.nota(content, "Cada nivel que coges: " + _que_da_linea_escudo(tipo))
 	var sel: String = String(nodo_sel)
 	if sel == "" or not sel.begins_with("c"):
-		MenuScaffold.nota(content, "Clica un nodo del árbol para ver qué da y mejorarlo: en cada nivel eliges una de dos.")
+		MenuScaffold._TPiezasMenu.nota(content, "Clica un nodo del árbol para ver qué da y mejorarlo: en cada nivel eliges una de dos.")
 		if not elec.is_empty():
-			MenuScaffold.separador(content)
+			MenuScaffold._TPiezasMenu.separador(content)
 			MenuScaffold.titulo(content, "Lo que llevas", 14, VERDE)
 			var fac: Dictionary = d.get("fac", {})
 			for id in fac:
-				MenuScaffold.nota(content, "· %s (rango %d): %s" % [String(BasicoArbol.facultad(tipo, String(id)).get("nombre", id)),
+				MenuScaffold._TPiezasMenu.nota(content, "· %s (rango %d): %s" % [String(BasicoArbol.facultad(tipo, String(id)).get("nombre", id)),
 					int(fac[id]), BasicoArbol.frase(tipo, String(id), int(fac[id]))])
 		return
 	var col: int = int(sel.get_slice("_", 0).substr(1))
 	var id: String = sel.substr(sel.find("_") + 1)
 	var fd: Dictionary = BasicoArbol.facultad(tipo, id)
-	MenuScaffold.separador(content)
+	MenuScaffold._TPiezasMenu.separador(content)
 	var rango_ahora: int = int((d.get("fac", {}) as Dictionary).get(id, 0))
 	var tuyo: bool = col < elec.size() and String(elec[col]) == id
 	var rango: int = rango_ahora if tuyo else mini(rango_ahora + 1, BasicoArbol.RANGO_MAX)
 	MenuScaffold.titulo(content, "%s (rango %d)" % [String(fd.get("nombre", id)), rango], 16, AMBAR)
-	MenuScaffold.nota(content, BasicoArbol.frase(tipo, id, rango))
+	MenuScaffold._TPiezasMenu.nota(content, BasicoArbol.frase(tipo, id, rango))
 	if bool(fd.get("excl", false)):
-		MenuScaffold.nota(content, "Principal: elegirla cierra la otra para siempre.")
+		MenuScaffold._TPiezasMenu.nota(content, "Principal: elegirla cierra la otra para siempre.")
 	if tuyo:
 		MenuScaffold.titulo(content, "Ya la tienes", 14, VERDE)
 		return
 	if col < elec.size():
-		MenuScaffold.nota(content, "En este nivel elegiste %s." % String(BasicoArbol.facultad(tipo, String(elec[col])).get("nombre", "")))
+		MenuScaffold._TPiezasMenu.nota(content, "En este nivel elegiste %s." % String(BasicoArbol.facultad(tipo, String(elec[col])).get("nombre", "")))
 		return
 	MenuScaffold.titulo(content, "Pide", 14)
 	var paso_12: int = col * 3 + 2
@@ -713,7 +713,7 @@ func _pintar_ficha_escudo(content: VBoxContainer, pj: PersonajeData, sh: ShieldD
 		_req(content, "Lo del nivel anterior", false)
 	_req(content, "%d monedas" % BasicoArbol.oro_paso(paso_12), Game.money >= BasicoArbol.oro_paso(paso_12))
 	var m: String = BasicoArbol.motivo_no_nodo(tipo, d, col, id, int(pj.level), int(pj.piso_hondo), Game.money)
-	MenuScaffold.boton(content, "Mejorar (%d monedas)" % BasicoArbol.oro_paso(paso_12), func() -> void:
+	MenuScaffold._TPiezasMenu.boton(content, "Mejorar (%d monedas)" % BasicoArbol.oro_paso(paso_12), func() -> void:
 		var r: String = Game.saber.comprar_nodo_basico(tipo, col, id, pj)
 		_menu._aviso = ("%s conseguida." % String(fd.get("nombre", id))) if r == "" else ("No se puede: " + r)
 		_menu._aviso_ok = (r == "")
@@ -744,27 +744,27 @@ func _pintar_ficha(content: VBoxContainer, pj: PersonajeData, base: Resource, sa
 		_menu._rebuild())
 	content.add_child(sin)
 	_pintar_dominio(content, pj, base)
-	MenuScaffold.separador(content)
+	MenuScaffold._TPiezasMenu.separador(content)
 	var n: Resource = Mejoras.nodo(base, nodo_sel) if nodo_sel != &"" else null
 	if n == null:
 		if String(base.get("descripcion")) != "":
-			MenuScaffold.nota(content, String(base.get("descripcion")))
+			MenuScaffold._TPiezasMenu.nota(content, String(base.get("descripcion")))
 		var cogidos: Array = (pj.nodos_elegidos as Dictionary).get(ruta, [])
-		MenuScaffold.nota(content, "Elige un nodo del árbol para ver qué cambia y qué pide." if not (base.arbol as Array).is_empty()
+		MenuScaffold._TPiezasMenu.nota(content, "Elige un nodo del árbol para ver qué cambia y qué pide." if not (base.arbol as Array).is_empty()
 			else "Esta todavía no tiene árbol.")
 		if not cogidos.is_empty():
 			MenuScaffold.titulo(content, "Lo que llevas", 14, VERDE)
 			for id in cogidos:
 				var nn: Resource = Mejoras.nodo(base, StringName(id))
 				if nn != null:
-					MenuScaffold.nota(content, "· " + String(nn.nombre))
+					MenuScaffold._TPiezasMenu.nota(content, "· " + String(nn.nombre))
 		return
 	MenuScaffold.titulo(content, String(n.nombre), 16, AMBAR)
 	if String(n.descripcion) != "":
-		MenuScaffold.nota(content, String(n.descripcion))
+		MenuScaffold._TPiezasMenu.nota(content, String(n.descripcion))
 	MenuScaffold.titulo(content, "Cambia", 14)
 	for linea in texto_cambios(base, n, (pj.nodos_elegidos as Dictionary).get(ruta, [])):
-		MenuScaffold.nota(content, "· " + linea)
+		MenuScaffold._TPiezasMenu.nota(content, "· " + linea)
 	MenuScaffold.titulo(content, "Pide", 14)
 	var cogidos2: Array = (pj.nodos_elegidos as Dictionary).get(ruta, [])
 	var padres_ok: bool = (n.padres as Array).is_empty() or (n.padres as Array).any(func(pa): return cogidos2.has(String(pa)))
@@ -792,16 +792,16 @@ func _pintar_ficha(content: VBoxContainer, pj: PersonajeData, base: Resource, sa
 		var cierra: Array = (n.excluye as Array).map(func(x):
 			var y: Resource = Mejoras.nodo(base, StringName(x))
 			return String(y.nombre) if y != null else String(x))
-		MenuScaffold.nota(content, "Cierra la otra rama: " + ", ".join(PackedStringArray(cierra)))
-	MenuScaffold.separador(content)
+		MenuScaffold._TPiezasMenu.nota(content, "Cierra la otra rama: " + ", ".join(PackedStringArray(cierra)))
+	MenuScaffold._TPiezasMenu.separador(content)
 	if cogidos2.has(String(n.id)):
 		MenuScaffold.titulo(content, "Ya lo tienes", 14, VERDE)
 		return
 	if not sabida:
-		MenuScaffold.nota(content, "Primero tienes que aprender la habilidad.")
+		MenuScaffold._TPiezasMenu.nota(content, "Primero tienes que aprender la habilidad.")
 		return
 	var motivo: String = Mejoras.motivo_no(pj, base, StringName(n.id), int(pj.level), Game.money)
-	MenuScaffold.boton(content, "Mejorar (%d monedas)" % int(n.oro), func() -> void:
+	MenuScaffold._TPiezasMenu.boton(content, "Mejorar (%d monedas)" % int(n.oro), func() -> void:
 		var r: String = Game.saber.coger_nodo(base, StringName(n.id), pj)
 		_menu._aviso = ("Mejora conseguida: %s" % n.nombre) if r == "" else ("No se puede: " + r)
 		_menu._aviso_ok = (r == "")
@@ -825,7 +825,7 @@ func _pintar_dominio(content: VBoxContainer, pj: PersonajeData, base: Resource) 
 	var piso: int = Mejoras.piso_de_ahora() if en_mazmorra else maxi(1, int(pj.piso_hondo))
 	var ritmo: int = Mejoras.ritmo_dominio(d, piso)
 	var col: Color = Mejoras.COLOR_RITMO[ritmo]
-	MenuScaffold.fila(content, "Dominio", ("%d / %d" % [d, meta]) if meta > 0 else str(d), 200, col)
+	MenuScaffold._TPiezasMenu.fila(content, "Dominio", ("%d / %d" % [d, meta]) if meta > 0 else str(d), 200, col)
 	# La barra: hasta lo siguiente que pide (sin nada mas que pedir, llena).
 	var fondo := ColorRect.new()
 	fondo.color = OSCURO
@@ -967,7 +967,7 @@ static func _valor(v, como: String) -> String:
 		"pct", "pct_atk":
 			return AbilityData._pct_entero(float(v))
 		"dec":
-			return MenuScaffold.valor_es(str(snappedf(float(v), 0.01)))
+			return MenuScaffold._TPiezasMenu.valor_es(str(snappedf(float(v), 0.01)))
 		"dist":
 			return "nada" if float(v) <= 0.0 else AbilityData.casillas_txt(float(v))
 		"grados":
@@ -997,7 +997,7 @@ static func texto_cambios_viejo(base: Resource, n: Resource) -> Array:
 				out.append("%s%.0f %% de %s" % ["+" if pct >= 0.0 else "", pct, nombre])
 			"add":
 				if v is float or v is int:
-					out.append("%s%s de %s" % ["+" if float(v) >= 0.0 else "", MenuScaffold.valor_es(str(snappedf(float(v), 0.01))), nombre])
+					out.append("%s%s de %s" % ["+" if float(v) >= 0.0 else "", MenuScaffold._TPiezasMenu.valor_es(str(snappedf(float(v), 0.01))), nombre])
 				else:
 					out.append("añade a %s" % nombre)
 			"set":

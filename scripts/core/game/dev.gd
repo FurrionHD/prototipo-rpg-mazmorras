@@ -196,8 +196,8 @@ func dev_informe() -> void:
 # venenoso cae ~1/10 y el de fuego ~1/50, sin jugarte una hora esperando partos.
 func dev_test_spawns() -> void:
 	var piso: Node = get_tree().get_first_node_in_group("dungeon_floor")
-	if piso != null and (piso.get("dev_piso") != null):
-		piso.dev_piso.test_proporciones(200)
+	if piso != null and (piso.get("depurar_piso") != null):
+		piso.depurar_piso.test_proporciones(200)
 
 
 # B: fuerza un BROTE en la zona donde estas (el sistema esta apagado en juego; esto es
@@ -222,11 +222,11 @@ func dev_forzar_jefe(lugar: String = "") -> String:
 	# EN LA SALA (etapa 2) se lo piden para un piso concreto, que es suyo: se planta alli y ya.
 	if lugar != "" and not PisoVivo.un_sitio():
 		var suelo: Node = Net.pisos._suelo_de(lugar)
-		if suelo == null or not (suelo.get("dev_piso") != null):
+		if suelo == null or not (suelo.get("depurar_piso") != null):
 			return "la sala no lleva %s" % lugar
-		return suelo.dev_piso.dev_forzar_jefe()
+		return suelo.depurar_piso.dev_forzar_jefe()
 	var piso: Node = get_tree().get_first_node_in_group("dungeon_floor")
-	if piso == null or not (piso.get("dev_piso") != null):
+	if piso == null or not (piso.get("depurar_piso") != null):
 		return "no estás en la mazmorra"
 	# EL PISO LO LLEVA LA SALA: el jefe tiene que salir alli, que es donde se simulan los bichos. Se le
 	# pide por la red y ya (playtest del 20/09/2026: con el piso en otra maquina, el boton decia que no y no

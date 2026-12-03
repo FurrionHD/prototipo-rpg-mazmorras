@@ -62,7 +62,7 @@ func _draw(ci: RID, rect: Rect2) -> void:
 	_rect(ci, Rect2(x0 + w - P, y0 + P, P, h - 2.0 * P), contorno)
 	var dentro: Rect2 = rect.grow(-P)
 	# (06/11) TODO EN ANILLOS, nada relleno debajo: asi un marco con el fondo transparente (el de encima de los retratos,
-	# MenuScaffold.retratos) deja ver lo de dentro.
+	# MenuScaffold._TRetratosMenu.retratos) deja ver lo de dentro.
 	if grueso > 0:
 		var g: float = P * float(grueso)
 		_anillo(ci, dentro, g, hierro)

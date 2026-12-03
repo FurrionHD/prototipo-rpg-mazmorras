@@ -39,21 +39,21 @@ func _ficha(vb: VBoxContainer) -> void:
 	var item: Resource = t.stacks[t.sel]
 	MenuScaffold.titulo_item(vb, Game.escaparate.item_display_name(item), Game.escaparate.color_rareza_de(item),
 		Game.escaparate.intensidad_rareza_de(item))
-	MenuScaffold.banner_item(vb, item, "", "En el baúl")
+	MenuScaffold._TPastillasModal.banner_item(vb, item, "", "En el baúl")
 	vb.add_child(HSeparator.new())
 	# LO QUE PIERDES. Una mochila o una herramienta no se mejoran ni se desgastan: de ellas importa lo
 	# que cargan o lo que te ahorran.
 	if item is BackpackData:
 		t.row(vb, "Capacidad", "+%.0f de carga" % Game.ficha.capacidad_mochila(item as BackpackData))
 	elif item is ToolData:
-		t.row(vb, "Aporta", MenuScaffold.texto_efecto_herramienta(item as ToolData, Game.utiles.tool_mods(item as ToolData)))
+		t.row(vb, "Aporta", MenuScaffold._TFilasArmas.texto_efecto_herramienta(item as ToolData, Game.utiles.tool_mods(item as ToolData)))
 	else:
 		t.row(vb, "Mejoras", "+%d" % Game.mejora.mejoras_actuales(item))
 		t.row(vb, "Durabilidad", Game.desgaste.durabilidad_txt_item(item), Game.desgaste.durabilidad_color(item))
-		MenuScaffold.bloque_runas(vb, item)
+		MenuScaffold._TRunasSets.bloque_runas(vb, item)
 		# Fundirla se lleva sus runas por delante: que se sepa ANTES de pulsar.
 		if not Runas.runas_de(item).is_empty():
-			MenuScaffold._linea_color(vb, "⚠ Al fundirla pierdes su set y los atributos secundarios de sus runas (las runas no vuelven).",
+			MenuScaffold._TRunasSets._linea_color(vb, "⚠ Al fundirla pierdes su set y los atributos secundarios de sus runas (las runas no vuelven).",
 				Color(0.95, 0.55, 0.45), 12)
 
 	var d: Dictionary = Game.mejora.fundir_devuelve(item)
@@ -65,12 +65,12 @@ func _ficha(vb: VBoxContainer) -> void:
 	vb.add_child(fila)
 	var algo: bool = false
 	for m in (d["materiales"] as Array):
-		MenuScaffold.celda_suelta(fila, MaterialItem.crear(m["material"] as MaterialData, MaterialItem.Calidad.NORMAL),
+		MenuScaffold._TPastillasModal.celda_suelta(fila, MaterialItem.crear(m["material"] as MaterialData, MaterialItem.Calidad.NORMAL),
 			LADO_CELDA_DEVUELVE, "%d unidades" % int(m["uds"]))
 		algo = true
 	var nucleos: Dictionary = d["nucleos"]
 	for n in nucleos:
-		MenuScaffold.celda_suelta(fila, n as MaterialData, LADO_CELDA_DEVUELVE, "x%d" % int(nucleos[n]))
+		MenuScaffold._TPastillasModal.celda_suelta(fila, n as MaterialData, LADO_CELDA_DEVUELVE, "x%d" % int(nucleos[n]))
 		algo = true
 	if not algo:
 		t.note(vb, "De esta no sale nada aprovechable.")
@@ -78,7 +78,7 @@ func _ficha(vb: VBoxContainer) -> void:
 
 	var pie: VBoxContainer = t.acciones()
 	pie.add_child(HSeparator.new())
-	MenuScaffold.pastilla(pie, "Deshacer", func() -> void: _deshacer(item), true, Game.mejora.puede_fundir(item))
+	MenuScaffold._TPastillasModal.pastilla(pie, "Deshacer", func() -> void: _deshacer(item), true, Game.mejora.puede_fundir(item))
 
 
 func _deshacer(item: Resource) -> void:

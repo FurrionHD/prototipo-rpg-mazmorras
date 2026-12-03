@@ -89,7 +89,7 @@ func build() -> void:
 	# PRIMERO EL MOSTRADOR, en su fila de iconos encima de las subpestañas (lo pidio el usuario: antes era
 	# un par de chips abajo, lejos de lo que cambia). Sin el Rey Slime muerto no hay nada que elegir.
 	if Game.tienda.tienda_t2_abierta():
-		MenuScaffold.subpestanas(t.barra_tier, ["Mostrador T1", "Mostrador T2"], ["tier_1", "tier_2"],
+		MenuScaffold._TPiezasMenu.subpestanas(t.barra_tier, ["Mostrador T1", "Mostrador T2"], ["tier_1", "tier_2"],
 			_tier - 1, _on_tier)
 	var subs: Array = _subs_visibles()
 	if not subs.has(_sub):
@@ -99,15 +99,15 @@ func build() -> void:
 	for i in subs:
 		nombres.append(SUBS[i])
 		iconos.append(SUBS_ICONOS[i])
-	MenuScaffold.subpestanas(t.barra_sub, nombres, iconos, subs.find(_sub),
+	MenuScaffold._TPiezasMenu.subpestanas(t.barra_sub, nombres, iconos, subs.find(_sub),
 		func(i: int): _on_sub(int(subs[i])))
 	var titulo: String = SUBS[_sub]
 	var tabla: Array = _tabla_filtros()
 	if not tabla.is_empty():
 		var s2: int = clampi(_sub2_de(_sub), 0, tabla.size() - 1)
 		_sub2[_sub] = s2
-		MenuScaffold.subpestanas(t.barra_sub2, MenuScaffold.campos(tabla, "nombre"),
-			MenuScaffold.campos(tabla, "icono"), s2, _on_sub2)
+		MenuScaffold._TPiezasMenu.subpestanas(t.barra_sub2, MenuScaffold._TPiezasMenu.campos(tabla, "nombre"),
+			MenuScaffold._TPiezasMenu.campos(tabla, "icono"), s2, _on_sub2)
 		# En "Todas/Todo" se queda el nombre de la seccion: ahi el filtro no dice nada.
 		if s2 > 0:
 			titulo = str(tabla[s2]["nombre"])
@@ -185,8 +185,8 @@ func _recoger() -> Array:
 		# La fila de filtros se aplica sobre el .tres del catalogo, no sobre la copia de escaparate:
 		# el tier no cambia ni de que tipo es un arma ni en que slot va una armadura.
 		if not filtro.is_empty():
-			var pasa: bool = MenuScaffold.pasa_filtro_arma(base, filtro) if _sub == SUB_ARMAS \
-				else MenuScaffold.pasa_filtro_armadura(base, filtro)
+			var pasa: bool = MenuScaffold._TFilasArmas.pasa_filtro_arma(base, filtro) if _sub == SUB_ARMAS \
+				else MenuScaffold._TFilasArmas.pasa_filtro_armadura(base, filtro)
 			if not pasa:
 				continue
 		# La comida y las pociones no tienen tier en la compra: su "T2" son recursos aparte.
@@ -303,8 +303,8 @@ func confirmar_cesta() -> void:
 	var llego: bool = Game.tienda.puede_pagar(total)
 	if not llego:
 		t.note(cuerpo, "No te llega para toda la cesta: quita algo o baja a por más cristales.")
-	MenuScaffold.pastilla(m["acciones"], "Cancelar", t.cerrar_modal, false)
-	MenuScaffold.pastilla(m["acciones"], "Comprar", func():
+	MenuScaffold._TPastillasModal.pastilla(m["acciones"], "Cancelar", t.cerrar_modal, false)
+	MenuScaffold._TPastillasModal.pastilla(m["acciones"], "Comprar", func():
 		t.cerrar_modal()
 		var entradas: Array = []
 		for e in cesta.entradas:

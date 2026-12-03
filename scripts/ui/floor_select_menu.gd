@@ -91,11 +91,11 @@ func _rebuild_real() -> void:
 		b.text = "Piso %d" % piso
 		if piso > 1:
 			b.text += "   (acceso abierto por el jefe)"
-		b.custom_minimum_size = Vector2(0, MenuScaffold.ALTO_BOTON)
+		b.custom_minimum_size = Vector2(0, MenuScaffold._TRejillas.ALTO_BOTON)
 		b.pressed.connect(_bajar.bind(piso))
 		_content.add_child(b)
 
-	MenuScaffold.nota(_content, "La mazmorra sigue como la dejaste: los mismos bichos y lo que se te cayó por el suelo. Solo morir (o cerrar el juego) la reinicia.")
+	MenuScaffold._TPiezasMenu.nota(_content, "La mazmorra sigue como la dejaste: los mismos bichos y lo que se te cayó por el suelo. Solo morir (o cerrar el juego) la reinicia.")
 
 
 func _bajar(piso: int) -> void:

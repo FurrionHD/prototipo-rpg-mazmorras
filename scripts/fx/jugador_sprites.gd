@@ -91,7 +91,7 @@ const Z_ESCUDO_MANO_DELANTE := 2052
 
 static var CAPAS := [
 	{"ranura": Ranura.CUERPO, "clave": "cuerpo", "gen": CuerpoSprites, "piezas": 1,
-		"ancla": PoseJugador.P_CADERA, "tinte": false, "z": Z_CUERPO},
+		"ancla": PoseJugador._TMontajeEsqueleto.P_CADERA, "tinte": false, "z": Z_CUERPO},
 ]
 
 # ============================================================
@@ -114,7 +114,7 @@ static var CAPAS := [
 # disco. El modelo vacio ("") es "no lleva nada" y no genera capa ni atlas.
 static var CATALOGO := {
 	"piernas": {
-		"ranura": Ranura.PANTALONES, "gen": RopaSprites, "ancla": PoseJugador.P_CADERA,
+		"ranura": Ranura.PANTALONES, "gen": RopaSprites, "ancla": PoseJugador._TMontajeEsqueleto.P_CADERA,
 		"z": Z_PIERNAS, "titulo": "Pantalón", "sin_nada": "Sin nada",
 		# DOS PIEZAS: el pantalon recorta de si mismo el hueco de la mano cuando esta le cae por
 		# delante (ver RopaSprites._hueco_brazo), y en algunas poses ese mordisco parte la cinturilla.
@@ -126,7 +126,7 @@ static var CATALOGO := {
 		},
 	},
 	"torso": {
-		"ranura": Ranura.PECHO, "gen": RopaSprites, "ancla": PoseJugador.P_TORSO,
+		"ranura": Ranura.PECHO, "gen": RopaSprites, "ancla": PoseJugador._TMontajeEsqueleto.P_TORSO,
 		"z": Z_TORSO, "titulo": "Camisa", "sin_nada": "Sin nada",
 		# DOS PIEZAS Y NO UNA: la prenda recorta de si misma el hueco de la cabeza (ver
 		# RopaSprites.HUECO_CABEZA), y en el golpe a dos manos el brazo del fondo cruza la cabeza, asi
@@ -143,7 +143,7 @@ static var CATALOGO := {
 		},
 	},
 	"pelo": {
-		"ranura": Ranura.PELO, "gen": PeloSprites, "ancla": PoseJugador.P_CABEZA,
+		"ranura": Ranura.PELO, "gen": PeloSprites, "ancla": PoseJugador._TMontajeEsqueleto.P_CABEZA,
 		"titulo": "Pelo", "sin_nada": "Calvo",
 		# EL PELO NO SE ORDENA POR PROFUNDIDAD, y no es un atajo: la cabeza esta en x=0, asi que su
 		# profundidad es casi cero en las ocho direcciones y el signo lo decidiria el redondeo -- se
@@ -176,7 +176,7 @@ static var CATALOGO := {
 	#
 	# NO SE TIÑE: unos ojos no son del color de tu ropa.
 	"cara": {
-		"ranura": Ranura.CARA, "gen": CaraSprites, "ancla": PoseJugador.P_CABEZA,
+		"ranura": Ranura.CARA, "gen": CaraSprites, "ancla": PoseJugador._TMontajeEsqueleto.P_CABEZA,
 		"z": Z_CARA, "tinte": false, "titulo": "Ojos", "sin_nada": "Sin ojos",
 		# LOS OJOS (la boca va en su propia pieza desde el 17/09/2026). La clave sigue siendo "cara" para
 		# no romper las partidas guardadas. 'piezas': dos ojos, y algunos dibujos (felices, enfadados) son
@@ -194,7 +194,7 @@ static var CATALOGO := {
 		},
 	},
 	"boca": {
-		"ranura": Ranura.BOCA, "gen": BocaGen, "ancla": PoseJugador.P_CABEZA,
+		"ranura": Ranura.BOCA, "gen": BocaGen, "ancla": PoseJugador._TMontajeEsqueleto.P_CABEZA,
 		"z": Z_CARA, "tinte": false, "titulo": "Boca", "sin_nada": "Sin boca",
 		"modelos": {
 			"recta": {"piezas": 1, "nombre": "Recta"},
@@ -213,7 +213,7 @@ static var CATALOGO := {
 	# patillas pueden quedar sueltas de perfil, asi que se admiten hasta tres sin avisar. La 'larga'
 	# suma la punta, que en las poses en las que se mece se despega: cuatro.
 	"barba": {
-		"ranura": Ranura.BARBA, "gen": BarbaGen, "ancla": PoseJugador.P_CABEZA,
+		"ranura": Ranura.BARBA, "gen": BarbaGen, "ancla": PoseJugador._TMontajeEsqueleto.P_CABEZA,
 		"z": Z_BARBA, "titulo": "Barba", "sin_nada": "Afeitado",
 		"modelos": {
 			"bigote": {"piezas": 2, "nombre": "Bigote"},
@@ -226,7 +226,7 @@ static var CATALOGO := {
 	# EL GORRO. Lo que mas cambia la silueta vista desde arriba, que es como se ve el personaje en el
 	# mapa. El de mago es ademas el del MAESTRO de la Meditación (ver GorroSprites).
 	"gorro": {
-		"ranura": Ranura.GORRO, "gen": GorroGen, "ancla": PoseJugador.P_CABEZA,
+		"ranura": Ranura.GORRO, "gen": GorroGen, "ancla": PoseJugador._TMontajeEsqueleto.P_CABEZA,
 		"z": Z_GORRO, "titulo": "Gorro", "sin_nada": "Sin nada",
 		"modelos": {
 			# El ala y el cono son dos trozos que se tocan casi siempre, pero de perfil la punta caida
@@ -247,7 +247,7 @@ static var CATALOGO := {
 # DONDE MIRASES. De ahi salian las dos quejas a la vez -- "el pelo largo se ve igual delante que
 # detras" y "la camisa solo se ve de frente" --, que eran el mismo fallo.
 #
-# Esta capa se ancla a la NUCA (PoseJugador.P_NUCA) y de ahi sale la regla sola: de frente la nuca
+# Esta capa se ancla a la NUCA (PoseJugador._TMontajeEsqueleto.P_NUCA) y de ahi sale la regla sola: de frente la nuca
 # queda al fondo -> se pinta DEBAJO del cuerpo; de espaldas queda delante -> se pinta ENCIMA. Sin un
 # caso por direccion.
 #
@@ -357,7 +357,7 @@ static func capas_de(pj: PersonajeData) -> Array:
 		# profundidad, y ademas asi el atlas de detras se monta antes que el de delante.
 		if bool((cat["modelos"][modelo] as Dictionary).get("cuelga", false)):
 			out.append({"clave": "%s_%s_atras" % [nombre, modelo], "ranura": cat["ranura"],
-				"ancla": PoseJugador.P_NUCA, "tinte": true,
+				"ancla": PoseJugador._TMontajeEsqueleto.P_NUCA, "tinte": true,
 				"z": Z_CUELGA_DELANTE, "z_atras": Z_CUELGA_DETRAS,
 				"color": p["color"], "metal": p["metal"],
 				"frames": cat["gen"].frames(modelo + PeloSprites.SUFIJO_ATRAS, 1.0)})
@@ -420,8 +420,8 @@ static func _capas_armadura(pj: PersonajeData) -> Array:
 		# LOS GUANTELETES SON DOS CAPAS, una por mano (ver ArmaduraSprites.SLOTS_POR_MANO), y cada una
 		# con SUS DOS POSICIONES de z segun por donde le caiga la mano (ver Z_ARMADURA_MANOS).
 		if ArmaduraSprites.SLOTS_POR_MANO.has(slot):
-			for lado in [["der", PoseJugador.P_MANO_DER, Ranura.MANO_DER],
-					["izq", PoseJugador.P_MANO_IZQ, Ranura.MANO_IZQ]]:
+			for lado in [["der", PoseJugador._TProyeccion.P_MANO_DER, Ranura.MANO_DER],
+					["izq", PoseJugador._TMontajeEsqueleto.P_MANO_IZQ, Ranura.MANO_IZQ]]:
 				out.append({"clave": "%s_%s" % [base, lado[0]], "ranura": lado[2],
 					"ancla": lado[1], "tinte": false, "paleta": pal, "metal": met, "luz_ref": luz,
 					"z": Z_ARMADURA_MANOS, "z_atras": Z_ARMADURA_MANOS_DETRAS,
@@ -448,9 +448,9 @@ static func _ranura_de(slot: String) -> int:
 
 static func _ancla_de(slot: String) -> StringName:
 	match slot:
-		"casco": return PoseJugador.P_CABEZA
-		"pecho": return PoseJugador.P_TORSO
-		_: return PoseJugador.P_CADERA
+		"casco": return PoseJugador._TMontajeEsqueleto.P_CABEZA
+		"pecho": return PoseJugador._TMontajeEsqueleto.P_TORSO
+		_: return PoseJugador._TMontajeEsqueleto.P_CADERA
 
 
 static func _z_de(slot: String, tipo: String) -> int:
@@ -554,7 +554,7 @@ static func _pintura_arma(pj: PersonajeData, slot: String, familia: String,
 static func capa_herramienta(tn: String, tier: int, mejoras: int) -> Dictionary:
 	var clave: String = ArmaSprites.clave_herramienta(tn)
 	var fam: String = PaletaEquipo.METAL
-	return {"clave": clave, "ranura": Ranura.MANO_DER, "ancla": PoseJugador.P_EMPUNADURA_DER,
+	return {"clave": clave, "ranura": Ranura.MANO_DER, "ancla": PoseJugador._TProyeccion.P_EMPUNADURA_DER,
 		"tinte": false, "frames": ArmaSprites.frames(clave, 1.0),
 		"paleta": PaletaEquipo.lut(ArmaSprites.CLAVE_ROLES, ArmaSprites.ROLES, fam, maxi(1, tier), mejoras),
 		"metal": PaletaEquipo.metal_de(fam, mejoras),
@@ -583,8 +583,8 @@ static func _arma_de(out: Array, item, lado: int, pj: PersonajeData) -> void:
 		return   # otro Resource desconocido: no hay nada que dibujar
 
 	var suf_mano := "der" if lado == 0 else "izq"
-	var ancla_mano: StringName = PoseJugador.P_EMPUNADURA_DER if lado == 0 else PoseJugador.P_EMPUNADURA_IZQ
-	var ancla_cadera: StringName = PoseJugador.P_CADERA_DER if lado == 0 else PoseJugador.P_CADERA_IZQ
+	var ancla_mano: StringName = PoseJugador._TProyeccion.P_EMPUNADURA_DER if lado == 0 else PoseJugador._TProyeccion.P_EMPUNADURA_IZQ
+	var ancla_cadera: StringName = PoseJugador._TProyeccion.P_CADERA_DER if lado == 0 else PoseJugador._TProyeccion.P_CADERA_IZQ
 	# La paleta de ESTE arma, la misma para todas sus capas. La familia la decide el tipo: un baston es
 	# de madera y una espada de metal, aunque las dos sean del mismo tier.
 	var pin: Dictionary = _pintura_arma(pj, "main" if lado == 0 else "off",
@@ -593,20 +593,20 @@ static func _arma_de(out: Array, item, lado: int, pj: PersonajeData) -> void:
 	if tn == "varita":
 		# La varita: en la IZQUIERDA (la mano del escudo) con el arma fuera, y colgada de la cadera si no (26/09).
 		out.append({"clave": "arma_varita_mano_izq", "ranura": Ranura.MANO_IZQ,
-			"ancla": PoseJugador.P_EMPUNADURA_IZQ, "tinte": false,
+			"ancla": PoseJugador._TProyeccion.P_EMPUNADURA_IZQ, "tinte": false,
 			"frames": ArmaSprites.frames("arma_varita_mano_izq", 1.0)}.merged(pin))
 		out.append({"clave": "arma_varita_cadera_izq", "ranura": Ranura.ARMA_CADERA,
-			"ancla": PoseJugador.P_CADERA_IZQ, "tinte": false,
+			"ancla": PoseJugador._TProyeccion.P_CADERA_IZQ, "tinte": false,
 			"z": Z_ARMA_CADERA_DELANTE,
 			"frames": ArmaSprites.frames("arma_varita_cadera_izq", 1.0)}.merged(pin))
 		return
 
 	if dos_manos:
 		out.append({"clave": "arma_%s_mano_der" % tn, "ranura": Ranura.MANO_DER,
-			"ancla": PoseJugador.P_EMPUNADURA_DER, "tinte": false,
+			"ancla": PoseJugador._TProyeccion.P_EMPUNADURA_DER, "tinte": false,
 			"frames": ArmaSprites.frames("arma_%s_mano_der" % tn, 1.0)}.merged(pin))
 		out.append({"clave": "arma_%s_espalda" % tn, "ranura": Ranura.ARMA_ESPALDA,
-			"ancla": PoseJugador.P_ESPALDA, "tinte": false,
+			"ancla": PoseJugador._TProyeccion.P_ESPALDA, "tinte": false,
 			"z": Z_ARMA_ESPALDA_DELANTE,
 			"frames": ArmaSprites.frames("arma_%s_espalda" % tn, 1.0)}.merged(pin))
 		return
@@ -637,7 +637,7 @@ static func _escudo_de(out: Array, sh: ShieldData, pj: PersonajeData) -> void:
 	# grande alzado al Defender quedaba por DEBAJO del casco, que tiene su z fijo arriba). Del otro lado,
 	# detras del cuerpo.
 	out.append({"clave": "escudo_%s_mano_izq" % tn, "ranura": Ranura.MANO_IZQ,
-		"ancla": PoseJugador.P_EMPUNADURA_IZQ, "tinte": false,
+		"ancla": PoseJugador._TProyeccion.P_EMPUNADURA_IZQ, "tinte": false,
 		"z": Z_ESCUDO_MANO_DELANTE, "z_atras": Z_ESCUDO_ESPALDA_DETRAS,
 		"frames": EscudoSprites.frames("escudo_%s_mano_izq" % tn, 1.0)}.merged(pin))
 	# A LA ESPALDA SE VE DESDE TODOS LADOS (25/09, lo pidio el: "si sobresale por el lado, de frente no se
@@ -647,7 +647,7 @@ static func _escudo_de(out: Array, sh: ShieldData, pj: PersonajeData) -> void:
 	# cruzada) y con ella una diagonal lo ponia delante y la de enfrente DETRAS del cuerpo (25/09: "muy god
 	# hacia este lado, pero muy lamentable hacia este"). Centrada, las dos quedan en espejo.
 	out.append({"clave": "escudo_%s_espalda" % tn, "ranura": Ranura.ARMA_ESPALDA,
-		"ancla": PoseJugador.P_NUCA, "tinte": false,
+		"ancla": PoseJugador._TMontajeEsqueleto.P_NUCA, "tinte": false,
 		"z": Z_ARMA_ESPALDA_DELANTE, "z_atras": Z_ESCUDO_ESPALDA_DETRAS,
 		"frames": EscudoSprites.frames("escudo_%s_espalda" % tn, 1.0)}.merged(pin))
 

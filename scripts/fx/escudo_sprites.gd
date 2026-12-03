@@ -13,7 +13,7 @@
 #  son excluyentes por construccion: los dos comparten el mismo campo PersonajeData.equipped_off) ni
 #  en golpe_2m (un arma a dos manos tambien exige equipped_off = null -- nunca hay escudo con ella).
 #
-#  DONDE SE AGARRA: PoseJugador.agarre_escudo, igual que el arma cuelga de PoseJugador.agarre_arma.
+#  DONDE SE AGARRA: PoseJugador._TProyeccion.agarre_escudo, igual que el arma cuelga de PoseJugador._TProyeccion.agarre_arma.
 #  Envainado comparte el punto P_ESPALDA con las armas a dos manos -- nunca chocan, por el mismo
 #  motivo de arriba (equipped_off es null si el arma principal ocupa las dos manos).
 #
@@ -183,7 +183,7 @@ static func pintar(esq: Dictionary, piezas: Array, clave: String) -> void:
 	# z_atras, ver JugadorSprites._escudo_de) y lo que sea mas ancho que el asoma por los lados. Antes solo
 	# salia de espaldas y un escudo puerta no se veia de frente por ningun lado.
 
-	var ag: Dictionary = PoseJugador.agarre_escudo(esq, estado)
+	var ag: Dictionary = PoseJugador._TProyeccion.agarre_escudo(esq, estado)
 	var grip: Vector3 = ag["empunadura"]
 	var eje: Vector3 = ag["eje"]
 	# A LA ESPALDA va DERECHO (colgado de las correas), no cruzado como la hoja de un mandoble, y CENTRADO
@@ -193,7 +193,7 @@ static func pintar(esq: Dictionary, piezas: Array, clave: String) -> void:
 		grip += CENTRO_ESPALDA
 
 	if sac >= 0.0 and estado != "mano":
-		var agm: Dictionary = PoseJugador.agarre_escudo(esq, "mano")
+		var agm: Dictionary = PoseJugador._TProyeccion.agarre_escudo(esq, "mano")
 		grip = grip.lerp(agm["empunadura"], sac)
 		eje = eje.lerp(agm["eje"], sac)
 		if eje.length() > 0.01:
@@ -228,7 +228,7 @@ static func _dibujar(piezas: Array, esq: Dictionary, grip: Vector3, eje: Vector3
 			var zona: int = _zona(tamano, g, u, v)
 			if zona >= 0:
 				var p: Vector3 = centro + arriba_v * u + lado * v
-				PoseJugador.poner(piezas, esq, p, Vector3(r, r * 0.6, r), _tono(zona, g, u, v), opts)
+				PoseJugador._TProyeccion.poner(piezas, esq, p, Vector3(r, r * 0.6, r), _tono(zona, g, u, v), opts)
 			v += paso
 		u += paso
 

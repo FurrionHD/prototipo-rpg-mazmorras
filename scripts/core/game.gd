@@ -1033,7 +1033,7 @@ func _migrar_sellos_a_reloj_de_pared() -> void:
 #  MEDIDOR DE ALBOROTO (dispara los BROTES de pared)
 #  La mazmorra te "oye". Todo lo ruidoso -correr, pelear, picar- llena un medidor oculto; ir en
 #  sigilo o parado lo baja. Cuando se llena, revienta un cacho de pared cerca de ti y salen varios
-#  bichos EMBISTIENDO (ver DungeonFloor._TDevPiso.provocar_brote). Es una MECANICA, no un dado: puedes
+#  bichos EMBISTIENDO (ver DungeonFloor._TDepurarPiso.provocar_brote). Es una MECANICA, no un dado: puedes
 #  provocarlo (armar escandalo para forzar la pelea gorda) o esquivarlo (ir de puntillas).
 #
 #  Es estado de EXPEDICION: no va al save, se reinicia al morir o volver al pueblo. Los numeros son
@@ -1088,7 +1088,7 @@ func _sumar_alboroto_piso(pv: PisoVivo, cuanto: float, causante: int) -> void:
 	if pv.alboroto < ALBOROTO_MAX or _segundos_motor() < pv.alboroto_enfriando:
 		return
 	var suelo: Node = pv.primero(&"dungeon_floor")
-	if suelo == null or not (suelo.get("dev_piso") != null):
+	if suelo == null or not (suelo.get("depurar_piso") != null):
 		return
 	var donde: Vector2 = Net.posicion_de_peer(pv.alboroto_causante)
 	if donde == Vector2.INF or PisoVivo.de(Net._avatares.get(pv.alboroto_causante)) != pv:
@@ -1097,7 +1097,7 @@ func _sumar_alboroto_piso(pv: PisoVivo, cuanto: float, causante: int) -> void:
 			if is_instance_valid(a) and a.has_meta("peer_id"):
 				donde = (a as Node2D).global_position
 				break
-	if donde != Vector2.INF and suelo.dev_piso.provocar_brote(donde):
+	if donde != Vector2.INF and suelo.depurar_piso.provocar_brote(donde):
 		pv.alboroto = 0.0
 		pv.alboroto_enfriando = _segundos_motor() + ALBOROTO_ENFRIAMIENTO
 		print("[alboroto] ¡el jaleo ha llamado a algo en %s! Brote disparado." % pv.lugar)

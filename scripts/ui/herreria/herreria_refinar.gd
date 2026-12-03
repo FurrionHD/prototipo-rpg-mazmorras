@@ -51,7 +51,7 @@ func build(que: int) -> void:
 			nombres.append("Tier %d" % int(tier))
 			iconos.append("tier_%d" % int(tier))
 		var activa: int = 0 if _tier <= 0 else maxi(0, tiers.find(_tier) + 1)
-		MenuScaffold.subpestanas(t.barra_sub, nombres, iconos, activa,
+		MenuScaffold._TPiezasMenu.subpestanas(t.barra_sub, nombres, iconos, activa,
 			func(i: int) -> void: _on_tier(0 if i == 0 else int(tiers[i - 1])))
 		if _tier > 0:
 			montones = todos.filter(func(m): return int(m["tier"]) == _tier)
@@ -199,7 +199,7 @@ func _ficha(vb: VBoxContainer, que: int) -> void:
 		salen = mini(salen, tablones / Forge.TABLON_POR_TANDA)
 
 	MenuScaffold.titulo_item(vb, "%s (%s)" % [destino.nombre, t.cal_txt(cal)], IconoItem.color_escala(destino))
-	MenuScaffold.banner_item(vb, MaterialItem.crear(destino, cal), "", "Tier %d" % int(destino.tier))
+	MenuScaffold._TPastillasModal.banner_item(vb, MaterialItem.crear(destino, cal), "", "Tier %d" % int(destino.tier))
 	vb.add_child(HSeparator.new())
 	t.row(vb, "De", "%s (%s)" % [origen.nombre, t.cal_txt(cal)])
 	t.row(vb, "Hacen falta", "%d por cada uno" % por_uno)
@@ -254,7 +254,7 @@ func _en_el_almacen(vb: VBoxContainer, destino: MaterialData) -> void:
 	fila.add_theme_constant_override("separation", 6)
 	vb.add_child(fila)
 	for h in hay:
-		MenuScaffold.celda_suelta(fila, MaterialItem.crear(destino, int(h["cal"])),
+		MenuScaffold._TPastillasModal.celda_suelta(fila, MaterialItem.crear(destino, int(h["cal"])),
 			LADO_CELDA_ALMACEN, "x%d" % int(h["n"]), t.cal_txt(int(h["cal"])))
 
 
@@ -296,8 +296,8 @@ func _pie(que: int, s: Dictionary, salen: int) -> void:
 	k.custom_minimum_size = Vector2(90, 0)
 	k.add_theme_color_override("font_color", Color(0.7, 0.8, 0.95))
 	fila.add_child(k)
-	# El numero vale AL ESCRIBIR (ver MenuScaffold.stepper): el total se reescribe en sitio.
-	MenuScaffold.stepper(fila, _cant, 1, maxi(1, salen),
+	# El numero vale AL ESCRIBIR (ver MenuScaffold._TRejillas.stepper): el total se reescribe en sitio.
+	MenuScaffold._TRejillas.stepper(fila, _cant, 1, maxi(1, salen),
 		func(n: int) -> void:
 			_cant = n
 			refrescar.call(n),
@@ -310,7 +310,7 @@ func _pie(que: int, s: Dictionary, salen: int) -> void:
 	# El tope de las tandas tambien lo ponen los tablones (municion).
 	if _es_municion(que):
 		salen = mini(salen, Game.materiales_taller.tablones_para_municion(s["mat"] as MaterialData))
-	MenuScaffold.pastilla(vb, _verbo(que), func() -> void: refinar(que, s), true, salen > 0)
+	MenuScaffold._TPastillasModal.pastilla(vb, _verbo(que), func() -> void: refinar(que, s), true, salen > 0)
 
 
 # Cuantas piezas salen por tanda: una en los refinados, un puñado en la municion.

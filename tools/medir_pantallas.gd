@@ -74,7 +74,7 @@ func _p_inventario() -> void:
 		if n > 1:
 			await _medir("   clic (de %d celdas)" % n, func(): inv._pick(n / 2 if inv._sel != n / 2 else 1))
 	# LAS TANDAS DE DESPUES: al abrir Materiales se crean 8 filas y el resto va de 6 en 6 SOLO AL BAJAR
-	# (MenuScaffold._rejilla_perezosa). Se mide cada fotograma: primero sin bajar, luego bajando del todo.
+	# (MenuScaffold._TRejillas._rejilla_perezosa). Se mide cada fotograma: primero sin bajar, luego bajando del todo.
 	inv._on_tab(inv.TABS.find("Bolsa"))
 	await get_tree().process_frame
 	inv._on_tab(inv.TABS.find("Materiales"))
@@ -91,7 +91,7 @@ func _p_inventario() -> void:
 		sin_bajar.append(float(Time.get_ticks_usec() - t0) / 1000.0)
 	print("[PANTALLAS]   Materiales SIN BAJAR: %d celdas de %d tras 15 fotogramas; ms de cada uno: %s" % [
 		grid.get_child_count() if grid else -1, inv._stacks.size(), str(sin_bajar.map(func(x): return snappedf(x, 0.1)))])
-	MenuScaffold._scroll_de(inv._lista).scroll_vertical = 1000000
+	MenuScaffold._TRejillas._scroll_de(inv._lista).scroll_vertical = 1000000
 	for k in 40:
 		var t0: int = Time.get_ticks_usec()
 		await get_tree().process_frame
@@ -116,7 +116,7 @@ func _p_inventario() -> void:
 	print("[PANTALLAS]      (%d montones, %d agrupados, %d piezas)" % [c[0].size(), c[1].size(), c[3].size()])
 	await _medir("   materiales: rejilla_objetos", func():
 		MenuScaffold.vaciar(inv._lista)
-		MenuScaffold.rejilla_objetos(inv._lista, c[3], 0, inv._pick, inv._columnas(), inv.LADO_CELDA))
+		MenuScaffold._TRejillas.rejilla_objetos(inv._lista, c[3], 0, inv._pick, inv._columnas(), inv.LADO_CELDA))
 	inv._set_open(false)
 	inv.queue_free()
 
@@ -294,7 +294,7 @@ func _p_taller() -> void:
 			f.call()
 			Game.mejora.cerrar_recuento_hogar()
 	await _medir("   ficha: _capar_y_publicar", envuelto.call(func(): R._capar_y_publicar(r)))
-	await _medir("   ficha: banner_item", func(): MenuScaffold.vaciar(vb); MenuScaffold.banner_item(vb, r.resultado, "", "x"))
+	await _medir("   ficha: banner_item", func(): MenuScaffold.vaciar(vb); MenuScaffold._TPastillasModal.banner_item(vb, r.resultado, "", "x"))
 	await _medir("   ficha: resumen", func(): r.resultado.resumen(Game.player_max_hp(), Game.player_max_mp()))
 	await _medir("   ficha: pociones_de_seleccion", func(): Game.mejora.pociones_de_seleccion(r, R._seleccion))
 	await _medir("   ficha: _ingrediente x todos", envuelto.call(func():
@@ -341,7 +341,7 @@ func _p_maestro() -> void:
 	men._on_tab(men.TAB_TECNICAS)
 	var pj: PersonajeData = men._pj()
 	await _medir("   tecnicas: retratos", func():
-		MenuScaffold.retratos(men._fila_retratos, men._gente(), men._pj_sel, Game.party.size(), men._pick_persona))
+		MenuScaffold._TRetratosMenu.retratos(men._fila_retratos, men._gente(), men._pj_sel, Game.party.size(), men._pick_persona))
 	await _medir("   retratos: solo huellas (x%d)" % men._gente().size(), func():
 		var esc: float = RetratoHorneado.escala_pantalla()
 		for q in men._gente():

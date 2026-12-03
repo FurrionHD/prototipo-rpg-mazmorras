@@ -224,8 +224,8 @@ const _TPoblacion = preload("res://scripts/world/piso/poblacion.gd")
 var poblacion: _TPoblacion = _TPoblacion.new(self)   # poblacion
 const _TLejanos = preload("res://scripts/world/piso/lejanos.gd")
 var lejanos: _TLejanos = _TLejanos.new(self)   # los lejanos y los cadaveres
-const _TDevPiso = preload("res://scripts/world/piso/dev_piso.gd")
-var dev_piso: _TDevPiso = _TDevPiso.new(self)   # de desarrollo
+const _TDepurarPiso = preload("res://scripts/world/piso/depurar_piso.gd")
+var depurar_piso: _TDepurarPiso = _TDepurarPiso.new(self)   # de desarrollo
 const _TAvisosPiso = preload("res://scripts/world/piso/avisos_piso.gd")
 var avisos_piso: _TAvisosPiso = _TAvisosPiso.new(self)   # celdas y avisos
 # <<< FIN DE LOS TEMAS >>>

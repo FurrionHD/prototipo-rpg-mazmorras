@@ -264,7 +264,7 @@ const ACERO := Color(0.78, 0.81, 0.86)
 #   material                                                 -> su RANGO (0..4)
 #   cristal                                                  -> su CALIDAD (escala propia)
 #   consumible                                               -> su TIER (0..2)
-# No se delega en MenuScaffold.color_de_item porque aquel devuelve null para lo que no tiene escala
+# No se delega en MenuScaffold._TCarruselItems.color_de_item porque aquel devuelve null para lo que no tiene escala
 # y aqui hace falta SIEMPRE un color: una celda sin marco no se puede dibujar.
 static func color_escala(item: Resource) -> Color:
 	return Upgrades.rareza_color(escalon(item))

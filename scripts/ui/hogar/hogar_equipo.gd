@@ -241,8 +241,8 @@ func _acciones() -> void:
 	fila.alignment = BoxContainer.ALIGNMENT_CENTER
 	fila.add_theme_constant_override("separation", 12)
 	hogar._content.add_child(fila)
-	var ed: Button = MenuScaffold.pastilla(fila, "Editar equipo", abrir_editor)
-	ed.custom_minimum_size = Vector2(200, MenuScaffold.ALTO_BOTON)
+	var ed: Button = MenuScaffold._TPastillasModal.pastilla(fila, "Editar equipo", abrir_editor)
+	ed.custom_minimum_size = Vector2(200, MenuScaffold._TRejillas.ALTO_BOTON)
 
 	var pj: PersonajeData = Game.pj_por_uid(_sel_uid)
 	if pj != null:
@@ -250,9 +250,9 @@ func _acciones() -> void:
 	# GUARDAR LOS MATERIALES DESDE AQUI, nada mas entrar en casa (lo pidio el usuario: ir hasta el Cofre
 	# y a su seccion de Materiales cada vuelta era un rodeo). Sin modal: es lo mismo que el boton de
 	# bloque del Cofre y se deshace recogiendo.
-	var guardar: Button = MenuScaffold.pastilla(fila, "Guardar materiales", _guardar_materiales, false,
+	var guardar: Button = MenuScaffold._TPastillasModal.pastilla(fila, "Guardar materiales", _guardar_materiales, false,
 		not Game.bolsa.esta_vacio())
-	guardar.custom_minimum_size = Vector2(200, MenuScaffold.ALTO_BOTON)
+	guardar.custom_minimum_size = Vector2(200, MenuScaffold._TRejillas.ALTO_BOTON)
 	guardar.tooltip_text = "Deja en casa todos los materiales que llevas. Los cristales no: esos se venden en la tienda."
 
 
@@ -273,17 +273,17 @@ func _guardar_materiales() -> void:
 
 func _acciones_del_elegido(fila: HBoxContainer, pj: PersonajeData) -> void:
 	var es_lider: bool = pj == Game.lider()
-	var cab: Button = MenuScaffold.pastilla(fila, "Va en cabeza" if es_lider else "Llevar en cabeza",
+	var cab: Button = MenuScaffold._TPastillasModal.pastilla(fila, "Va en cabeza" if es_lider else "Llevar en cabeza",
 		func():
 			Game.cambiar_lider(Game.party.find(pj))
 			_avisar_cambio_lider()
 			hogar._aviso = "%s va en cabeza." % pj.nombre
 			hogar._aviso_ok = true
 			hogar._rebuild(), false, not es_lider)
-	cab.custom_minimum_size = Vector2(200, MenuScaffold.ALTO_BOTON)
+	cab.custom_minimum_size = Vector2(200, MenuScaffold._TRejillas.ALTO_BOTON)
 	cab.tooltip_text = "El que va en cabeza es el cuerpo que mueves por el mapa. También se cambia con las teclas 1, 2, 3 y 4."
-	var asp: Button = MenuScaffold.pastilla(fila, "Aspecto", func(): _editar_aspecto(pj), false)
-	asp.custom_minimum_size = Vector2(160, MenuScaffold.ALTO_BOTON)
+	var asp: Button = MenuScaffold._TPastillasModal.pastilla(fila, "Aspecto", func(): _editar_aspecto(pj), false)
+	asp.custom_minimum_size = Vector2(160, MenuScaffold._TRejillas.ALTO_BOTON)
 
 
 func pedir_orden_cuando_llegue(orden: Array) -> void:

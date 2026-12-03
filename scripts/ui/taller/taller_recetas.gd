@@ -123,7 +123,7 @@ func _filtrar(recetas: Array) -> Array:
 	var iconos: Array = tipos.map(func(x): return FILTRO_ICONOS[x + 1])
 	if _filtro >= nombres.size():
 		_filtro = 0
-	MenuScaffold.subpestanas(t.barra_sub, nombres, iconos, _filtro, _on_filtro)
+	MenuScaffold._TPiezasMenu.subpestanas(t.barra_sub, nombres, iconos, _filtro, _on_filtro)
 	if _filtro == 0:
 		return recetas
 	var tipo: int = int(tipos[_filtro])
@@ -214,7 +214,7 @@ func _ficha(vb: VBoxContainer) -> void:
 		etiqueta = String(FILTROS[_tipo_de(res) + 1]) if _tipo_de(res) >= 0 else ""
 		if r.es_mejora():
 			etiqueta += "  ·  mejora de %s" % r.pocion_base.nombre
-	MenuScaffold.banner_item(vb, res, "", etiqueta)
+	MenuScaffold._TPastillasModal.banner_item(vb, res, "", etiqueta)
 
 	# QUE HACE, antes de gastar los ingredientes. En un plato son varias lineas (lo que sube y cuanto
 	# dura), todo derivado de sus efectos: aqui no hay ni una cifra escrita a mano.
@@ -236,7 +236,7 @@ func _ficha(vb: VBoxContainer) -> void:
 		var tengo_p: int = int(Game.consumables.get(r.pocion_base, 0))
 		var fila := HBoxContainer.new()
 		fila.add_theme_constant_override("separation", 8)
-		MenuScaffold.celda_suelta(fila, r.pocion_base, LADO_CELDA_ING)
+		MenuScaffold._TPastillasModal.celda_suelta(fila, r.pocion_base, LADO_CELDA_ING)
 		var col := VBoxContainer.new()
 		col.add_theme_constant_override("separation", 0)
 		# ESTIRADA: sin esto la columna nace a ancho cero, el autowrap de la ficha parte el nombre y sale
@@ -287,7 +287,7 @@ func _ingrediente(vb: VBoxContainer, i: int, mat: MaterialData, necesita: int) -
 	var puestas: int = Game.forja.uds_seleccion(sel)
 	var fila := HBoxContainer.new()
 	fila.add_theme_constant_override("separation", 8)
-	MenuScaffold.celda_suelta(fila, mat, LADO_CELDA_ING, "T%d" % int(mat.tier))
+	MenuScaffold._TPastillasModal.celda_suelta(fila, mat, LADO_CELDA_ING, "T%d" % int(mat.tier))
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 0)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -329,7 +329,7 @@ func _ingrediente(vb: VBoxContainer, i: int, mat: MaterialData, necesita: int) -
 		lab.custom_minimum_size = Vector2(88, 0)
 		lab.add_theme_color_override("font_color", MaterialItem.crear(mat, ci).color())
 		r.add_child(lab)
-		MenuScaffold.stepper(r, int(sel.get(cal, 0)), 0, disp,
+		MenuScaffold._TRejillas.stepper(r, int(sel.get(cal, 0)), 0, disp,
 			func(n: int) -> void: _set_sel(i, ci, n),
 			func(n: int) -> void: _set_sel(i, ci, n, false))
 		vb.add_child(r)
@@ -361,11 +361,11 @@ func _doble(vb: VBoxContainer, r: RecipeData, hornadas: int) -> void:
 	var claves: Array = []
 	for p in probs:
 		claves.append(roundi(float(p) * 100.0))
-	for tramo in MenuScaffold.tramos_iguales(claves):
+	for tramo in MenuScaffold._TRejillas.tramos_iguales(claves):
 		var p2: float = float(probs[int(tramo["i"])])
 		var l2 := Label.new()
 		l2.text = "%s  ·  %d %%" % [
-			MenuScaffold.etiqueta_tramo(tramo, pieza.capitalize(), t.pieza_txt(2).capitalize()),
+			MenuScaffold._TRejillas.etiqueta_tramo(tramo, pieza.capitalize(), t.pieza_txt(2).capitalize()),
 			roundi(p2 * 100.0)]
 		l2.add_theme_color_override("font_color", t.VERDE if p2 > 0.0 else t.GRIS)
 		vb.add_child(l2)
@@ -384,7 +384,7 @@ func _pie(r: RecipeData, hornadas: int) -> void:
 	k.text = "Cantidad"
 	k.add_theme_color_override("font_color", Color(0.7, 0.8, 0.95))
 	fila.add_child(k)
-	MenuScaffold.stepper(fila, _cantidad, 1, 99, func(v: int) -> void: _cantidad = v)
+	MenuScaffold._TRejillas.stepper(fila, _cantidad, 1, 99, func(v: int) -> void: _cantidad = v)
 	var auto_mej := Button.new()
 	auto_mej.text = "Auto ▲"
 	auto_mej.tooltip_text = "Rellena empezando por el mejor material que tengas (puro, intacto...). Más probabilidad de que salga doble."
@@ -408,7 +408,7 @@ func _pie(r: RecipeData, hornadas: int) -> void:
 	var txt: String = "Elige materiales suficientes"
 	if hornadas >= 1:
 		txt = "%s  (%d %s)" % [verbo, piezas, t.pieza_txt(piezas)]
-	MenuScaffold.pastilla(vb, txt, _on_fabricar, true, hornadas >= 1)
+	MenuScaffold._TPastillasModal.pastilla(vb, txt, _on_fabricar, true, hornadas >= 1)
 
 
 # Fija (absoluto) el contador de (ingrediente i, calidad cal) a `n`, acotado a lo que tienes en el

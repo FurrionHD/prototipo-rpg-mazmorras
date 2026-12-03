@@ -430,7 +430,7 @@ func _medir_retratos() -> void:
 	var mejor: float = INF
 	for tanda in 3:
 		var t0: int = Time.get_ticks_usec()
-		MenuScaffold.retratos(fila, gente, 0, Game.party.size(), func(_i): pass)
+		MenuScaffold._TRetratosMenu.retratos(fila, gente, 0, Game.party.size(), func(_i): pass)
 		mejor = minf(mejor, float(Time.get_ticks_usec() - t0))
 	var munecos: Array = []
 	_juntar(fila, munecos)

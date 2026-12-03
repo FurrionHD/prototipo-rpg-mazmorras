@@ -66,8 +66,8 @@ const CLAVE := "cuerpo"
 # rata (redondas en los tres ejes para que no se vieran de canto) y por el mismo motivo: a este
 # tamaño de pixel, lo fiel se lee peor que lo legible.
 const R_CUELLO := 2.8
-const R_CABEZA := PoseJugador.CABEZA_R
-# EL PECHO ES MAS ESTRECHO QUE LOS HOMBROS (8.8 contra los 9.8 de PoseJugador.HOMBRO.x), y eso es
+const R_CABEZA := PoseJugador._TMontajeEsqueleto.CABEZA_R
+# EL PECHO ES MAS ESTRECHO QUE LOS HOMBROS (8.8 contra los 9.8 de PoseJugador._TMontajeEsqueleto.HOMBRO.x), y eso es
 # deliberado, y por DOS unidades enteras y no por un pelo: con el hombro justo en el filo del pecho
 # el brazo se quedaba medio enterrado dentro del tronco y lo que se veia era un bulto con manchas a
 # los lados. Tiene que COLGAR por fuera, como en las referencias.
@@ -189,16 +189,16 @@ static func colores() -> Array:
 # Y CUAL ES EL MAS LEJANO CAMBIA CON LA DIRECCION, que es lo que hace falta entender aqui: mirando
 # al este, el brazo izquierdo esta detras del cuerpo; mirando al oeste, delante. Eso no se resuelve
 # con una tabla de ocho casos sino preguntando la PROFUNDIDAD de cada miembro
-# (PoseJugador.profundidad) y ordenando. Sale gratis y no se puede quedar desfasado.
+# (PoseJugador._TProyeccion.profundidad) y ordenando. Sale gratis y no se puede quedar desfasado.
 static func pintar(esq: Dictionary, piezas: Array) -> void:
 	var p: Dictionary = esq["puntos"]
 	# (16/11) SIN la sombra del suelo: ya no va horneada, la pinta el juego (SombraSuelo, en MunecoJugador).
 
 	# Que lado queda mas lejos de la camara. Menos profundidad = mas al fondo.
-	var pierna_izq_prof: float = PoseJugador.profundidad(esq, PoseJugador.P_PIE_IZQ)
-	var pierna_der_prof: float = PoseJugador.profundidad(esq, PoseJugador.P_PIE_DER)
-	var brazo_izq_prof: float = PoseJugador.profundidad(esq, PoseJugador.P_HOMBRO_IZQ)
-	var brazo_der_prof: float = PoseJugador.profundidad(esq, PoseJugador.P_HOMBRO_DER)
+	var pierna_izq_prof: float = PoseJugador._TProyeccion.profundidad(esq, PoseJugador._TMontajeEsqueleto.P_PIE_IZQ)
+	var pierna_der_prof: float = PoseJugador._TProyeccion.profundidad(esq, PoseJugador._TMontajeEsqueleto.P_PIE_DER)
+	var brazo_izq_prof: float = PoseJugador._TProyeccion.profundidad(esq, PoseJugador._TProyeccion.P_HOMBRO_IZQ)
+	var brazo_der_prof: float = PoseJugador._TProyeccion.profundidad(esq, PoseJugador._TProyeccion.P_HOMBRO_DER)
 
 	# 1. El brazo del fondo, lo primero de todo: lo tapa hasta el tronco.
 	#
@@ -238,7 +238,7 @@ static func pintar(esq: Dictionary, piezas: Array) -> void:
 		_brazo(piezas, esq, izq_al_fondo, tono_fondo, false)
 
 	# 2. Las piernas, la del fondo primero. La de DELANTE lleva linea, y contra la de atras: es lo
-	#    unico que las separa cuando se cruzan al andar (van juntas, ver PoseJugador.PIE_X).
+	#    unico que las separa cuando se cruzan al andar (van juntas, ver PoseJugador._TMontajeEsqueleto.PIE_X).
 	#
 	#    Y EL TONO DE LA DE ATRAS DEPENDE DE LA DIRECCION, no de la zancada. Es el mismo criterio que
 	#    los brazos y por el mismo motivo: DE FRENTE Y DE ESPALDAS LAS DOS PIERNAS VAN IGUALES.
@@ -254,26 +254,26 @@ static func pintar(esq: Dictionary, piezas: Array) -> void:
 	_pierna(piezas, esq, not izq_pierna_al_fondo, Tono.PIEL, [tono_pierna_fondo])
 
 	# 3. El tronco. La cadera antes que el pecho: asi el pecho tapa la junta y no se ve el corte.
-	PoseJugador.poner(piezas, esq, p[PoseJugador.P_CADERA], R_CADERA, Tono.PIEL_S)
-	PoseJugador.poner(piezas, esq, p[PoseJugador.P_TORSO], R_TORSO, Tono.PIEL)
+	PoseJugador._TProyeccion.poner(piezas, esq, p[PoseJugador._TMontajeEsqueleto.P_CADERA], R_CADERA, Tono.PIEL_S)
+	PoseJugador._TProyeccion.poner(piezas, esq, p[PoseJugador._TMontajeEsqueleto.P_TORSO], R_TORSO, Tono.PIEL)
 	# El realce del pecho va MAS ALTO que su eje (la luz viene de arriba), asi que en pantalla queda
 	# desplazado hacia arriba y la mitad de abajo se queda en tono base = el costado en penumbra.
 	# Solo sobre PIEL, para no pisar el contorno ni aclarar la cadera.
-	var alto_pecho: Vector3 = p[PoseJugador.P_TORSO] + Vector3(0.0, 0.0, R_TORSO.z * 0.62)
-	PoseJugador.poner(piezas, esq, alto_pecho,
+	var alto_pecho: Vector3 = p[PoseJugador._TMontajeEsqueleto.P_TORSO] + Vector3(0.0, 0.0, R_TORSO.z * 0.62)
+	PoseJugador._TProyeccion.poner(piezas, esq, alto_pecho,
 		Vector3(R_TORSO.x * 0.68, R_TORSO.y * 0.85, R_TORSO.z * 0.55), Tono.PIEL_L,
 		{"solo_sobre": [Tono.PIEL]})
 
 	# 4. Cuello y cabeza.
-	# El cuello va LARGO a proposito (ver PoseJugador.CUELLO): tiene que solapar de verdad con el
+	# El cuello va LARGO a proposito (ver PoseJugador._TMontajeEsqueleto.CUELLO): tiene que solapar de verdad con el
 	# pecho por abajo y con la cabeza por arriba, no rozarlos.
 	# EL CUELLO VA DEL MISMO TONO QUE EL TRONCO. En PIEL_S se leia como una BANDA OSCURA entre la
 	# cabeza y el cuerpo -- una juntura dura, como si la cabeza fuera una pieza encajada. En las
 	# referencias no hay tono de cuello: la cabeza y el cuerpo son la misma carne y lo unico que los
 	# separa es el estrechamiento de la silueta.
-	PoseJugador.poner(piezas, esq, p[PoseJugador.P_CUELLO],
+	PoseJugador._TProyeccion.poner(piezas, esq, p[PoseJugador._TMontajeEsqueleto.P_CUELLO],
 		Vector3(R_CUELLO, R_CUELLO, 3.0), Tono.PIEL)
-	PoseJugador.poner(piezas, esq, p[PoseJugador.P_CABEZA],
+	PoseJugador._TProyeccion.poner(piezas, esq, p[PoseJugador._TMontajeEsqueleto.P_CABEZA],
 		Vector3(R_CABEZA, R_CABEZA * 0.90, R_CABEZA * 0.96), Tono.PIEL)
 	# NO LLEVA REALCE EN LA CORONILLA, y esto se probo y se quito.
 	#
@@ -308,33 +308,33 @@ static func pintar(esq: Dictionary, piezas: Array) -> void:
 # paso tiene que ser menor que el grosor -- si no, la pierna sale a trozos sueltos flotando.
 #
 # 'sobre' es contra que tonos se dibuja su LINEA INTERIOR (vacio = sin linea). La de delante la lleva
-# contra la de atras, y no es un adorno: con las piernas juntas (ver PoseJugador.PIE_X) se solapan de
+# contra la de atras, y no es un adorno: con las piernas juntas (ver PoseJugador._TMontajeEsqueleto.PIE_X) se solapan de
 # verdad al andar, y sin la linea la zancada se lee como un solo bulto que se ensancha.
 static func _pierna(piezas: Array, esq: Dictionary, izq: bool, tono: int, sobre: Array) -> void:
 	var p: Dictionary = esq["puntos"]
-	var rodilla: Vector3 = p[PoseJugador.P_RODILLA_IZQ if izq else PoseJugador.P_RODILLA_DER]
-	var pie: Vector3 = p[PoseJugador.P_PIE_IZQ if izq else PoseJugador.P_PIE_DER]
-	var cadera: Vector3 = p[PoseJugador.P_CADERA]
+	var rodilla: Vector3 = p[PoseJugador._TMontajeEsqueleto.P_RODILLA_IZQ if izq else PoseJugador._TMontajeEsqueleto.P_RODILLA_DER]
+	var pie: Vector3 = p[PoseJugador._TMontajeEsqueleto.P_PIE_IZQ if izq else PoseJugador._TMontajeEsqueleto.P_PIE_DER]
+	var cadera: Vector3 = p[PoseJugador._TMontajeEsqueleto.P_CADERA]
 	# El muslo arranca del LATERAL de la cadera, no de su centro: naciendo en el centro las dos
 	# piernas salian del mismo punto y de frente se veia un solo tronco que se bifurcaba muy abajo.
-	var arranque := Vector3((1.0 if izq else -1.0) * PoseJugador.PIE_X * 0.82,
+	var arranque := Vector3((1.0 if izq else -1.0) * PoseJugador._TMontajeEsqueleto.PIE_X * 0.82,
 		cadera.y, cadera.z - 2.0)
 	var tobillo: Vector3 = pie + Vector3(0.0, 0.0, R_PIE.z)
 	if not sobre.is_empty():
 		var o := {"solo_sobre": sobre}
-		PoseJugador.cadena(piezas, esq, arranque, rodilla,
+		PoseJugador._TProyeccion.cadena(piezas, esq, arranque, rodilla,
 			R_MUSLO + LINEA, R_PANTORRILLA + LINEA, Tono.SOMBRA, o)
-		PoseJugador.cadena(piezas, esq, rodilla, tobillo,
+		PoseJugador._TProyeccion.cadena(piezas, esq, rodilla, tobillo,
 			R_PANTORRILLA + LINEA, R_PANTORRILLA * 0.85 + LINEA, Tono.SOMBRA, o)
-	PoseJugador.cadena(piezas, esq, arranque, rodilla, R_MUSLO, R_PANTORRILLA, tono)
-	PoseJugador.cadena(piezas, esq, rodilla, tobillo,
+	PoseJugador._TProyeccion.cadena(piezas, esq, arranque, rodilla, R_MUSLO, R_PANTORRILLA, tono)
+	PoseJugador._TProyeccion.cadena(piezas, esq, rodilla, tobillo,
 		R_PANTORRILLA, R_PANTORRILLA * 0.85, tono)
 	# El pie es una pieza aparte y ALARGADA hacia donde se mira: sin el, la pierna acaba en un
 	# muñon redondo y el personaje parece de puntillas.
 	# Va OSCURO (y con tono propio, no con el del contorno como antes): unas botas oscuras son lo que
 	# separa la pierna del suelo, y al quedar casi del color de la linea de contorno la silueta se
 	# apoya en vez de flotar. Es tambien la unica pieza del cuerpo que se ve entera desde arriba.
-	PoseJugador.poner(piezas, esq, pie, R_PIE, Tono.CALZADO)
+	PoseJugador._TProyeccion.poner(piezas, esq, pie, R_PIE, Tono.CALZADO)
 
 
 # Un brazo: hombro, antebrazo y mano. LOS DOS BRAZOS SE DIBUJAN EXACTAMENTE IGUAL DE GORDOS. Lo que
@@ -364,9 +364,9 @@ static func _pierna(piezas: Array, esq: Dictionary, izq: bool, tono: int, sobre:
 static func _brazo(piezas: Array, esq: Dictionary, izq: bool, tono: int,
 		linea: bool = false, sobre: Array = []) -> void:
 	var p: Dictionary = esq["puntos"]
-	var hombro: Vector3 = p[PoseJugador.P_HOMBRO_IZQ if izq else PoseJugador.P_HOMBRO_DER]
-	var codo: Vector3 = p[PoseJugador.P_CODO_IZQ if izq else PoseJugador.P_CODO_DER]
-	var mano: Vector3 = p[PoseJugador.P_MANO_IZQ if izq else PoseJugador.P_MANO_DER]
+	var hombro: Vector3 = p[PoseJugador._TProyeccion.P_HOMBRO_IZQ if izq else PoseJugador._TProyeccion.P_HOMBRO_DER]
+	var codo: Vector3 = p[PoseJugador._TMontajeEsqueleto.P_CODO_IZQ if izq else PoseJugador._TMontajeEsqueleto.P_CODO_DER]
+	var mano: Vector3 = p[PoseJugador._TMontajeEsqueleto.P_MANO_IZQ if izq else PoseJugador._TProyeccion.P_MANO_DER]
 	# EL BRAZO ARRANCA UN POCO POR DENTRO DEL PECHO, no en el punto del hombro exacto.
 	#
 	# El hombro cae justo en el BORDE de la elipse del torso, y ahi la elipse ya casi no tiene altura
@@ -378,21 +378,21 @@ static func _brazo(piezas: Array, esq: Dictionary, izq: bool, tono: int,
 	# PERO LO JUSTO. Iba a 0,72 del hombro y 1,6 por debajo, y eso metia el arranque tan adentro que
 	# el pecho se tragaba media manga: el brazo del fondo asomaba un trozo distinto en cada
 	# fotograma, que es la otra mitad de "el de atras o es muy corto o muy largo". Con los hombros ya
-	# por fuera del pecho (ver PoseJugador.HOMBRO), 0,88 basta para agarrarse.
+	# por fuera del pecho (ver PoseJugador._TMontajeEsqueleto.HOMBRO), 0,88 basta para agarrarse.
 	var arranque := Vector3(hombro.x * 0.88, hombro.y, hombro.z - 2.0)
 	if linea and not sobre.is_empty():
 		var o := {"solo_sobre": sobre}
 		# Desde media manga, NO desde el hombro: ver LINEA_DESDE. Cerrarla arriba corta el brazo.
 		var desde: Vector3 = arranque.lerp(codo, LINEA_DESDE)
-		PoseJugador.cadena(piezas, esq, desde, codo,
+		PoseJugador._TProyeccion.cadena(piezas, esq, desde, codo,
 			lerpf(R_BRAZO, R_ANTEBRAZO, LINEA_DESDE) + LINEA, R_ANTEBRAZO + LINEA, Tono.SOMBRA, o)
-		PoseJugador.cadena(piezas, esq, codo, mano,
+		PoseJugador._TProyeccion.cadena(piezas, esq, codo, mano,
 			R_ANTEBRAZO + LINEA, R_ANTEBRAZO * 0.92 + LINEA, Tono.SOMBRA, o)
 		var m: float = R_MANO + LINEA_MANO
-		PoseJugador.poner(piezas, esq, mano, Vector3(m, m, m), Tono.SOMBRA, o)
+		PoseJugador._TProyeccion.poner(piezas, esq, mano, Vector3(m, m, m), Tono.SOMBRA, o)
 	# TODO EL BRAZO ES PIEL, incluida la mano. Antes el brazo iba en tono de tela y solo la mano en
 	# carne (era una manga), y con la capa del cuerpo teñida tenia sentido; ahora el cuerpo va
 	# desnudo y una manga aqui seria ropa que no llevas puesta. La ropa la traeran sus capas.
-	PoseJugador.cadena(piezas, esq, arranque, codo, R_BRAZO, R_ANTEBRAZO, tono)
-	PoseJugador.cadena(piezas, esq, codo, mano, R_ANTEBRAZO, R_ANTEBRAZO * 0.92, tono)
-	PoseJugador.poner(piezas, esq, mano, Vector3(R_MANO, R_MANO, R_MANO), tono)
+	PoseJugador._TProyeccion.cadena(piezas, esq, arranque, codo, R_BRAZO, R_ANTEBRAZO, tono)
+	PoseJugador._TProyeccion.cadena(piezas, esq, codo, mano, R_ANTEBRAZO, R_ANTEBRAZO * 0.92, tono)
+	PoseJugador._TProyeccion.poner(piezas, esq, mano, Vector3(R_MANO, R_MANO, R_MANO), tono)

@@ -3,7 +3,7 @@
 #  LAS POSES DEL ARCO Y LA BALLESTA (03/10/2026). Aparte de PoseJugador, como PoseBaston; las pide
 #  PoseJugador._pose antes que nada. El dibujo del arma es ArcoSprites, que lee de aqui hacia donde apunta.
 #
-#  LAS MANOS VAN A UN PUNTO ('mano_*_en', PoseJugador._codo_hacia): tensar es llevar la mano a la cara y el
+#  LAS MANOS VAN A UN PUNTO ('mano_*_en', PoseJugador._TMontajeEsqueleto._codo_hacia): tensar es llevar la mano a la cara y el
 #  brazo rigido no llega. Los puntos se escriben EN EL MARCO DEL PECHO GIRADO (y = hacia el blanco, x = su
 #  izquierda, z = arriba) y _pecho los pasa al del cuerpo deshaciendo la torsion que les toca por su altura:
 #  asi la mano cae donde se escribio aunque el tronco este girado tres cuartos.
@@ -23,7 +23,7 @@ const ANIMS := ["guardia_arco", "guardia_arco_and", "guardia_arco_cor", "desenva
 	"defensa_ballesta"]
 
 # EL ARCO: tres cuartos de lado, el hombro IZQUIERDO hacia el blanco. Con la torsion positiva es el izquierdo el
-# que se adelanta (ver PoseJugador.proyectar).
+# que se adelanta (ver PoseJugador._TProyeccion.proyectar).
 const TOR_ARCO := 0.6
 # LA BALLESTA: menos de lado, la culata junto al costado derecho.
 const TOR_BALL := 0.45
@@ -75,9 +75,9 @@ static func _p(t: float, keys: Array) -> Vector3:
 
 
 # Un punto del marco del pecho (girado 'tor') al del cuerpo, deshaciendo la torsion que le toca por su altura
-# (la misma cuenta que PoseJugador.ang_en, sin agacharse: los arqueros van casi de pie).
+# (la misma cuenta que PoseJugador._TProyeccion.ang_en, sin agacharse: los arqueros van casi de pie).
 static func _pecho(tor: float, d: Vector3) -> Vector3:
-	var fr: float = clampf((d.z - PoseJugador.CADERA.z) / PoseJugador.TORSION_TRAMO, 0.0, 1.0)
+	var fr: float = clampf((d.z - PoseJugador._TProyeccion.CADERA.z) / PoseJugador._TProyeccion.TORSION_TRAMO, 0.0, 1.0)
 	var v: Vector2 = Vector2(d.x, d.y).rotated(-tor * fr)
 	return Vector3(v.x, v.y, d.z)
 
@@ -85,7 +85,7 @@ static func _pecho(tor: float, d: Vector3) -> Vector3:
 # Una DIRECCION del marco del pecho al del cuerpo, a la altura 'z' (la del agarre: el arma gira entera con
 # la torsion de la mano que la lleva, ver ArmaSprites.pintar).
 static func _dir(tor: float, d: Vector3, z: float) -> Vector3:
-	var fr: float = clampf((z - PoseJugador.CADERA.z) / PoseJugador.TORSION_TRAMO, 0.0, 1.0)
+	var fr: float = clampf((z - PoseJugador._TProyeccion.CADERA.z) / PoseJugador._TProyeccion.TORSION_TRAMO, 0.0, 1.0)
 	var v: Vector2 = Vector2(d.x, d.y).rotated(-tor * fr)
 	return Vector3(v.x, v.y, d.z).normalized()
 

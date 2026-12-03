@@ -37,7 +37,7 @@ func pintar() -> void:
 	le.text = _input
 	le.placeholder_text = "Cantidad"
 	le.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	le.custom_minimum_size = Vector2(0, MenuScaffold.ALTO_BOTON)
+	le.custom_minimum_size = Vector2(0, MenuScaffold._TRejillas.ALTO_BOTON)
 	le.add_theme_font_size_override("font_size", 20)
 	le.text_changed.connect(func(t: String): _input = t)
 	col.add_child(le)
@@ -50,7 +50,7 @@ func pintar() -> void:
 	for n in RAPIDAS:
 		var b := Button.new()
 		b.text = "+%d" % n
-		MenuScaffold.estilo_chip(b, false)
+		MenuScaffold._TPastillasModal.estilo_chip(b, false)
 		b.custom_minimum_size = Vector2(90, 32)
 		b.pressed.connect(func():
 			_input = str(_cantidad() + int(n))
@@ -61,12 +61,12 @@ func pintar() -> void:
 	acc.alignment = BoxContainer.ALIGNMENT_CENTER
 	acc.add_theme_constant_override("separation", 12)
 	col.add_child(acc)
-	var dep: Button = MenuScaffold.pastilla(acc, "Guardar en la hucha", _depositar)
-	dep.custom_minimum_size = Vector2(210, MenuScaffold.ALTO_BOTON)
-	var ret: Button = MenuScaffold.pastilla(acc, "Sacar de la hucha", _retirar, false)
-	ret.custom_minimum_size = Vector2(210, MenuScaffold.ALTO_BOTON)
+	var dep: Button = MenuScaffold._TPastillasModal.pastilla(acc, "Guardar en la hucha", _depositar)
+	dep.custom_minimum_size = Vector2(210, MenuScaffold._TRejillas.ALTO_BOTON)
+	var ret: Button = MenuScaffold._TPastillasModal.pastilla(acc, "Sacar de la hucha", _retirar, false)
+	ret.custom_minimum_size = Vector2(210, MenuScaffold._TRejillas.ALTO_BOTON)
 
-	MenuScaffold.nota(col, "En compañía la hucha es de todos: lo que guardes lo puede sacar tu compañero.")
+	MenuScaffold._TPiezasMenu.nota(col, "En compañía la hucha es de todos: lo que guardes lo puede sacar tu compañero.")
 
 
 func _saldo(padre: Control, que: String, cuanto: int, color: Color) -> void:

@@ -38,7 +38,7 @@ var _enc_clase: Dictionary = {}      # uid -> Encargos.Clase (con que pelea)
 func _build_encargos() -> void:
 	# Las dos subpestañas con icono, en la fila de subpestañas del armazon (como las del inventario); el
 	# nombre del apartado sale arriba a la izquierda, bajo "Hogar".
-	MenuScaffold.subpestanas(hogar.barra_sub, [ENCARGO_SUBS[0][0], ENCARGO_SUBS[1][0]],
+	MenuScaffold._TPiezasMenu.subpestanas(hogar.barra_sub, [ENCARGO_SUBS[0][0], ENCARGO_SUBS[1][0]],
 		["correr", "pergamino"], _enc_sub, func(i: int):
 			_enc_sub = i
 			hogar._aviso = ""
@@ -125,7 +125,7 @@ func _build_encargos_curso() -> void:
 	var lista: Array = Net.hogar.encargos_visibles()
 	MenuScaffold.titulo(hogar._lista, "En marcha (%d)" % lista.size(), 14)
 	if lista.is_empty():
-		MenuScaffold.nota(hogar._lista, "No hay nadie fuera. En «Mandar uno» eliges a quién mandas, a qué "
+		MenuScaffold._TPiezasMenu.nota(hogar._lista, "No hay nadie fuera. En «Mandar uno» eliges a quién mandas, a qué "
 			+ "piso y cuánto tiempo. El tiempo corre de verdad, así que siguen aunque cierres el juego.")
 		return
 	# El elegido: el que estaba, si sigue; si no, el primero (los que ya han vuelto van antes).
@@ -243,7 +243,7 @@ func _detalle_encargo(e: Dictionary) -> void:
 					pj = Net.hogar.pj_de_fila(f as Dictionary)
 					break
 		if pj != null:
-			MenuScaffold._retrato(fila, pj, 0, false, true, func(_i: int): pass)
+			MenuScaffold._TRetratosMenu._retrato(fila, pj, 0, false, true, func(_i: int): pass)
 		else:
 			var l := Label.new()
 			l.text = String(m.get("nombre", "?"))
@@ -255,14 +255,14 @@ func _detalle_encargo(e: Dictionary) -> void:
 
 	_aire(hogar._content)
 	if not listo:
-		MenuScaffold.fila(hogar._content, "Vuelven en", Encargos.texto_restante(e))
+		MenuScaffold._TPiezasMenu.fila(hogar._content, "Vuelven en", Encargos.texto_restante(e))
 		var dur: float = maxf(1.0, float(e.get("duracion", 1)))
 		_barra_progreso(hogar._content, clampf(1.0 - float(Encargos.restante(e)) / dur, 0.0, 1.0))
 		_aire(hogar._content, 6)
 		var acciones := HBoxContainer.new()
 		acciones.add_theme_constant_override("separation", 8)
 		hogar._content.add_child(acciones)
-		var traer: Button = MenuScaffold.pastilla(acciones, "Traer de vuelta", func():
+		var traer: Button = MenuScaffold._TPastillasModal.pastilla(acciones, "Traer de vuelta", func():
 			Net.hogar.solicitar_traer_encargo(id)
 			hogar._aviso = "Vuelven a casa con lo que llevaban. Recógelo aquí mismo."
 			hogar._aviso_ok = true
@@ -279,7 +279,7 @@ func _detalle_encargo(e: Dictionary) -> void:
 	hogar._content.add_child(res)
 	if des != Encargos.EXITO:
 		var perd: int = int(round(100.0 * float(Encargos.PERDIDA[des])))
-		MenuScaffold.nota(hogar._content, "Pierden un %d %% de lo que traían de cada cosa, y ganan un %d %% menos de experiencia." % [
+		MenuScaffold._TPiezasMenu.nota(hogar._content, "Pierden un %d %% de lo que traían de cada cosa, y ganan un %d %% menos de experiencia." % [
 			perd, perd])
 
 	var piezas: Array = []
@@ -296,7 +296,7 @@ func _detalle_encargo(e: Dictionary) -> void:
 		cr.calidad = int((c_ as Dictionary)["calidad"])
 		piezas.append({"item": cr, "n": int((c_ as Dictionary)["n"])})
 	if piezas.is_empty():
-		MenuScaffold.nota(hogar._content, "Vuelven con las manos vacías.")
+		MenuScaffold._TPiezasMenu.nota(hogar._content, "Vuelven con las manos vacías.")
 	else:
 		var grid := GridContainer.new()
 		grid.columns = 9
@@ -313,16 +313,16 @@ func _detalle_encargo(e: Dictionary) -> void:
 	_aire(hogar._content, 6)
 	var dinero: int = int(e.get("dinero", 0))
 	if dinero > 0:
-		MenuScaffold.fila(hogar._content, "Cristales vendidos", "%d monedas a la hucha" % dinero)
+		MenuScaffold._TPiezasMenu.fila(hogar._content, "Cristales vendidos", "%d monedas a la hucha" % dinero)
 	if int(e.get("rotos", 0)) > 0:
-		MenuScaffold.fila(hogar._content, "Salieron rotos", "%d material%s" % [int(e["rotos"]), "" if int(e["rotos"]) == 1 else "es"])
+		MenuScaffold._TPiezasMenu.fila(hogar._content, "Salieron rotos", "%d material%s" % [int(e["rotos"]), "" if int(e["rotos"]) == 1 else "es"])
 	if int(e.get("perdido", 0)) > 0:
-		MenuScaffold.fila(hogar._content, "Se dejaron por peso", "%d  (mándales mejores mochilas)" % int(e["perdido"]))
+		MenuScaffold._TPiezasMenu.fila(hogar._content, "Se dejaron por peso", "%d  (mándales mejores mochilas)" % int(e["perdido"]))
 	if int(e.get("peleas", 0)) > 0:
-		MenuScaffold.fila(hogar._content, "Pelearon", "%d veces  ·  el equipo vuelve gastado" % int(e["peleas"]))
+		MenuScaffold._TPiezasMenu.fila(hogar._content, "Pelearon", "%d veces  ·  el equipo vuelve gastado" % int(e["peleas"]))
 
 	_aire(hogar._content, 6)
-	MenuScaffold.pastilla(hogar._content, "Recoger", func():
+	MenuScaffold._TPastillasModal.pastilla(hogar._content, "Recoger", func():
 		# De cliente el informe llega por _aviso_remoto: el botin lo reparte el host.
 		if Net._soy_cliente():
 			Net.hogar.solicitar_recoger_encargo(id)
@@ -496,7 +496,7 @@ func _build_reparto() -> void:
 	_aire(hogar._lista)
 	MenuScaffold.titulo(hogar._lista, "Reparto", 14)
 	if _enc_grupos.size() == 1:
-		MenuScaffold.nota(hogar._lista, "Todo a %s. Marca más cosas arriba para repartir." %
+		MenuScaffold._TPiezasMenu.nota(hogar._lista, "Todo a %s. Marca más cosas arriba para repartir." %
 			String(Encargos.NOMBRE_GRUPO.get(int(_enc_grupos.keys()[0]), "?")).to_lower())
 		return
 	for g_ in Encargos.Grupo.values():
@@ -530,7 +530,7 @@ func _build_reparto() -> void:
 		fila.add_child(pct)
 		_desliz[g] = {"s": s, "l": pct}
 		s.value_changed.connect(func(v: float): _mover_reparto(g, int(round(v))))
-	MenuScaffold.nota(hogar._lista, ("Si la mochila se llena, cada cosa ocupa la parte que le hayas dado; si sobra sitio, cada "
+	MenuScaffold._TPiezasMenu.nota(hogar._lista, ("Si la mochila se llena, cada cosa ocupa la parte que le hayas dado; si sobra sitio, cada "
 		+ "una puede pasarse como mucho un %d %% de la capacidad de la mochila.") % roundi(Encargos.EXTRA_RECORTE * 100.0))
 
 
@@ -578,7 +578,7 @@ func _build_piso() -> void:
 	var menos := Button.new()
 	menos.text = "−"
 	menos.focus_mode = Control.FOCUS_NONE
-	MenuScaffold.estilo_chip(menos, false)
+	MenuScaffold._TPastillasModal.estilo_chip(menos, false)
 	menos.custom_minimum_size = Vector2(ALTO_CHIP_GRANDE, ALTO_CHIP_GRANDE)
 	menos.add_theme_font_size_override("font_size", 20)
 	menos.disabled = _enc_piso <= 1
@@ -595,7 +595,7 @@ func _build_piso() -> void:
 	var mas := Button.new()
 	mas.text = "+"
 	mas.focus_mode = Control.FOCUS_NONE
-	MenuScaffold.estilo_chip(mas, false)
+	MenuScaffold._TPastillasModal.estilo_chip(mas, false)
 	mas.custom_minimum_size = Vector2(ALTO_CHIP_GRANDE, ALTO_CHIP_GRANDE)
 	mas.add_theme_font_size_override("font_size", 20)
 	mas.disabled = _enc_piso >= tope
@@ -625,7 +625,7 @@ func _build_duracion() -> void:
 		b.text = "%d h" % (int(Encargos.DURACIONES[i]) / 3600)
 		b.focus_mode = Control.FOCUS_NONE
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		MenuScaffold.estilo_chip(b, i == _enc_dur)
+		MenuScaffold._TPastillasModal.estilo_chip(b, i == _enc_dur)
 		b.custom_minimum_size = Vector2(0, ALTO_CHIP_GRANDE)
 		b.add_theme_font_size_override("font_size", 16)
 		var idx: int = i
@@ -645,7 +645,7 @@ func _build_duracion() -> void:
 func _build_encargo_gente(libres: Array) -> void:
 	MenuScaffold.titulo(hogar._content, "Quién va (%d de %d)" % [_enc_uids.size(), Encargos.MIEMBROS_MAX], 14)
 	if libres.is_empty():
-		MenuScaffold.nota(hogar._content, "No hay nadie libre en casa. Manda a alguien del equipo al hogar "
+		MenuScaffold._TPiezasMenu.nota(hogar._content, "No hay nadie libre en casa. Manda a alguien del equipo al hogar "
 			+ "en la pestaña «Equipo», o contrata gente en la taberna.")
 		return
 	for f in libres:
@@ -694,12 +694,12 @@ func _tarjeta_persona(ficha: Dictionary) -> void:
 	if pj == null:
 		pj = Net.hogar.pj_de_fila(ficha)
 	if pj != null:
-		MenuScaffold._retrato(fila, pj, 0, va, true, func(_i: int):
+		MenuScaffold._TRetratosMenu._retrato(fila, pj, 0, va, true, func(_i: int):
 			if not lleno:
 				alternar.call())
 	else:
 		var hueco := CenterContainer.new()
-		hueco.custom_minimum_size = Vector2(MenuScaffold.LADO_RETRATO, MenuScaffold.LADO_RETRATO)
+		hueco.custom_minimum_size = Vector2(MenuScaffold._TRetratosMenu.LADO_RETRATO, MenuScaffold._TRetratosMenu.LADO_RETRATO)
 		hueco.mouse_filter = Control.MOUSE_FILTER_PASS
 		hueco.add_child(hogar._punto_color(ficha.get("color", Color.WHITE)))
 		fila.add_child(hueco)
@@ -808,7 +808,7 @@ func _build_ordenes(caja: VBoxContainer, ficha: Dictionary) -> void:
 		b.text = String(Encargos.ABREV_CLASE.get(cl, "?"))
 		b.focus_mode = Control.FOCUS_NONE
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		MenuScaffold.estilo_chip(b, cl == actual)
+		MenuScaffold._TPastillasModal.estilo_chip(b, cl == actual)
 		b.disabled = not disp.has(cl)
 		b.tooltip_text = String(Encargos.NOMBRE_CLASE.get(cl, "?")) if disp.has(cl) \
 			else String(Encargos.REQUISITO_CLASE.get(cl, ""))
@@ -866,7 +866,7 @@ func _build_encargo_utiles() -> void:
 	var fila := HBoxContainer.new()
 	fila.add_theme_constant_override("separation", 4)
 	hogar._content.add_child(fila)
-	MenuScaffold.subpestanas(fila, nombres, iconos, _enc_util_sub, func(i: int):
+	MenuScaffold._TPiezasMenu.subpestanas(fila, nombres, iconos, _enc_util_sub, func(i: int):
 		_enc_util_sub = i
 		hogar._rebuild(), marcadas)
 
@@ -876,7 +876,7 @@ func _build_encargo_utiles() -> void:
 		if _tipo_util(e) == tipo:
 			mias.append(e)
 	if mias.is_empty():
-		MenuScaffold.nota(hogar._content, "No hay %s en el cofre. Mete ahí las que quieras prestarles: mientras están fuera nadie puede sacarlas."
+		MenuScaffold._TPiezasMenu.nota(hogar._content, "No hay %s en el cofre. Mete ahí las que quieras prestarles: mientras están fuera nadie puede sacarlas."
 			% String(UTILES_SUBS[_enc_util_sub]["nombre"]).to_lower())
 		return
 	mias.sort_custom(func(a, b): return Encargos.aporte_util(a) > Encargos.aporte_util(b))
@@ -954,7 +954,7 @@ func _build_encargo_pronostico(libres: Array) -> void:
 	_aire(hogar._content)
 	MenuScaffold.titulo(hogar._content, "Pronóstico", 14)
 	if fichas.is_empty():
-		MenuScaffold.nota(hogar._content, "Elige a alguien para ver cómo le iría.")
+		MenuScaffold._TPiezasMenu.nota(hogar._content, "Elige a alguien para ver cómo le iría.")
 		return
 	var poderes: Array = []
 	var fuerzas: Array = []
@@ -970,8 +970,8 @@ func _build_encargo_pronostico(libres: Array) -> void:
 
 	var pg: float = Encargos.poder_grupo_de(poderes)
 	var probs: Array = Encargos.probs_desenlace(pg, _enc_piso)
-	MenuScaffold.fila(hogar._content, "Poder del grupo", "%d" % int(round(pg)))
-	MenuScaffold.fila(hogar._content, "El piso %d pide" % _enc_piso,
+	MenuScaffold._TPiezasMenu.fila(hogar._content, "Poder del grupo", "%d" % int(round(pg)))
+	MenuScaffold._TPiezasMenu.fila(hogar._content, "El piso %d pide" % _enc_piso,
 		"%d" % int(round(Encargos.requisito_mostrado(_enc_piso))))
 	var linea := HBoxContainer.new()
 	linea.add_theme_constant_override("separation", 18)
@@ -983,7 +983,7 @@ func _build_encargo_pronostico(libres: Array) -> void:
 		l.add_theme_color_override("font_color", [VERDE, AMBAR, Color(0.90, 0.45, 0.40)][i]
 			if float(probs[i]) > 0.0 else GRIS)
 		linea.add_child(l)
-	MenuScaffold.fila(hogar._content, "Pueden cargar", "%d kg" % int(round(Encargos.tope_carga_de(fuerzas, entradas))))
+	MenuScaffold._TPiezasMenu.fila(hogar._content, "Pueden cargar", "%d kg" % int(round(Encargos.tope_carga_de(fuerzas, entradas))))
 
 	var dur: int = int(Encargos.DURACIONES[_enc_dur])
 	var pega: String = Encargos.motivo_no_puede(_enc_grupos, entradas, fichas.size())
@@ -994,7 +994,7 @@ func _build_encargo_pronostico(libres: Array) -> void:
 		aviso.add_theme_color_override("font_color", Color(0.90, 0.45, 0.40))
 		hogar._content.add_child(aviso)
 	_aire(hogar._content, 4)
-	MenuScaffold.pastilla(hogar._content, "Mandarlos", func():
+	MenuScaffold._TPastillasModal.pastilla(hogar._content, "Mandarlos", func():
 		# LA SELECCION SE VACIA ANTES DE MANDAR. Mandar difunde el hogar y eso repinta el menu EN EL ACTO;
 		# con la seleccion todavia puesta, la purga veia a los que acaban de irse "ya no disponibles" y
 		# lo cantaba en rojo justo al darle a Mandar.

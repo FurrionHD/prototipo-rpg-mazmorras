@@ -94,7 +94,7 @@ func _construir() -> void:
 	_titulo_lbl.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_titulo_lbl.position = Vector2(24 + Tactil.borde.x, 18 + Tactil.borde.y)
 	add_child(_titulo_lbl)
-	MenuScaffold.equis_cerrar(self, cerrar, "Cerrar  [C / Esc]")
+	MenuScaffold._TPiezasMenu.equis_cerrar(self, cerrar, "Cerrar  [C / Esc]")
 
 	var hb := HBoxContainer.new()
 	hb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -618,9 +618,9 @@ func _fila_estados_propios(c: Combatant) -> void:
 		else:
 			res.append(txt)
 	if not deb.is_empty():
-		MenuScaffold.fila(_panel, "Le prende más fácil", ", ".join(deb))
+		MenuScaffold._TPiezasMenu.fila(_panel, "Le prende más fácil", ", ".join(deb))
 	if not res.is_empty():
-		MenuScaffold.fila(_panel, "Aguanta mejor", ", ".join(res))
+		MenuScaffold._TPiezasMenu.fila(_panel, "Aguanta mejor", ", ".join(res))
 
 
 func _tab_detalles(c: Combatant) -> void:
@@ -646,9 +646,9 @@ func _tab_detalles(c: Combatant) -> void:
 			elif m < 0.99:
 				res.append("%s %s ×%.2f" % [Elementos.icono(e), Elementos.nombre(e), m])
 		if not deb.is_empty():
-			MenuScaffold.fila(_panel, "Debilidades", ", ".join(deb))
+			MenuScaffold._TPiezasMenu.fila(_panel, "Debilidades", ", ".join(deb))
 		if not res.is_empty():
-			MenuScaffold.fila(_panel, "Resistencias", ", ".join(res))
+			MenuScaffold._TPiezasMenu.fila(_panel, "Resistencias", ", ".join(res))
 		_fila_estados_propios(c)
 
 	# Rejilla de stats: para un ALIADO, con el aporte del equipo desglosado en azul.
@@ -673,7 +673,7 @@ func _tab_detalles(c: Combatant) -> void:
 			cab += "   ·   en curso %d" % cuenta.z
 		MenuScaffold.titulo(_panel, cab, 15)
 	if chips.is_empty():
-		MenuScaffold.nota(_panel, "Sin estado.")
+		MenuScaffold._TPiezasMenu.nota(_panel, "Sin estado.")
 	else:
 		for entrada in chips:
 			# El cuerpo (el tooltip del chip) YA trae su propia cabecera con icono, nombre y lo que
@@ -726,7 +726,7 @@ func _tab_detalles(c: Combatant) -> void:
 # Energia y mana solo si las tiene, igual que combat._crear_barras_aliado: un enemigo va a cero en
 # las dos y pintarselas seria enseñar dos barras vacias que no significan nada.
 func _barras(c: Combatant) -> void:
-	var bv: ProgressBar = MenuScaffold.barra(_panel, MenuScaffold.COLOR_VIDA, c.current_hp, c.max_hp, "%.0f / %.0f", 22, 14)
+	var bv: ProgressBar = MenuScaffold._TBarrasMejora.barra(_panel, MenuScaffold.COLOR_VIDA, c.current_hp, c.max_hp, "%.0f / %.0f", 22, 14)
 	# EL ESCUDO DE AGUA (set Marea, 09/10): su tramo azul encima de la vida y lo que le queda junto al numero.
 	var extra: String = TramoEscudo.poner(bv, c.current_hp, c.max_hp, c.runa_escudo_agua, c.escudo_es_jaula())
 	# Y LA COSTRA DE AMBAR (el Tocon ambarino, 02/11), igual en ambar.
@@ -736,10 +736,10 @@ func _barras(c: Combatant) -> void:
 		if lbl != null:
 			lbl.text += extra
 	if c.max_energy > 0.0:
-		MenuScaffold.barra(_panel, MenuScaffold.COLOR_ENERGIA, c.current_energy, c.max_energy,
+		MenuScaffold._TBarrasMejora.barra(_panel, MenuScaffold.COLOR_ENERGIA, c.current_energy, c.max_energy,
 			"EN  %.0f / %.0f", 15, 11)
 	if c.max_mp > 0.0:
-		MenuScaffold.barra(_panel, MenuScaffold.COLOR_MANA, c.current_mp, c.max_mp,
+		MenuScaffold._TBarrasMejora.barra(_panel, MenuScaffold.COLOR_MANA, c.current_mp, c.max_mp,
 			"MP  %.0f / %.0f", 15, 11)
 
 
@@ -785,28 +785,28 @@ func _rejilla_stats(c: Combatant) -> void:
 	var n: Array = _combat.espejo.instantanea_red.numeros_de(c) if _combat._espejo else []
 	if n.size() < NUMEROS_TAM:
 		n = CombateDetalle.numeros_aliado(c)
-	MenuScaffold.fila(_panel, "Ataque", "%.0f" % float(n[0]))
+	MenuScaffold._TPiezasMenu.fila(_panel, "Ataque", "%.0f" % float(n[0]))
 	if float(n[1]) >= 0.0:
-		MenuScaffold.fila(_panel, "Ataque mágico", "%.0f" % float(n[1]))
-	MenuScaffold.fila(_panel, "Defensa", "%.0f" % float(n[2]))
-	MenuScaffold.fila(_panel, "Defensa mágica", "%.0f" % float(n[3]))
-	MenuScaffold.fila(_panel, "Velocidad", "%.0f" % float(n[4]))
-	MenuScaffold.fila(_panel, "Velocidad de recitado", "%.1f" % float(n[5]))
+		MenuScaffold._TPiezasMenu.fila(_panel, "Ataque mágico", "%.0f" % float(n[1]))
+	MenuScaffold._TPiezasMenu.fila(_panel, "Defensa", "%.0f" % float(n[2]))
+	MenuScaffold._TPiezasMenu.fila(_panel, "Defensa mágica", "%.0f" % float(n[3]))
+	MenuScaffold._TPiezasMenu.fila(_panel, "Velocidad", "%.0f" % float(n[4]))
+	MenuScaffold._TPiezasMenu.fila(_panel, "Velocidad de recitado", "%.1f" % float(n[5]))
 	# CRITICO FISICO Y MAGICO POR SEPARADO: son cuatro campos distintos en Combatant y el arma
 	# magica solo toca los suyos. Con uno solo, un mago no tenia forma de ver su critico de verdad.
-	MenuScaffold.fila(_panel, "Probabilidad de crítico", _pct(float(n[6])))
-	MenuScaffold.fila(_panel, "Daño crítico", _crit_dmg_txt(float(n[7])))
-	MenuScaffold.fila(_panel, "Probabilidad de crítico mágico", _pct(float(n[8])))
-	MenuScaffold.fila(_panel, "Daño crítico mágico", _crit_dmg_txt(float(n[9])))
+	MenuScaffold._TPiezasMenu.fila(_panel, "Probabilidad de crítico", _pct(float(n[6])))
+	MenuScaffold._TPiezasMenu.fila(_panel, "Daño crítico", _crit_dmg_txt(float(n[7])))
+	MenuScaffold._TPiezasMenu.fila(_panel, "Probabilidad de crítico mágico", _pct(float(n[8])))
+	MenuScaffold._TPiezasMenu.fila(_panel, "Daño crítico mágico", _crit_dmg_txt(float(n[9])))
 	if float(n[10]) > 0.0:
-		MenuScaffold.fila(_panel, "Regeneración de maná", "%.2f/turno" % float(n[10]))
+		MenuScaffold._TPiezasMenu.fila(_panel, "Regeneración de maná", "%.2f/turno" % float(n[10]))
 	# Sus SETS DE RUNAS (en verde los que funcionan). Solo si es uno de los MIOS: de los demas no tengo la ficha.
 	var pj_c: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 	# Y lo de las runas que no tiene fila propia (daño de habilidades, de un elemento...), solo si lo lleva.
-	MenuScaffold.filas_runas(_panel, pj_c)
+	MenuScaffold._TRunasSets.filas_runas(_panel, pj_c)
 	if pj_c != null:
 		_panel.add_child(HSeparator.new())
-		MenuScaffold.resumen_sets(_panel, pj_c)
+		MenuScaffold._TRunasSets.resumen_sets(_panel, pj_c)
 	# La lupa desglosa sobre el combatiente, y en el espejo ese es el maniqui: se quedaria en ceros.
 	if _combat._espejo:
 		return
@@ -826,7 +826,7 @@ const NUMEROS_TAM := 11
 
 static func numeros_aliado(c: Combatant) -> Array:
 	var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
-	return [_atk_total(c), MenuScaffold.dano_magico(pj) if pj != null else -1.0, c.def_value(),
+	return [_atk_total(c), MenuScaffold._TFilasDefensa.dano_magico(pj) if pj != null else -1.0, c.def_value(),
 		c.mdef_value(), c.spd(), c.cast_spd(),
 		_crit_fisico(c), c.crit_dmg, _crit_magico(c), c.crit_dmg_magico, c.mp_regen_turno]
 
@@ -902,7 +902,7 @@ func _contar_efectos(c: Combatant) -> Vector3i:
 func _tab_habilidades(c: Combatant) -> void:
 	if _es_enemigo():
 		if c.habilidades.is_empty():
-			MenuScaffold.nota(_panel, "Solo ataque básico.")
+			MenuScaffold._TPiezasMenu.nota(_panel, "Solo ataque básico.")
 			return
 		for hab in c.habilidades:
 			if hab == null:
@@ -991,7 +991,7 @@ const SLOTS_EQUIPO := [
 func _tab_equipo(c: Combatant) -> void:
 	var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 	if pj == null:
-		MenuScaffold.nota(_panel, "No hay ficha de este personaje.")
+		MenuScaffold._TPiezasMenu.nota(_panel, "No hay ficha de este personaje.")
 		return
 	var algo := false
 	for par in SLOTS_EQUIPO:
@@ -1021,7 +1021,7 @@ func _tab_equipo(c: Combatant) -> void:
 		if _slot_sel == slot:
 			_ficha_pieza(res, pj)
 	if not algo:
-		MenuScaffold.nota(_panel, "Sin equipo: va a puños y sin armadura.")
+		MenuScaffold._TPiezasMenu.nota(_panel, "Sin equipo: va a puños y sin armadura.")
 
 
 # Las stats de UNA pieza, por la misma via que el menu de personaje (MenuScaffold.filas_*): asi las
@@ -1033,27 +1033,27 @@ func _ficha_pieza(res: Resource, pj: PersonajeData) -> void:
 	var mejoras: Dictionary = m["mejoras"]
 	var filas: Array = []
 	if res is ArmorData:
-		filas = MenuScaffold.filas_armadura(res as ArmorData, tier, rareza, mejoras,
-			Game.desgaste.durabilidad_item(res), MenuScaffold.factor_resistencia(pj), MenuScaffold.factor_voluntad(pj))
+		filas = MenuScaffold._TFilasDefensa.filas_armadura(res as ArmorData, tier, rareza, mejoras,
+			Game.desgaste.durabilidad_item(res), MenuScaffold._TFilasDefensa.factor_resistencia(pj), MenuScaffold._TFilasDefensa.factor_voluntad(pj))
 	elif res is WeaponData:
-		filas = MenuScaffold.filas_arma(res as WeaponData, tier, rareza, mejoras, pj,
+		filas = MenuScaffold._TFilasArmas.filas_arma(res as WeaponData, tier, rareza, mejoras, pj,
 			Game.desgaste.durabilidad_item(res))
 	elif res is ShieldData:
-		filas = MenuScaffold.filas_escudo(res as ShieldData, tier, rareza, mejoras, pj)
+		filas = MenuScaffold._TFilasDefensa.filas_escudo(res as ShieldData, tier, rareza, mejoras, pj)
 	elif res is WandData:
 		var wd := res as WandData
 		var mg: Dictionary = Upgrades.magic_mods(wd.magic_amp, Game.desgaste.tier_mult(tier), rareza, mejoras)
 		filas = [["Tipo", "Varita  ·  mano secundaria"],
-			["Ataque mágico", "%.1f" % MenuScaffold.dano_magico(pj, float(mg["magic_amp"]))]]
-		filas += MenuScaffold.filas_critico_magico(mg, wd.crit_bonus)
+			["Ataque mágico", "%.1f" % MenuScaffold._TFilasDefensa.dano_magico(pj, float(mg["magic_amp"]))]]
+		filas += MenuScaffold._TFilasArmas.filas_critico_magico(mg, wd.crit_bonus)
 	var caja := PanelContainer.new()
 	var vb := VBoxContainer.new()
 	caja.add_child(vb)
 	for f in filas:
-		MenuScaffold.fila(vb, "   " + str(f[0]), str(f[1]), 200)
-	MenuScaffold.fila(vb, "   Durabilidad", Game.desgaste.durabilidad_txt_item(res), 200,
+		MenuScaffold._TPiezasMenu.fila(vb, "   " + str(f[0]), str(f[1]), 200)
+	MenuScaffold._TPiezasMenu.fila(vb, "   Durabilidad", Game.desgaste.durabilidad_txt_item(res), 200,
 		Game.desgaste.durabilidad_color(res))
-	MenuScaffold.bloque_runas(vb, res)   # set (con sus piezas, en verde si funciona) y sub-stats
+	MenuScaffold._TRunasSets.bloque_runas(vb, res)   # set (con sus piezas, en verde si funciona) y sub-stats
 	_panel.add_child(caja)
 
 
@@ -1127,7 +1127,7 @@ func _abrir_modal_atributos(c: Combatant) -> void:
 		"El ataque antes del multiplicador de cada golpe: cada habilidad aplica su porcentaje sobre este número. "
 		+ "La Fuerza lo multiplica, así que el arma aporta más de lo que dice su ficha.")
 	if pj_l != null:
-		_fila_modal(vb, "Ataque mágico", "%d" % roundi(MenuScaffold.dano_magico(pj_l)), 0.0,
+		_fila_modal(vb, "Ataque mágico", "%d" % roundi(MenuScaffold._TFilasDefensa.dano_magico(pj_l)), 0.0,
 			"Medido con el hechizo más básico, para que se pueda comparar con el ataque físico. "
 			+ "Un hechizo mejor pega más, en la misma proporción.")
 	# El bonus va medido POR DIFERENCIA (lo que de verdad aporta el equipo), no leyendo el campo
@@ -1183,7 +1183,7 @@ func _fila_modal(vb: VBoxContainer, etiqueta: String, valor: String, bonus: floa
 	k.add_theme_color_override("font_color", Color(0.7, 0.8, 0.95))
 	row.add_child(k)
 	var v := Label.new()
-	v.text = MenuScaffold.valor_es(valor)   # coma decimal y espacio antes del % (pase de textos 06/11)
+	v.text = MenuScaffold._TPiezasMenu.valor_es(valor)   # coma decimal y espacio antes del % (pase de textos 06/11)
 	row.add_child(v)
 	if absf(bonus) >= 0.5:
 		var bl := Label.new()

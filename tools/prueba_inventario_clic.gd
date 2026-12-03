@@ -35,8 +35,8 @@ func _ready() -> void:
 	for t in menu.TABS.size():
 		menu._on_tab(t)
 		var n: int = menu._stacks.size()
-		var scroll: ScrollContainer = MenuScaffold._scroll_de(menu._lista)
-		for k in 300:   # la rejilla se crea por tandas AL BAJAR (MenuScaffold._rejilla_perezosa): bajar hasta la ultima celda
+		var scroll: ScrollContainer = MenuScaffold._TRejillas._scroll_de(menu._lista)
+		for k in 300:   # la rejilla se crea por tandas AL BAJAR (MenuScaffold._TRejillas._rejilla_perezosa): bajar hasta la ultima celda
 			if _celdas(menu._lista) >= n:
 				break
 			scroll.scroll_vertical = 1000000

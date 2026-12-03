@@ -54,7 +54,7 @@ const CARA_BAJA := 0.22
 # EN QUE DIRECCIONES SE TE VE LA CARA. El indice es el de SpriteLienzo.dir8 (0=S 1=SE 2=E 3=NE 4=N
 # 5=NW 6=W 7=SW) y el valor es CUANTO SE ADELANTA la imagen sobre la cabeza, en fraccion de su radio.
 #
-# De espaldas (NE, N, NW) NO SE DIBUJA: es la nuca. Eso podria salir de PoseJugador.profundidad como
+# De espaldas (NE, N, NW) NO SE DIBUJA: es la nuca. Eso podria salir de PoseJugador._TProyeccion.profundidad como
 # sale el orden de las demas capas, y no sale de ahi por un motivo -- la cabeza esta practicamente en
 # el eje del cuerpo (x = 0), asi que su profundidad es casi cero en las ocho direcciones y el signo
 # lo decidiria el redondeo. Un cero mal redondeado aqui significa que se te ve la cara por detras.
@@ -575,7 +575,7 @@ func poner_cara(tex: Texture2D) -> void:
 
 # Deja la cara donde caiga la cabeza en ESTE fotograma, con el tamaño que tenga ahi.
 #
-# La cuenta no se hace aqui: se le pide a PoseJugador.proyectar, que es la misma que usan todas las
+# La cuenta no se hace aqui: se le pide a PoseJugador._TProyeccion.proyectar, que es la misma que usan todas las
 # capas para colocar sus elipses. Copiarla aqui seria garantizar que el dia que se toque la camara la
 # cara se quede medio pixel por delante de la cabeza en unas direcciones y no en otras.
 func _recolocar_cara(i: int) -> void:
@@ -592,16 +592,16 @@ func _recolocar_cara(i: int) -> void:
 		return
 	_cara.visible = true
 	var esq: Dictionary = _esqueleto_de(_base_de(_anim), i, d)
-	var r: float = PoseJugador.CABEZA_R
+	var r: float = PoseJugador._TMontajeEsqueleto.CABEZA_R
 	# El punto de la cara va adelantado (ver CARA_DIRS) EN EL SISTEMA DEL CUERPO, o sea sobre el eje
 	# "hacia donde mira" (+Y). Adelantarlo en PANTALLA se saldria de la cabeza en las diagonales,
 	# porque la cabeza no se proyecta igual de ancha en todas.
-	var centro: Vector3 = esq["puntos"][PoseJugador.P_CABEZA] \
+	var centro: Vector3 = esq["puntos"][PoseJugador._TMontajeEsqueleto.P_CABEZA] \
 		+ Vector3(0.0, float(CARA_DIRS[d]) * r, 0.0)
 	# LOS MISMOS SEMIEJES CON LOS QUE SE DIBUJA LA CABEZA (ver CuerpoSprites.pintar), no una esfera.
 	# Con una esfera la cuenta salia mas grande que la cabeza de verdad -- que va achatada de fondo y
 	# de alto -- y la cara asomaba por la coronilla: se veia un disco de color por encima del pelo.
-	var pr: Dictionary = PoseJugador.proyectar(esq, centro, Vector3(r, r * 0.90, r * 0.96))
+	var pr: Dictionary = PoseJugador._TProyeccion.proyectar(esq, centro, Vector3(r, r * 0.90, r * 0.96))
 	var pos: Vector2 = pr["pos"]
 	var radio: Vector2 = pr["radio"]
 	# De celdas a pixeles: el nodo del sprite esta escalado por escala_sprite y desplazado por
@@ -628,8 +628,8 @@ func punto_mano(izquierda: bool = false) -> Vector2:
 	if _anim == "":
 		return Vector2.INF
 	var esq: Dictionary = _esqueleto_de(_base_de(_anim), _marco_actual(), _dir_de(_anim))
-	var p: Vector3 = esq["puntos"][PoseJugador.P_EMPUNADURA_IZQ if izquierda else PoseJugador.P_EMPUNADURA_DER]
-	var pos: Vector2 = PoseJugador.proyectar(esq, p, Vector3.ZERO, {"z_torsion": p.z})["pos"]
+	var p: Vector3 = esq["puntos"][PoseJugador._TProyeccion.P_EMPUNADURA_IZQ if izquierda else PoseJugador._TProyeccion.P_EMPUNADURA_DER]
+	var pos: Vector2 = PoseJugador._TProyeccion.proyectar(esq, p, Vector3.ZERO, {"z_torsion": p.z})["pos"]
 	return (pos + PoseJugador.offset_sprite(1.0)) * PoseJugador.escala_sprite() * scale
 
 
@@ -835,7 +835,7 @@ func _con_su_guardia_base(nombre: String) -> String:
 		var suf: String = _guardia_propia.substr(7) if _guardia_propia in ["guardia_daga", "guardia_estoque",
 			"guardia_espada", "guardia_larga", "guardia_maza"] else ""
 		return "floritura%s_%s" % [suf, pf[1]]
-	# Y su DESENVAINAR, que acaba en esa guardia (ver PoseJugador._pose_desenvainar_2m / _daga):
+	# Y su DESENVAINAR, que acaba en esa guardia (ver PoseJugador._TPosesGuardias._pose_desenvainar_2m / _daga):
 	# "guardia_2m" -> "desenvainar_2m", "guardia_daga" -> "desenvainar_daga".
 	if _guardia_propia == "":
 		return nombre
@@ -995,13 +995,13 @@ func _reordenar_arma_mano(i: int) -> void:
 		forzar = true
 	for k in _idx_arma_mano:
 		var c: Dictionary = _capas[k]
-		var prof: float = PoseJugador.profundidad(esq, c["ancla"])
+		var prof: float = PoseJugador._TProyeccion.profundidad(esq, c["ancla"])
 		# A DOS MANOS SE MIDE EL MEDIO DEL ARMA, no el agarre: apoyada en el hombro las manos quedan delante
 		# del pecho y el mango asoma por detras (de espaldas, hacia la camara), y por el agarre se pintaba
 		# detras del cuerpo y no se veia.
 		if _BASES_ARMA_DELANTE.has(base):
-			var ag: Dictionary = PoseJugador.agarre_arma(esq, 2, "mano")
-			prof = PoseJugador.profundidad_de(esq, (ag["empunadura"] as Vector3) + (ag["eje"] as Vector3) * 26.0)
+			var ag: Dictionary = PoseJugador._TProyeccion.agarre_arma(esq, 2, "mano")
+			prof = PoseJugador._TProyeccion.profundidad_de(esq, (ag["empunadura"] as Vector3) + (ag["eje"] as Vector3) * 26.0)
 		# DELANTE DE VERDAD, DELANTE DE TODO: si el agarre esta del lado de la camara, el arma se pinta por
 		# encima del cuerpo y del pelo (con su profundidad pura quedaba detras del torso, cuyo z es fijo, y
 		# al sur el tajo desaparecia). Si esta del otro lado, se queda detras: es donde esta.
@@ -1009,7 +1009,7 @@ func _reordenar_arma_mano(i: int) -> void:
 			prof = maxf(prof, 40.0)
 		if _BASES_DISTANCIA.has(base):
 			var tipo_d: String = "arco" if String(c["clave"]).begins_with("arma_arco_") else "ballesta"
-			prof = PoseJugador.profundidad_de(esq, ArcoSprites.centro(esq, tipo_d))
+			prof = PoseJugador._TProyeccion.profundidad_de(esq, ArcoSprites.centro(esq, tipo_d))
 			if prof > 1.0:
 				prof = maxf(prof, 40.0)
 		if forzar:
@@ -1063,10 +1063,10 @@ func _ordenar() -> void:
 		if c.has("z"):
 			var z: int = int(c["z"])
 			if c.has("z_atras"):
-				z = z if PoseJugador.profundidad(esq, c["ancla"]) > 0.0 else int(c["z_atras"])
+				z = z if PoseJugador._TProyeccion.profundidad(esq, c["ancla"]) > 0.0 else int(c["z_atras"])
 			c["zp"] = z
 			continue
-		var prof: float = PoseJugador.profundidad(esq, c["ancla"])
+		var prof: float = PoseJugador._TProyeccion.profundidad(esq, c["ancla"])
 		# El orden de la lista (JugadorSprites.CAPAS) sigue mandando entre capas que estan a la
 		# misma profundidad: el peto va SIEMPRE por encima del torso, este donde este. La
 		# profundidad solo desempata delante/detras del cuerpo, que es lo que cambia al girar.

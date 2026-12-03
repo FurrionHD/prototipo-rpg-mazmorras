@@ -11,7 +11,7 @@ extends RefCounted
 
 const PIEZA := "boca"
 
-const R := PoseJugador.CABEZA_R
+const R := PoseJugador._TMontajeEsqueleto.CABEZA_R
 
 # Los dibujos, de arriba abajo. Letras de CaraSprites.LETRAS: B raya · D por dentro · T lengua.
 const BOCAS := {

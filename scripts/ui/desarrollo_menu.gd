@@ -133,15 +133,15 @@ func _rebuild_real() -> void:
 	MenuScaffold.vaciar(_side)
 
 	_titulo_nivel.text = "NIVEL %d → %d" % [Game.player_level, Game.player_level + 1]
-	MenuScaffold.nota(_side, "Su poder se graba en sus atributos base (+%d %%) y sus básicas vuelven a rango I."
+	MenuScaffold._TPiezasMenu.nota(_side, "Su poder se graba en sus atributos base (+%d %%) y sus básicas vuelven a rango I."
 		% roundi(Game.excelia.NIVEL_SPIKE * 100.0))
-	MenuScaffold.nota(_side, "[Esc]: volver al altar sin subir." if _desde_altar
+	MenuScaffold._TPiezasMenu.nota(_side, "[Esc]: volver al altar sin subir." if _desde_altar
 		else "[Esc]: aplazar la subida.")
 
 	var disp: Array = Game.desarrollos.desarrollos_disponibles()
 	if disp.is_empty():
 		MenuScaffold.titulo(_lista, "Nada que aprender todavía", 15)
-		MenuScaffold.nota(_lista, "Las que ya tienes siguen subiendo de rango solas. Puedes ascender igual.")
+		MenuScaffold._TPiezasMenu.nota(_lista, "Las que ya tienes siguen subiendo de rango solas. Puedes ascender igual.")
 		MenuScaffold.titulo(_content, "Sin habilidad nueva", 18)
 		_botones("")
 		return
@@ -168,7 +168,7 @@ func _rebuild_real() -> void:
 	desc.add_theme_font_size_override("font_size", 14)
 	desc.add_theme_color_override("font_color", Color(0.86, 0.88, 0.93))
 	_content.add_child(desc)
-	MenuScaffold.nota(_content, "Empieza en rango I y sube sola (I → S) haciendo lo suyo. Es permanente.")
+	MenuScaffold._TPiezasMenu.nota(_content, "Empieza en rango I y sube sola (I → S) haciendo lo suyo. Es permanente.")
 	_botones(str(d["id"]))
 
 
@@ -186,11 +186,11 @@ func _botones(id: String) -> void:
 	acc.add_theme_constant_override("separation", 8)
 	_content.add_child(acc)
 	if id != "":
-		var b: Button = MenuScaffold.pastilla(acc, "Aprender y subir de nivel", _elegir.bind(id))
-		b.custom_minimum_size = Vector2(0, MenuScaffold.ALTO_BOTON)
-	var b2: Button = MenuScaffold.pastilla(acc, "Subir sin habilidad nueva", _elegir.bind(""),
+		var b: Button = MenuScaffold._TPastillasModal.pastilla(acc, "Aprender y subir de nivel", _elegir.bind(id))
+		b.custom_minimum_size = Vector2(0, MenuScaffold._TRejillas.ALTO_BOTON)
+	var b2: Button = MenuScaffold._TPastillasModal.pastilla(acc, "Subir sin habilidad nueva", _elegir.bind(""),
 		id == "")
-	b2.custom_minimum_size = Vector2(0, MenuScaffold.ALTO_BOTON)
+	b2.custom_minimum_size = Vector2(0, MenuScaffold._TRejillas.ALTO_BOTON)
 	# APLAZAR a la vista, y no solo con Esc o la ✕: sin un boton, lo unico que se ve para salir es la
 	# ✕ de la esquina, y esa parece "cerrar todo" aunque te devuelva al altar.
 	var hueco2 := Control.new()
@@ -229,7 +229,7 @@ func _tarjeta(d: Dictionary, elegida: bool, i: int) -> Button:
 		sb.set_corner_radius_all(10)
 		b.draw_style_box(HudEstilo.a_pixel(sb), Rect2(Vector2.ZERO, b.size))
 		dibujo.call(b, Vector2(14, (b.size.y - LADO_ICONO) * 0.5), LADO_ICONO,
-			AMBAR if elegida else MenuScaffold.TAB_APAGADA))
+			AMBAR if elegida else MenuScaffold._TPiezasMenu.TAB_APAGADA))
 	b.mouse_entered.connect(b.queue_redraw)
 	b.mouse_exited.connect(b.queue_redraw)
 

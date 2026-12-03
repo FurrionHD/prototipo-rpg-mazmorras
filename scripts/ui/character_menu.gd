@@ -269,7 +269,7 @@ func _construir() -> void:
 	# equipo, sale TODA la plantilla —los del hogar tambien—, para poder tocarle el equipo a
 	# cualquiera sin tener que rehacer el grupo antes. La banda es de MenuScaffold porque el menu
 	# del maestro lleva la misma.
-	_fila_retratos = MenuScaffold.fila_retratos(_header)
+	_fila_retratos = MenuScaffold._TRetratosMenu.fila_retratos(_header)
 	# El scroll (el padre de la fila) se guarda porque hay que ESCONDERLO entero con los modales:
 	# ver _ver_muneco.
 	_scroll_retratos = _fila_retratos.get_parent() as ScrollContainer
@@ -411,7 +411,7 @@ func _pestana_lateral(icono: String, nombre: String) -> Button:
 		b.add_theme_stylebox_override(estado, sb)
 	var dibujo := Callable(Iconos, icono)
 	b.draw.connect(func() -> void:
-		var col: Color = AMBAR if b.button_pressed else MenuScaffold.TAB_APAGADA
+		var col: Color = AMBAR if b.button_pressed else MenuScaffold._TPiezasMenu.TAB_APAGADA
 		# La BARRA de la izquierda marca la activa: es lo que en la fila de arriba del inventario hace
 		# el subrayado, puesto de canto porque aqui la fila es una columna.
 		if b.button_pressed:
@@ -524,7 +524,7 @@ func _rebuild_real() -> void:
 	MenuScaffold.vaciar(_content)
 	MenuScaffold.vaciar(_kit_fijo)
 	_kit_fijo.visible = false   # solo lo enciende el kit (_pintar_kit)
-	MenuScaffold.subpestanas(_barra_sub, [], [], 0, Callable())
+	MenuScaffold._TPiezasMenu.subpestanas(_barra_sub, [], [], 0, Callable())
 	for i in _tab_buttons.size():
 		(_tab_buttons[i] as Button).button_pressed = (i == _sec)
 	_cols_pintadas = _columnas()
@@ -560,7 +560,7 @@ func _rebuild_real() -> void:
 # LA FILA DE RETRATOS: TODA la plantilla, el equipo primero y el hogar detras, con una raya que
 # separa los dos grupos. La pinta MenuScaffold, que es de donde la coge tambien el maestro.
 func _pintar_retratos() -> void:
-	MenuScaffold.retratos(_fila_retratos, _gente(), _pj_sel, Game.party.size(), _pick_persona)
+	MenuScaffold._TRetratosMenu.retratos(_fila_retratos, _gente(), _pj_sel, Game.party.size(), _pick_persona)
 
 
 
@@ -604,7 +604,7 @@ func _sec_detalles() -> void:
 		# llama asi (las del ARMA), y dos cosas distintas con el mismo nombre en la misma pantalla no
 		# las distingue nadie. Las cinco de DanMachi son las "habilidades basicas" en todo el juego.
 		var txt: String = "Atributos" if i == 0 else "Básicas"
-		var p: Button = MenuScaffold.pastilla(paginas, txt, _pagina_a.bind(i), i == _pagina)
+		var p: Button = MenuScaffold._TPastillasModal.pastilla(paginas, txt, _pagina_a.bind(i), i == _pagina)
 		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_content.add_child(HSeparator.new())
 
@@ -642,7 +642,7 @@ func _pagina_atributos(c: Combatant) -> void:
 		_row("Maná máximo", "%.0f" % c.max_mp)
 	_row("Energía máxima", "%.0f" % _energia_max(pj))
 	if magico:
-		_row("Ataque mágico", "%.0f" % MenuScaffold.dano_magico(pj))
+		_row("Ataque mágico", "%.0f" % MenuScaffold._TFilasDefensa.dano_magico(pj))
 	else:
 		_row("Ataque", "%.0f" % _ataque_total(c))
 	_row("Defensa", "%.0f" % c.def_value())
@@ -659,7 +659,7 @@ func _pagina_atributos(c: Combatant) -> void:
 		_row("Regeneración de maná", "%.2f/turno" % c.mp_regen_turno)
 	# Sus SETS DE RUNAS, de arma y de armadura (en verde los que funcionan).
 	_content.add_child(HSeparator.new())
-	MenuScaffold.resumen_sets(_content, pj)
+	MenuScaffold._TRunasSets.resumen_sets(_content, pj)
 
 	# LA LUPA. Nada puede quedar por debajo: es el final de la lista. Y sin coletilla debajo: lo que
 	# hace el boton se entiende pulsandolo, y un parrafo explicando el critico en cada apertura de la
@@ -668,7 +668,7 @@ func _pagina_atributos(c: Combatant) -> void:
 	lupa.alignment = BoxContainer.ALIGNMENT_CENTER
 	_content.add_child(HSeparator.new())
 	_content.add_child(lupa)
-	var b: Button = MenuScaffold.pastilla(lupa, "⌕  Información", _abrir_modal_atributos, false)
+	var b: Button = MenuScaffold._TPastillasModal.pastilla(lupa, "⌕  Información", _abrir_modal_atributos, false)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
@@ -748,7 +748,7 @@ func _pagina_habilidades(c: Combatant) -> void:
 # las otras cien: lo que se viene a mirar aqui es el numero.
 func _aporte(txt: String) -> void:
 	var l := Label.new()
-	l.text = MenuScaffold.valor_es(txt)   # coma decimal y espacio antes del %
+	l.text = MenuScaffold._TPiezasMenu.valor_es(txt)   # coma decimal y espacio antes del %
 	l.add_theme_color_override("font_color", Color(0.55, 0.78, 0.6))
 	l.add_theme_font_size_override("font_size", 12)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -845,7 +845,7 @@ func _abrir_modal_atributos() -> void:
 	_cerrar_modal()
 	var pj: PersonajeData = _pj()
 	var c: Combatant = _combatiente()
-	var m: Dictionary = MenuScaffold.modal(_root, "Información de los atributos", 640.0, _cerrar_modal)
+	var m: Dictionary = MenuScaffold._TPastillasModal.modal(_root, "Información de los atributos", 640.0, _cerrar_modal)
 	_modal = m["capa"]
 	_ver_muneco(false)
 
@@ -861,58 +861,58 @@ func _abrir_modal_atributos() -> void:
 	scroll.add_child(vb)
 
 	MenuScaffold.titulo(vb, "Atributos base", 13, GRIS)
-	MenuScaffold.fila(vb, "  Vida máxima", "%.0f" % c.max_hp, 210)
-	MenuScaffold.fila(vb, "  Ataque", "%.0f" % _ataque_total(c), 210)
-	MenuScaffold.fila(vb, "  Ataque mágico", "%.0f" % MenuScaffold.dano_magico(pj), 210)
-	MenuScaffold.fila(vb, "  Defensa", "%.0f" % c.def_value(), 210)
-	MenuScaffold.fila(vb, "  Defensa mágica",
+	MenuScaffold._TPiezasMenu.fila(vb, "  Vida máxima", "%.0f" % c.max_hp, 210)
+	MenuScaffold._TPiezasMenu.fila(vb, "  Ataque", "%.0f" % _ataque_total(c), 210)
+	MenuScaffold._TPiezasMenu.fila(vb, "  Ataque mágico", "%.0f" % MenuScaffold._TFilasDefensa.dano_magico(pj), 210)
+	MenuScaffold._TPiezasMenu.fila(vb, "  Defensa", "%.0f" % c.def_value(), 210)
+	MenuScaffold._TPiezasMenu.fila(vb, "  Defensa mágica",
 		"%.0f" % c.mdef_value(), 210)
-	MenuScaffold.fila(vb, "  Velocidad", "%.0f" % c.spd(), 210)
-	MenuScaffold.fila(vb, "  Velocidad de recitado", "%.1f" % c.cast_spd(), 210)
+	MenuScaffold._TPiezasMenu.fila(vb, "  Velocidad", "%.0f" % c.spd(), 210)
+	MenuScaffold._TPiezasMenu.fila(vb, "  Velocidad de recitado", "%.1f" % c.cast_spd(), 210)
 	if c.max_mp > 0.0:
-		MenuScaffold.fila(vb, "  Maná máximo", "%.0f" % c.max_mp, 210)
+		MenuScaffold._TPiezasMenu.fila(vb, "  Maná máximo", "%.0f" % c.max_mp, 210)
 	# Por _energia_max y NO por c.max_energy: el combatiente recien creado la trae a cero (se la
 	# inyecta _abrir_pelea), asi que esta fila ponia "0" siempre.
-	MenuScaffold.fila(vb, "  Energía máxima", "%.0f" % _energia_max(pj), 210)
+	MenuScaffold._TPiezasMenu.fila(vb, "  Energía máxima", "%.0f" % _energia_max(pj), 210)
 
 	vb.add_child(HSeparator.new())
 	MenuScaffold.titulo(vb, "Atributos avanzados", 13, GRIS)
-	MenuScaffold.fila(vb, "  Probabilidad de crítico", _fmt_pct(_crit_fisico(c)), 210)
-	MenuScaffold.fila(vb, "  Daño crítico", _crit_dmg_txt(c.crit_dmg), 210)
-	MenuScaffold.fila(vb, "  Probabilidad de crítico mágico", _fmt_pct(_crit_magico(c)), 210)
-	MenuScaffold.fila(vb, "  Daño crítico mágico", _crit_dmg_txt(c.crit_dmg_magico), 210)
+	MenuScaffold._TPiezasMenu.fila(vb, "  Probabilidad de crítico", _fmt_pct(_crit_fisico(c)), 210)
+	MenuScaffold._TPiezasMenu.fila(vb, "  Daño crítico", _crit_dmg_txt(c.crit_dmg), 210)
+	MenuScaffold._TPiezasMenu.fila(vb, "  Probabilidad de crítico mágico", _fmt_pct(_crit_magico(c)), 210)
+	MenuScaffold._TPiezasMenu.fila(vb, "  Daño crítico mágico", _crit_dmg_txt(c.crit_dmg_magico), 210)
 	# La esquiva contra el mismo espejo, con su tope: con bonus de esquiva el techo sube
 	# (StatsMath.EVADE_MAX_BUFF), y sin decirlo el numero parecia clavado.
 	var cap: float = StatsMath.EVADE_MAX_BUFF if c.evasion_bonus > 0.0 else StatsMath.EVADE_MAX
 	var evade: float = clampf(StatsMath.evade_chance(float(c.abilities.agilidad),
 		float(c.abilities.destreza)) - c.evasion_penal + c.evasion_bonus, 0.0, cap)
-	MenuScaffold.fila(vb, "  Probabilidad de esquiva", _fmt_pct(evade), 210)
+	MenuScaffold._TPiezasMenu.fila(vb, "  Probabilidad de esquiva", _fmt_pct(evade), 210)
 	# El aporte del EQUIPO a la esquiva: va en evasion_penal (negativo = bonus de daga/estoque o de
 	# armadura ligera; positivo = lo que estorba un escudo). Sin esta linea se fundia en el total.
 	if absf(c.evasion_penal) > 0.001:
-		MenuScaffold.fila(vb, "     · del equipo", "%+.0f%%" % (-c.evasion_penal * 100.0), 210)
-	MenuScaffold.fila(vb, "  Reducción de daño", _fmt_pct(c.armor_reduction), 210)
+		MenuScaffold._TPiezasMenu.fila(vb, "     · del equipo", "%+.0f%%" % (-c.evasion_penal * 100.0), 210)
+	MenuScaffold._TPiezasMenu.fila(vb, "  Reducción de daño", _fmt_pct(c.armor_reduction), 210)
 	if c.crit_resist > 0.001:
-		MenuScaffold.fila(vb, "  Resistencia a críticos", _fmt_pct(c.crit_resist), 210)
+		MenuScaffold._TPiezasMenu.fila(vb, "  Resistencia a críticos", _fmt_pct(c.crit_resist), 210)
 	# OJO con la unidad: NO es "el % de veces que resistes". La formula es un cociente (ver
 	# StatusEffects.prob_final), asi que 100% quiere decir "me entran a la mitad" y puede pasar del
 	# 100% sin volverte inmune nunca. Por eso va el "×" al lado: es lo que multiplica.
-	MenuScaffold.fila(vb, "  Resistencia a estados", "%s   (probabilidad de sufrirlos ×%.2f)" % [
+	MenuScaffold._TPiezasMenu.fila(vb, "  Resistencia a estados", "%s   (probabilidad de sufrirlos ×%.2f)" % [
 		_fmt_pct(c.resist_estados()), 1.0 / (1.0 + c.resist_estados())], 210)
-	MenuScaffold.fila(vb, "  Eficacia", "%s   (probabilidad de causarlos ×%.2f)" % [
+	MenuScaffold._TPiezasMenu.fila(vb, "  Eficacia", "%s   (probabilidad de causarlos ×%.2f)" % [
 		_fmt_pct(c.eficacia_estados()), 1.0 + c.eficacia_estados()], 210)
-	MenuScaffold.fila(vb, "  Regeneración de maná", "%.2f/turno" % c.mp_regen_turno, 210)
+	MenuScaffold._TPiezasMenu.fila(vb, "  Regeneración de maná", "%.2f/turno" % c.mp_regen_turno, 210)
 	# El COSTE DE MANA se queda (es un numero que te cambia lo que puedes lanzar), pero el bloque de
 	# "Poder mágico" y su desglose se fueron: el ataque mágico ya sale arriba en la misma moneda que
 	# el físico, y el multiplicador en crudo solo servia para explicar de donde salia ese numero.
 	var lm: Dictionary = Game.ficha.loadout_mods(pj)
 	if float(lm["mana_reduccion"]) > 0.0:
-		MenuScaffold.fila(vb, "  Coste de maná",
+		MenuScaffold._TPiezasMenu.fila(vb, "  Coste de maná",
 			"-%.0f%%" % (float(lm["mana_reduccion"]) * 100.0), 210)
 	# Lo de las runas que no tiene fila propia (solo si lo llevas; lo demas ya va sumado arriba).
-	MenuScaffold.filas_runas(vb, pj, 200, "  ")
+	MenuScaffold._TRunasSets.filas_runas(vb, pj, 200, "  ")
 
-	MenuScaffold.pastilla(m["acciones"], "Cerrar", _cerrar_modal)
+	MenuScaffold._TPastillasModal.pastilla(m["acciones"], "Cerrar", _cerrar_modal)
 
 
 func _cerrar_modal() -> void:
@@ -952,21 +952,21 @@ func _sec_arma() -> void:
 		_celda_equipo(pj.equipped_main, "Principal", _main_nombre(pj.equipped_main)),
 		_celda_equipo(pj.equipped_off, "Secundaria", _off_nombre(pj.equipped_off)),
 	]
-	MenuScaffold.rejilla_objetos(_lista, piezas, _sel, _pick, _columnas(), LADO_CELDA)
+	MenuScaffold._TRejillas.rejilla_objetos(_lista, piezas, _sel, _pick, _columnas(), LADO_CELDA)
 
 	# LA VELOCIDAD DEL CONJUNTO, que no es la de ninguna de las dos armas por separado: lleva dentro
 	# el bonus de ir a dual, lo que aporta la secundaria por su tamaño y las mejoras de Rapidez de las
 	# dos manos (la de la izquierda, a mitad). Sin esta linea el jugador ve dos fichas con dos numeros
 	# y ninguno es el que manda.
 	var lm: Dictionary = Game.ficha.loadout_mods(pj)
-	MenuScaffold.fila(_lista, "Velocidad del conjunto", "×%.2f" % float(lm["velocidad_mult"]))
+	MenuScaffold._TPiezasMenu.fila(_lista, "Velocidad del conjunto", "×%.2f" % float(lm["velocidad_mult"]))
 	if pj.equipped_off is WeaponData:
-		MenuScaffold.nota(_lista, "Lleva dos armas: se alternan golpe a golpe, cada una con su daño "
+		MenuScaffold._TPiezasMenu.nota(_lista, "Lleva dos armas: se alternan golpe a golpe, cada una con su daño "
 			+ "y su crítico. La mejora de Rapidez de la secundaria cuenta la mitad que la de la "
 			+ "principal.")
 	# Los SETS DE RUNAS de las armas que llevas (2/2 en verde si esta activo).
 	_lista.add_child(HSeparator.new())
-	MenuScaffold.resumen_sets(_lista, pj, RunaSetData.Tipo.ARMA)
+	MenuScaffold._TRunasSets.resumen_sets(_lista, pj, RunaSetData.Tipo.ARMA)
 
 	# DERECHA: la ficha de la mano elegida.
 	var es_main: bool = (_sel == 0)
@@ -978,7 +978,7 @@ func _sec_arma() -> void:
 	else:
 		MenuScaffold.titulo_item(_content, Game.escaparate.item_display_name(item),
 			Game.escaparate.color_rareza_de(item), Game.escaparate.intensidad_rareza_de(item), 17)
-		MenuScaffold.banner_item(_content, item, Game.escaparate.item_plus(item),
+		MenuScaffold._TPastillasModal.banner_item(_content, item, Game.escaparate.item_plus(item),
 			"Principal" if es_main else "Secundaria")
 		_resumen_pieza(_content, item)   # lo importante + runas; lo demas en ⌕ Información
 
@@ -994,7 +994,7 @@ func _sec_arma() -> void:
 	var fila := HBoxContainer.new()
 	fila.alignment = BoxContainer.ALIGNMENT_CENTER
 	_content.add_child(fila)
-	var b: Button = MenuScaffold.pastilla(fila, "Cambiar", _abrir_cambio, true, pueblo)
+	var b: Button = MenuScaffold._TPastillasModal.pastilla(fila, "Cambiar", _abrir_cambio, true, pueblo)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
@@ -1011,7 +1011,7 @@ func _cancelar_cambio() -> void:
 
 func _pick_cand(i: int) -> void:
 	_cand = i
-	# Solo cambia la ficha: la rejilla del baul no se rehace (ver MenuScaffold.marcar_en_rejilla). Si se
+	# Solo cambia la ficha: la rejilla del baul no se rehace (ver MenuScaffold._TRejillas.marcar_en_rejilla). Si se
 	# rehiciera, el scroll saltaria arriba del todo al elegir algo de muy abajo.
 	_solo_seleccion = true
 	_rebuild()
@@ -1091,16 +1091,16 @@ func _cambiar_arma() -> void:
 		iconos = ["casco", "coraza", "mano", "pantalon", "botas"]
 	else:
 		nombres = ["Arma principal", "Mano secundaria"]
-		iconos = [MenuScaffold.icono_de_arma(pj.equipped_main),
-			MenuScaffold.icono_de_arma(pj.equipped_off) if pj.equipped_off != null else "escudo_med"]
-	MenuScaffold.subpestanas(_barra_sub, nombres, iconos, _sel, _on_hueco)
+		iconos = [MenuScaffold._TFilasArmas.icono_de_arma(pj.equipped_main),
+			MenuScaffold._TFilasArmas.icono_de_arma(pj.equipped_off) if pj.equipped_off != null else "escudo_med"]
+	MenuScaffold._TPiezasMenu.subpestanas(_barra_sub, nombres, iconos, _sel, _on_hueco)
 
 	if cat.is_empty():
 		_note_en(_lista, "No tienes nada de esto en el baúl.")
 		var f0 := HBoxContainer.new()
 		f0.alignment = BoxContainer.ALIGNMENT_CENTER
 		_content.add_child(f0)
-		MenuScaffold.pastilla(f0, "Volver", _cancelar_cambio, false)
+		MenuScaffold._TPastillasModal.pastilla(f0, "Volver", _cancelar_cambio, false)
 		return
 	_cand = clampi(_cand, 0, cat.size() - 1)
 
@@ -1124,10 +1124,10 @@ func _cambiar_arma() -> void:
 			"tooltip": _etiqueta_con_dueno(it, Game.escaparate.item_display_name(it)),
 			"marca": "" if otro == null else otro.nombre, "activo": activo,
 		})
-	var marcada: bool = _solo_seleccion and MenuScaffold.marcar_en_rejilla(_lista, _cand)
+	var marcada: bool = _solo_seleccion and MenuScaffold._TRejillas.marcar_en_rejilla(_lista, _cand)
 	if not marcada:
 		MenuScaffold.vaciar(_lista)   # no habia rejilla que marcar: se pinta entera (con su nota)
-		MenuScaffold.rejilla_objetos(_lista, piezas, _cand, _pick_cand, _columnas(), LADO_CELDA)
+		MenuScaffold._TRejillas.rejilla_objetos(_lista, piezas, _cand, _pick_cand, _columnas(), LADO_CELDA)
 
 	# Con la principal a dos manos no cabe nada en la otra mano: la rejilla sale entera apagada (lo
 	# decide _secundaria_valida) y esto dice por que, en vez de dejar adivinarlo. Si solo se ha marcado
@@ -1147,7 +1147,7 @@ func _cambiar_arma() -> void:
 	_vitrina.queue_redraw()
 	MenuScaffold.titulo_item(_content, Game.escaparate.item_display_name(item),
 		Game.escaparate.color_rareza_de(item), Game.escaparate.intensidad_rareza_de(item), 17)
-	MenuScaffold.banner_item(_content, item, Game.escaparate.item_plus(item), rotulo)
+	MenuScaffold._TPastillasModal.banner_item(_content, item, Game.escaparate.item_plus(item), rotulo)
 	_aviso_dueno(item)
 	_resumen_pieza(_content, item)   # como la puesta: lo importante + runas; lo demas en ⌕ Información
 
@@ -1173,12 +1173,12 @@ func _cambiar_arma() -> void:
 	_content.add_child(fila)
 	var puede: bool = pueblo and not Game.ficha.equipo_bloqueado_por_encargo(item, pj) and (es_armadura
 		or _sel == 0 or Game.ficha._secundaria_valida(pj.equipped_main, item) or item == _equipado())
-	var eq: Button = MenuScaffold.pastilla(fila,
+	var eq: Button = MenuScaffold._TPastillasModal.pastilla(fila,
 		"Desequipar" if _cand_equipado() else "Equipar", _equipar, true, puede)
 	eq.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# "Volver" y no "Cancelar": equipar ya no saca de aqui, asi que lo puesto se queda puesto y este
 	# boton no deshace nada, solo sale.
-	var ca: Button = MenuScaffold.pastilla(fila, "Volver", _cancelar_cambio, false)
+	var ca: Button = MenuScaffold._TPastillasModal.pastilla(fila, "Volver", _cancelar_cambio, false)
 	ca.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
@@ -1307,7 +1307,7 @@ func _sec_kit() -> void:
 	# nada: la fila entera desaparece y el kit del arma ocupa la pantalla.
 	var con_magia: bool = Game.tiene_hechizos(pj)
 	if con_magia:
-		MenuScaffold.subpestanas(_barra_sub, ["Habilidades", "Magias"], ["espada", "varita"],
+		MenuScaffold._TPiezasMenu.subpestanas(_barra_sub, ["Habilidades", "Magias"], ["espada", "varita"],
 			_sub, _on_sub)
 	else:
 		_sub = 0
@@ -1367,7 +1367,7 @@ func _kit_habilidades(pj: PersonajeData) -> void:
 
 func _kit_magias(pj: PersonajeData) -> void:
 	MenuScaffold.titulo(_kit_fijo, "Magias", 15)
-	MenuScaffold.nota(_kit_fijo, "Se lanzan recitando su encantamiento, una frase por turno. Si se falla "
+	MenuScaffold._TPiezasMenu.nota(_kit_fijo, "Se lanzan recitando su encantamiento, una frase por turno. Si se falla "
 		+ "una, el hechizo se vuelve contra quien lo recita.")
 	_pista_arrastre()
 	# CON LOS HUECOS, por lo mismo que las habilidades: la ranura donde sueltas es la ranura donde
@@ -1408,7 +1408,7 @@ func _pintar_kit(puestas: Array, disponibles: Array, topes: int, palabra: String
 	_kit_fijo.add_child(HSeparator.new())
 	MenuScaffold.titulo(_lista, titulo_pool.to_upper(), 14)
 	if disponibles.is_empty():
-		MenuScaffold.nota(_lista, vacio_pool)
+		MenuScaffold._TPiezasMenu.nota(_lista, vacio_pool)
 	else:
 		var grid2 := _rejilla_kit()
 		for j in disponibles.size():
@@ -1423,7 +1423,7 @@ func _pintar_kit(puestas: Array, disponibles: Array, topes: int, palabra: String
 # pueblo, que es donde se puede tocar algo.
 func _pista_arrastre() -> void:
 	if _se_puede_tocar():
-		MenuScaffold.nota(_kit_fijo, "Arrastra para colocarlas donde quieras: una encima de otra las "
+		MenuScaffold._TPiezasMenu.nota(_kit_fijo, "Arrastra para colocarlas donde quieras: una encima de otra las "
 			+ "cambia de sitio, y sacar una de su ranura y soltarla fuera la quita.")
 
 
@@ -1570,7 +1570,7 @@ func _ficha_kit(pj: PersonajeData, es_magia: bool) -> void:
 	fila.alignment = BoxContainer.ALIGNMENT_CENTER
 	_content.add_child(fila)
 	var puede: bool = pueblo and (puesto or not lleno)
-	var b: Button = MenuScaffold.pastilla(fila, "Quitar" if puesto else "Poner",
+	var b: Button = MenuScaffold._TPastillasModal.pastilla(fila, "Quitar" if puesto else "Poner",
 		_alternar_kit.bind(it, puesto, es_magia), true, puede)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
@@ -1708,10 +1708,10 @@ func _sec_armadura() -> void:
 		var pieza: Resource = pj.get("equipped_" + slot) as Resource
 		piezas.append(_celda_equipo(pieza, ARMOR_SLOT_LABELS[slot],
 			Game.escaparate.item_display_name(pieza) if pieza != null else "(sin pieza)"))
-	MenuScaffold.rejilla_objetos(_lista, piezas, _sel, _pick, _columnas(), LADO_CELDA)
+	MenuScaffold._TRejillas.rejilla_objetos(_lista, piezas, _sel, _pick, _columnas(), LADO_CELDA)
 	# Los SETS DE RUNAS de la armadura que llevas (x/5; en verde desde 2, que es cuando empieza a dar).
 	_lista.add_child(HSeparator.new())
-	MenuScaffold.resumen_sets(_lista, pj, RunaSetData.Tipo.ARMADURA)
+	MenuScaffold._TRunasSets.resumen_sets(_lista, pj, RunaSetData.Tipo.ARMADURA)
 
 	# DERECHA: la pieza elegida.
 	var slot_sel: String = ARMOR_SLOTS[_sel]
@@ -1722,7 +1722,7 @@ func _sec_armadura() -> void:
 	else:
 		MenuScaffold.titulo_item(_content, Game.escaparate.item_display_name(actual),
 			Game.escaparate.color_rareza_de(actual), Game.escaparate.intensidad_rareza_de(actual), 17)
-		MenuScaffold.banner_item(_content, actual, Game.escaparate.item_plus(actual),
+		MenuScaffold._TPastillasModal.banner_item(_content, actual, Game.escaparate.item_plus(actual),
 			ARMOR_SLOT_LABELS[slot_sel])
 		_resumen_pieza(_content, actual)   # lo importante + runas; lo demas en ⌕ Información
 
@@ -1732,7 +1732,7 @@ func _sec_armadura() -> void:
 	var fila := HBoxContainer.new()
 	fila.alignment = BoxContainer.ALIGNMENT_CENTER
 	_content.add_child(fila)
-	var b: Button = MenuScaffold.pastilla(fila, "Cambiar", _abrir_cambio, true, pueblo)
+	var b: Button = MenuScaffold._TPastillasModal.pastilla(fila, "Cambiar", _abrir_cambio, true, pueblo)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
@@ -1757,7 +1757,7 @@ func _sec_desarrollo() -> void:
 	# va a haber algo algun dia.
 	var las_dos: bool = not desarrollos.is_empty() and not pasivas.is_empty()
 	if las_dos:
-		MenuScaffold.subpestanas(_barra_sub, ["Desarrollo", "Pasivas"], ["engranaje", "flor"],
+		MenuScaffold._TPiezasMenu.subpestanas(_barra_sub, ["Desarrollo", "Pasivas"], ["engranaje", "flor"],
 			_sub, _on_sub)
 	elif pasivas.is_empty():
 		_sub = 0
@@ -1805,9 +1805,9 @@ func _mis_pasivas(pj: PersonajeData) -> Array:
 func _lista_desarrollo(nodos: Array, titulo: String, nota: String, vacio: String,
 		titulo_vacio: String = "Nada todavía") -> void:
 	MenuScaffold.titulo(_lista, titulo, 15)
-	MenuScaffold.nota(_lista, nota)
+	MenuScaffold._TPiezasMenu.nota(_lista, nota)
 	if nodos.is_empty():
-		MenuScaffold.nota(_lista, vacio)
+		MenuScaffold._TPiezasMenu.nota(_lista, vacio)
 		_title(titulo_vacio)
 		return
 	_sel = clampi(_sel, 0, nodos.size() - 1)
@@ -1830,7 +1830,7 @@ func _lista_desarrollo(nodos: Array, titulo: String, nota: String, vacio: String
 	g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_child(g)
 	for i in labels.size():
-		MenuScaffold.celda_item(g, String(labels[i]), Vector2(0, 66), i == _sel, _pick.bind(i),
+		MenuScaffold._TCarruselItems.celda_item(g, String(labels[i]), Vector2(0, 66), i == _sel, _pick.bind(i),
 			colores[i], float(intens[i]))
 
 	var nodo: Dictionary = nodos[_sel]
@@ -1907,7 +1907,7 @@ func _confirmar_robo(item: Resource, al_aceptar: Callable) -> void:
 		al_aceptar.call()   # no lo lleva nadie: no hay nada que preguntar
 		return
 	_cerrar_modal()
-	var m: Dictionary = MenuScaffold.modal(_root, "Lo lleva puesto %s" % otro.nombre, MenuScaffold.ANCHO_MODAL, _cerrar_modal)
+	var m: Dictionary = MenuScaffold._TPastillasModal.modal(_root, "Lo lleva puesto %s" % otro.nombre, MenuScaffold._TPastillasModal.ANCHO_MODAL, _cerrar_modal)
 	_modal = m["capa"]
 	_ver_muneco(false)
 	var cuerpo: VBoxContainer = m["cuerpo"]
@@ -1919,8 +1919,8 @@ func _confirmar_robo(item: Resource, al_aceptar: Callable) -> void:
 	cuerpo.add_child(d)
 	MenuScaffold.titulo_item(cuerpo, Game.escaparate.item_display_name(item), Game.escaparate.color_rareza_de(item),
 		Game.escaparate.intensidad_rareza_de(item), 16)
-	MenuScaffold.pastilla(m["acciones"], "Cancelar", _cerrar_modal, false)
-	MenuScaffold.pastilla(m["acciones"], "Sí, quitárselo", func():
+	MenuScaffold._TPastillasModal.pastilla(m["acciones"], "Cancelar", _cerrar_modal, false)
+	MenuScaffold._TPastillasModal.pastilla(m["acciones"], "Sí, quitárselo", func():
 		_cerrar_modal()
 		al_aceptar.call())
 
@@ -1953,8 +1953,8 @@ func _weapon_stats(vb: VBoxContainer, w: WeaponData) -> void:
 	# marcando un 60% es contar dos cosas que no casan (el combate ya le aplica el ×0.90).
 	var dur: float = Game.desgaste.durabilidad_item(w)
 	_row_en(vb, "Ataque", _con_mejoras("%.1f",
-		MenuScaffold.dano_arma(w, float(base["raw"]), _pj(), dur),
-		MenuScaffold.dano_arma(w, float(mods["raw"]), _pj(), dur)))
+		MenuScaffold._TFilasDefensa.dano_arma(w, float(base["raw"]), _pj(), dur),
+		MenuScaffold._TFilasDefensa.dano_arma(w, float(mods["raw"]), _pj(), dur)))
 	_row_en(vb, "Velocidad", _con_mejoras("×%.2f",
 		w.velocidad_mult * float(base["vel_mult"]), w.velocidad_mult * float(mods["vel_mult"])))
 	var crit: float = float(mods["crit"])
@@ -1985,7 +1985,7 @@ func _shield_stats(vb: VBoxContainer, sh: ShieldData, tier: int, rareza: int,
 	var tmult: float = Game.desgaste.tier_mult(tier)
 	var mods: Dictionary = Upgrades.shield_mods(sh, tmult, rareza, mejoras)
 	var base: Dictionary = Upgrades.shield_mods(sh, tmult, rareza, {})
-	var tamanos: Array = MenuScaffold.SHIELD_TAMANO_LABELS
+	var tamanos: Array = MenuScaffold._TFilasDefensa.SHIELD_TAMANO_LABELS
 	_row_en(vb, "Tipo", "Escudo %s  ·  mano secundaria"
 		% String(tamanos[clampi(int(sh.tamano), 0, tamanos.size() - 1)]).to_lower())
 	# Lo primero, la DEFENSA: es lo que crece con tier, rareza y mejoras. Y solo cuenta al Defender.
@@ -2013,12 +2013,12 @@ func _magic_stats(vb: VBoxContainer, mg: Dictionary, mgb: Dictionary, regen_base
 	# rinde una cosa en un mago y otra en un guerrero (multiplica TU Magia): se convierte a daño con
 	# el hechizo de referencia, que es la misma moneda que el ataque fisico de arriba.
 	_row_en(vb, "Ataque mágico", _con_mejoras("%.1f",
-		MenuScaffold.dano_magico(_pj(), float(mgb["magic_amp"])),
-		MenuScaffold.dano_magico(_pj(), float(mg["magic_amp"]))))
+		MenuScaffold._TFilasDefensa.dano_magico(_pj(), float(mgb["magic_amp"])),
+		MenuScaffold._TFilasDefensa.dano_magico(_pj(), float(mg["magic_amp"]))))
 	var regen_b: float = regen_base * float(mgb["regen_mult"])
 	var regen_t: float = regen_base * float(mg["regen_mult"])
 	_row_en(vb, "Regeneración de maná", _con_mejoras("%.2f", regen_b, regen_t) + " /turno")
-	MenuScaffold.nota(vb, "La regeneración sigue mientras recita: un conjuro corto tarda 2 turnos, así que "
+	MenuScaffold._TPiezasMenu.nota(vb, "La regeneración sigue mientras recita: un conjuro corto tarda 2 turnos, así que "
 		+ "en ese tiempo recupera %s de maná." % StatusEffects.num(regen_t * 2.0))
 	_row_en(vb, "Velocidad de recitado", _con_mejoras("×%.2f",
 		cast_base + float(mgb["cast_vel_add"]), cast_base + float(mg["cast_vel_add"])))
@@ -2036,7 +2036,7 @@ func _magic_stats(vb: VBoxContainer, mg: Dictionary, mgb: Dictionary, regen_base
 
 func _off_stats(vb: VBoxContainer, item: Resource) -> void:
 	if item == null:
-		MenuScaffold.nota(vb, "(sin mano secundaria)")
+		MenuScaffold._TPiezasMenu.nota(vb, "(sin mano secundaria)")
 		return
 	if item is WeaponData:
 		_weapon_stats(vb, item as WeaponData)
@@ -2056,7 +2056,7 @@ func _off_stats(vb: VBoxContainer, item: Resource) -> void:
 	_pie_pieza(vb, item, mejoras, rareza)
 
 
-# Ficha de una pieza de armadura. Las filas salen de MenuScaffold.filas_armadura, que es la MISMA
+# Ficha de una pieza de armadura. Las filas salen de MenuScaffold._TFilasDefensa.filas_armadura, que es la MISMA
 # fuente que usa la ficha de detalle del combate. Se le pasan la DURABILIDAD y el factor de
 # Resistencia de quien la esta mirando, que es lo que convierte la defensa de la pieza en la defensa
 # que de verdad te da a ti.
@@ -2065,13 +2065,13 @@ func _armor_stats(vb: VBoxContainer, a: ArmorData) -> void:
 		return
 	var am: Dictionary = Game.desgaste.meta_de(a)
 	var mejoras: Dictionary = am["mejoras"]
-	for f in MenuScaffold.filas_armadura(a, int(am["tier"]), int(am["rareza"]), mejoras,
-			Game.desgaste.durabilidad_item(a), MenuScaffold.factor_resistencia(_pj()),
-			MenuScaffold.factor_voluntad(_pj())):
+	for f in MenuScaffold._TFilasDefensa.filas_armadura(a, int(am["tier"]), int(am["rareza"]), mejoras,
+			Game.desgaste.durabilidad_item(a), MenuScaffold._TFilasDefensa.factor_resistencia(_pj()),
+			MenuScaffold._TFilasDefensa.factor_voluntad(_pj())):
 		_row_en(vb, str(f[0]), str(f[1]))
 	_row_en(vb, "Durabilidad", Game.desgaste.durabilidad_txt_item(a), Game.desgaste.durabilidad_color(a))
 	if not mejoras.is_empty():
-		MenuScaffold.nota(vb, _lista_mejoras(mejoras))
+		MenuScaffold._TPiezasMenu.nota(vb, _lista_mejoras(mejoras))
 
 
 # El pie comun de toda pieza: en cuantos huecos de mejora va, cuanto le queda de vida y EN QUE se
@@ -2083,7 +2083,7 @@ func _pie_pieza(vb: VBoxContainer, item: Resource, mejoras: Dictionary, rareza: 
 	# DESGASTE: gastada pega menos y ROTA se va a los suelos. Se repara en el herrero.
 	_row_en(vb, "Durabilidad", Game.desgaste.durabilidad_txt_item(item), Game.desgaste.durabilidad_color(item))
 	if not mejoras.is_empty():
-		MenuScaffold.nota(vb, _lista_mejoras(mejoras))
+		MenuScaffold._TPiezasMenu.nota(vb, _lista_mejoras(mejoras))
 
 
 # LA FICHA CORTA de una pieza (08/10/2026, lo pidio el usuario: "deja solo lo mas importante y lo otro con un boton tipo
@@ -2101,8 +2101,8 @@ func _resumen_pieza(vb: VBoxContainer, item: Resource) -> void:
 		_row_en(vb, "Tipo", "%s  ·  %s" % [tipo, "dos manos" if w.dos_manos else "una mano"])
 		if w.es_magica:
 			var mg: Dictionary = Upgrades.magic_mods(w.magic_amp, tmult, rareza, mejoras)
-			_row_en(vb, "Ataque mágico", "%.1f" % MenuScaffold.dano_magico(_pj(), float(mg["magic_amp"])))
-		_row_en(vb, "Ataque", "%.1f" % MenuScaffold.dano_arma(w, float(mods["raw"]), _pj(), Game.desgaste.durabilidad_item(w)))
+			_row_en(vb, "Ataque mágico", "%.1f" % MenuScaffold._TFilasDefensa.dano_magico(_pj(), float(mg["magic_amp"])))
+		_row_en(vb, "Ataque", "%.1f" % MenuScaffold._TFilasDefensa.dano_arma(w, float(mods["raw"]), _pj(), Game.desgaste.durabilidad_item(w)))
 		_row_en(vb, "Probabilidad de crítico", _fmt_pct(float(mods["crit"])))
 		_row_en(vb, "Daño crítico", "×%.2f" % (StatsMath.CRIT_MULT + float(mods["crit_dmg"])))
 	elif item is ShieldData:
@@ -2114,28 +2114,28 @@ func _resumen_pieza(vb: VBoxContainer, item: Resource) -> void:
 	elif item is WandData:
 		var wd := item as WandData
 		var mgw: Dictionary = Upgrades.magic_mods(wd.magic_amp, tmult, rareza, mejoras)
-		_row_en(vb, "Ataque mágico", "%.1f" % MenuScaffold.dano_magico(_pj(), float(mgw["magic_amp"])))
+		_row_en(vb, "Ataque mágico", "%.1f" % MenuScaffold._TFilasDefensa.dano_magico(_pj(), float(mgw["magic_amp"])))
 		_row_en(vb, "Crítico mágico", _fmt_pct(float(mgw["crit_magico"])))
 	elif item is ArmorData:
-		for f in MenuScaffold.filas_armadura(item as ArmorData, int(m["tier"]), rareza, mejoras,
-				Game.desgaste.durabilidad_item(item), MenuScaffold.factor_resistencia(_pj()), MenuScaffold.factor_voluntad(_pj())):
+		for f in MenuScaffold._TFilasDefensa.filas_armadura(item as ArmorData, int(m["tier"]), rareza, mejoras,
+				Game.desgaste.durabilidad_item(item), MenuScaffold._TFilasDefensa.factor_resistencia(_pj()), MenuScaffold._TFilasDefensa.factor_voluntad(_pj())):
 			if str(f[0]) in ["Defensa", "Defensa mágica", "Defensa de la pieza", "Defensa mágica de la pieza"]:
 				_row_en(vb, str(f[0]), str(f[1]))
 	_row_en(vb, "Mejoras", "%d / %d" % [Upgrades.total_mejoras(mejoras), Upgrades.rareza_slots(rareza)])
 	_row_en(vb, "Durabilidad", Game.desgaste.durabilidad_txt_item(item), Game.desgaste.durabilidad_color(item))
-	MenuScaffold.bloque_runas(vb, item)
+	MenuScaffold._TRunasSets.bloque_runas(vb, item)
 	# LA LUPA de la pieza: la ficha entera en un modal.
 	var lupa := HBoxContainer.new()
 	lupa.alignment = BoxContainer.ALIGNMENT_CENTER
 	vb.add_child(lupa)
-	var b: Button = MenuScaffold.pastilla(lupa, "⌕  Información", _abrir_ficha_completa.bind(item), false)
+	var b: Button = MenuScaffold._TPastillasModal.pastilla(lupa, "⌕  Información", _abrir_ficha_completa.bind(item), false)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
 # La FICHA ENTERA de una pieza, en un modal con scroll (lo de antes en la columna, mas sus runas).
 func _abrir_ficha_completa(item: Resource) -> void:
 	_cerrar_modal()
-	var m: Dictionary = MenuScaffold.modal(_root, Game.escaparate.item_display_name(item), 640.0, _cerrar_modal)
+	var m: Dictionary = MenuScaffold._TPastillasModal.modal(_root, Game.escaparate.item_display_name(item), 640.0, _cerrar_modal)
 	_modal = m["capa"]
 	_ver_muneco(false)
 	var scroll := ScrollContainer.new()
@@ -2152,8 +2152,8 @@ func _abrir_ficha_completa(item: Resource) -> void:
 		_armor_stats(vb, item as ArmorData)
 	else:
 		_off_stats(vb, item)
-	MenuScaffold.bloque_runas(vb, item)
-	MenuScaffold.pastilla(m["acciones"], "Cerrar", _cerrar_modal)
+	MenuScaffold._TRunasSets.bloque_runas(vb, item)
+	MenuScaffold._TPastillasModal.pastilla(m["acciones"], "Cerrar", _cerrar_modal)
 
 
 # "Agudeza 2, Precision 1": en QUE se gastaron las mejoras (dos armas con el mismo +N pueden ser
@@ -2171,7 +2171,7 @@ func _lista_mejoras(mejoras: Dictionary) -> String:
 # DELEGA en MenuScaffold: la ficha de armadura de alli usa la misma cuenta, y dos copias del mismo
 # formato acaban discrepando en el umbral (¿0.005 o 0.05?) el dia que alguien afine una sola.
 func _con_mejoras(fmt: String, base: float, total: float) -> String:
-	return MenuScaffold._con_mejoras(fmt, base, total)
+	return MenuScaffold._TFilasDefensa._con_mejoras(fmt, base, total)
 
 
 func _con_mejoras_pct(base: float, total: float) -> String:
@@ -2261,7 +2261,7 @@ func _fmt_pct(x: float) -> String:
 
 
 # --- Piezas de la ficha de la derecha (la columna estrecha) ---
-# El ancho de etiqueta es 150 y no los 170 de MenuScaffold.fila: la ficha mide ANCHO_FICHA, y con
+# El ancho de etiqueta es 150 y no los 170 de MenuScaffold._TPiezasMenu.fila: la ficha mide ANCHO_FICHA, y con
 # 170 un valor largo ("14.5 + (6.1) = 20.6") se partia en dos lineas en casi todas las filas.
 
 func _title(txt: String) -> void:
@@ -2269,16 +2269,16 @@ func _title(txt: String) -> void:
 
 
 func _row(etiqueta: String, valor: String, color: Variant = null) -> void:
-	MenuScaffold.fila(_content, etiqueta, valor, 200, color)
+	MenuScaffold._TPiezasMenu.fila(_content, etiqueta, valor, 200, color)
 
 
 func _row_en(vb: VBoxContainer, etiqueta: String, valor: String, color: Variant = null) -> void:
-	MenuScaffold.fila(vb, etiqueta, valor, 200, color)
+	MenuScaffold._TPiezasMenu.fila(vb, etiqueta, valor, 200, color)
 
 
 func _note(txt: String) -> void:
-	MenuScaffold.nota(_content, txt)
+	MenuScaffold._TPiezasMenu.nota(_content, txt)
 
 
 func _note_en(vb: VBoxContainer, txt: String) -> void:
-	MenuScaffold.nota(vb, txt)
+	MenuScaffold._TPiezasMenu.nota(vb, txt)

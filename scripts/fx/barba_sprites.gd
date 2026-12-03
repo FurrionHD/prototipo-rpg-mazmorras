@@ -29,7 +29,7 @@ enum Tono {
 	PELO_L,     # el brillo, por donde da la luz
 }
 
-const R := PoseJugador.CABEZA_R
+const R := PoseJugador._TMontajeEsqueleto.CABEZA_R
 
 # ============================================================
 #  COMO VA LA BARBA
@@ -101,7 +101,7 @@ static func pintar(esq: Dictionary, piezas: Array, modelo: String) -> void:
 	var d: int = int(esq.get("dir", 0))
 	if d == 3 or d == 4 or d == 5:
 		return
-	var cab: Vector3 = esq["puntos"][PoseJugador.P_CABEZA]
+	var cab: Vector3 = esq["puntos"][PoseJugador._TMontajeEsqueleto.P_CABEZA]
 	var cand: Array = []   # [fondo girado, local, radio, tono]: se ordenan antes de pintar
 
 	match modelo:
@@ -126,7 +126,7 @@ static func pintar(esq: Dictionary, piezas: Array, modelo: String) -> void:
 	# LO DE DETRAS PRIMERO: no hay z-buffer dentro de una capa, el orden de la lista es la profundidad.
 	cand.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) < float(y[0]))
 	for c in cand:
-		PoseJugador.poner(piezas, esq, c[1], c[2], int(c[3]))
+		PoseJugador._TProyeccion.poner(piezas, esq, c[1], c[2], int(c[3]))
 
 
 static func _poblada(cand: Array, esq: Dictionary, cab: Vector3) -> void:
@@ -147,7 +147,7 @@ static func _superficie(cab: Vector3, lon: float, lat: float) -> Vector3:
 # Cuanto mira hacia la camara ese punto, en radios de cabeza: su fondo tras girar con el cuerpo.
 static func _fondo(esq: Dictionary, cab: Vector3, local: Vector3) -> float:
 	var rel := Vector2(local.x - cab.x, local.y - cab.y)
-	return rel.rotated(PoseJugador.ang_en(esq, local.z)).y / R
+	return rel.rotated(PoseJugador._TProyeccion.ang_en(esq, local.z)).y / R
 
 
 # Mete el trozo SOLO si da a la camara: nada tapa esta capa, asi que lo de detras hay que no pintarlo.

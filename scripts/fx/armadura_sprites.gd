@@ -81,7 +81,7 @@ const SLOTS_HECHOS := ["casco", "pecho", "manos", "pantalones", "botas"]
 # exactamente lo que hace con el arma en mano.
 const SLOTS_POR_MANO := ["manos"]
 
-const R := PoseJugador.CABEZA_R
+const R := PoseJugador._TMontajeEsqueleto.CABEZA_R
 
 # CUANTO MAS GORDO QUE LA CABEZA. Tiene que pasar de una celda (1,15) o el casco sale a trozos entre
 # los pixeles de la cabeza -- el mismo motivo por el que el pelo tiene su GROSOR, y esta medido igual.
@@ -289,7 +289,7 @@ static func pintar(esq: Dictionary, piezas: Array, clave: String) -> void:
 #  EL CASCO
 # ============================================================
 static func _casco(piezas: Array, esq: Dictionary, tipo: String, dir: int) -> void:
-	var cab: Vector3 = esq["puntos"][PoseJugador.P_CABEZA]
+	var cab: Vector3 = esq["puntos"][PoseJugador._TMontajeEsqueleto.P_CABEZA]
 	if tipo == "tela":
 		_capucha(piezas, esq, cab)
 		return
@@ -315,7 +315,7 @@ static func _casco_abierto(piezas: Array, esq: Dictionary, cab: Vector3, tipo: S
 	# bajando algo por los lados hasta la altura del pomulo.
 	var p: float = float(CARRILLERA.get(tipo, 0.5))
 	for lado in [-1.0, 1.0]:
-		PoseJugador.poner(piezas, esq, cab + Vector3(lado * R * 0.84, -0.8, -R * 0.14 * p),
+		PoseJugador._TProyeccion.poner(piezas, esq, cab + Vector3(lado * R * 0.84, -0.8, -R * 0.14 * p),
 			Vector3(R * 0.26, R * 0.56, R * (0.30 + 0.42 * p)), Tono.MAT_S)
 
 	_chapa(piezas, esq, centro, r, float(CANTO.get(tipo, 1.7)))
@@ -387,7 +387,7 @@ static func _casco_cerrado(piezas: Array, esq: Dictionary, cab: Vector3, tipo: S
 			var subes: int = int(ceil((alto + CRESTA_DENTRO) / 0.7))
 			for j in subes + 1:
 				var p: Vector2 = base + fuera * lerpf(-CRESTA_DENTRO, alto, float(j) / float(subes))
-				PoseJugador.poner(piezas, esq, centro + Vector3(0.0, p.x, p.y),
+				PoseJugador._TProyeccion.poner(piezas, esq, centro + Vector3(0.0, p.x, p.y),
 					Vector3(1.2, 1.2, 1.0), Tono.ACENTO)
 
 	# LA RANURA. Solo donde se ve la cara: en la nuca (dirs 3/4/5) una ranura no es una ranura, es una
@@ -408,7 +408,7 @@ static func _casco_cerrado(piezas: Array, esq: Dictionary, cab: Vector3, tipo: S
 	# baja por el frente y de perfil se ve de canto.
 	if dir == 2 or dir == 6:
 		for k in 3:
-			PoseJugador.poner(piezas, esq,
+			PoseJugador._TProyeccion.poner(piezas, esq,
 				centro + Vector3(0.0, r.y * 0.72, -R * 0.16 + (float(k) - 1.0) * 0.9),
 				Vector3(1.0, 1.0, 1.0), Tono.OSCURO, solo)
 		return
@@ -420,7 +420,7 @@ static func _casco_cerrado(piezas: Array, esq: Dictionary, cab: Vector3, tipo: S
 	for i in pasos_r + 1:
 		var x: float = lerpf(-medio, medio, float(i) / float(pasos_r))
 		var y: float = R * 0.62 * sqrt(maxf(0.0, 1.0 - (x / r.x) * (x / r.x)))
-		PoseJugador.poner(piezas, esq, centro + Vector3(x, y, -R * 0.16),
+		PoseJugador._TProyeccion.poner(piezas, esq, centro + Vector3(x, y, -R * 0.16),
 			Vector3(1.0, 1.0, 1.0), Tono.OSCURO, solo)
 	# Las placas la llevan EN CRUZ: la barra vertical baja por la nariz. Es el detalle que separa de un
 	# vistazo el yelmo caro del barato, y cuesta una elipse.
@@ -429,7 +429,7 @@ static func _casco_cerrado(piezas: Array, esq: Dictionary, cab: Vector3, tipo: S
 	# nada, o como mucho una muesca en el borde. Pintandola igual que de frente quedaba una raja
 	# vertical oscura en mitad del carrillo, que es justo lo que el usuario señalo.
 	if tipo == "placas" and dir != 2 and dir != 6:
-		PoseJugador.poner(piezas, esq, ojos - Vector3(0.0, 0.0, R * 0.22),
+		PoseJugador._TProyeccion.poner(piezas, esq, ojos - Vector3(0.0, 0.0, R * 0.22),
 			Vector3(1.3, 1.3, R * 0.30), Tono.OSCURO, solo)
 
 
@@ -449,8 +449,8 @@ static func _peto(piezas: Array, esq: Dictionary, tipo: String) -> void:
 		_tunica(piezas, esq)
 		return
 	var p: Dictionary = esq["puntos"]
-	var izq_prof: float = PoseJugador.profundidad(esq, PoseJugador.P_HOMBRO_IZQ)
-	var der_prof: float = PoseJugador.profundidad(esq, PoseJugador.P_HOMBRO_DER)
+	var izq_prof: float = PoseJugador._TProyeccion.profundidad(esq, PoseJugador._TProyeccion.P_HOMBRO_IZQ)
+	var der_prof: float = PoseJugador._TProyeccion.profundidad(esq, PoseJugador._TProyeccion.P_HOMBRO_DER)
 	var de_lado: bool = absf(izq_prof - der_prof) > CuerpoSprites.SEPARACION_BRAZOS
 	var izq_al_fondo: bool = izq_prof < der_prof
 	var canto: float = float(CANTO.get(tipo, 2.0))
@@ -464,14 +464,14 @@ static func _peto(piezas: Array, esq: Dictionary, tipo: String) -> void:
 	# 2. El faldar: las escamas que cuelgan de la cintura. Solo las armaduras pesadas, y es lo que las
 	#    separa de un chaleco a este tamaño.
 	if FALDAR.has(tipo):
-		var cadera: Vector3 = p[PoseJugador.P_CADERA]
-		var rod: Vector3 = p[PoseJugador.P_RODILLA_IZQ].lerp(p[PoseJugador.P_RODILLA_DER], 0.5)
-		PoseJugador.cadena(piezas, esq, cadera, cadera.lerp(rod, float(FALDAR[tipo])),
+		var cadera: Vector3 = p[PoseJugador._TMontajeEsqueleto.P_CADERA]
+		var rod: Vector3 = p[PoseJugador._TMontajeEsqueleto.P_RODILLA_IZQ].lerp(p[PoseJugador._TMontajeEsqueleto.P_RODILLA_DER], 0.5)
+		PoseJugador._TProyeccion.cadena(piezas, esq, cadera, cadera.lerp(rod, float(FALDAR[tipo])),
 			CuerpoSprites.R_CADERA.x * 0.94, CuerpoSprites.R_CADERA.x * 1.10, Tono.MAT_S)
 
 	# 3. El tronco, con los radios EXACTOS del cuerpo.
-	PoseJugador.poner(piezas, esq, p[PoseJugador.P_CADERA], CuerpoSprites.R_CADERA, Tono.MAT_S)
-	_chapa(piezas, esq, p[PoseJugador.P_TORSO], CuerpoSprites.R_TORSO, canto)
+	PoseJugador._TProyeccion.poner(piezas, esq, p[PoseJugador._TMontajeEsqueleto.P_CADERA], CuerpoSprites.R_CADERA, Tono.MAT_S)
+	_chapa(piezas, esq, p[PoseJugador._TMontajeEsqueleto.P_TORSO], CuerpoSprites.R_TORSO, canto)
 
 	# 4. EL HUECO DEL BRAZO VA ANTES QUE LAS HOMBRERAS DE DELANTE, y el orden costo entenderlo: una
 	#    HOMBRERA VA ENCIMA DEL BRAZO. Pintandola antes, el recorte le pegaba un mordisco por el medio
@@ -516,12 +516,12 @@ static func _peto(piezas: Array, esq: Dictionary, tipo: String) -> void:
 # Bajandola al brazo (z -3,2) se apoya en el tronco, se solapa con el de verdad y se lee como lo que
 # es. El sitio anatomico del hombro NO es el sitio donde se dibuja una hombrera en este cuerpo.
 static func _hombrera(piezas: Array, esq: Dictionary, izq: bool, grande: float, tono: int) -> void:
-	var hombro: Vector3 = esq["puntos"][PoseJugador.P_HOMBRO_IZQ if izq else PoseJugador.P_HOMBRO_DER]
+	var hombro: Vector3 = esq["puntos"][PoseJugador._TProyeccion.P_HOMBRO_IZQ if izq else PoseJugador._TProyeccion.P_HOMBRO_DER]
 	var c := Vector3(hombro.x * 0.92, hombro.y, hombro.z - 3.2)
 	var r := CuerpoSprites.R_BRAZO * (0.95 + 0.35 * grande)
-	PoseJugador.poner(piezas, esq, c, Vector3(r, r * 0.86, r * 0.72), tono)
+	PoseJugador._TProyeccion.poner(piezas, esq, c, Vector3(r, r * 0.86, r * 0.72), tono)
 	# El canto de luz de la hombrera: solo sobre ella misma, para que no aclare el pecho.
-	PoseJugador.poner(piezas, esq, c + Vector3(0.0, 0.0, r * 0.34),
+	PoseJugador._TProyeccion.poner(piezas, esq, c + Vector3(0.0, 0.0, r * 0.34),
 		Vector3(r * 0.66, r * 0.56, r * 0.30), Tono.MAT_L, {"solo_sobre": [tono]})
 
 
@@ -540,16 +540,16 @@ static func _guantelete(piezas: Array, esq: Dictionary, tipo: String, izq: bool)
 		_miton(piezas, esq, izq)
 		return
 	var p: Dictionary = esq["puntos"]
-	var codo: Vector3 = p[PoseJugador.P_CODO_IZQ if izq else PoseJugador.P_CODO_DER]
-	var mano: Vector3 = p[PoseJugador.P_MANO_IZQ if izq else PoseJugador.P_MANO_DER]
+	var codo: Vector3 = p[PoseJugador._TMontajeEsqueleto.P_CODO_IZQ if izq else PoseJugador._TMontajeEsqueleto.P_CODO_DER]
+	var mano: Vector3 = p[PoseJugador._TMontajeEsqueleto.P_MANO_IZQ if izq else PoseJugador._TProyeccion.P_MANO_DER]
 	var largo: float = float(GUANTE_LARGO.get(tipo, 0.5))
 	var desde: Vector3 = mano.lerp(codo, largo)
 	var ra: float = CuerpoSprites.R_ANTEBRAZO
-	PoseJugador.cadena(piezas, esq, desde, mano, ra * 1.02, ra * 0.98, Tono.MAT_S)
+	PoseJugador._TProyeccion.cadena(piezas, esq, desde, mano, ra * 1.02, ra * 0.98, Tono.MAT_S)
 	var m: float = CuerpoSprites.R_MANO
-	PoseJugador.poner(piezas, esq, mano, Vector3(m, m, m), Tono.MAT_S)
+	PoseJugador._TProyeccion.poner(piezas, esq, mano, Vector3(m, m, m), Tono.MAT_S)
 	# El dorso, que es lo unico que se ve de un guantelete a este tamaño: un realce sobre la mano.
-	PoseJugador.poner(piezas, esq, mano + Vector3(0.0, 0.0, m * 0.42),
+	PoseJugador._TProyeccion.poner(piezas, esq, mano + Vector3(0.0, 0.0, m * 0.42),
 		Vector3(m * 0.72, m * 0.66, m * 0.34), Tono.MAT, {"solo_sobre": [Tono.MAT_S]})
 
 
@@ -566,28 +566,28 @@ const CINTURA_ALTO_CORTE := 6.0
 
 static func _grebas(piezas: Array, esq: Dictionary, tipo: String) -> void:
 	var p: Dictionary = esq["puntos"]
-	var izq_al_fondo: bool = PoseJugador.profundidad(esq, PoseJugador.P_PIE_IZQ) \
-		< PoseJugador.profundidad(esq, PoseJugador.P_PIE_DER)
-	var brazo_izq: float = PoseJugador.profundidad(esq, PoseJugador.P_HOMBRO_IZQ)
-	var brazo_der: float = PoseJugador.profundidad(esq, PoseJugador.P_HOMBRO_DER)
+	var izq_al_fondo: bool = PoseJugador._TProyeccion.profundidad(esq, PoseJugador._TMontajeEsqueleto.P_PIE_IZQ) \
+		< PoseJugador._TProyeccion.profundidad(esq, PoseJugador._TMontajeEsqueleto.P_PIE_DER)
+	var brazo_izq: float = PoseJugador._TProyeccion.profundidad(esq, PoseJugador._TProyeccion.P_HOMBRO_IZQ)
+	var brazo_der: float = PoseJugador._TProyeccion.profundidad(esq, PoseJugador._TProyeccion.P_HOMBRO_DER)
 	var de_lado: bool = absf(brazo_izq - brazo_der) > CuerpoSprites.SEPARACION_BRAZOS
 	var tela: bool = tipo == "tela"
 	_pernera(piezas, esq, izq_al_fondo, Tono.MAT_S if de_lado else Tono.MAT, tela)
 	_pernera(piezas, esq, not izq_al_fondo, Tono.MAT, tela)
 
 	# La cintura, y su corte de arriba: las dos elipses del pantalon, con los mismos numeros.
-	var cadera: Vector3 = p[PoseJugador.P_CADERA]
-	PoseJugador.poner(piezas, esq, cadera, CuerpoSprites.R_CADERA, Tono.MAT)
+	var cadera: Vector3 = p[PoseJugador._TMontajeEsqueleto.P_CADERA]
+	PoseJugador._TProyeccion.poner(piezas, esq, cadera, CuerpoSprites.R_CADERA, Tono.MAT)
 	var sube: float = CINTURA_CORTE / SpriteLienzo.SIN_CAM \
 		+ sqrt(CINTURA_R_CORTE * CINTURA_R_CORTE + CINTURA_ALTO_CORTE * CINTURA_ALTO_CORTE)
-	PoseJugador.poner(piezas, esq, cadera + Vector3(0.0, 0.0, sube),
+	PoseJugador._TProyeccion.poner(piezas, esq, cadera + Vector3(0.0, 0.0, sube),
 		Vector3(CINTURA_R_CORTE, CINTURA_R_CORTE, CINTURA_ALTO_CORTE), Tono.VACIO,
 		{"solo_sobre": [Tono.MAT, Tono.MAT_L, Tono.MAT_S]})
 	# El cinturon: un canto claro en el borde de arriba, que es lo que dice que eso es una pieza y no
 	# la pierna pintada. Solo sobre si mismo, o se sale. Las CALZAS de tela no llevan: son blandas, y
 	# lo que las separa de unas grebas es justo que no tienen ni cinturon ni rodillera.
 	if not tela:
-		PoseJugador.poner(piezas, esq, cadera + Vector3(0.0, 0.0, sube - 1.6),
+		PoseJugador._TProyeccion.poner(piezas, esq, cadera + Vector3(0.0, 0.0, sube - 1.6),
 			Vector3(CINTURA_R_CORTE, CINTURA_R_CORTE, CINTURA_ALTO_CORTE), Tono.MAT_L,
 			{"solo_sobre": [Tono.MAT, Tono.MAT_S]})
 	# Y las manos, que caen a la altura de la cinturilla: el mismo recorte que necesita el pantalon.
@@ -598,20 +598,20 @@ static func _grebas(piezas: Array, esq: Dictionary, tipo: String) -> void:
 
 static func _pernera(piezas: Array, esq: Dictionary, izq: bool, tono: int, tela: bool = false) -> void:
 	var p: Dictionary = esq["puntos"]
-	var cadera: Vector3 = p[PoseJugador.P_CADERA]
-	var rodilla: Vector3 = p[PoseJugador.P_RODILLA_IZQ if izq else PoseJugador.P_RODILLA_DER]
-	var pie: Vector3 = p[PoseJugador.P_PIE_IZQ if izq else PoseJugador.P_PIE_DER]
-	var arranque := Vector3((1.0 if izq else -1.0) * PoseJugador.PIE_X * 0.82,
+	var cadera: Vector3 = p[PoseJugador._TMontajeEsqueleto.P_CADERA]
+	var rodilla: Vector3 = p[PoseJugador._TMontajeEsqueleto.P_RODILLA_IZQ if izq else PoseJugador._TMontajeEsqueleto.P_RODILLA_DER]
+	var pie: Vector3 = p[PoseJugador._TMontajeEsqueleto.P_PIE_IZQ if izq else PoseJugador._TMontajeEsqueleto.P_PIE_DER]
+	var arranque := Vector3((1.0 if izq else -1.0) * PoseJugador._TMontajeEsqueleto.PIE_X * 0.82,
 		cadera.y, cadera.z - 2.0)
 	var tobillo: Vector3 = pie + Vector3(0.0, 0.0, CuerpoSprites.R_PIE.z)
-	PoseJugador.cadena(piezas, esq, arranque, rodilla,
+	PoseJugador._TProyeccion.cadena(piezas, esq, arranque, rodilla,
 		CuerpoSprites.R_MUSLO, CuerpoSprites.R_PANTORRILLA, tono)
-	PoseJugador.cadena(piezas, esq, rodilla, tobillo,
+	PoseJugador._TProyeccion.cadena(piezas, esq, rodilla, tobillo,
 		CuerpoSprites.R_PANTORRILLA, CuerpoSprites.R_PANTORRILLA * 0.85, tono)
 	# La rodillera: lo unico que distingue unas grebas de un pantalon a este tamaño. La tela, sin.
 	if tela:
 		return
-	PoseJugador.poner(piezas, esq, rodilla,
+	PoseJugador._TProyeccion.poner(piezas, esq, rodilla,
 		Vector3(CuerpoSprites.R_PANTORRILLA * 1.12, CuerpoSprites.R_PANTORRILLA * 1.02,
 			CuerpoSprites.R_PANTORRILLA * 0.72), Tono.MAT_L, {"solo_sobre": [tono]})
 
@@ -625,15 +625,15 @@ static func _botas(piezas: Array, esq: Dictionary, tipo: String) -> void:
 	var p: Dictionary = esq["puntos"]
 	var alto: float = float(BOTA_ALTO.get(tipo, 0.45))
 	for izq in [true, false]:
-		var rodilla: Vector3 = p[PoseJugador.P_RODILLA_IZQ if izq else PoseJugador.P_RODILLA_DER]
-		var pie: Vector3 = p[PoseJugador.P_PIE_IZQ if izq else PoseJugador.P_PIE_DER]
+		var rodilla: Vector3 = p[PoseJugador._TMontajeEsqueleto.P_RODILLA_IZQ if izq else PoseJugador._TMontajeEsqueleto.P_RODILLA_DER]
+		var pie: Vector3 = p[PoseJugador._TMontajeEsqueleto.P_PIE_IZQ if izq else PoseJugador._TMontajeEsqueleto.P_PIE_DER]
 		var tobillo: Vector3 = pie + Vector3(0.0, 0.0, CuerpoSprites.R_PIE.z)
 		var arriba: Vector3 = tobillo.lerp(rodilla, alto)
-		PoseJugador.cadena(piezas, esq, arriba, tobillo,
+		PoseJugador._TProyeccion.cadena(piezas, esq, arriba, tobillo,
 			CuerpoSprites.R_PANTORRILLA * 0.92, CuerpoSprites.R_PANTORRILLA * 0.88, Tono.MAT_S)
-		PoseJugador.poner(piezas, esq, pie, CuerpoSprites.R_PIE * 1.04, Tono.MAT)
+		PoseJugador._TProyeccion.poner(piezas, esq, pie, CuerpoSprites.R_PIE * 1.04, Tono.MAT)
 		# El canto de la caña, arriba: dice donde acaba la bota y empieza la pierna.
-		PoseJugador.poner(piezas, esq, arriba,
+		PoseJugador._TProyeccion.poner(piezas, esq, arriba,
 			Vector3(CuerpoSprites.R_PANTORRILLA * 0.96, CuerpoSprites.R_PANTORRILLA * 0.90, 1.0),
 			Tono.MAT_L, {"solo_sobre": [Tono.MAT_S]})
 
@@ -656,12 +656,12 @@ static func _botas(piezas: Array, esq: Dictionary, tipo: String) -> void:
 # verdad, y funciona igual en las ocho direcciones porque las dos elipses son la misma.
 static func _chapa(piezas: Array, esq: Dictionary, centro: Vector3, r: Vector3,
 		canto: float) -> void:
-	PoseJugador.poner(piezas, esq, centro, r, Tono.MAT_S)
-	PoseJugador.poner(piezas, esq, centro + Vector3(0.0, 0.0, canto), r, Tono.MAT,
+	PoseJugador._TProyeccion.poner(piezas, esq, centro, r, Tono.MAT_S)
+	PoseJugador._TProyeccion.poner(piezas, esq, centro + Vector3(0.0, 0.0, canto), r, Tono.MAT,
 		{"solo_sobre": [Tono.MAT_S]})
 	# La luz: un parche ALTO Y PEQUEÑO, no una capa mas. Repartida en suave la chapa se lee como
 	# plastico; apretada arriba se lee como metal. Mismo criterio que el realce del pecho del cuerpo.
-	PoseJugador.poner(piezas, esq, centro + Vector3(0.0, -r.y * 0.10, r.z * 0.46),
+	PoseJugador._TProyeccion.poner(piezas, esq, centro + Vector3(0.0, -r.y * 0.10, r.z * 0.46),
 		Vector3(r.x * 0.58, r.y * 0.52, r.z * 0.28), Tono.MAT_L, {"solo_sobre": [Tono.MAT]})
 
 
@@ -676,10 +676,10 @@ static func _chapa(piezas: Array, esq: Dictionary, centro: Vector3, r: Vector3,
 # La masa blanda: la misma idea que _chapa (sombra entera y el tono base un poco mas arriba), pero con
 # el canto FINO y la luz ancha.
 static func _tela_masa(piezas: Array, esq: Dictionary, centro: Vector3, r: Vector3) -> void:
-	PoseJugador.poner(piezas, esq, centro, r, Tono.MAT_S)
-	PoseJugador.poner(piezas, esq, centro + Vector3(0.0, 0.0, 1.3), r, Tono.MAT,
+	PoseJugador._TProyeccion.poner(piezas, esq, centro, r, Tono.MAT_S)
+	PoseJugador._TProyeccion.poner(piezas, esq, centro + Vector3(0.0, 0.0, 1.3), r, Tono.MAT,
 		{"solo_sobre": [Tono.MAT_S]})
-	PoseJugador.poner(piezas, esq, centro + Vector3(0.0, -r.y * 0.05, r.z * 0.30),
+	PoseJugador._TProyeccion.poner(piezas, esq, centro + Vector3(0.0, -r.y * 0.05, r.z * 0.30),
 		Vector3(r.x * 0.70, r.y * 0.62, r.z * 0.34), Tono.MAT_L, {"solo_sobre": [Tono.MAT]})
 
 
@@ -694,7 +694,7 @@ static func _capucha(piezas: Array, esq: Dictionary, cab: Vector3) -> void:
 	# craneo y la capucha parecia una seta. Lo que dice "capucha" es el pico y las carrilleras.)
 	# 2. Las carrilleras largas, que enmarcan la cara.
 	for lado in [-1.0, 1.0]:
-		PoseJugador.poner(piezas, esq, cab + Vector3(lado * R * 0.86, -0.6, -R * 0.30),
+		PoseJugador._TProyeccion.poner(piezas, esq, cab + Vector3(lado * R * 0.86, -0.6, -R * 0.30),
 			Vector3(R * 0.26, R * 0.60, R * 0.62), Tono.MAT_S)
 	# 3. El casquete, blando.
 	var centro: Vector3 = cab + Vector3(0.0, -ABIERTO_ATRAS, ABIERTO_ARRIBA)
@@ -703,7 +703,7 @@ static func _capucha(piezas: Array, esq: Dictionary, cab: Vector3) -> void:
 	#    y no como un gorro.
 	#    EN EL TONO DE LA CAPUCHA y pequeño: en sombra (MAT_S) se leia como una MANCHA oscura en lo
 	#    alto -- de frente una cresta, en diagonal un borron (lo vio el usuario en la hoja del 08/10).
-	PoseJugador.poner(piezas, esq, cab + Vector3(0.0, -R * 0.98, R * CAPUCHA_PICO),
+	PoseJugador._TProyeccion.poner(piezas, esq, cab + Vector3(0.0, -R * 0.98, R * CAPUCHA_PICO),
 		Vector3(R * 0.16, R * 0.20, R * 0.22), Tono.MAT)
 
 
@@ -713,38 +713,38 @@ const MANGA_CAMPANA := 1.45    # lo que se abre la manga en la muñeca, sobre el
 
 static func _tunica(piezas: Array, esq: Dictionary) -> void:
 	var p: Dictionary = esq["puntos"]
-	var izq_prof: float = PoseJugador.profundidad(esq, PoseJugador.P_HOMBRO_IZQ)
-	var der_prof: float = PoseJugador.profundidad(esq, PoseJugador.P_HOMBRO_DER)
+	var izq_prof: float = PoseJugador._TProyeccion.profundidad(esq, PoseJugador._TProyeccion.P_HOMBRO_IZQ)
+	var der_prof: float = PoseJugador._TProyeccion.profundidad(esq, PoseJugador._TProyeccion.P_HOMBRO_DER)
 	var de_lado: bool = absf(izq_prof - der_prof) > CuerpoSprites.SEPARACION_BRAZOS
 	var izq_al_fondo: bool = izq_prof < der_prof
 	# 1. La manga del fondo, que la tapa el propio tronco.
 	if de_lado:
 		_manga_campana(piezas, esq, izq_al_fondo, Tono.MAT_S)
 	# 2. El faldon largo, que se abre hacia abajo. Antes que el pecho: el pecho tapa la juntura.
-	var cadera: Vector3 = p[PoseJugador.P_CADERA]
-	var rod: Vector3 = p[PoseJugador.P_RODILLA_IZQ].lerp(p[PoseJugador.P_RODILLA_DER], 0.5)
+	var cadera: Vector3 = p[PoseJugador._TMontajeEsqueleto.P_CADERA]
+	var rod: Vector3 = p[PoseJugador._TMontajeEsqueleto.P_RODILLA_IZQ].lerp(p[PoseJugador._TMontajeEsqueleto.P_RODILLA_DER], 0.5)
 	#    EN TONO BASE, con el bajo en sombra: la primera hoja lo llevaba entero en sombra y como la cabeza
 	#    tapa casi todo el pecho, la tunica entera se leia oscura. El bajo sale con el truco de _chapa:
 	#    la misma cadena en sombra y otra igual un poco mas arriba en tono base.
 	var bajo: Vector3 = cadera.lerp(rod, TUNICA_BAJO)
 	var r0: float = CuerpoSprites.R_CADERA.x * 0.94
 	var r1: float = CuerpoSprites.R_CADERA.x * 1.22
-	PoseJugador.cadena(piezas, esq, cadera, bajo, r0, r1, Tono.MAT_S)
-	PoseJugador.cadena(piezas, esq, cadera + Vector3(0.0, 0.0, 1.6), bajo + Vector3(0.0, 0.0, 1.6),
+	PoseJugador._TProyeccion.cadena(piezas, esq, cadera, bajo, r0, r1, Tono.MAT_S)
+	PoseJugador._TProyeccion.cadena(piezas, esq, cadera + Vector3(0.0, 0.0, 1.6), bajo + Vector3(0.0, 0.0, 1.6),
 		r0, r1, Tono.MAT, {"solo_sobre": [Tono.MAT_S]})
 	# 3. El tronco, con los radios del cuerpo y la luz blanda.
-	PoseJugador.poner(piezas, esq, cadera, CuerpoSprites.R_CADERA, Tono.MAT)
-	_tela_masa(piezas, esq, p[PoseJugador.P_TORSO], CuerpoSprites.R_TORSO)
+	PoseJugador._TProyeccion.poner(piezas, esq, cadera, CuerpoSprites.R_CADERA, Tono.MAT)
+	_tela_masa(piezas, esq, p[PoseJugador._TMontajeEsqueleto.P_TORSO], CuerpoSprites.R_TORSO)
 	# 4. EL FAJIN, en el color de acento. NO VA COMO UNA ELIPSE PLANA: en esta camara lo ancho de FONDO
 	#    sube por la pantalla (ver _chapa) y la primera hoja lo pinto como un babero dorado en el pecho.
 	#    Va con el truco de las dos elipses: la cadera entera en acento y la misma un poco mas arriba en
 	#    tono base, y lo que asoma por debajo es una franja fina justo en la cintura.
 	var cintura: Vector3 = cadera + Vector3(0.0, 0.0, 2.0)
-	PoseJugador.poner(piezas, esq, cintura, CuerpoSprites.R_CADERA * 1.02, Tono.ACENTO,
+	PoseJugador._TProyeccion.poner(piezas, esq, cintura, CuerpoSprites.R_CADERA * 1.02, Tono.ACENTO,
 		{"solo_sobre": [Tono.MAT, Tono.MAT_S, Tono.MAT_L]})
-	PoseJugador.poner(piezas, esq, cintura + Vector3(0.0, 0.0, 2.6), CuerpoSprites.R_CADERA * 1.02,
+	PoseJugador._TProyeccion.poner(piezas, esq, cintura + Vector3(0.0, 0.0, 2.6), CuerpoSprites.R_CADERA * 1.02,
 		Tono.MAT, {"solo_sobre": [Tono.ACENTO]})
-	_tela_masa(piezas, esq, p[PoseJugador.P_TORSO], CuerpoSprites.R_TORSO)
+	_tela_masa(piezas, esq, p[PoseJugador._TMontajeEsqueleto.P_TORSO], CuerpoSprites.R_TORSO)
 	# 5. Las mangas de delante, encima del tronco.
 	if de_lado:
 		_manga_campana(piezas, esq, not izq_al_fondo, Tono.MAT)
@@ -759,13 +759,13 @@ static func _tunica(piezas: Array, esq: Dictionary) -> void:
 # del codo a la muñeca, una boca que se abre. La boca acaba ANTES de la mano: la mano asoma.
 static func _manga_campana(piezas: Array, esq: Dictionary, izq: bool, tono: int) -> void:
 	var p: Dictionary = esq["puntos"]
-	var hombro: Vector3 = p[PoseJugador.P_HOMBRO_IZQ if izq else PoseJugador.P_HOMBRO_DER]
-	var codo: Vector3 = p[PoseJugador.P_CODO_IZQ if izq else PoseJugador.P_CODO_DER]
-	var mano: Vector3 = p[PoseJugador.P_MANO_IZQ if izq else PoseJugador.P_MANO_DER]
+	var hombro: Vector3 = p[PoseJugador._TProyeccion.P_HOMBRO_IZQ if izq else PoseJugador._TProyeccion.P_HOMBRO_DER]
+	var codo: Vector3 = p[PoseJugador._TMontajeEsqueleto.P_CODO_IZQ if izq else PoseJugador._TMontajeEsqueleto.P_CODO_DER]
+	var mano: Vector3 = p[PoseJugador._TMontajeEsqueleto.P_MANO_IZQ if izq else PoseJugador._TProyeccion.P_MANO_DER]
 	var arranque := Vector3(hombro.x * 0.88, hombro.y, hombro.z - 2.0)
-	PoseJugador.cadena(piezas, esq, arranque, codo,
+	PoseJugador._TProyeccion.cadena(piezas, esq, arranque, codo,
 		CuerpoSprites.R_BRAZO * 1.04, CuerpoSprites.R_ANTEBRAZO * 1.08, tono)
-	PoseJugador.cadena(piezas, esq, codo, codo.lerp(mano, 0.82),
+	PoseJugador._TProyeccion.cadena(piezas, esq, codo, codo.lerp(mano, 0.82),
 		CuerpoSprites.R_ANTEBRAZO * 1.08, CuerpoSprites.R_ANTEBRAZO * MANGA_CAMPANA, tono)
 	# (Aqui iba un PUÑO oscuro en la boca. De lado, con el miton claro dentro, hacia una DIANA pegada al
 	# costado -- lo vio el usuario el 08/10 --, asi que se quito.)
@@ -774,27 +774,27 @@ static func _manga_campana(piezas: Array, esq: Dictionary, izq: bool, tono: int)
 # LOS MITONES: solo la mano y una vuelta en la muñeca. Lo mas corto de todos los juegos.
 static func _miton(piezas: Array, esq: Dictionary, izq: bool) -> void:
 	var p: Dictionary = esq["puntos"]
-	var codo: Vector3 = p[PoseJugador.P_CODO_IZQ if izq else PoseJugador.P_CODO_DER]
-	var mano: Vector3 = p[PoseJugador.P_MANO_IZQ if izq else PoseJugador.P_MANO_DER]
+	var codo: Vector3 = p[PoseJugador._TMontajeEsqueleto.P_CODO_IZQ if izq else PoseJugador._TMontajeEsqueleto.P_CODO_DER]
+	var mano: Vector3 = p[PoseJugador._TMontajeEsqueleto.P_MANO_IZQ if izq else PoseJugador._TProyeccion.P_MANO_DER]
 	var m: float = CuerpoSprites.R_MANO
-	PoseJugador.poner(piezas, esq, mano, Vector3(m, m, m) * 1.02, Tono.MAT_S)
+	PoseJugador._TProyeccion.poner(piezas, esq, mano, Vector3(m, m, m) * 1.02, Tono.MAT_S)
 	# La vuelta de la muñeca: un anillo claro un poco hacia el codo.
 	var mun: Vector3 = mano.lerp(codo, 0.20)
 	var ra: float = CuerpoSprites.R_ANTEBRAZO
 	# En tono BASE y no en el de luz: con el beige de la tela de hierba el de luz es casi blanco y los
 	# mitones parecian calcetines (08/10).
-	PoseJugador.cadena(piezas, esq, mun, mano.lerp(codo, 0.08), ra * 1.06, ra * 1.02, Tono.MAT)
+	PoseJugador._TProyeccion.cadena(piezas, esq, mun, mano.lerp(codo, 0.08), ra * 1.06, ra * 1.02, Tono.MAT)
 
 
 # LAS ZAPATILLAS: el pie con una vuelta en el tobillo, sin caña. Las mas bajas de todos los juegos.
 static func _zapatillas(piezas: Array, esq: Dictionary) -> void:
 	var p: Dictionary = esq["puntos"]
 	for izq in [true, false]:
-		var pie: Vector3 = p[PoseJugador.P_PIE_IZQ if izq else PoseJugador.P_PIE_DER]
-		var rodilla: Vector3 = p[PoseJugador.P_RODILLA_IZQ if izq else PoseJugador.P_RODILLA_DER]
+		var pie: Vector3 = p[PoseJugador._TMontajeEsqueleto.P_PIE_IZQ if izq else PoseJugador._TMontajeEsqueleto.P_PIE_DER]
+		var rodilla: Vector3 = p[PoseJugador._TMontajeEsqueleto.P_RODILLA_IZQ if izq else PoseJugador._TMontajeEsqueleto.P_RODILLA_DER]
 		var tobillo: Vector3 = pie + Vector3(0.0, 0.0, CuerpoSprites.R_PIE.z)
 		# El pie en SOMBRA y la vuelta en tono base: con la luz salian casi blancas (08/10).
-		PoseJugador.poner(piezas, esq, pie, CuerpoSprites.R_PIE * 1.03, Tono.MAT_S)
+		PoseJugador._TProyeccion.poner(piezas, esq, pie, CuerpoSprites.R_PIE * 1.03, Tono.MAT_S)
 		var vuelta: Vector3 = tobillo.lerp(rodilla, 0.10)
-		PoseJugador.cadena(piezas, esq, tobillo, vuelta,
+		PoseJugador._TProyeccion.cadena(piezas, esq, tobillo, vuelta,
 			CuerpoSprites.R_PANTORRILLA * 0.92, CuerpoSprites.R_PANTORRILLA * 0.90, Tono.MAT)

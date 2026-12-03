@@ -20,13 +20,13 @@ func _ready() -> void:
 			var it = load("res://resources/%s/%s" % [carpeta, f])
 			var filas: Array = []
 			if it is WeaponData:
-				filas = MenuScaffold.filas_arma(it, 1, Upgrades.Rareza.COMUN, {})
+				filas = MenuScaffold._TFilasArmas.filas_arma(it, 1, Upgrades.Rareza.COMUN, {})
 			elif it is ShieldData:
-				filas = MenuScaffold.filas_escudo(it, 1, Upgrades.Rareza.COMUN, {})
+				filas = MenuScaffold._TFilasDefensa.filas_escudo(it, 1, Upgrades.Rareza.COMUN, {})
 			elif it is ArmorData:
-				filas = MenuScaffold.filas_armadura(it, 1, Upgrades.Rareza.COMUN, {})
+				filas = MenuScaffold._TFilasDefensa.filas_armadura(it, 1, Upgrades.Rareza.COMUN, {})
 			elif it is ToolData:
-				filas = MenuScaffold.filas_herramienta(it)
+				filas = MenuScaffold._TFilasArmas.filas_herramienta(it)
 			elif it is WandData:
 				filas = [["(varita: ficha propia en inventory_menu / shop_menu)", ""]]
 			else:

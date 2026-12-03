@@ -104,7 +104,7 @@ func _rebuild_real() -> void:
 
 	MenuScaffold.titulo(_header, "PESCAR")
 	var puesto: String = Game.cebo_activo.nombre if Game.cebo_activo != null else "sin cebo"
-	MenuScaffold.nota(_header, "En el anzuelo: %s" % puesto)
+	MenuScaffold._TPiezasMenu.nota(_header, "En el anzuelo: %s" % puesto)
 	_header.add_child(HSeparator.new())
 
 	var cebos: Array = Game.consumo.cebos()
@@ -117,7 +117,7 @@ func _rebuild_real() -> void:
 	_lista.add_child(HSeparator.new())
 	var tirar := Button.new()
 	tirar.text = "🎣  Tirar la caña"
-	tirar.custom_minimum_size = Vector2(0, MenuScaffold.ALTO_BOTON)
+	tirar.custom_minimum_size = Vector2(0, MenuScaffold._TRejillas.ALTO_BOTON)
 	tirar.pressed.connect(_on_tirar)
 	_lista.add_child(tirar)
 
@@ -129,7 +129,7 @@ func _boton_cebo(txt: String, extra: String, idx: int) -> Button:
 	b.text = txt if extra == "" else "%s   %s" % [txt, extra]
 	b.toggle_mode = true
 	b.button_pressed = (idx == _sel)
-	b.custom_minimum_size = Vector2(0, MenuScaffold.ALTO_BOTON)
+	b.custom_minimum_size = Vector2(0, MenuScaffold._TRejillas.ALTO_BOTON)
 	b.pressed.connect(_on_sel.bind(idx))
 	return b
 
@@ -154,21 +154,21 @@ func _ficha(cebos: Array) -> void:
 	if _sel < 0 or _sel >= cebos.size():
 		MenuScaffold.titulo(_content, "Sin cebo", 16, GRIS)
 		_content.add_child(HSeparator.new())
-		MenuScaffold.nota(_content, "El anzuelo desnudo no llama a nadie: pican los peces que se "
+		MenuScaffold._TPiezasMenu.nota(_content, "El anzuelo desnudo no llama a nadie: pican los peces que se "
 			+ "cruzan con él. Elige bien dónde cae el corcho.")
 		if cebos.is_empty():
-			MenuScaffold.nota(_content, "Los cebos los vende el pescador, en el pueblo.")
+			MenuScaffold._TPiezasMenu.nota(_content, "Los cebos los vende el pescador, en el pueblo.")
 		return
 
 	var c: ConsumableData = cebos[_sel]
 	MenuScaffold.titulo(_content, c.nombre, 16, AMBAR)
 	# El radio sale del CAMPO (resumen()), nunca escrito a mano: retocar el .tres no puede dejar
 	# este texto mintiendo.
-	MenuScaffold.fila(_content, "Atracción", c.resumen(0.0, 0.0), 140, VERDE)
-	MenuScaffold.fila(_content, "Te quedan", str(int(Game.consumables.get(c, 0))), 140)
-	MenuScaffold.fila(_content, "Se gasta", "un %d %% de las veces que cobras una pieza"
+	MenuScaffold._TPiezasMenu.fila(_content, "Atracción", c.resumen(0.0, 0.0), 140, VERDE)
+	MenuScaffold._TPiezasMenu.fila(_content, "Te quedan", str(int(Game.consumables.get(c, 0))), 140)
+	MenuScaffold._TPiezasMenu.fila(_content, "Se gasta", "un %d %% de las veces que cobras una pieza"
 		% int(round(Game.consumo.CEBO_GASTO * 100.0)), 140)
 	_content.add_child(HSeparator.new())
-	MenuScaffold.nota(_content, c.descripcion)
-	MenuScaffold.nota(_content, "Los peces que entren en su radio virarán hacia el corcho. Si el pez "
+	MenuScaffold._TPiezasMenu.nota(_content, c.descripcion)
+	MenuScaffold._TPiezasMenu.nota(_content, "Los peces que entren en su radio virarán hacia el corcho. Si el pez "
 		+ "se te escapa o recoges el sedal, el cebo no se gasta.")

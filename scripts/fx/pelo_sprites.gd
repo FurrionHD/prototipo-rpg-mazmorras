@@ -32,7 +32,7 @@ enum Tono {
 	PELO_L,     # el brillo de arriba, por donde da la luz
 }
 
-const R := PoseJugador.CABEZA_R
+const R := PoseJugador._TMontajeEsqueleto.CABEZA_R
 
 # --- El casquete: la masa que cubre el craneo ---
 # VA DESPLAZADO HACIA ATRAS Y HACIA ARRIBA, y ese desplazamiento es lo unico que le deja la cara
@@ -111,8 +111,8 @@ static func colores() -> Array:
 # ============================================================
 static func pintar(esq: Dictionary, piezas: Array, modelo: String) -> void:
 	var p: Dictionary = esq["puntos"]
-	var cab: Vector3 = p[PoseJugador.P_CABEZA]
-	var hombro: Vector3 = p[PoseJugador.P_HOMBRO_IZQ]
+	var cab: Vector3 = p[PoseJugador._TMontajeEsqueleto.P_CABEZA]
+	var hombro: Vector3 = p[PoseJugador._TProyeccion.P_HOMBRO_IZQ]
 
 	match modelo:
 		"rapado":
@@ -148,8 +148,8 @@ static func pintar(esq: Dictionary, piezas: Array, modelo: String) -> void:
 # iguales, y por eso se comia la camisa.
 static func pintar_atras(esq: Dictionary, piezas: Array, modelo: String) -> void:
 	var p: Dictionary = esq["puntos"]
-	var cab: Vector3 = p[PoseJugador.P_CABEZA]
-	var hombro: Vector3 = p[PoseJugador.P_HOMBRO_IZQ]
+	var cab: Vector3 = p[PoseJugador._TMontajeEsqueleto.P_CABEZA]
+	var hombro: Vector3 = p[PoseJugador._TProyeccion.P_HOMBRO_IZQ]
 	var vaiven: float = float((esq["pose"] as Dictionary).get("paso", 0.0))
 	match modelo:
 		"bob":
@@ -179,10 +179,10 @@ static func _casquete(piezas: Array, esq: Dictionary, cab: Vector3, grueso: floa
 	# abajo caia por debajo de los ojos -- o sea que la nuca tapaba la CARA. Con el pelo por delante,
 	# dos ojos casi negros sobre pelo castaño no se ven, asi que el sintoma no era "hay una pieza mal
 	# puesta" sino "el personaje no tiene cara".
-	PoseJugador.poner(piezas, esq, cab + Vector3(0.0, -R * 0.55 * grueso, R * 0.16),
+	PoseJugador._TProyeccion.poner(piezas, esq, cab + Vector3(0.0, -R * 0.55 * grueso, R * 0.16),
 		Vector3(R * (0.62 + 0.18 * grueso), R * (0.44 + 0.14 * grueso),
 			R * (0.40 + 0.12 * grueso)), Tono.PELO_S)
-	PoseJugador.poner(piezas, esq, cab + Vector3(0.0, -ATRAS, ARRIBA),
+	PoseJugador._TProyeccion.poner(piezas, esq, cab + Vector3(0.0, -ATRAS, ARRIBA),
 		Vector3(R + g, R * 0.90 + g, R * CASQUETE_ALTO + g * 0.5), Tono.PELO)
 	if patillas <= 0.0:
 		return
@@ -191,7 +191,7 @@ static func _casquete(piezas: Array, esq: Dictionary, cab: Vector3, grueso: floa
 	# dos manchas oscuras a los lados de la cabeza, que es lo que se veia en la primera hoja).
 	for lado in 2:
 		var s: float = 1.0 if lado == 0 else -1.0
-		PoseJugador.poner(piezas, esq,
+		PoseJugador._TProyeccion.poner(piezas, esq,
 			cab + Vector3(s * R * 0.84, -0.8, -R * 0.16 * patillas),
 			Vector3(R * 0.24, R * 0.56, R * (0.34 + 0.40 * patillas)), Tono.PELO)
 
@@ -203,7 +203,7 @@ static func _casquete(piezas: Array, esq: Dictionary, cab: Vector3, grueso: floa
 # este tamaño la diferencia entre las dos cosas son dos celdas de alto.
 static func _flequillo(piezas: Array, esq: Dictionary, cab: Vector3, largo: float) -> void:
 	var baja: float = R * FLEQUILLO_BAJA * largo
-	PoseJugador.poner(piezas, esq,
+	PoseJugador._TProyeccion.poner(piezas, esq,
 		cab + Vector3(0.0, R * 0.30, R * 0.80 - baja),
 		Vector3(R * 0.88, R * 0.44, R * 0.26 + baja * 0.5), Tono.PELO)
 
@@ -218,7 +218,7 @@ static func _mechones(piezas: Array, esq: Dictionary, cab: Vector3, baja: float)
 		var s: float = 1.0 if lado == 0 else -1.0
 		var alto: Vector3 = cab + Vector3(s * R * 0.86, -0.8, R * 0.25)
 		var bajo: Vector3 = cab + Vector3(s * R * 0.78, -0.4, -baja * 0.92)
-		PoseJugador.cadena(piezas, esq, alto, bajo, R * 0.34, R * 0.30, Tono.PELO)
+		PoseJugador._TProyeccion.cadena(piezas, esq, alto, bajo, R * 0.34, R * 0.30, Tono.PELO)
 
 
 # LA MASA QUE CAE POR LA ESPALDA. Va en la capa de ATRAS (ver 'pintar_atras'), asi que de frente se
@@ -229,7 +229,7 @@ static func _mechones(piezas: Array, esq: Dictionary, cab: Vector3, baja: float)
 # rellena entre ellos.
 static func _masa(piezas: Array, esq: Dictionary, cab: Vector3, baja: float, ancho: float) -> void:
 	var abajo: Vector3 = cab + Vector3(0.0, -ATRAS * 1.2, -baja)
-	PoseJugador.cadena(piezas, esq, cab + Vector3(0.0, -ATRAS, ARRIBA * 0.5), abajo,
+	PoseJugador._TProyeccion.cadena(piezas, esq, cab + Vector3(0.0, -ATRAS, ARRIBA * 0.5), abajo,
 		R * 0.62 * ancho, R * 0.52 * ancho, Tono.PELO_S)
 
 
@@ -237,7 +237,7 @@ static func _masa(piezas: Array, esq: Dictionary, cab: Vector3, baja: float, anc
 # atras, y a proposito: es lo unico de la coleta que se ve de frente, y sin el, mirando al sur, no
 # habria ni rastro de que el personaje lleva coleta.
 static func _nudo(piezas: Array, esq: Dictionary, cab: Vector3) -> void:
-	PoseJugador.poner(piezas, esq, cab + Vector3(0.0, -R * 0.86, R * 0.30),
+	PoseJugador._TProyeccion.poner(piezas, esq, cab + Vector3(0.0, -R * 0.86, R * 0.30),
 		Vector3(R * 0.34, R * 0.34, R * 0.34), Tono.PELO)
 
 
@@ -260,8 +260,8 @@ static func _cola(piezas: Array, esq: Dictionary, cab: Vector3, vaiven: float) -
 	var largo: float = lerpf(1.0, 0.42, sqrt(tumbado))
 	var medio: Vector3 = nudo + Vector3(vaiven * R * 0.50, -R * 0.45 * largo, -R * 0.18 * largo)
 	var punta: Vector3 = nudo + Vector3(vaiven * R * 0.80, -R * 0.62 * largo, -R * 0.98 * largo)
-	PoseJugador.cadena(piezas, esq, nudo, medio, R * 0.30, R * 0.34, Tono.PELO_S)
-	PoseJugador.cadena(piezas, esq, medio, punta, R * 0.34, R * 0.16, Tono.PELO_S)
+	PoseJugador._TProyeccion.cadena(piezas, esq, nudo, medio, R * 0.30, R * 0.34, Tono.PELO_S)
+	PoseJugador._TProyeccion.cadena(piezas, esq, medio, punta, R * 0.34, R * 0.16, Tono.PELO_S)
 
 
 # EL MOÑO: un bulto alto y hacia atras. Es el peinado que mas cambia la SILUETA vista desde arriba,
@@ -273,12 +273,12 @@ static func _cola(piezas: Array, esq: Dictionary, cab: Vector3, vaiven: float) -
 # engorda: lo que se juzga no es el moño, es la silueta con moño.
 static func _mono(piezas: Array, esq: Dictionary, cab: Vector3) -> void:
 	var centro: Vector3 = cab + Vector3(0.0, -R * 0.30, R * 1.42)
-	PoseJugador.poner(piezas, esq, centro, Vector3(R * 0.62, R * 0.58, R * 0.56), Tono.PELO)
+	PoseJugador._TProyeccion.poner(piezas, esq, centro, Vector3(R * 0.62, R * 0.58, R * 0.56), Tono.PELO)
 	# El pelo recogido que SUBE hasta el moño: sin este trozo, el bulto flota por encima de la cabeza
 	# como una pelota aparte. Va antes en la lista pero se dibuja igual (los dos son tono de pelo).
-	PoseJugador.cadena(piezas, esq, cab + Vector3(0.0, -R * 0.20, R * 0.55), centro,
+	PoseJugador._TProyeccion.cadena(piezas, esq, cab + Vector3(0.0, -R * 0.20, R * 0.55), centro,
 		R * 0.40, R * 0.34, Tono.PELO_S)
-	PoseJugador.poner(piezas, esq, centro + Vector3(0.0, R * 0.10, R * 0.16),
+	PoseJugador._TProyeccion.poner(piezas, esq, centro + Vector3(0.0, R * 0.10, R * 0.16),
 		Vector3(R * 0.34, R * 0.30, R * 0.24), Tono.PELO_L)
 
 
@@ -286,6 +286,6 @@ static func _mono(piezas: Array, esq: Dictionary, cab: Vector3) -> void:
 # franja ancha y achatada por donde da la luz (arriba y un pelo hacia delante), y solo sobre el pelo
 # ya pintado, para no dibujar nada suelto en el aire.
 static func _brillo(piezas: Array, esq: Dictionary, cab: Vector3) -> void:
-	PoseJugador.poner(piezas, esq, cab + Vector3(0.0, -ATRAS * 0.6, ARRIBA + R * 0.18),
+	PoseJugador._TProyeccion.poner(piezas, esq, cab + Vector3(0.0, -ATRAS * 0.6, ARRIBA + R * 0.18),
 		Vector3(R * 0.62, R * 0.50, R * 0.18), Tono.PELO_L,
 		{"solo_sobre": [Tono.PELO, Tono.PELO_S]})

@@ -20,7 +20,7 @@ const HudEstilo = preload("res://scripts/ui/hud_estilo.gd")
 # 'con_caja' = el cuadro de fondo con su borde. Los botones del HUD lo NECESITAN: flotan sobre el
 # mundo, y sin fondo un icono claro sobre un suelo claro deja de verse y de parecer pulsable.
 #
-# La ✕ de los menus va SIN el (ver MenuScaffold.equis_cerrar): ahi el fondo es el del propio menu,
+# La ✕ de los menus va SIN el (ver MenuScaffold._TPiezasMenu.equis_cerrar): ahi el fondo es el del propio menu,
 # plano y oscuro, asi que el aspa se ve sola -- y el cuadro solo conseguia que la esquina pesara.
 # Sin caja, el hundido se marca aclarando el aspa, que es lo unico que queda.
 static func crear(dibujo: Callable, al_pulsar: Callable, lado: float = 72.0,

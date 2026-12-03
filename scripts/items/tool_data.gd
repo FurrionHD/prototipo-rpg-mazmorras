@@ -87,7 +87,7 @@ func con_articulo() -> String:
 
 
 # Como se llama lo que ESTA herramienta te ahorra, en el idioma de su minijuego. Lo usa la ficha
-# (MenuScaffold.filas_herramienta): "-2 hachazos" se entiende y "-2 golpes" en un hacha, no.
+# (MenuScaffold._TFilasArmas.filas_herramienta): "-2 hachazos" se entiende y "-2 golpes" en un hacha, no.
 func unidad_golpes(n: int) -> String:
 	match tipo:
 		Tipo.PICO: return "golpe" if n == 1 else "golpes"

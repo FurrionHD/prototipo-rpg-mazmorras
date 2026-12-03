@@ -149,7 +149,7 @@ func _montar_ui(sitio: String, nombres: Array, iconos: Array, ancho_rejilla: flo
 	col_izq.add_theme_constant_override("separation", 6)
 	split.add_child(col_izq)
 	split.move_child(col_izq, 0)
-	# QUIÉN TRABAJA: la misma pieza que el menu de personaje y el altar (MenuScaffold.fila_retratos).
+	# QUIÉN TRABAJA: la misma pieza que el menu de personaje y el altar (MenuScaffold._TRetratosMenu.fila_retratos).
 	# Va aqui y no en la cabecera porque la cabecera esta oculta, y aqui queda al lado de lo que se elige.
 	var rotulo := Label.new()
 	rotulo.text = "QUIÉN TRABAJA"
@@ -157,7 +157,7 @@ func _montar_ui(sitio: String, nombres: Array, iconos: Array, ancho_rejilla: flo
 	rotulo.add_theme_color_override("font_color", MenuScaffold.GRIS)
 	_fila_artesano_rotulo = rotulo
 	col_izq.add_child(rotulo)
-	_fila_artesano = MenuScaffold.fila_retratos(col_izq)
+	_fila_artesano = MenuScaffold._TRetratosMenu.fila_retratos(col_izq)
 
 	barra_sub = HBoxContainer.new()
 	barra_sub.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -173,7 +173,7 @@ func _montar_ui(sitio: String, nombres: Array, iconos: Array, ancho_rejilla: flo
 	var barra_tabs: HBoxContainer = m["side"]
 	barra_tabs.add_theme_constant_override("separation", 14)
 	for i in nombres.size():
-		var b: Button = MenuScaffold.pestana_icono(String(iconos[i]), String(nombres[i]))
+		var b: Button = MenuScaffold._TPiezasMenu.pestana_icono(String(iconos[i]), String(nombres[i]))
 		b.pressed.connect(_on_tab.bind(i))
 		barra_tabs.add_child(b)
 		_tab_buttons.append(b)
@@ -216,7 +216,7 @@ func _montar_ui(sitio: String, nombres: Array, iconos: Array, ancho_rejilla: flo
 
 # EL REPARTO DEL ANCHO entre la rejilla (que se estira) y la ficha. Puede cambiar con la pestaña.
 func anchos(rejilla: float, ficha: float) -> void:
-	MenuScaffold.ancho_columna_ficha(_col_der, _scroll_det, _content, ficha)
+	MenuScaffold._TRetratosMenu.ancho_columna_ficha(_col_der, _scroll_det, _content, ficha)
 	_scroll_lista.custom_minimum_size.x = rejilla
 
 
@@ -332,8 +332,8 @@ func rebuild() -> void:
 
 func _rebuild_real() -> void:
 	contador("")
-	MenuScaffold.subpestanas(barra_sub, [], [], -1, Callable())
-	MenuScaffold.subpestanas(barra_sub2, [], [], -1, Callable())
+	MenuScaffold._TPiezasMenu.subpestanas(barra_sub, [], [], -1, Callable())
+	MenuScaffold._TPiezasMenu.subpestanas(barra_sub2, [], [], -1, Callable())
 	for zona in ([_content, _acciones] if _solo_seleccion else [_header, _lista, _content, _acciones]):
 		MenuScaffold.vaciar(zona)
 	for i in _tab_buttons.size():
@@ -403,7 +403,7 @@ func pintar_artesanos(oficio: String, icono: String, pista: String) -> void:
 	for i in gente.size():
 		if Game.desarrollos.desarrollo_rango(oficio, gente[i] as PersonajeData) > 0:
 			con_oficio.append(i)
-	MenuScaffold.retratos(_fila_artesano, gente, gente.find(Game.artesano(oficio)), Game.party.size(),
+	MenuScaffold._TRetratosMenu.retratos(_fila_artesano, gente, gente.find(Game.artesano(oficio)), Game.party.size(),
 		_on_artesano, con_oficio, icono, pista)
 
 
@@ -419,7 +419,7 @@ func pintar_personas(rotulo: String, gente: Array, elegido: int, en_equipo: int,
 	_fila_artesano_rotulo.text = rotulo
 	_fila_artesano_rotulo.visible = gente.size() > 1
 	(_fila_artesano.get_parent().get_parent() as Control).visible = gente.size() > 1
-	MenuScaffold.retratos(_fila_artesano, gente, elegido, en_equipo, al_pulsar)
+	MenuScaffold._TRetratosMenu.retratos(_fila_artesano, gente, elegido, en_equipo, al_pulsar)
 
 
 func _on_artesano(i: int) -> void:
@@ -473,13 +473,13 @@ func grid_detail(piezas: Array, ficha: Callable, vacio: String = "(nada por aqu�
 		# no coincide, pide otro rebuild, que vuelve a no pintar rejilla... y el menu se repinta sin
 		# parar dentro del mismo fotograma: el juego se queda colgado sin decir nada.
 		_cols_pintadas = _columnas()
-		MenuScaffold.nota(_lista, vacio)
+		MenuScaffold._TPiezasMenu.nota(_lista, vacio)
 		return
 	sel = clampi(sel, 0, piezas.size() - 1)
-	if not (_solo_seleccion and MenuScaffold.marcar_en_rejilla(_lista, sel)):
+	if not (_solo_seleccion and MenuScaffold._TRejillas.marcar_en_rejilla(_lista, sel)):
 		MenuScaffold.vaciar(_lista)
 		_cols_pintadas = _columnas()
-		MenuScaffold.rejilla_objetos(_lista, piezas, sel, _pick, _cols_pintadas, LADO_CELDA)
+		MenuScaffold._TRejillas.rejilla_objetos(_lista, piezas, sel, _pick, _cols_pintadas, LADO_CELDA)
 	ficha.call(_content)
 
 
@@ -498,7 +498,7 @@ func _al_elegir_otra() -> void:
 	pass
 
 
-# Una celda de la rejilla (ver MenuScaffold.rejilla_objetos).
+# Una celda de la rejilla (ver MenuScaffold._TRejillas.rejilla_objetos).
 # LOS MONTONES DE UN MATERIAL para las rejillas de refinado: [calidad, cuantos] de cada calidad que
 # tengas. Sin nada de el, UNO Normal a 0: lo desbloqueado sale siempre (lo pidio el usuario), y una
 # celda por calidad vacia llenaria la rejilla de ceros. disponible_ (y no items_): en multi resta lo
@@ -559,7 +559,7 @@ func row(vb: VBoxContainer, etiqueta: String, valor: String, color_valor: Varian
 	k.add_theme_color_override("font_color", Color(0.7, 0.8, 0.95))
 	r.add_child(k)
 	var v := Label.new()
-	v.text = MenuScaffold.valor_es(valor)   # coma decimal y espacio antes del % (pase de textos 06/11)
+	v.text = MenuScaffold._TPiezasMenu.valor_es(valor)   # coma decimal y espacio antes del % (pase de textos 06/11)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if color_valor is Color:
@@ -569,7 +569,7 @@ func row(vb: VBoxContainer, etiqueta: String, valor: String, color_valor: Varian
 
 
 func note(vb: VBoxContainer, txt: String) -> void:
-	MenuScaffold.nota(vb, txt)
+	MenuScaffold._TPiezasMenu.nota(vb, txt)
 
 
 # MULTI: lo que MI seleccion tiene apartado, {"mat_id|calidad": uds}. Por defecto se publica en el acto;
@@ -582,9 +582,9 @@ func reservar(claim: Dictionary) -> void:
 # de abajo. Para las ranuras del equipo, que son ocho y en una fila no caben.
 func filtros_dos_filas(nombres: Array, iconos: Array, activa: int, pulsado: Callable, corte: int) -> void:
 	for fila in [barra_sub, barra_sub2]:
-		MenuScaffold.subpestanas(fila, [], [], -1, Callable())
+		MenuScaffold._TPiezasMenu.subpestanas(fila, [], [], -1, Callable())
 	for i in nombres.size():
-		var b: Button = MenuScaffold.pestana_icono(String(iconos[i]), String(nombres[i]))
+		var b: Button = MenuScaffold._TPiezasMenu.pestana_icono(String(iconos[i]), String(nombres[i]))
 		b.button_pressed = i == activa
 		b.pressed.connect(pulsado.bind(i))
 		(barra_sub if i < corte else barra_sub2).add_child(b)

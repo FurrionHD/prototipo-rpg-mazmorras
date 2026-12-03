@@ -90,7 +90,7 @@ func cancelar() -> void:
 func pintar() -> void:
 	_refrescar_ajenos()
 	hogar._lista_scroll.visible = true
-	hogar._lista_scroll.custom_minimum_size = Vector2(RETRATOS_POR_FILA * (MenuScaffold.LADO_RETRATO + 10.0) + 20.0, 0)
+	hogar._lista_scroll.custom_minimum_size = Vector2(RETRATOS_POR_FILA * (MenuScaffold._TRetratosMenu.LADO_RETRATO + 10.0) + 20.0, 0)
 	hogar._titulo_seccion.text = "Editar equipo"
 	hogar.contador("Tuyos  %d / %d" % [_mios().size(), vista._cupo()])
 	_pintar_lista()
@@ -108,7 +108,7 @@ func _mios() -> Array:
 # --- IZQUIERDA: MIS PERSONAJES ---
 func _pintar_lista() -> void:
 	MenuScaffold.titulo(hogar._lista, "Mis personajes", 15)
-	MenuScaffold.nota(hogar._lista, "Pulsa a uno para añadirlo al equipo o enviarlo a casa.")
+	MenuScaffold._TPiezasMenu.nota(hogar._lista, "Pulsa a uno para añadirlo al equipo o enviarlo a casa.")
 	var fila: HBoxContainer = null
 	var n: int = 0
 	for pj in Game.plantilla:
@@ -122,7 +122,7 @@ func _pintar_lista() -> void:
 		var uid: String = String(pj.uid)
 		var pos: int = _borrador.find(uid)
 		var de_encargo: bool = Game.encargos_grupo.esta_de_encargo(pj)
-		MenuScaffold._retrato(fila, pj, 0, pos >= 0, pos >= 0, func(_i): _alternar(pj))
+		MenuScaffold._TRetratosMenu._retrato(fila, pj, 0, pos >= 0, pos >= 0, func(_i): _alternar(pj))
 		var b: Button = fila.get_child(fila.get_child_count() - 1)
 		if de_encargo:
 			b.disabled = true
@@ -143,7 +143,7 @@ func _pintar_lista() -> void:
 		var hueco := Control.new()
 		hueco.custom_minimum_size = Vector2(0, 10)
 		hogar._lista.add_child(hueco)
-		MenuScaffold.pastilla(hogar._lista, "Recoger el equipo de los de casa", func():
+		MenuScaffold._TPastillasModal.pastilla(hogar._lista, "Recoger el equipo de los de casa", func():
 			var total: int = 0
 			for pj in con_piezas:
 				total += Game.mejora.desequipar_todo(pj)
@@ -153,12 +153,12 @@ func _pintar_lista() -> void:
 
 
 # El NUMERO DE PUESTO en la esquina del retrato de los que van, en una capa con z 4096 para que la
-# cara del muñeco (z absoluto) no lo tape. La marca de encargo ya la pone MenuScaffold._retrato.
+# cara del muñeco (z absoluto) no lo tape. La marca de encargo ya la pone MenuScaffold._TRetratosMenu._retrato.
 func _marca_retrato(b: Button, pos: int) -> void:
 	if pos < 0:
 		return
 	var capa := Control.new()
-	capa.size = Vector2(MenuScaffold.LADO_RETRATO, MenuScaffold.LADO_RETRATO)
+	capa.size = Vector2(MenuScaffold._TRetratosMenu.LADO_RETRATO, MenuScaffold._TRetratosMenu.LADO_RETRATO)
 	capa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	capa.z_index = 4096
 	b.add_child(capa)
@@ -175,7 +175,7 @@ func _marca_retrato(b: Button, pos: int) -> void:
 # --- DERECHA: LA FORMACION ---
 func _pintar_formacion() -> void:
 	MenuScaffold.titulo(hogar._content, "Formación", 15)
-	MenuScaffold.nota(hogar._content, "De izquierda a derecha es como os colocáis en el combate. "
+	MenuScaffold._TPiezasMenu.nota(hogar._content, "De izquierda a derecha es como os colocáis en el combate. "
 		+ "Arrastra a los tuyos para cambiar el orden.  Si mueves a los de otro jugador, se le pedirá.")
 	var fila := HBoxContainer.new()
 	fila.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -197,10 +197,10 @@ func _pintar_formacion() -> void:
 	acc.alignment = BoxContainer.ALIGNMENT_CENTER
 	acc.add_theme_constant_override("separation", 12)
 	hogar._content.add_child(acc)
-	var c: Button = MenuScaffold.pastilla(acc, "Cancelar", cancelar, false)
-	c.custom_minimum_size = Vector2(170, MenuScaffold.ALTO_BOTON)
-	var ok: Button = MenuScaffold.pastilla(acc, "Confirmar", confirmar)
-	ok.custom_minimum_size = Vector2(170, MenuScaffold.ALTO_BOTON)
+	var c: Button = MenuScaffold._TPastillasModal.pastilla(acc, "Cancelar", cancelar, false)
+	c.custom_minimum_size = Vector2(170, MenuScaffold._TRejillas.ALTO_BOTON)
+	var ok: Button = MenuScaffold._TPastillasModal.pastilla(acc, "Confirmar", confirmar)
+	ok.custom_minimum_size = Vector2(170, MenuScaffold._TRejillas.ALTO_BOTON)
 
 
 func _pintar_hueco(h: Control, i: int) -> void:

@@ -2,7 +2,7 @@
 #
 #   godot --path . res://tools/capturas_columna_fichas.tscn
 #
-# Pase de textos 07/11: la columna de etiquetas de MenuScaffold.fila paso a 200 px (cabe "Probabilidad de crítico
+# Pase de textos 07/11: la columna de etiquetas de MenuScaffold._TPiezasMenu.fila paso a 200 px (cabe "Probabilidad de crítico
 # mágico"). Esto saca los menus que usan ese ancho POR DEFECTO para ver que no descuadra nada: la ficha del
 # mercadillo y las dos caras de Encargos del hogar. La ficha del personaje sale en capturas_runas_fichas y la del
 # combate en prueba_barras_registro (BARRAS_SALIDA). En el Escritorio, carpeta columna_fichas.

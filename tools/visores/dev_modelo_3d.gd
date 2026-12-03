@@ -8,7 +8,7 @@
 #  otra (ver CaraSprites.SITIOS). Un modelo girando de verdad dice que se ve y que se tapa.
 #
 #  LA CAMARA ES LA DEL JUEGO, no una parecida: ortografica e inclinada CAMARA_GRADOS, que es
-#  exactamente pantalla_y = y·cos45 − z·sin45 (PoseJugador.proyectar). Alto 60 u (ALTO_MUNDO), un
+#  exactamente pantalla_y = y·cos45 − z·sin45 (PoseJugador._TProyeccion.proyectar). Alto 60 u (ALTO_MUNDO), un
 #  pixel = UNIDADES_POR_CELDA, lienzo de PoseJugador.celdas() y pies en PoseJugador.origen(). Asi un
 #  pixel del render a 84 es un pixel de nuestro sprite.
 #
@@ -68,7 +68,7 @@ var _svp2d: SubViewport
 var _muneco: MunecoJugador
 
 # --- LAS POSES: el chibi no trae esqueleto, asi que se le hace uno por codigo ---
-# Cada vertice va a una PARTE y se gira con los mismos angulos que PoseJugador.montar (brazo sobre el
+# Cada vertice va a una PARTE y se gira con los mismos angulos que PoseJugador._TMontajeEsqueleto.montar (brazo sobre el
 # hombro, pierna sobre la cadera, tronco inclinado sobre la cadera, bote). Las medidas son del chibi
 # ya normalizado a 60 u, sacadas de un perfil de sus vertices por alturas (17/09/2026):
 #   piernas separadas por debajo de y 12,5 · brazos (A-pose) por fuera de |x| 6 entre y 18 y 27 ·
@@ -456,7 +456,7 @@ func _equipar(arma: String, escudo: bool) -> void:
 #  CAPTURAS
 # ------------------------------------------------------------
 func _girar(d: int) -> void:
-	var ang: float = PoseJugador.DIR_VECS[d].angle() - PoseJugador.DIR_VECS[0].angle()
+	var ang: float = PoseJugador._TMontajeEsqueleto.DIR_VECS[d].angle() - PoseJugador._TMontajeEsqueleto.DIR_VECS[0].angle()
 	_personaje.rotation = Vector3(0.0, -ang, 0.0)
 
 

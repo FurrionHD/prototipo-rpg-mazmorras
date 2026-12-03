@@ -35,7 +35,7 @@
 extends Node2D
 
 const DIR_NOMBRES := ["S", "SE", "E", "NE", "N", "NW", "W", "SW"]
-const DIR_VECS := PoseJugador.DIR_VECS
+const DIR_VECS := PoseJugador._TMontajeEsqueleto.DIR_VECS
 const CENTRO := Vector2(640, 470)
 const ESC := 6.5
 

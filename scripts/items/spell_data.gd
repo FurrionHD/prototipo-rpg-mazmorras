@@ -561,7 +561,7 @@ static func _con_forma(forma_l: String, resto: String) -> String:
 
 # ------------------------------------------------------------
 #  EL REPASO DEL 17/11 (estilo HSR, docs/guia_textos.md): el daño de un hechizo es «un X % del ATAQUE MAGICO del
-#  lanzador», la misma stat que enseña la ficha del personaje (MenuScaffold.dano_magico = el daño de Pulso menor con su
+#  lanzador», la misma stat que enseña la ficha del personaje (MenuScaffold._TFilasDefensa.dano_magico = el daño de Pulso menor con su
 #  poder magico). Asi un hechizo de daño_base B es B / (el de Pulso menor) veces ese Ataque magico. Y la FORMA del mapa
 #  en su propia linea, en casillas, como las habilidades (AbilityData._forma_txt).
 # ------------------------------------------------------------

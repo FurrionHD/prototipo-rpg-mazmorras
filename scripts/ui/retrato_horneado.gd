@@ -30,7 +30,7 @@ const ANIM := "idle_0"
 const MAX_BYTES := 48 * 1024 * 1024
 static var _bytes: int = 0
 # Lo que hay que mover al muneco para que el recorte deje cabeza y hombros (los mismos numeros que
-# MenuScaffold._retrato, que salieron de mirar la captura): escala por lado del cuadro y donde va el origen.
+# MenuScaffold._TRetratosMenu._retrato, que salieron de mirar la captura): escala por lado del cuadro y donde va el origen.
 const ESCALA_POR_LADO := 2.1
 const ORIGEN_Y := 1.02
 
@@ -100,7 +100,7 @@ static func texto_capas_calculado(pj: PersonajeData) -> String:
 
 
 # ------------------------------------------------------------
-#  LA FILA DE RETRATOS (MenuScaffold._retrato): cabeza y hombros, respirando
+#  LA FILA DE RETRATOS (MenuScaffold._TRetratosMenu._retrato): cabeza y hombros, respirando
 # ------------------------------------------------------------
 # El retrato horneado de 'pj', o {} si aun no esta (o no se puede). Barato: lo de capas_de (~0,15 ms).
 static func de(pj: PersonajeData) -> Dictionary:
@@ -109,12 +109,12 @@ static func de(pj: PersonajeData) -> Dictionary:
 
 # Que se hornee, para la proxima vez. Si ya esta (o se esta haciendo), nada.
 static func pedir(pj: PersonajeData) -> void:
-	pedir_modo(pj, "fila", Vector2.ONE * MenuScaffold.LADO_RETRATO, -1,
+	pedir_modo(pj, "fila", Vector2.ONE * MenuScaffold._TRetratosMenu.LADO_RETRATO, -1,
 		func(mu: MunecoJugador, tam: Vector2) -> void: colocar_fila(mu, tam.x))
 
 
 # Donde va el muneco de la fila dentro de un cuadro de 'lado' (unidades de la interfaz): lo usan el vivo
-# (MenuScaffold._retrato) y el horneado, para que encuadren igual.
+# (MenuScaffold._TRetratosMenu._retrato) y el horneado, para que encuadren igual.
 static func colocar_fila(mu: MunecoJugador, lado: float) -> void:
 	mu.scale = Vector2.ONE * (lado * ESCALA_POR_LADO / PoseJugador.ALTO_MUNDO)
 	mu.position = Vector2(lado * 0.5, lado * ORIGEN_Y)

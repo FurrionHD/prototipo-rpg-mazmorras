@@ -199,7 +199,7 @@ const RESISTENCIA_STEP_ARMADURA := 0.10
 
 # Lo que una PIEZA de armadura aporta de resistencia a estados SI CUBRIERA EL CUERPO ENTERO. Quien
 # la llama la pondera por la cobertura de su slot (Game.ficha.armor_mods, y la ficha en
-# MenuScaffold.filas_armadura): aqui no se puede hacer porque una pieza no sabe cuanto tapa.
+# MenuScaffold._TFilasDefensa.filas_armadura): aqui no se puede hacer porque una pieza no sabe cuanto tapa.
 static func resist_de_armadura(rareza: int, mejoras: Dictionary, tier: int = 1) -> float:
 	var base: float = RESIST_BASE_COBERTURA + RESIST_BASE_RAREZA * float(maxi(rareza, 0)) \
 		+ RESIST_BASE_POR_MEJORA * float(mejoras_combate(mejoras)) \

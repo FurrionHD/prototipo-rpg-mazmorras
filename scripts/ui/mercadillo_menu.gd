@@ -6,7 +6,7 @@
 #  cosas. NO es pantalla completa: un panel a la DERECHA, y la camara se desliza para dejarte a ti y al
 #  vendedor en la mitad IZQUIERDA; al cerrar vuelve al centro, suave, sin tirones. Solo COMPRAR: sin
 #  pestañas, sin vender, sin cesta, sin filtros. Con la MISMA cara que la tienda: las celdas cuadradas de
-#  96 (MenuScaffold.rejilla_objetos) y la ficha del producto, la cantidad − n + y el boton.
+#  96 (MenuScaffold._TRejillas.rejilla_objetos) y la ficha del producto, la cantidad − n + y el boton.
 #
 #  Lo que vende cada puesto y cuando esta abierto: VendedoresPlan. El precio y el cobro, los de la tienda
 #  (Game.tienda.precio_mostrador / Game.tienda.comprar_lote).
@@ -73,7 +73,7 @@ func _construir() -> void:
 	_panel.offset_left = -ANCHO_PANEL - MARGEN
 	_panel.offset_right = -MARGEN
 	_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	# La misma caja que los modales de la tienda (MenuScaffold.modal).
+	# La misma caja que los modales de la tienda (MenuScaffold._TPastillasModal.modal).
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.10, 0.11, 0.15, 0.99)
 	sb.border_color = Color(1, 1, 1, 0.16)
@@ -107,7 +107,7 @@ func _construir() -> void:
 	_dinero.add_theme_font_size_override("font_size", 15)
 	_dinero.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	cab.add_child(_dinero)
-	MenuScaffold.pastilla(cab, "✕", cerrar, false).tooltip_text = "Cerrar [Esc]"
+	MenuScaffold._TPastillasModal.pastilla(cab, "✕", cerrar, false).tooltip_text = "Cerrar [Esc]"
 	col.add_child(HSeparator.new())
 
 	_lista = VBoxContainer.new()
@@ -196,9 +196,9 @@ func _pintar() -> void:
 		piezas.append({"item": m, "pie": "%d" % _precio(m), "tooltip": String(m.get("nombre")),
 			"marca": "", "activo": true})
 	_sel = clampi(_sel, 0, maxi(0, piezas.size() - 1))
-	if not MenuScaffold.marcar_en_rejilla(_lista, _sel):
+	if not MenuScaffold._TRejillas.marcar_en_rejilla(_lista, _sel):
 		MenuScaffold.vaciar(_lista)
-		MenuScaffold.rejilla_objetos(_lista, piezas, _sel, _elegir, 5, LADO_CELDA, false)
+		MenuScaffold._TRejillas.rejilla_objetos(_lista, piezas, _sel, _elegir, 5, LADO_CELDA, false)
 	_pintar_ficha()
 
 
@@ -225,12 +225,12 @@ func _pintar_ficha() -> void:
 	var md := _genero[_sel] as MaterialData
 	var precio: int = _precio(md)
 	MenuScaffold.titulo_item(_ficha, md.nombre, md.color_rango(), md.rango_intensidad())
-	MenuScaffold.banner_item(_ficha, md, "", "Ingrediente de cocina")
-	MenuScaffold.fila(_ficha, "Tipo", md.tipo_texto())
-	MenuScaffold.fila(_ficha, "Peso", "%s por unidad" % MaterialData.texto_peso(md.peso_base))
+	MenuScaffold._TPastillasModal.banner_item(_ficha, md, "", "Ingrediente de cocina")
+	MenuScaffold._TPiezasMenu.fila(_ficha, "Tipo", md.tipo_texto())
+	MenuScaffold._TPiezasMenu.fila(_ficha, "Peso", "%s por unidad" % MaterialData.texto_peso(md.peso_base))
 	var llevas: int = Game.en_bolsa(md)
-	MenuScaffold.fila(_ficha, "Llevas", "%d en la bolsa" % llevas)
-	MenuScaffold.fila(_ficha, "Precio", "%d monedas" % precio, 170, AMBAR)
+	MenuScaffold._TPiezasMenu.fila(_ficha, "Llevas", "%d en la bolsa" % llevas)
+	MenuScaffold._TPiezasMenu.fila(_ficha, "Precio", "%d monedas" % precio, 170, AMBAR)
 
 	_acciones.add_child(HSeparator.new())
 	var total := Label.new()
@@ -245,7 +245,7 @@ func _pintar_ficha() -> void:
 	k.custom_minimum_size = Vector2(90, 0)
 	k.add_theme_color_override("font_color", Color(0.7, 0.8, 0.95))
 	fila.add_child(k)
-	MenuScaffold.stepper(fila, _cant, 1, TOPE, func(n: int) -> void:
+	MenuScaffold._TRejillas.stepper(fila, _cant, 1, TOPE, func(n: int) -> void:
 		_cant = n
 		total.text = "%d monedas" % (precio * n))
 	var hueco := Control.new()
@@ -255,7 +255,7 @@ func _pintar_ficha() -> void:
 	var botones := HBoxContainer.new()
 	botones.alignment = BoxContainer.ALIGNMENT_END
 	_acciones.add_child(botones)
-	MenuScaffold.pastilla(botones, "Comprar", func(): _comprar(md), true, Game.tienda.puede_pagar(precio))
+	MenuScaffold._TPastillasModal.pastilla(botones, "Comprar", func(): _comprar(md), true, Game.tienda.puede_pagar(precio))
 
 
 const TOPE := 99

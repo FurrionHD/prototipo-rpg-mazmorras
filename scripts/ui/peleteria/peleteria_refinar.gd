@@ -58,7 +58,7 @@ func build(modo: int) -> void:
 			nombres.append("Tier %d" % int(tier))
 			iconos.append("tier_%d" % int(tier))
 		var activa: int = 0 if _tier <= 0 else maxi(0, tiers.find(_tier) + 1)
-		MenuScaffold.subpestanas(t.barra_sub, nombres, iconos, activa,
+		MenuScaffold._TPiezasMenu.subpestanas(t.barra_sub, nombres, iconos, activa,
 			func(i: int) -> void: _on_tier(0 if i == 0 else int(tiers[i - 1])))
 		if _tier > 0:
 			montones = []
@@ -219,7 +219,7 @@ func _ficha(vb: VBoxContainer, modo: int) -> void:
 	# viendo marcado en la rejilla).
 	MenuScaffold.titulo_item(vb, "%s (%s)" % [destino.nombre, t.cal_txt(int(s["cal"]))],
 		IconoItem.color_escala(destino))
-	MenuScaffold.banner_item(vb, MaterialItem.crear(destino, int(s["cal"])), "",
+	MenuScaffold._TPastillasModal.banner_item(vb, MaterialItem.crear(destino, int(s["cal"])), "",
 		"Tier %d" % int(destino.tier))
 	vb.add_child(HSeparator.new())
 	t.row(vb, "De", "%s (%s)" % [origen.nombre, t.cal_txt(int(s["cal"]))])
@@ -257,7 +257,7 @@ func _en_el_almacen(vb: VBoxContainer, destino: MaterialData) -> void:
 	fila.add_theme_constant_override("separation", 6)
 	vb.add_child(fila)
 	for h in hay:
-		MenuScaffold.celda_suelta(fila, MaterialItem.crear(destino, int(h["cal"])),
+		MenuScaffold._TPastillasModal.celda_suelta(fila, MaterialItem.crear(destino, int(h["cal"])),
 			LADO_CELDA_ALMACEN, "x%d" % int(h["n"]), t.cal_txt(int(h["cal"])))
 
 
@@ -286,9 +286,9 @@ func _pie(modo: int, s: Dictionary, salen: int) -> void:
 	k.custom_minimum_size = Vector2(90, 0)
 	k.add_theme_color_override("font_color", Color(0.7, 0.8, 0.95))
 	fila.add_child(k)
-	# El numero vale AL ESCRIBIR, sin Enter (ver MenuScaffold.stepper): el total se reescribe en
+	# El numero vale AL ESCRIBIR, sin Enter (ver MenuScaffold._TRejillas.stepper): el total se reescribe en
 	# sitio, sin rehacer el panel, que es la trampa que avisa el propio stepper.
-	MenuScaffold.stepper(fila, _cant, 1, maxi(1, salen),
+	MenuScaffold._TRejillas.stepper(fila, _cant, 1, maxi(1, salen),
 		func(n: int) -> void:
 			_cant = n
 			refrescar.call(n),
@@ -300,7 +300,7 @@ func _pie(modo: int, s: Dictionary, salen: int) -> void:
 	vb.add_child(total)
 
 	var boton: String = ["Curtir", "Hacer correas", "Trenzar cuerdas", "Hilar"][modo]
-	MenuScaffold.pastilla(vb, boton, func() -> void: _refinar(modo, s), true, salen > 0)
+	MenuScaffold._TPastillasModal.pastilla(vb, boton, func() -> void: _refinar(modo, s), true, salen > 0)
 
 
 func _refinar(modo: int, s: Dictionary) -> void:

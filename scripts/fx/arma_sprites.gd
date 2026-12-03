@@ -5,7 +5,7 @@
 #
 #  Es hermana de RopaSprites / PeloSprites y comparte todo el andamiaje (CapaJugador): lo único
 #  propio es QUE forma tiene cada arma y DÓNDE se agarra. El "dónde" no se calcula aquí -- lo dice
-#  PoseJugador.agarre_arma, que es el único sitio con geometría de colocación de arma, igual que
+#  PoseJugador._TProyeccion.agarre_arma, que es el único sitio con geometría de colocación de arma, igual que
 #  una hombrera se cuelga de PoseJugador.P_HOMBRO y no de una cuenta suya.
 #
 #  UNA CAPA POR (arma, sitio, mano): "arma_daga_mano_der", "arma_hacha_grande_espalda"... El string
@@ -54,7 +54,7 @@ const DOS_MANOS := ["mandoble", "hacha_grande", "martillo_grande", "baston", "ar
 
 # GEOMETRÍA por tipo, en unidades de mundo (PoseJugador.ALTO_MUNDO = 60). 'mango' es el trozo que
 # va del puño a la guarda, 'hoja' de la guarda a la punta. Las romas (maza/martillo/hacha) no
-# tienen hoja: llevan 'cabeza'. Ver PoseJugador.agarre_arma para el eje.
+# tienen hoja: llevan 'cabeza'. Ver PoseJugador._TProyeccion.agarre_arma para el eje.
 #
 # LA HOJA NO ES UN CONO. Iba de 'r_hoja' en la guarda a la punta en una sola rampa, asi que toda
 # espada era un triangulo largo -- en el retrato de la vitrina se leia como una hoja de arbol. Ahora
@@ -341,20 +341,20 @@ static func pintar(esq: Dictionary, piezas: Array, clave: String) -> void:
 	if estado == "mano" and (tipo in DOS_MANOS or tipo in HERRAMIENTAS_2M):
 		mano = 2
 
-	var ag: Dictionary = PoseJugador.agarre_arma(esq, mano, estado)
+	var ag: Dictionary = PoseJugador._TProyeccion.agarre_arma(esq, mano, estado)
 	var grip: Vector3 = ag["empunadura"]
 	var eje: Vector3 = ag["eje"]
 
 	if sac >= 0.0 and estado != "mano":
 		var m2: int = 2 if tipo in DOS_MANOS else 0
-		var agm: Dictionary = PoseJugador.agarre_arma(esq, m2, "mano")
+		var agm: Dictionary = PoseJugador._TProyeccion.agarre_arma(esq, m2, "mano")
 		grip = grip.lerp(agm["empunadura"], sac)
 		eje = eje.lerp(agm["eje"], sac)
 		if eje.length() > 0.01:
 			eje = eje.normalized()
 
 	# En la mano gira ENTERA con la torsion del tronco, a la altura de las manos (ver
-	# PoseJugador.proyectar, 'z_torsion').
+	# PoseJugador._TProyeccion.proyectar, 'z_torsion').
 	_dibujar(piezas, esq, grip, eje, g, Vector3.ZERO,
 		{"z_torsion": grip.z} if estado == "mano" else {})
 
@@ -404,13 +404,13 @@ static func _dibujar(piezas: Array, esq: Dictionary, grip: Vector3, eje: Vector3
 	var r_mango: float = float(g.get("r_mango", 1.2))
 	var mango_fin: Vector3 = grip + eje * float(g.get("mango", 4.0))
 	# El mango / astil, con su lado en sombra: un solo tono se leia como un palo pintado.
-	PoseJugador.cadena(piezas, esq, grip, mango_fin, r_mango, r_mango, Tono.MANGO, op)
-	PoseJugador.cadena(piezas, esq, grip - lado * (r_mango * 0.45), mango_fin - lado * (r_mango * 0.45),
+	PoseJugador._TProyeccion.cadena(piezas, esq, grip, mango_fin, r_mango, r_mango, Tono.MANGO, op)
+	PoseJugador._TProyeccion.cadena(piezas, esq, grip - lado * (r_mango * 0.45), mango_fin - lado * (r_mango * 0.45),
 		r_mango * 0.55, r_mango * 0.55, Tono.MANGO_S, op.merged({"solo_sobre": [Tono.MANGO]}))
 
 	# EL POMO: el remate del puño. Es lo que cierra la empuñadura; sin el, el mango acababa en seco.
 	if g.get("pomo", false):
-		PoseJugador.poner(piezas, esq, grip - eje * (r_mango * 0.7),
+		PoseJugador._TProyeccion.poner(piezas, esq, grip - eje * (r_mango * 0.7),
 			Vector3.ONE * (r_mango * 1.25), Tono.METAL, op)
 
 	# La guarda: una barra cruzada, centrada en el final del mango (pasa por el -> queda pegada al
@@ -418,14 +418,14 @@ static func _dibujar(piezas: Array, esq: Dictionary, grip: Vector3, eje: Vector3
 	var guarda: float = float(g.get("guarda", 0.0))
 	if guarda > 0.0:
 		var pg: Vector3 = lado * guarda * 0.5
-		PoseJugador.cadena(piezas, esq, mango_fin - pg, mango_fin + pg,
+		PoseJugador._TProyeccion.cadena(piezas, esq, mango_fin - pg, mango_fin + pg,
 			r_mango * 0.85, r_mango * 0.85, Tono.METAL, op)
 		for s in [-1.0, 1.0]:
-			PoseJugador.poner(piezas, esq, mango_fin + pg * s, Vector3.ONE * (r_mango * 1.05),
+			PoseJugador._TProyeccion.poner(piezas, esq, mango_fin + pg * s, Vector3.ONE * (r_mango * 1.05),
 				Tono.METAL, op)
 	# LA COPA del estoque: la cazoleta que le tapa la mano. Es lo que lo distingue de una espada fina.
 	if g.get("copa", false):
-		PoseJugador.poner(piezas, esq, mango_fin - eje * (r_mango * 0.6),
+		PoseJugador._TProyeccion.poner(piezas, esq, mango_fin - eje * (r_mango * 0.6),
 			Vector3.ONE * (r_mango * 2.0), Tono.METAL, op)
 
 	# LA HOJA: el CUERPO mantiene el ancho y solo la punta se afila (ver GEO).
@@ -438,16 +438,16 @@ static func _dibujar(piezas: Array, esq: Dictionary, grip: Vector3, eje: Vector3
 		var quiebre: Vector3 = mango_fin + eje * (hoja * cuerpo)
 		var r_quiebre: float = r_hoja * 0.9
 		if cuerpo > 0.0:
-			PoseJugador.cadena(piezas, esq, mango_fin, quiebre, r_hoja, r_quiebre, Tono.METAL, op)
-			PoseJugador.cadena(piezas, esq, quiebre, hoja_fin, r_quiebre, r_punta, Tono.METAL, op)
+			PoseJugador._TProyeccion.cadena(piezas, esq, mango_fin, quiebre, r_hoja, r_quiebre, Tono.METAL, op)
+			PoseJugador._TProyeccion.cadena(piezas, esq, quiebre, hoja_fin, r_quiebre, r_punta, Tono.METAL, op)
 		else:
-			PoseJugador.cadena(piezas, esq, mango_fin, hoja_fin, r_hoja, r_punta, Tono.METAL, op)
+			PoseJugador._TProyeccion.cadena(piezas, esq, mango_fin, hoja_fin, r_hoja, r_punta, Tono.METAL, op)
 		# EL LADO EN SOMBRA y EL FILO en luz, los dos solo sobre el acero (no se salen de la hoja). Con
 		# un tono liso la hoja era plana; con la sombra a un lado y el brillo al otro, tiene arista.
 		var sombra: Dictionary = op.merged({"solo_sobre": [Tono.METAL]})
-		PoseJugador.cadena(piezas, esq, mango_fin - lado * (r_hoja * 0.5),
+		PoseJugador._TProyeccion.cadena(piezas, esq, mango_fin - lado * (r_hoja * 0.5),
 			hoja_fin - lado * (r_punta * 0.5), r_hoja * 0.5, r_punta * 0.5, Tono.METAL_S, sombra)
-		PoseJugador.cadena(piezas, esq, mango_fin + lado * (r_hoja * 0.15),
+		PoseJugador._TProyeccion.cadena(piezas, esq, mango_fin + lado * (r_hoja * 0.15),
 			hoja_fin, r_hoja * 0.32, r_punta * 0.4, Tono.METAL_L, sombra)
 
 	# La cabeza (romas).
@@ -463,27 +463,27 @@ static func _dibujar(piezas: Array, esq: Dictionary, grip: Vector3, eje: Vector3
 				# lado), no redonda: una bola grande de lado era un sonajero, por mucho pico que llevara.
 				var hc: Vector3 = centro + lado * (cabeza * 0.7)
 				var alto: Vector3 = eje * (cabeza * 0.8)
-				PoseJugador.cadena(piezas, esq, hc - alto, hc + alto, cabeza * 0.42, cabeza * 0.42,
+				PoseJugador._TProyeccion.cadena(piezas, esq, hc - alto, hc + alto, cabeza * 0.42, cabeza * 0.42,
 					Tono.METAL, op)
-				PoseJugador.cadena(piezas, esq, centro, hc, cabeza * 0.34, cabeza * 0.4, Tono.METAL, op)
+				PoseJugador._TProyeccion.cadena(piezas, esq, centro, hc, cabeza * 0.34, cabeza * 0.4, Tono.METAL, op)
 				# El FILO en brillo por el borde de fuera.
-				PoseJugador.cadena(piezas, esq, hc - alto + lado * (cabeza * 0.3),
+				PoseJugador._TProyeccion.cadena(piezas, esq, hc - alto + lado * (cabeza * 0.3),
 					hc + alto + lado * (cabeza * 0.3), cabeza * 0.2, cabeza * 0.2, Tono.METAL_L,
 					op.merged({"solo_sobre": [Tono.METAL]}))
 				# El PICO de atras.
-				PoseJugador.cadena(piezas, esq, centro, centro - lado * (cabeza * 0.75),
+				PoseJugador._TProyeccion.cadena(piezas, esq, centro, centro - lado * (cabeza * 0.75),
 					cabeza * 0.3, cabeza * 0.1, Tono.METAL, op)
 			"caja":
 				# LA CABEZA CRUZADA AL MANGO, como un martillo: una barra gruesa a lo ancho. Centrada en
 				# el mango se leia como un bulto al final de un palo (una maza).
 				var pc: Vector3 = lado * (cabeza * 0.75)
-				PoseJugador.cadena(piezas, esq, centro - pc, centro + pc,
+				PoseJugador._TProyeccion.cadena(piezas, esq, centro - pc, centro + pc,
 					cabeza * 0.62, cabeza * 0.62, Tono.METAL, op)
-				PoseJugador.cadena(piezas, esq, centro - pc + eje * (cabeza * 0.2),
+				PoseJugador._TProyeccion.cadena(piezas, esq, centro - pc + eje * (cabeza * 0.2),
 					centro + pc + eje * (cabeza * 0.2), cabeza * 0.25, cabeza * 0.25, Tono.METAL_L,
 					op.merged({"solo_sobre": [Tono.METAL]}))
 			"orbe":
-				PoseJugador.poner(piezas, esq, mango_fin,
+				PoseJugador._TProyeccion.poner(piezas, esq, mango_fin,
 					Vector3(cabeza, cabeza, cabeza), Tono.METAL_L, op)
 			"hoz":
 				# LA MEDIA LUNA: arranca en la punta del mango y da la vuelta en el plano del tajo
@@ -500,10 +500,10 @@ static func _dibujar(piezas: Array, esq: Dictionary, grip: Vector3, eje: Vector3
 					var pt: Vector3 = c0 - lado * (rr * cos(a)) + eje * (rr * 0.9 * sin(a))
 					var f0: float = float(k - 1) / float(n)
 					var f: float = float(k) / float(n)
-					PoseJugador.cadena(piezas, esq, prev, pt, lerpf(0.34, 0.08, f0) * rr,
+					PoseJugador._TProyeccion.cadena(piezas, esq, prev, pt, lerpf(0.34, 0.08, f0) * rr,
 						lerpf(0.34, 0.08, f) * rr, Tono.METAL, op)
 					if k < n:
-						PoseJugador.cadena(piezas, esq, prev, pt, rr * 0.09, rr * 0.07, Tono.METAL_L,
+						PoseJugador._TProyeccion.cadena(piezas, esq, prev, pt, rr * 0.09, rr * 0.07, Tono.METAL_L,
 							op.merged({"solo_sobre": [Tono.METAL]}))
 					prev = pt
 			"pico":
@@ -516,16 +516,16 @@ static func _dibujar(piezas: Array, esq: Dictionary, grip: Vector3, eje: Vector3
 				plano = plano.normalized() if plano.length() > 0.01 else lado
 				var cen: Vector3 = mango_fin - eje * (cabeza * 0.12)
 				# El ojo donde entra el astil: un bulto que las une, o las dos puntas salen sueltas.
-				PoseJugador.poner(piezas, esq, cen, Vector3.ONE * (cabeza * 0.34), Tono.METAL, op)
+				PoseJugador._TProyeccion.poner(piezas, esq, cen, Vector3.ONE * (cabeza * 0.34), Tono.METAL, op)
 				for s in [-1.0, 1.0]:
 					# Cada punta sale recta y se CURVA hacia el mango al final: con dos tramos rectos
 					# en linea era una T, y un pico sin curva se lee como una cruz.
 					var medio: Vector3 = cen + plano * (s * cabeza * 0.55) - eje * (cabeza * 0.10)
 					var punta: Vector3 = cen + plano * (s * cabeza) - eje * (cabeza * 0.38)
-					PoseJugador.cadena(piezas, esq, cen, medio, cabeza * 0.28, cabeza * 0.22, Tono.METAL, op)
-					PoseJugador.cadena(piezas, esq, medio, punta, cabeza * 0.22, cabeza * 0.07, Tono.METAL, op)
+					PoseJugador._TProyeccion.cadena(piezas, esq, cen, medio, cabeza * 0.28, cabeza * 0.22, Tono.METAL, op)
+					PoseJugador._TProyeccion.cadena(piezas, esq, medio, punta, cabeza * 0.22, cabeza * 0.07, Tono.METAL, op)
 					# El brillo por el lomo (el lado de fuera de la curva).
-					PoseJugador.cadena(piezas, esq, cen + eje * (cabeza * 0.08),
+					PoseJugador._TProyeccion.cadena(piezas, esq, cen + eje * (cabeza * 0.08),
 						medio + eje * (cabeza * 0.06), cabeza * 0.10, cabeza * 0.08, Tono.METAL_L,
 						op.merged({"solo_sobre": [Tono.METAL]}))
 			_:
@@ -533,8 +533,8 @@ static func _dibujar(piezas: Array, esq: Dictionary, grip: Vector3, eje: Vector3
 				for k in 4:
 					var a: float = TAU * float(k) / 4.0 + PI * 0.25
 					var d: Vector3 = lado * cos(a) + eje * sin(a)
-					PoseJugador.cadena(piezas, esq, centro, centro + d * (cabeza * 1.35),
+					PoseJugador._TProyeccion.cadena(piezas, esq, centro, centro + d * (cabeza * 1.35),
 						cabeza * 0.4, cabeza * 0.12, Tono.METAL, op)
-				PoseJugador.poner(piezas, esq, centro, Vector3(cabeza, cabeza, cabeza), Tono.METAL, op)
-				PoseJugador.poner(piezas, esq, centro + (lado + eje) * (cabeza * 0.25),
+				PoseJugador._TProyeccion.poner(piezas, esq, centro, Vector3(cabeza, cabeza, cabeza), Tono.METAL, op)
+				PoseJugador._TProyeccion.poner(piezas, esq, centro + (lado + eje) * (cabeza * 0.25),
 					Vector3.ONE * (cabeza * 0.4), Tono.METAL_L, op.merged({"solo_sobre": [Tono.METAL]}))

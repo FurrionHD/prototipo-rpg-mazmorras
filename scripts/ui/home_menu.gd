@@ -33,7 +33,7 @@ var _tab_buttons: Array = []
 var _titulo_seccion: Label = null
 var _dinero_lbl: Label = null
 # La fila de SUBPESTAÑAS, fuera de las zonas que se vacian: la llena la seccion con
-# MenuScaffold.subpestanas (que ya se vacia sola) y sin nada no ocupa sitio.
+# MenuScaffold._TPiezasMenu.subpestanas (que ya se vacia sola) y sin nada no ocupa sitio.
 var barra_sub: HBoxContainer = null
 # La TERCERA fila (la subcategoria del almacen: mochila/herramientas/farolillo, tipo de arma...).
 var barra_sub2: HBoxContainer = null
@@ -92,7 +92,7 @@ func _construir() -> void:
 func _montar_barra(barra_tabs: HBoxContainer) -> void:
 	barra_tabs.add_theme_constant_override("separation", 14)
 	for i in TABS.size():
-		var b: Button = MenuScaffold.pestana_icono(TAB_ICONOS[i], TABS[i])
+		var b: Button = MenuScaffold._TPiezasMenu.pestana_icono(TAB_ICONOS[i], TABS[i])
 		b.pressed.connect(_on_tab.bind(i))
 		barra_tabs.add_child(b)
 		_tab_buttons.append(b)
@@ -290,8 +290,8 @@ func _rebuild_real() -> void:
 	_tab = clampi(_tab, 0, TABS.size() - 1)
 	for zona in [_header, _content, _lista]:
 		MenuScaffold.vaciar(zona)
-	MenuScaffold.subpestanas(barra_sub, [], [], 0, Callable())
-	MenuScaffold.subpestanas(barra_sub2, [], [], 0, Callable())
+	MenuScaffold._TPiezasMenu.subpestanas(barra_sub, [], [], 0, Callable())
+	MenuScaffold._TPiezasMenu.subpestanas(barra_sub2, [], [], 0, Callable())
 	contador("")
 	modo_rejilla(false)
 	for i in _tab_buttons.size():

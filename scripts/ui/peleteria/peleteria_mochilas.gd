@@ -15,7 +15,7 @@
 # ============================================================
 extends RefCounted
 
-# Tope de columnas de la rejilla de rareza de una tanda (ver MenuScaffold.tramos_por_calidad).
+# Tope de columnas de la rejilla de rareza de una tanda (ver MenuScaffold._TRejillas.tramos_por_calidad).
 const MAX_COLUMNAS_RAREZA := 12
 # El lado de la celdita que acompaña a cada ingrediente. Mas pequeña que la de la rejilla (96): aqui
 # no se pulsa, solo dice DE QUE material estamos hablando sin tener que leerlo.
@@ -97,7 +97,7 @@ func _ficha(vb: VBoxContainer) -> void:
 	MenuScaffold.titulo_item(vb, "Mochila  ·  T%d" % tier, IconoItem.color_tier(tier))
 	# El nombre del material YA dice "Hebillas de cobre": ponerle delante otro "Hebillas de" dejaba
 	# un "Hebillas de hebillas de cobre" (el mismo error que se cazo en la forja).
-	MenuScaffold.banner_item(vb, _vitrina(tier), "", heb.nombre)
+	MenuScaffold._TPastillasModal.banner_item(vb, _vitrina(tier), "", heb.nombre)
 	if cor == null or cue == null:
 		t.note(vb, "Todavía no hay correas ni cuero a la altura del T%d: esa mochila no se puede coser aún." % tier)
 		return
@@ -157,7 +157,7 @@ func _ingrediente(vb: VBoxContainer, mat: MaterialData, sel: Dictionary, necesit
 	# LA CELDA del material, del mismo dibujo que la rejilla: se ve de que estamos hablando sin
 	# leerlo. Antes esto era el nombre escrito y nada mas, y "cuero curtido" y "cuero reforzado" son
 	# dos lineas casi iguales.
-	MenuScaffold.celda_suelta(fila, mat, LADO_CELDA_ING, "T%d" % int(mat.tier))
+	MenuScaffold._TPastillasModal.celda_suelta(fila, mat, LADO_CELDA_ING, "T%d" % int(mat.tier))
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 0)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -199,7 +199,7 @@ func _ingrediente(vb: VBoxContainer, mat: MaterialData, sel: Dictionary, necesit
 		lab.custom_minimum_size = Vector2(95, 0)
 		lab.add_theme_color_override("font_color", MaterialItem.crear(mat, ci).color())
 		r.add_child(lab)
-		MenuScaffold.stepper(r, int(sel.get(cal, 0)), 0, disp,
+		MenuScaffold._TRejillas.stepper(r, int(sel.get(cal, 0)), 0, disp,
 			func(n: int) -> void: _set_sel(sel, ci, disp, n),
 			func(n: int) -> void: _set_sel(sel, ci, disp, n, false))
 		vb.add_child(r)
@@ -223,7 +223,7 @@ func _rarezas(vb: VBoxContainer, heb: MaterialData, tier: int, mats: Array, sels
 			gastos.append(Game.forja.recortar_seleccion(sels[i], int(uds[i]) * piezas))
 		for lote in Game.forja.lotes_de_seleccion(gastos, uds, piezas):
 			materiales.append(Game.forja.score_uds(lote))
-	var tramos: Array = MenuScaffold.tramos_por_calidad(materiales, MAX_COLUMNAS_RAREZA)
+	var tramos: Array = MenuScaffold._TRejillas.tramos_por_calidad(materiales, MAX_COLUMNAS_RAREZA)
 	if piezas > 1 and tramos.size() > 1:
 		MenuScaffold.titulo(vb, "PROBABILIDAD DE CADA RAREZA  ·  %d mochilas, cada una con su material" % piezas, 13)
 		# La carga de cada rareza va en la ULTIMA columna de la misma rejilla, no en una tabla aparte
@@ -246,7 +246,7 @@ func _rarezas(vb: VBoxContainer, heb: MaterialData, tier: int, mats: Array, sels
 
 
 # La rejilla de una tanda: una columna por tramo de piezas iguales, una fila por rareza. Misma forma
-# que la de la forja (MenuScaffold.rejilla_probs), que las dos tiran con score_final.
+# que la de la forja (MenuScaffold._TRejillas.rejilla_probs), que las dos tiran con score_final.
 func _rejilla(vb: VBoxContainer, materiales: Array, tramos: Array, heb: MaterialData, cargas: Array) -> void:
 	var oficio: float = Forge.bonus_herreria(Game.materiales_taller.peleteria_activa())
 	var bono_metal: float = Forge.bonus_metal(heb)
@@ -259,7 +259,7 @@ func _rejilla(vb: VBoxContainer, materiales: Array, tramos: Array, heb: Material
 	var sale: Dictionary = {}
 	for tramo in tramos:
 		var mat_c: float = float(materiales[int(tramo["i"])])
-		cabeceras.append(MenuScaffold.numeros_tramo(tramo))
+		cabeceras.append(MenuScaffold._TRejillas.numeros_tramo(tramo))
 		calidad.append("%d%%" % roundi(mat_c * 100.0))
 		# El empujon del TIER solo se enseña si empuja: con hebillas T1, o con material intacto (el
 		# tope de score_final no le deja sumar), es siempre cero.
@@ -282,14 +282,14 @@ func _rejilla(vb: VBoxContainer, materiales: Array, tramos: Array, heb: Material
 		for c in probs_col.size():
 			var p: float = float((probs_col[c] as Array)[int(r)])
 			if p <= 0.0:
-				valores.append(MenuScaffold.GUION)
+				valores.append(MenuScaffold._TRejillas.GUION)
 			else:
 				valores.append("%d%%" % roundi(p * 100.0) if corto
 					else "%s%%" % str(snappedf(p * 100.0, 0.1)))
 		filas.append({"etiqueta": Upgrades.rareza_nombre(int(r)),
 			"color": Upgrades.rareza_color(int(r)), "valores": valores,
 			"extra": str(cargas[int(r)]) if int(r) < cargas.size() else ""})
-	MenuScaffold.rejilla_probs(vb, "pieza", cabeceras, filas, "aporta", vb.size.x)
+	MenuScaffold._TRejillas.rejilla_probs(vb, "pieza", cabeceras, filas, "aporta", vb.size.x)
 
 
 # Lo que daria una mochila de este tier y esta rareza (derivado, nunca escrito a mano).
@@ -311,7 +311,7 @@ func _pie(heb: MaterialData, piezas: int) -> void:
 	k.text = "Cantidad"
 	k.add_theme_color_override("font_color", Color(0.7, 0.8, 0.95))
 	fila.add_child(k)
-	MenuScaffold.stepper(fila, _cantidad, 1, 99, func(v: int) -> void: _cantidad = v)
+	MenuScaffold._TRejillas.stepper(fila, _cantidad, 1, 99, func(v: int) -> void: _cantidad = v)
 	var auto_mej := Button.new()
 	auto_mej.text = "Auto ▲"
 	auto_mej.tooltip_text = "Rellena empezando por el mejor material que tengas (puro, intacto...). Sube la rareza que puede salir."
@@ -334,7 +334,7 @@ func _pie(heb: MaterialData, piezas: int) -> void:
 		txt = "Coser la mochila"
 	elif piezas > 1:
 		txt = "Coser (%d mochilas)" % piezas
-	MenuScaffold.pastilla(vb, txt, func() -> void: _coser(heb), true, piezas >= 1)
+	MenuScaffold._TPastillasModal.pastilla(vb, txt, func() -> void: _coser(heb), true, piezas >= 1)
 
 
 func limpiar_seleccion() -> void:

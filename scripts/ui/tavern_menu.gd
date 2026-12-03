@@ -70,7 +70,7 @@ func _pintar() -> void:
 		grid_detail(piezas, _ficha_gratis)
 	else:
 		stacks = []
-		MenuScaffold.nota(_lista, "El arma de regalo era para el primero. Los que vengan ahora llegan sin nada: equípalos desde el menú de personaje [C].")
+		MenuScaffold._TPiezasMenu.nota(_lista, "El arma de regalo era para el primero. Los que vengan ahora llegan sin nada: equípalos desde el menú de personaje [C].")
 		_cols_pintadas = _columnas()
 		_ficha_pago(_content)
 
@@ -82,7 +82,7 @@ func _pintar() -> void:
 func _ficha_gratis(vb: VBoxContainer) -> void:
 	var base: Resource = stacks[sel]
 	MenuScaffold.titulo_item(vb, "Tu primer compañero  ·  gratis", AMBAR)
-	MenuScaffold.banner_item(vb, _vitrina(base), "", "Trae de regalo")
+	MenuScaffold._TPastillasModal.banner_item(vb, _vitrina(base), "", "Trae de regalo")
 	vb.add_child(HSeparator.new())
 	row(vb, "Cuesta", "Nada: el primero es gratis", VERDE)
 	row(vb, "Trae", "%s  ·  T1 %s, ya equipada" % [str(base.get("nombre")),
@@ -92,7 +92,7 @@ func _ficha_gratis(vb: VBoxContainer) -> void:
 	note(vb, "Los siguientes ya se pagan: el segundo cuesta %d monedas, y cada uno cuesta el doble que el anterior. Se paga una vez: no hay sueldos ni cuotas." % roundi(Game.PRECIO_FICHAR_BASE * Game.PRECIO_FICHAR_MULT))
 	var pie: VBoxContainer = acciones()
 	pie.add_child(HSeparator.new())
-	MenuScaffold.pastilla(pie, "Contratar gratis con %s" % str(base.get("nombre")).to_lower(),
+	MenuScaffold._TPastillasModal.pastilla(pie, "Contratar gratis con %s" % str(base.get("nombre")).to_lower(),
 		func() -> void: _abrir_creador(base), true, true)
 
 
@@ -110,7 +110,7 @@ func _ficha_pago(vb: VBoxContainer) -> void:
 	var txt: String = "Contratar por %d monedas" % precio
 	if not Game.tienda.puede_pagar(precio):
 		txt = "Te faltan %d monedas" % (precio - Game.money)
-	MenuScaffold.pastilla(pie, txt, func() -> void: _abrir_creador(null), true, Game.tienda.puede_pagar(precio))
+	MenuScaffold._TPastillasModal.pastilla(pie, txt, func() -> void: _abrir_creador(null), true, Game.tienda.puede_pagar(precio))
 
 
 func _filas_comunes(vb: VBoxContainer) -> void:

@@ -221,7 +221,7 @@ func _construir() -> void:
 	var barra_tabs: HBoxContainer = m["side"]
 	barra_tabs.add_theme_constant_override("separation", 14)
 	for i in TABS.size():
-		var b: Button = MenuScaffold.pestana_icono(TAB_ICONOS[i], TABS[i])
+		var b: Button = MenuScaffold._TPiezasMenu.pestana_icono(TAB_ICONOS[i], TABS[i])
 		b.pressed.connect(_on_tab.bind(i))
 		barra_tabs.add_child(b)
 		_tab_buttons.append(b)
@@ -352,9 +352,9 @@ func rebuild() -> void:
 func _rebuild_real() -> void:
 	_dinero_lbl.text = "%d monedas" % Game.money
 	contador("")
-	MenuScaffold.subpestanas(barra_tier, [], [], -1, Callable())
-	MenuScaffold.subpestanas(barra_sub, [], [], -1, Callable())
-	MenuScaffold.subpestanas(barra_sub2, [], [], -1, Callable())
+	MenuScaffold._TPiezasMenu.subpestanas(barra_tier, [], [], -1, Callable())
+	MenuScaffold._TPiezasMenu.subpestanas(barra_sub, [], [], -1, Callable())
+	MenuScaffold._TPiezasMenu.subpestanas(barra_sub2, [], [], -1, Callable())
 	for zona in ([_header, _content, _acciones] if _solo_seleccion else [_header, _lista, _content, _acciones]):
 		MenuScaffold.vaciar(zona)
 	# Pestañas que solo existen cuando tienen algo dentro: recompra y pack inicial.
@@ -367,7 +367,7 @@ func _rebuild_real() -> void:
 		b.button_pressed = (i == _tab)
 	_titulo_seccion.text = TABS[_tab]
 	var ancho: float = ANCHO_FICHA_PACK if _tab == TAB_PACK else ANCHO_FICHA
-	MenuScaffold.ancho_columna_ficha(_col_der, _scroll_det, _content, ancho)
+	MenuScaffold._TRetratosMenu.ancho_columna_ficha(_col_der, _scroll_det, _content, ancho)
 	var seccion = _seccion()
 	_fila_buscador.visible = seccion != null
 	if seccion != null and _buscador.text != orden.texto(seccion.clave()):
@@ -455,13 +455,13 @@ func grid_detail(piezas: Array, preview: Callable, vacio: String = "(nada por aq
 		# Pasa de verdad en MULTI al caer en Hogar · Materiales: hasta que el anfitrion presta el baul
 		# no hay nada que pintar, asi que la PRIMERA pintura de la pantalla ya sale vacia.
 		_cols_pintadas = _columnas()
-		MenuScaffold.nota(_lista, vacio)
+		MenuScaffold._TPiezasMenu.nota(_lista, vacio)
 		return
 	sel = clampi(sel, 0, piezas.size() - 1)
-	if not (_solo_seleccion and MenuScaffold.marcar_en_rejilla(_lista, sel)):
+	if not (_solo_seleccion and MenuScaffold._TRejillas.marcar_en_rejilla(_lista, sel)):
 		MenuScaffold.vaciar(_lista)
 		_cols_pintadas = _columnas()
-		MenuScaffold.rejilla_objetos(_lista, piezas, sel, _pick, _cols_pintadas, LADO_CELDA)
+		MenuScaffold._TRejillas.rejilla_objetos(_lista, piezas, sel, _pick, _cols_pintadas, LADO_CELDA)
 	preview.call(_content)
 
 
@@ -474,7 +474,7 @@ func _pick(i: int) -> void:
 	_solo_seleccion = false
 
 
-# Una celda de la rejilla (ver MenuScaffold.rejilla_objetos).
+# Una celda de la rejilla (ver MenuScaffold._TRejillas.rejilla_objetos).
 static func pieza(modelo: Resource, pie: String, tooltip: String, marca: String = "") -> Dictionary:
 	return {"item": modelo, "pie": pie, "tooltip": tooltip, "marca": marca, "activo": true}
 
@@ -490,12 +490,12 @@ func _pintar_barra_pie() -> void:
 		return
 	var clave: String = seccion.clave()
 	if not seccion.grupos().is_empty():
-		var embudo: Button = MenuScaffold.pastilla(_barra_pie, "Filtros", _abrir_modal_filtros, false)
+		var embudo: Button = MenuScaffold._TPastillasModal.pastilla(_barra_pie, "Filtros", _abrir_modal_filtros, false)
 		if orden.hay_filtro(clave):
-			MenuScaffold.estilo_chip(embudo, true)
-			embudo.custom_minimum_size = Vector2(0, MenuScaffold.ALTO_PASTILLA)
+			MenuScaffold._TPastillasModal.estilo_chip(embudo, true)
+			embudo.custom_minimum_size = Vector2(0, MenuScaffold._TPastillasModal.ALTO_PASTILLA)
 	if seccion.criterios().size() > 1:
-		MenuScaffold.pastilla(_barra_pie, orden.rotulo_orden(clave, seccion.criterios(),
+		MenuScaffold._TPastillasModal.pastilla(_barra_pie, orden.rotulo_orden(clave, seccion.criterios(),
 			seccion.por_defecto()), _abrir_modal_orden, false)
 	var hueco := Control.new()
 	hueco.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -506,7 +506,7 @@ func _pintar_barra_pie() -> void:
 func _abrir_modal_orden() -> void:
 	var seccion = _seccion()
 	_cerrar_modal()
-	var m: Dictionary = MenuScaffold.modal(_root, "Orden", MenuScaffold.ANCHO_MODAL, _cerrar_modal)
+	var m: Dictionary = MenuScaffold._TPastillasModal.modal(_root, "Orden", MenuScaffold._TPastillasModal.ANCHO_MODAL, _cerrar_modal)
 	_modal_capa = m["capa"]
 	var crit: Array = seccion.criterios()
 	var o: Dictionary = orden.orden_de(seccion.clave(), seccion.por_defecto())
@@ -514,27 +514,27 @@ func _abrir_modal_orden() -> void:
 	for i in crit.size():
 		if String(crit[i]["campo"]) == String(o["campo"]):
 			marcadas.append(i)
-	MenuScaffold.chips(m["cuerpo"], "", crit, marcadas, func(i: int):
+	MenuScaffold._TPastillasModal.chips(m["cuerpo"], "", crit, marcadas, func(i: int):
 		orden.pulsar_criterio(seccion.clave(), String(crit[i]["campo"]), seccion.por_defecto())
 		_cerrar_modal()
 		sel = 0
 		_rebuild(), 3)
-	MenuScaffold.nota(m["cuerpo"], "Vuelve a pulsar el mismo criterio para invertirlo.")
-	MenuScaffold.pastilla(m["acciones"], "Cerrar", _cerrar_modal, false)
+	MenuScaffold._TPiezasMenu.nota(m["cuerpo"], "Vuelve a pulsar el mismo criterio para invertirlo.")
+	MenuScaffold._TPastillasModal.pastilla(m["acciones"], "Cerrar", _cerrar_modal, false)
 
 
 func _abrir_modal_filtros() -> void:
 	_cerrar_modal()
-	var m: Dictionary = MenuScaffold.modal(_root, "Filtros", MenuScaffold.ANCHO_MODAL, _cerrar_modal)
+	var m: Dictionary = MenuScaffold._TPastillasModal.modal(_root, "Filtros", MenuScaffold._TPastillasModal.ANCHO_MODAL, _cerrar_modal)
 	_modal_capa = m["capa"]
 	_modal_cuerpo = m["cuerpo"]
 	_refrescar_modal_filtros()
-	MenuScaffold.pastilla(m["acciones"], "Quitar todo", func():
+	MenuScaffold._TPastillasModal.pastilla(m["acciones"], "Quitar todo", func():
 		orden.limpiar(_seccion().clave())
 		sel = 0
 		_refrescar_modal_filtros()
 		_rebuild(), false)
-	MenuScaffold.pastilla(m["acciones"], "Listo", _cerrar_modal)
+	MenuScaffold._TPastillasModal.pastilla(m["acciones"], "Listo", _cerrar_modal)
 
 
 func _refrescar_modal_filtros() -> void:
@@ -557,7 +557,7 @@ func _refrescar_modal_filtros() -> void:
 			opciones.append({"nombre": String(vals[i]["nombre"]), "cuantos": orden.cuantos_con(grupo, valor)})
 			if marcados.has(valor):
 				marcadas.append(i)
-		MenuScaffold.chips(_modal_cuerpo, String(g["titulo"]), opciones, marcadas, func(idx: int):
+		MenuScaffold._TPastillasModal.chips(_modal_cuerpo, String(g["titulo"]), opciones, marcadas, func(idx: int):
 			orden.alternar(clave, grupo, int(vals[idx]["valor"]))
 			sel = 0
 			_refrescar_modal_filtros()
@@ -571,10 +571,10 @@ func _cerrar_modal() -> void:
 	_modal_cuerpo = null
 
 
-# Un modal suelto para las secciones (confirmar la cesta). Devuelve lo de MenuScaffold.modal.
+# Un modal suelto para las secciones (confirmar la cesta). Devuelve lo de MenuScaffold._TPastillasModal.modal.
 func abrir_modal(titulo: String, ancho: float = 520.0) -> Dictionary:
 	_cerrar_modal()
-	var m: Dictionary = MenuScaffold.modal(_root, titulo, ancho, _cerrar_modal)
+	var m: Dictionary = MenuScaffold._TPastillasModal.modal(_root, titulo, ancho, _cerrar_modal)
 	_modal_capa = m["capa"]
 	return m
 
@@ -619,7 +619,7 @@ func _pintar_bandeja() -> void:
 		var n: int = int(e["n"])
 		chip.text = "%s%s  ✕" % [seccion.nombre_corto(s), (" ×%d" % n) if n > 1 or int(s.get("cantidad", 1)) > 1 else ""]
 		chip.tooltip_text = "Quitar de la cesta"
-		MenuScaffold.estilo_chip(chip, false)
+		MenuScaffold._TPastillasModal.estilo_chip(chip, false)
 		var clave: String = String(e["clave"])
 		chip.pressed.connect(func():
 			seccion.cesta.quitar(clave)
@@ -636,10 +636,10 @@ func _pintar_bandeja() -> void:
 	total.add_theme_color_override("font_color", AMBAR)
 	total.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	abajo.add_child(total)
-	MenuScaffold.pastilla(abajo, "Vaciar", func():
+	MenuScaffold._TPastillasModal.pastilla(abajo, "Vaciar", func():
 		seccion.cesta.vaciar()
 		_rebuild(), false)
-	MenuScaffold.pastilla(abajo, seccion.rotulo_cesta(), seccion.confirmar_cesta)
+	MenuScaffold._TPastillasModal.pastilla(abajo, seccion.rotulo_cesta(), seccion.confirmar_cesta)
 
 
 # ============================================================
@@ -654,7 +654,7 @@ func ficha_objeto(vb: VBoxContainer, m: Resource, cantidad: int = 0) -> void:
 	if m is Cristal:
 		var c := m as Cristal
 		MenuScaffold.titulo(vb, "Cristal de categoría %d (%s)" % [c.categoria, c.calidad_texto()], 16, AMBAR)
-		MenuScaffold.banner_item(vb, c, pie, "Cristal")
+		MenuScaffold._TPastillasModal.banner_item(vb, c, pie, "Cristal")
 		row(vb, "Categoría", str(c.categoria))
 		row(vb, "Calidad", c.calidad_texto())
 		row(vb, "Peso", MaterialData.texto_peso(c.peso()))
@@ -663,7 +663,7 @@ func ficha_objeto(vb: VBoxContainer, m: Resource, cantidad: int = 0) -> void:
 		if mi.data != null:
 			MenuScaffold.titulo_item(vb, "%s (%s)" % [mi.nombre_mostrado(), mi.calidad_texto()],
 				mi.data.color_rango(), mi.data.rango_intensidad())
-		MenuScaffold.banner_item(vb, mi, pie, "Combustible" if _es_combustible(mi) else "Material")
+		MenuScaffold._TPastillasModal.banner_item(vb, mi, pie, "Combustible" if _es_combustible(mi) else "Material")
 		if mi.data != null:
 			row(vb, "Material", mi.data.resumen())
 		row(vb, "Calidad", mi.calidad_texto())
@@ -673,7 +673,7 @@ func ficha_objeto(vb: VBoxContainer, m: Resource, cantidad: int = 0) -> void:
 	elif m is MaterialData:
 		var md := m as MaterialData
 		MenuScaffold.titulo_item(vb, md.nombre, md.color_rango(), md.rango_intensidad())
-		MenuScaffold.banner_item(vb, md, pie, "Ingrediente de cocina")
+		MenuScaffold._TPastillasModal.banner_item(vb, md, pie, "Ingrediente de cocina")
 		row(vb, "Tipo", md.tipo_texto())
 		row(vb, "Peso", "%s por unidad" % MaterialData.texto_peso(md.peso_base))
 		# Cuantas llevas ENCIMA: lo que decide si hace falta comprar mas antes de bajar es la bolsa.
@@ -682,7 +682,7 @@ func ficha_objeto(vb: VBoxContainer, m: Resource, cantidad: int = 0) -> void:
 	elif m is ConsumableData:
 		var cd := m as ConsumableData
 		MenuScaffold.titulo(vb, cd.nombre, 16, AMBAR)
-		MenuScaffold.banner_item(vb, cd, pie, _clase_consumible(cd))
+		MenuScaffold._TPastillasModal.banner_item(vb, cd, pie, _clase_consumible(cd))
 		if cd.es_grimorio():
 			row(vb, "Enseña", cd.spell.nombre)
 		elif cd.es_plato() or cd.es_brebaje_de_estado():
@@ -710,39 +710,39 @@ func _ficha_equipo(vb: VBoxContainer, m: Resource) -> void:
 		Game.escaparate.color_rareza_de(m), Game.escaparate.intensidad_rareza_de(m))
 	if m is WeaponData:
 		var w := m as WeaponData
-		MenuScaffold.banner_item(vb, w, "", WEAPON_TIPO_LABELS[clampi(int(w.tipo), 0, WEAPON_TIPO_LABELS.size() - 1)])
-		for fila in MenuScaffold.filas_arma(w, tier, rareza, meta["mejoras"], null, Game.desgaste.durabilidad_item(w)):
+		MenuScaffold._TPastillasModal.banner_item(vb, w, "", WEAPON_TIPO_LABELS[clampi(int(w.tipo), 0, WEAPON_TIPO_LABELS.size() - 1)])
+		for fila in MenuScaffold._TFilasArmas.filas_arma(w, tier, rareza, meta["mejoras"], null, Game.desgaste.durabilidad_item(w)):
 			row(vb, fila[0], fila[1])
 	elif m is ShieldData:
-		MenuScaffold.banner_item(vb, m, "", "Escudo")
-		for fila in MenuScaffold.filas_escudo(m as ShieldData, tier, rareza, meta["mejoras"]):
+		MenuScaffold._TPastillasModal.banner_item(vb, m, "", "Escudo")
+		for fila in MenuScaffold._TFilasDefensa.filas_escudo(m as ShieldData, tier, rareza, meta["mejoras"]):
 			row(vb, fila[0], fila[1])
 	elif m is WandData:
 		var wd := m as WandData
-		MenuScaffold.banner_item(vb, wd, "", "Varita")
+		MenuScaffold._TPastillasModal.banner_item(vb, wd, "", "Varita")
 		var mg: Dictionary = Upgrades.magic_mods(wd.magic_amp, Game.desgaste.tier_mult(tier), rareza, meta["mejoras"])
 		row(vb, "Amplificación mágica", "×%s" % StatusEffects.num(float(mg["magic_amp"])))
 		row(vb, "Velocidad de recitado", "×%s" % StatusEffects.num(wd.cast_vel_mult + float(mg["cast_vel_add"])))
-		for fila in MenuScaffold.filas_critico_magico(mg, wd.crit_bonus):
+		for fila in MenuScaffold._TFilasArmas.filas_critico_magico(mg, wd.crit_bonus):
 			row(vb, fila[0], fila[1])
 	elif m is ArmorData:
 		var a := m as ArmorData
-		MenuScaffold.banner_item(vb, a, "", ARMOR_SLOT_LABELS[clampi(int(a.slot), 0, 4)])
-		for fila in MenuScaffold.filas_armadura(a, tier, rareza, meta["mejoras"], Game.desgaste.durabilidad_item(a)):
+		MenuScaffold._TPastillasModal.banner_item(vb, a, "", ARMOR_SLOT_LABELS[clampi(int(a.slot), 0, 4)])
+		for fila in MenuScaffold._TFilasDefensa.filas_armadura(a, tier, rareza, meta["mejoras"], Game.desgaste.durabilidad_item(a)):
 			row(vb, fila[0], fila[1])
 	elif m is BackpackData:
-		MenuScaffold.banner_item(vb, m, "", "Mochila del equipo")
+		MenuScaffold._TPastillasModal.banner_item(vb, m, "", "Mochila del equipo")
 		row(vb, "Capacidad", "+%.0f de carga" % Game.ficha.capacidad_mochila(m as BackpackData))
 		row(vb, "Carga ahora", "%d" % roundi(Game.ficha.capacidad_carga()))
 	elif m is ToolData:
 		var t := m as ToolData
-		MenuScaffold.banner_item(vb, t, "", t.tipo_texto())
-		for fila in MenuScaffold.filas_herramienta(t):
+		MenuScaffold._TPastillasModal.banner_item(vb, t, "", t.tipo_texto())
+		for fila in MenuScaffold._TFilasArmas.filas_herramienta(t):
 			row(vb, fila[0], fila[1])
 	# La durabilidad solo dice algo de una pieza USADA; en el mostrador todo sale nuevo.
 	if not _es_vitrina(m):
 		row(vb, "Durabilidad", Game.desgaste.durabilidad_txt_item(m), Game.desgaste.durabilidad_color(m))
-		MenuScaffold.bloque_runas(vb, m)   # lo que vendes con sus runas (en el mostrador todo sale limpio)
+		MenuScaffold._TRunasSets.bloque_runas(vb, m)   # lo que vendes con sus runas (en el mostrador todo sale limpio)
 	var desc: Variant = m.get("descripcion")
 	if desc != null and str(desc) != "":
 		note(vb, str(desc))
@@ -778,7 +778,7 @@ func row(vb: VBoxContainer, etiqueta: String, valor: String, color_valor: Varian
 	k.add_theme_color_override("font_color", Color(0.7, 0.8, 0.95))
 	r.add_child(k)
 	var v := Label.new()
-	v.text = MenuScaffold.valor_es(valor)   # coma decimal y espacio antes del % (pase de textos 06/11)
+	v.text = MenuScaffold._TPiezasMenu.valor_es(valor)   # coma decimal y espacio antes del % (pase de textos 06/11)
 	if color_valor is Color:
 		v.add_theme_color_override("font_color", color_valor)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -788,7 +788,7 @@ func row(vb: VBoxContainer, etiqueta: String, valor: String, color_valor: Varian
 
 
 func note(vb: VBoxContainer, txt: String) -> void:
-	MenuScaffold.nota(vb, txt)
+	MenuScaffold._TPiezasMenu.nota(vb, txt)
 
 
 # ============================================================
@@ -796,7 +796,7 @@ func note(vb: VBoxContainer, txt: String) -> void:
 #
 #  "Cantidad  −  n  +"  ·  "Total: 420 monedas"  ·  [A la cesta] [Vender]
 #  Va en el PIE FIJO de la ficha (_acciones), no dentro de ella: siempre a la vista, sin bajar.
-#  El numero vale en cuanto lo escribes (ver MenuScaffold.stepper). El total se reescribe EN SITIO, sin
+#  El numero vale en cuanto lo escribes (ver MenuScaffold._TRejillas.stepper). El total se reescribe EN SITIO, sin
 #  rehacer el panel, que es la trampa que avisa el propio stepper.
 #  Con UNA sola unidad (una pieza de equipo) no hay cantidad que elegir y la fila no sale.
 #  'en_cesta' = lo que ya hay apuntado de este monton: el stepper arranca ahi, y el boton de la cesta
@@ -823,7 +823,7 @@ func fila_accion(maximo: int, precio: int, verbo: String, al_hacer: Callable,
 		k.custom_minimum_size = Vector2(90, 0)
 		k.add_theme_color_override("font_color", Color(0.7, 0.8, 0.95))
 		fila.add_child(k)
-		MenuScaffold.stepper(fila, cant, 1, maximo, func(n: int) -> void:
+		MenuScaffold._TRejillas.stepper(fila, cant, 1, maximo, func(n: int) -> void:
 			cant = n
 			total.text = "%d monedas" % (precio * n))
 		vb.add_child(fila)
@@ -840,9 +840,9 @@ func fila_accion(maximo: int, precio: int, verbo: String, al_hacer: Callable,
 	botones.add_theme_constant_override("separation", 8)
 	botones.alignment = BoxContainer.ALIGNMENT_END
 	vb.add_child(botones)
-	MenuScaffold.pastilla(botones, "Cambiar en la cesta" if en_cesta > 0 else "A la cesta",
+	MenuScaffold._TPastillasModal.pastilla(botones, "Cambiar en la cesta" if en_cesta > 0 else "A la cesta",
 		func(): al_cesta.call(cant), false, activo)
-	MenuScaffold.pastilla(botones, verbo, func(): al_hacer.call(cant), true, activo)
+	MenuScaffold._TPastillasModal.pastilla(botones, verbo, func(): al_hacer.call(cant), true, activo)
 	if en_cesta > 0:
 		var quitar := HBoxContainer.new()
 		quitar.alignment = BoxContainer.ALIGNMENT_END
@@ -851,7 +851,7 @@ func fila_accion(maximo: int, precio: int, verbo: String, al_hacer: Callable,
 		l.text = "En la cesta: %d" % en_cesta
 		l.add_theme_color_override("font_color", AMBAR)
 		quitar.add_child(l)
-		MenuScaffold.pastilla(quitar, "Quitar", func(): al_cesta.call(0), false)
+		MenuScaffold._TPastillasModal.pastilla(quitar, "Quitar", func(): al_cesta.call(0), false)
 
 
 # ============================================================
@@ -909,7 +909,7 @@ func _preview_recompra(vb: VBoxContainer) -> void:
 	var botones := HBoxContainer.new()
 	botones.alignment = BoxContainer.ALIGNMENT_END
 	_acciones.add_child(botones)
-	MenuScaffold.pastilla(botones, "Recomprar", _on_recomprar, true, llego)
+	MenuScaffold._TPastillasModal.pastilla(botones, "Recomprar", _on_recomprar, true, llego)
 
 
 func _on_recomprar() -> void:
@@ -1020,7 +1020,7 @@ func _preview_pack(vb: VBoxContainer) -> void:
 	var piezas: Array = []
 	for o in objetos:
 		piezas.append(pieza(o[0], ("x%d" % o[1]) if int(o[1]) > 1 else "", o[2]))
-	MenuScaffold.rejilla_objetos(vb, piezas, _pack_obj, _pick_pack, objetos.size(), LADO_CELDA, false)
+	MenuScaffold._TRejillas.rejilla_objetos(vb, piezas, _pack_obj, _pick_pack, objetos.size(), LADO_CELDA, false)
 	# LA CELDA SOLO SE PINTA SI ESTA A LA VISTA, y al cambiar de arma la ficha nueva se coloca un instante
 	# DEBAJO de la vieja (que aun no se ha ido del arbol), fuera de la vista; luego sube sin cambiar de
 	# tamaño y nadie le decia que se repintara: salian las cuatro celdas vacias. Se repintan al moverse.
@@ -1034,7 +1034,7 @@ func _preview_pack(vb: VBoxContainer) -> void:
 	var botones := HBoxContainer.new()
 	botones.alignment = BoxContainer.ALIGNMENT_END
 	_acciones.add_child(botones)
-	MenuScaffold.pastilla(botones, "Reclamar con esta arma", _on_reclamar_pack)
+	MenuScaffold._TPastillasModal.pastilla(botones, "Reclamar con esta arma", _on_reclamar_pack)
 
 
 # Pulsar una de las cuatro: cambia la ficha de abajo sin rehacer la rejilla de packs de la izquierda.

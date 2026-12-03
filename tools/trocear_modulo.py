@@ -40,6 +40,14 @@ NODOS = {
     "piso": ("scripts/world/dungeon_floor.gd", "scripts/world/piso", None, "_piso",
              DE_PANTALLA | {"add_to_group", "get_parent", "z_index", "to_local", "to_global", "global_position"}),
 }
+# BIBLIOTECAS DE FUNCIONES ESTATICAS (03/12): sus temas son solo grupos de static func; desde fuera, Clase._TTema.f
+LIBS = {
+    "pose": ("scripts/fx/pose_jugador.gd", "scripts/fx/pose", None, "Mod", set()),
+    "scaffold": ("scripts/ui/menu_scaffold.gd", "scripts/ui/scaffold", None, "Mod", set()),
+    "sprites_objeto": ("scripts/ui/sprites_objeto.gd", "scripts/ui/sprites_objeto", None, "Mod", set()),
+    "estados": ("scripts/core/status_effects.gd", "scripts/core/estados", None, "Mod", set()),
+}
+NODOS.update(LIBS)
 # Prefijos que SIEMPRE son ese nodo (se reescriben todos los nombres); con cualquier otro, solo los nombres unicos.
 PRE_FUERTE = {"pantalla": r"_pantalla|pantalla|combat|_combat", "fx": r"_fx|fx", "piso": r"piso|_piso|piso_nodo|suelo"}
 # Como se llama a la pantalla desde fuera (los modulos: _pantalla; la escena: combat; las pruebas: pelea, espejo...)
@@ -68,6 +76,7 @@ def main():
     modulo, tema, cabecera, marcas = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
     seco = os.environ.get("SECO") == "1"
     es_nodo = modulo in NODOS
+    es_lib = modulo in LIBS
     if es_nodo:
         ruta_m, carpeta, acceso, propio, heredados = NODOS[modulo]
     else:
@@ -147,7 +156,10 @@ def main():
     raya = "# " + "=" * 60 + "\n"
     cps = "".join(p.texto for p in piezas if p.nombre in copias)
     cab_mod = 'const Mod = preload("res://%s")\n' % ruta_m if usa_mod[0] else ""
-    if es_nodo:
+    if es_lib:
+        nuevo = (raya + "# %s\n" % cabecera + "# (tema de %s: solo funciones estaticas; desde fuera, por su clase)\n" % os.path.basename(ruta_m)
+                 + raya + "extends RefCounted\n\n" + cps + 'const Mod = preload("res://%s")\n\n\n' % ruta_m + cuerpo.strip("\n") + "\n")
+    elif es_nodo:
         nuevo = (raya + "# %s\n" % cabecera + "# (tema de %s; llega a la capa por %s)\n" % (os.path.basename(ruta_m), propio)
                  + raya + "extends RefCounted\n\n" + cps + cab_mod
                  + "\nvar %s   # la capa que pinta (un Node: no cuenta referencias, no hay circulo)\n\n\n" % propio
@@ -172,7 +184,7 @@ def main():
     if MARCA not in resto:
         aviso = "\n# LOS TEMAS (03/12): cada cosa en su archivo de %s/. LO NUEVO VA EN SU TEMA, no aqui.\n%s" % (carpeta, MARCA)
         if es_nodo:
-            m = re.search(r"^func _init\(", resto, re.M) or re.search(r"^func ", resto, re.M)
+            m = re.search(r"^func _init\(", resto, re.M) or re.search(r"^(static )?func ", resto, re.M)
             resto = resto[:m.start()] + aviso.lstrip("\n") + "\n\n" + resto[m.start():]
         else:
             m = re.search(r"^var _pantalla[^\n]*\n", resto, re.M)
@@ -180,8 +192,10 @@ def main():
     sin_init = es_nodo and not re.search(r"^func _init\(", resto, re.M)
     nace = " = %s.new(self)" % clase if sin_init else ""   # sin _init (combat.gd): nace en su propia linea, como los modulos
     linea = 'const %s = preload("res://%s/%s.gd")\nvar %s: %s%s   # %s\n' % (clase, carpeta, tema, tema, clase, nace, cabecera.split(":")[0].strip().lower())
+    if es_lib:
+        linea = 'const %s = preload("res://%s/%s.gd")   # %s\n' % (clase, carpeta, tema, cabecera.split(":")[0].strip().lower())
     resto = resto.replace(MARCA, linea + MARCA)
-    if sin_init:
+    if sin_init or es_lib:
         k = 1
     elif es_nodo:
         resto, k = re.subn(r"(^func _init\([^)]*\)[^\n]*:\n)", r"\1\t%s = %s.new(self)\n" % (tema, clase), resto, count=1, flags=re.M)

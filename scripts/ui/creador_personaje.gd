@@ -300,7 +300,7 @@ func _montar_derecha(split: BoxContainer, texto_boton: String, previo: Dictionar
 	pie.add_theme_constant_override("separation", 10)
 	col.add_child(pie)
 
-	MenuScaffold.pastilla(pie, "Cancelar", _cancelar, false)
+	MenuScaffold._TPastillasModal.pastilla(pie, "Cancelar", _cancelar, false)
 	# BOTONES DE MAS que pone quien abre la pantalla. Nacio para el "Importar personaje" de los mundos
 	# compartidos: alli crear uno nuevo y traerse uno hecho son la misma decision, asi que el boton
 	# tiene que estar AQUI y no en un panel previo que te obligue a elegir antes de ver nada.
@@ -309,11 +309,11 @@ func _montar_derecha(split: BoxContainer, texto_boton: String, previo: Dictionar
 	# cancelar (como la lista de partidas), el creador tiene que seguir vivo detras.
 	for ex in previo.get("extras", []):
 		var fn: Callable = (ex as Dictionary).get("fn", Callable())
-		MenuScaffold.pastilla(pie, String((ex as Dictionary).get("texto", "...")),
+		MenuScaffold._TPastillasModal.pastilla(pie, String((ex as Dictionary).get("texto", "...")),
 			func() -> void:
 				if fn.is_valid():
 					fn.call(self), false)
-	MenuScaffold.pastilla(pie, texto_boton, _aceptar)
+	MenuScaffold._TPastillasModal.pastilla(pie, texto_boton, _aceptar)
 
 
 func _pestana_lateral(icono: String, nombre: String) -> Button:
@@ -332,7 +332,7 @@ func _pestana_lateral(icono: String, nombre: String) -> Button:
 		b.add_theme_stylebox_override(estado, sb)
 	var dibujo := Callable(Iconos, icono)
 	b.draw.connect(func() -> void:
-		var col: Color = AMBAR if b.button_pressed else MenuScaffold.TAB_APAGADA
+		var col: Color = AMBAR if b.button_pressed else MenuScaffold._TPiezasMenu.TAB_APAGADA
 		b.add_theme_color_override("font_color", col)
 		dibujo.call(b, Vector2(8.0, (b.size.y - LADO_ICONO_TAB) * 0.5), LADO_ICONO_TAB, col)
 		if b.button_pressed:
@@ -394,7 +394,7 @@ func _pagina_quien(previo: Dictionary) -> Control:
 	_nombre.custom_minimum_size = Vector2(0, 40)
 	_nombre.text = str(previo.get("nombre", ""))
 	v.add_child(_nombre)
-	MenuScaffold.nota(v, "Hasta %d caracteres. Si lo dejas en blanco, se usará el nombre de ejemplo." % _nombre.max_length)
+	MenuScaffold._TPiezasMenu.nota(v, "Hasta %d caracteres. Si lo dejas en blanco, se usará el nombre de ejemplo." % _nombre.max_length)
 	return v
 
 
@@ -408,7 +408,7 @@ func _pagina_piezas(sec: int) -> Control:
 	if sec == SEC_CARA:
 		# LOS RASGOS SOLO SE VEN SIN FOTO, y hay que decirlo aqui: si no, eliges unos ojos, pones tu
 		# imagen encima y parece que el selector no hace nada.
-		MenuScaffold.nota(v, "Los ojos y la boca solo se ven si no pones una imagen.")
+		MenuScaffold._TPiezasMenu.nota(v, "Los ojos y la boca solo se ven si no pones una imagen.")
 		v.add_child(HSeparator.new())
 		_bloque_imagen(v)
 	return v
@@ -432,7 +432,7 @@ func _bloque_pieza(v: VBoxContainer, pieza: String) -> void:
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cab.add_child(t)
 	if _lleva_color(pieza, cat):
-		MenuScaffold.pastilla(cab, "Más colores…", func() -> void: _abrir_picker(pieza), false)
+		MenuScaffold._TPastillasModal.pastilla(cab, "Más colores…", func() -> void: _abrir_picker(pieza), false)
 
 	var opciones: Array = []
 	for mm in (cat.get("modelos", {}) as Dictionary):
@@ -454,7 +454,7 @@ func _bloque_pieza(v: VBoxContainer, pieza: String) -> void:
 		b.text = String(o["n"])
 		b.toggle_mode = true
 		b.button_pressed = modelo == puesto
-		MenuScaffold.estilo_chip(b, b.button_pressed)
+		MenuScaffold._TPastillasModal.estilo_chip(b, b.button_pressed)
 		b.pressed.connect(func() -> void: _elegir_modelo(pieza, modelo))
 		grid.add_child(b)
 		lista.append({"b": b, "modelo": modelo})
@@ -529,7 +529,7 @@ func _elegir_modelo(pieza: String, modelo: String) -> void:
 		var b: Button = e["b"]
 		var marcada: bool = String(e["modelo"]) == modelo
 		b.button_pressed = marcada
-		MenuScaffold.estilo_chip(b, marcada)
+		MenuScaffold._TPastillasModal.estilo_chip(b, marcada)
 	_refrescar()
 
 
@@ -544,7 +544,7 @@ func _elegir_color(pieza: String, c: Color) -> void:
 # centrada de 620 px que tapa el menu, no una columna peleando por el alto.
 func _abrir_picker(pieza: String) -> void:
 	var titulo: String = String(JugadorSprites.CATALOGO.get(pieza, {}).get("titulo", pieza))
-	var mo: Dictionary = MenuScaffold.modal(_root, "COLOR · %s" % titulo.to_upper())
+	var mo: Dictionary = MenuScaffold._TPastillasModal.modal(_root, "COLOR · %s" % titulo.to_upper())
 	var picker := ColorPicker.new()
 	picker.edit_alpha = false   # translucido no: eres un cuerpo, no un fantasma
 	picker.sampler_visible = false
@@ -553,7 +553,7 @@ func _abrir_picker(pieza: String) -> void:
 	picker.color = _pj.pieza(pieza)["color"]
 	picker.color_changed.connect(func(c: Color) -> void: _elegir_color(pieza, c))
 	(mo["cuerpo"] as VBoxContainer).add_child(picker)
-	MenuScaffold.pastilla(mo["acciones"], "Listo", func() -> void:
+	MenuScaffold._TPastillasModal.pastilla(mo["acciones"], "Listo", func() -> void:
 		(mo["capa"] as Node).queue_free())
 
 
@@ -581,8 +581,8 @@ func _pagina_simple(previo: Dictionary) -> Control:
 		fila.add_child(b)
 		muestras.append({"b": b, "color": col})
 	_pintar_muestras_simple(muestras)
-	MenuScaffold.pastilla(fila, "Más colores…", func() -> void:
-		var mo: Dictionary = MenuScaffold.modal(_root, "COLOR")
+	MenuScaffold._TPastillasModal.pastilla(fila, "Más colores…", func() -> void:
+		var mo: Dictionary = MenuScaffold._TPastillasModal.modal(_root, "COLOR")
 		var picker := ColorPicker.new()
 		picker.edit_alpha = false
 		picker.sampler_visible = false
@@ -594,7 +594,7 @@ func _pagina_simple(previo: Dictionary) -> Control:
 			_pintar_muestras_simple(muestras)
 			_refrescar())
 		(mo["cuerpo"] as VBoxContainer).add_child(picker)
-		MenuScaffold.pastilla(mo["acciones"], "Listo", func() -> void:
+		MenuScaffold._TPastillasModal.pastilla(mo["acciones"], "Listo", func() -> void:
 			(mo["capa"] as Node).queue_free()), false)
 	v.add_child(HSeparator.new())
 	_bloque_imagen(v)
@@ -640,8 +640,8 @@ func _bloque_imagen(v: VBoxContainer) -> void:
 	fila_img.alignment = BoxContainer.ALIGNMENT_CENTER
 	fila_img.add_theme_constant_override("separation", 8)
 	v.add_child(fila_img)
-	var poner: Button = MenuScaffold.pastilla(fila_img, "Elegir imagen…", Callable(), false)
-	var quitar: Button = MenuScaffold.pastilla(fila_img, "Quitar", Callable(), false, _tex != null)
+	var poner: Button = MenuScaffold._TPastillasModal.pastilla(fila_img, "Elegir imagen…", Callable(), false)
+	var quitar: Button = MenuScaffold._TPastillasModal.pastilla(fila_img, "Quitar", Callable(), false, _tex != null)
 
 	# LOS MANDOS DEL ENCUADRE. Arrastrar y acercar no bastaban: una foto que entra tumbada no habia
 	# forma de enderezarla, y "Centrar" evita tener que pelearse con el arrastre cuando te has ido.
@@ -720,13 +720,13 @@ func _bloque_imagen(v: VBoxContainer) -> void:
 		lbl_zoom.modulate = Color(1, 1, 1) if _src != null else Color(1, 1, 1, 0.4)
 		_refrescar()
 
-	MenuScaffold.pastilla(fila_enc, "Girar", func() -> void:
+	MenuScaffold._TPastillasModal.pastilla(fila_enc, "Girar", func() -> void:
 		_giro = (_giro + 1) % 4
 		refrescar.call(), false)
-	MenuScaffold.pastilla(fila_enc, "Espejo", func() -> void:
+	MenuScaffold._TPastillasModal.pastilla(fila_enc, "Espejo", func() -> void:
 		_espejo = not _espejo
 		refrescar.call(), false)
-	MenuScaffold.pastilla(fila_enc, "Centrar", func() -> void:
+	MenuScaffold._TPastillasModal.pastilla(fila_enc, "Centrar", func() -> void:
 		_zoom = 1.0
 		_centro = Vector2(0.5, 0.5)
 		_giro = 0

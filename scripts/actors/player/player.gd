@@ -65,7 +65,7 @@ const DUR_GOLPE := 8.0 / 12.0
 const DUR_GOLPE_2M := 8.0 / 10.0
 var _golpe_t: float = 0.0
 # EN QUE PUNTO DEL GESTO CONTACTA el arma, como fraccion de la animacion. No son numeros a ojo:
-# salen de las claves de PoseJugador._pose_golpe, donde el brazo se echa atras hasta 0.45 y de ahi
+# salen de las claves de PoseJugador._TPosesBasicas._pose_golpe, donde el brazo se echa atras hasta 0.45 y de ahi
 # cae hasta 0.62 (a dos manos, 0.50 -> 0.68).
 #
 # El filo pasa por delante DURANTE la bajada, no al final: el 0.62 ya es el remate del arco, la

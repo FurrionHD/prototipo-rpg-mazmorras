@@ -69,9 +69,9 @@ func _construir() -> void:
 	acc.alignment = BoxContainer.ALIGNMENT_END
 	acc.add_theme_constant_override("separation", 10)
 	vb.add_child(acc)
-	var no: Button = MenuScaffold.pastilla(acc, "Rechazar", _contestar.bind(false), false)
+	var no: Button = MenuScaffold._TPastillasModal.pastilla(acc, "Rechazar", _contestar.bind(false), false)
 	no.focus_mode = Control.FOCUS_NONE
-	var si: Button = MenuScaffold.pastilla(acc, "Aceptar", _contestar.bind(true))
+	var si: Button = MenuScaffold._TPastillasModal.pastilla(acc, "Aceptar", _contestar.bind(true))
 	si.focus_mode = Control.FOCUS_NONE
 
 

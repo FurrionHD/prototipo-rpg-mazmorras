@@ -78,11 +78,11 @@ func build() -> void:
 # El lingote elegido. Con 'filtros' pinta ademas las dos filas (tier y veta).
 func _lingote(filtros: bool = false) -> MaterialData:
 	var lingotes: Array = Game.materiales_taller.lingotes_herramienta()
-	var tiers: Array = MenuScaffold.tiers_de(lingotes)
+	var tiers: Array = MenuScaffold._TCarruselItems.tiers_de(lingotes)
 	if tiers.is_empty():
 		return null
 	_tier_idx = clampi(_tier_idx, 0, tiers.size() - 1)
-	var vetas: Array = MenuScaffold.del_tier(lingotes, int(tiers[_tier_idx]))
+	var vetas: Array = MenuScaffold._TCarruselItems.del_tier(lingotes, int(tiers[_tier_idx]))
 	if vetas.is_empty():
 		return null
 	_veta_idx = clampi(_veta_idx, 0, vetas.size() - 1)
@@ -93,14 +93,14 @@ func _lingote(filtros: bool = false) -> MaterialData:
 			for tr in tiers:
 				nombres.append("Tier %d" % int(tr))
 				iconos.append("tier_%d" % int(tr))
-			MenuScaffold.subpestanas(t.barra_sub, nombres, iconos, _tier_idx, _on_tier)
+			MenuScaffold._TPiezasMenu.subpestanas(t.barra_sub, nombres, iconos, _tier_idx, _on_tier)
 		if vetas.size() > 1:
 			var nombres2: Array = []
 			var iconos2: Array = []
 			for i in vetas.size():
 				nombres2.append((vetas[i] as MaterialData).nombre)
 				iconos2.append("veta_%d" % (i + 1))
-			MenuScaffold.subpestanas(t.barra_sub2, nombres2, iconos2, _veta_idx, _on_veta)
+			MenuScaffold._TPiezasMenu.subpestanas(t.barra_sub2, nombres2, iconos2, _veta_idx, _on_veta)
 	return vetas[_veta_idx] as MaterialData
 
 
@@ -142,7 +142,7 @@ func _ficha(vb: VBoxContainer) -> void:
 	var banda: int = int(lingote.mejora_min)
 	var base_t: ToolData = Game.forja.herramienta_base(tipo)
 	MenuScaffold.titulo_item(vb, "%s  ·  T%d" % [base_t.tipo_texto(), tier], IconoItem.color_tier(tier))
-	MenuScaffold.banner_item(vb, _vitrina_de(tipo, tier, banda), "", _para_que(tipo))
+	MenuScaffold._TPastillasModal.banner_item(vb, _vitrina_de(tipo, tier, banda), "", _para_que(tipo))
 
 	var tab: MaterialData = Game.forja.complemento_de_herramienta(tipo, lingote)
 	if tab == null:
@@ -182,7 +182,7 @@ func _ficha(vb: VBoxContainer) -> void:
 	if tipo == ToolData.Tipo.LAMPARA:
 		t.row(vb, "Llevas ahora", "alcance %s casillas" % StatusEffects.num(snappedf(Game.utiles.radio_lampara(), 0.1)))
 	else:
-		t.row(vb, "Llevas ahora", MenuScaffold.texto_efecto_herramienta(base_t,
+		t.row(vb, "Llevas ahora", MenuScaffold._TFilasArmas.texto_efecto_herramienta(base_t,
 			Game.utiles.tool_mods(Game.utiles.herramienta_de_tipo(tipo))))
 	_pie(tipo, lingote, piezas)
 
@@ -199,7 +199,7 @@ func _rareza(vb: VBoxContainer, tipo: int, lingote: MaterialData, tab: MaterialD
 				Game.forja.recortar_seleccion(_sel_tab, int(cst["tablon"]) * piezas)],
 				[int(cst["metal"]), int(cst["tablon"])], piezas):
 			materiales.append(Game.forja.score_uds(lote))
-		var tramos: Array = MenuScaffold.tramos_por_calidad(materiales, MAX_COLUMNAS_RAREZA)
+		var tramos: Array = MenuScaffold._TRejillas.tramos_por_calidad(materiales, MAX_COLUMNAS_RAREZA)
 		if tramos.size() > 1:
 			MenuScaffold.titulo(vb, "PROBABILIDAD DE CADA RAREZA  ·  %d herramientas" % piezas, 13)
 			HerreriaForjar.rejilla_rareza(t, vb, materiales, tramos,
@@ -223,7 +223,7 @@ func _efecto(tipo: int, tier: int, banda: int, rareza: int, base_t: ToolData) ->
 		var piso: int = maxi(1, Game.current_floor)
 		return "alcance %s casillas (piso %d)" % [
 			StatusEffects.num(snappedf(Lampara.radio(Lampara.potencia(tier, rareza, banda, 0), piso), 0.1)), piso]
-	return MenuScaffold.texto_efecto_herramienta(base_t, Upgrades.tool_mods(tipo, tier, rareza, banda))
+	return MenuScaffold._TFilasArmas.texto_efecto_herramienta(base_t, Upgrades.tool_mods(tipo, tier, rareza, banda))
 
 
 # ============================================================
@@ -244,7 +244,7 @@ func _pie(tipo: int, lingote: MaterialData, piezas: int) -> void:
 		txt = "Forjar"
 	elif piezas > 1:
 		txt = "Forjar (%d herramientas)" % piezas
-	MenuScaffold.pastilla(vb, txt, func() -> void: _forjar(tipo, lingote), true, piezas >= 1)
+	MenuScaffold._TPastillasModal.pastilla(vb, txt, func() -> void: _forjar(tipo, lingote), true, piezas >= 1)
 
 
 func _on_auto(tipo: int, lingote: MaterialData, mejor_primero: bool) -> void:

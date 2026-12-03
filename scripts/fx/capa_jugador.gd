@@ -18,7 +18,7 @@
 #  EL CONTRATO DE UN PINTOR (lo unico que escribe quien añade una capa):
 #      func(esq: Dictionary, piezas: Array) -> void
 #  Recibe el esqueleto de ESTE fotograma (ver PoseJugador.esqueleto) y va metiendo piezas con
-#  PoseJugador.poner / PoseJugador.cadena. No decide colores (eso es la paleta), ni direcciones, ni
+#  PoseJugador._TProyeccion.poner / PoseJugador._TProyeccion.cadena. No decide colores (eso es la paleta), ni direcciones, ni
 #  fotogramas: solo donde caen sus elipses cuando el cuerpo esta ASI.
 #
 #  CAPAS, Y NO COMBINACIONES: ver la cabecera de pose_jugador.gd. Aqui lo que importa es la
@@ -227,10 +227,10 @@ static func grises(borde := 0.20, sombra := 0.42, base := 0.62, luz := 0.80, bri
 # al personaje por el suelo pero no sube con el cuando bota, y esa separacion es lo que se lee como
 # un salto. Sin ella el personaje flota, y canta al lado de un bicho que no flota.
 #
-# No lleva escorzo a mano: con altura cero, la proyeccion de PoseJugador.poner ya la deja aplastada
+# No lleva escorzo a mano: con altura cero, la proyeccion de PoseJugador._TProyeccion.poner ya la deja aplastada
 # en cos(45), que es exactamente lo que le toca a una mancha tumbada en el suelo.
 static func sombra_suelo(piezas: Array, esq: Dictionary, rx: float = 8.5, ry: float = 5.2) -> void:
-	PoseJugador.poner(piezas, esq, Vector3.ZERO, Vector3(rx, ry, 0.0), T_SOMBRA_SUELO,
+	PoseJugador._TProyeccion.poner(piezas, esq, Vector3.ZERO, Vector3(rx, ry, 0.0), T_SOMBRA_SUELO,
 		{"en_suelo": true, "gira": false})
 
 
@@ -273,11 +273,11 @@ static func sombra_suelo(piezas: Array, esq: Dictionary, rx: float = 8.5, ry: fl
 static func hueco_brazo(piezas: Array, esq: Dictionary, izq: bool, tonos: Array,
 		holgura: float = 1.06, desde: float = 0.0) -> void:
 	var p: Dictionary = esq["puntos"]
-	var id_mano: StringName = PoseJugador.P_MANO_IZQ if izq else PoseJugador.P_MANO_DER
-	if PoseJugador.profundidad(esq, id_mano) <= PoseJugador.profundidad(esq, PoseJugador.P_TORSO):
+	var id_mano: StringName = PoseJugador._TMontajeEsqueleto.P_MANO_IZQ if izq else PoseJugador._TProyeccion.P_MANO_DER
+	if PoseJugador._TProyeccion.profundidad(esq, id_mano) <= PoseJugador._TProyeccion.profundidad(esq, PoseJugador._TMontajeEsqueleto.P_TORSO):
 		return
-	var hombro: Vector3 = p[PoseJugador.P_HOMBRO_IZQ if izq else PoseJugador.P_HOMBRO_DER]
-	var codo: Vector3 = p[PoseJugador.P_CODO_IZQ if izq else PoseJugador.P_CODO_DER]
+	var hombro: Vector3 = p[PoseJugador._TProyeccion.P_HOMBRO_IZQ if izq else PoseJugador._TProyeccion.P_HOMBRO_DER]
+	var codo: Vector3 = p[PoseJugador._TMontajeEsqueleto.P_CODO_IZQ if izq else PoseJugador._TMontajeEsqueleto.P_CODO_DER]
 	var mano: Vector3 = p[id_mano]
 	var o := {"solo_sobre": tonos}
 	# El mismo arranque que el brazo del cuerpo (metido dentro del pecho), o el recorte deja un medio
@@ -289,12 +289,12 @@ static func hueco_brazo(piezas: Array, esq: Dictionary, izq: bool, tonos: Array,
 	if desde > 0.0:
 		arranque = arranque.lerp(codo, desde)
 		r0 = lerpf(CuerpoSprites.R_BRAZO, CuerpoSprites.R_ANTEBRAZO, desde)
-	PoseJugador.cadena(piezas, esq, arranque, codo,
+	PoseJugador._TProyeccion.cadena(piezas, esq, arranque, codo,
 		r0 * holgura, CuerpoSprites.R_ANTEBRAZO * holgura, T_VACIO, o)
-	PoseJugador.cadena(piezas, esq, codo, mano,
+	PoseJugador._TProyeccion.cadena(piezas, esq, codo, mano,
 		CuerpoSprites.R_ANTEBRAZO * holgura, CuerpoSprites.R_ANTEBRAZO * 0.92 * holgura, T_VACIO, o)
 	var m: float = CuerpoSprites.R_MANO * holgura
-	PoseJugador.poner(piezas, esq, mano, Vector3(m, m, m), T_VACIO, o)
+	PoseJugador._TProyeccion.poner(piezas, esq, mano, Vector3(m, m, m), T_VACIO, o)
 
 
 # EL HUECO DE LA CABEZA: lo mismo que el del brazo y por el mismo motivo, pero arriba.
@@ -315,5 +315,5 @@ static func hueco_cabeza(piezas: Array, esq: Dictionary, tonos: Array,
 		holgura: float = 1.0) -> void:
 	var r: Vector3 = Vector3(CuerpoSprites.R_CABEZA, CuerpoSprites.R_CABEZA * 0.90,
 		CuerpoSprites.R_CABEZA * 0.96) * holgura
-	PoseJugador.poner(piezas, esq, esq["puntos"][PoseJugador.P_CABEZA], r,
+	PoseJugador._TProyeccion.poner(piezas, esq, esq["puntos"][PoseJugador._TMontajeEsqueleto.P_CABEZA], r,
 		T_VACIO, {"solo_sobre": tonos})

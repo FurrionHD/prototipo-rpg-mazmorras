@@ -41,7 +41,7 @@ func _ready() -> void:
 	add_child(col)
 
 	MenuScaffold.titulo(col, "LA ESCALERA DEL TIER  ·  T1 a T%d" % TIERS, 18)
-	MenuScaffold.nota(col, "El número lo dice sin dudas; el color agrupa de un vistazo (el tono da "
+	MenuScaffold._TPiezasMenu.nota(col, "El número lo dice sin dudas; el color agrupa de un vistazo (el tono da "
 		+ "la vuelta cada %d y cada vuelta aclara)." % IconoItem.TIER_POR_VUELTA)
 
 	# Cuatro filas de seis: cada fila es UNA vuelta entera, asi que las vueltas se comparan de un
@@ -57,7 +57,7 @@ func _ready() -> void:
 			fila.add_child(_celda(tier, 0))
 
 	MenuScaffold.titulo(col, "LA MISMA MUESCA SOBRE LOS OCHO FONDOS DE RAREZA", 15)
-	MenuScaffold.nota(col, "La muesca es pequeña y va ENCIMA del fondo de rareza: si un tono se "
+	MenuScaffold._TPiezasMenu.nota(col, "La muesca es pequeña y va ENCIMA del fondo de rareza: si un tono se "
 		+ "pierde, se pierde aquí.")
 	for tier in [1, 3, 9]:
 		var fila2 := HBoxContainer.new()

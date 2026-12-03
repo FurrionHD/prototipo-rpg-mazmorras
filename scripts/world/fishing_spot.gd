@@ -209,7 +209,7 @@ const EMBESTIDA := 16.0
 const TOQUE_DUR := 0.35
 const TOQUE_AMP := 2.0
 # TIRON: la ventana base para clavarlo, y lo que la ALARGA cada punto de la caña (tool_mods).
-# El mismo numero vive en MenuScaffold.VENTANA_TIRON_POR_PUNTO, que es quien lo enseña en la ficha.
+# El mismo numero vive en MenuScaffold._TFilasArmas.VENTANA_TIRON_POR_PUNTO, que es quien lo enseña en la ficha.
 const VENTANA_BASE := 1.1
 const VENTANA_POR_PUNTO := 0.15
 const TIRON_AMP := 7.0

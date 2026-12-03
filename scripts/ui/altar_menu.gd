@@ -106,7 +106,7 @@ func _construir() -> void:
 	lateral.add_child(titulo)
 	lateral.move_child(titulo, 0)
 
-	_fila_retratos = MenuScaffold.fila_retratos(m["header"])
+	_fila_retratos = MenuScaffold._TRetratosMenu.fila_retratos(m["header"])
 	_scroll_retratos = _fila_retratos.get_parent() as ScrollContainer
 	_crear_aviso()
 
@@ -259,7 +259,7 @@ func _rebuild_real() -> void:
 	for i in todos.size():
 		if Game.excelia.tiene_pendiente(todos[i]):
 			marcas.append(i)
-	MenuScaffold.retratos(_fila_retratos, todos, _pj_sel, Game.party.size(), _pick_persona, marcas)
+	MenuScaffold._TRetratosMenu.retratos(_fila_retratos, todos, _pj_sel, Game.party.size(), _pick_persona, marcas)
 
 	_pintar_lateral(pj)
 	_muneco_grande(pj)
@@ -273,7 +273,7 @@ func _rebuild_real() -> void:
 
 func _pintar_lateral(pj: PersonajeData) -> void:
 	if _aviso != "":
-		MenuScaffold.nota(_side, _aviso)
+		MenuScaffold._TPiezasMenu.nota(_side, _aviso)
 	_side.add_child(HSeparator.new())
 
 	var es_lider: bool = pj == Game.lider()
@@ -282,12 +282,12 @@ func _pintar_lateral(pj: PersonajeData) -> void:
 		# descansan ni suben de nivel: para eso hay que bajarlos a la mazmorra.
 		var fuera: bool = Game.encargos_grupo.esta_de_encargo(pj)
 		MenuScaffold.titulo(_side, "De encargo" if fuera else "En el hogar", 13, GRIS)
-		MenuScaffold.nota(_side, "Consolida aquí lo que ha aprendido. Para descansar o subir de "
+		MenuScaffold._TPiezasMenu.nota(_side, "Consolida aquí lo que ha aprendido. Para descansar o subir de "
 			+ "nivel tiene que bajar contigo.")
 		return
 	if not es_lider:
 		MenuScaffold.titulo(_side, "Subir de nivel", 13, GRIS)
-		MenuScaffold.nota(_side, "Sube el que va en cabeza. Ponlo delante con la tecla %d."
+		MenuScaffold._TPiezasMenu.nota(_side, "Sube el que va en cabeza. Ponlo delante con la tecla %d."
 			% (_pj_sel + 1))
 		return
 
@@ -394,7 +394,7 @@ func _pintar_ficha(pj: PersonajeData) -> void:
 			if int(delta[s][1]) != int(delta[s][0]):
 				algo = true
 		if not algo:
-			MenuScaffold.nota(_content, "Sin cambios desde la última vez.")
+			MenuScaffold._TPiezasMenu.nota(_content, "Sin cambios desde la última vez.")
 
 	var hueco := Control.new()
 	hueco.custom_minimum_size = Vector2(0, 14)
@@ -405,12 +405,12 @@ func _pintar_ficha(pj: PersonajeData) -> void:
 	var acc := VBoxContainer.new()
 	acc.add_theme_constant_override("separation", 8)
 	_content.add_child(acc)
-	var b_act: Button = MenuScaffold.pastilla(acc, "Actualizar estado", _actualizar.bind(pj))
-	b_act.custom_minimum_size = Vector2(0, MenuScaffold.ALTO_BOTON)
+	var b_act: Button = MenuScaffold._TPastillasModal.pastilla(acc, "Actualizar estado", _actualizar.bind(pj))
+	b_act.custom_minimum_size = Vector2(0, MenuScaffold._TRejillas.ALTO_BOTON)
 	if pj == Game.lider() and Game.excelia.puede_subir_nivel():
-		var b_lvl: Button = MenuScaffold.pastilla(acc, "★ Subir de nivel  (%d → %d)" % [
+		var b_lvl: Button = MenuScaffold._TPastillasModal.pastilla(acc, "★ Subir de nivel  (%d → %d)" % [
 			pj.level, pj.level + 1], _subir, false)
-		b_lvl.custom_minimum_size = Vector2(0, MenuScaffold.ALTO_BOTON)
+		b_lvl.custom_minimum_size = Vector2(0, MenuScaffold._TRejillas.ALTO_BOTON)
 
 
 # Una basica: nombre a la izquierda, numero y letra a la derecha, y la barra fina debajo.
@@ -501,7 +501,7 @@ func _pintar_perks(pj: PersonajeData) -> void:
 	MenuScaffold.titulo(_content, "Habilidades de desarrollo", 13, GRIS)
 	_content.add_child(HSeparator.new())
 	if not hay_des:
-		MenuScaffold.nota(_content, "Ninguna todavía. Se elige una al subir de nivel.")
+		MenuScaffold._TPiezasMenu.nota(_content, "Ninguna todavía. Se elige una al subir de nivel.")
 	for d in Game.excelia.DESARROLLOS:
 		var id: String = str(d["id"])
 		var r: int = Game.desarrollos.desarrollo_rango(id, pj)
@@ -517,7 +517,7 @@ func _pintar_perks(pj: PersonajeData) -> void:
 	MenuScaffold.titulo(_content, "Pasivas", 13, GRIS)
 	_content.add_child(HSeparator.new())
 	if not hay_pas:
-		MenuScaffold.nota(_content, "Ninguna. Aparecen solas, muy de vez en cuando, al actualizar el estado.")
+		MenuScaffold._TPiezasMenu.nota(_content, "Ninguna. Aparecen solas, muy de vez en cuando, al actualizar el estado.")
 	# Las NUEVAS primero: son lo que se viene a ver.
 	var orden: Array = []
 	for p in Game.excelia.PASIVAS_RNG:
@@ -532,7 +532,7 @@ func _pintar_perks(pj: PersonajeData) -> void:
 		# Amarillo legendario y centelleando: es lo mas raro que te puede pasar en una partida (la
 		# tirada cayo en silencio y este es el unico sitio donde aparece por primera vez).
 		MenuScaffold.titulo_item(_content, str(p.get("nombre", "")), Upgrades.rareza_color(4), 1.0, 15)
-		MenuScaffold.nota(_content, Game.excelia.pasiva_desc(p))
+		MenuScaffold._TPiezasMenu.nota(_content, Game.excelia.pasiva_desc(p))
 		if nuevas.has(str(p["id"])):
 			_por_ver_si_nuevo(pj, "pas:" + str(p["id"]))
 

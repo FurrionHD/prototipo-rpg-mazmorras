@@ -53,23 +53,23 @@ static func pintar_mano(piezas: Array, esq: Dictionary, tipo: String) -> void:
 	var p: Dictionary = esq["puntos"]
 	var po: Dictionary = esq.get("pose", {})
 	if tipo == "arco":
-		var g: Vector3 = p[PoseJugador.P_EMPUNADURA_IZQ]
+		var g: Vector3 = p[PoseJugador._TProyeccion.P_EMPUNADURA_IZQ]
 		var f: Vector3 = _vec(po, "arco_f", Vector3(0.0, 1.0, 0.0))
 		var e: Vector3 = _vec(po, "arco_e", Vector3(0.0, 0.0, 1.0))
 		var tensa: float = clampf(float(po.get("tensa", 0.0)), 0.0, 1.0)
 		# La mano que tira se pinta con SU torsion y el arco con la de la otra mano: se pasa al giro del arco para
 		# que la cuerda acabe en la mano de verdad.
-		var tirador: Vector3 = p[PoseJugador.P_EMPUNADURA_DER]
-		var da: float = PoseJugador.ang_en(esq, tirador.z) - PoseJugador.ang_en(esq, g.z)
+		var tirador: Vector3 = p[PoseJugador._TProyeccion.P_EMPUNADURA_DER]
+		var da: float = PoseJugador._TProyeccion.ang_en(esq, tirador.z) - PoseJugador._TProyeccion.ang_en(esq, g.z)
 		var tv: Vector2 = Vector2(tirador.x, tirador.y).rotated(da)
 		tirador = Vector3(tv.x, tv.y, tirador.z)
 		_arco(piezas, esq, g, f, e, tensa, tirador, float(po.get("flecha", 0.0)) > 0.5, {"z_torsion": g.z})
 	else:
-		var g2: Vector3 = p[PoseJugador.P_EMPUNADURA_DER]
+		var g2: Vector3 = p[PoseJugador._TProyeccion.P_EMPUNADURA_DER]
 		var f2: Vector3 = _vec(po, "ball_f", Vector3(0.0, 1.0, 0.0))
 		# RECARGANDO la sujeta la IZQUIERDA (la derecha tira de la cuerda): el gatillo, un palmo detras de ella.
 		if float(po.get("ball_izq", 0.0)) > 0.5:
-			g2 = (p[PoseJugador.P_EMPUNADURA_IZQ] as Vector3) - f2 * 6.5
+			g2 = (p[PoseJugador._TProyeccion.P_EMPUNADURA_IZQ] as Vector3) - f2 * 6.5
 		_ballesta(piezas, esq, g2, f2, clampf(float(po.get("ball_cuerda", 1.0)), 0.0, 1.0),
 			float(po.get("virote", 1.0)) > 0.5, {"z_torsion": g2.z})
 
@@ -87,8 +87,8 @@ static func pintar_espalda(piezas: Array, esq: Dictionary, tipo: String, con_arm
 	var p: Dictionary = esq["puntos"]
 	# Los puntos de la espalda salen de P_ESPALDA, que ya hereda la inclinacion, el agachado y el cadaver:
 	# se reparte desde ahi para que el carcaj se tumbe con el cuerpo.
-	var ref: Vector3 = p[PoseJugador.P_ESPALDA]
-	var eje_ref: Vector3 = (p[PoseJugador.P_ESPALDA_PUNTA] - ref).normalized()   # del hombro der. a la cadera izq.
+	var ref: Vector3 = p[PoseJugador._TProyeccion.P_ESPALDA]
+	var eje_ref: Vector3 = (p[PoseJugador._TProyeccion.P_ESPALDA_PUNTA] - ref).normalized()   # del hombro der. a la cadera izq.
 	# El "atras" del cuerpo (sale de la espalda hacia fuera) y su "arriba", sacados de los mismos puntos.
 	var atras := Vector3(0.0, -1.0, 0.0)
 	var arriba: Vector3 = -eje_ref
@@ -98,17 +98,17 @@ static func pintar_espalda(piezas: Array, esq: Dictionary, tipo: String, con_arm
 		# izquierda.
 		var boca: Vector3 = ref + atras * 2.6 + Vector3(-1.5, 0.0, 1.5)
 		var culo: Vector3 = boca + eje_ref * 17.0
-		PoseJugador.cadena(piezas, esq, culo, boca, 2.3, 2.6, T.MANGO, {})
-		PoseJugador.cadena(piezas, esq, culo - Vector3(1.0, 0.0, 0.0), boca - Vector3(1.0, 0.0, 0.0), 1.2, 1.4,
+		PoseJugador._TProyeccion.cadena(piezas, esq, culo, boca, 2.3, 2.6, T.MANGO, {})
+		PoseJugador._TProyeccion.cadena(piezas, esq, culo - Vector3(1.0, 0.0, 0.0), boca - Vector3(1.0, 0.0, 0.0), 1.2, 1.4,
 			T.MANGO_S, {"solo_sobre": [T.MANGO]})
 		# El brocal: un aro de madera en la boca.
-		PoseJugador.cadena(piezas, esq, boca - eje_ref * 0.6, boca + eje_ref * 0.4, 2.9, 2.9, T.MADERA, {})
+		PoseJugador._TProyeccion.cadena(piezas, esq, boca - eje_ref * 0.6, boca + eje_ref * 0.4, 2.9, 2.9, T.MADERA, {})
 		# Las PLUMAS asomando, en abanico.
 		for k in 3:
 			var ab: Vector3 = Vector3(-1.6 + 1.6 * float(k), 0.0, 0.0)
 			var pie: Vector3 = boca - eje_ref * 0.5 + ab * 0.6
 			var punta: Vector3 = pie - eje_ref * 4.6 + ab * 0.5
-			PoseJugador.cadena(piezas, esq, pie, punta, 0.9, 1.1, T.PLUMA if k != 1 else T.PLUMA_S, {})
+			PoseJugador._TProyeccion.cadena(piezas, esq, pie, punta, 0.9, 1.1, T.PLUMA if k != 1 else T.PLUMA_S, {})
 		if con_arma:
 			# EL ARCO cruzado al reves que el carcaj: la pala de arriba al hombro izquierdo, y PLANO CONTRA LA ESPALDA
 			# (la curva de lado, no hacia fuera): de canto, visto por detras, solo se veia la cuerda.
@@ -145,22 +145,22 @@ static func _arco(piezas: Array, esq: Dictionary, g: Vector3, f: Vector3, e: Vec
 			var pt: Vector3 = g + e * (lado * s * ARCO_MEDIO) - f * (curva * s * s) + f * rec
 			var r0: float = lerpf(ARCO_R, ARCO_R * 0.6, float(k - 1) / float(n))
 			var r1: float = lerpf(ARCO_R, ARCO_R * 0.6, s)
-			PoseJugador.cadena(piezas, esq, prev, pt, r0, r1, T.METAL, op)
+			PoseJugador._TProyeccion.cadena(piezas, esq, prev, pt, r0, r1, T.METAL, op)
 			# La luz por la panza (el lado que mira al blanco).
-			PoseJugador.cadena(piezas, esq, prev + f * (r0 * 0.4), pt + f * (r1 * 0.4), r0 * 0.45, r1 * 0.45,
+			PoseJugador._TProyeccion.cadena(piezas, esq, prev + f * (r0 * 0.4), pt + f * (r1 * 0.4), r0 * 0.45, r1 * 0.45,
 				T.METAL_L, op.merged({"solo_sobre": [T.METAL]}))
 			prev = pt
 		puntas.append(prev)
 	# La empuñadura, de cuero, tapando el centro.
-	PoseJugador.cadena(piezas, esq, g - e * 2.2, g + e * 2.2, ARCO_R * 1.3, ARCO_R * 1.3, T.MANGO, op)
+	PoseJugador._TProyeccion.cadena(piezas, esq, g - e * 2.2, g + e * 2.2, ARCO_R * 1.3, ARCO_R * 1.3, T.MANGO, op)
 	# LA CUERDA: recta de punta a punta, o en V hasta la mano que tira.
 	var nock: Vector3 = g - f * (curva * 0.35 + 2.4)
 	if tensa > 0.01:
 		nock = nock.lerp(tirador, clampf(tensa * 1.6, 0.0, 1.0))
-		PoseJugador.cadena(piezas, esq, puntas[0], nock, CUERDA_R, CUERDA_R, T.CUERDA, op)
-		PoseJugador.cadena(piezas, esq, nock, puntas[1], CUERDA_R, CUERDA_R, T.CUERDA, op)
+		PoseJugador._TProyeccion.cadena(piezas, esq, puntas[0], nock, CUERDA_R, CUERDA_R, T.CUERDA, op)
+		PoseJugador._TProyeccion.cadena(piezas, esq, nock, puntas[1], CUERDA_R, CUERDA_R, T.CUERDA, op)
 	else:
-		PoseJugador.cadena(piezas, esq, puntas[0], puntas[1], CUERDA_R, CUERDA_R, T.CUERDA, op)
+		PoseJugador._TProyeccion.cadena(piezas, esq, puntas[0], puntas[1], CUERDA_R, CUERDA_R, T.CUERDA, op)
 	if flecha:
 		_flecha(piezas, esq, nock, (g - nock).normalized() if (g - nock).length() > 0.5 else f, FLECHA_LARGO, op)
 
@@ -170,9 +170,9 @@ static func _arco(piezas: Array, esq: Dictionary, g: Vector3, f: Vector3, e: Vec
 static func _flecha(piezas: Array, esq: Dictionary, cola: Vector3, dir: Vector3, largo: float,
 		op: Dictionary) -> void:
 	var fin: Vector3 = cola + dir * largo
-	PoseJugador.cadena(piezas, esq, cola, fin, 0.5, 0.5, T.MADERA, op)
-	PoseJugador.cadena(piezas, esq, fin, fin + dir * 2.2, 0.95, 0.25, T.METAL_L, op)
-	PoseJugador.cadena(piezas, esq, cola + dir * 0.6, cola + dir * (largo * 0.2), 1.05, 0.7, T.PLUMA, op)
+	PoseJugador._TProyeccion.cadena(piezas, esq, cola, fin, 0.5, 0.5, T.MADERA, op)
+	PoseJugador._TProyeccion.cadena(piezas, esq, fin, fin + dir * 2.2, 0.95, 0.25, T.METAL_L, op)
+	PoseJugador._TProyeccion.cadena(piezas, esq, cola + dir * 0.6, cola + dir * (largo * 0.2), 1.05, 0.7, T.PLUMA, op)
 
 
 # 'g' la mano del gatillo, 'f' hacia donde apunta. 'arriba_ref' fija hacia donde cae el canto del arco (en la
@@ -192,11 +192,11 @@ static func _ballesta(piezas: Array, esq: Dictionary, g: Vector3, f: Vector3, cu
 	var arriba: Vector3 = lado.cross(f).normalized()
 	# LA CULATA: mas gruesa detras (donde se apoya en el hombro) y con la cola caida, que es lo que la distingue
 	# de un palo.
-	PoseJugador.cadena(piezas, esq, culo - arriba * 1.5, g, 2.5, 1.9, T.MADERA, op)
-	PoseJugador.cadena(piezas, esq, g, punta, 1.9, 1.6, T.MADERA, op)
-	PoseJugador.cadena(piezas, esq, culo - arriba * 1.3 - lado * 0.6, punta - lado * 0.5, 0.8, 0.6, T.MADERA_S,
+	PoseJugador._TProyeccion.cadena(piezas, esq, culo - arriba * 1.5, g, 2.5, 1.9, T.MADERA, op)
+	PoseJugador._TProyeccion.cadena(piezas, esq, g, punta, 1.9, 1.6, T.MADERA, op)
+	PoseJugador._TProyeccion.cadena(piezas, esq, culo - arriba * 1.3 - lado * 0.6, punta - lado * 0.5, 0.8, 0.6, T.MADERA_S,
 		op.merged({"solo_sobre": [T.MADERA]}))
-	PoseJugador.cadena(piezas, esq, g + arriba * 0.9, punta + arriba * 0.8, 0.5, 0.45, T.MADERA_L,
+	PoseJugador._TProyeccion.cadena(piezas, esq, g + arriba * 0.9, punta + arriba * 0.8, 0.5, 0.45, T.MADERA_L,
 		op.merged({"solo_sobre": [T.MADERA]}))
 	# EL ARCO, de metal, cruzado en la punta y doblado hacia delante.
 	var tips: Array = []
@@ -205,20 +205,20 @@ static func _ballesta(piezas: Array, esq: Dictionary, g: Vector3, f: Vector3, cu
 		for k in range(1, 5):
 			var u: float = float(k) / 4.0
 			var pt: Vector3 = punta + lado * (s * u * PALAS_BALL) - f * (2.2 * u * u)
-			PoseJugador.cadena(piezas, esq, prev, pt, lerpf(1.8, 1.0, float(k - 1) / 4.0), lerpf(1.8, 1.0, u),
+			PoseJugador._TProyeccion.cadena(piezas, esq, prev, pt, lerpf(1.8, 1.0, float(k - 1) / 4.0), lerpf(1.8, 1.0, u),
 				T.METAL, op)
-			PoseJugador.cadena(piezas, esq, prev + f * 0.35, pt + f * 0.5, 0.7, 0.45, T.METAL_L,
+			PoseJugador._TProyeccion.cadena(piezas, esq, prev + f * 0.35, pt + f * 0.5, 0.7, 0.45, T.METAL_L,
 				op.merged({"solo_sobre": [T.METAL]}))
 			prev = pt
 		tips.append(prev)
 	# El estribo: un aro de metal delante del arco, donde se mete el pie para recargar.
-	PoseJugador.cadena(piezas, esq, punta + f * 0.5, punta + f * 2.6, 0.9, 0.9, T.METAL_S, op)
+	PoseJugador._TProyeccion.cadena(piezas, esq, punta + f * 0.5, punta + f * 2.6, 0.9, 0.9, T.METAL_S, op)
 	# LA CUERDA: armada, enganchada en la nuez; suelta, casi contra el arco.
 	var nuez: Vector3 = g + f * NUEZ + arriba * 0.6
 	var suelta: Vector3 = punta - f * 2.4 + arriba * 0.6
 	var c: Vector3 = suelta.lerp(nuez, cuerda)
-	PoseJugador.cadena(piezas, esq, tips[0], c, CUERDA_R, CUERDA_R, T.CUERDA, op)
-	PoseJugador.cadena(piezas, esq, c, tips[1], CUERDA_R, CUERDA_R, T.CUERDA, op)
+	PoseJugador._TProyeccion.cadena(piezas, esq, tips[0], c, CUERDA_R, CUERDA_R, T.CUERDA, op)
+	PoseJugador._TProyeccion.cadena(piezas, esq, c, tips[1], CUERDA_R, CUERDA_R, T.CUERDA, op)
 	if virote:
 		_flecha(piezas, esq, c + arriba * 0.5, f, VIROTE_LARGO, op)
 
@@ -247,8 +247,8 @@ static func centro(esq: Dictionary, tipo: String) -> Vector3:
 	var p: Dictionary = esq["puntos"]
 	var po: Dictionary = esq.get("pose", {})
 	if tipo == "arco":
-		return p[PoseJugador.P_EMPUNADURA_IZQ]
+		return p[PoseJugador._TProyeccion.P_EMPUNADURA_IZQ]
 	var f: Vector3 = _vec(po, "ball_f", Vector3(0.0, 1.0, 0.0))
 	if float(po.get("ball_izq", 0.0)) > 0.5:
-		return (p[PoseJugador.P_EMPUNADURA_IZQ] as Vector3) - f * 3.0
-	return (p[PoseJugador.P_EMPUNADURA_DER] as Vector3) + f * 3.5
+		return (p[PoseJugador._TProyeccion.P_EMPUNADURA_IZQ] as Vector3) - f * 3.0
+	return (p[PoseJugador._TProyeccion.P_EMPUNADURA_DER] as Vector3) + f * 3.5

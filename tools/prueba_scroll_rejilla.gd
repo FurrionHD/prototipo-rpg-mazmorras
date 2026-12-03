@@ -26,14 +26,14 @@ func _ready() -> void:
 	await _frames(3)
 	menu._set_open(true)
 	await _frames(30)
-	var scroll: ScrollContainer = MenuScaffold._scroll_de(menu._lista)
+	var scroll: ScrollContainer = MenuScaffold._TRejillas._scroll_de(menu._lista)
 	var grid: GridContainer = null
 	for h in menu._lista.get_children():
 		if h is GridContainer:
 			grid = h
 	var total: int = menu._stacks.size()
 	# REJILLA PEREZOSA (optimizacion 1D, 16/10/2026): sin bajar, solo las de arriba y un espaciador debajo.
-	var hueco: Control = grid.get_meta(MenuScaffold.META_HUECO_REJILLA, null) if grid else null
+	var hueco: Control = grid.get_meta(MenuScaffold._TRejillas.META_HUECO_REJILLA, null) if grid else null
 	_ok(grid != null and grid.get_child_count() > 60 and grid.get_child_count() < total,
 		"sin bajar se crean pocas (%d de %d)" % [grid.get_child_count() if grid else 0, total])
 	_ok(hueco != null and hueco.custom_minimum_size.y > 1000, "hay espaciador con el alto de lo que falta (%d px)" % (hueco.custom_minimum_size.y if hueco else 0))

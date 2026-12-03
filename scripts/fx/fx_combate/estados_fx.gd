@@ -316,7 +316,7 @@ func _crear_emisor(capa: Control, tipo: String, color: Color, stacks: int = 1) -
 	# del mundo, donde si tienen que verse a tope.
 	p.modulate.a = OPACIDAD
 	# El tamaño real no se sabe hasta que el contenedor coloca la tarjeta, asi que la zona de
-	# emision sigue al layout en vez de clavarse a un numero. Mismo patron que MenuScaffold.brillo_en.
+	# emision sigue al layout en vez de clavarse a un numero. Mismo patron que MenuScaffold._TRunasSets.brillo_en.
 	var ajustar := func() -> void:
 		if not is_instance_valid(p) or not is_instance_valid(capa):
 			return

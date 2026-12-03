@@ -138,7 +138,7 @@ func _ficha(vb: VBoxContainer) -> void:
 	MenuScaffold.titulo_item(vb, Game.escaparate.item_display_name(item), Game.escaparate.color_rareza_de(item),
 		Game.escaparate.intensidad_rareza_de(item))
 	var duenno: PersonajeData = Game.mejora.quien_lleva(item)
-	MenuScaffold.banner_item(vb, item, "", "La lleva %s" % duenno.nombre if duenno != null else "En el baúl")
+	MenuScaffold._TPastillasModal.banner_item(vb, item, "", "La lleva %s" % duenno.nombre if duenno != null else "En el baúl")
 	var s: RunaSetData = Runas.set_de(item)
 	if s == null:
 		_ficha_sin_set(vb, item)
@@ -160,7 +160,7 @@ func _ficha_sin_set(vb: VBoxContainer, item: Resource) -> void:
 	var opciones: Array = []
 	for s in posibles:
 		opciones.append({"nombre": (s as RunaSetData).nombre})
-	MenuScaffold.chips(vb, "ELIGE UN SET", opciones, [_set_idx], _on_set, 3)
+	MenuScaffold._TPastillasModal.chips(vb, "ELIGE UN SET", opciones, [_set_idx], _on_set, 3)
 	var sd: RunaSetData = posibles[_set_idx]
 	vb.add_child(HSeparator.new())
 	MenuScaffold.titulo(vb, sd.nombre.to_upper(), 13)
@@ -180,7 +180,7 @@ func _ficha_sin_set(vb: VBoxContainer, item: Resource) -> void:
 	var puede: bool = Runas.puede_activar(item, sd)
 	var pie: VBoxContainer = acciones()
 	pie.add_child(HSeparator.new())
-	MenuScaffold.pastilla(pie, "Activar %s" % sd.nombre if puede else "Te falta material",
+	MenuScaffold._TPastillasModal.pastilla(pie, "Activar %s" % sd.nombre if puede else "Te falta material",
 		func() -> void: _hacer(func() -> String: return Runas.activar(item, sd), "Set %s activado." % sd.nombre),
 		true, puede)
 
@@ -202,7 +202,7 @@ func _ficha_con_set(vb: VBoxContainer, item: Resource, s: RunaSetData) -> void:
 		var opciones: Array = []
 		for sub in subs:
 			opciones.append({"nombre": "%s\n%s" % [Runas.sub_txt(sub), Runas.rango_txt(str(sub["s"]), item)]})
-		MenuScaffold.chips(vb, "ELIGE UNO PARA CAMBIARLO O VOLVER A TIRARLO  ·  debajo, el valor mínimo y máximo que puede salir",
+		MenuScaffold._TPastillasModal.chips(vb, "ELIGE UNO PARA CAMBIARLO O VOLVER A TIRARLO  ·  debajo, el valor mínimo y máximo que puede salir",
 			opciones, [_sub_idx], _on_sub, 2)
 		# Las dos columnas al mismo ancho (chips las deja a lo que mida su texto).
 		var rejilla: Node = vb.get_child(vb.get_child_count() - 1)
@@ -218,15 +218,15 @@ func _ficha_con_set(vb: VBoxContainer, item: Resource, s: RunaSetData) -> void:
 	var pie: VBoxContainer = acciones()
 	pie.add_child(HSeparator.new())
 	var lleno: bool = subs.size() >= Runas.MAX_SUBS
-	MenuScaffold.pastilla(pie, "Añadir atributo secundario" if not lleno else "Ya tiene %d atributos secundarios" % Runas.MAX_SUBS,
+	MenuScaffold._TPastillasModal.pastilla(pie, "Añadir atributo secundario" if not lleno else "Ya tiene %d atributos secundarios" % Runas.MAX_SUBS,
 		func() -> void: _hacer(func() -> String: return Runas.subir(item), "Nuevo atributo secundario."), true, hay and not lleno)
 	if not subs.is_empty():
 		var i: int = _sub_idx
-		MenuScaffold.pastilla(pie, "Cambiar el elegido por otro",
+		MenuScaffold._TPastillasModal.pastilla(pie, "Cambiar el elegido por otro",
 			func() -> void: _hacer(func() -> String: return Runas.cambiar(item, i), "Atributo secundario cambiado."), false, hay)
-		MenuScaffold.pastilla(pie, "Volver a tirar su valor",
+		MenuScaffold._TPastillasModal.pastilla(pie, "Volver a tirar su valor",
 			func() -> void: _hacer(func() -> String: return Runas.retirar(item, i), "Valor vuelto a tirar."), false, hay)
-	MenuScaffold.pastilla(pie, "Desencantar (las runas no vuelven)",
+	MenuScaffold._TPastillasModal.pastilla(pie, "Desencantar (las runas no vuelven)",
 		func() -> void: _hacer(func() -> String: return Runas.desencantar(item), "La pieza queda limpia."), false, true)
 
 
@@ -337,29 +337,29 @@ func _hay_filtro() -> bool:
 
 func _pintar_barra_pie() -> void:
 	MenuScaffold.vaciar(_barra_pie)
-	var embudo: Button = MenuScaffold.pastilla(_barra_pie, "Filtros", _abrir_filtros, false)
+	var embudo: Button = MenuScaffold._TPastillasModal.pastilla(_barra_pie, "Filtros", _abrir_filtros, false)
 	if _hay_filtro():
-		MenuScaffold.estilo_chip(embudo, true)
-		embudo.custom_minimum_size = Vector2(0, MenuScaffold.ALTO_PASTILLA)
+		MenuScaffold._TPastillasModal.estilo_chip(embudo, true)
+		embudo.custom_minimum_size = Vector2(0, MenuScaffold._TPastillasModal.ALTO_PASTILLA)
 	var o: Dictionary = _orden[_tab]
 	var nom: String = "Predeterminado"
 	for c in ORDENES:
 		if String(c["campo"]) == String(o["campo"]):
 			nom = String(c["nombre"])
 	var flecha: String = "" if String(o["campo"]) == "" else ("  ↓" if bool(o["desc"]) else "  ↑")
-	MenuScaffold.pastilla(_barra_pie, "Orden: %s%s" % [nom, flecha], _abrir_orden, false)
+	MenuScaffold._TPastillasModal.pastilla(_barra_pie, "Orden: %s%s" % [nom, flecha], _abrir_orden, false)
 
 
 func _abrir_orden() -> void:
 	_cerrar_modal()
-	var m: Dictionary = MenuScaffold.modal(_root, "Orden", MenuScaffold.ANCHO_MODAL, _cerrar_modal)
+	var m: Dictionary = MenuScaffold._TPastillasModal.modal(_root, "Orden", MenuScaffold._TPastillasModal.ANCHO_MODAL, _cerrar_modal)
 	_modal_capa = m["capa"]
 	var o: Dictionary = _orden[_tab]
 	var marcadas: Array = []
 	for i in ORDENES.size():
 		if String(ORDENES[i]["campo"]) == String(o["campo"]):
 			marcadas.append(i)
-	MenuScaffold.chips(m["cuerpo"], "", ORDENES, marcadas, func(i: int):
+	MenuScaffold._TPastillasModal.chips(m["cuerpo"], "", ORDENES, marcadas, func(i: int):
 		var campo: String = String(ORDENES[i]["campo"])
 		if String(o["campo"]) == campo and campo != "":
 			o["desc"] = not bool(o["desc"])
@@ -369,22 +369,22 @@ func _abrir_orden() -> void:
 		_cerrar_modal()
 		sel = 0
 		rebuild(), 3)
-	MenuScaffold.nota(m["cuerpo"], "Vuelve a pulsar el mismo criterio para invertirlo.")
-	MenuScaffold.pastilla(m["acciones"], "Cerrar", _cerrar_modal, false)
+	MenuScaffold._TPiezasMenu.nota(m["cuerpo"], "Vuelve a pulsar el mismo criterio para invertirlo.")
+	MenuScaffold._TPastillasModal.pastilla(m["acciones"], "Cerrar", _cerrar_modal, false)
 
 
 func _abrir_filtros() -> void:
 	_cerrar_modal()
-	var m: Dictionary = MenuScaffold.modal(_root, "Filtros", MenuScaffold.ANCHO_MODAL, _cerrar_modal)
+	var m: Dictionary = MenuScaffold._TPastillasModal.modal(_root, "Filtros", MenuScaffold._TPastillasModal.ANCHO_MODAL, _cerrar_modal)
 	_modal_capa = m["capa"]
 	_modal_cuerpo = m["cuerpo"]
 	_refrescar_filtros()
-	MenuScaffold.pastilla(m["acciones"], "Quitar todo", func():
+	MenuScaffold._TPastillasModal.pastilla(m["acciones"], "Quitar todo", func():
 		_filtros[_tab] = {}
 		sel = 0
 		_refrescar_filtros()
 		rebuild(), false)
-	MenuScaffold.pastilla(m["acciones"], "Listo", _cerrar_modal)
+	MenuScaffold._TPastillasModal.pastilla(m["acciones"], "Listo", _cerrar_modal)
 
 
 func _refrescar_filtros() -> void:
@@ -407,7 +407,7 @@ func _refrescar_filtros() -> void:
 			opciones.append({"nombre": String(vals[i]["nombre"]), "cuantos": n})
 			if marcados.has(valor):
 				marcadas.append(i)
-		MenuScaffold.chips(_modal_cuerpo, String(g["titulo"]), opciones, marcadas, func(idx: int):
+		MenuScaffold._TPastillasModal.chips(_modal_cuerpo, String(g["titulo"]), opciones, marcadas, func(idx: int):
 			var lista: Array = f.get(grupo, [])
 			var v: int = int(vals[idx]["valor"])
 			if lista.has(v):
@@ -459,7 +459,7 @@ func _coste(fila: Container, mat: MaterialData, pide: int, tienes: int, uds: Str
 		return
 	var caja := HBoxContainer.new()
 	caja.add_theme_constant_override("separation", 6)
-	MenuScaffold.celda_suelta(caja, mat, LADO_CELDA_COSTE, "T%d" % int(mat.tier))
+	MenuScaffold._TPastillasModal.celda_suelta(caja, mat, LADO_CELDA_COSTE, "T%d" % int(mat.tier))
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 0)
 	col.custom_minimum_size = Vector2(160, 0)

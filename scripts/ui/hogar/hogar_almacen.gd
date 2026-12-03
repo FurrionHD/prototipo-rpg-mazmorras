@@ -83,7 +83,7 @@ func _init(pantalla) -> void:
 # ============================================================
 
 func _build_seccion() -> void:
-	MenuScaffold.subpestanas(hogar.barra_sub, _campos(CATEGORIAS, "nombre"),
+	MenuScaffold._TPiezasMenu.subpestanas(hogar.barra_sub, _campos(CATEGORIAS, "nombre"),
 		_campos(CATEGORIAS, "icono"), _cat, _on_cat)
 	hogar._titulo_seccion.text = str(CATEGORIAS[_cat]["nombre"])
 	if _cat == CAT_HUCHA:
@@ -155,7 +155,7 @@ func _pintar_subcategorias() -> void:
 		return
 	var s: int = clampi(_sub_de(_cat), 0, tabla.size() - 1)
 	_sub[_cat] = s
-	MenuScaffold.subpestanas(hogar.barra_sub2, _campos(tabla, "nombre"), _campos(tabla, "icono"),
+	MenuScaffold._TPiezasMenu.subpestanas(hogar.barra_sub2, _campos(tabla, "nombre"), _campos(tabla, "icono"),
 		s, _on_sub)
 	# El nombre de la subcategoria manda arriba (como en el inventario): "Farolillo" dice mas que
 	# "Equipo". En los filtros "Todas/Todo" se queda el de la categoria.
@@ -276,10 +276,10 @@ func _clase_encaja(clase: String) -> bool:
 func _pasa_filtro(item: Resource) -> bool:
 	match _cat:
 		CAT_ARMAS:
-			return MenuScaffold.pasa_filtro_arma(item,
+			return MenuScaffold._TFilasArmas.pasa_filtro_arma(item,
 				FILTROS_ARMAS[clampi(_sub_de(CAT_ARMAS), 0, FILTROS_ARMAS.size() - 1)])
 		CAT_ARMADURAS:
-			return MenuScaffold.pasa_filtro_armadura(item,
+			return MenuScaffold._TFilasArmas.pasa_filtro_armadura(item,
 				FILTROS_ARMADURA[clampi(_sub_de(CAT_ARMADURAS), 0, FILTROS_ARMADURA.size() - 1)])
 		CAT_EQUIPO:
 			match _sub_de(CAT_EQUIPO):
@@ -372,12 +372,12 @@ func _confirmar_bloque(que: String) -> void:
 				if n > 0 and Game.ficha.esta_sobrecargado():
 					txt += "  Vas sobrecargado: te moverás lento."
 				_decir(txt, n > 0)
-	var m: Dictionary = MenuScaffold.modal(hogar._root, titulo, 460.0, cerrar_modal)
+	var m: Dictionary = MenuScaffold._TPastillasModal.modal(hogar._root, titulo, 460.0, cerrar_modal)
 	_modal = m["capa"]
 	_modal.z_index = 4096   # por encima de cualquier muñeco (ver retratos-pisan-los-modales)
-	MenuScaffold.nota(m["cuerpo"], texto)
-	MenuScaffold.pastilla(m["acciones"], "Cancelar", cerrar_modal, false)
-	MenuScaffold.pastilla(m["acciones"], "Confirmar", func():
+	MenuScaffold._TPiezasMenu.nota(m["cuerpo"], texto)
+	MenuScaffold._TPastillasModal.pastilla(m["acciones"], "Cancelar", cerrar_modal, false)
+	MenuScaffold._TPastillasModal.pastilla(m["acciones"], "Confirmar", func():
 		cerrar_modal()
 		_con_permiso(accion))
 
@@ -453,7 +453,7 @@ func _pintar_lado(lado: int, vb: VBoxContainer) -> void:
 	_aceptar_soltar(vb.get_parent() as Control, lado)
 
 	if stacks.is_empty():
-		MenuScaffold.nota(vb, "No hay nada de esto guardado en casa." if lado == LADO_CASA
+		MenuScaffold._TPiezasMenu.nota(vb, "No hay nada de esto guardado en casa." if lado == LADO_CASA
 			else "No tienes nada de esto en el inventario.")
 		return
 	var piezas: Array = []
@@ -465,7 +465,7 @@ func _pintar_lado(lado: int, vb: VBoxContainer) -> void:
 		piezas.append({"item": s["modelo"], "pie": ("x%d" % k) if k > 1 else "",
 			"tooltip": _nombre(s["modelo"]), "marca": marca, "activo": true})
 	var sel: int = _sel if _sel_lado == lado else -1
-	MenuScaffold.rejilla_objetos(vb, piezas, sel, _pick.bind(lado), _columnas(vb), LADO_CELDA, false)
+	MenuScaffold._TRejillas.rejilla_objetos(vb, piezas, sel, _pick.bind(lado), _columnas(vb), LADO_CELDA, false)
 	# Las celdas se crean a tandas (ver rejilla_objetos): el arrastre se engancha a las que ya estan y,
 	# para las que vienen, al añadirse a la rejilla.
 	for h in vb.get_children():
@@ -543,9 +543,9 @@ func _pick(i: int, lado: int) -> void:
 	_sel_lado = lado
 	var vb_elegido: VBoxContainer = _columna[lado]
 	var vb_otro: VBoxContainer = _columna[LADO_CASA if lado == LADO_ENCIMA else LADO_ENCIMA]
-	if vb_elegido != null and is_instance_valid(vb_elegido) and MenuScaffold.marcar_en_rejilla(vb_elegido, i):
+	if vb_elegido != null and is_instance_valid(vb_elegido) and MenuScaffold._TRejillas.marcar_en_rejilla(vb_elegido, i):
 		if vb_otro != null and is_instance_valid(vb_otro):
-			MenuScaffold.marcar_en_rejilla(vb_otro, -1)
+			MenuScaffold._TRejillas.marcar_en_rejilla(vb_otro, -1)
 		MenuScaffold.vaciar(hogar._content)
 		_ficha()
 	else:
@@ -596,7 +596,7 @@ func _nombre(it: Resource) -> String:
 func _ficha() -> void:
 	var vb: VBoxContainer = hogar._content
 	if _sel < 0 or _sel >= (_stacks[_sel_lado] as Array).size():
-		MenuScaffold.nota(vb, "Pulsa un objeto de cualquiera de los dos lados para ver su ficha.")
+		MenuScaffold._TPiezasMenu.nota(vb, "Pulsa un objeto de cualquiera de los dos lados para ver su ficha.")
 		return
 	var s: Dictionary = (_stacks[_sel_lado] as Array)[_sel]
 	var m: Resource = s["modelo"]
@@ -610,14 +610,14 @@ func _ficha() -> void:
 	else:
 		MenuScaffold.titulo_item(vb, Game.escaparate.item_display_name(m), Game.escaparate.color_rareza_de(m),
 			Game.escaparate.intensidad_rareza_de(m))
-	MenuScaffold.banner_item(vb, m, ("× %d" % n) if n > 1 else "",
+	MenuScaffold._TPastillasModal.banner_item(vb, m, ("× %d" % n) if n > 1 else "",
 		"En casa" if int(s["lado"]) == LADO_CASA else "Inventario")
 	for fila in _filas(m):
-		MenuScaffold.fila(vb, str(fila[0]), str(fila[1]), 150)
-	MenuScaffold.bloque_runas(vb, m)   # las runas de la pieza (nada si no es equipo)
+		MenuScaffold._TPiezasMenu.fila(vb, str(fila[0]), str(fila[1]), 150)
+	MenuScaffold._TRunasSets.bloque_runas(vb, m)   # las runas de la pieza (nada si no es equipo)
 	# Lo que HACE un consumible es un parrafo, no un "etiqueta: valor": va a todo lo ancho.
 	if m is ConsumableData and m.get("descripcion") != null and str(m.get("descripcion")) != "":
-		MenuScaffold.nota(vb, str(m.get("descripcion")))
+		MenuScaffold._TPiezasMenu.nota(vb, str(m.get("descripcion")))
 	vb.add_child(HSeparator.new())
 	_acciones(vb, s)
 
@@ -628,10 +628,10 @@ func _acciones(vb: VBoxContainer, s: Dictionary) -> void:
 	var n: int = int(s["cantidad"])
 	var a_casa: bool = int(s["lado"]) == LADO_ENCIMA
 	if bool(s["encargo"]):
-		MenuScaffold.nota(vb, "Está prestado a un encargo: volverá cuando recojas el encargo.")
+		MenuScaffold._TPiezasMenu.nota(vb, "Está prestado a un encargo: volverá cuando recojas el encargo.")
 		return
 	if a_casa and str(s["dueno"]) != "":
-		MenuScaffold.nota(vb, "Lo lleva %s. Quítaselo en su ficha antes de guardarlo." % s["dueno"])
+		MenuScaffold._TPiezasMenu.nota(vb, "Lo lleva %s. Quítaselo en su ficha antes de guardarlo." % s["dueno"])
 		return
 	var acc := VBoxContainer.new()
 	acc.add_theme_constant_override("separation", 8)
@@ -657,16 +657,16 @@ func _filas(m: Resource) -> Array:
 		return out   # su descripcion va aparte, a todo lo ancho (ver _ficha)
 	var meta: Dictionary = Game.desgaste.meta_de(m)
 	if m is WeaponData:
-		out.append_array(MenuScaffold.filas_arma(m, int(meta["tier"]), int(meta["rareza"]),
+		out.append_array(MenuScaffold._TFilasArmas.filas_arma(m, int(meta["tier"]), int(meta["rareza"]),
 			meta["mejoras"], null, Game.desgaste.durabilidad_item(m)))
 	elif m is ShieldData:
-		out.append_array(MenuScaffold.filas_escudo(m, int(meta["tier"]), int(meta["rareza"]), meta["mejoras"]))
+		out.append_array(MenuScaffold._TFilasDefensa.filas_escudo(m, int(meta["tier"]), int(meta["rareza"]), meta["mejoras"]))
 	elif m is ArmorData:
 		out.append(["Pieza", ARMOR_SLOT_LABELS[clampi(int((m as ArmorData).slot), 0, 4)]])
-		out.append_array(MenuScaffold.filas_armadura(m, int(meta["tier"]), int(meta["rareza"]),
+		out.append_array(MenuScaffold._TFilasDefensa.filas_armadura(m, int(meta["tier"]), int(meta["rareza"]),
 			meta["mejoras"], Game.desgaste.durabilidad_item(m)))
 	elif m is ToolData:
-		out.append_array(MenuScaffold.filas_herramienta(m))
+		out.append_array(MenuScaffold._TFilasArmas.filas_herramienta(m))
 	elif m is BackpackData:
 		out.append(["Capacidad", "+%.0f de carga" % Game.ficha.capacidad_mochila(m)])
 	if not (m is BackpackData):
@@ -675,8 +675,8 @@ func _filas(m: Resource) -> Array:
 
 
 func _boton(padre: Control, txt: String, al_pulsar: Callable, principal: bool) -> void:
-	var b: Button = MenuScaffold.pastilla(padre, txt, al_pulsar, principal)
-	b.custom_minimum_size = Vector2(0, MenuScaffold.ALTO_BOTON)
+	var b: Button = MenuScaffold._TPastillasModal.pastilla(padre, txt, al_pulsar, principal)
+	b.custom_minimum_size = Vector2(0, MenuScaffold._TRejillas.ALTO_BOTON)
 
 
 # Pasa 'cuantos' de lo elegido al otro lado, por la via de red de cada cosa.

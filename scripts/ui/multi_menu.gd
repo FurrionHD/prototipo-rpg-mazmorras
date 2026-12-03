@@ -178,7 +178,7 @@ func _pintar() -> void:
 	MenuScaffold.vaciar(header)
 	MenuScaffold.vaciar(lista)
 
-	MenuScaffold.pestanas(header, ["MIS MUNDOS", "DE OTRAS PERSONAS", "CUENTA Y CONEXIÓN"],
+	MenuScaffold._TPiezasMenu.pestanas(header, ["MIS MUNDOS", "DE OTRAS PERSONAS", "CUENTA Y CONEXIÓN"],
 		_pestana, _on_pestana, 150)
 
 	# Quien soy: hace falta que se vea, porque es la llave de tus personajes en todos los mundos.
@@ -197,7 +197,7 @@ func _pintar() -> void:
 		return bool(e.get("mio", false)) == (_pestana == MIOS))
 
 	if mundos.is_empty():
-		MenuScaffold.nota(lista, "Todavía no hay nada aquí." if _pestana == MIOS \
+		MenuScaffold._TPiezasMenu.nota(lista, "Todavía no hay nada aquí." if _pestana == MIOS \
 			else "Aquí aparecerán los mundos de tus compañeros cuando los añadas.")
 	for e in mundos:
 		_fila_mundo(lista, e)
@@ -305,12 +305,12 @@ func _pintar_direcciones(lista: VBoxContainer) -> void:
 
 	var dirs: Array = Nube.direcciones_locales()
 	if dirs.is_empty():
-		MenuScaffold.nota(lista, "No se encuentra ninguna dirección válida. Si usas Hamachi o un programa parecido, "
+		MenuScaffold._TPiezasMenu.nota(lista, "No se encuentra ninguna dirección válida. Si usas Hamachi o un programa parecido, "
 			+ "enciéndelo y vuelve a esta pestaña.")
 	for ip in dirs:
 		var s: String = String(ip)
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(300, MenuScaffold.ALTO_BOTON)
+		b.custom_minimum_size = Vector2(300, MenuScaffold._TRejillas.ALTO_BOTON)
 		var elegida: bool = (Identidad.direccion_preferida == s)
 		b.text = ("● " if elegida else "○ ") + s
 		b.tooltip_text = Nube.etiqueta_direccion(s)
@@ -319,7 +319,7 @@ func _pintar_direcciones(lista: VBoxContainer) -> void:
 			_decir("Publicarás %s cuando abras un mundo." % s)
 			_pintar())
 		lista.add_child(b)
-		MenuScaffold.nota(lista, "    " + Nube.etiqueta_direccion(s))
+		MenuScaffold._TPiezasMenu.nota(lista, "    " + Nube.etiqueta_direccion(s))
 
 	if Identidad.direccion_preferida != "":
 		var quitar := Button.new()
@@ -336,7 +336,7 @@ func _pintar_yo() -> void:
 	MenuScaffold.vaciar(vb)
 
 	MenuScaffold.titulo(vb, "QUIÉN ERES", 20, AMBAR)
-	MenuScaffold.nota(vb, "Esto va contigo, no con una partida: es lo que permite que un mundo "
+	MenuScaffold._TPiezasMenu.nota(vb, "Esto va contigo, no con una partida: es lo que permite que un mundo "
 		+ "recuerde qué personaje es tuyo, lo abra quien lo abra.")
 
 	var l1 := Label.new()
@@ -355,11 +355,11 @@ func _pintar_yo() -> void:
 		_decir("Ahora eres «%s»." % Identidad.nombre)
 		_pintar())
 	vb.add_child(guardar)
-	MenuScaffold.nota(vb, "Cambiar el nombre no te convierte en otra persona: tus personajes van ligados a tu "
+	MenuScaffold._TPiezasMenu.nota(vb, "Cambiar el nombre no te convierte en otra persona: tus personajes van ligados a tu "
 		+ "ID, no a tu nombre.")
 
-	MenuScaffold.fila(vb, "Tu ID", Identidad.id, 60)
-	MenuScaffold.nota(vb, "Apúntalo en algún sitio. Si pierdes este ordenador (o el archivo de "
+	MenuScaffold._TPiezasMenu.fila(vb, "Tu ID", Identidad.id, 60)
+	MenuScaffold._TPiezasMenu.nota(vb, "Apúntalo en algún sitio. Si pierdes este ordenador (o el archivo de "
 		+ "identidad), es lo único que te devolverá tus personajes en los mundos de otros.")
 	var otro := Button.new()
 	otro.text = "Pegar otro ID..."
@@ -378,12 +378,12 @@ func _pintar_yo() -> void:
 
 	MenuScaffold.titulo(vb, "TU CUENTA DE STEAM", 18, AMBAR)
 	if Identidad.steam_id == 0:
-		MenuScaffold.nota(vb, "Steam no está abierto (o todavía no se ha comprobado). Sin Steam se juega igual, con el ID "
+		MenuScaffold._TPiezasMenu.nota(vb, "Steam no está abierto (o todavía no se ha comprobado). Sin Steam se juega igual, con el ID "
 			+ "de este PC, pero para jugar de casa a casa hace falta Hamachi.")
 	else:
 		var bien: bool = Identidad.vinculo == Identidad.id
-		MenuScaffold.fila(vb, "Cuenta", "«%s»" % Identidad.steam_nombre, 90)
-		MenuScaffold.fila(vb, "Es el jugador", Identidad.vinculo if Identidad.vinculo != "" else "ninguno todavía",
+		MenuScaffold._TPiezasMenu.fila(vb, "Cuenta", "«%s»" % Identidad.steam_nombre, 90)
+		MenuScaffold._TPiezasMenu.fila(vb, "Es el jugador", Identidad.vinculo if Identidad.vinculo != "" else "ninguno todavía",
 			90, VERDE if bien else null)
 		if not bien:
 			var usar := Button.new()
@@ -406,14 +406,14 @@ func _pintar_yo() -> void:
 			_decir("Vuelves a ser el jugador %s." % Identidad.id)
 			_pintar())
 		vb.add_child(volver)
-		MenuScaffold.nota(vb, "Es la identidad que tenía este PC antes del último cambio. Tus personajes "
+		MenuScaffold._TPiezasMenu.nota(vb, "Es la identidad que tenía este PC antes del último cambio. Tus personajes "
 			+ "van con la identidad: con la otra no los verás.")
 
 	MenuScaffold.titulo(vb, "TU DIRECCIÓN", 18, AMBAR)
 	var pref: String = Identidad.direccion_preferida
-	MenuScaffold.fila(vb, "Publicas", pref if pref != "" else "todas (quien entre las prueba por orden)", 90,
+	MenuScaffold._TPiezasMenu.fila(vb, "Publicas", pref if pref != "" else "todas (quien entre las prueba por orden)", 90,
 		VERDE if pref != "" else null)
-	MenuScaffold.nota(vb, "Elígela en la lista de la izquierda. Se publica sola al abrir un mundo, y con el código "
+	MenuScaffold._TPiezasMenu.nota(vb, "Elígela en la lista de la izquierda. Se publica sola al abrir un mundo, y con el código "
 		+ "del mundo tus compañeros la encuentran sin tener que escribirla.\n\n"
 		+ "⚠️ Si los dos tenéis Steam abierto, no hace falta nada más. Sin Steam, para "
 		+ "jugar de casa a casa hace falta Hamachi (o abrir el puerto 24567 UDP); si usas "
@@ -434,7 +434,7 @@ func _pintar_detalle() -> void:
 	MenuScaffold.vaciar(vb)
 
 	if _sel == "":
-		MenuScaffold.nota(vb, "Elige un mundo de la lista o crea uno nuevo.\n\n"
+		MenuScaffold._TPiezasMenu.nota(vb, "Elige un mundo de la lista o crea uno nuevo.\n\n"
 			+ "Un mundo compartido guarda a todos los que juegan en él: tu personaje vive en "
 			+ "el mundo, no en tu disco, y lo encontrarás igual lo abra quien lo abra. "
 			+ "Solo una persona puede tenerlo abierto a la vez; los demás se unen a ella.")
@@ -446,35 +446,35 @@ func _pintar_detalle() -> void:
 		return
 
 	MenuScaffold.titulo(vb, String(e.get("nombre", "?")), 20, AMBAR)
-	MenuScaffold.fila(vb, "Partida", String(e.get("cab", "—")), 110)
-	MenuScaffold.fila(vb, "Última vez", String(e.get("fecha", "—")), 110)
+	MenuScaffold._TPiezasMenu.fila(vb, "Partida", String(e.get("cab", "—")), 110)
+	MenuScaffold._TPiezasMenu.fila(vb, "Última vez", String(e.get("fecha", "—")), 110)
 	if bool(e.get("mio", false)):
-		MenuScaffold.fila(vb, "Código del mundo", String(e.get("id_nube", "—")), 110)
+		MenuScaffold._TPiezasMenu.fila(vb, "Código del mundo", String(e.get("id_nube", "—")), 110)
 		# QUE TIENEN QUE PONER ELLOS. Es la pregunta practica y no estaba en ningun sitio.
 		var pref: String = Identidad.direccion_preferida
 		var pub: String = String(e.get("publicada", ""))
 		var dirs: Array = Nube.direcciones_locales()
 		var va_a_publicar: String = pref if pref != "" else (String(dirs[0]) if not dirs.is_empty() else "")
-		MenuScaffold.fila(vb, "Para entrar", "el código del mundo y la contraseña", 110, VERDE)
-		MenuScaffold.fila(vb, "Tu dirección", va_a_publicar if va_a_publicar != "" \
+		MenuScaffold._TPiezasMenu.fila(vb, "Para entrar", "el código del mundo y la contraseña", 110, VERDE)
+		MenuScaffold._TPiezasMenu.fila(vb, "Tu dirección", va_a_publicar if va_a_publicar != "" \
 			else "(ninguna válida)", 110, null if va_a_publicar != "" else ROJO)
 		if pub != "" and pub != va_a_publicar:
-			MenuScaffold.fila(vb, "La última vez", pub, 110)
-		MenuScaffold.nota(vb, "Con el código, el juego los lleva solo hasta quien tenga el mundo abierto, y "
+			MenuScaffold._TPiezasMenu.fila(vb, "La última vez", pub, 110)
+		MenuScaffold._TPiezasMenu.nota(vb, "Con el código, el juego los lleva solo hasta quien tenga el mundo abierto, y "
 			+ "si no hay nadie, pueden abrirlo ellos. Tu dirección se publica sola cada vez que abres el mundo "
 			+ "(se elige en «CUENTA Y CONEXIÓN»). Sin Steam, para jugar de casa a casa hace falta Hamachi.")
 	else:
-		MenuScaffold.fila(vb, "Su dirección", String(e.get("direccion", "—")), 110)
+		MenuScaffold._TPiezasMenu.fila(vb, "Su dirección", String(e.get("direccion", "—")), 110)
 
 	var motivo: String = String(e.get("motivo", ""))
 	if motivo != "":
-		MenuScaffold.fila(vb, "Aviso", motivo, 110, ROJO)
+		MenuScaffold._TPiezasMenu.fila(vb, "Aviso", motivo, 110, ROJO)
 	# LA SALA DE ESTE MUNDO SIGUE ABIERTA EN ESTE PC (la dejaste con alguien dentro al cerrar el juego):
 	# "Entrar" te vuelve a meter en ella en vez de abrir otra.
 	var sala: Dictionary = Mundos.sala_en_este_pc(_sel)
 	if not sala.is_empty():
 		var n: int = int(sala.get("humanos", 0))
-		MenuScaffold.fila(vb, "Ahora", "abierto en segundo plano en este ordenador (%d %s dentro)" % [
+		MenuScaffold._TPiezasMenu.fila(vb, "Ahora", "abierto en segundo plano en este ordenador (%d %s dentro)" % [
 			n, "jugador" if n == 1 else "jugadores"], 110, VERDE)
 
 	# La contraseña: SIEMPRE se pide, tanto para abrir como para unirse. Si la marcaste como
@@ -504,10 +504,10 @@ func _pintar_detalle() -> void:
 	_boton(botones, "Entrar", func(): _entrar(_sel, campo.text))
 	if not bool(e.get("mio", false)):
 		if id_nube != "":
-			MenuScaffold.nota(vb, "Si su dueño lo tiene abierto, entras con él. Si no hay nadie, lo abres "
+			MenuScaffold._TPiezasMenu.nota(vb, "Si su dueño lo tiene abierto, entras con él. Si no hay nadie, lo abres "
 				+ "tú con lo último que se guardó y los demás se unen a ti.")
 		else:
-			MenuScaffold.nota(vb, "Lo tienes apuntado solo con su dirección, así que su dueño tiene que "
+			MenuScaffold._TPiezasMenu.nota(vb, "Lo tienes apuntado solo con su dirección, así que su dueño tiene que "
 				+ "tenerlo abierto. Para poder abrirlo tú cuando no esté, bórralo de tu lista y vuelve a "
 				+ "añadirlo con su código de mundo.", )
 
@@ -653,7 +653,7 @@ func _entrar(clave: String, pass_: String, forzar_build := false, token := "") -
 			b.add_theme_color_override("font_color", ROJO)
 			b.pressed.connect(func(): _entrar(clave, pass_, true))
 			vb.add_child(b)
-			MenuScaffold.nota(vb, "Si al entrar falta algo (un arma, un material), cierra sin guardar "
+			MenuScaffold._TPiezasMenu.nota(vb, "Si al entrar falta algo (un arma, un material), cierra sin guardar "
 				+ "y vuelve a la versión del juego con la que se guardó.")
 			return
 		_pintar()
@@ -821,14 +821,14 @@ func _elegir_ranura_a_importar(creador: Node, al_elegir: Callable) -> void:
 	centro.add_child(vb)
 
 	MenuScaffold.titulo(vb, "¿A QUIÉN TE TRAES?", 20)
-	MenuScaffold.nota(vb, "Viene con sus acompañantes, el equipo que lleven puesto, su dinero, sus "
+	MenuScaffold._TPiezasMenu.nota(vb, "Viene con sus acompañantes, el equipo que lleven puesto, su dinero, sus "
 		+ "oficios y todo lo que tenga en la bolsa.")
 
 	# Con scroll: las partidas ya no tienen tope (se ven unas pocas y el resto bajando).
 	var importables: Array = _ranuras_importables()
 	var sc := ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	sc.custom_minimum_size = Vector2(0, mini(importables.size(), 5) * (MenuScaffold.ALTO_BOTON + 8))
+	sc.custom_minimum_size = Vector2(0, mini(importables.size(), 5) * (MenuScaffold._TRejillas.ALTO_BOTON + 8))
 	vb.add_child(sc)
 	var filas := VBoxContainer.new()
 	filas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -838,12 +838,12 @@ func _elegir_ranura_a_importar(creador: Node, al_elegir: Callable) -> void:
 		var d: SaveData = e["datos"]
 		var b := Button.new()
 		b.text = "%s  ·  Nv. %d  ·  %d monedas" % [d.nombre, d.cab_nivel, d.cab_dinero]
-		b.custom_minimum_size = Vector2(0, MenuScaffold.ALTO_BOTON)
+		b.custom_minimum_size = Vector2(0, MenuScaffold._TRejillas.ALTO_BOTON)
 		var s: int = int(e["slot"])
 		b.pressed.connect(func(): al_elegir.call(s, capa, creador))
 		filas.add_child(b)
 
-	MenuScaffold.nota(vb, "Tu partida no se borra: es una copia. Lo que se queda allí es el baúl "
+	MenuScaffold._TPiezasMenu.nota(vb, "Tu partida no se borra: es una copia. Lo que se queda allí es el baúl "
 		+ "de armas y el almacén de casa, porque aquí esas cosas son del mundo y las comparten todos. "
 		+ "Si quieres llevarte materiales, mételos en la bolsa antes de venir.")
 

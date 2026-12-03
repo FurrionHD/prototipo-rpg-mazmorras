@@ -161,7 +161,7 @@ func _construir() -> void:
 	#
 	# Metidos en la columna, la ficha sube hasta el borde y los retratos siguen donde tienen que
 	# estar: lo primero de la pantalla, porque aprender es por persona.
-	_fila_retratos = MenuScaffold.fila_retratos(col_centro)
+	_fila_retratos = MenuScaffold._TRetratosMenu.fila_retratos(col_centro)
 
 	_barra_armas = HBoxContainer.new()
 	_barra_armas.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -169,13 +169,13 @@ func _construir() -> void:
 	col_centro.add_child(_barra_armas)
 	col_centro.add_child(scroll)
 
-	# LA FILA DE SECCIONES, con icono, igual que la del inventario (misma MenuScaffold.pestana_icono).
+	# LA FILA DE SECCIONES, con icono, igual que la del inventario (misma MenuScaffold._TPiezasMenu.pestana_icono).
 	# Estuvo escondida mientras este menu solo eran armas, y eso dejaba en la barra de arriba una
 	# franja negra del ancho de la pantalla sin nada dentro. Ahora es donde viven las tres secciones.
 	var barra_tabs: HBoxContainer = m["side"]
 	barra_tabs.add_theme_constant_override("separation", 14)
 	for i in TABS.size():
-		var bt: Button = MenuScaffold.pestana_icono(TAB_ICONOS[i], TABS[i])
+		var bt: Button = MenuScaffold._TPiezasMenu.pestana_icono(TAB_ICONOS[i], TABS[i])
 		bt.pressed.connect(_on_tab.bind(i))
 		barra_tabs.add_child(bt)
 		_tab_buttons.append(bt)
@@ -485,7 +485,7 @@ func _rebuild_real() -> void:
 	# En BIBLIOTECA sobran, y ademas MIENTEN: la biblioteca es de la PARTIDA y la comparte todo el
 	# grupo (Game.biblioteca vive en SaveData, no en la ficha de nadie). Una fila de caras encima de
 	# la coleccion da a entender que cada uno tiene la suya.
-	# SE ESCONDE EL ENVOLTORIO, no la fila. MenuScaffold.fila_retratos monta
+	# SE ESCONDE EL ENVOLTORIO, no la fila. MenuScaffold._TRetratosMenu.fila_retratos monta
 	# MarginContainer > ScrollContainer > HBox, y el scroll lleva una ALTURA MINIMA fija: ocultando
 	# solo el HBox, el hueco de 90 px se queda ahi vacio — que es exactamente la franja negra que
 	# habia que quitar de esta pantalla, movida de sitio.
@@ -499,7 +499,7 @@ func _rebuild_real() -> void:
 	if con_retratos:
 		# SIEMPRE, aunque sea uno solo (22/11, el jefe): las tecnicas, el arbol y el dominio son DE CADA PERSONAJE y su cara
 		# dice de quien es lo que estas mirando.
-		MenuScaffold.retratos(_fila_retratos, _gente(), _pj_sel, Game.party.size(), _pick_persona, [], "", "", true)
+		MenuScaffold._TRetratosMenu.retratos(_fila_retratos, _gente(), _pj_sel, Game.party.size(), _pick_persona, [], "", "", true)
 
 	# LA FILA DE ARMAS solo tiene sentido en Técnicas: en las otras dos no se elige arma. Se esconde
 	# en vez de vaciarse porque un Control oculto no ocupa sitio y no hay que remontarla al volver.
@@ -544,7 +544,7 @@ func _on_tab(i: int) -> void:
 
 
 # LA FILA DE ARMAS. El icono de cada una es el mismo con el que se filtran en el inventario (ver
-# MenuScaffold.icono_de_arma), y la que el personaje LLEVA PUESTA va marcada: es la que decide que
+# MenuScaffold._TFilasArmas.icono_de_arma), y la que el personaje LLEVA PUESTA va marcada: es la que decide que
 # tecnicas puede usar hoy, asi que tiene que verse sin leer nada.
 func _pintar_armas(pj: PersonajeData) -> void:
 	var todas: Array = _plantillas()
@@ -563,10 +563,10 @@ func _pintar_armas(pj: PersonajeData) -> void:
 		var it2: Resource = todas[i]
 		var lleva: bool = puestas.has(String(it2.resource_path))
 		nombres.append("%s%s" % [it2.nombre, "  ·  la lleva puesta" if lleva else ""])
-		iconos.append(MenuScaffold.icono_de_arma(it2))
+		iconos.append(MenuScaffold._TFilasArmas.icono_de_arma(it2))
 		if lleva:
 			marcadas.append(i)
-	MenuScaffold.subpestanas(_barra_armas, nombres, iconos, _arma_idx, _pick_arma, marcadas)
+	MenuScaffold._TPiezasMenu.subpestanas(_barra_armas, nombres, iconos, _arma_idx, _pick_arma, marcadas)
 
 
 # LAS TECNICAS del arma abierta, una por linea: el nombre a la izquierda y a la derecha lo que hace
@@ -641,7 +641,7 @@ func _montar_capa_med() -> void:
 
 	# LOS RETRATOS, arriba: quien medita. Se monta una fila PROPIA en vez de reaprovechar la del
 	# esqueleto porque aquella vive dentro del split, que aqui va escondido.
-	_fila_retratos_med = MenuScaffold.fila_retratos(_caja_arriba_med())
+	_fila_retratos_med = MenuScaffold._TRetratosMenu.fila_retratos(_caja_arriba_med())
 
 	# LA BOTONERA DE ABAJO. Los de tirar a la derecha y los detalles a la izquierda, anclados al
 	# fondo de la pantalla: es el sitio del molde y ademas es donde llega el pulgar en movil.
@@ -656,7 +656,7 @@ func _montar_capa_med() -> void:
 	pie.z_index = 2600
 	_capa_med.add_child(pie)
 
-	_bt_detalles = MenuScaffold.boton(pie, "Ver detalles", _abrir_detalles)
+	_bt_detalles = MenuScaffold._TPiezasMenu.boton(pie, "Ver detalles", _abrir_detalles)
 	_bt_detalles.custom_minimum_size = Vector2(180, 46)
 	var empuja := Control.new()
 	empuja.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -667,9 +667,9 @@ func _montar_capa_med() -> void:
 	_lbl_pity.add_theme_font_size_override("font_size", 12)
 	_lbl_pity.add_theme_color_override("font_color", GRIS)
 	pie.add_child(_lbl_pity)
-	_bt_x1 = MenuScaffold.boton(pie, "", _meditar_x1)
+	_bt_x1 = MenuScaffold._TPiezasMenu.boton(pie, "", _meditar_x1)
 	_bt_x1.custom_minimum_size = Vector2(250, 46)
-	_bt_x10 = MenuScaffold.boton(pie, "", _meditar_x10)
+	_bt_x10 = MenuScaffold._TPiezasMenu.boton(pie, "", _meditar_x10)
 	_bt_x10.custom_minimum_size = Vector2(290, 46)
 
 
@@ -901,7 +901,7 @@ func _caja_arriba_med() -> VBoxContainer:
 # Lo que cambia en cada repintado: el precio, si llega el dinero, y a quien se le pinta el retrato
 # marcado. El andamio de _montar_capa_med se queda quieto.
 func _refrescar_botones_med() -> void:
-	MenuScaffold.retratos(_fila_retratos_med, _gente(), _pj_sel, Game.party.size(), _pick_persona)
+	MenuScaffold._TRetratosMenu.retratos(_fila_retratos_med, _gente(), _pj_sel, Game.party.size(), _pick_persona)
 	_lbl_pity.text = _texto_pity(_pj())
 	_pintar_pestanas_banner()
 	var b: Dictionary = Game.gacha.banner(_banner_idx)
@@ -1797,7 +1797,7 @@ func _pintar_resumen_res() -> void:
 
 	var pie := CenterContainer.new()
 	col.add_child(pie)
-	_bt_continuar = MenuScaffold.boton(pie, "Continuar", _cerrar_resultados)
+	_bt_continuar = MenuScaffold._TPiezasMenu.boton(pie, "Continuar", _cerrar_resultados)
 	_bt_continuar.custom_minimum_size = Vector2(240, 46)
 
 
@@ -1895,7 +1895,7 @@ func _con_puntos(n: int) -> String:
 func _tabla_probs(pj: PersonajeData, vb: VBoxContainer) -> void:
 	var pool: Array = _pool_grimorios()
 	if pool.is_empty():
-		MenuScaffold.nota(vb, "(no hay ningún grimorio en el repertorio)")
+		MenuScaffold._TPiezasMenu.nota(vb, "(no hay ningún grimorio en el repertorio)")
 		return
 	var probs: Dictionary = Game.gacha.probs_grimorio(pool, pj)
 
@@ -1937,7 +1937,7 @@ func _tabla_probs(pj: PersonajeData, vb: VBoxContainer) -> void:
 		fila.add_child(cuantos)
 
 	vb.add_child(HSeparator.new())
-	MenuScaffold.nota(vb, "Estas cuentas salen del reparto de verdad, no están escritas aquí: "
+	MenuScaffold._TPiezasMenu.nota(vb, "Estas cuentas salen del reparto de verdad, no están escritas aquí: "
 		+ "si cambia el reparto, cambia esta tabla.")
 
 
@@ -2033,11 +2033,11 @@ func _montar_modal() -> void:
 	var cabecera := HBoxContainer.new()
 	cabecera.add_theme_constant_override("separation", 8)
 	col.add_child(cabecera)
-	MenuScaffold.pestanas(cabecera, MODAL_TABS, _modal_tab, _on_modal_tab, MODAL_TAB_ANCHO)
+	MenuScaffold._TPiezasMenu.pestanas(cabecera, MODAL_TABS, _modal_tab, _on_modal_tab, MODAL_TAB_ANCHO)
 	var empuja := Control.new()
 	empuja.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cabecera.add_child(empuja)
-	MenuScaffold.boton(cabecera, "✕", _cerrar_detalles)
+	MenuScaffold._TPiezasMenu.boton(cabecera, "✕", _cerrar_detalles)
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -2067,17 +2067,17 @@ const MODAL_TAB_ANCHO := 180
 # cada diez tiradas NO son un grimorio) y despues, dentro del grimorio, que rareza.
 func _pintar_detalles_probs(pj: PersonajeData, vb: VBoxContainer) -> void:
 	MenuScaffold.titulo(vb, "QUÉ PUEDE CAER", 14)
-	MenuScaffold.nota(vb, "Cada tirada saca un libro. Primero se decide de qué clase es:")
+	MenuScaffold._TPiezasMenu.nota(vb, "Cada tirada saca un libro. Primero se decide de qué clase es:")
 	_fila_reparto(vb, "Grimorio", Game.gacha.GACHA_P_GRIMORIO, "enseña un hechizo", AMBAR)
 	_fila_reparto(vb, "Tomo de sabiduría", Game.gacha.GACHA_P_TOMO_SABIO, "da excelia mágica al leerlo",
 		VERDE)
 	_fila_reparto(vb, "Curiosidad", 1.0 - Game.gacha.GACHA_P_GRIMORIO - Game.gacha.GACHA_P_TOMO_SABIO,
 		"para la biblioteca", GRIS)
-	MenuScaffold.nota(vb, "Las curiosidades que ya te has leído no vuelven a salir.")
+	MenuScaffold._TPiezasMenu.nota(vb, "Las curiosidades que ya te has leído no vuelven a salir.")
 
 	vb.add_child(HSeparator.new())
 	MenuScaffold.titulo(vb, "Y SI SALE GRIMORIO, DE QUÉ RAREZA", 14)
-	MenuScaffold.nota(vb, "Para %s. A cada uno le sale menos lo que ya se sabe." % pj.nombre)
+	MenuScaffold._TPiezasMenu.nota(vb, "Para %s. A cada uno le sale menos lo que ya se sabe." % pj.nombre)
 	_tabla_probs(pj, vb)
 
 	vb.add_child(HSeparator.new())
@@ -2087,11 +2087,11 @@ func _pintar_detalles_probs(pj: PersonajeData, vb: VBoxContainer) -> void:
 	var b: Dictionary = Game.gacha.banner(_banner_idx)
 	var cupo: int = int(b.get("cupo", 0))
 	if cupo > 0:
-		MenuScaffold.nota(vb, "Este rito se abre %d veces en todo el mundo, y se acabó. "
+		MenuScaffold._TPiezasMenu.nota(vb, "Este rito se abre %d veces en todo el mundo, y se acabó. "
 			% cupo + "Las gaste quien las gaste: son del mundo, no de cada uno.")
 		var g: int = int(b.get("cupo_garantiza", -1))
 		if g >= 0:
-			MenuScaffold.nota(vb, "La última de las %d garantiza un grimorio %s o mejor."
+			MenuScaffold._TPiezasMenu.nota(vb, "La última de las %d garantiza un grimorio %s o mejor."
 				% [cupo, _nombre_rareza(g).to_lower()])
 		# LA BIENVENIDA, en el mismo sitio que la despedida: son las dos puntas del mismo cupo.
 		var free: int = int(b.get("gratis", 0))
@@ -2100,15 +2100,15 @@ func _pintar_detalles_probs(pj: PersonajeData, vb: VBoxContainer) -> void:
 				else ("Las %d primeras de las %d no cuestan nada" % [free, cupo])
 			if int(b.get("gratis_garantiza", -1)) >= 0:
 				txt += ", y cae grimorio seguro: la rareza ya es cosa del azar"
-			MenuScaffold.nota(vb, txt + ". Y también es del mundo: la regala el primero que se siente.")
+			MenuScaffold._TPiezasMenu.nota(vb, txt + ". Y también es del mundo: la regala el primero que se siente.")
 	else:
 		for r in Game.gacha._pity_por_rareza(b.get("pity", {})):
-			MenuScaffold.nota(vb, "Cada %d tiradas, un grimorio %s o mejor."
+			MenuScaffold._TPiezasMenu.nota(vb, "Cada %d tiradas, un grimorio %s o mejor."
 				% [int(b["pity"][r]), _nombre_rareza(int(r)).to_lower()])
-		MenuScaffold.nota(vb, "Se cuentan tiradas, no la racha: que te salga uno bueno por suerte no "
+		MenuScaffold._TPiezasMenu.nota(vb, "Se cuentan tiradas, no la racha: que te salga uno bueno por suerte no "
 			+ "retrasa el garantizado. Van por personaje y por rito: meditar aquí no acerca los "
 			+ "garantizados del de al lado.")
-		MenuScaffold.nota(vb, "Y si vencen varios en la misma tirada, se cobran todos: el mejor cae "
+		MenuScaffold._TPiezasMenu.nota(vb, "Y si vencen varios en la misma tirada, se cobran todos: el mejor cae "
 			+ "ahí y los demás en las siguientes tiradas, aunque las tires otro día.")
 
 
@@ -2157,12 +2157,12 @@ func _pintar_detalles_historial(vb: VBoxContainer) -> void:
 
 	MenuScaffold.titulo(vb, "LO QUE LE HA IDO SALIENDO A %s" % pj.nombre.to_upper(), 14)
 	if mias.is_empty():
-		MenuScaffold.nota(vb, "%s todavía no ha meditado." % pj.nombre)
+		MenuScaffold._TPiezasMenu.nota(vb, "%s todavía no ha meditado." % pj.nombre)
 		return
 
 	var paginas: int = int(ceil(float(mias.size()) / float(HIST_POR_PAGINA)))
 	_hist_pagina = clampi(_hist_pagina, 0, paginas - 1)
-	MenuScaffold.nota(vb, "%d tiradas, la más reciente arriba." % mias.size())
+	MenuScaffold._TPiezasMenu.nota(vb, "%d tiradas, la más reciente arriba." % mias.size())
 	vb.add_child(HSeparator.new())
 
 	# EN REJILLA Y NO EN FILAS DE HBox. Con HBox las columnas se corrian: un ancho minimo solo es un
@@ -2235,7 +2235,7 @@ func _pintar_paginador(vb: VBoxContainer, paginas: int) -> void:
 	fila.add_theme_constant_override("separation", 14)
 	centro.add_child(fila)
 
-	var izq: Button = MenuScaffold.boton(fila, "◀", _hist_anterior, _hist_pagina > 0)
+	var izq: Button = MenuScaffold._TPiezasMenu.boton(fila, "◀", _hist_anterior, _hist_pagina > 0)
 	izq.custom_minimum_size = Vector2(52, 34)
 	var n := Label.new()
 	n.text = "%d / %d" % [_hist_pagina + 1, paginas]
@@ -2243,7 +2243,7 @@ func _pintar_paginador(vb: VBoxContainer, paginas: int) -> void:
 	n.custom_minimum_size = Vector2(70, 0)
 	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	fila.add_child(n)
-	var der: Button = MenuScaffold.boton(fila, "▶", _hist_siguiente, _hist_pagina < paginas - 1)
+	var der: Button = MenuScaffold._TPiezasMenu.boton(fila, "▶", _hist_siguiente, _hist_pagina < paginas - 1)
 	der.custom_minimum_size = Vector2(52, 34)
 
 
@@ -2392,7 +2392,7 @@ func _pintar_biblioteca(_pj: PersonajeData) -> void:
 			leidos += 1
 
 	MenuScaffold.titulo(_lista, "BIBLIOTECA", 14)
-	MenuScaffold.nota(_lista, "Llevas %d de %d. Lo que leas se queda aquí aunque gastes el libro."
+	MenuScaffold._TPiezasMenu.nota(_lista, "Llevas %d de %d. Lo que leas se queda aquí aunque gastes el libro."
 		% [leidos, todos.size()])
 
 	# Orden fijo y no el del diccionario: un menu que reordena sus secciones entre pasadas marea.
@@ -2418,7 +2418,7 @@ func _pintar_biblioteca(_pj: PersonajeData) -> void:
 	# LA FICHA DE LA DERECHA: el texto del libro que hayas abierto. Es el sitio donde se LEE, que es
 	# para lo que existe la biblioteca — el libro se gasta, el texto no.
 	if _libro_abierto == null or not Game.gacha.tomo_leido(_libro_abierto.tomo_id):
-		MenuScaffold.nota(_content, "Elige un libro de la lista para releerlo.")
+		MenuScaffold._TPiezasMenu.nota(_content, "Elige un libro de la lista para releerlo.")
 		return
 	var c2: ConsumableData = _libro_abierto
 	MenuScaffold.titulo_item(_content, c2.nombre,
@@ -2496,7 +2496,7 @@ func _pintar_tecnicas(pj: PersonajeData, arma: Resource) -> void:
 	# Solo "TÉCNICAS": el nombre del arma ya esta arriba, en grande, y repetirlo en la misma pantalla
 	# gasta una linea para no decir nada nuevo.
 	MenuScaffold.titulo(_lista, "TÉCNICAS", 14)
-	MenuScaffold.nota(_lista, ("%s lleva esta arma: lo que aprenda aquí lo usa ya." % pj.nombre)
+	MenuScaffold._TPiezasMenu.nota(_lista, ("%s lleva esta arma: lo que aprenda aquí lo usa ya." % pj.nombre)
 		if lleva else ("No hace falta llevar el arma puesta para aprender sus técnicas, "
 		+ "pero sí para usarlas."))
 	var tecnicas: Array = _tecnicas()
@@ -2505,7 +2505,7 @@ func _pintar_tecnicas(pj: PersonajeData, arma: Resource) -> void:
 		# 'resized' siguiente pide otro rebuild, que vuelve a no pintar, y la pantalla se repinta sin
 		# parar dentro del mismo fotograma. Un arma sin tecnicas propias colgaria el juego.
 		_cols_pintadas = _columnas()
-		MenuScaffold.nota(_lista, "Esta arma no tiene técnicas propias.")
+		MenuScaffold._TPiezasMenu.nota(_lista, "Esta arma no tiene técnicas propias.")
 		return
 	_sel = clampi(_sel, 0, tecnicas.size() - 1)
 	# EN DOS COLUMNAS. Cada arma trae hoy cinco o seis tecnicas y en una sola columna ya llegaban
@@ -2556,7 +2556,7 @@ func _on_lista_redimensionada() -> void:
 
 func _fila_tecnica(grid: GridContainer, pj: PersonajeData, ab: AbilityData, i: int) -> void:
 	var b := TooltipButton.new()   # tooltip multilinea: el de Godot no parte lineas
-	b.custom_minimum_size = Vector2(0, MenuScaffold.ALTO_BOTON)
+	b.custom_minimum_size = Vector2(0, MenuScaffold._TRejillas.ALTO_BOTON)
 	# Que las dos columnas midan lo mismo: sin esto cada boton pide el ancho de SU texto y la rejilla
 	# sale con una columna gorda y otra flaca segun lo largo que sea el nombre de la primera tecnica.
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2627,30 +2627,30 @@ func _pintar_ficha(pj: PersonajeData) -> void:
 			la.add_theme_color_override("font_color", Color(1.0, 0.55, 0.5))
 			_content.add_child(la)
 	if ab.has_method("es_area"):
-		MenuScaffold.fila(_content, "Alcance", "Área" if ab.es_area() else "Individual")
+		MenuScaffold._TPiezasMenu.fila(_content, "Alcance", "Área" if ab.es_area() else "Individual")
 	var l := Label.new()
 	l.text = ab.resumen(Game.saber.manos_de(ab, pj))
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_content.add_child(l)
 	if ab.descripcion != "":
-		MenuScaffold.nota(_content, ab.descripcion)
+		MenuScaffold._TPiezasMenu.nota(_content, ab.descripcion)
 	_content.add_child(HSeparator.new())
 
 	var sabida: bool = ab.inicial or Game.saber.habilidad_desbloqueada(ab, pj)
 	var fuera: bool = Game.encargos_grupo.esta_de_encargo(pj)
 	if fuera:
-		MenuScaffold.nota(_content, "%s está de encargo: volverá cuando recojas el encargo." % pj.nombre)
+		MenuScaffold._TPiezasMenu.nota(_content, "%s está de encargo: volverá cuando recojas el encargo." % pj.nombre)
 	elif sabida:
-		MenuScaffold.nota(_content, ("%s ya se la sabe. Los %d huecos se ordenan en su ficha "
+		MenuScaffold._TPiezasMenu.nota(_content, ("%s ya se la sabe. Los %d huecos se ordenan en su ficha "
 			+ "[C], arrastrando.") % [pj.nombre, Game.saber.MAX_HABILIDADES])
 	elif not Game.tienda.puede_pagar(ab.precio):
-		MenuScaffold.nota(_content, "Te faltan %d monedas." % (ab.precio - Game.money))
+		MenuScaffold._TPiezasMenu.nota(_content, "Te faltan %d monedas." % (ab.precio - Game.money))
 	var fila := HBoxContainer.new()
 	fila.alignment = BoxContainer.ALIGNMENT_CENTER
 	_content.add_child(fila)
 	var texto: String = "Ya la sabe" if sabida else "Aprender por %d" % ab.precio
-	var b: Button = MenuScaffold.pastilla(fila, texto, _aprender.bind(ab), true,
+	var b: Button = MenuScaffold._TPastillasModal.pastilla(fila, texto, _aprender.bind(ab), true,
 		not sabida and not fuera and Game.tienda.puede_pagar(ab.precio))
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# Con los dedos no hay "pasar el raton por encima", asi que la ficha completa necesita su boton.

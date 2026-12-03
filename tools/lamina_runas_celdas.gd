@@ -51,7 +51,7 @@ func _ready() -> void:
 		var fila := VBoxContainer.new()
 		fila.custom_minimum_size = Vector2(1280, lado + 10.0)
 		vb.add_child(fila)
-		MenuScaffold.rejilla_objetos(fila, piezas, -1, func(_i): pass, 10, lado)
+		MenuScaffold._TRejillas.rejilla_objetos(fila, piezas, -1, func(_i): pass, 10, lado)
 	for i in 8:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw

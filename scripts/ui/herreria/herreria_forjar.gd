@@ -57,7 +57,7 @@ const FILTROS_PELETERIA := [
 const NOMBRE_RANURA := {"casco": "Casco", "pecho": "Pecho", "manos": "Manos",
 	"pantalones": "Pantalones", "botas": "Botas"}
 
-# Cuantas columnas admite la rejilla de rareza de una tanda (ver MenuScaffold.tramos_por_calidad).
+# Cuantas columnas admite la rejilla de rareza de una tanda (ver MenuScaffold._TRejillas.tramos_por_calidad).
 const MAX_COLUMNAS_RAREZA := 12
 const LADO_CELDA_ING := 48.0
 
@@ -114,7 +114,7 @@ func build() -> void:
 	# EL TIER, de los metales que conoces para estas piezas (lingote, chapa o hebillas: ver
 	# Game.materiales_taller.metales_conocidos_de). Sin ninguno no hay nada que forjar.
 	var metales: Array = [] if bases.is_empty() else Game.materiales_taller.metales_conocidos_de(bases[0])
-	var tiers: Array = MenuScaffold.tiers_de(metales)
+	var tiers: Array = MenuScaffold._TCarruselItems.tiers_de(metales)
 	if tiers.is_empty():
 		t.stacks = []
 		t.grid_detail([], func(_vb): pass,
@@ -128,7 +128,7 @@ func build() -> void:
 		for tr in tiers:
 			nombres.append("Tier %d" % int(tr))
 			iconos.append("tier_%d" % int(tr))
-		MenuScaffold.subpestanas(t.barra_sub2, nombres, iconos, tiers.find(_tier),
+		MenuScaffold._TPiezasMenu.subpestanas(t.barra_sub2, nombres, iconos, tiers.find(_tier),
 			func(i: int) -> void: _on_tier(int(tiers[i])))
 	t.stacks = bases
 	var metal: MaterialData = _metal(bases[0])
@@ -161,7 +161,7 @@ func _bases() -> Array:
 			for f in FILTROS_PELETERIA:
 				nombres_p.append(f["nombre"])
 				iconos_p.append(f["icono"])
-			MenuScaffold.subpestanas(t.barra_sub, nombres_p, iconos_p, _filtro, _on_filtro)
+			MenuScaffold._TPiezasMenu.subpestanas(t.barra_sub, nombres_p, iconos_p, _filtro, _on_filtro)
 			var juego: String = FILTROS_PELETERIA[_filtro]["juego"]
 			for slot in Game.escaparate.ARMOR_SLOT_ORDEN:
 				rutas.append("res://resources/armor/%s_%s.tres" % [juego, slot])
@@ -173,7 +173,7 @@ func _bases() -> Array:
 				nombres.append(f["nombre"])
 				iconos.append(f["icono"])
 			_filtro = clampi(_filtro, 0, FILTROS_HERRERIA.size() - 1)
-			MenuScaffold.subpestanas(t.barra_sub, nombres, iconos, _filtro, _on_filtro)
+			MenuScaffold._TPiezasMenu.subpestanas(t.barra_sub, nombres, iconos, _filtro, _on_filtro)
 			var f: Dictionary = FILTROS_HERRERIA[_filtro]
 			if f.has("juego"):
 				for slot in Game.escaparate.ARMOR_SLOT_ORDEN:
@@ -227,7 +227,7 @@ func _ficha(vb: VBoxContainer) -> void:
 	MenuScaffold.titulo_item(vb, "%s  ·  T%d" % [str(base.get("nombre")), _tier], IconoItem.color_tier(_tier))
 	var etiqueta: String = NOMBRE_RANURA.get(Game.escaparate.ARMOR_SLOT_ORDEN[clampi(int((base as ArmorData).slot), 0, 4)], "") \
 		if base is ArmorData else ""
-	MenuScaffold.banner_item(vb, vitrina(base, _tier), "", etiqueta)
+	MenuScaffold._TPastillasModal.banner_item(vb, vitrina(base, _tier), "", etiqueta)
 	if metal == null:
 		t.note(vb, "No conoces el metal de este tier.")
 		return
@@ -281,7 +281,7 @@ func _rareza(vb: VBoxContainer, base: Resource, metal: MaterialData, piezas: int
 		var materiales: Array = []
 		for lote in Game.mejora.lotes_forja(base, metal, _sel, piezas):
 			materiales.append(Game.forja.score_uds(lote))
-		var tramos: Array = MenuScaffold.tramos_por_calidad(materiales, MAX_COLUMNAS_RAREZA)
+		var tramos: Array = MenuScaffold._TRejillas.tramos_por_calidad(materiales, MAX_COLUMNAS_RAREZA)
 		if tramos.size() > 1:
 			MenuScaffold.titulo(vb, "PROBABILIDAD DE CADA RAREZA  ·  %d piezas, cada una con su material" % piezas, 13)
 			rejilla_rareza(t, vb, materiales, tramos, oficio, bono_metal)
@@ -321,7 +321,7 @@ func _pie(base: Resource, metal: MaterialData, piezas: int) -> void:
 		txt = verbo
 	elif piezas > 1:
 		txt = "%s (%d piezas)" % [verbo, piezas]
-	MenuScaffold.pastilla(vb, txt, func() -> void: _forjar(base, metal), true, piezas >= 1)
+	MenuScaffold._TPastillasModal.pastilla(vb, txt, func() -> void: _forjar(base, metal), true, piezas >= 1)
 
 
 func _on_auto(base: Resource, metal: MaterialData, mejor_primero: bool) -> void:
@@ -407,13 +407,13 @@ static func auto_sel(armazon, mat: MaterialData, necesita: int, mejor_primero: b
 
 
 # UN INGREDIENTE en su columna: su celda, "puestas / necesita" y una fila de contador por calidad.
-# 'repintar' se llama al cambiar un contador (no a cada tecla: ver MenuScaffold.stepper).
+# 'repintar' se llama al cambiar un contador (no a cada tecla: ver MenuScaffold._TRejillas.stepper).
 static func ingrediente(armazon, vb: VBoxContainer, mat: MaterialData, sel: Dictionary, necesita: int,
 		repintar: Callable) -> void:
 	var puestas: int = Game.forja.uds_seleccion(sel)
 	var fila := HBoxContainer.new()
 	fila.add_theme_constant_override("separation", 8)
-	MenuScaffold.celda_suelta(fila, mat, LADO_CELDA_ING, "T%d" % int(mat.tier))
+	MenuScaffold._TPastillasModal.celda_suelta(fila, mat, LADO_CELDA_ING, "T%d" % int(mat.tier))
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 0)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -455,7 +455,7 @@ static func ingrediente(armazon, vb: VBoxContainer, mat: MaterialData, sel: Dict
 		lab.custom_minimum_size = Vector2(110, 0)
 		lab.add_theme_color_override("font_color", MaterialItem.crear(mat, ci).color())
 		r.add_child(lab)
-		MenuScaffold.stepper(r, int(sel.get(cal, 0)), 0, disp,
+		MenuScaffold._TRejillas.stepper(r, int(sel.get(cal, 0)), 0, disp,
 			func(n: int) -> void: _poner(sel, ci, disp, n, repintar),
 			func(n: int) -> void: _poner(sel, ci, disp, n, Callable()))
 		vb.add_child(r)
@@ -495,7 +495,7 @@ static func fila_autos(vb: VBoxContainer, cantidad: int, poner_cantidad: Callabl
 	k.text = "Cantidad"
 	k.add_theme_color_override("font_color", Color(0.7, 0.8, 0.95))
 	fila.add_child(k)
-	MenuScaffold.stepper(fila, cantidad, 1, 99, poner_cantidad)
+	MenuScaffold._TRejillas.stepper(fila, cantidad, 1, 99, poner_cantidad)
 	var auto_mej := Button.new()
 	auto_mej.text = "Auto ▲"
 	auto_mej.tooltip_text = "Rellena empezando por el mejor material que tengas (puro, intacto...). Sube la rareza que puede salir."
@@ -526,7 +526,7 @@ static func rejilla_rareza(armazon, vb: VBoxContainer, materiales: Array, tramos
 	var sale: Dictionary = {}
 	for tramo in tramos:
 		var mat_c: float = float(materiales[int(tramo["i"])])
-		cabeceras.append(MenuScaffold.numeros_tramo(tramo))
+		cabeceras.append(MenuScaffold._TRejillas.numeros_tramo(tramo))
 		calidad.append("%d %%" % roundi(mat_c * 100.0))
 		var p_t: int = roundi((Forge.score_final(mat_c, oficio, bono_metal)
 			- Forge.score_final(mat_c, oficio, 0.0)) * 100.0)
@@ -547,9 +547,9 @@ static func rejilla_rareza(armazon, vb: VBoxContainer, materiales: Array, tramos
 		for c in probs_col.size():
 			var p: float = float((probs_col[c] as Array)[int(r)])
 			if p <= 0.0:
-				valores.append(MenuScaffold.GUION)
+				valores.append(MenuScaffold._TRejillas.GUION)
 			else:
 				valores.append("%d%%" % roundi(p * 100.0) if corto else "%s%%" % str(snappedf(p * 100.0, 0.1)))
 		filas.append({"etiqueta": Upgrades.rareza_nombre(int(r)), "color": Upgrades.rareza_color(int(r)),
 			"valores": valores, "extra": str(efectos[int(r)]) if int(r) < efectos.size() else ""})
-	MenuScaffold.rejilla_probs(vb, "pieza", cabeceras, filas, cab_efecto, vb.size.x)
+	MenuScaffold._TRejillas.rejilla_probs(vb, "pieza", cabeceras, filas, cab_efecto, vb.size.x)

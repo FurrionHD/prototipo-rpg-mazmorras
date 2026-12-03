@@ -111,7 +111,7 @@ func _refrescar_anim() -> void:
 	if _muneco == null or not _muneco.hay_dibujo():
 		return
 	# 'modo' 1 = andar de pie, que es el del mapa. La pose de sigilo aqui no dice nada.
-	_muneco.animar(PoseJugador.animacion(PoseJugador.DIR_VECS[_dir], 1, _andando))
+	_muneco.animar(PoseJugador.animacion(PoseJugador._TMontajeEsqueleto.DIR_VECS[_dir], 1, _andando))
 
 
 # El muñeco se dibuja en unidades de mundo con los pies en su nodo, asi que se le pone la escala que

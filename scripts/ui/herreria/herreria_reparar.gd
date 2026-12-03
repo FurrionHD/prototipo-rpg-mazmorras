@@ -68,7 +68,7 @@ func _ficha(vb: VBoxContainer, pj: PersonajeData) -> void:
 	var item: Resource = p["item"]
 	MenuScaffold.titulo_item(vb, Game.escaparate.item_display_name(item), Game.escaparate.color_rareza_de(item),
 		Game.escaparate.intensidad_rareza_de(item))
-	MenuScaffold.banner_item(vb, item, "", "%s  ·  %s" % [SLOT_NOMBRES[slot], pj.nombre])
+	MenuScaffold._TPastillasModal.banner_item(vb, item, "", "%s  ·  %s" % [SLOT_NOMBRES[slot], pj.nombre])
 	vb.add_child(HSeparator.new())
 	var frac: float = Game.desgaste.durabilidad_slot(slot, pj)
 	var maxd: float = Game.desgaste.max_durabilidad(slot, pj)
@@ -90,14 +90,14 @@ func _pie(pj: PersonajeData, p: Dictionary) -> void:
 	vb.add_child(HSeparator.new())
 	if not p.is_empty():
 		var precio: int = Game.desgaste.precio_reparar(String(p["slot"]), pj)
-		MenuScaffold.pastilla(vb, "Reparar  ·  %d monedas" % precio if precio > 0 else "Está a punto",
+		MenuScaffold._TPastillasModal.pastilla(vb, "Reparar  ·  %d monedas" % precio if precio > 0 else "Está a punto",
 			func() -> void: _reparar(String(p["slot"]), pj), true, precio > 0 and Game.tienda.puede_pagar(precio))
 	var suyo: int = Game.desgaste.precio_reparar_todo(pj)
-	MenuScaffold.pastilla(vb, "Todo lo de %s  ·  %d monedas" % [pj.nombre, suyo] if suyo > 0
+	MenuScaffold._TPastillasModal.pastilla(vb, "Todo lo de %s  ·  %d monedas" % [pj.nombre, suyo] if suyo > 0
 		else "%s está a punto" % pj.nombre,
 		func() -> void: _reparar_todo(pj), false, suyo > 0 and Game.tienda.puede_pagar(suyo))
 	var total: int = Game.desgaste.precio_reparar_todo()
-	MenuScaffold.pastilla(vb, "Todo el grupo  ·  %d monedas" % total if total > 0
+	MenuScaffold._TPastillasModal.pastilla(vb, "Todo el grupo  ·  %d monedas" % total if total > 0
 		else "Todo el grupo está a punto",
 		func() -> void: _reparar_todo(null), false, total > 0 and Game.tienda.puede_pagar(total))
 

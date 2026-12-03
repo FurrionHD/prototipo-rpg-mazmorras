@@ -5,7 +5,7 @@
 #  EL BASTON (su indicacion, 26/09): a DOS MANOS y CRUZADO EN DIAGONAL, "tipo baston de pelea": la derecha
 #  (atras) baja junto a la cadera, la izquierda (delante) a la altura del pecho, y el palo pasa POR LAS DOS
 #  MANOS con la cabeza (el orbe) arriba y al frente. Las manos van separadas: el palo lo pone 'palo' (lo que
-#  asoma por detras de la mano derecha, en unidades de mundo; ver PoseJugador.agarre_arma).
+#  asoma por detras de la mano derecha, en unidades de mundo; ver PoseJugador._TProyeccion.agarre_arma).
 #  LA VARITA va en la IZQUIERDA (la mano del escudo) y su gesto es la FLORITURA: la mano sube, la muñeca da un
 #  par de vueltas y la punta sale hacia delante. Una generica para todo (decision suya): la derecha se queda en
 #  la guardia de lo que lleve ('floritura' = con la guardia de siempre, 'floritura_daga' con la de la daga...).

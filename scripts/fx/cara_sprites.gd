@@ -43,7 +43,7 @@ enum Tono {
 	LENGUA,
 }
 
-const R := PoseJugador.CABEZA_R
+const R := PoseJugador._TMontajeEsqueleto.CABEZA_R
 # Cuanto SUBE el ojo por cada columna hacia la derecha en DIAGONAL: los ojos van torcidos, o "se ven
 # raros" (usuario, 18/09/2026). Con 0,5 un ojo de 2 px sube 1 y uno de 4 px sube 2.
 const PENDIENTE_DIAGONAL := 0.5
@@ -201,8 +201,8 @@ static func pintar(esq: Dictionary, piezas: Array, modelo: String) -> void:
 
 # El centro de la cabeza en este fotograma, en pixeles enteros del lienzo.
 static func centro_cabeza(esq: Dictionary) -> Vector2i:
-	var cab: Vector3 = esq["puntos"][PoseJugador.P_CABEZA]
-	var pos: Vector2 = PoseJugador.proyectar(esq, cab, Vector3(R, R, R))["pos"]
+	var cab: Vector3 = esq["puntos"][PoseJugador._TMontajeEsqueleto.P_CABEZA]
+	var pos: Vector2 = PoseJugador._TProyeccion.proyectar(esq, cab, Vector3(R, R, R))["pos"]
 	return Vector2i(int(floor(pos.x)), int(floor(pos.y)))
 
 

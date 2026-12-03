@@ -205,7 +205,7 @@ func _apuntarse() -> void:
 
 
 # Saltarse el ahorro de abajo. Lo ponen las celdas SUELTAS (las de dentro de una ficha, ver
-# MenuScaffold.celda_suelta), que son cuatro y no cuatrocientas.
+# MenuScaffold._TPastillasModal.celda_suelta), que son cuatro y no cuatrocientas.
 #
 # Hace falta porque el ahorro se apoya en que a la celda le vuelva a llegar un aviso: si el primer
 # _draw la pilla antes de que su contenedor la haya colocado, se marca _pendiente y espera a que el
@@ -314,7 +314,7 @@ func _draw() -> void:
 	if marca != "":
 		# Con pie, el nombre se queda con poco mas de la mitad (a la derecha) y el pie con el resto;
 		# sin pie, la banda entera. Si no cabe, primero se achica la letra hasta un minimo legible, y si
-		# ni asi, CARRUSEL (el mismo de las rejillas, ver MenuScaffold.texto_deslizante): cortado no
+		# ni asi, CARRUSEL (el mismo de las rejillas, ver MenuScaffold._TCarruselItems.texto_deslizante): cortado no
 		# se lee, y el nombre de quien lo lleva es el dato que no se puede deducir mirando la celda.
 		var tope3: float = (w * 0.56) if texto_pie != "" else (w - 10.0)
 		var t3: int = maxi(8, int(h * 0.115))
@@ -435,7 +435,7 @@ func _montar_carrusel_marca(tam: int) -> void:
 	tema.default_font_size = tam
 	caja.theme = tema
 	add_child(caja)
-	MenuScaffold.texto_deslizante(caja, marca, Color(0.96, 0.88, 0.62))
+	MenuScaffold._TCarruselItems.texto_deslizante(caja, marca, Color(0.96, 0.88, 0.62))
 	_marca_caja = caja
 	_marca_texto = marca
 	_marca_caja.modulate = Color(0.42, 0.43, 0.46) if disabled else Color.WHITE

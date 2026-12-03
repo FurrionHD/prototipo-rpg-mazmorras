@@ -135,7 +135,7 @@ func _ficha(vb: VBoxContainer) -> void:
 		Game.escaparate.intensidad_rareza_de(item))
 	# Quien la lleva, arriba del todo: mejorar la pieza equivocada no tiene vuelta atras.
 	var duenno: PersonajeData = Game.mejora.quien_lleva(item)
-	MenuScaffold.banner_item(vb, item, "", "La lleva %s" % duenno.nombre if duenno != null else "En el baúl")
+	MenuScaffold._TPastillasModal.banner_item(vb, item, "", "La lleva %s" % duenno.nombre if duenno != null else "En el baúl")
 
 	var meta: Dictionary = Game.desgaste.meta_de(item)
 	var rareza: int = int(meta["rareza"])
@@ -189,7 +189,7 @@ func _ficha(vb: VBoxContainer) -> void:
 	for c in cats:
 		opciones.append({"nombre": Upgrades.cat_nombre(str(c)), "cuantos": int(mj.get(str(c), 0))})
 	vb.add_child(HSeparator.new())
-	MenuScaffold.chips(vb, "QUÉ MEJORAR", opciones, [_cat_idx], _on_cat, 3)
+	MenuScaffold._TPastillasModal.chips(vb, "QUÉ MEJORAR", opciones, [_cat_idx], _on_cat, 3)
 
 	# ATRIBUTOS de la pieza, con en verde lo que sube la categoria elegida.
 	vb.add_child(HSeparator.new())
@@ -200,7 +200,7 @@ func _ficha(vb: VBoxContainer) -> void:
 	rejilla.add_theme_constant_override("h_separation", 20)
 	rejilla.add_theme_constant_override("v_separation", 2)
 	vb.add_child(rejilla)
-	for f in MenuScaffold.filas_mejora(item, int(meta["tier"]), rareza, mj, cat_sel):
+	for f in MenuScaffold._TBarrasMejora.filas_mejora(item, int(meta["tier"]), rareza, mj, cat_sel):
 		_atributo(rejilla, str(f[0]), str(f[1]), "" if al_tope else str(f[2]))
 	# DURABILIDAD en puntos: una mejora de Durabilidad sube el MAXIMO, no el %.
 	var maxd: float = Game.desgaste.max_durabilidad_item(item)
@@ -216,7 +216,7 @@ func _ficha(vb: VBoxContainer) -> void:
 	# columna del delta (76 px) no cabe una explicacion.
 	if delta != "":
 		_atributo(rejilla, "Durabilidad máxima", "%d" % round(maxd), delta)
-	MenuScaffold.bloque_runas(vb, item, true)   # sus runas (mejorar no las toca), compactas
+	MenuScaffold._TRunasSets.bloque_runas(vb, item, true)   # sus runas (mejorar no las toca), compactas
 	t.note(vb, "El núcleo que pide depende del nivel de la pieza, y dentro de su tramo cada mejora cuesta uno más. Gasta también material de su tier, del peor que tengas: la rareza ya está echada.")
 
 	var puede: bool = nucleo != null and Game.mejora.puede_mejorar(item, nucleo)
@@ -229,14 +229,14 @@ func _ficha(vb: VBoxContainer) -> void:
 			txt = "Te falta material"
 	var pie: VBoxContainer = t.acciones()
 	pie.add_child(HSeparator.new())
-	MenuScaffold.pastilla(pie, txt, func() -> void: _mejorar(item, cat_sel), true, puede)
+	MenuScaffold._TPastillasModal.pastilla(pie, txt, func() -> void: _mejorar(item, cat_sel), true, puede)
 
 
 # Un COSTE en su celda: el material, cuanto pide y cuanto tienes (en rojo si no llega).
 func _coste(fila: Container, mat: MaterialData, pide: int, tienes: int, uds: String) -> void:
 	var caja := HBoxContainer.new()
 	caja.add_theme_constant_override("separation", 6)
-	MenuScaffold.celda_suelta(caja, mat, LADO_CELDA_COSTE, "T%d" % int(mat.tier))
+	MenuScaffold._TPastillasModal.celda_suelta(caja, mat, LADO_CELDA_COSTE, "T%d" % int(mat.tier))
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 0)
 	# Con ancho: sin el la columna nace a cero y el autowrap de la ficha parte el nombre letra a letra.
@@ -268,13 +268,13 @@ func _atributo(vb: Container, etiqueta: String, valor: String, delta: String) ->
 	# Con ANCHO fijo el valor y el delta: sin eso el autowrap de la ficha los dejaba a ancho cero y salian
 	# letra a letra (visto en captura). El delta va pegado al valor, no al otro extremo de la fila.
 	var v := Label.new()
-	v.text = MenuScaffold.valor_es(valor)
+	v.text = MenuScaffold._TPiezasMenu.valor_es(valor)
 	v.custom_minimum_size = Vector2(95, 0)
 	row.add_child(v)
 	# El hueco del delta SIEMPRE (vacio si no sube): asi las dos columnas de la rejilla no bailan segun la mejora
-	# elegida, y las runas de debajo (MenuScaffold.bloque_runas compacto, que deja el mismo hueco) caen alineadas.
+	# elegida, y las runas de debajo (MenuScaffold._TRunasSets.bloque_runas compacto, que deja el mismo hueco) caen alineadas.
 	var d := Label.new()
-	d.text = MenuScaffold.valor_es(delta)
+	d.text = MenuScaffold._TPiezasMenu.valor_es(delta)
 	d.custom_minimum_size = Vector2(76, 0)
 	d.add_theme_color_override("font_color", t.VERDE)
 	row.add_child(d)
@@ -301,7 +301,7 @@ func _farol(vb: VBoxContainer, item: Resource, nucleo: MaterialData, al_tope: bo
 		txt = "Mejorar  →  %s casillas" % StatusEffects.num(snappedf(luego, 0.1)) if puede else "Te falta material o alguno de los dos núcleos"
 	var pie: VBoxContainer = t.acciones()
 	pie.add_child(HSeparator.new())
-	MenuScaffold.pastilla(pie, txt, func() -> void: _mejorar(item, Upgrades.LUMINOSIDAD), true, puede)
+	MenuScaffold._TPastillasModal.pastilla(pie, txt, func() -> void: _mejorar(item, Upgrades.LUMINOSIDAD), true, puede)
 
 
 static func categorias(item: Resource) -> Array:
