@@ -3,7 +3,7 @@
 #  EL CADAVER SE VA PONIENDO RANCIO (12/10, lo pidio el jefe: "que se vayan poniendo color rancio segun pasa el
 #  tiempo, y asi se ve el tiempo que pasa realmente"). Recien caido se ve igual que siempre; segun se acerca su hora
 #  de pudrirse (enemy.CADAVER_SEGUNDOS) va tirando a verde-pardo y apagado, y al final se desvanece (lo hace
-#  dungeon_floor._pudrir_cadaveres). Va en self_modulate: el modulate del sprite lo tocan otros (pose, avisos).
+#  dungeon_floor.lejanos._pudrir_cadaveres). Va en self_modulate: el modulate del sprite lo tocan otros (pose, avisos).
 #  Lo calcula cada maquina con su reloj desde lo que le queda al cuerpo, asi que se ve igual en todas.
 # ============================================================
 extends RefCounted

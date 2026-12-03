@@ -136,9 +136,9 @@ func cabe_cria(p: Vector2, data: EnemyData, holgura: float = 4.0) -> bool:
 	var caja: Rect2 = data.cuerpo_en() if data != null and data.tiene_cuerpo() else Rect2(-12, -8, 24, 16)
 	caja.position += p
 	var piso: Node = PisoVivo.primero_de(_pantalla, &"dungeon_floor")
-	if piso != null and piso.has_method("_pisable_px"):
+	if piso != null and (piso.get("actores") != null):
 		for esquina in [caja.position, Vector2(caja.end.x, caja.position.y), Vector2(caja.position.x, caja.end.y), caja.end]:
-			if not piso._pisable_px(esquina):
+			if not piso.actores._pisable_px(esquina):
 				return false
 	for grupo in [_pantalla._enemies, _pantalla._aliados]:
 		for c in grupo:

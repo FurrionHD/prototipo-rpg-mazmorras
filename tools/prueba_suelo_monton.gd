@@ -62,7 +62,7 @@ func _correr() -> void:
 	monton.global_position = donde
 	await get_tree().process_frame
 
-	piso.volcar_a_memoria()
+	piso.memoria_piso.volcar_a_memoria()
 	var mem: Dictionary = Game.memoria_pisos.get(Game.current_floor, {})
 	var en_memoria: Array = (mem.get("suelo", []) as Array).filter(func(d): return d.get("item") == item)
 	_ver(en_memoria.size() == 1, "el monton esta en la memoria del piso")
@@ -72,7 +72,7 @@ func _correr() -> void:
 		p.remove_from_group("pickup")
 		p.queue_free()
 	await get_tree().process_frame
-	piso.adoptar_foto(mem)
+	piso.memoria_piso.adoptar_foto(mem)
 	await get_tree().process_frame
 	var vuelto: Node = null
 	for p in get_tree().get_nodes_in_group("pickup"):

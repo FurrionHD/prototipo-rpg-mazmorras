@@ -57,7 +57,7 @@ func persistente_piso(piso: int) -> Dictionary:
 	if not Game.mazmorra_persistente.has(piso):
 		Game.mazmorra_persistente[piso] = {"agotados": {}, "zonas_vistas": {}, "nonces": {}}
 	# 'nonces' llego despues: las partidas guardadas antes no traen la clave (celda -> nonce del
-	# nacimiento vivo de ese sitio; ver DungeonFloor._material_del_sitio).
+	# nacimiento vivo de ese sitio; ver DungeonFloor._TEstanqueRecolectables._material_del_sitio).
 	var d: Dictionary = Game.mazmorra_persistente[piso]
 	if not d.has("nonces"):
 		d["nonces"] = {}

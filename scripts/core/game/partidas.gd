@@ -208,8 +208,8 @@ func exportar_partida(para_volcado: bool = false) -> SaveData:
 	var piso: Node = get_tree().get_first_node_in_group("dungeon_floor")
 	# En la arena se guarda como si estuvieras en el pueblo (ver _sin_arena).
 	var en_mazmorra: bool = piso != null and not Game._muriendo and not Game.dev._sin_arena_en_curso
-	if en_mazmorra and piso.has_method("volcar_a_memoria"):
-		piso.volcar_a_memoria()
+	if en_mazmorra and (piso.get("memoria_piso") != null):
+		piso.memoria_piso.volcar_a_memoria()
 
 	var player := get_tree().get_first_node_in_group("player")
 

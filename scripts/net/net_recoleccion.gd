@@ -176,7 +176,7 @@ func _barrer_respawns() -> void:
 		_agotados_sesion.erase(s)
 		var celda := Vector2i(s.y, s.z)
 		# El NONCE lo pone el host y viaja con el mensaje: es lo que hace que la tirada del material
-		# salga IGUAL en todas las maquinas (ver dungeon_floor._material_del_sitio). Antes cada una
+		# salga IGUAL en todas las maquinas (ver dungeon_floor.estanque_recolectables._material_del_sitio). Antes cada una
 		# tiraba por su cuenta y la misma veta salia de cobre normal en una y veteado en la otra.
 		var nonce: int = randi()
 		for p in Net.peers_en("piso:%d" % s.x):
@@ -221,8 +221,8 @@ func _revivir_celda(celda: Vector2i, piso: int, nonce: int = 0) -> void:
 		return
 	var pv: PisoVivo = _piso_vivo_de(piso)
 	var piso_nodo: Node = pv.primero(&"dungeon_floor") if pv != null else get_tree().get_first_node_in_group("dungeon_floor")
-	if piso_nodo != null and piso_nodo.has_method("revivir_celda"):
-		piso_nodo.revivir_celda(celda, nonce)
+	if piso_nodo != null and (piso_nodo.get("salon_jefe") != null):
+		piso_nodo.salon_jefe.revivir_celda(celda, nonce)
 
 
 # ¿Llevo el piso 'piso' (numero de juego)? Con un solo piso vivo es la cuenta de antes (mi lugar es un piso y

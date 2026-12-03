@@ -87,7 +87,7 @@ func _marcar_boss(piso: int, muerto: bool, restan: float = -1.0) -> void:
 # entrar despues de un rato en el pueblo.
 #
 # Aqui NO se planta el bicho: solo se suelta el sello. Plantarlo es cosa del dueño del piso, que es
-# quien simula alli (dungeon_floor._repoblar_boss), o del propio piso al construirse.
+# quien simula alli (dungeon_floor.salon_jefe._repoblar_boss), o del propio piso al construirse.
 func _barrer_bosses() -> void:
 	if not Net.es_host:
 		return
@@ -138,8 +138,8 @@ func _boss_caido(piso: int) -> void:
 	if Net.pisos.mi_piso() != piso:
 		return
 	var f: Node = get_tree().get_first_node_in_group("dungeon_floor")
-	if f != null and f.has_method("abrir_salidas"):
-		f.abrir_salidas()
+	if f != null and (f.get("actores") != null):
+		f.actores.abrir_salidas()
 
 
 # LOS JEFES VAN POR SU CUENTA: este reloj NO mira si hay expedicion abierta (el de las vetas si). Su reloj

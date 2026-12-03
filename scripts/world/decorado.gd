@@ -25,14 +25,14 @@ var agua: Dictionary = {}
 # HACIA DONDE CORRE cada celda del riachuelo: { celda: Vector2i unitario }. La sabe el trazado (el
 # cauce va del manantial al lago) y hasta ahora se tiraba, asi que el agua se dibujaba siempre
 # bajando, fuera cual fuera el rumbo del cauce. Quien pinta la gira con ella (ver
-# TerrenoSprites.giro_para y DungeonFloor._pintar_capa).
+# TerrenoSprites.giro_para y DungeonFloor._TGeometria._pintar_capa).
 var agua_dir: Dictionary = {}
 var sumidero: Dictionary = {}
 # EL LAGO. DISJUNTO de `agua`: son dos capas distintas porque el riachuelo CORRE y el lago esta en
 # calma (ver TerrenoSprites._pintar_agua), y como se mueve una baldosa es cosa del TileSet, no del
 # dibujo. La junta entre los dos no se ve igualmente, pero por otro motivo: la MASCARA de cada capa
 # se calcula contra la UNION de las dos, asi que en la celda donde se tocan ninguna pone bit y
-# ninguna dibuja orilla ni espuma. Ver DungeonFloor._pintar_capa.
+# ninguna dibuja orilla ni espuma. Ver DungeonFloor._TGeometria._pintar_capa.
 #
 # Y ademas responde otra pregunta: `agua` es "¿que baldosa pinto?", `lago` es "¿donde se pesca?",
 # que es lo que necesitan la colision del charco, el lanzamiento y el nado de los peces.
@@ -53,7 +53,7 @@ var _vetadas: Dictionary = {}   # celdas prohibidas para el riachuelo (ver gener
 
 
 # 'vetadas' = celdas por las que el riachuelo NO puede pasar ni nacer ni acabar: donde van las
-# escaleras y las puertas del piso (ver DungeonFloor._celdas_de_salidas). Se trazaba por cualquier
+# escaleras y las puertas del piso (ver DungeonFloor._TGeometria._celdas_de_salidas). Se trazaba por cualquier
 # suelo y pasaba por debajo de la escalera al pueblo.
 func generar(gen: DungeonGenerator, celda_estanque: Vector2i, tam_estanque: Vector2i,
 		sem: int, con_flores: bool = false, vetadas: Dictionary = {}) -> void:

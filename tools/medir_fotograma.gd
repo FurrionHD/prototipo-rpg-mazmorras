@@ -192,7 +192,7 @@ func _medir_guardado() -> void:
 		["owned_* dup", func(): Game.owned_weapons.duplicate(); Game.owned_armor.duplicate()],
 		["jugadores_mundo dup", func(): Game.jugadores_mundo.duplicate()],
 		["companeros()", func(): Game.companeros()],
-		["volcar piso", func(): var pi = get_tree().get_first_node_in_group("dungeon_floor"); if pi: pi.volcar_a_memoria()],
+		["volcar piso", func(): var pi = get_tree().get_first_node_in_group("dungeon_floor"); if pi: pi.memoria_piso.volcar_a_memoria()],
 		["exportar ENTERO", func(): Game.partidas.exportar_partida()],
 		["exportar PARA VOLCADO", func(): Game.partidas.exportar_partida(true)],
 	]

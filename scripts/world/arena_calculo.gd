@@ -38,7 +38,7 @@ const ARENA_MIN := Vector2i(7, 5)
 const ENEMIGOS_POR_CELDA := 3
 
 # Al crecer se tolera ESTA cantidad de roca en la fila o columna nueva. Es para las estalagmitas,
-# que son de 1x1 (ver dungeon_floor.FORMACION_CAJA): una sola no deberia partir una arena en dos.
+# que son de 1x1 (ver dungeon_floor.geometria.FORMACION_CAJA): una sola no deberia partir una arena en dos.
 # Mas de una ya es una pared de verdad y ahi el lado se para.
 const ROCA_TOLERADA := 1
 
@@ -62,7 +62,7 @@ static func tam_deseado(enemigos: int) -> Vector2i:
 	return (TAM_BASE + Vector2i(extra, extra)).min(TAM_MAX)
 
 
-# La celda que contiene un punto en pixeles. Mismo criterio que DungeonFloor.celda_de_px (floor):
+# La celda que contiene un punto en pixeles. Mismo criterio que DungeonFloor._TAvisosPiso.celda_de_px (floor):
 # si los dos no coinciden, la arena se dibuja medio desplazada respecto a donde estan los cuerpos.
 static func celda_de_px(p: Vector2) -> Vector2i:
 	return Vector2i(floori(p.x / float(DungeonGenerator.CELDA)),

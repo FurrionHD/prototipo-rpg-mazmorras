@@ -17,7 +17,7 @@ const ALTO := 18
 # son 96 px de una imagen de 2880 y no se puede juzgar si hay costura o no. Lo que se aprueba ahi
 # es un puñado de pixeles, asi que hay que verlos.
 const ZOOM_LAGO := 6
-const LAGO_TAM := Vector2i(5, 4)     # = DungeonFloor.ESTANQUE_CELDAS
+const LAGO_TAM := Vector2i(5, 4)     # = DungeonFloor._TEstanqueRecolectables.ESTANQUE_CELDAS
 const SEM_LAGO := 20260905
 
 
@@ -135,7 +135,7 @@ func _escena(atlas: Image, estilo: String = "picada") -> Image:
 			var c := Vector2i(x, y)
 			# En la cueva, SUELO TAMBIEN DEBAJO DEL MURO: su borde ondula y no llena la celda, asi
 			# que si no, por los huecos se ve el fondo. Es lo mismo que hace el juego (ver
-			# DungeonFloor._construir_geometria), y si aqui no se replicara, el render enseñaria
+			# DungeonFloor._TGeometria._construir_geometria), y si aqui no se replicara, el render enseñaria
 			# unos agujeros negros que en la partida no existen.
 			if not solido[y][x] or estilo == "cueva":
 				_baldosa(img, atlas, TerrenoSprites.celda_para("suelo", c, 0, SEM), c)
@@ -354,7 +354,7 @@ func _lago_real(atlas: Image) -> Image:
 	# visor seguira siendo representativo mientras sean del mismo orden.
 	gen.generar(72, 52, SEM_LAGO, 14, Vector2i(8, 6), Vector2i(18, 12), 3)
 	# La sala del charco: la primera que admita el estanque con su anillo de orilla, que es la misma
-	# regla que usa DungeonFloor._elegir_estanque.
+	# regla que usa DungeonFloor._TEstanqueRecolectables._elegir_estanque.
 	var centro := Vector2i.MAX
 	for sala in gen.salas:
 		if sala.size.x >= LAGO_TAM.x + 4 and sala.size.y >= LAGO_TAM.y + 4:

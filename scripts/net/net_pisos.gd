@@ -51,8 +51,8 @@ func _rel_brote(paredes_px: Array, dur: float, amp: float, col: Color, lugar: St
 @rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
 func _pintar_brote(paredes_px: Array, dur: float, amp: float, col: Color) -> void:
 	var piso: Node = Game.get_tree().get_first_node_in_group("dungeon_floor")
-	if piso != null and piso.has_method("pintar_aviso_pared"):
-		piso.pintar_aviso_pared(paredes_px, dur, amp, col)
+	if piso != null and (piso.get("avisos_piso") != null):
+		piso.avisos_piso.pintar_aviso_pared(paredes_px, dur, amp, col)
 
 
 # LOS TIRONES DEL OTRO JUGADOR, MEDIDOS (09/10, playtest: "a veces veo el personaje de mi hermano a tirones"). Antes de
@@ -929,7 +929,7 @@ func _viaje_ok(nuevo: int, bajando: bool, agotados: Dictionary = {}, nonces: Dic
 # --- FOTO de un piso: el formato de Game.memoria_pisos, apto para la red -----------------------
 # Se manda la RUTA del EnemyData (.tres de disco) en vez del recurso, como ya se hace con los
 # materiales del suelo (ver _item_a_dict). load() cachea, asi que al rehidratar sale la MISMA
-# instancia y la comparacion de identidad del boss (dungeon_floor._restaurar_estado) sigue valiendo.
+# instancia y la comparacion de identidad del boss (dungeon_floor.memoria_piso._restaurar_estado) sigue valiendo.
 # El "suelo" NO va: en sesion los drops los lleva Net (_suelo/_drops); meterlos aqui los duplicaria.
 func _mem_a_red(mem: Dictionary) -> Dictionary:
 	var out: Array = []

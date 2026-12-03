@@ -36,9 +36,12 @@ NODOS = {
     "pantalla": ("scripts/ui/combat.gd", "scripts/ui/pantalla", None, "_pantalla", DE_PANTALLA),
     # LA COLA DE EFECTOS (combat_fx.gd, un Node): desde fuera se llama _fx.x / fx.x (combat._fx, _pantalla._fx...)
     "fx": ("scripts/fx/combat_fx.gd", "scripts/fx/fx_combate", None, "_fx", DE_PANTALLA | {"get_parent", "is_queued_for_deletion"}),
+    # EL PISO DE LA MAZMORRA (dungeon_floor.gd, Node2D): desde fuera se le llama piso.x, _piso.x, suelo.x...
+    "piso": ("scripts/world/dungeon_floor.gd", "scripts/world/piso", None, "_piso",
+             DE_PANTALLA | {"add_to_group", "get_parent", "z_index", "to_local", "to_global", "global_position"}),
 }
 # Prefijos que SIEMPRE son ese nodo (se reescriben todos los nombres); con cualquier otro, solo los nombres unicos.
-PRE_FUERTE = {"pantalla": r"_pantalla|pantalla|combat|_combat", "fx": r"_fx|fx"}
+PRE_FUERTE = {"pantalla": r"_pantalla|pantalla|combat|_combat", "fx": r"_fx|fx", "piso": r"piso|_piso|piso_nodo|suelo"}
 # Como se llama a la pantalla desde fuera (los modulos: _pantalla; la escena: combat; las pruebas: pelea, espejo...)
 PRE_PANTALLA = r"(?:_pantalla|pantalla|combat|_combat|pelea|_pelea|espejo|anfitrion|cp|pv|_espejo|mia|pt|host|_host)"
 

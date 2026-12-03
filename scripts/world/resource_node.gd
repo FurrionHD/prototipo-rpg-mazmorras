@@ -299,7 +299,7 @@ func _crear_aspecto_placeholder(color: Color) -> void:
 # MULTIJUGADOR: nada que sincronizar AQUI, pero no es gratis. El invitado genera el mismo piso con
 # Net.semilla_host y deriva el color por su cuenta; que le salga el MISMO material depende de que la
 # tirada este sembrada con (semilla del piso, celda, nonce), y el nonce del respawn lo manda el host
-# (ver dungeon_floor._material_del_sitio y Net.recoleccion._revivir_celda). Cuando esa tirada iba al randf()
+# (ver dungeon_floor.estanque_recolectables._material_del_sitio y Net.recoleccion._revivir_celda). Cuando esa tirada iba al randf()
 # global, cada uno veia un sub-tier distinto en la misma veta.
 func _crear_destellos(tam: Vector2, esquina: Vector2) -> void:
 	if material_data == null:

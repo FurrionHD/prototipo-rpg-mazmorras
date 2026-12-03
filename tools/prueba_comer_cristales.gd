@@ -158,7 +158,7 @@ func _correr() -> void:
 		# Que nadie se lo coma antes de mirarlo.
 		for x in get_tree().get_nodes_in_group("enemy"):
 			x.set_physics_process(false)
-		piso._pudrir_cadaveres()
+		piso.lejanos._pudrir_cadaveres()
 		await _esperar(3)
 		var nuevos: Array = _cristales_en_suelo()
 		_ver(nuevos.size() == antes + 1, "sale un cristal")
@@ -170,7 +170,7 @@ func _correr() -> void:
 		# La arena no es un piso numerado y no se guarda: se le pone uno de mentira para mirar la foto.
 		if piso._piso_construido <= 0:
 			piso._piso_construido = 999
-		piso.volcar_a_memoria()
+		piso.memoria_piso.volcar_a_memoria()
 		var mem: Dictionary = Game.memoria_pisos.get(piso._piso_construido, {})
 		var hay: bool = false
 		for d in (mem.get("enemigos", []) as Array):

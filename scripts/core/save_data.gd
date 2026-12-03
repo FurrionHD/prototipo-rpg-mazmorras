@@ -450,7 +450,7 @@ const TRAZADO_ACTUAL := 2
 # ============================================================
 #  SELLO DE LOS RECOLECTABLES
 #  Hermano del anterior, pero para DONDE se ponen los sitios de recoleccion (vetas, plantas,
-#  maderas, sal, silvestres, carbon: ver DungeonFloor._repartir_por_rondas y los topes de al lado).
+#  maderas, sal, silvestres, carbon: ver DungeonFloor._TEstanqueRecolectables._repartir_por_rondas y los topes de al lado).
 #  Esa colocacion tampoco se guarda, sale del codigo, y el trazado no la cubre: cambiando solo el
 #  reparto, el piso sigue teniendo la misma forma pero los nodos se mueven, y lo que la partida
 #  guardaba POR CELDA de ellos se queda apuntando a sitios vacios. Se ve en el MAPA, que pinta la

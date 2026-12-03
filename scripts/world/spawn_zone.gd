@@ -170,7 +170,7 @@ func _intentar_parto() -> void:
 		return
 	# Ocupacion REAL de la sala (los que pario ella MAS los que se le han mudado por manada), no
 	# solo _vivos: si no, una sala llena de migrantes seguia pariendo por encima de su aforo.
-	if piso.enemigos_en_zona(zona_idx) >= max_vivos:
+	if piso.poblacion.enemigos_en_zona(zona_idx) >= max_vivos:
 		return            # la zona esta llena: calla hasta que mates a alguno
 	var sitio: Dictionary = _elegir_celda()
 	if sitio.is_empty():
@@ -179,7 +179,7 @@ func _intentar_parto() -> void:
 	# CERCA del jugador (a la vista): si el piso esta lleno se recicla al mas lejano para que nazca
 	# en tus narices, igual que un brote. LEJOS (no lo ves): reciclado normal, con su liston.
 	var cerca: bool = _cerca_del_jugador(sitio)
-	if not piso.hay_sitio(true, cerca):
+	if not piso.poblacion.hay_sitio(true, cerca):
 		return            # el piso entero esta al tope y no habia a quien reciclar
 
 	var brote: bool = brotes_activos and randf() < prob_brote
@@ -220,9 +220,9 @@ func engendrar(sitio: Dictionary, cantidad: int, brote: bool = false, forzar_rec
 	var celdas_pared: Array = []
 	for c in celdas:
 		celdas_pared.append(c["pared"])
-	if not piso.montar_aviso(_fx, celdas_pared, dur, amp, col):
+	if not piso.avisos_piso.montar_aviso(_fx, celdas_pared, dur, amp, col):
 		_fx.iniciar_tramo(lado, dur, amp, col, paredes_px)
-	# MULTIJUGADOR: el que solo ESPEJA este piso no tiene zonas vivas (muere en piso.hay_sitio), asi que
+	# MULTIJUGADOR: el que solo ESPEJA este piso no tiene zonas vivas (muere en piso.poblacion.hay_sitio), asi que
 	# sin esto veia salir los bichos de una pared lisa, sin el temblor: el brote se le comia de golpe.
 	if Net.activo:
 		Net.pisos.anunciar_brote(paredes_px, dur, amp, col, _lugar())
@@ -278,7 +278,7 @@ func _abrir_pared() -> void:
 	var nacidos: int = 0
 	for suelo in _fx_suelos:
 		# El brote se SALTA el aforo de la sala (max_vivos): es un evento, no el goteo normal. El
-		# tope del PISO si se respeta (lo mira _nacer via piso.hay_sitio), que es el que cuida el
+		# tope del PISO si se respeta (lo mira _nacer via piso.poblacion.hay_sitio), que es el que cuida el
 		# rendimiento. Un parto normal si obedece el aforo. Ademas, en un brote se fuerza el
 		# reciclado (forzar = _fx_forzar): si el piso esta lleno, borra al mas lejano para que el
 		# brote entre COMPLETO -o el goteo cercano nazca- en vez de quedarse sin sitio.
@@ -301,11 +301,11 @@ func _abrir_pared() -> void:
 # del sitio donde nacio, que es lo que los dejaba pegados a la pared que los pario).
 # Devuelve null si no cabe (tope de la zona, tope del piso o tabla vacia).
 func _nacer(pos: Vector2, reciclar: bool = true, saltar_aforo: bool = false, forzar: bool = false):
-	if piso == null or not piso.hay_sitio(reciclar, forzar):
+	if piso == null or not piso.poblacion.hay_sitio(reciclar, forzar):
 		return null
 	if not saltar_aforo and _vivos.size() >= max_vivos:
 		return null
-	var data: EnemyData = piso.elegir_enemigo()
+	var data: EnemyData = piso.poblacion.elegir_enemigo()
 	if data == null:
 		return null
 	var e = piso.crear_enemigo(data, pos, wander_radius)
@@ -365,8 +365,8 @@ func _elegir_celda() -> Dictionary:
 	var validas: Array = []
 	for p in partos:
 		# Una pared que TODAVIA esta prestada al parto anterior no vuelve a parir: volver a cogerla
-		# dejaria un agujero permanente cuando el primero la devuelva. Ver DungeonFloor.celda_rota.
-		if piso.celda_rota(p["pared"]):
+		# dejaria un agujero permanente cuando el primero la devuelva. Ver DungeonFloor._TAvisosPiso.celda_rota.
+		if piso.avisos_piso.celda_rota(p["pared"]):
 			continue
 		if _libre_de_jugadores(piso.gen.centro_px(p["suelo"]), puestos):
 			validas.append(p)

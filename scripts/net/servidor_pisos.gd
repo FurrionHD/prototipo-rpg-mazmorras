@@ -48,7 +48,7 @@ func montar(piso_red: int, numero_juego: int, foto: Dictionary = {}) -> PisoVivo
 	if ya != null:
 		return ya
 	PisoVivo.por_piso = true
-	# La foto entra por donde entra siempre: dungeon_floor._restaurar_estado la busca en Game.memoria_pisos por su numero
+	# La foto entra por donde entra siempre: dungeon_floor.memoria_piso._restaurar_estado la busca en Game.memoria_pisos por su numero
 	# de red. Va por clave, asi que no pisa a los demas pisos.
 	if not foto.is_empty():
 		Game.memoria_pisos[piso_red] = foto
@@ -106,6 +106,6 @@ func foto_de(piso_red: int) -> Dictionary:
 	if pv == null:
 		return {}
 	var suelo: Node = pv.primero(&"dungeon_floor")
-	if suelo != null and suelo.has_method("volcar_a_memoria"):
-		suelo.volcar_a_memoria()
+	if suelo != null and (suelo.get("memoria_piso") != null):
+		suelo.memoria_piso.volcar_a_memoria()
 	return Game.memoria_pisos.get(piso_red, {})

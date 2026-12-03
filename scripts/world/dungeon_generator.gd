@@ -82,7 +82,7 @@ func generar_arena(sala: Vector2i) -> void:
 #
 # La del JEFE es la excepcion: va la PRIMERA, en el centro y sin dados. Primera porque asi el sitio
 # es suyo -- el rechazo por solape de abajo aparta a las demas, no a ella -- y en el centro porque
-# es donde el resto del codigo la espera (ver DungeonFloor._sala_central, que sigue de respaldo).
+# es donde el resto del codigo la espera (ver DungeonFloor._TEstanqueRecolectables._sala_central, que sigue de respaldo).
 func _trazar_salas(max_salas: int, sala_min: Vector2i, sala_max: Vector2i,
 		jefe_mult: float = 0.0) -> void:
 	if jefe_mult > 0.0:
@@ -120,7 +120,7 @@ func _trazar_salas(max_salas: int, sala_min: Vector2i, sala_max: Vector2i,
 
 	# Y la del jefe se va AL FINAL de la lista. Tiene que ir la primera mientras se trazan (para que
 	# el sitio sea suyo y las demas la esquiven), pero `salas[0]` es LA BOCA DEL PISO para quien
-	# construye el nivel (DungeonFloor._colocar_actores): dejandola ahi, aparecias dentro de la sala
+	# construye el nivel (DungeonFloor._TActores._colocar_actores): dejandola ahi, aparecias dentro de la sala
 	# del jefe y la escalera de subir se plantaba en su sala. El orden de `zonas` no se toca -- la
 	# zona de cada celda se pregunta por zona_en(), no por la posicion en esta lista.
 	if sala_jefe >= 0 and salas.size() > 1:
@@ -203,10 +203,10 @@ func _excavar(c: Vector2i, zona: int) -> void:
 
 # Vuelve a convertir en ROCA una celda ya excavada: es lo contrario de _excavar y lo usan las
 # FORMACIONES de la cueva (una columna de piedra en medio de una sala, ver
-# DungeonFloor._sembrar_formaciones).
+# DungeonFloor._TActores._sembrar_formaciones).
 #
 # Quitarla de su zona no es un detalle: `zonas[z].celdas` es la lista por la que MERODEAN los
-# bichos de esa sala (ver DungeonFloor._crear_zonas). Si la celda se quedara en la lista, la IA
+# bichos de esa sala (ver DungeonFloor._TZonasPiso._crear_zonas). Si la celda se quedara en la lista, la IA
 # elegiria de vez en cuando como destino un sitio que ahora es piedra maciza y el bicho se pasaria
 # el rato empotrado contra ella.
 func poner_roca(c: Vector2i) -> void:

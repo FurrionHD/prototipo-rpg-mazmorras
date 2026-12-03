@@ -186,13 +186,13 @@ func _zona_de_grietas() -> Array:
 				var v: Vector2i = c + Vector2i(dx, dy)
 				if out.has(v):
 					continue
-				if _piso != null and _piso.has_method("celda_pintada") and not _piso.celda_pintada(v):
+				if _piso != null and (_piso.get("avisos_piso") != null) and not _piso.avisos_piso.celda_pintada(v):
 					continue
 				# NI SOBRE EL AGUA. El riachuelo y el charco estan PINTADOS, asi que pasaban el filtro
 				# de arriba y la grieta los cruzaba tan tranquila: una raja de piedra dibujada encima
 				# de la corriente, que ademas se ve por encima del agua animada porque las grietas van
 				# las ultimas de todo. Lo que se raja es la roca; el agua ni se raja ni se tapa.
-				if _piso != null and _piso.has_method("celda_con_agua") and _piso.celda_con_agua(v):
+				if _piso != null and (_piso.get("avisos_piso") != null) and _piso.avisos_piso.celda_con_agua(v):
 					continue
 				out[v] = true
 	return out.keys()
@@ -220,7 +220,7 @@ func _vecinas_de(rotas: Array[Vector2i]) -> Array:
 			var v: Vector2i = c + d
 			if suyas.has(v) or out.has(v):
 				continue
-			if _piso != null and _piso.has_method("celda_rota") and _piso.celda_rota(v):
+			if _piso != null and (_piso.get("avisos_piso") != null) and _piso.avisos_piso.celda_rota(v):
 				continue
 			out[v] = true
 	return out.keys()
@@ -274,7 +274,7 @@ func iniciar_tramo(lado: float, dur: float, amp: float, color: Color, paredes: A
 
 
 # Que se borre solo al cumplirse el aviso. Lo usa el AVISO REPLICADO (ver
-# DungeonFloor.pintar_aviso_pared): el que solo espeja el piso no tiene reloj de parto que lo quite,
+# DungeonFloor._TAvisosPiso.pintar_aviso_pared): el que solo espeja el piso no tiene reloj de parto que lo quite,
 # porque los bichos no nacen en su maquina. Los avisos propios NO usan esto: los borra SpawnZone al
 # abrir la pared, que es cuando de verdad se convierten en bichos.
 func borrarse_al_acabar(dur: float) -> void:
@@ -319,7 +319,7 @@ func _caras_de(celdas: Array[Vector2i]) -> Array:
 		# piedra pintado sobre la corriente se lee como un borron, no como un agujero. Un parto del
 		# jefe en el suelo si puede caer sobre el cauce, asi que la comprobacion va ANTES del atajo
 		# del suelo, que devuelve true a ciegas.
-		if _piso != null and _piso.has_method("celda_con_agua") and _piso.celda_con_agua(c):
+		if _piso != null and (_piso.get("avisos_piso") != null) and _piso.avisos_piso.celda_con_agua(c):
 			out.append(false)
 			continue
 		# EL SUELO SIEMPRE LLEVA AGUJERO. Se mira cenital, asi que un boquete en el suelo se ve entero
@@ -418,7 +418,7 @@ const CAPA_BOQUETE := 8
 
 var _tapias: Array = []   # [{cuerpo: StaticBody2D, r: float}] -- 'r' es cuando le toca cerrarse
 # CUANTO del boquete corta el paso, en celdas desde su centro. Lo pone quien lo lanza a partir del
-# TAMAÑO DEL JEFE (ver DungeonFloor._radio_solido_de): tapiarlo entero deja al bicho encajonado entre
+# TAMAÑO DEL JEFE (ver DungeonFloor._TActores._radio_solido_de): tapiarlo entero deja al bicho encajonado entre
 # su propio agujero y la pared. -1 = no se tapia nada, que es lo que toca cuando el jefe es tan
 # grande respecto a su corro que cualquier parte solida lo encerraria.
 var solido_radio: int = 9999
@@ -565,7 +565,7 @@ func _exit_tree() -> void:
 	# encima (ver iniciar_capa). Lo unico que hay que soltar es el registro de "en obras".
 	# Y se sueltan del registro de "en obras" AUNQUE la capa ya no valga: si no, un piso regenerado
 	# heredaria celdas marcadas para siempre y esa pared no volveria a parir nunca.
-	if _piso != null and is_instance_valid(_piso) and _piso.has_method("soltar_celdas_rotas"):
-		_piso.soltar_celdas_rotas(_celdas)
-		_piso.soltar_celdas_rotas(_celdas_halo)
+	if _piso != null and is_instance_valid(_piso) and (_piso.get("avisos_piso") != null):
+		_piso.avisos_piso.soltar_celdas_rotas(_celdas)
+		_piso.avisos_piso.soltar_celdas_rotas(_celdas_halo)
 	_capa = null

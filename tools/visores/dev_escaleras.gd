@@ -51,7 +51,7 @@ func _piso(piso: int) -> void:
 		await get_tree().process_frame
 	var suelo: Node = _buscar(mundo, "abrir_salidas")
 	if suelo != null:
-		suelo.abrir_salidas()
+		suelo.actores.abrir_salidas()
 	await get_tree().process_frame
 	for e in get_tree().get_nodes_in_group("enemy"):
 		(e as Node).queue_free()

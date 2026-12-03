@@ -141,7 +141,7 @@ const CAPAS := {
 	#  LA SALA DEL JEFE
 	#  Cuatro motivos que se pintan SOLO dentro de su sala y del anillo de muro que la rodea. Van en
 	#  GRIS NEUTRO a proposito: el color de cada jefe lo pone el modulate de su TileMapLayer (ver
-	#  DungeonFloor._tenir_sala_jefe), asi que un mismo motivo vale para el limo azul del Rey Slime y
+	#  DungeonFloor._TGeometria._tenir_sala_jefe), asi que un mismo motivo vale para el limo azul del Rey Slime y
 	#  para la piedra del Minotauro sin duplicar ni una fila de atlas.
 	#
 	#  Y por eso las cuatro son BASE menos "limo": lo que decide si un motivo necesita mascara es si
@@ -196,7 +196,7 @@ static func _cuantas(capa: String) -> int:
 # desde el primer dia y meter el siguiente es añadir una entrada aqui con su paleta.
 #
 # 'formaciones' = si en este tramo crecen columnas de piedra sueltas en medio de las salas (ver
-# DungeonFloor._sembrar_formaciones). La mazmorra de arriba esta picada por alguien y sus salas son
+# DungeonFloor._TActores._sembrar_formaciones). La mazmorra de arriba esta picada por alguien y sus salas son
 # limpias; una cueva natural no.
 #
 # 'estilo' = QUE PINTORES usa. No basta con cambiar la paleta: probado y dicho por el usuario --
@@ -1112,7 +1112,7 @@ static func _pintar_brote(d: PackedByteArray, W: int, o: Vector2i, rampa: Array,
 #      segun un ruido continuo. Es lo que mas se nota de lejos, y es lo que hacia que la primera
 #      version -- misma forma, otro color -- se leyera como "la misma pared peor iluminada".
 #      Como la roca deja de llenar su celda, hace falta suelo pintado debajo: lo pone
-#      DungeonFloor._construir_geometria en los tramos de cueva.
+#      DungeonFloor._TGeometria._construir_geometria en los tramos de cueva.
 #   2) ESTRATOS. Bandas horizontales onduladas de tono distinto, como la roca sedimentaria. La
 #      piedra picada no las tiene (se las lleva el cincel) y son lo que dice "esto es natural".
 #   3) NADA DE CRESTA NI CHAFLANES. Esos tres detalles son de canteria.

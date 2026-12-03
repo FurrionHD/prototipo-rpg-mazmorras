@@ -44,14 +44,14 @@ func linea_de_tiro_libre(a: Combatant, b: Combatant) -> bool:
 	if _tm.cuerpo_de(a) == null or _tm.cuerpo_de(b) == null:
 		return true
 	var piso: Node = PisoVivo.primero_de(_pantalla, &"dungeon_floor")
-	if piso == null or not piso.has_method("_pisable_px"):
+	if piso == null or not (piso.get("actores") != null):
 		return true
 	var l: Array = _linea_suelo(a, b)
 	var desde: Vector2 = l[0]
 	var hasta: Vector2 = l[1]
 	var pasos: int = maxi(1, ceili(desde.distance_to(hasta) / PASO_LINEA))
 	for k in range(1, pasos):
-		if not piso._pisable_px(desde.lerp(hasta, float(k) / float(pasos))):
+		if not piso.actores._pisable_px(desde.lerp(hasta, float(k) / float(pasos))):
 			return false
 	return true
 
@@ -83,11 +83,11 @@ func _toca_suelo(desde: Vector2, dir: Vector2, largo: float, e: Combatant) -> bo
 # Cuanto se puede ir por el suelo desde 'desde' hacia 'dir' antes de dar con pared (hasta 'largo').
 func _largo_hasta_pared(desde: Vector2, dir: Vector2, largo: float) -> float:
 	var piso: Node = PisoVivo.primero_de(_pantalla, &"dungeon_floor")
-	if piso == null or not piso.has_method("_pisable_px"):
+	if piso == null or not (piso.get("actores") != null):
 		return largo
 	var s: float = PASO_LINEA
 	while s < largo:
-		if not piso._pisable_px(desde + dir * s):
+		if not piso.actores._pisable_px(desde + dir * s):
 			return maxf(s - PASO_LINEA, 0.0)
 		s += PASO_LINEA
 	return largo

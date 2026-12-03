@@ -264,7 +264,8 @@ def _juzgar(texto: str, codigo, colgada: bool):
         return "COLGADA", fallos + motor
     # (03/12) un SCRIPT ERROR es MAL aunque la prueba diga TODO BIEN: asi se escondian llamadas rotas al trocear (las pruebas de
     # arboles pasaban con 28 funciones que ya no existian). En el banco de 0e7b948d no salia ninguno: no hay ruido que tapar.
-    if codigo != 0 or fallos or motor:
+    # Los Parse Error de recursos (prueba_bd_partida carga a proposito un .tres roto) siguen contando solo sin marca de exito.
+    if codigo != 0 or fallos or any("SCRIPT ERROR" in m for m in motor) or (motor and not exito):
         return "MAL", fallos + motor
     if exito:
         return "BIEN", []

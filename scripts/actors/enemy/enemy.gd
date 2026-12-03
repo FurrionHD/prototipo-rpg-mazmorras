@@ -1696,7 +1696,7 @@ var es_boss: bool = false
 # no de donde es el bicho. Los dos se desacompasan (una transicion de escalera a medias, o en multi
 # el piso de otro), y cuando divergen el cronometro se apunta en el piso equivocado -- o no se apunta,
 # porque sellar_boss_caido filtra por BOSSES.has(piso), y entonces boss_disponible dice que si para
-# siempre: jefe infinito. Es la misma trampa que ya se corrigio en dungeon_floor._colocar_boss.
+# siempre: jefe infinito. Es la misma trampa que ya se corrigio en dungeon_floor.actores._colocar_boss.
 var piso_nacido: int = -1
 
 
@@ -1791,8 +1791,8 @@ func morir() -> void:
 		# pueblo (ya no se olvida), vuelve por reloj (ver Game.reloj_jefes.BOSS_RESPAWN).
 		Game.reloj_jefes.sellar_boss_caido(mi_piso)
 		var piso: Node = PisoVivo.primero_de(self, &"dungeon_floor")
-		if piso != null and piso.has_method("abrir_salidas"):
-			piso.abrir_salidas()
+		if piso != null and (piso.get("actores") != null):
+			piso.actores.abrir_salidas()
 		# MULTIJUGADOR: el atajo y la tienda se abren para TODA la sesion, y a quien este en este
 		# piso se le abren las salidas tambien (si no, no veria aparecer la bajada).
 		Net.jefes.avisar_boss_caido(mi_piso)
@@ -2137,8 +2137,8 @@ func _corro_al_que_unirse():
 		# Ni en una SALA que ya este a tope de aforo (aunque el corro concreto tenga hueco): dos
 		# corros pequeños en la misma sala grande sumaban un amontonamiento igual de feo.
 		if piso != null and n.zona_idx >= 0:
-			var aforo: int = piso.aforo_de_zona(n.zona_idx)
-			if aforo > 0 and piso.enemigos_en_zona(n.zona_idx) >= aforo:
+			var aforo: int = piso.poblacion.aforo_de_zona(n.zona_idx)
+			if aforo > 0 and piso.poblacion.enemigos_en_zona(n.zona_idx) >= aforo:
 				continue
 		if not _linea_de_vision_libre(n.global_position):
 			continue

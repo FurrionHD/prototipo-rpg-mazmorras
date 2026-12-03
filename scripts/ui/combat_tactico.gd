@@ -1359,11 +1359,11 @@ func _en_arena(p: Vector2) -> bool:
 # ¿Toda la huella de ESTE cuerpo en 'p' cae sobre suelo que se pisa?
 func _sobre_suelo(p: Vector2, cuerpo: Node2D) -> bool:
 	var piso: Node = PisoVivo.primero_de(_pantalla, &"dungeon_floor")
-	if piso != null and piso.has_method("_pisable_px"):
+	if piso != null and (piso.get("actores") != null):
 		var h: Rect2 = _huella(cuerpo)
 		for esquina in [h.position, Vector2(h.end.x, h.position.y),
 				Vector2(h.position.x, h.end.y), h.end]:
-			if not piso._pisable_px(p + esquina):
+			if not piso.actores._pisable_px(p + esquina):
 				return false
 	return true
 

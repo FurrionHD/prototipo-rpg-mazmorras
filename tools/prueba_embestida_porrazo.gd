@@ -63,7 +63,7 @@ func _montar() -> Array:
 	var C: float = float(DungeonGenerator.CELDA)
 	var pe: Vector2 = (Vector2(sitio) + Vector2(0.5, 0.5)) * C
 	# EL CUERPO, ANTES QUE EL ENEMIGO. El piso duerme (sin fisica) a los enemigos lejos de todos los jugadores
-	# (dungeon_floor._congelar_lejanos, cada poco): creado con el cuerpo aun donde lo dejo el caso anterior (+400), si
+	# (dungeon_floor.lejanos._congelar_lejanos, cada poco): creado con el cuerpo aun donde lo dejo el caso anterior (+400), si
 	# el barrido caia en medio el enemigo se quedaba dormido medio segundo y la embestida salia tarde. Pasaba a ratos,
 	# con el ordenador cargado (la bateria a 4 a la vez).
 	if _av == null:

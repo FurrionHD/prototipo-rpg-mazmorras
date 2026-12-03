@@ -1,6 +1,6 @@
 # ============================================================
 #  fishing_spot.gd
-#  EL CHARCO. Una sala por piso lleva uno (ver DungeonFloor._elegir_estanque) y es el unico sitio
+#  EL CHARCO. Una sala por piso lleva uno (ver DungeonFloor._TEstanqueRecolectables._elegir_estanque) y es el unico sitio
 #  donde se pesca. A diferencia de una veta, el charco NO SE AGOTA: los peces vuelven.
 #
 #  Lo que lo separa de los otros tres oficios es que su minijuego NO TAPA EL MUNDO. Picar una veta
@@ -458,7 +458,7 @@ func _crear_aspecto() -> void:
 	# la excepcion a la regla de resource_node.gd ("los recolectables no tienen colision, estorbar no
 	# es interesante"): aqui la colision no estorba, DEFINE el sitio -- sin ella el jugador se planta
 	# encima de los peces y el hilo, y toda la puesta en escena deja de tener sentido.
-	# Capa por defecto, la misma que los muros del piso (ver DungeonFloor._construir_geometria).
+	# Capa por defecto, la misma que los muros del piso (ver DungeonFloor._TGeometria._construir_geometria).
 	#
 	# UNA CAJA POR TIRA HORIZONTAL de celdas y no una por celda: un lago de veinte celdas se cubre
 	# con cuatro o cinco cajas en vez de veinte. Y no un CollisionPolygon2D, que seria concavo (hay
@@ -647,13 +647,13 @@ func _piso() -> int:
 
 func _semilla() -> int:
 	var piso = PisoVivo.primero_de(self, &"dungeon_floor")
-	if piso != null and piso.has_method("_semilla_del_piso"):
-		return int(piso._semilla_del_piso())
+	if piso != null and (piso.get("geometria") != null):
+		return int(piso.geometria._semilla_del_piso())
 	return int(Game.semilla_mundo)
 
 
 # El RNG del PROXIMO pez que nazca en este charco. Sembrado con (semilla del piso, celda, nonce),
-# igual que el material de una veta al reaparecer (ver DungeonFloor._material_del_sitio): asi el
+# igual que el material de una veta al reaparecer (ver DungeonFloor._TEstanqueRecolectables._material_del_sitio): asi el
 # invitado ve nadar exactamente los mismos bichos que el host sin que viaje nada por el cable, y
 # eso sigue siendo cierto DESPUES del primer respawn.
 #

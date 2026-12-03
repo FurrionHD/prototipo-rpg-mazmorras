@@ -98,7 +98,7 @@ func _correr() -> void:
 	# no hay ninguno, el que pelea es el jugador de la propia sala). Asi esta parte no miraba nada.
 	var brotes: int = 0
 	for i in 4:
-		if piso.provocar_brote(jug.global_position):
+		if piso.dev_piso.provocar_brote(jug.global_position):
 			brotes += 1
 		await _segundos(2.5)
 		_revisar(arena, "brote %d" % (i + 1))
