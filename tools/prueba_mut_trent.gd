@@ -169,7 +169,7 @@ func _pelea() -> void:
 	_ver(toc.costra <= 0.0 and toc.costra_rota and is_equal_approx(toc.current_hp, hp1 - toc.costra_max * 0.5),
 		"se rompe y lo que sobra va a la vida")
 	var antes: int = combat._enemies.size()
-	en.costra_rota(toc)
+	en.crias_costras.costra_rota(toc)
 	var bichos: Array = combat._enemies.filter(func(c): return c.sprite_res.contains("enemigos_invocados/bicho_"))
 	_ver(not toc.costra_rota and combat._enemies.size() == antes + 1 and bichos.size() == 1,
 		"al romperse suelta un bicho del ambar (%s)" % [bichos.map(func(c): return c.nombre)])
@@ -181,17 +181,17 @@ func _pelea() -> void:
 	# Tope de dos vivos: dos roturas mas, uno mas y ya no.
 	toc.costra = 1.0
 	toc.take_damage(2.0)
-	en.costra_rota(toc)
+	en.crias_costras.costra_rota(toc)
 	toc.costra = 1.0
 	toc.take_damage(2.0)
-	en.costra_rota(toc)
+	en.crias_costras.costra_rota(toc)
 	bichos = combat._enemies.filter(func(c): return c.sprite_res.contains("enemigos_invocados/bicho_"))
 	_ver(bichos.size() == 2, "sin pasar de dos bichos vivos (%d)" % bichos.size())
 	# Vuelve ENTERA a los tres turnos suyos.
-	en.costra_vuelve(toc)
-	en.costra_vuelve(toc)
+	en.rarezas.costra_vuelve(toc)
+	en.rarezas.costra_vuelve(toc)
 	_ver(toc.costra <= 0.0, "a los dos turnos aun no")
-	en.costra_vuelve(toc)
+	en.rarezas.costra_vuelve(toc)
 	_ver(is_equal_approx(toc.costra, toc.costra_max), "al tercero vuelve entera")
 	tm.pasivas_vista._tick_costra()
 	_ver(not bool(tm.pasivas_vista._costra_var.get(cu, true)), "y se le vuelve a ver con su ambar")
@@ -216,10 +216,10 @@ func _pelea() -> void:
 	toc.chupa_enraizados = 0.06   # (el de la pelea es el Tocon: se le presta la pasiva)
 	toc.current_hp = toc.max_hp * 0.5
 	var vida_toc: float = toc.current_hp
-	en._chupar_enraizados(toc)
+	en.crias_costras._chupar_enraizados(toc)
 	_ver(is_equal_approx(yo.current_hp, yo.max_hp), "sin enraizar no le chupa")
 	yo.apply_status(StatusEffects.Id.ENRAIZADO, 2)
-	en._chupar_enraizados(toc)
+	en.crias_costras._chupar_enraizados(toc)
 	var quitado: float = yo.max_hp - yo.current_hp
 	_ver(is_equal_approx(quitado, yo.max_hp * 0.06), "enraizado le quita el 6 %% de su maxima (%.2f)" % quitado)
 	_ver(is_equal_approx(toc.current_hp - vida_toc, quitado), "y se cura justo eso (+%.2f)" % (toc.current_hp - vida_toc))

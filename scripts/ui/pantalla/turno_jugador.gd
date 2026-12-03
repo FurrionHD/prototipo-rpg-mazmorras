@@ -81,7 +81,7 @@ func _begin_player_turn() -> void:
 		_pantalla.figuras._seleccionar(_pantalla._enemies.find(prov_t))
 	# La IMBUICION ya NO baja aqui: dura ATAQUES, no turnos. Ver _gastar_imbue().
 	# LA CAPA DE AMBAR del set Ambar (03/11): rota, vuelve a los tantos turnos suyos (la costra del Tocon, ver alli).
-	_pantalla.enemigos.costra_vuelve(_pantalla._player)
+	_pantalla.enemigos.rarezas.costra_vuelve(_pantalla._player)
 	# Estados alterados (KAN-58): tick al inicio del turno (DoT, expira, aturdido).
 	var ev: Dictionary = _pantalla._player.tick_statuses()
 	if _pantalla._player.filas_pendiente:   # (30/11) FILAS CERRADAS (Cobertura)
@@ -94,7 +94,7 @@ func _begin_player_turn() -> void:
 	# (23/11) donde empieza tu turno: PLANTADO (arbol del basico de la ballesta) mira si te has movido desde aqui.
 	_pantalla.turno_mapa.marcar_inicio_turno(_pantalla._player)
 	_pantalla.habilidades.tiro.empieza_turno(_pantalla._player)   # (03/12) PLANTADO y AFIANZADO duran hasta aqui
-	_pantalla.enemigos.revisar_capullos()
+	_pantalla.enemigos.rarezas.revisar_capullos()
 	_log_tick(_pantalla._player, ev)
 	# (02/12) LA REPLICA (Golpe sismico, Temblor): al empezar tu turno, el suelo vuelve a sacudir donde cayo.
 	var rep_g: Array = _pantalla.turno_mapa.charcos.zonas_grandes_dueno(_pantalla._player)
@@ -106,10 +106,10 @@ func _begin_player_turn() -> void:
 			return
 	# (06/11) Desde aqui, todo lo que pase es de SU accion: una fila en el registro (ver combat_registro.gd).
 	_pantalla.registro.abrir(_pantalla._player)
-	_pantalla.enemigos.turno_junto_al_iman(_pantalla._player)
-	_pantalla.enemigos.campo_magnetico(_pantalla._player)
+	_pantalla.enemigos.rarezas.turno_junto_al_iman(_pantalla._player)
+	_pantalla.enemigos.rarezas.campo_magnetico(_pantalla._player)
 	# (20/11) EL SET NOCHE DE LUNA: la fase de este turno (y en menguante, se cura).
-	_pantalla.enemigos.fase_de_luna_runa(_pantalla._player)
+	_pantalla.enemigos.rarezas.fase_de_luna_runa(_pantalla._player)
 	_pantalla._update_hp()
 	if not _pantalla._player.is_alive():
 		_pantalla._set_log("%s cae por el daño de sus estados. ☠" % _pantalla._player.nombre, "s")

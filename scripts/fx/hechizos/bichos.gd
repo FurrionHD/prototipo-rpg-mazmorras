@@ -474,7 +474,7 @@ func _pintar_micelio(e: Dictionary) -> void:
 # Aplastamiento del Rey.
 #
 # DOS COSAS QUE SON EL 90% DE QUE FUNCIONE:
-#  1. Es UNO, no uno por victima. De eso se encarga CombatFX._marcar_efectos_de_grupo, que deja una
+#  1. Es UNO, no uno por victima. De eso se encarga CombatFX._TGestosFx._marcar_efectos_de_grupo, que deja una
 #     sola portadora por tanda. Antes caian tres bolas sueltas sobre tres tarjetas, que es
 #     justamente lo que no pasa cuando un bicho enorme te salta encima.
 #  2. SALE DEL BICHO, no del cielo. Un salto tiene origen; una piedra que cae del techo, no. Por eso
@@ -529,7 +529,7 @@ func _pintar_splat(e: Dictionary) -> void:
 
 
 # EL RADIO DE UN EFECTO QUE CUBRE A VARIOS. 'ancho' es lo que abarca el grupo alcanzado (lo pone
-# CombatFX._marcar_efectos_de_grupo en la portadora); 'k' es cuanto de eso ocupa este dibujo y
+# CombatFX._TGestosFx._marcar_efectos_de_grupo en la portadora); 'k' es cuanto de eso ocupa este dibujo y
 # 'suelo' el minimo para que en 1v1 siga viendose gordo.
 #
 # Se saca del ANCHO y no del peso del golpe a proposito: el dibujo tiene que tapar justo a quien

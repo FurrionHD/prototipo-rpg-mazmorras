@@ -228,7 +228,7 @@ func _probar_aberracion(combat, t, e, al: Array) -> void:
 	# Carne que se cierra.
 	e.regen_cortada = 0
 	e.current_hp = e.max_hp * 0.5
-	combat.enemigos._regenerar(e)
+	combat.enemigos.adornos._regenerar(e)
 	_ver(is_equal_approx(e.current_hp, e.max_hp * 0.58), "al empezar su turno se cura el 8%% (%.1f de %.1f)" % [e.current_hp, e.max_hp])
 	# La luz de un arma imbuida se la corta.
 	var q = al[0]
@@ -244,10 +244,10 @@ func _probar_aberracion(combat, t, e, al: Array) -> void:
 	q.imbue_pct = pct0
 	_ver(e.regen_cortada == 2, "un golpe con luz le corta la regeneracion")
 	var hp1: float = e.current_hp
-	combat.enemigos._regenerar(e)
-	combat.enemigos._regenerar(e)
+	combat.enemigos.adornos._regenerar(e)
+	combat.enemigos.adornos._regenerar(e)
 	_ver(is_equal_approx(e.current_hp, hp1), "dos turnos suyos sin curarse")
-	combat.enemigos._regenerar(e)
+	combat.enemigos.adornos._regenerar(e)
 	_ver(e.current_hp > hp1, "y al tercero vuelve a curarse")
 	# El fuego no se la corta.
 	q.imbue_elemento = Elementos.Elemento.FUEGO

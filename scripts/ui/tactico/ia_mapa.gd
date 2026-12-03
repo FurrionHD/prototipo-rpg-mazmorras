@@ -45,7 +45,7 @@ var _decididas: Dictionary = {}   # Combatant -> AbilityData
 
 func _decidir_de_lejos(e: Combatant) -> bool:
 	if _pantalla._dps_on or e.silenciado() or e.charging != null \
-			or _pantalla.enemigos._invocacion_lista(e) != null:
+			or _pantalla.enemigos.invocar._invocacion_lista(e) != null:
 		return false
 	var buenas: Array = []
 	for ab in e.habilidades:

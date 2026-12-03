@@ -95,7 +95,7 @@ func _correr() -> void:
 
 	print("2) CORTES DE VIENTO")
 	var hp0: float = yo.current_hp
-	combat.enemigos.cortes_tras_golpe(vendaval, yo)
+	combat.enemigos.golpes_extra.cortes_tras_golpe(vendaval, yo)
 	_ver(_log(combat).contains("corte de viento"), "el corte sale tras su golpe")
 	var d1: float = hp0 - yo.current_hp
 	print("   corte: %.2f de daño (o esquivado)" % d1)

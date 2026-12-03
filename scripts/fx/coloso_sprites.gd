@@ -446,7 +446,7 @@ static func _montar_encaje(anims: Array, esc: float) -> void:
 		p["agacha"] = SpriteLienzo.tramos(t, agacha_keys)
 		p["mece"] = -0.5 * SpriteLienzo.tramos(t, retro_keys)
 		return p
-	# LOS BICHOS ENCAJAN A 18 fps: es la duracion que espera CombatFX.T_ENCAJE.
+	# LOS BICHOS ENCAJAN A 18 fps: es la duracion que espera CombatFX._TGestosFx.T_ENCAJE.
 	_montar_animacion(anims, esc, "encaje", false, 18.0, pose, true, 1, 4)
 
 

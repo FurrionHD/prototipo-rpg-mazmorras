@@ -257,7 +257,7 @@ const DIR_VECS := [
 #     al personaje se le mira siempre de frente; las otras siete serian imagenes que no mira nadie.
 #   * 'cadaver' es justo lo contrario -- UN marco por cada una de las ocho -- porque en el mapa no
 #     se te ve morir, pero puedes haber caido mirando a cualquier lado.
-#   * 'encaje' a 18 fps NO ES NEGOCIABLE: es lo que espera CombatFX.T_ENCAJE (0,22 s x 4 marcos).
+#   * 'encaje' a 18 fps NO ES NEGOCIABLE: es lo que espera CombatFX._TGestosFx.T_ENCAJE (0,22 s x 4 marcos).
 #     Con cualquier otro numero el golpe se reproduce estirado o comprimido.
 const ANIMS := [
 	{"n": "idle", "loop": true, "fps": 4.0, "dirs": 8, "marcos": 8, "ultimo": false},

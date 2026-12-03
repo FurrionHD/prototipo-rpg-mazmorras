@@ -179,7 +179,7 @@ func _pintar_luz_negra(b: Vector2, rg: float, w: float, sem: float) -> void:
 
 # CURACION: la espiral verde que sube por el que se cura (EspiralCura, el mismo dibujo que en el mapa).
 # Sustituye al halo de luz de antes, que el usuario veia como una explosion encima del personaje: una
-# cura no revienta, sube. Dura lo que tarda la barra en llenarse (CombatFX.T_SUBIDA_CURA), que es lo
+# cura no revienta, sube. Dura lo que tarda la barra en llenarse (CombatFX._TBarrasFx.T_SUBIDA_CURA), que es lo
 # que hace que se lea como "se esta curando" y no como un fogonazo.
 #
 # La MENOR y la MAYOR son el mismo dibujo: la espiral se mide por la FIGURA que envuelve, no por lo

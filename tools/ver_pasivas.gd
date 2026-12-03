@@ -473,7 +473,7 @@ func _hoja_empujon(salida: String) -> void:
 
 
 # LA BARRA DE TURNOS con el empujon (tu ficha retrocede con su estela y destella) y el numero de la EMBOSCADA con su
-# marca, tal como salen en la pelea (misma fuente y tamaño que CombatFX._soltar_numero_de).
+# marca, tal como salen en la pelea (misma fuente y tamaño que CombatFX._TNumerosFx._soltar_numero_de).
 func _hoja_barra(salida: String) -> void:
 	var tiempos: Array = [-0.05, 0.0, 0.15, 0.35, 0.6]
 	var hoja := Image.create(LADO * tiempos.size(), LADO, false, Image.FORMAT_RGBA8)
@@ -608,7 +608,7 @@ func _al_alcance(e: Dictionary, dvec: Vector2, alc: float) -> Vector2:
 # golpe y se estira a ese adelanto mas la cola (CombatFX.T_ANIM_COLA).
 # 'clave' = la de su tiempo de golpe; 'anim' = la animacion que pone.
 func _marco_golpe(g: Dictionary, t: float, clave: String = "golem_golpe", anim: String = "embestida") -> int:
-	var adel: float = float(CombatFX.IMPACTO_ANIM_MAPA.get(clave, CombatFX.T_ANIM_ADELANTO))
+	var adel: float = float(CombatFX.IMPACTO_ANIM_MAPA.get(clave, CombatFX._TGestosFx.T_ANIM_ADELANTO))
 	var dur: float = adel + CombatFX.T_ANIM_COLA
 	var n: int = (g["spr"] as AnimatedSprite2D).sprite_frames.get_frame_count(StringName(anim + "_0"))
 	return clampi(int(floor((t + adel) / dur * float(n))), 0, n - 1)

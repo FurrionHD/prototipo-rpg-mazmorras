@@ -63,13 +63,13 @@ func _correr() -> void:
 	combat._update_hp()
 	combat.final_pelea._end(true)
 	await get_tree().process_frame
-	var hubo_cola: bool = combat._fx != null and (combat._fx.ocupado() or not combat._fx.barras_quietas())
+	var hubo_cola: bool = combat._fx != null and (combat._fx.ocupado() or not combat._fx.barras_fx.barras_quietas())
 	var t0: int = Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < 8000 and not combat._continue_button.visible:
 		await get_tree().process_frame
 	var tardo: int = Time.get_ticks_msec() - t0
 	# En el fotograma en que sale el boton, ¿seguia animandose el golpe o bajando la barra?
-	var visto_mientras: bool = combat._fx != null and (combat._fx.ocupado() or not combat._fx.barras_quietas())
+	var visto_mientras: bool = combat._fx != null and (combat._fx.ocupado() or not combat._fx.barras_fx.barras_quietas())
 	_ver(hubo_cola, "el golpe mortal se anima (cola ocupada o barra bajando tras acabar la pelea)")
 	_ver(not visto_mientras, "el Continuar no sale mientras se anima el golpe ni mientras baja la barra")
 	_ver(combat._continue_button.visible and not combat._continue_button.disabled,

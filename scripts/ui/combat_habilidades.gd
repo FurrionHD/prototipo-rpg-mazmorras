@@ -2394,13 +2394,13 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 	# puesto en ese instante (ver _color_golpe), y la imbuicion se aplica en este mismo bloque de
 	# efectos. Pintandolo antes, el Filo emponzoñado salia de acero -- el bote gris, el liquido gris y
 	# la hoja sin cambiar de color-- porque todavia no se habia envenenado nada.
-	_pantalla.enemigos._fx_adorno(_pantalla._player, ab, _pantalla._objetivo())
+	_pantalla.enemigos.adornos._fx_adorno(_pantalla._player, ab, _pantalla._objetivo())
 	# Y LO QUE TE ECHAS TU ENCIMA (el Voto de guardia: pegas Y te cubres). Va aparte del adorno
 	# porque estas SI hacen daño, asi que su dibujo de golpe ya se ha pintado sobre el enemigo.
 	# (En el mapa, las que ya tienen su efecto nuevo -- suelo_roto -- no sacan su dibujo viejo encima: el
 	# martillo gigante en alto del Martillo de guerra salia al soltarlo y tapaba al personaje.)
 	if not (en_mapa and ab.suelo_roto >= 0):
-		_pantalla.enemigos._fx_sobre_mi(ab)
+		_pantalla.enemigos.adornos._fx_sobre_mi(ab)
 	# EL SET FILO DE AIRE: la forma alargada, a quien la normal no ha tocado.
 	if en_mapa:
 		var ya: Array = reparto_mapa.map(func(d): return d["c"])

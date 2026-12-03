@@ -141,7 +141,7 @@ func _retirar_aliado(c: Combatant) -> void:
 		b["panel"].add_theme_stylebox_override("panel", _pantalla.figuras._sb_bloque(false))
 		b["chips"].visible = false
 		if _pantalla._fx != null:
-			_pantalla._fx.pintar_estados(b, [], false)   # ver _apagar_bloque
+			_pantalla._fx.estados_fx.pintar_estados(b, [], false)   # ver _apagar_bloque
 		# Y se QUITA de la fila, no solo se apaga: la fila no hace wrap (216 px por bloque en un
 		# viewport de 1152), asi que si el que huyo sigue ocupando sitio, el bloque del que vuelve a
 		# entrar se saldria de la pantalla. Su entrada se queda en _bloques_aliados para no
@@ -160,7 +160,7 @@ func _retirar_aliado(c: Combatant) -> void:
 func _pausa_lectura() -> void:
 	# LOS CONTRAATAQUES, LOS ULTIMOS. Se encolan aqui, con todos los golpes del bicho ya dentro, para
 	# que se vean DESPUES de su ataque y no encima. Ver _soltar_contraataques.
-	_pantalla.enemigos._soltar_contraataques()
+	_pantalla.enemigos.defensa_jugador._soltar_contraataques()
 	# La cola se suelta ANTES del _update_hp: asi lo primero que se ve es la embestida, y la vida
 	# baja detras, mientras la tarjeta vuelve a su sitio.
 	var dur: float = _pantalla._fx.arrancar_cola() if _pantalla._fx != null else 0.0

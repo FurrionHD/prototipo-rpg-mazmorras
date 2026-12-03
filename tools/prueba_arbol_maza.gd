@@ -243,7 +243,7 @@ func _aplastamiento() -> void:
 	_ver(is_equal_approx(otro.fac_capa_lado, 0.15), "Detras de la maza: el pegado con capa del 15 %% (%.2f)" % otro.fac_capa_lado)
 	_ver(yo.rebota_cubierto > 0.0, "Rebotar el golpe: queda puesto mientras estas cubierto")
 	var g: float = float(combat._gauge[es[0]])
-	combat.enemigos.al_parar(es[0], yo, 10.0, true)
+	combat.enemigos.defensa_jugador.al_parar(es[0], yo, 10.0, true)
 	_ver(float(combat._gauge[es[0]]) < g, "al parar un golpe, el que pega pierde barra")
 
 
@@ -325,17 +325,17 @@ func _muro() -> void:
 	_ver(b != null and float(b.extra("muro_castigo", 0.0)) > 0.0, "el protegido lleva el Castigo dentro de su Baluarte")
 	_ver(otro.fac_capas_golpe(false) < 0.95, "Capa del muro: una capa de bloqueo")
 	var hp: float = es[0].current_hp
-	combat.enemigos._muro_al_encajar(es[0], otro)
+	combat.enemigos.defensa_jugador._muro_al_encajar(es[0], otro)
 	_ver(es[0].current_hp < hp, "Castigo: el que le pega se come un mazazo")
 	_ver(es[0].cargas_control(AT) == 1, "Castigo que marea: 1 de Mareo")
 	var hp2: float = es[0].current_hp
-	combat.enemigos._muro_al_encajar(es[0], otro)
+	combat.enemigos.defensa_jugador._muro_al_encajar(es[0], otro)
 	_ver(is_equal_approx(es[0].current_hp, hp2), "una vez por enemigo y turno")
 	var hp_yo: float = es[1].current_hp
-	combat.enemigos._muro_al_encajar(es[1], yo)
+	combat.enemigos.defensa_jugador._muro_al_encajar(es[1], yo)
 	_ver(is_equal_approx(es[1].current_hp, hp_yo), "al que te pega a ti, no (sin Castigo para todos)")
 	otro.current_hp = otro.max_hp * 0.2
-	combat.enemigos._muro_al_encajar(es[2], otro)
+	combat.enemigos.defensa_jugador._muro_al_encajar(es[2], otro)
 	_ver(otro.current_hp > otro.max_hp * 0.25, "Cerrar la brecha: bajo el 30 %, se cura")
 
 

@@ -68,7 +68,7 @@ func _tras_accion_jugador_varios(objs: Array) -> void:
 	# meter un enemigo nuevo con los golpes de un area a medias (es el mismo motivo del remate de arriba).
 	for e in _pantalla._enemies.duplicate():
 		if e.costra_rota:
-			_pantalla.enemigos.costra_rota(e)
+			_pantalla.enemigos.crias_costras.costra_rota(e)
 	# EL QUE ACTUABA PUEDE HABER CAIDO en su propia accion (el Filo de reflejo de la segadora, 30/09).
 	if _pantalla._player != null and not _pantalla._player.is_alive():
 		_pantalla.altas._caer_aliado(_pantalla._player)
@@ -102,7 +102,7 @@ var _continuar_esperando := false
 func _animando_algo() -> bool:
 	if _pantalla._fx == null:
 		return false
-	return _pantalla._fx.ocupado() or not _pantalla._fx.barras_quietas() or (_pantalla._espejo and _pantalla.espejo.impactos_en_espera())
+	return _pantalla._fx.ocupado() or not _pantalla._fx.barras_fx.barras_quietas() or (_pantalla._espejo and _pantalla.espejo.impactos_en_espera())
 
 
 func mostrar_continuar() -> void:
@@ -141,7 +141,7 @@ func _end(player_won: bool, fled: bool = false) -> void:
 	# accion enemiga (ver _soltar_contraataques), y si el que mata al ultimo bicho es uno de ellos, la
 	# pelea se cierra por aqui sin pasar por _pausa_lectura: sin esta linea, el golpe que gana el
 	# combate era justo el unico que no se veia.
-	_pantalla.enemigos._soltar_contraataques()
+	_pantalla.enemigos.defensa_jugador._soltar_contraataques()
 	if _pantalla._fx != null:
 		_pantalla._fx.arrancar_cola()
 	_pantalla.espejo._soltar_impactos_red()

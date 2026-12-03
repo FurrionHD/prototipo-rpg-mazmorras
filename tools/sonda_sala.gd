@@ -216,7 +216,7 @@ func _hacer_orden(orden: String, nombre: String) -> String:
 						if a.is_alive():
 							vic = a
 							break
-					p.enemigos._enemy_begin_charge(e, hab, vic)
+					p.enemigos.invocar._enemy_begin_charge(e, hab, vic)
 					return "ok"
 			return "sin_florecido"
 		"soltar_hechizo":
@@ -303,7 +303,7 @@ func _hacer_orden(orden: String, nombre: String) -> String:
 			for c in p._enemies:
 				var e: Combatant = c
 				if e.is_alive() and e.mutacion == &"pina":
-					p.enemigos._soltar_cria(e)
+					p.enemigos.crias_costras._soltar_cria(e)
 					return "ok:" + e.nombre
 			return "sin_pina"
 		"eco_sombras":
@@ -356,7 +356,7 @@ func _hacer_orden(orden: String, nombre: String) -> String:
 						e.charging = null
 						p.enemigos._enemy_use_ability(e, ya, vic_l)
 					"acechador_cargar":
-						p.enemigos._enemy_begin_charge(e, cl, vic_l)
+						p.enemigos.invocar._enemy_begin_charge(e, cl, vic_l)
 				p._update_hp()
 				return "ok:" + vic_l.nombre
 			return "sin_cazador"
@@ -381,7 +381,7 @@ func _hacer_orden(orden: String, nombre: String) -> String:
 					al.luna_magia = 0.24
 					al.luna_cura = 0.06
 					al.turnos_luna = Combatant.FASE_LLENA
-					p.enemigos.fase_de_luna_runa(al)
+					p.enemigos.rarezas.fase_de_luna_runa(al)
 					p._update_hp()
 					return "ok:" + al.nombre
 			return "sin_aliado"

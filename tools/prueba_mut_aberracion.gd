@@ -217,14 +217,14 @@ func _correr() -> void:
 	var vida_otro: float = otro.current_hp if otro != null else 0.0
 	var tiradas: int = 0
 	while is_equal_approx(yo.current_hp, vida_yo) and tiradas < 8:   # (la esquiva magica, si la hay, no siempre)
-		combat.enemigos._tentaculos_que_cuelgan(oj)
+		combat.enemigos.crias_costras._tentaculos_que_cuelgan(oj)
 		tiradas += 1
 	_ver(yo.current_hp < vida_yo, "al pegado le azotan (%.1f de daño en %d tiradas)" % [vida_yo - yo.current_hp, tiradas])
 	if otro != null:
 		_ver(is_equal_approx(otro.current_hp, vida_otro), "al que esta lejos, nada")
 	_ver(_log(combat).contains("Los tentáculos de") and _log(combat).contains("de daño a %s" % yo.nombre), "su linea en el registro")
 	var vida_m: float = yo.current_hp
-	combat.enemigos._tentaculos_que_cuelgan(gm)
+	combat.enemigos.crias_costras._tentaculos_que_cuelgan(gm)
 	_ver(is_equal_approx(yo.current_hp, vida_m), "la Masa no los tiene")
 	# El daño: magico de Rayo 0,35 del de un golpe magico suyo (aprox., sin variacion).
 	var r: Dictionary = StatsMath.resolve_magico_enemigo(oj, yo, true)
@@ -251,7 +251,7 @@ func _correr() -> void:
 	print("7) INMUNE AL ATURDIDO: LA CARGA SE CORTA CON OTRAS COSAS")
 	oj.apply_status(StatusEffects.Id.ATURDIDO)
 	_ver(not oj.has_status(StatusEffects.Id.ATURDIDO), "en la pelea tampoco le entra el Aturdido")
-	combat.enemigos._enemy_begin_charge(oj, ojo, yo)
+	combat.enemigos.invocar._enemy_begin_charge(oj, ojo, yo)
 	_ver(oj.charging == ojo, "empieza a cargar El ojo se abre")
 	oj.status_resist = 0.0
 	# (01/12, las barras de control) un Miedo que ENTRA: al mutante uno solo ya no le llena la barra
@@ -259,7 +259,7 @@ func _correr() -> void:
 	combat.control_golpe._cortar_por_control()
 	_ver(oj.charging == null, "el Miedo se la corta")
 	oj.statuses = oj.statuses.filter(func(s): return s.id() != StatusEffects.Id.MIEDO)
-	combat.enemigos._enemy_begin_charge(oj, ojo, yo)
+	combat.enemigos.invocar._enemy_begin_charge(oj, ojo, yo)
 	var linea: String = combat.control_golpe.desplazado(oj, 40.0, yo)
 	_ver(oj.charging == null and linea != "", "moverla 40 se la corta (%s)" % linea)
 

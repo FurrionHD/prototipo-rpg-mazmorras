@@ -50,7 +50,7 @@ const ANIMS := {
 	# EL BRAMIDO (01/10): coge aire y brama en el 4o de 8 a 8 fps (0,375 s: IMPACTO_ANIM_MAPA "mino_bramido"), la cabeza
 	# atras, el hacha en alto y el otro brazo abierto.
 	"mino_bramido": {"hoja": "mino_bramido", "dirs": 8, "marcos": 8, "fps": 8.0, "loop": false},
-	# ENCAJAR (01/10): ya golpeado se echa atras y se rehace; 4 marcos a 18 fps como todos (CombatFX.T_ENCAJE).
+	# ENCAJAR (01/10): ya golpeado se echa atras y se rehace; 4 marcos a 18 fps como todos (CombatFX._TGestosFx.T_ENCAJE).
 	"encaje": {"hoja": "mino_encaje", "dirs": 8, "marcos": 4, "fps": 18.0, "loop": false},
 	# MORIR (01/10): de rodillas soltando el hacha y se vence boca abajo. El CADAVER es su ultimo fotograma ('desde').
 	"muerte": {"hoja": "mino_muerte", "dirs": 8, "marcos": 8, "fps": 9.0, "loop": false},

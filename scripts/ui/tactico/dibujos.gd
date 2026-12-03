@@ -467,7 +467,7 @@ func _dibujo_mapa(ev: Dictionary, vuelo: float) -> void:
 		ConstructoAire.sobre_cuerpo(arena, ConstructoAire.Modo.CLAVADO, Vector2.ZERO, _tm.bulto_de(v), _tm.pies_de(v), v.color_visual,
 			semilla, vuelo, ritmo)
 		if _pantalla._fx != null:
-			_pantalla._fx.texto_sobre(ev["bv"], _tm.agarres._texto_aviso_inmune(ev), AVISO_INMUNE_C, 14)
+			_pantalla._fx.numeros_fx.texto_sobre(ev["bv"], _tm.agarres._texto_aviso_inmune(ev), AVISO_INMUNE_C, 14)
 		return
 	# EL MINOTAURO (MinotauroAire, 02/10): el hachazo que cae (o se clava en el suelo si lo esquiva), el enganche de la
 	# Cornada y el polvo del Pisoton; a los dos ultimos les tiembla la figura. Lo del Barrido va por el suelo (el filo) y la

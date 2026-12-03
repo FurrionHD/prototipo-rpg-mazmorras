@@ -109,24 +109,24 @@ func _mana_y_rayo(ed: EnemyData) -> void:
 	_ok(is_equal_approx(v.mana_bebido, v.rayo_tope), "la carga tiene tope (%.1f)" % v.rayo_tope)
 	var rayo: AbilityData = load("res://resources/abilities/chupasimas_rayo_mana.tres")
 	v.mana_bebido = 0.0
-	_ok(is_equal_approx(CE._rayo_mult(v, rayo), 0.5), "rayo vacio: x0,5")
+	_ok(is_equal_approx(CE._TRarezas._rayo_mult(v, rayo), 0.5), "rayo vacio: x0,5")
 	v.mana_bebido = 6.0
-	_ok(is_equal_approx(CE._rayo_mult(v, rayo), 1.22), "con 6 bebidos: x1,22")
+	_ok(is_equal_approx(CE._TRarezas._rayo_mult(v, rayo), 1.22), "con 6 bebidos: x1,22")
 	v.mana_bebido = v.rayo_tope
-	_ok(is_equal_approx(CE._rayo_mult(v, rayo), 2.0), "lleno: x2 (tope)")
-	_ok(CE.rayo_listo(v), "lleno, lo suelta seguro")
+	_ok(is_equal_approx(CE._TRarezas._rayo_mult(v, rayo), 2.0), "lleno: x2 (tope)")
+	_ok(CE._TRarezas.rayo_listo(v), "lleno, lo suelta seguro")
 	v.mana_bebido = 2.0
 	var alguna: bool = false
 	for i in 200:
-		alguna = alguna or CE.rayo_listo(v)
+		alguna = alguna or CE._TRarezas.rayo_listo(v)
 	_ok(not alguna, "con menos de 4, nunca")
 	v.mana_bebido = 6.0
 	var veces: int = 0
 	for i in 2000:
-		veces += 1 if CE.rayo_listo(v) else 0
+		veces += 1 if CE._TRarezas.rayo_listo(v) else 0
 	_ok(veces > 350 and veces < 650, "con 6, alrededor del 25 %% (%d de 2000)" % veces)
 	var otra: AbilityData = load("res://resources/abilities/chupasimas_sorbo.tres")
-	_ok(is_equal_approx(CE._rayo_mult(v, otra), 1.0), "lo demas no se toca")
+	_ok(is_equal_approx(CE._TRarezas._rayo_mult(v, otra), 1.0), "lo demas no se toca")
 
 
 func _sed() -> void:

@@ -34,7 +34,11 @@ NODOS = {
     "hechizos": ("scripts/fx/capa_hechizos.gd", "scripts/fx/hechizos", None, "_c", DIBUJO),
     # LA PANTALLA DE COMBATE (combat.gd): sus temas llegan a ella por _pantalla, como los modulos; desde fuera, <x>.<tema>.<funcion>
     "pantalla": ("scripts/ui/combat.gd", "scripts/ui/pantalla", None, "_pantalla", DE_PANTALLA),
+    # LA COLA DE EFECTOS (combat_fx.gd, un Node): desde fuera se llama _fx.x / fx.x (combat._fx, _pantalla._fx...)
+    "fx": ("scripts/fx/combat_fx.gd", "scripts/fx/fx_combate", None, "_fx", DE_PANTALLA | {"get_parent", "is_queued_for_deletion"}),
 }
+# Prefijos que SIEMPRE son ese nodo (se reescriben todos los nombres); con cualquier otro, solo los nombres unicos.
+PRE_FUERTE = {"pantalla": r"_pantalla|pantalla|combat|_combat", "fx": r"_fx|fx"}
 # Como se llama a la pantalla desde fuera (los modulos: _pantalla; la escena: combat; las pruebas: pelea, espejo...)
 PRE_PANTALLA = r"(?:_pantalla|pantalla|combat|_combat|pelea|_pelea|espejo|anfitrion|cp|pv|_espejo|mia|pt|host|_host)"
 
@@ -184,6 +188,15 @@ def main():
         modulo, tema, len(elegidas), len(cand), nuevo.count("\n"), os.path.basename(ruta_m), txt.count("\n"), resto.count("\n")))
     if seco:
         return
+    # 'var x := _en.f()' no compila en el tema (el modulo llega sin tipo: Godot no sabe que devuelve). Se pone el tipo de la funcion.
+    def tipar(m):
+        f = por.get(m.group(3))
+        r = re.search(r"\)\s*->\s*([\w\[\]]+)\s*:", f.texto) if f is not None and f.tipo == "func" else None
+        if r and r.group(1) != "void":
+            return "%svar %s: %s = %s.%s" % (m.group(1), m.group(2), r.group(1), propio, m.group(3))
+        print("  SIN TIPO (ponerlo a mano): var %s := %s.%s" % (m.group(2), propio, m.group(3)))
+        return m.group(0)
+    nuevo = re.sub(r"(\s)var (\w+) := %s\.(\w+)" % re.escape(propio), tipar, nuevo)
     os.makedirs(os.path.dirname(ruta), exist_ok=True)
     assert not os.path.exists(ruta), "ya existe " + ruta
     open(ruta, "w", encoding="utf-8", newline="").write(nuevo)
@@ -204,14 +217,15 @@ def main():
             kn = re.search(r"^class_name\s+(\w+)", txt, re.M)
             if kn:   # CapaHechizos.X (lo estatico) -> CapaHechizos._TTema.X
                 t2 = re.sub(r"(?<![\w.])%s\.(%s)\b" % (kn.group(1), alt), lambda m: "%s.%s.%s" % (kn.group(1), clase, m.group(1)), t2)
-            if modulo == "pantalla":
-                # _pantalla/combat/pantalla son siempre la pantalla; los demas (pelea, espejo...) a veces son otra cosa (PeleaViva):
+            if modulo in PRE_FUERTE:
+                # Los prefijos fuertes son siempre ese nodo; los demas (pelea, espejo, p...) a veces son otra cosa (PeleaViva):
                 # con esos solo los nombres que no existen en ningun otro archivo.
-                t2 = re.sub(r"(?<![\w.])(_pantalla|pantalla|combat|_combat)\.(%s)\b" % alt,
+                t2 = re.sub(r"(?<![\w])(%s)\.(%s)\b" % (PRE_FUERTE[modulo], alt),
                             lambda m: "%s.%s.%s" % (m.group(1), tema, m.group(2)), t2)
                 if unicos:
                     alt_u = "|".join(sorted(map(re.escape, unicos), key=len, reverse=True))
-                    t2 = re.sub(r"(?<![\w.])(%s)\.(%s)\b" % (PRE_PANTALLA, alt_u), lambda m: "%s.%s.%s" % (m.group(1), tema, m.group(2)), t2)
+                    pre_debil = PRE_PANTALLA if modulo == "pantalla" else r"\w+"
+                    t2 = re.sub(r"(?<![\w.])(%s)\.(%s)\b" % (pre_debil, alt_u), lambda m: "%s.%s.%s" % (m.group(1), tema, m.group(2)), t2)
         else:
             t2 = re.sub(r"\b%s\.(%s)\b" % (acceso, alt), lambda m: "%s.%s.%s" % (acceso, tema, m.group(1)), t)
             al = alias_de(t, acceso, propio)

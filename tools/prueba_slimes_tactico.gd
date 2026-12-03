@@ -130,7 +130,7 @@ func _correr() -> void:
 	# 3) LA CARGA: el Reventon deja su huella ROJA; uno se sale y se libra, el otro se la come.
 	print("--- carga ---")
 	var rev: AbilityData = load("res://resources/abilities/slime_reventon.tres")
-	combat.enemigos._enemy_begin_charge(e, rev, al[0])
+	combat.enemigos.invocar._enemy_begin_charge(e, rev, al[0])
 	var arena: ArenaCombate = t._arena()
 	var h: Dictionary = arena.huellas.get(e, {})
 	_ver(not h.is_empty(), "la carga deja huella en el suelo")
@@ -156,7 +156,7 @@ func _correr() -> void:
 		print("  log: ", l)
 
 	# 4) ATURDIDO CARGANDO: se le borra la huella.
-	combat.enemigos._enemy_begin_charge(e, rev, al[1])
+	combat.enemigos.invocar._enemy_begin_charge(e, rev, al[1])
 	t.ataque_enemigo.olvidar_carga(e)
 	e.charging = null   # como hace el aturdido de verdad (combat_enemigos)
 	_ver(not arena.huellas.has(e), "interrumpida, la huella se va")
@@ -215,7 +215,7 @@ func _correr() -> void:
 	# llegue a mitad de la prueba y suelte el Reventon.
 	if combat._gauge.has(e):
 		combat._gauge[e] = 0.0
-	combat.enemigos._enemy_begin_charge(e, rev, al[1])
+	combat.enemigos.invocar._enemy_begin_charge(e, rev, al[1])
 	var t2: int = Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t2 < 2000:
 		await get_tree().process_frame

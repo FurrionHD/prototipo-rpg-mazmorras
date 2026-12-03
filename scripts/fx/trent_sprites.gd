@@ -455,7 +455,7 @@ static func _montar_encaje(anims: Array, esc: float) -> void:
 			"mece": SpriteLienzo.tramos(t, mece_keys), "balanceo": 0.0,
 			"brazos": 0.0, "alza": SpriteLienzo.tramos(t, alza_keys),
 			"patas": 0.0}   # no da un paso
-	# LOS CUATRO BICHOS ENCAJAN A 18 fps: es la duracion que espera CombatFX.T_ENCAJE, y cuadrando
+	# LOS CUATRO BICHOS ENCAJAN A 18 fps: es la duracion que espera CombatFX._TGestosFx.T_ENCAJE, y cuadrando
 	# las dos el sprite va a su velocidad natural en vez de estirado por _pose_ajustar.
 	# OCHO DIRECCIONES (29/09).
 	_montar_animacion(anims, esc, "encaje", false, 18.0, pose, true, 8, 4)

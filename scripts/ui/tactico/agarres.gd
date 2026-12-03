@@ -229,7 +229,7 @@ func _dibujo_reaccion(ev: Dictionary, arena: ArenaCombate, a: Combatant, v: Comb
 			return
 	var txt_r: String = CombatReacciones.texto_rotulo(float(ev.get("peso", 0.0)))
 	if _pantalla._fx != null and txt_r != "":
-		_pantalla._fx.texto_sobre(ev["bv"], txt_r,
+		_pantalla._fx.numeros_fx.texto_sobre(ev["bv"], txt_r,
 			CombatReacciones.color_rotulo(float(ev.get("peso", 0.0))), 15)
 
 

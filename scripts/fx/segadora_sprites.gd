@@ -359,7 +359,7 @@ static func _montar_guadanas(anims: Array, esc: float) -> void:
 # EL BASICO DEL MAPA (29/09): clavada, y de pronto UN brazo ya esta fuera -- de plegado a estirado entre un
 # marco y el siguiente, sin paso intermedio ("cuando por fin se mueve, ya te ha cortado") -- con el cuerpo echandose
 # detras, y lo recoge. La hoja que cruza a la victima es InsectoAire.TAJO, que viene de ese lado. 6 marcos a 16 fps:
-# corta en el 0,5 (2,5/16 = 0,16 s = CombatFX.T_ANIM_ADELANTO).
+# corta en el 0,5 (2,5/16 = 0,16 s = CombatFX._TGestosFx.T_ANIM_ADELANTO).
 # UNO CADA VEZ (30/09, pedido suyo: "si va alternando de brazo con el basico estaria bien"): 'basico' con su brazo
 # IZQUIERDO ('abre' con 'abre_izq' plegado: medido en la hoja, es el que sale) y 'basico_der' con el derecho; la pelea
 # los alterna (CombatTactico.gesto_bicho_en_mapa) y el tajo sale de ese lado (InsectoAire.TAJO).
@@ -417,7 +417,7 @@ static func _montar_encaje(anims: Array, esc: float) -> void:
 		return _pose({"avance": -SpriteLienzo.tramos(t, retro_keys) * (LUNGE_DIST * ENCAJE_RETRO),
 			"agacha": SpriteLienzo.tramos(t, agacha_keys),
 			"abre": 0.0})
-	# LOS BICHOS ENCAJAN A 18 fps: es la duracion que espera CombatFX.T_ENCAJE.
+	# LOS BICHOS ENCAJAN A 18 fps: es la duracion que espera CombatFX._TGestosFx.T_ENCAJE.
 	# OCHO DIRECCIONES (29/09): en el mapa encaja mirando hacia donde miraba.
 	_montar_animacion(anims, esc, "encaje", false, 18.0, pose, true, 8, 4)
 

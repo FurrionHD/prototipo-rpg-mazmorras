@@ -259,7 +259,7 @@ func _reventar_burbuja(clave: String, a: Combatant = null) -> void:
 		var dano: float = dueno.atk() * ab.burbuja_dano
 		# MAGICA (08/10): contra su defensa magica, sin esquiva (revienta encima), y entrena la Voluntad.
 		if ab.es_magico:
-			var def_m: bool = _pantalla.enemigos.defiende_de(c, dueno)
+			var def_m: bool = _pantalla.enemigos.golpes_extra.defiende_de(c, dueno)
 			var r_m: Dictionary = StatsMath.resolve_magico_enemigo(dueno, c, false, def_m)
 			# Pararla defendiendo entrena la Voluntad (17/11), como en las habilidades magicas.
 			if def_m and bool(_pantalla._defendiendo.get(c, false)):
@@ -269,7 +269,7 @@ func _reventar_burbuja(clave: String, a: Combatant = null) -> void:
 			Game.excelia.ganar_voluntad_golpe_magico(_pantalla._reto(dueno, Game.estados_mapa.pj_de_combatant(c)),
 				float(r_m["dmg_sin_mitigar"]) * ab.burbuja_dano, float(c.max_hp), Game.estados_mapa.pj_de_combatant(c))
 		c.take_damage(dano)
-		var puestos: Array = _pantalla.enemigos._enemy_tirar_efectos(dueno, ab, c, 1.0, "objetivo")
+		var puestos: Array = _pantalla.enemigos.defensa_jugador._enemy_tirar_efectos(dueno, ab, c, 1.0, "objetivo")
 		nombres.append("%s (%d%s)" % [c.nombre, roundi(dano), (": " + ", ".join(puestos)) if not puestos.is_empty() else ""])
 	if nombres.is_empty():
 		_pantalla._set_log("🫧 Una burbuja de %s revienta sin pillar a nadie." % _pantalla._etq(dueno))
@@ -446,7 +446,7 @@ func reparto_rayos(e: Combatant, ab: AbilityData, victima: Combatant = null) -> 
 		var tipo: int = SueloRoto.Tipo.ABISAL_MIRADA if ab.mirada else SueloRoto.Tipo.ABISAL_RAYO
 		var sem: int = randi()
 		if arena != null and _pantalla._fx != null:
-			_pantalla._fx.pedir_suelo(arena, f, tipo, sem, 0.0)
+			_pantalla._fx.suelo_fx.pedir_suelo(arena, f, tipo, sem, 0.0)
 		_pantalla.espejo._apuntar_suelo_red(tipo, f, sem, 0.0)
 	var out: Array = []
 	if presa != null and golpes.has(presa):
@@ -598,7 +598,7 @@ func _zona_siega(c: Combatant, a: Vector2, b: Vector2) -> void:
 			continue
 		ya[en] = true
 		_tm.charcos_vista._segados[c] = ya
-		_pantalla.enemigos.tajo_zona_siega(en, c)
+		_pantalla.enemigos.golpes_extra.tajo_zona_siega(en, c)
 		if not c.is_alive():
 			return
 
@@ -632,7 +632,7 @@ func nube_infecta(c: Combatant) -> void:
 		var ab: AbilityData = ch.get("ab")
 		if ab == null or ab.infecta_suyos <= 0.0 or ch.get("dueno") == c or not ch["f"].toca(_tm.bulto_de(c)):
 			continue
-		if _pantalla.enemigos.infectar(c, ab.infecta_suyos):
+		if _pantalla.enemigos.crias_costras.infectar(c, ab.infecta_suyos):
 			_pantalla._log_extra("🦠 %s respira las esporas y se le meten dentro." % _pantalla._etq(c))
 		return
 

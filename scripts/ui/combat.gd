@@ -655,8 +655,8 @@ func _ready() -> void:
 	_fx.impacto_visto.connect(turno_mapa.impactos._on_impacto)
 	# Los golpes de la daga se pintan sobre el cuerpo de verdad (ver turno_mapa.dibujos._on_dibujo_mapa).
 	_fx.dibujo_en_mapa.connect(turno_mapa.dibujos._on_dibujo_mapa)
-	_fx.marca_numero = turno_mapa.pasivas_vista.marca_numero
-	_fx.color_numero = turno_mapa.pasivas_vista.color_numero
+	_fx.numeros_fx.marca_numero = turno_mapa.pasivas_vista.marca_numero
+	_fx.numeros_fx.color_numero = turno_mapa.pasivas_vista.color_numero
 	# Y quien esquiva se aparta de lado (ver turno_mapa.impactos._on_esquiva).
 	_fx.esquiva_vista.connect(turno_mapa.impactos._on_esquiva)
 	# El gris del cadaver espera a que se vea el golpe que lo mata (ver _apagar_diferido).
@@ -1086,7 +1086,7 @@ func _process(delta: float) -> void:
 		_gauge[mejor] -= UMBRAL
 		# (20/11) EL QUE ACABA DE JUGAR cierra su turno (la Paciencia del cazador: se funde en las sombras).
 		if _ultimo_turno != null:
-			enemigos.fin_de_turno(_ultimo_turno)
+			enemigos.rarezas.fin_de_turno(_ultimo_turno)
 		_ultimo_turno = mejor
 		turno_empieza.emit(mejor)
 		if _aliados.has(mejor):

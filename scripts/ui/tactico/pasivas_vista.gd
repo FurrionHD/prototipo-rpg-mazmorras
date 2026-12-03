@@ -27,7 +27,7 @@ func emboscada(a: Combatant, v: Combatant) -> bool:
 	return a != null and v != null and a.emboscada_mult != 1.0 and v.has_status(StatusEffects.Id.PEGAJOSO)
 
 
-# La marca del numero (CombatFX.marca_numero): la ✱ si el golpe es de la Emboscada.
+# La marca del numero (CombatFX._TNumerosFx.marca_numero): la ✱ si el golpe es de la Emboscada.
 func marca_numero(ev: Dictionary) -> String:
 	if bool(ev.get("evadido", false)):
 		return ""
@@ -67,7 +67,7 @@ func _dibujo_pasiva(ev: Dictionary, vuelo: float) -> void:
 			PasivaAire.sobre_cuerpo(arena, PasivaAire.Modo.ESQUIRLAS, Rect2(), _tm.bulto_de(v), _tm.pies_de(v), semilla, vuelo, ritmo,
 				1.0 if float(ev.get("peso", 1.0)) > 0.75 else 0.0)
 			if _pantalla._fx != null:
-				_pantalla._fx.texto_sobre(ev["bv"], "¡INTERRUMPIDO!", AVISO_INTERRUMPIDO_C, 16)
+				_pantalla._fx.numeros_fx.texto_sobre(ev["bv"], "¡INTERRUMPIDO!", AVISO_INTERRUMPIDO_C, 16)
 		CombatFX.Estilo.AVISO_RETRASO:
 			# EL EMPUJON PEQUEÑO: el peso lleva cuanto y hacia donde (0,5 + px / 48; px > 0 = hacia quien tira).
 			var px: float = (float(ev.get("peso", 0.5)) - 0.5) * 2.0 * _pantalla.control_golpe.DESPLAZA_CORTA
@@ -77,14 +77,14 @@ func _dibujo_pasiva(ev: Dictionary, vuelo: float) -> void:
 			PasivaAire.arrastre(arena, p0, p0 + hacia * px, _tm.radio_pisa(v) * 2.0, semilla, ritmo)
 			_tm.agarres._temblar_presa(v, PasivaAire.T_ARRASTRE)
 			if _pantalla._fx != null:
-				_pantalla._fx.texto_sobre(ev["bv"], "RETRASADO", AVISO_RETRASO_C, 13)
+				_pantalla._fx.numeros_fx.texto_sobre(ev["bv"], "RETRASADO", AVISO_RETRASO_C, 13)
 			# Y su ficha en la barra: estaba donde esta ahora mas lo que ha perdido.
 			if _pantalla._timeline != null and _pantalla._timeline.has_method("retrasar"):
 				var perdida: float = _pantalla.control_golpe.DESPLAZA_ATB_MAX * clampf(absf(px) / _pantalla.control_golpe.DESPLAZA_CORTA, 0.0, 1.0)
 				_pantalla._timeline.retrasar(v, _pantalla.control_golpe.ratio_de(v) + perdida)
 		CombatFX.Estilo.AVISO_INMUNE:
 			if _pantalla._fx != null:
-				_pantalla._fx.texto_sobre(ev["bv"], _tm.agarres._texto_aviso_inmune(ev), Mod._TDibujos.AVISO_INMUNE_C, 14)
+				_pantalla._fx.numeros_fx.texto_sobre(ev["bv"], _tm.agarres._texto_aviso_inmune(ev), Mod._TDibujos.AVISO_INMUNE_C, 14)
 		CombatFX.Estilo.AVISO_REACCION:
 			_tm.agarres._dibujo_reaccion(ev, arena, a, v, caja_a, semilla, vuelo, ritmo)
 
@@ -549,7 +549,7 @@ func _frente_para(ev: Dictionary) -> bool:
 	return _tm.impactos.de_frente(vc, ac, vc.frente_angulo)
 
 
-# El color del numero (CombatFX.color_numero): GRIS el que se come la chatarra del frente blindado (lo eligio el jefe con
+# El color del numero (CombatFX._TNumerosFx.color_numero): GRIS el que se come la chatarra del frente blindado (lo eligio el jefe con
 # las chispas); transparente = el de siempre.
 const GRIS_BLINDADO := Color(0.62, 0.64, 0.68)
 

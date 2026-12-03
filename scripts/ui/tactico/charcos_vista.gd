@@ -76,7 +76,7 @@ func _pisar_si(c: Combatant, a: Vector2, b: Vector2) -> void:
 		var p_max: float = 0.01
 		for a_e in ab_ef.efectos:
 			p_max = maxf(p_max, float(a_e.prob))
-		var puestos: Array = _pantalla.enemigos._enemy_tirar_efectos(dueno, ab_ef, c, 1.0, "objetivo", 1.0 / p_max)
+		var puestos: Array = _pantalla.enemigos.defensa_jugador._enemy_tirar_efectos(dueno, ab_ef, c, 1.0, "objetivo", 1.0 / p_max)
 		# EL DAÑO al pisarlo (el rastro de pinchos: el 50 % de su ataque).
 		var dano_txt: String = ""
 		if ab.charco_dano > 0.0:

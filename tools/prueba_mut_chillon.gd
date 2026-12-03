@@ -226,7 +226,7 @@ func _ficha_cria() -> void:
 	_ok(not apagan_otros and cr.habilidades.size() == 2, "su basico y su Picado no apagan")
 	var pi: Combatant = (load(CHILLON) as EnemyData).crear_combatant(0.5, true, false, &"pina", 10)
 	var ap: Combatant = (load(CHILLON) as EnemyData).crear_combatant(0.5, true, false, &"apagaluces", 10)
-	var v: float = CombatEnemigos.vida_de_cria(pi, 10)
+	var v: float = CombatEnemigos._TCriasCostras.vida_de_cria(pi, 10)
 	_ok(is_equal_approx(v, ap.max_hp * 0.35), "su vida: el 35 %% de la de un Apagaluces (%.1f de %.1f, piso 10)" % [v, ap.max_hp])
 
 
@@ -265,13 +265,13 @@ func _pelea() -> void:
 	var crias := func() -> Array:
 		return combat._enemies.filter(func(c): return c.is_alive() and c.madre_cria == pi)
 	for _k in 3:
-		combat.enemigos._soltar_cria(pi)
+		combat.enemigos.crias_costras._soltar_cria(pi)
 	var cs: Array = crias.call()
 	_ok(cs.size() == 2, "suelta una por llamada, sin pasar de 2 vivas (%d)" % cs.size())
 	if cs.is_empty():
 		return
 	var c0: Combatant = cs[0]
-	var vida: float = CombatEnemigos.vida_de_cria(pi, combat.altas._piso())
+	var vida: float = CombatEnemigos._TCriasCostras.vida_de_cria(pi, combat.altas._piso())
 	_ok(is_equal_approx(c0.max_hp, vida) and is_equal_approx(c0.current_hp, vida), "con el 35 %% de la vida de un Apagaluces (%.1f)" % c0.max_hp)
 	_ok(c0.has_status(StatusEffects.Id.BEBE_LUZ) and is_equal_approx(c0.bebe_luz_vel, 0.1), "y con Bebe la luz")
 	_ok(c0.nombre.contains("Cría"), "se llama Cría de apagaluces (%s)" % c0.nombre)
@@ -287,7 +287,7 @@ func _pelea() -> void:
 	_ok(pi.crias_muertas == 1 and is_equal_approx(pi.racimo_ahora(), 0.3), "cae una cria: el Racimo baja al 30 %% (%.2f)" % pi.racimo_ahora())
 	combat.muertes._morir_enemigo(c0)
 	_ok(pi.crias_muertas == 1, "la misma cria no cuenta dos veces")
-	combat.enemigos._soltar_cria(pi)
+	combat.enemigos.crias_costras._soltar_cria(pi)
 	_ok(crias.call().size() == 2, "con una muerta, vuelve a soltar hasta 2")
 	await _efectos(combat, pi, yo)
 

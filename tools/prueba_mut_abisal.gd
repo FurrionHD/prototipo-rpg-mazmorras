@@ -325,7 +325,7 @@ func _correr() -> void:
 
 	print("12) CON EL RETRASO DE LA BARRA")
 	ojos.ability_cooldowns.clear()
-	en._enemy_begin_retraso(ojos, mi, presa)
+	en.invocar._enemy_begin_retraso(ojos, mi, presa)
 	_ver(ojos.retrasando and tm.charcos._presas_carga.has(ojos), "la Mirada espera media barra con su presa ya fijada")
 	combat._state = combat.State.ADVANCING
 	tm._turno_enemigo_de_siempre(ojos)

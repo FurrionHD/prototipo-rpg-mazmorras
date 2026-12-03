@@ -1,0 +1,52 @@
+# ============================================================
+# EL SUELO: lento del suelo, pedir suelo y suelo de viento
+# (tema de combat_fx.gd; llega a la capa por _fx)
+# ============================================================
+extends RefCounted
+
+
+var _fx   # la capa que pinta (un Node: no cuenta referencias, no hay circulo)
+
+
+func _init(capa) -> void:
+	_fx = capa
+
+
+# Cuantas veces mas despacio va la magia que hay por el suelo (1 si no es de las lentas). Ver arrancar_cola.
+func _lento_del_suelo() -> float:
+	if _fx._suelo.is_empty():
+		return 1.0
+	var t: int = int(_fx._suelo.get("tipo", -1))
+	if t >= SueloRoto.Tipo.MAGIA_SOL:
+		return MagiaMayor.lento(t - SueloRoto.Tipo.MAGIA_SOL)
+	if t >= SueloRoto.Tipo.MAGIA_ALIENTO:
+		return MagiaAire.lento(t - SueloRoto.Tipo.MAGIA_ALIENTO)
+	return 1.0
+
+
+func pedir_suelo(padre: Node, forma: RefCounted, tipo: int, semilla: int, nucleo: float) -> void:
+	_fx._suelo = {"padre": padre, "forma": forma, "tipo": tipo, "semilla": semilla, "nucleo": nucleo}
+
+
+# EL FILO DE AIRE (05/11): al suelo pedido se le pega su COPIA DE VIENTO, el mismo efecto con la forma alargada, tenido y
+# detras del de verdad. Sale a la vez que el (en _lanzar_suelo).
+func pedir_suelo_viento(forma: RefCounted) -> void:
+	if not _fx._suelo.is_empty() and forma != null:
+		_fx._suelo["viento"] = forma
+
+
+func _lanzar_suelo(espera: float) -> void:
+	var s: Dictionary = _fx._suelo
+	_fx._suelo = {}
+	if s.is_empty() or not is_instance_valid(s["padre"]):
+		return
+	# Los del aire (estelas del mandoble) van al ritmo de la pelea, como sus golpes y el muñeco.
+	BarridoAire.ritmo = _fx.escala_tiempo
+	if s.has("viento"):
+		CapaPixel.tinte = CapaPixel.TINTE_VIENTO
+		var sv: Node2D = SueloRoto.lanzar(s["padre"], s["viento"], int(s["tipo"]), int(s["semilla"]) + 7, 0.0, espera)
+		CapaPixel.tinte = Color.WHITE
+		if sv != null:
+			sv.z_index -= 1
+	SueloRoto.lanzar(s["padre"], s["forma"], int(s["tipo"]), int(s["semilla"]), float(s["nucleo"]), espera)
+	_fx.suelo_lanzado.emit(int(s["tipo"]), espera)

@@ -296,8 +296,8 @@ func _montar_columna() -> void:
 		_pantalla._fx.capa_numeros = _capa_numeros
 		# Y los numeros y los golpes, sobre el CUERPO que se ve, no sobre la tarjeta (ver CombatFX._rect_mapa).
 		_pantalla._fx.rect_en_mapa = _pantalla.turno_mapa.rect_pantalla_de_bloque
-		_pantalla._fx.hoja_cuerpo = _pantalla.turno_mapa.gestos.hoja_de_gesto
-		_pantalla._fx.al_soltar_numero = _pantalla.turno_mapa.anotar_numero
+		_pantalla._fx.gestos_fx.hoja_cuerpo = _pantalla.turno_mapa.gestos.hoja_de_gesto
+		_pantalla._fx.numeros_fx.al_soltar_numero = _pantalla.turno_mapa.anotar_numero
 
 
 # Una de las dos bandas de combatientes, anclada al techo o al suelo y ocupando lo que queda entre

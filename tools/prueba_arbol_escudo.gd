@@ -182,10 +182,10 @@ func _facultades() -> void:
 		match k:
 			0:
 				var hp_e: float = e.current_hp
-				combat.enemigos.al_parar(e, c, 100.0, true)
+				combat.enemigos.defensa_jugador.al_parar(e, c, 100.0, true)
 				_ver(c.extra_siguiente > 0.0, "Parada y respuesta: su siguiente ataque, +%d %%" % roundi(c.extra_siguiente * 100.0))
 				for _i in 4:
-					combat.enemigos.al_parar(e, c, 100.0, true)
+					combat.enemigos.defensa_jugador.al_parar(e, c, 100.0, true)
 				_ver(c.extra_siguiente <= c.fac_e("parada_respuesta") * 3.0 + 0.0001, "y no pasa de 3 cargas")
 				_ver(is_equal_approx(e.current_hp, hp_e), "el pequeño no castiga")
 			1:
@@ -195,10 +195,10 @@ func _facultades() -> void:
 				_ver(f < 1.0 and not c.fac_anula_lista and c.fac_anula_espera == 3, "se la come el primer golpe y espera 3 turnos")
 			2:
 				var hp0: float = e.current_hp
-				combat.enemigos.al_parar(e, c, 100.0, true)
+				combat.enemigos.defensa_jugador.al_parar(e, c, 100.0, true)
 				_ver(e.current_hp < hp0, "Castigo: el que le pega se come %d" % roundi(hp0 - e.current_hp))
 				var hp1: float = e.current_hp
-				combat.enemigos.al_parar(e, c, 100.0, true)
+				combat.enemigos.defensa_jugador.al_parar(e, c, 100.0, true)
 				_ver(is_equal_approx(e.current_hp, hp1), "una vez por enemigo y turno")
 		c.fac_al_empezar_turno()
 		_ver(not c.defiende_boton and c.extra_siguiente >= 0.0, "al empezar su turno, lo del boton se acaba")
@@ -206,7 +206,7 @@ func _facultades() -> void:
 	# Sin defender con el boton (p. ej. la guardia de una habilidad), las facultades no saltan.
 	var c0: Combatant = combat._aliados[0]
 	var hpx: float = e.current_hp
-	combat.enemigos.al_parar(e, c0, 100.0, true)
+	combat.enemigos.defensa_jugador.al_parar(e, c0, 100.0, true)
 	_ver(is_equal_approx(c0.extra_siguiente, 0.0) and is_equal_approx(e.current_hp, hpx), "sin el boton, nada")
 
 
@@ -241,7 +241,7 @@ func _golpe() -> void:
 	_ver(yo.guardia_recupera_quedan == 3, "Guardia que recupera: 3 veces")
 	yo.current_energy = 0.0
 	for _i in 4:
-		combat.enemigos.al_parar(es[0], yo, 10.0, true)
+		combat.enemigos.defensa_jugador.al_parar(es[0], yo, 10.0, true)
 	_ver(absf(yo.current_energy - 3.0 * 0.05 * yo.max_energy) < 0.5, "+5 %% por golpe parado, y solo 3 (%.0f)" % yo.current_energy)
 	# ATURDIR SEGURO: la probabilidad final de su tamaño + 20 puntos
 	var at: AbilityData = _montar(GOLPE[k], ["aturdir_seguro_e"])
@@ -342,10 +342,10 @@ func _carne() -> void:
 	print(g.resumen(yo))
 	yo.current_hp = yo.max_hp * 0.5
 	var hp0: float = yo.current_hp
-	combat.enemigos._carne_al_encajar(e, yo, 10.0)
+	combat.enemigos.defensa_jugador._carne_al_encajar(e, yo, 10.0)
 	_ver(yo.current_hp > hp0, "Carne que cierra: el golpe le cura (%d)" % roundi(yo.current_hp - hp0))
 	var hp1: float = yo.current_hp
-	combat.enemigos._carne_al_encajar(e, yo, 10.0)
+	combat.enemigos.defensa_jugador._carne_al_encajar(e, yo, 10.0)
 	_ver(is_equal_approx(yo.current_hp, hp1), "una vez por enemigo y turno")
 	_ver(absf(yo.status_aggro_mult() - 2.0) < 0.001, "Ven a por mi: le eligen x2 (x%.2f)" % yo.status_aggro_mult())
 	_ver(absf(yo.fac_capas_golpe(true) - (1.0 - yo.capa_escudo_nodo())) < 0.001, "Carne de guardia: defendiendo, la capa de su escudo")
@@ -364,7 +364,7 @@ func _carne() -> void:
 	var hpe: float = e.current_hp
 	var atk0: float = yo.status_atk_mult()
 	for _i in 3:
-		combat.enemigos._carne_al_encajar(e, yo, 100.0)
+		combat.enemigos.defensa_jugador._carne_al_encajar(e, yo, 100.0)
 	_ver(absf((hpe - e.current_hp) - 60.0) < 0.5, "Devolver: 3 golpes de 100, se come 60 (%d)" % roundi(hpe - e.current_hp))
 	_ver(absf(yo.status_atk_mult() - atk0 * 1.15) < 0.01, "Sangre por sangre: +15 %% de ataque (x%.2f)" % yo.status_atk_mult())
 	yo.quitar_estado(StatusEffects.Id.GUARDIA_CARNE)
@@ -375,7 +375,7 @@ func _carne() -> void:
 	await _colocar(yo, [8.0, 60.0, 120.0])
 	_lanzar(_montar("guardia_de_carne", ["devolver", "furia_contenida"]), t.pies_de(yo))
 	for _i in 3:
-		combat.enemigos._carne_al_encajar(e, yo, 1.0)
+		combat.enemigos.defensa_jugador._carne_al_encajar(e, yo, 1.0)
 	yo.extra_siguiente = 0.0
 	yo.quitar_estado(StatusEffects.Id.GUARDIA_CARNE)
 	_ver(absf(yo.extra_siguiente - 0.24) < 0.001, "Furia contenida: 3 golpes, su siguiente ataque +24 %% (+%d %%)" % roundi(yo.extra_siguiente * 100.0))
@@ -412,12 +412,12 @@ func _postura() -> void:
 	for _i in 30:
 		e.statuses.clear()
 		e.reiniciar_control()
-		combat.enemigos._contraatacar(e, yo)
+		combat.enemigos.defensa_jugador._contraatacar(e, yo)
 		if e.has_status(StatusEffects.Id.ATURDIDO):
 			atur = true
 			break
 	_ver(atur, "Contra que aturde: la respuesta puede aturdir")
-	combat.enemigos.al_esquivar_en_guardia(yo, e)
+	combat.enemigos.defensa_jugador.al_esquivar_en_guardia(yo, e)
 	_ver(absf(yo.crit_siguiente - 0.20) < 0.001, "Leer el golpe: +20 % de critico su siguiente turno")
 	yo.salir_de_guardia(true)
 	_ver(yo.en_guardia, "Postura larga: al empezar su turno sigue en la postura")
@@ -437,7 +437,7 @@ func _postura() -> void:
 	_ver(absf(yo.current_energy - b.coste(1) * 0.5) < 0.5, "Postura barata: sin que nadie la toque, devuelve la mitad (%.0f)" % yo.current_energy)
 	_lanzar(b, t.pies_de(yo))
 	var g0: float = float(combat._gauge.get(yo, 0.0))
-	combat.enemigos.al_esquivar_en_guardia(yo, e)
+	combat.enemigos.defensa_jugador.al_esquivar_en_guardia(yo, e)
 	_ver(float(combat._gauge.get(yo, 0.0)) > g0, "Bailar: cada esquiva, avanza en su barra")
 	yo.current_energy = 0.0
 	yo.salir_de_guardia(true)
@@ -542,17 +542,17 @@ func _escolta() -> void:
 	_ver(yo.escoltando_a == otro, "Escolta: pegado a %s" % otro.nombre)
 	combat._defendiendo[yo] = false   # (puede venir en guardia de antes: la Guardia compartida lo cambiaria)
 	var hp_yo: float = yo.current_hp
-	var le: float = combat.enemigos._escolta_reparte(es[0], otro, 100.0)
+	var le: float = combat.enemigos.defensa_jugador._escolta_reparte(es[0], otro, 100.0)
 	_ver(absf(le - 70.0) < 0.01 and absf((hp_yo - yo.current_hp) - 30.0) < 0.01, "Recibir por el: de 100, 30 a el y 70 al escoltado")
 	combat._defendiendo[yo] = true
-	le = combat.enemigos._escolta_reparte(es[0], otro, 100.0)
+	le = combat.enemigos.defensa_jugador._escolta_reparte(es[0], otro, 100.0)
 	_ver(le < 70.0 - 0.01, "Guardia compartida: si defiende, el escoltado para con media capa (%.1f)" % le)
 	combat._defendiendo[yo] = false
 	otro.current_hp = otro.max_hp * 0.2
 	hp_yo = yo.current_hp
-	le = combat.enemigos._escolta_reparte(es[0], otro, 100.0)
+	le = combat.enemigos.defensa_jugador._escolta_reparte(es[0], otro, 100.0)
 	_ver(is_zero_approx(le) and absf((hp_yo - yo.current_hp) - 100.0) < 0.01, "Cuerpo a tierra: bajo el 30 %, el golpe entero a el")
-	le = combat.enemigos._escolta_reparte(es[0], otro, 100.0)
+	le = combat.enemigos.defensa_jugador._escolta_reparte(es[0], otro, 100.0)
 	_ver(absf(le - 70.0) < 0.01, "y solo una vez")
 	otro.current_hp = otro.max_hp
 	combat.altas._caer_aliado(otro)
@@ -581,16 +581,16 @@ func _muro() -> void:
 		print(cor.resumen(yo))
 	var e: Combatant = es[0]
 	var hp_e: float = e.current_hp
-	var le: float = combat.enemigos._muro_encaja(e, yo, 100.0)
+	var le: float = combat.enemigos.defensa_jugador._muro_encaja(e, yo, 100.0)
 	_ver(absf(le - 85.0) < 0.01, "Coraza gruesa: de 100 le entran 85")
 	_ver(e.current_hp < hp_e, "Coraza con pinchos: el que la gasta se pincha")
-	combat.enemigos._muro_encaja(e, yo, 100.0)
-	combat.enemigos._muro_encaja(e, yo, 100.0)
+	combat.enemigos.defensa_jugador._muro_encaja(e, yo, 100.0)
+	combat.enemigos.defensa_jugador._muro_encaja(e, yo, 100.0)
 	_ver(not yo.has_status(StatusEffects.Id.CORAZA_ALZADA), "gastadas las 3, se va")
 	yo.current_hp = 50.0
-	le = combat.enemigos._muro_encaja(e, yo, 1000.0)
+	le = combat.enemigos.defensa_jugador._muro_encaja(e, yo, 1000.0)
 	_ver(absf(le - 49.0) < 0.01, "El muro no cae: el golpe que le tumbaria le deja a 1")
-	le = combat.enemigos._muro_encaja(e, yo, 1000.0)
+	le = combat.enemigos.defensa_jugador._muro_encaja(e, yo, 1000.0)
 	_ver(absf(le - 1000.0) < 0.01, "y solo una vez")
 	yo.current_hp = yo.max_hp
 	combat.objetivos._romper_cobertura(yo)
@@ -629,11 +629,11 @@ func _provocacion() -> void:
 	var e: Combatant = es[0]
 	var hp_e: float = e.current_hp
 	var g0: float = float(combat._gauge.get(e, 0.0))
-	combat.enemigos._prov_al_encajar(e, yo)
+	combat.enemigos.defensa_jugador._prov_al_encajar(e, yo)
 	_ver(e.current_hp < hp_e, "Castigo: el que le pega se come %d" % roundi(hp_e - e.current_hp))
 	_ver(float(combat._gauge.get(e, 0.0)) < g0, "Sin escapatoria: pierde barra")
 	var hp1: float = e.current_hp
-	combat.enemigos._prov_al_encajar(e, yo)
+	combat.enemigos.defensa_jugador._prov_al_encajar(e, yo)
 	_ver(is_equal_approx(e.current_hp, hp1), "el Castigo, una vez por enemigo y turno")
 	_ver(absf(yo.extra_siguiente - 0.10) < 0.001, "Ira en el escudo: dos golpes, +10 %% a su siguiente ataque (+%d %%)" % roundi(yo.extra_siguiente * 100.0))
 	_ver(absf(combat.objetivos._peso_aggro(yo) / (yo.aggro_base * yo.status_aggro_mult()) - 6.0) < 0.001, "Que vengan todos: le eligen x6")

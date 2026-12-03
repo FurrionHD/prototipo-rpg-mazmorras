@@ -231,6 +231,7 @@ func _pelea() -> void:
 		"arde: su animacion de quemarse con las llamas")
 	var pelado: bool = false
 	for _i in 300:
+		combat.reloj_ms += 17   # la pelea esta con set_process(false): su reloj de juego (03/12) se adelanta a mano
 		tm.pasivas_vista._tick_jabali()
 		if String(tm.pasivas_vista._jabali_var.get(cu, "")) == "pelado":
 			pelado = true

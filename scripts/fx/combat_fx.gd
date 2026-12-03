@@ -54,6 +54,20 @@ signal gesto_iniciado(bloque: Dictionary, dir: int, dur: float, anim: StringName
 # mapa la lee al empezar el gesto (combat_figuras._on_gesto_iniciado). Va aparte de la señal para no cambiar su firma.
 var _dir_gesto: Dictionary = {}
 
+# LOS TEMAS (03/12): cada cosa en su archivo de scripts/fx/fx_combate/. LO NUEVO VA EN SU TEMA, no aqui.
+const _TEstadosFx = preload("res://scripts/fx/fx_combate/estados_fx.gd")
+var estados_fx: _TEstadosFx = _TEstadosFx.new(self)   # iconos de estado y emisores
+const _TBarrasFx = preload("res://scripts/fx/fx_combate/barras_fx.gd")
+var barras_fx: _TBarrasFx = _TBarrasFx.new(self)   # barras
+const _TSueloFx = preload("res://scripts/fx/fx_combate/suelo_fx.gd")
+var suelo_fx: _TSueloFx = _TSueloFx.new(self)   # el suelo
+const _TGestosFx = preload("res://scripts/fx/fx_combate/gestos_fx.gd")
+var gestos_fx: _TGestosFx = _TGestosFx.new(self)   # gestos
+const _TNumerosFx = preload("res://scripts/fx/fx_combate/numeros_fx.gd")
+var numeros_fx: _TNumerosFx = _TNumerosFx.new(self)   # numeros de daño
+# <<< FIN DE LOS TEMAS >>>
+
+
 func dir_del_gesto(bloque: Dictionary) -> Vector2:
 	return _dir_gesto.get(bloque, Vector2.ZERO)
 signal gesto_terminado(bloque: Dictionary)
@@ -943,18 +957,6 @@ const AMP_SACUDIDA := 7.0      # y cuanto tiembla la que la recibe
 const T_SACUDIDA := 0.22
 const T_FLASH := 0.06
 
-# --- numeros flotantes ---------------------------------------------------------------------
-const MAX_NUMEROS := 32
-const T_NUMERO := 0.65
-const SUBIDA_NUMERO := 26.0
-const RETRASO_CRIT := 0.05   # el critico entra un pelin tarde para que se lea antes el impacto
-
-# --- barras --------------------------------------------------------------------------------
-# Velocidad de acercamiento, en fracciones del maximo por segundo. 3.0 = un golpe que se lleva
-# un tercio de la vida tarda ~0.11s; uno que se la lleva entera, ~0.33s. Va con el ritmo de la
-# embestida a proposito: la barra acaba de bajar justo cuando la tarjeta vuelve a su sitio.
-const VEL_BARRA := 3.0
-
 # --- RITMO ------------------------------------------------------------------------------------
 # EL RITMO BASE. Por debajo de 1.0 = todo mas despacio de lo que dicen las constantes de arriba.
 # Las animaciones iban demasiado rapidas para verlas: un golpe se resolvia antes de que te diera
@@ -975,118 +977,6 @@ var escala_tiempo: float = RITMO_BASE:
 		escala_tiempo = maxf(v, 0.05)
 		if _capa_fx != null and is_instance_valid(_capa_fx):
 			_capa_fx.escala_tiempo = escala_tiempo
-
-# QUE ESTADO SE VE COMO QUE.
-#
-# Van por TRES FAMILIAS, y cada una tiene su forma. La forma es lo que hace la lectura: antes
-# todos eran el mismo cuadradito brillante con distinto color, asi que el Pegajoso (verde) se leia
-# igual que una curacion. Un cuadradito que centellea significa "algo bueno" en TODO el juego (es
-# el destello de las vetas y del equipo raro), asi que no puede ser tambien un debuff.
-#
-#   DAÑO   algo te esta consumiendo    -> motas que SUBEN y se deshacen
-#   CAPA   algo te cubre               -> pelicula que se acumula + goterones que escurren
-#   AYUDA  algo te esta ayudando       -> CRUCES que suben (curar) o destellos (los demas buffs)
-#
-# CABE UNA DE CADA FAMILIA A LA VEZ, no dos de la misma: si estas ardiendo Y envenenado se ve el
-# fuego (el primero de la lista manda), pero si estas ardiendo Y pringado Y regenerando se ven las
-# tres cosas, porque son tres familias distintas y no compiten entre si. Con eso, lo que ves
-# siempre responde a tres preguntas separadas: ¿me estan haciendo daño?, ¿llevo algo encima?,
-# ¿tengo algo a favor?
-#
-# Lo que no sale en ninguna lista se sigue viendo, pero solo por el TINTE del recuadro, que es
-# informacion suficiente para un "lento" o un "marcado". Con los 31 a la vez esto seria una sopa.
-#
-# Se guardan los Id (enteros), NUNCA los emojis: el catalogo es la fuente de iconos y colores, y
-# asi un estado nuevo entra solo (como "solo tinte", que es el fallback correcto).
-# CADA FAMILIA tiene su hueco y su forma. Ojo a las dos curaciones: van en familias SEPARADAS a
-# proposito, porque son dos recursos distintos y tienes que poder ver a la vez que te sube la vida
-# y que te sube el maná. Juntas, la de vida ganaba siempre y la azul no salia nunca.
-const FAMILIAS: Array = [
-	# [nombre, forma, ids...] -- el orden dentro de la lista es quien gana el hueco de su familia.
-	# ARDE POR ABAJO: una hoguera en el borde inferior de la tarjeta (dibujada, como el agua) mas
-	# las llamitas que suben de ella. Un cuadradito naranja subiendo no es una quemadura.
-	["fuego", "llama", [StatusEffects.Id.QUEMADURA]],
-	# CALAVERITAS subiendo, y mas cuantas mas dosis lleves: el veneno APILA y se tiene que notar.
-	["veneno", "veneno", [StatusEffects.Id.VENENO]],
-	# SANGRA, y tambien apila: gotas que caen por toda la tarjeta.
-	["sangra", "sangre", [StatusEffects.Id.SANGRADO]],
-	# UN CORTE ABIERTO dibujado en un sitio fijo, del que gotea sangre. Las motas genericas no
-	# dicen "herida"; un tajo que no cierra, si.
-	["herida", "raja", [StatusEffects.Id.HERIDA_PROFUNDA]],
-	["dano", "ascendente", [StatusEffects.Id.CORROSION]],
-	# Te CHORREA encima: pelicula que se acumula + goterones. Es lo unico que pinta CapaEstado.
-	["capa", "capa", [
-		StatusEffects.Id.PEGAJOSO, StatusEffects.Id.MOJADO,
-	]],
-	# Algo tuyo ha BAJADO: flechas cayendo despacio.
-	["merma", "flecha", [
-		StatusEffects.Id.LENTO, StatusEffects.Id.DEBIL, StatusEffects.Id.VULNERABLE, StatusEffects.Id.CONGELACION,
-	]],
-	# TE HAN SEÑALADO: una diana en el centro de la tarjeta que late. Va dibujada y no con
-	# particulas porque es un MARCADOR -- tiene que estar siempre en el mismo sitio y con la misma
-	# pinta, o deja de servir para encontrar de un vistazo a quien has marcado.
-	["marca", "diana", [StatusEffects.Id.MARCA, StatusEffects.Id.HUECO_SENALADO]],
-	# TE TIENEN AGARRADO POR LOS PIES: raices que suben del borde de abajo y no se sueltan. Va en su
-	# propia familia y no en "control" porque el Enraizado NO te quita el turno -- te quita media
-	# baraja -, y las estrellitas sobre la cabeza dirian justo lo que no es.
-	["raices", "raices", [StatusEffects.Id.ENRAIZADO]],
-	# Te quitan el turno o te lo capan: el corro de estrellitas girando SOBRE LA CABEZA, tal cual el
-	# gag de dibujos animados de toda la vida.
-	["control", "estrella", [
-		StatusEffects.Id.ATURDIDO, StatusEffects.Id.MIEDO, StatusEffects.Id.SILENCIO, StatusEffects.Id.PARALISIS,
-		StatusEffects.Id.CONGELADO,   # (12/11) tambien te quita el turno
-	]],
-	# No te hace nada por si mismo, esta ahi crepitando y sube lo siguiente que te caiga. Van
-	# RAYITOS (zigzags) y no chispas genericas: una X se lee como "algo brilla", un zigzag como
-	# "esto esta electrificado".
-	["ampli", "rayito", [
-		StatusEffects.Id.RAYO,
-	]],
-	# Las dos curaciones: cruces verdes la vida, azules el maná.
-	["vida", "cruz", [StatusEffects.Id.REGENERACION]],
-	["mana", "cruz", [StatusEffects.Id.REGEN_MANA]],
-	# Algo tuyo ha SUBIDO: las mismas flechas de la merma pero hacia arriba. Al ser el espejo
-	# exacto se leen de un vistazo sin tener que aprenderse nada nuevo.
-	["buff", "flecha_arriba", [
-		StatusEffects.Id.FORTALEZA, StatusEffects.Id.BALUARTE,
-	]],
-	# VELOCIDAD: lineas de velocidad cruzando la tarjeta. Unos puntitos brillantes no dicen "vas
-	# mas rapido"; estas si, y sin tener que explicarlas.
-	["veloz", "estela", [StatusEffects.Id.PRESTEZA, StatusEffects.Id.PIES_LIGEROS, StatusEffects.Id.COMPAS,
-		StatusEffects.Id.A_CONTRATIEMPO]],
-	# TE TAPA: un velo de niebla sobre la tarjeta entera, sin una sola particula. El Sigilo se dice
-	# haciendo que cueste verte, no echandote puntitos grises encima.
-	["velo", "niebla", [StatusEffects.Id.SIGILO, StatusEffects.Id.VELO_HUMO]],
-	# El resto de cosas a tu favor, que no son ni "un numero que sube" ni nada con forma propia:
-	# el destello de siempre, que en todo el juego significa "esto es bueno".
-	["favor", "destello", [
-		StatusEffects.Id.GUARDIA_CARNE, StatusEffects.Id.ESCOLTA, StatusEffects.Id.OPORTUNISTA,
-	]],
-]
-# Los 8 PLATOS se quedan SOLO con el tinte a proposito, y no es un olvido: duran 20 minutos de
-# reloj, asi que un emisor suyo estaria encendido toda la partida y no diria nada -- lo que
-# informa de un estado es que aparezca y desaparezca.
-
-# CUANTOS se pintan a la vez. NO es uno por familia: eso hacia que dos estados de la misma familia
-# se taparan entre si (te ponias Sigilo y Guardia de carne y solo salia uno), que es el mismo tipo
-# de mentira que enseñar un estado que no tienes. Se pintan los CUATRO primeros, salgan de donde
-# salgan, y el orden es el de FAMILIAS: lo que te esta matando antes que lo que te viene bien.
-#
-# Cuatro y no mas porque la tarjeta mide 216x120: con cinco o seis emisores encima deja de leerse
-# nada. Los que se caen del corte se siguen viendo en su chip y en el tinte del recuadro.
-const MAX_EMISORES := 4
-
-# Lo TRANSPARENTES que van todos los efectos de estado. Se pintan encima del nombre, de la barra
-# de vida y de los numeros, asi que ninguno puede taparlos: informan de algo, pero lo que hay
-# debajo importa mas.
-const OPACIDAD := 0.7
-
-const DORADO_BUFF := Color(1.0, 0.85, 0.35)
-
-# icono (String) -> {"tipo": "ascendente"/"destello"/"", "color": Color, "debuff": bool}
-# Se construye UNA vez recorriendo el catalogo. Al ir por Id y no por emoji escrito a mano, un
-# estado nuevo del catalogo entra solo (como "solo tinte", que es el fallback correcto).
-static var _tabla_cache: Dictionary = {}
 
 # La capa donde vuelan los numeros. La monta combat.gd por encima de todo (si colgaran de la
 # tarjeta, el clip_contents de la zona de chips se los comeria).
@@ -1121,7 +1011,6 @@ var _activa := false
 var _tanda_pedida := -1                 # la que ha fijado quien resuelve, o -1 si no ha dicho nada
 var _tanda_auto := -1                   # la ultima estampada: sin peticion, cada golpe va a la suya
 var _numeros: Array[Dictionary] = []    # los que estan volando ahora
-var _pool: Array[Label] = []            # Labels reciclados: nada de crear nodos por frame
 # {actor -> figura} de los MUTANTES. Su carmesi late, asi que hay que repintarlo cada frame desde
 # _aplicar; esta lista es lo unico que hace falta recordar. Lo da de alta combat._marcar_mutante.
 var _mutantes: Dictionary = {}
@@ -1213,545 +1102,6 @@ func registrar(bloque: Dictionary) -> void:
 		_tarjetas.append(bloque)
 
 
-
-# ============================================================
-#  ESTADOS: tinte + particulas
-# ============================================================
-
-# 'chips' = lo que devuelve _chips_de(c): [[etiqueta, tooltip, icono, color], ...]. Los chips de
-# MECANICA (cargando, recitando, provocacion, imbuicion) vienen como pares de 2 y se ignoran
-# aqui: no son estados y no tienen color de catalogo. Se mira el TAMAÑO y no el tipo por lo
-# mismo que _refrescar_chips: un espejo con una instantanea vieja manda pares de 2 y no puede
-# reventar por eso.
-#
-# 'vivo' = false apaga todo. Hace falta explicito porque _update_hp SE SALTA los chips de los
-# caidos, asi que sin esta llamada un cadaver se quedaba ardiendo para siempre.
-func pintar_estados(bloque: Dictionary, chips: Array, vivo: bool) -> void:
-	if bloque.is_empty() or not bloque.has("fx_capa"):
-		return
-	var quiere: Array[Dictionary] = []      # lo que se pinta al final (como mucho MAX_EMISORES)
-	var n_buff := 0
-	var n_debuff := 0
-	var col_debuff := Color.WHITE
-	var col_buff := Color.WHITE
-	if vivo:
-		var tabla: Dictionary = _tabla()
-		for par in chips:
-			if par.size() < 4:
-				continue
-			var col: Color = par[3]
-			var info: Dictionary = tabla.get(_clave(String(par[2]), col), {})
-			if info.is_empty():
-				continue
-			# El recuento de buffs/debuffs es para el TINTE del recuadro, y va aparte de las
-			# particulas: un estado sin forma (los platos) tiñe igual.
-			if bool(info.get("debuff", false)):
-				n_debuff += 1
-				if col_debuff == Color.WHITE:
-					col_debuff = col
-			else:
-				n_buff += 1
-				if col_buff == Color.WHITE:
-					col_buff = col
-			var fam: String = String(info.get("familia", ""))
-			if fam == "":
-				continue   # sin forma: se queda solo con el tinte
-			quiere.append({"icono": String(par[2]), "color": col,
-				"tipo": String(info["tipo"]), "familia": fam,
-				"fam_orden": int(info.get("fam_orden", 99)),
-				"orden": int(info.get("orden", 99)),
-				"stacks": _stacks_de(String(par[0]))})
-	# Por FAMILIA primero y por gravedad despues: lo que te esta matando se ve antes que lo que te
-	# viene bien. El orden tiene que ser estable ademas de justo, porque de el sale la firma que
-	# decide si hay que recrear emisores o no.
-	quiere.sort_custom(func(a, b) -> bool:
-		if int(a["fam_orden"]) != int(b["fam_orden"]):
-			return int(a["fam_orden"]) < int(b["fam_orden"])
-		return int(a["orden"]) < int(b["orden"]))
-	if quiere.size() > MAX_EMISORES:
-		quiere.resize(MAX_EMISORES)
-
-	# FIRMA: la huella de lo que deberia verse. _update_hp llama aqui constantemente (cada golpe,
-	# cada tick, cada refresco de red) y casi siempre no ha cambiado nada; sin este corte se
-	# estarian recreando 18 emisores por golpe.
-	var tinte: Color = _tinte_de(n_buff, n_debuff, col_buff, col_debuff)
-	var firma: String = "%d" % tinte.to_rgba32()
-	for q in quiere:
-		# Los STACKS entran en la firma: si te cae otra dosis de baba, el efecto tiene que crecer,
-		# y sin esto el corte por firma decidia que "no ha cambiado nada" y se quedaba igual.
-		firma += ";%s,%d,%d" % [q["icono"], (q["color"] as Color).to_rgba32(), int(q["stacks"])]
-	if String(bloque.get("fx_firma", "")) == firma:
-		return
-	bloque["fx_firma"] = firma
-
-	_reconciliar_emisores(bloque, quiere)
-
-	# LA PELICULA de lo que te cubre. Va aparte de los emisores porque no es una particula: es una
-	# capa pintada sobre la tarjeta, y es lo que hace que el Pegajoso se lea como "estas cubierto
-	# de baba" y no como "algo verde te esta pasando".
-	var pelicula: CapaEstado = bloque.get("fx_pelicula")
-	if pelicula != null and is_instance_valid(pelicula):
-		# Las cuatro capas son INDEPENDIENTES entre si: puedes estar pringado, escondido, marcado
-		# y con un tajo abierto a la vez, y cada cosa se pinta en su sitio.
-		var pintado: Dictionary = {}   # tipo -> color
-		var chorreos: Array = []       # TODAS las que te chorrean (baba y agua pueden ir juntas)
-		var stk: Dictionary = {}       # tipo -> dosis, para lo que escala
-		for q in quiere:
-			var t: String = String(q["tipo"])
-			if t == "capa":
-				chorreos.append({"col": q["color"], "stacks": int(q.get("stacks", 1))})
-			elif not pintado.has(t):
-				pintado[t] = q["color"]
-				stk[t] = int(q.get("stacks", 1))
-		pelicula.pintar_capas(chorreos)
-		pelicula.pintar_fuego(pintado.get("llama", Color.TRANSPARENT),
-			1.0 if pintado.has("llama") else 0.0)
-		pelicula.pintar_niebla(pintado.get("niebla", Color.TRANSPARENT),
-			1.0 if pintado.has("niebla") else 0.0)
-		pelicula.pintar_diana(pintado.get("diana", Color.TRANSPARENT),
-			1.0 if pintado.has("diana") else 0.0)
-		pelicula.pintar_raja(pintado.get("raja", Color.TRANSPARENT),
-			1.0 if pintado.has("raja") else 0.0)
-		pelicula.pintar_raices(pintado.get("raices", Color.TRANSPARENT),
-			1.0 if pintado.has("raices") else 0.0)
-
-	if bloque.get("tinte", Color.WHITE) != tinte:
-		bloque["tinte"] = tinte
-		tinte_cambiado.emit(bloque)
-
-
-# Crea los que faltan, deja en paz los que siguen y apaga los que se han ido. Reutilizar importa:
-# recrear un CPUParticles2D reinicia su ciclo y el efecto daria un "tirón" en cada refresco.
-func _reconciliar_emisores(bloque: Dictionary, quiere: Array[Dictionary]) -> void:
-	var capa: Control = bloque["fx_capa"]
-	var vivos: Dictionary = bloque.get("fx_emisores", {})
-	var quedan: Dictionary = {}
-	for q in quiere:
-		# La clave lleva los STACKS: si te cae otra dosis, el emisor se rehace con mas cantidad en
-		# vez de quedarse con la de antes. Sin ellos en la clave, "el mismo icono" se daba por
-		# bueno y el efecto no crecia nunca.
-		var ico: String = "%s#%d" % [q["icono"], int(q.get("stacks", 1))]
-		var p: CPUParticles2D = vivos.get(ico)
-		if p != null and is_instance_valid(p):
-			quedan[ico] = p
-			vivos.erase(ico)
-			continue
-		p = _crear_emisor(capa, q["tipo"], q["color"], int(q.get("stacks", 1)))
-		if p != null:
-			quedan[ico] = p
-	# Lo que sobra: se apaga (deja de emitir sin borrar lo ya emitido) y se libera.
-	for ico in vivos:
-		var viejo: CPUParticles2D = vivos[ico]
-		if viejo != null and is_instance_valid(viejo):
-			Particulas.apagar(viejo)
-			viejo.queue_free()
-	bloque["fx_emisores"] = quedan
-
-
-# 'stacks' = cuantas dosis lleva. Sube la CANTIDAD del efecto (mas gotas, mas calaveras), que es
-# la forma honesta de enseñar que te han echado tres capas de baba y no una. Se capa por arriba:
-# a partir de la tercera ya no se distingue y solo seria ruido.
-func _crear_emisor(capa: Control, tipo: String, color: Color, stacks: int = 1) -> CPUParticles2D:
-	var tam: Vector2 = capa.size
-	if tam.x <= 0.0 or tam.y <= 0.0:
-		tam = Vector2(180, 90)   # todavia sin layout: se recoloca solo en el resized de abajo
-	var mult: float = 1.0 + 0.5 * float(clampi(stacks, 1, 4) - 1)
-	var p: CPUParticles2D = null
-	match tipo:
-		"veneno":
-			# Calaveritas subiendo, y mas cuantas mas dosis lleve encima.
-			p = Particulas.ascendentes(capa, color, 0.85 * mult, tam.y * 0.5,
-				Particulas.textura_calavera())
-		"sangre":
-			p = Particulas.sangre(capa, color, tam, mult)
-		"ascendente":
-			# 'alto' es el lado del cuerpo para Particulas: aqui el cuerpo es la tarjeta, y con la
-			# mitad del alto las llamas suben ~1.5 tarjetas sin taparlo todo.
-			p = Particulas.ascendentes(capa, color, 0.85, tam.y * 0.5)
-		"cruz":
-			p = Particulas.cruces(capa, color, 1.0, tam.y * 0.5)
-		"capa":
-			p = Particulas.chorretones(capa, color, tam, mult)
-		"flecha":
-			p = Particulas.flechas(capa, color, tam, 1.0)
-		"flecha_arriba":
-			p = Particulas.flechas(capa, color, tam, 1.0, true)
-		"estrella":
-			p = Particulas.orbitan(capa, color, tam, 1.0)
-		"llama":
-			p = Particulas.ascendentes(capa, color, 0.85, tam.y * 0.5, Particulas.textura_llama())
-		"chispa":
-			p = Particulas.chispas(capa, color, tam, 1.0)
-		"rayito":
-			p = Particulas.chispas(capa, color, tam, 1.0, Particulas.textura_rayito())
-		"estela":
-			p = Particulas.estelas(capa, color, tam, 1.0)
-		"raja":
-			# El corte lo dibuja CapaEstado; esto son SOLO las gotas que salen de el, asi que la
-			# boquilla es diminuta (el tamaño se lo da el ajustar de abajo, en el punto del corte).
-			p = Particulas.chorretones(capa, color, Vector2(8.0, 8.0), 0.6)
-		"niebla", "diana", "raices":
-			return null   # no llevan particulas: los pinta CapaEstado
-		_:
-			p = Particulas.destellos(capa, color, tam, 0.6, 0.7)
-	if p == null:
-		return null
-	# OBLIGATORIO (ver cabecera): en solitario el arbol esta pausado durante el combate.
-	p.process_mode = Node.PROCESS_MODE_ALWAYS
-	# NADA opaco encima de la tarjeta. Estos efectos van sobre el nombre, la vida y los numeros, y
-	# lo que hay debajo importa mas que ellos: son un aviso, no el contenido. Se baja aqui, en el
-	# emisor, y no en las rampas de Particulas -- esas las comparten las vetas y los proyectiles
-	# del mundo, donde si tienen que verse a tope.
-	p.modulate.a = OPACIDAD
-	# El tamaño real no se sabe hasta que el contenedor coloca la tarjeta, asi que la zona de
-	# emision sigue al layout en vez de clavarse a un numero. Mismo patron que MenuScaffold.brillo_en.
-	var ajustar := func() -> void:
-		if not is_instance_valid(p) or not is_instance_valid(capa):
-			return
-		p.position = capa.size * 0.5
-		match tipo:
-			"ascendente", "cruz", "llama":
-				# Nacen en una franja ancha y baja: la cosa te sube por todo el cuerpo, no te
-				# brota de un punto.
-				p.emission_rect_extents = Vector2(capa.size.x * 0.45, capa.size.y * 0.12)
-			"capa":
-				# Los goterones nacen ARRIBA del todo y bajan por la tarjeta.
-				p.position.y = capa.size.y * 0.16
-				p.emission_rect_extents = Vector2(capa.size.x * 0.44, capa.size.y * 0.08)
-			"flecha", "flecha_arriba":
-				# Las de bajar nacen arriba y las de subir abajo, para que se vea el recorrido.
-				var signo: float = 1.0 if tipo == "flecha" else -1.0
-				p.position.y = capa.size.y * (0.5 - 0.28 * signo)
-				p.emission_rect_extents = Vector2(capa.size.x * 0.42, capa.size.y * 0.1)
-			"estrella":
-				# SOBRE LA CABEZA, no en medio de la tarjeta: el corro va arriba, donde estaria la
-				# cabeza del personaje, que es donde lo pone todo dibujo animado desde siempre.
-				p.position.y = capa.size.y * 0.2
-				p.emission_sphere_radius = minf(capa.size.x * 0.5, capa.size.y) * 0.42
-			"raja":
-				# Las gotas nacen EN EL CORTE, en el mismo punto donde CapaEstado lo dibuja.
-				p.position = capa.size * CapaEstado.POS_RAJA
-				p.emission_rect_extents = Vector2(3.0, 2.0)
-			"estela":
-				# Nacen pegadas al borde izquierdo y cruzan la tarjeta entera.
-				p.position.x = 0.0
-				p.emission_rect_extents = Vector2(2.0, capa.size.y * 0.38)
-				p.initial_velocity_min = capa.size.x * 1.4
-				p.initial_velocity_max = capa.size.x * 2.2
-			_:
-				p.emission_rect_extents = capa.size * 0.5
-	capa.resized.connect(ajustar)
-	# Y SE SUELTA CUANDO EL EMISOR MUERE. La conexion vive en la TARJETA, que dura toda la pelea,
-	# pero 'ajustar' se guarda el emisor, y los emisores se borran cada vez que cambian los estados
-	# del bloque (ver _pintar_estados: los que sobran van a queue_free). A partir de ahi, cada vez que
-	# la tarjeta cambiaba de tamaño, Godot llamaba a una lambda con un emisor ya borrado: "Lambda
-	# capture at index 0 was freed", 42 veces en la sesion del 19/09 y siempre detras de un "[estado]
-	# X recibe ...". El is_instance_valid de dentro evita el destrozo, pero el error salta ANTES de
-	# entrar, al preparar la llamada.
-	#
-	# El emisor es HIJO de la tarjeta, asi que no puede sobrevivirla: aqui la tarjeta esta siempre.
-	p.tree_exiting.connect(func() -> void:
-		if is_instance_valid(capa) and capa.resized.is_connected(ajustar):
-			capa.resized.disconnect(ajustar))
-	ajustar.call()
-	return p
-
-
-# Buffs = dorado, debuffs = el color del estado pero apagado, empate o nada = blanco (sin tinte).
-# Manda EL BANDO QUE MAS PESA y no la suma: un envenenado con Fortaleza tiene que leerse como
-# una cosa o la otra, no como un marron a medias.
-func _tinte_de(n_buff: int, n_debuff: int, col_buff: Color, col_debuff: Color) -> Color:
-	if n_buff == n_debuff:
-		return Color.WHITE
-	if n_buff > n_debuff:
-		var dorado: Color = col_buff.lerp(DORADO_BUFF, 0.5)
-		return Color.WHITE.lerp(dorado, clampf(0.35 + 0.15 * float(n_buff), 0.0, 0.8))
-	var apagado: Color = col_debuff.darkened(0.35)
-	apagado.s = minf(apagado.s, 0.65)
-	return Color.WHITE.lerp(apagado, clampf(0.4 + 0.1 * float(n_debuff), 0.0, 0.8))
-
-
-# El catalogo entero traducido a "que efecto lleva cada icono". 'orden' = prioridad cuando hay
-# mas estados que emisores: los DoT primero (arder es lo mas urgente de leer), luego el resto.
-static func _tabla() -> Dictionary:
-	if not _tabla_cache.is_empty():
-		return _tabla_cache
-	for id in StatusEffects.all_ids():
-		var d: Dictionary = StatusEffects.def(id)
-		var ico: String = str(d.get("icono", ""))
-		if ico == "":
-			continue
-		# 'familia' = de que hueco compite (uno por familia); 'orden' = quien gana dentro de ella;
-		# 'tipo' = con que forma se pinta.
-		var familia := ""
-		var tipo := ""
-		var orden := 99
-		var fam_orden := 99
-		for fi in FAMILIAS.size():
-			var f: Array = FAMILIAS[fi]
-			var i: int = (f[2] as Array).find(id)
-			if i >= 0:
-				familia = String(f[0])
-				tipo = String(f[1])
-				orden = i
-				fam_orden = fi
-				break
-		_tabla_cache[_clave(ico, d.get("color", Color.WHITE))] = {
-			"tipo": tipo, "familia": familia, "orden": orden, "fam_orden": fam_orden,
-			"debuff": bool(d.get("debuff", false))}
-	return _tabla_cache
-
-
-# La clave de la tabla: icono Y COLOR, no solo el icono. HAY EMOJIS REPETIDOS en el catalogo --
-# 🔥 lo llevan Quemadura y el plato "Fuerza", 🛡 lo llevan Baluarte y el plato "Aguante"-- asi que
-# con la clave solo por icono el que se define despues (el plato, que va al final) pisaba al otro
-# y Quemadura y Baluarte se quedaban SIN efecto, mudos, sin un solo error por ningun lado.
-#
-# El color los separa porque cada entrada del catalogo tiene el suyo, y es el mismo que viaja en
-# el chip resuelto: la clave se puede reconstruir igual en el espejo, que es donde no hay Ids.
-static func _clave(ico: String, col: Color) -> String:
-	return "%s|%d" % [ico, col.to_rgba32()]
-
-
-# CUANTAS DOSIS lleva encima, sacadas de la etiqueta del chip ("🕸x3 2t" -> 3). Se lee del texto y
-# no de c.statuses a proposito, por lo mismo que todo lo demas de aqui: en el espejo de
-# multijugador no hay motor de estados y la etiqueta ya resuelta es lo unico que llega.
-# Los que no apilan no traen la "xN" y valen 1.
-static func _stacks_de(etiqueta: String) -> int:
-	var i: int = etiqueta.find("x")
-	if i < 0:
-		return 1
-	var n := ""
-	var j: int = i + 1
-	while j < etiqueta.length() and etiqueta[j] >= "0" and etiqueta[j] <= "9":
-		n += etiqueta[j]
-		j += 1
-	return maxi(1, int(n)) if n != "" else 1
-
-
-# ============================================================
-#  BARRAS
-# ============================================================
-
-# _update_hp sigue siendo el unico que decide el valor, pero ahora fija el DESTINO y la barra
-# viaja sola. El NUMERO de al lado VIAJA CON ELLA: lo repinta _mover_barras desde bar.value, asi
-# que la cifra y el dibujo cuentan siempre lo mismo. (Antes la cifra iba instantanea al valor
-# final: la barra bajaba despacio mientras el numero ya estaba abajo, y eso se leia como un fallo.)
-func fijar_barra(bloque: Dictionary, clave: String, valor: float, inmediato := false) -> void:
-	if not bloque.has(clave):
-		return
-	var bar: ProgressBar = bloque[clave]
-	if bar == null or not is_instance_valid(bar):
-		return
-	# La PRIMERA vez que se toca una barra siempre es un salto seco, nunca un viaje. Se detecta
-	# por que todavia no tiene meta, y con eso quedan cubiertos de golpe TODOS los caminos que
-	# crean tarjetas (el arranque, un refuerzo, un compañero que se une, el roster del espejo):
-	# sin esto, cada tarjeta recien nacida hacia subir su vida desde cero como si se curara.
-	var primera: bool = not bloque.has(clave + "_meta")
-	# 'valor' es la vida FINAL de la accion entera, que es lo unico que sabe combat.gd. Pero la
-	# barra no puede irse ya a ese numero: los golpes van cayendo uno a uno y cada uno tiene que
-	# descontar LO SUYO cuando toca, o la vida baja antes de que se vea el golpe que la baja.
-	# Lo que queda por descontar se guarda en '<clave>_pend' (ver arrancar_cola).
-	bloque[clave + "_fin"] = valor
-	_recalcular_meta(bloque, clave)
-	if inmediato or primera:
-		bar.value = bloque[clave + "_meta"]
-
-
-# EL DESTINO de una barra = la vida final MAS lo que aun no se ha visto caer. Un solo sitio para
-# los tres que lo tocan (fijar_barra, encolar y _descontar), porque los tres tienen que respetar
-# las mismas dos vallas:
-#
-#   1. NUNCA por encima del maximo. 'pend' guarda el daño BRUTO del golpe, pero la vida final sale
-#      de current_hp, que esta clampeado a 0 (ver Combatant.take_damage). En un remate con exceso
-#      (bicho a 10/30 que come 50) daba fin=0 + pend=50 = 50, y la ProgressBar lo recortaba a 30:
-#      la barra SUBIA hasta llenarse de rojo justo antes de morir. Mismo desajuste con el escudo
-#      del sequito del Rey Slime, que recorta el daño aplicado despues de haberse encolado el bruto.
-#   2. MIENTRAS QUEDEN GOLPES POR CAER, LA BARRA SOLO BAJA. Es lo que remata el caso de arriba: un
-#      golpe pendiente jamas puede empujar la barra hacia arriba, venga el numero que venga. Solo
-#      se aplica con pend > 0, para que una CURACION siga subiendola con toda normalidad.
-func _recalcular_meta(bloque: Dictionary, clave: String) -> void:
-	if not bloque.has(clave) or not bloque.has(clave + "_fin"):
-		return
-	var bar: ProgressBar = bloque[clave]
-	if bar == null or not is_instance_valid(bar):
-		return
-	var pend: float = float(bloque.get(clave + "_pend", 0.0))
-	var meta: float = clampf(float(bloque[clave + "_fin"]) + pend, 0.0, bar.max_value)
-	# Con un golpe O UNA CURA por aterrizar, la barra se queda donde esta: la cura ya esta sumada en la
-	# vida final, pero no se puede ver subir antes de que llegue la espiral.
-	if pend > 0.0 or float(bloque.get(clave + "_cura_pend", 0.0)) > 0.0:
-		meta = minf(meta, bar.value)
-	bloque[clave + "_meta"] = meta
-
-
-# Olvida los destinos de las barras de UNA tarjeta, para que el siguiente fijar_barra vuelva a
-# ser un salto seco. Lo usa el hueco de cadaver que se reestrena: la barra del que entra no puede
-# venir viajando desde la vida del que estaba antes.
-#
-# Se borra TAMBIEN lo pendiente y la vida final: si solo se quitaba la meta, el que entra en el
-# hueco heredaba los golpes sin aterrizar del muerto y su barra nacia midiendo con la vida ajena.
-func olvidar_barras(bloque: Dictionary) -> void:
-	for clave in ["hp", "en", "mp"]:
-		bloque.erase(clave + "_meta")
-		bloque.erase(clave + "_pend")
-		bloque.erase(clave + "_cura_pend")
-		bloque.erase(clave + "_vel_subida")
-		bloque.erase(clave + "_fin")
-
-
-# Le quita a la barra de UNA tarjeta lo que acaba de comerse en este golpe. Cuando ya no queda
-# nada pendiente, la meta es la vida final y todo cuadra solo.
-func _descontar(bloque: Dictionary, dmg: float) -> void:
-	if bloque.is_empty() or not bloque.has("hp_fin"):
-		return
-	var pend: float = maxf(0.0, float(bloque.get("hp_pend", 0.0)) - maxf(dmg, 0.0))
-	bloque["hp_pend"] = pend
-	_recalcular_meta(bloque, "hp")
-	if pend <= 0.0:
-		_soltar_apagado(bloque)
-
-
-# LA CURA HA LLEGADO: se suelta la barra, que sube hasta la vida nueva en T_SUBIDA_CURA. La velocidad
-# se fija AQUI, con lo que le queda por subir de verdad (la cura que pasa del maximo no cuenta), para
-# que tarde lo mismo una cura pequeña que una grande: lo que dura la espiral.
-const T_SUBIDA_CURA := 1.1
-const COLOR_CURA := Color(0.45, 1.0, 0.55)
-const COLOR_FALLO := Color(1.0, 1.0, 1.0)   # el «FALLO» de un golpe que no entra (ver _soltar_numero_de)
-
-func _aterrizar_cura(bloque: Dictionary, cura: float) -> void:
-	if bloque.is_empty():
-		return
-	bloque["hp_cura_pend"] = maxf(0.0, float(bloque.get("hp_cura_pend", 0.0)) - cura)
-	_recalcular_meta(bloque, "hp")
-	var bar = bloque.get("hp")
-	if bar is ProgressBar and is_instance_valid(bar):
-		var falta: float = float(bloque.get("hp_meta", bar.value)) - (bar as ProgressBar).value
-		if falta > 0.0:
-			bloque["hp_vel_subida"] = falta / T_SUBIDA_CURA
-
-
-# Si esta tarjeta estaba esperando a morirse en pantalla, ya puede: le ha caido todo lo que le
-# tenia que caer.
-func _soltar_apagado(bloque: Dictionary) -> void:
-	if not bool(bloque.get("fx_apagar", false)):
-		return
-	bloque.erase("fx_apagar")
-	apagar_ahora.emit(bloque)
-
-
-# ¿Le queda a esta tarjeta algun golpe por aterrizar? Lo pregunta combat.gd antes de poner un
-# cadaver en gris.
-# ¿Le queda a 'bloque' algun golpe de la cola por ATERRIZAR? (o, si es un adorno sin impacto, por salir su dibujo).
-# Lo pregunta el pintado de los iconos de estado: lo que le pone el golpe se ve cuando le da, no antes (ver
-# CombatEfectos._refrescar_chips).
-func impacto_pendiente(bloque: Dictionary) -> bool:
-	for ev in _cola:
-		if not is_same(ev["bv"], bloque):
-			continue
-		if bool(ev.get("solo_dibujo", false)):
-			if not bool(ev.get("fx_lanzado", false)):
-				return true
-		elif not bool(ev["lanzado"]):
-			return true
-	return false
-
-
-# Cuantos golpes le quedan a 'bloque' por aterrizar (la capa de ambar o de agua baja a tramos con ellos: CombatEfectos).
-func impactos_pendientes(bloque: Dictionary) -> int:
-	var n: int = 0
-	for ev in _cola:
-		if is_same(ev["bv"], bloque) and not bool(ev.get("solo_dibujo", false)) and not bool(ev["lanzado"]):
-			n += 1
-	return n
-
-
-func golpes_pendientes(bloque: Dictionary) -> bool:
-	return float(bloque.get("hp_pend", 0.0)) > 0.0
-
-
-# Suelta lo que quedara a medias: la barra se va ya a la vida real. Se llama al acabar la racha y
-# al cancelarla (tecla P), para que un golpe que no se llego a ver no deje la barra mintiendo.
-func _saldar_barras() -> void:
-	for b in _tarjetas:
-		if float(b.get("hp_pend", 0.0)) != 0.0 or float(b.get("hp_cura_pend", 0.0)) != 0.0:
-			b["hp_pend"] = 0.0
-			b["hp_cura_pend"] = 0.0
-			_recalcular_meta(b, "hp")
-		# Y si alguien se quedo esperando a morirse en pantalla, que se muera ya: la racha se ha
-		# acabado (o la han cortado con la P) y no va a caerle nada mas.
-		_soltar_apagado(b)
-
-
-# ¿Han llegado todas las barras a donde van? (el "Continuar" espera a que se vea bajar la ultima vida, ver
-# combat.final_pelea.mostrar_continuar)
-func barras_quietas() -> bool:
-	for b in _tarjetas:
-		for clave in ["hp", "en", "mp"]:
-			if not b.has(clave) or not b.has(clave + "_meta"):
-				continue
-			var bar: ProgressBar = b[clave]
-			if bar != null and is_instance_valid(bar) and bar.is_visible_in_tree() \
-					and not _barra_llego(bar, float(b[clave + "_meta"])):
-				return false
-	return true
-
-
-# ¿Ha llegado? La barra se redondea a su 'step' (0,01) y la meta no: 18,72 contra 18,722193 no era "igual" NUNCA, y con un
-# enemigo herido el boton de Continuar esperaba hasta su tope, 6 s con todo parado (playtest del .exe, 04/11: al huir).
-func _barra_llego(bar: ProgressBar, meta: float) -> bool:
-	return absf(bar.value - meta) <= maxf(bar.step, 0.0001)
-
-
-func _mover_barras(delta: float) -> void:
-	for b in _tarjetas:
-		for clave in ["hp", "en", "mp"]:
-			if not b.has(clave) or not b.has(clave + "_meta"):
-				continue
-			var bar: ProgressBar = b[clave]
-			if bar == null or not is_instance_valid(bar):
-				continue
-			var meta: float = b[clave + "_meta"]
-			if not _barra_llego(bar, meta):
-				var paso: float = maxf(bar.max_value, 1.0) * VEL_BARRA * delta
-				# SUBIENDO POR UNA CURA: a su paso, lo que dura la espiral (ver _aterrizar_cura).
-				if bar.value < meta and b.has(clave + "_vel_subida"):
-					paso = float(b[clave + "_vel_subida"]) * delta
-				bar.value = move_toward(bar.value, meta, paso)
-			else:
-				b.erase(clave + "_vel_subida")
-			# El numero se repinta SIEMPRE, tambien con la barra quieta. Es lo que cubre la RETENCION:
-			# entre que el golpe se resuelve y el impacto aterriza, la barra se queda a proposito
-			# donde estaba... pero _update_hp ya ha escrito el numero de despues. Sin repintar aqui,
-			# la cifra seguia adelantandose al golpe justo en el hueco que importa.
-			_pintar_numero(b, clave)
-
-
-# EL NUMERO de una barra, sacado de la BARRA y no del combatiente: es lo que hace que la cifra y
-# el dibujo cuenten lo mismo mientras la vida viaja. Al llegar a la meta, move_toward aterriza
-# exacto, asi que en reposo la cifra sigue siendo la de verdad.
-#
-# El formato lo deja _update_hp en '<clave>_fmt' (cada barra tiene el suyo: "EN 1/1", "MP 1.00/1.00").
-# Sin formato no se toca nada: manda lo que haya escrito _update_hp, que es el camino que funciona
-# tambien cuando no hay capa de efectos.
-func _pintar_numero(bloque: Dictionary, clave: String) -> void:
-	if not bloque.has(clave + "_lbl") or not bloque.has(clave + "_fmt"):
-		return
-	var lbl: Label = bloque[clave + "_lbl"]
-	if lbl == null or not is_instance_valid(lbl):
-		return
-	var bar: ProgressBar = bloque[clave]
-	lbl.text = (String(bloque[clave + "_fmt"]) % [bar.value, bar.max_value]).replace(".", ",")   # coma decimal, como _fijar_barra_num
-
-
-func _snap_barras() -> void:
-	for b in _tarjetas:
-		for clave in ["hp", "en", "mp"]:
-			if b.has(clave) and b.has(clave + "_meta") and is_instance_valid(b[clave]):
-				b[clave].value = b[clave + "_meta"]
-				_pintar_numero(b, clave)
-
-
 # ============================================================
 #  IMPACTOS
 # ============================================================
@@ -1771,45 +1121,6 @@ func tanda(n: int) -> void:
 # al arrancar la cola, en el instante del martillazo (ver arrancar_cola). 'padre' = la arena, que esta
 # en coordenadas de mundo.
 var _suelo: Dictionary = {}
-
-# Cuantas veces mas despacio va la magia que hay por el suelo (1 si no es de las lentas). Ver arrancar_cola.
-func _lento_del_suelo() -> float:
-	if _suelo.is_empty():
-		return 1.0
-	var t: int = int(_suelo.get("tipo", -1))
-	if t >= SueloRoto.Tipo.MAGIA_SOL:
-		return MagiaMayor.lento(t - SueloRoto.Tipo.MAGIA_SOL)
-	if t >= SueloRoto.Tipo.MAGIA_ALIENTO:
-		return MagiaAire.lento(t - SueloRoto.Tipo.MAGIA_ALIENTO)
-	return 1.0
-
-
-func pedir_suelo(padre: Node, forma: RefCounted, tipo: int, semilla: int, nucleo: float) -> void:
-	_suelo = {"padre": padre, "forma": forma, "tipo": tipo, "semilla": semilla, "nucleo": nucleo}
-
-
-# EL FILO DE AIRE (05/11): al suelo pedido se le pega su COPIA DE VIENTO, el mismo efecto con la forma alargada, tenido y
-# detras del de verdad. Sale a la vez que el (en _lanzar_suelo).
-func pedir_suelo_viento(forma: RefCounted) -> void:
-	if not _suelo.is_empty() and forma != null:
-		_suelo["viento"] = forma
-
-
-func _lanzar_suelo(espera: float) -> void:
-	var s: Dictionary = _suelo
-	_suelo = {}
-	if s.is_empty() or not is_instance_valid(s["padre"]):
-		return
-	# Los del aire (estelas del mandoble) van al ritmo de la pelea, como sus golpes y el muñeco.
-	BarridoAire.ritmo = escala_tiempo
-	if s.has("viento"):
-		CapaPixel.tinte = CapaPixel.TINTE_VIENTO
-		var sv: Node2D = SueloRoto.lanzar(s["padre"], s["viento"], int(s["tipo"]), int(s["semilla"]) + 7, 0.0, espera)
-		CapaPixel.tinte = Color.WHITE
-		if sv != null:
-			sv.z_index -= 1
-	SueloRoto.lanzar(s["padre"], s["forma"], int(s["tipo"]), int(s["semilla"]), float(s["nucleo"]), espera)
-	suelo_lanzado.emit(int(s["tipo"]), espera)
 
 
 # Apunta UN golpe. No lo reproduce todavia: la accion puede tener 8 y hasta que no estan todos
@@ -1894,13 +1205,13 @@ func encolar(b_atacante: Dictionary, b_victima: Dictionary, dmg: float, crit: bo
 	# Cada impacto le descuenta lo suyo al aterrizar (ver _descontar).
 	if not evadido and dmg > 0.0:
 		b_victima["hp_pend"] = float(b_victima.get("hp_pend", 0.0)) + dmg
-		_recalcular_meta(b_victima, "hp")
+		barras_fx._recalcular_meta(b_victima, "hp")
 	# UNA CURA viaja como un golpe con daño NEGATIVO (asi pasa por la red sin tocar el paquete). Mismo
 	# principio al reves: la barra no sube hasta que la cura aterriza, y entonces sube DESPACIO, lo que
 	# dura la espiral (ver _mover_barras y 'hp_vel_subida').
 	elif dmg < 0.0:
 		b_victima["hp_cura_pend"] = float(b_victima.get("hp_cura_pend", 0.0)) - dmg
-		_recalcular_meta(b_victima, "hp")
+		barras_fx._recalcular_meta(b_victima, "hp")
 
 
 # LANZAR UN HECHIZO (27/09): mientras se resuelve un conjuro, los golpes de su lanzador llevan el gesto 'lanzar'
@@ -1943,7 +1254,7 @@ func arrancar_cola() -> float:
 		# El martillo al suelo sin pillar a nadie: la rotura sale igual (es lo que se ve del golpe), y el
 		# turno dura lo que tarda en abrirse.
 		if not _suelo.is_empty():
-			_lanzar_suelo(0.0)
+			suelo_fx._lanzar_suelo(0.0)
 			return SueloRoto.T_SALIR
 		return 0.0
 	var n: int = _cola.size()
@@ -2006,7 +1317,7 @@ func arrancar_cola() -> float:
 			extra = paso * float(n_tandas - 1)
 	# (21/11) LAS MAGIAS MAS DESPACIO (MagiaAire/MagiaMayor.LENTO): sus golpes de despues (los tirones de la Voragine, el agua
 	# del Shock, la luz del Eclipse) se separan en la misma proporcion que su dibujo, o caerian antes que el tiron que los pinta.
-	paso *= _lento_del_suelo()
+	paso *= suelo_fx._lento_del_suelo()
 	for i in n:
 		var pos: int = int(orden[int(_cola[i].get("tanda", 0))])
 		_cola[i]["t"] = arranque + paso * float(pos)
@@ -2014,11 +1325,11 @@ func arrancar_cola() -> float:
 		_cola[i]["lanzado"] = false
 		_cola[i]["fx_lanzado"] = false
 		_cola[i]["sfx_lanzado"] = false
-	_marcar_efectos_de_grupo()
+	gestos_fx._marcar_efectos_de_grupo()
 	# LOS GESTOS DEL CUERPO, aqui y no antes: es el primer punto en el que la cola esta COMPLETA, o
 	# sea en el que se sabe a quienes alcanza la accion entera. Un salto que tiene que caer sobre
 	# cuatro necesita saberlo para elegir adonde va y cuanto se infla.
-	_marcar_gestos()
+	gestos_fx._marcar_gestos()
 	_embisten.clear()
 	# Los encajes del turno anterior no cuentan: _t vuelve a cero aqui abajo, asi que una marca vieja
 	# de 0,9 s contra un _t nuevo de 0,05 daria un hueco NEGATIVO y se tragaria el primer golpe.
@@ -2026,7 +1337,7 @@ func arrancar_cola() -> float:
 	# EL SITIO QUE PIDE EL GESTO. Se retrasan TODOS los impactos por igual, asi que los tiempos
 	# relativos entre tandas quedan intactos; y va DESPUES del bucle de arriba a proposito, porque
 	# tocar los 't' antes descuadraria pos_tanda y el reparto de sin_dibujo.
-	var desfase: float = maxf(_adelanto_de_gestos() - arranque, 0.0)
+	var desfase: float = maxf(gestos_fx._adelanto_de_gestos() - arranque, 0.0)
 	if rect_en_mapa.is_valid():
 		for ev in _cola:
 			var est_v: int = int(ev.get("estilo", Estilo.MELEE))
@@ -2052,7 +1363,7 @@ func arrancar_cola() -> float:
 	# si el gesto entrara en el recorte, el Rey Slime saltaria, el turno se cortaria a los 2 s y el
 	# ATB reanudaria con el bicho todavia en el aire.
 	_dur += desfase
-	_dur = maxf(_dur, _cola_de_gestos() + T_PUM)
+	_dur = maxf(_dur, gestos_fx._cola_de_gestos() + T_PUM)
 	# EL SUELO QUE SE ROMPE: el martillo toca el suelo en el instante de su golpe (el de la tanda, sin
 	# retraso), la rotura sale de ahi, y a cada victima le llega su golpe cuando la alcanza. El SONIDO
 	# se queda en el instante del martillazo. Lo que cuenta aqui es tiempo de ANIMACION (escala_tiempo);
@@ -2089,7 +1400,7 @@ func arrancar_cola() -> float:
 			p["t_fin"] = maxf(float(p["t_fin"]), nuevos[nuevos.size() - 1] + T_ANIM_COLA)
 			_dur = maxf(_dur, float(p["t_fin"]) + T_PUM)
 	if not _suelo.is_empty():
-		_lanzar_suelo(maxf(t_golpe, 0.0) / maxf(escala_tiempo, 0.01))
+		suelo_fx._lanzar_suelo(maxf(t_golpe, 0.0) / maxf(escala_tiempo, 0.01))
 	# La accion se ha cerrado: la numeracion de tandas empieza de cero en la siguiente.
 	_tanda_auto = -1
 	_tanda_pedida = -1
@@ -2109,19 +1420,6 @@ func arrancar_cola() -> float:
 # regla de la embestida de siempre -que se queda con el desplazamiento MAS LARGO- haria dar tumbos
 # al bicho de una punta a otra de la fila. Un plan por accion decide UNA vez adonde va.
 var _gestos: Array[Dictionary] = []
-
-# EL VIAJE: cuanto ANTES del impacto sale el que va a por ti, y cuanto tarda en volver. Mas largo
-# que la embestida de siempre (T_IDA) porque hay bastante mas camino que recorrer.
-const T_VIAJE_IDA := 0.42
-const T_VIAJE_VUELTA := 0.30
-# Donde se planta: no encima de la victima, sino un poco antes. Pegarse del todo tapa a quien
-# recibe el golpe, que es justo lo que hay que poder ver.
-const VIAJE_MARGEN := 46.0
-# Lo que ya avanza el bicho DENTRO de su propia animacion horneada (el jabali ~13 px de textura,
-# que con el zoom del escenario son unos 40 en pantalla). Se descuenta del viaje o se pasa de largo.
-const VIAJE_DESCUENTO := 40.0
-# Por encima de la fila de enfrente mientras dura el viaje.
-const Z_VIAJE := 5
 # Tope de lo que un gesto puede alargar el turno. Es el cinturon: un plan mal calculado no puede
 # dejar la pelea colgada esperando a un bicho.
 const TOPE_GESTO := 1.20
@@ -2129,19 +1427,6 @@ const TOPE_GESTO := 1.20
 # que su T_VUELO quepa antes del golpe. Sin esto, un vuelo mas largo que el arranque (0,22) salia a la vez que el turno y el
 # golpe caia antes de que llegara la luna. Solo los de la lista: a los demas les vale el arranque de siempre.
 const VUELO_ESPERA := [Estilo.LUNA_CAIDA]
-# EL SALTO: lo que tarda en coger aire, en caer y en recogerse. Coger aire es lo mas largo a
-# proposito -- es la parte que avisa de que viene el pepino, y un ataque asi tiene que verse venir.
-const T_SALTO_AIRE := 0.55
-const T_SALTO_CAIDA := 0.20
-const T_SALTO_VUELTA := 0.32
-# Hasta cuanto puede hincharse para cubrir a los suyos. Sin tope, cuatro objetivos separados de
-# punta a punta lo convertirian en una mancha que ocupa la pantalla.
-const INFLADO_MAX := 2.4
-# Que parte de "coger aire" se le va en hincharse. El resto lo pasa quieto y ya gordo, a punto de
-# saltar: es lo que separa el hincharse del saltar en vez de que parezcan la misma cosa.
-const INFLADO_TRAMO := 0.62
-# Lo alto que sube antes de dejarse caer.
-const SALTO_ALTURA := 90.0
 # EL GESTO DE ATACAR de toda la vida: cuanto antes del golpe arranca (el brazo que se echa atras)
 # y cuanto tarda en recogerse despues del ultimo.
 # LA ANIMACION DEL CUERPO de las habilidades del jugador en el combate del MAPA (24/09), por su estilo.
@@ -2342,7 +1627,6 @@ const ANIM_REPITE_MAPA := ["tajo_daga", "punalada_daga", "finta_estoque", "pinch
 	# La Andanada (03/10): un disparo por virote (uno a cada uno de los tres primeros).
 	"andanada_ballesta"]
 const T_RESPIRO_REPITE := 0.06
-const T_ANIM_ADELANTO := 0.16
 const T_ANIM_COLA := 0.18
 
 
@@ -2363,452 +1647,10 @@ func _embestida_de(bloque) -> float:
 			return float(x[1]) * maxf(escala_tiempo, 0.01)
 	return -1.0
 
-
-func _marcar_gestos() -> void:
-	_gestos.clear()
-	if _cola.is_empty():
-		_embisten.clear()
-		return
-	# UN PLAN POR ATACANTE, no uno por impacto: con reparto_por_golpe hay seis impactos con seis
-	# victimas, y un plan por cada uno mandaria al bicho de una punta a otra de la fila.
-	# Se queda el PRIMER impacto de cada atacante, que es el que marca cuando empieza la accion.
-	var vistos: Dictionary = {}
-	for i_ev in _cola.size():
-		var ev: Dictionary = _cola[i_ev]
-		var g: int = int(ev.get("gesto", -1))
-		if g == AbilityData.Gesto.SALTO:
-			_plan_salto(ev, vistos)
-			continue
-		if g != AbilityData.Gesto.VIAJE:
-			_plan_animar(ev, vistos)
-			continue
-		var pa: Control = _visual(ev["ba"])
-		var pv: Control = _visual(ev["bv"])
-		if pa == null or pv == null or pa == pv or vistos.has(pa):
-			continue
-		vistos[pa] = true
-		# ADONDE VA: hasta la victima, quedandose un poco antes para no taparla, y descontando lo
-		# que el propio dibujo ya se desplaza.
-		var desde: Vector2 = _punto(ev["ba"])
-		var hasta: Vector2 = _punto(ev["bv"])
-		var d: Vector2 = hasta - desde
-		var largo: float = maxf(d.length() - VIAJE_MARGEN - VIAJE_DESCUENTO, 0.0)
-		var t_imp: float = float(ev["t"])
-		_gestos.append({
-			"actor": pa,
-			"bloque": ev["ba"],
-			"tipo": g,
-			"t_ini": maxf(t_imp - T_VIAJE_IDA, 0.0),
-			"t_imp": t_imp,
-			"t_fin": t_imp + T_VIAJE_VUELTA,
-			"destino": d.normalized() * largo,
-			# La direccion a la que MIRA el sprite. Sale de la del viaje y no de un 0 a pelo: el dia
-			# que un gesto vaya de lado (barrer la fila), el bicho mirara hacia donde va sin tocar
-			# nada mas. Hacia abajo en pantalla = sur = mirando a camara.
-			"dir8": SpritesEnemigo.dir8(d),
-			"dir_v": d,
-			"anim": ev.get("anim", &""),
-			"ini_lanzado": false,
-			"fin_lanzado": false,
-		})
-
-
-# TODO EL QUE ATACA HACE SU GESTO DE ATACAR, aunque su habilidad no pida nada especial. Este es el
-# plan de los que solo necesitan eso: el cuerpo no va a ninguna parte (de moverlo, si toca, se
-# encarga la embestida de siempre) pero el sprite deja de estar de brazos cruzados.
-#
-# Sin esto solo animaban los tres gestos con nombre, y el resto -el ataque basico de cualquier
-# bicho, la Cornada, el Ramazo, los escupitajos- soltaba su efecto mientras el que lo lanzaba se
-# quedaba en la pose de reposo, como si el golpe no fuera suyo.
-#
-# UNA VEZ POR GOLPE, no una por accion: el Frenesi son seis mordiscos y la rata tiene que morder
-# seis veces. De ahi la lista de instantes en vez de un t_imp suelto.
-func _plan_animar(ev: Dictionary, vistos: Dictionary) -> void:
-	var pa: Control = _visual(ev["ba"])
-	if pa == null or vistos.has(pa):
-		return
-	# Un ataque a uno mismo (un aura, un buff) no es un golpe: ahi no hay gesto de atacar. SALVO en el mapa
-	# si su estilo tiene cuerpo propio (ANIM_CUERPO_MAPA): la Sed de sangre no pega, y su mirada es todo
-	# lo que hace el personaje.
-	var embiste: float = _embestida_de(ev["ba"])
-	var propio: bool = rect_en_mapa.is_valid() and (String(ev.get("anim", "")) != "" or embiste > 0.0)
-	if pa == _visual(ev["bv"]) and not propio:
-		return
-	var cuando: Array[float] = []
-	var manos: Array[int] = []   # la mano de cada golpe de 'cuando'
-	var anims: Array = []        # (26/11) la animacion de cada golpe (el Avance cubierto: rodelazo y LUEGO la estocada)
-	# UNO POR TANDA: un golpe que pilla a tres son tres impactos pero UN golpe (25/09, la espada corta: su
-	# barrido se relanzaba por cada enemigo, con avisos de 0 s que reiniciaban la animacion a medias).
-	var tandas_vistas: Dictionary = {}
-	for i in _cola.size():
-		if _cola[i]["ba"] != ev["ba"] or bool(_cola[i].get("solo_dibujo", false)):
-			continue
-		# Solo los que se ven: de la 7ª tanda en adelante ya no se anima nadie, igual que la
-		# embestida, o con una racha larga el bicho se convierte en un parpadeo.
-		var pt: int = int(_cola[i].get("pos_tanda", 0))
-		if pt >= MAX_IMPACTOS_ANIMADOS or tandas_vistas.has(pt):
-			continue
-		tandas_vistas[pt] = true
-		cuando.append(float(_cola[i]["t"]))
-		manos.append(int(_cola[i].get("mano", -1)))
-		anims.append(String(_cola[i].get("anim", "")))
-	if cuando.is_empty() and propio:
-		cuando.append(float(ev["t"]))
-	if cuando.is_empty():
-		return
-	cuando.sort()
-	vistos[pa] = true
-	# Empieza un poco ANTES del golpe: es el brazo que se echa atras. Y termina al ultimo impacto
-	# mas lo que dure recogerse.
-	var dir: Vector2 = _direccion_golpe(ev, pa, _visual(ev["bv"]))
-	_gestos.append({
-		"actor": pa,
-		"bloque": ev["ba"],
-		"tipo": AbilityData.Gesto.EN_SITIO,
-		# SIN recortar a cero todavia: si el arma tarda mas que el arranque, _adelanto_de_gestos lo ve y
-		# retrasa toda la cola (el recorte se hace despues, al desplazar).
-		"t_ini": cuando[0] - _adelanto_anim(ev),
-		"t_imp": cuando[0],
-		# LA EMBESTIDA: el gesto le dura hasta que acaba de cruzar su linea (y recogerse). Y LA HOJA ENTERA: hasta que acaba
-		# (_hoja_del_cuerpo), o el siguiente le montaria su turno encima.
-		"t_fin": maxf(maxf(cuando[cuando.size() - 1], cuando[0] + maxf(embiste, 0.0)) + T_ANIM_COLA,
-			cuando[0] - _adelanto_anim(ev) + maxf(_hoja_del_cuerpo(ev).y, 0.0) * RITMO_BASE if embiste <= 0.0 else 0.0),
-		"embiste": embiste,
-		"golpes": cuando,
-		"manos": manos,
-		"anims": anims,
-		"sig": 0,
-		"dir8": SpritesEnemigo.dir8(dir),
-		"dir_v": dir if ev["bv"] != ev["ba"] else Vector2.ZERO,
-		"bv": ev["bv"],
-		"anim": ev.get("anim", &""),
-		"ini_lanzado": false,
-		"fin_lanzado": false,
-	})
-
-
-# Lo que el gesto empieza antes de su primer golpe: el de siempre, o EN EL MAPA lo que tarda el arma de
-# su animacion en tocar (IMPACTO_ANIM_MAPA, en segundos reales -> tiempo de animacion).
-func _adelanto_anim(ev: Dictionary) -> float:
-	var hoja: Vector2 = _hoja_del_cuerpo(ev)
-	if hoja.x >= 0.0:
-		return hoja.x * RITMO_BASE
-	if rect_en_mapa.is_valid():
-		var imp = IMPACTO_ANIM_MAPA.get(String(ev.get("anim", "")))
-		if imp != null:
-			return float(imp)
-	return T_ANIM_ADELANTO
-
-
-# EL GOLPE LLEGA CON LA ANIMACION, NO AL REVES (20/11, el jefe: "veo que algunas animaciones son demasiado rapidas, no da
-# tiempo a verlas"; "lo suyo es hacer que el golpe llegue con la animacion"). Antes el cuerpo del bicho tenia el hueco del
-# gesto (0,16 antes del golpe + 0,18 despues) y su hoja se APRETABA ahi (hasta x2,5 el micónido). Ahora el mapa la pone a SU
-# ritmo y aqui se pregunta, para el que pega, CUANDO TOCA su hoja y CUANTO DURA (Vector2, segundos de la hoja a sus fps; -1 si
-# no es un bicho del mapa con hoja): el gesto arranca eso antes del golpe y no se cierra hasta que la hoja acaba.
-# Lo pone el mapa (CombatTactico.hoja_de_gesto). Segundos de la hoja -> tiempo de la pelea: x RITMO_BASE (a velocidad normal
-# la pelea corre a 0,7 y el cuerpo, a ritmo/RITMO_BASE: a sus fps).
-var hoja_cuerpo: Callable = Callable()
-
-func _hoja_del_cuerpo(ev: Dictionary) -> Vector2:
-	if not rect_en_mapa.is_valid() or not hoja_cuerpo.is_valid():
-		return Vector2(-1.0, -1.0)
-	return hoja_cuerpo.call(ev["ba"], String(ev.get("anim", "")))
-
-
-# EL SALTO: coger aire, hincharse hasta cubrir a todos los que va a golpear, y dejarse caer encima.
-#
-# El plan se monta con la HUELLA de la accion entera -no con la victima de este impacto-, que es
-# justo lo que hace falta: el Rey Slime tiene que aterrizar en el CENTRO de lo que alcanza y ser lo
-# bastante grande para taparlo. Como el cuerpo ES el golpe, sus impactos se marcan sin_dibujo: el
-# efecto ya no se pinta, seria contar el mismo porrazo dos veces.
-func _plan_salto(ev: Dictionary, vistos: Dictionary) -> void:
-	var pa: Control = _visual(ev["ba"])
-	if pa == null or vistos.has(pa):
-		return
-	# TODOS los impactos de esta accion, que son los que definen la huella.
-	var idx: Array = []
-	for i in _cola.size():
-		if _cola[i]["ba"] == ev["ba"] \
-				and int(_cola[i].get("gesto", -1)) == AbilityData.Gesto.SALTO:
-			idx.append(i)
-			# El cuerpo sustituye al dibujo (ver arriba).
-			_cola[i]["sin_dibujo"] = true
-	if idx.is_empty():
-		return
-	vistos[pa] = true
-	var h: Dictionary = _huella(idx)
-	var desde: Vector2 = _punto(ev["ba"])
-	# ADONDE CAE: al centro de la huella, y a la altura de la fila que golpea.
-	var alto_destino: float = _punto(_cola[idx[0]]["bv"]).y
-	var destino := Vector2(float(h["centro"]) - desde.x, alto_destino - desde.y)
-	# CUANTO SE HINCHA: lo que le falte para cubrir el ancho de lo que alcanza. Nunca encoge
-	# (minimo 1.0) y tiene tope, o con cuatro objetivos separados saldria una mancha absurda.
-	var mio: float = float((ev["ba"] as Dictionary).get("ancho_dibujo", 120.0))
-	var crece: float = clampf(float(h["ancho"]) / maxf(mio, 1.0), 1.0, INFLADO_MAX)
-	var t_imp: float = float(ev["t"])
-	_gestos.append({
-		"actor": pa,
-		"bloque": ev["ba"],
-		"tipo": AbilityData.Gesto.SALTO,
-		"t_ini": maxf(t_imp - T_SALTO_AIRE - T_SALTO_CAIDA, 0.0),
-		"t_aire": maxf(t_imp - T_SALTO_CAIDA, 0.0),   # cuando deja de coger aire y despega
-		"t_imp": t_imp,
-		"t_fin": t_imp + T_SALTO_VUELTA,
-		"destino": destino,
-		"crece": crece,
-		"dir8": 0,   # cae de frente, mirando a camara
-		"anim": ev.get("anim", &""),
-		"ini_lanzado": false,
-		"fin_lanzado": false,
-	})
-
-
-# Cuanto ADELANTO necesita el gesto mas lento antes de su primer impacto. Es lo que hay que
-# regalarle al principio del turno para que le de tiempo a salir: sin esto, un viaje de 0,42 s
-# contra un arranque de 0,22 empezaria con el bicho ya a medio camino.
-func _adelanto_de_gestos() -> float:
-	var mas: float = 0.0
-	for p in _gestos:
-		mas = maxf(mas, float(p["t_imp"]) - float(p["t_ini"]))
-	return mas
-
-
-# Lo que tarda en recogerse el gesto que acabe mas tarde. El turno no puede cerrarse antes: el
-# bicho se quedaria plantado en la fila de enfrente y el siguiente le montaria su turno encima.
-func _cola_de_gestos() -> float:
-	var mas: float = 0.0
-	for p in _gestos:
-		mas = maxf(mas, float(p["t_fin"]))
-	return mas
-
-
-# CIERRA a la fuerza los gestos que quedaran a medias. Hace falta porque los avisos salen desde
-# _process, y _process deja de mirarlos en cuanto la cola termina o se corta (tecla P, fin de la
-# pelea): sin esto, ese bicho se quedaria congelado en el ultimo frame de su animacion de ataque
-# -- que ademas es 'loop = false', asi que ahi se queda para siempre.
-# Avisa de que el cuerpo hace su gesto, con la animacion que pida y el tiempo que tiene para ella.
-# En SEGUNDOS REALES: quien la reproduce corre con el reloj del motor, no con el nuestro.
-# 'siguiente' = no es el arranque sino uno de los golpes de despues: si su animacion sigue con otra
-# (ANIM_SIGUIENTE_MAPA: la finta con pinchazos), se avisa con esa.
-# 'golpe' = el indice del golpe que se avisa, para sacar su mano.
-# LA ANIMACION DE UN GOLPE DE DESPUES: la que siga a la del gesto (ANIM_SIGUIENTE_MAPA: la finta con pinchazos) o, si
-# ese golpe trae OTRA propia (26/11, el Avance cubierto: el rodelazo con el escudo y la estocada con el estoque), esa.
-func _anim_golpe(p: Dictionary, golpe: int) -> String:
-	var anim: String = String(p.get("anim", ""))
-	var anims: Array = p.get("anims", [])
-	if golpe >= 0 and golpe < anims.size() and String(anims[golpe]) != "" and String(anims[golpe]) != anim:
-		return String(anims[golpe])
-	return String(ANIM_SIGUIENTE_MAPA.get(anim, anim))
-
-
-func _avisar_gesto(p: Dictionary, dur_anim: float, siguiente: bool = false, golpe: int = 0) -> void:
-	var anim: String = _anim_golpe(p, golpe) if siguiente else String(p.get("anim", ""))
-	var manos: Array = p.get("manos", [])
-	var mano: int = int(manos[golpe]) if golpe >= 0 and golpe < manos.size() else -1
-	# HACIA DONDE PEGA, para que el cuerpo se gire antes (12/10, ver dir_del_gesto). ZERO = no se sabe (sin victima).
-	# (26/11, el jefe: "el Oportunista no se queda mirando al enemigo") EN EL MAPA, de donde estan AHORA: la de cuando se
-	# planeo el golpe era de antes de moverse (el salto a la espalda, el paso, la carga) y le giraba al lado contrario.
-	var dir_v: Vector2 = p.get("dir_v", Vector2.ZERO)
-	if dir_v != Vector2.ZERO and p.has("bv"):
-		var ra: Rect2 = _rect_mapa(p["bloque"])
-		var rv: Rect2 = _rect_mapa(p["bv"])
-		if ra.has_area() and rv.has_area() and (rv.get_center() - ra.get_center()).length() >= 1.0:
-			dir_v = (rv.get_center() - ra.get_center()).normalized()
-	_dir_gesto[p["bloque"]] = dir_v
-	gesto_iniciado.emit(p["bloque"], int(p["dir8"]),
-		dur_anim / maxf(escala_tiempo, 0.01), StringName(anim), mano)
-
-
-# ============================================================
-#  ENCAJAR EL GOLPE
-# ------------------------------------------------------------
-# Lo que dura la sacudida del que recibe, en tiempo de animacion. Es la duracion NATURAL de la
-# animacion 'encaje' de los generadores (4 marcos a 18 fps); ponerla aqui tambien es lo que permite
-# que un bicho cuyo horneado no la traiga no cambie de ritmo.
-const T_ENCAJE := 0.22
-# Dos golpes a la misma victima mas juntos que esto cuentan como uno. Sin esto, una habilidad de
-# area que reparte ocho impactos en el MISMO frame reiniciaria la animacion ocho veces y lo que se
-# veria es el primer fotograma congelado. Una racha del Frenesi va muy por encima de este hueco, asi
-# que sus seis mordiscos siguen siendo seis sacudidas -- que es justo lo que hay que poder leer.
-const ENCAJE_HUECO_MIN := 0.06
-
 # Cuando encajo cada victima por ultima vez, para el hueco de arriba. La clave es el Control y no el
 # bloque: un Dictionary de GDScript se hashea por CONTENIDO, asi que un bloque al que le cambie un
 # campo (y le cambian todo el rato) seria una clave distinta cada frame.
 var _ult_encaje: Dictionary = {}
-
-
-# UN GOLPE ATERRIZA sobre alguien. Se llama desde el bucle de la cola, en el instante exacto en que
-# sale el numero -- o sea el mismo que ya usan el flash y la sacudida de la figura.
-func _encajar(ev: Dictionary) -> void:
-	# Un golpe esquivado no se encaja: no le ha dado. Es la misma condicion que ya se salta la
-	# sacudida y el flash mas abajo.
-	if bool(ev["evadido"]):
-		esquiva_vista.emit(ev)
-		return
-	impacto_visto.emit(ev)
-	var pv: Control = _visual(ev["bv"])
-	if pv == null:
-		return
-	if _ult_encaje.has(pv) and _t - float(_ult_encaje[pv]) < ENCAJE_HUECO_MIN:
-		return
-	_ult_encaje[pv] = _t
-	# EN SEGUNDOS REALES, igual que los gestos: quien reproduce la animacion corre con el reloj del
-	# motor y no con el nuestro. A velocidad x2 la pelea va al doble y la sacudida tambien.
-	golpe_encajado.emit(ev["bv"], T_ENCAJE / maxf(escala_tiempo, 0.01))
-
-
-# LO QUE LE FALTA AL PRIMER GOLPE del gesto de 'bloque', en SEGUNDOS REALES (-1 si no tiene gesto en curso). Lo pide el
-# salto del mapa (CombatTactico._on_gesto_desliz) para CAER justo cuando pega: la duracion del aviso no le vale (en el
-# Reventon es solo el coger aire antes de despegar; en el Frenesi de la rata, toda su animacion). 07/10, su aviso: "primero
-# aparece el efecto y el daño y luego saltan".
-func t_al_impacto(bloque: Dictionary) -> float:
-	for p in _gestos:
-		if is_same(p["bloque"], bloque):
-			return maxf(float(p["t_imp"]) - _t, 0.0) / maxf(escala_tiempo, 0.01)
-	return -1.0
-
-
-# Y LO QUE LE FALTA AL ULTIMO (la vuelta del Picado tiene que esperar a su ultimo mordisco, no salir tras el segundo).
-func t_al_ultimo_golpe(bloque: Dictionary) -> float:
-	for p in _gestos:
-		if is_same(p["bloque"], bloque):
-			var golpes: Array = p.get("golpes", [])
-			var t_ult: float = float(golpes.back()) if not golpes.is_empty() else float(p["t_imp"])
-			return maxf(t_ult - _t, 0.0) / maxf(escala_tiempo, 0.01)
-	return -1.0
-
-
-func _cerrar_gestos() -> void:
-	for p in _gestos:
-		if not bool(p["fin_lanzado"]):
-			p["fin_lanzado"] = true
-			gesto_terminado.emit(p["bloque"])
-	_gestos.clear()
-
-
-# UN FRAME de los gestos en curso. Escribe en los MISMOS diccionarios que el bucle de la cola y con
-# la MISMA clave (el Control que devuelve _visual), porque quien los consume es el mismo _aplicar.
-func _aplicar_gestos(mov: Dictionary, esc: Dictionary, zorden: Dictionary) -> void:
-	for p in _gestos:
-		var v: Control = p["actor"]
-		if v == null or not is_instance_valid(v):
-			continue
-		var t_ini: float = float(p["t_ini"])
-		var t_imp: float = float(p["t_imp"])
-		var t_fin: float = float(p["t_fin"])
-		# EL AVISO AL SPRITE, en los dos flancos. En segundos REALES: quien reproduce la animacion
-		# corre con el reloj del motor, no con el nuestro (ver escala_tiempo).
-		if not bool(p["ini_lanzado"]) and _t >= t_ini:
-			p["ini_lanzado"] = true
-			# El SALTO solo anima hasta que despega: a partir de ahi lo que se ve es el cuerpo
-			# hinchado volando, y ya no hay nada que deformar.
-			var hasta: float = float(p.get("t_aire", t_fin))
-			_avisar_gesto(p, hasta - t_ini)
-		# UNA VEZ POR GOLPE. La rata muerde seis veces en un Frenesi, asi que su gesto se repite
-		# seis veces; sin esto atacaba una y se quedaba quieta mientras caian los otros cinco.
-		var golpes: Array = p.get("golpes", [])
-		var sig: int = int(p.get("sig", 0))
-		# EN EL MAPA el aviso de cada golpe sale lo que tarda el arma en tocar ANTES del golpe (la daga
-		# repite su tajo en cada puñalada: avisado en el golpe, el tajo llegaba tarde).
-		var adel: float = 0.0
-		if rect_en_mapa.is_valid() and sig > 0 or bool(p.get("tras_suelo", false)):
-			adel = float(IMPACTO_ANIM_MAPA.get(_anim_golpe(p, sig), 0.0))
-		if sig < golpes.size() and _t >= float(golpes[sig]) - adel:
-			p["sig"] = sig + 1
-			# El primero ya lo lanzo el arranque de arriba (salvo la bomba: su arranque fue tirarla).
-			if sig > 0 or bool(p.get("tras_suelo", false)):
-				var hueco: float = float(golpes[sig]) - float(golpes[sig - 1]) if sig > 0 else 0.3
-				_avisar_gesto(p, hueco, true, sig)
-		if not bool(p["fin_lanzado"]) and _t >= t_fin:
-			p["fin_lanzado"] = true
-			gesto_terminado.emit(p["bloque"])
-		if _t < t_ini or _t > t_fin:
-			continue
-		match int(p["tipo"]):
-			AbilityData.Gesto.VIAJE:
-				var d: Vector2 = p["destino"]
-				var u: float = 0.0
-				if _t < t_imp:
-					# YENDO: arranca despacio y llega lanzado (u*u), igual que la embestida corta.
-					u = (_t - t_ini) / maxf(t_imp - t_ini, 0.001)
-					u = u * u
-				else:
-					# VOLVIENDO a su sitio, sin prisa: el golpe ya esta dado.
-					var w: float = (_t - t_imp) / maxf(t_fin - t_imp, 0.001)
-					u = 1.0 - w * w
-				mov[v] = d * u
-				# Mientras esta fuera de su fila se dibuja por delante de todo el mundo, o pasaria
-				# por DEBAJO de las figuras de enfrente (su banda esta antes en el arbol).
-				if u > 0.02:
-					zorden[v] = Z_VIAJE
-
-			AbilityData.Gesto.SALTO:
-				var dd: Vector2 = p["destino"]
-				var t_aire: float = float(p["t_aire"])
-				var crece: float = float(p["crece"])
-				if _t < t_aire:
-					# COGIENDO AIRE, en su sitio: no se mueve y va hinchandose. Lo que se ve
-					# deformarse es la animacion 'inflar'; esto es el tamaño.
-					#
-					# TERMINA DE HINCHARSE ANTES DE DESPEGAR: el inflado se completa en la primera
-					# parte (INFLADO_TRAMO) y el resto se queda quieto y ya gordo, cogiendo impulso.
-					# Repartido por toda la fase -y encima con una curva que acelera al final- lo
-					# que se veia era al bicho hinchandose MIENTRAS saltaba, que no es la idea:
-					# primero se hincha en su sitio, y luego salta.
-					var a: float = (_t - t_ini) / maxf(t_aire - t_ini, 0.001)
-					var k: float = clampf(a / INFLADO_TRAMO, 0.0, 1.0)
-					k = 1.0 - (1.0 - k) * (1.0 - k)   # rapido al principio y asentandose al final
-					esc[v] = Vector2.ONE.lerp(Vector2.ONE * crece, k)
-				elif _t < t_imp:
-					# EN EL AIRE: sube y cruza a la vez, cayendo sobre el centro de lo que alcanza.
-					var c: float = (_t - t_aire) / maxf(t_imp - t_aire, 0.001)
-					# Parabola: sube al principio y baja de golpe al final, que es lo que hace que
-					# se lea "se ha dejado caer" y no "ha planeado".
-					var salto: float = SALTO_ALTURA * sin(PI * c) * -1.0
-					mov[v] = Vector2(dd.x * c, dd.y * c * c + salto)
-					esc[v] = Vector2.ONE * crece
-					zorden[v] = Z_VIAJE
-				else:
-					# APLASTADO encima y volviendo. Se queda hinchado mientras aplasta y se recoge.
-					var w2: float = (_t - t_imp) / maxf(t_fin - t_imp, 0.001)
-					mov[v] = dd * (1.0 - w2 * w2)
-					esc[v] = Vector2.ONE.lerp(Vector2.ONE * crece, 1.0 - w2)
-					zorden[v] = Z_VIAJE
-
-
-# LA HUELLA de un puñado de impactos: de donde a donde llega lo que alcanzan, en X. 'idx' son
-# posiciones dentro de la cola.
-#
-# Sale de aqui y no de dos cuentas parecidas porque lo miran DOS cosas que tienen que coincidir: lo
-# ancho que se pinta un efecto de area (una ola, un chillido) y lo que tiene que hincharse el que se
-# deja caer encima. Con dos cuentas por separado, el cuerpo del Rey Slime y su salpicadura acabarian
-# midiendo distinto el dia que alguna de las dos cambie.
-#
-# Se mide el HUECO reservado de cada objetivo y no su figura: la figura es mas estrecha que su
-# sitio, y con ella el area se quedaba corta por los lados.
-func _huella(idx: Array) -> Dictionary:
-	var izq: float = INF
-	var der: float = -INF
-	for i in idx:
-		var b: Dictionary = _cola[i]["bv"]
-		if _visual(b) == null:
-			continue
-		var c: Vector2 = _punto(b)
-		var w: float = _ancho_tarjeta(b)
-		izq = minf(izq, c.x - w * 0.5)
-		der = maxf(der, c.x + w * 0.5)
-	if izq > der:
-		return {"izq": 0.0, "der": 0.0, "centro": 0.0, "ancho": 1.0}
-	return {"izq": izq, "der": der, "centro": (izq + der) * 0.5,
-		"ancho": maxf(der - izq, 1.0)}
-
-
-# ¿Este impacto lleva un gesto propio que sustituya a la embestida de siempre? AUTO (-1) y PASO
-# dejan que mande la regla de _CUERPO_A_CUERPO; los demas se hacen cargo ellos.
-func _gesto_manda(ev: Dictionary) -> bool:
-	var g: int = int(ev.get("gesto", -1))
-	return g >= 0 and g != AbilityData.Gesto.PASO
 
 
 # UN SOLO EFECTO POR TANDA para los estilos que son UNA COSA GRANDE, no un proyectil por cabeza.
@@ -2923,40 +1765,6 @@ const _ESTILOS_DE_GRUPO := [Estilo.BARRIDO, Estilo.OLA_IGNEA, Estilo.SPLAT, Esti
 	# uno, y cada uno se lleva el suyo.
 	Estilo.NUBE_ESPORAS]
 
-func _marcar_efectos_de_grupo() -> void:
-	var por_tanda: Dictionary = {}   # "tanda:estilo" -> [indices de la cola]
-	for i in _cola.size():
-		var es: int = int(_cola[i].get("estilo", Estilo.MELEE))
-		if not _ESTILOS_DE_GRUPO.has(es):
-			continue
-		# La clave lleva el ESTILO: si en una misma tanda cayeran una ola y un splat, cada uno tiene
-		# que quedarse con su propia portadora.
-		var k: String = "%d:%d" % [int(_cola[i].get("tanda", 0)), es]
-		if not por_tanda.has(k):
-			por_tanda[k] = []
-		(por_tanda[k] as Array).append(i)
-	for k in por_tanda:
-		var idx: Array = por_tanda[k]
-		var izq: float = INF
-		var der: float = -INF
-		var portadora: int = -1
-		for i in idx:
-			var b: Dictionary = _cola[i]["bv"]
-			if _visual(b) == null:
-				continue
-			# La portadora es la de MAS A LA IZQUIERDA: da igual cual sea mientras sea estable, pero
-			# asi el centro cae donde tiene que caer aunque solo haya una.
-			if portadora < 0 or _punto(b).x < _punto(_cola[portadora]["bv"]).x:
-				portadora = i
-		if portadora < 0:
-			continue
-		for i in idx:
-			if i != portadora:
-				_cola[i]["sin_dibujo"] = true
-		var h: Dictionary = _huella(idx)
-		_cola[portadora]["ancho_grupo"] = h["ancho"]
-		_cola[portadora]["centro_grupo"] = h["centro"]
-
 
 # La tanda del ULTIMO golpe encolado, o -1 si no hay ninguno. La pregunta combat.gd justo despues
 # de encolar, para contarle al espejo cuando empieza una tanda nueva sin tener que llevar la
@@ -2975,7 +1783,7 @@ func ocupado() -> bool:
 func cancelar() -> void:
 	_cola.clear()
 	_suelo = {}
-	_cerrar_gestos()   # lo mismo que al terminar de forma normal: nadie se queda a medio ataque
+	gestos_fx._cerrar_gestos()   # lo mismo que al terminar de forma normal: nadie se queda a medio ataque
 	_activa = false
 	_t = 0.0
 	_dur = 0.0
@@ -2984,13 +1792,13 @@ func cancelar() -> void:
 	for b in _tarjetas:
 		_reposo(b)
 	for n in _numeros:
-		_soltar_numero(n)
+		numeros_fx._soltar_numero(n)
 	_numeros.clear()
 	# Y los rayos y bolas que estuvieran en el aire, o se quedan pintados para siempre.
 	if _capa_fx != null and is_instance_valid(_capa_fx):
 		_capa_fx.limpiar()
-	_saldar_barras()   # los golpes que no se llegaron a ver ya han pasado: la vida, a la real
-	_snap_barras()
+	barras_fx._saldar_barras()   # los golpes que no se llegaron a ver ya han pasado: la vida, a la real
+	barras_fx._snap_barras()
 
 
 func diagnostico() -> String:
@@ -3018,8 +1826,8 @@ func _process(delta: float) -> void:
 	# Escalando el DELTA en un solo sitio no hay que tocar ni una de las constantes de tiempo, y no
 	# se puede quedar una parte a otro ritmo (que es lo que pasaria ajustandolas una a una).
 	var dt: float = delta * escala_tiempo
-	_mover_barras(dt)
-	_mover_numeros(dt)
+	barras_fx._mover_barras(dt)
+	numeros_fx._mover_numeros(dt)
 	# EL CARMESI DEL MUTANTE, ARRIBA DEL TODO. Va con las barras y los numeros -- lo que corre SIEMPRE
 	# -- y no ahi abajo con _aplicar, que solo se ejecuta mientras hay una racha de animacion en
 	# curso. Puesto dentro de _aplicar el mutante solo latia mientras alguien pegaba, y en reposo (que
@@ -3046,7 +1854,7 @@ func _process(delta: float) -> void:
 
 	# LOS GESTOS PRIMERO, antes de la cola: quien tiene plan propio no pasa por la embestida de
 	# siempre (la salta con _gesto_manda), asi que lo que escriba aqui es lo unico que le mueve.
-	_aplicar_gestos(mov, esc, zorden)
+	gestos_fx._aplicar_gestos(mov, esc, zorden)
 
 	for i in _cola.size():
 		var ev: Dictionary = _cola[i]
@@ -3140,14 +1948,14 @@ func _process(delta: float) -> void:
 			# pisa al encaje); al reves, el bicho moriria y DESPUES sacudiria la cabeza.
 			if float(ev["dmg"]) < 0.0:
 				# LA CURA ATERRIZA: sale su «+N», se suelta la barra y sube lo que dura la espiral.
-				_soltar_numero_de(ev)
-				_aterrizar_cura(ev["bv"], -float(ev["dmg"]))
+				numeros_fx._soltar_numero_de(ev)
+				barras_fx._aterrizar_cura(ev["bv"], -float(ev["dmg"]))
 				continue
-			_encajar(ev)
-			_soltar_numero_de(ev)
+			gestos_fx._encajar(ev)
+			numeros_fx._soltar_numero_de(ev)
 			# Y ESTE golpe le quita SU parte a la barra, justo ahora: lo que baja la vida es
 			# exactamente el numero que acaba de salir volando.
-			_descontar(ev["bv"], float(ev["dmg"]) if not bool(ev["evadido"]) else 0.0)
+			barras_fx._descontar(ev["bv"], float(ev["dmg"]) if not bool(ev["evadido"]) else 0.0)
 
 		# EMBESTIDA del atacante. SOLO EN MELEE: un mago no se lanza contra el bicho para tirarle
 		# una bola de fuego, se queda donde esta y lo que viaja es el conjuro. De la 7ª TANDA en
@@ -3164,7 +1972,7 @@ func _process(delta: float) -> void:
 		# bocado. Con EN_SITIO muerde desde su puesto.
 		if pa != null and is_instance_valid(pa) and pa != pv \
 				and _CUERPO_A_CUERPO.has(estilo) \
-				and not _gesto_manda(ev) \
+				and not gestos_fx._gesto_manda(ev) \
 				and int(ev.get("pos_tanda", i)) < MAX_IMPACTOS_ANIMADOS:
 			var dir: Vector2 = _direccion(pa, pv)
 			var d: float = 0.0
@@ -3228,8 +2036,8 @@ func _process(delta: float) -> void:
 	if _t >= _dur:
 		_activa = false
 		_cola.clear()
-		_cerrar_gestos()   # que nadie se quede congelado en su pose de ataque
-		_saldar_barras()
+		gestos_fx._cerrar_gestos()   # que nadie se quede congelado en su pose de ataque
+		barras_fx._saldar_barras()
 		for b in _tarjetas:
 			_reposo(b)
 
@@ -3341,183 +2149,3 @@ func _direccion(pa: Control, pv: Control) -> Vector2:
 	if d.length() < 1.0:
 		return Vector2.DOWN
 	return d.normalized()
-
-
-# ============================================================
-#  NUMEROS FLOTANTES
-# ============================================================
-
-func _soltar_numero_de(ev: Dictionary) -> void:
-	if capa_numeros == null or not is_instance_valid(capa_numeros):
-		return
-	var pv: Control = _visual(ev["bv"])
-	if pv == null:
-		return
-	var crit: bool = bool(ev["crit"])
-	var evadido: bool = bool(ev["evadido"])
-	var lbl: Label = _coger_numero()
-	if evadido:
-		# EL GOLPE QUE NO ENTRA (15/10, lo pidio el usuario): «FALLO», en BLANCO y del tamaño de un golpe normal, como un
-		# numero mas. Antes era «FALLA» gris azulado y mas pequeño, y entre el gesto de apartarse no se veia. Una sola
-		# palabra para todo lo que no entra: la tirada es una (Agilidad contra Destreza, con la Ceguera y la guardia dentro).
-		lbl.text = "FALLO"
-		lbl.add_theme_color_override("font_color", COLOR_FALLO)
-		lbl.add_theme_font_size_override("font_size", 19)
-	elif float(ev["dmg"]) < 0.0:
-		# UNA CURA: lo que cura el hechizo ENTERO, aunque pase del maximo (decision del usuario: que se
-		# vea lo que hace el conjuro, no lo que le cabia a la barra). En verde y sin decimales.
-		lbl.text = "+%d" % roundi(-float(ev["dmg"]))
-		lbl.add_theme_color_override("font_color", COLOR_CURA)
-		lbl.add_theme_font_size_override("font_size", 22)
-	else:
-		# Con DOS DECIMALES, igual que el log y que los numeros de dentro de las barras: si el
-		# numero que vuela dice 134 y la barra dice 134.42, parecen dos cuentas distintas.
-		lbl.text = Preferencias.fijo(maxf(float(ev["dmg"]), 0.0), 2)   # con el ajuste de decimales
-		if crit:
-			lbl.text += "!"
-		# LA DEBILIDAD ELEMENTAL, con flecha y no con otro "!": el "!" ya es del critico y dos
-		# marcas iguales no se distinguen en vuelo. Arriba = le ha entrado mejor de lo normal,
-		# abajo = lo ha resistido. El numero ya sale del color del elemento, asi que la flecha solo
-		# tiene que decir en que direccion, y por eso no se escribe el x1.5 -- eso esta en el log,
-		# que es donde se leen las cuentas.
-		var mult: float = float(ev.get("mult_elem", 1.0))
-		if mult > 1.01:
-			lbl.text += " ▲"
-		elif mult < 0.99:
-			lbl.text += " ▼"
-		# Y LAS MARCAS DE LAS PASIVAS (30/09): la ✱ de la Emboscada (le ha pillado en su tela). Lo dice la pantalla,
-		# que es quien sabe de quien es cada bloque (marca_numero).
-		if marca_numero.is_valid():
-			lbl.text += String(marca_numero.call(ev))
-		# Y SU COLOR, si la pantalla dice otro (31/10: GRIS el que se come la chatarra del frente blindado).
-		var col_n: Color = color_numero.call(ev) if color_numero.is_valid() else Color(0, 0, 0, 0)
-		lbl.add_theme_color_override("font_color", col_n if col_n.a > 0.0 else ev["color"])
-		lbl.add_theme_font_size_override("font_size", 28 if crit else 19)
-
-	# El sitio: SOBRE LA FIGURA que lo come, en su tercio alto, no pegado a su borde de arriba
-	# (naciendo en el borde y subiendo 26 px, los de la fila de arriba se salian de la pantalla).
-	var r: Rect2 = _rect_mapa(ev["bv"])
-	var de_tarjeta: bool = not r.has_area()
-	if de_tarjeta:
-		r = pv.get_global_rect()
-	# EL SITIO DEL NUMERO, al log (10/10, para cazar el "se llevaba el golpe Daniel y salia en Agirato"): lo apunta la
-	# pantalla (CombatTactico.anotar_numero), que sabe de quien es cada bloque y donde esta su cuerpo.
-	if al_soltar_numero.is_valid():
-		al_soltar_numero.call(ev["bv"], r, de_tarjeta, lbl.text)
-	var base: Vector2 = r.get_center() - capa_numeros.global_position
-	base.y = (r.position.y + r.size.y * 0.34) - capa_numeros.global_position.y
-
-	# Que una racha no se lea como un borron: cada numero sobre la MISMA tarjeta baja un poco y
-	# se aparta en zigzag, asi ocho golpes seguidos quedan en escalerilla y se pueden contar.
-	var seq: int = int(ev["bv"].get("fx_num_seq", 0))
-	ev["bv"]["fx_num_seq"] = seq + 1
-	base.y += 12.0 * float(seq % 5)
-	base.x += 14.0 * (1.0 if seq % 2 == 0 else -1.0) * float((seq % 4) / 2 + 1)
-	# Y por si acaso: ninguno puede nacer tan arriba que al subir se salga de la pantalla. Es el
-	# cinturon para las tarjetas cortas y para las resoluciones bajas.
-	base.y = maxf(base.y, SUBIDA_NUMERO + 8.0)
-
-	lbl.position = base - Vector2(60, 24)
-	lbl.modulate.a = 1.0
-	lbl.scale = Vector2.ONE
-	lbl.visible = true
-	_numeros.append({"lbl": lbl, "t": -(RETRASO_CRIT if crit else 0.0),
-		"x": lbl.position.x, "y": lbl.position.y, "crit": crit})
-	# Techo: si se pasa, el mas viejo se recicla en vez de dejar la pantalla llena.
-	while _numeros.size() > MAX_NUMEROS:
-		_soltar_numero(_numeros.pop_front())
-
-
-# LA MARCA de un golpe (ev -> " ✱" o ""). La pone la pantalla del combate.
-var marca_numero: Callable = Callable()
-# El color del numero si no es el de siempre (transparente = el de siempre): CombatTactico.color_numero.
-var color_numero: Callable = Callable()
-# (bloque, rect en pantalla donde sale el numero, si salio de la TARJETA por no encontrar el cuerpo, texto). Ver arriba.
-var al_soltar_numero: Callable = Callable()
-
-
-# UN AVISO que sube sobre la figura como un numero ("¡INTERRUMPIDO!", "RETRASADO", "INMUNE"), en el mismo pool.
-func texto_sobre(bloque: Dictionary, texto: String, color: Color, tam: int = 16) -> void:
-	if capa_numeros == null or not is_instance_valid(capa_numeros) or bloque.is_empty():
-		return
-	var r: Rect2 = _rect_mapa(bloque)
-	if not r.has_area():
-		var pv: Control = _visual(bloque)
-		if pv == null:
-			return
-		r = pv.get_global_rect()
-	var lbl: Label = _coger_numero()
-	lbl.text = texto
-	lbl.add_theme_color_override("font_color", color)
-	lbl.add_theme_font_size_override("font_size", tam)
-	var base: Vector2 = Vector2(r.get_center().x, r.position.y) - capa_numeros.global_position
-	base.y = maxf(base.y - 6.0, SUBIDA_NUMERO + 8.0)
-	lbl.position = base - Vector2(60, 24)
-	lbl.modulate.a = 1.0
-	lbl.scale = Vector2.ONE
-	lbl.visible = true
-	_numeros.append({"lbl": lbl, "t": 0.0, "x": lbl.position.x, "y": lbl.position.y, "crit": false})
-	while _numeros.size() > MAX_NUMEROS:
-		_soltar_numero(_numeros.pop_front())
-
-
-func _mover_numeros(delta: float) -> void:
-	var i: int = _numeros.size() - 1
-	while i >= 0:
-		var n: Dictionary = _numeros[i]
-		n["t"] = float(n["t"]) + delta
-		var t: float = n["t"]
-		var lbl: Label = n["lbl"]
-		if not is_instance_valid(lbl):
-			_numeros.remove_at(i)
-			i -= 1
-			continue
-		if t < 0.0:
-			lbl.visible = false   # el critico espera un pelin a que se lea el impacto
-			i -= 1
-			continue
-		lbl.visible = true
-		var u: float = t / T_NUMERO
-		if u >= 1.0:
-			_soltar_numero(n)
-			_numeros.remove_at(i)
-			i -= 1
-			continue
-		# Sube frenando (1-(1-u)^2) y se apaga en el ultimo tercio.
-		lbl.position = Vector2(n["x"], float(n["y"]) - SUBIDA_NUMERO * (1.0 - pow(1.0 - u, 2.0)))
-		lbl.modulate.a = 1.0 if u < 0.65 else (1.0 - (u - 0.65) / 0.35)
-		if bool(n["crit"]) and u < 0.18:
-			var k: float = 1.0 - u / 0.18
-			lbl.scale = Vector2.ONE * (1.0 + 0.3 * k)
-		else:
-			lbl.scale = Vector2.ONE
-		i -= 1
-
-
-# Los Labels se RECICLAN, nunca se liberan en caliente: en una racha de area se crearian y
-# destruirian 25 nodos en medio segundo.
-func _coger_numero() -> Label:
-	if not _pool.is_empty():
-		var l: Label = _pool.pop_back()
-		if is_instance_valid(l):
-			return l
-	var lbl := Label.new()
-	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lbl.process_mode = Node.PROCESS_MODE_ALWAYS
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.custom_minimum_size = Vector2(120, 0)
-	lbl.size = Vector2(120, 48)
-	lbl.pivot_offset = Vector2(60, 24)
-	# Contorno negro: sin el, un numero claro sobre la tarjeta clara no se lee. Mismo apaño que
-	# los numeros de dentro de las barras (_crear_label_barra).
-	lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	lbl.add_theme_constant_override("outline_size", 4)
-	capa_numeros.add_child(lbl)
-	return lbl
-
-
-func _soltar_numero(n: Dictionary) -> void:
-	var lbl: Label = n.get("lbl")
-	if lbl != null and is_instance_valid(lbl):
-		lbl.visible = false
-		_pool.append(lbl)

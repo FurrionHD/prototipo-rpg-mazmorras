@@ -422,7 +422,7 @@ func _apagar_bloque(e: Combatant) -> void:
 # Si a ese bloque aun le quedan golpes por aterrizar, se marca y lo apaga CombatFX en cuanto
 # caiga el ultimo (señal apagar_ahora). Si no queda ninguno, se apaga ya.
 func _apagar_diferido(b: Dictionary, es_aliado: bool) -> void:
-	if _pantalla._fx != null and _pantalla._fx.golpes_pendientes(b):
+	if _pantalla._fx != null and _pantalla._fx.barras_fx.golpes_pendientes(b):
 		b["fx_apagar"] = true
 		b["fx_apagar_aliado"] = es_aliado
 		return
@@ -488,7 +488,7 @@ func _apagar_visual(b: Dictionary, es_aliado: bool) -> void:
 	# Un cadaver no arde ni centellea. Hay que apagarlo A MANO porque _update_hp se salta los
 	# chips de los muertos: sin esto el emisor se quedaba emitiendo encima del muerto para siempre.
 	if _pantalla._fx != null:
-		_pantalla._fx.pintar_estados(b, [], false)
+		_pantalla._fx.estados_fx.pintar_estados(b, [], false)
 	# Y ahora que ya se ha visto morir, que se VAYA de la fila (solo los de enfrente; los tuyos se
 	# quedan en su sitio a proposito). Ver _avanzar_retiradas.
 	if not es_aliado and not _retirando.has(b):
@@ -745,4 +745,4 @@ func _revivir_bloque(i: int, c: Combatant) -> void:
 	# El hueco se REESTRENA: la barra del que entra tiene que aparecer ya en su sitio, no venir
 	# deslizandose desde la vida que tenia el cadaver anterior.
 	if _pantalla._fx != null:
-		_pantalla._fx.olvidar_barras(b)
+		_pantalla._fx.barras_fx.olvidar_barras(b)

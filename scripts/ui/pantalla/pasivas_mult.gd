@@ -106,11 +106,11 @@ func respuesta_enemiga(obj: Combatant, quien: Combatant, evadido: bool, defendie
 		return ""
 	var txt: String = ""
 	if evadido:
-		if obj.en_guardia and _pantalla.enemigos._devuelve_en_guardia(obj, quien):
-			txt = _pantalla.enemigos._contraatacar(quien, obj)
+		if obj.en_guardia and _pantalla.enemigos.defensa_jugador._devuelve_en_guardia(obj, quien):
+			txt = _pantalla.enemigos.defensa_jugador._contraatacar(quien, obj)
 	else:
-		txt = _pantalla.enemigos._riposte_bloqueo(quien, obj, defendiendo)
-	_pantalla.enemigos._soltar_contraataques()
+		txt = _pantalla.enemigos.defensa_jugador._riposte_bloqueo(quien, obj, defendiendo)
+	_pantalla.enemigos.defensa_jugador._soltar_contraataques()
 	return txt
 
 

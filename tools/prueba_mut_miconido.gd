@@ -144,14 +144,14 @@ func _correr() -> void:
 	for otro in combat._aliados.slice(1):
 		_poner(t, otro, pc + Vector2(-400, 200))
 	var antes: float = t.pies_de(yo).distance_to(pc)
-	combat.enemigos._luz_que_atrae(campana)
+	combat.enemigos.crias_costras._luz_que_atrae(campana)
 	await _esperar(40)
 	var despues: float = t.pies_de(yo).distance_to(pc)
 	_ver(despues < antes - 5.0, "a 50 px le acerca (%.1f -> %.1f)" % [antes, despues])
 	_ver(_log(combat).contains("atrae"), "y lo dice el registro")
 	_poner(t, yo, pc + Vector2(-200, 0))
 	antes = t.pies_de(yo).distance_to(pc)
-	combat.enemigos._luz_que_atrae(campana)
+	combat.enemigos.crias_costras._luz_que_atrae(campana)
 	await _esperar(40)
 	_ver(is_equal_approx(t.pies_de(yo).distance_to(pc), antes), "a 200 px, nada")
 
@@ -168,13 +168,13 @@ func _correr() -> void:
 	_poner(t, ratas[1], pf + Vector2(300, 0))
 	var inf_seguro: AbilityData = inf.duplicate()
 	inf_seguro.infecta_suyos = 1.0
-	combat.enemigos._infectar_suyos(florecido, inf_seguro)
+	combat.enemigos.crias_costras._infectar_suyos(florecido, inf_seguro)
 	_ver(ratas[0].has_status(StatusEffects.Id.INFECTADO), "la rata de dentro queda infectada")
 	_ver(not ratas[1].has_status(StatusEffects.Id.INFECTADO), "la de lejos, no")
 	_ver(ratas[0].current_hp >= ratas[0].max_hp - 0.01, "sin daño (son los suyos)")
 	_ver(not florecido.has_status(StatusEffects.Id.INFECTADO), "el no se infecta a si mismo")
 	_poner(t, campana, pf + Vector2(-25, 0))
-	combat.enemigos._infectar_suyos(florecido, inf_seguro)
+	combat.enemigos.crias_costras._infectar_suyos(florecido, inf_seguro)
 	_ver(not campana.has_status(StatusEffects.Id.INFECTADO), "a los micónidos no les hace nada: son el hongo")
 
 	print("5) FLORECER")
@@ -823,7 +823,7 @@ func _fase3_magias(combat: Node, t, fp: Combatant, yo: Combatant) -> void:
 		"%s: te empuja (%.0f px): %s" % [chorro.nombre, movido, nuevo.right(100)])
 	# sin mana, no la elige
 	fp.current_mp = 0.0
-	_ver(combat.enemigos._le_llega_el_mana(fp, hb) == false, "sin mana no la puede recitar")
+	_ver(combat.enemigos.florecidos._le_llega_el_mana(fp, hb) == false, "sin mana no la puede recitar")
 	# 2) UNA CURA A LOS BICHOS: Vendaje de luz
 	var vend: SpellData = load("res://resources/spells/vendaje_de_luz.tres")
 	var hv: AbilityData = combat.pasivas_golpe.habilidad_de_hechizo(vend)
@@ -852,7 +852,7 @@ func _fase3_magias(combat: Node, t, fp: Combatant, yo: Combatant) -> void:
 	nuevo = await _lanza_hasta(combat, t, fp, yo, hf, filo.longitud() + 3)
 	_ver(fp.imbue_usos > 0 and nuevo.contains("se imbuye"), "Filo ardiente: se imbuye el arma (%d ataques): %s" % [
 		fp.imbue_usos, nuevo.right(90)])
-	_ver(combat.enemigos._le_llega_el_mana(fp, hf) == false, "y con el filo puesto no lo repite")
+	_ver(combat.enemigos.florecidos._le_llega_el_mana(fp, hf) == false, "y con el filo puesto no lo repite")
 	fp.habilidades = []
 	fp.imbue_usos = 0
 

@@ -234,7 +234,7 @@ func _probar_enrosque(combat, t, e, al: Array) -> void:
 	combat._player = jugador_antes
 	# El apreton: daño de un basico cada turno suyo, sin soltarle.
 	var hp0: float = presa.current_hp
-	combat.enemigos._enemy_apretar(e, presa)
+	combat.enemigos.golpes_extra._enemy_apretar(e, presa)
 	await _esperar(2)
 	_ver(presa.current_hp < hp0 and t.agarres.enrosque_de(e) == presa, "el apreton le quita vida y no le suelta")
 	# Forcejear: tarde o temprano se suelta (30%).
@@ -308,7 +308,7 @@ func _probar_ensarte(combat, t, e, al: Array) -> void:
 			nunca_tanque = false
 		t.ataque_enemigo.olvidar_carga(e)
 	_ver(nunca_tanque, "el Ensarte nunca marca al de mas aggro")
-	combat.enemigos._enemy_begin_charge(e, ens, al[0])
+	combat.enemigos.invocar._enemy_begin_charge(e, ens, al[0])
 	var presa = t.charcos._presas_carga.get(e)
 	_ver(presa != null and presa != al[0] and e.charging == ens, "empieza a cargar y marca a una presa")
 	if presa == null:

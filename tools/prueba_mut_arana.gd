@@ -75,8 +75,8 @@ func _correr() -> void:
 	_ver(e.mutacion == &"tejedora" and e.carga_elemento == Elementos.Elemento.FUEGO and e.carga_tope == 4, "en la pelea, una Tejedora con 4 cargas de fuego")
 	e.invulnerable = false
 
-	en.sumar_carga(e)
-	en.sumar_carga(e)
+	en.rarezas.sumar_carga(e)
+	en.rarezas.sumar_carga(e)
 	_ver(e.cargas == 2, "suma de una en una")
 	_aturdir(e)
 	_ver(e.cargas == 1, "aturdirla le quita una")
@@ -93,10 +93,10 @@ func _correr() -> void:
 	var hp0: float = e.current_hp
 	var cargas0: int = e.cargas
 	_aturdir(e)
-	en.absorber_elemento(e, Elementos.Elemento.FUEGO, 0.2)
+	en.rarezas.absorber_elemento(e, Elementos.Elemento.FUEGO, 0.2)
 	_ver(e.cargas == cargas0 + 1, "le dan con fuego: una carga mas")
 	_ver(is_equal_approx(e.current_hp, minf(e.max_hp, hp0 + 0.2 / 0.01 * 0.25)), "y se cura la cuarta parte de lo que habria hecho (%.1f de %.1f)" % [e.current_hp, hp0])
-	en.absorber_elemento(e, Elementos.Elemento.AGUA, 5.0)
+	en.rarezas.absorber_elemento(e, Elementos.Elemento.AGUA, 5.0)
 	_ver(e.cargas == cargas0 + 1, "otro elemento no le da nada")
 
 	print("4) A LAS 4 ESTALLA EN EL INSTANTE")
@@ -104,7 +104,7 @@ func _correr() -> void:
 	var yo: Combatant = combat._aliados[0]
 	combat.turno_mapa.cuerpo_de(yo).global_position = combat.turno_mapa.cuerpo_de(e).global_position + Vector2(20, 0)
 	var vida0: float = yo.current_hp
-	en.absorber_elemento(e, Elementos.Elemento.FUEGO, 0.2)
+	en.rarezas.absorber_elemento(e, Elementos.Elemento.FUEGO, 0.2)
 	_ver(e.cargas == 0, "ha vuelto a cero")
 	_ver(yo.current_hp < vida0, "y le ha hecho daño al que estaba cerca (%.1f de %.1f)" % [yo.current_hp, vida0])
 	yo.current_hp = vida0
@@ -173,7 +173,7 @@ func _correr() -> void:
 	_ver(e.es_inmune(StatusEffects.Id.QUEMADURA), "la Tejedora no se quema")
 	var presa: Combatant = combat._aliados[0]
 	var n0: int = combat._enemies.size()
-	en.poner_capullo(e, presa)
+	en.rarezas.poner_capullo(e, presa)
 	await _esperar(20)
 	var cap: Combatant = combat._enemies[combat._enemies.size() - 1]
 	_ver(combat._enemies.size() == n0 + 1 and cap.capullo_madre == e, "nace un enemigo de verdad, en la lista de enemigos")
@@ -185,17 +185,17 @@ func _correr() -> void:
 	cap.current_hp = 0.0
 	combat.muertes._morir_enemigo(cap)
 	_ver(not presa.has_status(StatusEffects.Id.ENCAPULLADO), "al romperse, suelta al atrapado")
-	en.poner_capullo(e, presa)
+	en.rarezas.poner_capullo(e, presa)
 	await _esperar(20)
 	var cap2: Combatant = combat._enemies[combat._enemies.size() - 1]
 	presa.quitar_estado(StatusEffects.Id.ENCAPULLADO)
-	en.revisar_capullos()
+	en.rarezas.revisar_capullos()
 	_ver(not cap2.is_alive(), "se le acaban los turnos al atrapado: el capullo se deshace")
 	var pre3 = presa
-	en.poner_capullo(e, pre3)
+	en.rarezas.poner_capullo(e, pre3)
 	await _esperar(20)
 	var cap3: Combatant = combat._enemies[combat._enemies.size() - 1]
-	en.al_morir_capullo(e)
+	en.rarezas.al_morir_capullo(e)
 	_ver(not cap3.is_alive() and not pre3.has_status(StatusEffects.Id.ENCAPULLADO), "si muere la Tejedora, se deshace y lo suelta")
 	print("7) LO QUE SE VE")
 	var rayos := AranaAire.rayos(self, Vector2.ZERO, 80.0, 3)

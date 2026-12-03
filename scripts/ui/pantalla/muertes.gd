@@ -24,7 +24,7 @@ func _morir_enemigo(e: Combatant) -> void:
 	if e == null:
 		return
 	_pantalla.habilidades.tiro.al_morir(e)   # (03/12) la Presa pasa al mas cercano
-	_pantalla.enemigos.al_morir_capullo(e)   # el capullo suelta a su presa; la Tejedora se lleva sus capullos
+	_pantalla.enemigos.rarezas.al_morir_capullo(e)   # el capullo suelta a su presa; la Tejedora se lleva sus capullos
 	_pantalla._gauge.erase(e)   # fuera del orden de turnos: ya no acumula barra ni puede actuar
 	if _pantalla._timeline != null:
 		_pantalla._timeline.quitar(e)

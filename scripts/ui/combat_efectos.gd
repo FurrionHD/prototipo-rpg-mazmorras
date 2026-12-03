@@ -70,7 +70,7 @@ func _crear_label_barra(bar: ProgressBar, tam: int) -> Label:
 # capa de efectos, a pelo": la pantalla tiene que funcionar igual sin CombatFX (es decoracion).
 func _fijar_barra(bloque: Dictionary, clave: String, valor: float, inmediato := false) -> void:
 	if _pantalla._fx != null:
-		_pantalla._fx.fijar_barra(bloque, clave, valor, inmediato)
+		_pantalla._fx.barras_fx.fijar_barra(bloque, clave, valor, inmediato)
 	elif bloque.has(clave):
 		bloque[clave].value = valor
 
@@ -128,7 +128,7 @@ const SUELO_VIENTO := 10000
 func fijar_suelo_viento(tipo: int, forma: CombatFormas.Forma, semilla: int) -> void:
 	if forma == null or _pantalla._fx == null:
 		return
-	_pantalla._fx.pedir_suelo_viento(forma)
+	_pantalla._fx.suelo_fx.pedir_suelo_viento(forma)
 	_pantalla.espejo._apuntar_suelo_red(tipo + SUELO_VIENTO, forma, semilla, 0.0)
 
 
@@ -136,14 +136,14 @@ func fijar_suelo(tipo: int, forma: CombatFormas.Forma, semilla: int, nucleo: flo
 	if forma == null or _pantalla._fx == null:
 		return
 	if tipo >= SUELO_VIENTO:
-		_pantalla._fx.pedir_suelo_viento(forma)   # (en el espejo: la copia de viento que llega por red)
+		_pantalla._fx.suelo_fx.pedir_suelo_viento(forma)   # (en el espejo: la copia de viento que llega por red)
 		return
 	_suelo_forma = forma
 	_suelo_tipo = tipo
 	_rs_primero = -1.0
 	var arena: Node = _pantalla.turno_mapa._arena()
 	if arena != null:
-		_pantalla._fx.pedir_suelo(arena, forma, tipo, semilla, nucleo)
+		_pantalla._fx.suelo_fx.pedir_suelo(arena, forma, tipo, semilla, nucleo)
 	# Y a los espejos, delante de los golpes en el mismo paquete (solo en quien resuelve).
 	_pantalla.espejo._apuntar_suelo_red(tipo, forma, semilla, nucleo)
 
@@ -195,7 +195,7 @@ func _fx_golpe(atacante: Combatant, victima: Combatant, dmg: float, crit: bool,
 		_rebote_tormenta(atacante, victima)
 		_al_entrar_viento(atacante, victima, dmg, elem)
 		_pantalla.reacciones.al_entrar(atacante, victima, dmg, elem)
-		_pantalla.enemigos.absorber_elemento(victima, elem, dmg)
+		_pantalla.enemigos.rarezas.absorber_elemento(victima, elem, dmg)
 
 
 # LO QUE HACE EL VIENTO AL ENTRAR (05/11, el jefe). Es ley del elemento, venga de quien venga (tambien contra los tuyos):
@@ -298,7 +298,7 @@ func _rebote_tormenta(e: Combatant, golpeado: Combatant) -> void:
 		var v: Combatant = a_tiro.pick_random()
 		# Se mira ANTES de ponerle el suyo: lo que alarga la cadena es que YA estuviera Electrizado.
 		var sigue: bool = v.has_status(StatusEffects.Id.RAYO)
-		var res: Dictionary = StatsMath.resolve_magico_enemigo(e, v, false, _pantalla.enemigos.defiende_de(v, e))
+		var res: Dictionary = StatsMath.resolve_magico_enemigo(e, v, false, _pantalla.enemigos.golpes_extra.defiende_de(v, e))
 		var d: float = float(res.damage) * e.rebote_mult
 		v.take_damage(d)
 		_fx_golpe(desde, v, d, false, false, Elementos.Elemento.RAYO, CombatFX.Estilo.ARANA_ARCO, 0.6, false, "",
@@ -578,7 +578,7 @@ func _refrescar_chips(c: Combatant, bloque: Dictionary, idx: int, forzar: bool =
 	# c.statuses a proposito: en el espejo los combatientes son maniquis sin motor de estados y
 	# esto es lo unico que les llega resuelto, asi que asi las dos pantallas pintan igual.
 	if _pantalla._fx != null:
-		_pantalla._fx.pintar_estados(bloque, pares, true)
+		_pantalla._fx.estados_fx.pintar_estados(bloque, pares, true)
 	for par in pares:
 		# Los chips de ESTADO traen ademas icono y color (chip_de_grupo); los de mecanica de combate
 		# (cargando, recitando, provocacion, imbuicion) siguen siendo pares y se pintan en gris claro.
@@ -634,7 +634,7 @@ func _tick_capa(c: Combatant) -> bool:
 		c.vis_agua = c.runa_escudo_agua
 		return true
 	var pend: bool = _golpe_por_ver(b)
-	var n: int = _pantalla._fx.impactos_pendientes(b)
+	var n: int = _pantalla._fx.barras_fx.impactos_pendientes(b)
 	var nc: float = _capa_paso(st, c.vis_costra, c.costra, pend, n)
 	var na: float = _capa_paso(st, c.vis_agua, c.runa_escudo_agua, pend, n)
 	if pend or (c.costra >= nc and c.runa_escudo_agua >= na):
@@ -667,7 +667,7 @@ func _capa_paso(st: Dictionary, visto: float, real: float, pend: bool, n: int) -
 func _golpe_por_ver(bloque: Dictionary) -> bool:
 	if _pantalla._fx == null:
 		return false
-	return _pantalla._fx.impacto_pendiente(bloque) or (_pantalla._espejo and _pantalla.espejo.impactos_en_espera())
+	return _pantalla._fx.barras_fx.impacto_pendiente(bloque) or (_pantalla._espejo and _pantalla.espejo.impactos_en_espera())
 
 
 # Los iconos que esperaban a su golpe (ver _refrescar_chips): se pintan en cuanto ha aterrizado.

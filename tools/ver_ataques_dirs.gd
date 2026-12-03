@@ -2387,7 +2387,7 @@ func _hojas_bestias(salida: String, pedidas: String, bestia: String) -> void:
 				var an_n := StringName("%s_%d" % [anim_hab, d8])
 				if anim_hab != "" and spr.sprite_frames.has_animation(an_n):
 					var fps_a: float = spr.sprite_frames.get_animation_speed(an_n)
-					var desde_a: float = t + float(CombatFX.IMPACTO_ANIM_MAPA.get(anim_hab, CombatFX.T_ANIM_ADELANTO))
+					var desde_a: float = t + float(CombatFX.IMPACTO_ANIM_MAPA.get(anim_hab, CombatFX._TGestosFx.T_ANIM_ADELANTO))
 					spr.animation = an_n
 					spr.frame = clampi(int(floor(desde_a * fps_a)), 0, spr.sprite_frames.get_frame_count(an_n) - 1)
 				for pz in piezas:

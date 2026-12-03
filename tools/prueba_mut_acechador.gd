@@ -171,32 +171,32 @@ func _pelea() -> void:
 	# SE FUNDE al acabar su turno
 	_ok(so.en_sombras() and ca != null and ca.en_sombras(), "los dos empiezan la pelea ya escondidos")
 	so.salir_de_sombras()
-	en.fin_de_turno(so)
+	en.rarezas.fin_de_turno(so)
 	_ok(so.en_sombras(), "al acabar su turno se funde en las sombras")
 	# CARGA: cada turno que empieza escondido, +1
-	en.paciencia_al_empezar(so, false)
+	en.rarezas.paciencia_al_empezar(so, false)
 	_ok(so.paciencia_carga == 1 and not so.paciencia_golpe, "empieza escondido: 1 de 3")
-	en.fin_de_turno(so)
-	en.paciencia_al_empezar(so, true)
+	en.rarezas.fin_de_turno(so)
+	en.rarezas.paciencia_al_empezar(so, true)
 	_ok(so.paciencia_carga == 1, "aturdido no suma (sigue en 1)")
-	en.fin_de_turno(so)
+	en.rarezas.fin_de_turno(so)
 	# un golpe le saca: ese turno no suma, pero no pierde lo que llevaba
 	so.take_damage(1.0)
 	_ok(not so.en_sombras(), "un golpe le saca de las sombras")
-	en.paciencia_al_empezar(so, false)
+	en.rarezas.paciencia_al_empezar(so, false)
 	_ok(so.paciencia_carga == 1, "tras el golpe, ese turno no suma pero no pierde (1)")
-	en.fin_de_turno(so)
+	en.rarezas.fin_de_turno(so)
 	_ok(so.en_sombras(), "y al acabar ese turno se vuelve a fundir")
-	en.paciencia_al_empezar(so, false)
-	en.fin_de_turno(so)
-	en.paciencia_al_empezar(so, false)
+	en.rarezas.paciencia_al_empezar(so, false)
+	en.rarezas.fin_de_turno(so)
+	en.rarezas.paciencia_al_empezar(so, false)
 	_ok(so.paciencia_carga == 3 and so.paciencia_golpe, "con 3, su golpe de este turno sale desde las sombras")
 	# EL GOLPE: +50 %, le saca de las sombras; al acabar el turno, a 0 y otra vez a las sombras
 	var zarpa: AbilityData = ed.habilidades[0]
 	var r: Dictionary = en._enemy_resolver_golpes(so, zarpa, yo, 1, 1.0, false, false)
 	_ok(r is Dictionary and so.paciencia_soltada, "suelta el golpe desde las sombras")
 	_ok(not so.en_sombras(), "atacar le saca de las sombras")
-	en.fin_de_turno(so)
+	en.rarezas.fin_de_turno(so)
 	_ok(so.paciencia_carga == 0 and not so.paciencia_golpe, "al acabar el turno, la cuenta vuelve a 0")
 	_ok(so.en_sombras(), "y se funde otra vez")
 	# EL +50 %: el mismo golpe sin y con la Paciencia (sin esquivar ni critico: la Ceguera fuera y el azar fijo)
@@ -231,7 +231,7 @@ func _cazador(combat: Node, ca: Combatant, yo: Combatant) -> void:
 		and is_equal_approx(float(ca.resist_elemental.get(Elementos.Elemento.OSCURIDAD, 0.0)), 0.7),
 		"Luz de luna: la Luz le hace x1,0 (la Oscuridad, x0,7 como siempre)")
 	# NUEVA: los golpes no le sacan de las sombras
-	en.fase_de_luna(ca)
+	en.rarezas.fase_de_luna(ca)
 	_ok(ca.fase_luna == Combatant.FASE_NUEVA and ca.has_status(StatusEffects.Id.FASES_LUNA), "su primer turno: luna nueva")
 	if not ca.en_sombras():
 		ca.apply_status(StatusEffects.Id.EN_SOMBRAS)
@@ -239,12 +239,12 @@ func _cazador(combat: Node, ca: Combatant, yo: Combatant) -> void:
 	_ok(ca.en_sombras(), "en luna nueva, el golpe no le saca de las sombras")
 	# CRECIENTE: +20 % de velocidad
 	var v0: float = ca.spd()
-	en.fase_de_luna(ca)
+	en.rarezas.fase_de_luna(ca)
 	_ok(ca.fase_luna == Combatant.FASE_CRECIENTE and absf(ca.spd() / v0 - 1.2) < 0.01, "creciente: +20 %% de velocidad (x%.2f)" % (ca.spd() / v0))
 	ca.take_damage(1.0)
 	_ok(not ca.en_sombras(), "fuera de la nueva, el golpe si le saca")
 	# LLENA: +40 % a lo magico
-	en.fase_de_luna(ca)
+	en.rarezas.fase_de_luna(ca)
 	_ok(ca.fase_luna == Combatant.FASE_LLENA, "luego, luna llena")
 	var ml: AbilityData = load("res://resources/abilities/acechador_media_luna.tres")
 	ca.paciencia_golpe = false
@@ -260,14 +260,14 @@ func _cazador(combat: Node, ca: Combatant, yo: Combatant) -> void:
 	var cl: AbilityData = load("res://resources/abilities/acechador_caida_luna.tres")
 	ca.charging = cl
 	ca.retrasando = true
-	en._llega_retrasada(ca)
+	en.invocar._llega_retrasada(ca)
 	_ok(ca.charging == null and ca.charge_left == 0, "llena: la Caída de la luna sale sin cargar")
 	# MENGUANTE: recupera un 6 % de su vida maxima
 	ca.current_hp = ca.max_hp * 0.5
-	en.fase_de_luna(ca)
+	en.rarezas.fase_de_luna(ca)
 	_ok(ca.fase_luna == Combatant.FASE_MENGUANTE and absf(ca.current_hp - ca.max_hp * 0.56) < 0.5,
 		"menguante: recupera un 6 %% de su vida maxima (%.0f de %.0f)" % [ca.current_hp, ca.max_hp])
-	en.fase_de_luna(ca)
+	en.rarezas.fase_de_luna(ca)
 	_ok(ca.fase_luna == Combatant.FASE_NUEVA, "y vuelta a la nueva")
 	# LA MARCA: contra el marcado, el golpe desde las sombras no vacia la Paciencia
 	var mar: AbilityData = load("res://resources/abilities/acechador_marca_luna.tres")
@@ -278,23 +278,23 @@ func _cazador(combat: Node, ca: Combatant, yo: Combatant) -> void:
 	ca.paciencia_carga = 3
 	if not ca.en_sombras():
 		ca.apply_status(StatusEffects.Id.EN_SOMBRAS)
-	en.paciencia_al_empezar(ca, false)
+	en.rarezas.paciencia_al_empezar(ca, false)
 	_ok(ca.paciencia_golpe, "con la Paciencia llena")
 	_soltar_hasta_acertar(en, ca, ml, yo)
-	en.fin_de_turno(ca)
+	en.rarezas.fin_de_turno(ca)
 	_ok(ca.paciencia_carga == 1, "con la Marca: suelta el +50 %%, vuelve a 0 y el acierto al marcado ya suma 1 (%d)" % ca.paciencia_carga)
 	ca.salir_de_sombras()   # (empieza a la vista: aqui solo cuenta la Marca, no la sombra)
-	en.paciencia_al_empezar(ca, false)
+	en.rarezas.paciencia_al_empezar(ca, false)
 	_soltar_hasta_acertar(en, ca, ml, yo)
 	_soltar_hasta_acertar(en, ca, ml, yo)
-	en.fin_de_turno(ca)
+	en.rarezas.fin_de_turno(ca)
 	_ok(ca.paciencia_carga == 2, "UNO por ataque aunque acierte varias veces (%d)" % ca.paciencia_carga)
 	yo.statuses = yo.statuses.filter(func(x): return x.id() != StatusEffects.Id.MARCA_LUNA)
 	ca.paciencia_carga = 3
 	ca.apply_status(StatusEffects.Id.EN_SOMBRAS)
-	en.paciencia_al_empezar(ca, false)
+	en.rarezas.paciencia_al_empezar(ca, false)
 	_soltar_hasta_acertar(en, ca, ml, yo)
-	en.fin_de_turno(ca)
+	en.rarezas.fin_de_turno(ca)
 	_ok(ca.paciencia_carga == 0, "sin marca: suelta el +50 %% y vuelve a 0 (%d)" % ca.paciencia_carga)
 	_caida_por_fase(en, ca, yo)
 	await _efectos_cazador(combat, ca, yo)
@@ -351,17 +351,17 @@ func _set_noche_luna(combat: Node, ca: Combatant, yo: Combatant) -> void:
 	yo.turnos_luna = 0
 	var en = combat.enemigos
 	var v_base: float = yo.spd()
-	en.fase_de_luna_runa(yo)
+	en.rarezas.fase_de_luna_runa(yo)
 	var inst = yo.get_status(StatusEffects.Id.NOCHE_LUNA) if yo.has_method("get_status") else null
 	var chip: Array = StatusEffects.chip_de_grupo(yo.statuses.filter(func(s): return s.id() == StatusEffects.Id.NOCHE_LUNA), yo)
 	_ok(yo.fase_luna == Combatant.FASE_NUEVA and yo.has_status(StatusEffects.Id.NOCHE_LUNA) and String(chip[5]) == "noche_luna_0",
 		"su primer turno: luna nueva, con su chip (%s)" % chip[5])
 	_ok(is_equal_approx(yo.luna_esquiva(), 0.15), "en luna nueva, +15 % de Esquiva")
 	_ok(StatusChip.textura("noche_luna_0") != null and StatusChip.textura("noche_luna_3") != null, "las lunitas de su chip, dibujadas")
-	en.fase_de_luna_runa(yo)
+	en.rarezas.fase_de_luna_runa(yo)
 	_ok(yo.fase_luna == Combatant.FASE_CRECIENTE and is_equal_approx(yo.spd() / v_base, 1.10) and is_equal_approx(yo.luna_esquiva(), 0.0),
 		"luna creciente: Velocidad x%.2f (y sin la Esquiva)" % (yo.spd() / v_base))
-	en.fase_de_luna_runa(yo)
+	en.rarezas.fase_de_luna_runa(yo)
 	_ok(yo.fase_luna == Combatant.FASE_LLENA and is_equal_approx(yo.mult_luna_magia_runa(), 1.24) and yo.luna_dos_frases(),
 		"luna llena: daño magico x1,24 y dos frases")
 	# DOS FRASES EN LUNA LLENA: un hechizo de dos se recita entero este turno; el de una sale ya
@@ -396,14 +396,14 @@ func _set_noche_luna(combat: Node, ca: Combatant, yo: Combatant) -> void:
 	combat._casteos.erase(yo)
 	yo.turnos_luna -= 4
 	# MENGUANTE: se cura un 6 % de su vida maxima
-	en.fase_de_luna_runa(yo)
+	en.rarezas.fase_de_luna_runa(yo)
 	yo.current_hp = yo.max_hp * 0.5
 	yo.turnos_luna -= 1
 	var hp0: float = yo.current_hp
-	en.fase_de_luna_runa(yo)
+	en.rarezas.fase_de_luna_runa(yo)
 	_ok(yo.fase_luna == Combatant.FASE_MENGUANTE and is_equal_approx(yo.current_hp - hp0, yo.max_hp * 0.06),
 		"luna menguante: +%.1f de vida (6 %% de %.0f)" % [yo.current_hp - hp0, yo.max_hp])
-	en.fase_de_luna_runa(yo)
+	en.rarezas.fase_de_luna_runa(yo)
 	_ok(yo.fase_luna == Combatant.FASE_NUEVA, "y vuelta a empezar: luna nueva")
 	# LO DEJA COMO ESTABA (la pelea sigue en las pruebas de despues)
 	yo.runa_luna = antes[0]
@@ -430,10 +430,10 @@ func _ritmo_de_las_hojas(combat: Node, ca: Combatant) -> void:
 	_ok(h.x >= 0.0 and h.y >= h.x, "su basico: toca a %.2f s de una hoja de %.2f s" % [h.x, h.y])
 	var hm: Vector2 = tm.gestos.hoja_de_gesto(b, "media_luna")
 	_ok(hm.x >= 0.0 and hm.y > 0.0, "la Media luna tambien (%.2f de %.2f)" % [hm.x, hm.y])
-	_ok(combat._fx.hoja_cuerpo.is_valid(), "y CombatFX la pregunta")
+	_ok(combat._fx.gestos_fx.hoja_cuerpo.is_valid(), "y CombatFX la pregunta")
 	var ev := {"ba": b, "anim": &""}
-	_ok(is_equal_approx(combat._fx._adelanto_anim(ev), h.x * CombatFX.RITMO_BASE),
-		"el gesto arranca lo que tarda la hoja en tocar (%.3f)" % combat._fx._adelanto_anim(ev))
+	_ok(is_equal_approx(combat._fx.gestos_fx._adelanto_anim(ev), h.x * CombatFX.RITMO_BASE),
+		"el gesto arranca lo que tarda la hoja en tocar (%.3f)" % combat._fx.gestos_fx._adelanto_anim(ev))
 	tm.gestos.gesto_bicho_en_mapa(ca, &"", 0.05)   # un hueco ridiculo: antes la apretaba x6
 	var sp: AnimatedSprite2D = tm.cuerpo_de(ca).get("_sprite")
 	_ok(is_equal_approx(sp.speed_scale, tm.gestos._ritmo_cuerpo()),
@@ -663,7 +663,7 @@ func _caida_por_fase(en, ca: Combatant, yo: Combatant) -> void:
 		ca.fase_luna = fase
 		for _i in 40:
 			limpio.call()
-			en._enemy_tirar_efectos(ca, cl, yo, 1.0, "objetivo")
+			en.defensa_jugador._enemy_tirar_efectos(ca, cl, yo, 1.0, "objetivo")
 			if yo.has_status(id_est):
 				return true
 		return false

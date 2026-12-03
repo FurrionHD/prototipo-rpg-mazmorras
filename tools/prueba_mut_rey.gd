@@ -183,13 +183,13 @@ func _correr() -> void:
 	print("6) ORDEN REAL")
 	var n0: int = _vivos_slimes(combat, tir)
 	tir.orden_espera = 0
-	en._orden_real(tir)
+	en.adornos._orden_real(tir)
 	var n1: int = _vivos_slimes(combat, tir)
 	_ver(n1 == n0 + 1, "saca un subdito gratis (%d -> %d)" % [n0, n1])
-	en._orden_real(tir)
+	en.adornos._orden_real(tir)
 	_ver(_vivos_slimes(combat, tir) == n1, "el turno siguiente, no (cada 2)")
-	en._orden_real(tir)
-	_ver(_vivos_slimes(combat, tir) == n1 + 1 or _vivos_slimes(combat, tir) == n1 and not en._hay_sitio_para_invocar(tir),
+	en.adornos._orden_real(tir)
+	_ver(_vivos_slimes(combat, tir) == n1 + 1 or _vivos_slimes(combat, tir) == n1 and not en.invocar._hay_sitio_para_invocar(tir),
 		"y al otro, otra vez (o ya no cabe)")
 	await _esperar(3)
 

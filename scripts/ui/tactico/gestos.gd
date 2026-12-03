@@ -135,7 +135,7 @@ func gesto_bicho_en_mapa(c: Combatant, pide: StringName, dur: float, encaje: boo
 		return
 	# Las que van A SU RITMO digan lo que digan los golpes (_GESTO_A_SU_RITMO). Salvo embistiendo: entonces su gesto
 	# dura lo que tarda en cruzar (CombatFX.alargar_embestida).
-	# (20/11) Y TODOS LOS DEMAS TAMBIEN: el golpe espera a la hoja (CombatFX._hoja_del_cuerpo), asi que la hoja ya no se
+	# (20/11) Y TODOS LOS DEMAS TAMBIEN: el golpe espera a la hoja (CombatFX._TGestosFx._hoja_del_cuerpo), asi que la hoja ya no se
 	# aprieta al hueco del gesto. Solo el encaje (la sacudida del que recibe) se ajusta a lo suyo.
 	if not encaje and emb.is_empty():
 		dur = -1.0
@@ -168,7 +168,7 @@ func _gesto_embestida(c: Combatant, cuerpo: Node2D, base: String, emb: Dictionar
 	var fps: float = maxf(sp.sprite_frames.get_animation_speed(sp.animation), 0.1) * maxf(escala, 0.05)
 	var n: int = sp.sprite_frames.get_frame_count(sp.animation)
 	var m: Dictionary = _EMBESTIDA_MARCOS[base]
-	var imp: float = _pantalla._fx.t_al_impacto(_pantalla._bloque_de(c)) if _pantalla._fx != null else 0.0
+	var imp: float = _pantalla._fx.gestos_fx.t_al_impacto(_pantalla._bloque_de(c)) if _pantalla._fx != null else 0.0
 	var cruza: float = _tm.deslices._dur_desliz(emb)
 	var levanta: float = float(n - int(m["levanta"])) / fps
 	sp.speed_scale = 0.0
@@ -215,12 +215,12 @@ func _ritmo_cuerpo() -> float:
 	return maxf(esc / CombatFX.RITMO_BASE, 0.05)
 
 
-# PARA CombatFX.hoja_cuerpo (20/11, "que el golpe llegue con la animacion"): de la hoja con que el bicho de 'b' hara 'pide',
+# PARA CombatFX._TGestosFx.hoja_cuerpo (20/11, "que el golpe llegue con la animacion"): de la hoja con que el bicho de 'b' hara 'pide',
 # CUANDO TOCA y CUANTO DURA (segundos de la hoja, a sus fps). -1 si no es un bicho con cuerpo y hoja, o si embiste (esa la
 # lleva su desliz en tramos). Cuando toca:
 #   - si su nombre tiene tiempo apuntado (CombatFX.IMPACTO_ANIM_MAPA), ese;
 #   - si no tiene la animacion y cae a su EMBESTIDA, al 0,55 de ella (los generadores la descargan ahi: slime, miconido...);
-#   - si la tiene sin tiempo apuntado, CombatFX.T_ANIM_ADELANTO (a lo que se dibujaron los basicos: "muerde a 0,16").
+#   - si la tiene sin tiempo apuntado, CombatFX._TGestosFx.T_ANIM_ADELANTO (a lo que se dibujaron los basicos: "muerde a 0,16").
 const TOCA_EMBESTIDA := 0.55
 
 func hoja_de_gesto(b: Dictionary, pide: String) -> Vector2:
@@ -253,7 +253,7 @@ func hoja_de_gesto(b: Dictionary, pide: String) -> Vector2:
 		return nada
 	var natural: float = float(frames.get_frame_count(anim)) / maxf(frames.get_animation_speed(anim), 0.1)
 	var primera: String = partes[0] if not partes.is_empty() else ""
-	var toca: float = CombatFX.T_ANIM_ADELANTO
+	var toca: float = CombatFX._TGestosFx.T_ANIM_ADELANTO
 	if CombatFX.IMPACTO_ANIM_MAPA.has(primera):
 		toca = float(CombatFX.IMPACTO_ANIM_MAPA[primera])
 	elif de_embestida:

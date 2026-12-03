@@ -78,7 +78,7 @@ func _correr() -> void:
 	print("1) ENEMIGO, habilidad sin carga (Triple embate)")
 	var tri: AbilityData = load("res://resources/abilities/slime_triple_embate.tres")
 	combat._gauge[e] = 3.0
-	en._enemy_begin_retraso(e, tri, al)
+	en.invocar._enemy_begin_retraso(e, tri, al)
 	_ver(e.retrasando and e.charging == tri, "queda esperando con la habilidad")
 	_ver(is_equal_approx(float(combat._gauge[e]), 53.0), "se le echa media barra atras (3 -> 53): %.1f" % combat._gauge[e])
 	_ver(not e.ability_ready(tri), "el cooldown arranca al elegirla")
@@ -97,7 +97,7 @@ func _correr() -> void:
 	var rev: AbilityData = load("res://resources/abilities/slime_reventon.tres")
 	e.ability_cooldowns.clear()
 	e.statuses.clear()
-	en._enemy_begin_retraso(e, rev, al)
+	en.invocar._enemy_begin_retraso(e, rev, al)
 	_ver(e.retrasando and e.charge_left == 0, "primero el retraso")
 	combat._state = combat.State.ADVANCING
 	tm._turno_enemigo_de_siempre(e)
@@ -109,7 +109,7 @@ func _correr() -> void:
 
 	print("3) ENEMIGO aturdido mientras espera")
 	e.ability_cooldowns.clear()
-	en._enemy_begin_retraso(e, tri, al)
+	en.invocar._enemy_begin_retraso(e, tri, al)
 	e.apply_status(StatusEffects.Id.ATURDIDO)
 	var hp1: float = al.current_hp
 	combat._state = combat.State.ADVANCING
@@ -122,7 +122,7 @@ func _correr() -> void:
 
 	print("4) por la RED: el retraso viaja con la carga")
 	e.ability_cooldowns.clear()
-	en._enemy_begin_retraso(e, tri, al)
+	en.invocar._enemy_begin_retraso(e, tri, al)
 	var vol: Dictionary = combat.espejo._volatil(e)
 	var copia := Combatant.new("Copia", 1, Abilities.new(), 100.0, 10.0, 5.0, 5.0)
 	combat.espejo._aplicar_volatil(copia, vol)

@@ -300,7 +300,7 @@ static func _montar_enrosque(anims: Array, esc: float) -> void:
 # ------------------------------------------------------------
 # EL BASICO: se alza un momento y deja caer la cabeza PICANDO con las forcipulas (el efecto, dos ganchos que se
 # cruzan como una tijera, cae sobre la victima: InsectoAire.FORCIPULAS). Corto como el palazo del escarabajo: 6
-# marcos a 16 fps, pica en la mitad (0,5x5/16 = 0,16 s = CombatFX.T_ANIM_ADELANTO).
+# marcos a 16 fps, pica en la mitad (0,5x5/16 = 0,16 s = CombatFX._TGestosFx.T_ANIM_ADELANTO).
 # LA OLEADA DE PATAS: ya encima, una SACUDIDA por picotazo (se repite con cada golpe: IMPACTO_ANIM_MAPA "oleada"):
 # la onda se dispara, las patas baten y la mitad delantera empuja. 6 marcos a 18 fps, pica a 0,5x5/18 = 0,14 s.
 static func _montar_tactico(anims: Array, esc: float) -> void:
@@ -410,7 +410,7 @@ static func _montar_encaje(anims: Array, esc: float) -> void:
 		return {"avance": -SpriteLienzo.tramos(t, retro_keys) * (LUNGE_DIST * ENCAJE_RETRO),
 			"fase": 0.35 * t, "onda": SpriteLienzo.tramos(t, onda_keys), "paso": 0.3,
 			"alza": 0.0, "enrosca": 0.0}
-	# LOS BICHOS ENCAJAN A 18 fps: es la duracion que espera CombatFX.T_ENCAJE.
+	# LOS BICHOS ENCAJAN A 18 fps: es la duracion que espera CombatFX._TGestosFx.T_ENCAJE.
 	# OCHO DIRECCIONES (29/09): en el mapa encaja mirando hacia donde miraba.
 	_montar_animacion(anims, esc, "encaje", false, 18.0, pose, true, 8, 4)
 

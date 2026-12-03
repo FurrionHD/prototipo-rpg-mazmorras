@@ -468,7 +468,7 @@ const ALTO_RECULA := 8.0
 var _cede: Dictionary = {}   # rey -> la rata que le cubre
 
 func _recular(e: Combatant) -> bool:
-	var rata: Combatant = _pantalla.enemigos.rata_para_recular(e)
+	var rata: Combatant = _pantalla.enemigos.invocar.rata_para_recular(e)
 	if rata == null or cuerpo_de(rata) == null:
 		return false
 	_cede[e] = rata

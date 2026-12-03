@@ -36,7 +36,7 @@ func _pasiva_al_golpearle(obj: Combatant, quien: Combatant, dmg: float = 0.0) ->
 		return
 	var ab := AbilityData.new()
 	ab.efectos = obj.al_ser_golpeado
-	var puestos: Array = _pantalla.enemigos._enemy_tirar_efectos(obj, ab, quien, 1.0, "objetivo")
+	var puestos: Array = _pantalla.enemigos.defensa_jugador._enemy_tirar_efectos(obj, ab, quien, 1.0, "objetivo")
 	if obj.al_ser_golpeado_fx >= 0:
 		_pantalla.efectos._fx_golpe(obj, quien, 0.0, false, false, Elementos.Elemento.NINGUNO, obj.al_ser_golpeado_fx, 1.0, true)
 	var que: String = obj.al_ser_golpeado_texto if obj.al_ser_golpeado_texto != "" \
@@ -71,7 +71,7 @@ func _esporas(obj: Combatant, quien: Combatant) -> void:
 	_pantalla.efectos._fx_golpe(obj, obj, 0.0, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.JABALI_ESPORAS, 1.0, true)
 	var puestos: Array = []
 	for al in a_quien:
-		for nom in _pantalla.enemigos._enemy_tirar_efectos(obj, ab, al, 1.0, "objetivo"):
+		for nom in _pantalla.enemigos.defensa_jugador._enemy_tirar_efectos(obj, ab, al, 1.0, "objetivo"):
 			puestos.append("%s (%s)" % [nom, (al as Combatant).nombre])
 	_pantalla._log_extra("🍄 %s suelta una nube de esporas%s" % [_pantalla._etq(obj), (": " + ", ".join(puestos)) if not puestos.is_empty() else ""])
 
@@ -119,7 +119,7 @@ func _espinas(obj: Combatant, quien: Combatant) -> void:
 		var anillo := CombatFormas.circulo(_pantalla.turno_mapa.pies_de(obj), RADIO_ESPINAS)
 		var sem: int = SlimeAire.semilla_con_color(randi(), Color(0.85, 0.2, 0.2))
 		if arena != null:
-			_pantalla._fx.pedir_suelo(arena, anillo, SueloRoto.Tipo.SLIME_PUAS, sem, 0.0)
+			_pantalla._fx.suelo_fx.pedir_suelo(arena, anillo, SueloRoto.Tipo.SLIME_PUAS, sem, 0.0)
 		_pantalla.espejo._apuntar_suelo_red(SueloRoto.Tipo.SLIME_PUAS, anillo, sem, 0.0)
 	var nombres: Array = []
 	for i in a_quien.size():
@@ -163,7 +163,7 @@ func _vuelo_corto(obj: Combatant, quien: Combatant) -> void:
 	if randf() >= obj.vuelo_corto_prob:
 		return
 	_pantalla.turno_mapa.impactos.pedir_salto_atras(obj, quien, VUELO_CORTO_PX)
-	var d: float = _pantalla.enemigos.corte_viento(obj, quien, obj.cortes_viento if obj.cortes_viento > 0.0 else 0.5)
+	var d: float = _pantalla.enemigos.golpes_extra.corte_viento(obj, quien, obj.cortes_viento if obj.cortes_viento > 0.0 else 0.5)
 	_pantalla._update_hp()
 	_pantalla._log_extra("💨 %s bate las alas, salta atrás y le suelta un corte a %s%s" % [_pantalla._etq(obj), quien.nombre,
 		" y le inflige %s de daño" % Mod._n(d) if d > 0.0 else ", que lo esquiva"])
@@ -182,7 +182,7 @@ func _acido_piel(obj: Combatant, quien: Combatant) -> void:
 	var ab := AbilityData.new()
 	ab.efectos = obj.acido_efectos
 	# (si sale, prende: la probabilidad ya la ha tirado la pasiva; la resistencia del que pega sigue contando)
-	var puestos: Array = _pantalla.enemigos._enemy_tirar_efectos(obj, ab, quien, 1.0, "objetivo", 1.0)
+	var puestos: Array = _pantalla.enemigos.defensa_jugador._enemy_tirar_efectos(obj, ab, quien, 1.0, "objetivo", 1.0)
 	_pantalla.efectos._fx_golpe(obj, quien, 0.0, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.SLIME_GOLPE, 0.8, true)
 	_pantalla._log_extra("🧪 El ácido de %s le come el arma a %s%s" % [_pantalla._etq(obj), quien.nombre,
 		(": " + ", ".join(puestos)) if not puestos.is_empty() else ", que aguanta"])
@@ -204,7 +204,7 @@ func _aura_fria(c: Combatant) -> void:
 			continue
 		var ab := AbilityData.new()
 		ab.efectos = en.aura_efectos
-		var puestos: Array = _pantalla.enemigos._enemy_tirar_efectos(en, ab, c, 1.0, "objetivo", 1.0)
+		var puestos: Array = _pantalla.enemigos.defensa_jugador._enemy_tirar_efectos(en, ab, c, 1.0, "objetivo", 1.0)
 		# Si le congela, su DESTELLO HELADO en los pies (ProfundoAire.HELADA): el hielo le sube por las piernas.
 		if not puestos.is_empty():
 			_pantalla.efectos._fx_golpe(en, c, 0.0, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.PROFUNDO_HELADA, 0.8, true)
@@ -293,7 +293,7 @@ func _reventon_garrapata(e: Combatant) -> void:
 	var nombres: Array = []
 	for v in a_quien:
 		v.take_damage(dano)
-		var puestos: Array = _pantalla.enemigos._enemy_tirar_efectos(e, ab, v, 1.0, "objetivo")
+		var puestos: Array = _pantalla.enemigos.defensa_jugador._enemy_tirar_efectos(e, ab, v, 1.0, "objetivo")
 		nombres.append(v.nombre + ((" (%s)" % ", ".join(puestos)) if not puestos.is_empty() else ""))
 		_pantalla.efectos._fx_golpe(e, v, dano, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.SLIME_GOLPE, 1.0, false)
 		if not v.is_alive():

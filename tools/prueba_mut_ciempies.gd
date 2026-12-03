@@ -202,7 +202,7 @@ func _pelea() -> void:
 		var hp_o: float = otro.current_hp
 		var hp_y: float = yo.current_hp
 		for _k in 25:
-			en._enemy_apretar_turno(bi)
+			en.golpes_extra._enemy_apretar_turno(bi)
 			if otro.current_hp < hp_o:
 				break
 		_ver(yo.current_hp < hp_y, "aprieta a su presa")
@@ -210,7 +210,7 @@ func _pelea() -> void:
 		var hp_o2: float = otro.current_hp
 		bi.cabezas_este_turno = [false, true]
 		for _k in 10:
-			en._morder_con_la_libre(bi)
+			en.golpes_extra._morder_con_la_libre(bi)
 		_ver(is_equal_approx(otro.current_hp, hp_o2), "con esa cabeza dormida, no muerde")
 		bi.cabezas_este_turno = [false, false]
 		tm.agarres.soltar_enrosque(bi, "")

@@ -157,7 +157,7 @@ func _pelea() -> void:
 	print("6) LA LLAMADA")
 	var antes: int = combat._enemies.size()
 	seed(5)
-	en._llamada(rey)
+	en.adornos._llamada(rey)
 	var nuevas: Array = []
 	for e in combat._enemies:
 		if e != rey and e != rata and e.is_alive():
@@ -201,7 +201,7 @@ func _pelea() -> void:
 		await get_tree().process_frame
 	_ver(salto, "y saltan fuera, a la vista")
 	for _k in 6:
-		en._llamada(rey)
+		en.adornos._llamada(rey)
 	var suyas: int = 0
 	for e in combat._enemies:
 		if e != rey and e.is_alive() and e.familia == rey.familia:
@@ -263,7 +263,7 @@ func _pelea() -> void:
 	_poner(tm, rata, ps + Vector2(60, 0))
 	await _esperar(2)
 	rey.current_hp = rey.max_hp * 0.5
-	_ver(en.rata_para_recular(rey) == null, "(con media vida, no se esconde)")
+	_ver(en.invocar.rata_para_recular(rey) == null, "(con media vida, no se esconde)")
 	rey.current_hp = rey.max_hp * 0.2
 	var esp: float = rey.espalda_prob
 	rey.espalda_prob = 1.0
@@ -275,7 +275,7 @@ func _pelea() -> void:
 	var pies_hasta: Vector2 = hasta + tm.deslices._bajo_de(rey)
 	_ver(pies_hasta.distance_to(ps) > tm.pies_de(rata).distance_to(ps), "recula detras de la rata (mas lejos de ti)")
 	combat._gauge[rata] = 0.0
-	_ver(en._a_mi_espalda(rey) and is_equal_approx(combat._gauge[rata], combat.UMBRAL), "y le cede el turno: la rata actua ya")
+	_ver(en.invocar._a_mi_espalda(rey) and is_equal_approx(combat._gauge[rata], combat.UMBRAL), "y le cede el turno: la rata actua ya")
 	_ver(tm.cede_de(rey) == null, "(solo ese turno)")
 	rey.espalda_prob = esp
 	rey.current_hp = rey.max_hp

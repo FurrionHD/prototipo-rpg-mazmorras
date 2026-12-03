@@ -1865,19 +1865,19 @@ func _apagar_caidos() -> void:
 func _toca_apagar(b: Dictionary, es_aliado: bool) -> bool:
 	if bool(b.get("muerte_pintada", false)):
 		return true
-	if _pantalla._fx != null and _pantalla._fx.golpes_pendientes(b):
+	if _pantalla._fx != null and _pantalla._fx.barras_fx.golpes_pendientes(b):
 		b.erase("cero_desde")
 		return true
 	# Golpes en espera de turno (ver aplicar_impactos): su muerte viene en ellos, no se le apaga antes.
 	if not _impactos_en_espera.is_empty():
 		b.erase("cero_desde")
-		b["fx_apagar"] = true   # y cuando aterricen, la cola lo apaga (CombatFX._soltar_apagado)
+		b["fx_apagar"] = true   # y cuando aterricen, la cola lo apaga (CombatFX._TBarrasFx._soltar_apagado)
 		b["fx_apagar_aliado"] = es_aliado
 		return false
 	var ahora: float = _pantalla.reloj_ms / 1000.0
 	if not b.has("cero_desde"):
 		b["cero_desde"] = ahora
-		# Si su golpe llega en la espera, la cola lo apaga al aterrizar (CombatFX._soltar_apagado).
+		# Si su golpe llega en la espera, la cola lo apaga al aterrizar (CombatFX._TBarrasFx._soltar_apagado).
 		b["fx_apagar"] = true
 		b["fx_apagar_aliado"] = es_aliado
 		return false

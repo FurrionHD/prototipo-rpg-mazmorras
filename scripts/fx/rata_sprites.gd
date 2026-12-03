@@ -257,7 +257,7 @@ static func _montar_chillido(anims: Array, rey: bool, esc: float) -> void:
 # ------------------------------------------------------------
 #  LOS ATAQUES DEL TACTICO (29/09, aprobados uno a uno): cada habilidad con su gesto, en 8 direcciones.
 #  Los que se repiten por golpe (basico, dentellada, frenesi) son UN gesto: la pelea lo vuelve a lanzar en
-#  cada golpe (CombatFX._aplicar_gestos), asi que la Dentellada son tres cabezazos sin escribirlos tres veces.
+#  cada golpe (CombatFX._TGestosFx._aplicar_gestos), asi que la Dentellada son tres cabezazos sin escribirlos tres veces.
 # ------------------------------------------------------------
 static func _montar_ataques(anims: Array, rey: bool, esc: float) -> void:
 	# EL BASICO: un cabezazo corto y seco. Recoge el cuello, lo dispara hacia delante, muerde y vuelve. No se
@@ -425,7 +425,7 @@ static func _montar_encaje(anims: Array, rey: bool, esc: float) -> void:
 			"cola": SpriteLienzo.tramos(t, cola_keys), "patas": 0.0,
 			"agacha": SpriteLienzo.tramos(t, agacha_keys)}
 	# LOS CUATRO BICHOS ENCAJAN A 18 fps, aunque sus otras animaciones vayan cada una a lo suyo. Es
-	# la duracion que espera CombatFX.T_ENCAJE, y cuadrando las dos el sprite se reproduce a su
+	# la duracion que espera CombatFX._TGestosFx.T_ENCAJE, y cuadrando las dos el sprite se reproduce a su
 	# velocidad natural en vez de estirado o comprimido por _pose_ajustar.
 	# OCHO DIRECCIONES (29/09): en el tactico se la ve de cualquier lado.
 	_montar_animacion(anims, rey, esc, "encaje", false, 18.0, pose, true, 8, 4)

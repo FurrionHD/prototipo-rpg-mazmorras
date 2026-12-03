@@ -121,7 +121,7 @@ func _hoja(ed: EnemyData, nom: String, salida: String) -> void:
 		var n: int = spr.sprite_frames.get_frame_count(anim)
 		var fps: float = maxf(spr.sprite_frames.get_animation_speed(anim), 0.1)
 		var natural: float = float(n) / fps
-		var adel: float = float(CombatFX.IMPACTO_ANIM_MAPA.get(String(at["key"]), CombatFX.T_ANIM_ADELANTO))
+		var adel: float = float(CombatFX.IMPACTO_ANIM_MAPA.get(String(at["key"]), CombatFX._TGestosFx.T_ANIM_ADELANTO))
 		var span: float = CombatFX.T_ENCADENADO * float(int(at["golpes"]) - 1)
 		var base: String = String(anim).rsplit("_", true, 1)[0]
 		var dur: float = adel + span + CombatFX.T_ANIM_COLA
@@ -229,7 +229,7 @@ func _tiras(ed: EnemyData, nom: String, salida: String) -> void:
 		if anim == &"":
 			continue
 		var n: int = spr.sprite_frames.get_frame_count(anim)
-		var adel: float = float(CombatFX.IMPACTO_ANIM_MAPA.get(String(at["key"]), CombatFX.T_ANIM_ADELANTO))
+		var adel: float = float(CombatFX.IMPACTO_ANIM_MAPA.get(String(at["key"]), CombatFX._TGestosFx.T_ANIM_ADELANTO))
 		var span: float = CombatFX.T_ENCADENADO * float(int(at["golpes"]) - 1)
 		var base: String = String(anim).rsplit("_", true, 1)[0]
 		var dur: float = adel + span + CombatFX.T_ANIM_COLA

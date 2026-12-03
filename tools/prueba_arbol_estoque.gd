@@ -360,7 +360,7 @@ func _guardia() -> void:
 	print("    Reto: %d de 3 con amenaza hacia ti" % retados.size())
 	_ver(retados.has(es[0]) and retados.has(es[1]) and not retados.has(es[2]), "Reto: los de cerca, no el de lejos")
 	yo.current_energy = 0.0
-	combat.enemigos.al_esquivar_en_guardia(yo)
+	combat.enemigos.defensa_jugador.al_esquivar_en_guardia(yo)
 	_ver(is_equal_approx(yo.current_energy, 50.0), "Respiro: cada esquiva +5 % de energia")
 	yo.salir_de_guardia()
 	var esq = _estado(yo, StatusEffects.Id.ESQUIVO)
@@ -372,7 +372,7 @@ func _guardia() -> void:
 	var g2: AbilityData = _montar("en_guardia", ["guardia_paciente", "salir_al_paso", "paciencia_g"])
 	_lanzar(g2, t.pies_de(yo) + lado * 20.0)
 	_ver(is_equal_approx(yo.guardia_spd_mult, 0.35), "Guardia paciente: la barra al 35 %")
-	combat.enemigos.al_esquivar_en_guardia(yo)
+	combat.enemigos.defensa_jugador.al_esquivar_en_guardia(yo)
 	_ver(_estado(yo, StatusEffects.Id.AL_ACECHO) != null, "Paciencia: Al acecho")
 	# SALIR AL PASO: el enemigo un poco mas lejos de lo que llegas
 	var e: Combatant = es[0]
@@ -385,9 +385,9 @@ func _guardia() -> void:
 	await _esperar(2)
 	print("    hueco %.0f, alcance %.0f" % [t.hueco_entre(yo, e), t.alcance_de(yo)])
 	_ver(not t.llega(yo, e), "(el enemigo esta fuera de tu alcance)")
-	_ver(combat.enemigos._devuelve_en_guardia(yo, e), "Salir al paso: se la devuelves dando un paso")
+	_ver(combat.enemigos.defensa_jugador._devuelve_en_guardia(yo, e), "Salir al paso: se la devuelves dando un paso")
 	yo.guardia_paso = 0.0
-	_ver(not combat.enemigos._devuelve_en_guardia(yo, e), "sin el nodo, no")
+	_ver(not combat.enemigos.defensa_jugador._devuelve_en_guardia(yo, e), "sin el nodo, no")
 	# OJOS EN LA ESPALDA
 	t.cuerpo_de(yo).set("_facing", -lado)
 	t._frente_defensa.erase(yo)

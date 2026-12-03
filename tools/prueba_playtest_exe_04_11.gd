@@ -125,9 +125,9 @@ func _capas(p: Node) -> void:
 	p._fx.encolar(b, b, 5.0, false, false, Color.WHITE)
 	p._fx.arrancar_cola()
 	await _esperar(1)
-	_ver(p._fx.impacto_pendiente(b) and is_equal_approx(e.costra_vista(), 50.0), "el golpe va de camino: sigue entera")
+	_ver(p._fx.barras_fx.impacto_pendiente(b) and is_equal_approx(e.costra_vista(), 50.0), "el golpe va de camino: sigue entera")
 	var t0: int = Time.get_ticks_msec()
-	while p._fx.impacto_pendiente(b) and Time.get_ticks_msec() - t0 < 5000:
+	while p._fx.barras_fx.impacto_pendiente(b) and Time.get_ticks_msec() - t0 < 5000:
 		await get_tree().process_frame
 	await _esperar(2)
 	_ver(e.costra_vista() <= 0.0, "ha tocado: rota")
@@ -151,7 +151,7 @@ func _capas(p: Node) -> void:
 	await _esperar(1)
 	_ver(is_equal_approx(al.agua_vista(), 40.0), "el escudo sigue hasta que toca")
 	t0 = Time.get_ticks_msec()
-	while p._fx.impacto_pendiente(ba) and Time.get_ticks_msec() - t0 < 5000:
+	while p._fx.barras_fx.impacto_pendiente(ba) and Time.get_ticks_msec() - t0 < 5000:
 		await get_tree().process_frame
 	await _esperar(2)
 	_ver(al.agua_vista() <= 0.0, "y revienta al tocar")
@@ -205,7 +205,7 @@ func _huir(p: Node) -> void:
 	var q: bool = true
 	for bl in p._bloques:
 		var bar = bl.get("hp")
-		if bar is ProgressBar and bl.has("hp_meta") and not p._fx._barra_llego(bar, float(bl["hp_meta"])):
+		if bar is ProgressBar and bl.has("hp_meta") and not p._fx.barras_fx._barra_llego(bar, float(bl["hp_meta"])):
 			q = false
 	_ver(q, "las barras han llegado aunque la vida lleve decimales")
 	await j._hasta(func(): return not Game.en_pelea.hay_pelea_en_pantalla() and not Net.peleas.espejando(), 10.0)

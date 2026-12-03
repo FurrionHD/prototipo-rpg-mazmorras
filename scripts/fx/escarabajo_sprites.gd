@@ -220,7 +220,7 @@ static func _montar_embestida(anims: Array, esc: float) -> void:
 # EL BASICO DEL MAPA (29/09): EL PALAZO. Se agacha un pelin echandose atras y empuja de golpe con la pala, corto y
 # seco, y vuelve. No es la embestida (que arrastra todo su peso un buen trecho): es un empujon en el sitio. El efecto
 # (InsectoAire PALA) cae sobre la victima justo al empujar.
-# CORTO A PROPOSITO: el gesto del basico dura lo que va de su adelanto (CombatFX.T_ANIM_ADELANTO, 0,16 s) al golpe mas
+# CORTO A PROPOSITO: el gesto del basico dura lo que va de su adelanto (CombatFX._TGestosFx.T_ANIM_ADELANTO, 0,16 s) al golpe mas
 # un pelin, y la animacion se ajusta a eso. 6 marcos a 16 fps y el empujon en la mitad (0,5x5/16 = 0,16 s): casi no
 # hay que acelerarla y empuja cuando cae el golpe.
 static func _montar_basico(anims: Array, esc: float) -> void:
@@ -442,7 +442,7 @@ static func _montar_encaje(anims: Array, esc: float) -> void:
 		return {"avance": -SpriteLienzo.tramos(t, retro_keys) * (LUNGE_DIST * ENCAJE_RETRO),
 			"estira": 1.0, "fase": 0.0, "paso": 0.0,
 			"agacha": SpriteLienzo.tramos(t, agacha_keys), "antena": 0.0, "tumba": 0.0}
-	# LOS BICHOS ENCAJAN A 18 fps: es la duracion que espera CombatFX.T_ENCAJE.
+	# LOS BICHOS ENCAJAN A 18 fps: es la duracion que espera CombatFX._TGestosFx.T_ENCAJE.
 	# OCHO DIRECCIONES (29/09), como la araña: en el mapa encaja mirando hacia donde miraba.
 	_montar_animacion(anims, esc, "encaje", false, 18.0, pose, true, 8, 4)
 

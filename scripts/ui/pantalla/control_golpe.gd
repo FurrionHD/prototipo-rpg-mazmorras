@@ -95,7 +95,7 @@ func aviso_inmune(objetivo: Combatant, lanzador: Combatant) -> void:
 # aturdido, miedo), lo pierde. Para los dos lados, enemigos y los tuyos. Se mira aqui y no en cada sitio que pone
 # estados: por apply_status entran por muchas vias (golpes, habilidades, hechizos, contraataques, pasivas).
 func _cortar_por_control() -> void:
-	_pantalla.enemigos.tick_escarabajo()
+	_pantalla.enemigos.rarezas.tick_escarabajo()
 	for c in _pantalla._enemies + _pantalla._aliados:
 		# (01/12, la maza) EL QUE CAE DERRIBADO pierde la mitad de su barra al caer (sin pasar del principio).
 		if c != null and c.derribo_pendiente:

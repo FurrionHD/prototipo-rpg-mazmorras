@@ -244,7 +244,7 @@ func _correr() -> void:
 	for otro in combat._aliados.slice(1):
 		_poner(t, otro, pc + Vector2(-400, 200))
 	var antes: float = t.pies_de(yo).distance_to(pc)
-	combat.enemigos._luz_que_atrae(ins)
+	combat.enemigos.crias_costras._luz_que_atrae(ins)
 	await _esperar(40)
 	_ver(t.pies_de(yo).distance_to(pc) < antes - 5.0, "a 50 px le acerca (%.1f -> %.1f)" % [antes, t.pies_de(yo).distance_to(pc)])
 
