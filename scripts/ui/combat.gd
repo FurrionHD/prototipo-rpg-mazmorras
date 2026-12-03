@@ -1153,7 +1153,7 @@ func _mult_pasivas(atacante: Combatant, defensor: Combatant) -> float:
 	# EL DECRETO del Rey tirano: sus subditos le pegan mas al marcado.
 	if defensor.has_status(StatusEffects.Id.DECRETO) and es_subdito(atacante):
 		m *= defensor.decreto_mult
-	return m
+	return m * habilidades.tiro.mult_pasivo(atacante, defensor)   # (03/12) el arco y la ballesta
 
 
 # ============================================================
@@ -1384,6 +1384,7 @@ func _apuntar_dano(objetivo: Combatant, dmg: float, quien: Combatant, mult_amena
 	# VERDADERO: no lo toca nada (ni defensa, ni bloqueo, ni multiplicadores). Aqui pasan todos los golpes de los tuyos.
 	if dmg > 0.0:
 		_detonar_hueco(objetivo, quien)
+		habilidades.tiro.detonar(objetivo)   # (03/12) el virote DETONADOR (Virote de clavo)
 		# (02/12) SED QUE CURA (Sed de sangre): mientras dure su Fortaleza, un % del daño que hace, de vida.
 		var sed_f = quien.get_status(StatusEffects.Id.FORTALEZA) if quien != null and quien.is_alive() and _aliados.has(quien) else null
 		if sed_f != null and float(sed_f.extra("sed_cura")) > 0.0:
@@ -2329,6 +2330,7 @@ func _begin_player_turn() -> void:
 	# (23/11) donde empieza tu turno: PLANTADO (arbol del basico de la ballesta) mira si te has movido desde aqui.
 	if tactico:
 		turno_mapa.marcar_inicio_turno(_player)
+	habilidades.tiro.empieza_turno(_player)   # (03/12) PLANTADO y AFIANZADO duran hasta aqui
 	enemigos.revisar_capullos()
 	_log_tick(_player, ev)
 	# (02/12) LA REPLICA (Golpe sismico, Temblor): al empezar tu turno, el suelo vuelve a sacudir donde cayo.
@@ -2464,6 +2466,7 @@ func _pedir_accion_del_turno() -> void:
 		# turno_mapa.empezar_turno, que ya lo ha dejado puesto). En la pelea de fila va a 0.
 		espejo._pedir_a_remoto(dueno, {"tipo": "accion", "idx": _aliados.find(_player),
 			"radio": turno_mapa.radio_del_turno() if tactico else 0.0,
+			"margen": turno_mapa.margen_de(_player) if tactico else 0.0,   # (03/12) Un paso de margen
 			# Las preparaciones ya hechas: con alguna, su pantalla sigue el MISMO turno (no vuelve a andar entero).
 			"preps": _preps_turno.duplicate()})
 	else:
@@ -2665,6 +2668,7 @@ func _hay_hechizos() -> bool:
 
 # Oculta la barra tras elegir y consume una "accion lenta" si entraste agotado.
 func _fin_de_eleccion() -> void:
+	habilidades.tiro.fijar_quieto(_player)   # (03/12) PLANTADO: lo que no pasa por Atacar ni por una habilidad (Defender, Pasar...)
 	_ocultar_cajas()
 	# Los tiros de municion que gasto una habilidad (arco, ballesta): a donde fue cada uno (ver cerrar_tiros_hab).
 	if not _espejo:
@@ -2801,6 +2805,7 @@ func _accion_atacar() -> void:
 		_state = State.ADVANCING
 		return
 	# Objetivo capturado una vez (ver _usar_habilidad): el golpe va a quien elegiste.
+	habilidades.tiro.fijar_quieto(_player)   # (03/12) PLANTADO
 	var obj: Combatant = _objetivo()
 	# A DISTANCIA EN EL MAPA (02/10): el disparo se lo come el primer enemigo que se cruce en la linea (puede no ser
 	# el elegido), y el virote de la ballesta sigue al de detras. Cada uno con su escala (quemarropa, perforar).
@@ -2986,6 +2991,7 @@ func _golpe_basico(obj: Combatant, escala: float, nota: String, principal: bool,
 			else Elementos.Elemento.NINGUNO, estilo_bas, 1.0, false, "", AbilityData.Gesto.AUTO, null, semilla_fx)
 		_apuntar_dano(obj, result.damage, _player)   # contador oculto de Cazador
 		_pasiva_al_golpearle(obj, _player, result.damage)
+		habilidades.tiro.clavar(_player, obj)   # (03/12) la flecha se queda clavada
 		boca_simas_golpe(_player, result.damage)
 		# El filo imbuido tambien gasta lo que lo amplificaba (arma de Rayo sobre un Mojado).
 		if float(result.get("dmg_imbue", 0.0)) > 0.0:
@@ -3426,6 +3432,7 @@ func _dps_resumen() -> void:
 func _morir_enemigo(e: Combatant) -> void:
 	if e == null:
 		return
+	habilidades.tiro.al_morir(e)   # (03/12) la Presa pasa al mas cercano
 	enemigos.al_morir_capullo(e)   # el capullo suelta a su presa; la Tejedora se lleva sus capullos
 	_gauge.erase(e)   # fuera del orden de turnos: ya no acumula barra ni puede actuar
 	if _timeline != null:
@@ -3570,8 +3577,9 @@ func _disparar_seguimientos(obj: Combatant) -> void:
 	_update_hp()
 
 
+# 'verbo' = como se cuenta (la Presa y Ya te tengo: "suelta otra flecha"); vacio = entra detras, como la Escolta.
 func _disparar_un_seguimiento(esc: Combatant, obj: Combatant, pct: float, inst, oport,
-		quien_actuaba: Combatant) -> void:
+		quien_actuaba: Combatant, verbo: String = "") -> void:
 	# NO ENTRA EL QUE NO PUEDE PEGAR. Este golpe salta FUERA de tu turno, asi que no pasa por
 	# ningun tick de estados y se colaba con lo que hiciera falta: aturdido, muerto de miedo o
 	# clavado al suelo, entraba igual. Y NO GASTA CARGA, que es lo importante: no ha llegado a
@@ -3625,7 +3633,7 @@ func _disparar_un_seguimiento(esc: Combatant, obj: Combatant, pct: float, inst, 
 		var r := StatsMath.resolve_attack(esc, obj, enemigo_defiende(obj, esc), -1.0, crit_extra, arbol_basico.penetra(esc))
 		_aplicar_pasivas(r, esc, obj)
 		if r.evaded:
-			_log_extra("%s entra detrás pero %s lo esquiva. 💨" % [esc.nombre, obj.nombre])
+			_log_extra("%s %s pero %s lo esquiva. 💨" % [esc.nombre, verbo if verbo != "" else "entra detrás", obj.nombre])
 			efectos._fx_golpe(esc, obj, 0.0, false, true, Elementos.Elemento.NINGUNO, estilo)
 			continue
 		var dmg: float = float(r.damage) * pct * m_mano * esc.mult_arbol_basico * mult_antes_s \
@@ -3637,6 +3645,7 @@ func _disparar_un_seguimiento(esc: Combatant, obj: Combatant, pct: float, inst, 
 			esc.imbue_elemento if elem_dmg > 0.0 else Elementos.Elemento.NINGUNO, estilo)
 		_apuntar_dano(obj, dmg, esc)
 		_pasiva_al_golpearle(obj, esc, dmg)
+		habilidades.tiro.clavar(esc, obj)
 		boca_simas_golpe(esc, dmg)
 		_dps_add("Seguimiento (%s)" % arma, dmg)
 		conecto = true
@@ -3644,8 +3653,8 @@ func _disparar_un_seguimiento(esc: Combatant, obj: Combatant, pct: float, inst, 
 		# arma que el basico (ver _accion_atacar).
 		var mv: float = esc.motion_value
 		Game.ganar_golpe(_reto(obj, pj_esc) * mv, pj_esc, esc)
-		var linea: String = "%s entra detrás con %s e inflige %s de daño%s" % [
-			esc.nombre, arma, _n(dmg), " 💥" if r.crit else ""]
+		var linea: String = "%s %s con %s e inflige %s de daño%s" % [
+			esc.nombre, verbo if verbo != "" else "entra detrás", arma, _n(dmg), " 💥" if r.crit else ""]
 		if r.crit:
 			var agi: float = minf(mv, Game.GAIN_AGILIDAD_CRIT_MV_MAX)
 			Game.ganar("agilidad", _reto(obj, pj_esc) * agi, Game.GAIN_AGILIDAD_CRITICO,
@@ -3700,6 +3709,7 @@ func _tras_accion_jugador_varios(objs: Array) -> void:
 		if o is Combatant and golpeados_en_la_accion.has(o):
 			_disparar_seguimientos(o)
 			break
+	habilidades.tiro.presa_tras_accion(_player, golpeados_en_la_accion.duplicate())   # (03/12) LA PRESA (Flecha clavadora)
 	_tras_habilidad = false   # (30/11) Doble entrada: es de esta accion
 	# (25/11) AL ACECHO (Paciencia de En guardia): se gasta con la accion que golpea.
 	if _player != null and not golpeados_en_la_accion.is_empty() and _player.has_status(StatusEffects.Id.AL_ACECHO):
@@ -4006,6 +4016,8 @@ func desplazado(c: Combatant, px: float, quien: Combatant = null) -> String:
 		return ""
 	if c.firme_cargando():   # (02/12) Firme en la carga (Tajo del verdugo): ni le mueven ni le cortan la carga
 		return ""
+	if c.plantado_por_muro() or c.carne_plantado():   # (03/12) al que no pueden mover, tampoco le retrasa el empujon
+		return ""
 	# IMPARABLE (el coloso): ni le mueven ni le cortan nada. Y se ve (01/10): se clava en el suelo (COLOSO_CLAVADO).
 	if c.imparable:
 		if tactico and absf(px) > 0.5:
@@ -4015,6 +4027,11 @@ func desplazado(c: Combatant, px: float, quien: Combatant = null) -> String:
 				efectos._fx_golpe(quien if quien != null else c, c, 0.0, false, false, Elementos.Elemento.NINGUNO,
 					CombatFX.Estilo.COLOSO_CLAVADO, 1.0, true)
 		return ""
+	if absf(px) > 0.5 and _enemies.has(c):
+		habilidades.tiro.garfios(c)   # (03/12) MOVERSE VA A DOLER (Virote de clavo); si cae, lo remata la accion
+		if not c.is_alive():
+			habilidades.tiro._dar_por_caido(c)
+			return ""
 	if absf(px) > 0.5:
 		c.frenar_carga()   # moverla tambien la retrasa: una carga menos
 	if absf(px) >= DESPLAZA_CORTA:
@@ -4366,5 +4383,5 @@ func roster_para_espejo() -> Dictionary:
 func setup_espejo(roster: Dictionary) -> void:
 	espejo.setup_espejo(roster)
 
-func turno_mio(idx: int, seq: int = 0, radio: float = 0.0, preps: Array = []) -> void:
-	espejo.turno_mio(idx, seq, radio, preps)
+func turno_mio(idx: int, seq: int = 0, radio: float = 0.0, preps: Array = [], margen: float = 0.0) -> void:
+	espejo.turno_mio(idx, seq, radio, preps, margen)

@@ -326,6 +326,11 @@ ASIGNACION = {
 }
 
 
+import glifos_tiro_pixel as GT  # noqa: E402  (03/12) los del arco y la ballesta, en su archivo
+GLIFOS += GT.GLIFOS
+ASIGNACION.update(GT.ASIGNACION)
+
+
 def nombres_del_catalogo() -> dict:
     """ID -> nombre, leidos de scripts/core/status_effects.gd."""
     import re
@@ -375,7 +380,7 @@ def destinos() -> dict:
 
 def claves_con_glifo() -> set:
     """Las claves de png que dibujan los glifos (para la comprobacion de iconos_estados_pixel)."""
-    return {k.lower() for k in ASIGNACION} | set(destinos().values())
+    return {k.lower() for k in ASIGNACION} | set(destinos().values()) | set(GT.CHIPS)
 
 
 def hornear_estados() -> str:
@@ -389,6 +394,8 @@ def hornear_estados() -> str:
         g, fam = ASIGNACION[k]
         pintar(_g(fn_de[g])(), fam).save(os.path.join(carpeta, clave + '.png'))
         hechos.add(clave)
+    for clave, (fn, fam) in GT.CHIPS.items():
+        pintar(_g(fn)(), fam).save(os.path.join(carpeta, clave + '.png'))
     print("glifos: %d iconos de estado en %s" % (len(hechos), carpeta))
     return carpeta
 

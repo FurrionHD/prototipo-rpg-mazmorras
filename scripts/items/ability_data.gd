@@ -460,6 +460,39 @@ func extras_de_estado(id_estado: int) -> Dictionary:
 				out["f_crit_flat"] = sed_critico
 			if sed_peor > 0.0:
 				out["sed_peor"] = sed_peor
+		# (03/12) EL ARCO Y LA BALLESTA (scripts/ui/combat_tiro.gd)
+		StatusEffects.Id.ENRAIZADO:
+			for k in ["clav_facil", "clav_tieso"]:
+				if float(get(k)) > 0.0:
+					out[k] = float(get(k))
+			if clav_tiron:
+				out["clav_tiron"] = true
+		StatusEffects.Id.PRESA:
+			out["presa_pct"] = presa_pct
+			if presa_barra > 0.0:
+				out["presa_barra"] = presa_barra
+			if presa_salta:
+				out["presa_salta"] = true
+		StatusEffects.Id.A_LA_VISTA:
+			out["vista_crit"] = vista_critico
+		StatusEffects.Id.SENALADO:
+			out["senal"] = senala
+		StatusEffects.Id.GARFIOS:
+			out["garfio"] = clav_garfio
+		StatusEffects.Id.DETONADOR:
+			out["deto_dano"] = deto_dano
+			out["deto_radio"] = deto_radio
+			out["deto_empuje"] = deto_empuje
+			if deto_coraza:
+				out["deto_coraza"] = true
+			if deto_cadena > 0.0:
+				out["deto_cadena"] = deto_cadena
+		StatusEffects.Id.PRESTEZA:
+			for k in ["nido_margen", "nido_pies", "nido_firme", "nido_tengo"]:
+				if float(get(k)) > 0.0:
+					out[k] = float(get(k))
+			if nido_raices:
+				out["nido_raices"] = true
 		StatusEffects.Id.BALUARTE:   # (01/12) el Muro de aliados (la maza)
 			for k in ["muro_castigo", "muro_ojo", "muro_capa", "muro_brecha"]:
 				if float(get(k)) > 0.0:
@@ -1217,6 +1250,124 @@ const SENTENCIA_UMBRAL := 0.30
 @export var miedo_al_matar: float = 0.0
 # SIEGA QUE SIGUE (Segar): + este % por cada enemigo de su huella que ya sangra, hasta POR_ENEMIGO_TOPE.
 @export var extra_por_sangrando: float = 0.0
+# ============================================================
+#  EL ARCO Y LA BALLESTA (03/12, cerrados con el jefe; memorias arboles-arco y arboles-ballesta). Lo que hacen va en
+#  scripts/ui/combat_tiro.gd (CombatTiro), menos lo que tiene que ir en el Combatant, en la pelea o en el mapa.
+# ============================================================
+# --- EL ARCO (su esencia: las FLECHAS CLAVADAS, la PRESA, la distancia y que no te toquen) ---
+# CUANTO MAS LEJOS, PEOR (Disparo cargado): mas daño cuanto mas lejos, hasta + esto al final de su alcance.
+@export var extra_lejos: float = 0.0
+# PULSO QUIETO (Disparo cargado): + este % si nadie te ha golpeado mientras cargabas (Combatant.carga_golpes).
+@export var carga_pulso: float = 0.0
+# DESDE LA SOMBRA (Disparo cargado): en Sigilo sale sin cargar (ArmasGrandes.sale_sin_cargar).
+@export var sigilo_sin_cargar: bool = false
+# CLAVADO A LA PARED (Disparo cargado): si su empujon lo estampa, Enraizado estos turnos (CombatHabilidades._estampar).
+@export var pared_enraiza: int = 0
+# TODOS LO VEN (Disparo cargado): mientras cargas, el primero de su linea queda Señalado: tus compañeros le hacen + este %.
+@export var senala: float = 0.0
+# NO SE PARA (Disparo cargado): si derriba al primero, la flecha sigue ENTERA hasta el siguiente de la linea, y asi mientras mate.
+@export var sigue_si_mata: bool = false
+# SIGUE LLOVIENDO / SUELO DE FLECHAS (Lluvia): donde cayo se queda una zona estos turnos tuyos: al enemigo que empieza su turno
+# dentro le cae otra flecha / los enemigos que andan desde dentro llegan la mitad de lejos (ZONA_FRENA).
+@export var lluvia_turnos: int = 0
+@export var zona_frena_turnos: int = 0
+const ZONA_FRENA := 0.5
+# OS VEN EL BULTO (Lluvia): los que toca quedan A la vista: tus compañeros, + esta probabilidad de critico contra ellos.
+@export var vista_critico: float = 0.0
+# LO QUE PEGAN LOS GOLPES DE MAS de golpes_si_uno (Todas para ti al 50 %, Los tres al mismo al 30 %).
+@export var golpes_si_uno_mult: float = 1.0
+# ERIZO (Lluvia): + este % por cada flecha que YA llevara clavada.
+@export var extra_por_clavada: float = 0.0
+# EL TOPE de bonus_tras_primero (Ensartados): 0 = sin tope.
+@export var bonus_tras_tope: float = 0.0
+# HUECO EN LA CORAZA (Disparo perforante): ignora este % de su defensa por flecha clavada (no las gasta).
+@export var pen_por_clavada: float = 0.0
+# ARRANCARLAS (Disparo perforante): le quita todas las flechas clavadas y, por cada una, este % de tu energia maxima (Vuelven al
+# carcaj, hasta ARRANCA_ENERGIA_TOPE entre todos) y/o + este % a este golpe (Arrancar de cuajo).
+@export var arranca_energia: float = 0.0
+const ARRANCA_ENERGIA_TOPE := 0.12
+@export var arranca_extra: float = 0.0
+# LA PRESA (Flecha clavadora): marca al que golpea (estado PRESA). Cuando un compañero lo golpea en su turno, le sueltas una flecha
+# a este % de tu basico (una por accion, hasta tantas flechas). BARRA: cada una le quita este % de barra. SALTA: si cae, la marca
+# pasa al mas cercano con las que quedaban.
+@export var presa_flechas: int = 0
+@export var presa_pct: float = 0.0
+@export var presa_barra: float = 0.0
+@export var presa_salta: bool = false
+# BLANCO FACIL (Flecha clavadora, dentro de su Enraizado): no esquiva tus flechas y + esta probabilidad de critico contra el.
+@export var clav_facil: float = 0.0
+# AL QUE NO SE MUEVE (Flecha clavadora): + este % al que ya estaba Enraizado o Lento.
+@export var extra_si_parado: float = 0.0
+# PATADA DE SALIDA (Salto atras): al saltar, empuja tantos px al enemigo que tengas pegado (a PEGADOS_RADIO).
+@export var patada: float = 0.0
+# AL QUE TE PERSIGUE (Salto atras): + este % al que tenias pegado antes de saltar.
+@export var extra_si_pegado: float = 0.0
+# TOMAR DISTANCIA (Salto atras): tu siguiente habilidad, hasta + este % segun lo lejos que quedes del enemigo mas cercano (entero a
+# HUIDA_LEJOS px).
+@export var extra_por_huida: float = 0.0
+const HUIDA_LEJOS := 160.0
+# DOS CUERDAS (Salto atras): sus flechas van a los DOS mas cercanos que te queden a tiro (si solo hay uno, las dos a el).
+@export var paso_dos: bool = false
+# --- LA BALLESTA (su esencia: el DETONADOR, PLANTADO y ABRIR LA CORAZA) ---
+# PLANTADO = no te has movido en tu turno (CombatTiro.fijar_quieto; con Un paso de margen, sin salir del circulo pequeño).
+# EL ULTIMO PAGA (Virote pesado): + este % al ultimo de los que atraviesa (si son dos o mas).
+@export var extra_ultimo: float = 0.0
+# PIE EN EL ESTRIBO (Virote pesado): cuesta este % menos de energia si no te has movido.
+@export var coste_quieto: float = 0.0
+# ABRIR LA CORAZA (Agujero para todos, Todos por el agujero): a cada uno que golpea, tantas cargas de Coraza abierta.
+@export var abre_coraza: int = 0
+# PLANTADO (Virote pesado): + este % si no te has movido. TODO PARA UNO: + este % si solo pilla a uno.
+@export var extra_si_quieto: float = 0.0
+@export var extra_si_uno: float = 0.0
+# POR EL MISMO AGUJERO (Virote pesado): + este % por carga de Coraza abierta que ya llevara, sin gastarlas. REVENTAR LA CORAZA
+# (Perno): igual, pero las gasta.
+@export var extra_por_coraza: float = 0.0
+@export var revienta_coraza: float = 0.0
+# EL DETONADOR (Virote de clavo): deja un virote que estalla con el siguiente golpe que reciba, de quien sea, o al acabarse: este %
+# de tu ataque a el y a los enemigos a 'radio' px, y empuja a todos los de ahi, compañeros tambien (a estos sin daño). CORAZA:
+# abre la coraza a los que pilla. CADENA: si derriba a alguien, ese tambien estalla con este % de la fuerza (una vez).
+@export var deto_dano: float = 0.0
+@export var deto_radio: float = 40.0
+@export var deto_empuje: float = 40.0
+@export var deto_coraza: bool = false
+@export var deto_cadena: float = 0.0
+# LO DEJA TIESO (Virote de clavo, dentro de su Enraizado): tus disparos le hacen + este %. DE UN TIRON: al acabarsele, recibe de
+# golpe el Sangrado que le quedaba. MOVERSE VA A DOLER (estado GARFIOS): mientras sangre, moverse le cuesta este % de tu ataque.
+@export var clav_tieso: float = 0.0
+@export var clav_tiron: bool = false
+const TIRON_SANGRA := 2   # y su Sangrado dura estos turnos mas (si no, se acababa antes que el Enraizado)
+@export var clav_garfio: float = 0.0
+# CONTRA EL QUE PREPARA (Perno): + este % a quien esta cargando un ataque o recitando.
+@export var extra_si_prepara: float = 0.0
+# BOLA DE BOLERA (Perno): si lo estampa contra otro, este % del golpe a los dos y al otro lo empuja BOLERA_EMPUJE px.
+@export var bola_bolera: float = 0.0
+const BOLERA_EMPUJE := 30.0
+# A BOCAJARRO (Perno): mas daño cuanto mas cerca, hasta + esto pegado a ti. CABEZA DE PLOMO: si no te has movido, tantas cargas de
+# Mareo. AFIANZAR: hasta tu turno, ni te empujan ni te retrasan.
+@export var extra_cerca: float = 0.0
+@export var mareo_quieto: int = 0
+@export var afianza: bool = false
+# DE CERCA, PEOR (Andanada): + este % a los de la mitad de cerca de su huella. SEGUNDA ANDANADA: si no te has movido, se repite con
+# este % del daño.
+@export var extra_mitad: float = 0.0
+@export var repite_quieto: float = 0.0
+# EL NIDO (Recarga rapida, dentro de su Presteza). MARGEN: el circulo pequeño en el que moverte no cuenta, en px. PIES: este %
+# menos de daño recibido plantado. RAICES: plantado, ni te empujan ni te retrasan. FIRME: + este % a tus disparos por turno seguido
+# plantado (hasta FIRME_TOPE turnos). TENGO: al primero que se te pegue, un virote a este % de tu basico y TENGO_EMPUJE px.
+@export var nido_margen: float = 0.0
+@export var nido_pies: float = 0.0
+@export var nido_raices: bool = false
+@export var nido_firme: float = 0.0
+const FIRME_TOPE := 3
+@export var nido_tengo: float = 0.0
+const TENGO_EMPUJE := 30.0
+# AL USARLA PLANTADO (Recarga rapida): APROVECHAR EL PARON, este % de tu energia maxima; NIDO PREPARADO, la Presteza tantos turnos mas.
+@export var energia_quieto: float = 0.0
+@export var nido_turnos: int = 0
+# TODOS A UNA (Recarga rapida): tu Presteza, estos turnos a los compañeros a ALIADOS_CERCA px. SACUDIRSE: te quita Lento y Enraizado.
+@export var presteza_aliados: int = 0
+const ALIADOS_CERCA := 80.0
+@export var quita_lentos: bool = false
 # POSTURA DE RODELA (30/11, su arbol). En la contra de la postura: ATURDE (prob) y DESEQUILIBRA (-% de barra). Al esquivar en
 # ella: BAILA (+% de tu barra) y SE APARTA (px del que te atacaba). LEE EL GOLPE: tras esquivar o parar, +% de critico tu
 # siguiente turno. BARATA: si nadie te ha tocado, al acabar te devuelve este % de su coste. LARGA: dura N acciones tuyas mas.
@@ -1698,6 +1849,14 @@ func coste(manos: int) -> float:
 	return coste_energia
 
 
+static func _turnos_txt(n: int) -> String:
+	return "%d turno%s" % [n, "" if n == 1 else "s"]
+
+
+static func _clavadas_max() -> int:
+	return int(StatusEffects.def(StatusEffects.Id.FLECHAS_CLAVADAS).get("max_stacks", 5))
+
+
 # Numero compacto: "1.4", "2", "0.75" (sin ceros de cola sobrantes).
 func _num(x: float) -> String:
 	var s: String = "%.2f" % x
@@ -1748,6 +1907,135 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 	if antes == null or not (campo in self) or get(campo) == antes.get(campo):
 		return ""
 	match campo:
+		# ---- (03/12) EL ARCO Y LA BALLESTA ----
+		"extra_lejos":
+			return ("Cuanto más lejos está, más daño: hasta un %s más al final de su alcance." % _pct_entero(extra_lejos)) if extra_lejos > 0.0 else ""
+		"carga_pulso":
+			return ("Si nadie te golpea mientras la preparas, inflige un %s más." % _pct_entero(carga_pulso)) if carga_pulso > 0.0 else ""
+		"sigilo_sin_cargar":
+			return "Con Sigilo, sale sin prepararse." if sigilo_sin_cargar else ""
+		"pared_enraiza":
+			return ("Si el empujón lo estampa contra algo, queda Enraizado %s." % _turnos_txt(pared_enraiza)) if pared_enraiza > 0 else ""
+		"senala":
+			return ("Mientras la preparas, el primero de su línea queda Señalado: tus compañeros le hacen un %s más de daño." % _pct_entero(senala)) if senala > 0.0 else ""
+		"sigue_si_mata":
+			return "Si derriba al primero, sigue con toda su fuerza hasta el siguiente de la línea." if sigue_si_mata else ""
+		"lluvia_turnos":
+			return ("Donde cae sigue lloviendo %s tuyos: a cada enemigo que empieza su turno dentro le cae otra flecha." % _turnos_txt(lluvia_turnos)) if lluvia_turnos > 0 else ""
+		"zona_frena_turnos":
+			return ("El suelo queda lleno de flechas %s tuyos: los enemigos que empiezan a andar dentro llegan un %s menos lejos." % [_turnos_txt(zona_frena_turnos), _pct_entero(1.0 - ZONA_FRENA)]) if zona_frena_turnos > 0 else ""
+		"vista_critico":
+			return ("Los que golpea quedan A la vista %s: tus compañeros tienen %d puntos más de probabilidad de crítico contra ellos." % [_turnos_txt(int(StatusEffects.def(StatusEffects.Id.A_LA_VISTA).get("turns", 2))), roundi(vista_critico * 100.0)]) if vista_critico > 0.0 else ""
+		"golpes_si_uno_mult":
+			return ""   # (lo dice la de golpes_si_uno)
+		"extra_por_clavada":
+			return ("Inflige un %s más por cada flecha que ya tuviera clavada (hasta %d flechas)." % [_pct_entero(extra_por_clavada), _clavadas_max()]) if extra_por_clavada > 0.0 else ""
+		"bonus_tras_tope":
+			return ""   # (lo dice la de bonus_tras_primero)
+		"pen_por_clavada":
+			return ("Ignora un %s más de su Defensa por cada flecha que tenga clavada (hasta %d flechas). No se las quita." % [_pct_entero(pen_por_clavada), _clavadas_max()]) if pen_por_clavada > 0.0 else ""
+		"arranca_energia":
+			return ("Le arranca todas las flechas clavadas: cada una te devuelve un %s de tu energía máxima (hasta un %s)." % [_pct_entero(arranca_energia), _pct_entero(ARRANCA_ENERGIA_TOPE)]) if arranca_energia > 0.0 else ""
+		"arranca_extra":
+			return ("Le arranca todas las flechas clavadas: inflige un %s más por cada una." % _pct_entero(arranca_extra)) if arranca_extra > 0.0 else ""
+		"presa_flechas", "presa_pct":
+			if presa_flechas <= 0:
+				return ""
+			if antes.presa_flechas > 0 and campo == "presa_flechas":
+				return "Flechas que le sueltas a tu Presa: %d → %d." % [antes.presa_flechas, presa_flechas]
+			if antes.presa_flechas > 0:
+				return "Daño de cada flecha a tu Presa, frente al de tu ataque básico: %s → %s." % [_pct_entero(antes.presa_pct), _pct_entero(presa_pct)]
+			return "El que golpea queda marcado como tu Presa %s: cuando un compañero le golpea en su turno, si lo tienes a tiro le sueltas una flecha de un %s de tu ataque básico (una por acción, hasta %d)." % [
+				_turnos_txt(int(StatusEffects.def(StatusEffects.Id.PRESA).get("turns", 3))), _pct_entero(presa_pct), presa_flechas]
+		"presa_barra":
+			return ("Cada flecha que le sueltas a tu Presa le quita un %s de su barra de turno." % _pct_entero(presa_barra)) if presa_barra > 0.0 else ""
+		"presa_salta":
+			return "Si tu Presa cae, la marca pasa al enemigo más cercano con las flechas que quedaban." if presa_salta else ""
+		"clav_facil":
+			return ("Mientras siga Enraizado, no puede esquivar tus flechas, que tienen %d puntos más de probabilidad de crítico contra él." % roundi(clav_facil * 100.0)) if clav_facil > 0.0 else ""
+		"extra_si_parado":
+			return ("A los que ya estaban Enraizados o Lentos les inflige un %s más." % _pct_entero(extra_si_parado)) if extra_si_parado > 0.0 else ""
+		"patada":
+			return ("Al saltar, empuja %s al enemigo que tengas pegado." % casillas_txt(patada)) if patada > 0.0 else ""
+		"extra_si_pegado":
+			return ("Si disparas al que tenías pegado antes de saltar, le infliges un %s más." % _pct_entero(extra_si_pegado)) if extra_si_pegado > 0.0 else ""
+		"extra_por_huida":
+			return ("Tu siguiente habilidad inflige hasta un %s más, según lo lejos que quedes del enemigo más cercano (todo a %s)." % [_pct_entero(extra_por_huida), casillas_txt(HUIDA_LEJOS)]) if extra_por_huida > 0.0 else ""
+		"paso_dos":
+			return "Dispara dos flechas: una a cada uno de los dos enemigos más cercanos que te queden a tiro, o las dos al mismo si solo hay uno." if paso_dos else ""
+		"extra_ultimo":
+			return ("Si atraviesa a dos o más, al último le inflige un %s más." % _pct_entero(extra_ultimo)) if extra_ultimo > 0.0 else ""
+		"coste_quieto":
+			return ("Si no te has movido en tu turno, cuesta un %s menos de energía." % _pct_entero(coste_quieto)) if coste_quieto > 0.0 else ""
+		"abre_coraza":
+			if abre_coraza <= 0:
+				return ""
+			var d_c: Dictionary = StatusEffects.def(StatusEffects.Id.CORAZA_ABIERTA)
+			return "A cada enemigo que golpea le abre la coraza: un %s menos de Defensa %s (hasta %d veces), para todo el grupo." % [
+				_pct_entero(1.0 - float(d_c.get("def_mult", 0.9))), _turnos_txt(int(d_c.get("turns", 3))), int(d_c.get("max_stacks", 3))]
+		"extra_si_quieto":
+			return ("Si no te has movido en tu turno, inflige un %s más." % _pct_entero(extra_si_quieto)) if extra_si_quieto > 0.0 else ""
+		"extra_si_uno":
+			return ("Si solo pilla a un enemigo, le inflige un %s más." % _pct_entero(extra_si_uno)) if extra_si_uno > 0.0 else ""
+		"extra_por_coraza":
+			return ("Inflige un %s más por cada Coraza abierta que ya tuviera (hasta un %s). No se las quita." % [_pct_entero(extra_por_coraza), _pct_entero(extra_por_coraza * 3.0)]) if extra_por_coraza > 0.0 else ""
+		"revienta_coraza":
+			return ("Le gasta todas las Corazas abiertas e inflige un %s más por cada una (hasta un %s)." % [_pct_entero(revienta_coraza), _pct_entero(revienta_coraza * 3.0)]) if revienta_coraza > 0.0 else ""
+		"deto_dano", "deto_radio", "deto_empuje":
+			if deto_dano <= 0.0:
+				return ""
+			if antes.deto_dano <= 0.0:
+				return "Le deja clavado un detonador: estalla con el siguiente golpe que reciba, de quien sea, o a los %s. Hace un %s de tu Ataque a él y a los enemigos a %s, y empuja %s a todos los que tenga alrededor, también a tus compañeros (a ellos sin daño)." % [
+					_turnos_txt(int(StatusEffects.def(StatusEffects.Id.DETONADOR).get("turns", 3))), _pct_entero(deto_dano), casillas_txt(deto_radio), casillas_txt(deto_empuje)]
+			if campo == "deto_dano":
+				return "Daño del detonador: %s → %s de tu Ataque." % [_pct_entero(antes.deto_dano), _pct_entero(deto_dano)]
+			if campo == "deto_radio":
+				return "Alcance de la explosión del detonador: %s → %s." % [casillas_txt(antes.deto_radio), casillas_txt(deto_radio)]
+			return "Lo que empuja el detonador: %s → %s." % [casillas_txt(antes.deto_empuje), casillas_txt(deto_empuje)]
+		"deto_coraza":
+			return "El detonador abre la coraza a todos los enemigos que alcanza." if deto_coraza else ""
+		"deto_cadena":
+			return ("Si el detonador derriba a alguien, ese también estalla, con un %s de su fuerza (una vez)." % _pct_entero(deto_cadena)) if deto_cadena > 0.0 else ""
+		"clav_tieso":
+			return ("Mientras siga Enraizado, tus disparos le hacen un %s más de daño." % _pct_entero(clav_tieso)) if clav_tieso > 0.0 else ""
+		"clav_tiron":
+			return ("Su Sangrado dura %d turnos más y, cuando se le acaba el Enraizado, recibe de golpe todo el que le quedaba." % TIRON_SANGRA) if clav_tiron else ""
+		"clav_garfio":
+			return ("Mientras sangre, si se mueve o lo mueven recibe un %s de tu Ataque (una vez por turno)." % _pct_entero(clav_garfio)) if clav_garfio > 0.0 else ""
+		"extra_si_prepara":
+			return ("A los que están preparando un ataque o recitando les inflige un %s más." % _pct_entero(extra_si_prepara)) if extra_si_prepara > 0.0 else ""
+		"bola_bolera":
+			return ("Si lo estampa contra otro enemigo, los dos reciben un %s más del golpe, y al otro lo empuja %s." % [_pct_entero(bola_bolera), casillas_txt(BOLERA_EMPUJE)]) if bola_bolera > 0.0 else ""
+		"extra_cerca":
+			return ("Cuanto más cerca está, más daño: hasta un %s más si lo tienes pegado." % _pct_entero(extra_cerca)) if extra_cerca > 0.0 else ""
+		"mareo_quieto":
+			return ("Si no te has movido en tu turno, le mete %d carga%s de Mareo." % [mareo_quieto, "" if mareo_quieto == 1 else "s"]) if mareo_quieto > 0 else ""
+		"afianza":
+			return "Hasta tu siguiente turno, no te pueden empujar ni retrasar en la barra." if afianza else ""
+		"extra_mitad":
+			return ("A los que están en la mitad más cercana les inflige un %s más." % _pct_entero(extra_mitad)) if extra_mitad > 0.0 else ""
+		"repite_quieto":
+			return ("Si no te has movido en tu turno, se repite entera con un %s de su daño." % _pct_entero(repite_quieto)) if repite_quieto > 0.0 else ""
+		"nido_margen":
+			return ("Mientras dure su Presteza, si acabas tu turno a menos de %s de donde empezó, cuenta como no haberte movido, aunque hayas ido y vuelto. Lo ves como un círculo pequeño dentro de tu zona de movimiento." % casillas_txt(nido_margen)) if nido_margen > 0.0 else ""
+		"nido_pies":
+			return ("Mientras dure su Presteza, si no te has movido en tu turno recibes un %s menos de daño." % _pct_entero(nido_pies)) if nido_pies > 0.0 else ""
+		"nido_raices":
+			return "Mientras dure su Presteza, si no te has movido en tu turno no te pueden empujar ni retrasar en la barra." if nido_raices else ""
+		"nido_firme":
+			return ("Mientras dure su Presteza, cada turno seguido sin moverte tus disparos hacen un %s más de daño (hasta un %s). Si te mueves, vuelve a cero." % [_pct_entero(nido_firme), _pct_entero(nido_firme * FIRME_TOPE)]) if nido_firme > 0.0 else ""
+		"nido_tengo":
+			return ("Mientras dure su Presteza, al primer enemigo que se te pegue le sueltas un virote de un %s de tu ataque básico y lo empujas %s (una vez por uso)." % [_pct_entero(nido_tengo), casillas_txt(TENGO_EMPUJE)]) if nido_tengo > 0.0 else ""
+		"energia_quieto":
+			return ("Si no te has movido en tu turno, recuperas un %s de tu energía máxima." % _pct_entero(energia_quieto)) if energia_quieto > 0.0 else ""
+		"nido_turnos":
+			return ("Si no te has movido en tu turno, su Presteza dura %d turno%s más." % [nido_turnos, "" if nido_turnos == 1 else "s"]) if nido_turnos > 0 else ""
+		"presteza_aliados":
+			return ("Los compañeros que tengas a %s también ganan Presteza, %s." % [casillas_txt(ALIADOS_CERCA), _turnos_txt(presteza_aliados)]) if presteza_aliados > 0 else ""
+		"quita_lentos":
+			return "Te quita Lento y Enraizado." if quita_lentos else ""
+		"municion_por_uso":
+			return "Munición cargada que gasta: %d → %d." % [antes.municion_por_uso, municion_por_uso]
 		# ---- (02/12) LAS TRES ARMAS GRANDES ----
 		"forma_nucleo":
 			return "Centro del golpe, el que se lleva el daño entero: %d → %d de radio." % [roundi(antes.forma_nucleo), roundi(forma_nucleo)]
@@ -1755,6 +2043,9 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			return "Daño a los de alrededor del centro, frente al del centro: %s → %s." % [_pct_entero(antes.area_secundario),
 				_pct_entero(area_secundario)]
 		"forma_tramo_baja":
+			if forma_tramo_baja < 0.0:   # (03/12) COGE FUERZA (Disparo perforante): al reves, sube
+				return "En cada tramo más lejos el daño sube un %s (antes, bajaba un %s)." % [_pct_entero(-forma_tramo_baja),
+					_pct_entero(antes.forma_tramo_baja)]
 			return "Lo que baja el daño en cada tramo más lejos: %s → %s del daño." % [_pct_entero(antes.forma_tramo_baja),
 				_pct_entero(forma_tramo_baja)]
 		"area_falloff":
@@ -1970,6 +2261,9 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			return ("El último golpe hace x%s." % str(snappedf(ultimo_golpe_mult, 0.01)).replace(".", ",")) \
 				if not is_equal_approx(ultimo_golpe_mult, 1.0) else ""
 		"golpes_si_uno":
+			if golpes_si_uno > 0 and golpes_si_uno_mult < 1.0:   # (03/12) Todas para ti, Los tres al mismo
+				return "Si solo pilla a un enemigo, le llegan %d disparos más, cada uno con un %s del daño." % [golpes_si_uno,
+					_pct_entero(golpes_si_uno_mult)]
 			return ("Si solo pilla a un enemigo, %d golpe%s más." % [golpes_si_uno, "" if golpes_si_uno == 1 else "s"]) \
 				if golpes_si_uno > 0 else ""
 		"golpe_a_cada_uno":
@@ -2041,8 +2335,9 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 						_pct_entero(antes.prob_de_efecto(a)), _pct_entero(prob_de_efecto(a))])
 			return "\n".join(PackedStringArray(probs))
 		"bonus_tras_primero":
-			return ("En su línea, cada enemigo detrás del primero recibe un %s más de daño que el anterior." \
-				% _pct_entero(bonus_tras_primero)) if bonus_tras_primero > 0.0 else ""
+			return ("En su línea, cada enemigo detrás del primero recibe un %s más de daño que el anterior%s." \
+				% [_pct_entero(bonus_tras_primero), (" (hasta un %s)" % _pct_entero(bonus_tras_tope)) if bonus_tras_tope > 0.0 else ""]) \
+				if bonus_tras_primero > 0.0 else ""
 		"efectos_turnos_enemigo":
 			return ("Los estados que causa duran %d turno%s más." % [efectos_turnos_enemigo,
 				"" if efectos_turnos_enemigo == 1 else "s"]) if efectos_turnos_enemigo > 0 else ""
@@ -2309,7 +2604,7 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 		"extra_si_control":
 			return ("Contra enemigos Aturdidos o Lentos, inflige un %s más de daño." % _pct_entero(extra_si_control)) if extra_si_control > 0.0 else ""
 		"rompe_def":
-			return ("Al del centro le quita un %s de su defensa durante %d turnos." % [_pct_entero(rompe_def), ROMPE_DEF_TURNOS]) if rompe_def > 0.0 else ""
+			return (("Al que golpea" if forma_solo_primero else "Al del centro") + " le quita un %s de su defensa durante %d turnos." % [_pct_entero(rompe_def), ROMPE_DEF_TURNOS]) if rompe_def > 0.0 else ""
 		"gracia":
 			return ("Al que deja Aturdido con un golpe le inflige además un %s del daño de ese golpe." % _pct_entero(gracia)) if gracia > 0.0 else ""
 		"enraiza_si_ya_lento":

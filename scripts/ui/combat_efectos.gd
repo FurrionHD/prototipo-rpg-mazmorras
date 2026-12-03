@@ -823,6 +823,22 @@ Cada habilidad del mandoble suma. Al llegar a %d, gana una acción extra y vuelv
 Se pierde si en un turno suyo no usa ninguna." % [
 				c.impulso, AbilityData.IMPULSO_LLENO, AbilityData.IMPULSO_LLENO],
 			"", Color(1.0, 0.6, 0.2)])
+	# (03/12) EL ARCO Y LA BALLESTA: Cada vez mas firme, Afianzar y Tomar distancia.
+	if c.firme_turnos > 0 and float(c.nido("nido_firme")) > 0.0:
+		out.append(["⚓%d/%d" % [c.firme_turnos, AbilityData.FIRME_TOPE],
+			"Cada vez más firme: %d de %d
+Por cada turno seguido sin moverse, sus disparos hacen un %d %% más de daño.
+Si se mueve, vuelve a 0." % [
+				c.firme_turnos, AbilityData.FIRME_TOPE, roundi(float(c.nido("nido_firme")) * 100.0)],
+			"⚓", Color(0.75, 0.85, 1.0)])
+	if c.afianzado:
+		out.append(["⛰", "Afianzado
+Hasta su siguiente turno no le pueden empujar ni retrasar en la barra.", "⛰", Color(0.8, 0.75, 0.6)])
+	if c.extra_huida >= 0.005:
+		out.append(["📏+%d%%" % roundi(c.extra_huida * 100.0),
+			"Tomar distancia
+Su siguiente habilidad hace un %d %% más de daño." % roundi(c.extra_huida * 100.0),
+			"📏", Color(0.7, 0.95, 0.7)])
 	if c.foco_cargas > 0:
 		out.append(["🔮×%d" % c.foco_cargas,
 			"Foco arcano: %d carga%s\nCada hechizo de ataque gasta una y su daño aumenta un %d %%.\nNo caduca con los turnos." % [

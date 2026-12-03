@@ -43,6 +43,8 @@ static func llenaria_racha(p: Combatant, ab: AbilityData) -> bool:
 
 # SIN ESPERAR (Tajo del verdugo): si esta es la que llena la racha, sale sin cargar.
 static func sale_sin_cargar(p: Combatant, ab: AbilityData) -> bool:
+	if ab != null and p != null and ab.sigilo_sin_cargar and p.en_sigilo():   # (03/12) DESDE LA SOMBRA (Disparo cargado)
+		return true
 	return ab != null and ab.racha_sin_cargar and llenaria_racha(p, ab)
 
 

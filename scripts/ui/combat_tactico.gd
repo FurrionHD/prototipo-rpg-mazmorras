@@ -883,6 +883,13 @@ func radio_de(c: Combatant) -> float:
 	# CONGELADO (07/10, el slime de escarcha): la mitad del camino.
 	if c.congelado():
 		r *= StatusEffects.CONGELACION_MOV
+	# (03/12) SUELO DE FLECHAS (Lluvia de flechas): el enemigo que echa a andar desde dentro llega la mitad de lejos.
+	if _pantalla._enemies.has(c):
+		for clave in _charcos:
+			var ch: Dictionary = _charcos[clave]
+			if String(ch.get("grande", "")) == "lluvia" and (ch["ab"] as AbilityData).zona_frena_turnos > 0 and (ch["f"]).toca(bulto_de(c)):
+				r *= AbilityData.ZONA_FRENA
+				break
 	# (31/10) la rata acorazada del Rey del desguace va cargada de chatarra.
 	return r * c.mov_mult
 
@@ -1389,8 +1396,33 @@ func _tras_camara(e: Combatant, cuerpo: Node2D, f: Callable) -> void:
 	_pantalla._pause_left = INF
 
 
+# (03/12) ESPERA A QUE SE VEA lo que ya esta en la cola (el virote de Ya te tengo y su empujon) y sigue con 'f'.
+var _ver_hasta: float = 0.0
+
+func _tras_verlo(e: Combatant, f: Callable) -> void:
+	var dur: float = _pantalla._fx.arrancar_cola() if _pantalla._fx != null else 0.0
+	_pantalla.espejo._soltar_impactos_red()
+	_quien = e
+	_cuerpo = cuerpo_de(e)
+	_foco = _cuerpo
+	_inicio = pos_de(e)
+	_radio = 0.0
+	_fase = Fase.ENFOCANDO
+	_tras_cam = f
+	_t_cam = 0.0
+	_ver_hasta = dur + T_TIRON_VISTO
+	_pantalla._state = _pantalla.State.PAUSED
+	_pantalla._pause_left = INF
+
+
+const T_TIRON_VISTO := 0.35   # lo que se le deja al empujon para llegar
+
 func _tick_enfocando(delta: float) -> void:
 	_t_cam += delta
+	if _ver_hasta > 0.0:
+		if _t_cam < _ver_hasta:
+			return
+		_ver_hasta = 0.0
 	if is_instance_valid(_foco) and not Game.camara_tactica_cerca(_foco.global_position)			 and _t_cam < ESPERA_CAMARA_MAX:
 		return
 	var f: Callable = _tras_cam
@@ -1454,9 +1486,13 @@ func empezar_turno(c: Combatant, radio: float = -1.0, seguir: bool = false) -> v
 		_animar(cuerpo, _mirada_de(cuerpo), false)
 		if not mismo:
 			apuntar_al_mas_cercano(c)
+	# (03/12) en el espejo, donde empieza tu turno (quien lleva la pelea lo marca en _begin_player_turn)
+	if _pantalla._espejo and not mismo:
+		marcar_inicio_turno(c)
+	c.quieto_ahora = quieto(c)
 	var arena: ArenaCombate = _arena()
 	if arena != null and _radio > 0.0:
-		arena.poner_circulo(_inicio, _radio)
+		arena.poner_circulo(_inicio, _radio, false, margen_de(c))
 
 
 # AL EMPEZAR TU TURNO SE APUNTA AL MAS CERCANO (03/11, lo pidio el jefe): Atacar mira al objetivo elegido, asi que con
@@ -1700,6 +1736,12 @@ func reparto_habilidad(ab: AbilityData, c: Combatant) -> Array:
 		var plan: Dictionary = plan_paso(ab, c)
 		if plan["v"] != null:
 			out.append({"c": plan["v"], "escala": 1.0})
+			# (03/12) DOS CUERDAS (Salto atras): y al segundo mas cercano que tenga a tiro desde el mismo sitio.
+			if ab.paso_dos:
+				var dos: Combatant = _mas_cercano_al_alcance(c, pies_de(c) if int(plan["modo"]) == Desliz.TRAS \
+					else Vector2(plan["hasta"]) + Vector2(0.0, PoseJugador.PIES_BAJO_NODO), plan["v"])
+				if dos != null:
+					out.append({"c": dos, "escala": 1.0})
 		# (25/11) PASAR CORTANDO: los que cruzas, un corte (su escala).
 		if ab.corte_al_pasar > 0.0:
 			for e in cruzados_paso(c, Vector2(plan["hasta"]) + _bajo_de(c), plan["v"]):
@@ -2238,7 +2280,8 @@ func _reparto_en(ab: AbilityData, c: Combatant, f, todos: bool = false) -> Array
 		por_cerca.sort_custom(func(x, y): return pies_de(x["c"]).distance_squared_to(desde_pies) \
 			< pies_de(y["c"]).distance_squared_to(desde_pies))
 		for k in range(1, por_cerca.size()):
-			por_cerca[k]["escala"] = float(por_cerca[k]["escala"]) * (1.0 + ab.bonus_tras_primero * float(k))
+			por_cerca[k]["escala"] = float(por_cerca[k]["escala"]) * (1.0 + (ab.bonus_tras_primero * float(k) \
+				if ab.bonus_tras_tope <= 0.0 else minf(ab.bonus_tras_tope, ab.bonus_tras_primero * float(k))))   # (03/12) con tope: Ensartados
 	# LA QUE ATRAVIESA (la Embestida rodante): el primero que se cruza, entero; los de detras, area_secundario,
 	# hasta area_max.
 	if ab.atraviesa:
@@ -2527,6 +2570,11 @@ func _confirmar_apunte() -> void:
 		confirmar_sitio(_raton_en_mundo())
 		return
 	var ab: AbilityData = _apuntando
+	# (03/12) PIE EN EL ESTRIBO (Virote pesado): al moverte cuesta mas; si ya no te llega, no sale.
+	if ab.coste_quieto > 0.0 and _hechizo_apuntado.is_empty() and not _al_elegir_sitio.is_valid() \
+			and not _quien.has_energy(_quien.coste_hab(ab, 1)):
+		_pantalla._set_log("%s se ha movido y ya no le llega la energía para %s." % [_quien.nombre, ab.nombre], "a")
+		return
 	# LAS DE UNO DE LOS TUYOS (Escolta, Muro) no se lanzan al aire: sin nadie debajo, el clic no hace nada.
 	if ab.forma_a_aliados and ab.objetivo_aliado == AbilityData.Objetivo.ALIADO \
 			and aliados_de_huella(ab, _quien).is_empty():
@@ -4418,6 +4466,15 @@ func charcos_turno_enemigo(e: Combatant) -> void:
 				e.apply_status(StatusEffects.Id.LENTO)
 			if dicho != "":
 				_pantalla._set_log(dicho + " y le pesan las piernas.")
+		# (03/12) SIGUE LLOVIENDO (Lluvia de flechas): al que empieza su turno dentro le cae otra flecha.
+		if String(ch.get("grande", "")) == "lluvia" and (ch["ab"] as AbilityData).lluvia_turnos > 0 and e.is_alive() \
+				and dueno.is_alive() and (ch["f"]).toca(bulto_de(e)):
+			var ab_ll: AbilityData = ch["ab"]
+			var cae: String = _pantalla.habilidades.grandes.golpe_de_zona(dueno, ab_ll, e,
+				1.0 / float(maxi(1, ab_ll.num_golpes(1, 1))), "le cae otra flecha")
+			_pantalla.habilidades.tiro.clavar(dueno, e)
+			if cae != "":
+				_pantalla._set_log(cae + ".")
 		if ch.get("jugador", false):
 			var ab_n: AbilityData = ch["ab"]
 			if e.is_alive() and pies_de(e).distance_to(ch["f"].centro) <= float(ch["f"].radio) + radio_pisa(e) * 0.5 \
@@ -4952,8 +5009,9 @@ func _tick_moviendo(delta: float) -> void:
 var _alcance_visto: Array = []
 
 func _vigilar_alcance() -> void:
+	_quien.quieto_ahora = quieto(_quien)   # (03/12) PLANTADO mientras andas: Pie en el estribo (Virote pesado) cambia de precio
 	var ahora: Array = [_pantalla._target_idx, llega(_quien, _pantalla._objetivo()), llega_a_alguno(_quien),
-		en_el_borde()]
+		en_el_borde(), _quien.quieto_ahora]
 	if ahora != _alcance_visto:
 		_alcance_visto = ahora
 		if _pantalla._actions_box != null and _pantalla._actions_box.visible:
@@ -5454,6 +5512,7 @@ func _cabe_girado(p: Vector2, cuerpo: Node2D) -> bool:
 
 func _actuar() -> void:
 	var e: Combatant = _quien
+	var andado: bool = e != null and is_instance_valid(_cuerpo) and _cuerpo.global_position.distance_to(_inicio) > POSADA_HOLGURA
 	# DEJA UNA ESTRELLA donde estaba (06/10, el cielo nocturno y el de mil ojos), si de verdad se ha movido.
 	if e != null and e.deja_estrellas and is_instance_valid(_cuerpo) \
 			and _cuerpo.global_position.distance_to(_inicio) > ESTRELLA_PASO_MIN:
@@ -5466,6 +5525,22 @@ func _actuar() -> void:
 	# La cuenta a cero: si su turno no la vuelve a poner (casi todos acaban en _pausa_lectura, que
 	# si), el siguiente fotograma la pelea sigue sola en vez de quedarse en pausa para siempre.
 	_pantalla._pause_left = 0.0
+	# (03/12, ballesta) SE HA MOVIDO: los garfios del Virote de clavo y Ya te tengo (Recarga rapida). Si cae, su turno se acaba aqui; si
+	# le han disparado, se ve antes de que haga lo suyo.
+	if andado and e.is_alive() and _pantalla._state != _pantalla.State.FINISHED:
+		var algo: bool = _pantalla.habilidades.tiro.garfios(e)
+		if not algo:
+			algo = _pantalla.habilidades.tiro.ya_te_tengo(e)
+		if not e.is_alive():
+			_pantalla._morir_enemigo(e)
+			if _pantalla._vivos().is_empty():
+				_pantalla._end(true)
+			else:
+				_pantalla._pausa_lectura()
+			return
+		if algo:
+			_tras_verlo(e, _turno_enemigo_de_siempre.bind(e))
+			return
 	if e != null and e.is_alive() and _pantalla._state != _pantalla.State.FINISHED:
 		_tras_camara(e, cuerpo_de(e), _turno_enemigo_de_siempre.bind(e))
 
@@ -6974,6 +7049,22 @@ func marcar_inicio_turno(c: Combatant) -> void:
 		_inicio_turno[c] = pies_de(c)
 
 
+# (03/12) PLANTADO: ¿sigue donde empezo su turno? (con la holgura de la gargola) o, con UN PASO DE MARGEN en su Presteza, dentro del
+# circulo pequeño. En el espejo el margen llega con la peticion (su maniqui no lleva los nodos).
+var _margen_red: float = -1.0
+
+func margen_de(c: Combatant) -> float:
+	if _pantalla._espejo:
+		return maxf(0.0, _margen_red)
+	return float(c.nido("nido_margen")) if c != null else 0.0
+
+
+func quieto(c: Combatant) -> bool:
+	if not _inicio_turno.has(c):
+		return true
+	return pies_de(c).distance_to(_inicio_turno[c]) <= maxf(POSADA_HOLGURA, margen_de(c))
+
+
 func _tick_posadas() -> void:
 	var dt: float = delta_posadas()
 	_t_posadas = Time.get_ticks_msec()
@@ -8224,6 +8315,8 @@ var _deslices: Array = []   # {c, hasta (el nodo), modo, golpes, espera, tope, a
 func plan_paso(ab: AbilityData, c: Combatant) -> Dictionary:
 	var f = forma_de(ab, c, apunte)
 	var hasta: Vector2 = Vector2(f.centro) - Vector2(0.0, PoseJugador.PIES_BAJO_NODO)
+	if ab.dano_mult <= 0.0:   # (03/12) RECARGAR CORRIENDO: solo te mueves, no hay a quien pegar
+		return {"v": null, "hasta": hasta, "modo": Desliz.YA}
 	var v: Combatant = _mas_cercano_al_alcance(c, pies_de(c))
 	if v != null:
 		return {"v": v, "hasta": hasta, "modo": Desliz.TRAS}
@@ -8267,11 +8360,11 @@ func golpe_de_costado(c: Combatant, obj: Combatant) -> bool:
 
 
 # El enemigo vivo mas cercano al que 'c' llegaria con su arma estando con los pies en 'pies'.
-func _mas_cercano_al_alcance(c: Combatant, pies: Vector2) -> Combatant:
+func _mas_cercano_al_alcance(c: Combatant, pies: Vector2, menos: Combatant = null) -> Combatant:
 	var mejor: Combatant = null
 	var d_mejor: float = INF
 	for e in _pantalla._vivos():
-		if e.no_elegible():
+		if e.no_elegible() or e == menos:
 			continue   # (30/10) en las sombras no se le apunta
 		var r: Rect2 = bulto_de(e)
 		var cerca := Vector2(clampf(pies.x, r.position.x, r.end.x), clampf(pies.y, r.position.y, r.end.y))

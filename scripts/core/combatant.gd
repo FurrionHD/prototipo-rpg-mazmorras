@@ -210,9 +210,43 @@ var prov_castigados: Dictionary = {}
 func plantado_por_muro() -> bool:
 	if muro_inamovible and proteger_turnos > 0:
 		return true
+	# (03/12) AFIANZAR (Perno de impacto) y ECHAR RAICES (Recarga rapida): la ballesta plantada.
+	if afianzado or (quieto_turno == 1 and bool(nido("nido_raices", false))):
+		return true
 	# (01/12) EL MURO NO CEDE (Muro de aliados, la maza): los protegidos tampoco se mueven ni se retrasan.
 	var bal = get_status(StatusEffects.Id.BALUARTE)
 	return bal != null and bool(bal.extra("muro_no_cede", false))
+
+
+# ============================================================
+#  EL ARCO Y LA BALLESTA (03/12; las reglas, en scripts/ui/combat_tiro.gd)
+# ============================================================
+# ¿HA ESTADO QUIETO en su turno? -1 = aun no ha elegido accion; 1 = quieto; 0 = se ha movido. Lo fija CombatTiro.fijar_quieto al
+# elegir la accion y vale hasta que empiece su siguiente turno (tambien para la habilidad que sale con retraso).
+var quieto_turno: int = -1
+# Como va AHORA, mientras anda (para el precio y los botones). En la pelea de fila nadie se mueve: siempre quieto.
+var quieto_ahora: bool = true
+# CADA VEZ MAS FIRME (Recarga rapida): turnos seguidos plantado con su Presteza.
+var firme_turnos: int = 0
+# AFIANZAR (Perno de impacto): hasta su siguiente turno.
+var afianzado: bool = false
+# TOMAR DISTANCIA (Salto atras): lo que pega de mas su siguiente habilidad.
+var extra_huida: float = 0.0
+# Lo que espera a que acabe el tick de sus estados (CombatTiro.tras_tick): el detonador que se le ha acabado encima y el Sangrado
+# que le arranca DE UN TIRON (Virote de clavo) el Enraizado que se le ha ido.
+var detonador_acabado = null
+var tiron_sangrado: bool = false
+
+# Lo que lleva de la Recarga rapida en su Presteza.
+func nido(clave: String, defecto = 0.0):
+	var pr = get_status(StatusEffects.Id.PRESTEZA)
+	return pr.extra(clave, defecto) if pr != null else defecto
+
+# Lo que pegan de mas sus disparos por CADA VEZ MAS FIRME.
+func mult_firme() -> float:
+	if not a_distancia or firme_turnos <= 0 or quieto_turno != 1:
+		return 1.0
+	return 1.0 + float(nido("nido_firme")) * float(mini(firme_turnos, AbilityData.FIRME_TOPE))
 
 
 # (01/12) GRITO DE GUERRA (Grito de aliento): con su Fortaleza, sus golpes aturden este tanto mas (probabilidad base).
@@ -1671,8 +1705,11 @@ func take_damage(amount: float, es_dot: bool = false) -> void:
 	if not es_dot and amount > 0.0 and charging != null:
 		if charging.carga_aguante > 0.0:
 			amount *= 1.0 - charging.carga_aguante
-		if charging.carga_rabia > 0.0:
+		if charging.carga_rabia > 0.0 or charging.carga_pulso > 0.0:   # (03/12) o Pulso quieto (Disparo cargado)
 			carga_golpes = mini(carga_golpes + 1, AbilityData.CARGA_RABIA_TOPE)
+	# (03/12) CON LOS PIES EN LA TIERRA (Recarga rapida): plantado con su Presteza, menos daño.
+	if not es_dot and amount > 0.0 and quieto_turno == 1 and float(nido("nido_pies")) > 0.0:
+		amount *= 1.0 - float(nido("nido_pies"))
 	if invulnerable:
 		if not es_dot:
 			_golpe_recibido = maxf(amount, 0.0)
@@ -1949,7 +1986,10 @@ func stacks_de(id: int) -> int:
 # --- Energia de combate (KAN-57) ---
 # (25/11) LO QUE TE CUESTA UNA HABILIDAD AHORA: su coste, con el descuento de Encadenar si lo llevas.
 func coste_hab(ab: AbilityData, manos: int) -> float:
-	return roundf(ab.coste(manos) * (1.0 - descuento_hab)) if descuento_hab > 0.0 else ab.coste(manos)
+	var c: float = ab.coste(manos)
+	if ab.coste_quieto > 0.0 and quieto_ahora:   # (03/12) PIE EN EL ESTRIBO (Virote pesado)
+		c = roundf(c * (1.0 - ab.coste_quieto))
+	return roundf(c * (1.0 - descuento_hab)) if descuento_hab > 0.0 else c
 
 
 func spend_energy(amount: float) -> void:
@@ -2357,6 +2397,11 @@ func _al_quitar_status(inst) -> void:
 	# (30/11) FILAS CERRADAS (Cobertura): al acabarse el Al abrigo, en guardia hasta su siguiente turno (lo pone la pelea).
 	if id_est == StatusEffects.Id.AL_ABRIGO and bool(inst.extra("abrigo_filas", false)):
 		filas_pendiente = true
+	# (03/12, ballesta) el DETONADOR que se acaba solo estalla; DE UN TIRON, al irse el Enraizado (los dos, CombatTiro.tras_tick).
+	if id_est == StatusEffects.Id.DETONADOR and inst.turns <= 0:
+		detonador_acabado = inst
+	if id_est == StatusEffects.Id.ENRAIZADO and bool(inst.extra("clav_tiron", false)):
+		tiron_sangrado = true
 	if id_est == StatusEffects.Id.CONGELADO:
 		_deshielo_pendiente = true   # se pone en _tras_quitar, cuando la lista ya esta escrita (si no, se la comeria)
 	# (01/12, Golpe demoledor) CONMOCION: al pasarsele el aturdido, sigue Lento (tambien en _tras_quitar).

@@ -1924,10 +1924,10 @@ func _quitar_marcas(piso: PisoVivo, base: int) -> void:
 # El anfitrion pide la accion al dueño de ese personaje. Mientras, su pantalla espera: el ATB no
 # corre (State.WAITING_PLAYER), asi que nadie pierde turnos por pensar.
 func pedir_accion(peer: int, idx: int, seq: int = 0, radio: float = 0.0, preps: Array = [],
-		pe: PeleaViva = null) -> void:
+		pe: PeleaViva = null, margen: float = 0.0) -> void:
 	if not Net.activo or peer == 0 or multiplayer.multiplayer_peer == null:
 		return
-	_tu_turno.rpc_id(peer, idx, seq, radio, preps, pe.id if pe != null else 0)
+	_tu_turno.rpc_id(peer, idx, seq, radio, preps, pe.id if pe != null else 0, margen)
 
 
 # 'seq' es el numero de peticion: viaja de ida y vuelta para que el anfitrion sepa distinguir la
@@ -1936,12 +1936,12 @@ func pedir_accion(peer: int, idx: int, seq: int = 0, radio: float = 0.0, preps: 
 # calcula el anfitrion: el maniqui del espejo no tiene la Agilidad con la que se saca.
 @rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
 # 'preps' = las preparaciones (Cargar, Untar) que ya ha hecho en ESTE turno: con alguna, es el mismo turno que sigue.
-func _tu_turno(idx: int, seq: int = 0, radio: float = 0.0, preps: Array = [], pelea: int = 0) -> void:
+func _tu_turno(idx: int, seq: int = 0, radio: float = 0.0, preps: Array = [], pelea: int = 0, margen: float = 0.0) -> void:
 	if _pelea_sigo == 0 or not _lo_manda_el_anfitrion(pelea):
 		return
 	var p: Node = _pantalla_combate()
 	if p != null and p.has_method("turno_mio"):
-		p.turno_mio(idx, seq, radio, preps)
+		p.turno_mio(idx, seq, radio, preps, margen)
 
 
 # MAGIA (hito 5.4-C): recitar son varios turnos con su examen de frases, asi que no basta con

@@ -91,7 +91,7 @@ excluye = Array[StringName]([&"cosecha_ancha_a4", &"racha_de_siega_a4"])
 nivel_min = 4
 dominio = 900
 oro = 160000
-cambios = {"area_falloff": ["set", 0.85], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"area_falloff": ["set", 0.9], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_seg_cosecha_ancha_a4"]
 script = ExtResource("nodo_mejora")
@@ -127,7 +127,7 @@ excluye = Array[StringName]([&"herida_que_no_cierra_b4", &"siega_que_sigue_b4"])
 nivel_min = 4
 dominio = 900
 oro = 160000
-cambios = {"area_falloff": ["set", 0.85], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"area_falloff": ["set", 0.9], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_seg_herida_que_no_cierra_b4"]
 script = ExtResource("nodo_mejora")
@@ -326,7 +326,7 @@ forma_apunte = 1
 forma_radio = 74.0
 forma_apertura = 140.0
 area_modo = 2
-area_falloff = 0.75
+area_falloff = 0.85
 efectos_por_golpe = true
 descripcion = "Dos barridos bajos, a la altura de las piernas. No mata de una: abre a todos y deja que se desangren."
 efectos = [SubResource("SA_0")]

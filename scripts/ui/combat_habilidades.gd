@@ -19,11 +19,15 @@ var _mana_pct_cobrado := false
 # (02/12) LAS TRES ARMAS GRANDES (martillo, hacha, mandoble): lo de sus arboles, aparte (ver combat_armas_grandes.gd).
 const ArmasGrandes = preload("res://scripts/ui/combat_armas_grandes.gd")
 var grandes = null
+# (03/12) EL ARCO Y LA BALLESTA, igual (ver combat_tiro.gd).
+const Tiro = preload("res://scripts/ui/combat_tiro.gd")
+var tiro = null
 
 
 func _init(pantalla: Pantalla) -> void:
 	_pantalla = pantalla
 	grandes = ArmasGrandes.new(pantalla, self)
+	tiro = Tiro.new(pantalla, self)
 
 
 # --- ATAQUES DE CARGA: la sueltas TU, y eliges a quien ------------------------------------------
@@ -766,6 +770,7 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 	# al que ya le entro el rodelazo, los golpes de arma son criticos seguro (5 = como el Riposte perfecto).
 	var de_escudo: bool = ab.golpe_es_de_escudo(i)
 	var pen_g: float = 0.0 if de_escudo and ab.escudo_hasta_golpe >= 0 else ab.penetracion_extra
+	pen_g += tiro.pen_extra(ab, objetivo)   # (03/12) Hueco en la coraza
 	var crit_g: float = ab.crit_extra
 	# (26/11, espada corta) HUECO ABIERTO: mas critico contra el que lleva el estado.
 	if ab.crit_si_estado >= 0 and objetivo.has_status(ab.crit_si_estado):
@@ -807,6 +812,7 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 		dmg *= 1.0 + ab.extra_contra_grandes
 	dmg *= 1.0 + _extra_uso   # (27/11) INERCIA / LECCION MARCIAL
 	dmg *= grandes.mult_golpe(ab, _pantalla._player, objetivo)   # (02/12) las armas grandes: Rabia, Sentencia, Acorazado...
+	dmg *= tiro.mult_golpe(ab, _pantalla._player, objetivo)   # (03/12) el arco y la ballesta: lejos, cerca, plantado, flechas...
 	# (24/11) SALIR DE LAS SOMBRAS: pegando oculto (con ese bonus de su Desaparecer).
 	dmg *= 1.0 + _pantalla._player.sigilo("golpe")
 	# (24/11) HASTA EL MANGO: el critico de esta habilidad pega mas. POR LA ESPALDA: como el Mordisco a traicion enemigo.
@@ -999,6 +1005,7 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 			r.linea += "  -> " + ", ".join(mz)
 	# (02/12) las armas grandes (tambien si acaba de caer: Corte que sigue, Frenesi)
 	var gr: Array = grandes.al_golpe(ab, _pantalla._player, objetivo, m_principal, m_ya_lento, vivo_antes, i)
+	gr += tiro.al_golpe(ab, _pantalla._player, objetivo)   # (03/12) flechas clavadas, coraza abierta...
 	r.estados += gr
 	if not gr.is_empty():
 		r.linea += "  -> " + ", ".join(gr)
@@ -1254,6 +1261,27 @@ func _estampar(ab: AbilityData, t: Combatant, choque: Dictionary) -> Array:
 			out.append("contra la pared (+%s)" % _pantalla._n(dp))   # (si cae, se remata al final con los demas: es de los tocados)
 	if ab.pared_mareo > 0 and t.is_alive():
 		out.append(_marear(t, ab.pared_mareo))
+	# (03/12, arco) CLAVADO A LA PARED: contra la pared (no contra otro), la flecha lo deja clavado.
+	if contra == null and ab.pared_enraiza > 0 and t.is_alive() and not t.es_inmune(StatusEffects.Id.ENRAIZADO):
+		t.apply_status(StatusEffects.Id.ENRAIZADO, ab.pared_enraiza)
+		out.append("%s queda clavado a la pared (Enraizado)" % _pantalla._etq(t))
+	# (03/12, ballesta) BOLA DE BOLERA: contra otro, una parte del golpe a los dos, y el otro sale empujado.
+	if contra != null and ab.bola_bolera > 0.0:
+		for b in [t, contra]:
+			var bo: Combatant = b
+			var db: float = dano_de_habilidad_contra(p, ab, bo, true) * ab.bola_bolera
+			if not bo.is_alive() or db <= 0.0:
+				continue
+			bo.take_damage(db)
+			_pantalla._apuntar_dano(bo, db, p)
+			out.append("%s: bola de bolera (+%s)" % [_pantalla._etq(bo), _pantalla._n(db)])
+		if contra.is_alive():
+			tiro._empujar(contra, p, AbilityData.BOLERA_EMPUJE, t)
+			var dsb: String = _pantalla.desplazado(contra, -AbilityData.BOLERA_EMPUJE, p)
+			if dsb != "":
+				out.append(dsb.trim_suffix("."))
+		elif ab.choque_cadena <= 0.0:
+			_pantalla._caidos_de_rebote.append(contra)
 	if ab.aplastado > 0.0:
 		var d: float = dano_de_habilidad_contra(p, ab, t, true) * ab.aplastado   # el escudazo ya le ha entrado
 		if d > 0.0:
@@ -1334,9 +1362,11 @@ func _empezar_carga_jugador(ab: AbilityData) -> void:
 				n_v += 1
 		if n_v > 0:
 			print("[habilidad] lo ven venir: %d enemigo%s pierde%s barra" % [n_v, "" if n_v == 1 else "s", "" if n_v == 1 else "n"])
+	var dicho_s: String = tiro.senalar(ab, _pantalla._player)   # (03/12) TODOS LO VEN (Disparo cargado)
 	print("[habilidad] %s empieza a cargar %s (%d turno%s)" % [
 		_pantalla._player.nombre, ab.nombre, ab.carga_turnos, "" if ab.carga_turnos == 1 else "s"])
-	_pantalla._set_log("⚡ %s se prepara para %s. Si queda Aturdido, se interrumpe." % [_pantalla._player.nombre, ab.nombre])
+	_pantalla._set_log(("⚡ %s se prepara para %s. Si queda Aturdido, se interrumpe. %s" % [_pantalla._player.nombre, ab.nombre,
+		dicho_s]).strip_edges())
 	# CON ARCO O BALLESTA, en el mapa se ve TENSAR: el aire se aprieta hacia el que carga (DistanciaAire.TENSA).
 	if _pantalla.tactico and _pantalla._player.a_distancia:
 		_pantalla.efectos._fx_golpe(_pantalla._player, _pantalla._player, 0.0, false, false, Elementos.Elemento.NINGUNO,
@@ -1630,6 +1660,8 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 		var fb: AbilityData = forma_del_buey(_pantalla._player, ab)
 		if fb != null:
 			ab = fb
+	if not soltando:
+		tiro.fijar_quieto(_pantalla._player)   # (03/12) PLANTADO: se ha movido o no, desde aqui hasta su siguiente turno
 	var en_mapa: bool = _pantalla.turno_mapa.usa_huella(ab)
 	var reparto_mapa: Array = []
 	# Manos que aportan ESTA habilidad (dual solo si son 2: daga+daga, no daga+estoque).
@@ -1740,6 +1772,7 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 			print("[habilidad] %s echa todo el peso: %.0f de energia mas, +%d %%" % [_pantalla._player.nombre, de_mas,
 				roundi(de_mas / ab.coste_energia * 100.0)])
 	var reparto_escudo: Array = []   # a quien le cae el escudazo, si tiene huella propia (Guardia rota)
+	var pre_tiro: Array = []
 	if en_mapa:
 		reparto_mapa = _pantalla.turno_mapa.reparto_habilidad(ab, _pantalla._player)
 		reparto_escudo = _pantalla.turno_mapa.reparto_escudazo(ab, _pantalla._player)
@@ -1762,6 +1795,8 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 		elif ab.salto_espalda:
 			_pantalla.turno_mapa.pedir_salto_al_sitio(_pantalla._player,
 				_pantalla.turno_mapa.forma_de(ab, _pantalla._player, _pantalla.turno_mapa.apunte).centro)
+		# (03/12) EL ARCO Y LA BALLESTA: como esta cada uno ANTES de que te muevas (a que distancia, quien tienes pegado...)
+		pre_tiro = tiro.antes(ab, _pantalla._player, reparto_mapa)
 		# EL PASO (Paso ligero) y EL AVANCE (Danza de acero): te mueves, antes o despues de pegar. Se pide
 		# ANTES de los golpes, que es el orden en que viaja al espejo (como el salto).
 		if ab.paso or ab.avance:
@@ -1801,6 +1836,9 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 					_pantalla.efectos.fijar_suelo_viento(SueloRoto.con_manos(ab.suelo_roto, manos), f_v, sem_suelo)
 	# (02/12) LAS ARMAS GRANDES antes de pegar: Sacrificio, Descargar el impulso, Acierto para la siguiente...
 	var pre_grandes: Array = grandes.antes_de_golpes(ab, _pantalla._player, reparto_mapa)
+	if not en_mapa:
+		pre_tiro = tiro.antes(ab, _pantalla._player, reparto_mapa)
+	pre_grandes += pre_tiro
 	var mana_ganado: float = ab.mana_gain
 	if es_conversion and not soltando:
 		mana_ganado += coste / ab.energia_a_mana
@@ -1839,6 +1877,7 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 			else _pantalla._vivos().size()
 		golpes = ab.num_golpes(manos, n_enemigos)
 		# (25/11) ACOSO: con uno solo en la huella, golpes de mas. NINGUNO SE LIBRA: uno por lo menos a cada uno.
+		var golpes_base: int = golpes
 		if ab.golpes_si_uno > 0 and n_enemigos == 1:
 			golpes += ab.golpes_si_uno
 		if ab.golpe_a_cada_uno and en_mapa:
@@ -1868,6 +1907,8 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 		for i in golpes:
 			# La mano activa alterna con el dual (daga+daga); con una sola arma, siempre la misma.
 			var m_golpe: float = float(plan[i]["mult"])
+			if i >= golpes_base and ab.golpes_si_uno > 0 and n_enemigos == 1:
+				m_golpe *= ab.golpes_si_uno_mult   # (03/12) Todas para ti / Los tres al mismo: los de mas, flojos
 			_pantalla._player.set_active_hand(idxs[mini(int(plan[i]["hand"]), idxs.size() - 1)])
 			var golpe_res: Array = []   # resultados de ESTE golpe (varios si es área)
 			# -1 = la huella del mapa: cada uno con la escala de la zona en la que cae.
@@ -1902,6 +1943,14 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 							"" if tm == obj else " (%s)" % tm.nombre, m_golpe))
 						escala_por_obj[tm] = maxf(float(escala_por_obj.get(tm, 0.0)), esc_m)
 						if tm not in tocados: tocados.append(tm)
+					# (03/12) NO SE PARA (Disparo cargado): si tumba al que se la come, sigue ENTERA al de detras, y asi.
+					if ab.sigue_si_mata:
+						while not golpe_res.is_empty() and not (golpe_res.back().c as Combatant).is_alive():
+							var sig_l: Combatant = _siguiente_en_linea(ab, golpe_res.back().c)
+							if sig_l == null:
+								break
+							golpe_res.append(_resolver_golpe_hab(ab, sig_l, i, manos, 1.0, " (no se para: %s)" % sig_l.nombre, m_golpe))
+							if sig_l not in tocados: tocados.append(sig_l)
 					# (26/11, espada corta) REMATE EN CRUZ: si el ultimo golpe ha tumbado a alguien, otro al mas cercano a tu alcance.
 					if ab.golpe_si_mata_ultimo and i == golpes - 1 and golpe_res.any(func(rr): return not (rr.c as Combatant).is_alive()):
 						var cerca_c: Combatant = null
@@ -2023,7 +2072,7 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 						# (01/12) y si se estampa contra otro (y no se aparta), el empujon se queda pegado a el ("desplaza").
 						var choque: Dictionary = {}
 						if ab.pared_aturde > 0.0 or ab.aplastado > 0.0 or ab.choque_cadena > 0.0 or ab.pared_extra > 0.0 \
-								or ab.pared_mareo > 0:
+								or ab.pared_mareo > 0 or ab.pared_enraiza > 0 or ab.bola_bolera > 0.0:
 							choque = _pantalla.turno_mapa.choque_de_tiron(t, _pantalla._player, ab.tiron)
 							estados_log += _estampar(ab, t, choque)
 						_pantalla.turno_mapa.pedir_tiron(t, _pantalla._player, ab.tiron, null, choque.get("desplaza"))
@@ -2035,6 +2084,8 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 		_arbol_tras_golpes(ab, tocados.filter(func(t): return int(conecto_por_obj.get(t, 0)) > 0), criticos_hab,
 			ultimo_golpeado, estados_log)
 		grandes.tras_golpes(ab, _pantalla._player, obj, tocados.filter(func(t): return int(conecto_por_obj.get(t, 0)) > 0),
+			en_mapa, estados_log)
+		tiro.tras_golpes(ab, _pantalla._player, reparto_mapa, tocados.filter(func(t): return int(conecto_por_obj.get(t, 0)) > 0),
 			en_mapa, estados_log)
 		# Excelia: como el ataque, entrena la stat de su arma (por impacto medio, contra el principal).
 		var pj_hab: PersonajeData = Game.pj_de_combatant(_pantalla._player)
@@ -2098,6 +2149,7 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 	estados_log += _arbol_tras_usar(ab, obj, en_mapa, reparto_mapa)
 	estados_log += _maza_tras_usar(ab, obj)
 	estados_log += grandes.tras_usar(ab, _pantalla._player, en_mapa)   # (02/12) el Impulso, lo de al matar...
+	estados_log += tiro.tras_usar(ab, _pantalla._player)
 
 	if ab.bloqueo_turnos > 0:
 		_pantalla._player_defending = true   # golpe de escudo: te deja en guardia
@@ -2579,6 +2631,9 @@ func _tirar_efectos_habilidad(ab: AbilityData, objetivo: Combatant, fue_critico:
 			# (25/11) HERIDA QUE SE ABRE: los que causa a los enemigos, turnos de mas.
 			if al_enemigo and ab != null and ab.efectos_turnos_enemigo > 0:
 				turnos_a = (a.turns if a.turns > 0 else int(StatusEffects.def(a.estado).get("turns", 1))) + ab.efectos_turnos_enemigo
+			# (03/12) DE UN TIRON (Virote de clavo): su Sangrado tiene que aguantar mas que el Enraizado que lo arranca.
+			if al_enemigo and ab != null and ab.clav_tiron and int(a.estado) == StatusEffects.Id.SANGRADO:
+				turnos_a = (turnos_a if turnos_a > 0 else int(StatusEffects.def(a.estado).get("turns", 1))) + AbilityData.TIRON_SANGRA
 			if not al_enemigo and ab != null and ab.efectos_turnos_extra > 0:
 				turnos_a = (a.turns if a.turns > 0 else int(StatusEffects.def(a.estado).get("turns", 1))) + ab.efectos_turnos_extra
 			for _s in cargas:

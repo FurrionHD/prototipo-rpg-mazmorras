@@ -16,6 +16,7 @@
 #  Escribe con saltos de linea LF (memoria python-escribe-crlf) y deja el resto de la ficha como estaba: solo quita los
 #  sub-recursos NM_* viejos y la linea 'arbol = [...]' (con su comentario de encima) y pone los nuevos.
 # ============================================================
+import os
 import re
 import sys
 from pathlib import Path
@@ -644,7 +645,7 @@ ARBOLES["doble_tajo"] = [
      {"golpes_si_uno": ("set", 1), "dano_mult": ("mult", 0.9), "potencia": (P, 0.0), "potencia_coste": (P, 1.0)}),
     ("mas_tajos", 2, [], ["tercer_tajo"], "Más tajos",
      "Cuantos más hay delante, más tajos caben.",
-     {"golpes_extra_por_enemigo": ("set", 1.0), "potencia": (P, 0.125), "potencia_coste": (P, 1.0)}),
+     {"golpes_extra_por_enemigo": ("set", 0.7), "potencia": (P, 0.125), "potencia_coste": (P, 1.0)}),
     ("remate_combo", 3, ["tercer_tajo"], ["filo_fino"], "Remate del combo",
      "El último tajo se lleva todo el peso, y si tumba, sigue.",
      {"ultimo_golpe_mult": ("set", 1.5), "golpe_si_mata_ultimo": ("set", True), "potencia": (P, 0.375), "potencia_coste": (P, 1.0)}),
@@ -2123,7 +2124,7 @@ ARBOLES["molinete"] = _arbol5(
     [N("molinete_ancho", "Molinete ancho", "La hoja gira más lejos.", {"forma_radio": ("set", 95.0)}, 0.375),
      N("abrir_heridas", "Abrir heridas", "Cada vuelta deja sangre.", {"efectos_prob_de": ("add", {G_SANGRADO: 0.45})}, 0.5)],
     [N("fuerza_que_no_se_reparte", "Fuerza que no se reparte", "Cuantos más, casi la misma fuerza a cada uno.",
-       {"area_falloff": ("set", 0.85)}, 0.375), _remolino("a")],
+       {"area_falloff": ("set", 0.90)}, 0.375), _remolino("a")],
     [N("acierto_para_la_siguiente", "Acierto para la siguiente", "Al girar ves dónde irá el siguiente golpe.",
        {"acierto_siguiente": ("set", 0.20)}, 0.75), _remolino("b")],
     [_barato_g("a", "Molinete barato", 0.625, "Giras con menos esfuerzo."), _recarga_g("a", "El giro vuelve antes.")],
@@ -2183,7 +2184,7 @@ def _racha(s):
 
 def _s_fuerza(s):
     return N("fuerza_que_no_se_reparte_" + s, "Fuerza que no se reparte", "Cuantos más, casi la misma fuerza a cada uno.",
-             {"area_falloff": ("set", 0.85)}, 0.375)
+             {"area_falloff": ("set", 0.90)}, 0.375)
 
 
 _sg3a = [N("cosecha_ancha_a", "Cosecha ancha", "El barrido se abre a los lados.", {"forma_apertura": ("set", 200.0)}, 0.375),
@@ -2271,6 +2272,12 @@ def escribir(clave: str) -> None:
     with open(ruta, "w", encoding="utf-8", newline="\n") as f:
         f.write(t)
     print("%s: %d nodos" % (ruta.relative_to(RAIZ), len(subs)))
+
+
+# CADA ARMA NUEVA EN SU ARCHIVO (03/12): se ejecuta aqui dentro, con los ayudantes de arriba.
+for _extra in ("arboles_tiro.py",):
+    _ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), _extra)
+    exec(compile(open(_ruta, encoding="utf-8").read(), _ruta, "exec"))
 
 
 if __name__ == "__main__":

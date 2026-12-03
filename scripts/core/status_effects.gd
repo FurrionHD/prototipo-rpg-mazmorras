@@ -92,7 +92,14 @@ enum Id { VENENO, SANGRADO, QUEMADURA, LENTO, DEBIL, VULNERABLE, FORTALEZA, ATUR
 	CORAZA_ALZADA,
 	RETADO,
 	DERRIBADO,
-	COJERA }
+	COJERA,
+	FLECHAS_CLAVADAS,
+	CORAZA_ABIERTA,
+	DETONADOR,
+	PRESA,
+	A_LA_VISTA,
+	SENALADO,
+	GARFIOS }
 
 # Veneno: base de daño (nivel 1) + tope global de stacks. Cada stack DUPLICA el daño
 # (base x 2^(stacks-1)); las habilidades/enemigos capan a que stack llegan. PROVISIONAL.
@@ -449,7 +456,7 @@ static var _defs: Dictionary = {
 	},
 	Id.PRESTEZA: {   # buff de VELOCIDAD: no habia ninguno (los unicos spd_mult eran < 1)
 		"id": Id.PRESTEZA, "nombre": "Presteza", "icono": "🌀", "color": Color(0.5, 0.9, 0.95),
-		"turns": 3, "spd_mult": 1.25,
+		"turns": 3, "spd_mult": 1.25, "con_extras": true,   # (03/12) con_extras: la Recarga rápida lleva su nido dentro
 		"descripcion": "Los pies llegan antes que la idea.",
 	},
 	Id.BALUARTE: {   # buff de DEFENSA: tampoco habia ninguno, y dos habilidades ya lo prometian
@@ -482,7 +489,7 @@ static var _defs: Dictionary = {
 	# Por eso NO lleva is_stun -- no pierdes el turno, pierdes media baraja.
 	Id.ENRAIZADO: {
 		"id": Id.ENRAIZADO, "nombre": "Enraizado", "icono": "🌱", "color": Color(0.45, 0.62, 0.3),
-		"turns": 2, "enraiza": true, "debuff": true,
+		"turns": 2, "enraiza": true, "debuff": true, "con_extras": true,   # (03/12) con_extras: las flechas y virotes que clavan
 		"descripcion": "Las raíces te agarran hasta los codos. No hay forma de golpear, pero la voz sigue libre para recitar.",
 	},
 	# EL ANTIDOTO, y es un BUFF, no una curacion. Un antidoto que solo te quitara el veneno no
@@ -963,6 +970,50 @@ static var _defs: Dictionary = {
 		"turns": 999, "debuff": true, "stack_mode": "merge", "max_stacks": 3, "spd_mult": 0.95, "no_se_limpia": true,
 		"de_la_pelea": true,
 		"descripcion": "Esa pierna ya no va a volver a ser la misma. Por lo menos hoy.",
+	},
+	# (03/12, ARCO y BALLESTA; memorias arboles-arco y arboles-ballesta; las reglas, en scripts/ui/combat_tiro.gd)
+	# FLECHAS CLAVADAS: cada flecha de arco que entra se queda en el enemigo (hasta 5, las de todos los arqueros, toda la pelea).
+	# Solas no hacen nada: las aprovechan nodos del arco.
+	Id.FLECHAS_CLAVADAS: {
+		"id": Id.FLECHAS_CLAVADAS, "nombre": "Flechas clavadas", "icono": "📌", "color": Color(0.85, 0.75, 0.55),
+		"turns": 999, "stack_mode": "merge", "max_stacks": 5, "no_se_limpia": true, "de_la_pelea": true,
+		"descripcion": "Las plumas asoman. No parece que le hagan mucho, de momento.",
+	},
+	# CORAZA ABIERTA (virotes de ballesta): cada carga, menos defensa contra todos.
+	Id.CORAZA_ABIERTA: {
+		"id": Id.CORAZA_ABIERTA, "nombre": "Coraza abierta", "icono": "🕳", "color": Color(0.9, 0.5, 0.35),
+		"turns": 3, "stack_mode": "merge", "max_stacks": 3, "def_mult": 0.90, "debuff": true,
+		"descripcion": "Por ahí entraba un virote. Ahora entra lo que sea.",
+	},
+	# DETONADOR (Virote de clavo): estalla con el siguiente golpe que reciba, de quien sea, o al acabarse.
+	Id.DETONADOR: {
+		"id": Id.DETONADOR, "nombre": "Detonador", "icono": "🧨", "color": Color(1.0, 0.6, 0.25),
+		"turns": 3, "debuff": true, "con_extras": true,
+		"descripcion": "Lleva un virote clavado que no para de sisear. Mejor no estar cerca.",
+	},
+	# PRESA (Flecha clavadora): cuando un compañero de quien la marcó le golpea, quien la marcó le suelta otra flecha.
+	Id.PRESA: {
+		"id": Id.PRESA, "nombre": "Presa", "icono": "🦌", "color": Color(0.8, 0.85, 0.45),
+		"turns": 3, "usos": 4, "debuff": true, "con_extras": true,
+		"descripcion": "Alguien lo tiene en el punto de mira y no piensa soltarlo.",
+	},
+	# A LA VISTA (Lluvia de flechas: Os ven el bulto)
+	Id.A_LA_VISTA: {
+		"id": Id.A_LA_VISTA, "nombre": "A la vista", "icono": "🔦", "color": Color(0.95, 0.85, 0.5),
+		"turns": 2, "debuff": true, "con_extras": true,
+		"descripcion": "Agachado bajo las flechas se le ve todo lo que no tapa.",
+	},
+	# SEÑALADO (Disparo cargado: Todos lo ven): mientras quien le apunta carga.
+	Id.SENALADO: {
+		"id": Id.SENALADO, "nombre": "Señalado", "icono": "👉", "color": Color(0.95, 0.6, 0.35),
+		"turns": 2, "debuff": true, "con_extras": true,
+		"descripcion": "La flecha aún no ha salido y ya sabe todo el mundo adónde va.",
+	},
+	# GARFIOS (Virote de clavo: Moverse va a doler): mientras sangre, moverse (o que le muevan) le cuesta un golpe.
+	Id.GARFIOS: {
+		"id": Id.GARFIOS, "nombre": "Garfios", "icono": "🪝", "color": Color(0.85, 0.3, 0.3),
+		"turns": 999, "debuff": true, "con_extras": true, "de_la_pelea": true,
+		"descripcion": "La punta tiene garfios y los garfios tienen opinión: quieto.",
 	},
 	Id.RETADO: {
 		"id": Id.RETADO, "nombre": "Retado", "icono": "🥊", "color": Color(0.9, 0.55, 0.3),
@@ -1566,9 +1617,30 @@ const EXTRAS := {
 	"muro_rehace": "Cada turno suyo recupera una carga (hasta {n}).",
 	# (30/11) Retado (Provocacion)
 	"duelo_entre": "{quien} le hace un {p} más de daño.",
+	# (03/12) el arco
+	"presa_pct": "Cuando un compañero de {quien} le golpea en su turno, {quien} le suelta otra flecha si lo tiene a tiro: un {p} del daño de su ataque básico.",
+	"presa_barra": "Cada una de esas flechas le quita un {p} de su barra de turno.",
+	"presa_salta": "Si cae, la marca pasa al enemigo más cercano con las flechas que le queden.",
+	"vista_crit": "Los compañeros de {quien} tienen un {p} más de probabilidad de crítico contra él.",
+	"senal": "Mientras {quien} prepara su disparo, sus compañeros le hacen un {p} más de daño.",
+	"clav_facil": "No puede esquivar las flechas de {quien}, que tienen además un {p} más de probabilidad de crítico contra él.",
+	# la ballesta
+	"clav_tieso": "Los disparos de {quien} le hacen un {p} más de daño.",
+	"clav_tiron": "Al acabarse, recibe de golpe todo el daño que le quedaba de su Sangrado.",
+	"deto_dano": "Con el siguiente golpe que reciba, venga de quien venga, o al acabarse, estalla: un {p} del Ataque de {quien} a él y a los enemigos de alrededor, y aparta a todos los que tenga cerca, también a sus compañeros.",
+	"deto_coraza": "La explosión abre la coraza a todos los que alcanza.",
+	"deto_cadena": "Si la explosión derriba a alguien, ese también estalla, con un {p} de la fuerza (una vez).",
+	"garfio": "Mientras sangre, si se mueve o lo mueven recibe un {p} del Ataque de {quien} (una vez por turno).",
+	# la Recarga rapida (dentro de su Presteza)
+	"nido_margen": "Si actúa sin salir del círculo pequeño de su zona de movimiento, cuenta como no haberse movido.",
+	"nido_pies": "Si no se ha movido en su turno, recibe un {p} menos de daño.",
+	"nido_raices": "Si no se ha movido en su turno, no le pueden empujar ni retrasar en la barra.",
+	"nido_firme": "Por cada turno seguido sin moverse, sus disparos hacen un {p} más de daño (hasta 3 turnos).",
+	"nido_tengo": "Al primer enemigo que se le pegue le suelta un virote (un {p} del daño de su ataque básico) y lo aparta.",
 }
 # Las que son de CADA autor (las demas, de todos, una vez).
-const EXTRAS_PERSONALES := ["ojo", "energia", "caza", "abre_paso", "detona"]
+const EXTRAS_PERSONALES := ["ojo", "energia", "caza", "abre_paso", "detona", "presa_pct", "vista_crit", "senal", "clav_facil",
+	"clav_tieso", "deto_dano", "garfio"]
 
 
 static func _frase_extra(clave: String, v, quien: String) -> String:

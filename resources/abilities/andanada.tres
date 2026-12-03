@@ -2,21 +2,335 @@
 
 [ext_resource type="Script" path="res://scripts/items/ability_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/items/status_application.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/items/nodo_mejora.gd" id="nodo_mejora"]
+
+[sub_resource type="Resource" id="NM_and_abanico_abierto"]
+script = ExtResource("nodo_mejora")
+id = &"abanico_abierto"
+nombre = "Abanico abierto"
+descripcion = "Aquí hay para todos."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"de_cerca_peor"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"forma_apertura": ["set", 60.0], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_and_de_cerca_peor"]
+script = ExtResource("nodo_mejora")
+id = &"de_cerca_peor"
+nombre = "De cerca, peor"
+descripcion = "La primera fila siempre se moja."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"abanico_abierto"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"extra_mitad": ["set", 0.3], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_and_puntas_romas_a"]
+script = ExtResource("nodo_mejora")
+id = &"puntas_romas_a"
+nombre = "Puntas romas"
+descripcion = "No matan. Despeinan por dentro."
+padres = Array[StringName]([&"abanico_abierto"])
+excluye = Array[StringName]([&"atras_todos_a"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"mareo_por_golpe": ["set", 1], "mareo_secundarios": ["set", 1], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_and_atras_todos_a"]
+script = ExtResource("nodo_mejora")
+id = &"atras_todos_a"
+nombre = "Atrás todos"
+descripcion = "Un poco de espacio, por favor."
+padres = Array[StringName]([&"abanico_abierto"])
+excluye = Array[StringName]([&"puntas_romas_a"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"tiron": ["set", -25.0], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_and_los_tres_al_mismo_b"]
+script = ExtResource("nodo_mejora")
+id = &"los_tres_al_mismo_b"
+nombre = "Los tres al mismo"
+descripcion = "No había nadie más a quien darle."
+padres = Array[StringName]([&"de_cerca_peor"])
+excluye = Array[StringName]([&"buscar_las_juntas_b"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"golpes_si_uno": ["set", 2], "golpes_si_uno_mult": ["set", 0.3], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_and_buscar_las_juntas_b"]
+script = ExtResource("nodo_mejora")
+id = &"buscar_las_juntas_b"
+nombre = "Buscar las juntas"
+descripcion = "Toda coraza tiene una costura."
+padres = Array[StringName]([&"de_cerca_peor"])
+excluye = Array[StringName]([&"los_tres_al_mismo_b"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"penetracion_extra": ["add", 0.2], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_and_recarga_corta_a"]
+script = ExtResource("nodo_mejora")
+id = &"recarga_corta_a"
+nombre = "Recarga corta"
+descripcion = "Tres muescas, tres virotes, otra vez."
+padres = Array[StringName]([&"puntas_romas_a", &"atras_todos_a"])
+excluye = Array[StringName]([&"puntas_romas_a4", &"atras_todos_a4"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"cooldown": ["add", -1], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_and_puntas_romas_a4"]
+script = ExtResource("nodo_mejora")
+id = &"puntas_romas_a4"
+nombre = "Puntas romas"
+descripcion = "No matan. Despeinan por dentro."
+padres = Array[StringName]([&"atras_todos_a"])
+excluye = Array[StringName]([&"recarga_corta_a", &"atras_todos_a4"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"mareo_por_golpe": ["set", 1], "mareo_secundarios": ["set", 1], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_and_atras_todos_a4"]
+script = ExtResource("nodo_mejora")
+id = &"atras_todos_a4"
+nombre = "Atrás todos"
+descripcion = "Un poco de espacio, por favor."
+padres = Array[StringName]([&"puntas_romas_a"])
+excluye = Array[StringName]([&"recarga_corta_a", &"puntas_romas_a4"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"tiron": ["set", -25.0], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_and_andanada_larga_b"]
+script = ExtResource("nodo_mejora")
+id = &"andanada_larga_b"
+nombre = "Andanada larga"
+descripcion = "Los de atrás también cuentan."
+padres = Array[StringName]([&"los_tres_al_mismo_b", &"buscar_las_juntas_b"])
+excluye = Array[StringName]([&"los_tres_al_mismo_b4", &"buscar_las_juntas_b4"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"forma_radio": ["set", 270.0], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_and_los_tres_al_mismo_b4"]
+script = ExtResource("nodo_mejora")
+id = &"los_tres_al_mismo_b4"
+nombre = "Los tres al mismo"
+descripcion = "No había nadie más a quien darle."
+padres = Array[StringName]([&"buscar_las_juntas_b"])
+excluye = Array[StringName]([&"andanada_larga_b", &"buscar_las_juntas_b4"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"golpes_si_uno": ["set", 2], "golpes_si_uno_mult": ["set", 0.3], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_and_buscar_las_juntas_b4"]
+script = ExtResource("nodo_mejora")
+id = &"buscar_las_juntas_b4"
+nombre = "Buscar las juntas"
+descripcion = "Toda coraza tiene una costura."
+padres = Array[StringName]([&"los_tres_al_mismo_b"])
+excluye = Array[StringName]([&"andanada_larga_b", &"los_tres_al_mismo_b4"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"penetracion_extra": ["add", 0.2], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_and_cuantos_mas_mejor"]
+script = ExtResource("nodo_mejora")
+id = &"cuantos_mas_mejor"
+nombre = "Cuantos más, mejor"
+descripcion = "Más bultos, menos puntería."
+padres = Array[StringName]([&"recarga_corta_a", &"puntas_romas_a4", &"atras_todos_a4"])
+excluye = Array[StringName]([])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"extra_por_enemigo": ["set", 0.05], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_and_segunda_andanada"]
+script = ExtResource("nodo_mejora")
+id = &"segunda_andanada"
+nombre = "Segunda andanada"
+descripcion = "¿Pensabais que era la última?"
+padres = Array[StringName]([&"andanada_larga_b", &"los_tres_al_mismo_b4", &"buscar_las_juntas_b4"])
+excluye = Array[StringName]([&"todos_por_el_agujero"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"repite_quieto": ["set", 0.35], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_and_todos_por_el_agujero"]
+script = ExtResource("nodo_mejora")
+id = &"todos_por_el_agujero"
+nombre = "Todos por el agujero"
+descripcion = "Tres virotes, tres agujeros, pasen y vean."
+padres = Array[StringName]([&"andanada_larga_b", &"los_tres_al_mismo_b4", &"buscar_las_juntas_b4"])
+excluye = Array[StringName]([&"segunda_andanada"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"abre_coraza": ["set", 1], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_and_linea_6"]
+script = ExtResource("nodo_mejora")
+id = &"linea_6"
+nombre = "Nivel 6"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"cuantos_mas_mejor", &"segunda_andanada", &"todos_por_el_agujero"])
+excluye = Array[StringName]([])
+nivel_min = 6
+dominio = 1500
+oro = 1024000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_and_linea_7"]
+script = ExtResource("nodo_mejora")
+id = &"linea_7"
+nombre = "Nivel 7"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_6"])
+excluye = Array[StringName]([])
+nivel_min = 7
+dominio = 1800
+oro = 1638000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_and_linea_8"]
+script = ExtResource("nodo_mejora")
+id = &"linea_8"
+nombre = "Nivel 8"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_7"])
+excluye = Array[StringName]([])
+nivel_min = 8
+dominio = 2100
+oro = 2621000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_and_linea_9"]
+script = ExtResource("nodo_mejora")
+id = &"linea_9"
+nombre = "Nivel 9"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_8"])
+excluye = Array[StringName]([])
+nivel_min = 9
+dominio = 2400
+oro = 4194000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_and_linea_10"]
+script = ExtResource("nodo_mejora")
+id = &"linea_10"
+nombre = "Nivel 10"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_9"])
+excluye = Array[StringName]([])
+nivel_min = 10
+dominio = 2700
+oro = 6710000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_and_linea_11"]
+script = ExtResource("nodo_mejora")
+id = &"linea_11"
+nombre = "Nivel 11"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_10"])
+excluye = Array[StringName]([])
+nivel_min = 11
+dominio = 3000
+oro = 10736000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_and_linea_12"]
+script = ExtResource("nodo_mejora")
+id = &"linea_12"
+nombre = "Nivel 12"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_11"])
+excluye = Array[StringName]([])
+nivel_min = 12
+dominio = 3300
+oro = 17178000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_and_linea_13"]
+script = ExtResource("nodo_mejora")
+id = &"linea_13"
+nombre = "Nivel 13"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_12"])
+excluye = Array[StringName]([])
+nivel_min = 13
+dominio = 3600
+oro = 27485000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_and_linea_14"]
+script = ExtResource("nodo_mejora")
+id = &"linea_14"
+nombre = "Nivel 14"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_13"])
+excluye = Array[StringName]([])
+nivel_min = 14
+dominio = 3900
+oro = 43976000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_and_linea_15"]
+script = ExtResource("nodo_mejora")
+id = &"linea_15"
+nombre = "Nivel 15"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_14"])
+excluye = Array[StringName]([])
+nivel_min = 15
+dominio = 4200
+oro = 70362000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_and_linea_16"]
+script = ExtResource("nodo_mejora")
+id = &"linea_16"
+nombre = "Nivel 16"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_15"])
+excluye = Array[StringName]([])
+nivel_min = 16
+dominio = 4500
+oro = 112579000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
 
 [resource]
 script = ExtResource("1")
 nombre = "Andanada"
 precio = 1800
 coste_energia = 50
-cooldown = 3
+cooldown = 4
 municion_por_uso = 3
 dano_mult = 1.0
-area_max = 3
 fx_estilo = 1
 fx_estilo_mapa = 205
-; EN EL MAPA: un cono estrecho y largo; un virote a cada uno de los TRES primeros que pille.
+; EN EL MAPA: un cono estrecho y largo; un virote a cada uno de los que pille.
 forma = 2
 forma_apunte = 1
 forma_radio = 220.0
 forma_apertura = 35.0
 descripcion = "Tres virotes montados de una vez, abiertos en abanico. No apuntas a uno: apuntas al grupo."
+; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
+arbol = [SubResource("NM_and_abanico_abierto"), SubResource("NM_and_de_cerca_peor"), SubResource("NM_and_puntas_romas_a"), SubResource("NM_and_atras_todos_a"), SubResource("NM_and_los_tres_al_mismo_b"), SubResource("NM_and_buscar_las_juntas_b"), SubResource("NM_and_recarga_corta_a"), SubResource("NM_and_puntas_romas_a4"), SubResource("NM_and_atras_todos_a4"), SubResource("NM_and_andanada_larga_b"), SubResource("NM_and_los_tres_al_mismo_b4"), SubResource("NM_and_buscar_las_juntas_b4"), SubResource("NM_and_cuantos_mas_mejor"), SubResource("NM_and_segunda_andanada"), SubResource("NM_and_todos_por_el_agujero"), SubResource("NM_and_linea_6"), SubResource("NM_and_linea_7"), SubResource("NM_and_linea_8"), SubResource("NM_and_linea_9"), SubResource("NM_and_linea_10"), SubResource("NM_and_linea_11"), SubResource("NM_and_linea_12"), SubResource("NM_and_linea_13"), SubResource("NM_and_linea_14"), SubResource("NM_and_linea_15"), SubResource("NM_and_linea_16")]

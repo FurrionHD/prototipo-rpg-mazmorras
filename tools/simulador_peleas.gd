@@ -473,6 +473,7 @@ func _leer_args() -> void:
 			"basico_energia": _basico_energia = kv[1]
 			"mejora_energia": _mejora_energia = -1.0 if kv[1] == "basico" else float(kv[1])
 			"solo_basico": _solo_basico = kv[1] == "1"
+			"agi_pesado": _agi_pesado = float(kv[1])
 			"muneco_tick": _muneco_tick = int(kv[1])
 			"stats_nivel": _tope = float(kv[1])
 			"ver": _ver = kv[1] == "1"
@@ -564,6 +565,9 @@ func _personaje(piso: int, rol: String, en_grupo: bool, arma_g: String = "") -> 
 	if (rol == "guerrero" or (rol == "arquero" and principal in ARMAS_DISTANCIA)) and PERFIL_DE_ARMA.has(principal):
 		perfil = PERFIL_DE_ARMA[principal]
 		rep = PERFILES[perfil][0]
+		if perfil == "pesado" and _agi_pesado > 0.0:
+			rep = rep.duplicate()
+			rep["agilidad"] = _agi_pesado
 	var p := PersonajeData.new()
 	p.nombre = NOMBRES[rol]
 	p.set_meta("rol", rol)
@@ -665,6 +669,9 @@ var _refuerzo := 0
 var _piloto_escudo := false
 const VIDA_DEFENDER := 0.5
 var _solo_basico := false
+# (03/12) 'agi_pesado=1': la Agilidad del perfil pesado (de serie 0,85, que nivel a nivel se compone: en el piso 49 son
+# un 36 % menos de turnos aparte de la velocidad del arma)
+var _agi_pesado := 0.0
 # (24/11) cada cuantos turnos tuyos le tocan al MUÑECO sus daños por turno (0 = nunca, lo de antes)
 var _muneco_tick := 2
 
@@ -751,6 +758,12 @@ func _reponer(p: PersonajeData) -> void:
 	p.set_meta("aguante", [maxi_, maxi_])
 	p.remove_meta("sin_fuelle")
 	p.estados = []
+	# (03/12) EL EQUIPO, REPARADO: el personaje es el mismo en todas las repeticiones del caso y se le iba gastando; con
+	# muchas peleas contra corros el arma se ROMPIA (pega el 25 %) y bajaba la media de quien mas golpea. En una bajada
+	# (_seguida) solo se repara al empezar: ahi el desgaste es de verdad.
+	for s in p.equip_meta:
+		if p.equip_meta[s] is Dictionary and p.equip_meta[s].has("durabilidad"):
+			p.equip_meta[s]["durabilidad"] = 1.0
 
 
 # LA BOLSA DE CADA PELEA (lo pidio: "limitadas"): una pocion de vida por cabeza y una de mana si va mago, del tamaño del
@@ -1352,6 +1365,7 @@ func _pelea(caso: Array, reponer: bool = true) -> String:
 	var piso: int = caso[0]
 	_semilla = _semilla_fija if _semilla_fija >= 0 else randi() % 2000000000
 	seed(_semilla)
+	_muneco_quieto = String(caso[2]) in ["muneco", "munecos", "munecos_juntos", "jefe_muneco"]
 	var corro: Array = _corro(caso, Game.party.size())
 	if corro.is_empty():
 		return _linea_error(caso, "ERROR_SIN_ENEMIGOS")
@@ -2499,8 +2513,11 @@ func _plan_grandes(yo: Combatant, obj: Combatant):
 
 
 # (25/11) Su postura de contraataque (En guardia) si la lleva y la puede usar ya, o null.
+# (03/12) Contra un muñeco que NO ataca no se usa: no sirve de nada y el estoque perdia 25 de cada 84 turnos poniendose.
+var _muneco_quieto := false
+
 func _postura_lista(yo: Combatant):
-	if _solo_basico:
+	if _solo_basico or _muneco_quieto:
 		return null
 	for ab in yo.abilities_combate:
 		if ab != null and ab.postura_contraataque and _habilidad_lista(yo, ab):

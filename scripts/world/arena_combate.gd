@@ -84,6 +84,8 @@ var _t: float = 0.0
 # es suelo, y los cuerpos se ven por encima.
 var circulo_centro: Vector2 = Vector2.ZERO
 var circulo_radio: float = 0.0
+# (03/12) UN PASO DE MARGEN (Recarga rapida): el circulo pequeño en el que moverte no cuenta. 0 = no lo hay.
+var circulo_margen: float = 0.0
 # Un bicho acercandose se pinta de otro color que tu: se lee de un vistazo de quien es el turno.
 var circulo_enemigo: bool = false
 
@@ -416,6 +418,13 @@ func _pintar_movimiento() -> void:
 	borde.a *= 0.8 + 0.2 * (0.5 + 0.5 * sin(_t * 2.2))
 	_aros.draw_texture(tex, AroPixel.esquina(circulo_centro, tex), borde)
 	_aros.draw_rect(Rect2(circulo_centro.round() - Vector2(2, 2), Vector2(4, 4)), Color(borde, 0.85))
+	# EL MARGEN: el mismo circulo en pequeño, mas claro y de raya seguida, para que se lea aparte.
+	if circulo_margen > 0.0 and circulo_margen < circulo_radio:
+		var claro: Color = Color(borde.lerp(Color.WHITE, 0.6), maxf(borde.a, 0.75))
+		var disco_m: Texture2D = AroPixel.disco(circulo_margen)
+		_aros.draw_texture(disco_m, AroPixel.esquina(circulo_centro, disco_m), Color(claro, 0.14))
+		var tex_m: Texture2D = AroPixel.textura(circulo_margen, int(m["trazo"]), int(m["tam"]), int(m["largo"]), 0)
+		_aros.draw_texture(tex_m, AroPixel.esquina(circulo_centro, tex_m), claro)
 
 
 func _ready() -> void:
@@ -527,7 +536,8 @@ func quitar_huella(clave: Variant) -> void:
 	huellas.erase(clave)
 
 
-func poner_circulo(centro: Vector2, radio: float, de_enemigo: bool = false) -> void:
+func poner_circulo(centro: Vector2, radio: float, de_enemigo: bool = false, margen: float = 0.0) -> void:
+	circulo_margen = margen
 	circulo_centro = centro
 	circulo_radio = radio
 	circulo_enemigo = de_enemigo

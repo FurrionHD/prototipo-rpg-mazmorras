@@ -569,6 +569,7 @@ func _volatil(c: Combatant) -> Dictionary:
 	# todavia. Lo cierra _reenlazar_coberturas, en una segunda pasada. Ver retomar().
 	return {"hp": c.current_hp, "mp": c.current_mp, "en": c.current_energy, "foco": c.foco_cargas,
 		"impulso": [c.impulso, c.impulso_ok],   # (02/12) el del mandoble
+		"tiro": [c.quieto_turno, c.firme_turnos, c.afianzado, c.extra_huida, c.carga_golpes],   # (03/12) el arco y la ballesta
 		"provocar": c.provocar_turnos, "estados": estados, "cd": cds,
 		# A QUIEN tiene provocado (10/10): por INDICE de enemigo, como la cobertura. Sin esto, al traspasar la pelea el que
 		# la recoge veia la Provocacion pero sin nadie provocado.
@@ -603,6 +604,13 @@ func _aplicar_volatil(c: Combatant, v: Dictionary) -> void:
 	c.current_mp = float(v.get("mp", c.current_mp))
 	c.current_energy = float(v.get("en", c.current_energy))
 	c.foco_cargas = int(v.get("foco", c.foco_cargas))
+	var ti = v.get("tiro", [])
+	if ti is Array and (ti as Array).size() >= 5:
+		c.quieto_turno = int(ti[0])
+		c.firme_turnos = int(ti[1])
+		c.afianzado = bool(ti[2])
+		c.extra_huida = float(ti[3])
+		c.carga_golpes = int(ti[4])
 	var imp = v.get("impulso", [])
 	if imp is Array and imp.size() >= 2:
 		c.impulso = int(imp[0])
@@ -788,7 +796,7 @@ func marcar_dueno(c: Combatant, peer: int) -> void:
 
 
 # Corre en EL ESPEJO: me toca mover a mi personaje. Se enseña la barra de acciones de siempre.
-func turno_mio(idx: int, seq: int = 0, radio: float = 0.0, preps: Array = []) -> void:
+func turno_mio(idx: int, seq: int = 0, radio: float = 0.0, preps: Array = [], margen: float = 0.0) -> void:
 	if not _pantalla._espejo or idx < 0 or idx >= _pantalla._aliados.size():
 		return
 	# YA CONTESTE A ESTA MISMA PETICION. Es el reenvio del heartbeat cruzandose con mi respuesta:
@@ -819,6 +827,7 @@ func turno_mio(idx: int, seq: int = 0, radio: float = 0.0, preps: Array = []) ->
 	# Las preparaciones ya hechas este turno (Cargar, Untar): recortan el menu y, en el mapa, el turno SIGUE
 	# desde donde empezo (no se vuelve a andar el radio entero desde donde lo he dejado).
 	_pantalla._preps_turno = preps.duplicate()
+	_pantalla.turno_mapa._margen_red = margen
 	_pantalla._mostrar_acciones()
 	# EN EL MAPA: a andar, con el radio que me manda quien lleva la pelea. El cuerpo es el MIO, el de
 	# verdad; su posicion la ven los demas por el canal del jugador.
@@ -886,7 +895,8 @@ func _enviar_peticion() -> void:
 	match String(pet.get("tipo", "")):
 		"accion":
 			Net.peleas.pedir_accion(_pantalla._esperando_a, int(pet.get("idx", 0)), seq,
-				float(pet.get("radio", 0.0)), pet.get("preps", []) as Array, _pantalla.pelea)
+				float(pet.get("radio", 0.0)), pet.get("preps", []) as Array, _pantalla.pelea,
+				float(pet.get("margen", 0.0)))
 		"frase":
 			Net.peleas.pedir_frase(_pantalla._esperando_a, int(pet.get("idx", 0)), pet.get("opciones", []),
 				String(pet.get("nombre", "")), int(pet.get("largo", 1)), seq, _pantalla.pelea, String(pet.get("apuntar", "")))

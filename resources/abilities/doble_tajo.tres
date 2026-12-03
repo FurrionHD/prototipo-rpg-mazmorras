@@ -25,7 +25,7 @@ excluye = Array[StringName]([&"tercer_tajo"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"golpes_extra_por_enemigo": ["set", 1.0], "potencia": ["presupuesto", 0.125], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"golpes_extra_por_enemigo": ["set", 0.7], "potencia": ["presupuesto", 0.125], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_dob_remate_combo"]
 script = ExtResource("nodo_mejora")
@@ -262,7 +262,10 @@ forma_radio = 69.0
 forma_apertura = 130.0
 suelo_roto = 17
 redirige_al_morir = true
-golpes_extra_por_enemigo = 0.7
+golpes_extra_por_enemigo = 0.4
+golpes_extra_max = 2
+area_modo = 2
+area_falloff = 0.95
 descripcion = "Combo fiable de tajos encadenados. Sin estados, pero sin depender de nada: daño sólido y barato, el pan de cada día de la espada."
 ; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
 arbol = [SubResource("NM_dob_tercer_tajo"), SubResource("NM_dob_mas_tajos"), SubResource("NM_dob_remate_combo"), SubResource("NM_dob_filo_fino"), SubResource("NM_dob_abanico_d"), SubResource("NM_dob_brazo_largo_d"), SubResource("NM_dob_filo_sangra"), SubResource("NM_dob_furia_filo"), SubResource("NM_dob_respiracion_d"), SubResource("NM_dob_linea_6"), SubResource("NM_dob_linea_7"), SubResource("NM_dob_linea_8"), SubResource("NM_dob_linea_9"), SubResource("NM_dob_linea_10"), SubResource("NM_dob_linea_11"), SubResource("NM_dob_linea_12"), SubResource("NM_dob_linea_13"), SubResource("NM_dob_linea_14"), SubResource("NM_dob_linea_15"), SubResource("NM_dob_linea_16")]

@@ -43,7 +43,7 @@ excluye = Array[StringName]([&"remolino_a"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"area_falloff": ["set", 0.85], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"area_falloff": ["set", 0.9], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_mol_remolino_a"]
 script = ExtResource("nodo_mejora")
@@ -301,7 +301,7 @@ suelo_roto = 5
 forma_apunte = 2
 forma_radio = 69.0
 area_modo = 2
-area_falloff = 0.75
+area_falloff = 0.85
 efectos = [SubResource("SA_sang")]
 efectos_por_golpe = true
 descripcion = "Un giro amplio del espadón que reparte tajos pesados y abre heridas sangrantes. Divide el riesgo en varias esquivas."

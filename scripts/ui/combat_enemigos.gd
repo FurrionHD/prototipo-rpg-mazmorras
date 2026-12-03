@@ -108,6 +108,9 @@ func _enemy_turn(e: Combatant) -> void:
 	# Estados alterados (KAN-58): tick al inicio del turno del enemigo.
 	var ev: Dictionary = e.tick_statuses()
 	_pantalla._log_tick(e, ev)
+	_pantalla.habilidades.tiro.tras_tick(e)   # (03/12) el detonador que se acaba, De un tiron
+	if _pantalla._state == _pantalla.State.FINISHED:
+		return
 	_pantalla.registro.abrir(e)   # (06/11) lo de despues es de SU accion: una fila en el registro
 	_pantalla._dps_add("DoT (estados)", float(ev.get("damage", 0.0)))   # sangrado/veneno/quemadura que le pusiste
 	_pantalla._update_hp()

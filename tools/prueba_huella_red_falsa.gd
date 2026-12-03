@@ -55,9 +55,10 @@ func salir_del_espejo() -> void:
 
 # --- TURNOS: anfitrion -> el espejo de ese humano ---
 
-func pedir_accion(peer: int, idx: int, seq: int = 0, radio: float = 0.0, preps: Array = [], _pe: PeleaViva = null) -> void:
+func pedir_accion(peer: int, idx: int, seq: int = 0, radio: float = 0.0, preps: Array = [], _pe: PeleaViva = null,
+		margen: float = 0.0) -> void:
 	if is_instance_valid(espejos.get(peer)):
-		espejos[peer].turno_mio(idx, seq, radio, preps)
+		espejos[peer].turno_mio(idx, seq, radio, preps, margen)
 
 
 func pedir_frase(peer: int, idx: int, opciones: Array, nombre: String, largo: int, seq: int = 0, _pe: PeleaViva = null, _apuntar: String = "") -> void:

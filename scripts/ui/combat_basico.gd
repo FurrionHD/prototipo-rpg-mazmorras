@@ -369,12 +369,7 @@ func _es_grande(yo: Combatant, obj: Combatant) -> bool:
 
 # ¿Se ha movido en este turno? (en el mapa: lejos de donde empezo, mas que la holgura de la gargola posada)
 func _se_ha_movido(yo: Combatant) -> bool:
-	if not _pantalla.tactico:
-		return false
-	var tm = _pantalla.turno_mapa
-	if not tm._inicio_turno.has(yo):
-		return false
-	return tm.pies_de(yo).distance_to(tm._inicio_turno[yo]) > tm.POSADA_HOLGURA
+	return not _pantalla.habilidades.tiro.esta_quieto(yo)   # (03/12) con Un paso de margen (Recarga rapida), tambien cuenta
 
 
 func _cercanos(yo: Combatant) -> Array:

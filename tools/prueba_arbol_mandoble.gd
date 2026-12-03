@@ -88,10 +88,10 @@ func _molinete() -> void:
 	_ver(ab.num_golpes(1, 1) == 3, "Un giro mas: 3 vueltas")
 	t.anotar_apunte([t.pies_de(yo).x, t.pies_de(yo).y])
 	var rep: Array = t.reparto_habilidad(ab, yo)
-	_ver(rep.size() == 3 and is_equal_approx(float(rep[0]["escala"]), 0.85 * 0.85),
-		"pilla a los tres, y a cada uno x0,85 dos veces (%s)" % str(rep.map(func(d): return d["escala"])))
+	_ver(rep.size() == 3 and is_equal_approx(float(rep[0]["escala"]), 0.9 * 0.9),
+		"pilla a los tres, y a cada uno x0,9 dos veces (%s)" % str(rep.map(func(d): return d["escala"])))
 	var base: Array = t.reparto_habilidad(_montar("molinete", ["molinete_ancho"]), yo)
-	_ver(base.size() == 3 and is_equal_approx(float(base[0]["escala"]), 0.75 * 0.75), "sin el nodo, x0,75 dos veces")
+	_ver(base.size() == 3 and is_equal_approx(float(base[0]["escala"]), 0.85 * 0.85), "sin el nodo, x0,85 dos veces")
 	var pre: float = yo.precision
 	_lanzar(ab, t.pies_de(yo))
 	_ver(yo.impulso == 2, "Remolino: a tres, +1 de mas (%d)" % yo.impulso)

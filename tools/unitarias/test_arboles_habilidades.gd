@@ -832,7 +832,7 @@ func test_espada_corta_numeros() -> void:
 	cierto(_de(Q, ["tajo_a_fondo", "romper_guardia", "mano_rapida_q", "desarmar_guardia"]).quita_guardia, "Desarmar la guardia")
 	var D: String = ESPADA % "doble_tajo"
 	igual(_de(D, ["tercer_tajo"]).golpes_si_uno, 1, "Tercer tajo: uno mas con uno solo")
-	cerca(_de(D, ["mas_tajos"]).golpes_extra_por_enemigo, 1.0, 0.0001, "Mas tajos: 1 por enemigo")
+	cerca(_de(D, ["mas_tajos"]).golpes_extra_por_enemigo, 0.7, 0.0001, "Mas tajos: 0,7 por enemigo")
 	cerca(_de(D, ["tercer_tajo", "remate_combo"]).ultimo_golpe_mult, 1.5, 0.0001, "Remate del combo: x1,5")
 	cerca(_de(D, ["mas_tajos", "abanico_d", "filo_sangra", "respiracion_d"]).energia_por_critico, 0.05, 0.0001, "Respiracion")
 	var C: String = ESPADA % "cambio_de_ritmo"

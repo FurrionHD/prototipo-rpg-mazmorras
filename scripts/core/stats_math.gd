@@ -544,6 +544,27 @@ static func imbue_proc_chance(base: float, stat: float, rival_resistencia: float
 # cambia la MAGNITUD: esquiva, critico y aturdir se siguen resolviendo igual, porque quien pega
 # sigue siendo el mismo con su misma Destreza.
 # (01/12, Culatazo) TODOS A UNA: a quien lleva su Marca, mas critico de todo el que le pegue.
+# (03/12) OS VEN EL BULTO (Lluvia de flechas): los compañeros de quien lo dejo A la vista. BLANCO FACIL (Flecha clavadora): las flechas
+# de quien lo clavo, mientras siga Enraizado.
+static func critico_tiro(attacker: Combatant, defender: Combatant) -> float:
+	var extra: float = blanco_facil(attacker, defender)
+	var vi = defender.get_status(StatusEffects.Id.A_LA_VISTA)
+	if vi != null:
+		var mejor: float = 0.0
+		for a in vi.autores:
+			if a["c"] != attacker:
+				mejor = maxf(mejor, float((a["ex"] as Dictionary).get("vista_crit", 0.0)))
+		extra += mejor
+	return extra
+
+
+static func blanco_facil(attacker: Combatant, defender: Combatant) -> float:
+	if not attacker.a_distancia or attacker.perfora:
+		return 0.0
+	var en = defender.get_status(StatusEffects.Id.ENRAIZADO)
+	return float(en.de_autor(attacker, "clav_facil")) if en != null else 0.0
+
+
 static func marca_crit_de(defender: Combatant) -> float:
 	var mk = defender.get_status(StatusEffects.Id.MARCA)
 	return float(mk.extra("marca_crit", 0.0)) if mk != null else 0.0
@@ -600,7 +621,7 @@ static func resolve_attack(attacker: Combatant, defender: Combatant,
 	# clamp, sobre la probabilidad ya resuelta, para que reduzca lo que de verdad te iban a sacar.
 	var crit_p := clampf(crit_chance(atk_dex, def_agi) + attacker.crit_bonus + attacker.crit_flat
 		+ attacker.status_crit_flat() + crit_extra + critico_espada(attacker, defender) - defender.crit_resist
-		+ attacker.crit_siguiente + marca_crit_de(defender), 0.0, 1.0)   # (30/11) + Leer el golpe (Postura de rodela)
+		+ attacker.crit_siguiente + marca_crit_de(defender) + critico_tiro(attacker, defender), 0.0, 1.0)   # (30/11) + Leer el golpe (Postura de rodela)
 	if defending:
 		crit_p *= DEFEND_CRIT_MULT
 	# EL ATURDIR VA POR DONDE VAN TODOS LOS ESTADOS. Hasta ahora tenia carril propio -- su propio
@@ -625,6 +646,9 @@ static func resolve_attack(attacker: Combatant, defender: Combatant,
 		print("[maza] %s tiene la guardia abierta: este golpe no se esquiva" % defender.nombre)
 	# (02/12, Golpe sismico) SUELO TRAICIONERO: con el suelo roto bajo los pies, hasta su turno no esquiva.
 	if puede_esquivar and defender.has_meta(&"sin_esquiva"):
+		puede_esquivar = false
+	# (03/12, Flecha clavadora) BLANCO FACIL: clavado no esquiva las flechas de quien lo clavo.
+	if puede_esquivar and blanco_facil(attacker, defender) > 0.0:
 		puede_esquivar = false
 	# 1) Esquiva: base − penalizacion de esquiva del defensor (escudo estorba). Sin 'puede_esquivar' (el apreton
 	# del Enrosque: te tiene rodeado) no hay a donde apartarse.

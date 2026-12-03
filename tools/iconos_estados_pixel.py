@@ -680,6 +680,8 @@ EMOJI = {
     "🐾": "al_acecho", "📎": "adherido", "🔪": "afilado", "🫂": "escolta", "🎲": "oportunista", "🪐": "orbita",
     "🤸": "esquivo", "🪶": "elitros", "🥗": "plato_brio", "🔩": "coraza_iman", "🍲": "plato_guardia", "🌌": "noche_luna", "🦴": "debil", "📯": "decreto", "🍮": "plato_arcano", "🍵": "plato_nucleo",
 }
+from glifos_tiro_pixel import EMOJI as _EMOJI_TIRO  # noqa: E402  (03/12) el arco y la ballesta
+EMOJI.update(_EMOJI_TIRO)
 
 
 # ------------------------------------------------------------------ LOS ICONOS DE LOS MENUS (05/11, "todo pixel"): los 76
