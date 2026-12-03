@@ -222,7 +222,7 @@ func forjar_tanda(base: Resource, metal: MaterialData, selecciones: Array, n: in
 	for lote in lotes_de_seleccion(gastos, uds_pieza, piezas):
 		# La rareza de ESTA pieza, con la calidad de las unidades que le han tocado.
 		var rareza: int = Forge.tirar_rareza(Forge.score_final(score_uds(lote), herr, bono_metal))
-		out.append(Game.crear_item(base, tier, rareza, {}))
+		out.append(Game.objetos.crear_item(base, tier, rareza, {}))
 		rarezas.append(Upgrades.rareza_nombre(rareza))
 	for i in ings.size():
 		var mat: MaterialData = ings[i]["material"]
@@ -351,7 +351,7 @@ func fabricar_mochila_tanda(hebillas: MaterialData, sel_heb: Dictionary, sel_cor
 	var rarezas: PackedStringArray = []
 	for lote in lotes_de_seleccion(gastos, uds, piezas):
 		var rareza: int = Forge.tirar_rareza(Forge.score_final(score_uds(lote), bono, bono_metal))
-		out.append(Game.crear_item(mochila_base(), tier, rareza, {}))
+		out.append(Game.objetos.crear_item(mochila_base(), tier, rareza, {}))
 		rarezas.append(Upgrades.rareza_nombre(rareza))
 	for i in mats.size():
 		Game.botica._consumir_seleccion_material(mats[i], gastos[i])
@@ -479,7 +479,7 @@ func fabricar_herramienta_tanda(tipo: int, lingote: MaterialData, sel_met: Dicti
 	var detalle: PackedStringArray = []
 	for lote in lotes_de_seleccion(gastos, uds, piezas):
 		var rareza: int = Forge.tirar_rareza(Forge.score_final(score_uds(lote), bono, bono_metal))
-		var t: Resource = Game.crear_item(base, tier, rareza, {}, true, banda)
+		var t: Resource = Game.objetos.crear_item(base, tier, rareza, {}, true, banda)
 		# La plantilla es la herramienta DE SERIE ("Hacha desafilada", "pesa mas de lo que corta"), y
 		# su nombre y su descripcion describen justo lo contrario de lo que acabas de forjar: sin
 		# esto, una prístina de cobre profundo se anunciaba como "Hacha desafilada · T1 Pristino". La

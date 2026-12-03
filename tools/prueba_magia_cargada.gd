@@ -69,7 +69,7 @@ func _sembrar(combat, quien: Combatant, d: Dictionary) -> void:
 func _correr() -> void:
 	sala = preload("res://tools/prueba_sala_propia.gd").new()
 	add_child(sala)
-	if not await sala.arrancar("prueba_magia_cargada", Game.PISO_ARENA):
+	if not await sala.arrancar("prueba_magia_cargada", Game.reloj_pisos.PISO_ARENA):
 		print("MAL: no arranca la sala")
 		get_tree().quit(1)
 		return
@@ -149,7 +149,7 @@ func _correr() -> void:
 	combat._casteos.erase(quien)
 
 	# 6) LA NOTA DE GAME: viaja con su sitio, una vez, y si no te dejan entrar vuelve SIN sitio y sigue cargada.
-	var pj: PersonajeData = Game.lider()
+	var pj: PersonajeData = Game.grupo.lider()
 	Game.conjuros.cargar_conjuro(desc, pj)
 	Game.conjuros.sitio_de_conjuro(sobre)
 	_ver(Game.conjuros.conjuro_cargado() == desc and Game.conjuros.conjuro_con_sitio(), "cargado y con sitio")

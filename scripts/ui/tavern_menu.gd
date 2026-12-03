@@ -15,7 +15,7 @@
 #  a elegir cuando toca regalo, y en la ficha el trato con el boton en el pie.
 #
 #  Aqui NO se despide a nadie: quien ficha se queda para siempre en la PLANTILLA. Quien BAJA
-#  contigo (como mucho Game.PARTY_MAX) se decide en el hogar, en el gestor de equipo.
+#  contigo (como mucho Game.grupo.PARTY_MAX) se decide en el hogar, en el gestor de equipo.
 # ============================================================
 
 extends "res://scripts/ui/taller_menu.gd"
@@ -50,17 +50,17 @@ func _pintar() -> void:
 	contador("%d monedas" % Game.money)
 	var gente: Array = []
 	gente.append_array(Game.party)
-	gente.append_array(Game.en_el_banquillo())
+	gente.append_array(Game.grupo.en_el_banquillo())
 	pintar_personas("TU GENTE", gente, -1, Game.party.size(), func(_i: int) -> void: pass)
 	# Con uno solo (tu) retratos() no pinta nada; el rotulo si, para que se lea que aun vas solo.
 	_fila_artesano_rotulo.visible = true
 	if gente.size() <= 1:
 		_fila_artesano_rotulo.text = "TU GENTE  ·  de momento vas solo"
 
-	if Game.fichaje_gratis():
+	if Game.grupo.fichaje_gratis():
 		stacks = []
 		var piezas: Array = []
-		for ruta in Game.PACK_ARMAS:
+		for ruta in Game.grupo.PACK_ARMAS:
 			var base: Resource = load(ruta)
 			if base == null:
 				continue
@@ -89,7 +89,7 @@ func _ficha_gratis(vb: VBoxContainer) -> void:
 		Upgrades.rareza_nombre(Upgrades.Rareza.COMUN)])
 	_filas_comunes(vb)
 	note(vb, "Elige su arma aquí al lado: así no baja a puños. Después eliges su nombre y su aspecto.")
-	note(vb, "Los siguientes ya se pagan: el segundo cuesta %d monedas, y cada uno cuesta el doble que el anterior. Se paga una vez: no hay sueldos ni cuotas." % roundi(Game.PRECIO_FICHAR_BASE * Game.PRECIO_FICHAR_MULT))
+	note(vb, "Los siguientes ya se pagan: el segundo cuesta %d monedas, y cada uno cuesta el doble que el anterior. Se paga una vez: no hay sueldos ni cuotas." % roundi(Game.grupo.PRECIO_FICHAR_BASE * Game.grupo.PRECIO_FICHAR_MULT))
 	var pie: VBoxContainer = acciones()
 	pie.add_child(HSeparator.new())
 	MenuScaffold._TPastillasModal.pastilla(pie, "Contratar gratis con %s" % str(base.get("nombre")).to_lower(),
@@ -97,7 +97,7 @@ func _ficha_gratis(vb: VBoxContainer) -> void:
 
 
 func _ficha_pago(vb: VBoxContainer) -> void:
-	var precio: int = Game.precio_fichar()
+	var precio: int = Game.grupo.precio_fichar()
 	MenuScaffold.titulo_item(vb, "Contratar a alguien más", AMBAR)
 	vb.add_child(HSeparator.new())
 	row(vb, "Cuesta", "%d monedas" % precio, VERDE if Game.tienda.puede_pagar(precio) else ROJO)
@@ -116,21 +116,21 @@ func _ficha_pago(vb: VBoxContainer) -> void:
 func _filas_comunes(vb: VBoxContainer) -> void:
 	row(vb, "Llega", "Nivel 1, con las cinco habilidades a 0")
 	row(vb, "En plantilla", "%d" % Game.plantilla.size())
-	row(vb, "Bajan contigo", "%d de %d" % [Game.party.size(), Game.PARTY_MAX])
-	if Game.party.size() >= Game.PARTY_MAX:
+	row(vb, "Bajan contigo", "%d de %d" % [Game.party.size(), Game.grupo.PARTY_MAX])
+	if Game.party.size() >= Game.grupo.PARTY_MAX:
 		note(vb, "Tu equipo ya va lleno: quien contrates ahora se queda en el hogar hasta que lo metas en el equipo desde allí.")
 
 
 func _abrir_creador(arma: Resource) -> void:
-	var gratis: bool = Game.fichaje_gratis()
-	var precio: int = Game.precio_fichar()
+	var gratis: bool = Game.grupo.fichaje_gratis()
+	var precio: int = Game.grupo.precio_fichar()
 	CreadorPersonaje.abrir(self,
 		"CONTRATAR  ·  GRATIS" if gratis else "CONTRATAR  ·  %d monedas" % precio,
 		"Llega a nivel 1 y trae %s de regalo." % str(arma.get("nombre")).to_lower() if gratis and arma != null
 			else "Llega a nivel 1, sin habilidades y sin equipo. Lo demás lo pones tú.",
 		"Contratar", {"color": CreadorPersonaje.COLOR_INICIAL},
 		func(nombre: String, asp: Dictionary):
-			var pj: PersonajeData = Game.fichar_en_taberna(nombre, asp, arma)
+			var pj: PersonajeData = Game.grupo.fichar_en_taberna(nombre, asp, arma)
 			if pj == null:
 				decir("No te llega el dinero.", false)
 			elif Game.party.has(pj):
@@ -151,11 +151,11 @@ var _vitrinas: Dictionary = {}
 
 func _vitrina(base: Resource) -> Resource:
 	if not _vitrinas.has(base):
-		_vitrinas[base] = Game.crear_item(base, 1, Upgrades.Rareza.COMUN, {}, false)
+		_vitrinas[base] = Game.objetos.crear_item(base, 1, Upgrades.Rareza.COMUN, {}, false)
 	return _vitrinas[base]
 
 
 func _vaciar_vitrina() -> void:
 	for copia in _vitrinas.values():
-		Game.item_meta.erase(copia)
+		Game.objetos.item_meta.erase(copia)
 	_vitrinas.clear()

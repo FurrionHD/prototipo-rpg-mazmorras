@@ -97,7 +97,7 @@ func _crear_personaje(_nombre_mundo: String) -> void:
 	_altas += 1
 	var pj := PersonajeData.new()
 	pj.nombre = "Prueba"
-	Game.asegurar_uid(pj)
+	Game.grupo.asegurar_uid(pj)
 	Net.partida.mandar_alta_personaje(pj)
 
 

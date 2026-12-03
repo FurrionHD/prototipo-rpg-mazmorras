@@ -90,7 +90,7 @@ func _tick_ataque(delta: float) -> void:
 				_jug._atk_buffer = Mod.ATK_BUFFER
 				# Toque corto a distancia de CONJURO: no ha llegado el espadazo, pero algo se puede
 				# hacer. Se dice, que si no el boton esta encendido y parece que no responde.
-				if Game.consumo.lleva_arma_magica(Game.lider()) and not _enemigos_a_tiro(Mod.RANGO_CASTEO).is_empty():
+				if Game.consumo.lleva_arma_magica(Game.grupo.lider()) and not _enemigos_a_tiro(Mod.RANGO_CASTEO).is_empty():
 					_jug._toast("Está demasiado lejos: mantén pulsado para recitar un hechizo.")
 		_atk_hold = 0.0
 	# El ESPACIO que no encontro a nadie se RECUERDA y se reintenta (ver ATK_BUFFER). Ojo: esto corre
@@ -132,7 +132,7 @@ func _arrancar_golpe() -> void:
 	_jug._golpe_t = Mod.DUR_GOLPE_2M if _jug._golpe_variante == 2 else Mod.DUR_GOLPE
 	# CON ARCO O BALLESTA el gesto es su disparo (MunecoJugador lo cambia) y la flecha sale cuando SUELTA: se
 	# acaba ahi, no a los 0,8 s del hachazo.
-	if Game.consumo.lleva_arma_distancia(Game.lider()):
+	if Game.consumo.lleva_arma_distancia(Game.grupo.lider()):
 		var ballesta: bool = Game.equipped_main is WeaponData \
 			and int((Game.equipped_main as WeaponData).tipo) == WeaponData.Tipo.BALLESTA
 		_jug._golpe_t = PoseDistancia.SUELTA_BALLESTA if ballesta else PoseDistancia.SUELTA_ARCO
@@ -152,7 +152,7 @@ func _try_attack(golpe_restante: float = -1.0) -> bool:
 	var candidatos: Array = _enemigos_a_tiro()
 	# CON ARCO O BALLESTA (02/10): sale un disparo hacia el mas cercano y la pelea se abre CUANDO LE LLEGA, igual
 	# que el conjuro. Empiezas lejos, que es justo la gracia.
-	if Game.consumo.lleva_arma_distancia(Game.lider()):
+	if Game.consumo.lleva_arma_distancia(Game.grupo.lider()):
 		for par in candidatos:
 			if par[1].has_method("atacado_por_jugador"):
 				_jug.casteo_jug._disparar_en_mapa(par[1])
@@ -190,7 +190,7 @@ func _enemigos_a_tiro(alcance: float = -1.0) -> Array:
 	if alcance <= 0.0:
 		# Con arco o ballesta, "a tiro" es su ALCANCE (en hueco, como en la pelea), con el mismo cono y la misma
 		# pared que el conjuro. Sin eso, el boton se encenderia a distancia de espadazo.
-		if Game.consumo.lleva_arma_distancia(Game.lider()):
+		if Game.consumo.lleva_arma_distancia(Game.grupo.lider()):
 			return _enemigos_a_tiro(_jug.casteo_jug._rango_disparo())
 		return _enemigos_en_zona_golpe()
 	var rango: float = alcance

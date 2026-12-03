@@ -475,7 +475,7 @@ func _probar_guardado() -> void:
 	print("\n-- Guardar y cargar --")
 	Game.biblioteca.clear()
 	Game.gacha_historial.clear()
-	var lider: PersonajeData = Game.lider()
+	var lider: PersonajeData = Game.grupo.lider()
 	lider.gacha_pity.clear()
 	var est: Dictionary = Game.gacha.gacha_estado(lider, Game.gacha.BANNER_ATAQUE)
 	est["n"][Upgrades.Rareza.EPICO] = 37
@@ -501,7 +501,7 @@ func _probar_guardado() -> void:
 	Game.gacha_historial.clear()
 	Game.gacha_historial.append({"nombre": "basura que no debería sobrevivir"})
 	Game.partidas.importar_partida(d)
-	var l2: PersonajeData = Game.lider()
+	var l2: PersonajeData = Game.grupo.lider()
 	_ok("al cargar vuelve el pity del líder",
 		_cuenta(l2, Upgrades.Rareza.EPICO) == 37 and _cuenta(l2, Upgrades.Rareza.LEGENDARIO) == 87)
 	_ok("y la cola pendiente",

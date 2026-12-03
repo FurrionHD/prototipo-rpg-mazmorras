@@ -621,7 +621,7 @@ func _abrir_pelea(enemy_nodes: Array, enemy_initiated: bool, pjs: Array, pe: Pel
 		return false
 	# Y NUNCA se pelea con un menu tapando la pantalla: en multi el mundo no se para, asi que te
 	# pueden embestir mirando el inventario. Se cierra a la fuerza ANTES de montar nada.
-	Game.cerrar_menus_abiertos()
+	Game.menus_juego.cerrar_menus_abiertos()
 
 	# Se filtran aqui los que no traigan EnemyData: abajo se les pide crear_combatant() y sin
 	# data reventaria a media construccion, con medio combate ya montado.
@@ -746,7 +746,7 @@ func _abrir_pelea(enemy_nodes: Array, enemy_initiated: bool, pjs: Array, pe: Pel
 		Game.arena_mapa.anunciar_mi_zona(pe.id, pe)
 	pe.montaje_ms = 0   # ya hay pantalla: el destrabe puede volver a vigilar
 	# La magia de apoyo con la que has entrado (ver player.casteo_jug._soltar_apoyo).
-	var quien: PersonajeData = pe.aliados_pjs[0] if not pe.aliados_pjs.is_empty() else Game.lider()
+	var quien: PersonajeData = pe.aliados_pjs[0] if not pe.aliados_pjs.is_empty() else Game.grupo.lider()
 	Game.conjuros._soltar_hechizo_de_entrada(combat, quien, pe)
 	# Y el canto que te interrumpieron al abrirse esta misma pelea: se sigue por su frase.
 	Game.conjuros._soltar_canto_a_medias(combat, quien, pe)
@@ -800,7 +800,7 @@ func _montar_pantalla_combate(combat: Node, jefe: int = -1, pe: PeleaViva = null
 	layer.add_child(combat)
 	pe.capa = layer
 
-	Game.entrar_modal(Game.Modal.COMBATE, layer)  # congela la mazmorra mientras luchas
+	Game.modales.entrar_modal(Game.menus_juego.Modal.COMBATE, layer)  # congela la mazmorra mientras luchas
 	# ...y deja de PINTARLA: la pantalla de combate la tapa entera.
 	# EN EL TACTICO NO: ahi la pelea ES el mapa. La capa es transparente y debajo tiene que verse la
 	# mazmorra, con los cuerpos en su sitio y la arena dibujada en el suelo. La pausa se queda
@@ -819,7 +819,7 @@ func _montar_pantalla_combate(combat: Node, jefe: int = -1, pe: PeleaViva = null
 func abrir_combate_espejo(roster: Dictionary) -> Node:
 	if Game._active_layer != null:
 		return null   # ya estoy en otra pantalla (una por maquina)
-	Game.cerrar_menus_abiertos()   # tampoco se espeja una pelea con un menu delante
+	Game.menus_juego.cerrar_menus_abiertos()   # tampoco se espeja una pelea con un menu delante
 	var combat := _combat_scene.instantiate()
 	combat.pelea = Game.pelea
 	combat.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -864,11 +864,11 @@ func _hay_jefe_en_roster(roster: Dictionary) -> bool:
 func _on_combate_espejo_cerrado(_won: bool = false, _hp := [], _mp := [], _en := [],
 		_muertos := [], _ehp := [], _duenos := [], _eest := []) -> void:
 	var acabada: bool = Game.arena_mapa._pelea_en_pantalla_acabada()   # antes de soltar la pantalla (ver _olvidar_zona_de_mi_pelea)
-	var huyo: bool = Game.arena_mapa._huyo_en_pantalla(Game._huida_pj)      # (tambien antes: lo mira en la pantalla)
-	Game.salir_modal(Game._active_layer)
+	var huyo: bool = Game.arena_mapa._huyo_en_pantalla(Game.grupo._huida_pj)      # (tambien antes: lo mira en la pantalla)
+	Game.modales.salir_modal(Game._active_layer)
 	Game.recolectar.esconder_mundo(false)
 	Game.arena_mapa._desmontar_arena_tactica(acabada)   # la arena y el encuadre de la camara, a su sitio
-	Game._aplicar_huida(acabada, huyo)
+	Game.grupo._aplicar_huida(acabada, huyo)
 	# ⚠️ LO QUE APILO _montar_pantalla_combate HAY QUE DESAPILARLO AQUI TAMBIEN. El espejo monta la
 	# pantalla por el mismo sitio que una pelea de verdad, pero se cierra por OTRA funcion: como esto
 	# faltaba, al pulsar Continuar en el espejo la musica de combate (o la de jefe) se quedaba en lo
@@ -877,7 +877,7 @@ func _on_combate_espejo_cerrado(_won: bool = false, _hp := [], _mp := [], _en :=
 	# es la misma escena.
 	Musica.desapilar()
 	Ambiente.pausar(false)
-	Game._bloquear_interaccion_jugador()
+	Game.menus_juego._bloquear_interaccion_jugador()
 	Net.jugadores.avisar_combate(false)
 	Net.peleas.salir_del_espejo()
 	if is_instance_valid(Game._active_layer):
@@ -912,14 +912,14 @@ func _on_combat_finished(player_won: bool, hp_left: Array = [], mp_left: Array =
 		Musica.desapilar()
 		Ambiente.pausar(false)
 		acabada = Game.arena_mapa._pelea_en_pantalla_acabada()   # antes de soltar la pantalla (ver _olvidar_zona_de_mi_pelea)
-		Game.salir_modal(pe.capa)
+		Game.modales.salir_modal(pe.capa)
 		Game.recolectar.esconder_mundo(false)
 	# La arena se va y la camara vuelve a su sitio. VA EN LOS DOS CIERRES (este y el del espejo):
 	# si se quedara puesta, seguirias jugando la mazmorra desde lejos y con un rectangulo pintado.
 	Game.arena_mapa._desmontar_arena_tactica(acabada, pe)
 	if not en_sala:
-		Game._aplicar_huida(acabada)
-		Game._bloquear_interaccion_jugador()  # que la tecla que cerro el combate no ataque otra vez al salir
+		Game.grupo._aplicar_huida(acabada)
+		Game.menus_juego._bloquear_interaccion_jugador()  # que la tecla que cerro el combate no ataque otra vez al salir
 		Net.jugadores.avisar_combate(false)
 	# OJO: Net.peleas.cerrar_pelea() NO va aqui. Es la que le devuelve a cada humano lo que vivio su
 	# doble, y lo lee de la ficha del doble... que todavia no se ha actualizado con el resultado
@@ -1034,7 +1034,7 @@ func _on_combat_finished(player_won: bool, hp_left: Array = [], mp_left: Array =
 	var causante: int = Net.peleas.causante_alboroto(pe)
 	if causante != 0:
 		print("[alboroto] la pelea que ejecuto es de %d: su ruido va a su nombre" % causante)
-	Game.sumar_alboroto(ALBOROTO_COMBATE + ALBOROTO_KILL * float(muertos.size()), causante, lugar_ruido)
+	Game.reloj_pisos.sumar_alboroto(ALBOROTO_COMBATE + ALBOROTO_KILL * float(muertos.size()), causante, lugar_ruido)
 
 	# Quitamos la capa del combate (con la pantalla dentro).
 	if is_instance_valid(pe.capa):
@@ -1047,4 +1047,4 @@ func _on_combat_finished(player_won: bool, hp_left: Array = [], mp_left: Array =
 	# Solo cuento MI grupo (dueño 0): en multi, el grupo de cada humano decide SU derrota por
 	# separado (los demas ya recibieron _moriste arriba). En solitario, mi grupo es el unico.
 	if anfitrion_derrotado:
-		Game.morir_jugador()
+		Game.muerte.morir_jugador()

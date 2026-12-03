@@ -23,10 +23,10 @@ func _ready() -> void:
 	Game.dev.entrar_arena_de_pruebas()
 	escribir_fase(1)
 	var t := 0.0
-	while (Net._mi_lugar != "piso:%d" % Game.PISO_ARENA or piso_de_b() != Game.PISO_ARENA) and t < 40.0:
+	while (Net._mi_lugar != "piso:%d" % Game.reloj_pisos.PISO_ARENA or piso_de_b() != Game.reloj_pisos.PISO_ARENA) and t < 40.0:
 		await _esperar(0.5)
 		t += 0.5
-	_ok(piso_de_b() == Game.PISO_ARENA, "los dos estamos en la arena (%.1f s)" % t)
+	_ok(piso_de_b() == Game.reloj_pisos.PISO_ARENA, "los dos estamos en la arena (%.1f s)" % t)
 	await _esperar(3.0)
 	var yo: Node2D = get_tree().get_first_node_in_group("player") as Node2D
 	Net.pisos.pedir_spawn_arena("res://scenes/actors/enemy/slime.tres", yo.global_position + Vector2(0, 130), {})

@@ -198,7 +198,7 @@ var _agotados: Dictionary = {}
 
 # QUE profundidad esta construida ahora mismo. NO se puede usar Game.current_floor para
 # guardar el estado al salir: cuando el piso se regenera, current_floor YA vale el piso
-# NUEVO (lo sube Game._cambiar_piso antes de llamarnos), y guardariamos los bichos del piso
+# NUEVO (lo sube Game.menus_juego._cambiar_piso antes de llamarnos), y guardariamos los bichos del piso
 # viejo bajo el numero del nuevo -> te los encontrarias esperandote abajo.
 var _piso_construido: int = 0
 
@@ -232,7 +232,7 @@ var avisos_piso: _TAvisosPiso = _TAvisosPiso.new(self)   # celdas y avisos
 
 
 func _ready() -> void:
-	add_to_group("dungeon_floor")  # asi Game._cambiar_piso nos encuentra
+	add_to_group("dungeon_floor")  # asi Game.menus_juego._cambiar_piso nos encuentra
 	z_index = -1                   # el piso se dibuja por detras del jugador y de los bichos
 
 	# SIN PARTIDA no hay mazmorra que construir. Pasa al ejecutar ESTA escena a pelo desde el
@@ -253,7 +253,7 @@ func _al_menu_principal() -> void:
 	get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")
 
 
-# Vuelve a trazar el piso ENTERO (lo llama Game._cambiar_piso). Sin recargar la escena: el
+# Vuelve a trazar el piso ENTERO (lo llama Game.menus_juego._cambiar_piso). Sin recargar la escena: el
 # jugador, su HUD y sus menus siguen vivos. Lo del piso viejo (bichos, cadaveres y lo que
 # hubiera por el suelo) se queda atras: bajas con lo que llevas encima.
 func regenerar(por_la_bajada: bool = false) -> void:
@@ -287,7 +287,7 @@ func _limpiar() -> void:
 
 func _construir(por_la_bajada: bool = false) -> void:
 	# El numero de piso PARA LA RED (1000 en la arena): con el se registran los enemigos y se guarda la
-	# foto. La fuerza de los enemigos sigue saliendo de Game.current_floor. Ver Game.PISO_ARENA.
+	# foto. La fuerza de los enemigos sigue saliendo de Game.current_floor. Ver Game.reloj_pisos.PISO_ARENA.
 	_piso_construido = _piso_red()
 	# Estado del boss: se recalcula en cada piso (las salidas se colocan mas abajo, y la sala
 	# del boss se decide al colocarlo).
@@ -477,7 +477,7 @@ func _es_arena() -> bool:
 
 func _piso_red() -> int:
 	var pv: PisoVivo = PisoVivo.de(self)
-	return pv.piso_red if pv != null else Game.piso_de_red()
+	return pv.piso_red if pv != null else Game.reloj_pisos.piso_de_red()
 # Los musgos que han florecido: los unicos que dan luz (ver Decorado._sembrar_flores).
 var _celdas_flor: Dictionary = {}
 # Las columnas de piedra de este piso (ver _sembrar_formaciones). Ya son roca en el generador; esta
@@ -524,7 +524,7 @@ func material_de_sitio(celda: Vector2i) -> MaterialData:
 # vez de guardarse aparte para que las restas de ahi abajo no tengan que saber de tipos: ver
 # Game.recolectar.RESPAWN_RETRASO_DESPENSA.
 func marcar_agotado(celda: Vector2i, retraso: float = 0.0) -> void:
-	var sello: float = Game.reloj_mundo() + retraso
+	var sello: float = Game.reloj_pisos.reloj_mundo() + retraso
 	_agotados[celda] = sello
 
 

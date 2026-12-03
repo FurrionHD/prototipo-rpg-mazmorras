@@ -234,7 +234,7 @@ func _pelea() -> void:
 	print("=== EN UNA PELEA ===")
 	sala = preload("res://tools/prueba_sala_propia.gd").new()
 	add_child(sala)
-	if not await sala.arrancar("prueba_mut_chillon", Game.PISO_ARENA):
+	if not await sala.arrancar("prueba_mut_chillon", Game.reloj_pisos.PISO_ARENA):
 		_ok(false, "arranca la sala")
 		return
 	sala.poner(CHILLON, Vector2(150, 0), {"mutacion": "pina"})
@@ -372,7 +372,7 @@ func _set_eco() -> void:
 		"equipped_pantalones": "cuero_pantalones", "equipped_botas": "cuero_botas"}
 	var n: int = 0
 	for slot in slots:
-		var it: Resource = Game.crear_item(load("res://resources/armor/%s.tres" % slots[slot]), 1, 1, {}, false)
+		var it: Resource = Game.objetos.crear_item(load("res://resources/armor/%s.tres" % slots[slot]), 1, 1, {}, false)
 		Game.desgaste.meta_de(it)["runas"] = {"set": "chillon", "subs": []}
 		pj.set(slot, it)
 		n += 1

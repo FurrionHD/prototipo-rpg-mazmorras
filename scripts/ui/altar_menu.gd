@@ -148,7 +148,7 @@ func abrir() -> void:
 		_aviso += "  El altar te limpia %d estado%s negativo%s." % [quitados, "" if quitados == 1 else "s",
 			"" if quitados == 1 else "s"]
 	_root.visible = true
-	Game.abrir_menu(self)   # para el mundo entero mientras el menu esta abierto
+	Game.menus_juego.abrir_menu(self)   # para el mundo entero mientras el menu esta abierto
 	_rebuild()
 	_ficha_arriba()
 
@@ -157,7 +157,7 @@ func _cerrar() -> void:
 	if _root == null:
 		return   # sin montar: nunca se abrio
 	_root.visible = false
-	Game.cerrar_menu(self)
+	Game.menus_juego.cerrar_menu(self)
 
 
 func _input(event: InputEvent) -> void:
@@ -178,7 +178,7 @@ func _pjs() -> Array:
 	var out: Array = []
 	for pj in Game.party:
 		out.append(pj)
-	for pj in Game.en_el_banquillo():
+	for pj in Game.grupo.en_el_banquillo():
 		out.append(pj)
 	return out
 
@@ -189,7 +189,7 @@ func _pj() -> PersonajeData:
 	var todos: Array = _pjs()
 	if _pj_sel < 0 or _pj_sel >= todos.size():
 		_pj_sel = 0
-	return todos[_pj_sel] if not todos.is_empty() else Game.lider()
+	return todos[_pj_sel] if not todos.is_empty() else Game.grupo.lider()
 
 
 func _pick_persona(i: int) -> void:
@@ -214,16 +214,16 @@ func _ficha_arriba() -> void:
 func mostrar_subida(aprendido: String = "") -> void:
 	if _root == null or not _root.visible:
 		return
-	_pj_sel = maxi(0, _pjs().find(Game.lider()))
+	_pj_sel = maxi(0, _pjs().find(Game.grupo.lider()))
 	var d: Dictionary = {}
 	for s in STATS:
 		d[s] = [-1, 0]
-	_deltas[Game.lider()] = d
-	_nuevas[Game.lider()] = []
-	_subidas[Game.lider()] = {aprendido: 0} if aprendido != "" else {}
-	_vistas[Game.lider()] = []
+	_deltas[Game.grupo.lider()] = d
+	_nuevas[Game.grupo.lider()] = []
+	_subidas[Game.grupo.lider()] = {aprendido: 0} if aprendido != "" else {}
+	_vistas[Game.grupo.lider()] = []
 	_aviso = "¡%s sube a nivel %d! Su poder queda grabado en su base y sus básicas vuelven a rango I." % [
-		Game.lider().nombre, Game.player_level]
+		Game.grupo.lider().nombre, Game.player_level]
 	_rebuild()
 
 
@@ -276,7 +276,7 @@ func _pintar_lateral(pj: PersonajeData) -> void:
 		MenuScaffold._TPiezasMenu.nota(_side, _aviso)
 	_side.add_child(HSeparator.new())
 
-	var es_lider: bool = pj == Game.lider()
+	var es_lider: bool = pj == Game.grupo.lider()
 	if not Game.party.has(pj):
 		# Los de casa SI pueden consolidar (es como se cobra lo que ganan en los encargos), pero ni
 		# descansan ni suben de nivel: para eso hay que bajarlos a la mazmorra.
@@ -407,7 +407,7 @@ func _pintar_ficha(pj: PersonajeData) -> void:
 	_content.add_child(acc)
 	var b_act: Button = MenuScaffold._TPastillasModal.pastilla(acc, "Actualizar estado", _actualizar.bind(pj))
 	b_act.custom_minimum_size = Vector2(0, MenuScaffold._TRejillas.ALTO_BOTON)
-	if pj == Game.lider() and Game.excelia.puede_subir_nivel():
+	if pj == Game.grupo.lider() and Game.excelia.puede_subir_nivel():
 		var b_lvl: Button = MenuScaffold._TPastillasModal.pastilla(acc, "★ Subir de nivel  (%d → %d)" % [
 			pj.level, pj.level + 1], _subir, false)
 		b_lvl.custom_minimum_size = Vector2(0, MenuScaffold._TRejillas.ALTO_BOTON)
@@ -710,5 +710,5 @@ func volver() -> void:
 	if Game._active_layer != null or Game.partidas.debug_panel_open:
 		return
 	_root.visible = true
-	Game.abrir_menu(self)
+	Game.menus_juego.abrir_menu(self)
 	_rebuild()

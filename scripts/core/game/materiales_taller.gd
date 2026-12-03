@@ -8,15 +8,15 @@ extends Node
 # escala el bonus (ver Forge.bonus_herreria y cía, que ahora hacen MAX × factor).
 # PELETERIA la pone EL ARTESANO que esté al mando en la peletería, no el líder: ver artesano().
 func peleteria_activa() -> float:
-	return Game.desarrollos.factor_desarrollo("peleteria", Game.artesano("peleteria"))
+	return Game.desarrollos.factor_desarrollo("peleteria", Game.grupo.artesano("peleteria"))
 
 # HERRERIA y CARPINTERIA: UN factor que vale para refinar (subir la calidad) y para forjar (empujar la
 # rareza). Los pone el artesano de su taller. Ver refinar() y forjar_tanda.
 func herreria_activa() -> float:
-	return Game.desarrollos.factor_desarrollo("herreria", Game.artesano("herreria"))
+	return Game.desarrollos.factor_desarrollo("herreria", Game.grupo.artesano("herreria"))
 
 func carpinteria_activa() -> float:
-	return Game.desarrollos.factor_desarrollo("carpinteria", Game.artesano("carpinteria"))
+	return Game.desarrollos.factor_desarrollo("carpinteria", Game.grupo.artesano("carpinteria"))
 
 # Cocina: el oficio del COCINERO. Hermano de Mezcla, y por los mismos dos efectos (racion doble y
 # platos mas potentes). Va aparte a proposito: hasta el 05/08 cocinar sumaba a mezcla_exp, o sea que
@@ -24,7 +24,7 @@ func carpinteria_activa() -> float:
 # La pone EL ARTESANO de la cocina, tambien al COMER (comer_plato): "el cocinero de la casa" es quien
 # hace que lo que se come alimente mas, no el que se lo come (decision del usuario, 16/09).
 func cocina_activa() -> float:
-	return Game.desarrollos.factor_desarrollo("cocina", Game.artesano("cocina"))
+	return Game.desarrollos.factor_desarrollo("cocina", Game.grupo.artesano("cocina"))
 
 # El oficio de taller que empuja ESTA receta: Cocina si es un plato, Mezcla si es una poción. Es el
 # hermano de _oficio_forja_activo (Carpinteria en armas magicas, Herreria en el resto), y existe por
@@ -37,7 +37,7 @@ func _es_receta_cocina(receta: RecipeData) -> bool:
 
 # La pone EL ARTESANO de la boticaria (ver artesano()).
 func mezcla_activa() -> float:
-	return Game.desarrollos.factor_desarrollo("mezcla", Game.artesano("mezcla"))
+	return Game.desarrollos.factor_desarrollo("mezcla", Game.grupo.artesano("mezcla"))
 
 # Cada metal, su cadena: el TIER se conserva de la veta a la hebilla.
 #   mineral -> lingote -> chapa (armaduras) / hebillas (mochilas)
@@ -461,9 +461,9 @@ func material_visto(mat: MaterialData) -> bool:
 		return true
 	# En un MUNDO COMPARTIDO tambien cuenta lo que sepa cualquiera que haya jugado en el, aunque hoy no
 	# este: el host entrando solo sigue viendo lo que descubrio su hermano.
-	if Game.mundo_compartido:
-		for ident in Game.jugadores_mundo:
-			var jd = Game.jugadores_mundo[ident]
+	if Game.grupo.mundo_compartido:
+		for ident in Game.grupo.jugadores_mundo:
+			var jd = Game.grupo.jugadores_mundo[ident]
 			if jd is JugadorData and (jd as JugadorData).materiales_vistos.has(id):
 				return true
 	return false

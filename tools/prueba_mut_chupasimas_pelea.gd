@@ -81,7 +81,7 @@ func _correr() -> void:
 	print("2) LA PELEA")
 	sala = preload("res://tools/prueba_sala_propia.gd").new()
 	add_child(sala)
-	if not await sala.arrancar("prueba_mut_chupasimas_pelea", Game.PISO_ARENA):
+	if not await sala.arrancar("prueba_mut_chupasimas_pelea", Game.reloj_pisos.PISO_ARENA):
 		_ver(false, "arranca la sala")
 		return
 	sala.poner(RUTA, Vector2(120, -60))

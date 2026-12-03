@@ -220,7 +220,7 @@ func _ficha(vb: VBoxContainer) -> void:
 	# dura), todo derivado de sus efectos: aqui no hay ni una cifra escrita a mano.
 	MenuScaffold.titulo(vb, "LO QUE HACE", 13)
 	var hace := Label.new()
-	hace.text = res.resumen(Game.player_max_hp(), Game.player_max_mp())
+	hace.text = res.resumen(Game.numeros_jugador.player_max_hp(), Game.numeros_jugador.player_max_mp())
 	hace.add_theme_color_override("font_color", Color(0.85, 0.88, 0.92))
 	vb.add_child(hace)
 	if res.descripcion != "":

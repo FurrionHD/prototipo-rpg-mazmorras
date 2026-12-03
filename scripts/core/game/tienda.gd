@@ -196,7 +196,7 @@ func recomprar(idx: int) -> bool:
 		return false
 	var item: Resource = e["item"]
 	if item is ArmorData:
-		Game.add_owned_armor(item as ArmorData)
+		Game.objetos.add_owned_armor(item as ArmorData)
 	elif item is BackpackData:
 		if not Game.owned_mochilas.has(item):
 			Game.owned_mochilas.append(item)
@@ -204,7 +204,7 @@ func recomprar(idx: int) -> bool:
 		if not Game.owned_tools.has(item):
 			Game.owned_tools.append(item as ToolData)
 	else:
-		Game.add_owned_weapon(item)
+		Game.objetos.add_owned_weapon(item)
 	recompra.remove_at(idx)
 	print("[tienda] Recompras %s por %d. Dinero: %d" % [
 		Game.escaparate.item_display_name(item), int(e["precio"]), Game.money])
@@ -219,7 +219,7 @@ func comprar_equipo_tier(base: Resource, tier: int) -> Resource:
 	var precio: int = precio_compra_tier(base, tier)
 	if not gastar(precio):
 		return null
-	var item: Resource = Game.crear_item(base, tier, Upgrades.Rareza.COMUN, {})
+	var item: Resource = Game.objetos.crear_item(base, tier, Upgrades.Rareza.COMUN, {})
 	print("[tienda] Compras %s por %d. Dinero: %d" % [Game.escaparate.item_display_name(item), precio, Game.money])
 	return item
 
@@ -258,7 +258,7 @@ func comprar_material(base: MaterialData, n: int = 1) -> bool:
 		return false
 	# NO se mira la sobrecarga a proposito: recolectar tampoco la mira. Pasarte de peso te FRENA
 	# (esta_sobrecargado), no te impide coger cosas.
-	Game.guardar_material(MaterialItem.crear(base, MaterialItem.Calidad.NORMAL))   # una, por el embudo (carbon aparte)
+	Game.bolsa_pesca.guardar_material(MaterialItem.crear(base, MaterialItem.Calidad.NORMAL))   # una, por el embudo (carbon aparte)
 	if n > 1:
 		(Game.carbonera if int(base.tipo) == MaterialData.Tipo.COMBUSTIBLE else Game.bolsa).anadir_de(
 			base, MaterialItem.Calidad.NORMAL, n - 1)

@@ -13,7 +13,7 @@
 #  jugador, el host se lo PREGUNTA a su dueño. Si rechaza (o no contesta en PLAZO_PETICION segundos),
 #  se le avisa al que lo pidio de que no quiere el cambio y no se toca nada.
 #
-#  PUESTOS FIJOS CON HUECOS (16/09, lo pidio el usuario): la formacion son Game.PARTY_MAX puestos y un
+#  PUESTOS FIJOS CON HUECOS (16/09, lo pidio el usuario): la formacion son Game.grupo.PARTY_MAX puestos y un
 #  puesto puede estar VACIO (""). Antes era una lista compacta: quitar a uno corria a los de detras y
 #  no se podia dejar a nadie en el puesto 2 con el 1 libre, asi que en compañia, quitar a tu personaje y
 #  volver a ponerlo obligaba a mover otra vez al de tu amigo. Ver encajar().
@@ -57,7 +57,7 @@ func formacion() -> Array:
 # su puesto VACIO (sin correr a nadie) y el nuevo ocupa el primer hueco libre.
 static func encajar(puestos: Array, van: Array) -> Array:
 	var out: Array = puestos.duplicate()
-	while out.size() < Game.PARTY_MAX:
+	while out.size() < Game.grupo.PARTY_MAX:
 		out.append("")
 	for i in out.size():
 		if not String(out[i]).is_empty() and not van.has(String(out[i])):
@@ -70,7 +70,7 @@ static func encajar(puestos: Array, van: Array) -> Array:
 			out[libre] = u
 		else:
 			out.append(u)
-	while out.size() > Game.PARTY_MAX and String(out[-1]).is_empty():
+	while out.size() > Game.grupo.PARTY_MAX and String(out[-1]).is_empty():
 		out.pop_back()
 	return out
 
@@ -279,7 +279,7 @@ func _duenos() -> Dictionary:
 func _nombre_de(identidad: String) -> String:
 	if identidad == Identidad.id:
 		return Identidad.nombre
-	var jd: JugadorData = Game.jugadores_mundo.get(identidad)
+	var jd: JugadorData = Game.grupo.jugadores_mundo.get(identidad)
 	if jd != null and not jd.nombre_visible.is_empty():
 		return jd.nombre_visible
 	for f in Net.hogar.roster_hogar():

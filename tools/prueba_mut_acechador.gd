@@ -129,7 +129,7 @@ func _pelea() -> void:
 		and is_equal_approx(ed.mutacion_de(&"cazador").paciencia_extra, 0.5), "los dos con Paciencia: 3 turnos, +50 %")
 	sala = preload("res://tools/prueba_sala_propia.gd").new()
 	add_child(sala)
-	if not await sala.arrancar("prueba_mut_acechador", Game.PISO_ARENA):
+	if not await sala.arrancar("prueba_mut_acechador", Game.reloj_pisos.PISO_ARENA):
 		_ok(false, "arranca la sala")
 		return
 	sala.poner(ACECHADOR, Vector2(150, 0), {"mutacion": "sombra"})
@@ -327,7 +327,7 @@ func _set_noche_luna(combat: Node, ca: Combatant, yo: Combatant) -> void:
 		"equipped_pantalones": "cuero_pantalones", "equipped_botas": "cuero_botas"}
 	var n: int = 0
 	for slot in slots:
-		var it: Resource = Game.crear_item(load("res://resources/armor/%s.tres" % slots[slot]), 1, 1, {}, false)
+		var it: Resource = Game.objetos.crear_item(load("res://resources/armor/%s.tres" % slots[slot]), 1, 1, {}, false)
 		Game.desgaste.meta_de(it)["runas"] = {"set": "acechador", "subs": []}
 		pj.set(slot, it)
 		n += 1

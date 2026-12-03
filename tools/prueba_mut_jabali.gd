@@ -112,7 +112,7 @@ func _correr() -> void:
 func _pelea() -> void:
 	sala = preload("res://tools/prueba_sala_propia.gd").new()
 	add_child(sala)
-	if not await sala.arrancar("prueba_mut_jabali", Game.PISO_ARENA):
+	if not await sala.arrancar("prueba_mut_jabali", Game.reloj_pisos.PISO_ARENA):
 		_ver(false, "arranca la sala")
 		return
 	sala.poner("res://scenes/actors/enemy/jabali.tres", Vector2(90, 0), {})

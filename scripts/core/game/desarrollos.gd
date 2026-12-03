@@ -25,7 +25,7 @@ func tier_puntos(tier: int) -> float:
 # se miraba el desarrollo del que va en cabeza, así que un artesano con Herrería B cobraba puntos de
 # tier como si no la tuviera —y, al revés, el trabajo de uno sin oficio cobraba por el rango ajeno.
 func _puntos_oficio(id: String, tier: int) -> float:
-	return tier_puntos(tier) if desarrollo_rango(id, Game.artesano(id)) > 0 else 1.0
+	return tier_puntos(tier) if desarrollo_rango(id, Game.grupo.artesano(id)) > 0 else 1.0
 
 # Requisito (valor del contador) para alcanzar `rango` de un desarrollo de base `umbral`. `mult` es
 # lo que pide cada escalon sobre el anterior: por defecto RANGO_MULT, o el `rango_mult` propio del
@@ -39,7 +39,7 @@ func _mult_de_rango(d: Dictionary) -> float:
 
 # Rango actual de un desarrollo (0 = no adquirido) y helpers.
 func desarrollo_rango(id: String, pj: PersonajeData = null) -> int:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	return int(p.desarrollos_rango.get(id, 0))
 
 func tiene_desarrollo(id: String) -> bool:
@@ -90,7 +90,7 @@ func _req_cumplido(d: Dictionary, pj: PersonajeData = null) -> bool:
 	# _subir_rangos_desarrollo). Leerlo por Game no vale desde que existe el ARTESANO: peleteria_exp
 	# devuelve el del que esté curtiendo, así que al líder se le habría ofrecido la Peletería por el
 	# trabajo de otro. El respaldo por Game se queda para un contador que no viva en la ficha.
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	var nombre_cont: String = str(d.get("contador", ""))
 	var cont: float = float(p.get(nombre_cont)) if nombre_cont in p else float(get(nombre_cont))
 	return cont >= float(d.get("umbral", 0.0))
@@ -99,7 +99,7 @@ func _req_cumplido(d: Dictionary, pj: PersonajeData = null) -> bool:
 # umbral del rango siguiente (base × 2.5^(rango-1)). Lo llama actualizar_estado: no hay que subir de
 # nivel para subir de rango. El contador de un desarrollo elegido NO se resetea (ver subir_nivel).
 func _subir_rangos_desarrollo(pj: PersonajeData = null) -> void:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	for id in p.desarrollos_rango.keys():
 		var d: Dictionary = desarrollo_por_id(str(id))
 		if d.is_empty():
@@ -144,7 +144,7 @@ func poner_contador(pj: PersonajeData, nombre: String, v: float) -> void:
 # Progreso hacia el SIGUIENTE rango (o el desbloqueo si no lo tienes), DE UNA PERSONA (por defecto,
 # el líder). Lo usa el panel de DEBUG.
 func desarrollo_progreso(d: Dictionary, pj: PersonajeData = null) -> Dictionary:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	var cont: String = str(d.get("contador", ""))
 	var umbral: float = float(d.get("umbral", 0.0))
 	var rango: int = desarrollo_rango(str(d.get("id", "")), p)
@@ -179,7 +179,7 @@ func desarrollo_gain_mult(_abil: String, pj: PersonajeData = null) -> float:
 # escribía con set(), o sea por las propiedades puente de Game: las de oficio caen en el ARTESANO,
 # así que subir de nivel el líder le borraba al herrero de la cuadrilla lo que llevaba fundido.
 func _reset_contadores_no_elegidos(pj: PersonajeData = null) -> void:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	for d in Game.excelia.DESARROLLOS:
 		if desarrollo_rango(str(d["id"]), p) > 0:
 			continue

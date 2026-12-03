@@ -926,7 +926,7 @@ func _moriste(pelea: int = 0) -> void:
 	var p: Node = _pantalla_combate()
 	if p != null and p.has_method("cerrar_espejo"):
 		p.cerrar_espejo()   # -> Game.en_pelea._on_combate_espejo_cerrado: recoge la capa y el modal
-	Game.morir_jugador()
+	Game.muerte.morir_jugador()
 
 
 # Corre en EL DUEÑO de los personajes: lo que vivio cada doble se aplica a su ficha de verdad.
@@ -1114,8 +1114,8 @@ func _fichas_de_mi_grupo() -> Array:
 # Mi grupo en ORDEN DE FORMACION: el lider primero y detras los acompañantes. Es el orden en el que
 # se ofrecen para la pelea compartida (formacion decidida: pos 1 seguro, pos 2 si queda hueco).
 func _mi_formacion() -> Array:
-	var out: Array = [Game.lider()]
-	for comp in Game.companeros():
+	var out: Array = [Game.grupo.lider()]
+	for comp in Game.grupo.companeros():
 		out.append(comp)
 	return out
 
@@ -1690,7 +1690,7 @@ func _retoma_tu_pelea(id: int, roster: Dictionary, pares: Array) -> void:
 
 
 func _mio_de_la_plantilla(uid: String) -> PersonajeData:
-	var pj: PersonajeData = Game.pj_por_uid(uid)
+	var pj: PersonajeData = Game.grupo.pj_por_uid(uid)
 	if pj != null:
 		return pj
 	for x in Game.party:

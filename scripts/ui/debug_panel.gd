@@ -446,7 +446,7 @@ func _build_desarrollo(vb: VBoxContainer) -> void:
 	b_up.pressed.connect(func():
 		if not Game.excelia.puede_subir_nivel():
 			Game.guardianes_vencidos[Game.player_level + 1] = true
-			if not Game.excelia.tiene_rango_c(Game.lider()):
+			if not Game.excelia.tiene_rango_c(Game.grupo.lider()):
 				Game.dev.debug_set_abilities(600, Game.player_resistencia, Game.player_destreza,
 					Game.player_agilidad, Game.player_magia)
 		_toggle()   # cierra el panel de debug
@@ -471,7 +471,7 @@ func _build_desarrollo(vb: VBoxContainer) -> void:
 	var b_fill := Button.new()
 	b_fill.text = "Rellenar contadores del líder (desbloquear todo)"
 	b_fill.pressed.connect(func():
-		var pj: PersonajeData = Game.lider()
+		var pj: PersonajeData = Game.grupo.lider()
 		for d in Game.excelia.DESARROLLOS:
 			if str(d.get("req", "")) != "exp":
 				continue
@@ -486,7 +486,7 @@ func _sync_desarrollo() -> void:
 	if _desarrollo_list == null:
 		return
 	MenuScaffold.vaciar(_desarrollo_list)
-	var quien: PersonajeData = Game.lider()
+	var quien: PersonajeData = Game.grupo.lider()
 	for d in Game.excelia.DESARROLLOS:
 		var p: Dictionary = Game.desarrollos.desarrollo_progreso(d, quien)
 		var rango: int = int(p["rango"])
@@ -841,7 +841,7 @@ func _on_crear() -> void:
 	# La BANDA solo la usan las herramientas: en las demas categorias el selector esta oculto y vale 0,
 	# que es el default con el que crear_item ha nacido siempre.
 	var banda: int = _forja_banda if _forja_cat() == "herramienta" else 0
-	var item: Resource = Game.crear_item(base, _forja_tier, _forja_rareza, _forja_mejoras, true, banda)
+	var item: Resource = Game.objetos.crear_item(base, _forja_tier, _forja_rareza, _forja_mejoras, true, banda)
 	print("[dev] Forjado y añadido al baúl: ", Game.escaparate.item_display_name(item))
 
 
@@ -1176,7 +1176,7 @@ func _build_spells(vb: VBoxContainer) -> void:
 
 
 func _set_spell(pressed: bool, spell: SpellData) -> void:
-	var pj: PersonajeData = Game.lider()
+	var pj: PersonajeData = Game.grupo.lider()
 	if not pressed:
 		Game.saber.quitar_hechizo(spell, pj)
 		return

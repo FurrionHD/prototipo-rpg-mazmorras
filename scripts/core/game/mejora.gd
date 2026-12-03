@@ -408,7 +408,7 @@ func fundir_item(item: Resource) -> bool:
 		Game.owned_tools.erase(item)
 	else:
 		Game.owned_weapons.erase(item)
-	Game.item_meta.erase(item)
+	Game.objetos.item_meta.erase(item)
 
 	var partes: PackedStringArray = []
 	for m in (d["materiales"] as Array):

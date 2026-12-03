@@ -64,7 +64,7 @@ func _correr() -> void:
 	# viejo (entrar_arena_de_pruebas + pedir_spawn_arena) se pedia la arena a si mismo por red y se quedaba en el pueblo.
 	var sala = preload("res://tools/prueba_sala_propia.gd").new()
 	add_child(sala)
-	if not await sala.arrancar("lamina_escudo_agua", Game.PISO_ARENA):
+	if not await sala.arrancar("lamina_escudo_agua", Game.reloj_pisos.PISO_ARENA):
 		print("MAL: no arranca la sala")
 		get_tree().quit(1)
 		return

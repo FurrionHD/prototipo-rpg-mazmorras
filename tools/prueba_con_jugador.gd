@@ -27,7 +27,7 @@ var _entrado := false
 
 # Prepara la ranura, lanza la sala, me conecto y bajo a 'destino' (la arena, o un piso por la puerta del pueblo). false si
 # algo no llega.
-func arrancar(nombre: String, ranura: int, destino: int = Game.PISO_ARENA) -> bool:
+func arrancar(nombre: String, ranura: int, destino: int = Game.reloj_pisos.PISO_ARENA) -> bool:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	slot = ranura
 	puerto = 24500 + ranura
@@ -90,7 +90,7 @@ func arrancar(nombre: String, ranura: int, destino: int = Game.PISO_ARENA) -> bo
 	if destino <= 0:
 		print("[con jugador] %s: sala en el puerto %d, ranura %d, en el pueblo" % [nombre, puerto, slot])
 		return true
-	if destino == Game.PISO_ARENA:
+	if destino == Game.reloj_pisos.PISO_ARENA:
 		Game.dev.entrar_arena_de_pruebas()
 	else:
 		Net.pisos.solicitar_entrar(destino)

@@ -27,7 +27,7 @@ func _correr() -> void:
 		Game.partidas.importar_partida(ref)
 	var mu := MunecoJugador.new()
 	add_child(mu)
-	mu.montar(Game.lider())
+	mu.montar(Game.grupo.lider())
 	_ver(mu._capas.size() > 3, "el muñeco tiene capas (%d)" % mu._capas.size())
 
 	# 1) ANDANDO
@@ -71,7 +71,7 @@ func _correr() -> void:
 	mu.animar(andar)
 	for k in 10:
 		await get_tree().process_frame
-	mu.montar(Game.lider())
+	mu.montar(Game.grupo.lider())
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var f_ahora: int = mu._marco_actual()

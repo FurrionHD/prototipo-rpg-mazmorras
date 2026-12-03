@@ -67,10 +67,10 @@ func _correr() -> void:
 	# La arena me deja lejos de donde me tiene la sala, y alli mi cuerpo llega ANDANDO: hasta que no llegue, para ella
 	# estoy a cientos de px y lo que apunto se queda sin alcance (con carga salia fallo a ratos).
 	await j._esperar(10.0)
-	var pj: PersonajeData = Game.lider()
+	var pj: PersonajeData = Game.grupo.lider()
 	var sp: SpellData = load(DESCARGA)
-	pj.current_mp = Game.player_max_mp(pj)
-	var mp0: float = Game.player_mp(pj)
+	pj.current_mp = Game.numeros_jugador.player_max_mp(pj)
+	var mp0: float = Game.numeros_jugador.player_mp(pj)
 
 	# 1) RECITADO ENTERO SIN NADIE A TIRO.
 	j.apartar_enemigos()
@@ -84,7 +84,7 @@ func _correr() -> void:
 		c._responder(sp.frases[k], sp.frases[k])
 	await j._esperar(0.3)
 	_ver(Game.conjuros.conjuro_cargado() == sp, "recitado sin enemigos: queda cargado")
-	_ver(Game.player_mp(pj) < mp0, "y ya esta pagado")
+	_ver(Game.numeros_jugador.player_mp(pj) < mp0, "y ya esta pagado")
 	_ver(not Game.en_pelea.combate_activo(), "y no abre pelea")
 	var carga: Node = yo.casteo_jug._conjuro_cargado
 	_ver(is_instance_valid(carga), "sale su pieza en el mapa")
@@ -116,10 +116,10 @@ func _correr() -> void:
 	var p: Node = j.pantalla()
 	_ver(Game.conjuros.conjuro_cargado() == null, "el conjuro se va con la ficha")
 	var v0: float = _vida_enemigos(p)
-	var mp_dentro: float = Game.player_mp(pj)
+	var mp_dentro: float = Game.numeros_jugador.player_mp(pj)
 	var bajo: bool = await _hasta_pasando(p, func() -> bool: return _vida_enemigos(p) < v0 or Net.peleas.espejando() == false, 40.0)
 	_ver(bajo, "en su turno sale solo y le baja la vida al enemigo (%.0f -> %.0f)" % [v0, _vida_enemigos(p) if is_instance_valid(p) else 0.0])
-	_ver(is_equal_approx(Game.player_mp(pj), mp_dentro), "sin volver a cobrarlo")
+	_ver(is_equal_approx(Game.numeros_jugador.player_mp(pj), mp_dentro), "sin volver a cobrarlo")
 	if is_instance_valid(p) and Net.peleas.espejando():
 		await j.huir()
 		await j._hasta(func() -> bool: return not Net.peleas.espejando(), 30.0)

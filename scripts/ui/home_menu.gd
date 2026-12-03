@@ -208,7 +208,7 @@ func abrir() -> void:
 	_aviso = ""
 	_construir()
 	_root.visible = true
-	Game.abrir_menu(self)
+	Game.menus_juego.abrir_menu(self)
 	_rebuild()
 
 
@@ -218,10 +218,10 @@ func _cerrar() -> void:
 	# Si has mandado a TODOS a casa, alguien tiene que llevar el cuerpo: baja tu original.
 	# Va aqui porque _cerrar es el embudo de los TRES caminos de cierre -- la tecla Esc (_input de
 	# abajo), el boton del scaffold, y el cierre a la fuerza cuando te embiste un bicho
-	# (Game.cerrar_menus_abiertos). Game.lider() ya rellena con el original el solo; esto solo lo
+	# (Game.menus_juego.cerrar_menus_abiertos). Game.grupo.lider() ya rellena con el original el solo; esto solo lo
 	# adelanta para que sea determinista y para poder avisar.
 	if Game.party.is_empty():
-		var solo: PersonajeData = Game.lider()
+		var solo: PersonajeData = Game.grupo.lider()
 		var p: Node = get_tree().get_first_node_in_group("player")
 		if p != null and p.has_method("refrescar_lider"):
 			p.refrescar_lider()
@@ -231,7 +231,7 @@ func _cerrar() -> void:
 	if almacen.has_method("al_cerrar"):
 		almacen.al_cerrar()
 	_root.visible = false
-	Game.cerrar_menu(self)
+	Game.menus_juego.cerrar_menu(self)
 
 
 func _input(event: InputEvent) -> void:

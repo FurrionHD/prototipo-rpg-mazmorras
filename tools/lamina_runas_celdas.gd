@@ -36,7 +36,7 @@ func _ready() -> void:
 		["chillon", "res://resources/armor/cuero_casco.tres", 2, 4, 2],
 		["acechador", "res://resources/armor/cuero_pecho.tres", 2, 4, 2]]
 	for d in defs:
-		var it: Resource = Game.crear_item(load(d[1]), int(d[2]), int(d[3]), {}, false)
+		var it: Resource = Game.objetos.crear_item(load(d[1]), int(d[2]), int(d[3]), {}, false)
 		if String(d[0]) != "":
 			var subs: Array = []
 			for k in int(d[4]):

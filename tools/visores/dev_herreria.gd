@@ -77,13 +77,13 @@ func _herreria() -> void:
 	var herrero: PersonajeData = Game.party[1]
 	men._on_artesano(men._gente().find(herrero))
 	await get_tree().process_frame
-	_ok("elegir artesano en la herrería", Game.artesano("herreria") == herrero)
+	_ok("elegir artesano en la herrería", Game.grupo.artesano("herreria") == herrero)
 	if i_util >= 0:
 		men.sel = i_util
 		var s: Dictionary = men.stacks[i_util]
 		var antes_orig: int = Game.mejora.items_calidad_en_hogar(s["mat"], int(s["cal"]))
 		var antes_exp: float = herrero.herreria_exp
-		var antes_lider: float = Game.lider().herreria_exp
+		var antes_lider: float = Game.grupo.lider().herreria_exp
 		_ok("la cantidad arranca en 1", R._cant == 1)
 		await R.refinar(R.Que.FUNDIR, s)
 		# El oficio puede DEVOLVER uno de los que gasta (Forge.prob_devolver_material): uno menos tambien vale.
@@ -91,12 +91,12 @@ func _herreria() -> void:
 		_ok("fundir 1 gasta %d minerales (o uno menos si el oficio devuelve uno): %d" % [int(s["por_uno"]), gastados],
 			gastados == int(s["por_uno"]) or gastados == int(s["por_uno"]) - 1)
 		_ok("y la Herrería va al artesano", herrero.herreria_exp > antes_exp)
-		_ok("y no al líder", is_equal_approx(Game.lider().herreria_exp, antes_lider))
+		_ok("y no al líder", is_equal_approx(Game.grupo.lider().herreria_exp, antes_lider))
 
 		# LOS PUNTOS SON DEL ARTESANO, no del líder. Quien tiene el desarrollo cobra por el TIER de lo
 		# que trabaja; quien no lo tiene, 1 por acción sea lo que sea. Se miraba el desarrollo del que
 		# iba en cabeza, así que el herrero con Herrería cobraba como un aprendiz (y al revés).
-		Game.lider().desarrollos_rango.erase("herreria")
+		Game.grupo.lider().desarrollos_rango.erase("herreria")
 		herrero.desarrollos_rango.erase("herreria")
 		_ok("sin el oficio, una acción de T3 da 1 punto", is_equal_approx(Game.desarrollos._puntos_oficio("herreria", 3), 1.0))
 		herrero.desarrollos_rango["herreria"] = 1
@@ -107,7 +107,7 @@ func _herreria() -> void:
 		# no elegidos escribía por las propiedades de Game, que en los oficios caen en el artesano:
 		# ascender el líder le vaciaba al herrero todo lo que llevaba fundido.
 		var guardado: float = herrero.herreria_exp
-		Game.desarrollos._reset_contadores_no_elegidos(Game.lider())
+		Game.desarrollos._reset_contadores_no_elegidos(Game.grupo.lider())
 		_ok("el líder asciende y el herrero conserva lo suyo",
 			is_equal_approx(herrero.herreria_exp, guardado))
 
@@ -183,7 +183,7 @@ func _herreria() -> void:
 	await _captura(men, "forjar_vacio")
 	Game.baul.vaciar()
 	Game.baul.anadir_lista(guardado)
-	men._on_artesano(men._gente().find(Game.lider()))
+	men._on_artesano(men._gente().find(Game.grupo.lider()))
 	men._cerrar()
 
 
@@ -216,8 +216,8 @@ func _carpinteria() -> void:
 		var antes: float = carp.carpinteria_exp
 		await R.refinar(R.Que.TABLONES, men.stacks[i_util])
 		_ok("aserrar suma Carpintería al artesano", carp.carpinteria_exp > antes)
-	_ok("y el de la herrería sigue siendo otro", Game.artesano("herreria") != carp)
-	men._on_artesano(men._gente().find(Game.lider()))
+	_ok("y el de la herrería sigue siendo otro", Game.grupo.artesano("herreria") != carp)
+	men._on_artesano(men._gente().find(Game.grupo.lider()))
 	men._cerrar()
 
 

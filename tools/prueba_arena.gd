@@ -61,7 +61,7 @@ func _correr() -> void:
 		return
 	var plato: ConsumableData = load(PLATO) as ConsumableData
 	Game.consumables[plato] = 3
-	var lider: PersonajeData = Game.lider()
+	var lider: PersonajeData = Game.grupo.lider()
 	var dinero_antes: int = Game.money
 	var fuerza_antes: float = float(lider.ability_internal.get("fuerza", 0.0))
 	var estados_antes: int = lider.estados.size()
@@ -69,11 +69,11 @@ func _correr() -> void:
 
 	# 1) ENTRAR (lo que hace el porton del pueblo).
 	Game.dev.entrar_arena_de_pruebas()
-	await j._hasta(func(): return Net._mi_lugar == "piso:%d" % Game.PISO_ARENA 		and get_tree().get_first_node_in_group("dungeon_floor") != null, 40.0)
+	await j._hasta(func(): return Net._mi_lugar == "piso:%d" % Game.reloj_pisos.PISO_ARENA 		and get_tree().get_first_node_in_group("dungeon_floor") != null, 40.0)
 	await _esperar(10)
 	var piso: Node = get_tree().get_first_node_in_group("dungeon_floor")
 	_ok("estoy en la arena (arena_activa y piso de juego %d)" % Game.current_floor,
-		Game.arena_mapa.es_arena() and Game.current_floor == Game.ARENA_PISO_JUEGO)
+		Game.arena_mapa.es_arena() and Game.current_floor == Game.reloj_pisos.ARENA_PISO_JUEGO)
 	_ok("la sala se ha construido: una sola sala de %s" % str(piso.gen.salas[0].size if piso != null else "-"),
 		piso != null and piso.gen.salas.size() == 1 and piso.gen.salas[0].size == piso.ARENA_SALA)
 	_ok("con su porton dibujado", piso != null and piso.get_node_or_null("Geo/PortonArena") != null)

@@ -314,7 +314,7 @@ func _crear_recolectable(tipo: int, celda: Vector2i) -> bool:
 	# ¿Agotada? Reaparece cuando han pasado RESPAWN_SEGUNDOS de RELOJ DE PARED desde que la picaste.
 	# le toca, se limpia el sello y nace como nueva; si no, no nace todavia.
 	if _piso._agotados.has(celda):
-		if Game.reloj_mundo() - float(_piso._agotados[celda]) < Game.recolectar.RESPAWN_SEGUNDOS:
+		if Game.reloj_pisos.reloj_mundo() - float(_piso._agotados[celda]) < Game.recolectar.RESPAWN_SEGUNDOS:
 			return false
 		_olvidar_agotado(celda)
 	var m: MaterialData = _material_del_sitio(celda, _nonce_del_sitio(celda))
@@ -353,7 +353,7 @@ func _nonce_del_sitio(celda: Vector2i) -> int:
 # Y AUN ASI SEGUIA SIENDO ETERNO (16/08): al CONSTRUIR el piso el nonce valia 0 en todas las
 # bajadas, asi que una celda daba el mismo material y el mismo sub-tier durante toda la partida —
 # la "tirada de verdad" solo pasaba en los respawns en caliente. Se arregla por los dos lados:
-#   - la EPOCA (Game.epoca_actual) entra en la semilla: cada expedicion nueva rebaraja el piso entero;
+#   - la EPOCA (Game.reloj_pisos.epoca_actual) entra en la semilla: cada expedicion nueva rebaraja el piso entero;
 #   - el nonce del ultimo brote se GUARDA (Net.recoleccion, nonce_celda_sesion), asi que dentro de una expedicion bajar y
 #     volver a subir encuentra lo mismo, pero lo que rebrote puede traer otro sub-tier.
 func _material_del_sitio(celda: Vector2i, nonce: int = 0) -> MaterialData:
@@ -361,7 +361,7 @@ func _material_del_sitio(celda: Vector2i, nonce: int = 0) -> MaterialData:
 	if tabla == null:
 		return null
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash([_piso.geometria._semilla_del_piso(), Game.epoca_actual(), celda.x, celda.y, nonce])
+	rng.seed = hash([_piso.geometria._semilla_del_piso(), Game.reloj_pisos.epoca_actual(), celda.x, celda.y, nonce])
 	return tabla.elegir(_piso._numero(), rng)
 
 

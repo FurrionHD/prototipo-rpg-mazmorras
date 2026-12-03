@@ -46,14 +46,14 @@ func _build_equipo() -> void:
 
 	var puestos: Array = _puestos()
 	if _sel_uid.is_empty() or not _mios_en_formacion().has(_sel_uid):
-		_sel_uid = String(Game.lider().uid)
+		_sel_uid = String(Game.grupo.lider().uid)
 
 	var fila := HBoxContainer.new()
 	fila.alignment = BoxContainer.ALIGNMENT_CENTER
 	fila.add_theme_constant_override("separation", 18)
 	fila.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hogar._content.add_child(fila)
-	for i in Game.PARTY_MAX:
+	for i in Game.grupo.PARTY_MAX:
 		_puesto(fila, i, puestos[i] if i < puestos.size() else {})
 
 	_acciones()
@@ -68,7 +68,7 @@ func _puestos() -> Array:
 	var out: Array = []
 	for u in Net.formacion.formacion():
 		var uid: String = String(u)
-		var mio: PersonajeData = Game.pj_por_uid(uid) if not uid.is_empty() else null
+		var mio: PersonajeData = Game.grupo.pj_por_uid(uid) if not uid.is_empty() else null
 		if mio != null:
 			out.append({"uid": uid, "pj": mio, "mio": true, "jugador": Net.formacion.num_jugador(Identidad.id), "nombre": mio.nombre, "level": mio.level})
 			continue
@@ -82,7 +82,7 @@ func _puestos() -> Array:
 		out.append({"uid": uid, "pj": pj, "mio": false,
 			"jugador": Net.formacion.num_jugador(String(f.get("dueno", ""))),
 			"nombre": String(f.get("nombre", "?")), "level": int(f.get("level", 1))})
-	while out.size() < Game.PARTY_MAX:
+	while out.size() < Game.grupo.PARTY_MAX:
 		out.append({})
 	# RESPALDO: en compañia la formacion la difunde el host, y entre que cambias tu equipo y llega la
 	# nueva hay un momento en que no te incluye. Los tuyos salen igual, en el primer hueco, en vez de
@@ -114,7 +114,7 @@ func _mios_en_formacion() -> Array:
 
 
 func _cupo() -> int:
-	return mini(Game.PARTY_MAX, Net.cupo_party())
+	return mini(Game.grupo.PARTY_MAX, Net.cupo_party())
 
 
 # ============================================================
@@ -204,7 +204,7 @@ func _muneco(b: Button, pj: PersonajeData, atenuado: bool) -> void:
 # de otro jugador y la estrella en el tuyo que va en cabeza.
 func _insignias(b: Button, p: Dictionary) -> void:
 	var mio: bool = bool(p["mio"])
-	var lider: bool = mio and String(p["uid"]) == String(Game.lider().uid)
+	var lider: bool = mio and String(p["uid"]) == String(Game.grupo.lider().uid)
 	if mio and not lider:
 		return
 	var capa := Control.new()
@@ -244,7 +244,7 @@ func _acciones() -> void:
 	var ed: Button = MenuScaffold._TPastillasModal.pastilla(fila, "Editar equipo", abrir_editor)
 	ed.custom_minimum_size = Vector2(200, MenuScaffold._TRejillas.ALTO_BOTON)
 
-	var pj: PersonajeData = Game.pj_por_uid(_sel_uid)
+	var pj: PersonajeData = Game.grupo.pj_por_uid(_sel_uid)
 	if pj != null:
 		_acciones_del_elegido(fila, pj)
 	# GUARDAR LOS MATERIALES DESDE AQUI, nada mas entrar en casa (lo pidio el usuario: ir hasta el Cofre
@@ -272,10 +272,10 @@ func _guardar_materiales() -> void:
 
 
 func _acciones_del_elegido(fila: HBoxContainer, pj: PersonajeData) -> void:
-	var es_lider: bool = pj == Game.lider()
+	var es_lider: bool = pj == Game.grupo.lider()
 	var cab: Button = MenuScaffold._TPastillasModal.pastilla(fila, "Va en cabeza" if es_lider else "Llevar en cabeza",
 		func():
-			Game.cambiar_lider(Game.party.find(pj))
+			Game.grupo.cambiar_lider(Game.party.find(pj))
 			_avisar_cambio_lider()
 			hogar._aviso = "%s va en cabeza." % pj.nombre
 			hogar._aviso_ok = true

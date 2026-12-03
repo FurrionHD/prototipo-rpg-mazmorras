@@ -883,7 +883,7 @@ func _estela_sombra(capa: Node2D) -> void:
 			pts.append(_en_salto(u) + lat * off * grueso * sin(PI * u))
 			anchos.append(g * sqrt(a) * cabeza * cola * ruido)
 			alfas.append(a * (0.95 if hebra == 0 else 0.75))
-		_cinta(capa, pts, anchos, alfas, MagiaMayor.NEGRO)
+		_cinta(capa, pts, anchos, alfas, MagiaMayor._TGusano.NEGRO)
 		# LA PINCELADA CLARA ROTA, por el filo de arriba de la gorda.
 		if hebra == 0:
 			for i in n:
@@ -898,8 +898,8 @@ func _estela_sombra(capa: Node2D) -> void:
 				var q1: Vector2 = p1 + nn * anchos[i + 1] * 0.85
 				var t: Vector2 = nn * maxf(0.4, anchos[i] * 0.22)
 				capa.draw_primitive(PackedVector2Array([q0 - t, q1, q0 + t]),
-					PackedColorArray([Color(MagiaMayor.PINCEL, alfas[i]), Color(MagiaMayor.PINCEL, 0.0),
-						Color(MagiaMayor.PINCEL, alfas[i])]), PackedVector2Array())
+					PackedColorArray([Color(MagiaMayor._TVoragine.PINCEL, alfas[i]), Color(MagiaMayor._TVoragine.PINCEL, 0.0),
+						Color(MagiaMayor._TVoragine.PINCEL, alfas[i])]), PackedVector2Array())
 	# LAS GOTAS DE TINTA: se sueltan al pasar el cuerpo y caen apagandose.
 	for g2 in _piezas:
 		var u2: float = float(g2["u"])
@@ -910,8 +910,8 @@ func _estela_sombra(capa: Node2D) -> void:
 		if k >= 1.0:
 			continue
 		var p2: Vector2 = _en_salto(u2) + lat * float(g2["lado"]) * grueso * 0.8 + Vector2(0.0, float(g2["cae"]) * k * k)
-		MagiaMayor._disco(capa, p2, float(g2["r"]) * (1.0 - 0.4 * k), Color(MagiaMayor.NEGRO, 1.0 - k),
-			Color(MagiaMayor.NEGRO, 0.0))
+		MagiaMayor._TSolMayor._disco(capa, p2, float(g2["r"]) * (1.0 - 0.4 * k), Color(MagiaMayor._TGusano.NEGRO, 1.0 - k),
+			Color(MagiaMayor._TGusano.NEGRO, 0.0))
 
 
 # UNA CINTA rellena por unos puntos, cada uno con su ancho y su alfa (sin rayas: una banda con degradado de alfa).
@@ -1066,11 +1066,11 @@ func _ojo_mirada(capa: Node2D) -> void:
 		halo_a.append(c + Vector2(s * w * 1.25, -alto * 1.5 - 1.0))
 		halo_b.append(c + Vector2(s * w * 1.25, alto * 1.3 + 1.0))
 	BestiaAire._tira(capa, halo_a, halo_b, Color(MagiaMayor.ECLIPSE, 0.3 * abre))
-	BestiaAire._tira(capa, arriba, abajo, Color(MagiaMayor.NEGRO, 0.95))
+	BestiaAire._tira(capa, arriba, abajo, Color(MagiaMayor._TGusano.NEGRO, 0.95))
 	# La pupila clara, que te mira. Se mueve un pelin (no es un dibujo quieto: esta mirando).
 	var pup: Vector2 = c + Vector2(sin(_t * 9.0) * w * 0.12, 0.0)
-	MagiaMayor._disco(capa, pup, h * 0.62, Color(MagiaMayor.ECLIPSE_CLARO, abre), Color(MagiaMayor.ECLIPSE, 0.0))
-	MagiaMayor._disco(capa, pup, h * 0.28, Color(MagiaMayor.NEGRO, abre), Color(MagiaMayor.NEGRO, abre * 0.6))
+	MagiaMayor._TSolMayor._disco(capa, pup, h * 0.62, Color(MagiaMayor._TVoragine.ECLIPSE_CLARO, abre), Color(MagiaMayor.ECLIPSE, 0.0))
+	MagiaMayor._TSolMayor._disco(capa, pup, h * 0.28, Color(MagiaMayor._TGusano.NEGRO, abre), Color(MagiaMayor._TGusano.NEGRO, abre * 0.6))
 
 
 # LA CARNE QUE SE CIERRA (al empezar su turno, si se cura): bultos de su carne que se hinchan y se hunden sobre ella,
@@ -1088,8 +1088,8 @@ func _pustulas(capa: Node2D) -> void:
 			continue
 		var p: Vector2 = _o + Vector2(float(g["x"]) * _ancho, float(g["y"]) * _largo)
 		# Con contraste: del mismo tono que la carne no se veian (burbujas palidas).
-		MagiaMayor._disco(capa, p, r + 1.0, _placa.darkened(0.6), Color(_placa.darkened(0.6), 0.9))
-		MagiaMayor._disco(capa, p, r, _placa.lightened(0.3), _placa.lightened(0.05))
+		MagiaMayor._TSolMayor._disco(capa, p, r + 1.0, _placa.darkened(0.6), Color(_placa.darkened(0.6), 0.9))
+		MagiaMayor._TSolMayor._disco(capa, p, r, _placa.lightened(0.3), _placa.lightened(0.05))
 		BestiaAire._bola(capa, p + Vector2(-r * 0.3, -r * 0.35), r * 0.35, Color(1.0, 0.9, 1.0, 0.8))
 
 
@@ -1139,12 +1139,12 @@ func _cono_mirada(capa: Node2D) -> void:
 	if capa == _brillo:
 		if _t < 0.3:
 			var ke: float = _t / 0.3
-			BarridoAire.destello(capa, ojo, 7.0 + 5.0 * sin(PI * ke), Color(MagiaMayor.ECLIPSE_CLARO, 0.9 * (1.0 - ke)), 0.0)
+			BarridoAire.destello(capa, ojo, 7.0 + 5.0 * sin(PI * ke), Color(MagiaMayor._TVoragine.ECLIPSE_CLARO, 0.9 * (1.0 - ke)), 0.0)
 		return
 	if capa != _delante:
 		return
 	if _t < 0.3:
-		MagiaMayor._disco(capa, ojo, 2.6 * (1.0 - _t / 0.3), Color(MagiaMayor.ECLIPSE_CLARO, 1.0), Color(MagiaMayor.ECLIPSE, 0.0))
+		MagiaMayor._TSolMayor._disco(capa, ojo, 2.6 * (1.0 - _t / 0.3), Color(MagiaMayor._TVoragine.ECLIPSE_CLARO, 1.0), Color(MagiaMayor.ECLIPSE, 0.0))
 	var mitad: float = _banda * 0.5
 	for ola in 3:
 		var to: float = _t - float(ola) * 0.08
@@ -1169,7 +1169,7 @@ func _cono_mirada(capa: Node2D) -> void:
 			fuera.append(_o + d * (r + w * 0.5))
 			dentro.append(_o + d * maxf(r - w, 0.0))
 			filo.append([_o + d * (r + w * 0.5 + 1.0), w])
-		BestiaAire._tira(capa, fuera, dentro, Color(MagiaMayor.NEGRO, alfa))
+		BestiaAire._tira(capa, fuera, dentro, Color(MagiaMayor._TGusano.NEGRO, alfa))
 		for i in n:
 			if sin(float(i) * 3.3 + float(ola) * 1.7) < 0.1:
 				continue
@@ -1177,7 +1177,7 @@ func _cono_mirada(capa: Node2D) -> void:
 			var p1: Vector2 = filo[i + 1][0]
 			var t2: Vector2 = (p1 - p0).normalized().orthogonal() * (0.4 + 0.9 * float(filo[i][1]) / maxf(grueso, 0.1))
 			capa.draw_primitive(PackedVector2Array([p0 - t2, p1, p0 + t2]),
-				PackedColorArray([Color(MagiaMayor.PINCEL, alfa), Color(MagiaMayor.PINCEL, 0.0), Color(MagiaMayor.PINCEL, alfa)]),
+				PackedColorArray([Color(MagiaMayor._TVoragine.PINCEL, alfa), Color(MagiaMayor._TVoragine.PINCEL, 0.0), Color(MagiaMayor._TVoragine.PINCEL, alfa)]),
 				PackedVector2Array())
 
 

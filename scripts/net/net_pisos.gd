@@ -170,16 +170,16 @@ func anunciar_aspecto() -> void:
 	var c := Game.player_color
 	var m := Game.player_metalico
 	var n := Game.player_nombre
-	var img: int = Net.fotos.publicar_pj(Game.lider())   # la HUELLA de la foto (Net.fotos)
+	var img: int = Net.fotos.publicar_pj(Game.grupo.lider())   # la HUELLA de la foto (Net.fotos)
 	var al := Game.player_color_alpha
 	# Y sus PIEZAS: el pelo y la ropa. Van aparte del color porque cada una lleva el suyo (ver
 	# PersonajeData.aspecto). Sin esto el compañero te ve calvo y desnudo, y no da ningun error.
-	var pz: Dictionary = Game.lider().aspecto_completo()["piezas"]
+	var pz: Dictionary = Game.grupo.lider().aspecto_completo()["piezas"]
 	# Y LO QUE LLEVA PUESTO. Mismo motivo que las piezas, un escalon mas arriba: sin esto el otro
 	# jugador te ve sin armadura, sin arma y sin escudo llevaras lo que llevaras, porque las capas de
 	# equipo salen de los campos equipped_* de la ficha (ver JugadorSprites._capas_armadura). Viaja la
 	# IDENTIDAD de cada pieza (ruta + tier/rareza/mejoras), no el objeto: ver Game.escaparate.pj_a_dict.
-	var eq: Dictionary = Game.escaparate.pj_a_dict(Game.lider()).get("equipo", {})
+	var eq: Dictionary = Game.escaparate.pj_a_dict(Game.grupo.lider()).get("equipo", {})
 	# Piezas y equipo, COMPRIMIDOS (29/10: ~2,7 KB por anuncio, diccionarios con las mismas claves) y con ids (Net.zip).
 	# La sala lo reenvia tal cual, sin deshacerlo.
 	var z: Array = Net.zip([pz, eq])
@@ -256,8 +256,8 @@ func _pedir_entrar(piso: int = 1) -> void:
 # los del invitado; lo que si puede es no dejar que un cliente pida el piso 500.
 # volver = es VOLVER A TU SITIO al entrar en el mundo (ver _pedir_volver): ese piso ya se comprobo alli.
 func _conceder_entrada(quien: int, piso: int = 1, volver := false) -> void:
-	# La ARENA de pruebas tambien pasa: es un piso mas para la red (ver Game.PISO_ARENA).
-	if not volver and piso != Game.PISO_ARENA and (piso <= 1 or not Game.reloj_jefes.BOSSES.has(piso)):
+	# La ARENA de pruebas tambien pasa: es un piso mas para la red (ver Game.reloj_pisos.PISO_ARENA).
+	if not volver and piso != Game.reloj_pisos.PISO_ARENA and (piso <= 1 or not Game.reloj_jefes.BOSSES.has(piso)):
 		piso = 1
 	# Alguien baja: el pueblo se recoloca (las cañas del muelle), igual para todos.
 	Net.renovar_semilla_pueblo()
@@ -265,9 +265,9 @@ func _conceder_entrada(quien: int, piso: int = 1, volver := false) -> void:
 	# que subir al pueblo y volver a bajar tiene que encontrar los mismos tiers. Solo la renueva
 	# _olvidar_expedicion (habeis caido todos). Se coge del save del host, que es de quien es el mundo.
 	if Net.epoca_sesion == 0:
-		if Game.epoca_mazmorra == 0:
-			Game.renovar_epoca()
-		Net.epoca_sesion = Game.epoca_mazmorra
+		if Game.reloj_pisos.epoca_mazmorra == 0:
+			Game.reloj_pisos.renovar_epoca()
+		Net.epoca_sesion = Game.reloj_pisos.epoca_mazmorra
 	if not Net.expedicion_abierta:
 		Net.expedicion_abierta = true
 		# Se abre la mazmorra: vuelven los sellos de lo que ya se pico en expediciones anteriores,
@@ -310,10 +310,10 @@ func sesion_para_guardar() -> Dictionary:
 	for p in Net._fotos_vivas:
 		if Net._dueno_piso.has(p) and not fotos.has(p):
 			fotos[p] = (Net._fotos_vivas[p] as Dictionary).duplicate(true)
-	fotos.erase(Game.PISO_ARENA)   # la arena no se congela
+	fotos.erase(Game.reloj_pisos.PISO_ARENA)   # la arena no se congela
 	var suelo: Dictionary = {}
 	for id in Net.suelo._suelo:
-		if not str(Net.suelo._suelo[id].get("lugar", "")).begins_with("piso:%d" % Game.PISO_ARENA):
+		if not str(Net.suelo._suelo[id].get("lugar", "")).begins_with("piso:%d" % Game.reloj_pisos.PISO_ARENA):
 			suelo[id] = Net.suelo._suelo[id]
 	return {"fotos": fotos, "suelo": suelo.duplicate(true), "suelo_id": Net.suelo._next_id,
 		"bosses": Net.jefes._bosses_sello.duplicate(), "nonces": Net.recoleccion._nonces_sesion.duplicate(),
@@ -331,7 +331,7 @@ func posiciones_al_dia() -> Dictionary:
 		var donde = pe.get("pos", Vector2.INF)
 		if not (donde is Vector2) or donde == Vector2.INF:
 			continue
-		if lugar == "pueblo" or (lugar.begins_with("piso:") and int(lugar.substr(5)) != Game.PISO_ARENA):
+		if lugar == "pueblo" or (lugar.begins_with("piso:") and int(lugar.substr(5)) != Game.reloj_pisos.PISO_ARENA):
 			Net._posiciones[String(Net._identidades[peer])] = {"lugar": lugar, "pos": donde}
 	return Net._posiciones
 
@@ -368,7 +368,7 @@ func _pedir_volver(piso: int) -> void:
 	var quien: int = multiplayer.get_remote_sender_id()
 	var guardada: Dictionary = Net._posiciones.get(Net._identidad_de_peer(quien), {})
 	var sigue: bool = Net._fotos_piso.has(piso) or Net._dueno_piso.has(piso)
-	if String(guardada.get("lugar", "")) != "piso:%d" % piso or not sigue or piso == Game.PISO_ARENA:
+	if String(guardada.get("lugar", "")) != "piso:%d" % piso or not sigue or piso == Game.reloj_pisos.PISO_ARENA:
 		_volver_no.rpc_id(quien)
 		return
 	_conceder_entrada(quien, piso, true)
@@ -417,7 +417,7 @@ func _entrar_ok(piso: int, agotados: Dictionary, sellos_boss: Dictionary = {}, e
 		for p in sellos_boss:
 			var espera: float = float(Game.reloj_jefes.BOSS_RESPAWN.get(p, 0.0))
 			Net.jefes._bosses_sello[p] = float(Encargos.ahora()) - (espera - float(sellos_boss[p]))
-	Game.fijar_piso(piso)
+	Game.reloj_pisos.fijar_piso(piso)
 	# La EPOCA y los NONCES del mundo del host: sin ellos el invitado tiraria por su cuenta que
 	# material y que pez sale en cada sitio, y veria cosas distintas de las del host en la MISMA veta.
 	# Se cogen ANTES de olvidar_mazmorra a proposito: esa renueva la epoca LOCAL (la de mi propio
@@ -430,7 +430,7 @@ func _entrar_ok(piso: int, agotados: Dictionary, sellos_boss: Dictionary = {}, e
 	# El piso lo lleva LA SALA (etapa 2): yo solo lo espejo, sus enemigos me llegan por red.
 	# Por un ATAJO se aparece en la salida al pueblo de ESE piso (en el fondo), no en su boca:
 	# mismo recado que pone floor_select_menu en solitario (lo consume DungeonFloor al construirse).
-	Game.entrada_por_atajo = piso > 1 and piso != Game.PISO_ARENA
+	Game.entrada_por_atajo = piso > 1 and piso != Game.reloj_pisos.PISO_ARENA
 	Game.mapa_visto.iniciar_expedicion_mapa()
 	Cargando.cubrir_piso("Piso %d" % piso)   # sin esperar: no se cambia el orden de la red (ver Cargando)
 	get_tree().change_scene_to_file("res://scenes/levels/main.tscn")
@@ -471,7 +471,7 @@ func _registrar_salida(quien: int) -> void:
 
 # --- MUERTE en la mazmorra (decision del usuario: que caiga UNO no cierra la mazmorra) -----------
 #
-# La llama Game.morir_jugador ANTES de desmontar el piso. Es la misma salida que viajar_al_pueblo
+# La llama Game.muerte.morir_jugador ANTES de desmontar el piso. Es la misma salida que viajar_al_pueblo
 # —foto, suelto el piso, aviso al host— y por la misma razon de peso: si te vas siendo aun el dueño,
 # cada bicho difunde su propia baja al morir con la escena (_exit_tree -> baja_enemigo) y al compañero
 # que sigue dentro se le vacia el piso. Lo unico que cambia es lo que el host apunta: una MUERTE.
@@ -522,8 +522,8 @@ func _olvidar_expedicion() -> void:
 	# EPOCA NUEVA, como en solitario (Game.mapa_visto.olvidar_mazmorra): la mazmorra vuelve a nacer, asi que se
 	# rebaraja QUE hay en ella. Los nonces vivos se van con ella —ya no significan nada— y a los
 	# demas les llega todo en el _entrar_ok de la proxima bajada.
-	Game.renovar_epoca()
-	Net.epoca_sesion = Game.epoca_mazmorra
+	Game.reloj_pisos.renovar_epoca()
+	Net.epoca_sesion = Game.reloj_pisos.epoca_mazmorra
 	Net.recoleccion._nonces_sesion.clear()
 	for id in Net.suelo._suelo.keys():
 		var lugar_d: String = str(Net.suelo._suelo[id]["lugar"])
@@ -626,7 +626,7 @@ func _pedir_piso_arena(lugar: String, piso: int) -> void:
 
 
 func _difundir_piso_arena(lugar: String, piso: int) -> void:
-	if lugar != "piso:%d" % Game.PISO_ARENA:
+	if lugar != "piso:%d" % Game.reloj_pisos.PISO_ARENA:
 		return
 	_piso_arena.rpc(lugar, piso)
 	_piso_arena(lugar, piso)
@@ -635,27 +635,27 @@ func _difundir_piso_arena(lugar: String, piso: int) -> void:
 # En CADA maquina: me lo apunto (para cuando entre) y, si estoy en esa arena, ese es el piso que simulo.
 @rpc("authority", "call_remote", "reliable", Canal.MUNDO)
 func _piso_arena(lugar: String, piso: int) -> void:
-	Game.arena_piso_juego = clampi(piso, 1, 30)
+	Game.reloj_pisos.arena_piso_juego = clampi(piso, 1, 30)
 	if PisoVivo.lleva(lugar):
 		_piso_arena_aqui(piso, lugar)
 
 
 # El HOST se lo cuenta al que llega despues (el que entra a la sala): sin esto arrancaba en el 1.
 func contar_piso_arena(pid: int) -> void:
-	if Net.es_host and Game.arena_piso_juego != Game.ARENA_PISO_JUEGO:
-		_piso_arena.rpc_id(pid, "piso:%d" % Game.PISO_ARENA, Game.arena_piso_juego)
+	if Net.es_host and Game.reloj_pisos.arena_piso_juego != Game.reloj_pisos.ARENA_PISO_JUEGO:
+		_piso_arena.rpc_id(pid, "piso:%d" % Game.reloj_pisos.PISO_ARENA, Game.reloj_pisos.arena_piso_juego)
 
 
 func _piso_arena_aqui(piso: int, lugar: String = "") -> void:
-	Game.arena_piso_juego = clampi(piso, 1, 30)
+	Game.reloj_pisos.arena_piso_juego = clampi(piso, 1, 30)
 	# EN LA SALA (etapa 2) la arena es un piso montado mas: cambia el piso que imita ESE piso, no Game.current_floor (que
 	# en la sala no es el de nadie).
 	var pv: PisoVivo = PisoVivo.del_lugar(lugar) if lugar != "" and not PisoVivo.un_sitio() else null
 	if pv != null:
-		pv.numero_fijo = Game.arena_piso_juego
+		pv.numero_fijo = Game.reloj_pisos.arena_piso_juego
 		print("[arena] la arena de la sala simula el piso %d" % pv.numero_fijo)
 		return
-	Game.current_floor = Game.arena_piso_juego
+	Game.current_floor = Game.reloj_pisos.arena_piso_juego
 	print("[arena] simulo el piso %d" % Game.current_floor)
 	for n in get_tree().get_nodes_in_group("panel_dev"):
 		if n.has_method("piso_cambiado"):
@@ -676,7 +676,7 @@ func _pedir_arena(lugar: String, que: String, args: Array) -> void:
 
 
 func _encaminar_arena(lugar: String, que: String, args: Array) -> void:
-	if lugar != "piso:%d" % Game.PISO_ARENA:
+	if lugar != "piso:%d" % Game.reloj_pisos.PISO_ARENA:
 		return
 	if PisoVivo.dueno_de(lugar):
 		_hacer_en_arena(lugar, que, args)
@@ -804,7 +804,7 @@ func sala_montar(piso: int) -> void:
 		var foto: Dictionary = Net._fotos_piso.get(piso, {})
 		Net._fotos_piso.erase(piso)
 		Net._fotos_vivas.erase(piso)
-		var juega: int = Game.arena_piso_juego if piso == Game.PISO_ARENA else piso
+		var juega: int = Game.reloj_pisos.arena_piso_juego if piso == Game.reloj_pisos.PISO_ARENA else piso
 		Net.servidor.montar(piso, juega, _mem_de_red(foto) if not foto.is_empty() else {})
 		Net.montar_cuerpos_del_lugar(lugar)
 	Net._dueno_piso[piso] = 1
@@ -860,7 +860,7 @@ func sala_congelar(piso: int) -> void:
 	if int(Net._dueno_piso.get(piso, 0)) == 1:
 		Net._dueno_piso.erase(piso)
 	# La ARENA no se congela: vacia, vuelve a estar vacia la proxima vez.
-	if piso == Game.PISO_ARENA:
+	if piso == Game.reloj_pisos.PISO_ARENA:
 		Net._fotos_piso.erase(piso)
 	elif not foto.is_empty():
 		Net._fotos_piso[piso] = _mem_a_red(foto)
@@ -884,7 +884,7 @@ func sala_fotos_vivas() -> void:
 	if Net.servidor == null:
 		return
 	for piso in Net.servidor.pisos():
-		if int(piso) != Game.PISO_ARENA:
+		if int(piso) != Game.reloj_pisos.PISO_ARENA:
 			Net._fotos_vivas[int(piso)] = _mem_a_red(Net.servidor.foto_de(int(piso)))
 
 
@@ -922,7 +922,7 @@ func _viaje_ok(nuevo: int, bajando: bool, agotados: Dictionary = {}, nonces: Dic
 	_olvidar_mis_enemigos()   # los del piso que dejo mueren con su escena
 	# Sin memoria local de ese piso: no resucita bichos mios rancios, los veo por red.
 	Game.memoria_pisos.erase(nuevo)
-	Game._cambiar_piso(nuevo, bajando)
+	Game.menus_juego._cambiar_piso(nuevo, bajando)
 	Net.anunciar_lugar("piso:%d" % nuevo)
 
 
@@ -1004,7 +1004,7 @@ static func _pudre_de_red(d: Dictionary) -> float:
 # ============================================================
 #  EL ALBOROTO DE LOS QUE NO SIMULAN EL PISO
 # ============================================================
-# El medidor de ruido que dispara los brotes es del PISO y lo lleva su dueño (Game.sumar_alboroto). El
+# El medidor de ruido que dispara los brotes es del PISO y lo lleva su dueño (Game.reloj_pisos.sumar_alboroto). El
 # ruido de los demas (correr, pelear, picar, cantar) se le MANDA: se acumula aqui y sale cada
 # ALBOROTO_ENVIO_CADA segundos, porque correr suma un poco en CADA frame y un mensaje por frame seria
 # tirar la red. Va por el host (estrella) con quien lo hizo, para que el brote salga delante de el.
@@ -1059,4 +1059,4 @@ func _encaminar_alboroto(de: int, lugar: String, cuanto: float, causante: int = 
 func _alboroto_en_dueno(de: int, lugar: String, cuanto: float) -> void:
 	if not PisoVivo.dueno_de(lugar):
 		return
-	Game.sumar_alboroto(cuanto, 0 if de == multiplayer.get_unique_id() else de, lugar)
+	Game.reloj_pisos.sumar_alboroto(cuanto, 0 if de == multiplayer.get_unique_id() else de, lugar)

@@ -26,7 +26,7 @@ func _pj_contador(pj: PersonajeData, que: String) -> PersonajeData:
 		return pj
 	push_warning("[contador] '%s' sin personaje: NO se cuenta a nadie" % que)
 	print("[contador] AVISO: '%s' ha llegado sin personaje. No se apunta (antes se lo quedaba %s)."
-		% [que, Game.lider().nombre])
+		% [que, Game.grupo.lider().nombre])
 	return null
 
 func contar_esquiva(pj: PersonajeData = null) -> void:

@@ -48,7 +48,7 @@ func _taller(cocina: bool) -> void:
 		men.modo = men.Modo.COCINA
 	get_tree().root.add_child.call_deferred(men)   # la raiz esta ocupada en el primer _ready
 	await _frames(2)
-	Game.cerrar_menus_abiertos()
+	Game.menus_juego.cerrar_menus_abiertos()
 	Game._active_layer = null
 	men.abrir()
 	await _frames(2)
@@ -84,13 +84,13 @@ func _taller(cocina: bool) -> void:
 	var gente: Array = men._gente()
 	if gente.size() > 1:
 		var antes: Array = _vivos(men._fila_artesano)
-		var otro: int = 1 if gente.find(Game.artesano(men.oficio())) != 1 else 0
+		var otro: int = 1 if gente.find(Game.grupo.artesano(men.oficio())) != 1 else 0
 		men._on_artesano(otro)
 		var despues: Array = _vivos(men._fila_artesano)
 		_ok(despues.size() == antes.size() and despues != antes, "%s: cambiar de artesano repinta su fila" % nombre)
 		men._pick(0)
 		_ok(_vivos(men._fila_artesano) == despues, "%s: el clic siguiente deja la fila nueva" % nombre)
-	Game.cerrar_menus_abiertos()
+	Game.menus_juego.cerrar_menus_abiertos()
 	men.queue_free()
 	await _frames(2)
 

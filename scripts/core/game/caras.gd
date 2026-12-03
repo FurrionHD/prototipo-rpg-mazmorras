@@ -24,7 +24,7 @@ const ZOOM_CARA_MIN := 0.35
 const ZOOM_CARA_MAX := 6.0
 
 func set_imagen_cuerpo(png: PackedByteArray) -> void:
-	Game.lider().set_imagen(png)   # invalida su cache de textura
+	Game.grupo.lider().set_imagen(png)   # invalida su cache de textura
 
 func tiene_imagen_cuerpo() -> bool:
 	return not Game.player_imagen_png.is_empty()
@@ -42,7 +42,7 @@ static func textura_de_png(png: PackedByteArray) -> Texture2D:
 # La textura del cuerpo, o null si no hay imagen (o si el PNG guardado esta corrupto: mejor un
 # cuerpo de color plano que una partida que no arranca).
 func textura_cuerpo() -> Texture2D:
-	return Game.lider().textura()
+	return Game.grupo.lider().textura()
 
 # Lee una imagen del disco del jugador (PNG/JPG/WEBP) y la encoge a IMAGEN_FUENTE_MAX conservando
 # la proporcion. null = no se pudo leer. NO recorta: esto es la FUENTE que el jugador encuadra en

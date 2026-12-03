@@ -43,11 +43,11 @@ func _ready() -> void:
 	pj.nombre = "Berto"
 	pj.dueno = OTRO
 	pj.es_original = true
-	Game.asegurar_uid(pj)
+	Game.grupo.asegurar_uid(pj)
 	otro.personajes = [pj]
 	otro.equipo = [pj]
 	otro.dinero = 77
-	Game.jugadores_mundo[OTRO] = otro
+	Game.grupo.jugadores_mundo[OTRO] = otro
 	ok(Mundos.estrenar(clave), "mundo escrito en disco con Ana (yo) y Berto (otro)")
 	Mundos.abandonar()
 

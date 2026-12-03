@@ -139,7 +139,7 @@ func elegir_sitio(punto: Vector2) -> bool:
 static func forma_en(spell: SpellData, ab: AbilityData, jugador: Node2D, punto: Vector2) -> RefCounted:
 	var pies: Vector2 = jugador.global_position + Vector2(0.0, PoseJugador.PIES_BAJO_NODO)
 	var pisa: float = Cuerpos.caja_de(jugador).size.x * CombatTactico.PISA
-	var w: WeaponData = Game.lider().equipped_main as WeaponData
+	var w: WeaponData = Game.grupo.lider().equipped_main as WeaponData
 	var alcance: float = maxf(w.alcance_real() if w != null else 0.0, CombatTactico.ALCANCE_MINIMO)
 	var f = CombatFormas.de_habilidad_mapa(ab, pies, pisa, alcance, punto)
 	f.cunas = spell.forma_cunas

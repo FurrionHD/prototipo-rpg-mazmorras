@@ -76,7 +76,7 @@ func _maximos_de(pj: PersonajeData) -> Array:
 	var f: int = Engine.get_physics_frames()
 	var m: Array = _jug._maximos.get(pj, [])
 	if m.is_empty() or f - int(m[0]) >= Mod.MAXIMOS_FOTOGRAMAS:
-		m = [f, Game.player_max_hp(pj), _jug.aguante_jug._calc_max_aguante(pj), Game.player_max_mp(pj)]
+		m = [f, Game.numeros_jugador.player_max_hp(pj), _jug.aguante_jug._calc_max_aguante(pj), Game.numeros_jugador.player_max_mp(pj)]
 		_jug._maximos[pj] = m
 	return m
 
@@ -92,7 +92,7 @@ func _refrescar_barras() -> void:
 		_jug._pj_actual.stamina = _jug.current_stamina
 		_jug._pj_actual.set_meta("sin_fuelle", _jug._exhausted)
 	var para_red: Array = []   # lo que ve esta barra, para el otro jugador (Net.jugadores.mis_barras)
-	var lider_red: PersonajeData = Game.lider()
+	var lider_red: PersonajeData = Game.grupo.lider()
 	for fila in _jug._barras:
 		var pj: PersonajeData = fila["pj"]
 		# EN PELEA, LO VIVO ESTA EN SU COMBATIENTE: la ficha solo se pone al dia al cerrar la pelea

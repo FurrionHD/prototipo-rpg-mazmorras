@@ -381,13 +381,13 @@ enum Estilo { MELEE = 0, PROYECTIL = 1, ARCANO = 2, RAYO = 3, CAIDA_RAYO = 4,
 		# LAS MAGIAS SIN GOLPE en el mapa (26/09, MagiaAire): la Debilidad sobre cada enemigo, la Fortaleza sobre
 		# cada uno de los tuyos y el Filo que viaja de tu mano al arma de tu compañero. Van como solo_dibujo.
 		MALDICION = 121, FORTALECER = 122, IMBUIR_ELEM = 123,
-		# EL RAYO DE LA TORMENTA en el mapa (26/09, MagiaMayor.rayo_tormenta): del borde del ojo a quien recibe.
+		# EL RAYO DE LA TORMENTA en el mapa (26/09, MagiaMayor._TTormenta.rayo_tormenta): del borde del ojo a quien recibe.
 		TORMENTA_RAYO = 124,
-		# LA COLUMNA DE LUZ de la Luz restauradora en el mapa (26/09, MagiaMayor.columna_luz) sobre cada uno que cura.
+		# LA COLUMNA DE LUZ de la Luz restauradora en el mapa (26/09, MagiaMayor._TLuzMayor.columna_luz) sobre cada uno que cura.
 		CURA_GRUPO = 125,
 		# EL MANTO en el mapa (26/09): como IMBUIR_ELEM pero al CUERPO (MagiaAire.filo con cuerpo = true).
 		IMBUIR_CUERPO = 126,
-		# EL MANTO PRISMATICO en el mapa (27/09): el chorro de petalos de arcoiris (MagiaMayor.petalos_prisma).
+		# EL MANTO PRISMATICO en el mapa (27/09): el chorro de petalos de arcoiris (MagiaMayor._TPrisma.petalos_prisma).
 		IMBUIR_PRISMA = 127,
 		# LOS SLIMES en el mapa (28/09, SlimeAire): el salpicon del basico, el escupitajo en parabola, la columna
 		# de la Tromba y el trozo de la Escision. En la fila no salen: solo los pone el mapa (fx_estilo_mapa).

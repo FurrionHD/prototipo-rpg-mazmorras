@@ -385,7 +385,7 @@ func ficha_a_dict(pj: PersonajeData) -> Dictionary:
 	if pnode != null and pnode.has_method("aguante_de_grupo"):
 		var ag: Vector2 = pnode.aguante_de_grupo(pj)
 		d["aguante"] = [ag.x, ag.y]
-	# QUE CUERPO DEL MAPA ES: 0 = yo (el lider), k = mi compañero k-1, en el orden de Game.companeros(),
+	# QUE CUERPO DEL MAPA ES: 0 = yo (el lider), k = mi compañero k-1, en el orden de Game.grupo.companeros(),
 	# que es el mismo en el que viajan sus posiciones (party_trail.posiciones_red). Lo necesita el
 	# combate en el mapa: quien lleva la pelea tiene que saber a que cuerpo de los mios -- el avatar, o
 	# el cuerpo de compañero numero tal -- corresponde este doble para ver donde esta. -1 = sin cuerpo.
@@ -544,7 +544,7 @@ func _desgaste_de_ausente(ident: String, lote: Array) -> void:
 	if vivo != 0:
 		_desgaste_suelto.rpc_id(vivo, lote)
 		return
-	var jd = Game.jugadores_mundo.get(ident)
+	var jd = Game.grupo.jugadores_mundo.get(ident)
 	if jd == null:
 		push_warning("[multi] lo vivido en la pelea por %s no tiene ficha en el mundo: se pierde" % ident)
 		return
@@ -768,13 +768,13 @@ func _mi_estado(z: Array, barrera: int = 0) -> void:
 	_base_estado[identidad] = d
 	var jd: JugadorData = jd_de_dict(d, false)
 	jd.id = identidad          # manda MI registro de quien es, no lo que diga el paquete
-	_conservar_fotos(jd, Game.jugadores_mundo.get(identidad))
+	_conservar_fotos(jd, Game.grupo.jugadores_mundo.get(identidad))
 	# El estado ANTERIOR se tira: que se lleve consigo la meta de su equipo. Sin esto la fuga seguia
 	# por debajo: crear_item apunta en item_meta ANTES de mirar 'registrar', asi que cada
 	# sincronizacion dejaba ~8 entradas huerfanas que no purga nadie y que se vuelcan enteras al
 	# save (y cada clave es un Resource, o sea un [sub_resource] entero en el .tres).
-	_olvidar_meta_de(Game.jugadores_mundo.get(identidad))
-	Game.jugadores_mundo[identidad] = jd
+	_olvidar_meta_de(Game.grupo.jugadores_mundo.get(identidad))
+	Game.grupo.jugadores_mundo[identidad] = jd
 	_estados_pedidos.erase(quien)
 	print("[multi] estado recibido de ", jd.nombre_visible, ": ", jd.resumen())
 
@@ -873,7 +873,7 @@ func _olvidar_meta_item(item) -> void:
 			return
 	elif Game.owned_weapons.has(item):
 		return
-	Game.item_meta.erase(item)
+	Game.objetos.item_meta.erase(item)
 
 
 # Solo host: guardar por los dos. Mi partida la guarda quien me llama (el menu de pausa); aqui se le
@@ -1024,17 +1024,17 @@ func _alta_personaje(z: Array) -> void:
 	pj.es_original = true       # EL personaje de esa persona en este mundo (su referencia)
 	pj.dueno = identidad
 	# Red de seguridad para clientes de versiones anteriores, que mandaban el uid vacio (no pasaban
-	# por Game.fichar). Un personaje sin uid no se puede mandar de encargo ni cobrar su excelia. Se le
+	# por Game.grupo.fichar). Un personaje sin uid no se puede mandar de encargo ni cobrar su excelia. Se le
 	# pone AQUI, antes de guardarlo, para que el uid que salga viaje de vuelta en jd_a_dict y las dos
 	# maquinas partan del mismo.
-	Game.asegurar_uid(pj)
+	Game.grupo.asegurar_uid(pj)
 	var jd := JugadorData.new()
 	jd.id = identidad
 	jd.nombre_visible = String(Net._en_la_puerta[quien].get("nombre", ""))
 	jd.personajes = [pj]
 	jd.equipo = [pj]
 	jd.lider_pos = 0
-	Game.jugadores_mundo[identidad] = jd
+	Game.grupo.jugadores_mundo[identidad] = jd
 	print("[multi] alta de ", pj.nombre, " (", jd.nombre_visible, ") en el mundo")
 	# Se le devuelve YA empaquetado: asi los dos lados parten de lo mismo y no hay dos verdades.
 	_tu_jugador.rpc_id(quien, Net.zip(jd_a_red(jd_a_dict(jd))), Game.semilla_mundo, _donde_estaba(quien))
@@ -1058,9 +1058,9 @@ func _alta_jugador(d: Dictionary) -> void:
 		return
 	# Ya tiene personaje aqui: no se le deja traer otro encima (seria machacar al que vive en el
 	# mundo, y con el todo lo que hubiera hecho dentro).
-	if Game.jugadores_mundo.get(identidad) is JugadorData:
+	if Game.grupo.jugadores_mundo.get(identidad) is JugadorData:
 		print("[multi] %s ya tiene personaje en este mundo: no se importa nada" % identidad)
-		_tu_jugador.rpc_id(quien, Net.zip(jd_a_red(jd_a_dict(Game.jugadores_mundo[identidad]))), Game.semilla_mundo,
+		_tu_jugador.rpc_id(quien, Net.zip(jd_a_red(jd_a_dict(Game.grupo.jugadores_mundo[identidad]))), Game.semilla_mundo,
 			_donde_estaba(quien))
 		return
 
@@ -1073,7 +1073,7 @@ func _alta_jugador(d: Dictionary) -> void:
 	jd.nombre_visible = String(Net._en_la_puerta[quien].get("nombre", ""))
 	# El grupo que baja no puede pasar del tope, y cada personaje queda a nombre de su dueño. Solo el
 	# LIDER es "el original" de esa persona en este mundo; los acompañantes son contratados suyos.
-	while jd.equipo.size() > Game.PARTY_MAX:
+	while jd.equipo.size() > Game.grupo.PARTY_MAX:
 		jd.equipo.pop_back()
 	jd.lider_pos = clampi(jd.lider_pos, 0, maxi(0, jd.equipo.size() - 1))
 	for pj2 in jd.personajes:
@@ -1084,7 +1084,7 @@ func _alta_jugador(d: Dictionary) -> void:
 	if lider is PersonajeData:
 		(lider as PersonajeData).es_original = true
 
-	Game.jugadores_mundo[identidad] = jd
+	Game.grupo.jugadores_mundo[identidad] = jd
 	print("[multi] MUDANZA: entra %s con %d personajes y %d materiales" % [
 		jd.resumen(), jd.personajes.size(), jd.materiales.size()])
 	_tu_jugador.rpc_id(quien, Net.zip(jd_a_red(jd_a_dict(jd))), Game.semilla_mundo, _donde_estaba(quien))
@@ -1118,11 +1118,11 @@ func _tu_jugador(z: Array, semilla: int, donde: Dictionary = {}) -> void:
 	# expedicion que no es esta, y sin esto mi primera bajada me dejaba en ese sitio viejo.
 	Game.partidas.pos_cargada = Vector2.INF
 	Net.mundo_compartido = true
-	var l: PersonajeData = Game.lider()
+	var l: PersonajeData = Game.grupo.lider()
 	# Y ahora si tengo cara: se manda con el "estoy listo" para que el host me registre con ella.
 	_listo.rpc_id(1, Game.player_color, Game.player_metalico, Game.player_nombre,
-		Net.fotos.publicar_pj(Game.lider()), Game.player_color_alpha,
-		Game.lider().aspecto_completo()["piezas"])
+		Net.fotos.publicar_pj(Game.grupo.lider()), Game.player_color_alpha,
+		Game.grupo.lider().aspecto_completo()["piezas"])
 	Net.estado_cambiado.emit("Entrando con %s." % (l.nombre if l != null else "tu personaje"))
 	entrada_lista.emit()
 

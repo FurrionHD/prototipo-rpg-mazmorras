@@ -49,9 +49,9 @@ func _correr() -> void:
 		falso.add_to_group("aliado")
 		mi_sala.piso.add_child(falso)
 		await get_tree().physics_frame
-		_ver(bicho._aliados().has(falso), "el falso entra en la lista compartida")
+		_ver(bicho.deteccion._aliados().has(falso), "el falso entra en la lista compartida")
 		falso.free()
-		var lista: Array = bicho._aliados()
+		var lista: Array = bicho.deteccion._aliados()
 		_ver(lista.all(func(n): return is_instance_valid(n)), "en el mismo fotograma, la lista ya no lo trae")
 		bicho.deteccion._aliado_mas_cercano()
 		bicho.deteccion._excluir_del_rayo()

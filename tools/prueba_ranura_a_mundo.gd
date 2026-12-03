@@ -108,12 +108,12 @@ func _correr() -> void:
 	_ver(r2.get("ok", false) and r2.get("ya", false), "convertirla otra vez no hace nada")
 
 	print("3) la abre la sala")
-	Game.sin_jugador = true
+	Game.grupo.sin_jugador = true
 	Game.partidas.sala_dueno = Identidad.id
 	var datos: SaveData = Perfil._inspeccionar_bd(SLOT, BDFilas.Ids.new()).get("datos")
 	_ver(datos != null and datos.mundo_compartido, "la sala la lee como mundo")
 	Game.partidas.importar_partida(datos)
-	_ver(Game.jugadores_mundo.has(Identidad.id), "y en el estan mis personajes, a mi nombre")
+	_ver(Game.grupo.jugadores_mundo.has(Identidad.id), "y en el estan mis personajes, a mi nombre")
 	_ver(Game.plantilla.is_empty() and Game.party.is_empty(), "la sala no juega con ellos (grupo vacio)")
 	if dentro_antes:
 		var pg: Array = datos.sesion_peleas
@@ -129,8 +129,8 @@ func _correr() -> void:
 	_ver(mundo_sala == mundo_antes, "lo del mundo, igual: %s / antes %s" % [mundo_sala, mundo_antes])
 
 	print("4) entro yo y adopto mi ficha")
-	var jd: JugadorData = Game.jugadores_mundo[Identidad.id]
-	Game.sin_jugador = false
+	var jd: JugadorData = Game.grupo.jugadores_mundo[Identidad.id]
+	Game.grupo.sin_jugador = false
 	Game.partidas.aplicar_jugador_mundo(jd, 0)
 	var persona_despues: Dictionary = _persona()
 	_ver(persona_despues == persona_antes, "lo mio, igual: %s / antes %s" % [persona_despues, persona_antes])
@@ -140,8 +140,8 @@ func _correr() -> void:
 			"y en el piso 7, en mi sitio (%d, %s)" % [jd.current_floor, jd.pos])
 
 	Game.partidas.sala_dueno = ""
-	Game.mundo_compartido = false
-	Game.jugadores_mundo.clear()
+	Game.grupo.mundo_compartido = false
+	Game.grupo.jugadores_mundo.clear()
 	_borrar_ranura()
 	if respaldo != "":
 		for extra in ["", "-wal", "-shm"]:

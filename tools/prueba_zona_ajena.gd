@@ -175,7 +175,7 @@ func _correr() -> void:
 	jug.global_position = antes4 + Vector2(40.0, 0.0)
 	Game.arena_mapa.frenar_en_zonas_ajenas(jug, antes4)
 	_ver(jug.global_position.is_equal_approx(antes4 + Vector2(40.0, 0.0)), "y ya no me frena")
-	_ver(not Game.hay_modal(), "no se queda ningun menu abierto")
+	_ver(not Game.modales.hay_modal(), "no se queda ningun menu abierto")
 
 	print("5) (12/10) una zona NUEVA que me pilla dentro, sin que me llegara su impacto: entro solo")
 	Game.arena_mapa._entrada_por_zona = 0

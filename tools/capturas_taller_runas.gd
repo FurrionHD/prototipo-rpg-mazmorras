@@ -24,11 +24,11 @@ func _ready() -> void:
 			Game.baul.anadir(MaterialItem.crear(s.nucleo, MaterialItem.Calidad.NORMAL))
 		for k in 5:
 			Game.baul.anadir(MaterialItem.crear(s.runa, MaterialItem.Calidad.NORMAL))
-	var peto_libre: Resource = Game.crear_item(load("res://resources/armor/cuero_pecho.tres"), 1, 2, {})
-	var peto_set: Resource = Game.crear_item(load("res://resources/armor/hierro_pecho.tres"), 2, 3, {})
+	var peto_libre: Resource = Game.objetos.crear_item(load("res://resources/armor/cuero_pecho.tres"), 1, 2, {})
+	var peto_set: Resource = Game.objetos.crear_item(load("res://resources/armor/hierro_pecho.tres"), 2, 3, {})
 	Game.desgaste.meta_de(peto_set)["runas"] = {"set": "slime", "subs": [{"s": "vida_pct", "v": 0.062},
 		{"s": "res_fuego", "v": 0.041}, {"s": "vida_pct", "v": 0.038}]}
-	var espada: Resource = Game.crear_item(load("res://resources/weapons/espada_larga.tres"), 1, 1, {})
+	var espada: Resource = Game.objetos.crear_item(load("res://resources/weapons/espada_larga.tres"), 1, 1, {})
 	menu.abrir()
 	menu._on_tab(menu.TAB_ARMADURAS)
 	await _foto(menu, peto_libre, "1_armadura_sin_set")

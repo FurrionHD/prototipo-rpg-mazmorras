@@ -260,7 +260,7 @@ func abrir(modo: String = "maestro") -> void:
 	if _arbol_ui == null:
 		_arbol_ui = ArbolUI.new(self)
 	_root.visible = true
-	Game.abrir_menu(self)   # para el mundo entero mientras el menu esta abierto
+	Game.menus_juego.abrir_menu(self)   # para el mundo entero mientras el menu esta abierto
 	_rebuild()
 
 
@@ -268,7 +268,7 @@ func _cerrar() -> void:
 	if _root == null:
 		return   # sin montar: nunca se abrio
 	_root.visible = false
-	Game.cerrar_menu(self)
+	Game.menus_juego.cerrar_menu(self)
 
 
 func _input(event: InputEvent) -> void:
@@ -306,10 +306,10 @@ func _gente() -> Array:
 	var out: Array = []
 	for p in Game.party:
 		out.append(p)
-	for p in Game.en_el_banquillo():
+	for p in Game.grupo.en_el_banquillo():
 		out.append(p)
 	if out.is_empty():
-		out.append(Game.lider())
+		out.append(Game.grupo.lider())
 	return out
 
 
@@ -566,7 +566,7 @@ func _pintar_armas(pj: PersonajeData) -> void:
 	var iconos: Array = []
 	var marcadas: Array = []
 	# LO QUE LLEVA PUESTO se compara por la RUTA DE LA PLANTILLA y no con ==: la pieza equipada es
-	# una copia (Game.crear_item la duplica) y una copia ha perdido su resource_path, asi que
+	# una copia (Game.objetos.crear_item la duplica) y una copia ha perdido su resource_path, asi que
 	# comparar objetos no acierta nunca. ruta_base_de ademas repara las metas antiguas.
 	var puestas: Array = []
 	for it in [pj.equipped_main, pj.equipped_off]:

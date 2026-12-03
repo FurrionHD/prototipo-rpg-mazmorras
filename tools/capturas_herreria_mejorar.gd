@@ -15,8 +15,8 @@ func _ready() -> void:
 	add_child(town)
 	for i in 10:
 		await get_tree().process_frame
-	var pj: PersonajeData = Game.lider()
-	var d1: Resource = Game.crear_item(load("res://resources/weapons/daga.tres"), 1, 3, {"precision": 1})
+	var pj: PersonajeData = Game.grupo.lider()
+	var d1: Resource = Game.objetos.crear_item(load("res://resources/weapons/daga.tres"), 1, 3, {"precision": 1})
 	Game.desgaste.meta_de(d1)["runas"] = {"set": "venenoso", "subs": [{"s": "crit", "v": 0.036}, {"s": "penetracion", "v": 0.084},
 		{"s": "dano_jefes", "v": 0.197}, {"s": "crit_dmg", "v": 0.179}]}
 	pj.equipped_main = d1

@@ -47,7 +47,7 @@ static var _tex_halo: ImageTexture = null
 
 func _ready() -> void:
 	add_to_group("luz_pueblo")
-	# Los menus paran el arbol (Game.abrir_menu) y la pesca se juega en pausa: la luz tiene que
+	# Los menus paran el arbol (Game.menus_juego.abrir_menu) y la pesca se juega en pausa: la luz tiene que
 	# seguir a la camara igual. Solo pinta, asi que no hay nada que "cobrar" por correr en pausa.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_capa = CanvasLayer.new()

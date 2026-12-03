@@ -17,14 +17,14 @@ func _correr() -> void:
 	var fallos: int = 0
 	# Lo suelto: dos martillos, un mandoble, una pieza de armadura y una mochila de repuesto.
 	var sueltas: Array = [
-		Game.crear_item(load("res://resources/weapons/martillo_grande.tres"), 2, 1, {}),
-		Game.crear_item(load("res://resources/weapons/martillo_grande.tres"), 1, 0, {}),
-		Game.crear_item(load("res://resources/weapons/mandobles.tres"), 3, 2, {}),
-		Game.crear_item(load("res://resources/armor/cuero_casco.tres"), 1, 0, {}),
-		Game.crear_item(load("res://resources/backpacks/mochila_basica.tres"), 1, 0, {}),
+		Game.objetos.crear_item(load("res://resources/weapons/martillo_grande.tres"), 2, 1, {}),
+		Game.objetos.crear_item(load("res://resources/weapons/martillo_grande.tres"), 1, 0, {}),
+		Game.objetos.crear_item(load("res://resources/weapons/mandobles.tres"), 3, 2, {}),
+		Game.objetos.crear_item(load("res://resources/armor/cuero_casco.tres"), 1, 0, {}),
+		Game.objetos.crear_item(load("res://resources/backpacks/mochila_basica.tres"), 1, 0, {}),
 	]
 	sueltas = sueltas.filter(func(x): return x != null)
-	var puesta: Resource = Game.lider().equipped_main
+	var puesta: Resource = Game.grupo.lider().equipped_main
 	var antes_armas: int = Game.owned_weapons.size()
 	var antes_arm: int = Game.owned_armor.size()
 	var antes_moch: int = Game.owned_mochilas.size()
@@ -62,7 +62,7 @@ func _correr() -> void:
 		print("MAL: el mandoble T3 no vuelve con su identidad")
 		fallos += 1
 	# Lo equipado sigue puesto y no esta dos veces en el baul.
-	var main_ahora: Resource = Game.lider().equipped_main
+	var main_ahora: Resource = Game.grupo.lider().equipped_main
 	if main_ahora != null:
 		var veces: int = Game.owned_weapons.count(main_ahora)
 		if veces != 1:

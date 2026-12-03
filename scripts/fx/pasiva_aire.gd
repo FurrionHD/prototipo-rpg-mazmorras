@@ -367,9 +367,9 @@ func _latido(capa: Node2D) -> void:
 		var r: float = lerpf(r0, r0 * 0.3, u * u)
 		var alfa: float = sin(u * PI) * (0.85 - 0.3 * float(k))
 		if capa == _suelo:
-			MagiaAire._anillo(capa, _pies, r, lerpf(5.0, 2.5, u), Color(TELA, alfa))
+			MagiaAire._TFormasAire._anillo(capa, _pies, r, lerpf(5.0, 2.5, u), Color(TELA, alfa))
 		else:
-			MagiaAire._anillo(capa, _pies, r, lerpf(3.0, 1.5, u), Color(1.0, 1.0, 1.0, alfa * 0.4))
+			MagiaAire._TFormasAire._anillo(capa, _pies, r, lerpf(3.0, 1.5, u), Color(1.0, 1.0, 1.0, alfa * 0.4))
 	# Las motas de hebra que se recogen.
 	if capa == _brillo:
 		var km: float = clampf(_t / 0.35, 0.0, 1.0)

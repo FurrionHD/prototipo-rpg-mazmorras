@@ -7,7 +7,7 @@ extends "res://tools/unitarias/caso.gd"
 
 func _pj() -> PersonajeData:
 	Game.partidas.nueva_partida("Prueba")
-	return Game.lider()
+	return Game.grupo.lider()
 
 
 func test_el_mismo_muneco_tras_vaciar() -> void:

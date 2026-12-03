@@ -91,7 +91,7 @@ const GRIMORIO_SABIDO_MULT := 0.25
 # ruleta no existe y todo lo demas sube en proporcion al normalizar. Es lo que hace que meter el
 # primer legendario cambie el reparto sin tocar ningun numero.
 func pesos_grimorio(pool: Array, pj: PersonajeData = null) -> Dictionary:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	# Cuantos hay en cada banda: hace falta ANTES de repartir, porque el peso de uno es el de su
 	# banda partido por cuantos la comparten.
 	var por_banda := {}
@@ -465,7 +465,7 @@ func gacha_migrar_pity(p: PersonajeData) -> void:
 #
 # Lo que hay en la COLA cuenta como "la siguiente" (0 tiradas): ya esta ganado y cae en cuanto tires.
 func gacha_pity_restante(pj: PersonajeData = null, i: int = BANNER_ATAQUE) -> Dictionary:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	gacha_migrar_pity(p)
 	var d: Dictionary = gacha_estado(p, i)
 	var cola: Array = d["cola"]
@@ -497,7 +497,7 @@ func _pool_desde_rareza(pool: Array, minimo: int) -> Array:
 func tirar_meditacion(pj: PersonajeData, rng: RandomNumberGenerator,
 		pool_grimorios: Array, pool_tochos: Array, i: int = BANNER_ATAQUE,
 		garantiza_min: int = -1) -> Dictionary:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	gacha_migrar_pity(p)
 	var b: Dictionary = banner(i)
 	var d: Dictionary = gacha_estado(p, i)

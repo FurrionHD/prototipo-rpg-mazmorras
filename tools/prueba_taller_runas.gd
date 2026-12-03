@@ -39,7 +39,7 @@ func _ready() -> void:
 		Game.baul.anadir(MaterialItem.crear(s.nucleo, MaterialItem.Calidad.NORMAL))
 	for i in 6:
 		Game.baul.anadir(MaterialItem.crear(s.runa, MaterialItem.Calidad.NORMAL))
-	var peto: Resource = Game.crear_item(load("res://resources/armor/cuero_pecho.tres"), 1, 0, {})
+	var peto: Resource = Game.objetos.crear_item(load("res://resources/armor/cuero_pecho.tres"), 1, 0, {})
 	puerta.interact_with_player()
 	await get_tree().process_frame
 	_ok(menu._root.visible, "F en la puerta abre el taller")
@@ -104,7 +104,7 @@ func _ready() -> void:
 	_ok(textos.contains("En el baúl"), "en el baul dice que no cuenta hasta que alguien se la pone")
 	vb.free()
 	# Puesta: 1/5 en GRIS (aun no da nada); con dos piezas, 2/5 y el bonus de 2 en VERDE.
-	var pj: PersonajeData = Game.lider()
+	var pj: PersonajeData = Game.grupo.lider()
 	var guardado: Array = [pj.equipped_pecho, pj.equipped_casco]
 	pj.equipped_pecho = peto
 	pj.equipped_casco = null
@@ -113,7 +113,7 @@ func _ready() -> void:
 	var l1: Label = vb2.find_children("*", "Label", true, false)[0]
 	_ok(l1.text.contains("1/5") and l1.get_theme_color("font_color") == MenuScaffold._TRunasSets.RUNA_GRIS, "puesta sola: 1/5 en gris")
 	vb2.free()
-	var casco: Resource = Game.crear_item(load("res://resources/armor/cuero_casco.tres"), 1, 0, {})
+	var casco: Resource = Game.objetos.crear_item(load("res://resources/armor/cuero_casco.tres"), 1, 0, {})
 	Game.desgaste.meta_de(casco)["runas"] = {"set": "slime", "subs": []}
 	pj.equipped_casco = casco
 	var vb3 := VBoxContainer.new()

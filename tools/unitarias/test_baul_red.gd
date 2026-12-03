@@ -46,5 +46,5 @@ func test_delta_del_taller_sobre_el_baul_contado() -> void:
 	Game.baul.vaciar()
 	Game.baul.anadir_de(acero, MaterialItem.Calidad.NORMAL, 10)
 	igual(Net.hogar._aplicar_delta_local(delta["quitar"], delta["poner"]), 0, "no falta nada")
-	igual(Game.en_hogar(acero, MaterialItem.Calidad.NORMAL), 7, "quedan 7 normales")
-	igual(Game.en_hogar(acero, MaterialItem.Calidad.INTACTO), 2, "y 2 intactos")
+	igual(Game.bolsa_pesca.en_hogar(acero, MaterialItem.Calidad.NORMAL), 7, "quedan 7 normales")
+	igual(Game.bolsa_pesca.en_hogar(acero, MaterialItem.Calidad.INTACTO), 2, "y 2 intactos")

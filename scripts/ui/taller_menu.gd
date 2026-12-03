@@ -46,7 +46,7 @@ var _tab_buttons: Array = []
 # porque la forja filtra por dos cosas a la vez (que pieza y de que tier) y en una sola fila no caben.
 var barra_sub: HBoxContainer = null
 var barra_sub2: HBoxContainer = null
-# QUIÉN TRABAJA: la fila de retratos (ver Game.artesano).
+# QUIÉN TRABAJA: la fila de retratos (ver Game.grupo.artesano).
 var _fila_artesano: HBoxContainer = null
 var _fila_artesano_rotulo: Label = null
 
@@ -237,7 +237,7 @@ func abrir_taller() -> bool:
 	sel_elegida = false
 	_aviso = ""
 	_root.visible = true
-	Game.abrir_menu(self)   # para el mundo entero mientras el menu esta abierto
+	Game.menus_juego.abrir_menu(self)   # para el mundo entero mientras el menu esta abierto
 	_rebuild()
 	return true
 
@@ -252,7 +252,7 @@ func _cerrar() -> void:
 		return   # sin montar: nunca se abrio
 	_root.visible = false
 	_al_cerrar()
-	Game.cerrar_menu(self)
+	Game.menus_juego.cerrar_menu(self)
 	Net.hogar.liberar_mis_reservas()
 
 
@@ -365,13 +365,13 @@ func _partir_lineas(nodo: Node) -> void:
 #  QUIÉN TRABAJA
 #  Toda tu plantilla: primero los que bajan hoy y detras los que se quedan en el Hogar, con la raya
 #  entre medias. No se filtra por "tiene el oficio": mandar a uno que no lo tiene es justo como lo
-#  aprende (ver Game.artesano). Quien lo tiene lleva su icono en la esquina del retrato.
+#  aprende (ver Game.grupo.artesano). Quien lo tiene lleva su icono en la esquina del retrato.
 # ============================================================
 
 func _gente() -> Array:
 	var out: Array = []
 	out.append_array(Game.party)
-	out.append_array(Game.en_el_banquillo())
+	out.append_array(Game.grupo.en_el_banquillo())
 	return out
 
 
@@ -390,7 +390,7 @@ func pintar_artesanos(oficio: String, icono: String, pista: String) -> void:
 	var gente: Array = _gente() if oficio != "" else []
 	# EN UN CLIC DE CELDA no cambia quien trabaja: si la fila ya esta pintada con lo mismo, se deja (eran ~3 ms por
 	# clic). Fuera del clic se repinta siempre (el oficio aprendido o un encargo cambian las marcas).
-	var firma: Array = [oficio, gente, Game.artesano(oficio) if oficio != "" else null]
+	var firma: Array = [oficio, gente, Game.grupo.artesano(oficio) if oficio != "" else null]
 	if _solo_seleccion and firma == _firma_artesanos and _fila_viva():
 		return
 	_firma_artesanos = firma
@@ -403,7 +403,7 @@ func pintar_artesanos(oficio: String, icono: String, pista: String) -> void:
 	for i in gente.size():
 		if Game.desarrollos.desarrollo_rango(oficio, gente[i] as PersonajeData) > 0:
 			con_oficio.append(i)
-	MenuScaffold._TRetratosMenu.retratos(_fila_artesano, gente, gente.find(Game.artesano(oficio)), Game.party.size(),
+	MenuScaffold._TRetratosMenu.retratos(_fila_artesano, gente, gente.find(Game.grupo.artesano(oficio)), Game.party.size(),
 		_on_artesano, con_oficio, icono, pista)
 
 
@@ -431,7 +431,7 @@ func _on_artesano(i: int) -> void:
 		_aviso_ok = false
 		_rebuild()
 		return
-	Game.poner_artesano(_oficio_artesano, gente[i] as PersonajeData)
+	Game.grupo.poner_artesano(_oficio_artesano, gente[i] as PersonajeData)
 	# Repintar entero: con el artesano cambia el bonus del oficio y lo que puede salir. Lo elegido se
 	# queda (no ha cambiado lo que quieres hacer, solo quien lo hace).
 	_aviso = ""

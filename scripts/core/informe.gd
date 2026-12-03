@@ -43,7 +43,7 @@ static func generar() -> String:
 static func _recoger() -> Array:
 	var out: Array = []
 	var por_uid: Dictionary = {}   # uid -> la primera ficha que lo trajo
-	var lider: PersonajeData = Game.lider()
+	var lider: PersonajeData = Game.grupo.lider()
 
 	for pj in Game.plantilla:
 		var etq: Array[String] = []
@@ -59,8 +59,8 @@ static func _recoger() -> Array:
 		por_uid[String(pj.uid)] = f
 		out.append(f)
 
-	for id in Game.jugadores_mundo:
-		var jd = Game.jugadores_mundo[id]
+	for id in Game.grupo.jugadores_mundo:
+		var jd = Game.grupo.jugadores_mundo[id]
 		if jd == null:
 			continue
 		for pj in jd.personajes:
@@ -142,12 +142,12 @@ static func _cabecera(L: Array[String]) -> void:
 	L.append("[MUNDO]")
 	L.append("  version .......... %s" % str(Game.get("VERSION") if "VERSION" in Game else "?"))
 	L.append("  semilla_mundo .... %d" % Game.semilla_mundo)
-	# La EPOCA decide que material y que pez sale en cada sitio (ver Game.epoca_mazmorra). Va aqui
+	# La EPOCA decide que material y que pez sale en cada sitio (ver Game.reloj_pisos.epoca_mazmorra). Va aqui
 	# porque una queja de "me salen siempre los mismos peces" se contesta comparando dos informes.
-	L.append("  epoca_mazmorra ... %d" % Game.epoca_actual())
+	L.append("  epoca_mazmorra ... %d" % Game.reloj_pisos.epoca_actual())
 	L.append("  piso actual ...... %d" % Game.current_floor)
 	L.append("  tiempo_mazmorra .. %.1f s" % Game.tiempo_mazmorra)
-	L.append("  mundo compartido . %s" % str(Game.mundo_compartido))
+	L.append("  mundo compartido . %s" % str(Game.grupo.mundo_compartido))
 
 	L.append("")
 	L.append("[RED]")
@@ -170,7 +170,7 @@ static func _cabecera(L: Array[String]) -> void:
 	L.append("  objetos/nodos .... %d / %d" % [int(Performance.get_monitor(Performance.OBJECT_COUNT)),
 		int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))])
 	L.append("  memoria estatica . %.0f MB" % (Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0))
-	L.append("  item_meta ........ %d entradas" % Game.item_meta.size())
+	L.append("  item_meta ........ %d entradas" % Game.objetos.item_meta.size())
 	for linea in Medidor.resumen().split("\n", false):
 		L.append("  " + linea)
 	_oficios(L)
@@ -187,7 +187,7 @@ static func _oficios(L: Array[String]) -> void:
 		if str(d.get("tipo", "")) != "oficio":
 			continue
 		var id: String = str(d["id"])
-		var pj: PersonajeData = Game.artesano(id)
+		var pj: PersonajeData = Game.grupo.artesano(id)
 		var rango: int = Game.desarrollos.desarrollo_rango(id, pj)
 		L.append("    %-14s %-16s %10s   (rango: %s   umbral de %s: %s)" % [d["nombre"], pj.nombre,
 			String.num(Game.desarrollos.contador_de(pj, str(d["contador"])), 1),

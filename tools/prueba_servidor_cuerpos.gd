@@ -169,7 +169,7 @@ func _correr() -> void:
 				continue
 			charcos += 1
 			_ver(Net.pesca._charco_de(pv.lugar) == ch, "el charco del %s esta apuntado en su lugar" % pv.lugar)
-			_ver(int(ch.call("_piso")) == pv.numero, "y lee su piso (%d)" % int(ch.call("_piso")))
+			_ver(int(ch.peces.call("_piso")) == pv.numero, "y lee su piso (%d)" % int(ch.peces.call("_piso")))
 	if charcos < 2:
 		# Se busca otro piso con charco: los charcos no salen en todos.
 		for n in range(3, 16):
@@ -180,7 +180,7 @@ func _correr() -> void:
 				var ch2: Node = pv_n.nodos(&"estanque")[0]
 				charcos += 1
 				_ver(Net.pesca._charco_de(pv_n.lugar) == ch2, "el charco del %s esta apuntado en su lugar" % pv_n.lugar)
-				_ver(int(ch2.call("_piso")) == n, "y lee su piso (%d)" % int(ch2.call("_piso")))
+				_ver(int(ch2.peces.call("_piso")) == n, "y lee su piso (%d)" % int(ch2.peces.call("_piso")))
 			srv.desmontar(n)
 			if charcos >= 2:
 				break

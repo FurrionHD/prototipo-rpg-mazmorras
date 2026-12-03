@@ -37,7 +37,7 @@ func _correr() -> void:
 	# EN SU SALA (etapa 4, 26/10): la prueba es la sala y la pelea se abre por donde la abre ella.
 	sala = preload("res://tools/prueba_sala_propia.gd").new()
 	add_child(sala)
-	if not await sala.arrancar("prueba_escudo_agua", Game.PISO_ARENA):
+	if not await sala.arrancar("prueba_escudo_agua", Game.reloj_pisos.PISO_ARENA):
 		print("MAL: no arranca la sala")
 		get_tree().quit(1)
 		return

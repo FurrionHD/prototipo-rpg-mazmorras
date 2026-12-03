@@ -142,7 +142,7 @@ func abrir(vendedor: int) -> void:
 	# La rejilla, de cero: la que haya es la del ultimo puesto (marcar_en_rejilla la reutilizaria).
 	MenuScaffold.vaciar(_lista)
 	_root.visible = true
-	Game.abrir_menu(self)
+	Game.menus_juego.abrir_menu(self)
 	_pintar()
 	_deslizar_camara(true)
 
@@ -151,7 +151,7 @@ func cerrar() -> void:
 	if _root == null or not _root.visible:
 		return
 	_root.visible = false
-	Game.cerrar_menu(self)
+	Game.menus_juego.cerrar_menu(self)
 	_deslizar_camara(false)
 
 
@@ -228,7 +228,7 @@ func _pintar_ficha() -> void:
 	MenuScaffold._TPastillasModal.banner_item(_ficha, md, "", "Ingrediente de cocina")
 	MenuScaffold._TPiezasMenu.fila(_ficha, "Tipo", md.tipo_texto())
 	MenuScaffold._TPiezasMenu.fila(_ficha, "Peso", "%s por unidad" % MaterialData.texto_peso(md.peso_base))
-	var llevas: int = Game.en_bolsa(md)
+	var llevas: int = Game.bolsa_pesca.en_bolsa(md)
 	MenuScaffold._TPiezasMenu.fila(_ficha, "Llevas", "%d en la bolsa" % llevas)
 	MenuScaffold._TPiezasMenu.fila(_ficha, "Precio", "%d monedas" % precio, 170, AMBAR)
 

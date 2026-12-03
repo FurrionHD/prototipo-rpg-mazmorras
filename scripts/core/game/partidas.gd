@@ -36,29 +36,29 @@ var forzar_pueblo_al_cargar: bool = false
 # sueltos: desde que cada pieza -- pelo, camisa, pantalon -- lleva su propio color y su propio
 # acabado, la lista de argumentos crecia con cada cosa que se pudiera elegir, y con ella las siete
 # firmas por las que pasa. Vacio = personaje por defecto.
-func nueva_partida(nombre_: String = Game.NOMBRE_POR_DEFECTO, asp: Dictionary = {}) -> void:
+func nueva_partida(nombre_: String = Game.grupo.NOMBRE_POR_DEFECTO, asp: Dictionary = {}) -> void:
 	# Empiezas SOLO: una plantilla de una persona, a estrenar (los companeros se contratan en la
 	# taberna). Va lo primero porque todo lo que viene despues escribe en el lider.
 	var yo := PersonajeData.new()
 	yo.es_original = true   # EL personaje de esta partida: a quien se recurre si no queda nadie
-	Game.asegurar_uid(yo)        # no pasa por fichar(), asi que se le pone aqui
+	Game.grupo.asegurar_uid(yo)        # no pasa por fichar(), asi que se le pone aqui
 	Game.plantilla = [yo]
 	Game.party = [yo]
 	Game.lider_idx = 0
 	# Una partida nueva nace SIENDO DE UN JUGADOR. Quien quiera un mundo compartido lo marca despues
 	# (Mundos.estrenar): asi empezar una partida normal tras haber jugado en un mundo no se lleva el
 	# reparto por humanos de la anterior.
-	Game.mundo_compartido = false
-	Game.jugadores_mundo.clear()
+	Game.grupo.mundo_compartido = false
+	Game.grupo.jugadores_mundo.clear()
 	randomize()
 	Game.semilla_mundo = randi()
 	if Game.semilla_mundo == 0:
 		Game.semilla_mundo = 1   # 0 = "sin semilla"; nunca puede ser el valor bueno
-	Game.renovar_epoca()
+	Game.reloj_pisos.renovar_epoca()
 
 	Game.player_nombre = nombre_.strip_edges()
 	if Game.player_nombre == "":
-		Game.player_nombre = Game.NOMBRE_POR_DEFECTO   # sin nombre te llamas Aventurero, no ""
+		Game.player_nombre = Game.grupo.NOMBRE_POR_DEFECTO   # sin nombre te llamas Aventurero, no ""
 	# El aspecto ENTERO de una vez: color, acabado, foto y las piezas que lleva puestas. Sin dict, el
 	# personaje nace con el traje por defecto (que es lo que hace la partida de prueba de multi_menu).
 	#
@@ -94,7 +94,7 @@ func nueva_partida(nombre_: String = Game.NOMBRE_POR_DEFECTO, asp: Dictionary = 
 	Game.money = 0
 	# Partida nueva: los artesanos se olvidan ANTES de poner los contadores a cero, o se los pondria a
 	# los de la partida anterior (ver artesano()).
-	Game.artesanos.clear()
+	Game.grupo.artesanos.clear()
 	Game.mezcla_exp = 0.0
 	Game.peleteria_exp = 0.0
 	Game.herreria_exp = 0.0
@@ -135,20 +135,20 @@ func nueva_partida(nombre_: String = Game.NOMBRE_POR_DEFECTO, asp: Dictionary = 
 	Game.consumables.clear()
 	Game.cebo_activo = null
 	Game.equipped_spells.clear()
-	Game.lider().hechizos_aprendidos.clear()
-	Game.lider().habilidades_aprendidas.clear()
-	Game.lider().loadout_habilidades.clear()
-	Game.lider().nodos_elegidos.clear()
-	Game.lider().dominio.clear()
-	Game.lider().sin_mejoras.clear()
-	Game.lider().basico_arbol.clear()
-	Game.lider().basico_lineas.clear()
-	Game.lider().piso_hondo = 1
-	Game.lider().gacha_pity.clear()
-	Game.lider().gacha_n50 = 0
-	Game.lider().gacha_n200 = 0
-	Game.lider().gacha_total = 0
-	Game.item_meta.clear()
+	Game.grupo.lider().hechizos_aprendidos.clear()
+	Game.grupo.lider().habilidades_aprendidas.clear()
+	Game.grupo.lider().loadout_habilidades.clear()
+	Game.grupo.lider().nodos_elegidos.clear()
+	Game.grupo.lider().dominio.clear()
+	Game.grupo.lider().sin_mejoras.clear()
+	Game.grupo.lider().basico_arbol.clear()
+	Game.grupo.lider().basico_lineas.clear()
+	Game.grupo.lider().piso_hondo = 1
+	Game.grupo.lider().gacha_pity.clear()
+	Game.grupo.lider().gacha_n50 = 0
+	Game.grupo.lider().gacha_n200 = 0
+	Game.grupo.lider().gacha_total = 0
+	Game.objetos.item_meta.clear()
 
 	Game.equipped_main = null
 	Game.equipped_off = null
@@ -214,22 +214,22 @@ func exportar_partida(para_volcado: bool = false) -> SaveData:
 	var player := get_tree().get_first_node_in_group("player")
 
 	d.semilla_mundo = Game.semilla_mundo
-	d.epoca_mazmorra = Game.epoca_mazmorra
+	d.epoca_mazmorra = Game.reloj_pisos.epoca_mazmorra
 	d.nombre = Game.player_nombre     # identidad: la eligio al crear la partida
 	# El uid del LIDER va aparte porque el lider NO esta en d.plantilla: vive en estos campos planos,
 	# y al cargar se reconstruye un PersonajeData nuevo. Sin esta linea estrenaria uid en cada carga y
 	# un encargo mandado antes de guardar ya no sabria de quien era.
-	d.player_uid = Game.lider().uid
+	d.player_uid = Game.grupo.lider().uid
 	# Y si el que va en cabeza es el ORIGINAL o no. Antes se daba por hecho que si (se clavaba a
 	# true al cargar) y por eso se duplicaba la marca. Ver SaveData.player_es_original.
-	d.player_es_original = Game.lider().es_original
+	d.player_es_original = Game.grupo.lider().es_original
 	d.color = Game.player_color
 	d.metalico = Game.player_metalico
 	d.imagen = Game.player_imagen_png
 	d.color_alpha = Game.player_color_alpha
 	# Las PIEZAS del lider (peinado, cara, ropa, barba, gorro). A mano, como todo lo suyo: no esta en
 	# d.plantilla. Ver SaveData.player_aspecto -- hasta ahora no se guardaba ninguna.
-	d.player_aspecto = Game.lider().aspecto.duplicate(true)
+	d.player_aspecto = Game.grupo.lider().aspecto.duplicate(true)
 	d.ability_internal = Game.ability_internal.duplicate()
 	d.ability_consolidado = Game.ability_consolidado.duplicate()
 	d.player_level = Game.player_level
@@ -246,8 +246,8 @@ func exportar_partida(para_volcado: bool = false) -> SaveData:
 	d.player_base_resist_voluntad = Game.player_base_resist_voluntad
 	d.desarrollos_rango = Game.desarrollos_rango.duplicate()
 	d.pasivas_rng = Game.pasivas_rng.duplicate()
-	d.pasivas_pendientes = Game.lider().pasivas_pendientes.duplicate()
-	d.lider_municion_cargada = Game.lider().municion_cargada.duplicate(true)
+	d.pasivas_pendientes = Game.grupo.lider().pasivas_pendientes.duplicate()
+	d.lider_municion_cargada = Game.grupo.lider().municion_cargada.duplicate(true)
 	d.guardianes_vencidos = Game.guardianes_vencidos.duplicate()
 	# El GRUPO, sin el lider (ese ya va en los campos planos de aqui arriba; ver el comentario de
 	# SaveData.plantilla). Van SIN duplicar: son Resources y Godot los incrusta enteros en el .tres,
@@ -255,7 +255,7 @@ func exportar_partida(para_volcado: bool = false) -> SaveData:
 	# con las del baul.
 	# El lider se saca UNA VEZ, fuera del bucle: lider() rellena el equipo si esta vacio, asi que
 	# llamarlo por elemento lo mutaba en la primera vuelta (y ademas eran N llamadas para nada).
-	var jefe: PersonajeData = Game.lider()
+	var jefe: PersonajeData = Game.grupo.lider()
 	d.plantilla = []
 	for pj in Game.plantilla:
 		if pj != jefe:
@@ -263,23 +263,23 @@ func exportar_partida(para_volcado: bool = false) -> SaveData:
 	# El equipo que baja, SIN el lider (va en los campos planos) y en su orden fijo. lider_pos guarda
 	# en que hueco del equipo estaba la cabeza, para reconstruir el orden EXACTO al cargar (si no,
 	# el lider siempre volveria al hueco 1 y se perderia quien iba donde).
-	d.equipo = Game.companeros()
+	d.equipo = Game.grupo.companeros()
 	d.lider_pos = clampi(Game.lider_idx, 0, maxi(0, Game.party.size() - 1))
 	# Los estados del LIDER van aparte porque el lider no viaja como PersonajeData (ver
 	# SaveData.player_estados). duplicate(true) porque son dicts: sin el, el save y la partida viva
 	# compartirian los mismos y seguir jugando reescribiria lo guardado.
-	d.player_estados = Game.lider().estados.duplicate(true)
-	d.player_estados_reloj = Game.lider().estados_reloj
-	d.player_current_hp = Game.player_hp()
+	d.player_estados = Game.grupo.lider().estados.duplicate(true)
+	d.player_estados_reloj = Game.grupo.lider().estados_reloj
+	d.player_current_hp = Game.numeros_jugador.player_hp()
 	d.player_current_mp = Game.player_current_mp
 	d.stamina = float(player.current_stamina) if player != null and "current_stamina" in player else -1.0
 	d.money = Game.money
-	d.mezcla_exp = Game.lider().mezcla_exp
+	d.mezcla_exp = Game.grupo.lider().mezcla_exp
 	d.metalurgia_exp = 0.0   # fusionada en Herreria (ver _migrar_metalurgia): el campo solo se LEE
-	d.peleteria_exp = Game.lider().peleteria_exp
-	d.herreria_exp = Game.lider().herreria_exp
-	d.carpinteria_exp = Game.lider().carpinteria_exp
-	d.cocina_exp = Game.lider().cocina_exp
+	d.peleteria_exp = Game.grupo.lider().peleteria_exp
+	d.herreria_exp = Game.grupo.lider().herreria_exp
+	d.carpinteria_exp = Game.grupo.lider().carpinteria_exp
+	d.cocina_exp = Game.grupo.lider().cocina_exp
 	d.esquivas_exp = Game.esquivas_exp
 	d.hechizos_exp = Game.hechizos_exp
 	d.recitado_exp = Game.recitado_exp
@@ -326,11 +326,11 @@ func exportar_partida(para_volcado: bool = false) -> SaveData:
 	d.meta_items = []
 	d.meta_datos = []
 	var por_defecto: Dictionary = Game.desgaste._meta_por_defecto()
-	for item in Game.item_meta:
-		if (item is MaterialItem or item is Cristal) and Game.item_meta[item] == por_defecto:
+	for item in Game.objetos.item_meta:
+		if (item is MaterialItem or item is Cristal) and Game.objetos.item_meta[item] == por_defecto:
 			continue
 		d.meta_items.append(item)
-		d.meta_datos.append(Game.item_meta[item] if para_volcado else (Game.item_meta[item] as Dictionary).duplicate(true))
+		d.meta_datos.append(Game.objetos.item_meta[item] if para_volcado else (Game.objetos.item_meta[item] as Dictionary).duplicate(true))
 
 	# Consumibles: la clave es el .tres de la pocion, o sea un fichero -> basta su ruta.
 	d.consumibles = {}
@@ -342,23 +342,23 @@ func exportar_partida(para_volcado: bool = false) -> SaveData:
 	d.cebo = Game.cebo_activo.resource_path if Game.cebo_activo != null else ""
 
 	d.equipped_spells = Game.equipped_spells.duplicate()
-	d.hechizos_aprendidos = Game.saber.hechizos_sabidos(Game.lider()).duplicate()
-	d.habilidades_aprendidas = Game.lider().habilidades_aprendidas.duplicate()
+	d.hechizos_aprendidos = Game.saber.hechizos_sabidos(Game.grupo.lider()).duplicate()
+	d.habilidades_aprendidas = Game.grupo.lider().habilidades_aprendidas.duplicate()
 	# El pity del LIDER, a mano: los compañeros lo llevan dentro de su Resource en d.plantilla, pero
 	# el lider no esta ahi (ver el comentario del uid del lider mas arriba).
 	# duplicate(true) y no a secas: dentro hay un dict por banner con su cuenta y su cola, y una copia
 	# superficial dejaria esos de dentro COMPARTIDOS con el personaje vivo.
-	d.player_gacha_pity = Game.lider().gacha_pity.duplicate(true)
-	d.player_gacha_n50 = Game.lider().gacha_n50
-	d.player_gacha_n200 = Game.lider().gacha_n200
-	d.player_gacha_total = Game.lider().gacha_total
-	d.loadout_habilidades = Game.lider().loadout_habilidades.duplicate(true)
-	d.nodos_elegidos = Game.lider().nodos_elegidos.duplicate(true)
-	d.dominio = Game.lider().dominio.duplicate(true)
-	d.sin_mejoras = Game.lider().sin_mejoras.duplicate(true)
-	d.basico_arbol = Game.lider().basico_arbol.duplicate(true)
-	d.basico_lineas = Game.lider().basico_lineas.duplicate(true)
-	d.piso_hondo = Game.lider().piso_hondo
+	d.player_gacha_pity = Game.grupo.lider().gacha_pity.duplicate(true)
+	d.player_gacha_n50 = Game.grupo.lider().gacha_n50
+	d.player_gacha_n200 = Game.grupo.lider().gacha_n200
+	d.player_gacha_total = Game.grupo.lider().gacha_total
+	d.loadout_habilidades = Game.grupo.lider().loadout_habilidades.duplicate(true)
+	d.nodos_elegidos = Game.grupo.lider().nodos_elegidos.duplicate(true)
+	d.dominio = Game.grupo.lider().dominio.duplicate(true)
+	d.sin_mejoras = Game.grupo.lider().sin_mejoras.duplicate(true)
+	d.basico_arbol = Game.grupo.lider().basico_arbol.duplicate(true)
+	d.basico_lineas = Game.grupo.lider().basico_lineas.duplicate(true)
+	d.piso_hondo = Game.grupo.lider().piso_hondo
 	# HERRAMIENTAS: el baul y las tres equipadas, como instancias (llevan tier/rareza/banda en su
 	# item_meta). Se guardan las VARIABLES y no los getters pico()/hoz()/hacha(): el getter devuelve
 	# la basica cuando no llevas nada, y guardar eso metería el .tres COMPARTIDO del proyecto dentro
@@ -424,12 +424,12 @@ func exportar_partida(para_volcado: bool = false) -> SaveData:
 	# MUNDO COMPARTIDO: encima de todo lo de arriba (que sigue siendo lo del que juega AQUI) va el
 	# reparto por humanos. Los campos planos se quedan como estan a proposito: sirven de cabecera
 	# para la lista y de compatibilidad, pero en un mundo la verdad de cada persona es su JugadorData.
-	if Game.mundo_compartido:
+	if Game.grupo.mundo_compartido:
 		d.mundo_compartido = true
 		d.version_mundo = SaveData.VERSION_MUNDO
 		# Los OTROS van tal cual, sin tocarles un pelo: son suyos y yo no los he jugado.
-		d.jugadores = Game.jugadores_mundo.duplicate()
-		if Game.sin_jugador:
+		d.jugadores = Game.grupo.jugadores_mundo.duplicate()
+		if Game.grupo.sin_jugador:
 			_cabecera_de_sala(d)   # la sala no es nadie: ni "yo" dentro, ni cabecera propia
 		else:
 			d.jugadores[Identidad.id] = _mi_jugador_data(en_mazmorra, player)
@@ -439,11 +439,11 @@ func exportar_partida(para_volcado: bool = false) -> SaveData:
 # La CABECERA del save de la sala (lo que pinta la lista de mundos) sale del jugador de quien la lanzo:
 # el de la sala es un personaje de usar y tirar. Si ese no tiene personaje todavia, del primero que haya.
 func _cabecera_de_sala(d: SaveData) -> void:
-	var jd = Game.jugadores_mundo.get(sala_dueno)
+	var jd = Game.grupo.jugadores_mundo.get(sala_dueno)
 	if not (jd is JugadorData):
-		for k in Game.jugadores_mundo:
-			if Game.jugadores_mundo[k] is JugadorData:
-				jd = Game.jugadores_mundo[k]
+		for k in Game.grupo.jugadores_mundo:
+			if Game.grupo.jugadores_mundo[k] is JugadorData:
+				jd = Game.grupo.jugadores_mundo[k]
 				break
 	if not (jd is JugadorData):
 		d.nombre = "sin personajes"
@@ -506,12 +506,12 @@ func _mi_jugador_data(en_mazmorra: bool, player: Node) -> JugadorData:
 	jd.velocidad_combate = Game.velocidad_combate
 	jd.gacha_historial = Game.gacha_historial.duplicate(true)
 	jd.registro_pesca = Game.registro_pesca.duplicate(true)
-	jd.mezcla_exp = Game.lider().mezcla_exp
+	jd.mezcla_exp = Game.grupo.lider().mezcla_exp
 	jd.metalurgia_exp = 0.0   # fusionada en Herreria (ver _migrar_metalurgia): el campo solo se LEE
-	jd.peleteria_exp = Game.lider().peleteria_exp
-	jd.herreria_exp = Game.lider().herreria_exp
-	jd.carpinteria_exp = Game.lider().carpinteria_exp
-	jd.cocina_exp = Game.lider().cocina_exp
+	jd.peleteria_exp = Game.grupo.lider().peleteria_exp
+	jd.herreria_exp = Game.grupo.lider().herreria_exp
+	jd.carpinteria_exp = Game.grupo.lider().carpinteria_exp
+	jd.cocina_exp = Game.grupo.lider().cocina_exp
 	jd.materiales_vistos = Game.materiales_vistos.duplicate()
 	jd.pack_inicial = Game.pack_inicial_reclamado
 	jd.en_mazmorra = en_mazmorra
@@ -543,27 +543,27 @@ func _baul_sin_equipar() -> Array:
 # (primera vez que entro), no se adopta nada y me quedo con el grupo de los campos planos -- el alta
 # de un jugador nuevo la hace quien abre el mundo.
 func _adoptar_mundo_compartido(d: SaveData) -> void:
-	Game.mundo_compartido = d.mundo_compartido
-	Game.jugadores_mundo.clear()
+	Game.grupo.mundo_compartido = d.mundo_compartido
+	Game.grupo.jugadores_mundo.clear()
 	if not d.mundo_compartido:
 		return
-	if Game.sin_jugador:
+	if Game.grupo.sin_jugador:
 		# LA SALA: todos aparcados, nadie adoptado. El "yo" que importar_partida monto con los campos
 		# planos (los del ultimo que guardo) se tira: no es nadie aqui.
 		for k in d.jugadores:
 			if d.jugadores[k] is JugadorData:
-				Game.jugadores_mundo[String(k)] = d.jugadores[k]
+				Game.grupo.jugadores_mundo[String(k)] = d.jugadores[k]
 		Game.plantilla.clear()
 		Game.party.clear()
 		Game.lider_idx = 0
-		Game.asegurar_uids()
-		print("[sala] mundo cargado sin jugador: %d jugadores aparcados" % Game.jugadores_mundo.size())
+		Game.grupo.asegurar_uids()
+		print("[sala] mundo cargado sin jugador: %d jugadores aparcados" % Game.grupo.jugadores_mundo.size())
 		return
 	var yo_id: String = Identidad.id
 	for k in d.jugadores:
 		var jd = d.jugadores[k]
 		if jd is JugadorData and String(k) != yo_id:
-			Game.jugadores_mundo[String(k)] = jd
+			Game.grupo.jugadores_mundo[String(k)] = jd
 	var mio = d.jugadores.get(yo_id)
 	if mio is JugadorData:
 		_adoptar_jugador(mio as JugadorData)
@@ -571,7 +571,7 @@ func _adoptar_mundo_compartido(d: SaveData) -> void:
 		print("[mundo] no tengo personaje en este mundo todavia (identidad ", yo_id, ")")
 	# BACKFILL de uids para los mundos ya guardados: pudieron entrar personajes sin uid antes de que
 	# multi_menu lo pusiera. Sin esto seguirian siendo fantasmas para siempre (ver asegurar_uids).
-	Game.asegurar_uids()
+	Game.grupo.asegurar_uids()
 
 
 # EL INVITADO ADOPTA SU JUGADOR, el que le acaba de mandar el host (ver Net.partida._tu_jugador).
@@ -653,7 +653,7 @@ func limpiar_mundo_heredado() -> void:
 	# El BAUL y la identidad de cada pieza (tier/rareza/mejoras/durabilidad).
 	Game.owned_weapons.clear()
 	Game.owned_armor.clear()
-	Game.item_meta.clear()
+	Game.objetos.item_meta.clear()
 	# La casa: almacen, hucha y cofres. En el mundo del host son COMUNES y me los va a mandar el.
 	Game.baul.vaciar()
 	Game.bote_dinero = 0
@@ -710,7 +710,7 @@ func limpiar_mundo_heredado() -> void:
 	# mundo y se subio a la nube: seis personajes y 109.000 monedas cambiados por un nivel 1 sin nada.
 	# Mismo motivo que importar_partida, que ya la limpiaba.
 	Game.dev._foto_arena = {}
-	Game.arena_activa = false
+	Game.reloj_pisos.arena_activa = false
 	Game.dev.vuelta_de_arena = false
 	# Y que ningun guardado despistado escriba en la ranura que tuviera abierta: aqui se juega en el
 	# mundo del host y mi ranura no pinta nada (es la misma razon que en Mundos.abrir()).
@@ -719,20 +719,20 @@ func limpiar_mundo_heredado() -> void:
 
 
 func aplicar_jugador_mundo(jd: JugadorData, semilla: int) -> void:
-	Game.mundo_compartido = true
-	Game.jugadores_mundo.clear()   # los demas jugadores son cosa del host: yo solo tengo lo mio
+	Game.grupo.mundo_compartido = true
+	Game.grupo.jugadores_mundo.clear()   # los demas jugadores son cosa del host: yo solo tengo lo mio
 	if semilla != 0:
 		Game.semilla_mundo = semilla
 	_adoptar_jugador(jd)
 	# Nadie sin uid. Es la otra mitad del arreglo del personaje fantasma: si el que llega viene de una
 	# version que no lo ponia (o de un mundo guardado de antes), aqui se le pone. Sin esto no se le
 	# podia mandar de encargo ni cobrarle la excelia, y salia como "?" en la lista.
-	Game.asegurar_uids()
+	Game.grupo.asegurar_uids()
 	# El aguante del que arranca sale de SU ficha, como al cargar (ver el final de importar_partida).
-	var l: PersonajeData = Game.lider()
+	var l: PersonajeData = Game.grupo.lider()
 	Game._stamina_cargada = l.stamina if l != null else -1.0
-	Game.limpiar_curas_pendientes()
-	Game.cerrar_menu()
+	Game.bolsa_pesca.limpiar_curas_pendientes()
+	Game.menus_juego.cerrar_menu()
 
 
 func _adoptar_jugador(jd: JugadorData) -> void:
@@ -741,7 +741,7 @@ func _adoptar_jugador(jd: JugadorData) -> void:
 	Game.dev._foto_arena = {}
 	var eq: Array = []
 	for pj in jd.equipo:
-		if pj is PersonajeData and eq.size() < Game.PARTY_MAX:
+		if pj is PersonajeData and eq.size() < Game.grupo.PARTY_MAX:
 			eq.append(pj)
 	# OJO: antes esto hacia `return` con el equipo vacio, y ESO ERA PERDIDA DE DATOS. Se salia ANTES
 	# de adoptar plantilla, dinero, bolsa y oficios, asi que te quedabas con el personaje y el dinero
@@ -784,7 +784,7 @@ func _adoptar_jugador(jd: JugadorData) -> void:
 	Game.bolsa.anadir_lista(jd.materiales)
 	Game.carbonera.vaciar()
 	Game.carbonera.anadir_lista(jd.carbon)
-	Game._migrar_carbon()
+	Game.bolsa_pesca._migrar_carbon()
 	Game.utiles._restaurar_llama(jd.lampara_llama, jd.lampara_llama_total)
 	Game.consumables.clear()
 	for ruta in jd.consumibles:
@@ -807,7 +807,7 @@ func _adoptar_jugador(jd: JugadorData) -> void:
 	# para el que viene del disco. has() por referencia: lo ya registrado no se duplica.
 	for it in jd.baul:
 		if it is ArmorData:
-			Game.add_owned_armor(it as ArmorData)
+			Game.objetos.add_owned_armor(it as ArmorData)
 		elif it is BackpackData:
 			if not Game.owned_mochilas.has(it):
 				Game.owned_mochilas.append(it as BackpackData)
@@ -815,20 +815,20 @@ func _adoptar_jugador(jd: JugadorData) -> void:
 			if not Game.owned_tools.has(it):
 				Game.owned_tools.append(it as ToolData)
 		elif it is Resource:
-			Game.add_owned_weapon(it)
+			Game.objetos.add_owned_weapon(it)
 	# El libro del Pescador viaja CON LA PERSONA (como las herramientas): tus records son tuyos,
 	# no del mundo en el que los sacaste.
 	Game.registro_pesca = (jd.registro_pesca as Dictionary).duplicate(true)
-	Game.lider().mezcla_exp = jd.mezcla_exp
-	Game.lider().metalurgia_exp = maxf(Game.lider().metalurgia_exp, jd.metalurgia_exp)
-	Game.lider().peleteria_exp = jd.peleteria_exp
-	Game.lider().herreria_exp = jd.herreria_exp
-	Game.lider().carpinteria_exp = jd.carpinteria_exp
-	Game.lider().cocina_exp = jd.cocina_exp
-	Game._migrar_metalurgia()
+	Game.grupo.lider().mezcla_exp = jd.mezcla_exp
+	Game.grupo.lider().metalurgia_exp = maxf(Game.grupo.lider().metalurgia_exp, jd.metalurgia_exp)
+	Game.grupo.lider().peleteria_exp = jd.peleteria_exp
+	Game.grupo.lider().herreria_exp = jd.herreria_exp
+	Game.grupo.lider().carpinteria_exp = jd.carpinteria_exp
+	Game.grupo.lider().cocina_exp = jd.cocina_exp
+	Game.bolsa_pesca._migrar_metalurgia()
 	Game.materiales_vistos = jd.materiales_vistos.duplicate()
 	Game.pack_inicial_reclamado = jd.pack_inicial
-	Game._devolver_farolillo_perdido()
+	Game.objetos._devolver_farolillo_perdido()
 
 	# DONDE SE QUEDO. La expedicion la resuelve quien carga la escena: si la mazmorra ya se cerro,
 	# ese piso es de otro mapa (ver la nota de JugadorData.pos).
@@ -946,7 +946,7 @@ func importar_partida(d: SaveData) -> void:
 	# es lo que hace todo el cuerpo de esta funcion, via las propiedades que delegan en el). Si no
 	# se reemplaza aqui, se cargaria encima del personaje de la partida ANTERIOR de esta sesion.
 	Game.dev._foto_arena = {}   # la foto de la arena era de la partida anterior
-	Game.arena_activa = false
+	Game.reloj_pisos.arena_activa = false
 	var yo := PersonajeData.new()
 	# ¿Era EL original? Se lee del save, NO se da por hecho. Clavarlo a true era lo que duplicaba la
 	# marca cuando guardabas llevando en cabeza a un contratado (ver SaveData.player_es_original).
@@ -960,10 +960,10 @@ func importar_partida(d: SaveData) -> void:
 	Game.semilla_mundo = d.semilla_mundo
 	# Un 0 = partida anterior a la epoca: estrena una (si no, todas las guardadas de antes seguirian
 	# viendo el mismo reparto de siempre y pareceria que el cambio no hace nada).
-	Game.epoca_mazmorra = d.epoca_mazmorra
-	if Game.epoca_mazmorra == 0:
-		Game.renovar_epoca()
-	Game.player_nombre = d.nombre if d.nombre.strip_edges() != "" else Game.NOMBRE_POR_DEFECTO
+	Game.reloj_pisos.epoca_mazmorra = d.epoca_mazmorra
+	if Game.reloj_pisos.epoca_mazmorra == 0:
+		Game.reloj_pisos.renovar_epoca()
+	Game.player_nombre = d.nombre if d.nombre.strip_edges() != "" else Game.grupo.NOMBRE_POR_DEFECTO
 	Game.player_color = d.color
 	Game.player_metalico = d.metalico
 	Game.player_color_alpha = d.color_alpha
@@ -971,7 +971,7 @@ func importar_partida(d: SaveData) -> void:
 	# LAS PIEZAS DEL LIDER. Vacio = partida anterior a que esto se guardara: se deja el traje de serie
 	# que ya trae el personaje, que es exactamente lo que se veia antes.
 	if not d.player_aspecto.is_empty():
-		Game.lider().aspecto = d.player_aspecto.duplicate(true)
+		Game.grupo.lider().aspecto = d.player_aspecto.duplicate(true)
 
 	Game.ability_internal = d.ability_internal.duplicate()
 	# VACIO = partida guardada antes de que existiera el campo: se iguala al interno, o sea, se
@@ -980,7 +980,7 @@ func importar_partida(d: SaveData) -> void:
 	Game.player_level = d.player_level
 	Game.ability_base_nivel = d.ability_base_nivel.duplicate() if d.ability_base_nivel \
 		else PersonajeData._cero_abilities()
-	Game.lider().asegurar_stats()   # una partida de antes de la Voluntad no trae su clave
+	Game.grupo.lider().asegurar_stats()   # una partida de antes de la Voluntad no trae su clave
 	Game.player_base_hp = d.player_base_hp
 	Game.player_base_attack = d.player_base_attack
 	Game.player_base_defense = d.player_base_defense
@@ -993,22 +993,22 @@ func importar_partida(d: SaveData) -> void:
 	Game.player_base_resist_voluntad = d.player_base_resist_voluntad
 	Game.desarrollos_rango = d.desarrollos_rango.duplicate()
 	Game.pasivas_rng = (d.pasivas_rng as Dictionary).duplicate() if d.pasivas_rng != null else {}
-	Game.lider().pasivas_pendientes = (d.pasivas_pendientes as Dictionary).duplicate() \
+	Game.grupo.lider().pasivas_pendientes = (d.pasivas_pendientes as Dictionary).duplicate() \
 		if d.pasivas_pendientes != null else {}
-	Game.lider().municion_cargada = (d.lider_municion_cargada as Dictionary).duplicate(true) \
+	Game.grupo.lider().municion_cargada = (d.lider_municion_cargada as Dictionary).duplicate(true) \
 		if d.lider_municion_cargada != null else {}
 	Game.guardianes_vencidos = d.guardianes_vencidos.duplicate()
 	# Los efectos de los desarrollos se leen del RANGO en vivo (no hay interruptores que re-encender).
 	Game.player_current_hp = d.player_current_hp
 	Game.player_current_mp = d.player_current_mp
 	Game.money = d.money
-	Game.lider().mezcla_exp = d.mezcla_exp
-	Game.lider().metalurgia_exp = maxf(Game.lider().metalurgia_exp, d.metalurgia_exp)
-	Game.lider().peleteria_exp = d.peleteria_exp
-	Game.lider().herreria_exp = d.herreria_exp
-	Game.lider().carpinteria_exp = d.carpinteria_exp
-	Game.lider().cocina_exp = d.cocina_exp
-	Game._migrar_metalurgia()
+	Game.grupo.lider().mezcla_exp = d.mezcla_exp
+	Game.grupo.lider().metalurgia_exp = maxf(Game.grupo.lider().metalurgia_exp, d.metalurgia_exp)
+	Game.grupo.lider().peleteria_exp = d.peleteria_exp
+	Game.grupo.lider().herreria_exp = d.herreria_exp
+	Game.grupo.lider().carpinteria_exp = d.carpinteria_exp
+	Game.grupo.lider().cocina_exp = d.cocina_exp
+	Game.bolsa_pesca._migrar_metalurgia()
 	Game.esquivas_exp = d.esquivas_exp
 	Game.hechizos_exp = d.hechizos_exp
 	Game.recitado_exp = d.recitado_exp
@@ -1041,7 +1041,7 @@ func importar_partida(d: SaveData) -> void:
 	Game.bolsa.anadir_lista(d.materiales)
 	Game.carbonera.vaciar()
 	Game.carbonera.anadir_lista(d.carbon)
-	Game._migrar_carbon()
+	Game.bolsa_pesca._migrar_carbon()
 	Game.utiles._restaurar_llama(d.lampara_llama, d.lampara_llama_total)
 	Game.baul.vaciar()
 	Game.baul.anadir_lista(d.almacen_materiales)
@@ -1079,9 +1079,9 @@ func importar_partida(d: SaveData) -> void:
 
 	# Rearmamos item_meta con los MISMOS objetos que hay en el baul/equipo: Godot ha
 	# conservado la identidad, asi que la espada equipada y la del baul siguen siendo una.
-	Game.item_meta.clear()
+	Game.objetos.item_meta.clear()
 	for i in range(mini(d.meta_items.size(), d.meta_datos.size())):
-		Game.item_meta[d.meta_items[i]] = (d.meta_datos[i] as Dictionary).duplicate(true)
+		Game.objetos.item_meta[d.meta_items[i]] = (d.meta_datos[i] as Dictionary).duplicate(true)
 
 	# MIGRACION de la capacidad base de las mochilas. crear_item() hace base.duplicate(), asi que
 	# cada mochila fabricada lleva su 'capacidad' CONGELADA dentro y se serializa asi al save: sin
@@ -1107,7 +1107,7 @@ func importar_partida(d: SaveData) -> void:
 	# materiales cuero 1.0 / hierro 1.4 / hierro completo 1.8 / placas 2.2), y su durabilidad_mult (misma
 	# escalera, 15/09/2026).
 	# Y EL ATAQUE BASE DE LAS ARMAS cuerpo a cuerpo (15/09/2026: 3.0 -> 3.15, un +5%).
-	for it in Game.item_meta.keys():
+	for it in Game.objetos.item_meta.keys():
 		if it is WeaponData and not (it as WeaponData).es_magica:
 			var ruta_w: String = Game.plantillas_item.ruta_base_de(it)
 			var plantilla_w: Resource = load(ruta_w) if ruta_w != "" and ResourceLoader.exists(ruta_w) else null
@@ -1143,28 +1143,28 @@ func importar_partida(d: SaveData) -> void:
 	# Los SABIDOS. Una partida anterior al reparto llega con esto vacio, y entonces hechizos_sabidos()
 	# los reconstruye desde los equipados la primera vez que alguien pregunta (que es lo correcto:
 	# antes esa lista era la unica y por tanto era la de "lo que sabe").
-	Game.lider().hechizos_aprendidos.assign(d.hechizos_aprendidos)
+	Game.grupo.lider().hechizos_aprendidos.assign(d.hechizos_aprendidos)
 	# Habilidades del lider. Una partida anterior al maestro no trae estos campos y llega con los
 	# defaults ([] / {}): eso es exactamente lo que queremos, porque habilidades_equipadas()
 	# autorrellena el set con las `inicial` del arma que lleve puesta.
-	Game.lider().habilidades_aprendidas.assign(d.habilidades_aprendidas)
-	Game.lider().loadout_habilidades = d.loadout_habilidades.duplicate(true)
+	Game.grupo.lider().habilidades_aprendidas.assign(d.habilidades_aprendidas)
+	Game.grupo.lider().loadout_habilidades = d.loadout_habilidades.duplicate(true)
 	# Los arboles (22/11). Una partida de antes llega sin ellos: vacios, que es no haber cogido nada.
-	Game.lider().nodos_elegidos = (d.nodos_elegidos as Dictionary).duplicate(true) if d.nodos_elegidos != null else {}
-	Game.lider().dominio = (d.dominio as Dictionary).duplicate(true) if d.dominio != null else {}
-	Game.lider().sin_mejoras = (d.sin_mejoras as Dictionary).duplicate(true) if d.sin_mejoras != null else {}
-	Game.lider().basico_arbol = (d.basico_arbol as Dictionary).duplicate(true) if d.basico_arbol != null else {}
-	Game.lider().basico_lineas = (d.basico_lineas as Dictionary).duplicate(true) if d.basico_lineas != null else {}
-	Game.lider().piso_hondo = maxi(1, int(d.piso_hondo))
+	Game.grupo.lider().nodos_elegidos = (d.nodos_elegidos as Dictionary).duplicate(true) if d.nodos_elegidos != null else {}
+	Game.grupo.lider().dominio = (d.dominio as Dictionary).duplicate(true) if d.dominio != null else {}
+	Game.grupo.lider().sin_mejoras = (d.sin_mejoras as Dictionary).duplicate(true) if d.sin_mejoras != null else {}
+	Game.grupo.lider().basico_arbol = (d.basico_arbol as Dictionary).duplicate(true) if d.basico_arbol != null else {}
+	Game.grupo.lider().basico_lineas = (d.basico_lineas as Dictionary).duplicate(true) if d.basico_lineas != null else {}
+	Game.grupo.lider().piso_hondo = maxi(1, int(d.piso_hondo))
 	# El pity del lider, la otra punta de lo que se escribe a mano al guardar. Una partida anterior
 	# al gacha llega con los tres a 0, que es empezar el pity de cero: correcto.
-	Game.lider().gacha_pity = d.player_gacha_pity.duplicate(true) if d.player_gacha_pity else {}
-	Game.lider().gacha_n50 = d.player_gacha_n50
-	Game.lider().gacha_n200 = d.player_gacha_n200
-	Game.lider().gacha_total = d.player_gacha_total
+	Game.grupo.lider().gacha_pity = d.player_gacha_pity.duplicate(true) if d.player_gacha_pity else {}
+	Game.grupo.lider().gacha_n50 = d.player_gacha_n50
+	Game.grupo.lider().gacha_n200 = d.player_gacha_n200
+	Game.grupo.lider().gacha_total = d.player_gacha_total
 	# Si venia de una partida sin banners, sus contadores viejos se vuelcan AQUI, al cargar, y no la
 	# primera vez que abra el maestro: asi el informe y cualquier otro que mire el pity ya lo ven bien.
-	Game.gacha.gacha_migrar_pity(Game.lider())
+	Game.gacha.gacha_migrar_pity(Game.grupo.lider())
 	# HERRAMIENTAS. Baul + las tres equipadas, como instancias con su meta.
 	#
 	# MIGRACION de las partidas anteriores al 29/07: traen d.pico/hoz/hacha (rutas) y los campos
@@ -1200,10 +1200,10 @@ func importar_partida(d: SaveData) -> void:
 	Game.current_floor = d.current_floor
 	# CERRAR EL JUEGO YA NO CIERRA LA MAZMORRA (fase 4 de la BD, 07/10/2026, lo decidio el): vuelven
 	# TODOS los pisos como los dejaste, con sus bichos y lo tirado, tambien si guardaste en el pueblo.
-	# Antes solo volvia el piso que pisabas. Lo unico que la reinicia es MORIR (Game.morir_jugador).
+	# Antes solo volvia el piso que pisabas. Lo unico que la reinicia es MORIR (Game.muerte.morir_jugador).
 	Game.memoria_pisos = d.memoria_pisos.duplicate(true)
 	Game.mazmorra_persistente = d.mazmorra_persistente.duplicate(true)
-	Game._migrar_sellos_a_reloj_de_pared()
+	Game.reloj_pisos._migrar_sellos_a_reloj_de_pared()
 	Game.mapa_snapshot = d.mapa_snapshot.duplicate(true)
 	Game.mapa_trabajo = d.mapa_trabajo.duplicate(true)
 	_vistas_baseline = d.vistas_baseline.duplicate(true)
@@ -1229,7 +1229,7 @@ func importar_partida(d: SaveData) -> void:
 	# en party[0]: se vacia y se rellena con los companeros, cuidando dejar sitio para el lider.
 	Game.party.clear()
 	for pj in d.equipo:
-		if pj is PersonajeData and not Game.party.has(pj) and Game.party.size() < Game.PARTY_MAX - 1:
+		if pj is PersonajeData and not Game.party.has(pj) and Game.party.size() < Game.grupo.PARTY_MAX - 1:
 			Game.party.append(pj as PersonajeData)
 			if not Game.plantilla.has(pj):
 				Game.plantilla.append(pj as PersonajeData)   # por si el .tres viniera descuadrado
@@ -1252,7 +1252,7 @@ func importar_partida(d: SaveData) -> void:
 	# Los estados del LIDER: los compañeros ya los traen dentro de su PersonajeData (@export), pero
 	# el que va en cabeza viaja en los campos planos. Va DESPUES de _adoptar_mundo_compartido, que es
 	# quien decide quien es el lider de verdad en un mundo compartido.
-	var l_est: PersonajeData = Game.lider()
+	var l_est: PersonajeData = Game.grupo.lider()
 	if l_est != null:
 		l_est.estados = d.player_estados.duplicate(true)
 		l_est.estados_reloj = d.player_estados_reloj
@@ -1260,21 +1260,21 @@ func importar_partida(d: SaveData) -> void:
 	# Colas de poción a medias: fuera. Los ESTADOS se quedan (false): los platos de cocina duran 20
 	# minutos reales y se guardan a proposito, asi que cargar no puede ser una forma de perderlos —
 	# ni, del mismo modo, de curarse un veneno gratis.
-	Game.limpiar_curas_pendientes(false)
-	Game.cerrar_menu()   # sin menus abiertos Y con el arbol despausado: la escena nueva tiene que correr
+	Game.bolsa_pesca.limpiar_curas_pendientes(false)
+	Game.menus_juego.cerrar_menu()   # sin menus abiertos Y con el arbol despausado: la escena nueva tiene que correr
 	debug_panel_open = false
 	# El aguante del que arranca. En un MUNDO COMPARTIDO el lider puede ser otro (el que se acaba de
 	# adoptar), y el suyo viaja en SU ficha, como el de los acompañantes: el campo plano del save es
 	# del ultimo que guardo y no tiene por que ser el mio. En una partida de un jugador lider() ES
 	# `yo`, asi que esto vale exactamente lo mismo que antes.
-	Game._stamina_cargada = Game.lider().stamina if Game.mundo_compartido else d.stamina
+	Game._stamina_cargada = Game.grupo.lider().stamina if Game.grupo.mundo_compartido else d.stamina
 	# Los saves anteriores al uid traen el campo vacio (default del @export). Se rellena AQUI, con el
 	# grupo y los jugadores del mundo ya montados, para que nadie se quede sin identificador estable.
-	Game.asegurar_uids()
+	Game.grupo.asegurar_uids()
 	# Que haya EXACTAMENTE un original por dueño (los saves anteriores a player_es_original traen
 	# cero o dos, ver la nota de ese campo). La sala no tiene plantilla que sanear: no se toca a nadie.
-	if not Game.sin_jugador:
-		Game._sanear_originales()
+	if not Game.grupo.sin_jugador:
+		Game.grupo._sanear_originales()
 	# Un ENCARGO que apunte a una pieza del cofre que ya no existe la dejaria bloqueada PARA SIEMPRE
 	# (un cierre sucio basta). El barrido es barato y se hace en cada carga.
 	Game.encargos_grupo._barrer_encargos_huerfanos()

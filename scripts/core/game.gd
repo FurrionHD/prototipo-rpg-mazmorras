@@ -71,15 +71,38 @@ const _TRecolectar = preload("res://scripts/core/game/recolectar.gd")
 var recolectar: _TRecolectar = _TRecolectar.new()   # recolectar
 const _TContadores = preload("res://scripts/core/game/contadores.gd")
 var contadores: _TContadores = _TContadores.new()   # los contadores de cada personaje
+const _TGrupo = preload("res://scripts/core/game/grupo.gd")
+var grupo: _TGrupo = _TGrupo.new()   # el grupo
+const _TModales = preload("res://scripts/core/game/modales.gd")
+var modales: _TModales = _TModales.new()   # pantallas y modales
+const _TRelojPisos = preload("res://scripts/core/game/reloj_pisos.gd")
+var reloj_pisos: _TRelojPisos = _TRelojPisos.new()   # el piso y el reloj del mundo
+const _TMuerte = preload("res://scripts/core/game/muerte.gd")
+var muerte: _TMuerte = _TMuerte.new()   # morir
+const _TMenusJuego = preload("res://scripts/core/game/menus_juego.gd")
+var menus_juego: _TMenusJuego = _TMenusJuego.new()   # abrir y cerrar menus
+const _TBolsaPesca = preload("res://scripts/core/game/bolsa_pesca.gd")
+var bolsa_pesca: _TBolsaPesca = _TBolsaPesca.new()   # bolsa, hogar y pesca
+const _TNumerosJugador = preload("res://scripts/core/game/numeros_jugador.gd")
+var numeros_jugador: _TNumerosJugador = _TNumerosJugador.new()   # los numeros del jugador
+const _TObjetos = preload("res://scripts/core/game/objetos.gd")
+var objetos: _TObjetos = _TObjetos.new()   # objetos
 # <<< FIN DE LOS TEMAS >>>
 
 
 # Los temas son hijos: asi tienen get_tree() y corren con el juego parado, como Game.
 func _init() -> void:
-	for p in get_script().get_script_property_list():
-		var t = get(p["name"])
-		if t is Node and t.get_script() != null and String(t.get_script().resource_path).begins_with("res://scripts/core/game/"):
-			t.name = String(p["name"])
+	# (03/12) Por las CONSTANTES _TTema (su archivo se llama como su var), no por get() de todas las propiedades: las de getter
+	# (player_level, equipped_*...) llaman a temas que aun no tienen a Game.
+	var consts: Dictionary = get_script().get_script_constant_map()
+	for k in consts:
+		var sc = consts[k]
+		if not String(k).begins_with("_T") or not (sc is Script) or not String(sc.resource_path).begins_with("res://scripts/core/game/"):
+			continue
+		var nombre: String = String(sc.resource_path).get_file().get_basename()
+		var t = get(nombre)
+		if t is Node:
+			t.name = nombre
 			add_child(t)
 
 # VERSION del juego (SemVer, 0.x = pre-release). Se muestra en el menu principal.
@@ -89,32 +112,6 @@ func _init() -> void:
 # subir a 0.8.0 se cambio solo el project.godot y el menu siguio enseñando 0.7.1 durante un dia.
 # Para subir de version se toca SOLO project.godot (Proyecto > Ajustes > Aplicacion > Config).
 var VERSION: String = ProjectSettings.get_setting("application/config/version", "0.0.0")
-
-# ============================================================
-#  EL GRUPO (party)
-#  El juego ya no tiene "un jugador": tiene un GRUPO de hasta PARTY_MAX personas, y la de la
-#  posicion 0 es la que va EN CABEZA (la que mueves por el mapa, la que mina, la que gasta
-#  aguante). Con las teclas 1/2/3 se cambia quien va delante.
-#
-#  Todo lo que era de "el jugador" (stats, equipo, hechizos, perks) vive ahora en un
-#  PersonajeData por cabeza. Para no reescribir las 5000 lineas que ya usaban player_fuerza,
-#  equipped_main y compania, esos nombres SIGUEN AQUI pero convertidos en PROPIEDADES que leen
-#  y escriben en el LIDER. Es decir: el codigo viejo sigue funcionando palabra por palabra, y
-#  ademas pasa a operar sobre quien lleves delante, que es justo lo que queremos (mina el que
-#  va en cabeza, corre con SU agilidad, y su Excelia es la que sube).
-#
-#  Lo que es del GRUPO (dinero, baul, materiales, oficios, mapa) NO se muda: se queda tal cual
-#  mas abajo en este mismo fichero.
-#
-#  Hay DOS listas y no una, y es a proposito:
-#    - PLANTILLA: TODA la gente que tienes. No tiene tope. Nadie se despide nunca: a quien
-#      contratas se queda para siempre, con su progreso, aunque hoy no lo bajes a la mazmorra.
-#    - PARTY: los (como mucho PARTY_MAX) que BAJAN CONTIGO. Es una seleccion de la plantilla,
-#      y se cambia en el Hogar. Asi se pueden tener varios equipos montados (uno de pelea, otro
-#      de recoleccion) sin perder a nadie por el camino.
-#  Los dos arrays guardan los MISMOS objetos: meter a alguien en el party no lo copia.
-# ============================================================
-const PARTY_MAX := 4
 
 # LA ALTURA DE LOS PERSONAJES en el mundo (jugador, compañeros, otros jugadores, enemigos).
 #
@@ -196,485 +193,92 @@ var party: Array[PersonajeData] = []
 # mueve este indice (y la coronita del HUD), sin tocar el orden.
 var lider_idx: int = 0
 
-# El que va EN CABEZA. Es el "jugador" de toda la vida (todas las Game.player_* delegan en el).
-#
-# LA RED DE SEGURIDAD ES LA FUNCION. Desde que se puede dejar a CUALQUIERA en casa (el original ya no
-# es intocable), el equipo se puede quedar vacio mientras tienes el Hogar abierto. Este relleno salta
-# constantemente -- player._comprobar_grupo cada frame, el combate, el HUD -- asi que pelearse con el
-# seria perder; en vez de eso RELLENA CON EL ORIGINAL, que es justo lo que se quiere que pase.
-# Resultado: da igual quien lea al lider con el equipo vacio, siempre sale lo correcto. Lo que hace
-# home_menu._cerrar es solo adelantarlo para que sea determinista y poder avisar.
-func lider() -> PersonajeData:
-	# LA SALA no es nadie: no tiene grupo y no se le puede inventar uno, o ese fantasma acabaria dentro
-	# del save del mundo. Quien lea "al lider" alli (player_*, el aspecto al presentarse) recibe uno de
-	# usar y tirar que no entra nunca en la plantilla.
-	if sin_jugador and party.is_empty():
-		if _lider_vacio == null:
-			_lider_vacio = PersonajeData.new()
-			_lider_vacio.nombre = "la sala"   # lo que leen los clientes al presentarse ("Conectado con...")
-		return _lider_vacio
-	if party.is_empty():
-		var pj: PersonajeData = _original_crudo()
-		if pj == null:
-			# Ni original marcado ni nada: el primero que haya, y si no hay nadie se estrena uno.
-			pj = plantilla[0] if not plantilla.is_empty() else PersonajeData.new()
-		if not plantilla.has(pj):
-			plantilla.append(pj)
-		party.append(pj)
-		lider_idx = 0
-	return party[clampi(lider_idx, 0, party.size() - 1)]
-
-# MI original, o null. Sin fallback a lider(): esta es la que llama lider() cuando el equipo esta
-# vacio, asi que si cayera en original() se llamarian en circulo.
-func _original_crudo() -> PersonajeData:
-	for pj in plantilla:
-		if pj.es_original and (not mundo_compartido or String(pj.dueno) == Identidad.id):
-			return pj
-	return null
-
-# Los COMPANEROS: todos menos el lider, en su ORDEN FIJO de party (no reordenados por quien manda).
-func companeros() -> Array[PersonajeData]:
-	var out: Array[PersonajeData] = []
-	var li: int = clampi(lider_idx, 0, party.size() - 1)
-	for i in party.size():
-		if i != li:
-			out.append(party[i])
-	return out
-
-# Los de la plantilla que HOY no bajan (el banquillo del gestor de equipo del Hogar).
-func en_el_banquillo() -> Array[PersonajeData]:
-	var out: Array[PersonajeData] = []
-	for pj in plantilla:
-		if not party.has(pj):
-			out.append(pj)
-	return out
-
-# Pone en cabeza al del hueco i (0 = el primero del equipo). Ya NO reordena: solo mueve el puntero,
-# asi que las barras y las posiciones no se tocan. Devuelve true si de verdad cambio el lider.
-# Quien llama (player.gd) se encarga de repintar el cuerpo y refrescar el aguante.
-func cambiar_lider(i: int) -> bool:
-	if i < 0 or i >= party.size() or i == lider_idx:
-		return false
-	lider_idx = i
-	print("[grupo] ahora va en cabeza %s (hueco %d)" % [party[i].nombre, i + 1])
-	return true
-
-
-# AL HUIR, EL QUE HUYE VA EN CABEZA (12/10). La pantalla de pelea lo apunta (combat.acciones._accion_huir) y se aplica al
-# cerrarla (_aplicar_huida): el grupo sale de donde estaba el que huyo, no salta a donde estaba el lider de antes.
-# 'espejo': se pidio desde un espejo, donde el dado lo tira otro: solo cuenta si la pantalla se cierra sin que la pelea
-# haya acabado (me he ido). Cada jugador, solo con SU grupo.
-var _huida_pj: PersonajeData = null
-var _huida_espejo := false
-
-func apuntar_huida(pj: PersonajeData, espejo: bool) -> void:
-	if pj == null or not party.has(pj):
-		return
-	_huida_pj = pj
-	_huida_espejo = espejo
-
-
-#
-# EN EL ESPEJO cuenta si de verdad se ha ido: 'huyo' = el personaje salio huyendo (la pantalla lo tiene entre los huidos).
-# Antes era "si la pantalla se cierra sin que la pelea haya acabado", y jugando solo por la sala (26/10) huir os saca a
-# todos y la pelea acaba con vuestra huida: el que huia no pasaba nunca a ir en cabeza.
-func _aplicar_huida(acabada: bool, huyo: bool = false) -> void:
-	var pj: PersonajeData = _huida_pj
-	var de_espejo: bool = _huida_espejo
-	_huida_pj = null
-	if pj == null or (de_espejo and acabada and not huyo) or not party.has(pj):
-		return
-	if cambiar_lider(party.find(pj)):
-		var yo: Node = get_tree().get_first_node_in_group("player")
-		if yo != null and yo.has_method("refrescar_lider"):
-			yo.refrescar_lider()
-
-
-# Mi personaje (de MI grupo) detras de un combatiente de la pelea, tambien en un espejo (alli las fichas son de
-# quien ejecuta la pelea y se reconocen por el nombre).
-func pj_mio_de(c) -> PersonajeData:
-	var pj: PersonajeData = estados_mapa.pj_de_combatant(c)
-	if pj != null and party.has(pj):
-		return pj
-	if c != null and c is Combatant:
-		for p in party:
-			if p.nombre == (c as Combatant).nombre:
-				return p
-	return null
-
-
-# --- Gestion de la plantilla (taberna y Hogar) ---
-
-# Alguien NUEVO. Entra en la plantilla y, si hay hueco, tambien al equipo que baja hoy.
-func fichar(pj: PersonajeData) -> void:
-	if pj == null or plantilla.has(pj):
-		return
-	asegurar_uid(pj)
-	plantilla.append(pj)
-	# En sesion multi el equipo tiene un CUPO menor que PARTY_MAX (Net.cupo_party; en solitario
-	# devuelve PARTY_MAX y no cambia nada): el fichado espera en el hogar si no cabe.
-	if party.size() < mini(PARTY_MAX, Net.cupo_party()):
-		party.append(pj)
-	print("[grupo] ficha %s (plantilla %d, equipo %d)" % [pj.nombre, plantilla.size(), party.size()])
-	Net.hogar.marcar_hogar_sucio()   # uno mas en el hogar: entra en el selector de todos
-
-# --- UID: el identificador estable de un personaje (ver personaje_data.gd) ---
-# Formato "identidad-microsegundos-contador". Lleva la identidad delante para que dos personas que
-# crean un personaje a la vez en maquinas distintas no puedan chocar aunque el reloj coincida, y el
-# contador para el caso de crear varios en el mismo microsegundo (los packs iniciales).
-var _uid_seq: int = 0
-
-func nuevo_uid() -> String:
-	_uid_seq += 1
-	return "%s-%d-%d" % [Identidad.id, Time.get_ticks_usec(), _uid_seq]
-
-func asegurar_uid(pj: PersonajeData) -> void:
-	if pj != null and String(pj.uid).is_empty():
-		pj.uid = nuevo_uid()
-
-# Rellena los que vengan vacios. Es para los saves ANTERIORES al uid (donde el campo no existia) y
-# para los personajes que llegan por red de una version vieja: nadie se queda sin identificador.
-# Se llama al importar la partida y al adoptar un mundo, que son los dos sitios por los que entra
-# gente que no ha pasado por fichar().
-func asegurar_uids() -> void:
-	for pj in plantilla:
-		asegurar_uid(pj)
-	for jd in jugadores_mundo.values():
-		if jd is JugadorData:
-			for pj in (jd as JugadorData).personajes:
-				asegurar_uid(pj)
-
-# EXACTAMENTE un `es_original` por dueño en la plantilla.
-#
-# Los saves anteriores a SaveData.player_es_original pueden traer:
-#   - CERO marcados (el caso normal: el lider era el original y su flag no se guardaba) -> se marca
-#     al lider, que es literalmente lo que hacia el codigo viejo.
-#   - DOS marcados (guardaste llevando en cabeza a un contratado) -> se deja el primero de la
-#     plantilla y se limpia el resto.
-# Con saves nuevos no hace nada: el flag viaja bien y ya viene uno solo.
-func _sanear_originales() -> void:
-	var por_dueno: Dictionary = {}   # dueño -> [PersonajeData marcados]
-	for pj in plantilla:
-		if pj.es_original:
-			var d: String = String(pj.dueno)
-			if not por_dueno.has(d):
-				por_dueno[d] = []
-			(por_dueno[d] as Array).append(pj)
-	for d in por_dueno:
-		var lista: Array = por_dueno[d]
-		for i in range(1, lista.size()):
-			(lista[i] as PersonajeData).es_original = false
-		if lista.size() > 1:
-			print("[grupo] %d personajes venian marcados como original (dueño '%s'): se deja a %s." % [
-				lista.size(), d, (lista[0] as PersonajeData).nombre])
-	# Nadie marcado para MI: el lider lo es (es el caso de todos los saves de antes de este campo).
-	if _original_crudo() == null:
-		var l: PersonajeData = lider()
-		l.es_original = true
-		if mundo_compartido and String(l.dueno).is_empty():
-			l.dueno = Identidad.id
-
-
-# ¿Soy quien resuelve los encargos? En solitario si; en sesion, solo el host (la resolucion tira
-# dados: si la corriera cada maquina, cada uno veria un botin distinto).
-func es_host_de_encargos() -> bool:
-	return not Net.activo or Net.es_host
-
-# El personaje con ese uid dentro de los OTROS jugadores del mundo (los que viven aparcados en
-# jugadores_mundo, no en mi plantilla).
-func _pj_en_mundo(uid: String) -> PersonajeData:
-	if uid.is_empty():
-		return null
-	for jd in jugadores_mundo.values():
-		if jd == null:
-			continue
-		for pj in (jd as JugadorData).personajes:
-			if pj is PersonajeData and String((pj as PersonajeData).uid) == uid:
-				return pj
-	return null
-
-
-# ============================================================
-#  EL ARTESANO: quien está trabajando en el oficio
-#
-#  Lo eliges tú en la pantalla del oficio, y NO tiene por qué ser el líder: puedes mandar a curtir a
-#  cualquiera de tu plantilla, incluidos los que hoy se quedan en el Hogar (que es donde tiene
-#  sentido: mientras tú bajas, alguien se queda trabajando).
-#
-#  Lo que cambia según quién sea:
-#    - la EXPERIENCIA del oficio se le apunta A ÉL (peleteria_exp), que es lo que desbloquea su
-#      desarrollo al subir de nivel;
-#    - y el BONUS del oficio lo pone ÉL (peleteria_activa): mandar a uno que no lo tiene curte peor,
-#      pero es así como ese personaje aprende. Elegir tiene peso a propósito.
-#
-#  Se guarda por UID y no por referencia: el objeto puede reconstruirse al cargar o al llegar del
-#  mundo compartido. Si ese uid ya no está en la plantilla (lo mudaste, cargaste otra partida), cae
-#  solo en el líder, que es lo que hacía siempre antes de que esto existiera.
-#
-#  UNO POR TALLER (decisión del usuario, 16/09): quien curte no tiene por qué ser quien cocina, así que
-#  cada oficio recuerda el suyo, por el id de su desarrollo ("peleteria", "mezcla", "cocina").
-#
-#  Lo usan la PELETERÍA, la BOTICARIA (Mezcla) y la COCINA. La herrería y la carpintería siguen con el
-#  líder hasta que sus pantallas tengan su propio selector.
-# ============================================================
-var artesanos: Dictionary = {}   # oficio -> uid
-
-func artesano(oficio: String) -> PersonajeData:
-	var pj: PersonajeData = pj_por_uid(String(artesanos.get(oficio, "")))
-	# El que esta de encargo no esta en el taller: mientras vuelve, trabaja el lider (su eleccion se
-	# guarda y vuelve a mandar en cuanto lo recojas).
-	return pj if pj != null and not encargos_grupo.esta_de_encargo(pj) else lider()
-
-
-# 'pj' = null o el líder -> se vuelve al comportamiento de siempre (manda quien vaya en cabeza).
-func poner_artesano(oficio: String, pj: PersonajeData) -> void:
-	if pj == null or pj == lider():
-		artesanos.erase(oficio)
-		return
-	# El uid puede estar vacío: solo se pone al fichar, y los de un save viejo (o los que monta una
-	# herramienta a mano) no han pasado por ahí. Sin esto, elegir a ese personaje guardaba "" y se
-	# quedaba mandando el líder, en silencio.
-	asegurar_uid(pj)
-	artesanos[oficio] = String(pj.uid)
-
-
-# El de la plantilla con ese uid, o null. Es como los encargos vuelven a encontrar a quien mandaron.
-func pj_por_uid(uid: String) -> PersonajeData:
-	if uid.is_empty():
-		return null
-	for pj in plantilla:
-		if String(pj.uid) == uid:
-			return pj
-	return null
-
-# Mete a alguien de la plantilla en el equipo que baja. false si no hay sitio o ya estaba.
-func meter_en_equipo(pj: PersonajeData) -> bool:
-	if pj == null or party.has(pj) or not plantilla.has(pj) \
-			or party.size() >= mini(PARTY_MAX, Net.cupo_party()):
-		return false
-	party.append(pj)
-	# EL HOGAR CAMBIA: hay que publicarlo YA, no dentro de 60 s. Si el compañero tenia a este marcado
-	# en el selector de encargos, se le tiene que caer en el acto (ver Net.hogar.marcar_hogar_sucio).
-	Net.hogar.marcar_hogar_sucio()
-	return true
-
-# CAMBIA EL EQUIPO ENTERO DE GOLPE: quienes van y en que orden, de una vez. Es lo que usa el editor de
-# equipo del Hogar al Confirmar, y existe por un bug de multi: alli el arbol NO se pausa, asi que
-# "enviar a casa" al ultimo dejaba el equipo vacio un frame, lider() metia solo al ORIGINAL y ese
-# hueco ya contaba para el cupo -- no habia forma de quedarte solo con otro personaje. Aqui el equipo
-# pasa del estado viejo al nuevo sin pisar nunca el vacio.
-#
-# 'uids' = los uids de la plantilla, en el orden de la formacion. Devuelve "" si se aplico, o el motivo
-# por el que no (para enseñarlo tal cual).
-func aplicar_equipo(uids: Array) -> String:
-	if uids.is_empty():
-		return "Tiene que ir al menos uno."
-	var cupo: int = mini(PARTY_MAX, Net.cupo_party())
-	if uids.size() > cupo:
-		return "Solo caben %d en el equipo." % cupo
-	var nuevo: Array[PersonajeData] = []
-	for u in uids:
-		var pj: PersonajeData = pj_por_uid(String(u))
-		if pj == null:
-			return "Ese personaje ya no está."
-		if nuevo.has(pj):
-			continue
-		if encargos_grupo.esta_de_encargo(pj):
-			return "%s está de encargo." % pj.nombre
-		nuevo.append(pj)
-	var lider_antes: PersonajeData = lider() if not party.is_empty() else null
-	party.assign(nuevo)   # assign y no '=': ver arrays-tipados-por-clase
-	var i: int = party.find(lider_antes) if lider_antes != null else -1
-	lider_idx = i if i >= 0 else 0
-	Net.hogar.marcar_hogar_sucio()
-	return ""
-
-
-# EN QUE PUESTO DE LA FORMACION va este personaje (0 = el primero por la izquierda), o -1 si no va. En
-# solitario es su sitio en el equipo; en compañia, en la formacion comun que lleva el host (ver
-# net_formacion.gd). Es lo que coloca a cada uno en la fila del combate.
-func pos_formacion(uid: String) -> int:
-	return Net.formacion.pos_de(uid)
-
-
-# EL personaje creado al empezar la partida (es_original). Fallback al lider por si un save
-# rarisimo no trajera marca: nunca devolver null.
-#
-# En un MUNDO COMPARTIDO `es_original` es UNO POR PERSONA (el intocable de cada humano), asi que hay
-# que filtrar por dueño. Hoy la plantilla de cada maquina solo tiene los personajes de quien juega
-# ahi -- los de los demas viven aparcados en jugadores_mundo -- asi que sin el filtro tampoco
-# fallaria; pero es un cuchillo boca arriba: el dia que se mezclen, `_aplicar_cupo` metaria en el
-# equipo el original de OTRO humano y lo pondria en cabeza (net.gd, el "original deslizado").
-func original() -> PersonajeData:
-	var pj: PersonajeData = _original_crudo()
-	if pj != null:
-		return pj
-	# En un mundo, si no encuentro MI original, mejor el lider que el original de otro.
-	return lider()
-
-# Lo saca del equipo al banquillo (sigue en la plantilla: aqui NO se despide a nadie).
-#
-# CUALQUIERA puede quedarse en casa, el original incluido, y el equipo SI puede quedarse vacio: es un
-# estado transitorio que solo existe con el Hogar abierto (ahi el arbol esta pausado y nadie mueve el
-# cuerpo). Al cerrar el menu se rellena solo con el original -- ver lider() y home_menu._cerrar --,
-# asi que nunca se guarda vacio ni se entra en combate vacio.
-func sacar_del_equipo(pj: PersonajeData) -> bool:
-	if pj == null or not party.has(pj):
-		return false
-	var idx: int = party.find(pj)
-	party.erase(pj)
-	# Mantener el puntero del lider apuntando a la persona correcta tras quitar un hueco: si el que
-	# se va estaba ANTES del lider, todo se corre uno; si era el lider mismo, la cabeza pasa al que
-	# ocupe ahora ese hueco (clamp). Sin esto, sacar a alguien podia dejar al lider descuadrado.
-	if idx < lider_idx:
-		lider_idx -= 1
-	# maxi(...) porque con el equipo ya vacio el tope seria -1 y clampi devolveria -1, que es un
-	# indice sucio que se acabaria serializando en lider_pos.
-	lider_idx = clampi(lider_idx, 0, maxi(0, party.size() - 1))
-	Net.hogar.marcar_hogar_sucio()   # vuelve a estar libre: que lo vean todos ya
-	return true
-
-
-# --- TABERNA: contratar ---
-# PAGO UNICO: sueltas el dinero una vez y es tuyo para siempre. No hay cuota ni mantenimiento
-# porque el grupo YA se paga solo por otro lado: reparar tres armaduras cuesta el triple que una,
-# y hay que armar a tres desde cero. Meter encima una cuota por bajada seria cobrar dos veces.
-#
-# El precio DOBLA con cada persona que ya tengas en la plantilla (menos el primero, que es gratis).
-# El segundo es un gasto que un novato puede plantearse; el cuarto es una decision seria. Y como llegan A CERO y desnudos, lo
-# que pagas no es potencia: es la PLAZA (un cuerpo mas al que entrenar y equipar).
-const PRECIO_FICHAR_BASE := 800
-const PRECIO_FICHAR_MULT := 2.0
-
-# EL PRIMER COMPAÑERO ES GRATIS (decision del usuario, 16/09/2026): el inicio se hacia cuesta arriba
-# solo, y el primero es el que convierte la partida en un grupo. Y llega con un ARMA de regalo, para que
-# no baje a puños (ver fichar_en_taberna). Los demas siguen la escalera de siempre: el segundo cuesta el
-# doble de la base (1.600), el tercero el doble de eso... (decidido por el usuario: la escalera NO se corre).
-#
-# "Primero" = la plantilla solo te tiene a ti. No hace falta guardar nada: de la taberna no se despide
-# a nadie, asi que una plantilla de uno es alguien que aun no ha fichado nunca.
-func fichaje_gratis() -> bool:
-	return plantilla.size() <= 1
-
-func precio_fichar() -> int:
-	if fichaje_gratis():
-		return 0
-	return int(round(PRECIO_FICHAR_BASE * pow(PRECIO_FICHAR_MULT, maxi(0, plantilla.size() - 1))))
-
-# Contrata a alguien recien creado en la taberna. Llega A CERO: nivel 1, las cinco habilidades a
-# 0 y sin nada equipado, igual que empezaste tu. Lo que valga saldra de bajarlo a la mazmorra.
-# (En el futuro podra haber fichajes especiales que lleguen ya con nivel, stats o desarrollos
-# propios; por eso esto solo construye el personaje y no asume que siempre sea un novato.)
-# Devuelve el PersonajeData fichado, o null si no llega el dinero.
-#
-# 'arma_regalo' = la base del arma que trae el PRIMER compañero (una de PACK_ARMAS, las del pack de la
-# tienda: la magia te la pagas tu). Llega T1 Comun y ya equipada. En los de pago se ignora.
-func fichar_en_taberna(nombre_: String, asp: Dictionary, arma_regalo: Resource = null) -> PersonajeData:
-	var gratis: bool = fichaje_gratis()
-	var precio: int = precio_fichar()
-	if precio > 0 and not tienda.gastar(precio):
-		return null
-	var pj := PersonajeData.new()
-	pj.nombre = nombre_.strip_edges() if nombre_.strip_edges() != "" else NOMBRE_POR_DEFECTO
-	# El aspecto entero de una vez (ver PersonajeData.aspecto_completo), y el traje por defecto con
-	# SU color: en el _init del Resource el color todavia era blanco.
-	pj.aspecto = PersonajeData.aspecto_nuevo(asp.get("color", pj.color))
-	pj.aplicar_aspecto(asp)
-	fichar(pj)
-	if gratis and arma_regalo is WeaponData and PACK_ARMAS.has(arma_regalo.resource_path):
-		var arma: Resource = crear_item(arma_regalo, 1, Upgrades.Rareza.COMUN, {})
-		ficha.equipar_arma(arma as WeaponData, pj)
-		print("[taberna] %s se une GRATIS y trae %s." % [pj.nombre, escaparate.item_display_name(arma)])
-	else:
-		print("[taberna] %s se une al grupo por %d monedas." % [pj.nombre, precio])
-	return pj
-
 
 # --- Stats del que va EN CABEZA (delegan en lider(); ver el bloque de arriba) ---
 var player_level: int:
-	get: return lider().level
-	set(v): lider().level = v
+	get: return grupo.lider().level
+	set(v): grupo.lider().level = v
 # Habilidades VISIBLES (las que usa el combate/capacidad). Empiezan a 0 y solo se actualizan al
 # DESCANSAR en el altar (actualizar_estado()). Se DERIVAN de ability_consolidado, no del interno:
 # lo ganado desde el ultimo descanso esta pendiente hasta que vuelvas.
 var player_fuerza: int:
-	get: return lider().fuerza
-	set(v): lider().fuerza = v
+	get: return grupo.lider().fuerza
+	set(v): grupo.lider().fuerza = v
 var player_resistencia: int:
-	get: return lider().resistencia
-	set(v): lider().resistencia = v
+	get: return grupo.lider().resistencia
+	set(v): grupo.lider().resistencia = v
 var player_destreza: int:
-	get: return lider().destreza
-	set(v): lider().destreza = v
+	get: return grupo.lider().destreza
+	set(v): grupo.lider().destreza = v
 var player_agilidad: int:
-	get: return lider().agilidad
-	set(v): lider().agilidad = v
+	get: return grupo.lider().agilidad
+	set(v): grupo.lider().agilidad = v
 var player_magia: int:
-	get: return lider().magia
-	set(v): lider().magia = v
+	get: return grupo.lider().magia
+	set(v): grupo.lider().magia = v
 var player_voluntad: int:
-	get: return lider().voluntad
-	set(v): lider().voluntad = v
+	get: return grupo.lider().voluntad
+	set(v): grupo.lider().voluntad = v
 var player_base_hp: float:
-	get: return lider().base_hp
-	set(v): lider().base_hp = v
+	get: return grupo.lider().base_hp
+	set(v): grupo.lider().base_hp = v
 var player_base_attack: float:
-	get: return lider().base_attack
-	set(v): lider().base_attack = v
+	get: return grupo.lider().base_attack
+	set(v): grupo.lider().base_attack = v
 var player_base_defense: float:
-	get: return lider().base_defense
-	set(v): lider().base_defense = v
+	get: return grupo.lider().base_defense
+	set(v): grupo.lider().base_defense = v
 # Defensa MAGICA base del jugador (espejo de la fisica). Hoy no la usa nadie porque los
 # enemigos aun no lanzan hechizos, pero el dia que lo hagan no queremos que el jugador este
 # desnudo ante la magia como lo estaban ellos. Ver StatsMath.resolve_spell.
 var player_base_magic: float:
-	get: return lider().base_magic
-	set(v): lider().base_magic = v
+	get: return grupo.lider().base_magic
+	set(v): grupo.lider().base_magic = v
 var player_base_speed: float:
-	get: return lider().base_speed
-	set(v): lider().base_speed = v
+	get: return grupo.lider().base_speed
+	set(v): grupo.lider().base_speed = v
 # Bases que crecen al SUBIR DE NIVEL (bakeo de Magia y Destreza, que no escalaban con la base):
 # player_base_mp = maná base (arranca en StatsMath.BASE_MP 20); player_base_magia_factor = factor
 # de daño mágico congelado (1.0 neutro); player_base_crit = crítico plano acumulado (Destreza).
 var player_base_mp: float:
-	get: return lider().base_mp
-	set(v): lider().base_mp = v
+	get: return grupo.lider().base_mp
+	set(v): grupo.lider().base_mp = v
 var player_base_magia_factor: float:
-	get: return lider().base_magia_factor
-	set(v): lider().base_magia_factor = v
+	get: return grupo.lider().base_magia_factor
+	set(v): grupo.lider().base_magia_factor = v
 var player_base_crit: float:
-	get: return lider().base_crit
-	set(v): lider().base_crit = v
+	get: return grupo.lider().base_crit
+	set(v): grupo.lider().base_crit = v
 var player_base_eficacia: float:
-	get: return lider().base_eficacia
-	set(v): lider().base_eficacia = v
+	get: return grupo.lider().base_eficacia
+	set(v): grupo.lider().base_eficacia = v
 var player_base_resist_voluntad: float:
-	get: return lider().base_resist_voluntad
-	set(v): lider().base_resist_voluntad = v
+	get: return grupo.lider().base_resist_voluntad
+	set(v): grupo.lider().base_resist_voluntad = v
 # Vida actual (persiste entre combates). -1 = aun no inicializada (= llena).
 var player_current_hp: float:
-	get: return lider().current_hp
-	set(v): lider().current_hp = v
+	get: return grupo.lider().current_hp
+	set(v): grupo.lider().current_hp = v
 # Mana actual (persiste entre combates, como la vida). -1 = lleno. Se rellena en
 # el altar (descansar) y regenera muy poco por turno en combate (KAN-56).
 var player_current_mp: float:
-	get: return lider().current_mp
-	set(v): lider().current_mp = v
+	get: return grupo.lider().current_mp
+	set(v): grupo.lider().current_mp = v
 
 # --- Subida de habilidades (Excelia estilo DanMachi) ---
 # Valor INTERNO (float) que sube con el uso. Lo visible (player_*) solo se
 # sincroniza al "actualizar estado" (hogar). Rendimientos decrecientes segun
 # el interno; dificultad relativa (enemigo/accion facil = sube poco).
 var ability_internal: Dictionary:
-	get: return lider().ability_internal
-	set(v): lider().ability_internal = v
+	get: return grupo.lider().ability_internal
+	set(v): grupo.lider().ability_internal = v
 # Lo CONSOLIDADO: el valor que tenia ability_internal en el ultimo "actualizar estado" del altar.
 # Lo VISIBLE se deriva de aqui (no del interno), asi que la excelia ganada desde entonces esta
 # PENDIENTE: existe (cuenta para stat_total: reto y recoleccion) pero todavia no te la has puesto.
 # Descansar en el altar es lo unico que la pasa de un sitio al otro. Ver actualizar_estado().
 var ability_consolidado: Dictionary:
-	get: return lider().ability_consolidado
-	set(v): lider().ability_consolidado = v
+	get: return grupo.lider().ability_consolidado
+	set(v): grupo.lider().ability_consolidado = v
 # SUBIR DE NIVEL (estilo DanMachi): al subir NO se borra ability_internal (el total acumulado se
 # queda OCULTO de fondo, y ademas se INFLA un NIVEL_SPIKE; sigue alimentando recoleccion y el reto
 # contra contenido viejo). Lo que se resetea es el VISIBLE: ability_base_nivel guarda el valor de
@@ -686,23 +290,23 @@ var ability_consolidado: Dictionary:
 # ves, la curva de rendimientos decrecientes de ganar(), y el denominador del reto contra contenido
 # de tu nivel (poder_jugador_nivel). Cada nivel es su propia arena y arranca en cero.
 var ability_base_nivel: Dictionary:
-	get: return lider().ability_base_nivel
-	set(v): lider().ability_base_nivel = v
+	get: return grupo.lider().ability_base_nivel
+	set(v): grupo.lider().ability_base_nivel = v
 const CRIT_BAKE_MAX := 0.08        # crítico plano que aporta al subir una Destreza MAXIMA (999). PROVISIONAL.
 # Estado de la subida de nivel (persistidos, ver save_data):
 # Cada NIVEL tiene su propio "guardián del rango": vencerlo desbloquea SU nivel. guardianes_vencidos
 # = { nivel_objetivo: true }. Para subir a N hace falta haber vencido al guardián de N (+ rango).
 var guardianes_vencidos: Dictionary:
-	get: return lider().guardianes_vencidos
-	set(v): lider().guardianes_vencidos = v
+	get: return grupo.lider().guardianes_vencidos
+	set(v): grupo.lider().guardianes_vencidos = v
 # {id: rango 1..10} de las habilidades de desarrollo (ver DESARROLLOS)
 var desarrollos_rango: Dictionary:
-	get: return lider().desarrollos_rango
-	set(v): lider().desarrollos_rango = v
+	get: return grupo.lider().desarrollos_rango
+	set(v): grupo.lider().desarrollos_rango = v
 # {id: true} pasivas RNG binarias conseguidas (ver PASIVAS_RNG)
 var pasivas_rng: Dictionary:
-	get: return lider().pasivas_rng
-	set(v): lider().pasivas_rng = v
+	get: return grupo.lider().pasivas_rng
+	set(v): grupo.lider().pasivas_rng = v
 # AGILIDAD por HUIR: no es "correr cerca de un bicho" (eso se farmeaba dandole vueltas alrededor),
 # es ABRIR HUECO con uno que te esta persiguiendo. Solo paga el hueco NUEVO, o sea lo que supera la
 # mayor distancia que has llegado a sacarle en esa misma persecucion (ver player.gd, marca de agua).
@@ -810,142 +414,8 @@ var _montaje_ms: int:
 	get: return pelea.montaje_ms
 	set(v): pelea.montaje_ms = v
 
-
-# ¿Hay una pantalla modal por encima del mapa (combate o extraccion)? Lo consulta el menu de
-# PAUSA: ahi no se guarda. Guardar a mitad de un combate seria guardar un estado que luego no
-# se puede reconstruir (media pelea, un bicho a medio matar).
-func hay_pantalla_abierta() -> bool:
-	return _active_layer != null and is_instance_valid(_active_layer)
-
-
-# --- PILA MODAL: la UNICA duena de get_tree().paused -----------------------------------------
-#
-# Hoy TODO el que congela el mundo (menus, combate, extraccion, minijuegos) lo hacia con un
-# get_tree().paused = true disperso por medio codigo. Aqui se centraliza en una pila: quien
-# quiere congelar EMPUJA un modal (entrar_modal) y al cerrarse lo SACA (salir_modal); mientras
-# quede algo en la pila, el arbol esta pausado. En UN JUGADOR el comportamiento es IDENTICO al
-# de antes: cualquier modal = tiempo parado, como siempre.
-#
-# La ETIQUETA de tipo no cambia NADA hoy (todos pausan igual). Existe para el FUTURO
-# multijugador: sera el metadato con el que se decida que pausas siguen siendo locales de cada
-# jugador (MENU, PERSONAJE, SISTEMA) y cuales NO deben congelar el mundo compartido (COMBATE,
-# EXTRACCION, RECOLECCION). Hasta que exista la red, es solo una anotacion dormida.
-enum Modal { MENU, PERSONAJE, COMBATE, EXTRACCION, RECOLECCION, SISTEMA }
-
-# Fuente comun de todos los menus que pasan por abrir_menu/cerrar_menu (ver mas abajo).
-const MENU_TOKEN := "menu"
-
-var _modal_stack: Array = []   # cada item: {"tipo": Modal, "fuente": Object}
-
-func entrar_modal(tipo: int, fuente) -> void:
-	# fuente sin tipar a proposito: puede ser un CanvasLayer (combate/extraccion) o el token de
-	# texto MENU_TOKEN de los menus. Solo se usa como identidad para emparejar en salir_modal.
-	_modal_stack.append({"tipo": tipo, "fuente": fuente})
-	_refrescar_pausa()
-
-func salir_modal(fuente) -> void:
-	# Quita la entrada MAS RECIENTE de esa fuente. Como todos los modales pausan igual, lo que
-	# importa para la pausa es cuantos quedan, no cual: si por lo que sea la fuente no esta,
-	# no se toca nada (evita despausar de mas).
-	for i in range(_modal_stack.size() - 1, -1, -1):
-		# is_same (no ==): la pila mezcla tokens de texto (menus) y objetos (capas de combate);
-		# comparar String con Object via == LANZA error en GDScript. is_same da false sin petar.
-		if is_same(_modal_stack[i]["fuente"], fuente):
-			_modal_stack.remove_at(i)
-			break
-	_refrescar_pausa()
-
-func limpiar_modales() -> void:
-	# Vacia la pila de golpe. Se usa al cambiar de escena (salir al menu principal): el arbol se
-	# despausa y no queda ningun residuo en el singleton, que persiste entre escenas.
-	_modal_stack.clear()
-	_menus_abiertos.clear()   # sus nodos se van con la escena vieja
-	_refrescar_pausa()
-
-func hay_modal_de(tipo: int) -> bool:
-	for m in _modal_stack:
-		if m["tipo"] == tipo:
-			return true
-	return false
-
-# Version IDEMPOTENTE para menus con _set_open(bool): garantiza que la fuente esta (activo=true)
-# o no esta (activo=false) en la pila, sin duplicar ni dejar residuos si se llama dos veces con
-# el mismo valor. Reproduce exactamente el viejo "get_tree().paused = abierto".
-func fijar_modal(tipo: int, fuente, activo: bool) -> void:
-	var presente := false
-	for m in _modal_stack:
-		if is_same(m["fuente"], fuente):
-			presente = true
-			break
-	if activo and not presente:
-		entrar_modal(tipo, fuente)
-	elif not activo and presente:
-		salir_modal(fuente)
-
-# ¿Hay algun modal abierto? Lo consulta el Player en multi: con un menu delante no se camina ni
-# se atacan cosas, aunque el arbol siga corriendo.
-func hay_modal() -> bool:
-	return not _modal_stack.is_empty()
-
-
-# ¿Tiene el jugador un MENU delante (inventario, personaje, pausa, ayuda...)? Es lo que, jugando uno solo por la sala,
-# para el mundo entero (Net.pausa_solo). No cuentan la pelea (para solo el mapa) ni la pantalla de carga de un piso:
-# mientras viajas, la sala tiene que poder montar el piso nuevo.
-func menu_de_jugador_abierto() -> bool:
-	for m in _modal_stack:
-		if m["tipo"] == Modal.COMBATE or m["tipo"] == Modal.EXTRACCION or m["tipo"] == Modal.RECOLECCION:
-			continue
-		if is_same(m["fuente"], Cargando._TOKEN_PISO):
-			continue
-		return true
-	return false
-
-
-# ¿El jugador esta ESCRIBIENDO en un campo de texto ahora mismo? Lo consulta todo el que escucha
-# teclas de LETRA (las de dev, y las que abren menus): mientras escribes, una tecla es una letra y no
-# un atajo. Escribir "Rodrigo" en el nombre de un compañero no puede recargar la escena (R) ni
-# mandarte al sandbox (T) ni abrirte el mapa (M).
-#
-# La primera linea de defensa es escuchar en _unhandled_key_input (un LineEdit con el foco consume las
-# teclas imprimibles y alli no llegan). Esto es el CINTURON explicito encima: deja la intencion escrita
-# en el codigo en vez de depender de un detalle de despacho del motor.
-func escribiendo() -> bool:
-	var vp: Viewport = get_viewport()
-	if vp == null:
-		return false
-	var foco: Control = vp.gui_get_focus_owner()
-	return foco is LineEdit or foco is TextEdit
-
-
-# El UNICO sitio que escribe get_tree().paused: asi la pila y el booleano nunca se descuadran.
-# Un modal NO pausa el arbol (etapa 4: ya no hay juego sin red) — tu menu es asunto TUYO y el mundo
-# compartido sigue vivo (ves a tu companero moverse mientras compras). Lo que no debes hacer tu
-# mientras tanto (moverte, atacar) lo corta el Player consultando hay_modal(), no la pausa.
-# Nota asumida: las pociones/colas SI tiquean con el menu abierto — inherente a que el tiempo no se
-# pare. Net llama a esto al abrir/cerrar sesion para aplicar el regimen que toque.
-func _refrescar_pausa() -> void:
-	# Y en multi, si la sala se ha quedado sin nube (Net.pausa_red): todos quietos hasta que vuelva.
-	# JUGANDO UNO SOLO POR LA SALA (Net.pausa_solo): como en solitario. El juego del humano se para solo con un menu (con
-	# la pelea, sus enemigos del mapa se mueven por la red y tienen que verse).
-	var solo: bool = Net.pausa_solo >= Net.PAUSA_SOLO_TODO and not Net.soy_sala
-	get_tree().paused = Net.pausa_red or solo
-	Net.avisar_modales()
-
 # Profundidad actual de la mazmorra (para escalar dificultad). Aun sin pisos: 1.
 var current_floor: int = 1
-
-# LA ARENA DE PRUEBAS es, PARA LA RED, un piso mas con este numero ("piso:1000"): asi la lleva la sala
-# como cualquier piso (dueña, enemigos por la red, peleas en la sala) sin un camino aparte. PARA EL JUEGO es el piso ARENA_PISO_JUEGO: current_floor lo leen 140 sitios (fuerza de
-# los enemigos, botin, luz...) y con 1000 los enemigos saldrian con 1,10^999 de vida. Se construye como
-# una sola sala grande (DungeonGenerator.generar_arena) y nada de lo tuyo sobrevive a salir de ella
-# (ver entrar_en_arena / salir_de_arena).
-const PISO_ARENA := 1000
-const ARENA_PISO_JUEGO := 1
-# EL PISO QUE SIMULA LA ARENA AHORA (el del boton Aplicar del panel, Net.pisos.pedir_piso_arena). Se guarda aunque no
-# estes dentro: al volver a entrar (o al volver a montarla la sala) sigue siendo ese, no el 1 (playtest 09/10: el
-# Minotauro del piso 12 volvio con stats del piso 1 al salir y entrar uno de los dos).
-var arena_piso_juego: int = ARENA_PISO_JUEGO
-var arena_activa := false
 
 
 # La arena viva de la pelea en curso, y lo que hay que devolver a su sitio al acabar.
@@ -956,24 +426,6 @@ var _arena_nodo: Node:
 var _mi_zona: Dictionary:
 	get: return pelea.zona
 	set(v): pelea.zona = v
-
-# El UNICO sitio que traduce "voy al piso N" a current_floor (y enciende o apaga la arena).
-func fijar_piso(p: int) -> void:
-	# LA FOTO DE LA ARENA se saca AL LLEGAR (23/10), no al pedirla: en multi la sala puede no dar el viaje (te pilla una
-	# pelea justo entonces) y la foto puesta te habria quitado al salir lo ganado en esa pelea.
-	if p == PISO_ARENA and not Net.soy_sala:
-		dev.entrar_en_arena()
-	arena_activa = p == PISO_ARENA
-	current_floor = arena_piso_juego if arena_activa else maxi(1, p)
-	# EL PISO MAS HONDO de cada uno del grupo (23/11, lo pide el arbol del basico). La arena no cuenta.
-	if not arena_activa:
-		for pj in [lider()] + companeros():
-			if pj != null and current_floor > int(pj.piso_hondo):
-				pj.piso_hondo = current_floor
-
-# El numero de piso PARA LA RED y la memoria del piso: 1000 en la arena, current_floor fuera.
-func piso_de_red() -> int:
-	return PISO_ARENA if arena_activa else current_floor
 
 # MEMORIA DE LA MAZMORRA: piso -> {"enemigos": [...], "suelo": [...]}. Guarda lo que dejaste
 # en cada piso (bichos vivos, cadaveres sin extraer y cosas por el suelo) para que al volver
@@ -1001,110 +453,6 @@ var mazmorra_persistente: Dictionary = {}
 # fichas. Fue el bug del respawn del Rey Slime (media hora para 600 s). Para eso esta reloj_mundo().
 # Este sigue valiendo para lo que de verdad es tiempo DE JUEGO -- lo que dura una expedicion.
 var tiempo_mazmorra: float = 0.0
-
-# EL RELOJ DE PARED, en segundos. Es el que gobierna todo lo que el jugador espera mirando el reloj:
-# los jefes, las vetas picadas y el banco de peces. Sale de Encargos.ahora() (unix time con su
-# desfase de pruebas) para que haya UNA sola fuente de hora real en el juego y las pruebas puedan
-# adelantarla desde un solo sitio.
-func reloj_mundo() -> float:
-	return float(Encargos.ahora())
-
-# PARTIDAS DE ANTES DEL RELOJ DE PARED. Los sellos de los nodos agotados se guardaban contra
-# tiempo_mazmorra, que arranca en 0 y llega a unos pocos miles; el reloj de pared anda por los
-# 1.7e9. Comparar los dos da una resta absurda y, aunque el resultado sea el bueno (todo ha
-# cumplido su tiempo, todo vuelve a nacer), dejar numeros de otra escala en el save es la clase de
-# cosa que muerde tres versiones despues. Se tiran: perder el sello solo significa que esa veta ya
-# esta de pie, que es justo lo que queremos al cargar una partida vieja.
-const _SELLO_UNIX_MIN := 1_000_000_000.0   # ~2001; por debajo de esto, es un sello de la escala vieja
-
-func _migrar_sellos_a_reloj_de_pared() -> void:
-	var limpiados: int = 0
-	for piso in mazmorra_persistente:
-		var d: Dictionary = mazmorra_persistente[piso]
-		var ag: Dictionary = d.get("agotados", {})
-		for celda in ag.keys():
-			if float(ag[celda]) < _SELLO_UNIX_MIN:
-				ag.erase(celda)
-				limpiados += 1
-	if limpiados > 0:
-		print("[mazmorra] %d sellos de la escala vieja: esos nodos vuelven a estar de pie." % limpiados)
-
-# ============================================================
-#  MEDIDOR DE ALBOROTO (dispara los BROTES de pared)
-#  La mazmorra te "oye". Todo lo ruidoso -correr, pelear, picar- llena un medidor oculto; ir en
-#  sigilo o parado lo baja. Cuando se llena, revienta un cacho de pared cerca de ti y salen varios
-#  bichos EMBISTIENDO (ver DungeonFloor._TDepurarPiso.provocar_brote). Es una MECANICA, no un dado: puedes
-#  provocarlo (armar escandalo para forzar la pelea gorda) o esquivarlo (ir de puntillas).
-#
-#  Es estado de EXPEDICION: no va al save, se reinicia al morir o volver al pueblo. Los numeros son
-#  de PLAYTEST -> Excel. Solo corre en la mazmorra (en el pueblo no hay paredes que paran).
-# ============================================================
-# El medidor lo lleva la SALA, uno por piso (PisoVivo.alboroto): ver _sumar_alboroto_piso.
-const ALBOROTO_MAX := 150.0         # subido de 100: cuesta mas cebar un brote (correr ~25 s, no ~17)
-const ALBOROTO_CORRER := 6.0        # por segundo corriendo
-const ALBOROTO_SIGILO := -3.0       # por segundo en sigilo o parado (baja)
-const ALBOROTO_ANDAR := 0.0         # andar normal no suma ni resta
-# Tras un brote, el medidor no puede volver a dispararse en este tiempo (evita encadenarlos).
-const ALBOROTO_ENFRIAMIENTO := 120.0   # subido de 60: el doble de respiro entre brotes
-
-
-# El movimiento del jugador llama a esto cada frame con su modo (0 sigilo, 1 andar, 2 correr).
-# Sube o baja el medidor segun el ruido y, si se llena, dispara el brote.
-func tick_alboroto(delta: float, movement_mode: int) -> void:
-	if en_pueblo():
-		return
-	var ritmo: float = ALBOROTO_ANDAR
-	if movement_mode == 2:
-		ritmo = ALBOROTO_CORRER
-	elif movement_mode == 0:
-		ritmo = ALBOROTO_SIGILO
-	sumar_alboroto(ritmo * delta)
-
-
-# Suma (o resta) ruido al medidor y dispara el brote si se llena. Publico: lo llaman el combate y
-# los minijuegos, no solo el movimiento.
-#
-# 'causante' = el peer que hizo el ruido (0 = yo): lo pone la red al entregarle al dueño el ruido de otro.
-func sumar_alboroto(cuanto: float, causante: int = 0, lugar: String = "") -> void:
-	# EN LA SALA (etapa 2) cada piso lleva su medidor: 'lugar' dice de cual es el ruido.
-	if lugar != "" and not PisoVivo.un_sitio():
-		var pv: PisoVivo = PisoVivo.del_lugar(lugar)
-		if pv != null and pv.soy_dueno:
-			_sumar_alboroto_piso(pv, cuanto, causante)
-		return
-	if en_pueblo():
-		return
-	# El alboroto es del PISO y lo lleva quien lo SIMULA, la sala (es la unica que puede engendrar bichos por la
-	# pared: ver dungeon_floor.poblacion.hay_sitio): mi ruido SE LE MANDA.
-	Net.pisos.aportar_alboroto(cuanto, causante)
-
-
-# Lo mismo, con el medidor de UN piso de la sala. El brote revienta la pared de ESE piso a la vista de quien hizo el
-# ruido (o del primer humano que haya en el, si ese ya no esta).
-func _sumar_alboroto_piso(pv: PisoVivo, cuanto: float, causante: int) -> void:
-	pv.alboroto = clampf(pv.alboroto + cuanto, 0.0, ALBOROTO_MAX)
-	if cuanto > 0.0:
-		pv.alboroto_causante = causante
-	if pv.alboroto < ALBOROTO_MAX or _segundos_motor() < pv.alboroto_enfriando:
-		return
-	var suelo: Node = pv.primero(&"dungeon_floor")
-	if suelo == null or not (suelo.get("depurar_piso") != null):
-		return
-	var donde: Vector2 = Net.posicion_de_peer(pv.alboroto_causante)
-	if donde == Vector2.INF or PisoVivo.de(Net._avatares.get(pv.alboroto_causante)) != pv:
-		donde = Vector2.INF
-		for a in pv.nodos(&"aliado"):
-			if is_instance_valid(a) and a.has_meta("peer_id"):
-				donde = (a as Node2D).global_position
-				break
-	if donde != Vector2.INF and suelo.depurar_piso.provocar_brote(donde):
-		pv.alboroto = 0.0
-		pv.alboroto_enfriando = _segundos_motor() + ALBOROTO_ENFRIAMIENTO
-		print("[alboroto] ¡el jaleo ha llamado a algo en %s! Brote disparado." % pv.lugar)
-
-
-func _segundos_motor() -> float:
-	return float(Time.get_ticks_msec()) / 1000.0
 # Los Combatant del GRUPO en el combate en curso, y la ficha de cada uno, en el MISMO orden en que
 # se le pasaron a la pantalla de combate. Sirven para dos cosas: leer sus cooldowns al salir y
 # traducir Combatant -> PersonajeData mientras se pelea (excelia y desgaste de cada uno).
@@ -1139,54 +487,6 @@ var mapa_trabajo: Dictionary = {}
 # Cada partida nueva estrena la suya, asi que dos ranuras tienen mazmorras distintas.
 var semilla_mundo: int = 0
 
-# ÉPOCA de la mazmorra: el numero que distingue ESTA expedicion de la siguiente.
-#
-# La semilla del piso decide la FORMA (trazado, salas, donde hay charco y donde hay sitios de
-# recoleccion) y esa no se mueve nunca: el piso 3 es siempre el mismo piso 3. Lo que decide la
-# epoca es el CONTENIDO: que material y que sub-tier sale en cada veta, y que especie y que talla
-# de pez hay en el charco. Antes eso tambien colgaba de la semilla a secas, asi que una partida
-# entera veia SIEMPRE los mismos peces y los mismos tiers en los mismos sitios.
-#
-# Cambia solo cuando se CIERRA la mazmorra (ver olvidar_mazmorra): morir, salir por la puerta del
-# jefe o cerrar el juego. Dentro de una expedicion es constante, asi que subir al pueblo y volver a
-# bajar NO rebaraja nada. Lo que si rebaraja es el respawn de una celda concreta, que lleva su
-# propio nonce (ver DungeonFloor._TEstanqueRecolectables._material_del_sitio).
-#
-# MULTIJUGADOR: manda la del host y viaja con el resto del estado de expedicion (Net.pisos._entrar_ok).
-var epoca_mazmorra: int = 0
-
-
-# La epoca que rige AHORA. En sesion es la del host: si cada maquina usara la suya, el invitado
-# veria otra especie de pez y otro sub-tier en la misma veta.
-func epoca_actual() -> int:
-	if Net.activo and Net.epoca_sesion != 0:
-		return Net.epoca_sesion
-	if epoca_mazmorra == 0:
-		renovar_epoca()   # partida anterior a la epoca (o recien creada): estrena una al vuelo
-	return epoca_mazmorra
-
-
-# Estrena epoca. El 0 esta reservado para "no hay", asi que nunca puede salir.
-func renovar_epoca() -> void:
-	epoca_mazmorra = randi()
-	if epoca_mazmorra == 0:
-		epoca_mazmorra = 1
-
-
-# LA SEMILLA DEL PUEBLO: decide lo que se coloca al azar en el pueblo (hoy, las cañas de pescar del
-# muelle). Lo pidio el usuario asi: que cambie al cerrar el juego o al bajar a la mazmorra y volver, pero
-# que en multijugador lo veais TODOS igual.
-#   - En solitario es esta: nace al azar al arrancar (no se guarda) y la renueva el pueblo al irte de el
-#     (town.gd _exit_tree), que es bajar a la mazmorra.
-#   - En sesion manda la del HOST (Net.semilla_pueblo), que la renueva cada vez que alguien baja.
-var semilla_pueblo: int = randi() | 1
-
-
-func semilla_pueblo_actual() -> int:
-	if Net.activo and Net.semilla_pueblo != 0:
-		return Net.semilla_pueblo
-	return semilla_pueblo
-
 
 # ¿Hay una partida en marcha? La semilla es el testigo: nueva_partida() se asegura de que NUNCA
 # valga 0, asi que un 0 solo puede significar que nadie ha creado ni cargado nada. Lo pregunta la
@@ -1200,20 +500,15 @@ func hay_partida() -> bool:
 # premio del boss te ahorra. De UN SOLO USO: lo consume DungeonFloor._TActores._colocar_actores al construir
 # el piso, y por eso NO se guarda en la partida (no es estado, es un recado).
 var entrada_por_atajo: bool = false
-
-
-# --- IDENTIDAD del personaje (la elige el jugador al crear la partida, ver main_menu.gd) ---
-# Van en el SaveData: cada ranura es un personaje distinto, no una preferencia del perfil.
-const NOMBRE_POR_DEFECTO := "Aventurero"
 var player_nombre: String:
-	get: return lider().nombre
-	set(v): lider().nombre = v
+	get: return grupo.lider().nombre
+	set(v): grupo.lider().nombre = v
 var player_color: Color:                   # tiñe su cuerpo por el mapa (player.tscn)
-	get: return lider().color
-	set(v): lider().color = v
+	get: return grupo.lider().color
+	set(v): grupo.lider().color = v
 var player_metalico: float:                # acabado metalico del cuerpo (shaders/metal.gdshader)
-	get: return lider().metalico
-	set(v): lider().metalico = v
+	get: return grupo.lider().metalico
+	set(v): grupo.lider().metalico = v
 
 # IMAGEN propia del cuerpo, guardada como los BYTES de un PNG (vacio = sin imagen, cuerpo de
 # color plano). Se guardan los bytes y NO la ruta al fichero del jugador a proposito: una ruta se
@@ -1221,132 +516,24 @@ var player_metalico: float:                # acabado metalico del cuerpo (shader
 # .tres de la ranura es autonomo: se puede copiar de PC y sigue entero, y Perfil.borrar no tiene
 # que ir a limpiar ficheros sueltos por ahi. Entra ya encogida y CUADRADA (ver png_cuadrado).
 var player_imagen_png: PackedByteArray:
-	get: return lider().imagen
-	set(v): lider().set_imagen(v)
+	get: return grupo.lider().imagen
+	set(v): grupo.lider().set_imagen(v)
 # Cuanto TIÑE el color por encima de la imagen (0 = imagen limpia, 1 = solo color). Sin imagen da
 # igual: la base ya es el color.
 var player_color_alpha: float:
-	get: return lider().color_alpha
-	set(v): lider().color_alpha = v
+	get: return grupo.lider().color_alpha
+	set(v): grupo.lider().color_alpha = v
 
 const SHADER_METAL: Shader = preload("res://shaders/metal.gdshader")
-
-
-# ============================================================
-#  MUNDO COMPARTIDO: varios humanos en UN save
-#  Un mundo lleva dentro a todos los que han jugado en el, cada uno con SUS personajes, SU dinero,
-#  SU bolsa, SUS oficios y SU sitio, indexados por su identidad (Identidad.id). Como el mundo lo
-#  puede abrir cualquiera, al cargar hay que quedarse con lo de uno y APARCAR lo de los demas.
-#
-#  La regla que mantiene todo lo viejo intacto: si `mundo_compartido` es false -- las 3 ranuras de
-#  un jugador y cualquier partida que ya existiera -- nada de esto se ejecuta.
-#
-#  Y la que hace que sea barato: Game.player_* NO son variables, son propiedades que leen al LIDER.
-#  Asi que "adoptar mi personaje" es cambiar el grupo, no copiar cuarenta numeros de sitio.
-# ------------------------------------------------------------
-var mundo_compartido := false
-# Los JugadorData de los OTROS humanos, tal y como estaban en el save. El mio NO esta aqui: el mio
-# soy yo (mi grupo, mi dinero, mi bolsa). Se vuelcan verbatim al exportar.
-var jugadores_mundo: Dictionary = {}
-
-# SOY LA SALA (fase 3): el Godot sin ventana que tiene el mundo abierto. No es ningun jugador: TODOS
-# los JugadorData se quedan aparcados en jugadores_mundo (tambien el de quien la lanzo, que entra como
-# un cliente mas) y al guardar se vuelcan tal cual, sin un "yo" encima. Ver scripts/net/sala.gd.
-var sin_jugador := false
-var _lider_vacio: PersonajeData = null
 
 
 # Aguante con el que hay que arrancar al jugador tras cargar (-1 = al maximo). Lo lee el
 # jugador en su _ready: el nodo aun no existe cuando se importa la partida.
 var _stamina_cargada: float = -1.0
 
-
-# --- MUERTE ---
-# Que fraccion de la BOLSA se queda en la mazmorra al caer. Sigue siendo alto: es lo que hace que
-# "¿subo a vender o bajo un piso mas?" sea una decision y no un tramite. Bajado del 0.8 al 0.7
-# tras el playtest: perder cuatro de cada cinco cosas borraba la expedicion entera y desanimaba a
-# bajar, que es justo lo contrario de lo que tiene que provocar.
-const MUERTE_PERDIDA := 0.7
-
-# Aviso pendiente de enseñar al aparecer en el pueblo (el jugador acaba de pulsar
-# "Continuar" para salir del combate: nada que se pinte en esa pantalla lo va a leer).
-var mensaje_muerte: String = ""
-
 # True mientras se resuelve la muerte: le dice a exportar_partida que, aunque el nodo de la
 # mazmorra siga vivo, tu ya no estas en ella (te despiertas en el pueblo).
 var _muriendo: bool = false
-
-
-# Has caido en la mazmorra: pierdes MUERTE_PERDIDA de lo que llevabas encima, despiertas en el pueblo
-# curado y la expedicion se acaba (la mazmorra se repuebla). El DINERO, el EQUIPO y lo que ya
-# tuvieras guardado en el Hogar no se tocan: el castigo es el botin de ESTA bajada.
-func morir_jugador() -> void:
-	conjuros.olvidar_conjuro_cargado()
-	if arena_mapa.es_arena():
-		dev._caer_en_arena()
-		return
-	_muriendo = true
-	var perdido: Array = perder_botin_por_muerte()
-	var perdidos_c: int = int(perdido[0])
-	var perdidos_d: int = int(perdido[1])
-
-	# Despertais ENTEROS, todo el grupo: ya habeis pagado con el botin, no hace falta ademas un
-	# paseo al altar con tres fichas a 1 de vida.
-	for pj in party:
-		pj.current_hp = -1   # -1 = "a tope" (se rellena al vuelo)
-		pj.current_mp = -1
-		pj.stamina = -1
-		pj.set_meta("sin_fuelle", false)
-	limpiar_curas_pendientes()
-
-	# MULTIJUGADOR: caer es SALIR del piso, y hay que decirlo antes de desmontar la escena. Si no, te
-	# vas siendo aun el dueño del piso y cada bicho, al morir con la escena, difunde su propia baja
-	# (_exit_tree -> Net.enemigos.baja_enemigo): al compañero que se queda dentro se le vacia el piso entero
-	# delante de las narices. Y ademas nadie recoge el relevo de la simulacion.
-	#
-	# La mazmorra COMPARTIDA no se olvida por que caiga uno: eso pasa cuando habeis caido TODOS (ver
-	# Net.pisos._registrar_muerte). Va ANTES de olvidar_mazmorra, que es quien vacia la memoria local de la
-	# que sale la foto que se le pasa al que sigue dentro.
-	Net.pisos.morir_en_la_mazmorra()
-
-	# Tu expedicion se acaba: vuelves al piso 1 y la mazmorra se olvida de lo que dejaste. En sesion
-	# esto solo tira TU cache local (la mazmorra de verdad la lleva el host).
-	current_floor = 1
-	mapa_visto.olvidar_mazmorra()
-	# Y PIERDES lo que cartografiaste esta expedicion: el mapa vuelve al baseline de cuando entraste.
-	mapa_visto.revertir_mapa_expedicion()
-
-	mensaje_muerte = "Has caído en la mazmorra. Te rescatan, pero el botín se queda abajo: pierdes %d cristal%s y %d material%s." % [
-		perdidos_c, "" if perdidos_c == 1 else "es",
-		perdidos_d, "" if perdidos_d == 1 else "es"]
-	print("[muerte] ", mensaje_muerte, " | te quedan ", cristales.total(), " cristales y ",
-		bolsa.total(), " materiales")
-
-	# La muerte se GUARDA SOLA: no vale morir y recargar la partida de hace un rato. Si se
-	# pudiera deshacer, el castigo por caer seria decorativo y la decision de "¿subo a vender
-	# o bajo un piso mas?" dejaria de tener peso.
-	# Por guardar_mi_partida y no por Perfil a pelo: un INVITADO que muere en la mazmorra del host
-	# se guardaba con el baul, el mapa y el piso del host metidos en SU partida.
-	partidas.guardar_mi_partida()
-	_muriendo = false
-
-	get_tree().change_scene_to_file("res://scenes/levels/town.tscn")
-
-
-# Descarta MUERTE_PERDIDA de una lista de la bolsa: la CANTIDAD es fija (round(n * la fraccion),
-# asi es predecible y se puede contar), pero CUALES se pierden es al azar. Devuelve cuantos cayeron.
-# Lo que te quitan al caer: MUERTE_PERDIDA de los cristales y de los materiales de la bolsa, al azar (el carbon
-# no: es la luz, y sin ella no se vuelve a bajar). Devuelve [cristales perdidos, materiales perdidos].
-# Prueba: unitarias/test_bolsa_juego
-func perder_botin_por_muerte() -> Array:
-	return [_perder_de(cristales), _perder_de(bolsa)]
-
-
-func _perder_de(m: Monton) -> int:
-	var n: int = m.total()
-	if n == 0:
-		return 0
-	return m.quitar_al_azar(mini(n, int(round(float(n) * MUERTE_PERDIDA))))
 
 # --- Escalado del ENEMIGO por PROFUNDIDAD (piso) ---
 # NIVEL 1 = pisos 1..13. Dos ejes distintos:
@@ -1415,99 +602,9 @@ const BANNER_IMBUICIONES := 2
 # entrada y para por que es una lista suelta y no una por personaje.
 var gacha_historial: Array = []
 
-
-# Ignora la tecla de actuar (ESPACIO/F) hasta que el jugador la suelte. Se llama al VOLVER
-# al mapa desde una pantalla que se cierra con esa misma tecla (combate, extraccion).
-func _bloquear_interaccion_jugador() -> void:
-	var p: Node = get_tree().get_first_node_in_group("player")
-	if p != null and p.has_method("bloquear_interaccion"):
-		p.bloquear_interaccion()
-
-
-func _cambiar_piso(nuevo: int, por_la_bajada: bool) -> void:
-	var piso: Node = get_tree().get_first_node_in_group("dungeon_floor")
-	if piso == null or not piso.has_method("regenerar"):
-		push_warning("[mazmorra] no hay piso que regenerar (¿escalera fuera de la mazmorra?)")
-		return
-	# LA PANTALLA DE CARGA (08/10), sin esperar a que se vea: Net.pisos._viaje_ok anuncia el piso nuevo justo despues
-	# de llamarme y no se le cambia el orden.
-	Cargando.cubrir_piso("Piso %d" % nuevo)
-	# Cartografia el piso que ABANDONAS antes de cambiar de piso: current_floor y el gen vivo aun
-	# son los viejos aqui. Sin esto, la libreta solo se actualizaba al volver al pueblo (piso 1) y
-	# el mapa salia "sin cartografiar" del piso 2 en adelante.
-	mapa_visto.capturar_mapa()
-	fijar_piso(nuevo)
-	# EL REMATE DE PISO NUEVO. Suena encima de la musica de mazmorra, que sigue como estaba: bajar
-	# no cambia de sitio, solo lo hace mas hondo.
-	Musica.remate("piso")
-	var band: Vector2 = enemy_ability_sum_band(current_floor)
-	print("[mazmorra] piso ", current_floor,
-		" | stat base x", snappedf(enemy_floor_stat_factor(), 0.01),
-		" | franja de habilidades ", roundi(band.x), "-", roundi(band.y))
-	piso.regenerar(por_la_bajada)
-
 # True mientras hay un MENU abierto: lo leen los que necesitan saberlo sin mirar el arbol (el
 # jugador, el menu de personaje, el overlay de FPS).
 var inventory_open: bool = false
-
-# --- ABRIR / CERRAR un menu ---
-# Un menu abierto PARA EL MUNDO ENTERO, no solo a ti. Antes solo se congelaba al jugador
-# (inventory_open, que unicamente lee player._physics_process) y la IA de los bichos seguia a lo
-# suyo: abrir la mochila era invitar a que te emboscaran. De paso, el reloj de expedicion deja de
-# correr mientras hurgas, que es justo lo que el comentario de DungeonFloor._process lleva todo
-# este tiempo prometiendo.
-#
-# El precio, asumido: con el arbol parado NO tiquean las pociones ni se recupera el aguante. Mejor
-# asi: quedarse en la mochila para regenerar gratis era una cheesada.
-#
-# OJO: quien llame a esto DEBE llevar process_mode = PROCESS_MODE_ALWAYS en su _ready, o con el
-# arbol parado su _input no corre y el menu se queda colgado sin poder cerrarse.
-func abrir_menu(nodo: Node = null) -> void:
-	inventory_open = true
-	# QUIEN esta abierto, para poder cerrarlo a la fuerza si te embisten (ver cerrar_menus_abiertos).
-	# Es opcional a proposito: quien no lo pase se comporta como siempre.
-	# Pasandolo se vuelve ademas IDEMPOTENTE: abrir dos veces el mismo menu apilaba DOS modales y
-	# luego un solo cierre no despausaba el arbol (el juego se quedaba clavado).
-	if nodo != null:
-		if _menus_abiertos.has(nodo):
-			return
-		_menus_abiertos.append(nodo)
-	# El menu empuja su modal en la pila. Fuente = "menu" (token comun): los menus se abren y
-	# cierran balanceados, y como todos pausan igual, no hace falta distinguir cual es cual.
-	entrar_modal(Modal.MENU, MENU_TOKEN)
-
-func cerrar_menu(nodo: Node = null) -> void:
-	inventory_open = false
-	if nodo != null:
-		if not _menus_abiertos.has(nodo):
-			return   # no estaba abierto: no sacar un modal que no es suyo
-		_menus_abiertos.erase(nodo)
-	# Saca SOLO el modal del menu. Si hay una pantalla modal por debajo (combate/extraccion), su
-	# entrada sigue en la pila y _refrescar_pausa mantiene el arbol pausado: esa pausa es SUYA.
-	salir_modal(MENU_TOKEN)
-
-
-# Menus que estan abiertos AHORA (los que se registran al abrirse). Ver cerrar_menus_abiertos.
-var _menus_abiertos: Array = []
-
-
-# CIERRA a la fuerza todo menu abierto. Regla del usuario para el multijugador: como el mundo NO
-# se para, un bicho puede embestirte mientras miras el inventario — y no se pelea con un menu
-# tapando la pantalla. Se llama ANTES de montar el combate, nunca despues.
-# Cada menu se cierra por SU propio camino (_cerrar / _set_open), asi deshace lo suyo (su modal
-# sale de la pila, su UI se oculta) sin que Game tenga que saber como esta hecho por dentro.
-func cerrar_menus_abiertos() -> void:
-	if _menus_abiertos.is_empty():
-		return
-	# Copia: cerrar un menu modifica la lista mientras se recorre.
-	for m in _menus_abiertos.duplicate():
-		if not is_instance_valid(m):
-			continue
-		if m.has_method("_cerrar"):
-			m._cerrar()
-		elif m.has_method("_set_open"):
-			m._set_open(false)
-	_menus_abiertos.clear()
 
 # --- BOLSA: lo que llevas ENCIMA de la expedicion. Es lo unico que PESA (peso_actual).
 # Los cristales solo salen de la bolsa vendiendolos en la tienda; los materiales se pueden
@@ -1539,79 +636,6 @@ var baul := Monton.new()
 # -- que es el UNICO sitio que decide a que contenedor va cada cosa. Contada, como la bolsa (ver Monton).
 var carbonera := Monton.new()
 
-
-# EL EMBUDO. Todo lo que entra en tus manos recolectando pasa por aqui, y aqui se decide en que
-# contenedor cae. Antes cada minijuego hacia su propio materiales.append(), asi que un tipo de
-# material con otro destino obligaba a acordarse de los cuatro sitios.
-# MIGRACION de las partidas anteriores a la carbonera. Antes el carbon vivia en la bolsa (y desde
-# ahi se colaba en el almacen al guardar materiales en casa), asi que al cargar hay que recogerlo
-# de los dos sitios y traerlo aqui. Sin esto te encuentras el carbon en la bolsa, el farolillo
-# diciendo "0 trozos" y ninguna forma de relacionar una cosa con la otra.
-# METALURGIA FUSIONADA EN HERRERIA (16/09/2026, decision del usuario): cada taller tiene un solo
-# oficio, como la Carpinteria, que ya hacia las dos cosas en la madera. Quien la tuviera se queda con
-# el MEJOR de los dos rangos y con la SUMA de la experiencia. Idempotente: tras migrar, la metalurgia
-# queda a cero y no vuelve a sumar nada.
-func _migrar_metalurgia() -> void:
-	for pj in plantilla:
-		var p: PersonajeData = pj as PersonajeData
-		if p == null:
-			continue
-		var rango_m: int = int(p.desarrollos_rango.get("metalurgia", 0))
-		if rango_m <= 0 and p.metalurgia_exp <= 0.0:
-			continue
-		if rango_m > 0:
-			p.desarrollos_rango["herreria"] = maxi(rango_m, int(p.desarrollos_rango.get("herreria", 0)))
-		p.desarrollos_rango.erase("metalurgia")
-		p.herreria_exp += p.metalurgia_exp
-		print("[oficio] %s: la Metalurgia pasa a Herreria (rango %d, %.1f de experiencia)." % [
-			p.nombre, int(p.desarrollos_rango.get("herreria", 0)), p.herreria_exp])
-		p.metalurgia_exp = 0.0
-
-
-func _migrar_carbon() -> void:
-	var movidos: int = 0
-	for origen in [bolsa, baul]:
-		for e in (origen as Monton).montones().duplicate():
-			if e == null or e.data == null or int(e.data.tipo) != MaterialData.Tipo.COMBUSTIBLE:
-				continue
-			var cuantos: int = (origen as Monton).quitar(e, int(e.n))
-			carbonera.anadir(e, cuantos)
-			movidos += cuantos
-	if movidos > 0:
-		print("[carbonera] %d de carbon recogidos de la bolsa/almacen de una partida anterior." % movidos)
-
-
-# LECTORES de lo que hay en la bolsa y en el baul del hogar, en UNIDADES (piezas), de un material de una calidad
-# (o de todas con calidad < 0). Existen para que las pruebas y las pantallas pregunten sin saber como se guarda
-# por dentro (plan de optimizacion, fase 1A: las listas pasan a ir contadas). Prueba: unitarias/test_baul_juego
-func en_bolsa(mat: MaterialData, calidad: int = -1) -> int:
-	return bolsa.cantidad(mat, calidad) + carbonera.cantidad(mat, calidad)
-
-func en_hogar(mat: MaterialData, calidad: int = -1) -> int:
-	return baul.cantidad(mat, calidad)
-
-# Cristales que llevas: de una categoria y calidad, o de todas (< 0).
-func cristales_en_bolsa(categoria: int = -1, calidad: int = -1) -> int:
-	var n: int = 0
-	for c in cristales.montones():
-		if (categoria < 0 or c.categoria == categoria) and (calidad < 0 or int(c.calidad) == calidad):
-			n += int(c.n)
-	return n
-
-func total_en_bolsa() -> int:
-	return bolsa.total() + carbonera.total()
-
-func total_en_hogar() -> int:
-	return baul.total()
-
-func guardar_material(m: MaterialItem) -> void:
-	if m == null:
-		return
-	if int(m.data.tipo) == MaterialData.Tipo.COMBUSTIBLE:
-		carbonera.anadir(m)
-		return
-	bolsa.anadir(m)
-
 # ============================================================
 #  REGISTRO DE PESCA: el libro del Pescador
 # ============================================================
@@ -1620,46 +644,6 @@ func guardar_material(m: MaterialItem) -> void:
 #  nada en el charco y para lo que sale en la ficha.
 const TABLA_PECES := preload("res://resources/world/peces.tres")
 
-func peces() -> Array:
-	var out: Array = []
-	for e in (TABLA_PECES as MaterialTable).entradas:
-		if e != null and e.material != null:
-			out.append(e.material)
-	return out
-
-
-# RAREZA de una especie: se deriva del PESO en la tabla, nunca de un campo escrito a mano. Asi el
-# libro no puede mentir el dia que se retoquen los pesos. Devuelve un peldaño 0..4 de la misma
-# escala que MaterialData.Rango (gris..amarillo), para que un "raro" signifique lo mismo aqui que
-# en una veta o en una espada.
-func rareza_pez(data: MaterialData) -> int:
-	if data == null:
-		return 0
-	var mayor: float = 0.0
-	var menor: float = INF
-	var mio: float = 0.0
-	for e in (TABLA_PECES as MaterialTable).entradas:
-		if e == null or e.material == null or e.peso <= 0.0:
-			continue
-		mayor = maxf(mayor, e.peso)
-		menor = minf(menor, e.peso)
-		if e.material == data:
-			mio = e.peso
-	if mayor <= 0.0 or mio <= 0.0 or menor >= mayor:
-		return 0
-	# La escala se ESTIRA sobre la tabla de verdad: el pez mas comun es 0 (Común) y el MAS RARO DE
-	# TODOS es 4 (Legendario), con los demas repartidos por su orden de magnitud. Va en logaritmos
-	# porque los pesos se mueven en ordenes de magnitud, no linealmente.
-	#
-	# Antes eran pasos FIJOS de x4 (x4, x16, x64, x256) y el resultado era absurdo: el espejo abisal
-	# —el trofeo, el pez que no se cocina y se cuelga en la pared— sale x240 veces menos que el gobio
-	# y se quedaba en "Épico" por no llegar al x256, empatado con la anguila. Con la escala estirada,
-	# el mejor pez de la tabla es siempre el Legendario, y si algun dia se retocan los pesos o entra
-	# una especie nueva, la etiqueta se recoloca sola en vez de mentir.
-	var veces: float = log(mayor / mio)
-	var span: float = log(mayor / menor)
-	return clampi(roundi(4.0 * veces / span), 0, 4)
-
 #  id del MaterialData del pez -> {"capturas": int, "cm_min": float, "cm_max": float}
 #
 #  Es la UNICA fuente del libro (fishing_book_menu) y de la corona del inventario. NO se recalcula
@@ -1667,52 +651,6 @@ func rareza_pez(data: MaterialData) -> int:
 #  sobrevivir a todo eso. Un pez pescado se apunta aqui en el momento de COBRARLO y ya nunca se
 #  borra (salvo partida nueva).
 var registro_pesca: Dictionary = {}
-
-
-# Apunta una captura. Devuelve true si esta pieza es tu MAYOR de la especie (para cantarlo).
-# 'coronas' guarda, en una mascara de bits, que premios de talla has conseguido ya de esta especie:
-# el libro los enseña como una coleccion aparte y NO se pierden al sacar otro pez.
-func apuntar_pesca(id: StringName, cm: float) -> bool:
-	if id == &"" or cm <= 0.0:
-		return false
-	var r: Dictionary = registro_pesca.get(id, {}) as Dictionary
-	var primera: bool = r.is_empty()
-	var record: bool = primera or cm > float(r.get("cm_max", 0.0))
-	registro_pesca[id] = {
-		"capturas": int(r.get("capturas", 0)) + 1,
-		"cm_min": cm if primera else minf(float(r["cm_min"]), cm),
-		"cm_max": cm if primera else maxf(float(r["cm_max"]), cm),
-		"coronas": int(r.get("coronas", 0)),
-	}
-	return record
-
-
-# Marca una corona como conseguida en esta especie. Se llama aparte de apuntar_pesca porque la
-# corona la decide el MaterialData (la talla contra la horquilla) y no el registro.
-func apuntar_corona(id: StringName, corona: int) -> void:
-	if id == &"" or corona == MaterialData.Corona.NINGUNA:
-		return
-	var r: Dictionary = registro_pesca.get(id, {}) as Dictionary
-	if r.is_empty():
-		return
-	r["coronas"] = int(r.get("coronas", 0)) | (1 << corona)
-	registro_pesca[id] = r
-
-
-func tiene_corona(id: StringName, corona: int) -> bool:
-	var r: Dictionary = registro_pesca.get(id, {}) as Dictionary
-	return (int(r.get("coronas", 0)) & (1 << corona)) != 0
-
-
-# Lo apuntado de una especie, siempre con las claves puestas (vacio = aun no has pescado ninguno).
-func ficha_pesca(id: StringName) -> Dictionary:
-	var r: Dictionary = registro_pesca.get(id, {}) as Dictionary
-	return {
-		"capturas": int(r.get("capturas", 0)),
-		"cm_min": float(r.get("cm_min", 0.0)),
-		"cm_max": float(r.get("cm_max", 0.0)),
-		"coronas": int(r.get("coronas", 0)),
-	}
 
 # --- ALMACEN del hogar: un BAUL de equipo/consumibles y una HUCHA de dinero. Persisten SIEMPRE
 # (se guardan en la partida). En un jugador son tu almacen personal; en multi pasan a ser los del
@@ -1750,30 +688,6 @@ var consumables: Dictionary = {}
 # sedal seria un peaje de menus, no una decision.
 var cebo_activo: ConsumableData = null
 
-# Borra las curas a medias de TODO el grupo (cargar partida, morir): nadie arrastra el goteo
-# de la sesion/expedicion anterior. Y con ellas, todo lo demas que es "lo que llevas encima ahora
-# mismo" y no parte de la persona: los estados alterados, las cargas de Foco y la imbuicion.
-# Morir te limpia el veneno; cargar una partida te devuelve entero.
-# 'estados' = tambien borrar los estados alterados. Por defecto SI (morir o entrar a un mundo te
-# deja limpio), pero al CARGAR una partida va en false: desde que existen los platos de cocina los
-# estados se guardan (ver SaveData.player_estados) y limpiarlos aqui se cargaria de un plumazo un
-# buff de 20 minutos que costo ingredientes. Las colas de poción se borran siempre: esas si son de
-# sesion, y arrastrar un goteo a medias entre partidas no significa nada.
-func limpiar_curas_pendientes(estados: bool = true) -> void:
-	for pj in party:
-		pj.heal_left = 0.0
-		pj.heal_rate = 0.0
-		pj.heal_turnos = 0.0
-		pj.mana_heal_left = 0.0
-		pj.mana_heal_rate = 0.0
-		pj.mana_heal_turnos = 0.0
-		pj.foco_cargas = 0
-		pj.imbue = {}
-		if estados:
-			pj.estados = []
-			pj.estados_reloj = 0.0
-		estados_mapa.refrescar_cache_estados(pj)   # deja las caches (spd/chips/mochila) acordes a lo que quede
-
 # Dinero (obtenido por vender cristales en la tienda).
 var money: int = 0
 
@@ -1783,14 +697,14 @@ var money: int = 0
 # DEL PERSONAJE que la prepara, no del grupo (ver herreria_exp para el porque): el ARTESANO que
 # elijas en la boticaria (ver artesano()).
 var mezcla_exp: float:
-	get: return artesano("mezcla").mezcla_exp
-	set(v): artesano("mezcla").mezcla_exp = v
+	get: return grupo.artesano("mezcla").mezcla_exp
+	set(v): grupo.artesano("mezcla").mezcla_exp = v
 # Lo mismo para el COCINERO. Contador propio y no compartido con Mezcla: son dos oficios, dos NPCs y
 # dos desarrollos, y hasta el 05/08 los platos alimentaban el de la boticaria. Va por el artesano que
 # elijas en la cocina.
 var cocina_exp: float:
-	get: return artesano("cocina").cocina_exp
-	set(v): artesano("cocina").cocina_exp = v
+	get: return grupo.artesano("cocina").cocina_exp
+	set(v): grupo.artesano("cocina").cocina_exp = v
 
 # PRUEBAS: peso inicial como % de la capacidad al arrancar (0 = nada).
 var dev_start_weight_ratio: float = 0.0
@@ -2039,65 +953,45 @@ var lampara_llama_total: float = 0.0
 const PUNOS_BASE := preload("res://resources/weapons/punos.tres")
 
 var equipped_main: WeaponData:      # null = manos vacias (puños)
-	get: return lider().equipped_main as WeaponData
-	set(v): lider().equipped_main = v
+	get: return grupo.lider().equipped_main as WeaponData
+	set(v): grupo.lider().equipped_main = v
 var equipped_off: Resource:         # WeaponData | ShieldData | null
-	get: return lider().equipped_off
-	set(v): lider().equipped_off = v
-
-
-# El arma con la que peleas DE VERDAD: la equipada, o los puños si no llevas nada. Punto
-# unico por el que pasa todo el combate, para que "sin arma" no sea un caso especial en
-# cada formula. Ojo: para saber si llevas algo EQUIPADO, mira equipped_main, no esto.
-#
-# El parametro `pj` (null = el que va en cabeza) es el patron que siguen TODAS las funciones de
-# equipo desde que hay grupo: el codigo de siempre las llama sin argumentos y sigue hablando del
-# lider, y el menu de personaje les pasa el companero al que le estas mirando la ficha.
-func arma_main(pj: PersonajeData = null) -> WeaponData:
-	var p: PersonajeData = pj if pj != null else lider()
-	return p.equipped_main as WeaponData if p.equipped_main != null else (PUNOS_BASE as WeaponData)
+	get: return grupo.lider().equipped_off
+	set(v): grupo.lider().equipped_off = v
 
 # --- Armadura: loadout de 5 piezas (ArmorData o null en cada slot) ---
 # Cada pieza aporta DEF plana (aditiva) + % de reduccion (se PROMEDIA) + peso.
 # Ver armor_mods(). Se equipa desde la ficha de personaje (CharacterMenu, pestaña Armadura), que es
 # el UNICO sitio que llama a equipar_armadura. La tecla J de DEV que decia esta nota ya no existe.
 var equipped_casco: ArmorData:
-	get: return lider().equipped_casco as ArmorData
-	set(v): lider().equipped_casco = v
+	get: return grupo.lider().equipped_casco as ArmorData
+	set(v): grupo.lider().equipped_casco = v
 var equipped_pecho: ArmorData:
-	get: return lider().equipped_pecho as ArmorData
-	set(v): lider().equipped_pecho = v
+	get: return grupo.lider().equipped_pecho as ArmorData
+	set(v): grupo.lider().equipped_pecho = v
 var equipped_manos: ArmorData:
-	get: return lider().equipped_manos as ArmorData
-	set(v): lider().equipped_manos = v
+	get: return grupo.lider().equipped_manos as ArmorData
+	set(v): grupo.lider().equipped_manos = v
 var equipped_pantalones: ArmorData:
-	get: return lider().equipped_pantalones as ArmorData
-	set(v): lider().equipped_pantalones = v
+	get: return grupo.lider().equipped_pantalones as ArmorData
+	set(v): grupo.lider().equipped_pantalones = v
 var equipped_botas: ArmorData:
-	get: return lider().equipped_botas as ArmorData
-	set(v): lider().equipped_botas = v
+	get: return grupo.lider().equipped_botas as ArmorData
+	set(v): grupo.lider().equipped_botas = v
 
 # --- Estado POR ITEM equipado: tier + rareza + mejoras (no van en el .tres
 # compartido). keyed por slot: "main","off","casco","pecho","manos","pantalones",
 # "botas". mejoras = {categoria: nº}. Ver upgrades.gd. ---
 var equip_meta: Dictionary:
-	get: return lider().equip_meta
-	set(v): lider().equip_meta = v
-
-# --- Estado POR OBJETO POSEIDO (baul): el mismo dict que acaba en equip_meta al
-# equiparlo, POR REFERENCIA. Asi mejorar el item equipado mejora el item del baul,
-# y desequiparlo no pierde sus mejoras. keyed por instancia de Resource. ---
-var item_meta: Dictionary = {}
-
-# La meta de una pieza que NO es tuya va pegada al propio objeto con esta clave (ver crear_item).
-const META_AJENA := &"_meta_ajena"
+	get: return grupo.lider().equip_meta
+	set(v): grupo.lider().equip_meta = v
 
 # --- HECHIZOS equipados (KAN-56) ---
 # Array[SpellData]. VACIO por defecto: no todos los personajes tienen magia. Se
 # equipan desde el panel de debug (la obtencion aleatoria se vera mas adelante).
 var equipped_spells: Array:
-	get: return lider().equipped_spells
-	set(v): lider().equipped_spells = v
+	get: return grupo.lider().equipped_spells
+	set(v): grupo.lider().equipped_spells = v
 # TODOS los hechizos, para el panel de debug (equipar/quitar).
 #
 # SALE DEL MANIFIESTO, no de una lista escrita aqui. Antes era una lista a mano de diecisiete rutas,
@@ -2112,65 +1006,6 @@ const _Libros = preload("res://scripts/core/libros.gd")
 
 var _dev_spells: Array[String]:
 	get: return _Libros.HECHIZOS
-
-# ¿SABE alguno? Por los DISPONIBLES y no por los equipados: quien se sabe tres y hoy no lleva
-# ninguno puesto sigue siendo un mago, y su pantalla de magias tiene que aparecer para que pueda
-# ponerselos. Y por disponibles y no por sabidos para que al que solo tiene la varita (sin ningun
-# grimorio leido) tambien le salga la pantalla: si no, no podria lanzar lo que el arma le presta.
-func tiene_hechizos(pj: PersonajeData = null) -> bool:
-	var p: PersonajeData = pj if pj != null else lider()
-	return saber.hechizos_disponibles(p).size() > 0
-
-# Mana maximo del jugador segun su Magia (para el HUD; en combate lo lleva el Combatant).
-# Con los ESTADOS puestos (abilities_eff_de): un plato de Magia sube el maná maximo de verdad.
-func player_max_mp(pj: PersonajeData = null) -> float:
-	var p: PersonajeData = pj if pj != null else lider()
-	return StatsMath.max_mp_jugador(ficha.abilities_eff_de(p), p.base_mp)   # misma formula que en combate
-
-# Vida MAXIMA de un personaje con sus stats actuales (para la barra de HP fuera de combate
-# y el tope de la cura). Mismo calculo que crear_player_combatant, estados incluidos: comer un plato
-# de Resistencia sube la vida maxima, y al caducar la vida se recorta (ver recortar_a_los_maximos).
-func player_max_hp(pj: PersonajeData = null) -> float:
-	var p: PersonajeData = pj if pj != null else lider()
-	# + la Vida % de las runas (09/10: en la pelea si estaba y aqui no; la barra del mapa y el tope de las curas se
-	# quedaban en la vida sin runas).
-	return StatsMath.max_hp_jugador(ficha.abilities_eff_de(p), p.base_hp) * Runas.vida_mult(p)   # misma formula que en combate
-
-# Vida ACTUAL concreta (current_hp puede ser -1 = "llena"). La usan las barras.
-func player_hp(pj: PersonajeData = null) -> float:
-	var p: PersonajeData = pj if pj != null else lider()
-	return p.current_hp if p.current_hp >= 0.0 else player_max_hp(p)
-
-# Mana ACTUAL concreto (hermano de player_hp).
-func player_mp(pj: PersonajeData = null) -> float:
-	var p: PersonajeData = pj if pj != null else lider()
-	return p.current_mp if p.current_mp >= 0.0 else player_max_mp(p)
-
-
-# GASTAR maná FUERA del combate (recitar un hechizo en la mazmorra). Dentro de la pelea manda el
-# Combatant (spend_mana); aqui la verdad esta en la ficha. Devuelve false si no llegaba: quien lo
-# llama no debe hacer nada mas.
-func gastar_mana(pj: PersonajeData, cuanto: float) -> bool:
-	var p: PersonajeData = pj if pj != null else lider()
-	var actual: float = player_mp(p)
-	if actual < cuanto:
-		return false
-	p.current_mp = maxf(0.0, actual - cuanto)
-	return true
-
-
-# Lo que cuesta DE VERDAD un hechizo con el equipo puesto: su coste menos la Eficiencia del bastón /
-# la varita (loadout_mods, que ya viene capada al 25%). Con suelo, para que ninguna combinación de
-# mejoras deje los conjuros gratis.
-#
-# El combate hace esta MISMA cuenta en combat._coste_efectivo, pero desde el Combatant (que lleva la
-# reducción ya bakeada) y multiplicando además por los estados que tenga encima en ese momento. Si
-# tocas una, mira la otra.
-func coste_mana_efectivo(spell: SpellData, pj: PersonajeData = null) -> float:
-	if spell == null:
-		return 0.0
-	var p: PersonajeData = pj if pj != null else lider()
-	return maxf(0.5, float(spell.coste_mana) * (1.0 - float(ficha.loadout_mods(p)["mana_reduccion"])))
 
 
 # ¿Lleva encima un arma MAGICA (bastón en la principal o varita en la secundaria)? Es lo que permite
@@ -2231,66 +1066,6 @@ var overload_rango: float = 0.20       # cuanta bolsa por encima del umbral hast
 var overload_max_penalty: float = 0.8  # penalizacion maxima (0.8 = -80% velocidad)
 
 
-# ============================================================
-#  BAUL DE EQUIPO (armas/armaduras poseidas) y ALMACEN DEL HOGAR (materiales)
-# ============================================================
-
-# Añade un arma/escudo/varita al baul (sin duplicados).
-func add_owned_weapon(item: Resource) -> void:
-	if item != null and not owned_weapons.has(item):
-		owned_weapons.append(item)
-
-# Añade una pieza de armadura al baul (sin duplicados).
-func add_owned_armor(pieza: ArmorData) -> void:
-	if pieza != null and not owned_armor.has(pieza):
-		owned_armor.append(pieza)
-
-
-# --- FORJA: crear una INSTANCIA propia de un item, con su tier/rareza/mejoras ---
-# 'base' es el .tres compartido (plantilla). Se duplica para que cada copia tenga
-# su propia identidad: asi puedes tener dos espadas cortas distintas, y llevar una
-# en cada mano. Devuelve la instancia creada, ya metida en el baul.
-# 'registrar' (por defecto true) mete la pieza en TU baul (owned_*). Se pone a FALSE para el DOBLE
-# de otro humano en una pelea de red: ese arma no es tuya, y registrarla te llenaba el inventario de
-# copias del compañero (una por cada vez que se unia a tu pelea). Ver ficha_de_dict.
-# 'banda' va la ULTIMA y con default a proposito: es el sub-tier del mineral y solo lo usan las
-# herramientas, asi que los llamadores de siempre (armas, armaduras, escudos, mochilas) no se tocan.
-func crear_item(base: Resource, tier: int, rareza: int, mejoras: Dictionary,
-		registrar: bool = true, banda: int = 0) -> Resource:
-	if base == null:
-		return null
-	var copia: Resource = base.duplicate()
-	var meta: Dictionary = {
-		"tier": maxi(1, tier),
-		"rareza": clampi(rareza, 0, Upgrades.RAREZA_SLOTS.size() - 1),
-		"mejoras": mejoras.duplicate(),
-		"banda": maxi(0, banda),
-		# Ruta de la PLANTILLA base. La copia duplicada pierde su resource_path, asi que sin esto
-		# no habria forma de reconstruir la pieza en otra maquina (cofre compartido, multi).
-		"ruta_base": str(base.resource_path),
-	}
-	if not registrar:
-		# PIEZA AJENA (el doble de un compañero, un muñeco del roster, una vitrina): su meta va PEGADA al
-		# objeto y no a item_meta, que es TU baul. Antes entraba en item_meta con el propio objeto de clave:
-		# no se liberaba nunca y acababa en tu guardado (50 repintados del roster = 50 piezas fantasma).
-		# meta_de y tiene_meta la encuentran igual. Prueba: tools/unitarias/test_item_meta.gd
-		copia.set_meta(META_AJENA, meta)
-		return copia
-	item_meta[copia] = meta
-	if copia is ArmorData:
-		add_owned_armor(copia as ArmorData)
-	elif copia is BackpackData:
-		if not owned_mochilas.has(copia):
-			owned_mochilas.append(copia as BackpackData)
-	elif copia is ToolData:
-		# Sin esta rama una herramienta caeria en add_owned_weapon y acabaria en el baul de ARMAS.
-		if not owned_tools.has(copia):
-			owned_tools.append(copia as ToolData)
-	else:
-		add_owned_weapon(copia)
-	return copia
-
-
 # --- PACK INICIAL ---
 # Regalo de bienvenida, UNA vez por partida: un arma a elegir (ni bastón ni varita: la magia
 # te la pagas tu) y tres pociones menores. Es la red de seguridad de que nadie baje a la
@@ -2304,69 +1079,6 @@ var pack_inicial_reclamado: bool = false
 # compañero que juega a x2, la ves a x2 (para ir a su ritmo), y cuando el se une a la tuya la ve a
 # la tuya. Ver combat.gd (_vel_pelea), que es quien resuelve cual toca.
 var velocidad_combate: float = 1.0
-
-const PACK_ARMAS: Array[String] = [
-	"res://resources/weapons/daga.tres",
-	"res://resources/weapons/estoque.tres",
-	"res://resources/weapons/espada_corta.tres",
-	"res://resources/weapons/espada_larga.tres",
-	"res://resources/weapons/maza_peq.tres",
-	"res://resources/weapons/mandobles.tres",
-	"res://resources/weapons/hacha_grande.tres",
-	"res://resources/weapons/martillo_grande.tres",
-]
-const PACK_POCION := "res://resources/consumables/pocion_menor.tres"
-const PACK_POCIONES_N := 3
-
-# Y EL FAROLILLO, que desde que la mazmorra esta a oscuras es tan red de seguridad como el arma:
-# sin el no se ve, y sin carbon el farolillo no alumbra. Va el mas rancio que hay (T1 Comun, sin
-# mejoras) y tres carbones vegetales -- unos 15 minutos de luz, que dan para los primeros pisos y
-# se acaban. A partir de ahi, o picas carbon o lo haces en la carpinteria.
-const PACK_LAMPARA := "res://resources/tools/farolillo_basico.tres"
-const PACK_CARBON := "res://resources/materials/carbon_vegetal.tres"
-const PACK_CARBON_N := 3
-
-func reclamar_pack_inicial(base_arma: Resource) -> bool:
-	if pack_inicial_reclamado or base_arma == null:
-		return false
-	var arma: Resource = crear_item(base_arma, 1, Upgrades.Rareza.COMUN, {})
-	var pocion: Resource = load(PACK_POCION)
-	if pocion != null:
-		consumo.add_consumable(pocion as ConsumableData, PACK_POCIONES_N)
-	# El farolillo pasa por crear_item como cualquier pieza forjada: asi tiene su entrada en
-	# item_meta (T1, Comun, banda 0) y radio_lampara puede leerla. Sin meta seria "no forjada" y
-	# no alumbraria mas que el suelo duro.
-	var base_lampara: Resource = load(PACK_LAMPARA)
-	if base_lampara != null:
-		var farol: Resource = crear_item(base_lampara, 1, Upgrades.Rareza.COMUN, {})
-		utiles.equipar_herramienta(farol as ToolData)
-	var brasa: Resource = load(PACK_CARBON)
-	if brasa != null:
-		for i in PACK_CARBON_N:
-			guardar_material(MaterialItem.crear(brasa as MaterialData,
-				MaterialItem.Calidad.NORMAL))
-	pack_inicial_reclamado = true
-	print("[tienda] Reclamas el pack inicial: %s + %d pociones + farolillo y %d carbones." % [
-		escaparate.item_display_name(arma), PACK_POCIONES_N, PACK_CARBON_N])
-	return true
-
-
-# REPARACION de los invitados de un mundo compartido que perdieron el farolillo: hasta el 14/09/2026
-# la lampara no viajaba en el JugadorData (ver Net.partida.jd_a_dict) y cada autoguardado se la borraba. Como
-# ya habian reclamado el pack, no habia forma de recuperarla. Solo se devuelve la del pack, y solo a
-# quien lo reclamo y no tiene NINGUNA lampara: a nadie se le regala una segunda.
-func _devolver_farolillo_perdido() -> void:
-	if not pack_inicial_reclamado or equipped_lampara != null:
-		return
-	for t in owned_tools:
-		if t is ToolData and int((t as ToolData).tipo) == ToolData.Tipo.LAMPARA:
-			return
-	var base_lampara: Resource = load(PACK_LAMPARA)
-	if base_lampara == null:
-		return
-	var farol: Resource = crear_item(base_lampara, 1, Upgrades.Rareza.COMUN, {})
-	utiles.equipar_herramienta(farol as ToolData)
-	print("[mundo] se devuelve el farolillo del pack a un jugador que lo habia perdido")
 
 
 # ============================================================
@@ -2399,17 +1111,17 @@ func _devolver_farolillo_perdido() -> void:
 # Van por EL ARTESANO que elijas en la pantalla de cada taller (ver artesano()), no por el lider: lo
 # que se curte o se forja lo hace alguien, y es ese alguien quien aprende el oficio.
 var peleteria_exp: float:
-	get: return artesano("peleteria").peleteria_exp
-	set(v): artesano("peleteria").peleteria_exp = v
+	get: return grupo.artesano("peleteria").peleteria_exp
+	set(v): grupo.artesano("peleteria").peleteria_exp = v
 # HERRERIA sube al fundir/batir/hacer hebillas Y al forjar (ver _migrar_metalurgia).
 var herreria_exp: float:
-	get: return artesano("herreria").herreria_exp
-	set(v): artesano("herreria").herreria_exp = v
+	get: return grupo.artesano("herreria").herreria_exp
+	set(v): grupo.artesano("herreria").herreria_exp = v
 # CARPINTERIA es la hermana de la Herreria en la madera: empuja la calidad al ASERRAR tablones y la
 # rareza al FORJAR armas magicas. Un unico contador, que sube con ambas acciones.
 var carpinteria_exp: float:
-	get: return artesano("carpinteria").carpinteria_exp
-	set(v): artesano("carpinteria").carpinteria_exp = v
+	get: return grupo.artesano("carpinteria").carpinteria_exp
+	set(v): grupo.artesano("carpinteria").carpinteria_exp = v
 
 # Los contadores ocultos de los perks de COMBATE. Misma idea que los de oficio: suben SOLOS
 # haciendo lo suyo, y son lo que decide si el perk te sale al subir de nivel (ver DESARROLLOS y
@@ -2418,27 +1130,27 @@ var carpinteria_exp: float:
 # primer ascenso). No se enseñan en ninguna UI: solo en el panel de debug.
 # Son del PERSONAJE (cada uno se gana los suyos peleando), asi que delegan en el lider.
 var esquivas_exp: float:             # Reflejos: cada ataque que esquivas
-	get: return lider().esquivas_exp
-	set(v): lider().esquivas_exp = v
+	get: return grupo.lider().esquivas_exp
+	set(v): grupo.lider().esquivas_exp = v
 var hechizos_exp: float:             # Erudito: cada hechizo que lanzas
-	get: return lider().hechizos_exp
-	set(v): lider().hechizos_exp = v
+	get: return grupo.lider().hechizos_exp
+	set(v): grupo.lider().hechizos_exp = v
 var recitado_exp: float:             # Encantamiento rapido: cada frase de recitado acertada
-	get: return lider().recitado_exp
-	set(v): lider().recitado_exp = v
+	get: return grupo.lider().recitado_exp
+	set(v): grupo.lider().recitado_exp = v
 var dano_recibido_exp: float:        # el daño que encajas. YA NO lo usa ningun desarrollo (ver abajo)
-	get: return lider().dano_recibido_exp
-	set(v): lider().dano_recibido_exp = v
+	get: return grupo.lider().dano_recibido_exp
+	set(v): grupo.lider().dano_recibido_exp = v
 var dano_infligido_exp: float:       # Cazador: el daño que HACES (acumula el daño; solo nivel 1)
-	get: return lider().dano_infligido_exp
-	set(v): lider().dano_infligido_exp = v
+	get: return grupo.lider().dano_infligido_exp
+	set(v): grupo.lider().dano_infligido_exp = v
 # AUTORREGENERACION: el daño que PARAS levantando la guardia. Antes iba por dano_recibido_exp, y eso
 # castigaba justo a quien la quiere: el tanque encaja poco PORQUE se defiende bien, asi que cuanto
 # mejor hacia su trabajo mas tardaba en ganarse el perk de su trabajo. Con el bloqueo se invierte el
 # signo. dano_recibido_exp se queda vivo porque sale en el informe, pero ya no gatea nada.
 var dano_bloqueado_exp: float:
-	get: return lider().dano_bloqueado_exp
-	set(v): lider().dano_bloqueado_exp = v
+	get: return grupo.lider().dano_bloqueado_exp
+	set(v): grupo.lider().dano_bloqueado_exp = v
 
 # --- LO QUE YA HAS VISTO (id -> true) ---
 # El menu del herrero listaba los tres metales desde el minuto uno. Eso es abrumador y ademas
@@ -2481,7 +1193,7 @@ func overload_speed_factor() -> float:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
-	if escribiendo():
+	if modales.escribiendo():
 		return
 	# En el MENU todavia no hay partida: aqui una T (sandbox) o una R (recargar) no llevan a
 	# ningun sitio bueno, porque no hay personaje que meter en el mundo.

@@ -290,7 +290,7 @@ func _correr() -> void:
 	# (build del Combatant): la de las armas que la traen.
 	if dual != "" and not combat._player.ability_hands.has(ab):
 		var idxs: Array = []
-		var pj: PersonajeData = Game.lider()
+		var pj: PersonajeData = Game.grupo.lider()
 		if Game.saber.habilidades_de_item(pj.equipped_main).has(ab):
 			idxs.append(0)
 		if pj.equipped_off is WeaponData and Game.saber.habilidades_de_item(pj.equipped_off).has(ab):

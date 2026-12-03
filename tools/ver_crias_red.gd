@@ -139,7 +139,7 @@ func _correr() -> void:
 	# UN ARMA CHETADA (lo propuso el, 13/10): una espada larga T3 pristina +15, para rematar rapido al brotado y a las
 	# crias (con el baston de la partida de referencia la pelea del brotado se iba a mas de un minuto).
 	Game.ficha.equipar_arma(load("res://resources/weapons/espada_larga.tres") as WeaponData)
-	Game.lider().equip_meta["main"] = {"tier": 3, "rareza": Upgrades.RAREZA_SLOTS.size() - 1,
+	Game.grupo.lider().equip_meta["main"] = {"tier": 3, "rareza": Upgrades.RAREZA_SLOTS.size() - 1,
 		"mejoras": {Upgrades.AGUDEZA: 15}, "durabilidad": 1.0, "banda": 0}
 	Game.dev.entrar_arena_de_pruebas()
 	var t := 0.0
@@ -148,7 +148,7 @@ func _correr() -> void:
 		t += 0.5
 	await _esperar(3.0)
 	Cargando.ocultar()
-	print("[ver] en la arena (dueño del piso: %s; 1 = la sala)" % dato_sala("dueno_piso_%d" % Game.PISO_ARENA))
+	print("[ver] en la arena (dueño del piso: %s; 1 = la sala)" % dato_sala("dueno_piso_%d" % Game.reloj_pisos.PISO_ARENA))
 	var que: String = OS.get_environment("VER_SOLO")
 	if que in ["", "brotado"]:
 		await _escena("SLIME BROTADO", "res://scenes/actors/enemy/slime.tres", {"mutacion": "brotado"}, true)

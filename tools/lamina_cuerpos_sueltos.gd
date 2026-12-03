@@ -89,7 +89,7 @@ func _hacer() -> void:
 		add_child(pj)
 		var m := MunecoJugador.new()
 		pj.add_child(m)
-		m.montar(Game.lider())
+		m.montar(Game.grupo.lider())
 		m.tenir(Game.player_color, Game.player_metalico)
 		m.poner_cara(Game.caras.textura_cuerpo())
 		m.animar(PoseJugador.animacion(Vector2.DOWN, 0, false))

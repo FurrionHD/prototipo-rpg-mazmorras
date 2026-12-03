@@ -12,7 +12,7 @@
 #  Va CON VENTANA (nada de --headless): un Control no se coloca ni se dibuja sin superficie de
 #  render, y en headless la captura sale en negro.
 #
-#  Y con process_mode = ALWAYS: el menu PAUSA el arbol al abrirse (Game.fijar_modal), asi que sin
+#  Y con process_mode = ALWAYS: el menu PAUSA el arbol al abrirse (Game.modales.fijar_modal), asi que sin
 #  esto el propio visor se congela en el primer await y no llega a capturar nada.
 #
 #  Doble clic en herramientas/ver_personaje.bat, o:

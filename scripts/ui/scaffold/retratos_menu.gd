@@ -101,9 +101,9 @@ static func _retrato(fila: HBoxContainer, pj: PersonajeData, i: int, elegido: bo
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(LADO_RETRATO, ALTO_RETRATO)
 	b.clip_contents = true
-	b.tooltip_text = "%s%s  ·  %s" % ["👑 " if pj == Game.lider() else "", pj.nombre,
+	b.tooltip_text = "%s%s  ·  %s" % ["👑 " if pj == Game.grupo.lider() else "", pj.nombre,
 		"en el equipo" if en_equipo else "en el hogar"]
-	if pj == Game.lider():
+	if pj == Game.grupo.lider():
 		b.tooltip_text += "\n★ Va en cabeza"
 	if marcado:
 		b.tooltip_text += "\n● " + (pista_marca if pista_marca != "" else "Tiene experiencia sin consolidar")
@@ -217,7 +217,7 @@ static func _retrato(fila: HBoxContainer, pj: PersonajeData, i: int, elegido: bo
 	# va en z absoluto (hasta 2048, ver capas-jugador-z-fijo) y el pelo llena las dos esquinas, asi que
 	# la corona no se habia visto nunca. OJO: no todo lo que se pone encima esconde la fila (el revelado
 	# del gacha no), por eso va en Z_SOBRE_MUNECO y no en 4096.
-	if pj != Game.lider() and not marcado and not fuera:
+	if pj != Game.grupo.lider() and not marcado and not fuera:
 		return
 	var marcas := Control.new()
 	marcas.custom_minimum_size = Vector2(LADO_RETRATO, LADO_RETRATO)
@@ -225,7 +225,7 @@ static func _retrato(fila: HBoxContainer, pj: PersonajeData, i: int, elegido: bo
 	marcas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	marcas.z_index = Z_SOBRE_MUNECO
 	b.add_child(marcas)
-	var es_lider: bool = pj == Game.lider()
+	var es_lider: bool = pj == Game.grupo.lider()
 	marcas.draw.connect(func() -> void:
 		var w: float = marcas.size.x
 		if fuera:

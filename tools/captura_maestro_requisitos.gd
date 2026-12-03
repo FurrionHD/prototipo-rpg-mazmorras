@@ -31,13 +31,13 @@ func _ready() -> void:
 		for i in mini(4, Game.plantilla.size()):
 			Game.party.append(Game.plantilla[i])
 		Game.lider_idx = 0
-	var pj: PersonajeData = Game.lider()
+	var pj: PersonajeData = Game.grupo.lider()
 	Game.money = 30000
 	var menu: Node = get_tree().get_first_node_in_group("maestro_menu")
 	for k in CASOS.size():
 		var c: Array = CASOS[k]
-		pj.equipped_main = Game.crear_item(load("res://resources/weapons/%s.tres" % c[0]), 1, 0, {})
-		pj.equipped_off = Game.crear_item(load(c[1]), 1, 0, {}) if c[1] != "" else null
+		pj.equipped_main = Game.objetos.crear_item(load("res://resources/weapons/%s.tres" % c[0]), 1, 0, {})
+		pj.equipped_off = Game.objetos.crear_item(load(c[1]), 1, 0, {}) if c[1] != "" else null
 		menu.abrir("maestro")
 		await _esperar()
 		menu._on_tab(menu.TAB_TECNICAS)

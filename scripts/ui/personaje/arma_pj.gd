@@ -69,7 +69,7 @@ func _sec_arma() -> void:
 
 	# El boton de cambiar. Con el arma principal a dos manos NO hay secundaria que cambiar: se dice y
 	# se apaga, en vez de dejar entrar a una rejilla donde nada se puede equipar.
-	var dos_manos: bool = Game.arma_main(pj).dos_manos and pj.equipped_main != null
+	var dos_manos: bool = Game.numeros_jugador.arma_main(pj).dos_manos and pj.equipped_main != null
 	var pueblo: bool = _menu.armadura_desarrollo._se_puede_tocar()
 	_menu._content.add_child(HSeparator.new())
 	if not es_main and dos_manos:
@@ -217,7 +217,7 @@ func _cambiar_arma() -> void:
 	# Con la principal a dos manos no cabe nada en la otra mano: la rejilla sale entera apagada (lo
 	# decide _secundaria_valida) y esto dice por que, en vez de dejar adivinarlo. Si solo se ha marcado
 	# otra celda, la nota ya esta puesta.
-	if not marcada and not es_armadura and _menu._sel == 1 and pj.equipped_main != null and Game.arma_main(pj).dos_manos:
+	if not marcada and not es_armadura and _menu._sel == 1 and pj.equipped_main != null and Game.numeros_jugador.arma_main(pj).dos_manos:
 		_menu.stats_pj._note_en(_menu._lista, "El arma principal es a dos manos: no admite secundaria.")
 
 	# La ficha del candidato. EMPIEZA A LA ALTURA DE LAS PESTAÑAS y no arriba del todo: sin la fila de

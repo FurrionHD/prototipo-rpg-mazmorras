@@ -11,7 +11,7 @@
 #
 #   var sala = preload("res://tools/prueba_sala_propia.gd").new()
 #   add_child(sala)
-#   if not await sala.arrancar("prueba_alcances", Game.PISO_ARENA): ...
+#   if not await sala.arrancar("prueba_alcances", Game.reloj_pisos.PISO_ARENA): ...
 #   sala.poner("res://scenes/actors/enemy/rata.tres", Vector2(200, -40))   # respecto al jugador
 #   var combat: Node = await sala.pelear()                                  # con todos los enemigos del piso
 extends Node
@@ -34,7 +34,7 @@ static func puerto_de(nombre: String) -> int:
 	return PUERTO_BASE + absi(hash(nombre)) % PUERTOS
 
 
-# Este proceso pasa a ser la sala, con el piso 'numero' montado (Game.PISO_ARENA = la arena) y el jugador dentro.
+# Este proceso pasa a ser la sala, con el piso 'numero' montado (Game.reloj_pisos.PISO_ARENA = la arena) y el jugador dentro.
 # 'cargar_ref' = false: la prueba ya ha cargado mundo_ref y le ha puesto lo suyo (equipo, bolsa...).
 func arrancar(nombre: String, numero: int, semilla: int = 424242, cargar_ref: bool = true) -> bool:
 	if cargar_ref:
@@ -76,8 +76,8 @@ func remontar(numero: int, semilla: int = -1) -> bool:
 
 
 func _montar_piso(numero: int) -> bool:
-	var juega: int = Game.arena_piso_juego if numero == Game.PISO_ARENA else numero
-	Game.fijar_piso(numero)
+	var juega: int = Game.reloj_pisos.arena_piso_juego if numero == Game.reloj_pisos.PISO_ARENA else numero
+	Game.reloj_pisos.fijar_piso(numero)
 	piso = Net.servidor.montar(numero, juega)
 	Net._dueno_piso[numero] = 1
 	# El jugador entra YA: el piso lo coloca en la entrada al construirse (dungeon_floor busca al 'player' de su piso).
@@ -96,7 +96,7 @@ func _montar_piso(numero: int) -> bool:
 	# del porton (dungeon_floor._construir_arena); en un piso, en el centro de su primera sala.
 	if jugador.global_position == Vector2.ZERO and not (suelo.gen.salas as Array).is_empty():
 		var sala: Rect2i = suelo.gen.salas[0]
-		var celda := Vector2i(sala.get_center().x, sala.end.y - 4) if numero == Game.PISO_ARENA else sala.get_center()
+		var celda := Vector2i(sala.get_center().x, sala.end.y - 4) if numero == Game.reloj_pisos.PISO_ARENA else sala.get_center()
 		jugador.recolocar(suelo.gen.centro_px(celda))
 	for i in 10:
 		await get_tree().physics_frame
@@ -132,7 +132,7 @@ func pelear(contra: Array = [], emboscada: bool = false) -> Node:
 	pe.name = "Pelea"
 	pe.humano = 0
 	piso.add_child(pe, true)
-	var pjs: Array = [Game.lider()] + Game.companeros()
+	var pjs: Array = [Game.grupo.lider()] + Game.grupo.companeros()
 	var p: Node = Net.peleas._pantalla_combate(pe) if Game.en_pelea._abrir_pelea(nodos, emboscada, pjs, pe) else null
 	if p == null or pe.id == 0:
 		push_error("[sala propia] no se ha podido abrir la pelea (%d enemigos)" % nodos.size())

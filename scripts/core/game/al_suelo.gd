@@ -77,7 +77,7 @@ func embolsar(item: Resource, n: int = 1) -> void:
 		# carbon se puede soltar para pasarselo a un compañero, recogerlo por aqui lo metia en la
 		# bolsa -donde pesa, se guarda en el almacen y el farolillo no lo encuentra-, o sea que darle
 		# carbon a alguien se lo convertia en otra cosa.
-		Game.guardar_material(m)
+		Game.bolsa_pesca.guardar_material(m)
 		Game.materiales_taller.descubrir(m.data)
 		print("Recoges: ", n, " x ", m.nombre(), " (", m.calidad_texto(), "). Total materiales: ",
 			Game.bolsa.total())

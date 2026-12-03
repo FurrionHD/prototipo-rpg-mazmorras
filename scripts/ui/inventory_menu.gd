@@ -12,7 +12,7 @@
 #    5) ARMAS       - armas/escudos/varitas de tu baul. Solo consulta (equipar: menu C).
 #    6) ARMADURAS   - piezas de armadura de tu baul. Solo consulta.
 #
-#  PAUSA el juego mientras esta abierto (Game.abrir_menu / cerrar_menu), como el menu de
+#  PAUSA el juego mientras esta abierto (Game.menus_juego.abrir_menu / cerrar_menu), como el menu de
 #  personaje: antes solo se congelaba al jugador y los bichos seguian a lo suyo, asi que abrir la
 #  bolsa era invitar a que te emboscaran. UI por codigo.
 # ============================================================
@@ -250,12 +250,12 @@ func _input(event: InputEvent) -> void:
 
 # La I va en _unhandled_key_input y NO en _input, por lo mismo que las teclas de dev (ver la cabecera
 # de Game._unhandled_key_input): un LineEdit con el foco CONSUME la tecla y aqui no llega, asi que
-# escribir ya no abre la bolsa por encima. Game.escribiendo() es el cinturon explicito encima de eso.
+# escribir ya no abre la bolsa por encima. Game.modales.escribiendo() es el cinturon explicito encima de eso.
 # No lo devuelvas a _input.
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
-	if Game.escribiendo():
+	if Game.modales.escribiendo():
 		return   # con el foco en un campo de texto, una tecla es una LETRA y no un atajo
 	if event.is_action_pressed(&"inventario"):
 		_toggle()
@@ -268,7 +268,7 @@ func _toggle() -> void:
 		# otro menu antes lo tapaba la pausa del arbol ("con el menu de personaje abierto esto ni
 		# corre"), pero en MULTI nada pausa: la bolsa se abria encima de la tienda. hay_modal() cubre
 		# la pila entera.
-		if Game._active_layer != null or Game.partidas.debug_panel_open or Game.hay_modal():
+		if Game._active_layer != null or Game.partidas.debug_panel_open or Game.modales.hay_modal():
 			return
 		_set_open(true)
 	else:
@@ -283,9 +283,9 @@ func _set_open(open: bool) -> void:
 	_construir()
 	_root.visible = open
 	if open:
-		Game.abrir_menu(self)    # para el mundo entero: nada de que te embosquen con la bolsa abierta
+		Game.menus_juego.abrir_menu(self)    # para el mundo entero: nada de que te embosquen con la bolsa abierta
 	else:
-		Game.cerrar_menu(self)
+		Game.menus_juego.cerrar_menu(self)
 	if not open:
 		armas_inv._cerrar_modal()
 		filtros_inv._cerrar_modal_barra()

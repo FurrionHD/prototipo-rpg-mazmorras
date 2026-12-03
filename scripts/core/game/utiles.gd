@@ -202,7 +202,7 @@ func radio_lampara(piso: int = -1) -> float:
 	# (20/11) LA LUNA DEL CIELO del Cazador lunar: los farolillos se apagan y alumbra ella (LunaCielo, Niebla._focos).
 	if piso < 0 and LunaCielo.hay(get_tree()):
 		return Vision.RADIO_MINIMO
-	var m: Dictionary = Game.item_meta.get(Game.equipped_lampara, {})
+	var m: Dictionary = Game.objetos.item_meta.get(Game.equipped_lampara, {})
 	var mejoras: int = int((m.get("mejoras", {}) as Dictionary).get(Upgrades.LUMINOSIDAD, 0))
 	var pot: float = Lampara.potencia(int(m.get("tier", 1)),
 		int(m.get("rareza", Upgrades.Rareza.COMUN)), int(m.get("banda", 0)), mejoras)

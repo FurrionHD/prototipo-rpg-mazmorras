@@ -19,7 +19,7 @@ func olvidar_mazmorra() -> void:
 	# EPOCA NUEVA: la mazmorra vuelve a nacer, asi que se rebaraja QUE hay en ella (tiers de los
 	# materiales, especies del charco). Las UBICACIONES no se mueven: eso lo decide la semilla, que
 	# no se toca. Ver epoca_mazmorra.
-	Game.renovar_epoca()
+	Game.reloj_pisos.renovar_epoca()
 	# Y los nonces de los sitios de recoleccion, que son de la expedicion que se cierra: con la
 	# epoca nueva ya no significan nada, y dejarlos ahi congelaria el sub-tier de las celdas que se
 	# picaron en la bajada anterior.

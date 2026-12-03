@@ -521,9 +521,9 @@ func _mas_rapido() -> Combatant:
 func _accion_huir() -> void:
 	# EL QUE HUYE PASA A IR EN CABEZA DE SU GRUPO (12/10, lo pidio el jefe: "que se quede en la posicion desde la que
 	# sales"). Se apunta aqui y lo aplica Game al cerrar la pantalla, en la maquina de ese jugador y solo con SU grupo.
-	var pj_huye: PersonajeData = Game.pj_mio_de(_pantalla._player)
+	var pj_huye: PersonajeData = Game.grupo.pj_mio_de(_pantalla._player)
 	if _pantalla.espejo.volcado_red._enviar_si_espejo("huir"):
-		Game.apuntar_huida(pj_huye, true)   # en un espejo: solo cuenta si de verdad me voy (ver Game)
+		Game.grupo.apuntar_huida(pj_huye, true)   # en un espejo: solo cuenta si de verdad me voy (ver Game)
 		return
 	var perseguidor: Combatant = _mas_rapido()
 	var chance := StatsMath.flee_chance(
@@ -557,7 +557,7 @@ func _accion_huir() -> void:
 				Game.recolectar.RETO_MAX_FISICO, pj)
 	if ok:
 		if dueno == 0:
-			Game.apuntar_huida(pj_huye, false)
+			Game.grupo.apuntar_huida(pj_huye, false)
 		# HUIR ES INDIVIDUAL (regla del usuario): si el que escapa es el personaje de OTRO humano,
 		# se va EL con los suyos y la pelea sigue para los que quedan. Solo se acaba para todos si
 		# con eso no queda nadie en pie.

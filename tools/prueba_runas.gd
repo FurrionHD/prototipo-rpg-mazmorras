@@ -34,7 +34,7 @@ func _ready() -> void:
 
 
 func _w(ruta: String) -> Resource:
-	return Game.crear_item(load(ruta), 1, 0, {}, false)
+	return Game.objetos.crear_item(load(ruta), 1, 0, {}, false)
 
 
 func _catalogo() -> void:
@@ -135,7 +135,7 @@ func _red() -> void:
 
 func _combate() -> void:
 	print("=== EN EL COMBATE ===")
-	var pj: PersonajeData = Game.lider()
+	var pj: PersonajeData = Game.grupo.lider()
 	var guardado: Array = [pj.equipped_main, pj.equipped_off, pj.equipped_pecho, pj.equipped_casco]
 	var espada: Resource = _w("res://resources/weapons/espada_corta.tres")
 	pj.equipped_main = espada

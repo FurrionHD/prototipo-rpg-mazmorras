@@ -113,7 +113,7 @@ func _correr() -> void:
 	print("3) LA PELEA")
 	sala = preload("res://tools/prueba_sala_propia.gd").new()
 	add_child(sala)
-	if not await sala.arrancar("prueba_reacciones", Game.PISO_ARENA):
+	if not await sala.arrancar("prueba_reacciones", Game.reloj_pisos.PISO_ARENA):
 		print("MAL: no arranca la sala")
 		get_tree().quit(1)
 		return

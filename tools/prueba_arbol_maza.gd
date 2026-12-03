@@ -100,11 +100,11 @@ func _lanzar(ab: AbilityData, punto: Vector2) -> void:
 func _correr() -> void:
 	sala = preload("res://tools/prueba_sala_propia.gd").new()
 	add_child(sala)
-	if not await sala.arrancar("prueba_arbol_maza", Game.PISO_ARENA):
+	if not await sala.arrancar("prueba_arbol_maza", Game.reloj_pisos.PISO_ARENA):
 		print("MAL: no arranca la sala")
 		get_tree().quit(1)
 		return
-	for pj in [Game.lider()] + Game.companeros():
+	for pj in [Game.grupo.lider()] + Game.grupo.companeros():
 		pj.equipped_main = load("res://resources/weapons/maza_peq.tres")
 		pj.equipped_off = load("res://resources/shields/escudo_grande.tres")
 	for i in 3:

@@ -114,12 +114,12 @@ func _correr() -> void:
 	sala = preload("res://tools/prueba_sala_propia.gd").new()
 	add_child(sala)
 	if not await sala.arrancar(OS.get_environment("VER_SALA") if OS.get_environment("VER_SALA") != "" else "ver_ataques_jugador",
-			Game.PISO_ARENA):
+			Game.reloj_pisos.PISO_ARENA):
 		print("MAL: no arranca la sala")
 		get_tree().quit(1)
 		return
 	# (26/11, el jefe) UN SOLO PERSONAJE contra UN SLIME con mucha vida: el grupo se queda en el lider.
-	var lider: PersonajeData = Game.lider()
+	var lider: PersonajeData = Game.grupo.lider()
 	var solo_uno: Array[PersonajeData] = [lider]
 	Game.party = solo_uno
 	Game.lider_idx = 0
@@ -213,7 +213,7 @@ func _correr() -> void:
 	_rotulo.position = Vector2(24, 18)
 	capa.add_child(_rotulo)
 	# la lista: el basico y lo que da el equipo
-	var pool: Array = Game.saber.pool_habilidades(Game.lider())
+	var pool: Array = Game.saber.pool_habilidades(Game.grupo.lider())
 	var solo: String = OS.get_environment("VER_SOLO")
 	var lista: Array = [] if solo != "" else [null]
 	for ab in pool:

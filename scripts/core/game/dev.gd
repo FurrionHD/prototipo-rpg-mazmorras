@@ -49,7 +49,7 @@ var _dev_off_idx: int = 0
 # recoleccion y el reto.
 # 'v' (Voluntad) es opcional y va al final: -1 = no la toques (los botones viejos pasan cinco).
 func debug_set_abilities(f: int, r: int, d: int, a: int, m: int, v: int = -1) -> void:
-	Game.lider().asegurar_stats()
+	Game.grupo.lider().asegurar_stats()
 	if v >= 0:
 		_debug_set_visible("voluntad", v)
 	_debug_set_visible("fuerza", f)
@@ -100,11 +100,11 @@ func entrar_arena_de_pruebas() -> void:
 		print("[dev] Arena de pruebas: no en mitad de una pelea")
 		return
 	print("[dev] Arena de pruebas: una sala grande + spawner")
-	Game.limpiar_modales()
+	Game.modales.limpiar_modales()
 	if Net.pisos.mi_piso() > 0:
-		Net.pisos.solicitar_piso(Game.PISO_ARENA, false)
+		Net.pisos.solicitar_piso(Game.reloj_pisos.PISO_ARENA, false)
 	else:
-		Net.pisos.solicitar_entrar(Game.PISO_ARENA)
+		Net.pisos.solicitar_entrar(Game.reloj_pisos.PISO_ARENA)
 var _foto_arena: Dictionary = {}
 var _sin_arena_en_curso := false
 var vuelta_de_arena := false   # recado para el pueblo (town._colocar_jugador): se consume al llegar
@@ -118,15 +118,15 @@ func entrar_en_arena() -> void:
 
 # Al salir (por la puerta o al caer): todo como estaba al entrar.
 func salir_de_arena() -> void:
-	if Game.arena_activa:
+	if Game.reloj_pisos.arena_activa:
 		vuelta_de_arena = true   # el pueblo te pone en el porton, no en la plaza
 	if _foto_arena.is_empty():
-		Game.arena_activa = false
+		Game.reloj_pisos.arena_activa = false
 		return
 	_ArenaFoto.aplicar(Game, _foto_arena)
 	_foto_arena = {}
-	Game.arena_activa = false
-	Game.limpiar_curas_pendientes()
+	Game.reloj_pisos.arena_activa = false
+	Game.bolsa_pesca.limpiar_curas_pendientes()
 	print("[arena] fuera de la arena: todo como al entrar")
 
 
@@ -143,9 +143,9 @@ func _sin_arena(f: Callable):
 	_sin_arena_en_curso = true
 	var dentro: Dictionary = _ArenaFoto.sacar(Game)
 	_ArenaFoto.aplicar(Game, _foto_arena)
-	Game.arena_activa = false
+	Game.reloj_pisos.arena_activa = false
 	var r = f.call()
-	Game.arena_activa = true
+	Game.reloj_pisos.arena_activa = true
 	_ArenaFoto.aplicar(Game, dentro)
 	_sin_arena_en_curso = false
 	return r
@@ -154,7 +154,7 @@ func _sin_arena(f: Callable):
 # Caer en la arena no cuesta nada: fuera, al pueblo, con todo como al entrar.
 func _caer_en_arena() -> void:
 	salir_de_arena()
-	Game.mensaje_muerte = "Has caído en la arena de pruebas. Aquí no se pierde nada."
+	Game.muerte.mensaje_muerte = "Has caído en la arena de pruebas. Aquí no se pierde nada."
 	Net.pisos.viajar_al_pueblo()
 
 # N: salta el reloj 10 min de juego, para probar el respawn de recursos sin esperar.
@@ -174,7 +174,7 @@ func dev_saltar_reloj() -> void:
 #     plantado sin ningun menu a la vista que cerrar.
 # Es exactamente el mismo saneamiento que ya se hacia al salir al menu principal.
 func _dev_cambiar_escena(ruta: String) -> void:
-	Game.limpiar_modales()
+	Game.modales.limpiar_modales()
 	if ruta.is_empty():
 		get_tree().reload_current_scene()
 		return
@@ -247,14 +247,14 @@ func _dev_cycle_weapon() -> void:
 		Game.ficha.equipar_arma(null)
 	else:
 		var w: WeaponData = load(_dev_weapons[_dev_main_idx])
-		Game.add_owned_weapon(w)   # que aparezca tambien en el baul / menu de personaje
+		Game.objetos.add_owned_weapon(w)   # que aparezca tambien en el baul / menu de personaje
 		Game.ficha.equipar_arma(w)
 	if Game.equipped_off == null:   # la nueva principal pudo invalidar la secundaria
 		_dev_off_idx = 0
 	_dev_print_loadout()
 
 func _dev_cycle_off() -> void:
-	if Game.arma_main().dos_manos and Game.equipped_main != null:
+	if Game.numeros_jugador.arma_main().dos_manos and Game.equipped_main != null:
 		print("[dev] ", Game.equipped_main.nombre, " es a dos manos: sin mano secundaria")
 		return
 	# Busca la SIGUIENTE secundaria valida para la principal actual (salta las que
@@ -264,7 +264,7 @@ func _dev_cycle_off() -> void:
 		var p: Variant = _dev_offs[_dev_off_idx]
 		var item: Resource = null if p == null else load(p)
 		if Game.ficha.equipar_secundaria(item):
-			Game.add_owned_weapon(item)   # que aparezca tambien en el baul
+			Game.objetos.add_owned_weapon(item)   # que aparezca tambien en el baul
 			_dev_print_loadout()
 			return
 

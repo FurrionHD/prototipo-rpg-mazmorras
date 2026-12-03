@@ -318,14 +318,14 @@ func esperar_corro(n: int, radio: float = 140.0, tope: float = 20.0) -> Node2D:
 
 func agilidad_grupo() -> float:
 	var s := 0.0
-	for pj in [Game.lider()] + Game.companeros():
+	for pj in [Game.grupo.lider()] + Game.grupo.companeros():
 		s += float((pj.ability_internal as Dictionary).get("agilidad", 0.0))
 	return s
 
 
 func excelia_grupo() -> float:
 	var s := 0.0
-	for pj in [Game.lider()] + Game.companeros():
+	for pj in [Game.grupo.lider()] + Game.grupo.companeros():
 		for k in (pj.ability_internal as Dictionary):
 			s += float(pj.ability_internal[k])
 	return s

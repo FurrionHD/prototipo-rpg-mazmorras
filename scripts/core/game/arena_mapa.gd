@@ -11,7 +11,7 @@ var _combat_script: GDScript = preload("res://scripts/ui/combat.gd")
 var _combat_montaje_script: GDScript = preload("res://scripts/ui/combat_montaje.gd")
 
 func es_arena() -> bool:
-	return Game.arena_activa
+	return Game.reloj_pisos.arena_activa
 
 
 # ============================================================
@@ -324,7 +324,7 @@ func _huyo_en_pantalla(pj: PersonajeData) -> bool:
 	if not huidos is Dictionary:
 		return false
 	for c in huidos:
-		if Game.pj_mio_de(c) == pj:
+		if Game.grupo.pj_mio_de(c) == pj:
 			return true
 	return false
 
@@ -414,7 +414,7 @@ func hay_zona_ajena(anfitrion: int) -> bool:
 
 
 func _preguntar_entrar(_cuerpo: Node2D, anfitrion: int) -> void:
-	if (_pregunta_pelea != null and is_instance_valid(_pregunta_pelea)) or Game._active_layer != null or Game.hay_modal():
+	if (_pregunta_pelea != null and is_instance_valid(_pregunta_pelea)) or Game._active_layer != null or Game.modales.hay_modal():
 		return
 	var quien: String = "un compañero"
 	for e in (_zonas_ajenas.get(anfitrion, {}).get("de", {}) as Dictionary):
@@ -463,9 +463,9 @@ func reanunciar_mi_zona(pe: PeleaViva = null) -> void:
 func indice_de_cuerpo(pj: PersonajeData) -> int:
 	if pj == null:
 		return -1
-	if pj == Game.lider():
+	if pj == Game.grupo.lider():
 		return 0
-	var i: int = Game.companeros().find(pj)
+	var i: int = Game.grupo.companeros().find(pj)
 	return i + 1 if i >= 0 else -1
 
 
@@ -480,7 +480,7 @@ func cuerpo_de_red(peer: int, k: int) -> Node2D:
 	if peer == 0 or peer == yo_id:
 		if k == 0:
 			return get_tree().get_first_node_in_group("player") as Node2D
-		var comps: Array[PersonajeData] = Game.companeros()
+		var comps: Array[PersonajeData] = Game.grupo.companeros()
 		return Game.estados_mapa.cuerpo_de(comps[k - 1]) if k - 1 < comps.size() else null
 	var n = Net._avatares.get(peer) if k == 0 else null   # SIN tipar: puede estar liberado
 	if k > 0:

@@ -68,11 +68,11 @@ func _soltar_municion_que_no_encaja(p: PersonajeData) -> void:
 	p.municion_cargada = {}
 
 func lleva_arma_distancia(pj: PersonajeData = null) -> bool:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	return p != null and Forge.es_de_distancia(p.equipped_main)
 
 func lleva_arma_magica(pj: PersonajeData = null) -> bool:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	return Game.forja._es_arma_magica(p.equipped_main) or Game.forja._es_arma_magica(p.equipped_off)
 
 # --- OBJETOS / pociones ---
@@ -267,7 +267,7 @@ func usar_consumible(c: ConsumableData, pj: PersonajeData = null) -> bool:
 func comer_plato(c: ConsumableData, pj: PersonajeData = null) -> bool:
 	if c == null or not (c.es_plato() or c.es_brebaje_de_estado()):
 		return false
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	if p == null:
 		return false
 	if not gastar_consumible(c):
@@ -335,7 +335,7 @@ func volver_al_pueblo_con_objeto(c: ConsumableData) -> bool:
 	if not gastar_consumible(c):
 		return false
 	var desde: int = Game.current_floor
-	Game.cerrar_menu()   # lo usas DESDE el inventario: sin esto llegas al pueblo congelado y en pausa
+	Game.menus_juego.cerrar_menu()   # lo usas DESDE el inventario: sin esto llegas al pueblo congelado y en pausa
 	print("[retorno] Usas %s y vuelves al pueblo desde el piso %d." % [c.nombre, desde])
 	# MULTIJUGADOR: la piedra tiene que salir POR DONDE SALEN LAS DEMAS. Esta funcion cambiaba de
 	# escena por su cuenta sin avisar a Net, y en sesion eso te dejaba fichado como DENTRO: seguias
@@ -408,7 +408,7 @@ func aceptar_oferta_retorno() -> bool:
 func aprender_de_grimorio(c: ConsumableData, pj: PersonajeData = null) -> bool:
 	if c == null or not c.es_grimorio():
 		return false
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	if Game.saber.hechizos_sabidos(p).has(c.spell):
 		print("[grimorio] %s ya se sabe %s: no abre el libro." % [p.nombre, c.spell.nombre])
 		return false
@@ -451,7 +451,7 @@ func aprender_de_grimorio(c: ConsumableData, pj: PersonajeData = null) -> bool:
 func leer_tocho(c: ConsumableData, pj: PersonajeData = null) -> bool:
 	if c == null or not c.es_tocho():
 		return false
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	if p == null:
 		return false
 	# El repetido de relleno se para ANTES de gastar_consumible: el orden importa, porque al reves
@@ -483,9 +483,9 @@ func leer_tocho(c: ConsumableData, pj: PersonajeData = null) -> bool:
 func beber_pocion_fuera(c: ConsumableData, pj: PersonajeData = null) -> bool:
 	if c == null:
 		return false
-	var p: PersonajeData = pj if pj != null else Game.lider()
-	var maxhp: float = Game.player_max_hp(p)
-	var maxmp: float = Game.player_max_mp(p)
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
+	var maxhp: float = Game.numeros_jugador.player_max_hp(p)
+	var maxmp: float = Game.numeros_jugador.player_max_mp(p)
 	if p.current_hp < 0.0:
 		p.current_hp = maxhp   # concreta la vida "llena"
 	if p.current_mp < 0.0:
@@ -549,7 +549,7 @@ func beber_optima() -> bool:
 # (menos desperdicio); null si no tienes de ese tipo. El efecto se mide contra los maximos de
 # 'pj' (null = el lider): la misma poción desperdicia distinto segun a quien se la des.
 func _pocion_menor_util(es_vida: bool, pj: PersonajeData = null) -> ConsumableData:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	var mejor: ConsumableData = null
 	var mejor_val: float = INF
 	for c in Game.consumables.keys():
@@ -559,7 +559,7 @@ func _pocion_menor_util(es_vida: bool, pj: PersonajeData = null) -> ConsumableDa
 			continue
 		if not es_vida and not c.da_mana():
 			continue
-		var val: float = c.cura_efectiva(Game.player_max_hp(p)) if es_vida else c.mana_efectivo(Game.player_max_mp(p))
+		var val: float = c.cura_efectiva(Game.numeros_jugador.player_max_hp(p)) if es_vida else c.mana_efectivo(Game.numeros_jugador.player_max_mp(p))
 		if val < mejor_val:
 			mejor_val = val
 			mejor = c
@@ -592,7 +592,7 @@ func _turnos_de_cola(turnos_pendientes: float) -> int:
 func arrastrar_regen(total: float, pj: PersonajeData = null, turnos: int = 0) -> void:
 	if total <= 0.0:
 		return
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	p.heal_left += total
 	p.heal_rate = maxf(p.heal_rate, CARRY_HEAL_RATE)
 	p.heal_turnos += float(turnos if turnos > 0 else POCION_ARRASTRE_TURNOS)
@@ -603,7 +603,7 @@ func arrastrar_regen(total: float, pj: PersonajeData = null, turnos: int = 0) ->
 func arrastrar_regen_mana(total: float, pj: PersonajeData = null, turnos: int = 0) -> void:
 	if total <= 0.0:
 		return
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	p.mana_heal_left += total
 	p.mana_heal_rate = maxf(p.mana_heal_rate, CARRY_HEAL_RATE)
 	p.mana_heal_turnos += float(turnos if turnos > 0 else POCION_ARRASTRE_TURNOS)

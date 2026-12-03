@@ -906,7 +906,7 @@ func estrenar(clave: String) -> bool:
 	_acum = 0.0
 	# A partir de aqui esta partida es un MUNDO: al guardar, mis personajes y lo mio se empaquetan a
 	# nombre de mi identidad, para que el dia que entre otro tenga su propio hueco al lado del mio.
-	Game.mundo_compartido = true
+	Game.grupo.mundo_compartido = true
 	if not guardar_actual():
 		abierto = ""
 		return false
@@ -954,13 +954,13 @@ func guardar_actual() -> bool:
 	if abierto == "":
 		push_warning("[mundos] no hay mundo abierto: no se guarda")
 		return false
-	# ANTES de exportar, no despues: es `Game.mundo_compartido` lo que hace que exportar_partida
+	# ANTES de exportar, no despues: es `Game.grupo.mundo_compartido` lo que hace que exportar_partida
 	# empaquete a los jugadores dentro. Si se pusiera solo en el SaveData de abajo, un mundo que se
 	# hubiera cargado de un fichero SIN la marca (una partida de un jugador ascendida a mundo, o de un
 	# build anterior a esto) se guardaria marcado como mundo pero con `jugadores` VACIO: seguiria
 	# jugandose bien, pero el mundo habria dejado de recordar de quien es cada personaje EN SILENCIO,
 	# que es justo lo unico que tiene que hacer.
-	Game.mundo_compartido = true
+	Game.grupo.mundo_compartido = true
 	var datos: SaveData = Game.partidas.exportar_partida()
 	# Y el mundo va SIEMPRE marcado como tal, con su version de esquema: es lo que permite que un
 	# build viejo se niegue a abrirlo en vez de comerse los jugadores de dentro.
@@ -1124,7 +1124,7 @@ func abandonar() -> String:
 	uniendome = ""
 	quitar_temporales()
 	if abierto == "":
-		Game.mundo_compartido = false
+		Game.grupo.mundo_compartido = false
 		return ""
 	var clave := abierto
 	push_warning("[mundos] se abandona %s sin cerrar: el cerrojo caducara solo" % clave)
@@ -1141,8 +1141,8 @@ func abandonar() -> String:
 	_cab_en_mano = null
 	_contrasena = ""
 	_acum = 0.0
-	Game.mundo_compartido = false
-	Game.jugadores_mundo.clear()
+	Game.grupo.mundo_compartido = false
+	Game.grupo.jugadores_mundo.clear()
 	return clave
 
 

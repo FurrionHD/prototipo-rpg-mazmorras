@@ -34,12 +34,12 @@ func _sitio(estado: int) -> Node:
 func _ready() -> void:
 	for est in [4, 5]:   # PICANDO, TIRON
 		var f = _sitio(est)
-		f._soltar_el_pez()
-		_ok(f._escapados.size() == 1 and int(f._escapados[0]["nonce"]) == 7, "estado %d: y vuelve a la cola (escapado)" % est)
+		f.lucha._soltar_el_pez()
+		_ok(f.lucha._escapados.size() == 1 and int(f.lucha._escapados[0]["nonce"]) == 7, "estado %d: y vuelve a la cola (escapado)" % est)
 		_ok(f._pez.is_empty(), "estado %d: ya no hay pez enganchado" % est)
 	var f2 = _sitio(3)   # ESPERA: nadie picaba
-	f2._soltar_el_pez()
-	_ok(f2._peces.size() == 1 and f2._escapados.is_empty(), "esperando: los peces siguen en el agua")
+	f2.lucha._soltar_el_pez()
+	_ok(f2._peces.size() == 1 and f2.lucha._escapados.is_empty(), "esperando: los peces siguen en el agua")
 	print("")
 	print("FIN: TODO BIEN" if _mal == 0 else "FIN: %d MAL" % _mal)
 	get_tree().quit(1 if _mal > 0 else 0)

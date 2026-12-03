@@ -27,7 +27,7 @@ func _ready() -> void:
 	add_child(cam)
 	cam.make_current()
 
-	var pj: PersonajeData = Game.lider()
+	var pj: PersonajeData = Game.grupo.lider()
 	# Las 8 direcciones: 0=S 1=SE 2=E 3=NE 4=N 5=NO 6=O 7=SO. Cada uno de pie en su cuadro de hierba,
 	# con el corcho a 60 px hacia donde mira.
 	for d in 8:

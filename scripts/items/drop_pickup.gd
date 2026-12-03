@@ -56,7 +56,7 @@ func _process(delta: float) -> void:
 func _mirar_arquero() -> void:
 	if not _es_municion():
 		return
-	var ve: bool = Game.consumo.lleva_arma_distancia(Game.lider())
+	var ve: bool = Game.consumo.lleva_arma_distancia(Game.grupo.lider())
 	visible = ve
 	if ve and not is_in_group("pickup"):
 		add_to_group("pickup")

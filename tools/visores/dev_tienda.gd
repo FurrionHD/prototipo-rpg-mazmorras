@@ -260,7 +260,7 @@ func _ready() -> void:
 	print("\n=== AL CERRAR ===")
 	var copias: Array = men._vitrina.values()
 	men._cerrar()
-	_ok("las copias del escaparate no dejan metas colgando", not copias.any(func(c): return Game.item_meta.has(c)))
+	_ok("las copias del escaparate no dejan metas colgando", not copias.any(func(c): return Game.objetos.item_meta.has(c)))
 
 	if _fallos == 0:
 		print("\nOK: las %d comprobaciones pasan." % _hechas)
@@ -295,12 +295,12 @@ func _llenar_tienda() -> Dictionary:
 	for i in 3:
 		Game.carbonera.anadir(MaterialItem.crear(out["carbon"]))
 	# Una herramienta FORJADA, sin equipar, y un farolillo: las dos mitades de Equipo.
-	out["herramienta"] = Game.crear_item(load("res://resources/tools/pico_basico.tres"), 1, Upgrades.Rareza.RARO, {})
-	Game.crear_item(load("res://resources/tools/farolillo_basico.tres"), 1, Upgrades.Rareza.COMUN, {})
+	out["herramienta"] = Game.objetos.crear_item(load("res://resources/tools/pico_basico.tres"), 1, Upgrades.Rareza.RARO, {})
+	Game.objetos.crear_item(load("res://resources/tools/farolillo_basico.tres"), 1, Upgrades.Rareza.COMUN, {})
 	# Una espada corta y un casco SUELTOS en el baúl, para las secciones Armas y Armaduras: la partida
 	# de prueba no garantiza que quede nada sin equipar, y una sección vacía no comprueba nada.
-	Game.crear_item(load("res://resources/weapons/espada_corta.tres"), 1, Upgrades.Rareza.COMUN, {})
-	Game.crear_item(load("res://resources/armor/cuero_casco.tres"), 1, Upgrades.Rareza.COMUN, {})
+	Game.objetos.crear_item(load("res://resources/weapons/espada_corta.tres"), 1, Upgrades.Rareza.COMUN, {})
+	Game.objetos.crear_item(load("res://resources/armor/cuero_casco.tres"), 1, Upgrades.Rareza.COMUN, {})
 	# Grimorios en la bolsa (se venden aunque el tendero no los venda).
 	var d := DirAccess.open("res://resources/consumables/")
 	if d != null:
@@ -313,7 +313,7 @@ func _llenar_tienda() -> Dictionary:
 	Game.baul.vaciar()
 	for i in 4:
 		Game.baul.anadir(MaterialItem.crear(load("res://resources/materials/tomate.tres")))
-	var espada: Resource = Game.crear_item(load("res://resources/weapons/daga.tres"), 2, Upgrades.Rareza.EPICO, {}, false)
+	var espada: Resource = Game.objetos.crear_item(load("res://resources/weapons/daga.tres"), 2, Upgrades.Rareza.EPICO, {}, false)
 	var d_esp: Dictionary = Game.escaparate.serializar_equipo(espada)
 	Game.cofre_equipo.clear()
 	Game.cofre_equipo.append({"id": 901, "dict": d_esp, "clase": str(d_esp.get("clase", "arma")), "desc": "?", "encargo": 0})

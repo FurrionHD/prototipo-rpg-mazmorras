@@ -160,7 +160,7 @@ func _crear_pildora() -> void:
 # todo lo que puede tener ocupado al jugador -- combate, extraccion, mineria, tala, cualquier menu
 # -- en vez de tener que acordarse de llamar a algo desde cinco sitios distintos.
 #
-# Y ademas esquiva una trampa: Game.cerrar_menus_abiertos() cierra a la fuerza los menus abiertos
+# Y ademas esquiva una trampa: Game.menus_juego.cerrar_menus_abiertos() cierra a la fuerza los menus abiertos
 # justo antes de montar un combate, asi que si te embisten con esto delante se cerrara solo. Como
 # cerrar aqui significa MINIMIZAR (nunca descartar), la oferta sobrevive y vuelve a salir sola en
 # cuanto acaba la pelea.
@@ -197,14 +197,14 @@ func _process(delta: float) -> void:
 # ¿Puede el jugador atender a esto AHORA? Sin pantalla de combate/minijuego delante y sin ningun
 # menu abierto. Manda las dos cosas: cuando se enseña la oferta y cuando corre su cuenta atras.
 func _jugador_libre() -> bool:
-	return Game._active_layer == null and not Game.hay_modal() and not Game.partidas.debug_panel_open
+	return Game._active_layer == null and not Game.modales.hay_modal() and not Game.partidas.debug_panel_open
 
 
 func _abrir() -> void:
 	_minimizado = false
 	_pildora.visible = false
 	_root.visible = true
-	Game.abrir_menu(self)
+	Game.menus_juego.abrir_menu(self)
 	_rebuild()
 
 
@@ -220,7 +220,7 @@ func _abrir_desde_pildora() -> void:
 func _minimizar() -> void:
 	if _root.visible:
 		_root.visible = false
-		Game.cerrar_menu(self)
+		Game.menus_juego.cerrar_menu(self)
 	_minimizado = true
 	_pildora.visible = Game.consumo.hay_oferta_retorno()
 	_pildora_lbl.text = "  ↑ Volver al pueblo   ·   %d s" % ceili(_restante)
@@ -243,7 +243,7 @@ func _expirar() -> void:
 func _ocultar_todo() -> void:
 	if _root.visible:
 		_root.visible = false
-		Game.cerrar_menu(self)
+		Game.menus_juego.cerrar_menu(self)
 	_pildora.visible = false
 	_minimizado = false
 	_restante = SEGUNDOS
@@ -254,7 +254,7 @@ func _aceptar() -> void:
 	# de esa piedra desde que llego la oferta).
 	if _root.visible:
 		_root.visible = false
-		Game.cerrar_menu(self)
+		Game.menus_juego.cerrar_menu(self)
 	_pildora.visible = false
 	_minimizado = false
 	if not Game.consumo.aceptar_oferta_retorno():

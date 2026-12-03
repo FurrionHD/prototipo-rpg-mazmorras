@@ -346,7 +346,7 @@ func anunciar_grupo() -> void:
 
 func _datos_grupo() -> Array:
 	var datos: Array = []
-	for pj in Game.companeros():
+	for pj in Game.grupo.companeros():
 		# "piezas" = su pelo y su ropa (ver PersonajeData.aspecto_completo). La clave que no metas
 		# aqui es la que hace que el compañero se vea distinto en la pantalla del otro, y solo ahi.
 		# De la foto, su HUELLA (Net.fotos): el grupo se re-anuncia con cada cambio de equipo.
@@ -431,8 +431,8 @@ func _mis_imbues() -> PackedInt32Array:
 	# El CODIGO de ImbueVisual, no solo el elemento: dice tambien si es Filo o Manto y lleva el Filo
 	# emponzoñado, que no tiene elemento. Sus bits bajos siguen siendo el elemento (ver ImbueVisual).
 	var out := PackedInt32Array()
-	out.append(ImbueVisual.de_ficha(Game.lider()))
-	for pj in Game.companeros():
+	out.append(ImbueVisual.de_ficha(Game.grupo.lider()))
+	for pj in Game.grupo.companeros():
 		out.append(ImbueVisual.de_ficha(pj))
 	return out
 
@@ -474,8 +474,8 @@ func _imbue_en(elems: PackedInt32Array, i: int) -> int:
 func apoyo_a_otro(spell: SpellData, peer: int, idx: int, nombre: String, grupo: bool, entre: int = 1) -> void:
 	if not Net.activo or spell == null or peer == 0:
 		return
-	var lanzador: String = Game.lider().nombre
-	var cura: float = Game.estados_mapa.cura_magica_de(spell, Game.lider())
+	var lanzador: String = Game.grupo.lider().nombre
+	var cura: float = Game.estados_mapa.cura_magica_de(spell, Game.grupo.lider())
 	if Net.es_host:
 		_apoyarte.rpc_id(peer, IdsRed.de(spell), idx, nombre, lanzador, cura, grupo, entre)
 	else:
@@ -506,8 +506,8 @@ func _apoyarte(hechizo: int, idx: int, nombre: String, lanzador: String, cura: f
 	if Game.en_pelea.hay_pelea_en_pantalla():
 		Net._toast("✨ %s ha intentado lanzarte %s, pero estabas en una pelea." % [lanzador, sp.nombre])
 		return
-	var mios: Array = [Game.lider()]
-	mios.append_array(Game.companeros())
+	var mios: Array = [Game.grupo.lider()]
+	mios.append_array(Game.grupo.companeros())
 	var destinos: Array = []
 	if grupo:
 		destinos = mios
@@ -522,7 +522,7 @@ func _apoyarte(hechizo: int, idx: int, nombre: String, lanzador: String, cura: f
 	for pj in destinos:
 		var hecho: String = Game.estados_mapa.apoyo_desde_mapa(sp, pj, lanzador, cura, entre)
 		if hecho != "":
-			partes.append("%s: %s" % ["tú" if pj == Game.lider() else (pj as PersonajeData).nombre, hecho])
+			partes.append("%s: %s" % ["tú" if pj == Game.grupo.lider() else (pj as PersonajeData).nombre, hecho])
 	if not partes.is_empty():
 		Net._toast("✨ %s te lanza %s.  %s" % [lanzador, sp.nombre, "  ·  ".join(partes)])
 

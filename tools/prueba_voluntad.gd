@@ -189,7 +189,7 @@ func _excelia() -> void:
 
 func _ascenso() -> void:
 	print("=== AL ASCENDER SE GRABA ===")
-	var lider: PersonajeData = Game.lider()
+	var lider: PersonajeData = Game.grupo.lider()
 	var guardado: Dictionary = {}
 	for k in ["level", "base_eficacia", "base_resist_voluntad", "base_magic", "base_crit"]:
 		guardado[k] = lider.get(k)

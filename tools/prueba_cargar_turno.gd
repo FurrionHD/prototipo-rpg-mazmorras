@@ -61,7 +61,7 @@ func _correr() -> void:
 	# EN SU SALA (etapa 4, 26/10): la prueba es la sala y la pelea se abre por donde la abre ella (mundo_ref ya cargado).
 	sala = preload("res://tools/prueba_sala_propia.gd").new()
 	add_child(sala)
-	if not await sala.arrancar("prueba_cargar_turno", Game.PISO_ARENA, 424242, false):
+	if not await sala.arrancar("prueba_cargar_turno", Game.reloj_pisos.PISO_ARENA, 424242, false):
 		print("MAL: no arranca la sala")
 		get_tree().quit(1)
 		return
@@ -132,7 +132,7 @@ func _correr() -> void:
 	var en_otro: int = 0
 	for id in Net.suelo._suelo:
 		if not suelo_antes.has(id):
-			if String(Net.suelo._suelo[id]["lugar"]) == "piso:%d" % Game.PISO_ARENA:
+			if String(Net.suelo._suelo[id]["lugar"]) == "piso:%d" % Game.reloj_pisos.PISO_ARENA:
 				en_su_piso += 1
 			else:
 				en_otro += 1

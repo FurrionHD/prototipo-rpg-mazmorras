@@ -42,14 +42,14 @@ var _vitrina: Dictionary = {}
 func _vitrina_de(tipo: int, tier: int, banda: int) -> Resource:
 	var clave: String = "%d|%d|%d" % [tipo, tier, banda]
 	if not _vitrina.has(clave):
-		_vitrina[clave] = Game.crear_item(Game.forja.herramienta_base(tipo), tier, Upgrades.Rareza.COMUN, {},
+		_vitrina[clave] = Game.objetos.crear_item(Game.forja.herramienta_base(tipo), tier, Upgrades.Rareza.COMUN, {},
 			false, banda)
 	return _vitrina[clave]
 
 
 func vaciar_vitrina() -> void:
 	for copia in _vitrina.values():
-		Game.item_meta.erase(copia)
+		Game.objetos.item_meta.erase(copia)
 	_vitrina.clear()
 
 

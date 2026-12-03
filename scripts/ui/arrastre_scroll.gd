@@ -77,7 +77,7 @@ static func hubo_arrastre(scroll: ScrollContainer) -> bool:
 
 
 func _ready() -> void:
-	# El arbol esta PAUSADO mientras hay un menu abierto (ver Game.abrir_menu), que es justo cuando
+	# El arbol esta PAUSADO mientras hay un menu abierto (ver Game.menus_juego.abrir_menu), que es justo cuando
 	# esto tiene que funcionar.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 

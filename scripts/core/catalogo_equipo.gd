@@ -8,7 +8,7 @@
 #  menus, añadir un arma nueva la dejaba a la venta pero sin habilidades que aprender, o al reves.
 #
 #  Son las plantillas BASE (T1/comun): el tier y la rareza no viven en el .tres, los pone la
-#  compra o la forja (ver Game.crear_item). Las habilidades SI son del .tres base, asi que valen
+#  compra o la forja (ver Game.objetos.crear_item). Las habilidades SI son del .tres base, asi que valen
 #  igual para un arma T1 comun que para una T3 legendaria.
 # ============================================================
 

@@ -325,7 +325,7 @@ func _dibujar_carta_res(c: Control) -> void:
 
 
 # EL GIRO de la carta que acaba de salir. El tween lo crea ESTE nodo, que va con
-# PROCESS_MODE_ALWAYS: el menu para el arbol entero al abrirse (Game.abrir_menu), y un tween de un
+# PROCESS_MODE_ALWAYS: el menu para el arbol entero al abrirse (Game.menus_juego.abrir_menu), y un tween de un
 # nodo pausado no avanza -- la carta se quedaria boca abajo para siempre.
 func _voltear_carta(dib: Control, caja: Control, r: int, color: Color) -> void:
 	# EL SONIDO DEL VOLTEO ARRANCA CON EL GESTO, no en el destape: es el papel girando, y llega antes

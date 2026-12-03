@@ -355,7 +355,7 @@ func _del_cofre() -> Array:
 		out.append(e)
 	for id in _cache_cofre.keys():
 		if not vivos.has(id):
-			Game.item_meta.erase(_cache_cofre[id])
+			Game.objetos.item_meta.erase(_cache_cofre[id])
 			_cache_cofre.erase(id)
 	return out
 

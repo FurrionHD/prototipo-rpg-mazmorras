@@ -23,7 +23,7 @@ var _vetas_ocupadas: Dictionary = {}  # sitio -> peer_id que la trabaja (host)
 # sitio -> momento en que se pico. El VALOR es lo que permite el respawn: el host barre la tabla y
 # suelta lo que ya ha cumplido su tiempo (ver _barrer_respawns).
 #
-# EL RELOJ ES EL DE PARED (Game.reloj_mundo, unix time), el mismo que en una partida de un jugador.
+# EL RELOJ ES EL DE PARED (Game.reloj_pisos.reloj_mundo, unix time), el mismo que en una partida de un jugador.
 # Hubo dos antes que este y los dos se rompian por el mismo sitio: un `_reloj_expedicion` propio, que
 # moria con la expedicion y al volver a bajar te encontrabas TODAS las vetas otra vez; y
 # tiempo_mazmorra, que ademas de eso se CONGELA con cualquier menu abierto -- y como aqui barre el
@@ -127,7 +127,7 @@ func _pedir_agotar(celda: Vector2i, piso: int, retraso: float = 0.0) -> void:
 # ahi se vuelven a sembrar en la siguiente expedicion (ver _sembrar_agotados_del_save).
 func _registrar_agotado(celda: Vector2i, piso: int, retraso: float = 0.0) -> void:
 	var s: Vector3i = _sitio(piso, celda)
-	var sello: float = Game.reloj_mundo() + retraso
+	var sello: float = Game.reloj_pisos.reloj_mundo() + retraso
 	_vetas_ocupadas.erase(s)
 	_agotados_sesion[s] = sello
 	(Game.mapa_visto.persistente_piso(piso)["agotados"] as Dictionary)[celda] = sello
@@ -144,7 +144,7 @@ func _registrar_agotado(celda: Vector2i, piso: int, retraso: float = 0.0) -> voi
 # sellar con el MISMO reloj o le pisaria el valor bueno al que se acaba de guardar en el save.
 @rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
 func _agotar_celda(celda: Vector2i, piso: int, retraso: float = 0.0) -> void:
-	_agotados_sesion[_sitio(piso, celda)] = Game.reloj_mundo() + retraso
+	_agotados_sesion[_sitio(piso, celda)] = Game.reloj_pisos.reloj_mundo() + retraso
 	if not _llevo_el_piso(piso):
 		Net.contar_de_otro_sitio()
 		return
@@ -171,7 +171,7 @@ func _barrer_respawns() -> void:
 	if _agotados_sesion.is_empty():
 		return
 	for s in _agotados_sesion.keys():
-		if Game.reloj_mundo() - float(_agotados_sesion[s]) < Game.recolectar.RESPAWN_SEGUNDOS:
+		if Game.reloj_pisos.reloj_mundo() - float(_agotados_sesion[s]) < Game.recolectar.RESPAWN_SEGUNDOS:
 			continue
 		_agotados_sesion.erase(s)
 		var celda := Vector2i(s.y, s.z)

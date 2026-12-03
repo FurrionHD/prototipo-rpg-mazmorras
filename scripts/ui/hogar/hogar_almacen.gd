@@ -343,7 +343,7 @@ var _modal: Control = null
 func _confirmar_bloque(que: String) -> void:
 	cerrar_modal()
 	var en_bolsa: int = Game.bolsa.total()
-	var en_casa: int = Game.total_en_hogar()
+	var en_casa: int = Game.bolsa_pesca.total_en_hogar()
 	var titulo: String = ""
 	var texto: String = ""
 	var accion: Callable

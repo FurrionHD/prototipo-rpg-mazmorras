@@ -385,19 +385,19 @@ func start_extraction(corpse: Node) -> void:
 	# sola. Se guarda aqui porque en ese caso el nodo ya esta liberado cuando toca soltarlo.
 	_extraccion_net_id = int(corpse.get_meta("net_id")) if corpse.has_meta("net_id") else 0
 	# De rodillas junto al cuerpo, en el mapa (ver scripts/world/faena.gd).
-	_abrir_faena("extraer", corpse, ex, cu, Game.Modal.EXTRACCION)
+	_abrir_faena("extraer", corpse, ex, cu, Game.menus_juego.Modal.EXTRACCION)
 
 
 # 'corpse' SIN tipar a proposito: al salir del piso a media extraccion se libera con la escena, y
 # pasar una instancia liberada a un parametro TIPADO revienta en Godot 4 (la trampa de net.gd). Se
 # lee siempre con is_instance_valid() antes de tocarlo.
 func _on_extraction_finished(cristal: Cristal, progreso: float, corpse) -> void:
-	Game.salir_modal(Game._active_layer)
+	Game.modales.salir_modal(Game._active_layer)
 	_cerrar_faena()
 	# El minijuego se juega con ESPACIO, que ahora es TAMBIEN la tecla de atacar/interactuar:
 	# sin esto, la ultima pulsacion del minijuego te lanzaria contra el bicho que tengas al
 	# lado nada mas volver al mapa.
-	Game._bloquear_interaccion_jugador()
+	Game.menus_juego._bloquear_interaccion_jugador()
 	var net_id: int = _extraccion_net_id
 	_extraccion_net_id = 0
 	if is_instance_valid(corpse):
@@ -498,7 +498,7 @@ func _tirar_drop(corpse: Node, calidad: MaterialItem.Calidad) -> void:
 	#   - doble:  cuando el material ya ha salido, a veces sale el doble. Se tira aparte a proposito —
 	#     asi el golpe de suerte se ve (sale el DOBLE de baba, no un 3% mas de nada).
 	# La tirada de cocina de mas abajo NO las lleva, por lo mismo que no lleva el factor de piso.
-	var lid: PersonajeData = Game.lider()
+	var lid: PersonajeData = Game.grupo.lider()
 	var suerte: float = lid.estados_drop_mult if lid != null else 1.0
 	var doble: float = lid.estados_drop_doble if lid != null else 0.0
 
@@ -678,7 +678,7 @@ func _on_mineria_finished(item: MaterialItem, progreso: float, nodo) -> void:
 	if item == null:
 		return
 	if not item.se_pierde():
-		Game.guardar_material(item)
+		Game.bolsa_pesca.guardar_material(item)
 		Game.materiales_taller.descubrir(item.data)
 		# Pasiva RNG: +1 al botin, y esa pieza extra puede salir PURA si la recogida fue perfecta.
 		var cal_extra: int = Game.excelia._botin_extra_reco("reco_mineria", item.data, int(item.calidad))
@@ -739,7 +739,7 @@ func _on_herboristeria_finished(item: MaterialItem, progreso: float, nodo) -> vo
 	if item == null:
 		return
 	if not item.se_pierde():
-		Game.guardar_material(item)
+		Game.bolsa_pesca.guardar_material(item)
 		Game.materiales_taller.descubrir(item.data)
 		# Pasiva RNG: +1 al botin, y esa pieza extra puede salir PURA si la recogida fue perfecta.
 		var cal_extra: int = Game.excelia._botin_extra_reco("reco_herboristeria", item.data, int(item.calidad))
@@ -803,7 +803,7 @@ func _on_talado_finished(item: MaterialItem, progreso: float, nodo) -> void:
 	if item == null:
 		return
 	if not item.se_pierde():
-		Game.guardar_material(item)
+		Game.bolsa_pesca.guardar_material(item)
 		Game.materiales_taller.descubrir(item.data)
 		# Pasiva RNG: +1 al botin, y esa pieza extra puede salir PURA si la recogida fue perfecta.
 		var cal_extra: int = Game.excelia._botin_extra_reco("reco_talado", item.data, int(item.calidad))
@@ -881,7 +881,7 @@ func _on_pesca_finished(logrado: bool, progreso: float, nodo) -> void:
 	Game.excelia.ganar_recoleccion("resistencia", Game.excelia.curva_reto(_last_reco_reto, PESCA_PIVOTE, PESCA_SLOPE, PESCA_RETO_MAX),
 		GAIN_RESISTENCIA_PESCA, RETO_MAX_FISICO, progreso, logrado)
 	# Pescar hace ruido: el mismo alboroto que picar una veta.
-	Game.sumar_alboroto(ALBOROTO_RECOLECTAR)
+	Game.reloj_pisos.sumar_alboroto(ALBOROTO_RECOLECTAR)
 	if is_instance_valid(nodo) and nodo.has_method("terminar_lucha"):
 		nodo.terminar_lucha(logrado)
 
@@ -905,12 +905,12 @@ func _embolsar_pez(data: MaterialData, cm: float) -> void:
 	item.cm = cm
 	# El REGISTRO va ANTES de embolsar: es lo que decide si esta pieza lleva corona, y el inventario
 	# se lo pregunta al registro (MaterialItem.es_record).
-	var record: bool = Game.apuntar_pesca(data.id, cm)
+	var record: bool = Game.bolsa_pesca.apuntar_pesca(data.id, cm)
 	var corona: int = item.corona()
 	# La CORONA es lo gordo y va primero: es un premio permanente de la especie, no un "por ahora".
-	var nueva: bool = corona != MaterialData.Corona.NINGUNA and not Game.tiene_corona(data.id, corona)
-	Game.apuntar_corona(data.id, corona)
-	Game.guardar_material(item)
+	var nueva: bool = corona != MaterialData.Corona.NINGUNA and not Game.bolsa_pesca.tiene_corona(data.id, corona)
+	Game.bolsa_pesca.apuntar_corona(data.id, corona)
+	Game.bolsa_pesca.guardar_material(item)
 	Game.materiales_taller.descubrir(data)
 	_aviso_recogida(item.nombre(), 1, "%s cm" % StatusEffects._TTextosEstado.num(snappedf(cm, 0.1)))
 	if corona != MaterialData.Corona.NINGUNA:
@@ -935,14 +935,14 @@ func _aviso_recogida(nombre: String, cantidad: int = 1, calidad_txt: String = ""
 
 # Monta la pantalla de un minijuego encima del mapa y congela el mundo. Lo comparten la
 # mineria y la herboristeria (la extraccion lo hace a mano por su cuenta, ya estaba escrito).
-func _abrir_pantalla(pantalla: Control, modal: int = Game.Modal.RECOLECCION) -> void:
+func _abrir_pantalla(pantalla: Control, modal: int = Game.menus_juego.Modal.RECOLECCION) -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 100
 	layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().root.add_child(layer)
 	layer.add_child(pantalla)
 	Game._active_layer = layer
-	Game.entrar_modal(modal, layer)
+	Game.modales.entrar_modal(modal, layer)
 	esconder_mundo(true)
 	# Ahora el minijuego es un medidor pequeño (ver MedidorFaena): en esta pantalla de respaldo se
 	# centra, que es donde iba cuando ocupaba la pantalla entera.
@@ -958,7 +958,7 @@ var _faena: Node = null
 var _cerro_una_faena: bool = false   # ¿lo que se esta cerrando era una faena? (ver _cerrar_recoleccion)
 
 func _abrir_faena(nombre: String, nodo, pantalla: Control, herramienta: ToolData,
-		modal: int = Game.Modal.RECOLECCION) -> void:
+		modal: int = Game.menus_juego.Modal.RECOLECCION) -> void:
 	var jugador: Node = get_tree().get_first_node_in_group("player")
 	if jugador == null or not jugador.has_method("empezar_faena"):
 		_abrir_pantalla(pantalla, modal)
@@ -969,8 +969,8 @@ func _abrir_faena(nombre: String, nodo, pantalla: Control, herramienta: ToolData
 	get_tree().root.add_child(layer)
 	layer.add_child(pantalla)
 	Game._active_layer = layer
-	Game.entrar_modal(modal, layer)
-	var meta: Dictionary = Game.item_meta.get(herramienta, {}) if herramienta != null else {}
+	Game.modales.entrar_modal(modal, layer)
+	var meta: Dictionary = Game.objetos.item_meta.get(herramienta, {}) if herramienta != null else {}
 	_faena = _FAENA_SCRIPT.new()
 	layer.add_child(_faena)
 	_faena.empezar(nombre, nodo, jugador, pantalla, layer, int(meta.get("tier", 1)),
@@ -1006,10 +1006,10 @@ func esconder_mundo(esconder: bool) -> void:
 # Cierra el minijuego y AGOTA el recolectable: la veta picada no vuelve a estar entera, ni
 # ahora ni cuando vuelvas al piso (su celda queda apuntada en la memoria del piso).
 func _cerrar_recoleccion(nodo) -> void:
-	Game.salir_modal(Game._active_layer)
+	Game.modales.salir_modal(Game._active_layer)
 	_cerro_una_faena = _faena != null and is_instance_valid(_faena)
 	_cerrar_faena()
-	Game._bloquear_interaccion_jugador()   # el minijuego se juega a ESPACIAZOS: que no ataque al salir
+	Game.menus_juego._bloquear_interaccion_jugador()   # el minijuego se juega a ESPACIAZOS: que no ataque al salir
 	if is_instance_valid(nodo):
 		# CUANTO tarda ESTE en volver. Se decide AQUI porque es el unico punto de la cadena que
 		# tiene el nodo delante: de aqui en adelante solo viaja la celda (ver
@@ -1028,7 +1028,7 @@ func _cerrar_recoleccion(nodo) -> void:
 		# faena.REACCION), que es lo que deja contarlo tambien a la maquina que simula el piso cuando
 		# el que trabaja es otro; aqui solo queda el respaldo de la pantalla sin jugador.
 		if not _cerro_una_faena:
-			Game.sumar_alboroto(ALBOROTO_RECOLECTAR)
+			Game.reloj_pisos.sumar_alboroto(ALBOROTO_RECOLECTAR)
 	if is_instance_valid(Game._active_layer):
 		Game._active_layer.queue_free()
 	Game._active_layer = null

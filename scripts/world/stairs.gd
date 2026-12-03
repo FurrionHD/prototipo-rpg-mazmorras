@@ -35,7 +35,7 @@ func interact_with_player() -> void:
 	if Game.en_pelea.hay_pelea_en_pantalla() or Net.peleas.espejando():
 		return   # en pelea no se viaja (la sala tampoco lo daria: Net.pisos._conceder_piso)
 	# OJO con el segundo flag: 'por_la_bajada' NO significa "voy hacia abajo", significa "llego por
-	# la escalera de BAJADA del piso de abajo", o sea que HE SUBIDO (ver Game._cambiar_piso, que lo
+	# la escalera de BAJADA del piso de abajo", o sea que HE SUBIDO (ver Game.menus_juego._cambiar_piso, que lo
 	# recibe). Iba invertido: al bajar en multi aparecias en el FONDO del piso nuevo, pegado a su
 	# escalera de BAJAR, mientras la de SUBIR se plantaba en la boca al otro extremo del mapa. De
 	# ahi el "solo deja bajar y donde deberia estar la subida pone bajar".

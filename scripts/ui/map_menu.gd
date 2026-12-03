@@ -131,11 +131,11 @@ func _input(event: InputEvent) -> void:
 # (ver la cabecera de Game._unhandled_key_input): _input corre ANTES que la GUI y se comia lo que
 # escribias, mientras que un LineEdit con el foco CONSUME la tecla y aqui no llega. Asi escribir en un
 # campo de texto (el nombre al reclutar, la cantidad del bote) ya no abre el mapa por encima.
-# Game.escribiendo() es el cinturon explicito encima de eso. No lo devuelvas a _input.
+# Game.modales.escribiendo() es el cinturon explicito encima de eso. No lo devuelvas a _input.
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
-	if Game.escribiendo():
+	if Game.modales.escribiendo():
 		return   # con el foco en un campo de texto, una tecla es una LETRA y no un atajo
 	if event.is_action_pressed(&"mapa"):
 		_toggle()
@@ -156,7 +156,7 @@ func _toggle() -> void:
 	# hay que decirlo: en solitario lo tapaba la pausa del arbol, pero en MULTI nada pausa y el mapa se
 	# abria encima de la tienda o de la taberna. hay_modal() cubre la pila entera de menus.
 	# Ya NO exige piso vivo: se abre tambien en el pueblo (la libreta es autonoma).
-	if Game._active_layer != null or Game.partidas.debug_panel_open or Game.hay_modal():
+	if Game._active_layer != null or Game.partidas.debug_panel_open or Game.modales.hay_modal():
 		return
 	# Empieza SIEMPRE por el piso en el que estas, lo tengas cartografiado o no. Antes, si el piso
 	# era nuevo, saltaba al mas profundo que hubieras traido a salvo: justo lo contrario de lo que
@@ -164,7 +164,7 @@ func _toggle() -> void:
 	# forma de saber DONDE estas. Sin mapa se abre en blanco, que ya lo cuenta _dibujar().
 	_piso_viendo = Game.current_floor
 	_root.visible = true
-	Game.abrir_menu(self)   # para el mundo entero mientras el menu esta abierto
+	Game.menus_juego.abrir_menu(self)   # para el mundo entero mientras el menu esta abierto
 	# La tira se rehace CADA VEZ: la lista de pisos crece segun juegas, y el que se rehiciera solo al
 	# nacer el menu la dejaba congelada con los pisos de la primera vez que lo abriste.
 	_rehacer_tira()
@@ -175,7 +175,7 @@ func _cerrar() -> void:
 	if _root == null:
 		return   # sin montar: nunca se abrio
 	_root.visible = false
-	Game.cerrar_menu(self)
+	Game.menus_juego.cerrar_menu(self)
 
 
 # Pisos con mapa (SOLO los comprometidos: lo que has traido vivo al pueblo), ordenados. Es la
@@ -364,7 +364,7 @@ func _dibujar() -> void:
 		var e = agotados[celda]
 		# Saves viejos guardaban solo el sello (float); los nuevos, un dict con color y tipo.
 		var sello: float = float(e["t"]) if e is Dictionary else float(e)
-		var falta: float = Game.recolectar.RESPAWN_SEGUNDOS - (Game.reloj_mundo() - sello)
+		var falta: float = Game.recolectar.RESPAWN_SEGUNDOS - (Game.reloj_pisos.reloj_mundo() - sello)
 		if falta <= 0.0:
 			if e is Dictionary and e.has("color"):
 				_marca(offset, celda_px, celda, e["color"], int(e.get("tipo", -1)), 0.42)

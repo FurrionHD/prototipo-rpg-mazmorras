@@ -72,7 +72,7 @@ static func _linea_carrusel(col: VBoxContainer, texto: String, color: Variant) -
 	var lbl := Label.new()
 	lbl.text = texto
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE   # el que se pulsa es el boton de debajo
-	# OBLIGATORIO: abrir un menu PARA el arbol (Game.abrir_menu), y un Tween se para con el nodo al
+	# OBLIGATORIO: abrir un menu PARA el arbol (Game.menus_juego.abrir_menu), y un Tween se para con el nodo al
 	# que pertenece. Sin esto el carrusel se quedaria congelado justo cuando se supone que se lee. Es
 	# el mismo aviso que lleva brillo_en para sus destellos.
 	lbl.process_mode = Node.PROCESS_MODE_ALWAYS

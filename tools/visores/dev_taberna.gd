@@ -28,7 +28,7 @@ func _ready() -> void:
 		DirAccess.make_dir_recursive_absolute(SALIDA)
 	PartidaDePrueba.llenar()
 	# Partida recien empezada: solo tu.
-	var yo: PersonajeData = Game.lider()
+	var yo: PersonajeData = Game.grupo.lider()
 	Game.party.assign([yo])
 	Game.plantilla.assign([yo])
 	Game.lider_idx = 0
@@ -39,9 +39,9 @@ func _ready() -> void:
 	await get_tree().process_frame
 
 	print("=== EL PRIMERO ES GRATIS ===")
-	_ok("con la plantilla de uno toca el fichaje gratis", Game.fichaje_gratis())
-	_ok("y cuesta 0", Game.precio_fichar() == 0)
-	_ok("la rejilla son las armas del pack", men.stacks.size() == Game.PACK_ARMAS.size())
+	_ok("con la plantilla de uno toca el fichaje gratis", Game.grupo.fichaje_gratis())
+	_ok("y cuesta 0", Game.grupo.precio_fichar() == 0)
+	_ok("la rejilla son las armas del pack", men.stacks.size() == Game.grupo.PACK_ARMAS.size())
 	_ok("y ninguna es mágica", not men.stacks.any(func(b): return Game.forja._es_arma_magica(b)))
 	await _captura(men, "gratis")
 	men._pick(3)
@@ -50,7 +50,7 @@ func _ready() -> void:
 
 	var arma: Resource = men.stacks[3]
 	var dinero: int = Game.money
-	var pj: PersonajeData = Game.fichar_en_taberna("Sedaki", {}, arma)
+	var pj: PersonajeData = Game.grupo.fichar_en_taberna("Sedaki", {}, arma)
 	men.rebuild()
 	await get_tree().process_frame
 	_ok("se une", pj != null and Game.plantilla.size() == 2)
@@ -61,17 +61,17 @@ func _ready() -> void:
 		and int(Game.desgaste.meta_de(pj.equipped_main)["rareza"]) == Upgrades.Rareza.COMUN)
 
 	print("\n=== LOS SIGUIENTES SE PAGAN ===")
-	_ok("ya no es gratis", not Game.fichaje_gratis())
-	var segundo: int = Game.precio_fichar()
+	_ok("ya no es gratis", not Game.grupo.fichaje_gratis())
+	var segundo: int = Game.grupo.precio_fichar()
 	_ok("el segundo cuesta el doble de la base (%d)" % segundo,
-		segundo == roundi(Game.PRECIO_FICHAR_BASE * Game.PRECIO_FICHAR_MULT))
+		segundo == roundi(Game.grupo.PRECIO_FICHAR_BASE * Game.grupo.PRECIO_FICHAR_MULT))
 	_ok("la rejilla ya no ofrece armas", men.stacks.is_empty())
 	await _captura(men, "pago")
 	Game.money = segundo * 10
-	var pj2: PersonajeData = Game.fichar_en_taberna("Nurit", {}, arma)
+	var pj2: PersonajeData = Game.grupo.fichar_en_taberna("Nurit", {}, arma)
 	_ok("el de pago cobra", pj2 != null and Game.money == segundo * 10 - segundo)
 	_ok("y llega sin arma aunque se le pase una", pj2 != null and pj2.equipped_main == null)
-	_ok("el tercero cuesta el doble que el segundo", Game.precio_fichar() == segundo * 2)
+	_ok("el tercero cuesta el doble que el segundo", Game.grupo.precio_fichar() == segundo * 2)
 	Game.money = 0
 	men.rebuild()
 	await get_tree().process_frame

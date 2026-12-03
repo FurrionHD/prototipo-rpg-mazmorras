@@ -161,13 +161,13 @@ func _hoja_modelos(pieza: String) -> void:
 	if pieza == "cara" or sin_foto:
 		Game.caras.set_imagen_cuerpo(PackedByteArray())
 		if sin_foto:
-			var pc: Dictionary = Game.lider().pieza("cara")
-			Game.lider().poner_pieza("cara", "chibi", pc["color"], pc["metal"])
+			var pc: Dictionary = Game.grupo.lider().pieza("cara")
+			Game.grupo.lider().poner_pieza("cara", "chibi", pc["color"], pc["metal"])
 			# El pelo en NARANJA y la barba en marron oscuro, como en las capturas: del mismo color no se
 			# distingue donde acaba uno y empieza la otra.
-			var pp: Dictionary = Game.lider().pieza("pelo")
-			Game.lider().poner_pieza("pelo", pp["modelo"], Color(0.95, 0.55, 0.30), pp["metal"])
-			Game.lider().poner_pieza("barba", "", Color(0.22, 0.14, 0.10), 0.0)
+			var pp: Dictionary = Game.grupo.lider().pieza("pelo")
+			Game.grupo.lider().poner_pieza("pelo", pp["modelo"], Color(0.95, 0.55, 0.30), pp["metal"])
+			Game.grupo.lider().poner_pieza("barba", "", Color(0.22, 0.14, 0.10), 0.0)
 	elif not Game.caras.tiene_imagen_cuerpo():
 		Game.caras.set_imagen_cuerpo(_cara_de_prueba())
 	p.set_physics_process(false)
@@ -179,7 +179,7 @@ func _hoja_modelos(pieza: String) -> void:
 	var out := Image.create(DIRS_MODELOS.size() * LADO, modelos.size() * LADO, false,
 		Image.FORMAT_RGBA8)
 	out.fill(FONDO)
-	var pj: PersonajeData = Game.lider()
+	var pj: PersonajeData = Game.grupo.lider()
 	for i in modelos.size():
 		var previo: Dictionary = pj.pieza(pieza)
 		pj.poner_pieza(pieza, String(modelos[i]), previo["color"], previo["metal"])
@@ -215,7 +215,7 @@ func _hoja_modelos(pieza: String) -> void:
 # foto de verdad, lo tercero no se notaria.
 # Viste las cinco piezas de una armadura por su prefijo (resources/armor/<prefijo>_<pieza>.tres).
 func _vestir_para_ver(prefijo: String) -> void:
-	var pj: PersonajeData = Game.lider()
+	var pj: PersonajeData = Game.grupo.lider()
 	for pieza in ["casco", "pecho", "manos", "pantalones", "botas"]:
 		var ruta: String = "res://resources/armor/%s_%s.tres" % [prefijo, pieza]
 		if ResourceLoader.exists(ruta):
@@ -229,7 +229,7 @@ func _equipar_para_ver(spec: String) -> void:
 	var partes: PackedStringArray = spec.split("+", false)
 	var main_tn: String = partes[0] if partes.size() > 0 else ""
 	var off_tn: String = partes[1] if partes.size() > 1 else ""
-	var pj: PersonajeData = Game.lider()
+	var pj: PersonajeData = Game.grupo.lider()
 	var m: WeaponData = _arma_de_tipo(main_tn)
 	if m != null:
 		pj.equipped_main = m

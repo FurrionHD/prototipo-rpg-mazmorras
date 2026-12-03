@@ -48,7 +48,7 @@ func _ready() -> void:
 	Mundos._escribir_entrada(clave, {"nombre": "prueba sala steam", "mio": true, "id_nube": clave,
 		"contrasena": CLAVE_SALA, "direccion": "", "fecha": "", "cab": ""})
 	Game.partidas.nueva_partida()
-	Game.sin_jugador = true
+	Game.grupo.sin_jugador = true
 	Game.plantilla.clear()
 	Game.party.clear()
 	var ana := JugadorData.new()
@@ -58,14 +58,14 @@ func _ready() -> void:
 	pj.nombre = "Ana"
 	pj.dueno = A_ID
 	pj.es_original = true
-	Game.asegurar_uid(pj)
+	Game.grupo.asegurar_uid(pj)
 	ana.personajes = [pj]
 	ana.equipo = [pj]
 	ana.dinero = 100
-	Game.jugadores_mundo[A_ID] = ana
+	Game.grupo.jugadores_mundo[A_ID] = ana
 	Game.partidas.sala_dueno = A_ID
 	ok(Mundos.estrenar(clave), "mundo escrito con Ana")
-	Game.sin_jugador = false
+	Game.grupo.sin_jugador = false
 	Mundos.abandonar()
 	Identidad.id_cerrojo = ""
 

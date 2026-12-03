@@ -147,10 +147,10 @@ func aplicar_aspecto(d: Dictionary) -> void:
 # YA NO ES INTOCABLE: se le puede dejar en casa como a cualquiera, y el cupo de sesion protege al que
 # llevas EN CABEZA, no a este (si solo te cabe uno, ese uno lo eliges tu). Lo que sigue significando
 # es "a quien se recurre cuando no queda nadie": si mandas a TODO el mundo al hogar, es el que baja
-# solo al cerrar el menu (ver Game.lider()).
+# solo al cerrar el menu (ver Game.grupo.lider()).
 #
 # Su flag viaja en el save por SaveData.player_es_original cuando este va en cabeza, y dentro de este
-# @export cuando no. Game._sanear_originales() garantiza que solo haya uno por dueño.
+# @export cuando no. Game.grupo._sanear_originales() garantiza que solo haya uno por dueño.
 @export var es_original: bool = false
 # DE QUIEN ES este personaje, en un MUNDO COMPARTIDO: la identidad de la persona que lo creo
 # (Identidad.id), no su nombre ni su peer_id. Vacio = partida de un jugador, o sea "del que juegue
@@ -170,7 +170,7 @@ func aplicar_aspecto(d: Dictionary) -> void:
 # cada sincronizacion (cada 60 s) y _aplicar_cupo reordena party, asi que el indice 2 de ahora es
 # otra persona dentro de un rato y las stats se las llevaria un tercero.
 #
-# Vacio en los saves viejos: lo rellena Game.asegurar_uids() al importar.
+# Vacio en los saves viejos: lo rellena Game.grupo.asegurar_uids() al importar.
 @export var uid: String = ""
 
 # --- Progresion (ver los comentarios largos de game.gd: interno / consolidado / base_nivel) ---
@@ -318,7 +318,7 @@ func base_ataque_destreza() -> float:
 # Quien se los lleva es quien va EN CABEZA al hacer el trabajo (es el que esta delante del yunque),
 # igual que los de combate.
 # METALURGIA ya no existe: se fusiono en Herreria el 16/09/2026. El campo se queda SOLO para leer las
-# partidas viejas (Game._migrar_metalurgia lo suma a herreria_exp y lo deja a cero).
+# partidas viejas (Game.bolsa_pesca._migrar_metalurgia lo suma a herreria_exp y lo deja a cero).
 @export var metalurgia_exp: float = 0.0
 @export var peleteria_exp: float = 0.0
 @export var herreria_exp: float = 0.0
@@ -369,7 +369,7 @@ func base_ataque_destreza() -> float:
 # EL PISO MAS HONDO al que ha llegado (23/11): lo piden los pasos del arbol del basico (pisos 4, 8 y 12 de cada nivel).
 @export var piso_hondo: int = 1
 # tier + rareza + mejoras + durabilidad de lo que lleva PUESTO, por slot. Los dicts son los
-# MISMOS objetos que Game.item_meta[item] (por referencia): mejorar lo equipado mejora lo del baul.
+# MISMOS objetos que Game.objetos.item_meta[item] (por referencia): mejorar lo equipado mejora lo del baul.
 @export var equip_meta: Dictionary = {}
 
 # --- EL PITY DE LA MEDITACION (ver Game.gacha.tirar_meditacion) ---

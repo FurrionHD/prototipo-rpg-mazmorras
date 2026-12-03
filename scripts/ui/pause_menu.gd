@@ -211,7 +211,7 @@ func _unhandled_input(event: InputEvent) -> void:
 # Devuelve si ha hecho algo, que es lo que la tecla necesita para saber si consume el evento.
 func alternar() -> bool:
 	_construir()
-	if not _root.visible and (Game.hay_pantalla_abierta() or Game.hay_modal()):
+	if not _root.visible and (Game.modales.hay_pantalla_abierta() or Game.modales.hay_modal()):
 		return false
 	_set_open(not _root.visible)
 	return true
@@ -220,7 +220,7 @@ func alternar() -> bool:
 func _set_open(abierto: bool) -> void:
 	_construir()
 	_root.visible = abierto
-	Game.fijar_modal(Game.Modal.SISTEMA, self, abierto)
+	Game.modales.fijar_modal(Game.menus_juego.Modal.SISTEMA, self, abierto)
 	if abierto:
 		_aviso.text = ""
 		_pintar_codigo()
@@ -403,7 +403,7 @@ func _guardar_y_salir() -> void:
 		_aviso.text = "Guardando tu personaje en el mundo..."
 		await Ventana.pedir_guardado_al_anfitrion()
 		await get_tree().create_timer(0.2).timeout   # respiro antes de cortar (ver desconectar)
-		Game.limpiar_modales()
+		Game.modales.limpiar_modales()
 		var menu: String = Mundos.menu_al_salir()
 		Net.desconectar()
 		get_tree().change_scene_to_file(menu)
@@ -416,7 +416,7 @@ func _salir() -> void:
 	# Despausar ANTES de cambiar de escena: si no, el menu principal nace con el arbol en
 	# pausa y no responde a nada. Vaciamos la pila entera: el singleton Game persiste entre
 	# escenas y no debe quedar ningun modal residual.
-	Game.limpiar_modales()
+	Game.modales.limpiar_modales()
 	# Y si habia sesion de red, se cierra: el menu principal no es sitio para seguir conectado.
 	if Net.activo:
 		Net.desconectar()

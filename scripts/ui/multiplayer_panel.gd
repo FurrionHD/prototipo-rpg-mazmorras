@@ -116,7 +116,7 @@ func _boton(caja: BoxContainer, txt: String, fn: Callable) -> void:
 func abrir() -> void:
 	_construir()
 	_root.visible = true
-	Game.fijar_modal(Game.Modal.SISTEMA, self, true)
+	Game.modales.fijar_modal(Game.menus_juego.Modal.SISTEMA, self, true)
 	_refrescar_estado_inicial()
 
 
@@ -124,7 +124,7 @@ func cerrar() -> void:
 	if _root == null:
 		return   # sin montar: nunca se abrio
 	_root.visible = false
-	Game.fijar_modal(Game.Modal.SISTEMA, self, false)
+	Game.modales.fijar_modal(Game.menus_juego.Modal.SISTEMA, self, false)
 
 
 # ¿Estoy en MI partida, que lleva mi sala? (paso 5: toda partida va por la sala.) Entonces "Hostear" es abrirla a la
@@ -170,7 +170,7 @@ func _unirse() -> void:
 		await get_tree().create_timer(0.2).timeout
 		Mundos.union_ip = {"ip": ip, "codigo": _codigo.text.strip_edges()}
 		cerrar()
-		Game.limpiar_modales()
+		Game.modales.limpiar_modales()
 		Net.desconectar()
 		get_tree().change_scene_to_file(Mundos.MENU_MULTI)
 		return

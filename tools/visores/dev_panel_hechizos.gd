@@ -37,7 +37,7 @@ func _ready() -> void:
 
 	# El lider arranca PELADO: es el unico estado en el que el fallo se manifiesta. Con uno que ya
 	# se sepa los hechizos, marcar la casilla "funcionaba" y no se veia nada raro.
-	var pj: PersonajeData = Game.lider()
+	var pj: PersonajeData = Game.grupo.lider()
 	pj.hechizos_aprendidos = []
 	pj.equipped_spells = []
 	_ok("el líder empieza sin ninguna magia", Game.saber.hechizos_sabidos(pj).is_empty())

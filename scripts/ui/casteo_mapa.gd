@@ -7,7 +7,7 @@
 #  TRES COSAS QUE LO HACEN DISTINTO DEL RECITADO DE COMBATE:
 #
 #  1) EL MUNDO NO SE PARA. Esto no es un menu y no entra en la pila modal de Game (los menus pausan
-#     el arbol: ver Game.abrir_menu). Los bichos siguen andando mientras cantas, y por eso mismo...
+#     el arbol: ver Game.menus_juego.abrir_menu). Los bichos siguen andando mientras cantas, y por eso mismo...
 #  2) ...CANTAR HACE RUIDO. Mientras el panel esta abierto se le pone ruido_extra al jugador (los
 #     bichos oyen por VELOCIDAD, asi que quieto serias mudo) y se ceba el medidor de alboroto.
 #  3) FALLAR AQUI ES PEOR. El backfire puede matarte (ver StatsMath.backfire_damage), el conjuro
@@ -165,7 +165,7 @@ func _menu_hechizos() -> void:
 		var coste: float = _coste(sp)
 		b.text = "%s  (%s de maná)" % [sp.nombre, StatusEffects._TTextosEstado.num(coste)]
 		b.tooltip_text = sp.descripcion_mecanica(sp.dano_mostrado() * Game.ficha.poder_magico(_pj), Game.estados_mapa.cura_magica_de(sp, _pj))
-		if Game.player_mp(_pj) < coste:
+		if Game.numeros_jugador.player_mp(_pj) < coste:
 			b.disabled = true
 			b.tooltip_text = "⛔ Maná insuficiente\n\n%s" % b.tooltip_text
 		elif sp.frases.is_empty():
@@ -248,7 +248,7 @@ func _candidatos_imbue(sp: SpellData) -> Array:
 	var mios: Array = []
 	for pj in Game.party:
 		var p := pj as PersonajeData
-		if p == null or Game.player_hp(p) <= 0.0:
+		if p == null or Game.numeros_jugador.player_hp(p) <= 0.0:
 			continue
 		if int(sp.imbue_tipo) == 1 and p.equipped_main == null:
 			continue
@@ -303,7 +303,7 @@ func _menu_aliados(sp: SpellData, quienes: Array) -> void:
 			continue
 		var pj := pj_ as PersonajeData
 		var b := Button.new()
-		var corona: String = "👑 " if pj == Game.lider() else ""
+		var corona: String = "👑 " if pj == Game.grupo.lider() else ""
 		b.text = "%s%s" % [corona, pj.nombre]
 		if sp.es_imbuicion():
 			# LO QUE YA LLEVA PUESTO, porque la nueva SUSTITUYE a la de antes y eso hay que verlo antes de
@@ -315,7 +315,7 @@ func _menu_aliados(sp: SpellData, quienes: Array) -> void:
 			if puesta != "":
 				b.text += "  (%s)" % puesta
 		else:
-			b.text += "  (%.0f/%.0f ♥)" % [Game.player_hp(pj), Game.player_max_hp(pj)]
+			b.text += "  (%.0f/%.0f ♥)" % [Game.numeros_jugador.player_hp(pj), Game.numeros_jugador.player_max_hp(pj)]
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size = Vector2(0, ALTO_BOTON)
 		b.clip_text = true
@@ -427,7 +427,7 @@ func _responder(elegida: String, correcta: String) -> void:
 # Cantado entero: se cobra el mana (al SOLTARLO, igual que en combate) y sale el conjuro.
 func _completar() -> void:
 	var coste: float = _coste(_spell)
-	Game.gastar_mana(_pj, coste)
+	Game.numeros_jugador.gastar_mana(_pj, coste)
 	print("[casteo] %s lanza %s desde el mapa | -%.2f MP" % [_pj.nombre, _spell.nombre, coste])
 	var sp := _spell
 	var destino = _destino_pj
@@ -446,10 +446,10 @@ func _completar() -> void:
 # 'correcta': la frase que tocaba, para que el aviso diga POR QUE ha fallado (igual que el registro del combate).
 func _backfire(correcta: String = "") -> void:
 	var sp := _spell
-	Game.gastar_mana(_pj, _coste(sp))
-	var vida_max: float = Game.player_max_hp(_pj)
+	Game.numeros_jugador.gastar_mana(_pj, _coste(sp))
+	var vida_max: float = Game.numeros_jugador.player_max_hp(_pj)
 	var dano: float = StatsMath.backfire_damage(sp, _frase, sp.longitud(), vida_max)
-	var antes: float = Game.player_hp(_pj)
+	var antes: float = Game.numeros_jugador.player_hp(_pj)
 	var muerto: bool = dano >= antes
 	_pj.current_hp = maxf(0.0, antes - dano)
 	print("[casteo] BACKFIRE de %s en el mapa | frase %d/%d | %.1f de daño | HP %.1f/%.1f%s" % [
@@ -462,12 +462,12 @@ func _backfire(correcta: String = "") -> void:
 	# El estallido: ruido a saco (aunque el panel ya se cierre) y alboroto de golpe.
 	if is_instance_valid(_jugador) and _jugador.has_method("hacer_ruido"):
 		_jugador.hacer_ruido(RUIDO_ESTALLIDO, RUIDO_ESTALLIDO_DUR)
-	Game.sumar_alboroto(ALBOROTO_CANTANDO * RUIDO_ESTALLIDO_DUR)
+	Game.reloj_pisos.sumar_alboroto(ALBOROTO_CANTANDO * RUIDO_ESTALLIDO_DUR)
 	_circulo_magico(CirculoMagico.Fin.FALLO)
 	_cerrar()
 	fallado.emit(sp, dano, muerto)
 	if muerto:
-		Game.morir_jugador()
+		Game.muerte.morir_jugador()
 
 
 func _cancelar() -> void:
@@ -511,7 +511,7 @@ func _cerrar() -> void:
 func _process(delta: float) -> void:
 	if _cerrado:
 		return
-	Game.sumar_alboroto(ALBOROTO_CANTANDO * delta)
+	Game.reloj_pisos.sumar_alboroto(ALBOROTO_CANTANDO * delta)
 	_refrescar_bloqueo()
 	_seguir_al_jugador()
 
@@ -659,4 +659,4 @@ func _otras_frases() -> Array:
 
 
 func _coste(sp: SpellData) -> float:
-	return Game.coste_mana_efectivo(sp, _pj)
+	return Game.numeros_jugador.coste_mana_efectivo(sp, _pj)

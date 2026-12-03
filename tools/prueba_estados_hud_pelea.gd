@@ -35,7 +35,7 @@ func _esperar(n: int) -> void:
 
 func _caja_del_lider(jug: Node) -> HBoxContainer:
 	for fila in jug._barras:
-		if fila["pj"] == Game.lider():
+		if fila["pj"] == Game.grupo.lider():
 			return fila["estados"]
 	return null
 
@@ -85,7 +85,7 @@ func _correr() -> void:
 	# de acciones; si no, un enemigo detras de "Atacar" se llevaba el clic.
 	_ver(combat.figuras_mapa._capa.get_index() < combat.submenus._panel_acciones.get_index(),
 			"los cristales de clic de los enemigos van DEBAJO de la barra de acciones")
-	var c: Combatant = Game.estados_mapa.combatant_de_pj(Game.lider())
+	var c: Combatant = Game.estados_mapa.combatant_de_pj(Game.grupo.lider())
 	_ver(c != null, "el lider tiene combatiente")
 	c.apply_status(StatusEffects.Id.QUEMADURA, 3, 5.0)
 	c.apply_status(StatusEffects.Id.VENENO, 3, 5.0)

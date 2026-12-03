@@ -141,7 +141,7 @@ func _crear_canas() -> void:
 	_canas = Node2D.new()
 	_canas.name = "Canas"
 	add_child(_canas)
-	for c in PuebloPlano.canas(Game.semilla_pueblo_actual()):
+	for c in PuebloPlano.canas(Game.reloj_pisos.semilla_pueblo_actual()):
 		var s := Sprite2D.new()
 		s.texture = PuebloSprites.textura("cana_" + String(c[1]))
 		s.centered = false

@@ -261,17 +261,17 @@ var _mi_lugar := "pueblo"          # donde estoy YO: "pueblo" o "piso:N"
 # NUNCA se escribe en Game.semilla_mundo del cliente: esa es de SU save.
 var semilla_host: int = 0
 
-# ÉPOCA de la mazmorra de ESTA sesion (ver Game.epoca_mazmorra): decide QUE material y QUE pez sale
+# ÉPOCA de la mazmorra de ESTA sesion (ver Game.reloj_pisos.epoca_mazmorra): decide QUE material y QUE pez sale
 # en cada sitio. La pone el host y la tienen TODOS igual, o el invitado veria otra especie en el
 # mismo charco y otro sub-tier en la misma veta.
 #
 # Viaja en _entrar_ok, junto al resto del estado de expedicion (agotados, sellos de jefe), porque es
 # exactamente eso: estado de la expedicion. NO cambia al subir al pueblo —la mazmorra persiste—,
 # solo cuando caeis todos (_olvidar_expedicion), que es el equivalente en sesion de olvidar_mazmorra.
-# Un 0 significa "aun no me la han dicho": Game.epoca_actual cae entonces a la local.
+# Un 0 significa "aun no me la han dicho": Game.reloj_pisos.epoca_actual cae entonces a la local.
 var epoca_sesion: int = 0
 
-# LA SEMILLA DEL PUEBLO de la sesion (ver Game.semilla_pueblo). La tiene el HOST: la estrena con la suya
+# LA SEMILLA DEL PUEBLO de la sesion (ver Game.reloj_pisos.semilla_pueblo). La tiene el HOST: la estrena con la suya
 # al primer invitado, la renueva cada vez que alguien baja a la mazmorra (Net.pisos._conceder_entrada) y
 # la manda a todos. 0 = aun no ha llegado (el pueblo usa la local mientras tanto).
 var semilla_pueblo: int = 0
@@ -353,7 +353,7 @@ func _pausa_red(on: bool) -> void:
 	if pausa_red == on:
 		return
 	pausa_red = on
-	Game._refrescar_pausa()
+	Game.modales._refrescar_pausa()
 	if soy_sala:
 		return
 	if on:
@@ -380,19 +380,19 @@ var _mis_modales: Array = []
 var _modales_de: Dictionary = {}
 
 
-# EN EL CLIENTE: lo llama Game._refrescar_pausa cada vez que se abre o cierra algo. Solo habla si ha cambiado.
+# EN EL CLIENTE: lo llama Game.modales._refrescar_pausa cada vez que se abre o cierra algo. Solo habla si ha cambiado.
 func avisar_modales() -> void:
 	if not activo or es_host or multiplayer.multiplayer_peer == null:
 		_mis_modales = []
 		return
 	if multiplayer.multiplayer_peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
 		return
-	var ahora: Array = [Game.menu_de_jugador_abierto(), Game.hay_modal_de(Game.Modal.COMBATE)]
+	var ahora: Array = [Game.modales.menu_de_jugador_abierto(), Game.modales.hay_modal_de(Game.menus_juego.Modal.COMBATE)]
 	if ahora == _mis_modales:
 		return
 	_mis_modales = ahora
 	print("[multi] a la sala: menu=%s pelea=%s %s" % [ahora[0], ahora[1],
-		str(Game._modal_stack.map(func(m): return [m["tipo"], str(m["fuente"])]))])
+		str(Game.modales._modal_stack.map(func(m): return [m["tipo"], str(m["fuente"])]))])
 	_estado_modales.rpc_id(1, ahora[0], ahora[1])
 
 
@@ -474,12 +474,12 @@ func _pausa_solo(n: int) -> void:
 	if pausa_solo == n:
 		return
 	pausa_solo = n
-	Game._refrescar_pausa()
+	Game.modales._refrescar_pausa()
 
 
 # El panel de conexion se suscribe para pintar "Conectado / Rechazado / Host caido...".
 signal estado_cambiado(texto: String)
-# La semilla del pueblo ha cambiado (ver Game.semilla_pueblo): el pueblo vuelve a colocar sus cañas.
+# La semilla del pueblo ha cambiado (ver Game.reloj_pisos.semilla_pueblo): el pueblo vuelve a colocar sus cañas.
 signal semilla_pueblo_cambiada()
 # El host ha contestado a un pedir_guardar_todos (corre en el invitado). Lo espera el "Guardar y salir"
 # del invitado para no cortar antes de que su estado haya llegado y se haya escrito.
@@ -748,7 +748,7 @@ func hostear(codigo: String, puerto: int = PUERTO) -> int:
 	# Y la MAZMORRA VIVA del mundo, como quedo al guardarse (pisos congelados, suelo, jefes...).
 	if mundo_compartido:
 		pisos.sembrar_sesion(Game.partidas.sesion_guardada)
-	Game._refrescar_pausa()   # regimen multi: los menus dejan de pausar el arbol
+	Game.modales._refrescar_pausa()   # regimen multi: los menus dejan de pausar el arbol
 	estado_cambiado.emit("Partida abierta. Esperando a que se unan...")
 	return OK
 
@@ -774,7 +774,7 @@ func unirse(ip: String, codigo: String, puerto: int = PUERTO, compartido := fals
 	# Antes de que llegue la conexion: _on_connected_to_server lo consulta para no congelar un mundo
 	# propio que no existe ni presentarse con un personaje que todavia no tengo.
 	mundo_compartido = compartido
-	Game._refrescar_pausa()   # regimen multi: los menus dejan de pausar el arbol
+	Game.modales._refrescar_pausa()   # regimen multi: los menus dejan de pausar el arbol
 	if reintento.is_valid():
 		_reintento = reintento
 	else:
@@ -902,7 +902,7 @@ func desconectar() -> void:
 	activo = false
 	es_host = false
 	# De vuelta al regimen de un jugador: si hay un menu abierto, el arbol vuelve a pausarse.
-	Game._refrescar_pausa()
+	Game.modales._refrescar_pausa()
 	# Fin de sesion: cupo = PARTY_MAX otra vez, asi que los apartados por el cupo vuelven todos.
 	# En un mundo compartido NO: los apartados salieron de un grupo que vive en el mundo, y el
 	# invitado se va del mundo entero (no vuelve a "su" partida donde recuperarlos). Devolverlos aqui
@@ -1049,10 +1049,10 @@ func _pedir_suelo(lugar: String) -> void:
 # del reparto (decidida por el usuario): con 3 humanos el acompanante extra es del HOST.
 func cupo_party() -> int:
 	if not activo:
-		return Game.PARTY_MAX
+		return Game.grupo.PARTY_MAX
 	var n: int = _num_humanos   # lo mantiene y difunde el host (ver _sync_humanos)
 	if n <= 1:
-		return Game.PARTY_MAX
+		return Game.grupo.PARTY_MAX
 	if n == 2:
 		return 2
 	if n == 3:
@@ -1099,12 +1099,12 @@ func _aplicar_cupo() -> void:
 	# Restaurar primero (si hay hueco y gente esperando).
 	while Game.party.size() < cupo and not _apartados.is_empty():
 		var pj: PersonajeData = _apartados.pop_front()
-		if not Game.meter_en_equipo(pj):
+		if not Game.grupo.meter_en_equipo(pj):
 			break   # seguridad (no deberia pasar: estan en plantilla y hay hueco)
 
 	# Recortar si sobra gente.
 	if Game.party.size() > cupo:
-		var lider_pj: PersonajeData = Game.lider()
+		var lider_pj: PersonajeData = Game.grupo.lider()
 		var mantener: Array = []
 		for pj in Game.party:
 			if mantener.size() < cupo:
@@ -1167,7 +1167,7 @@ func _on_connected_to_server() -> void:
 		partida._congelar_mi_mundo()   # para poder GUARDAR sin volcar en mi save nada del mundo del host
 
 	# EL ASPECTO SOLO SI TENGO PERSONAJE. En un mundo compartido todavia no lo tengo (me lo va a dar
-	# el host), y `Game.player_*` delega en Game.lider(), que con el grupo vacio NO devuelve null: se
+	# el host), y `Game.player_*` delega en Game.grupo.lider(), que con el grupo vacio NO devuelve null: se
 	# INVENTA un PersonajeData en blanco y lo mete en la plantilla. Ese fantasma se quedaria ahi al
 	# llegar el personaje de verdad. Asi que en compartido se saluda con un aspecto neutro y el bueno
 	# se difunde solo (player.refrescar_grupo -> anunciar_aspecto) al pisar el pueblo.
@@ -1180,12 +1180,12 @@ func _on_connected_to_server() -> void:
 		col = Game.player_color
 		met = Game.player_metalico
 		nom = Game.player_nombre
-		hue = fotos.publicar_pj(Game.lider())
+		hue = fotos.publicar_pj(Game.grupo.lider())
 		alp = Game.player_color_alpha
 
 	# Sus PIEZAS (pelo y ropa) van con el resto del aspecto. En un mundo compartido todavia no hay
 	# personaje, asi que ahi salen vacias y las buenas llegan luego con _listo.
-	var pzs: Dictionary = {} if mundo_compartido else Game.lider().aspecto_completo()["piezas"]
+	var pzs: Dictionary = {} if mundo_compartido else Game.grupo.lider().aspecto_completo()["piezas"]
 	fase_entrada("saludo")
 	_saludar.rpc_id(1, _codigo, PROTOCOLO, Identidad.id, Identidad.nombre,
 		col, met, nom, _mi_lugar, hue, alp, pzs, invitacion_saludo, IdsRed.sello())
@@ -1305,7 +1305,7 @@ func _saludar(codigo: String, protocolo: int, identidad: String, nombre_visible:
 		# entra por _listo(). Aqui NO se puede esperar (`await`) a que rellene el creador: esto es un
 		# RPC, y mientras el elige nombre no puede andar por el mundo sin ficha.
 		_en_la_puerta[quien] = {"identidad": identidad, "lugar": lugar, "nombre": nombre_visible}
-		var jd = Game.jugadores_mundo.get(identidad)
+		var jd = Game.grupo.jugadores_mundo.get(identidad)
 		if jd is JugadorData:
 			estado_cambiado.emit("%s vuelve al mundo." % nombre_visible)
 			# Con DONDE ESTABAS (fase 4 de la BD): sin el, el que volvia al mundo aparecia siempre en la plaza, aunque se
@@ -1443,7 +1443,7 @@ func humanos_dentro() -> Array:
 func nombre_para_invitados() -> String:
 	if not soy_sala:
 		return Game.player_nombre
-	var jd = Game.jugadores_mundo.get(Game.partidas.sala_dueno)
+	var jd = Game.grupo.jugadores_mundo.get(Game.partidas.sala_dueno)
 	if jd is JugadorData and not (jd as JugadorData).nombre_visible.is_empty():
 		return (jd as JugadorData).nombre_visible
 	return String(Mundos.entrada(Mundos.abierto).get("nombre", "este mundo"))
@@ -1514,9 +1514,9 @@ func _admitir(quien: int, color: Color, metal: float, nombre: String, lugar: Str
 	# aun no me tendria en _peers y lo tiraria en la puerta (mi sequito no le apareceria). Viaja la
 	# SEMILLA del mundo del host (para generar la MISMA mazmorra sin replicar geometria) y mi lugar.
 	_presentarse.rpc_id(quien, Game.player_color, Game.player_metalico, Game.player_nombre,
-		_mi_lugar, Game.semilla_mundo, Game.tienda.tienda_t2_abierta(), fotos.publicar_pj(Game.lider()),
+		_mi_lugar, Game.semilla_mundo, Game.tienda.tienda_t2_abierta(), fotos.publicar_pj(Game.grupo.lider()),
 		Game.player_color_alpha, PackedInt32Array(Game.reloj_jefes.pisos_desbloqueados()),
-		Game.lider().aspecto_completo()["piezas"])
+		Game.grupo.lider().aspecto_completo()["piezas"])
 	# Registro mutuo (en el host): apunta al nuevo y me re-anuncia el grupo a todos, el ya incluido.
 	_registrar_peer(quien, color, metal, nombre, lugar, huella, alpha, true, piezas)
 	estado_cambiado.emit("%s se ha unido." % nombre)
@@ -1545,7 +1545,7 @@ func _admitir(quien: int, color: Color, metal: float, nombre: String, lugar: Str
 	hogar._set_tiradas_novato.rpc_id(quien, Game.tiradas_novato)
 	# Y la SEMILLA DEL PUEBLO, para que sus cañas caigan donde las mias.
 	if semilla_pueblo == 0:
-		semilla_pueblo = Game.semilla_pueblo
+		semilla_pueblo = Game.reloj_pisos.semilla_pueblo
 	_set_semilla_pueblo.rpc_id(quien, semilla_pueblo)
 	# Y SU HORA, para que el dia y la noche del pueblo (CicloDia) vayan a la par aunque el reloj de algun
 	# PC vaya adelantado o atrasado. Lo que tarde en llegar (milisegundos) no se ve en un ciclo de 40 min.
@@ -1562,7 +1562,7 @@ func _set_hora_pueblo(t_host: float) -> void:
 	CicloDia.desfase = d if absf(d) > 30.0 else 0.0
 
 
-# HOST: estrena semilla del pueblo y se la manda a todos (ver Game.semilla_pueblo).
+# HOST: estrena semilla del pueblo y se la manda a todos (ver Game.reloj_pisos.semilla_pueblo).
 func renovar_semilla_pueblo() -> void:
 	if not activo or not es_host:
 		return
@@ -1849,7 +1849,7 @@ func _on_peer_connected(_id: int) -> void:
 # cerrar el juego a lo bruto. Es el mismo motivo por el que pause_menu._salir limpia antes de
 # cambiar de escena.
 func _sacar_a_escena(ruta: String) -> void:
-	Game.limpiar_modales()
+	Game.modales.limpiar_modales()
 	get_tree().change_scene_to_file(ruta)
 
 

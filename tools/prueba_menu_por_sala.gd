@@ -62,7 +62,7 @@ func _menu() -> Node:
 func _guardar_y_salir() -> String:
 	await Ventana.pedir_guardado_al_anfitrion()
 	await _esperar(0.2)
-	Game.limpiar_modales()
+	Game.modales.limpiar_modales()
 	var menu: String = Mundos.menu_al_salir()
 	Net.desconectar()
 	return menu
@@ -121,7 +121,7 @@ func _ready() -> void:
 	ok(a_donde == Mundos.MENU_PRINCIPAL, "al salir de mi ranura se vuelve al menu PRINCIPAL")
 	menu = await _menu()
 	menu._cargar(SLOT)
-	ok(await _hasta(func(): return Net.activo and Net._num_humanos == 1 and Game.lider() != null \
+	ok(await _hasta(func(): return Net.activo and Net._num_humanos == 1 and Game.grupo.lider() != null \
 		and Mundos.uniendome == Mundos.clave_de_ranura(SLOT), 30.0), "la cargo otra vez")
 	ok(_pid_sala(SLOT) == pid_sala, "y es la MISMA sala, que seguia viva (pid %d)" % pid_sala)
 	ok(await _hasta(func(): return Game.money == dinero_antes + 7, 10.0), "con las 7 monedas (%d)" % Game.money)
@@ -142,8 +142,8 @@ func _ready() -> void:
 	ok(await _hasta(func(): return Net.activo and Mundos.uniendome == Mundos.clave_de_ranura(SLOT_NUEVA) \
 		and Net._mi_lugar == "pueblo", 60.0), "la partida nueva entra por su sala, al pueblo")
 	ok(Perfil.es_mundo(SLOT_NUEVA), "ya en formato de mundo")
-	ok(Game.lider() != null and Game.lider().nombre == "Nueva", "con mi personaje nuevo (%s)" % (
-		Game.lider().nombre if Game.lider() != null else "-"))
+	ok(Game.grupo.lider() != null and Game.grupo.lider().nombre == "Nueva", "con mi personaje nuevo (%s)" % (
+		Game.grupo.lider().nombre if Game.grupo.lider() != null else "-"))
 	var pid_nueva: int = _pid_sala(SLOT_NUEVA)
 	await _esperar(2.0)
 	await _guardar_y_salir()

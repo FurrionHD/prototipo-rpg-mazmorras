@@ -88,12 +88,12 @@ func _lanzar(ab: AbilityData, punto: Vector2) -> void:
 func _correr() -> void:
 	sala = preload("res://tools/prueba_sala_propia.gd").new()
 	add_child(sala)
-	if not await sala.arrancar("ver_avance_cubierto" if OS.get_environment("AVANCE_VER") != "" else "prueba_avance_cubierto", Game.PISO_ARENA):
+	if not await sala.arrancar("ver_avance_cubierto" if OS.get_environment("AVANCE_VER") != "" else "prueba_avance_cubierto", Game.reloj_pisos.PISO_ARENA):
 		print("MAL: no arranca la sala")
 		get_tree().quit(1)
 		return
 	# todos con estoque y rodela (la guardia de la rodela mira lo que lleva cada uno)
-	for pj in [Game.lider()] + Game.companeros():
+	for pj in [Game.grupo.lider()] + Game.grupo.companeros():
 		pj.equipped_main = load("res://resources/weapons/estoque.tres")
 		pj.equipped_off = load("res://resources/shields/escudo_pequeno.tres")
 	for i in 3:

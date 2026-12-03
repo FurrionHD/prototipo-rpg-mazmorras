@@ -69,7 +69,7 @@ func _correr() -> void:
 	_ok(Game.cristales.total() == 4, "mayus+clic suelta cinco")
 	while r.abierta():
 		r._soltar(0, 5)
-	_ok(Game.cristales.esta_vacio() and not Game.hay_modal(), "sin cristales se cierra y suelta el menu")
+	_ok(Game.cristales.esta_vacio() and not Game.modales.hay_modal(), "sin cristales se cierra y suelta el menu")
 	print("")
 	print("FIN: TODO BIEN" if _mal == 0 else "FIN: %d MAL" % _mal)
 	get_tree().quit(1 if _mal > 0 else 0)

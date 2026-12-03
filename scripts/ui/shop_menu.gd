@@ -277,7 +277,7 @@ func abrir() -> void:
 	_aviso = ""
 	_construir()
 	_root.visible = true
-	Game.abrir_menu(self)   # para el mundo entero mientras el menu esta abierto
+	Game.menus_juego.abrir_menu(self)   # para el mundo entero mientras el menu esta abierto
 	_rebuild()
 
 
@@ -288,7 +288,7 @@ func _cerrar() -> void:
 	vender.al_cerrar()
 	comprar.al_cerrar()
 	_root.visible = false
-	Game.cerrar_menu(self)
+	Game.menus_juego.cerrar_menu(self)
 
 
 # ESC: primero el modal que haya encima, y solo despues la tienda. En _input y consumido, para que la
@@ -677,7 +677,7 @@ func ficha_objeto(vb: VBoxContainer, m: Resource, cantidad: int = 0) -> void:
 		row(vb, "Tipo", md.tipo_texto())
 		row(vb, "Peso", "%s por unidad" % MaterialData.texto_peso(md.peso_base))
 		# Cuantas llevas ENCIMA: lo que decide si hace falta comprar mas antes de bajar es la bolsa.
-		var llevas: int = Game.en_bolsa(md)
+		var llevas: int = Game.bolsa_pesca.en_bolsa(md)
 		row(vb, "Llevas", "%d en la bolsa" % llevas)
 	elif m is ConsumableData:
 		var cd := m as ConsumableData
@@ -690,7 +690,7 @@ func ficha_objeto(vb: VBoxContainer, m: Resource, cantidad: int = 0) -> void:
 		elif cd.es_cebo():
 			row(vb, "Atracción", cd.resumen(0.0, 0.0))
 		elif not cd.es_tocho():
-			row(vb, "Efecto", cd.resumen(Game.player_max_hp(), Game.player_max_mp(), Game.lider().nombre))
+			row(vb, "Efecto", cd.resumen(Game.numeros_jugador.player_max_hp(), Game.numeros_jugador.player_max_mp(), Game.grupo.lider().nombre))
 			if cd.cura_hp() or cd.da_mana():
 				row(vb, "Se reparte en", cd.reparto_txt())
 		row(vb, "Tienes", "%d en la bolsa" % int(Game.consumables.get(cd, 0)))
@@ -858,7 +858,7 @@ func fila_accion(maximo: int, precio: int, verbo: String, al_hacer: Callable,
 #  LA VITRINA: copias de escaparate del catalogo
 #  Los .tres del catalogo son COMPARTIDOS y no tienen tier: la celda y la ficha los leen por
 #  Game.desgaste.meta_de, que les crearia una meta T1 (en el mostrador T2 la muesca diria "T1") y ensuciaria
-#  item_meta con recursos que no son de nadie. Se enseña una COPIA con su meta (Game.crear_item sin
+#  item_meta con recursos que no son de nadie. Se enseña una COPIA con su meta (Game.objetos.crear_item sin
 #  registrar), la misma forma que tendra lo que te llevas. Las metas se borran al cerrar la tienda.
 # ============================================================
 
@@ -867,7 +867,7 @@ var _vitrina: Dictionary = {}   # "ruta|tier" -> copia
 func vitrina(base: Resource, tier: int) -> Resource:
 	var k: String = "%s|%d" % [base.resource_path, tier]
 	if not _vitrina.has(k):
-		_vitrina[k] = Game.crear_item(base, tier, Upgrades.Rareza.COMUN, {}, false)
+		_vitrina[k] = Game.objetos.crear_item(base, tier, Upgrades.Rareza.COMUN, {}, false)
 	return _vitrina[k]
 
 
@@ -877,7 +877,7 @@ func _es_vitrina(m: Resource) -> bool:
 
 func vaciar_vitrina() -> void:
 	for copia in _vitrina.values():
-		Game.item_meta.erase(copia)
+		Game.objetos.item_meta.erase(copia)
 	_vitrina.clear()
 
 
@@ -932,7 +932,7 @@ func _on_recomprar() -> void:
 # es COMPUESTA: el arma delante y el resto asomando detras. Y la ficha lo enumera con sus celdas.
 func _build_pack() -> void:
 	stacks = []
-	for ruta in Game.PACK_ARMAS:
+	for ruta in Game.grupo.PACK_ARMAS:
 		var base: Resource = load(ruta)
 		if base != null:
 			stacks.append({"modelo": vitrina(base, 1), "base": base})
@@ -951,15 +951,15 @@ func _build_pack() -> void:
 # Lo que trae el pack ademas del arma, como objetos que se puedan dibujar: [objeto, cantidad].
 func _extras_pack() -> Array:
 	var out: Array = []
-	var farol: Resource = load(Game.PACK_LAMPARA)
+	var farol: Resource = load(Game.objetos.PACK_LAMPARA)
 	if farol != null:
 		out.append([vitrina(farol, 1), 1])
-	var carbon: Resource = load(Game.PACK_CARBON)
+	var carbon: Resource = load(Game.objetos.PACK_CARBON)
 	if carbon is MaterialData:
-		out.append([MaterialItem.crear(carbon as MaterialData), Game.PACK_CARBON_N])
-	var pocion: Resource = load(Game.PACK_POCION)
+		out.append([MaterialItem.crear(carbon as MaterialData), Game.objetos.PACK_CARBON_N])
+	var pocion: Resource = load(Game.objetos.PACK_POCION)
 	if pocion != null:
-		out.append([pocion, Game.PACK_POCIONES_N])
+		out.append([pocion, Game.objetos.PACK_POCIONES_N])
 	return out
 
 
@@ -1047,9 +1047,9 @@ func _pick_pack(i: int) -> void:
 
 func _on_reclamar_pack() -> void:
 	var base: Resource = stacks[sel]["base"]
-	if Game.reclamar_pack_inicial(base):
+	if Game.objetos.reclamar_pack_inicial(base):
 		decir("Te llevas %s, el farolillo (ya puesto), %d carbones y %d pociones menores. Equipa el arma en el menú de personaje [C]." % [
-			str(base.get("nombre")), Game.PACK_CARBON_N, Game.PACK_POCIONES_N])
+			str(base.get("nombre")), Game.objetos.PACK_CARBON_N, Game.objetos.PACK_POCIONES_N])
 	else:
 		decir("El pack ya estaba reclamado.", false)
 	sel = 0

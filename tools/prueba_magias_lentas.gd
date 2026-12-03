@@ -58,7 +58,7 @@ func _lento(tipo: int) -> float:
 func _correr() -> void:
 	sala = preload("res://tools/prueba_sala_propia.gd").new()
 	add_child(sala)
-	if not await sala.arrancar("prueba_magias_lentas", Game.PISO_ARENA):
+	if not await sala.arrancar("prueba_magias_lentas", Game.reloj_pisos.PISO_ARENA):
 		print("MAL: no arranca la sala")
 		get_tree().quit(1)
 		return

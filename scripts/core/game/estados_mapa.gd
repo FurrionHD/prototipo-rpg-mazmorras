@@ -109,7 +109,7 @@ func apoyo_desde_mapa(spell: SpellData, pj: PersonajeData, lanzador: String, cur
 			return ""   # a manos vacias no hay acero que teñir
 		var elem: int = imbuir_desde_mapa(spell, pj, lanzador)
 		return "%s de %s" % [spell.imbue_texto(), Elementos.nombre(elem)]
-	if Game.player_hp(pj) <= 0.0:
+	if Game.numeros_jugador.player_hp(pj) <= 0.0:
 		return ""
 	var c: Combatant = Game.ficha.crear_player_combatant(pj)
 	var partes: PackedStringArray = []
@@ -334,7 +334,7 @@ func tick_heal(delta: float) -> void:
 	for p in Game.party:
 		if p.heal_left <= 0.0:
 			continue
-		var maxhp: float = Game.player_max_hp(p)
+		var maxhp: float = Game.numeros_jugador.player_max_hp(p)
 		if p.current_hp < 0.0:
 			p.current_hp = maxhp
 		var sube: float = minf(p.heal_rate * delta, p.heal_left)
@@ -430,7 +430,7 @@ func _turno_de_estados_fuera(p: PersonajeData) -> void:
 	if dano > 0.0:
 		# NO MATA: te deja al borde (1 de vida) y la muerte tiene que venir de un golpe. Es la misma
 		# regla que el KO del combate, y evita morir mirando el mapa sin nada que puedas hacer.
-		var antes: float = p.current_hp if p.current_hp >= 0.0 else Game.player_max_hp(p)
+		var antes: float = p.current_hp if p.current_hp >= 0.0 else Game.numeros_jugador.player_max_hp(p)
 		p.current_hp = maxf(1.0, antes - dano)
 		print("[estado] %s sufre %.1f fuera del combate | HP %.1f" % [p.nombre, dano, p.current_hp])
 	for nom in expirados:
@@ -462,7 +462,7 @@ func estados_speed_mult_grupo() -> float:
 # LOS CHIPS de lo que lleva puesto, para la linea del HUD ("" si no lleva nada). Ya calculados
 # (ver refrescar_cache_estados): el HUD los pide en cada frame.
 func etiqueta_estados(pj: PersonajeData = null) -> String:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	return p.estados_chip if p != null else ""
 
 
@@ -470,7 +470,7 @@ func etiqueta_estados(pj: PersonajeData = null) -> String:
 # etiqueta_estados pero SIN aplastar a un String, para poder pintar cada estado con su color (ver
 # scripts/ui/status_chip.gd). Tambien cacheado: lo pide el HUD del mapa.
 func chips_estados(pj: PersonajeData = null) -> Array:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	return p.estados_chips if p != null else []
 
 
@@ -574,9 +574,9 @@ func recortar_a_los_maximos(p: PersonajeData) -> void:
 	# recortar, y el 0 es que esta MUERTO. Con >= el suelo de 1 resucitaba a los caidos cada vez que
 	# les caducaba un estado.
 	if p.current_hp > 0.0:
-		p.current_hp = clampf(p.current_hp, 1.0, Game.player_max_hp(p))
+		p.current_hp = clampf(p.current_hp, 1.0, Game.numeros_jugador.player_max_hp(p))
 	if p.current_mp >= 0.0:
-		p.current_mp = clampf(p.current_mp, 0.0, Game.player_max_mp(p))
+		p.current_mp = clampf(p.current_mp, 0.0, Game.numeros_jugador.player_max_mp(p))
 
 
 # Multiplicador ACUMULADO de una clave del catalogo para los estados que lleva puestos por el MAPA
@@ -600,7 +600,7 @@ func tick_mana_pocion(delta: float) -> void:
 	for p in Game.party:
 		if p.mana_heal_left <= 0.0:
 			continue
-		var maxmp: float = Game.player_max_mp(p)
+		var maxmp: float = Game.numeros_jugador.player_max_mp(p)
 		if p.current_mp < 0.0:
 			p.current_mp = maxmp
 		var sube: float = minf(p.mana_heal_rate * delta, p.mana_heal_left)

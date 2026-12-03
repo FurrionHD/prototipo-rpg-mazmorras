@@ -53,7 +53,7 @@ func _correr() -> void:
 
 	print("--- 2. mundo compartido: lo de la sala")
 	Game.partidas.nueva_partida("Sala", {})
-	Game.mundo_compartido = true
+	Game.grupo.mundo_compartido = true
 	Net.activo = true
 	Net.es_host = true
 	Net.mundo_compartido = true
@@ -124,6 +124,6 @@ func _correr() -> void:
 	Net.activo = false
 	Net.es_host = false
 	Net.mundo_compartido = false
-	Game.mundo_compartido = false
+	Game.grupo.mundo_compartido = false
 	print("FIN: TODO BIEN" if fallos == 0 else "FIN: %d MAL" % fallos)
 	get_tree().quit(0 if fallos == 0 else 1)

@@ -215,7 +215,7 @@ func _equipo() -> Array:
 	var out: Array = []
 	for r in Upgrades.RAREZA_COLOR.size():
 		var copia: WeaponData = arma.duplicate() as WeaponData
-		Game.item_meta[copia] = {"tier": 1, "rareza": r, "mejoras": {}, "durabilidad": 1.0, "banda": 0}
+		Game.objetos.item_meta[copia] = {"tier": 1, "rareza": r, "mejoras": {}, "durabilidad": 1.0, "banda": 0}
 		# Sin pie: antes ponia "+r", que era la RAREZA disfrazada de nivel de mejora y se leia como lo
 		# que no era. El +N de verdad va ahora en su esquina y sale del propio objeto.
 		out.append({"item": copia, "pie": "",
@@ -241,7 +241,7 @@ func _mejoras() -> Array:
 		var n: int = NIVELES[i]
 		var copia: WeaponData = arma.duplicate() as WeaponData
 		# Las mejoras van por categoria; para pintar da igual cual sea, lo que cuenta es el total.
-		Game.item_meta[copia] = {"tier": 3, "rareza": Upgrades.Rareza.EPICO,
+		Game.objetos.item_meta[copia] = {"tier": 3, "rareza": Upgrades.Rareza.EPICO,
 			"mejoras": {"filo": n}, "durabilidad": 1.0, "banda": 0}
 		var ultima: bool = (i == NIVELES.size() - 1)
 		out.append({"item": copia, "pie": "Principal" if ultima else "",

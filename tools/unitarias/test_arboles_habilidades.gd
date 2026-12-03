@@ -158,7 +158,7 @@ func test_la_red_manda_la_montada_en_texto() -> void:
 
 func test_el_combatiente_lleva_las_montadas() -> void:
 	# Por la fabrica de verdad (Game.ficha.crear_player_combatant): un personaje con un nodo en una de sus habilidades.
-	var p: PersonajeData = Game.lider()
+	var p: PersonajeData = Game.grupo.lider()
 	var arma_antes = p.equipped_main
 	var sabidas_antes: Array = p.habilidades_aprendidas.duplicate()
 	p.equipped_main = load("res://resources/weapons/daga.tres")
@@ -787,7 +787,7 @@ func test_avance_cubierto_numeros() -> void:
 # QUE ESCUDO VALE (26/11, el jefe): el Avance cubierto solo con rodela; En guardia con la mano libre o con rodela, y con
 # rodela se come la Postura de rodela. La Guardia rota (26/11, el jefe), solo con el MEDIANO.
 func test_estoque_y_escudos() -> void:
-	var p: PersonajeData = Game.lider()
+	var p: PersonajeData = Game.grupo.lider()
 	var main_antes = p.equipped_main
 	var off_antes = p.equipped_off
 	var avance: AbilityData = load(AVANCE_RUTA)

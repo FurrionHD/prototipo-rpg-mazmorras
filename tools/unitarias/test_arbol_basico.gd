@@ -81,7 +81,7 @@ func test_lo_que_lleva_la_mano() -> void:
 
 
 func test_la_mano_del_combatiente() -> void:
-	var p: PersonajeData = Game.lider()
+	var p: PersonajeData = Game.grupo.lider()
 	var antes_main = p.equipped_main
 	var antes_off = p.equipped_off
 	var antes_arbol: Dictionary = p.basico_arbol.duplicate(true)

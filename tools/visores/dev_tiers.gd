@@ -142,7 +142,7 @@ func _tope_real() -> int:
 func _celda(tier: int, rareza: int) -> Control:
 	var w: WeaponData = load("res://resources/weapons/espada_larga.tres") as WeaponData
 	var copia: WeaponData = w.duplicate() as WeaponData
-	Game.item_meta[copia] = {"tier": tier, "rareza": rareza, "mejoras": {},
+	Game.objetos.item_meta[copia] = {"tier": tier, "rareza": rareza, "mejoras": {},
 		"durabilidad": 1.0, "banda": 0}
 	var c := CeldaObjeto.new()
 	c.custom_minimum_size = Vector2(LADO, LADO)

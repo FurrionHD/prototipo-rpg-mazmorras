@@ -773,14 +773,14 @@ func _crear_mi_personaje_en_mundo_ajeno(nombre_mundo: String) -> void:
 			# Se arma un PersonajeData con lo elegido y se manda: el ANFITRION es quien lo guarda en
 			# el mundo (es suyo mientras tenga el cerrojo) y me lo devuelve ya empaquetado.
 			var pj := PersonajeData.new()
-			pj.nombre = n.strip_edges() if n.strip_edges() != "" else Game.NOMBRE_POR_DEFECTO
+			pj.nombre = n.strip_edges() if n.strip_edges() != "" else Game.grupo.NOMBRE_POR_DEFECTO
 			pj.aspecto = PersonajeData.aspecto_nuevo(asp.get("color", pj.color))
 			pj.aplicar_aspecto(asp)
-			# EL UID, A MANO. Este personaje no pasa por Game.fichar(), que es el unico sitio que lo
+			# EL UID, A MANO. Este personaje no pasa por Game.grupo.fichar(), que es el unico sitio que lo
 			# pone, asi que salia con uid "" y llegaba asi al mundo del host. Un uid vacio es un
 			# personaje FANTASMA: no se le puede mirar si esta de encargo (uid_de_encargo("") = 0), no
 			# se le encuentra por uid, y en el reparto de la excelia de un encargo aparecia como "?".
-			Game.asegurar_uid(pj)
+			Game.grupo.asegurar_uid(pj)
 			Net.partida.mandar_alta_personaje(pj)
 			_decir("Creando tu personaje en el mundo..."))
 

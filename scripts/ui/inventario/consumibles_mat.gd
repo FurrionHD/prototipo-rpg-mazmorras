@@ -72,8 +72,8 @@ func _preview_consumible(vb: VBoxContainer) -> void:
 		# Lo que el lider SABE y lo que lleva PUESTO, que ya no son lo mismo: aprender no tiene tope
 		# y el %d/%d es solo de las manos.
 		_menu._row(vb, "Hechizos", "%d sabidos  ·  lleva %d / %d" % [
-			Game.saber.hechizos_sabidos(Game.lider()).size(),
-			Game.saber.hechizos_equipados(Game.lider()).size(), Game.saber.MAX_HECHIZOS])
+			Game.saber.hechizos_sabidos(Game.grupo.lider()).size(),
+			Game.saber.hechizos_equipados(Game.grupo.lider()).size(), Game.saber.MAX_HECHIZOS])
 	elif cons.es_plato() or cons.es_brebaje_de_estado():
 		# La ficha del plato ya trae QUE hace y CUANTO dura, todo derivado de sus efectos: aqui no se
 		# escribe ni un numero (ver ConsumableData.resumen_plato). El ANTIDOTO tambien (06/11: salia por la rama de
@@ -85,7 +85,7 @@ func _preview_consumible(vb: VBoxContainer) -> void:
 		_menu._row(vb, "Atracción", cons.resumen(0.0, 0.0))
 		_menu._row(vb, "Puesto", "sí" if Game.cebo_activo == cons else "no")
 	else:
-		_menu._row(vb, "Efecto", cons.resumen(Game.player_max_hp(), Game.player_max_mp(), Game.lider().nombre))
+		_menu._row(vb, "Efecto", cons.resumen(Game.numeros_jugador.player_max_hp(), Game.numeros_jugador.player_max_mp(), Game.grupo.lider().nombre))
 		# Solo lo que se reparte (las pociones): la piedra de retorno decia "En combate: 1 turnos".
 		if cons.cura_hp() or cons.da_mana():
 			_menu._row(vb, "Se reparte en", cons.reparto_txt())
@@ -120,7 +120,7 @@ func _preview_consumible(vb: VBoxContainer) -> void:
 	elif a_alguien and (_menu.usar_inv._candidatos_uso(cons).size() > 1 or cons.es_grimorio()):
 		MenuScaffold._TPastillasModal.pastilla(vb, _menu.usar_inv._verbo_usar(cons), _menu.usar_inv._abrir_modal_usar.bind(cons))
 	else:
-		var solo: PersonajeData = Game.lider()
+		var solo: PersonajeData = Game.grupo.lider()
 		var motivo: String = _menu.usar_inv._motivo_bloqueo(cons, solo) if a_alguien else ""
 		MenuScaffold._TPastillasModal.pastilla(vb, _menu.usar_inv._verbo_usar(cons), _on_usar.bind(cons), true, motivo == "")
 		if motivo != "":

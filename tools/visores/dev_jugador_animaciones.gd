@@ -84,7 +84,7 @@ func _ready() -> void:
 	_muneco.position = CENTRO
 	add_child(_muneco)
 
-	var pj: PersonajeData = Game.lider()
+	var pj: PersonajeData = Game.grupo.lider()
 	_muneco.tenir(pj.color, 0.0)
 	_muneco.poner_cara(pj.textura())
 
@@ -211,7 +211,7 @@ func _cargar_escudos() -> void:
 # elegido -- son excluyentes, igual que en el juego: equipped_off es UN solo campo) y remonta el
 # muñeco.
 func _reequipar() -> void:
-	var pj: PersonajeData = Game.lider()
+	var pj: PersonajeData = Game.grupo.lider()
 	var item = _armas[_arma_i]["res"]
 	pj.equipped_main = item
 	var escudo = _escudos[_escudo_i]["res"]

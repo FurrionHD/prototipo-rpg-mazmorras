@@ -40,7 +40,7 @@ var _cofre_mirror: Array = []
 var _cofre_consum_mirror: Dictionary = {}
 # ENCARGOS: la lista es del MUNDO y la lleva el host. El cliente solo tiene el reflejo.
 # Y el ROSTER: quien hay en el hogar de TODOS (con su poder y si esta fuera), porque el invitado
-# tiene Game.jugadores_mundo vacio a proposito -- los demas jugadores son cosa del host -- y sin
+# tiene Game.grupo.jugadores_mundo vacio a proposito -- los demas jugadores son cosa del host -- y sin
 # esta lista no podria ni ver a los personajes de su compañero para mandarlos.
 var _encargos_mirror: Array = []
 var _roster_mirror: Array = []
@@ -48,7 +48,7 @@ var _roster_mirror: Array = []
 var _tiradas_novato_mirror: int = 0
 # SOLO HOST: identidad -> las filas del hogar de ESE jugador, EN VIVO, calculadas por el.
 #
-# Antes las filas de los demas se sacaban de Game.jugadores_mundo, que es una FOTO que solo se
+# Antes las filas de los demas se sacaban de Game.grupo.jugadores_mundo, que es una FOTO que solo se
 # refresca con el autoguardado (~60 s). Con eso, el invitado veia sus PROPIOS personajes a traves de
 # una copia rancia del host: si acababa de meter a alguien en su equipo, al compañero le seguia
 # apareciendo libre, y los suyos se le caian del selector por un 'en_equipo' desfasado. Ahora cada
@@ -56,7 +56,7 @@ var _tiradas_novato_mirror: int = 0
 # equipo PUESTO, y eso solo lo sabe su dueño.
 var _roster_ajeno: Dictionary = {}
 # Hay que republicar/redifundir el hogar en el proximo frame. Es un FLAG y no un envio directo a
-# proposito: _difundir_hogar -> _set_encargos -> Game.sacar_del_equipo marcaria sucio DENTRO de la
+# proposito: _difundir_hogar -> _set_encargos -> Game.grupo.sacar_del_equipo marcaria sucio DENTRO de la
 # recepcion de una difusion, y con envio inmediato eso son dos clientes difundiendose en bucle.
 # Agrupado por frame, meter y sacar a cuatro personas seguidas es UNA sola publicacion.
 var _hogar_sucio: bool = false
@@ -326,8 +326,8 @@ func _vistos_de_todos() -> Dictionary:
 	var out: Dictionary = Game.materiales_vistos.duplicate()
 	for k in Game.materiales_taller.vistos_mundo:
 		out[k] = true
-	for ident in Game.jugadores_mundo:
-		var jd = Game.jugadores_mundo[ident]
+	for ident in Game.grupo.jugadores_mundo:
+		var jd = Game.grupo.jugadores_mundo[ident]
 		if jd is JugadorData:
 			for k in (jd as JugadorData).materiales_vistos:
 				out[k] = true
@@ -629,7 +629,7 @@ func _set_encargos(lista: Array) -> void:
 	# gana el estado que difunde el host y cada maquina se ajusta sola.
 	for pj in Game.plantilla.duplicate():
 		if Game.party.has(pj) and Game.encargos_grupo.esta_de_encargo(pj):
-			Game.sacar_del_equipo(pj)
+			Game.grupo.sacar_del_equipo(pj)
 	Net.hogar_cambiado.emit()
 
 
@@ -641,7 +641,7 @@ func _set_roster_hogar(z: Array) -> void:
 
 
 # QUIEN HAY EN EL HOGAR, de todos los jugadores. Solo lectura: lo justo para pintar la fila y decidir
-# si se le puede mandar. El invitado no tiene los PersonajeData de su compañero (Game.jugadores_mundo
+# si se le puede mandar. El invitado no tiene los PersonajeData de su compañero (Game.grupo.jugadores_mundo
 # esta vacio en su maquina a proposito), asi que sin esto no podria mandar a nadie que no sea suyo.
 func _construir_roster() -> Array:
 	var out: Array = []
@@ -665,8 +665,8 @@ func _construir_roster() -> Array:
 	# perfectamente buena.
 	# DOS PASADAS: primero los conectados (en vivo) y despues las fotos, para que una copia rancia nunca
 	# llegue antes que la fila buena del mismo personaje.
-	for id in Game.jugadores_mundo:
-		var jd: JugadorData = Game.jugadores_mundo[id]
+	for id in Game.grupo.jugadores_mundo:
+		var jd: JugadorData = Game.grupo.jugadores_mundo[id]
 		if jd == null or not _roster_ajeno.has(id):
 			continue
 		for f in (_roster_ajeno[id] as Array):
@@ -680,8 +680,8 @@ func _construir_roster() -> Array:
 				continue
 			vistos[String(fila.get("uid", ""))] = true
 			out.append(fila)
-	for id in Game.jugadores_mundo:
-		var jd: JugadorData = Game.jugadores_mundo[id]
+	for id in Game.grupo.jugadores_mundo:
+		var jd: JugadorData = Game.grupo.jugadores_mundo[id]
 		if jd == null or _roster_ajeno.has(id):
 			continue
 		for pj in jd.personajes:
@@ -704,7 +704,7 @@ func _mis_filas_hogar() -> Array:
 
 
 # Mi hogar ha cambiado (he metido o sacado a alguien del equipo, o he fichado). No manda nada aqui:
-# lo agrupa _process. Lo llaman Game.meter_en_equipo / sacar_del_equipo / fichar, que son el embudo
+# lo agrupa _process. Lo llaman Game.grupo.meter_en_equipo / sacar_del_equipo / fichar, que son el embudo
 # por el que pasan las teclas, la taberna, el Hogar y el cupo de sesion.
 func marcar_hogar_sucio() -> void:
 	if Net.activo:
@@ -744,7 +744,7 @@ func _fila_roster(pj: PersonajeData, dueno: String, dueno_nombre: String) -> Dic
 	# encargo gana y el equipo cede (ver _set_encargos) en vez de fiarse de este dato.
 	var en_equipo: bool = Game.party.has(pj)
 	if dueno != Identidad.id:
-		var jd: JugadorData = Game.jugadores_mundo.get(dueno)
+		var jd: JugadorData = Game.grupo.jugadores_mundo.get(dueno)
 		# POR UID, no por instancia (10/10): el pj de la foto y los de su 'equipo' no son el mismo objeto al cargar.
 		en_equipo = jd != null and jd.equipo.any(func(o) -> bool:
 			return o is PersonajeData and String((o as PersonajeData).uid) == String(pj.uid))
@@ -851,7 +851,7 @@ func _set_excelia_encargo(entradas: Array) -> void:
 	var tocados: int = 0
 	for g in entradas:
 		var d := g as Dictionary
-		var pj: PersonajeData = Game.pj_por_uid(String(d.get("uid", "")))
+		var pj: PersonajeData = Game.grupo.pj_por_uid(String(d.get("uid", "")))
 		if pj == null:
 			# Puede pasar si el save de este jugador es anterior al uid y el backfill le puso otro.
 			# Se avisa en vez de callarlo: perder excelia en silencio es de lo peor que puede hacer
@@ -878,7 +878,7 @@ func mandar_partes_encargo(identidad: String, partes: Array) -> void:
 func _set_partes_encargo(partes: Array) -> void:
 	for p in partes:
 		var parte := p as Dictionary
-		var pj: PersonajeData = Game.pj_por_uid(String(parte.get("uid", "")))
+		var pj: PersonajeData = Game.grupo.pj_por_uid(String(parte.get("uid", "")))
 		if pj == null:
 			push_warning("[encargos] llega un parte de trabajo para un uid que no tengo: %s"
 				% String(parte.get("uid", "")))

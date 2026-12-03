@@ -148,11 +148,11 @@ func _otro(yo: Combatant) -> Combatant:
 func _correr() -> void:
 	sala = preload("res://tools/prueba_sala_propia.gd").new()
 	add_child(sala)
-	if not await sala.arrancar(_nombre(), Game.PISO_ARENA):
+	if not await sala.arrancar(_nombre(), Game.reloj_pisos.PISO_ARENA):
 		print("MAL: no arranca la sala")
 		get_tree().quit(1)
 		return
-	for pj in [Game.lider()] + Game.companeros():
+	for pj in [Game.grupo.lider()] + Game.grupo.companeros():
 		pj.equipped_main = load(_arma_main())
 		pj.equipped_off = load(_arma_off()) if _arma_off() != "" else null
 	for i in 3:

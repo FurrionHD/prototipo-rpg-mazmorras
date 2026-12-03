@@ -13,7 +13,7 @@
 #  Va CON VENTANA (nada de --headless): un Control no se coloca ni se dibuja sin superficie de
 #  render, y en headless la captura sale en negro.
 #
-#  Y con process_mode = ALWAYS: el inventario PAUSA el arbol al abrirse (Game.abrir_menu), asi que
+#  Y con process_mode = ALWAYS: el inventario PAUSA el arbol al abrirse (Game.menus_juego.abrir_menu), asi que
 #  sin esto el propio visor se congela en el primer await y no llega a capturar nada.
 #
 #  Doble clic en herramientas/ver_inventario.bat, o:
@@ -303,7 +303,7 @@ func _llenar() -> void:
 func _grupo() -> void:
 	if Game.party.size() >= 4:
 		return
-	var base: PersonajeData = Game.lider()   # crea el original si aun no hay ninguno
+	var base: PersonajeData = Game.grupo.lider()   # crea el original si aun no hay ninguno
 	var nombres := ["Sedaki", "Nurit", "Bram"]
 	var vidas := [1.0, 0.55, 0.18]
 	for i in nombres.size():
@@ -318,10 +318,10 @@ func _grupo() -> void:
 	for i in Game.party.size():
 		var pj2: PersonajeData = Game.party[i]
 		var frac: float = 1.0 if i == 0 else float(vidas[mini(i - 1, vidas.size() - 1)])
-		# current_hp / current_mp son los campos de la ficha; Game.player_hp los lee de ahi y devuelve
+		# current_hp / current_mp son los campos de la ficha; Game.numeros_jugador.player_hp los lee de ahi y devuelve
 		# el maximo cuando valen -1 (o sea "a tope, sin tocar").
-		pj2.current_hp = Game.player_max_hp(pj2) * frac
-		pj2.current_mp = Game.player_max_mp(pj2) * clampf(frac + 0.15, 0.0, 1.0)
+		pj2.current_hp = Game.numeros_jugador.player_max_hp(pj2) * frac
+		pj2.current_mp = Game.numeros_jugador.player_max_mp(pj2) * clampf(frac + 0.15, 0.0, 1.0)
 
 
 # La pestaña EQUIPO: mochilas, las cuatro herramientas, farolillos y carbon. Con una puesta de cada
@@ -332,7 +332,7 @@ func _equipo() -> void:
 	if mo != null:
 		for r in 4:
 			var c: BackpackData = mo.duplicate() as BackpackData
-			Game.item_meta[c] = {"tier": (r % 3) + 1, "rareza": r * 2, "mejoras": {},
+			Game.objetos.item_meta[c] = {"tier": (r % 3) + 1, "rareza": r * 2, "mejoras": {},
 				"durabilidad": 1.0, "banda": 0}
 			Game.owned_mochilas.append(c)
 		Game.mochila_equipo = Game.owned_mochilas[2]
@@ -346,7 +346,7 @@ func _equipo() -> void:
 			continue
 		for k in 2:
 			var c2: ToolData = t.duplicate() as ToolData
-			Game.item_meta[c2] = {"tier": (r2 % 3) + 1, "rareza": (r2 * 3 + k) % 8, "mejoras": {},
+			Game.objetos.item_meta[c2] = {"tier": (r2 % 3) + 1, "rareza": (r2 * 3 + k) % 8, "mejoras": {},
 				"durabilidad": 1.0, "banda": 0}
 			Game.owned_tools.append(c2)
 		r2 += 1
@@ -385,7 +385,7 @@ func _armas() -> void:
 		for k in 2:
 			var copia: WeaponData = w.duplicate() as WeaponData
 			var rar: int = (r * 2 + k) % 8
-			Game.item_meta[copia] = {"tier": (r % 3) + 1, "rareza": rar, "mejoras": _mejoras(rar, r + k),
+			Game.objetos.item_meta[copia] = {"tier": (r % 3) + 1, "rareza": rar, "mejoras": _mejoras(rar, r + k),
 				"durabilidad": 1.0 - float(r) * 0.09, "banda": 0}
 			Game.owned_weapons.append(copia)
 		r += 1
@@ -403,7 +403,7 @@ func _armas() -> void:
 			if it == null:
 				continue
 			var copia2: Resource = it.duplicate()
-			Game.item_meta[copia2] = {"tier": (r % 3) + 1, "rareza": r % 8,
+			Game.objetos.item_meta[copia2] = {"tier": (r % 3) + 1, "rareza": r % 8,
 				"mejoras": _mejoras(r % 8, r), "durabilidad": 1.0, "banda": 0}
 			Game.owned_weapons.append(copia2)
 			r += 1
@@ -422,7 +422,7 @@ func _armaduras() -> void:
 		if a == null:
 			continue
 		var copia: ArmorData = a.duplicate() as ArmorData
-		Game.item_meta[copia] = {"tier": (r % 3) + 1, "rareza": r % 8,
+		Game.objetos.item_meta[copia] = {"tier": (r % 3) + 1, "rareza": r % 8,
 			"mejoras": _mejoras(r % 8, r + 1), "durabilidad": 1.0, "banda": 0}
 		Game.owned_armor.append(copia)
 		r += 1

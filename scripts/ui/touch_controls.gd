@@ -70,7 +70,7 @@ var _desde_refresco: int = 0
 
 func _ready() -> void:
 	layer = 6   # encima del HUD (5), muy por debajo del combate (100)
-	# Los menus pausan el arbol (ver Game.abrir_menu): sin esto la capa se congela y, si un boton
+	# Los menus pausan el arbol (ver Game.menus_juego.abrir_menu): sin esto la capa se congela y, si un boton
 	# de fijar se quedo hundido, no habria quien lo soltara.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_to_group("touch_controls")
@@ -96,7 +96,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	# Con una pantalla delante, fuera: el combate, la bolsa y los minijuegos traen sus propios
 	# botones y este overlay solo estorbaria (y el joystick moveria al jugador por detras).
-	var estorba: bool = Game.hay_modal() or Game.inventory_open or Game.partidas.debug_panel_open
+	var estorba: bool = Game.modales.hay_modal() or Game.inventory_open or Game.partidas.debug_panel_open
 	if estorba == visible:
 		visible = not estorba
 		if estorba:

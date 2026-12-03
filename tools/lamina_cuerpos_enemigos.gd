@@ -70,7 +70,7 @@ func _personaje_al_lado(e: Node2D) -> void:
 	e.set_meta("pj_al_lado", n)
 	var m := MunecoJugador.new()
 	n.add_child(m)
-	m.montar(Game.lider())
+	m.montar(Game.grupo.lider())
 	m.tenir(Game.player_color, Game.player_metalico)
 	m.poner_cara(Game.caras.textura_cuerpo())
 	m.animar(PoseJugador.animacion(Vector2.DOWN, 0, false))
@@ -97,7 +97,7 @@ func _muneco_florecido(pj: PersonajeData, pos: Vector2, semilla: int) -> void:
 	n.add_child(m)
 	m.montar(pj)
 	m.tenir(pj.color, pj.metalico)
-	if pj == Game.lider():
+	if pj == Game.grupo.lider():
 		m.poner_cara(Game.caras.textura_cuerpo())
 	m.animar(PoseJugador.animacion(Vector2.DOWN, 0, false))
 	m.modulate = TacticoHongos.TINTE
@@ -131,7 +131,7 @@ func _correr() -> void:
 	# (09/11) Entrar a la arena va por la red: sin sala no se entra. Se arranca una propia (como las pruebas de pelea).
 	var sala = preload("res://tools/prueba_sala_propia.gd").new()
 	add_child(sala)
-	if not await sala.arrancar("lamina_cuerpos", Game.PISO_ARENA):
+	if not await sala.arrancar("lamina_cuerpos", Game.reloj_pisos.PISO_ARENA):
 		print("[lamina] no arranca la sala")
 		get_tree().quit(1)
 		return
@@ -245,8 +245,8 @@ func _correr() -> void:
 		capa.queue_free()
 	# LA PAGINA DE TUS PERSONAJES FLORECIDOS: el lider y dos mas (del grupo y, si no llega, de la plantilla).
 	if _florecido:
-		var pjs: Array = [Game.lider()]
-		for o in Game.companeros() + Game.plantilla:
+		var pjs: Array = [Game.grupo.lider()]
+		for o in Game.grupo.companeros() + Game.plantilla:
 			if pjs.size() < 3 and o != null and not pjs.has(o):
 				pjs.append(o)
 		var esq_p: Vector2 = origen + Vector2(paginas * PASO.x * (COLUMNAS + 1), 0)

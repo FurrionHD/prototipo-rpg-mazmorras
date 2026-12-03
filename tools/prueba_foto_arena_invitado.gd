@@ -38,17 +38,17 @@ func _ready() -> void:
 	jd.dinero = 109102
 	Game.partidas.limpiar_mundo_heredado()
 	Game.partidas.aplicar_jugador_mundo(jd, 0)
-	_ok("tras adoptar llevo a mi personaje del mundo", Game.lider() != null and Game.lider().nombre == "Agirato ochinan")
+	_ok("tras adoptar llevo a mi personaje del mundo", Game.grupo.lider() != null and Game.grupo.lider().nombre == "Agirato ochinan")
 
 	# 3) Llego al pueblo: su red de seguridad de la arena.
 	Game.dev.salir_de_arena()
-	_ok("en el pueblo sigo siendo mi personaje del mundo (soy '%s')" % Game.lider().nombre,
-		Game.lider().nombre == "Agirato ochinan")
+	_ok("en el pueblo sigo siendo mi personaje del mundo (soy '%s')" % Game.grupo.lider().nombre,
+		Game.grupo.lider().nombre == "Agirato ochinan")
 	_ok("y con mi dinero del mundo (tengo %d)" % Game.money, Game.money == 109102)
 	# Y lo que le mandaria a la sala al guardar es eso mismo.
 	var enviado: JugadorData = Game.partidas.mi_jugador_data()
 	_ok("lo que se manda a guardar lleva mi dinero (%d)" % enviado.dinero, enviado.dinero == 109102)
 
-	Game.mundo_compartido = false
+	Game.grupo.mundo_compartido = false
 	print("RESULTADO: %s (%d mal)" % ["TODO BIEN" if _malos == 0 else "HAY FALLOS", _malos])
 	get_tree().quit(1 if _malos > 0 else 0)

@@ -66,11 +66,11 @@ func _hasta(cond: Callable, tope: float) -> bool:
 
 
 func _abrir_menu() -> void:
-	Game.entrar_modal(Game.Modal.MENU, TOKEN_MENU)
+	Game.modales.entrar_modal(Game.menus_juego.Modal.MENU, TOKEN_MENU)
 
 
 func _cerrar_menu() -> void:
-	Game.salir_modal(TOKEN_MENU)
+	Game.modales.salir_modal(TOKEN_MENU)
 
 
 # Donde dice la sala que esta cada enemigo vivo (id -> Vector2).
@@ -115,7 +115,7 @@ func _suma_barras(p: Node) -> float:
 func _guion() -> void:
 	# --- 1) La arena, con dos slimes lejos ---
 	Game.dev.entrar_arena_de_pruebas()
-	_ok(await _hasta(func(): return Net._mi_lugar == "piso:%d" % Game.PISO_ARENA, 40.0), "entro en la arena")
+	_ok(await _hasta(func(): return Net._mi_lugar == "piso:%d" % Game.reloj_pisos.PISO_ARENA, 40.0), "entro en la arena")
 	await _esperar(3.0)
 	Net.pisos.pedir_piso_arena(15)   # que la pelea dure: con los del piso 1 mi grupo acaba en dos golpes
 	await _esperar(1.0)
@@ -207,7 +207,7 @@ func _guion() -> void:
 	_ok(await _hasta(func(): return enemigo_libre() != null, 20.0), "hay enemigos en el piso")
 	# La excelia la gana QUIEN ACTUA (26/10: a veces los golpes los da un compañero y el lider no gana nada): se mira el
 	# grupo entero, y para la ranura se apunta al que mas ha ganado.
-	var grupo: Array = [Game.lider()] + Game.companeros()
+	var grupo: Array = [Game.grupo.lider()] + Game.grupo.companeros()
 	var antes: Dictionary = {}
 	for pj in grupo:
 		antes[pj.uid] = _excelia(pj)
@@ -243,7 +243,7 @@ func _vuelta(uid: String, excelia: float) -> void:
 	_ok(await _hasta(func(): return Net._mi_lugar == "piso:1", 60.0), "la sala me devuelve al piso 1 (%s)" % Net._mi_lugar)
 	_ok(_flash == 0, "sin ver el pueblo por el camino (%d fotogramas con el pueblo destapado)" % _flash)
 	var suyo = null   # el del grupo que mas gano en la pelea (ver el final de _guion)
-	for pj in [Game.lider()] + Game.companeros():
+	for pj in [Game.grupo.lider()] + Game.grupo.companeros():
 		if pj != null and pj.uid == uid:
 			suyo = pj
 	_ok(suyo != null, "con el mismo grupo (esta %s)" % uid)

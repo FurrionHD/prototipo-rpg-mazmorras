@@ -54,7 +54,7 @@ func _correr() -> void:
 	# como prueba_mut_acechador: su propia sala en la arena (sin red de por medio)
 	var sala = preload("res://tools/prueba_sala_propia.gd").new()
 	add_child(sala)
-	if not await sala.arrancar("ver_cazador", Game.PISO_ARENA):
+	if not await sala.arrancar("ver_cazador", Game.reloj_pisos.PISO_ARENA):
 		print("[ver] no arranca la sala")
 		return
 	# LA SALA PINTA EL PISO EN SU SubViewport (servidor_pisos: cada piso en su mundo) y no se ve: a la ventana

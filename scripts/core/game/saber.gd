@@ -56,14 +56,14 @@ func _set_hechizos(p: PersonajeData) -> Array:
 # El set con los huecos, en COPIA. Para quien necesita el indice de la ranura: el gestor donde se
 # arrastra y cualquier pantalla que numere "1. / 2. / 3.".
 func hechizos_con_huecos(pj: PersonajeData = null) -> Array:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	return _set_hechizos(p).duplicate()
 
 
 # LO QUE LLEVA PUESTO de verdad, sin los huecos. Para quien solo quiere saber CUALES lleva y le da
 # igual donde (contar, listar en combate, validar). Si te importa el ORDEN, usa hechizos_con_huecos.
 func hechizos_equipados(pj: PersonajeData = null) -> Array:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	var out: Array = []
 	for s in _set_hechizos(p):
 		if s != null:
@@ -72,7 +72,7 @@ func hechizos_equipados(pj: PersonajeData = null) -> Array:
 
 
 func hechizos_llenos(pj: PersonajeData = null) -> bool:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	return not _set_hechizos(p).has(null)
 
 
@@ -85,7 +85,7 @@ func hechizos_llenos(pj: PersonajeData = null) -> bool:
 # propio, la ficha que llega por red y el personaje reclutado -- y con un solo sitio no hay forma
 # de que a alguno se le olvide.
 func hechizos_sabidos(pj: PersonajeData = null) -> Array:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	# EL HECHIZO DEL ARMA SE SALTA LAS DOS MIGRACIONES DE ABAJO, y es la parte delicada de todo el
 	# asunto: va EQUIPADO SIN ESTAR APRENDIDO, que es un estado que antes no existia. Las dos
 	# migraciones dan por hecho lo contrario ("si lo llevas puesto, es que te lo sabes") y apuntarian
@@ -114,7 +114,7 @@ func hechizos_sabidos(pj: PersonajeData = null) -> Array:
 # secundaria; no pueden coincidir (el baston es de dos manos), pero si alguna vez coincidieran manda
 # la principal.
 func hechizo_del_arma(pj: PersonajeData = null) -> SpellData:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	var main = p.equipped_main
 	if main is WeaponData and main.hechizo_base != null:
 		return main.hechizo_base
@@ -130,7 +130,7 @@ func hechizo_del_arma(pj: PersonajeData = null) -> SpellData:
 #
 # Estan separadas justo por eso: mezclarlas hacia que el prestado acabara en el save.
 func hechizos_disponibles(pj: PersonajeData = null) -> Array:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	var out: Array = hechizos_sabidos(p).duplicate()
 	var prestado: SpellData = hechizo_del_arma(p)
 	if prestado != null and not out.has(prestado):
@@ -169,7 +169,7 @@ func _sincronizar_hechizo_del_arma(p: PersonajeData, antes: SpellData) -> void:
 # aprende igual y ya lo colocaras tu.
 # Devuelve false solo si ya te lo sabias.
 func aprender_hechizo(spell: SpellData, pj: PersonajeData = null) -> bool:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	if spell == null or hechizos_sabidos(p).has(spell):
 		return false
 	p.hechizos_aprendidos.append(spell)
@@ -181,7 +181,7 @@ func aprender_hechizo(spell: SpellData, pj: PersonajeData = null) -> bool:
 # "Poner" no elige sitio; para eso esta el arrastre, que llama a colocar_hechizo).
 # false si no te lo sabes, si ya lo llevas o si no te queda ningun hueco.
 func equipar_hechizo(spell: SpellData, pj: PersonajeData = null) -> bool:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	if spell == null:
 		return false
 	if not hechizos_disponibles(p).has(spell):
@@ -209,7 +209,7 @@ func equipar_hechizo(spell: SpellData, pj: PersonajeData = null) -> bool:
 #     "ya lo llevas". Por eso se mira el ESTADO FINAL y no lo que devuelve nadie: fiarse de ese
 #     false desmarcaba la casilla de un hechizo que si habia entrado.
 func conceder_y_equipar_hechizo(spell: SpellData, pj: PersonajeData = null) -> bool:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	if spell == null:
 		return false
 	if not hechizos_sabidos(p).has(spell):
@@ -223,7 +223,7 @@ func conceder_y_equipar_hechizo(spell: SpellData, pj: PersonajeData = null) -> b
 # poner cuando quieras. Deja el hueco VACIO en su sitio: las otras magias no se mueven por esto
 # (antes el erase() las corria todas una posicion hacia delante).
 func quitar_hechizo(spell: SpellData, pj: PersonajeData = null) -> void:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	var crudo: Array = _set_hechizos(p)
 	var i: int = crudo.find(spell)
 	if i >= 0:
@@ -276,7 +276,7 @@ func habilidades_de_item(it: Resource) -> Array:
 # antes vivia dentro de _aplicar_loadout; se saco aqui porque ahora lo miran tambien el menu
 # del maestro y habilidades_equipadas.
 func pool_habilidades(pj: PersonajeData = null) -> Array:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	var pool: Array = []
 	var tiene_escudo: bool = p.equipped_off is ShieldData
 	# Mano secundaria LIBRE = vacia o con varita (WandData no pesa ni estorba el movimiento).
@@ -310,7 +310,7 @@ func pool_habilidades(pj: PersonajeData = null) -> Array:
 # como el dual sube golpes y coste. Es la version FUERA de combate de Combatant.ability_manos, para
 # que el menu del maestro pueda enseñar el mismo resumen() que veras luego en la pelea.
 func manos_de(ab: AbilityData, pj: PersonajeData = null) -> int:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	if ab == null:
 		return 1
 	# Por la PLANTILLA de cada arma, no por la copia guardada (ver habilidades_de_item): con la copia,
@@ -327,7 +327,7 @@ func habilidad_desbloqueada(ab: AbilityData, pj: PersonajeData = null) -> bool:
 		return false
 	if ab.inicial:
 		return true
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	return p.habilidades_aprendidas.has(ab)
 
 
@@ -340,7 +340,7 @@ func habilidad_desbloqueada(ab: AbilityData, pj: PersonajeData = null) -> bool:
 # cabe (los cuatro huecos llenos) o no lleva esa arma, se queda sabida y la coloca en su ficha:
 # el tope es lo que obliga a elegir, y eso no se toca.
 func aprender_habilidad(ab: AbilityData, pj: PersonajeData = null) -> bool:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	if ab == null or habilidad_desbloqueada(ab, p):
 		return false
 	if not Game.tienda.gastar(ab.precio):
@@ -355,7 +355,7 @@ func aprender_habilidad(ab: AbilityData, pj: PersonajeData = null) -> bool:
 # que diga el nodo (Mejoras.motivo_no: los anteriores, la rama que cierra, nivel, dominio y oro) y cobra el oro.
 # Devuelve "" si lo coge, o por que no (para la pantalla). Lo de antes no se pierde: el nodo se SUMA.
 func coger_nodo(base: Resource, id: StringName, pj: PersonajeData = null) -> String:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	if base == null:
 		return "no hay habilidad"
 	var motivo: String = Mejoras.motivo_no(p, base, id, int(p.level), Game.money)
@@ -374,7 +374,7 @@ func coger_nodo(base: Resource, id: StringName, pj: PersonajeData = null) -> Str
 
 # EL INTERRUPTOR que pidio el jefe: llevar una habilidad o magia a la pelea SIN sus mejoras (la ficha tal cual).
 func poner_sin_mejoras(base: Resource, sin: bool, pj: PersonajeData = null) -> void:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	if base == null:
 		return
 	if sin:
@@ -388,14 +388,14 @@ func poner_sin_mejoras(base: Resource, sin: bool, pj: PersonajeData = null) -> v
 # ------------------------------------------------------------------------------------------------
 # Lo que lleva un personaje en el basico de un TIPO de arma: {"pasos": n, "fac": {id: rango}} (vacio = nada).
 func basico_de(tipo: int, pj: PersonajeData = null) -> Dictionary:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	var d = (p.basico_arbol as Dictionary).get(str(tipo))
 	return d if d is Dictionary else {"pasos": 0, "fac": {}}
 
 
 # COMPRAR EL PASO SIGUIENTE de la linea del basico de ese tipo de arma. "" si lo compra; si no, por que.
 func comprar_paso_basico(tipo: int, pj: PersonajeData = null) -> String:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	if tipo == WeaponData.Tipo.PUNOS:
 		return "los puños no tienen árbol"
 	var d: Dictionary = basico_de(tipo, p).duplicate(true)
@@ -419,7 +419,7 @@ func comprar_paso_basico(tipo: int, pj: PersonajeData = null) -> String:
 
 # COGER UN NODO DEL ARBOL DEL BASICO: el paso del piso 12 de ese nivel con su facultad (nueva o +1 rango). "" si lo coge.
 func comprar_nodo_basico(tipo: int, col: int, id: String, pj: PersonajeData = null) -> String:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	var d: Dictionary = basico_de(tipo, p)
 	var motivo: String = BasicoArbol.motivo_no_nodo(tipo, d, col, id, int(p.level), int(p.piso_hondo), Game.money)
 	if motivo != "":
@@ -435,7 +435,7 @@ func comprar_nodo_basico(tipo: int, col: int, id: String, pj: PersonajeData = nu
 # PONER UN PUNTO DE FACULTAD (una nueva al rango 1, o +1 rango). "" si lo pone; si no, por que. No cuesta oro: el
 # punto ya lo pago el paso del piso 12.
 func poner_facultad_basico(tipo: int, id: String, pj: PersonajeData = null) -> String:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	var d: Dictionary = basico_de(tipo, p).duplicate(true)
 	var motivo: String = BasicoArbol.motivo_no_facultad(tipo, d, id)
 	if motivo != "":
@@ -450,12 +450,12 @@ func poner_facultad_basico(tipo: int, id: String, pj: PersonajeData = null) -> S
 
 # LA LINEA SIN FACULTADES de la varita ("varita") o de un escudo ("escudo_<tamaño>"): un paso por nivel, en su piso 12.
 func linea_extra(clave: String, pj: PersonajeData = null) -> int:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	return int((p.basico_lineas as Dictionary).get(clave, 0))
 
 
 func comprar_linea_extra(clave: String, pj: PersonajeData = null) -> String:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	var n: int = linea_extra(clave, p)
 	# El paso 'n' de esta linea es el del piso 12 del nivel n+1: el mismo requisito que un paso de piso 12.
 	var motivo: String = BasicoArbol.motivo_no_paso(n * 3 + 2, int(p.level), int(p.piso_hondo), Game.money)
@@ -472,8 +472,8 @@ func comprar_linea_extra(clave: String, pj: PersonajeData = null) -> String:
 # Deliberadamente NO es el arma concreta: por eso la misma espada a otro tier o mejorada te
 # conserva el set, y cambiar a un arma distinta te pone el de esa.
 func clave_loadout(pj: PersonajeData = null) -> int:
-	var p: PersonajeData = pj if pj != null else Game.lider()
-	return int(Game.arma_main(p).tipo)
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
+	return int(Game.numeros_jugador.arma_main(p).tipo)
 
 
 # El set GUARDADO de la clave actual, saneado y con los huecos explicitos. MAX_HABILIDADES
@@ -547,14 +547,14 @@ func _set_guardado(p: PersonajeData) -> Array:
 # equipar/desequipar/colocar_habilidad. Que un lector lo modifique sin querer seria un cambio de
 # equipo fantasma.
 func habilidades_con_huecos(pj: PersonajeData = null) -> Array:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	return _set_guardado(p).duplicate()
 
 
 # LO QUE LLEVA PUESTO de verdad, sin los huecos. Para quien solo quiere saber QUE llevas y le da
 # igual donde (contar, buscar, validar). Si te importa el ORDEN, usa habilidades_con_huecos.
 func habilidades_equipadas(pj: PersonajeData = null) -> Array:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	var out: Array = []
 	for ab in _set_guardado(p):
 		if ab != null:
@@ -569,7 +569,7 @@ func habilidades_llenas(pj: PersonajeData = null) -> bool:
 # Mete una en el primer hueco libre. false si no la sabe, si su arma no la da, si ya la lleva
 # o si no hay hueco (hay que quitar otra antes: el tope es el que obliga a elegir).
 func equipar_habilidad(ab: AbilityData, pj: PersonajeData = null) -> bool:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	var crudo: Array = _set_guardado(p)   # sanea y deja el dict al dia
 	if ab == null or crudo.has(ab):
 		return false
@@ -585,7 +585,7 @@ func equipar_habilidad(ab: AbilityData, pj: PersonajeData = null) -> bool:
 
 # La saca de la barra dejando el hueco VACIO (null), que es lo que impide que se autorrellene.
 func desequipar_habilidad(ab: AbilityData, pj: PersonajeData = null) -> void:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	var crudo: Array = _set_guardado(p)
 	var i: int = crudo.find(ab)
 	if i >= 0:
@@ -604,7 +604,7 @@ func desequipar_habilidad(ab: AbilityData, pj: PersonajeData = null) -> void:
 # 'ab' ya estaba en OTRO hueco, los dos se INTERCAMBIAN -- que es lo que espera quien arrastra una
 # encima de otra: cambiarlas de sitio, no perder una.
 func colocar_habilidad(ab: AbilityData, hueco: int, pj: PersonajeData = null) -> bool:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	if ab == null or hueco < 0 or hueco >= MAX_HABILIDADES:
 		return false
 	if not habilidad_desbloqueada(ab, p) or not pool_habilidades(p).has(ab):
@@ -626,7 +626,7 @@ func colocar_habilidad(ab: AbilityData, hueco: int, pj: PersonajeData = null) ->
 # Antes esto no podia cumplirse: equipped_spells era compacta, asi que "ponlo en la 4" con tres
 # ranuras vacias delante acababa en un append() y el hechizo salia en la 1.
 func colocar_hechizo(s: SpellData, pos: int, pj: PersonajeData = null) -> bool:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	if s == null or pos < 0 or pos >= MAX_HECHIZOS:
 		return false
 	if not hechizos_disponibles(p).has(s):

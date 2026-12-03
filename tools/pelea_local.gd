@@ -6,6 +6,6 @@ extends RefCounted
 
 
 static func abrir(enemigos: Array, embiste: bool = false) -> bool:
-	var pjs: Array = [Game.lider()]
-	pjs.append_array(Game.companeros())
+	var pjs: Array = [Game.grupo.lider()]
+	pjs.append_array(Game.grupo.companeros())
 	return Game.en_pelea._abrir_pelea(enemigos, embiste, pjs)

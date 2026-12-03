@@ -45,7 +45,7 @@ func _ready() -> void:
 		add_child(men)
 		await _frames(1)
 		_ok(men._root == null, "%s: al montarse no construye la interfaz" % t[0])
-		Game.cerrar_menus_abiertos()
+		Game.menus_juego.cerrar_menus_abiertos()
 		Game._active_layer = null
 		men.abrir()
 		await _frames(1)
@@ -96,7 +96,7 @@ func _ready() -> void:
 			# Con un charco de mentira: abrirlo construye la interfaz y pinta la lista de cebos.
 			var charco := Node2D.new()
 			add_child(charco)
-			Game.cerrar_menus_abiertos()
+			Game.menus_juego.cerrar_menus_abiertos()
 			Game._active_layer = null
 			men.abrir(charco)
 			await _frames(1)
@@ -110,7 +110,7 @@ func _ready() -> void:
 	add_child(mapa)
 	await _frames(1)
 	_ok(mapa._root == null, "mapa: al montarse no construye la interfaz")
-	Game.cerrar_menus_abiertos()
+	Game.menus_juego.cerrar_menus_abiertos()
 	Game._active_layer = null
 	mapa._toggle()
 	await _frames(1)

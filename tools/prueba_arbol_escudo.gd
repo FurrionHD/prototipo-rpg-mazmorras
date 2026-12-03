@@ -98,7 +98,7 @@ func _tam(c: Combatant) -> int:
 func _correr() -> void:
 	sala = preload("res://tools/prueba_sala_propia.gd").new()
 	add_child(sala)
-	if not await sala.arrancar("prueba_arbol_escudo", Game.PISO_ARENA):
+	if not await sala.arrancar("prueba_arbol_escudo", Game.reloj_pisos.PISO_ARENA):
 		print("MAL: no arranca la sala")
 		get_tree().quit(1)
 		return
@@ -108,7 +108,7 @@ func _correr() -> void:
 		{"elec": ["cargas_anulan", "recobrar"], "fac": {"cargas_anulan": 1, "recobrar": 1}},
 		{"elec": ["castigo", "plantado"], "fac": {"castigo": 1, "plantado": 1}},
 	]
-	var pjs: Array = [Game.lider()] + Game.companeros()
+	var pjs: Array = [Game.grupo.lider()] + Game.grupo.companeros()
 	for i in pjs.size():
 		var pj: PersonajeData = pjs[i]
 		var k: int = i % 3

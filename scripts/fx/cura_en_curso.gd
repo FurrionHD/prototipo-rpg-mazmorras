@@ -68,7 +68,7 @@ func _process(delta: float) -> void:
 	if _pj != null and _por_curar > 0.0:
 		var parte: float = _por_curar if (_t >= DURACION or Game.en_pelea.combate_activo()) \
 			else _por_curar * (_t - antes) / maxf(DURACION - antes, 0.001)
-		_pj.current_hp = minf(Game.player_max_hp(_pj), Game.player_hp(_pj) + parte)
+		_pj.current_hp = minf(Game.numeros_jugador.player_max_hp(_pj), Game.numeros_jugador.player_hp(_pj) + parte)
 		_por_curar -= parte
 	if is_instance_valid(_detras):
 		_detras.queue_redraw()

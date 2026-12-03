@@ -234,9 +234,9 @@ func _detalle_encargo(e: Dictionary) -> void:
 	hogar._content.add_child(fila)
 	for m_ in (e.get("miembros", []) as Array):
 		var m := m_ as Dictionary
-		var pj: PersonajeData = Game.pj_por_uid(String(m.get("uid", "")))
+		var pj: PersonajeData = Game.grupo.pj_por_uid(String(m.get("uid", "")))
 		if pj == null and not Net._soy_cliente():
-			pj = Game._pj_en_mundo(String(m.get("uid", "")))
+			pj = Game.grupo._pj_en_mundo(String(m.get("uid", "")))
 		if pj == null:
 			for f in Net.hogar.roster_hogar():
 				if String((f as Dictionary).get("uid", "")) == String(m.get("uid", "")):
@@ -688,9 +688,9 @@ func _tarjeta_persona(ficha: Dictionary) -> void:
 	# LA CARA. Si esta maquina tiene su PersonajeData, ese (los tuyos siempre, y los del compañero en el
 	# host); si no, el que se monta con el aspecto y la foto que trae el roster. El punto de color queda
 	# solo para una fila sin aspecto.
-	var pj: PersonajeData = Game.pj_por_uid(uid)
+	var pj: PersonajeData = Game.grupo.pj_por_uid(uid)
 	if pj == null and not Net._soy_cliente():
-		pj = Game._pj_en_mundo(uid)
+		pj = Game.grupo._pj_en_mundo(uid)
 	if pj == null:
 		pj = Net.hogar.pj_de_fila(ficha)
 	if pj != null:

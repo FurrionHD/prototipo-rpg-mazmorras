@@ -27,12 +27,12 @@ func _ready() -> void:
 		DirAccess.make_dir_recursive_absolute(SALIDA)
 	PartidaDePrueba.llenar()
 	Game.registro_pesca.clear()
-	var peces: Array = Game.peces()
+	var peces: Array = Game.bolsa_pesca.peces()
 	# Las dos primeras especies pescadas, las demas no.
 	for i in mini(2, peces.size()):
 		var d: MaterialData = peces[i]
 		for cm in [d.cm_min + 1.0, (d.cm_min + d.cm_max) * 0.5, d.cm_max - 0.5]:
-			Game.apuntar_pesca(d.id, cm)
+			Game.bolsa_pesca.apuntar_pesca(d.id, cm)
 
 	var men: CanvasLayer = preload("res://scripts/ui/fishing_book_menu.gd").new()
 	add_child(men)
@@ -45,7 +45,7 @@ func _ready() -> void:
 	_ok("una celda por especie", celdas.size() == peces.size())
 	_ok("la pescada se ve en color", (celdas[0] as Control).modulate == Color.WHITE)
 	_ok("la que no, en negro", peces.size() < 3 or (celdas[2] as Control).modulate != Color.WHITE)
-	_ok("la ficha dice sus capturas", int(Game.ficha_pesca((peces[0] as MaterialData).id)["capturas"]) == 3)
+	_ok("la ficha dice sus capturas", int(Game.bolsa_pesca.ficha_pesca((peces[0] as MaterialData).id)["capturas"]) == 3)
 	await _captura(men, "libro")
 	if peces.size() >= 3:
 		men._pick(2)

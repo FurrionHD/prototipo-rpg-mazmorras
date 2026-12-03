@@ -25,7 +25,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	Game.caras.set_imagen_cuerpo(PackedByteArray())
-	var pj: PersonajeData = Game.lider()
+	var pj: PersonajeData = Game.grupo.lider()
 	var pc: Dictionary = pj.pieza("cara")
 	pj.poner_pieza("cara", "chibi", pc["color"], pc["metal"])
 	_equipar_para_ver(arma)

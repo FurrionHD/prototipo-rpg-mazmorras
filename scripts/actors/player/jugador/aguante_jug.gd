@@ -41,7 +41,7 @@ func _aguante_de(pj: PersonajeData) -> float:
 # Gasta o repone aguante a los COMPANEROS (el del lider lo lleva current_stamina, aparte, porque
 # es el que pinta la barra grande y el que ya existia).
 func _tick_aguante_companeros(delta: float, corriendo: bool) -> void:
-	for pj in Game.companeros():
+	for pj in Game.grupo.companeros():
 		var maxi_: float = _calc_max_aguante(pj)
 		var actual: float = _aguante_de(pj)
 		if corriendo:
@@ -66,7 +66,7 @@ func _pj_agotado() -> PersonajeData:
 	if _jug._exhausted:
 		peor = _jug._pj_actual
 		peor_agi = Game.excelia.stat_consolidado_eff("agilidad", _jug._pj_actual)
-	for pj in Game.companeros():
+	for pj in Game.grupo.companeros():
 		var maxi_: float = _calc_max_aguante(pj)
 		if _aguante_de(pj) <= 0.0:
 			pj.set_meta("sin_fuelle", true)

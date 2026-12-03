@@ -13,7 +13,7 @@ const SIEMPRE := ["tajo_pesado", "tajo_desarmante", "estocada_marcial"]
 
 
 func _con(off_ruta: String) -> Array:
-	var p: PersonajeData = Game.lider()
+	var p: PersonajeData = Game.grupo.lider()
 	var main_antes = p.equipped_main
 	var off_antes = p.equipped_off
 	p.equipped_main = load("res://resources/weapons/espada_larga.tres")

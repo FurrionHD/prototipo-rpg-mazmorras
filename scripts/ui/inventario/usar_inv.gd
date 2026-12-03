@@ -77,9 +77,9 @@ func _motivo_bloqueo(c: ConsumableData, pj: PersonajeData) -> String:
 	# POCIONES. Se bloquea solo si NO PUEDE HACER NADA: una que cura vida y da maná sigue valiendo
 	# con la vida llena si le falta maná, asi que se miran las dos y basta con que una sirva.
 	var sirve: bool = false
-	if c.cura_hp() and Game.player_hp(pj) < Game.player_max_hp(pj):
+	if c.cura_hp() and Game.numeros_jugador.player_hp(pj) < Game.numeros_jugador.player_max_hp(pj):
 		sirve = true
-	if c.da_mana() and Game.player_mp(pj) < Game.player_max_mp(pj):
+	if c.da_mana() and Game.numeros_jugador.player_mp(pj) < Game.numeros_jugador.player_max_mp(pj):
 		sirve = true
 	if sirve or not (c.cura_hp() or c.da_mana()):
 		return ""
@@ -140,9 +140,9 @@ func _mejor_objetivo(c: ConsumableData) -> int:
 			continue
 		var frac: float = 1.0
 		if c.cura_hp():
-			frac = Game.player_hp(pj) / maxf(Game.player_max_hp(pj), 1.0)
+			frac = Game.numeros_jugador.player_hp(pj) / maxf(Game.numeros_jugador.player_max_hp(pj), 1.0)
 		elif c.da_mana():
-			frac = Game.player_mp(pj) / maxf(Game.player_max_mp(pj), 1.0)
+			frac = Game.numeros_jugador.player_mp(pj) / maxf(Game.numeros_jugador.player_max_mp(pj), 1.0)
 		if frac < peor_frac:
 			peor_frac = frac
 			mejor = i
@@ -258,7 +258,7 @@ func _texto_efecto(c: ConsumableData) -> String:
 		return "Enseña %s  ·  %d de maná por lanzamiento." % [c.spell.nombre, c.spell.coste_mana]
 	if c.es_plato() or c.es_brebaje_de_estado():
 		return c.resumen_plato()
-	return c.resumen(Game.player_max_hp(), Game.player_max_mp(), Game.lider().nombre)
+	return c.resumen(Game.numeros_jugador.player_max_hp(), Game.numeros_jugador.player_max_mp(), Game.grupo.lider().nombre)
 
 
 const ANCHO_TARJETA := 116.0
@@ -297,7 +297,7 @@ func _tarjeta_persona(fila: Container, c: ConsumableData, i: int) -> void:
 		b.draw_style_box(HudEstilo.marco_px(sb.bg_color, elegida) if HudEstilo.es_pixel() else sb, Rect2(Vector2.ZERO, Vector2(w, h)))
 		var f: Font = b.get_theme_font(&"font")
 		# El nombre arriba, con la corona si es quien va en cabeza.
-		var nombre: String = ("* " if pj == Game.lider() else "") + pj.nombre
+		var nombre: String = ("* " if pj == Game.grupo.lider() else "") + pj.nombre
 		var an: float = f.get_string_size(nombre, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 		b.draw_string(f, Vector2((w - an) * 0.5, 18.0), nombre, HORIZONTAL_ALIGNMENT_LEFT, -1, 12,
 			Mod.AMBAR if elegida else Color(0.86, 0.89, 0.94))
@@ -310,11 +310,11 @@ func _tarjeta_persona(fila: Container, c: ConsumableData, i: int) -> void:
 		# Las barras del pie.
 		var dos: bool = c.da_mana() or c.es_grimorio()
 		var y: float = h - (46.0 if dos else 26.0)
-		_barra(b, Rect2(10.0, y, w - 20.0, 8.0), Game.player_hp(pj), Game.player_max_hp(pj),
+		_barra(b, Rect2(10.0, y, w - 20.0, 8.0), Game.numeros_jugador.player_hp(pj), Game.numeros_jugador.player_max_hp(pj),
 			Color(0.85, 0.30, 0.32), f)
 		if dos:
-			_barra(b, Rect2(10.0, y + 22.0, w - 20.0, 8.0), Game.player_mp(pj),
-				Game.player_max_mp(pj), Color(0.32, 0.55, 0.92), f)
+			_barra(b, Rect2(10.0, y + 22.0, w - 20.0, 8.0), Game.numeros_jugador.player_mp(pj),
+				Game.numeros_jugador.player_max_mp(pj), Color(0.32, 0.55, 0.92), f)
 		# Y el velo de "a este no": encima de todo, para que se vea que la tarjeta esta apagada sin
 		# dejar de poder pulsarla.
 		if motivo != "":

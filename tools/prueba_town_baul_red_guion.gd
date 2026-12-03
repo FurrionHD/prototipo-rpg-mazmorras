@@ -104,7 +104,7 @@ func _ready() -> void:
 
 
 func _cuantos(mat: MaterialData) -> int:
-	return Game.en_hogar(mat)
+	return Game.bolsa_pesca.en_hogar(mat)
 
 
 func _quitar(mat: MaterialData) -> void:

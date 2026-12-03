@@ -100,7 +100,7 @@ func cubrir_piso(texto: String = "Cargando...") -> void:
 	visible = true
 	if not _cubierto:
 		_cubierto = true
-		Game.entrar_modal(Game.Modal.SISTEMA, _TOKEN_PISO)
+		Game.modales.entrar_modal(Game.menus_juego.Modal.SISTEMA, _TOKEN_PISO)
 		_vigilar_cubierto()
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -112,7 +112,7 @@ func _vigilar_cubierto() -> void:
 	await get_tree().create_timer(float(TOPE_MS) / 1000.0, true).timeout
 	if _cubierto and not _reteniendo:
 		push_warning("[carga] el piso no aviso de que estaba montado: quito la pantalla")
-		Game.salir_modal(_TOKEN_PISO)
+		Game.modales.salir_modal(_TOKEN_PISO)
 		_cubierto = false
 		ocultar()
 
@@ -125,9 +125,9 @@ func piso_montado() -> void:
 		return
 	_reteniendo = true
 	visible = true
-	# (Otra vez por si cambiar de escena vacio la pila de modales, ver Game.limpiar_modales.)
-	Game.salir_modal(_TOKEN_PISO)
-	Game.entrar_modal(Game.Modal.SISTEMA, _TOKEN_PISO)
+	# (Otra vez por si cambiar de escena vacio la pila de modales, ver Game.modales.limpiar_modales.)
+	Game.modales.salir_modal(_TOKEN_PISO)
+	Game.modales.entrar_modal(Game.menus_juego.Modal.SISTEMA, _TOKEN_PISO)
 	_cubierto = true
 	var t0: int = Time.get_ticks_msec()
 	var buenos: int = 0
@@ -136,7 +136,7 @@ func piso_montado() -> void:
 		buenos = buenos + 1 if get_process_delta_time() < FOTOGRAMA_FLUIDO else 0
 	print("[carga] piso listo en %d ms" % (Time.get_ticks_msec() - t0))
 	Medidor.medida("carga_piso_espera_fluido", float(Time.get_ticks_msec() - t0))
-	Game.salir_modal(_TOKEN_PISO)
+	Game.modales.salir_modal(_TOKEN_PISO)
 	_cubierto = false
 	_reteniendo = false
 	ocultar()
@@ -146,7 +146,7 @@ func piso_montado() -> void:
 func soltar_piso() -> void:
 	if not _cubierto or _reteniendo:
 		return
-	Game.salir_modal(_TOKEN_PISO)
+	Game.modales.salir_modal(_TOKEN_PISO)
 	_cubierto = false
 	ocultar()
 

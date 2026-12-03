@@ -940,8 +940,8 @@ func _alternar_ajustes() -> void:
 		# Es un MENU: jugando uno solo por la sala, la pelea espera mientras esta abierto (Net.pausa_solo). Se cierre
 		# por donde se cierre, o se vaya con la pelea.
 		var aj: Control = _ajustes
-		aj.visibility_changed.connect(func() -> void: Game.fijar_modal(Game.Modal.SISTEMA, aj, aj.visible))
-		aj.tree_exiting.connect(func() -> void: Game.fijar_modal(Game.Modal.SISTEMA, aj, false))
+		aj.visibility_changed.connect(func() -> void: Game.modales.fijar_modal(Game.menus_juego.Modal.SISTEMA, aj, aj.visible))
+		aj.tree_exiting.connect(func() -> void: Game.modales.fijar_modal(Game.menus_juego.Modal.SISTEMA, aj, false))
 	if _ajustes.visible:
 		_ajustes.cerrar()   # es quien escribe en disco lo que hayas movido
 	else:

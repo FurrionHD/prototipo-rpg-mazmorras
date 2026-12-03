@@ -1103,7 +1103,7 @@ func _correr() -> void:
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
 		Game.partidas.importar_partida(ref)
-	Game.party = [Game.lider()]
+	Game.party = [Game.grupo.lider()]
 	Game.lider_idx = 0
 	sala = preload("res://tools/prueba_sala_propia.gd").new()
 	add_child(sala)
@@ -1142,10 +1142,10 @@ func _correr() -> void:
 				pjs.append(_personaje(caso[0], r, roles.size() > 1, caso[7]))
 			Game.party.assign(pjs)
 			Game.lider_idx = 0
-			Game.arena_piso_juego = _piso_local(caso[0])
+			Game.reloj_pisos.arena_piso_juego = _piso_local(caso[0])
 			StatsMath.tier_forzado = int(ceil(float(caso[0]) / 6.0)) if StatsMath.reglas_nuevas else -1
-			var ok: bool = await sala.remontar(Game.PISO_ARENA) if arrancada \
-				else await sala.arrancar("simulador_peleas_%d" % _trozo, Game.PISO_ARENA, 424242, false)
+			var ok: bool = await sala.remontar(Game.reloj_pisos.PISO_ARENA) if arrancada \
+				else await sala.arrancar("simulador_peleas_%d" % _trozo, Game.reloj_pisos.PISO_ARENA, 424242, false)
 			arrancada = true
 			if not ok:
 				print("[sim] MAL: no se monta la arena del piso %d" % caso[0])
@@ -2003,7 +2003,7 @@ func _cerrar() -> void:
 			", ".join(ks.slice(0, 12).map(func(k): return "%s=%d" % [k, cuenta[k]]))])
 	if _rehacer_arena or not Game.arena_mapa.es_arena() or not is_instance_valid(sala.jugador):
 		_rehacer_arena = false
-		await sala.remontar(Game.PISO_ARENA)
+		await sala.remontar(Game.reloj_pisos.PISO_ARENA)
 
 
 func _esperar(n: int) -> void:

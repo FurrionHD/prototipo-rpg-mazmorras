@@ -273,7 +273,7 @@ func _ready() -> void:
 	# Va ANTES de refrescar_grupo() a proposito: ese refresca las barras, y refrescar las barras
 	# VUELCA current_stamina en la ficha del lider. Si se hiciera primero, volcaria el 100 por
 	# defecto de la variable y machacaria justo el aguante que veniamos a recuperar.
-	_pj_actual = Game.lider()
+	_pj_actual = Game.grupo.lider()
 	max_stamina = aguante_jug._calc_max_aguante()
 	current_stamina = aguante_jug._aguante_de(_pj_actual)
 	_exhausted = bool(_pj_actual.get_meta("sin_fuelle", false))
@@ -311,7 +311,7 @@ func _physics_process(delta: float) -> void:
 	# En solitario esto no llegaba a correr (el árbol se pausa con el combate delante), pero en MULTI
 	# el árbol sigue vivo: al que espejaba la pelea de otro se le quemaba la poción al vacío mientras
 	# peleaba, y al salir le machacaban la vida con la del doble. Ahí se perdía entera.
-	if not Game.hay_modal_de(Game.Modal.COMBATE):
+	if not Game.modales.hay_modal_de(Game.menus_juego.Modal.COMBATE):
 		Game.estados_mapa.tick_heal(delta)
 		Game.estados_mapa.tick_mana_pocion(delta)
 		# Y los ESTADOS que salieron de la ultima pelea: el veneno sigue corriendo por el mapa, a
@@ -324,7 +324,7 @@ func _physics_process(delta: float) -> void:
 	# entero); en MULTI el arbol sigue vivo con menus abiertos y esta rama es la que evita que
 	# camines o ataques mientras compras. Solo te corta A TI: tu companero sigue a lo suyo.
 	var entrando: bool = Game.en_pelea.entrando_en_pelea()
-	if Game.inventory_open or Game.partidas.debug_panel_open or Game.hay_modal() or entrando:
+	if Game.inventory_open or Game.partidas.debug_panel_open or Game.modales.hay_modal() or entrando:
 		velocity = Vector2.ZERO
 		if entrando:
 			_actualizar_animacion(false, delta)   # quieto de verdad, no congelado a media zancada
@@ -336,7 +336,7 @@ func _physics_process(delta: float) -> void:
 		# esto se congelaba con el arbol, pero en multi el arbol sigue vivo y quedarse en una pelea
 		# larga te curaria el aguante gratis, incluido salir de _exhausted. Con un menu abierto si
 		# regenera, como siempre.
-		if not Game.hay_modal_de(Game.Modal.COMBATE):
+		if not Game.modales.hay_modal_de(Game.menus_juego.Modal.COMBATE):
 			current_stamina = minf(max_stamina, current_stamina + _regen_actual * delta)
 			aguante_jug._tick_aguante_companeros(delta, false)   # el tiempo pasa para todos, no solo para ti
 			if _exhausted and current_stamina >= max_stamina * exhausted_recover_ratio:
@@ -473,7 +473,7 @@ func _physics_process(delta: float) -> void:
 
 	# ALBOROTO: la mazmorra te oye. Correr mete ruido (llena el medidor de los brotes), ir en
 	# sigilo lo baja. El modo ya esta calculado arriba (0 sigilo, 1 andar, 2 correr).
-	Game.tick_alboroto(delta, movement_mode)
+	Game.reloj_pisos.tick_alboroto(delta, movement_mode)
 	huida_ruido._tick_ruido(delta)   # desinfla el estallido de un conjuro fallido (ver hacer_ruido)
 	Game.conjuros.tick_hechizo_de_entrada(delta)   # devuelve el maná si la pelea del conjuro no llego a abrirse
 
@@ -514,7 +514,7 @@ func _physics_process(delta: float) -> void:
 	for i in range(mini(Game.party.size(), _lider_was.size())):
 		var pulsada: bool = Input.is_action_pressed(ACCIONES_LIDER[i])
 		if pulsada and not _lider_was[i]:
-			if Game.cambiar_lider(i):
+			if Game.grupo.cambiar_lider(i):
 				refrescar_lider()
 		_lider_was[i] = pulsada
 
@@ -541,7 +541,7 @@ func _physics_process(delta: float) -> void:
 #  elegido, en vez de traertelo a ti.
 # ============================================================
 func refrescar_lider() -> void:
-	var nuevo: PersonajeData = Game.lider()
+	var nuevo: PersonajeData = Game.grupo.lider()
 	# Donde esta cada uno JUSTO ANTES de tocar nada: los companeros por su cuerpo del sequito, y
 	# el que hasta ahora iba en cabeza, aqui mismo.
 	var previas: Dictionary = {}
@@ -578,7 +578,7 @@ func refrescar_lider() -> void:
 # refrescar_lider), asi que se puede llamar todas las veces que haga falta.
 func refrescar_grupo() -> void:
 	_grupo_visto = Game.party.duplicate()
-	_pj_actual = Game.lider()
+	_pj_actual = Game.grupo.lider()
 	_pintar_cuerpo()
 	if _sequito != null and _sequito.has_method("refrescar"):
 		_sequito.refrescar()
@@ -746,7 +746,7 @@ func _pintar_cuerpo() -> void:
 		_muneco = MunecoJugador.new()
 		add_child(_muneco)
 		_muneco.z_index = Game.Z_PERSONAJES   # por encima de lo del mundo (ver Game.Z_PERSONAJES)
-	_muneco.montar(Game.lider())
+	_muneco.montar(Game.grupo.lider())
 	if _muneco.hay_dibujo():
 		# El tinte y el metal son los MISMOS que ya elegiste: no hay ajuste nuevo que tocar, solo
 		# que ahora en vez de pintar un cuadrado pintan una persona.
@@ -869,7 +869,7 @@ func _pintar_imbue() -> void:
 	# los repintados del cuerpo, vengan de donde vengan.
 	_imbue_visto = imbue_barras._firma_imbue()
 	if _muneco != null:
-		_muneco.poner_imbue(ImbueVisual.de_ficha(Game.lider()))
+		_muneco.poner_imbue(ImbueVisual.de_ficha(Game.grupo.lider()))
 
 
 # True si estamos agotados (lo consulta el enemigo para atacar al instante).
@@ -885,7 +885,7 @@ func is_exhausted() -> bool:
 # fichas; sin esto, el cuerpo del mapa seguiria con el aguante que tenia al entrar y se comeria
 # todo lo que paso en la pelea.
 func recargar_aguante_lider() -> void:
-	_pj_actual = Game.lider()
+	_pj_actual = Game.grupo.lider()
 	max_stamina = aguante_jug._calc_max_aguante()
 	current_stamina = aguante_jug._aguante_de(_pj_actual)
 	_exhausted = bool(_pj_actual.get_meta("sin_fuelle", false))
@@ -1035,7 +1035,7 @@ const RANGO_CASTEO := 200.0
 func cuerpo_de(pj: PersonajeData) -> Node2D:
 	if pj == null:
 		return null
-	if pj == Game.lider():
+	if pj == Game.grupo.lider():
 		return self
 	if _sequito != null and is_instance_valid(_sequito) and _sequito.has_method("cuerpo_de"):
 		return _sequito.cuerpo_de(pj)
@@ -1057,7 +1057,7 @@ func interrumpir_casteo() -> void:
 		var a_medias: Dictionary = _casteo.interrumpir()
 		if not a_medias.is_empty():
 			Game.conjuros.apuntar_canto_a_medias(a_medias.get("spell"), int(a_medias.get("frase", 0)),
-				Game.lider())
+				Game.grupo.lider())
 	_casteo = null
 
 
@@ -1176,7 +1176,7 @@ func hay_enemigo_a_tiro() -> bool:
 # ataque se queda cargado. Va aqui porque un boton APAGADO no acepta el mantenido (ver
 # touch_controls._conectar_mantener): sin esto, en el movil seria imposible recitar sin un enemigo delante.
 func hay_conjuro_a_tiro() -> bool:
-	var pj: PersonajeData = Game.lider()
+	var pj: PersonajeData = Game.grupo.lider()
 	return Game.consumo.lleva_arma_magica(pj) and not Game.saber.hechizos_equipados(pj).is_empty()
 
 

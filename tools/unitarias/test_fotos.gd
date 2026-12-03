@@ -133,7 +133,7 @@ func test_olvidar_la_sesion_no_tira_las_fotos() -> void:
 func test_el_roster_lleva_la_huella_y_la_foto_sale_de_ella() -> void:
 	_limpio()
 	Game.partidas.nueva_partida("Prueba")
-	var pj: PersonajeData = Game.lider()
+	var pj: PersonajeData = Game.grupo.lider()
 	var a := _png(Color.RED)
 	pj.set_imagen(a)
 	var fila: Dictionary = Net.hogar._fila_roster(pj, Identidad.id, "yo")
@@ -172,7 +172,7 @@ func test_el_cliente_no_sube_ni_pide_hasta_que_la_sala_le_admite() -> void:
 func test_la_ficha_lleva_la_huella_y_vuelve_con_su_foto() -> void:
 	_limpio()
 	Game.partidas.nueva_partida("Prueba")
-	var pj: PersonajeData = Game.lider()
+	var pj: PersonajeData = Game.grupo.lider()
 	var a := _png(Color.RED)
 	pj.set_imagen(a)
 	var d: Dictionary = Net.partida.pj_a_dict(pj)
@@ -226,7 +226,7 @@ func test_la_sala_no_pierde_la_foto_si_la_nueva_aun_no_ha_llegado() -> void:
 func test_la_ficha_de_escaparate_lleva_la_huella_y_no_la_foto() -> void:
 	_limpio()
 	Game.partidas.nueva_partida("Prueba")
-	var pj: PersonajeData = Game.lider()
+	var pj: PersonajeData = Game.grupo.lider()
 	var a := _png(Color.RED)
 	pj.set_imagen(a)
 	var d: Dictionary = Game.escaparate.pj_a_dict(pj)

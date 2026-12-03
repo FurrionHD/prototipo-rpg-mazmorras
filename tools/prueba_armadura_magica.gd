@@ -67,7 +67,7 @@ func _tabla() -> void:
 
 func _al_combatiente() -> void:
 	print("=== LLEGA AL COMBATIENTE ===")
-	var pj: PersonajeData = Game.lider()
+	var pj: PersonajeData = Game.grupo.lider()
 	var guardado: Array = [pj.equipped_pecho, pj.voluntad]
 	pj.equipped_pecho = null
 	var c0: Combatant = Game.ficha.crear_player_combatant(pj)

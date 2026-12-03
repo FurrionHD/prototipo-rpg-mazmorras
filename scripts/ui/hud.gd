@@ -66,7 +66,7 @@ func _ready() -> void:
 	# de una escena con uno abierto (p.ej. pulsar R para recargar teniendolo abierto): si no, el
 	# jugador nuevo se quedaria congelado creyendo que el menu sigue abierto. Ahora ademas hay que
 	# DESPAUSAR el arbol, o la escena nueva nace muerta; cerrar_menu respeta el combate en curso.
-	Game.cerrar_menu()
+	Game.menus_juego.cerrar_menu()
 
 	# Ayudas de tecla, debajo de las barras de aguante/vida/mana del jugador. En DOS filas (en
 	# una sola ya no cabian) y dentro de un panel negro semitransparente: el texto blanco sobre
@@ -183,7 +183,7 @@ func _ready() -> void:
 #  tambien quien resuelve la F: asi el boton no puede decir una cosa y la tecla hacer otra.
 #
 #  Se refresca desde process_frame y no desde _process: los menus y los minijuegos PAUSAN el arbol (ver
-#  Game.abrir_menu), el _process del HUD se para con ellos y el boton se quedaba clavado encima del menu.
+#  Game.menus_juego.abrir_menu), el _process del HUD se para con ellos y el boton se quedaba clavado encima del menu.
 # ============================================================
 const INTERACCION_DESPLAZ := Vector2(34.0, -46.0)   # desde el origen del personaje en pantalla
 const INTER_ALTO := 30.0                              # alto de la tecla y de la pastilla
@@ -302,7 +302,7 @@ func _refrescar_interaccion() -> void:
 	# Nada que enseñar con un menu, un minijuego o una pelea delante. En MULTI (o en un mundo compartido) el arbol NO se
 	# pausa: pescando o picando una veta el cartel seguia diciendo "F Pescar" y la F ya era otra cosa (playtest 09/10).
 	# Por eso tambien hay_modal(): la pesca y las faenas ponen el suyo.
-	if jugador != null and jugador.has_method("objetivo_interaccion") and not get_tree().paused 			and Game._active_layer == null and not Game.en_pelea.combate_activo() and not Game.hay_modal():
+	if jugador != null and jugador.has_method("objetivo_interaccion") and not get_tree().paused 			and Game._active_layer == null and not Game.en_pelea.combate_activo() and not Game.modales.hay_modal():
 		objetivo = jugador.objetivo_interaccion()
 	if objetivo == null:
 		_inter.visible = false
@@ -376,11 +376,11 @@ func recolocar() -> void:
 # Si vienes de MORIR, el aviso se enseña AQUI (ya en el pueblo) y no en la pantalla de
 # combate: alli el jugador acaba de pulsar "Continuar" para largarse y no lo leeria.
 func _avisar_muerte() -> void:
-	if Game.mensaje_muerte == "":
+	if Game.muerte.mensaje_muerte == "":
 		return
 	var aviso := Label.new()
-	aviso.text = Game.mensaje_muerte
-	Game.mensaje_muerte = ""   # ya avisado: que no vuelva a saltar al cambiar de escena
+	aviso.text = Game.muerte.mensaje_muerte
+	Game.muerte.mensaje_muerte = ""   # ya avisado: que no vuelva a saltar al cambiar de escena
 	aviso.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	aviso.offset_top = 90
 	aviso.offset_left = -420

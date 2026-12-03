@@ -28,7 +28,7 @@ func _ready() -> void:
 		_prefijo = args[1]
 
 	PartidaDePrueba.llenar()
-	Game.asegurar_uids()
+	Game.grupo.asegurar_uids()
 	_falso_jugador()
 	_llenar_hogar()
 	if args.has("multi"):
@@ -81,8 +81,8 @@ func _pasada_encargos() -> void:
 
 	# LA DERECHA: gente libre en casa (se saca a los compañeros del equipo), dos elegidos y utiles.
 	for pj in Game.party.duplicate():
-		if pj != Game.lider():
-			Game.sacar_del_equipo(pj)
+		if pj != Game.grupo.lider():
+			Game.grupo.sacar_del_equipo(pj)
 	_menu._rebuild()
 	await _captura("enc_gente_libre")
 	var libres: Array = enc._libres_del_hogar()
@@ -167,12 +167,12 @@ func _llenar_hogar() -> void:
 	var mo: BackpackData = load("res://resources/backpacks/mochila_basica.tres") as BackpackData
 	if mo != null:
 		for r in 3:
-			Game.crear_item(mo, (r % 3) + 1, r * 2, {})
+			Game.objetos.crear_item(mo, (r % 3) + 1, r * 2, {})
 	for id in ["pico_basico", "hoz_basica", "farolillo_basico", "cuchillo_basico"]:
 		var t: ToolData = load("res://resources/tools/%s.tres" % id) as ToolData
 		if t != null:
 			for k in 2:
-				Game.crear_item(t, k + 1, k * 3, {})
+				Game.objetos.crear_item(t, k + 1, k * 3, {})
 	# EL COFRE: algunas piezas de cada clase que no lleve nadie.
 	for lista in [Game.owned_weapons, Game.owned_armor, Game.owned_mochilas, Game.owned_tools]:
 		var n: int = 0
@@ -229,7 +229,7 @@ func _pasada() -> void:
 	eq.editor._alternar(fuera)
 	var entra: PersonajeData = null
 	for pj in Game.plantilla:
-		if not Game.party.has(pj) and Game.pj_por_uid(String(pj.uid)) != null:
+		if not Game.party.has(pj) and Game.grupo.pj_por_uid(String(pj.uid)) != null:
 			entra = pj
 			break
 	if entra != null:
@@ -354,7 +354,7 @@ func _simular_multi() -> void:
 		pj.color = Color.from_hsv(0.55 + 0.2 * float(k), 0.6, 0.9)
 		jd.personajes.append(pj)
 		jd.equipo.append(pj)
-	Game.jugadores_mundo["hermano"] = jd
+	Game.grupo.jugadores_mundo["hermano"] = jd
 	var filas: Array = []
 	for pj in jd.personajes:
 		filas.append(Net.hogar._fila_roster(pj, "hermano", "Hermano"))

@@ -84,7 +84,7 @@ var union: Dictionary = {}
 
 func _ready() -> void:
 	# El latido tiene que seguir latiendo con el ARBOL PAUSADO. Los menus de este juego pausan
-	# (ver Game._refrescar_pausa), asi que sin esto un jugador quieto dos minutos en el menu de
+	# (ver Game.modales._refrescar_pausa), asi que sin esto un jugador quieto dos minutos en el menu de
 	# pausa PERDERIA EL CERROJO de su propio mundo. Es lo mismo que hace Net (net.gd:224) y por la
 	# misma razon.
 	process_mode = Node.PROCESS_MODE_ALWAYS

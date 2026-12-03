@@ -23,9 +23,9 @@ func _ready() -> void:
 		get_tree().quit()
 		return
 	Game.partidas.importar_partida(ResourceLoader.load(MUNDO_REF, "", ResourceLoader.CACHE_MODE_IGNORE))
-	Game.asegurar_uids()
-	var pjs: Array = [Game.lider()]
-	for comp in Game.companeros():
+	Game.grupo.asegurar_uids()
+	var pjs: Array = [Game.grupo.lider()]
+	for comp in Game.grupo.companeros():
 		pjs.append(comp)
 	if pjs.size() < 3:
 		print("[formacion] la partida de referencia tiene menos de 3 personajes: no se puede probar")

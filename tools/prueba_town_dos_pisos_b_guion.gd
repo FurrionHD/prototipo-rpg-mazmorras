@@ -27,7 +27,7 @@ func _ready() -> void:
 	# FASE 2: mi jaleo (hasta que A pase a la fase 3).
 	await esperar_fase(2, 120.0)
 	while int(leer_fase()[0]) == 2:
-		Game.sumar_alboroto(40.0)
+		Game.reloj_pisos.sumar_alboroto(40.0)
 		await _esperar(0.5)
 
 	# FASE 3: subo al pueblo.

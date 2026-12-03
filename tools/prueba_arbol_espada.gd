@@ -108,12 +108,12 @@ func _marcar_hasta_que_entre(ab: AbilityData, yo: Combatant, e: Combatant, seps:
 func _correr() -> void:
 	sala = preload("res://tools/prueba_sala_propia.gd").new()
 	add_child(sala)
-	if not await sala.arrancar("prueba_arbol_espada", Game.PISO_ARENA):
+	if not await sala.arrancar("prueba_arbol_espada", Game.reloj_pisos.PISO_ARENA):
 		print("MAL: no arranca la sala")
 		get_tree().quit(1)
 		return
 	# todos con estoque y rodela (la guardia de la rodela mira lo que lleva cada uno)
-	for pj in [Game.lider()] + Game.companeros():
+	for pj in [Game.grupo.lider()] + Game.grupo.companeros():
 		pj.equipped_main = load("res://resources/weapons/espada_corta.tres")
 		pj.equipped_off = null
 	for i in 3:

@@ -23,10 +23,10 @@ func _ready() -> void:
 	await _esperar(2.0)
 	Game.dev.entrar_arena_de_pruebas()
 	t = 0.0
-	while Net._mi_lugar != "piso:%d" % Game.PISO_ARENA and t < 30.0:
+	while Net._mi_lugar != "piso:%d" % Game.reloj_pisos.PISO_ARENA and t < 30.0:
 		await _esperar(0.5)
 		t += 0.5
-	_ok(Net._mi_lugar == "piso:%d" % Game.PISO_ARENA, "entro en la arena")
+	_ok(Net._mi_lugar == "piso:%d" % Game.reloj_pisos.PISO_ARENA, "entro en la arena")
 
 	# FASE 2: me uno a la pelea del host, por el bicho que me dice.
 	var fase: Array = await esperar_fase(2, 120.0)

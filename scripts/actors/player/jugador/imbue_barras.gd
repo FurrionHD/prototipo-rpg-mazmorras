@@ -37,7 +37,7 @@ func _rehacer_barras() -> void:
 		_jug._barras_otros.ancho_cambiado.connect(_jug.barras_fila._ajustar_escala_fila)
 		_jug.barras_fila._barras_layer.add_child(_jug._barras_otros)
 	_jug._barras_otros.position = Vector2(_jug.x_otros(), Tactil.borde.y)
-	var lider: PersonajeData = Game.lider()
+	var lider: PersonajeData = Game.grupo.lider()
 	for i in Game.party.size():
 		var pj: PersonajeData = Game.party[i]
 		var raiz := Control.new()
@@ -59,7 +59,7 @@ func _rehacer_barras() -> void:
 					and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT)
 			# EN PELEA NO: ahi mantenerla pulsada abre la ficha de detalle (combat_tactico.combatiente_en_pantalla),
 			# y en multi el arbol no se pausa, asi que el toque cambiaba de lider a media pelea.
-			if toque and not Game.hay_modal_de(Game.Modal.COMBATE) and Game.cambiar_lider(i):
+			if toque and not Game.modales.hay_modal_de(Game.menus_juego.Modal.COMBATE) and Game.grupo.cambiar_lider(i):
 				_jug.refrescar_lider()
 		)
 		_jug.barras_fila._barras_layer.add_child(raiz)

@@ -19,7 +19,7 @@ func _init(capa) -> void:
 func _abrir_casteo() -> void:
 	if is_instance_valid(_jug._casteo) or Game.en_pelea.combate_activo():
 		return
-	var pj: PersonajeData = Game.lider()
+	var pj: PersonajeData = Game.grupo.lider()
 	if not Game.consumo.lleva_arma_magica(pj):
 		return   # sin baston ni varita no hay nada que sacar: ni aviso, seria ruido de UI
 	if Game.saber.hechizos_equipados(pj).is_empty():
@@ -45,7 +45,7 @@ func _abrir_casteo() -> void:
 func _mantener_recita() -> bool:
 	if Game.en_pelea.combate_activo():
 		return false
-	var pj: PersonajeData = Game.lider()
+	var pj: PersonajeData = Game.grupo.lider()
 	return Game.consumo.lleva_arma_magica(pj) and not Game.saber.hechizos_equipados(pj).is_empty()
 
 
@@ -56,7 +56,7 @@ func _mantener_recita() -> bool:
 func _soltar_conjuro(spell: SpellData, destino: Variant = null) -> void:
 	_jug._casteo = null
 	if destino == null:
-		Game.conjuros.cargar_conjuro(spell, Game.lider())
+		Game.conjuros.cargar_conjuro(spell, Game.grupo.lider())
 		return
 	# EL GESTO va aqui y no al empezar a mantener: el baston se mueve cuando el conjuro sale. Solo la
 	# animacion (y su sonido y la red), sin _golpe_pendiente: no pega a nadie cuerpo a cuerpo.
@@ -99,7 +99,7 @@ func _soltar_apoyo(spell: SpellData, d: Dictionary) -> void:
 	# acabado entre medias.
 	var peleando: bool = Net._peers.has(peer) and bool((Net._peers[peer] as Dictionary).get("peleando", false))
 	if peleando:
-		Game.conjuros.apuntar_hechizo_de_entrada(spell, null, Game.lider(),
+		Game.conjuros.apuntar_hechizo_de_entrada(spell, null, Game.grupo.lider(),
 			{"peer": peer, "nombre": nombre, "grupo": grupo})
 		Net.jugadores.unirme_a_la_pelea_del_jugador(peer)
 		_jug._toast("⚔ Entras en la pelea con %s listo." % spell.nombre)
@@ -121,7 +121,7 @@ func _curar_en_area(spell: SpellData) -> void:
 	for pj in Game.party:
 		var p := pj as PersonajeData
 		var cuerpo: Node2D = _jug.cuerpo_de(p)
-		if p == null or Game.player_hp(p) <= 0.0 or cuerpo == null:
+		if p == null or Game.numeros_jugador.player_hp(p) <= 0.0 or cuerpo == null:
 			continue
 		var dist: float = cuerpo.global_position.distance_to(centro)
 		if dist <= radio:
@@ -145,17 +145,17 @@ func _curar_en_area(spell: SpellData) -> void:
 					var nom: String = String((fichas[i] as Dictionary).get("nombre", "?")) if i < fichas.size() else "?"
 					otros.append([int(pid), i, nom, cu, dist2])
 	var entre: int = maxi(1, mios.size() + otros.size())
-	var cura: float = Game.estados_mapa.cura_magica_de(spell, Game.lider())
+	var cura: float = Game.estados_mapa.cura_magica_de(spell, Game.grupo.lider())
 	AreaCuracion.onda(_jug)
 	Net.jugadores.anunciar_fx_cura(Net.jugadores.FX_CURA_ONDA)
 	for m in mios:
 		var pj_m: PersonajeData = m[0]
 		var cuerpo_m: Node2D = _jug.cuerpo_de(pj_m)
 		_tras(AreaCuracion.retraso(float(m[1])), func() -> void:
-			Game.estados_mapa.apoyo_desde_mapa(spell, pj_m, Game.lider().nombre, cura, entre)
+			Game.estados_mapa.apoyo_desde_mapa(spell, pj_m, Game.grupo.lider().nombre, cura, entre)
 			# Su COLUMNA DE LUZ al llegarle la onda (como en la pelea).
 			if is_instance_valid(cuerpo_m) and cuerpo_m.get_parent() != null:
-				MagiaMayor.columna_luz(cuerpo_m.get_parent(), Cuerpos.caja_de(cuerpo_m), randi() | 1, 0.0, 1.0))
+				MagiaMayor._TLuzMayor.columna_luz(cuerpo_m.get_parent(), Cuerpos.caja_de(cuerpo_m), randi() | 1, 0.0, 1.0))
 	for o in otros:
 		var datos: Array = o
 		_tras(AreaCuracion.retraso(float(datos[4])), func() -> void:
@@ -165,7 +165,7 @@ func _curar_en_area(spell: SpellData) -> void:
 				CuraEnCurso.lanzar(datos[3], null, 0.0, 0.0)
 				var cu_o: Node2D = datos[3]
 				if cu_o.get_parent() != null:
-					MagiaMayor.columna_luz(cu_o.get_parent(), Cuerpos.caja_de(cu_o), randi() | 1, 0.0, 1.0))
+					MagiaMayor._TLuzMayor.columna_luz(cu_o.get_parent(), Cuerpos.caja_de(cu_o), randi() | 1, 0.0, 1.0))
 	_jug._toast("✨ %s: %d aliado%s en el área." % [spell.nombre, entre, "" if entre == 1 else "s"])
 
 
@@ -178,15 +178,15 @@ func _tras(s: float, que: Callable) -> void:
 # APOYO A LOS DE MI GRUPO desde el mapa (imbuir, curar o buff). Se aplica en la ficha y ya: nada vuela
 # ni abre pelea. Ver Game.estados_mapa.apoyo_desde_mapa, que es la que manda.
 func _apoyo_a_los_mios(spell: SpellData, quienes: Array) -> void:
-	var cura: float = Game.estados_mapa.cura_magica_de(spell, Game.lider())
+	var cura: float = Game.estados_mapa.cura_magica_de(spell, Game.grupo.lider())
 	var partes: PackedStringArray = []
 	for q in quienes:
 		var pj := q as PersonajeData
 		if pj == null:
 			continue
-		var hecho: String = Game.estados_mapa.apoyo_desde_mapa(spell, pj, Game.lider().nombre, cura)
+		var hecho: String = Game.estados_mapa.apoyo_desde_mapa(spell, pj, Game.grupo.lider().nombre, cura)
 		if hecho != "":
-			partes.append("%s: %s" % ["tú" if pj == Game.lider() else pj.nombre, hecho])
+			partes.append("%s: %s" % ["tú" if pj == Game.grupo.lider() else pj.nombre, hecho])
 	if not partes.is_empty():
 		_jug._toast("✨ %s.  %s" % [spell.nombre, "  ·  ".join(partes)])
 
@@ -194,7 +194,7 @@ func _apoyo_a_los_mios(spell: SpellData, quienes: Array) -> void:
 # EL DISPARO EN EL MAPA (arco y ballesta, 02/10). De centro a centro: el alcance del arma (que es HUECO, como en la
 # pelea) mas los dos medios cuerpos que _enemigos_a_tiro le vuelve a restar.
 func _rango_disparo() -> float:
-	var w: WeaponData = Game.lider().equipped_main as WeaponData
+	var w: WeaponData = Game.grupo.lider().equipped_main as WeaponData
 	var alcance: float = w.alcance_real() if w != null else 0.0
 	return alcance + PoseJugador.CAJA_CUERPO.size.x * 0.5 + Cuerpos.MEDIO_BASE
 

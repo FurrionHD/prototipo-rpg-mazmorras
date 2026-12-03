@@ -16,7 +16,7 @@
 #  se recalcula desde la bolsa a proposito: el pez se vende, se cocina y se pierde, y el record de la
 #  lubina de 61 cm tiene que sobrevivir a todo eso.
 #
-#  La RAREZA tampoco se escribe: se deriva del peso de la especie en la tabla (Game.rareza_pez), y la
+#  La RAREZA tampoco se escribe: se deriva del peso de la especie en la tabla (Game.bolsa_pesca.rareza_pez), y la
 #  FOTO es la misma hoja que nada en el charco. Los numeros salen de los campos, no del texto.
 #
 #  Una especie que aun no has pescado sale en NEGRO y sin nombre: el libro es tambien la lista de lo
@@ -93,12 +93,12 @@ func _pintar() -> void:
 #  PESTAÑA: LIBRO
 # ------------------------------------------------------------
 func _build_libro() -> void:
-	stacks = Game.peces()
+	stacks = Game.bolsa_pesca.peces()
 	var vistas: int = 0
 	var piezas: Array = []
 	for d in stacks:
 		var md: MaterialData = d
-		var f: Dictionary = Game.ficha_pesca(md.id)
+		var f: Dictionary = Game.bolsa_pesca.ficha_pesca(md.id)
 		var capturas: int = int(f["capturas"])
 		if capturas > 0:
 			vistas += 1
@@ -119,17 +119,17 @@ func _ensombrecer_desconocidos() -> void:
 		var i: int = 0
 		for celda in g.get_children():
 			if celda is CeldaObjeto and i < stacks.size():
-				var capturas: int = int(Game.ficha_pesca((stacks[i] as MaterialData).id)["capturas"])
+				var capturas: int = int(Game.bolsa_pesca.ficha_pesca((stacks[i] as MaterialData).id)["capturas"])
 				(celda as Control).modulate = Color.WHITE if capturas > 0 else Color(0.18, 0.2, 0.26)
 			i += 1
 
 
 func _ficha_pez(vb: VBoxContainer) -> void:
 	var d: MaterialData = stacks[sel]
-	var f: Dictionary = Game.ficha_pesca(d.id)
+	var f: Dictionary = Game.bolsa_pesca.ficha_pesca(d.id)
 	var capturas: int = int(f["capturas"])
 	var conocido: bool = capturas > 0
-	var rareza: int = Game.rareza_pez(d)
+	var rareza: int = Game.bolsa_pesca.rareza_pez(d)
 
 	MenuScaffold.titulo_item(vb, d.nombre if conocido else "Especie sin pescar",
 		Upgrades.rareza_color(rareza) if conocido else GRIS)
@@ -171,7 +171,7 @@ func _coronas(vb: VBoxContainer, d: MaterialData) -> void:
 	MenuScaffold.titulo(vb, "CORONAS", 13)
 	for c in [MaterialData.Corona.ORO, MaterialData.Corona.PLATA,
 			MaterialData.Corona.MINI_PLATA, MaterialData.Corona.MINI_ORO]:
-		var tengo: bool = Game.tiene_corona(d.id, c)
+		var tengo: bool = Game.bolsa_pesca.tiene_corona(d.id, c)
 		row(vb, "%s %s" % [MaterialData.corona_glifo(c), MaterialData.corona_texto(c)],
 			"✓  conseguida" if tengo else "—  ???", MaterialData.corona_color(c) if tengo else GRIS, 240.0)
 

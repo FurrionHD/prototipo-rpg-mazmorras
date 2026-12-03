@@ -389,7 +389,7 @@ func _pagina_quien(previo: Dictionary) -> Control:
 	# nada. Quien la abre puede pasar su propia etiqueta y su propio nombre por defecto.
 	MenuScaffold.titulo(v, str(previo.get("etiqueta_nombre", "¿Cómo se llama?")), 14)
 	_nombre = LineEdit.new()
-	_nombre.placeholder_text = str(previo.get("nombre_defecto", Game.NOMBRE_POR_DEFECTO))
+	_nombre.placeholder_text = str(previo.get("nombre_defecto", Game.grupo.NOMBRE_POR_DEFECTO))
 	_nombre.max_length = 16
 	_nombre.custom_minimum_size = Vector2(0, 40)
 	_nombre.text = str(previo.get("nombre", ""))

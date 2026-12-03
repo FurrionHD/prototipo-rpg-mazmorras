@@ -39,9 +39,9 @@ func test_recoger_materiales_y_cristales() -> void:
 		Game.al_suelo.embolsar(_mat(ACERO, N))
 	Game.al_suelo.embolsar(_cri(2, Cristal.Calidad.NORMAL))
 	Game.al_suelo.embolsar(_cri(2, Cristal.Calidad.NORMAL))
-	igual(Game.en_bolsa(load(ACERO), N), 3, "3 aceros")
-	igual(Game.cristales_en_bolsa(2), 2, "2 cristales de categoria 2")
-	igual(Game.cristales_en_bolsa(), 2, "2 cristales en total")
+	igual(Game.bolsa_pesca.en_bolsa(load(ACERO), N), 3, "3 aceros")
+	igual(Game.bolsa_pesca.cristales_en_bolsa(2), 2, "2 cristales de categoria 2")
+	igual(Game.bolsa_pesca.cristales_en_bolsa(), 2, "2 cristales en total")
 
 
 func test_el_carbon_va_a_la_carbonera() -> void:
@@ -49,13 +49,13 @@ func test_el_carbon_va_a_la_carbonera() -> void:
 	Game.al_suelo.embolsar(_mat(CARBON, N))
 	Game.al_suelo.embolsar(_mat(CARBON, N))
 	igual(Game.utiles.carbon_restante(), 2, "2 trozos en la carbonera")
-	igual(Game.en_bolsa(load(CARBON)), 2, "cuenta como llevado")
+	igual(Game.bolsa_pesca.en_bolsa(load(CARBON)), 2, "cuenta como llevado")
 
 
 func test_comprar_mete_en_la_bolsa() -> void:
 	_limpio()
 	cierto(Game.tienda.comprar_material(load(AJO), 4), "compra 4 ajos")
-	igual(Game.en_bolsa(load(AJO), N), 4, "4 ajos normales")
+	igual(Game.bolsa_pesca.en_bolsa(load(AJO), N), 4, "4 ajos normales")
 
 
 func test_peso_suma_materiales_y_cristales_y_no_el_carbon() -> void:
@@ -79,9 +79,9 @@ func test_sacar_de_la_bolsa_por_modelo() -> void:
 	Game.al_suelo.embolsar(_cri(2, Cristal.Calidad.DANADO))
 	var pez: Resource = Game.al_suelo._sacar_de_bolsa(_mat(AJO, N, 31.4))
 	cierto(pez is MaterialItem and is_equal_approx(pez.cm, 31.4), "saca el de su talla")
-	igual(Game.en_bolsa(load(AJO)), 1, "queda el otro")
+	igual(Game.bolsa_pesca.en_bolsa(load(AJO)), 1, "queda el otro")
 	cierto(Game.al_suelo._sacar_de_bolsa(_cri(2, Cristal.Calidad.DANADO)) is Cristal, "saca el cristal")
-	igual(Game.cristales_en_bolsa(), 0, "sin cristales")
+	igual(Game.bolsa_pesca.cristales_en_bolsa(), 0, "sin cristales")
 	cierto(Game.al_suelo._sacar_de_bolsa(_cri(9, Cristal.Calidad.NORMAL)) == null, "lo que no hay: null")
 
 
@@ -100,7 +100,7 @@ func test_vender_todos_los_cristales() -> void:
 	var cobrado: int = Game.tienda.vender_todos_cristales()
 	cierto(cobrado > 0, "cobra (%d)" % cobrado)
 	igual(Game.money, cobrado, "al bolsillo")
-	igual(Game.cristales_en_bolsa(), 0, "sin cristales")
+	igual(Game.bolsa_pesca.cristales_en_bolsa(), 0, "sin cristales")
 	igual(Game.tienda.vender_todos_cristales(), 0, "sin cristales no cobra")
 
 
@@ -110,7 +110,7 @@ func test_vender_cristales_de_uno_en_uno() -> void:
 	for i in 3:
 		Game.al_suelo.embolsar(_cri(4, Cristal.Calidad.INTACTO))
 	cierto(Game.tienda.vender_item(_cri(4, Cristal.Calidad.INTACTO), 2) > 0, "vende 2")
-	igual(Game.cristales_en_bolsa(4, Cristal.Calidad.INTACTO), 1, "queda 1")
+	igual(Game.bolsa_pesca.cristales_en_bolsa(4, Cristal.Calidad.INTACTO), 1, "queda 1")
 
 
 func test_municion_mejor_primero_y_devolver() -> void:
@@ -126,9 +126,9 @@ func test_municion_mejor_primero_y_devolver() -> void:
 	igual(int(en[0]["n"]), 3, "con 3")
 	var cals: Array = Game.consumo.sacar_municion_de_bolsa(md, 2)
 	igual(cals, [I, N], "saca la mejor primero (intacta, normal)")
-	igual(Game.en_bolsa(md), 1, "queda la dañada")
+	igual(Game.bolsa_pesca.en_bolsa(md), 1, "queda la dañada")
 	Game.consumo.devolver_municion_a_bolsa([[md, I], [md, I]])
-	igual(Game.en_bolsa(md, I), 2, "vuelven 2 intactas")
+	igual(Game.bolsa_pesca.en_bolsa(md, I), 2, "vuelven 2 intactas")
 
 
 func test_farolillo_quema_un_trozo_de_la_carbonera() -> void:
@@ -148,17 +148,17 @@ func test_perder_botin_al_caer() -> void:
 	for i in 10:
 		Game.al_suelo.embolsar(_cri(1, Cristal.Calidad.NORMAL))
 	Game.al_suelo.embolsar(_mat(CARBON, N))
-	var perdido: Array = Game.perder_botin_por_muerte()
+	var perdido: Array = Game.muerte.perder_botin_por_muerte()
 	igual(int(perdido[0]), 7, "pierdes 7 de 10 cristales")
 	igual(int(perdido[1]), 7, "y 7 de 10 materiales")
-	igual(Game.cristales_en_bolsa(), 3, "te quedan 3 cristales")
-	igual(Game.en_bolsa(load(ACERO)), 3, "y 3 aceros")
+	igual(Game.bolsa_pesca.cristales_en_bolsa(), 3, "te quedan 3 cristales")
+	igual(Game.bolsa_pesca.en_bolsa(load(ACERO)), 3, "y 3 aceros")
 	igual(Game.utiles.carbon_restante(), 1, "el carbon no se pierde")
 
 
 func test_perder_con_bolsa_vacia() -> void:
 	_limpio()
-	igual(Game.perder_botin_por_muerte(), [0, 0], "nada que perder")
+	igual(Game.muerte.perder_botin_por_muerte(), [0, 0], "nada que perder")
 
 
 func test_guardar_en_casa_y_volver() -> void:
@@ -167,10 +167,10 @@ func test_guardar_en_casa_y_volver() -> void:
 		Game.al_suelo.embolsar(_mat(ACERO, N))
 	Game.al_suelo.embolsar(_mat(CARBON, N))
 	Game.escaparate.guardar_materiales_en_hogar()
-	igual(Game.en_bolsa(load(ACERO)), 0, "los aceros a casa")
+	igual(Game.bolsa_pesca.en_bolsa(load(ACERO)), 0, "los aceros a casa")
 	igual(Game.utiles.carbon_restante(), 1, "el carbon se queda en la carbonera")
 	Game.escaparate.recoger_materiales_del_hogar(true)
-	igual(Game.en_bolsa(load(ACERO)), 6, "vuelven los 6")
+	igual(Game.bolsa_pesca.en_bolsa(load(ACERO)), 6, "vuelven los 6")
 
 
 # --- EL SUELO VA CONTADO (fase 1A, 16/10): soltar varias iguales deja UN monton y recogerlo las devuelve todas ---
@@ -180,9 +180,9 @@ func test_embolsar_un_monton_entra_de_golpe() -> void:
 	var m := _mat(ACERO, N)
 	m.n = 3   # el n que traiga el item NO cuenta: manda el del monton del suelo
 	Game.al_suelo.embolsar(m, 5)
-	igual(Game.en_bolsa(load(ACERO), N), 5, "5 aceros, no 3 ni 15")
+	igual(Game.bolsa_pesca.en_bolsa(load(ACERO), N), 5, "5 aceros, no 3 ni 15")
 	Game.al_suelo.embolsar(_cri(2, Cristal.Calidad.NORMAL), 4)
-	igual(Game.cristales_en_bolsa(2), 4, "4 cristales")
+	igual(Game.bolsa_pesca.cristales_en_bolsa(2), 4, "4 cristales")
 	var anti: ConsumableData = load("res://resources/consumables/antidoto.tres")
 	var antes: int = int(Game.consumables.get(anti, 0))
 	Game.al_suelo.embolsar(anti, 3)
@@ -234,9 +234,9 @@ func test_soltar_varias_deja_un_monton() -> void:
 	igual(suelo.size(), 1, "UN monton en el suelo")
 	if suelo.size() == 1:
 		igual(int(suelo[0][1]), 5, "con sus 5")
-		igual(Game.en_bolsa(load(ACERO), N), 1, "te queda 1")
+		igual(Game.bolsa_pesca.en_bolsa(load(ACERO), N), 1, "te queda 1")
 		Game.al_suelo.embolsar(suelo[0][0], int(suelo[0][1]))
-		igual(Game.en_bolsa(load(ACERO), N), 6, "recogerlo devuelve las 5")
+		igual(Game.bolsa_pesca.en_bolsa(load(ACERO), N), 6, "recogerlo devuelve las 5")
 	_sin_suelo_falso()
 	p.free()
 

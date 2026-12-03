@@ -69,9 +69,9 @@ func _ready() -> void:
 	#    el tipo congelados ya mienten.
 	Game.mapa_snapshot = {3: _piso_de_pruebas()}
 	Game.mapa_trabajo = {}
-	var epoca_antes: int = Game.epoca_actual()
+	var epoca_antes: int = Game.reloj_pisos.epoca_actual()
 	Game.mapa_visto.olvidar_mazmorra()
-	_ok("cerrar la mazmorra rebaraja la epoca", Game.epoca_actual() != epoca_antes)
+	_ok("cerrar la mazmorra rebaraja la epoca", Game.reloj_pisos.epoca_actual() != epoca_antes)
 	_ok("y con ella se van las marcas del plano", _sin_marcas(Game.mapa_snapshot[3]))
 	_ok("sin llevarse lo explorado", _sigue_entera(Game.mapa_snapshot[3]))
 

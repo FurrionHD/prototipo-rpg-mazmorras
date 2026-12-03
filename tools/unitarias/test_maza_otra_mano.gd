@@ -7,7 +7,7 @@ const SIEMPRE := ["golpe_demoledor", "rompepiernas", "culatazo", "grito_de_alien
 
 
 func _con(off_ruta: String) -> Array:
-	var p: PersonajeData = Game.lider()
+	var p: PersonajeData = Game.grupo.lider()
 	var main_antes = p.equipped_main
 	var off_antes = p.equipped_off
 	p.equipped_main = load(MAZA)

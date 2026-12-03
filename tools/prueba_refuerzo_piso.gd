@@ -35,8 +35,8 @@ func _ver(ok: bool, que: String) -> void:
 func _correr() -> void:
 	sala = preload("res://tools/prueba_sala_propia.gd").new()
 	add_child(sala)
-	Game.arena_piso_juego = PISO   # la arena (donde se pueden poner enemigos) jugando como el piso 6
-	if not await sala.arrancar("prueba_refuerzo_piso", Game.PISO_ARENA):
+	Game.reloj_pisos.arena_piso_juego = PISO   # la arena (donde se pueden poner enemigos) jugando como el piso 6
+	if not await sala.arrancar("prueba_refuerzo_piso", Game.reloj_pisos.PISO_ARENA):
 		print("MAL: no arranca la sala")
 		get_tree().quit(1)
 		return

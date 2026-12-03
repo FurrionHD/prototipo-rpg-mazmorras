@@ -69,8 +69,8 @@ func tick_hechizo_de_entrada(delta: float) -> void:
 	_hechizo_entrada = {}
 	if pj == null or spell == null:
 		return
-	var devuelto: float = Game.coste_mana_efectivo(spell, pj)
-	pj.current_mp = minf(Game.player_max_mp(pj), Game.player_mp(pj) + devuelto)
+	var devuelto: float = Game.numeros_jugador.coste_mana_efectivo(spell, pj)
+	pj.current_mp = minf(Game.numeros_jugador.player_max_mp(pj), Game.numeros_jugador.player_mp(pj) + devuelto)
 	print("[casteo] la pelea no se abrio aqui: %s se pierde y se devuelven %.2f MP" % [
 		spell.nombre, devuelto])
 	var hud: Node = get_tree().get_first_node_in_group("hud")
@@ -111,7 +111,7 @@ func cargar_conjuro(spell: SpellData, pj: PersonajeData) -> void:
 
 # El del lider (null = ninguno). De otro personaje no cuenta: lo lleva el que lo recito.
 func conjuro_cargado() -> SpellData:
-	return _conjuro_cargado.get("spell") if _conjuro_cargado.get("pj") == Game.lider() else null
+	return _conjuro_cargado.get("spell") if _conjuro_cargado.get("pj") == Game.grupo.lider() else null
 
 
 func sitio_de_conjuro(punto: Variant) -> void:

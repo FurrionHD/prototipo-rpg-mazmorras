@@ -73,7 +73,7 @@ func _soltar(combat, quien: Combatant, sp: SpellData, punto: Vector2, otros: Arr
 func _correr() -> void:
 	sala = preload("res://tools/prueba_sala_propia.gd").new()
 	add_child(sala)
-	if not await sala.arrancar("prueba_andanada_dentro", Game.PISO_ARENA):
+	if not await sala.arrancar("prueba_andanada_dentro", Game.reloj_pisos.PISO_ARENA):
 		print("MAL: no arranca la sala")
 		get_tree().quit(1)
 		return

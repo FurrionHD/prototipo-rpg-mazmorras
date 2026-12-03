@@ -247,13 +247,13 @@ func _menus() -> void:
 		if String(casa.get("script", "")).is_empty():
 			continue
 		var puerta: Node = _pueblo.get_node("Casa_%s/Puerta" % casa["clave"])
-		# Todo menu de oficio se apunta en Game.abrir_menu al abrirse (es lo que pausa el mundo).
+		# Todo menu de oficio se apunta en Game.menus_juego.abrir_menu al abrirse (es lo que pausa el mundo).
 		Game.inventory_open = false
 		puerta.interact_with_player()
 		await get_tree().process_frame
 		await get_tree().process_frame
 		_ok("%s abre su menú" % casa["clave"], Game.inventory_open)
-		Game.cerrar_menus_abiertos()
+		Game.menus_juego.cerrar_menus_abiertos()
 		get_tree().paused = false
 		await get_tree().process_frame
 

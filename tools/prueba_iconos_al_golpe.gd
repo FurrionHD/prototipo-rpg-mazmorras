@@ -54,7 +54,7 @@ func _aterrizado(combat: Node, b: Dictionary) -> bool:
 func _correr() -> void:
 	sala = preload("res://tools/prueba_sala_propia.gd").new()
 	add_child(sala)
-	if not await sala.arrancar("prueba_iconos_al_golpe", Game.PISO_ARENA):
+	if not await sala.arrancar("prueba_iconos_al_golpe", Game.reloj_pisos.PISO_ARENA):
 		print("MAL: no arranca la sala")
 		get_tree().quit(1)
 		return

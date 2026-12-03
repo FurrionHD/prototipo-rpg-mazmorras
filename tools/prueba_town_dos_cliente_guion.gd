@@ -52,21 +52,21 @@ func _ready() -> void:
 	_ok(visto == 1, "veo la cara y la foto de un personaje de casa de A")
 	print("[B] dato foto_del_host=%d" % visto)
 	# LA CARA DEL CUERPO: la de A me llego al presentarnos; la mia la mando ya dentro (_rel_aspecto -> _set_aspecto).
-	Game.lider().set_imagen(foto_de_prueba(Color(0.9, 0.9, 0.2)))
+	Game.grupo.lider().set_imagen(foto_de_prueba(Color(0.9, 0.9, 0.2)))
 	Net.pisos.anunciar_aspecto()
 	var cara_a: bool = await veo_cara_de(peer_a, 15.0)
 	_ok(cara_a, "veo la foto de A en el muñeco de su cuerpo")
 	print("[B] dato cara_del_host=%d" % int(cara_a))
 	# Y LOS ACOMPAÑANTES: el de A me llego al presentarnos; el mio lo mando ya dentro (_rel_grupo -> _set_grupo).
-	Game.companeros()[0].set_imagen(foto_de_prueba(Color(0.9, 0.2, 0.9)))
+	Game.grupo.companeros()[0].set_imagen(foto_de_prueba(Color(0.9, 0.2, 0.9)))
 	Net.jugadores.anunciar_grupo()
 	var cara_comp: bool = await veo_cara_de_companero(peer_a, 15.0)
 	_ok(cara_comp, "veo la foto del acompañante de A en su cuerpo")
 	print("[B] dato cara_companero_host=%d" % int(cara_comp))
 	# Y LO QUE HE MANDADO, para que A lo compare con lo que le ha llegado (29/10: aspecto y grupo van comprimidos).
-	print("[B] dato piezas_mias=%d" % hash(Game.lider().aspecto_completo()["piezas"]))
-	print("[B] dato equipo_mio=%d" % hash(Game.escaparate.pj_a_dict(Game.lider()).get("equipo", {})))
-	print("[B] dato comp_piezas=%d" % hash(Game.companeros()[0].aspecto_completo()["piezas"]))
+	print("[B] dato piezas_mias=%d" % hash(Game.grupo.lider().aspecto_completo()["piezas"]))
+	print("[B] dato equipo_mio=%d" % hash(Game.escaparate.pj_a_dict(Game.grupo.lider()).get("equipo", {})))
+	print("[B] dato comp_piezas=%d" % hash(Game.grupo.companeros()[0].aspecto_completo()["piezas"]))
 
 	# FASE 1: bajo al piso 1.
 	await esperar_fase(1, 60.0)
@@ -89,8 +89,8 @@ func _ready() -> void:
 	if pa != null and is_instance_valid(pa):
 		for c in pa._aliados:
 			var pj = (c as Combatant).pj_escaparate
-			if pj is PersonajeData and (pj as PersonajeData).nombre == Game.lider().nombre:
-				con_foto = (pj as PersonajeData).imagen == Game.lider().imagen
+			if pj is PersonajeData and (pj as PersonajeData).nombre == Game.grupo.lider().nombre:
+				con_foto = (pj as PersonajeData).imagen == Game.grupo.lider().imagen
 	_ok(con_foto, "en el espejo de mi pelea mi lider lleva su foto")
 	# EN PELEA NO SE VIAJA (23/10): pido la escalera como si la hubiera pisado justo cuando me pillo la pelea. La
 	# sala no me la da: sigo en el piso 1 (antes viajaba y la pelea vieja se colaba en la siguiente).
@@ -148,7 +148,7 @@ func _ready() -> void:
 	var excelia_arena := excelia_grupo()
 	Game.dev.entrar_arena_de_pruebas()
 	var ta := 0.0
-	while Net._mi_lugar != "piso:%d" % Game.PISO_ARENA and ta < 20.0:
+	while Net._mi_lugar != "piso:%d" % Game.reloj_pisos.PISO_ARENA and ta < 20.0:
 		# Si un bicho me pilla justo al pedirla, la sala no me da el viaje (en pelea no se viaja): la acabo y la vuelvo a
 		# pedir. Lo ganado en esa pelea es de verdad (la foto de la arena se saca al llegar): se cuenta desde ahi.
 		if Game.en_pelea.hay_pelea_en_pantalla():
@@ -157,7 +157,7 @@ func _ready() -> void:
 			Game.dev.entrar_arena_de_pruebas()
 		await _esperar(0.5)
 		ta += 0.5
-	_ok(Net._mi_lugar == "piso:%d" % Game.PISO_ARENA and not PisoVivo.dueno_de(Net._mi_lugar),
+	_ok(Net._mi_lugar == "piso:%d" % Game.reloj_pisos.PISO_ARENA and not PisoVivo.dueno_de(Net._mi_lugar),
 		"entro en la arena y NO soy su dueño")
 	await _esperar(3.0)
 	var yo: Node2D = get_tree().get_first_node_in_group("player") as Node2D

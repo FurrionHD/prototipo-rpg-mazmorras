@@ -17,7 +17,7 @@ const SALIDA := "res://tools/salida/"
 
 
 func _ready() -> void:
-	# Una partida de mentira para que Game.lider() exista y el creador tenga con que arrancar.
+	# Una partida de mentira para que Game.grupo.lider() exista y el creador tenga con que arrancar.
 	Game.partidas.nueva_partida("Prueba", {"color": Color(0.35, 0.62, 0.95)})
 	# 'herramientas/ver_creador.bat mundo' abre el MODO SIMPLE (el de bautizar un mundo compartido): sin fases,
 	# sin muñeco. Esta aqui porque es el camino que nadie mira y el que se rompe al tocar el otro.
@@ -70,7 +70,7 @@ func _ready() -> void:
 	# distingue del pelo ni si el ala tapa la cara.
 	#
 	# Y ademas es el MAESTRO de la Meditación, que es para quien se han hecho.
-	var pj: PersonajeData = Game.lider()
+	var pj: PersonajeData = Game.grupo.lider()
 	pj.poner_pieza("pelo", "largo", Color(0.86, 0.86, 0.90))
 	pj.poner_pieza("barba", "larga", Color(0.93, 0.93, 0.95))
 	pj.poner_pieza("gorro", "mago", Color(0.32, 0.24, 0.52))
@@ -115,7 +115,7 @@ func _ready() -> void:
 # suya hay que escribirla a mano en las dos puntas. De hecho su aspecto NO se guardaba: se descubrio
 # con esta misma comprobacion al meter la barba, y el pelo llevaba perdiendose desde siempre.
 func _probar_guardado() -> void:
-	var pj: PersonajeData = Game.lider()
+	var pj: PersonajeData = Game.grupo.lider()
 	var quiero := {"pelo": "largo", "barba": "larga", "gorro": "mago"}
 	for k in quiero:
 		pj.poner_pieza(k, String(quiero[k]), Color(0.9, 0.9, 0.9))
@@ -124,7 +124,7 @@ func _probar_guardado() -> void:
 	# pasaria igual leyendo lo que ya habia en memoria.
 	pj.aspecto = {}
 	Game.partidas.importar_partida(d)
-	var l2: PersonajeData = Game.lider()
+	var l2: PersonajeData = Game.grupo.lider()
 	var malas: Array = []
 	for k in quiero:
 		if l2.pieza(k)["modelo"] != String(quiero[k]):
@@ -139,7 +139,7 @@ func _probar_guardado() -> void:
 # MunecoJugador por el arbol y no por una ruta fija, por lo mismo que las pestañas: la pantalla se
 # monta por codigo y una ruta a mano se queda desfasada en cuanto se mueve un contenedor.
 func _repintar_muneco(raiz: Node) -> void:
-	var pj: PersonajeData = Game.lider()
+	var pj: PersonajeData = Game.grupo.lider()
 	for n in _todos(raiz):
 		if n.has_method("montar") and n.has_method("tenir"):
 			n.montar(pj)

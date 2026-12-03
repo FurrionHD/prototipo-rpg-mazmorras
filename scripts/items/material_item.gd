@@ -21,7 +21,7 @@ enum Calidad { INTACTO, NORMAL, DANADO, ROTO, PURO }
 @export var calidad: Calidad = Calidad.NORMAL
 
 # TALLA de ESTE ejemplar, en cm. Solo la llevan los PESCADOS (0 en todo lo demas). Vive aqui y no en
-# Game.item_meta a proposito: item_meta es para el EQUIPO, que es unico y se puede mejorar; un pez
+# Game.objetos.item_meta a proposito: item_meta es para el EQUIPO, que es unico y se puede mejorar; un pez
 # es una unidad de bolsa mas, y su medida es parte de la unidad. Ver MaterialData.talla_desde.
 @export var cm: float = 0.0
 

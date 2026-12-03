@@ -21,7 +21,7 @@ func _sec_kit() -> void:
 	var pj: PersonajeData = _menu._pj()
 	# LAS SUBPESTAÑAS SOLO SI HAY MAGIAS. Con una sola lista, una fila de un icono solo no elige
 	# nada: la fila entera desaparece y el kit del arma ocupa la pantalla.
-	var con_magia: bool = Game.tiene_hechizos(pj)
+	var con_magia: bool = Game.numeros_jugador.tiene_hechizos(pj)
 	if con_magia:
 		MenuScaffold._TPiezasMenu.subpestanas(_menu._barra_sub, ["Habilidades", "Magias"], ["espada", "varita"],
 			_menu._sub, _menu._on_sub)
@@ -37,7 +37,7 @@ func _kit_habilidades(pj: PersonajeData) -> void:
 	# posicion real: dejando el hueco 1 vacio, lo del 2 se pintaba en el 1 -- y como _soltar_kit usa la
 	# posicion VISUAL como indice al soltar, arrastrar apuntaba al hueco equivocado.
 	var puestas: Array = Game.saber.habilidades_con_huecos(pj)
-	var arma: WeaponData = Game.arma_main(pj)
+	var arma: WeaponData = Game.numeros_jugador.arma_main(pj)
 	var tipo: String = Mod._TStatsPj.WEAPON_TIPO_LABELS[clampi(int(arma.tipo), 0,
 		Mod._TStatsPj.WEAPON_TIPO_LABELS.size() - 1)]
 	# El rotulo dice con QUE arma es este kit porque el set se guarda por TIPO de arma (ver

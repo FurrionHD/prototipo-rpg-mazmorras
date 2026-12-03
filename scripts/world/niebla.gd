@@ -167,7 +167,7 @@ func preparar(gen: DungeonGenerator) -> void:
 
 func _process(delta: float) -> void:
 	# El carbon se quema AQUI, en un _process normal y sin process_mode = ALWAYS. Los menus paran
-	# el arbol a proposito (ver Game.abrir_menu), asi que con ALWAYS revisar el inventario o
+	# el arbol a proposito (ver Game.menus_juego.abrir_menu), asi que con ALWAYS revisar el inventario o
 	# pararte en la forja te iria quemando el carbon: cobrarte luz por no estar jugando.
 	Game.utiles.gastar_llama(delta)
 	_seguir(delta)

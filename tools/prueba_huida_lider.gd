@@ -62,7 +62,7 @@ func _huir_con(quien: int) -> Vector2:
 		var p: Node = j.pantalla()
 		if p != null and is_instance_valid(p) and int(p.get("_state")) == 1 and t._fase == t.Fase.MOVIENDO \
 				and t._quien != null and is_instance_valid(t._cuerpo):
-			if Game.pj_mio_de(t._quien) == pj:
+			if Game.grupo.pj_mio_de(t._quien) == pj:
 				if j.huir():
 					donde = t._cuerpo.global_position   # desde donde huye: el borde
 					print("  [dev] turno de %s: pulso Huir desde %s" % [t._quien.nombre, str(donde.round())])
@@ -90,14 +90,14 @@ func _correr() -> void:
 		await j.cerrar()
 		get_tree().quit(1)
 		return
-	Game.cambiar_lider(0)
+	Game.grupo.cambiar_lider(0)
 	var jug: Node2D = get_tree().get_first_node_in_group("player") as Node2D
 	jug.refrescar_lider()
 	await _esperar(3)
 
 	print("1) huye un compañero")
 	var donde: Vector2 = await _huir_con(1)
-	_ver(Game.lider_idx == 1, "va en cabeza el que huyo (%s)" % Game.lider().nombre)
+	_ver(Game.lider_idx == 1, "va en cabeza el que huyo (%s)" % Game.grupo.lider().nombre)
 	print("2) desde su sitio")
 	if donde != Vector2.INF:
 		_ver(jug.global_position.distance_to(donde) < 24.0,

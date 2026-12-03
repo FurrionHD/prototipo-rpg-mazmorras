@@ -110,12 +110,12 @@ func _lanzar(ab: AbilityData, punto: Vector2) -> void:
 func _correr() -> void:
 	sala = preload("res://tools/prueba_sala_propia.gd").new()
 	add_child(sala)
-	if not await sala.arrancar("prueba_arbol_larga", Game.PISO_ARENA):
+	if not await sala.arrancar("prueba_arbol_larga", Game.reloj_pisos.PISO_ARENA):
 		print("MAL: no arranca la sala")
 		get_tree().quit(1)
 		return
 	# todos con la espada larga A DOS MANOS (la otra mano vacia)
-	for pj in [Game.lider()] + Game.companeros():
+	for pj in [Game.grupo.lider()] + Game.grupo.companeros():
 		pj.equipped_main = load("res://resources/weapons/espada_larga.tres")
 		pj.equipped_off = null
 	for i in 3:
@@ -247,7 +247,7 @@ func _compartidas() -> void:
 
 func _escudo() -> void:
 	print("--- CON ESCUDO: GUARDIA ROTA, VOTO, VOZ, ESTOCADA")
-	for pj in [Game.lider()] + Game.companeros():
+	for pj in [Game.grupo.lider()] + Game.grupo.companeros():
 		pj.equipped_off = load("res://resources/shields/escudo_normal.tres")
 	var yo: Combatant = await _turno()
 	await _companeros(yo, true)

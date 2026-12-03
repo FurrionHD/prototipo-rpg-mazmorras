@@ -289,12 +289,12 @@ func _input(event: InputEvent) -> void:
 
 # La C va en _unhandled_key_input y NO en _input, por lo mismo que las teclas de dev (ver la cabecera
 # de Game._unhandled_key_input): un LineEdit con el foco CONSUME la tecla y aqui no llega, asi que
-# escribir el nombre al reclutar ya no abre la ficha por encima. Game.escribiendo() es el cinturon
+# escribir el nombre al reclutar ya no abre la ficha por encima. Game.modales.escribiendo() es el cinturon
 # explicito encima de eso. No lo devuelvas a _input.
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
-	if Game.escribiendo():
+	if Game.modales.escribiendo():
 		return   # con el foco en un campo de texto, una tecla es una LETRA y no un atajo
 	if event.is_action_pressed(&"personaje"):
 		_toggle()
@@ -306,7 +306,7 @@ func _toggle() -> void:
 		# hay_modal() en vez de solo inventory_open: cubre la pila ENTERA de menus (tienda, taberna,
 		# herrero, mapa...). En solitario lo tapaba la pausa del arbol; en MULTI nada pausa y la ficha
 		# se abria encima de cualquier menu.
-		if Game._active_layer != null or Game.partidas.debug_panel_open or Game.hay_modal():
+		if Game._active_layer != null or Game.partidas.debug_panel_open or Game.modales.hay_modal():
 			return
 		_set_open(true)
 	else:
@@ -327,7 +327,7 @@ func _cerrar() -> void:
 func _set_open(open: bool) -> void:
 	_construir()
 	_root.visible = open
-	Game.fijar_modal(Game.Modal.PERSONAJE, self, open)
+	Game.modales.fijar_modal(Game.menus_juego.Modal.PERSONAJE, self, open)
 	if open:
 		paginas_pj._cerrar_modal()
 		_sec = SEC_FICHA
@@ -352,16 +352,16 @@ func _reset_seccion() -> void:
 # habia que meterlo en el equipo, cambiarsela y sacarlo otra vez. El equipo dice quien pelea, no a
 # quien puedes mirarle la ficha.
 #
-# El orden es fijo (Game.party y luego Game.en_el_banquillo(), que ya lo son) porque _pj_sel es un
+# El orden es fijo (Game.party y luego Game.grupo.en_el_banquillo(), que ya lo son) porque _pj_sel es un
 # INDICE en esta lista: si el orden bailara, cambiar de seccion te cambiaria de persona.
 func _gente() -> Array:
 	var out: Array = []
 	for p in Game.party:
 		out.append(p)
-	for p in Game.en_el_banquillo():
+	for p in Game.grupo.en_el_banquillo():
 		out.append(p)
 	if out.is_empty():
-		out.append(Game.lider())   # imposible en la practica; Game garantiza que el lider existe
+		out.append(Game.grupo.lider())   # imposible en la practica; Game garantiza que el lider existe
 	return out
 
 

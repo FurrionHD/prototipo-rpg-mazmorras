@@ -5,7 +5,7 @@
 #  FORMACION en circulos, con los de los demas jugadores tambien (con su P2): arrastrando a uno de los
 #  tuyos se cambia el orden, que es el de la fila del combate.
 #
-#  TODO ES UN BORRADOR hasta Confirmar, y Confirmar aplica el equipo DE GOLPE (Game.aplicar_equipo).
+#  TODO ES UN BORRADOR hasta Confirmar, y Confirmar aplica el equipo DE GOLPE (Game.grupo.aplicar_equipo).
 #  Asi se puede quedar uno solo aunque haya cupo para mas, y cambiar a uno por otro con el cupo lleno:
 #  antes, en compañia, enviar a casa al ultimo dejaba el equipo vacio un frame y el juego metia solo al
 #  personaje original, que ocupaba el hueco.
@@ -57,7 +57,7 @@ func _refrescar_ajenos() -> void:
 	var nuevos: Array = vista._puestos()
 	for i in _borrador.size():
 		var u: String = String(_borrador[i])
-		if not u.is_empty() and Game.pj_por_uid(u) == null:
+		if not u.is_empty() and Game.grupo.pj_por_uid(u) == null:
 			_borrador[i] = ""                      # ajeno: se recoloca abajo con lo que diga el host
 	var desplazados: Array = []
 	for i in nuevos.size():
@@ -100,7 +100,7 @@ func pintar() -> void:
 func _mios() -> Array:
 	var out: Array = []
 	for u in _borrador:
-		if not String(u).is_empty() and Game.pj_por_uid(String(u)) != null:
+		if not String(u).is_empty() and Game.grupo.pj_por_uid(String(u)) != null:
 			out.append(u)
 	return out
 
@@ -135,7 +135,7 @@ func _pintar_lista() -> void:
 
 	# RECOGER EL EQUIPO de los que se quedan en casa: libera sus piezas para otros.
 	var con_piezas: Array = []
-	for pj in Game.en_el_banquillo():
+	for pj in Game.grupo.en_el_banquillo():
 		# Quien esta de encargo se ha llevado lo suyo: no esta en casa para dejarlo en el baul.
 		if not _borrador.has(String(pj.uid)) and _piezas_puestas(pj) > 0 and not Game.encargos_grupo.esta_de_encargo(pj):
 			con_piezas.append(pj)
@@ -182,7 +182,7 @@ func _pintar_formacion() -> void:
 	fila.add_theme_constant_override("separation", 16)
 	fila.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hogar._content.add_child(fila)
-	for i in Game.PARTY_MAX:
+	for i in Game.grupo.PARTY_MAX:
 		var h := Hueco.new()
 		h.editor = self
 		h.idx = i
@@ -292,7 +292,7 @@ func _datos(uid: String) -> Dictionary:
 		return {}
 	if _puestos.has(uid):
 		return _puestos[uid]
-	var pj: PersonajeData = Game.pj_por_uid(uid)
+	var pj: PersonajeData = Game.grupo.pj_por_uid(uid)
 	if pj == null:
 		return {}
 	return {"uid": uid, "pj": pj, "mio": true, "jugador": Net.formacion.num_jugador(Identidad.id),
@@ -328,7 +328,7 @@ func _alternar(pj: PersonajeData) -> void:
 		_decir("Solo caben %d de los tuyos: envía a casa a otro primero." % vista._cupo(), false)
 		return
 	var libre: int = _borrador.find("")
-	if libre < 0 and _borrador.size() >= Game.PARTY_MAX:
+	if libre < 0 and _borrador.size() >= Game.grupo.PARTY_MAX:
 		_decir("El equipo está lleno.", false)
 		return
 	if libre >= 0:
@@ -354,7 +354,7 @@ func soltar(desde: int, hasta: int) -> void:
 
 func confirmar() -> void:
 	var mios: Array = _mios()
-	var error: String = Game.aplicar_equipo(mios)
+	var error: String = Game.grupo.aplicar_equipo(mios)
 	if error != "":
 		_decir(error, false)
 		return

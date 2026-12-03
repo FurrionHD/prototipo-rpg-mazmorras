@@ -44,6 +44,10 @@ NODOS = {
     "maestro": ("scripts/ui/maestro_menu.gd", "scripts/ui/maestro", None, "_menu", DE_PANTALLA | {"add_to_group", "layer", "visible"}),
     "personaje": ("scripts/ui/character_menu.gd", "scripts/ui/personaje", None, "_menu", DE_PANTALLA | {"add_to_group", "layer", "visible"}),
     "inventario": ("scripts/ui/inventory_menu.gd", "scripts/ui/inventario", None, "_menu", DE_PANTALLA | {"add_to_group", "layer", "visible"}),
+    # LAS MAGIAS MAYORES (Node2D que pinta): sus temas llegan a la magia por _mm
+    "magia_mayor": ("scripts/fx/magia_mayor.gd", "scripts/fx/magia_mayor", None, "_mm", DE_PANTALLA | DIBUJO | {"global_position", "position", "z_index", "visible", "modulate"}),
+    "magia_aire": ("scripts/fx/magia_aire.gd", "scripts/fx/magia_aire", None, "_ma", DE_PANTALLA | DIBUJO | {"global_position", "position", "z_index", "visible", "modulate"}),
+    "pesca": ("scripts/world/fishing_spot.gd", "scripts/world/pesca", None, "_lago", DE_PANTALLA | {"add_to_group", "to_local", "to_global", "global_position", "position", "z_index", "visible", "modulate"}),
     # EL JUGADOR Y LOS BICHOS DEL MAPA (CharacterBody2D)
     "jugador": ("scripts/actors/player/player.gd", "scripts/actors/player/jugador", None, "_jug",
                 DE_PANTALLA | {"add_to_group", "get_parent", "get_world_2d", "move_and_slide", "collision_mask", "collision_layer",

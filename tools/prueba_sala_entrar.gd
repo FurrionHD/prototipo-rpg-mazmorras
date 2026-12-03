@@ -52,7 +52,7 @@ func _ready() -> void:
 		var pj := PersonajeData.new()
 		pj.nombre = "Estrena"
 		pj.set_imagen(_foto)
-		Game.asegurar_uid(pj)
+		Game.grupo.asegurar_uid(pj)
 		Net.partida.mandar_alta_personaje(pj))
 	Net.partida.entrada_lista.connect(func(): _dentro = true)
 
@@ -66,7 +66,7 @@ func _ready() -> void:
 	ok(not hay_red or not (r.get("direcciones", []) as Array).is_empty(),
 		"y me dice las direcciones que ha publicado la sala: %s" % str(r.get("direcciones", [])))
 	ok(await _esperar_a(func(): return _dentro, 60.0), "me piden personaje y entro")
-	ok(Game.lider().nombre == "Estrena" and Mundos.abierto == "", "soy Estrena y el mundo NO lo tengo abierto yo")
+	ok(Game.grupo.lider().nombre == "Estrena" and Mundos.abierto == "", "soy Estrena y el mundo NO lo tengo abierto yo")
 	var pid1: int = int(Sala.leer_estado(clave).get("pid", 0))
 	ok(pid1 > 0 and OS.is_process_running(pid1), "la sala es otro proceso (pid %d)" % pid1)
 
@@ -77,8 +77,8 @@ func _ready() -> void:
 	ok(r.get("ok", false), "vuelvo a entrar")
 	ok(await _esperar_a(func(): return _dentro, 30.0), "y estoy dentro")
 	ok(int(Sala.leer_estado(clave).get("pid", 0)) == pid1, "es la misma sala, no otra")
-	ok(Game.lider().nombre == "Estrena", "con el mismo personaje")
-	ok(await _esperar_a(func(): return Game.lider().imagen == _foto, 20.0), "y con su foto, que me da la sala")
+	ok(Game.grupo.lider().nombre == "Estrena", "con el mismo personaje")
+	ok(await _esperar_a(func(): return Game.grupo.lider().imagen == _foto, 20.0), "y con su foto, que me da la sala")
 
 	# --- 3. Salir y dejar que se cierre ---
 	await _salir()

@@ -163,8 +163,8 @@ func _jugar_fichas(escenario: String) -> PackedStringArray:
 	if not FileAccess.file_exists(MUNDO_REF):
 		return PackedStringArray(["SIN PARTIDA DE REFERENCIA (tools/huellas/mundo_ref.tres)"])
 	Game.partidas.importar_partida(ResourceLoader.load(MUNDO_REF, "", ResourceLoader.CACHE_MODE_IGNORE))
-	var pjs: Array = [Game.lider()]
-	for comp in Game.companeros():
+	var pjs: Array = [Game.grupo.lider()]
+	for comp in Game.grupo.companeros():
 		pjs.append(comp)
 	# Reparto: la primera mitad (redondeando hacia arriba) es del que abre la pelea, el resto del otro.
 	var corte: int = ceili(pjs.size() / 2.0)
@@ -258,7 +258,7 @@ func _jugar_fichas(escenario: String) -> PackedStringArray:
 		if is_instance_valid(red_falsa.espejos[peer]):
 			red_falsa.espejos[peer].queue_free()
 	if is_instance_valid(Game._active_layer):
-		Game.salir_modal(Game._active_layer)
+		Game.modales.salir_modal(Game._active_layer)
 		Game._active_layer.queue_free()
 		Musica.desapilar()
 		Ambiente.pausar(false)
@@ -292,8 +292,8 @@ func _montar_con_mundo(pelea: Node, escenario: String) -> bool:
 	if not (d is SaveData):
 		return false
 	Game.partidas.importar_partida(d)
-	var pjs: Array = [Game.lider()]
-	for comp in Game.companeros():
+	var pjs: Array = [Game.grupo.lider()]
+	for comp in Game.grupo.companeros():
 		pjs.append(comp)
 	var pcs: Array = []
 	for pj in pjs:

@@ -103,9 +103,9 @@ func pjs_de_encargo(e: Dictionary) -> Array:
 	var out: Array = []
 	for m in (e.get("miembros", []) as Array):
 		var uid: String = String((m as Dictionary).get("uid", ""))
-		var pj: PersonajeData = Game.pj_por_uid(uid)
+		var pj: PersonajeData = Game.grupo.pj_por_uid(uid)
 		if pj == null:
-			for jd in Game.jugadores_mundo.values():
+			for jd in Game.grupo.jugadores_mundo.values():
 				for otro in (jd as JugadorData).personajes:
 					if otro is PersonajeData and String((otro as PersonajeData).uid) == uid:
 						pj = otro
@@ -127,9 +127,9 @@ func _no_encargo(motivo: String) -> int:
 	return 0
 
 func _nombre_de_uid(uid: String) -> String:
-	var pj: PersonajeData = Game.pj_por_uid(uid)
+	var pj: PersonajeData = Game.grupo.pj_por_uid(uid)
 	if pj == null:
-		pj = Game._pj_en_mundo(uid)
+		pj = Game.grupo._pj_en_mundo(uid)
 	return pj.nombre if pj != null else "Alguien"
 
 
@@ -150,7 +150,7 @@ func enviar_encargo(piso: int, grupos: Dictionary, duracion: int, uids: Array, c
 		# 'party' es la del HOST, asi que esto solo caza a los suyos. La disponibilidad de verdad —la
 		# del equipo de CADA dueño, en vivo— la comprueba Net.hogar._motivo_no_disponible antes de llegar
 		# aqui; esto queda como la valla de casa.
-		var pj: PersonajeData = Game.pj_por_uid(String(uid))
+		var pj: PersonajeData = Game.grupo.pj_por_uid(String(uid))
 		if pj != null and Game.party.has(pj):
 			return _no_encargo("%s va en el equipo: mándalo a casa antes." % pj.nombre)
 	# Y los utiles tienen que estar libres en el cofre.
@@ -174,9 +174,9 @@ func enviar_encargo(piso: int, grupos: Dictionary, duracion: int, uids: Array, c
 		# el miembro se apuntaba con dueño "" y nombre "?" -- y con el dueño vacio, Encargos._dueno_de
 		# no encuentra a quien mandarle la excelia al volver: OCHO HORAS DE TRABAJO PERDIDAS EN
 		# SILENCIO. Con el fallback a jugadores_mundo, el dueño y el nombre salen bien.
-		var pj: PersonajeData = Game.pj_por_uid(String(uid))
+		var pj: PersonajeData = Game.grupo.pj_por_uid(String(uid))
 		if pj == null:
-			pj = Game._pj_en_mundo(String(uid))
+			pj = Game.grupo._pj_en_mundo(String(uid))
 		miembros.append({
 			"dueno": String(pj.dueno) if pj != null else "",
 			"uid": String(uid),
@@ -215,9 +215,9 @@ func enviar_encargo(piso: int, grupos: Dictionary, duracion: int, uids: Array, c
 		d["encargo"] = int(e["id"])
 	# Si alguno estaba en el equipo no deberia llegar aqui, pero por si acaso: el encargo manda.
 	for m in miembros:
-		var pj: PersonajeData = Game.pj_por_uid(String(m["uid"]))
+		var pj: PersonajeData = Game.grupo.pj_por_uid(String(m["uid"]))
 		if pj != null and Game.party.has(pj):
-			Game.sacar_del_equipo(pj)
+			Game.grupo.sacar_del_equipo(pj)
 	print("[encargos] #%d: %d persona(s) al piso %d durante %d h." % [
 		e["id"], miembros.size(), e["piso"], int(e["duracion"]) / 3600])
 	return int(e["id"])
@@ -408,21 +408,21 @@ func recoger_encargo(id: int) -> Dictionary:
 		var d := g as Dictionary
 		if bool(d.get("aplicada", false)):
 			continue
-		var pj: PersonajeData = Game.pj_por_uid(String(d.get("uid", "")))
+		var pj: PersonajeData = Game.grupo.pj_por_uid(String(d.get("uid", "")))
 		if pj != null:
 			Game.excelia.ganar(String(d["abil"]), float(d["reto"]), float(d["base"]), float(d["max_reto"]), pj)
 			d["aplicada"] = true
 			continue
 		# No esta en MI plantilla: es de otro humano.
 		var dueno: String = String(d.get("dueno", ""))
-		if Net.activo and Game.es_host_de_encargos() and Net.peer_de_identidad(dueno) != 0:
+		if Net.activo and Game.grupo.es_host_de_encargos() and Net.peer_de_identidad(dueno) != 0:
 			if not para_otros.has(dueno):
 				para_otros[dueno] = []
 			(para_otros[dueno] as Array).append(d)
 			d["aplicada"] = true
 		else:
 			# Desconectado (o sin red): su JugadorData es la copia autoritativa ahora mismo.
-			var otro: PersonajeData = Game._pj_en_mundo(String(d.get("uid", "")))
+			var otro: PersonajeData = Game.grupo._pj_en_mundo(String(d.get("uid", "")))
 			if otro != null:
 				Game.excelia.ganar(String(d["abil"]), float(d["reto"]), float(d["base"]), float(d["max_reto"]), otro)
 				d["aplicada"] = true
@@ -445,20 +445,20 @@ func recoger_encargo(id: int) -> Dictionary:
 		if bool(parte.get("aplicada", false)):
 			continue
 		var piso_e: int = int(e.get("piso", 1))
-		var mio: PersonajeData = Game.pj_por_uid(String(parte.get("uid", "")))
+		var mio: PersonajeData = Game.grupo.pj_por_uid(String(parte.get("uid", "")))
 		if mio != null:
 			aplicar_parte_encargo(parte, piso_e, mio)
 			parte["aplicada"] = true
 			continue
 		var dueno2: String = String(parte.get("dueno", ""))
-		if Net.activo and Game.es_host_de_encargos() and Net.peer_de_identidad(dueno2) != 0:
+		if Net.activo and Game.grupo.es_host_de_encargos() and Net.peer_de_identidad(dueno2) != 0:
 			parte["piso"] = piso_e
 			if not partes_otros.has(dueno2):
 				partes_otros[dueno2] = []
 			(partes_otros[dueno2] as Array).append(parte)
 			parte["aplicada"] = true
 		else:
-			var otro2: PersonajeData = Game._pj_en_mundo(String(parte.get("uid", "")))
+			var otro2: PersonajeData = Game.grupo._pj_en_mundo(String(parte.get("uid", "")))
 			if otro2 != null:
 				aplicar_parte_encargo(parte, piso_e, otro2)
 				parte["aplicada"] = true
@@ -526,7 +526,7 @@ func aplicar_parte_encargo(parte: Dictionary, piso: int, pj: PersonajeData) -> v
 	Game.contadores.contar_dano_bloqueado(float(parte.get("dano_bloqueado", 0.0)), 0.0, pj)
 	for i in int(round(float(parte.get("esquivas", 0.0)))):
 		Game.contadores.contar_esquiva(pj)
-	if Game.tiene_hechizos(pj):
+	if Game.numeros_jugador.tiene_hechizos(pj):
 		for i in int(round(float(parte.get("hechizos", 0.0)))):
 			Game.contadores.contar_hechizo(pj)
 			Game.contadores.contar_frase_recitada(pj)

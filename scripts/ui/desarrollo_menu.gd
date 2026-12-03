@@ -87,7 +87,7 @@ func abrir(desde_altar: bool = false) -> void:
 	_sel = 0
 	_desde_altar = desde_altar
 	_root.visible = true
-	Game.abrir_menu(self)   # para el mundo entero mientras el menu esta abierto
+	Game.menus_juego.abrir_menu(self)   # para el mundo entero mientras el menu esta abierto
 	_rebuild()
 
 
@@ -95,7 +95,7 @@ func _cerrar() -> void:
 	if _root == null:
 		return   # sin montar: nunca se abrio
 	_root.visible = false
-	Game.cerrar_menu(self)
+	Game.menus_juego.cerrar_menu(self)
 	if _desde_altar:
 		_desde_altar = false
 		var altar: Node = get_tree().get_first_node_in_group("altar_menu")

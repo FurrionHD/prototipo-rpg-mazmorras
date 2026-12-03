@@ -295,11 +295,11 @@ static func clases_de(pj: PersonajeData) -> Array:
 	var out: Array = []
 	if pj == null:
 		return [int(Clase.GUERRERO)]
-	var w: WeaponData = Game.arma_main(pj)
+	var w: WeaponData = Game.numeros_jugador.arma_main(pj)
 	var tipo_w: int = int(w.tipo) if w != null else int(WeaponData.Tipo.PUNOS)
 	var magica: bool = w != null and w.es_magica
 	var melee: bool = w != null and not magica and tipo_w != int(WeaponData.Tipo.PUNOS)
-	var hechizos: bool = Game.tiene_hechizos(pj)
+	var hechizos: bool = Game.numeros_jugador.tiene_hechizos(pj)
 
 	if hechizos:
 		out.append(int(Clase.MAGO))
@@ -1115,7 +1115,7 @@ static func excelia_de(pjs: Array, piso: int, peleas_n: int, trabajo: Dictionary
 static func pesos_clase_de(clase: int, pj: PersonajeData) -> Dictionary:
 	var base: Dictionary = PESOS_CLASE.get(clase, PESOS_CLASE[Clase.GUERRERO])
 	var magia: float = float(base.get("magia", 0.0))
-	if magia <= 0.0 or (pj != null and Game.tiene_hechizos(pj)):
+	if magia <= 0.0 or (pj != null and Game.numeros_jugador.tiene_hechizos(pj)):
 		return base
 	var resto: float = 1.0 - magia
 	if resto <= 0.0:

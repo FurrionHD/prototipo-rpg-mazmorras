@@ -29,7 +29,7 @@ func _correr() -> void:
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
 		Game.partidas.importar_partida(ref)
-	Game.asegurar_uids()
+	Game.grupo.asegurar_uids()
 	_falso_jugador()
 	# EL PUEBLO DE MENTIRA: el equipo solo se cambia en el pueblo (Game.en_pueblo mira la escena actual).
 	if get_tree().current_scene != null:
@@ -43,7 +43,7 @@ func _correr() -> void:
 			continue
 		print("[PANTALLAS] ===== %s" % p)
 		await call("_p_" + p)
-		Game.cerrar_menus_abiertos()
+		Game.menus_juego.cerrar_menus_abiertos()
 		Game._active_layer = null
 		for k in 3:
 			await get_tree().process_frame
@@ -125,7 +125,7 @@ func _p_tienda() -> void:
 	var men: CanvasLayer = preload("res://scripts/ui/shop_menu.gd").new()
 	add_child(men)
 	Game.pack_inicial_reclamado = true
-	await _medir("abrir", func(): Game.cerrar_menus_abiertos(); Game._active_layer = null; men.abrir())
+	await _medir("abrir", func(): Game.menus_juego.cerrar_menus_abiertos(); Game._active_layer = null; men.abrir())
 	for i in 3:
 		await _medir("pestaña %s" % men.TABS[i], func(): men._on_tab(i))
 		var n: int = men.stacks.size()
@@ -235,7 +235,7 @@ func _p_tienda() -> void:
 func _p_hogar() -> void:
 	var men: CanvasLayer = preload("res://scripts/ui/home_menu.gd").new()
 	add_child(men)
-	await _medir("abrir", func(): Game.cerrar_menus_abiertos(); Game._active_layer = null; men.abrir())
+	await _medir("abrir", func(): Game.menus_juego.cerrar_menus_abiertos(); Game._active_layer = null; men.abrir())
 	for i in men.TABS.size():
 		await _medir("pestaña %s" % men.TABS[i], func(): men._on_tab(i))
 	var alm = men.get("almacen")
@@ -255,7 +255,7 @@ func _p_hogar() -> void:
 func _p_taller() -> void:
 	var men: CanvasLayer = preload("res://scripts/ui/craft_menu.gd").new()
 	add_child(men)
-	await _medir("abrir boticaria", func(): Game.cerrar_menus_abiertos(); Game._active_layer = null; men.abrir())
+	await _medir("abrir boticaria", func(): Game.menus_juego.cerrar_menus_abiertos(); Game._active_layer = null; men.abrir())
 	for t in 2:   # la boticaria tiene dos (menores y medianas)
 		await _medir("tier %d" % (t + 1), func():
 			men.tier = t + 1
@@ -295,7 +295,7 @@ func _p_taller() -> void:
 			Game.mejora.cerrar_recuento_hogar()
 	await _medir("   ficha: _capar_y_publicar", envuelto.call(func(): R._capar_y_publicar(r)))
 	await _medir("   ficha: banner_item", func(): MenuScaffold.vaciar(vb); MenuScaffold._TPastillasModal.banner_item(vb, r.resultado, "", "x"))
-	await _medir("   ficha: resumen", func(): r.resultado.resumen(Game.player_max_hp(), Game.player_max_mp()))
+	await _medir("   ficha: resumen", func(): r.resultado.resumen(Game.numeros_jugador.player_max_hp(), Game.numeros_jugador.player_max_mp()))
 	await _medir("   ficha: pociones_de_seleccion", func(): Game.mejora.pociones_de_seleccion(r, R._seleccion))
 	await _medir("   ficha: _ingrediente x todos", envuelto.call(func():
 		for i in r.ingredientes.size():
@@ -332,7 +332,7 @@ func _p_personaje() -> void:
 func _p_maestro() -> void:
 	var men: CanvasLayer = preload("res://scripts/ui/maestro_menu.gd").new()
 	add_child(men)
-	await _medir("abrir", func(): Game.cerrar_menus_abiertos(); Game._active_layer = null; men.abrir())
+	await _medir("abrir", func(): Game.menus_juego.cerrar_menus_abiertos(); Game._active_layer = null; men.abrir())
 	for i in men.TABS.size():
 		await _medir("pestaña %s" % men.TABS[i], func(): men._tab = -1; men._on_tab(i))
 		await _medir("   clic", func(): men._pick(1 if men._sel != 1 else 0))
@@ -441,7 +441,7 @@ func _p_mapa() -> void:
 		men._dibujar()
 		tiempos.append(float(Time.get_ticks_usec() - t0) / 1000.0))
 	Game.current_floor = grande
-	await _medir("abrir (sin el dibujo)", func(): Game.cerrar_menus_abiertos(); Game._active_layer = null; men._root.visible = false; men._toggle())
+	await _medir("abrir (sin el dibujo)", func(): Game.menus_juego.cerrar_menus_abiertos(); Game._active_layer = null; men._root.visible = false; men._toggle())
 	await _medir("cambiar de piso (sin el dibujo)", func(): men._ver_piso(pisos[0] if men._piso_viendo != pisos[0] else grande))
 	tiempos.clear()
 	for k in 6:

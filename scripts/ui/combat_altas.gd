@@ -344,7 +344,7 @@ func _ordenar_fila_aliados() -> void:
 			idx += 1
 
 
-# Los aliados ordenados por su puesto de la formacion (Game.pos_formacion) y, a igualdad o sin puesto,
+# Los aliados ordenados por su puesto de la formacion (Game.grupo.pos_formacion) y, a igualdad o sin puesto,
 # por orden de entrada. Sale de los DATOS y no de las columnas, asi que da lo mismo en todas las
 # maquinas, tambien en la sala, sin pantalla. 'sin_huidos' = quita a los que se fueron.
 func _orden_formacion(sin_huidos: bool) -> Array[Combatant]:
@@ -353,7 +353,7 @@ func _orden_formacion(sin_huidos: bool) -> Array[Combatant]:
 		var c: Combatant = _pantalla._aliados[i]
 		if sin_huidos and _pantalla._huidos.has(c):
 			continue
-		var pos: int = Game.pos_formacion(c.uid_formacion)
+		var pos: int = Game.grupo.pos_formacion(c.uid_formacion)
 		pares.append([pos if pos >= 0 else 1000, i, c])
 	pares.sort_custom(func(x, y):
 		if int(x[0]) != int(y[0]):

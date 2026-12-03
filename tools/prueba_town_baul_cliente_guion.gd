@@ -21,7 +21,7 @@ func _ready() -> void:
 	print("[B] dato delta_sin_baul=%d" % Game.baul.total())
 	await Net.hogar.necesito_baul()
 	print("[B] dato baul_listo=%d" % Game.baul.total())
-	print("[B] dato danadas_b=%d" % Game.en_hogar(load("res://resources/materials/baba_fuego.tres"),
+	print("[B] dato danadas_b=%d" % Game.bolsa_pesca.en_hogar(load("res://resources/materials/baba_fuego.tres"),
 		MaterialItem.Calidad.DANADO))
 	var t := 0.0
 
@@ -64,4 +64,4 @@ func _ready() -> void:
 
 
 func _cuantos(mat: MaterialData) -> int:
-	return Game.en_hogar(mat)
+	return Game.bolsa_pesca.en_hogar(mat)

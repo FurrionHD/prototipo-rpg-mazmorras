@@ -43,7 +43,7 @@ const T_REARME := 0.32
 # ruido x hearing_factor (0,66) con tope en hearing_max (130 px), y a la mitad a traves de la roca.
 # Picar es lo que mas se oye y el bruto llega al tope; talar un poco menos; segar es casi callado y
 # extraer, un cuchillo en un cadaver, apenas nada. 'alboroto' es lo que suma cada golpe al medidor de
-# brotes del piso (Game.sumar_alboroto): antes se sumaba entero al CERRAR, y ahora se reparte por
+# brotes del piso (Game.reloj_pisos.sumar_alboroto): antes se sumaba entero al CERRAR, y ahora se reparte por
 # golpe para que la maquina que simula el piso lo cuente tambien cuando el que trabaja es otro.
 const RUIDO_DUR := 0.9
 const REACCION := {
@@ -302,7 +302,7 @@ func _on_golpe(tipo: int) -> void:
 			jugador.hacer_ruido(float(r["ruido"][clampi(tipo, 0, (r["ruido"] as Array).size() - 1)]),
 				RUIDO_DUR)
 	# Y el ALBOROTO del piso, por golpe (ver REACCION). Si el piso lo simula otro, Game se lo manda.
-	Game.sumar_alboroto(float(r.get("alboroto", 0.0)))
+	Game.reloj_pisos.sumar_alboroto(float(r.get("alboroto", 0.0)))
 	if _muneco == null:
 		_impacto()
 		return

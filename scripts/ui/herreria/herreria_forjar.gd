@@ -95,13 +95,13 @@ var _vitrina: Dictionary = {}
 func vitrina(base: Resource, tier: int) -> Resource:
 	var clave: String = "%s|%d" % [base.resource_path, tier]
 	if not _vitrina.has(clave):
-		_vitrina[clave] = Game.crear_item(base, tier, Upgrades.Rareza.COMUN, {}, false)
+		_vitrina[clave] = Game.objetos.crear_item(base, tier, Upgrades.Rareza.COMUN, {}, false)
 	return _vitrina[clave]
 
 
 func vaciar_vitrina() -> void:
 	for copia in _vitrina.values():
-		Game.item_meta.erase(copia)
+		Game.objetos.item_meta.erase(copia)
 	_vitrina.clear()
 
 

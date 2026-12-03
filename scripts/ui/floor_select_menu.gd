@@ -45,7 +45,7 @@ func abrir() -> void:
 	if Game._active_layer != null or Game.partidas.debug_panel_open:
 		return
 	_root.visible = true
-	Game.abrir_menu(self)   # para el mundo entero mientras el menu esta abierto
+	Game.menus_juego.abrir_menu(self)   # para el mundo entero mientras el menu esta abierto
 	_rebuild()
 
 
@@ -53,7 +53,7 @@ func _cerrar() -> void:
 	if _root == null:
 		return   # sin montar: nunca se abrio
 	_root.visible = false
-	Game.cerrar_menu(self)
+	Game.menus_juego.cerrar_menu(self)
 
 
 func _input(event: InputEvent) -> void:
@@ -102,5 +102,5 @@ func _bajar(piso: int) -> void:
 	# MULTIJUGADOR: mismo destino, pero el viaje lo concede el host (reparte quien simula el piso y
 	# devuelve su foto si estaba congelado). Todo lo de abajo lo hace _entrar_ok en su sitio:
 	# current_floor, entrada_por_atajo, olvidar_mazmorra y el cambio de escena.
-	Game.cerrar_menu(self)
+	Game.menus_juego.cerrar_menu(self)
 	Net.pisos.solicitar_entrar(maxi(1, piso))

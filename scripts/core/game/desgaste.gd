@@ -16,26 +16,26 @@ func tier_mult(tier: int) -> float:
 
 # ¿Tiene meta propia (pieza forjada, tuya o ajena)? Pregunta sin crearla, a diferencia de meta_de.
 func tiene_meta(item: Resource) -> bool:
-	return item != null and (Game.item_meta.has(item) or item.has_meta(Game.META_AJENA))
+	return item != null and (Game.objetos.item_meta.has(item) or item.has_meta(Game.objetos.META_AJENA))
 
 # La meta si la tiene (tuya o ajena), o {} si no: LEER sin crear. Para quien pregunta por cualquier objeto
 # (runas, fichas, celdas) y no debe dejar metas por defecto colgando como haria meta_de.
 func meta_si_hay(item: Resource) -> Dictionary:
 	if item == null:
 		return {}
-	if item.has_meta(Game.META_AJENA):
-		return item.get_meta(Game.META_AJENA)
-	return Game.item_meta.get(item, {})
+	if item.has_meta(Game.objetos.META_AJENA):
+		return item.get_meta(Game.objetos.META_AJENA)
+	return Game.objetos.item_meta.get(item, {})
 
 # Meta de un item, creandola por defecto (T1/Comun/sin mejoras) la primera vez.
 func meta_de(item: Resource) -> Dictionary:
 	if item == null:
 		return _meta_por_defecto()
-	if item.has_meta(Game.META_AJENA):
-		return item.get_meta(Game.META_AJENA)
-	if not Game.item_meta.has(item):
-		Game.item_meta[item] = _meta_por_defecto()
-	return Game.item_meta[item]
+	if item.has_meta(Game.objetos.META_AJENA):
+		return item.get_meta(Game.objetos.META_AJENA)
+	if not Game.objetos.item_meta.has(item):
+		Game.objetos.item_meta[item] = _meta_por_defecto()
+	return Game.objetos.item_meta[item]
 
 # 'banda' = el sub-tier del MINERAL con el que se hizo (su mejora_min: 0 en bruto, 3 veteado,
 # 9 profundo). Hoy solo lo usan las HERRAMIENTAS, donde decide cuantos golpes te ahorras
@@ -50,7 +50,7 @@ func _meta_por_defecto() -> Dictionary:
 
 
 func _meta(slot: String, pj: PersonajeData = null) -> Dictionary:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	if not p.equip_meta.has(slot):
 		p.equip_meta[slot] = _meta_por_defecto()   # personaje recien contratado / slot nuevo
 	return p.equip_meta[slot]
@@ -80,8 +80,8 @@ func _realinear_equip_meta() -> void:
 			continue
 		for slot in Game.mejora.EQUIP_SLOTS:
 			var item: Resource = _item_equipado_de(slot, pj)
-			if item != null and Game.item_meta.has(item):
-				pj.equip_meta[slot] = Game.item_meta[item]   # misma instancia: vuelven a ir a la par
+			if item != null and Game.objetos.item_meta.has(item):
+				pj.equip_meta[slot] = Game.objetos.item_meta[item]   # misma instancia: vuelven a ir a la par
 func equip_tier(slot: String, pj: PersonajeData = null) -> int:
 	return int(_meta(slot, pj)["tier"])
 func equip_rareza(slot: String, pj: PersonajeData = null) -> int:
@@ -245,7 +245,7 @@ func durabilidad_mult(frac: float) -> float:
 # 'pj' = de quien es el equipo (null = el lider): en el combate en grupo cada uno gasta LO SUYO,
 # y quien encaja el golpe no siempre es el que llevas delante.
 func _desgastar_slot(slot: String, puntos: float, pj: PersonajeData = null) -> void:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	if not p.equip_meta.has(slot):
 		return
 	var maxd: float = max_durabilidad(slot, p)
@@ -300,7 +300,7 @@ func _avisar_durabilidad(slot: String, p: PersonajeData, antes: float, ahora: fl
 # Desgasta el ARMA de la mano indicada ("main"/"off") por un golpe dado. Los puños (sin arma)
 # no se gastan (no hay pieza equipada de verdad).
 func desgastar_arma(slot: String, pj: PersonajeData = null) -> void:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	if slot == "main" and p.equipped_main == null:
 		return
 	if slot == "off" and not (p.equipped_off is WeaponData):
@@ -310,14 +310,14 @@ func desgastar_arma(slot: String, pj: PersonajeData = null) -> void:
 # EL ESCUDO se gasta al PARAR un golpe con la guardia levantada (Defender), como el arma al darlo (09/10, el
 # jefe: "cuando te defiendes y paras el golpe se gasta el escudo"). Sin guardia no lo toca: no lo has usado.
 func desgastar_escudo(pj: PersonajeData = null) -> void:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	if p != null and p.equipped_off is ShieldData:
 		_desgastar_slot("off", DESGASTE_ARMA, p)
 
 # LA MAGIA gasta lo que la canaliza: la VARITA de la secundaria y el arma magica de la principal (baston),
 # un golpe de arma por conjuro soltado (09/10, el jefe: "cuando tiras magias con una varita se gasta").
 func desgastar_por_magia(pj: PersonajeData = null) -> void:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	if p == null:
 		return
 	if p.equipped_off is WandData:
@@ -332,7 +332,7 @@ func desgastar_armadura(pj: PersonajeData = null) -> void:
 			_desgastar_slot(slot, DESGASTE_ARMOR, pj)
 
 func _pieza_equipada(slot: String, pj: PersonajeData = null) -> ArmorData:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	match slot:
 		"casco": return p.equipped_casco as ArmorData
 		"pecho": return p.equipped_pecho as ArmorData
@@ -374,7 +374,7 @@ func _slots_reparables(pj: PersonajeData = null) -> Array:
 # Escudo y varita entran el 09/10 (playtest: "la reparacion no detecta los escudos"): los encargos ya los
 # gastaban desde el 20/09 y no habia donde arreglarlos; y desde el 09/10 se gastan tambien peleando.
 func _slot_es_equipo(slot: String, pj: PersonajeData = null) -> bool:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	match slot:
 		"main": return p.equipped_main != null
 		"off": return p.equipped_off != null

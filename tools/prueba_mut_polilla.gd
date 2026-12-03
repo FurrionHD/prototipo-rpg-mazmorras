@@ -202,7 +202,7 @@ func _correr() -> void:
 
 	sala = preload("res://tools/prueba_sala_propia.gd").new()
 	add_child(sala)
-	if not await sala.arrancar("prueba_mut_polilla", Game.PISO_ARENA):
+	if not await sala.arrancar("prueba_mut_polilla", Game.reloj_pisos.PISO_ARENA):
 		_ver(false, "arranca la sala")
 		return
 	sala.poner(PAVON, Vector2(150, 0), {"mutacion": "vigilia"})

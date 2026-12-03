@@ -40,8 +40,8 @@ func _ready() -> void:
 		dueno.add_child(m)
 		m.z_as_relative = false
 		m.z_index = Game.Z_PERSONAJES
-		m.montar(Game.lider())
-		m.tenir(Game.lider().color, Game.lider().metalico)
+		m.montar(Game.grupo.lider())
+		m.tenir(Game.grupo.lider().color, Game.grupo.lider().metalico)
 		m.fijar("idle_0", 0)
 		var e: Node2D = (load("res://scenes/actors/enemy/enemy.tscn") as PackedScene).instantiate()
 		e.data = load(ruta)

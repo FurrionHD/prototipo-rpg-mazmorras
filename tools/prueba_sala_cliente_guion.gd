@@ -68,7 +68,7 @@ func _ready() -> void:
 	Net.partida.pedir_personaje.connect(func(_n: String):
 		var pj := PersonajeData.new()
 		pj.nombre = "Berto"
-		Game.asegurar_uid(pj)
+		Game.grupo.asegurar_uid(pj)
 		Net.partida.mandar_alta_personaje(pj))
 	await _esperar(0.5)
 	if rol == "S":
@@ -98,7 +98,7 @@ func _ready() -> void:
 
 
 func _guion_a() -> void:
-	ok(Game.money == 100 and Game.lider().nombre == "Ana", "soy Ana, con mis 100 monedas (%d)" % Game.money)
+	ok(Game.money == 100 and Game.grupo.lider().nombre == "Ana", "soy Ana, con mis 100 monedas (%d)" % Game.money)
 	ok(Net._num_humanos == 1, "la sala no cuenta como jugador: somos %d" % Net._num_humanos)
 	ok(not Net._avatares.has(1), "la sala no tiene cuerpo en el pueblo")
 	# Llega B: la sala me pregunta a MI si le dejo entrar.
@@ -153,7 +153,7 @@ func _guion_o() -> void:
 
 # L: el amigo de la LAN.
 func _guion_l() -> void:
-	ok(Game.lider() != null and Game.lider().nombre == "Berto", "soy Berto, recien hecho en la partida de mi amigo")
+	ok(Game.grupo.lider() != null and Game.grupo.lider().nombre == "Berto", "soy Berto, recien hecho en la partida de mi amigo")
 	ok(await _hasta(func(): return Net._num_humanos == 2, 30.0), "estamos los dos")
 	var dicho: Array = [""]
 	Net.estado_cambiado.connect(func(t: String): dicho[0] = t)
@@ -167,7 +167,7 @@ func _guion_l() -> void:
 
 # S: Ana, por Steam. Lo mismo que A hasta el bote (sin nadie a quien aceptar) y se va.
 func _guion_s() -> void:
-	ok(Game.money == 100 and Game.lider().nombre == "Ana", "soy Ana, con mis 100 monedas (%d)" % Game.money)
+	ok(Game.money == 100 and Game.grupo.lider().nombre == "Ana", "soy Ana, con mis 100 monedas (%d)" % Game.money)
 	ok(Net.hogar.depositar_bote(30), "echo 30 al bote")
 	ok(await _hasta(func(): return Net.hogar.bote_visible() == 30, 10.0), "el bote tiene 30")
 	print("[S] %s" % Net.tunel.resumen())
@@ -177,7 +177,7 @@ func _guion_s() -> void:
 
 
 func _guion_b() -> void:
-	ok(Game.lider().nombre == "Berto", "soy Berto, recien hecho")
+	ok(Game.grupo.lider().nombre == "Berto", "soy Berto, recien hecho")
 	ok(await _hasta(func(): return Net._num_humanos == 2, 30.0), "estamos los dos")
 	ok(Net.formacion.num_jugador(Identidad.id) == 2, "soy el P2")
 	# A se va. Yo sigo dentro y la sala sigue viva.

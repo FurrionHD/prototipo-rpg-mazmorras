@@ -70,8 +70,8 @@ func _datos() -> Dictionary:
 	d["fotos_repetidas"] = Net.fotos.repetidas
 	# Y las que van a la partida: personajes de jugadores_mundo con su foto puesta (las fichas solo traen la huella).
 	var con_foto := 0
-	for ident in Game.jugadores_mundo:
-		var jd = Game.jugadores_mundo[ident]
+	for ident in Game.grupo.jugadores_mundo:
+		var jd = Game.grupo.jugadores_mundo[ident]
 		if jd is JugadorData:
 			for pj in (jd as JugadorData).personajes:
 				if pj is PersonajeData and not (pj as PersonajeData).imagen.is_empty():

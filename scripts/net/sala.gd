@@ -106,7 +106,7 @@ func arrancar(args: PackedStringArray) -> void:
 	get_tree().change_scene_to_node(Node.new())
 	Identidad.id = "sala:" + clave
 	Identidad.id_cerrojo = lanza
-	Game.sin_jugador = true
+	Game.grupo.sin_jugador = true
 	Game.partidas.sala_dueno = lanza
 
 	var contrasena := _leer_pedido()

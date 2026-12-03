@@ -76,9 +76,9 @@ func _escenario() -> void:
 	var gente: Array = []
 	for p in Game.party:
 		gente.append(p)
-	for p in Game.en_el_banquillo():
+	for p in Game.grupo.en_el_banquillo():
 		gente.append(p)
-	var lider: PersonajeData = Game.lider()
+	var lider: PersonajeData = Game.grupo.lider()
 	var sedaki: PersonajeData = Game.party[1]
 	var pelado: PersonajeData = Game.party[3]
 
@@ -205,7 +205,7 @@ func _rehacer() -> void:
 func _subir_directo() -> void:
 	_cerrar_todo()
 	_altar.abrir()
-	_altar._actualizar(Game.lider())
+	_altar._actualizar(Game.grupo.lider())
 	_altar._subir()
 
 
@@ -216,7 +216,7 @@ func _subir_directo() -> void:
 func _pasada() -> void:
 	DirAccess.make_dir_recursive_absolute(SALIDA)
 	await _captura("0_lider_pendiente")
-	_altar._actualizar(Game.lider())
+	_altar._actualizar(Game.grupo.lider())
 	await _captura("1_lider_actualizado")
 	await _bajar_scroll(_altar._root)
 	await _captura("2_lider_abajo")

@@ -24,10 +24,10 @@ func _ready() -> void:
 			(pj as PersonajeData).set_imagen(foto_de_prueba(Color(0.9, 0.2, 0.2)))
 	Net.hogar.marcar_hogar_sucio()
 	# Y MI CARA (la del lider), antes de que entre B: la sala la apunta (_rel_aspecto) y se la pasa al presentarnos.
-	Game.lider().set_imagen(foto_de_prueba(Color(0.2, 0.9, 0.2)))
+	Game.grupo.lider().set_imagen(foto_de_prueba(Color(0.2, 0.9, 0.2)))
 	Net.pisos.anunciar_aspecto()
 	# Y la de mi ACOMPAÑANTE (_rel_grupo; a B le llega al presentarnos, en "comps").
-	Game.companeros()[0].set_imagen(foto_de_prueba(Color(0.2, 0.9, 0.9)))
+	Game.grupo.companeros()[0].set_imagen(foto_de_prueba(Color(0.2, 0.9, 0.9)))
 	Net.jugadores.anunciar_grupo()
 	if not await lanzar_b("prueba_town_dos_cliente"):
 		await _fin()
@@ -67,7 +67,7 @@ func _ready() -> void:
 	# Una segunda difusion del roster (cambia el color de mi personaje de casa, la foto no) no trae ninguna foto otra vez:
 	# ni yo la vuelvo a pedir al repintar, ni la sala recibe peticiones repetidas.
 	var recibidas: int = Net.fotos.recibidas
-	var mio: PersonajeData = Game.pj_por_uid(String(uid_casa["a"]))
+	var mio: PersonajeData = Game.grupo.pj_por_uid(String(uid_casa["a"]))
 	mio.color = mio.color.inverted()
 	Net.hogar.marcar_hogar_sucio()
 	for i in 6:
@@ -171,16 +171,16 @@ func _ready() -> void:
 	Game.dev.entrar_arena_de_pruebas()
 	escribir_fase(4)
 	t = 0.0
-	while (Net._mi_lugar != "piso:%d" % Game.PISO_ARENA or piso_de_b() != Game.PISO_ARENA) and t < 30.0:
+	while (Net._mi_lugar != "piso:%d" % Game.reloj_pisos.PISO_ARENA or piso_de_b() != Game.reloj_pisos.PISO_ARENA) and t < 30.0:
 		# Si un bicho me pilla justo al pedirla, la sala no me da el viaje (en pelea no se viaja): la acabo y la vuelvo a pedir.
 		if Game.en_pelea.hay_pelea_en_pantalla():
 			await pelear_hasta_el_final(60.0)
 			Game.dev.entrar_arena_de_pruebas()
 		await _esperar(0.5)
 		t += 0.5
-	_ok(Net._mi_lugar == "piso:%d" % Game.PISO_ARENA and piso_de_b() == Game.PISO_ARENA,
+	_ok(Net._mi_lugar == "piso:%d" % Game.reloj_pisos.PISO_ARENA and piso_de_b() == Game.reloj_pisos.PISO_ARENA,
 		"los dos estamos en la arena (%.1f s)" % t)
-	var dueno_arena: int = int(dato_sala("dueno_piso_%d" % Game.PISO_ARENA))
+	var dueno_arena: int = int(dato_sala("dueno_piso_%d" % Game.reloj_pisos.PISO_ARENA))
 	# Desde la etapa 2 los pisos (tambien la arena) los lleva LA SALA: su dueño es el peer 1.
 	_ok(dueno_arena == 1, "la arena la lleva la sala (%d)" % dueno_arena)
 	var visto := false

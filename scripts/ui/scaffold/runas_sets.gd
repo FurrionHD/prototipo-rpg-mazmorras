@@ -17,7 +17,7 @@ const Mod = preload("res://scripts/ui/menu_scaffold.gd")
 static func brillo_en(lbl: Label, color: Color, intensidad: float = 1.0) -> CPUParticles2D:
 	# x2 de CANTIDAD (no de brillo): sobre un nombre entero, la cantidad de una veta se pierde.
 	var fx := Particulas.destellos(lbl, color, lbl.size, intensidad, 2.0)
-	# OBLIGATORIO: abrir un menu PARA el arbol (Game.abrir_menu), asi que sin esto los destellos se
+	# OBLIGATORIO: abrir un menu PARA el arbol (Game.menus_juego.abrir_menu), asi que sin esto los destellos se
 	# quedarian congelados justo donde se supone que se miran.
 	fx.process_mode = Node.PROCESS_MODE_ALWAYS
 

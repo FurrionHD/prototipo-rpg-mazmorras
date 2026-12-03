@@ -48,7 +48,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	p.set_physics_process(false)
-	var pj: PersonajeData = Game.lider()
+	var pj: PersonajeData = Game.grupo.lider()
 	# IMBUICIONES_ARMAS=estoque,daga: solo esas (y sin la hoja del Manto).
 	var pedidas: String = OS.get_environment("IMBUICIONES_ARMAS")
 	for arma in ARMAS:

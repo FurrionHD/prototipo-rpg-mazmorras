@@ -197,7 +197,7 @@ func abilities_eff_de(p: PersonajeData) -> Abilities:
 # Crea el Combatant de UN personaje del grupo con sus stats actuales (manteniendo la vida).
 # Sin argumento = el que va en cabeza, que es el que pelea mientras el combate sea 1vN.
 func crear_player_combatant(pj: PersonajeData = null) -> Combatant:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	# CRUDAS: los estados se le restauran al Combatant unas lineas mas abajo (restaurar_estados_de_ficha)
 	# y a partir de ahi es EL quien aplica el hab_mult, en abilities_eff(). Metersélas ya multiplicadas
 	# aqui contaria el plato dos veces.
@@ -264,7 +264,7 @@ func crear_player_combatant(pj: PersonajeData = null) -> Combatant:
 # en caliente cuando cambias de arma DURANTE el combate (dev, teclas K/L). No toca
 # vida/mana/energia ni las stats base, solo lo que depende del equipo.
 func _aplicar_loadout(c: Combatant, pj: PersonajeData = null) -> void:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	# Habilidades del loadout (KAN-57): NO todo lo que dan las armas, sino las que este
 	# personaje SABE y lleva EQUIPADAS (como mucho MAX_HABILIDADES). El pool crudo del equipo
 	# y el saneo del set viven en habilidades_equipadas(); aqui solo se recogen.
@@ -384,8 +384,8 @@ func _aplicar_loadout(c: Combatant, pj: PersonajeData = null) -> void:
 # Combina la mano principal + la secundaria en los modificadores finales de
 # combate. La secundaria aporta VELOCIDAD (dual) o BLOQUEO/penalizacion (escudo).
 func loadout_mods(pj: PersonajeData = null) -> Dictionary:
-	var p: PersonajeData = pj if pj != null else Game.lider()
-	var main: WeaponData = Game.arma_main(p)   # sin arma equipada -> los puños
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
+	var main: WeaponData = Game.numeros_jugador.arma_main(p)   # sin arma equipada -> los puños
 	# Mods del arma principal ya RESUELTOS (base × rareza + mejoras): de aqui salen la evasion y
 	# el bloqueo escalados por rareza, en vez de los campos crudos del .tres. Antes la rareza no
 	# tocaba la esquiva ni el bloqueo (una daga obra maestra esquivaba igual que una comun).
@@ -562,7 +562,7 @@ func loadout_mods(pj: PersonajeData = null) -> Dictionary:
 # Vive aqui (y no en el menu, que es donde nacio) porque lo necesitan DOS pantallas: la ficha de
 # Estadisticas y la de cada hechizo. Con la cuenta duplicada, tarde o temprano dirian cosas distintas.
 func poder_magico(pj: PersonajeData = null) -> float:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	# + el Daño magico % de las runas (09/10): en la pelea va en magic_amp (Runas.aplicar) y aqui no salia.
 	return StatsMath.magia_factor(float(p.magia)) * p.base_magia_factor \
 		* float(loadout_mods(p)["magic_amp"]) * (1.0 + float(Runas.totales(p).get("dano_magico_pct", 0.0)))
@@ -642,7 +642,7 @@ func _secundaria_valida(main: WeaponData, item: Resource) -> bool:
 # Revalida la secundaria: si la nueva principal no la admite (2 manos, solo-ligera, o manos
 # vacias con un arma en la off), la quita.
 func equipar_arma(w: WeaponData, pj: PersonajeData = null) -> void:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	if equipo_bloqueado_por_encargo(w, p):
 		return
 	var prestado_antes: SpellData = Game.saber.hechizo_del_arma(p)   # hay que leerlo ANTES de cambiar de manos
@@ -661,7 +661,7 @@ func equipar_arma(w: WeaponData, pj: PersonajeData = null) -> void:
 
 # Equipa la mano secundaria (arma dual o escudo); null = vacia.
 func equipar_secundaria(item: Resource, pj: PersonajeData = null) -> bool:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	if not _secundaria_valida(p.equipped_main as WeaponData, item) or equipo_bloqueado_por_encargo(item, p):
 		return false
 	var prestado_antes: SpellData = Game.saber.hechizo_del_arma(p)
@@ -673,7 +673,7 @@ func equipar_secundaria(item: Resource, pj: PersonajeData = null) -> bool:
 
 # Equipa una pieza de armadura en su slot ("casco", "pecho", ...); null = vacio.
 func equipar_armadura(slot: String, pieza: ArmorData, pj: PersonajeData = null) -> void:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	if equipo_bloqueado_por_encargo(pieza, p):
 		return
 	_quitar_a_los_demas(pieza, p)
@@ -717,7 +717,7 @@ func _quitar_a_los_demas(item: Resource, dueno: PersonajeData) -> void:
 #    VACIO aporta el bonus de "sin armadura" (ir ligero); set completo de una
 #    categoria = su velocidad; mezclar interpola. Afecta a combate Y mapa.
 func armor_mods(pj: PersonajeData = null) -> Dictionary:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	var def_bonus := 0.0
 	var mdef_bonus := 0.0    # DEF MAGICA de la armadura (08/10/2026), como la fisica
 	var reduction := 0.0

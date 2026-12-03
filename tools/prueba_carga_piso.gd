@@ -37,7 +37,7 @@ func _mientras_tapa(tope: int) -> int:
 	var n: int = 0
 	var siempre_quieto: bool = true
 	while Cargando.visible_ahora() and n < tope:
-		if not Game.hay_modal():
+		if not Game.modales.hay_modal():
 			siempre_quieto = false
 		await get_tree().process_frame
 		n += 1
@@ -67,17 +67,17 @@ func _correr() -> void:
 	print("1) entrar al piso 6 (la puerta)")
 	Net.pisos.solicitar_entrar(6)
 	_ver(await _hasta_que_tapa(600), "se pone la pantalla")
-	_ver(Game.hay_modal(), "y te deja quieto")
+	_ver(Game.modales.hay_modal(), "y te deja quieto")
 	var n: int = await _mientras_tapa(2000)
 	_ver(not Cargando.visible_ahora(), "se quita sola (%d fotogramas)" % n)
-	_ver(not Game.hay_modal(), "y te suelta")
+	_ver(not Game.modales.hay_modal(), "y te suelta")
 	_ver(get_tree().get_first_node_in_group("dungeon_floor") != null and Net._mi_lugar == "piso:6", "el piso 6 esta montado")
 
 	print("2) bajar al piso 7 por la escalera")
 	Net.pisos.solicitar_piso(7, false)   # lo que pide la escalera (stairs.gd)
 	_ver(await _hasta_que_tapa(600), "al bajar se pone")
 	n = await _mientras_tapa(2000)
-	_ver(not Cargando.visible_ahora() and not Game.hay_modal(), "y se quita sola (%d fotogramas)" % n)
+	_ver(not Cargando.visible_ahora() and not Game.modales.hay_modal(), "y se quita sola (%d fotogramas)" % n)
 	_ver(Game.current_floor == 7 and Net._mi_lugar == "piso:7", "estamos en el piso 7")
 
 	print("3) las hojas de los enemigos del piso no se sueltan al acabar de montarlo")

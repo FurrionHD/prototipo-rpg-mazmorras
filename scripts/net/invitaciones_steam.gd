@@ -201,7 +201,7 @@ func _ir_al_menu_multi() -> void:
 	elif Mundos.en_partida():
 		# Jugando a solas en una ranura.
 		Perfil.guardar_actual()
-	Game.limpiar_modales()
+	Game.modales.limpiar_modales()
 	arbol.change_scene_to_file(MULTI_MENU)
 
 

@@ -77,7 +77,7 @@ func abrir() -> void:
 
 
 func _al_cerrar() -> void:
-	# Las copias de escaparate dejan meta en Game.item_meta: sin esto se quedan colgando para siempre
+	# Las copias de escaparate dejan meta en Game.objetos.item_meta: sin esto se quedan colgando para siempre
 	# (la misma limpieza que hace la tienda al cerrar).
 	mochilas.vaciar_vitrina()
 	armaduras.vaciar_vitrina()

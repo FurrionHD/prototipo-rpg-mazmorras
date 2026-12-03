@@ -179,10 +179,10 @@ func _medir_guardado() -> void:
 		["item_meta (bucle)", func():
 			var por_defecto: Dictionary = Game.desgaste._meta_por_defecto()
 			var a: Array = []
-			for item in Game.item_meta:
-				if (item is MaterialItem or item is Cristal) and Game.item_meta[item] == por_defecto:
+			for item in Game.objetos.item_meta:
+				if (item is MaterialItem or item is Cristal) and Game.objetos.item_meta[item] == por_defecto:
 					continue
-				a.append((Game.item_meta[item] as Dictionary).duplicate(true))],
+				a.append((Game.objetos.item_meta[item] as Dictionary).duplicate(true))],
 		["memoria_pisos dup", func(): Game.memoria_pisos.duplicate(true)],
 		["mazmorra_persistente dup", func(): Game.mazmorra_persistente.duplicate(true)],
 		["mapa_snapshot dup", func(): Game.mapa_snapshot.duplicate(true)],
@@ -190,8 +190,8 @@ func _medir_guardado() -> void:
 		["registro_pesca dup", func(): Game.registro_pesca.duplicate(true)],
 		["materiales_vistos dup", func(): Game.materiales_vistos.duplicate()],
 		["owned_* dup", func(): Game.owned_weapons.duplicate(); Game.owned_armor.duplicate()],
-		["jugadores_mundo dup", func(): Game.jugadores_mundo.duplicate()],
-		["companeros()", func(): Game.companeros()],
+		["jugadores_mundo dup", func(): Game.grupo.jugadores_mundo.duplicate()],
+		["companeros()", func(): Game.grupo.companeros()],
 		["volcar piso", func(): var pi = get_tree().get_first_node_in_group("dungeon_floor"); if pi: pi.memoria_piso.volcar_a_memoria()],
 		["exportar ENTERO", func(): Game.partidas.exportar_partida()],
 		["exportar PARA VOLCADO", func(): Game.partidas.exportar_partida(true)],
@@ -215,7 +215,7 @@ func _medir_guardado() -> void:
 		var t3: int = Time.get_ticks_usec()
 		Game.partidas.importar_partida(de_bd)
 		print("[FOTOGRAMA]   carga: importar_partida %.1f ms" % [(Time.get_ticks_usec() - t3) / 1000.0])
-	print("[FOTOGRAMA]   item_meta: %d entradas, baul %d montones" % [Game.item_meta.size(), Game.baul.montones().size()])
+	print("[FOTOGRAMA]   item_meta: %d entradas, baul %d montones" % [Game.objetos.item_meta.size(), Game.baul.montones().size()])
 	# ¿El atajo del texto contado da LO MISMO? Las filas de una foto con un Ids calentado contra uno nuevo.
 	var foto: SaveData = Game.partidas.exportar_partida()
 	var caliente := BDFilas.Ids.new()
@@ -332,9 +332,9 @@ func _detalle_jugador(j: Node) -> void:
 	# Y por dentro de las barras: lo que hace por cada miembro del grupo (sumado para todos).
 	var grupo: Array = j._barras.map(func(f): return f["pj"])
 	piezas.append_array([
-		["  barras: max_hp x grupo", func(): for pj in grupo: Game.player_max_hp(pj)],
-		["  barras: max_mp x grupo", func(): for pj in grupo: Game.player_max_mp(pj)],
-		["  barras: hp+mp actual x grupo", func(): for pj in grupo: Game.player_hp(pj); Game.player_mp(pj)],
+		["  barras: max_hp x grupo", func(): for pj in grupo: Game.numeros_jugador.player_max_hp(pj)],
+		["  barras: max_mp x grupo", func(): for pj in grupo: Game.numeros_jugador.player_max_mp(pj)],
+		["  barras: hp+mp actual x grupo", func(): for pj in grupo: Game.numeros_jugador.player_hp(pj); Game.numeros_jugador.player_mp(pj)],
 		["  barras: aguante x grupo", func(): for pj in grupo: j.aguante_jug._calc_max_aguante(pj); j.aguante_jug._aguante_de(pj)],
 		["  vida: Runas.vida_mult x grupo", func(): for pj in grupo: Runas.vida_mult(pj)],
 		["  vida: abilities_eff_de x grupo", func(): for pj in grupo: Game.ficha.abilities_eff_de(pj)],
@@ -383,7 +383,7 @@ func _enemigos_persiguiendo(j: Node2D) -> void:
 		us += float(Time.get_ticks_usec() - t0)
 	# Por dentro, sumado para todos los bichos.
 	var piezas: Array = [
-		["_aliados", func(e): e._aliados()],
+		["_aliados", func(e): e.deteccion._aliados()],
 		["_excluir_del_rayo", func(e): e.deteccion._excluir_del_rayo()],
 		["_aliado_a_tiro", func(e): e.persecucion._aliado_a_tiro()],
 		["_cabe_por (1 vez)", func(e): e.esquivar._cabe_por((j.global_position - e.global_position).normalized(), 40.0)],

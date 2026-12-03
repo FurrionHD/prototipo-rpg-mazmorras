@@ -6,12 +6,12 @@
 # sub-stat cada vez (en la espada o en el peto, segun su lista) y mide las filas de "Atributos" del menu con las mismas
 # cuentas que character_menu.gd (todas salen de Game.ficha.crear_player_combatant). Dice cuales cambian y cuales no.
 # (09/10, tras el arreglo) Las que no tienen fila propia salen como LINEAS DE MAS (MenuScaffold._TRunasSets.filas_runas); la Vida %
-# tambien fuera de la pelea (Game.player_max_hp: la barra del mapa). Al final, FIN: TODO BIEN si todas se ven.
+# tambien fuera de la pelea (Game.numeros_jugador.player_max_hp: la barra del mapa). Al final, FIN: TODO BIEN si todas se ven.
 extends Node
 
 
 func _w(ruta: String) -> Resource:
-	return Game.crear_item(load(ruta), 1, 0, {}, false)
+	return Game.objetos.crear_item(load(ruta), 1, 0, {}, false)
 
 
 func _filas(pj: PersonajeData) -> Dictionary:
@@ -37,7 +37,7 @@ func _filas(pj: PersonajeData) -> Dictionary:
 
 
 func _ready() -> void:
-	var pj: PersonajeData = Game.lider()
+	var pj: PersonajeData = Game.grupo.lider()
 	var espada: Resource = _w("res://resources/weapons/espada_corta.tres")
 	var peto: Resource = _w("res://resources/armor/cuero_pecho.tres")
 	pj.equipped_main = espada
@@ -71,8 +71,8 @@ func _ready() -> void:
 			no_salen.append(Runas.nombre_sub(k))
 		if k == "vida_pct":
 			var c: Combatant = Game.ficha.crear_player_combatant(pj)
-			print("    vida fuera de la pelea %.1f, en la pelea %.1f" % [Game.player_max_hp(pj), c.max_hp])
-			if absf(Game.player_max_hp(pj) - c.max_hp) > 0.01:
+			print("    vida fuera de la pelea %.1f, en la pelea %.1f" % [Game.numeros_jugador.player_max_hp(pj), c.max_hp])
+			if absf(Game.numeros_jugador.player_max_hp(pj) - c.max_hp) > 0.01:
 				no_salen.append("Vida (fuera de la pelea)")
 	print("")
 	print("NO SALEN (%d): %s" % [no_salen.size(), ", ".join(no_salen)])

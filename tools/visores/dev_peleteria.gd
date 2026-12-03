@@ -172,7 +172,7 @@ func _ready() -> void:
 		_ok("coser deja el casco en el baúl", Game.owned_armor.size() == antes_arm + n_arm)
 		_ok("y suma Peletería a quien cose", cosedor.peleteria_exp > pel_antes)
 		_ok("y no Herrería", is_equal_approx(cosedor.herreria_exp, herr_antes))
-	men._on_artesano(men._gente().find(Game.lider()))
+	men._on_artesano(men._gente().find(Game.grupo.lider()))
 
 	print("\n=== HILAR: las plantas en tela (08/10) ===")
 	await _ir(men, men.TAB_HILAR)
@@ -221,19 +221,19 @@ func _ready() -> void:
 		if Game.desarrollos.desarrollo_rango("peleteria", p as PersonajeData) > 0:
 			con += 1
 	_ok("alguien de la plantilla tiene Peletería (si no, la marca no prueba nada)", con > 0)
-	_ok("y empieza por el líder", Game.artesano("peleteria") == Game.lider())
+	_ok("y empieza por el líder", Game.grupo.artesano("peleteria") == Game.grupo.lider())
 	if gente.size() > 1:
 		var otro: PersonajeData = null
 		for p in gente:
-			if p != Game.lider():
+			if p != Game.grupo.lider():
 				otro = p
 				break
 		men._on_artesano(gente.find(otro))
 		await get_tree().process_frame
-		_ok("elegir a otro lo pone al mando", Game.artesano("peleteria") == otro)
+		_ok("elegir a otro lo pone al mando", Game.grupo.artesano("peleteria") == otro)
 		# LA EXCELIA DEL OFICIO VA AL ELEGIDO, que es el motivo de todo esto.
 		var antes_otro: float = otro.peleteria_exp
-		var antes_lider: float = Game.lider().peleteria_exp
+		var antes_lider: float = Game.grupo.lider().peleteria_exp
 		var i_algo: int = -1
 		for i in men.stacks.size():
 			if int(men.stacks[i]["tengo"]) / maxi(1, int(men.stacks[i]["por_uno"])) > 0:
@@ -244,10 +244,10 @@ func _ready() -> void:
 			R._cant = 1
 			await R._refinar(false, men.stacks[i_algo])
 			_ok("curtir le suma la experiencia A ÉL", otro.peleteria_exp > antes_otro)
-			_ok("y no al líder", is_equal_approx(Game.lider().peleteria_exp, antes_lider))
-		men._on_artesano(gente.find(Game.lider()))
+			_ok("y no al líder", is_equal_approx(Game.grupo.lider().peleteria_exp, antes_lider))
+		men._on_artesano(gente.find(Game.grupo.lider()))
 		await get_tree().process_frame
-		_ok("volver al líder lo deja como estaba", Game.artesano("peleteria") == Game.lider())
+		_ok("volver al líder lo deja como estaba", Game.grupo.artesano("peleteria") == Game.grupo.lider())
 
 	print("\n=== SIN NADA QUE CURTIR ===")
 	# LO DESBLOQUEADO SALE SIEMPRE, aunque no haya material (decisión del usuario, tanda del 17/09):
@@ -264,7 +264,7 @@ func _ready() -> void:
 	var copias: Array = M._vitrina_tier.values()
 	men._cerrar()
 	_ok("las copias del escaparate no dejan metas colgando",
-		not copias.any(func(c): return Game.item_meta.has(c)))
+		not copias.any(func(c): return Game.objetos.item_meta.has(c)))
 
 	if _fallos == 0:
 		print("\nOK: las %d comprobaciones pasan." % _hechas)

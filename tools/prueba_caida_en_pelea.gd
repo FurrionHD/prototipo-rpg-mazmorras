@@ -59,7 +59,7 @@ func _correr() -> void:
 	# EN SU SALA (etapa 4, 26/10): la prueba es la sala y la pelea se abre por donde la abre ella.
 	sala = preload("res://tools/prueba_sala_propia.gd").new()
 	add_child(sala)
-	if not await sala.arrancar("prueba_caida_en_pelea", Game.PISO_ARENA):
+	if not await sala.arrancar("prueba_caida_en_pelea", Game.reloj_pisos.PISO_ARENA):
 		print("MAL: no arranca la sala")
 		get_tree().quit(1)
 		return
@@ -98,7 +98,7 @@ func _correr() -> void:
 	var copia: PersonajeData = pj2.duplicate(true)
 	copia.uid = pj2.uid
 	jd.personajes = [copia]
-	Game.jugadores_mundo[IDENT] = jd
+	Game.grupo.jugadores_mundo[IDENT] = jd
 
 	print("--- se le cae la conexion")
 	_afirmar(Net.peleas.marcar_caido(PEER, IDENT), "queda en cortesia (no sale de la pelea)")
@@ -142,6 +142,6 @@ func _correr() -> void:
 
 	if is_instance_valid(sala.pe):
 		Net.peleas._peleas.erase(sala.pe.id)
-	Game.jugadores_mundo.erase(IDENT)
+	Game.grupo.jugadores_mundo.erase(IDENT)
 	print("FIN: TODO BIEN" if _fallos == 0 else "FIN: %d MAL" % _fallos)
 	get_tree().quit(0 if _fallos == 0 else 1)

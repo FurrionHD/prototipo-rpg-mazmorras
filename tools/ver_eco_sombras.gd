@@ -43,7 +43,7 @@ var _vp: SubViewport = null
 func _correr() -> void:
 	var sala = preload("res://tools/prueba_sala_propia.gd").new()
 	add_child(sala)
-	if not await sala.arrancar("ver_eco_sombras", Game.PISO_ARENA):
+	if not await sala.arrancar("ver_eco_sombras", Game.reloj_pisos.PISO_ARENA):
 		print("[ver] no arranca la sala")
 		return
 	sala.poner(RATA, Vector2(70, -40), {"mutacion": "sombria"})

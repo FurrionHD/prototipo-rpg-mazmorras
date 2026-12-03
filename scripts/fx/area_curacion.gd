@@ -76,7 +76,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var verde := MagiaMayor.LUZ_DORADA
+	var verde := MagiaMayor._TLuzMayor.LUZ_DORADA
 	if _onda:
 		# El anillo sale de los pies y se abre hasta el borde; al llegar se desvanece.
 		var u: float = clampf(_t / T_ONDA, 0.0, 1.0)
@@ -93,7 +93,7 @@ func _draw() -> void:
 	var vida: float = sale * (1.0 - clampf(_apagando / T_APAGAR, 0.0, 1.0) if _apagando >= 0.0 else sale)
 	var late: float = 0.5 + 0.5 * sin(_t * 3.0)
 	BarridoAire.brillo(self, Vector2.ZERO, _radio, Color(verde.r, verde.g, verde.b, (0.1 + 0.05 * late) * vida))
-	MagiaAire._anillo(self, Vector2.ZERO, _radio, 7.0, Color(verde.r, verde.g, verde.b, 0.7 * vida))
+	MagiaAire._TFormasAire._anillo(self, Vector2.ZERO, _radio, 7.0, Color(verde.r, verde.g, verde.b, 0.7 * vida))
 	# LAS CRUCES: cada una nace en un punto del circulo, sube y se apaga, y vuelve a nacer en otro sitio.
 	for i in CRUCES:
 		var ciclo: float = 1.6 + 0.6 * _h(i, 1.0)
@@ -105,7 +105,7 @@ func _draw() -> void:
 		var a2: float = sin(fase * PI) * vida
 		var t: float = 3.0 + 2.0 * _h(i, 5.0)
 		# Un DESTELLO de luz que sube (estrella rellena), no una cruz de rayas.
-		BarridoAire.destello(self, p, t * 1.4, Color(MagiaMayor.LUZ_BLANCA, 0.95 * a2), fase * 2.0)
+		BarridoAire.destello(self, p, t * 1.4, Color(MagiaMayor._TLuzMayor.LUZ_BLANCA, 0.95 * a2), fase * 2.0)
 
 
 # Un "aleatorio" fijo por cruz y por vuelta: cada cruz renace en otro sitio, pero sin sortear cada frame.

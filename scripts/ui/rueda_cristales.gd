@@ -5,7 +5,7 @@
 #  y cada clic suelta UNO delante de ti (a donde miras: es para cebar a un enemigo, no para tirarlo a tus pies);
 #  mayus+clic suelta cinco. Se cierra con G, Esc, clic derecho o al quedarte sin cristales.
 #
-#  Para el mundo como cualquier menu (Game.abrir_menu): mientras eliges no te embisten. Lo soltado pasa por
+#  Para el mundo como cualquier menu (Game.menus_juego.abrir_menu): mientras eliges no te embisten. Lo soltado pasa por
 #  Game.al_suelo.soltar_item, asi que en multi va por el suelo del host como siempre.
 # ============================================================
 
@@ -44,7 +44,7 @@ func abierta() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed(&"soltar") or event.is_echo():
 		return
-	if Game.escribiendo():
+	if Game.modales.escribiendo():
 		return
 	alternar()
 	get_viewport().set_input_as_handled()
@@ -65,7 +65,7 @@ func _input(event: InputEvent) -> void:
 
 func _abrir() -> void:
 	# Ni encima de una pelea o una extraccion, ni del panel de dev, ni de otro menu (en multi nada pausa).
-	if Game._active_layer != null or Game.partidas.debug_panel_open or Game.hay_modal():
+	if Game._active_layer != null or Game.partidas.debug_panel_open or Game.modales.hay_modal():
 		return
 	_rehacer_grupos()
 	if _grupos.is_empty():
@@ -73,7 +73,7 @@ func _abrir() -> void:
 		return
 	_root.visible = true
 	_sel = -1
-	Game.abrir_menu(self)
+	Game.menus_juego.abrir_menu(self)
 	_root.queue_redraw()
 
 
@@ -81,7 +81,7 @@ func _cerrar() -> void:
 	if not _root.visible:
 		return
 	_root.visible = false
-	Game.cerrar_menu(self)
+	Game.menus_juego.cerrar_menu(self)
 
 
 func _rehacer_grupos() -> void:

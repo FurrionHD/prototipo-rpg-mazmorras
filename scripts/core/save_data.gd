@@ -75,7 +75,7 @@ const VERSION_MUNDO := 1
 @export var player_aspecto: Dictionary = {}
 # UID del LIDER. Los compañeros llevan el suyo dentro de su PersonajeData (@export), pero el que va
 # en cabeza viaja en los campos planos de aqui y al cargar se reconstruye entero: sin este campo
-# estrenaria identificador en cada carga. Vacio en los saves viejos -> Game.asegurar_uids() le pone
+# estrenaria identificador en cada carga. Vacio en los saves viejos -> Game.grupo.asegurar_uids() le pone
 # uno al importar.
 @export var player_uid: String = ""
 # ¿El que iba EN CABEZA al guardar era el personaje ORIGINAL (el que creaste al empezar)?
@@ -83,7 +83,7 @@ const VERSION_MUNDO := 1
 # Hace falta por lo mismo que player_uid: el lider no esta en `plantilla`, se desmonta en estos
 # campos planos, y al cargar se reconstruye. Antes se le clavaba es_original = true a pelo, asi que
 # si guardabas llevando en cabeza a un contratado acababas con DOS marcados (el reconstruido y el
-# original de verdad, que va en `plantilla` con su flag serializado) y Game.original() devolvia el
+# original de verdad, que va en `plantilla` con su flag serializado) y Game.grupo.original() devolvia el
 # primero de la lista: la identidad de "original" se transferia sola a quien llevaras delante.
 #
 # El default FALSE es el que hace que los saves viejos migren bien EN LOS DOS CASOS:
@@ -102,7 +102,7 @@ const VERSION_MUNDO := 1
 # distintas tienen mapas distintos.
 @export var semilla_mundo: int = 0
 # ÉPOCA de la mazmorra: que reparto de materiales y de peces rige esta expedicion (ver
-# Game.epoca_mazmorra). Va al save porque la mazmorra ya no se cierra al volver al pueblo: si se
+# Game.reloj_pisos.epoca_mazmorra). Va al save porque la mazmorra ya no se cierra al volver al pueblo: si se
 # perdiera al guardar y cargar, bajar otra vez rebarajaria los tiers a media expedicion. Un 0 (o una
 # partida vieja, que no trae el campo) significa "estrena epoca al arrancar".
 @export var epoca_mazmorra: int = 0
@@ -148,7 +148,7 @@ const VERSION_MUNDO := 1
 @export var guardianes_vencidos: Dictionary = {}
 # --- EL GRUPO ---
 # plantilla = TODA la gente que has contratado en la taberna; equipo = los que BAJAN contigo
-# (como mucho Game.PARTY_MAX). Los dos guardan PersonajeData, y `equipo` guarda las MISMAS
+# (como mucho Game.grupo.PARTY_MAX). Los dos guardan PersonajeData, y `equipo` guarda las MISMAS
 # instancias que estan en `plantilla`: Godot conserva la identidad dentro de un .tres, igual que
 # hace con el arma equipada y su copia del baul, asi que al cargar siguen siendo los mismos.
 #
@@ -176,7 +176,7 @@ const VERSION_MUNDO := 1
 # maquina) y NO por su nombre ni por su peer_id: el nombre lo cambia cuando quiere y el peer_id se
 # reasigna en cada conexion. Es lo que permite que el mundo lo abra cualquiera de los dos y que
 # cada uno se encuentre SU personaje: al cargar, el que juega en esta maquina adopta su JugadorData
-# y los demas se quedan aparcados tal cual (ver Game.jugadores_mundo).
+# y los demas se quedan aparcados tal cual (ver Game.grupo.jugadores_mundo).
 #
 # Los campos planos de arriba siguen siendo, como siempre, los del que juega AQUI.
 @export var mundo_compartido: bool = false
@@ -201,7 +201,7 @@ const VERSION_MUNDO := 1
 # El interruptor de cada oficio NO se guarda aparte: se re-enciende al importar iterando
 # desarrollos_elegidos.
 @export var mezcla_exp: float = 0.0
-@export var metalurgia_exp: float = 0.0   # solo se LEE: fusionada en Herreria (Game._migrar_metalurgia)
+@export var metalurgia_exp: float = 0.0   # solo se LEE: fusionada en Herreria (Game.bolsa_pesca._migrar_metalurgia)
 @export var peleteria_exp: float = 0.0
 @export var herreria_exp: float = 0.0
 # CARPINTERIA no estaba, y por eso su desarrollo era imposible de conseguir: el contador se

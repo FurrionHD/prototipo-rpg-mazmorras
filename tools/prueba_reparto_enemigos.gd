@@ -48,7 +48,7 @@ func _correr() -> void:
 	if ref is SaveData:
 		Game.partidas.importar_partida(ref)
 	# UN personaje: el caso malo (todos van a por el mismo).
-	var lider: PersonajeData = Game.lider()
+	var lider: PersonajeData = Game.grupo.lider()
 	Game.party.clear()
 	Game.party.append(lider)
 	Game.lider_idx = 0

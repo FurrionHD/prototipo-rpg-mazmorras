@@ -46,7 +46,7 @@ static func _baul() -> void:
 			# Desgastes distintos a proposito: la ficha aplica la durabilidad al ataque, y con todo a
 			# estrenar esa parte no se mira nunca.
 			var rar: int = (r * 2 + k) % 8
-			Game.item_meta[copia] = {"tier": (r % 3) + 1, "rareza": rar,
+			Game.objetos.item_meta[copia] = {"tier": (r % 3) + 1, "rareza": rar,
 				"mejoras": _mejoras(rar, r + k), "durabilidad": 1.0 - float(r) * 0.08, "banda": 0}
 			Game.owned_weapons.append(copia)
 		r += 1
@@ -62,7 +62,7 @@ static func _baul() -> void:
 			if it == null:
 				continue
 			var c2: Resource = it.duplicate()
-			Game.item_meta[c2] = {"tier": (r % 3) + 1, "rareza": r % 8, "mejoras": _mejoras(r % 8, r),
+			Game.objetos.item_meta[c2] = {"tier": (r % 3) + 1, "rareza": r % 8, "mejoras": _mejoras(r % 8, r),
 				"durabilidad": 1.0, "banda": 0}
 			Game.owned_weapons.append(c2)
 			r += 1
@@ -76,7 +76,7 @@ static func _baul() -> void:
 		if a == null:
 			continue
 		var copia2: ArmorData = a.duplicate() as ArmorData
-		Game.item_meta[copia2] = {"tier": (r % 3) + 1, "rareza": r % 8, "mejoras": _mejoras(r % 8, r * 2),
+		Game.objetos.item_meta[copia2] = {"tier": (r % 3) + 1, "rareza": r % 8, "mejoras": _mejoras(r % 8, r * 2),
 			"durabilidad": 1.0 - float(r % 5) * 0.11, "banda": 0}
 		Game.owned_armor.append(copia2)
 		r += 1
@@ -89,7 +89,7 @@ static func _baul() -> void:
 #   2 el TANQUE  - espada y escudo, para la ficha del escudo en la secundaria
 #   3 el PELADO  - manos vacias, sin hechizos, sin desarrollos y sin pasivas: los huecos vacios
 static func _grupo() -> void:
-	var base: PersonajeData = Game.lider()   # crea el original si aun no hay ninguno
+	var base: PersonajeData = Game.grupo.lider()   # crea el original si aun no hay ninguno
 	base.nombre = "Ilyan"
 	base.level = 14
 	var nombres := ["Sedaki", "Nurit", "Bram"]
@@ -118,8 +118,8 @@ static func _grupo() -> void:
 		pj2.level = 14 - i * 3
 		# La vida y el maná a media asta: las barras del muñeco solo se comparan si no estan todas
 		# llenas. Se guardan como valor absoluto (el −1 es el sentinel de "a tope").
-		pj2.current_hp = Game.player_max_hp(pj2) * (1.0 - 0.22 * float(i))
-		pj2.current_mp = Game.player_max_mp(pj2) * (1.0 - 0.15 * float(i))
+		pj2.current_hp = Game.numeros_jugador.player_max_hp(pj2) * (1.0 - 0.22 * float(i))
+		pj2.current_mp = Game.numeros_jugador.player_max_mp(pj2) * (1.0 - 0.15 * float(i))
 
 	# Los trozos van como se ESCRIBE el nombre del objeto ("Espada larga"), no como se llama su
 	# fichero ("espada_larga.tres"): la busqueda es por nombre (ver _equipar).

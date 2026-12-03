@@ -79,7 +79,7 @@ func _ready() -> void:
 	var brotes_antes := _lineas_sala("en piso:1! Brote disparado")
 	var t := 0.0
 	while _lineas_sala("en piso:1! Brote disparado") <= brotes_antes and t < 20.0:
-		Game.sumar_alboroto(40.0)
+		Game.reloj_pisos.sumar_alboroto(40.0)
 		await _esperar(0.5)
 		t += 0.5
 	_ok(_lineas_sala("en piso:1! Brote disparado") > brotes_antes, "mi ruido de espejo llega a la sala y revienta una pared (%.1f s)" % t)
@@ -102,7 +102,7 @@ func _ready() -> void:
 	await _esperar(1.5)   # el registro se escribe con retraso
 	var comparados := 0
 	var distintos: Array = []
-	for pj in [Game.lider()] + Game.companeros():
+	for pj in [Game.grupo.lider()] + Game.grupo.companeros():
 		var linea := _linea_sala_desde("[pelea] doble %s " % pj.uid, marca)
 		if linea == "":
 			continue
@@ -135,8 +135,8 @@ func _ready() -> void:
 	# 5) La juego desde el espejo (Atacar en cada turno mio) hasta que acabe y pulso Continuar: la sala tiene que
 	# cerrarla SOLA (nadie pulsa alli) y devolverme lo mio. Y el ruido de la pelea, a MI nombre (6).
 	var excelia_antes: float = _excelia_grupo()
-	var stats_antes: Dictionary = (Game.lider().ability_internal as Dictionary).duplicate()
-	var dur_antes: float = Game.desgaste.durabilidad_slot("main", Game.lider())
+	var stats_antes: Dictionary = (Game.grupo.lider().ability_internal as Dictionary).duplicate()
+	var dur_antes: float = Game.desgaste.durabilidad_slot("main", Game.grupo.lider())
 	t = 0.0
 	var mia: Node = Net.peleas._pantalla_combate()
 	var plazo: float = 150.0 if is_instance_valid(mia) and (mia.get("turno_mapa") != null) else 90.0
@@ -169,12 +169,12 @@ func _ready() -> void:
 	_ok(not Game.en_pelea.hay_pelea_en_pantalla() and not Net.peleas.espejando() and not Net.peleas._desgaste_pendiente,
 		"vuelvo al mapa con lo mio de vuelta")
 	_ok(_excelia_grupo() > excelia_antes, "la excelia de la pelea llega a mis personajes (%.2f -> %.2f)" % [excelia_antes, _excelia_grupo()])
-	var stats_despues: Dictionary = Game.lider().ability_internal
+	var stats_despues: Dictionary = Game.grupo.lider().ability_internal
 	_ok(float(stats_despues.get("fuerza", 0.0)) > float(stats_antes.get("fuerza", 0.0))
 		or float(stats_despues.get("destreza", 0.0)) > float(stats_antes.get("destreza", 0.0)),
 		"el lider gana Fuerza/Destreza pegando en la pelea de la sala")
-	var dur_despues: float = Game.desgaste.durabilidad_slot("main", Game.lider())
-	_ok(Game.lider().equipped_main == null or dur_despues < dur_antes,
+	var dur_despues: float = Game.desgaste.durabilidad_slot("main", Game.grupo.lider())
+	_ok(Game.grupo.lider().equipped_main == null or dur_despues < dur_antes,
 		"el arma del lider se gasta en la pelea de la sala (%.4f -> %.4f)" % [dur_antes, dur_despues])
 	_ok(await _hasta(func(): return _lineas_sala(mi_ruido) > ruido_antes, 10.0),
 		"el ruido de la pelea va a MI nombre (el brote sale delante de mi)")
@@ -306,7 +306,7 @@ func _caja_abierta(p: Node) -> bool:
 
 func _excelia_grupo() -> float:
 	var s := 0.0
-	for pj in [Game.lider()] + Game.companeros():
+	for pj in [Game.grupo.lider()] + Game.grupo.companeros():
 		for k in (pj.ability_internal as Dictionary):
 			s += float(pj.ability_internal[k])
 	return s

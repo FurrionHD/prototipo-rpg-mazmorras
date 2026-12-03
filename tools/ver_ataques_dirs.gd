@@ -448,7 +448,7 @@ func _correr() -> void:
 		return
 	# ATAQUES_ECLIPSE=1 -> la version B del Eclipse (corona de esquirlas); sin nada, la A (corona de llamas).
 	if OS.get_environment("ATAQUES_ECLIPSE") != "":
-		MagiaMayor.eclipse_variante = int(OS.get_environment("ATAQUES_ECLIPSE"))
+		MagiaMayor._TEclipse.eclipse_variante = int(OS.get_environment("ATAQUES_ECLIPSE"))
 	for h in HABILIDADES:
 		var arma: String = h[0]
 		var nom: String = h[1]
@@ -1284,10 +1284,10 @@ func _efecto_magia(sp: SpellData, f, fila: int, hoja: Image, tiempos: Array, dir
 			var llega2: float = SueloRoto.retraso_caja(f, cj2, sp.suelo_mapa) if sp.suelo_mapa >= 0 else 0.0
 			# La cura de grupo: su columna de luz en cada uno; el resto (la Fortaleza), su aura.
 			if sp.tipo == SpellData.TipoEfecto.CURACION:
-				sueltos.append({"n": MagiaMayor.columna_luz(self, cj2, 9, 0.0, 1.0), "t0": llega2})
+				sueltos.append({"n": MagiaMayor._TLuzMayor.columna_luz(self, cj2, 9, 0.0, 1.0), "t0": llega2})
 			elif sp.imbue_prisma:
 				# El prismatico: su chorro de petalos del pecho del mago a cada uno (sale tras la carga).
-				sueltos.append({"n": MagiaMayor.petalos_prisma(self, yo + Vector2(0, -13), cj2, 9, 0.6, 1.0), "t0": MagiaMayor.T_CARGA_PRISMA + 0.6})
+				sueltos.append({"n": MagiaMayor._TPrisma.petalos_prisma(self, yo + Vector2(0, -13), cj2, 9, 0.6, 1.0), "t0": MagiaMayor.T_CARGA_PRISMA + 0.6})
 			else:
 				sueltos.append({"n": MagiaAire.sobre_cuerpo(self, MagiaAire.Modo.FORTALECER, cj2, Color.WHITE, 9, 0.0, 1.0), "t0": llega2})
 	elif sp.imbue_tipo > 0:
@@ -1298,7 +1298,7 @@ func _efecto_magia(sp: SpellData, f, fila: int, hoja: Image, tiempos: Array, dir
 			if cji.get_center().distance_to(f.centro) < d_i:
 				d_i = cji.get_center().distance_to(f.centro)
 				caja_i = cji
-		var col_i: Color = Elementos.color(sp.elemento) if Elementos.tiene_color(sp.elemento) else MagiaAire.ARCANO
+		var col_i: Color = Elementos.color(sp.elemento) if Elementos.tiene_color(sp.elemento) else MagiaAire._TAndanadaOla.ARCANO
 		sueltos.append({"n": MagiaAire.filo(self, yo + Vector2(0, -13), caja_i, col_i, 9, 0.6, 1.0, sp.elemento,
 			sp.imbue_tipo == 2), "t0": 0.6})
 	if not sueltos.is_empty():
@@ -1363,7 +1363,7 @@ func _efecto_magia(sp: SpellData, f, fila: int, hoja: Image, tiempos: Array, dir
 	if tipo == SueloRoto.Tipo.MAGIA_TORMENTA and not pillados.is_empty():
 		var t_r0: float = MagiaMayor.retraso(MagiaMayor.Modo.TORMENTA, f_ef, f_ef.centro)
 		for i in pillados.size() * 2:
-			var rt := MagiaMayor.rayo_tormenta(self, pillados[i % pillados.size()], 90 + i, 0.0, 1.0)
+			var rt := MagiaMayor._TTormenta.rayo_tormenta(self, pillados[i % pillados.size()], 90 + i, 0.0, 1.0)
 			rt.set_process(false)
 			rayos_t.append({"n": rt, "t0": t_r0 + 0.14 * float(i)})
 	if sp.forma_cadena > 0.0 and not pillados.is_empty():

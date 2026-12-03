@@ -51,13 +51,13 @@ var _vitrina_tier: Dictionary = {}
 
 func _vitrina(tier: int) -> Resource:
 	if not _vitrina_tier.has(tier):
-		_vitrina_tier[tier] = Game.crear_item(Game.forja.mochila_base(), tier, Upgrades.Rareza.COMUN, {}, false)
+		_vitrina_tier[tier] = Game.objetos.crear_item(Game.forja.mochila_base(), tier, Upgrades.Rareza.COMUN, {}, false)
 	return _vitrina_tier[tier]
 
 
 func vaciar_vitrina() -> void:
 	for copia in _vitrina_tier.values():
-		Game.item_meta.erase(copia)
+		Game.objetos.item_meta.erase(copia)
 	_vitrina_tier.clear()
 
 

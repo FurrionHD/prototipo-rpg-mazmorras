@@ -434,7 +434,7 @@ func _montar_muneco() -> void:
 	add_child(_svp2d)
 	# Sin foto y con ojos dibujados, que es la cara que se esta rehaciendo.
 	Game.caras.set_imagen_cuerpo(PackedByteArray())
-	var pj: PersonajeData = Game.lider()
+	var pj: PersonajeData = Game.grupo.lider()
 	var pc: Dictionary = pj.pieza("cara")
 	pj.poner_pieza("cara", "chibi", pc["color"], pc["metal"])
 	_muneco = MunecoJugador.new()
@@ -445,7 +445,7 @@ func _montar_muneco() -> void:
 
 
 func _equipar(arma: String, escudo: bool) -> void:
-	var pj: PersonajeData = Game.lider()
+	var pj: PersonajeData = Game.grupo.lider()
 	pj.equipped_main = load("res://resources/weapons/%s.tres" % arma) if arma != "" else null
 	pj.equipped_off = load("res://resources/shields/escudo_grande.tres") if escudo else null
 	_muneco.montar(pj)

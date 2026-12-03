@@ -5,7 +5,7 @@
 #  Con Si entra por donde esta (Game.arena_mapa.entrar_en_pelea_ajena). Con No no pasa nada: la linea le sigue
 #  frenando, y si se despega y vuelve a chocar se le pregunta otra vez (ver ArenaCombate._mirar_desde_fuera).
 #  Es la misma tarjeta que la oferta de la piedra de retorno (retorno_menu.gd): una frase y dos botones,
-#  sin velo, y mientras esta delante el jugador no anda (Game.abrir_menu).
+#  sin velo, y mientras esta delante el jugador no anda (Game.menus_juego.abrir_menu).
 # ============================================================
 
 extends CanvasLayer
@@ -69,7 +69,7 @@ func _ready() -> void:
 	vb.add_child(fila)
 	fila.add_child(_boton("Sí, entrar", _si))
 	fila.add_child(_boton("No", _no))
-	Game.abrir_menu(self)
+	Game.menus_juego.abrir_menu(self)
 
 
 func _boton(txt: String, al_pulsar: Callable) -> Button:
@@ -107,5 +107,5 @@ func _no() -> void:
 func _cerrar() -> void:
 	if is_queued_for_deletion():
 		return
-	Game.cerrar_menu(self)
+	Game.menus_juego.cerrar_menu(self)
 	queue_free()

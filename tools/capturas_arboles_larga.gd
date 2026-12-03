@@ -37,8 +37,8 @@ func _ready() -> void:
 		for i in mini(4, Game.plantilla.size()):
 			Game.party.append(Game.plantilla[i])
 		Game.lider_idx = 0
-	var pj: PersonajeData = Game.lider()
-	pj.equipped_main = Game.crear_item(load("res://resources/weapons/espada_larga.tres"), 1, 0, {})
+	var pj: PersonajeData = Game.grupo.lider()
+	pj.equipped_main = Game.objetos.crear_item(load("res://resources/weapons/espada_larga.tres"), 1, 0, {})
 	pj.habilidades_aprendidas = Game.saber.pool_habilidades(pj).duplicate()
 	pj.level = 4
 	pj.piso_hondo = 40

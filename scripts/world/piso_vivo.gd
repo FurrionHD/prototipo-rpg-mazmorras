@@ -27,7 +27,7 @@ static var _vivos: Array[PisoVivo] = []
 static var por_piso: bool = false
 
 # El numero de este piso cuando lo fija quien lo monta (el servidor). -1 = el de Game.current_floor, que es lo de
-# siempre en un cliente: el piso se reutiliza al bajar (dungeon_floor.regenerar) y Game.fijar_piso es quien lo cambia.
+# siempre en un cliente: el piso se reutiliza al bajar (dungeon_floor.regenerar) y Game.reloj_pisos.fijar_piso es quien lo cambia.
 var numero_fijo: int = -1
 var numero: int:
 	get:
@@ -44,20 +44,20 @@ var soy_dueno: bool:
 	get:
 		return dueno_fijo == 1
 
-# EL NUMERO PARA LA RED (el de su lugar: 1000 en la arena, Game.PISO_ARENA) y si es la arena. Sin lugar fijado, los de la
-# maquina (Game.piso_de_red, Game.arena_mapa.es_arena), como siempre. En la arena 'numero' es el piso de juego que imita.
+# EL NUMERO PARA LA RED (el de su lugar: 1000 en la arena, Game.reloj_pisos.PISO_ARENA) y si es la arena. Sin lugar fijado, los de la
+# maquina (Game.reloj_pisos.piso_de_red, Game.arena_mapa.es_arena), como siempre. En la arena 'numero' es el piso de juego que imita.
 var piso_red: int:
 	get:
 		if lugar_fijo.begins_with("piso:"):
 			return int(lugar_fijo.substr(5))
-		return Game.piso_de_red()
+		return Game.reloj_pisos.piso_de_red()
 var es_arena: bool:
 	get:
 		if lugar_fijo != "":
-			return piso_red == Game.PISO_ARENA
+			return piso_red == Game.reloj_pisos.PISO_ARENA
 		return Game.arena_mapa.es_arena()
 
-# EL ALBOROTO DE ESTE PISO, en la sala (etapa 2): alli cada piso lleva su medidor (Game.sumar_alboroto con lugar). En
+# EL ALBOROTO DE ESTE PISO, en la sala (etapa 2): alli cada piso lleva su medidor (Game.reloj_pisos.sumar_alboroto con lugar). En
 # un cliente vive en Game, como siempre: un piso por maquina.
 var alboroto: float = 0.0
 var alboroto_enfriando: float = 0.0   # hasta cuando dura el respiro tras un brote (reloj del motor)

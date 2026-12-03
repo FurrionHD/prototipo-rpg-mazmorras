@@ -136,7 +136,7 @@ func _correr() -> void:
 	get_tree().current_scene.add_child(muneco)
 	var m := MunecoJugador.new()
 	muneco.add_child(m)
-	m.montar(Game.lider())
+	m.montar(Game.grupo.lider())
 	m.tenir(Game.player_color, Game.player_metalico)
 	m.poner_cara(Game.caras.textura_cuerpo())
 	m.animar(PoseJugador.animacion(Vector2.RIGHT, 0, false))

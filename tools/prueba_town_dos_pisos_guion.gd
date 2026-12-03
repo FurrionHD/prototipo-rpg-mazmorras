@@ -52,7 +52,7 @@ func _jaleo_hasta_brote(lugar: String, plazo: float) -> bool:
 	var antes := _brotes_en(lugar)
 	var t := 0.0
 	while _brotes_en(lugar) == antes and t < plazo:
-		Game.sumar_alboroto(40.0)
+		Game.reloj_pisos.sumar_alboroto(40.0)
 		await _esperar(0.5)
 		t += 0.5
 	return _brotes_en(lugar) > antes

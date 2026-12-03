@@ -143,27 +143,27 @@ func _boticaria() -> void:
 	await _ir(men, 1)
 	var gente: Array = men._gente()
 	_ok("la fila lleva a toda la plantilla", gente.size() == Game.plantilla.size())
-	_ok("empieza por el líder", Game.artesano("mezcla") == Game.lider())
+	_ok("empieza por el líder", Game.grupo.artesano("mezcla") == Game.grupo.lider())
 	var otro: PersonajeData = Game.party[2]
 	men._on_artesano(gente.find(otro))
 	await get_tree().process_frame
-	_ok("elegir a otro lo pone al mando", Game.artesano("mezcla") == otro)
-	_ok("y NO cambia quien cocina", Game.artesano("cocina") == Game.lider())
-	_ok("ni quien curte", Game.artesano("peleteria") == Game.lider())
+	_ok("elegir a otro lo pone al mando", Game.grupo.artesano("mezcla") == otro)
+	_ok("y NO cambia quien cocina", Game.grupo.artesano("cocina") == Game.grupo.lider())
+	_ok("ni quien curte", Game.grupo.artesano("peleteria") == Game.grupo.lider())
 	_ok("su Mezcla es la del taller", Game.materiales_taller.mezcla_activa() > 0.0)
 	var antes_otro: float = otro.mezcla_exp
-	var antes_lider: float = Game.lider().mezcla_exp
+	var antes_lider: float = Game.grupo.lider().mezcla_exp
 	men.sel = 0
 	R.cambio_de_receta()
 	men.rebuild()
 	R._on_auto(true)
 	await R._on_fabricar()
 	_ok("fabricar le suma la Mezcla A ÉL", otro.mezcla_exp > antes_otro)
-	_ok("y no al líder", is_equal_approx(Game.lider().mezcla_exp, antes_lider))
+	_ok("y no al líder", is_equal_approx(Game.grupo.lider().mezcla_exp, antes_lider))
 	await _captura(men, "pociones_artesano")
-	men._on_artesano(gente.find(Game.lider()))
+	men._on_artesano(gente.find(Game.grupo.lider()))
 	await get_tree().process_frame
-	_ok("volver al líder lo deja como estaba", Game.artesano("mezcla") == Game.lider())
+	_ok("volver al líder lo deja como estaba", Game.grupo.artesano("mezcla") == Game.grupo.lider())
 	men._cerrar()
 
 
@@ -190,8 +190,8 @@ func _cocina() -> void:
 		var cocinero: PersonajeData = Game.party[1]
 		men._on_artesano(men._gente().find(cocinero))
 		await get_tree().process_frame
-		_ok("cada taller recuerda el suyo", Game.artesano("cocina") == cocinero
-			and Game.artesano("mezcla") == Game.lider())
+		_ok("cada taller recuerda el suyo", Game.grupo.artesano("cocina") == cocinero
+			and Game.grupo.artesano("mezcla") == Game.grupo.lider())
 		var r: RecipeData = men.stacks[men.sel]
 		R._on_auto(true)
 		await get_tree().process_frame
@@ -201,7 +201,7 @@ func _cocina() -> void:
 		await R._on_fabricar()
 		_ok("cocinar da platos", int(Game.consumables.get(r.resultado, 0)) > antes)
 		_ok("y la Cocina va al cocinero elegido", cocinero.cocina_exp > antes_exp)
-		men._on_artesano(men._gente().find(Game.lider()))
+		men._on_artesano(men._gente().find(Game.grupo.lider()))
 
 	await _ir(men, 2)
 	_ok("de lo hondo son los suyos", men.stacks.size() == Game.botica.recetas_cocina_tier(2).size())

@@ -52,7 +52,7 @@ func deserializar_equipo(d: Dictionary, registrar: bool = true) -> Resource:
 		push_warning("[equipo] no se pudo reconstruir '%s': la ruta '%s' no carga" % [
 			str(d.get("desc", "?")), ruta])
 		return null
-	var item: Resource = Game.crear_item(base, int(d.get("tier", 1)), int(d.get("rareza", 0)),
+	var item: Resource = Game.objetos.crear_item(base, int(d.get("tier", 1)), int(d.get("rareza", 0)),
 		d.get("mejoras", {}), registrar, int(d.get("banda", 0)))
 	if item == null:
 		return null
@@ -151,7 +151,7 @@ func sacar_de_baul(item: Resource) -> bool:
 		fuera = Game.owned_weapons.has(item)
 		Game.owned_weapons.erase(item)
 	if fuera:
-		Game.item_meta.erase(item)
+		Game.objetos.item_meta.erase(item)
 	return fuera
 
 

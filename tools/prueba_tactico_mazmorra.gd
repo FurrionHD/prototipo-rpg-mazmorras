@@ -161,11 +161,11 @@ func _pelea_jugada(gen: DungeonGenerator, px: Vector2) -> void:
 			e.global_position = px + d
 			break
 	await _esperar(3)
-	var lider: PersonajeData = Game.lider()
+	var lider: PersonajeData = Game.grupo.lider()
 	var antes: Dictionary = (lider.ability_internal as Dictionary).duplicate()
 	var dur_antes: float = Game.desgaste.durabilidad_slot("main", lider)
 	var grupo_antes: Dictionary = {}
-	for pj in Game.companeros():
+	for pj in Game.grupo.companeros():
 		grupo_antes[pj] = (pj.ability_internal as Dictionary).duplicate()
 	await sala.pelear([e], true)   # le embiste el: emboscada, como e._start_combat(true)
 	await _esperar(10)
@@ -278,7 +278,7 @@ func _pelea_jugada(gen: DungeonGenerator, px: Vector2) -> void:
 		"JUGADA: al acabar vuelve como cadaver, visible (alfa %.2f)" % (e.modulate.a if is_instance_valid(e) else -1.0))
 	if cuerpo_caido != null:
 		_afirmar(not cuerpo_caido.has_meta(tm.caidos.MARCA_CAIDO), "JUGADA: el compañero caido se levanta al acabar")
-	var despues: Dictionary = Game.lider().ability_internal
+	var despues: Dictionary = Game.grupo.lider().ability_internal
 	var linea: Array = []
 	for k in despues:
 		linea.append("%s %.3f->%.3f" % [k, float(antes.get(k, 0.0)), float(despues[k])])
@@ -286,10 +286,10 @@ func _pelea_jugada(gen: DungeonGenerator, px: Vector2) -> void:
 	_afirmar(float(despues.get("fuerza", 0.0)) > float(antes.get("fuerza", 0.0))
 		or float(despues.get("destreza", 0.0)) > float(antes.get("destreza", 0.0)),
 		"JUGADA: el lider gana Fuerza/Destreza pegando, y se le queda")
-	var dur: float = Game.desgaste.durabilidad_slot("main", Game.lider())
-	_afirmar(Game.lider().equipped_main == null or dur < dur_antes, "JUGADA: el arma se gasta (%.4f -> %.4f)" % [dur_antes, dur])
+	var dur: float = Game.desgaste.durabilidad_slot("main", Game.grupo.lider())
+	_afirmar(Game.grupo.lider().equipped_main == null or dur < dur_antes, "JUGADA: el arma se gasta (%.4f -> %.4f)" % [dur_antes, dur])
 	# Los compañeros entrenan LO SUYO.
-	for pj in Game.companeros():
+	for pj in Game.grupo.companeros():
 		var a0: Dictionary = grupo_antes.get(pj, {})
 		var cambios: Array = []
 		for k in pj.ability_internal:

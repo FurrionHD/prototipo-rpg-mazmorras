@@ -252,7 +252,7 @@ func oscuridad_actual() -> float:
 
 func ganar(abil: String, reto_val: float, base: float, max_reto: float = Game.recolectar.RETO_MAX,
 		pj: PersonajeData = null) -> void:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	p.asegurar_stats()
 	if not p.ability_internal.has(abil):
 		return
@@ -317,7 +317,7 @@ func ganar_recoleccion(abil: String, reto_val: float, base: float, max_reto: flo
 	var parte: float = 1.0 if logrado else clampf(progreso, 0.0, 1.0)
 	if parte <= 0.0:
 		return
-	var quien: PersonajeData = Game.lider()   # el que juega el minijuego es siempre el que va delante
+	var quien: PersonajeData = Game.grupo.lider()   # el que juega el minijuego es siempre el que va delante
 	for pj in Game.party:
 		var suyo: float = base if pj == quien else base * RECO_REPARTO_GRUPO
 		ganar(abil, reto_val, suyo * parte, max_reto, pj)
@@ -327,7 +327,7 @@ func ganar_recoleccion(abil: String, reto_val: float, base: float, max_reto: flo
 # un NIVEL_SPIKE extra en cada ascenso (ver subir_nivel), asi que lo viejo se hunde mas con cada
 # nivel que subes. Sin exploit de farmear piso 1.
 func poder_jugador_eff(pj: PersonajeData = null) -> float:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	var suma: float = float(stat_total("fuerza", p) + stat_total("resistencia", p)
 		+ stat_total("destreza", p) + stat_total("agilidad", p) + stat_total("magia", p))
 	return maxf(suma, PODER_JUGADOR_SUELO)
@@ -345,7 +345,7 @@ func poder_jugador_eff(pj: PersonajeData = null) -> float:
 # mismo equipo salian con Poder 33 y 68 segun quien volviera de un encargo, y esa excelia pendiente
 # ademas les ganaba el encargo siguiente sin haber pasado por el altar.
 func poder_jugador_puesto(pj: PersonajeData = null) -> float:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	var suma: float = float(stat_consolidado("fuerza", p) + stat_consolidado("resistencia", p)
 		+ stat_consolidado("destreza", p) + stat_consolidado("agilidad", p)
 		+ stat_consolidado("magia", p))
@@ -355,7 +355,7 @@ func poder_jugador_puesto(pj: PersonajeData = null) -> float:
 # contenido de TU nivel o superior — cada nivel es su propia arena y arranca en cero, asi que recien
 # ascendido el contenido nuevo te mide como a un novato (y te entrena como a uno).
 func poder_jugador_nivel(pj: PersonajeData = null) -> float:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	var suma: float = 0.0
 	for s in Abilities.NOMBRES_PODER:
 		suma += maxf(0.0, float(p.ability_internal.get(s, 0.0)) - float(p.ability_base_nivel.get(s, 0.0)))
@@ -372,7 +372,7 @@ func poder_jugador_nivel(pj: PersonajeData = null) -> float:
 # A NIVEL 1 los dos denominadores son IDENTICOS por construccion (ability_base_nivel vale 0), asi
 # que esto no rebalancea nada de la partida actual: solo despierta al ascender.
 func reto(poder_enemigo: float, nivel_enemigo: int = 1, pj: PersonajeData = null) -> float:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	var denom: float = poder_jugador_nivel(p) if nivel_enemigo >= p.level else poder_jugador_eff(p)
 	return clampf(poder_enemigo / denom, 0.0, Game.recolectar.RETO_MAX)
 
@@ -385,7 +385,7 @@ func reto(poder_enemigo: float, nivel_enemigo: int = 1, pj: PersonajeData = null
 # no es exploit). Mismo criterio de denominador que reto(), pero con la stat suelta.
 func reto_stat(poder_enemigo: float, stat: String, nivel_enemigo: int = 1,
 		pj: PersonajeData = null) -> float:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	p.asegurar_stats()
 	var s: float = float(stat_total(stat, p))
 	if nivel_enemigo >= p.level:
@@ -420,7 +420,7 @@ func curva_reto(reto_bruto: float, pivote: float, slope: float, tope: float) -> 
 # Las dos cosas ya pasaban aqui dentro; lo unico nuevo es que se cuentan. Actualizar el estado es
 # EL momento en que te enteras de lo que ha cambiado en ti, asi que todo lo que cambia se lista.
 func actualizar_estado(pj: PersonajeData = null) -> Dictionary:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	var rangos_antes: Dictionary = p.desarrollos_rango.duplicate()
 	p.asegurar_stats()
 	for s in p.ability_internal:
@@ -470,7 +470,7 @@ func tiene_pendiente(pj: PersonajeData) -> bool:
 
 # Pone las stats visibles a partir de lo CONSOLIDADO. No consolida nada: es solo la lectura.
 func _derivar_visible(pj: PersonajeData = null) -> void:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	p.asegurar_stats()
 	p.fuerza = _visible_nivel("fuerza", p)
 	p.resistencia = _visible_nivel("resistencia", p)
@@ -484,7 +484,7 @@ func _derivar_visible(pj: PersonajeData = null) -> void:
 # Lee lo CONSOLIDADO y no el interno a proposito: la excelia ganada desde el ultimo altar esta
 # pendiente hasta que descanses.
 func _visible_nivel(s: String, pj: PersonajeData = null) -> int:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	# CAPADO A 999, que es el tope de verdad y no una forma de hablar: la escala visible ES la de las
 	# letras (900-999 = S, ver Abilities.rango), asi que un 1024 no tiene rango que enseñar -- salia
 	# como S igualmente porque rango() capa por su cuenta, y la ficha cantaba un numero imposible.
@@ -503,7 +503,7 @@ func _visible_nivel(s: String, pj: PersonajeData = null) -> int:
 # facilitarte la accion, no cambiar lo que aprendes de ella. Mismo aviso en Combatant (_hab_mult).
 # Para armar un minijuego o cualquier otro EFECTO, la que toca es stat_consolidado_eff.
 func stat_total(s: String, pj: PersonajeData = null) -> int:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	return floori(float(p.ability_internal.get(s, 0.0)))
 
 # CONSOLIDADO de una habilidad: lo que quedo fijado en el ULTIMO altar. A diferencia de
@@ -523,7 +523,7 @@ func max_aguante_de(pj: PersonajeData = null) -> float:
 
 
 func stat_consolidado(s: String, pj: PersonajeData = null) -> int:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	return floori(float(p.ability_consolidado.get(s, 0.0)))
 
 # LA STAT DE EFECTO FUERA DE COMBATE: el consolidado con los estados encima (el 10% del plato).
@@ -537,7 +537,7 @@ func stat_consolidado(s: String, pj: PersonajeData = null) -> int:
 # sin haber pasado por el altar. Descansar es lo que hace tuyo lo aprendido: hasta entonces no
 # cuenta para nada mas que para tu propio progreso.
 func stat_consolidado_eff(s: String, pj: PersonajeData = null) -> float:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	return float(stat_consolidado(s, p)) * float(p.estados_hab.get(s, 1.0))
 
 
@@ -562,7 +562,7 @@ func stat_consolidado_eff(s: String, pj: PersonajeData = null) -> float:
 func puede_subir_nivel() -> bool:
 	if not Game.guardianes_vencidos.get(Game.player_level + 1, false):
 		return false   # aún no has vencido al guardián de tu SIGUIENTE nivel
-	return tiene_rango_c(Game.lider())
+	return tiene_rango_c(Game.grupo.lider())
 
 
 # ¿Alguna basica VISIBLE en rango C? La comparten la regla de arriba y la lista del altar, para que
@@ -594,7 +594,7 @@ func subir_nivel(desarrollo_id: String) -> bool:
 	# BAKEAR ×(1+NIVEL_SPIKE): el efecto de tus basicas se congela en la base del nivel nuevo.
 	var spike: float = 1.0 + NIVEL_SPIKE
 	# Lo que se congela en las bases: UNA sola copia, la comparte el simulador (PersonajeData.bakear_subida).
-	Game.lider().bakear_subida(a, spike)
+	Game.grupo.lider().bakear_subida(a, spike)
 	# Resetear el VISIBLE sin borrar el total oculto: la marca del nivel sube al total actual.
 	#
 	# Y antes de marcarla, INFLAR el total oculto por el mismo spike (x1.10). Ese total ya no toca
@@ -611,7 +611,7 @@ func subir_nivel(desarrollo_id: String) -> bool:
 	#
 	# El consolidado se sincroniza tambien porque _visible_nivel() calcula consolidado - base_nivel:
 	# si se quedara sin inflar, esa resta saldria negativa hasta la siguiente visita al altar.
-	Game.lider().inflar_total_al_subir(spike)
+	Game.grupo.lider().inflar_total_al_subir(spike)
 	Game.player_fuerza = 0; Game.player_resistencia = 0; Game.player_destreza = 0; Game.player_agilidad = 0; Game.player_magia = 0
 	Game.player_voluntad = 0
 	Game.player_level += 1
@@ -620,7 +620,7 @@ func subir_nivel(desarrollo_id: String) -> bool:
 	# cada desbloqueo dentro de un nivel). Los YA elegidos NO se resetean (acumulan para subir de rango).
 	# Solo los TUYOS: el que asciende es el líder (subir_nivel va por sus stats), y borrarle el
 	# contador a otro por haber subido tú no tiene sentido ninguno.
-	Game.desarrollos._reset_contadores_no_elegidos(Game.lider())
+	Game.desarrollos._reset_contadores_no_elegidos(Game.grupo.lider())
 	Game.player_current_hp = -1.0; Game.player_current_mp = -1.0   # despiertas a tope tras el ascenso
 	print("[nivel] ¡Subes a nivel ", Game.player_level, "! Base -> atk %.1f def %.1f hp %.1f spd %.1f mag %.1f" % [
 		Game.player_base_attack, Game.player_base_defense, Game.player_base_hp, Game.player_base_speed, Game.player_base_magic])
@@ -691,14 +691,14 @@ func pasiva_desc(d: Dictionary) -> String:
 	return t
 
 func tiene_pasiva(id: String, pj: PersonajeData = null) -> bool:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	return bool(p.pasivas_rng.get(id, false))
 
 # ¿Le ha tocado ya, pero aun no lo sabe? Solo lo consulta rodar_pasiva, para no volver a tirar por
 # algo que ya esta esperando en el altar. NO se enseña en ninguna UI: enseñarlo seria contarlo antes
 # de tiempo y cargarse el momento de la actualizacion de estado.
 func pasiva_pendiente(id: String, pj: PersonajeData = null) -> bool:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	return bool(p.pasivas_pendientes.get(id, false))
 
 func pasiva_por_id(id: String) -> Dictionary:
@@ -720,7 +720,7 @@ func pasiva_por_id(id: String) -> Dictionary:
 # expedicion. Por eso lleva `pj`: quien pica la veta sigue siendo el lider (es quien juega el
 # minijuego), pero quien mata al bicho y quien se pasa ocho horas de encargo son otros.
 func rodar_pasiva(id: String, pj: PersonajeData = null) -> bool:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	if tiene_pasiva(id, p) or pasiva_pendiente(id, p):
 		return false
 	if randf() >= PASIVA_PROB:
@@ -735,7 +735,7 @@ func rodar_pasiva(id: String, pj: PersonajeData = null) -> bool:
 # han revelado (sus dicts de PASIVAS_RNG), en el orden del catalogo, para que el altar las cante.
 # Solo la llama actualizar_estado: no hay otra forma de enterarte de que tienes una.
 func consolidar_pasivas(pj: PersonajeData = null) -> Array:
-	var p: PersonajeData = pj if pj != null else Game.lider()
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	if p.pasivas_pendientes.is_empty():
 		return []
 	var nuevas: Array = []
@@ -777,7 +777,7 @@ func _botin_extra_reco(pasiva_id: String, data: MaterialData, calidad: int) -> i
 	if bool(d.get("puro", false)) and calidad == int(MaterialItem.Calidad.INTACTO) \
 			and randf() < Game.recolectar.PASIVA_RECO_PURO:
 		cal = int(MaterialItem.Calidad.PURO)
-	Game.guardar_material(MaterialItem.crear(data, cal as MaterialItem.Calidad))
+	Game.bolsa_pesca.guardar_material(MaterialItem.crear(data, cal as MaterialItem.Calidad))
 	if cal == int(MaterialItem.Calidad.PURO):
 		print("[pasiva] ¡%s sale PURO por '%s'!" % [data.nombre, str(d.get("nombre", pasiva_id))])
 	else:

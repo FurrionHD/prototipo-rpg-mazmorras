@@ -63,7 +63,7 @@ func abrir(spot: Node) -> void:
 	# y en ese caso no hay que tocar nada.
 	_sel = Game.consumo.cebos().find(Game.cebo_activo) if Game.cebo_activo != null else -1
 	_root.visible = true
-	Game.abrir_menu(self)
+	Game.menus_juego.abrir_menu(self)
 	_rebuild()
 
 
@@ -71,7 +71,7 @@ func _cerrar() -> void:
 	if _root == null:
 		return   # sin montar: nunca se abrio
 	_root.visible = false
-	Game.cerrar_menu(self)
+	Game.menus_juego.cerrar_menu(self)
 
 
 func _input(event: InputEvent) -> void:

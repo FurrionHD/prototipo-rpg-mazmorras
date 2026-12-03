@@ -55,7 +55,7 @@ func _ready() -> void:
 
 
 # MULTIJUGADOR: donde esta cada uno de mis acompañantes, para que los demas los vean en su mundo
-# (Net.jugadores.enviar_estado). En el mismo ORDEN que Game.companeros(), que es como los espera el receptor.
+# (Net.jugadores.enviar_estado). En el mismo ORDEN que Game.grupo.companeros(), que es como los espera el receptor.
 # OJO: no confundir con posiciones() (mas abajo), que devuelve un Dictionary por PersonajeData y la
 # usa el cambio de lider.
 func posiciones_red() -> Array:
@@ -69,7 +69,7 @@ func posiciones_red() -> Array:
 # Rehace los cuerpos para la gente que haya AHORA en el equipo. Lo llama el jugador cuando cambia
 # el lider o vuelves de un menu donde has podido tocar el equipo.
 func refrescar() -> void:
-	var comps: Array[PersonajeData] = Game.companeros()
+	var comps: Array[PersonajeData] = Game.grupo.companeros()
 	# Sobran cuerpos (alguien se ha quedado en casa): fuera los de mas.
 	while _cuerpos.size() > comps.size():
 		_cuerpos.pop_back().queue_free()
@@ -128,7 +128,7 @@ const CAPA_ROCA := 1
 
 func _sembrar_rastro() -> void:
 	var p: Vector2 = _pos_lider()
-	var largo: float = SEPARACION * float(maxi(1, Game.PARTY_MAX - 1)) + LADO
+	var largo: float = SEPARACION * float(maxi(1, Game.grupo.PARTY_MAX - 1)) + LADO
 	var dir: Vector2 = Vector2.ZERO
 	for candidata in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
 		if _despejado(p, p + candidata * largo):

@@ -171,4 +171,4 @@ func _cerrar() -> void:
 func _set_open(open: bool) -> void:
 	_construir()
 	_root.visible = open
-	Game.fijar_modal(Game.Modal.SISTEMA, self, open)
+	Game.modales.fijar_modal(Game.menus_juego.Modal.SISTEMA, self, open)

@@ -324,7 +324,7 @@ static func luces() -> Array:
 
 
 # LAS CAÑAS DE PESCAR: tres, al azar, en el borde de la plataforma del pescador (nunca en la fila
-# del muelle, por donde se llega). Salen de la semilla del pueblo (Game.semilla_pueblo_actual), asi que
+# del muelle, por donde se llega). Salen de la semilla del pueblo (Game.reloj_pisos.semilla_pueblo_actual), asi que
 # en multijugador caen en el mismo sitio para todos. Devuelve [casilla, lado] con lado "s", "e" u "o".
 const CANAS := 3
 

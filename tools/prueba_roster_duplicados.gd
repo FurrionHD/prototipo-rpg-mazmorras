@@ -21,13 +21,13 @@ func _ready() -> void:
 	Perfil.ranura_actual = 0
 	Mundos.abierto = ""
 	PartidaDePrueba.llenar()
-	Game.asegurar_uids()
+	Game.grupo.asegurar_uids()
 	# Uno a casa: es el que se va a mandar.
 	var libre: PersonajeData = null
 	for pj in Game.party.duplicate():
-		if pj != Game.lider():
+		if pj != Game.grupo.lider():
 			libre = pj
-			Game.sacar_del_equipo(pj)
+			Game.grupo.sacar_del_equipo(pj)
 			break
 	_ok(libre != null, "hay alguien libre en casa")
 
@@ -39,7 +39,7 @@ func _ready() -> void:
 	copia.uid = libre.uid
 	jd.personajes.append(copia)
 	jd.equipo.append(copia)
-	Game.jugadores_mundo[jd.id] = jd
+	Game.grupo.jugadores_mundo[jd.id] = jd
 	Net.activo = true
 	Net.es_host = true
 
@@ -57,7 +57,7 @@ func _ready() -> void:
 	# Y si NO puede salir, se sabe por que.
 	var otra: String = Net.hogar.solicitar_encargo(1, {0: 100}, 3600, [String(libre.uid)], [])
 	_ok(otra.contains("encargo"), "mandarlo otra vez dice por que no ('%s')" % otra)
-	var lider_va: String = Net.hogar.solicitar_encargo(1, {0: 100}, 3600, [String(Game.lider().uid)], [])
+	var lider_va: String = Net.hogar.solicitar_encargo(1, {0: 100}, 3600, [String(Game.grupo.lider().uid)], [])
 	_ok(not lider_va.is_empty(), "mandar al que va en el equipo dice por que no ('%s')" % lider_va)
 
 	Net.activo = false
