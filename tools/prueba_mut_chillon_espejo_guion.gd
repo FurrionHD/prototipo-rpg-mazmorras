@@ -169,9 +169,9 @@ func _guion() -> void:
 		if p._state == p.State.WAITING_PLAYER and p._player == p._aliados[0]:
 			# (02/12, banco a3b3f571: "llega mi turno (0.0 s)" en falso) Las ordenes de antes (la cria, el Chillido) se meten en
 			# medio de un turno y la sala sigue: aqui puede quedar a la vista uno ya pasado, hasta que llega el de otro. Tiene
-			# que seguir siendo el suyo un rato despues.
-			await _esperar(0.5)
-			t_t += 0.5
+			# que seguir siendo el suyo un rato despues (03/12: 1,5 s; con 0,5 y el banco lleno aun colaba uno pasado).
+			await _esperar(1.5)
+			t_t += 1.5
 			if p._state == p.State.WAITING_PLAYER and p._player == p._aliados[0]:
 				break
 			print("[dev] ese turno ya habia pasado: estado %s, ahora %s" % [str(p._state), p._player.nombre if p._player != null else "-"])
@@ -187,7 +187,6 @@ func _guion() -> void:
 		t_t += 0.1
 	if not (p._state == p.State.WAITING_PLAYER and p._player == p._aliados[0]):
 		print("[dev] sin mi turno: estado %s, turno de %s" % [str(p._state), p._player.nombre if p._player != null else "-"])
-	await _esperar(0.3)
 	_ok(p._state == p.State.WAITING_PLAYER and p._player == p._aliados[0], "llega mi turno (%.1f s; pase %d de otro mio)" % [t_t, pasados])
 	_ok(Combatant.ve_sombras and apa != null and not apa.no_elegible(), "en mi turno puedo elegir al escondido")
 	var cu_a: Node2D = t.cuerpo_de(apa) if apa != null else null
