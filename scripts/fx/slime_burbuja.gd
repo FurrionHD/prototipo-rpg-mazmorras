@@ -104,7 +104,7 @@ func _pintar(capa: Node2D) -> void:
 		return
 	if capa == _suelo:
 		# SU SOMBRA en el suelo (lo unico que dice a que altura flota).
-		BestiaAire._bola(capa, suelo, r * 0.75, Color(0.0, 0.0, 0.0, 0.22))
+		BestiaAire._TCharcosBa._bola(capa, suelo, r * 0.75, Color(0.0, 0.0, 0.0, 0.22))
 		return
 	var vib := Vector2(sin(_t * 41.0), cos(_t * 37.0)) * 1.2 * tiembla
 	c += vib
@@ -122,8 +122,8 @@ func _pintar(capa: Node2D) -> void:
 	for g in _remolinos:
 		var a: float = float(g["a"]) + _t * float(g["vel"])
 		var p: Vector2 = c + Vector2(cos(a), sin(a) * 0.8) * r * float(g["d"])
-		BestiaAire._bola(capa, p, r * float(g["r"]), Color(_col.darkened(0.15), 0.40))
-		BestiaAire._bola(capa, p - Vector2(0.6, 0.8), r * float(g["r"]) * 0.5, Color(cla, 0.35))
+		BestiaAire._TCharcosBa._bola(capa, p, r * float(g["r"]), Color(_col.darkened(0.15), 0.40))
+		BestiaAire._TCharcosBa._bola(capa, p - Vector2(0.6, 0.8), r * float(g["r"]) * 0.5, Color(cla, 0.35))
 	# EL BRILLO: una media luna clara arriba a la izquierda y un punto.
 	_elipse(capa, c + Vector2(-rx * 0.38, -ry * 0.42), rx * 0.28, ry * 0.16, Color(1.0, 1.0, 0.95, 0.75))
 	capa.draw_circle(c + Vector2(rx * 0.32, -ry * 0.5), maxf(r * 0.07, 1.0), Color(1.0, 1.0, 1.0, 0.85))
@@ -138,17 +138,17 @@ func _reventar(capa: Node2D, c: Vector2, r: float, suelo: Vector2) -> void:
 		# Las gotas que caen al suelo, alrededor.
 		for g in _gotas:
 			var p: Vector2 = suelo + (g["dir"] as Vector2) * r * (0.6 + 0.9 * k) * float(g["vel"]) * Vector2(1.0, 0.6)
-			BestiaAire._bola(capa, p, float(g["r"]) * (0.6 + 0.4 * k), Color(_col.darkened(0.2), 0.7 * (1.0 - k)))
+			BestiaAire._TCharcosBa._bola(capa, p, float(g["r"]) * (0.6 + 0.4 * k), Color(_col.darkened(0.2), 0.7 * (1.0 - k)))
 		return
 	if k < 0.18:
-		BestiaAire._bola(capa, c, r * (1.0 + 0.5 * k / 0.18), Color(1.0, 1.0, 0.9, 0.6 * (1.0 - k / 0.18)))
+		BestiaAire._TCharcosBa._bola(capa, c, r * (1.0 + 0.5 * k / 0.18), Color(1.0, 1.0, 0.9, 0.6 * (1.0 - k / 0.18)))
 	# El gas que se abre.
 	for i in 7:
 		var a: float = TAU * float(i) / 7.0 + _fase
 		var p: Vector2 = c + Vector2(cos(a), sin(a) * 0.7) * r * (0.3 + 0.9 * k) - Vector2(0.0, 6.0 * k)
 		var rr: float = r * (0.35 + 0.25 * k)
-		BestiaAire._bola(capa, p, rr, Color(_col.darkened(0.1), 0.55 * (1.0 - k)))
-		BestiaAire._bola(capa, p - Vector2(1.0, 1.4), rr * 0.5, Color(_col.lightened(0.4), 0.45 * (1.0 - k)))
+		BestiaAire._TCharcosBa._bola(capa, p, rr, Color(_col.darkened(0.1), 0.55 * (1.0 - k)))
+		BestiaAire._TCharcosBa._bola(capa, p - Vector2(1.0, 1.4), rr * 0.5, Color(_col.lightened(0.4), 0.45 * (1.0 - k)))
 	# Las gotas por el aire, saliendo y cayendo.
 	for g in _gotas:
 		var d: Vector2 = (g["dir"] as Vector2) * r * (0.9 + 1.4 * k) * float(g["vel"])

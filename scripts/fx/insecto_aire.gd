@@ -543,13 +543,13 @@ func _queliceros(capa: Node2D) -> void:
 		var cabeza: float = lerpf(a_ini, a_fin, cierre)
 		# Toda la estela a la vista mientras cierra; al soltar, la cola alcanza a la cabeza y se apaga.
 		var cola: float = a_ini if _t < 0.0 else lerpf(a_ini, a_fin, clampf(_t / (T_CLAVADO + T_IRSE), 0.0, 0.85))
-		BestiaAire._media_luna(capa, o, cola, cabeza, r, _tam * 0.8, filo, dentro, alfa, false)
+		BestiaAire._TCharcosBa._media_luna(capa, o, cola, cabeza, r, _tam * 0.8, filo, dentro, alfa, false)
 	# LAS DOS MARCAS al cerrar; en el ponzoñoso, goteando.
 	if _t >= 0.0:
 		var escurre: float = clampf(_t / 0.4, 0.0, 1.0)
 		for s2 in [-1.0, 1.0]:
 			var p: Vector2 = c + _lado * s2 * _tam * 0.22
-			BestiaAire._bola(capa, p, maxf(1.3, _tam * 0.16), Color(VENENO_OSCURO if verde else QUITINA, 0.9 * alfa))
+			BestiaAire._TCharcosBa._bola(capa, p, maxf(1.3, _tam * 0.16), Color(VENENO_OSCURO if verde else QUITINA, 0.9 * alfa))
 			if verde:
 				BarridoAire.cometa(capa, p, p + Vector2(0.0, 1.5 + _tam * 0.9 * escurre), maxf(1.0, _tam * 0.14),
 					Color(VENENO, 0.9 * alfa))
@@ -565,9 +565,9 @@ func _veneno(capa: Node2D) -> void:
 		return
 	var apaga: float = 1.0 - smoothstep(T_VENENO * 0.5, T_VENENO, _t)
 	var crece: float = clampf(_t / 0.1, 0.0, 1.0)
-	BestiaAire._bola(capa, _hasta, _tam * lerpf(0.6, 1.4, crece), Color(VENENO, 0.8 * apaga))
-	BestiaAire._bola(capa, _hasta, _tam * 0.6 * crece, Color(VENENO_OSCURO, 0.7 * apaga))
-	BestiaAire._bola(capa, _hasta + Vector2(-_tam * 0.2, -_tam * 0.25), _tam * 0.3 * crece, Color(VENENO_CLARO, 0.6 * apaga))
+	BestiaAire._TCharcosBa._bola(capa, _hasta, _tam * lerpf(0.6, 1.4, crece), Color(VENENO, 0.8 * apaga))
+	BestiaAire._TCharcosBa._bola(capa, _hasta, _tam * 0.6 * crece, Color(VENENO_OSCURO, 0.7 * apaga))
+	BestiaAire._TCharcosBa._bola(capa, _hasta + Vector2(-_tam * 0.2, -_tam * 0.25), _tam * 0.3 * crece, Color(VENENO_CLARO, 0.6 * apaga))
 	var escurre: float = clampf((_t - 0.08) / 0.5, 0.0, 1.0)
 	if escurre > 0.0:
 		BarridoAire.cometa(capa, _hasta, _hasta + Vector2(0.0, 2.0 + _tam * 0.9 * escurre), maxf(1.0, _tam * 0.18),
@@ -600,7 +600,7 @@ func _hebras(capa: Node2D) -> void:
 		# Cuelga un poco: el control, por debajo de la recta.
 		var ctrl: Vector2 = suelo.lerp(pierna, 0.5) + Vector2(0.0, 2.5)
 		hilo(capa, suelo, ctrl, pierna, 0.7, apaga, false)
-		BestiaAire._bola(capa, suelo, 1.8, Color(SEDA, 0.6 * apaga))
+		BestiaAire._TCharcosBa._bola(capa, suelo, 1.8, Color(SEDA, 0.6 * apaga))
 
 
 # UN HILO DE SEDA de 'a' a 'b' por la curva de 'ctrl': relleno, mas grueso junto a los nudos (las puntas) y fino en
@@ -628,9 +628,9 @@ static func hilo(ci: CanvasItem, a: Vector2, ctrl: Vector2, b: Vector2, g: float
 		s_i.append(p + Vector2(0.6, 1.3) - nn * w * 0.6)
 		s_d.append(p + Vector2(0.6, 1.3) + nn * w * 0.6)
 	if sombra:
-		BestiaAire._tira(ci, s_i, s_d, Color(SEDA_SOMBRA, 0.35 * alfa))
-	BestiaAire._tira(ci, h_i, h_d, Color(SEDA, 0.2 * alfa))
-	BestiaAire._tira(ci, c_i, c_d, Color(SEDA, 0.95 * alfa))
+		BestiaAire._TMordiscosBa._tira(ci, s_i, s_d, Color(SEDA_SOMBRA, 0.35 * alfa))
+	BestiaAire._TMordiscosBa._tira(ci, h_i, h_d, Color(SEDA, 0.2 * alfa))
+	BestiaAire._TMordiscosBa._tira(ci, c_i, c_d, Color(SEDA, 0.95 * alfa))
 
 
 # ------------------------------------------------------------
@@ -649,7 +649,7 @@ func _telarana(capa: Node2D) -> void:
 		var antes: Vector2 = _vuelo(desde, maxf(k - 0.35, 0.0))
 		BarridoAire.cometa(capa, antes, p, 1.4, Color(SEDA, 0.55))
 		var r: float = lerpf(3.6, 5.5, k)
-		BestiaAire._bola(capa, p, r * 2.4, Color(SEDA, 0.25))
+		BestiaAire._TCharcosBa._bola(capa, p, r * 2.4, Color(SEDA, 0.25))
 		capa.draw_circle(p, r + 0.6, Color(SEDA_SOMBRA, 0.6))
 		capa.draw_circle(p, r, SEDA)
 		# SE VA ABRIENDO: hebras que salen del ovillo en la segunda mitad del vuelo.
@@ -662,11 +662,11 @@ func _telarana(capa: Node2D) -> void:
 		return
 	# AL CAER: pelusas de seda que saltan y un soplo blanco en el centro.
 	var kc: float = clampf((_t - T_TELA_CAE) / 0.35, 0.0, 1.0)
-	BestiaAire._bola(capa, _o, _r * 0.5 * (0.6 + kc), Color(SEDA, 0.35 * (1.0 - kc)))
+	BestiaAire._TCharcosBa._bola(capa, _o, _r * 0.5 * (0.6 + kc), Color(SEDA, 0.35 * (1.0 - kc)))
 	for g in _piezas:
 		var d := Vector2(cos(float(g["a"])), sin(float(g["a"])))
 		var p2: Vector2 = _o + d * float(g["v"]) * kc - Vector2(0.0, float(g["sube"]) * 4.0 * kc * (1.0 - kc) * K)
-		BestiaAire._bola(capa, p2, float(g["tam"]) * 1.6, Color(SEDA, 0.8 * (1.0 - kc * kc)))
+		BestiaAire._TCharcosBa._bola(capa, p2, float(g["tam"]) * 1.6, Color(SEDA, 0.8 * (1.0 - kc * kc)))
 
 
 func _vuelo(desde: Vector2, k: float) -> Vector2:
@@ -717,7 +717,7 @@ func _red(capa: Node2D) -> void:
 			var ctrl: Vector2 = a.lerp(b, 0.5).lerp(_o, 0.06)
 			hilo(capa, a, ctrl, b, 0.6, alfa * 0.9, true)
 	# EL CENTRO, mas tupido.
-	BestiaAire._bola(capa, _o, maxf(2.5, r * 0.14), Color(SEDA, 0.75 * alfa))
+	BestiaAire._TCharcosBa._bola(capa, _o, maxf(2.5, r * 0.14), Color(SEDA, 0.75 * alfa))
 	# EL ROCIO: gotitas en algunos nudos que brillan cada una a su ritmo.
 	for d in _rocio:
 		var i2: int = int(d["i"])
@@ -727,7 +727,7 @@ func _red(capa: Node2D) -> void:
 		var p: Vector2 = _o + (puntas[i2] as Vector2) * float(an2["f"])
 		var brilla: float = 0.55 + 0.45 * sin(_t * 2.6 + float(d["fase"]))
 		capa.draw_circle(p, 1.1, Color(0.75, 0.85, 0.95, alfa))
-		BestiaAire._bola(capa, p, 2.6, Color(1.0, 1.0, 1.0, 0.45 * alfa * brilla))
+		BestiaAire._TCharcosBa._bola(capa, p, 2.6, Color(1.0, 1.0, 1.0, 0.45 * alfa * brilla))
 
 
 # ------------------------------------------------------------
@@ -760,7 +760,7 @@ func _pala(capa: Node2D) -> void:
 	var frente: Vector2 = c - _eje * _tam * lerpf(1.3, 0.0, llega) + _eje * _tam * 0.25 * aplasta
 	var abre: float = 0.6 + 0.14 * aplasta
 	# GORDA: con medio _tam de grueso salia una raya (el relleno se difumina hacia dentro). Es una PLACA que aplasta.
-	BestiaAire._media_luna(capa, frente - _eje * r, _eje.angle() - abre, _eje.angle() + abre, r,
+	BestiaAire._TCharcosBa._media_luna(capa, frente - _eje * r, _eje.angle() - abre, _eje.angle() + abre, r,
 		_tam * lerpf(1.1, 1.5, aplasta), HIERRO_FILO, HIERRO.lightened(0.35), alfa, true)
 	if _t >= 0.0:
 		_chispas(capa, c, 0.22, 0.3)
@@ -797,16 +797,16 @@ func _arrolla(capa: Node2D) -> void:
 	var k: float = clampf(_t / 0.16, 0.0, 1.0)
 	var r: float = _tam * 1.05
 	var o: Vector2 = c + _eje * _tam * lerpf(-0.9, 0.9, k) - _eje * r * 0.35
-	BestiaAire._media_luna(capa, o, _eje.angle() - 1.25, _eje.angle() + 1.25, r, r * 0.5, HIERRO_FILO, HIERRO,
+	BestiaAire._TCharcosBa._media_luna(capa, o, _eje.angle() - 1.25, _eje.angle() + 1.25, r, r * 0.5, HIERRO_FILO, HIERRO,
 		0.95 * (1.0 - k * k), true)
 	# El polvo que le sale de los pies, a los dos lados.
 	var kp: float = clampf(_t / T_ARROLLA, 0.0, 1.0)
 	var pies: Vector2 = c + Vector2(0.0, _largo * 0.45)
 	for s in [-1.0, 1.0]:
 		var p: Vector2 = pies + _lado * s * _ancho * (0.3 + 0.7 * kp) - Vector2(0.0, 3.0 * kp)
-		BestiaAire._bola(capa, p, _ancho * 0.28 * (0.6 + 0.8 * kp), Color(BestiaAire.POLVO, 0.35 * (1.0 - kp)))
-		BestiaAire._bola(capa, p + Vector2(-1.0, -1.5), _ancho * 0.16 * (0.6 + 0.8 * kp),
-			Color(BestiaAire.POLVO_CLARO, 0.4 * (1.0 - kp)))
+		BestiaAire._TCharcosBa._bola(capa, p, _ancho * 0.28 * (0.6 + 0.8 * kp), Color(BestiaAire.POLVO, 0.35 * (1.0 - kp)))
+		BestiaAire._TCharcosBa._bola(capa, p + Vector2(-1.0, -1.5), _ancho * 0.16 * (0.6 + 0.8 * kp),
+			Color(BestiaAire._TGolpesBa.POLVO_CLARO, 0.4 * (1.0 - kp)))
 	_chispas(capa, c, 0.3, 0.4)
 
 
@@ -831,8 +831,8 @@ func _caparazon(capa: Node2D) -> void:
 			var rad: float = w * float(g["u"]) * (0.75 + 0.55 * (1.0 - pow(1.0 - kp, 2.0)))
 			var p: Vector2 = pies + Vector2(cos(a), sin(a) * 0.45) * rad - Vector2(0.0, float(g["sube"]) * kp)
 			var rr: float = w * float(g["tam"]) * (0.6 + 0.8 * kp)
-			BestiaAire._bola(capa, p, rr * 1.2, Color(BestiaAire.POLVO, 0.3 * (1.0 - kp)))
-			BestiaAire._bola(capa, p + Vector2(-rr * 0.2, -rr * 0.25), rr * 0.75, Color(BestiaAire.POLVO_CLARO, 0.36 * (1.0 - kp)))
+			BestiaAire._TCharcosBa._bola(capa, p, rr * 1.2, Color(BestiaAire.POLVO, 0.3 * (1.0 - kp)))
+			BestiaAire._TCharcosBa._bola(capa, p + Vector2(-rr * 0.2, -rr * 0.25), rr * 0.75, Color(BestiaAire._TGolpesBa.POLVO_CLARO, 0.36 * (1.0 - kp)))
 		return
 	if capa != _brillo:
 		return
@@ -849,7 +849,7 @@ func _caparazon(capa: Node2D) -> void:
 			var dentro: float = 1.0 - (px * px + yy * yy)
 			if dentro <= 0.0:
 				continue
-			BestiaAire._bola(capa, dc + Vector2(px * rx, yy * ry), rx * 0.2, Color(HIERRO_FILO, 0.6 * minf(dentro * 2.0, 1.0)))
+			BestiaAire._TCharcosBa._bola(capa, dc + Vector2(px * rx, yy * ry), rx * 0.2, Color(HIERRO_FILO, 0.6 * minf(dentro * 2.0, 1.0)))
 	var te: float = _t - 0.1
 	if te >= 0.0 and te < 0.16:
 		BarridoAire.destello(capa, dc + Vector2(0.0, -ry * 0.4), w * 0.55, Color(HIERRO_FILO, 0.9 * (1.0 - te / 0.16)), 0.3)
@@ -890,19 +890,19 @@ func _rodada(capa: Node2D) -> void:
 			return
 		# SIN BORDES DUROS (efectos sin lineas): la banda por capas, cada una mas estrecha y mas oscura, y lo de fuera
 		# apenas se nota. El labio de tierra apartada son TERRONES blandos a los lados, no una tira.
-		BestiaAire._tira(capa, fuera_i, fuera_d, Color(TIERRA, 0.12 * seca))
-		BestiaAire._tira(capa, borde_i, borde_d, Color(TIERRA, 0.16 * seca))
-		BestiaAire._tira(capa, medio_i, medio_d, Color(TIERRA, 0.18 * seca))
+		BestiaAire._TMordiscosBa._tira(capa, fuera_i, fuera_d, Color(TIERRA, 0.12 * seca))
+		BestiaAire._TMordiscosBa._tira(capa, borde_i, borde_d, Color(TIERRA, 0.16 * seca))
+		BestiaAire._TMordiscosBa._tira(capa, medio_i, medio_d, Color(TIERRA, 0.18 * seca))
 		# Desordenados (sitio, tamaño, y alguno que falta): en fila y a compas se leian como una LINEA DE PUNTOS.
 		for k in borde_i.size():
 			var rd2: Dictionary = _radios[k]
 			var j_i: float = float(rd2["i"]) * 12.0
 			var j_d: float = float(rd2["d"]) * 12.0
 			if j_i > -0.4:
-				BestiaAire._bola(capa, fuera_i[k].lerp(borde_i[k], 0.3 + 0.3 * j_i) + _dir * j_d * 1.5, 2.4 + j_d * 1.2,
+				BestiaAire._TCharcosBa._bola(capa, fuera_i[k].lerp(borde_i[k], 0.3 + 0.3 * j_i) + _dir * j_d * 1.5, 2.4 + j_d * 1.2,
 					Color(0.62, 0.54, 0.44, 0.3 * seca))
 			if j_d > -0.4:
-				BestiaAire._bola(capa, fuera_d[k].lerp(borde_d[k], 0.3 + 0.3 * j_d) - _dir * j_i * 1.5, 2.4 + j_i * 1.2,
+				BestiaAire._TCharcosBa._bola(capa, fuera_d[k].lerp(borde_d[k], 0.3 + 0.3 * j_d) - _dir * j_i * 1.5, 2.4 + j_i * 1.2,
 					Color(0.62, 0.54, 0.44, 0.3 * seca))
 		return
 	if capa != _delante:
@@ -916,8 +916,8 @@ func _rodada(capa: Node2D) -> void:
 		var base: Vector2 = _o + _dir * _largo * float(g["u"]) + lat * semi * lado
 		var p2: Vector2 = base + lat * lado * float(g["sale"]) * semi * kv - Vector2(0.0, float(g["sube"]) * kv)
 		var rr: float = _ancho * float(g["tam"]) * (0.5 + 0.9 * kv)
-		BestiaAire._bola(capa, p2, rr * 1.2, Color(BestiaAire.POLVO, 0.3 * (1.0 - kv)))
-		BestiaAire._bola(capa, p2 + Vector2(-rr * 0.2, -rr * 0.25), rr * 0.75, Color(BestiaAire.POLVO_CLARO, 0.36 * (1.0 - kv)))
+		BestiaAire._TCharcosBa._bola(capa, p2, rr * 1.2, Color(BestiaAire.POLVO, 0.3 * (1.0 - kv)))
+		BestiaAire._TCharcosBa._bola(capa, p2 + Vector2(-rr * 0.2, -rr * 0.25), rr * 0.75, Color(BestiaAire._TGolpesBa.POLVO_CLARO, 0.36 * (1.0 - kv)))
 	for pd in _anillos:
 		var tt: float = _t - float(pd["u"]) * T_RODADA
 		if tt < 0.0 or tt > 0.45:
@@ -926,7 +926,7 @@ func _rodada(capa: Node2D) -> void:
 		var b2: Vector2 = _o + _dir * _largo * float(pd["u"]) + lat * semi * float(pd["lado"])
 		var p3: Vector2 = b2 + lat * float(pd["lado"]) * float(pd["v"]) * kt - Vector2(0.0, float(pd["sube"]) * 4.0 * kt * (1.0 - kt) * K)
 		var tam: float = float(pd["tam"])
-		capa.draw_rect(Rect2(p3 - Vector2(tam, tam) * 0.5, Vector2(tam, tam)), Color(BestiaAire.TIERRA, 1.0 - kt * kt * kt))
+		capa.draw_rect(Rect2(p3 - Vector2(tam, tam) * 0.5, Vector2(tam, tam)), Color(BestiaAire._TCharcosBa.TIERRA, 1.0 - kt * kt * kt))
 
 
 # ------------------------------------------------------------
@@ -967,11 +967,11 @@ func _forcipulas(capa: Node2D) -> void:
 		var a_fin: float = a_ini + wrapf((punta - o).angle() - a_ini, -PI, PI)
 		var cabeza: float = lerpf(a_ini, a_fin, cierre)
 		var cola: float = a_ini if _t < 0.0 else lerpf(a_ini, a_fin, clampf(_t / (T_CLAVADO + T_IRSE), 0.0, 0.85))
-		BestiaAire._media_luna(capa, o, cola, cabeza, r, _tam * 0.85, Color(1.0, 0.76, 0.32), Color(0.5, 0.09, 0.07),
+		BestiaAire._TCharcosBa._media_luna(capa, o, cola, cabeza, r, _tam * 0.85, Color(1.0, 0.76, 0.32), Color(0.5, 0.09, 0.07),
 			alfa, false)
 	if _t >= 0.0:
 		for s2 in [-1.0, 1.0]:
-			BestiaAire._bola(capa, c + _lado * s2 * _tam * 0.2, maxf(1.3, _tam * 0.15), Color(0.3, 0.04, 0.04, 0.9 * alfa))
+			BestiaAire._TCharcosBa._bola(capa, c + _lado * s2 * _tam * 0.2, maxf(1.3, _tam * 0.15), Color(0.3, 0.04, 0.04, 0.9 * alfa))
 
 
 # LA RAFAGA DE PATITAS (Oleada de patas), en cada picotazo: 6-8 pinchos cortos y rellenos (cometas con la punta
@@ -998,12 +998,12 @@ func _patitas(capa: Node2D) -> void:
 		var a: float = 1.0 - tg / 0.2
 		# GORDAS: una figura mide 14 px y a 0,26 de grueso se quedaban en alfileres de dos pixeles.
 		BarridoAire.cometa(capa, p - d * _tam * 1.5, p, maxf(2.6, _tam * 0.4), Color(1.0, 0.78, 0.34, a))
-		BestiaAire._bola(capa, p, maxf(1.2, _tam * 0.16), Color(0.35, 0.05, 0.04, 0.8 * a))
+		BestiaAire._TCharcosBa._bola(capa, p, maxf(1.2, _tam * 0.16), Color(0.35, 0.05, 0.04, 0.8 * a))
 		# EL VENENO, en la punta de alguna: una gotita verde que escurre (la mancha grande de la araña, en cada uno de
 		# los cinco picotazos, lo tapaba todo de verde).
 		if bool(g["gota"]):
 			var q: Vector2 = p + Vector2(0.0, 1.0 + _tam * 0.5 * (tg / 0.2))
-			BestiaAire._bola(capa, q, maxf(1.4, _tam * 0.14) * 1.6, Color(VENENO, 0.3 * a))
+			BestiaAire._TCharcosBa._bola(capa, q, maxf(1.4, _tam * 0.14) * 1.6, Color(VENENO, 0.3 * a))
 			capa.draw_circle(q, maxf(1.0, _tam * 0.12), Color(VENENO, a))
 
 
@@ -1028,7 +1028,7 @@ func _apreton(capa: Node2D) -> void:
 		var r: float = _ancho * 0.5
 		var o: Vector2 = c + Vector2(s * (x + r), 0.0)
 		var hacia: float = PI if s > 0.0 else 0.0
-		BestiaAire._media_luna(capa, o, hacia - 0.95, hacia + 0.95, r, _ancho * 0.6, Color(0.98, 0.5, 0.38),
+		BestiaAire._TCharcosBa._media_luna(capa, o, hacia - 0.95, hacia + 0.95, r, _ancho * 0.6, Color(0.98, 0.5, 0.38),
 			Color(0.5, 0.1, 0.07), alfa, true)
 
 
@@ -1075,12 +1075,12 @@ func _tajo(capa: Node2D) -> void:
 	var a_fin: float = a_ini + wrapf((punta - o).angle() - a_ini, -PI, PI)
 	var cabeza: float = lerpf(a_ini, a_fin, corre)
 	var cola: float = lerpf(a_ini, a_fin, 0.0 if _t < 0.0 else clampf(_t / T_TAJO, 0.0, 0.8))
-	BestiaAire._media_luna(capa, o, cola, cabeza, r, _tam, HUESO, HUESO_DENTRO, alfa, false)
+	BestiaAire._TCharcosBa._media_luna(capa, o, cola, cabeza, r, _tam, HUESO, HUESO_DENTRO, alfa, false)
 	if _t < 0.0:
 		return
 	# LA HERIDA: un tajo oscuro fino a lo largo del corte, que se queda un poco mas que la hoja.
 	var ah: float = 1.0 - smoothstep(0.1, T_TAJO, _t)
-	BestiaAire._media_luna(capa, o, lerpf(a_ini, a_fin, 0.2), lerpf(a_ini, a_fin, 0.85), r - _tam * 0.15, _tam * 0.35,
+	BestiaAire._TCharcosBa._media_luna(capa, o, lerpf(a_ini, a_fin, 0.2), lerpf(a_ini, a_fin, 0.85), r - _tam * 0.15, _tam * 0.35,
 		SANGRE.lightened(0.2), SANGRE.darkened(0.4), 0.8 * ah, true)
 	for g in _piezas:
 		var tg: float = _t - float(g["t0"])
@@ -1089,7 +1089,7 @@ func _tajo(capa: Node2D) -> void:
 		var k: float = tg / 0.32
 		var q: Vector2 = punta.lerp(c, 0.3) + (g["d"] as Vector2) * float(g["v"]) * sqrt(k) \
 			+ Vector2(0.0, -float(g["sube"]) * k + 16.0 * k * k)
-		BestiaAire._bola(capa, q, float(g["tam"]) * 1.8, Color(SANGRE, 0.35 * (1.0 - k)))
+		BestiaAire._TCharcosBa._bola(capa, q, float(g["tam"]) * 1.8, Color(SANGRE, 0.35 * (1.0 - k)))
 		capa.draw_circle(q, float(g["tam"]), Color(SANGRE, 1.0 - k * k))
 
 
@@ -1114,7 +1114,7 @@ func _estocada(capa: Node2D) -> void:
 	# EL AGUJERO, que se va cerrando.
 	var ag: float = 1.0 - smoothstep(0.15, T_ESTOCADA, _t)
 	var ra: float = _tam * 0.3 * (1.0 - 0.4 * clampf(_t / T_ESTOCADA, 0.0, 1.0))
-	BestiaAire._bola(capa, c, ra * 1.9, Color(SANGRE, 0.55 * ag))
+	BestiaAire._TCharcosBa._bola(capa, c, ra * 1.9, Color(SANGRE, 0.55 * ag))
 	capa.draw_circle(c, ra, Color(0.08, 0.02, 0.02, 0.95 * ag))
 	# LA PUNTA POR DETRAS: sale del todo en 0,05 s y se recoge en 0,2.
 	var sale: float = clampf(_t / 0.05, 0.0, 1.0) * (1.0 - smoothstep(0.08, 0.22, _t))
@@ -1129,5 +1129,5 @@ func _estocada(capa: Node2D) -> void:
 		var q: Vector2 = c + _eje * _tam * 0.5 + (g["d"] as Vector2) * float(g["v"]) * sqrt(k) \
 			+ Vector2(0.0, -float(g["sube"]) * k + 18.0 * k * k)
 		var col: Color = HUESO if bool(g["hueso"]) else SANGRE
-		BestiaAire._bola(capa, q, float(g["tam"]) * 1.8, Color(col, 0.3 * (1.0 - k)))
+		BestiaAire._TCharcosBa._bola(capa, q, float(g["tam"]) * 1.8, Color(col, 0.3 * (1.0 - k)))
 		capa.draw_circle(q, float(g["tam"]), Color(col, 1.0 - k * k))

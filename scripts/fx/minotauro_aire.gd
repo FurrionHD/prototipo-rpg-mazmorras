@@ -327,7 +327,7 @@ static func _grieta(ci: CanvasItem, o: Vector2, d: Vector2, largo: float, grueso
 
 # UNA BOCANADA de vaho o de polvo: bola blanda que crece y se apaga.
 static func _nube(ci: CanvasItem, p: Vector2, r: float, col: Color) -> void:
-	BestiaAire._bola(ci, p, r, col)
+	BestiaAire._TCharcosBa._bola(ci, p, r, col)
 
 
 # ------------------------------------------------------------

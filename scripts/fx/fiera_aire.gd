@@ -508,7 +508,7 @@ func _dibujar_capa(capa: Node2D) -> void:
 # ------------------------------------------------------------
 #  LA BESTIA ACORAZADA
 # ------------------------------------------------------------
-# EL TESTARAZO: el frente del choque del jabali (BestiaAire._choque), pero MACIZO y del color de sus placas: una media
+# EL TESTARAZO: el frente del choque del jabali (BestiaAire._TGolpesBa._choque), pero MACIZO y del color de sus placas: una media
 # luna gorda combada hacia quien embiste que se aplasta contra el cuerpo, con su contorno oscuro; un destello, y las
 # esquirlas (cuadraditos de piedra, pixel) que saltan hacia atras, a donde le empuja.
 func _testarazo(capa: Node2D) -> void:
@@ -532,8 +532,8 @@ func _testarazo(capa: Node2D) -> void:
 	var th: float = (-sale).angle()
 	var c: Vector2 = _hasta + sale * r * 0.55
 	var alfa: float = 1.0 - smoothstep(0.08, 0.22, _t)
-	BestiaAire._media_luna(capa, c, th - 0.95, th + 0.95, r * 1.08, r * 0.55, BestiaAire.BOCA, BestiaAire.BOCA, alfa * 0.75, true)
-	BestiaAire._media_luna(capa, c, th - 0.85, th + 0.85, r, r * 0.45, Color(1.0, 0.95, 0.86), _placa, alfa, true)
+	BestiaAire._TCharcosBa._media_luna(capa, c, th - 0.95, th + 0.95, r * 1.08, r * 0.55, BestiaAire._TMordiscosBa.BOCA, BestiaAire._TMordiscosBa.BOCA, alfa * 0.75, true)
+	BestiaAire._TCharcosBa._media_luna(capa, c, th - 0.85, th + 0.85, r, r * 0.45, Color(1.0, 0.95, 0.86), _placa, alfa, true)
 	# Gordas hasta el final y se apagan pronto: si adelgazan se quedan en RAYAS finas (efectos-sin-lineas).
 	var ke: float = clampf(_t / 0.12, 0.0, 1.0)
 	if ke < 1.0:
@@ -562,8 +562,8 @@ func _testarazo(capa: Node2D) -> void:
 		var q: Vector2 = pies + Vector2(sale.x, sale.y * K).rotated((float(i) - 1.5) * 0.4) * (4.0 + 14.0 * sqrt(kp)) \
 			- Vector2(0.0, 3.0 * kp)
 		var rr: float = _ancho * 0.2 * (0.6 + 0.8 * kp)
-		BestiaAire._bola(capa, q, rr * 1.2, Color(BestiaAire.POLVO, 0.28 * (1.0 - kp)))
-		BestiaAire._bola(capa, q + Vector2(-rr * 0.2, -rr * 0.25), rr * 0.7, Color(BestiaAire.POLVO_CLARO, 0.34 * (1.0 - kp)))
+		BestiaAire._TCharcosBa._bola(capa, q, rr * 1.2, Color(BestiaAire.POLVO, 0.28 * (1.0 - kp)))
+		BestiaAire._TCharcosBa._bola(capa, q + Vector2(-rr * 0.2, -rr * 0.25), rr * 0.7, Color(BestiaAire._TGolpesBa.POLVO_CLARO, 0.34 * (1.0 - kp)))
 
 
 # EL ZARPAZO: una garra, TRES medias lunas paralelas de hueso (la pincelada del colmillo del jabali, filo claro que se
@@ -602,8 +602,8 @@ func _zarpa(capa: Node2D) -> void:
 			continue
 		if capa != _delante or alfa <= 0.0 or ui <= 0.02:
 			continue
-		BestiaAire._media_luna(capa, c, cola, cabeza, ri + grueso * 0.2, grueso * 1.5, BestiaAire.ENCIA, BestiaAire.ENCIA, alfa * 0.8, true)
-		BestiaAire._media_luna(capa, c, cola, cabeza, ri, grueso, BestiaAire.HUESO, BestiaAire.HUESO_SOMBRA, alfa, true)
+		BestiaAire._TCharcosBa._media_luna(capa, c, cola, cabeza, ri + grueso * 0.2, grueso * 1.5, BestiaAire._TGolpesBa.ENCIA, BestiaAire._TGolpesBa.ENCIA, alfa * 0.8, true)
+		BestiaAire._TCharcosBa._media_luna(capa, c, cola, cabeza, ri, grueso, BestiaAire._TGolpesBa.HUESO, BestiaAire._TGolpesBa.HUESO_SOMBRA, alfa, true)
 
 
 # EL CAPARAZON PARA EL GOLPE: un destello en estrella sobre las placas del frente (grande y blanco, que crece en el
@@ -630,7 +630,7 @@ func _placa_fx(capa: Node2D) -> void:
 		BarridoAire.cometa(capa, cola, cabeza, 1.3, Color(1.0, 0.86, 0.55, 1.0 - kt))
 	# Y la placa que se ilumina un momento (una bola blanda del color claro de sus placas).
 	if _t < 0.2:
-		BestiaAire._bola(capa, _hasta, _ancho * 0.35, Color(_placa_clara, 0.5 * (1.0 - _t / 0.2)))
+		BestiaAire._TCharcosBa._bola(capa, _hasta, _ancho * 0.35, Color(_placa_clara, 0.5 * (1.0 - _t / 0.2)))
 
 
 # LA CARGA ACORAZADA POR EL SUELO: la rodada del escarabajo (InsectoAire._rodada: banda por capas sin bordes duros, mas
@@ -664,18 +664,18 @@ func _arrolla(capa: Node2D) -> void:
 			if float(rd["u"]) >= va:
 				break
 		if borde_i.size() >= 2:
-			BestiaAire._tira(capa, fuera_i, fuera_d, Color(BestiaAire.TIERRA, 0.12 * seca))
-			BestiaAire._tira(capa, borde_i, borde_d, Color(BestiaAire.TIERRA, 0.17 * seca))
-			BestiaAire._tira(capa, medio_i, medio_d, Color(0.16, 0.12, 0.09, 0.2 * seca))
+			BestiaAire._TMordiscosBa._tira(capa, fuera_i, fuera_d, Color(BestiaAire._TCharcosBa.TIERRA, 0.12 * seca))
+			BestiaAire._TMordiscosBa._tira(capa, borde_i, borde_d, Color(BestiaAire._TCharcosBa.TIERRA, 0.17 * seca))
+			BestiaAire._TMordiscosBa._tira(capa, medio_i, medio_d, Color(0.16, 0.12, 0.09, 0.2 * seca))
 		# Las pisadas: huellas ovaladas hondas (oscuras) con un labio claro detras, que aparecen al pasar.
 		for pd in _pisadas:
 			if float(pd["u"]) > va:
 				continue
 			var p2: Vector2 = _o + _dir * _largo * float(pd["u"]) + lat * _banda * float(pd["lado"])
 			var tam: float = float(pd["tam"])
-			BestiaAire._bola(capa, p2 - _dir * tam * 0.5, tam * 1.2, Color(0.66, 0.58, 0.47, 0.45 * seca))
-			BestiaAire._bola(capa, p2, tam, Color(0.08, 0.06, 0.05, 0.85 * seca))
-			BestiaAire._bola(capa, p2, tam * 0.55, Color(0.05, 0.04, 0.03, 0.9 * seca))
+			BestiaAire._TCharcosBa._bola(capa, p2 - _dir * tam * 0.5, tam * 1.2, Color(0.66, 0.58, 0.47, 0.45 * seca))
+			BestiaAire._TCharcosBa._bola(capa, p2, tam, Color(0.08, 0.06, 0.05, 0.85 * seca))
+			BestiaAire._TCharcosBa._bola(capa, p2, tam * 0.55, Color(0.05, 0.04, 0.03, 0.9 * seca))
 		return
 	if capa != _delante:
 		return
@@ -688,8 +688,8 @@ func _arrolla(capa: Node2D) -> void:
 		var base: Vector2 = _o + _dir * _largo * float(g["u"]) + lat * semi * lado
 		var p3: Vector2 = base + lat * lado * float(g["sale"]) * semi * kv - Vector2(0.0, float(g["sube"]) * kv)
 		var rr: float = _banda * float(g["tam"]) * (0.5 + 0.9 * kv)
-		BestiaAire._bola(capa, p3, rr * 1.2, Color(BestiaAire.POLVO, 0.3 * (1.0 - kv)))
-		BestiaAire._bola(capa, p3 + Vector2(-rr * 0.2, -rr * 0.25), rr * 0.75, Color(BestiaAire.POLVO_CLARO, 0.36 * (1.0 - kv)))
+		BestiaAire._TCharcosBa._bola(capa, p3, rr * 1.2, Color(BestiaAire.POLVO, 0.3 * (1.0 - kv)))
+		BestiaAire._TCharcosBa._bola(capa, p3 + Vector2(-rr * 0.2, -rr * 0.25), rr * 0.75, Color(BestiaAire._TGolpesBa.POLVO_CLARO, 0.36 * (1.0 - kv)))
 	for lj in _lajas:
 		var tl: float = _t - float(lj["u"]) * T_ARROLLA
 		if tl < 0.0 or tl > 0.5:
@@ -702,11 +702,11 @@ func _arrolla(capa: Node2D) -> void:
 		for q in (lj["pts"] as PackedVector2Array):
 			pts.append(c + q.rotated(giro))
 		var a: float = 1.0 - kl * kl * kl
-		BestiaAire._poligono(capa, pts, Color(PIEDRA, a))
+		BestiaAire._TMordiscosBa._poligono(capa, pts, Color(PIEDRA, a))
 		var arriba := PackedVector2Array()
 		for q in pts:
 			arriba.append(c + (q - c) * 0.55 + Vector2(-0.4, -0.5))
-		BestiaAire._poligono(capa, arriba, Color(0.64, 0.57, 0.48, a))
+		BestiaAire._TMordiscosBa._poligono(capa, arriba, Color(0.64, 0.57, 0.48, a))
 
 
 # ------------------------------------------------------------
@@ -763,9 +763,9 @@ func _fauces(capa: Node2D) -> void:
 	if _t >= 0.0 and cierre > 0.85:
 		for s in [-1.0, 1.0]:
 			var p: Vector2 = c + fila * (0.62 * media * s)
-			BestiaAire._bola(capa, p, maxf(1.5, colmillo * 0.17), Color(BestiaAire.SANGRE, 0.95 * alfa))
+			BestiaAire._TCharcosBa._bola(capa, p, maxf(1.5, colmillo * 0.17), Color(BestiaAire._TGolpesBa.SANGRE, 0.95 * alfa))
 			BarridoAire.cometa(capa, p, p + Vector2(0.0, colmillo * 0.6), maxf(1.1, colmillo * 0.14),
-				Color(BestiaAire.SANGRE, 0.6 * alfa))
+				Color(BestiaAire._TGolpesBa.SANGRE, 0.6 * alfa))
 
 
 # LOS DIENTES de una mandibula: [donde a lo largo (-1..1), largo (fraccion del colmillo), ancho]. Los CANINOS largos
@@ -798,13 +798,13 @@ func _mandibula_larga(ci: CanvasItem, c: Vector2, fila: Vector2, crece: Vector2,
 	var inv_b := borde_f.duplicate()
 	inv_b.reverse()
 	pts_b.append_array(inv_b)
-	BestiaAire._poligono(ci, pts_b, Color(0.34, 0.27, 0.25, 0.85 * alfa))
+	BestiaAire._TMordiscosBa._poligono(ci, pts_b, Color(0.34, 0.27, 0.25, 0.85 * alfa))
 	var pts := PackedVector2Array(dentro)
 	var inv := fuera.duplicate()
 	inv.reverse()
 	pts.append_array(inv)
-	BestiaAire._poligono(ci, pts, Color(MANDIBULA, alfa))
-	BestiaAire._tira(ci, dentro, encia, Color(ENCIA_ROJA, 0.9 * alfa))
+	BestiaAire._TMordiscosBa._poligono(ci, pts, Color(MANDIBULA, alfa))
+	BestiaAire._TMordiscosBa._tira(ci, dentro, encia, Color(ENCIA_ROJA, 0.9 * alfa))
 	# LOS DIENTES, desde el filo de dentro.
 	for d in _DIENTES_FAUCES:
 		var k: float = clampf(float(d[0]) + corre, -0.95, 0.95)
@@ -819,12 +819,12 @@ func _mandibula_larga(ci: CanvasItem, c: Vector2, fila: Vector2, crece: Vector2,
 			base + fila * w])
 		var sombra := PackedVector2Array([base - fila * (w + 0.6), medio - fila * (w * 0.7 + 0.6),
 			punta + (punta - medio).normalized() * 0.6, medio + fila * (w * 0.7 + 0.6), base + fila * (w + 0.6)])
-		BestiaAire._poligono(ci, sombra, Color(BestiaAire.ENCIA, 0.8 * alfa))
-		BestiaAire._poligono(ci, diente, Color(BestiaAire.HUESO, alfa))
+		BestiaAire._TMordiscosBa._poligono(ci, sombra, Color(BestiaAire._TGolpesBa.ENCIA, 0.8 * alfa))
+		BestiaAire._TMordiscosBa._poligono(ci, diente, Color(BestiaAire._TGolpesBa.HUESO, alfa))
 		# El lomo en sombra (la mitad de fuera de la curva): da el volumen del colmillo.
 		if float(d[1]) > 0.9:
-			BestiaAire._poligono(ci, PackedVector2Array([base + fila * signf(k) * w, medio + fila * signf(k) * w * 0.7,
-				punta, medio + fila * signf(k) * w * 0.05]), Color(BestiaAire.HUESO_SOMBRA, alfa))
+			BestiaAire._TMordiscosBa._poligono(ci, PackedVector2Array([base + fila * signf(k) * w, medio + fila * signf(k) * w * 0.7,
+				punta, medio + fila * signf(k) * w * 0.05]), Color(BestiaAire._TGolpesBa.HUESO_SOMBRA, alfa))
 
 
 # EL JIRON DE LA DENTELLADA: al cerrar, cuatro cometas de sangre gordas que salen de la herida hacia el que tira
@@ -840,9 +840,9 @@ func _jiron(ci: CanvasItem, c: Vector2) -> void:
 		var cola: Vector2 = c + d * _tam * 0.5 * k
 		var ancho: float = maxf(1.6, _tam * 0.24 * float(g["g"])) * (1.0 - 0.4 * k)
 		var a: float = 1.0 - k * k
-		BarridoAire.cometa(ci, cola, cabeza, ancho * 1.5, Color(BestiaAire.ENCIA, 0.6 * a))
-		BarridoAire.cometa(ci, cola, cabeza, ancho, Color(BestiaAire.SANGRE, a))
-		BestiaAire._bola(ci, cabeza, ancho * 0.55, Color(BestiaAire.SANGRE, a))
+		BarridoAire.cometa(ci, cola, cabeza, ancho * 1.5, Color(BestiaAire._TGolpesBa.ENCIA, 0.6 * a))
+		BarridoAire.cometa(ci, cola, cabeza, ancho, Color(BestiaAire._TGolpesBa.SANGRE, a))
+		BestiaAire._TCharcosBa._bola(ci, cabeza, ancho * 0.55, Color(BestiaAire._TGolpesBa.SANGRE, a))
 
 
 # DONDE VA SU CUERPO en el salto (0 = despega, 1 = cae): en recto del despegue al cuello, y el arco por encima.
@@ -961,9 +961,9 @@ func _vaho(capa: Node2D) -> void:
 			# GORDAS Y QUE SE ABREN al subir: con bolitas finas el hilo se leia como una raya roja (efectos-sin-lineas).
 			var r: float = _ancho * 0.17 * (0.7 + 0.6 * s) * (1.0 if hilo == 0 else 0.7)
 			var a: float = vivo * sin(PI * s) * (0.42 if hilo == 0 else 0.3)
-			BestiaAire._bola(capa, p, r * 1.8, Color(VAHO, a * 0.35))
-			BestiaAire._bola(capa, p, r, Color(VAHO, a))
-			BestiaAire._bola(capa, p, r * 0.45, Color(1.0, 0.45, 0.42, a * 0.7))
+			BestiaAire._TCharcosBa._bola(capa, p, r * 1.8, Color(VAHO, a * 0.35))
+			BestiaAire._TCharcosBa._bola(capa, p, r, Color(VAHO, a))
+			BestiaAire._TCharcosBa._bola(capa, p, r * 0.45, Color(1.0, 0.45, 0.42, a * 0.7))
 
 
 # ------------------------------------------------------------
@@ -1018,18 +1018,18 @@ func _tentaculo(capa: Node2D) -> void:
 					# El borde, solo fuera del cuerpo: en el arranque (dentro de su masa) seria un tubo pegado encima.
 					0:
 						if f > 0.18:
-							BestiaAire._bola(capa, p, r + 0.9, _placa.darkened(0.7))
-					1: BestiaAire._bola(capa, p, r, _placa)
-					2: BestiaAire._bola(capa, p + Vector2(-0.2, -r * 0.35), r * 0.5, _placa_clara)
+							BestiaAire._TCharcosBa._bola(capa, p, r + 0.9, _placa.darkened(0.7))
+					1: BestiaAire._TCharcosBa._bola(capa, p, r, _placa)
+					2: BestiaAire._TCharcosBa._bola(capa, p + Vector2(-0.2, -r * 0.35), r * 0.5, _placa_clara)
 		for i in range(2, pts.size() - 1, 2):
 			var f2: float = float(i) / float(n)
-			BestiaAire._bola(capa, (pts[i] as Vector2) + Vector2(0.0, lerpf(_tam, _tam * 0.35, f2) * 0.45),
+			BestiaAire._TCharcosBa._bola(capa, (pts[i] as Vector2) + Vector2(0.0, lerpf(_tam, _tam * 0.35, f2) * 0.45),
 				maxf(0.6, _tam * 0.22 * (1.0 - f2 * 0.5)), Color(0.93, 0.8, 0.9))
 	# EL RESTALLIDO en la punta: una media luna corta y palida atravesada al tentaculo, y la baba que salta y cae.
 	if _t >= 0.0 and _t < 0.16:
 		var kr: float = _t / 0.16
 		var th: float = eje.angle() + PI * 0.5 * _lado
-		BestiaAire._media_luna(capa, _hasta, th - 0.7, th + 0.7, _tam * (2.2 + 1.2 * kr), _tam * 0.8,
+		BestiaAire._TCharcosBa._media_luna(capa, _hasta, th - 0.7, th + 0.7, _tam * (2.2 + 1.2 * kr), _tam * 0.8,
 			Color(1.0, 0.95, 1.0), _placa_clara, 1.0 - kr, true)
 	for g in _piezas:
 		var tg: float = _t - float(g["t0"])
@@ -1038,7 +1038,7 @@ func _tentaculo(capa: Node2D) -> void:
 		var kg: float = tg / 0.45
 		var d: Vector2 = g["d"]
 		var p2: Vector2 = _hasta + d * float(g["v"]) * kg + Vector2(0.0, 14.0 * kg * kg)
-		BestiaAire._bola(capa, p2, float(g["r"]) * (1.0 - 0.3 * kg), Color(_placa.lightened(0.25), 1.0 - kg * kg))
+		BestiaAire._TCharcosBa._bola(capa, p2, float(g["r"]) * (1.0 - 0.3 * kg), Color(_placa.lightened(0.25), 1.0 - kg * kg))
 
 
 # LA MIRADA DEL VACIO sobre quien la recibe: se le ABRE UN OJO encima de la cabeza (negro, la almendra de la
@@ -1065,8 +1065,8 @@ func _ojo_mirada(capa: Node2D) -> void:
 		abajo.append(c + Vector2(s * w, alto * 0.8))
 		halo_a.append(c + Vector2(s * w * 1.25, -alto * 1.5 - 1.0))
 		halo_b.append(c + Vector2(s * w * 1.25, alto * 1.3 + 1.0))
-	BestiaAire._tira(capa, halo_a, halo_b, Color(MagiaMayor.ECLIPSE, 0.3 * abre))
-	BestiaAire._tira(capa, arriba, abajo, Color(MagiaMayor._TGusano.NEGRO, 0.95))
+	BestiaAire._TMordiscosBa._tira(capa, halo_a, halo_b, Color(MagiaMayor.ECLIPSE, 0.3 * abre))
+	BestiaAire._TMordiscosBa._tira(capa, arriba, abajo, Color(MagiaMayor._TGusano.NEGRO, 0.95))
 	# La pupila clara, que te mira. Se mueve un pelin (no es un dibujo quieto: esta mirando).
 	var pup: Vector2 = c + Vector2(sin(_t * 9.0) * w * 0.12, 0.0)
 	MagiaMayor._TSolMayor._disco(capa, pup, h * 0.62, Color(MagiaMayor._TVoragine.ECLIPSE_CLARO, abre), Color(MagiaMayor.ECLIPSE, 0.0))
@@ -1090,7 +1090,7 @@ func _pustulas(capa: Node2D) -> void:
 		# Con contraste: del mismo tono que la carne no se veian (burbujas palidas).
 		MagiaMayor._TSolMayor._disco(capa, p, r + 1.0, _placa.darkened(0.6), Color(_placa.darkened(0.6), 0.9))
 		MagiaMayor._TSolMayor._disco(capa, p, r, _placa.lightened(0.3), _placa.lightened(0.05))
-		BestiaAire._bola(capa, p + Vector2(-r * 0.3, -r * 0.35), r * 0.35, Color(1.0, 0.9, 1.0, 0.8))
+		BestiaAire._TCharcosBa._bola(capa, p + Vector2(-r * 0.3, -r * 0.35), r * 0.35, Color(1.0, 0.9, 1.0, 0.8))
 
 
 # LAS GRIETAS DE LUZ (mientras la luz le corta la cura): rajas doradas en su carne que chisporrotean. Se quedan hasta
@@ -1169,7 +1169,7 @@ func _cono_mirada(capa: Node2D) -> void:
 			fuera.append(_o + d * (r + w * 0.5))
 			dentro.append(_o + d * maxf(r - w, 0.0))
 			filo.append([_o + d * (r + w * 0.5 + 1.0), w])
-		BestiaAire._tira(capa, fuera, dentro, Color(MagiaMayor._TGusano.NEGRO, alfa))
+		BestiaAire._TMordiscosBa._tira(capa, fuera, dentro, Color(MagiaMayor._TGusano.NEGRO, alfa))
 		for i in n:
 			if sin(float(i) * 3.3 + float(ola) * 1.7) < 0.1:
 				continue

@@ -247,7 +247,7 @@ static func _ruido(x: float, k: float) -> float:
 # ------------------------------------------------------------
 # Un chillido que LLAMA A LOS SUYOS, no un golpe: tres medias lunas llenas y rojas que salen de su boca hacia LOS
 # LADOS (hacia su camada), un poco abiertas hacia delante, filo claro y cuerpo que se difumina hacia dentro
-# (BestiaAire._media_luna). Hacia delante se leian como zarpazos sobre su victima (visto en la hoja, 30/09).
+# (BestiaAire._TCharcosBa._media_luna). Hacia delante se leian como zarpazos sobre su victima (visto en la hoja, 30/09).
 func _llamada(capa: Node2D) -> void:
 	if _t < 0.0:
 		return
@@ -263,9 +263,9 @@ func _llamada(capa: Node2D) -> void:
 			var alfa: float = (1.0 - u * u) * (1.0 - 0.15 * float(k)) * clampf(tk / 0.04, 0.0, 1.0)
 			var grueso: float = lerpf(4.0, 9.0, u)
 			if capa == _delante:
-				BestiaAire._media_luna(capa, _o, ang - abre, ang + abre, r, grueso, LLAMADA_FILO, LLAMADA_DENTRO, alfa, true)
+				BestiaAire._TCharcosBa._media_luna(capa, _o, ang - abre, ang + abre, r, grueso, LLAMADA_FILO, LLAMADA_DENTRO, alfa, true)
 			elif capa == _brillo:
-				BestiaAire._media_luna(capa, _o, ang - abre, ang + abre, r, grueso * 0.45, Color(1.0, 0.45, 0.35),
+				BestiaAire._TCharcosBa._media_luna(capa, _o, ang - abre, ang + abre, r, grueso * 0.45, Color(1.0, 0.45, 0.35),
 					Color(0.5, 0.0, 0.0), alfa * 0.45, true)
 	# Un fogonazo rojo en su boca al soltarla.
 	if capa == _brillo and _t < 0.14:
@@ -417,9 +417,9 @@ func _eco(capa: Node2D) -> void:
 		var abre: float = lerpf(0.6, 1.0, u)
 		var alfa: float = (0.95 - 0.2 * float(k)) * clampf(tk / 0.05, 0.0, 1.0) * (1.0 - 0.3 * u)
 		if capa == _delante:
-			BestiaAire._media_luna(capa, c - _eje * r, ang - abre, ang + abre, r, lerpf(5.0, 10.0, u), Color.WHITE, ECO_C, alfa, true)
+			BestiaAire._TCharcosBa._media_luna(capa, c - _eje * r, ang - abre, ang + abre, r, lerpf(5.0, 10.0, u), Color.WHITE, ECO_C, alfa, true)
 		else:
-			BestiaAire._media_luna(capa, c - _eje * r, ang - abre, ang + abre, r, lerpf(3.0, 6.0, u), ECO_C, ECO_C.darkened(0.4),
+			BestiaAire._TCharcosBa._media_luna(capa, c - _eje * r, ang - abre, ang + abre, r, lerpf(3.0, 6.0, u), ECO_C, ECO_C.darkened(0.4),
 				alfa * 0.4, true)
 	if _t < 0.0:
 		return
@@ -430,7 +430,7 @@ func _eco(capa: Node2D) -> void:
 	if capa == _delante:
 		for s in [-1.0, 1.0]:
 			var base: float = (ang + PI * 0.5) if s > 0.0 else (ang - PI * 0.5)
-			BestiaAire._media_luna(capa, _hasta, base - 0.9, base + 0.9, re, 9.0 * alfa_e + 2.0, Color.WHITE, ECO_C, alfa_e, true)
+			BestiaAire._TCharcosBa._media_luna(capa, _hasta, base - 0.9, base + 0.9, re, 9.0 * alfa_e + 2.0, Color.WHITE, ECO_C, alfa_e, true)
 	else:
 		BarridoAire.brillo(capa, _hasta, _largo * 0.7, Color(ECO_C, 0.6 * alfa_e))
 
@@ -484,7 +484,7 @@ func _arrastre(capa: Node2D) -> void:
 				var k: float = float(i) / float(n)
 				var q: Vector2 = _o.lerp(fin, k) + lat * pie * _ancho * 0.22
 				# Mas marcado hacia el final (donde frena y aprieta).
-				BestiaAire._bola(capa, q, _ancho * 0.16 * (0.6 + 0.6 * k), Color(SURCO, 0.6 * borra * (0.4 + 0.6 * k)))
+				BestiaAire._TCharcosBa._bola(capa, q, _ancho * 0.16 * (0.6 + 0.6 * k), Color(SURCO, 0.6 * borra * (0.4 + 0.6 * k)))
 		return
 	if capa != _delante:
 		return
@@ -494,4 +494,4 @@ func _arrastre(capa: Node2D) -> void:
 			continue
 		var k2: float = tp / 0.5
 		var c: Vector2 = _o.lerp(_pies, float(p["u"])) + lat * float(p["lado"]) * _ancho * (0.35 + 0.4 * k2) 			- _eje * 3.0 * k2 + Vector2(0.0, -float(p["sube"]) * k2 * K)
-		BestiaAire._bola(capa, c, _ancho * 0.3 * float(p["tam"]) * (0.6 + 0.8 * sqrt(k2)), Color(POLVO, 0.7 * (1.0 - k2)))
+		BestiaAire._TCharcosBa._bola(capa, c, _ancho * 0.3 * float(p["tam"]) * (0.6 + 0.8 * sqrt(k2)), Color(POLVO, 0.7 * (1.0 - k2)))

@@ -30,7 +30,7 @@ DIBUJO = {"draw_arc", "draw_circle", "draw_line", "draw_polyline", "draw_rect", 
 DE_PANTALLA = {"add_child", "call_deferred", "get_tree", "get_viewport", "get_viewport_rect", "is_inside_tree", "queue_free",
                "set_anchors_and_offsets_preset", "set", "get", "create_tween", "get_node", "has_node", "get_node_or_null",
                "set_process", "set_process_input", "remove_child", "move_child", "get_children", "get_rid", "remove_from_group",
-               "is_in_group", "get_instance_id", "set_meta", "get_meta", "has_meta", "remove_meta"}
+               "is_in_group", "get_instance_id", "set_meta", "get_meta", "has_meta", "remove_meta", "get_parent"}
 NODOS = {
     "hechizos": ("scripts/fx/capa_hechizos.gd", "scripts/fx/hechizos", None, "_c", DIBUJO),
     # LA PANTALLA DE COMBATE (combat.gd): sus temas llegan a ella por _pantalla, como los modulos; desde fuera, <x>.<tema>.<funcion>
@@ -48,6 +48,7 @@ NODOS = {
     "magia_mayor": ("scripts/fx/magia_mayor.gd", "scripts/fx/magia_mayor", None, "_mm", DE_PANTALLA | DIBUJO | {"global_position", "position", "z_index", "visible", "modulate"}),
     "magia_aire": ("scripts/fx/magia_aire.gd", "scripts/fx/magia_aire", None, "_ma", DE_PANTALLA | DIBUJO | {"global_position", "position", "z_index", "visible", "modulate"}),
     "pesca": ("scripts/world/fishing_spot.gd", "scripts/world/pesca", None, "_lago", DE_PANTALLA | {"add_to_group", "to_local", "to_global", "global_position", "position", "z_index", "visible", "modulate"}),
+    "bestia_aire": ("scripts/fx/bestia_aire.gd", "scripts/fx/bestia_aire", None, "_ba", DE_PANTALLA | DIBUJO | {"global_position", "position", "z_index", "visible", "modulate"}),
     # EL JUGADOR Y LOS BICHOS DEL MAPA (CharacterBody2D)
     "jugador": ("scripts/actors/player/player.gd", "scripts/actors/player/jugador", None, "_jug",
                 DE_PANTALLA | {"add_to_group", "get_parent", "get_world_2d", "move_and_slide", "collision_mask", "collision_layer",

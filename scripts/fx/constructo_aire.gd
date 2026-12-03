@@ -399,7 +399,7 @@ func _aplaston(capa: Node2D) -> void:
 		var ko: float = clampf(_t / 0.2, 0.0, 1.0)
 		if ko < 1.0:
 			var ang: float = PI * 0.5 + _incl * 0.5
-			BestiaAire._media_luna(capa, _imp, ang - 1.35, ang + 1.35, (5.0 + 16.0 * ko) * escala, lerpf(11.0, 6.0, ko) * escala,
+			BestiaAire._TCharcosBa._media_luna(capa, _imp, ang - 1.35, ang + 1.35, (5.0 + 16.0 * ko) * escala, lerpf(11.0, 6.0, ko) * escala,
 				_claro, _barro, 0.85 * (1.0 - ko), true)
 		# 4) LAS PIEDRECILLAS: saltan alto, giran y caen; al llegar a los pies se paran y se apagan.
 		for g in _piezas:
@@ -429,7 +429,7 @@ func _aplaston(capa: Node2D) -> void:
 		for i in 4:
 			var lado: float = -1.0 if i % 2 == 0 else 1.0
 			var q: Vector2 = _pies + Vector2(lado * _ancho * (0.35 + 0.6 * kp) * (1.0 + 0.3 * float(i / 2)), -4.0 * kp)
-			BestiaAire._bola(capa, q, _ancho * (0.28 + 0.3 * kp) * escala, Color(POLVO, 0.4 * (1.0 - kp)))
+			BestiaAire._TCharcosBa._bola(capa, q, _ancho * (0.28 + 0.3 * kp) * escala, Color(POLVO, 0.4 * (1.0 - kp)))
 
 
 # ------------------------------------------------------------
@@ -465,7 +465,7 @@ func _cocerse(capa: Node2D) -> void:
 		var alto: float = lerpf(_largo * 0.45, -_largo * 0.5, u)
 		var c: Vector2 = _hasta + Vector2(0.0, alto)
 		var a: float = sin(u * PI) * (1.0 - _t / T_COCERSE)
-		BestiaAire._bola(capa, c, _ancho * 0.75, Color(BRASA, 0.7 * a))
+		BestiaAire._TCharcosBa._bola(capa, c, _ancho * 0.75, Color(BRASA, 0.7 * a))
 		BarridoAire.brillo(capa, _hasta, _ancho * 0.9, Color(BRASA, 0.3 * a))
 		return
 	if capa == _delante:
@@ -480,7 +480,7 @@ func _vaho(capa: Node2D, fuerza: float) -> void:
 		var k: float = tg / 0.55
 		var p: Vector2 = Vector2(_hasta.x + float(g["x"]) * _ancho, _hasta.y - _largo * 0.35) \
 			- Vector2(0.0, float(g["sube"]) * k)
-		BestiaAire._bola(capa, p, _ancho * 0.22 * float(g["tam"]) * (0.6 + 0.9 * k), Color(VAHO, fuerza * (1.0 - k)))
+		BestiaAire._TCharcosBa._bola(capa, p, _ancho * 0.22 * float(g["tam"]) * (0.6 + 0.9 * k), Color(VAHO, fuerza * (1.0 - k)))
 
 
 # EL VAPOR (agua sobre la arcilla cocida): una nube blanca gorda que sube y se abre.
@@ -494,7 +494,7 @@ func _vapor(capa: Node2D) -> void:
 		var k: float = tg / 0.7
 		var p: Vector2 = Vector2(_hasta.x + float(g["x"]) * _ancho * (1.0 + k), _hasta.y - _largo * 0.1) \
 			- Vector2(0.0, float(g["sube"]) * 1.3 * k)
-		BestiaAire._bola(capa, p, _ancho * 0.35 * float(g["tam"]) * (0.6 + 1.0 * k), Color(Color.WHITE, 0.6 * (1.0 - k * k)))
+		BestiaAire._TCharcosBa._bola(capa, p, _ancho * 0.35 * float(g["tam"]) * (0.6 + 1.0 * k), Color(Color.WHITE, 0.6 * (1.0 - k * k)))
 
 
 # ------------------------------------------------------------
@@ -513,7 +513,7 @@ func _duro(capa: Node2D) -> void:
 		var k: float = tc / 0.8
 		var lado: float = -1.0 if i == 0 else 1.0
 		var p: Vector2 = Vector2(_hasta.x + lado * _ancho * 0.28, _hasta.y - _largo * 0.3) - Vector2(-lado * 2.0, 14.0 * k)
-		BestiaAire._bola(capa, p, _ancho * 0.12 * (0.7 + 0.8 * k), Color(VAHO, 0.4 * (1.0 - k) * q))
+		BestiaAire._TCharcosBa._bola(capa, p, _ancho * 0.12 * (0.7 + 0.8 * k), Color(VAHO, 0.4 * (1.0 - k) * q))
 
 
 # BLANDO: gotas de barro que le caen de los costados al suelo, y el charquito bajo los pies (un circulo en el suelo,
@@ -524,9 +524,9 @@ func _blando(capa: Node2D) -> void:
 	if capa == _suelo:
 		var r: float = _ancho * (0.42 + 0.03 * sin(_t * 3.0)) * aparece
 		# Oscuro (sobre el suelo de la mazmorra, un barro claro se leia como un resplandor) y con un brillo de agua.
-		BestiaAire._bola(capa, _pies, r * 1.2, Color(_borde, 0.85 * q))
-		BestiaAire._bola(capa, _pies, r * 0.9, Color(_barro.darkened(0.55), 0.9 * q))
-		BestiaAire._bola(capa, _pies + Vector2(-r * 0.3, -r * 0.15), r * 0.25, Color(_claro, 0.35 * q))
+		BestiaAire._TCharcosBa._bola(capa, _pies, r * 1.2, Color(_borde, 0.85 * q))
+		BestiaAire._TCharcosBa._bola(capa, _pies, r * 0.9, Color(_barro.darkened(0.55), 0.9 * q))
+		BestiaAire._TCharcosBa._bola(capa, _pies + Vector2(-r * 0.3, -r * 0.15), r * 0.25, Color(_claro, 0.35 * q))
 		return
 	if capa != _delante:
 		return
@@ -583,13 +583,13 @@ func _surco(capa: CanvasItem, a: Vector2, b: Vector2, grueso: float, u: float, a
 		fuera_d.append(p + perp * (w * 0.5 + 0.9))
 		dentro_i.append(p - perp * w * 0.5)
 		dentro_d.append(p + perp * w * 0.5)
-	BestiaAire._tira(capa, fuera_i, fuera_d, Color(_borde, alfa))
-	BestiaAire._tira(capa, dentro_i, dentro_d, Color(_barro, alfa))
+	BestiaAire._TMordiscosBa._tira(capa, fuera_i, fuera_d, Color(_borde, alfa))
+	BestiaAire._TMordiscosBa._tira(capa, dentro_i, dentro_d, Color(_barro, alfa))
 	# El filo claro: el tercio de un lado (el de la luz).
 	var claro_i := PackedVector2Array()
 	for i in n + 1:
 		claro_i.append(dentro_i[i].lerp(dentro_d[i], 0.35))
-	BestiaAire._tira(capa, dentro_i, claro_i, Color(_claro, alfa * 0.9))
+	BestiaAire._TMordiscosBa._tira(capa, dentro_i, claro_i, Color(_claro, alfa * 0.9))
 
 
 func _surcos(capa: Node2D) -> void:
@@ -627,7 +627,7 @@ func _polvo(capa: Node2D) -> void:
 			continue
 		var k: float = clampf(tg / (T_POLVO - 0.15), 0.0, 1.0)
 		var p: Vector2 = _pies + Vector2(float(g["x"]) * _ancho * (1.0 + 0.5 * k), -float(g["sube"]) * sin(k * PI * 0.5))
-		BestiaAire._bola(capa, p, _ancho * 0.2 * float(g["tam"]) * (0.7 + 0.6 * k), Color(POLVO_PIEDRA, 0.55 * (1.0 - k)))
+		BestiaAire._TCharcosBa._bola(capa, p, _ancho * 0.2 * float(g["tam"]) * (0.7 + 0.6 * k), Color(POLVO_PIEDRA, 0.55 * (1.0 - k)))
 
 
 # LA PIEL SE HACE PIEDRA (la Mirada petrea): de los pies a media pierna, una capa de basalto claro con su borde y el
@@ -660,8 +660,8 @@ func _petrea(capa: Node2D) -> void:
 			var k2: float = float(i) / float(n) * 2.0 - 1.0
 			borde_f.append(fuera[i] + Vector2(k2 * 1.2, -1.1))
 			borde_d.append(dentro[i] + Vector2(k2 * 1.2, 0.8))
-		BestiaAire._tira(capa, borde_f, borde_d, Color(_borde, 0.95 * alfa))
-		BestiaAire._tira(capa, fuera, dentro, Color(_claro.lerp(_barro, 0.35), 0.95 * alfa))
+		BestiaAire._TMordiscosBa._tira(capa, borde_f, borde_d, Color(_borde, 0.95 * alfa))
+		BestiaAire._TMordiscosBa._tira(capa, fuera, dentro, Color(_claro.lerp(_barro, 0.35), 0.95 * alfa))
 		# Las caras de la piedra: facetas mas oscuras (sin rayas).
 		for i in 3:
 			var cx: float = lerpf(-mitad * 0.6, mitad * 0.6, float(i) / 2.0)
@@ -678,7 +678,7 @@ func _petrea(capa: Node2D) -> void:
 func _polvo_de(capa: CanvasItem, k: float) -> void:
 	for g in _piezas:
 		var p: Vector2 = _pies + Vector2(float(g["x"]) * _ancho * (1.0 + 0.4 * k), -float(g["sube"]) * 0.5 * k)
-		BestiaAire._bola(capa, p, _ancho * 0.18 * float(g["tam"]) * (0.8 + 0.5 * k), Color(POLVO_PIEDRA, 0.45 * (1.0 - k)))
+		BestiaAire._TCharcosBa._bola(capa, p, _ancho * 0.18 * float(g["tam"]) * (0.8 + 0.5 * k), Color(POLVO_PIEDRA, 0.45 * (1.0 - k)))
 
 
 # LE PEGAN POSADA (es piedra, recibe la mitad): destello SECO (corto, frio), chispas que saltan hacia quien pega y
@@ -726,7 +726,7 @@ func _despereza(capa: Node2D) -> void:
 		var k: float = clampf((_t - 0.2) / 0.6, 0.0, 1.0)
 		for i in 4:
 			var lado: float = -1.0 if i % 2 == 0 else 1.0
-			BestiaAire._bola(capa, _pies + Vector2(lado * _ancho * (0.25 + 0.3 * float(i / 2) + 0.3 * k), -2.0 * k),
+			BestiaAire._TCharcosBa._bola(capa, _pies + Vector2(lado * _ancho * (0.25 + 0.3 * float(i / 2) + 0.3 * k), -2.0 * k),
 				_ancho * (0.18 + 0.15 * k), Color(POLVO_PIEDRA, 0.4 * (1.0 - k)))
 
 
@@ -805,7 +805,7 @@ func _cono(capa: Node2D) -> void:
 			var a: float = _dir.angle() + s * mitad
 			fuera.append(_o + Vector2(cos(a), sin(a)) * r)
 			dentro.append(_o + Vector2(cos(a), sin(a)) * 4.0)
-		BestiaAire._tira(capa, fuera, dentro, Color(_barro, 0.35 * (1.0 - apaga)))
+		BestiaAire._TMordiscosBa._tira(capa, fuera, dentro, Color(_barro, 0.35 * (1.0 - apaga)))
 		return
 	if capa != _delante or apaga >= 1.0:
 		return
@@ -828,9 +828,9 @@ func _cono(capa: Node2D) -> void:
 		cara_f.append(_o + d * r)
 		cara_d.append(_o + d * maxf(r - w, 0.0))
 		filo.append(_o + d * maxf(r - w * 0.3, 0.0))
-	BestiaAire._tira(capa, borde_f, borde_d, Color(_borde, 0.9 * alfa))
-	BestiaAire._tira(capa, cara_f, cara_d, Color(_barro, 0.95 * alfa))
-	BestiaAire._tira(capa, cara_f, filo, Color(_claro, 0.95 * alfa))
+	BestiaAire._TMordiscosBa._tira(capa, borde_f, borde_d, Color(_borde, 0.9 * alfa))
+	BestiaAire._TMordiscosBa._tira(capa, cara_f, cara_d, Color(_barro, 0.95 * alfa))
+	BestiaAire._TMordiscosBa._tira(capa, cara_f, filo, Color(_claro, 0.95 * alfa))
 	# LAS LASCAS: al pasarles el frente saltan un poco y caen.
 	for g in _piezas:
 		var t_llega: float = (1.0 - sqrt(1.0 - float(g["u"]))) * T_CONO
@@ -877,7 +877,7 @@ func _muralla(capa: Node2D) -> void:
 		if u < 1.0:
 			var c: Vector2 = Vector2(_hasta.x, lerpf(_pies.y - 4.0, _hasta.y - _largo * 0.45, u))
 			# Una banda que SUBE (a lo ancho de medio cuerpo), no un fogonazo que lo blanquea entero.
-			BestiaAire._bola(capa, c, _ancho * 0.22, Color(RUNA, 0.45 * sin(u * PI)))
+			BestiaAire._TCharcosBa._bola(capa, c, _ancho * 0.22, Color(RUNA, 0.45 * sin(u * PI)))
 			BarridoAire.brillo(capa, c, _ancho * 0.35, Color(RUNA, 0.12 * sin(u * PI)))
 		return
 	for g in _piezas:
@@ -892,7 +892,7 @@ func _muralla(capa: Node2D) -> void:
 		var kp: float = _t / 0.5
 		for g in _piezas:
 			var base2: Vector2 = _pies + Vector2(float(g["x"]), float(g["y"])) * _ancho
-			BestiaAire._bola(capa, base2, float(g["w"]) * (0.5 + 0.6 * kp), Color(POLVO_PIEDRA, 0.4 * (1.0 - kp)))
+			BestiaAire._TCharcosBa._bola(capa, base2, float(g["w"]) * (0.5 + 0.6 * kp), Color(POLVO_PIEDRA, 0.4 * (1.0 - kp)))
 
 
 # CLAVADO (Imparable): intentan moverlo y no se mueve: grietas cortas bajo sus pies y polvo que sale a ras de suelo.
@@ -911,7 +911,7 @@ func _clavado(capa: Node2D) -> void:
 		var kp: float = clampf(_t / T_CLAVADO, 0.0, 1.0)
 		for i in 4:
 			var lado: float = -1.0 if i % 2 == 0 else 1.0
-			BestiaAire._bola(capa, _pies + Vector2(lado * _ancho * (0.3 + 0.25 * float(i / 2) + 0.35 * kp), 1.0 - 3.0 * kp),
+			BestiaAire._TCharcosBa._bola(capa, _pies + Vector2(lado * _ancho * (0.3 + 0.25 * float(i / 2) + 0.35 * kp), 1.0 - 3.0 * kp),
 				_ancho * (0.08 + 0.08 * kp), Color(POLVO_PIEDRA, 0.5 * (1.0 - kp)))
 
 
@@ -994,7 +994,7 @@ func _sismo_suelo(capa: Node2D) -> void:
 			var kp: float = clampf((_t - T_SISMO * 0.8) / 0.5, 0.0, 1.0)
 			for i in 10:
 				var a2: float = TAU * float(i) / 10.0
-				BestiaAire._bola(capa, _o + Vector2(cos(a2), sin(a2)) * _largo * (0.95 + 0.1 * kp),
+				BestiaAire._TCharcosBa._bola(capa, _o + Vector2(cos(a2), sin(a2)) * _largo * (0.95 + 0.1 * kp),
 					8.0 * (0.6 + 0.7 * kp), Color(POLVO_PIEDRA, 0.4 * (1.0 - kp)))
 	if capa != _suelo:
 		return
