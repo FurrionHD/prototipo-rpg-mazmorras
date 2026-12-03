@@ -46,13 +46,13 @@ func _ready() -> void:
 	# 1) DETALLES, con arma NORMAL: la rama fisica de los atributos.
 	men._on_seccion(men.SEC_FICHA)
 	await _captura("0_detalles_atributos")
-	men._pagina_a(1)
+	men.paginas_pj._pagina_a(1)
 	await _captura("0_detalles_habilidades")
-	men._pagina_a(0)
+	men.paginas_pj._pagina_a(0)
 	# La lupa, que es donde sale TODO lo que la pagina de fuera esconde.
-	men._abrir_modal_atributos()
+	men.paginas_pj._abrir_modal_atributos()
 	await _captura("0_detalles_lupa")
-	men._cerrar_modal()
+	men.paginas_pj._cerrar_modal()
 
 	# 2) ARMA: las dos manos, y la rejilla del baul al pulsar Cambiar.
 	men._on_seccion(men.SEC_ARMAS)
@@ -60,26 +60,26 @@ func _ready() -> void:
 	men._pick(1)
 	await _captura("1_arma_secundaria")
 	men._pick(0)
-	men._abrir_cambio()
+	men.arma_pj._abrir_cambio()
 	await _captura("1_arma_cambiar")
 	# EQUIPAR DE VERDAD, que es lo unico que comprueba que el boton hace algo: se elige otra arma del
 	# baul, se pulsa Equipar y se captura. Equipar NO saca de Cambiar: la captura tiene que seguir en
 	# la rejilla, con la celda nueva marcada y el boton ya en "Desequipar".
-	men._pick_cand(3)
+	men.arma_pj._pick_cand(3)
 	await _captura("1_arma_candidato")
-	men._equipar()
+	men.arma_pj._equipar()
 	await _captura("1_arma_equipada")
 	# LA PESTAÑA DE LA SECUNDARIA, sin salir de Cambiar.
-	men._on_hueco(1)
+	men.arma_pj._on_hueco(1)
 	await _captura("1_arma_cambiar_secundaria")
 	# UN ESCUDO en la vitrina: tiene su propio pintor y su propia pose (en guardia, de frente).
-	var cat_off: Array = men._catalogo()
+	var cat_off: Array = men.arma_pj._catalogo()
 	for i in cat_off.size():
 		if cat_off[i] is ShieldData:
-			men._pick_cand(i)
+			men.arma_pj._pick_cand(i)
 			await _captura("1_arma_vitrina_escudo")
 			break
-	men._cancelar_cambio()
+	men.arma_pj._cancelar_cambio()
 	await _captura("1_arma_vuelta")
 
 	# 3) HABILIDADES, con y sin la subpestaña de magias. El personaje 0 lleva hechizos y el 3 no: es lo
@@ -92,7 +92,7 @@ func _ready() -> void:
 	await _captura("2_habilidad_pool")
 	if men._kit.size() > Game.saber.MAX_HABILIDADES:
 		var h = men._kit[Game.saber.MAX_HABILIDADES]["item"]
-		men._alternar_kit(h, false, false)
+		men.kit_pj._alternar_kit(h, false, false)
 		await _captura("2_habilidad_puesta")
 	men._on_sub(1)
 	await _captura("2_kit_magias")
@@ -102,7 +102,7 @@ func _ready() -> void:
 	men._pick(Game.saber.MAX_HECHIZOS)
 	await _captura("2_magia_sin_ranura")
 	men._pick(0)
-	men._alternar_kit(men._kit[0]["item"], true, true)
+	men.kit_pj._alternar_kit(men._kit[0]["item"], true, true)
 	await _captura("2_magia_quitada")
 
 	# ARRASTRAR: los tres casos que hacen algo. Se llama a _soltar_kit directamente porque el gesto
@@ -110,13 +110,13 @@ func _ready() -> void:
 	# LOGICA (donde acaba cada cosa), que es lo unico que se puede romper solo.
 	#   1) del monton de abajo a una ranura CONCRETA -- no al primer hueco libre.
 	var suelta = men._kit[Game.saber.MAX_HECHIZOS]["item"]
-	men._soltar_kit(suelta, 0, false, 5, true)
+	men.kit_pj._soltar_kit(suelta, 0, false, 5, true)
 	await _captura("2_arrastre_magia_a_ranura")
 	#   2) una ranura sobre OTRA: se cruzan.
-	men._soltar_kit(men._kit[0]["item"], 0, true, 2, true)
+	men.kit_pj._soltar_kit(men._kit[0]["item"], 0, true, 2, true)
 	await _captura("2_arrastre_magia_cruzada")
 	#   3) sacarla de su ranura al monton: se quita.
-	men._soltar_kit(men._kit[2]["item"], 2, true, 0, false)
+	men.kit_pj._soltar_kit(men._kit[2]["item"], 2, true, 0, false)
 	await _captura("2_arrastre_magia_fuera")
 	_comprobar_arrastre_tactil(men)
 	await _comprobar_huecos_magias(men)
@@ -125,22 +125,22 @@ func _ready() -> void:
 	men._on_seccion(men.SEC_ARMADURA)
 	await _captura("3_armadura")
 	men._pick(1)   # pecho, que es el slot con mas piezas en el baul
-	men._abrir_cambio()
+	men.arma_pj._abrir_cambio()
 	await _captura("3_armadura_cambiar")
 	# LA VITRINA DE CADA RANURA: el retrato de la pieza sale de su capa del muñeco, y cada ranura
 	# tiene su pintor. Solo mirandolas todas se sabe que ninguna sale vacia, cortada o descentrada.
 	for h in 5:
-		men._on_hueco(h)
+		men.arma_pj._on_hueco(h)
 		await _captura("3_vitrina_%d" % h)
 	# SALTAR A LOS GUANTES por la pestaña y equipar unos: tiene que seguir en Cambiar, en guantes.
-	men._on_hueco(2)
+	men.arma_pj._on_hueco(2)
 	await _captura("3_armadura_cambiar_manos")
 	# La ULTIMA del catalogo y no la primera: la primera suele ser la que ya lleva, y Equipar sobre lo
 	# puesto DESEQUIPA (la captura salia con los guantes quitados).
-	men._pick_cand(men._catalogo().size() - 1)
-	men._equipar()
+	men.arma_pj._pick_cand(men.arma_pj._catalogo().size() - 1)
+	men.arma_pj._equipar()
 	await _captura("3_armadura_manos_equipada")
-	men._cancelar_cambio()
+	men.arma_pj._cancelar_cambio()
 	await _captura("3_armadura_vuelta")
 
 	# 5) DESARROLLO: con las dos clases (subpestañas) y sin ninguna (el hueco vacio, que es justo lo
@@ -168,9 +168,9 @@ func _ready() -> void:
 	men._pick_persona(1)
 	men._on_seccion(men.SEC_FICHA)
 	await _captura("6_mago_atributos")
-	men._abrir_modal_atributos()
+	men.paginas_pj._abrir_modal_atributos()
 	await _captura("6_mago_lupa")
-	men._cerrar_modal()
+	men.paginas_pj._cerrar_modal()
 	# Y SUS MAGIAS, que es donde se ve el hechizo que PRESTA el baston (el Pulso menor): se puede
 	# lanzar sin haberlo aprendido y desaparece al soltar el arma. Con el lider no sale, porque va
 	# con espada. La logica la prueba dev_magia_arma; esto es para MIRAR que se pinta como una mas.
@@ -291,15 +291,15 @@ func _comprobar_huecos_magias(men: Node) -> void:
 		printerr("[magias] El personaje no se sabe ni dos magias: la comprobacion no vale.")
 		return
 	men._rebuild()
-	men._soltar_kit(pool[0], 0, false, 3, true)
+	men.kit_pj._soltar_kit(pool[0], 0, false, 3, true)
 	var set1: Array = Game.saber.hechizos_con_huecos(pj)
 	if set1[3] != pool[0] or set1[0] != null:
 		fallos.append("soltada en la ranura 4 con las tres de delante vacias -> acabo en la %d"
 			% (set1.find(pool[0]) + 1))
 
 	# 2) RANURA -> RANURA: se cruzan y no se pierde ninguna.
-	men._soltar_kit(pool[1], 0, false, 1, true)   # la segunda, en la ranura 2
-	men._soltar_kit(pool[1], 1, true, 3, true)    # y encima de la primera: se cambian
+	men.kit_pj._soltar_kit(pool[1], 0, false, 1, true)   # la segunda, en la ranura 2
+	men.kit_pj._soltar_kit(pool[1], 1, true, 3, true)    # y encima de la primera: se cambian
 	var set2: Array = Game.saber.hechizos_con_huecos(pj)
 	if set2[3] != pool[1] or set2[1] != pool[0]:
 		fallos.append("cruzar dos ranuras no las intercambia (quedo %s)" % [_nombres(set2)])

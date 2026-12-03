@@ -32,7 +32,7 @@ func _ready() -> void:
 	await _esperar()
 	menu._on_seccion(menu.SEC_ARMAS)
 	await _foto("6_personaje_armas")
-	menu._abrir_ficha_completa(d1)
+	menu.stats_pj._abrir_ficha_completa(d1)
 	await _foto("7_personaje_info_arma")
 	# PULSAR FUERA del recuadro lo tiene que cerrar (un clic de verdad en la esquina, sobre el velo).
 	for pulsado in [true, false]:
@@ -45,19 +45,19 @@ func _ready() -> void:
 		await get_tree().process_frame
 	await _esperar()
 	print("[capturas] clic fuera cierra la ficha: ", "SI" if menu._modal == null else "NO")
-	menu._cerrar_modal()
+	menu.paginas_pj._cerrar_modal()
 	menu._on_seccion(menu.SEC_ARMADURA)
 	menu._pick(1)
 	await _foto("8_personaje_armadura")
 	menu._on_seccion(menu.SEC_FICHA)
 	await _foto("9_personaje_ficha")
 	# Pase de textos 07/11: la pagina de BASICAS (aportes con coma y sin abreviar) y la LUPA de atributos (columna 210).
-	menu._pagina_a(1)
+	menu.paginas_pj._pagina_a(1)
 	await _foto("9b_personaje_basicas")
-	menu._pagina_a(0)
-	menu._abrir_modal_atributos()
+	menu.paginas_pj._pagina_a(0)
+	menu.paginas_pj._abrir_modal_atributos()
 	await _foto("9c_personaje_lupa_atributos")
-	menu._cerrar_modal()
+	menu.paginas_pj._cerrar_modal()
 	print("[capturas] en ", CARPETA)
 	get_tree().quit()
 

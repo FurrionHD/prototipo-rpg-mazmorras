@@ -111,7 +111,7 @@ func _p_inventario() -> void:
 	var c: Array = [[], [], [], []]   # una CAJA: las lambdas capturan por valor y una variable suelta no sale
 	await _medir("   materiales: montones()", func(): c[0] = Game.baul.montones())
 	await _medir("   materiales: _agrupar", func(): c[1] = inv._agrupar(c[0]))
-	await _medir("   materiales: _aplicar", func(): c[2] = inv._aplicar(c[1]))
+	await _medir("   materiales: _aplicar", func(): c[2] = inv.filtros_inv._aplicar(c[1]))
 	await _medir("   materiales: _piezas_stacks", func(): c[3] = inv._piezas_stacks(c[2]))
 	print("[PANTALLAS]      (%d montones, %d agrupados, %d piezas)" % [c[0].size(), c[1].size(), c[3].size()])
 	await _medir("   materiales: rejilla_objetos", func():
@@ -319,10 +319,10 @@ func _p_personaje() -> void:
 	if men.has_method("_cambiar") or "_cambiando" in men:
 		men._cambiando = true
 		men._rebuild()
-		var n: int = men._catalogo().size()
+		var n: int = men.arma_pj._catalogo().size()
 		print("[PANTALLAS]   (cambiar arma: %d candidatos)" % n)
 		if n > 1:
-			await _medir("   clic candidato", func(): men._pick_cand(n / 2 if men._cand != n / 2 else 1))
+			await _medir("   clic candidato", func(): men.arma_pj._pick_cand(n / 2 if men._cand != n / 2 else 1))
 		men._cambiando = false
 	await _medir("cambiar de persona", func(): men._pick_persona(1 if men._pj_sel != 1 else 0))
 	men._set_open(false)

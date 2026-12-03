@@ -58,20 +58,20 @@ func _ready() -> void:
 	# 2) EL ORDEN: el de antes (claves dentro del comparador) contra el de ahora.
 	menu._on_tab(menu.TABS.find("Materiales"))
 	await _frames(1)
-	var base: Array = menu._stacks_sin_filtrar
+	var base: Array = menu.filtros_inv._stacks_sin_filtrar
 	_ok(base.size() > 100, "materiales para ordenar: %d montones" % base.size())
-	var o: Dictionary = menu._orden_actual()
+	var o: Dictionary = menu.orden_inv._orden_actual()
 	var campo0: String = o["campo"]
 	var desc0: bool = o["desc"]
 	var campos: Array = [""]
-	for c in menu._criterios_orden():
+	for c in menu.orden_inv._criterios_orden():
 		if not campos.has(String(c["campo"])):
 			campos.append(String(c["campo"]))
 	for campo in campos:
 		for desc in [true, false]:
 			o["campo"] = campo
 			o["desc"] = desc
-			var ahora: Array = menu._ordenar(base)
+			var ahora: Array = menu.orden_inv._ordenar(base)
 			var antes: Array = _orden_viejo(menu, base, campo, desc)
 			if campo == "":
 				_ok(ahora == antes, "predeterminado: mismo orden exacto")
@@ -91,7 +91,7 @@ func _ready() -> void:
 
 
 func _clave(menu, s: Dictionary, campo: String):
-	return menu._nombre_orden(s) if campo == "nombre" else menu._valor_orden(s, campo)
+	return menu.orden_inv._nombre_orden(s) if campo == "nombre" else menu.orden_inv._valor_orden(s, campo)
 
 
 # El orden de ANTES de la optimizacion, copiado tal cual: las claves se calculan dentro del comparador.
@@ -99,17 +99,17 @@ func _orden_viejo(menu, stacks: Array, campo: String, desc: bool) -> Array:
 	if campo == "":
 		var primero: Dictionary = {}
 		for i in stacks.size():
-			var k: String = menu._grupo_orden(stacks[i]["modelo"], i)
+			var k: String = menu.orden_inv._grupo_orden(stacks[i]["modelo"], i)
 			if not primero.has(k):
 				primero[k] = i
 		var idx: Array = range(stacks.size())
 		idx.sort_custom(func(a, b):
-			var ga: int = primero[menu._grupo_orden(stacks[a]["modelo"], a)]
-			var gb: int = primero[menu._grupo_orden(stacks[b]["modelo"], b)]
+			var ga: int = primero[menu.orden_inv._grupo_orden(stacks[a]["modelo"], a)]
+			var gb: int = primero[menu.orden_inv._grupo_orden(stacks[b]["modelo"], b)]
 			if ga != gb:
 				return ga < gb
-			var ra: float = menu._rango_estado(stacks[a]["modelo"])
-			var rb: float = menu._rango_estado(stacks[b]["modelo"])
+			var ra: float = menu.orden_inv._rango_estado(stacks[a]["modelo"])
+			var rb: float = menu.orden_inv._rango_estado(stacks[b]["modelo"])
 			if ra != rb:
 				return ra > rb
 			return a < b)

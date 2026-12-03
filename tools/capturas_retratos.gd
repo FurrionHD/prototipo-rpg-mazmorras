@@ -130,7 +130,7 @@ func _ready() -> void:
 	var CD = preload("res://scripts/ui/combate_detalle.gd")
 	var INV = preload("res://scripts/ui/inventory_menu.gd")
 	for prueba in [["detalle", Vector2(60, 84), CD._colocar_retrato, "idle_0", true],
-			["tarjeta_inv", Vector2(116, 182), INV._colocar_en_tarjeta, "idle_4", false]]:
+			["tarjeta_inv", Vector2(116, 182), INV._TUsarInv._colocar_en_tarjeta, "idle_4", false]]:
 		var peor5: int = await _probar_modo(gente, prueba[0], prueba[1], prueba[2], prueba[3], prueba[4])
 		if peor5 > maxi(dv[0], 50):
 			mal += 1

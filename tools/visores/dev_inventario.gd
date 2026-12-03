@@ -58,11 +58,11 @@ func _ready() -> void:
 		# con carbon y es la que mas cabecera tenia. Sin recorrerlas, la captura de "Equipo" solo
 		# enseña una de las tres y las otras dos no las mira nadie.
 		if String(inv.TABS[i]) == "Equipo":
-			for j in inv.SUBS_EQUIPO.size():
-				inv._on_sub_equipo(j)
-				await _captura("%d_equipo_%s" % [i, String(inv.SUBS_EQUIPO[j]).to_lower()])
+			for j in inv.bolsa_equipo.SUBS_EQUIPO.size():
+				inv.bolsa_equipo._on_sub_equipo(j)
+				await _captura("%d_equipo_%s" % [i, String(inv.bolsa_equipo.SUBS_EQUIPO[j]).to_lower()])
 				# Y la ficha del CUCHILLO puesto: es la herramienta que no habla de golpes ahorrados.
-				if String(inv.SUBS_EQUIPO[j]) == "Herramientas":
+				if String(inv.bolsa_equipo.SUBS_EQUIPO[j]) == "Herramientas":
 					for k in inv._stacks.size():
 						if inv._stacks[k]["modelo"] == Game.equipped_cuchillo:
 							inv._pick(k)
@@ -74,31 +74,31 @@ func _ready() -> void:
 		# rejilla se queda solo con lo suyo y que el subrayado se mueve. Con la de "todas" sola no
 		# se comprueba nada de eso.
 		if String(inv.TABS[i]) == "Armas":
-			inv._on_filtro_armas(11)   # escudo pequeño: ademas prueba la rama de otra clase
+			inv.armas_inv._on_filtro_armas(11)   # escudo pequeño: ademas prueba la rama de otra clase
 			await _captura("%d_armas_filtrada" % i)
-			inv._on_filtro_armas(0)
+			inv.armas_inv._on_filtro_armas(0)
 		elif String(inv.TABS[i]) == "Armaduras":
-			inv._on_filtro_armadura(1)   # casco
+			inv.armas_inv._on_filtro_armadura(1)   # casco
 			await _captura("%d_armaduras_filtrada" % i)
-			inv._on_filtro_armadura(0)
+			inv.armas_inv._on_filtro_armadura(0)
 
 	# LOS DOS MODALES DE LA BARRA DE ABAJO. Se abren sobre la pestaña que mejor los enseña: el de
 	# orden sobre la BOLSA (que es la que tiene los criterios raros: peso y valor por peso) y el de
 	# filtros sobre ARMADURAS (que es la que mas grupos tiene y donde se ven los recuentos).
 	inv._on_tab(0)
-	inv._abrir_modal_orden()
+	inv.filtros_inv._abrir_modal_orden()
 	await _captura("modal_orden")
-	inv._cerrar_modal_barra()
+	inv.filtros_inv._cerrar_modal_barra()
 
 	inv._on_tab(5)
-	inv._abrir_modal_filtros()
+	inv.filtros_inv._abrir_modal_filtros()
 	await _captura("modal_filtros")
-	inv._cerrar_modal_barra()
+	inv.filtros_inv._cerrar_modal_barra()
 
 	# Y una rejilla YA ORDENADA por valor por peso, que es el criterio propio: sin verla ordenada
 	# no se sabe si el orden hace algo.
 	inv._on_tab(0)
-	inv._pulsa_criterio(2)   # "Valor por peso"
+	inv.orden_inv._pulsa_criterio(2)   # "Valor por peso"
 	await _captura("bolsa_por_valor_peso")
 
 	# MATERIALES ORDENADOS POR TIER. Es la comprobacion de que el orden y la MUESCA de la celda dicen
@@ -106,7 +106,7 @@ func _ready() -> void:
 	# esta leyendo un campo distinto -- que es justo lo que pasaba (el orden leia el GRADO del
 	# material, y los nucleos de grado 4 y 5 se iban al final como si fueran de un tier que no existe).
 	inv._on_tab(3)           # Materiales
-	inv._pulsa_criterio(4)   # "Tier"
+	inv.orden_inv._pulsa_criterio(4)   # "Tier"
 	await _captura("materiales_por_tier")
 	_comprobar_orden_tier(inv)
 
@@ -118,12 +118,12 @@ func _ready() -> void:
 		var c: ConsumableData = load("res://resources/consumables/%s.tres" % nombre) as ConsumableData
 		if c == null or not c.cura_hp():
 			continue
-		inv._abrir_modal_usar(c)
+		inv.usar_inv._abrir_modal_usar(c)
 		await _captura("modal_usar")
-		inv._usar_sel = 0   # el lider va a tope de vida en los datos de prueba
-		inv._pintar_modal_usar()
+		inv.usar_inv._usar_sel = 0   # el lider va a tope de vida en los datos de prueba
+		inv.usar_inv._pintar_modal_usar()
 		await _captura("modal_usar_bloqueado")
-		inv._cerrar_modal_barra()
+		inv.filtros_inv._cerrar_modal_barra()
 		break
 
 	_probar_modal_no_se_cierra(inv)
@@ -146,11 +146,11 @@ func _probar_modal_no_se_cierra(inv: Node) -> void:
 	Game.consumables[c] = 3
 	# A alguien a quien SI se le pueda dar, o el boton sale apagado y no se puede pulsar.
 	Game.party[0].current_hp = 5.0
-	inv._abrir_modal_usar(c)
-	inv._usar_sel = 0
-	inv._pintar_modal_usar()
+	inv.usar_inv._abrir_modal_usar(c)
+	inv.usar_inv._usar_sel = 0
+	inv.usar_inv._pintar_modal_usar()
 
-	var b: Button = _boton(inv._modal_capa, inv._verbo_usar(c))
+	var b: Button = _boton(inv._modal_capa, inv.usar_inv._verbo_usar(c))
 	if b == null:
 		printerr("[modal] no encuentro el botón de usar.")
 		return
@@ -165,8 +165,8 @@ func _probar_modal_no_se_cierra(inv: Node) -> void:
 	# Y AL GASTAR LA ULTIMA si se cierra: dejarlo abierto sobre cero seria un modal que ya no hace
 	# nada, con el boton apagado y sin decir por que.
 	Game.consumables[c] = 1
-	inv._pintar_modal_usar()
-	var b2: Button = _boton(inv._modal_capa, inv._verbo_usar(c))
+	inv.usar_inv._pintar_modal_usar()
+	var b2: Button = _boton(inv._modal_capa, inv.usar_inv._verbo_usar(c))
 	if b2 != null:
 		b2.pressed.emit()
 	if inv._modal_capa != null and is_instance_valid(inv._modal_capa):
