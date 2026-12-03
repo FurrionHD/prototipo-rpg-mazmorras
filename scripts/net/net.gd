@@ -215,7 +215,8 @@ const MAX_CONEXIONES := 32
 #        su magnitud) y LUZ_LUNA 75 del Cazador lunar.
 #   79 = (20/11) el set Noche de luna del acechador: estado NOCHE_LUNA 76 (la fase del portador en su magnitud; viaja por
 #        su id).
-const PROTOCOLO := 79
+#   80 = (03/12) el arco y la ballesta: los 7 estados del final del enum y el margen para moverse, que viaja con el turno (_tu_turno).
+const PROTOCOLO := 80
 
 # Cuanto espera el cliente una respuesta al saludo antes de dar por hecho que no se entienden.
 const _PLAZO_SALUDO := 5.0
