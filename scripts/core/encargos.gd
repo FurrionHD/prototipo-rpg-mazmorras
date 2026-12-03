@@ -611,13 +611,6 @@ static func pool_recogible(grupo: int, piso: int) -> Array:
 				"exigencia": Game.recolectar._exigencia_material(e.material, piso)})
 	return pool
 
-static func elegir_material(grupo: int, piso: int, rng: RandomNumberGenerator) -> MaterialData:
-	return _tirar_de(pool_recogible(grupo, piso), rng)
-
-static func _tirar_de(pool: Array, rng: RandomNumberGenerator) -> MaterialData:
-	var o: Dictionary = _tirar_fila(pool, rng)
-	return o.get("material") as MaterialData if not o.is_empty() else null
-
 static func _tirar_fila(pool: Array, rng: RandomNumberGenerator) -> Dictionary:
 	var total: float = 0.0
 	for o in pool:

@@ -176,7 +176,7 @@ func _ready() -> void:
 	# tambien con el combate tactico: el espejo se pinta en el mapa).
 	_ok(Net.peleas.espejando(),
 		"la pelea de la arena la ejecuta otro (anfitrion=%d)" % Net.peleas._pelea_anfitrion)
-	_ok(not Game.arena_mapa.TACTICO_EN_ARENA or (pantalla() != null and bool(pantalla().tactico)),
+	_ok(pantalla() != null,
 		"y la veo EN EL MAPA")
 	_ok(await pelear_hasta_el_final(60.0), "la pelea contra el muñeco termina")
 	var excelia_dentro := excelia_grupo()

@@ -1656,46 +1656,6 @@ static func _d(antes: float, despues: float, fmt: String) -> String:
 	return "(" + (fmt % (despues - antes)) + ")"
 
 
-# Cuadricula de botones. Por defecto 2 columnas de 150x44 (la columna de la LISTA de items, que
-# lleva nombres largos). Los selectores de material pasan mas columnas y botones mas bajos: sus
-# etiquetas son cortas y con 2 por fila la lista se iba a lo alto sin necesidad.
-#
-# `colores` es OPCIONAL y va en paralelo a `labels`: si trae un Color en la posicion i, ese boton
-# escribe su texto con el. Es para el color de rareza / de rango del material, y aqui importa mas que
-# en la ficha: la rejilla es donde ELIGES la pieza, asi que el color tiene que llegar ANTES de pulsar
-# y no solo despues. Vacio (o con un no-Color) = como siempre.
-#
-# Aqui NO van particulas, solo color: son 20-40 botones a la vez. Las particulas son de la ficha
-# (ver titulo_item).
-# `deshabilitados` = indices que se pintan apagados y no responden (no tienes material, la pieza no
-# encaja...). Va aqui para que las rejillas de los oficios no tengan que hacerse a mano solo por eso.
-# `tooltips` = texto largo por boton, para cuando la etiqueta va recortada al nombre corto.
-static func cuadricula(vb: VBoxContainer, labels: Array, sel: int, pulsado: Callable,
-		columnas: int = 2, tam: Vector2 = Vector2(150, 44), colores: Array = [],
-		deshabilitados: Array = [], tooltips: Array = []) -> void:
-	var grid := GridContainer.new()
-	grid.columns = maxi(1, columnas)
-	grid.add_theme_constant_override("h_separation", 6)
-	grid.add_theme_constant_override("v_separation", 6)
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for i in labels.size():
-		var b := Button.new()
-		b.text = str(labels[i])
-		b.toggle_mode = true
-		b.button_pressed = (i == sel)
-		b.clip_text = true
-		b.custom_minimum_size = tam
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if i < tooltips.size() and str(tooltips[i]) != "":
-			b.tooltip_text = str(tooltips[i])
-		if deshabilitados.has(i):
-			b.disabled = true
-		else:
-			b.pressed.connect(pulsado.bind(i))
-		tintar(b, colores[i] if i < colores.size() else null)
-		grid.add_child(b)
-	vb.add_child(grid)
-
 
 # ============================================================
 #  TEXTO QUE NO CABE: CARRUSEL
@@ -1893,30 +1853,6 @@ static func colores_de(stacks: Array) -> Array:
 	return out
 
 
-# El nombre CORTO de un material refinado, para las rejillas donde lo que eliges es el METAL y no la
-# pieza: "Lingote de cobre" -> "Cobre", "Hebillas de hierro" -> "Hierro".
-#
-# En una rejilla de tres botones que dicen "Hebillas de cobre / Hebillas de hierro / Hebillas de
-# acero", la palabra que repiten es la unica que NO estas eligiendo. Y en la pantalla de coser una
-# mochila era peor: hacia que la rejilla pareciera la fila de ingredientes repetida.
-static func metal_corto(m: MaterialData) -> String:
-	if m == null:
-		return "?"
-	var partes: PackedStringArray = m.nombre.split(" de ")
-	return (partes[partes.size() - 1] if partes.size() > 1 else m.nombre).capitalize()
-
-
-# Pone el color de texto de un boton en sus cuatro estados. Hace falta los cuatro porque el tema por
-# defecto de Godot tiene un font_color propio para hover/pressed/disabled: sin ellos el color de
-# rareza se PERDIA al pasar el raton por encima o al quedarse el boton pulsado (y en estas rejillas el
-# seleccionado esta pulsado siempre, o sea que era justo el que no se veia).
-#
-# Acepta Variant para poder decir "sin tinte" con null, igual que fila().
-static func tintar(b: Button, color: Variant) -> void:
-	if not (color is Color):
-		return
-	for estado in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		b.add_theme_color_override(estado, color)
 
 
 # ------------------------------------------------------------
@@ -1933,12 +1869,6 @@ static func tintar(b: Button, color: Variant) -> void:
 #  La fila de arriba lleva el tier ("Madera T1"); la de abajo ya NO lo repite, que para eso
 #  acabas de elegirlo.
 # ------------------------------------------------------------
-
-# 4 por fila: las etiquetas ya no repiten el tier, asi que son cortas y caben. Con 2 por fila la
-# lista se iba a lo alto sin necesidad y empujaba fuera las filas de calidad, que es lo que de
-# verdad vienes a pulsar.
-const COLUMNAS_SELECTOR := 4
-const TAM_SELECTOR := Vector2(120, ALTO_BOTON)
 
 
 # Los tiers presentes en una lista de MaterialData, ordenados. Es lo que pinta la fila de arriba.
@@ -1961,50 +1891,6 @@ static func del_tier(mats: Array, tier: int) -> Array:
 	out.sort_custom(func(a, b): return int(a.mejora_min) < int(b.mejora_min))
 	return out
 
-
-# Pinta las DOS filas y devuelve el material elegido (null si la lista viene vacia).
-# `nombre_gama` = como se llama la familia en la fila de arriba ("Madera", "Metal", "Piel").
-# `tier_sel` / `sub_sel` = lo que hay elegido ahora; `on_tier` / `on_sub` reciben el indice nuevo.
-#
-# `sub_por_numero` cambia la fila de abajo de nombres ("Lingote de cobre veteado") a NUMEROS de
-# sub-tier ("T1.2"), con el nombre en el tooltip. Es para las pantallas donde el material no es lo
-# que eliges sino la VETA de una misma cosa (las herramientas): ahi los tres botones repetian
-# "Lingote de cobre" y la palabra que cambiaba iba al final. En las de REFINAR se deja el nombre,
-# porque ahi lo que eliges ES el material que va a salir.
-static func selector_material(vb: VBoxContainer, mats: Array, nombre_gama: String,
-		tier_sel: int, sub_sel: int, on_tier: Callable, on_sub: Callable,
-		sub_por_numero: bool = false) -> MaterialData:
-	if mats.is_empty():
-		return null
-	var tiers: Array = tiers_de(mats)
-	var t: int = int(tiers[clampi(tier_sel, 0, tiers.size() - 1)])
-
-	# Con nombre_gama vacio, el boton dice solo "T1". Es lo que se quiere cuando el titulo de encima
-	# ya dice de que va la fila ("Metal · el tier pone la afinidad..."): repetir la palabra en los
-	# tres botones es la tercera vez que se lee y ademas alarga lo unico que hay que comparar.
-	var etiquetas_tier: Array = []
-	for x in tiers:
-		etiquetas_tier.append("T%d" % int(x) if nombre_gama == "" else "%s  T%d" % [nombre_gama, int(x)])
-	cuadricula(vb, etiquetas_tier, clampi(tier_sel, 0, tiers.size() - 1), on_tier,
-		COLUMNAS_SELECTOR, TAM_SELECTOR)
-
-	# La fila de abajo solo se pinta si ese tier tiene MAS DE UNO: con un solo sub-tier (hoy el
-	# acero, o cualquier tier que aun no se haya desdoblado) una fila de un boton solo estorba.
-	var subs: Array = del_tier(mats, t)
-	if subs.size() > 1:
-		# Esta es la rejilla que MAS gana con el color: elegir sub-tier es elegir hasta que +N vas a
-		# poder mejorar la pieza (ver MaterialData.cubre_mejora), y los tres cobres son marrones a 0.06
-		# de distancia. Con el rango pintado, gris/verde/azul se lee sin abrir nada.
-		var etiquetas_sub: Array = []
-		var pistas_sub: Array = []
-		for i in subs.size():
-			var m: MaterialData = subs[i] as MaterialData
-			# del_tier ordena por mejora_min, asi que .1 es la banda base y el ultimo la mejor veta.
-			etiquetas_sub.append("T%d.%d" % [t, i + 1] if sub_por_numero else m.nombre)
-			pistas_sub.append(m.nombre if sub_por_numero else "")
-		cuadricula(vb, etiquetas_sub, clampi(sub_sel, 0, subs.size() - 1), on_sub,
-			COLUMNAS_SELECTOR, TAM_SELECTOR, colores_de(subs), [], pistas_sub)
-	return subs[clampi(sub_sel, 0, subs.size() - 1)] as MaterialData
 
 
 # Stepper editable: −  [ n ]  +  con el numero ESCRIBIBLE (no solo con los botones). −/+ y escribir +
@@ -2247,30 +2133,6 @@ static func numeros_tramo(tramo: Dictionary) -> String:
 	var h: int = int(tramo["hasta"])
 	return str(d) if d == h else "%d-%d" % [d, h]
 
-
-# Fila de un refinado: etiqueta + stepper editable + boton "Crear". `salen` = maximo que puedes hacer
-# (0 = en gris, no se puede). Al pulsar Crear se lee la cantidad del stepper y se llama a `crear(n)`.
-# Reemplaza el viejo "Hacer 1 / Hacer todo": ahora eliges cuantos (escribiendo o con −/+) y creas.
-static func fila_refino(parent: Node, etiqueta: String, salen: int, crear: Callable) -> void:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	var l := Label.new()
-	l.text = etiqueta
-	l.custom_minimum_size = Vector2(240, 0)
-	l.add_theme_color_override("font_color", Color(0.85, 0.88, 0.92) if salen > 0 else Color(0.6, 0.63, 0.7))
-	row.add_child(l)
-	# Arranca en 0 (no en 1): nada "reservado" solo por abrir. Fijas la cantidad y luego Crear.
-	var campo: LineEdit = stepper(row, 0, 0, salen)
-	var b := Button.new()
-	b.text = "Crear"
-	b.custom_minimum_size = Vector2(0, ALTO_BOTON)
-	b.disabled = salen < 1
-	b.pressed.connect(func() -> void:
-		var n: int = clampi(int(campo.text), 1, salen)
-		if n >= 1:
-			crear.call(n))
-	row.add_child(b)
-	parent.add_child(row)
 
 
 # ============================================================

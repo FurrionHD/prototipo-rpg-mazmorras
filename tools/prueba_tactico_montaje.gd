@@ -1,6 +1,6 @@
 # ============================================================
 #  PRUEBA: LA PANTALLA DE COMBATE SE MONTA EN MODO TACTICO
-#  Monta la pelea de prueba (la de F6: el caso peor, 4 contra 5) con tactico = true y comprueba sin
+#  Monta la pelea de prueba (la de F6: el caso peor, 4 contra 5) y comprueba sin
 #  ventana que la puesta en escena del MAPA se arma entera y sin reventar:
 #    1) se monta y sobrevive a varios fotogramas de ATB (es donde saltaria un metodo que falta);
 #    2) NO hay fondo opaco: debajo tiene que verse la mazmorra;
@@ -25,22 +25,20 @@ var _errores: Array[String] = []
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	await get_tree().process_frame
-	await _probar(true)
-	await _probar(false)
+	await _probar()
 	print("[tactico] RESULTADO: %s (%d fallos)"
 		% ["TODO BIEN" if _fallos == 0 else "HAY FALLOS", _fallos])
 	get_tree().quit(1 if _fallos > 0 else 0)
 
 
-func _probar(tactico: bool) -> void:
-	var quien: String = "TACTICO" if tactico else "FILA"
+func _probar() -> void:
+	var quien: String = "TACTICO"
 	var escena: PackedScene = load(ESCENA)
 	if escena == null:
 		_fallo("no se pudo cargar %s" % ESCENA)
 		return
 	var pelea: Node = escena.instantiate()
 	pelea.process_mode = Node.PROCESS_MODE_ALWAYS
-	pelea.tactico = tactico
 	# Sin setup(): asi entra por el camino de los combatientes de PRUEBA (4 contra 5), que es el caso
 	# peor y el que mas aprieta el montaje.
 	add_child(pelea)
@@ -49,31 +47,27 @@ func _probar(tactico: bool) -> void:
 	for i in 8:
 		await get_tree().process_frame
 
-	if tactico:
-		_afirmar(_sin_fondo(pelea), "%s: hay un fondo opaco tapando la mazmorra" % quien)
-		_afirmar(not pelea._bloques_box.visible,
-			"%s: la banda de enemigos tendria que estar oculta" % quien)
-		var capa: Control = pelea.figuras_mapa._capa
-		_afirmar(is_instance_valid(capa), "%s: no se creo la capa de fichas del mapa" % quien)
-		# 4) y 5) Las de los ENEMIGOS, todas mudadas y sin hueco de sprite. Las de los tuyos NO se
-		#    mudan: sus barras se leen arriba, en la fila del grupo (ver combat_figuras_mapa.montar).
-		var mudadas: int = 0
-		for b in pelea._bloques:
-			var col: Control = b.get("columna")
-			if is_instance_valid(col) and col.get_parent() == capa:
-				mudadas += 1
-			var hueco: Control = b.get("actor_wrap")
-			if is_instance_valid(hueco) and hueco.visible:
-				_fallo("%s: una ficha conserva el hueco del sprite" % quien)
-		_afirmar(mudadas == pelea._bloques.size(),
-			"%s: se mudaron %d fichas de %d" % [quien, mudadas, pelea._bloques.size()])
-		for b in pelea._bloques_aliados:
-			var col: Control = b.get("columna")
-			if is_instance_valid(col) and col.get_parent() == capa:
-				_fallo("%s: una ficha de aliado se ha mudado al tablero" % quien)
-	else:
-		_afirmar(not _sin_fondo(pelea), "%s: falta el fondo opaco de siempre" % quien)
-		_afirmar(pelea._bloques_box.visible, "%s: la banda de enemigos tendria que verse" % quien)
+	_afirmar(_sin_fondo(pelea), "%s: hay un fondo opaco tapando la mazmorra" % quien)
+	_afirmar(not pelea._bloques_box.visible,
+		"%s: la banda de enemigos tendria que estar oculta" % quien)
+	var capa: Control = pelea.figuras_mapa._capa
+	_afirmar(is_instance_valid(capa), "%s: no se creo la capa de fichas del mapa" % quien)
+	# 4) y 5) Las de los ENEMIGOS, todas mudadas y sin hueco de sprite. Las de los tuyos NO se
+	#    mudan: sus barras se leen arriba, en la fila del grupo (ver combat_figuras_mapa.montar).
+	var mudadas: int = 0
+	for b in pelea._bloques:
+		var col: Control = b.get("columna")
+		if is_instance_valid(col) and col.get_parent() == capa:
+			mudadas += 1
+		var hueco: Control = b.get("actor_wrap")
+		if is_instance_valid(hueco) and hueco.visible:
+			_fallo("%s: una ficha conserva el hueco del sprite" % quien)
+	_afirmar(mudadas == pelea._bloques.size(),
+		"%s: se mudaron %d fichas de %d" % [quien, mudadas, pelea._bloques.size()])
+	for b in pelea._bloques_aliados:
+		var col: Control = b.get("columna")
+		if is_instance_valid(col) and col.get_parent() == capa:
+			_fallo("%s: una ficha de aliado se ha mudado al tablero" % quien)
 
 	# 6) EL HUD, en los dos modos: es lo que se reutiliza tal cual.
 	_afirmar(is_instance_valid(pelea._actions_box) and pelea._action_buttons.size() == 6,

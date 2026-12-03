@@ -279,9 +279,3 @@ func mover_monton_material(modelo: MaterialItem, a_casa: bool, cuantos: int = -1
 	destino.anadir(modelo, movidos)
 	return movidos
 
-
-# La clave con la que se APILAN los materiales en una rejilla. El TAMAÑO entra: dos peces de la misma
-# especie con tallas distintas no son el mismo objeto (ver inventory_menu._clave_item, que es la misma
-# cuenta y tiene que seguir siendolo).
-func clave_monton(m: MaterialItem) -> String:
-	return Monton.clave_de(m)   # la misma que el baul contado (talla a 0,1 cm): rejilla, venta y baul cuentan igual

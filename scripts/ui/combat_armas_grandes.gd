@@ -279,7 +279,7 @@ func tras_usar(ab: AbilityData, p: Combatant, en_mapa: bool) -> Array:
 		for al in _pantalla._aliados_vivos():
 			if al == p or not g.has(al):
 				continue
-			if _pantalla.tactico and _pantalla.turno_mapa.pies_de(al).distance_to(_pantalla.turno_mapa.pies_de(p)) > AbilityData.OIDO_RADIO:
+			if _pantalla.turno_mapa.pies_de(al).distance_to(_pantalla.turno_mapa.pies_de(p)) > AbilityData.OIDO_RADIO:
 				continue
 			g[al] = float(g[al]) + U * ab.barra_aliados_cerca
 			oyen.append(al.nombre)
@@ -313,19 +313,6 @@ func al_empezar_turno(p: Combatant) -> void:
 		p.impulso = 0
 	p.impulso_ok = false
 
-
-# REPLICA EN LA FILA (sin mapa): a los que se llevaron el golpe, al empezar su siguiente turno.
-func replica_en_fila(p: Combatant) -> Array:
-	var out: Array = []
-	if p == null or not p.has_meta(&"replica_fila"):
-		return out
-	var d: Dictionary = p.get_meta(&"replica_fila")
-	p.remove_meta(&"replica_fila")
-	var ab: AbilityData = d["ab"]
-	for e in d["a"]:
-		if is_instance_valid(e) and (e as Combatant).is_alive():
-			out.append(golpe_de_zona(p, ab, e, ab.replica, "réplica"))
-	return out
 
 
 # UN GOLPE DE LAS ZONAS (Replica, Temblor que sigue): 'frac' del golpe de la habilidad contra ESE enemigo (con su defensa;

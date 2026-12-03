@@ -93,7 +93,7 @@ func _ready() -> void:
 	await _abrir_pelea_con_un_enemigo()
 	_ok(Game.en_pelea.hay_pelea_en_pantalla(), "se abre la pelea")
 	var pt: Node = Net.peleas._pantalla_combate()
-	_ok(pt != null and bool(pt.get("tactico")) and Game.arena_mapa.pelea_tactica_en_curso(), "en la mazmorra es TACTICA y veo su arena")
+	_ok(pt != null and (pt.get("turno_mapa") != null) and Game.arena_mapa.pelea_tactica_en_curso(), "en la mazmorra es TACTICA y veo su arena")
 	_ok(Net.peleas.espejando() and Net.peleas.ejecutor_de(Net.peleas._pelea_sigo) == 1,
 		"la ejecuta la sala y yo la espejo (pelea %d)" % Net.peleas._pelea_sigo)
 	_ok(not Game.en_pelea.combate_activo(), "en mi PC no se simula ningun enemigo de la pelea")
@@ -139,13 +139,13 @@ func _ready() -> void:
 	var dur_antes: float = Game.desgaste.durabilidad_slot("main", Game.lider())
 	t = 0.0
 	var mia: Node = Net.peleas._pantalla_combate()
-	var plazo: float = 150.0 if is_instance_valid(mia) and bool(mia.get("tactico")) else 90.0
+	var plazo: float = 150.0 if is_instance_valid(mia) and (mia.get("turno_mapa") != null) else 90.0
 	while is_instance_valid(mia) and t < plazo and not (mia.acabada() if mia.has_method("acabada") else true):
 		if int(mia.get("_state")) == 1 and not _caja_abierta(mia):
 			var b: BaseButton = (mia.get("_action_buttons") as Dictionary).get(0)
 			if b != null and not b.disabled and b.is_visible_in_tree():
 				b.pressed.emit()
-			elif bool(mia.get("tactico")):
+			elif (mia.get("turno_mapa") != null):
 				await _andar_hacia_objetivo(mia)
 		if fmod(t, 5.0) < 0.26:
 			_traza_tactico(mia, t)

@@ -607,10 +607,6 @@ func pociones_de_seleccion(receta: RecipeData, seleccion: Array) -> int:
 	return maxi(0, n)
 
 
-# ¿Se puede fabricar al menos UNA poción con esta seleccion?
-func seleccion_valida(receta: RecipeData, seleccion: Array) -> bool:
-	return pociones_de_seleccion(receta, seleccion) >= 1
-
 
 # Lo que se va a gastar DE VERDAD de cada ingrediente (array paralelo a receta.ingredientes).
 # Es la seleccion recortada a lo justo para las n pociones que salen: el resto se queda en el

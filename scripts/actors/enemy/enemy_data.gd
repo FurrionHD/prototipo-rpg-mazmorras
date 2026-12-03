@@ -160,9 +160,6 @@ func centro_golpe_en(mult: float = 1.0, mira: Vector2 = Vector2.DOWN) -> Vector2
 # proporcion: si entrara, le robaria puntos a la Fuerza y la Resistencia de todos los enemigos.
 @export_range(-1, 999) var voluntad: int = -1
 
-func peso_voluntad() -> int:
-	return magia if voluntad < 0 else voluntad
-
 # LOS PESOS QUE MANDAN para una mutacion: los suyos (MutacionData.pesos) encima de los de este enemigo. La Voluntad sin
 # poner sigue siendo "la de su Magia", pero la de la MUTACION si la cambia.
 func pesos_de(mutacion: StringName = &"") -> Dictionary:
@@ -512,10 +509,6 @@ func drop_factor_piso(piso: int) -> float:
 # del Rey Slime se pega a los pies; la piedra del Minotauro no. Ver DungeonFloor.freno_en.
 @export_range(0.3, 1.0) var sala_freno: float = 1.0
 
-
-# Suma total de los PESOS (para normalizar la distribucion).
-func peso_total() -> float:
-	return float(fuerza + resistencia + destreza + agilidad + magia)
 
 
 # Sub-franja [min, max] de la SUMA de habilidades para ESTE arquetipo en el piso

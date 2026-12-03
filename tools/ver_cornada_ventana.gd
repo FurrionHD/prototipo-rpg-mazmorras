@@ -68,7 +68,7 @@ func _correr() -> void:
 	for n in get_tree().root.get_children():
 		if n is CanvasLayer:
 			for h in n.get_children():
-				if h.get("tactico") != null:
+				if h.get("turno_mapa") != null:
 					_combat = h
 	_tm = _combat.turno_mapa
 	_mino = _combat._enemies[0]

@@ -53,7 +53,7 @@ func _correr() -> void:
 	sala.poner("res://scenes/actors/enemy/rata.tres", Vector2(200, -40))
 	await _esperar(25)
 	var combat: Node = await sala.pelear()
-	if combat == null or not combat.tactico:
+	if combat == null:
 		print("MAL: la pelea no se abre o no es tactica")
 		get_tree().quit(1)
 		return

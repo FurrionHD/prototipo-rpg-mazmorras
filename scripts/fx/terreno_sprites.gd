@@ -165,10 +165,6 @@ const CAPAS := {
 }
 
 
-static func es_overlay(capa: String) -> bool:
-	return bool((CAPAS[capa] as Dictionary)["overlay"])
-
-
 static func frames_de(capa: String) -> int:
 	return int((CAPAS[capa] as Dictionary)["frames"])
 

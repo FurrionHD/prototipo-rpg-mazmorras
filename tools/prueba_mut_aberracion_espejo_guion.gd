@@ -73,7 +73,7 @@ func _guion() -> void:
 	await pelear_con(await esperar_corro(2))   # (22/11) todos juntos y al del medio
 	await _hasta(func(): return pantalla() != null, 10.0)
 	var p: Node = pantalla()
-	if not _ok_y(p != null and bool(p.tactico), "la pelea se abre en el mapa"):
+	if not _ok_y(p != null, "la pelea se abre en el mapa"):
 		return
 	_ok(Net.peleas.espejando() and Net.peleas.ejecutor_de(Net.peleas._pelea_sigo) == 1,
 		"la lleva la SALA y yo la veo en espejo (como en el juego)")

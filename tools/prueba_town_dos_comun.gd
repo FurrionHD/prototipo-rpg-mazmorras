@@ -76,7 +76,7 @@ func huir() -> bool:
 	if p == null or int(p.get("_state")) != 1 or caja_abierta(p):
 		return false
 	var arena = Game.get("_arena_nodo")
-	var cuerpo = p.turno_mapa.get("_cuerpo") if p.tactico else null
+	var cuerpo = p.turno_mapa.get("_cuerpo")
 	if is_instance_valid(arena) and is_instance_valid(cuerpo):
 		var tramo: Dictionary = arena._tramo_cercano(cuerpo.global_position)
 		if not tramo.is_empty():
@@ -162,7 +162,7 @@ func pelear_hasta_el_final(plazo: float) -> bool:
 # acompañante). En MI turno, mi cuerpo anda hacia el enemigo vivo mas cercano lo que le deja su circulo (radio_de), como
 # lo andaria el jugador; quien lleva la pelea lo recorta a ese circulo igual. Devuelve si se ha movido.
 func acercarme(p: Node) -> bool:
-	if p == null or not p.tactico or int(p.get("_state")) != 1 or caja_abierta(p):
+	if p == null or int(p.get("_state")) != 1 or caja_abierta(p):
 		return false
 	var tm = p.turno_mapa
 	var q = tm.get("_quien")
@@ -202,7 +202,7 @@ func acabar_pelea_suelta() -> void:
 # mas cercano mientras seguia apuntando al primero, fuera de alcance, y pasaba turnos hasta agotar el plazo. Lo que haria
 # un jugador: si al elegido no llega y a otro si, cambiar de objetivo.
 func apuntar_a_tiro(p: Node) -> void:
-	if p == null or not p.tactico or int(p.get("_state")) != 1 or caja_abierta(p):
+	if p == null or int(p.get("_state")) != 1 or caja_abierta(p):
 		return
 	var tm = p.turno_mapa
 	var q = tm.get("_quien")
@@ -218,7 +218,7 @@ func apuntar_a_tiro(p: Node) -> void:
 
 
 func _foto_turno(p: Node) -> String:
-	if p == null or not is_instance_valid(p) or not p.tactico:
+	if p == null or not is_instance_valid(p):
 		return ""
 	var tm = p.turno_mapa
 	var q = tm.get("_quien")

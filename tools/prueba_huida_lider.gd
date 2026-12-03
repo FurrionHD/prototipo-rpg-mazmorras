@@ -40,7 +40,7 @@ func _pantalla() -> Node:
 	for n in get_tree().root.get_children():
 		if n is CanvasLayer:
 			for h in n.get_children():
-				if h.get("tactico") != null:
+				if h.get("turno_mapa") != null:
 					return h
 	return null
 

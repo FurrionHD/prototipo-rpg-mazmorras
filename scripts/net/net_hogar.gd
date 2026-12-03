@@ -555,14 +555,6 @@ func _pedir_traer_encargo(id: int) -> void:
 		_difundir_hogar()
 
 
-# DEV (temporal): terminar UNO al 100%, como si hubiera pasado su tiempo entero. Va por la red como
-# los demas para que tambien sirva probando en multi.
-func solicitar_dev_terminar_encargo(id: int) -> void:
-	if Net._soy_cliente():
-		_pedir_dev_terminar_encargo.rpc_id(1, id)
-	elif Game.encargos_grupo.dev_terminar_encargo(id):
-		_difundir_hogar()
-
 
 @rpc("any_peer", "call_remote", "reliable", Canal.HOGAR)
 func _pedir_dev_terminar_encargo(id: int) -> void:

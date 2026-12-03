@@ -52,19 +52,6 @@ func preparar(piso: int, gen: DungeonGenerator, semilla: int) -> void:
 		ancla = gen.salas[0].get_center()
 
 
-# ¿Esta celda es ya del tramo NUEVO? En un piso normal, todas.
-func es_nuevo(c: Vector2i) -> bool:
-	if not activa:
-		return true
-	var d2: float = Vector2(c - ancla).length_squared()
-	# Los dos atajos se llevan la inmensa mayoria de las celdas del piso sin tocar el ruido: solo
-	# el anillo de la frontera (unas ciento y pico celdas) llega a preguntarselo.
-	if d2 > (RADIO + IRREGULAR) * (RADIO + IRREGULAR):
-		return true
-	if d2 < (RADIO - IRREGULAR) * (RADIO - IRREGULAR):
-		return false
-	return sqrt(d2) > _radio_en(c)
-
 
 # El id de fuente del TileSet para esta celda. Los ids van en el mismo orden que
 # TerrenoSprites.tramos_de: 0 = el tramo viejo, los de en medio los escalones de mezcla, y el

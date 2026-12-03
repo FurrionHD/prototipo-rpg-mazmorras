@@ -192,7 +192,7 @@ func roster_para_espejo() -> Dictionary:
 	# EN EL MAPA: la arena viaja con el roster, y el espejo se monta en el mapa si la trae (ver
 	# Game.en_pelea.abrir_combate_espejo). Sin ella, el espejo abre la pantalla de siempre.
 	var a: Rect2i = _pantalla.arena_celdas
-	if _pantalla.tactico and a.has_area():
+	if a.has_area():
 		r["arena"] = [a.position.x, a.position.y, a.size.x, a.size.y]
 		if not _pantalla.arena_mascara.is_empty():
 			r["arena_m"] = _pantalla.arena_mascara
@@ -201,7 +201,7 @@ func roster_para_espejo() -> Dictionary:
 
 func _cria_sin_formar(c: Combatant) -> bool:
 	var i: int = _pantalla._enemies.find(c)
-	if not _pantalla.tactico or i < 0 or not _pantalla._slots_invocados.has(i):
+	if i < 0 or not _pantalla._slots_invocados.has(i):
 		return false
 	var cu: Node2D = _pantalla.turno_mapa.cuerpo_de(c)
 	# UN CUERPO QUE AUN NO ES EL SUYO tambien cuenta como sin formar (27/10): la primera cria del brotado estrena el hueco
@@ -325,8 +325,7 @@ func aplicar_roster(roster: Dictionary) -> void:
 			_pantalla._gauge.erase(_pantalla._enemies[i])
 			# (09/10) Su cuerpo se muere y se desvanece YA: si el hueco se reestrena antes de que llegue su apagado
 			# (combat_espejo._toca_apagar espera a los impactos), el cadaver se quedaba de pie el resto de la pelea.
-			if _pantalla.tactico:
-				_pantalla.turno_mapa.morir_en_mapa(_pantalla._enemies[i])
+			_pantalla.turno_mapa.morir_en_mapa(_pantalla._enemies[i])
 			_pantalla._enemies[i] = c
 			_pantalla.altas._revivir_bloque(i, c)
 		else:
@@ -337,7 +336,7 @@ func aplicar_roster(roster: Dictionary) -> void:
 		_pantalla._gauge[c] = 0.0
 		if _pantalla._timeline != null:
 			_pantalla._timeline.anadir(c, c.color_visual, null, str(i + 1))
-		if bool(d.get("cria", false)) and _pantalla.tactico:
+		if bool(d.get("cria", false)):
 			_pantalla.turno_mapa.cria_por_llegar(c)
 	# battle_enemies es una referencia COMPARTIDA (la usa el escudo del Rey Slime para contar
 	# slimes vivos): al cambiar la lista hay que repartirla otra vez.
@@ -381,7 +380,7 @@ func instantanea() -> Dictionary:
 		"huida": _pantalla._acabo_huyendo,   # (26/10) acabo porque huisteis: lo mira Game._aplicar_huida
 		"rev": _rev, "vel": _pantalla._vel_pelea,
 		# Los CIRCULOS MAGICOS (26/09): quien recita, que magia y cuantas frases, y como acabaron los ultimos.
-		"circ": _pantalla.turno_mapa.circulos_para_red() if _pantalla.tactico else {}}
+		"circ": _pantalla.turno_mapa.circulos_para_red()}
 
 
 # Las frases escritas desde la ultima instantanea (como mucho _LOG_TROZO_MAX, las ultimas).
@@ -521,7 +520,7 @@ func aplicar_instantanea(snap: Dictionary) -> void:
 		_rev_pedida = true
 		Net.peleas.pedir_roster_pelea()
 	_volcar(_pantalla._aliados, snap.get("a", []))
-	if _pantalla.tactico and snap.get("circ") is Dictionary:
+	if snap.get("circ") is Dictionary:
 		_pantalla.turno_mapa.aplicar_circulos_red(snap["circ"])
 	_volcar(_pantalla._enemies, snap.get("e", []))
 	_apagar_caidos()
@@ -831,8 +830,7 @@ func turno_mio(idx: int, seq: int = 0, radio: float = 0.0, preps: Array = [], ma
 	_pantalla._mostrar_acciones()
 	# EN EL MAPA: a andar, con el radio que me manda quien lleva la pelea. El cuerpo es el MIO, el de
 	# verdad; su posicion la ven los demas por el canal del jugador.
-	if _pantalla.tactico:
-		_pantalla.turno_mapa.empezar_turno(_pantalla._player, radio, not preps.is_empty())
+	_pantalla.turno_mapa.empezar_turno(_pantalla._player, radio, not preps.is_empty())
 
 
 # ESPEJO: le pone al maniqui todo lo que la barra de acciones necesita para ELEGIR, copiado del
@@ -998,7 +996,7 @@ func aplicar_accion_remota(accion: Dictionary, emisor: int = 0) -> void:
 	# EN EL MAPA: donde dejo su personaje al elegir, sellado con esta misma respuesta. Se apunta YA,
 	# antes de resolver nada, porque el golpe se resuelve desde ahi. Nunca tumba la accion: una
 	# posicion rara se recorta, no se rechaza (ver turno_mapa.anotar_pos_remota).
-	if _pantalla.tactico and accion.has("pos"):
+	if accion.has("pos"):
 		_pantalla.turno_mapa.anotar_pos_remota(_pantalla._player, accion.get("pos", []))
 
 	# Y LAS PUERTAS SE MIRAN AQUI TAMBIEN. Una accion que llega por red no puede validarse solo en el
@@ -1011,11 +1009,10 @@ func aplicar_accion_remota(accion: Dictionary, emisor: int = 0) -> void:
 	# silencien (aqui y en local: es la misma regla), o el invitado perderia el mana por un camino que
 	# al de al lado no le pasa.
 	# (Enraizado en el mapa no bloquea nada: solo clava en el sitio, ver combat._pasa_el_turno.)
-	var bloqueada: bool = (tipo == "habilidad" and (_pantalla._player.silenciado()
-			or (_pantalla._player.enraizado() and not _pantalla.tactico))) \
+	var bloqueada: bool = (tipo == "habilidad" and (_pantalla._player.silenciado())) \
 		or (tipo == "magia" and _pantalla._player.silenciado())
 	# ENROSCADO (el ciempies, en el mapa): solo vale pasar; cualquier otra cosa se queda en forcejear.
-	if _pantalla.tactico and _pantalla._player.enroscado() and tipo != "esperar":
+	if _pantalla._player.enroscado() and tipo != "esperar":
 		print("[combate] '%s' de %s rechazada: esta enroscado" % [tipo, _pantalla._player.nombre])
 		_fin_de_espera()
 		_pantalla._accion_esperar()
@@ -1041,7 +1038,7 @@ func aplicar_accion_remota(accion: Dictionary, emisor: int = 0) -> void:
 			# versiones distintas: con 134 falsos no delata nada.
 			# EN EL MAPA, su pantalla le dejo pegar con lo que veia. Si con la posicion sellada no llega,
 			# se apunta y se resuelve igual: nunca se rechaza un turno (congelaria la pelea).
-			if _pantalla.tactico and not _pantalla.turno_mapa.llega(_pantalla._player, _pantalla._objetivo()):
+			if not _pantalla.turno_mapa.llega(_pantalla._player, _pantalla._objetivo()):
 				_pantalla._traza_add("ATACAR de %s FUERA DE ALCANCE aqui (hueco %.0f, alcance %.0f): lo resuelvo igual" % [
 					_pantalla._player.nombre,
 					_pantalla.turno_mapa.hueco_entre(_pantalla._player, _pantalla._objetivo()),
@@ -1064,13 +1061,13 @@ func aplicar_accion_remota(accion: Dictionary, emisor: int = 0) -> void:
 					break
 			if elegida != null:
 				# EN EL MAPA, a donde la apunto (sellado): la huella se rehace aqui desde su posicion.
-				if _pantalla.tactico and accion.has("apunte"):
+				if accion.has("apunte"):
 					_pantalla.turno_mapa.anotar_apunte(accion.get("apunte", []))
 				var ia_h: int = int(accion.get("aliado", -1))
 				_pantalla._hab_aliado = _pantalla._aliados[ia_h] if ia_h >= 0 and ia_h < _pantalla._aliados.size() else null
 				# (10/11) PROVOCADO: la sala lo vuelve a mirar con el apunte sellado. Si no pilla a quien le provoco, no se
 				# pierde el turno: pega su basico a el (su objetivo fijado).
-				if _pantalla.tactico and _provocado_no_deja(_pantalla.turno_mapa.bloqueo_provocado(elegida, _pantalla._player), tipo, emisor):
+				if _provocado_no_deja(_pantalla.turno_mapa.bloqueo_provocado(elegida, _pantalla._player), tipo, emisor):
 					return
 				_pantalla.habilidades._usar_habilidad(elegida)
 			else:
@@ -1090,7 +1087,7 @@ func aplicar_accion_remota(accion: Dictionary, emisor: int = 0) -> void:
 				var al_m: Combatant = _pantalla._aliados[ia_m] if ia_m >= 0 and ia_m < _pantalla._aliados.size() else null
 				# EN EL MAPA, el sitio que apunto (sellado). Sin el, false: aqui no se apunta por el.
 				var pt_m: Array = accion.get("punto", [])
-				if _pantalla.tactico and pt_m.size() >= 2:
+				if pt_m.size() >= 2:
 					_pantalla.turno_mapa.apunte = Vector2(float(pt_m[0]), float(pt_m[1]))
 					_pantalla.turno_mapa._hay_apunte = true
 					if _provocado_no_deja(_pantalla.turno_mapa.bloqueo_provocado(null, _pantalla._player, hechizo), tipo, emisor):
@@ -1229,7 +1226,7 @@ func _difundir_atb(delta: float) -> void:
 		r.append(float(_pantalla._gauge.get(e, 0.0)) / _pantalla.UMBRAL)
 	# EN EL MAPA, detras de las barras: el circulo de quien tiene el turno (4 floats, ver turno_mapa.estado_red).
 	var paq: PackedByteArray = empaquetar_atb(r,
-		_pantalla.turno_mapa.estado_red() if _pantalla.tactico else PackedFloat32Array())
+		_pantalla.turno_mapa.estado_red())
 	# SOLO SI CAMBIA (29/10): mientras alguien elige, las barras estan quietas. Un latido por si se pierde el ultimo.
 	var ahora: int = Time.get_ticks_msec()
 	if paq == _ult_atb and ahora - _ult_atb_ms < LATIDO_ATB_MS:
@@ -1703,7 +1700,7 @@ func aplicar_atb(paq: PackedByteArray) -> void:
 	# pelea, no se puede leer una barra como circulo ni al reves.
 	for i in mini(_pantalla._enemies.size(), ratios.size() - n):
 		_fijar_objetivo_atb(_pantalla._enemies[i], float(ratios[n + i]) * _pantalla.UMBRAL)
-	if _pantalla.tactico and (d[1] as PackedFloat32Array).size() >= 4:
+	if (d[1] as PackedFloat32Array).size() >= 4:
 		_pantalla.turno_mapa.aplicar_red(d[1])
 
 
@@ -1904,10 +1901,9 @@ func _responder_al_anfitrion(accion: Dictionary) -> void:
 	accion["seq"] = _seq_espejo
 	# EN EL MAPA, donde he dejado a mi personaje: sellado con la accion (ver turno_mapa.pos_para_red).
 	# Se lee ANTES de _ocultar_cajas y del cambio de estado, que dan el turno por acabado.
-	if _pantalla.tactico:
-		var pos: Array = _pantalla.turno_mapa.pos_para_red()
-		if not pos.is_empty():
-			accion["pos"] = pos
+	var pos: Array = _pantalla.turno_mapa.pos_para_red()
+	if not pos.is_empty():
+		accion["pos"] = pos
 	_seq_contestada = _seq_espejo
 	_pantalla._ocultar_cajas()
 	_pantalla._state = _pantalla.State.ADVANCING

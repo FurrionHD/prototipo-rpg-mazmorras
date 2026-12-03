@@ -129,8 +129,6 @@ static func _extra(estado: int, elem: int) -> String:
 # Los de su bando que tiene pegados (solo en el mapa: en la fila no hay "al lado").
 func _pegados(victima: Combatant) -> Array:
 	var out: Array = []
-	if not _pantalla.tactico:
-		return out
 	var suyos: Array = _pantalla._vivos() if _pantalla._enemies.has(victima) else _pantalla._aliados
 	for v in suyos:
 		if v != victima and v.is_alive() and not v.no_elegible() \
@@ -185,7 +183,7 @@ func _extiende(atacante: Combatant, victima: Combatant) -> void:
 			continue
 		if EXTIENDE_ESTADOS.has(id) and (not lleva.has(id) or e.magnitude > lleva[id].magnitude):
 			lleva[id] = e
-	if lleva.is_empty() or not _pantalla.tactico:
+	if lleva.is_empty():
 		return
 	var pegados: Array = _pegados(victima)
 	if pegados.is_empty() or not _salta_ya():

@@ -75,7 +75,7 @@ func _correr() -> void:
 	for n in get_tree().root.get_children() + sala.capas():
 		if n is CanvasLayer:
 			for h in n.get_children():
-				if h.get("tactico") != null:
+				if h.get("turno_mapa") != null:
 					combat = h
 	if combat == null or combat._aliados.size() < 2:
 		print("MAL: hace falta una pelea con dos aliados (hay %d)" % (0 if combat == null else combat._aliados.size()))

@@ -29,7 +29,6 @@ const ESCALA_TACTIL := 1.3
 
 const FONDO := Color(0.05, 0.06, 0.08, 0.80)
 const BORDE := Color(0.62, 0.55, 0.42, 0.95)
-const BORDE_LUZ := Color(1.0, 0.92, 0.72, 0.18)
 const COLOR_CARRIL := Color(0.14, 0.13, 0.13, 0.95)
 const TEXTO := Color(0.93, 0.90, 0.84)
 const TEXTO_SUAVE := Color(0.70, 0.68, 0.64)

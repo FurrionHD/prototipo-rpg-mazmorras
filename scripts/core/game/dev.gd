@@ -285,33 +285,6 @@ func _dev_print_loadout() -> void:
 
 
 # --- PRUEBAS: ciclar el SET de armadura con la tecla J (ninguna/ligera/media/pesada) ---
-var _dev_armor_sets: Array[String] = ["", "cuero", "hierro", "hierro_completo", "placas"]
-var _dev_armor_idx: int = 0
-
-func _dev_cycle_armor() -> void:
-	_dev_armor_idx = wrapi(_dev_armor_idx + 1, 0, _dev_armor_sets.size())
-	var pref: String = _dev_armor_sets[_dev_armor_idx]
-	if pref == "":
-		Game.equipped_casco = null
-		Game.equipped_pecho = null
-		Game.equipped_manos = null
-		Game.equipped_pantalones = null
-		Game.equipped_botas = null
-	else:
-		Game.equipped_casco = load("res://resources/armor/%s_casco.tres" % pref)
-		Game.equipped_pecho = load("res://resources/armor/%s_pecho.tres" % pref)
-		Game.equipped_manos = load("res://resources/armor/%s_manos.tres" % pref)
-		Game.equipped_pantalones = load("res://resources/armor/%s_pantalones.tres" % pref)
-		Game.equipped_botas = load("res://resources/armor/%s_botas.tres" % pref)
-	_dev_print_armor()
-
-func _dev_print_armor() -> void:
-	var am := Game.ficha.armor_mods()
-	var nombre_set: String = "SIN ARMADURA" if _dev_armor_sets[_dev_armor_idx] == "" \
-		else _dev_armor_sets[_dev_armor_idx]
-	print("[dev] Armadura: ", nombre_set, "  | DEF+:", am["def_bonus"],
-		" reduccion:", snappedf(float(am["reduction"]) * 100.0, 0.1), "%",
-		"  vel armadura ×", snappedf(float(am["velocidad_mult"]), 0.01))
 
 
 # ============================================================
@@ -320,32 +293,6 @@ func _dev_print_armor() -> void:
 #  cuanta stat te daria. Sirve para afinar el reparto de la Destreza (cristal vs planta)
 #  con datos y no a ojo: mira la curva ENTERA (piso 1, 5, 13), no un piso suelto.
 # ============================================================
-func dev_curva_recoleccion(pisos: Array = [1, 3, 5, 8, 13]) -> void:
-	var piso_real: int = Game.current_floor
-	var vetas: MaterialTable = load("res://resources/world/vetas.tres")
-	var plantas: MaterialTable = load("res://resources/world/plantas.tres")
-	print("[dev] curva de recoleccion con F:", Game.player_fuerza, " D:", Game.player_destreza)
-	for p in pisos:
-		Game.current_floor = int(p)
-		var linea: String = "   piso %2d |" % int(p)
-		for tabla in [vetas, plantas]:
-			if tabla == null:
-				continue
-			for e in tabla.disponibles(int(p)):
-				var m: MaterialData = (e as MaterialEntry).material
-				var es_veta: bool = m.es_veta()
-				var stat: float = float(Game.excelia.stat_total("fuerza") if es_veta else Game.excelia.stat_total("destreza"))
-				var suelo: float = Game.recolectar.MINERIA_FUERZA_FLOOR if es_veta else Game.recolectar.HERB_DESTREZA_FLOOR
-				var d: float = Game.recolectar._exigencia_material(m) / (stat * Game.recolectar.RECOLECCION_STAT_PESO + suelo)
-				var dif: float = Game.excelia.curva_reto(d,
-					Game.recolectar.MINERIA_PIVOTE if es_veta else Game.recolectar.HERB_PIVOTE,
-					Game.recolectar.MINERIA_SLOPE if es_veta else Game.recolectar.HERB_SLOPE,
-					Game.recolectar.MINERIA_RETO_MAX if es_veta else Game.recolectar.HERB_RETO_MAX)
-				var base: float = Game.recolectar.GAIN_FUERZA_MINERIA if es_veta else Game.recolectar.GAIN_DESTREZA_PLANTA
-				linea += "  %s d=%.2f -> %s +%.2f |" % [m.nombre, d,
-					"FUE" if es_veta else "DES", dif * base]
-		print(linea)
-	Game.current_floor = piso_real
 
 
 # ============================================================
@@ -356,27 +303,3 @@ func dev_curva_recoleccion(pisos: Array = [1, 3, 5, 8, 13]) -> void:
 #  no distingue un balance malo de una mala racha.
 #  Las probabilidades son POR CADAVER EXTRAIDO: si no haces la extraccion, no cae nada.
 # ============================================================
-func dev_curva_drops(pisos: Array = [1, 2, 3, 4, 6, 8, 10, 12]) -> void:
-	# Por el MANIFIESTO, no por DirAccess: en el .exe exportado esto salia sin una sola fila.
-	var nombres: Array = Game.plantillas_item.rutas_enemigos().duplicate()
-	nombres.sort()
-	print("[dev] curva de drops (%% por cadaver EXTRAIDO; '-' = no aparece en ese piso)")
-	var cab: String = "%-20s |" % "enemigo"
-	for p in pisos:
-		cab += " piso %-2d  |" % int(p)
-	print(cab)
-	for ruta in nombres:
-		var data: EnemyData = load(ruta) as EnemyData
-		if data == null or (data.drop_material == null and data.nucleo == null):
-			continue
-		var linea: String = "%-20s |" % str(ruta).get_file().get_basename()
-		for p in pisos:
-			var piso: int = int(p)
-			if piso < data.drop_piso_debut:
-				linea += "    -    |"
-				continue
-			var fp: float = data.drop_factor_piso(piso)
-			var mat: float = (data.drop_chance if data.drop_material != null else 0.0) * fp
-			var nuc: float = (data.nucleo_chance if data.nucleo != null else 0.0) * fp
-			linea += " %3.0f/%-3.0f |" % [mat * 100.0, nuc * 100.0]
-		print(linea, "   (mat/nucleo, debut ", data.drop_piso_debut, " pleno ", data.drop_piso_pleno, ")")

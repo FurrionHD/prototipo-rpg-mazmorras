@@ -148,7 +148,3 @@ static func duracion_de(d: MaterialData, calidad: int) -> float:
 		return 0.0
 	var base: float = float(DURACION.get(d.id, 240.0))
 	return base * (1.0 + CALIDAD_MULT * MaterialItem.score_de(calidad))
-
-
-static func es_combustible(m: MaterialItem) -> bool:
-	return m != null and m.data != null and int(m.data.tipo) == MaterialData.Tipo.COMBUSTIBLE

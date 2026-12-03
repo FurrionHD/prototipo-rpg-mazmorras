@@ -1134,10 +1134,6 @@ static func se_puede_disipar(id: int) -> bool:
 	return not bool(def(id).get("pasiva", false))
 
 
-# ¿Es una PASIVA de su ficha, de las que se ven como buff (no se gasta, no se disipa)?
-static func es_pasiva(id: int) -> bool:
-	return bool(def(id).get("pasiva", false))
-
 
 static func def(id: int) -> Dictionary:
 	return _defs.get(id, {})

@@ -768,15 +768,6 @@ func _def_del_equipo(c: Combatant) -> float:
 	return con - sin_ella
 
 
-# El multiplicador que tu Resistencia aplica a TODA la defensa. La formula no se reescribe:
-# defense_jugador con base 1.0 devuelve exactamente ese factor.
-func _factor_resistencia(c: Combatant) -> float:
-	if not c.stats_multiplicativas:
-		return 0.0   # los enemigos van por la formula aditiva: aqui ese factor no significa nada
-	var ab := Abilities.new()
-	ab.resistencia = c.abilities_eff().resistencia
-	return StatsMath.defense_jugador(ab, 1.0)
-
 
 # LA REJILLA de un aliado. Cada stat fisica con su gemela magica JUSTO DEBAJO (ataque/ataque
 # magico, defensa/defensa magica, velocidad/vel. recitado) en vez de un bloque "Magia" aparte al

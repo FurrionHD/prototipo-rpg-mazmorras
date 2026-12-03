@@ -151,8 +151,6 @@ const EVASION_STEP := 0.02        # +esquiva (ligeras/medias)
 # el hierro se queda en la mitad. Indices = ArmorData.tipo (0 cuero, 1 hierro, 2 hierro completo,
 # 3 placas); las dos pesadas no tienen Evasion (su eje es Resist. criticos), por eso van a 0.
 const EVASION_CAP_TIPO := [0.20, 0.10, 0.0, 0.0, 0.20]   # la TELA (4), como el cuero
-# Respaldo para quien pregunte el tope "en general" (la ficha de una pieza suelta).
-const EVASION_CAP := 0.20
 
 
 # El tope de esquiva de una CLASE de armadura (ArmorData.tipo). Fuera de rango -> 0.
@@ -232,12 +230,6 @@ static func eficacia_de_arma(rareza: int, mejoras: Dictionary) -> float:
 	var base: float = EFICACIA_BASE_RAREZA * float(maxi(rareza, 0)) \
 		+ EFICACIA_BASE_POR_MEJORA * float(mejoras_combate(mejoras))
 	return base + dim_sum(EFICACIA_STEP, _count(mejoras, EFICACIA)) * rareza_mult(rareza)
-# Tope de resistencia a estados. Era 0.50 y se sube al 100%: el techo artificial dejaba la mejora
-# Resistencia muerta en cuanto juntabas armadura mejorada + escudo, y a partir de ahi subirla no
-# hacia nada. Quien la deja de mandar es el RESISTENCIA_STEP (0.03 por punto, decreciente), que ya
-# hace inalcanzable el 100% en la practica. Un 1.0 literal seria inmunidad, y para eso ya esta
-# Combatant.es_inmune(), que es la via explicita y deliberada.
-const RESISTENCIA_CAP := 1.0
 # ESCUDOS. El Refuerzo es la unica via para subir el bloqueo (ni el tier ni la rareza lo tocan:
 # ver shield_mods). No tiene tope propio: el dim_sum asintota en STEP/(1-DECAY) = +0.25, por el REFUERZO_MULT de su
 # tamaño (30/11: x0,6/x1/x1,4 = +15/+25/+35), asi que la capa del escudo va de 0.25/0.30/0.35 a 0.40/0.55/0.70. Con la

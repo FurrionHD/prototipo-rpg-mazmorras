@@ -51,10 +51,6 @@ func es_armadura_cosida(base: Resource) -> bool:
 func es_armadura_tela(base: Resource) -> bool:
 	return base is ArmorData and int((base as ArmorData).tipo) == ArmorData.Tipo.TELA
 
-func score_forja(base: Resource, metal: MaterialData, selecciones: Array) -> float:
-	return Forge.score_final(score_material_forja(base, metal, selecciones),
-		Forge.bonus_herreria(_oficio_forja_activo(base)), Forge.bonus_metal(metal))
-
 
 # El score SOLO del material que se va a gastar (sin oficio ni metal), 0..1.5. Lo pinta el menu:
 # hay que sacarlo de aqui y no restandoselo al score final, porque score_final ya no es una suma
@@ -157,34 +153,6 @@ func score_uds(lote) -> float:
 	return 0.0 if uds <= 0.0 else suma / uds
 
 
-# El METAL que pide esta pieza: la CHAPA si es armadura, el LINGOTE si es arma. La UI le pide
-# a Game el material concreto en vez de decidirlo ella.
-func metal_de_forja(base: Resource, idx: int) -> MaterialData:
-	# CONOCIDOS: el indice viene de los botones del menu, y el menu solo pinta los que conoces.
-	var lista: Array = Game.materiales_taller.metales_conocidos_de(base)
-	if lista.is_empty():
-		return null
-	return lista[clampi(idx, 0, lista.size() - 1)]
-
-
-# ¿Cubren estas selecciones el coste de forjar `base`? (y no piden mas de lo que hay en el baul)
-# Si algun ingrediente no existe a la altura del metal (material null), esta pieza no se forja:
-# es lo que frena la armadura T2/T3 (no hay cuero que no sea el de rata). Ver ingredientes_forja.
-func forja_valida(base: Resource, metal: MaterialData, selecciones: Array) -> bool:
-	if base == null or metal == null:
-		return false
-	var ings: Array = Game.materiales_taller.ingredientes_forja(base, metal)
-	if selecciones.size() != ings.size():
-		return false
-	for i in ings.size():
-		var mat: MaterialData = ings[i]["material"]
-		if mat == null:
-			return false
-		if not _sel_disponible(mat, selecciones[i]):
-			return false
-		if uds_seleccion(selecciones[i]) < int(ings[i]["uds"]):
-			return false
-	return true
 
 # ¿Tienes en el baul lo que dice la seleccion? (la UI ya lo acota, pero la math no se fia)
 func _sel_disponible(mat: MaterialData, dict: Dictionary) -> bool:
@@ -339,25 +307,6 @@ func cuero_de_mochila(hebillas: MaterialData) -> MaterialData:
 	return Game.materiales_taller.cuero_de_tier(Forge.tier_de_metal(hebillas))
 
 
-func mochila_valida(hebillas: MaterialData, sel_heb: Dictionary, sel_cor: Dictionary, sel_cue: Dictionary) -> bool:
-	if hebillas == null:
-		return false
-	var cor: MaterialData = correa_de_mochila(hebillas)
-	var cue: MaterialData = cuero_de_mochila(hebillas)
-	if cor == null or cue == null:
-		return false   # a ese tier aun no le existe su correa (o su curtido)
-	if not _sel_disponible(hebillas, sel_heb) or not _sel_disponible(cor, sel_cor) \
-			or not _sel_disponible(cue, sel_cue):
-		return false
-	return uds_seleccion(sel_heb) >= int(Game.mejora.MOCHILA_COSTE["hebillas"]) \
-		and uds_seleccion(sel_cor) >= int(Game.mejora.MOCHILA_COSTE["correa"]) \
-		and uds_seleccion(sel_cue) >= int(Game.mejora.MOCHILA_COSTE["cuero"])
-
-func fabricar_mochila(hebillas: MaterialData, sel_heb: Dictionary, sel_cor: Dictionary, sel_cue: Dictionary) -> Resource:
-	var out: Array = fabricar_mochila_tanda(hebillas, sel_heb, sel_cor, sel_cue, 1)
-	return null if out.is_empty() else out[0] as Resource
-
-
 # ¿Para CUANTAS piezas llegan estas selecciones en una receta de coste FIJO (mochila, herramienta)?
 # Hermana de piezas_de_seleccion_forja, pero con los materiales y el coste dados a mano: estas dos
 # recetas no salen de Forge.coste (ver HERRAMIENTA_COSTE / MOCHILA_COSTE).
@@ -489,24 +438,6 @@ func tablon_de_herramienta(lingote: MaterialData) -> MaterialData:
 func score_herramienta(lingote: MaterialData, sel_met: Dictionary, sel_tab: Dictionary) -> float:
 	return Forge.score_final(score_seleccion([sel_met, sel_tab]),
 		Forge.bonus_herreria(Game.materiales_taller.herreria_activa()), Forge.bonus_metal_veta(lingote))
-
-func herramienta_valida(tipo: int, lingote: MaterialData, sel_met: Dictionary,
-		sel_tab: Dictionary) -> bool:
-	if lingote == null:
-		return false
-	var tab: MaterialData = complemento_de_herramienta(tipo, lingote)
-	if tab == null:
-		return false   # a ese tier aun no le existe su tablon (o sus hebillas)
-	if not _sel_disponible(lingote, sel_met) or not _sel_disponible(tab, sel_tab):
-		return false
-	var c: Dictionary = coste_herramienta(tipo)
-	return uds_seleccion(sel_met) >= int(c["metal"]) \
-		and uds_seleccion(sel_tab) >= int(c["tablon"])
-
-func fabricar_herramienta(tipo: int, lingote: MaterialData, sel_met: Dictionary,
-		sel_tab: Dictionary) -> Resource:
-	var out: Array = fabricar_herramienta_tanda(tipo, lingote, sel_met, sel_tab, 1)
-	return null if out.is_empty() else out[0] as Resource
 
 
 # ¿Para cuantas herramientas llega lo elegido? (ver piezas_de_coste)

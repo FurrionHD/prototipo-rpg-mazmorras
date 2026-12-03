@@ -105,10 +105,6 @@ func _mios() -> Array:
 	return out
 
 
-func _ocupados() -> int:
-	return _borrador.filter(func(u): return not String(u).is_empty()).size()
-
-
 # --- IZQUIERDA: MIS PERSONAJES ---
 func _pintar_lista() -> void:
 	MenuScaffold.titulo(hogar._lista, "Mis personajes", 15)

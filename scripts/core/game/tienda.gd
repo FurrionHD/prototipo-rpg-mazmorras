@@ -113,13 +113,6 @@ func _sacar_del_hogar(modelo: Resource) -> Resource:
 		return null
 	return Game.baul.sacar_uno(modelo)
 
-# Dos unidades de material son la MISMA a efectos de vender/soltar: misma especie, calidad y TALLA. La
-# talla faltaba: los menus agrupan los peces por talla (valen distinto, ver MaterialItem.valor_estimado)
-# pero aqui se sacaba cualquiera de la especie, asi que vendiendo el monton de 12 cm podia irse el trofeo
-# de 30 y cobrar otra cosa de lo anunciado. roundi, igual que la clave de los montones.
-func _mismo_material(a: MaterialItem, b: MaterialItem) -> bool:
-	return Monton.clave_de(a) == Monton.clave_de(b)
-
 # Lo que te pagan por una poción/grimorio: la misma fraccion que por el equipo. No van al
 # mostrador de recompra (son apilables y el tendero los vende de serie: si te arrepientes,
 # vuelves a comprarlos en la pestaña Tienda).

@@ -412,7 +412,7 @@ func cerrar_tiros_hab() -> void:
 		var g: Dictionary = _golpes_mun[mini(k, _golpes_mun.size() - 1)] if not _golpes_mun.is_empty() else {}
 		var v: Combatant = g.get("c")
 		var clavada: Combatant = v if v != null and not bool(g.get("evadido", false)) else null
-		var al_suelo: Vector2 = _pantalla.turno_mapa.detras_de(p, v) if _pantalla.tactico and v != null else Vector2.INF
+		var al_suelo: Vector2 = _pantalla.turno_mapa.detras_de(p, v) if v != null else Vector2.INF
 		p.municion_disparada.append({"md": _tiros_hab[k]["md"], "cal": int(_tiros_hab[k]["cal"]), "en": clavada,
 			"pos": al_suelo})
 	_tiros_hab = []
@@ -502,7 +502,7 @@ func poner_guardia(pg: Combatant, ab: AbilityData, de_la_habilidad: bool) -> Arr
 				pg.quitar_estado(e.id())
 	# RETO: los enemigos de cerca te ponen arriba en su amenaza (como la Provocacion, sin obligarles).
 	if ab.guardia_reto:
-		var cerca: Array = _pantalla._vivos().filter(func(e): return not _pantalla.tactico 			or _pantalla.turno_mapa.pies_de(e).distance_to(_pantalla.turno_mapa.pies_de(pg)) <= RETO_RADIO)
+		var cerca: Array = _pantalla._vivos().filter(func(e): return _pantalla.turno_mapa.pies_de(e).distance_to(_pantalla.turno_mapa.pies_de(pg)) <= RETO_RADIO)
 		if not cerca.is_empty():
 			_pantalla.objetivos.provocar_amenaza(pg, cerca)
 			out.append("%s reta a %d enemigo%s" % [pg.nombre, cerca.size(), "" if cerca.size() == 1 else "s"])
@@ -818,7 +818,7 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 	# (24/11) HASTA EL MANGO: el critico de esta habilidad pega mas. POR LA ESPALDA: como el Mordisco a traicion enemigo.
 	if result.crit and not is_equal_approx(ab.crit_dano_mult, 1.0):
 		dmg *= ab.crit_dano_mult
-	if ab.extra_espalda > 0.0 and _pantalla.tactico and _pantalla.turno_mapa.por_la_espalda(_pantalla._player, objetivo):
+	if ab.extra_espalda > 0.0 and _pantalla.turno_mapa.por_la_espalda(_pantalla._player, objetivo):
 		dmg *= 1.0 + ab.extra_espalda
 		print("        [%s] por la espalda: +%d %%" % [objetivo.nombre, roundi(ab.extra_espalda * 100.0)])
 	# (26/11) PESO DE LA CARRERA (Avance cubierto): los golpes de arma, segun lo que corriste (_carrera_hab, de 0 a 1).
@@ -827,7 +827,7 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 		print("        [%s] peso de la carrera (%d %%): +%d %%" % [objetivo.nombre, roundi(_carrera_hab * 100.0),
 			roundi(ab.carga_peso_max * _carrera_hab * 100.0)])
 	# (25/11) AL COSTADO (Paso ligero): de lado o por la espalda, desde donde pega.
-	if ab.extra_costado > 0.0 and _pantalla.tactico and _pantalla.turno_mapa.golpe_de_costado(_pantalla._player, objetivo):
+	if ab.extra_costado > 0.0 and _pantalla.turno_mapa.golpe_de_costado(_pantalla._player, objetivo):
 		dmg *= 1.0 + ab.extra_costado
 		print("        [%s] de costado: +%d %%" % [objetivo.nombre, roundi(ab.extra_costado * 100.0)])
 	r.dmg = dmg
@@ -897,7 +897,7 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 				_pantalla._caidos_de_rebote.append(e)   # (02/12) no es de los tocados: sin esto se quedaba a 0 sin darse por caido
 			r.estados.append("·salpica a %s (%d)" % [(e as Combatant).nombre, roundi(ds)])
 	# (27/11) ATRAVESAR (Media espada): sale por la espalda del primero y llega al SIGUIENTE de la linea (uno, una vez).
-	if ab.atraviesa_uno > 0.0 and not _atraveso and _pantalla.tactico:
+	if ab.atraviesa_uno > 0.0 and not _atraveso:
 		_atraveso = true
 		var detras: Combatant = _siguiente_en_linea(ab, objetivo)
 		if detras != null:
@@ -1096,7 +1096,7 @@ func _maza_al_golpe(ab: AbilityData, o: Combatant, i: int, principal: bool, ya_l
 			for e in _pantalla._vivos():
 				if e == o or not _pantalla._gauge.has(e) or e.plantado_por_muro() or e.carne_plantado():
 					continue
-				if _pantalla.tactico and _pantalla.turno_mapa.pies_de(e).distance_to(_pantalla.turno_mapa.pies_de(o)) \
+				if _pantalla.turno_mapa.pies_de(e).distance_to(_pantalla.turno_mapa.pies_de(o)) \
 						> ab.forma_radio + _pantalla.turno_mapa.radio_pisa(e):
 					continue
 				_pantalla._gauge[e] = float(_pantalla._gauge[e]) - _pantalla.UMBRAL * ab.retumbar
@@ -1144,7 +1144,7 @@ func _maza_tras_usar(ab: AbilityData, obj: Combatant) -> Array:
 			for al in _pantalla._aliados_vivos():
 				if al == p:
 					continue
-				var pegado: bool = _pantalla.turno_mapa.llega(p, al) if _pantalla.tactico 					else absi(_pantalla._aliados.find(al) - _pantalla._aliados.find(p)) == 1
+				var pegado: bool = _pantalla.turno_mapa.llega(p, al)
 				if pegado:
 					al.fac_capa_lado = maxf(al.fac_capa_lado, ab.capa_pegados)
 					if not p.fac_cubiertos.has(al):
@@ -1184,7 +1184,7 @@ func _maza_tras_usar(ab: AbilityData, obj: Combatant) -> Array:
 		for e in _pantalla._vivos():
 			if not g.has(e) or e.plantado_por_muro() or e.carne_plantado():
 				continue
-			if _pantalla.tactico and _pantalla.turno_mapa.pies_de(e).distance_to(_pantalla.turno_mapa.pies_de(p)) 					> ab.forma_radio + _pantalla.turno_mapa.radio_pisa(e):
+			if _pantalla.turno_mapa.pies_de(e).distance_to(_pantalla.turno_mapa.pies_de(p)) 					> ab.forma_radio + _pantalla.turno_mapa.radio_pisa(e):
 				continue
 			g[e] = float(g[e]) - U * ab.grito_rugido
 			n_r += 1
@@ -1353,7 +1353,7 @@ func _empezar_carga_jugador(ab: AbilityData) -> void:
 	_pantalla._player.charge_left = ab.carga_turnos
 	_pantalla._player.carga_golpes = 0   # (02/12) Rabia contenida: cuenta desde aqui
 	# (02/12) LO VEN VENIR (Tajo del verdugo): los de su huella, al verle cargar, pierden barra.
-	if ab.carga_retrasa > 0.0 and _pantalla.tactico:
+	if ab.carga_retrasa > 0.0:
 		var n_v: int = 0
 		for o in _pantalla.turno_mapa.reparto_de_carga(_pantalla._player):
 			var c: Combatant = o["c"]
@@ -1368,7 +1368,7 @@ func _empezar_carga_jugador(ab: AbilityData) -> void:
 	_pantalla._set_log(("⚡ %s se prepara para %s. Si queda Aturdido, se interrumpe. %s" % [_pantalla._player.nombre, ab.nombre,
 		dicho_s]).strip_edges())
 	# CON ARCO O BALLESTA, en el mapa se ve TENSAR: el aire se aprieta hacia el que carga (DistanciaAire.TENSA).
-	if _pantalla.tactico and _pantalla._player.a_distancia:
+	if _pantalla._player.a_distancia:
 		_pantalla.efectos._fx_golpe(_pantalla._player, _pantalla._player, 0.0, false, false, Elementos.Elemento.NINGUNO,
 			CombatFX.Estilo.TENSA_ARCO, 1.3, true)
 	_pantalla._fin_de_eleccion()   # cierra la accion: oculta las cajas y repinta (aqui sale el chip ⚡)
@@ -1441,7 +1441,7 @@ func _espada_larga_tras_usar(ab: AbilityData, p: Combatant) -> Array:
 					for al in reciben:
 						if al == p:
 							continue
-						var cerca: bool = not _pantalla.tactico or _pantalla.turno_mapa.pies_de(al).distance_to(
+						var cerca: bool = _pantalla.turno_mapa.pies_de(al).distance_to(
 							_pantalla.turno_mapa.pies_de(p)) <= BANDERA_RADIO
 						var va = (al as Combatant).get_status(StatusEffects.Id.VOZ_MANDO)
 						if cerca and va != null:
@@ -1501,7 +1501,7 @@ func _espada_larga_tras_usar(ab: AbilityData, p: Combatant) -> Array:
 		for al in _pantalla._aliados_vivos():
 			if al == p:
 				continue
-			var d_l: float = _pantalla.turno_mapa.pies_de(al).distance_to(_pantalla.turno_mapa.pies_de(p)) if _pantalla.tactico else 0.0
+			var d_l: float = _pantalla.turno_mapa.pies_de(al).distance_to(_pantalla.turno_mapa.pies_de(p))
 			if d_l <= lado_d:
 				lado = al
 				lado_d = d_l
@@ -1519,7 +1519,7 @@ func _espada_larga_tras_usar(ab: AbilityData, p: Combatant) -> Array:
 		for al in _pantalla._aliados_vivos():
 			if al == p or not obj_c.is_alive():
 				continue
-			if _pantalla.tactico and not _pantalla.turno_mapa.llega(al, obj_c):
+			if not _pantalla.turno_mapa.llega(al, obj_c):
 				continue
 			var reg_antes: Array = _pantalla.registro.abrir_aparte(al)
 			_pantalla._disparar_un_seguimiento(al, obj_c, 1.0, null, null, p)
@@ -1552,7 +1552,7 @@ func _asustar_cerca(p: Combatant, prob: float) -> Array:
 	var out: Array = []
 	for e in _pantalla._vivos():
 		var c: Combatant = e
-		if _pantalla.tactico and _pantalla.turno_mapa.pies_de(c).distance_to(_pantalla.turno_mapa.pies_de(p)) > ASUSTA_RADIO:
+		if _pantalla.turno_mapa.pies_de(c).distance_to(_pantalla.turno_mapa.pies_de(p)) > ASUSTA_RADIO:
 			continue
 		if not c.es_inmune(StatusEffects.Id.MIEDO) and randf() < StatusEffects.prob_final(prob, p, c, StatusEffects.Id.MIEDO):
 			c.apply_status(StatusEffects.Id.MIEDO, 1)
@@ -2284,8 +2284,7 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 			for al in _pantalla._aliados_vivos():
 				if al == _pantalla._player:
 					continue
-				var dd: float = _pantalla.turno_mapa.pies_de(al).distance_to(_pantalla.turno_mapa.pies_de(_pantalla._player)) \
-					if _pantalla.tactico else 0.0
+				var dd: float = _pantalla.turno_mapa.pies_de(al).distance_to(_pantalla.turno_mapa.pies_de(_pantalla._player))
 				if dd < d_min:
 					d_min = dd
 					cerca_a = al
@@ -2329,7 +2328,7 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 		_pantalla._player.ability_cooldowns[ab] = 0
 		estados_log.append("%s vuelve a estar lista" % ab.nombre)
 	# (24/11) GOLPE Y FUERA: tras clavarla, un salto hacia atras (como el Sorbo de la Vidriada enemigo).
-	if ab.se_aparta > 0.0 and total > 0.0 and _pantalla.tactico and not _pantalla._espejo and obj != null:
+	if ab.se_aparta > 0.0 and total > 0.0 and not _pantalla._espejo and obj != null:
 		_pantalla.turno_mapa.pedir_retirada(_pantalla._player, obj, ab.se_aparta)
 	# RECORTE DE COOLDOWNS: a las OTRAS habilidades, nunca a la suya (ver AbilityData).
 	if ab.reduce_cooldowns > 0:
@@ -2496,7 +2495,7 @@ func dano_de_habilidad_contra(p: Combatant, ab: AbilityData, v: Combatant, sin_e
 
 func filo_de_aire(p: Combatant, ab: AbilityData, ya: Array, obj: Combatant) -> Array:
 	var out: Array = []
-	if p == null or p.runa_filo_dano <= 0.0 or not _pantalla.tactico or _pantalla._espejo \
+	if p == null or p.runa_filo_dano <= 0.0 or _pantalla._espejo \
 			or not _pantalla._aliados.has(p) or not p.is_alive():
 		return out
 	if ab != null and (ab.dano_mult <= 0.0 or ab.forma_a_aliados or ab.es_magico):

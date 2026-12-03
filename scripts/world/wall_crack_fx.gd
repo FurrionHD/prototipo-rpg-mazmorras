@@ -38,7 +38,6 @@ const PIXEL := 1.0
 # (DungeonFloor.color_roca). Asi la grieta no se lee como una raya pintada encima sino como el hueco
 # por el que se ve el fondo, que es lo que tiene que parecer.
 const COL_GRIETA := Color(0.05, 0.05, 0.07)
-const COL_HUECO := Color(0.05, 0.05, 0.07)
 # LOS CUATRO TONOS DEL AGUJERO. El fondo NO es plano: un relleno de un solo color se lee como una
 # silueta pegada encima, y lo que dice "esto es un hueco" es que tenga dentro, fuera y un lado por
 # donde le entra la luz.

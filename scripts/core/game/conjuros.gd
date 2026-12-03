@@ -27,11 +27,6 @@ func apuntar_hechizo_de_entrada(spell: SpellData, enemigo: Node, pj: PersonajeDa
 	_hechizo_entrada_t = HECHIZO_ENTRADA_ESPERA
 
 
-func olvidar_hechizo_de_entrada() -> void:
-	_hechizo_entrada = {}
-	_hechizo_entrada_t = 0.0
-
-
 # EL CANTO QUE TE INTERRUMPIERON. Estabas recitando en el mapa y te ha caido encima una pelea: el
 # conjuro no se tira, se sigue DENTRO por la frase que llevabas. Es la hermana de arriba, y viaja por
 # los mismos dos caminos de entrada; la diferencia es que aqui no hay nada que cobrar ni que

@@ -41,7 +41,6 @@ const CARPETA := "res://assets/sprites/player/"
 const T_VACIO := 0
 const T_SOMBRA_SUELO := 1
 const T_BORDE := 2
-const T_PRIMER_LIBRE := 3
 
 # La geometria cacheada por (capa, animacion, fotograma, direccion, escala). NO por color: ese es el
 # truco que ya usan los bichos y que aqui vale doble, porque el color del jugador ni siquiera entra

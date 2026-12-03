@@ -33,8 +33,6 @@ var _pos_last_ms := 0
 # el mismo golpe" de "ha empezado otro".
 const POSE_MODO := 0b11          # bits 0-1: movement_mode (0 sigilo, 1 andar, 2 correr)
 const POSE_DESENV := 1 << 2      # bit 2: lleva el arma fuera
-const POSE_VARIANTE := 0b11 << 3 # bits 3-4: la mano del golpe (0 der, 1 izq, 2 dos manos)
-const POSE_SEQ := 0xFF << 5      # bits 5-12: contador de espadazos, da la vuelta solo
 
 
 static func empaquetar_pose(modo: int, desenvainado: bool, variante: int, seq: int,

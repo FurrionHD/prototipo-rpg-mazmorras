@@ -470,8 +470,3 @@ func _poner_mini(ficha: Dictionary, mini: bool) -> void:
 func _cuerpo_enemigo(i: int) -> Node2D:
 	var lista: Array = _pantalla._enemies
 	return _pantalla.turno_mapa.cuerpo_de(lista[i]) if i >= 0 and i < lista.size() else null
-
-
-func _cuerpo_aliado(i: int) -> Node2D:
-	var lista: Array = _pantalla._aliados
-	return _pantalla.turno_mapa.cuerpo_de(lista[i]) if i >= 0 and i < lista.size() else null

@@ -44,16 +44,6 @@ enum Tono {
 }
 
 const R := PoseJugador.CABEZA_R
-
-# DONDE CAEN LOS RASGOS en la cabeza, en fracciones de su radio. MEDIDO, no a ojo: bajo el pelo quedan
-# unas pocas filas de cara, y los ojos van en medio de esa franja.
-const OJO_ALTO := -0.18          # respecto al centro de la cabeza
-const OJO_SEPARACION := 0.34
-# Cuanto se adelantan sobre el eje del cuerpo. Dentro del fondo de la cabeza (0,90) o flotan.
-const OJO_FONDO := 0.58
-const BOCA_ALTO := -0.42
-# Cuanto se va la boca hacia el morro de perfil.
-const BOCA_PERFIL := 0.30
 # Cuanto SUBE el ojo por cada columna hacia la derecha en DIAGONAL: los ojos van torcidos, o "se ven
 # raros" (usuario, 18/09/2026). Con 0,5 un ojo de 2 px sube 1 y uno de 4 px sube 2.
 const PENDIENTE_DIAGONAL := 0.5
@@ -109,13 +99,6 @@ static func generar(modelo: String, esc: float = 1.0) -> SpriteFrames:
 static func clave(modelo: String) -> String:
 	return "%s_%s" % [PIEZA, modelo]
 
-
-# ¿Este modelo tiene iris de color (y por tanto su segunda capa)?
-static func tiene_iris(modelo: String) -> bool:
-	for fila in OJOS.get(modelo, []):
-		if String(fila).contains("I") or String(fila).contains("P"):
-			return true
-	return false
 
 
 # LA PALETA, compartida con BocaSprites. El iris va en gris: lo colorea el tinte (ver la cabecera). En

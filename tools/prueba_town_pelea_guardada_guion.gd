@@ -112,7 +112,7 @@ func _ready() -> void:
 
 	# 6) La acabo y la sala se queda limpia.
 	t = 0.0
-	var plazo: float = 150.0 if bool(mia.get("tactico")) else 90.0
+	var plazo: float = 150.0 if (mia.get("turno_mapa") != null) else 90.0
 	while is_instance_valid(mia) and t < plazo and not mia.acabada():
 		await _un_turno(mia)
 		t += 0.25
@@ -144,7 +144,7 @@ func _un_turno(p: Node) -> void:
 		var b: BaseButton = (p.get("_action_buttons") as Dictionary).get(0)
 		if b != null and not b.disabled and b.is_visible_in_tree():
 			b.pressed.emit()
-		elif bool(p.get("tactico")):
+		elif (p.get("turno_mapa") != null):
 			await _andar_hacia_objetivo(p)
 	await _esperar(0.25)
 

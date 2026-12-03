@@ -36,13 +36,9 @@ func _ready() -> void:
 	await pelear_con(bicho)
 	var p: Node = pantalla()
 	_ok(Net.peleas.espejando() and p != null, "me uno a la pelea del host")
-	var tactico: bool = p != null and bool(p.tactico)
-	_ok(tactico and Game.arena_mapa.pelea_tactica_en_curso(), "la veo EN EL MAPA, con su arena montada")
-	print("[B] dato espejo_tactico=%d" % (1 if tactico else 0))
-	if not tactico:
-		await esperar_fase(9, 120.0)
-		_acabar()
-		return
+	var tactico: bool = p != null
+	_ok(Game.arena_mapa.pelea_tactica_en_curso(), "la veo EN EL MAPA, con su arena montada")
+	print("[B] dato espejo_tactico=%d" % (1))
 
 	# FASE 2-3: jugar mis turnos (andar y Defender) y mirar como se mueven los demas.
 	var host: Node2D = Game.arena_mapa.cuerpo_de_red(peer_a, 0)

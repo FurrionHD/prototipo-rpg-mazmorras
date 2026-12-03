@@ -17,7 +17,6 @@ class_name CuadroEquipo
 
 const SEG_POR_PAGINA := 5.0
 const PAG_ARMADURA := 0
-const PAG_ARMAS := 1
 
 # Los cinco pares (slot, tabla) del monigote. En este orden se pintan, uno encima de otro, sobre la
 # misma rejilla: juntos forman la figura.

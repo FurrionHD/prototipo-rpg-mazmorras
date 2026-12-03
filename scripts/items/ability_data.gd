@@ -1857,15 +1857,6 @@ static func _clavadas_max() -> int:
 	return int(StatusEffects.def(StatusEffects.Id.FLECHAS_CLAVADAS).get("max_stacks", 5))
 
 
-# Numero compacto: "1.4", "2", "0.75" (sin ceros de cola sobrantes).
-func _num(x: float) -> String:
-	var s: String = "%.2f" % x
-	while s.ends_with("0"):
-		s = s.substr(0, s.length() - 1)
-	if s.ends_with("."):
-		s = s.substr(0, s.length() - 1)
-	return s
-
 # Texto del ÁREA de las que aun se resuelven como en la FILA (sin huella en el mapa: forma_apunte o forma < 0). "" si no
 # golpea en area. 'rec' = como se llama a quien la recibe ("enemigo" / "objetivo").
 func _area_txt(rec: String = "enemigo") -> String:
@@ -3516,10 +3507,3 @@ func _efecto_partes(a) -> Array:
 		det += " (%s)" % "; ".join(extras)
 	return [roundi(prob_de_efecto(a) * 100.0), nom, det, id_est, mult_de_efecto(a), durante, int(a.stacks)]
 
-
-# Texto de UN estado en una linea ("Sangrado (55 % · 3 turnos)"), para quien lo pida suelto.
-func _efecto_txt(a) -> String:
-	if a == null or int(a.estado) < 0:
-		return ""
-	var e: Array = _efecto_partes(a)
-	return "%s: %d %% de probabilidad base%s" % [e[1], int(e[0]), e[2]]

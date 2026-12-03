@@ -63,7 +63,7 @@ var separacion_min: float = 48.0
 
 # A que distancia del jugador un GOTEO normal cuenta como "cerca" (a la vista): si sale mas cerca
 # que esto y el piso esta lleno, fuerza el reciclado del mas lejano para nacer igual (como el
-# brote). Mismo orden que el RADIO_ACTIVO de enemy_links. Tunable.
+# brote). Tunable.
 const RECICLA_CERCA := 700.0
 
 # --- BROTE MASIVO ---

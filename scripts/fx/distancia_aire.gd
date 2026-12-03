@@ -42,7 +42,6 @@ const GRUPO_VUELO := &"disparos_en_vuelo"
 
 const BLANCO := BarridoAire.BLANCO
 const ACERO := Color(0.80, 0.84, 0.90)
-const ACERO_OSC := Color(0.42, 0.45, 0.52)
 const MADERA := Color(0.56, 0.38, 0.22)
 const MADERA_CLARA := Color(0.74, 0.55, 0.34)
 const PLUMA := Color(0.86, 0.30, 0.24)       # plumas rojas: se distinguen de la punta de acero de un vistazo

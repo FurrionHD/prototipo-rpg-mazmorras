@@ -48,11 +48,11 @@ func _ready() -> void:
 		await _esperar(0.25)
 		t += 0.25
 		p = pantalla()
-	_ok(p != null and bool(p.tactico), "la pelea se abre EN EL MAPA")
+	_ok(p != null, "la pelea se abre EN EL MAPA")
 	_ok(p != null and Net.peleas.espejando() and Net.peleas.ejecutor_de(Net.peleas._pelea_sigo) == 1,
 		"la pelea la ejecuta la SALA (pelea %d) y yo la veo en espejo" % Net.peleas._pelea_sigo)
 	_ok(Game.arena_mapa.pelea_tactica_en_curso(), "con su arena montada en mi mapa")
-	if p == null or not bool(p.tactico):
+	if p == null:
 		await _fin()
 		return
 	var id_bicho: int = 0

@@ -1628,7 +1628,7 @@ const CLAVE_APUNTE_ESCUDO := &"apuntando_escudazo"
 
 # ¿Esta habilidad se resuelve con su huella del mapa?
 func usa_huella(ab: AbilityData) -> bool:
-	return _pantalla.tactico and ab != null and int(ab.forma_apunte) >= 0 and int(ab.forma) >= 0
+	return ab != null and int(ab.forma_apunte) >= 0 and int(ab.forma) >= 0
 
 
 # La forma de 'ab' lanzada por 'c' hacia 'hacia', desde SUS PIES y con 'c' donde la PELEA dice.
@@ -3434,8 +3434,6 @@ func _sprite_enrosque(sp: AnimatedSprite2D, z: int, anim: StringName) -> Animate
 
 
 func _tick_vis_enrosque() -> void:
-	if not _pantalla.tactico:
-		return
 	var arena: ArenaCombate = _arena()
 	var pares: Dictionary = _pares_enrosque() if arena != null else {}
 	for e in pares:
@@ -3676,8 +3674,6 @@ func olvidar_pegadas() -> void:
 var _vis_pegadas: Dictionary = {}   # cuerpo (Node2D) -> {sp (su sprite), base (la posicion del sprite sin subir)}
 
 func _tick_vis_pegadas() -> void:
-	if not _pantalla.tactico:
-		return
 	var vivos: Dictionary = {}
 	for e in _pantalla._enemies:
 		if not (e as Combatant).is_alive() or not (e as Combatant).pegado():
@@ -3826,7 +3822,6 @@ const CLASE_RASTRO := 5     # (06/10) un RASTRO que se queda: la linea recorrida
 # (06/10, el miasma y el pestilente) MAS CHARCOS A LA VEZ por enemigo: los HUECOS de AbilityData.charco_hueco (la
 # nube del Escupitajo y la del Exhalar), la nube que deja al REVENTAR al morir y sus BURBUJAS flotantes (hasta 4).
 const CLASE_HUECO_1 := 6
-const CLASE_HUECO_2 := 7
 const CLASE_MUERTE := 8
 const CLASE_BURBUJA := 9    # 9..12
 const BURBUJAS_MAX := 4
@@ -3835,7 +3830,6 @@ const BURBUJAS_MAX := 4
 const CLASE_ESTRELLA := 13  # 13..18
 const ESTRELLAS_MAX := 6
 const CLASES_HUELLA := 19
-const NUBE_CENIZA := Color(0.52, 0.49, 0.47)
 const ENVIO_HUELLAS := 1.0 / 12.0
 const REPETIR_HUELLAS := 0.5   # aunque no cambie nada: un paquete perdido no deja una huella fantasma
 var _huellas_red: Dictionary = {}          # cod -> PackedFloat32Array (en quien lleva la pelea)
@@ -6024,24 +6018,22 @@ const _SANGRA := [CombatFX.Estilo.HACHA_TAJO, CombatFX.Estilo.HENDEDURA, CombatF
 
 func _on_impacto(ev: Dictionary) -> void:
 	# LA GOTA DEL BROTE cae sobre su cria: se levanta. De enemigo a enemigo no pega nadie mas.
-	if _pantalla.tactico:
-		var va: Combatant = _de_bloque(ev["bv"])
-		var aa: Combatant = _de_bloque(ev["ba"])
-		if va != null and aa != null and va != aa and _pantalla._enemies.has(va) and _pantalla._enemies.has(aa):
-			if _por_nacer.has(va) or _pantalla._espejo:
-				_nacer_cria(va)
-				return
+	var va: Combatant = _de_bloque(ev["bv"])
+	var aa: Combatant = _de_bloque(ev["ba"])
+	if va != null and aa != null and va != aa and _pantalla._enemies.has(va) and _pantalla._enemies.has(aa):
+		if _por_nacer.has(va) or _pantalla._espejo:
+			_nacer_cria(va)
+			return
 	var estilo: int = int(ev.get("estilo", 0))
 	# EL CAPARAZON DE LA ACORAZADA (30/09): el golpe de ARMA de los tuyos que le entra de frente se para en sus placas
 	# (Pantalla._mult_pasivas le quita la mitad): se ve el destello. En todas las maquinas con la misma regla. La magia no
 	# la para: se reconoce por el elemento (sin elemento, o el de la imbuicion de quien pega, es el arma).
-	if _pantalla.tactico:
-		_placa_si_para(ev)
-		_chispas_si_para(ev)
-		_estatua_si_posada(ev)
+	_placa_si_para(ev)
+	_chispas_si_para(ev)
+	_estatua_si_posada(ev)
 	# EL VENENO DE LA ARAÑA (29/09): solo si entra, gotitas verdes y la mancha donde se ha clavado. Y el de las forcipulas
 	# del ciempies (el de la Oleada va en sus propias patitas: InsectoAire._patitas).
-	if _pantalla.tactico and estilo in [CombatFX.Estilo.INSECTO_PONZONA, CombatFX.Estilo.INSECTO_FORCIPULAS]:
+	if estilo in [CombatFX.Estilo.INSECTO_PONZONA, CombatFX.Estilo.INSECTO_FORCIPULAS]:
 		var vv: Combatant = _de_bloque(ev["bv"])
 		var av: Combatant = _de_bloque(ev["ba"])
 		var arena_v: ArenaCombate = _arena()
@@ -6053,7 +6045,7 @@ func _on_impacto(ev: Dictionary) -> void:
 				_pantalla._fx.escala_tiempo if _pantalla._fx != null else 1.0)
 		return
 	# LOS PEGOTES DEL GOLEM (30/09): si su golpe le ha dejado lento, barro en los pies.
-	if _pantalla.tactico and estilo in [CombatFX.Estilo.CONSTRUCTO_PUNO, CombatFX.Estilo.CONSTRUCTO_MACHACA]:
+	if estilo in [CombatFX.Estilo.CONSTRUCTO_PUNO, CombatFX.Estilo.CONSTRUCTO_MACHACA]:
 		var vg: Combatant = _de_bloque(ev["bv"])
 		var ag: Combatant = _de_bloque(ev["ba"])
 		var arena_g: ArenaCombate = _arena()
@@ -6065,7 +6057,7 @@ func _on_impacto(ev: Dictionary) -> void:
 				_pantalla._fx.escala_tiempo if _pantalla._fx != null else 1.0)
 		return
 	# EL POLVO DE LA GARGOLA (30/09): si su zarpazo le ha dejado lento, polvo de piedra en los pies.
-	if _pantalla.tactico and estilo == CombatFX.Estilo.GARGOLA_ZARPA:
+	if estilo == CombatFX.Estilo.GARGOLA_ZARPA:
 		var vz: Combatant = _de_bloque(ev["bv"])
 		var az: Combatant = _de_bloque(ev["ba"])
 		var arena_z: ArenaCombate = _arena()
@@ -6078,7 +6070,7 @@ func _on_impacto(ev: Dictionary) -> void:
 		return
 	# EL VELO DE LA POLILLA (30/09): si el polvo le ha cegado, un velo sobre los ojos. (12/11) En pixel, y los jirones del
 	# Miedo si le ha asustado (el Aleteo sombrio, el Parpado negro).
-	if _pantalla.tactico and estilo == CombatFX.Estilo.SIMA_POLVO:
+	if estilo == CombatFX.Estilo.SIMA_POLVO:
 		var vp: Combatant = _de_bloque(ev["bv"])
 		var ap: Combatant = _de_bloque(ev["ba"])
 		var arena_p: ArenaCombate = _arena()
@@ -6094,7 +6086,7 @@ func _on_impacto(ev: Dictionary) -> void:
 				(int(ev.get("semilla", 1)) ^ (int(ev.get("pos_tanda", 0)) * 7919)) | 1, 0.0,
 				_pantalla._fx.escala_tiempo if _pantalla._fx != null else 1.0)
 		return
-	if not _pantalla.tactico or estilo not in _SANGRA:
+	if estilo not in _SANGRA:
 		return
 	var v: Combatant = _de_bloque(ev["bv"])
 	var cuerpo: Node2D = cuerpo_de(v)
@@ -6185,7 +6177,7 @@ const ALTO_SALTO_ESQUIVA := 9.0
 
 # PEGA Y SE VA (04/11, el escarabajo saeta): acabados sus golpes se aleja 'px' de 'de', de un salto (el Picado del chillon: Desliz.TRAS).
 func pedir_retirada(c: Combatant, de: Combatant, px: float) -> void:
-	if _pantalla._espejo or not _pantalla.tactico or c == null or de == null or cuerpo_de(c) == null or cuerpo_de(de) == null:
+	if _pantalla._espejo or c == null or de == null or cuerpo_de(c) == null or cuerpo_de(de) == null:
 		return
 	# DESDE DONDE VA A ACABAR su golpe (el Picado salta antes de pegar: el desliz esta pedido pero aun no se ha hecho).
 	# Desde donde esta ahora, tras el Picado volvia volando casi a su sitio de salida (04/11).
@@ -6202,7 +6194,7 @@ func pedir_retirada(c: Combatant, de: Combatant, px: float) -> void:
 
 
 func pedir_salto_atras(c: Combatant, de: Combatant, px: float) -> void:
-	if _pantalla._espejo or not _pantalla.tactico or c == null or de == null or cuerpo_de(c) == null \
+	if _pantalla._espejo or c == null or de == null or cuerpo_de(c) == null \
 			or cuerpo_de(de) == null or c.imparable:
 		return
 	var dir: Vector2 = pies_de(c) - pies_de(de)
@@ -6218,7 +6210,7 @@ func _on_esquiva(ev: Dictionary) -> void:
 	# EL QUE ESQUIVA UNA EMBESTIDA se aparta de un salto en ese instante (pedir_apartar), como el que la encaja.
 	_on_golpe_encajado(ev["bv"], 0.0)
 	var arena: ArenaCombate = _arena()
-	if arena == null or not _pantalla.tactico:
+	if arena == null:
 		return
 	var v: Combatant = _de_bloque(ev["bv"])
 	var a: Combatant = _de_bloque(ev["ba"])
@@ -6247,7 +6239,7 @@ func fijar_frente_defensa(c: Combatant) -> void:
 # ¿'atacante' esta DELANTE de 'c', dentro de su cono de 'angulo' grados (hacia donde mira)? (31/10, el frente blindado
 # del Rey del desguace: 120 grados; cubre_de_frente es la media vuelta entera.)
 func de_frente(c: Combatant, atacante: Combatant, angulo: float) -> bool:
-	if not _pantalla.tactico or c == null or atacante == null:
+	if c == null or atacante == null:
 		return false
 	if c.has_status(StatusEffects.Id.DERRIBADO):
 		return false   # (01/12) derribado no cubre nada por delante
@@ -6262,7 +6254,7 @@ func de_frente(c: Combatant, atacante: Combatant, angulo: float) -> bool:
 
 
 func cubre_de_frente(c: Combatant, atacante: Combatant) -> bool:
-	if not _pantalla.tactico or c == null or atacante == null:
+	if c == null or atacante == null:
 		return true
 	# (25/11) OJOS EN LA ESPALDA (En guardia): en guardia te cubre de todos lados.
 	if c.en_guardia and c.guardia_todos_lados:
@@ -6979,7 +6971,7 @@ func emboscada(a: Combatant, v: Combatant) -> bool:
 
 # La marca del numero (CombatFX.marca_numero): la ✱ si el golpe es de la Emboscada.
 func marca_numero(ev: Dictionary) -> String:
-	if not _pantalla.tactico or bool(ev.get("evadido", false)):
+	if bool(ev.get("evadido", false)):
 		return ""
 	var estilo: int = int(ev.get("estilo", 0))
 	if estilo not in [CombatFX.Estilo.INSECTO_QUELICEROS, CombatFX.Estilo.INSECTO_PONZONA]:
@@ -7552,7 +7544,7 @@ func _frente_para(ev: Dictionary) -> bool:
 const GRIS_BLINDADO := Color(0.62, 0.64, 0.68)
 
 func color_numero(ev: Dictionary) -> Color:
-	if _pantalla.tactico and _frente_para(ev):
+	if _frente_para(ev):
 		return GRIS_BLINDADO
 	return Color(0, 0, 0, 0)
 
@@ -7599,7 +7591,7 @@ func _dibujo_mapa(ev: Dictionary, vuelo: float) -> void:
 		_dibujo_pasiva(ev, vuelo)
 		return
 	var arena: ArenaCombate = _arena()
-	if arena == null or not _pantalla.tactico:
+	if arena == null:
 		return
 	var v: Combatant = _de_bloque(ev["bv"])
 	var a: Combatant = _de_bloque(ev["ba"])
@@ -8167,7 +8159,7 @@ const SEPARA_ESPALDAS := 16.0   # lo minimo entre dos que aparecen a la espalda 
 var _saltos: Array = []   # {c, hasta (el nodo), hacia (los pies del enemigo), espera}
 
 func pedir_salto(c: Combatant, victima: Combatant, desde: Combatant) -> void:
-	if _pantalla._espejo or not _pantalla.tactico or c == null or victima == null:
+	if _pantalla._espejo or c == null or victima == null:
 		return
 	var p = sitio_a_la_espalda(c, victima, desde)
 	if p == null:
@@ -8182,7 +8174,7 @@ func pedir_salto(c: Combatant, victima: Combatant, desde: Combatant) -> void:
 # EL MISMO SALTO SIN NADIE (el Oportunista cuyo enemigo ha muerto, 29/10): al sitio libre mas cerca de 'punto', mirando
 # hacia donde salta. Viaja como el otro, con la victima vacia (el espejo mira hacia el salto).
 func pedir_salto_al_sitio(c: Combatant, punto: Vector2) -> void:
-	if _pantalla._espejo or not _pantalla.tactico or c == null or cuerpo_de(c) == null:
+	if _pantalla._espejo or c == null or cuerpo_de(c) == null:
 		return
 	var p: Vector2 = _sitio_libre_hacia(c, punto)
 	var hacia: Vector2 = punto + (punto - pies_de(c))
@@ -8347,7 +8339,7 @@ const FRENTE_COSTADO := 90.0
 var _pies_golpe: Dictionary = {}   # Combatant -> los pies desde los que pega su ultimo paso
 
 func golpe_de_costado(c: Combatant, obj: Combatant) -> bool:
-	if not _pantalla.tactico or c == null or obj == null or cuerpo_de(obj) == null:
+	if c == null or obj == null or cuerpo_de(obj) == null:
 		return false
 	if obj.has_status(StatusEffects.Id.DERRIBADO):
 		return true   # (01/12) en el suelo no tiene frente
@@ -8502,7 +8494,7 @@ func pies_tras_acercarse(ab: AbilityData, c: Combatant, hacia: Vector2) -> Vecto
 
 # Y el paso de verdad, antes de los golpes ('golpes' = los que va a dar; 0 = sale ya).
 func pedir_acercarse(ab: AbilityData, c: Combatant, golpes: int) -> void:
-	if _pantalla._espejo or not _pantalla.tactico or c == null or cuerpo_de(c) == null:
+	if _pantalla._espejo or c == null or cuerpo_de(c) == null:
 		return
 	var hasta: Vector2 = pies_tras_acercarse(ab, c, apunte) - _bajo_de(c)
 	if hasta.distance_to(pos_de(c)) >= 2.0:
@@ -8520,7 +8512,7 @@ func sitio_escabullirse(ab: AbilityData, c: Combatant, punto: Vector2) -> Vector
 
 
 func pedir_escabullirse(ab: AbilityData, c: Combatant, golpes: int) -> void:
-	if _pantalla._espejo or not _pantalla.tactico or c == null or not _hay_apunte_mueve or ab.se_mueve <= 0.0:
+	if _pantalla._espejo or c == null or not _hay_apunte_mueve or ab.se_mueve <= 0.0:
 		return
 	var hasta: Vector2 = sitio_escabullirse(ab, c, apunte_mueve)
 	if hasta.distance_to(pos_de(c)) >= 2.0:
@@ -8562,7 +8554,7 @@ func pedir_carga(ab: AbilityData, c: Combatant, victima: Combatant, golpes: int)
 # de donde le viene el golpe). Sin enemigos, no te mueves. Sale ya: no hay golpe que esperar.
 # 'rivales' (09/11): de quien le tapa. Por defecto los enemigos; tu personaje florecido tapa a un bicho de los TUYOS.
 func pedir_ponerse_delante(c: Combatant, aliado: Combatant, rivales: Array = []) -> void:
-	if _pantalla._espejo or not _pantalla.tactico or c == null or aliado == null or cuerpo_de(aliado) == null:
+	if _pantalla._espejo or c == null or aliado == null or cuerpo_de(aliado) == null:
 		return
 	var enemigo: Combatant = null
 	var d_mejor: float = INF
@@ -8588,7 +8580,7 @@ func pedir_ponerse_delante(c: Combatant, aliado: Combatant, rivales: Array = [])
 # CERRAR FILAS (Muro de aliados de la maza, 25/09): 'c' da un paso de 'px' hacia 'hacia', sin acabar
 # encima de el ni de nadie. Sale ya: no hay golpe que esperar.
 func pedir_juntar(c: Combatant, hacia: Combatant, px: float) -> void:
-	if _pantalla._espejo or not _pantalla.tactico or c == null or hacia == null or c == hacia \
+	if _pantalla._espejo or c == null or hacia == null or c == hacia \
 			or cuerpo_de(c) == null or cuerpo_de(hacia) == null:
 		return
 	var pc: Vector2 = pies_de(c)
@@ -8610,7 +8602,7 @@ func pedir_desliz(c: Combatant, hasta: Vector2, modo: int, golpes: int, dur: flo
 	# empujen o le tiren. Las raices le sujetan; el golpe entra igual.
 	if c != null and (c.enraizado() or c.enroscado() or (c.pegado() and _pantalla._enemies.has(c))):
 		return
-	if _pantalla._espejo or not _pantalla.tactico or c == null:
+	if _pantalla._espejo or c == null:
 		return
 	if not _es_mio(c):
 		_pos[c] = hasta

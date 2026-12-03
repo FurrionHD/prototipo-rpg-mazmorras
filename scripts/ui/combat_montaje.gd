@@ -176,6 +176,12 @@ func _setup_ui() -> void:
 	_pantalla._update_hp()
 	_pantalla._continue_button.visible = false
 	_pantalla._ocultar_cajas()
+	_pantalla.figuras_mapa.montar()
+	# La pestaña del apuntado va DESPUES del registro: se coloca midiendolo (ver
+	# combat_ficha_objetivo.refrescar), asi que el registro tiene que existir ya.
+	_pantalla.ficha_objetivo.montar()
+	# Y el turno en el mapa: cuerpos listos para andar y el boton de Huir fuera (se huye por el borde).
+	_pantalla.turno_mapa.montar()
 
 
 func _crear_timeline() -> void:
@@ -191,8 +197,7 @@ func _crear_timeline() -> void:
 	# EN EL MAPA arriba sigue la fila del grupo del HUD (sus barras son las tuyas), y la linea empezaba
 	# encima de la primera columna: el "ACCION" y el primer retrato tapaban su vida (captura del
 	# 24/09). Arranca debajo de la fila, en el mismo alto que el hueco del tablero.
-	if _pantalla.tactico:
-		_pantalla._timeline.offset_top = Game.arena_mapa._rect_util_tactico().position.y
+	_pantalla._timeline.offset_top = Game.arena_mapa._rect_util_tactico().position.y
 	_pantalla._timeline.offset_bottom = -Tactil.borde.y
 	# Solo dibuja -> IGNORE (que no robe clics a lo que quede por encima).
 	_pantalla._timeline.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -263,49 +268,23 @@ func _pintar_icono_velocidad(c: Control) -> void:
 		]), col)
 
 
-# Crea un fondo opaco a pantalla completa, por DETRAS de la interfaz.
-func _anadir_fondo() -> void:
-	var bg := ColorRect.new()
-	bg.color = Color(0.1, 0.1, 0.13, 1.0)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE  # que no robe los clics al boton
-	_pantalla.add_child(bg)
-	_pantalla.move_child(bg, 0)  # al fondo (los hermanos siguientes se dibujan encima)
-
-
-# Prepara las dos BANDAS de combatientes: los de enfrente colgando del techo, los tuyos apoyados
-# en el suelo, y el escenario entre medias.
-#
-# Ya NO hay una columna que lo envuelva todo. El $VBox de la escena existia para apilar
-# enemigos-separador-aliados cuando las dos filas iban seguidas; ahora estan en extremos opuestos
-# de la pantalla y un contenedor de por medio solo estorbaria (y su offset_right, calculado a
-# mano, era justo lo que habia que dejar de hacer). Se queda vacio y sin pintar.
+# Sin bandas de tarjetas: cada ficha flota sobre su cuerpo. Lo que si hace falta es el registro y la capa donde vuelan los numeros.
 func _montar_columna() -> void:
 	_col = _pantalla.get_node("VBox")
 	_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_col.visible = false
 
-	# ELLOS ARRIBA. Cada hijo es la COLUMNA de un enemigo (tarjeta + su sitio de sprite debajo),
-	# ver _crear_bloque. Centradas: con uno o dos, la banda queda en medio de la pantalla en vez
-	# de pegada a la izquierda con un hueco raro al lado.
+	# LAS BANDAS SE CREAN IGUAL, aunque queden vacias. No es desperdicio: _crear_bloque pregunta el
+	# ancho de su fila y las altas a media pelea meten y sacan columnas de ellas. Dejandolas existir,
+	# el codigo de siempre sigue funcionando y las columnas simplemente se mudan despues.
 	_pantalla._bloques_box = _crear_fila_bloques(true)
-	# LOS TUYOS ABAJO, en espejo: su sprite arriba y la tarjeta apoyada en el suelo.
 	_aliados_box = _crear_fila_bloques(false)
+	# ...pero no se ven: lo que se ve son las fichas ya mudadas sobre los cuerpos.
+	_pantalla._bloques_box.visible = false
+	_aliados_box.visible = false
 
 	_montar_log()
 
-	# LOS NUMEROS DE DAÑO van en su propia capa, por encima de todo (se añade la ULTIMA). No pueden
-	# colgar de la tarjeta: la zona de chips va con clip_contents y el numero tiene que poder
-	# salirse de la caja hacia arriba, que es justo lo que hace.
-	#
-	# "AÑADIRSE LA ULTIMA" YA NO BASTA desde que el jugador es un MunecoJugador: sus capas llevan
-	# z_index ABSOLUTO (heredado del mapa, donde compiten con otros cuerpos a distinta profundidad;
-	# ver la cabecera de muneco_jugador.gd) y llegan hasta ~2560 (el arma forzada delante en
-	# golpe_2m). El orden por arbol solo desempata entre nodos del MISMO z_index -- con esta capa a
-	# 0 y el muñeco por encima de 2000, un golpe que te encajaban salia dibujado DETRAS de tu propio
-	# personaje: se veia el destello y el numero tapados por tu cuerpo. Con z_index bien por encima
-	# de lo maximo que hornea el muñeco (y lejos del tope de Godot, +-4096) los ataques y los
-	# numeros vuelven a verse SIEMPRE, sea cual sea el z que traiga la capa que dibuje debajo.
 	_capa_numeros = Control.new()
 	_capa_numeros.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_capa_numeros.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -315,6 +294,10 @@ func _montar_columna() -> void:
 	_pantalla.add_child(_capa_numeros)
 	if _pantalla._fx != null:
 		_pantalla._fx.capa_numeros = _capa_numeros
+		# Y los numeros y los golpes, sobre el CUERPO que se ve, no sobre la tarjeta (ver CombatFX._rect_mapa).
+		_pantalla._fx.rect_en_mapa = _pantalla.turno_mapa.rect_pantalla_de_bloque
+		_pantalla._fx.hoja_cuerpo = _pantalla.turno_mapa.hoja_de_gesto
+		_pantalla._fx.al_soltar_numero = _pantalla.turno_mapa.anotar_numero
 
 
 # Una de las dos bandas de combatientes, anclada al techo o al suelo y ocupando lo que queda entre
@@ -446,15 +429,3 @@ func _ancho_bloque(n: int) -> float:
 		- _pantalla.MARGEN_UI * 3.0 - Tactil.borde.x * 2.0
 	return clampf((disponible - SEP_BLOQUES * float(n - 1)) / float(n),
 		ANCHO_BLOQUE_MIN, ANCHO_BLOQUE)
-
-
-# Reajusta el ancho de las tarjetas de una banda. Hace falta porque la banda CRECE a mitad de
-# pelea: entran refuerzos, se une el compañero... y lo que cabia con tres deja de caber con cinco.
-func _reajustar_anchos(bloques: Array, n: int) -> void:
-	var ancho: float = _ancho_bloque(n)
-	for b in bloques:
-		# El ancho lo lleva el ENVOLTORIO, que es el que esta dentro de la columna; el panel se
-		# limita a copiarle el tamaño (ver _crear_bloque).
-		var wrap: Control = b.get("wrap")
-		if wrap != null and is_instance_valid(wrap):
-			wrap.custom_minimum_size.x = ancho

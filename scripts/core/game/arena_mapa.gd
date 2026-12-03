@@ -23,26 +23,28 @@ func es_arena() -> bool:
 #  coge la forma del sitio (ArenaCalculo.forma_de_arena). Las banderas estan para poder apagarlo en
 #  un commit si algo se tuerce.
 # ============================================================
-const TACTICO_EN_ARENA := true
-const TACTICO_EN_MAZMORRA := true
 
-func _tactico_aqui() -> bool:
-	return TACTICO_EN_ARENA if es_arena() else TACTICO_EN_MAZMORRA
-
-
-# ¿ESTA pelea se juega en el mapa? Si el trozo de suelo que hay alrededor no da ni para la arena mas
-# pequeña (un piso roto), se abre la pantalla de siempre.
-func combate_tactico(enemy_nodes: Array) -> bool:
-	if not _tactico_aqui():
-		return false
-	return (_forma_de_arena(enemy_nodes)["rect"] as Rect2i).has_area()
+# DONDE se pelea, siempre con sitio: si alrededor no cabe ni la arena mas pequeña (un piso roto), la minima en el suelo mas cercano.
+# (Hasta el 03/12 ahi se abria la pantalla vieja, la de los cinco en fila.)
+func _forma_de_arena(enemy_nodes: Array, con_log: bool = false, pe: PeleaViva = null) -> Dictionary:
+	var forma: Dictionary = _forma_si_cabe(enemy_nodes, con_log, pe)
+	if (forma["rect"] as Rect2i).has_area():
+		return forma
+	var ref: Node2D = null
+	for n in enemy_nodes + [get_tree().get_first_node_in_group("player")]:
+		if is_instance_valid(n) and n is Node2D:
+			ref = n
+			break
+	var piso: Node = PisoVivo.primero_de(ref, &"dungeon_floor") if ref != null else null
+	return {"rect": ArenaCalculo.minima(piso.get("gen") if piso != null else null, ref.global_position if ref != null else Vector2.ZERO),
+		"mascara": PackedByteArray()}
 
 
 # DONDE se pelearia: {"rect": Rect2i en CELDAS, "mascara": PackedByteArray} (ver
 # ArenaCalculo.forma_de_arena; mascara vacia = el rectangulo entero). rect vacio = aqui no cabe.
 # Lo calcula SIEMPRE esta maquina y, en multi, viaja al espejo: que cada uno lo recalcule por su
 # cuenta es un desincronizado que solo se nota cuando alguien se atasca contra una pared invisible.
-func _forma_de_arena(enemy_nodes: Array, con_log: bool = false, pe: PeleaViva = null) -> Dictionary:
+func _forma_si_cabe(enemy_nodes: Array, con_log: bool = false, pe: PeleaViva = null) -> Dictionary:
 	if pe == null:
 		pe = Game.pelea
 	var nada: Dictionary = {"rect": Rect2i(), "mascara": PackedByteArray()}

@@ -84,7 +84,7 @@ func _correr() -> void:
 	sala.poner("res://scenes/actors/enemy/slime.tres", Vector2(-200, 60), {})
 	await _esperar(25)
 	var combat: Node = await sala.pelear(get_tree().get_nodes_in_group("enemy"), false)
-	if combat == null or not combat.tactico:
+	if combat == null:
 		print("MAL: no se abre la pelea tactica")
 		get_tree().quit(1)
 		return

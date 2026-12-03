@@ -142,11 +142,6 @@ func _ascensos_del_piso(piso: int) -> int:
 const AGI_ALTO_DELTA := 250.0    # +250 sobre lo esperado = +30% (el techo, AGILIDAD_VEL_MAX)
 const AGI_PENAL_DELTA := 150.0   # -150 por debajo = -20%
 
-# 'piso' < 0 = el actual. current_floor vuelve a 1 al salir al pueblo, asi que alli se usa el
-# liston del piso 1 sin tener que mirar en que escena estamos.
-func agilidad_alto_piso(piso: int = -1) -> float:
-	return agilidad_esperada_piso(piso) + AGI_ALTO_DELTA
-
 func agilidad_esperada_piso(piso: int = -1) -> float:
 	var f: int = maxi(1, Game.current_floor if piso < 0 else piso)
 	# Un escalon por cada guardian de nivel ya superado: el NIVEL_SPIKE de lo que pedia el liston

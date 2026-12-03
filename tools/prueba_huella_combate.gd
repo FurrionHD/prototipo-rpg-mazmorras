@@ -11,7 +11,7 @@
 extends Node
 
 const SEMILLA := 20260914
-const MAX_FRAMES := 60 * 60 * 6    # 6 minutos de pelea como mucho
+const MAX_FRAMES := 60 * 150    # 2,5 minutos de pelea como mucho (sin mapa, en tablas, no acaban)
 const CARPETA := "res://tools/huellas"
 
 var _modo := "comparar"
@@ -330,6 +330,20 @@ var _turno_atras := -1   # el turno en el que el piloto ya tuvo que volver atras
 # 'sabe' = la pantalla que conoce la frase correcta. En un ESPEJO no viaja (la comprueba el anfitrion),
 # asi que el piloto del espejo la lee de la del anfitrion, como un jugador que se sabe su conjuro.
 func _piloto(pelea: Node, escenario: String, turno: int, sabe: Node = null) -> String:
+	# EN EL MAPA, elegir algo abre el APUNTADO: se apunta al cuerpo del objetivo y se confirma, como un clic.
+	# Si no sale (lejos, tapado...), se cancela y en este turno ya solo se ataca o se defiende.
+	var tm = pelea.get("turno_mapa")
+	if tm != null and tm.esta_apuntando():
+		var obj: Combatant = pelea._objetivo()
+		var cuerpo: Node2D = tm.cuerpo_de(obj) if obj != null else null
+		tm.raton_simulado = cuerpo.global_position if cuerpo != null else Vector2.ZERO
+		tm._refrescar_apunte(tm.raton_simulado)
+		tm._confirmar_apunte()
+		if tm.esta_apuntando():
+			tm._cancelar_apunte()
+			_turno_atras = turno
+			return "apunte: no sale"
+		return "apunte: confirmado"
 	var cast: Control = pelea.get("_cast_box")
 	if cast != null and cast.visible:
 		var botones := _botones(cast)
@@ -369,11 +383,21 @@ func _piloto(pelea: Node, escenario: String, turno: int, sabe: Node = null) -> S
 	var quiero: String = nombres[turno % nombres.size()]
 	if _turno_atras == turno:
 		quiero = "Atacar"
+	# SIN CUERPO EN EL MAPA (aqui los bichos son falsos y no hay piso) no se puede apuntar nada: se pega.
+	if tm != null and not is_instance_valid(tm.get("_cuerpo")) and quiero in ["Habilidad", "Magia"]:
+		quiero = "Atacar"
 	var ids := {"Atacar": 0, "Habilidad": 1, "Magia": 2, "Defender": 3, "Objeto": 4, "Huir": 5}
 	var b: BaseButton = acciones.get(ids[quiero])
 	if b == null or b.disabled or not b.is_visible_in_tree():
 		quiero = "Atacar"
 		b = acciones.get(0)
+	# En el mapa puede que no llegue a nadie: entonces se defiende, y sin energia, pasa.
+	if b == null or b.disabled or not b.is_visible_in_tree():
+		quiero = "Defender"
+		b = acciones.get(3)
+	if b == null or b.disabled or not b.is_visible_in_tree():
+		quiero = "Pasar"   # en el mapa el sexto boton es Pasar: siempre se puede ceder el turno
+		b = acciones.get(5)
 	if b != null and not b.disabled:
 		b.pressed.emit()
 		return quiero

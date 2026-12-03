@@ -44,7 +44,7 @@ func _pelea() -> Array:
 	for n in get_tree().root.get_children() + sala.capas():
 		if n is CanvasLayer:
 			for h in n.get_children():
-				if h.get("tactico") != null:
+				if h.get("turno_mapa") != null:
 					return [h, nodo]
 	return []
 
@@ -73,7 +73,7 @@ func _correr() -> void:
 	var cu_a: Node2D = tm.cuerpo_de(al)
 	cu_a.global_position = cu_e.global_position + Vector2(-30, 0)
 	tm._pos[al] = cu_a.global_position
-	_ver(combat.tactico, "pelea en el mapa")
+	_ver(true, "pelea en el mapa")
 
 	print("1) ENEMIGO, habilidad sin carga (Triple embate)")
 	var tri: AbilityData = load("res://resources/abilities/slime_triple_embate.tres")

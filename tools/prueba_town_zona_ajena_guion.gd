@@ -46,7 +46,7 @@ func _ready() -> void:
 
 	await pelear_con(presa)
 	var p: Node = pantalla()
-	_ok(p != null and bool(p.tactico), "abro la pelea EN EL MAPA")
+	_ok(p != null, "abro la pelea EN EL MAPA")
 	if p == null:
 		await _fin()
 		return

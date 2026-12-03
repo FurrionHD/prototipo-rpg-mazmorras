@@ -93,10 +93,6 @@ static func imagen(escala: int = ESCALA) -> Image:
 	return img
 
 
-# El punto que apunta, en pixeles de la textura escalada: la punta del calamo.
-static func punto_caliente(escala: int = ESCALA) -> Vector2:
-	return (PUNTA - Vector2(0.5, 0.5)) * float(escala)
-
 
 static func aplicar() -> void:
 	if OS.has_feature("mobile") or DisplayServer.get_name() == "headless":

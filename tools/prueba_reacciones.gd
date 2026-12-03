@@ -131,14 +131,14 @@ func _correr() -> void:
 	for n in get_tree().root.get_children() + sala.capas():
 		if n is CanvasLayer:
 			for h in n.get_children():
-				if h.get("tactico") != null:
+				if h.get("turno_mapa") != null:
 					combat = h
 	combat.set_process(false)   # la barra la movemos a mano
 	var tm = combat.turno_mapa
 	var re = combat.reacciones
 	var en: Array = combat._enemies.duplicate()
 	var yo: Combatant = combat._player
-	_ver(en.size() >= 3 and combat.tactico, "tres slimes en el mapa")
+	_ver(en.size() >= 3, "tres slimes en el mapa")
 	if en.size() < 3:
 		print("FIN: HAY FALLOS (%d MAL)" % _mal)
 		get_tree().quit(1)

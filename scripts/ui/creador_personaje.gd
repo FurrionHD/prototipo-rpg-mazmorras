@@ -55,7 +55,6 @@ const PELO_INICIAL := Color(0.24, 0.15, 0.10)
 # sola fila de color: con scroll, cada una lleva la suya.
 const SECCIONES := ["Quién es", "Cara", "Pelo", "Ropa"]
 const SECCION_ICONOS := ["pergamino", "persona", "pelo", "ropa"]
-const SEC_QUIEN := 0
 const SEC_CARA := 1
 const SEC_PELO := 2
 const SEC_ROPA := 3

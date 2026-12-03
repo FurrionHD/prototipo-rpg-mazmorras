@@ -67,7 +67,7 @@ func _correr() -> void:
 	for n in get_tree().root.get_children() + sala.capas():
 		if n is CanvasLayer:
 			for h in n.get_children():
-				if h.get("tactico") != null:
+				if h.get("turno_mapa") != null:
 					combat = h
 	combat.set_process(false)
 	refuerzo.global_position = a.global_position + Vector2(0, 30)   # ya con la pelea quieta: al lado, dentro de la zona

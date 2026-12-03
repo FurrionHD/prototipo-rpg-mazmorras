@@ -449,10 +449,6 @@ func _turno_de_estados_fuera(p: PersonajeData) -> void:
 # mucho.
 const ESTADOS_SPEED_MIN := 0.55
 
-func estados_speed_mult(pj: PersonajeData = null) -> float:
-	var p: PersonajeData = pj if pj != null else Game.lider()
-	return p.estados_spd if p != null else 1.0
-
 
 # El PEOR del grupo: bajais en fila, asi que la baba del que va detras os frena a todos (mismo
 # criterio que el que se queda sin fuelle, ver player._pj_agotado). Es la que usa el movimiento.

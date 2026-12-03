@@ -70,7 +70,6 @@ const NEGRO := Color(0.03, 0.02, 0.04)
 # (26/09: "en vez de rojo usa blanco") negro y blanco, como su dibujo.
 const SOMBRA_CLARA := Color(0.95, 0.94, 0.97)
 const SOMBRA_GRIS := Color(0.26, 0.24, 0.3)
-const BLANCO_OJO := Color(0.96, 0.95, 0.98)
 # El remolino de tinta y el ojo de eclipse (su referencia; el eclipse en BLANCO FRIO, 26/09: el dorado se leia como luz).
 const TINTA := Color(0.05, 0.04, 0.03)
 const TINTA_MEDIA := Color(0.2, 0.17, 0.13)
@@ -106,7 +105,6 @@ const CORONA_BLANCA := Color(0.92, 0.95, 1.0)
 const ECLIPSE_LUZ := Color(1.0, 0.95, 0.72)       # blanco-amarillo: la luz
 const ECLIPSE_AZUL := Color(0.45, 0.62, 1.0)
 const ECLIPSE_MORADO := Color(0.55, 0.22, 0.85)   # la oscuridad
-const CORONA_MAGENTA := ECLIPSE_MORADO
 
 # EL MANTO PRISMATICO
 const T_CARGA_PRISMA := 0.3
@@ -773,123 +771,6 @@ func _brazo(ci: CanvasItem, c: Vector2, a0: float, r_in: float, r_out: float, vu
 			PackedVector2Array())
 
 
-# ANILLOS ROJOS ROTOS alrededor de 'c' (el ojo del centro del pozo, su referencia): arcos rellenos con huecos que giran.
-static func _anillos_rotos(ci: CanvasItem, c: Vector2, r: float, giro: float, alfa: float) -> void:
-	if r <= 0.5:
-		return
-	_disco(ci, c, r * 1.1, Color(NEGRO, alfa), Color(NEGRO, alfa))
-	var radios: Array = [0.95, 0.72, 0.5]
-	for j in radios.size():
-		var rr: float = r * float(radios[j])
-		var trozos: int = 5 + j * 2
-		for k in trozos:
-			var a0: float = giro * (1.0 if j % 2 == 0 else -1.3) + TAU * float(k) / float(trozos)
-			var a1: float = a0 + TAU / float(trozos) * 0.62
-			var m: int = 4
-			for q in m:
-				var b0: float = lerpf(a0, a1, float(q) / float(m))
-				var b1: float = lerpf(a0, a1, float(q + 1) / float(m))
-				var w: float = r * 0.09
-				var d0 := Vector2(cos(b0), sin(b0))
-				var d1 := Vector2(cos(b1), sin(b1))
-				var cr := Color(SOMBRA_CLARA, alfa)
-				ci.draw_primitive(PackedVector2Array([c + d0 * (rr - w), c + d0 * (rr + w), c + d1 * (rr + w), c + d1 * (rr - w)]),
-					PackedColorArray([cr, cr, cr, cr]), PackedVector2Array())
-	_disco(ci, c, r * 0.24, Color(SOMBRA_CLARA, alfa), Color(SOMBRA_CLARA, alfa))
-	_disco(ci, c, r * 0.12, Color(NEGRO, alfa), Color(NEGRO, alfa))
-
-
-# UN OJO DE MUERTE (su referencia): almendra negra de borde de pincel con una punta larga a un lado y un gancho al otro,
-# dentro un iris ROJO con anillos negros que se aplastan contra los parpados. 'abre' 0 cerrado .. 1 abierto; 'mira'
-# mueve la pupila (-1..1 a lo largo). 'cola' pone la punta a un lado u otro.
-# CURVADO (su dibujo, 26/09: "los ojos en los bordes tienen que quedar con la curvatura"): con 'arco_r' > 0 el ojo se
-# dobla sobre el circulo de centro 'arco_c' y radio 'arco_r'; 'giro' es entonces su angulo en ese circulo y 'c' no
-# se usa (a lo largo = por el borde; hacia fuera = y negativa, el parpado de arriba mira hacia fuera).
-var _arco_c: Vector2 = Vector2.ZERO
-var _arco_r: float = 0.0
-var _arco_a: float = 0.0
-const ARCO_INCLINA := 0.32
-
-func _ojo_p(c: Vector2, eje: Vector2, nor: Vector2, q: Vector2) -> Vector2:
-	if _arco_r <= 0.0:
-		return c + eje * q.x + nor * q.y
-	var a: float = _arco_a + q.x / _arco_r
-	# Inclinado: la punta (x > 0) se abre hacia fuera, como las hojas de un molinillo.
-	return _arco_c + Vector2(cos(a), sin(a)) * (_arco_r - q.y + q.x * ARCO_INCLINA)
-
-
-func _ojo_muerte(ci: CanvasItem, c: Vector2, largo: float, giro: float, abre: float, mira: float, cola: float,
-		sem: float, alfa: float) -> void:
-	if abre <= 0.02 or alfa <= 0.0:
-		return
-	var alto: float = largo * 0.2 * abre
-	var eje := Vector2(cos(giro), sin(giro))
-	var nor := Vector2(-eje.y, eje.x)
-	_arco_a = giro
-	var n: int = 12
-	var arriba: Array = []
-	var abajo: Array = []
-	for k in n + 1:
-		var u: float = float(k) / float(n)
-		var x: float = (u - 0.5) * largo
-		var cur: float = pow(sin(u * PI), 0.7)
-		var diente: float = 0.8 + 0.4 * MagiaAire._ruido(float(k), sem)
-		arriba.append(Vector2(x, -alto * cur * diente - 1.2))
-		abajo.append(Vector2(x, alto * 0.8 * cur * (0.85 + 0.3 * MagiaAire._ruido(float(k), sem + 1.0)) + 1.2))
-	# Punta larga del lado de la cola y gancho del otro.
-	var punta := Vector2(cola * largo * 0.9, -alto * 0.6 - largo * 0.12)
-	var gancho := Vector2(-cola * largo * 0.56, alto * 0.25)
-	var pts: Array = []
-	for q in arriba:
-		pts.append(q)
-	for i in range(abajo.size() - 1, -1, -1):
-		pts.append(abajo[i])
-	var poly := PackedVector2Array()
-	for i in pts.size():
-		var q: Vector2 = pts[i]
-		poly.append(_ojo_p(c, eje, nor, q))
-		if i == n:
-			poly.append(_ojo_p(c, eje, nor, punta if cola > 0.0 else gancho))
-		elif i == pts.size() - 1:
-			poly.append(_ojo_p(c, eje, nor, gancho if cola > 0.0 else punta))
-	if Geometry2D.triangulate_polygon(poly).size() > 0:
-		Poligono.relleno(ci, poly, Color(NEGRO, alfa))
-	# (26/09, su referencia del ojo: "intenta que sean asi" y "en vez de rojo usa blanco") dentro, una MEDIA LUNA
-	# blanca que sigue el parpado de arriba; el IRIS de anillos blancos rotos hacia la punta; y por fuera PINCELADAS
-	# blancas rotas.
-	if alto > 1.2:
-		var luna := PackedVector2Array()
-		var n_l: int = 10
-		for k in n_l + 1:
-			var u: float = lerpf(0.12, 0.72, float(k) / float(n_l))
-			var x: float = (u - 0.5) * largo
-			var cur: float = pow(sin(u * PI), 0.7)
-			var g: float = alto * 0.22 * sin(float(k) / float(n_l) * PI)
-			luna.append(_ojo_p(c, eje, nor, Vector2(x, -alto * cur * 0.42 - g)))
-		for k in range(n_l, -1, -1):
-			var u2: float = lerpf(0.12, 0.72, float(k) / float(n_l))
-			var x2: float = (u2 - 0.5) * largo
-			var cur2: float = pow(sin(u2 * PI), 0.7)
-			var g2: float = alto * 0.22 * sin(float(k) / float(n_l) * PI)
-			luna.append(_ojo_p(c, eje, nor, Vector2(x2, -alto * cur2 * 0.42 + g2)))
-		if Geometry2D.triangulate_polygon(luna).size() > 0:
-			Poligono.relleno(ci, luna, Color(BLANCO_OJO, alfa))
-		# El iris: anillos blancos rotos que giran, hacia la punta del ojo.
-		var iris: Vector2 = _ojo_p(c, eje, nor, Vector2(largo * (0.16 + 0.05 * mira), alto * 0.18))
-		_anillos_rotos(ci, iris, alto * 0.72, _t * 3.0 + sem, alfa)
-		# Las pinceladas blancas por fuera del parpado de arriba (el borde de fuera del ojo), con huecos.
-		for k in n:
-			if MagiaAire._ruido(float(k) * 1.3, sem + 5.0) < 0.4:
-				continue
-			var e0: Vector2 = arriba[k]
-			var e1: Vector2 = arriba[k + 1]
-			var w0: float = 0.5 + 1.2 * sin(float(k) / float(n) * PI)
-			var p0: Vector2 = _ojo_p(c, eje, nor, e0 + Vector2(0.0, -2.2))
-			var p1: Vector2 = _ojo_p(c, eje, nor, e1 + Vector2(0.0, -2.2 - w0 * 0.5))
-			var t: Vector2 = (p1 - p0).normalized().orthogonal()
-			ci.draw_primitive(PackedVector2Array([p0 - t * w0, p1, p0 + t * w0]),
-				PackedColorArray([Color(BLANCO_OJO, alfa), Color(BLANCO_OJO, 0.0), Color(BLANCO_OJO, alfa)]),
-				PackedVector2Array())
 
 
 # UN MECHON DE TINTA: una llama oscura que se enrosca alrededor de 'c' (en el SUELO, sin achatar) de 'r0' a 'r1' en
@@ -2366,22 +2247,6 @@ func _agujero_epico(ci: CanvasItem, r_h: float, abre: float, alfa: float) -> voi
 	MagiaAire._anillo(ci, _c, r_h, r_h * 0.1, Color(1.0, 0.95, 1.0, 0.9 * alfa))
 	_disco(ci, _c, r_h, NEGRO, NEGRO)
 
-
-# LOS REMOLINOS del agujero (27/09: "son unas puntas muy marcadas y se ve raro"): hebras de HUMO suave, bultos
-# difuminados que siguen una espiral hacia dentro, sin puntas ni bordes duros.
-func _remolinos_boca(ci: CanvasItem, r_h: float, alfa: float) -> void:
-	if alfa <= 0.0:
-		return
-	for i in 10:
-		var a0: float = TAU * float(i) / 10.0 - _t * 1.4
-		var col: Color = BOCA_VIOLETA if i % 2 == 0 else BOCA_CIAN
-		var fuerza: float = 0.45 if i % 2 == 0 else 0.3
-		for k in 9:
-			var u: float = float(k) / 8.0
-			var ang: float = a0 + u * 1.5
-			var rr: float = lerpf(r_h * 1.3, r_h * 0.85, u)
-			var tam: float = r_h * 0.12 * sin(u * PI) + r_h * 0.02
-			BarridoAire.brillo(ci, _c + Vector2(cos(ang), sin(ang)) * rr, tam * 1.6, Color(col, fuerza * alfa * sin(u * PI)))
 
 
 func _eclipse_boca(capa: Node2D, tn: float, t_osc: float, t_luz: float, cierra: float) -> void:

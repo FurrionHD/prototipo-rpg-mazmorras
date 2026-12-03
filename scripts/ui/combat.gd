@@ -80,7 +80,6 @@ var registro = CombatRegistro.new(self)
 # EL MONTAJE ALTERNATIVO: la misma pelea, puesta en escena sobre el mapa en vez de en dos filas de
 # tarjetas. Hereda del de arriba y solo cambia tres funciones (ver su cabecera). Se enchufa en
 # _ready cuando la pelea es TACTICA.
-const CombatMontajeMapa = preload("res://scripts/ui/combat_montaje_mapa.gd")
 const CombatFigurasMapa = preload("res://scripts/ui/combat_figuras_mapa.gd")
 var figuras_mapa = CombatFigurasMapa.new(self)
 const CombatFichaObjetivo = preload("res://scripts/ui/combat_ficha_objetivo.gd")
@@ -101,7 +100,6 @@ var pelea: PeleaViva:
 # ¿Esta pelea se juega EN EL MAPA? Lo pone Game antes de setup(). Es lo unico que distingue los dos
 # combates, y solo puede mirarlo la GEOMETRIA y la PUESTA EN ESCENA: si acaba dentro de una funcion
 # que resuelve daño, la costura esta en el sitio equivocado.
-var tactico: bool = false
 # La arena de la pelea tactica, en CELDAS. La pone quien la calcula (Game.en_pelea._abrir_pelea) y viaja a los
 # espejos en el roster: la calcula UNA maquina, nunca cada una la suya.
 var arena_celdas: Rect2i = Rect2i()
@@ -236,7 +234,6 @@ var _timeline: Control = null
 # de velocidad" (quien tenga velocidad V ha juntado V x esto). No cambia nada del juego: es para medir en CICLOS (1 ciclo
 # = lo que tarda alguien con velocidad 5, la base del jugador, en actuar dos veces = 40 de este reloj).
 var reloj_barra: float = 0.0
-const RELOJ_POR_CICLO := 2.0 * UMBRAL / 5.0
 
 # A quien le llega el turno por la barra (lo escucha el simulador de peleas, tools/simulador_peleas.gd).
 signal turno_empieza(c: Combatant)
@@ -286,7 +283,7 @@ const MAX_ENEMIGOS := 5
 # sexto se quedaba en la cola, de pie dentro de la arena y sin poder recibir golpes. MAX_ENEMIGOS sigue valiendo para
 # la pelea de fila y para el escudo de invocaciones del Rey (combat_enemigos._hay_sitio_para_invocar).
 func tope_enemigos() -> int:
-	return 1 << 20 if tactico else MAX_ENEMIGOS
+	return 1 << 20
 # Tope de ALIADOS en pantalla (hito 5.4-C, peleas compartidas). 4 es el techo real por dos motivos
 # que coinciden: el cupo de personajes en sesion ya topa a 4 EN TOTAL (Net.cupo_party), y la fila
 # de bloques NO hace wrap -216 px cada uno en un viewport de 1152-, asi que un quinto se saldria.
@@ -520,7 +517,7 @@ func _pasiva_al_golpearle(obj: Combatant, quien: Combatant, dmg: float = 0.0) ->
 	# MOJADO, el de fuego (y la ceniza) no salpica: el agua le apaga las llamas (06/10, su regla).
 	if obj.pasiva_se_apaga_mojado and obj.has_status(StatusEffects.Id.MOJADO):
 		return
-	if tactico and turno_mapa.hueco_entre(quien, obj) > HUECO_CUERPO_A_CUERPO:
+	if turno_mapa.hueco_entre(quien, obj) > HUECO_CUERPO_A_CUERPO:
 		return
 	if randf() >= obj.al_ser_golpeado_prob:
 		return
@@ -542,13 +539,13 @@ func _esporas(obj: Combatant, quien: Combatant) -> void:
 	if obj == null or quien == null or obj.esporas_prob <= 0.0 or not _enemies.has(obj) or not obj.is_alive() \
 			or not quien.is_alive() or _espejo:
 		return
-	if tactico and turno_mapa.hueco_entre(quien, obj) > HUECO_CUERPO_A_CUERPO:
+	if turno_mapa.hueco_entre(quien, obj) > HUECO_CUERPO_A_CUERPO:
 		return   # solo cuerpo a cuerpo
 	if randf() >= obj.esporas_prob:
 		return
 	var a_quien: Array = []
 	for al in _aliados:
-		if al.is_alive() and (not tactico or turno_mapa.pies_de(al).distance_to(turno_mapa.pies_de(obj)) \
+		if al.is_alive() and (turno_mapa.pies_de(al).distance_to(turno_mapa.pies_de(obj)) \
 				<= obj.esporas_radio + turno_mapa.radio_pisa(al)):
 			a_quien.append(al)
 	if a_quien.is_empty():
@@ -590,24 +587,21 @@ func _espinas(obj: Combatant, quien: Combatant) -> void:
 	if obj == null or quien == null or not obj.espinas or obj.espinas_prob <= 0.0 or not _enemies.has(obj) \
 			or not obj.is_alive() or not quien.is_alive():
 		return
-	if tactico and turno_mapa.hueco_entre(quien, obj) > HUECO_CUERPO_A_CUERPO:
+	if turno_mapa.hueco_entre(quien, obj) > HUECO_CUERPO_A_CUERPO:
 		return   # solo cuerpo a cuerpo
 	if randf() >= obj.espinas_prob:
 		return
 	var a_quien: Array = []
-	if tactico:
-		for al in _aliados:
-			if al.is_alive() and turno_mapa.hueco_entre(al, obj) <= HUECO_CUERPO_A_CUERPO:
-				a_quien.append(al)
-	else:
-		a_quien.append(quien)
+	for al in _aliados:
+		if al.is_alive() and turno_mapa.hueco_entre(al, obj) <= HUECO_CUERPO_A_CUERPO:
+			a_quien.append(al)
 	if a_quien.is_empty():
 		a_quien.append(quien)
 	var dano: float = obj.atk() * obj.espinas_dano
 	if _fx != null:
 		efectos._fx_tanda(_fx.ultima_tanda() + 1)
 	# EL ANILLO DE PUAS por el suelo (sin tocar el suelo de la accion en curso: es su respuesta, no tu golpe).
-	if tactico and _fx != null:
+	if _fx != null:
 		var arena: Node = turno_mapa._arena()
 		var anillo := CombatFormas.circulo(turno_mapa.pies_de(obj), RADIO_ESPINAS)
 		var sem: int = SlimeAire.semilla_con_color(randi(), Color(0.85, 0.2, 0.2))
@@ -649,7 +643,7 @@ const VUELO_CORTO_PX := 45.0
 
 func _vuelo_corto(obj: Combatant, quien: Combatant) -> void:
 	if obj == null or quien == null or obj.vuelo_corto_prob <= 0.0 or not _enemies.has(obj) or not obj.is_alive() \
-			or not quien.is_alive() or not tactico or _espejo or quien.a_distancia:
+			or not quien.is_alive() or _espejo or quien.a_distancia:
 		return
 	if turno_mapa.hueco_entre(quien, obj) > HUECO_CUERPO_A_CUERPO:
 		return   # solo cuerpo a cuerpo
@@ -668,7 +662,7 @@ func _acido_piel(obj: Combatant, quien: Combatant) -> void:
 	if obj == null or quien == null or not obj.acido_piel or obj.acido_prob <= 0.0 or obj.acido_efectos.is_empty() \
 			or not _enemies.has(obj) or not quien.is_alive():
 		return
-	if tactico and turno_mapa.hueco_entre(quien, obj) > HUECO_CUERPO_A_CUERPO:
+	if turno_mapa.hueco_entre(quien, obj) > HUECO_CUERPO_A_CUERPO:
 		return   # solo cuerpo a cuerpo
 	if randf() >= obj.acido_prob:
 		return
@@ -685,7 +679,7 @@ func _acido_piel(obj: Combatant, quien: Combatant) -> void:
 # cuerpo a cuerpo) puede quedar congelado (aura_prob, 35 %; con su resistencia, por la puerta comun). Solo en el mapa (en
 # la fila no hay "pegado") y quien lleva la pelea. Uno por cada escarcha que le toque.
 func _aura_fria(c: Combatant) -> void:
-	if c == null or not c.is_alive() or not _aliados.has(c) or _espejo or not tactico:
+	if c == null or not c.is_alive() or not _aliados.has(c) or _espejo:
 		return
 	for e in _enemies:
 		var en: Combatant = e
@@ -712,7 +706,7 @@ func _aura_fria(c: Combatant) -> void:
 # Y al aparecer ya respira el que este dentro (antes solo al empezar tu turno o al andar por ella). Va ANTES de la cola
 # de _morir_enemigo: con su hueco ya ocupado su codigo era -1 y sus pies los de otro.
 func _revienta(e: Combatant) -> void:
-	if e == null or e.revienta_al_morir == null or e._reventado or _espejo or not tactico:
+	if e == null or e.revienta_al_morir == null or e._reventado or _espejo:
 		return
 	e._reventado = true
 	var ab: AbilityData = e.revienta_al_morir
@@ -737,10 +731,7 @@ func _contagio(e: Combatant, quien: Combatant) -> void:
 	for o in _enemies:
 		if o == e or not o.is_alive():
 			continue
-		if tactico:
-			if turno_mapa.hueco_entre(e, o) <= quien.runa_contagio_radio:
-				cerca.append(o)
-		elif absi(_enemies.find(o) - i) == 1:
+		if turno_mapa.hueco_entre(e, o) <= quien.runa_contagio_radio:
 			cerca.append(o)
 	var ab := AbilityData.new()
 	var sa := StatusApplication.new()
@@ -773,11 +764,9 @@ func _reventon_garrapata(e: Combatant) -> void:
 	for al in _aliados:
 		if not al.is_alive():
 			continue
-		if not tactico or turno_mapa.pies_de(al).distance_to(turno_mapa.pies_de(e)) \
+		if turno_mapa.pies_de(al).distance_to(turno_mapa.pies_de(e)) \
 				<= e.revienta_radio + turno_mapa.radio_pisa(al):
 			a_quien.append(al)
-	if not tactico and a_quien.size() > 1:
-		a_quien = [a_quien[0]]
 	var dano: float = e.atk() * e.revienta_mult * float(n)
 	var ab := AbilityData.new()
 	var sa := StatusApplication.new()
@@ -821,26 +810,24 @@ func _dividirse(e: Combatant) -> void:
 	var origen := Vector2.ZERO
 	var caja := Rect2()
 	var hacia := Vector2.DOWN
-	if tactico:
-		origen = turno_mapa.pies_de(e)
-		caja = turno_mapa.bulto_de(e)
-		var suma := Vector2.ZERO
-		var n_al: int = 0
-		for al in _aliados:
-			if al.is_alive() and turno_mapa.cuerpo_de(al) != null:
-				suma += turno_mapa.pies_de(al)
-				n_al += 1
-		if n_al > 0 and (suma / float(n_al)).distance_to(origen) > 1.0:
-			hacia = (suma / float(n_al) - origen).normalized()
+	origen = turno_mapa.pies_de(e)
+	caja = turno_mapa.bulto_de(e)
+	var suma := Vector2.ZERO
+	var n_al: int = 0
+	for al in _aliados:
+		if al.is_alive() and turno_mapa.cuerpo_de(al) != null:
+			suma += turno_mapa.pies_de(al)
+			n_al += 1
+	if n_al > 0 and (suma / float(n_al)).distance_to(origen) > 1.0:
+		hacia = (suma / float(n_al) - origen).normalized()
 	for k in CRIAS_AL_DIVIDIRSE:
 		var cria: Combatant = altas._invocar_slime(normal)
 		if cria == null:
 			break   # no cabe ninguno mas
 		salen += 1
-		if tactico:
-			var lado: float = 1.0 if k % 2 == 0 else -1.0
-			var hasta: Vector2 = turno_mapa.sitio_cria_lanzada(caja, normal, hacia.rotated(lado * PI * 0.5))
-			turno_mapa.lanzar_cria(cria, normal, origen, hasta, false, e.color_visual)
+		var lado: float = 1.0 if k % 2 == 0 else -1.0
+		var hasta: Vector2 = turno_mapa.sitio_cria_lanzada(caja, normal, hacia.rotated(lado * PI * 0.5))
+		turno_mapa.lanzar_cria(cria, normal, origen, hasta, false, e.color_visual)
 	if salen > 0:
 		_update_hp()
 		_log_extra("🫧 %s se encoge... ¡y de él salen %d %s!" % [_etq(e), salen, normal.enemy_name.to_lower()
@@ -868,13 +855,12 @@ func _florecer(e: Combatant) -> void:
 	c.current_hp = e.max_hp * FLORECIDO_VIDA
 	c.apply_status(StatusEffects.Id.FLORECIDO)
 	var pies := Vector2.ZERO
-	if tactico and turno_mapa.cuerpo_de(e) != null:
+	if turno_mapa.cuerpo_de(e) != null:
 		pies = turno_mapa.pies_de(e)
 	if altas._meter_enemigo(c, true) < 0:
 		return   # no cabe ninguno mas
-	if tactico:
-		# Se levanta donde cayo (un saltito en el sitio: el hongo lo pone de pie de un tiron).
-		turno_mapa.lanzar_cria(c, data, pies, pies, false, Color(0, 0, 0, 0), false, mut)
+	# Se levanta donde cayo (un saltito en el sitio: el hongo lo pone de pie de un tiron).
+	turno_mapa.lanzar_cria(c, data, pies, pies, false, Color(0, 0, 0, 0), false, mut)
 	_update_hp()
 	print("[florecer] %s se levanta florecido (%.0f/%.0f)" % [e.nombre, c.current_hp, c.max_hp])
 	_log_extra("🌿 De %s brotan setas por la espalda... y se vuelve a poner en pie." % _etq(e))
@@ -1009,11 +995,9 @@ func _florecer_personaje(al: Combatant) -> void:
 		c.alcance = w.alcance_real()
 	c.apply_status(StatusEffects.Id.FLORECIDO)
 	# El prestamo ANTES de meterlo: el roster que viaja a los espejos lleva ya su direccion (la del muñeco del caido).
-	if tactico:
-		turno_mapa.prestar_cuerpo(c, al)
+	turno_mapa.prestar_cuerpo(c, al)
 	if altas._meter_enemigo(c, true) < 0:
-		if tactico:
-			turno_mapa.devolver_cuerpo(c)
+		turno_mapa.devolver_cuerpo(c)
 		return   # no cabe
 	_update_hp()
 	print("[florecer] %s se levanta florecido contra los suyos (%.0f de vida, %.0f/%.0f de energia, habilidades: %s)" % [
@@ -1028,7 +1012,7 @@ func _reflejo(obj: Combatant, quien: Combatant) -> void:
 	if obj == null or quien == null or obj.reflejo_prob <= 0.0 or not _enemies.has(obj) or not obj.is_alive() \
 			or not quien.is_alive() or not obj.puede_atacar():
 		return
-	if tactico and turno_mapa.hueco_entre(quien, obj) > HUECO_CUERPO_A_CUERPO:
+	if turno_mapa.hueco_entre(quien, obj) > HUECO_CUERPO_A_CUERPO:
 		return
 	if randf() >= obj.reflejo_prob:
 		return
@@ -1065,13 +1049,12 @@ func _camada_salta(rey: Combatant, victima: Combatant) -> String:
 	for e in _enemies:
 		if e == rey or not e.is_alive() or e.familia != rey.familia or e.camada_mult != 1.0 or not e.puede_atacar():
 			continue
-		if tactico and turno_mapa.pies_de(e).distance_to(turno_mapa.pies_de(victima)) > rey.camada_radio:
+		if turno_mapa.pies_de(e).distance_to(turno_mapa.pies_de(victima)) > rey.camada_radio:
 			continue
 		ratas.append(e)
-	if tactico:
-		var pv: Vector2 = turno_mapa.pies_de(victima)
-		ratas.sort_custom(func(a, b): return turno_mapa.pies_de(a).distance_squared_to(pv) \
-			< turno_mapa.pies_de(b).distance_squared_to(pv))
+	var pv: Vector2 = turno_mapa.pies_de(victima)
+	ratas.sort_custom(func(a, b): return turno_mapa.pies_de(a).distance_squared_to(pv) \
+		< turno_mapa.pies_de(b).distance_squared_to(pv))
 	var partes: Array = []
 	# LA LLAMADA (30/09, PasivaAire): el rey chilla a los suyos antes de que salten.
 	if not ratas.is_empty() and _fx != null:
@@ -1080,8 +1063,7 @@ func _camada_salta(rey: Combatant, victima: Combatant) -> String:
 	for rata in ratas.slice(0, CAMADA_MAX):
 		if not victima.is_alive():
 			break
-		if tactico:
-			turno_mapa.pedir_salto(rata, victima, rey)
+		turno_mapa.pedir_salto(rata, victima, rey)
 		var estilo: int = efectos._estilo_de_habilidad(null, rata)
 		var r := StatsMath.resolve_attack(rata, victima, false)
 		_aplicar_pasivas(r, rata, victima)
@@ -1110,10 +1092,10 @@ func _mult_pasivas(atacante: Combatant, defensor: Combatant) -> float:
 	var m: float = 1.0
 	if defensor.volteo_mult != 1.0 and defensor.aturdido():
 		m *= defensor.volteo_mult
-	elif defensor.caparazon_frente != 1.0 and tactico and turno_mapa.cubre_de_frente(defensor, atacante):
+	elif defensor.caparazon_frente != 1.0 and turno_mapa.cubre_de_frente(defensor, atacante):
 		m *= defensor.caparazon_frente
 	# (31/10) EL FRENTE BLINDADO del Rey del desguace: por delante (su cono) la chatarra se come parte del golpe de arma.
-	elif defensor.frente_blindado > 0.0 and tactico and turno_mapa.de_frente(defensor, atacante, defensor.frente_angulo):
+	elif defensor.frente_blindado > 0.0 and turno_mapa.de_frente(defensor, atacante, defensor.frente_angulo):
 		m *= 1.0 - defensor.frente_blindado
 	if atacante.olor_sangre_mult != 1.0 and defensor.has_status(StatusEffects.Id.SANGRADO):
 		m *= atacante.olor_sangre_mult
@@ -1207,7 +1189,7 @@ func escudo_subdito(obj: Combatant, quien: Combatant) -> Combatant:
 	var cerca: Array = []
 	for s in _enemies:
 		var sc: Combatant = s
-		if sc != obj and sc.is_alive() and es_subdito(sc) and (not tactico or turno_mapa.hueco_entre(sc, obj) <= HUECO_CUERPO_A_CUERPO):
+		if sc != obj and sc.is_alive() and es_subdito(sc) and (turno_mapa.hueco_entre(sc, obj) <= HUECO_CUERPO_A_CUERPO):
 			cerca.append(sc)
 	if cerca.is_empty() or randf() >= obj.escudo_subditos_prob:
 		return obj
@@ -1227,7 +1209,7 @@ func escudo_carne(obj: Combatant, dmg: float, quien: Combatant, estilo: int) -> 
 	for s in _enemies:
 		var sc: Combatant = s
 		if sc != obj and sc.is_alive() and sc.familia == obj.familia \
-				and (not tactico or turno_mapa.hueco_entre(sc, obj) <= HUECO_CUERPO_A_CUERPO):
+				and (turno_mapa.hueco_entre(sc, obj) <= HUECO_CUERPO_A_CUERPO):
 			cerca.append(sc)
 	if cerca.is_empty() or randf() >= obj.escudo_carne_prob:
 		return dmg
@@ -1334,7 +1316,7 @@ func _contar_a_oscuras() -> void:
 func _aplicar_pasivas(result: Dictionary, atacante: Combatant, defensor: Combatant) -> void:
 	if result.get("evaded", false):
 		# SE APARTA DE UN SALTO (30/10, la rata sombria): si esquiva un golpe CUERPO A CUERPO de los tuyos.
-		if tactico and defensor != null and defensor.salto_esquiva > 0.0 and atacante != null \
+		if defensor != null and defensor.salto_esquiva > 0.0 and atacante != null \
 				and _enemies.has(defensor) and not _enemies.has(atacante) and not atacante.a_distancia:
 			turno_mapa.pedir_salto_atras(defensor, atacante, defensor.salto_esquiva)
 		return
@@ -1580,8 +1562,7 @@ func _escala_barra() -> float:
 # combat_tactico.montar, que les dio permiso para animarse con el arbol en pausa).
 func _exit_tree() -> void:
 	Combatant.ve_sombras = false
-	if tactico:
-		turno_mapa.desmontar()
+	turno_mapa.desmontar()
 
 
 func _ready() -> void:
@@ -1632,10 +1613,7 @@ func _ready() -> void:
 	# EN EL MAPA se monta otra puesta en escena. Se cambia AQUI, antes de construir nada y despues de
 	# que setup() haya dejado la pelea preparada: de aqui en adelante todo el montaje pasa por el
 	# tema que toque sin que el resto de la pantalla sepa cual es.
-	if tactico:
-		montaje = CombatMontajeMapa.new(self)
 
-	montaje._anadir_fondo()  # fondo opaco para tapar la mazmorra detras (en el mapa, no pinta nada)
 	montaje._montar_columna()  # el combate pasa a una columna de ancho fijo, centrada
 
 	if not _injected:
@@ -1887,28 +1865,10 @@ func _ocultar_log() -> void:
 		_alternar_log()
 
 
-# LA VENTANA HA CAMBIADO DE TAMAÑO (maximizar, restaurar, que Windows la recoloque...). Las bandas se
-# estiran solas por sus anclajes, pero el ancho de cada tarjeta es un MINIMO que se calculo al montar la
-# pelea con el viewport de entonces (ver _ancho_bloque). Con la ventana mas estrecha despues, las
-# columnas seguian midiendo lo de antes y la fila se salia por la derecha: el quinto bicho y el cuarto
-# del grupo acababan debajo del registro y de los botones (captura del jefe, 11/09/2026, a 1920x1017
-# de area util). El ancho logico SI cambia con la PROPORCION de la ventana (ver la nota de las
-# unidades logicas: nunca baja de 1280, pero sube por encima en ventanas mas apaisadas que 16:9).
+# La ventana ha cambiado de tamaño.
 func _on_viewport_cambia() -> void:
 	if not is_inside_tree():
 		return
-	var ene: Array = []
-	for b in _bloques:
-		var col: Control = b.get("columna")
-		if col != null and is_instance_valid(col) and col.visible:
-			ene.append(b)
-	montaje._reajustar_anchos(ene, ene.size())
-	var ali: Array = []
-	for ba in _bloques_aliados:
-		var cola: Control = ba.get("columna")
-		if cola != null and is_instance_valid(cola) and cola.visible:
-			ali.append(ba)
-	montaje._reajustar_anchos(ali, ali.size())
 	figuras._ajustar_zoom_sprites()
 func _update_hp() -> void:
 	# MULTI: repintar es exactamente "ha cambiado algo que se ve", asi que es el sitio natural para
@@ -1953,8 +1913,7 @@ func _update_hp() -> void:
 		if c.is_alive():
 			efectos._refrescar_chips(c, b, -1)
 	# EN EL MAPA estas tarjetas no se ven: las de tu grupo son las barras de ARRIBA, del jugador.
-	if tactico:
-		turno_mapa.refrescar_barras_grupo()
+	turno_mapa.refrescar_barras_grupo()
 # La tarjeta de un combatiente, sea de los tuyos o de enfrente. Vacia si no tiene (un invitado a
 # medio entrar, o alguien que ya no esta en la pelea).
 func _bloque_de(c: Combatant) -> Dictionary:
@@ -1977,11 +1936,11 @@ func _input(event: InputEvent) -> void:
 	if _state == State.FINISHED:
 		return
 	# EN EL MAPA, apuntando una habilidad: el clic es del suelo (confirmar) y el derecho vuelve.
-	if tactico and turno_mapa.input_apuntando(event):
+	if turno_mapa.input_apuntando(event):
 		get_viewport().set_input_as_handled()
 		return
 	# Al salir Lanzar, arrastrando la huella del conjuro para recolocarla (turno_mapa.input_recolocar).
-	if tactico and turno_mapa.input_recolocar(event):
+	if turno_mapa.input_recolocar(event):
 		get_viewport().set_input_as_handled()
 		return
 	# MANTENER PULSADO sobre un combatiente -> ficha de detalle (solo en tu turno). El contador
@@ -2107,9 +2066,8 @@ func _process(delta: float) -> void:
 	efectos.tick_capas()   # lo que se ve de las capas y de la vida va con el golpe, no con el boton
 	# EN EL MAPA las fichas van pegadas a su cuerpo: hay que recolocarlas cada fotograma. Va aqui
 	# arriba, antes del return del espejo, porque en el espejo los cuerpos tambien se mueven.
-	if tactico:
-		figuras_mapa.seguir()
-		ficha_objetivo.refrescar()   # la pestaña del apuntado, en la columna derecha
+	figuras_mapa.seguir()
+	ficha_objetivo.refrescar()   # la pestaña del apuntado, en la columna derecha
 	figuras._tick_hold_detalle(delta)   # el "mantener pulsado" que abre la ficha de detalle
 	# Los cadaveres de enfrente que se estan yendo. VA AQUI ARRIBA, antes del return del espejo y de
 	# los de PAUSED/ADVANCING: en el espejo tambien se muere gente, y una tarjeta a medio desvanecer
@@ -2121,8 +2079,7 @@ func _process(delta: float) -> void:
 	if _espejo:
 		# ...salvo ANDAR: en el mapa, mis personajes los muevo yo aunque la pelea la lleve otro (su
 		# posicion le llega por el canal del jugador y sellada con mi accion).
-		if tactico:
-			turno_mapa.tick(delta)
+		turno_mapa.tick(delta)
 		return
 	# JUGANDO UNO SOLO POR LA SALA con un menu abierto: la pelea espera, como el resto del mundo (ver Net.pausa_solo).
 	# Lo que ya estaba en el aire (una embestida a medias) acaba; el turno siguiente no llega.
@@ -2134,7 +2091,7 @@ func _process(delta: float) -> void:
 	espejo._heartbeat_remoto(delta)   # que un turno de otro no pueda quedarse colgado para siempre
 	# EN EL MAPA: el que tiene el turno anda. Si es un enemigo acercandose, el fotograma es suyo (el
 	# ATB esta parado y la pausa de lectura no cuenta hasta que actue).
-	if tactico and turno_mapa.tick(delta):
+	if turno_mapa.tick(delta):
 		return
 	# Pausa de lectura tras la accion del enemigo: cuenta atras y reanuda el ATB.
 	if _state == State.PAUSED:
@@ -2207,10 +2164,8 @@ func _process(delta: float) -> void:
 		if _aliados.has(mejor):
 			_player = mejor   # a partir de aqui, "el jugador" es este
 			_begin_player_turn()
-		elif tactico:
-			turno_mapa.turno_enemigo(mejor)   # se acerca a su presa y DESPUES hace su turno de siempre
 		else:
-			enemigos._enemy_turn(mejor)
+			turno_mapa.turno_enemigo(mejor)   # se acerca a su presa y DESPUES hace su turno de siempre
 
 
 # ¿Esta habilidad se retrasa? Todas menos las preparaciones (Cargar, Untar: no gastan el turno). Tambien en la pantalla
@@ -2250,7 +2205,7 @@ func _llega_retrasada() -> void:
 		habilidades._empezar_carga_jugador(ab)
 		return
 	_player.charge_left = 0
-	if tactico and turno_mapa.tiene_carga(_player):
+	if turno_mapa.tiene_carga(_player):
 		turno_mapa.recuperar_carga(_player)
 		habilidades._soltar_la_carga()
 		return
@@ -2328,13 +2283,12 @@ func _begin_player_turn() -> void:
 	if _player.sigilo("energia") > 0.0:
 		_player.regen_energy(_player.sigilo("energia") * _player.max_energy)
 	# (23/11) donde empieza tu turno: PLANTADO (arbol del basico de la ballesta) mira si te has movido desde aqui.
-	if tactico:
-		turno_mapa.marcar_inicio_turno(_player)
+	turno_mapa.marcar_inicio_turno(_player)
 	habilidades.tiro.empieza_turno(_player)   # (03/12) PLANTADO y AFIANZADO duran hasta aqui
 	enemigos.revisar_capullos()
 	_log_tick(_player, ev)
 	# (02/12) LA REPLICA (Golpe sismico, Temblor): al empezar tu turno, el suelo vuelve a sacudir donde cayo.
-	var rep_g: Array = turno_mapa.zonas_grandes_dueno(_player) if tactico else habilidades.grandes.replica_en_fila(_player)
+	var rep_g: Array = turno_mapa.zonas_grandes_dueno(_player)
 	rep_g = rep_g.filter(func(x): return String(x) != "")
 	if not rep_g.is_empty():
 		_log_extra("El suelo replica: " + "; ".join(rep_g))
@@ -2376,8 +2330,7 @@ func _begin_player_turn() -> void:
 			var interrumpida: String = _player.charging.nombre
 			_player.charging = null
 			_player.charge_left = 0
-			if tactico:
-				turno_mapa.olvidar_carga(_player)
+			turno_mapa.olvidar_carga(_player)
 			print("[habilidad] %s ATURDIDO: se le INTERRUMPE %s" % [_player.nombre, interrumpida])
 			_set_log("A %s se le interrumpe %s: está %s. 💫" % [_player.nombre, interrumpida,
 				"Paralizado" if ev.paralizado else "Aturdido"], "s")
@@ -2410,7 +2363,7 @@ func _begin_player_turn() -> void:
 		# EN EL MAPA no se pregunta nada: el sitio se eligio al empezar a cargar y cae ahi, este quien
 		# este (lo que se haya ido, se ha librado). Lo suelta esta maquina aunque el personaje sea de
 		# otro humano: el sitio ya viajo sellado con la accion que empezo la carga.
-		if tactico and turno_mapa.tiene_carga(_player):
+		if turno_mapa.tiene_carga(_player):
 			turno_mapa.recuperar_carga(_player)
 			habilidades._soltar_la_carga()
 			return
@@ -2427,10 +2380,9 @@ func _begin_player_turn() -> void:
 			* _player.status_mp_regen_mult())
 	_update_hp()
 	# EN EL MAPA, aqui empieza a poder andar: el turno ya se juega (ni aturdido ni cargando).
-	if tactico:
-		turno_mapa.empezar_turno(_player)
-		# Si empieza el turno DENTRO de un charco (la Savia del trent), lo pisa (CombatTactico.charcos_empezar_turno).
-		turno_mapa.charcos_empezar_turno(_player)
+	turno_mapa.empezar_turno(_player)
+	# Si empieza el turno DENTRO de un charco (la Savia del trent), lo pisa (CombatTactico.charcos_empezar_turno).
+	turno_mapa.charcos_empezar_turno(_player)
 	# Si estas casteando un hechizo, el turno va al recitado / disparo, NO a las
 	# acciones normales (por diseño no puedes hacer otra cosa mientras cantas).
 	if _cast_spell != null:
@@ -2465,8 +2417,8 @@ func _pedir_accion_del_turno() -> void:
 		# Con el RADIO que puede andar en el mapa: lo calculo yo, que tengo su Agilidad (ver
 		# turno_mapa.empezar_turno, que ya lo ha dejado puesto). En la pelea de fila va a 0.
 		espejo._pedir_a_remoto(dueno, {"tipo": "accion", "idx": _aliados.find(_player),
-			"radio": turno_mapa.radio_del_turno() if tactico else 0.0,
-			"margen": turno_mapa.margen_de(_player) if tactico else 0.0,   # (03/12) Un paso de margen
+			"radio": turno_mapa.radio_del_turno(),
+			"margen": turno_mapa.margen_de(_player),   # (03/12) Un paso de margen
 			# Las preparaciones ya hechas: con alguna, su pantalla sigue el MISMO turno (no vuelve a andar entero).
 			"preps": _preps_turno.duplicate()})
 	else:
@@ -2517,8 +2469,6 @@ func _mostrar_acciones() -> void:
 func _ayuda_accion(id: int) -> String:
 	match id:
 		Action.ATTACK:
-			if _pasa_el_turno() and not tactico:
-				return "Estás enraizado y no llegas a golpear: cedes el turno. Los hechizos, Defender, los objetos y huir sí te quedan."
 			return "Golpe básico con lo que lleves en las manos. No cuesta energía: la recupera, así que es lo que te permite volver a lanzar habilidades."
 		Action.HABILIDAD:
 			return "Técnicas que te dan tus armas. Cuestan energía y tienen enfriamiento."
@@ -2529,7 +2479,7 @@ func _ayuda_accion(id: int) -> String:
 		Action.OBJETO:
 			return "Una poción, para ti o para quien elijas del grupo. Empieza a curar en este mismo turno, pero el resto llega poco a poco: te toca aguantar mientras hace efecto."
 		Action.FLEE:
-			if tactico and _player != null and _player.enroscado():
+			if _player != null and _player.enroscado():
 				return "Forcejeas para que te suelte y cedes el turno: un %d%% de las veces te sueltas." % roundi(
 					CombatTactico.PROB_SOLTARSE * 100.0)
 			if _huir_es_pasar():
@@ -2555,7 +2505,7 @@ func _refresh_actions() -> void:
 	# EN EL MAPA NO: ahi el sexto boton ya es "Pasar" siempre (ver _huir_es_pasar), asi que Atacar solo
 	# pega o se apaga. Que Atacar se convirtiera en ceder el turno hacia que lo perdieras sin querer.
 	if _action_buttons.has(Action.ATTACK):
-		_action_buttons[Action.ATTACK].text = "Pasar" if _pasa_el_turno() and not tactico else "Atacar"
+		_action_buttons[Action.ATTACK].text ="Atacar"
 	if _action_buttons.has(Action.FLEE):
 		_action_buttons[Action.FLEE].text = "Pasar" if _huir_es_pasar() else "Huir"
 	if _boton_detalle != null and is_instance_valid(_boton_detalle):
@@ -2564,7 +2514,7 @@ func _refresh_actions() -> void:
 
 func _motivo_bloqueo(id: int) -> String:
 	# ENROSCADO (el ciempies, solo en el mapa): manda sobre todo lo demas, solo te queda pasar.
-	if tactico and _player != null and _player.enroscado() and id != Action.FLEE:
+	if _player != null and _player.enroscado() and id != Action.FLEE:
 		return "Te tienen enroscado: solo puedes forcejear (Pasar)"
 	# El Silencio manda sobre el otro motivo: si estas silenciado, da igual que tengas hechizos.
 	if _player != null and _player.silenciado() and (id == Action.MAGIC or id == Action.HABILIDAD):
@@ -2572,14 +2522,10 @@ func _motivo_bloqueo(id: int) -> String:
 	# Y el Enraizado igual, pero al reves: te corta el brazo, no la boca. El BASICO no se bloquea
 	# nunca -- se convierte en "Pasar" (ver _refresh_actions), que es lo que garantiza que siempre
 	# tengas una jugada.
-	if _player != null and _player.enraizado() and id == Action.HABILIDAD and not tactico:
-		return "Estás enraizado (puedes lanzar hechizos)"
 	if _player != null and _player.pringado() and id == Action.OBJETO:
 		return "Estás pringado: no puedes usar objetos"
 	if not _preps_turno.is_empty() and id in [Action.MAGIC, Action.OBJETO, Action.HABILIDAD]:
 		return "Ya te has preparado este turno: te quedan el básico, Defender, Pasar o la otra preparación"
-	if id == Action.ATTACK and tactico and _pasa_el_turno():
-		return "Estás enraizado y no llegas a golpear"
 	if id == Action.ATTACK and _objetivo_fuera_de_alcance():
 		var prov: Combatant = objetivos.provocador_mio(_player)
 		if prov != null:
@@ -2604,8 +2550,6 @@ func _motivo_bloqueo(id: int) -> String:
 # EN EL MAPA el enraizado ya no te quita golpear (29/09, decision del usuario): solo te clava en el sitio
 # (CombatTactico no te deja andar) y pegas con lo que llegue desde ahi; lo que no llega sale en gris, y para
 # ceder el turno esta el boton de Pasar.
-func _pasa_el_turno() -> bool:
-	return _player != null and _player.enraizado() and not tactico
 
 
 # EN EL MAPA, ¿el sexto boton (el de Huir) es ahora un "Pasar"? Lo es salvo pegado al muro de la
@@ -2615,18 +2559,17 @@ func _pasa_el_turno() -> bool:
 # mismos tres que _pasa_el_turno: el rotulo, su tooltip y lo que hace al pulsarlo.
 func _huir_es_pasar() -> bool:
 	# Enroscado tampoco se huye, aunque estes en el borde: te tienen agarrado.
-	return tactico and _player != null and (not turno_mapa.en_el_borde() or _player.enroscado())
+	return _player != null and (not turno_mapa.en_el_borde() or _player.enroscado())
 
 
 # EN EL MAPA, ¿tu objetivo elegido esta fuera de tu alcance? (con nadie a tiro, tambien)
 func _objetivo_fuera_de_alcance() -> bool:
-	return tactico and _player != null and not _pasa_el_turno() \
-		and not turno_mapa.llega(_player, _objetivo())
+	return _player != null and not turno_mapa.llega(_player, _objetivo())
 
 
 func _accion_disponible(id: int) -> bool:
 	# ENROSCADO (el Enrosque del ciempies, 29/09): "como no puedes atacar con el que esta enroscado", solo pasar.
-	if tactico and _player != null and _player.enroscado() and id != Action.FLEE:
+	if _player != null and _player.enroscado() and id != Action.FLEE:
 		return false
 	# TRAS UNA PREPARACION (Cargar, Untar): ni magia ni objetos, y de Habilidades solo la otra preparacion.
 	if not _preps_turno.is_empty():
@@ -2638,7 +2581,7 @@ func _accion_disponible(id: int) -> bool:
 		# En la fila, SIEMPRE disponible: es el suelo del menu. Enraizado no lo desactiva, lo convierte
 		# en "Pasar" (ver _refresh_actions y _accion_atacar). En el mapa el suelo es el sexto boton
 		# (_huir_es_pasar), asi que Atacar se apaga enraizado o sin llegar a tu objetivo.
-		Action.ATTACK: return not _objetivo_fuera_de_alcance() and not (tactico and _pasa_el_turno())
+		Action.ATTACK: return not _objetivo_fuera_de_alcance()
 		Action.DEFEND: return _player.has_energy(DEFEND_ENERGY_COST)   # Defender cuesta energia
 		Action.FLEE: return true
 		# El SILENCIO corta las dos jugadas, no el turno: te quedan atacar, Defender, objeto y huir.
@@ -2647,7 +2590,7 @@ func _accion_disponible(id: int) -> bool:
 		# van como null, asi que un array de cuatro nulls "no esta vacio" y el boton se habilitaba
 		# para abrir un submenu sin nada dentro.
 		Action.HABILIDAD: return _tiene_alguna_habilidad() \
-			and not _player.silenciado() and not (_player.enraizado() and not tactico)
+			and not _player.silenciado()
 		Action.OBJETO: return Game.consumo.consumibles_total() > 0 and not _player.pringado()
 	return false
 
@@ -2674,7 +2617,7 @@ func _fin_de_eleccion() -> void:
 	if not _espejo:
 		habilidades.cerrar_tiros_hab()
 	# LO QUE HA ANDADO este turno pasa por encima de algun charco (la Savia del trent)? Solo quien lleva la pelea.
-	if tactico and not _espejo:
+	if not _espejo:
 		turno_mapa.charcos_tras_andar(_player)
 		_aura_fria(_player)
 	if _slow_actions_left > 0:
@@ -2746,7 +2689,7 @@ func _on_continue_pressed() -> void:
 		# cayo, forzarlo a muerto evita que Game reanime al original (con la vida del invocado) al huir.
 		# EN EL MAPA (28/09) el invocado SI tiene nodo, el suyo (Game.en_pelea.dar_cuerpo_a_cria): va como cualquiera, y
 		# el que sobrevive se deshace en baba al reanudarlo (enemy.reanudar_tras_combate, meta 'cria_brote').
-		if e_muerto or (_slots_invocados.has(i) and not tactico):
+		if e_muerto:
 			muertos.append(i)
 		# (La pasiva slayer de cada abatido se tira en _end, no aqui: ver alli.)
 		hp_left.append(_enemies[i].current_hp)
@@ -2799,23 +2742,18 @@ func _accion_atacar() -> void:
 	# espejo, y no en el boton: el anfitrion despacha por esta misma funcion el "atacar" que le
 	# manda el invitado (ver aplicar_accion_remota), asi que atajando arriba el invitado pasaria
 	# turno en su pantalla y el anfitrion le resolveria un ataque. Una sola autoridad, un solo sitio.
-	if _pasa_el_turno():
-		_set_log("🌱 %s está enraizado y no llega a golpear: cede el turno." % _player.nombre)
-		_fin_de_eleccion()
-		_state = State.ADVANCING
-		return
 	# Objetivo capturado una vez (ver _usar_habilidad): el golpe va a quien elegiste.
 	habilidades.tiro.fijar_quieto(_player)   # (03/12) PLANTADO
 	var obj: Combatant = _objetivo()
 	# A DISTANCIA EN EL MAPA (02/10): el disparo se lo come el primer enemigo que se cruce en la linea (puede no ser
 	# el elegido), y el virote de la ballesta sigue al de detras. Cada uno con su escala (quemarropa, perforar).
 	var blancos: Array = [{"c": obj, "escala": 1.0, "nota": ""}]
-	if tactico and _player.a_distancia:
+	if _player.a_distancia:
 		var b: Array = turno_mapa.blancos_del_disparo(_player, obj)
 		if not b.is_empty():
 			blancos = b
 			obj = b[0]["c"]
-	elif tactico and _player.fac("barrido") > 0.0:
+	elif _player.fac("barrido") > 0.0:
 		# (23/11) BARRIDO (arbol del basico del mandoble): el basico barre un cono hacia el objetivo; los demas de dentro
 		# se llevan el % de la facultad.
 		for e in arbol_basico.barridos(_player, obj):
@@ -2868,7 +2806,7 @@ func _accion_atacar() -> void:
 	if not tiro.is_empty():
 		var ultimo: int = blancos.size() - 1
 		var clavada: Combatant = blancos[ultimo]["c"] if bool(aciertos[ultimo]) else null
-		var al_suelo: Vector2 = turno_mapa.detras_de(_player, blancos[ultimo]["c"]) if tactico else Vector2.INF
+		var al_suelo: Vector2 = turno_mapa.detras_de(_player, blancos[ultimo]["c"])
 		_player.municion_disparada.append({"md": tiro["md"], "cal": int(tiro["cal"]), "en": clavada, "pos": al_suelo})
 	magia._gastar_imbue()   # blandir el arma gasta un uso, acierte o falle
 	# DURABILIDAD: blandir el arma la desgasta (acierte o falle: has dado el golpe). Los puños
@@ -2895,10 +2833,9 @@ func _accion_atacar() -> void:
 		if not tocados.has(v):
 			tocados.append(v)
 	# EL SET FILO DE AIRE: el golpe a uno sigue por detras con un corte de viento.
-	if tactico:
-		for v in habilidades.filo_de_aire(_player, null, tocados, obj):
-			if not tocados.has(v):
-				tocados.append(v)
+	for v in habilidades.filo_de_aire(_player, null, tocados, obj):
+		if not tocados.has(v):
+			tocados.append(v)
 	_tras_accion_jugador_varios(tocados)
 
 
@@ -2964,7 +2901,7 @@ func _golpe_basico(obj: Combatant, escala: float, nota: String, principal: bool,
 	# EN EL MAPA, el basico del MANDOBLE es un corte SOBRE el enemigo (BarridoAire.TAJO): va por el camino
 	# del suelo que se rompe (red, instante del golpe), y ese camino apaga su dibujo viejo.
 	# Tambien si lo ESQUIVA: el corte sale al lado, al aire y tenue (con el dibujo viejo salia la raya de antes).
-	var corte_mapa: bool = tactico and estilo_bas == CombatFX.Estilo.MANDOBLE_TAJO
+	var corte_mapa: bool = estilo_bas == CombatFX.Estilo.MANDOBLE_TAJO
 	if corte_mapa:
 		var fc: CombatFormas.Forma = turno_mapa.forma_corte(_player, obj, bool(result.evaded))
 		efectos.fijar_suelo(SueloRoto.Tipo.TAJO, fc, (randi() & 0x3FFFFFFF) | 1, 0.0)
@@ -3061,7 +2998,7 @@ func _recoger_flechas() -> void:
 				rotas += 1
 				continue
 			var pos: Vector2 = Vector2(d.get("pos", Vector2.INF))
-			if tactico and en != null and turno_mapa.cuerpo_de(en) != null:
+			if en != null and turno_mapa.cuerpo_de(en) != null:
 				pos = turno_mapa.pies_de(en)
 			if pos == Vector2.INF:
 				continue   # sin mapa (la fila de siempre) no hay donde dejarla: se pierde como una rota
@@ -3090,7 +3027,7 @@ func _accion_esperar() -> void:
 	var basico: float = _player.energia_regen if _player.energia_regen > 0.0 else ATTACK_ENERGY_REGEN
 	_player.regen_energy(basico * PASAR_ENERGIA_FRAC)
 	# ENROSCADO: pasar es forcejear, con su probabilidad de soltarse (CombatTactico.forcejear).
-	if tactico and _player.enroscado():
+	if _player.enroscado():
 		_set_log(turno_mapa.forcejear(_player))
 	else:
 		_set_log("%s pasa el turno y recupera el aliento. ⏳" % _player.nombre)
@@ -3105,10 +3042,9 @@ func _accion_esperar() -> void:
 # maquinas; el muñeco se queda en su postura hasta su turno. Solo cubre por delante: hacia donde mira AHORA.
 func _poner_en_defensa(c: Combatant) -> void:
 	_defendiendo[c] = true
-	if tactico:
-		turno_mapa.fijar_frente_defensa(c)
-		efectos._fx_golpe(c, c, 0.0, false, false, Elementos.Elemento.NINGUNO,
-			CombatFX.Estilo.DEFENSA, 1.0, true)
+	turno_mapa.fijar_frente_defensa(c)
+	efectos._fx_golpe(c, c, 0.0, false, false, Elementos.Elemento.NINGUNO,
+		CombatFX.Estilo.DEFENSA, 1.0, true)
 
 
 # Accion Defender (KAN-54): mitiga el proximo daño, suma la defensa del escudo y deja los criticos
@@ -3120,10 +3056,9 @@ func _accion_defender() -> void:
 	_player.spend_energy(DEFEND_ENERGY_COST)   # Defender consume energia (KAN-57)
 	_poner_en_defensa(_player)
 	var fac_txt: String = _facultades_al_defender(_player)
-	if tactico:
-		if _fx != null:
-			_fx.arrancar_cola()
-		espejo._soltar_impactos_red()
+	if _fx != null:
+		_fx.arrancar_cola()
+	espejo._soltar_impactos_red()
 	_set_log("%s se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️" % _player.nombre + fac_txt)
 	_update_hp()
 	_fin_de_eleccion()
@@ -3153,7 +3088,7 @@ func _facultades_al_defender(c: Combatant) -> String:
 			if al == c:
 				continue
 			# pegado: en el mapa, a su alcance; en la fila, el de al lado
-			var pegado: bool = turno_mapa.llega(c, al) if tactico else absi(_aliados.find(al) - _aliados.find(c)) == 1
+			var pegado: bool = turno_mapa.llega(c, al)
 			if pegado:
 				al.fac_capa_lado = maxf(al.fac_capa_lado, lado)
 				c.fac_cubiertos.append(al)
@@ -3437,8 +3372,7 @@ func _morir_enemigo(e: Combatant) -> void:
 	_gauge.erase(e)   # fuera del orden de turnos: ya no acumula barra ni puede actuar
 	if _timeline != null:
 		_timeline.quitar(e)
-	if tactico:
-		turno_mapa.olvidar_carga(e)   # si cae cargando, su huella roja se va con el
+	turno_mapa.olvidar_carga(e)   # si cae cargando, su huella roja se va con el
 	altas._apagar_bloque(e)
 	# (10/10, logs del 09/10: "quedan 0 en pie" cinco veces) Los que caen en el MISMO golpe ya estan a 0 todos cuando se
 	# cuenta el primero: tambien cuentan los que aun no se han dado por caidos (siguen en la barra).
@@ -3478,12 +3412,6 @@ func _reseleccionar() -> void:
 			figuras._seleccionar(idx)
 			return
 
-
-# Cierre COMUN de una accion tuya contra 'obj': lo remata si ha caido y decide si esto se ha
-# acabado. Existe para que atacar, usar habilidad y lanzar hechizo no repitan (y desincronicen)
-# la misma secuencia de "¿ha muerto? ¿queda alguno? ¿sigo?".
-func _tras_accion_jugador(obj: Combatant) -> void:
-	_tras_accion_jugador_varios([obj])
 
 
 # Lo mismo, pero para una accion que ha tocado a VARIOS enemigos (un hechizo de area puede
@@ -3542,7 +3470,7 @@ func _disparar_seguimientos(obj: Combatant) -> void:
 		for e in esc.statuses:
 			if e.id() == StatusEffects.Id.OPORTUNISTA:
 				var alc: float = float(e.d.get("alcance_mapa", 0.0))
-				if not tactico or alc <= 0.0 \
+				if alc <= 0.0 \
 						or turno_mapa.pies_de(esc).distance_to(turno_mapa.pies_de(obj)) <= alc:
 					oport = e
 		for e in esc.statuses:
@@ -3600,8 +3528,7 @@ func _disparar_un_seguimiento(esc: Combatant, obj: Combatant, pct: float, inst, 
 	var crit_extra: float = 0.0
 	if oport != null:
 		crit_extra = float(oport.d.get("crit_extra", 0.0))
-		if tactico:
-			turno_mapa.pedir_salto(esc, obj, quien_actuaba)
+		turno_mapa.pedir_salto(esc, obj, quien_actuaba)
 	# _player es "quien tiene el turno" en todo el motor de golpes, asi que se le presta un
 	# momento al escolta para que el golpe salga con SUS numeros, y se devuelve al acabar. TODO
 	# lo que lea _player (la imbuicion, la excelia, el mana) tiene que quedar dentro del prestamo.
@@ -4020,7 +3947,7 @@ func desplazado(c: Combatant, px: float, quien: Combatant = null) -> String:
 		return ""
 	# IMPARABLE (el coloso): ni le mueven ni le cortan nada. Y se ve (01/10): se clava en el suelo (COLOSO_CLAVADO).
 	if c.imparable:
-		if tactico and absf(px) > 0.5:
+		if absf(px) > 0.5:
 			var f_c: int = Engine.get_process_frames()
 			if int(_inmune_dicho.get(c, -1)) != f_c:
 				_inmune_dicho[c] = f_c
@@ -4040,9 +3967,8 @@ func desplazado(c: Combatant, px: float, quien: Combatant = null) -> String:
 		_gauge[c] -= UMBRAL * DESPLAZA_ATB_MAX * clampf(absf(px) / DESPLAZA_CORTA, 0.0, 1.0)
 		# Se VE (30/09): arrastre y polvo en los pies, "RETRASADO" y la estela de su ficha en la barra. El peso lleva
 		# cuanto y hacia donde (0,5 + px / 48; px > 0 = hacia quien tira), que asi viaja al espejo.
-		if tactico:
-			efectos._fx_golpe(quien if quien != null else c, c, 0.0, false, false, Elementos.Elemento.NINGUNO,
-				CombatFX.Estilo.AVISO_RETRASO, 0.5 + clampf(px / (DESPLAZA_CORTA * 2.0), -0.5, 0.5), true)
+		efectos._fx_golpe(quien if quien != null else c, c, 0.0, false, false, Elementos.Elemento.NINGUNO,
+			CombatFX.Estilo.AVISO_RETRASO, 0.5 + clampf(px / (DESPLAZA_CORTA * 2.0), -0.5, 0.5), true)
 	return ""
 
 
@@ -4056,7 +3982,7 @@ func ratio_de(c: Combatant) -> float:
 var _inmune_dicho: Dictionary = {}
 
 func aviso_inmune(objetivo: Combatant, lanzador: Combatant) -> void:
-	if not tactico or objetivo == null or not objetivo.is_alive():
+	if objetivo == null or not objetivo.is_alive():
 		return
 	var f: int = Engine.get_process_frames()
 	if int(_inmune_dicho.get(objetivo, -1)) == f:
@@ -4080,8 +4006,7 @@ func _cortar_por_control() -> void:
 			c.derribo_pendiente = false
 			if _gauge.has(c):
 				_gauge[c] = maxf(0.0, float(_gauge[c]) - UMBRAL * DERRIBO_BARRA)
-				if tactico:
-					efectos._fx_golpe(c, c, 0.0, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.AVISO_RETRASO, 0.5, true)
+				efectos._fx_golpe(c, c, 0.0, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.AVISO_RETRASO, 0.5, true)
 		# (01/12) y el Derribado tambien corta lo que preparaba, como el aturdido y el miedo (no le quita el turno).
 		if c == null or not c.is_alive() or (c.charging == null and not _casteos.has(c)) 				or not (c.aturdido() or c.has_status(StatusEffects.Id.DERRIBADO)):
 			continue
@@ -4103,24 +4028,21 @@ func interrumpir(c: Combatant, quien: Combatant = null, por_control: bool = fals
 		c.charging = null
 		c.charge_left = 0
 		c.retrasando = false   # la que esperaba (RETRASO_HABILIDAD) tambien se pierde
-		if tactico:
-			turno_mapa.olvidar_carga(c)
+		turno_mapa.olvidar_carga(c)
 	elif _casteos.has(c):
 		var sp = (_casteos[c] as Dictionary).get("spell")
 		que = (sp as SpellData).nombre if sp is SpellData else "el conjuro"
 		era_conjuro = true
 		# Su circulo se ROMPE (no se apaga sin mas), en todas las maquinas (circulos_para_red).
-		if tactico:
-			turno_mapa.circulo_acaba(c, false, sp as SpellData)
+		turno_mapa.circulo_acaba(c, false, sp as SpellData)
 		_casteos.erase(c)
 		_update_hp()   # se va el chip del conjuro de su bloque
 	if que == "":
 		return ""
 	print("[%s] %s INTERRUMPIDO: pierde %s" % ["control" if por_control else "desplazamiento", c.nombre, que])
 	# Se VE (30/09): lo que cargaba salta en esquirlas y sale "¡INTERRUMPIDO!". El peso dice que era (1 carga, 0,5 conjuro).
-	if tactico:
-		efectos._fx_golpe(quien if quien != null else c, c, 0.0, false, false, Elementos.Elemento.NINGUNO,
-			CombatFX.Estilo.AVISO_INTERRUMPIDO, 0.5 if era_conjuro else 1.0, true)
+	efectos._fx_golpe(quien if quien != null else c, c, 0.0, false, false, Elementos.Elemento.NINGUNO,
+		CombatFX.Estilo.AVISO_INTERRUMPIDO, 0.5 if era_conjuro else 1.0, true)
 	# (06/11) Del conjuro, lo que llevaba recitado y que NO cuesta maná (se paga al soltarlo).
 	var cola: String = ""
 	if era_conjuro:

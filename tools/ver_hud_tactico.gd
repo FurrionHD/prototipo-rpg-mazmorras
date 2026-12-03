@@ -99,10 +99,10 @@ func _correr() -> void:
 	for n in get_tree().root.get_children():
 		if n is CanvasLayer:
 			for h in n.get_children():
-				if h.get("tactico") != null:
+				if h.get("turno_mapa") != null:
 					combat = h
 	if combat != null:
-		print("pantalla de combate: tactico=", combat.tactico)
+		print("pantalla de combate: tactico=", true)
 		combat.figuras._seleccionar(0)
 		await _esperar(20)
 		await _foto("apuntado")

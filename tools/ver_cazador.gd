@@ -86,7 +86,7 @@ func _correr() -> void:
 	for n in get_tree().root.get_children() + sala.capas():
 		if n is CanvasLayer:
 			for h in n.get_children():
-				if h.get("tactico") != null:
+				if h.get("turno_mapa") != null:
 					_combat = h
 	if _combat == null:
 		print("[ver] no encuentro la pelea")

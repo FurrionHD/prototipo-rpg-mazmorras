@@ -162,9 +162,6 @@ var _barras: Array = []
 # (has contratado a alguien, o lo has movido en el Hogar) sin que nadie tenga que avisar: los
 # menus son muchos y cualquiera que se olvidara de llamar dejaria el sequito o las barras a medias.
 var _grupo_visto: Array = []
-
-# Alto del cuerpo DIBUJADO en px (ver PoseJugador.ALTO_MUNDO).
-const LADO_CUERPO := 60.0
 # Las imbuiciones de TODO el grupo (ImbueVisual.de_ficha), en orden, tal y como estaban en el ultimo
 # repintado. Es la firma que _comprobar_grupo compara cada frame.
 #
@@ -203,7 +200,6 @@ const _HUIDA_TICK := 55.0
 # el juego abierto no pague nada: lo que enseña es atreverse a avanzar sin ver.
 const _OSCURIDAD_TICK := 160.0
 var _oscuridad_acum: float = 0.0
-const _AGILIDAD_RANGE := 220.0  # correr solo cuenta con un enemigo a este rango
 
 # Radio de PELIGRO: correr solo cuesta aguante si hay un bicho a menos de esto. Correr por el
 # pueblo o por un pasillo vacio no tiene riesgo, asi que tampoco debe cansar. Va APARTE de
@@ -1338,16 +1334,6 @@ func _tick_ruido(delta: float) -> void:
 	# Baja en rampa: el estallido se apaga, no se corta de cuajo.
 	_ruido_pico *= _ruido_pico_t / maxf(_ruido_pico_t + delta, 0.001)
 
-
-# ¿Hay linea de vision LIBRE (sin pared) entre el jugador y 'punto'? Mismo patron que el enemigo
-# (Enemy._linea_de_vision_libre): un rayo con la mascara de la ROCA. Se excluye a todo el grupo
-# porque el jugador y los companeros COMPARTEN capa con la roca; sin excluirlos, el rayo chocaria
-# consigo mismo o con un aliado y creeria que hay pared donde no la hay.
-#
-# ve_a() es lo mismo pero PUBLICO: lo pregunta el panel del canto desde otro archivo (para bloquear
-# el recitado si el bicho se te mete detras de un muro) y no tiene por que llamar a un _privado.
-func ve_a(punto: Vector2) -> bool:
-	return _vision_libre(punto)
 
 
 func _vision_libre(punto: Vector2) -> bool:

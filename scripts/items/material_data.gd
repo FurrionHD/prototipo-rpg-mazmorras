@@ -255,17 +255,6 @@ func corona_de(cm: float) -> int:
 	return Corona.NINGUNA
 
 
-# El corte, en CENTIMETROS, a partir del cual (o por debajo del cual) cae cada corona. Lo enseña el
-# libro para que sepas exactamente que te falta, y sale de los campos: nadie lo escribe a mano.
-func corona_umbral(corona: int) -> float:
-	var rango: float = cm_max - cm_min
-	match corona:
-		Corona.ORO: return cm_min + rango * (1.0 - CORONA_ORO)
-		Corona.PLATA: return cm_min + rango * (1.0 - CORONA_PLATA)
-		Corona.MINI_ORO: return cm_min + rango * CORONA_ORO
-		Corona.MINI_PLATA: return cm_min + rango * CORONA_PLATA
-	return 0.0
-
 
 # Prefijo corto para el nombre en la bolsa. El GLIFO dice el tipo (corona = grande, rombo =
 # miniatura) y el color de la letra lo pone quien lo pinte; aqui va tambien la inicial para que se

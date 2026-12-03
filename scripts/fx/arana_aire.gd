@@ -18,7 +18,6 @@ const CIAN := Color(0.35, 0.85, 1.0)
 const NARANJA := Color(1.0, 0.55, 0.15)
 const PAL_RAYO: PackedColorArray = [Color8(40, 92, 214), Color8(96, 204, 236), Color8(236, 250, 255)]
 const PAL_BRASA: PackedColorArray = [Color8(226, 90, 20), Color8(255, 164, 56), Color8(255, 236, 170)]
-const T_RAYOS := 0.75
 const T_FOGONAZO := 0.8
 const CLIMAX_TORMENTOSA := 0.9
 const CLIMAX_TEJEDORA := 0.9

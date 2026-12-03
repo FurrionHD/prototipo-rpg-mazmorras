@@ -55,7 +55,7 @@ func _correr() -> void:
 	for nom in ENEMIGOS:
 		var nodo: Node2D = await j.poner("res://scenes/actors/enemy/%s.tres" % nom, Vector2(0, 110), {"modo": 1, "hp": 5.0})
 		var combat: Node = await j.pelear(nodo) if nodo != null else null
-		if combat == null or not combat.tactico:
+		if combat == null:
 			_ver(false, "la pelea contra %s se abre en tactico" % nom)
 			continue
 		await _mirar(combat)

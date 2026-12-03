@@ -9,108 +9,789 @@ f1 Trent hp=69.950 mp=20.594 en=0.000
 f1 Jabalí hp=54.600 mp=20.330 en=0.000
 f30 LOG ¡Turno de Agirato ochinan! Elige una acción.
 f30 Agirato ochinan hp=198.795 mp=14.485 en=177.425
-f32 PULSA Habilidad
-f35 PULSA _ability_box: Bastonazo  (26 EN)
-f36 LOG ⏳ Agirato ochinan prepara Bastonazo. Si queda Aturdido, se interrumpe.
-f36 Agirato ochinan hp=198.795 mp=14.485 en=151.425
-f61 LOG ⏳ 1. Araña de las simas prepara Telaraña. ¡Apártate! Si queda Aturdido, se interrumpe.
-f95 LOG ¡Turno de Daniel! Elige una acción.
-f97 PULSA Atacar
-f98 LOG Daniel golpea con Maza pequeña e inflige 4,98 de daño.  Retrasa a 1. Araña de las simas en la barra de turno. 💫
-f98 Araña de las simas hp=51.069 mp=20.429 en=0.000
-f149 LOG Ya se puede soltar Bastonazo: elige el objetivo.
-f151 PULSA ⚡ ¡Soltar Bastonazo!
-f152 LOG … 11,25 de daño.  Recupera 3,12 de maná. 🔷  Causa Lento.
-f152 Agirato ochinan hp=198.795 mp=17.605 en=151.425
-f152 Araña de las simas hp=39.822 mp=20.429 en=0.000
-f203 LOG Daniel esquiva el ataque de 3. Jabalí. 💨
-f255 LOG ¡Turno de Dasui! Elige una acción.
-f257 PULSA Defender
-f258 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f258 Dasui hp=199.642 mp=20.000 en=166.300
-f260 LOG ¡Turno de Catalardio! Elige una acción.
-f262 PULSA Objeto
-f265 PULSA _objeto_box: Poción de maná media  x3
-f268 PULSA _objeto_box: Agirato ochinan  (199/200 ♥  18/37 🔷)
-f269 LOG Catalardio le da Poción de maná media a Agirato ochinan. 🔷 29 de maná: 10 ahora y 19 durante los 2 turnos siguientes.
-f269 Agirato ochinan hp=198.795 mp=27.399 en=151.425
-f285 LOG ⏳ 2. Trent prepara Ramazo. ¡Apártate! Si queda Aturdido, se interrumpe.
-f354 LOG ¡Turno de Agirato ochinan! Elige una acción.
-f354 Agirato ochinan hp=198.795 mp=36.500 en=151.425
-f356 PULSA Huir
-f357 LOG Agirato ochinan intenta huir, pero Araña de las simas se lo impide (tenía un 62 % de probabilidad de huir).
-f359 LOG ¡Turno de Daniel! Elige una acción.
-f361 PULSA Atacar
-f362 LOG 💫 Araña de las simas pierde Telaraña: no puede seguir así.
-f362 Araña de las simas hp=32.109 mp=20.429 en=0.000
-f413 LOG … 0,82 de daño en total (aciertan 2 de 2 golpes).
-f413 Daniel hp=190.172 mp=20.000 en=181.025
-f473 LOG ⏳ 3. Jabalí prepara Embestida. ¡Apártate! Si queda Aturdido, se interrumpe.
-f505 LOG 1. Araña de las simas pierde el turno: está Aturdido. 💫
-f538 LOG ¡Turno de Dasui! Elige una acción.
-f540 PULSA Habilidad
-f543 PULSA _ability_box: Tajo devastador  (72 EN)
-f544 LOG ⏳ Dasui prepara Tajo devastador. Si queda Aturdido, se interrumpe.
-f544 Dasui hp=199.642 mp=20.000 en=94.300
-f550 LOG ¡Turno de Catalardio! Elige una acción.
-f552 PULSA Atacar
-f553 LOG Catalardio golpea con Martillo grande e inflige 12,11 de daño.
-f553 Araña de las simas hp=19.996 mp=20.429 en=0.000
-f626 LOG … 0,38 de daño.  Causa Aturdido.
-f626 Catalardio hp=198.355 mp=24.620 en=181.275
-f685 LOG Ya se puede soltar Tajo devastador: elige el objetivo.
-f687 PULSA ⚡ ¡Soltar Tajo devastador!
-f688 LOG … 25,86 de daño.  Dasui coge impulso (1/3).
-f688 Araña de las simas hp=0.000 mp=20.429 en=0.000
-f754 LOG ¡Turno de Agirato ochinan! Elige una acción.
-f756 PULSA Defender
-f757 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f757 Agirato ochinan hp=198.795 mp=36.500 en=136.425
-f764 LOG ¡Turno de Daniel! Elige una acción.
-f766 PULSA Objeto
-f769 PULSA _objeto_box: Poción de maná media  x2
-f772 PULSA _objeto_box: Agirato ochinan  (199/200 ♥  37/37 🔷)
-f773 LOG Daniel le da Poción de maná media a Agirato ochinan. 🔷 29 de maná: 10 ahora y 19 durante los 2 turnos siguientes.
-f791 LOG ⏳ 2. Trent prepara Raíces atenazantes. ¡Apártate! Si queda Aturdido, se interrumpe.
-f824 LOG Catalardio pierde el turno: está Aturdido. 💫
-f872 LOG 3. Jabalí ataca a Daniel y le inflige 0,54 de daño.
-f872 Daniel hp=189.629 mp=20.000 en=181.025
-f928 LOG ¡Turno de Dasui! Elige una acción.
-f930 PULSA Huir
-f931 LOG Dasui intenta huir, pero Jabalí se lo impide (tenía un 72 % de probabilidad de huir).
-f939 LOG ¡Turno de Agirato ochinan! Elige una acción.
-f941 PULSA Magia
-f944 PULSA _spell_box: Eclipse  (19,33 de maná)
-f945 LOG 🔮 Eclipse — recita la frase 1/4:
-f947 PULSA frase Luz y oscuridad
-f948 LOG ✓ Frase correcta. Sigue en el próximo turno.
-f948 Agirato ochinan hp=198.795 mp=36.500 en=172.425
-f956 LOG … 0,09 de daño.
-f956 Dasui hp=199.557 mp=20.000 en=94.300
-f1010 LOG ¡Turno de Daniel! Elige una acción.
-f1012 PULSA Habilidad
-f1015 PULSA _ability_box: Golpe demoledor  (42 EN)
-f1016 LOG ⏳ Daniel prepara Golpe demoledor. Si queda Aturdido, se interrumpe.
-f1016 Daniel hp=189.629 mp=20.000 en=139.025
-f1044 LOG ¡Turno de Catalardio! Elige una acción.
-f1046 PULSA Atacar
-f1047 LOG Catalardio golpea con Martillo grande e inflige 10,55 de daño.  Retrasa a 2. Trent en la barra de turno. 💫
-f1047 Trent hp=59.403 mp=20.594 en=0.000
-f1100 LOG Ya se puede soltar Golpe demoledor: elige el objetivo.
-f1102 PULSA ⚡ ¡Soltar Golpe demoledor!
-f1103 LOG … 12,35 de daño en total: 2. Trent (7,41), 3. Jabalí (4,94)  Causa Aturdido.
-f1103 Trent hp=51.997 mp=20.594 en=0.000
-f1103 Jabalí hp=49.660 mp=20.330 en=0.000
-f1161 LOG Daniel esquiva el ataque de 3. Jabalí. 💨
-f1219 LOG ¡Turno de Dasui! Elige una acción.
-f1221 PULSA Defender
-f1222 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f1222 Dasui hp=199.557 mp=20.000 en=79.300
-f1248 LOG 🔮 Eclipse — recita la frase 2/4:
-f1250 PULSA frase Oscuridad y luz
-f1251 LOG ✓ Frase correcta. Sigue en el próximo turno.
-f1251 Agirato ochinan hp=198.795 mp=36.500 en=177.425
-f1273 LOG ¡Turno de Daniel! Elige una acción.
-f1275 PULSA Huir
-f1276 LOG Habéis escapado. 🏃  (Dejáis atrás 2 enemigos en pie)
-FIN f1276 estado=3
+f32 PULSA Defender
+f33 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f33 Agirato ochinan hp=198.795 mp=14.485 en=162.425
+f58 LOG ⏳ 1. Araña de las simas prepara Telaraña. ¡Apártate! Si queda Aturdido, se interrumpe.
+f109 LOG ¡Turno de Daniel! Elige una acción.
+f111 PULSA Defender
+f112 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f112 Daniel hp=190.990 mp=20.000 en=166.025
+f113 LOG ⏳ 3. Jabalí prepara Pisotón. ¡Apártate! Si queda Aturdido, se interrumpe.
+f162 LOG ¡Turno de Dasui! Elige una acción.
+f164 PULSA Defender
+f165 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f165 Dasui hp=199.642 mp=20.000 en=166.300
+f167 LOG ¡Turno de Catalardio! Elige una acción.
+f169 PULSA Defender
+f170 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f170 Catalardio hp=198.733 mp=24.620 en=166.275
+f186 LOG ⏳ 2. Trent prepara Savia corrosiva. ¡Apártate! Si queda Aturdido, se interrumpe.
+f239 LOG … 0,35 de daño en total: Agirato ochinan (0,09), Catalardio (0,11), Dasui (0,06), Daniel (0,09)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Pegajoso ×2.
+f239 Agirato ochinan hp=198.701 mp=14.485 en=162.425
+f239 Catalardio hp=198.626 mp=24.620 en=166.275
+f239 Dasui hp=199.582 mp=20.000 en=166.300
+f239 Daniel hp=190.898 mp=20.000 en=166.025
+f314 LOG ¡Turno de Agirato ochinan! Elige una acción.
+f314 Agirato ochinan hp=198.701 mp=14.907 en=162.425
+f316 PULSA Objeto
+f319 PULSA _objeto_box: Poción de maná media  x3
+f322 PULSA _objeto_box: Agirato ochinan  (199/200 ♥  15/37 🔷)
+f323 LOG Agirato ochinan se bebe Poción de maná media. 🔷 29 de maná: 10 ahora y 19 durante los 2 turnos siguientes.
+f323 Agirato ochinan hp=198.701 mp=24.701 en=162.425
+f326 LOG … 1,2 de daño en total: Agirato ochinan (0,36), Catalardio (0,35), Dasui (0,18), Daniel (0,32)  🛡️ Catalardio, Dasui, Daniel aguantan en guardia (menos daño).
+f326 Agirato ochinan hp=198.342 mp=24.701 en=162.425
+f326 Catalardio hp=198.280 mp=24.620 en=166.275
+f326 Dasui hp=199.402 mp=20.000 en=166.300
+f326 Daniel hp=190.583 mp=20.000 en=166.025
+f422 LOG … 2,56 de daño en total: Agirato ochinan (0), Catalardio (0), Dasui (1,09), Daniel (1,47)  🛡️ Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Veneno.
+f422 Dasui hp=198.309 mp=20.000 en=166.300
+f422 Daniel hp=189.114 mp=20.000 en=166.025
+f495 LOG ¡Turno de Daniel! Elige una acción.
+f497 PULSA Huir
+f498 LOG Daniel pasa el turno y recupera el aliento. ⏳
+f498 Daniel hp=189.114 mp=20.000 en=181.025
+f500 LOG ¡Turno de Dasui! Elige una acción.
+f500 Dasui hp=195.309 mp=20.000 en=166.300
+f502 PULSA Defender
+f503 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f503 Dasui hp=195.309 mp=20.000 en=151.300
+f514 LOG ¡Turno de Catalardio! Elige una acción.
+f516 PULSA Defender
+f517 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f517 Catalardio hp=198.280 mp=24.620 en=151.275
+f524 LOG 1. Araña de las simas no llega a nadie y se queda a la espera.
+f582 LOG ⏳ 3. Jabalí prepara Embestida. ¡Apártate! Si queda Aturdido, se interrumpe.
+f623 LOG ¡Turno de Agirato ochinan! Elige una acción.
+f623 Agirato ochinan hp=198.342 mp=34.916 en=162.425
+f625 PULSA Defender
+f626 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f626 Agirato ochinan hp=198.342 mp=34.916 en=147.425
+f648 LOG … 1,74 de daño en total: Agirato ochinan (0,26), Catalardio (0,34), Dasui (0,18), Daniel (0,96)  🛡️ Agirato ochinan, Catalardio, Dasui aguantan en guardia (menos daño).
+f648 Agirato ochinan hp=198.079 mp=34.916 en=147.425
+f648 Catalardio hp=197.943 mp=24.620 en=151.275
+f648 Dasui hp=195.134 mp=20.000 en=151.300
+f648 Daniel hp=188.153 mp=20.000 en=181.025
+f708 LOG ¡Turno de Dasui! Elige una acción.
+f708 Dasui hp=189.134 mp=20.000 en=151.300
+f710 PULSA Defender
+f711 LOG ¡Turno de Daniel! Elige una acción.
+f711 Dasui hp=189.134 mp=20.000 en=136.300
+f711 Daniel hp=185.153 mp=20.000 en=181.025
+f713 PULSA Defender
+f714 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f714 Daniel hp=185.153 mp=20.000 en=166.025
+f721 LOG ⏳ 2. Trent prepara Raíces atenazantes. ¡Apártate! Si queda Aturdido, se interrumpe.
+f774 LOG 1. Araña de las simas no llega a nadie y se queda a la espera.
+f815 LOG ¡Turno de Catalardio! Elige una acción.
+f815 Catalardio hp=194.943 mp=24.620 en=151.275
+f817 PULSA Defender
+f818 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f818 Catalardio hp=194.943 mp=24.620 en=136.275
+f844 LOG … 0,25 de daño en total: Agirato ochinan (0,12), Catalardio (0), Dasui (0), Daniel (0,13)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).
+f844 Agirato ochinan hp=197.963 mp=34.916 en=147.425
+f844 Daniel hp=185.023 mp=20.000 en=166.025
+f950 LOG ⏳ 3. Jabalí prepara Pisotón. ¡Apártate! Si queda Aturdido, se interrumpe.
+f982 LOG ¡Turno de Agirato ochinan! Elige una acción.
+f982 Agirato ochinan hp=194.963 mp=36.500 en=147.425
+f984 PULSA Objeto
+f987 PULSA _objeto_box: Poción de maná media  x2
+f990 PULSA _objeto_box: Agirato ochinan  (195/200 ♥  37/37 🔷)
+f991 LOG Agirato ochinan se bebe Poción de maná media. 🔷 29 de maná: 10 ahora y 19 durante los 2 turnos siguientes.
+f995 LOG ¡Turno de Dasui! Elige una acción.
+f995 Dasui hp=183.134 mp=20.000 en=136.300
+f997 PULSA Huir
+f998 LOG Dasui pasa el turno y recupera el aliento. ⏳
+f998 Dasui hp=183.134 mp=20.000 en=157.300
+f1007 LOG 1. Araña de las simas no llega a nadie y se queda a la espera.
+f1040 LOG ¡Turno de Daniel! Elige una acción.
+f1040 Daniel hp=179.023 mp=20.000 en=166.025
+f1042 PULSA Defender
+f1043 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f1043 Daniel hp=179.023 mp=20.000 en=151.025
+f1057 LOG … 0,79 de daño en total: Agirato ochinan (0,38), Catalardio (0), Dasui (0,09), Daniel (0,32)  🛡️ Catalardio, Daniel aguantan en guardia (menos daño).
+f1057 Agirato ochinan hp=194.584 mp=36.500 en=147.425
+f1057 Dasui hp=183.040 mp=20.000 en=157.300
+f1057 Daniel hp=178.706 mp=20.000 en=151.025
+f1143 LOG ¡Turno de Catalardio! Elige una acción.
+f1143 Catalardio hp=188.943 mp=24.620 en=136.275
+f1145 PULSA Defender
+f1146 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f1146 Catalardio hp=188.943 mp=24.620 en=121.275
+f1167 LOG ⏳ 2. Trent prepara Ramazo. ¡Apártate! Si queda Aturdido, se interrumpe.
+f1220 LOG ⏳ 1. Araña de las simas prepara Telaraña. ¡Apártate! Si queda Aturdido, se interrumpe.
+f1269 LOG ¡Turno de Daniel! Elige una acción.
+f1269 Daniel hp=172.706 mp=20.000 en=151.025
+f1271 PULSA Defender
+f1272 LOG ¡Turno de Agirato ochinan! Elige una acción.
+f1272 Agirato ochinan hp=188.584 mp=36.500 en=147.425
+f1272 Daniel hp=172.706 mp=20.000 en=136.025
+f1274 PULSA Defender
+f1275 LOG ⏳ 3. Jabalí prepara Cornada. ¡Apártate! Si queda Aturdido, se interrumpe.
+f1275 Agirato ochinan hp=188.584 mp=36.500 en=132.425
+f1331 LOG ¡Turno de Dasui! Elige una acción.
+f1331 Dasui hp=177.040 mp=20.000 en=157.300
+f1333 PULSA Defender
+f1334 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f1334 Dasui hp=177.040 mp=20.000 en=142.300
+f1336 LOG … 0,53 de daño en total: Agirato ochinan (0,13), Catalardio (0,16), Dasui (0,09), Daniel (0,15)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Pegajoso ×3, Lento ×2.
+f1336 Agirato ochinan hp=188.453 mp=36.500 en=132.425
+f1336 Catalardio hp=188.783 mp=24.620 en=121.275
+f1336 Dasui hp=176.950 mp=20.000 en=142.300
+f1336 Daniel hp=172.558 mp=20.000 en=136.025
+f1413 LOG … 0,68 de daño en total: Agirato ochinan (0,21), Catalardio (0,14), Dasui (0,09), Daniel (0,24)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Pegajoso ×2.
+f1413 Agirato ochinan hp=188.242 mp=36.500 en=132.425
+f1413 Catalardio hp=188.639 mp=24.620 en=121.275
+f1413 Dasui hp=176.865 mp=20.000 en=142.300
+f1413 Daniel hp=172.316 mp=20.000 en=136.025
+f1487 LOG … 0,72 de daño en total: Agirato ochinan (0,19), Catalardio (0,19), Dasui (0,12), Daniel (0,22)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Vulnerable.
+f1487 Agirato ochinan hp=188.049 mp=36.500 en=132.425
+f1487 Catalardio hp=188.448 mp=24.620 en=121.275
+f1487 Dasui hp=176.745 mp=20.000 en=142.300
+f1487 Daniel hp=172.101 mp=20.000 en=136.025
+f1547 LOG ¡Turno de Catalardio! Elige una acción.
+f1547 Catalardio hp=182.448 mp=24.620 en=121.275
+f1549 PULSA Defender
+f1550 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f1550 Catalardio hp=182.448 mp=24.620 en=106.275
+f1582 LOG 1. Araña de las simas no llega a nadie y se queda a la espera.
+f1653 LOG ¡Turno de Agirato ochinan! Elige una acción.
+f1653 Agirato ochinan hp=182.049 mp=36.500 en=132.425
+f1655 PULSA Objeto
+f1658 PULSA _objeto_box: Poción de maná media  x1
+f1661 PULSA _objeto_box: Agirato ochinan  (182/200 ♥  37/37 🔷)
+f1662 LOG ¡Turno de Daniel! Elige una acción.
+f1662 Daniel hp=166.101 mp=20.000 en=136.025
+f1664 PULSA Objeto
+f1667 PULSA _objeto_box: Poción de maná media +1  x3
+f1670 PULSA _objeto_box: Agirato ochinan  (182/200 ♥  37/37 🔷)
+f1671 LOG ⏳ 3. Jabalí prepara Pisotón. ¡Apártate! Si queda Aturdido, se interrumpe.
+f1703 LOG ⏳ 2. Trent prepara Savia corrosiva. ¡Apártate! Si queda Aturdido, se interrumpe.
+f1753 LOG ¡Turno de Dasui! Elige una acción.
+f1753 Dasui hp=170.745 mp=20.000 en=142.300
+f1755 PULSA Huir
+f1756 LOG Dasui pasa el turno y recupera el aliento. ⏳
+f1756 Dasui hp=170.745 mp=20.000 en=163.300
+f1768 LOG … 1,61 de daño en total: Agirato ochinan (0,22), Catalardio (0,15), Dasui (0,26), Daniel (0,98)  🛡️ Catalardio aguanta en guardia (menos daño).
+f1768 Agirato ochinan hp=181.832 mp=36.500 en=132.425
+f1768 Catalardio hp=182.296 mp=24.620 en=106.275
+f1768 Dasui hp=170.488 mp=20.000 en=163.300
+f1768 Daniel hp=165.119 mp=20.000 en=136.025
+f1839 LOG 1. Araña de las simas no llega a nadie y se queda a la espera.
+f1876 LOG … 6,97 de daño en total: Agirato ochinan (2,02), Catalardio (1,79), Dasui (0), Daniel (3,16)  🛡️ Catalardio aguanta en guardia (menos daño).  Causa Veneno.
+f1876 Agirato ochinan hp=179.809 mp=36.500 en=132.425
+f1876 Catalardio hp=180.511 mp=24.620 en=106.275
+f1876 Daniel hp=161.958 mp=20.000 en=136.025
+f1956 LOG ¡Turno de Catalardio! Elige una acción.
+f1956 Catalardio hp=174.511 mp=24.620 en=106.275
+f1958 PULSA Defender
+f1959 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f1959 Catalardio hp=174.511 mp=24.620 en=91.275
+f2001 LOG ¡Turno de Agirato ochinan! Elige una acción.
+f2001 Agirato ochinan hp=173.809 mp=36.500 en=132.425
+f2003 PULSA Defender
+f2004 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f2004 Agirato ochinan hp=173.809 mp=36.500 en=117.425
+f2005 LOG ⏳ 3. Jabalí prepara Embestida. ¡Apártate! Si queda Aturdido, se interrumpe.
+f2054 LOG 1. Araña de las simas no llega a nadie y se queda a la espera.
+f2089 LOG ¡Turno de Daniel! Elige una acción.
+f2089 Daniel hp=155.958 mp=20.000 en=136.025
+f2091 PULSA Defender
+f2092 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f2092 Daniel hp=155.958 mp=20.000 en=121.025
+f2113 LOG ⏳ 2. Trent prepara Ramazo. ¡Apártate! Si queda Aturdido, se interrumpe.
+f2166 LOG ¡Turno de Dasui! Elige una acción.
+f2166 Dasui hp=164.488 mp=20.000 en=163.300
+f2168 PULSA Defender
+f2169 LOG … 1,08 de daño en total: Agirato ochinan (0,25), Catalardio (0,34), Dasui (0,18), Daniel (0,31)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Aturdido.
+f2169 Agirato ochinan hp=173.563 mp=36.500 en=117.425
+f2169 Catalardio hp=174.169 mp=24.620 en=91.275
+f2169 Dasui hp=164.313 mp=20.000 en=148.300
+f2169 Daniel hp=155.646 mp=20.000 en=121.025
+f2255 LOG ⏳ 1. Araña de las simas prepara Telaraña. ¡Apártate! Si queda Aturdido, se interrumpe.
+f2289 LOG ¡Turno de Catalardio! Elige una acción.
+f2289 Catalardio hp=168.169 mp=24.620 en=91.275
+f2291 PULSA Defender
+f2292 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f2292 Catalardio hp=168.169 mp=24.620 en=76.275
+f2293 LOG … 0,9 de daño en total: Agirato ochinan (0,24), Catalardio (0,25), Dasui (0,17), Daniel (0,24)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Pegajoso ×2.
+f2293 Agirato ochinan hp=173.323 mp=36.500 en=117.425
+f2293 Catalardio hp=167.916 mp=24.620 en=76.275
+f2293 Dasui hp=164.139 mp=20.000 en=148.300
+f2293 Daniel hp=155.408 mp=20.000 en=121.025
+f2376 LOG … 0,34 de daño en total: Agirato ochinan (0,14), Catalardio (0,09), Dasui (0,1), Daniel (0)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Pegajoso ×2.
+f2376 Agirato ochinan hp=173.182 mp=36.500 en=117.425
+f2376 Catalardio hp=167.821 mp=24.620 en=76.275
+f2376 Dasui hp=164.037 mp=20.000 en=148.300
+f2449 LOG ¡Turno de Agirato ochinan! Elige una acción.
+f2449 Agirato ochinan hp=167.182 mp=36.500 en=117.425
+f2451 PULSA Objeto
+f2454 PULSA _objeto_box: Poción de maná media +1  x2
+f2457 PULSA _objeto_box: Agirato ochinan  (167/200 ♥  37/37 🔷)
+f2458 LOG Agirato ochinan se bebe Poción de maná media +1. 🔷 38 de maná: 10 ahora y 28 durante los 3 turnos siguientes.
+f2460 LOG ⏳ 3. Jabalí prepara Pisotón. ¡Apártate! Si queda Aturdido, se interrumpe.
+f2502 LOG Daniel pierde el turno: está Aturdido. 💫
+f2502 Daniel hp=149.408 mp=20.000 en=121.025
+f2555 LOG … 1,65 de daño en total: Agirato ochinan (0,38), Catalardio (0,16), Dasui (0,19), Daniel (0,91)  🛡️ Catalardio, Dasui aguantan en guardia (menos daño).
+f2555 Agirato ochinan hp=166.800 mp=36.500 en=117.425
+f2555 Catalardio hp=167.659 mp=24.620 en=76.275
+f2555 Dasui hp=163.843 mp=20.000 en=148.300
+f2555 Daniel hp=148.494 mp=20.000 en=121.025
+f2633 LOG ¡Turno de Dasui! Elige una acción.
+f2633 Dasui hp=157.843 mp=20.000 en=148.300
+f2635 PULSA Huir
+f2636 LOG Dasui pasa el turno y recupera el aliento. ⏳
+f2636 Dasui hp=157.843 mp=20.000 en=169.300
+f2645 LOG ⏳ 2. Trent prepara Raíces atenazantes. ¡Apártate! Si queda Aturdido, se interrumpe.
+f2681 LOG 1. Araña de las simas no llega a nadie y se queda a la espera.
+f2724 LOG ¡Turno de Catalardio! Elige una acción.
+f2724 Catalardio hp=161.659 mp=24.620 en=76.275
+f2726 PULSA Defender
+f2727 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f2727 Catalardio hp=161.659 mp=24.620 en=61.275
+f2750 LOG ¡Turno de Agirato ochinan! Elige una acción.
+f2752 PULSA Defender
+f2753 LOG … 0,66 de daño en total: Agirato ochinan (0,1), Catalardio (0,12), Dasui (0,11), Daniel (0,33)  🛡️ Agirato ochinan, Catalardio aguantan en guardia (menos daño).  Causa Enraizado.
+f2753 Agirato ochinan hp=166.700 mp=36.500 en=102.425
+f2753 Catalardio hp=161.536 mp=24.620 en=61.275
+f2753 Dasui hp=157.732 mp=20.000 en=169.300
+f2753 Daniel hp=148.166 mp=20.000 en=121.025
+f2852 LOG ⏳ 3. Jabalí prepara Cornada. ¡Apártate! Si queda Aturdido, se interrumpe.
+f2901 LOG ¡Turno de Daniel! Elige una acción.
+f2901 Daniel hp=142.166 mp=20.000 en=121.025
+f2903 PULSA Defender
+f2904 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f2904 Daniel hp=142.166 mp=20.000 en=106.025
+f2907 LOG 1. Araña de las simas no llega a nadie y se queda a la espera.
+f2962 LOG ¡Turno de Dasui! Elige una acción.
+f2962 Dasui hp=151.732 mp=20.000 en=169.300
+f2964 PULSA Defender
+f2965 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f2965 Dasui hp=151.732 mp=20.000 en=154.300
+f2968 LOG … 0,5 de daño en total: Agirato ochinan (0), Catalardio (0,2), Dasui (0,12), Daniel (0,18)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Vulnerable ×2.
+f2968 Catalardio hp=161.336 mp=24.620 en=61.275
+f2968 Dasui hp=151.612 mp=20.000 en=154.300
+f2968 Daniel hp=141.985 mp=20.000 en=106.025
+f3067 LOG ⏳ 2. Trent prepara Savia corrosiva. ¡Apártate! Si queda Aturdido, se interrumpe.
+f3103 LOG 1. Araña de las simas no llega a nadie y se queda a la espera.
+f3139 LOG ¡Turno de Catalardio! Elige una acción.
+f3139 Catalardio hp=155.336 mp=24.620 en=61.275
+f3141 PULSA Defender
+f3142 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f3142 Catalardio hp=155.336 mp=24.620 en=46.275
+f3145 LOG ¡Turno de Agirato ochinan! Elige una acción.
+f3145 Agirato ochinan hp=163.700 mp=36.500 en=102.425
+f3147 PULSA Objeto
+f3150 PULSA _objeto_box: Poción de maná media +1  x1
+f3153 PULSA _objeto_box: Agirato ochinan  (164/200 ♥  37/37 🔷)
+f3154 LOG Agirato ochinan se bebe Poción de maná media +1. 🔷 38 de maná: 10 ahora y 28 durante los 3 turnos siguientes.
+f3158 LOG ⏳ 3. Jabalí prepara Pisotón. ¡Apártate! Si queda Aturdido, se interrumpe.
+f3215 LOG ¡Turno de Dasui! Elige una acción.
+f3215 Dasui hp=145.612 mp=20.000 en=154.300
+f3217 PULSA Huir
+f3218 LOG Dasui pasa el turno y recupera el aliento. ⏳
+f3218 Dasui hp=145.612 mp=20.000 en=175.300
+f3227 LOG ¡Turno de Daniel! Elige una acción.
+f3227 Daniel hp=135.985 mp=20.000 en=106.025
+f3229 PULSA Defender
+f3230 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f3230 Daniel hp=135.985 mp=20.000 en=91.025
+f3233 LOG … 1,55 de daño en total: Agirato ochinan (0), Catalardio (0), Dasui (0), Daniel (1,55)  🛡️ Catalardio, Daniel aguantan en guardia (menos daño).
+f3233 Daniel hp=134.430 mp=20.000 en=91.025
+f3312 LOG … 1,13 de daño en total: Agirato ochinan (0,39), Catalardio (0,39), Dasui (0), Daniel (0,35)  🛡️ Catalardio, Daniel aguantan en guardia (menos daño).
+f3312 Agirato ochinan hp=163.308 mp=36.500 en=102.425
+f3312 Catalardio hp=154.949 mp=24.620 en=46.275
+f3312 Daniel hp=134.079 mp=20.000 en=91.025
+f3394 LOG ⏳ 1. Araña de las simas prepara Telaraña. ¡Apártate! Si queda Aturdido, se interrumpe.
+f3454 LOG ¡Turno de Dasui! Elige una acción.
+f3454 Dasui hp=139.612 mp=20.000 en=175.300
+f3456 PULSA Defender
+f3457 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f3457 Dasui hp=139.612 mp=20.000 en=160.300
+f3459 LOG … 0,6 de daño en total: Agirato ochinan (0,18), Catalardio (0,2), Dasui (0,06), Daniel (0,17)  🛡️ Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Pegajoso ×2, Lento.
+f3459 Agirato ochinan hp=163.131 mp=36.500 en=102.425
+f3459 Catalardio hp=154.754 mp=24.620 en=46.275
+f3459 Dasui hp=139.552 mp=20.000 en=160.300
+f3459 Daniel hp=133.909 mp=20.000 en=91.025
+f3535 LOG ¡Turno de Agirato ochinan! Elige una acción.
+f3535 Agirato ochinan hp=160.131 mp=36.500 en=102.425
+f3537 PULSA Defender
+f3538 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f3538 Agirato ochinan hp=160.131 mp=36.500 en=87.425
+f3552 LOG ⏳ 3. Jabalí prepara Embestida. ¡Apártate! Si queda Aturdido, se interrumpe.
+f3608 LOG ⏳ 2. Trent prepara Ramazo. ¡Apártate! Si queda Aturdido, se interrumpe.
+f3641 LOG ¡Turno de Catalardio! Elige una acción.
+f3641 Catalardio hp=148.754 mp=24.620 en=46.275
+f3643 PULSA Defender
+f3644 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f3644 Catalardio hp=148.754 mp=24.620 en=31.275
+f3651 LOG ¡Turno de Daniel! Elige una acción.
+f3651 Daniel hp=127.909 mp=20.000 en=91.025
+f3653 PULSA Defender
+f3654 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f3654 Daniel hp=127.909 mp=20.000 en=76.025
+f3668 LOG … 1,06 de daño en total: Agirato ochinan (0,25), Catalardio (0,4), Dasui (0), Daniel (0,42)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).
+f3668 Agirato ochinan hp=159.884 mp=36.500 en=87.425
+f3668 Catalardio hp=148.353 mp=24.620 en=31.275
+f3668 Daniel hp=127.491 mp=20.000 en=76.025
+f3733 LOG 1. Araña de las simas no llega a nadie y se queda a la espera.
+f3767 LOG ¡Turno de Dasui! Elige una acción.
+f3767 Dasui hp=133.552 mp=20.000 en=160.300
+f3769 PULSA Objeto
+f3772 PULSA _objeto_box: Poción de maná media +2  x2
+f3775 PULSA _objeto_box: Agirato ochinan  (160/200 ♥  37/37 🔷)
+f3776 LOG Dasui le da Poción de maná media +2 a Agirato ochinan. 🔷 46 de maná: 9 ahora y 37 durante los 4 turnos siguientes.
+f3779 LOG … 0,72 de daño en total: Agirato ochinan (0,12), Catalardio (0,16), Dasui (0,18), Daniel (0,26)  🛡️ Agirato ochinan, Catalardio, Daniel aguantan en guardia (menos daño).  Causa Pegajoso ×2.
+f3779 Agirato ochinan hp=159.768 mp=36.500 en=87.425
+f3779 Catalardio hp=148.190 mp=24.620 en=31.275
+f3779 Dasui hp=133.370 mp=20.000 en=160.300
+f3779 Daniel hp=127.229 mp=20.000 en=76.025
+f3870 LOG ¡Turno de Agirato ochinan! Elige una acción.
+f3870 Agirato ochinan hp=153.768 mp=36.500 en=87.425
+f3872 PULSA Huir
+f3873 LOG Agirato ochinan pasa el turno y recupera el aliento. ⏳
+f3873 Agirato ochinan hp=153.768 mp=36.500 en=105.425
+f3887 LOG ⏳ 3. Jabalí prepara Cornada. ¡Apártate! Si queda Aturdido, se interrumpe.
+f3925 LOG 1. Araña de las simas no llega a nadie y se queda a la espera.
+f3974 LOG ¡Turno de Daniel! Elige una acción.
+f3974 Daniel hp=121.229 mp=20.000 en=76.025
+f3976 PULSA Defender
+f3977 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f3977 Daniel hp=121.229 mp=20.000 en=61.025
+f3980 LOG ¡Turno de Catalardio! Elige una acción.
+f3980 Catalardio hp=142.190 mp=24.620 en=31.275
+f3982 PULSA Defender
+f3983 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f3983 Catalardio hp=142.190 mp=24.620 en=16.275
+f3986 LOG … 0,87 de daño en total: Agirato ochinan (0,24), Catalardio (0,26), Dasui (0,15), Daniel (0,22)  🛡️ Catalardio, Daniel aguantan en guardia (menos daño).  Causa Vulnerable.
+f3986 Agirato ochinan hp=153.528 mp=36.500 en=105.425
+f3986 Catalardio hp=141.932 mp=24.620 en=16.275
+f3986 Dasui hp=133.216 mp=20.000 en=160.300
+f3986 Daniel hp=121.009 mp=20.000 en=61.025
+f4039 LOG 2. Trent no llega a nadie y se queda a la espera.
+f4083 LOG ¡Turno de Dasui! Elige una acción.
+f4083 Dasui hp=127.216 mp=20.000 en=160.300
+f4085 PULSA Defender
+f4086 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f4086 Dasui hp=127.216 mp=20.000 en=145.300
+f4108 LOG 1. Araña de las simas no llega a nadie y se queda a la espera.
+f4169 LOG ¡Turno de Agirato ochinan! Elige una acción.
+f4169 Agirato ochinan hp=147.528 mp=36.500 en=105.425
+f4171 PULSA Defender
+f4172 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f4172 Agirato ochinan hp=147.528 mp=36.500 en=90.425
+f4187 LOG ⏳ 3. Jabalí prepara Pisotón. ¡Apártate! Si queda Aturdido, se interrumpe.
+f4254 LOG ⏳ 2. Trent prepara Savia corrosiva. ¡Apártate! Si queda Aturdido, se interrumpe.
+f4297 LOG ¡Turno de Daniel! Elige una acción.
+f4297 Daniel hp=115.009 mp=20.000 en=61.025
+f4299 PULSA Defender
+f4300 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f4300 Daniel hp=115.009 mp=20.000 en=46.025
+f4301 LOG … 0,69 de daño en total: Agirato ochinan (0,29), Catalardio (0), Dasui (0,09), Daniel (0,31)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).
+f4301 Agirato ochinan hp=147.233 mp=36.500 en=90.425
+f4301 Dasui hp=127.126 mp=20.000 en=145.300
+f4301 Daniel hp=114.702 mp=20.000 en=46.025
+f4369 LOG ⏳ 1. Araña de las simas prepara Telaraña. ¡Apártate! Si queda Aturdido, se interrumpe.
+f4413 LOG ¡Turno de Catalardio! Elige una acción.
+f4413 Catalardio hp=135.932 mp=24.620 en=16.275
+f4415 PULSA Objeto
+f4418 PULSA _objeto_box: Poción de maná media +2  x1
+f4421 PULSA _objeto_box: Agirato ochinan  (147/200 ♥  37/37 🔷)
+f4422 LOG Catalardio le da Poción de maná media +2 a Agirato ochinan. 🔷 46 de maná: 9 ahora y 37 durante los 4 turnos siguientes.
+f4433 LOG ¡Turno de Dasui! Elige una acción.
+f4433 Dasui hp=121.126 mp=20.000 en=145.300
+f4435 PULSA Huir
+f4436 LOG Dasui pasa el turno y recupera el aliento. ⏳
+f4436 Dasui hp=121.126 mp=20.000 en=166.300
+f4437 LOG … 4,72 de daño en total: Agirato ochinan (0), Catalardio (2,17), Dasui (1,16), Daniel (1,39)  🛡️ Agirato ochinan, Daniel aguantan en guardia (menos daño).
+f4437 Catalardio hp=133.766 mp=24.620 en=16.275
+f4437 Dasui hp=119.967 mp=20.000 en=166.300
+f4437 Daniel hp=113.309 mp=20.000 en=46.025
+f4510 LOG … 0,64 de daño en total: Agirato ochinan (0,12), Catalardio (0,26), Dasui (0,1), Daniel (0,15)  🛡️ Agirato ochinan, Daniel aguantan en guardia (menos daño).  Causa Pegajoso, Lento.
+f4510 Agirato ochinan hp=147.112 mp=36.500 en=90.425
+f4510 Catalardio hp=133.503 mp=24.620 en=16.275
+f4510 Dasui hp=119.864 mp=20.000 en=166.300
+f4510 Daniel hp=113.155 mp=20.000 en=46.025
+f4599 LOG ¡Turno de Agirato ochinan! Elige una acción.
+f4599 Agirato ochinan hp=141.112 mp=36.500 en=90.425
+f4601 PULSA Defender
+f4602 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f4602 Agirato ochinan hp=141.112 mp=36.500 en=75.425
+f4618 LOG ⏳ 3. Jabalí prepara Embestida. ¡Apártate! Si queda Aturdido, se interrumpe.
+f4687 LOG ¡Turno de Daniel! Elige una acción.
+f4687 Daniel hp=107.155 mp=20.000 en=46.025
+f4689 PULSA Defender
+f4690 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f4690 Daniel hp=107.155 mp=20.000 en=31.025
+f4696 LOG 1. Araña de las simas no llega a nadie y se queda a la espera.
+f4749 LOG … 1,33 de daño en total: Agirato ochinan (0,28), Catalardio (0,53), Dasui (0,22), Daniel (0,3)  🛡️ Agirato ochinan, Daniel aguantan en guardia (menos daño).  Causa Aturdido.
+f4749 Agirato ochinan hp=140.834 mp=36.500 en=75.425
+f4749 Catalardio hp=132.977 mp=24.620 en=16.275
+f4749 Dasui hp=119.645 mp=20.000 en=166.300
+f4749 Daniel hp=106.852 mp=20.000 en=31.025
+f4816 LOG ⏳ 2. Trent prepara Ramazo. ¡Apártate! Si queda Aturdido, se interrumpe.
+f4868 LOG ¡Turno de Catalardio! Elige una acción.
+f4868 Catalardio hp=126.977 mp=24.620 en=16.275
+f4870 PULSA Defender
+f4871 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f4871 Catalardio hp=126.977 mp=24.620 en=1.275
+f4876 LOG ¡Turno de Dasui! Elige una acción.
+f4876 Dasui hp=113.645 mp=20.000 en=166.300
+f4878 PULSA Defender
+f4879 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f4879 Dasui hp=113.645 mp=20.000 en=151.300
+f4887 LOG Agirato ochinan pierde el turno: está Aturdido. 💫
+f4887 Agirato ochinan hp=134.834 mp=36.500 en=75.425
+f4941 LOG … 0,78 de daño en total: Agirato ochinan (0,34), Catalardio (0), Dasui (0,17), Daniel (0,26)  🛡️ Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Pegajoso ×2.
+f4941 Agirato ochinan hp=134.490 mp=36.500 en=75.425
+f4941 Dasui hp=113.475 mp=20.000 en=151.300
+f4941 Daniel hp=106.588 mp=20.000 en=31.025
+f5002 LOG 1. Araña de las simas no llega a nadie y se queda a la espera.
+f5041 LOG ⏳ 3. Jabalí prepara Pisotón. ¡Apártate! Si queda Aturdido, se interrumpe.
+f5090 LOG ¡Turno de Daniel! Elige una acción.
+f5090 Daniel hp=100.588 mp=20.000 en=31.025
+f5092 PULSA Defender
+f5093 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f5093 Daniel hp=100.588 mp=20.000 en=16.025
+f5107 LOG … 1,26 de daño en total: Agirato ochinan (0,38), Catalardio (0,38), Dasui (0,18), Daniel (0,31)  🛡️ Catalardio, Dasui, Daniel aguantan en guardia (menos daño).
+f5107 Agirato ochinan hp=134.109 mp=36.500 en=75.425
+f5107 Catalardio hp=126.599 mp=24.620 en=1.275
+f5107 Dasui hp=113.295 mp=20.000 en=151.300
+f5107 Daniel hp=100.273 mp=20.000 en=16.025
+f5196 LOG 1. Araña de las simas no llega a nadie y se queda a la espera.
+f5244 LOG ⏳ 2. Trent prepara Raíces atenazantes. ¡Apártate! Si queda Aturdido, se interrumpe.
+f5278 LOG ¡Turno de Agirato ochinan! Elige una acción.
+f5278 Agirato ochinan hp=128.109 mp=36.500 en=75.425
+f5280 PULSA Objeto
+f5283 PULSA _objeto_box: Poción de maná media +3  x1
+f5286 PULSA _objeto_box: Agirato ochinan  (128/200 ♥  37/37 🔷)
+f5287 LOG Agirato ochinan se bebe Poción de maná media +3. 🔷 54 de maná: 11 ahora y 43 durante los 4 turnos siguientes.
+f5295 LOG ¡Turno de Dasui! Elige una acción.
+f5297 PULSA Huir
+f5298 LOG ¡Turno de Catalardio! Elige una acción.
+f5298 Catalardio hp=120.599 mp=24.620 en=1.275
+f5298 Dasui hp=113.295 mp=20.000 en=172.300
+f5300 PULSA Huir
+f5301 LOG Catalardio pasa el turno y recupera el aliento. ⏳
+f5301 Catalardio hp=120.599 mp=24.620 en=22.275
+f5314 LOG ⏳ 3. Jabalí prepara Cornada. ¡Apártate! Si queda Aturdido, se interrumpe.
+f5359 LOG … 0,48 de daño en total: Agirato ochinan (0,14), Catalardio (0,22), Dasui (0), Daniel (0,12)  🛡️ Daniel aguanta en guardia (menos daño).
+f5359 Agirato ochinan hp=127.973 mp=36.500 en=75.425
+f5359 Catalardio hp=120.376 mp=24.620 en=22.275
+f5359 Daniel hp=100.153 mp=20.000 en=16.025
+f5459 LOG ⏳ 1. Araña de las simas prepara Telaraña. ¡Apártate! Si queda Aturdido, se interrumpe.
+f5497 LOG ¡Turno de Daniel! Elige una acción.
+f5499 PULSA Defender
+f5500 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f5500 Daniel hp=100.153 mp=20.000 en=1.025
+f5507 LOG … 0,31 de daño en total: Agirato ochinan (0), Catalardio (0), Dasui (0,13), Daniel (0,19)  🛡️ Daniel aguanta en guardia (menos daño).  Causa Vulnerable ×2.
+f5507 Dasui hp=113.168 mp=20.000 en=172.300
+f5507 Daniel hp=99.966 mp=20.000 en=1.025
+f5576 LOG … 0,42 de daño en total: Agirato ochinan (0), Catalardio (0,25), Dasui (0), Daniel (0,16)  🛡️ Daniel aguanta en guardia (menos daño).  Causa Pegajoso.
+f5576 Catalardio hp=120.122 mp=24.620 en=22.275
+f5576 Daniel hp=99.803 mp=20.000 en=1.025
+f5667 LOG ¡Turno de Dasui! Elige una acción.
+f5669 PULSA Defender
+f5670 LOG ¡Turno de Agirato ochinan! Elige una acción.
+f5670 Agirato ochinan hp=121.973 mp=36.500 en=75.425
+f5670 Dasui hp=113.168 mp=20.000 en=157.300
+f5672 PULSA Defender
+f5673 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f5673 Agirato ochinan hp=121.973 mp=36.500 en=60.425
+f5695 LOG ¡Turno de Catalardio! Elige una acción.
+f5695 Catalardio hp=114.122 mp=24.620 en=22.275
+f5697 PULSA Defender
+f5698 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f5698 Catalardio hp=114.122 mp=24.620 en=7.275
+f5702 LOG ⏳ 2. Trent prepara Savia corrosiva. ¡Apártate! Si queda Aturdido, se interrumpe.
+f5751 LOG ⏳ 3. Jabalí prepara Embestida. ¡Apártate! Si queda Aturdido, se interrumpe.
+f5795 LOG 1. Araña de las simas no llega a nadie y se queda a la espera.
+f5844 LOG ¡Turno de Daniel! Elige una acción.
+f5844 Daniel hp=96.803 mp=20.000 en=1.025
+f5846 PULSA Pasar
+f5847 LOG Daniel pasa el turno y recupera el aliento. ⏳
+f5847 Daniel hp=96.803 mp=20.000 en=18.525
+f5848 LOG … 1,93 de daño en total: Agirato ochinan (0,27), Catalardio (0,28), Dasui (0,2), Daniel (1,18)  🛡️ Agirato ochinan, Catalardio, Dasui aguantan en guardia (menos daño).
+f5848 Agirato ochinan hp=121.708 mp=36.500 en=60.425
+f5848 Catalardio hp=113.838 mp=24.620 en=7.275
+f5848 Dasui hp=112.972 mp=20.000 en=157.300
+f5848 Daniel hp=95.620 mp=20.000 en=18.525
+f5911 LOG … 5,91 de daño en total: Agirato ochinan (1,48), Catalardio (0), Dasui (0), Daniel (4,43)  🛡️ Agirato ochinan, Catalardio, Dasui aguantan en guardia (menos daño).
+f5911 Agirato ochinan hp=120.230 mp=36.500 en=60.425
+f5911 Daniel hp=91.187 mp=20.000 en=18.525
+f5984 LOG ¡Turno de Dasui! Elige una acción.
+f5986 PULSA Defender
+f5987 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f5987 Dasui hp=112.972 mp=20.000 en=142.300
+f6005 LOG ¡Turno de Agirato ochinan! Elige una acción.
+f6005 Agirato ochinan hp=114.230 mp=36.500 en=60.425
+f6007 PULSA Objeto
+f6010 PULSA _objeto_box: Poción de maná menor +1  x1
+f6013 PULSA _objeto_box: Agirato ochinan  (114/200 ♥  37/37 🔷)
+f6014 LOG Agirato ochinan se bebe Poción de maná menor +1. 🔷 17 de maná: 4 ahora y 13 durante los 3 turnos siguientes.
+f6025 LOG 1. Araña de las simas no llega a nadie y se queda a la espera.
+f6096 LOG ⏳ 3. Jabalí prepara Pisotón. ¡Apártate! Si queda Aturdido, se interrumpe.
+f6128 LOG ¡Turno de Catalardio! Elige una acción.
+f6128 Catalardio hp=107.838 mp=24.620 en=7.275
+f6130 PULSA Huir
+f6131 LOG Catalardio pasa el turno y recupera el aliento. ⏳
+f6131 Catalardio hp=107.838 mp=24.620 en=28.275
+f6140 LOG ¡Turno de Daniel! Elige una acción.
+f6140 Daniel hp=88.187 mp=20.000 en=18.525
+f6142 PULSA Defender
+f6143 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f6143 Daniel hp=88.187 mp=20.000 en=3.525
+f6145 LOG ¡Turno de Dasui! Elige una acción.
+f6147 PULSA Defender
+f6148 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f6148 Dasui hp=112.972 mp=20.000 en=127.300
+f6158 LOG ⏳ 2. Trent prepara Ramazo. ¡Apártate! Si queda Aturdido, se interrumpe.
+f6214 LOG … 1,21 de daño en total: Agirato ochinan (0,37), Catalardio (0,43), Dasui (0,09), Daniel (0,32)  🛡️ Dasui, Daniel aguantan en guardia (menos daño).
+f6214 Agirato ochinan hp=113.858 mp=36.500 en=60.425
+f6214 Catalardio hp=107.409 mp=24.620 en=28.275
+f6214 Dasui hp=112.878 mp=20.000 en=127.300
+f6214 Daniel hp=87.870 mp=20.000 en=3.525
+f6288 LOG 1. Araña de las simas no llega a nadie y se queda a la espera.
+f6337 LOG ¡Turno de Agirato ochinan! Elige una acción.
+f6337 Agirato ochinan hp=107.858 mp=36.500 en=60.425
+f6339 PULSA Defender
+f6340 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f6340 Agirato ochinan hp=107.858 mp=36.500 en=45.425
+f6348 LOG … 0,86 de daño en total: Agirato ochinan (0,22), Catalardio (0,17), Dasui (0,17), Daniel (0,31)  🛡️ Agirato ochinan, Dasui, Daniel aguantan en guardia (menos daño).  Causa Pegajoso ×2.
+f6348 Agirato ochinan hp=107.642 mp=36.500 en=45.425
+f6348 Catalardio hp=107.242 mp=24.620 en=28.275
+f6348 Dasui hp=112.708 mp=20.000 en=127.300
+f6348 Daniel hp=87.562 mp=20.000 en=3.525
+f6427 LOG ¡Turno de Dasui! Elige una acción.
+f6427 Dasui hp=109.708 mp=20.000 en=127.300
+f6429 PULSA Defender
+f6430 LOG ¡Turno de Daniel! Elige una acción.
+f6430 Dasui hp=109.708 mp=20.000 en=112.300
+f6430 Daniel hp=84.562 mp=20.000 en=3.525
+f6432 PULSA Pasar
+f6433 LOG Daniel pasa el turno y recupera el aliento. ⏳
+f6433 Daniel hp=84.562 mp=20.000 en=21.025
+f6441 LOG ⏳ 3. Jabalí prepara Cornada. ¡Apártate! Si queda Aturdido, se interrumpe.
+f6492 LOG ⏳ 1. Araña de las simas prepara Telaraña. ¡Apártate! Si queda Aturdido, se interrumpe.
+f6528 LOG ¡Turno de Catalardio! Elige una acción.
+f6528 Catalardio hp=101.242 mp=24.620 en=28.275
+f6530 PULSA Defender
+f6531 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f6531 Catalardio hp=101.242 mp=24.620 en=13.275
+f6555 LOG … 0,54 de daño en total: Agirato ochinan (0,19), Catalardio (0,23), Dasui (0,12), Daniel (0)  🛡️ Agirato ochinan, Catalardio, Dasui aguantan en guardia (menos daño).  Causa Vulnerable ×2.
+f6555 Agirato ochinan hp=107.456 mp=36.500 en=45.425
+f6555 Catalardio hp=101.008 mp=24.620 en=13.275
+f6555 Dasui hp=109.588 mp=20.000 en=112.300
+f6609 LOG … 0,52 de daño en total: Agirato ochinan (0), Catalardio (0), Dasui (0), Daniel (0,52)  🛡️ Agirato ochinan, Catalardio, Dasui aguantan en guardia (menos daño).
+f6609 Daniel hp=84.039 mp=20.000 en=21.025
+f6698 LOG 2. Trent no llega a nadie y se queda a la espera.
+f6730 LOG ¡Turno de Agirato ochinan! Elige una acción.
+f6730 Agirato ochinan hp=101.456 mp=36.500 en=45.425
+f6732 PULSA Objeto
+f6735 PULSA _objeto_box: Poción de maná menor +2  x1
+f6738 PULSA _objeto_box: Agirato ochinan  (101/200 ♥  37/37 🔷)
+f6739 LOG Agirato ochinan se bebe Poción de maná menor +2. 🔷 24 de maná: 5 ahora y 19 durante los 4 turnos siguientes.
+f6750 LOG ¡Turno de Dasui! Elige una acción.
+f6750 Dasui hp=103.588 mp=20.000 en=112.300
+f6752 PULSA Huir
+f6753 LOG Dasui pasa el turno y recupera el aliento. ⏳
+f6753 Dasui hp=103.588 mp=20.000 en=133.300
+f6757 LOG ¡Turno de Daniel! Elige una acción.
+f6757 Daniel hp=78.039 mp=20.000 en=21.025
+f6759 PULSA Defender
+f6760 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f6760 Daniel hp=78.039 mp=20.000 en=6.025
+f6786 LOG 1. Araña de las simas no llega a nadie y se queda a la espera.
+f6836 LOG ⏳ 3. Jabalí prepara Pisotón. ¡Apártate! Si queda Aturdido, se interrumpe.
+f6883 LOG ¡Turno de Catalardio! Elige una acción.
+f6883 Catalardio hp=95.008 mp=24.620 en=13.275
+f6885 PULSA Pasar
+f6886 LOG Catalardio pasa el turno y recupera el aliento. ⏳
+f6886 Catalardio hp=95.008 mp=24.620 en=34.275
+f6902 LOG … 1,15 de daño en total: Agirato ochinan (0,49), Catalardio (0,25), Dasui (0,11), Daniel (0,3)  🛡️ Daniel aguanta en guardia (menos daño).
+f6902 Agirato ochinan hp=100.964 mp=36.500 en=45.425
+f6902 Catalardio hp=94.763 mp=24.620 en=34.275
+f6902 Dasui hp=103.476 mp=20.000 en=133.300
+f6902 Daniel hp=77.735 mp=20.000 en=6.025
+f6973 LOG ⏳ 2. Trent prepara Raíces atenazantes. ¡Apártate! Si queda Aturdido, se interrumpe.
+f7009 LOG ¡Turno de Dasui! Elige una acción.
+f7009 Dasui hp=97.476 mp=20.000 en=133.300
+f7011 PULSA Defender
+f7012 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f7012 Dasui hp=97.476 mp=20.000 en=118.300
+f7019 LOG ¡Turno de Daniel! Elige una acción.
+f7019 Daniel hp=71.735 mp=20.000 en=6.025
+f7021 PULSA Pasar
+f7022 LOG ¡Turno de Agirato ochinan! Elige una acción.
+f7022 Agirato ochinan hp=94.964 mp=36.500 en=45.425
+f7022 Daniel hp=71.735 mp=20.000 en=23.525
+f7024 PULSA Defender
+f7025 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f7025 Agirato ochinan hp=94.964 mp=36.500 en=30.425
+f7034 LOG 1. Araña de las simas no llega a nadie y se queda a la espera.
+f7099 LOG … 0,74 de daño en total: Agirato ochinan (0,13), Catalardio (0,27), Dasui (0), Daniel (0,34)  🛡️ Agirato ochinan, Dasui aguantan en guardia (menos daño).
+f7099 Agirato ochinan hp=94.834 mp=36.500 en=30.425
+f7099 Catalardio hp=94.491 mp=24.620 en=34.275
+f7099 Daniel hp=71.397 mp=20.000 en=23.525
+f7216 LOG ⏳ 3. Jabalí prepara Embestida. ¡Apártate! Si queda Aturdido, se interrumpe.
+f7265 LOG ¡Turno de Dasui! Elige una acción.
+f7265 Dasui hp=91.476 mp=20.000 en=118.300
+f7267 PULSA Defender
+f7268 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f7268 Dasui hp=91.476 mp=20.000 en=103.300
+f7273 LOG 1. Araña de las simas no llega a nadie y se queda a la espera.
+f7327 LOG ¡Turno de Daniel! Elige una acción.
+f7327 Daniel hp=65.397 mp=20.000 en=23.525
+f7329 PULSA Objeto
+f7332 PULSA _objeto_box: Poción de maná menor +3  x1
+f7335 PULSA _objeto_box: Agirato ochinan  (95/200 ♥  37/37 🔷)
+f7336 LOG Daniel le da Poción de maná menor +3 a Agirato ochinan. 🔷 31 de maná: 6 ahora y 25 durante los 4 turnos siguientes.
+f7338 LOG … 1,75 de daño en total: Agirato ochinan (0,32), Catalardio (0,56), Dasui (0), Daniel (0,86)  🛡️ Agirato ochinan, Dasui aguantan en guardia (menos daño).
+f7338 Agirato ochinan hp=94.513 mp=36.500 en=30.425
+f7338 Catalardio hp=93.926 mp=24.620 en=34.275
+f7338 Daniel hp=64.535 mp=20.000 en=23.525
+f7394 LOG ¡Turno de Catalardio! Elige una acción.
+f7394 Catalardio hp=87.926 mp=24.620 en=34.275
+f7396 PULSA Huir
+f7397 LOG Catalardio pasa el turno y recupera el aliento. ⏳
+f7397 Catalardio hp=87.926 mp=24.620 en=55.275
+f7412 LOG ¡Turno de Agirato ochinan! Elige una acción.
+f7412 Agirato ochinan hp=88.513 mp=36.500 en=30.425
+f7414 PULSA Defender
+f7415 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f7415 Agirato ochinan hp=88.513 mp=36.500 en=15.425
+f7427 LOG ⏳ 2. Trent prepara Ramazo. ¡Apártate! Si queda Aturdido, se interrumpe.
+f7498 LOG ¡Turno de Dasui! Elige una acción.
+f7498 Dasui hp=85.476 mp=20.000 en=103.300
+f7500 PULSA Defender
+f7501 LOG ⏳ 1. Araña de las simas prepara Telaraña. ¡Apártate! Si queda Aturdido, se interrumpe.
+f7501 Dasui hp=85.476 mp=20.000 en=88.300
+f7561 LOG ⏳ 3. Jabalí prepara Pisotón. ¡Apártate! Si queda Aturdido, se interrumpe.
+f7598 LOG … 1,3 de daño en total: Agirato ochinan (0), Catalardio (0,39), Dasui (0,09), Daniel (0,82)  🛡️ Agirato ochinan, Dasui aguantan en guardia (menos daño).  Causa Pegajoso.
+f7598 Catalardio hp=87.537 mp=24.620 en=55.275
+f7598 Dasui hp=85.391 mp=20.000 en=88.300
+f7598 Daniel hp=63.711 mp=20.000 en=23.525
+f7659 LOG ¡Turno de Daniel! Elige una acción.
+f7659 Daniel hp=57.711 mp=20.000 en=23.525
+f7661 PULSA Defender
+f7662 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f7662 Daniel hp=57.711 mp=20.000 en=8.525
+f7670 LOG … 0,63 de daño en total: Agirato ochinan (0,18), Catalardio (0,23), Dasui (0,06), Daniel (0,15)  🛡️ Agirato ochinan, Dasui, Daniel aguantan en guardia (menos daño).  Causa Lento ×2, Pegajoso.
+f7670 Agirato ochinan hp=88.329 mp=36.500 en=15.425
+f7670 Catalardio hp=87.307 mp=24.620 en=55.275
+f7670 Dasui hp=85.331 mp=20.000 en=88.300
+f7670 Daniel hp=57.556 mp=20.000 en=8.525
+f7756 LOG … 0,84 de daño en total: Agirato ochinan (0,33), Catalardio (0,28), Dasui (0,09), Daniel (0,14)  🛡️ Agirato ochinan, Dasui, Daniel aguantan en guardia (menos daño).
+f7756 Agirato ochinan hp=87.995 mp=36.500 en=15.425
+f7756 Catalardio hp=87.030 mp=24.620 en=55.275
+f7756 Dasui hp=85.241 mp=20.000 en=88.300
+f7756 Daniel hp=57.413 mp=20.000 en=8.525
+f7834 LOG ¡Turno de Catalardio! Elige una acción.
+f7834 Catalardio hp=81.030 mp=24.620 en=55.275
+f7836 PULSA Defender
+f7837 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f7837 Catalardio hp=81.030 mp=24.620 en=40.275
+f7842 LOG ¡Turno de Agirato ochinan! Elige una acción.
+f7842 Agirato ochinan hp=81.995 mp=36.500 en=15.425
+f7844 PULSA Defender
+f7845 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f7845 Agirato ochinan hp=81.995 mp=36.500 en=0.425
+f7849 LOG ¡Turno de Dasui! Elige una acción.
+f7851 PULSA Objeto
+f7854 PULSA _objeto_box: Poción media  x2
+f7857 PULSA _objeto_box: Agirato ochinan  (82/200 ♥)
+f7858 LOG Dasui le da Poción media a Agirato ochinan. ✚ 114 de vida: 38 ahora y 76 durante los 2 turnos siguientes.
+f7858 Agirato ochinan hp=119.989 mp=36.500 en=0.425
+f7884 LOG 1. Araña de las simas no llega a nadie y se queda a la espera.
+f7939 LOG ¡Turno de Daniel! Elige una acción.
+f7941 PULSA Huir
+f7942 LOG ⏳ 2. Trent prepara Savia corrosiva. ¡Apártate! Si queda Aturdido, se interrumpe.
+f7942 Daniel hp=57.413 mp=20.000 en=26.025
+f7982 LOG ⏳ 3. Jabalí prepara Cornada. ¡Apártate! Si queda Aturdido, se interrumpe.
+f8037 LOG ¡Turno de Dasui! Elige una acción.
+f8039 PULSA Defender
+f8040 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f8040 Dasui hp=85.241 mp=20.000 en=73.300
+f8047 LOG … 4,59 de daño en total: Agirato ochinan (1,73), Catalardio (1,8), Dasui (1,05), Daniel (0)  🛡️ Agirato ochinan, Catalardio, Dasui aguantan en guardia (menos daño).  Causa Veneno.
+f8047 Agirato ochinan hp=118.256 mp=36.500 en=0.425
+f8047 Catalardio hp=79.226 mp=24.620 en=40.275
+f8047 Dasui hp=84.193 mp=20.000 en=73.300
+f8117 LOG … 1,04 de daño en total: Agirato ochinan (0), Catalardio (0,24), Dasui (0,12), Daniel (0,68)  🛡️ Agirato ochinan, Catalardio, Dasui aguantan en guardia (menos daño).
+f8117 Catalardio hp=78.990 mp=24.620 en=40.275
+f8117 Dasui hp=84.073 mp=20.000 en=73.300
+f8117 Daniel hp=56.729 mp=20.000 en=26.025
+f8182 LOG 1. Araña de las simas no llega a nadie y se queda a la espera.
+f8216 LOG ¡Turno de Agirato ochinan! Elige una acción.
+f8216 Agirato ochinan hp=150.250 mp=36.500 en=0.425
+f8218 PULSA Pasar
+f8219 LOG Agirato ochinan pasa el turno y recupera el aliento. ⏳
+f8219 Agirato ochinan hp=150.250 mp=36.500 en=18.425
+f8232 LOG ¡Turno de Catalardio! Elige una acción.
+f8232 Catalardio hp=72.990 mp=24.620 en=40.275
+f8234 PULSA Defender
+f8235 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f8235 Catalardio hp=72.990 mp=24.620 en=25.275
+f8261 LOG ¡Turno de Daniel! Elige una acción.
+f8263 PULSA Defender
+f8264 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f8264 Daniel hp=56.729 mp=20.000 en=11.025
+f8272 LOG ⏳ 3. Jabalí prepara Pisotón. ¡Apártate! Si queda Aturdido, se interrumpe.
+f8321 LOG ¡Turno de Dasui! Elige una acción.
+f8323 PULSA Defender
+f8324 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f8324 Dasui hp=84.073 mp=20.000 en=58.300
+f8331 LOG 1. Araña de las simas no llega a nadie y se queda a la espera.
+f8387 LOG ⏳ 2. Trent prepara Ramazo. ¡Apártate! Si queda Aturdido, se interrumpe.
+f8434 LOG … 0,91 de daño en total: Agirato ochinan (0,2), Catalardio (0,34), Dasui (0,09), Daniel (0,29)  🛡️ Catalardio, Dasui, Daniel aguantan en guardia (menos daño).
+f8434 Agirato ochinan hp=150.055 mp=36.500 en=18.425
+f8434 Catalardio hp=72.650 mp=24.620 en=25.275
+f8434 Dasui hp=83.983 mp=20.000 en=58.300
+f8434 Daniel hp=56.441 mp=20.000 en=11.025
+f8516 LOG ¡Turno de Agirato ochinan! Elige una acción.
+f8516 Agirato ochinan hp=185.049 mp=36.500 en=18.425
+f8518 PULSA Objeto
+f8521 PULSA _objeto_box: Poción media  x1
+f8524 PULSA _objeto_box: Agirato ochinan  (185/200 ♥)
+f8525 LOG Agirato ochinan se bebe Poción media. ✚ 114 de vida: 38 ahora y 76 durante los 2 turnos siguientes.
+f8525 Agirato ochinan hp=199.851 mp=36.500 en=18.425
+f8535 LOG … 0,56 de daño en total: Agirato ochinan (0,16), Catalardio (0), Dasui (0,17), Daniel (0,23)  🛡️ Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Pegajoso.
+f8535 Agirato ochinan hp=199.691 mp=36.500 en=18.425
+f8535 Dasui hp=83.813 mp=20.000 en=58.300
+f8535 Daniel hp=56.208 mp=20.000 en=11.025
+f8605 LOG ⏳ 1. Araña de las simas prepara Telaraña. ¡Apártate! Si queda Aturdido, se interrumpe.
+f8641 LOG ¡Turno de Daniel! Elige una acción.
+f8643 PULSA Huir
+f8644 LOG Daniel pasa el turno y recupera el aliento. ⏳
+f8644 Daniel hp=56.208 mp=20.000 en=28.525
+f8648 LOG ¡Turno de Catalardio! Elige una acción.
+f8648 Catalardio hp=66.650 mp=24.620 en=25.275
+f8650 PULSA Defender
+f8651 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f8651 Catalardio hp=66.650 mp=24.620 en=10.275
+f8667 LOG ⏳ 3. Jabalí prepara Embestida. ¡Apártate! Si queda Aturdido, se interrumpe.
+f8719 LOG … 0,72 de daño en total: Agirato ochinan (0,18), Catalardio (0,16), Dasui (0,09), Daniel (0,29)  🛡️ Catalardio, Dasui aguantan en guardia (menos daño).  Causa Lento, Pegajoso.
+f8719 Agirato ochinan hp=199.513 mp=36.500 en=18.425
+f8719 Catalardio hp=66.493 mp=24.620 en=10.275
+f8719 Dasui hp=83.723 mp=20.000 en=58.300
+f8719 Daniel hp=55.918 mp=20.000 en=28.525
+f8799 LOG ¡Turno de Dasui! Elige una acción.
+f8801 PULSA Defender
+f8802 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f8802 Dasui hp=83.723 mp=20.000 en=43.300
+f8822 LOG … 1,49 de daño en total: Agirato ochinan (0,41), Catalardio (0), Dasui (0,18), Daniel (0,9)  🛡️ Catalardio, Dasui aguantan en guardia (menos daño).
+f8822 Agirato ochinan hp=199.101 mp=36.500 en=18.425
+f8822 Dasui hp=83.548 mp=20.000 en=43.300
+f8822 Daniel hp=55.018 mp=20.000 en=28.525
+f8887 LOG ⏳ 2. Trent prepara Raíces atenazantes. ¡Apártate! Si queda Aturdido, se interrumpe.
+f8922 LOG ¡Turno de Agirato ochinan! Elige una acción.
+f8922 Agirato ochinan hp=199.851 mp=36.500 en=18.425
+f8924 PULSA Defender
+f8925 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f8925 Agirato ochinan hp=199.851 mp=36.500 en=3.425
+f8941 LOG ¡Turno de Daniel! Elige una acción.
+f8941 Daniel hp=52.018 mp=20.000 en=28.525
+f8943 PULSA Defender
+f8944 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f8944 Daniel hp=52.018 mp=20.000 en=13.525
+f8946 LOG 1. Araña de las simas no llega a nadie y se queda a la espera.
+FIN f9000 estado=0

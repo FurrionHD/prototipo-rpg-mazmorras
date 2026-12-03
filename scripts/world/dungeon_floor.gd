@@ -1441,16 +1441,6 @@ func _parir_boss(data: EnemyData, pos: Vector2, piso: int) -> void:
 	_emerger(e, pos, salida)
 
 
-# HACIA DONDE TIENE SITIO. El jefe nace en el centro de su sala y de ahi merodea a ciegas: si la
-# sala es alargada o tiene un recodo, se metia por el lado corto y se quedaba encajonado contra el
-# muro, sin espacio ni para moverse -- que es como se le vio salir "para abajo" en una prueba.
-#
-# Se le busca el sitio con MAS HUECO ALREDEDOR y se le pone ahi el hogar de merodeo. No se le mueve:
-# sale por el agujero, que es donde tiene que salir, y a partir de ahi deambula hacia lo despejado en
-# vez de hacia la primera pared que pille.
-const BOSS_SONDAS := 12          # direcciones que se prueban
-const BOSS_ALCANCE_SONDA := 6    # hasta cuantas celdas se mira en cada una
-
 func _mandarlo_al_hueco(e: Node2D, centro: Vector2) -> Vector2:
 	if e == null or not is_instance_valid(e) or gen == null:
 		return centro
@@ -2303,10 +2293,6 @@ func _crear_zonas() -> void:
 	_zonas = Node2D.new()
 	_zonas.name = "Zonas"
 	add_child(_zonas)
-	# DIFERIDO, por lo mismo que poblar() y los recolectables: la capa cuelga del PADRE, y el
-	# padre esta aun montando sus hijos mientras corre este _ready -> Godot rechaza el add_child
-	# sin rechistar y la capa se queda fuera de la escena (lineas que nunca se pintan).
-	call_deferred("_crear_capa_vinculos")
 
 	# ¿Este piso ya lo habias pisado en esta expedicion? Entonces NO se puebla: se RESTAURA
 	# tal y como lo dejaste (mismos bichos, mismos sitios, mismos cadaveres).
@@ -2765,21 +2751,6 @@ func _reciclar_lejano(forzar: bool = false) -> bool:
 	return true
 
 
-# Capa que pinta las LINEAS entre enemigos cercanos (los que entrarian juntos al combate).
-# Cuelga del PADRE del piso, igual que los propios bichos (ver crear_enemigo): el piso tiene
-# z_index -1 y una capa colgada de el quedaria pintada por debajo del suelo.
-func _crear_capa_vinculos() -> void:
-	var mundo: Node = get_parent()
-	if mundo == null:
-		mundo = self
-	if mundo.has_node("Vinculos"):
-		return   # ya la puso un piso anterior de esta expedicion
-	var capa := Node2D.new()
-	capa.name = "Vinculos"
-	capa.set_script(preload("res://scripts/world/enemy_links.gd"))
-	mundo.add_child(capa)
-
-
 # Instancia un enemigo. Mismo patron que el spawner de dev (scripts/ui/spawner.gd): el
 # 'data' se asigna ANTES de add_child (su _ready lo usa) y se le recoloca DESPUES para
 # re-fijar su "hogar" (si no, deambula hacia el (0,0) y cruza las paredes).
@@ -3004,10 +2975,6 @@ func provocar_brote(centro: Vector2 = Vector2.INF) -> bool:
 	return mejor_zona.brotar_en(mejor_celda)
 
 
-# Alias de la tecla de dev (B): mismo brote, nombre viejo por si algo lo llama.
-func dev_brote_cercano() -> void:
-	provocar_brote()
-
 
 # DEV: planta al jefe de este piso AHORA, sin esperar sus diez minutos de reloj.
 #
@@ -3084,12 +3051,6 @@ func soltar_celdas_rotas(celdas: Array) -> void:
 	for c in celdas:
 		_celdas_rotas.erase(c)
 
-
-# Lo mismo al reves. Lo usa el aviso para apuntar su HALO (las celdas de al lado, que tiemblan un
-# poco): tambien estan prestadas mientras dura, asi que otro parto no puede cogerlas.
-func marcar_celdas_rotas(celdas: Array) -> void:
-	for c in celdas:
-		_celdas_rotas[c] = true
 
 
 # De pixeles del mundo a celda. floor() y no int(): con coordenadas negativas int() trunca hacia

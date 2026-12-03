@@ -69,14 +69,6 @@ func poner_municion_de_ficha(d: Dictionary, arma: int) -> void:
 		return
 	municion = md
 	municion_cals = (d.get("cals", []) as Array).duplicate()
-
-# Lo que vuelve a la bolsa al acabar: lo cargado sin disparar y lo que se quito cargando otra.
-func municion_sin_disparar() -> Array:
-	var out: Array = municion_devolver.duplicate()
-	if municion != null:
-		for cal in municion_cals:
-			out.append([municion, int(cal)])
-	return out
 var base_defense: float = 0.0
 var base_speed: float = 0.0
 # DEFENSA MAGICA base: lo que mitiga los hechizos que RECIBES, aunque tu Magia sea 0. Es el
@@ -346,7 +338,6 @@ var fac_martilleo_n: int = 0
 var fac_golpeado: bool = false        # arco (Sangre fria): te han golpeado (lo pone resolve_attack)
 var fac_golpeado_antes: bool = false  # ...y si te golpearon entre tu turno anterior y este (lo que mira Sangre fria)
 var fac_sed_turno: float = 0.0        # hacha (Sed): lo curado este turno (tope)
-var fac_mixta_n: int = 0              # ballesta (Carga mixta): disparos desde el ultimo gasto del segundo virote
 # EN EL QUE LAS RECIBE (el enemigo):
 var marca_basico_n: int = 0           # baston/varita: marcas puestas (hasta BasicoArbol.MARCA_TOPE)
 var marca_basico_valor: float = 0.0   # lo que vale cada una (+5 % baston, +2,5 % varita: la mas alta)
@@ -464,12 +455,6 @@ func en_sigilo() -> bool:
 			return true
 	return false
 
-
-# Le quita todo lo que le oculta (pegar desde las sombras, Orden de ataque...).
-func quitar_sigilo() -> void:
-	for id_s in [StatusEffects.Id.SIGILO, StatusEffects.Id.VELO_HUMO]:
-		if has_status(id_s):
-			quitar_estado(id_s)
 
 # --- RIPOSTE AL BLOQUEAR (la personalidad del escudo PEQUEÑO) ---
 # El estoque ripostea al ESQUIVAR (en_guardia, arriba); la rodela ripostea al BLOQUEAR. Son dos
@@ -3149,10 +3134,6 @@ func reiniciar_control() -> void:
 	_ctrl_recibio.clear()
 
 
-# (Ya no hay descuento en la tirada: lo frena la barra. Se queda para quien lo pregunte.)
-func decaimiento_control(_id: int) -> float:
-	return 1.0
-
 
 # LA CABEZA A LA QUE LE TOCA EL PROXIMO: primero la que queda libre (la B), luego la que enrosca.
 func _cabeza_siguiente() -> int:
@@ -3211,13 +3192,6 @@ func status_resist_flat() -> float:
 	var s: float = 0.0
 	for e in statuses:
 		s += e.flat_de("status_resist_flat")
-	return s
-
-# PESO EXTRA que puedes cargar por ir comido (plato de Fuerza). Lo lee Game.ficha.capacidad_carga.
-func status_mochila_extra() -> float:
-	var s: float = 0.0
-	for e in statuses:
-		s += e.flat_de("mochila_extra")
 	return s
 
 

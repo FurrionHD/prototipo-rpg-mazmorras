@@ -15,8 +15,6 @@ extends RefCounted
 const Pantalla = preload("res://scripts/ui/combat.gd")
 const BasicoArbol = preload("res://scripts/core/basico_arbol.gd")
 const SE = StatusEffects.Id
-
-const PENDIENTES := ["carga_mixta"]
 const RADIO_CERCANOS := 120.0   # "los compañeros cercanos" de Dar ejemplo y Arenga, en px alrededor de su bulto
 
 var _pantalla: Pantalla = null
@@ -64,7 +62,7 @@ func mult_antes(yo: Combatant, obj: Combatant) -> float:
 		m *= 1.0 + v * yo.fac_martilleo_n
 		_salta("martilleo")
 	v = yo.fac("tiro_lejano")
-	if v > 0.0 and _pantalla.tactico and yo.alcance > 0.0:
+	if v > 0.0 and yo.alcance > 0.0:
 		var d: float = _pantalla.turno_mapa.pies_de(yo).distance_to(_pantalla.turno_mapa.pies_de(obj))
 		m *= 1.0 + v * clampf(d / yo.alcance, 0.0, 1.0)
 		_salta("tiro_lejano")
@@ -359,8 +357,6 @@ func _bajar_recarga(yo: Combatant) -> String:
 const GRANDE_FRAC := 1.6
 
 func _es_grande(yo: Combatant, obj: Combatant) -> bool:
-	if not _pantalla.tactico:
-		return false
 	var tm = _pantalla.turno_mapa
 	if tm.cuerpo_de(yo) == null or tm.cuerpo_de(obj) == null:
 		return false
@@ -373,12 +369,8 @@ func _se_ha_movido(yo: Combatant) -> bool:
 
 
 func _cercanos(yo: Combatant) -> Array:
-	if not _pantalla.tactico:
-		return _pantalla._aliados_vivos().filter(func(a): return a != yo)
 	return _pantalla.turno_mapa.vecinos_de(yo, RADIO_CERCANOS)
 
 
 func _enemigos_cerca(obj: Combatant, radio: float) -> Array:
-	if not _pantalla.tactico:
-		return []
 	return _pantalla.turno_mapa.vecinos_de(obj, radio).filter(func(e): return e.is_alive())

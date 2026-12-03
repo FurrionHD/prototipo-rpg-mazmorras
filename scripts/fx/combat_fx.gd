@@ -1213,12 +1213,6 @@ func registrar(bloque: Dictionary) -> void:
 		_tarjetas.append(bloque)
 
 
-# Al cerrarse la pelea. No libera los nodos (se van con la escena), solo suelta las referencias
-# para que no queden Dictionary vivos apuntando a paneles muertos.
-func olvidar_todas() -> void:
-	cancelar()
-	_tarjetas.clear()
-
 
 # ============================================================
 #  ESTADOS: tinte + particulas

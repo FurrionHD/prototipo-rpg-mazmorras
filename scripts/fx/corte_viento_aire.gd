@@ -9,8 +9,6 @@
 # ============================================================
 extends Node2D
 class_name CorteVientoAire
-
-const VIENTO_OSCURO := Color(0.27, 0.47, 0.39)
 const VIENTO := Color(0.51, 0.77, 0.64)
 const VIENTO_CLARO := Color(0.77, 0.94, 0.84)
 const VIENTO_FILO := Color(0.96, 1.0, 0.97)

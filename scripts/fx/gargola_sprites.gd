@@ -169,8 +169,6 @@ const ALA_GRUESO := 0.95           # el eje fino: una membrana de piedra, pero p
 # CUANTO SE BARRE LA MEMBRANA HACIA FUERA a mitad del despliegue, para que el ala no se quede en el
 # eje ciego de la camara (ver la explicacion larga en _ala). Vale cero plegada y abierta del todo.
 const ALA_BARRE := 0.80
-# El HUESO del borde de ataque, un pelin mas gordo y en tono oscuro. Sin el, el ala es una mancha.
-const ALA_HUESO_R := 1.30
 # LOS DEDOS: los radios que van de la muñeca del ala al borde de salida. Son LA SEÑA de un ala de
 # murcielago, y sin ellos la membrana es una paleta lisa -- que es exactamente el ala de una
 # POLILLA. Con ellos, la misma silueta se lee al instante como otra cosa.

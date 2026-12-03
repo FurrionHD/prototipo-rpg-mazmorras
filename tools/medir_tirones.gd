@@ -105,7 +105,7 @@ func _salir_de_pelea(j) -> bool:
 	var t := 0.0
 	while (Game.en_pelea.hay_pelea_en_pantalla() or Net.peleas.espejando()) and t < 60.0:
 		var p: Node = j.pantalla()
-		if p != null and p.tactico and int(p.get("_state")) == 1:
+		if p != null and int(p.get("_state")) == 1:
 			var arena = p.turno_mapa._arena()
 			var cuerpo = p.turno_mapa.get("_cuerpo")
 			if arena != null and is_instance_valid(cuerpo):

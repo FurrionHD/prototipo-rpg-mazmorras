@@ -855,10 +855,6 @@ func menu_al_salir() -> String:
 	return MENU_PRINCIPAL if uniendome.begins_with(PREFIJO_RANURA) else MENU_MULTI
 
 
-func dejar_de_unirse() -> void:
-	uniendome = ""
-
-
 # ============================================================
 #  LAS INVITACIONES DE STEAM (ver invitaciones_steam.gd)
 #  La que ha llegado y aun no se ha atendido: {id_nube, contrasena, token, nombre, de}. La atiende el

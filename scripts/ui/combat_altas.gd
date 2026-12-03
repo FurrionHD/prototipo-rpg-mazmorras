@@ -30,8 +30,6 @@ func _anadir_bloque_aliado(c: Combatant) -> void:
 	_pantalla.efectos._crear_barras_aliado(ba, c)
 	_pantalla._bloques_aliados.append(ba)
 	_pantalla.montaje._aliados_box.add_child(ba["columna"])
-	# La fila acaba de crecer: puede que lo que cabia antes ya no quepa (ver _ancho_bloque).
-	_pantalla.montaje._reajustar_anchos(_pantalla._bloques_aliados, _pantalla._bloques_aliados.size())
 	_ordenar_fila_aliados()   # cada uno a su puesto de la formacion, entre quien haya dentro
 	# Y puede que el que se une sea mas grande (o mas pequeño) que el resto de la pelea -- el factor
 	# de zoom es compartido con los enemigos, ver _ajustar_zoom_sprites.
@@ -278,7 +276,6 @@ func _recomponer_fila_enemigos() -> void:
 		var col: Control = b.get("columna")
 		if col != null and is_instance_valid(col) and col.visible:
 			visibles.append(b)
-	_pantalla.montaje._reajustar_anchos(visibles, visibles.size())
 	_ordenar_fila_enemigos()
 	# La fila ha cambiado: puede haber entrado uno mas grande, o haberse ido el que mandaba.
 	_pantalla.figuras._ajustar_zoom_sprites()
@@ -460,13 +457,12 @@ func _apagar_visual(b: Dictionary, es_aliado: bool) -> void:
 	# entra el ultimo porrazo y no antes.
 	var muriendo: bool = _pantalla.figuras._arrancar_muerte(b, nodo_muerto)
 	# EN EL MAPA, su cuerpo: se muere ahi y se desvanece hasta que acabe la pelea (CombatTactico.morir_en_mapa).
-	if _pantalla.tactico:
-		var ce: Combatant = _pantalla.turno_mapa._de_bloque(b)
-		if ce != null:
-			if es_aliado:
-				_pantalla.turno_mapa.caer_en_mapa(ce)   # los tuyos caen al suelo y ahi se quedan
-			else:
-				_pantalla.turno_mapa.morir_en_mapa(ce)
+	var ce: Combatant = _pantalla.turno_mapa._de_bloque(b)
+	if ce != null:
+		if es_aliado:
+			_pantalla.turno_mapa.caer_en_mapa(ce)   # los tuyos caen al suelo y ahi se quedan
+		else:
+			_pantalla.turno_mapa.morir_en_mapa(ce)
 	# EL GRIS VA EN LA COLUMNA, no en la tarjeta: asi cae sobre la ficha Y sobre la figura del
 	# escenario de una vez. Y no puede ir en la figura misma, que es de CombatFX -- su modulate se
 	# reescribe cada frame (ver _aplicar) y se comeria el gris al instante.
@@ -644,7 +640,7 @@ func _meter_enemigo(c: Combatant, es_invocado: bool, hueco: int = -1) -> int:
 	if idx >= 0:
 		# (09/10) EL CADAVER QUE CEDE EL HUECO se muere y se desvanece YA en el mapa: si su apagado estaba esperando a
 		# los golpes (_apagar_diferido), _revivir_bloque se lo cancela y su cuerpo se quedaba de pie toda la pelea.
-		if _pantalla.tactico and not _pantalla._espejo:
+		if not _pantalla._espejo:
 			_pantalla.turno_mapa.morir_en_mapa(_pantalla._enemies[idx])
 		_pantalla._enemies[idx] = c            # reemplaza al cadaver en su slot
 		_revivir_bloque(idx, c)

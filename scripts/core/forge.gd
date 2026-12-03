@@ -78,7 +78,6 @@ static func _acompana_a(mat: MaterialData, metal: MaterialData) -> bool:
 # fundiste (dañado -> normal, normal -> intacto; un intacto ya no sube). Asintotica: nunca
 # llega al tope, pero al principio se nota rapido.
 const METALURGIA_MAX := 0.35   # tope de la probabilidad de subir de categoria
-const METALURGIA_K := 30.0     # exp para llegar a ~63% del tope
 
 # El input `factor` es el FACTOR DE RANGO del oficio (0..1; ver Game.desarrollos.factor_desarrollo): 0 = no
 # tienes el desarrollo, 1 = rango S. El bonus escala LINEAL con el rango (antes era una curva por exp).
@@ -90,7 +89,6 @@ static func prob_subir_calidad(factor: float) -> float:
 # lingote con menos mineral. Devuelve como mucho 1 de las `por_uno` piezas que come el refinado,
 # asi que ni con el oficio a tope el refinado sale gratis. Misma curva asintotica que el resto.
 const DEVOLVER_MAX := 0.30   # tope de la probabilidad de recuperar una pieza
-const DEVOLVER_K := 30.0     # exp para llegar a ~63% del tope
 
 static func prob_devolver_material(factor: float) -> float:
 	return DEVOLVER_MAX * clampf(factor, 0.0, 1.0)
@@ -101,7 +99,6 @@ static func prob_devolver_material(factor: float) -> float:
 # vale bastante mas que un lingote un pelin mejor, y ademas la Mezcla YA da la doble poción.
 # La que ya es la tope de su cadena no sube (ver Game.botica.pocion_siguiente).
 const MEZCLA_SUBIR_MAX := 0.15   # tope de la probabilidad de subir de escalon
-const MEZCLA_SUBIR_K := 30.0     # exp para llegar a ~63% del tope
 
 static func prob_subir_pocion(factor: float) -> float:
 	return MEZCLA_SUBIR_MAX * clampf(factor, 0.0, 1.0)
@@ -110,7 +107,6 @@ static func prob_subir_pocion(factor: float) -> float:
 # a tope, un material normal tira como si fuera bastante mejor... pero sin llegar a lo que
 # da el material perfecto: la habilidad ayuda, no sustituye al buen metal.
 const HERRERIA_BONUS_MAX := 0.15
-const HERRERIA_K := 30.0
 
 static func bonus_herreria(factor: float) -> float:
 	return HERRERIA_BONUS_MAX * clampf(factor, 0.0, 1.0)
@@ -120,7 +116,6 @@ static func bonus_herreria(factor: float) -> float:
 # (prob_devolver_material): el oficio no es solo hacerlo mejor, tambien es aprovechar el material.
 # Se tira UNA vez por ingrediente y devuelve UNA pieza, asi que forjar nunca sale gratis.
 const HERRERIA_DEV_MAX := 0.30
-const HERRERIA_DEV_K := 30.0
 
 static func prob_devolver_forja(factor: float) -> float:
 	return HERRERIA_DEV_MAX * clampf(factor, 0.0, 1.0)
@@ -174,17 +169,11 @@ static func score_final(score_material: float, bonus_oficio: float, bonus_metal_
 # GOLPE MAESTRO: probabilidad de que la Herreria saque la pieza UN TIER por encima del que da
 # el metal. Es el equivalente al "subir de categoria" que la Metalurgia hace con los lingotes:
 # cada oficio tiene su forma de regalarte un escalon.
-static func prob_tier_extra(_herreria_exp: float) -> float:
-	return 0.0
 
 # Curva de oficio: 0 al empezar, asintota a 1. Sube deprisa al principio y luego se aplana.
 static func _curva(exp_val: float, k: float) -> float:
 	return 1.0 - exp(-maxf(0.0, exp_val) / maxf(1.0, k))
 
-
-# Lo que SUBE cada contador por cada cosa que haces. PROVISIONAL -> Excel.
-const OFICIO_POR_REFINADO := 1.0   # metalurgia (fundir/batir) y peleteria (curtir)
-const HERRERIA_POR_PIEZA := 1.0
 
 
 # --- COSTE de forja, derivado del valor_base de la pieza ---

@@ -42,14 +42,6 @@ static func rank_letter(value: int) -> String:
 	return letters[index]
 
 
-# Atajos para leer el rango de cada habilidad de ESTE objeto.
-func rango_fuerza() -> String: return rank_letter(fuerza)
-func rango_resistencia() -> String: return rank_letter(resistencia)
-func rango_destreza() -> String: return rank_letter(destreza)
-func rango_agilidad() -> String: return rank_letter(agilidad)
-func rango_magia() -> String: return rank_letter(magia)
-func rango_voluntad() -> String: return rank_letter(voluntad)
-
 
 # Texto resumen para depurar, ej: "F:120(H) R:80(I) D:200(G) A:150(H) M:0(I)"
 func resumen() -> String:

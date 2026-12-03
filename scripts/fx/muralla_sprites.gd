@@ -71,7 +71,6 @@ static func _sillar(x: int, y: int, largo: int, alto: int, sem: int, base: float
 # Alto 64 (las dos casillas de la huella). De arriba abajo: el adarve (lo que asoma por encima), las
 # almenas del parapeto, la cara con sus saeteras y el zocalo.
 const N_ADARVE := 10
-const N_ALMENA := 10         # alto de la cara de una almena
 const N_CARA0 := 20          # y donde empieza la cara de la muralla
 
 static func norte(ancho_celdas: int, porton_x: Array) -> Image:

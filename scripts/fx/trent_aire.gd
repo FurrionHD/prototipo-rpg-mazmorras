@@ -20,8 +20,6 @@ const SAVIA := Color(0.12, 0.07, 0.16)
 const BORDE := Color(0.55, 0.42, 0.78)
 const VIOLETA := Color(0.62, 0.40, 0.95)
 const AMBAR := Color(0.95, 0.62, 0.15)
-const AMBAR_OSCURO := Color(0.45, 0.22, 0.04)
-const AMBAR_CLARO := Color(1.0, 0.9, 0.55)
 # las cintas, en pixel: [borde, cuerpo, luz]
 const PAL_NEGRA: PackedColorArray = [Color8(6, 3, 10), Color8(34, 20, 54), Color8(84, 56, 138)]
 const PAL_HILO: PackedColorArray = [Color8(44, 28, 74), Color8(78, 52, 124), Color8(126, 92, 188)]

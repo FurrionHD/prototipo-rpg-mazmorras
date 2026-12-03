@@ -16,7 +16,6 @@ enum Version { GRIETA }
 
 const T_RAJA := 0.35
 const T_ABRE := 0.2
-const T_ABIERTO := 0.75
 const T_CIERRA := 0.55
 
 var _sigue: Node2D = null     # (la furia) el sprite al que va pegada
@@ -56,10 +55,6 @@ static func furia(padre: Node, spr: Node2D, lvl: int, dir: Vector2, _semilla: in
 	padre.add_child(e)
 	e.poner_nivel(lvl, dir)
 	return e
-
-
-static func agujero_dur() -> float:
-	return T_RAJA + T_ABRE + T_ABIERTO + T_CIERRA
 
 
 static func t_abierto() -> float:

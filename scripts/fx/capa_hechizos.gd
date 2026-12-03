@@ -4105,9 +4105,6 @@ const COLETA_QUEBRANTADOR := 0.42    # hay que ver saltar la guardia
 const COLETA_SENALAR := 0.40         # los dos cortes y la diana que se queda
 const COLETA_TENDONES := 0.36
 
-const LARGO_ESPADA := 0.52    # de caja: casi el doble que la daga (0.34)
-const ANCHO_ESPADA := 0.135
-
 
 # EL TAJO DE ESPADA. Lo comparten el basico, el Doble tajo y el Cambio de ritmo: los tres son el
 # mismo corte con distinto tempo. Devuelve [avance, alfa, centro, angulo, sentido] para que las

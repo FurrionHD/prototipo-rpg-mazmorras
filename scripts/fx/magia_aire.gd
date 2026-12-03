@@ -1026,7 +1026,6 @@ const T_ENFRIA_B := 1.15
 const T_HUMO_A := 0.85
 const T_HUMO_B := 1.9
 const T_GRIETAS := 2.4
-const BULTOS := 9
 const BALDOSAS := 16
 
 # Un numero 0..1 fijo por bola y por pieza (cada reventon distinto, pero sin temblar).

@@ -281,10 +281,6 @@ func _entrada_cerca(p: Vector2):
 	return null
 
 
-# Al acabar la pelea se sueltan los sitios de entrada: la arena siguiente empieza limpia.
-func olvidar_entradas() -> void:
-	_entradas.clear()
-
 
 # EL FRENO DE LA LINEA para el que esta FUERA (11/10): si el paso de 'antes' a 'ahora' le mete dentro, no
 # entra. Se prueba a dejarle resbalar a lo largo del borde (solo en x o solo en y) para que no se quede

@@ -229,50 +229,6 @@ func borrar(slot: int) -> void:
 		DirAccess.remove_absolute(ruta(slot))
 
 
-# Reescribe SOLO el ASPECTO de una ranura (el boton "Editar" del menu). Toca el .tres a pelo y NO
-# pasa por Game a proposito, aunque cargar-cambiar-guardar parezca lo natural: `exportar_partida()`
-# lee el ARBOL VIVO (busca el nodo de la mazmorra y el del jugador para sacar en_mazmorra, la
-# posicion y el aguante), y desde el menu no hay ni lo uno ni lo otro. Guardar desde aqui marcaria
-# la partida como "en el pueblo", sin posicion y con el aguante a -1: cambiarte el color te
-# teletransportaria fuera del piso 9 y te quedarias sin la bajada hecha.
-#
-# Asi solo se mueven estos cinco campos y el resto del fichero se queda EXACTAMENTE como estaba.
-func editar_aspecto(slot: int, nombre: String, color: Color, metalico: float,
-		imagen: PackedByteArray, color_alpha: float) -> bool:
-	var datos: SaveData = cabecera(slot)
-	if datos == null:
-		push_warning("[perfil] no se puede editar la ranura %d" % slot)
-		return false
-	var n: String = nombre.strip_edges()
-	datos.nombre = n if n != "" else Game.NOMBRE_POR_DEFECTO   # sin nombre no te quedas
-	datos.color = color
-	datos.metalico = clampf(metalico, 0.0, 1.0)
-	datos.imagen = imagen
-	datos.color_alpha = clampf(color_alpha, 0.0, 1.0)
-	if usa_bd(slot):
-		# Igual que con el .tres: lo leido con esos cinco campos cambiados, sin pasar por Game.
-		var bd := PartidaBD.new()
-		if not bd.abrir(ruta_bd(slot)):
-			return false
-		var ids := BDFilas.Ids.new()
-		var leida: SaveData = BDFilas.de_filas(bd.leer(), ids)
-		leida.nombre = datos.nombre
-		leida.color = datos.color
-		leida.metalico = datos.metalico
-		leida.imagen = datos.imagen
-		leida.color_alpha = datos.color_alpha
-		var ok: bool = bd.escribir(BDFilas.a_filas(leida, ids)) >= 0
-		bd.cerrar()
-		if ok:
-			print("[perfil] aspecto de la ranura ", slot, " actualizado: ", leida.nombre)
-		return ok
-	var err: int = ResourceSaver.save(datos, ruta(slot))
-	if err != Error.OK:   # Error.OK, NO el OK de arriba: ver la nota de las constantes
-		push_warning("[perfil] no se pudo editar la ranura %d (error %d)" % [slot, err])
-		return false
-	print("[perfil] aspecto de la ranura ", slot, " actualizado: ", datos.nombre)
-	return true
-
 
 # Guarda en la ranura en la que se esta jugando. Lo usan el menu de ESC y la MUERTE (que
 # guarda sola: morir es definitivo y no se puede deshacer recargando).
@@ -463,7 +419,6 @@ func _guardar_bd(slot: int, datos: SaveData) -> bool:
 #    - Sin internet se juega igual: queda apuntado y sube cuando vuelva (aviso discreto).
 #  Las pruebas lo apagan (nube_activa = false, o "sin_nube" en la linea de ordenes).
 # ------------------------------------------------------------
-const SEG_NUBE := 30.0
 const BORRAR_PENDIENTES := "user://bd/borrar_en_nube.json"
 const RESPALDOS_CONFLICTO := "user://respaldos/conflictos"
 var nube_activa: bool = not OS.get_cmdline_user_args().has("sin_nube")
@@ -742,20 +697,6 @@ func _avisar_hud(texto: String) -> void:
 	if hud != null and hud.has_method("mostrar_aviso_esquina"):
 		hud.mostrar_aviso_esquina(texto)
 
-
-## Al salir de la partida (menu o cerrar la ventana): sube lo que falte con foto, sin esperar de mas.
-func subir_al_salir(plazo := 8.0) -> void:
-	if ranura_actual <= 0 or not usa_bd(ranura_actual):
-		return
-	var hecho := [false]
-	var tarea := func():
-		await subir_nube(ranura_actual, true)
-		hecho[0] = true
-	tarea.call()
-	var t := 0.0
-	while not hecho[0] and t < plazo:
-		await get_tree().create_timer(0.1, true, false, true).timeout
-		t += 0.1
 
 
 # Las partidas borradas cuyo borrado aun no llego a la nube (sin conexion al borrar).

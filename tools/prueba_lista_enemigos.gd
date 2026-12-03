@@ -71,7 +71,7 @@ func _correr() -> void:
 		nodo.atacado_por_jugador(0.3)
 		await j._hasta(func(): return j.pantalla() != null and Net.peleas.espejando(), 10.0)
 		combat = j.pantalla()
-	if combat == null or not combat.tactico:
+	if combat == null:
 		print("MAL: la pelea no se abre o no es tactica")
 		await j.cerrar()
 		get_tree().quit(1)

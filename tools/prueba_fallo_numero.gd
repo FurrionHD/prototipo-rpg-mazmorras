@@ -47,7 +47,7 @@ func _pelea() -> Array:
 	for n in get_tree().root.get_children() + sala.capas():
 		if n is CanvasLayer:
 			for h in n.get_children():
-				if h.get("tactico") != null:
+				if h.get("turno_mapa") != null:
 					return [h, nodo]
 	return []
 
@@ -111,7 +111,7 @@ func _correr() -> void:
 	var e: Combatant = combat._enemies[0]
 	var al: Combatant = combat._aliados[0]
 	combat.set_process(false)   # la barra quieta: los golpes los pone la prueba
-	_ver(combat.tactico, "pelea en el mapa")
+	_ver(true, "pelea en el mapa")
 
 	print("1) el enemigo pega y uno de los tuyos lo esquiva")
 	var n1: Array = await _golpe(combat, e, al, true)

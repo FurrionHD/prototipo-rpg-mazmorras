@@ -29,8 +29,6 @@ const NOMBRE_CAMPO := {
 	"dano_objetivo": "daño al objetivo", "elemento": "elemento", "imbue_prob": "probabilidad del efecto",
 	"rebotes": "rebotes", "robo_vida": "vida que roba",
 }
-# Los que se leen mejor en porcentaje cuando se multiplican (los demas, "x1,2").
-const SIEMPRE_PCT := ["dano_mult", "dano_base", "dano_objetivo", "dano_salpicon", "area_secundario"]
 
 # EL ANTES -> DESPUES de la ficha de un nodo (24/11, el jefe: "nada de +40 %: el numero REAL que se le va a sumar").
 # Cada fila: campo, como se llama en la ficha y como se escribe su valor. Lo que no este aqui lo cuenta la propia

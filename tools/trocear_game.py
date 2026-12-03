@@ -151,6 +151,16 @@ def partir(txt):
     return cab, piezas, fin_ant or ""
 
 
+def sin_comentario_pegado(pre):
+    """Lo que hay encima de una pieza que se borra, sin SU comentario (los rotulos de seccion se quedan)."""
+    pre = pre.rstrip("\n")
+    corte = pre.rfind("\n\n")
+    bloque = pre[corte + 2:] if corte >= 0 else pre.lstrip("\n")
+    if "====" in bloque or "---" in bloque:
+        return pre + "\n"
+    return pre[:corte] + "\n" if corte >= 0 else ""
+
+
 def archivos():
     return [f for c in ("scripts", "tools") for f in glob.glob(os.path.join(RAIZ, c, "**", "*.gd"), recursive=True)]
 

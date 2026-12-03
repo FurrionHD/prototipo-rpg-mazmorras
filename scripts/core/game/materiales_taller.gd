@@ -926,18 +926,6 @@ func _mismo_metal(mat: MaterialData, col: int, destino: int) -> MaterialData:
 func _consumir_items_calidad(mat: MaterialData, cal: int, n: int) -> void:
 	Game.baul.quitar_material(mat, cal, n)
 
-# Todos los NUCLEOS que tienes en el hogar y sirven para mejorar esta pieza (arma o armadura).
-func nucleos_para(item: Resource) -> Array:
-	var vistos: Array = []
-	for it in Game.baul.montones():
-		if it == null or it.data == null:
-			continue
-		if not Forge.nucleo_vale(it.data, item, int(Game.desgaste.meta_de(item)["tier"])):
-			continue
-		if not vistos.has(it.data):
-			vistos.append(it.data)
-	return vistos
-
 
 # El nucleo que TOCA para la proxima mejora de esta pieza: el unico cuya banda cubre el +N actual
 # (bandas contiguas y no solapadas, ver MaterialData.cubre_mejora). Lo devuelve AUNQUE no lo

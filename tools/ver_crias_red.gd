@@ -44,7 +44,7 @@ func _ver(ok: bool, que: String) -> void:
 # (prueba) Cada fotograma, en el espejo: las que no estaban al empezar la pelea son crias. No se pueden ver hasta que se
 # levantan ('nacer', al caer de su vuelo), y eso tiene que pasar poco despues de que llegue su cuerpo.
 func _vigilar(p: Node) -> void:
-	if p == null or not p.tactico or not p._espejo:
+	if p == null or not p._espejo:
 		return
 	var tm = p.turno_mapa
 	var ahora: float = Time.get_ticks_msec() / 1000.0

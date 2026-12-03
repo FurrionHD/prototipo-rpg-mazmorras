@@ -66,9 +66,9 @@ func _correr() -> void:
 	for n in get_tree().root.get_children() + sala.capas():
 		if n is CanvasLayer:
 			for h in n.get_children():
-				if h.get("tactico") != null:
+				if h.get("turno_mapa") != null:
 					combat = h
-	if combat == null or not combat.tactico:
+	if combat == null:
 		print("MAL: la pelea no es tactica")
 		get_tree().quit(1)
 		return
@@ -184,7 +184,7 @@ func _correr() -> void:
 			await _esperar(20)
 			_ver(t.pos_de(al[0]).distance_to(antes_r) < 1.0, "enraizado no se mueve ni empujado")
 			combat._player = al[0]
-			_ver(not combat._pasa_el_turno() and combat._motivo_bloqueo(combat.Action.HABILIDAD) != "Estás enraizado (puedes lanzar hechizos)",
+			_ver(combat._motivo_bloqueo(combat.Action.HABILIDAD) != "Estás enraizado (puedes lanzar hechizos)",
 				"enraizado en el mapa puede atacar y usar tecnicas si llega")
 			await _esperar(3)
 			_ver(t._raices.has(al[0]), "enraizado lleva las raices en las piernas")

@@ -43,7 +43,7 @@ static func es_arco(c: Combatant) -> bool:
 
 
 func _d(a: Combatant, b: Combatant) -> float:
-	return maxf(0.0, _pantalla.turno_mapa.hueco_entre(a, b)) if _pantalla.tactico else 0.0
+	return maxf(0.0, _pantalla.turno_mapa.hueco_entre(a, b))
 
 
 func _primera(que: String, o: Combatant) -> bool:
@@ -58,7 +58,7 @@ func _primera(que: String, o: Combatant) -> bool:
 # ¿No se ha movido en su turno? En la pelea de fila nadie anda: siempre. Con UN PASO DE MARGEN (Presteza), basta con acabar dentro
 # del circulo pequeño.
 func esta_quieto(c: Combatant) -> bool:
-	return c != null and (not _pantalla.tactico or _pantalla.turno_mapa.quieto(c))
+	return c != null and (_pantalla.turno_mapa.quieto(c))
 
 
 # Al ELEGIR la accion se queda fijado hasta su siguiente turno.
@@ -93,8 +93,8 @@ func antes(ab: AbilityData, p: Combatant, reparto: Array) -> Array:
 	for e in _pantalla._vivos():
 		_foto[e] = {"flechas": e.stacks_de(S.FLECHAS_CLAVADAS), "coraza": e.stacks_de(S.CORAZA_ABIERTA),
 			"parado": e.has_status(S.ENRAIZADO) or e.has_status(S.LENTO), "prepara": e.charging != null or _pantalla._casteos.has(e),
-			"d": _d(p, e), "pegado": _pantalla.tactico and _d(p, e) <= AbilityData.PEGADOS_RADIO}
-	_n_huella = reparto.size() if _pantalla.tactico else (_pantalla._vivos().size() if ab.es_area() else 1)
+			"d": _d(p, e), "pegado": _d(p, e) <= AbilityData.PEGADOS_RADIO}
+	_n_huella = reparto.size()
 	# EL ULTIMO PAGA: el mas lejano de los que atraviesa (dos o mas).
 	if ab.extra_ultimo > 0.0 and reparto.size() >= 2:
 		for o in reparto:
@@ -111,10 +111,10 @@ func antes(ab: AbilityData, p: Combatant, reparto: Array) -> Array:
 			if p.has_status(id):
 				p.quitar_estado(id)
 				out.append("%s se sacude %s" % [p.nombre, str(StatusEffects.def(id).get("nombre", "?"))])
-	if _pantalla.tactico and ab.paso:
+	if ab.paso:
 		_destino = Vector2(_pantalla.turno_mapa.plan_paso(ab, p)["hasta"]) + Vector2(0.0, PoseJugador.PIES_BAJO_NODO)
 	# PATADA DE SALIDA: al que tengas pegado (el mas cercano), antes de saltar.
-	if ab.patada > 0.0 and _pantalla.tactico:
+	if ab.patada > 0.0:
 		var cerca: Combatant = null
 		for e in _foto:
 			if bool(_foto[e]["pegado"]) and (cerca == null or float(_foto[e]["d"]) < float(_foto[cerca]["d"])):
@@ -154,7 +154,7 @@ func mult_golpe(ab: AbilityData, p: Combatant, o: Combatant) -> float:
 	var flechas: float = float(f["flechas"])
 	var d: float = float(f["d"])
 	if ab.forma_radio > 0.0:
-		var lejos: float = clampf(d / ab.forma_radio, 0.0, 1.0) if _pantalla.tactico else 0.5   # (en la fila no hay metros: la media)
+		var lejos: float = clampf(d / ab.forma_radio, 0.0, 1.0)   # (en la fila no hay metros: la media)
 		if ab.extra_lejos > 0.0:   # CUANTO MAS LEJOS, PEOR
 			m *= 1.0 + ab.extra_lejos * lejos
 		if ab.extra_cerca > 0.0:   # A BOCAJARRO
@@ -291,7 +291,7 @@ func tras_usar(ab: AbilityData, p: Combatant) -> Array:
 				pr.turns += ab.nido_turnos
 	if ab.presteza_aliados > 0:
 		for al in _pantalla._aliados_vivos():
-			if al == p or (_pantalla.tactico and _pantalla.turno_mapa.pies_de(al).distance_to(_pantalla.turno_mapa.pies_de(p)) \
+			if al == p or (_pantalla.turno_mapa.pies_de(al).distance_to(_pantalla.turno_mapa.pies_de(p)) \
 					> AbilityData.ALIADOS_CERCA):
 				continue
 			al.apply_status(S.PRESTEZA, ab.presteza_aliados)
@@ -299,11 +299,10 @@ func tras_usar(ab: AbilityData, p: Combatant) -> Array:
 	# TOMAR DISTANCIA: segun lo lejos que quedes del mas cercano.
 	if ab.extra_por_huida > 0.0:
 		var lejos: float = AbilityData.HUIDA_LEJOS
-		if _pantalla.tactico:
-			var pies: Vector2 = _destino if _destino != Vector2.INF else _pantalla.turno_mapa.pies_de(p)
-			for e in _pantalla._vivos():
-				var r: Rect2 = _pantalla.turno_mapa.bulto_de(e)
-				lejos = minf(lejos, pies.distance_to(pies.clamp(r.position, r.end)))
+		var pies: Vector2 = _destino if _destino != Vector2.INF else _pantalla.turno_mapa.pies_de(p)
+		for e in _pantalla._vivos():
+			var r: Rect2 = _pantalla.turno_mapa.bulto_de(e)
+			lejos = minf(lejos, pies.distance_to(pies.clamp(r.position, r.end)))
 		p.extra_huida = ab.extra_por_huida * clampf(lejos / AbilityData.HUIDA_LEJOS, 0.0, 1.0)
 		if p.extra_huida >= 0.005:
 			out.append("%s toma distancia (+%d %% a su siguiente habilidad)" % [p.nombre, roundi(p.extra_huida * 100.0)])
@@ -321,11 +320,10 @@ func senalar(ab: AbilityData, p: Combatant) -> String:
 	if ab.senala <= 0.0:
 		return ""
 	var a_quien: Combatant = _pantalla._objetivo()
-	if _pantalla.tactico:
-		a_quien = null
-		for o in _pantalla.turno_mapa.reparto_de_carga(p):
-			if a_quien == null or _d(p, o["c"]) < _d(p, a_quien):
-				a_quien = o["c"]
+	a_quien = null
+	for o in _pantalla.turno_mapa.reparto_de_carga(p):
+		if a_quien == null or _d(p, o["c"]) < _d(p, a_quien):
+			a_quien = o["c"]
 	if a_quien == null or _poner(ab, p, a_quien, S.SENALADO) == null:
 		return ""
 	return "%s queda Señalado." % _pantalla._etq(a_quien)
@@ -377,7 +375,7 @@ func _explosion(o: Combatant, autor: Combatant, ex: Dictionary, fuerza: float, p
 	var radio: float = float(ex.get("deto_radio", 40.0))
 	var alcanza: Array = [o] if o.is_alive() else []
 	var tuyos: Array = []
-	if _pantalla.tactico and tm.cuerpo_de(o) != null:
+	if tm.cuerpo_de(o) != null:
 		alcanza.append_array(tm.vecinos_de(o, radio))
 		var zona: Rect2 = tm.bulto_de(o).grow(radio)
 		tuyos = _pantalla._aliados_vivos().filter(func(al): return zona.intersects(tm.bulto_de(al)))
@@ -402,7 +400,7 @@ func _explosion(o: Combatant, autor: Combatant, ex: Dictionary, fuerza: float, p
 	_pantalla._log_extra("🧨 el virote clavado en %s estalla: %s de daño a %d" % [_pantalla._etq(o), _pantalla._n(total), alcanza.size()])
 	# APARTA a todos los de alrededor; a los tuyos, sin daño y sin retrasarlos.
 	var px: float = float(ex.get("deto_empuje", 40.0))
-	if px > 0.0 and _pantalla.tactico:
+	if px > 0.0:
 		for e in alcanza:
 			if e != o and (e as Combatant).is_alive():
 				_empujar(e, o, px, o)
@@ -481,7 +479,7 @@ func presa_tras_accion(quien: Combatant, golpeados: Array) -> void:
 		for a in inst.autores:
 			var au: Combatant = a["c"]
 			if au == null or au == quien or not au.is_alive() or not au.puede_atacar() or not es_arco(au) \
-					or (_pantalla.tactico and not _pantalla.turno_mapa.llega(au, o)):
+					or (not _pantalla.turno_mapa.llega(au, o)):
 				continue
 			var ex: Dictionary = a["ex"]
 			_suelta(au, o, float(ex.get("presa_pct", 0.0)), quien, "suelta otra flecha")
@@ -511,7 +509,7 @@ func al_morir(e: Combatant) -> void:
 	var sig: Combatant = null
 	var mejor: float = INF
 	for o in _pantalla._vivos():
-		var d: float = _pantalla.turno_mapa.pies_de(o).distance_to(_pantalla.turno_mapa.pies_de(e)) if _pantalla.tactico else 0.0
+		var d: float = _pantalla.turno_mapa.pies_de(o).distance_to(_pantalla.turno_mapa.pies_de(e))
 		if o != e and not o.es_inmune(S.PRESA) and d < mejor:
 			mejor = d
 			sig = o

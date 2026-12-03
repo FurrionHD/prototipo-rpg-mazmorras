@@ -376,7 +376,7 @@ func unir_enemigo_al_combate(nodo: Node, hueco: int = -1, pe: PeleaViva = null) 
 	# lejos"). Ningun camino de entrada a mitad de pelea miraba donde estaba el que entraba: uno lejos, o al otro lado de
 	# una pared, quedaba metido en la pelea sin poder llegar a nadie. Dentro de la zona, o pegado a su borde (el que
 	# entra por el, ver ArenaCombate.punto_de_entrada). Si no, no entra y sigue esperando: si se acerca, entra.
-	if bool(combat.get("tactico")) and is_instance_valid(pe.arena_nodo) and nodo is Node2D:
+	if (combat.get("turno_mapa") != null) and is_instance_valid(pe.arena_nodo) and nodo is Node2D:
 		var ar: ArenaCombate = pe.arena_nodo as ArenaCombate
 		if ar != null and ar.distancia_al_borde((nodo as Node2D).global_position) < -ENTRAR_DESDE_FUERA:
 			return false
@@ -407,7 +407,7 @@ func unir_enemigo_al_combate(nodo: Node, hueco: int = -1, pe: PeleaViva = null) 
 	# pero eso fue DENTRO de anadir_enemigo, antes de que el nodo estuviera aqui arriba: su direccion de
 	# red (el net_id con el que el espejo encuentra su cuerpo) salio a 0 y el compañero veia al refuerzo
 	# en la pelea sin cuerpo en el mapa. Ahora ya esta.
-	if bool(combat.get("tactico")):
+	if (combat.get("turno_mapa") != null):
 		combat.altas._alta_de_combatiente()
 	# UN JEFE QUE ENTRA A MITAD cambia la musica. Pasa de verdad: los refuerzos y el traspaso meten
 	# bichos en una pelea ya abierta, y el jefe podia aparecer con la pista de combate normal puesta.
@@ -467,7 +467,7 @@ func _poner_cuerpo_de_cria(slot: int, n, pe: PeleaViva = null) -> void:
 	pe.enemigos[slot] = n
 	var combat: Node = pe.capa.get_child(0) if is_instance_valid(pe.capa) \
 		and pe.capa.get_child_count() > 0 else null
-	if combat != null and bool(combat.get("tactico")):
+	if combat != null and (combat.get("turno_mapa") != null):
 		combat.turno_mapa.cria_con_cuerpo(slot)
 		combat.altas._alta_de_combatiente()   # que los espejos le encuentren el cuerpo (su net_id)
 
@@ -727,16 +727,12 @@ func _abrir_pelea(enemy_nodes: Array, enemy_initiated: bool, pjs: Array, pe: Pel
 	combat.pelea = pe   # la pantalla habla con SU pelea (etapa 3)
 	# PROCESS_MODE_ALWAYS = el combate sigue funcionando aunque el arbol este en pausa.
 	combat.process_mode = Node.PROCESS_MODE_ALWAYS
-	# ¿ESTA pelea se juega en el mapa? Se decide ANTES de setup: la pantalla monta una puesta en
-	# escena u otra segun esto, y a partir de _ready ya es tarde para cambiarlo. El rectangulo se
-	# calcula una sola vez y se guarda: preguntarlo dos veces podria dar dos arenas distintas si
-	# alguien se ha movido entre medias.
+	# LA ARENA, antes de setup. Se calcula UNA vez y se guarda: preguntarlo dos veces podria dar dos arenas distintas si alguien se ha
+	# movido entre medias.
 	var forma: Dictionary = Game.arena_mapa._forma_de_arena(pe.enemigos, true, pe)
 	var rect_arena: Rect2i = forma["rect"]
-	var es_tactico: bool = Game.arena_mapa._tactico_aqui() and rect_arena.has_area()
-	combat.tactico = es_tactico
-	combat.arena_celdas = rect_arena if es_tactico else Rect2i()   # viaja al espejo en el roster
-	combat.arena_mascara = forma["mascara"] if es_tactico else PackedByteArray()
+	combat.arena_celdas = rect_arena   # viaja al espejo en el roster
+	combat.arena_mascara = forma["mascara"]
 	combat.setup(player_cs, enemy_cs, enemy_initiated, exhausted, Game.overload_speed_factor())
 	combat.combat_finished.connect(_on_combat_finished.bind(pe))
 	# MULTI: esta pelea pasa a EXISTIR en la red, para que un compañero pueda unirse a ella.
@@ -744,11 +740,10 @@ func _abrir_pelea(enemy_nodes: Array, enemy_initiated: bool, pjs: Array, pe: Pel
 
 	_montar_pantalla_combate(combat, -1, pe)
 	# LA ARENA, despues de colgar la pantalla: se dibuja en el suelo del piso, no en la pantalla.
-	if es_tactico:
-		Game.arena_mapa._montar_arena_tactica(rect_arena, combat.arena_mascara, pe)
-		# Y a los de mi piso: la ven desde fuera, y el que se quedo quieto al impacto entra si le pilla dentro.
-		if Net.activo and not Net.soy_sala:
-			Game.arena_mapa.anunciar_mi_zona(pe.id, pe)
+	Game.arena_mapa._montar_arena_tactica(rect_arena, combat.arena_mascara, pe)
+	# Y a los de mi piso: la ven desde fuera, y el que se quedo quieto al impacto entra si le pilla dentro.
+	if Net.activo and not Net.soy_sala:
+		Game.arena_mapa.anunciar_mi_zona(pe.id, pe)
 	pe.montaje_ms = 0   # ya hay pantalla: el destrabe puede volver a vigilar
 	# La magia de apoyo con la que has entrado (ver player._soltar_apoyo).
 	var quien: PersonajeData = pe.aliados_pjs[0] if not pe.aliados_pjs.is_empty() else Game.lider()
@@ -811,7 +806,7 @@ func _montar_pantalla_combate(combat: Node, jefe: int = -1, pe: PeleaViva = null
 	# mazmorra, con los cuerpos en su sitio y la arena dibujada en el suelo. La pausa se queda
 	# puesta igual -- lo que se congela es el resto del piso, no el combate, que va con
 	# PROCESS_MODE_ALWAYS como siempre.
-	if not bool(combat.get("tactico")):
+	if not (combat.get("turno_mapa") != null):
 		Game.recolectar.esconder_mundo(true)
 	# MULTI: que los demas sepan que estoy peleando. En multi el mundo NO se para, asi que las
 	# paredes seguirian pariendo: saberlo les sirve para no plantarme un bicho en las narices
@@ -837,18 +832,15 @@ func abrir_combate_espejo(roster: Dictionary) -> Node:
 		rect_arena = Rect2i(int(arena[0]), int(arena[1]), int(arena[2]), int(arena[3]))
 	# La FORMA (03/10): sin ella (una version vieja, o la arena de siempre), el rectangulo entero.
 	var mascara_arena: PackedByteArray = roster.get("arena_m", PackedByteArray())
-	combat.tactico = rect_arena.has_area()
 	combat.arena_celdas = rect_arena
 	combat.arena_mascara = mascara_arena
-	if combat.tactico:
-		Game.arena_mapa._log_zona_recibida(rect_arena, mascara_arena)
+	Game.arena_mapa._log_zona_recibida(rect_arena, mascara_arena)
 	combat.setup_espejo(roster)
 	combat.combat_finished.connect(_on_combate_espejo_cerrado)
 	# LA MUSICA SALE DEL ROSTER, no de _active_enemies: aqui no simulo ningun bicho, asi que la
 	# deduccion de siempre daba "no hay jefe" y unirse a la pelea del Rey Slime sonaba a pelea de rata.
 	_montar_pantalla_combate(combat, 1 if _hay_jefe_en_roster(roster) else 0)
-	if combat.tactico:
-		Game.arena_mapa._montar_arena_tactica(rect_arena, mascara_arena)
+	Game.arena_mapa._montar_arena_tactica(rect_arena, mascara_arena)
 	return combat
 
 

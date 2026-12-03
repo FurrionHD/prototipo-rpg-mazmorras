@@ -59,7 +59,6 @@ const T_CORNADA := 0.6
 const T_SISMO := 0.8
 const T_PISOTON := 0.25       # lo que tarda el frente del Pisoton en llegar a su borde
 const T_BRAMIDO := 0.5        # y el primer anillo del Bramido
-const T_RABIA := 1.2
 const T_CUERNO_VUELA := 0.62  # lo que vuela el cuerno hasta el suelo
 const T_CUERNO_SUELO := 6.0   # y lo que se queda alli
 const T_SECA := 0.5

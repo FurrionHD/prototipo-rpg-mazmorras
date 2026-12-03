@@ -126,14 +126,14 @@ var _rs_primero: float = -1.0
 const SUELO_VIENTO := 10000
 
 func fijar_suelo_viento(tipo: int, forma: CombatFormas.Forma, semilla: int) -> void:
-	if forma == null or _pantalla._fx == null or not _pantalla.tactico:
+	if forma == null or _pantalla._fx == null:
 		return
 	_pantalla._fx.pedir_suelo_viento(forma)
 	_pantalla.espejo._apuntar_suelo_red(tipo + SUELO_VIENTO, forma, semilla, 0.0)
 
 
 func fijar_suelo(tipo: int, forma: CombatFormas.Forma, semilla: int, nucleo: float) -> void:
-	if forma == null or _pantalla._fx == null or not _pantalla.tactico:
+	if forma == null or _pantalla._fx == null:
 		return
 	if tipo >= SUELO_VIENTO:
 		_pantalla._fx.pedir_suelo_viento(forma)   # (en el espejo: la copia de viento que llega por red)
@@ -216,8 +216,7 @@ func _al_entrar_viento(atacante: Combatant, victima: Combatant, dmg: float, elem
 			var linea: String = _pantalla.interrumpir(victima, atacante)
 			if linea != "":
 				_pantalla._log_extra(linea)
-	if not victima.has_status(StatusEffects.Id.QUEMADURA) or not _pantalla.tactico \
-			or _aviva_fotograma == Engine.get_process_frames():
+	if not victima.has_status(StatusEffects.Id.QUEMADURA) or _aviva_fotograma == Engine.get_process_frames():
 		return
 	_aviva_fotograma = Engine.get_process_frames()
 	var es_enemigo: bool = _pantalla._enemies.has(victima)
@@ -255,8 +254,7 @@ func _rebote_hilo(atacante: Combatant, victima: Combatant, dmg: float) -> void:
 		return
 	var a_tiro: Array = []
 	for e in _pantalla._vivos():
-		if e != victima and not e.no_elegible() and (not _pantalla.tactico \
-				or _pantalla.turno_mapa.hueco_entre(victima, e) <= atacante.runa_hilo_radio):
+		if e != victima and not e.no_elegible() and (_pantalla.turno_mapa.hueco_entre(victima, e) <= atacante.runa_hilo_radio):
 			a_tiro.append(e)
 	if a_tiro.is_empty():
 		return   # sin nadie cerca, el rebote se pierde
@@ -293,8 +291,7 @@ func _rebote_tormenta(e: Combatant, golpeado: Combatant) -> void:
 	for i in REBOTES_TOPE:
 		var a_tiro: Array = []
 		for al in _pantalla._aliados:
-			if al.is_alive() and al != desde and (not _pantalla.tactico \
-					or _pantalla.turno_mapa.hueco_entre(desde, al) <= e.rebote_radio):
+			if al.is_alive() and al != desde and (_pantalla.turno_mapa.hueco_entre(desde, al) <= e.rebote_radio):
 				a_tiro.append(al)
 		if a_tiro.is_empty():
 			break
@@ -397,20 +394,19 @@ func _dibujar_golpe(atacante: Combatant, victima: Combatant, dmg: float, crit: b
 # tarjeta de siempre.
 func _estilo_de_habilidad(ab: AbilityData, atacante: Combatant = null) -> int:
 	# EN EL MAPA, lo que se dibuja sobre el cuerpo (28/09): el de su ficha si lo tiene, y el basico de los slimes.
-	if _pantalla.tactico:
-		if ab != null and ab.fx_estilo_mapa >= 0:
-			return ab.fx_estilo_mapa
-		# El de su ficha (EnemyData.fx_basico_mapa), si lo dice: el ramalazo del trent.
-		if ab == null and atacante != null and atacante.fx_basico_mapa >= 0 and _pantalla._enemies.has(atacante):
-			return atacante.fx_basico_mapa
-		if ab == null and atacante != null and atacante.es_slime and _pantalla._enemies.has(atacante):
-			return CombatFX.Estilo.SLIME_GOLPE
-		# Los mordiscos de rata (su basico) en el mapa: las mandibulas de BestiaAire.
-		if ab == null and atacante != null and atacante.fx_basico == CombatFX.Estilo.MORDISCO and _pantalla._enemies.has(atacante):
-			return CombatFX.Estilo.BESTIA_MORDISCO
-		# Y el colmillazo del jabali (29/09).
-		if ab == null and atacante != null and atacante.fx_basico == CombatFX.Estilo.CORNADA and _pantalla._enemies.has(atacante):
-			return CombatFX.Estilo.BESTIA_COLMILLO
+	if ab != null and ab.fx_estilo_mapa >= 0:
+		return ab.fx_estilo_mapa
+	# El de su ficha (EnemyData.fx_basico_mapa), si lo dice: el ramalazo del trent.
+	if ab == null and atacante != null and atacante.fx_basico_mapa >= 0 and _pantalla._enemies.has(atacante):
+		return atacante.fx_basico_mapa
+	if ab == null and atacante != null and atacante.es_slime and _pantalla._enemies.has(atacante):
+		return CombatFX.Estilo.SLIME_GOLPE
+	# Los mordiscos de rata (su basico) en el mapa: las mandibulas de BestiaAire.
+	if ab == null and atacante != null and atacante.fx_basico == CombatFX.Estilo.MORDISCO and _pantalla._enemies.has(atacante):
+		return CombatFX.Estilo.BESTIA_MORDISCO
+	# Y el colmillazo del jabali (29/09).
+	if ab == null and atacante != null and atacante.fx_basico == CombatFX.Estilo.CORNADA and _pantalla._enemies.has(atacante):
+		return CombatFX.Estilo.BESTIA_COLMILLO
 	if ab != null and ab.fx_estilo >= 0:
 		return ab.fx_estilo
 	if atacante != null and atacante.fx_basico >= 0:
@@ -614,7 +610,7 @@ func tick_capas() -> void:
 			var b: Dictionary = _pantalla._bloque_de(e)
 			if b.get("hp") is ProgressBar:
 				TramoEscudo.poner_costra(b["hp"] as ProgressBar, e.current_hp, e.max_hp, e.costra_vista())
-	if de_los_mios and _pantalla.tactico:
+	if de_los_mios:
 		_pantalla.turno_mapa.refrescar_barras_grupo()
 
 

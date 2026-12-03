@@ -1329,11 +1329,6 @@ func _elegir_amago() -> void:
 	_amago_falso = randi_range(suelo, techo - 1)
 
 
-func _color_mejor_tirada() -> Color:
-	var m: Array = _mejor_de_la_tanda()
-	return _color_entrada(int(m[0]), String(m[1]))
-
-
 # [rareza, seccion] de lo mejor que ha salido. Va aparte porque lo miran DOS cosas -- el color del
 # brillo y su sonido -- y la regla de quien manda tiene que ser una sola: en cuanto se copie el
 # bucle, un dia el color dira legendario y el sonido dira epico.

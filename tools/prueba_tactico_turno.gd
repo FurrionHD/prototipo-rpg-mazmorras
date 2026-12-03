@@ -85,7 +85,6 @@ func _probar_turnos() -> void:
 	var escena: PackedScene = load(ESCENA)
 	var pelea: Node = escena.instantiate()
 	pelea.process_mode = Node.PROCESS_MODE_ALWAYS
-	pelea.tactico = true
 	add_child(pelea)
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -197,7 +196,6 @@ func _probar_red() -> void:
 	var escena: PackedScene = load(ESCENA)
 	var pelea: Node = escena.instantiate()
 	pelea.process_mode = Node.PROCESS_MODE_ALWAYS
-	pelea.tactico = true
 	add_child(pelea)
 	await get_tree().process_frame
 	pelea._state = pelea.State.PAUSED
@@ -247,7 +245,6 @@ func _probar_alcance() -> void:
 	var escena: PackedScene = load(ESCENA)
 	var pelea: Node = escena.instantiate()
 	pelea.process_mode = Node.PROCESS_MODE_ALWAYS
-	pelea.tactico = true
 	add_child(pelea)
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -392,7 +389,6 @@ func _probar_huella() -> void:
 	var escena: PackedScene = load(ESCENA)
 	var pelea: Node = escena.instantiate()
 	pelea.process_mode = Node.PROCESS_MODE_ALWAYS
-	pelea.tactico = true
 	add_child(pelea)
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -523,7 +519,6 @@ func _probar_huella() -> void:
 		"el paquete de huellas no mide lo que tiene que medir (%d) o no lleva la de apuntar" % datos.size())
 	var espejo: Node = escena.instantiate()
 	espejo.process_mode = Node.PROCESS_MODE_ALWAYS
-	espejo.tactico = true
 	add_child(espejo)
 	await get_tree().process_frame
 	espejo._espejo = true

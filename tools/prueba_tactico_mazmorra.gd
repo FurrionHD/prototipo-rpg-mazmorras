@@ -108,10 +108,10 @@ func _pelea_en(gen: DungeonGenerator, px: Vector2, pasillo: bool, que: String) -
 	for n in get_tree().root.get_children() + sala.capas():
 		if n is CanvasLayer:
 			for h in n.get_children():
-				if h.get("tactico") != null:
+				if h.get("turno_mapa") != null:
 					combat = h
-	_afirmar(combat != null and combat.tactico, "%s: la pelea se abre en TACTICO" % que)
-	if combat == null or not combat.tactico:
+	_afirmar(combat != null, "%s: la pelea se abre en TACTICO" % que)
+	if combat == null:
 		return
 	var arena: ArenaCombate = combat.turno_mapa._arena()
 	_afirmar(arena != null, "%s: hay arena montada" % que)
@@ -173,9 +173,9 @@ func _pelea_jugada(gen: DungeonGenerator, px: Vector2) -> void:
 	for n in get_tree().root.get_children() + sala.capas():
 		if n is CanvasLayer:
 			for h in n.get_children():
-				if h.get("tactico") != null:
+				if h.get("turno_mapa") != null:
 					combat = h
-	_afirmar(combat != null and combat.tactico, "JUGADA: la pelea es tactica")
+	_afirmar(combat != null, "JUGADA: la pelea es tactica")
 	# (04/11, fallo en el banco) El lider es el lento del grupo: si el bicho cae antes de su turno, no pega y esto falla sin que pase nada.
 	# Con mas vida le da tiempo a todos.
 	for en_j in combat._enemies:
@@ -184,14 +184,6 @@ func _pelea_jugada(gen: DungeonGenerator, px: Vector2) -> void:
 	if combat == null:
 		return
 	var tm = combat.turno_mapa
-	# LAS LINEAS entre enemigos no salen con el tactico.
-	var capa_v: Node = get_tree().root.find_child("Vinculos", true, false)
-	_afirmar(capa_v != null and not (capa_v as CanvasItem).visible, "JUGADA: la capa de lineas entre enemigos esta apagada")
-	var links_vistos: int = 0
-	for n in get_tree().root.find_children("*", "Line2D", true, false):
-		if (n as CanvasItem).is_visible_in_tree() and String(n.get_parent().get_script().resource_path if n.get_parent().get_script() else "").ends_with("enemy_links.gd"):
-			links_vistos += 1
-	_afirmar(links_vistos == 0, "JUGADA: ninguna linea de vinculo pintada (%d)" % links_vistos)
 	# UN COMPAÑERO CAE: su cuerpo se tumba en el mapa (no se queda de pie).
 	var caido: Combatant = null
 	for al in combat._aliados:

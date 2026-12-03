@@ -795,7 +795,6 @@ const MAGIA_COSTE_REF := 4.0   # coste de referencia (Chispa) para el factor de 
 # LOS ARBOLES de habilidades y magias (22/11): montar la habilidad con sus nodos (sin class_name: ver mejoras.gd).
 const Mejoras = preload("res://scripts/core/mejoras.gd")
 const BasicoArbol = preload("res://scripts/core/basico_arbol.gd")
-var _drop_pickup_script: GDScript = preload("res://scripts/items/drop_pickup.gd")
 # LA PELEA QUE EJECUTA ESTA MAQUINA (etapa 3, 22/10): su estado vive en una PeleaViva. Los nombres de siempre
 # (_active_enemies, _active_layer, _cola_combate...) son propiedades que leen de ella: con una pelea, lo de antes.
 var pelea: PeleaViva = PeleaViva.new()
@@ -948,11 +947,6 @@ const ARENA_PISO_JUEGO := 1
 var arena_piso_juego: int = ARENA_PISO_JUEGO
 var arena_activa := false
 
-
-# Donde estan los que pelean en una pelea de FICHAS (la sala): lo pone abrir_pelea_de_fichas mientras abre.
-var _puntos_arena_fichas: Array:
-	get: return pelea.puntos_arena_fichas
-	set(v): pelea.puntos_arena_fichas = v
 
 # La arena viva de la pelea en curso, y lo que hay que devolver a su sitio al acabar.
 var _arena_nodo: Node:
@@ -1266,11 +1260,6 @@ var _lider_vacio: PersonajeData = null
 # jugador en su _ready: el nodo aun no existe cuando se importa la partida.
 var _stamina_cargada: float = -1.0
 
-func stamina_cargada() -> float:
-	var s: float = _stamina_cargada
-	_stamina_cargada = -1.0   # de un solo uso: al recargar la escena vuelve a su maximo normal
-	return s
-
 
 # --- MUERTE ---
 # Que fraccion de la BOLSA se queda en la mazmorra al caer. Sigue siendo alto: es lo que hace que
@@ -1418,18 +1407,6 @@ var biblioteca: Dictionary = {}
 # (ver el patron del bote del hogar): un cliente que mirase su propia copia podria tirar treinta veces
 # mas de las que quedan.
 var tiradas_novato: int = 0
-
-# EXCELIA MAGICA del "tomo de sabiduria" cuando el .tres no dice otra cosa. Es un valor BASE que
-# pasa por ganar(), o sea que los rendimientos decrecientes lo moderan solos segun tu nivel.
-#
-# SIN CUADRAR: esta puesto a ojo para que la mecanica se pueda probar. El numero bueno sale de mirar
-# la curva entera (cuanta excelia magica da un piso, cada cuanto cae un tomo del 25%), no de tocarlo
-# aqui a pelo. No lo des por bueno porque este escrito.
-#
-# ⚠️ Esta constante NO la lee nadie: el numero que cuenta es el excelia_magia de cada .tres (y el de
-# tools/generar_tochos.gd, que los escribe). Se deja como referencia. 14/09/2026: bajado a un TERCIO
-# (18 -> 6, y el del archimago 22 -> 7) tras el playtest: daban una barbaridad.
-const TOMO_EXCELIA_BASE := 6.0
 
 const BANNER_NOVATO := 0
 const BANNER_IMBUICIONES := 2
@@ -1772,50 +1749,6 @@ var consumables: Dictionary = {}
 # Sigue puesto de una pesca a otra y se guarda con la partida: cambiar de cebo cada vez que echas el
 # sedal seria un peaje de menus, no una decision.
 var cebo_activo: ConsumableData = null
-# DEV: TODOS los materiales, para sembrar el baul en pruebas. No solo los de pociones (babas
-# y hierbas): tambien nucleos, cuero y mineral, para poder probar luego las mejoras y el
-# crafteo de armas/armaduras.
-var _dev_materiales: Array[String] = [
-	# Babas (pociones)
-	"res://resources/materials/baba_slime.tres",
-	"res://resources/materials/baba_venenosa.tres",
-	"res://resources/materials/baba_fuego.tres",
-	# Hierbas (pociones)
-	"res://resources/materials/hierba_palida.tres",
-	"res://resources/materials/raiz_amarga.tres",
-	# Minerales
-	"res://resources/materials/cobre.tres",
-	"res://resources/materials/hierro.tres",
-	"res://resources/materials/acero.tres",
-	# Cuero
-	"res://resources/materials/cuero_simple.tres",
-	# Nucleos de ARMA (slime +3 / venenoso +5 / fuego +7)
-	"res://resources/materials/nucleo_slime.tres",
-	"res://resources/materials/nucleo_venenoso.tres",
-	"res://resources/materials/nucleo_fuego.tres",
-	# Nucleos de ARMADURA (rata +3 / rey rata +5 / jabali +7): la misma escalera, en la otra rama
-	"res://resources/materials/nucleo_rata.tres",
-	"res://resources/materials/nucleo_rey_rata.tres",
-	"res://resources/materials/nucleo_jabali.tres",
-]
-# CURA FUERA DE COMBATE (heal-over-time por tiempo real). player.gd la tiquea cada
-# frame con tick_heal(). player_heal_left = vida que queda por curar; _rate = vida/seg.
-# La cola es de CADA PERSONAJE (PersonajeData.heal_left...): estas cuatro son la vista del
-# LIDER, como el resto de player_*. Antes eran variables sueltas del autoload y cambiar de
-# lider le robaba la poción al que se la habia bebido.
-var player_heal_left: float:
-	get: return lider().heal_left
-	set(v): lider().heal_left = v
-var player_heal_rate: float:
-	get: return lider().heal_rate
-	set(v): lider().heal_rate = v
-# Igual pero para el MANÁ (pociones de maná fuera de combate).
-var player_mana_heal_left: float:
-	get: return lider().mana_heal_left
-	set(v): lider().mana_heal_left = v
-var player_mana_heal_rate: float:
-	get: return lider().mana_heal_rate
-	set(v): lider().mana_heal_rate = v
 
 # Borra las curas a medias de TODO el grupo (cargar partida, morir): nadie arrastra el goteo
 # de la sesion/expedicion anterior. Y con ellas, todo lo demas que es "lo que llevas encima ahora
@@ -1882,12 +1815,6 @@ var debug_enemy_override: Dictionary = {}
 # NO SE GUARDA EN LA PARTIDA a proposito: es un instrumento de una sesion, y dejarselo encendido a
 # alguien que abre su save mañana seria un fallo que parece un fallo del juego.
 var dev_hitboxes: bool = false
-
-# La ayuda (F1) se abre SOLA la primera vez que arrancas el juego, para que un tester que
-# no ha visto nunca esto sepa que teclas tiene. Solo la primera: vive aqui (en el autoload)
-# y no en el panel porque el panel lo crea el jugador y se reconstruye en CADA escena; si
-# no, la ayuda se te volveria a abrir cada vez que cruzas una puerta.
-var ayuda_mostrada: bool = false
 
 
 func _ready() -> void:

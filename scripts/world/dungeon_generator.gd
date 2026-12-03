@@ -325,10 +325,6 @@ func muros_fusionados() -> Array[Rect2i]:
 	return _fusionar(mapa)
 
 
-func suelos_fusionados() -> Array[Rect2i]:
-	return _fusionar(func(c: Vector2i) -> bool: return es_suelo(c))
-
-
 func _toca_suelo(c: Vector2i) -> bool:
 	for dy in range(-1, 2):
 		for dx in range(-1, 2):

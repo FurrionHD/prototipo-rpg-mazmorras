@@ -104,7 +104,7 @@ const _AVISO_TINTE := Color(1.0, 0.45, 0.30)     # el mismo que enemy.gd
 # --- EL CONTRATO DEL GRUPO "enemy" -----------------------------------------------------------
 # Todo esto se llama igual que en enemy.gd A PROPOSITO. Al entrar en el grupo "enemy" hay que
 # cumplir su contrato ENTERO, porque varios sistemas recorren el grupo y leen estos campos a pelo:
-#   _combat_triggered -> enemy_links, el culling y vecinos() del piso
+#   _combat_triggered -> el culling y vecinos() del piso
 #   zona_idx          -> dungeon_floor.enemigos_en_zona (aforo por sala)
 #   es_boss           -> el reciclador, para no borrar al jefe
 #   esta_muerto()     -> vecinos() y las manadas

@@ -495,3 +495,13 @@ static func _suelo_cerca(gen: DungeonGenerator, c: Vector2i) -> Vector2i:
 				if gen.es_suelo(p):
 					return p
 	return Vector2i(-1, -1)
+
+
+# LA MINIMA (03/12): ARENA_MIN centrada en el suelo mas cercano. Para cuando no cabe nada: en el mapa se pelea siempre.
+static func minima(gen: DungeonGenerator, px: Vector2) -> Rect2i:
+	var c: Vector2i = celda_de_px(px)
+	if gen != null:
+		var s: Vector2i = _suelo_cerca(gen, c)
+		if s != Vector2i(-1, -1):
+			c = s
+	return Rect2i(c - ARENA_MIN / 2, ARENA_MIN)

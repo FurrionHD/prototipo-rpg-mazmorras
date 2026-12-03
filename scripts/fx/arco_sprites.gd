@@ -33,7 +33,6 @@ const ARCO_RECURVA := 1.4      # el remate de las puntas, que vuelve hacia delan
 const ARCO_R := 1.9            # grosor de la pala junto a la empuñadura (se afina hacia la punta). Con 1,15 era todo borde: un palo negro
 const CUERDA_R := 0.5
 const FLECHA_LARGO := 25.0
-const ARCO_TENSO := 13.0       # hasta donde va la cuerda tensada del todo, desde la empuñadura
 
 # LA BALLESTA
 const CULATA_ATRAS := 7.5      # de la mano del gatillo hacia la culata

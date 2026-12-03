@@ -55,7 +55,7 @@ func _correr() -> void:
 		return
 	var nodo: Node2D = await j.poner("res://scenes/actors/enemy/guardian_rango.tres", Vector2(-220, 70), {"modo": 1, "hp": 5.0})
 	var combat: Node = await j.pelear(nodo) if nodo != null else null
-	if combat == null or not combat.tactico:
+	if combat == null:
 		print("MAL: la pelea no se abre o no es tactica")
 		await j.cerrar()
 		get_tree().quit(1)

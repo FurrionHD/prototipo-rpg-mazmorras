@@ -63,7 +63,7 @@ func _correr() -> void:
 	for n in get_tree().root.get_children() + sala.capas():
 		if n is CanvasLayer:
 			for h in n.get_children():
-				if h.get("tactico") != null:
+				if h.get("turno_mapa") != null:
 					combat = h
 	_ver(combat != null and combat._enemies.size() == 1 and combat._enemies[0].is_alive(),
 		"un solo enemigo, vivo (%d)" % (combat._enemies.size() if combat != null else -1))

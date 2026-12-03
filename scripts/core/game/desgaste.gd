@@ -400,11 +400,6 @@ func reparar_todo(pj: PersonajeData = null) -> int:
 	return total
 
 # --- Setters (los usa el panel de debug / futura tienda) ---
-func set_equip_tier(slot: String, t: int) -> void:
-	Game.equip_meta[slot]["tier"] = maxi(1, t)
-func set_equip_rareza(slot: String, r: int) -> void:
-	Game.equip_meta[slot]["rareza"] = clampi(r, 0, Upgrades.RAREZA_SLOTS.size() - 1)
-	_recortar_mejoras(slot)  # la nueva rareza puede admitir menos mejoras
 # Suma delta (+/-) a una categoria de mejora, respetando el maximo de la rareza.
 func add_mejora(slot: String, cat: String, delta: int) -> void:
 	var mj: Dictionary = Game.equip_meta[slot]["mejoras"]
@@ -416,16 +411,6 @@ func add_mejora(slot: String, cat: String, delta: int) -> void:
 		mj.erase(cat)
 	else:
 		mj[cat] = nuevo
-# Recorta el total de mejoras al maximo de la rareza (quita de las ultimas categorias).
-func _recortar_mejoras(slot: String) -> void:
-	var mj: Dictionary = Game.equip_meta[slot]["mejoras"]
-	var maxm: int = Upgrades.rareza_slots(equip_rareza(slot))
-	while Upgrades.total_mejoras(mj) > maxm:
-		var claves: Array = mj.keys()
-		var k: String = claves[claves.size() - 1]
-		mj[k] = int(mj[k]) - 1
-		if int(mj[k]) <= 0:
-			mj.erase(k)
 # Cobertura de cada slot para la MEDIA PONDERADA de la reduccion (suma 1.0). El
 # pecho cubre lo mas; manos/botas lo menos. Un slot VACIO aporta 0 -> baja la media
 # (premia el set completo pero permite mezclar/ir sin armadura).

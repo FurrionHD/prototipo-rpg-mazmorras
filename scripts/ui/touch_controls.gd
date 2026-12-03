@@ -45,12 +45,6 @@ const MARGEN := 28.0
 #  Con RATON devuelven 0: alli no hay mando que esquivar y el panel puede usar la pantalla entera.
 # ============================================================
 
-# Lo que ocupan los botones por la DERECHA: interactuar + atacar + curar, con sus huecos.
-static func ancho_ocupado() -> float:
-	if not Tactil.activo:
-		return 0.0
-	return MARGEN + R_ACTUAR * 2.0 + 14.0 + R_ATACAR * 2.0 + 14.0 + R_PEQUENO * 2.0 + Tactil.borde.x
-
 
 # Y lo que ocupan por ABAJO. El mas alto es la fila de correr/sigilo, que va montada encima del
 # boton de interactuar: por eso la cuenta sube por 'actuar' y remata con el diametro de un pequeño.

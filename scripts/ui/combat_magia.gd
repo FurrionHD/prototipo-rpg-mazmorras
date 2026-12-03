@@ -101,7 +101,7 @@ func _accion_magia() -> void:
 			b.tooltip_text = "⛔ Nadie del grupo lleva arma que imbuir\n\n%s" % b.tooltip_text
 		# Los que caen sobre un ALIADO preguntan antes a quien; el resto van directos al enemigo.
 		# EN EL MAPA, el que se apunta sobre un aliado (Vendaje) no pregunta: se elige al apuntar.
-		if _va_a_aliado(spell) and not (_pantalla.tactico and _pantalla.turno_mapa.usa_huella_hechizo(spell)):
+		if _va_a_aliado(spell) and not (_pantalla.turno_mapa.usa_huella_hechizo(spell)):
 			b.pressed.connect(_elegir_objetivo_aliado.bind(spell))
 		else:
 			b.pressed.connect(_elegir_hechizo.bind(spell))
@@ -208,7 +208,7 @@ func _coste_efectivo(spell: SpellData) -> float:
 # apuntar (si el hechizo tiene huella, primero se apunta); false = no hay punto (viene de fuera sin el).
 func _elegir_hechizo(spell: SpellData, aliado: Combatant = null, punto: Variant = null) -> void:
 	# EN EL MAPA, el que tiene huella se APUNTA antes de la primera frase: el sitio queda sellado.
-	if _pantalla.tactico and punto == null and _pantalla.turno_mapa.usa_huella_hechizo(spell):
+	if punto == null and _pantalla.turno_mapa.usa_huella_hechizo(spell):
 		_pantalla.turno_mapa.apuntar_hechizo(spell, aliado)
 		return
 	# ESPEJO: aqui solo se ELIGE. El conjuro entero (mana, frases y disparo) lo lleva el anfitrion;
@@ -271,8 +271,6 @@ func _mostrar_test(idx: int) -> void:
 # ¿ESTE CONJURO ENTRO EN LA PELEA SIN SITIO? (cargado sin apuntar o interrumpido a media frase, en el mapa; 04/11). Los
 # de dentro se apuntan al elegirlos, asi que solo les pasa a estos. Los que van a uno de los tuyos no se apuntan al suelo.
 func _falta_sitio() -> bool:
-	if not _pantalla.tactico:
-		return false
 	var k: Dictionary = _pantalla._casteos.get(_pantalla._player, {})
 	var spell = k.get("spell")
 	return spell is SpellData and not (k.get("punto") is Vector2) \
@@ -354,14 +352,14 @@ func recitar_frase(idx: int, opciones: Array, nombre: String, largo: int, seq: i
 	# Repeticion del anfitrion: si ya tengo el examen delante, no se re-sortea (ver turno_mio).
 	if _pantalla._state == _pantalla.State.WAITING_PLAYER and _pantalla._cast_box != null and _pantalla._cast_box.visible:
 		return
-	if _pantalla._state == _pantalla.State.WAITING_PLAYER and _pantalla.tactico and _pantalla.turno_mapa.esta_apuntando():
+	if _pantalla._state == _pantalla.State.WAITING_PLAYER and _pantalla.turno_mapa.esta_apuntando():
 		return   # repeticion: ya estoy eligiendo el sitio
 	_pantalla._traza_add("ME PIDEN LA FRASE %d (#%d) de %s" % [idx + 1, seq, nombre])
 	_pantalla._state = _pantalla.State.WAITING_PLAYER
-	if _pantalla.tactico and idx >= 0 and idx < _pantalla._aliados.size():
+	if idx >= 0 and idx < _pantalla._aliados.size():
 		_pantalla.turno_mapa.enfocar(_pantalla._aliados[idx])   # la camara, al que recita
 	# Se quedo sin sitio al entrar en la pelea: primero el sitio y luego sigue por su frase. Viaja con la respuesta.
-	var sp_a: SpellData = load(apuntar) as SpellData if apuntar != "" and _pantalla.tactico else null
+	var sp_a: SpellData = load(apuntar) as SpellData if apuntar != "" else null
 	if sp_a != null:
 		_pedir_sitio(sp_a, func(p: Vector2) -> void:
 			_punto_canto = p
@@ -477,7 +475,7 @@ func _cancelar_casteo() -> void:
 # entonces, y solo a uno que siga en la pelea). Si ha huido y nadie eligio (su dueño se cayo de la red), al primero
 # de los tuyos que quede.
 func aplicar_reapunte(punto_nuevo, aliado_nuevo: Combatant) -> void:
-	if not _pantalla.tactico or not _pantalla._casteos.has(_pantalla._player):
+	if not _pantalla._casteos.has(_pantalla._player):
 		return
 	var k: Dictionary = _pantalla._casteos[_pantalla._player]
 	var spell = k.get("spell")
@@ -510,7 +508,7 @@ func _mostrar_disparo() -> void:
 		return
 	# CARGADO EN EL MAPA Y CON SU SITIO ELEGIDO (04/11, el jefe): "se tirara instant al llegar tu turno". Sin boton.
 	var k_m: Dictionary = _pantalla._casteos.get(_pantalla._player, {})
-	if _pantalla.tactico and bool(k_m.get("desde_mapa", false)) and k_m.get("punto") is Vector2:
+	if bool(k_m.get("desde_mapa", false)) and k_m.get("punto") is Vector2:
 		_disparar_hechizo()
 		return
 	if dueno != 0:
@@ -538,7 +536,7 @@ func _disparar_en(p: Vector2) -> void:
 # que entonces te deja seleccionar a otro de los que esten dentro de la zona"). Solo quien lleva la pelea lo sabe.
 func _aliado_huyo() -> bool:
 	var spell: SpellData = _pantalla._cast_spell
-	if not _pantalla.tactico or not _pantalla.turno_mapa.a_un_aliado(spell):
+	if not _pantalla.turno_mapa.a_un_aliado(spell):
 		return false
 	# El guardado TAL CUAL: _cast_aliado ya devuelve al que lanza si el elegido huyo o cayo.
 	var al = (_pantalla._casteos.get(_pantalla._player, {}) as Dictionary).get("aliado")
@@ -559,16 +557,15 @@ func _pintar_disparo(nombre: String, reelegir: bool = false) -> void:
 	_pantalla._ocultar_cajas()
 	# EN EL MAPA, al salir Lanzar: si iba a uno de los tuyos que huyo, a elegir a otro (y se lanza al elegirlo); si se
 	# apunta en el suelo, su huella se puede ARRASTRAR un poco antes de lanzarla (turno_mapa.empezar_recolocar).
-	if _pantalla.tactico:
-		var listo: Array = _conjuro_listo()
-		if reelegir and listo[0] is SpellData:
-			var se_fue = (_pantalla._casteos.get(_pantalla._player, {}) as Dictionary).get("aliado")
-			_pantalla._set_log("%s ya no está en la pelea: elige a otro de los tuyos para %s." % [
-				(se_fue as Combatant).nombre if se_fue is Combatant else "Tu aliado", nombre], "a")
-			_pantalla.turno_mapa.reelegir_aliado(listo[0], _pantalla._player)
-			return
-		if listo[0] is SpellData and listo[1] is Vector2:
-			_pantalla.turno_mapa.empezar_recolocar(listo[0], _pantalla._player, listo[1])
+	var listo: Array = _conjuro_listo()
+	if reelegir and listo[0] is SpellData:
+		var se_fue = (_pantalla._casteos.get(_pantalla._player, {}) as Dictionary).get("aliado")
+		_pantalla._set_log("%s ya no está en la pelea: elige a otro de los tuyos para %s." % [
+			(se_fue as Combatant).nombre if se_fue is Combatant else "Tu aliado", nombre], "a")
+		_pantalla.turno_mapa.reelegir_aliado(listo[0], _pantalla._player)
+		return
+	if listo[0] is SpellData and listo[1] is Vector2:
+		_pantalla.turno_mapa.empezar_recolocar(listo[0], _pantalla._player, listo[1])
 	for c in _pantalla._cast_box.get_children():
 		c.queue_free()
 	var b := Button.new()
@@ -581,7 +578,7 @@ func _pintar_disparo(nombre: String, reelegir: bool = false) -> void:
 	_pantalla._alto_panel(_pantalla.ALTO_BOTON_ACCION)
 	_pantalla._cast_box.visible = true
 	_pantalla._set_log("El conjuro está listo. ¡Lánzalo!%s" % (
-		"  (Puedes arrastrar su huella un poco antes.)" if _pantalla.tactico and _pantalla.turno_mapa.recolocando() else ""), "a")
+		"  (Puedes arrastrar su huella un poco antes.)" if _pantalla.turno_mapa.recolocando() else ""), "a")
 	_pantalla._ocultar_log()   # el boton de disparo ocupa el sitio del historial
 
 
@@ -596,13 +593,12 @@ func lanzar_conjuro(nombre: String, seq: int = 0, reelegir: bool = false, apunta
 		_pantalla.espejo._seq_espejo = seq
 	if _pantalla._state == _pantalla.State.WAITING_PLAYER and _pantalla._cast_box != null and _pantalla._cast_box.visible:
 		return   # repeticion del anfitrion: ya tengo el boton delante
-	if _pantalla._state == _pantalla.State.WAITING_PLAYER and _pantalla.tactico and _pantalla.turno_mapa.esta_apuntando():
+	if _pantalla._state == _pantalla.State.WAITING_PLAYER and _pantalla.turno_mapa.esta_apuntando():
 		return   # repeticion: ya estoy eligiendo el sitio
 	_pantalla._traza_add("ME PIDEN EL DISPARO (#%d) de %s" % [seq, nombre])
 	_pantalla._state = _pantalla.State.WAITING_PLAYER
-	if _pantalla.tactico:
-		_pantalla.turno_mapa.enfocar(_pantalla._player)   # la camara, al que lo suelta
-	var sp_a: SpellData = load(apuntar) as SpellData if apuntar != "" and _pantalla.tactico else null
+	_pantalla.turno_mapa.enfocar(_pantalla._player)   # la camara, al que lo suelta
+	var sp_a: SpellData = load(apuntar) as SpellData if apuntar != "" else null
 	if sp_a != null:
 		_pedir_sitio(sp_a, func(p: Vector2) -> void: _disparar_en(p))
 		return
@@ -614,9 +610,8 @@ func _disparar_hechizo(aliado_nuevo: Combatant = null) -> void:
 	if _pantalla._state != _pantalla.State.WAITING_PLAYER:
 		return
 	# LO RECOLOCADO al lanzarlo (si se arrastro su huella), antes de que se quite.
-	var recolocado = _pantalla.turno_mapa.punto_recolocado() if _pantalla.tactico else null
-	if _pantalla.tactico:
-		_pantalla.turno_mapa.acabar_recolocar()
+	var recolocado = _pantalla.turno_mapa.punto_recolocado()
+	_pantalla.turno_mapa.acabar_recolocar()
 	# ESPEJO: el objetivo viaja como indice; lo resuelve el anfitrion con el conjuro que ya tiene
 	# recitado en la ficha del doble. Y lo recolocado o el aliado nuevo, que el anfitrion recorta a lo que se puede.
 	if _pantalla._espejo:
@@ -660,8 +655,7 @@ func _disparar_hechizo(aliado_nuevo: Combatant = null) -> void:
 	var tocados: Array = _resolver_hechizo(spell, obj)
 	Game.desgaste.desgastar_por_magia(Game.estados_mapa.pj_de_combatant(_pantalla._player))   # DURABILIDAD: la varita / el baston
 	_pantalla._player.regen_energy(_pantalla.ATTACK_ENERGY_REGEN)   # lanzar es un turno basico: regenera energia (KAN-57)
-	if _pantalla.tactico:
-		_pantalla.turno_mapa.circulo_acaba(_pantalla._player, true)   # el circulo se cierra en un fogonazo
+	_pantalla.turno_mapa.circulo_acaba(_pantalla._player, true)   # el circulo se cierra en un fogonazo
 	_log_frases(_pantalla._player)
 	_limpiar_casteo()
 	_pantalla._update_hp()
@@ -686,16 +680,16 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 	var tocados: Array = []
 	# EL GESTO DE LANZAR (27/09): los golpes de este conjuro los hace el cuerpo con la floritura de la varita o el
 	# conjuro del baston, no con el golpe de su arma. Aqui y al espejo, delante de los golpes.
-	if _pantalla.tactico and _pantalla._fx != null:
+	if _pantalla._fx != null:
 		_pantalla._fx.lanza_hechizo(_pantalla._bloque_de(_lanza()))
 		_pantalla.espejo._apuntar_lanza_red(_lanza())
 	# EN EL MAPA, lo que tape su huella en el sitio que se apunto al empezar: le da a quien este AHI ahora
 	# (si se han ido, mala suerte). Sin nadie dentro, se pierde contra el suelo (el mana ya esta pagado).
 	var punto = (_pantalla._casteos.get(_lanza(), {}) as Dictionary).get("punto") if _lanzador == null else _punto_lanzador
 	# EL IMAN (SpellData.forma_iman, 30/10): si alguien esta en su zona de enganche, va a por el.
-	if _pantalla.tactico and punto is Vector2:
+	if punto is Vector2:
 		punto = _pantalla.turno_mapa.punto_con_iman(spell, _lanza(), punto)
-	var en_mapa: bool = _pantalla.tactico and punto is Vector2 and _pantalla.turno_mapa.usa_huella_hechizo(spell)
+	var en_mapa: bool = punto is Vector2 and _pantalla.turno_mapa.usa_huella_hechizo(spell)
 	var reparto_mapa: Array = []
 	var con_efecto: bool = false
 	if en_mapa:
@@ -1135,7 +1129,7 @@ func hechizo_de_entrada(spell: SpellData, idx_enemigo: int, idx_lanzador: int) -
 # nada; solo con la parte magica, la cura se quedaria en un rasguño a los pocos tiers.
 func _curar_con_hechizo(spell: SpellData) -> void:
 	var destinos: Array[Combatant] = []
-	if spell.alcance == SpellData.Alcance.TODOS and _pantalla.tactico and _pantalla.turno_mapa.usa_huella_hechizo(spell):
+	if spell.alcance == SpellData.Alcance.TODOS and _pantalla.turno_mapa.usa_huella_hechizo(spell):
 		# EN EL MAPA, como fuera de combate: a los tuyos que pille su circulo alrededor del que la lanza.
 		for al in _pantalla.turno_mapa.aliados_hechizo(spell, _pantalla._player):
 			destinos.append(al)
@@ -1169,7 +1163,7 @@ func _curar_con_hechizo(spell: SpellData) -> void:
 		# EN EL MAPA, la de grupo con su efecto por el suelo (la onda de la Luz restauradora): a cada uno le cae su
 		# columna de luz cuando la onda le llega.
 		var estilo_c: int = spell.fx_estilo if spell.fx_estilo >= 0 else CombatFX.Estilo.CURACION_LUZ
-		if _pantalla.tactico and spell.suelo_mapa >= 0 and spell.alcance == SpellData.Alcance.TODOS:
+		if spell.suelo_mapa >= 0 and spell.alcance == SpellData.Alcance.TODOS:
 			estilo_c = CombatFX.Estilo.CURA_GRUPO
 		_pantalla.efectos._fx_golpe(_pantalla._player, c, -pedida, false, false, int(spell.elemento),
 			estilo_c, 1.5, false)
@@ -1306,8 +1300,7 @@ func _resolver_golpes_hechizo(spell: SpellData, objetivo: Combatant, foco: float
 		_pantalla.reacciones.pasiva_magia(lanzador, objetivo)
 		# LAS DRUSAS QUE REFLEJAN (31/10, el Jabali ancestral): por delante, una parte vuelve al que lo lanzo.
 		if objetivo.reflejo_magia > 0.0 and _pantalla._enemies.has(objetivo) and lanzador != null \
-				and not _pantalla._enemies.has(lanzador) and (not _pantalla.tactico \
-				or _pantalla.turno_mapa.de_frente(objetivo, lanzador, objetivo.reflejo_angulo)):
+				and not _pantalla._enemies.has(lanzador) and (_pantalla.turno_mapa.de_frente(objetivo, lanzador, objetivo.reflejo_angulo)):
 			reflejado += dmg * objetivo.reflejo_magia
 		# Cada golpe del hechizo lleva SU elemento: en un multi-elemento los numeros salen de
 		# colores distintos y con la forma de su elemento, que es justo lo que cuenta el hechizo.
@@ -1817,8 +1810,7 @@ func _backfire(elegida: String = "", correcta: String = "") -> void:
 		% [_pantalla._player.nombre, _pantalla._n(dmg), _pantalla._n(mana_perdido)])
 	_log_frases(_pantalla._player, "«%s» ✗ (era «%s»)" % [elegida, correcta] if elegida != "" else "")
 	_pantalla._player.regen_energy(_pantalla.ATTACK_ENERGY_REGEN)   # aun fallando, es un turno sin gasto de energia (KAN-57)
-	if _pantalla.tactico:
-		_pantalla.turno_mapa.circulo_acaba(_pantalla._player, false)   # el circulo se agrieta y se rompe
+	_pantalla.turno_mapa.circulo_acaba(_pantalla._player, false)   # el circulo se agrieta y se rompe
 	_limpiar_casteo()
 	_pantalla._update_hp()
 	_pantalla._fin_de_eleccion()

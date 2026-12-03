@@ -98,7 +98,6 @@ const TENT_ANG0 := 0.95
 const TENT_GIRO := 0.16
 # Cuanto ondulan en reposo y cuanto se abren y azotan al atacar.
 const TENT_ONDA := 1.5
-const TENT_AZOTA := 5.5
 
 # EL LATIGAZO: viaja poco -- no embiste, azota -- pero el cuerpo se echa atras y luego adelante.
 const LUNGE_DIST := 5.0

@@ -2215,8 +2215,7 @@ func asignar_zona(puntos: Array, hogar: Vector2) -> void:
 
 # VECINOS que entran contigo a la pelea: yo + hasta MAX_COMBATIENTES-1 de los que tenga cerca,
 # los MAS CERCANOS A MI (no al jugador): los que estaban en mi corro acuden, los del fondo de la
-# sala ni se enteran. Es la misma regla que dibuja las lineas del mapa (ver enemy_links.gd), asi
-# que lo que entra al combate es exactamente lo que la linea te avisaba de que iba a entrar.
+# sala ni se enteran.
 func vecinos() -> Array:
 	var out: Array = [self]
 	# (Aqui habia un 1v1 forzado cuando estaba puesto el modo muñeco. Se quito: en la arena se

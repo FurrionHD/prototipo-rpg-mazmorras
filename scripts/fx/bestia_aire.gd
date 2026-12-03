@@ -909,29 +909,6 @@ func _temblor(capa: Node2D) -> void:
 	EfectoPixel.lanzar(get_parent(), "rey_rata", "temblor", _hasta, 0, null, 0.0, -1.0, _ritmo)
 
 
-# Una media luna de sonido: arco de ±40 grados hacia 'lado' (1 = derecha, -1 = izquierda), gruesa en medio y
-# afilada en las puntas, con su halo.
-func _arco_sonido(ci: CanvasItem, c: Vector2, r: float, lado: float, grueso: float, col: Color) -> void:
-	if col.a <= 0.01:
-		return
-	var fuera := PackedVector2Array()
-	var dentro := PackedVector2Array()
-	var halo_f := PackedVector2Array()
-	var halo_d := PackedVector2Array()
-	var base: float = 0.0 if lado > 0.0 else PI
-	var n: int = 10
-	for i in n + 1:
-		var u: float = float(i) / float(n)
-		var a: float = base + lerpf(-0.7, 0.7, u)
-		var g: float = grueso * sin(PI * u)
-		var d := Vector2(cos(a), sin(a) * 0.9)
-		fuera.append(c + d * (r + g * 0.5))
-		dentro.append(c + d * (r - g * 0.5))
-		halo_f.append(c + d * (r + g * 1.4))
-		halo_d.append(c + d * (r - g * 1.4))
-	_tira(ci, halo_f, halo_d, Color(col, col.a * 0.25))
-	_tira(ci, fuera, dentro, col)
-
 
 # ------------------------------------------------------------
 #  EL JABALI
@@ -1107,19 +1084,6 @@ static func _trazo_grieta(ci: CanvasItem, pts: PackedVector2Array, n: int, w0: f
 #  EL TRENT
 # ------------------------------------------------------------
 # Una HOJA (un rombo verde con su nervio) o una ASTILLA (un palito claro), girada 'giro'.
-func _hoja_o_astilla(ci: CanvasItem, p: Vector2, tam: float, giro: float, hoja: bool, alfa: float) -> void:
-	if alfa <= 0.01:
-		return
-	var d := Vector2(cos(giro), sin(giro))
-	var n: Vector2 = d.orthogonal()
-	if hoja:
-		_poligono(ci, PackedVector2Array([p - d * tam * 1.3, p + n * tam * 0.6, p + d * tam * 1.3, p - n * tam * 0.6]),
-			Color(HOJA, alfa))
-		_poligono(ci, PackedVector2Array([p - d * tam * 1.1, p + n * tam * 0.15, p + d * tam * 1.1]),
-			Color(HOJA.darkened(0.35), alfa))
-	else:
-		_poligono(ci, PackedVector2Array([p - d * tam * 1.4 - n * 0.5, p - d * tam * 1.4 + n * 0.5,
-			p + d * tam * 1.4 + n * 0.3, p + d * tam * 1.4 - n * 0.3]), Color(MADERA_CLARA, alfa))
 
 
 # EL GOTERON DE SAVIA: llega por el aire desde el lado de quien lo escupe (en parabola), gotea por el camino y

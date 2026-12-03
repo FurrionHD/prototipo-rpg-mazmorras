@@ -56,16 +56,6 @@ enum Tipo { PICO, HOZ, HACHA, CANA, LAMPARA, CUCHILLO }
 @export var tier: int = 1
 @export var valor_base: int = 40
 
-
-func es_pico() -> bool:
-	return tipo == Tipo.PICO
-
-func es_hoz() -> bool:
-	return tipo == Tipo.HOZ
-
-func es_hacha() -> bool:
-	return tipo == Tipo.HACHA
-
 func es_cana() -> bool:
 	return tipo == Tipo.CANA
 
