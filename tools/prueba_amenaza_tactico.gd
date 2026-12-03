@@ -136,6 +136,12 @@ func _probar_presa(combat, t, e: Combatant, al: Array) -> void:
 	var pe: Vector2 = t.pies_de(e)
 	var lejos: float = t.radio_de(e) + t.alcance_de(e) + t.radio_pisa(e) + 90.0
 	_colocar(t, al, [pe + Vector2(lejos, 0), pe + Vector2(0, t.radio_pisa(e) + 30)])
+	# (03/12) los demas bichos, al otro lado: si al lejano le caian dos pegados (MAX_PEGADOS), ya no iba a por el.
+	var otros: Dictionary = {}
+	for o in combat._vivos():
+		if o != e:
+			otros[o] = t.pos_de(o)
+			t._colocar(o, t.cuerpo_de(o), t.pos_de(e) - Vector2(lejos + 60.0, 0))
 	await _esperar(2)
 	for a in al:
 		a.provocar_turnos = 0
@@ -143,6 +149,8 @@ func _probar_presa(combat, t, e: Combatant, al: Array) -> void:
 	_ver(t._presa_de(e) == al[1], "con poca diferencia va al que le llega este turno, no al lejano")
 	e.amenaza = {al[0]: 200.0, al[1]: 1.0}
 	_ver(t._presa_de(e) == al[0], "si el lejano le saca muchisima amenaza, va a por el")
+	for o in otros:
+		t._colocar(o, t.cuerpo_de(o), otros[o])
 	e.amenaza = {al[0]: 12.0, al[1]: 10.0}
 	al[0].provocar_turnos = 2
 	al[0].provocados = [e]

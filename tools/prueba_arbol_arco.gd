@@ -119,7 +119,7 @@ func _perforante() -> void:
 	var yo: Combatant = await _turno()
 	if yo == null:
 		return
-	await _colocar(yo, [20.0, 80.0, 140.0])
+	await _colocar(yo, [_sep_a(yo, es[0], 60.0), _sep_a(yo, es[1], 115.0), _sep_a(yo, es[2], 175.0)])
 	var base: AbilityData = _montar("disparo_perforante", [])
 	t.anotar_apunte([t.pies_de(es[2]).x, t.pies_de(es[2]).y])
 	var rep: Array = t.reparto_habilidad(base, yo)
