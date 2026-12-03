@@ -66,7 +66,7 @@ func _on_impacto(ev: Dictionary) -> void:
 			return
 	var estilo: int = int(ev.get("estilo", 0))
 	# EL CAPARAZON DE LA ACORAZADA (30/09): el golpe de ARMA de los tuyos que le entra de frente se para en sus placas
-	# (Pantalla._TPasivasMult._mult_pasivas le quita la mitad): se ve el destello. En todas las maquinas con la misma regla. La magia no
+	# (Pantalla._mult_pasivas le quita la mitad): se ve el destello. En todas las maquinas con la misma regla. La magia no
 	# la para: se reconoce por el elemento (sin elemento, o el de la imbuicion de quien pega, es el arma).
 	_tm.pasivas_vista._placa_si_para(ev)
 	_tm.pasivas_vista._chispas_si_para(ev)

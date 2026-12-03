@@ -120,7 +120,7 @@ func _espinas(obj: Combatant, quien: Combatant) -> void:
 		var sem: int = SlimeAire.semilla_con_color(randi(), Color(0.85, 0.2, 0.2))
 		if arena != null:
 			_pantalla._fx.suelo_fx.pedir_suelo(arena, anillo, SueloRoto.Tipo.SLIME_PUAS, sem, 0.0)
-		_pantalla.espejo._apuntar_suelo_red(SueloRoto.Tipo.SLIME_PUAS, anillo, sem, 0.0)
+		_pantalla.espejo.impactos_red._apuntar_suelo_red(SueloRoto.Tipo.SLIME_PUAS, anillo, sem, 0.0)
 	var nombres: Array = []
 	for i in a_quien.size():
 		var v: Combatant = a_quien[i]
@@ -257,7 +257,7 @@ func _contagio(e: Combatant, quien: Combatant) -> void:
 	_pantalla.efectos._fx_golpe(quien, e, 0.0, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.SIMA_TOS, 1.0, true)
 	var nombres: Array = []
 	for v in cerca:
-		var puestos: Array = _pantalla.habilidades._tirar_efectos_habilidad(ab, v, false, "objetivo")
+		var puestos: Array = _pantalla.habilidades.efectos_hab._tirar_efectos_habilidad(ab, v, false, "objetivo")
 		_pantalla.efectos._fx_golpe(quien, v, 0.0, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.SIMA_TOS, 1.0, true)
 		if not puestos.is_empty():
 			nombres.append(_pantalla._etq(v))
@@ -319,7 +319,7 @@ func _dividirse(e: Combatant) -> void:
 	var salen: int = 0
 	# (09/10, el 14 del playtest 08/10) De donde salen y hacia donde, ANTES de meterlas: la primera puede estrenar el
 	# hueco del propio brotado y desde ahi ya no se le encuentra el cuerpo. Salen a LADOS OPUESTOS, de lado respecto a
-	# los tuyos, lanzadas en arco a 50-80 px del borde de su cuerpo (CombatTactico._TCrias.lanzar_cria).
+	# los tuyos, lanzadas en arco a 50-80 px del borde de su cuerpo (CombatTactico.lanzar_cria).
 	var origen := Vector2.ZERO
 	var caja := Rect2()
 	var hacia := Vector2.DOWN
@@ -382,7 +382,7 @@ func _florecer(e: Combatant) -> void:
 # TU PERSONAJE FLORECIDO (09/11, parte D, fase 1, memoria miconido-mutante): el tuyo que cae INFECTADO se levanta en el
 # bando del hongo. Es OTRO luchador hecho con su ficha (Game.ficha.crear_player_combatant: sus stats y su arma), con la vida
 # x FLORECIDO_PJ_VIDA entera, el estado FLORECIDO, sin botin (entra como invocado) y, en esta fase, solo su BASICO (el
-# de su arma). Su cuerpo es el MUÑECO del caido, prestado (CombatTactico._TCaidos.prestar_cuerpo). El personaje sigue caido
+# de su arma). Su cuerpo es el MUÑECO del caido, prestado (CombatTactico.prestar_cuerpo). El personaje sigue caido
 # como siempre: al acabar la pelea se levanta con 1, igual que cualquier KO.
 const FLORECIDO_PJ_VIDA := 2.0
 
@@ -393,9 +393,9 @@ const FLORECIDO_PJ_VIDA := 2.0
 # no cuentan (en la fila, las reglas de area de los enemigos); crit_extra, penetracion_extra, escudo_desde_golpe (el golpe
 # de escudo con la DEFENSA) y dual_a_la_vez van golpe a golpe en CombatEnemigos._enemy_resolver_golpes_ (con sus manos);
 # municion_por_uso, sin gastar de tu bolsa (pega con su arma); salto_espalda y avance, con el salto y el recorrido de los
-# enemigos (CombatTactico._TAtaqueEnemigo.mover_enemigo).
+# enemigos (CombatTactico.mover_enemigo).
 # TANDA 3a (ya resueltos): los APOYOS (forma_a_aliados) van a SU bando, los bichos (CombatEnemigos._apoyo_florecido, con
-# CombatTactico._TFormasGolpe.apoyo_de_enemigo: a quien mas lo necesita o donde pille a mas), con limpia_debuffs; la imbuicion de su
+# CombatTactico.apoyo_de_enemigo: a quien mas lo necesita o donde pille a mas), con limpia_debuffs; la imbuicion de su
 # arma (imbue_*) y reduce_cooldowns, a si mismo (_propio_florecido); el paso, en mover_enemigo.
 # TANDA 3b (ya resueltos): las DEFENSAS. Tus golpes ya miran si un enemigo defiende o esta en guardia (y le pueden
 # contestar), y a quien cubre (CombatPantalla.enemigo_defiende / cobertura_enemiga / respuesta_enemiga); el florecido se

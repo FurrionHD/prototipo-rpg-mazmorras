@@ -251,10 +251,10 @@ func _combate() -> void:
 	tm.runa_musgo_reduce = 0.2
 	var pis: AbilityData = load("res://resources/abilities/jabali_pisoton.tres")
 	var cor: AbilityData = load("res://resources/abilities/jabali_cornada_cristal.tres")
-	_ok(is_equal_approx(en._TDefensaJugador._runa_musgo_mult(tm, pis), 0.8), "un Pisoton (circulo): x0,8")
-	_ok(is_equal_approx(en._TDefensaJugador._runa_musgo_mult(tm, cor), 1.0), "una Cornada de cristal (linea): entera")
+	_ok(is_equal_approx(en.defensa_jugador._runa_musgo_mult(tm, pis), 0.8), "un Pisoton (circulo): x0,8")
+	_ok(is_equal_approx(en.defensa_jugador._runa_musgo_mult(tm, cor), 1.0), "una Cornada de cristal (linea): entera")
 	tm.apply_status(StatusEffects.Id.QUEMADURA, 2, 3.0)
-	_ok(is_equal_approx(en._TDefensaJugador._runa_musgo_mult(tm, pis), 1.0), "quemado: el musgo arde y no protege")
+	_ok(is_equal_approx(en.defensa_jugador._runa_musgo_mult(tm, pis), 1.0), "quemado: el musgo arde y no protege")
 	_ambar(pj)
 	Game.desgaste.meta_de(espada).erase("runas")
 	Game.desgaste.meta_de(esp2).erase("runas")
@@ -300,9 +300,9 @@ func _ambar(pj: PersonajeData) -> void:
 	var pan = load("res://scripts/ui/combat.gd").new()
 	var en = load("res://scripts/ui/combat_enemigos.gd").new(pan)
 	for k in 2:
-		en._TRarezas.costra_vuelve(c5)
+		en.rarezas.costra_vuelve(c5)
 	_ok(c5.costra == 0.0, "a los 2 turnos aun no ha vuelto")
-	en._TRarezas.costra_vuelve(c5)
+	en.rarezas.costra_vuelve(c5)
 	_ok(is_equal_approx(c5.costra, c5.costra_max), "al 3o vuelve entera")
 	pan.free()
 	for i in 5:

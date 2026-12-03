@@ -373,12 +373,12 @@ func _set_noche_luna(combat: Node, ca: Combatant, yo: Combatant) -> void:
 	combat._player = yo
 	combat._state = combat.State.WAITING_PLAYER
 	combat.magia._elegir_hechizo(bola, null, tm.pies_de(ca))
-	combat.magia._responder_frase(bola.frases[0], bola.frases[0])
+	combat.magia.canto._responder_frase(bola.frases[0], bola.frases[0])
 	_ok(combat._cast_index == 1 and combat._state == combat.State.WAITING_PLAYER,
 		"luna llena: tras la primera frase, la segunda en el mismo turno (va por la %d)" % (combat._cast_index + 1))
-	combat.magia._responder_frase(bola.frases[1], bola.frases[1])
+	combat.magia.canto._responder_frase(bola.frases[1], bola.frases[1])
 	_ok(combat._cast_index == 2 and combat._state == combat.State.ADVANCING, "y tras la segunda, el turno se acaba (listo para el siguiente)")
-	combat.magia._limpiar_casteo()
+	combat.magia.estado_magia._limpiar_casteo()
 	combat._casteos.erase(yo)
 	# el de UNA frase, al siguiente turno de luna llena (una vez por turno: la cuenta es su turnos_luna)
 	yo.turnos_luna += 4
@@ -387,12 +387,12 @@ func _set_noche_luna(combat: Node, ca: Combatant, yo: Combatant) -> void:
 	combat._state = combat.State.WAITING_PLAYER
 	var vivos0: int = combat._enemies.size()
 	combat.magia._elegir_hechizo(desc, null, tm.pies_de(ca))
-	combat.magia._responder_frase(desc.frases[0], desc.frases[0])
+	combat.magia.canto._responder_frase(desc.frases[0], desc.frases[0])
 	_ok(combat._cast_index == 1 and combat._state == combat.State.WAITING_PLAYER,
 		"luna llena: el de una frase se puede lanzar ese mismo turno (su turno sigue, con el conjuro listo)")
 	combat.magia._disparar_hechizo()
 	_ok(not combat._casteos.has(yo) and combat._cast_spell == null, "y lanzandolo, sale (ya no queda recitando)")
-	combat.magia._limpiar_casteo()
+	combat.magia.estado_magia._limpiar_casteo()
 	combat._casteos.erase(yo)
 	yo.turnos_luna -= 4
 	# MENGUANTE: se cura un 6 % de su vida maxima

@@ -142,7 +142,7 @@ func _guerra() -> void:
 	var g1: float = float(combat._gauge[es[1]])
 	combat._state = combat.State.WAITING_PLAYER
 	t.ataque_enemigo.recuperar_carga(yo)
-	combat.habilidades._soltar_la_carga()
+	combat.habilidades.municion_hab._soltar_la_carga()
 	_ver(es[0].has_status(DE) and not es[1].has_status(DE), "Aplastar: al del centro, al suelo")
 	_ver(float(combat._gauge[es[1]]) < g1, "Crater + Onda de choque: al de al lado le llega y pierde barra")
 	_ver(yo.carga_golpes == 0, "soltada, la rabia contenida se acaba")

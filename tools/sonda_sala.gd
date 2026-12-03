@@ -323,7 +323,7 @@ func _hacer_orden(orden: String, nombre: String) -> String:
 				if e.is_alive() and e.mutacion == &"apagaluces":
 					e.sigilo_prob = 0.0
 					e.apply_status(StatusEffects.Id.EN_SOMBRAS)
-					Net.peleas.difundir_roster(p.espejo.roster_para_espejo(), p.pelea)
+					Net.peleas.difundir_roster(p.espejo.montaje_espejo.roster_para_espejo(), p.pelea)
 					return "ok:" + al_e.nombre
 			return "sin_apagaluces"
 		"acechador_media_luna", "acechador_marca", "acechador_caida", "acechador_cargar":

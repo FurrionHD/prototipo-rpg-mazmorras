@@ -337,7 +337,7 @@ func test_desangrar_y_asesinato() -> void:
 	e.apply_status(StatusEffects.Id.SANGRADO, 3, 10.0)
 	e.apply_status(StatusEffects.Id.SANGRADO, 2, 10.0)
 	var vida: float = e.current_hp
-	var hecho: float = Hab.detonar(e, StatusEffects.Id.SANGRADO)
+	var hecho: float = Hab._TGolpeHab.detonar(e, StatusEffects.Id.SANGRADO)
 	cerca(hecho, 10.0 * 3 + 10.0 * 2, 0.01, "Desangrar: cada carga su daño por turno x sus turnos")
 	cerca(e.current_hp, vida - hecho, 0.01, "y se lo quita de la vida")
 	cierto(not e.has_status(StatusEffects.Id.SANGRADO), "y le quita el sangrado")
@@ -345,8 +345,8 @@ func test_desangrar_y_asesinato() -> void:
 	var sano := _bicho("Sano")
 	var tocado := _bicho("Tocado")
 	tocado.current_hp = tocado.max_hp * 0.2
-	cerca(Hab.mult_arbol_golpe(a, sano, 0, 0, 0), 1.0, 0.0001, "Asesinato: nada a uno sano")
-	cerca(Hab.mult_arbol_golpe(a, tocado, 0, 0, 0), 1.4, 0.0001, "Asesinato: +40 % a uno por debajo del 30 %")
+	cerca(Hab._TArbolGolpeHab.mult_arbol_golpe(a, sano, 0, 0, 0), 1.0, 0.0001, "Asesinato: nada a uno sano")
+	cerca(Hab._TArbolGolpeHab.mult_arbol_golpe(a, tocado, 0, 0, 0), 1.4, 0.0001, "Asesinato: +40 % a uno por debajo del 30 %")
 
 
 # CALAMBRE (30/11, Punzada al nervio; la Reverberacion de HSR): el Nervio tocado con el nodo; el siguiente golpe que encaja
@@ -469,7 +469,7 @@ func test_desaparecer_y_oportunista() -> void:
 	cerca(p.status_evade_flat(), 0.15, 0.0001, "y la esquiva de Pies en la niebla")
 	print(p.get_status(StatusEffects.Id.VELO_HUMO).resumen(p))
 	const Hab = preload("res://scripts/ui/combat_habilidades.gd")
-	Hab.gastar_salir_de_sombras(p)
+	Hab._TArbolGolpeHab.gastar_salir_de_sombras(p)
 	cierto(not p.en_sigilo(), "al pegar oculto, se acaba el velo")
 
 
@@ -560,8 +560,8 @@ func test_estocada_numeros_cerrados() -> void:
 	var d: AbilityData = _est(["sin_armadura", "corazon", "grieta", "estocada_doble"])
 	igual(d.golpes_max, 2, "Estocada doble: dos golpes")
 	cerca(d.dano_mult * 1.5, 6.421, 0.003, "y entre los dos, lo de su nivel")
-	cerca(Hab.mult_arbol_golpe(d, null, 1, 0, 1), 0.5, 0.0001, "el segundo, a la mitad")
-	cerca(Hab.mult_arbol_golpe(d, null, 0, 0, 1), 1.0, 0.0001, "el primero, entero")
+	cerca(Hab._TArbolGolpeHab.mult_arbol_golpe(d, null, 1, 0, 1), 0.5, 0.0001, "el segundo, a la mitad")
+	cerca(Hab._TArbolGolpeHab.mult_arbol_golpe(d, null, 0, 0, 1), 1.0, 0.0001, "el primero, entero")
 	var base: AbilityData = load(ESTOCADA_RUTA)
 	igual(Mejoras.nodo(base, &"linea_6").padres.size(), 3, "la linea del 6 cuelga de los TRES del nivel 5")
 	cierto(not (Mejoras.nodo(base, &"grieta").excluye as Array).is_empty() and Mejoras.nodo(base, &"grieta").excluye.size() == 2,
@@ -627,11 +627,11 @@ func test_danza_numeros_cerrados() -> void:
 func test_estoque_golpe_creciente_y_ultimo() -> void:
 	const Hab = preload("res://scripts/ui/combat_habilidades.gd")
 	var c: AbilityData = _de("res://resources/abilities/danza_de_acero.tres", ["cuarto_tiempo", "compas"])
-	cerca(Hab.mult_arbol_golpe(c, null, 0, 0, 3), 1.0, 0.0001, "Compas: el primero, entero")
-	cerca(Hab.mult_arbol_golpe(c, null, 2, 0, 3), 1.2, 0.0001, "Compas: el tercero +20 %")
+	cerca(Hab._TArbolGolpeHab.mult_arbol_golpe(c, null, 0, 0, 3), 1.0, 0.0001, "Compas: el primero, entero")
+	cerca(Hab._TArbolGolpeHab.mult_arbol_golpe(c, null, 2, 0, 3), 1.2, 0.0001, "Compas: el tercero +20 %")
 	var u: AbilityData = _de("res://resources/abilities/fintas.tres", ["acoso", "ultima_estocada"])
-	cerca(Hab.mult_arbol_golpe(u, null, 0, 0, 2), 1.0, 0.0001, "Ultima estocada: los de antes, enteros")
-	cerca(Hab.mult_arbol_golpe(u, null, 2, 0, 2), 1.5, 0.0001, "Ultima estocada: el ultimo x1,5")
+	cerca(Hab._TArbolGolpeHab.mult_arbol_golpe(u, null, 0, 0, 2), 1.0, 0.0001, "Ultima estocada: los de antes, enteros")
+	cerca(Hab._TArbolGolpeHab.mult_arbol_golpe(u, null, 2, 0, 2), 1.5, 0.0001, "Ultima estocada: el ultimo x1,5")
 
 
 # EN GUARDIA (cerrada con el jefe): no pega; cada nivel sube su CAPA de esquiva (20, 22, 24, 26, 28 y +1 en la linea: 39
@@ -745,12 +745,12 @@ func test_sobre_lo_tocado() -> void:
 	var ab: AbilityData = _de("res://resources/abilities/punzada_al_nervio.tres",
 		["nervio_brazo", "temblor", "atravesar_p", "sobre_lo_tocado"])
 	var e := Combatant.new("e", 1, Abilities.new(), 100, 10, 5, 5)
-	cerca(Hab.mult_arbol_golpe(ab, e, 0, 0, 0), 1.0, 0.0001, "sin nada, nada")
+	cerca(Hab._TArbolGolpeHab.mult_arbol_golpe(ab, e, 0, 0, 0), 1.0, 0.0001, "sin nada, nada")
 	e.apply_status(StatusEffects.Id.LENTO, 3)
 	e.apply_status(StatusEffects.Id.DEBIL, 3)
-	cerca(Hab.mult_arbol_golpe(ab, e, 0, 0, 0), 1.0, 0.0001, "Lento y Debil sueltos: nada (cuenta como si mismo)")
+	cerca(Hab._TArbolGolpeHab.mult_arbol_golpe(ab, e, 0, 0, 0), 1.0, 0.0001, "Lento y Debil sueltos: nada (cuenta como si mismo)")
 	e.apply_status(StatusEffects.Id.NERVIO_TOCADO, 3)
-	cerca(Hab.mult_arbol_golpe(ab, e, 0, 0, 0), 1.3, 0.0001, "Nervio tocado: +30 %")
+	cerca(Hab._TArbolGolpeHab.mult_arbol_golpe(ab, e, 0, 0, 0), 1.3, 0.0001, "Nervio tocado: +30 %")
 
 
 # AVANCE CUBIERTO (26/11, estoque + rodela, cerrado con el jefe): rodelazo 90 % (escudo, golpe 0) + estocada 200 % (arma).
@@ -863,6 +863,6 @@ func test_extra_si_estado() -> void:
 	const Hab = preload("res://scripts/ui/combat_habilidades.gd")
 	var ab: AbilityData = _de(ESPADA % "tajo_quebrantador", ["tajo_a_fondo", "romper_guardia"])
 	var e := Combatant.new("e", 1, Abilities.new(), 100, 10, 5, 5)
-	cerca(Hab.mult_arbol_golpe(ab, e, 0, 0, 0), 1.0, 0.0001, "sin Vulnerable, nada")
+	cerca(Hab._TArbolGolpeHab.mult_arbol_golpe(ab, e, 0, 0, 0), 1.0, 0.0001, "sin Vulnerable, nada")
 	e.apply_status(StatusEffects.Id.VULNERABLE, 3)
-	cerca(Hab.mult_arbol_golpe(ab, e, 0, 0, 0), 1.4, 0.0001, "Vulnerable: +40 %")
+	cerca(Hab._TArbolGolpeHab.mult_arbol_golpe(ab, e, 0, 0, 0), 1.4, 0.0001, "Vulnerable: +40 %")

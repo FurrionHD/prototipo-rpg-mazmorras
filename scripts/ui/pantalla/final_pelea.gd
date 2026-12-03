@@ -81,7 +81,7 @@ func _tras_accion_jugador_varios(objs: Array) -> void:
 	# Se reutiliza PAUSED (que es lo que congela el ATB); si no hubo golpes, todo sigue igual
 	# que siempre y no se añade ni un frame de espera.
 	var dur: float = _pantalla._fx.arrancar_cola() if _pantalla._fx != null else 0.0
-	_pantalla.espejo._soltar_impactos_red()
+	_pantalla.espejo.impactos_red._soltar_impactos_red()
 	if dur > 0.0:
 		_pantalla._pause_left = dur
 		_pantalla._state = Mod.State.PAUSED
@@ -102,7 +102,7 @@ var _continuar_esperando := false
 func _animando_algo() -> bool:
 	if _pantalla._fx == null:
 		return false
-	return _pantalla._fx.ocupado() or not _pantalla._fx.barras_fx.barras_quietas() or (_pantalla._espejo and _pantalla.espejo.impactos_en_espera())
+	return _pantalla._fx.ocupado() or not _pantalla._fx.barras_fx.barras_quietas() or (_pantalla._espejo and _pantalla.espejo.impactos_red.impactos_en_espera())
 
 
 func mostrar_continuar() -> void:
@@ -144,7 +144,7 @@ func _end(player_won: bool, fled: bool = false) -> void:
 	_pantalla.enemigos.defensa_jugador._soltar_contraataques()
 	if _pantalla._fx != null:
 		_pantalla._fx.arrancar_cola()
-	_pantalla.espejo._soltar_impactos_red()
+	_pantalla.espejo.impactos_red._soltar_impactos_red()
 	_pantalla.salidas._dps_resumen()
 	_player_won = player_won
 	_pantalla._acabo_huyendo = fled
@@ -162,10 +162,10 @@ func _end(player_won: bool, fled: bool = false) -> void:
 	for c in _pantalla._casteos:
 		var sp_c = (_pantalla._casteos[c] as Dictionary).get("spell")
 		if sp_c is SpellData:
-			var dichas_c: String = _pantalla.magia.frases_txt(c)
+			var dichas_c: String = _pantalla.magia.estado_magia.frases_txt(c)
 			_pantalla._set_log("🔮 %s se queda con %s a medias: la pelea ha terminado.%s" % [c.nombre, (sp_c as SpellData).nombre,
 				("  Llevaba: " + dichas_c) if dichas_c != "" else ""], "f")
-	_pantalla.magia._limpiar_casteo()
+	_pantalla.magia.estado_magia._limpiar_casteo()
 	_pantalla._casteos.clear()   # y los conjuros a medias de los demas: la pelea ha terminado para todos
 	_pantalla.submenus._ocultar_cajas()
 	mostrar_continuar()
@@ -234,4 +234,4 @@ func _end(player_won: bool, fled: bool = false) -> void:
 	# HUIDA, por DERROTA, o por victoria sin mana (nadie con arma magica, o todos a tope), el espejo
 	# no se enteraba y "Continuar" le salia solo al que llevaba la pelea. Al ir despues del reparto de
 	# mana, la foto que se manda ya lleva las vidas y el mana definitivos.
-	_pantalla.espejo._difundir()
+	_pantalla.espejo.atb_red._difundir()

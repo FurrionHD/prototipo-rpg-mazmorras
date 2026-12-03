@@ -473,7 +473,7 @@ func _hoja_empujon(salida: String) -> void:
 
 
 # LA BARRA DE TURNOS con el empujon (tu ficha retrocede con su estela y destella) y el numero de la EMBOSCADA con su
-# marca, tal como salen en la pelea (misma fuente y tamaño que CombatFX._TNumerosFx._soltar_numero_de).
+# marca, tal como salen en la pelea (misma fuente y tamaño que CombatFX._soltar_numero_de).
 func _hoja_barra(salida: String) -> void:
 	var tiempos: Array = [-0.05, 0.0, 0.15, 0.35, 0.6]
 	var hoja := Image.create(LADO * tiempos.size(), LADO, false, Image.FORMAT_RGBA8)

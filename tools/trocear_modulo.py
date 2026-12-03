@@ -109,6 +109,8 @@ def main():
         cadenas |= set(re.findall(r"[\"'](\w+)[\"']", t))
     es_preload = {n for n, p in por.items() if p.tipo == "const" and re.search(r"=\s*preload\(", p.texto)}
     cand = {n for n, p in por.items() if p.tipo in ("const", "var", "enum") and n not in es_preload and usos[n] and n != "_pantalla"
+            # (03/12) una var que nace con self (var arbol_basico = CombatBasico.new(self)) NO se muda: en el tema _pantalla aun es null
+            and not (p.tipo == "var" and re.search(r"\bself\b", p.texto.split("#")[0]))
             and not (p.tipo == "var" and (n in cadenas or p.texto.lstrip().startswith("@") or re.search(r":\s*\n\s+(get|set)\b", p.texto)
                                           or re.match(r"var \w+: _T\w+(?: = _T\w+\.new\(self\))?   # ", p.texto)))}
     cambia = True

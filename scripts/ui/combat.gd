@@ -74,6 +74,7 @@ var efectos = CombatEfectos.new(self)
 const CombatReacciones = preload("res://scripts/ui/combat_reacciones.gd")
 var reacciones = CombatReacciones.new(self)
 const CombatBasico = preload("res://scripts/ui/combat_basico.gd")
+var arbol_basico = CombatBasico.new(self)   # (23/11) el arbol del basico en la pelea
 const CombatDiagnostico = preload("res://scripts/ui/combat_diagnostico.gd")
 var diagnostico = CombatDiagnostico.new(self)
 const CombatMontaje = preload("res://scripts/ui/combat_montaje.gd")
@@ -633,7 +634,7 @@ func _ready() -> void:
 	# Y que siga ocupandola si la ventana cambia a mitad de pelea (ver _on_viewport_cambia).
 	get_viewport().size_changed.connect(_on_viewport_cambia)
 	# La foto de un aliado del espejo que llega con la pelea ya montada (ver combat_espejo.repintar_foto).
-	Net.fotos.llegada.connect(espejo.repintar_foto)
+	Net.fotos.llegada.connect(espejo.montaje_espejo.repintar_foto)
 
 	# ANTES que nada: _crear_bloque le cuelga a cada tarjeta su capa de efectos, asi que el nodo
 	# de FX tiene que existir antes de que se monte la primera.
@@ -800,7 +801,7 @@ func _update_hp() -> void:
 	# MULTI: repintar es exactamente "ha cambiado algo que se ve", asi que es el sitio natural para
 	# mandarles la foto a los espejos. NO se llama desde _process (solo tras cambios de verdad), asi
 	# que esto no inunda la red.
-	espejo._difundir()
+	espejo.atb_red._difundir()
 	# Un bloque por enemigo. Los muertos se siguen refrescando (su barra a 0): su bloque no
 	# desaparece, se queda apagado en su sitio.
 	for i in _bloques.size():
@@ -989,7 +990,7 @@ func _process(delta: float) -> void:
 	# ESPEJO: acercar las barras a su objetivo ANTES de pintar, para que la linea de tiempo salga
 	# suave y no a escalones de 20 Hz.
 	if _espejo:
-		espejo._interpolar_atb_espejo(delta)
+		espejo.atb_red._interpolar_atb_espejo(delta)
 	_update_timeline()  # refleja el orden de turnos siempre
 	efectos.tick_capas()   # lo que se ve de las capas y de la vida va con el golpe, no con el boton
 	# EN EL MAPA las fichas van pegadas a su cuerpo: hay que recolocarlas cada fotograma. Va aqui
@@ -1015,8 +1016,8 @@ func _process(delta: float) -> void:
 		return
 	_tick_platos(delta)   # los buffs de comida se gastan por RELOJ, no por turnos (ver mas abajo)
 	control_golpe._cortar_por_control()   # aturdido o con miedo a media carga: se le corta YA, no en su turno
-	espejo._difundir_atb(delta)
-	espejo._heartbeat_remoto(delta)   # que un turno de otro no pueda quedarse colgado para siempre
+	espejo.atb_red._difundir_atb(delta)
+	espejo.peticiones_red._heartbeat_remoto(delta)   # que un turno de otro no pueda quedarse colgado para siempre
 	# EN EL MAPA: el que tiene el turno anda. Si es un enemigo acercandose, el fotograma es suyo (el
 	# ATB esta parado y la pausa de lectura no cuenta hasta que actue).
 	if turno_mapa.tick(delta):
@@ -1130,14 +1131,14 @@ func _llega_retrasada() -> void:
 	_player.retrasando = false
 	# (02/12) SIN ESPERAR (Tajo del verdugo): si es la que llena la racha del mandoble, sale sin cargar.
 	if ab.carga_turnos > 0 and not habilidades.ArmasGrandes.sale_sin_cargar(_player, ab):
-		habilidades._empezar_carga_jugador(ab)
+		habilidades.aliados_hab._empezar_carga_jugador(ab)
 		return
 	_player.charge_left = 0
 	if turno_mapa.ataque_enemigo.tiene_carga(_player):
 		turno_mapa.ataque_enemigo.recuperar_carga(_player)
-		habilidades._soltar_la_carga()
+		habilidades.municion_hab._soltar_la_carga()
 		return
-	habilidades._pedir_soltar_carga(ab)
+	habilidades.municion_hab._pedir_soltar_carga(ab)
 
 
 # Una linea suelta al log sin tocar el mensaje principal de la accion.
@@ -1157,7 +1158,7 @@ func _log_extra(txt: String) -> void:
 # cada frase; medido con 3000 frases, cada una nueva costaba 70 ms (un tiron por golpe). Con un
 # RichTextLabel y add_text cuesta 1,3 ms a esa altura.
 #
-# En el ESPEJO las frases de la pelea llegan con la instantanea (ver espejo.aplicar_instantanea) y
+# En el ESPEJO las frases de la pelea llegan con la instantanea (ver espejo.instantanea_red.aplicar_instantanea) y
 # entran por _pintar_linea_log, sin pasar por el filtro de repetidas: ese filtro ya lo paso el
 # anfitrion, y aqui se comeria dos golpes iguales seguidos.
 var _log_lines: Array[String] = []
@@ -1235,7 +1236,7 @@ func _pintar_linea_log(texto: String) -> void:
 
 
 # El registro entero de golpe: al rehacer una pelea guardada, o cuando el espejo pide el log
-# completo porque le falta un trozo (ver espejo.aplicar_log_entero). Frases codificadas.
+# completo porque le falta un trozo (ver espejo.instantanea_red.aplicar_log_entero). Frases codificadas.
 func _rehacer_log(lineas: Array) -> void:
 	registro.rehacer(lineas)
 
@@ -1368,24 +1369,24 @@ func _log_al_final() -> void:
 	montaje._log_scroll.scroll_vertical = int(montaje._log_scroll.get_v_scroll_bar().max_value)
 # --- PUENTES a habilidades: lo llaman desde fuera por su nombre (ver combat_habilidades.gd) ---
 func soltar_carga(nombre: String, seq: int = 0) -> void:
-	habilidades.soltar_carga(nombre, seq)
+	habilidades.municion_hab.soltar_carga(nombre, seq)
 
 
 # --- PUENTES a magia: lo llaman desde fuera por su nombre (ver combat_magia.gd) ---
 func aplicar_casteo_entrante(idx_aliado: int, d: Dictionary) -> void:
-	magia.aplicar_casteo_entrante(idx_aliado, d)
+	magia.apoyo_magia.aplicar_casteo_entrante(idx_aliado, d)
 
 func hechizo_de_entrada(spell: SpellData, idx_enemigo: int, idx_lanzador: int) -> void:
-	magia.hechizo_de_entrada(spell, idx_enemigo, idx_lanzador)
+	magia.apoyo_magia.hechizo_de_entrada(spell, idx_enemigo, idx_lanzador)
 
 func lanzar_conjuro(nombre: String, seq: int = 0, reelegir: bool = false, apuntar: String = "") -> void:
-	magia.lanzar_conjuro(nombre, seq, reelegir, apuntar)
+	magia.disparo_magia.lanzar_conjuro(nombre, seq, reelegir, apuntar)
 
 func recitar_frase(idx: int, opciones: Array, nombre: String, largo: int, seq: int = 0, apuntar: String = "") -> void:
-	magia.recitar_frase(idx, opciones, nombre, largo, seq, apuntar)
+	magia.canto.recitar_frase(idx, opciones, nombre, largo, seq, apuntar)
 
 func retomar_canto(spell: SpellData, idx_frase: int, idx_lanzador: int) -> void:
-	magia.retomar_canto(spell, idx_frase, idx_lanzador)
+	magia.apoyo_magia.retomar_canto(spell, idx_frase, idx_lanzador)
 
 
 # --- PUENTES a altas: lo llaman desde fuera por su nombre (ver combat_altas.gd) ---
@@ -1419,10 +1420,10 @@ func _chips_de(c: Combatant) -> Array:
 
 # --- PUENTES a espejo: lo llaman desde fuera por su nombre (ver combat_espejo.gd) ---
 func aplicar_accion_remota(accion: Dictionary, emisor: int = 0) -> void:
-	espejo.aplicar_accion_remota(accion, emisor)
+	espejo.peticiones_red.aplicar_accion_remota(accion, emisor)
 
 func aplicar_atb(paq: PackedByteArray) -> void:
-	espejo.aplicar_atb(paq)
+	espejo.atb_red.aplicar_atb(paq)
 
 # Las huellas del mapa (lo que se apunta y lo que se carga): ver turno_mapa.huellas_red.estado_huellas.
 func aplicar_huellas(datos: PackedFloat32Array) -> void:
@@ -1432,41 +1433,41 @@ func huella_de_espejo(datos: PackedFloat32Array, emisor: int = 0) -> void:
 	turno_mapa.huellas_red.huella_de_espejo(datos, emisor)
 
 func aplicar_impactos(datos: PackedInt32Array) -> void:
-	espejo.aplicar_impactos(datos)
+	espejo.impactos_red.aplicar_impactos(datos)
 
 func aplicar_instantanea(snap: Dictionary) -> void:
-	espejo.aplicar_instantanea(snap)
+	espejo.instantanea_red.aplicar_instantanea(snap)
 
 # CODIFICADO (con el grupo de cada frase delante): es lo que viaja al espejo. El texto sigue dentro tal cual.
 func log_entero() -> Array:
 	return registro.entero_codificado()
 
 func aplicar_log_entero(lineas: Array) -> void:
-	espejo.aplicar_log_entero(lineas)
+	espejo.instantanea_red.aplicar_log_entero(lineas)
 
 func aplicar_roster(roster: Dictionary) -> void:
-	espejo.aplicar_roster(roster)
+	espejo.montaje_espejo.aplicar_roster(roster)
 
 func cerrar_espejo() -> void:
 	espejo.cerrar_espejo()
 
 func indice_de_aliado(c: Combatant) -> int:
-	return espejo.indice_de_aliado(c)
+	return espejo.guardado_espejo.indice_de_aliado(c)
 
 func marcar_dueno(c: Combatant, peer: int) -> void:
-	espejo.marcar_dueno(c, peer)
+	espejo.guardado_espejo.marcar_dueno(c, peer)
 
 func retomar(estado: Dictionary, cs: Array, filas_e: Array, texto := "La pelea sigue donde la dejasteis.") -> void:
-	espejo.retomar(estado, cs, filas_e, texto)
+	espejo.guardado_espejo.retomar(estado, cs, filas_e, texto)
 
 func estado_para_guardar(base: int = 0) -> Dictionary:
-	return espejo.estado_para_guardar(base)
+	return espejo.guardado_espejo.estado_para_guardar(base)
 
 func roster_para_espejo() -> Dictionary:
-	return espejo.roster_para_espejo()
+	return espejo.montaje_espejo.roster_para_espejo()
 
 func setup_espejo(roster: Dictionary) -> void:
-	espejo.setup_espejo(roster)
+	espejo.montaje_espejo.setup_espejo(roster)
 
 func turno_mio(idx: int, seq: int = 0, radio: float = 0.0, preps: Array = [], margen: float = 0.0) -> void:
-	espejo.turno_mio(idx, seq, radio, preps, margen)
+	espejo.guardado_espejo.turno_mio(idx, seq, radio, preps, margen)

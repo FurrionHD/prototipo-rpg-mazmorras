@@ -68,12 +68,12 @@ func test_ramas_de_la_mano() -> void:
 func test_forma_del_buey() -> void:
 	var p := Combatant.new("p", 1, Abilities.new(), 1000.0, 10.0, 10.0, 10.0)
 	var tajo: AbilityData = load(AB % "tajo_pesado")
-	cierto(Hab.forma_del_buey(p, tajo) == null, "sin la postura, la de siempre")
+	cierto(Hab._TEspadaLargaHab.forma_del_buey(p, tajo) == null, "sin la postura, la de siempre")
 	p.apply_status(StatusEffects.Id.GUARDIA_BUEY, 3)
 	var buey: AbilityData = load(AB % "guardia_del_buey")
-	cierto(Hab.forma_del_buey(p, buey) == null and p.has_status(StatusEffects.Id.GUARDIA_BUEY),
+	cierto(Hab._TEspadaLargaHab.forma_del_buey(p, buey) == null and p.has_status(StatusEffects.Id.GUARDIA_BUEY),
 		"la propia postura no sale en forma del buey (ni la gasta)")
-	var f: AbilityData = Hab.forma_del_buey(p, tajo)
+	var f: AbilityData = Hab._TEspadaLargaHab.forma_del_buey(p, tajo)
 	cierto(f != null and f.nombre == "Golpe del techo", "desde el buey, el Tajo pesado sale como Golpe del techo")
 	cierto(f.forma_solo_primero and is_equal_approx(f.dano_mult, tajo.dano_mult * 1.6) and f.estado_golpe == StatusEffects.Id.ATURDIDO,
 		"a uno, x1,6 y aturde")

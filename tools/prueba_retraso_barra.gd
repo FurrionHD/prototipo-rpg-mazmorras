@@ -123,9 +123,9 @@ func _correr() -> void:
 	print("4) por la RED: el retraso viaja con la carga")
 	e.ability_cooldowns.clear()
 	en.invocar._enemy_begin_retraso(e, tri, al)
-	var vol: Dictionary = combat.espejo._volatil(e)
+	var vol: Dictionary = combat.espejo.instantanea_red._volatil(e)
 	var copia := Combatant.new("Copia", 1, Abilities.new(), 100.0, 10.0, 5.0, 5.0)
-	combat.espejo._aplicar_volatil(copia, vol)
+	combat.espejo.instantanea_red._aplicar_volatil(copia, vol)
 	_ver(copia.charging == tri and copia.retrasando, "el espejo sabe que espera (no que carga)")
 	combat.control_golpe.interrumpir(e)
 	_ver(not e.retrasando, "cortarle la carga le quita el retraso")
@@ -198,14 +198,14 @@ func _correr() -> void:
 		_ver(is_equal_approx(float(combat._gauge[al]), 0.0) and combat._cast_box.visible,
 			"elegirlo no cuesta nada: la primera frase, ya (barra %.1f)" % combat._gauge[al])
 		var f: String = sp.frases[0]
-		combat.magia._responder_frase(f, f)
+		combat.magia.canto._responder_frase(f, f)
 		_ver(is_equal_approx(float(combat._gauge[al]), -50.0), "al decir la primera, media barra atras: %.1f" % combat._gauge[al])
 		if sp.longitud() > 1:
 			combat._gauge[al] = 0.0
 			combat._player = al
 			combat._state = combat.State.WAITING_PLAYER
 			var f2: String = sp.frases[1]
-			combat.magia._responder_frase(f2, f2)
+			combat.magia.canto._responder_frase(f2, f2)
 			_ver(is_equal_approx(float(combat._gauge[al]), 0.0), "la segunda NO se echa atras otra vez")
 
 	print("8) LA IA: se pone fuera de tu area si desde ahi sigue pegando")

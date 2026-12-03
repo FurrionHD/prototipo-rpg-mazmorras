@@ -259,7 +259,7 @@ func _correr() -> void:
 	yo.runa_concentracion_max = 5
 	var m0: float = yo.status_spell_dmg_mult()
 	for _k in 7:
-		combat.magia.concentrar(yo)
+		combat.magia.estado_magia.concentrar(yo)
 	var cargas: int = 0
 	for e in yo.statuses:
 		if e.id() == StatusEffects.Id.CONCENTRACION:
@@ -271,13 +271,13 @@ func _correr() -> void:
 	_ver(yo.has_status(StatusEffects.Id.CONCENTRACION), "dos turnos despues siguen (de hechizo en hechizo)")
 	_ver(StatusEffects.estados_que_salen(yo.statuses).filter(func(d): return int(d.get("id", -1)) == StatusEffects.Id.CONCENTRACION).is_empty(),
 		"no salen de la pelea")
-	combat.magia.desconcentrar(yo)
+	combat.magia.estado_magia.desconcentrar(yo)
 	_ver(not yo.has_status(StatusEffects.Id.CONCENTRACION) and is_equal_approx(yo.status_spell_dmg_mult(), m0),
 		"fallar una frase las quita todas")
 	_ver(_log(combat).contains("pierde la Concentración"), "y lo dice el registro")
 	var otro_pj: Combatant = combat._aliados[1] if combat._aliados.size() > 1 else null
 	if otro_pj != null:
-		combat.magia.concentrar(otro_pj)
+		combat.magia.estado_magia.concentrar(otro_pj)
 		_ver(not otro_pj.has_status(StatusEffects.Id.CONCENTRACION), "sin el set, nada")
 
 	print("10) LOS EFECTOS EN PIXEL")

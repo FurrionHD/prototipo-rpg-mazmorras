@@ -51,13 +51,13 @@ func _correr() -> void:
 	var cornada: AbilityData = load("res://resources/abilities/minotauro_cornada.tres")
 	for pide in [null, cornada, &"lanzar_puas"]:
 		for g in [AbilityData.Gesto.AUTO, AbilityData.Gesto.ATRAVESAR]:
-			var d: PackedInt32Array = E._bloques_anim(103, E.cod_anim(pide), g)
-			var r: Array = E._leer_anim(d, 0)
+			var d: PackedInt32Array = E._TImpactosRed._bloques_anim(103, E._TImpactosRed.cod_anim(pide), g)
+			var r: Array = E._TImpactosRed._leer_anim(d, 0)
 			_ver(int(r[0]) == 103 and r[1] == pide and int(r[2]) == g and int(r[3]) == d.size() and d.size() == 5,
 				"%s gesto %d" % [str(pide) if not (pide is Resource) else pide.resource_path.get_file(), g])
 	# Cortado a medias: no revienta, ocupa hasta el final y sale sin habilidad.
-	var dc: PackedInt32Array = E._bloques_anim(100, E.cod_anim(cornada), 0).slice(0, 3)
-	var rc: Array = E._leer_anim(dc, 0)
+	var dc: PackedInt32Array = E._TImpactosRed._bloques_anim(100, E._TImpactosRed.cod_anim(cornada), 0).slice(0, 3)
+	var rc: Array = E._TImpactosRed._leer_anim(dc, 0)
 	_ver(rc[1] == null and int(rc[3]) == 3, "un paquete cortado no se lee de mas")
 
 	# EN SU SALA (etapa 4, 26/10): la prueba es la sala y la pelea se abre por donde la abre ella.
@@ -94,20 +94,20 @@ func _correr() -> void:
 	print("2) el anfitrion lo apunta delante del golpe, una vez")
 	var red_antes: bool = Net.activo
 	Net.activo = true
-	esp._impactos_red = PackedInt32Array()
-	esp._ult_anim_red.clear()
-	esp._apuntar_impacto_red(e, combat._aliados[0], 5.0, false, false, -1, 0, 1.0, false, "", 7, 0,
+	esp.impactos_red._impactos_red = PackedInt32Array()
+	esp.impactos_red._ult_anim_red.clear()
+	esp.impactos_red._apuntar_impacto_red(e, combat._aliados[0], 5.0, false, false, -1, 0, 1.0, false, "", 7, 0,
 		AbilityData.Gesto.ATRAVESAR, cornada)
-	esp._apuntar_impacto_red(e, combat._aliados[1], 5.0, false, false, -1, 0, 1.0, false, "", 9, 0,
+	esp.impactos_red._apuntar_impacto_red(e, combat._aliados[1], 5.0, false, false, -1, 0, 1.0, false, "", 9, 0,
 		AbilityData.Gesto.ATRAVESAR, cornada)
-	esp._apuntar_impacto_red(e, combat._aliados[0], 3.0, false, false, -1, 0, 1.0, false, "", 11, 0)
-	var datos: PackedInt32Array = esp._impactos_red
-	esp._impactos_red = PackedInt32Array()
-	esp._ult_anim_red.clear()
+	esp.impactos_red._apuntar_impacto_red(e, combat._aliados[0], 3.0, false, false, -1, 0, 1.0, false, "", 11, 0)
+	var datos: PackedInt32Array = esp.impactos_red._impactos_red
+	esp.impactos_red._impactos_red = PackedInt32Array()
+	esp.impactos_red._ult_anim_red.clear()
 	Net.activo = red_antes
 	var marcas: int = 0
 	for j in range(0, datos.size(), 5):
-		if datos[j] == E.MARCA_ANIM and datos[j + 1] == 100:
+		if datos[j] == E._TImpactosRed.MARCA_ANIM and datos[j + 1] == 100:
 			marcas += 1
 	# Bloques: la cornada y la vuelta a "ninguna".
 	_ver(marcas == 2, "la cornada viaja una vez para los dos golpes y luego vuelve a vacio (%d cabeceras)" % marcas)
@@ -116,7 +116,7 @@ func _correr() -> void:
 	await _esperar_a(func() -> bool: return not combat._fx.ocupada(), 10.0)
 	combat._fx._cola.clear()
 	combat._espejo = true
-	esp._aplicar_impactos_ya(datos)
+	esp.impactos_red._aplicar_impactos_ya(datos)
 	var cola: Array = combat._fx._cola.duplicate()
 	combat._espejo = false
 	var anims: Array = cola.map(func(ev): return String(ev.get("anim", "")))

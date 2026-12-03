@@ -486,7 +486,7 @@ func drop_factor_piso(piso: int) -> float:
 @export_range(0.0, 1.0) var sequito_reduccion_max: float = 0.0
 
 # ============================================================
-#  SU SALA (solo lo lee el jefe del piso, ver DungeonFloor._TGeometria._decorar_sala_jefe)
+#  SU SALA (solo lo lee el jefe del piso, ver DungeonFloor._decorar_sala_jefe)
 #  La sala del jefe ya es mas grande y con los accesos mas anchos; esto es de que esta HECHA. Los
 #  cuatro motivos (losa, mancha, costra de muro y brote que alumbra) son los mismos para todos y se
 #  dibujan en gris: lo que hace que la sala del Rey Slime no se parezca a la del Minotauro es CUALES
@@ -506,7 +506,7 @@ func drop_factor_piso(piso: int) -> float:
 @export_range(0.0, 12.0) var sala_luz_radio: float = 4.5
 @export_range(0.0, 1.0) var sala_luz_intensidad: float = 0.55
 # Lo que FRENA pisar sus charcos (multiplicador de velocidad del jugador; 1 = no frenan). El limo
-# del Rey Slime se pega a los pies; la piedra del Minotauro no. Ver DungeonFloor._TGeometria.freno_en.
+# del Rey Slime se pega a los pies; la piedra del Minotauro no. Ver DungeonFloor.freno_en.
 @export_range(0.3, 1.0) var sala_freno: float = 1.0
 
 

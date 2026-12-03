@@ -209,7 +209,7 @@ func al_golpe(ab: AbilityData, p: Combatant, o: Combatant) -> Array:
 	if ab.abre_coraza > 0 and _primera("abre", o):
 		out.append(_abrir_coraza(o, ab.abre_coraza))
 	if ab.mareo_quieto > 0 and p.quieto_turno == 1 and _primera("plomo", o):   # CABEZA DE PLOMO
-		out.append(_hab._marear(o, ab.mareo_quieto))
+		out.append(_hab.maza_hab._marear(o, ab.mareo_quieto))
 	return out.filter(func(x): return String(x) != "")
 
 
@@ -260,7 +260,7 @@ func tras_golpes(ab: AbilityData, p: Combatant, reparto: Array, entraron: Array,
 			var e: Combatant = o["c"]
 			if not e.is_alive():
 				continue
-			var r: Dictionary = _hab._resolver_golpe_hab(ab, e, 0, 1, ab.repite_quieto * float(o["escala"]), " (segunda andanada)", 1.0)
+			var r: Dictionary = _hab.golpe_hab._resolver_golpe_hab(ab, e, 0, 1, ab.repite_quieto * float(o["escala"]), " (segunda andanada)", 1.0)
 			print("        " + String(r.linea))
 			total += float(r.dmg)
 			n += 1

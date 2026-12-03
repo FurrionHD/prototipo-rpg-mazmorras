@@ -324,7 +324,7 @@ static func _montar_encaje(anims: Array, esc: float) -> void:
 		return _pose({"avance": -SpriteLienzo.tramos(t, retro_keys) * (LUNGE_DIST * ENCAJE_RETRO),
 			"serpea": SpriteLienzo.tramos(t, serpea_keys),
 			"arco": SpriteLienzo.tramos(t, arco_keys)})
-	# LOS BICHOS ENCAJAN A 18 fps: es la duracion que espera CombatFX._TGestosFx.T_ENCAJE, y cuadrando las dos el
+	# LOS BICHOS ENCAJAN A 18 fps: es la duracion que espera CombatFX.T_ENCAJE, y cuadrando las dos el
 	# sprite va a su velocidad natural en vez de estirado por _pose_ajustar.
 	# OCHO DIRECCIONES (30/09): en el mapa encaja mirando hacia donde miraba.
 	_montar_animacion(anims, esc, "encaje", false, 18.0, pose, true, 8, 4)

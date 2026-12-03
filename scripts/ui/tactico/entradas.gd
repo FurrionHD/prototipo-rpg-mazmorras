@@ -40,10 +40,10 @@ func _entrar_andando(c: Combatant, cuerpo: Node2D) -> void:
 	# Y A LOS ESPEJOS YA (11/10): el desliz viaja en el paquete de golpes, que sale al acabar la PROXIMA accion. Hasta
 	# entonces, en la pantalla de su dueño seguia fuera, en fila, y luego saltaba dentro de golpe. Se manda ahora si no
 	# habia nada a medias en el paquete (no se parte el de una accion).
-	var nada_a_medias: bool = _pantalla.espejo._impactos_red.is_empty()
+	var nada_a_medias: bool = _pantalla.espejo.impactos_red._impactos_red.is_empty()
 	_tm.deslices.pedir_desliz(c, q, Mod.Desliz.YA, 0, clampf(d / ENTRADA_VEL, 0.2, 1.5))
 	if nada_a_medias:
-		_pantalla.espejo._soltar_impactos_red()
+		_pantalla.espejo.impactos_red._soltar_impactos_red()
 
 
 func _preparar_altas() -> void:

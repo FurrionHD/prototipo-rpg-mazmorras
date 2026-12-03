@@ -24,7 +24,7 @@ func _init(pantalla: Pantalla) -> void:
 # la suya, mientras apunta, la pinta ella misma sin esperar a la red.
 #
 # UNA HUELLA = 15 floats: [cod, clase, tipo, cx, cy, ox, oy, dx, dy, radio, apertura, nucleo, tramos,
-# ancho, ancho_fin]. cod = el codigo de siempre del combatiente (espejo._cod_combatiente). clase 0 =
+# ancho, ancho_fin]. cod = el codigo de siempre del combatiente (espejo.atb_red._cod_combatiente). clase 0 =
 # apuntando, 1 = carga. En la LINEA el radio es su largo; ancho y ancho_fin solo los mira ella.
 const FLOATS_HUELLA := 17   # (05/11, protocolo 69) + el abanico de la linea y su angulo
 const CLASE_APUNTANDO := 0
@@ -65,7 +65,7 @@ static func _desempaquetar(d: PackedFloat32Array, i: int) -> Array:
 
 
 func _cod(c: Combatant) -> int:
-	return _pantalla.espejo._cod_combatiente(c)
+	return _pantalla.espejo.atb_red._cod_combatiente(c)
 
 
 # Apunta (o borra, con f = null) una huella en la lista que se reparte. Solo en quien lleva la pelea.
@@ -103,7 +103,7 @@ func _enviar_mi_huella(f, nucleo: float, f_escudo = null) -> void:
 func huella_de_espejo(d: PackedFloat32Array, emisor: int) -> void:
 	if _pantalla._espejo or d.size() < 2:
 		return
-	var c: Combatant = _pantalla.espejo._de_codigo(int(d[0]))
+	var c: Combatant = _pantalla.espejo.impactos_red._de_codigo(int(d[0]))
 	if c == null or c != _pantalla._player or int(_pantalla.salidas._dueno_aliado.get(c, 0)) != emisor:
 		return
 	if int(d[1]) < 0 or d.size() < FLOATS_HUELLA:
@@ -127,7 +127,7 @@ func _tick_huellas(delta: float) -> void:
 		# (06/10: solo la de APUNTAR (y su escudazo) es de un turno. Antes se miraba solo la savia, y los rastros, nubes y
 		# burbujas -y el pisoton de una carga- se dejaban de mandar fuera del turno de un jugador hasta que cambiaban.)
 		if (int(d[1]) == CLASE_APUNTANDO or int(d[1]) == CLASE_ESCUDAZO) and (_pantalla._state != _pantalla.State.WAITING_PLAYER
-				or _pantalla.espejo._de_codigo(int(d[0])) != _pantalla._player):
+				or _pantalla.espejo.impactos_red._de_codigo(int(d[0])) != _pantalla._player):
 			_huellas_red.erase(cod)
 			_huellas_cambiadas = true
 	_t_huellas += delta
@@ -166,10 +166,10 @@ func aplicar_huellas(d: PackedFloat32Array) -> void:
 		# LOS CHARCOS no son una huella de aviso: se pintan como charco (y se secan con lo que les queda).
 		if Mod._TCharcos.es_clase_charco(int(x[1])):
 			var clave_c: String = Mod._TCharcos.clave_charco(int(x[1]), int(x[0]))
-			_tm.charcos_vista._charco_visible(clave_c, x[2], float(x[3]), _pantalla.espejo._de_codigo(int(x[0])))
+			_tm.charcos_vista._charco_visible(clave_c, x[2], float(x[3]), _pantalla.espejo.impactos_red._de_codigo(int(x[0])))
 			charcos_vivos.append(clave_c)
 			continue
-		var c: Combatant = _pantalla.espejo._de_codigo(int(x[0]))
+		var c: Combatant = _pantalla.espejo.impactos_red._de_codigo(int(x[0]))
 		if int(x[1]) != CLASE_CARGA and _tm._apuntando != null and c == _tm._quien:
 			continue
 		var clave: String = "red_%d_%d" % [int(x[0]), int(x[1])]

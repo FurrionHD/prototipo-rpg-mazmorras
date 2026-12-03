@@ -789,7 +789,7 @@ var _ver_hasta: float = 0.0
 
 func _tras_verlo(e: Combatant, f: Callable) -> void:
 	var dur: float = _pantalla._fx.arrancar_cola() if _pantalla._fx != null else 0.0
-	_pantalla.espejo._soltar_impactos_red()
+	_pantalla.espejo.impactos_red._soltar_impactos_red()
 	_quien = e
 	_cuerpo = cuerpo_de(e)
 	_foco = _cuerpo
@@ -1179,13 +1179,13 @@ func _terminar() -> void:
 
 # EL CIRCULO QUE SE ESTA VIENDO, para que los espejos pinten el mismo: [quien, x, y, radio]. 'quien'
 # es el codigo de siempre del combatiente (aliados tal cual, enemigos desde 100; ver
-# espejo._cod_combatiente), -1 si no anda nadie. Viaja al final del paquete de la barra de turnos.
+# espejo.atb_red._cod_combatiente), -1 si no anda nadie. Viaja al final del paquete de la barra de turnos.
 # Radio 0 (recitando entre frases: no se anda) viaja igual: no pinta circulo, pero la camara se va con el
 # (03/10, lo vio el jefe: "cuando estoy casteando la camara se queda en el ultimo que hizo una accion").
 func estado_red() -> PackedFloat32Array:
 	if _fase == Fase.NADA or _quien == null:
 		return PackedFloat32Array([-1.0, 0.0, 0.0, 0.0])
-	return PackedFloat32Array([float(_pantalla.espejo._cod_combatiente(_quien)),
+	return PackedFloat32Array([float(_pantalla.espejo.atb_red._cod_combatiente(_quien)),
 		_inicio.x, _inicio.y, _radio])
 
 
@@ -1204,7 +1204,7 @@ func aplicar_red(d: PackedFloat32Array) -> void:
 		arena.poner_circulo(Vector2(d[1], d[2]), d[3], cod >= 100)
 	# La camara, con quien tiene el turno aunque lo mueva otra maquina (tambien el que recita, sin circulo).
 	if cod >= 0:
-		var c_red: Combatant = _pantalla.espejo._de_codigo(cod)
+		var c_red: Combatant = _pantalla.espejo.impactos_red._de_codigo(cod)
 		if c_red != null and cuerpo_de(c_red) != null:
 			_foco = cuerpo_de(c_red)
 
@@ -1440,7 +1440,7 @@ const _OJOS_CAMADA := preload("res://shaders/ojos_camada.gdshader")
 #  EL PASO Y EL AVANCE (estoque, 24/09)
 # ------------------------------------------------------------
 # Los dos MUEVEN al que la lanza deslizandose (no aparece de golpe como el salto). Lo decide quien lleva
-# la pelea y viaja al espejo como el salto (espejo._apuntar_desliz_red). Cuando arranca:
+# la pelea y viaja al espejo como el salto (espejo.impactos_red._apuntar_desliz_red). Cuando arranca:
 #   ANTES   al empezar su gesto: das el paso y luego la estocada (Paso ligero sin nadie al alcance)
 #   TRAS    al acabar sus golpes: la estocada y luego el paso (Paso ligero con alguien pegado)
 #   YA      en el acto: no hay golpe que esperar (Paso ligero sin nadie)

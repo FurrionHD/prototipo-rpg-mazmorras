@@ -255,7 +255,7 @@ func _propio_florecido(e: Combatant, ab: AbilityData, tocados: Array = []) -> Ar
 		e.guardia_contra_escudo = ab.contra_con_escudo
 		out.append("se pone en guardia: devolverá lo que esquive")
 		# (26/11) En guardia con rodela: el escudo arriba tambien (ver CombatHabilidades.poner_guardia).
-		if _pantalla.CombatHabilidades.lleva_rodela(e) and not ab.contra_con_escudo:
+		if _pantalla.CombatHabilidades._TArbolGolpeHab.lleva_rodela(e) and not ab.contra_con_escudo:
 			_pantalla.acciones._poner_en_defensa(e)
 	# (fase 3) SU FILO / SU MANTO: el hechizo de imbuir, a si mismo.
 	var sp_imb: SpellData = ab.get_meta(&"hechizo") if ab.has_meta(&"hechizo") else null

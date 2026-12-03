@@ -62,7 +62,7 @@ static func tam_deseado(enemigos: int) -> Vector2i:
 	return (TAM_BASE + Vector2i(extra, extra)).min(TAM_MAX)
 
 
-# La celda que contiene un punto en pixeles. Mismo criterio que DungeonFloor._TAvisosPiso.celda_de_px (floor):
+# La celda que contiene un punto en pixeles. Mismo criterio que DungeonFloor.celda_de_px (floor):
 # si los dos no coinciden, la arena se dibuja medio desplazada respecto a donde estan los cuerpos.
 static func celda_de_px(p: Vector2) -> Vector2i:
 	return Vector2i(floori(p.x / float(DungeonGenerator.CELDA)),

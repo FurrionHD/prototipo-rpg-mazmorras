@@ -197,7 +197,7 @@ func _pelea() -> void:
 	_ver(not bool(tm.pasivas_vista._costra_var.get(cu, true)), "y se le vuelve a ver con su ambar")
 	# EL ESPEJO: viaja en la instantanea (campo 12).
 	toc.costra = toc.costra_max * 0.25
-	var v: Array = combat.espejo._valores([toc])[0]
+	var v: Array = combat.espejo.instantanea_red._valores([toc])[0]
 	_ver(v.size() > 12 and is_equal_approx(float(v[12][0]), toc.costra) and is_equal_approx(float(v[12][1]), toc.costra_max),
 		"la costra viaja al espejo (campo 12)")
 
@@ -255,7 +255,7 @@ func _pelea() -> void:
 	_ver(g.hinchazon == 3, "sin pasar de 3")
 	tm.pasivas_vista._tick_hinchazon()
 	_ver(int(tm.pasivas_vista._hincha_var.get(tm.cuerpo_de(g), 0)) == 3, "y se le ve hinchada (su hoja h3)")
-	var vg: Array = combat.espejo._valores([g])[0]
+	var vg: Array = combat.espejo.instantanea_red._valores([g])[0]
 	_ver(int(vg[12][2]) == 3, "la hinchazon viaja al espejo")
 	yo.current_hp = yo.max_hp
 	tm.agarres.soltar_pegada(g, "")

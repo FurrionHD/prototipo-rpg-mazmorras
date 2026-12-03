@@ -4,7 +4,6 @@
 # ============================================================
 extends RefCounted
 
-const CombatBasico = preload("res://scripts/ui/combat_basico.gd")
 const Mod = preload("res://scripts/ui/combat.gd")
 
 var _pantalla   # la capa que pinta (un Node: no cuenta referencias, no hay circulo)
@@ -14,7 +13,6 @@ func _init(capa) -> void:
 	_pantalla = capa
 
 
-var arbol_basico = CombatBasico.new(_pantalla)   # (23/11) el arbol del basico en la pelea
 
 
 # CAE UN ENEMIGO. Ojo: esto NO termina el combate (de eso se encargan quienes llaman, mirando
@@ -203,15 +201,15 @@ func _disparar_un_seguimiento(esc: Combatant, obj: Combatant, pct: float, inst, 
 		_pantalla.efectos._fx_tanda(i)   # los dos golpes son dos, no uno: cada uno con su tanda
 		# (24/11, el jefe) EL SEGUIMIENTO ES UN BASICO al pct: con la linea de daño de su arbol, la defensa que ignora y,
 		# tras acertar, sus facultades (el sangrado de la daga...). Lo de antes y lo de despues, como _golpe_basico.
-		var mult_antes_s: float = arbol_basico.mult_antes(esc, obj)
-		var r := StatsMath.resolve_attack(esc, obj, _pantalla.pasivas_mult.enemigo_defiende(obj, esc), -1.0, crit_extra, arbol_basico.penetra(esc))
+		var mult_antes_s: float = _pantalla.arbol_basico.mult_antes(esc, obj)
+		var r := StatsMath.resolve_attack(esc, obj, _pantalla.pasivas_mult.enemigo_defiende(obj, esc), -1.0, crit_extra, _pantalla.arbol_basico.penetra(esc))
 		_pantalla.pasivas_mult._aplicar_pasivas(r, esc, obj)
 		if r.evaded:
 			_pantalla._log_extra("%s %s pero %s lo esquiva. 💨" % [esc.nombre, verbo if verbo != "" else "entra detrás", obj.nombre])
 			_pantalla.efectos._fx_golpe(esc, obj, 0.0, false, true, Elementos.Elemento.NINGUNO, estilo)
 			continue
 		var dmg: float = float(r.damage) * pct * m_mano * esc.mult_arbol_basico * mult_antes_s \
-			* arbol_basico.mult_despues(esc, r)
+			* _pantalla.arbol_basico.mult_despues(esc, r)
 		var elem_dmg: float = float(r.get("dmg_imbue", 0.0))
 		var vida_antes_s: float = obj.current_hp
 		obj.take_damage(dmg)
@@ -237,7 +235,7 @@ func _disparar_un_seguimiento(esc: Combatant, obj: Combatant, pct: float, inst, 
 		# entraba gratis --, pero lo demas no estaba: ni se gastaban los amplificadores, ni se
 		# tiraban los estados, asi que el veneno del Filo emponzoñado NO PRENDIA NUNCA por aqui.
 		if elem_dmg > 0.0:
-			_pantalla.magia._gastar_amplificadores(obj, esc.imbue_elemento)
+			_pantalla.magia.textos_magia._gastar_amplificadores(obj, esc.imbue_elemento)
 			imbuido = true
 		for nom in esc.roll_on_hit(obj):
 			linea += "  Causa %s a %s." % [nom, _pantalla._etq(obj)]
@@ -246,7 +244,7 @@ func _disparar_un_seguimiento(esc: Combatant, obj: Combatant, pct: float, inst, 
 			linea += "  ⚡ Causa %s a %s." % [imb, _pantalla._etq(obj)]
 			imbuido = true
 		# (24/11) las facultades del arbol del basico, como en cualquier basico que acierta
-		linea += arbol_basico.tras_acierto(esc, obj, dmg, r, vida_antes_s)
+		linea += _pantalla.arbol_basico.tras_acierto(esc, obj, dmg, r, vida_antes_s)
 		# (24/11) CRITICO EN CADENA (arbol del Oportunista): el que critea le da una entrada mas, hasta su tope.
 		if oport != null and r.crit and int(oport.d.get("cadena", 0)) > int(oport.d.get("cadena_hecha", 0)):
 			oport.d["cadena_hecha"] = int(oport.d.get("cadena_hecha", 0)) + 1
@@ -258,7 +256,7 @@ func _disparar_un_seguimiento(esc: Combatant, obj: Combatant, pct: float, inst, 
 	# UNA carga de imbuicion por ENTRADA, no por golpe: la misma regla que las habilidades ("una
 	# habilidad = un uso, traiga los golpes que traiga"). Solo si de verdad ha entrado algo.
 	if conecto and imbuido:
-		_pantalla.magia._gastar_imbue()
+		_pantalla.magia.textos_magia._gastar_imbue()
 	# (24/11) SIN DEJAR RASTRO y APROVECHADO (arbol del Oportunista): tras entrar, se esconde y/o recupera energia.
 	if conecto and oport != null:
 		if int(oport.d.get("oculto", 0)) > 0:

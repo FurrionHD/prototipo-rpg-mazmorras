@@ -446,7 +446,7 @@ func _enemy_turn(e: Combatant) -> void:
 		msg = "¡Crítico! %s ataca a %s y le inflige %s de daño. 💥" % [_pantalla._etq(e), obj.nombre, _pantalla._n(dmg)]
 	else:
 		msg = "%s ataca a %s y le inflige %s de daño." % [_pantalla._etq(e), obj.nombre, _pantalla._n(dmg)]
-	msg += _pantalla.magia._elem_golpe_txt(result, e.elemento_ataque)
+	msg += _pantalla.magia.textos_magia._elem_golpe_txt(result, e.elemento_ataque)
 	if bool(_pantalla._defendiendo.get(obj, false)):
 		msg += "  %s estaba en guardia y recibe menos. 🛡️" % obj.nombre
 	# Aturdir/retrasar del enemigo (si algun dia lleva arma contundente).
@@ -874,7 +874,7 @@ func _enemy_use_ability(e: Combatant, ab: AbilityData, victima: Combatant = null
 		if tocados.size() <= 1:
 			titulo += " → %s" % _pantalla._etq(obj)
 		var sin_dar: String = "… falla el golpe." if rastro.size() == 1 else "… falla los %d golpes." % rastro.size()
-		msg = _pantalla.magia._log_desglose(titulo, rastro, tocados, dano_por_obj, total, sin_dar)
+		msg = _pantalla.magia.textos_magia._log_desglose(titulo, rastro, tocados, dano_por_obj, total, sin_dar)
 	else:
 		msg = "%s usa %s" % [_pantalla._etq(e), ab.nombre]
 		# SOLO SOBRE SI MISMO (la Ignicion): sin daño y sin nada que vaya al objetivo. Decia "usa Ignición contra
@@ -904,7 +904,7 @@ func _enemy_use_ability(e: Combatant, ab: AbilityData, victima: Combatant = null
 			nombres_def.append(c.nombre)
 		msg += "  🛡️ %s aguanta%s en guardia (menos daño)." % [
 			", ".join(nombres_def), "" if defendieron.size() == 1 else "n"]
-	msg += _pantalla.magia._elem_reparto_txt(e.elemento_ataque, mult_por_obj)
+	msg += _pantalla.magia.textos_magia._elem_reparto_txt(e.elemento_ataque, mult_por_obj)
 	# Que se CHUPA lo que te saca. Sin decirlo, un bicho que drena se lee como un bicho que
 	# simplemente no baja de vida, y eso parece un fallo en vez de su mecanica.
 	# EL RAYO SE VACIA al acabar la habilidad ENTERA (no por objetivo: el segundo de la linea recibe la misma carga).

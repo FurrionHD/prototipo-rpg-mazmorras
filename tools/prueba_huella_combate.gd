@@ -52,7 +52,7 @@ func _comparar_numeros(pelea: Node, espejo: Node, escenario: String) -> int:
 	var malos: Array = []
 	for i in mini((pelea.get("_aliados") as Array).size(), (espejo.get("_aliados") as Array).size()):
 		var real: Array = CombateDetalle.numeros_aliado(pelea._aliados[i])
-		var visto: Array = espejo.espejo.numeros_de(espejo._aliados[i])
+		var visto: Array = espejo.espejo.instantanea_red.numeros_de(espejo._aliados[i])
 		if visto.size() != real.size():
 			malos.append("%d sin numeros" % i)
 			continue

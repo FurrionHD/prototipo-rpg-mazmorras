@@ -98,9 +98,9 @@ func _correr() -> void:
 	await _foto("1_pelea")
 	# (01/12) LA COLOCACION: el examen de frases de la magia con un enemigo apuntado (la ficha del objetivo a la derecha).
 	combat._target_idx = 1
-	combat.magia._pintar_test(0, ["Arde", "Brasa", "Ceniza", "Humo"], "Prueba corta", 3, "")
+	combat.magia.canto._pintar_test(0, ["Arde", "Brasa", "Ceniza", "Humo"], "Prueba corta", 3, "")
 	await _foto("3_frases_cortas")
-	combat.magia._pintar_test(0, ["Que el fuego de las profundidades responda a mi voz",
+	combat.magia.canto._pintar_test(0, ["Que el fuego de las profundidades responda a mi voz",
 		"Ceniza que vuelve a ser llama en mis manos", "Por la brasa que nunca se apaga del todo",
 		"Humo que se enrosca alrededor del que me mira"], "Prueba larga", 3, "")
 	await _foto("4_frases_largas")

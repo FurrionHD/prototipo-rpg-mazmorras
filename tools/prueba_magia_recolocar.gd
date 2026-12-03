@@ -131,7 +131,7 @@ func _correr() -> void:
 	# LO QUE LLEGA DEL ESPEJO pasa por el mismo recorte.
 	combat._player = quien
 	combat._casteos[quien] = {"spell": desc, "idx": 1, "punto": base}
-	combat.magia.aplicar_reapunte(base + Vector2(0, -500), null)
+	combat.magia.disparo_magia.aplicar_reapunte(base + Vector2(0, -500), null)
 	var llego: Vector2 = combat._casteos[quien]["punto"]
 	_ver(llego.distance_to(base) <= 30.5, "un punto de la red 500 px mas alla se queda a %.1f px" % llego.distance_to(base))
 	combat._casteos.erase(quien)
@@ -162,8 +162,8 @@ func _correr() -> void:
 	combat._state = combat.State.WAITING_PLAYER
 	combat._casteos[quien] = {"spell": filo, "idx": filo.longitud(), "punto": t.pies_de(b), "aliado": b}
 	combat._huidos[b] = true
-	_ver(combat.magia._aliado_huyo(), "el Filo iba a %s, que ha huido: lo sabe" % b.nombre)
-	combat.magia._pintar_disparo(filo.nombre, true)
+	_ver(combat.magia.disparo_magia._aliado_huyo(), "el Filo iba a %s, que ha huido: lo sabe" % b.nombre)
+	combat.magia.disparo_magia._pintar_disparo(filo.nombre, true)
 	_ver(t.apuntado.esta_apuntando(), "al lanzarlo pide elegir a otro (apuntando)")
 	# El raton cerca (no encima) de 'otro': el circulo le engancha.
 	var ro: Rect2 = t.bulto_de(otro)

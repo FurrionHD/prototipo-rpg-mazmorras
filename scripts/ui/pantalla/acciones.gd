@@ -135,13 +135,13 @@ func _ganar_mana_golpe(basico: bool = false) -> float:
 	var cuanto: float = StatsMath.mp_por_golpe()
 	if basico:
 		# (23/11) + lo del arbol del baston (piso 4 de cada nivel: +0,5 puntos)
-		cuanto = maxf(cuanto, (_pantalla._player.mana_golpe_pct + _pantalla.muertes.arbol_basico.mana_extra(_pantalla._player)) * _pantalla._player.max_mp)
+		cuanto = maxf(cuanto, (_pantalla._player.mana_golpe_pct + _pantalla.arbol_basico.mana_extra(_pantalla._player)) * _pantalla._player.max_mp)
 	_pantalla._player.regen_mana(cuanto)
 	return _pantalla._player.current_mp - antes
 
 
 func _accion_atacar() -> void:
-	if _pantalla.espejo._enviar_si_espejo("atacar"):
+	if _pantalla.espejo.volcado_red._enviar_si_espejo("atacar"):
 		return
 	# ENRAIZADO: el basico se convierte en CEDER EL TURNO. Va aqui abajo, DESPUES del envio al
 	# espejo, y no en el boton: el anfitrion despacha por esta misma funcion el "atacar" que le
@@ -161,7 +161,7 @@ func _accion_atacar() -> void:
 	elif _pantalla._player.fac("barrido") > 0.0:
 		# (23/11) BARRIDO (arbol del basico del mandoble): el basico barre un cono hacia el objetivo; los demas de dentro
 		# se llevan el % de la facultad.
-		for e in _pantalla.muertes.arbol_basico.barridos(_pantalla._player, obj):
+		for e in _pantalla.arbol_basico.barridos(_pantalla._player, obj):
 			blancos.append({"c": e, "escala": _pantalla._player.fac("barrido"), "nota": "barrido"})
 	# Excelia: atacar sube Fuerza aunque el enemigo esquive (has practicado el
 	# golpe). arma_factor = motion_value de la MANO ACTIVA (KAN-82); tope fisico (5).
@@ -197,10 +197,10 @@ func _accion_atacar() -> void:
 	# mano pega tambien, con su propio arbol) y el ESCUDAZO DE SEGUIDA (espada larga con escudo).
 	if bool(aciertos[0]) and obj.is_alive():
 		var dob: float = _pantalla._player.fac("doble")
-		if dob > 0.0 and _pantalla.muertes.arbol_basico.dos_del_mismo_tipo(_pantalla._player) and randf() < dob:
+		if dob > 0.0 and _pantalla.arbol_basico.dos_del_mismo_tipo(_pantalla._player) and randf() < dob:
 			var idx: int = _pantalla._player._hand_idx
 			_pantalla._player.set_active_hand(1 - idx)
-			_golpe_basico(obj, float(_pantalla.muertes.arbol_basico.param_mano(_pantalla._player, "doble", "dano", 0.5)), "golpe doble", false,
+			_golpe_basico(obj, float(_pantalla.arbol_basico.param_mano(_pantalla._player, "doble", "dano", 0.5)), "golpe doble", false,
 				_pantalla.efectos._estilo_de_habilidad(null, _pantalla._player), _pantalla._player.current_hand_name(), _pantalla._player.motion_value, pj_atacante)
 			_pantalla._player.set_active_hand(idx)
 			CombatBasico._salta("doble")
@@ -213,17 +213,17 @@ func _accion_atacar() -> void:
 		var clavada: Combatant = blancos[ultimo]["c"] if bool(aciertos[ultimo]) else null
 		var al_suelo: Vector2 = _pantalla.turno_mapa.disparos.detras_de(_pantalla._player, blancos[ultimo]["c"])
 		_pantalla._player.municion_disparada.append({"md": tiro["md"], "cal": int(tiro["cal"]), "en": clavada, "pos": al_suelo})
-	_pantalla.magia._gastar_imbue()   # blandir el arma gasta un uso, acierte o falle
+	_pantalla.magia.textos_magia._gastar_imbue()   # blandir el arma gasta un uso, acierte o falle
 	# DURABILIDAD: blandir el arma la desgasta (acierte o falle: has dado el golpe). Los puños
 	# (main vacio) no se gastan (lo filtra Game.desgaste.desgastar_arma).
 	Game.desgaste.desgastar_arma(_pantalla._player.current_hand_slot(), pj_atacante)
 	# El ataque basico REGENERA energia (KAN-57): te "cargas" pegando. Las armas PESADAS reponen mas
 	# por golpe (su energia_regen propia): pegan menos veces, asi que cada golpe carga mas.
 	# (23/11) con la linea del arbol del basico de esta mano (Combatant.arbol_mano: piso 8 y 12 de cada nivel).
-	_pantalla._player.regen_energy(_pantalla.muertes.arbol_basico.energia(_pantalla._player, _pantalla._player.energia_regen if _pantalla._player.energia_regen > 0.0 else ATTACK_ENERGY_REGEN))
+	_pantalla._player.regen_energy(_pantalla.arbol_basico.energia(_pantalla._player, _pantalla._player.energia_regen if _pantalla._player.energia_regen > 0.0 else ATTACK_ENERGY_REGEN))
 	# (24/11) SALIR DE LAS SOMBRAS: si este basico ha entrado oculto, el sigilo se gasta.
 	if aciertos.has(true):
-		_pantalla.habilidades.gastar_salir_de_sombras(_pantalla._player)
+		_pantalla.habilidades.arbol_golpe_hab.gastar_salir_de_sombras(_pantalla._player)
 	_pantalla._update_hp()
 	_pantalla._player.advance_hand()  # dual-wield: el proximo golpe sera con la otra mano
 	_pantalla.turno_jugador._fin_de_eleccion()
@@ -238,7 +238,7 @@ func _accion_atacar() -> void:
 		if not tocados.has(v):
 			tocados.append(v)
 	# EL SET FILO DE AIRE: el golpe a uno sigue por detras con un corte de viento.
-	for v in _pantalla.habilidades.filo_de_aire(_pantalla._player, null, tocados, obj):
+	for v in _pantalla.habilidades.efectos_hab.filo_de_aire(_pantalla._player, null, tocados, obj):
 		if not tocados.has(v):
 			tocados.append(v)
 	_pantalla.final_pelea._tras_accion_jugador_varios(tocados)
@@ -281,9 +281,9 @@ func _golpe_basico(obj: Combatant, escala: float, nota: String, principal: bool,
 	var def_e: bool = _pantalla.pasivas_mult.enemigo_defiende(obj, _pantalla._player)
 	# EL ARBOL DEL BASICO (23/11, combat_basico.gd): lo que mira antes (objetivo, tu vida...) y la defensa que ignora;
 	# despues, el critico y el aturdir.
-	var mult_antes: float = _pantalla.muertes.arbol_basico.mult_antes(_pantalla._player, obj)
-	var result := StatsMath.resolve_attack(_pantalla._player, obj, def_e, -1.0, 0.0, _pantalla.muertes.arbol_basico.penetra(_pantalla._player))
-	escala *= _pantalla._player.mult_arbol_basico * mult_antes * _pantalla.muertes.arbol_basico.mult_despues(_pantalla._player, result) \
+	var mult_antes: float = _pantalla.arbol_basico.mult_antes(_pantalla._player, obj)
+	var result := StatsMath.resolve_attack(_pantalla._player, obj, def_e, -1.0, 0.0, _pantalla.arbol_basico.penetra(_pantalla._player))
+	escala *= _pantalla._player.mult_arbol_basico * mult_antes * _pantalla.arbol_basico.mult_despues(_pantalla._player, result) \
 		* (1.0 + _pantalla._player.sigilo("golpe"))   # (24/11) Salir de las sombras (Desaparecer): pegando oculto
 	# (27/11, espada larga) EL BASICO DESDE EL BUEY: el Tajo del buey, x1,5, y la postura se gasta.
 	var buey_b = _pantalla._player.get_status(StatusEffects.Id.GUARDIA_BUEY)
@@ -337,7 +337,7 @@ func _golpe_basico(obj: Combatant, escala: float, nota: String, principal: bool,
 		_pantalla.boca_simas_golpe(_pantalla._player, result.damage)
 		# El filo imbuido tambien gasta lo que lo amplificaba (arma de Rayo sobre un Mojado).
 		if float(result.get("dmg_imbue", 0.0)) > 0.0:
-			_pantalla.magia._gastar_amplificadores(obj, _pantalla._player.imbue_elemento)
+			_pantalla.magia.textos_magia._gastar_amplificadores(obj, _pantalla._player.imbue_elemento)
 		if corte_mapa:
 			_pantalla.efectos.soltar_suelo()
 		_pantalla.salidas._dps_add("Básico (%s)" % con_arma, result.damage)
@@ -356,13 +356,13 @@ func _golpe_basico(obj: Combatant, escala: float, nota: String, principal: bool,
 			txt = "%s golpea con %s%s e inflige %s de daño." % [_pantalla._player.nombre, con_arma, de_nota, Mod._n(result.damage)]
 		# Cuanto de ese daño lo ha puesto la IMBUICION, y si el objetivo era debil/resistente
 		# a ella. Sin esto el bonus elemental era invisible: el daño total no lo delata.
-		txt += _pantalla.magia._imbue_dmg_txt(result)
+		txt += _pantalla.magia.textos_magia._imbue_dmg_txt(result)
 		# Aturdir/retrasar (arma contundente): el enemigo pierde tempo (barra ATB).
 		# Retraso parcial normal; si el golpe fue CRITICO, aturdimiento completo.
 		if result.aturde:
-			txt += _pantalla.control_golpe._aplicar_aturdir(obj, result.crit, _pantalla.muertes.arbol_basico.arrastre(_pantalla._player))
+			txt += _pantalla.control_golpe._aplicar_aturdir(obj, result.crit, _pantalla.arbol_basico.arrastre(_pantalla._player))
 		# EL ARBOL DEL BASICO: todo lo que pasa tras acertar (estados, energia, los tuyos...).
-		txt += _pantalla.muertes.arbol_basico.tras_acierto(_pantalla._player, obj, float(result.damage), result, vida_antes)
+		txt += _pantalla.arbol_basico.tras_acierto(_pantalla._player, obj, float(result.damage), result, vida_antes)
 		# Estados "al golpear" del jugador (arma; futuro: sangrado de cortantes).
 		for nom in _pantalla._player.roll_on_hit(obj):
 			txt += "  Causa %s a %s." % [nom, _pantalla._etq(obj)]
@@ -427,11 +427,11 @@ func _recoger_flechas() -> void:
 # si lo decidiera el con sus posiciones, dos pixeles de diferencia harian que tu pantalla dijera
 # Pasar y la suya huyera. Lo que eliges es lo que viaja.
 func _accion_esperar() -> void:
-	if _pantalla.espejo._enviar_si_espejo("esperar"):
+	if _pantalla.espejo.volcado_red._enviar_si_espejo("esperar"):
 		return
 	var basico: float = _pantalla._player.energia_regen if _pantalla._player.energia_regen > 0.0 else ATTACK_ENERGY_REGEN
 	_pantalla._player.regen_energy(basico * PASAR_ENERGIA_FRAC)
-	# ENROSCADO: pasar es forcejear, con su probabilidad de soltarse (CombatTactico._TAgarres.forcejear).
+	# ENROSCADO: pasar es forcejear, con su probabilidad de soltarse (CombatTactico.forcejear).
 	if _pantalla._player.enroscado():
 		_pantalla._set_log(_pantalla.turno_mapa.agarres.forcejear(_pantalla._player))
 	else:
@@ -456,14 +456,14 @@ func _poner_en_defensa(c: Combatant) -> void:
 # en tu contra a la MITAD (no los anula, ver StatsMath.DEFEND_CRIT_MULT) hasta tu siguiente turno.
 # Cuesta el turno (no atacas).
 func _accion_defender() -> void:
-	if _pantalla.espejo._enviar_si_espejo("defender"):
+	if _pantalla.espejo.volcado_red._enviar_si_espejo("defender"):
 		return
 	_pantalla._player.spend_energy(Mod._TSalidas.DEFEND_ENERGY_COST)   # Defender consume energia (KAN-57)
 	_poner_en_defensa(_pantalla._player)
 	var fac_txt: String = _facultades_al_defender(_pantalla._player)
 	if _pantalla._fx != null:
 		_pantalla._fx.arrancar_cola()
-	_pantalla.espejo._soltar_impactos_red()
+	_pantalla.espejo.impactos_red._soltar_impactos_red()
 	_pantalla._set_log("%s se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️" % _pantalla._player.nombre + fac_txt)
 	_pantalla._update_hp()
 	_pantalla.turno_jugador._fin_de_eleccion()
@@ -522,7 +522,7 @@ func _accion_huir() -> void:
 	# EL QUE HUYE PASA A IR EN CABEZA DE SU GRUPO (12/10, lo pidio el jefe: "que se quede en la posicion desde la que
 	# sales"). Se apunta aqui y lo aplica Game al cerrar la pantalla, en la maquina de ese jugador y solo con SU grupo.
 	var pj_huye: PersonajeData = Game.pj_mio_de(_pantalla._player)
-	if _pantalla.espejo._enviar_si_espejo("huir"):
+	if _pantalla.espejo.volcado_red._enviar_si_espejo("huir"):
 		Game.apuntar_huida(pj_huye, true)   # en un espejo: solo cuenta si de verdad me voy (ver Game)
 		return
 	var perseguidor: Combatant = _mas_rapido()

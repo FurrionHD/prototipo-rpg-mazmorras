@@ -782,7 +782,7 @@ func _rejilla_stats(c: Combatant) -> void:
 	# elegir), asi que calcular aqui enseñaba "Defensa 0 / Velocidad 0" aunque en la pelea de verdad no lo
 	# fueran. Los numeros los calcula quien ejecuta la pelea con esta misma funcion y llegan en la
 	# instantanea (combat_espejo._valores). Si aun no han llegado, se calcula sobre lo que haya.
-	var n: Array = _combat.espejo.numeros_de(c) if _combat._espejo else []
+	var n: Array = _combat.espejo.instantanea_red.numeros_de(c) if _combat._espejo else []
 	if n.size() < NUMEROS_TAM:
 		n = CombateDetalle.numeros_aliado(c)
 	MenuScaffold.fila(_panel, "Ataque", "%.0f" % float(n[0]))

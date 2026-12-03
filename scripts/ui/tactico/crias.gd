@@ -59,9 +59,9 @@ func lanzar_cria(cria: Combatant, data: EnemyData, origen: Vector2, hasta: Vecto
 	# En el espejo la cria salia formada y andando y "caia" turnos despues; la del Rey se quedaba esperando un
 	# escupitajo que ya habia pasado, escondida para siempre.
 	if de_grieta:
-		_pantalla.espejo._apuntar_desliz_red(cria, hasta, Mod.Desliz.CRIA, 2, T_SALTO_GRIETA, ALTO_GRIETA)
+		_pantalla.espejo.impactos_red._apuntar_desliz_red(cria, hasta, Mod.Desliz.CRIA, 2, T_SALTO_GRIETA, ALTO_GRIETA)
 	else:
-		_pantalla.espejo._apuntar_desliz_red(cria, hasta, Mod.Desliz.CRIA, 1 if con_gota else 0, T_VUELO_CRIA, ALTO_VUELO_CRIA)
+		_pantalla.espejo.impactos_red._apuntar_desliz_red(cria, hasta, Mod.Desliz.CRIA, 1 if con_gota else 0, T_VUELO_CRIA, ALTO_VUELO_CRIA)
 	Game.en_pelea.dar_cuerpo_a_cria(slot, data, origen, 0.2, _pantalla.pelea, mutacion)
 
 

@@ -174,9 +174,9 @@ func _begin_player_turn() -> void:
 		# otro humano: el sitio ya viajo sellado con la accion que empezo la carga.
 		if _pantalla.turno_mapa.ataque_enemigo.tiene_carga(_pantalla._player):
 			_pantalla.turno_mapa.ataque_enemigo.recuperar_carga(_pantalla._player)
-			_pantalla.habilidades._soltar_la_carga()
+			_pantalla.habilidades.municion_hab._soltar_la_carga()
 			return
-		_pantalla.habilidades._pedir_soltar_carga(_pantalla._player.charging)
+		_pantalla.habilidades.municion_hab._pedir_soltar_carga(_pantalla._player.charging)
 		return
 
 	# (02/12) EL IMPULSO DEL MANDOBLE: si el turno anterior no usaste ninguna del mandoble, se va.
@@ -190,15 +190,15 @@ func _begin_player_turn() -> void:
 	_pantalla._update_hp()
 	# EN EL MAPA, aqui empieza a poder andar: el turno ya se juega (ni aturdido ni cargando).
 	_pantalla.turno_mapa.empezar_turno(_pantalla._player)
-	# Si empieza el turno DENTRO de un charco (la Savia del trent), lo pisa (CombatTactico._TCharcos.charcos_empezar_turno).
+	# Si empieza el turno DENTRO de un charco (la Savia del trent), lo pisa (CombatTactico.charcos_empezar_turno).
 	_pantalla.turno_mapa.charcos.charcos_empezar_turno(_pantalla._player)
 	# Si estas casteando un hechizo, el turno va al recitado / disparo, NO a las
 	# acciones normales (por diseño no puedes hacer otra cosa mientras cantas).
 	if _pantalla._cast_spell != null:
 		if _pantalla._cast_index < _pantalla._cast_spell.longitud():
-			_pantalla.magia._mostrar_test(_pantalla._cast_index)
+			_pantalla.magia.canto._mostrar_test(_pantalla._cast_index)
 		else:
-			_pantalla.magia._mostrar_disparo()
+			_pantalla.magia.disparo_magia._mostrar_disparo()
 	else:
 		_pedir_accion_del_turno()
 
@@ -225,7 +225,7 @@ func _pedir_accion_del_turno() -> void:
 		_pantalla._set_log("Turno de %s. Esperando su acción..." % _pantalla._player.nombre, "a")
 		# Con el RADIO que puede andar en el mapa: lo calculo yo, que tengo su Agilidad (ver
 		# turno_mapa.empezar_turno, que ya lo ha dejado puesto). En la pelea de fila va a 0.
-		_pantalla.espejo._pedir_a_remoto(dueno, {"tipo": "accion", "idx": _pantalla._aliados.find(_pantalla._player),
+		_pantalla.espejo.peticiones_red._pedir_a_remoto(dueno, {"tipo": "accion", "idx": _pantalla._aliados.find(_pantalla._player),
 			"radio": _pantalla.turno_mapa.radio_del_turno(),
 			"margen": _pantalla.turno_mapa.margen_de(_pantalla._player),   # (03/12) Un paso de margen
 			# Las preparaciones ya hechas: con alguna, su pantalla sigue el MISMO turno (no vuelve a andar entero).
@@ -424,7 +424,7 @@ func _fin_de_eleccion() -> void:
 	_pantalla.submenus._ocultar_cajas()
 	# Los tiros de municion que gasto una habilidad (arco, ballesta): a donde fue cada uno (ver cerrar_tiros_hab).
 	if not _pantalla._espejo:
-		_pantalla.habilidades.cerrar_tiros_hab()
+		_pantalla.habilidades.municion_hab.cerrar_tiros_hab()
 	# LO QUE HA ANDADO este turno pasa por encima de algun charco (la Savia del trent)? Solo quien lleva la pelea.
 	if not _pantalla._espejo:
 		_pantalla.turno_mapa.charcos.charcos_tras_andar(_pantalla._player)

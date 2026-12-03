@@ -481,7 +481,7 @@ func _muro_al_encajar(e: Combatant, t: Combatant) -> void:
 			_pantalla.pasivas_mult._apuntar_dano(e, dc, yo)
 			var txt: String = "🛡 Castigo del muro: %s se come %s." % [_pantalla._etq(e), _pantalla._n(dc)]
 			if int(b.extra("muro_castigo_mareo", 0)) > 0 and e.is_alive():
-				var m: String = _pantalla.habilidades._marear(e, int(b.extra("muro_castigo_mareo", 0)))
+				var m: String = _pantalla.habilidades.maza_hab._marear(e, int(b.extra("muro_castigo_mareo", 0)))
 				if m != "":
 					txt += " " + m + "."
 			if float(b.extra("muro_ojo", 0.0)) > 0.0 and e.is_alive() and _pantalla._gauge.has(e) 					and not e.plantado_por_muro() and not e.carne_plantado():

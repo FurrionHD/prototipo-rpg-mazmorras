@@ -143,7 +143,7 @@ func _correr() -> void:
 			"muerte 12, evolucion 20 y rayo 10 fotogramas")
 	_ver(_ab("aberracion_rayo_del_ojo").fx_anim == &"rayo" and _ab("aberracion_ojo_se_abre").fx_anim_carga == &"ojo_carga"
 		and _ab("aberracion_ojo_se_abre").fx_anim == &"ojo", "sus habilidades piden sus gestos (rayo, ojo_carga, ojo)")
-	_ver((load("res://scripts/ui/combat_espejo.gd").ANIMS_SUELTAS as Array).has(&"tentaculos"),
+	_ver((load("res://scripts/ui/combat_espejo.gd")._TImpactosRed.ANIMS_SUELTAS as Array).has(&"tentaculos"),
 		"el gesto de los tentaculos viaja por la red")
 
 	print("4) AL CREARSE")

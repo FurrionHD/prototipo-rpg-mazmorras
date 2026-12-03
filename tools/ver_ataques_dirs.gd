@@ -2126,7 +2126,7 @@ func _hojas_bestias(salida: String, pedidas: String, bestia: String) -> void:
 			if ab.salta:
 				cuerpo.position = f.centro - yo
 			# EL SALTO A LA YUGULAR (el acechador): se le ve volar por su arco hasta pegarse a su presa (en el juego,
-			# _sitio_libre_hacia), a lo que dura el salto (_TACTICO._TAtaqueEnemigo.T_SALTO_BICHO), con la estela detras.
+			# _sitio_libre_hacia), a lo que dura el salto (_TACTICO.T_SALTO_BICHO), con la estela detras.
 			var fin_salto: Vector2 = Vector2.INF
 			var arco_salto: float = 0.0
 			if ab.salta and modo_f == FieraAire.Modo.YUGULAR and not cajas.is_empty():

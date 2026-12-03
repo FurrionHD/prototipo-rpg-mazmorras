@@ -459,8 +459,8 @@ func _probar_huella() -> void:
 	t.cuerpos[fuera].global_position = Vector2(-40, 0)
 	# EL SUELO QUE SE ROMPE, por red: lo que empaqueta quien lleva la pelea se lee igual en el espejo.
 	var f_onda = t.formas_golpe.forma_de(onda, yo, t.pies_de(yo) + Vector2(100, 30))
-	var ida: PackedInt32Array = pelea.espejo._bloques_suelo(onda.suelo_roto, f_onda, 12345, 0.0)
-	var vuelta: Array = pelea.espejo._leer_suelo(ida, 0)
+	var ida: PackedInt32Array = pelea.espejo.impactos_red._bloques_suelo(onda.suelo_roto, f_onda, 12345, 0.0)
+	var vuelta: Array = pelea.espejo.impactos_red._leer_suelo(ida, 0)
 	var f_vuelta: CombatFormas.Forma = vuelta[1]
 	_afirmar(ida.size() == 15 and int(vuelta[0]) == onda.suelo_roto and int(vuelta[2]) == 12345
 		and f_vuelta.tipo == CombatFormas.Tipo.CONO and f_vuelta.origen.distance_to(f_onda.origen) < 0.1

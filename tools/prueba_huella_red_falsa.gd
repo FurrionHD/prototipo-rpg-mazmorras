@@ -92,6 +92,6 @@ func enviar_accion(accion: Dictionary) -> void:
 	var seq: int = int(accion.get("seq", 0))
 	for peer in espejos:
 		var e: Node = espejos[peer]
-		if is_instance_valid(e) and int(e.espejo._seq_contestada) == seq:
+		if is_instance_valid(e) and int(e.espejo.volcado_red._seq_contestada) == seq:
 			anfitrion.aplicar_accion_remota(accion, peer)
 			return

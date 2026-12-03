@@ -2570,7 +2570,7 @@ func _plan_colocado(yo: Combatant, preferido: Combatant):
 		for e in enemigos:
 			var t: float = 0.0
 			for _i in 4:
-				t += maxf(0.0, float(_cb.habilidades.dano_de_habilidad_contra(yo, ab, e)))
+				t += maxf(0.0, float(_cb.habilidades.efectos_hab.dano_de_habilidad_contra(yo, ab, e)))
 			dano[[ab, e]] = t / 4.0
 	var sitios: Array = _sitios_alcanzables(yo)
 	var pies0: Vector2 = tm.pies_de(yo)

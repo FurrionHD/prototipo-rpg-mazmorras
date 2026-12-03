@@ -91,11 +91,11 @@ func _centrado_unit(p: Node) -> void:
 func _sombras(p: Node) -> void:
 	print("2) los estados viajan: las sombras en el espejo")
 	var e: Combatant = p._enemies[0]
-	var fila: Array = p.espejo._valores(p._enemies)[0]
+	var fila: Array = p.espejo.instantanea_red._valores(p._enemies)[0]
 	_ver(fila.size() > 13, "la instantanea lleva los estados")
 	var nueva: Array = fila.duplicate()
 	nueva[13] = [[StatusEffects.Id.EN_SOMBRAS, 999, 1]]
-	p.espejo._volcar(p._enemies, [nueva])
+	p.espejo.volcado_red._volcar(p._enemies, [nueva])
 	_ver(e.en_sombras(), "el maniqui esta en las sombras")
 	await _esperar(3)
 	var cu: Node2D = p.turno_mapa.cuerpo_de(e)
@@ -104,7 +104,7 @@ func _sombras(p: Node) -> void:
 	_ver(not col.visible, "ni su ficha")
 	var sin: Array = fila.duplicate()
 	sin[13] = []
-	p.espejo._volcar(p._enemies, [sin])
+	p.espejo.volcado_red._volcar(p._enemies, [sin])
 	await _esperar(3)
 	_ver(not e.en_sombras() and cu.visible and col.visible, "al salir vuelve todo")
 

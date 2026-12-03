@@ -158,7 +158,7 @@ func _segar() -> void:
 		es[1].statuses.clear()
 		es[1].take_damage(1000.0)
 		for _i in 80:
-			combat.habilidades._tirar_efectos_habilidad(ab2, es[1])
+			combat.habilidades.efectos_hab._tirar_efectos_habilidad(ab2, es[1])
 			if es[1].has_status(SA):
 				break
 		var s = es[1].get_status(SA)
@@ -195,7 +195,7 @@ func _verdugo() -> void:
 	_ver(combat.control_golpe.desplazado(yo, 100.0) == "" and yo.charging == ab, "y moverle ni le corta la carga")
 	combat._state = combat.State.WAITING_PLAYER
 	t.ataque_enemigo.recuperar_carga(yo)
-	combat.habilidades._soltar_la_carga()
+	combat.habilidades.municion_hab._soltar_la_carga()
 	_ver(es[0].current_hp < es[0].max_hp, "y cae")
 	# SIN ESPERAR
 	yo = await _turno()

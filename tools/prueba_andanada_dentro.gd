@@ -123,12 +123,12 @@ func _correr() -> void:
 	# LA RED: los puntos, empaquetados y leidos como en el espejo.
 	var f := CombatFormas.circulo(Vector2(100.5, 200.25), 50.0)
 	f.puntos = [Vector2(90.0, 210.0), Vector2(111.25, 190.5), Vector2(100.0, 200.0), Vector2(95.5, 199.0)]
-	var paquete: PackedInt32Array = combat.espejo._bloques_suelo(43, f, 12345, 0.0)
+	var paquete: PackedInt32Array = combat.espejo.impactos_red._bloques_suelo(43, f, 12345, 0.0)
 	await _esperar_a(func() -> bool: return not combat._fx.ocupado(), 6.0)
 	combat._fx.cancelar()
 	var ya: Array = CapaPixel.efectos_de(ar, "MagiaAire")
 	combat._espejo = true
-	combat.espejo._aplicar_impactos_ya(paquete)
+	combat.espejo.impactos_red._aplicar_impactos_ya(paquete)
 	combat._espejo = false
 	await _esperar(2)
 	var leidos = null

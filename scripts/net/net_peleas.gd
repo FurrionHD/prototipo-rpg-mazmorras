@@ -1512,7 +1512,7 @@ func _pedir_velocidad(v: float) -> void:
 	if p == null or p._espejo:
 		return
 	p._aplicar_velocidad(v)
-	p.espejo._difundir()
+	p.espejo.atb_red._difundir()
 
 
 # --- TURNOS (anfitrion <-> dueño del personaje) ----------------------------------------------

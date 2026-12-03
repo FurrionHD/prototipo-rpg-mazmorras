@@ -447,7 +447,7 @@ func reparto_rayos(e: Combatant, ab: AbilityData, victima: Combatant = null) -> 
 		var sem: int = randi()
 		if arena != null and _pantalla._fx != null:
 			_pantalla._fx.suelo_fx.pedir_suelo(arena, f, tipo, sem, 0.0)
-		_pantalla.espejo._apuntar_suelo_red(tipo, f, sem, 0.0)
+		_pantalla.espejo.impactos_red._apuntar_suelo_red(tipo, f, sem, 0.0)
 	var out: Array = []
 	if presa != null and golpes.has(presa):
 		out.append({"c": presa, "escala": 1.0, "golpes": int(golpes[presa])})

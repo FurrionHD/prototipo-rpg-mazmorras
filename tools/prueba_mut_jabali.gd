@@ -205,12 +205,12 @@ func _pelea() -> void:
 	var sp: SpellData = load("res://resources/spells/descarga.tres")
 	combat._player = yo
 	var hp_y: float = yo.current_hp
-	var r1: Dictionary = combat.magia._resolver_golpes_hechizo(sp, jab, 1.0)
+	var r1: Dictionary = combat.magia.golpes_magia._resolver_golpes_hechizo(sp, jab, 1.0)
 	_ver(absf((hp_y - yo.current_hp) - float(r1["dano"]) * 0.25) < 0.05,
 		"de frente le devuelve el 25 %% (%.2f de %.2f)" % [hp_y - yo.current_hp, float(r1["dano"])])
 	cu.set("_facing", Vector2.RIGHT)
 	hp_y = yo.current_hp
-	combat.magia._resolver_golpes_hechizo(sp, jab, 1.0)
+	combat.magia.golpes_magia._resolver_golpes_hechizo(sp, jab, 1.0)
 	_ver(is_equal_approx(hp_y, yo.current_hp), "por la espalda, nada")
 	cu.set("_facing", Vector2.LEFT)
 

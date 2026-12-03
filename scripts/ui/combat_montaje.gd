@@ -241,7 +241,7 @@ func _crear_boton_velocidad() -> void:
 			Net.peleas.pedir_velocidad(Game.velocidad_combate)
 		else:
 			# Que le llegue YA al compañero, sin esperar al proximo cambio de vida.
-			_pantalla.espejo._difundir())
+			_pantalla.espejo.atb_red._difundir())
 	# Al lado del boton del registro, arriba de la columna derecha. Suelto en la esquina se
 	# quedaba ENCIMA del registro, que ahora vive justo ahi.
 	if _log_fila != null and is_instance_valid(_log_fila):

@@ -88,7 +88,7 @@ func _correr() -> void:
 	_afirmar(combat.turno_jugador._accion_disponible(combat.acciones.Action.HABILIDAD) and combat.turno_jugador._accion_disponible(combat.acciones.Action.OBJETO),
 		"antes de cargar: Habilidades y Objetos abiertos")
 	var md: MunicionData = flecha as MunicionData
-	combat.habilidades._cargar(Game.HAB_CARGAR, md)
+	combat.habilidades.municion_hab._cargar(Game.HAB_CARGAR, md)
 	await _esperar(3)
 	print("cargadas: %d | estado %d | quien %s" % [quien.municion_quedan(), combat._state, combat._player.nombre])
 	_afirmar(quien.municion_quedan() == Game.HAB_CARGAR.cargar_municion, "carga %d" % Game.HAB_CARGAR.cargar_municion)
@@ -97,7 +97,7 @@ func _correr() -> void:
 	_afirmar(not combat.turno_jugador._accion_disponible(combat.acciones.Action.MAGIC) and not combat.turno_jugador._accion_disponible(combat.acciones.Action.OBJETO),
 		"tras cargar: ni magia ni objetos")
 	_afirmar(combat.turno_jugador._accion_disponible(combat.acciones.Action.HABILIDAD), "tras cargar: Habilidades abierto (queda Untar)")
-	combat.habilidades._untar(Game.HAB_UNTAR, untura)
+	combat.habilidades.municion_hab._untar(Game.HAB_UNTAR, untura)
 	await _esperar(3)
 	print("untada: estado %d reparto %s tope %d extra %d | %s" % [quien.imbue_estado, quien.imbue_reparto, quien.imbue_tope,
 		quien.imbue_extra_estado, quien.imbue_etiqueta()])

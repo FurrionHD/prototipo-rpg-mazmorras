@@ -285,7 +285,7 @@ func _correr() -> void:
 			var cu_a: Node2D = t.cuerpo_de(al)
 			_ver(cu_a != null and t.cuerpo_de(fp) == cu_a, "usa el muñeco del caido")
 			# LO QUE VIAJA A LOS ESPEJOS: su fila del roster lleva la direccion del muñeco (peer/cuerpo), no la de un bicho.
-			var ro: Dictionary = combat.espejo.roster_para_espejo()
+			var ro: Dictionary = combat.espejo.montaje_espejo.roster_para_espejo()
 			var filas_e: Array = ro.get("enemigos", [])
 			var ie: int = combat._enemies.find(fp)
 			var fila: Dictionary = filas_e[ie] if ie >= 0 and ie < filas_e.size() else {}
@@ -736,9 +736,9 @@ func _tanda4_provocacion(combat: Node, t, fp: Combatant, yo: Combatant, cargar: 
 	cura.forma_a_aliados = true
 	_ver(t.apuntado.bloqueo_provocado(cura, yo) == "", "lo que va a los tuyos: libre")
 	# LA SALA: si le llega una habilidad que no le pilla, pega su basico a el (sin perder el turno).
-	_ver(combat.espejo._provocado_no_deja("", "habilidad", 0) == false, "(la sala deja pasar lo que vale)")
+	_ver(combat.espejo.peticiones_red._provocado_no_deja("", "habilidad", 0) == false, "(la sala deja pasar lo que vale)")
 	# A TU PANTALLA (espejo): el campo 14 de la instantanea dice quien te provoca.
-	var vals: Array = combat.espejo._valores(combat._aliados, true)
+	var vals: Array = combat.espejo.instantanea_red._valores(combat._aliados, true)
 	var iy: int = combat._aliados.find(yo)
 	_ver(iy >= 0 and int(vals[iy][14]) == combat._enemies.find(fp), "viaja a tu pantalla: el campo 14 lleva a %s" % fp.nombre)
 	yo.provocador_remoto = combat._enemies.find(fp)

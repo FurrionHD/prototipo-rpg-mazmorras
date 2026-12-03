@@ -60,16 +60,16 @@ func turno_automatico() -> void:
 func caido_de_la_red(peer: int) -> void:
 	if _pantalla._espejo or peer == 0 or _pantalla._esperando_a != peer or _pantalla._state != Mod.State.WAITING_PLAYER:
 		return
-	var tipo: String = String(_pantalla.espejo._peticion_pendiente.get("tipo", ""))
-	_pantalla.espejo._fin_de_espera()
+	var tipo: String = String(_pantalla.espejo.peticiones_red._peticion_pendiente.get("tipo", ""))
+	_pantalla.espejo.peticiones_red._fin_de_espera()
 	match tipo:
 		"frase":
-			_pantalla.magia._mostrar_test(_pantalla._cast_index)
+			_pantalla.magia.canto._mostrar_test(_pantalla._cast_index)
 		"disparo":
-			_pantalla.magia._mostrar_disparo()
+			_pantalla.magia.disparo_magia._mostrar_disparo()
 		"soltar":
 			if _pantalla._player.charging != null:
-				_pantalla.habilidades._pedir_soltar_carga(_pantalla._player.charging)
+				_pantalla.habilidades.municion_hab._pedir_soltar_carga(_pantalla._player.charging)
 			else:
 				_pantalla.turno_jugador._pedir_accion_del_turno()
 		_:
@@ -100,7 +100,7 @@ func sacar_a(peer: int, motivo: String = "Tu compañero se ha desconectado y sus
 	# la frase de un conjuro), hay que soltarla igual, o el ATB se queda congelado esperando una
 	# respuesta de alguien que ya no tiene pantalla.
 	if _pantalla._esperando_a == peer:
-		_pantalla.espejo._fin_de_espera()
+		_pantalla.espejo.peticiones_red._fin_de_espera()
 		_pantalla._state = Mod.State.ADVANCING
 	if _pantalla._huidos.has(_pantalla._player):
 		# El turno lo tenia el que ya no esta: pasa a alguien en pie y que siga corriendo el ATB, o
@@ -164,7 +164,7 @@ func _pausa_lectura() -> void:
 	# La cola se suelta ANTES del _update_hp: asi lo primero que se ve es la embestida, y la vida
 	# baja detras, mientras la tarjeta vuelve a su sitio.
 	var dur: float = _pantalla._fx.arrancar_cola() if _pantalla._fx != null else 0.0
-	_pantalla.espejo._soltar_impactos_red()
+	_pantalla.espejo.impactos_red._soltar_impactos_red()
 	# Espejo de _fin_de_eleccion, para el otro bando: por aqui pasan TODAS las acciones enemigas, asi
 	# que es donde se repintan sus chips. Sin esto, un bicho que solo te pone un debuff (sin quitarte
 	# vida) no actualizaba nada y el estado no aparecia hasta el siguiente golpe.

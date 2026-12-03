@@ -33,12 +33,12 @@ func test_sin_mirada_y_mal_formado() -> void:
 func test_el_atb_va_y_vuelve() -> void:
 	var barras := PackedFloat32Array([0.0, 0.5, 1.0, 1.7])
 	var cola := PackedFloat32Array([3.0, 1520.5, -88.25, 96.0])
-	var paq: PackedByteArray = Espejo.empaquetar_atb(barras, cola)
+	var paq: PackedByteArray = Espejo._TAtbRed.empaquetar_atb(barras, cola)
 	igual(paq.size(), 1 + 4 * 2 + 4 * 4, "un byte, dos por barra y la cola en float")
-	var d: Array = Espejo.desempaquetar_atb(paq)
+	var d: Array = Espejo._TAtbRed.desempaquetar_atb(paq)
 	for i in barras.size():
 		cerca(d[0][i], barras[i], 0.0001, "barra %d" % i)
 	igual(d[1], cola, "el circulo del tactico, exacto")
-	var sin_cola: Array = Espejo.desempaquetar_atb(Espejo.empaquetar_atb(barras, PackedFloat32Array()))
+	var sin_cola: Array = Espejo._TAtbRed.desempaquetar_atb(Espejo._TAtbRed.empaquetar_atb(barras, PackedFloat32Array()))
 	igual((sin_cola[1] as PackedFloat32Array).size(), 0, "fuera del tactico, sin cola")
-	igual(Espejo.desempaquetar_atb(PackedByteArray([5, 0])), [], "mal formado: nada")
+	igual(Espejo._TAtbRed.desempaquetar_atb(PackedByteArray([5, 0])), [], "mal formado: nada")

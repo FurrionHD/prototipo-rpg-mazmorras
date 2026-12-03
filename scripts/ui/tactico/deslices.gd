@@ -37,7 +37,7 @@ const T_TIRON := 0.18
 # ------------------------------------------------------------
 # El que lo hace APARECE detras del enemigo, del otro lado de 'desde' (el mismo, con la habilidad; el
 # compañero que acaba de pegarle, al entrar detras). El SITIO lo decide quien lleva la pelea con sus
-# posiciones y viaja al espejo en el paquete de impactos, delante de los golpes (espejo._apuntar_salto_red).
+# posiciones y viaja al espejo en el paquete de impactos, delante de los golpes (espejo.impactos_red._apuntar_salto_red).
 # Cada maquina lo hace cuando ARRANCA su gesto de golpear (CombatFX.gesto_iniciado): primero aparece,
 # despues apuñala. Solo mueve el cuerpo quien lo mueve siempre (_es_mio); quien lleva la pelea apunta
 # ademas el sitio en _pos, que es donde la pelea cuenta que esta el personaje de otro humano.
@@ -55,7 +55,7 @@ func pedir_salto(c: Combatant, victima: Combatant, desde: Combatant) -> void:
 	var hacia: Vector2 = _tm.pies_de(victima)
 	if not _tm._es_mio(c):
 		_tm._pos[c] = p
-	_pantalla.espejo._apuntar_salto_red(c, p, victima)
+	_pantalla.espejo.impactos_red._apuntar_salto_red(c, p, victima)
 	anotar_salto(c, p, hacia)
 
 
@@ -68,7 +68,7 @@ func pedir_salto_al_sitio(c: Combatant, punto: Vector2) -> void:
 	var hacia: Vector2 = punto + (punto - _tm.pies_de(c))
 	if not _tm._es_mio(c):
 		_tm._pos[c] = p
-	_pantalla.espejo._apuntar_salto_red(c, p, null)
+	_pantalla.espejo.impactos_red._apuntar_salto_red(c, p, null)
 	anotar_salto(c, p, hacia)
 
 
@@ -472,7 +472,7 @@ func pedir_desliz(c: Combatant, hasta: Vector2, modo: int, golpes: int, dur: flo
 	if not _tm._es_mio(c):
 		_tm._pos[c] = hasta
 	if red:
-		_pantalla.espejo._apuntar_desliz_red(c, hasta, modo, golpes, dur, arco)
+		_pantalla.espejo.impactos_red._apuntar_desliz_red(c, hasta, modo, golpes, dur, arco)
 	anotar_desliz(c, hasta, modo, golpes)
 	(_tm.crias._deslices.back() as Dictionary)["dur"] = dur   # (como siempre: aqui manda lo pedido, tambien en el empujon)
 	(_tm.crias._deslices.back() as Dictionary)["arco"] = arco

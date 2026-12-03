@@ -666,7 +666,7 @@ const FX_JUGADOR := [Estilo.DAGA_CORTE, Estilo.DAGA_RAFAGA, Estilo.PUNALADA,
 #
 # Y lo que NO esta aqui -- los golpes, el Filo emponzoñado, las posturas que enseñan el arma y todo
 # lo que pinta TU escudo -- si se tiñe, y ademas el elemento se le COMPORTA encima (ver
-# CapaHechizos._TPiezasArma._elemento_en_metal).
+# CapaHechizos._elemento_en_metal).
 const FX_SIN_IMBUICION := [Estilo.GRITO_GUERRA, Estilo.VOZ_MANDO, Estilo.GRITO_ALIENTO,
 	Estilo.MURO_ALIADOS, Estilo.SED_SANGRE, Estilo.DESVANECER, Estilo.VELO_UMBRIO,
 	Estilo.FOCO_ARCANO, Estilo.SELLO_ARCANO, Estilo.VIENTO_LIMPIO,

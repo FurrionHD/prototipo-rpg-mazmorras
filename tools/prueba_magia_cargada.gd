@@ -59,7 +59,7 @@ func _colocar(t, c: Combatant, pies: Vector2) -> void:
 # Prepara el turno de 'quien' con el conjuro sembrado como llega de la ficha.
 func _sembrar(combat, quien: Combatant, d: Dictionary) -> void:
 	await _esperar_a(func() -> bool: return not combat._fx.ocupado(), 6.0)
-	combat.magia._limpiar_casteo()
+	combat.magia.estado_magia._limpiar_casteo()
 	combat._casteos.erase(quien)
 	combat._player = quien
 	combat._state = combat.State.WAITING_PLAYER
@@ -107,7 +107,7 @@ func _correr() -> void:
 	await _sembrar(combat, quien, {"ruta": DESCARGA, "frase": desc.longitud(), "pagado": true, "punto": [sobre.x, sobre.y]})
 	var mp0: float = quien.current_mp
 	var g0: int = _golpes_a(combat, quien, a)
-	combat.magia._mostrar_disparo()
+	combat.magia.disparo_magia._mostrar_disparo()
 	_ver(_golpes_a(combat, quien, a) > g0, "con sitio sobre el enemigo: en su turno sale solo y le da")
 	_ver(is_equal_approx(quien.current_mp, mp0), "y no se cobra otra vez (ya lo pago al recitarlo)")
 	_ver(not combat._casteos.has(quien), "y el conjuro se gasta")
@@ -115,13 +115,13 @@ func _correr() -> void:
 	# 2) CON SITIO DONDE YA NO HAY NADIE: se pierde ("si se han ido, te jodes").
 	await _sembrar(combat, quien, {"ruta": DESCARGA, "frase": desc.longitud(), "pagado": true, "punto": [lejos.x, lejos.y]})
 	g0 = _golpes_a(combat, quien, a)
-	combat.magia._mostrar_disparo()
+	combat.magia.disparo_magia._mostrar_disparo()
 	_ver(_golpes_a(combat, quien, a) == g0, "con sitio donde no hay nadie: se pierde")
 	_ver(not combat._casteos.has(quien), "y se gasta igual")
 
 	# 3) CARGADO SIN SITIO: apunta en su turno y sale al elegir.
 	await _sembrar(combat, quien, {"ruta": DESCARGA, "frase": desc.longitud(), "pagado": true})
-	combat.magia._mostrar_disparo()
+	combat.magia.disparo_magia._mostrar_disparo()
 	_ver(t.apuntado.esta_apuntando(), "sin sitio: en su turno apunta")
 	_ver(combat._casteos.has(quien), "y aun no ha salido")
 	g0 = _golpes_a(combat, quien, a)
@@ -130,7 +130,7 @@ func _correr() -> void:
 
 	# 4) INTERRUMPIDO EN LA FRASE 1 DE 2 (ya dicha la primera): apunta y sigue POR ESA FRASE.
 	await _sembrar(combat, quien, {"ruta": RAYO, "frase": 1, "pagado": false})
-	combat.magia._mostrar_test(combat._cast_index)
+	combat.magia.canto._mostrar_test(combat._cast_index)
 	_ver(t.apuntado.esta_apuntando(), "interrumpido: en su turno apunta primero")
 	_ver(not combat._cast_box.visible, "y aun sin frases delante")
 	t.hechizos_mapa.confirmar_sitio(sobre)
@@ -141,11 +141,11 @@ func _correr() -> void:
 
 	# 5) LO QUE LLEGA DEL ESPEJO: el primer sitio se acepta tal cual; si ya tenia, el recorte de siempre.
 	await _sembrar(combat, quien, {"ruta": DESCARGA, "frase": desc.longitud(), "pagado": true})
-	combat.magia.aplicar_reapunte(lejos, null)
+	combat.magia.disparo_magia.aplicar_reapunte(lejos, null)
 	_ver((combat._casteos[quien] as Dictionary).get("punto") == lejos, "el espejo elige el sitio que faltaba")
-	combat.magia.aplicar_reapunte(lejos + Vector2(500, 0), null)
+	combat.magia.disparo_magia.aplicar_reapunte(lejos + Vector2(500, 0), null)
 	_ver(((combat._casteos[quien] as Dictionary).get("punto") as Vector2).distance_to(lejos) <= 30.5, "uno que ya tiene sitio solo se mueve su margen")
-	combat.magia._limpiar_casteo()
+	combat.magia.estado_magia._limpiar_casteo()
 	combat._casteos.erase(quien)
 
 	# 6) LA NOTA DE GAME: viaja con su sitio, una vez, y si no te dejan entrar vuelve SIN sitio y sigue cargada.

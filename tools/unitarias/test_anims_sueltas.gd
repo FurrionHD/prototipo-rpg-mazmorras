@@ -25,11 +25,11 @@ func test_cada_anim_basico_de_los_enemigos_viaja() -> void:
 					continue
 				var resto: String = t.substr(k + "anim_basico = ".length()).split("\n")[0]
 				var nombre: StringName = StringName(resto.trim_prefix("&").trim_prefix("\"").trim_suffix("\""))
-				if nombre != &"" and not Espejo.ANIMS_SUELTAS.has(nombre) and not faltan.has(nombre):
+				if nombre != &"" and not Espejo._TImpactosRed.ANIMS_SUELTAS.has(nombre) and not faltan.has(nombre):
 					faltan.append(nombre)
 	igual(faltan, [], "anim_basico que no estan en combat_espejo.ANIMS_SUELTAS (apuntarlas AL FINAL)")
 
 
 func test_ida_y_vuelta() -> void:
-	for n in Espejo.ANIMS_SUELTAS:
-		igual(Espejo.anim_de_cod(Espejo.cod_anim(n)), n, "el codigo de '%s' vuelve al mismo nombre" % n)
+	for n in Espejo._TImpactosRed.ANIMS_SUELTAS:
+		igual(Espejo._TImpactosRed.anim_de_cod(Espejo._TImpactosRed.cod_anim(n)), n, "el codigo de '%s' vuelve al mismo nombre" % n)

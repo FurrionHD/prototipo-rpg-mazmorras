@@ -129,7 +129,7 @@ func fijar_suelo_viento(tipo: int, forma: CombatFormas.Forma, semilla: int) -> v
 	if forma == null or _pantalla._fx == null:
 		return
 	_pantalla._fx.suelo_fx.pedir_suelo_viento(forma)
-	_pantalla.espejo._apuntar_suelo_red(tipo + SUELO_VIENTO, forma, semilla, 0.0)
+	_pantalla.espejo.impactos_red._apuntar_suelo_red(tipo + SUELO_VIENTO, forma, semilla, 0.0)
 
 
 func fijar_suelo(tipo: int, forma: CombatFormas.Forma, semilla: int, nucleo: float) -> void:
@@ -145,7 +145,7 @@ func fijar_suelo(tipo: int, forma: CombatFormas.Forma, semilla: int, nucleo: flo
 	if arena != null:
 		_pantalla._fx.suelo_fx.pedir_suelo(arena, forma, tipo, semilla, nucleo)
 	# Y a los espejos, delante de los golpes en el mismo paquete (solo en quien resuelve).
-	_pantalla.espejo._apuntar_suelo_red(tipo, forma, semilla, nucleo)
+	_pantalla.espejo.impactos_red._apuntar_suelo_red(tipo, forma, semilla, nucleo)
 
 
 func soltar_suelo() -> void:
@@ -267,7 +267,7 @@ func _rebote_hilo(atacante: Combatant, victima: Combatant, dmg: float) -> void:
 	_fx_golpe(victima, v, d, false, false, elem, CombatFX.Estilo.ARANA_ARCO, 0.6, false, "", AbilityData.Gesto.AUTO, null, 0, mult)
 	_en_rebote = false
 	_pantalla.pasivas_mult._apuntar_dano(v, d, atacante)
-	_pantalla.magia._gastar_amplificadores(v, elem)
+	_pantalla.magia.textos_magia._gastar_amplificadores(v, elem)
 	if v.is_alive() and randf() < StatusEffects.prob_final(1.0, atacante, v, StatusEffects.Id.RAYO):
 		v.apply_status(StatusEffects.Id.RAYO)
 	_pantalla.final_pelea._caidos_de_rebote.append(v)
@@ -368,7 +368,7 @@ func _dibujar_golpe(atacante: Combatant, victima: Combatant, dmg: float, crit: b
 	# Y de paso se apunta para los espejos: al pasar TODOS los golpes por aqui, el compañero ve
 	# exactamente los mismos que tu, sin tener que acordarse de nada en cada punto de daño.
 	# (La esquiva en guardia va en el daño, que en un esquivado es siempre 0: -1 = "en guardia".)
-	_pantalla.espejo._apuntar_impacto_red(atacante, victima, -1.0 if en_guardia else dmg, crit, evadido, elem,
+	_pantalla.espejo.impactos_red._apuntar_impacto_red(atacante, victima, -1.0 if en_guardia else dmg, crit, evadido, elem,
 		estilo, peso, solo_dibujo, sfx, semilla, mano, gesto, anim_de)
 
 
@@ -667,7 +667,7 @@ func _capa_paso(st: Dictionary, visto: float, real: float, pend: bool, n: int) -
 func _golpe_por_ver(bloque: Dictionary) -> bool:
 	if _pantalla._fx == null:
 		return false
-	return _pantalla._fx.barras_fx.impacto_pendiente(bloque) or (_pantalla._espejo and _pantalla.espejo.impactos_en_espera())
+	return _pantalla._fx.barras_fx.impacto_pendiente(bloque) or (_pantalla._espejo and _pantalla.espejo.impactos_red.impactos_en_espera())
 
 
 # Los iconos que esperaban a su golpe (ver _refrescar_chips): se pintan en cuanto ha aterrizado.
@@ -693,7 +693,7 @@ func _chips_de(c: Combatant) -> Array:
 	if c == null:
 		return []
 	if _pantalla._espejo:
-		return _pantalla.espejo._chips_espejo.get(c, [])
+		return _pantalla.espejo.volcado_red._chips_espejo.get(c, [])
 	var out: Array = []
 	# ATAQUE CARGADO (telegrafiado): el aviso del log se lo lleva el turno siguiente, asi que sin
 	# esto no hay forma de saber CUAL de los tres bichos te esta preparando el pepino. Va como chip

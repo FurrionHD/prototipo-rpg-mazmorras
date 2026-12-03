@@ -199,5 +199,20 @@ if temas_p:
                     if m.group(1) in temas_p and m.group(2) not in temas_p[m.group(1)] and m.group(2) not in OBJ:
                         mal(rel, n, "%s.%s" % m.groups())
 
+# (5) X._TClase.f: por la CLASE solo lo estatico (static func, const, enum). Una func normal por la clase da Nil (prueba_runas, 03/12).
+clases = {}
+for f in archivos:
+    for cl, rt in re.findall(r"^const (_T\w+) = preload\(\"res://([^\"]+)\"\)", T.leer(f), re.M):
+        ruta_t = os.path.join(T.RAIZ, *rt.split("/"))
+        if os.path.exists(ruta_t):
+            s = T.leer(ruta_t)
+            clases[cl] = set(re.findall(r"^static (?:func|var) (\w+)", s, re.M)) | set(re.findall(r"^(?:const|enum) (\w+)", s, re.M))
+for f in archivos:
+    rel = os.path.relpath(f, T.RAIZ)
+    for n, l in enumerate(limpio(T.leer(f)).split("\n"), 1):
+        for m in re.finditer(r"\b(_T[A-Z][a-z]\w*)\.(\w+)", l):
+            if m.group(1) in clases and m.group(2) != "new" and m.group(2) not in clases[m.group(1)]:
+                mal(rel, n, "%s.%s (no es estatico: va por la instancia)" % m.groups())
+
 print("VERIFICACION DE MODULOS:", "limpia" if fallos == 0 else "%d problemas" % fallos)
 sys.exit(1 if fallos else 0)

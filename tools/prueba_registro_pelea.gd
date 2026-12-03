@@ -159,12 +159,12 @@ func _correr() -> void:
 			if sp != null:
 				break
 	combat._casteos[yo] = {"spell": sp, "idx": 2}
-	combat.magia._dichas[yo] = ["Ignis", "Vortex"]
+	combat.magia.estado_magia._dichas[yo] = ["Ignis", "Vortex"]
 	var corte: String = combat.control_golpe.interrumpir(yo, null, true)
 	_ver(corte.contains("«Ignis» ✓ · «Vortex» ✓") and corte.contains("Sin coste de maná"),
 		"al cortarlo dice las frases que llevaba y que no cuesta maná: '%s'" % corte)
-	_ver(combat.magia.frases_txt(yo) == "", "y las olvida")
-	_ver(combat.magia.frases_txt(yo, "«Lux» ✗ (era «Nox»)") == "«Lux» ✗ (era «Nox»)", "el fallo sale con la frase que era")
+	_ver(combat.magia.estado_magia.frases_txt(yo) == "", "y las olvida")
+	_ver(combat.magia.estado_magia.frases_txt(yo, "«Lux» ✗ (era «Nox»)") == "«Lux» ✗ (era «Nox»)", "el fallo sale con la frase que era")
 
 	print("5) LA FICHA")
 	var g: String = String(reg.meta[1][0])

@@ -142,8 +142,8 @@ func interrumpir(c: Combatant, quien: Combatant = null, por_control: bool = fals
 	# (06/11) Del conjuro, lo que llevaba recitado y que NO cuesta maná (se paga al soltarlo).
 	var cola: String = ""
 	if era_conjuro:
-		var dichas: String = _pantalla.magia.frases_txt(c)
-		_pantalla.magia.olvidar_frases(c)
+		var dichas: String = _pantalla.magia.estado_magia.frases_txt(c)
+		_pantalla.magia.estado_magia.olvidar_frases(c)
 		cola = " Sin coste de maná." + (("  Llevaba: " + dichas) if dichas != "" else "")
 	if por_control:
 		return "💫 %s pierde %s: no puede seguir así.%s" % [c.nombre, que, cola]

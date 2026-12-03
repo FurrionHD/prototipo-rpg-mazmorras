@@ -313,7 +313,7 @@ func esta_preparando(c: Combatant) -> bool:
 
 
 # La habilidad LISTA de 'e' que corta lo que otro prepara: la que aturde, la que desplaza a lo grande (tiron >=
-# Pantalla._TControlGolpe.DESPLAZA_CORTA) o la carga que arrolla. null si no tiene ninguna lista.
+# Pantalla.DESPLAZA_CORTA) o la carga que arrolla. null si no tiene ninguna lista.
 func habilidad_que_interrumpe(e: Combatant) -> AbilityData:
 	if e == null or e.silenciado():
 		return null

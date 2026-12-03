@@ -150,7 +150,7 @@ func al_golpe(ab: AbilityData, p: Combatant, o: Combatant, principal: bool, ya_l
 		return out
 	# TODOS AL SUELO / APLASTAR: al del centro, al suelo.
 	if ab.derriba_principal and principal:
-		out.append(_hab._derribar(o))
+		out.append(_hab.maza_hab._derribar(o))
 	# SIN PIE FIRME / CAER SEGADO: al que ya iba Lento, cargas de Derribado.
 	if ab.derribo_si_lento > 0 and ya_lento and not o.es_inmune(StatusEffects.Id.DERRIBADO):
 		if o.sumar_cargas_control(StatusEffects.Id.DERRIBADO, ab.derribo_si_lento):
@@ -188,10 +188,10 @@ func tras_golpes(ab: AbilityData, p: Combatant, obj: Combatant, entraron: Array,
 				"" if n_r == 1 else "n", roundi(ab.retrasa_tocados * 100.0)])
 	# ABRIR PARA TODOS (Rompecorazas): los pegados al golpeado tiran sus estados, con menos probabilidad.
 	if ab.estados_a_pegados > 0.0 and obj != null and entraron.has(obj):
-		for e in _pantalla.muertes.arbol_basico._enemigos_cerca(obj, AbilityData.PEGADOS_RADIO):
+		for e in _pantalla.arbol_basico._enemigos_cerca(obj, AbilityData.PEGADOS_RADIO):
 			if e == obj or entraron.has(e) or not (e as Combatant).is_alive():
 				continue
-			var ap: Array = _hab._tirar_efectos_habilidad(ab, e, false, "objetivo", ab.estados_a_pegados, 1.0)
+			var ap: Array = _hab.efectos_hab._tirar_efectos_habilidad(ab, e, false, "objetivo", ab.estados_a_pegados, 1.0)
 			if not ap.is_empty():
 				log.append("%s: %s" % [_pantalla._etq(e), ", ".join(ap).replace("·", "")])
 	# LO QUE PIERDE, LO GANAS (Desgarro): a los que dejo sangrando, cada turno suyo te cura.
@@ -239,7 +239,7 @@ func _segunda_onda(ab: AbilityData, p: Combatant, en_mapa: bool) -> Array:
 		a_quien = _pantalla._vivos()
 	var total: float = 0.0
 	for e in a_quien:
-		var r: Dictionary = _hab._resolver_golpe_hab(ab, e, 0, 1, ab.segunda_onda * ab.forma_escala, " (segunda onda)", 1.0)
+		var r: Dictionary = _hab.golpe_hab._resolver_golpe_hab(ab, e, 0, 1, ab.segunda_onda * ab.forma_escala, " (segunda onda)", 1.0)
 		print("        " + String(r.linea))
 		total += float(r.dmg)
 		if not (e as Combatant).is_alive():
@@ -272,7 +272,7 @@ func tras_usar(ab: AbilityData, p: Combatant, en_mapa: bool) -> Array:
 			p.regen_energy(en)
 			out.append("%s no se frena (+%d de energía)" % [p.nombre, roundi(en)])
 		if ab.miedo_al_matar > 0.0:
-			out.append_array(_hab._asustar_cerca(p, ab.miedo_al_matar))
+			out.append_array(_hab.espada_larga_hab._asustar_cerca(p, ab.miedo_al_matar))
 	# QUE OS OIGAN (Grito): los compañeros cerca, barra.
 	if ab.barra_aliados_cerca > 0.0:
 		var oyen: Array = []
@@ -318,7 +318,7 @@ func al_empezar_turno(p: Combatant) -> void:
 # UN GOLPE DE LAS ZONAS (Replica, Temblor que sigue): 'frac' del golpe de la habilidad contra ESE enemigo (con su defensa;
 # no se esquiva: es el suelo). Devuelve lo que decir.
 func golpe_de_zona(p: Combatant, ab: AbilityData, e: Combatant, frac: float, que: String) -> String:
-	var d: float = _hab.dano_de_habilidad_contra(p, ab, e, true) * frac
+	var d: float = _hab.efectos_hab.dano_de_habilidad_contra(p, ab, e, true) * frac
 	if d <= 0.0 or not e.is_alive():
 		return ""
 	e.take_damage(d)
