@@ -110,7 +110,7 @@ func _correr() -> void:
 		_mino.ability_cooldowns.clear()
 		# TUS TURNOS PASAN SOLOS (si no, la pelea se queda esperando a que elijas).
 		if int(_combat._state) == 1 and _tm._fase == _tm.Fase.MOVIENDO and Engine.get_process_frames() % 20 == 0:
-			_combat._accion_esperar()
+			_combat.acciones._accion_esperar()
 		await RenderingServer.frame_post_draw
 		_grabar()
 		await get_tree().process_frame

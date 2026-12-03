@@ -194,7 +194,7 @@ func _guion() -> void:
 		t += 0.25
 	_ok(is_instance_valid(p) and p.acabada(), "la pelea acaba (%.1f s)" % t)
 	if is_instance_valid(p) and p.acabada():
-		p._on_continue_pressed()
+		p.acciones._on_continue_pressed()
 	_ok(await _hasta(func(): return not Game.en_pelea.hay_pelea_en_pantalla(), 10.0), "salgo de la pelea")
 	_ok(await _hasta(func(): return Net.pausa_solo == 0, 10.0), "y el mapa vuelve a ir (%d)" % Net.pausa_solo)
 

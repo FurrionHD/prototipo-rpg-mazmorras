@@ -1684,7 +1684,7 @@ func _saldar_barras() -> void:
 
 
 # ¿Han llegado todas las barras a donde van? (el "Continuar" espera a que se vea bajar la ultima vida, ver
-# combat.mostrar_continuar)
+# combat.final_pelea.mostrar_continuar)
 func barras_quietas() -> bool:
 	for b in _tarjetas:
 		for clave in ["hp", "en", "mp"]:

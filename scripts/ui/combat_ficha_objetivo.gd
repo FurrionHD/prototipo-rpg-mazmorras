@@ -159,7 +159,7 @@ func refrescar() -> void:
 	# (01/12, el jefe: "nunca tapa un boton", sobre todo con la ballesta y sus pernos) Y SI AUN SIN LISTA LLEGA AL PANEL DE
 	# ACCIONES (que crece hacia arriba con las frases o las listas largas), la ficha se esconde mientras tanto: el objetivo
 	# sigue marcado en el mapa con su barra. Por encima de los botones se comia sus clics.
-	var acciones: Control = _pantalla._panel_acciones
+	var acciones: Control = _pantalla.submenus._panel_acciones
 	if is_instance_valid(acciones) and acciones.visible:
 		var abajo: float = y + _caja.get_combined_minimum_size().y
 		if abajo > acciones.global_position.y - SEP_ACCIONES:
@@ -187,7 +187,7 @@ func _refrescar_lista(apuntado: Combatant, y: float) -> void:
 	_lista_scroll.visible = not otros.is_empty()
 	# El alto: el de todas las filas, sin pasar de lo que deja libre la barra de acciones.
 	var alto: float = otros.size() * (ALTO_FILA + 2.0)
-	var acciones: Control = _pantalla._panel_acciones
+	var acciones: Control = _pantalla.submenus._panel_acciones
 	if is_instance_valid(acciones) and acciones.visible:
 		var libre: float = acciones.global_position.y - SEP_ACCIONES - (y + _caja.size.y - _lista_scroll.size.y)
 		# (01/12, el jefe) SI NO CABE NI UNA FILA, FUERA LA LISTA: antes se quedaba siempre una y tapaba los botones.

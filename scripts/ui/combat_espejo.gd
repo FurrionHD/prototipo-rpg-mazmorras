@@ -201,7 +201,7 @@ func roster_para_espejo() -> Dictionary:
 
 func _cria_sin_formar(c: Combatant) -> bool:
 	var i: int = _pantalla._enemies.find(c)
-	if i < 0 or not _pantalla._slots_invocados.has(i):
+	if i < 0 or not _pantalla.final_pelea._slots_invocados.has(i):
 		return false
 	var cu: Node2D = _pantalla.turno_mapa.cuerpo_de(c)
 	# UN CUERPO QUE AUN NO ES EL SUYO tambien cuenta como sin formar (27/10): la primera cria del brotado estrena el hueco
@@ -533,8 +533,8 @@ func aplicar_instantanea(snap: Dictionary) -> void:
 		_pantalla._state = _pantalla.State.FINISHED
 		_pantalla._acabo_huyendo = bool(snap.get("huida", false))
 		# Igual que en _end(): cuando se haya visto el ultimo golpe (ver mostrar_continuar).
-		_pantalla.mostrar_continuar()
-		_pantalla._ocultar_cajas()
+		_pantalla.final_pelea.mostrar_continuar()
+		_pantalla.submenus._ocultar_cajas()
 	_pantalla._update_hp()
 
 
@@ -712,7 +712,7 @@ func estado_para_guardar(base: int = 0) -> Dictionary:
 		var fila: Dictionary = {"uid": String(pj.uid) if pj != null else "", "vol": _volatil(c),
 			"gauge": float(_pantalla._gauge.get(c, 0.0)), "lentas": int(_pantalla._lentas.get(c, 0)),
 			"defendiendo": bool(_pantalla._defendiendo.get(c, false)), "nombre": c.nombre,
-			"dueno": int(_pantalla._dueno_aliado.get(c, 0))}
+			"dueno": int(_pantalla.salidas._dueno_aliado.get(c, 0))}
 		if _pantalla._casteos.has(c):
 			var dest = _pantalla._casteos[c].get("aliado")
 			fila["casteo"] = [String((_pantalla._casteos[c]["spell"] as SpellData).resource_path),
@@ -726,7 +726,7 @@ func estado_para_guardar(base: int = 0) -> Dictionary:
 		if not is_instance_valid(nodo):
 			continue
 		nodo.set_meta("id_pelea", base + i)
-		ens.append({"id": i, "vivo": e.is_alive(), "invocado": _pantalla._slots_invocados.has(i),
+		ens.append({"id": i, "vivo": e.is_alive(), "invocado": _pantalla.final_pelea._slots_invocados.has(i),
 			"vol": _volatil(e), "gauge": float(_pantalla._gauge.get(e, 0.0))})
 	return {"aliados": als, "enemigos": ens, "log": _pantalla.registro.entero_codificado()}
 
@@ -766,7 +766,7 @@ func retomar(estado: Dictionary, cs: Array, filas_e: Array, texto := "La pelea s
 		_aplicar_volatil(e, filas_e[i].get("vol", {}))
 		_pantalla._gauge[e] = float(filas_e[i].get("gauge", 0.0))
 		if bool(filas_e[i].get("invocado", false)):
-			_pantalla._slots_invocados[i] = true   # los invocados no dan kill ni maná: la marca viaja
+			_pantalla.final_pelea._slots_invocados[i] = true   # los invocados no dan kill ni maná: la marca viaja
 	_rev += 1
 	# EL REGISTRO ENTERO se viene con la pelea: antes solo la ultima frase, y la pelea rehecha
 	# (y todos sus espejos detras) seguia con un registro casi vacio. Los espejos que ya tenian hasta
@@ -791,7 +791,7 @@ func indice_de_aliado(c: Combatant) -> int:
 # Apunta que ese aliado es de otro humano: cuando le toque, se le pedira a el la accion.
 func marcar_dueno(c: Combatant, peer: int) -> void:
 	if c != null and peer != 0:
-		_pantalla._dueno_aliado[c] = peer
+		_pantalla.salidas._dueno_aliado[c] = peer
 
 
 # Corre en EL ESPEJO: me toca mover a mi personaje. Se enseña la barra de acciones de siempre.
@@ -827,7 +827,7 @@ func turno_mio(idx: int, seq: int = 0, radio: float = 0.0, preps: Array = [], ma
 	# desde donde empezo (no se vuelve a andar el radio entero desde donde lo he dejado).
 	_pantalla._preps_turno = preps.duplicate()
 	_pantalla.turno_mapa._margen_red = margen
-	_pantalla._mostrar_acciones()
+	_pantalla.turno_jugador._mostrar_acciones()
 	# EN EL MAPA: a andar, con el radio que me manda quien lleva la pelea. El cuerpo es el MIO, el de
 	# verdad; su posicion la ven los demas por el canal del jugador.
 	_pantalla.turno_mapa.empezar_turno(_pantalla._player, radio, not preps.is_empty())
@@ -927,14 +927,14 @@ func _heartbeat_remoto(delta: float) -> void:
 	_espera_acum = 0.0
 	# ¿Se le ha caido la conexion? En su rato de cortesia lo pedido se resuelve solo (fase 5 de la BD).
 	if Net.peleas.esta_caido(_pantalla._esperando_a):
-		_pantalla.caido_de_la_red(_pantalla._esperando_a)
+		_pantalla.salidas.caido_de_la_red(_pantalla._esperando_a)
 		return
 	# ¿Sigue en la pelea? Si se fue, sus personajes salen y la pelea continua (no se espera a un
 	# fantasma). Si sigue, se le repite lo que le pedi.
 	if not Net.peleas.esta_en_mi_pelea(_pantalla._esperando_a, _pantalla.pelea):
 		var quien: int = _pantalla._esperando_a
 		_fin_de_espera()
-		_pantalla.sacar_a(quien)
+		_pantalla.salidas.sacar_a(quien)
 		return
 	# EL LOG, SIN RUIDO (09/10, logs del 08/10: 254 lineas en los trabajadores, y todas eran gente pensando: ninguna
 	# peticion se perdio). Se repite igual cada REENVIO_TURNO, pero se escribe la primera vez y luego cada
@@ -1015,14 +1015,14 @@ func aplicar_accion_remota(accion: Dictionary, emisor: int = 0) -> void:
 	if _pantalla._player.enroscado() and tipo != "esperar":
 		print("[combate] '%s' de %s rechazada: esta enroscado" % [tipo, _pantalla._player.nombre])
 		_fin_de_espera()
-		_pantalla._accion_esperar()
+		_pantalla.acciones._accion_esperar()
 		return
 	if bloqueada:
 		print("[combate] '%s' de %s rechazada: esta silenciado o enraizado" % [tipo, _pantalla._player.nombre])
 		_pantalla._traza_add("RECHAZO '%s' del peer %d: %s no puede (silencio/enraizado)" % [
 			tipo, emisor, _pantalla._player.nombre])
 		_fin_de_espera()
-		_pantalla._accion_atacar()   # no se pierde el turno: el basico siempre esta (y enraizado, pasa)
+		_pantalla.acciones._accion_atacar()   # no se pierde el turno: el basico siempre esta (y enraizado, pasa)
 		return
 	_pantalla._traza_add("RECIBO #%d '%s' del peer %d -> la aplico a %s" % [
 		seq_res, tipo, emisor, _pantalla._player.nombre if _pantalla._player != null else "?"])
@@ -1043,13 +1043,13 @@ func aplicar_accion_remota(accion: Dictionary, emisor: int = 0) -> void:
 					_pantalla._player.nombre,
 					_pantalla.turno_mapa.hueco_entre(_pantalla._player, _pantalla._objetivo()),
 					_pantalla.turno_mapa.alcance_de(_pantalla._player)])
-			_pantalla._accion_atacar()
+			_pantalla.acciones._accion_atacar()
 		"esperar":
-			_pantalla._accion_esperar()
+			_pantalla.acciones._accion_esperar()
 		"defender":
-			_pantalla._accion_defender()
+			_pantalla.acciones._accion_defender()
 		"huir":
-			_pantalla._accion_huir()
+			_pantalla.acciones._accion_huir()
 		"habilidad":
 			# Se busca en SU loadout (el doble lleva su mismo equipo): asi nadie puede colar una
 			# habilidad que su personaje no tiene.
@@ -1071,7 +1071,7 @@ func aplicar_accion_remota(accion: Dictionary, emisor: int = 0) -> void:
 					return
 				_pantalla.habilidades._usar_habilidad(elegida)
 			else:
-				_pantalla._accion_atacar()   # ya no la tiene: no se pierde el turno
+				_pantalla.acciones._accion_atacar()   # ya no la tiene: no se pierde el turno
 		"magia":
 			# Empieza a recitar. El hechizo se busca en SU loadout (mismo criterio que las
 			# habilidades: nadie puede colar una magia que su personaje no lleva).
@@ -1095,7 +1095,7 @@ func aplicar_accion_remota(accion: Dictionary, emisor: int = 0) -> void:
 				_pantalla.magia._elegir_hechizo(hechizo, al_m,
 					Vector2(float(pt_m[0]), float(pt_m[1])) if pt_m.size() >= 2 else false)
 			else:
-				_pantalla._accion_atacar()   # ya no lo lleva: no se pierde el turno
+				_pantalla.acciones._accion_atacar()   # ya no lo lleva: no se pierde el turno
 		"frase":
 			# Ha respondido al examen de una frase. Quien dice si acerto soy YO: la frase correcta
 			# nunca sale de aqui, solo vuelve el texto que eligio.
@@ -1114,7 +1114,7 @@ func aplicar_accion_remota(accion: Dictionary, emisor: int = 0) -> void:
 				return
 			_pantalla.magia._limpiar_casteo()
 			_pantalla._update_hp()
-			_pantalla._pedir_accion_del_turno()
+			_pantalla.turno_jugador._pedir_accion_del_turno()
 		"disparar":
 			if _pantalla._cast_spell == null:
 				return
@@ -1127,7 +1127,7 @@ func aplicar_accion_remota(accion: Dictionary, emisor: int = 0) -> void:
 		"soltar":
 			# Su carga, con SU objetivo (_target_idx ya viene puesto de accion["obj"], arriba).
 			if _pantalla._player.charging == null:
-				_pantalla._accion_atacar()   # se la interrumpieron entre medias: no se pierde el turno
+				_pantalla.acciones._accion_atacar()   # se la interrumpieron entre medias: no se pierde el turno
 			else:
 				_pantalla.habilidades._soltar_la_carga()
 		"cargar":
@@ -1138,7 +1138,7 @@ func aplicar_accion_remota(accion: Dictionary, emisor: int = 0) -> void:
 				_pantalla.habilidades.aplicar_carga(ab_c if ab_c != null else Game.HAB_CARGAR, md_c,
 					accion.get("cals", []) as Array)
 			else:
-				_pantalla._accion_atacar()
+				_pantalla.acciones._accion_atacar()
 		"untar":
 			# La untura ya la gaste de MI bolsa: aqui solo se pone en el combatiente.
 			var cons_u: ConsumableData = load(String(accion.get("ruta", ""))) as ConsumableData
@@ -1146,7 +1146,7 @@ func aplicar_accion_remota(accion: Dictionary, emisor: int = 0) -> void:
 			if cons_u != null and cons_u.es_untura():
 				_pantalla.habilidades.aplicar_untura(ab_u if ab_u != null else Game.HAB_UNTAR, cons_u)
 			else:
-				_pantalla._accion_atacar()
+				_pantalla.acciones._accion_atacar()
 		"objeto":
 			var cons = load(String(accion.get("ruta", "")))
 			var ia: int = int(accion.get("aliado", -1))
@@ -1154,14 +1154,14 @@ func aplicar_accion_remota(accion: Dictionary, emisor: int = 0) -> void:
 			if cons != null:
 				_pantalla.objetos._usar_objeto(cons, al, false)   # ya la pago el de su bolsa, aqui solo se resuelve
 			else:
-				_pantalla._accion_atacar()
+				_pantalla.acciones._accion_atacar()
 		_:
 			# Un tipo de accion que esta maquina no conoce. Atacar de basico es lo correcto (no se
 			# puede colgar la pelea por eso), pero en silencio era otro "se tira un basico solo" sin
 			# rastro: si las dos puntas van con versiones distintas, esto es lo unico que lo delata.
 			push_warning("[multi] accion remota de tipo desconocido '%s': ataca de basico"
 				% String(accion.get("tipo", "")))
-			_pantalla._accion_atacar()
+			_pantalla.acciones._accion_atacar()
 
 
 # ¿La respuesta que llega es de la clase de lo que se pidio? Un turno ("accion") admite cualquiera de
@@ -1176,7 +1176,7 @@ func _provocado_no_deja(motivo: String, tipo: String, emisor: int) -> bool:
 	_pantalla._traza_add("'%s' del peer %d de %s NO pilla a quien le provoca (%s): pega su basico" % [
 		tipo, emisor, _pantalla._player.nombre, motivo])
 	_pantalla._set_log("%s. %s se lanza a por él. 💢" % [motivo, _pantalla._player.nombre])
-	_pantalla._accion_atacar()
+	_pantalla.acciones._accion_atacar()
 	return true
 
 
@@ -1458,7 +1458,7 @@ const MARCA_ANIM := -11
 # aqui. Una nueva se APUNTA AQUI (al final, sin mover las demas): si no, cod_anim da error y no viaja.
 # (07/11, log de la sala del .exe: "la animacion 'golpe_6_8' no esta en ANIMS_SUELTAS") TAMBIEN los EnemyData.anim_basico:
 # el basico de un bicho no sale de una AbilityData y pide su animacion por el nombre. Lo vigila test_anims_sueltas.gd.
-const ANIMS_SUELTAS := [&"lanzar_puas",   # las puas de la pasiva de espinas (combat._espinas)
+const ANIMS_SUELTAS := [&"lanzar_puas",   # las puas de la pasiva de espinas (combat.pasivas_golpe._espinas)
 	&"golpe_6_8", &"golpe_5_8", &"golpe_4_6", &"golem_golpe", &"coloso_golpe", &"mino_hachazo",   # anim_basico
 	&"tentaculos"]   # (13/11) los Tentaculos que cuelgan del Ojo de la tormenta (CombatEnemigos._tentaculos_que_cuelgan)
 var _ult_anim_red: Dictionary = {}   # codigo del atacante -> [codigo de la animacion, gesto] lo ultimo que se le mando
@@ -1905,7 +1905,7 @@ func _responder_al_anfitrion(accion: Dictionary) -> void:
 	if not pos.is_empty():
 		accion["pos"] = pos
 	_seq_contestada = _seq_espejo
-	_pantalla._ocultar_cajas()
+	_pantalla.submenus._ocultar_cajas()
 	_pantalla._state = _pantalla.State.ADVANCING
 	_pantalla._traza_add("CONTESTO #%d '%s'" % [_seq_espejo, String(accion.get("tipo", "?"))])
 	Net.peleas.enviar_accion(accion)

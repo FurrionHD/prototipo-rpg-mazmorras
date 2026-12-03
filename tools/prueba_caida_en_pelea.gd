@@ -49,8 +49,8 @@ func _jugar_hasta(combat: Node, cond: Callable, tope_s: float) -> bool:
 		if Time.get_ticks_msec() - t0 > tope_s * 1000.0:
 			return false
 		if combat._state == combat.State.WAITING_PLAYER and combat._esperando_a == 0 \
-				and int(combat._dueno_aliado.get(combat._player, 0)) == 0:
-			combat._accion_esperar()
+				and int(combat.salidas._dueno_aliado.get(combat._player, 0)) == 0:
+			combat.acciones._accion_esperar()
 		await get_tree().process_frame
 	return true
 
@@ -117,7 +117,7 @@ func _correr() -> void:
 		"sin energia, en su turno PASA (recupera aliento)")
 	# (La marca de defensa no sirve aqui: en el mapa el efecto del Defender anterior la vuelve a poner un
 	# instante despues. Lo que delata a un Defender es que cuesta energia: pasar solo suma.)
-	var regen: float = (c2.energia_regen if c2.energia_regen > 0.0 else combat.ATTACK_ENERGY_REGEN) * combat.PASAR_ENERGIA_FRAC
+	var regen: float = (c2.energia_regen if c2.energia_regen > 0.0 else combat.acciones.ATTACK_ENERGY_REGEN) * combat.acciones.PASAR_ENERGIA_FRAC
 	_afirmar(absf(c2.current_energy - minf(c2.max_energy, regen)) < 0.01,
 		"y no gasta en defender: energia %.1f (pasar suma %.1f)" % [c2.current_energy, regen])
 	_afirmar(await _jugar_hasta(combat, func() -> bool: return combat._state == combat.State.ADVANCING, 10.0),
@@ -126,7 +126,7 @@ func _correr() -> void:
 	print("--- vuelve")
 	Net.peleas._vuelve(PEER, NUEVO)
 	_afirmar(not Net.peleas.esta_caido(PEER) and sala.pe.dobles.has(NUEVO), "sus personajes vuelven a ser suyos")
-	_afirmar(int(combat._dueno_aliado.get(c2, 0)) == NUEVO, "y se le pediran a su conexion nueva")
+	_afirmar(int(combat.salidas._dueno_aliado.get(c2, 0)) == NUEVO, "y se le pediran a su conexion nueva")
 	_afirmar(Net.peleas.esta_en_mi_pelea(NUEVO, sala.pe), "vuelve a estar en la pelea")
 
 	print("--- se vuelve a caer y no vuelve")

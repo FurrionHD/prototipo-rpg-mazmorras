@@ -212,7 +212,7 @@ func _pelea() -> void:
 	for e in combat._enemies:
 		if e != rey and e != rata and e.is_alive() and not nuevas.has(e):
 			e.current_hp = 0.0
-			combat._morir_enemigo(e)
+			combat.muertes._morir_enemigo(e)
 	await _esperar(10)
 
 	print("7) EL ESCUDO DE CARNE")
@@ -222,14 +222,14 @@ func _pelea() -> void:
 	var prob: float = rey.escudo_carne_prob
 	rey.escudo_carne_prob = 1.0
 	var hp_r: float = rata.current_hp
-	var queda: float = combat.escudo_carne(rey, 10.0, yo, CombatFX.Estilo.MELEE)
+	var queda: float = combat.pasivas_mult.escudo_carne(rey, 10.0, yo, CombatFX.Estilo.MELEE)
 	_ver(is_equal_approx(queda, 5.0) and is_equal_approx(hp_r - rata.current_hp, 5.0),
 		"una rata pegada se lleva la mitad (rey %.1f, rata -%.1f)" % [queda, hp_r - rata.current_hp])
 	_poner(tm, rata, tm.pies_de(rey) + Vector2(0, 160))
-	_ver(is_equal_approx(combat.escudo_carne(rey, 10.0, yo, CombatFX.Estilo.MELEE), 10.0), "(lejos no le cubre)")
+	_ver(is_equal_approx(combat.pasivas_mult.escudo_carne(rey, 10.0, yo, CombatFX.Estilo.MELEE), 10.0), "(lejos no le cubre)")
 	rey.escudo_carne_prob = 0.0
 	_poner(tm, rata, tm.pies_de(rey) + Vector2(0, 30))
-	_ver(is_equal_approx(combat.escudo_carne(rey, 10.0, yo, CombatFX.Estilo.MELEE), 10.0), "(y sin la suerte, tampoco)")
+	_ver(is_equal_approx(combat.pasivas_mult.escudo_carne(rey, 10.0, yo, CombatFX.Estilo.MELEE), 10.0), "(y sin la suerte, tampoco)")
 	rey.escudo_carne_prob = prob
 
 	print("8) LA FURIA DE REY")
@@ -238,12 +238,12 @@ func _pelea() -> void:
 	_ver(rey.has_status(StatusEffects.Id.FURIA_REY), "(ya se enfurecio al caer las ratas de mas)")
 	rey.statuses.clear()
 	var atk0: float = rey.status_atk_mult()
-	combat._furia_rey(muerta)
+	combat.pasivas_mult._furia_rey(muerta)
 	var f1 = rey.get_status(StatusEffects.Id.FURIA_REY)
 	_ver(f1 != null and f1.stacks == 1 and f1.turns == 3, "cae una rata: una carga, 3 turnos")
 	_ver(absf(rey.status_atk_mult() / atk0 - 1.1) < 0.001, "pega un 10 %% mas (x%.2f)" % (rey.status_atk_mult() / atk0))
 	for _k in 4:
-		combat._furia_rey(muerta)
+		combat.pasivas_mult._furia_rey(muerta)
 	var f3 = rey.get_status(StatusEffects.Id.FURIA_REY)
 	_ver(f3 != null and f3.stacks == 3, "hasta 3 cargas (%d)" % (f3.stacks if f3 != null else 0))
 	_ver(absf(rey.status_atk_mult() / atk0 - 1.3) < 0.001, "+30 %% (x%.2f)" % (rey.status_atk_mult() / atk0))
@@ -252,7 +252,7 @@ func _pelea() -> void:
 	_ver(furia_fx != null and furia_fx.nivel == 3, "se le ve: ojos rojos y vaho, a nivel 3")
 	var rey_muerto: Combatant = ed_rey().crear_combatant(0.5, true, false, &"cloacas")
 	var n_st: int = rata.statuses.size()
-	combat._furia_rey(rey_muerto)
+	combat.pasivas_mult._furia_rey(rey_muerto)
 	_ver(rata.statuses.size() == n_st, "(si cae otro rey, las ratas no se enfurecen)")
 	rey.statuses.clear()
 	tm._furias_visibles(false)
@@ -283,20 +283,20 @@ func _pelea() -> void:
 
 	print("10) EL FRENTE BLINDADO")
 	rata.current_hp = 0.0
-	combat._morir_enemigo(rata)
+	combat.muertes._morir_enemigo(rata)
 	for n in nuevas:
 		if n.is_alive():
 			n.current_hp = 0.0
-			combat._morir_enemigo(n)
+			combat.muertes._morir_enemigo(n)
 	_poner(tm, rey, ps + Vector2(30, 0))
 	var cu_rey: Node2D = tm.cuerpo_de(rey)
 	cu_rey.set("_facing", Vector2.LEFT)   # mirandote
-	_ver(is_equal_approx(combat._mult_pasivas(yo, rey), 0.6), "de frente, la chatarra se come el 40 %% (x%.2f)"
-		% combat._mult_pasivas(yo, rey))
+	_ver(is_equal_approx(combat.pasivas_mult._mult_pasivas(yo, rey), 0.6), "de frente, la chatarra se come el 40 %% (x%.2f)"
+		% combat.pasivas_mult._mult_pasivas(yo, rey))
 	cu_rey.set("_facing", Vector2.RIGHT)   # de espaldas
-	_ver(is_equal_approx(combat._mult_pasivas(yo, rey), 1.0), "por la espalda, entero")
+	_ver(is_equal_approx(combat.pasivas_mult._mult_pasivas(yo, rey), 1.0), "por la espalda, entero")
 	cu_rey.set("_facing", Vector2(0.0, 1.0))   # de lado (90 grados): fuera de su cono de 120
-	_ver(is_equal_approx(combat._mult_pasivas(yo, rey), 1.0), "por el costado, entero (su cono es de 120 grados)")
+	_ver(is_equal_approx(combat.pasivas_mult._mult_pasivas(yo, rey), 1.0), "por el costado, entero (su cono es de 120 grados)")
 	cu_rey.set("_facing", Vector2.LEFT)
 	var n_ch: int = 0
 	tm.pasivas_vista._chispas_si_para({"bv": combat._bloque_de(rey), "ba": combat._bloque_de(yo), "dmg": 5.0,

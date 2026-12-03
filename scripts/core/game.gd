@@ -260,7 +260,7 @@ func cambiar_lider(i: int) -> bool:
 	return true
 
 
-# AL HUIR, EL QUE HUYE VA EN CABEZA (12/10). La pantalla de pelea lo apunta (combat._accion_huir) y se aplica al
+# AL HUIR, EL QUE HUYE VA EN CABEZA (12/10). La pantalla de pelea lo apunta (combat.acciones._accion_huir) y se aplica al
 # cerrarla (_aplicar_huida): el grupo sale de donde estaba el que huyo, no salta a donde estaba el lider de antes.
 # 'espejo': se pidio desde un espejo, donde el dado lo tira otro: solo cuenta si la pantalla se cierra sin que la pelea
 # haya acabado (me he ido). Cada jugador, solo con SU grupo.
@@ -2509,7 +2509,7 @@ const _ArenaFoto := preload("res://scripts/core/arena_foto.gd")
 # aqui mismo y el nuevo ocupa su puesto en la lista.
 # LA COLA DE LA PELEA (idea del usuario tras el playtest del 11/09/2026). La pantalla solo pinta
 # MAX_ENEMIGOS; el que llega con la pelea llena entra igual, como el sexto, septimo..., congelado y
-# sin tarjeta, y sale en cuanto cae uno (meter_de_la_cola, desde combat._morir_enemigo). Antes se
+# sin tarjeta, y sale en cuanto cae uno (meter_de_la_cola, desde combat.muertes._morir_enemigo). Antes se
 # quedaba en el MAPA reintentando con su IA a medias: embestia en bucle, sonaba su golpe sin parar y
 # podia arrastrar a otro jugador a una pelea aparte. Siendo parte de la pelea no hace nada de eso, y
 # las lineas rojas y el "atacarle te une" le salen solos (esta congelado y reservado a esta pelea).

@@ -160,7 +160,7 @@ func _correr() -> void:
 				break
 	combat._casteos[yo] = {"spell": sp, "idx": 2}
 	combat.magia._dichas[yo] = ["Ignis", "Vortex"]
-	var corte: String = combat.interrumpir(yo, null, true)
+	var corte: String = combat.control_golpe.interrumpir(yo, null, true)
 	_ver(corte.contains("«Ignis» ✓ · «Vortex» ✓") and corte.contains("Sin coste de maná"),
 		"al cortarlo dice las frases que llevaba y que no cuesta maná: '%s'" % corte)
 	_ver(combat.magia.frases_txt(yo) == "", "y las olvida")

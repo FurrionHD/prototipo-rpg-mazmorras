@@ -273,7 +273,7 @@ func _pelea() -> void:
 	await _esperar(2)
 	var antes: Vector2 = tm.pos_de(som)
 	var res := {"evaded": true}
-	combat._aplicar_pasivas(res, yo, som)
+	combat.pasivas_mult._aplicar_pasivas(res, yo, som)
 	var hay: bool = false
 	for d in tm.crias._deslices:
 		if d["c"] == som and int(d["modo"]) == tm.Desliz.EMPUJON:
@@ -285,11 +285,11 @@ func _pelea() -> void:
 	var n_antes: int = tm.crias._deslices.size()
 	var su_salto: float = cua.salto_esquiva
 	cua.salto_esquiva = 0.0
-	combat._aplicar_pasivas({"evaded": true}, yo, cua)
+	combat.pasivas_mult._aplicar_pasivas({"evaded": true}, yo, cua)
 	cua.salto_esquiva = su_salto
 	_ver(tm.crias._deslices.size() == n_antes, "(los que no lo tienen no saltan)")
 	yo.a_distancia = true
-	combat._aplicar_pasivas({"evaded": true}, yo, som)
+	combat.pasivas_mult._aplicar_pasivas({"evaded": true}, yo, som)
 	yo.a_distancia = false
 	_ver(tm.crias._deslices.size() == n_antes, "(de una flecha no se aparta: solo cuerpo a cuerpo)")
 

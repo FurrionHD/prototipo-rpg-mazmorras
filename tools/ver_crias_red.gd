@@ -277,7 +277,7 @@ func _escena_una(titulo: String, ruta: String, muneco: Dictionary, pegarle: bool
 	await _esperar(2.0)
 	# Fuera de la pelea: huyo (desde el borde) o, si acabo, Continuar. Y la arena limpia para la siguiente.
 	if is_instance_valid(p) and p.acabada():
-		p._on_continue_pressed()
+		p.acciones._on_continue_pressed()
 	else:
 		await _huir(p)
 	t = 0.0
@@ -375,7 +375,7 @@ func _pulsar(p: Node, id: int) -> bool:
 
 # PASAR: en mitad de la zona, Huir es Pasar; si estoy en el borde, Defender.
 func _pasar(p: Node) -> bool:
-	if p._huir_es_pasar():
+	if p.turno_jugador._huir_es_pasar():
 		return _pulsar(p, 5)
 	return _pulsar(p, 3)
 

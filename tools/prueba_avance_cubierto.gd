@@ -235,7 +235,7 @@ func _avance() -> void:
 			llego = true
 			break
 		combat._state = combat.State.WAITING_PLAYER
-		combat._accion_defender()
+		combat.acciones._accion_defender()
 	if llego and empezados.size() > 1:
 		# un aturdido le comio un turno: ese turno ya gasto el de guardia de mas (es lo que tiene que pasar)
 		_ver(true, "Llegar cubierto: un aturdido le comio el turno de mas (no se mira la guardia)")

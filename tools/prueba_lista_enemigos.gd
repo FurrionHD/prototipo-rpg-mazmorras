@@ -94,7 +94,7 @@ func _correr() -> void:
 	for f in ficha._filas:
 		ok_hp = ok_hp and is_equal_approx((f["hp"] as ProgressBar).value, (f["c"] as Combatant).current_hp)
 	_ver(ok_hp, "cada fila con su vida")
-	var acciones: Control = combat._panel_acciones
+	var acciones: Control = combat.submenus._panel_acciones
 	var fondo_lista: float = ficha._lista_scroll.global_position.y + ficha._lista_scroll.size.y
 	print("     la lista acaba en %.0f; las acciones empiezan en %.0f" % [fondo_lista, acciones.global_position.y])
 	_ver(not acciones.visible or fondo_lista <= acciones.global_position.y, "no se mete debajo de la barra de acciones")

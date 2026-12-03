@@ -202,18 +202,18 @@ func _correr() -> void:
 	_poner(tm, sub, tm.pies_de(tir) + Vector2(0, tm.radio_pisa(tir) * 0.5 + tm.radio_pisa(sub) * 0.5 + 6.0))
 	print("    hueco subdito-rey %.1f" % tm.hueco_entre(sub, tir))
 	tir.escudo_subditos_prob = 1.0
-	var quien: Combatant = combat.escudo_subdito(tir, al[0])
+	var quien: Combatant = combat.pasivas_mult.escudo_subdito(tir, al[0])
 	_ver(quien != tir and quien.es_slime, "un subdito pegado se come el golpe (%s)" % quien.nombre)
 	tir.escudo_subditos_prob = 0.0
-	_ver(combat.escudo_subdito(tir, al[0]) == tir, "(sin la tirada, le llega a el)")
+	_ver(combat.pasivas_mult.escudo_subdito(tir, al[0]) == tir, "(sin la tirada, le llega a el)")
 	tir.escudo_subditos_prob = 0.35
-	_ver(combat.escudo_subdito(des, al[0]) == des, "(el destronado no tiene escudo)")
+	_ver(combat.pasivas_mult.escudo_subdito(des, al[0]) == des, "(el destronado no tiene escudo)")
 
 	print("8) TRIBUTO")
 	tir.current_hp = tir.max_hp * 0.5
 	var hp_t: float = tir.current_hp
 	sub.current_hp = 0.0
-	combat._morir_enemigo(sub)
+	combat.muertes._morir_enemigo(sub)
 	_ver(is_equal_approx(tir.current_hp - hp_t, tir.max_hp * 0.05), "al caer un subdito se cura un 5 %% (+%.1f)"
 		% (tir.current_hp - hp_t))
 	await _esperar(3)
@@ -233,8 +233,8 @@ func _correr() -> void:
 			otro_sub = e
 	if marcado != null and otro_sub != null:
 		_ver(combat.objetivos.presa_por_decreto(otro_sub) == marcado, "sus subditos van a por el")
-		_ver(is_equal_approx(combat._mult_pasivas(otro_sub, marcado), 1.2), "y le pegan un 20 %% mas (x%.2f)"
-			% combat._mult_pasivas(otro_sub, marcado))
+		_ver(is_equal_approx(combat.pasivas_mult._mult_pasivas(otro_sub, marcado), 1.2), "y le pegan un 20 %% mas (x%.2f)"
+			% combat.pasivas_mult._mult_pasivas(otro_sub, marcado))
 		_ver(combat.objetivos.presa_por_decreto(tir) == null and combat.objetivos.presa_por_decreto(des) == null,
 			"(los reyes no son subditos)")
 	await _esperar(3)
@@ -243,8 +243,8 @@ func _correr() -> void:
 
 	print("10) LA RABIA EN LA PELEA")
 	des.current_hp = des.max_hp * 0.45
-	_ver(is_equal_approx(combat._mult_pasivas(des, al[0]), 1.2), "a 45 %% de vida pega un 20 %% mas (x%.2f)"
-		% combat._mult_pasivas(des, al[0]))
+	_ver(is_equal_approx(combat.pasivas_mult._mult_pasivas(des, al[0]), 1.2), "a 45 %% de vida pega un 20 %% mas (x%.2f)"
+		% combat.pasivas_mult._mult_pasivas(des, al[0]))
 	des.current_hp = des.max_hp
 
 	print("11) ESQUIRLAS DE LA CORONA")

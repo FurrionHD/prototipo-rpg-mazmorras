@@ -183,7 +183,7 @@ func _correr() -> void:
 	var n_antes: int = combat._enemies.size()
 	r0.take_damage(r0.current_hp + 10.0)
 	_ver(r0.has_status(StatusEffects.Id.INFECTADO), "(al caer sigue infectada)")
-	combat._morir_enemigo(r0)
+	combat.muertes._morir_enemigo(r0)
 	await _esperar(10)
 	var flor: Array = combat._enemies.filter(func(o): return o.is_alive() and o.has_status(StatusEffects.Id.FLORECIDO))
 	_ver(flor.size() == 1, "se levanta una florecida (%d)" % flor.size())
@@ -209,7 +209,7 @@ func _correr() -> void:
 		# Cae otra vez (infectada de nuevo): se queda en el suelo.
 		fl.apply_status(StatusEffects.Id.INFECTADO)
 		fl.take_damage(fl.current_hp + 10.0)
-		combat._morir_enemigo(fl)
+		combat.muertes._morir_enemigo(fl)
 		await _esperar(10)
 		_ver(combat._enemies.filter(func(o): return o.is_alive() and o.has_status(StatusEffects.Id.FLORECIDO)).size() == 0,
 			"una florecida que vuelve a caer se queda en el suelo")
@@ -219,7 +219,7 @@ func _correr() -> void:
 		var rk: Combatant = ratas[1 + k]
 		rk.apply_status(StatusEffects.Id.INFECTADO)
 		rk.take_damage(rk.current_hp + 10.0)
-		combat._morir_enemigo(rk)
+		combat.muertes._morir_enemigo(rk)
 		await _esperar(5)
 	var de_pie: int = combat._enemies.filter(func(o): return o.is_alive() and o.has_status(StatusEffects.Id.FLORECIDO)).size()
 	_ver(de_pie == 2, "dos florecidas de pie (%d)" % de_pie)
@@ -245,7 +245,7 @@ func _correr() -> void:
 	if vivo_otro != null:
 		vivo_otro.apply_status(StatusEffects.Id.INFECTADO)
 		vivo_otro.take_damage(vivo_otro.current_hp + 10.0)
-		combat._morir_enemigo(vivo_otro)
+		combat.muertes._morir_enemigo(vivo_otro)
 		await _esperar(5)
 		_ver(combat._enemies.filter(func(o): return o.is_alive() and o.has_status(StatusEffects.Id.FLORECIDO)).size() == 2,
 			"con dos de pie, la tercera no se levanta (tope 2)")
@@ -279,7 +279,7 @@ func _correr() -> void:
 			# (fase 2, tanda 1) LAS HABILIDADES DE SU ARMA con SU ENERGIA de jugador.
 			_ver(fp.energia_de_jugador and is_equal_approx(fp.max_energy, en_max_al) and is_equal_approx(fp.current_energy, en_al),
 				"con la energia que tenia al caer (%.0f/%.0f)" % [fp.current_energy, fp.max_energy])
-			var esperadas: Array = combat.habilidades_florecido(fp)
+			var esperadas: Array = combat.pasivas_golpe.habilidades_florecido(fp)
 			_ver(fp.habilidades == esperadas and fp.habilidades.all(func(a): return al.abilities_combate.has(a)),
 				"las habilidades de su arma que sabe usar (%s)" % ", ".join(fp.habilidades.map(func(a): return a.nombre)))
 			var cu_a: Node2D = t.cuerpo_de(al)
@@ -324,7 +324,7 @@ func _correr() -> void:
 			var prov: AbilityData = load("res://resources/abilities/provocacion.tres")
 			var guardadas: Array = fp.abilities_combate
 			fp.abilities_combate = [tajo, prov]
-			var filtradas: Array = combat.habilidades_florecido(fp)
+			var filtradas: Array = combat.pasivas_golpe.habilidades_florecido(fp)
 			fp.abilities_combate = guardadas
 			_ver(filtradas == [tajo, prov], "de su arma toma el Tajo pesado y la Provocacion (tanda 4) (%s)" % str(
 				filtradas.map(func(a): return a.nombre)))
@@ -364,7 +364,7 @@ func _correr() -> void:
 			var nombres_t2: Array = ["oportunista", "danza_de_acero", "molinete", "disparo_perforante", "golpe_escudo_normal"]
 			var habs_t2: Array = nombres_t2.map(func(n): return load("res://resources/abilities/%s.tres" % n))
 			fp.abilities_combate = habs_t2
-			var t2: Array = combat.habilidades_florecido(fp).map(func(a): return a.nombre)
+			var t2: Array = combat.pasivas_golpe.habilidades_florecido(fp).map(func(a): return a.nombre)
 			fp.abilities_combate = guardadas
 			_ver(t2.size() == 5, "tandas 2 y 3b: Oportunista, Danza de acero, Molinete, Disparo perforante y Golpe de escudo (%s)" % str(t2))
 			# EL OPORTUNISTA: salta a la espalda de su presa (la huella, un circulo pequeño delante) y le pega.
@@ -397,7 +397,7 @@ func _correr() -> void:
 			var cargar := func(n: String) -> AbilityData: return load("res://resources/abilities/%s.tres" % n)
 			fp.abilities_combate = ["egida_menor", "grito_de_aliento", "purificar", "filo_emponzonado", "cambio_de_ritmo",
 				"paso_ligero", "escolta"].map(func(n): return cargar.call(n))
-			var t3: Array = combat.habilidades_florecido(fp).map(func(a): return a.nombre)
+			var t3: Array = combat.pasivas_golpe.habilidades_florecido(fp).map(func(a): return a.nombre)
 			fp.abilities_combate = guardadas
 			_ver(t3.size() == 7, "tandas 3a y 3b: los apoyos, lo propio y la Escolta (%s)" % str(t3))
 			_poner(t, fp, t._arena().rect.get_center())
@@ -453,7 +453,7 @@ func _correr() -> void:
 			# (tanda 3b) LAS DEFENSAS. Tus golpes miran si el defiende, esta en guardia o cubre a otro.
 			fp.abilities_combate = ["en_guardia", "postura_rodela", "muro_guardian", "voto_de_guardia", "muro_de_aliados",
 				"guardia_rota", "escolta", "provocacion"].map(func(n): return cargar.call(n))
-			var t3b: Array = combat.habilidades_florecido(fp).map(func(a): return a.nombre)
+			var t3b: Array = combat.pasivas_golpe.habilidades_florecido(fp).map(func(a): return a.nombre)
 			fp.abilities_combate = guardadas
 			_ver(t3b.size() == 8 and t3b.has("Provocación"), "tanda 3b y 4: las defensas y la Provocacion (%s)" % str(t3b))
 			for k in suyos.size():
@@ -463,7 +463,7 @@ func _correr() -> void:
 			# EL GOLPE DE ESCUDO le deja DEFENDIENDO, y tus golpes de frente lo miran; al empezar su turno baja la guardia.
 			nuevo = await _usa_hasta(combat, t, fp, yo, cargar.call("golpe_escudo_normal"))
 			# Se planta mirando al que golpeo (no a ti): se mira contra los tuyos que tenga de frente.
-			var de_frente: Array = combat._aliados.filter(func(a): return a.is_alive() and combat.enemigo_defiende(fp, a))
+			var de_frente: Array = combat._aliados.filter(func(a): return a.is_alive() and combat.pasivas_mult.enemigo_defiende(fp, a))
 			_ver(nuevo.contains("usa Golpe de escudo") and bool(combat._defendiendo.get(fp, false)) and not de_frente.is_empty(),
 				"Golpe de escudo: se queda defendiendo y tus golpes de frente lo notan (%s)" % ", ".join(de_frente.map(func(a): return a.nombre)))
 			_ver(nuevo.contains(fp.nombre + " se queda en guardia") and not nuevo.contains("Causa se queda"),
@@ -488,7 +488,7 @@ func _correr() -> void:
 			var entro: bool = true
 			for _int in 12:
 				fp.current_hp = fp.max_hp
-				entro = combat._golpe_basico(fp, 1.0, "", true, 0, "su arma", 1.0, Game.estados_mapa.pj_de_combatant(yo))
+				entro = combat.acciones._golpe_basico(fp, 1.0, "", true, 0, "su arma", 1.0, Game.estados_mapa.pj_de_combatant(yo))
 				if not entro:
 					break
 			combat._player = jugador_antes
@@ -501,7 +501,7 @@ func _correr() -> void:
 			var muro: AbilityData = cargar.call("muro_guardian")
 			nuevo = await _usa_hasta(combat, t, fp, yo, muro)
 			var cubierto: Combatant = fp.protegiendo_a
-			_ver(nuevo.contains("usa Muro") and cubierto != null and cubierto.protegido_por == fp 				and combat.cobertura_enemiga(cubierto) == fp, "Muro: cubre a %s y tus golpes a el le llegan al florecido" % (
+			_ver(nuevo.contains("usa Muro") and cubierto != null and cubierto.protegido_por == fp 				and combat.pasivas_mult.cobertura_enemiga(cubierto) == fp, "Muro: cubre a %s y tus golpes a el le llegan al florecido" % (
 				cubierto.nombre if cubierto != null else "nadie"))
 			combat.objetivos._romper_cobertura(fp)
 			# EL VOTO DE GUARDIA: los suyos de la huella, en defensa.
@@ -589,17 +589,17 @@ func _correr() -> void:
 		_poner(t, r1, t.pies_de(yo) + Vector2(60, 0))
 		_poner(t, r2, t.pies_de(r1) + Vector2(0, 200))
 		cont_caer.call(r1)
-		combat._contagio(r1, yo)
+		combat.pasivas_golpe._contagio(r1, yo)
 		_ver(not r2.has_status(StatusEffects.Id.VENENO), "la nube no llega al de lejos")
 		var n_log: int = combat._log_lines.size()
-		combat._contagio(r1, yo)
+		combat.pasivas_golpe._contagio(r1, yo)
 		_ver(combat._log_lines.size() == n_log, "una sola vez por muerto")
 		_poner(t, r2, t.pies_de(r1) + Vector2(30, 0))
 		for _i in 6:
 			cont_de_pie.call(r1)
 			cont_de_pie.call(r2)
 			cont_caer.call(r1)
-			combat._contagio(r1, yo)
+			combat.pasivas_golpe._contagio(r1, yo)
 			if r2.has_status(StatusEffects.Id.VENENO):
 				break
 		_ver(r2.has_status(StatusEffects.Id.VENENO), "al caer envenenado, la nube envenena al de al lado")
@@ -612,7 +612,7 @@ func _correr() -> void:
 			if not r2.has_status(StatusEffects.Id.VENENO):
 				r2.apply_status(StatusEffects.Id.VENENO)
 			r2.take_damage(r2.current_hp + 10.0)
-			combat._contagio(r2, yo)
+			combat.pasivas_golpe._contagio(r2, yo)
 			if r1.has_status(StatusEffects.Id.VENENO):
 				break
 		_ver(r1.has_status(StatusEffects.Id.VENENO), "en cadena: el que envenena la nube tambien revienta")
@@ -620,7 +620,7 @@ func _correr() -> void:
 		cont_de_pie.call(r2)
 		yo.runa_contagio_prob = 0.0
 		cont_caer.call(r1)
-		combat._contagio(r1, yo)
+		combat.pasivas_golpe._contagio(r1, yo)
 		_ver(not r2.has_status(StatusEffects.Id.VENENO), "sin el set, nada")
 		cont_de_pie.call(r1)
 		cont_de_pie.call(r2)
@@ -765,7 +765,7 @@ func _fase3_magias(combat: Node, t, fp: Combatant, yo: Combatant) -> void:
 	_poner(t, yo, t.pies_de(fp) + Vector2(-40, 0))
 	# 1) UN HECHIZO DE ATAQUE: Bola de fuego
 	var bola: SpellData = load("res://resources/spells/bola_fuego.tres")
-	var hb: AbilityData = combat.habilidad_de_hechizo(bola)
+	var hb: AbilityData = combat.pasivas_golpe.habilidad_de_hechizo(bola)
 	_ver(hb != null and hb.es_magico and hb.carga_turnos == bola.longitud() and hb.dano_mult > 0.0,
 		"Bola de fuego: recita %d turnos (sus %d frases), magica y de daño" % [hb.carga_turnos, bola.longitud()])
 	fp.current_mp = fp.max_mp
@@ -783,7 +783,7 @@ func _fase3_magias(combat: Node, t, fp: Combatant, yo: Combatant) -> void:
 		"al acabar de recitar la suelta y os pega (%.0f de vida menos entre los tuyos)" % (vida_tuyos0 - vida_tuyos1))
 	# LOS DE VERDAD: la Descarga salta en CADENA entre los tuyos (como contra los bichos)
 	var desc: SpellData = load("res://resources/spells/descarga.tres")
-	var hdesc: AbilityData = combat.habilidad_de_hechizo(desc)
+	var hdesc: AbilityData = combat.pasivas_golpe.habilidad_de_hechizo(desc)
 	var los_mios: Array = combat._aliados.filter(func(a): return a.is_alive())
 	for k in los_mios.size():
 		_poner(t, los_mios[k], t.pies_de(fp) + Vector2(-40 - 22 * k, 10 * k))
@@ -797,7 +797,7 @@ func _fase3_magias(combat: Node, t, fp: Combatant, yo: Combatant) -> void:
 	_ver(heridos >= 2, "Descarga: salta entre los tuyos (%d heridos): %s" % [heridos, nuevo.right(120)])
 	# el TIRON del Chorro de agua te arrastra
 	var chorro: SpellData = load("res://resources/spells/chorro_agua.tres")
-	var hch: AbilityData = combat.habilidad_de_hechizo(chorro)
+	var hch: AbilityData = combat.pasivas_golpe.habilidad_de_hechizo(chorro)
 	# (18/11, banco f0528f40) DESDE EL CENTRO DE VERDAD DE LA ARENA (su rect; su global_position no es el centro): el bicho a
 	# la izquierda y tu a su derecha, con sitio detras para el empuje. Antes, segun donde acabara el bicho deambulando, te
 	# ponia contra una pared, el Torrente te empujaba contra ella (con pared detras se para, como contra un bicho) y salian
@@ -826,7 +826,7 @@ func _fase3_magias(combat: Node, t, fp: Combatant, yo: Combatant) -> void:
 	_ver(combat.enemigos._le_llega_el_mana(fp, hb) == false, "sin mana no la puede recitar")
 	# 2) UNA CURA A LOS BICHOS: Vendaje de luz
 	var vend: SpellData = load("res://resources/spells/vendaje_de_luz.tres")
-	var hv: AbilityData = combat.habilidad_de_hechizo(vend)
+	var hv: AbilityData = combat.pasivas_golpe.habilidad_de_hechizo(vend)
 	var herido: Combatant = null
 	for o in combat._enemies:
 		if o != fp and o.is_alive():
@@ -842,11 +842,11 @@ func _fase3_magias(combat: Node, t, fp: Combatant, yo: Combatant) -> void:
 		_ver(herido.current_hp > hh0, "cura a %s (%.0f -> %.0f): %s" % [herido.nombre, hh0, herido.current_hp, nuevo.right(90)])
 	# 3) UN DEBILITAMIENTO: Debilidad, a los tuyos
 	var deb: SpellData = load("res://resources/spells/debilidad.tres")
-	var hd: AbilityData = combat.habilidad_de_hechizo(deb)
+	var hd: AbilityData = combat.pasivas_golpe.habilidad_de_hechizo(deb)
 	_ver(not hd.forma_a_aliados and hd.dano_mult == 0.0, "Debilidad: va a los tuyos, sin daño")
 	# 4) SU FILO: a si mismo
 	var filo: SpellData = load("res://resources/spells/filo_ardiente.tres")
-	var hf: AbilityData = combat.habilidad_de_hechizo(filo)
+	var hf: AbilityData = combat.pasivas_golpe.habilidad_de_hechizo(filo)
 	fp.current_mp = fp.max_mp
 	fp.imbue_usos = 0
 	nuevo = await _lanza_hasta(combat, t, fp, yo, hf, filo.longitud() + 3)

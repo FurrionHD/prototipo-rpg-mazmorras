@@ -144,7 +144,7 @@ func al_golpe(ab: AbilityData, p: Combatant, o: Combatant, principal: bool, ya_l
 	# EJECUCION (Hachazo): el normal que se queda por debajo, cae.
 	if ab.ejecucion > 0.0 and not o.es_jefe and not o.mutante and o.max_hp > 0.0 and o.current_hp < o.max_hp * ab.ejecucion:
 		o.take_damage(o.current_hp + 1.0)
-		_pantalla._apuntar_dano(o, 0.0, p)
+		_pantalla.pasivas_mult._apuntar_dano(o, 0.0, p)
 		_hab._bajas_hab += 1
 		out.append("%s es ejecutado" % _pantalla._etq(o))
 		return out
@@ -188,7 +188,7 @@ func tras_golpes(ab: AbilityData, p: Combatant, obj: Combatant, entraron: Array,
 				"" if n_r == 1 else "n", roundi(ab.retrasa_tocados * 100.0)])
 	# ABRIR PARA TODOS (Rompecorazas): los pegados al golpeado tiran sus estados, con menos probabilidad.
 	if ab.estados_a_pegados > 0.0 and obj != null and entraron.has(obj):
-		for e in _pantalla.arbol_basico._enemigos_cerca(obj, AbilityData.PEGADOS_RADIO):
+		for e in _pantalla.muertes.arbol_basico._enemigos_cerca(obj, AbilityData.PEGADOS_RADIO):
 			if e == obj or entraron.has(e) or not (e as Combatant).is_alive():
 				continue
 			var ap: Array = _hab._tirar_efectos_habilidad(ab, e, false, "objetivo", ab.estados_a_pegados, 1.0)
@@ -243,7 +243,7 @@ func _segunda_onda(ab: AbilityData, p: Combatant, en_mapa: bool) -> Array:
 		print("        " + String(r.linea))
 		total += float(r.dmg)
 		if not (e as Combatant).is_alive():
-			_pantalla._caidos_de_rebote.append(e)   # se remata al final de la accion (puede no ser de los tocados)
+			_pantalla.final_pelea._caidos_de_rebote.append(e)   # se remata al final de la accion (puede no ser de los tocados)
 	if not a_quien.is_empty():
 		out.append("la segunda onda alcanza a %d (%s)" % [a_quien.size(), _pantalla._n(total)])
 	return out
@@ -322,8 +322,8 @@ func golpe_de_zona(p: Combatant, ab: AbilityData, e: Combatant, frac: float, que
 	if d <= 0.0 or not e.is_alive():
 		return ""
 	e.take_damage(d)
-	_pantalla._apuntar_dano(e, d, p)
+	_pantalla.pasivas_mult._apuntar_dano(e, d, p)
 	_pantalla.efectos._fx_golpe(p, e, d, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.PASIVA_DESTELLO, 0.6, true)
 	if not e.is_alive():
-		_pantalla._morir_enemigo(e)
+		_pantalla.muertes._morir_enemigo(e)
 	return "%s: %s (%s)" % [_pantalla._etq(e), que, _pantalla._n(d)]

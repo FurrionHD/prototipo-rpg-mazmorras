@@ -100,14 +100,14 @@ func _probar_turnos() -> void:
 	for i in pelea._enemies.size():
 		t.cuerpos[pelea._enemies[i]] = _cuerpo(Vector2(300, i * 40))
 	t.montar()
-	_afirmar(pelea._action_buttons[pelea.Action.FLEE].visible, "el boton de Pasar/Huir tendria que verse en el mapa")
+	_afirmar(pelea._action_buttons[pelea.acciones.Action.FLEE].visible, "el boton de Pasar/Huir tendria que verse en el mapa")
 
 	# --- TU TURNO ---
 	var yo: Combatant = pelea._aliados[0]
 	var mi_cuerpo: Node2D = t.cuerpos[yo]
 	pelea._player = yo
 	pelea._state = pelea.State.WAITING_PLAYER
-	pelea._mostrar_acciones()
+	pelea.turno_jugador._mostrar_acciones()
 	t.empezar_turno(yo)
 	var radio: float = t.radio_de(yo)
 	_afirmar(radio >= StatsMath.RADIO_MOV_MIN, "radio de mi turno: %.1f" % radio)
@@ -204,7 +204,7 @@ func _probar_red() -> void:
 	pelea.turno_mapa = t
 	var otro: Combatant = pelea._aliados[1]
 	t.cuerpos[otro] = _cuerpo(Vector2(0, 0))
-	pelea._dueno_aliado[otro] = 42   # lo mueve OTRO humano
+	pelea.salidas._dueno_aliado[otro] = 42   # lo mueve OTRO humano
 	pelea._player = otro
 	pelea._state = pelea.State.WAITING_PLAYER
 	t.empezar_turno(otro, 100.0)
@@ -277,11 +277,11 @@ func _probar_alcance() -> void:
 	pelea._player = yo
 	pelea._state = pelea.State.WAITING_PLAYER
 	pelea._target_idx = pelea._enemies.find(lejos)
-	pelea._mostrar_acciones()
-	var b: Button = pelea._action_buttons[pelea.Action.ATTACK]
+	pelea.turno_jugador._mostrar_acciones()
+	var b: Button = pelea._action_buttons[pelea.acciones.Action.ATTACK]
 	_afirmar(b.disabled and b.text == "Atacar", "con el objetivo lejos y otro a tiro, Atacar tendria que apagarse (disabled=%s, '%s')" % [b.disabled, b.text])
 	pelea._target_idx = pelea._enemies.find(cerca)
-	pelea._refresh_actions()
+	pelea.turno_jugador._refresh_actions()
 	_afirmar(not b.disabled, "con el objetivo a tiro, Atacar sigue apagado")
 	# AL EMPEZAR EL TURNO se apunta solo al mas cercano (03/11), aunque vinieras apuntando al de lejos.
 	pelea._target_idx = pelea._enemies.find(lejos)
@@ -314,21 +314,21 @@ func _probar_alcance() -> void:
 	lejos.quitar_estado(StatusEffects.Id.RAYO)
 	lejos.current_hp = hp_lejos
 	t.cuerpos[lejos].global_position = pos_lejos
-	pelea._caidos_de_rebote.clear()
-	pelea.golpeados_en_la_accion.clear()
+	pelea.final_pelea._caidos_de_rebote.clear()
+	pelea.final_pelea.golpeados_en_la_accion.clear()
 	# Lejos de todos: Atacar se APAGA (ya no se vuelve "Esperar": se perdian turnos sin querer) y el
 	# sexto boton es Pasar, que cede el turno sin pegar y repone algo de energia.
 	t.cuerpos[yo].global_position = Vector2(-200, 0)
-	pelea._refresh_actions()
+	pelea.turno_jugador._refresh_actions()
 	_afirmar(b.disabled and b.text == "Atacar", "lejos de todos, Atacar tendria que apagarse (disabled=%s, '%s')" % [b.disabled, b.text])
-	var bp: Button = pelea._action_buttons[pelea.Action.FLEE]
+	var bp: Button = pelea._action_buttons[pelea.acciones.Action.FLEE]
 	_afirmar(not bp.disabled and bp.text == "Pasar", "sin muro cerca, el sexto boton tendria que ser Pasar (disabled=%s, '%s')" % [bp.disabled, bp.text])
 	var vida_antes: float = cerca.current_hp
-	pelea._on_action(pelea.Action.ATTACK)
+	pelea.acciones._on_action(pelea.acciones.Action.ATTACK)
 	_afirmar(pelea._state == pelea.State.WAITING_PLAYER and is_equal_approx(cerca.current_hp, vida_antes),
 		"Atacar apagado ha hecho algo")
 	yo.current_energy = 0.0
-	pelea._on_action(pelea.Action.FLEE)
+	pelea.acciones._on_action(pelea.acciones.Action.FLEE)
 	_afirmar(pelea._state == pelea.State.ADVANCING, "Pasar no cede el turno (estado %d)" % pelea._state)
 	_afirmar(is_equal_approx(cerca.current_hp, vida_antes), "Pasar ha pegado")
 	_afirmar(yo.current_energy > 0.0, "Pasar no ha repuesto energia")
@@ -365,7 +365,7 @@ func _probar_alcance() -> void:
 	# LA HOLGURA de otro humano: a 3 px de mas de su alcance, en quien lleva la pelea, llega.
 	var otro: Combatant = pelea._aliados[1]
 	otro.alcance = 20.0
-	pelea._dueno_aliado[otro] = 42
+	pelea.salidas._dueno_aliado[otro] = 42
 	# Su nodo esta en otra parte: lo que manda es la posicion SELLADA con su accion.
 	t.cuerpos[otro].global_position = Vector2(-400, 0)
 	t._pos[otro] = Vector2(0, 55)

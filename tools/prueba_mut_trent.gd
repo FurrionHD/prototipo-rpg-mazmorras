@@ -264,7 +264,7 @@ func _pelea() -> void:
 	cug.global_position += ps + Vector2(10, 0) - tm.pies_de(g)
 	tm._pos[g] = cug.global_position
 	g.current_hp = 0.0
-	combat._morir_enemigo(g)
+	combat.muertes._morir_enemigo(g)
 	var esperado: float = g.atk() * 0.4 * 3.0
 	_ver(yo.max_hp - yo.current_hp > 0.0, "muerta hinchada revienta y le da al de al lado (%.2f, esperado %.2f sin mitigar)" % [
 		yo.max_hp - yo.current_hp, esperado])

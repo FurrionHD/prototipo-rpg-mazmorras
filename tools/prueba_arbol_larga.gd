@@ -316,7 +316,7 @@ func _escudo() -> void:
 			yo.status_atk_mult()])
 	# LIDERAZGO = DAÑO VERDADERO (como en HSR): tras un golpe suyo, su % del daño hecho entra aparte y entero.
 	var hp_v: float = es[0].current_hp
-	combat._apuntar_dano(es[0], 100.0, yo)
+	combat.pasivas_mult._apuntar_dano(es[0], 100.0, yo)
 	var lider_v: float = float(vz.extra("lider")) if vz != null else 0.0
 	_ver(absf((hp_v - es[0].current_hp) - 100.0 * lider_v) < 0.01,
 		"Liderazgo: tras un golpe de 100, %.0f de daño verdadero (el %d %%)" % [hp_v - es[0].current_hp, roundi(lider_v * 100.0)])

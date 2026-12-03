@@ -2455,7 +2455,7 @@ func _hojas_bestias(salida: String, pedidas: String, bestia: String) -> void:
 # ------------------------------------------------------------
 # Tres hojas, una fila por direccion (de donde esta tu personaje, en azul):
 #   escarcha/aura_neblina.png   la neblina en cuatro momentos, y tu figura JUSTO DENTRO y JUSTO FUERA de la zona del aura
-#                               (con los pies a alcance -1 y +3 del dibujo: lo que mide combat._aura_fria).
+#                               (con los pies a alcance -1 y +3 del dibujo: lo que mide combat.pasivas_golpe._aura_fria).
 #   escarcha/aura_destello.png  el destello helado cuando el aura te congela, de principio a fin.
 #   arrecife/anemona.png        el pinchazo de la anemona al pegarle, de principio a fin.
 const MOMENTOS_NEBLINA := [0.0, 1.2, 2.4, 3.6]

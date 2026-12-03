@@ -861,7 +861,7 @@ var reflejo_angulo: float = 120.0
 var chepa_areas: float = 0.0
 # (02/11, el Tocon ambarino, ver MutacionData) LA COSTRA DE AMBAR: lo que le queda, con lo que empieza (0 = no tiene),
 # cuantos turnos suyos le faltan para volver a brotar rota, y la marca de que se acaba de romper (la recoge la pelea al
-# acabar la accion: combat._tras_accion_jugador_varios suelta el bicho).
+# acabar la accion: combat.final_pelea._tras_accion_jugador_varios suelta el bicho).
 # LAS CARGAS (03/11, las arañas mutantes, ver MutacionData): quien lleva la pelea las suma y suelta el estallido.
 var cargas: int = 0
 var carga_tope: int = 0
@@ -3477,7 +3477,7 @@ func aturdido() -> bool:
 # ⚠️ NO COMPRUEBA SI EL GOLPE ACERTO: da por hecho que quien llama ya lo ha mirado (result.evaded).
 # Un golpe fallado NO debe meter estados, asi que todo call site nuevo tiene que gatearse el mismo.
 # Ya paso una vez: en las habilidades de area se aplicaban los efectos a los que habian esquivado.
-# Lo mismo vale para roll_imbue y para combat._aplicar_aturdir.
+# Lo mismo vale para roll_imbue y para combat.control_golpe._aplicar_aturdir.
 # EL CALOR DE LA TEJEDORA (03/11): por cada carga, esta parte de su veneno sale como Quemadura. La probabilidad total del
 # golpe no cambia: lo sustituye, no se suma.
 const CALOR_QUEMA := 0.10

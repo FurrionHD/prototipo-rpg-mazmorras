@@ -244,7 +244,7 @@ func _correr() -> void:
 		reloj[0] = t0
 		_t_mira = t0
 		if ab == null:
-			combat._accion_atacar()
+			combat.acciones._accion_atacar()
 		else:
 			var punto: Vector2 = t.pies_de(es[0])
 			if ab.forma_a_aliados:

@@ -188,7 +188,7 @@ func _correr() -> void:
 	_lejos(tm, al, pa, [al[0]])
 	arr.al_ser_golpeado_prob = 1.0
 	seed(4242)
-	combat._pasiva_al_golpearle(arr, al[0], 1.0)
+	combat.pasivas_golpe._pasiva_al_golpearle(arr, al[0], 1.0)
 	_ver(al[0].has_status(StatusEffects.Id.DEBIL), "pegarle de cerca te deja DEBIL")
 	arr.al_ser_golpeado_prob = 0.3
 	al[0].statuses.clear()
@@ -207,12 +207,12 @@ func _correr() -> void:
 	_poner(tm, al[0], pe + Vector2(-28, 0))
 	esc.aura_prob = 1.0
 	seed(4242)
-	combat._aura_fria(al[0])
+	combat.pasivas_golpe._aura_fria(al[0])
 	_ver(al[0].has_status(StatusEffects.Id.CONGELACION), "acabar pegado a el te congela")
 	al[0].statuses.clear()
 	_poner(tm, al[0], pe + Vector2(-200, 0))
 	seed(4242)
-	combat._aura_fria(al[0])
+	combat.pasivas_golpe._aura_fria(al[0])
 	_ver(not al[0].has_status(StatusEffects.Id.CONGELACION), "(lejos, no)")
 	esc.aura_prob = 0.35
 	al[0].statuses.clear()

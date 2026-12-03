@@ -904,7 +904,7 @@ func _on_combat_finished(player_won: bool, hp_left: Array = [], mp_left: Array =
 	# Se acabo la pelea: vuelve la musica de debajo y suena el remate encima. La huida no lleva
 	# remate -- no has ganado, pero tampoco es para tocar la marcha funebre.
 	# Se pulso Continuar: se corta el remate y vuelve la musica de debajo POR DONDE IBA. El remate
-	# ya sono al aparecer el boton, no aqui (ver combat._end).
+	# ya sono al aparecer el boton, no aqui (ver combat.final_pelea._end).
 	# EN LA SALA (etapa 3) no hay pantalla ni jugador: solo la arena y lo de cada uno (abajo).
 	var en_sala: bool = Net.soy_sala
 	var acabada: bool = true
@@ -1042,7 +1042,7 @@ func _on_combat_finished(player_won: bool, hp_left: Array = [], mp_left: Array =
 	pe.capa = null
 
 	# ¿DERROTA MIA? Se mira la VIDA, no player_won: al HUIR tambien llega player_won = false
-	# (combat._end(false, true)), y huir es una decision legitima que ya pagas perdiendo el
+	# (combat.final_pelea._end(false, true)), y huir es una decision legitima que ya pagas perdiendo el
 	# combate. Castigar la huida como la muerte seria un error muy facil de colar aqui.
 	# Solo cuento MI grupo (dueño 0): en multi, el grupo de cada humano decide SU derrota por
 	# separado (los demas ya recibieron _moriste arriba). En solitario, mi grupo es el unico.

@@ -196,7 +196,7 @@ func _probar_gargola(combat, t, e, al: Array) -> void:
 	e.charge_left = 1
 	_ver(not t.llega(al[0], e), "cargando el Picado esta en el aire: el cuerpo a cuerpo no le llega")
 	var r: Dictionary = {"damage": 10.0, "evaded": false}
-	combat._aplicar_pasivas(r, al[0], e)
+	combat.pasivas_mult._aplicar_pasivas(r, al[0], e)
 	_ver(bool(r.evaded), "y un golpe de arma le falla")
 	var sp: Dictionary = StatsMath.resolve_spell(al[0], e, load("res://resources/spells/bola_fuego.tres"))
 	_ver(float(sp.get("damage", 0.0)) > 0.0, "la magia si le entra")
@@ -222,7 +222,7 @@ func _probar_coloso(combat, t, e, al: Array) -> void:
 	# Imparable.
 	e.charging = pis
 	e.charge_left = 1
-	var txt: String = combat.desplazado(e, 40.0, al[0])
+	var txt: String = combat.control_golpe.desplazado(e, 40.0, al[0])
 	_ver(txt == "" and e.charging == pis, "un empujon grande no le corta la carga")
 	e.charging = null
 	e.charge_left = 0

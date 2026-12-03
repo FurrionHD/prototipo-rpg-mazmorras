@@ -122,7 +122,7 @@ func antes(ab: AbilityData, p: Combatant, reparto: Array) -> Array:
 		if cerca != null:
 			_empujar(cerca, p, ab.patada)
 			out.append("%s aparta a %s de una patada" % [p.nombre, _pantalla._etq(cerca)])
-			var dsp: String = _pantalla.desplazado(cerca, -ab.patada, p)
+			var dsp: String = _pantalla.control_golpe.desplazado(cerca, -ab.patada, p)
 			if dsp != "":
 				out.append(dsp.trim_suffix("."))
 	return out
@@ -265,7 +265,7 @@ func tras_golpes(ab: AbilityData, p: Combatant, reparto: Array, entraron: Array,
 			total += float(r.dmg)
 			n += 1
 			if not e.is_alive():
-				_pantalla._caidos_de_rebote.append(e)
+				_pantalla.final_pelea._caidos_de_rebote.append(e)
 		if n > 0:
 			log.append("la segunda andanada alcanza a %d (%s)" % [n, _pantalla._n(total)])
 	# SIGUE LLOVIENDO / SUELO DE FLECHAS: una sola zona para las dos.
@@ -390,7 +390,7 @@ func _explosion(o: Combatant, autor: Combatant, ex: Dictionary, fuerza: float, p
 		var d: float = StatsMath.damage(autor.atk() * pct, e.def_value())
 		e.take_damage(d)
 		total += d
-		_pantalla._apuntar_dano(e, d, autor)
+		_pantalla.pasivas_mult._apuntar_dano(e, d, autor)
 		_pantalla.efectos._fx_golpe(autor, e, d, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.PASIVA_DESTELLO, 0.6, true)
 		if not e.is_alive():
 			caidos.append(e)
@@ -404,7 +404,7 @@ func _explosion(o: Combatant, autor: Combatant, ex: Dictionary, fuerza: float, p
 		for e in alcanza:
 			if e != o and (e as Combatant).is_alive():
 				_empujar(e, o, px, o)
-				var dsp: String = _pantalla.desplazado(e, -px, autor)
+				var dsp: String = _pantalla.control_golpe.desplazado(e, -px, autor)
 				if dsp != "":
 					_pantalla._log_extra(dsp)
 		for al in tuyos:
@@ -423,10 +423,10 @@ func _explosion(o: Combatant, autor: Combatant, ex: Dictionary, fuerza: float, p
 # El que cae sin ser de los golpeados: en tu accion se remata al final con los demas; si no, ya.
 func _dar_por_caido(e: Combatant) -> void:
 	if _pantalla._state == _pantalla.State.WAITING_PLAYER:
-		if not _pantalla._caidos_de_rebote.has(e):
-			_pantalla._caidos_de_rebote.append(e)
+		if not _pantalla.final_pelea._caidos_de_rebote.has(e):
+			_pantalla.final_pelea._caidos_de_rebote.append(e)
 	elif _pantalla._gauge.has(e):
-		_pantalla._morir_enemigo(e)
+		_pantalla.muertes._morir_enemigo(e)
 
 
 # Tras el tick de los estados de un enemigo (CombatEnemigos): el detonador que se le ha acabado, De un tiron y los garfios sueltos.
@@ -462,14 +462,14 @@ func garfios(e: Combatant) -> bool:
 		e.take_damage(d)
 		_pantalla._log_extra("🪝 los garfios le pasan factura a %s por moverse: %s de daño" % [_pantalla._etq(e), _pantalla._n(d)])
 		_pantalla.efectos._fx_golpe(autor, e, d, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.PASIVA_DESTELLO, 0.6, true)
-		_pantalla._apuntar_dano(e, d, autor)
+		_pantalla.pasivas_mult._apuntar_dano(e, d, autor)
 	return not e.is_alive()
 
 
 # ------------------------------------------------------------------ LA PRESA
 # Acabada la accion de 'quien': a la presa de OTRO que haya golpeado, quien la marco le suelta otra flecha. Una por accion.
 func presa_tras_accion(quien: Combatant, golpeados: Array) -> void:
-	if quien == null or _pantalla._espejo or _pantalla._en_seguimiento or not _pantalla._aliados.has(quien):
+	if quien == null or _pantalla._espejo or _pantalla.muertes._en_seguimiento or not _pantalla._aliados.has(quien):
 		return
 	for g in golpeados:
 		var o: Combatant = g
@@ -493,11 +493,11 @@ func presa_tras_accion(quien: Combatant, golpeados: Array) -> void:
 
 # 'al' dispara su basico fuera de turno a 'pct', con su fila en el registro.
 func _suelta(al: Combatant, o: Combatant, pct: float, quien: Combatant, verbo: String) -> void:
-	_pantalla._en_seguimiento = true
+	_pantalla.muertes._en_seguimiento = true
 	var antes_r: Array = _pantalla.registro.abrir_aparte(al)
-	_pantalla._disparar_un_seguimiento(al, o, pct, null, null, quien, verbo)
+	_pantalla.muertes._disparar_un_seguimiento(al, o, pct, null, null, quien, verbo)
 	_pantalla.registro.volver_a(antes_r)
-	_pantalla._en_seguimiento = false
+	_pantalla.muertes._en_seguimiento = false
 	_pantalla._update_hp()
 
 
@@ -538,7 +538,7 @@ func ya_te_tengo(e: Combatant) -> bool:
 		_suelta(al, e, pct, _pantalla._player, "lo estaba esperando y dispara")
 		if e.is_alive():
 			_empujar(e, al, AbilityData.TENGO_EMPUJE, e)
-			var dsp: String = _pantalla.desplazado(e, -AbilityData.TENGO_EMPUJE, al)
+			var dsp: String = _pantalla.control_golpe.desplazado(e, -AbilityData.TENGO_EMPUJE, al)
 			if dsp != "":
 				_pantalla._log_extra(dsp)
 		return true

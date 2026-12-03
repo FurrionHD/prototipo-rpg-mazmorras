@@ -83,7 +83,7 @@ func _correr() -> void:
 		return
 	# Y LOS BOTONES MANDAN SOBRE LOS ENEMIGOS (08/10): la capa de las fichas y sus cristales de clic va debajo de la barra
 	# de acciones; si no, un enemigo detras de "Atacar" se llevaba el clic.
-	_ver(combat.figuras_mapa._capa.get_index() < combat._panel_acciones.get_index(),
+	_ver(combat.figuras_mapa._capa.get_index() < combat.submenus._panel_acciones.get_index(),
 			"los cristales de clic de los enemigos van DEBAJO de la barra de acciones")
 	var c: Combatant = Game.estados_mapa.combatant_de_pj(Game.lider())
 	_ver(c != null, "el lider tiene combatiente")
@@ -114,9 +114,9 @@ func _correr() -> void:
 
 	for k in combat._enemies:
 		k.current_hp = 0.0
-	combat._player_won = true
+	combat.final_pelea._player_won = true
 	combat._state = combat.State.FINISHED
-	combat._on_continue_pressed()
+	combat.acciones._on_continue_pressed()
 	await _esperar(20)
 	_ver(not jug._chips_de_pelea.is_valid(), "al acabar la pelea el HUD suelta los chips de la pelea")
 	print("FIN: %s (%d MAL)" % ["TODO BIEN" if _mal == 0 else "HAY FALLOS", _mal])

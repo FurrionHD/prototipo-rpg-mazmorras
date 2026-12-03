@@ -104,7 +104,7 @@ func huella_de_espejo(d: PackedFloat32Array, emisor: int) -> void:
 	if _pantalla._espejo or d.size() < 2:
 		return
 	var c: Combatant = _pantalla.espejo._de_codigo(int(d[0]))
-	if c == null or c != _pantalla._player or int(_pantalla._dueno_aliado.get(c, 0)) != emisor:
+	if c == null or c != _pantalla._player or int(_pantalla.salidas._dueno_aliado.get(c, 0)) != emisor:
 		return
 	if int(d[1]) < 0 or d.size() < FLOATS_HUELLA:
 		_anotar_huella_red(c, CLASE_APUNTANDO, null, 0.0)

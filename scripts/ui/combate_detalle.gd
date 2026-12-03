@@ -923,7 +923,7 @@ func _tab_habilidades(c: Combatant) -> void:
 	kit.append({"nombre": "Ataque básico", "txt":
 		"Inflige %s a un enemigo.\nNo cuesta energía: recupera %d de energía." % [AbilityData.cuanto_txt(
 			1.0, c.atk(), "del Ataque de quien lo usa", "como Daño Físico"),
-			roundi(c.energia_regen if c.energia_regen > 0.0 else _combat.ATTACK_ENERGY_REGEN)]})
+			roundi(c.energia_regen if c.energia_regen > 0.0 else _combat.acciones.ATTACK_ENERGY_REGEN)]})
 	for hab in c.abilities_combate:
 		if hab != null:
 			kit.append({"nombre": str(hab.nombre),

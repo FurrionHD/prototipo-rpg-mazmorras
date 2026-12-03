@@ -46,8 +46,8 @@ func _no_llega(e: Combatant, ab: AbilityData = null) -> void:
 func _abrir_turno_enemigo() -> void:
 	for c in _pantalla._aliados:
 		c.imbue_def_gastada = false
-	_pantalla._camada_hecha = false   # la camada salta una vez por accion del rey
-	_pantalla._pasiva_hecha.clear()   # sus pasivas de al recibir golpe: una tirada por accion
+	_pantalla.pasivas_golpe._camada_hecha = false   # la camada salta una vez por accion del rey
+	_pantalla.final_pelea._pasiva_hecha.clear()   # sus pasivas de al recibir golpe: una tirada por accion
 
 
 # Turno de UN enemigo. 'e' es el que ACTUA (no "el enemigo" a secas): con varios en la
@@ -61,7 +61,7 @@ func _enemy_turn(e: Combatant) -> void:
 		_llega_retrasada(e)
 		return
 	if _pantalla._dps_on:
-		_pantalla._turnos_enemigo += 1
+		_pantalla.salidas._turnos_enemigo += 1
 	_abrir_turno_enemigo()
 	if e.has_meta(&"sin_esquiva"):
 		e.remove_meta(&"sin_esquiva")   # (02/12) Suelo traicionero: le llega su turno y recupera el pie
@@ -69,9 +69,9 @@ func _enemy_turn(e: Combatant) -> void:
 	_pantalla.turno_mapa.charcos.charcos_turno_enemigo(e)
 	if not e.is_alive():   # (02/12) lo ha tumbado el Temblor que sigue (ya dado por caido en golpe_de_zona)
 		if _pantalla._vivos().is_empty():
-			_pantalla._end(true)
+			_pantalla.final_pelea._end(true)
 		else:
-			_pantalla._pausa_lectura()
+			_pantalla.salidas._pausa_lectura()
 		return
 	e.tick_cooldowns()   # habilidades del enemigo (KAN-58): baja 1 turno los cooldowns
 	# (09/11) TU PERSONAJE FLORECIDO: el uso de imbuicion de su ultimo ataque se cobra ahora (blandir gasta uno, acierte o
@@ -105,24 +105,24 @@ func _enemy_turn(e: Combatant) -> void:
 	_pantalla.turno_mapa.charcos.nube_infecta(e)
 	# Estados alterados (KAN-58): tick al inicio del turno del enemigo.
 	var ev: Dictionary = e.tick_statuses()
-	_pantalla._log_tick(e, ev)
+	_pantalla.turno_jugador._log_tick(e, ev)
 	_pantalla.habilidades.tiro.tras_tick(e)   # (03/12) el detonador que se acaba, De un tiron
 	if _pantalla._state == _pantalla.State.FINISHED:
 		return
 	_pantalla.registro.abrir(e)   # (06/11) lo de despues es de SU accion: una fila en el registro
-	_pantalla._dps_add("DoT (estados)", float(ev.get("damage", 0.0)))   # sangrado/veneno/quemadura que le pusiste
+	_pantalla.salidas._dps_add("DoT (estados)", float(ev.get("damage", 0.0)))   # sangrado/veneno/quemadura que le pusiste
 	_pantalla._update_hp()
 	if not e.is_alive():
 		_pantalla._set_log("%s cae por el daño de sus estados. ☠" % _pantalla._etq(e))
-		_pantalla._morir_enemigo(e)   # el DoT lo remata: cae EL, no acaba el combate
+		_pantalla.muertes._morir_enemigo(e)   # el DoT lo remata: cae EL, no acaba el combate
 		if _pantalla._vivos().is_empty():
-			_pantalla._end(true)
+			_pantalla.final_pelea._end(true)
 		else:
-			_pantalla._pausa_lectura()
+			_pantalla.salidas._pausa_lectura()
 		return
 	# EL CAPULLO no juega: es una cosa que se rompe.
 	if e.capullo_madre != null:
-		_pantalla._pausa_lectura()
+		_pantalla.salidas._pausa_lectura()
 		return
 	_regenerar(e)
 	e.enfriar_amenaza()   # su tabla de amenaza se enfria un poco cada turno suyo
@@ -164,7 +164,7 @@ func _enemy_turn(e: Combatant) -> void:
 		else:
 			_pantalla._set_log("%s pierde el turno: está %s. 💫" % [_pantalla._etq(e),
 				"Paralizado" if ev.paralizado else "Aturdido"])
-		_pantalla._pausa_lectura()   # ya se le resto la barra ATB en _process; pierde la accion
+		_pantalla.salidas._pausa_lectura()   # ya se le resto la barra ATB en _process; pierde la accion
 		return
 
 	# A MI ESPALDA (31/10, los mutantes del rey rata): con poca vida, recula detras de sus ratas y le cede el turno a una.
@@ -180,7 +180,7 @@ func _enemy_turn(e: Combatant) -> void:
 					e.charge_left, "" if e.charge_left == 1 else "s"])
 			else:
 				_pantalla._set_log("%s sigue cargando %s... ⚡ (prepárate)" % [_pantalla._etq(e), e.charging.nombre])
-			_pantalla._pausa_lectura()
+			_pantalla.salidas._pausa_lectura()
 			return
 		var cargada: AbilityData = e.charging
 		e.charging = null
@@ -208,7 +208,7 @@ func _enemy_turn(e: Combatant) -> void:
 			_enemy_use_ability(e, chupa, pegada)
 		else:
 			_pantalla._set_log("%s sigue pegada a %s. 🩸" % [_pantalla._etq(e), pegada.nombre])
-			_pantalla._pausa_lectura()
+			_pantalla.salidas._pausa_lectura()
 		_pantalla.turno_mapa.agarres.gastar_turno_pegada(e)
 		return
 
@@ -269,7 +269,7 @@ func _enemy_turn(e: Combatant) -> void:
 		# que tu). Sale con _pausa_lectura (no con un return pelado): el enemigo YA perdio su barra en
 		# _process, asi que sin devolver el estado a ADVANCING la pelea se quedaba parada.
 		_no_llega(e)
-		_pantalla._pausa_lectura()
+		_pantalla.salidas._pausa_lectura()
 		return
 	# ENRAIZADO: la otra mitad de lo que le pasa al jugador (ver _accion_disponible). A el le quitamos
 	# el boton de atacar; al bicho hay que quitarle el ataque basico AQUI, o el estado seria mitad
@@ -306,7 +306,7 @@ func _enemy_turn(e: Combatant) -> void:
 		return
 	if atado:
 		_pantalla._set_log("🌱 %s está enraizado y no llega a atacar." % e.nombre)
-		_pantalla._pausa_lectura()
+		_pantalla.salidas._pausa_lectura()
 		return
 
 	# SU BASICO ES UNA HABILIDAD (05/11, el Bicefalo: las dos cabezas al mismo). Con una dormida, muerde solo con la otra.
@@ -326,12 +326,12 @@ func _enemy_turn(e: Combatant) -> void:
 	var estilo_bas: int = _pantalla.efectos._estilo_de_habilidad(null, e)
 	# (09/11) TU PERSONAJE FLORECIDO: el basico le REPONE energia, como a ti (acierte o falle: ha dado el golpe).
 	if e.energia_de_jugador:
-		e.regen_energy(e.energia_regen if e.energia_regen > 0.0 else _pantalla.ATTACK_ENERGY_REGEN)
+		e.regen_energy(e.energia_regen if e.energia_regen > 0.0 else _pantalla.acciones.ATTACK_ENERGY_REGEN)
 		e.set_meta(&"gasta_imbue", true)
 	var m_pac: float = _paciencia_mult(e, obj)   # (20/11) la Paciencia del cazador, tambien en el basico
 	var result := StatsMath.resolve_attack(e, obj, defendiendo, -1.0, 0.0, 0.0,
 		not (e.orbita and obj.has_status(StatusEffects.Id.IMANTADO)))
-	_pantalla._aplicar_pasivas(result, e, obj)
+	_pantalla.pasivas_mult._aplicar_pasivas(result, e, obj)
 	_pantalla._debug_ataque(e, obj, result, defendiendo)
 	if result.evaded:
 		# El "FALLA" se apunta aqui arriba y no en cada rama: por debajo esto se bifurca en
@@ -351,19 +351,19 @@ func _enemy_turn(e: Combatant) -> void:
 			var msg_ev := _contraatacar(e, obj)
 			_pantalla._update_hp()
 			if not e.is_alive():
-				_pantalla._morir_enemigo(e)
+				_pantalla.muertes._morir_enemigo(e)
 				_pantalla._set_log(msg_ev)
 				if _pantalla._vivos().is_empty():
-					_pantalla._end(true)
+					_pantalla.final_pelea._end(true)
 				else:
-					_pantalla._pausa_lectura()
+					_pantalla.salidas._pausa_lectura()
 				return
 			_pantalla._set_log(msg_ev)
-			_pantalla._pausa_lectura()
+			_pantalla.salidas._pausa_lectura()
 			return
 		_pantalla._set_log("%s esquiva el ataque de %s. 💨" % [obj.nombre, _pantalla._etq(e)])
 		_pantalla._update_hp()
-		_pantalla._pausa_lectura()
+		_pantalla.salidas._pausa_lectura()
 		return
 
 	var dmg: float = result.damage * e.dummy_dmg_out_mult * m_pac   # Saco = 0 (no pega)
@@ -397,8 +397,8 @@ func _enemy_turn(e: Combatant) -> void:
 		Game.contadores.contar_dano_bloqueado(dmg_bruto * e.dummy_dmg_out_mult, dmg, pj_obj)
 		Game.desgaste.desgastar_escudo(pj_obj)   # DURABILIDAD: parar el golpe gasta el escudo
 	if _pantalla._dps_on:
-		_pantalla._dmg_taken_total += dmg
-		_pantalla._dmg_taken_hits += 1
+		_pantalla.salidas._dmg_taken_total += dmg
+		_pantalla.salidas._dmg_taken_hits += 1
 	# Excelia: la Resistencia sube por la PELIGROSIDAD del enemigo (como el
 	# ataque), modulada por el DAÑO recibido (golpe gordo entrena mas). Asi
 	# tambien sube bien al principio, cuando el enemigo es un gran reto.
@@ -427,7 +427,7 @@ func _enemy_turn(e: Combatant) -> void:
 		msg += "  %s estaba en guardia y recibe menos. 🛡️" % obj.nombre
 	# Aturdir/retrasar del enemigo (si algun dia lleva arma contundente).
 	if result.aturde:
-		msg += _pantalla._aplicar_aturdir(obj, result.crit)
+		msg += _pantalla.control_golpe._aplicar_aturdir(obj, result.crit)
 	# Estados "al golpear" del enemigo (pegajoso/veneno de slimes, KAN-58 Fase 3).
 	for nom in e.roll_on_hit(obj):
 		msg += "  Causa %s a %s." % [nom, obj.nombre]
@@ -451,7 +451,7 @@ func _enemy_turn(e: Combatant) -> void:
 		contra_bloq = _contraatacar(e, obj, 1.0, true)
 	_pantalla._set_log(msg)
 	# REY DE LA CAMADA: sus ratas saltan detras de el.
-	var camada: String = _pantalla._camada_salta(e, obj)
+	var camada: String = _pantalla.pasivas_golpe._camada_salta(e, obj)
 	if camada != "":
 		_pantalla._set_log(camada)
 	# Como ENTRADA APARTE del log, no pegado con un \n al golpe del bicho: cada linea del log es una
@@ -467,16 +467,16 @@ func _enemy_turn(e: Combatant) -> void:
 	# El riposte puede haberlo MATADO en mitad de su propio turno: la misma rama que ya existe en
 	# el contraataque por esquiva, unas lineas mas arriba.
 	if not e.is_alive():
-		_pantalla._morir_enemigo(e)
+		_pantalla.muertes._morir_enemigo(e)
 		if _pantalla._vivos().is_empty():
-			_pantalla._end(true)
+			_pantalla.final_pelea._end(true)
 			return
 	if not obj.is_alive():
 		_pantalla.altas._caer_aliado(obj)
 		if _pantalla.altas.derrota():
-			_pantalla._end(false)
+			_pantalla.final_pelea._end(false)
 			return
-	_pantalla._pausa_lectura()
+	_pantalla.salidas._pausa_lectura()
 
 
 # ============================================================
@@ -565,11 +565,11 @@ func _seguimientos_hongo(quien: Combatant, obj: Combatant) -> void:
 				break
 			esc.set_active_hand(i)
 			var estilo: int = CombatFX.Estilo.PUNALADA if oport != null else _pantalla.efectos._estilo_de_habilidad(null, esc)
-			var m_mano: float = 1.0 if i == 0 else _pantalla.DUAL_SEGUIMIENTO_MULT
+			var m_mano: float = 1.0 if i == 0 else _pantalla.muertes.DUAL_SEGUIMIENTO_MULT
 			_pantalla.efectos._fx_tanda(_pantalla._fx.ultima_tanda() + 1 if _pantalla._fx != null else i)
 			var defiende: bool = bool(_pantalla._defendiendo.get(obj, false)) and _pantalla.turno_mapa.impactos.cubre_de_frente(obj, esc)
 			var r := StatsMath.resolve_attack(esc, obj, defiende, -1.0, crit_extra)
-			_pantalla._aplicar_pasivas(r, esc, obj)
+			_pantalla.pasivas_mult._aplicar_pasivas(r, esc, obj)
 			if r.evaded:
 				_pantalla._log_extra("%s entra detrás pero %s lo esquiva. 💨" % [_pantalla._etq(esc), obj.nombre])
 				_pantalla.efectos._fx_golpe(esc, obj, 0.0, false, true, Elementos.Elemento.NINGUNO, estilo)
@@ -656,7 +656,7 @@ func _apoyo_florecido(e: Combatant, ab: AbilityData) -> void:
 	# EL VOTO DE GUARDIA (defensa_a_aliados): los de su huella, en defensa.
 	if ab.defensa_a_aliados:
 		for d in destinos:
-			_pantalla._poner_en_defensa(d)
+			_pantalla.acciones._poner_en_defensa(d)
 		if not destinos.is_empty():
 			estados_log.append("en guardia: %s" % ", ".join(destinos.map(func(o): return _pantalla._etq(o))))
 	# EL MURO DE ALIADOS (junta_aliados): los de su huella se le arriman un paso.
@@ -666,7 +666,7 @@ func _apoyo_florecido(e: Combatant, ab: AbilityData) -> void:
 				_pantalla.turno_mapa.deslices.pedir_juntar(d, e, ab.junta_aliados)
 	# Y lo que le deja a EL (la guardia de los de escudo: el Muro, el Voto).
 	if ab.bloqueo_turnos > 0 and ab.protege_turnos <= 0:
-		_pantalla._poner_en_defensa(e)
+		_pantalla.acciones._poner_en_defensa(e)
 	if ab.limpia_debuffs > 0:
 		for d in (destinos.slice(0, 1) if de_uno else destinos):
 			var quitados: Array = (d as Combatant).limpiar_debuffs(ab.limpia_debuffs)
@@ -685,7 +685,7 @@ func _apoyo_florecido(e: Combatant, ab: AbilityData) -> void:
 		msg += "  " + ".  ".join(estados_log) + "."
 	_pantalla._set_log(msg)
 	_pantalla._update_hp()
-	_pantalla._pausa_lectura()
+	_pantalla.salidas._pausa_lectura()
 
 
 # Lo que se hace a si mismo al usarla: imbuir su arma (el veneno de la daga) y recortar las esperas de las OTRAS.
@@ -712,7 +712,7 @@ func _propio_florecido(e: Combatant, ab: AbilityData, tocados: Array = []) -> Ar
 			str(StatusEffects.def(ab.imbue_estado).get("nombre", "?")), ab.imbue_usos])
 	# (tanda 3b) SE PONE EN GUARDIA: el golpe de escudo, la Embestida (bloqueo_turnos)...
 	if ab.bloqueo_turnos > 0:
-		_pantalla._poner_en_defensa(e)
+		_pantalla.acciones._poner_en_defensa(e)
 		out.append("se queda en guardia")
 	# ...y la POSTURA de contraataque (En guardia, Postura de rodela): hasta su proxima accion esquiva mas, va mas lento y
 	# devuelve lo que esquiva (con el escudo, en la de rodela).
@@ -725,7 +725,7 @@ func _propio_florecido(e: Combatant, ab: AbilityData, tocados: Array = []) -> Ar
 		out.append("se pone en guardia: devolverá lo que esquive")
 		# (26/11) En guardia con rodela: el escudo arriba tambien (ver CombatHabilidades.poner_guardia).
 		if _pantalla.CombatHabilidades.lleva_rodela(e) and not ab.contra_con_escudo:
-			_pantalla._poner_en_defensa(e)
+			_pantalla.acciones._poner_en_defensa(e)
 	# (fase 3) SU FILO / SU MANTO: el hechizo de imbuir, a si mismo.
 	var sp_imb: SpellData = ab.get_meta(&"hechizo") if ab.has_meta(&"hechizo") else null
 	if sp_imb != null and sp_imb.es_imbuicion():
@@ -753,7 +753,7 @@ func _hechizo_florecido(e: Combatant, ab: AbilityData, victima: Combatant) -> vo
 		var vivos: Array = _pantalla._aliados_vivos()
 		obj = vivos[0] if not vivos.is_empty() else null
 	if obj == null:
-		_pantalla._pausa_lectura()
+		_pantalla.salidas._pausa_lectura()
 		return
 	var punto = null
 	var cg = _pantalla.turno_mapa.caidos._cargas.get(e)
@@ -772,9 +772,9 @@ func _hechizo_florecido(e: Combatant, ab: AbilityData, victima: Combatant) -> vo
 			_pantalla.altas._caer_aliado(t)
 			alguno_cayo = true
 	if alguno_cayo and _pantalla.altas.derrota():
-		_pantalla._end(false)
+		_pantalla.final_pelea._end(false)
 		return
-	_pantalla._pausa_lectura()
+	_pantalla.salidas._pausa_lectura()
 
 
 # (fase 3) ¿Le llega el MANA para este hechizo? (lo que no es un hechizo, si)
@@ -968,7 +968,7 @@ func costra_rota(e: Combatant) -> void:
 # EL RACIMO SUELTA UNA CRIA (18/11, la Piña negra, ver MutacionData): al empezar CADA turno suyo, sin gastarlo, una cria
 # (cria_data), si tiene menos de crias_tope suyas vivas. Su vida, cria_vida de la de un mutante cria_vida_de de su enemigo
 # en este piso (el 35 % de un Apagaluces); Bebe la luz, la de la madre. EN EL MAPA la de abajo del racimo se suelta (su
-# gesto 'soltar') y cae a su lado, hacia los tuyos (CombatTactico.lanzar_cria). Al morir se lo cuenta: _pantalla._cria_muerta.
+# gesto 'soltar') y cae a su lado, hacia los tuyos (CombatTactico.lanzar_cria). Al morir se lo cuenta: _pantalla.pasivas_mult._cria_muerta.
 func _soltar_cria(e: Combatant) -> void:
 	if e.cria_data == null or e.crias_tope <= 0 or not e.is_alive() or _pantalla._espejo:
 		return
@@ -1135,7 +1135,7 @@ func _tentaculos_que_cuelgan(e: Combatant) -> void:
 			_pantalla.altas._caer_aliado(al)
 			alguno_cayo = true
 	if alguno_cayo and _pantalla.altas.derrota():
-		_pantalla._end(false)
+		_pantalla.final_pelea._end(false)
 
 
 # Un golpe MAGICO de 'e' a 't' fuera de habilidad, de un elemento dado y por 'frac' de lo normal (el corte de viento de la
@@ -1211,7 +1211,7 @@ func al_morir_capullo(muerto: Combatant) -> void:
 	for c in _pantalla._enemies.duplicate():
 		if c.capullo_madre == muerto and c.is_alive():
 			c.current_hp = 0.0
-			_pantalla._morir_enemigo(c)
+			_pantalla.muertes._morir_enemigo(c)
 
 
 # Al empezar el turno de uno de los tuyos: el capullo cuya presa ya no esta encapullada (se le ha acabado) se deshace.
@@ -1222,7 +1222,7 @@ func revisar_capullos() -> void:
 		if c.capullo_presa != null and c.is_alive() and (not c.capullo_presa.has_status(StatusEffects.Id.ENCAPULLADO) \
 				or not c.capullo_presa.is_alive()):
 			c.current_hp = 0.0
-			_pantalla._morir_enemigo(c)
+			_pantalla.muertes._morir_enemigo(c)
 
 
 # LOS MUTANTES DEL ESCARABAJO (04/11, memoria escarabajo-mutante). Cada fotograma, en quien lleva la pelea: lo que depende
@@ -1243,7 +1243,7 @@ func tick_escarabajo() -> void:
 		if e.derribado:
 			e.derribado = false
 			if vuela:
-				var linea: String = _pantalla.interrumpir(e, null, true)
+				var linea: String = _pantalla.control_golpe.interrumpir(e, null, true)
 				if linea != "":
 					_pantalla._log_extra("🪽 ¡%s cae del aire y pierde el ataque!" % _pantalla._etq(e))
 				_pantalla._update_hp()
@@ -1476,7 +1476,7 @@ func _estallar(e: Combatant) -> void:
 	_pantalla._log_extra("💥 %s suelta %s%s" % [_pantalla._etq(e), ab.nombre,
 		(": %s." % ", ".join(nombres)) if not nombres.is_empty() else "."])
 	if _pantalla.altas.derrota():
-		_pantalla._end(false)
+		_pantalla.final_pelea._end(false)
 
 
 # A MI ESPALDA (31/10, ver MutacionData): con menos de espalda_vida de su vida, sin nada cargando y con ratas suyas
@@ -1502,7 +1502,7 @@ func _a_mi_espalda(e: Combatant) -> bool:
 		return false
 	_pantalla._gauge[rata] = _pantalla.UMBRAL
 	_pantalla._set_log("🐀 %s se esconde detrás de %s: «¡Tú, por tu rey!»" % [_pantalla._etq(e), _pantalla._etq(rata)])
-	_pantalla._pausa_lectura()
+	_pantalla.salidas._pausa_lectura()
 	return true
 
 
@@ -1519,7 +1519,7 @@ func _decreto(e: Combatant, ab: AbilityData) -> void:
 			marcado = c
 	if marcado == null:
 		_no_llega(e, ab)
-		_pantalla._pausa_lectura()
+		_pantalla.salidas._pausa_lectura()
 		return
 	marcado.apply_status(StatusEffects.Id.DECRETO, ab.decreto_turnos)
 	marcado.decreto_mult = ab.decreto_mult
@@ -1529,7 +1529,7 @@ func _decreto(e: Combatant, ab: AbilityData) -> void:
 	_pantalla._set_log("👑 %s usa %s: ¡%s queda señalado! Sus súbditos van a por él %d turnos." % [_pantalla._etq(e),
 		ab.nombre, marcado.nombre, ab.decreto_turnos])
 	_pantalla._update_hp()
-	_pantalla._pausa_lectura()
+	_pantalla.salidas._pausa_lectura()
 
 
 func _invocacion_lista(e: Combatant) -> AbilityData:
@@ -1574,7 +1574,7 @@ func _enemy_begin_retraso(e: Combatant, ab: AbilityData, obj: Combatant = null) 
 	print("[habilidad enemigo] %s prepara %s: sale al volver a llegar a la barra" % [e.nombre, ab.nombre])
 	_pantalla._set_log("⏳ %s prepara %s. ¡Apártate! Si queda Aturdido, se interrumpe." % [_pantalla._etq(e), ab.nombre])
 	_pantalla._update_hp()   # el chip ⏳ en su tarjeta
-	_pantalla._pausa_lectura()
+	_pantalla.salidas._pausa_lectura()
 
 
 func _llega_retrasada(e: Combatant) -> void:
@@ -1615,7 +1615,7 @@ func _enemy_begin_charge(e: Combatant, ab: AbilityData, obj: Combatant = null, t
 	else:
 		_pantalla._set_log("⚡ %s se prepara para %s. ¡Prepárate! Si queda Aturdido, se interrumpe." % [_pantalla._etq(e), ab.nombre])
 	_pantalla._update_hp()   # pinta YA el chip ⚡ en SU tarjeta (si no, no saldria hasta el proximo refresco)
-	_pantalla._pausa_lectura()
+	_pantalla.salidas._pausa_lectura()
 
 
 # Ejecuta una habilidad del enemigo: multi-golpe con dano_mult + sus estados (StatusApplication).
@@ -1669,7 +1669,7 @@ func _enemy_use_ability(e: Combatant, ab: AbilityData, victima: Combatant = null
 			true, "", AbilityData.Gesto.AUTO, ab)
 		_pantalla._set_log("🫧 %s suelta %d burbuja%s pestilente%s que se quedan flotando." % [_pantalla._etq(e), n_b,
 			"" if n_b == 1 else "s", "" if n_b == 1 else "s"])
-		_pantalla._pausa_lectura()
+		_pantalla.salidas._pausa_lectura()
 		return
 	# EN EL MAPA, con su forma en la ficha: le cae a quien pille la huella (la de su carga, o la mejor desde
 	# donde esta), no a la fila. [{c, escala}], el principal el primero. null = como en la fila.
@@ -1737,7 +1737,7 @@ func _enemy_use_ability(e: Combatant, ab: AbilityData, victima: Combatant = null
 		if not propios.is_empty():
 			_pantalla._log_extra(_estados_txt(e, propios).strip_edges())
 			_pantalla._update_hp()
-		_pantalla._pausa_lectura()   # mismo motivo que en _enemy_turn: su barra ya se gasto, hay que reanudar
+		_pantalla.salidas._pausa_lectura()   # mismo motivo que en _enemy_turn: su barra ya se gasto, hay que reanudar
 		return
 	e.start_cooldown(ab)   # instantaneas: cooldown al usar (las cargadas ya lo arrancaron)
 	print("[habilidad enemigo] %s usa %s contra %s" % [e.nombre, ab.nombre, obj.nombre])
@@ -1837,12 +1837,12 @@ func _enemy_use_ability(e: Combatant, ab: AbilityData, victima: Combatant = null
 				if lista_mapa != null and not is_zero_approx(ab.tiron) and int(sub["conecto"]) > 0:
 					_pantalla.turno_mapa.tirones.pedir_tiron(t, e, ab.tiron)
 					# Y lo que le hace el empujon: grande, le corta lo que prepare; pequeño, le retrasa.
-					var dsp: String = _pantalla.desplazado(t, ab.tiron, e)
+					var dsp: String = _pantalla.control_golpe.desplazado(t, ab.tiron, e)
 					if dsp != "":
 						_pantalla._set_log(dsp)
 				# LA CARGA QUE ARROLLA (la acorazada) es un desplazamiento grande para el que pilla por medio.
 				elif lista_mapa != null and ab.carga and ab.atraviesa and int(sub["conecto"]) > 0:
-					var dsp2: String = _pantalla.desplazado(t, _pantalla.DESPLAZA_CORTA, e)
+					var dsp2: String = _pantalla.control_golpe.desplazado(t, _pantalla.control_golpe.DESPLAZA_CORTA, e)
 					if dsp2 != "":
 						_pantalla._set_log(dsp2)
 				# Y LA QUE SE PEGA (el Adherirse del chupasimas, 30/09): al primero al que le entre, se le queda encima.
@@ -1858,7 +1858,7 @@ func _enemy_use_ability(e: Combatant, ab: AbilityData, victima: Combatant = null
 				if lista_mapa != null and ab.aparta_lados > 0.0 and (int(sub["conecto"]) > 0 or cruzado) and t.is_alive():
 					_pantalla.turno_mapa.tirones.pedir_apartar(t, e, ab.aparta_lados, ab.carga)
 					if ab.carga and not ab.atraviesa and int(sub["conecto"]) > 0:
-						var dsp3: String = _pantalla.desplazado(t, ab.aparta_lados, e)
+						var dsp3: String = _pantalla.control_golpe.desplazado(t, ab.aparta_lados, e)
 						if dsp3 != "":
 							_pantalla._set_log(dsp3)
 				total += float(sub["total"]); estados_log += sub["estados"]
@@ -2050,11 +2050,11 @@ func _enemy_use_ability(e: Combatant, ab: AbilityData, victima: Combatant = null
 	if not e.is_alive():
 		# El contraataque de la postura lo ha matado en mitad de su propia habilidad: cae EL,
 		# el combate solo acaba si era el ultimo que quedaba en pie.
-		_pantalla._morir_enemigo(e)
+		_pantalla.muertes._morir_enemigo(e)
 		if _pantalla._vivos().is_empty():
-			_pantalla._end(true)
+			_pantalla.final_pelea._end(true)
 		else:
-			_pantalla._pausa_lectura()
+			_pantalla.salidas._pausa_lectura()
 		return
 	# (tanda 3b) TU PERSONAJE FLORECIDO entra detras (Escolta, Oportunista) del que acaba de pegar.
 	if ab.dano_mult > 0.0 and obj != null and obj.is_alive() and tocados.has(obj):
@@ -2066,9 +2066,9 @@ func _enemy_use_ability(e: Combatant, ab: AbilityData, victima: Combatant = null
 			_pantalla.altas._caer_aliado(t)
 			alguno_cayo = true
 	if alguno_cayo and _pantalla.altas.derrota():
-		_pantalla._end(false)
+		_pantalla.final_pelea._end(false)
 		return
-	_pantalla._pausa_lectura()
+	_pantalla.salidas._pausa_lectura()
 
 
 # Resuelve 'n_golpes' de la habilidad 'ab' del enemigo 'e' sobre UN aliado 't', con 'escala' de daño
@@ -2173,7 +2173,7 @@ func _enemy_resolver_golpes_(e: Combatant, ab: AbilityData, t: Combatant, n_golp
 		var result := StatsMath.resolve_magico_enemigo(e, t, esquivable, defendiendo) if magico \
 			else StatsMath.resolve_attack(e, t, defendiendo, atk_ov, ab.crit_extra if como_jugador else 0.0,
 				ab.penetracion_extra if como_jugador else 0.0, esquivable)
-		_pantalla._aplicar_pasivas(result, e, t)
+		_pantalla.pasivas_mult._aplicar_pasivas(result, e, t)
 		if result.evaded:
 			print("        [%s] golpe %d: esquivado 💨" % [t.nombre, i + 1])
 			Game.contadores.contar_esquiva(pj_t)   # contador oculto de Reflejos
@@ -2299,7 +2299,7 @@ func _enemy_resolver_golpes_(e: Combatant, ab: AbilityData, t: Combatant, n_golp
 	if costra_hecha > 0.0:
 		_pantalla._log_extra("🩸 A %s se le endurece la costra de sangre (+%s)." % [_pantalla._etq(e), _pantalla._n(costra_hecha)])
 	if conecto > 0 and e.camada_salto > 0.0 and t.is_alive():
-		var camada: String = _pantalla._camada_salta(e, t)
+		var camada: String = _pantalla.pasivas_golpe._camada_salta(e, t)
 		if camada != "":
 			_pantalla._set_log(camada)
 	# Excelia: encajar el golpe entrena la Resistencia de QUIEN lo encaja, modulada por el daño.
@@ -2372,7 +2372,7 @@ func tajo_zona_siega(e: Combatant, t: Combatant) -> void:
 	var defendiendo: bool = (bool(_pantalla._defendiendo.get(t, false)) or t.en_guardia) \
 		and _pantalla.turno_mapa.impactos.cubre_de_frente(t, e)
 	var r: Dictionary = StatsMath.resolve_attack(e, t, defendiendo)
-	_pantalla._aplicar_pasivas(r, e, t)
+	_pantalla.pasivas_mult._aplicar_pasivas(r, e, t)
 	if r.get("evaded", false):
 		_pantalla.efectos._fx_golpe(e, t, 0.0, false, true, e.elemento_ataque, CombatFX.Estilo.INSECTO_TAJO, 1.0, false)
 		_pantalla._log_extra("✱ %s se mete en la Zona de siega de %s y esquiva el tajo" % [t.nombre, _pantalla._etq(e)])
@@ -2452,10 +2452,10 @@ func _enemy_apretar(e: Combatant, presa: Combatant, cerrar: bool = true) -> void
 	if not presa.is_alive():
 		_pantalla.altas._caer_aliado(presa)
 		if _pantalla.altas.derrota():
-			_pantalla._end(false)
+			_pantalla.final_pelea._end(false)
 			return
 	if cerrar:
-		_pantalla._pausa_lectura()
+		_pantalla.salidas._pausa_lectura()
 
 
 # EL TURNO DEL QUE ENROSCA (05/11): aprieta a todas sus presas (el Nudo puede tener dos) y, si le queda una cabeza
@@ -2469,7 +2469,7 @@ func _enemy_apretar_turno(e: Combatant) -> void:
 	_morder_con_la_libre(e)
 	if _pantalla._state == _pantalla.State.FINISHED:
 		return
-	_pantalla._pausa_lectura()
+	_pantalla.salidas._pausa_lectura()
 
 
 # LA CABEZA QUE NO ENROSCA (el Bicefalo): su mordisco a otro. A nadie a tiro, nada: no anda, esta atado a la presa.
@@ -2499,7 +2499,7 @@ func _morder_con_la_libre(e: Combatant) -> void:
 	if not obj.is_alive():
 		_pantalla.altas._caer_aliado(obj)
 		if _pantalla.altas.derrota():
-			_pantalla._end(false)
+			_pantalla.final_pelea._end(false)
 
 
 # Tira los estados (StatusApplication) de una habilidad del enemigo 'e'. Respeta 'en_objetivo':
@@ -2561,7 +2561,7 @@ func _enemy_tirar_efectos(e: Combatant, ab: AbilityData, victima: Combatant, esc
 			if al_jugador and objetivo.inmune_por_afinidad(a.estado):
 				objetivo.gastar_imbue_defensiva()
 			if al_jugador:
-				_pantalla.aviso_inmune(objetivo, e)
+				_pantalla.control_golpe.aviso_inmune(objetivo, e)
 			continue   # apply_status ya lo avisaria, pero asi no ensucia el log de aplicados
 		# Solo los estados que te LANZAN a ti se resisten; los buffs propios siempre prenden.
 		# escala_prob < 1.0 en los SECUNDARIOS del area cuando la habilidad lo pide (el lento pilla
@@ -2699,10 +2699,10 @@ func al_parar(atacante: Combatant, victima: Combatant, dmg: float, defendiendo: 
 		if otro != null:
 			var d: float = dv * dmg / maxf(0.1, 1.0 - victima.defend_block)
 			otro.take_damage(d)
-			_pantalla._apuntar_dano(otro, d, victima)
+			_pantalla.pasivas_mult._apuntar_dano(otro, d, victima)
 			txt += "  Lo desvía hacia %s (%s)." % [_pantalla._etq(otro), _pantalla._n(d)]
 			if not otro.is_alive():
-				_pantalla._morir_enemigo(otro)
+				_pantalla.muertes._morir_enemigo(otro)
 	# GOLPE DEL UMBO: retrasa al que te ha pegado.
 	var gu: float = victima.fac_e("golpe_umbo")
 	if gu > 0.0 and randf() < StatusEffects.prob_final(gu, victima, atacante, StatusEffects.Id.ATURDIDO):
@@ -2720,7 +2720,7 @@ func al_parar(atacante: Combatant, victima: Combatant, dmg: float, defendiendo: 
 		victima.fac_castigados[atacante.get_instance_id()] = true
 		var dc: float = StatsMath.damage(ca * (victima.def_value() + victima.defend_defense), atacante.def_value())
 		atacante.take_damage(dc)
-		_pantalla._apuntar_dano(atacante, dc, victima)
+		_pantalla.pasivas_mult._apuntar_dano(atacante, dc, victima)
 		txt += "  Castigo: %s se come %s." % [_pantalla._etq(atacante), _pantalla._n(dc)]
 	return rec_txt + txt
 
@@ -2785,7 +2785,7 @@ func _contraatacar(atacante: Combatant, quien: Combatant, mult: float = -1.0,
 	# (25/11) RIPOSTE PERFECTO: la contra de la guardia siempre critea.
 	var result := StatsMath.resolve_attack(quien, atacante, false, quien.atk_escudo() if con_escudo else -1.0,
 		5.0 if (quien.en_guardia and quien.guardia_contra_critico and not al_bloquear) else 0.0)
-	_pantalla._aplicar_pasivas(result, quien, atacante)
+	_pantalla.pasivas_mult._aplicar_pasivas(result, quien, atacante)
 	_pantalla._debug_ataque(quien, atacante, result, false)
 	# COMO EMPIEZA LA FRASE. Se arma aqui y no en cada return porque las dos ramas (el riposte que
 	# conecta y el que le esquivan) cuentan lo mismo: como paraste el golpe.
@@ -2816,14 +2816,14 @@ func _contraatacar(atacante: Combatant, quien: Combatant, mult: float = -1.0,
 		"evadido": false, "estilo": estilo,
 		"elem": quien.imbue_elemento if float(result.get("dmg_imbue", 0.0)) > 0.0 \
 			else Elementos.Elemento.NINGUNO})
-	_pantalla._pasiva_al_golpearle(atacante, quien, dmg)
+	_pantalla.pasivas_golpe._pasiva_al_golpearle(atacante, quien, dmg)
 	# (09/11) SI CONTESTA UN ENEMIGO (tu personaje florecido en guardia), sin lo que es de los tuyos: ni el contador de
 	# Cazador, ni el mana del que tiene el turno, ni la excelia (no entrena a tu personaje mientras te pega).
 	if not _pantalla._enemies.has(quien):
-		_pantalla._apuntar_dano(atacante, dmg, quien)   # contador oculto de Cazador
-		_pantalla._dps_add("Contraataque", dmg)
+		_pantalla.pasivas_mult._apuntar_dano(atacante, dmg, quien)   # contador oculto de Cazador
+		_pantalla.salidas._dps_add("Contraataque", dmg)
 		_pantalla.boca_simas_golpe(quien, dmg)
-		_pantalla._ganar_mana_golpe()   # el riposte es un golpe de arma que conecta: repone maná como los demas
+		_pantalla.acciones._ganar_mana_golpe()   # el riposte es un golpe de arma que conecta: repone maná como los demas
 		# Excelia: el contraataque golpea, entrena como un ataque normal (Fuerza, o Destreza si es de distancia).
 		var pj_contra: PersonajeData = Game.estados_mapa.pj_de_combatant(quien)
 		Game.excelia.ganar_golpe(_pantalla._reto(atacante, pj_contra) * quien.motion_value, pj_contra, quien)
@@ -2859,7 +2859,7 @@ func _runa_corona_mult(t: Combatant) -> float:
 		return 1.0
 	for a in _pantalla._aliados_vivos():
 		if a != t and a.runa_corona_aliados > 0.0 \
-				and _pantalla.turno_mapa.hueco_entre(a, t) <= _pantalla.HUECO_CUERPO_A_CUERPO:
+				and _pantalla.turno_mapa.hueco_entre(a, t) <= _pantalla.pasivas_mult.HUECO_CUERPO_A_CUERPO:
 			return 1.0 - a.runa_corona_aliados
 	return 1.0
 
@@ -2915,7 +2915,7 @@ func _muro_encaja(e: Combatant, t: Combatant, dmg: float) -> float:
 		if pinchos > 0.0 and e != null and e.is_alive() and _pantalla._enemies.has(e):
 			var dp: float = StatsMath.damage(pinchos * (t.def_value() + t.defend_defense), e.def_value())
 			e.take_damage(dp)
-			_pantalla._apuntar_dano(e, dp, t)
+			_pantalla.pasivas_mult._apuntar_dano(e, dp, t)
 			_pantalla._log_extra("🧱 %s se pincha con la coraza (%s)." % [_pantalla._etq(e), _pantalla._n(dp)])
 	if t.muro_no_cae and not t.muro_no_cae_usado and t.proteger_turnos > 0 and dmg >= t.current_hp:
 		t.muro_no_cae_usado = true
@@ -2937,7 +2937,7 @@ func _prov_al_encajar(e: Combatant, t: Combatant) -> void:
 		t.prov_castigados[e.get_instance_id()] = true
 		var dc: float = StatsMath.damage(t.prov_castigo * (t.def_value() + t.defend_defense), e.def_value())
 		e.take_damage(dc)
-		_pantalla._apuntar_dano(e, dc, t)
+		_pantalla.pasivas_mult._apuntar_dano(e, dc, t)
 		_pantalla._log_extra("🛡 Castigo: %s se come %s." % [_pantalla._etq(e), _pantalla._n(dc)])
 	if t.prov_espinas > 0.0 and e.is_alive() \
 			and randf() < StatusEffects.prob_final(t.prov_espinas, t, e, StatusEffects.Id.DEBIL):
@@ -2970,7 +2970,7 @@ func _carne_al_encajar(e: Combatant, t: Combatant, dmg: float) -> void:
 	if dev > 0.0 and dmg > 0.0 and e.is_alive() and _pantalla._enemies.has(e):
 		var d: float = dmg * dev
 		e.take_damage(d)
-		_pantalla._apuntar_dano(e, d, t)
+		_pantalla.pasivas_mult._apuntar_dano(e, d, t)
 		_pantalla._log_extra("🫀 %s le devuelve %s a %s." % [t.nombre, _pantalla._n(d), _pantalla._etq(e)])
 
 
@@ -2991,7 +2991,7 @@ func _muro_al_encajar(e: Combatant, t: Combatant) -> void:
 			b.extras[clave] = true
 			var dc: float = StatsMath.damage(pct * yo.atk(), e.def_value())
 			e.take_damage(dc)
-			_pantalla._apuntar_dano(e, dc, yo)
+			_pantalla.pasivas_mult._apuntar_dano(e, dc, yo)
 			var txt: String = "🛡 Castigo del muro: %s se come %s." % [_pantalla._etq(e), _pantalla._n(dc)]
 			if int(b.extra("muro_castigo_mareo", 0)) > 0 and e.is_alive():
 				var m: String = _pantalla.habilidades._marear(e, int(b.extra("muro_castigo_mareo", 0)))
@@ -3011,7 +3011,7 @@ func _muro_al_encajar(e: Combatant, t: Combatant) -> void:
 func _runas_al_encajar(e: Combatant, t: Combatant, basico: bool) -> void:
 	if e == null or t == null:
 		return
-	var de_cerca: bool = _pantalla.turno_mapa.hueco_entre(e, t) <= _pantalla.HUECO_CUERPO_A_CUERPO
+	var de_cerca: bool = _pantalla.turno_mapa.hueco_entre(e, t) <= _pantalla.pasivas_mult.HUECO_CUERPO_A_CUERPO
 	if t.runa_pegajoso > 0.0 and de_cerca and e.is_alive():
 		var p: float = StatusEffects.prob_final(t.runa_pegajoso, t, e, StatusEffects.Id.PEGAJOSO)
 		if randf() < p:

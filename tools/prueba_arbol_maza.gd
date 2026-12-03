@@ -210,7 +210,7 @@ func _rompepiernas() -> void:
 	var g1: float = float(combat._gauge[es[0]])
 	_lanzar(ab2, t.pies_de(es[0]))
 	_ver(es[0].has_status(StatusEffects.Id.DERRIBADO), "Derribado: al que ya iba Lento")
-	combat._cortar_por_control()
+	combat.control_golpe._cortar_por_control()
 	_ver(float(combat._gauge[es[0]]) <= g1 - combat.UMBRAL * 0.45, "y cae con media barra menos (%.0f -> %.0f)" % [g1, float(combat._gauge[es[0]])])
 	_ver(t.ataque_enemigo.por_la_espalda(yo, es[0]), "derribado, todo le entra por la espalda")
 	var tick: Dictionary = es[0].tick_statuses()

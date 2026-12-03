@@ -213,7 +213,7 @@ func _al_entrar_viento(atacante: Combatant, victima: Combatant, dmg: float, elem
 	if victima.en_el_aire():
 		victima.frenar_carga()
 		if victima.volando():
-			var linea: String = _pantalla.interrumpir(victima, atacante)
+			var linea: String = _pantalla.control_golpe.interrumpir(victima, atacante)
 			if linea != "":
 				_pantalla._log_extra(linea)
 	if not victima.has_status(StatusEffects.Id.QUEMADURA) or _aviva_fotograma == Engine.get_process_frames():
@@ -233,8 +233,8 @@ func _al_entrar_viento(atacante: Combatant, victima: Combatant, dmg: float, elem
 		_fx_golpe(victima, v, d, false, false, fuego, CombatFX.Estilo.PASIVA_ARDE, 0.6, false, "", AbilityData.Gesto.AUTO, null, 0, mult)
 		_en_rebote = false
 		if es_enemigo:
-			_pantalla._apuntar_dano(v, d, atacante)
-			_pantalla._caidos_de_rebote.append(v)
+			_pantalla.pasivas_mult._apuntar_dano(v, d, atacante)
+			_pantalla.final_pelea._caidos_de_rebote.append(v)
 		elif not v.is_alive():
 			_pantalla.altas._caer_aliado(v)
 		_pantalla._log_extra("🔥 El viento aviva las llamas de %s, que saltan a %s y le infligen %s de daño" % [_pantalla._etq(victima), _pantalla._etq(v), _pantalla._n(d)])
@@ -266,11 +266,11 @@ func _rebote_hilo(atacante: Combatant, victima: Combatant, dmg: float) -> void:
 	_en_rebote = true
 	_fx_golpe(victima, v, d, false, false, elem, CombatFX.Estilo.ARANA_ARCO, 0.6, false, "", AbilityData.Gesto.AUTO, null, 0, mult)
 	_en_rebote = false
-	_pantalla._apuntar_dano(v, d, atacante)
+	_pantalla.pasivas_mult._apuntar_dano(v, d, atacante)
 	_pantalla.magia._gastar_amplificadores(v, elem)
 	if v.is_alive() and randf() < StatusEffects.prob_final(1.0, atacante, v, StatusEffects.Id.RAYO):
 		v.apply_status(StatusEffects.Id.RAYO)
-	_pantalla._caidos_de_rebote.append(v)
+	_pantalla.final_pelea._caidos_de_rebote.append(v)
 	_pantalla._log_extra("⚡ El hilo de %s salta de %s a %s y le inflige %s de daño" % [atacante.nombre,
 		_pantalla._etq(victima), _pantalla._etq(v), _pantalla._n(d)])
 
@@ -334,8 +334,8 @@ func _dibujar_golpe(atacante: Combatant, victima: Combatant, dmg: float, crit: b
 	# emponzoñado o una cura, lo vio el jefe el 24/09).
 	if not solo_dibujo and not evadido and dmg > 0.0 and victima != null \
 			and _pantalla._enemies.has(victima) and _pantalla._aliados.has(atacante) \
-			and not _pantalla.golpeados_en_la_accion.has(victima):
-		_pantalla.golpeados_en_la_accion.append(victima)
+			and not _pantalla.final_pelea.golpeados_en_la_accion.has(victima):
+		_pantalla.final_pelea.golpeados_en_la_accion.append(victima)
 	if _pantalla._fx == null:
 		return
 	var bv: Dictionary = _pantalla._bloque_de(victima)

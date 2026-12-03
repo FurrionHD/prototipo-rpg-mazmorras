@@ -68,7 +68,7 @@ func _sed() -> void:
 	yo.current_hp = yo.max_hp * 0.3
 	_ver(is_equal_approx(yo.status_atk_mult(), 1.40 * 1.15), "Cuanto peor, mas fuerte: al 30 %% de vida, +15 %% mas (%.2f)" % yo.status_atk_mult())
 	var hp: float = yo.current_hp
-	combat._apuntar_dano(es[0], 1000.0, yo)
+	combat.pasivas_mult._apuntar_dano(es[0], 1000.0, yo)
 	_ver(is_equal_approx(yo.current_hp - hp, 50.0), "Sed que cura: un 5 %% del daño que hace (%.0f)" % (yo.current_hp - hp))
 	var n: int = 1 + _lanzar_hasta(ab, t.pies_de(es[0]), func() -> bool: return es[0].has_status(MI), 12)
 	_ver(es[0].has_status(MI) and es[0].has_status(StatusEffects.Id.DEBIL), "El miedo debilita: asustado y Debil (%d intentos)" % n)

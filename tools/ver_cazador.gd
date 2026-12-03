@@ -142,7 +142,7 @@ func _correr() -> void:
 			al.current_hp = al.max_hp
 		# TUS TURNOS PASAN SOLOS
 		if int(_combat._state) == 1 and _tm._fase == _tm.Fase.MOVIENDO and Engine.get_process_frames() % 20 == 0:
-			_combat._accion_esperar()
+			_combat.acciones._accion_esperar()
 		# QUIEN PEGA Y DESDE DONDE (20/11: "la sombra pega sin hueco"): al acabar de andar, su hueco a la presa mas cercana
 		var q: Combatant = _tm._quien
 		if _quien_antes != null and q != _quien_antes and _combat._enemies.has(_quien_antes) and _quien_antes.is_alive():

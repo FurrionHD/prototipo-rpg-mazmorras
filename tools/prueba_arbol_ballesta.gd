@@ -87,7 +87,7 @@ func _clavo() -> void:
 	var hp0: float = es[0].current_hp
 	var hp1: float = es[1].current_hp
 	var p1: Vector2 = t.pies_de(es[1])
-	combat._apuntar_dano(es[0], 1.0, _otro(yo))
+	combat.pasivas_mult._apuntar_dano(es[0], 1.0, _otro(yo))
 	_ver(not es[0].has_status(S.DETONADOR) and es[0].current_hp < hp0 and es[1].current_hp < hp1, "otro golpe, de quien sea: estalla y pilla al de al lado")
 	_ver(es[0].stacks_de(S.CORAZA_ABIERTA) == 1 and es[1].stacks_de(S.CORAZA_ABIERTA) == 1, "Metralla: coraza abierta a los pillados")
 	combat._fx.arrancar_cola()
@@ -113,12 +113,12 @@ func _clavo() -> void:
 	_lanzar(ca, t.pies_de(es[0]))
 	es[1].current_hp = 1.0
 	var hp2: float = es[2].current_hp
-	combat._apuntar_dano(es[0], 1.0, yo)
+	combat.pasivas_mult._apuntar_dano(es[0], 1.0, yo)
 	_ver(not es[1].is_alive() and es[2].current_hp < hp2, "En cadena: el que cae tambien estalla")
 	for e in es:
 		e.current_hp = e.max_hp
 		combat._gauge[e] = 10.0
-	combat._caidos_de_rebote.clear()
+	combat.final_pelea._caidos_de_rebote.clear()
 	# LOS GARFIOS
 	await _colocar(yo, [80.0, 110.0, 400.0])
 	var ga: AbilityData = _montar("virote_clavo", ["lo_deja_tieso", "moverse_va_a_doler_b", "de_un_tiron"])
@@ -126,9 +126,9 @@ func _clavo() -> void:
 	_ver(es[0].has_status(S.GARFIOS), "Moverse va a doler: lleva los garfios")
 	_ver(is_equal_approx(tiro.mult_pasivo(yo, es[0]), 1.15) and is_equal_approx(tiro.mult_pasivo(_otro(yo), es[0]), 1.0), "Lo deja tieso: +15 % tus disparos")
 	hp0 = es[0].current_hp
-	combat.desplazado(es[0], -10.0, yo)
+	combat.control_golpe.desplazado(es[0], -10.0, yo)
 	var hp_g: float = es[0].current_hp
-	combat.desplazado(es[0], -10.0, yo)
+	combat.control_golpe.desplazado(es[0], -10.0, yo)
 	_ver(hp_g < hp0 and is_equal_approx(es[0].current_hp, hp_g), "moverlo le duele, una vez por turno")
 	for _i in 4:
 		es[0].tick_statuses()

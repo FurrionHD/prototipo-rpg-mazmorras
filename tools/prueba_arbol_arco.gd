@@ -80,7 +80,7 @@ func _revivir() -> void:
 	for e in es:
 		e.current_hp = e.max_hp
 		combat._gauge[e] = combat.UMBRAL * 0.2
-	combat._caidos_de_rebote.clear()
+	combat.final_pelea._caidos_de_rebote.clear()
 
 
 func _lluvia() -> void:

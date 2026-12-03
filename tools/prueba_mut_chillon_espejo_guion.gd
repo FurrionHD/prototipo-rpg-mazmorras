@@ -178,7 +178,7 @@ func _guion() -> void:
 			continue
 		if p._state == p.State.WAITING_PLAYER and p._player != null and p._aliados.has(p._player):
 			print("[dev] le toca a %s (no es el que espero): defiende" % p._player.nombre)
-			p._accion_defender()
+			p.acciones._accion_defender()
 			pasados += 1
 			await _esperar(0.5)
 			t_t += 0.5

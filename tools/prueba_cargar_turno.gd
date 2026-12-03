@@ -85,7 +85,7 @@ func _correr() -> void:
 		return
 	var quien: Combatant = combat._player
 	var inicio: Vector2 = t._inicio
-	_afirmar(combat._accion_disponible(combat.Action.HABILIDAD) and combat._accion_disponible(combat.Action.OBJETO),
+	_afirmar(combat.turno_jugador._accion_disponible(combat.acciones.Action.HABILIDAD) and combat.turno_jugador._accion_disponible(combat.acciones.Action.OBJETO),
 		"antes de cargar: Habilidades y Objetos abiertos")
 	var md: MunicionData = flecha as MunicionData
 	combat.habilidades._cargar(Game.HAB_CARGAR, md)
@@ -94,9 +94,9 @@ func _correr() -> void:
 	_afirmar(quien.municion_quedan() == Game.HAB_CARGAR.cargar_municion, "carga %d" % Game.HAB_CARGAR.cargar_municion)
 	_afirmar(combat._state == combat.State.WAITING_PLAYER and combat._player == quien, "el turno sigue abierto")
 	_afirmar(combat._actions_box.visible, "vuelve la barra de acciones")
-	_afirmar(not combat._accion_disponible(combat.Action.MAGIC) and not combat._accion_disponible(combat.Action.OBJETO),
+	_afirmar(not combat.turno_jugador._accion_disponible(combat.acciones.Action.MAGIC) and not combat.turno_jugador._accion_disponible(combat.acciones.Action.OBJETO),
 		"tras cargar: ni magia ni objetos")
-	_afirmar(combat._accion_disponible(combat.Action.HABILIDAD), "tras cargar: Habilidades abierto (queda Untar)")
+	_afirmar(combat.turno_jugador._accion_disponible(combat.acciones.Action.HABILIDAD), "tras cargar: Habilidades abierto (queda Untar)")
 	combat.habilidades._untar(Game.HAB_UNTAR, untura)
 	await _esperar(3)
 	print("untada: estado %d reparto %s tope %d extra %d | %s" % [quien.imbue_estado, quien.imbue_reparto, quien.imbue_tope,
@@ -105,16 +105,16 @@ func _correr() -> void:
 	_afirmar(quien.imbue_estado == StatusEffects.Id.VENENO and quien.imbue_usos == 10 and quien.imbue_tope == 3
 		and quien.imbue_extra_estado == StatusEffects.Id.LENTO, "la untura queda puesta (veneno T2, tope 3, + Lento, 10 ataques)")
 	_afirmar(combat._state == combat.State.WAITING_PLAYER and combat._player == quien, "tras untar el turno sigue")
-	_afirmar(not combat._accion_disponible(combat.Action.HABILIDAD), "tras las dos: Habilidades cerrado")
-	_afirmar(combat._accion_disponible(combat.Action.FLEE), "tras las dos: Pasar sigue")
-	_afirmar(combat._accion_disponible(combat.Action.FLEE), "tras cargar: Pasar sigue")
+	_afirmar(not combat.turno_jugador._accion_disponible(combat.acciones.Action.HABILIDAD), "tras las dos: Habilidades cerrado")
+	_afirmar(combat.turno_jugador._accion_disponible(combat.acciones.Action.FLEE), "tras las dos: Pasar sigue")
+	_afirmar(combat.turno_jugador._accion_disponible(combat.acciones.Action.FLEE), "tras cargar: Pasar sigue")
 	_afirmar(t._fase == t.Fase.MOVIENDO and t._inicio == inicio, "el circulo de andar no se reinicia")
-	combat._on_action(combat.Action.FLEE)
+	combat.acciones._on_action(combat.acciones.Action.FLEE)
 	_afirmar(await _esperar_a(func() -> bool: return combat._player != quien or combat._state != combat.State.WAITING_PLAYER, 10.0),
 		"al pasar, el turno acaba")
 	var llega: bool = await _esperar_a(func() -> bool: return combat._state == combat.State.WAITING_PLAYER, 30.0)
-	print("turno siguiente: estado %d jugador %s | llega %s | preps %s | hab %s | %s" % [combat._state, combat._player.nombre if combat._player else "-", llega, combat._preps_turno, combat._accion_disponible(combat.Action.HABILIDAD), combat._motivo_bloqueo(combat.Action.HABILIDAD)])
-	_afirmar(llega and combat._preps_turno.is_empty() and combat._accion_disponible(combat.Action.HABILIDAD),
+	print("turno siguiente: estado %d jugador %s | llega %s | preps %s | hab %s | %s" % [combat._state, combat._player.nombre if combat._player else "-", llega, combat._preps_turno, combat.turno_jugador._accion_disponible(combat.acciones.Action.HABILIDAD), combat.turno_jugador._motivo_bloqueo(combat.acciones.Action.HABILIDAD)])
+	_afirmar(llega and combat._preps_turno.is_empty() and combat.turno_jugador._accion_disponible(combat.acciones.Action.HABILIDAD),
 		"el turno siguiente (el de otro del grupo) vuelve a tener todo")
 	# AL ACABAR la pelea lo cargado y sin disparar se QUEDA PUESTO (03/10): en la ficha, no en la bolsa.
 	var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(quien)
@@ -126,7 +126,7 @@ func _correr() -> void:
 		quien.municion_disparada.append({"md": md, "cal": int(MaterialItem.Calidad.NORMAL), "en": null, "pos": donde_flechas})
 	var suelo_antes: Array = Net.suelo._suelo.keys()
 	seed(4242)
-	combat._end(false, true)
+	combat.final_pelea._end(false, true)
 	await _esperar(2)
 	var en_su_piso: int = 0
 	var en_otro: int = 0
@@ -138,7 +138,7 @@ func _correr() -> void:
 				en_otro += 1
 	_afirmar(en_su_piso >= 1 and en_otro == 0, "las flechas que aguantan caen en el piso de la pelea (%d alli, %d en otro sitio)" % [
 		en_su_piso, en_otro])
-	combat._on_continue_pressed()
+	combat.acciones._on_continue_pressed()
 	await _esperar(10)
 	var en_bolsa_fin: int = Game.consumo.municion_en_bolsa(WeaponData.Tipo.ARCO).reduce(func(a, f): return a + int(f["n"]), 0)
 	print("al acabar: cargada %s | bolsa %d -> %d" % [pj.municion_cargada, en_bolsa, en_bolsa_fin])

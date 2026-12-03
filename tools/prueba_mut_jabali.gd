@@ -186,14 +186,14 @@ func _pelea() -> void:
 	yo.statuses.clear()
 	# Hasta 6 nubes: ningun estado entra SEGURO (StatusEffects.PROB_TECHO = 95 %), y con una sola fallaba 1 de cada 20.
 	for _i in 6:
-		combat._esporas(jab, yo)
+		combat.pasivas_golpe._esporas(jab, yo)
 		if yo.has_status(StatusEffects.Id.VENENO):
 			break
 	_ver(yo.has_status(StatusEffects.Id.VENENO), "un golpe cuerpo a cuerpo: la nube le envenena")
 	yo.statuses.clear()
 	_poner(tm, jab, ps + Vector2(120, 0))
 	await _esperar(2)
-	combat._esporas(jab, yo)
+	combat.pasivas_golpe._esporas(jab, yo)
 	_ver(not yo.has_status(StatusEffects.Id.VENENO), "(de lejos no salta)")
 	jab.esporas_prob = p0
 	yo.status_resist = res0
@@ -215,13 +215,13 @@ func _pelea() -> void:
 	cu.set("_facing", Vector2.LEFT)
 
 	print("9) LA CHEPA QUE AGUANTA Y EL FUEGO")
-	_ver(is_equal_approx(combat.mult_chepa(jab, true), 0.6) and is_equal_approx(combat.mult_chepa(jab, false), 1.0),
+	_ver(is_equal_approx(combat.pasivas_golpe.mult_chepa(jab, true), 0.6) and is_equal_approx(combat.pasivas_golpe.mult_chepa(jab, false), 1.0),
 		"las areas le hacen un 40 % menos (un golpe suelto, entero)")
-	combat.fuego_al_musgo(jab, Elementos.Elemento.AGUA)
+	combat.pasivas_golpe.fuego_al_musgo(jab, Elementos.Elemento.AGUA)
 	_ver(not jab.has_status(StatusEffects.Id.MUSGO_QUEMADO), "(el agua no lo quema)")
-	combat.fuego_al_musgo(jab, Elementos.Elemento.FUEGO)
+	combat.pasivas_golpe.fuego_al_musgo(jab, Elementos.Elemento.FUEGO)
 	_ver(jab.has_status(StatusEffects.Id.MUSGO_QUEMADO), "un golpe de fuego le quema el musgo")
-	_ver(is_equal_approx(combat.mult_chepa(jab, true), 1.0), "y ya le entran las areas enteras")
+	_ver(is_equal_approx(combat.pasivas_golpe.mult_chepa(jab, true), 1.0), "y ya le entran las areas enteras")
 	tm.pasivas_vista._tick_jabali()
 	var qu: int = 0
 	for n in tm._arena().get_children():

@@ -124,7 +124,7 @@ func _jugar(escenario: String) -> PackedStringArray:
 				if pulsado_e != "":
 					_traza.append("f%d PULSA %s" % [f, pulsado_e])
 			"prueba_4v3_atacar":
-				pelea._accion_atacar()
+				pelea.acciones._accion_atacar()
 			_:
 				var pulsado: String = _piloto(pelea, escenario, turnos)
 				if pulsado != "":

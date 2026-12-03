@@ -47,7 +47,7 @@ func volcar_desgaste_en_ficha(pj: PersonajeData) -> void:
 		pj.stamina = c.current_energy
 	guardar_imbue_en_ficha(c, pj)
 	guardar_estados_en_ficha(c, pj)
-	# Y la POCION que le quedara goteando, igual que al pulsar Continuar (combat._on_continue_pressed). Quien
+	# Y la POCION que le quedara goteando, igual que al pulsar Continuar (combat.acciones._on_continue_pressed). Quien
 	# sale por aqui (huye, o cierra su espejo antes que quien ejecuta la pelea -en la de la sala,
 	# siempre-) no pasa por aquel, y la cura a medias se perdia. Los estados de curacion no se guardan
 	# arriba (StatusEffects.estados_que_salen), asi que no cuenta dos veces.

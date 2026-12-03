@@ -199,7 +199,7 @@ var _modos_guardados: Array = []
 # Se llama al acabar de montar la pantalla. Deja los cuerpos listos para andar.
 func montar() -> void:
 	# EL BOTON DE HUIR ES "PASAR" y se vuelve "Huir" pegado al borde (ver en_el_borde y
-	# combat._huir_es_pasar). Lo decide _refresh_actions, que ya se repinta al andar.
+	# combat.turno_jugador._huir_es_pasar). Lo decide _refresh_actions, que ya se repinta al andar.
 	# LOS DIBUJOS SE ANIMAN AUNQUE EL ARBOL ESTE EN PAUSA. En solitario, abrir la pelea pausa el
 	# piso entero, y con el los sprites: un bicho que se acerca se deslizaria como una estatua. Se le
 	# da PROCESS_MODE_ALWAYS solo a lo que PINTA (el sprite, el muñeco), no al cuerpo: el cuerpo
@@ -317,7 +317,7 @@ func cuerpo_de(c: Combatant) -> Node2D:
 	var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 	if pj == null:
 		return null
-	var dueno: int = int(_pantalla._dueno_aliado.get(c, 0))
+	var dueno: int = int(_pantalla.salidas._dueno_aliado.get(c, 0))
 	if dueno == 0:
 		return Game.estados_mapa.cuerpo_de(pj)
 	# El DOBLE de otro humano: su cuerpo es el que me pinta la red, el personaje k de ese jugador.
@@ -364,7 +364,7 @@ func direccion_red(c: Combatant) -> Dictionary:
 		var cuerpo: Node2D = cuerpo_de(c)
 		return {"nid": int(cuerpo.get_meta("net_id", 0)) if cuerpo != null else 0}
 	var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
-	var dueno: int = int(_pantalla._dueno_aliado.get(c, 0))
+	var dueno: int = int(_pantalla.salidas._dueno_aliado.get(c, 0))
 	if dueno == 0:
 		return {"peer": _mi_id(), "cuerpo": Game.arena_mapa.indice_de_cuerpo(pj)}
 	return {"peer": dueno, "cuerpo": int(pj.get_meta("cuerpo_red", -1)) if pj != null else -1}
@@ -380,7 +380,7 @@ static func _mi_id() -> int:
 # humano; en el espejo, los que el roster dice que son mios.
 func _es_mio(c: Combatant) -> bool:
 	if not _pantalla._espejo:
-		return int(_pantalla._dueno_aliado.get(c, 0)) == 0
+		return int(_pantalla.salidas._dueno_aliado.get(c, 0)) == 0
 	var i: int = _pantalla._aliados.find(c)
 	var filas: Array = roster_red.get("aliados", [])
 	return i >= 0 and i < filas.size() and int((filas[i] as Dictionary).get("peer", -1)) == _mi_id()
@@ -687,7 +687,7 @@ func _vigilar_cuerpo_de_golpe(c: Combatant) -> void:
 	var filas: Array = roster_red.get("aliados", [])
 	print("[golpe-red] el golpe a %s se pinta en el cuerpo de '%s' (aliado %d, fila %s, espejo %s, dueno %s, cuerpo_red %s)" % [
 		c.nombre, (etq as Label).text, i, str(filas[i]) if i >= 0 and i < filas.size() else "-", str(_pantalla._espejo),
-		str(_pantalla._dueno_aliado.get(c, 0)), str(Game.estados_mapa.pj_de_combatant(c).get_meta("cuerpo_red", -1)) 			if Game.estados_mapa.pj_de_combatant(c) != null else "-"])
+		str(_pantalla.salidas._dueno_aliado.get(c, 0)), str(Game.estados_mapa.pj_de_combatant(c).get_meta("cuerpo_red", -1)) 			if Game.estados_mapa.pj_de_combatant(c) != null else "-"])
 
 
 # QUIEN ESTA BAJO UN PUNTO DE LA PANTALLA, para el mantener pulsado que abre la ficha de detalle: su
@@ -903,7 +903,7 @@ func apuntar_al_mas_cercano(c: Combatant) -> void:
 			mejor_hueco = hueco
 	if mejor >= 0:
 		_pantalla.figuras._seleccionar(mejor)
-		_pantalla._refresh_actions()
+		_pantalla.turno_jugador._refresh_actions()
 
 
 # LA CAMARA A ESTE (03/10): el turno de una frase o del disparo de un conjuro no pasa por empezar_turno en
@@ -1101,7 +1101,7 @@ func _vigilar_alcance() -> void:
 	if ahora != _alcance_visto:
 		_alcance_visto = ahora
 		if _pantalla._actions_box != null and _pantalla._actions_box.visible:
-			_pantalla._refresh_actions()
+			_pantalla.turno_jugador._refresh_actions()
 
 
 # EL PASO, puro y sin nodos, para poder probarlo solo (tools/prueba_tactico_turno).

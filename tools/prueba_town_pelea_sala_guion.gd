@@ -160,7 +160,7 @@ func _ready() -> void:
 	var mi_ruido := "[alboroto] la pelea que ejecuto es de %d:" % multiplayer.get_unique_id()
 	var ruido_antes := _lineas_sala(mi_ruido)
 	if is_instance_valid(mia):
-		mia._on_continue_pressed()
+		mia.acciones._on_continue_pressed()
 	t = 0.0
 	while (_lineas_sala("[pelea] cierro la pelea ") <= cerradas_antes or Net.peleas._desgaste_pendiente) and t < 10.0:
 		await _esperar(0.5)

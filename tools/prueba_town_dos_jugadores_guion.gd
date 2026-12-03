@@ -201,7 +201,7 @@ func _ready() -> void:
 		var pa: Node = pantalla()
 		if pa != null and is_instance_valid(pa):
 			if pa.acabada():
-				pa._on_continue_pressed()
+				pa.acciones._on_continue_pressed()
 			elif not pulsar(0):
 				pasar_turno()
 		await _esperar(0.25)

@@ -968,13 +968,13 @@ func _puedo_inspeccionar() -> bool:
 func _abrir_detalle(c: Combatant = null) -> void:
 	if not _puedo_inspeccionar():
 		return
-	if _pantalla._detalle == null or not is_instance_valid(_pantalla._detalle):
-		_pantalla._detalle = preload("res://scripts/ui/combate_detalle.gd").new()
-		_pantalla._detalle.preparar(_pantalla)
-		_pantalla.add_child(_pantalla._detalle)
+	if _pantalla.submenus._detalle == null or not is_instance_valid(_pantalla.submenus._detalle):
+		_pantalla.submenus._detalle = preload("res://scripts/ui/combate_detalle.gd").new()
+		_pantalla.submenus._detalle.preparar(_pantalla)
+		_pantalla.add_child(_pantalla.submenus._detalle)
 	if c == null and not _pantalla._aliados.is_empty():
 		c = _pantalla._aliados[0]
-	_pantalla._detalle.abrir(c)
+	_pantalla.submenus._detalle.abrir(c)
 
 
 # El combatiente VIVO cuya columna (tarjeta + figura) esta bajo 'pos_global'. Para el mantener
@@ -996,7 +996,7 @@ func _combatiente_bajo(pos_global: Vector2) -> Combatant:
 func _tick_hold_detalle(delta: float) -> void:
 	if _pantalla._hold_c == null:
 		return
-	if not _puedo_inspeccionar() or (_pantalla._detalle != null and is_instance_valid(_pantalla._detalle) and _pantalla._detalle.abierta()):
+	if not _puedo_inspeccionar() or (_pantalla.submenus._detalle != null and is_instance_valid(_pantalla.submenus._detalle) and _pantalla.submenus._detalle.abierta()):
 		_pantalla._hold_c = null
 		return
 	_pantalla._hold_t += delta

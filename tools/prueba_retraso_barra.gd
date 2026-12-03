@@ -104,7 +104,7 @@ func _correr() -> void:
 	_ver(e.charging == rev and not e.retrasando and e.charge_left == rev.carga_turnos,
 		"al llegar EMPIEZA la carga (%d turno)" % e.charge_left)
 	_ver(tm.ataque_enemigo.tiene_carga(e), "con la huella que ya habia elegido")
-	combat.interrumpir(e)
+	combat.control_golpe.interrumpir(e)
 	await _esperar(3)
 
 	print("3) ENEMIGO aturdido mientras espera")
@@ -127,7 +127,7 @@ func _correr() -> void:
 	var copia := Combatant.new("Copia", 1, Abilities.new(), 100.0, 10.0, 5.0, 5.0)
 	combat.espejo._aplicar_volatil(copia, vol)
 	_ver(copia.charging == tri and copia.retrasando, "el espejo sabe que espera (no que carga)")
-	combat.interrumpir(e)
+	combat.control_golpe.interrumpir(e)
 	_ver(not e.retrasando, "cortarle la carga le quita el retraso")
 	await _esperar(3)
 
@@ -156,7 +156,7 @@ func _correr() -> void:
 		_ver(al.current_energy < en0, "la energia se paga al elegirla")
 		_ver(combat._state != combat.State.WAITING_PLAYER, "el turno se acaba (los demas siguen)")
 		combat._player = al
-		combat._begin_player_turn()
+		combat.turno_jugador._begin_player_turn()
 		_ver(al.charging == null and not al.retrasando, "al llegar a la barra sale")
 		await _esperar(3)
 
@@ -171,7 +171,7 @@ func _correr() -> void:
 		al.apply_status(StatusEffects.Id.ATURDIDO)
 		var hpe: float = e.current_hp
 		combat._player = al
-		combat._begin_player_turn()
+		combat.turno_jugador._begin_player_turn()
 		_ver(al.charging == null and not al.retrasando, "se le interrumpe")
 		_ver(is_equal_approx(hpe, e.current_hp), "y no pega")
 		al.statuses.clear()
@@ -226,7 +226,7 @@ func _correr() -> void:
 			var cu_e2: Node2D = tm.cuerpo_de(e)
 			cu_e2.global_position = cu_a.global_position + Vector2(24, 0)
 			tm._pos[e] = cu_e2.global_position
-			combat.interrumpir(e)
+			combat.control_golpe.interrumpir(e)
 			e.statuses.clear()
 			# Tu habilidad esperando, apuntada un poco por detras de el (hay sitio delante, pegado a ti, fuera de ella).
 			al.charging = ab

@@ -151,8 +151,8 @@ func _esquirlas(atacante: Combatant, victima: Combatant, dmg: float) -> void:
 			float(Reaccion.ESQUIRLA) / 10.0, false, "", AbilityData.Gesto.AUTO, null, 0, mult)
 		_pantalla.efectos._en_rebote = false
 		if es_enemigo:
-			_pantalla._apuntar_dano(v, d, atacante)
-			_pantalla._caidos_de_rebote.append(v)
+			_pantalla.pasivas_mult._apuntar_dano(v, d, atacante)
+			_pantalla.final_pelea._caidos_de_rebote.append(v)
 		elif not v.is_alive():
 			_pantalla.altas._caer_aliado(v)
 		_pantalla._log_extra("🧊 Las esquirlas de %s le saltan a %s y le infligen %s de daño" % [_pantalla._etq(victima),
@@ -164,7 +164,7 @@ func _sobrecarga(_atacante: Combatant, victima: Combatant) -> void:
 		return
 	for v in _pegados(victima):
 		_pantalla.turno_mapa.tirones.pedir_tiron(v, victima, SOBRECARGA_EMPUJE, victima)   # arranca con el rayo que le entra a el
-		var dsp: String = _pantalla.desplazado(v, SOBRECARGA_EMPUJE, victima)
+		var dsp: String = _pantalla.control_golpe.desplazado(v, SOBRECARGA_EMPUJE, victima)
 		if dsp != "":
 			_pantalla._log_extra(dsp)
 

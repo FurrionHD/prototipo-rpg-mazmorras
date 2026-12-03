@@ -182,7 +182,7 @@ func _hacer_orden(orden: String, nombre: String) -> String:
 				if e.is_alive() and e.mutacion == &"" and not e.nombre.to_lower().contains("mic"):
 					e.apply_status(StatusEffects.Id.INFECTADO)
 					e.take_damage(e.current_hp + 10.0)
-					p._morir_enemigo(e)
+					p.muertes._morir_enemigo(e)
 					return "ok:" + e.nombre
 			return "sin_bicho"
 		"florecer_aliado":
@@ -210,7 +210,7 @@ func _hacer_orden(orden: String, nombre: String) -> String:
 			for c in p._enemies:
 				var e: Combatant = c
 				if e.is_alive() and e.nombre == nombre and e.has_status(StatusEffects.Id.FLORECIDO):
-					var hab: AbilityData = p.habilidad_de_hechizo(load("res://resources/spells/bola_fuego.tres"))
+					var hab: AbilityData = p.pasivas_golpe.habilidad_de_hechizo(load("res://resources/spells/bola_fuego.tres"))
 					var vic: Combatant = null
 					for a in p._aliados:
 						if a.is_alive():
@@ -225,7 +225,7 @@ func _hacer_orden(orden: String, nombre: String) -> String:
 			for c in p._enemies:
 				var e: Combatant = c
 				if e.is_alive() and e.nombre == nombre and e.has_status(StatusEffects.Id.FLORECIDO):
-					var hab: AbilityData = p.habilidad_de_hechizo(load("res://resources/spells/bola_fuego.tres"))
+					var hab: AbilityData = p.pasivas_golpe.habilidad_de_hechizo(load("res://resources/spells/bola_fuego.tres"))
 					var vic: Combatant = null
 					for a in p._aliados:
 						if a.is_alive():
@@ -240,7 +240,7 @@ func _hacer_orden(orden: String, nombre: String) -> String:
 				var e: Combatant = c
 				if e.is_alive() and e.nombre == nombre and e.has_status(StatusEffects.Id.FLORECIDO):
 					e.take_damage(e.current_hp + 10.0)
-					p._morir_enemigo(e)
+					p.muertes._morir_enemigo(e)
 					return "ok"
 			return "sin_florecido"
 		"escudo_jaula":

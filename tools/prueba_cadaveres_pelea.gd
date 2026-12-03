@@ -74,7 +74,7 @@ func _correr() -> void:
 	var ea: Combatant = combat._enemies[0]
 	print("1) cae el primero y un refuerzo estrena su hueco en el acto")
 	ea.current_hp = 0.0
-	combat._morir_enemigo(ea)
+	combat.muertes._morir_enemigo(ea)
 	_ver(sala.unir(refuerzo, 0), "el refuerzo entra en su hueco")
 	_ver(combat._enemies[0] != ea and combat._enemies[0].is_alive(), "el hueco 0 es ya del refuerzo")
 	_ver(a.has_meta("muerto_en_pelea"), "el cuerpo viejo empieza a morirse en el mapa")
@@ -88,10 +88,10 @@ func _correr() -> void:
 	print("3) acaba la pelea: vuelve a verse para recogerlo")
 	for e in combat._enemies:
 		e.current_hp = 0.0
-	combat._tras_accion_jugador_varios(combat._enemies.duplicate())
+	combat.final_pelea._tras_accion_jugador_varios(combat._enemies.duplicate())
 	await _esperar(20)
 	if is_instance_valid(combat):
-		combat._on_continue_pressed()
+		combat.acciones._on_continue_pressed()
 	var t0: int = Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < 3000 and sala.peleando():
 		await get_tree().process_frame

@@ -65,14 +65,14 @@ func lanzar_de_enemigo(e: Combatant, spell: SpellData, punto, obj: Combatant) ->
 
 
 func _accion_magia() -> void:
-	_pantalla._ocultar_cajas()
+	_pantalla.submenus._ocultar_cajas()
 	# Reconstruimos el submenu cada vez (el mana cambia -> disponibilidad).
 	for c in _pantalla._spell_box.get_children():
 		c.queue_free()
 	# Ordenados por coste de mana EFECTIVO descendente (los mas caros arriba).
 	var spells_ord: Array = _pantalla._player.spells.duplicate()
 	spells_ord.sort_custom(func(a, b): return _coste_efectivo(a) > _coste_efectivo(b))
-	var grid := _pantalla._rejilla_submenu(_pantalla._spell_box)
+	var grid := _pantalla.submenus._rejilla_submenu(_pantalla._spell_box)
 	for spell in spells_ord:
 		var b := TooltipButton.new()
 		var coste: float = _coste_efectivo(spell)
@@ -105,10 +105,10 @@ func _accion_magia() -> void:
 			b.pressed.connect(_elegir_objetivo_aliado.bind(spell))
 		else:
 			b.pressed.connect(_elegir_hechizo.bind(spell))
-		_pantalla._celda_submenu(b)
+		_pantalla.submenus._celda_submenu(b)
 		grid.add_child(b)
-	_pantalla._cerrar_submenu(_pantalla._spell_box, spells_ord.size(), _pantalla._mostrar_acciones)
-	_pantalla._ocultar_log()   # el submenu ocupa el sitio del historial
+	_pantalla.submenus._cerrar_submenu(_pantalla._spell_box, spells_ord.size(), _pantalla.turno_jugador._mostrar_acciones)
+	_pantalla.submenus._ocultar_log()   # el submenu ocupa el sitio del historial
 
 
 # ¿Este hechizo cae sobre uno de LOS TUYOS? Los Filos y Mantos (imbuicion) y los BUFF puros
@@ -142,7 +142,7 @@ func _elegir_objetivo_aliado(spell: SpellData) -> void:
 		return
 	for c in _pantalla._spell_box.get_children():
 		c.queue_free()
-	var grid := _pantalla._rejilla_submenu(_pantalla._spell_box)
+	var grid := _pantalla.submenus._rejilla_submenu(_pantalla._spell_box)
 	for al in candidatos:
 		var b := TooltipButton.new()
 		var actual: String = al.imbue_etiqueta()
@@ -150,10 +150,10 @@ func _elegir_objetivo_aliado(spell: SpellData) -> void:
 		b.tooltip_text = "%s lanza %s a %s.%s" % [_pantalla._player.nombre, spell.nombre, al.nombre,
 			"\n\nOjo: ya lleva una imbuición puesta y la nueva la sustituye." if actual != "" else ""]
 		b.pressed.connect(_elegir_hechizo.bind(spell, al))
-		_pantalla._celda_submenu(b)
+		_pantalla.submenus._celda_submenu(b)
 		grid.add_child(b)
-	_pantalla._cerrar_submenu(_pantalla._spell_box, candidatos.size(), _accion_magia)
-	_pantalla._ocultar_log()
+	_pantalla.submenus._cerrar_submenu(_pantalla._spell_box, candidatos.size(), _accion_magia)
+	_pantalla.submenus._ocultar_log()
 
 
 # EL SET JAULA DE FARADAY (13/11, memoria aberracion-mutante): al LANZAR un hechizo, quien lleva el set obtiene un escudo
@@ -238,7 +238,7 @@ func _mostrar_test(idx: int) -> void:
 	# MULTI: si el que recita es el personaje de OTRO, el examen se le pone a EL. Las opciones se
 	# sortean aqui (soy quien lleva la pelea) y el responde con el TEXTO que eligio; quien decide
 	# si acerto sigo siendo yo, asi que la validacion no se va de esta maquina.
-	var dueno: int = int(_pantalla._dueno_aliado.get(_pantalla._player, 0))
+	var dueno: int = int(_pantalla.salidas._dueno_aliado.get(_pantalla._player, 0))
 	# ¿SIGUE EN LA PELEA? Mismo guardia que en _pedir_accion_del_turno: pedirle la frase a quien ya
 	# se fue es esperar para siempre. Aqui faltaba, y el que se iba A MEDIO RECITAR no entraba por
 	# aquel camino (el conjuro en curso se atiende antes), asi que colgaba la pelea igual.
@@ -246,13 +246,13 @@ func _mostrar_test(idx: int) -> void:
 	if dueno != 0 and Net.peleas.esta_caido(dueno):
 		_limpiar_casteo()
 		_pantalla._update_hp()
-		_pantalla.turno_automatico()
+		_pantalla.salidas.turno_automatico()
 		return
 	if dueno != 0 and not Net.peleas.esta_en_mi_pelea(dueno, _pantalla.pelea):
-		_pantalla.sacar_a(dueno)
+		_pantalla.salidas.sacar_a(dueno)
 		return
 	if dueno != 0:
-		_pantalla._ocultar_cajas()
+		_pantalla.submenus._ocultar_cajas()
 		_pantalla._set_log("🔮 %s recita %s (%d/%d). Esperando..." % [
 			_pantalla._player.nombre, _pantalla._cast_spell.nombre, idx + 1, _pantalla._cast_spell.longitud()], "a")
 		_pantalla.espejo._pedir_a_remoto(dueno, {"tipo": "frase", "idx": idx, "opciones": opciones,
@@ -284,7 +284,7 @@ func _ruta_si_falta_sitio() -> String:
 
 
 func _pedir_sitio(spell: SpellData, al_elegir: Callable) -> void:
-	_pantalla._ocultar_cajas()
+	_pantalla.submenus._ocultar_cajas()
 	_pantalla._set_log("🔮 Elige dónde cae %s." % spell.nombre, "a")
 	_pantalla.turno_mapa.hechizos_mapa.apuntar_sitio(spell, _pantalla._player, al_elegir)
 
@@ -293,7 +293,7 @@ func _pedir_sitio(spell: SpellData, al_elegir: Callable) -> void:
 # que se lo han pedido: la unica diferencia es que en el espejo no se sabe cual es la correcta (la
 # valida el anfitrion), asi que se le pasa "".
 func _pintar_test(idx: int, opciones: Array, nombre: String, largo: int, correcta: String) -> void:
-	_pantalla._ocultar_cajas()
+	_pantalla.submenus._ocultar_cajas()
 	for c in _pantalla._cast_box.get_children():
 		c.queue_free()
 	# En REJILLA, como los hechizos y las habilidades, y del mismo alto que ellos: cuadradas y
@@ -306,22 +306,22 @@ func _pintar_test(idx: int, opciones: Array, nombre: String, largo: int, correct
 	# linea BAJA A DOS dentro de su boton (con la letra un poco mas pequeña), sin recortar: recortada no se puede leer y la
 	# eliges a ciegas (ver SpellBook.columnas_para_frases, que ahora solo dice si hace falta partirlas).
 	var cols: int = COLUMNAS_FRASES
-	var largas: bool = SpellBook.columnas_para_frases(opciones, _pantalla._panel_acciones.size.x,
+	var largas: bool = SpellBook.columnas_para_frases(opciones, _pantalla.submenus._panel_acciones.size.x,
 		_pantalla._cast_box.get_theme_default_font(), 17, COLUMNAS_FRASES) < COLUMNAS_FRASES
-	var grid := _pantalla._rejilla_submenu(_pantalla._cast_box, cols)
+	var grid := _pantalla.submenus._rejilla_submenu(_pantalla._cast_box, cols)
 	var letras := ["a", "b", "c", "d", "e", "f"]
 	for i in opciones.size():
 		var b := Button.new()
 		b.text = "%s)  %s" % [letras[i], opciones[i]]
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size = Vector2(0, _pantalla.ALTO_BOTON_ACCION)
+		b.custom_minimum_size = Vector2(0, _pantalla.submenus.ALTO_BOTON_ACCION)
 		b.add_theme_font_size_override("font_size", 15 if largas else 17)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if largas else TextServer.AUTOWRAP_OFF
 		b.clip_text = not largas
 		b.pressed.connect(_responder_frase.bind(String(opciones[i]), correcta))
 		grid.add_child(b)
 	var filas: int = ceili(opciones.size() / float(cols))
-	var alto: float = filas * _pantalla.ALTO_BOTON_ACCION + (filas - 1) * 10.0
+	var alto: float = filas * _pantalla.submenus.ALTO_BOTON_ACCION + (filas - 1) * 10.0
 	# ECHARSE ATRAS: solo en la PRIMERA frase. En cuanto has recitado una ya no se puede (el conjuro
 	# esta en marcha), asi que el boton ni se pinta. Y aqui no se pierde nada: el maná se cobra al
 	# soltar el hechizo o al fallar, nunca al empezar (ver _elegir_hechizo).
@@ -329,15 +329,15 @@ func _pintar_test(idx: int, opciones: Array, nombre: String, largo: int, correct
 		var volver := Button.new()
 		volver.text = "◄ Volver (aún no has recitado nada)"
 		volver.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		volver.custom_minimum_size = Vector2(0, _pantalla.ALTO_BOTON_VOLVER)
+		volver.custom_minimum_size = Vector2(0, _pantalla.submenus.ALTO_BOTON_VOLVER)
 		volver.add_theme_font_size_override("font_size", 18)
 		volver.pressed.connect(_cancelar_casteo)
 		_pantalla._cast_box.add_child(volver)
-		alto += 12.0 + _pantalla.ALTO_BOTON_VOLVER
-	_pantalla._alto_panel(alto)
+		alto += 12.0 + _pantalla.submenus.ALTO_BOTON_VOLVER
+	_pantalla.submenus._alto_panel(alto)
 	_pantalla._cast_box.visible = true
 	_pantalla._set_log("🔮 %s — recita la frase %d/%d:" % [nombre, idx + 1, largo], "a")
-	_pantalla._ocultar_log()   # las frases ocupan el sitio del historial
+	_pantalla.submenus._ocultar_log()   # las frases ocupan el sitio del historial
 
 
 # ESPEJO: me toca recitar una frase de MI personaje. El examen lo ha sorteado el anfitrion.
@@ -415,11 +415,11 @@ func _responder_frase(elegida: String, correcta: String) -> void:
 			_pantalla._set_log("✓ Frase correcta. Sigue en el próximo turno.", "x")
 		else:
 			_pantalla._set_log("✓ ¡Conjuro completo! Se puede lanzar en el próximo turno.", "x")
-		_pantalla._player.regen_energy(_pantalla.ATTACK_ENERGY_REGEN)   # recitar es un turno basico: regenera energia (KAN-57)
+		_pantalla._player.regen_energy(_pantalla.acciones.ATTACK_ENERGY_REGEN)   # recitar es un turno basico: regenera energia (KAN-57)
 		# Repinta el bloque: sin esto el chip del conjuro (ver _chips_de) se quedaba una frase
 		# atrasado, porque los chips solo se rehacen desde aqui.
 		_pantalla._update_hp()
-		_pantalla._fin_de_eleccion()
+		_pantalla.turno_jugador._fin_de_eleccion()
 		# EL RETRASO DE LA MAGIA (06/10, su correccion: "no al elegirla, al decir la primera frase; asi no te comes el
 		# medio turno por la cara"): elegirla y echarse atras no cuesta nada; al decir BIEN la primera frase se le echa
 		# atras media barra (la siguiente tarda turno y medio), el mismo medio turno que pagan las habilidades. Una vez.
@@ -459,7 +459,7 @@ func _cancelar_casteo() -> void:
 	# los guardias de turno_mio / recitar_frase lo descartarian si aun tuviera los botones delante.
 	if _pantalla._espejo:
 		_punto_canto = null
-		_pantalla._ocultar_cajas()
+		_pantalla.submenus._ocultar_cajas()
 		_pantalla._set_log("Cancelando el conjuro...")
 		_pantalla.espejo._responder_al_anfitrion({"tipo": "cancelar"})
 		return
@@ -498,13 +498,13 @@ func aplicar_reapunte(punto_nuevo, aliado_nuevo: Combatant) -> void:
 func _mostrar_disparo() -> void:
 	# MULTI: el conjuro es de otro -> el boton va en SU pantalla (y alli puede reapuntar antes de
 	# soltarlo, que para eso tiene los mismos bloques clicables).
-	var dueno: int = int(_pantalla._dueno_aliado.get(_pantalla._player, 0))
+	var dueno: int = int(_pantalla.salidas._dueno_aliado.get(_pantalla._player, 0))
 	# Caido de la red: el conjuro ya recitado sale solo, sobre el objetivo de ahora (no se pierde).
 	if dueno != 0 and Net.peleas.esta_caido(dueno):
 		_disparar_hechizo()
 		return
 	if dueno != 0 and not Net.peleas.esta_en_mi_pelea(dueno, _pantalla.pelea):
-		_pantalla.sacar_a(dueno)   # ver _mostrar_test: se fue con el conjuro ya recitado
+		_pantalla.salidas.sacar_a(dueno)   # ver _mostrar_test: se fue con el conjuro ya recitado
 		return
 	# CARGADO EN EL MAPA Y CON SU SITIO ELEGIDO (04/11, el jefe): "se tirara instant al llegar tu turno". Sin boton.
 	var k_m: Dictionary = _pantalla._casteos.get(_pantalla._player, {})
@@ -512,7 +512,7 @@ func _mostrar_disparo() -> void:
 		_disparar_hechizo()
 		return
 	if dueno != 0:
-		_pantalla._ocultar_cajas()
+		_pantalla.submenus._ocultar_cajas()
 		_pantalla._set_log("%s tiene el conjuro listo. Esperando..." % _pantalla._player.nombre, "a")
 		_pantalla.espejo._pedir_a_remoto(dueno, {"tipo": "disparo", "nombre": _pantalla._cast_spell.nombre,
 			"reelegir": _aliado_huyo(), "apuntar": _ruta_si_falta_sitio()})
@@ -554,7 +554,7 @@ func _conjuro_listo() -> Array:
 
 
 func _pintar_disparo(nombre: String, reelegir: bool = false) -> void:
-	_pantalla._ocultar_cajas()
+	_pantalla.submenus._ocultar_cajas()
 	# EN EL MAPA, al salir Lanzar: si iba a uno de los tuyos que huyo, a elegir a otro (y se lanza al elegirlo); si se
 	# apunta en el suelo, su huella se puede ARRASTRAR un poco antes de lanzarla (turno_mapa.hechizos_mapa.empezar_recolocar).
 	var listo: Array = _conjuro_listo()
@@ -571,15 +571,15 @@ func _pintar_disparo(nombre: String, reelegir: bool = false) -> void:
 	var b := Button.new()
 	b.text = "🔥 ¡Lanzar %s!" % nombre
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.custom_minimum_size = Vector2(0, _pantalla.ALTO_BOTON_ACCION)
+	b.custom_minimum_size = Vector2(0, _pantalla.submenus.ALTO_BOTON_ACCION)
 	b.add_theme_font_size_override("font_size", 20)
 	b.pressed.connect(_disparar_hechizo)
 	_pantalla._cast_box.add_child(b)
-	_pantalla._alto_panel(_pantalla.ALTO_BOTON_ACCION)
+	_pantalla.submenus._alto_panel(_pantalla.submenus.ALTO_BOTON_ACCION)
 	_pantalla._cast_box.visible = true
 	_pantalla._set_log("El conjuro está listo. ¡Lánzalo!%s" % (
 		"  (Puedes arrastrar su huella un poco antes.)" if _pantalla.turno_mapa.hechizos_mapa.recolocando() else ""), "a")
-	_pantalla._ocultar_log()   # el boton de disparo ocupa el sitio del historial
+	_pantalla.submenus._ocultar_log()   # el boton de disparo ocupa el sitio del historial
 
 
 # ESPEJO: mi conjuro esta listo, el boton de lanzarlo va aqui.
@@ -640,8 +640,8 @@ func _disparar_hechizo(aliado_nuevo: Combatant = null) -> void:
 			_log_frases(_pantalla._player)
 			_limpiar_casteo()
 			_pantalla._update_hp()
-			_pantalla._fin_de_eleccion()
-			_pantalla._tras_accion_jugador_varios([])
+			_pantalla.turno_jugador._fin_de_eleccion()
+			_pantalla.final_pelea._tras_accion_jugador_varios([])
 			return
 		_pantalla._player.spend_mana(coste)
 	_pantalla._player.fac_eco = 0.0   # el Eco arcano se gasta al pagar
@@ -654,15 +654,15 @@ func _disparar_hechizo(aliado_nuevo: Combatant = null) -> void:
 	var obj: Combatant = _pantalla._objetivo()
 	var tocados: Array = _resolver_hechizo(spell, obj)
 	Game.desgaste.desgastar_por_magia(Game.estados_mapa.pj_de_combatant(_pantalla._player))   # DURABILIDAD: la varita / el baston
-	_pantalla._player.regen_energy(_pantalla.ATTACK_ENERGY_REGEN)   # lanzar es un turno basico: regenera energia (KAN-57)
+	_pantalla._player.regen_energy(_pantalla.acciones.ATTACK_ENERGY_REGEN)   # lanzar es un turno basico: regenera energia (KAN-57)
 	_pantalla.turno_mapa.circulos_magicos.circulo_acaba(_pantalla._player, true)   # el circulo se cierra en un fogonazo
 	_log_frases(_pantalla._player)
 	_limpiar_casteo()
 	_pantalla._update_hp()
-	_pantalla._fin_de_eleccion()
+	_pantalla.turno_jugador._fin_de_eleccion()
 	# Un hechizo de area puede tumbar a varios de golpe: hay que rematarlos a TODOS. El
 	# principal va en la lista aunque el hechizo no sea de area (es el primero del area).
-	_pantalla._tras_accion_jugador_varios(tocados if not tocados.is_empty() else [obj])
+	_pantalla.final_pelea._tras_accion_jugador_varios(tocados if not tocados.is_empty() else [obj])
 
 
 # TODO lo que HACE un hechizo ya soltado: daño (area, dispersion, rebotes), estados, imbuicion,
@@ -850,7 +850,7 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 				if t2.is_alive() and not empujados.has(t2):
 					empujados.append(t2)
 					_pantalla.turno_mapa.tirones.pedir_tiron(t2, _lanza(), spell.forma_tiron)
-					var dsp: String = _pantalla.desplazado(t2, spell.forma_tiron, _lanza())
+					var dsp: String = _pantalla.control_golpe.desplazado(t2, spell.forma_tiron, _lanza())
 					if dsp != "":
 						_pantalla._set_log(dsp)
 		# EL POZO (Vorágine): arrastra hacia el centro a los que siguen en pie, mas cuanto mas cerca estan.
@@ -863,13 +863,13 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 					var cerca_c: float = 1.0 - _pantalla.turno_mapa.hechizos_mapa.lejania_al_centro(f_at, t3)
 					_pantalla.turno_mapa.tirones.pedir_atraccion(t3, _lanza(), f_at.centro,
 						spell.forma_atrae * lerpf(0.5, 1.0, cerca_c))
-					var dsp2: String = _pantalla.desplazado(t3, spell.forma_atrae * lerpf(0.5, 1.0, cerca_c),
+					var dsp2: String = _pantalla.control_golpe.desplazado(t3, spell.forma_atrae * lerpf(0.5, 1.0, cerca_c),
 						_lanza())
 					if dsp2 != "":
 						_pantalla._set_log(dsp2)
 		dano = _log_hechizo(spell, res_area, res_reb, foco)
 		if _lanzador == null:
-			_pantalla._dps_add("Hechizo: %s" % spell.nombre, dano)   # una entrada por lanzamiento, agregada
+			_pantalla.salidas._dps_add("Hechizo: %s" % spell.nombre, dano)   # una entrada por lanzamiento, agregada
 	else:
 		_pantalla._set_log("✨ %s lanza %s." % [_lanza().nombre, spell.nombre])
 		# Los estados de un hechizo sin daño (buff/debuff) se aplican aqui: no hay golpes que
@@ -1037,7 +1037,7 @@ func _aliado_de_apoyo(apoyo) -> Combatant:
 	var dueno: int = 0 if peer == Net.multiplayer.get_unique_id() else peer
 	var nombre: String = String(apoyo.get("nombre", ""))
 	for c in _pantalla._aliados:
-		if int(_pantalla._dueno_aliado.get(c, 0)) != dueno:
+		if int(_pantalla.salidas._dueno_aliado.get(c, 0)) != dueno:
 			continue
 		var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 		if pj != null and pj.nombre == nombre:
@@ -1110,7 +1110,7 @@ func hechizo_de_entrada(spell: SpellData, idx_enemigo: int, idx_lanzador: int) -
 	_pantalla._update_hp()
 	# Si el conjuro se los ha llevado a todos, esto cierra la pelea con victoria (y su loot y su
 	# excelia): matar de entrada es un desenlace legitimo, no un caso raro que haya que evitar.
-	_pantalla._tras_accion_jugador_varios(tocados if not tocados.is_empty() else [obj])
+	_pantalla.final_pelea._tras_accion_jugador_varios(tocados if not tocados.is_empty() else [obj])
 
 
 # CURAR CON UN HECHIZO. A quien elegiste (_cast_aliado) o a TODO el grupo si su alcance es TODOS.
@@ -1286,7 +1286,7 @@ func _resolver_golpes_hechizo(spell: SpellData, objetivo: Combatant, foco: float
 		var res: Dictionary = StatsMath.resolve_spell(_lanza(), objetivo, spell, elem, frac)
 		var dmg: float = float(res.damage) * foco * marca_mult
 		# (31/10) LA CHEPA del Jabali ancestral aguanta las AREAS (y el fuego se la quema, despues del golpe).
-		dmg *= _pantalla.mult_chepa(objetivo, spell.alcance != SpellData.Alcance.OBJETIVO \
+		dmg *= _pantalla.pasivas_golpe.mult_chepa(objetivo, spell.alcance != SpellData.Alcance.OBJETIVO \
 			or spell.forma == CombatFormas.Tipo.CIRCULO or spell.forma == CombatFormas.Tipo.CONO)
 		var mult: float = float(res.get("mult_elem", 1.0))
 		ultimo_mult = mult
@@ -1295,7 +1295,7 @@ func _resolver_golpes_hechizo(spell: SpellData, objetivo: Combatant, foco: float
 		Combatant.elem_golpe = elem   # (20/11) solo para el simulador: de que elemento es ESTE golpe
 		objetivo.take_damage(dmg)
 		Combatant.elem_golpe = -1
-		_pantalla.fuego_al_musgo(objetivo, elem)
+		_pantalla.pasivas_golpe.fuego_al_musgo(objetivo, elem)
 		# (12/11) SU PASIVA ACTUA: los Ojos en vela de la Polilla insomne (le entra menos magia): su nombre encima.
 		_pantalla.reacciones.pasiva_magia(lanzador, objetivo)
 		# LAS DRUSAS QUE REFLEJAN (31/10, el Jabali ancestral): por delante, una parte vuelve al que lo lanzo.
@@ -1313,7 +1313,7 @@ func _resolver_golpes_hechizo(spell: SpellData, objetivo: Combatant, foco: float
 			_pantalla.efectos._estilo_hechizo(spell, elem, rebote, es_salpicon), peso, false, "",
 			AbilityData.Gesto.AUTO, null, 0, float(res.get("mult_elem", 1.0)))
 		if _lanzador == null:
-			_pantalla._apuntar_dano(objetivo, dmg, _lanza())   # contador oculto de Cazador
+			_pantalla.pasivas_mult._apuntar_dano(objetivo, dmg, _lanza())   # contador oculto de Cazador
 		total += dmg
 		# CRITICO MAGICO: mismo 💥 que en el rastro del golpe fisico, para que se lea igual.
 		trail.append("%s%s%s%s" % [Elementos.icono(elem),
@@ -1482,7 +1482,7 @@ func _resolver_dispersa(spell: SpellData, foco: float, puntos: Array = [], dentr
 				_pantalla.efectos._peso_hechizo(spell, float(t.escala)), false, "",
 				AbilityData.Gesto.AUTO, null, 0, float(res.get("mult_elem", 1.0)))
 			if _lanzador == null:
-				_pantalla._apuntar_dano(obj, dmg, _lanza())   # contador oculto de Cazador
+				_pantalla.pasivas_mult._apuntar_dano(obj, dmg, _lanza())   # contador oculto de Cazador
 			if not acc.has(obj):
 				acc[obj] = {"c": obj, "dano": 0.0, "mult": 1.0, "crit": false, "golpes": 0, "trail": [], "estados": []}
 				anun[obj] = {}
@@ -1749,7 +1749,7 @@ func _aplicar_estado_hechizo(spell: SpellData, objetivo_ataque: Combatant = null
 					_pantalla._set_log("… %s es inmune a %s." % [_pantalla._etq(objetivo), nom])
 				print("[estado] %s es INMUNE a %s" % [objetivo.nombre, nom])
 			if al_enemigo:
-				_pantalla.aviso_inmune(objetivo, _lanza())
+				_pantalla.control_golpe.aviso_inmune(objetivo, _lanza())
 			continue
 		if al_enemigo:
 			# Mi eficacia contra su resistencia, por la puerta comun. Lo del ATURDIDO ya va dentro:
@@ -1809,15 +1809,15 @@ func _backfire(elegida: String = "", correcta: String = "") -> void:
 	_pantalla._set_log("💥 %s recita mal el conjuro y se descontrola: recibe %s de daño y pierde %s de maná. El hechizo se pierde."
 		% [_pantalla._player.nombre, _pantalla._n(dmg), _pantalla._n(mana_perdido)])
 	_log_frases(_pantalla._player, "«%s» ✗ (era «%s»)" % [elegida, correcta] if elegida != "" else "")
-	_pantalla._player.regen_energy(_pantalla.ATTACK_ENERGY_REGEN)   # aun fallando, es un turno sin gasto de energia (KAN-57)
+	_pantalla._player.regen_energy(_pantalla.acciones.ATTACK_ENERGY_REGEN)   # aun fallando, es un turno sin gasto de energia (KAN-57)
 	_pantalla.turno_mapa.circulos_magicos.circulo_acaba(_pantalla._player, false)   # el circulo se agrieta y se rompe
 	_limpiar_casteo()
 	_pantalla._update_hp()
-	_pantalla._fin_de_eleccion()
+	_pantalla.turno_jugador._fin_de_eleccion()
 	if not _pantalla._player.is_alive():
 		_pantalla.altas._caer_aliado(_pantalla._player)   # el conjuro descontrolado puede tumbar al que lo recitaba
 		if _pantalla.altas.derrota():
-			_pantalla._end(false)
+			_pantalla.final_pelea._end(false)
 			return
 	_pantalla._state = _pantalla.State.ADVANCING
 

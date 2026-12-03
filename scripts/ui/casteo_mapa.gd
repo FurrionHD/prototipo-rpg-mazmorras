@@ -36,7 +36,7 @@ signal fallado(spell: SpellData, dano: float, muerto: bool)
 # Se ha cerrado sin cantar nada (Volver, o interrumpido): no se ha cobrado nada.
 signal cancelado()
 
-# Los MISMOS numeros que el recitado de combate (ver combat.ALTO_BOTON_ACCION y compañia): esto se
+# Los MISMOS numeros que el recitado de combate (ver combat.submenus.ALTO_BOTON_ACCION y compañia): esto se
 # aprende una vez y tiene que sentirse igual en los dos sitios.
 const COLUMNAS := 3
 # Las FRASES van a dos columnas y no a tres: lo que hay dentro es una frase entera ("Que el cielo

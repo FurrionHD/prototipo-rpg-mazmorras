@@ -177,7 +177,7 @@ func _facultades() -> void:
 		var k: int = _tam(c)
 		_ver(not c.fac_escudo.is_empty(), "%s lleva las facultades de su escudo (%s)" % [c.nombre, str(c.fac_escudo.keys())])
 		var en0: float = c.current_energy
-		combat._facultades_al_defender(c)
+		combat.acciones._facultades_al_defender(c)
 		_ver(c.defiende_boton, "al defender con el boton, queda marcado")
 		match k:
 			0:
@@ -654,6 +654,6 @@ func _provocacion() -> void:
 	print(rt.resumen(r))
 	_ver(rt.autor == yo and rt.turns == 3 and yo.provocar_turnos == 3, "Duelo largo: 3 turnos")
 	_ver(absf(r.status_atk_mult() - 0.85) < 0.001, "Mirada de reto: el retado pega un 15 % menos")
-	_ver(absf(combat._mult_pasivas(yo, r) / combat._mult_pasivas(es[0] if es[0] != r else es[1], r) - 1.2) < 0.01
-		or absf(combat._mult_pasivas(yo, r) - 1.2) < 0.01, "Entre tu y yo: quien le reto le pega un 20 % mas")
+	_ver(absf(combat.pasivas_mult._mult_pasivas(yo, r) / combat.pasivas_mult._mult_pasivas(es[0] if es[0] != r else es[1], r) - 1.2) < 0.01
+		or absf(combat.pasivas_mult._mult_pasivas(yo, r) - 1.2) < 0.01, "Entre tu y yo: quien le reto le pega un 20 % mas")
 	yo.provocar_turnos = 0

@@ -78,11 +78,11 @@ func _correr() -> void:
 	al.status_resist = 0.0
 	e.al_ser_golpeado_prob = 1.0
 	seed(4242)   # la tirada del estado: la misma en cada pasada (si no, a veces "aguanta")
-	combat._pasiva_al_golpearle(e, al, 10.0)
+	combat.pasivas_golpe._pasiva_al_golpearle(e, al, 10.0)
 	_ver(al.has_status(StatusEffects.Id.RESCOLDO), "al pegarle te suelta ceniza (Rescoldo)")
 	al.statuses.clear()
 	e.apply_status(StatusEffects.Id.MOJADO)
-	combat._pasiva_al_golpearle(e, al, 10.0)
+	combat.pasivas_golpe._pasiva_al_golpearle(e, al, 10.0)
 	_ver(not al.has_status(StatusEffects.Id.RESCOLDO), "mojada no suelta nada")
 	e.statuses.clear()
 	e.apply_status(StatusEffects.Id.AVIVADO)
@@ -116,11 +116,11 @@ func _correr() -> void:
 	o.devuelve_corte_prob = 1.0
 	pj.dano_tipo = 0
 	var hp0: float = pj.current_hp
-	cmb._pasiva_al_golpearle(o, pj, 10.0)
+	cmb.pasivas_golpe._pasiva_al_golpearle(o, pj, 10.0)
 	_ver(is_equal_approx(hp0 - pj.current_hp, 5.0), "te devuelve la mitad de un corte (10 -> 5)")
 	pj.dano_tipo = 1
 	var hp1: float = pj.current_hp
-	cmb._pasiva_al_golpearle(o, pj, 10.0)
+	cmb.pasivas_golpe._pasiva_al_golpearle(o, pj, 10.0)
 	_ver(is_equal_approx(hp1, pj.current_hp), "un golpe contundente no lo devuelve")
 
 	print("3) el de fuego normal: la Ignicion se apaga mojandolo")

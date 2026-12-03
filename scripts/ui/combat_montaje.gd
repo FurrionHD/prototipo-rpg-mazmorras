@@ -67,25 +67,25 @@ var _capa_numeros: Control = null   # donde vuelan los numeros de daño, por enc
 var ICONO_ACCION := {}
 
 func _crear_acciones() -> void:
-	ICONO_ACCION = {_pantalla.Action.ATTACK: "espadas", _pantalla.Action.HABILIDAD: "arma", _pantalla.Action.MAGIC: "magia",
-		_pantalla.Action.DEFEND: "defendiendo", _pantalla.Action.OBJETO: "resguardo", _pantalla.Action.FLEE: "seguir"}
+	ICONO_ACCION = {_pantalla.acciones.Action.ATTACK: "espadas", _pantalla.acciones.Action.HABILIDAD: "arma", _pantalla.acciones.Action.MAGIC: "magia",
+		_pantalla.acciones.Action.DEFEND: "defendiendo", _pantalla.acciones.Action.OBJETO: "resguardo", _pantalla.acciones.Action.FLEE: "seguir"}
 	# ABAJO A LA DERECHA, en la columna que comparte con el registro: el registro arriba (es lo que
 	# se lee) y los botones abajo (es lo que se toca, al alcance del pulgar). El centro de la
 	# pantalla se queda libre para la pelea.
-	_pantalla._panel_acciones = VBoxContainer.new()
-	_pantalla._panel_acciones.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	_pantalla._panel_acciones.offset_left = -ANCHO_COL_DER - _pantalla.MARGEN_UI - Tactil.borde.x
-	_pantalla._panel_acciones.offset_right = -_pantalla.MARGEN_UI - Tactil.borde.x
-	_pantalla._panel_acciones.offset_bottom = -_pantalla.MARGEN_UI - Tactil.borde.y
-	_pantalla._panel_acciones.offset_top = _pantalla._panel_acciones.offset_bottom - _pantalla.ALTO_BOTON_ACCION * _pantalla.FILAS_ACCION - 20.0
-	_pantalla._panel_acciones.alignment = BoxContainer.ALIGNMENT_END
-	_pantalla._panel_acciones.add_theme_constant_override("separation", 8)
-	_pantalla._panel_acciones.mouse_filter = Control.MOUSE_FILTER_PASS
+	_pantalla.submenus._panel_acciones = VBoxContainer.new()
+	_pantalla.submenus._panel_acciones.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_pantalla.submenus._panel_acciones.offset_left = -ANCHO_COL_DER - _pantalla.MARGEN_UI - Tactil.borde.x
+	_pantalla.submenus._panel_acciones.offset_right = -_pantalla.MARGEN_UI - Tactil.borde.x
+	_pantalla.submenus._panel_acciones.offset_bottom = -_pantalla.MARGEN_UI - Tactil.borde.y
+	_pantalla.submenus._panel_acciones.offset_top = _pantalla.submenus._panel_acciones.offset_bottom - _pantalla.submenus.ALTO_BOTON_ACCION * _pantalla.submenus.FILAS_ACCION - 20.0
+	_pantalla.submenus._panel_acciones.alignment = BoxContainer.ALIGNMENT_END
+	_pantalla.submenus._panel_acciones.add_theme_constant_override("separation", 8)
+	_pantalla.submenus._panel_acciones.mouse_filter = Control.MOUSE_FILTER_PASS
 	# BOTONES OPACOS (06/11, rework del HUD): con el tema de siempre eran semitransparentes y en el mapa se veian el muro y
 	# las puertas por detras. El tema (el del estilo, ver hud_estilo.gd) va en el PANEL, asi lo heredan tambien los
 	# submenus (magias, habilidades, objetos).
-	_pantalla._panel_acciones.theme = HudEstilo.tema_botones()
-	_pantalla.add_child(_pantalla._panel_acciones)
+	_pantalla.submenus._panel_acciones.theme = HudEstilo.tema_botones()
+	_pantalla.add_child(_pantalla.submenus._panel_acciones)
 
 	# Los seis, en rejilla de 2x3 y repartiendose el ancho.
 	# (06/11) En el estilo MODERNO, en anillo alrededor de un Atacar grande (anillo_acciones.gd).
@@ -93,26 +93,26 @@ func _crear_acciones() -> void:
 	if anillo:
 		_pantalla._actions_box = AnilloAcciones.new()
 		# Mide mas que la rejilla: que el panel crezca hacia ARRIBA y no se salga de la pantalla por abajo.
-		_pantalla._panel_acciones.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_pantalla.submenus._panel_acciones.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	else:
 		_pantalla._actions_box = GridContainer.new()
-		(_pantalla._actions_box as GridContainer).columns = _pantalla.COLUMNAS_ACCION
+		(_pantalla._actions_box as GridContainer).columns = _pantalla.submenus.COLUMNAS_ACCION
 		_pantalla._actions_box.add_theme_constant_override("h_separation", 10)
 		_pantalla._actions_box.add_theme_constant_override("v_separation", 10)
 	_pantalla._actions_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_pantalla._panel_acciones.add_child(_pantalla._actions_box)
+	_pantalla.submenus._panel_acciones.add_child(_pantalla._actions_box)
 	var defs := [
-		[_pantalla.Action.ATTACK, "Atacar"],
-		[_pantalla.Action.HABILIDAD, "Habilidad"],
-		[_pantalla.Action.MAGIC, "Magia"],
-		[_pantalla.Action.DEFEND, "Defender"],
-		[_pantalla.Action.OBJETO, "Objeto"],
-		[_pantalla.Action.FLEE, "Huir"],
+		[_pantalla.acciones.Action.ATTACK, "Atacar"],
+		[_pantalla.acciones.Action.HABILIDAD, "Habilidad"],
+		[_pantalla.acciones.Action.MAGIC, "Magia"],
+		[_pantalla.acciones.Action.DEFEND, "Defender"],
+		[_pantalla.acciones.Action.OBJETO, "Objeto"],
+		[_pantalla.acciones.Action.FLEE, "Huir"],
 	]
 	for d in defs:
 		var b := TooltipButton.new()   # tooltip con ancho maximo (ver tooltip_button.gd)
 		b.text = d[1]
-		b.custom_minimum_size = Vector2(_pantalla.ANCHO_BOTON_ACCION, _pantalla.ALTO_BOTON_ACCION)
+		b.custom_minimum_size = Vector2(_pantalla.submenus.ANCHO_BOTON_ACCION, _pantalla.submenus.ALTO_BOTON_ACCION)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL   # se reparten la franja a partes iguales
 		b.add_theme_font_size_override("font_size", 18)
 		var id: int = d[0]
@@ -126,35 +126,35 @@ func _crear_acciones() -> void:
 			b.custom_minimum_size = Vector2.ZERO
 			b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-			b.add_theme_font_size_override("font_size", 16 if id == _pantalla.Action.ATTACK else 11)
-			b.add_theme_constant_override("icon_max_width", 44 if id == _pantalla.Action.ATTACK else 26)
+			b.add_theme_font_size_override("font_size", 16 if id == _pantalla.acciones.Action.ATTACK else 11)
+			b.add_theme_constant_override("icon_max_width", 44 if id == _pantalla.acciones.Action.ATTACK else 26)
 			b.clip_text = true
-		b.pressed.connect(_pantalla._on_action.bind(id))
+		b.pressed.connect(_pantalla.acciones._on_action.bind(id))
 		_pantalla._actions_box.add_child(b)
 		_pantalla._action_buttons[id] = b
 	# Cajas de magia (KAN-56): submenu de hechizos y caja del recitado/disparo.
 	_pantalla._spell_box = VBoxContainer.new()
-	_pantalla._panel_acciones.add_child(_pantalla._spell_box)
+	_pantalla.submenus._panel_acciones.add_child(_pantalla._spell_box)
 	_pantalla._cast_box = VBoxContainer.new()
-	_pantalla._panel_acciones.add_child(_pantalla._cast_box)
+	_pantalla.submenus._panel_acciones.add_child(_pantalla._cast_box)
 	# Submenu de habilidades (KAN-57).
 	_pantalla._ability_box = VBoxContainer.new()
-	_pantalla._panel_acciones.add_child(_pantalla._ability_box)
+	_pantalla.submenus._panel_acciones.add_child(_pantalla._ability_box)
 	# Submenu de objetos/pociones (KAN-57).
 	_pantalla._objeto_box = VBoxContainer.new()
-	_pantalla._panel_acciones.add_child(_pantalla._objeto_box)
+	_pantalla.submenus._panel_acciones.add_child(_pantalla._objeto_box)
 
 	# CONTINUAR (el del final del combate) se muda aqui abajo con los demas. Vivia arriba, pegado a
 	# las barras: justo donde NO esta el pulgar despues de haber estado pulsando en esta franja toda
 	# la pelea. Va el ultimo del VBox para que salga en el mismo sitio que la rejilla, que a esas
 	# alturas ya esta escondida.
 	_pantalla._continue_button.get_parent().remove_child(_pantalla._continue_button)
-	_pantalla._panel_acciones.add_child(_pantalla._continue_button)
-	_pantalla._continue_button.custom_minimum_size = Vector2(0, _pantalla.ALTO_BOTON_ACCION)
+	_pantalla.submenus._panel_acciones.add_child(_pantalla._continue_button)
+	_pantalla._continue_button.custom_minimum_size = Vector2(0, _pantalla.submenus.ALTO_BOTON_ACCION)
 	_pantalla._continue_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_pantalla._continue_button.add_theme_font_size_override("font_size", 20)
 
-	_pantalla._ocultar_cajas()
+	_pantalla.submenus._ocultar_cajas()
 
 
 func _setup_ui() -> void:
@@ -175,7 +175,7 @@ func _setup_ui() -> void:
 	_pantalla.figuras._ajustar_zoom_sprites()
 	_pantalla._update_hp()
 	_pantalla._continue_button.visible = false
-	_pantalla._ocultar_cajas()
+	_pantalla.submenus._ocultar_cajas()
 	_pantalla.figuras_mapa.montar()
 	# La pestaña del apuntado va DESPUES del registro: se coloca midiendolo (ver
 	# combat_ficha_objetivo.refrescar), asi que el registro tiene que existir ya.
@@ -377,15 +377,15 @@ func _montar_log() -> void:
 	# BOTON "i": abre la ficha de detalle en el primer personaje de tu formacion. Comodidad, como
 	# el de velocidad, asi que va aqui y pequeño. Solo activo en tu turno (_refresh_actions lo
 	# vuelve a evaluar); el mantener pulsado sobre un combatiente hace lo mismo pero directo a el.
-	_pantalla._boton_detalle = Button.new()
-	_pantalla._boton_detalle.text = "ⓘ"
-	_pantalla._boton_detalle.custom_minimum_size = Vector2(34, 28)
-	_pantalla._boton_detalle.add_theme_font_size_override("font_size", 20)   # (06/11) a 14 el icono era un punto azul
-	_pantalla._boton_detalle.flat = true
-	_pantalla._boton_detalle.focus_mode = Control.FOCUS_NONE
-	_pantalla._boton_detalle.tooltip_text = "Detalles de los combatientes (en tu turno)"
-	_pantalla._boton_detalle.pressed.connect(_pantalla.figuras._abrir_detalle.bind(null))
-	_log_fila.add_child(_pantalla._boton_detalle)
+	_pantalla.turno_jugador._boton_detalle = Button.new()
+	_pantalla.turno_jugador._boton_detalle.text = "ⓘ"
+	_pantalla.turno_jugador._boton_detalle.custom_minimum_size = Vector2(34, 28)
+	_pantalla.turno_jugador._boton_detalle.add_theme_font_size_override("font_size", 20)   # (06/11) a 14 el icono era un punto azul
+	_pantalla.turno_jugador._boton_detalle.flat = true
+	_pantalla.turno_jugador._boton_detalle.focus_mode = Control.FOCUS_NONE
+	_pantalla.turno_jugador._boton_detalle.tooltip_text = "Detalles de los combatientes (en tu turno)"
+	_pantalla.turno_jugador._boton_detalle.pressed.connect(_pantalla.figuras._abrir_detalle.bind(null))
+	_log_fila.add_child(_pantalla.turno_jugador._boton_detalle)
 
 	# (06/11) Los FILTROS del registro (Todo / Aliados / Enemigos / Estados) y la ficha del desglose: combat_registro.gd.
 	_pantalla.registro.montar(vb)
@@ -414,9 +414,9 @@ func _montar_log() -> void:
 
 # Lo que ocupa la zona de botones de abajo, para no meterse debajo de ella al estirar el registro.
 func _alto_zona_botones() -> float:
-	if _pantalla._panel_acciones == null:
-		return _pantalla.ALTO_BOTON_ACCION * _pantalla.FILAS_ACCION
-	return _pantalla._panel_acciones.size.y
+	if _pantalla.submenus._panel_acciones == null:
+		return _pantalla.submenus.ALTO_BOTON_ACCION * _pantalla.submenus.FILAS_ACCION
+	return _pantalla.submenus._panel_acciones.size.y
 
 
 # Lo que mide cada tarjeta cuando hay 'n' en su banda. A su ancho preferido mientras quepan, y

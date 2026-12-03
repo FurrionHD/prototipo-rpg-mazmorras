@@ -7,7 +7,7 @@
 #  Cada golpe del basico mira el arbol de SU mano (Combatant.arbol_mano): en dual, cada arma con lo suyo.
 #  Los "+X % de daño" MULTIPLICAN el daño final del basico (regla del jefe); la linea es la que suma al %.
 #
-#  Barrido, Basico doble y Escudazo van en combat._accion_atacar; Atravesar en combat_tactico.blancos_del_disparo;
+#  Barrido, Basico doble y Escudazo van en combat.acciones._accion_atacar; Atravesar en combat_tactico.blancos_del_disparo;
 #  Respuesta en combat_enemigos (al encajar). AUN SIN HACER: Carga mixta (pide dos virotes en Cargar). Ver PENDIENTES.
 # ============================================================
 extends RefCounted
@@ -164,13 +164,13 @@ func tras_acierto(yo: Combatant, obj: Combatant, dmg: float, result: Dictionary,
 				and randf() < StatusEffects.prob_final(yo.fac("retrasar"), yo, obj, SE.ATURDIDO):
 			yo.fac_enfriar("retrasar", _enf(tipo, "retrasar"))
 			_salta("retrasar")
-			txt += _pantalla._aplicar_aturdir(obj, false, arrastre(yo))
+			txt += _pantalla.control_golpe._aplicar_aturdir(obj, false, arrastre(yo))
 	# SACUDIDA (martillo): si el basico aturde o retrasa, la onda llega a los de alrededor y puede retrasarlos.
 	var sac: float = yo.fac("sacudida")
 	if sac > 0.0 and bool(result.get("aturde", false)):
 		for e in _enemigos_cerca(obj, BasicoArbol.param(tipo, rangos, "sacudida", "radio")):
 			if e != obj and randf() < StatusEffects.prob_final(sac, yo, e, SE.ATURDIDO):
-				txt += _pantalla._aplicar_aturdir(e, false, arrastre(yo))
+				txt += _pantalla.control_golpe._aplicar_aturdir(e, false, arrastre(yo))
 				_salta("sacudida")
 	# CHISPA (baston): una chispa magica sin elemento del % de tu Magia (por la cuenta del golpe magico, con su defensa).
 	var chi: float = yo.fac("chispa")
@@ -178,8 +178,8 @@ func tras_acierto(yo: Combatant, obj: Combatant, dmg: float, result: Dictionary,
 		var rc: Dictionary = StatsMath.resolve_magico_enemigo(yo, obj, false)
 		var d_ch: float = float(rc.damage) * BasicoArbol.param(tipo, rangos, "chispa", "magia")
 		obj.take_damage(d_ch)
-		_pantalla._apuntar_dano(obj, d_ch, yo)
-		_pantalla._dps_add("Chispa", d_ch)
+		_pantalla.pasivas_mult._apuntar_dano(obj, d_ch, yo)
+		_pantalla.salidas._dps_add("Chispa", d_ch)
 		_salta("chispa")
 		txt += "  Salta una chispa: %s de daño mágico a %s." % [_pantalla._n(d_ch), _pantalla._etq(obj)]
 	# MARTILLEO (maza): suma carga si es el mismo; al cambiar, pierde la mitad y empieza con este.
@@ -240,7 +240,7 @@ func tras_acierto(yo: Combatant, obj: Combatant, dmg: float, result: Dictionary,
 			yo.fac_sed_turno += yo.current_hp - antes
 			_salta("sed")
 	# ENERGIA: Impulso (si mata) y Romper el ritmo (si aturde o retrasa), en fraccion de lo que repone un basico.
-	var basico_en: float = energia(yo, yo.energia_regen if yo.energia_regen > 0.0 else Pantalla.ATTACK_ENERGY_REGEN)
+	var basico_en: float = energia(yo, yo.energia_regen if yo.energia_regen > 0.0 else Pantalla._TAcciones.ATTACK_ENERGY_REGEN)
 	if mato and yo.fac("impulso") > 0.0:
 		yo.regen_energy(basico_en * yo.fac("impulso"))
 		_salta("impulso")
@@ -273,7 +273,7 @@ func tras_acierto(yo: Combatant, obj: Combatant, dmg: float, result: Dictionary,
 	return txt
 
 
-# ---------------------------------------------------------------- lo del ataque entero (combat._accion_atacar)
+# ---------------------------------------------------------------- lo del ataque entero (combat.acciones._accion_atacar)
 
 # BARRIDO: los enemigos (menos el objetivo) dentro del cono hacia el objetivo, con el alcance del basico.
 func barridos(yo: Combatant, obj: Combatant) -> Array:

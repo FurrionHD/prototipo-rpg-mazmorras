@@ -136,8 +136,8 @@ func _probar_minotauro(combat, t, e, al: Array) -> void:
 	al[0].charging = cor
 	al[0].charge_left = 1
 	# (10/10) ya no empuja: recorre su linea y APARTA a un lado a los que cruza (prueba_embestidas_recorren).
-	var txt: String = combat.desplazado(al[0], cor.aparta_lados, e)
-	_ver(absf(cor.aparta_lados) >= combat.DESPLAZA_CORTA and txt != "" and al[0].charging == null, "el apartado de la Cornada (%.0f px) es grande: le corta la carga" % absf(cor.aparta_lados))
+	var txt: String = combat.control_golpe.desplazado(al[0], cor.aparta_lados, e)
+	_ver(absf(cor.aparta_lados) >= combat.control_golpe.DESPLAZA_CORTA and txt != "" and al[0].charging == null, "el apartado de la Cornada (%.0f px) es grande: le corta la carga" % absf(cor.aparta_lados))
 	al[0].charging = null
 	al[0].charge_left = 0
 	# EL PISOTON: alrededor, a tramos, sin carga.
@@ -160,9 +160,9 @@ func _probar_minotauro(combat, t, e, al: Array) -> void:
 	_ver(_escala_de(rep_b, al[0]) > 0.0 and _escala_de(rep_b, al[1]) < 0.0, "el Bramido llega a 120 px y no mas alla de su circulo (%s)" % _txt(rep_b))
 	# LA RABIA.
 	e.current_hp = e.max_hp * 0.5
-	_ver(not e.en_rabia() and is_equal_approx(combat._mult_pasivas(e, al[0]), 1.0), "a media vida, sin rabia (x%.2f)" % combat._mult_pasivas(e, al[0]))
+	_ver(not e.en_rabia() and is_equal_approx(combat.pasivas_mult._mult_pasivas(e, al[0]), 1.0), "a media vida, sin rabia (x%.2f)" % combat.pasivas_mult._mult_pasivas(e, al[0]))
 	e.current_hp = e.max_hp * 0.2
-	_ver(e.en_rabia() and is_equal_approx(combat._mult_pasivas(e, al[0]), 1.3), "por debajo del 30%%, en rabia: pega x%.2f" % combat._mult_pasivas(e, al[0]))
+	_ver(e.en_rabia() and is_equal_approx(combat.pasivas_mult._mult_pasivas(e, al[0]), 1.3), "por debajo del 30%%, en rabia: pega x%.2f" % combat.pasivas_mult._mult_pasivas(e, al[0]))
 	e.current_hp = e.max_hp
 
 

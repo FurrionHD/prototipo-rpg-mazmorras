@@ -61,7 +61,7 @@ func _correr() -> void:
 	e.current_hp = 0.0
 	combat.efectos._fx_golpe(quien, e, vida0, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.MELEE, 1.0)
 	combat._update_hp()
-	combat._end(true)
+	combat.final_pelea._end(true)
 	await get_tree().process_frame
 	var hubo_cola: bool = combat._fx != null and (combat._fx.ocupado() or not combat._fx.barras_quietas())
 	var t0: int = Time.get_ticks_msec()
@@ -74,6 +74,6 @@ func _correr() -> void:
 	_ver(not visto_mientras, "el Continuar no sale mientras se anima el golpe ni mientras baja la barra")
 	_ver(combat._continue_button.visible and not combat._continue_button.disabled,
 		"y sale despues, pulsable (a los %d ms)" % tardo)
-	combat._on_continue_pressed()
+	combat.acciones._on_continue_pressed()
 	print("=== FIN (%s) ===" % ("TODO BIEN" if _mal == 0 else "%d MAL" % _mal))
 	get_tree().quit(0 if _mal == 0 else 1)

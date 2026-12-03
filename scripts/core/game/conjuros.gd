@@ -168,7 +168,7 @@ func casteo_para_viajar(pj: PersonajeData) -> Dictionary:
 			_casteo_en_vuelo = {"nota": "entrada", "datos": _hechizo_entrada}
 			_hechizo_entrada = {}
 			_hechizo_entrada_t = 0.0
-			# La frase es la ULTIMA + 1 = "ya esta terminado": es lo que mira combat._begin_player_turn
+			# La frase es la ULTIMA + 1 = "ya esta terminado": es lo que mira combat.turno_jugador._begin_player_turn
 			# para ir al disparo en vez de al examen.
 			return {"ruta": sp.resource_path, "frase": sp.longitud(), "pagado": true,
 				"apoyo": (_casteo_en_vuelo["datos"] as Dictionary).get("apoyo", {})}

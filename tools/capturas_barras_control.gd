@@ -105,7 +105,7 @@ func _correr() -> void:
 		"Humo que se enrosca alrededor del que me mira"], "Prueba larga", 3, "")
 	await _foto("4_frases_largas")
 	# Y EL PANEL AL MAXIMO (la ballesta con sus pernos, una lista larga): la ficha del objetivo no puede tapar nada.
-	combat._alto_panel(combat.ALTO_PANEL_MAX)
+	combat.submenus._alto_panel(combat.submenus.ALTO_PANEL_MAX)
 	await _foto("5_panel_maximo")
 	print("[capturas] FIN")
 	await _salir(0)

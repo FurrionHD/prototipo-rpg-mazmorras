@@ -321,10 +321,10 @@ func _senalar() -> void:
 	if otro != null:
 		otro.current_energy = 100.0
 		var r := {"evaded": false, "damage": 10.0, "crit": false}
-		combat._aplicar_pasivas(r, otro, es[0])
+		combat.pasivas_mult._aplicar_pasivas(r, otro, es[0])
 		_ver(otro.current_energy > 100.0, "A por el: el compañero que le pega recupera energia")
 		yo.current_energy = 100.0
-		combat._aplicar_pasivas(r, yo, es[0])
+		combat.pasivas_mult._aplicar_pasivas(r, yo, es[0])
 		_ver(is_equal_approx(yo.current_energy, 100.0), "y el que marco, no")
 	# CAZA: con Señalar en espera, el marcado cae de un golpe (suyo) y la habilidad vuelve a estar lista.
 	yo.ability_cooldowns[ap] = 5
@@ -353,10 +353,10 @@ func _senalar() -> void:
 			comp = al
 	if hd != null and comp != null:
 		var v0: float = es[1].current_hp
-		combat._apuntar_dano(es[1], 10.0, comp)
+		combat.pasivas_mult._apuntar_dano(es[1], 10.0, comp)
 		var v1: float = es[1].current_hp
 		_ver(v1 < v0, "Detonador: el ataque de un compañero lo hace estallar (%d)" % roundi(v0 - v1))
-		combat._apuntar_dano(es[1], 10.0, comp)
+		combat.pasivas_mult._apuntar_dano(es[1], 10.0, comp)
 		_ver(is_equal_approx(es[1].current_hp, v1), "una vez por turno de cada atacante")
-		combat._apuntar_dano(es[1], 10.0, yo)
+		combat.pasivas_mult._apuntar_dano(es[1], 10.0, yo)
 		_ver(es[1].current_hp < v1, "y tambien con el ataque de quien lo señalo")

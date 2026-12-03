@@ -137,7 +137,7 @@ func _correr() -> void:
 	await _esperar(1)
 	_ver(combat._cast_box.visible and combat._cast_index == 1, "al elegir, sigue por su frase (la %d)" % (combat._cast_index + 1))
 	_ver((combat._casteos[quien] as Dictionary).get("punto") == sobre, "con el sitio guardado para cuando lo suelte")
-	combat._ocultar_cajas()
+	combat.submenus._ocultar_cajas()
 
 	# 5) LO QUE LLEGA DEL ESPEJO: el primer sitio se acepta tal cual; si ya tenia, el recorte de siempre.
 	await _sembrar(combat, quien, {"ruta": DESCARGA, "frase": desc.longitud(), "pagado": true})

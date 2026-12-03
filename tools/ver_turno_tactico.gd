@@ -120,7 +120,7 @@ func _correr() -> void:
 		cuerpo.global_position.distance_to(inicio), t._radio, cam_despues.distance_to(cam_antes)])
 
 	# Defender cierra el turno sin pegar a nadie.
-	combat._on_action(combat.Action.DEFEND)
+	combat.acciones._on_action(combat.acciones.Action.DEFEND)
 
 	# --- SU TURNO ---
 	ok = await _esperar_a(func() -> bool: return t._fase == t.Fase.ACERCANDO, 20.0)

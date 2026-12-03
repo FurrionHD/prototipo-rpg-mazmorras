@@ -115,7 +115,7 @@ func readmitir_aliado(idx: int, c: Combatant, agotado: bool = false) -> bool:
 	_pantalla._defendiendo.erase(viejo)
 	_pantalla._casteos.erase(viejo)
 	_pantalla._lentas.erase(viejo)
-	_pantalla._dueno_aliado.erase(viejo)
+	_pantalla.salidas._dueno_aliado.erase(viejo)
 	_pantalla._aliados[idx] = c
 	_espera_refuerzo = false
 	# Su bloque sigue en _bloques_aliados (nunca se borro, solo se escondio): se reestrena en vez de
@@ -530,7 +530,7 @@ func _caer_aliado(c: Combatant) -> void:
 	print("[combate] %s (de los tuyos) cae derrotado" % c.nombre)   # (10/10) en godot.log tambien, no solo en pantalla
 	_pantalla._set_log("%s cae derrotado. 💀" % c.nombre)
 	if infectado and not _pantalla._espejo:
-		_pantalla._florecer_personaje(c)
+		_pantalla.pasivas_golpe._florecer_personaje(c)
 	# El que actuaba era el: el puntero pasa a alguien en pie, o las acciones (y el log de "tu
 	# turno") se quedarian colgadas de un KO.
 	if _pantalla._player == c:
@@ -644,7 +644,7 @@ func _meter_enemigo(c: Combatant, es_invocado: bool, hueco: int = -1) -> int:
 			_pantalla.turno_mapa.caidos.morir_en_mapa(_pantalla._enemies[idx])
 		_pantalla._enemies[idx] = c            # reemplaza al cadaver en su slot
 		_revivir_bloque(idx, c)
-		_pantalla._slots_invocados.erase(idx)  # el slot se reestrena: hereda la marca del anterior si no
+		_pantalla.final_pelea._slots_invocados.erase(idx)  # el slot se reestrena: hereda la marca del anterior si no
 	else:
 		idx = _pantalla._enemies.size()        # append: slot nuevo al final
 		_pantalla._enemies.append(c)
@@ -661,7 +661,7 @@ func _meter_enemigo(c: Combatant, es_invocado: bool, hueco: int = -1) -> int:
 		_pantalla._timeline.anadir(c, c.color_visual, null, str(idx + 1))
 	c.battle_enemies = _pantalla._enemies      # referencia compartida: cuenta para el escudo del Rey
 	if es_invocado:
-		_pantalla._slots_invocados[idx] = true
+		_pantalla.final_pelea._slots_invocados[idx] = true
 	_alta_de_combatiente()   # que los espejos vean al recien llegado (roster nuevo, revision nueva)
 	# Rellena YA el bloque recien creado (nombre + barra): _crear_bloque lo deja en blanco y quien lo
 	# puebla es _update_hp. Sin esta llamada el refuerzo salia con el recuadro VACIO en la maquina

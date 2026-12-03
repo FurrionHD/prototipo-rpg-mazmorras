@@ -4,7 +4,7 @@
 #  marque la zona donde afecta"). Siempre puesta, en el mapa y peleando: vaho blanco azulado pegado al SUELO que gira
 #  despacio alrededor del slime, con chispitas de escarcha que titilan. EN PIXEL ART (04/11/2026): lo pinta su shader, celda a celda.
 #  LA ZONA ES LA DE VERDAD: el aura le cala a quien acaba su turno con los PIES a menos de HUECO_CUERPO_A_CUERPO (30)
-#  del dibujo del slime, descontando lo que pisa (combat._aura_fria -> turno_mapa.hueco_entre). O sea, el dibujo
+#  del dibujo del slime, descontando lo que pisa (combat.pasivas_golpe._aura_fria -> turno_mapa.hueco_entre). O sea, el dibujo
 #  ensanchado por 30 + lo que pisa un personaje (PoseJugador.CAJA_CUERPO x CombatTactico.PISA): un rectangulo con las
 #  esquinas redondas. El borde de la neblina (donde se espesa y luego se deshace) cae justo ahi.
 #  Como HumoToxico: una capa HIJA del sprite (nace y muere con el, sigue su visibilidad y su tinte), pero se pinta en

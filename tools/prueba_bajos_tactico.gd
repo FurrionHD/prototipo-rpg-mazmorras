@@ -184,7 +184,7 @@ func _correr() -> void:
 			await _esperar(20)
 			_ver(t.pos_de(al[0]).distance_to(antes_r) < 1.0, "enraizado no se mueve ni empujado")
 			combat._player = al[0]
-			_ver(combat._motivo_bloqueo(combat.Action.HABILIDAD) != "Estás enraizado (puedes lanzar hechizos)",
+			_ver(combat.turno_jugador._motivo_bloqueo(combat.acciones.Action.HABILIDAD) != "Estás enraizado (puedes lanzar hechizos)",
 				"enraizado en el mapa puede atacar y usar tecnicas si llega")
 			await _esperar(3)
 			_ver(t.dibujos._raices.has(al[0]), "enraizado lleva las raices en las piernas")

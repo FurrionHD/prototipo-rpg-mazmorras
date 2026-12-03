@@ -115,7 +115,7 @@ func _salir_de_pelea(j) -> bool:
 					cuerpo.global_position = q + (cuerpo.global_position - q).limit_length(2.0)
 			j.pulsar(5)
 		if p != null and p.acabada():
-			p._on_continue_pressed()
+			p.acciones._on_continue_pressed()
 		await j._esperar(0.25)
 		t += 0.25
 	return not Game.en_pelea.hay_pelea_en_pantalla()

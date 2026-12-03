@@ -1957,7 +1957,7 @@ func _cerrar() -> void:
 	if is_instance_valid(_cb):
 		if int(_cb._state) != 3:
 			_cb._state = _cb.State.FINISHED
-		_cb._on_continue_pressed()
+		_cb.acciones._on_continue_pressed()
 	var t0: int = Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < 5000 and sala.peleando():
 		await get_tree().process_frame
@@ -2302,7 +2302,7 @@ func _pilotar() -> void:
 				_apuntar_accion("%s pasar" % _rol(yo))
 				_eligio(yo, "pasar")
 				_plan["hecho"] = true
-				_cb._accion_esperar()
+				_cb.acciones._accion_esperar()
 				return
 	if b != null and not b.disabled:
 		if que in ["atacar", "defender", "pasar"]:

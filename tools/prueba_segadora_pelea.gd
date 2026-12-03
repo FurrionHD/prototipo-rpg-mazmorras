@@ -110,7 +110,7 @@ func _correr() -> void:
 	await _esperar(2)
 	print("   hueco al vendaval: %.1f" % t.hueco_entre(yo, vendaval))
 	var deslices_antes: int = t.crias._deslices.size()
-	combat._vuelo_corto(vendaval, yo)
+	combat.pasivas_golpe._vuelo_corto(vendaval, yo)
 	_ver(_log(combat).contains("salta atrás"), "pegandole de cerca, salta atras y suelta un corte")
 	_ver(t.crias._deslices.size() > deslices_antes, "y el salto va en camino")
 

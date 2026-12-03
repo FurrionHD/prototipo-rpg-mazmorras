@@ -241,8 +241,8 @@ func _correr() -> void:
 	# status_resist-: no es segura aunque la pasiva salte siempre. Varias tiradas, como los tentaculos.)
 	var tiradas_c: int = 0
 	while not yo.has_status(StatusEffects.Id.RAYO) and tiradas_c < 10:
-		combat._pasiva_hecha.clear()
-		combat._pasiva_al_golpearle(gm, yo, 10.0)
+		combat.final_pelea._pasiva_hecha.clear()
+		combat.pasivas_golpe._pasiva_al_golpearle(gm, yo, 10.0)
 		tiradas_c += 1
 	gm.al_ser_golpeado_prob = gm_prob
 	_ver(yo.has_status(StatusEffects.Id.RAYO), "pegarle de cerca: Electrizado (%d tiradas)" % tiradas_c)
@@ -256,11 +256,11 @@ func _correr() -> void:
 	oj.status_resist = 0.0
 	# (01/12, las barras de control) un Miedo que ENTRA: al mutante uno solo ya no le llena la barra
 	oj.sumar_cargas_control(StatusEffects.Id.MIEDO, oj.umbral_control(StatusEffects.Id.MIEDO) - oj.cargas_control(StatusEffects.Id.MIEDO))
-	combat._cortar_por_control()
+	combat.control_golpe._cortar_por_control()
 	_ver(oj.charging == null, "el Miedo se la corta")
 	oj.statuses = oj.statuses.filter(func(s): return s.id() != StatusEffects.Id.MIEDO)
 	combat.enemigos._enemy_begin_charge(oj, ojo, yo)
-	var linea: String = combat.desplazado(oj, 40.0, yo)
+	var linea: String = combat.control_golpe.desplazado(oj, 40.0, yo)
 	_ver(oj.charging == null and linea != "", "moverla 40 se la corta (%s)" % linea)
 
 	print("8) EL SET JAULA DE FARADAY")

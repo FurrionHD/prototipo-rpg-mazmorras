@@ -70,7 +70,7 @@ func _dibujo_pasiva(ev: Dictionary, vuelo: float) -> void:
 				_pantalla._fx.texto_sobre(ev["bv"], "¡INTERRUMPIDO!", AVISO_INTERRUMPIDO_C, 16)
 		CombatFX.Estilo.AVISO_RETRASO:
 			# EL EMPUJON PEQUEÑO: el peso lleva cuanto y hacia donde (0,5 + px / 48; px > 0 = hacia quien tira).
-			var px: float = (float(ev.get("peso", 0.5)) - 0.5) * 2.0 * _pantalla.DESPLAZA_CORTA
+			var px: float = (float(ev.get("peso", 0.5)) - 0.5) * 2.0 * _pantalla.control_golpe.DESPLAZA_CORTA
 			var hacia: Vector2 = (_tm.pies_de(a) - _tm.pies_de(v)).normalized() if a != null and a != v and _tm.cuerpo_de(a) != null \
 				else Vector2.RIGHT
 			var p0: Vector2 = _tm.pies_de(v)
@@ -80,8 +80,8 @@ func _dibujo_pasiva(ev: Dictionary, vuelo: float) -> void:
 				_pantalla._fx.texto_sobre(ev["bv"], "RETRASADO", AVISO_RETRASO_C, 13)
 			# Y su ficha en la barra: estaba donde esta ahora mas lo que ha perdido.
 			if _pantalla._timeline != null and _pantalla._timeline.has_method("retrasar"):
-				var perdida: float = _pantalla.DESPLAZA_ATB_MAX * clampf(absf(px) / _pantalla.DESPLAZA_CORTA, 0.0, 1.0)
-				_pantalla._timeline.retrasar(v, _pantalla.ratio_de(v) + perdida)
+				var perdida: float = _pantalla.control_golpe.DESPLAZA_ATB_MAX * clampf(absf(px) / _pantalla.control_golpe.DESPLAZA_CORTA, 0.0, 1.0)
+				_pantalla._timeline.retrasar(v, _pantalla.control_golpe.ratio_de(v) + perdida)
 		CombatFX.Estilo.AVISO_INMUNE:
 			if _pantalla._fx != null:
 				_pantalla._fx.texto_sobre(ev["bv"], _tm.agarres._texto_aviso_inmune(ev), Mod._TDibujos.AVISO_INMUNE_C, 14)
@@ -490,7 +490,7 @@ func _tick_ojos_camada() -> void:
 		var spr = cu.get("_sprite")
 		if not (spr is CanvasItem):
 			continue
-		var enc: float = 1.0 if e.is_alive() and _pantalla._mult_camada(e) != 1.0 else 0.0
+		var enc: float = 1.0 if e.is_alive() and _pantalla.pasivas_mult._mult_camada(e) != 1.0 else 0.0
 		var mat: ShaderMaterial = (spr as CanvasItem).material as ShaderMaterial
 		if mat == null or mat.shader != _OJOS_CAMADA:
 			if enc <= 0.0:
@@ -523,7 +523,7 @@ func _estatua_si_posada(ev: Dictionary) -> void:
 
 
 # LAS CHISPAS DEL FRENTE BLINDADO (31/10, el Rey del desguace): el golpe de ARMA de los tuyos que le entra por delante
-# (Pantalla._mult_pasivas le quita su parte): chispas de la tapa hacia quien pega. La misma regla que la placa.
+# (Pantalla._TPasivasMult._mult_pasivas le quita su parte): chispas de la tapa hacia quien pega. La misma regla que la placa.
 func _chispas_si_para(ev: Dictionary) -> void:
 	var arena: ArenaCombate = _tm._arena()
 	if arena == null or not _frente_para(ev):

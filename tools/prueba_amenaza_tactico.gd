@@ -107,12 +107,12 @@ func _correr() -> void:
 func _probar_tabla(combat, t, e: Combatant, al: Array) -> void:
 	for x in combat._enemies:
 		x.amenaza = {}
-	combat._apuntar_dano(e, 10.0, al[0])
+	combat.pasivas_mult._apuntar_dano(e, 10.0, al[0])
 	_ver(is_equal_approx(float(e.amenaza.get(al[0], 0.0)), 10.0), "pegarle 10 da 10 de amenaza con el (%.1f)" % float(e.amenaza.get(al[0], 0.0)))
 	_ver(combat._enemies[1].amenaza.get(al[0], 0.0) == 0.0, "y con el otro enemigo, nada")
 	var grande: ShieldData = load("res://resources/shields/escudo_grande.tres")
 	al[0].amenaza_gen = grande.amenaza_mult
-	combat._apuntar_dano(e, 10.0, al[0])
+	combat.pasivas_mult._apuntar_dano(e, 10.0, al[0])
 	_ver(is_equal_approx(float(e.amenaza[al[0]]), 50.0), "con escudo grande genera x4 (%.1f)" % float(e.amenaza[al[0]]))
 	al[0].amenaza_gen = 1.0
 	var peq: ShieldData = load("res://resources/shields/escudo_pequeno.tres")
@@ -179,14 +179,14 @@ func _probar_pasivas(combat, t, al: Array) -> void:
 	var rata: Combatant = _de(combat, t, "rata")
 	_ver(rey != null and rata != null, "hay rey rata y rata")
 	if rey != null and rata != null:
-		_ver(is_equal_approx(combat._mult_pasivas(rata, al[0]), 1.05), "con el rey vivo la rata pega un 5%% mas (%.2f)" % combat._mult_pasivas(rata, al[0]))
-		_ver(is_equal_approx(combat._mult_pasivas(rey, al[0]), 1.0), "el rey no se da el empujon a si mismo")
+		_ver(is_equal_approx(combat.pasivas_mult._mult_pasivas(rata, al[0]), 1.05), "con el rey vivo la rata pega un 5%% mas (%.2f)" % combat.pasivas_mult._mult_pasivas(rata, al[0]))
+		_ver(is_equal_approx(combat.pasivas_mult._mult_pasivas(rey, al[0]), 1.0), "el rey no se da el empujon a si mismo")
 		_colocar(t, al, [t.pies_de(rata) + Vector2(20, 0), t.pies_de(rata) + Vector2(-300, 100)])
 		await _esperar(2)
 		var txt: String = ""
 		for _k in 20:
-			combat._camada_hecha = false
-			txt = combat._camada_salta(rey, al[0])
+			combat.pasivas_golpe._camada_hecha = false
+			txt = combat.pasivas_golpe._camada_salta(rey, al[0])
 			if txt.find("falla") < 0:
 				break
 		_ver(txt != "", "cuando el rey pega, la rata de al lado salta detras (%s)" % txt)
@@ -196,14 +196,14 @@ func _probar_pasivas(combat, t, al: Array) -> void:
 		var mat_r = spr_r.material if spr_r is CanvasItem else null
 		_ver(mat_r is ShaderMaterial and float(mat_r.get_shader_parameter("encendido")) == 1.0,
 			"con el rey vivo a la rata le brillan los ojos")
-		combat._camada_hecha = false
-		_ver(combat._camada_salta(rey, al[1]) == "", "y a una victima lejos de las ratas no salta ninguna")
-		_ver(combat._camada_salta(rey, al[0]) == "", "una sola vez por accion")
+		combat.pasivas_golpe._camada_hecha = false
+		_ver(combat.pasivas_golpe._camada_salta(rey, al[1]) == "", "y a una victima lejos de las ratas no salta ninguna")
+		_ver(combat.pasivas_golpe._camada_salta(rey, al[0]) == "", "una sola vez por accion")
 	# EMBOSCADA
 	var ara: Combatant = _de(combat, t, "arana")
 	if ara != null:
 		al[0].apply_status(StatusEffects.Id.PEGAJOSO, 2)
-		_ver(is_equal_approx(combat._mult_pasivas(ara, al[0]), 1.5), "la araña pega un 50%% mas al pegajoso (%.2f)" % combat._mult_pasivas(ara, al[0]))
+		_ver(is_equal_approx(combat.pasivas_mult._mult_pasivas(ara, al[0]), 1.5), "la araña pega un 50%% mas al pegajoso (%.2f)" % combat.pasivas_mult._mult_pasivas(ara, al[0]))
 		_ver(combat.objetivos._peso_aggro(al[0], ara) > combat.objetivos._peso_aggro(al[1], ara), "y va a por el")
 		var ev_m := {"estilo": CombatFX.Estilo.INSECTO_QUELICEROS, "ba": combat._bloque_de(ara), "bv": combat._bloque_de(al[0]),
 			"evadido": false}
@@ -221,14 +221,14 @@ func _probar_pasivas(combat, t, al: Array) -> void:
 		var tocado: bool = false
 		for _k in 20:
 			var hp0: float = al[0].current_hp
-			combat._reflejo(seg, al[0])
+			combat.pasivas_golpe._reflejo(seg, al[0])
 			if al[0].current_hp < hp0:
 				tocado = true
 				break
 		_ver(tocado, "la segadora devuelve el golpe al que le pega de cerca")
 		_ver(_hay_efecto(combat, CombatFX.Estilo.PASIVA_DESTELLO), "con el destello en su guadaña")
 		var hp1: float = al[1].current_hp
-		combat._reflejo(seg, al[1])
+		combat.pasivas_golpe._reflejo(seg, al[1])
 		_ver(is_equal_approx(al[1].current_hp, hp1), "y al que le pega de lejos no")
 		seg.reflejo_prob = p0
 		seg.amenaza = {al[0]: 100.0, al[1]: 10.0}
@@ -249,7 +249,7 @@ func _probar_pasivas(combat, t, al: Array) -> void:
 		al[0].quitar_estado(StatusEffects.Id.SIGILO)
 		chi.apply_status(StatusEffects.Id.CEGUERA, 2)
 		_ver(not chi.has_status(StatusEffects.Id.CEGUERA), "al chillon no se le puede cegar")
-		combat.aviso_inmune(chi, al[0])
+		combat.control_golpe.aviso_inmune(chi, al[0])
 		_ver(_hay_efecto(combat, CombatFX.Estilo.AVISO_INMUNE), "y sale el INMUNE")
 	# CUERPO ARDIENTE
 	var sf: Combatant = _de(combat, t, "slime_fuego")
@@ -259,8 +259,8 @@ func _probar_pasivas(combat, t, al: Array) -> void:
 		_colocar(t, al, [_al_lado(t, sf), t.pies_de(sf) + Vector2(-300, 100)])
 		await _esperar(2)
 		for _k in 20:
-			combat._pasiva_hecha.clear()   # una tirada por accion (09/10): cada vuelta, otra accion
-			combat._pasiva_al_golpearle(sf, al[0])
+			combat.final_pelea._pasiva_hecha.clear()   # una tirada por accion (09/10): cada vuelta, otra accion
+			combat.pasivas_golpe._pasiva_al_golpearle(sf, al[0])
 			if al[0].has_status(StatusEffects.Id.QUEMADURA):
 				break
 		_ver(al[0].has_status(StatusEffects.Id.QUEMADURA), "pegarle de cerca al slime de fuego te puede quemar")
@@ -279,10 +279,10 @@ func _probar_parar(combat, t, al: Array) -> void:
 	_ver(al[0].amenaza.is_empty(), "y al reves (un enemigo que para) no cuenta")
 	_ver(is_equal_approx(float(combat.CombatObjetivos.AMENAZA_ESCUDO), 3.0), "los golpes de escudo generan x3")
 	e.amenaza = {}
-	combat._apuntar_dano(e, 10.0, al[1], combat.CombatObjetivos.AMENAZA_ESCUDO)
+	combat.pasivas_mult._apuntar_dano(e, 10.0, al[1], combat.CombatObjetivos.AMENAZA_ESCUDO)
 	var con: float = float(e.amenaza.get(al[1], 0.0))
 	e.amenaza = {}
-	combat._apuntar_dano(e, 10.0, al[1])
+	combat.pasivas_mult._apuntar_dano(e, 10.0, al[1])
 	var sin: float = float(e.amenaza.get(al[1], 0.0))
 	_ver(is_equal_approx(con, sin * 3.0), "un golpe de escudo sube el triple (%.1f contra %.1f)" % [con, sin])
 	e.amenaza = {}
@@ -293,16 +293,16 @@ func _probar_desplazar(combat, t, al: Array) -> void:
 	var car: AbilityData = load("res://resources/abilities/jabali_embestida.tres")
 	e.charging = car
 	e.charge_left = 2
-	var txt: String = combat.desplazado(e, 30.0, al[0])
+	var txt: String = combat.control_golpe.desplazado(e, 30.0, al[0])
 	_ver(e.charging == null and txt != "", "un empujon grande le corta la carga al enemigo (%s)" % txt)
 	_ver(_hay_efecto(combat, CombatFX.Estilo.AVISO_INTERRUMPIDO), "y se ve el INTERRUMPIDO")
 	var sp: SpellData = load("res://resources/spells/bola_fuego.tres")
 	combat._casteos[al[1]] = {"spell": sp, "idx": 1}
-	txt = combat.desplazado(al[1], 30.0, e)
+	txt = combat.control_golpe.desplazado(al[1], 30.0, e)
 	_ver(not combat._casteos.has(al[1]) and txt != "", "y uno grande le corta el conjuro a uno de los tuyos (%s)" % txt)
 	combat._casteos[al[1]] = {"spell": sp, "idx": 1}
 	var g0: float = float(combat._gauge.get(al[1], 0.0))
-	txt = combat.desplazado(al[1], 12.0, e)
+	txt = combat.control_golpe.desplazado(al[1], 12.0, e)
 	var g1: float = float(combat._gauge.get(al[1], 0.0))
 	_ver(combat._casteos.has(al[1]) and txt == "", "uno pequeño no le corta el conjuro")
 	_ver(g1 < g0 - 1.0, "pero le retrasa en la barra (%.1f -> %.1f)" % [g0, g1])

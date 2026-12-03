@@ -278,14 +278,14 @@ func _pelea() -> void:
 	# BEBE LA LUZ en la pelea: uno de los tuyos A oscuras
 	var yo: Combatant = combat._aliados[0]
 	yo.apply_status(StatusEffects.Id.A_OSCURAS, 2)
-	combat._contar_a_oscuras()
+	combat.pasivas_mult._contar_a_oscuras()
 	_ok(pi.bebe_luz_n == 1 and c0.bebe_luz_n == 1, "Bebe la luz cuenta a los tuyos A oscuras (Piña %d, cria %d)" % [pi.bebe_luz_n, c0.bebe_luz_n])
 	# CAE UNA: el Racimo baja
 	_ok(is_equal_approx(pi.racimo_ahora(), 0.4), "el Racimo entero mientras viven (40 %)")
 	c0.current_hp = 0.0
-	combat._morir_enemigo(c0)
+	combat.muertes._morir_enemigo(c0)
 	_ok(pi.crias_muertas == 1 and is_equal_approx(pi.racimo_ahora(), 0.3), "cae una cria: el Racimo baja al 30 %% (%.2f)" % pi.racimo_ahora())
-	combat._morir_enemigo(c0)
+	combat.muertes._morir_enemigo(c0)
 	_ok(pi.crias_muertas == 1, "la misma cria no cuenta dos veces")
 	combat.enemigos._soltar_cria(pi)
 	_ok(crias.call().size() == 2, "con una muerta, vuelve a soltar hasta 2")

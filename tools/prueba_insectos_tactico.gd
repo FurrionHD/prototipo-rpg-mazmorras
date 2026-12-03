@@ -227,10 +227,10 @@ func _probar_enrosque(combat, t, e, al: Array) -> void:
 	_ver(t.pos_de(presa).distance_to(antes) < 1.0, "a la presa no la mueve nadie")
 	var jugador_antes = combat._player
 	combat._player = presa
-	_ver(not combat._accion_disponible(combat.Action.ATTACK) and not combat._accion_disponible(combat.Action.HABILIDAD)
-		and not combat._accion_disponible(combat.Action.MAGIC) and not combat._accion_disponible(combat.Action.OBJETO)
-		and not combat._accion_disponible(combat.Action.DEFEND) and combat._accion_disponible(combat.Action.FLEE)
-		and combat._huir_es_pasar(), "enroscado solo puede pasar")
+	_ver(not combat.turno_jugador._accion_disponible(combat.acciones.Action.ATTACK) and not combat.turno_jugador._accion_disponible(combat.acciones.Action.HABILIDAD)
+		and not combat.turno_jugador._accion_disponible(combat.acciones.Action.MAGIC) and not combat.turno_jugador._accion_disponible(combat.acciones.Action.OBJETO)
+		and not combat.turno_jugador._accion_disponible(combat.acciones.Action.DEFEND) and combat.turno_jugador._accion_disponible(combat.acciones.Action.FLEE)
+		and combat.turno_jugador._huir_es_pasar(), "enroscado solo puede pasar")
 	combat._player = jugador_antes
 	# El apreton: daño de un basico cada turno suyo, sin soltarle.
 	var hp0: float = presa.current_hp

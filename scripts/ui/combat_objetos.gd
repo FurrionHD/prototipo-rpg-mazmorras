@@ -27,13 +27,13 @@ func _reparto(icono: String, que: String, total: float, ahora: float, restantes:
 
 
 func _accion_objeto() -> void:
-	_pantalla._ocultar_cajas()
+	_pantalla.submenus._ocultar_cajas()
 	for c in _pantalla._objeto_box.get_children():
 		c.queue_free()
 	# Una fila por tipo de poción del inventario, con la cantidad. Los grimorios NO salen: en
 	# mitad de una pelea no te pones a estudiar (se usan desde el inventario, en el pueblo). Los
 	# CEBOS tampoco: no se usan en ningun sitio que no sea la orilla de un estanque.
-	var grid := _pantalla._rejilla_submenu(_pantalla._objeto_box)
+	var grid := _pantalla.submenus._rejilla_submenu(_pantalla._objeto_box)
 	for cons in Game.consumables:
 		var n: int = int(Game.consumables[cons])
 		if n <= 0 or cons.es_grimorio() or cons.es_cebo() or cons.es_untura():
@@ -48,10 +48,10 @@ func _accion_objeto() -> void:
 		if cons.descripcion != "":
 			b.tooltip_text += "\n\n" + cons.descripcion
 		b.pressed.connect(_elegir_objetivo_objeto.bind(cons))
-		_pantalla._celda_submenu(b)
+		_pantalla.submenus._celda_submenu(b)
 		grid.add_child(b)
-	_pantalla._cerrar_submenu(_pantalla._objeto_box, grid.get_child_count(), _pantalla._mostrar_acciones)
-	_pantalla._ocultar_log()   # el submenu ocupa el sitio del historial
+	_pantalla.submenus._cerrar_submenu(_pantalla._objeto_box, grid.get_child_count(), _pantalla.turno_jugador._mostrar_acciones)
+	_pantalla.submenus._ocultar_log()   # el submenu ocupa el sitio del historial
 
 
 # Segundo paso del submenu: A QUIEN se la das. Una poción no tiene por que ser para ti — el que
@@ -64,7 +64,7 @@ func _elegir_objetivo_objeto(cons: ConsumableData) -> void:
 		return
 	for c in _pantalla._objeto_box.get_children():
 		c.queue_free()
-	var grid := _pantalla._rejilla_submenu(_pantalla._objeto_box)
+	var grid := _pantalla.submenus._rejilla_submenu(_pantalla._objeto_box)
 	for al in vivos:
 		var b := TooltipButton.new()
 		var partes: Array = ["%.0f/%.0f ♥" % [al.current_hp, al.max_hp]]
@@ -73,9 +73,9 @@ func _elegir_objetivo_objeto(cons: ConsumableData) -> void:
 		b.text = "%s  (%s)" % [al.nombre, "  ".join(partes)]
 		b.tooltip_text = "%s le da %s a %s." % [_pantalla._player.nombre, cons.nombre, al.nombre]
 		b.pressed.connect(_usar_objeto.bind(cons, al))
-		_pantalla._celda_submenu(b)
+		_pantalla.submenus._celda_submenu(b)
 		grid.add_child(b)
-	_pantalla._cerrar_submenu(_pantalla._objeto_box, vivos.size(), _accion_objeto)
+	_pantalla.submenus._cerrar_submenu(_pantalla._objeto_box, vivos.size(), _accion_objeto)
 
 
 # Bebe una poción y se la da a 'objetivo': cura vida y/o maná YA, en este mismo turno, y deja el
@@ -117,7 +117,7 @@ func _usar_objeto(cons: ConsumableData, objetivo: Combatant, cobrar: bool = true
 		_pantalla._set_log("%s %s %s." % [objetivo.nombre, verbo, cons.nombre] if objetivo == _pantalla._player
 			else "%s le da %s a %s." % [_pantalla._player.nombre, cons.nombre, objetivo.nombre])
 		_pantalla._update_hp()
-		_pantalla._fin_de_eleccion()
+		_pantalla.turno_jugador._fin_de_eleccion()
 		_pantalla._state = _pantalla.State.ADVANCING
 		return
 
@@ -143,5 +143,5 @@ func _usar_objeto(cons: ConsumableData, objetivo: Combatant, cobrar: bool = true
 		else "%s le da %s a %s" % [_pantalla._player.nombre, cons.nombre, objetivo.nombre])
 	_pantalla._set_log("%s. %s." % [quien, " y ".join(partes)])
 	_pantalla._update_hp()
-	_pantalla._fin_de_eleccion()
+	_pantalla.turno_jugador._fin_de_eleccion()
 	_pantalla._state = _pantalla.State.ADVANCING

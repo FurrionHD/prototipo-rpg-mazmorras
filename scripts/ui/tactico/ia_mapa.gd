@@ -567,11 +567,11 @@ func _actuar() -> void:
 		if not algo:
 			algo = _pantalla.habilidades.tiro.ya_te_tengo(e)
 		if not e.is_alive():
-			_pantalla._morir_enemigo(e)
+			_pantalla.muertes._morir_enemigo(e)
 			if _pantalla._vivos().is_empty():
-				_pantalla._end(true)
+				_pantalla.final_pelea._end(true)
 			else:
-				_pantalla._pausa_lectura()
+				_pantalla.salidas._pausa_lectura()
 			return
 		if algo:
 			_tm._tras_verlo(e, _tm._turno_enemigo_de_siempre.bind(e))

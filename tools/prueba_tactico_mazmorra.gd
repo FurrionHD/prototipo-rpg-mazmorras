@@ -135,9 +135,9 @@ func _pelea_en(gen: DungeonGenerator, px: Vector2, pasillo: bool, que: String) -
 	# Cerrar la pelea a la fuerza: ganada, y Continuar.
 	for c in combat._enemies:
 		c.current_hp = 0.0
-	combat._player_won = true
+	combat.final_pelea._player_won = true
 	combat._state = combat.State.FINISHED
-	combat._on_continue_pressed()
+	combat.acciones._on_continue_pressed()
 	await _esperar(20)
 	# La de ESA pelea (en la sala Game._arena_nodo es la de la maquina, que no es ninguna).
 	_afirmar(not is_instance_valid(arena), "%s: al acabar la arena se quita" % que)
@@ -209,7 +209,7 @@ func _pelea_jugada(gen: DungeonGenerator, px: Vector2) -> void:
 			visto_desvanecido = true
 		if int(combat._state) != 1 or tm._fase != tm.Fase.MOVIENDO or not is_instance_valid(tm._cuerpo):
 			continue
-		var atacar: BaseButton = combat._action_buttons.get(combat.Action.ATTACK)
+		var atacar: BaseButton = combat._action_buttons.get(combat.acciones.Action.ATTACK)
 		if atacar != null and not atacar.disabled:
 			atacar.pressed.emit()
 			turnos += 1
@@ -248,8 +248,8 @@ func _pelea_jugada(gen: DungeonGenerator, px: Vector2) -> void:
 			continue
 		if tm._fase == tm.Fase.MOVIENDO and is_instance_valid(tm._cuerpo) 				and tm._cuerpo.global_position.distance_to(desde) < 2.0 				and (atacar == null or atacar.disabled):
 			rodeos = 0
-			var def: BaseButton = combat._action_buttons.get(combat.Action.DEFEND)
-			var pasar: BaseButton = combat._action_buttons.get(combat.Action.FLEE)
+			var def: BaseButton = combat._action_buttons.get(combat.acciones.Action.DEFEND)
+			var pasar: BaseButton = combat._action_buttons.get(combat.acciones.Action.FLEE)
 			if def != null and not def.disabled:
 				def.pressed.emit()
 				turnos += 1
@@ -266,8 +266,8 @@ func _pelea_jugada(gen: DungeonGenerator, px: Vector2) -> void:
 	if is_instance_valid(e) and e.has_meta("muerto_en_pelea"):
 		visto_desvanecido = true
 	if is_instance_valid(combat):
-		_afirmar(bool(combat._player_won), "JUGADA: la ganamos")
-		combat._on_continue_pressed()
+		_afirmar(bool(combat.final_pelea._player_won), "JUGADA: la ganamos")
+		combat.acciones._on_continue_pressed()
 	await _esperar(30)
 	# Mira SU pelea (en la sala Game._arena_nodo es la de la maquina, que no es ninguna).
 	_afirmar(not (is_instance_valid(sala.pe) and (Game.en_pelea.hay_pelea_en_pantalla(sala.pe) or is_instance_valid(sala.pe.arena_nodo))),

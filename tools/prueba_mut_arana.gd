@@ -183,7 +183,7 @@ func _correr() -> void:
 	combat.figuras._seleccionar(combat._enemies.find(cap))
 	_ver(combat._objetivo() == cap, "se le puede elegir de objetivo")
 	cap.current_hp = 0.0
-	combat._morir_enemigo(cap)
+	combat.muertes._morir_enemigo(cap)
 	_ver(not presa.has_status(StatusEffects.Id.ENCAPULLADO), "al romperse, suelta al atrapado")
 	en.poner_capullo(e, presa)
 	await _esperar(20)

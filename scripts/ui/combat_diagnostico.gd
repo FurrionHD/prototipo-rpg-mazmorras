@@ -93,7 +93,7 @@ func _desatascar() -> void:
 		if not Net.peleas.esta_en_mi_pelea(_pantalla._esperando_a, _pantalla.pelea):
 			var quien: int = _pantalla._esperando_a
 			_pantalla.espejo._fin_de_espera()
-			_pantalla.sacar_a(quien)
+			_pantalla.salidas.sacar_a(quien)
 			_pantalla._set_log("🔧 %d ya no está en la pelea: fuera. La pelea sigue." % quien)
 			return
 		# Sigue conectado: se le repite la peticion ya, sin esperar al heartbeat.
@@ -116,20 +116,20 @@ func _desatascar() -> void:
 			# es jugar yo por el, y el _fin_de_espera() de arriba acababa de tirar la peticion que el
 			# heartbeat estaba reenviando. O sea que el dueño se quedaba sin turno para siempre y
 			# encima su personaje hacia lo que yo eligiera. Lo correcto es volver a pedirselo a el.
-			var dueno_p: int = int(_pantalla._dueno_aliado.get(_pantalla._player, 0))
+			var dueno_p: int = int(_pantalla.salidas._dueno_aliado.get(_pantalla._player, 0))
 			if dueno_p != 0:
 				_pantalla._state = _pantalla.State.WAITING_PLAYER
 				if not Net.peleas.esta_en_mi_pelea(dueno_p, _pantalla.pelea):
-					_pantalla.sacar_a(dueno_p)
+					_pantalla.salidas.sacar_a(dueno_p)
 					_pantalla._set_log("🔧 %s ya no está en la pelea: fuera. La pelea sigue." % dueno_p)
 					return
-				_pantalla._ocultar_cajas()
+				_pantalla.submenus._ocultar_cajas()
 				_pantalla.espejo._pedir_a_remoto(dueno_p, {"tipo": "accion", "idx": _pantalla._aliados.find(_pantalla._player)})
 				_pantalla._set_log("🔧 El turno es de %s, que lo lleva otro jugador: se lo vuelvo a pedir."
 					% _pantalla._player.nombre)
 				return
 			_pantalla._state = _pantalla.State.WAITING_PLAYER
-			_pantalla._mostrar_acciones()
+			_pantalla.turno_jugador._mostrar_acciones()
 			_pantalla._set_log("🔧 Turno devuelto a %s. Elige una acción." % _pantalla._player.nombre)
 		else:
 			_pantalla._state = _pantalla.State.ADVANCING
@@ -150,7 +150,7 @@ func _desatascar() -> void:
 	# --- Sin nadie a quien darle el turno: la pelea no se puede salvar. Salir como huida
 	# conserva la partida (el mundo vuelve, los bichos se sueltan) en vez de dejar el juego muerto.
 	_pantalla._set_log("🔧 No queda nadie a quien darle el turno: salgo del combate.")
-	_pantalla._end(false, true)
+	_pantalla.final_pelea._end(false, true)
 
 
 # Todo lo que hace falta para entender un cuelgue, en lineas cortas.
@@ -245,7 +245,7 @@ func _volcado_p() -> void:
 	if _pantalla._player == null:
 		L.append("  no hay nadie con el turno (_player = null)")
 	else:
-		var d: int = int(_pantalla._dueno_aliado.get(_pantalla._player, 0))
+		var d: int = int(_pantalla.salidas._dueno_aliado.get(_pantalla._player, 0))
 		L.append("  lo tiene: %s (indice %d)" % [_pantalla._player.nombre, _pantalla._aliados.find(_pantalla._player)])
 		L.append("  su dueño: %s" % ("YO (local)" if d == 0 else "el peer %d" % d))
 		L.append("  vivo: %s · ha huido: %s" % [str(_pantalla._player.is_alive()), str(_pantalla._huidos.has(_pantalla._player))])
@@ -257,7 +257,7 @@ func _volcado_p() -> void:
 	L.append("--- LOS TUYOS (barra / %d para actuar) ---" % int(_pantalla.UMBRAL))
 	for i in _pantalla._aliados.size():
 		var c: Combatant = _pantalla._aliados[i]
-		var d2: int = int(_pantalla._dueno_aliado.get(c, 0))
+		var d2: int = int(_pantalla.salidas._dueno_aliado.get(c, 0))
 		L.append("  [%d] %-14s barra %6.1f  HP %7.2f/%7.2f  EN %6.1f  MP %6.1f  dueño=%s%s%s" % [
 			i, c.nombre, _pantalla._gauge.get(c, 0.0), c.current_hp, c.max_hp, c.current_energy,
 			c.current_mp, ("local" if d2 == 0 else "peer %d" % d2),
@@ -267,7 +267,7 @@ func _volcado_p() -> void:
 		var e: Combatant = _pantalla._enemies[i]
 		L.append("  [%d] %-14s barra %6.1f  HP %7.2f/%7.2f%s%s" % [
 			i, e.nombre, _pantalla._gauge.get(e, 0.0), e.current_hp, e.max_hp,
-			"" if e.is_alive() else "  [MUERTO]", "  [INVOCADO]" if _pantalla._slots_invocados.has(i) else ""])
+			"" if e.is_alive() else "  [MUERTO]", "  [INVOCADO]" if _pantalla.final_pelea._slots_invocados.has(i) else ""])
 
 	# --- QUE HAY EN PANTALLA (un submenu abierto no es un cuelgue: es que esperan que elijas)
 	L.append("--- PANTALLA ---")

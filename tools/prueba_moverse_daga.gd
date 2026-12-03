@@ -152,7 +152,7 @@ func _correr() -> void:
 	var t0: int = Time.get_ticks_msec()
 	while yo.charging != null and Time.get_ticks_msec() - t0 < 40000:
 		if t._fase == t.Fase.MOVIENDO and combat._player != yo and combat._state == combat.State.WAITING_PLAYER:
-			combat._accion_defender()
+			combat.acciones._accion_defender()
 		await get_tree().process_frame
 	_ver(yo.charging == null, "sale al volver a la barra")
 	await _esperar_a(func() -> bool: return t.crias._deslices.is_empty(), 6.0)

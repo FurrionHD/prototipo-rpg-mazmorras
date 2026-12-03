@@ -93,11 +93,11 @@ func _correr() -> void:
 	tm._pos[al] = cu_a.global_position
 	e.acido_prob = 1.0
 	al.status_resist = 0.0
-	print("    (ya tirada en esta accion: %s)" % combat._pasiva_hecha.has(e))
-	combat._pasiva_hecha.clear()   # un golpe nuevo: la pelea sigue corriendo y pudo pegarle alguien antes
+	print("    (ya tirada en esta accion: %s)" % combat.final_pelea._pasiva_hecha.has(e))
+	combat.final_pelea._pasiva_hecha.clear()   # un golpe nuevo: la pelea sigue corriendo y pudo pegarle alguien antes
 	# DADO FIJO (23/10): ningun estado entra seguro (StatusEffects.PROB_TECHO, 95 %), y sin esto fallaba 1 de cada 20.
 	seed(4242)
-	combat._pasiva_al_golpearle(e, al)
+	combat.pasivas_golpe._pasiva_al_golpearle(e, al)
 	_ver(al.has_status(StatusEffects.Id.DEBIL), "le deja Debil")
 
 	print("2) las dos nubes a la vez (Escupitajo y Exhalar)")
@@ -148,7 +148,7 @@ func _correr() -> void:
 	var caja: Rect2 = tm.bulto_de(e)
 	var r_esperado: float = 45.0 + maxf(caja.size.x, caja.size.y) * 0.5
 	e.current_hp = 0.0
-	combat._morir_enemigo(e)
+	combat.muertes._morir_enemigo(e)
 	await _esperar(5)
 	var muerte: String = "charco8_%d" % cod
 	_ver(tm._charcos.has(muerte), "deja su nube en el suelo, con SU codigo")

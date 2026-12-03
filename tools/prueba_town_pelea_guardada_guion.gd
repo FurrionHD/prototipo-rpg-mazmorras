@@ -118,7 +118,7 @@ func _ready() -> void:
 		t += 0.25
 	_ok(is_instance_valid(mia) and mia.acabada(), "la acabo desde el espejo (%.1f s)" % t)
 	if is_instance_valid(mia):
-		mia._on_continue_pressed()
+		mia.acciones._on_continue_pressed()
 	_ok(await hasta_sala("peleas", func(v): return v == "0", 15.0) and dato_sala("reservas") == "0",
 		"la sala se queda sin peleas ni reservas (%s, %s)" % [dato_sala("peleas"), dato_sala("reservas")])
 	await _fin_solo()

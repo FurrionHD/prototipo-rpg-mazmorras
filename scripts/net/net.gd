@@ -1817,8 +1817,8 @@ func _on_peer_disconnected(id: int) -> void:
 		pe_suya.participantes.erase(id)
 		pe_suya.dobles.erase(id)
 		var mia: Node = peleas._pantalla_combate(pe_suya)
-		if mia != null and mia.has_method("sacar_a"):
-			mia.sacar_a(id)
+		if mia != null and (mia.get("salidas") != null):
+			mia.salidas.sacar_a(id)
 	# Solo avisar de gente que llego a ENTRAR (registrada): un intento rechazado por codigo
 	# tambien dispara esta señal y no es "un jugador que se va".
 	_modales_de.erase(id)

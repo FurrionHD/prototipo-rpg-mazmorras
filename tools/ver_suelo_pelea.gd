@@ -179,20 +179,20 @@ func _correr() -> void:
 		var yo: Combatant = combat._player
 		yo.apply_status(StatusEffects.Id.OPORTUNISTA, 30)
 		# SIN GOLPE (el Filo emponzoñado, una cura): no tiene que entrar nadie.
-		combat.golpeados_en_la_accion.clear()
+		combat.final_pelea.golpeados_en_la_accion.clear()
 		var vida_antes: float = combat._enemies[1].current_hp
 		combat._player = combat._enemies[0]
-		combat._disparar_seguimientos(combat._enemies[1])
+		combat.muertes._disparar_seguimientos(combat._enemies[1])
 		combat._player = yo
 		print("  sin golpe: %s" % ("BIEN, no entra nadie" if is_equal_approx(vida_antes, combat._enemies[1].current_hp)
 			else "MAL: ha entrado sin que nadie pegara"))
 		for obj in [combat._enemies[1], combat._enemies[2]]:
-			combat.golpeados_en_la_accion.append(obj)   # "el compañero le acaba de pegar"
+			combat.final_pelea.golpeados_en_la_accion.append(obj)   # "el compañero le acaba de pegar"
 			print("  seguimiento: yo en %s, pega %s a %s en %s (distancia %.0f)" % [str(t.pos_de(yo).round()),
 				combat._enemies[0].nombre, obj.nombre, str(t.pos_de(obj).round()),
 				t.pies_de(yo).distance_to(t.pies_de(obj))])
 			combat._player = combat._enemies[0]
-			combat._disparar_seguimientos(obj)
+			combat.muertes._disparar_seguimientos(obj)
 			combat._player = yo
 			combat._fx.arrancar_cola()
 			await get_tree().create_timer(1.0, true, false, true).timeout
@@ -212,7 +212,7 @@ func _correr() -> void:
 		var vidas: Dictionary = {}
 		for e in combat._enemies:
 			vidas[e] = (e as Combatant).current_hp
-		combat._accion_atacar()
+		combat.acciones._accion_atacar()
 		var t0: int = Time.get_ticks_msec()
 		var ultima: String = ""
 		while Time.get_ticks_msec() - t0 < 3500:
@@ -233,7 +233,7 @@ func _correr() -> void:
 	# SUELO_DEFENSA=1: pulsa Defender y mira que el muñeco se queda en su postura de defensa.
 	if OS.get_environment("SUELO_DEFENSA") != "":
 		var mun_d: MunecoJugador = t.cuerpo_de(combat._player).get("_muneco")
-		combat._accion_defender()
+		combat.acciones._accion_defender()
 		await get_tree().create_timer(1.5, true, false, true).timeout
 		print("  defensa: postura=%s anim=%s" % [str(mun_d.postura_defensa), mun_d.anim_actual()])
 		# SOLO POR DELANTE: mirando a cada enemigo, y de espaldas a el.

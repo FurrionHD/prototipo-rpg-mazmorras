@@ -132,7 +132,7 @@ func provocador_mio(c: Combatant) -> Combatant:
 # EL DECRETO (07/10, el Rey tirano): el marcado (estado DECRETO), si 'quien' es un subdito del rey y no esta PROVOCADO
 # (la Provocacion del escudo le sigue pudiendo). null = sigue como siempre.
 func presa_por_decreto(quien: Combatant) -> Combatant:
-	if quien == null or not _pantalla.es_subdito(quien):
+	if quien == null or not _pantalla.pasivas_mult.es_subdito(quien):
 		return null
 	var marcado: Combatant = null
 	for c in _pantalla._aliados_vivos():
@@ -313,7 +313,7 @@ func esta_preparando(c: Combatant) -> bool:
 
 
 # La habilidad LISTA de 'e' que corta lo que otro prepara: la que aturde, la que desplaza a lo grande (tiron >=
-# Pantalla.DESPLAZA_CORTA) o la carga que arrolla. null si no tiene ninguna lista.
+# Pantalla._TControlGolpe.DESPLAZA_CORTA) o la carga que arrolla. null si no tiene ninguna lista.
 func habilidad_que_interrumpe(e: Combatant) -> AbilityData:
 	if e == null or e.silenciado():
 		return null
@@ -321,7 +321,7 @@ func habilidad_que_interrumpe(e: Combatant) -> AbilityData:
 		var a: AbilityData = ab
 		if not e.ability_ready(a) or a.invoca_cantidad > 0:
 			continue
-		if absf(a.tiron) >= _pantalla.DESPLAZA_CORTA or (a.carga and a.atraviesa):
+		if absf(a.tiron) >= _pantalla.control_golpe.DESPLAZA_CORTA or (a.carga and a.atraviesa):
 			return a
 		for ef in a.efectos:
 			if ef != null and int(ef.get("estado")) == StatusEffects.Id.ATURDIDO:

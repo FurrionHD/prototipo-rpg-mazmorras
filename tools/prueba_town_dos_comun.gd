@@ -69,7 +69,7 @@ func pulsar(id: int) -> bool:
 
 
 # HUIR DE VERDAD en el mapa (12/10, A8): el sexto boton solo huye pegado al muro de la zona; lejos de el es "Pasar"
-# (combat._huir_es_pasar). El guion no sabe andar, asi que en mi turno pone mi cuerpo en el borde mas cercano y
+# (combat.turno_jugador._huir_es_pasar). El guion no sabe andar, asi que en mi turno pone mi cuerpo en el borde mas cercano y
 # pulsa. Quien lleva la pelea no mira la posicion para dejar huir, solo la recorta a mi circulo.
 func huir() -> bool:
 	var p: Node = pantalla()
@@ -86,11 +86,11 @@ func huir() -> bool:
 
 
 # GASTAR EL TURNO SIN HUIR (28/10): el sexto boton es "Pasar" lejos del muro de la zona y "Huir" pegado a el
-# (combat._huir_es_pasar). El guion lo pulsaba a ciegas y, con su cuerpo en el borde, el grupo huia y la pelea se
+# (combat.turno_jugador._huir_es_pasar). El guion lo pulsaba a ciegas y, con su cuerpo en el borde, el grupo huia y la pelea se
 # cerraba con los enemigos vivos (vueltas con carga: town_dos_peleas 3 veces, town_dos_jugadores 1). En el borde, Defender.
 func pasar_turno() -> bool:
 	var p: Node = pantalla()
-	if p == null or not p._huir_es_pasar():
+	if p == null or not p.turno_jugador._huir_es_pasar():
 		return pulsar(3)
 	return pulsar(5)
 
@@ -149,7 +149,7 @@ func pelear_hasta_el_final(plazo: float) -> bool:
 		if is_instance_valid(p):
 			_ok(p._continue_button.visible and not (p._fx != null and p._fx.ocupado()),
 				"el Continuar sale cuando ya se ha visto el ultimo golpe (a los %.1f s)" % t_c)
-			p._on_continue_pressed()
+			p.acciones._on_continue_pressed()
 	t = 0.0
 	while (Game.en_pelea.hay_pelea_en_pantalla() or Net.peleas._desgaste_pendiente) and t < 10.0:
 		await _esperar(0.25)
@@ -183,7 +183,7 @@ func acercarme(p: Node) -> bool:
 	if paso < 1.0:
 		return false
 	cuerpo.global_position += hacia.normalized() * paso
-	p._refresh_actions()
+	p.turno_jugador._refresh_actions()
 	apuntar_a_tiro(p)
 	return true
 
@@ -213,7 +213,7 @@ func apuntar_a_tiro(p: Node) -> void:
 		var e = enemigos[i]
 		if e != null and e.is_alive() and tm.llega(q, e):
 			p.set("_target_idx", i)
-			p._refresh_actions()
+			p.turno_jugador._refresh_actions()
 			return
 
 

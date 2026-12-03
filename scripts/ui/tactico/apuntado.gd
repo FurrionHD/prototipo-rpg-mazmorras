@@ -40,7 +40,7 @@ func apuntar(ab: AbilityData) -> void:
 	_tm._apuntando = ab
 	_tm._pillados_vistos = -1
 	_tm._andando = false
-	_pantalla._ocultar_cajas()
+	_pantalla.submenus._ocultar_cajas()
 	_mostrar_volver()
 	_refrescar_apunte(_raton_en_mundo())
 

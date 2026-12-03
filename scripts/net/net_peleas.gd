@@ -470,7 +470,7 @@ func _cierre_de(pe: PeleaViva, delta: float) -> void:
 	if pe.participantes.is_empty() or pe.t_cierre >= CIERRE_MAX:
 		print("[pelea] cierro la pelea %d acabada (%d humanos dentro, %.0f s)" % [pe.id, pe.participantes.size(), pe.t_cierre])
 		pe.t_cierre = 0.0
-		p._on_continue_pressed()
+		p.acciones._on_continue_pressed()
 
 
 # A quien le he mandado mis fichas (la sala) y todavia no me ha contestado (0 = a nadie).
@@ -808,12 +808,12 @@ func _retirar_sus_combatientes(peer: int, pe: PeleaViva = null) -> void:
 	if pe == null:
 		pe = Game.pelea
 	var p: Node = _pantalla_combate(pe)
-	if p == null or not p.has_method("sacar_a") or not p.has_method("tiene_en_pie_a"):
+	if p == null or not (p.get("salidas") != null) or not (p.get("salidas") != null):
 		return
-	if not p.tiene_en_pie_a(peer):
+	if not p.salidas.tiene_en_pie_a(peer):
 		return   # ya estaban fuera (la huida individual los retira ella misma antes de llamar aqui)
 	var quien: String = String((Net._peers.get(peer, {}) as Dictionary).get("nombre", "Tu compañero"))
-	p.sacar_a(peer, "%s deja la pelea y se lleva a sus personajes." % quien)
+	p.salidas.sacar_a(peer, "%s deja la pelea y se lleva a sus personajes." % quien)
 
 
 # ME SALGO YO del espejo, por mi cuenta: he pulsado "Continuar" con la pelea ya terminada y no
@@ -1188,7 +1188,7 @@ func meter_dobles(p: Node, quien: int, fichas: Array, pe: PeleaViva = null) -> D
 			break   # la pelea esta llena: los que falten se quedan fuera
 		dobles.append(doble)
 		# Y que la pelea sepa que ese personaje lo mueve EL, no yo: cuando le toque el turno se le
-		# pediran a el los botones (ver combat._begin_player_turn).
+		# pediran a el los botones (ver combat.turno_jugador._begin_player_turn).
 		var suyo: Combatant = Game.estados_mapa.combatant_de_pj(doble)
 		if suyo != null and p.has_method("marcar_dueno"):
 			p.marcar_dueno(suyo, quien)
@@ -1520,7 +1520,7 @@ func _pedir_velocidad(v: float) -> void:
 # ============================================================
 #  CAIDAS A MEDIA PELEA (fase 5 de la BD, 07/10/2026). Decision del jefe: al que se le corta la conexion,
 #  sus personajes se quedan un rato (CORTESIA) y en su turno DEFIENDEN si tienen energia y si no PASAN
-#  (combat.turno_automatico): nunca se queda la pelea parada. Si vuelve a tiempo, recupera el control; si
+#  (combat.salidas.turno_automatico): nunca se queda la pelea parada. Si vuelve a tiempo, recupera el control; si
 #  no, salen, y lo que vivieron (vida, mana, excelia) se apunta en su ficha del mundo en la sala.
 # ------------------------------------------------------------
 const CORTESIA := 60.0
@@ -1544,7 +1544,7 @@ func marcar_caido(peer: int, ident: String = "", motivo: String = "") -> bool:
 	if pe == null or pe.id == 0 or not pe.dobles.has(peer) or _caidos.has(peer):
 		return false
 	var p: Node = _pantalla_combate(pe)
-	if p == null or not p.has_method("caido_de_la_red") or (p.has_method("acabada") and p.acabada()):
+	if p == null or not (p.get("salidas") != null) or (p.has_method("acabada") and p.acabada()):
 		return false
 	pe.participantes.erase(peer)   # sin pantalla: ni instantaneas ni peticiones
 	if ident == "":
@@ -1557,7 +1557,7 @@ func marcar_caido(peer: int, ident: String = "", motivo: String = "") -> bool:
 	_caidos[peer] = {"ident": ident, "t": Time.get_ticks_msec(), "nombre": nombre, "pe": pe}
 	print("[pelea] %s (peer %d) se ha desconectado: sus personajes siguen %.0f s jugando solos" % [nombre, peer, CORTESIA])
 	p._set_log(motivo % nombre if motivo != "" else "%s se ha desconectado: sus personajes defienden solos un rato." % nombre)
-	p.caido_de_la_red(peer)
+	p.salidas.caido_de_la_red(peer)
 	return true
 
 
@@ -1575,8 +1575,8 @@ func _vencer_cortesia() -> void:
 			continue
 		_desgaste_a_la_sala(peer, String(c.get("ident", "")), pe)
 		var p: Node = _pantalla_combate(pe)
-		if p != null and p.has_method("sacar_a"):
-			p.sacar_a(peer, "%s no ha vuelto: sus personajes dejan la pelea." % String(c.get("nombre", "Tu compañero")))
+		if p != null and (p.get("salidas") != null):
+			p.salidas.sacar_a(peer, "%s no ha vuelto: sus personajes dejan la pelea." % String(c.get("nombre", "Tu compañero")))
 
 
 # Lo que vivieron los dobles de un jugador que ya no esta conectado, a la sala (que lo apunta en su ficha
@@ -1651,7 +1651,7 @@ func _vuelve(viejo: int, nuevo: int) -> void:
 		return
 	pe.dobles[nuevo] = pe.dobles[viejo]
 	pe.dobles.erase(viejo)
-	p.cambiar_dueno(viejo, nuevo)
+	p.salidas.cambiar_dueno(viejo, nuevo)
 	if not pe.participantes.has(nuevo):
 		pe.participantes.append(nuevo)
 	var pares: Array = []

@@ -192,7 +192,7 @@ func _verdugo() -> void:
 	var hp: float = yo.current_hp
 	yo.take_damage(1000.0)
 	_ver(is_equal_approx(hp - yo.current_hp, 800.0), "Firme en la carga: un 20 %% menos (%.0f)" % (hp - yo.current_hp))
-	_ver(combat.desplazado(yo, 100.0) == "" and yo.charging == ab, "y moverle ni le corta la carga")
+	_ver(combat.control_golpe.desplazado(yo, 100.0) == "" and yo.charging == ab, "y moverle ni le corta la carga")
 	combat._state = combat.State.WAITING_PLAYER
 	t.ataque_enemigo.recuperar_carga(yo)
 	combat.habilidades._soltar_la_carga()

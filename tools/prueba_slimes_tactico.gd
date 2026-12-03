@@ -307,7 +307,7 @@ func _correr() -> void:
 		var cm: Combatant = crias[1]
 		var cuerpo_m: Node2D = t.cuerpo_de(cm)
 		cm.current_hp = 0.0
-		combat._morir_enemigo(cm)
+		combat.muertes._morir_enemigo(cm)
 		var vio_muerte: bool = false
 		var t5: int = Time.get_ticks_msec()
 		while Time.get_ticks_msec() - t5 < 2500:
@@ -331,7 +331,7 @@ func _correr() -> void:
 	var cu_otro: Node2D = t.cuerpo_de(otro)
 	var p_otro0: Vector2 = cu_otro.global_position
 	Net.activo = true                     # (solo para que cuente como pelea en red)
-	combat._dueno_aliado[otro] = 99       # es de otro humano...
+	combat.salidas._dueno_aliado[otro] = 99       # es de otro humano...
 	var pj_otro: PersonajeData = Game.estados_mapa.pj_de_combatant(otro)
 	pj_otro.set_meta("cuerpo_red", 0)     # ...y este es el cuerpo que me pinta la red
 	Net._avatares[99] = cu_otro
@@ -348,7 +348,7 @@ func _correr() -> void:
 	await get_tree().create_timer(0.5, true, false, true).timeout
 	_ver(cu_otro.global_position.distance_to(p_otro0) < 0.5, "su cuerpo aqui NO se mueve (no es mio)")
 	# La otra mitad: SU maquina (aqui vuelve a ser mio) lo mueve al encajar el golpe.
-	combat._dueno_aliado.erase(otro)
+	combat.salidas._dueno_aliado.erase(otro)
 	pj_otro.remove_meta("cuerpo_red")
 	Net._avatares.erase(99)
 	Net.activo = false
