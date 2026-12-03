@@ -25,6 +25,16 @@ for f in glob.glob(os.path.join(T.RAIZ, *carpeta.split("/"), "*.gd")):
         if n != "_init":
             donde.setdefault(n, set()).add(tema)
 unico = {n: next(iter(t)) for n, t in donde.items() if len(t) == 1}
+# (03/12) Un nombre que existe tambien en OTRO archivo (p.ej. _cerrar en todos los menus) no se toca: has_method("_cerrar") puede ser
+# de cualquiera. Esos se miran a mano.
+fuera = set()
+for f in T.archivos():
+    fa = os.path.abspath(f)
+    if fa != modulo and fa not in ruta_de:
+        fuera |= set(DEF.findall(T.leer(f)))
+for n in list(unico):
+    if n in fuera:
+        del unico[n]
 hechos = 0
 for f in T.archivos():
     t = T.leer(f)

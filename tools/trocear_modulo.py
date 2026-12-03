@@ -54,6 +54,9 @@ NODOS = {
                    DE_PANTALLA | {"multiplayer", "rpc", "rpc_id", "get_multiplayer", "process_mode"}),
     "red": ("scripts/net/net.gd", "scripts/net/red", None, "_red",
             DE_PANTALLA | {"multiplayer", "rpc", "rpc_id", "get_multiplayer", "process_mode"}),
+    # HERRAMIENTAS DE PRUEBAS
+    "simulador": ("tools/simulador_peleas.gd", "tools/simulador", None, "_sim", DE_PANTALLA | {"get_process_delta_time", "reparent"}),
+    "ver_ataques": ("tools/ver_ataques_dirs.gd", "tools/ver_ataques", None, "_va", DE_PANTALLA | DIBUJO | {"get_child", "get_child_count", "position", "global_position"}),
     # EL JUGADOR Y LOS BICHOS DEL MAPA (CharacterBody2D)
     "jugador": ("scripts/actors/player/player.gd", "scripts/actors/player/jugador", None, "_jug",
                 DE_PANTALLA | {"add_to_group", "get_parent", "get_world_2d", "move_and_slide", "collision_mask", "collision_layer",
