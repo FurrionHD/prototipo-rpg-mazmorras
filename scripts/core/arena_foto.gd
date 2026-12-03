@@ -29,7 +29,7 @@ static func sacar(g) -> Dictionary:
 	# Las metas de TODO el equipo (durabilidad, cargas...). Son pocos cientos de diccionarios pequeños.
 	var metas: Dictionary = {}
 	for item in g.objetos.item_meta:
-		var m = g.item_meta[item]
+		var m = g.objetos.item_meta[item]
 		if m is Dictionary:
 			metas[item] = (m as Dictionary).duplicate(true)
 	return {
@@ -51,7 +51,7 @@ static func aplicar(g, foto: Dictionary) -> void:
 			_devolver(pj, pjs[pj])
 	var metas: Dictionary = foto.get("metas", {})
 	for item in metas:
-		var viva = g.item_meta.get(item)
+		var viva = g.objetos.item_meta.get(item)
 		if viva is Dictionary:
 			(viva as Dictionary).clear()
 			(viva as Dictionary).merge((metas[item] as Dictionary).duplicate(true))
