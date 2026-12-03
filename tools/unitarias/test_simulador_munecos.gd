@@ -20,7 +20,7 @@ func _dentro(sitios: Array, centro: Vector2, radio: float) -> int:
 
 
 func test_el_corro_es_el_del_dibujo() -> void:
-	var c: Array = _sim().CORRO_MUNECOS
+	var c: Array = _sim()._TPeleaSim.CORRO_MUNECOS
 	igual(c.size(), 10, "10 muñecos en el corro")
 	var detras: int = 0
 	var delante: int = 0
@@ -44,21 +44,21 @@ func test_el_corro_es_el_del_dibujo() -> void:
 
 
 func test_los_muneco_juntos_separan_areas_pequenas_y_grandes() -> void:
-	var j: Array = _sim().MUNECOS_JUNTOS
+	var j: Array = _sim()._TPeleaSim.MUNECOS_JUNTOS
 	igual(j.size(), 10, "10 muñecos juntos")
 	var centro: Vector2 = j[0]
 	var radio_bola: float = (load("res://resources/spells/bola_fuego.tres") as SpellData).forma_radio
 	var radio_tormenta: float = (load("res://resources/spells/tormenta.tres") as SpellData).forma_radio
 	igual(_dentro(j, centro, radio_bola), 7, "la bola de fuego (radio %.0f) pilla el nucleo de 7" % radio_bola)
 	igual(_dentro(j, centro, radio_tormenta), 10, "la tormenta (radio %.0f) a los 10" % radio_tormenta)
-	cierto(_dentro(_sim().CORRO_MUNECOS, (_sim().CORRO_MUNECOS[5] as Vector2), radio_tormenta) <= 3,
+	cierto(_dentro(_sim()._TPeleaSim.CORRO_MUNECOS, (_sim()._TPeleaSim.CORRO_MUNECOS[5] as Vector2), radio_tormenta) <= 3,
 		"en el corro abierto la tormenta pilla 3 o menos: por eso hacian falta los juntos")
-	cierto(_sim().ESC_MUNECO.has("munecos") and _sim().ESC_MUNECO.has("munecos_juntos") and _sim().ESC_MUNECO.has("muneco"),
+	cierto(_sim()._TPeleaSim.ESC_MUNECO.has("munecos") and _sim()._TPeleaSim.ESC_MUNECO.has("munecos_juntos") and _sim()._TPeleaSim.ESC_MUNECO.has("muneco"),
 		"los tres escenarios de muñecos se tratan como muñeco (no pegan, nivel 1, 12 ciclos, maná de sobra)")
 
 
 func test_los_14_hechizos_de_dano_existen_y_pegan() -> void:
-	var lista: Array = _sim().MAGIAS_DANO
+	var lista: Array = _sim()._TPersonajeSim.MAGIAS_DANO
 	igual(lista.size(), 14, "14 hechizos de daño")
 	for m in lista:
 		var s: SpellData = load("res://resources/spells/%s.tres" % m)
@@ -69,11 +69,11 @@ func test_los_14_hechizos_de_dano_existen_y_pegan() -> void:
 
 func test_el_mago_lleva_los_hechizos_que_se_le_fuerzan() -> void:
 	var sim = _sim().new()
-	var p: PersonajeData = sim._personaje(6, "mago", false, "~rayo;eclipse")
+	var p: PersonajeData = sim.personaje_sim._personaje(6, "mago", false, "~rayo;eclipse")
 	var nombres: Array = p.equipped_spells.map(func(s): return s.resource_path.get_file().get_basename())
 	igual(nombres, ["rayo", "eclipse"], "solo los forzados, en su orden")
-	var normal: PersonajeData = sim._personaje(6, "mago", false, "")
-	igual(normal.equipped_spells.size(), _sim().MAGIAS_MAGO.size(), "sin forzar, los de siempre")
+	var normal: PersonajeData = sim.personaje_sim._personaje(6, "mago", false, "")
+	igual(normal.equipped_spells.size(), _sim()._TPersonajeSim.MAGIAS_MAGO.size(), "sin forzar, los de siempre")
 	sim.free()
 
 
@@ -84,15 +84,15 @@ func test_el_mago_sabe_hasta_donde_llega_cada_hechizo() -> void:
 	for par in [["chorro_agua", "forma_radio"], ["pulso_menor", "forma_radio"], ["brasa", "forma_radio"], ["tormenta", "forma_rango"],
 			["rayo", "forma_rango"]]:
 		var s: SpellData = load("res://resources/spells/%s.tres" % par[0])
-		cerca(sim._alcance_hechizo(s), float(s.get(par[1])), 0.001, "%s llega lo que dice su %s" % [par[0], par[1]])
-		cierto(sim._alcance_hechizo(s) > 0.0, "%s tiene alcance" % par[0])
+		cerca(sim._TPlanesSim._alcance_hechizo(s), float(s.get(par[1])), 0.001, "%s llega lo que dice su %s" % [par[0], par[1]])
+		cierto(sim._TPlanesSim._alcance_hechizo(s) > 0.0, "%s tiene alcance" % par[0])
 
 
 # EL ELEMENTO DE CADA GOLPE Y LOS DISPERSOS (20/11, el jefe: "que diga el elemento de cada golpe: la tormenta, rayo en area y
 # agua no"; "la tormenta no tiene objetivo principal"): las dos columnas nuevas, el gancho del golpe vacio fuera del golpe, y
 # que hechizos van sin principal (los dispersos: sus golpes caen al azar entre los del area).
 func test_elemento_por_golpe_y_dispersos_sin_principal() -> void:
-	var cab: String = _sim().CABECERA_P
+	var cab: String = _sim()._TCorrerSim.CABECERA_P
 	cierto(cab.ends_with("|elemento_por_accion|medio_por_pillado|mejor_golpe_por_accion|enemigo_por_accion"),
 		"las columnas nuevas, al final (la BD las añade sola)")
 	igual(Combatant.elem_golpe, -1, "fuera de un golpe de hechizo el gancho no dice elemento")

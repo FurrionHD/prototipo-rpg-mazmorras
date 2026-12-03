@@ -51,7 +51,11 @@ func test_energia_maxima_sale_del_consolidado() -> void:
 
 # EL GUARDIA: si alguien vuelve a copiar las formulas de la subida en el simulador, esto salta.
 func test_el_simulador_no_copia_la_subida() -> void:
+	# (03/12) el simulador esta en simulador_peleas.gd y sus temas de tools/simulador/: se lee entero
 	var src: String = FileAccess.get_file_as_string("res://tools/simulador_peleas.gd")
+	for f in DirAccess.get_files_at("res://tools/simulador"):
+		if f.ends_with(".gd"):
+			src += FileAccess.get_file_as_string("res://tools/simulador/" + f)
 	cierto(src.contains("bakear_subida("), "el simulador sube de nivel con PersonajeData.bakear_subida")
 	cierto(not src.contains("max_hp_jugador("), "el simulador no lleva su propia copia de max_hp_jugador")
 	cierto(not src.contains("* 0.075"), "ni de las constantes del aguante")
