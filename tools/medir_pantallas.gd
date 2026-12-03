@@ -383,8 +383,8 @@ func _p_maestro() -> void:
 		for q in men._gente():
 			RetratoHorneado.de(q))
 	await _medir("   tecnicas: _pintar_armas", func(): men._pintar_armas(pj))
-	await _medir("   tecnicas: _pintar_tecnicas", func(): MenuScaffold.vaciar(men._lista); men._TBibliotecaMed._pintar_tecnicas(pj, men._arma()))
-	await _medir("   tecnicas: _pintar_ficha", func(): MenuScaffold.vaciar(men._content); men._TBibliotecaMed._pintar_ficha(pj))
+	await _medir("   tecnicas: _pintar_tecnicas", func(): MenuScaffold.vaciar(men._lista); men.biblioteca_med._pintar_tecnicas(pj, men._arma()))
+	await _medir("   tecnicas: _pintar_ficha", func(): MenuScaffold.vaciar(men._content); men.biblioteca_med._pintar_ficha(pj))
 	men.queue_free()
 
 

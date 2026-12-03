@@ -77,7 +77,7 @@ func _ready() -> void:
 		men._sel = men._tecnicas().find(cual)
 		men._rebuild()
 		await _captura("3_antes_de_aprender")
-		men._TBibliotecaMed._aprender(cual)
+		men.biblioteca_med._aprender(cual)
 		await _captura("4_aprendida")
 		var pago: int = antes_dinero - Game.money
 		if pago != cual.precio:
@@ -125,7 +125,7 @@ func _ready() -> void:
 	# dentro de un rito al que ya no se puede volver.
 	if men._banner_idx == Game.BANNER_NOVATO:
 		printerr("[maestro] MAL: el rito agotado sigue abierto y su pestaña ya no está.")
-	elif (men._TBannersMed._pest_banner[Game.BANNER_NOVATO] as Button).visible:
+	elif (men.banners_med._pest_banner[Game.BANNER_NOVATO] as Button).visible:
 		printerr("[maestro] MAL: el rito de novato está agotado y su pestaña sigue en la columna.")
 	else:
 		print("[maestro] OK: al agotarse el cupo, el rito de novato desaparece de la columna.")
@@ -138,7 +138,7 @@ func _ready() -> void:
 	var precio_x10: int = int(Game.gacha.banner(men._banner_idx)["precio_x10"])
 	Game.money = maxi(Game.money, precio_x10 * 3)
 	var antes_gacha: int = Game.money
-	men._TMeditar._meditar_x10()
+	men.meditar._meditar_x10()
 	# EL NETO NO ES EL PRECIO, y comprobarlo asi era una trampa que acabo saltando: los libros
 	# REPETIDOS se venden solos al entrar en la bolsa (ver Game.consumo.add_consumable, del 65% que vuelve al
 	# gacha), asi que una x10 con repetidos devuelve unas monedas y el neto sale por debajo del precio.
@@ -147,8 +147,8 @@ func _ready() -> void:
 	if neto > precio_x10:
 		printerr("[maestro] MAL: la x10 tenía que cobrar %d como mucho y ha cobrado %d." % [
 			precio_x10, neto])
-	elif men._TResumenRes._revelado.size() != 10:
-		printerr("[maestro] MAL: la x10 ha soltado %d libros." % men._TResumenRes._revelado.size())
+	elif men.resumen_res._revelado.size() != 10:
+		printerr("[maestro] MAL: la x10 ha soltado %d libros." % men.resumen_res._revelado.size())
 	else:
 		print("[maestro] OK: la x10 cobra %d (neto %d tras vender repetidos) y reparte 10 libros."
 			% [precio_x10, neto])
@@ -218,13 +218,13 @@ func _ready() -> void:
 	# el tween entre clic y clic, cada carta nace a medio girar, y un toque a media vuelta la TERMINA
 	# en vez de saltarsela (si no, un impaciente se salta justo la buena sin verla). El segundo toque
 	# es el que pasa a la siguiente. Jugando de verdad el giro ya ha acabado y basta con uno.
-	var toques: int = men._TResumenRes._revelado.size() * 2 + 1
+	var toques: int = men.resumen_res._revelado.size() * 2 + 1
 	for i in toques:
-		men._TCartasRes._velo_pulsado(_clic())
-	if men._TCartasRes._res_idx < men._TResumenRes._revelado.size():
+		men.cartas_res._velo_pulsado(_clic())
+	if men.cartas_res._res_idx < men.resumen_res._revelado.size():
 		printerr("[maestro] MAL: tras %d toques sigue en la carta %d de %d." % [
-			toques, men._TCartasRes._res_idx, men._TResumenRes._revelado.size()])
-	elif men._TResumenRes._bt_continuar == null or not is_instance_valid(men._TResumenRes._bt_continuar):
+			toques, men.cartas_res._res_idx, men.resumen_res._revelado.size()])
+	elif men.resumen_res._bt_continuar == null or not is_instance_valid(men.resumen_res._bt_continuar):
 		printerr("[maestro] MAL: al acabar las cartas no ha salido el resumen.")
 	else:
 		print("[maestro] OK: se pasa una carta por clic y al final sale el resumen.")
@@ -259,24 +259,24 @@ func _ready() -> void:
 	if trio.size() == 3:
 		print("[maestro] jerarquía: %s (rareza %d) / %s / %s" % [
 			g_flojo.nombre, int(g_flojo.spell.rareza), sabio3.nombre, curio3.nombre])
-		men._TResumenRes._revelado = trio
-		men._TCartasRes._mostrar_resultados()
+		men.resumen_res._revelado = trio
+		men.cartas_res._mostrar_resultados()
 		for i in trio.size() * 2 + 1:
-			men._TCartasRes._velo_pulsado(_clic())
+			men.cartas_res._velo_pulsado(_clic())
 		await _captura("6b3_familias")
 
 	# Y LOS RESULTADOS CERRADOS, que es como se ve el cartel despues de tirar.
-	men._TCartasRes._cerrar_resultados()
+	men.cartas_res._cerrar_resultados()
 	await _captura("6b2_meditacion_tras_cerrar")
 
 	# EL MODAL DE DETALLES, sus dos pestañas. Es donde vive todo lo que no cabe en la principal, y
 	# las dos hay que mirarlas: la de probabilidades por si los porcentajes se salen de la columna,
 	# y la del historial porque solo tiene contenido DESPUES de tirar (por eso va aqui abajo).
-	men._TDetallesMed._abrir_detalles()
+	men.detalles_med._abrir_detalles()
 	await _captura("6c_detalles_probabilidades")
-	men._TDetallesMed._on_modal_tab(1)
+	men.detalles_med._on_modal_tab(1)
 	await _captura("6d_detalles_historial")
-	men._TDetallesMed._cerrar_detalles()
+	men.detalles_med._cerrar_detalles()
 
 	# EL PITY, CON LA CUENTA A PUNTO DE CANTAR. Se fuerza el contador en vez de tirar 49 veces: lo
 	# que hay que ver en la foto es el "¡la siguiente!" y las dos filas de garantizado, y llegar ahi
@@ -295,9 +295,9 @@ func _ready() -> void:
 	# abierta se ensancha, que las otras se apagan, y que el cartel entero (nombre, destacado, texto
 	# del garantizado) cambia con ella. Una sola foto no lo enseña.
 	for bi in Game.gacha.BANNERS.size():
-		men._TBannersMed._pick_banner(bi)
+		men.banners_med._pick_banner(bi)
 		await _captura("6g_banner_%d" % bi)
-	men._TBannersMed._pick_banner(Game.gacha.BANNER_ATAQUE)
+	men.banners_med._pick_banner(Game.gacha.BANNER_ATAQUE)
 	men._rebuild()
 
 	# Y LA TIRADA GARANTIZADA. Es la unica foto donde se ve la carta BUENA -- nombre del color de su
@@ -308,18 +308,18 @@ func _ready() -> void:
 	# pasado por _rebuild, pero no por _meditar, asi que sigue donde estaba. Se repone por si acaso,
 	# que esta foto no vale nada si la tirada no es la garantizada.
 	est["n"][Upgrades.Rareza.EPICO] = int(pity_b[Upgrades.Rareza.EPICO]) - 1
-	men._TMeditar._meditar_x1()
+	men.meditar._meditar_x1()
 	# La animacion previa tambien entra aqui, y esta foto es de la CARTA del garantizado: saltarsela
 	# es lo que deja el revelado montado. Sus fotos ya se han sacado arriba.
 	if men._ritual != null and is_instance_valid(men._ritual):
 		men._ritual.saltar()
 		await get_tree().process_frame
 		await get_tree().process_frame
-	if men._TResumenRes._revelado.is_empty() or int(men._TResumenRes._revelado[0].get("pity", -1)) < 0:
+	if men.resumen_res._revelado.is_empty() or int(men.resumen_res._revelado[0].get("pity", -1)) < 0:
 		printerr("[maestro] MAL: con el contador en %d la tirada tenía que ser la garantizada."
 			% (int(pity_b[Upgrades.Rareza.EPICO]) - 1))
 	else:
-		var s_pity: SpellData = men._TResumenRes._revelado[0].get("spell")
+		var s_pity: SpellData = men.resumen_res._revelado[0].get("spell")
 		print("[maestro] OK: el garantizado da %s (rareza %d)." % [
 			s_pity.nombre if s_pity != null else "?", int(s_pity.rareza) if s_pity != null else -1])
 	await _captura("6f_meditacion_garantizado")
@@ -345,14 +345,14 @@ func _ready() -> void:
 		if abrir == null:
 			abrir = t
 	if abrir != null:
-		men._TBibliotecaMed._ver_libro(abrir)
+		men.biblioteca_med._ver_libro(abrir)
 	# SE COMPRUEBA QUE SE HA ABIERTO. Sin esto, la vez anterior salio una foto identica a la de la
 	# lista —no habia ni un tocho leido, asi que no se abrio ninguno— y la ficha de la derecha se
 	# quedo sin mirar. Una captura que sale "bien" porque no ha pasado nada es peor que un error.
-	if men._TBibliotecaMed._libro_abierto == null:
+	if men.biblioteca_med._libro_abierto == null:
 		printerr("[maestro] MAL: no se ha abierto ningún libro; la ficha de la derecha no se ve.")
 	else:
-		print("[maestro] libro abierto en la ficha: %s" % men._TBibliotecaMed._libro_abierto.nombre)
+		print("[maestro] libro abierto en la ficha: %s" % men.biblioteca_med._libro_abierto.nombre)
 	await _captura("8_biblioteca_abierta")
 	men._tab = 0
 	men._rebuild()
@@ -393,7 +393,7 @@ func _comprobar_marca(men: Node) -> void:
 	var salen: Array = []
 	var todas: Array = men._plantillas()
 	for i in todas.size():
-		if men._TBibliotecaMed._la_lleva(pj, todas[i]):
+		if men.biblioteca_med._la_lleva(pj, todas[i]):
 			salen.append(String(todas[i].resource_path))
 	esperadas.sort()
 	salen.sort()

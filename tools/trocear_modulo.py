@@ -73,7 +73,7 @@ def alias_de(t, acceso, propio):
 
 def scripts_de(t, ruta):
     """Nombres de const/var que son el SCRIPT del modulo (preload/load)."""
-    return set(re.findall(r"\b(\w+)\s*(?::[^=\n]*)?=\s*(?:pre)?load\(\"res://%s\"\)" % re.escape(ruta), t))
+    return set(re.findall(r"\b(\w+)\s*(?::[^=\n]*)?=\s*(?:pre)?load\(\"res://%s\"\)(?!\s*\.new)" % re.escape(ruta), t))
 
 
 def main():
