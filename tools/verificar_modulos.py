@@ -173,5 +173,31 @@ for f in archivos:
             if propio:
                 mirar(rel, lin, propio, d, temas)
 
+# (4) LOS TEMAS DE LA PANTALLA (combat.gd): <pre>.<tema>.<x> tiene que existir, y <pre>.<x> no puede ser algo que ya se fue a un tema.
+temas_p = {}
+for tema, clase in M.temas_de(c).items():
+    m = re.search(r"^const %s = preload\(\"res://([^\"]+)\"\)" % clase, c, re.M)
+    if m:
+        temas_p[tema] = defs(T.leer(os.path.join(T.RAIZ, *m.group(1).split("/"))))
+if temas_p:
+    de_c = defs(c)
+    idos = set().union(*temas_p.values()) - de_c - OBJ - {"_pantalla"}
+    pre_p = re.compile(r"(?<![\w.])(%s)\.(\w+)(?:\.(\w+))?" % M.PRE_PANTALLA)
+    for f in archivos:
+        rel = os.path.relpath(f, T.RAIZ)
+        es_c = os.path.abspath(f) == os.path.abspath(COMBAT)
+        for n, l in enumerate(limpio(T.leer(f)).split("\n"), 1):
+            for m in pre_p.finditer(l):
+                p, a, b = m.groups()
+                if a in temas_p:
+                    if b and b not in temas_p[a] and b not in OBJ:
+                        mal(rel, n, "%s.%s.%s" % (p, a, b))
+                elif a in idos and p in ("_pantalla", "pantalla", "combat", "_combat"):
+                    mal(rel, n, "%s.%s (se fue a un tema)" % (p, a))
+            if es_c:
+                for m in re.finditer(r"(?<![\w.])(\w+)\.(\w+)", l):
+                    if m.group(1) in temas_p and m.group(2) not in temas_p[m.group(1)] and m.group(2) not in OBJ:
+                        mal(rel, n, "%s.%s" % m.groups())
+
 print("VERIFICACION DE MODULOS:", "limpia" if fallos == 0 else "%d problemas" % fallos)
 sys.exit(1 if fallos else 0)

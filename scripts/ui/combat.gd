@@ -49,6 +49,10 @@ extends Control
 # Lo que la red o Game llaman por su nombre queda como PUENTE al final de este archivo. Comprobar tras
 # tocar: tools/verificar_pantalla.py y la huella del combate (tools/prueba_huella_combate.tscn).
 const CombatObjetos = preload("res://scripts/ui/combat_objetos.gd")
+# RELOJ DE LA PELEA (03/12): tiempo de JUEGO en ms (la suma de los delta). Las esperas de la pelea (impactos, chips, crias,
+# el latido del ATB...) van con el y no con Time.get_ticks_msec: jugando es lo mismo, y con --fixed-fps la huella sale exacta.
+var reloj_ms: int = 0
+var _reloj_s: float = 0.0
 var objetos = CombatObjetos.new(self)
 const CombatHabilidades = preload("res://scripts/ui/combat_habilidades.gd")
 var habilidades = CombatHabilidades.new(self)
@@ -2056,6 +2060,8 @@ func _tick_platos(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	_reloj_s += delta
+	reloj_ms = int(_reloj_s * 1000.0)
 	# (18/11) ECOLOCALIZACION: en el turno de uno de los tuyos con el set, los de las sombras se ven y se pueden elegir.
 	Combatant.ve_sombras = _state == State.WAITING_PLAYER and _player != null and _player.runa_eco
 	# ESPEJO: acercar las barras a su objetivo ANTES de pintar, para que la linea de tiempo salga

@@ -94,7 +94,7 @@ func _recoger_de_la_arena(delta: float) -> void:
 				and not arena.contiene((n as Node2D).global_position):
 			de_fuera.append(n)
 	arena.vigilar(de_fuera)
-	var ahora: int = Time.get_ticks_msec()
+	var ahora: int = _pantalla.reloj_ms
 	for n in PisoVivo.nodos_de(_pantalla, &"enemy"):
 		if not is_instance_valid(n) or not (n is Node2D) or not arena.contiene((n as Node2D).global_position):
 			continue

@@ -557,7 +557,7 @@ func _efectos_cazador(combat: Node, ca: Combatant, yo: Combatant) -> void:
 	ca.apply_status(StatusEffects.Id.EN_SOMBRAS)
 	tm.escondidos._sombras_visibles(false, 0.016)
 	_ok(_hojas_de(arena).has("charco_cazador"), "al volver a esconderse: el charco de niebla")
-	_ok(cu.visible and int(cu.get_meta(&"fundiendo_hasta", 0)) > Time.get_ticks_msec(), "y se le ve mientras se funde")
+	_ok(cu.visible and int(cu.get_meta(&"fundiendo_hasta", 0)) > combat.reloj_ms, "y se le ve mientras se funde")
 	# (20/11) EN EL ESPEJO el bicho es un maniqui sin los numeros de su ficha (paciencia_turnos = 0): tambien se funde
 	var pt: int = ca.paciencia_turnos
 	ca.paciencia_turnos = 0
@@ -566,7 +566,7 @@ func _efectos_cazador(combat: Node, ca: Combatant, yo: Combatant) -> void:
 	cu.remove_meta(&"fundiendo_hasta")
 	ca.apply_status(StatusEffects.Id.EN_SOMBRAS)
 	tm.escondidos._sombras_visibles(false, 0.016)
-	_ok(int(cu.get_meta(&"fundiendo_hasta", 0)) > Time.get_ticks_msec(), "en el espejo (sin sus numeros) tambien se funde")
+	_ok(int(cu.get_meta(&"fundiendo_hasta", 0)) > combat.reloj_ms, "en el espejo (sin sus numeros) tambien se funde")
 	ca.paciencia_turnos = pt
 	await _esperar(2)
 

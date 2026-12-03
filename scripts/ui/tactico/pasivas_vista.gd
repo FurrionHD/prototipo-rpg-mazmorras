@@ -91,7 +91,7 @@ func _dibujo_pasiva(ev: Dictionary, vuelo: float) -> void:
 
 func _tick_posadas() -> void:
 	var dt: float = delta_posadas()
-	_t_posadas = Time.get_ticks_msec()
+	_t_posadas = _pantalla.reloj_ms
 	for e in _pantalla._enemies:
 		if e.posada_mult == 1.0 or _tm.cuerpo_de(e) == null:
 			continue
@@ -268,12 +268,12 @@ func _tick_jabali() -> void:
 		# LE ARDE EL MUSGO: su animacion y las llamas; la variante pelada, al acabar.
 		if pelado and not antes.begins_with("pelado") and not _jabali_quema.has(cu):
 			var ritmo: float = maxf(BarridoAire.ritmo, 0.05)
-			_jabali_quema[cu] = Time.get_ticks_msec() + int(JabaliAire.T_LLAMARADA / ritmo * 1000.0)
+			_jabali_quema[cu] = _pantalla.reloj_ms + int(JabaliAire.T_LLAMARADA / ritmo * 1000.0)
 			_tm.gestos.gesto_bicho_en_mapa(e, &"quemandose", JabaliAire.T_LLAMARADA)
 			JabaliAire.quema(arena, caja.get_center(), mira, sem)
 			continue
 		if _jabali_quema.has(cu):
-			if Time.get_ticks_msec() < int(_jabali_quema[cu]):
+			if _pantalla.reloj_ms < int(_jabali_quema[cu]):
 				continue
 			_jabali_quema.erase(cu)
 		# LOS COLMILLOS: se parten al ACABAR la Cornada (no a mitad de la cornada).
@@ -324,7 +324,7 @@ func _tick_costra() -> void:
 		# ('cuaja_hasta', _chupasimas_pixel); hasta entonces sigue con la hoja sin costra. Si la chupada aun no ha llegado a
 		# dibujarse (en el espejo la instantanea puede ir delante), se espera un poco a que la apunte.
 		if nace_sin and not rota and _costra_var.has(cu):
-			var ahora: int = Time.get_ticks_msec()
+			var ahora: int = _pantalla.reloj_ms
 			if not _costra_desde.has(cu):
 				_costra_desde[cu] = ahora
 			if ahora < maxi(int(_costra_desde[cu]) + ESPERA_CUAJA_MS, int(cu.get_meta(&"cuaja_hasta", 0))):
@@ -383,7 +383,7 @@ var _estatuas: Dictionary = {}   # Combatant -> {piedra: bool, f: lo gris que es
 var _t_posadas: int = 0
 
 func delta_posadas() -> float:
-	var ahora: int = Time.get_ticks_msec()
+	var ahora: int = _pantalla.reloj_ms
 	var d: float = clampf(float(ahora - _t_posadas) / 1000.0, 0.0, 0.1) if _t_posadas > 0 else 0.0
 	return d
 

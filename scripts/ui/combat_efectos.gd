@@ -569,7 +569,7 @@ func _refrescar_chips(c: Combatant, bloque: Dictionary, idx: int, forzar: bool =
 				r[0] = c
 				r[2] = idx
 				return
-		_chips_retenidos.append([c, bloque, idx, Time.get_ticks_msec()])
+		_chips_retenidos.append([c, bloque, idx, _pantalla.reloj_ms])
 		return
 	for hijo in box.get_children():
 		hijo.queue_free()
@@ -657,7 +657,7 @@ func _capa_paso(st: Dictionary, visto: float, real: float, pend: bool, n: int) -
 		return visto
 	if bool(st["pend"]) or real >= visto or not _pantalla._espejo:
 		return real
-	var ahora: int = Time.get_ticks_msec()
+	var ahora: int = _pantalla.reloj_ms
 	if int(st["desde"]) < 0:
 		st["desde"] = ahora
 	return real if ahora - int(st["desde"]) >= ESPERA_CAPA_MS else visto
@@ -674,7 +674,7 @@ func _golpe_por_ver(bloque: Dictionary) -> bool:
 func soltar_chips_retenidos() -> void:
 	if _chips_retenidos.is_empty():
 		return
-	var ahora: int = Time.get_ticks_msec()
+	var ahora: int = _pantalla.reloj_ms
 	for r in _chips_retenidos.duplicate():
 		var b: Dictionary = r[1]
 		if _golpe_por_ver(b) and ahora - int(r[3]) < CHIPS_RETENCION_MAX_MS:

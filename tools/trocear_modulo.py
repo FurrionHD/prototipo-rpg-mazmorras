@@ -27,13 +27,20 @@ DIBUJO = {"draw_arc", "draw_circle", "draw_line", "draw_polyline", "draw_rect", 
           "draw_set_transform", "draw_string", "draw_texture", "draw_texture_rect", "draw_texture_rect_region", "draw_primitive",
           "draw_polyline_colors", "draw_dashed_line", "draw_circle_arc", "queue_redraw", "get_rect", "size", "get_global_transform",
           "set_anchors_and_offsets_preset", "mouse_filter", "process_mode", "clip_contents", "modulate", "get_viewport_rect"}
+DE_PANTALLA = {"add_child", "call_deferred", "get_tree", "get_viewport", "get_viewport_rect", "is_inside_tree", "queue_free",
+               "set_anchors_and_offsets_preset", "set", "get", "create_tween", "get_node", "has_node", "get_node_or_null",
+               "set_process", "set_process_input", "remove_child", "move_child", "get_children"}
 NODOS = {
     "hechizos": ("scripts/fx/capa_hechizos.gd", "scripts/fx/hechizos", None, "_c", DIBUJO),
+    # LA PANTALLA DE COMBATE (combat.gd): sus temas llegan a ella por _pantalla, como los modulos; desde fuera, <x>.<tema>.<funcion>
+    "pantalla": ("scripts/ui/combat.gd", "scripts/ui/pantalla", None, "_pantalla", DE_PANTALLA),
 }
+# Como se llama a la pantalla desde fuera (los modulos: _pantalla; la escena: combat; las pruebas: pelea, espejo...)
+PRE_PANTALLA = r"(?:_pantalla|pantalla|combat|_combat|pelea|_pelea|espejo|anfitrion|cp|pv|_espejo|mia|pt|host|_host)"
 
 
 def temas_de(txt):
-    return dict(re.findall(r"^var (\w+): (_T\w+)   # ", txt, re.M))
+    return dict(re.findall(r"^var (\w+): (_T\w+)(?: = _T\w+\.new\(self\))?   # ", txt, re.M))
 
 
 def alias_de(t, acceso, propio):
@@ -96,7 +103,7 @@ def main():
     es_preload = {n for n, p in por.items() if p.tipo == "const" and re.search(r"=\s*preload\(", p.texto)}
     cand = {n for n, p in por.items() if p.tipo in ("const", "var", "enum") and n not in es_preload and usos[n] and n != "_pantalla"
             and not (p.tipo == "var" and (n in cadenas or p.texto.lstrip().startswith("@") or re.search(r":\s*\n\s+(get|set)\b", p.texto)
-                                          or re.match(r"var \w+: _T\w+   # ", p.texto)))}
+                                          or re.match(r"var \w+: _T\w+(?: = _T\w+\.new\(self\))?   # ", p.texto)))}
     cambia = True
     while cambia:
         cambia = False
@@ -156,14 +163,18 @@ def main():
     if MARCA not in resto:
         aviso = "\n# LOS TEMAS (03/12): cada cosa en su archivo de %s/. LO NUEVO VA EN SU TEMA, no aqui.\n%s" % (carpeta, MARCA)
         if es_nodo:
-            m = re.search(r"^func _init\(", resto, re.M)
+            m = re.search(r"^func _init\(", resto, re.M) or re.search(r"^func ", resto, re.M)
             resto = resto[:m.start()] + aviso.lstrip("\n") + "\n\n" + resto[m.start():]
         else:
             m = re.search(r"^var _pantalla[^\n]*\n", resto, re.M)
             resto = resto[:m.end()] + aviso + resto[m.end():]
-    linea = 'const %s = preload("res://%s/%s.gd")\nvar %s: %s   # %s\n' % (clase, carpeta, tema, tema, clase, cabecera.split(":")[0].strip().lower())
+    sin_init = es_nodo and not re.search(r"^func _init\(", resto, re.M)
+    nace = " = %s.new(self)" % clase if sin_init else ""   # sin _init (combat.gd): nace en su propia linea, como los modulos
+    linea = 'const %s = preload("res://%s/%s.gd")\nvar %s: %s%s   # %s\n' % (clase, carpeta, tema, tema, clase, nace, cabecera.split(":")[0].strip().lower())
     resto = resto.replace(MARCA, linea + MARCA)
-    if es_nodo:
+    if sin_init:
+        k = 1
+    elif es_nodo:
         resto, k = re.subn(r"(^func _init\([^)]*\)[^\n]*:\n)", r"\1\t%s = %s.new(self)\n" % (tema, clase), resto, count=1, flags=re.M)
     else:
         resto, k = re.subn(r"(^func _init\(pantalla: Pantalla\) -> void:\n\t_pantalla = pantalla\n)", r"\1\t%s = %s.new(pantalla)\n" % (tema, clase), resto, flags=re.M)
@@ -179,6 +190,11 @@ def main():
     escribir(MOD, resto)
 
     alt = "|".join(sorted(map(re.escape, mudadas), key=len, reverse=True))
+    fuera_def = set()
+    for f, t in todo.items():
+        if os.path.abspath(f) != os.path.abspath(MOD):
+            fuera_def |= set(re.findall(r"^\s*(?:static\s+)?(?:func|var|const|signal)\s+(\w+)", t, re.M))
+    unicos = mudadas - fuera_def
     n_f = 0
     for f, t in todo.items():
         if os.path.abspath(f) in (os.path.abspath(MOD), os.path.abspath(ruta)):
@@ -188,6 +204,14 @@ def main():
             kn = re.search(r"^class_name\s+(\w+)", txt, re.M)
             if kn:   # CapaHechizos.X (lo estatico) -> CapaHechizos._TTema.X
                 t2 = re.sub(r"(?<![\w.])%s\.(%s)\b" % (kn.group(1), alt), lambda m: "%s.%s.%s" % (kn.group(1), clase, m.group(1)), t2)
+            if modulo == "pantalla":
+                # _pantalla/combat/pantalla son siempre la pantalla; los demas (pelea, espejo...) a veces son otra cosa (PeleaViva):
+                # con esos solo los nombres que no existen en ningun otro archivo.
+                t2 = re.sub(r"(?<![\w.])(_pantalla|pantalla|combat|_combat)\.(%s)\b" % alt,
+                            lambda m: "%s.%s.%s" % (m.group(1), tema, m.group(2)), t2)
+                if unicos:
+                    alt_u = "|".join(sorted(map(re.escape, unicos), key=len, reverse=True))
+                    t2 = re.sub(r"(?<![\w.])(%s)\.(%s)\b" % (PRE_PANTALLA, alt_u), lambda m: "%s.%s.%s" % (m.group(1), tema, m.group(2)), t2)
         else:
             t2 = re.sub(r"\b%s\.(%s)\b" % (acceso, alt), lambda m: "%s.%s.%s" % (acceso, tema, m.group(1)), t)
             al = alias_de(t, acceso, propio)

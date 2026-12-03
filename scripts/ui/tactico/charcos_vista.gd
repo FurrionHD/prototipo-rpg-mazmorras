@@ -241,7 +241,7 @@ func _tick_olor() -> void:
 		if (e as Combatant).is_alive() and (e as Combatant).olor_sangre_mult != 1.0 and _tm.cuerpo_de(e) != null \
 				and not (e as Combatant).en_sombras():
 			huelen.append(e)
-	var ahora: int = Time.get_ticks_msec()
+	var ahora: int = _pantalla.reloj_ms
 	for c in _pantalla._aliados:
 		var sangra: bool = not huelen.is_empty() and (c as Combatant).is_alive() \
 			and (c as Combatant).has_status(StatusEffects.Id.SANGRADO) and _tm.cuerpo_de(c) != null

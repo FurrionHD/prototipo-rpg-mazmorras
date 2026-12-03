@@ -51,7 +51,7 @@ func lanzar_cria(cria: Combatant, data: EnemyData, origen: Vector2, hasta: Vecto
 	var slot: int = _pantalla._enemies.find(cria)
 	if slot < 0:
 		return
-	_sitios_cria.append([hasta, Time.get_ticks_msec()])
+	_sitios_cria.append([hasta, _pantalla.reloj_ms])
 	_vuelo_cria[slot] = [hasta, con_gota, col, de_grieta]
 	# EL VUELO VIAJA YA (13/10, C3 del playtest 11/10), en el paquete de ESTA accion, delante del escupitajo del Rey.
 	# Antes salia al ponerle cuerpo (cria_con_cuerpo), y en red el cuerpo lo crea el dueño del piso, que es otro
@@ -112,7 +112,7 @@ func _salir_de_grieta(c: Combatant, semilla: int) -> void:
 			d_c = d
 	var cuerpo: Node2D = _tm.cuerpo_de(c)
 	var hoyo: Vector2 = cuerpo.global_position if cuerpo != null else Vector2(d_c.get("hasta", _tm.pos_de(c)))
-	var ahora: int = Time.get_ticks_msec()
+	var ahora: int = _pantalla.reloj_ms
 	var ya: bool = false
 	for g in _grietas_vistas.duplicate():
 		if ahora - int(g[1]) > 2500:
@@ -148,7 +148,7 @@ func cabe_cria(p: Vector2, data: EnemyData, holgura: float = 4.0) -> bool:
 				co.position += _tm.pos_de(c) - otro.global_position
 				if Cuerpos.hueco_entre(caja, co) < holgura:
 					return false
-	var ahora: int = Time.get_ticks_msec()
+	var ahora: int = _pantalla.reloj_ms
 	for sc in _sitios_cria:
 		if ahora - int(sc[1]) <= 4000 and (sc[0] as Vector2).distance_to(p) < SEPARA_CRIA:
 			return false

@@ -262,7 +262,9 @@ def _juzgar(texto: str, codigo, colgada: bool):
     exito = bool(R_EXITO.search(texto))
     if colgada:
         return "COLGADA", fallos + motor
-    if codigo != 0 or fallos or (motor and not exito):
+    # (03/12) un SCRIPT ERROR es MAL aunque la prueba diga TODO BIEN: asi se escondian llamadas rotas al trocear (las pruebas de
+    # arboles pasaban con 28 funciones que ya no existian). En el banco de 0e7b948d no salia ninguno: no hay ruido que tapar.
+    if codigo != 0 or fallos or motor:
         return "MAL", fallos + motor
     if exito:
         return "BIEN", []

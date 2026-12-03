@@ -514,7 +514,7 @@ func anotar_desliz(c: Combatant, hasta: Vector2, modo: int, golpes: int) -> void
 		d["cria"] = true
 		d["armado"] = true
 		d["tope"] = INF if golpes > 0 else 0.0
-		d["nace"] = Time.get_ticks_msec()
+		d["nace"] = _pantalla.reloj_ms
 
 
 # Su gesto ha arrancado: el paso de ANTES y el avance salen ya; el de TRAS espera a que acaben los golpes.
@@ -595,7 +595,7 @@ func _tick_deslices(delta: float) -> void:
 		# (31/10) la rata de la Llamada: sale de la grieta de un salto, a la vista (sin bola de baba).
 		var de_grieta: bool = cria and int(d["golpes"]) == 2
 		# EN EL ESPEJO el cuerpo de la cria puede llegar un pelin despues que su vuelo: se le espera (un rato).
-		if cria and cuerpo == null and c.is_alive() and Time.get_ticks_msec() - int(d.get("nace", 0)) < 3000:
+		if cria and cuerpo == null and c.is_alive() and _pantalla.reloj_ms - int(d.get("nace", 0)) < 3000:
 			continue
 		if cuerpo == null or not c.is_alive():
 			_tm.crias._deslices.erase(d)

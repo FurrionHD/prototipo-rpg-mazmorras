@@ -154,7 +154,7 @@ func _correr() -> void:
 		cu_c.remove_meta(&"cuaja_hasta")
 	t.pixel_bichos._chupasimas_pixel(arena, _ev(CombatFX.Estilo.SIMA_CHUPADA, &"drenaje"), CombatFX.Estilo.SIMA_CHUPADA, coa, yo, 0.2, 1.0)
 	t.pixel_bichos._chupasimas_pixel(arena, _ev(CombatFX.Estilo.SIMA_CHUPADA, &"drenaje"), CombatFX.Estilo.SIMA_CHUPADA, coa, yo, 0.2, 1.0)
-	_ver(_hojas(arena, "cuaja_coagulo") == 1 and int(cu_c.get_meta(&"cuaja_hasta", 0)) > Time.get_ticks_msec(),
+	_ver(_hojas(arena, "cuaja_coagulo") == 1 and int(cu_c.get_meta(&"cuaja_hasta", 0)) > combat.reloj_ms,
 		"el Coagulo: se le cuaja la costra (una vez aunque chupe a dos) y apunta cuando acaba")
 	_limpiar(arena)
 	t.pixel_bichos._chupasimas_pixel(arena, _ev(CombatFX.Estilo.SIMA_CHUPADA, &"drenaje"), CombatFX.Estilo.SIMA_CHUPADA, mad, yo, 0.2, 1.0)
@@ -166,7 +166,7 @@ func _correr() -> void:
 	var ed: EnemyData = load(RUTA)
 	var sf_con: SpriteFrames = SpritesEnemigo.frames_variante(ed, &"coagulo", &"costra")
 	var spr: AnimatedSprite2D = cu_c.get("_sprite")
-	cu_c.set_meta(&"cuaja_hasta", Time.get_ticks_msec() + 700)
+	cu_c.set_meta(&"cuaja_hasta", combat.reloj_ms + 700)
 	coa.costra = 30.0
 	coa.vis_costra = 30.0
 	t.pasivas_vista._tick_costra()

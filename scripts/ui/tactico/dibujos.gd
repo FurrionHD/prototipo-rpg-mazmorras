@@ -443,7 +443,7 @@ func _dibujo_mapa(ev: Dictionary, vuelo: float) -> void:
 			var eco: PasivaAire = PasivaAire.sobre_cuerpo(arena, PasivaAire.Modo.ECO, caja_a, _tm.bulto_de(v), _tm.pies_de(v), semilla,
 				vuelo, ritmo)
 			if eco != null:
-				_tm.cuerpo_de(v).set_meta(&"revelado_hasta", Time.get_ticks_msec()
+				_tm.cuerpo_de(v).set_meta(&"revelado_hasta", _pantalla.reloj_ms
 					+ int((eco._viaje - vuelo + REVELADO_ECO) * 1000.0 / maxf(ritmo, 0.05)))
 		var col_s: Color = a.color_visual if a != null else Color(0.52, 0.46, 0.3)
 		SimaAire.sobre_cuerpo(arena, int(_MODO_SIMA[estilo]), caja_a, _tm.bulto_de(v), _tm.pies_de(v), col_s, semilla, vuelo, ritmo,

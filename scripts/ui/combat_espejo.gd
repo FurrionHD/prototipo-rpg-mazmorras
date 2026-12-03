@@ -1228,7 +1228,7 @@ func _difundir_atb(delta: float) -> void:
 	var paq: PackedByteArray = empaquetar_atb(r,
 		_pantalla.turno_mapa.estado_red())
 	# SOLO SI CAMBIA (29/10): mientras alguien elige, las barras estan quietas. Un latido por si se pierde el ultimo.
-	var ahora: int = Time.get_ticks_msec()
+	var ahora: int = _pantalla.reloj_ms
 	if paq == _ult_atb and ahora - _ult_atb_ms < LATIDO_ATB_MS:
 		return
 	_ult_atb = paq
@@ -1874,7 +1874,7 @@ func _toca_apagar(b: Dictionary, es_aliado: bool) -> bool:
 		b["fx_apagar"] = true   # y cuando aterricen, la cola lo apaga (CombatFX._soltar_apagado)
 		b["fx_apagar_aliado"] = es_aliado
 		return false
-	var ahora: float = Time.get_ticks_msec() / 1000.0
+	var ahora: float = _pantalla.reloj_ms / 1000.0
 	if not b.has("cero_desde"):
 		b["cero_desde"] = ahora
 		# Si su golpe llega en la espera, la cola lo apaga al aterrizar (CombatFX._soltar_apagado).

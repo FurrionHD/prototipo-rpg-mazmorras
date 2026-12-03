@@ -260,7 +260,7 @@ func _chupasimas_pixel(arena: Node, ev: Dictionary, estilo: int, a: Combatant, v
 				var sale: float = espera + _CUAJA_SALE / 11.0
 				EfectoPixel.lanzar(arena, "chupasimas", "cuaja_" + _costra_de(a), EfectoPixel.centro_sprite(cu_a, _tm.pies_de(a)),
 					SpriteLienzo.dir8(_tm.gestos._mirada_de(cu_a)), cu_a, sale, -1.0, ritmo)
-				cu_a.set_meta(&"cuaja_hasta", Time.get_ticks_msec()
+				cu_a.set_meta(&"cuaja_hasta", _pantalla.reloj_ms
 					+ int((sale + _CUAJA_LISTA / 11.0) * 1000.0 / maxf(ritmo, 0.05)))
 		CombatFX.Estilo.ABERRACION_RAYO:
 			# UN HAZ POR RAYO aunque la linea pille a varios
@@ -379,7 +379,7 @@ func _caida_luna(ev: Dictionary, a: Combatant, v: Combatant, vuelo: float) -> vo
 	# UNA POR ACCION aunque pille a varios: cada golpe trae su semilla, asi que va por quien la lanza y un rato (no por
 	# la semilla, que con tres alcanzados la hacia caer tres veces)
 	var clave: String = "caida:%d" % a.get_instance_id()
-	var ahora: int = Time.get_ticks_msec()
+	var ahora: int = _pantalla.reloj_ms
 	for k in _media_luna_hecha.keys():
 		if ahora - int(_media_luna_hecha[k]) > UNA_POR_ACCION_MS:
 			_media_luna_hecha.erase(k)
@@ -397,7 +397,7 @@ func _caida_luna(ev: Dictionary, a: Combatant, v: Combatant, vuelo: float) -> vo
 
 func _media_luna_pixel(arena: Node, ev: Dictionary, a: Combatant, v: Combatant, vuelo: float, ritmo: float) -> void:
 	var clave: String = "media:%d" % a.get_instance_id()   # (una por accion: ver _caida_luna)
-	var ahora: int = Time.get_ticks_msec()
+	var ahora: int = _pantalla.reloj_ms
 	for k in _media_luna_hecha.keys():
 		if ahora - int(_media_luna_hecha[k]) > UNA_POR_ACCION_MS:
 			_media_luna_hecha.erase(k)
@@ -472,7 +472,7 @@ func _al_fundirse(e: Combatant, cu: Node2D) -> void:
 		EfectoPixel.lanzar(arena, "acechador", "charco_" + _variante_sombra(e), _tm.pies_de(e))
 	if _tm.gestos._tiene_anim_bicho(cu, "fundirse") or _tm.gestos._tiene_anim_bicho(cu, "fundirse_0"):
 		_tm.gestos.gesto_bicho_en_mapa(e, &"fundirse", -1.0)
-		cu.set_meta(&"fundiendo_hasta", Time.get_ticks_msec() + FUNDIRSE_MS)
+		cu.set_meta(&"fundiendo_hasta", _pantalla.reloj_ms + FUNDIRSE_MS)
 
 
 func _al_emerger(cu: Node2D) -> void:
@@ -511,7 +511,7 @@ func _chillon_pixel(arena: Node, ev: Dictionary, estilo: int, a: Combatant, v: C
 				var eco: PasivaAire = PasivaAire.sobre_cuerpo(arena, PasivaAire.Modo.ECO, _tm.bulto_de(a), _tm.bulto_de(v), pies_v,
 					semilla, vuelo, ritmo)
 				if eco != null:
-					_tm.cuerpo_de(v).set_meta(&"revelado_hasta", Time.get_ticks_msec()
+					_tm.cuerpo_de(v).set_meta(&"revelado_hasta", _pantalla.reloj_ms
 						+ int((eco._viaje - vuelo + Mod._TDibujos.REVELADO_ECO) * 1000.0 / maxf(ritmo, 0.05)))
 			var hacia: Vector2 = pies_v - _tm.pies_de(a)
 			EfectoPixel.lanzar(arena, "chillon", "paletos", pies_v,

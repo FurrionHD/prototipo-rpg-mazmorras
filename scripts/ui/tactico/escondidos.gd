@@ -31,7 +31,7 @@ func _sigilo_visible(quitar: bool) -> void:
 			continue
 		var a: float = 1.0 if quitar or not al.en_sigilo() else ALFA_SIGILO
 		# LA ECOLOCALIZACION (el chillon, 30/09): al que pilla su eco se le ve entero un momento ("te ha pillado").
-		if a < 1.0 and Time.get_ticks_msec() < int(cu.get_meta(&"revelado_hasta", 0)):
+		if a < 1.0 and _pantalla.reloj_ms < int(cu.get_meta(&"revelado_hasta", 0)):
 			a = 1.0
 		# LA GUARDIA DE CARNE SE VE (25/09, lo pidio el): "te tiene que hacer mas grande y ponerte rojito un poco".
 		var carne: bool = not quitar and al.has_status(StatusEffects.Id.GUARDIA_CARNE)
@@ -79,7 +79,7 @@ func _sombras_visibles(quitar: bool, dt: float = 0.0) -> void:
 				print("[sombras] %s desaparece" % e.nombre)
 				_tm.pixel_bichos._al_fundirse(e, cu)
 			# (20/11) mientras se funde (su animacion), aun se le ve
-			if Time.get_ticks_msec() < int(cu.get_meta(&"fundiendo_hasta", 0)):
+			if _pantalla.reloj_ms < int(cu.get_meta(&"fundiendo_hasta", 0)):
 				continue
 			# (18/11) ECOLOCALIZACION: en el turno de quien lleva el set (Combatant.ve_sombras) se le ve A MEDIAS y se le
 			# puede elegir; en el de los demas, escondido como siempre.
