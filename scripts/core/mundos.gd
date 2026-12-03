@@ -1236,7 +1236,7 @@ func _meta_de(clave: String) -> Dictionary:
 
 # Lleva tambien los MIEMBROS: las identidades con personaje en este save. La nube solo deja ABRIR el
 # mundo a ellos (y se la quita de la cabecera al guardarla); uno nuevo entra uniendose a alguien de
-# dentro, que le acepta en el juego (ver Net._pedir_permiso).
+# dentro, que le acepta en el juego (ver Net.entrada_red._pedir_permiso).
 func _cab_de(datos: SaveData) -> Dictionary:
 	var miembros: Array = []
 	for k in datos.jugadores:

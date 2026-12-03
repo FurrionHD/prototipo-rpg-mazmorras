@@ -41,7 +41,7 @@ func _datos() -> Dictionary:
 	var humanos := 0
 	for peer in Net._peers:
 		humanos += 1
-		var ident: String = Net._identidad_de_peer(peer)
+		var ident: String = Net.lugar_red._identidad_de_peer(peer)
 		if ident != "":
 			d["peer_" + ident] = peer
 			d["piso_" + ident] = Net.pisos._piso_de(peer)
@@ -157,7 +157,7 @@ func _leer_orden() -> void:
 func _pelea() -> Node:
 	for pe in Net.peleas._peleas.values():
 		if is_instance_valid(pe):
-			var p: Node = Net.peleas._pantalla_combate(pe)
+			var p: Node = Net.peleas.llegada._pantalla_combate(pe)
 			if p != null:
 				return p
 	return null

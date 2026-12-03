@@ -133,7 +133,7 @@ func pelear(contra: Array = [], emboscada: bool = false) -> Node:
 	pe.humano = 0
 	piso.add_child(pe, true)
 	var pjs: Array = [Game.grupo.lider()] + Game.grupo.companeros()
-	var p: Node = Net.peleas._pantalla_combate(pe) if Game.en_pelea._abrir_pelea(nodos, emboscada, pjs, pe) else null
+	var p: Node = Net.peleas.llegada._pantalla_combate(pe) if Game.en_pelea._abrir_pelea(nodos, emboscada, pjs, pe) else null
 	if p == null or pe.id == 0:
 		push_error("[sala propia] no se ha podido abrir la pelea (%d enemigos)" % nodos.size())
 		pe.queue_free()
@@ -141,7 +141,7 @@ func pelear(contra: Array = [], emboscada: bool = false) -> Node:
 		return null
 	# NO va a Net.peleas._peleas: la sala cierra sola la pelea acabada sin humanos delante (_cierre_de), y esta no tiene
 	# ninguno; se cerraria antes de verse morir al ultimo. La cierran las pruebas (Continuar), como sin red.
-	# EL MAPA PARADO mientras dure, como hace la sala de verdad jugando uno solo (Net._revisar_pausa_solo: peleando, el MAPA
+	# EL MAPA PARADO mientras dure, como hace la sala de verdad jugando uno solo (Net.pausas_red._revisar_pausa_solo: peleando, el MAPA
 	# quieto). Sin esto el mapa sigue vivo, gasta tiradas del azar y las pruebas dejan de salir siempre igual (26/10:
 	# bajos_tactico fallaba 1 de cada 6). Los de la pelea siguen: la pelea los pone en PROCESS_MODE_ALWAYS.
 	Net.pausa_solo = Net.PAUSA_SOLO_MAPA
@@ -170,7 +170,7 @@ func capas() -> Array:
 	return [pe.capa] if pe != null and is_instance_valid(pe) and is_instance_valid(pe.capa) else []
 
 
-# LA RESERVA, como Net.peleas._reservar_grupo: suyo y CONGELADO (sin esto sigue andando por el mapa en mitad de la pelea,
+# LA RESERVA, como Net.peleas.pedir_pelea._reservar_grupo: suyo y CONGELADO (sin esto sigue andando por el mapa en mitad de la pelea,
 # y su anillo y su hueco no estan donde miran las pruebas).
 func _reservar(n) -> void:
 	if is_instance_valid(n) and n.has_meta("net_id"):
@@ -180,13 +180,13 @@ func _reservar(n) -> void:
 		n._cancelar_aviso()
 
 
-# Un refuerzo que entra en la pelea en marcha, como en la sala (Net.peleas._meter_reservados): reservado y a SU pelea
+# Un refuerzo que entra en la pelea en marcha, como en la sala (Net.peleas.pedir_pelea._meter_reservados): reservado y a SU pelea
 # (Game.en_pelea.unir_enemigo_al_combate sin pelea es la de la maquina, que en la sala no es ninguna). 'hueco' -1 = el que toque.
 func unir(nodo, hueco: int = -1) -> bool:
 	_reservar(nodo)
 	if Game.en_pelea.unir_enemigo_al_combate(nodo, hueco, pe):
 		return true
-	# No entra: se le suelta y sigue con lo suyo, como hace la sala (Net.peleas._soltar_reservados).
+	# No entra: se le suelta y sigue con lo suyo, como hace la sala (Net.peleas.pedir_pelea._soltar_reservados).
 	if is_instance_valid(nodo) and nodo.has_meta("net_id"):
 		Net.peleas._enem_ocupados.erase(int(nodo.get_meta("net_id")))
 		if not nodo.esta_muerto() and PeleaViva.de_enemigo(nodo) == null:
@@ -199,7 +199,7 @@ func peleando() -> bool:
 	return pe != null and is_instance_valid(pe) and (Game.en_pelea.combate_activo(pe) or Game.en_pelea.hay_pelea_en_pantalla(pe))
 
 
-# La pelea que abre un enemigo al alcanzarte: EL Y SUS VECINOS, como la sala (Net.peleas._reservar_grupo con nodo.vecinos()).
+# La pelea que abre un enemigo al alcanzarte: EL Y SUS VECINOS, como la sala (Net.peleas.pedir_pelea._reservar_grupo con nodo.vecinos()).
 func pelear_con_vecinos(nodo, emboscada: bool = true) -> Node:
 	var grupo: Array = []
 	for n in nodo.vecinos():

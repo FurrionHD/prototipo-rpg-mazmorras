@@ -92,7 +92,7 @@ func _ready() -> void:
 	var marca: int = _texto(registro_sala).length()   # los numeros de ESTA pelea: lo que se escriba a partir de aqui
 	await _abrir_pelea_con_un_enemigo()
 	_ok(Game.en_pelea.hay_pelea_en_pantalla(), "se abre la pelea")
-	var pt: Node = Net.peleas._pantalla_combate()
+	var pt: Node = Net.peleas.llegada._pantalla_combate()
 	_ok(pt != null and (pt.get("turno_mapa") != null) and Game.arena_mapa.pelea_tactica_en_curso(), "en la mazmorra es TACTICA y veo su arena")
 	_ok(Net.peleas.espejando() and Net.peleas.ejecutor_de(Net.peleas._pelea_sigo) == 1,
 		"la ejecuta la sala y yo la espejo (pelea %d)" % Net.peleas._pelea_sigo)
@@ -138,7 +138,7 @@ func _ready() -> void:
 	var stats_antes: Dictionary = (Game.grupo.lider().ability_internal as Dictionary).duplicate()
 	var dur_antes: float = Game.desgaste.durabilidad_slot("main", Game.grupo.lider())
 	t = 0.0
-	var mia: Node = Net.peleas._pantalla_combate()
+	var mia: Node = Net.peleas.llegada._pantalla_combate()
 	var plazo: float = 150.0 if is_instance_valid(mia) and (mia.get("turno_mapa") != null) else 90.0
 	while is_instance_valid(mia) and t < plazo and not (mia.acabada() if mia.has_method("acabada") else true):
 		if int(mia.get("_state")) == 1 and not _caja_abierta(mia):

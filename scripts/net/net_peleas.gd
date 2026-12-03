@@ -74,6 +74,20 @@ const ESPERA_MONTANDO := 0.15
 
 
 @warning_ignore("integer_division")
+# LOS TEMAS (03/12): cada cosa en su archivo de scripts/net/peleas/. LO NUEVO VA EN SU TEMA, no aqui.
+const _TPedirPelea = preload("res://scripts/net/peleas/pedir_pelea.gd")
+var pedir_pelea: _TPedirPelea = _TPedirPelea.new(self)   # pedir y abrir la pelea
+const _TLlegada = preload("res://scripts/net/peleas/llegada.gd")
+var llegada: _TLlegada = _TLlegada.new(self)   # llega la pelea, impactos, refuerzos y reservas
+const _TSalirPelea = preload("res://scripts/net/peleas/salir_pelea.gd")
+var salir_pelea: _TSalirPelea = _TSalirPelea.new(self)   # salir y cerrar
+const _TCaidosRed = preload("res://scripts/net/peleas/caidos_red.gd")
+var caidos_red: _TCaidosRed = _TCaidosRed.new(self)   # los caidos y las peleas guardadas
+const _TTurnosRed = preload("res://scripts/net/peleas/turnos_red.gd")
+var turnos_red: _TTurnosRed = _TTurnosRed.new(self)   # los turnos por red
+# <<< FIN DE LOS TEMAS >>>
+
+
 static func ejecutor_de(pelea: int) -> int:
 	return pelea / ID_POR_PEER if pelea > 0 else 0
 
@@ -171,7 +185,7 @@ func solicitar_pelea(id: int) -> void:
 	if not Net.activo or multiplayer.multiplayer_peer == null:
 		return
 	if Net.es_host:
-		_encaminar_pelea(id, Net._mi_lugar, 1)
+		pedir_pelea._encaminar_pelea(id, Net._mi_lugar, 1)
 	else:
 		_pedir_pelea.rpc_id(1, id, Net._mi_lugar)
 
@@ -181,64 +195,7 @@ func _pedir_pelea(id: int, lugar: String) -> void:
 	if not Net.es_host:
 		return
 	Medidor.marca("pelea", "sala_recibe")
-	_encaminar_pelea(id, lugar, multiplayer.get_remote_sender_id())
-
-
-# SOLO host: la resuelve la sala, que lleva todos los pisos (etapa 2).
-func _encaminar_pelea(id: int, lugar: String, quien: int) -> void:
-	if PisoVivo.dueno_de(lugar):
-		_resolver_pelea(id, quien, lugar)
-	else:
-		_responder_pelea(quien, [], false)   # la sala no lleva ese piso: no hay pelea que dar
-
-
-# SOLO el dueño: arbitra. Reserva el bicho y sus vecinos y responde con sus ids (vacio = ocupado).
-# El grupo lo calcula vecinos(), el mismo que en solitario: es quien tiene los nodos reales y sabe
-# quien esta al lado, con el tope MAX_COMBATIENTES.
-func _resolver_pelea(id: int, quien: int, lugar: String, intento: int = 0) -> void:
-	var e: Dictionary = Net.enemigos._enemigos.get(id, {})
-	var nodo = e.get("nodo") if not e.is_empty() else null
-	# ¿Ese bicho YA lo esta peleando alguien? Entonces la respuesta no es "ocupado", es una
-	# INVITACION A UNIRSE a esa pelea (hito 5.4-C): es lo que espera el jugador cuando ve a su
-	# compañero peleando y va a echar una mano.
-	var pelea: int = _pelea_del_enemigo(id, nodo)
-	if pelea > 0:
-		var pe: PeleaViva = _peleas.get(pelea)
-		# YA ES SUYA (12/10): el bicho le alcanzo mientras su espadazo terminaba y la pelea ya va de camino.
-		if pe != null and pe.participantes.has(quien):
-			return
-		_responder_pelea(quien, [], false, pelea)
-		return
-	if pelea < 0:
-		# RESERVADO Y MONTANDOSE (las fichas de quien le pego van de camino). Si es el mismo, ya es suya; si es otro,
-		# se le contesta en cuanto exista la pelea, para que entre en ella.
-		if -pelea == quien:
-			return
-		if intento < REINTENTOS_MONTANDO:
-			get_tree().create_timer(ESPERA_MONTANDO, true).timeout.connect(
-				_resolver_pelea.bind(id, quien, lugar, intento + 1))
-			return
-		_responder_pelea(quien, [], false)
-		return
-	_responder_pelea(quien, _reservar_grupo(nodo, id, quien), false)
-
-
-# SOLO el dueño: ¿en QUE pelea esta metido este bicho? Su id (etapa 3); 0 = en ninguna; -peer = reservado para 'peer'
-# y su pelea aun se esta montando.
-#
-# La reserva dice a nombre de quien se congelo. Sin reserva pero congelado es una pelea MIA (las
-# propias no pasan por _enem_ocupados, las monta enemy._start_combat) -- salvo que ahora mismo yo solo
-# este ESPEJANDO la de otro, y entonces la pelea es de ese otro. Antes se daba siempre por mia, y al que
-# venia a ayudar se le mandaba a pedir sitio a alguien que no ejecutaba nada ("ya no esta disponible").
-func _pelea_del_enemigo(id: int, nodo) -> int:
-	if nodo != null and is_instance_valid(nodo):
-		var pe: PeleaViva = PeleaViva.de_enemigo(nodo)
-		if pe != null and pe.id != 0:
-			return pe.id
-		if nodo.has_method("esta_muerto") and nodo.esta_muerto():
-			return 0
-	var r: int = int(_enem_ocupados.get(id, 0))
-	return -r if r != 0 else 0
+	pedir_pelea._encaminar_pelea(id, lugar, multiplayer.get_remote_sender_id())
 
 
 # De quien es la pelea en la que esta este bicho, en CUALQUIER maquina: el dueño lo sabe por sus
@@ -249,37 +206,8 @@ func pelea_de_enemigo(n) -> int:
 		return 0
 	var id: int = int(n.get_meta("net_id"))
 	if _soy_servidor() and Net.enemigos._enemigos.has(id):
-		return _pelea_del_enemigo(id, n)
+		return pedir_pelea._pelea_del_enemigo(id, n)
 	return int(n.get("pelea_de")) if "pelea_de" in n else 0
-
-
-# SOLO el dueño: reserva un bicho y a sus vecinos para la pelea de 'quien' y los congela. Devuelve
-# los net_id reservados (vacio = no habia nada que dar). Extraido para que lo usen las DOS vias:
-# la que pide el jugador al atacar, y la que EMPUJA el dueño cuando un bicho alcanza a alguien.
-func _reservar_grupo(nodo, id: int, quien: int) -> Array:
-	var ids: Array = []
-	if nodo == null or not is_instance_valid(nodo) or _enem_ocupados.has(id):
-		return ids
-	# El que acaba de salir de una pelea y esta en sus 3 s quieto se puede volver a pelear (antes contestaba
-	# "ese enemigo ya esta peleando con otro" a quien le pegaba, playtest 08/10).
-	if nodo.has_method("soltar_congelado"):
-		nodo.soltar_congelado()
-	if nodo.esta_muerto() or nodo.get("_combat_triggered"):
-		return ids
-	for n in nodo.vecinos():
-		if not is_instance_valid(n) or not n.has_meta("net_id"):
-			continue
-		var nid: int = n.get_meta("net_id")
-		if _enem_ocupados.has(nid):
-			continue
-		if n.has_meta("id_pelea"):
-			_olvidar_guardada_de(n)   # era de una pelea guardada cuyo dueño no ha vuelto: le han pegado, se olvida
-		_enem_ocupados[nid] = quien
-		n._combat_triggered = true      # congelado: ya esta en una pelea (la de otro)
-		n.velocity = Vector2.ZERO
-		n._cancelar_aviso()
-		ids.append(nid)
-	return ids
 
 
 # EMPUJE (hito 5.4): un bicho ha alcanzado el cuerpo de OTRO jugador. La pelea es SUYA, no mia
@@ -301,38 +229,18 @@ func empujar_pelea(nodo: Node, peer: int, emboscada: bool = true) -> bool:
 	if not PisoVivo.lleva(lugar_suyo):
 		return false
 	var id: int = nodo.get_meta("net_id")
-	var ids: Array = _reservar_grupo(nodo, id, peer)
+	var ids: Array = pedir_pelea._reservar_grupo(nodo, id, peer)
 	if ids.is_empty():
 		return false
 	# YA ESTA PELEANDO EN LA SALA: los bichos que le alcanzan entran en SU pelea, sin ida y vuelta.
 	var ya: PeleaViva = _pe_de_peer(peer) if Net.soy_sala else null
 	if ya != null and ya.id != 0:
-		_meter_reservados(ids, ya)
+		pedir_pelea._meter_reservados(ids, ya)
 		return true
 	# EMBOSCADA SOLO SI LO ES (12/10): si el jugador ya le estaba soltando un espadazo (enemy.persecucion._es_contra mira su
 	# remote_player.quiere_atacarme), la pelea la ha empezado el. Antes iba siempre a true.
-	_responder_pelea(peer, ids, emboscada)
+	pedir_pelea._responder_pelea(peer, ids, emboscada)
 	return true
-
-
-# La respuesta vuelve al destinatario. El dueño es siempre la sala (etapa 2), que es tambien la que ejecuta
-# la pelea (ver _entregar_pelea).
-func _responder_pelea(quien: int, ids: Array, emboscada: bool, anfitrion: int = 0) -> void:
-	if Net.es_host:
-		_entregar_pelea(quien, ids, emboscada, anfitrion)
-
-
-# SOLO host: la pelea ya reservada llega a su destinatario. La ejecuta la sala (etapa 3): se le dice al jugador que le
-# mande sus fichas a ella.
-func _entregar_pelea(para: int, ids: Array, emboscada: bool, anfitrion: int, _desde_ms: int = -1) -> void:
-	# LA EJECUTA LA SALA (etapa 3, 22/10): el jugador le manda sus fichas a ella (_abre_mi_pelea) y la ve en espejo.
-	if not ids.is_empty() and anfitrion == 0 and Net.soy_sala and para != 1:
-		_pelea_en_ejecutor.rpc_id(para, ids, emboscada, 1)
-		return
-	if para == 1:
-		_pelea_resuelta(ids, emboscada, anfitrion)
-	else:
-		_pelea_resuelta.rpc_id(para, ids, emboscada, anfitrion)
 
 
 # Corre en EL QUE PELEA: monta el combate contra sus propios espejos, o los METE en la pelea que ya
@@ -340,7 +248,7 @@ func _entregar_pelea(para: int, ids: Array, emboscada: bool, anfitrion: int, _de
 # data/current_t/hp_restante y saben morir().
 @rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
 func _pelea_resuelta(ids: Array, emboscada: bool = false, anfitrion: int = 0) -> void:
-	_llega_pelea(ids, emboscada, anfitrion, 0)
+	llegada._llega_pelea(ids, emboscada, anfitrion, 0)
 
 
 # --- LA PELEA LA EJECUTA LA SALA (etapa 3) ---------------------------------------------------
@@ -360,7 +268,7 @@ func causante_alboroto(pe: PeleaViva = null) -> int:
 @rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
 func _pelea_en_ejecutor(ids: Array, emboscada: bool, ejecutor: int) -> void:
 	Medidor.marca("pelea", "cliente_ejecutor")
-	_llega_pelea(ids, emboscada, 0, ejecutor)
+	llegada._llega_pelea(ids, emboscada, 0, ejecutor)
 
 
 # Corre en LA SALA: llegan las fichas del que pelea (ver _abre_en_la_sala).
@@ -375,76 +283,7 @@ func _abre_mi_pelea(ids: Array, emboscada: bool, z: Array, vel: float = 1.0, esp
 	# pantalla se abriria a mitad de la animacion) ni despues (es lo que se ahorra).
 	if espera > 0.0:
 		await get_tree().create_timer(minf(espera, ESPERA_GOLPE_MAX), true).timeout
-	_abre_en_la_sala(quien, ids, emboscada, fichas, vel)
-
-
-# EN LA SALA (etapa 3): llegan las fichas de quien pega (o de a quien embisten). Se monta una pelea NUEVA con los
-# enemigos de verdad que sigan reservados a su nombre, colgada del piso de esos enemigos, y se le abre el espejo.
-func _abre_en_la_sala(quien: int, ids: Array, emboscada: bool, fichas: Array, vel: float) -> void:
-	var nodos: Array = []
-	var mios: Array = []
-	for i in ids:
-		if int(_enem_ocupados.get(int(i), 0)) != quien:
-			continue   # ya no es suyo (se solto, o lo cogio otra pelea)
-		var n = _nodo_de_id(int(i))
-		if n != null and is_instance_valid(n) and not n.esta_muerto():
-			nodos.append(n)
-			mios.append(int(i))
-	var sobran: Array = []
-	for i in ids:
-		if not mios.has(int(i)):
-			sobran.append(int(i))
-	_soltar_reservados(sobran, quien)
-	# YA ESTA EN UNA PELEA (le han metido por otro lado mientras llegaban sus fichas): los bichos entran en ella.
-	var ya: PeleaViva = _pe_de_peer(quien)
-	if ya != null and ya.id != 0:
-		_meter_reservados(mios, ya)
-		return
-	var piso: PisoVivo = PisoVivo.de(nodos[0]) if not nodos.is_empty() else null
-	if piso == null or fichas.is_empty():
-		_soltar_reservados(mios, quien)
-		_union_denegada.rpc_id(quien, "Ese enemigo ya no está.")
-		return
-	var pe := PeleaViva.new()
-	pe.name = "Pelea"
-	pe.humano = quien
-	piso.add_child(pe, true)
-	var huecos: Dictionary = Game.en_pelea.abrir_pelea_de_fichas(nodos, emboscada, [{"peer": quien, "fichas": fichas}], pe)
-	var p: Node = _pantalla_combate(pe)
-	if huecos.is_empty() or p == null or pe.id == 0:
-		print("[pelea] la sala no ha podido montar la pelea de %d (%d bichos)" % [quien, nodos.size()])
-		pe.queue_free()
-		_soltar_reservados(mios, quien)
-		_union_denegada.rpc_id(quien, "Esa pelea no se ha podido abrir.")
-		return
-	_peleas[pe.id] = pe
-	print("[pelea] la sala abre la pelea %d de %d en %s: %d bichos, huecos %s (%d peleas)" % [
-		pe.id, quien, piso.lugar, nodos.size(), str(huecos[quien]), _peleas.size()])
-	p._aplicar_velocidad(vel)
-	olvidar_filas(pe, quien)
-	_union_ok.rpc_id(quien, pe.id, Net.zip(p.roster_para_espejo()), huecos[quien])
-
-
-# Bichos ya reservados que entran en una pelea de la sala en marcha. El que no entre (se cierra) se suelta.
-func _meter_reservados(ids: Array, pe: PeleaViva) -> void:
-	for i in ids:
-		var n = _nodo_de_id(int(i))
-		if n == null or not is_instance_valid(n) or n.esta_muerto():
-			_enem_ocupados.erase(int(i))
-			continue
-		if not Game.en_pelea.unir_enemigo_al_combate(n, -1, pe):
-			_soltar_reservados([i], int(_enem_ocupados.get(int(i), 0)))
-
-
-# Reservas que no llegan a ninguna pelea: fuera la reserva y el bicho vuelve a su vida (si no esta ya en una pelea).
-func _soltar_reservados(ids: Array, quien: int) -> void:
-	for i in ids:
-		if int(_enem_ocupados.get(int(i), 0)) != quien:
-			continue
-		_enem_ocupados.erase(int(i))
-		var n = _nodo_de_id(int(i))
-		if n != null and is_instance_valid(n) and not n.esta_muerto() and PeleaViva.de_enemigo(n) == null:
-			n.reanudar_tras_combate(-1.0)
+	pedir_pelea._abre_en_la_sala(quien, ids, emboscada, fichas, vel)
 
 
 # LA PELEA SIN NADIE DELANTE SE CIERRA SOLA. La sala no pulsa Continuar: la cierra cuando ya han salido todos los
@@ -453,7 +292,7 @@ func _soltar_reservados(ids: Array, quien: int) -> void:
 const CIERRE_MAX := 60.0
 
 func _process(delta: float) -> void:
-	_vencer_cortesia()
+	caidos_red._vencer_cortesia()
 	if Net.soy_sala:
 		for pe in _peleas.values().duplicate():
 			if is_instance_valid(pe):
@@ -462,7 +301,7 @@ func _process(delta: float) -> void:
 
 
 func _cierre_de(pe: PeleaViva, delta: float) -> void:
-	var p: Node = _pantalla_combate(pe)
+	var p: Node = llegada._pantalla_combate(pe)
 	if p == null or not p.has_method("acabada") or not p.acabada():
 		pe.t_cierre = 0.0
 		return
@@ -475,72 +314,6 @@ func _cierre_de(pe: PeleaViva, delta: float) -> void:
 
 # A quien le he mandado mis fichas (la sala) y todavia no me ha contestado (0 = a nadie).
 var _fichas_mandadas_a: int = 0
-var _fichas_emboscada: bool = false   # si la ultima pelea que pedi fue una emboscada (la miran las pruebas)
-
-func _llega_pelea(ids: Array, emboscada: bool, anfitrion: int, ejecutor: int) -> void:
-	if ids.is_empty():
-		# Ese bicho ya lo pelea alguien: en vez de rebotar, ME UNO A SU PELEA. Es lo que espera el
-		# jugador al ver a su compañero peleando e ir a ayudarle. ('anfitrion' es el id de esa pelea.)
-		if anfitrion != 0:
-			solicitar_unirse(anfitrion)
-		else:
-			# NO HAY PELEA QUE DAR (etapa 3, paso 5): el golpe se queda en golpe, SIN aviso. La peticion sale al
-			# pulsar, asi que esto llega con el espadazo aun en el aire; antes salia "Ese enemigo ya esta peleando
-			# con otro" despues de pegar, que es justo lo que no se quiere.
-			print("[pelea] no hay pelea que dar con ese enemigo: el golpe se queda en golpe")
-			Game.en_pelea.soltar_entrando_en_pelea()
-		return
-	# ESTOY ESPEJANDO una pelea: estos bichos me han alcanzado a MI, pero la pelea la ejecuta la sala y los
-	# combatientes son suyos. Se los paso para que los meta en ella. Asi un enemigo puede entrar por CUALQUIERA de
-	# los que estan dentro, no solo por quien la abrio.
-	if espejando():
-		if _pelea_anfitrion != 0:
-			_refuerzos_para_mi_pelea.rpc_id(_pelea_anfitrion, ids)
-		return
-	# ME LA EJECUTA LA SALA: le mando mis fichas y espero su espejo. Si ahora no puedo pelear (un minijuego delante,
-	# o esperando lo de la pelea anterior), los bichos vuelven a su dueño como siempre.
-	if ejecutor != 0:
-		# OTRA VEZ (la primera no pudo): el conjuro que viajaba con las fichas de antes vuelve a su nota para salir
-		# otra vez con estas.
-		if _fichas_mandadas_a != 0:
-			Game.conjuros.devolver_casteo_en_vuelo()
-		if Game._active_layer != null or ocupado_en_pelea():
-			_devolver_bichos(ids)
-			return
-		# QUIETO YA (playtest 08/10): hasta que la sala conteste pasan varios saltos de red, y te daba tiempo a
-		# irte andando; luego la pelea te pillaba fuera de la zona. Se suelta solo al abrirse la pantalla.
-		Game.en_pelea.marcar_entrando_en_pelea()
-		_avisar_impacto_de(ids)   # y el compañero que este cerca, tambien (ver Game.arena_mapa.impacto_ajeno)
-		_fichas_mandadas_a = ejecutor
-		_fichas_emboscada = emboscada
-		_abre_mi_pelea.rpc_id(ejecutor, ids, emboscada, Net.zip(Net.partida.fichas_a_red(_fichas_de_mi_grupo())), Game.velocidad_combate, _espera_golpe())
-		return
-	# NINGUNA PELEA EN EL PC DE UN JUGADOR (etapa 3, paso 4): todas las ejecuta la sala, y aqui solo hay espejos.
-	# Lo que llegue sin a quien mandarle las fichas vuelve al piso (y el conjuro que viajaba, a su nota).
-	if _fichas_mandadas_a != 0:
-		_fichas_mandadas_a = 0
-		_mis_en_pelea.clear()
-		Game.conjuros.devolver_casteo_en_vuelo()
-	Game.en_pelea.soltar_entrando_en_pelea()
-	_devolver_bichos(ids)
-
-
-# EL IMPACTO, a los de mi piso (11/10): donde esta el primer bicho de la pelea, o yo si no lo tengo aqui.
-func _avisar_impacto_de(ids: Array) -> void:
-	var pos := Vector2.INF
-	for i in ids:
-		var n = _nodo_de_id(int(i))
-		if n == null or not is_instance_valid(n):
-			n = Net.enemigos._enem_nodos.get(int(i))
-		if n != null and is_instance_valid(n) and n is Node2D:
-			pos = (n as Node2D).global_position
-			break
-	if pos == Vector2.INF:
-		var yo: Node2D = get_tree().get_first_node_in_group("player") as Node2D
-		if yo == null:
-			return
-		pos = yo.global_position
-	Game.arena_mapa.avisar_impacto(pos)
 
 
 # --- REFUERZOS QUE ALCANZAN A UN ESPEJO (hito 5.4-C) -----------------------------------------
@@ -552,11 +325,11 @@ func _avisar_impacto_de(ids: Array) -> void:
 func _refuerzos_para_mi_pelea(ids: Array) -> void:
 	var pe: PeleaViva = _pe_de_peer(multiplayer.get_remote_sender_id())
 	if pe == null or pe.id == 0 or not Game.en_pelea.combate_activo(pe):
-		_devolver_bichos(ids)
+		llegada._devolver_bichos(ids)
 		return
 	var entran: Array = []
 	for i in ids:
-		var n = _nodo_de_id(int(i))
+		var n = llegada._nodo_de_id(int(i))
 		if n == null or not is_instance_valid(n):
 			continue
 		if n.has_method("entrar_en_pelea"):
@@ -566,34 +339,11 @@ func _refuerzos_para_mi_pelea(ids: Array) -> void:
 		if Game.en_pelea.unir_enemigo_al_combate(n, -1, pe):
 			entran.append(int(i))
 		else:
-			_devolver_bichos([i])      # no cabia: que el dueño lo suelte, o se queda estatua
+			llegada._devolver_bichos([i])      # no cabia: que el dueño lo suelte, o se queda estatua
 	if not entran.is_empty():
 		# La reserva estaba a nombre del que fue alcanzado, no a mi nombre. Si a EL se le corta la
 		# conexion, _soltar_reservas_de descongelaria bichos que yo estoy peleando: se apunta a mi.
 		reasignar_reservas(entran)
-
-
-# El nodo que YO tengo para un net_id: el de verdad si simulo el piso, mi espejo si no.
-func _nodo_de_id(id: int):
-	if _soy_servidor():
-		var e: Dictionary = Net.enemigos._enemigos.get(id, {})
-		return e.get("nodo") if not e.is_empty() else null
-	return Net.enemigos._enem_nodos.get(id)
-
-
-# Devolver bichos reservados que al final no entran en ninguna pelea (si no, se quedan congelados
-# para siempre: el bug de las estatuas por red).
-func _devolver_bichos(ids: Array) -> void:
-	for i in ids:
-		var n = _nodo_de_id(int(i))
-		if n == null or not is_instance_valid(n):
-			continue
-		if n.has_method("salir_de_pelea"):
-			n.salir_de_pelea()   # el espejo ya avisa al dueño por resultado_bicho
-		else:
-			_enem_ocupados.erase(int(i))
-			if not n.esta_muerto():
-				n.reanudar_tras_combate(-1.0)
 
 
 # Estos bichos los peleo YO ahora: que el dueño del piso apunte la reserva a mi nombre.
@@ -602,9 +352,9 @@ func reasignar_reservas(ids: Array) -> void:
 		return
 	var yo: int = multiplayer.get_unique_id()
 	if _soy_servidor():
-		_aplicar_reasignacion(ids, yo)
+		llegada._aplicar_reasignacion(ids, yo)
 	elif Net.es_host:
-		_encaminar_reasignacion(ids, Net._mi_lugar, yo)
+		llegada._encaminar_reasignacion(ids, Net._mi_lugar, yo)
 	else:
 		_pedir_reasignacion.rpc_id(1, ids, Net._mi_lugar, yo)
 
@@ -613,18 +363,7 @@ func reasignar_reservas(ids: Array) -> void:
 func _pedir_reasignacion(ids: Array, lugar: String, para: int) -> void:
 	if not Net.es_host:
 		return
-	_encaminar_reasignacion(ids, lugar, para)
-
-
-func _encaminar_reasignacion(ids: Array, lugar: String, para: int) -> void:
-	if PisoVivo.dueno_de(lugar):
-		_aplicar_reasignacion(ids, para)
-
-
-func _aplicar_reasignacion(ids: Array, para: int) -> void:
-	for i in ids:
-		if _enem_ocupados.has(int(i)):
-			_enem_ocupados[int(i)] = para
+	llegada._encaminar_reasignacion(ids, lugar, para)
 
 
 # --- RESULTADO de una pelea jugada contra espejos ---------------------------------------------
@@ -634,7 +373,7 @@ func resultado_bicho(id: int, ha_muerto: bool, hp: float) -> void:
 	if not Net.activo or multiplayer.multiplayer_peer == null:
 		return
 	if Net.es_host:
-		_encaminar_resultado(id, ha_muerto, hp, Net._mi_lugar)   # host no-dueño: sin RPC a mi mismo
+		llegada._encaminar_resultado(id, ha_muerto, hp, Net._mi_lugar)   # host no-dueño: sin RPC a mi mismo
 	else:
 		_pedir_resultado.rpc_id(1, id, ha_muerto, hp, Net._mi_lugar)
 
@@ -643,26 +382,7 @@ func resultado_bicho(id: int, ha_muerto: bool, hp: float) -> void:
 func _pedir_resultado(id: int, ha_muerto: bool, hp: float, lugar: String) -> void:
 	if not Net.es_host:
 		return
-	_encaminar_resultado(id, ha_muerto, hp, lugar)
-
-
-func _encaminar_resultado(id: int, ha_muerto: bool, hp: float, lugar: String) -> void:
-	if PisoVivo.dueno_de(lugar):
-		_aplicar_resultado(id, ha_muerto, hp)
-
-
-# SOLO el dueño: lo que paso en la pelea de otro se aplica sobre el bicho DE VERDAD. morir() ya se
-# encarga de difundir el cadaver a todos (y de abrir las salidas si era el jefe).
-func _aplicar_resultado(id: int, ha_muerto: bool, hp: float) -> void:
-	_enem_ocupados.erase(id)
-	var e: Dictionary = Net.enemigos._enemigos.get(id, {})
-	var nodo = e.get("nodo") if not e.is_empty() else null
-	if nodo == null or not is_instance_valid(nodo):
-		return
-	if ha_muerto:
-		nodo.morir()
-	elif not (nodo.has_method("esta_muerto") and nodo.esta_muerto()):
-		nodo.reanudar_tras_combate(hp)   # (09/10) a un cadaver devuelto no se le reanuda
+	llegada._encaminar_resultado(id, ha_muerto, hp, lugar)
 
 
 # Quien simula ese lugar (0 = nadie). Solo el host lo sabe.
@@ -688,22 +408,6 @@ func _soltar_reservas_de(quien: int) -> void:
 			nodo.reanudar_tras_combate(-1.0)   # vuelve a la vida normal, sin heridas nuevas
 
 
-# --- PELEAS COMPARTIDAS: unirse a la pelea de otro (hito 5.4-C) -------------------------------
-#
-# Quien abre una pelea la EJECUTA. Los demas se unen: reciben el roster, abren la pantalla en
-# ESPEJO y a partir de ahi les llegan instantaneas. Cuando le toca el turno a un personaje SUYO,
-# el anfitrion le pide la accion; el la elige en su pantalla y vuelve. Asi el ATB, los dados y la
-# resolucion pasan en UN solo sitio y no hay dos verdades.
-
-# La pantalla de combate que tengo delante (la mia o el espejo), o null.
-func _pantalla_combate(pe: PeleaViva = null) -> Node:
-	if pe == null:
-		pe = Game.pelea
-	if not is_instance_valid(pe.capa) or pe.capa.get_child_count() == 0:
-		return null
-	return pe.capa.get_child(0)
-
-
 # Lo llama Game al abrir un combate en multi: esta pelea pasa a existir en la red.
 func registrar_pelea(pe: PeleaViva = null) -> void:
 	if pe == null:
@@ -720,7 +424,7 @@ func registrar_pelea(pe: PeleaViva = null) -> void:
 
 # El nodo que YO tengo para un net_id (publico: lo usa Game al recoger una pelea).
 func nodo_de_id(id: int):
-	return _nodo_de_id(id)
+	return llegada._nodo_de_id(id)
 
 
 # ¿Ese peer sigue dentro de la pelea que ejecuto yo? Si no, no tiene sentido pedirle su turno.
@@ -728,23 +432,6 @@ func esta_en_mi_pelea(peer: int, pe: PeleaViva = null) -> bool:
 	if pe == null:
 		pe = Game.pelea
 	return pe.participantes.has(peer)
-
-
-# SE ME HA CAIDO QUIEN LLEVA la pelea que espejo (la sala): no dejar la pantalla colgada esperando turnos que no
-# van a llegar: se cierra y vuelves al mapa. Lo que vivieron tus personajes en esa pelea se pierde.
-func _anfitrion_perdido() -> void:
-	if _pelea_sigo == 0:
-		return
-	print("[espejo] se ha caido quien lleva mi pelea: cierro el espejo")
-	_pelea_sigo = 0
-	_pelea_anfitrion = 0
-	_mis_en_pelea.clear()
-	_mis_huecos.clear()
-	_desgaste_pendiente = false   # se fue con el: no hay lote que esperar
-	var p: Node = _pantalla_combate()
-	if p != null and p.has_method("cerrar_espejo"):
-		p.cerrar_espejo()
-	Net._toast("Tu compañero se ha desconectado: la pelea se ha deshecho.")
 
 
 # SE VA UNO SOLO (huida individual): la pelea SIGUE para los demas. Se le devuelve lo que vivieron
@@ -772,11 +459,11 @@ func sacar_de_la_pelea(peer: int, pe: PeleaViva = null) -> void:
 	# se le pedia la accion a un peer que ya no tiene pantalla -> la pelea se quedaba pidiendosela cada
 	# 4 s para siempre, y quien entrara despues se sentaba a esperar un turno que no iba a llegar.
 	# Retirar no toca vida ni mana, asi que el lote de desgaste de aqui abajo sigue saliendo bien.
-	_retirar_sus_combatientes(peer, pe)
+	salir_pelea._retirar_sus_combatientes(peer, pe)
 	# SE VA DE UNA PELEA YA ACABADA CON TODO SU GRUPO CAIDO: eso es morir, no irse. Cerrando el espejo
 	# antes que quien la ejecuta, se le devolvia el desgaste (a 0 de vida) y se libraba del castigo; y
 	# en la pelea de la sala SIEMPRE se sale asi (la sala no pulsa Continuar).
-	var p: Node = _pantalla_combate(pe)
+	var p: Node = llegada._pantalla_combate(pe)
 	if pe.dobles.has(peer) and p != null and p.has_method("acabada") and p.acabada():
 		var caidos := true
 		for doble in pe.dobles[peer]:
@@ -799,21 +486,6 @@ func sacar_de_la_pelea(peer: int, pe: PeleaViva = null) -> void:
 		pe.dobles.erase(peer)
 	_fin_espejo.rpc_id(peer, pe.id)
 	pe.participantes.erase(peer)
-
-
-# Sus combatientes fuera de MI pantalla (los de un peer al que estoy sacando de la pelea). Va por el
-# mismo camino que usa la huida de un jugador, asi que la pelea se reordena igual: si el turno lo tenia
-# uno de los suyos pasa a otro, y si no queda nadie de pie la pelea se cierra.
-func _retirar_sus_combatientes(peer: int, pe: PeleaViva = null) -> void:
-	if pe == null:
-		pe = Game.pelea
-	var p: Node = _pantalla_combate(pe)
-	if p == null or not (p.get("salidas") != null) or not (p.get("salidas") != null):
-		return
-	if not p.salidas.tiene_en_pie_a(peer):
-		return   # ya estaban fuera (la huida individual los retira ella misma antes de llamar aqui)
-	var quien: String = String((Net._peers.get(peer, {}) as Dictionary).get("nombre", "Tu compañero"))
-	p.salidas.sacar_a(peer, "%s deja la pelea y se lleva a sus personajes." % quien)
 
 
 # ME SALGO YO del espejo, por mi cuenta: he pulsado "Continuar" con la pelea ya terminada y no
@@ -869,7 +541,7 @@ func cerrar_pelea(derrotados: Array = [], pe: PeleaViva = null) -> void:
 		for caido in _caidos.keys():
 			if _caidos[caido].get("pe", pe) != pe:
 				continue   # de otra pelea de la sala
-			_desgaste_a_la_sala(caido, String(_caidos[caido].get("ident", "")), pe)
+			caidos_red._desgaste_a_la_sala(caido, String(_caidos[caido].get("ident", "")), pe)
 			_caidos.erase(caido)
 		for p in pe.participantes:
 			if derrotados.has(p):
@@ -911,7 +583,7 @@ func _moriste(pelea: int = 0) -> void:
 	# manda al jugador al pueblo con la penalizacion. Un "has muerto" rezagado de otra pelea te mataba
 	# en la que estabas ganando.
 	var quien := multiplayer.get_remote_sender_id()
-	if _pelea_sigo != 0 and not _es_de_la_que_sigo(pelea, quien):
+	if _pelea_sigo != 0 and not turnos_red._es_de_la_que_sigo(pelea, quien):
 		print("[espejo] muerte rezagada (peer %d, pelea %d): sigo en la pelea %d, la ignoro" % [
 			quien, pelea, _pelea_sigo])
 		return
@@ -923,7 +595,7 @@ func _moriste(pelea: int = 0) -> void:
 	_mis_huecos.clear()
 	# Morir NO devuelve desgaste (morir_jugador reinicia las fichas): no hay lote que esperar.
 	_desgaste_pendiente = false
-	var p: Node = _pantalla_combate()
+	var p: Node = llegada._pantalla_combate()
 	if p != null and p.has_method("cerrar_espejo"):
 		p.cerrar_espejo()   # -> Game.en_pelea._on_combate_espejo_cerrado: recoge la capa y el modal
 	Game.muerte.morir_jugador()
@@ -946,8 +618,8 @@ func _devolver_desgaste(lote: Array, pelea: int = 0) -> void:
 	# de ENTONCES, y aplicar_desgaste ASIGNA: le borraria a la ficha lo que esta viviendo ahora mismo
 	# en la pelea de verdad. El uid ya no basta para distinguirlos, porque son los mismos personajes.
 	var quien := multiplayer.get_remote_sender_id()
-	var de_la_mia: bool = _pelea_sigo != 0 and _es_de_la_que_sigo(pelea, quien)
-	if not de_la_mia and not _es_del_cierre_esperado(pelea, quien):
+	var de_la_mia: bool = _pelea_sigo != 0 and turnos_red._es_de_la_que_sigo(pelea, quien)
+	if not de_la_mia and not turnos_red._es_del_cierre_esperado(pelea, quien):
 		print("[espejo] desgaste rezagado (peer %d, pelea %d): no es de mi pelea, lo descarto" % [quien, pelea])
 		return
 	if not de_la_mia:
@@ -955,7 +627,7 @@ func _devolver_desgaste(lote: Array, pelea: int = 0) -> void:
 		_cierre_esperado_pelea = 0
 	for d_ in lote:
 		var d := d_ as Dictionary
-		var pj: PersonajeData = _mio_por_uid(String(d.get("uid", "")))
+		var pj: PersonajeData = salir_pelea._mio_por_uid(String(d.get("uid", "")))
 		if pj == null:
 			push_warning("[multi] desgaste sin dueño (uid '%s'): se descarta" % String(d.get("uid", "")))
 			continue
@@ -963,17 +635,6 @@ func _devolver_desgaste(lote: Array, pelea: int = 0) -> void:
 	# Ya tengo lo mio: si me habia salido del espejo por mi cuenta, se acabo la espera y puedo
 	# volver a meterme en peleas (ver salir_del_espejo).
 	_desgaste_pendiente = false
-
-
-# El personaje MIO con ese uid, entre los que mande a la pelea. Se busca en _mis_en_pelea y no en la
-# plantilla entera a proposito: solo puede volver desgaste de quien mande.
-func _mio_por_uid(uid: String) -> PersonajeData:
-	if uid.is_empty():
-		return null
-	for pj in _mis_en_pelea:
-		if pj != null and String((pj as PersonajeData).uid) == uid:
-			return pj
-	return null
 
 
 # ¿Estoy espejando una pelea? (lo consulta el jugador para no dejarme accionar por mi cuenta)
@@ -1027,7 +688,7 @@ func unirme_a_la_pelea_de(id: int) -> void:
 		else:
 			solicitar_pelea(id)
 		return
-	var pelea: int = _pelea_del_enemigo(id, _nodo_de_id(id))
+	var pelea: int = pedir_pelea._pelea_del_enemigo(id, llegada._nodo_de_id(id))
 	if pelea > 0 and pelea != mi_pelea():
 		solicitar_unirse(pelea)
 
@@ -1135,7 +796,7 @@ func _pedir_unirme(z: Array, pelea: int = 0, espera: float = 0.0) -> void:
 		print("[Net.unirse] DENIEGO a ", quien, ": la pelea ", pelea, " ya no esta")
 		_union_denegada.rpc_id(quien, "Esa pelea ya no está disponible.")
 		return
-	var p: Node = _pantalla_combate(pe)
+	var p: Node = llegada._pantalla_combate(pe)
 	if pe.id == 0 or p == null or not p.has_method("roster_para_espejo") or fichas.is_empty():
 		print("[Net.unirse] DENIEGO a ", quien, ": pelea_id=", pe.id, " pantalla=", p != null)
 		_union_denegada.rpc_id(quien, "Esa pelea ya no está disponible.")
@@ -1336,9 +997,9 @@ func difundir_atb(paq: PackedByteArray, pe: PeleaViva = null) -> void:   # empaq
 
 @rpc("any_peer", "call_remote", "unreliable_ordered")
 func _atb(paq: PackedByteArray, pelea: int = 0) -> void:
-	if _pelea_sigo == 0 or not _de_mi_anfitrion(pelea):
+	if _pelea_sigo == 0 or not turnos_red._de_mi_anfitrion(pelea):
 		return
-	var p: Node = _pantalla_combate()
+	var p: Node = llegada._pantalla_combate()
 	if p != null and p.has_method("aplicar_atb"):
 		p.aplicar_atb(paq)
 
@@ -1357,9 +1018,9 @@ func difundir_huellas(datos: PackedFloat32Array, pe: PeleaViva = null) -> void:
 
 @rpc("any_peer", "call_remote", "unreliable_ordered")
 func _huellas(datos: PackedFloat32Array, pelea: int = 0) -> void:
-	if _pelea_sigo == 0 or not _de_mi_anfitrion(pelea):
+	if _pelea_sigo == 0 or not turnos_red._de_mi_anfitrion(pelea):
 		return
-	var p: Node = _pantalla_combate()
+	var p: Node = llegada._pantalla_combate()
 	if p != null and p.has_method("aplicar_huellas"):
 		p.aplicar_huellas(datos)
 
@@ -1376,7 +1037,7 @@ func _mi_huella(datos: PackedFloat32Array) -> void:
 	var pe: PeleaViva = _pe_de_peer(multiplayer.get_remote_sender_id())
 	if pe == null or pe.id == 0:
 		return
-	var p: Node = _pantalla_combate(pe)
+	var p: Node = llegada._pantalla_combate(pe)
 	if p != null and p.has_method("huella_de_espejo"):
 		p.huella_de_espejo(datos, multiplayer.get_remote_sender_id())
 
@@ -1400,9 +1061,9 @@ func difundir_impactos(datos: PackedInt32Array, pe: PeleaViva = null) -> void:
 
 @rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
 func _impactos(datos: PackedInt32Array, pelea: int = 0) -> void:
-	if _pelea_sigo == 0 or not _de_mi_anfitrion(pelea):
+	if _pelea_sigo == 0 or not turnos_red._de_mi_anfitrion(pelea):
 		return
-	var p: Node = _pantalla_combate()
+	var p: Node = llegada._pantalla_combate()
 	# El has_method NO es paranoia: un compañero con una version anterior no tiene aplicar_impactos,
 	# y asi el paquete se le cae en silencio en vez de reventarle la pelea.
 	if p != null and p.has_method("aplicar_impactos"):
@@ -1411,9 +1072,9 @@ func _impactos(datos: PackedInt32Array, pelea: int = 0) -> void:
 
 @rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
 func _instantanea(snap: Dictionary, pelea: int = 0) -> void:
-	if _pelea_sigo == 0 or not _de_mi_anfitrion(pelea):
+	if _pelea_sigo == 0 or not turnos_red._de_mi_anfitrion(pelea):
 		return
-	var p: Node = _pantalla_combate()
+	var p: Node = llegada._pantalla_combate()
 	if p != null and p.has_method("aplicar_instantanea"):
 		p.aplicar_instantanea(snap)
 
@@ -1438,9 +1099,9 @@ func difundir_roster(roster: Dictionary, pe: PeleaViva = null) -> void:
 @rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
 func _roster_pelea(z: Array, pelea: int = 0) -> void:
 	var roster: Dictionary = Net.unzip_dict(z)
-	if _pelea_sigo == 0 or not _de_mi_anfitrion(pelea):
+	if _pelea_sigo == 0 or not turnos_red._de_mi_anfitrion(pelea):
 		return
-	var p: Node = _pantalla_combate()
+	var p: Node = llegada._pantalla_combate()
 	if p != null and p.has_method("aplicar_roster"):
 		p.aplicar_roster(roster)
 
@@ -1458,16 +1119,16 @@ func _pedir_log_pelea() -> void:
 	var pe: PeleaViva = _pe_de_peer(multiplayer.get_remote_sender_id())
 	if pe == null or pe.id == 0:
 		return
-	var p: Node = _pantalla_combate(pe)
+	var p: Node = llegada._pantalla_combate(pe)
 	if p != null and p.has_method("log_entero"):
 		_log_pelea.rpc_id(multiplayer.get_remote_sender_id(), p.log_entero(), pe.id)
 
 
 @rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
 func _log_pelea(lineas: Array, pelea: int = 0) -> void:
-	if _pelea_sigo == 0 or not _de_mi_anfitrion(pelea):
+	if _pelea_sigo == 0 or not turnos_red._de_mi_anfitrion(pelea):
 		return
-	var p: Node = _pantalla_combate()
+	var p: Node = llegada._pantalla_combate()
 	if p != null and p.has_method("aplicar_log_entero"):
 		p.aplicar_log_entero(lineas)
 
@@ -1485,7 +1146,7 @@ func _pedir_roster_pelea() -> void:
 	var pe: PeleaViva = _pe_de_peer(quien)
 	if pe == null or pe.id == 0:
 		return
-	var p: Node = _pantalla_combate(pe)
+	var p: Node = llegada._pantalla_combate(pe)
 	if p != null and p.has_method("roster_para_espejo"):
 		olvidar_filas(pe, quien)
 		_roster_pelea.rpc_id(quien, Net.zip(p.roster_para_espejo()), pe.id)
@@ -1508,7 +1169,7 @@ func _pedir_velocidad(v: float) -> void:
 	var pe: PeleaViva = _pe_de_peer(multiplayer.get_remote_sender_id())
 	if pe == null or pe.id == 0 or not pe.participantes.has(multiplayer.get_remote_sender_id()):
 		return
-	var p: Node = _pantalla_combate(pe)
+	var p: Node = llegada._pantalla_combate(pe)
 	if p == null or p._espejo:
 		return
 	p._aplicar_velocidad(v)
@@ -1543,7 +1204,7 @@ func marcar_caido(peer: int, ident: String = "", motivo: String = "") -> bool:
 	var pe: PeleaViva = _pe_de_peer(peer)
 	if pe == null or pe.id == 0 or not pe.dobles.has(peer) or _caidos.has(peer):
 		return false
-	var p: Node = _pantalla_combate(pe)
+	var p: Node = llegada._pantalla_combate(pe)
 	if p == null or not (p.get("salidas") != null) or (p.has_method("acabada") and p.acabada()):
 		return false
 	pe.participantes.erase(peer)   # sin pantalla: ni instantaneas ni peticiones
@@ -1559,42 +1220,6 @@ func marcar_caido(peer: int, ident: String = "", motivo: String = "") -> bool:
 	p._set_log(motivo % nombre if motivo != "" else "%s se ha desconectado: sus personajes defienden solos un rato." % nombre)
 	p.salidas.caido_de_la_red(peer)
 	return true
-
-
-# Se acabo el rato de alguien que no ha vuelto: lo vivido a su ficha (en la sala) y sus personajes fuera.
-func _vencer_cortesia() -> void:
-	if _caidos.is_empty():
-		return
-	for peer in _caidos.keys():
-		if Time.get_ticks_msec() - int(_caidos[peer]["t"]) < int(CORTESIA * 1000.0):
-			continue
-		var c: Dictionary = _caidos[peer]
-		_caidos.erase(peer)
-		var pe = c.get("pe", Game.pelea)   # sin tipar: la pelea puede haberse ido ya
-		if not is_instance_valid(pe):
-			continue
-		_desgaste_a_la_sala(peer, String(c.get("ident", "")), pe)
-		var p: Node = _pantalla_combate(pe)
-		if p != null and (p.get("salidas") != null):
-			p.salidas.sacar_a(peer, "%s no ha vuelto: sus personajes dejan la pelea." % String(c.get("nombre", "Tu compañero")))
-
-
-# Lo que vivieron los dobles de un jugador que ya no esta conectado, a la sala (que lo apunta en su ficha
-# del mundo, o se lo manda si ya ha vuelto con otra conexion).
-func _desgaste_a_la_sala(peer: int, ident: String, pe: PeleaViva = null) -> void:
-	if pe == null:
-		pe = Game.pelea
-	if not pe.dobles.has(peer):
-		return
-	var lote: Array = []
-	for doble in pe.dobles[peer]:
-		Game.estados_mapa.volcar_desgaste_en_ficha(doble)
-		lote.append(Net.partida.desgaste_a_dict(doble))
-	pe.dobles.erase(peer)
-	if ident == "":
-		push_warning("[pelea] lo vivido por los personajes del peer %d se pierde: no se sabe de quien era" % peer)
-		return
-	Net.partida.desgaste_de_ausente(ident, lote)
 
 
 # LA SALA dice quien era el peer que se ha ido (a todos: quien lleve su pelea lo necesita).
@@ -1616,10 +1241,10 @@ func apuntar_caido(peer: int, ident: String, lugar: String) -> void:
 # le avisa a la pelea (la llevo yo) para que le devuelva a sus personajes. Con un
 # respiro: su piso se esta construyendo y el espejo de la pelea se monta encima.
 func revisar_vuelta(peer: int, lugar: String) -> void:
-	var ident: String = Net._identidad_de_peer(peer)
+	var ident: String = Net.lugar_red._identidad_de_peer(peer)
 	if ident == "":
 		return
-	_rehacer_guardadas(peer, ident, lugar)   # una pelea guardada suya en ese piso: se rehace y queda en _caidos_sala
+	caidos_red._rehacer_guardadas(peer, ident, lugar)   # una pelea guardada suya en ese piso: se rehace y queda en _caidos_sala
 	if not _caidos_sala.has(ident):
 		return
 	var c: Dictionary = _caidos_sala[ident]
@@ -1646,7 +1271,7 @@ func _vuelve(viejo: int, nuevo: int) -> void:
 	var pe = c.get("pe", Game.pelea)   # sin tipar: la pelea puede haberse ido ya
 	if not is_instance_valid(pe):
 		return
-	var p: Node = _pantalla_combate(pe)
+	var p: Node = llegada._pantalla_combate(pe)
 	if p == null or not pe.dobles.has(viejo):
 		return
 	pe.dobles[nuevo] = pe.dobles[viejo]
@@ -1670,7 +1295,7 @@ func _retoma_tu_pelea(id: int, roster: Dictionary, pares: Array) -> void:
 	var mios: Array = []
 	var huecos: Dictionary = {}
 	for par in pares:
-		var pj: PersonajeData = _mio_de_la_plantilla(String(par[1]))
+		var pj: PersonajeData = caidos_red._mio_de_la_plantilla(String(par[1]))
 		if pj != null:
 			mios.append(pj)
 			huecos[int(par[0])] = pj
@@ -1687,16 +1312,6 @@ func _retoma_tu_pelea(id: int, roster: Dictionary, pares: Array) -> void:
 	_pelea_anfitrion = otro
 	_mis_huecos = huecos
 	print("[pelea] retomo mi pelea en %d con %d personaje(s)" % [otro, mios.size()])
-
-
-func _mio_de_la_plantilla(uid: String) -> PersonajeData:
-	var pj: PersonajeData = Game.grupo.pj_por_uid(uid)
-	if pj != null:
-		return pj
-	for x in Game.party:
-		if x != null and String((x as PersonajeData).uid) == uid:
-			return x
-	return null
 
 
 # ============================================================
@@ -1727,7 +1342,7 @@ func peleas_para_guardar() -> Array:
 	for pe in _peleas.values():
 		if not is_instance_valid(pe) or not is_instance_valid(pe.piso) or pe.piso.es_arena:
 			continue
-		var p: Node = _pantalla_combate(pe)
+		var p: Node = llegada._pantalla_combate(pe)
 		if p == null or not p.has_method("estado_para_guardar") or (p.has_method("acabada") and p.acabada()):
 			continue
 		if pe.marca == 0:
@@ -1739,7 +1354,7 @@ func peleas_para_guardar() -> Array:
 		var aliados: Array = []
 		for fila in estado.get("aliados", []):
 			var peer: int = int(fila.get("dueno", 0))
-			var ident: String = _ident_en_pelea(peer)
+			var ident: String = caidos_red._ident_en_pelea(peer)
 			var doble: PersonajeData = null
 			for d in pe.dobles.get(peer, []):
 				if d != null and String((d as PersonajeData).uid) == String(fila.get("uid", "")):
@@ -1764,17 +1379,6 @@ func peleas_para_guardar() -> Array:
 	return out
 
 
-# Quien es el dueño de un personaje de la pelea: el conectado, el que se ha caido (y sigue en cortesia) o el que aun no
-# ha vuelto de una pelea rehecha.
-func _ident_en_pelea(peer: int) -> String:
-	var ident: String = Net._identidad_de_peer(peer)
-	if ident == "":
-		ident = String(_ident_de_ido.get(peer, ""))
-	if ident == "" and _caidos.has(peer):
-		ident = String(_caidos[peer].get("ident", ""))
-	return ident
-
-
 ## EN LA SALA, al abrir el mundo (Net.pisos.sembrar_sesion): las peleas a medias que venian en el guardado.
 func sembrar_guardadas(lista: Array) -> void:
 	_guardadas = lista.duplicate(true)
@@ -1792,7 +1396,7 @@ func guardada_de_solo(estado: Dictionary, ident: String) -> Dictionary:
 	var e: Dictionary = estado.duplicate(true)
 	var aliados: Array = []
 	for fila in e.get("aliados", []):
-		var pj: PersonajeData = _mio_de_la_plantilla(String(fila.get("uid", "")))
+		var pj: PersonajeData = caidos_red._mio_de_la_plantilla(String(fila.get("uid", "")))
 		if pj == null:
 			continue
 		fila["ident"] = ident
@@ -1802,123 +1406,6 @@ func guardada_de_solo(estado: Dictionary, ident: String) -> Dictionary:
 		return {}
 	e["aliados"] = aliados
 	return {"base": 0, "estado": e}
-
-
-# EN LA SALA: 'peer' (identidad 'ident') llega a 'lugar'. Si alli hay una pelea guardada con personajes suyos, se rehace.
-func _rehacer_guardadas(peer: int, ident: String, lugar: String) -> void:
-	if not Net.soy_sala or _guardadas.is_empty() or not lugar.begins_with("piso:"):
-		return
-	for g in _guardadas.duplicate():
-		if String(g.get("lugar", "")) != lugar:
-			continue
-		var suya := false
-		for fila in (g["estado"] as Dictionary).get("aliados", []):
-			suya = suya or String(fila.get("ident", "")) == ident
-		if not suya:
-			continue
-		var piso: PisoVivo = PisoVivo.del_lugar(lugar)
-		if piso == null:
-			print("[pelea] la pelea guardada en %s espera: el piso aun no esta montado" % lugar)
-			continue
-		_guardadas.erase(g)
-		_rehacer(g, piso, peer)
-
-
-func _rehacer(g: Dictionary, piso: PisoVivo, peer: int) -> void:
-	var estado: Dictionary = g["estado"]
-	var base: int = int(g.get("base", 0))
-	var por_marca: Dictionary = {}
-	for n in piso.nodos(&"enemy"):
-		if is_instance_valid(n) and n.has_meta("id_pelea"):
-			por_marca[int(n.get_meta("id_pelea"))] = n
-	_quitar_marcas(piso, base)
-	var nodos: Array = []
-	var filas_e: Array = []
-	for e in estado.get("enemigos", []):
-		var n = por_marca.get(base + int(e.get("id", -1)))
-		if not bool(e.get("vivo", true)) or n == null or not is_instance_valid(n) or n.esta_muerto() \
-				or not n.has_meta("net_id") or _enem_ocupados.has(int(n.get_meta("net_id"))) or PeleaViva.de_enemigo(n) != null:
-			continue
-		nodos.append(n)
-		filas_e.append(e)
-	if nodos.is_empty():
-		print("[pelea] la pelea guardada en %s ya no tiene enemigos: se olvida" % piso.lugar)
-		return
-	# Un grupo por jugador, en el orden de la pelea (asi los huecos salen como estaban), cada uno con su peer de mentira.
-	var grupos: Array = []
-	var por_ident: Dictionary = {}
-	for fila in estado.get("aliados", []):
-		var ident: String = String(fila.get("ident", ""))
-		if not por_ident.has(ident):
-			por_ident[ident] = {"peer": _peer_guardada_next, "fichas": [], "ident": ident}
-			_peer_guardada_next += 1
-			grupos.append(por_ident[ident])
-		(por_ident[ident]["fichas"] as Array).append(fila["ficha"])
-	var quien: int = int(grupos[0]["peer"])
-	var ids: Array = []
-	for i in nodos.size():
-		var n = nodos[i]
-		var nid: int = int(n.get_meta("net_id"))
-		_enem_ocupados[nid] = quien
-		ids.append(nid)
-		n.hp_restante = float((filas_e[i]["vol"] as Dictionary).get("hp", -1.0))
-		n._combat_triggered = true
-		n.velocity = Vector2.ZERO
-		n._cancelar_aviso()
-	var pe := PeleaViva.new()
-	pe.name = "Pelea"
-	pe.humano = peer
-	pe.marca = base
-	piso.add_child(pe, true)
-	var huecos: Dictionary = Game.en_pelea.abrir_pelea_de_fichas(nodos, false, grupos, pe)
-	var p: Node = _pantalla_combate(pe)
-	if huecos.is_empty() or p == null or pe.id == 0:
-		print("[pelea] la sala no ha podido rehacer la pelea guardada en %s" % piso.lugar)
-		pe.queue_free()
-		_soltar_reservados(ids, quien)
-		return
-	_peleas[pe.id] = pe
-	pe.participantes.clear()   # los peers de mentira no tienen pantalla: nada de instantaneas (marcar_caido, abajo)
-	# Lo vivido encima: cada personaje por su uid (las filas van en el orden de la pelea vieja).
-	var cs: Array = []
-	for fila in estado.get("aliados", []):
-		var c: Combatant = null
-		for i in pe.aliados_pjs.size():
-			if pe.aliados_pjs[i] != null and String((pe.aliados_pjs[i] as PersonajeData).uid) == String(fila.get("uid", "")):
-				c = pe.aliados_cs[i]
-				break
-		cs.append(c)
-	p.retomar(estado, cs, filas_e, "La pelea sigue donde la dejasteis.")
-	# TODOS EN CORTESIA: el que acaba de volver recupera a los suyos enseguida (revisar_vuelta, justo detras); los demas
-	# tienen el rato de siempre para volver.
-	var ahora: int = Time.get_ticks_msec()
-	for gr in grupos:
-		marcar_caido(int(gr["peer"]), String(gr["ident"]), "%s aún no ha vuelto: sus personajes defienden solos un rato.")
-		_caidos_sala[String(gr["ident"])] = {"peer": int(gr["peer"]), "lugar": piso.lugar, "t": ahora}
-	print("[pelea] la sala rehace la pelea guardada en %s (pelea %d): %d de %d enemigos, %d jugador(es)" % [
-		piso.lugar, pe.id, nodos.size(), (estado.get("enemigos", []) as Array).size(), grupos.size()])
-
-
-# A un enemigo de una pelea guardada le ha pegado otro (decidido, 22/10): la pelea se olvida.
-func _olvidar_guardada_de(n: Node) -> void:
-	var marca: int = int(n.get_meta("id_pelea"))
-	n.remove_meta("id_pelea")
-	var piso: PisoVivo = PisoVivo.de(n)
-	if piso == null:
-		return
-	for g in _guardadas.duplicate():
-		var base: int = int(g.get("base", 0))
-		if String(g.get("lugar", "")) == piso.lugar and marca >= base and marca < base + 10:
-			_guardadas.erase(g)
-			_quitar_marcas(piso, base)
-			print("[pelea] le pegan a un enemigo de la pelea guardada en %s: se olvida" % piso.lugar)
-
-
-func _quitar_marcas(piso: PisoVivo, base: int) -> void:
-	for n in piso.nodos(&"enemy"):
-		if is_instance_valid(n) and n.has_meta("id_pelea") and int(n.get_meta("id_pelea")) >= base \
-				and int(n.get_meta("id_pelea")) < base + 10:
-			n.remove_meta("id_pelea")
 
 
 # El anfitrion pide la accion al dueño de ese personaje. Mientras, su pantalla espera: el ATB no
@@ -1937,9 +1424,9 @@ func pedir_accion(peer: int, idx: int, seq: int = 0, radio: float = 0.0, preps: 
 @rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
 # 'preps' = las preparaciones (Cargar, Untar) que ya ha hecho en ESTE turno: con alguna, es el mismo turno que sigue.
 func _tu_turno(idx: int, seq: int = 0, radio: float = 0.0, preps: Array = [], pelea: int = 0, margen: float = 0.0) -> void:
-	if _pelea_sigo == 0 or not _lo_manda_el_anfitrion(pelea):
+	if _pelea_sigo == 0 or not turnos_red._lo_manda_el_anfitrion(pelea):
 		return
-	var p: Node = _pantalla_combate()
+	var p: Node = llegada._pantalla_combate()
 	if p != null and p.has_method("turno_mio"):
 		p.turno_mio(idx, seq, radio, preps, margen)
 
@@ -1956,9 +1443,9 @@ func pedir_frase(peer: int, idx: int, opciones: Array, nombre: String, largo: in
 
 @rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
 func _tu_frase(idx: int, opciones: Array, nombre: String, largo: int, seq: int = 0, pelea: int = 0, apuntar: String = "") -> void:
-	if _pelea_sigo == 0 or not _lo_manda_el_anfitrion(pelea):
+	if _pelea_sigo == 0 or not turnos_red._lo_manda_el_anfitrion(pelea):
 		return
-	var p: Node = _pantalla_combate()
+	var p: Node = llegada._pantalla_combate()
 	if p != null and p.has_method("recitar_frase"):
 		p.recitar_frase(idx, opciones, nombre, largo, seq, apuntar)
 
@@ -1973,9 +1460,9 @@ func pedir_disparo(peer: int, nombre: String, seq: int = 0, pe: PeleaViva = null
 
 @rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
 func _tu_disparo(nombre: String, seq: int = 0, pelea: int = 0, reelegir: bool = false, apuntar: String = "") -> void:
-	if _pelea_sigo == 0 or not _lo_manda_el_anfitrion(pelea):
+	if _pelea_sigo == 0 or not turnos_red._lo_manda_el_anfitrion(pelea):
 		return
-	var p: Node = _pantalla_combate()
+	var p: Node = llegada._pantalla_combate()
 	if p != null and p.has_method("lanzar_conjuro"):
 		p.lanzar_conjuro(nombre, seq, reelegir, apuntar)
 
@@ -1990,43 +1477,11 @@ func pedir_soltar(peer: int, nombre: String, seq: int = 0, pe: PeleaViva = null)
 
 @rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
 func _tu_carga(nombre: String, seq: int = 0, pelea: int = 0) -> void:
-	if _pelea_sigo == 0 or not _lo_manda_el_anfitrion(pelea):
+	if _pelea_sigo == 0 or not turnos_red._lo_manda_el_anfitrion(pelea):
 		return
-	var p: Node = _pantalla_combate()
+	var p: Node = llegada._pantalla_combate()
 	if p != null and p.has_method("soltar_carga"):
 		p.soltar_carga(nombre, seq)
-
-
-# Lo mismo, EN SILENCIO, para lo que llega a chorro (barra de accion a 20 Hz, impactos, instantaneas): una
-# pelea de la que ya sali (y en la que aun me tenian apuntado) no puede pintarse ni sonar dentro de la
-# que espejo ahora.
-func _de_mi_anfitrion(pelea: int = 0) -> bool:
-	return _pelea_anfitrion == 0 or _es_de_la_que_sigo(pelea, multiplayer.get_remote_sender_id())
-
-
-# ¿Este mensaje es de la pelea que espejo? Por su ID (etapa 3: las de la sala llegan todas del mismo peer); sin id
-# (0), por quien lo manda, como antes.
-func _es_de_la_que_sigo(pelea: int, quien: int) -> bool:
-	return pelea == _pelea_sigo if pelea != 0 else quien == _pelea_anfitrion
-
-
-# ¿Es de la pelea de la que me sali y cuyo cierre espero (ver salir_del_espejo)?
-func _es_del_cierre_esperado(pelea: int, quien: int) -> bool:
-	if pelea != 0 and _cierre_esperado_pelea != 0:
-		return pelea == _cierre_esperado_pelea
-	return quien == _cierre_esperado_de
-
-
-# ¿Esto me lo manda de verdad quien lleva mi pelea? Las RPC de turno son "any_peer" (tienen que
-# serlo: la pelea la ejecuta un jugador cualquiera, no el host de la red), asi que sin esta
-# comprobacion cualquier peer podia ponerme los botones de un turno que no me toca.
-func _lo_manda_el_anfitrion(pelea: int = 0) -> bool:
-	var quien := multiplayer.get_remote_sender_id()
-	if _pelea_anfitrion != 0 and not _es_de_la_que_sigo(pelea, quien):
-		print("[multi] turno ignorado: lo manda el peer %d y mi pelea la lleva el %d" % [
-			quien, _pelea_anfitrion])
-		return false
-	return true
 
 
 # El dueño manda lo que ha elegido.
@@ -2058,7 +1513,7 @@ func _accion_elegida(accion: Dictionary) -> void:
 	var pe: PeleaViva = _pe_de_peer(multiplayer.get_remote_sender_id())
 	if pe == null or pe.id == 0:
 		return
-	var p: Node = _pantalla_combate(pe)
+	var p: Node = llegada._pantalla_combate(pe)
 	if p != null and p.has_method("aplicar_accion_remota"):
 		# QUIEN la manda va SIEMPRE con ella. Sin esto, el combate no podia distinguir la respuesta
 		# del jugador al que le toca de la de otro (o de un eco tardio), y una respuesta rezagada
@@ -2074,10 +1529,10 @@ func _fin_espejo(pelea: int = 0) -> void:
 	# viejo que contesta tarde) no puede llevarse por delante la de ahora: cerraria mi pantalla y
 	# dejaria a mis personajes dentro de la otra, pidiendo turnos que ya no puedo contestar. De la
 	# vieja solo se suelta lo suyo: la espera del desgaste.
-	if _pelea_sigo != 0 and not _es_de_la_que_sigo(pelea, quien):
+	if _pelea_sigo != 0 and not turnos_red._es_de_la_que_sigo(pelea, quien):
 		print("[espejo] cierre rezagado (peer %d, pelea %d): sigo en la pelea %d, no la cierro" % [
 			quien, pelea, _pelea_sigo])
-		if _es_del_cierre_esperado(pelea, quien):
+		if turnos_red._es_del_cierre_esperado(pelea, quien):
 			_cierre_esperado_de = 0
 			_cierre_esperado_pelea = 0
 			_desgaste_pendiente = false
@@ -2098,6 +1553,6 @@ func _fin_espejo(pelea: int = 0) -> void:
 		return
 	_pelea_sigo = 0
 	_pelea_anfitrion = 0
-	var p: Node = _pantalla_combate()
+	var p: Node = llegada._pantalla_combate()
 	if p != null and p.has_method("cerrar_espejo"):
 		p.cerrar_espejo()

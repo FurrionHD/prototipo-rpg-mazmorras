@@ -516,7 +516,7 @@ func _pedir_encargo(piso: int, grupos: Dictionary, duracion: int, uids: Array, c
 	# Quien lo manda es el que lo pidio, no el host: es quien puede traerlos de vuelta.
 	var e: Dictionary = Game.encargos_grupo.encargo_por_id(id)
 	if not e.is_empty():
-		e["quien_manda"] = Net._identidad_de_peer(quien)
+		e["quien_manda"] = Net.lugar_red._identidad_de_peer(quien)
 	_difundir_hogar()
 
 
@@ -718,7 +718,7 @@ func _mi_hogar(z: Array) -> void:
 		return
 	var filas: Array = Net.unzip_array(z)
 	var quien := multiplayer.get_remote_sender_id()
-	var identidad: String = Net._identidad_de_peer(quien)
+	var identidad: String = Net.lugar_red._identidad_de_peer(quien)
 	if identidad.is_empty():
 		return
 	var limpias: Array = []

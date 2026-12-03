@@ -49,6 +49,11 @@ NODOS = {
     "magia_aire": ("scripts/fx/magia_aire.gd", "scripts/fx/magia_aire", None, "_ma", DE_PANTALLA | DIBUJO | {"global_position", "position", "z_index", "visible", "modulate"}),
     "pesca": ("scripts/world/fishing_spot.gd", "scripts/world/pesca", None, "_lago", DE_PANTALLA | {"add_to_group", "to_local", "to_global", "global_position", "position", "z_index", "visible", "modulate"}),
     "bestia_aire": ("scripts/fx/bestia_aire.gd", "scripts/fx/bestia_aire", None, "_ba", DE_PANTALLA | DIBUJO | {"global_position", "position", "z_index", "visible", "modulate"}),
+    # LA RED (Node, con @rpc que se QUEDAN): sus temas llegan al nodo por _np / _red
+    "red_peleas": ("scripts/net/net_peleas.gd", "scripts/net/peleas", None, "_np",
+                   DE_PANTALLA | {"multiplayer", "rpc", "rpc_id", "get_multiplayer", "process_mode"}),
+    "red": ("scripts/net/net.gd", "scripts/net/red", None, "_red",
+            DE_PANTALLA | {"multiplayer", "rpc", "rpc_id", "get_multiplayer", "process_mode"}),
     # EL JUGADOR Y LOS BICHOS DEL MAPA (CharacterBody2D)
     "jugador": ("scripts/actors/player/player.gd", "scripts/actors/player/jugador", None, "_jug",
                 DE_PANTALLA | {"add_to_group", "get_parent", "get_world_2d", "move_and_slide", "collision_mask", "collision_layer",
@@ -67,7 +72,7 @@ LIBS = {
 }
 NODOS.update(LIBS)
 # Prefijos que SIEMPRE son ese nodo (se reescriben todos los nombres); con cualquier otro, solo los nombres unicos.
-PRE_FUERTE = {"jugador": r"__nadie__", "bicho": r"__nadie__", "pantalla": r"_pantalla|pantalla|combat|_combat", "fx": r"_fx|fx", "piso": r"piso|_piso|piso_nodo|suelo"}
+PRE_FUERTE = {"red_peleas": r"peleas|_peleas|Net.peleas", "red": r"Net", "jugador": r"__nadie__", "bicho": r"__nadie__", "pantalla": r"_pantalla|pantalla|combat|_combat", "fx": r"_fx|fx", "piso": r"piso|_piso|piso_nodo|suelo"}
 # Como se llama a la pantalla desde fuera (los modulos: _pantalla; la escena: combat; las pruebas: pelea, espejo...)
 PRE_PANTALLA = r"(?:_pantalla|pantalla|combat|_combat|pelea|_pelea|espejo|anfitrion|cp|pv|_espejo|mia|pt|host|_host)"
 
@@ -128,6 +133,9 @@ def main():
              "_enter_tree", "_notification", "_draw", "_gui_input", "_integrate_forces"}
     if solo_priv:
         elegidas = [n for n in elegidas if n.startswith("_") and n not in MOTOR]
+    # (03/12) Las @rpc NUNCA se mudan: la red las busca por su nombre EN EL NODO.
+    _por0 = {p.nombre: p for p in piezas if p.nombre}
+    elegidas = [n for n in elegidas if "@rpc" not in (_por0[n].pre + _por0[n].texto)]
     mudadas = set(elegidas)
     por = {p.nombre: p for p in piezas if p.nombre}
     estat = {n for n, p in por.items() if p.tipo in ("const", "enum") or re.match(r"(@\w+\s+)*static ", p.texto)}

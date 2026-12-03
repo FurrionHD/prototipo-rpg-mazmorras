@@ -119,9 +119,9 @@ func _empezar() -> void:
 
 func _process(_delta: float) -> void:
 	if Net.activo and Net.peleas.espejando():
-		_traza(Net.peleas._pantalla_combate(), Time.get_ticks_msec() / 1000.0)
+		_traza(Net.peleas.llegada._pantalla_combate(), Time.get_ticks_msec() / 1000.0)
 		if prueba:
-			_vigilar(Net.peleas._pantalla_combate())
+			_vigilar(Net.peleas.llegada._pantalla_combate())
 
 
 func _esperar(seg: float) -> void:
@@ -231,7 +231,7 @@ func _escena_una(titulo: String, ruta: String, muneco: Dictionary, pegarle: bool
 	while not Game.en_pelea.hay_pelea_en_pantalla() and t < 10.0:
 		await _esperar(0.25)
 		t += 0.25
-	var p: Node = Net.peleas._pantalla_combate()
+	var p: Node = Net.peleas.llegada._pantalla_combate()
 	if p == null:
 		print("[ver] MAL: no se abre la pelea")
 		_mal += 1
@@ -343,7 +343,7 @@ func _traza(p: Node, t: float) -> void:
 
 # La pantalla de la pelea de AHORA (la del espejo se rehace al llegar la pelea de la sala).
 func _pantalla(p: Node) -> Node:
-	var q: Node = Net.peleas._pantalla_combate()
+	var q: Node = Net.peleas.llegada._pantalla_combate()
 	return q if q != null else p
 
 

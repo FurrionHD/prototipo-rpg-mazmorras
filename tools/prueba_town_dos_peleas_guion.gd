@@ -123,7 +123,7 @@ func _me_embisten(fase: int) -> void:
 			presa.global_position.distance_to(jugador.global_position), str(presa.get("pelea_de"))])
 		await pelear_con(presa)   # para seguir con lo demas
 	else:
-		_ok(Net.peleas._fichas_emboscada, "como emboscada")
+		_ok(Net.peleas.llegada._fichas_emboscada, "como emboscada")
 	_en_espejo_de_la_sala("fase %d" % fase)
 	_ok(await hasta_sala("peleas_lugares", func(v): return v == "piso:1,piso:2", 30.0),
 		"una pelea en cada piso (%s)" % dato_sala("peleas_lugares"))

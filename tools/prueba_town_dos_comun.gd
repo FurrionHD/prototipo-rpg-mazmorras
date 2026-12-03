@@ -45,7 +45,7 @@ func esperar_fase(n: int, plazo: float) -> Array:
 
 
 func pantalla() -> Node:
-	return Net.peleas._pantalla_combate()
+	return Net.peleas.llegada._pantalla_combate()
 
 
 func caja_abierta(p: Node) -> bool:

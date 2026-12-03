@@ -235,7 +235,7 @@ func _difundir_posiciones_enemigos() -> void:
 		# El SEPTIMO, si esta EMBISTIENDO ahora mismo: es lo que hace que el espejo enseñe el gesto de
 		# ataque ENTERO y no solo el parpadeo del aviso (ver enemy.estado_visual_red).
 		var fila: Array = [id, (nd as Node2D).global_position, float(est[0]), bool(est[1]),
-			Net.peleas._pelea_del_enemigo(id, nd), int(est[2]) if est.size() >= 3 else 0,
+			Net.peleas.pedir_pelea._pelea_del_enemigo(id, nd), int(est[2]) if est.size() >= 3 else 0,
 			bool(est[3]) if est.size() >= 4 else false]
 		# SOLO LO QUE CAMBIA (fase 3, 28/10): el tick era lo que mas pesaba de toda la red (~30 %), y la mayoria de
 		# filas eran bichos quietos y cadaveres repetidos 20 veces por segundo. Va el que se ha movido o ha cambiado

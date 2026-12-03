@@ -562,7 +562,7 @@ func _desgaste_de_ausente(ident: String, lote: Array) -> void:
 func _desgaste_suelto(lote: Array) -> void:
 	for d_ in lote:
 		var d := d_ as Dictionary
-		var pj: PersonajeData = Net.peleas._mio_de_la_plantilla(String(d.get("uid", "")))
+		var pj: PersonajeData = Net.peleas.caidos_red._mio_de_la_plantilla(String(d.get("uid", "")))
 		if pj != null:
 			aplicar_desgaste(pj, d)
 
@@ -733,7 +733,7 @@ func _dame_tu_estado(cerrando: bool, hay_base: bool = false, barrera: int = 0) -
 	await get_tree().create_timer(0.4).timeout
 	Net.desconectar()
 	Net.estado_cambiado.emit("Se cerró el mundo. Tu personaje queda guardado dentro.")
-	Net._sacar_a_escena(Mundos.menu_al_salir())
+	Net.avatares_red._sacar_a_escena(Mundos.menu_al_salir())
 
 
 # Lo que manda el invitado. Corre EN EL HOST: lo mete en el mundo, tal cual, a nombre de su identidad.
@@ -963,7 +963,7 @@ func _guardar_ahora(cerrando: bool = false, barrera: int = 0) -> void:
 		Game.current_floor = 1
 		Game.mapa_visto.olvidar_mazmorra()
 		Net.estado_cambiado.emit("El anfitrión ha cerrado la partida.")
-	Net._sacar_a_escena("res://scenes/levels/town.tscn")
+	Net.avatares_red._sacar_a_escena("res://scenes/levels/town.tscn")
 
 
 # ============================================================
@@ -1093,7 +1093,7 @@ func _alta_jugador(d: Dictionary) -> void:
 # Donde estaba este jugador cuando se guardo el mundo ({lugar, pos}, o vacio): se le devuelve alli al
 # entrar (fase 4 de la BD; ver multi_menu._entrar_al_mundo_ajeno y Net.pisos._pedir_volver).
 func _donde_estaba(quien: int) -> Dictionary:
-	return (Net._posiciones.get(Net._identidad_de_peer(quien), {}) as Dictionary).duplicate()
+	return (Net._posiciones.get(Net.lugar_red._identidad_de_peer(quien), {}) as Dictionary).duplicate()
 
 
 # Lo que llego en _tu_jugador: a donde volver al entrar. Lo consume el menu al llegar al pueblo.
@@ -1137,4 +1137,4 @@ func _listo(color: Color, metal: float, nombre: String, huella: int, alpha: floa
 	if not Net._en_la_puerta.has(quien):
 		return
 	var lugar := String(Net._en_la_puerta[quien].get("lugar", "pueblo"))
-	Net._admitir(quien, color, metal, nombre, lugar, huella, alpha, piezas)
+	Net.admitir_red._admitir(quien, color, metal, nombre, lugar, huella, alpha, piezas)

@@ -230,7 +230,7 @@ var _oscuras_turnos_pelea: int = 0   # lo que se convirtio al entrar en ESTA pel
 
 
 func a_oscuras() -> bool:
-	var p: Node = Net.peleas._pantalla_combate() if Net.peleas != null else null
+	var p: Node = Net.peleas.llegada._pantalla_combate() if Net.peleas != null else null
 	if p != null and is_instance_valid(p) and p.get("_aliados") is Array:
 		var mios: Dictionary = {}
 		for pj in Game.party:

@@ -1300,7 +1300,7 @@ func _start_combat(enemy_initiated: bool) -> void:
 	# He alcanzado el cuerpo de OTRO JUGADOR (hito 5.4): la pelea es SUYA, no mia — yo solo simulo
 	# el piso. Se le empuja con emboscada (le he saltado encima) y aqui no se abre nada.
 	if _objetivo != null and is_instance_valid(_objetivo) and _objetivo.has_meta("peer_id"):
-		# OJO: el congelado lo pone la RESERVA (Net.peleas._reservar_grupo), que ademas rechaza a los que
+		# OJO: el congelado lo pone la RESERVA (Net.peleas.pedir_pelea._reservar_grupo), que ademas rechaza a los que
 		# ya lo tengan puesto. Marcarlo aqui antes haria que la reserva se rechazara a si misma.
 		if not Net.peleas.empujar_pelea(self, _objetivo.get_meta("peer_id"), enemy_initiated):
 			manada._rebotar()   # no ha colado (ya lo pelea alguien, o el otro esta ocupado): no insistir

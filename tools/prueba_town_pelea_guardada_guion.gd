@@ -24,7 +24,7 @@ func _ready() -> void:
 	_ok(await _hasta(func(): return Net._mi_lugar == "piso:1" and _espejos_vivos() > 0, 40.0), "bajo al piso 1 (%d enemigos)" % _espejos_vivos())
 	await _esperar(3.0)
 	await _abrir_pelea_con_un_enemigo()
-	var mia: Node = Net.peleas._pantalla_combate()
+	var mia: Node = Net.peleas.llegada._pantalla_combate()
 	if not _ok_y(Game.en_pelea.hay_pelea_en_pantalla() and is_instance_valid(mia) and Net.peleas.espejando(), "se abre la pelea en espejo"):
 		await _fin_solo()
 		return
@@ -48,7 +48,7 @@ func _ready() -> void:
 	var registro_1 := registro_sala
 	# Como cerrar el juego: en esta prueba el proceso sigue, asi que el espejo se cierra como cuando se cae la sala (si
 	# no, al volver seguiria abierta la pantalla vieja y no podria retomar la pelea).
-	Net.peleas._anfitrion_perdido()
+	Net.peleas.salir_pelea._anfitrion_perdido()
 	Net.desconectar()
 	get_tree().change_scene_to_node(Node.new())
 	_ok(await _hasta(func(): return not Game.en_pelea.hay_pelea_en_pantalla(), 5.0), "se cierra mi espejo")
@@ -81,7 +81,7 @@ func _ready() -> void:
 		"se me abre sola la pelea que deje a medias")
 	_ok(_lineas_sala("[pelea] la sala rehace la pelea guardada en piso:1") > 0, "la rehace la sala")
 	_ok(_lineas_sala("ha vuelto (peer") > 0, "y me devuelve a mis personajes")
-	mia = Net.peleas._pantalla_combate()
+	mia = Net.peleas.llegada._pantalla_combate()
 	if not _ok_y(is_instance_valid(mia), "tengo la pantalla de la pelea"):
 		await _fin_solo()
 		return

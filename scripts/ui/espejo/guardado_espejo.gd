@@ -61,7 +61,7 @@ func estado_para_guardar(base: int = 0) -> Dictionary:
 	return {"aliados": als, "enemigos": ens, "log": _pantalla.registro.entero_codificado()}
 
 
-# Corre al REHACER una pelea guardada (Net.peleas._rehacer), con la pantalla ya montada por el camino de siempre: le
+# Corre al REHACER una pelea guardada (Net.peleas.caidos_red._rehacer), con la pantalla ya montada por el camino de siempre: le
 # vuelca encima lo volatil de la pelea vieja. 'cs' son los combatientes de esta pantalla en el MISMO orden
 # que estado.aliados; 'filas_e' las filas de los enemigos que SI han venido (los vivos), en el
 # orden en que se le pasaron a _abrir_pelea, o sea el de _enemies.

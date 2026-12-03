@@ -366,7 +366,7 @@ func _pedir_volver(piso: int) -> void:
 	if not Net.es_host:
 		return
 	var quien: int = multiplayer.get_remote_sender_id()
-	var guardada: Dictionary = Net._posiciones.get(Net._identidad_de_peer(quien), {})
+	var guardada: Dictionary = Net._posiciones.get(Net.lugar_red._identidad_de_peer(quien), {})
 	var sigue: bool = Net._fotos_piso.has(piso) or Net._dueno_piso.has(piso)
 	if String(guardada.get("lugar", "")) != "piso:%d" % piso or not sigue or piso == Game.reloj_pisos.PISO_ARENA:
 		_volver_no.rpc_id(quien)
@@ -460,7 +460,7 @@ func _pedir_salir() -> void:
 
 func _registrar_salida(quien: int) -> void:
 	var viejo: int = _piso_de(quien)
-	Net._liberar_vetas_de(quien)
+	Net.lugar_red._liberar_vetas_de(quien)
 	Net.pesca._liberar_pesca_de(quien)   # sus corchos y el pez que tuviera enganchado
 	Net._viajando.erase(quien)
 	revisar_vacio(viejo, quien)

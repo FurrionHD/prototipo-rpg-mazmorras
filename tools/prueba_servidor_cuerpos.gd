@@ -65,7 +65,7 @@ func _cuerpo(pid: int):
 
 
 func _registrar(pid: int, nombre: String, lugar: String) -> void:
-	Net._registrar_peer(pid, Color.WHITE, 0.0, nombre, lugar, 0, 1.0, false)
+	Net.admitir_red._registrar_peer(pid, Color.WHITE, 0.0, nombre, lugar, 0, 1.0, false)
 
 
 func _correr() -> void:
@@ -187,7 +187,7 @@ func _correr() -> void:
 	_ver(charcos >= 2, "hay al menos dos charcos en pisos distintos para mirarlo (%d)" % charcos)
 
 	for pid in [ANA, BEA, CRIS]:
-		Net._olvidar_peer(pid)
+		Net.admitir_red._olvidar_peer(pid)
 	srv.desmontar(2)
 	srv.desmontar(5)
 	srv.desmontar(7)

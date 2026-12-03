@@ -44,6 +44,20 @@ const PUERTO := 24567
 # DO_DESPL_PUERTO (1000, 2000...). Todo el juego sigue hablando de sus puertos de siempre (24567, la ranura de cada prueba,
 # lo que publica la sala...); solo al ABRIR de verdad (hostear/unirse) se le suma. Asi dos carriles no se pisan. Fuera de
 # las pruebas vale 0. El tunel de Steam conecta a un puerto REAL que abre el (no se desplaza): sus pruebas van en el carril 0.
+# LOS TEMAS (03/12): cada cosa en su archivo de scripts/net/red/. LO NUEVO VA EN SU TEMA, no aqui.
+const _TPausasRed = preload("res://scripts/net/red/pausas_red.gd")
+var pausas_red: _TPausasRed = _TPausasRed.new(self)   # la pausa en red
+const _TLugarRed = preload("res://scripts/net/red/lugar_red.gd")
+var lugar_red: _TLugarRed = _TLugarRed.new(self)   # donde esta cada uno
+const _TEntradaRed = preload("res://scripts/net/red/entrada_red.gd")
+var entrada_red: _TEntradaRed = _TEntradaRed.new(self)   # entrar en la partida
+const _TAdmitirRed = preload("res://scripts/net/red/admitir_red.gd")
+var admitir_red: _TAdmitirRed = _TAdmitirRed.new(self)   # admitir y echar
+const _TAvataresRed = preload("res://scripts/net/red/avatares_red.gd")
+var avatares_red: _TAvataresRed = _TAvataresRed.new(self)   # los cuerpos de los demas y las desconexiones
+# <<< FIN DE LOS TEMAS >>>
+
+
 static func puerto_fisico(p: int) -> int:
 	return p + int(OS.get_environment("DO_DESPL_PUERTO")) if OS.has_environment("DO_DESPL_PUERTO") else p
 const MAX_JUGADORES := 4
@@ -341,13 +355,6 @@ var pausa_red := false
 const TEXTO_PAUSA_RED := "Sin conexión con la nube. Reconectando…"
 
 
-func _pausa_por_nube(hay_red: bool) -> void:
-	if not (activo and es_host and mundo_compartido):
-		return
-	_pausa_red(not hay_red)
-	_pausa_red.rpc(not hay_red)
-
-
 @rpc("authority", "call_remote", "reliable", Canal.CONTROL)
 func _pausa_red(on: bool) -> void:
 	if pausa_red == on:
@@ -401,31 +408,7 @@ func _estado_modales(menu: bool, pelea: bool) -> void:
 	if not (es_host and soy_sala):
 		return
 	_modales_de[multiplayer.get_remote_sender_id()] = [menu, pelea]
-	_revisar_pausa_solo()
-
-
-# EN LA SALA: recalcula el nivel y lo reparte si ha cambiado. Se mira al llegar un aviso y al entrar o irse alguien.
-func _revisar_pausa_solo() -> void:
-	if not (es_host and soy_sala):
-		return
-	var n := 0
-	var humanos: Array = []
-	for pid in _peers:   # los registrados: el que se esta yendo ya no esta
-		humanos.append(pid)
-	if humanos.size() == 1:
-		var m: Array = _modales_de.get(humanos[0], [false, false])
-		if m[0]:
-			n = PAUSA_SOLO_TODO
-		elif m[1]:
-			n = PAUSA_SOLO_MAPA
-	if n == pausa_solo:
-		return
-	print("[sala] pausa de solo: %d -> %d" % [pausa_solo, n])
-	pausa_solo = n
-	_pausa_solo.rpc(n)
-	# Los pisos los lleva la sala (etapa 2): se paran aqui mismo.
-	if servidor != null:
-		servidor.pausar(n != 0)
+	pausas_red._revisar_pausa_solo()
 
 
 # --- ABRIR TU PARTIDA A LA LAN (paso 5) ---------------------------------------------------------
@@ -597,12 +580,12 @@ signal reservas_cambiadas()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS   # la red sigue sondeando aunque un menu pause mi arbol
-	multiplayer.peer_connected.connect(_on_peer_connected)
-	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
-	Nube.conexion_nube.connect(_pausa_por_nube)
-	multiplayer.connected_to_server.connect(_on_connected_to_server)
-	multiplayer.connection_failed.connect(_on_connection_failed)
-	multiplayer.server_disconnected.connect(_on_server_disconnected)
+	multiplayer.peer_connected.connect(avatares_red._on_peer_connected)
+	multiplayer.peer_disconnected.connect(avatares_red._on_peer_disconnected)
+	Nube.conexion_nube.connect(pausas_red._pausa_por_nube)
+	multiplayer.connected_to_server.connect(entrada_red._on_connected_to_server)
+	multiplayer.connection_failed.connect(avatares_red._on_connection_failed)
+	multiplayer.server_disconnected.connect(avatares_red._on_server_disconnected)
 	# LOS TEMAS DE LA RED, cada uno en su archivo (ver la cabecera de cada uno). Cuelgan con NOMBRE FIJO: sus RPC
 	# viajan por la ruta del nodo, que tiene que ser la misma en todas las maquinas.
 	# Los CANALES (y su barrera), antes que nadie: los demas mandan por ellos.
@@ -613,7 +596,7 @@ func _ready() -> void:
 	fotos = NetFotos.new()
 	fotos.name = "Fotos"
 	add_child(fotos)
-	fotos.llegada.connect(_on_foto_llegada)
+	fotos.llegada.connect(avatares_red._on_foto_llegada)
 	pesca = NetPesca.new()
 	pesca.name = "Pesca"
 	add_child(pesca)
@@ -908,7 +891,7 @@ func desconectar() -> void:
 	# invitado se va del mundo entero (no vuelve a "su" partida donde recuperarlos). Devolverlos aqui
 	# seria rearmar un grupo que ya no es de nadie en esta maquina.
 	if not mundo_compartido:
-		_aplicar_cupo()
+		lugar_red._aplicar_cupo()
 	_apartados.clear()
 	_identidades.clear()
 	_en_la_puerta.clear()
@@ -952,7 +935,7 @@ func anunciar_lugar(lugar: String) -> void:
 				_cambiar_lugar.rpc_id(pid, _mi_id(), lugar)
 		else:
 			_rel_lugar.rpc_id(1, lugar)
-		_reconstruir_vista()
+		lugar_red._reconstruir_vista()
 
 
 @rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
@@ -970,7 +953,7 @@ func _cambiar_lugar(emisor: int, lugar: String) -> void:
 			jugadores._quitar_companeros(emisor)
 			a = null
 		if a == null or not is_instance_valid(a):
-			_crear_avatar_nodo(emisor)
+			avatares_red._crear_avatar_nodo(emisor)
 		Game.arena_mapa.reanunciar_mi_zona()   # llega con mi pelea empezada: que la vea desde fuera
 	else:
 		if a != null and is_instance_valid(a):
@@ -992,44 +975,6 @@ func _rel_lugar(lugar: String) -> void:
 	for pid in _peers:
 		if pid != de:
 			_cambiar_lugar.rpc_id(pid, de, lugar)
-
-
-# Tras viajar YO: la escena vieja murio (y con ella mis avatares/drops). Se espera a que la
-# nueva este montada y se reconstruye lo que toca ver aqui.
-func _reconstruir_vista() -> void:
-	await get_tree().process_frame
-	await get_tree().process_frame
-	for id in _avatares.keys():
-		var a = _avatares[id]
-		if is_instance_valid(a):
-			a.queue_free()
-	_avatares.clear()
-	for id in _avatares_comp.keys():
-		jugadores._quitar_companeros(id)   # sus acompañantes murieron con la escena vieja tambien
-	for id in _peers:
-		if _peers[id]["lugar"] == _mi_lugar:
-			_crear_avatar_nodo(id)
-	for id in suelo._drops.keys():
-		var n = suelo._drops[id]
-		if is_instance_valid(n):
-			n.queue_free()
-	suelo._drops.clear()
-	if es_host:
-		for id in suelo._suelo:
-			if suelo._suelo[id]["lugar"] == _mi_lugar:
-				suelo._spawn_drop(id, suelo._suelo[id]["d"], suelo._suelo[id]["pos"], _mi_lugar)
-	else:
-		_pedir_suelo.rpc_id(1, _mi_lugar)
-	# ENEMIGOS (hito 5.1/5.2): los cuerpos remotos murieron con la escena vieja. Si SIMULO este
-	# piso no hay nada que pedir (los mios son reales y el piso ya los crea al poblarse/restaurar);
-	# si solo lo espejo, se la pido a la sala, que los lleva todos (etapa 2).
-	for id in enemigos._enem_nodos.keys():
-		var en = enemigos._enem_nodos[id]   # sin tipar: puede ser una instancia ya liberada (ver purga del tick)
-		if is_instance_valid(en):
-			en.retirar()
-	enemigos._enem_nodos.clear()
-	if _mi_lugar.begins_with("piso:") and not es_host:
-		enemigos._pedir_enemigos.rpc_id(1, _mi_lugar)
 
 
 # Un cliente que acaba de viajar pide el suelo de su lugar nuevo.
@@ -1062,89 +1007,11 @@ func cupo_party() -> int:
 	return 1
 
 
-# Solo HOST: recuenta los humanos, lo difunde a los clientes y reajusta su propio equipo. LA SALA no se
-# cuenta a si misma (no es ningun humano) ni tiene equipo que ajustar.
-func _sync_humanos() -> void:
-	_num_humanos = 0 if soy_sala else 1
-	_num_humanos += _peers.size()
-	_set_num_humanos.rpc(_num_humanos)
-	_revisar_pausa_solo()   # con uno solo se juega como en solitario; con dos, ya no
-	if not soy_sala:
-		_aplicar_cupo()
-	hogar._difundir_hogar()   # alguien entra o se va: la formacion se reconcilia y viaja ya
-
-
 # Corre en los CLIENTES: el host dice cuantos humanos hay. Reajustan su equipo al cupo nuevo.
 @rpc("authority", "call_remote", "reliable", Canal.CONTROL)
 func _set_num_humanos(n: int) -> void:
 	_num_humanos = n
-	_aplicar_cupo()
-
-
-# Ajusta MI equipo al cupo. Cada maquina se ajusta sola (todas conocen n y su rol).
-#  - RECORTE: se quedan las primeras posiciones de la formacion, con la garantia del que va EN
-#    CABEZA: si el cupo lo dejaria fuera, SE DESLIZA al ultimo hueco permitido desplazando al que
-#    iba ahi. Los apartados van al hogar (banquillo) EN ORDEN.
-#  - RESTAURACION: al bajar la gente (o cerrar sesion), los apartados vuelven en su orden.
-# Se recompone el array party entero (sacar_del_equipo no desliza posiciones), reapuntando
-# lider_idx a la misma persona.
-#
-# LA GARANTIA ES DEL LIDER, NO DEL ORIGINAL. Antes se protegia al personaje con el que empezaste la
-# partida, pero eso es justo lo que el jugador pidio quitar: si en una sesion de cuatro humanos solo
-# le cabe uno, ESE UNO LO ELIGE EL. Y el que ha elegido es a quien lleva en cabeza.
-func _aplicar_cupo() -> void:
-	var cupo := cupo_party()
-	var antes: int = Game.party.size()
-
-	# Restaurar primero (si hay hueco y gente esperando).
-	while Game.party.size() < cupo and not _apartados.is_empty():
-		var pj: PersonajeData = _apartados.pop_front()
-		if not Game.grupo.meter_en_equipo(pj):
-			break   # seguridad (no deberia pasar: estan en plantilla y hay hueco)
-
-	# Recortar si sobra gente.
-	if Game.party.size() > cupo:
-		var lider_pj: PersonajeData = Game.grupo.lider()
-		var mantener: Array = []
-		for pj in Game.party:
-			if mantener.size() < cupo:
-				mantener.append(pj)
-		if Game.party.has(lider_pj) and not mantener.has(lider_pj):
-			mantener[cupo - 1] = lider_pj   # el que llevas en cabeza se desliza al ultimo hueco
-		for pj in Game.party:
-			if not mantener.has(pj):
-				_apartados.append(pj)
-		Game.party.assign(mantener)
-		# El lider siempre esta en `mantener` por la garantia de arriba, asi que el find no falla; el
-		# maxi es la red por si el equipo llegara vacio a esta rama.
-		Game.lider_idx = maxi(0, Game.party.find(lider_pj))
-
-	if Game.party.size() == antes:
-		return   # nada cambio: ni refresco ni toast
-
-	# El sequito/barras se refrescan solos (player._comprobar_grupo), pero el TRASPASO DE
-	# AGUANTE del cambio de lider no: hay que llamarlo, como hace el menu del Hogar.
-	var p: Node = get_tree().get_first_node_in_group("player")
-	if p != null and p.has_method("refrescar_lider"):
-		p.refrescar_lider()
-	var hud: Node = get_tree().get_first_node_in_group("hud")
-	if hud != null and hud.has_method("mostrar_toast"):
-		if Game.party.size() < antes:
-			hud.mostrar_toast("La partida en grupo está llena: tus acompañantes te esperan en el hogar.")
-		else:
-			hud.mostrar_toast("Tus acompañantes han vuelto al equipo.")
-
-
-# Solo host: suelta todos los locks de un peer que se va (salida o desconexion a mitad de
-# minijuego).
-func _liberar_vetas_de(quien: int) -> void:
-	for c in recoleccion._vetas_ocupadas.keys():
-		if recoleccion._vetas_ocupadas[c] == quien:
-			recoleccion._vetas_ocupadas.erase(c)
-
-
-func _identidad_de_peer(peer: int) -> String:
-	return String(_identidades.get(peer, ""))
+	lugar_red._aplicar_cupo()
 # El peer de una identidad, o 0 si no esta conectada. Es lo que decide cual de las DOS VIAS de la
 # excelia se toma (ver Game.encargos_grupo.recoger_encargo): mandarsela, o escribirla en su JugadorData.
 func peer_de_identidad(identidad: String) -> int:
@@ -1154,42 +1021,6 @@ func peer_de_identidad(identidad: String) -> int:
 		if String(_identidades[peer]) == identidad:
 			return int(peer)
 	return 0
-# --- HANDSHAKE + CONTRASEÑA ------------------------------------------------------------------
-
-# Cliente: nada mas conectar, se presenta al host (id 1) con el codigo, su aspecto y su lugar.
-func _on_connected_to_server() -> void:
-	estado_cambiado.emit("Conectado. Comprobando el código...")
-	if not mundo_compartido:
-		# LAN de siempre: tengo mi propia partida cargada y hay que protegerla del mundo del host.
-		# Guardo MI baul de materiales antes de que el host me mande el suyo (lo recupero al salir).
-		hogar._almacen_solo = Game.baul.a_lista()
-		hogar._almacen_guardado = true
-		partida._congelar_mi_mundo()   # para poder GUARDAR sin volcar en mi save nada del mundo del host
-
-	# EL ASPECTO SOLO SI TENGO PERSONAJE. En un mundo compartido todavia no lo tengo (me lo va a dar
-	# el host), y `Game.player_*` delega en Game.grupo.lider(), que con el grupo vacio NO devuelve null: se
-	# INVENTA un PersonajeData en blanco y lo mete en la plantilla. Ese fantasma se quedaria ahi al
-	# llegar el personaje de verdad. Asi que en compartido se saluda con un aspecto neutro y el bueno
-	# se difunde solo (player.refrescar_grupo -> anunciar_aspecto) al pisar el pueblo.
-	var col := Color(1, 1, 1)
-	var met := 0.0
-	var nom := Identidad.nombre
-	var hue := 0   # la HUELLA de mi foto: la foto sube sola en cuanto la sala me admita (Net.fotos)
-	var alp := 1.0
-	if not mundo_compartido:
-		col = Game.player_color
-		met = Game.player_metalico
-		nom = Game.player_nombre
-		hue = fotos.publicar_pj(Game.grupo.lider())
-		alp = Game.player_color_alpha
-
-	# Sus PIEZAS (pelo y ropa) van con el resto del aspecto. En un mundo compartido todavia no hay
-	# personaje, asi que ahi salen vacias y las buenas llegan luego con _listo.
-	var pzs: Dictionary = {} if mundo_compartido else Game.grupo.lider().aspecto_completo()["piezas"]
-	fase_entrada("saludo")
-	_saludar.rpc_id(1, _codigo, PROTOCOLO, Identidad.id, Identidad.nombre,
-		col, met, nom, _mi_lugar, hue, alp, pzs, invitacion_saludo, IdsRed.sello())
-	invitacion_saludo = ""   # vale para ESTA entrada; la siguiente vez ya tendre personaje
 
 
 # LOS PLAZOS DE LA ENTRADA (29/10; antes solo habia el del saludo). Entrar son varias esperas seguidas, cada una con
@@ -1222,36 +1053,7 @@ func fase_entrada(fase: String) -> void:
 		return
 	await get_tree().create_timer(float(_PLAZOS_ENTRADA[fase]), true).timeout
 	if n == _vigilancia and _fase_entrada == fase and activo and not es_host:
-		_entrada_atascada(fase)
-
-
-func _entrada_atascada(fase: String) -> void:
-	entradas_atascadas += 1
-	var que: String = {
-		"conectando": "No se ha podido llegar por Steam a quien tiene el mundo abierto." if tunel.modo == "cliente"
-			else "No se ha encontrado ninguna partida en esa dirección.",
-		"saludo": "La sala no contesta (puede que sea de otra versión del juego).",
-		"alta": "La sala no ha contestado con tu personaje.",
-		"presentacion": "La sala ha dejado de contestar mientras entrabas.",
-	}.get(fase, "Algo ha fallado al entrar.")
-	print("[entrada] atascada en '%s'%s" % [fase, "" if _reintentada else ": la reintento"])
-	var reintento: Callable = _reintento
-	var puedo: bool = not _reintentada and reintento.is_valid()
-	var a_menu: bool = fase == "presentacion" and mundo_compartido   # ya me habian llevado a mi pueblo
-	desconectar()
-	if a_menu:
-		_sacar_a_escena(Mundos.menu_al_salir())
-	if not puedo:
-		estado_cambiado.emit(que + " No se ha podido entrar: vuelve a intentarlo.")
-		return
-	_reintentada = true
-	_en_reintento = true
-	var arranca: bool = await reintento.call()
-	_en_reintento = false
-	if arranca:
-		estado_cambiado.emit(que + " Segundo intento...")
-	else:
-		estado_cambiado.emit(que + " No se ha podido entrar: vuelve a intentarlo.")
+		entrada_red._entrada_atascada(fase)
 
 
 # Corre EN EL HOST, llamado por el cliente. Valida el codigo y, si vale, se registran
@@ -1264,14 +1066,14 @@ func _saludar(codigo: String, protocolo: int, identidad: String, nombre_visible:
 	var quien := multiplayer.get_remote_sender_id()
 	if codigo != _codigo and (_codigo_lan == "" or codigo != _codigo_lan):
 		estado_cambiado.emit("Se ha rechazado un intento de entrar con un código incorrecto.")
-		await _echar(quien, "No hay ninguna sala con ese código en esa IP.")
+		await admitir_red._echar(quien, "No hay ninguna sala con ese código en esa IP.")
 		return
 	# Y LA TABLA DE IDS (IdsRed): con el mismo protocolo, dos builds con distintos .tres numerarian distinto y se
 	# entenderian mal sin dar ningun error. Su sello lo delata.
 	if protocolo != PROTOCOLO or sello_ids != IdsRed.sello():
 		estado_cambiado.emit("Se ha rechazado a alguien con otra versión del juego (la suya %d, la tuya %d%s)." % [
 			protocolo, PROTOCOLO, "" if protocolo != PROTOCOLO else ", con otros recursos"])
-		await _echar(quien, "La versión del juego no coincide: tenéis que tener la misma.")
+		await admitir_red._echar(quien, "La versión del juego no coincide: tenéis que tener la misma.")
 		return
 	# EL TOPE DE HUMANOS. Antes lo ponia ENet de rebote (create_server con MAX_JUGADORES); ahora ENet
 	# deja sitio de sobra (ver MAX_CONEXIONES) y la cuenta se hace aqui: yo, los que ya estan y los que estan en
@@ -1282,20 +1084,20 @@ func _saludar(codigo: String, protocolo: int, identidad: String, nombre_visible:
 			humanos += 1
 	if humanos >= MAX_JUGADORES:
 		estado_cambiado.emit("Se ha rechazado a alguien: la sala ya tiene %d jugadores." % MAX_JUGADORES)
-		await _echar(quien, "La sala está llena.")
+		await admitir_red._echar(quien, "La sala está llena.")
 		return
 
 	if mundo_compartido:
 		# En un mundo compartido la identidad no es un adorno: es la llave de SU personaje.
 		if identidad.strip_edges() == "":
-			await _echar(quien, "Tu versión del juego no envía tu identidad: actualízala.")
+			await admitir_red._echar(quien, "Tu versión del juego no envía tu identidad: actualízala.")
 			return
 		# La MISMA identidad dos veces a la vez no puede ser (un identidad.cfg copiado en dos
 		# maquinas). Se permite usarla por turnos —eso es tu personaje en otro PC— pero no a la vez:
 		# los dos reclamarian el mismo personaje del mundo y el ultimo en guardar pisaria al otro.
 		for id in _identidades:
 			if String(_identidades[id]) == identidad:
-				await _echar(quien, "Ya hay alguien dentro con tu misma identidad de jugador.")
+				await admitir_red._echar(quien, "Ya hay alguien dentro con tu misma identidad de jugador.")
 				return
 
 	_identidades[quien] = identidad
@@ -1323,17 +1125,17 @@ func _saludar(codigo: String, protocolo: int, identidad: String, nombre_visible:
 				partida._crea_tu_personaje.rpc_id(quien, nombre_para_invitados())
 				return
 			# INVITADO POR STEAM por alguien de dentro: la invitacion ya es el permiso.
-			if _invitacion_valida(invitacion):
+			if entrada_red._invitacion_valida(invitacion):
 				estado_cambiado.emit("%s llega invitado: está creando su personaje." % nombre_visible)
 				partida._crea_tu_personaje.rpc_id(quien, nombre_para_invitados())
 				return
 			estado_cambiado.emit("%s quiere entrar por primera vez." % nombre_visible)
 			_esperando_permiso.rpc_id(quien)
-			_pedir_permiso(quien, nombre_visible)
+			entrada_red._pedir_permiso(quien, nombre_visible)
 		return
 
 	# LAN de siempre (cada uno con su ranura): dentro directo, como ha sido siempre.
-	_admitir(quien, color, metal, nombre, lugar, huella, alpha, piezas)
+	admitir_red._admitir(quien, color, metal, nombre, lugar, huella, alpha, piezas)
 
 
 # ============================================================
@@ -1344,45 +1146,6 @@ func _saludar(codigo: String, protocolo: int, identidad: String, nombre_visible:
 #  FASE 3 (la sala sin jugador): aqui no habra HUD; la pregunta tendra que ir a los de dentro.
 # ------------------------------------------------------------
 const PLAZO_PERMISO := 60.0
-var _esperan_permiso: Dictionary = {}   # peer -> true: en la puerta esperando a que le contesten (host)
-
-func _pedir_permiso(quien: int, nombre: String) -> void:
-	var texto: String = "«%s» quiere entrar en el mundo por primera vez." % nombre
-	if soy_sala:
-		# LA SALA no tiene pantalla: se lo pregunta a los que estan DENTRO, y el primero que conteste decide.
-		var dentro: Array = humanos_dentro()
-		if dentro.is_empty():
-			await _echar(quien, "Ahora mismo no hay nadie dentro que pueda dejarte entrar. Prueba cuando haya alguien.")
-			return
-		_esperan_permiso[quien] = true
-		for p in dentro:
-			_te_piden_permiso.rpc_id(p, quien, texto)
-	else:
-		var hud: Node = get_tree().get_first_node_in_group("hud")
-		if hud == null or not hud.has_method("pedir_permiso"):
-			await _echar(quien, "Ahora mismo no hay nadie que pueda dejarte entrar. Prueba en un rato.")
-			return
-		_esperan_permiso[quien] = true
-		hud.pedir_permiso(texto, func(si: bool): _permiso_respondido(quien, nombre, si), PLAZO_PERMISO)
-	# El plazo tambien va AQUI: si el HUD desaparece (cambio de escena) su pregunta muere sin contestar,
-	# y el de la puerta se quedaria esperando para siempre.
-	await get_tree().create_timer(PLAZO_PERMISO + 2.0).timeout
-	if _esperan_permiso.has(quien):
-		_permiso_respondido(quien, nombre, false)
-
-
-func _permiso_respondido(quien: int, nombre: String, si: bool) -> void:
-	if not _esperan_permiso.has(quien):
-		return   # ya contestado (o por el plazo)
-	_esperan_permiso.erase(quien)
-	if not _en_la_puerta.has(quien):
-		return   # se fue mientras tanto
-	if si:
-		estado_cambiado.emit("%s entra por primera vez: está creando su personaje." % nombre)
-		partida._crea_tu_personaje.rpc_id(quien, nombre_para_invitados())
-	else:
-		estado_cambiado.emit("No se ha dejado entrar a %s." % nombre)
-		await _echar(quien, "No te han dejado entrar en este mundo.")
 
 
 # ============================================================
@@ -1399,7 +1162,7 @@ func registrar_invitacion(token: String, segundos: int) -> void:
 	if not activo:
 		return
 	if es_host:
-		_apuntar_invitacion(token, segundos, "yo")
+		entrada_red._apuntar_invitacion(token, segundos, "yo")
 	else:
 		_registrar_invitacion.rpc_id(1, token, segundos)
 
@@ -1410,23 +1173,7 @@ func _registrar_invitacion(token: String, segundos: int) -> void:
 	# Solo invita quien esta DENTRO: no alguien que aun espera en la puerta.
 	if not _peers.has(quien) or _en_la_puerta.has(quien):
 		return
-	_apuntar_invitacion(token, segundos, String(_peers[quien].get("nombre", "?")))
-
-
-func _apuntar_invitacion(token: String, segundos: int, de: String) -> void:
-	if token.length() < 16:
-		return
-	var ahora: int = int(Time.get_unix_time_from_system())
-	for t in _invitaciones.keys():
-		if int(_invitaciones[t]) < ahora:
-			_invitaciones.erase(t)
-	_invitaciones[token] = ahora + clampi(segundos, 60, 3600)
-	print("[net] %s invita por Steam (%d invitaciones vivas)" % [de, _invitaciones.size()])
-
-
-func _invitacion_valida(token: String) -> bool:
-	return token != "" and _invitaciones.has(token) \
-		and int(_invitaciones[token]) >= int(Time.get_unix_time_from_system())
+	entrada_red._apuntar_invitacion(token, segundos, String(_peers[quien].get("nombre", "?")))
 
 
 # Los HUMANOS que estan dentro de verdad (admitidos: ni la sala ni los que esperan en la puerta).
@@ -1467,7 +1214,7 @@ func _respuesta_permiso(nuevo: int, si: bool) -> void:
 	if not humanos_dentro().has(de):
 		return   # solo decide alguien que ya esta dentro
 	var nombre: String = String(_en_la_puerta.get(nuevo, {}).get("nombre", "alguien"))
-	_permiso_respondido(nuevo, nombre, si)
+	entrada_red._permiso_respondido(nuevo, nombre, si)
 
 
 # Corre en el CLIENTE: el host me ha oido y le esta preguntando a los de dentro. Cuenta como respuesta
@@ -1478,78 +1225,6 @@ func _esperando_permiso() -> void:
 		return
 	fase_entrada("permiso")   # ahora espera a una persona: sin plazo
 	estado_cambiado.emit("Es tu primera vez en este mundo: esperando a que alguien de dentro te deje entrar...")
-
-
-# Echar a alguien DICIENDO por que. El respiro es obligatorio: los RPC salen en el siguiente poll, y
-# desconectar en el mismo frame tira el paquete sin enviarlo (el cliente se quedaria sin saber por que
-# se le echo, que es como estaba antes de que el motivo viajara).
-func _echar(quien: int, motivo: String) -> void:
-	_rechazado.rpc_id(quien, motivo)
-	await get_tree().create_timer(0.3).timeout
-	_en_la_puerta.erase(quien)
-	_identidades.erase(quien)
-	if multiplayer.multiplayer_peer != null:
-		multiplayer.disconnect_peer(quien)
-
-
-# METERLE DENTRO de verdad. Es el cuerpo que antes era la segunda mitad de _saludar; se extrajo
-# porque en un mundo compartido hay un paso intermedio (darle su personaje) y hasta que lo tenga no
-# puede entrar.
-func _admitir(quien: int, color: Color, metal: float, nombre: String, lugar: String,
-		huella: int, alpha: float, piezas: Dictionary = {}) -> void:
-	_en_la_puerta.erase(quien)
-	# Presentaciones cruzadas con los que YA estaban (roster): antes de registrar al
-	# nuevo, para no presentarselo a si mismo. Cada cliente que ya estaba se entera del nuevo, y al
-	# nuevo se le pasa la lista entera. Sin esto, dos clientes serian invisibles entre si.
-	for otro in _peers:
-		var p: Dictionary = _peers[otro]
-		# Al que ya estaba: aqui viene uno nuevo.
-		_presentar_ajeno.rpc_id(otro, quien, color, metal, nombre, lugar, huella, alpha, [], piezas)
-		# Al nuevo: este otro ya estaba (con SUS datos, sequito incluido).
-		_presentar_ajeno.rpc_id(quien, otro, p["color"], p["metal"], p["nombre"], p["lugar"],
-			int(p.get("huella", 0)), float(p.get("alpha", 1.0)), IdsRed.a_red(p.get("comps", [])),
-			p.get("piezas", {}))
-	# Presentarme al nuevo (registra al HOST en su _peers) ANTES de registrarle yo: _registrar_peer
-	# dispara mi anunciar_grupo(), y si su _set_grupo llegara antes que este _presentarse, el cliente
-	# aun no me tendria en _peers y lo tiraria en la puerta (mi sequito no le apareceria). Viaja la
-	# SEMILLA del mundo del host (para generar la MISMA mazmorra sin replicar geometria) y mi lugar.
-	_presentarse.rpc_id(quien, Game.player_color, Game.player_metalico, Game.player_nombre,
-		_mi_lugar, Game.semilla_mundo, Game.tienda.tienda_t2_abierta(), fotos.publicar_pj(Game.grupo.lider()),
-		Game.player_color_alpha, PackedInt32Array(Game.reloj_jefes.pisos_desbloqueados()),
-		Game.grupo.lider().aspecto_completo()["piezas"])
-	# Registro mutuo (en el host): apunta al nuevo y me re-anuncia el grupo a todos, el ya incluido.
-	_registrar_peer(quien, color, metal, nombre, lugar, huella, alpha, true, piezas)
-	estado_cambiado.emit("%s se ha unido." % nombre)
-	# Y ponerle al dia el SUELO de su lugar: lo que ya estaba soltado antes de que entrara.
-	for id in suelo._suelo:
-		if suelo._suelo[id]["lugar"] == lugar:
-			suelo._spawn_drop.rpc_id(quien, id, IdsRed.a_red(suelo._suelo[id]["d"]), suelo._suelo[id]["pos"], lugar)
-	# Estado compartido del hogar (el del HOST): bote y cofre. El BAUL no: lo pide cuando abre algo que lo lee
-	# (Net.hogar.necesito_baul).
-	hogar._set_bote.rpc_id(quien, Game.bote_dinero)
-	hogar._set_cofre.rpc_id(quien, zip(Game.cofre_equipo))
-	hogar._set_cofre_consumibles.rpc_id(quien, IdsRed.claves_a_red(Game.cofre_consumibles))
-	# Los encargos en marcha y quien hay en el hogar de todos: sin esto entraria viendo el hogar
-	# vacio y solo se le poblaria al primer cambio.
-	hogar._set_encargos.rpc_id(quien, Game.encargos)
-	hogar._set_roster_hogar.rpc_id(quien, zip(hogar._construir_roster()))
-	# Y la LIBRETA del mundo (mapa + niebla): al entrar en mi mundo recoge lo que yo tenga descubierto.
-	mapa._set_mapa_sesion.rpc_id(quien, mapa.libreta_a_red(mapa._mapa_sesion, mapa._vistas_sesion))
-	# LA BIBLIOTECA DEL MUNDO. Mientras jugais juntos es COMUN: lo que lea uno cuenta para todos, que
-	# es lo que se espera de una estanteria compartida -- si tu hermano ya se ha leido el del kebab,
-	# el texto esta desbloqueado y no tiene sentido que a ti te lo vuelva a dar el gacha.
-	# Al desconectar, cada uno recupera la suya (ver Game.partidas.exportar_partida_invitado).
-	hogar._set_biblioteca.rpc_id(quien, Game.biblioteca)
-	# Y LO DESCUBIERTO: las recetas que ya se enseñan en este mundo (ver _set_vistos_mundo).
-	hogar._set_vistos_mundo.rpc_id(quien, hogar._vistos_de_todos())
-	hogar._set_tiradas_novato.rpc_id(quien, Game.tiradas_novato)
-	# Y la SEMILLA DEL PUEBLO, para que sus cañas caigan donde las mias.
-	if semilla_pueblo == 0:
-		semilla_pueblo = Game.reloj_pisos.semilla_pueblo
-	_set_semilla_pueblo.rpc_id(quien, semilla_pueblo)
-	# Y SU HORA, para que el dia y la noche del pueblo (CicloDia) vayan a la par aunque el reloj de algun
-	# PC vaya adelantado o atrasado. Lo que tarde en llegar (milisegundos) no se ve en un ciclo de 40 min.
-	_set_hora_pueblo.rpc_id(quien, Time.get_unix_time_from_system() + float(Encargos.desfase_prueba))
 
 
 @rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
@@ -1590,7 +1265,7 @@ func _presentarse(color: Color, metal: float, nombre: String, lugar: String, sem
 	semilla_host = semilla
 	tienda_t2_host = t2
 	pisos_host = Array(atajos)
-	_registrar_peer(quien, color, metal, nombre, lugar, huella, alpha, true, piezas)
+	admitir_red._registrar_peer(quien, color, metal, nombre, lugar, huella, alpha, true, piezas)
 	# MI HOGAR AL ENTRAR (10/10, playtest 09/10: "los personajes de Arian no salen en el Hogar"). Solo se mandaba al
 	# CAMBIAR algo; con la sala de host, ninguno de los dos lo habia mandado y salian los de la foto guardada.
 	hogar.marcar_hogar_sucio()
@@ -1618,40 +1293,6 @@ func _rechazado(motivo: String = "No hay ninguna sala con ese código en esa IP.
 var _motivo_rechazo := "No hay ninguna sala con ese código en esa IP."
 
 
-# --- AVATARES -------------------------------------------------------------------------------
-
-# Registra los DATOS de un peer y, si comparte mi lugar, le monta el nodo visual.
-#
-# 'avisar' (por defecto true) dispara los efectos de "acabamos de conocernos": re-anunciar MI
-# sequito y, en el host, recontar humanos. Se pone a FALSE cuando el host me PRESENTA a varios peers
-# ajenos de golpe (_presentar_ajeno): alli no quiero N difusiones de grupo en cascada ni tocar el
-# recuento (los ajenos no cambian cuantos humanos hay: eso lo lleva el host aparte).
-func _registrar_peer(peer_id: int, color: Color, metal: float, nombre: String, lugar: String,
-		huella: int = 0, alpha: float = 1.0, avisar: bool = true,
-		piezas: Dictionary = {}) -> void:
-	# De la FOTO de la cara solo viaja su HUELLA: la foto la tiene Net.fotos, que la pide si no la tiene y avisa al
-	# llegar (_on_foto_llegada repinta su cuerpo). Se guarda por peer para poder repintarle cada vez que se recrea
-	# (al cambiar de piso, por ejemplo).
-	# El ALPHA es la opacidad del color SOBRE la imagen (color_alpha del shader): sin el, el color
-	# tapaba del todo la cara del compañero (se fijaba a 1.0).
-	_peers[peer_id] = {"color": color, "metal": metal, "nombre": nombre,
-		"lugar": lugar, "pos": Vector2.INF, "peleando": false, "comps": [],
-		"huella": huella, "alpha": alpha, "piezas": piezas}
-	if PisoVivo.lleva(lugar):
-		_crear_avatar_nodo(peer_id)
-	jugadores.forzar_estado()   # el nuevo tiene que verme ya, aunque este quieto
-	if es_host:
-		pisos.contar_piso_arena(peer_id)
-	if avisar:
-		# Acabamos de conocernos: le digo como es MI sequito (el suyo me llegara igual). Sin esto, los
-		# acompañantes del que ya estaba saldrian sin cara hasta que tocara su equipo. La SALA no tiene.
-		if not soy_sala:
-			jugadores.anunciar_grupo()
-		# El HOST recuenta y difunde el numero de humanos (los clientes reajustan al recibirlo).
-		if es_host:
-			_sync_humanos()
-
-
 # --- ROSTER: que los CLIENTES se conozcan entre si (topologia estrella) ----------------------
 # En estrella un cliente solo tiene socket con el host: por su cuenta NUNCA sabe que existe otro
 # cliente, asi que su _peers solo tendria al host y todos los manejadores de jugador (_set_aspecto,
@@ -1665,7 +1306,7 @@ func _presentar_ajeno(peer_id: int, color: Color, metal: float, nombre: String, 
 		piezas: Dictionary = {}) -> void:
 	if peer_id == multiplayer.get_unique_id() or _peers.has(peer_id):
 		return   # yo mismo, o ya lo conozco (llego dos veces): idempotente
-	_registrar_peer(peer_id, color, metal, nombre, lugar, huella, alpha, false, piezas)
+	admitir_red._registrar_peer(peer_id, color, metal, nombre, lugar, huella, alpha, false, piezas)
 	# Su SEQUITO viaja en la misma presentacion (no solo el lider): si no, veria al lider del otro
 	# cliente pero sus acompañantes no naceran hasta que ese cliente vuelva a tocar su grupo. Basta
 	# con guardarlo: _mover_companeros crea los cuerpos con esta cara en cuanto lleguen sus posiciones.
@@ -1677,20 +1318,7 @@ func _presentar_ajeno(peer_id: int, color: Color, metal: float, nombre: String, 
 # ademas mi propia señal peer_disconnected, y no pasa nada por limpiar dos veces.
 @rpc("authority", "call_remote", "reliable", Canal.CONTROL)
 func _quitar_ajeno(peer_id: int) -> void:
-	_olvidar_peer(peer_id)
-
-
-# Limpia la parte VISUAL y el registro de un peer: su avatar, su sequito y su entrada en _peers.
-# El arbitraje del host (vetas, pisos, peleas) NO va aqui: eso se queda en _on_peer_disconnected,
-# que es lo unico que corre cuando de verdad se cae un socket. Esto lo llaman los dos caminos.
-func _olvidar_peer(peer_id: int) -> void:
-	var a = _avatares.get(peer_id)
-	if a != null and is_instance_valid(a):
-		a.queue_free()
-	_avatares.erase(peer_id)
-	jugadores._quitar_companeros(peer_id)
-	_peers.erase(peer_id)
-	_viajando.erase(peer_id)
+	admitir_red._olvidar_peer(peer_id)
 
 
 # LA SALA ACABA DE MONTAR UN PISO (etapa 2): los cuerpos de los que ya estan en ese lugar nacen en el. Sus
@@ -1698,7 +1326,7 @@ func _olvidar_peer(peer_id: int) -> void:
 func montar_cuerpos_del_lugar(lugar: String) -> void:
 	for id in _peers:
 		if String(_peers[id].get("lugar", "")) == lugar:
-			_crear_avatar_nodo(id)
+			avatares_red._crear_avatar_nodo(id)
 
 
 # Pinta el cuerpo de un peer con lo que se de el en _peers (si lo tengo delante). La foto sale de su huella: si aun no
@@ -1710,185 +1338,3 @@ func pintar_avatar(peer_id: int) -> void:
 	var p: Dictionary = _peers[peer_id]
 	a.aplicar_aspecto(p["color"], p["metal"], p["nombre"], fotos.pedir(int(p.get("huella", 0))),
 		float(p.get("alpha", 1.0)), p.get("piezas", {}), p.get("equipo", {}))
-
-
-# Ha llegado una foto: los cuerpos que la llevan (jugadores y acompañantes), repintados.
-func _on_foto_llegada(huella: int) -> void:
-	for id in _peers:
-		if int(_peers[id].get("huella", 0)) == huella:
-			pintar_avatar(id)
-	jugadores.repintar_companeros(huella)
-
-
-# Monta el nodo visual de un peer YA registrado (solo si compartimos lugar).
-func _crear_avatar_nodo(peer_id: int) -> void:
-	if not _peers.has(peer_id):
-		return
-	if _avatares.has(peer_id) and is_instance_valid(_avatares[peer_id]):
-		return
-	var p: Dictionary = _peers[peer_id]
-	# Su cuerpo va al piso de SU lugar: en un cliente es la escena actual (lo de siempre); en la sala, que lleva varios
-	# pisos, el de ese lugar (para que los enemigos de ese piso le vean y le persigan).
-	var mundo: Node = PisoVivo.raiz_del_lugar(String(p["lugar"]), get_tree())
-	if mundo == null:
-		return
-	var av: Node2D = _REMOTE_PLAYER.new()
-	mundo.add_child(av)
-	# De quien es este cuerpo: al alcanzarlo un bicho hay que mandarle la pelea a SU dueño. Va como
-	# meta, mismo patron que el net_id de bichos y drops.
-	av.set_meta("peer_id", peer_id)
-	_avatares[peer_id] = av
-	pintar_avatar(peer_id)
-	if p["pos"] != Vector2.INF:
-		av.ir_a(p["pos"])   # aparece donde iba, no en el origen
-	# Su imbuicion, de lo ultimo que anuncio. Va DESPUES de guardar el avatar en _avatares porque
-	# _aplicar_imbue_a_avatares lo busca ahi. Sin esto, entrar a una partida en marcha te mostraba
-	# sin rastro a alguien que ya iba imbuido: el reparto en vivo (_set_imbue) solo alcanza a quien
-	# ya estaba escuchando.
-	jugadores._aplicar_imbue_a_avatares(peer_id, p.get("imbue", PackedInt32Array()))
-	# Y su FAROLILLO, por el mismo motivo y con la misma trampa: sin esto, quien entra a mitad de
-	# partida (o vuelve a montar la vista al viajar) pinta al compañero con el radio por defecto, que
-	# es el suelo duro -- se veria a alguien con un farol bueno alumbrando un palmo hasta que se le
-	# gastara el carbon y volviera a anunciar.
-	jugadores._aplicar_luz_a_avatares(peer_id, float(p.get("luz", -1.0)))
-
-
-func _on_peer_disconnected(id: int) -> void:
-	var conocido := _peers.has(id)
-	# Quien era y donde estaba, ANTES de olvidarle: para devolverle su pelea si vuelve (fase 5 de la BD).
-	var ident_caido: String = _identidad_de_peer(id) if es_host else String(peleas._ident_de_ido.get(id, ""))
-	if es_host and ident_caido != "":
-		peleas.apuntar_caido(id, ident_caido, String(_peers.get(id, {}).get("lugar", "")))
-	var piso_viejo: int = pisos._piso_de(id) if es_host else -1   # antes de olvidarle: lo lee de _peers
-	_olvidar_peer(id)   # avatar, sequito y registro (la parte visual, comun con _quitar_ajeno)
-	# Su marcha cuenta como salir de la mazmorra: libera sus vetas y, si era el ultimo
-	# dentro, la expedicion se cierra (solo decide el host).
-	if es_host:
-		# Roster: avisar a los DEMAS clientes de que este se ha ido, para que borren su avatar (en
-		# estrella no se enteran por su cuenta). A quien se cayo no hay a quien mandarselo.
-		for otro in _peers:
-			_quitar_ajeno.rpc_id(otro, id)
-		_liberar_vetas_de(id)
-		pesca._liberar_pesca_de(id)
-		if hogar._taller_dueno == id:   # se fue con el taller cogido: se libera (su crafteo a medias se pierde)
-			hogar._taller_dueno = 0
-		if hogar._reservas.has(id):   # se fue con material reservado: lo suelta para que el otro lo vea libre
-			hogar._reservas.erase(id)
-			hogar._set_reservas.rpc(hogar._reservas)
-			reservas_cambiadas.emit()
-		# Sus filas EN VIVO del hogar se van con el: a partir de ahora manda la foto de
-		# jugadores_mundo, que para quien no esta jugando es la buena. Sin esto se quedarian filas de
-		# alguien que ya no esta, y vuelve el personaje fantasma por otra puerta.
-		var ident_ida: String = _identidad_de_peer(id)
-		if not ident_ida.is_empty() and hogar._roster_ajeno.erase(ident_ida):
-			hogar.marcar_hogar_sucio()
-		fotos.olvidar_peer(id)   # si vuelve es otra conexion: lo que pida se le manda de nuevo
-		canales.olvidar_peer(id)   # y sus marcas de barrera, tambien de esa conexion
-		hogar._con_baul.erase(id)   # y el baul, si lo vuelve a abrir
-		# El piso en el que estaba puede haberse quedado vacio (la sala lo congelara).
-		_viajando.erase(id)
-		pisos.revisar_vacio(piso_viejo, id)
-		# Y si se fue A MEDIA PELEA, los bichos que tenia reservados quedarian congelados para
-		# siempre. Que cada dueño suelte los suyos.
-		peleas._soltar_reservas_de.rpc(id)
-		peleas._soltar_reservas_de(id)
-		# Irse NO es morir: se le quita la marca de caido para que no cuente en el "¿habeis muerto
-		# todos?" de _registrar_muerte (el que se va tambien deja de contar en _num_humanos).
-		_muertos.erase(id)
-		if _dentro.has(id):
-			_dentro.erase(id)
-			if _dentro.is_empty():
-				pisos._cerrar_expedicion()
-	# ¿Se ha ido el que llevaba la pelea que yo estoy espejando? Mi pantalla se queda huerfana:
-	# sin el no llegan ni instantaneas ni turnos, y se quedaria colgada para siempre.
-	if id == peleas._pelea_anfitrion:
-		peleas._anfitrion_perdido()
-	# SE LE HA CAIDO LA CONEXION a alguien de MI pelea (fase 5 de la BD): sus personajes se quedan un
-	# rato y juegan solos (ver Net.peleas.marcar_caido). Solo si de verdad no se puede (no son suyos los
-	# dobles), salen como antes.
-	# (Etapa 3: en la sala, SU pelea de las que lleva.)
-	var pe_suya: PeleaViva = peleas._pe_de_peer(id)
-	var en_la_suya: bool = pe_suya != null and pe_suya.id != 0 and pe_suya.participantes.has(id)
-	if en_la_suya and peleas.marcar_caido(id, ident_caido):
-		pass
-	# Si se ha ido alguien que estaba en MI pelea, sus personajes salen de ella (y sus reservas ya
-	# las suelta el host mas arriba). Si no, la pelea esperaria un turno que no va a llegar nunca.
-	elif en_la_suya:
-		pe_suya.participantes.erase(id)
-		pe_suya.dobles.erase(id)
-		var mia: Node = peleas._pantalla_combate(pe_suya)
-		if mia != null and (mia.get("salidas") != null):
-			mia.salidas.sacar_a(id)
-	# Solo avisar de gente que llego a ENTRAR (registrada): un intento rechazado por codigo
-	# tambien dispara esta señal y no es "un jugador que se va".
-	_modales_de.erase(id)
-	if conocido:
-		estado_cambiado.emit("Un jugador se ha ido.")
-		# Somos uno menos: el host recuenta y difunde; los apartados por cupo van volviendo.
-		if es_host:
-			_sync_humanos()
-	# SU IDENTIDAD SE VA CON EL, y va AL FINAL porque lo de arriba todavia la lee. _saludar rechaza a
-	# quien traiga una identidad que ya esta dentro, y esto no se borraba nunca: el que salia al menu
-	# no podia volver a entrar hasta que el host cerrase la sesion (playtest del 11/09/2026).
-	_identidades.erase(id)
-	_en_la_puerta.erase(id)
-
-
-# El resto de señales de multiplayer.
-func _on_peer_connected(_id: int) -> void:
-	# El intercambio de aspecto lo dispara el handshake (_saludar/_presentarse), no esta señal:
-	# aqui aun no sabemos el codigo ni el aspecto del que entra.
-	pass
-
-
-# Sacar al jugador de la escena en la que esta por orden del host o por un corte de red. TODAS las
-# salidas de este tipo tienen que pasar por aqui, y no es cosmetico: la pila de modales vive en Game,
-# que es un autoload y PERSISTE entre escenas. Si al jugador se le saca con un menu abierto (el de
-# ESC es el caso tipico: el host guarda y cierra mientras el otro lo tiene delante), la pila se queda
-# con su pausa puesta y la escena nueva NACE CONGELADA: no responde a nada y la unica salida es
-# cerrar el juego a lo bruto. Es el mismo motivo por el que pause_menu._salir limpia antes de
-# cambiar de escena.
-func _sacar_a_escena(ruta: String) -> void:
-	Game.modales.limpiar_modales()
-	get_tree().change_scene_to_file(ruta)
-
-
-func _on_connection_failed() -> void:
-	if _fase_entrada == "conectando":
-		_entrada_atascada("conectando")   # ENet se ha rendido antes que mi plazo: lo mismo, con su reintento
-		return
-	if tunel.modo == "cliente":
-		estado_cambiado.emit("No se ha podido llegar por Steam a quien tiene el mundo abierto.")
-	else:
-		# IP mal escrita, host sin abrir, o no hay red: para el jugador es lo mismo.
-		estado_cambiado.emit("No se ha encontrado ninguna partida en esa IP.")
-	desconectar()
-
-
-func _on_server_disconnected() -> void:
-	# Se guarda ANTES de limpiar el flag: mas abajo hay que volver a saber si esto fue un rechazo, y
-	# si se lee `_fui_rechazado` despues de ponerlo a false siempre parece que no lo fue -- y se le
-	# pisaba al jugador el motivo de verdad ("tu identidad ya esta dentro") con un "se cerro el mundo".
-	var rechazado := _fui_rechazado
-	if rechazado:
-		_fui_rechazado = false
-		estado_cambiado.emit(_motivo_rechazo)
-	else:
-		estado_cambiado.emit("El anfitrión ha cerrado la partida.")
-	# MUNDO COMPARTIDO: mi personaje vive en el mundo del host, asi que aqui no me queda nada que
-	# jugar -- ni pueblo propio al que volver. Al menu de multijugador, y lo que hubiera sin guardar
-	# se queda en el ultimo guardado del host (el suyo autoguarda cada minuto).
-	if mundo_compartido:
-		desconectar()
-		if not rechazado:
-			estado_cambiado.emit("Se cerró el mundo. Tu personaje queda guardado dentro de él.")
-		_sacar_a_escena(Mundos.menu_al_salir())
-		return
-	# Si me pilla DENTRO de la mazmorra, de vuelta al pueblo: ese piso era del MUNDO DEL HOST
-	# (su semilla); sin sesion no tiene sentido seguir alli.
-	var en_mazmorra := _mi_lugar.begins_with("piso:")
-	desconectar()
-	if en_mazmorra:
-		Game.current_floor = 1
-		Game.mapa_visto.olvidar_mazmorra()
-		_sacar_a_escena("res://scenes/levels/town.tscn")
