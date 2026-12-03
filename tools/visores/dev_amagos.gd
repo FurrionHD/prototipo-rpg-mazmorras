@@ -152,8 +152,8 @@ func _process(delta: float) -> void:
 		return
 	var antes: float = _t
 	_t += delta * _vel
-	var medio: float = MM.VOLTEO_MEDIO
-	var rompe: float = medio * 2.0 + MM.AMAGO_ESPERA
+	var medio: float = MM._TCartasRes.VOLTEO_MEDIO
+	var rompe: float = medio * 2.0 + MM._TCartasRes.AMAGO_ESPERA
 
 	# EL VOLTEO: se cierra en X hasta cero y se vuelve a abrir. Es un escalado, ni 3D ni shader, y se
 	# lee perfectamente como "se ha dado la vuelta".
@@ -177,13 +177,13 @@ func _process(delta: float) -> void:
 		Sonido.ui("gacha_voltea_god")
 		Sonido.estrellas(_real() + 1)
 		_pintar_hud()
-	if _fase == 2 and antes < rompe + MM.AMAGO_FOGONAZO:
+	if _fase == 2 and antes < rompe + MM._TCartasRes.AMAGO_FOGONAZO:
 		# El fogonazo cayendo a su color. A mano y no con un tween para que + y - lo afecten igual
 		# que a todo lo demas: un tween con su propio reloj se veria a otra velocidad.
-		var k: float = clampf((_t - rompe) / MM.AMAGO_FOGONAZO, 0.0, 1.0)
+		var k: float = clampf((_t - rompe) / MM._TCartasRes.AMAGO_FOGONAZO, 0.0, 1.0)
 		_carta.modulate = Color(2.4, 2.4, 2.4).lerp(Color.WHITE, k)
 
-	if _t >= rompe + MM.AMAGO_FOGONAZO + RESPIRO:
+	if _t >= rompe + MM._TCartasRes.AMAGO_FOGONAZO + RESPIRO:
 		if not _solo:
 			_i = (_i + 1) % AMAGOS.size()
 		_lanzar()

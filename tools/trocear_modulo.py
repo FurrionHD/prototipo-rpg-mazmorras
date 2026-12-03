@@ -39,6 +39,10 @@ NODOS = {
     # EL PISO DE LA MAZMORRA (dungeon_floor.gd, Node2D): desde fuera se le llama piso.x, _piso.x, suelo.x...
     "piso": ("scripts/world/dungeon_floor.gd", "scripts/world/piso", None, "_piso",
              DE_PANTALLA | {"add_to_group", "get_parent", "z_index", "to_local", "to_global", "global_position"}),
+    # LOS MENUS (CanvasLayer): casi todo es suyo; sus temas llegan al menu por _menu
+    "maestro": ("scripts/ui/maestro_menu.gd", "scripts/ui/maestro", None, "_menu", DE_PANTALLA | {"add_to_group", "layer", "visible"}),
+    "personaje": ("scripts/ui/character_menu.gd", "scripts/ui/personaje", None, "_menu", DE_PANTALLA | {"add_to_group", "layer", "visible"}),
+    "inventario": ("scripts/ui/inventory_menu.gd", "scripts/ui/inventario", None, "_menu", DE_PANTALLA | {"add_to_group", "layer", "visible"}),
 }
 # BIBLIOTECAS DE FUNCIONES ESTATICAS (03/12): sus temas son solo grupos de static func; desde fuera, Clase._TTema.f
 LIBS = {
