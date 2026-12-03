@@ -170,6 +170,14 @@ const _TMantoMiasma = preload("res://scripts/fx/magia_aire/manto_miasma.gd")
 var manto_miasma: _TMantoMiasma = _TMantoMiasma.new(self)   # el manto, el miasma, la onda de fuerza y las losas
 # <<< FIN DE LOS TEMAS >>>
 
+# (03/12) Variables de cada instancia (las rellenan desde fuera): viven en el nodo, no en los temas.
+var _elem_filo: int = 0
+var _desde: Vector2 = Vector2.ZERO
+var _pies_filo: Vector2 = Vector2.ZERO
+var _alto_manto: float = 20.0   # lo que mide el cuerpo que envuelve el manto (de los pies a la cabeza), en "altura"
+var _hasta: Vector2 = Vector2.ZERO
+var _semilla: int = 1
+
 
 static func bolas_de(f: CombatFormas.Forma) -> Array:
 	if f != null and not f.puntos.is_empty():

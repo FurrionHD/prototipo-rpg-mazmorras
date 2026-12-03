@@ -28,7 +28,7 @@ static func sacar(g) -> Dictionary:
 		pjs[pj] = _ficha(pj)
 	# Las metas de TODO el equipo (durabilidad, cargas...). Son pocos cientos de diccionarios pequeños.
 	var metas: Dictionary = {}
-	for item in g.item_meta:
+	for item in g.objetos.item_meta:
 		var m = g.item_meta[item]
 		if m is Dictionary:
 			metas[item] = (m as Dictionary).duplicate(true)

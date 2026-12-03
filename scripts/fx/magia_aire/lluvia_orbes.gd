@@ -174,7 +174,7 @@ func _bola(capa: Node2D) -> void:
 		BarridoAire.destello(capa, fin, 20.0 * (1.0 - k2 * 0.5), Color(Mod._TJabalinaFilo.RAYO_CLARO, 1.0 - k2), 0.3)
 		if tr < 0.22:
 			for j in 6:
-				var a3: float = TAU * float(j) / 6.0 + Mod._ruido(float(_ma.reventones._semilla), float(j)) * 0.8
+				var a3: float = TAU * float(j) / 6.0 + Mod._ruido(float(_ma._semilla), float(j)) * 0.8
 				var largo_c: float = 10.0 + 8.0 * Mod._ruido(float(j), 9.0)
 				_ma.formas_aire._quebrado(capa, fin, fin + Vector2(cos(a3), sin(a3) * Mod.K) * largo_c * (0.5 + tr / 0.22 * 0.5), Mod.RAYO, Mod._TJabalinaFilo.RAYO_CLARO,
 					chispa * 17.0 + float(j), 4, 2.6, 1.8, 1.0 - tr / 0.22)
@@ -192,17 +192,17 @@ func _arco(capa: Node2D) -> void:
 	var k: float = clampf((_ma._t + 0.04) / Mod.T_ARCO, 0.0, 1.0)
 	var alfa: float = (1.0 - k) * (0.7 + 0.3 * Mod._ruido(floor(_ma._t / Mod._TJabalinaFilo.T_REJITTER), 5.0))
 	var claro: Color = _ma.color.lerp(Color.WHITE, 0.75)
-	var sem: float = floor(_ma._t / Mod._TJabalinaFilo.T_REJITTER) * 29.0 + float(_ma.reventones._semilla % 97)
-	var largo: float = _ma.jabalina_filo._desde.distance_to(_ma.manto_miasma._hasta)
+	var sem: float = floor(_ma._t / Mod._TJabalinaFilo.T_REJITTER) * 29.0 + float(_ma._semilla % 97)
+	var largo: float = _ma._desde.distance_to(_ma._hasta)
 	var tramos: int = clampi(int(largo / 9.0), 4, 12)
-	_ma.formas_aire._quebrado(capa, _ma.jabalina_filo._desde, _ma.manto_miasma._hasta, _ma.color, claro, sem, tramos, clampf(largo * 0.09, 2.5, 7.0), 3.4, alfa)
+	_ma.formas_aire._quebrado(capa, _ma._desde, _ma._hasta, _ma.color, claro, sem, tramos, clampf(largo * 0.09, 2.5, 7.0), 3.4, alfa)
 	# Una rama suelta que sale del medio.
-	var medio: Vector2 = _ma.jabalina_filo._desde.lerp(_ma.manto_miasma._hasta, 0.45 + 0.2 * Mod._ruido(sem, 1.0))
-	var rama: Vector2 = medio + (_ma.manto_miasma._hasta - _ma.jabalina_filo._desde).normalized().rotated(0.9 * (1.0 if Mod._ruido(sem, 2.0) < 0.5 else -1.0)) * 9.0
+	var medio: Vector2 = _ma._desde.lerp(_ma._hasta, 0.45 + 0.2 * Mod._ruido(sem, 1.0))
+	var rama: Vector2 = medio + (_ma._hasta - _ma._desde).normalized().rotated(0.9 * (1.0 if Mod._ruido(sem, 2.0) < 0.5 else -1.0)) * 9.0
 	_ma.formas_aire._quebrado(capa, medio, rama, _ma.color, claro, sem + 5.0, 3, 2.0, 1.8, alfa * 0.7)
 	if _ma._t >= 0.0:
 		var k2: float = clampf(_ma._t / 0.18, 0.0, 1.0)
-		BarridoAire.destello(capa, _ma.manto_miasma._hasta, 11.0 * (1.0 - k2 * 0.5), Color(claro, 1.0 - k2), sem)
+		BarridoAire.destello(capa, _ma._hasta, 11.0 * (1.0 - k2 * 0.5), Color(claro, 1.0 - k2), sem)
 
 # Un numero 0..1 fijo por bola y por pieza (cada reventon distinto, pero sin temblar).
 static func _fijo(i: int, j: int, k: int = 0) -> float:

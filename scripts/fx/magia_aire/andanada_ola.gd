@@ -330,8 +330,8 @@ func _cura(capa: Node2D) -> void:
 		return
 	var k: float = clampf((_ma._t + 0.1) / Mod.T_CURA, 0.0, 1.0)
 	var vida: float = sin(k * PI)
-	var pies: Vector2 = _ma.jabalina_filo._desde
-	var pecho: Vector2 = _ma.manto_miasma._hasta
+	var pies: Vector2 = _ma._desde
+	var pecho: Vector2 = _ma._hasta
 	if capa == _ma._suelo:
 		# Un circulo de luz calida a sus pies.
 		BarridoAire.brillo(capa, pies, _ma._ancho * 1.3, Color(LUZ_CALIDA, 0.35 * vida))

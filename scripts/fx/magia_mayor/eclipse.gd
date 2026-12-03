@@ -28,7 +28,6 @@ const LENGUAS_ECLIPSE := 30
 # (27/09: "blanco, amarillo, morado, azul y negro: los colores de esas magias", no un arcoiris)
 const CORONA_BLANCA := Color(0.92, 0.95, 1.0)
 const ECLIPSE_AZUL := Color(0.45, 0.62, 1.0)
-var _semilla: int = 1
 
 
 # ------------------------------------------------------------
@@ -101,7 +100,7 @@ func _corona_eclipse(ci: CanvasItem, c: Vector2, r: float, largo: float, alfa: f
 	var n: int = LENGUAS_ECLIPSE
 	for i in n:
 		var a: float = TAU * float(i) / float(n) + _mm._t * 0.2 + 0.08 * sin(float(i) * 2.3)
-		var salto: float = MagiaAire._ruido(float(i) + paso * 0.7, float(_semilla % 29))
+		var salto: float = MagiaAire._ruido(float(i) + paso * 0.7, float(_mm._semilla % 29))
 		var l: float = largo * (0.65 + 0.5 * MagiaAire._ruido(float(i), 4.0) + 0.12 * salto)
 		var fase: float = float(i) * 2.1
 		var w: float = r * 0.2

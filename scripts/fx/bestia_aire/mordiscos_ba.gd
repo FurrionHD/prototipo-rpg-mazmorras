@@ -15,7 +15,6 @@ func _init(capa) -> void:
 
 const SONIDO := Color(0.86, 0.82, 1.0)
 const BOCA := Color(0.16, 0.04, 0.05)
-var _boca: Vector2 = Vector2.RIGHT    # el eje en el que se cierran las mandibulas (el del mordisco, variado)
 
 
 # ------------------------------------------------------------
@@ -24,23 +23,23 @@ var _boca: Vector2 = Vector2.RIGHT    # el eje en el que se cierran las mandibul
 # Dos mandibulas, una a cada lado del eje, que se cierran hacia el. Mientras viaja el golpe (t < 0) se van
 # juntando, cada vez mas deprisa; en el golpe chocan (destello) y tiran un pelin hacia quien muerde; luego se van.
 func _mordisco(capa: Node2D) -> void:
-	var perp: Vector2 = _boca
+	var perp: Vector2 = _ba._boca
 	var cierre: float    # 0 = abiertas del todo, 1 = cerradas
 	var alfa: float = 1.0
 	var tiron := Vector2.ZERO
 	if _ba._t < 0.0:
-		var u: float = clampf(1.0 + _ba._t / _ba.golpes_ba._viaje, 0.0, 1.0)
+		var u: float = clampf(1.0 + _ba._t / _ba._viaje, 0.0, 1.0)
 		cierre = u * u
 		alfa = clampf(u * 3.0, 0.0, 1.0)
 	else:
 		cierre = 1.0
 		var kt: float = clampf(_ba._t / (Mod.T_CERRADO * _ba._lento), 0.0, 1.0)
-		tiron = -_ba.golpes_ba._eje * _ba._tam * 0.35 * sin(PI * minf(kt * 1.6, 1.0))
+		tiron = -_ba._eje * _ba._tam * 0.35 * sin(PI * minf(kt * 1.6, 1.0))
 		alfa = 1.0 - smoothstep(Mod.T_CERRADO * _ba._lento, (Mod.T_CERRADO + Mod.T_IRSE) * _ba._lento, _ba._t)
 	if capa == _ba._brillo:
 		if _ba._t >= 0.0 and _ba._t < 0.14:
 			BarridoAire.destello(capa, _ba._hasta + tiron, _ba._tam * 0.9, Color(1.0, 0.95, 0.85, 0.85 * (1.0 - _ba._t / 0.14)),
-				_boca.angle())
+				_ba._boca.angle())
 		return
 	if capa != _ba._delante:
 		return
@@ -52,7 +51,7 @@ func _mordisco(capa: Node2D) -> void:
 	if _ba.modo == Mod.Modo.YUGULAR and _ba._t >= 0.0 and _ba._t < 0.26:
 		var kd: float = _ba._t / 0.26
 		BarridoAire.destello(capa, _ba._hasta + tiron, _ba._tam * lerpf(1.5, 2.1, kd), Color(0.90, 0.10, 0.12, 0.9 * (1.0 - kd)),
-			_boca.angle() + PI * 0.125)
+			_ba._boca.angle() + PI * 0.125)
 	# LOS PALETOS DE LA FILA (lo pidio el usuario, 28/09: las medias lunas, para el acechador): dos hileras de
 	# dientes que se cierran, cada una de un lado de la linea del mordisco -- la de arriba del lado de quien muerde.
 	var media: float = _ba._tam
@@ -193,20 +192,20 @@ func _polvo(capa: Node2D) -> void:
 	var apaga: float = 1.0 - smoothstep(Mod.T_POLVO, Mod.T_POLVO + 0.7, _ba._t)
 	if capa == _ba._suelo:
 		# La mancha oscura del golpe en el suelo, que se va.
-		Mod._TCharcosBa._bola(capa, _ba._o, _ba.golpes_ba._r * 0.45 * (0.6 + 0.4 * k), Color(0.2, 0.16, 0.12, 0.35 * apaga))
+		Mod._TCharcosBa._bola(capa, _ba._o, _ba._r * 0.45 * (0.6 + 0.4 * k), Color(0.2, 0.16, 0.12, 0.35 * apaga))
 		return
 	if capa != _ba._delante:
 		return
 	# EL ANILLO DE POLVO: bocanadas que salen del centro hacia el borde, se hinchan y se desvanecen.
-	for p in _ba.charcos_ba._puffs:
+	for p in _ba._puffs:
 		var u: float = float(p["u"]) * (1.0 - pow(1.0 - k, 2.0))
-		var c: Vector2 = _ba._o + Vector2(cos(float(p["a"])), sin(float(p["a"]))) * _ba.golpes_ba._r * u \
+		var c: Vector2 = _ba._o + Vector2(cos(float(p["a"])), sin(float(p["a"]))) * _ba._r * u \
 			+ Vector2(0.0, -float(p["sube"]) * k * Mod._TGolpesBa.K)
-		var rr: float = _ba.golpes_ba._r * float(p["tam"]) * (0.5 + 0.9 * k)
+		var rr: float = _ba._r * float(p["tam"]) * (0.5 + 0.9 * k)
 		Mod._TCharcosBa._bola(capa, c, rr * 1.25, Color(Mod.POLVO, 0.22 * apaga))
 		Mod._TCharcosBa._bola(capa, c + Vector2(-rr * 0.2, -rr * 0.25), rr * 0.8, Color(Mod._TGolpesBa.POLVO_CLARO, 0.35 * apaga))
 	# Unas piedrecitas que saltan y caen.
-	for s in _ba.charcos_ba._piedras:
+	for s in _ba._piedras:
 		var kv: float = clampf(_ba._t / 0.5, 0.0, 1.0)
 		if kv >= 1.0:
 			continue
@@ -225,18 +224,18 @@ func _chillido(capa: Node2D) -> void:
 	if capa != _ba._delante or _ba._t < 0.0 or _ba.forma == null:
 		return
 	var mitad: float = deg_to_rad(_ba.forma.apertura * 0.5)
-	var a0: float = _ba.golpes_ba._dir.angle() - mitad
-	var a1: float = _ba.golpes_ba._dir.angle() + mitad
-	var cerca: float = _ba.golpes_ba._r * 0.6
+	var a0: float = _ba._dir.angle() - mitad
+	var a1: float = _ba._dir.angle() + mitad
+	var cerca: float = _ba._r * 0.6
 	var alto := Vector2(0.0, -4.0)
 	for k in 4:
 		var tk: float = _ba._t - float(k) * Mod.T_ENTRE_CH
 		if tk < 0.0:
 			continue
 		var prog: float = clampf(tk / Mod.T_ONDA_CH, 0.0, 1.0)
-		var rf: float = _ba.golpes_ba._r * prog
+		var rf: float = _ba._r * prog
 		var apaga: float = clampf((tk - Mod.T_ONDA_CH) / 0.15, 0.0, 1.0)
-		var tramo: float = 1.0 if rf <= cerca else lerpf(1.0, 0.55, (rf - cerca) / maxf(_ba.golpes_ba._r - cerca, 1.0))
+		var tramo: float = 1.0 if rf <= cerca else lerpf(1.0, 0.55, (rf - cerca) / maxf(_ba._r - cerca, 1.0))
 		var alfa: float = (0.8 - 0.12 * float(k)) * tramo * (1.0 - 0.3 * prog) * (1.0 - apaga)
 		if alfa <= 0.0 or rf < 3.0:
 			continue
@@ -279,20 +278,20 @@ func _chillido(capa: Node2D) -> void:
 func _estela(capa: Node2D) -> void:
 	if _ba._t < 0.0:
 		return
-	var lat: Vector2 = _ba.golpes_ba._dir.orthogonal()
-	for p in _ba.charcos_ba._puffs:
+	var lat: Vector2 = _ba._dir.orthogonal()
+	for p in _ba._puffs:
 		var tp: float = _ba._t - float(p["u"]) * Mod.T_ESTELA
 		if tp < 0.0 or tp > 0.75:
 			continue
 		var k: float = tp / 0.75
-		var c: Vector2 = _ba._o + _ba.golpes_ba._dir * _ba._largo * float(p["u"]) + lat * _ba._ancho * float(p["v"]) * 0.6
+		var c: Vector2 = _ba._o + _ba._dir * _ba._largo * float(p["u"]) + lat * _ba._ancho * float(p["v"]) * 0.6
 		if capa == _ba._suelo:
 			Mod._TCharcosBa._bola(capa, c, _ba._ancho * 0.4, Color(0.2, 0.16, 0.12, 0.28 * (1.0 - k)))
 			continue
 		if capa != _ba._delante:
 			continue
 		var rr: float = _ba._ancho * float(p["tam"]) * (0.6 + 0.8 * sqrt(k))
-		var cc: Vector2 = c + Vector2(0.0, -float(p["sube"]) * k * Mod._TGolpesBa.K) - _ba.golpes_ba._dir * rr * 0.3 * k
+		var cc: Vector2 = c + Vector2(0.0, -float(p["sube"]) * k * Mod._TGolpesBa.K) - _ba._dir * rr * 0.3 * k
 		Mod._TCharcosBa._bola(capa, cc, rr * 1.25, Color(Mod.POLVO, 0.3 * (1.0 - k)))
 		Mod._TCharcosBa._bola(capa, cc + Vector2(-rr * 0.2, -rr * 0.25), rr * 0.8, Color(Mod._TGolpesBa.POLVO_CLARO, 0.4 * (1.0 - k)))
 
@@ -303,7 +302,7 @@ func _estela(capa: Node2D) -> void:
 # Dos medias lunas de sonido a cada lado de la cabeza, ")" y "(", que vibran y se van abriendo mientras se apagan.
 # EN PIXEL ART (04/11/2026): el sonido que le vibra a los lados de la cabeza es una hoja; este nodo solo mueve su dibujo.
 func _temblor(capa: Node2D) -> void:
-	if capa != _ba._delante or _ba._t < 0.0 or _ba.mudo or _ba.golpes_ba._sonido_puesto:
+	if capa != _ba._delante or _ba._t < 0.0 or _ba.mudo or _ba._sonido_puesto:
 		return
-	_ba.golpes_ba._sonido_puesto = true
+	_ba._sonido_puesto = true
 	EfectoPixel.lanzar(_ba.get_parent(), "rey_rata", "temblor", _ba._hasta, 0, null, 0.0, -1.0, _ba._ritmo)

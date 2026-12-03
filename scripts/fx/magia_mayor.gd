@@ -130,6 +130,12 @@ const _TGusano = preload("res://scripts/fx/magia_mayor/gusano.gd")
 var gusano: _TGusano = _TGusano.new(self)   # la boca y el gusano del eclipse
 # <<< FIN DE LOS TEMAS >>>
 
+# (03/12) Variables de cada instancia (las rellenan desde fuera): viven en el nodo, no en los temas.
+var _semilla: int = 1
+var _deforma: float = 1.0
+var _escala_boca: float = 1.0
+var _duracion_vuelo: float = 0.6
+
 
 static func area(padre: Node, f: CombatFormas.Forma, m: int, semilla: int, espera: float) -> MagiaMayor:
 	if padre == null or f == null:

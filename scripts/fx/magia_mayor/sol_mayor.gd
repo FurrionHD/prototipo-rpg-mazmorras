@@ -123,7 +123,7 @@ func _cuerpo_sol(ci: CanvasItem, sol: Vector2, rr: float, corona: float, blanco:
 		var col: Color = (cp[0] as Color).lerp(SOL_BLANCO, blanco * 0.8)
 		for i in LENGUAS_SOL:
 			var a: float = giro + TAU * (float(i) + float(cp[3])) / float(LENGUAS_SOL)
-			var salto: float = MagiaAire._ruido(float(i) + paso * 1.7, float(cp[3]) * 9.0 + float(_mm.eclipse._semilla % 31))
+			var salto: float = MagiaAire._ruido(float(i) + paso * 1.7, float(cp[3]) * 9.0 + float(_mm._semilla % 31))
 			var largo: float = rr * (0.7 + 0.9 * salto) * float(cp[1]) * corona
 			_lengua_sol(ci, sol, a, rr * 0.8, largo, 0.85, rr * float(cp[2]), col)
 	# GOTITAS de llama sueltas que orbitan y se escapan de las puntas.

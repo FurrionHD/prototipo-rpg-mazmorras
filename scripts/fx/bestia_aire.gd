@@ -112,6 +112,25 @@ const _TCharcosBa = preload("res://scripts/fx/bestia_aire/charcos_ba.gd")
 var charcos_ba: _TCharcosBa = _TCharcosBa.new(self)   # agujeros, pegotes y charcos
 # <<< FIN DE LOS TEMAS >>>
 
+# (03/12) Variables de cada instancia (las rellenan desde fuera): viven en el nodo, no en los temas.
+var _col_charco_osc: Color = _TCharcosBa.SAVIA_OSCURA
+var _col_charco_cla: Color = _TCharcosBa.SAVIA_CLARA
+var _es_baba: bool = false
+var _col_vaho: Color = Color(0.75, 0.8, 0.45)   # (03/11) el de la Savia negra del Espantajo, violeta (vestir_savia_negra)
+var _pinchos: Array = []              # {x, y, a, l}: las puas de cristal del rastro de pinchos
+var _raices: Array = []               # RAICES / ATADO: cada raiz {x, d, h, curva, g, fase}
+var _puffs: Array = []
+var _piedras: Array = []
+var _viaje: float = 0.12
+var _eje: Vector2 = Vector2.RIGHT     # hacia donde muerde (de quien muerde a quien recibe): el tiron va al reves
+var _r: float = 25.0
+var _dir: Vector2 = Vector2.RIGHT
+var _a_colmillo: float = 0.0          # hacia donde se comba la media luna del colmillo (el lado de quien embiste)
+var _grietas: Array = []              # las del pisoton: {pts, w0, w1, t0}
+var _hojas: Array = []                # RAMAZO / RAMALAZO: hojas y astillas que salen volando
+var _sonido_puesto: bool = false
+var _boca: Vector2 = Vector2.RIGHT    # el eje en el que se cierran las mandibulas (el del mordisco, variado)
+
 
 static func area(padre: Node, f: CombatFormas.Forma, m: int, semilla: int, espera: float) -> Node2D:
 	if padre == null or f == null:

@@ -15,7 +15,6 @@ func _init(capa) -> void:
 
 const FUEGO_OSCURO := Color(0.42, 0.07, 0.03)
 const HUMO := Color(0.13, 0.11, 0.11)
-var _semilla: int = 1
 
 
 # ------------------------------------------------------------
@@ -77,7 +76,7 @@ func _reventon_cupula(capa: Node2D, p: Vector2, tr: float, i: int, solo_k: int) 
 	var humo: float = clampf((tr - T_HUMO_A) / (T_HUMO_B - T_HUMO_A), 0.0, 1.0)
 	if humo >= 1.0:
 		return
-	var sem: int = _semilla * 7 + i * 131
+	var sem: int = _ma._semilla * 7 + i * 131
 	var ancho: float = 0.9 + 0.3 * _ma.lluvia_orbes._fijo(sem, 1)
 	var alto_n: float = 0.85 + 0.35 * _ma.lluvia_orbes._fijo(sem, 2)
 	var ladeo: float = (_ma.lluvia_orbes._fijo(sem, 3) - 0.5) * 0.35

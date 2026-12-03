@@ -22,18 +22,10 @@ const CORTEZA := Color(0.17, 0.11, 0.07)
 const HUESO := Color(0.96, 0.93, 0.84)
 const HUESO_SOMBRA := Color(0.62, 0.55, 0.46)
 const POLVO_CLARO := Color(0.78, 0.71, 0.6)
-var _viaje: float = 0.12
-var _eje: Vector2 = Vector2.RIGHT     # hacia donde muerde (de quien muerde a quien recibe): el tiron va al reves
-var _r: float = 25.0
-var _dir: Vector2 = Vector2.RIGHT
-var _a_colmillo: float = 0.0          # hacia donde se comba la media luna del colmillo (el lado de quien embiste)
-var _grietas: Array = []              # las del pisoton: {pts, w0, w1, t0}
-var _hojas: Array = []                # RAMAZO / RAMALAZO: hojas y astillas que salen volando
 
 
 # EL TEMBLOR DEL CHILLIDO sobre quien lo recibe: su DIBUJO tiembla (como la esquiva, solo el dibujo y vuelve) y a
 # los lados de la cabeza le vibran dos medias lunas de sonido. 'dibujo' puede ser null (en las hojas: solo el sonido).
-var _sonido_puesto: bool = false
 const SANGRE := Color(0.72, 0.06, 0.08)
 const ENCIA := Color(0.10, 0.03, 0.05)
 
@@ -48,9 +40,9 @@ const ENCIA := Color(0.10, 0.03, 0.05)
 func _colmillo(capa: Node2D) -> void:
 	# EN PIXEL ART (04/11/2026): la Cornada del jabali es una hoja; este nodo solo levanta al que engancha.
 	if _ba.modo == Mod.Modo.CORNADA:
-		if not _sonido_puesto and capa == _ba._delante and _ba._t >= -TOCA_CORNADA:
-			_sonido_puesto = true
-			EfectoPixel.lanzar(_ba.get_parent(), "jabali", "cornada", Vector2(_ba._hasta.x, _ba._hasta.y + _ba._largo * 0.5), SpriteLienzo.dir8(_eje), null, 0.0, -1.0, _ba._ritmo)
+		if not _ba._sonido_puesto and capa == _ba._delante and _ba._t >= -TOCA_CORNADA:
+			_ba._sonido_puesto = true
+			EfectoPixel.lanzar(_ba.get_parent(), "jabali", "cornada", Vector2(_ba._hasta.x, _ba._hasta.y + _ba._largo * 0.5), SpriteLienzo.dir8(_ba._eje), null, 0.0, -1.0, _ba._ritmo)
 		return
 	# EL RAMALAZO del trent va aparte: una RAIZ que brota del suelo delante de la victima, se alza y cae sobre ella
 	# como un latigo, y se vuelve a hundir (lo pidio el, 29/09: "que los ataques salgan del suelo, que asi ataca con
@@ -60,18 +52,18 @@ func _colmillo(capa: Node2D) -> void:
 		return
 	var cornada: bool = _ba.modo == Mod.Modo.CORNADA
 	var r: float = _ba._tam * 1.7
-	var th: float = _a_colmillo
+	var th: float = _ba._a_colmillo
 	var s: float = 1.0 if cos(th) >= 0.0 else -1.0
 	var a_ini: float = th + 1.3 * s
 	var a_fin: float = th - 1.3 * s
 	var c: Vector2 = _ba._hasta - Vector2(cos(th), sin(th)) * r * 0.45
 	var sale: float = 0.05
-	var u: float = clampf((_ba._t + _viaje) / maxf(_viaje + sale, 0.01), 0.0, 1.0)
+	var u: float = clampf((_ba._t + _ba._viaje) / maxf(_ba._viaje + sale, 0.01), 0.0, 1.0)
 	u = 1.0 - (1.0 - u) * (1.0 - u)
 	var cabeza: float = lerpf(a_ini, a_fin, u)
 	var k_ido: float = clampf((_ba._t - sale) / (0.3 if cornada else 0.22), 0.0, 1.0)
 	var cola: float = lerpf(a_ini, cabeza, maxf(0.15 * u, k_ido))
-	var alfa: float = clampf((_ba._t + _viaje) / 0.04, 0.0, 1.0) * (1.0 - k_ido * k_ido)
+	var alfa: float = clampf((_ba._t + _ba._viaje) / 0.04, 0.0, 1.0) * (1.0 - k_ido * k_ido)
 	var punta: Vector2 = c + Vector2(cos(cabeza), sin(cabeza)) * r
 	if capa == _ba._brillo:
 		if _ba._t >= 0.0 and _ba._t < 0.14:
@@ -96,7 +88,7 @@ func _colmillo(capa: Node2D) -> void:
 		var p: Vector2 = punta + d * _ba._tam * (0.2 + 0.7 * k) + Vector2(0.0, _ba._tam * 0.6 * k * k)
 		BarridoAire.cometa(capa, p - d * _ba._tam * 0.3, p, maxf(1.2, _ba._tam * 0.12), Color(SANGRE, 0.8 * (1.0 - k)))
 	var pies: Vector2 = _ba._hasta + Vector2(0.0, _ba._largo * 0.5)
-	for pd in _ba.charcos_ba._piedras:
+	for pd in _ba._piedras:
 		var kt: float = clampf(_ba._t / 0.5, 0.0, 1.0)
 		if kt >= 1.0:
 			continue
@@ -110,7 +102,7 @@ func _colmillo(capa: Node2D) -> void:
 func _choque(capa: Node2D) -> void:
 	if _ba._t < 0.0:
 		return
-	var sale: Vector2 = _eje
+	var sale: Vector2 = _ba._eje
 	if capa == _ba._brillo:
 		if _ba._t < 0.12:
 			BarridoAire.destello(capa, _ba._hasta - sale * _ba._ancho * 0.3, _ba._tam * 0.8,
@@ -139,7 +131,7 @@ func _choque(capa: Node2D) -> void:
 func _surco(capa: Node2D) -> void:
 	if _ba._t < 0.0:
 		return
-	var lat: Vector2 = _dir.orthogonal()
+	var lat: Vector2 = _ba._dir.orthogonal()
 	var cab: float = clampf(_ba._t / Mod.T_ESTELA, 0.0, 1.0) * 0.85
 	var seca: float = 1.0 - smoothstep(Mod.T_ESTELA + 0.4, Mod.T_ESTELA + 0.9, _ba._t)
 	if capa == _ba._suelo:
@@ -147,19 +139,19 @@ func _surco(capa: Node2D) -> void:
 		for i in int(_ba._largo * cab / paso):
 			var u: float = float(i) * paso / _ba._largo
 			for s in [-1.0, 1.0]:
-				var p: Vector2 = _ba._o + _dir * _ba._largo * u + lat * _ba._ancho * 0.22 * s \
-					+ _dir * (1.5 if (i % 2 == 0) == (s > 0.0) else 0.0)
+				var p: Vector2 = _ba._o + _ba._dir * _ba._largo * u + lat * _ba._ancho * 0.22 * s \
+					+ _ba._dir * (1.5 if (i % 2 == 0) == (s > 0.0) else 0.0)
 				Mod._TCharcosBa._bola(capa, p, 2.6, Color(0.16, 0.12, 0.09, 0.55 * seca))
 		return
 	if capa != _ba._delante:
 		return
 	_ba.mordiscos_ba._estela(capa)
-	for pd in _ba.charcos_ba._piedras:
+	for pd in _ba._piedras:
 		var tp: float = _ba._t - float(pd["u"]) * Mod.T_ESTELA
 		if tp < 0.0 or tp > 0.45:
 			continue
 		var kv: float = tp / 0.45
-		var base: Vector2 = _ba._o + _dir * _ba._largo * float(pd["u"]) + lat * _ba._ancho * 0.3 * float(pd["lado"])
+		var base: Vector2 = _ba._o + _ba._dir * _ba._largo * float(pd["u"]) + lat * _ba._ancho * 0.3 * float(pd["lado"])
 		var p2: Vector2 = base + lat * float(pd["lado"]) * float(pd["v"]) * kv \
 			- Vector2(0.0, float(pd["sube"]) * 4.0 * kv * (1.0 - kv) * K)
 		var tam: float = float(pd["tam"])
@@ -175,8 +167,8 @@ func _pisoton(capa: Node2D) -> void:
 	if capa == _ba._suelo:
 		for k in 2:
 			if _ba._t >= float(k) * Mod.T_PISA_ENTRE:
-				Mod._TCharcosBa._bola(capa, _ba._o, _r * (0.35 + 0.1 * float(k)), Color(0.2, 0.16, 0.12, 0.3 * apaga))
-		for g in _grietas:
+				Mod._TCharcosBa._bola(capa, _ba._o, _ba._r * (0.35 + 0.1 * float(k)), Color(0.2, 0.16, 0.12, 0.3 * apaga))
+		for g in _ba._grietas:
 			var tg: float = _ba._t - float(g["t0"])
 			if tg < 0.0:
 				continue
@@ -187,14 +179,14 @@ func _pisoton(capa: Node2D) -> void:
 		return
 	if capa != _ba._delante:
 		return
-	for p in _ba.charcos_ba._puffs:
+	for p in _ba._puffs:
 		var tk: float = _ba._t - float(p["k"]) * Mod.T_PISA_ENTRE
 		if tk < 0.0 or tk > 0.6:
 			continue
 		var k2: float = tk / 0.6
-		var rad: float = _r * float(p["u"]) * (0.3 + 0.7 * (1.0 - pow(1.0 - k2, 2.0)))
+		var rad: float = _ba._r * float(p["u"]) * (0.3 + 0.7 * (1.0 - pow(1.0 - k2, 2.0)))
 		var c: Vector2 = _ba._o + Vector2(cos(float(p["a"])), sin(float(p["a"]))) * rad - Vector2(0.0, float(p["sube"]) * k2 * K)
-		var rr: float = _r * float(p["tam"]) * (0.6 + 0.8 * k2)
+		var rr: float = _ba._r * float(p["tam"]) * (0.6 + 0.8 * k2)
 		Mod._TCharcosBa._bola(capa, c, rr * 1.2, Color(Mod.POLVO, 0.26 * (1.0 - k2)))
 		Mod._TCharcosBa._bola(capa, c + Vector2(-rr * 0.2, -rr * 0.25), rr * 0.75, Color(POLVO_CLARO, 0.34 * (1.0 - k2)))
 
@@ -222,7 +214,7 @@ func _savia(capa: Node2D) -> void:
 		return
 	if _ba._t < Mod.T_SAVIA_CAE:
 		var k: float = _ba._t / Mod.T_SAVIA_CAE
-		var desde: Vector2 = _ba._o - _dir * 60.0
+		var desde: Vector2 = _ba._o - _ba._dir * 60.0
 		var p: Vector2 = desde.lerp(_ba._o, k) - Vector2(0.0, 34.0 * sin(PI * k) + 18.0 * (1.0 - k))
 		var antes: Vector2 = desde.lerp(_ba._o, maxf(k - 0.12, 0.0)) \
 			- Vector2(0.0, 34.0 * sin(PI * maxf(k - 0.12, 0.0)) + 18.0 * (1.0 - maxf(k - 0.12, 0.0)))
@@ -233,7 +225,7 @@ func _savia(capa: Node2D) -> void:
 		return
 	# EL REVENTON: las gotas salen en corona y caen.
 	var kv: float = clampf((_ba._t - Mod.T_SAVIA_CAE) / 0.45, 0.0, 1.0)
-	for g in _ba.charcos_ba._piedras:
+	for g in _ba._piedras:
 		var d := Vector2(cos(float(g["a"])), sin(float(g["a"])))
 		var p2: Vector2 = _ba._o + d * float(g["v"]) * kv - Vector2(0.0, float(g["sube"]) * 4.0 * kv * (1.0 - kv) * K)
 		capa.draw_circle(p2, float(g["tam"]), Color(Mod.SAVIA, 1.0 - kv * kv))
@@ -247,17 +239,17 @@ func _raices_suelo(capa: Node2D) -> void:
 		return
 	var apaga: float = 1.0 - smoothstep(Mod.T_RAICES + 0.5, Mod.T_RAICES + 0.9, _ba._t)
 	if capa == _ba._suelo:
-		for g in _grietas:
+		for g in _ba._grietas:
 			var pts: PackedVector2Array = g["pts"]
 			var n: int = clampi(int(ceil(float(pts.size()) * clampf(_ba._t / 0.15, 0.0, 1.0))), 0, pts.size())
 			if n >= 2:
 				_trazo_grieta(capa, pts, n, float(g["w0"]), float(g["w1"]), apaga)
-		for rz in _ba.charcos_ba._raices:
+		for rz in _ba._raices:
 			Mod._TCharcosBa._bola(capa, rz["p"], 3.5, Color(0.1, 0.07, 0.05, 0.6 * apaga))
 		return
 	if capa != _ba._delante:
 		return
-	for rz in _ba.charcos_ba._raices:
+	for rz in _ba._raices:
 		var tr: float = _ba._t - float(rz["fase"])
 		var alto: float = 0.0
 		if tr < Mod.T_RAICES * 0.75:
@@ -272,8 +264,8 @@ func _raices_suelo(capa: Node2D) -> void:
 	# TIERRA que salta cuando salen del todo.
 	var kt: float = clampf((_ba._t - Mod.T_RAICES * 0.75) / 0.4, 0.0, 1.0)
 	if kt > 0.0 and kt < 1.0:
-		for i in _ba.charcos_ba._raices.size():
-			var base: Vector2 = _ba.charcos_ba._raices[i]["p"]
+		for i in _ba._raices.size():
+			var base: Vector2 = _ba._raices[i]["p"]
 			for s in [-1.0, 1.0]:
 				var p3: Vector2 = base + Vector2(s * 10.0 * kt, -12.0 * 4.0 * kt * (1.0 - kt) * K)
 				capa.draw_rect(Rect2(p3 - Vector2(1.0, 1.0), Vector2(2.0, 2.0)), Color(Mod._TCharcosBa.TIERRA, 1.0 - kt))
@@ -315,9 +307,9 @@ func _ramazo(capa: Node2D) -> void:
 	if _ba.forma == null:
 		return
 	var mitad: float = deg_to_rad(_ba.forma.apertura * 0.5)
-	var a0: float = _dir.angle() - mitad
-	var a1: float = _dir.angle() + mitad
-	var largo: float = _r * 0.95
+	var a0: float = _ba._dir.angle() - mitad
+	var a1: float = _ba._dir.angle() + mitad
+	var largo: float = _ba._r * 0.95
 	# DONDE ESTA LA PUNTA: sale hacia el borde de ida, barre, espera, vuelve, espera y se hunde.
 	var t_sale: float = -Mod.T_RAMA - 0.12
 	var t_vuelta: float = Mod.T_RAMA_ENTRE - Mod.T_RAMA
@@ -351,15 +343,15 @@ func _ramazo(capa: Node2D) -> void:
 		var u: float = clampf((tk + Mod.T_RAMA) / Mod.T_RAMA, 0.0, 1.0)
 		var cabeza: float = lerpf(b0, b1, 1.0 - (1.0 - u) * (1.0 - u))
 		var ido: float = clampf(tk / 0.25, 0.0, 1.0)
-		Mod._TCharcosBa._media_luna(capa, _ba._o, lerpf(b0, cabeza, maxf(0.2 * u, ido)), cabeza, largo, _r * 0.4, MADERA_CLARA, MADERA,
+		Mod._TCharcosBa._media_luna(capa, _ba._o, lerpf(b0, cabeza, maxf(0.2 * u, ido)), cabeza, largo, _ba._r * 0.4, MADERA_CLARA, MADERA,
 			0.35 * (1.0 - ido), false)
 	# LA RAIZ: de la boca del agujero a la punta, arqueada por encima del suelo.
 	var punta: Vector2 = _ba._o + Vector2(cos(ang), sin(ang)) * largo * fuera
-	var ctrl: Vector2 = _ba._o.lerp(punta, 0.45) - Vector2(0.0, _r * 0.3 * fuera)
+	var ctrl: Vector2 = _ba._o.lerp(punta, 0.45) - Vector2(0.0, _ba._r * 0.3 * fuera)
 	_latigo(capa, _ba._o, ctrl, punta, 5.0, 1.0)
 	_ba.charcos_ba._agujero_labio(capa, _ba._o, 6.0, hueco)
 	# LA TIERRA que salta donde pasa la punta, en cada pasada.
-	for h in _hojas:
+	for h in _ba._hojas:
 		var k2: int = int(h["k"])
 		var tk2: float = _ba._t - float(k2) * Mod.T_RAMA_ENTRE
 		var edad: float = tk2 - (-Mod.T_RAMA + Mod.T_RAMA * float(h["s"]))
@@ -379,21 +371,21 @@ func _ramazo(capa: Node2D) -> void:
 # EL RAMALAZO (el basico): una raiz brota del suelo delante de la victima (del lado del trent), se alza, cae sobre
 # ella de arriba abajo y se vuelve a hundir. Tierra al brotar y un destello al pegar.
 func _latigazo_raiz(capa: Node2D) -> void:
-	var eje2 := Vector2(_eje.x, _eje.y).normalized() if _eje.length_squared() > 0.001 else Vector2.RIGHT
+	var eje2 := Vector2(_ba._eje.x, _ba._eje.y).normalized() if _ba._eje.length_squared() > 0.001 else Vector2.RIGHT
 	var pies: Vector2 = _ba._hasta + Vector2(0.0, _ba._largo * 0.45)
-	var boca: Vector2 = pies - eje2 * _ba._ancho * 0.9 + eje2.orthogonal() * sin(_a_colmillo * 3.0) * _ba._ancho * 0.3
+	var boca: Vector2 = pies - eje2 * _ba._ancho * 0.9 + eje2.orthogonal() * sin(_ba._a_colmillo * 3.0) * _ba._ancho * 0.3
 	var alto: float = _ba._largo * 1.25
-	var t0: float = -_viaje
-	var arriba: Vector2 = boca + Vector2(sin(_a_colmillo) * 4.0, -alto)
+	var t0: float = -_ba._viaje
+	var arriba: Vector2 = boca + Vector2(sin(_ba._a_colmillo) * 4.0, -alto)
 	var golpe: Vector2 = _ba._hasta + eje2 * _ba._ancho * 0.15
 	var punta: Vector2
 	var ctrl: Vector2
-	if _ba._t < t0 + _viaje * 0.6:
-		var e: float = clampf((_ba._t - t0) / (_viaje * 0.6), 0.0, 1.0)
+	if _ba._t < t0 + _ba._viaje * 0.6:
+		var e: float = clampf((_ba._t - t0) / (_ba._viaje * 0.6), 0.0, 1.0)
 		punta = boca.lerp(arriba, 1.0 - (1.0 - e) * (1.0 - e))
 		ctrl = boca.lerp(punta, 0.5)
 	elif _ba._t < 0.0:
-		var sw: float = clampf((_ba._t - t0 - _viaje * 0.6) / (_viaje * 0.4), 0.0, 1.0)
+		var sw: float = clampf((_ba._t - t0 - _ba._viaje * 0.6) / (_ba._viaje * 0.4), 0.0, 1.0)
 		sw = sw * sw
 		punta = arriba.lerp(golpe, sw)
 		ctrl = boca + Vector2(0.0, -alto * 0.85) + eje2 * _ba._ancho * 0.3 * sw
@@ -415,7 +407,7 @@ func _latigazo_raiz(capa: Node2D) -> void:
 	# LA TIERRA que salta al brotar.
 	var kt: float = clampf((_ba._t - t0) / 0.4, 0.0, 1.0)
 	if kt < 1.0:
-		for h in _hojas:
+		for h in _ba._hojas:
 			var p_h: Vector2 = boca + Vector2(float(h["vx"]) * 0.5 * kt, -float(h["sube"]) * 4.0 * kt * (1.0 - kt) * K)
 			var tam: float = float(h["tam"])
 			capa.draw_rect(Rect2(p_h - Vector2(tam, tam) * 0.5, Vector2(tam, tam)), Color(Mod._TCharcosBa.TIERRA, 1.0 - kt * kt))

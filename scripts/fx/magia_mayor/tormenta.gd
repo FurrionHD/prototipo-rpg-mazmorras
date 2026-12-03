@@ -190,7 +190,7 @@ func _tormenta(capa: Node2D) -> void:
 		BarridoAire.brillo(capa, ojo, _mm._r * r_ojo * 0.9, Color(CIELO_OJO, 0.35 * viva))
 		var tic: float = floor(tn / 0.09)
 		for j in 2:
-			if MagiaAire._ruido(tic, float(j) + float(_mm.eclipse._semilla % 17)) < 0.55:
+			if MagiaAire._ruido(tic, float(j) + float(_mm._semilla % 17)) < 0.55:
 				continue
 			var a_r: float = TAU * MagiaAire._ruido(tic + 3.0, float(j))
 			var u_r: float = lerpf(r_ojo + 0.1, 0.9, MagiaAire._ruido(tic + 5.0, float(j)))
@@ -251,9 +251,9 @@ func _rayo_tormenta(capa: Node2D) -> void:
 	var largo: float = _mm._o.distance_to(_mm._c)
 	var tramos: int = clampi(int(largo / 8.0), 5, 14)
 	# El RAYO GORDO: el halo ancho y encima el nucleo, quebrado, que cambia de forma cada poco.
-	MagiaAire._TFormasAire._quebrado(capa, _mm._o, _mm._c, MagiaAire.RAYO, MagiaAire._TJabalinaFilo.RAYO_CLARO, tic * 13.0 + float(_mm.eclipse._semilla % 91), tramos,
+	MagiaAire._TFormasAire._quebrado(capa, _mm._o, _mm._c, MagiaAire.RAYO, MagiaAire._TJabalinaFilo.RAYO_CLARO, tic * 13.0 + float(_mm._semilla % 91), tramos,
 		clampf(largo * 0.08, 3.0, 8.0), 7.0, alfa * 0.6)
-	MagiaAire._TFormasAire._quebrado(capa, _mm._o, _mm._c, MagiaAire.RAYO, Color.WHITE, tic * 13.0 + float(_mm.eclipse._semilla % 91), tramos,
+	MagiaAire._TFormasAire._quebrado(capa, _mm._o, _mm._c, MagiaAire.RAYO, Color.WHITE, tic * 13.0 + float(_mm._semilla % 91), tramos,
 		clampf(largo * 0.08, 3.0, 8.0), 3.4, alfa)
 	# Una rama que se suelta del medio.
 	var medio: Vector2 = _mm._o.lerp(_mm._c, 0.5)

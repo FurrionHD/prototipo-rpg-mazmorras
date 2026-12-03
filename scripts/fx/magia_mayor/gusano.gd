@@ -17,10 +17,8 @@ const NEGRO := Color(0.03, 0.02, 0.04)
 const ECLIPSE_LUZ := Color(1.0, 0.95, 0.72)       # blanco-amarillo: la luz
 const ECLIPSE_MORADO := Color(0.55, 0.22, 0.85)   # la oscuridad
 # Cuanto de esa deformacion hay ahora (27/09: "que empiece menos deformada"): sale casi redonda y se deforma al abrirse.
-var _deforma: float = 1.0
 # Lo abierta que esta la boca respecto al agujero (27/09: "primero el agujero y luego que salga de dentro"): nace
 # pequeña dentro del agujero y crece hasta su borde.
-var _escala_boca: float = 1.0
 
 
 # ------------------------------------------------------------
@@ -52,9 +50,9 @@ func _punto_boca(lado: float, u: float, v: float, alto: float, cierre: float) ->
 	# (27/09: "evita cosas como estas", el hueco del lado) en las ESQUINAS (u = 0 y 1) no hay deformacion: las dos
 	# mandibulas se juntan siempre en el mismo punto y a la misma altura.
 	var esquina: float = sin(u * PI)
-	var ruido: float = (sin(u * 7.0 + float(fb[o])) * 0.08 + sin(u * 13.0 + float(fb[o + 1])) * 0.05 + sin(u * 3.0 + float(fb[o + 2])) * 0.07) * _deforma * esquina
-	var base: Vector2 = _mm._c + Vector2(cos(a), sin(a)) * _mm._r * _escala_boca * (1.0 + ruido)
-	var h: float = alto * (1.0 + _deforma * esquina * 0.4 * (0.5 * sin(u * 5.0 + float(fb[o] + fb[o + 2])) - 0.25))
+	var ruido: float = (sin(u * 7.0 + float(fb[o])) * 0.08 + sin(u * 13.0 + float(fb[o + 1])) * 0.05 + sin(u * 3.0 + float(fb[o + 2])) * 0.07) * _mm._deforma * esquina
+	var base: Vector2 = _mm._c + Vector2(cos(a), sin(a)) * _mm._r * _mm._escala_boca * (1.0 + ruido)
+	var h: float = alto * (1.0 + _mm._deforma * esquina * 0.4 * (0.5 * sin(u * 5.0 + float(fb[o] + fb[o + 2])) - 0.25))
 	# Abierta: la punta se levanta sobre el borde. Cerrada: se dobla hasta la linea del centro (tapando su mitad).
 	var sobre: Vector2 = base + Mod._alto(h)
 	var centro_linea: Vector2 = Vector2(base.x, _mm._c.y) + Mod._alto(alto * 0.25)
@@ -186,10 +184,10 @@ func _agujero_epico(ci: CanvasItem, r_h: float, abre: float, alfa: float) -> voi
 
 func _eclipse_boca(capa: Node2D, tn: float, t_osc: float, t_luz: float, cierra: float) -> void:
 	# (27/09: "menos distorsionado, quizas me pase") la mitad de la de antes: sale casi redonda y se queda en DEFORMA_BOCA.
-	_deforma = lerpf(0.1, DEFORMA_BOCA, smoothstep(0.0, Mod.T_FORMA_ECLIPSE, tn))
+	_mm._deforma = lerpf(0.1, DEFORMA_BOCA, smoothstep(0.0, Mod.T_FORMA_ECLIPSE, tn))
 	var abre_hoyo: float = 1.0 - pow(1.0 - clampf(tn / T_HOYO, 0.0, 1.0), 2.0)
 	var sube: float = 1.0 - pow(1.0 - clampf((tn - T_HOYO) / T_SUBE_BOCA, 0.0, 1.0), 2.0)
-	_escala_boca = lerpf(0.55, 1.0, sube)
+	_mm._escala_boca = lerpf(0.55, 1.0, sube)
 	var hunde: float = cierra                            # al final se hunden en el agujero
 	var alto: float = _mm._r * 0.85 * sube * (1.0 - hunde)
 	# La boca se abre un pelo mas justo antes (el amago) y CIERRA de golpe en el golpe de oscuridad.

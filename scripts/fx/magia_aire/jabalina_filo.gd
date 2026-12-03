@@ -16,9 +16,7 @@ func _init(capa) -> void:
 const ALTO_MANO := 12.0          # a que altura sale lo que lanzas (la mano)
 const RAYO_CLARO := Color(1.0, 1.0, 0.86)
 const T_REJITTER := 0.045
-var _elem_filo: int = 0
 # El arco.
-var _desde: Vector2 = Vector2.ZERO
 
 
 # ------------------------------------------------------------
@@ -92,7 +90,7 @@ func _sobre(capa: Node2D) -> void:
 		return
 	var k: float = clampf((_ma._t + 0.05) / Mod.T_SOBRE, 0.0, 1.0)
 	var vida: float = sin(k * PI)
-	var pies: Vector2 = _desde
+	var pies: Vector2 = _ma._desde
 	var maldito: bool = _ma.modo == Mod.Modo.MALDICION
 	var col: Color = Mod._TMantoMiasma.MALDITO if maldito else Mod._TMantoMiasma.FUERZA
 	var claro: Color = Mod._TMantoMiasma.MALDITO_OSCURO if maldito else Mod._TMantoMiasma.FUERZA_CLARA
@@ -134,15 +132,15 @@ func _sobre(capa: Node2D) -> void:
 				var q4: Vector2 = pies + Vector2(float(m["x"]) * _ma._ancho, -_ma._largo * 0.9 * tm2 / 0.45)
 				BarridoAire.cometa(capa, q4 + Vector2(0.0, 7.0), q4, 2.0, Color(Mod._TMantoMiasma.FUERZA, 0.8 * (1.0 - tm2 / 0.45)))
 			if _ma._t >= 0.0 and _ma._t < 0.2:
-				BarridoAire.destello(capa, _ma.manto_miasma._hasta, 14.0 * (1.0 - _ma._t / 0.2), Color(Mod._TMantoMiasma.FUERZA_CLARA, 1.0 - _ma._t / 0.2), 0.3)
+				BarridoAire.destello(capa, _ma._hasta, 14.0 * (1.0 - _ma._t / 0.2), Color(Mod._TMantoMiasma.FUERZA_CLARA, 1.0 - _ma._t / 0.2), 0.3)
 
 
 # ------------------------------------------------------------
 #  EL FILO: el elemento viaja en arco de tu mano a su arma
 # ------------------------------------------------------------
 func _pos_filo(u: float) -> Vector2:
-	var alto: float = 18.0 + _desde.distance_to(_ma.manto_miasma._hasta) * 0.15
-	return _desde.lerp(_ma.manto_miasma._hasta, u) + Vector2(0.0, -alto * sin(u * PI))
+	var alto: float = 18.0 + _ma._desde.distance_to(_ma._hasta) * 0.15
+	return _ma._desde.lerp(_ma._hasta, u) + Vector2(0.0, -alto * sin(u * PI))
 
 
 const T_CARGA_FILO := 0.2      # lo que se concentra en tu mano antes de salir (del vuelo: el resto es el viaje)
@@ -150,7 +148,7 @@ const T_CARGA_FILO := 0.2      # lo que se concentra en tu mano antes de salir (
 # UN TROZO del elemento (lo que deja la estela y lo que salta al reventar): brasa, gota, chispa, estrella o humo.
 func _trozo_elem(ci: CanvasItem, p: Vector2, tam: float, alfa: float, sem: float) -> void:
 	var claro: Color = _ma.color.lerp(Color.WHITE, 0.65)
-	match _elem_filo:
+	match _ma._elem_filo:
 		Elementos.Elemento.FUEGO:
 			_ma.formas_aire._bocanada(ci, p, tam * 1.6, clampf(1.0 - alfa, 0.0, 0.9), sem)
 		Elementos.Elemento.AGUA:
@@ -179,9 +177,9 @@ func _filo(capa: Node2D) -> void:
 	if capa == _ma._suelo:
 		if _ma._t >= 0.0 and _ma._t < Mod.T_FILO_IMPACTO:
 			var k: float = _ma._t / Mod.T_FILO_IMPACTO
-			_ma.formas_aire._anillo(capa, _ma.manto_miasma._pies_filo, _ma._ancho * (0.6 + 1.6 * (1.0 - pow(1.0 - minf(1.0, k * 2.0), 2.0))), 3.0,
+			_ma.formas_aire._anillo(capa, _ma._pies_filo, _ma._ancho * (0.6 + 1.6 * (1.0 - pow(1.0 - minf(1.0, k * 2.0), 2.0))), 3.0,
 				Color(_ma.color, 0.7 * (1.0 - k)))
-			BarridoAire.brillo(capa, _ma.manto_miasma._pies_filo, _ma._ancho * 1.4, Color(_ma.color, 0.3 * sin(k * PI)))
+			BarridoAire.brillo(capa, _ma._pies_filo, _ma._ancho * 1.4, Color(_ma.color, 0.3 * sin(k * PI)))
 		return
 	if capa != _ma._brillo:
 		return
@@ -191,10 +189,10 @@ func _filo(capa: Node2D) -> void:
 		for j in 8:
 			var a: float = TAU * float(j) / 8.0 + t0 * 9.0
 			var r: float = 16.0 * (1.0 - kc)
-			var p: Vector2 = _desde + Vector2(cos(a), sin(a) * Mod.K) * r
-			BarridoAire.cometa(capa, _desde + Vector2(cos(a - 0.5), sin(a - 0.5) * Mod.K) * (r + 4.0), p, 1.8, Color(_ma.color, 0.85))
-		BarridoAire.brillo(capa, _desde, 5.0 + 9.0 * kc, Color(_ma.color, 0.55 * kc))
-		BarridoAire.brillo(capa, _desde, 2.5 + 2.5 * kc, Color(claro, kc))
+			var p: Vector2 = _ma._desde + Vector2(cos(a), sin(a) * Mod.K) * r
+			BarridoAire.cometa(capa, _ma._desde + Vector2(cos(a - 0.5), sin(a - 0.5) * Mod.K) * (r + 4.0), p, 1.8, Color(_ma.color, 0.85))
+		BarridoAire.brillo(capa, _ma._desde, 5.0 + 9.0 * kc, Color(_ma.color, 0.55 * kc))
+		BarridoAire.brillo(capa, _ma._desde, 2.5 + 2.5 * kc, Color(claro, kc))
 		return
 	# 2) EL VIAJE: dos cintas que se trenzan siguiendo el arco, cabezas brillantes y estela de trozos.
 	if _ma._t < 0.0:
@@ -230,7 +228,7 @@ func _filo(capa: Node2D) -> void:
 	var ki: float = clampf(_ma._t / Mod.T_FILO_IMPACTO, 0.0, 1.0)
 	if ki >= 1.0:
 		return
-	var pecho: Vector2 = _ma.manto_miasma._pies_filo + Mod._alto(Mod._TMantoMiasma.ALTO_PECHO)
+	var pecho: Vector2 = _ma._pies_filo + Mod._alto(Mod._TMantoMiasma.ALTO_PECHO)
 	# La ESFERA del elemento que revienta a su alrededor (con su borde brillante), y el fogonazo.
 	if _ma._t < 0.4:
 		var ke: float = _ma._t / 0.4
@@ -252,11 +250,11 @@ func _filo(capa: Node2D) -> void:
 			if q < 0.0:
 				break
 			var a3: float = q * TAU * 2.2
-			var p3: Vector2 = _ma.manto_miasma._pies_filo + Vector2(cos(a3) * _ma._ancho * 0.75, sin(a3) * _ma._ancho * 0.75 * Mod.K) + Mod._alto(q * _ma.manto_miasma._largo_cuerpo())
+			var p3: Vector2 = _ma._pies_filo + Vector2(cos(a3) * _ma._ancho * 0.75, sin(a3) * _ma._ancho * 0.75 * Mod.K) + Mod._alto(q * _ma.manto_miasma._largo_cuerpo())
 			BarridoAire.brillo(capa, p3, 3.2 - 0.2 * float(k3), Color(_ma.color, 0.8 * (1.0 - float(k3) / 10.0)))
-		BarridoAire.brillo(capa, _ma.manto_miasma._pies_filo + Mod._alto(ks * _ma.manto_miasma._largo_cuerpo()), 4.0, Color(claro, 1.0))
+		BarridoAire.brillo(capa, _ma._pies_filo + Mod._alto(ks * _ma.manto_miasma._largo_cuerpo()), 4.0, Color(claro, 1.0))
 	# EL ARMA ESTALLA: destello grande en la mano del arma cuando llega la espiral, y queda latiendo.
 	if _ma._t > 0.4:
 		var ka: float = clampf((_ma._t - 0.4) / 0.55, 0.0, 1.0)
-		BarridoAire.destello(capa, _ma.manto_miasma._hasta, 26.0 * (1.0 - ka * 0.7), Color(claro, 1.0 - ka), 0.6 + ka)
-		BarridoAire.brillo(capa, _ma.manto_miasma._hasta, 14.0 * (1.0 - ka * 0.5), Color(_ma.color, 0.55 * (1.0 - ka)))
+		BarridoAire.destello(capa, _ma._hasta, 26.0 * (1.0 - ka * 0.7), Color(claro, 1.0 - ka), 0.6 + ka)
+		BarridoAire.brillo(capa, _ma._hasta, 14.0 * (1.0 - ka * 0.5), Color(_ma.color, 0.55 * (1.0 - ka)))

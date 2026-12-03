@@ -14,7 +14,6 @@ func _init(capa) -> void:
 
 
 const PETALOS_CHORRO := 9
-var _duracion_vuelo: float = 0.6
 
 
 # ------------------------------------------------------------
@@ -130,7 +129,7 @@ func _pos_chorro(u: float, lado: float) -> Vector2:
 
 
 func _petalos_prisma(capa: Node2D) -> void:
-	var t_vuelo: float = _mm._t + _duracion_vuelo            # desde que salen
+	var t_vuelo: float = _mm._t + _mm._duracion_vuelo            # desde que salen
 	if capa == _mm._suelo:
 		if _mm._t >= 0.0 and _mm._t < 0.8:
 			var ks: float = _mm._t / 0.8
@@ -143,7 +142,7 @@ func _petalos_prisma(capa: Node2D) -> void:
 			var tp: float = t_vuelo - float(pt["retraso"])
 			if tp < 0.0:
 				continue
-			var u: float = tp / _duracion_vuelo
+			var u: float = tp / _mm._duracion_vuelo
 			var col: Color = arcoiris(float(pt["h"]) + _mm._t * 0.3)
 			var blanco: bool = float(pt["retraso"]) < 0.04        # el de delante del chorro, en silueta blanca
 			if u < 1.0:
@@ -154,7 +153,7 @@ func _petalos_prisma(capa: Node2D) -> void:
 				_petalo_prisma(capa, p, eje, float(pt["largo"]), col, 1.0, float(pt["h"]) * 10.0, blanco)
 			else:
 				# LA ESPIRAL por su cuerpo, de los pies a la cabeza, y se deshace.
-				var ks2: float = (tp - _duracion_vuelo) / Mod.T_ESPIRAL_PRISMA
+				var ks2: float = (tp - _mm._duracion_vuelo) / Mod.T_ESPIRAL_PRISMA
 				if ks2 >= 1.0:
 					continue
 				var a: float = ks2 * TAU * 2.0 + float(pt["h"]) * TAU

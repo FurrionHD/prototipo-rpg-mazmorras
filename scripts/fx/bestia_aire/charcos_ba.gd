@@ -16,14 +16,6 @@ func _init(capa) -> void:
 const TIERRA := Color(0.36, 0.28, 0.2)
 const SAVIA_CLARA := Color(0.96, 0.87, 0.42)
 const SAVIA_OSCURA := Color(0.36, 0.3, 0.06)
-var _col_charco_osc: Color = SAVIA_OSCURA
-var _col_charco_cla: Color = SAVIA_CLARA
-var _es_baba: bool = false
-var _col_vaho: Color = Color(0.75, 0.8, 0.45)   # (03/11) el de la Savia negra del Espantajo, violeta (vestir_savia_negra)
-var _pinchos: Array = []              # {x, y, a, l}: las puas de cristal del rastro de pinchos
-var _raices: Array = []               # RAICES / ATADO: cada raiz {x, d, h, curva, g, fase}
-var _puffs: Array = []
-var _piedras: Array = []
 
 
 # EL AGUJERO de donde sale una raiz: la boca oscura (detras de la raiz) y el LABIO de tierra de delante, que va
@@ -63,7 +55,7 @@ func _pegote(capa: Node2D) -> void:
 	if _ba._t < 0.0 or capa != _ba._delante:
 		return
 	var apaga: float = 1.0 - smoothstep(0.9, 1.3, _ba._t)
-	for p in _puffs:
+	for p in _ba._puffs:
 		var tp: float = _ba._t - float(p["t0"])
 		if tp < 0.0:
 			continue
@@ -91,23 +83,23 @@ func _charco(capa: Node2D) -> void:
 		return
 	var r: float = Mod.radio_charco(_ba.forma, _ba.queda) * lerpf(0.4, 1.0, entra) * lerpf(0.8, 1.0, sale)
 	if capa == _ba._suelo:
-		var n: int = _piedras.size()
+		var n: int = _ba._piedras.size()
 		var borde := PackedVector2Array()
 		var cuerpo := PackedVector2Array()
 		for i in n:
 			var a: float = TAU * float(i) / float(n)
-			var lob: float = float(_piedras[i])
+			var lob: float = float(_ba._piedras[i])
 			borde.append(_ba._o + Vector2(cos(a), sin(a)) * r * lob * 1.06)
 			cuerpo.append(_ba._o + Vector2(cos(a), sin(a)) * r * lob)
-		_ba.mordiscos_ba._poligono(capa, borde, Color(_col_charco_osc, 0.85 * alfa))
-		_ba.mordiscos_ba._poligono(capa, cuerpo, Color(_ba._col_charco, (0.62 if _es_baba else 0.8) * alfa))
+		_ba.mordiscos_ba._poligono(capa, borde, Color(_ba._col_charco_osc, 0.85 * alfa))
+		_ba.mordiscos_ba._poligono(capa, cuerpo, Color(_ba._col_charco, (0.62 if _ba._es_baba else 0.8) * alfa))
 		# El brillo arriba a la izquierda: es lo que lo hace liquido y espeso, no una mancha.
-		_bola(capa, _ba._o + Vector2(-r * 0.3, -r * 0.3), r * 0.35, Color(_col_charco_cla, 0.55 * alfa))
+		_bola(capa, _ba._o + Vector2(-r * 0.3, -r * 0.3), r * 0.35, Color(_ba._col_charco_cla, 0.55 * alfa))
 		return
 	if capa != _ba._delante:
 		return
 	# LAS PUAS de cristal del rastro de pinchos: triangulos cian clavados en la baba, con su sombrita.
-	for pu in _pinchos:
+	for pu in _ba._pinchos:
 		var base: Vector2 = _ba._o + Vector2(float(pu["x"]), float(pu["y"])) * r
 		var ang: float = float(pu["a"])
 		var largo: float = float(pu["l"]) * lerpf(0.5, 1.0, clampf(_ba.queda, 0.0, 1.0))
@@ -115,31 +107,31 @@ func _charco(capa: Node2D) -> void:
 		var punta: Vector2 = base + Vector2(sin(ang) * 1.5, -largo)
 		Poligono.relleno(capa, PackedVector2Array([base - lado, base + lado, punta]), Color(0.25, 0.55, 0.65, alfa))
 		Poligono.relleno(capa, PackedVector2Array([base - lado * 0.4, base + lado, punta]), Color(0.6, 0.95, 1.0, alfa))
-	if _es_baba:
+	if _ba._es_baba:
 		# La baba no echa vaho: solo un par de burbujas lentas.
-		for b in _puffs.slice(0, 2):
+		for b in _ba._puffs.slice(0, 2):
 			var ciclo_b: float = fposmod(_ba._t / (float(b["per"]) * 1.6) + float(b["fase"]), 1.0)
 			if ciclo_b < 0.8:
 				capa.draw_circle(_ba._o + Vector2(float(b["x"]), float(b["y"])) * r, float(b["r"]) * ciclo_b / 0.8,
-					Color(_col_charco_cla, 0.6 * alfa))
+					Color(_ba._col_charco_cla, 0.6 * alfa))
 		return
 	# LAS BURBUJAS: cada una crece y revienta (un anillo que se abre), a su ritmo.
-	for b in _puffs:
+	for b in _ba._puffs:
 		var ciclo: float = fposmod(_ba._t / float(b["per"]) + float(b["fase"]), 1.0)
 		var c: Vector2 = _ba._o + Vector2(float(b["x"]), float(b["y"])) * r
 		if ciclo < 0.8:
 			var rb: float = float(b["r"]) * (ciclo / 0.8)
-			capa.draw_circle(c, rb + 0.5, Color(_col_charco_osc, 0.7 * alfa))
-			capa.draw_circle(c, rb, Color(_col_charco_cla, 0.8 * alfa))
+			capa.draw_circle(c, rb + 0.5, Color(_ba._col_charco_osc, 0.7 * alfa))
+			capa.draw_circle(c, rb, Color(_ba._col_charco_cla, 0.8 * alfa))
 		else:
 			var kr: float = (ciclo - 0.8) / 0.2
-			_bola(capa, c, float(b["r"]) * (1.0 + 1.5 * kr), Color(_col_charco_cla, 0.5 * alfa * (1.0 - kr)))
+			_bola(capa, c, float(b["r"]) * (1.0 + 1.5 * kr), Color(_ba._col_charco_cla, 0.5 * alfa * (1.0 - kr)))
 	# EL VAHO: dos hilos tenues que suben del charco (corrosiva).
 	for i in 2:
 		var kv: float = fposmod(_ba._t * 0.6 + float(i) * 0.5, 1.0)
 		var base: Vector2 = _ba._o + Vector2((float(i) - 0.5) * r * 0.6, 0.0)
 		_bola(capa, base + Vector2(sin(kv * 6.0 + float(i)) * 2.0, -kv * 16.0), 3.0 + 3.0 * kv,
-			Color(_col_vaho, 0.18 * alfa * (1.0 - kv)))
+			Color(_ba._col_vaho, 0.18 * alfa * (1.0 - kv)))
 
 
 # LAS RAICES QUE ATAN: cuatro raices enroscadas en sus piernas, que suben de sus pies cruzandole el cuerpo, se
@@ -152,7 +144,7 @@ func _atado(capa: Node2D) -> void:
 	var alto: float = sube * baja
 	if alto <= 0.0:
 		return
-	for rz in _raices:
+	for rz in _ba._raices:
 		var base: Vector2 = _ba._hasta + Vector2(float(rz["x"]) * _ba._ancho, 1.0)
 		var mece: float = 0.15 * sin(_ba._t * 2.4 + float(rz["fase"]))
 		_ba.golpes_ba._raiz(capa, base, _ba._largo * float(rz["h"]) * alto, float(rz["g"]), float(rz["curva"]) * (1.0 + mece), 1.0)

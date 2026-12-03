@@ -19,9 +19,6 @@ const MALDITO := Color(0.55, 0.3, 0.75)
 const MALDITO_OSCURO := Color(0.16, 0.06, 0.22)
 const FUERZA := Color(1.0, 0.42, 0.22)
 const FUERZA_CLARA := Color(1.0, 0.85, 0.6)
-var _pies_filo: Vector2 = Vector2.ZERO
-var _alto_manto: float = 20.0   # lo que mide el cuerpo que envuelve el manto (de los pies a la cabeza), en "altura"
-var _hasta: Vector2 = Vector2.ZERO
 
 
 # LA LLEGADA DEL MANTO (en la capa de brillo): la esfera del elemento le envuelve entero y revienta, DOS CINTAS le
@@ -32,8 +29,8 @@ func _manto_llega() -> void:
 	if _ma._t >= Mod.T_MANTO_IMPACTO:
 		return
 	var claro: Color = _ma.color.lerp(Color.WHITE, 0.7)
-	var alto: float = _alto_manto
-	var pecho: Vector2 = _pies_filo + Mod._alto(alto * 0.5)
+	var alto: float = _ma._alto_manto
+	var pecho: Vector2 = _ma._pies_filo + Mod._alto(alto * 0.5)
 	# La ESFERA que le envuelve entero y revienta.
 	if _ma._t < 0.45:
 		var ke: float = _ma._t / 0.45
@@ -59,27 +56,27 @@ func _manto_llega() -> void:
 					break
 				var a3: float = q * TAU * 3.0 + fase
 				var r3: float = _ma._ancho * (0.85 + 0.25 * sin(q * PI))
-				var p3: Vector2 = _pies_filo + Vector2(cos(a3) * r3, sin(a3) * r3 * Mod.K) + Mod._alto(q * alto)
+				var p3: Vector2 = _ma._pies_filo + Vector2(cos(a3) * r3, sin(a3) * r3 * Mod.K) + Mod._alto(q * alto)
 				var q2: float = maxf(0.0, q - 0.045)
 				var a4: float = q2 * TAU * 3.0 + fase
-				var p4: Vector2 = _pies_filo + Vector2(cos(a4) * r3, sin(a4) * r3 * Mod.K) + Mod._alto(q2 * alto)
+				var p4: Vector2 = _ma._pies_filo + Vector2(cos(a4) * r3, sin(a4) * r3 * Mod.K) + Mod._alto(q2 * alto)
 				BarridoAire.cometa(capa, p4, p3, (6.5 - 0.35 * float(k3)), Color(_ma.color, 0.9 * (1.0 - float(k3) / 14.0) * se_van))
 				if k3 % 4 == 2:
 					_ma.jabalina_filo._trozo_elem(capa, p3 + Vector2(0.0, 3.0), 1.6, 0.8 * se_van, float(k3) + floor(_ma._t * 16.0) + fase)
 			var a5: float = ks * TAU * 3.0 + fase
-			var cab: Vector2 = _pies_filo + Vector2(cos(a5) * _ma._ancho, sin(a5) * _ma._ancho * Mod.K) + Mod._alto(ks * alto)
+			var cab: Vector2 = _ma._pies_filo + Vector2(cos(a5) * _ma._ancho, sin(a5) * _ma._ancho * Mod.K) + Mod._alto(ks * alto)
 			BarridoAire.brillo(capa, cab, 7.0, Color(_ma.color, 0.6 * se_van))
 			BarridoAire.brillo(capa, cab, 3.0, Color(claro, se_van))
 	# EL REMATE sobre la cabeza cuando llegan arriba, y el anillo que se abre en los pies.
 	if _ma._t > 0.7:
 		var kr: float = clampf((_ma._t - 0.7) / 0.4, 0.0, 1.0)
-		var cabeza: Vector2 = _pies_filo + Mod._alto(alto + 4.0)
+		var cabeza: Vector2 = _ma._pies_filo + Mod._alto(alto + 4.0)
 		BarridoAire.destello(capa, cabeza, 24.0 * (1.0 - kr * 0.6), Color(claro, 1.0 - kr), 0.4 + kr)
 		BarridoAire.brillo(capa, pecho, alto * 0.6, Color(_ma.color, 0.3 * (1.0 - kr)))
 
 
 func _largo_cuerpo() -> float:
-	return maxf(_pies_filo.y - _hasta.y, 12.0) / Mod.K
+	return maxf(_ma._pies_filo.y - _ma._hasta.y, 12.0) / Mod.K
 
 # ------------------------------------------------------------
 #  LA MIASMA: la maldicion que cae y se extiende por el suelo
