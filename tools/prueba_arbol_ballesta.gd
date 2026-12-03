@@ -189,8 +189,8 @@ func _andanada() -> void:
 	await _colocar(yo, [40.0, 80.0, 180.0])
 	yo.quieto_turno = 1
 	var ab: AbilityData = _montar("andanada", ["de_cerca_peor", "segunda_andanada"])
-	t.anotar_apunte([t.pies_de(es[2]).x, t.pies_de(es[2]).y])
-	_ver(t.reparto_habilidad(ab, yo).size() == 3 and ab.cooldown == 4, "a todos los de dentro; recarga 4")
+	t.ataque_enemigo.anotar_apunte([t.pies_de(es[2]).x, t.pies_de(es[2]).y])
+	_ver(t.formas_golpe.reparto_habilidad(ab, yo).size() == 3 and ab.cooldown == 4, "a todos los de dentro; recarga 4")
 	_lanzar(ab, t.pies_de(es[2]))
 	_ver(is_equal_approx(tiro.mult_golpe(ab, yo, es[0]), 1.30) and is_equal_approx(tiro.mult_golpe(ab, yo, es[2]), 1.0), "De cerca, peor: +30 % a la mitad de cerca")
 	_ver(int(combat.habilidades._tocados_hab.get(es[0], 0)) == 2, "Segunda andanada: sin moverte, dos veces")
@@ -245,5 +245,5 @@ func _recarga() -> void:
 	_lanzar(ml, de + lado.rotated(PI * 0.5) * 45.0)
 	_ver(yo.has_status(S.PRESTEZA) and not yo.has_status(S.LENTO), "Sacudirse: fuera el Lento")
 	_ver(otro.has_status(S.PRESTEZA), "Todos a una: Presteza al compañero de al lado")
-	await _esperar_a(func() -> bool: return t._deslices.is_empty(), 5.0)
+	await _esperar_a(func() -> bool: return t.crias._deslices.is_empty(), 5.0)
 	_ver(t.pies_de(yo).distance_to(de) > 25.0, "Recargar corriendo: te mueves (%.0f px)" % t.pies_de(yo).distance_to(de))

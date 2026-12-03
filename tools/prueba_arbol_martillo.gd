@@ -48,7 +48,7 @@ func _sismico() -> void:
 	_ver(zs.size() == 1 and String(zs[0]["grande"]) == "replica", "Replica: queda la zona en el suelo")
 	var hp1: float = es[1].current_hp
 	var hp2: float = es[2].current_hp
-	var dicho: Array = t.zonas_grandes_dueno(yo)
+	var dicho: Array = t.charcos.zonas_grandes_dueno(yo)
 	_ver(es[1].current_hp < hp1 and is_equal_approx(es[2].current_hp, hp2) and dicho.size() == 2,
 		"al empezar su turno, otro golpe a los que siguen dentro (%d)" % dicho.size())
 	_ver(_zonas().is_empty(), "y la zona se va")
@@ -64,9 +64,9 @@ func _onda() -> void:
 	await _colocar(yo, [_sep_a(yo, es[0], 42.0), _sep_a(yo, es[1], 77.0), 400.0])
 	var ab: AbilityData = _montar("onda_expansiva", ["empujon", "tramo_extra_a", "barra_atras", "contra_la_pared", "derribar_al_lento"])
 	ab.efectos = ab.efectos.filter(func(a): return int(a.estado) == LE)
-	t.anotar_apunte([t.pies_de(es[0]).x, t.pies_de(es[0]).y])
+	t.ataque_enemigo.anotar_apunte([t.pies_de(es[0]).x, t.pies_de(es[0]).y])
 	var esc: Dictionary = {}
-	for x in t.reparto_habilidad(ab, yo):
+	for x in t.formas_golpe.reparto_habilidad(ab, yo):
 		esc[x["c"]] = float(x["escala"])
 	_ver(is_equal_approx(esc.get(es[0], 0.0), 1.25) and is_equal_approx(esc.get(es[1], 0.0), 1.0),
 		"Tramo extra: el pegado, al 125 %%; el siguiente, entero (%s)" % str(esc.values()))
@@ -122,7 +122,7 @@ func _guerra() -> void:
 		"onda_de_choque", "sin_aviso", "contra_el_caido"])
 	ab.efectos = []
 	combat._state = combat.State.WAITING_PLAYER
-	t.anotar_apunte([t.pies_de(es[0]).x, t.pies_de(es[0]).y])
+	t.ataque_enemigo.anotar_apunte([t.pies_de(es[0]).x, t.pies_de(es[0]).y])
 	combat.habilidades._usar_habilidad(ab)
 	_ver(yo.charging == ab and not yo.retrasando and yo.charge_left == 1, "Sin aviso: ya esta cargando")
 	var hp: float = yo.current_hp
@@ -141,7 +141,7 @@ func _guerra() -> void:
 	es[0].reiniciar_control()
 	var g1: float = float(combat._gauge[es[1]])
 	combat._state = combat.State.WAITING_PLAYER
-	t.recuperar_carga(yo)
+	t.ataque_enemigo.recuperar_carga(yo)
 	combat.habilidades._soltar_la_carga()
 	_ver(es[0].has_status(DE) and not es[1].has_status(DE), "Aplastar: al del centro, al suelo")
 	_ver(float(combat._gauge[es[1]]) < g1, "Crater + Onda de choque: al de al lado le llega y pierde barra")
@@ -163,8 +163,8 @@ func _temblor() -> void:
 		var pe: Vector2 = centro - lado * d
 		t._colocar(es[2], t.cuerpo_de(es[2]), pe - (t.pies_de(es[2]) - t.pos_de(es[2])))
 		await _esperar(2)
-		t.anotar_apunte([t.pies_de(yo).x, t.pies_de(yo).y])
-		if not t.reparto_habilidad(ab, yo).map(func(x): return x["c"]).has(es[2]):
+		t.ataque_enemigo.anotar_apunte([t.pies_de(yo).x, t.pies_de(yo).y])
+		if not t.formas_golpe.reparto_habilidad(ab, yo).map(func(x): return x["c"]).has(es[2]):
 			break
 		d += 3.0
 	_limpiar(es[2])
@@ -178,12 +178,12 @@ func _temblor() -> void:
 	_ver(_zonas().size() == 2, "quedan las dos zonas (Replica y Temblor que sigue): %d" % _zonas().size())
 	es[1].statuses.clear()
 	var hp1: float = es[1].current_hp
-	t.charcos_turno_enemigo(es[1])
+	t.charcos.charcos_turno_enemigo(es[1])
 	_ver(es[1].current_hp < hp1 and es[1].has_status(LE), "Temblor que sigue: al empezar su turno dentro, daño y Lento")
-	t.zonas_grandes_dueno(yo)
-	t.charcos_empezar_turno(yo)
+	t.charcos.zonas_grandes_dueno(yo)
+	t.charcos.charcos_empezar_turno(yo)
 	_ver(_zonas().size() == 1, "un turno suyo despues queda solo el temblor")
-	t.charcos_empezar_turno(yo)
+	t.charcos.charcos_empezar_turno(yo)
 	_ver(_zonas().is_empty(), "y al segundo se calma")
 	# EL QUE CAE POR EL SUELO cae UNA vez y la pelea sigue (02/12: se daba por caido dos veces)
 	yo = await _turno()

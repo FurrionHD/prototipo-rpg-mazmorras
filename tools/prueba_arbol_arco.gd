@@ -46,8 +46,8 @@ func _cargado() -> void:
 	_ver(es[0].has_status(S.VULNERABLE), "Coraza agujereada: menos defensa")
 	# TODOS LO VEN
 	var ve: AbilityData = _montar("disparo_cargado", ["coraza_agujereada", "todos_lo_ven_b"])
-	t.anotar_apunte([t.pies_de(es[0]).x, t.pies_de(es[0]).y])
-	t.guardar_carga(yo, ve)
+	t.ataque_enemigo.anotar_apunte([t.pies_de(es[0]).x, t.pies_de(es[0]).y])
+	t.ataque_enemigo.guardar_carga(yo, ve)
 	_ver(tiro.senalar(ve, yo) != "" and es[0].has_status(S.SENALADO), "Todos lo ven: el primero de la linea, Señalado")
 	var otro: Combatant = _otro(yo)
 	yo.charging = ve
@@ -55,7 +55,7 @@ func _cargado() -> void:
 	_ver(is_equal_approx(pas, 1.15) and is_equal_approx(tiro.mult_pasivo(yo, es[0]), 1.0), "los compañeros le pegan +15 %, tu no")
 	yo.charging = null
 	_ver(is_equal_approx(tiro.mult_pasivo(otro, es[0]), 1.0), "si dejas de cargar, se acaba")
-	t.olvidar_carga(yo)
+	t.ataque_enemigo.olvidar_carga(yo)
 	_lanzar(ve, t.pies_de(es[0]))
 	_ver(not es[0].has_status(S.SENALADO), "al soltarla, se le va")
 	# DESDE LA SOMBRA
@@ -95,7 +95,7 @@ func _lluvia() -> void:
 	_lanzar(_montar("lluvia_flechas", ["todas_para_ti"]), t.pies_de(es[0]))
 	_ver(es[0].stacks_de(S.FLECHAS_CLAVADAS) == 5, "Todas para ti: solo hay uno, cinco")
 	var er: AbilityData = _montar("lluvia_flechas", ["erizo"])
-	tiro.antes(er, yo, t.reparto_habilidad(er, yo))
+	tiro.antes(er, yo, t.formas_golpe.reparto_habilidad(er, yo))
 	_ver(is_equal_approx(tiro.mult_golpe(er, yo, es[0]), 1.25), "Erizo: con cinco clavadas, +25 %")
 	await _colocar(yo, [100.0, 300.0, 400.0])
 	combat._gauge[es[0]] = 50.0
@@ -110,7 +110,7 @@ func _lluvia() -> void:
 	_ver(is_equal_approx(t.radio_de(es[0]), r0 * 0.5) and is_equal_approx(t.radio_de(es[1]), t.radio_de(es[1])), "Suelo de flechas: dentro llega la mitad de lejos")
 	var hp: float = es[0].current_hp
 	var n: int = es[0].stacks_de(S.FLECHAS_CLAVADAS)
-	t.charcos_turno_enemigo(es[0])
+	t.charcos.charcos_turno_enemigo(es[0])
 	_ver(es[0].current_hp < hp and es[0].stacks_de(S.FLECHAS_CLAVADAS) == n + 1, "Sigue lloviendo: al empezar su turno dentro, otra flecha")
 
 
@@ -121,11 +121,11 @@ func _perforante() -> void:
 		return
 	await _colocar(yo, [_sep_a(yo, es[0], 60.0), _sep_a(yo, es[1], 115.0), _sep_a(yo, es[2], 175.0)])
 	var base: AbilityData = _montar("disparo_perforante", [])
-	t.anotar_apunte([t.pies_de(es[2]).x, t.pies_de(es[2]).y])
-	var rep: Array = t.reparto_habilidad(base, yo)
+	t.ataque_enemigo.anotar_apunte([t.pies_de(es[2]).x, t.pies_de(es[2]).y])
+	var rep: Array = t.formas_golpe.reparto_habilidad(base, yo)
 	_ver(rep.size() == 3 and float(rep[-1]["escala"]) < 1.0, "a los tres, y al de atras menos")
 	var ens: AbilityData = _montar("disparo_perforante", ["coge_fuerza", "ensartados_a"])
-	rep = t.reparto_habilidad(ens, yo)
+	rep = t.formas_golpe.reparto_habilidad(ens, yo)
 	_ver(rep.map(func(o): return float(o["escala"])).max() > 1.2, "Coge fuerza y Ensartados: al de atras, mas")
 	_ver(base.cooldown == 4 and _montar("disparo_perforante", ["recarga_corta_a"]).cooldown == 3, "recarga 4, con el nodo 3")
 	for _i in 3:

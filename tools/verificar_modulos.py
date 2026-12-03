@@ -87,12 +87,41 @@ for acceso, (d, temas, f, propio) in info.items():
     for clase_ruta in re.findall(r"^const _T\w+ = preload\(\"res://([^\"]+)\"\)", t, re.M):
         rutas_temas[os.path.abspath(os.path.join(T.RAIZ, *clase_ruta.split("/")))] = acceso
 
+# ALIAS DE CLASE: 'var t = null' arriba y luego 't = combat.turno_mapa' dentro de una funcion valen para TODO el archivo y para los
+# que heredan de el (extends "res://tools/base_prueba_arbol.gd").
+de_clase = {}   # ruta absoluta -> {acceso: {nombres}}
+for f in archivos:
+    t = T.leer(f)
+    for acceso in info:
+        for n in re.findall(r"^\s+(\w+)\s*=\s*[\w.]+\.%s\s*$" % acceso, t, re.M):
+            if re.search(r"^var %s\b" % n, t, re.M):
+                de_clase.setdefault(os.path.abspath(f), {}).setdefault(acceso, set()).add(n)
+
+
+def heredados_de(t):
+    out = {}
+    m = re.search(r"^extends\s+\"res://([^\"]+)\"", t, re.M)
+    if m:
+        padre = os.path.abspath(os.path.join(T.RAIZ, *m.group(1).split("/")))
+        for acc, ns in de_clase.get(padre, {}).items():
+            out.setdefault(acc, set()).update(ns)
+        if os.path.exists(padre):
+            for acc, ns in heredados_de(T.leer(padre)).items():
+                out.setdefault(acc, set()).update(ns)
+    return out
+
+
 for f in archivos:
     t = T.leer(f)
     rel = os.path.relpath(f, T.RAIZ)
     lin = limpio(t).split("\n")
     absf = os.path.abspath(f)
+    clase_al = heredados_de(t)
+    for acc, ns in de_clase.get(absf, {}).items():
+        clase_al.setdefault(acc, set()).update(ns)
     for acceso, (d, temas, fm, propio) in info.items():
+        for x in clase_al.get(acceso, ()):
+            mirar(rel, lin, x, d, temas)
         # (1) desde fuera: X.<acceso>.<a>[.<b>] y sus alias
         pat = re.compile(r"(?<![\w.])(?:_pantalla|pantalla|combat|_combat|pelea|_pelea|espejo|anfitrion|cp|pv)\.%s\.(\w+)(?:\.(\w+))?" % acceso)
         for n, l in enumerate(lin, 1):

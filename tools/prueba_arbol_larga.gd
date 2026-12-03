@@ -256,8 +256,14 @@ func _escudo() -> void:
 	var gr: AbilityData = _montar("guardia_rota", ["aturdir_seguro", "escudazo_fuerte", "ahora", "mano_rapida_g"])
 	gr.infalible = true
 	gr.efectos_prob_mult = 10.0
-	_lanzar(gr, t.pies_de(es[0]))
-	var con_ahora: bool = es.any(func(e): return e.has_status(StatusEffects.Id.ATURDIDO) and e.has_meta(&"ahora"))
+	# El aturdido tiene techo del 95 % (memoria prob-estado-techo-95): si no pilla a nadie, se repite (hasta 3).
+	var aturdidos: Array = []
+	for _intento in 3:
+		_lanzar(gr, t.pies_de(es[0]))
+		aturdidos = es.filter(func(e): return e.has_status(StatusEffects.Id.ATURDIDO))
+		if not aturdidos.is_empty():
+			break
+	var con_ahora: bool = not aturdidos.is_empty() and aturdidos.all(func(e): return e.has_meta(&"ahora"))
 	_ver(con_ahora, "¡Ahora!: los aturdidos quedan marcados para los tuyos")
 	yo = await _turno()
 	await _companeros(yo, true)

@@ -157,7 +157,7 @@ func _maniqui_de_fila(d: Dictionary) -> Combatant:
 	if not pjd.is_empty():
 		c.pj_escaparate = Game.escaparate.pj_de_dict(pjd)
 		# EL TAMAÑO DE SU ESCUDO, que es lo que decide que escudo se dibuja en sus golpes (Escudazo,
-		# Muro, Cobertura...: ver CapaHechizos._escudo_cara). En el que ejecuta la pelea lo pone
+		# Muro, Cobertura...: ver CapaHechizos._TEscudos._escudo_cara). En el que ejecuta la pelea lo pone
 		# Game.ficha.crear_player_combatant; el maniqui no pasa por ahi y se quedaba en -1, o sea el escudo por
 		# defecto, aunque llevara uno grande (playtest del 15/09). Sale de la ficha de escaparate, que ya
 		# trae la pieza puesta, y no hace falta mandar nada mas.

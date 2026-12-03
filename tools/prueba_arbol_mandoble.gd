@@ -86,11 +86,11 @@ func _molinete() -> void:
 	var ab: AbilityData = _montar("molinete", ["molinete_ancho", "fuerza_que_no_se_reparte", "remolino_a", "acierto_para_la_siguiente",
 		"un_giro_mas", "giro_que_no_para"])
 	_ver(ab.num_golpes(1, 1) == 3, "Un giro mas: 3 vueltas")
-	t.anotar_apunte([t.pies_de(yo).x, t.pies_de(yo).y])
-	var rep: Array = t.reparto_habilidad(ab, yo)
+	t.ataque_enemigo.anotar_apunte([t.pies_de(yo).x, t.pies_de(yo).y])
+	var rep: Array = t.formas_golpe.reparto_habilidad(ab, yo)
 	_ver(rep.size() == 3 and is_equal_approx(float(rep[0]["escala"]), 0.9 * 0.9),
 		"pilla a los tres, y a cada uno x0,9 dos veces (%s)" % str(rep.map(func(d): return d["escala"])))
-	var base: Array = t.reparto_habilidad(_montar("molinete", ["molinete_ancho"]), yo)
+	var base: Array = t.formas_golpe.reparto_habilidad(_montar("molinete", ["molinete_ancho"]), yo)
 	_ver(base.size() == 3 and is_equal_approx(float(base[0]["escala"]), 0.85 * 0.85), "sin el nodo, x0,85 dos veces")
 	var pre: float = yo.precision
 	_lanzar(ab, t.pies_de(yo))
@@ -181,7 +181,7 @@ func _verdugo() -> void:
 	es[0].current_hp = es[0].max_hp
 	# de verdad: la eliges, espera su media barra y, sin racha, empieza a cargar
 	combat._state = combat.State.WAITING_PLAYER
-	t.anotar_apunte([t.pies_de(es[0]).x, t.pies_de(es[0]).y])
+	t.ataque_enemigo.anotar_apunte([t.pies_de(es[0]).x, t.pies_de(es[0]).y])
 	combat.habilidades._usar_habilidad(ab)
 	_ver(yo.retrasando, "elegida: espera su media barra")
 	var g0: float = float(combat._gauge[es[0]])
@@ -194,7 +194,7 @@ func _verdugo() -> void:
 	_ver(is_equal_approx(hp - yo.current_hp, 800.0), "Firme en la carga: un 20 %% menos (%.0f)" % (hp - yo.current_hp))
 	_ver(combat.desplazado(yo, 100.0) == "" and yo.charging == ab, "y moverle ni le corta la carga")
 	combat._state = combat.State.WAITING_PLAYER
-	t.recuperar_carga(yo)
+	t.ataque_enemigo.recuperar_carga(yo)
 	combat.habilidades._soltar_la_carga()
 	_ver(es[0].current_hp < es[0].max_hp, "y cae")
 	# SIN ESPERAR
@@ -204,7 +204,7 @@ func _verdugo() -> void:
 	await _colocar(yo, [8.0, 300.0, 400.0])
 	yo.impulso = 2
 	combat._state = combat.State.WAITING_PLAYER
-	t.anotar_apunte([t.pies_de(es[0]).x, t.pies_de(es[0]).y])
+	t.ataque_enemigo.anotar_apunte([t.pies_de(es[0]).x, t.pies_de(es[0]).y])
 	combat.habilidades._usar_habilidad(ab)
 	combat._state = combat.State.WAITING_PLAYER
 	combat._llega_retrasada()

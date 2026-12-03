@@ -21,6 +21,15 @@ MODULOS = {
     "espejo": ("scripts/ui/combat_espejo.gd", "scripts/ui/espejo", "espejo", "_esp"),
 }
 MARCA = "# <<< FIN DE LOS TEMAS >>>\n"
+# CAPAS DE DIBUJO (Node/Control, no de la pelea): sus temas son RefCounted con '_c' = la capa (un Node no cuenta referencias: no hay
+# circulo). Lo que el tema usa de Control sin prefijo (draw_line...) pasa a _c.draw_line. -> (archivo, carpeta, None, propio, heredados)
+DIBUJO = {"draw_arc", "draw_circle", "draw_line", "draw_polyline", "draw_rect", "draw_colored_polygon", "draw_polygon", "draw_multiline",
+          "draw_set_transform", "draw_string", "draw_texture", "draw_texture_rect", "draw_texture_rect_region", "draw_primitive",
+          "draw_polyline_colors", "draw_dashed_line", "draw_circle_arc", "queue_redraw", "get_rect", "size", "get_global_transform",
+          "set_anchors_and_offsets_preset", "mouse_filter", "process_mode", "clip_contents", "modulate", "get_viewport_rect"}
+NODOS = {
+    "hechizos": ("scripts/fx/capa_hechizos.gd", "scripts/fx/hechizos", None, "_c", DIBUJO),
+}
 
 
 def temas_de(txt):
@@ -44,7 +53,12 @@ def scripts_de(t, ruta):
 def main():
     modulo, tema, cabecera, marcas = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
     seco = os.environ.get("SECO") == "1"
-    ruta_m, carpeta, acceso, propio = MODULOS[modulo]
+    es_nodo = modulo in NODOS
+    if es_nodo:
+        ruta_m, carpeta, acceso, propio, heredados = NODOS[modulo]
+    else:
+        ruta_m, carpeta, acceso, propio = MODULOS[modulo]
+        heredados = set()
     MOD = os.path.join(RAIZ, *ruta_m.split("/"))
     ruta = os.path.join(RAIZ, *carpeta.split("/"), tema + ".gd")
     txt = leer(MOD)
@@ -97,6 +111,8 @@ def main():
         copias |= por[n].usa(nombres) & es_preload
     copias |= {"Pantalla"} & set(nombres)
     quedan = {n: t for n, t in nombres.items() if n not in mudadas and n not in copias and n != "_pantalla"}
+    for n in heredados:
+        quedan.setdefault(n, "func")
 
     usa_mod = [False]
 
@@ -115,9 +131,15 @@ def main():
     raya = "# " + "=" * 60 + "\n"
     cps = "".join(p.texto for p in piezas if p.nombre in copias)
     cab_mod = 'const Mod = preload("res://%s")\n' % ruta_m if usa_mod[0] else ""
-    nuevo = (raya + "# %s\n" % cabecera + "# (tema de %s: combat.%s.%s; llega a el por %s)\n" % (os.path.basename(ruta_m), acceso, tema, propio)
-             + raya + "extends RefCounted\n\n" + cps + cab_mod + "\nvar _pantalla: Pantalla\nvar %s:\n\tget: return _pantalla.%s\n\n\n" % (propio, acceso)
-             + "func _init(pantalla: Pantalla) -> void:\n\t_pantalla = pantalla\n\n\n" + cuerpo.strip("\n") + "\n")
+    if es_nodo:
+        nuevo = (raya + "# %s\n" % cabecera + "# (tema de %s; llega a la capa por %s)\n" % (os.path.basename(ruta_m), propio)
+                 + raya + "extends RefCounted\n\n" + cps + cab_mod
+                 + "\nvar %s   # la capa que pinta (un Node: no cuenta referencias, no hay circulo)\n\n\n" % propio
+                 + "func _init(capa) -> void:\n\t%s = capa\n\n\n" % propio + cuerpo.strip("\n") + "\n")
+    else:
+        nuevo = (raya + "# %s\n" % cabecera + "# (tema de %s: combat.%s.%s; llega a el por %s)\n" % (os.path.basename(ruta_m), acceso, tema, propio)
+                 + raya + "extends RefCounted\n\n" + cps + cab_mod + "\nvar _pantalla: Pantalla\nvar %s:\n\tget: return _pantalla.%s\n\n\n" % (propio, acceso)
+                 + "func _init(pantalla: Pantalla) -> void:\n\t_pantalla = pantalla\n\n\n" + cuerpo.strip("\n") + "\n")
 
     clase = "_T" + "".join(x.capitalize() for x in tema.split("_"))
     mud_t = {n: nombres[n] for n in mudadas}
@@ -132,11 +154,19 @@ def main():
         resto += p.pre + recorrer(p.texto, mud_t, a_tema)
     resto += cola
     if MARCA not in resto:
-        m = re.search(r"^var _pantalla[^\n]*\n", resto, re.M)
-        resto = resto[:m.end()] + "\n# LOS TEMAS (03/12): cada cosa en su archivo de %s/. LO NUEVO VA EN SU TEMA, no aqui.\n%s" % (carpeta, MARCA) + resto[m.end():]
+        aviso = "\n# LOS TEMAS (03/12): cada cosa en su archivo de %s/. LO NUEVO VA EN SU TEMA, no aqui.\n%s" % (carpeta, MARCA)
+        if es_nodo:
+            m = re.search(r"^func _init\(", resto, re.M)
+            resto = resto[:m.start()] + aviso.lstrip("\n") + "\n\n" + resto[m.start():]
+        else:
+            m = re.search(r"^var _pantalla[^\n]*\n", resto, re.M)
+            resto = resto[:m.end()] + aviso + resto[m.end():]
     linea = 'const %s = preload("res://%s/%s.gd")\nvar %s: %s   # %s\n' % (clase, carpeta, tema, tema, clase, cabecera.split(":")[0].strip().lower())
     resto = resto.replace(MARCA, linea + MARCA)
-    resto, k = re.subn(r"(^func _init\(pantalla: Pantalla\) -> void:\n\t_pantalla = pantalla\n)", r"\1\t%s = %s.new(pantalla)\n" % (tema, clase), resto, flags=re.M)
+    if es_nodo:
+        resto, k = re.subn(r"(^func _init\([^)]*\)[^\n]*:\n)", r"\1\t%s = %s.new(self)\n" % (tema, clase), resto, count=1, flags=re.M)
+    else:
+        resto, k = re.subn(r"(^func _init\(pantalla: Pantalla\) -> void:\n\t_pantalla = pantalla\n)", r"\1\t%s = %s.new(pantalla)\n" % (tema, clase), resto, flags=re.M)
     assert k == 1, "no encuentro el _init del modulo"
 
     print("%s.%s: %d funciones, %d const/var, %d lineas; %s %d -> %d" % (
@@ -153,9 +183,15 @@ def main():
     for f, t in todo.items():
         if os.path.abspath(f) in (os.path.abspath(MOD), os.path.abspath(ruta)):
             continue
-        t2 = re.sub(r"\b%s\.(%s)\b" % (acceso, alt), lambda m: "%s.%s.%s" % (acceso, tema, m.group(1)), t)
-        al = alias_de(t, acceso, propio)
-        t2 = re.sub(r"(?<![\w.])(%s)\.(%s)\b" % ("|".join(al), alt), lambda m: "%s.%s.%s" % (m.group(1), tema, m.group(2)), t2)
+        if es_nodo:
+            t2 = t
+            kn = re.search(r"^class_name\s+(\w+)", txt, re.M)
+            if kn:   # CapaHechizos.X (lo estatico) -> CapaHechizos._TTema.X
+                t2 = re.sub(r"(?<![\w.])%s\.(%s)\b" % (kn.group(1), alt), lambda m: "%s.%s.%s" % (kn.group(1), clase, m.group(1)), t2)
+        else:
+            t2 = re.sub(r"\b%s\.(%s)\b" % (acceso, alt), lambda m: "%s.%s.%s" % (acceso, tema, m.group(1)), t)
+            al = alias_de(t, acceso, propio)
+            t2 = re.sub(r"(?<![\w.])(%s)\.(%s)\b" % ("|".join(al), alt), lambda m: "%s.%s.%s" % (m.group(1), tema, m.group(2)), t2)
         sc = scripts_de(t, ruta_m)
         if sc:
             t2 = re.sub(r"(?<![\w.])(%s)\.(%s)\b" % ("|".join(sc), alt), lambda m: "%s.%s.%s" % (m.group(1), clase, m.group(2)), t2)

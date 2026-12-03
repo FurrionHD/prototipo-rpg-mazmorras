@@ -346,7 +346,7 @@ func _dibujar_raja() -> void:
 # como la cepa de un arbol pero al reves: aqui salen del suelo hacia arriba y no hay tronco, solo
 # la maraña.
 #
-# Es la MISMA forma que el golpe que te enraiza (CapaHechizos._pintar_raices), a proposito: el
+# Es la MISMA forma que el golpe que te enraiza (CapaHechizos._TBestias._pintar_raices), a proposito: el
 # ataque te clava y lo que se queda puesto es lo mismo que te clavo. Si el estado se dibujara con
 # otra cosa, no se leeria que sigues atado por AQUELLO.
 #

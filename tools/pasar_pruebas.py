@@ -186,7 +186,7 @@ TOPE_NORMAL = 120     # s. Regla del jefe: topes de 3-5 veces lo que tarda, nada
 TOPE_RED = 240
 TOPES = {             # las que tardan mas de lo normal cuando van bien
     "prueba_cargar_todo": 180,
-    "prueba_huella_combate": 180,
+    "prueba_huella_combate": 480,   # (03/12) en el mapa sin cuerpos acaban en tablas: 5 peleas de 2,5 min
     "prueba_companeros_pueblo": 300,
     "prueba_solo_por_sala": 420,
     "prueba_playtest_exe_04_11": 240,
