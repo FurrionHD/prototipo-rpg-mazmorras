@@ -316,7 +316,7 @@ static func escalon(item: Resource) -> int:
 #
 # Las marcas de la celda son "cuanto queda por encima de esto EN SU ESCALA", asi que el techo tiene
 # que ser el de la escala DE VERDAD. La rareza del EQUIPO llega a prístino (7), pero un hechizo no:
-# el tope de la tabla de grimorios es el mítico (ver Game.PESO_RAREZA_GRIMORIO, que no reparte nada
+# el tope de la tabla de grimorios es el mítico (ver Game.gacha.PESO_RAREZA_GRIMORIO, que no reparte nada
 # por encima). Con el techo del equipo salian OCHO rombos en un libro y los dos ultimos no los podia
 # llenar nadie -- dos huecos que no significan nada.
 const GRIMORIO_TECHO := Upgrades.Rareza.MITICO

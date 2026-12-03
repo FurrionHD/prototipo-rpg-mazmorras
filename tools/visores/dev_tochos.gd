@@ -128,17 +128,17 @@ func _probar_leer() -> void:
 	var p := PersonajeData.new()
 	Game.consumables[c] = 2
 
-	_ok("de partida la biblioteca está vacía", Game.tomos_leidos() == 0)
+	_ok("de partida la biblioteca está vacía", Game.gacha.tomos_leidos() == 0)
 	_ok("se lee", Game.leer_tocho(c, p))
 	_ok("y se ha gastado (quedaba 1)", int(Game.consumables.get(c, 0)) == 1)
-	_ok("queda apuntado en la biblioteca", Game.tomo_leido(c.tomo_id))
-	_ok("la biblioteca tiene 1 entrada", Game.tomos_leidos() == 1)
+	_ok("queda apuntado en la biblioteca", Game.gacha.tomo_leido(c.tomo_id))
+	_ok("la biblioteca tiene 1 entrada", Game.gacha.tomos_leidos() == 1)
 
 	# EL REPETIDO DE RELLENO: no pasa nada, y sobre todo NO SE GASTA. Que siga en la bolsa es lo
 	# importante: es lo unico que te deja venderlo o guardarlo en el baul.
 	_ok("un relleno repetido NO se lee", not Game.leer_tocho(c, p))
 	_ok("y NO se gasta (sigue quedando 1)", int(Game.consumables.get(c, 0)) == 1)
-	_ok("la biblioteca sigue con 1", Game.tomos_leidos() == 1)
+	_ok("la biblioteca sigue con 1", Game.gacha.tomos_leidos() == 1)
 
 	# SIN EJEMPLARES no se puede leer: lo tiene que parar gastar_consumible, no una comprobacion
 	# propia (si no, un dia dejarian de decir lo mismo).
@@ -191,7 +191,7 @@ func _probar_secciones() -> void:
 	Game.consumables[g] = 1
 	_ok("se estudia el grimorio", Game.aprender_de_grimorio(g, p))
 	_ok("aprende su hechizo", Game.hechizos_sabidos(p).has(g.spell))
-	_ok("y ADEMAS queda en la biblioteca", Game.tomo_leido(g.tomo_id))
+	_ok("y ADEMAS queda en la biblioteca", Game.gacha.tomo_leido(g.tomo_id))
 
 	# EL GRIMORIO REPETIDO EN EL MISMO PERSONAJE: no se deja usar y NO SE GASTA. Es lo que permite
 	# guardarlo en el baul para que se lo estudie otro del grupo; si se quemara, un duplicado seria
@@ -209,14 +209,14 @@ func _probar_secciones() -> void:
 	var relleno: ConsumableData = _relleno()
 	var sabio: ConsumableData = _sabio()
 	Game.biblioteca.clear()
-	_ok("un relleno SIN leer se entrega", Game.tocho_aporta_algo(relleno))
+	_ok("un relleno SIN leer se entrega", Game.gacha.tocho_aporta_algo(relleno))
 	Game.biblioteca[relleno.tomo_id] = true
-	_ok("un relleno YA LEÍDO no se entrega", not Game.tocho_aporta_algo(relleno))
+	_ok("un relleno YA LEÍDO no se entrega", not Game.gacha.tocho_aporta_algo(relleno))
 	Game.biblioteca[sabio.tomo_id] = true
-	_ok("un sabio ya leído SÍ se entrega (da excelia igual)", Game.tocho_aporta_algo(sabio))
+	_ok("un sabio ya leído SÍ se entrega (da excelia igual)", Game.gacha.tocho_aporta_algo(sabio))
 	Game.biblioteca[g.tomo_id] = true
 	_ok("un grimorio ya leído SÍ se entrega (se lo puede estudiar otro)",
-		Game.tocho_aporta_algo(g))
+		Game.gacha.tocho_aporta_algo(g))
 
 	# Y LO QUE PASA CUANDO AUN ASI TE LLEGA UNO: no entra en la bolsa, se convierte en monedas. Las
 	# curiosidades son el 65% de lo que cae y no valen para nada una vez leidas, asi que sin esto
@@ -306,11 +306,11 @@ func _probar_guardado() -> void:
 	Game.biblioteca.clear()
 	Game.biblioteca[&"basura_que_no_deberia_sobrevivir"] = true
 	Game.importar_partida(d)
-	_ok("al cargar vuelven las 3", Game.tomos_leidos() == 3)
-	_ok("y son las mismas", Game.tomo_leido(&"humedad") and Game.tomo_leido(&"rata_comun")
-		and Game.tomo_leido(&"grimorio_rayo"))
+	_ok("al cargar vuelven las 3", Game.gacha.tomos_leidos() == 3)
+	_ok("y son las mismas", Game.gacha.tomo_leido(&"humedad") and Game.gacha.tomo_leido(&"rata_comun")
+		and Game.gacha.tomo_leido(&"grimorio_rayo"))
 	_ok("sin arrastrar lo que había en memoria",
-		not Game.tomo_leido(&"basura_que_no_deberia_sobrevivir"))
+		not Game.gacha.tomo_leido(&"basura_que_no_deberia_sobrevivir"))
 
 
 # --- 8) La regla de los numeros ---

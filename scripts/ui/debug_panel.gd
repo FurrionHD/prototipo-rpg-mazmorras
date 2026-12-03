@@ -462,7 +462,7 @@ func _build_desarrollo(vb: VBoxContainer) -> void:
 	# lider y reabriendo el panel se ven los de otro. Ojo: NO se pide por Game, que para los de
 	# combate apunta al lider y para los de oficio al ARTESANO elegido; pidiendolo asi salia la
 	# Herreria del artesano clavada al lado de los numeros del lider, y parecia que el oficio fuese
-	# del grupo entero. Ver Game.contador_de.
+	# del grupo entero. Ver Game.desarrollos.contador_de.
 	_sep(vb)
 	_header(vb, "Contadores ocultos del LÍDER (no se ven en el juego)")
 	_desarrollo_list = VBoxContainer.new()
@@ -475,7 +475,7 @@ func _build_desarrollo(vb: VBoxContainer) -> void:
 		for d in Game.DESARROLLOS:
 			if str(d.get("req", "")) != "exp":
 				continue
-			Game.poner_contador(pj, str(d["contador"]), float(d["umbral"]))
+			Game.desarrollos.poner_contador(pj, str(d["contador"]), float(d["umbral"]))
 		print("[debug] Contadores de desarrollo de %s al umbral: todo desbloqueado." % pj.nombre)
 		_sync_desarrollo())
 	vb.add_child(b_fill)
@@ -488,7 +488,7 @@ func _sync_desarrollo() -> void:
 	MenuScaffold.vaciar(_desarrollo_list)
 	var quien: PersonajeData = Game.lider()
 	for d in Game.DESARROLLOS:
-		var p: Dictionary = Game.desarrollo_progreso(d, quien)
+		var p: Dictionary = Game.desarrollos.desarrollo_progreso(d, quien)
 		var rango: int = int(p["rango"])
 		var estado: String
 		var col: Color

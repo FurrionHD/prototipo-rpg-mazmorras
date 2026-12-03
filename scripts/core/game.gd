@@ -8,6 +8,25 @@
 
 extends Node
 
+# ============================================================
+#  LOS TEMAS (03/12, memoria trocear-tras-ballesta): lo que antes iba todo aqui, cada cosa en su archivo de scripts/core/game/. Se usan
+#  Game.<tema>.<funcion>. LO NUEVO VA EN SU TEMA (o en uno nuevo: const + var aqui), no en este archivo.
+# ============================================================
+const _TDesarrollos = preload("res://scripts/core/game/desarrollos.gd")
+var desarrollos: _TDesarrollos = _TDesarrollos.new()   # los desarrollos y sus rangos
+const _TGacha = preload("res://scripts/core/game/gacha.gd")
+var gacha: _TGacha = _TGacha.new()   # la meditacion (gacha)
+# <<< FIN DE LOS TEMAS >>>
+
+
+# Los temas son hijos: asi tienen get_tree() y corren con el juego parado, como Game.
+func _init() -> void:
+	for p in get_script().get_script_property_list():
+		var t = get(p["name"])
+		if t is Node and t.get_script() != null and String(t.get_script().resource_path).begins_with("res://scripts/core/game/"):
+			t.name = String(p["name"])
+			add_child(t)
+
 # VERSION del juego (SemVer, 0.x = pre-release). Se muestra en el menu principal.
 #
 # SALE DE project.godot (application/config/version): esa es la UNICA fuente. Antes esto era una
@@ -4082,7 +4101,7 @@ func importar_partida(d: SaveData) -> void:
 	lider().gacha_total = d.player_gacha_total
 	# Si venia de una partida sin banners, sus contadores viejos se vuelcan AQUI, al cargar, y no la
 	# primera vez que abra el maestro: asi el informe y cualquier otro que mire el pity ya lo ven bien.
-	gacha_migrar_pity(lider())
+	gacha.gacha_migrar_pity(lider())
 	# HERRAMIENTAS. Baul + las tres equipadas, como instancias con su meta.
 	#
 	# MIGRACION de las partidas anteriores al 29/07: traen d.pico/hoz/hacha (rutas) y los campos
@@ -4478,71 +4497,6 @@ var biblioteca: Dictionary = {}
 # mas de las que quedan.
 var tiradas_novato: int = 0
 
-# ============================================================
-#  EL REPARTO DE GRIMORIOS DEL GACHA
-#
-#  Cuando la Meditacion saca "grimorio de verdad" (el 10%), ESE 10% es el nuevo 100% y se reparte
-#  aqui. Dos escalones, y el orden importa:
-#
-#    1) LA BANDA: cada rareza tiene su peso. Es lo que hace que Tormenta sea Tormenta.
-#    2) DENTRO DE LA BANDA: a partes iguales entre los hechizos que haya.
-#
-#  Lo segundo es lo que hace que añadir un hechizo NO toque codigo: entra en su banda y el reparto
-#  se recoloca solo. El dia que exista el segundo legendario, cada uno sale la mitad, sin tocar nada.
-#
-#  LEER LA TABLA CON CUIDADO: el peso es DE LA BANDA, no de cada hechizo. Una banda gorda con
-#  muchos miembros da hechizos individuales mas raros que una banda flaca con uno solo. Para saber
-#  lo que sale UN hechizo hay que dividir por cuantos son — es justo la cuenta que se hace mal a ojo
-#  y por la que un legendario acaba sin sentirse legendario. El visor la hace por ti.
-#
-#  PROVISIONALES: estos cinco numeros estan puestos para que la mecanica se pueda probar y mirar.
-#  Los buenos salen de la curva entera (cada cuanto meditas, cuanto cuesta), no de retocarlos aqui.
-#  LA REGLA QUE NO SE PUEDE ROMPER: un hechizo de banda mas alta tiene que salir MENOS que uno de
-#  banda mas baja. Suena obvio y no lo es, porque el peso es de la banda y hay que dividirlo entre
-#  sus miembros: el primer reparto que se escribio aqui (raro 12 entre 5, epico 16 entre 3) hacia
-#  que un RARO saliera la mitad que un EPICO. Con estos numeros, cada hechizo sale:
-#
-#    comun 15%  ·  poco comun 6,5%  ·  raro 3,6%  ·  epico 3%  ·  legendario 2%
-#
-#  El visor comprueba esa monotonia en cada pasada, asi que si tocas un peso y rompes el orden, te
-#  enteras ahi y no tres semanas despues jugando.
-const PESO_RAREZA_GRIMORIO := {
-	Upgrades.Rareza.COMUN: 45.0,
-	Upgrades.Rareza.POCO_COMUN: 26.0,
-	Upgrades.Rareza.RARO: 18.0,
-	Upgrades.Rareza.EPICO: 9.0,
-	Upgrades.Rareza.LEGENDARIO: 2.0,
-	# MITICO: el techo por encima del legendario.
-	#
-	# HAY DOS FORMAS DE LEER ESTA TABLA Y CONVIENE NO MEZCLARLAS:
-	#   POR BANDA    - cada cuanto sale un mitico DE LOS QUE SEA. Es 0,6 contra los 2,0 de la banda
-	#                  legendaria: tres veces mas raro. Es lo que se SIENTE al tirar ("me ha salido
-	#                  un mitico"), y por eso es la que manda para el gacha.
-	#   POR HECHIZO  - cuanto cuesta ESTE mitico contra ESTE legendario. Depende de entre cuantos se
-	#                  reparte cada banda, asi que se mueve sola cada vez que se añade un hechizo.
-	#
-	# Se bajo a 0.33 mirando solo la segunda —al entrar el tercer legendario, 0,66 por legendario
-	# contra 0,60 el mitico parecia un empate— y fue una sobrecorreccion: por banda seguia siendo
-	# tres veces mas raro y ya estaba bien. Vuelve a 0.6.
-	#
-	# LA LECCION: al tocar estos pesos, mira LAS DOS COLUMNAS de la tabla del visor. Comparar la de
-	# uno con la del otro lleva a arreglar algo que no estaba roto.
-	Upgrades.Rareza.MITICO: 0.6,
-}
-
-# LO QUE SE MULTIPLICA EL PESO DE UN HECHIZO QUE EL LECTOR YA SE SABE.
-#
-# Baja, pero NUNCA a cero: en un gacha se pierde, y un gacha que nunca repite deja de ser un gacha.
-# Ademas un repetido no es basura — se guarda en el baul y se lo estudia otro del grupo.
-#
-# VA POR PERSONAJE, no por grupo, y eso NO es un detalle: si contara lo que sabe el grupo, un
-# personaje NUEVO no podria conseguir magias nunca. El grupo ya se las sabe todas, todo estaria
-# penalizado, y el recien llegado se quedaria pelado justo cuando no sabe nada. Por personaje, el
-# que acaba de entrar medita con la tabla limpia.
-#
-# PROVISIONAL, como los pesos de arriba.
-const GRIMORIO_SABIDO_MULT := 0.25
-
 # EXCELIA MAGICA del "tomo de sabiduria" cuando el .tres no dice otra cosa. Es un valor BASE que
 # pasa por ganar(), o sea que los rendimientos decrecientes lo moderan solos segun tu nivel.
 #
@@ -4555,583 +4509,12 @@ const GRIMORIO_SABIDO_MULT := 0.25
 # (18 -> 6, y el del archimago 22 -> 7) tras el playtest: daban una barbaridad.
 const TOMO_EXCELIA_BASE := 6.0
 
-
-# EL PESO DE CADA HECHIZO en el sorteo del grimorio, ya con el sesgo del que lo va a leer aplicado.
-# Devuelve {SpellData: peso}; quien sortee solo tiene que tirar una ruleta con estos pesos.
-#
-# 'pool' son los hechizos que PUEDEN salir (los que tienen grimorio). Se pasa como parametro y no se
-# lee de una lista de aqui dentro a proposito: asi esta cuenta —que es la que se equivoca en
-# silencio— se puede probar con un pool de mentira, y de donde salen los libros de verdad es
-# problema de quien llame.
-#
-# LA CUENTA, en el orden que importa:
-#   1) el peso de la BANDA se reparte a partes iguales entre los de esa banda que esten en el pool
-#   2) y DESPUES se le aplica el sesgo al que el lector ya se sabe
-#
-# El orden no es cosmetico. Al reves —sesgar primero y repartir despues— un comun sabido acabaria
-# saliendo mas que un epico nuevo, porque el reparto le devolveria el peso que el sesgo le quito.
-#
-# Una banda VACIA no reparte nada: su peso no se regala a las demas, simplemente ese trozo de la
-# ruleta no existe y todo lo demas sube en proporcion al normalizar. Es lo que hace que meter el
-# primer legendario cambie el reparto sin tocar ningun numero.
-func pesos_grimorio(pool: Array, pj: PersonajeData = null) -> Dictionary:
-	var p: PersonajeData = pj if pj != null else lider()
-	# Cuantos hay en cada banda: hace falta ANTES de repartir, porque el peso de uno es el de su
-	# banda partido por cuantos la comparten.
-	var por_banda := {}
-	for s in pool:
-		if s == null:
-			continue
-		var r: int = int(s.rareza)
-		por_banda[r] = int(por_banda.get(r, 0)) + 1
-	var sabidos: Array = hechizos_sabidos(p) if p != null else []
-	var out := {}
-	for s in pool:
-		if s == null:
-			continue
-		var r2: int = int(s.rareza)
-		var peso_banda: float = float(PESO_RAREZA_GRIMORIO.get(r2, 0.0))
-		var cuantos: int = int(por_banda.get(r2, 1))
-		var w: float = peso_banda / float(maxi(1, cuantos))
-		if sabidos.has(s):
-			w *= GRIMORIO_SABIDO_MULT
-		out[s] = w
-	return out
-
-
-# Lo mismo pero en PROBABILIDAD (suman 1.0). Es lo que hay que mirar para juzgar la tabla: los pesos
-# crudos no se pueden comparar entre si sin normalizar, y es justo ahi donde se cuela el error de
-# creer que una banda gorda da hechizos raros.
-func probs_grimorio(pool: Array, pj: PersonajeData = null) -> Dictionary:
-	var pesos: Dictionary = pesos_grimorio(pool, pj)
-	var total: float = 0.0
-	for s in pesos:
-		total += float(pesos[s])
-	var out := {}
-	if total <= 0.0:
-		return out
-	for s in pesos:
-		out[s] = float(pesos[s]) / total
-	return out
-
-
-# Saca UN hechizo del pool con esos pesos. El rng se pasa de fuera para que el sorteo sea
-# reproducible (y para que en multijugador lo pueda tirar el host con su semilla).
-func sortear_grimorio(pool: Array, rng: RandomNumberGenerator,
-		pj: PersonajeData = null) -> SpellData:
-	var pesos: Dictionary = pesos_grimorio(pool, pj)
-	var total: float = 0.0
-	for s in pesos:
-		total += float(pesos[s])
-	if total <= 0.0:
-		return null
-	var t: float = rng.randf() * total
-	# El ultimo se devuelve por descarte si los redondeos dejan a t justo en el borde: sin esto,
-	# una de cada muchisimas tiradas se caia por el final del bucle y devolvia null.
-	var ultimo: SpellData = null
-	for s in pesos:
-		ultimo = s
-		t -= float(pesos[s])
-		if t <= 0.0:
-			return s
-	return ultimo
-
-
-# ¿Se ha leido ya este tocho en esta partida?
-func tomo_leido(id: StringName) -> bool:
-	return id != &"" and bool(biblioteca.get(id, false))
-
-
-# Cuantos tochos distintos llevas leidos (para el "12 de 30" de la biblioteca).
-func tomos_leidos() -> int:
-	return biblioteca.size()
-
-
-# ¿Este tocho te aporta ALGO todavia? Lo usa el GACHA de la Meditacion para no entregar relleno que
-# ya te has leido: si el texto ya lo tienes, el libro no es un premio, es basura que ocupa sitio —
-# asi que ni se te da, y el gacha vuelve a tirar.
-#
-# El de SABIDURIA siempre aporta, aunque lo tengas: lo que da es la excelia, no el texto.
-#
-# Vive aqui, y no dentro del gacha, porque lo miran DOS sitios (el reparto y el boton de leer del
-# inventario) y el dia que dejaran de decir lo mismo tendrias un libro que se te entrega y que
-# luego no se deja abrir.
-# SOLO el relleno se descarta. Los otros dos SIEMPRE valen, y por motivos distintos, asi que van
-# escritos uno a uno en vez de en una condicion apretada:
-#   - GRIMORIO: aunque tu personaje se sepa el hechizo, el libro sirve para que se lo estudie OTRO
-#     del grupo. Por eso no se gasta al intentarlo dos veces: se guarda en el baul.
-#   - SABIDURIA: lo que da es la excelia, y esa se cobra cada vez que se lee.
-#   - RELLENO: todo lo que tenia era el texto. Leido una vez, ya no es un premio.
-# APUNTAR UN TOMO EN LA BIBLIOTECA, y avisar a la sesion EN EL MOMENTO si hay partida en red.
-#
-# LA BIBLIOTECA ES COMUN MIENTRAS JUGAIS JUNTOS: lo que lea cualquiera queda leido para todos. Es una
-# estanteria compartida -- si tu hermano ya se ha leido el del kebab, el texto esta desbloqueado y no
-# tiene sentido que a ti te lo siga dando el gacha.
-#
-# EL AVISO VA AL INSTANTE, no al guardar: en una sesion de dos horas, esperar al guardado significa
-# que los dos os pasais la tarde recibiendo los mismos libros que el otro ya leyo.
-#
-# Es la UNICA puerta para escribir en la biblioteca. Escribir 'biblioteca[id] = true' a pelo por ahi
-# funciona en solitario y falla SOLO en multi -- que es la clase de fallo que no se ve hasta que
-# alguien juega acompañado (ver snapshot-mapa-campo-a-campo: lo mismo, otro campo).
-func apuntar_en_biblioteca(id: StringName) -> void:
-	if id == &"":
-		return
-	biblioteca[id] = true
-	if Net.activo:
-		Net.hogar.apuntar_tomo_en_la_sesion(id)
-
-
-func tocho_aporta_algo(c: ConsumableData) -> bool:
-	if c == null:
-		return false
-	if not c.en_biblioteca():
-		return true          # ni tocho ni grimorio: esta regla no va con el
-	if c.es_grimorio() or c.es_tomo_sabio():
-		return true
-	return not tomo_leido(c.tomo_id)
-
-
-# ============================================================
-#  EL GACHA DE LA MEDITACION
-#
-#  Pagas y el azar decide: la magia se GANA, no se compra. Por eso los grimorios salieron de la
-#  tienda — poder elegir el hechizo que te falta con dinero vaciaba de sentido todo esto.
-#
-#  UNA TIRADA ES DOS SORTEOS ENCADENADOS, y conviene no mezclarlos:
-#    1) QUE CLASE de libro cae -- grimorio / tomo de sabiduria / relleno, con el reparto de abajo.
-#    2) SI ES GRIMORIO, cual: eso ya lo sabe hacer sortear_grimorio() con el sesgo del que medita.
-#  El pity solo toca el PRIMERO: fuerza que salga grimorio, y ademas de una banda minima.
-# ============================================================
-
-# Lo que cuesta meditar. La x10 lleva descuento: PAGAS 9 Y LLEVAS 10. No es solo comodidad como en
-# los gachas de los que copiamos la pantalla, es un empujon a ahorrar y tirar de golpe.
-const GACHA_PRECIO := 2000
-const GACHA_PRECIO_X10 := 18000
-
-
-# ============================================================
-#  LOS BANNERS
-#
-#  Tres ruletas con temas distintos, y la tabla de abajo es TODO lo que las separa: no hay un solo
-#  `if banner == ...` en el sorteo. El dia que entre el cuarto es una fila mas aqui.
-#
-#  EL REPARTO DEL CATALOGO NO ESTA ESCRITO A MANO, y eso es lo mejor que tiene: sale de preguntarle
-#  a cada hechizo si es una imbuicion (imbue_tipo > 0). Con esa sola regla cuadra el reparto entero
-#  que se pidio -- 1 mitico, 2+ legendarios y 4+ epicos por banner -- sin una lista de nombres que
-#  se quede desfasada en cuanto alguien añada un hechizo:
-#
-#    RARO Y POR DEBAJO  van a los DOS banners grandes (son el fondo comun: los filos elementales,
-#                       Fortaleza, Debilidad y todo el ataque de entrada).
-#    EPICO Y POR ENCIMA se parte: las imbuiciones a su banner y el resto al de ataque.
-#
-#  Y EL DE NOVATO es el mismo catalogo con un techo: nada por encima de epico.
-# ============================================================
-
-# Hasta que rareza reparte el fondo COMUN a los dos banners grandes. Por debajo de epico no hay
-# suficientes hechizos de cada familia como para llenar dos ruletas, y ademas los hechizos de
-# entrada no son "de un tema": los quiere el que va a por magia igual que el que va a por mantos.
-const BANNER_CORTE_TEMA := Upgrades.Rareza.EPICO
-
 const BANNER_NOVATO := 0
-const BANNER_ATAQUE := 1
 const BANNER_IMBUICIONES := 2
-
-# 'imbuiciones': null = le da igual (entra todo) | true = solo imbuiciones | false = todo menos.
-# 'tope': rareza maxima que puede salir (-1 = sin tope).
-# 'cupo': tiradas MAXIMAS en todo el mundo (0 = sin limite). Ver Game.tiradas_novato.
-# 'pity': {rareza_garantizada: cada cuantas tiradas}. El novato no lleva: su unico garantizado es el
-#         de la ultima tirada del cupo, que no es un contador que se reinicia sino un final.
-# 'gratis': las N PRIMERAS tiradas DEL MUNDO no se cobran (0 = ninguna).
-# 'gratis_garantiza': y ademas aseguran grimorio de esa rareza O MEJOR (-1 = no aseguran nada).
-#         COMUN (0) es "un grimorio, el que sea": es justo lo que se quiere en la de bienvenida --
-#         que salga MAGIA y no un tocho de relleno --, sin prometer banda ninguna.
-const BANNERS := [
-	{
-		"id": &"novato", "nombre": "El primer umbral",
-		"precio": 500, "precio_x10": 4500,
-		"imbuiciones": null, "tope": Upgrades.Rareza.EPICO,
-		"cupo": 30, "cupo_garantiza": Upgrades.Rareza.RARO,
-		"gratis": 1, "gratis_garantiza": Upgrades.Rareza.COMUN,
-		"pity": {},
-	},
-	{
-		"id": &"ataque", "nombre": "La hora del eclipse",
-		"precio": GACHA_PRECIO, "precio_x10": GACHA_PRECIO_X10,
-		"imbuiciones": false, "tope": -1,
-		"cupo": 0, "cupo_garantiza": -1,
-		"pity": {Upgrades.Rareza.EPICO: 50, Upgrades.Rareza.LEGENDARIO: 100,
-			Upgrades.Rareza.MITICO: 200},
-	},
-	{
-		"id": &"imbuiciones", "nombre": "El prisma roto",
-		"precio": GACHA_PRECIO, "precio_x10": GACHA_PRECIO_X10,
-		"imbuiciones": true, "tope": -1,
-		"cupo": 0, "cupo_garantiza": -1,
-		"pity": {Upgrades.Rareza.EPICO: 50, Upgrades.Rareza.LEGENDARIO: 100,
-			Upgrades.Rareza.MITICO: 200},
-	},
-]
-
-
-# La ficha de un banner por su indice, con el de ataque de red de seguridad: un indice fuera de
-# rango tiene que devolver una ruleta que funcione, no petar la pantalla del maestro.
-func banner(i: int) -> Dictionary:
-	return BANNERS[i] if i >= 0 and i < BANNERS.size() else BANNERS[BANNER_ATAQUE]
-
-
-# ------------------------------------------------------------
-#  LAS TIRADAS GRATIS (la de bienvenida)
-#
-#  Las N primeras tiradas del banner de novato no se cobran, y ademas garantizan grimorio. Es el
-#  anzuelo: el que entra por primera vez ve MAGIA cayendo antes de gastar una moneda.
-#
-#  SON DEL MUNDO, no del personaje ni de la sesion, y por el mismo motivo que el cupo: se cuentan con
-#  el MISMO contador (tiradas_novato). Si fueran por personaje, cuatro compañeros darian cuatro
-#  bienvenidas y en un mundo compartido se repartiria la gente el regalo. La primera tirada del mundo
-#  es gratis; punto.
-#
-#  Y POR ESO ESTAS DOS CUENTAS RECIBEN 'ya' -- las tiradas ya gastadas del cupo ANTES de la tanda --
-#  en vez de mirarlo por su cuenta: quien tira es el unico que sabe si el host se las acaba de
-#  conceder o no (ver maestro_menu._cupo_concedido), igual que pasa con el garantizado de despedida.
-# ------------------------------------------------------------
-
-# Cuantas de las 'cuantas' tiradas de una tanda caen dentro de las gratis.
-func gacha_gratis_en_tanda(i: int, ya: int, cuantas: int) -> int:
-	var n: int = int(banner(i).get("gratis", 0))
-	if n <= 0:
-		return 0
-	return clampi(n - ya, 0, cuantas)
-
-
-# LO QUE CUESTA UNA TANDA, con las gratis ya descontadas. Es el unico sitio donde se calcula un
-# precio de meditacion: la pantalla lo usa para el texto del boton Y para cobrar, asi que el numero
-# que se lee y el que se paga no pueden separarse.
-#
-# EL DESCUENTO DEL PACK SOLO SI SE PAGAN LAS DIEZ. Con el cupo corto (quedan 3) o con una gratis
-# dentro se cobra a precio suelto: el "pagas 9 y llevas 10" es por llevarse las diez.
-func gacha_precio_tanda(i: int, ya: int, cuantas: int) -> int:
-	var b: Dictionary = banner(i)
-	var pagan: int = cuantas - gacha_gratis_en_tanda(i, ya, cuantas)
-	if pagan <= 0:
-		return 0
-	if pagan >= 10:
-		return int(b["precio_x10"])
-	return int(b["precio"]) * pagan
-
-
-# EL GARANTIZADO SUELTO de la tirada numero 'num' DEL MUNDO en este banner, o -1 si esa no lleva.
-# Son dos: la de bienvenida (las primeras) y la de despedida (la que cierra el cupo). Si una tirada
-# fuera las dos cosas -- un banner de una sola tirada --, manda la mejor.
-func gacha_garantia_suelta(i: int, num: int) -> int:
-	var b: Dictionary = banner(i)
-	var out: int = -1
-	var cupo: int = int(b.get("cupo", 0))
-	if cupo > 0 and num >= cupo:
-		out = int(b.get("cupo_garantiza", -1))
-	var gratis: int = int(b.get("gratis", 0))
-	if gratis > 0 and num >= 1 and num <= gratis:
-		out = maxi(out, int(b.get("gratis_garantiza", -1)))
-	return out
-
-
-# QUE HECHIZOS ENTRAN en un banner. 'todos' es el catalogo entero (los que tienen grimorio); lo pasa
-# la pantalla, igual que hace pesos_grimorio, para que esta cuenta se pueda probar con un pool de
-# mentira.
-func pool_banner(todos: Array, i: int) -> Array:
-	var b: Dictionary = banner(i)
-	var tope: int = int(b.get("tope", -1))
-	var quiere = b.get("imbuiciones", null)
-	var out: Array = []
-	for s in todos:
-		if s == null:
-			continue
-		var r: int = int(s.rareza)
-		if tope >= 0 and r > tope:
-			continue
-		# Por debajo del corte no hay tema que valga: el fondo comun es de los dos.
-		if quiere != null and r >= BANNER_CORTE_TEMA and (int(s.imbue_tipo) > 0) != bool(quiere):
-			continue
-		out.append(s)
-	return out
-
-# EL REPARTO de que clase de libro cae. Suman 1.0; el relleno es lo que sobra y por eso no tiene
-# constante propia (una tercera constante se quedaria descuadrada el dia que se toque otra).
-const GACHA_P_GRIMORIO := 0.10
-const GACHA_P_TOMO_SABIO := 0.25
-
-# ------------------------------------------------------------
-#  EL PITY. LEE ESTO ENTERO ANTES DE TOCARLO.
-#
-#  TRES escalones por banner, cada uno con SU contador (ver BANNERS[i].pity):
-#     50 tiradas -> grimorio EPICO O MEJOR
-#    100 tiradas -> grimorio LEGENDARIO O MEJOR
-#    200 tiradas -> grimorio MITICO
-#
-#  Con esos tres, el que llega a 200 tiradas en un banner tiene ya TODOS sus epicos y legendarios:
-#  esa es la promesa de la que salen los numeros, y no al reves.
-#
-#  LA REGLA QUE SE IMPLEMENTA MAL POR DEFECTO, y es deliberada:
-#
-#      EL CONTADOR CUENTA TIRADAS, NO "TIRADAS DESDE EL ULTIMO EPICO".
-#
-#  Que te salga un epico por suerte en la tirada 30 NO cancela ni retrasa el garantizado de la 50:
-#  te llevas los dos. El contador se reinicia UNICAMENTE cuando el pity dispara, nunca por un golpe
-#  de suerte. Casi todos los gachas hacen lo contrario (resetean al acertar), asi que este es
-#  exactamente el sitio donde alguien "arreglaria" el codigo de memoria y lo rompería sin que
-#  saltase ningun test: seguiria dando epicos, solo que menos.
-#
-#  Y LA SEGUNDA REGLA, que es la que faltaba y se vio jugando:
-#
-#      CUANDO VENCEN VARIOS A LA VEZ, SE COBRAN TODOS. NINGUNO SE PIERDE.
-#
-#  En la tirada 200 vencen los tres de golpe. El codigo viejo era un if/elif: se quedaba con el mas
-#  alto y tiraba los demas. Se llego a la 200 con una x10 y cayo la legendaria sola, sin la epica que
-#  tambien tocaba, y desde fuera parecia mala suerte. Ahora el mejor se resuelve en esta tirada y los
-#  otros se APUNTAN EN LA COLA (PersonajeData.gacha_pity[banner].cola), que se cobra en las tiradas
-#  siguientes -- las del mismo x10 si las hay, y si tiraste de x1, las de mañana. Se guarda con la
-#  partida a proposito: un garantizado ganado no caduca al cerrar el juego.
-# ------------------------------------------------------------
-
-# El orden en que se cobran los escalones cuando vencen varios: SIEMPRE lo mejor primero. Aqui no se
-# ordena por el numero de tiradas (100, 200...) sino por la RAREZA, que es lo que le importa al que
-# mira la carta. Si algun dia un banner pusiera el mitico a menos tiradas que el legendario, esto
-# seguiria dando primero el mitico, que es lo correcto.
-func _pity_por_rareza(pity: Dictionary) -> Array:
-	var rs: Array = pity.keys()
-	rs.sort()
-	rs.reverse()
-	return rs
-
-# Cuantas entradas del historial se guardan. Se corta por arriba porque el historial va en el
-# SaveData: sin tope, una partida de mil tiradas se lleva mil diccionarios en cada guardado.
-const GACHA_HISTORIAL_MAX := 200
 
 # Lo ultimo que ha salido, LO MAS NUEVO PRIMERO. Ver SaveData.gacha_historial para la forma de cada
 # entrada y para por que es una lista suelta y no una por personaje.
 var gacha_historial: Array = []
-
-
-# EL ESTADO DEL PITY de un personaje en un banner, creandolo si es su primera vez. Devuelve el
-# diccionario DE DENTRO (por referencia), asi que quien lo pida puede escribir en el.
-#
-# La clave del contador es la RAREZA garantizada y no el numero de tiradas ("n50"): asi cambiar un
-# escalon de 50 a 40 en la tabla de BANNERS no deja huerfano el contador de nadie.
-func gacha_estado(p: PersonajeData, i: int) -> Dictionary:
-	var id: StringName = StringName(banner(i).get("id", &"ataque"))
-	if not p.gacha_pity.has(id):
-		p.gacha_pity[id] = {"n": {}, "cola": []}
-	var d: Dictionary = p.gacha_pity[id]
-	# Los saves viejos pueden traer el dict sin alguna de las dos claves.
-	if not d.has("n"):
-		d["n"] = {}
-	if not d.has("cola"):
-		d["cola"] = []
-	return d
-
-
-# MIGRACION de las partidas anteriores a los banners: los dos contadores planos que habia se vuelcan
-# al banner de ATAQUE, que es el que era. Se hace una sola vez (en cuanto hay entrada, ya no vuelve a
-# entrar) y deja los viejos a cero para que no se pueda cobrar dos veces.
-#
-# El de 200 tiradas era de LEGENDARIO y ahora ese escalon esta en 100, asi que lo que llevara
-# acumulado puede pasarse de la raya: no se recorta a proposito, y el que venia con 180 tiradas
-# encima cobra su legendario en la siguiente. Le debiamos una.
-func gacha_migrar_pity(p: PersonajeData) -> void:
-	if p == null or p.gacha_pity.has(&"ataque"):
-		return
-	if p.gacha_n50 <= 0 and p.gacha_n200 <= 0:
-		return
-	var d: Dictionary = gacha_estado(p, BANNER_ATAQUE)
-	d["n"][Upgrades.Rareza.EPICO] = p.gacha_n50
-	d["n"][Upgrades.Rareza.LEGENDARIO] = p.gacha_n200
-	print("[gacha] pity migrado a banners: %s traia %d/%d" % [p.nombre, p.gacha_n50, p.gacha_n200])
-	p.gacha_n50 = 0
-	p.gacha_n200 = 0
-
-
-# Cuantas tiradas le faltan a este personaje para cada garantizado DE ESTE BANNER. Devuelve
-# {rareza: tiradas_que_faltan}: es lo que pinta la pantalla, y sale de aqui para que el numero de la
-# UI no pueda desviarse del que usa el sorteo.
-#
-# Lo que hay en la COLA cuenta como "la siguiente" (0 tiradas): ya esta ganado y cae en cuanto tires.
-func gacha_pity_restante(pj: PersonajeData = null, i: int = BANNER_ATAQUE) -> Dictionary:
-	var p: PersonajeData = pj if pj != null else lider()
-	gacha_migrar_pity(p)
-	var d: Dictionary = gacha_estado(p, i)
-	var cola: Array = d["cola"]
-	var out := {}
-	for r in banner(i).get("pity", {}):
-		var cada: int = int(banner(i)["pity"][r])
-		out[r] = 0 if cola.has(r) else maxi(0, cada - int((d["n"] as Dictionary).get(r, 0)))
-	return out
-
-
-# El pool de grimorios de una rareza minima. Es lo unico que hace falta para aplicar el pity:
-# sortear_grimorio() ya recibe el pool por parametro, asi que un garantizado no es un camino aparte
-# del sorteo —con su propio bug esperando— sino el MISMO sorteo con menos candidatos.
-func _pool_desde_rareza(pool: Array, minimo: int) -> Array:
-	var out: Array = []
-	for s in pool:
-		if s != null and int(s.rareza) >= minimo:
-			out.append(s)
-	return out
-
-
-# UNA TIRADA. Devuelve un diccionario con lo que ha caido, o {} si no habia nada que dar.
-#   {"item": ConsumableData, "spell": SpellData|null, "pity": int}
-# 'pity' es 0 (tirada normal), GACHA_PITY_EPICO o GACHA_PITY_LEGENDARIO: la pantalla lo usa para
-# marcar la carta como garantizada.
-#
-# NO COBRA Y NO ENTREGA NADA: solo decide. Cobrar es de quien llama (asi la x10 cobra una vez), y
-# entregar tambien, para que esto se pueda tirar diez mil veces en un visor sin tocar la partida.
-func tirar_meditacion(pj: PersonajeData, rng: RandomNumberGenerator,
-		pool_grimorios: Array, pool_tochos: Array, i: int = BANNER_ATAQUE,
-		garantiza_min: int = -1) -> Dictionary:
-	var p: PersonajeData = pj if pj != null else lider()
-	gacha_migrar_pity(p)
-	var b: Dictionary = banner(i)
-	var d: Dictionary = gacha_estado(p, i)
-	var cuenta: Dictionary = d["n"]
-	var cola: Array = d["cola"]
-
-	# 1) SE CUENTA LA TIRADA ANTES DE NADA. TODOS los contadores suben SIEMPRE, pase lo que pase
-	# despues: es lo que hace que el pity sea un suelo por tiradas y no por sequia.
-	p.gacha_total += 1
-	for r in b.get("pity", {}):
-		cuenta[r] = int(cuenta.get(r, 0)) + 1
-
-	# 2) ¿QUE GARANTIZADOS VENCEN? Pueden vencer VARIOS en la misma tirada (en la 200 vencen los
-	# tres), y aqui esta la diferencia con la version vieja: los que vencen se apuntan TODOS en la
-	# cola. Reiniciar el contador de un escalon que vence es correcto aunque su premio se cobre tres
-	# tiradas mas tarde -- lo que cuenta es que la deuda ya esta anotada.
-	for r in _pity_por_rareza(b.get("pity", {})):
-		if int(cuenta.get(r, 0)) >= int(b["pity"][r]):
-			cuenta[r] = 0
-			cola.append(r)
-
-	# 3) UN GARANTIZADO SUELTO que pone quien llama. Es como entra el de la ULTIMA tirada del cupo del
-	# novato: esa no es un contador que se reinicie, es un final, y ademas depende de un numero DEL
-	# MUNDO (tiradas_novato) que aqui no se puede mirar. Si esta funcion lo consultara, en una x10
-	# valdria lo mismo en las diez llamadas y regalaria diez garantizados en vez de uno. Quien tira
-	# sabe cual de sus diez es la del final; esta funcion no tiene por que.
-	if garantiza_min >= 0:
-		cola.append(garantiza_min)
-
-	# 4) EL PREMIO. Si hay algo en la cola se cobra LO MEJOR (la cola no esta ordenada: en la misma
-	# tirada se apuntan de mejor a peor, pero una de x1 deja mezclas de tandas distintas).
-	var pity: int = -1
-	var c: ConsumableData = null
-	if not cola.is_empty():
-		var mejor: int = cola[0]
-		for r in cola:
-			if int(r) > mejor:
-				mejor = int(r)
-		cola.erase(mejor)
-		pity = mejor
-		c = _gacha_grimorio(rng, pool_grimorios, p, mejor)
-		# Si no existe ni un grimorio de esa banda (un pool a medio montar, o un banner con techo),
-		# el garantizado no se pierde: baja a lo mejor que haya. Antes que tragarse la tirada, dar de
-		# menos.
-		if c == null:
-			c = _gacha_grimorio(rng, pool_grimorios, p, -1)
-	else:
-		c = _gacha_normal(rng, pool_grimorios, pool_tochos, p)
-	if c == null:
-		return {}
-	# 'pity' es la RAREZA garantizada, no el numero de tiradas: es lo que la pantalla necesita para
-	# marcar la carta y decir DE QUE era el garantizado. -1 (y no 0) significa "tirada limpia",
-	# porque 0 es COMUN y algun dia un banner podria garantizar justo eso.
-	return {"item": c, "spell": c.spell, "pity": pity}
-
-
-# El sorteo de una tirada CORRIENTE: primero que clase de libro, y si toca grimorio, cual.
-func _gacha_normal(rng: RandomNumberGenerator, pool_grimorios: Array, pool_tochos: Array,
-		p: PersonajeData) -> ConsumableData:
-	var t: float = rng.randf()
-	if t < GACHA_P_GRIMORIO:
-		var g: ConsumableData = _gacha_grimorio(rng, pool_grimorios, p, -1)
-		if g != null:
-			return g
-	elif t < GACHA_P_GRIMORIO + GACHA_P_TOMO_SABIO:
-		var s: ConsumableData = _gacha_tocho(rng, pool_tochos, true)
-		if s != null:
-			return s
-	# EL RELLENO, y el de por descarte si lo de arriba se quedo sin candidatos.
-	#
-	# ESTE DESCARTE YA CASI NO SE USA, y conviene saber por que estaba ahi: cuando el gacha filtraba
-	# los libros ya leidos, un jugador con todas las curiosidades leidas no tenia NINGUNA que recibir
-	# y la tirada se caia aqui, al tomo de sabiduria. O sea que el 65% de curiosidades se convertia en
-	# sabiduria en silencio, con la tabla de probabilidades prometiendo otra cosa al lado. Ese filtro
-	# se quito (ver _gacha_tocho); esto solo salta ya si el pool no trae curiosidades siquiera.
-	var r: ConsumableData = _gacha_tocho(rng, pool_tochos, false)
-	return r if r != null else _gacha_tocho(rng, pool_tochos, true)
-
-
-# Saca el CONSUMIBLE del grimorio de un hechizo sorteado. La rareza minima es para el pity.
-func _gacha_grimorio(rng: RandomNumberGenerator, pool: Array, p: PersonajeData,
-		minimo: int) -> ConsumableData:
-	var candidatos: Array = pool if minimo < 0 else _pool_desde_rareza(pool, minimo)
-	if candidatos.is_empty():
-		return null
-	var s: SpellData = sortear_grimorio(candidatos, rng, p)
-	if s == null:
-		return null
-	# Por _Libros (preload) y NO por el class_name Libros: libros.gd lo GENERA
-	# tools/generar_tochos.gd, y un class_name recien generado no esta en la cache de clases de
-	# Godot hasta que se abre el editor -- o sea que por linea de comandos, que es como corren los
-	# visores, esto reventaria.
-	for ruta in _Libros.GRIMORIOS:
-		var c: ConsumableData = load(ruta) as ConsumableData
-		if c != null and c.spell == s:
-			return c
-	return null
-
-
-# Un tocho al azar entre los que valen. 'sabio' elige la familia: los de sabiduria (los que sueltan
-# excelia magica) o los de relleno. Los de relleno YA LEIDOS no entran, que es la regla de
-# tocho_aporta_algo: un texto que ya tienes no es un premio.
-#
-# AQUI NO SE FILTRA POR "YA LEIDO", Y ESO ES UN ARREGLO, NO UN OLVIDO.
-#
-# Antes se saltaba los que no aportaban nada (tocho_aporta_algo), y el efecto era demoledor en cuanto
-# el jugador se leia las curiosidades: como no quedaba ninguna que dar, la tirada se caia al tomo de
-# sabiduria por descarte. Resultado, EL 65% DE CURIOSIDADES SE CONVERTIA EN SABIDURIA -- en una
-# partida real salieron trece paginas de historial casi sin una sola curiosidad, con el reparto que
-# la pantalla de probabilidades seguia prometiendo al lado.
-#
-# Ya no hace falta filtrar: un libro que ya te has leido NO ENTRA EN LA BOLSA, se convierte en
-# monedas al recogerlo (ver add_consumable). Asi que el gacha reparte con sus pesos de verdad y lo
-# repetido se paga solo, que es lo que se pidio -- devolver dinero, no desaparecer del reparto.
-func _gacha_tocho(rng: RandomNumberGenerator, pool: Array, sabio: bool) -> ConsumableData:
-	var candidatos: Array = []
-	for c in pool:
-		var cd: ConsumableData = c as ConsumableData
-		if cd == null or cd.es_tomo_sabio() != sabio:
-			continue
-		candidatos.append(cd)
-	if candidatos.is_empty():
-		return null
-	return candidatos[rng.randi() % candidatos.size()]
-
-
-# Apunta lo que ha salido. Se llama DESPUES de entregar, y solo desde la pantalla: el visor tira
-# diez mil veces y no tiene por que ensuciar el historial de la partida.
-func gacha_apuntar(p: PersonajeData, c: ConsumableData, pity: int) -> void:
-	if c == null:
-		return
-	gacha_historial.push_front({
-		"quien": p.nombre if p != null else "",
-		"nombre": c.nombre,
-		"seccion": c.seccion_biblioteca(),
-		# La rareza es la DEL HECHIZO: un tocho no tiene, y por eso va a -1 en vez de a 0 (que seria
-		# "comun" y lo pintaria de color de rareza en la tabla del historial).
-		"rareza": int(c.spell.rareza) if c.spell != null else -1,
-		"pity": pity,
-		"cuando": int(Time.get_unix_time_from_system()),
-	})
-	while gacha_historial.size() > GACHA_HISTORIAL_MAX:
-		gacha_historial.pop_back()
 
 # --- RESPAWN de jefes POR RELOJ DE PARED ---
 # El jefe volvia porque la mazmorra se olvidaba al pasar por el pueblo: matabas al rey slime, salias
@@ -7709,7 +7092,7 @@ func add_consumable(c: ConsumableData, n: int = 1) -> int:
 		return 0
 	var caben: int = n
 	var motivo: String = ""
-	if not tocho_aporta_algo(c):
+	if not gacha.tocho_aporta_algo(c):
 		caben = 0
 		motivo = "ya leído"
 	elif _tope_una_copia(c):
@@ -8019,7 +7402,7 @@ func aprender_de_grimorio(c: ConsumableData, pj: PersonajeData = null) -> bool:
 	# aqui y no en leer_tocho porque el grimorio nunca pasa por ahi (usar_consumible lo desvia antes),
 	# y si no se apuntara, la unica seccion que de verdad te has ganado seria la unica que no sale.
 	if c.en_biblioteca():
-		apuntar_en_biblioteca(c.tomo_id)
+		gacha.apuntar_en_biblioteca(c.tomo_id)
 	var hueco: bool = not hechizos_llenos(p)
 	aprender_hechizo(c.spell, p)
 	if hueco:
@@ -8057,13 +7440,13 @@ func leer_tocho(c: ConsumableData, pj: PersonajeData = null) -> bool:
 		return false
 	# El repetido de relleno se para ANTES de gastar_consumible: el orden importa, porque al reves
 	# el libro desaparecia y encima no hacia nada.
-	if not c.es_tomo_sabio() and tomo_leido(c.tomo_id):
+	if not c.es_tomo_sabio() and gacha.tomo_leido(c.tomo_id):
 		print("[tocho] %s ya está en la biblioteca: no se abre otra vez." % c.nombre)
 		return false
 	if not gastar_consumible(c):
 		return false
-	var nuevo: bool = not tomo_leido(c.tomo_id)
-	apuntar_en_biblioteca(c.tomo_id)
+	var nuevo: bool = not gacha.tomo_leido(c.tomo_id)
+	gacha.apuntar_en_biblioteca(c.tomo_id)
 	if c.es_tomo_sabio():
 		# reto = 1.0: no hay enemigo contra el que medirse leyendo un libro. Lo que modera el
 		# empujon es diminish_factor dentro de ganar(), que mira lo lejos que estas de tu nivel.
@@ -9497,9 +8880,9 @@ func _aplicar_loadout(c: Combatant, pj: PersonajeData = null) -> void:
 	# PERKS de combate (habilidades de desarrollo). Van los ULTIMOS, encima de lo que dan el equipo
 	# y la armadura: son tuyos, no del loadout, asi que no dependen de lo que lleves puesto. Se leen
 	# en vivo del RANGO de cada desarrollo (factor 0 = no lo tienes; escala hasta rango S).
-	c.evasion_penal -= REFLEJOS_EVASION * factor_desarrollo("reflejos", p)   # esquiva como PENAL: negativo = esquivas mas
-	c.magic_amp *= 1.0 + ERUDITO_MAGIA * factor_desarrollo("erudito", p)
-	c.cast_velocidad_mult *= 1.0 + ENCANT_RAPIDO * factor_desarrollo("encantamiento_rapido", p)
+	c.evasion_penal -= REFLEJOS_EVASION * desarrollos.factor_desarrollo("reflejos", p)   # esquiva como PENAL: negativo = esquivas mas
+	c.magic_amp *= 1.0 + ERUDITO_MAGIA * desarrollos.factor_desarrollo("erudito", p)
+	c.cast_velocidad_mult *= 1.0 + ENCANT_RAPIDO * desarrollos.factor_desarrollo("encantamiento_rapido", p)
 	# LAS RUNAS (08/10/2026): sub-stats y sets de lo que lleva puesto. Las ultimas, encima de todo.
 	Runas.aplicar(c, p)
 
@@ -11256,15 +10639,15 @@ var habilidad_mezcla: bool = false   # Mezcla (boticaria): sube la prob. de dobl
 # escala el bonus (ver Forge.bonus_herreria y cía, que ahora hacen MAX × factor).
 # PELETERIA la pone EL ARTESANO que esté al mando en la peletería, no el líder: ver artesano().
 func peleteria_activa() -> float:
-	return factor_desarrollo("peleteria", artesano("peleteria"))
+	return desarrollos.factor_desarrollo("peleteria", artesano("peleteria"))
 
 # HERRERIA y CARPINTERIA: UN factor que vale para refinar (subir la calidad) y para forjar (empujar la
 # rareza). Los pone el artesano de su taller. Ver refinar() y forjar_tanda.
 func herreria_activa() -> float:
-	return factor_desarrollo("herreria", artesano("herreria"))
+	return desarrollos.factor_desarrollo("herreria", artesano("herreria"))
 
 func carpinteria_activa() -> float:
-	return factor_desarrollo("carpinteria", artesano("carpinteria"))
+	return desarrollos.factor_desarrollo("carpinteria", artesano("carpinteria"))
 
 # Cocina: el oficio del COCINERO. Hermano de Mezcla, y por los mismos dos efectos (racion doble y
 # platos mas potentes). Va aparte a proposito: hasta el 05/08 cocinar sumaba a mezcla_exp, o sea que
@@ -11272,7 +10655,7 @@ func carpinteria_activa() -> float:
 # La pone EL ARTESANO de la cocina, tambien al COMER (comer_plato): "el cocinero de la casa" es quien
 # hace que lo que se come alimente mas, no el que se lo come (decision del usuario, 16/09).
 func cocina_activa() -> float:
-	return factor_desarrollo("cocina", artesano("cocina"))
+	return desarrollos.factor_desarrollo("cocina", artesano("cocina"))
 
 # El oficio de taller que empuja ESTA receta: Cocina si es un plato, Mezcla si es una poción. Es el
 # hermano de _oficio_forja_activo (Carpinteria en armas magicas, Herreria en el resto), y existe por
@@ -11285,7 +10668,7 @@ func _es_receta_cocina(receta: RecipeData) -> bool:
 
 # La pone EL ARTESANO de la boticaria (ver artesano()).
 func mezcla_activa() -> float:
-	return factor_desarrollo("mezcla", artesano("mezcla"))
+	return desarrollos.factor_desarrollo("mezcla", artesano("mezcla"))
 
 # Cada metal, su cadena: el TIER se conserva de la veta a la hebilla.
 #   mineral -> lingote -> chapa (armaduras) / hebillas (mochilas)
@@ -11991,9 +11374,9 @@ func refinar(origen: MaterialData, destino: MaterialData, cal: int, veces: int, 
 			baul.anadir_de(origen, cal)
 			devueltos += 1
 		match oficio:
-			"peleteria": peleteria_exp += _puntos_oficio("peleteria", origen.tier)
-			"carpinteria": carpinteria_exp += _puntos_oficio("carpinteria", origen.tier)
-			_: herreria_exp += _puntos_oficio("herreria", origen.tier)
+			"peleteria": peleteria_exp += desarrollos._puntos_oficio("peleteria", origen.tier)
+			"carpinteria": carpinteria_exp += desarrollos._puntos_oficio("carpinteria", origen.tier)
+			_: herreria_exp += desarrollos._puntos_oficio("herreria", origen.tier)
 	print("[oficio] %d x %s -> %d x %s  (%d salieron mejor de lo que entraron; %d x %s recuperados)" % [
 		n * por_uno, origen.nombre, n, destino.nombre, subidos, devueltos, origen.nombre])
 	return n
@@ -12142,7 +11525,7 @@ func fabricar_municion(lingote: MaterialData, cal: int, veces: int, arma: int) -
 		_gastar_tablon_municion(lingote)
 		var cal_final: int = MaterialItem.subir_calidad(cal) if randf() < prob else cal
 		baul.anadir_de(destino, cal_final, por_tanda)
-		carpinteria_exp += _puntos_oficio("carpinteria", lingote.tier)
+		carpinteria_exp += desarrollos._puntos_oficio("carpinteria", lingote.tier)
 	if n > 0:
 		descubrir(destino)
 	var tab: MaterialData = tablon_para_municion(lingote)
@@ -12553,17 +11936,17 @@ func forjar_tanda(base: Resource, metal: MaterialData, selecciones: Array, n: in
 	# El arma magica entrena CARPINTERIA; el resto, Herreria (misma tirada, distinto oficio). Los
 	# puntos van POR PIEZA: forjar tres de golpe entrena como forjarlas de una en una.
 	if es_armadura_cosida(base):
-		peleteria_exp += _puntos_oficio("peleteria", tier) * float(piezas)
+		peleteria_exp += desarrollos._puntos_oficio("peleteria", tier) * float(piezas)
 		print("[peletero] Coses %d x %s con %s -> T%d %s.  (%d pieza(s) recuperadas)  Peleteria %s" % [
 			piezas, str(base.get("nombre")), ", ".join(nombres), tier,
 			", ".join(rarezas), devueltos, snappedf(peleteria_exp, 0.1)])
 	elif es_de_carpintero(base):
-		carpinteria_exp += _puntos_oficio("carpinteria", tier) * float(piezas)
+		carpinteria_exp += desarrollos._puntos_oficio("carpinteria", tier) * float(piezas)
 		print("[carpintero] Forjas %d x %s con %s -> T%d %s.  (%d pieza(s) recuperadas)  Carpinteria %s" % [
 			piezas, str(base.get("nombre")), ", ".join(nombres), tier,
 			", ".join(rarezas), devueltos, snappedf(carpinteria_exp, 0.1)])
 	else:
-		herreria_exp += _puntos_oficio("herreria", tier) * float(piezas)
+		herreria_exp += desarrollos._puntos_oficio("herreria", tier) * float(piezas)
 		print("[herrero] Forjas %d x %s con %s -> T%d %s.  (%d pieza(s) recuperadas)  Herreria %s" % [
 			piezas, str(base.get("nombre")), ", ".join(nombres), tier,
 			", ".join(rarezas), devueltos, snappedf(herreria_exp, 0.1)])
@@ -12691,7 +12074,7 @@ func fabricar_mochila_tanda(hebillas: MaterialData, sel_heb: Dictionary, sel_cor
 	for i in mats.size():
 		_consumir_seleccion_material(mats[i], gastos[i])
 		_tirar_devolucion(mats[i], gastos[i], int(uds[i]) * piezas)
-	peleteria_exp += _puntos_oficio("peleteria", tier) * float(piezas)
+	peleteria_exp += desarrollos._puntos_oficio("peleteria", tier) * float(piezas)
 	print("[peletero] Coses %d mochila(s) con %s -> T%d %s.  Peleteria %s" % [
 		piezas, hebillas.nombre, tier, ", ".join(rarezas), snappedf(peleteria_exp, 0.1)])
 	return out
@@ -12854,7 +12237,7 @@ func fabricar_herramienta_tanda(tipo: int, lingote: MaterialData, sel_met: Dicti
 	for i in mats.size():
 		_consumir_seleccion_material(mats[i], gastos[i])
 		_tirar_devolucion(mats[i], gastos[i], int(uds[i]) * piezas)
-	herreria_exp += _puntos_oficio("herreria", tier) * float(piezas)
+	herreria_exp += desarrollos._puntos_oficio("herreria", tier) * float(piezas)
 	print("[herrero] Forjas %d x %s con %s -> T%d (banda %d): %s.  Herreria %s" % [
 		piezas, base.tipo_texto().to_lower(), lingote.nombre, tier, banda,
 		", ".join(detalle), snappedf(herreria_exp, 0.1)])
@@ -13581,9 +12964,9 @@ func craftear_con(receta: RecipeData, seleccion: Array) -> int:
 	# Y va al oficio QUE TOCA. Hasta el 05/08 esto sumaba siempre a mezcla_exp, asi que cocinar
 	# engordaba el desarrollo de la Boticaria: hacer platos te desbloqueaba la Mezcla.
 	if _es_receta_cocina(receta):
-		cocina_exp += _puntos_oficio("cocina", pocion_tier) * COCINA_EXP_POR_PLATO * float(total)
+		cocina_exp += desarrollos._puntos_oficio("cocina", pocion_tier) * COCINA_EXP_POR_PLATO * float(total)
 	else:
-		mezcla_exp += _puntos_oficio("mezcla", pocion_tier) * MEZCLA_EXP_POR_POCION * float(total)
+		mezcla_exp += desarrollos._puntos_oficio("mezcla", pocion_tier) * MEZCLA_EXP_POR_POCION * float(total)
 	var detalle: PackedStringArray = []
 	for cons in salida:
 		detalle.append("%d x %s" % [int(salida[cons]), (cons as ConsumableData).nombre])
@@ -14104,7 +13487,7 @@ func ganar(abil: String, reto_val: float, base: float, max_reto: float = RETO_MA
 	var interno: float = p.ability_internal[abil]
 	var del_nivel: float = maxf(0.0, interno - float(p.ability_base_nivel[abil]))
 	var factor: float = diminish_factor(del_nivel)
-	var gain: float = base * clampf(reto_val, 0.0, max_reto) * factor * desarrollo_gain_mult(abil, p)
+	var gain: float = base * clampf(reto_val, 0.0, max_reto) * factor * desarrollos.desarrollo_gain_mult(abil, p)
 	p.ability_internal[abil] = interno + gain
 	if desglose_excelia:
 		# LOS TRES FACTORES POR SEPARADO, que es lo unico que deja distinguir "esto es un bug" de
@@ -14114,7 +13497,7 @@ func ganar(abil: String, reto_val: float, base: float, max_reto: float = RETO_MA
 		# en uno. Sin verlo escrito no hay forma de saber cual de los dos numeros hay que mover.
 		print("[excelia] %s · %s: base %.2f × reto %.2f × dimin %.2f × desarrollo %.2f = +%.3f" % [
 			p.nombre, abil, base, clampf(reto_val, 0.0, max_reto), factor,
-			desarrollo_gain_mult(abil, p), gain])
+			desarrollos.desarrollo_gain_mult(abil, p), gain])
 
 # La excelia de UN GOLPE DE ARMA: entrena la stat con la que escala esa arma (WeaponData.escala_destreza).
 # Cuerpo a cuerpo, toda a la Fuerza como siempre; el arco, a la Destreza; la ballesta, mitad y mitad. Se
@@ -14323,7 +13706,7 @@ func _derivar_visible(pj: PersonajeData = null) -> void:
 	p.agilidad = _visible_nivel("agilidad", p)
 	p.magia = _visible_nivel("magia", p)
 	p.voluntad = _visible_nivel("voluntad", p)
-	_subir_rangos_desarrollo(p)   # los desarrollos elegidos suben de rango si su contador ya llega
+	desarrollos._subir_rangos_desarrollo(p)   # los desarrollos elegidos suben de rango si su contador ya llega
 
 # Progreso VISIBLE de este nivel para una habilidad (consolidado - base del nivel, minimo 0).
 # Lee lo CONSOLIDADO y no el interno a proposito: la excelia ganada desde el ultimo altar esta
@@ -14460,12 +13843,12 @@ func subir_nivel(desarrollo_id: String) -> bool:
 	player_fuerza = 0; player_resistencia = 0; player_destreza = 0; player_agilidad = 0; player_magia = 0
 	player_voluntad = 0
 	player_level += 1
-	aplicar_desarrollo(desarrollo_id)
+	desarrollos.aplicar_desarrollo(desarrollo_id)
 	# RESET selectivo: los contadores de los desarrollos que NO tienes vuelven a 0 (hay que ganarse
 	# cada desbloqueo dentro de un nivel). Los YA elegidos NO se resetean (acumulan para subir de rango).
 	# Solo los TUYOS: el que asciende es el líder (subir_nivel va por sus stats), y borrarle el
 	# contador a otro por haber subido tú no tiene sentido ninguno.
-	_reset_contadores_no_elegidos(lider())
+	desarrollos._reset_contadores_no_elegidos(lider())
 	player_current_hp = -1.0; player_current_mp = -1.0   # despiertas a tope tras el ascenso
 	print("[nivel] ¡Subes a nivel ", player_level, "! Base -> atk %.1f def %.1f hp %.1f spd %.1f mag %.1f" % [
 		player_base_attack, player_base_defense, player_base_hp, player_base_speed, player_base_magic])
@@ -14667,16 +14050,9 @@ func _aplicar_pasivas_slayer(c: Combatant, pj: PersonajeData = null) -> void:
 		var fam: int = int(p["familia"])
 		c.mult_vs_familia[fam] = float(p["dmg_vs"])
 		c.mult_from_familia[fam] = float(p["dmg_from"])
-
-
-# --- ESCALERA DE RANGOS de los desarrollos (I..S, 10). Va ANTES del catalogo porque DESARROLLOS
-# usa RANGO_MULT_COMBATE dentro de la propia constante, y GDScript resuelve las constantes en orden.
-const RANGO_MULT := 2.5              # cada rango pide × esto sobre el anterior (base × 2.5^(rango-1))
 # Los desarrollos que llevan `rango_mult` usan el suyo en vez del de arriba. Hoy solo los de VECES
 # (esquivas/hechizos/frases): ver la nota de las DOS ESCALERAS en el catalogo.
 const RANGO_MULT_COMBATE := 1.6
-const RANGO_MAX := 10                # I..S
-const LETRAS_RANGO := ["I", "H", "G", "F", "E", "D", "C", "B", "A", "S"]
 
 # --- HABILIDADES DE DESARROLLO (eliges 1 al subir de nivel) ---
 # Catalogo: 4 OFICIOS (encienden los interruptores ya sembrados: mejoran lo que crafteas) + 5
@@ -14747,186 +14123,9 @@ const DESARROLLOS: Array = [
 		"desc": "Quien la tiene recupera algo de vida al principio de cada turno.",
 		"req": "exp", "contador": "dano_bloqueado_exp", "umbral": 20000.0},
 ]
-
-# --- RANGOS de los desarrollos: SISTEMA PROPIO, nada que ver con el de las stats (0-999). Las
-# constantes (RANGO_MULT y cia) estan arriba, justo antes del catalogo.
-# Puntos que suma un material/pieza segun su TIER, SOLO cuando ya tienes el desarrollo (para subir de
-# rango). T1=1, T2=1.5, T3=2.25. Para DESBLOQUEAR (rango I) siempre suma 1 (ver los incrementos).
-func tier_puntos(tier: int) -> float:
-	return pow(1.5, float(maxi(1, tier) - 1))
-
-# Puntos que suma UNA acción de oficio a su contador: 1 para DESBLOQUEAR (si aún no tienes el
-# desarrollo, cualquier tier da 1), o tier_puntos(tier) una vez lo tienes (para subir de rango).
-#
-# El "tienes" es DEL ARTESANO, no del líder: el id del desarrollo es también la clave del artesano
-# (ver artesano()), que es justo a quien se le va a sumar el contador. Con tiene_desarrollo() a pelo
-# se miraba el desarrollo del que va en cabeza, así que un artesano con Herrería B cobraba puntos de
-# tier como si no la tuviera —y, al revés, el trabajo de uno sin oficio cobraba por el rango ajeno.
-func _puntos_oficio(id: String, tier: int) -> float:
-	return tier_puntos(tier) if desarrollo_rango(id, artesano(id)) > 0 else 1.0
-
-# Requisito (valor del contador) para alcanzar `rango` de un desarrollo de base `umbral`. `mult` es
-# lo que pide cada escalon sobre el anterior: por defecto RANGO_MULT, o el `rango_mult` propio del
-# desarrollo si lo trae (ver _mult_de_rango y la nota de las DOS ESCALERAS en el catalogo).
-func req_de_rango(umbral: float, rango: int, mult: float = RANGO_MULT) -> float:
-	return umbral * pow(mult, float(maxi(1, rango) - 1))
-
-# El multiplicador de escalera de UN desarrollo, sacado de su ficha del catalogo.
-func _mult_de_rango(d: Dictionary) -> float:
-	return float(d.get("rango_mult", RANGO_MULT))
-
-# Rango actual de un desarrollo (0 = no adquirido) y helpers.
-func desarrollo_rango(id: String, pj: PersonajeData = null) -> int:
-	var p: PersonajeData = pj if pj != null else lider()
-	return int(p.desarrollos_rango.get(id, 0))
-
-func tiene_desarrollo(id: String) -> bool:
-	return desarrollos_rango.has(id)
-
-# Letra I..S de un rango 1..10 ("" si 0).
-func letra_rango(rango: int) -> String:
-	if rango < 1 or rango > RANGO_MAX:
-		return ""
-	return LETRAS_RANGO[rango - 1]
-
-# Factor 0..1 del efecto segun el rango: rango I = 0.2 del maximo, rango S = 1.0. 0 si no adquirido.
-func factor_rango(rango: int) -> float:
-	if rango < 1:
-		return 0.0
-	return 0.2 + 0.8 * float(mini(rango, RANGO_MAX) - 1) / float(RANGO_MAX - 1)
-
-func factor_desarrollo(id: String, pj: PersonajeData = null) -> float:
-	return factor_rango(desarrollo_rango(id, pj))
-
-# CAZADOR: +% a TODA la excelia que ganas (no a una stat suelta). Es el unico perk que toca el
-# entreno, y por eso es flojo en numero pero se aplica a todo. Los otros tres se aplican en
-# _aplicar_loadout: hacen cosas DISTINTAS en vez de ser el mismo +% con tres nombres.
-const CAZADOR_GAIN_BONUS := 0.05
 const REFLEJOS_EVASION := 0.05    # Reflejos: +esquiva (baja el evasion_penal)
 const ERUDITO_MAGIA := 0.10       # Erudito: +% al amplificador de daño magico
 const ENCANT_RAPIDO := 0.15       # Encantamiento rapido: +% de velocidad de casteo
-
-# Ficha del catalogo por id ({} si no existe).
-func desarrollo_por_id(id: String) -> Dictionary:
-	for d in DESARROLLOS:
-		if d["id"] == id:
-			return d
-	return {}
-
-# Los que AUN puedes DESBLOQUEAR (rango I): no los tienes ya y su contador llega a la base. Se
-# ofrecen al SUBIR DE NIVEL. solo_nivel_1 (cazador/autorregen) exige estar en el nivel 1.
-func desarrollos_disponibles() -> Array:
-	var out: Array = []
-	for d in DESARROLLOS:
-		if not tiene_desarrollo(str(d["id"])) and _req_cumplido(d):
-			out.append(d)
-	return out
-
-# ¿Te has ganado el DESBLOQUEO (rango I) de este desarrollo? El contador llega a la base y, si es
-# solo_nivel_1, estas en el nivel 1. El progreso vive en un contador OCULTO (ver DESARROLLOS).
-func _req_cumplido(d: Dictionary, pj: PersonajeData = null) -> bool:
-	if bool(d.get("solo_nivel_1", false)) and player_level != 1:
-		return false
-	# El contador se lee DE LA PERSONA a la que se le va a ofrecer, igual que en el rank-up (ver
-	# _subir_rangos_desarrollo). Leerlo por Game no vale desde que existe el ARTESANO: peleteria_exp
-	# devuelve el del que esté curtiendo, así que al líder se le habría ofrecido la Peletería por el
-	# trabajo de otro. El respaldo por Game se queda para un contador que no viva en la ficha.
-	var p: PersonajeData = pj if pj != null else lider()
-	var nombre_cont: String = str(d.get("contador", ""))
-	var cont: float = float(p.get(nombre_cont)) if nombre_cont in p else float(get(nombre_cont))
-	return cont >= float(d.get("umbral", 0.0))
-
-# RANK-UP automatico: sube el rango de cada desarrollo YA elegido mientras su contador cruce el
-# umbral del rango siguiente (base × 2.5^(rango-1)). Lo llama actualizar_estado: no hay que subir de
-# nivel para subir de rango. El contador de un desarrollo elegido NO se resetea (ver subir_nivel).
-func _subir_rangos_desarrollo(pj: PersonajeData = null) -> void:
-	var p: PersonajeData = pj if pj != null else lider()
-	for id in p.desarrollos_rango.keys():
-		var d: Dictionary = desarrollo_por_id(str(id))
-		if d.is_empty():
-			continue
-		var umbral: float = float(d.get("umbral", 0.0))
-		# TODOS los contadores son de la persona y viven en su PersonajeData, los de oficio incluidos
-		# (antes esos eran del grupo: ver herreria_exp). El respaldo por Game se queda para un
-		# contador que algun dia no este en la ficha, pero hoy no lo usa ninguno.
-		var nombre_cont: String = str(d.get("contador", ""))
-		var cont: float = float(p.get(nombre_cont)) if nombre_cont in p else float(get(nombre_cont))
-		var rango: int = int(p.desarrollos_rango[id])
-		var nuevo: int = rango
-		var mult: float = _mult_de_rango(d)
-		while nuevo < RANGO_MAX and cont >= req_de_rango(umbral, nuevo + 1, mult):
-			nuevo += 1
-		if nuevo != rango:
-			p.desarrollos_rango[id] = nuevo
-			print("[desarrollo] %s sube a rango %s" % [d.get("nombre", id), letra_rango(nuevo)])
-
-# EL CONTADOR DE UN DESARROLLO, LEÍDO DE UNA PERSONA. Todos viven hoy en su PersonajeData (los de
-# oficio también, ver herreria_exp), así que se lee de la ficha; el respaldo por Game se queda para
-# un contador que algún día no esté ahí.
-#
-# Hay que pedirlo así y no por Game: las propiedades puente de Game NO apuntan todas al mismo sitio.
-# Las de combate van al LÍDER y las de oficio al ARTESANO elegido, o sea que leyendo por Game salen
-# los números de dos personas distintas mezclados en la misma lista.
-func contador_de(pj: PersonajeData, nombre: String) -> float:
-	if nombre == "" or pj == null:
-		return 0.0
-	return float(pj.get(nombre)) if nombre in pj else float(get(nombre))
-
-
-func poner_contador(pj: PersonajeData, nombre: String, v: float) -> void:
-	if nombre == "" or pj == null:
-		return
-	if nombre in pj:
-		pj.set(nombre, v)
-	else:
-		set(nombre, v)
-
-
-# Progreso hacia el SIGUIENTE rango (o el desbloqueo si no lo tienes), DE UNA PERSONA (por defecto,
-# el líder). Lo usa el panel de DEBUG.
-func desarrollo_progreso(d: Dictionary, pj: PersonajeData = null) -> Dictionary:
-	var p: PersonajeData = pj if pj != null else lider()
-	var cont: String = str(d.get("contador", ""))
-	var umbral: float = float(d.get("umbral", 0.0))
-	var rango: int = desarrollo_rango(str(d.get("id", "")), p)
-	var objetivo: float = umbral if rango < 1 else req_de_rango(umbral, rango + 1, _mult_de_rango(d))
-	var valor: float = contador_de(p, cont)
-	return {
-		"contador": cont,
-		"umbral": objetivo,
-		"valor": valor,
-		"rango": rango,
-		"letra": letra_rango(rango),
-		"cumplido": rango < RANGO_MAX and valor >= objetivo,
-	}
-
-# Desbloquea un desarrollo al subir de nivel: lo pone a rango I. El rank-up posterior es automatico
-# (ver _subir_rangos_desarrollo). Los efectos se leen del RANGO en vivo (no hay interruptores).
-func aplicar_desarrollo(id: String) -> void:
-	if id == "" or tiene_desarrollo(id):
-		return
-	desarrollos_rango[id] = 1
-	_subir_rangos_desarrollo()   # por si el contador ya da para varios rangos de golpe
-	print("[desarrollo] Adquieres: ", desarrollo_por_id(id).get("nombre", id), " (rango ", letra_rango(desarrollo_rango(id)), ")")
-
-# Multiplicador de ganancia de excelia por el CAZADOR (escala con su rango; 1.0 si no lo tienes).
-func desarrollo_gain_mult(_abil: String, pj: PersonajeData = null) -> float:
-	return 1.0 + CAZADOR_GAIN_BONUS * factor_desarrollo("cazador", pj)
-
-# Pone a 0 el contador de cada desarrollo que NO tiene ESA PERSONA (lo llama subir_nivel, con el que
-# asciende). Los ya elegidos conservan su contador (acumulativo → siguen subiendo de rango).
-#
-# TODO de una misma ficha, lectura y escritura. Antes decidía con los desarrollos del líder y
-# escribía con set(), o sea por las propiedades puente de Game: las de oficio caen en el ARTESANO,
-# así que subir de nivel el líder le borraba al herrero de la cuadrilla lo que llevaba fundido.
-func _reset_contadores_no_elegidos(pj: PersonajeData = null) -> void:
-	var p: PersonajeData = pj if pj != null else lider()
-	for d in DESARROLLOS:
-		if desarrollo_rango(str(d["id"]), p) > 0:
-			continue
-		var cont: String = str(d.get("contador", ""))
-		if cont != "":
-			poner_contador(p, cont, 0.0)
 
 
 # DEBUG: fija a mano las 5 habilidades VISIBLES (las de este nivel) y cura al 100% para el

@@ -132,8 +132,8 @@ func _escenario() -> void:
 		var id: String = str(d["id"])
 		sedaki.desarrollos_rango[id] = 1
 		var objetivo: int = 2 + (n % 6)
-		var req: float = Game.req_de_rango(float(d["umbral"]), objetivo,
-			float(d.get("rango_mult", Game.RANGO_MULT)))
+		var req: float = Game.desarrollos.req_de_rango(float(d["umbral"]), objetivo,
+			float(d.get("rango_mult", Game.desarrollos.RANGO_MULT)))
 		sedaki.set(str(d["contador"]), req * 1.01)
 		n += 1
 
@@ -259,7 +259,7 @@ func _pasada() -> void:
 	_subida._pick(7)
 	# Al elegir, el selector vuelve SOLO al altar (abierto desde el): la captura tiene que salir con
 	# el altar delante y el "reinicio" en las cinco basicas.
-	_subida._elegir(str(Game.desarrollos_disponibles()[_subida._sel]["id"]))
+	_subida._elegir(str(Game.desarrollos.desarrollos_disponibles()[_subida._sel]["id"]))
 	await _captura("9_tras_subir")
 	# Y el pelado, con el punto: tras rehacer, todos menos el tienen algo pendiente.
 	_rehacer()

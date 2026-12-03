@@ -188,10 +188,10 @@ static func _oficios(L: Array[String]) -> void:
 			continue
 		var id: String = str(d["id"])
 		var pj: PersonajeData = Game.artesano(id)
-		var rango: int = Game.desarrollo_rango(id, pj)
+		var rango: int = Game.desarrollos.desarrollo_rango(id, pj)
 		L.append("    %-14s %-16s %10s   (rango: %s   umbral de %s: %s)" % [d["nombre"], pj.nombre,
-			String.num(Game.contador_de(pj, str(d["contador"])), 1),
-			(Game.letra_rango(rango) if rango > 0 else "-"), Game.letra_rango(1),
+			String.num(Game.desarrollos.contador_de(pj, str(d["contador"])), 1),
+			(Game.desarrollos.letra_rango(rango) if rango > 0 else "-"), Game.desarrollos.letra_rango(1),
 			String.num(float(d.get("umbral", 0.0)), 0)])
 
 
@@ -343,7 +343,7 @@ static func _vivo(v: float) -> String:
 # numero del LIDER (o, en los de oficio, con el del artesano de turno): eso es lo que pasa si se
 # leen por las propiedades puente de Game, que no apuntan todas a la misma persona.
 static func _contador_de(pj: PersonajeData, nombre: String) -> float:
-	return Game.contador_de(pj, nombre)
+	return Game.desarrollos.contador_de(pj, nombre)
 
 
 # Los contadores OCULTOS (los que gatean los desarrollos) y los perks. En el juego no se enseñan a
@@ -361,16 +361,16 @@ static func _ocultos(L: Array[String], pj: PersonajeData) -> void:
 		var id: String = str(d["id"])
 		var rango: int = int(pj.desarrollos_rango.get(id, 0))
 		var umbral: float = float(d.get("umbral", 0.0))
-		var mult: float = Game._mult_de_rango(d)
+		var mult: float = Game.desarrollos._mult_de_rango(d)
 		var cont: float = _contador_de(pj, str(d.get("contador", "")))
 		var estado: String
-		if rango >= Game.RANGO_MAX:
+		if rango >= Game.desarrollos.RANGO_MAX:
 			estado = "rango S — AL TOPE"
 		elif rango >= 1:
-			var sig: float = Game.req_de_rango(umbral, rango + 1, mult)
-			estado = "rango %s  ->  %s falta %s para %s" % [Game.letra_rango(rango),
+			var sig: float = Game.desarrollos.req_de_rango(umbral, rango + 1, mult)
+			estado = "rango %s  ->  %s falta %s para %s" % [Game.desarrollos.letra_rango(rango),
 				_barra(cont, sig), String.num(maxf(0.0, sig - cont), 0),
-				Game.letra_rango(rango + 1)]
+				Game.desarrollos.letra_rango(rango + 1)]
 		else:
 			var falta: String = String.num(maxf(0.0, umbral - cont), 0)
 			estado = "no lo tiene   %s falta %s para DESBLOQUEAR" % [_barra(cont, umbral), falta]

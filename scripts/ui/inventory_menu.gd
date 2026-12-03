@@ -1939,7 +1939,7 @@ func _motivo_bloqueo(c: ConsumableData, pj: PersonajeData) -> String:
 	# en la biblioteca, y dejarte quemarlo para nada seria una trampa. El de SABIDURIA no, porque lo
 	# que da es la excelia y esa se cobra cada vez que lo lees.
 	if c.es_tocho():
-		if Game.tocho_aporta_algo(c):
+		if Game.gacha.tocho_aporta_algo(c):
 			return ""
 		return "Ya lo has leído. Lo tienes en tu biblioteca."
 	# POCIONES. Se bloquea solo si NO PUEDE HACER NADA: una que cura vida y da maná sigue valiendo
@@ -1970,7 +1970,7 @@ func _aviso_uso(c: ConsumableData, pj: PersonajeData) -> String:
 	# ejemplar. Hay que decirlo antes, no despues: el que colecciona da por hecho que un repetido no
 	# sirve para nada y aqui es justo al reves.
 	if c.es_tocho():
-		if c.es_tomo_sabio() and Game.tomo_leido(c.tomo_id):
+		if c.es_tomo_sabio() and Game.gacha.tomo_leido(c.tomo_id):
 			return "Ya está en tu biblioteca, pero releerlo vuelve a enseñar. Gasta el ejemplar."
 		return ""
 	if not c.es_plato():

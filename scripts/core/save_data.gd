@@ -243,7 +243,7 @@ const VERSION_MUNDO := 1
 
 # EL HISTORIAL DE LA MEDITACION: lo ultimo que ha salido en el gacha, lo mas nuevo primero. Cada
 # entrada es {"quien": String, "nombre": String, "seccion": String, "rareza": int, "pity": int,
-# "cuando": int (unix)}. Ver Game.GACHA_HISTORIAL_MAX: se corta, no crece sin fin.
+# "cuando": int (unix)}. Ver Game.gacha.GACHA_HISTORIAL_MAX: se corta, no crece sin fin.
 #
 # Va SUELTO y no dentro de cada PersonajeData aunque el pity si sea por persona: la pantalla lo
 # enseña como UNA lista con la columna de quien meditaba, que es como se lee ("¿que me ha salido
@@ -257,7 +257,7 @@ const VERSION_MUNDO := 1
 #
 # player_gacha_pity es el de VERDAD desde que hay banners: {banner_id: {"n": {...}, "cola": [...]}}.
 # Los otros tres son de cuando habia una sola ruleta; se siguen escribiendo y leyendo porque una
-# partida vieja los trae, y Game.gacha_migrar_pity los vuelca al banner de ataque al leerlos.
+# partida vieja los trae, y Game.gacha.gacha_migrar_pity los vuelca al banner de ataque al leerlos.
 @export var player_gacha_pity: Dictionary = {}
 @export var player_gacha_n50: int = 0
 @export var player_gacha_n200: int = 0

@@ -60,7 +60,7 @@ func _herreria() -> void:
 	men.abrir()
 
 	print("=== HERRERÍA: las pestañas ===")
-	_ok("ya no hay Metalurgia en el altar", Game.desarrollo_por_id("metalurgia").is_empty())
+	_ok("ya no hay Metalurgia en el altar", Game.desarrollos.desarrollo_por_id("metalurgia").is_empty())
 	for i in men.TABS_HERRERO.size():
 		await _ir(men, i)
 		var id: String = men.tab_id()
@@ -98,16 +98,16 @@ func _herreria() -> void:
 		# iba en cabeza, así que el herrero con Herrería cobraba como un aprendiz (y al revés).
 		Game.lider().desarrollos_rango.erase("herreria")
 		herrero.desarrollos_rango.erase("herreria")
-		_ok("sin el oficio, una acción de T3 da 1 punto", is_equal_approx(Game._puntos_oficio("herreria", 3), 1.0))
+		_ok("sin el oficio, una acción de T3 da 1 punto", is_equal_approx(Game.desarrollos._puntos_oficio("herreria", 3), 1.0))
 		herrero.desarrollos_rango["herreria"] = 1
 		_ok("con el oficio DEL ARTESANO, esa misma acción da el punto del tier",
-			is_equal_approx(Game._puntos_oficio("herreria", 3), Game.tier_puntos(3)))
+			is_equal_approx(Game.desarrollos._puntos_oficio("herreria", 3), Game.desarrollos.tier_puntos(3)))
 
 		# Y SUBIR DE NIVEL EL LÍDER NO LE BORRA EL CONTADOR AL ARTESANO. El reset de los desarrollos
 		# no elegidos escribía por las propiedades de Game, que en los oficios caen en el artesano:
 		# ascender el líder le vaciaba al herrero todo lo que llevaba fundido.
 		var guardado: float = herrero.herreria_exp
-		Game._reset_contadores_no_elegidos(Game.lider())
+		Game.desarrollos._reset_contadores_no_elegidos(Game.lider())
 		_ok("el líder asciende y el herrero conserva lo suyo",
 			is_equal_approx(herrero.herreria_exp, guardado))
 

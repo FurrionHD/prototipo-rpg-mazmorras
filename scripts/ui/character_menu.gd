@@ -1779,11 +1779,11 @@ func _sec_desarrollo() -> void:
 func _mis_desarrollos(pj: PersonajeData) -> Array:
 	var out: Array = []
 	for d in Game.DESARROLLOS:
-		var rango: int = Game.desarrollo_rango(str(d["id"]), pj)
+		var rango: int = Game.desarrollos.desarrollo_rango(str(d["id"]), pj)
 		if rango <= 0:
 			continue
 		out.append({"nombre": str(d["nombre"]), "desc": str(d["desc"]),
-			"pie": "rango %s" % Game.letra_rango(rango), "color": AMBAR, "brillo": 0.0})
+			"pie": "rango %s" % Game.desarrollos.letra_rango(rango), "color": AMBAR, "brillo": 0.0})
 	return out
 
 

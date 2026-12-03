@@ -113,7 +113,7 @@ func _ready() -> void:
 	# pasa UNA VEZ EN TODO EL MUNDO y no hay forma de volver a verlos: la tirada de bienvenida (el
 	# cartel con su línea en ámbar y el botón diciendo "Gratis") y el momento en que el cupo se agota
 	# y la pestaña desaparece de la columna.
-	var cupo_novato: int = int(Game.banner(Game.BANNER_NOVATO).get("cupo", 0))
+	var cupo_novato: int = int(Game.gacha.banner(Game.BANNER_NOVATO).get("cupo", 0))
 	Game.tiradas_novato = 0
 	men._banner_idx = Game.BANNER_NOVATO
 	men._rebuild()
@@ -130,12 +130,12 @@ func _ready() -> void:
 	else:
 		print("[maestro] OK: al agotarse el cupo, el rito de novato desaparece de la columna.")
 	Game.tiradas_novato = 0
-	men._banner_idx = Game.BANNER_ATAQUE
+	men._banner_idx = Game.gacha.BANNER_ATAQUE
 	men._rebuild()
 
 	# EL GACHA, TIRANDO DE VERDAD. Con dinero de sobra para la x10, que es la tanda que hay que
 	# juzgar: el revelado va de una carta en una y el resumen del final enseña las diez.
-	var precio_x10: int = int(Game.banner(men._banner_idx)["precio_x10"])
+	var precio_x10: int = int(Game.gacha.banner(men._banner_idx)["precio_x10"])
 	Game.money = maxi(Game.money, precio_x10 * 3)
 	var antes_gacha: int = Game.money
 	men._meditar_x10()
@@ -282,8 +282,8 @@ func _ready() -> void:
 	# que hay que ver en la foto es el "¡la siguiente!" y las dos filas de garantizado, y llegar ahi
 	# tirando cuesta cien mil monedas de mentira.
 	var pj_med: PersonajeData = men._pj()
-	var est: Dictionary = Game.gacha_estado(pj_med, men._banner_idx)
-	var pity_b: Dictionary = Game.banner(men._banner_idx).get("pity", {})
+	var est: Dictionary = Game.gacha.gacha_estado(pj_med, men._banner_idx)
+	var pity_b: Dictionary = Game.gacha.banner(men._banner_idx).get("pity", {})
 	# A UNA de cantar el de epico, y a doce del siguiente: asi en la foto sale el "¡la siguiente!" al
 	# lado de una cuenta normal, que es lo que hay que poder leer de un vistazo.
 	est["n"][Upgrades.Rareza.EPICO] = int(pity_b[Upgrades.Rareza.EPICO]) - 1
@@ -294,16 +294,16 @@ func _ready() -> void:
 	# LOS TRES CIRCULOS, uno por foto. Es la comprobacion de la columna nueva: hay que ver que la
 	# abierta se ensancha, que las otras se apagan, y que el cartel entero (nombre, destacado, texto
 	# del garantizado) cambia con ella. Una sola foto no lo enseña.
-	for bi in Game.BANNERS.size():
+	for bi in Game.gacha.BANNERS.size():
 		men._pick_banner(bi)
 		await _captura("6g_banner_%d" % bi)
-	men._pick_banner(Game.BANNER_ATAQUE)
+	men._pick_banner(Game.gacha.BANNER_ATAQUE)
 	men._rebuild()
 
 	# Y LA TIRADA GARANTIZADA. Es la unica foto donde se ve la carta BUENA -- nombre del color de su
 	# rareza y centelleando -- y hay que forzarla: con el 10% de grimorio, una x10 corriente se queda
 	# en diez tochos grises seis de cada diez veces, y esa foto no deja juzgar lo que importa.
-	Game.money = maxi(Game.money, Game.GACHA_PRECIO * 3)
+	Game.money = maxi(Game.money, Game.gacha.GACHA_PRECIO * 3)
 	# El contador se vuelve a dejar a una de cantar: las fotos de los tres circulos de arriba han
 	# pasado por _rebuild, pero no por _meditar, asi que sigue donde estaba. Se repone por si acaso,
 	# que esta foto no vale nada si la tirada no es la garantizada.
@@ -337,7 +337,7 @@ func _ready() -> void:
 	var abrir: ConsumableData = null
 	for ruta2 in Libros.todos():
 		var t: ConsumableData = load(ruta2) as ConsumableData
-		if t == null or not t.en_biblioteca() or not Game.tomo_leido(t.tomo_id):
+		if t == null or not t.en_biblioteca() or not Game.gacha.tomo_leido(t.tomo_id):
 			continue
 		if t.es_grimorio():
 			abrir = t

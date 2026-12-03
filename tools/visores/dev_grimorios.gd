@@ -86,10 +86,10 @@ func _probar_pool() -> void:
 	# Que TODA banda con peso tenga a alguien dentro. Antes decia "las cinco bandas" a pelo y al
 	# entrar la mitica fallo por el motivo equivocado: habia seis y el reparto estaba perfecto.
 	var vacias: Array = []
-	for banda in Game.PESO_RAREZA_GRIMORIO:
+	for banda in Game.gacha.PESO_RAREZA_GRIMORIO:
 		if int(cuenta.get(banda, 0)) == 0:
 			vacias.append(_nombre_banda(int(banda)))
-	_ok("las %d bandas con peso tienen a alguien" % Game.PESO_RAREZA_GRIMORIO.size()
+	_ok("las %d bandas con peso tienen a alguien" % Game.gacha.PESO_RAREZA_GRIMORIO.size()
 		if vacias.is_empty() else "BANDAS CON PESO Y SIN HECHIZOS: %s" % ", ".join(vacias),
 		vacias.is_empty())
 
@@ -280,7 +280,7 @@ func _probar_marcar_desde_debug() -> void:
 # --- 2) LA MONOTONIA, que es la comprobacion que justifica este visor ---
 func _probar_monotonia() -> void:
 	print("\n-- Monotonía: más raro = sale menos --")
-	var probs: Dictionary = Game.probs_grimorio(_pool, PersonajeData.new())
+	var probs: Dictionary = Game.gacha.probs_grimorio(_pool, PersonajeData.new())
 	# Una probabilidad POR BANDA (todos los de una banda salen lo mismo, asi que basta con uno).
 	var por_banda := {}
 	for s in probs:
@@ -327,16 +327,16 @@ func _probar_monotonia() -> void:
 # --- 3) La cuenta, hechizo a hechizo ---
 func _probar_cuentas() -> void:
 	print("\n-- La cuenta --")
-	var probs: Dictionary = Game.probs_grimorio(_pool, PersonajeData.new())
+	var probs: Dictionary = Game.gacha.probs_grimorio(_pool, PersonajeData.new())
 	var cuenta: Dictionary = _por_banda()
 	var total_pesos: float = 0.0
 	for b in cuenta:
-		total_pesos += float(Game.PESO_RAREZA_GRIMORIO.get(b, 0.0))
+		total_pesos += float(Game.gacha.PESO_RAREZA_GRIMORIO.get(b, 0.0))
 	var malos: Array = []
 	for s in probs:
 		var b: int = int(s.rareza)
 		# lo que TIENE que salir: el peso de su banda, entre sus miembros, entre el total.
-		var esperado: float = float(Game.PESO_RAREZA_GRIMORIO.get(b, 0.0)) \
+		var esperado: float = float(Game.gacha.PESO_RAREZA_GRIMORIO.get(b, 0.0)) \
 			/ float(cuenta[b]) / total_pesos
 		if absf(float(probs[s]) - esperado) > 0.0001:
 			malos.append(s.nombre)
@@ -353,19 +353,19 @@ func _probar_sesgo() -> void:
 	print("\n-- El repetido: baja, pero nunca a cero --")
 	var p := PersonajeData.new()
 	var s: SpellData = _pool[0]
-	var antes: float = float(Game.pesos_grimorio(_pool, p)[s])
+	var antes: float = float(Game.gacha.pesos_grimorio(_pool, p)[s])
 	Game.aprender_hechizo(s, p)
-	var despues: float = float(Game.pesos_grimorio(_pool, p)[s])
+	var despues: float = float(Game.gacha.pesos_grimorio(_pool, p)[s])
 	_ok("sabérselo le baja el peso", despues < antes)
 	_ok("pero NO lo deja a cero (sigue pudiendo tocar)", despues > 0.0)
 	_ok("baja lo que dice la constante",
-		absf(despues - antes * Game.GRIMORIO_SABIDO_MULT) < 0.0001)
+		absf(despues - antes * Game.gacha.GRIMORIO_SABIDO_MULT) < 0.0001)
 	# Y los demas no se enteran: sesgar uno no puede mover el peso CRUDO de otro.
 	var otro: SpellData = _pool[1]
 	var p2 := PersonajeData.new()
 	_ok("saberse uno no cambia el peso de otro",
-		is_equal_approx(float(Game.pesos_grimorio(_pool, p)[otro]),
-			float(Game.pesos_grimorio(_pool, p2)[otro])))
+		is_equal_approx(float(Game.gacha.pesos_grimorio(_pool, p)[otro]),
+			float(Game.gacha.pesos_grimorio(_pool, p2)[otro])))
 
 
 # --- 5) POR PERSONAJE: lo que hace posible equipar a uno nuevo ---
@@ -376,8 +376,8 @@ func _probar_por_personaje() -> void:
 		Game.aprender_hechizo(s, veterano)
 	var novato := PersonajeData.new()
 
-	var pv: Dictionary = Game.probs_grimorio(_pool, veterano)
-	var pn: Dictionary = Game.probs_grimorio(_pool, novato)
+	var pv: Dictionary = Game.gacha.probs_grimorio(_pool, veterano)
+	var pn: Dictionary = Game.gacha.probs_grimorio(_pool, novato)
 	# El veterano se lo sabe TODO: todo su reparto esta sesgado por igual, asi que al normalizar
 	# vuelve a la forma de siempre. Es lo que se busco: en un gacha se sigue perdiendo.
 	_ok("el que se lo sabe todo sigue sacando grimorios",
@@ -391,7 +391,7 @@ func _probar_por_personaje() -> void:
 func _probar_banda_nueva() -> void:
 	print("\n-- Meter otro legendario no toca código --")
 	var p := PersonajeData.new()
-	var antes: Dictionary = Game.probs_grimorio(_pool, p)
+	var antes: Dictionary = Game.gacha.probs_grimorio(_pool, p)
 	var tormenta: SpellData = _de_banda(Upgrades.Rareza.LEGENDARIO)
 	var p_antes: float = float(antes[tormenta])
 
@@ -402,7 +402,7 @@ func _probar_banda_nueva() -> void:
 	nuevo.rareza = Upgrades.Rareza.LEGENDARIO
 	var pool2: Array = _pool.duplicate()
 	pool2.append(nuevo)
-	var despues: Dictionary = Game.probs_grimorio(pool2, p)
+	var despues: Dictionary = Game.gacha.probs_grimorio(pool2, p)
 
 	# Con N legendarios ya dentro, meter uno mas los deja a N/(N+1) de lo que salian. Se escribe la
 	# razon y no "la mitad": la mitad solo valia cuando Tormenta estaba sola, y en cuanto entro el
@@ -429,7 +429,7 @@ func _probar_sorteo() -> void:
 	var salidas := {}
 	var nulos: int = 0
 	for i in TIRADAS:
-		var s: SpellData = Game.sortear_grimorio(_pool, rng, p)
+		var s: SpellData = Game.gacha.sortear_grimorio(_pool, rng, p)
 		if s == null:
 			nulos += 1
 			continue
@@ -437,7 +437,7 @@ func _probar_sorteo() -> void:
 	_ok("el sorteo nunca devuelve nada vacío", nulos == 0)
 	_ok("han salido los %d alguna vez" % _pool.size(), salidas.size() == _pool.size())
 
-	var probs: Dictionary = Game.probs_grimorio(_pool, p)
+	var probs: Dictionary = Game.gacha.probs_grimorio(_pool, p)
 	var peor: float = 0.0
 	var quien: String = ""
 	for s in probs:

@@ -487,7 +487,7 @@ func _pintar_perks(pj: PersonajeData) -> void:
 
 	var hay_des: bool = false
 	for d in Game.DESARROLLOS:
-		if Game.desarrollo_rango(str(d["id"]), pj) > 0:
+		if Game.desarrollos.desarrollo_rango(str(d["id"]), pj) > 0:
 			hay_des = true
 	var hay_pas: bool = false
 	for p in Game.PASIVAS_RNG:
@@ -504,7 +504,7 @@ func _pintar_perks(pj: PersonajeData) -> void:
 		MenuScaffold.nota(_content, "Ninguna todavía. Se elige una al subir de nivel.")
 	for d in Game.DESARROLLOS:
 		var id: String = str(d["id"])
-		var r: int = Game.desarrollo_rango(id, pj)
+		var r: int = Game.desarrollos.desarrollo_rango(id, pj)
 		if r <= 0:
 			continue
 		_fila_desarrollo(str(d["nombre"]), int(subidas.get(id, r)), r)
@@ -636,16 +636,16 @@ func _fila_desarrollo(nombre: String, r_antes: int, r_hoy: int) -> void:
 			VERDE if sube else Color(0.82, 0.85, 0.90))
 		# La columna de la letra tiene ANCHO FIJO (el de la mas ancha posible), para que los rombos
 		# caigan en el mismo sitio en todas las filas.
-		var txt: String = Game.letra_rango(r_hoy)
+		var txt: String = Game.desarrollos.letra_rango(r_hoy)
 		if sube:
-			txt = "%s → %s" % [Game.letra_rango(r_antes) if r_antes > 0 else "—", txt]
+			txt = "%s → %s" % [Game.desarrollos.letra_rango(r_antes) if r_antes > 0 else "—", txt]
 		var col_letra: float = f.get_string_size("— → W", HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 		var an: float = f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 		caja.draw_string(f, Vector2(w - an, y + 5), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, AMBAR)
 		var lado: float = 4.0
 		var paso: float = 10.0
-		var x0: float = w - col_letra - 10.0 - paso * float(Game.RANGO_MAX)
-		for i in Game.RANGO_MAX:
+		var x0: float = w - col_letra - 10.0 - paso * float(Game.desarrollos.RANGO_MAX)
+		for i in Game.desarrollos.RANGO_MAX:
 			var c := Vector2(x0 + paso * float(i) + lado, y)
 			var pts := PackedVector2Array([c + Vector2(0, -lado), c + Vector2(lado, 0),
 				c + Vector2(0, lado), c + Vector2(-lado, 0)])
@@ -681,7 +681,7 @@ func _actualizar(pj: PersonajeData) -> void:
 	var sub: Dictionary = {}
 	for dd in Game.DESARROLLOS:
 		var id: String = str(dd["id"])
-		var r_hoy: int = Game.desarrollo_rango(id, pj)
+		var r_hoy: int = Game.desarrollos.desarrollo_rango(id, pj)
 		var r_ant: int = int(rangos_antes.get(id, 0))
 		if r_hoy > r_ant:
 			sub[id] = r_ant

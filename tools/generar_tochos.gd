@@ -140,7 +140,7 @@ const TOCHOS := [
 const GRIMORIOS_DIR := "res://resources/consumables/"
 const SPELLS_DIR := "res://resources/spells/"
 
-# LA RAREZA DE CADA HECHIZO, que es lo que manda el reparto del gacha (ver Game.pesos_grimorio).
+# LA RAREZA DE CADA HECHIZO, que es lo que manda el reparto del gacha (ver Game.gacha.pesos_grimorio).
 # Se escribe aqui y se vuelca al .tres: tenerlas juntas es lo unico que deja mirar la tabla entera
 # de un vistazo y decidir si Tormenta esta donde tiene que estar.
 #

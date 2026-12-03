@@ -212,7 +212,7 @@ func _pedir_tiradas_novato(n: int) -> void:
 
 # Host o solitario: cuantas de las que pide caben en lo que queda. quien=1 = yo mismo.
 func _resolver_tiradas_novato(n: int, quien: int) -> void:
-	var cupo: int = int(Game.banner(Game.BANNER_NOVATO).get("cupo", 0))
+	var cupo: int = int(Game.gacha.banner(Game.BANNER_NOVATO).get("cupo", 0))
 	var quedan: int = maxi(0, cupo - Game.tiradas_novato)
 	var k: int = mini(maxi(0, n), quedan)
 	if k > 0:

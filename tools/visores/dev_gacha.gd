@@ -95,8 +95,8 @@ func _pj() -> PersonajeData:
 
 # El pool de un banner. Casi todas las pruebas van sobre el de ATAQUE, que es el que era el gacha
 # entero antes de los banners.
-func _pool(i: int = Game.BANNER_ATAQUE) -> Array:
-	return Game.pool_banner(_grimorios, i)
+func _pool(i: int = Game.gacha.BANNER_ATAQUE) -> Array:
+	return Game.gacha.pool_banner(_grimorios, i)
 
 
 # Apaga el pity de un personaje para medir el reparto CORRIENTE. Con los garantizados encendidos,
@@ -106,8 +106,8 @@ func _sin_pity(p: PersonajeData) -> void:
 
 
 # Cuantas tiradas lleva un personaje hacia un escalon concreto de un banner.
-func _cuenta(p: PersonajeData, r: int, i: int = Game.BANNER_ATAQUE) -> int:
-	return int((Game.gacha_estado(p, i)["n"] as Dictionary).get(r, 0))
+func _cuenta(p: PersonajeData, r: int, i: int = Game.gacha.BANNER_ATAQUE) -> int:
+	return int((Game.gacha.gacha_estado(p, i)["n"] as Dictionary).get(r, 0))
 
 
 func _rng(semilla: int = 1234) -> RandomNumberGenerator:
@@ -124,8 +124,8 @@ func _rng(semilla: int = 1234) -> RandomNumberGenerator:
 # el reparto se mueve solo y esta prueba dice si se ha descuadrado.
 func _probar_reparto_banners() -> void:
 	print("\n-- El reparto del catálogo entre los ritos --")
-	for i in Game.BANNERS.size():
-		var b: Dictionary = Game.banner(i)
+	for i in Game.gacha.BANNERS.size():
+		var b: Dictionary = Game.gacha.banner(i)
 		var pool: Array = _pool(i)
 		var por_banda := {}
 		for s in pool:
@@ -157,11 +157,11 @@ func _probar_reparto_banners() -> void:
 	# ("los raros para abajo van como comunes entre los dos").
 	var comunes_at: int = 0
 	var comunes_im: int = 0
-	for s in _pool(Game.BANNER_ATAQUE):
-		if int(s.rareza) < Game.BANNER_CORTE_TEMA:
+	for s in _pool(Game.gacha.BANNER_ATAQUE):
+		if int(s.rareza) < Game.gacha.BANNER_CORTE_TEMA:
 			comunes_at += 1
 	for s in _pool(Game.BANNER_IMBUICIONES):
-		if int(s.rareza) < Game.BANNER_CORTE_TEMA:
+		if int(s.rareza) < Game.gacha.BANNER_CORTE_TEMA:
 			comunes_im += 1
 	_ok("el fondo de raro para abajo es el MISMO en los dos (%d y %d)" % [comunes_at, comunes_im],
 		comunes_at == comunes_im and comunes_at > 0)
@@ -176,8 +176,8 @@ func _probar_reparto_banners() -> void:
 func _probar_monotonia() -> void:
 	print("\n-- Un hechizo de banda alta sale MENOS que uno de banda baja --")
 	Game.biblioteca.clear()
-	for i in Game.BANNERS.size():
-		var probs: Dictionary = Game.probs_grimorio(_pool(i), _pj())
+	for i in Game.gacha.BANNERS.size():
+		var probs: Dictionary = Game.gacha.probs_grimorio(_pool(i), _pj())
 		# El peso de UN hechizo de cada banda (todos los de una banda pesan igual sin sesgo).
 		var por_banda := {}
 		for s in probs:
@@ -191,8 +191,8 @@ func _probar_monotonia() -> void:
 				float(por_banda[bandas[k]]) * 100.0])
 			if k > 0 and float(por_banda[bandas[k]]) >= float(por_banda[bandas[k - 1]]):
 				bien = false
-		print("  %-24s %s" % [String(Game.banner(i)["nombre"]), "  ·  ".join(linea)])
-		_ok("%s: cada banda sale menos que la de debajo" % String(Game.banner(i)["nombre"]), bien)
+		print("  %-24s %s" % [String(Game.gacha.banner(i)["nombre"]), "  ·  ".join(linea)])
+		_ok("%s: cada banda sale menos que la de debajo" % String(Game.gacha.banner(i)["nombre"]), bien)
 
 
 # --- 1) El reparto 10 / 25 / 65 ---
@@ -205,7 +205,7 @@ func _probar_reparto() -> void:
 	var cuenta := {"g": 0, "s": 0, "r": 0}
 	for i in n:
 		_sin_pity(p)
-		var t: Dictionary = Game.tirar_meditacion(p, rng, _pool(), _tochos)
+		var t: Dictionary = Game.gacha.tirar_meditacion(p, rng, _pool(), _tochos)
 		var c: ConsumableData = t.get("item")
 		if c == null:
 			continue
@@ -221,8 +221,8 @@ func _probar_reparto() -> void:
 	print("  grimorio %.1f%%  sabiduría %.1f%%  relleno %.1f%%" % [pg * 100.0, ps * 100.0, pr * 100.0])
 	# Margen de 1.5 puntos: con 20.000 tiradas el ruido es de decimas, asi que esto solo salta si el
 	# reparto esta de verdad torcido.
-	_ok("grimorio ~10%%  (sale %.1f%%)" % (pg * 100.0), absf(pg - Game.GACHA_P_GRIMORIO) < 0.015)
-	_ok("sabiduría ~25%%  (sale %.1f%%)" % (ps * 100.0), absf(ps - Game.GACHA_P_TOMO_SABIO) < 0.015)
+	_ok("grimorio ~10%%  (sale %.1f%%)" % (pg * 100.0), absf(pg - Game.gacha.GACHA_P_GRIMORIO) < 0.015)
+	_ok("sabiduría ~25%%  (sale %.1f%%)" % (ps * 100.0), absf(ps - Game.gacha.GACHA_P_TOMO_SABIO) < 0.015)
 	_ok("relleno ~65%%  (sale %.1f%%)" % (pr * 100.0), absf(pr - 0.65) < 0.015)
 
 
@@ -241,7 +241,7 @@ func _probar_pity_suelo() -> void:
 		var epicos: int = 0
 		var legendarios: int = 0
 		for i in 200:
-			var t: Dictionary = Game.tirar_meditacion(p, rng, _pool(), _tochos)
+			var t: Dictionary = Game.gacha.tirar_meditacion(p, rng, _pool(), _tochos)
 			var s: SpellData = t.get("spell")
 			if s == null:
 				continue
@@ -286,7 +286,7 @@ func _probar_pity_no_se_corta() -> void:
 		rng = _rng(semilla)
 		suerte = 0
 		for i in 49:
-			var t: Dictionary = Game.tirar_meditacion(p, rng, _pool(), _tochos)
+			var t: Dictionary = Game.gacha.tirar_meditacion(p, rng, _pool(), _tochos)
 			var s: SpellData = t.get("spell")
 			if s != null and int(s.rareza) >= Upgrades.Rareza.EPICO:
 				suerte += 1
@@ -296,7 +296,7 @@ func _probar_pity_no_se_corta() -> void:
 	_ok("y aun así el contador va por 49, sin reiniciarse",
 		_cuenta(p, Upgrades.Rareza.EPICO) == 49)
 	# Y la 50 cobra el garantizado igual: es la consecuencia que se ve en pantalla.
-	var t50: Dictionary = Game.tirar_meditacion(p, rng, _pool(), _tochos)
+	var t50: Dictionary = Game.gacha.tirar_meditacion(p, rng, _pool(), _tochos)
 	var s50: SpellData = t50.get("spell")
 	_ok("la tirada 50 da el garantizado", int(t50.get("pity", -1)) == Upgrades.Rareza.EPICO)
 	_ok("y es épico o mejor", s50 != null and int(s50.rareza) >= Upgrades.Rareza.EPICO)
@@ -312,7 +312,7 @@ func _probar_pity_200() -> void:
 	var rng := _rng(31337)
 	var ultimo: Dictionary = {}
 	for i in 200:
-		ultimo = Game.tirar_meditacion(p, rng, _pool(), _tochos)
+		ultimo = Game.gacha.tirar_meditacion(p, rng, _pool(), _tochos)
 	var s: SpellData = ultimo.get("spell")
 	# EN LA 200 MANDA EL MITICO: es el mejor de los tres que vencen, y los otros dos van a la cola.
 	_ok("la tirada 200 marca el garantizado de mítico",
@@ -332,17 +332,17 @@ func _probar_cola_no_pierde_nada() -> void:
 	var p := _pj()
 	var rng := _rng(2024)
 	for i in 199:
-		Game.tirar_meditacion(p, rng, _pool(), _tochos)
+		Game.gacha.tirar_meditacion(p, rng, _pool(), _tochos)
 	# La 200 y las dos siguientes: dentro de una x10 estas tres son cartas distintas de la misma tanda.
 	var tres: Array = []
 	for i in 3:
-		tres.append(int(Game.tirar_meditacion(p, rng, _pool(), _tochos).get("pity", -1)))
+		tres.append(int(Game.gacha.tirar_meditacion(p, rng, _pool(), _tochos).get("pity", -1)))
 	print("  las tres cartas de la 200 en adelante: %s" % str(tres))
 	_ok("la 200 da el mítico", tres[0] == Upgrades.Rareza.MITICO)
 	_ok("la siguiente cobra el legendario que también vencía", tres[1] == Upgrades.Rareza.LEGENDARIO)
 	_ok("y la siguiente el épico", tres[2] == Upgrades.Rareza.EPICO)
 	_ok("la cola queda vacía: no se debe nada",
-		(Game.gacha_estado(p, Game.BANNER_ATAQUE)["cola"] as Array).is_empty())
+		(Game.gacha.gacha_estado(p, Game.gacha.BANNER_ATAQUE)["cola"] as Array).is_empty())
 
 
 # --- 6) LA COLA SOBREVIVE A UNA TIRADA SUELTA ---
@@ -356,16 +356,16 @@ func _probar_cola_sobrevive_a_x1() -> void:
 	var p := _pj()
 	var rng := _rng(4004)
 	for i in 200:
-		Game.tirar_meditacion(p, rng, _pool(), _tochos)
-	var cola: Array = Game.gacha_estado(p, Game.BANNER_ATAQUE)["cola"]
+		Game.gacha.tirar_meditacion(p, rng, _pool(), _tochos)
+	var cola: Array = Game.gacha.gacha_estado(p, Game.gacha.BANNER_ATAQUE)["cola"]
 	_ok("tras la 200 quedan dos garantizados apuntados (%d)" % cola.size(), cola.size() == 2)
 	# Que la cola sobreviva a guardar y cargar (el "aunque sea otro dia") se prueba en _probar_guardado,
 	# que es el que trabaja con el LIDER: es el unico personaje cuyo pity viaja desmontado en campos
 	# planos del SaveData, y por tanto el unico donde se puede perder.
-	var t: Dictionary = Game.tirar_meditacion(p, rng, _pool(), _tochos)
+	var t: Dictionary = Game.gacha.tirar_meditacion(p, rng, _pool(), _tochos)
 	_ok("la siguiente tirada cobra uno", int(t.get("pity", -1)) >= Upgrades.Rareza.EPICO)
 	_ok("y queda uno pendiente",
-		(Game.gacha_estado(p, Game.BANNER_ATAQUE)["cola"] as Array).size() == 1)
+		(Game.gacha.gacha_estado(p, Game.gacha.BANNER_ATAQUE)["cola"] as Array).size() == 1)
 
 
 # --- 7) Los tres escalones van por su cuenta ---
@@ -375,13 +375,13 @@ func _probar_contadores_independientes() -> void:
 	var p := _pj()
 	var rng := _rng(8)
 	for i in 50:
-		Game.tirar_meditacion(p, rng, _pool(), _tochos)
+		Game.gacha.tirar_meditacion(p, rng, _pool(), _tochos)
 	_ok("tras 50 tiradas el de épico se ha reiniciado", _cuenta(p, Upgrades.Rareza.EPICO) == 0)
 	_ok("pero el de legendario sigue contando (va por 50)",
 		_cuenta(p, Upgrades.Rareza.LEGENDARIO) == 50)
 	_ok("y el de mítico también", _cuenta(p, Upgrades.Rareza.MITICO) == 50)
 	for i in 150:
-		Game.tirar_meditacion(p, rng, _pool(), _tochos)
+		Game.gacha.tirar_meditacion(p, rng, _pool(), _tochos)
 	_ok("en la 200 se reinician los tres",
 		_cuenta(p, Upgrades.Rareza.EPICO) == 0 and _cuenta(p, Upgrades.Rareza.LEGENDARIO) == 0
 		and _cuenta(p, Upgrades.Rareza.MITICO) == 0)
@@ -395,11 +395,11 @@ func _probar_por_personaje() -> void:
 	var otro := _pj()
 	var rng := _rng(600)
 	for i in 49:
-		Game.tirar_meditacion(uno, rng, _pool(), _tochos)
+		Game.gacha.tirar_meditacion(uno, rng, _pool(), _tochos)
 	_ok("el que medita va por 49", _cuenta(uno, Upgrades.Rareza.EPICO) == 49)
 	_ok("y el otro sigue a 0: no le han gastado su pity",
 		_cuenta(otro, Upgrades.Rareza.EPICO) == 0)
-	var falta: Dictionary = Game.gacha_pity_restante(otro)
+	var falta: Dictionary = Game.gacha.gacha_pity_restante(otro)
 	_ok("al otro le siguen faltando sus 50", int(falta[Upgrades.Rareza.EPICO]) == 50)
 
 
@@ -411,12 +411,12 @@ func _probar_por_banner() -> void:
 	var p := _pj()
 	var rng := _rng(1500)
 	for i in 40:
-		Game.tirar_meditacion(p, rng, _pool(Game.BANNER_ATAQUE), _tochos, Game.BANNER_ATAQUE)
+		Game.gacha.tirar_meditacion(p, rng, _pool(Game.gacha.BANNER_ATAQUE), _tochos, Game.gacha.BANNER_ATAQUE)
 	_ok("40 tiradas en el de ataque cuentan ahí",
-		_cuenta(p, Upgrades.Rareza.EPICO, Game.BANNER_ATAQUE) == 40)
+		_cuenta(p, Upgrades.Rareza.EPICO, Game.gacha.BANNER_ATAQUE) == 40)
 	_ok("y el de imbuiciones sigue a 0",
 		_cuenta(p, Upgrades.Rareza.EPICO, Game.BANNER_IMBUICIONES) == 0)
-	var falta: Dictionary = Game.gacha_pity_restante(p, Game.BANNER_IMBUICIONES)
+	var falta: Dictionary = Game.gacha.gacha_pity_restante(p, Game.BANNER_IMBUICIONES)
 	_ok("al de imbuiciones le faltan sus 50 enteras",
 		int(falta[Upgrades.Rareza.EPICO]) == 50)
 
@@ -459,7 +459,7 @@ func _reparto_con_biblioteca(todo_leido: bool) -> Dictionary:
 	var cuenta := {"g": 0, "s": 0, "r": 0, "vacias": 0}
 	for i in n:
 		_sin_pity(p)
-		var t: Dictionary = Game.tirar_meditacion(p, rng, _pool(), _tochos)
+		var t: Dictionary = Game.gacha.tirar_meditacion(p, rng, _pool(), _tochos)
 		var c2: ConsumableData = t.get("item")
 		if c2 == null:
 			cuenta["vacias"] = int(cuenta["vacias"]) + 1
@@ -477,14 +477,14 @@ func _probar_guardado() -> void:
 	Game.gacha_historial.clear()
 	var lider: PersonajeData = Game.lider()
 	lider.gacha_pity.clear()
-	var est: Dictionary = Game.gacha_estado(lider, Game.BANNER_ATAQUE)
+	var est: Dictionary = Game.gacha.gacha_estado(lider, Game.gacha.BANNER_ATAQUE)
 	est["n"][Upgrades.Rareza.EPICO] = 37
 	est["n"][Upgrades.Rareza.LEGENDARIO] = 87
 	est["cola"] = [Upgrades.Rareza.LEGENDARIO]
 	lider.gacha_total = 137
 	# Y el CUPO del novato, que es del mundo y va por su cuenta.
 	Game.tiradas_novato = 12
-	Game.gacha_apuntar(lider, _grimorio_consumible(), Upgrades.Rareza.EPICO)
+	Game.gacha.gacha_apuntar(lider, _grimorio_consumible(), Upgrades.Rareza.EPICO)
 	var d: SaveData = Game.exportar_partida()
 	_ok("el save se lleva el pity del líder, por banner",
 		int(((d.player_gacha_pity.get(&"ataque", {}) as Dictionary).get("n", {}) as Dictionary)
@@ -505,7 +505,7 @@ func _probar_guardado() -> void:
 	_ok("al cargar vuelve el pity del líder",
 		_cuenta(l2, Upgrades.Rareza.EPICO) == 37 and _cuenta(l2, Upgrades.Rareza.LEGENDARIO) == 87)
 	_ok("y la cola pendiente",
-		(Game.gacha_estado(l2, Game.BANNER_ATAQUE)["cola"] as Array).size() == 1)
+		(Game.gacha.gacha_estado(l2, Game.gacha.BANNER_ATAQUE)["cola"] as Array).size() == 1)
 	_ok("y el cupo del novato", Game.tiradas_novato == 12)
 	_ok("y el historial, sin arrastrar lo que había en memoria",
 		Game.gacha_historial.size() == 1
@@ -513,10 +513,10 @@ func _probar_guardado() -> void:
 	# EL HISTORIAL SE CORTA: va dentro del SaveData, y sin tope una partida larga se lleva miles de
 	# diccionarios en cada guardado.
 	Game.gacha_historial.clear()
-	for i in Game.GACHA_HISTORIAL_MAX + 50:
-		Game.gacha_apuntar(l2, _grimorio_consumible(), 0)
-	_ok("el historial se corta en %d" % Game.GACHA_HISTORIAL_MAX,
-		Game.gacha_historial.size() == Game.GACHA_HISTORIAL_MAX)
+	for i in Game.gacha.GACHA_HISTORIAL_MAX + 50:
+		Game.gacha.gacha_apuntar(l2, _grimorio_consumible(), 0)
+	_ok("el historial se corta en %d" % Game.gacha.GACHA_HISTORIAL_MAX,
+		Game.gacha_historial.size() == Game.gacha.GACHA_HISTORIAL_MAX)
 
 
 # --- 10) LA MIGRACION de las partidas de antes de los banners ---
@@ -529,19 +529,19 @@ func _probar_migracion() -> void:
 	p.gacha_pity.clear()
 	p.gacha_n50 = 31
 	p.gacha_n200 = 180
-	Game.gacha_migrar_pity(p)
+	Game.gacha.gacha_migrar_pity(p)
 	_ok("el de épico llega al banner de ataque", _cuenta(p, Upgrades.Rareza.EPICO) == 31)
 	_ok("y el de legendario también", _cuenta(p, Upgrades.Rareza.LEGENDARIO) == 180)
 	_ok("los contadores viejos quedan a cero: no se cobra dos veces",
 		p.gacha_n50 == 0 and p.gacha_n200 == 0)
 	# El de legendario estaba en 200 y ahora esta en 100: el que venia con 180 encima ya lo tiene
 	# vencido, y se lo cobra en la siguiente tirada. Le debiamos una.
-	var falta: Dictionary = Game.gacha_pity_restante(p)
+	var falta: Dictionary = Game.gacha.gacha_pity_restante(p)
 	_ok("con 180 acumuladas, el legendario le toca YA (faltan %d)"
 		% int(falta[Upgrades.Rareza.LEGENDARIO]), int(falta[Upgrades.Rareza.LEGENDARIO]) == 0)
 	# Y NO SE VUELVE A MIGRAR: si volviera a entrar, machacaria lo que lleve acumulado desde entonces.
 	p.gacha_n50 = 999
-	Game.gacha_migrar_pity(p)
+	Game.gacha.gacha_migrar_pity(p)
 	_ok("y no vuelve a migrar (no machaca lo de después)",
 		_cuenta(p, Upgrades.Rareza.EPICO) == 31)
 

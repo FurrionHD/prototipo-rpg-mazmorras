@@ -80,7 +80,7 @@ static func _acompana_a(mat: MaterialData, metal: MaterialData) -> bool:
 const METALURGIA_MAX := 0.35   # tope de la probabilidad de subir de categoria
 const METALURGIA_K := 30.0     # exp para llegar a ~63% del tope
 
-# El input `factor` es el FACTOR DE RANGO del oficio (0..1; ver Game.factor_desarrollo): 0 = no
+# El input `factor` es el FACTOR DE RANGO del oficio (0..1; ver Game.desarrollos.factor_desarrollo): 0 = no
 # tienes el desarrollo, 1 = rango S. El bonus escala LINEAL con el rango (antes era una curva por exp).
 static func prob_subir_calidad(factor: float) -> float:
 	return METALURGIA_MAX * clampf(factor, 0.0, 1.0)

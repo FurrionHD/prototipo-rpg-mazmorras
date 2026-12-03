@@ -218,7 +218,7 @@ func _ready() -> void:
 	# El oficio se marca EN EL RETRATO, no escrito en la ficha.
 	var con: int = 0
 	for p in gente:
-		if Game.desarrollo_rango("peleteria", p as PersonajeData) > 0:
+		if Game.desarrollos.desarrollo_rango("peleteria", p as PersonajeData) > 0:
 			con += 1
 	_ok("alguien de la plantilla tiene Peletería (si no, la marca no prueba nada)", con > 0)
 	_ok("y empieza por el líder", Game.artesano("peleteria") == Game.lider())

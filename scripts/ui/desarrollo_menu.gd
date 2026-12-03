@@ -138,7 +138,7 @@ func _rebuild_real() -> void:
 	MenuScaffold.nota(_side, "[Esc]: volver al altar sin subir." if _desde_altar
 		else "[Esc]: aplazar la subida.")
 
-	var disp: Array = Game.desarrollos_disponibles()
+	var disp: Array = Game.desarrollos.desarrollos_disponibles()
 	if disp.is_empty():
 		MenuScaffold.titulo(_lista, "Nada que aprender todavía", 15)
 		MenuScaffold.nota(_lista, "Las que ya tienes siguen subiendo de rango solas. Puedes ascender igual.")

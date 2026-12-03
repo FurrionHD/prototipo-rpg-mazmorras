@@ -2360,7 +2360,7 @@ func _begin_player_turn() -> void:
 	# turno. Va DESPUES del DoT (el veneno te pega igual, esto solo lo compensa un poco) pero
 	# ANTES del corte por aturdido: es pasiva, y un turno perdido no la apaga. El rango es el de
 	# SU ficha: cada uno tiene sus desarrollos.
-	var autoreg: float = Game.factor_desarrollo("autorregeneracion", Game.pj_de_combatant(_player))
+	var autoreg: float = Game.desarrollos.factor_desarrollo("autorregeneracion", Game.pj_de_combatant(_player))
 	if autoreg > 0.0:
 		var antes: float = _player.current_hp
 		_player.heal(_player.max_hp * AUTORREGEN_PCT * autoreg)

@@ -52,7 +52,7 @@ enum Alcance { OBJETIVO, ADYACENTES, TODOS }
 # longitud del recitado no dice nada del poder. "Cuanto vale este hechizo" es una decision de
 # diseño, y las decisiones de diseño se escriben, no se adivinan.
 #
-# Manda el REPARTO DEL GACHA (ver Game.PESO_RAREZA_GRIMORIO): cada banda tiene su peso y dentro de
+# Manda el REPARTO DEL GACHA (ver Game.gacha.PESO_RAREZA_GRIMORIO): cada banda tiene su peso y dentro de
 # la banda se reparte a partes iguales. Por eso añadir un hechizo nuevo NO toca codigo — entra en
 # su banda y el reparto se recoloca solo.
 #

@@ -401,7 +401,7 @@ func pintar_artesanos(oficio: String, icono: String, pista: String) -> void:
 	(_fila_artesano.get_parent().get_parent() as Control).visible = gente.size() > 1
 	var con_oficio: Array = []
 	for i in gente.size():
-		if Game.desarrollo_rango(oficio, gente[i] as PersonajeData) > 0:
+		if Game.desarrollos.desarrollo_rango(oficio, gente[i] as PersonajeData) > 0:
 			con_oficio.append(i)
 	MenuScaffold.retratos(_fila_artesano, gente, gente.find(Game.artesano(oficio)), Game.party.size(),
 		_on_artesano, con_oficio, icono, pista)

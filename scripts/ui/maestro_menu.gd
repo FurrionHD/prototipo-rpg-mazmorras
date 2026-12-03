@@ -478,7 +478,7 @@ func _rebuild_real() -> void:
 		(_tab_buttons[i] as Button).button_pressed = (i == _tab)
 	# LOS RETRATOS, en TECNICAS y en MEDITACION pero NO en la biblioteca.
 	#
-	# En Meditación no son decoracion: el sesgo del gacha va POR PERSONAJE (ver Game.pesos_grimorio),
+	# En Meditación no son decoracion: el sesgo del gacha va POR PERSONAJE (ver Game.gacha.pesos_grimorio),
 	# asi que quien este elegido cambia lo que te va a tocar, y mandarte a otra pantalla a elegirlo
 	# seria esconder la mitad del mecanismo.
 	#
@@ -590,7 +590,7 @@ func _pintar_armas(pj: PersonajeData) -> void:
 #    - TODO LO DEMAS -- probabilidades, lista de lo que puede caer, historial -- detras del boton de
 #      detalles, en un modal de dos pestañas.
 #
-#  Y LA TABLA NO LLEVA NI UN NUMERO ESCRITO A MANO: sale de Game.probs_grimorio con el pool y el
+#  Y LA TABLA NO LLEVA NI UN NUMERO ESCRITO A MANO: sale de Game.gacha.probs_grimorio con el pool y el
 #  personaje de verdad. Una pantalla de porcentajes copiada a mano es la que miente en cuanto
 #  alguien toca un peso, y encima nadie se entera hasta que se juega.
 # ============================================================
@@ -604,14 +604,14 @@ func _pintar_meditacion(pj: PersonajeData) -> void:
 	# son las de ESA misma tanda, la que acaba de cerrar el cupo, y borrarlas dejaria la ultima tirada
 	# del mundo sin enseñar.
 	if _banner_agotado(_banner_idx):
-		_banner_idx = Game.BANNER_ATAQUE
+		_banner_idx = Game.gacha.BANNER_ATAQUE
 	# LAS DOS COLUMNAS DEL ESQUELETO, FUERA. El cartel ocupa la pantalla entera; con el split debajo
 	# se veian los separadores y el hueco de la ficha por detras.
 	if _split != null:
 		_split.visible = false
 	_montar_capa_med()
 	_capa_med.visible = true
-	_banner.refrescar(pj, _pool_grimorios(), _banner_nombre(), Game.banner(_banner_idx))
+	_banner.refrescar(pj, _pool_grimorios(), _banner_nombre(), Game.gacha.banner(_banner_idx))
 	_refrescar_botones_med()
 
 	# Si los detalles estan abiertos, se vuelven a montar: sus probabilidades son LAS DEL PERSONAJE
@@ -681,7 +681,7 @@ var _lbl_pity: Label = null
 # QUE BANNER ESTA ABIERTO. Es de la PANTALLA y no de la partida: al cerrar el menu se olvida y la
 # proxima vez se entra por el de ataque, que es el de siempre. Guardarlo en el save seria una linea
 # mas en el guardado a cambio de nada -- nadie echa de menos "el banner en el que estaba".
-var _banner_idx: int = Game.BANNER_ATAQUE
+var _banner_idx: int = Game.gacha.BANNER_ATAQUE
 
 
 # ------------------------------------------------------------
@@ -718,7 +718,7 @@ func _montar_pestanas_banner() -> void:
 	# botonera (que empieza en -66) hay sitio de sobra para tres de 64.
 	_col_banners.set_anchors_preset(Control.PRESET_CENTER_LEFT)
 	_col_banners.offset_left = 24
-	_col_banners.offset_top = -float(Game.BANNERS.size()) * (BANNER_ALTO + 10) * 0.5
+	_col_banners.offset_top = -float(Game.gacha.BANNERS.size()) * (BANNER_ALTO + 10) * 0.5
 	_col_banners.add_theme_constant_override("separation", 10)
 	# Igual que el cartel y la botonera: por encima de los muñecos de los retratos, que dibujan con z
 	# ABSOLUTO y se colarian por delante. 2700 para quedar sobre el cartel (2500), que si no le pisa
@@ -726,7 +726,7 @@ func _montar_pestanas_banner() -> void:
 	_col_banners.z_index = 2700
 	_capa_med.add_child(_col_banners)
 	_pest_banner.clear()
-	for i in Game.BANNERS.size():
+	for i in Game.gacha.BANNERS.size():
 		var bt := Button.new()
 		bt.flat = true
 		bt.custom_minimum_size = Vector2(BANNER_ANCHO, BANNER_ALTO)
@@ -762,7 +762,7 @@ func _pintar_pestanas_banner() -> void:
 		var bt: Button = _pest_banner[i]
 		# LA GASTADA NI SE PINTA. Se esconde en vez de sacarla del arbol porque el VBox no le guarda
 		# sitio a un hijo invisible, asi que la columna se cierra sola, y porque _pest_banner sigue
-		# indexado por el numero de banner: sacar una desalinearia la lista con Game.BANNERS.
+		# indexado por el numero de banner: sacar una desalinearia la lista con Game.gacha.BANNERS.
 		bt.visible = not _banner_agotado(i)
 		if bt.visible:
 			vis += 1
@@ -784,8 +784,8 @@ func _pintar_pestanas_banner() -> void:
 # destacado grande. El color dice la rareza de ese destacado.
 func _dibujar_pestana(c: Control, i: int) -> void:
 	var sel: bool = i == _banner_idx
-	var b: Dictionary = Game.banner(i)
-	var pool: Array = Game.pool_banner(_todos_los_grimorios(), i)
+	var b: Dictionary = Game.gacha.banner(i)
+	var pool: Array = Game.gacha.pool_banner(_todos_los_grimorios(), i)
 	var mejor: SpellData = null
 	for s in pool:
 		if s != null and (mejor == null or int(s.rareza) > int(mejor.rareza)):
@@ -875,7 +875,7 @@ func _dibujar_pestana(c: Control, i: int) -> void:
 # Lo que dice la etiqueta de arriba de cada pestaña. Se DERIVA de la ficha del banner y no se escribe
 # a mano: el de cupo se llama por su cupo, y los demas por su tema.
 func _etiqueta_banner(i: int) -> String:
-	var b: Dictionary = Game.banner(i)
+	var b: Dictionary = Game.gacha.banner(i)
 	if int(b.get("cupo", 0)) > 0:
 		return "NOVATO"
 	var q = b.get("imbuiciones", null)
@@ -904,24 +904,24 @@ func _refrescar_botones_med() -> void:
 	MenuScaffold.retratos(_fila_retratos_med, _gente(), _pj_sel, Game.party.size(), _pick_persona)
 	_lbl_pity.text = _texto_pity(_pj())
 	_pintar_pestanas_banner()
-	var b: Dictionary = Game.banner(_banner_idx)
+	var b: Dictionary = Game.gacha.banner(_banner_idx)
 	# CON CUPO AGOTADO se apagan los dos botones, y esa es la unica razon por la que el x10 se apaga:
 	# mientras quede aunque sea UNA tirada sigue encendido, porque el x10 con cupo corto tira lo que
 	# queda y cobra por ello. Apagarlo al bajar de diez dejaba el final del cupo inalcanzable salvo de
 	# una en una.
 	var quedan: int = _quedan_del_cupo()
 	var agotado: bool = quedan == 0
-	# LOS PRECIOS SALEN DE Game.gacha_precio_tanda, no de multiplicar aqui: es la MISMA cuenta con la
+	# LOS PRECIOS SALEN DE Game.gacha.gacha_precio_tanda, no de multiplicar aqui: es la MISMA cuenta con la
 	# que se cobra unas lineas mas abajo, asi que el boton no puede prometer un precio y la caja
 	# aplicar otro. Y es lo que hace que la tirada de bienvenida se lea "Gratis" sin un if de pantalla.
 	var ya: int = Net.hogar.tiradas_novato_visibles()
-	var c1: int = Game.gacha_precio_tanda(_banner_idx, ya, 1)
+	var c1: int = Game.gacha.gacha_precio_tanda(_banner_idx, ya, 1)
 	_bt_x1.text = "Meditar ×1      %s" % _precio_txt(c1)
 	_bt_x1.disabled = agotado or not Game.puede_pagar(c1)
 	# Con menos de 10 de cupo, el boton dice lo que va a pasar de verdad: cuantas van a caer y cuanto
 	# cuestan. Un boton que promete diez y da tres es la clase de mentira que no se perdona en un gacha.
 	var n10: int = quedan if quedan > 0 and quedan < 10 else 10
-	var c10: int = Game.gacha_precio_tanda(_banner_idx, ya, n10)
+	var c10: int = Game.gacha.gacha_precio_tanda(_banner_idx, ya, n10)
 	if n10 != 10:
 		_bt_x10.text = "Meditar ×%d      %s" % [n10, _precio_txt(c10)]
 		_bt_x10.disabled = not Game.puede_pagar(c10)
@@ -930,7 +930,7 @@ func _refrescar_botones_med() -> void:
 		# gratis dentro se cobran nueve SUELTAS y el pack no se aplica -- da la casualidad de que en el
 		# novato las nueve sueltas valen lo mismo que el pack (4.500), asi que decir "pagas 9" ahi seria
 		# cierto en monedas y falso en el motivo, y ademas se callaria justo el gancho.
-		var gratis: int = Game.gacha_gratis_en_tanda(_banner_idx, ya, n10)
+		var gratis: int = Game.gacha.gacha_gratis_en_tanda(_banner_idx, ya, n10)
 		var coletilla: String = ""
 		if gratis > 0:
 			coletilla = "  (%s gratis)" % ("1" if gratis == 1 else str(gratis))
@@ -953,7 +953,7 @@ func _quedan_del_cupo() -> int:
 
 
 func _quedan_del_cupo_de(i: int) -> int:
-	var cupo: int = int(Game.banner(i).get("cupo", 0))
+	var cupo: int = int(Game.gacha.banner(i).get("cupo", 0))
 	if cupo <= 0:
 		return -1
 	return maxi(0, cupo - Net.hogar.tiradas_novato_visibles())
@@ -975,7 +975,7 @@ func _banner_agotado(i: int) -> bool:
 # boton y no en el cartel: en el cartel esta la REGLA, que se lee una vez, y aqui la CUENTA, que se
 # mira en cada tirada.
 #
-# LOS NUMEROS SALEN DE Game.gacha_pity_restante, NO de restar aqui: si esta pantalla hiciera su
+# LOS NUMEROS SALEN DE Game.gacha.gacha_pity_restante, NO de restar aqui: si esta pantalla hiciera su
 # propia cuenta, el dia que el pity cambie de escalones diria una cosa y el sorteo haria otra, y el
 # jugador se fiaria de la pantalla.
 func _texto_pity(pj: PersonajeData) -> String:
@@ -983,19 +983,19 @@ func _texto_pity(pj: PersonajeData) -> String:
 	# siguiente garantizado sino cuantas tiradas le quedan al mundo, que es lo que decide si tiras hoy.
 	var quedan: int = _quedan_del_cupo()
 	if quedan >= 0:
-		var cupo: int = int(Game.banner(_banner_idx).get("cupo", 0))
+		var cupo: int = int(Game.gacha.banner(_banner_idx).get("cupo", 0))
 		if quedan == 0:
 			return "Agotado:  las %d tiradas de este mundo ya se han gastado" % cupo
 		# LA GRATIS MANDA SOBRE TODO LO DEMAS mientras quede: es lo que decide si tiras AHORA, que es
 		# para lo que esta esta linea. La cuenta del cupo sigue estando en el cartel.
-		var free: int = Game.gacha_gratis_en_tanda(_banner_idx, Net.hogar.tiradas_novato_visibles(), 10)
+		var free: int = Game.gacha.gacha_gratis_en_tanda(_banner_idx, Net.hogar.tiradas_novato_visibles(), 10)
 		if free > 0:
-			var seguro: bool = int(Game.banner(_banner_idx).get("gratis_garantiza", -1)) >= 0
+			var seguro: bool = int(Game.gacha.banner(_banner_idx).get("gratis_garantiza", -1)) >= 0
 			if free == 1:
 				return "La primera tirada es gratis%s" % ("  ·  y asegura grimorio" if seguro else "")
 			return "Las %d primeras tiradas son gratis%s" % [
 				free, "  ·  y aseguran grimorio" if seguro else ""]
-		var g: int = int(Game.banner(_banner_idx).get("cupo_garantiza", -1))
+		var g: int = int(Game.gacha.banner(_banner_idx).get("cupo_garantiza", -1))
 		var txt: String = "Quedan %d de %d tiradas en este mundo" % [quedan, cupo]
 		if g >= 0:
 			txt += "   ·   la última garantiza %s" % _nombre_rareza(g).to_lower()
@@ -1003,9 +1003,9 @@ func _texto_pity(pj: PersonajeData) -> String:
 	# LOS ESCALONES SE RECORREN, no se escriben: el dia que un banner tenga otros, esta linea los dice
 	# sin tocarla. Antes estaban los dos a mano ("épico ... legendario ...") y al entrar el tercero la
 	# pantalla se habria callado el del mítico sin que saltara nada.
-	var falta: Dictionary = Game.gacha_pity_restante(pj, _banner_idx)
+	var falta: Dictionary = Game.gacha.gacha_pity_restante(pj, _banner_idx)
 	var partes: PackedStringArray = []
-	for r in Game._pity_por_rareza(Game.banner(_banner_idx).get("pity", {})):
+	for r in Game.gacha._pity_por_rareza(Game.gacha.banner(_banner_idx).get("pity", {})):
 		partes.append("%s %s" % [_nombre_rareza(int(r)).to_lower(), _cuantas(int(falta[r]))])
 	if partes.is_empty():
 		return ""
@@ -1038,7 +1038,7 @@ func _meditar_x10() -> void:
 
 
 # UNA TANDA DE TIRADAS. Cobra UNA VEZ por la tanda (por eso la x10 puede tener descuento) y despues
-# tira: Game.tirar_meditacion no cobra ni entrega nada a proposito, para que se pueda tirar diez mil
+# tira: Game.gacha.tirar_meditacion no cobra ni entrega nada a proposito, para que se pueda tirar diez mil
 # veces en el visor sin tocar la partida.
 func _meditar(cuantas: int) -> void:
 	if _de_encargo_avisa(_pj()):
@@ -1047,13 +1047,13 @@ func _meditar(cuantas: int) -> void:
 	# novato las lleva el HOST, asi que cobrar primero y preguntar despues es pagar 4500 y que te
 	# digan que no quedan. Ademas la respuesta puede ser PARCIAL (pides 10, quedan 3), y entonces
 	# tanto el precio como el numero de tiradas son otros.
-	if int(Game.banner(_banner_idx).get("cupo", 0)) > 0:
+	if int(Game.gacha.banner(_banner_idx).get("cupo", 0)) > 0:
 		_pidiendo_cupo = cuantas
 		Net.hogar.pedir_tiradas_novato(cuantas)
 		return
 	# Sin cupo, 'ya' da igual (esos banners no tienen tiradas gratis) pero se pasa el de verdad: el
 	# dia que un banner grande regale la primera, esta linea ya esta bien.
-	_meditar_ya(cuantas, Game.gacha_precio_tanda(_banner_idx, Net.hogar.tiradas_novato_visibles(), cuantas))
+	_meditar_ya(cuantas, Game.gacha.gacha_precio_tanda(_banner_idx, Net.hogar.tiradas_novato_visibles(), cuantas))
 
 
 # Lo que el host (o yo mismo, en solitario) me ha concedido del cupo. 'k' puede ser MENOS de lo que
@@ -1071,16 +1071,16 @@ func _cupo_concedido(k: int) -> void:
 	# EL PRECIO SE CALCULA CON LO CONCEDIDO Y CON LO YA GASTADO, no con lo pedido: el host acaba de
 	# apuntar las k tiradas, asi que las de esta tanda son las que van de 'ya + 1' a 'ya + k' -- y ahi
 	# dentro puede estar la primera del mundo, que es gratis. (El descuento del pack solo sale si se
-	# pagan las diez; eso lo decide Game.gacha_precio_tanda.)
+	# pagan las diez; eso lo decide Game.gacha.gacha_precio_tanda.)
 	var ya: int = maxi(0, Net.hogar.tiradas_novato_visibles() - k)
-	var precio: int = Game.gacha_precio_tanda(_banner_idx, ya, k)
+	var precio: int = Game.gacha.gacha_precio_tanda(_banner_idx, ya, k)
 	if k < pedidas:
 		_aviso_cupo_corto = k
 	_meditar_ya(k, precio)
 
 
 # EL NUMERO DE TIRADA DEL MUNDO de la ULTIMA de esta tanda. Hace falta para saber cual de las diez es
-# la que cierra el cupo y se lleva el garantizado de despedida: Game.tirar_meditacion no puede
+# la que cierra el cupo y se lleva el garantizado de despedida: Game.gacha.tirar_meditacion no puede
 # mirarlo por su cuenta porque en una x10 valdria lo mismo en las diez llamadas.
 var _pidiendo_cupo: int = 0
 var _aviso_cupo_corto: int = 0
@@ -1100,7 +1100,7 @@ func _meditar_ya(cuantas: int, precio: int) -> void:
 	var tochos: Array = _pool_tochos()
 	# UN RNG NUEVO POR TANDA, sin semilla fija: aqui se quiere azar de verdad. El parametro existe
 	# para que el visor pueda repetir una racha y, el dia que esto vaya por red, para que las tire
-	# el host con su semilla (ver Game.sortear_grimorio).
+	# el host con su semilla (ver Game.gacha.sortear_grimorio).
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	_revelado.clear()
@@ -1110,13 +1110,13 @@ func _meditar_ya(cuantas: int, precio: int) -> void:
 		# hoy y las de delante van restando. De ese numero salen los dos garantizados sueltos: el de
 		# bienvenida (la primera del mundo) y el de despedida (la que cierra el cupo).
 		var num: int = Net.hogar.tiradas_novato_visibles() - (cuantas - 1 - i)
-		var garantiza: int = Game.gacha_garantia_suelta(_banner_idx, num)
-		var t: Dictionary = Game.tirar_meditacion(pj, rng, pool, tochos, _banner_idx, garantiza)
+		var garantiza: int = Game.gacha.gacha_garantia_suelta(_banner_idx, num)
+		var t: Dictionary = Game.gacha.tirar_meditacion(pj, rng, pool, tochos, _banner_idx, garantiza)
 		var c: ConsumableData = t.get("item")
 		if c == null:
 			continue
 		Game.add_consumable(c, 1)
-		Game.gacha_apuntar(pj, c, int(t.get("pity", -1)))
+		Game.gacha.gacha_apuntar(pj, c, int(t.get("pity", -1)))
 		_revelado.append(t)
 	if _aviso_cupo_corto > 0:
 		_aviso = "Solo quedaban %d tiradas en este mundo." % _aviso_cupo_corto
@@ -1890,7 +1890,7 @@ func _con_puntos(n: int) -> String:
 	return out
 
 
-# LA TABLA. No lleva ni un numero escrito a mano: sale de Game.probs_grimorio con el pool y el
+# LA TABLA. No lleva ni un numero escrito a mano: sale de Game.gacha.probs_grimorio con el pool y el
 # personaje de verdad. Una pantalla de porcentajes copiada a mano es la que miente en cuanto alguien
 # toca un peso, y encima nadie se entera hasta que se juega.
 #
@@ -1902,7 +1902,7 @@ func _tabla_probs(pj: PersonajeData, vb: VBoxContainer) -> void:
 	if pool.is_empty():
 		MenuScaffold.nota(vb, "(no hay ningún grimorio en el repertorio)")
 		return
-	var probs: Dictionary = Game.probs_grimorio(pool, pj)
+	var probs: Dictionary = Game.gacha.probs_grimorio(pool, pj)
 
 	# POR BANDA, no hechizo a hechizo: dieciseis lineas de porcentaje no se leen. Lo que se viene a
 	# saber aqui es "cuanto cuesta un legendario", y eso es una fila por rareza.
@@ -2073,10 +2073,10 @@ const MODAL_TAB_ANCHO := 180
 func _pintar_detalles_probs(pj: PersonajeData, vb: VBoxContainer) -> void:
 	MenuScaffold.titulo(vb, "QUÉ PUEDE CAER", 14)
 	MenuScaffold.nota(vb, "Cada tirada saca un libro. Primero se decide de qué clase es:")
-	_fila_reparto(vb, "Grimorio", Game.GACHA_P_GRIMORIO, "enseña un hechizo", AMBAR)
-	_fila_reparto(vb, "Tomo de sabiduría", Game.GACHA_P_TOMO_SABIO, "da excelia mágica al leerlo",
+	_fila_reparto(vb, "Grimorio", Game.gacha.GACHA_P_GRIMORIO, "enseña un hechizo", AMBAR)
+	_fila_reparto(vb, "Tomo de sabiduría", Game.gacha.GACHA_P_TOMO_SABIO, "da excelia mágica al leerlo",
 		VERDE)
-	_fila_reparto(vb, "Curiosidad", 1.0 - Game.GACHA_P_GRIMORIO - Game.GACHA_P_TOMO_SABIO,
+	_fila_reparto(vb, "Curiosidad", 1.0 - Game.gacha.GACHA_P_GRIMORIO - Game.gacha.GACHA_P_TOMO_SABIO,
 		"para la biblioteca", GRIS)
 	MenuScaffold.nota(vb, "Las curiosidades que ya te has leído no vuelven a salir.")
 
@@ -2089,7 +2089,7 @@ func _pintar_detalles_probs(pj: PersonajeData, vb: VBoxContainer) -> void:
 	MenuScaffold.titulo(vb, "GARANTIZADOS", 14)
 	# DERIVADO de la ficha del banner y recorriendo los escalones: escribirlos a mano aqui es la forma
 	# clasica de que la pantalla siga prometiendo lo de antes cuando se muevan.
-	var b: Dictionary = Game.banner(_banner_idx)
+	var b: Dictionary = Game.gacha.banner(_banner_idx)
 	var cupo: int = int(b.get("cupo", 0))
 	if cupo > 0:
 		MenuScaffold.nota(vb, "Este rito se abre %d veces en todo el mundo, y se acabó. "
@@ -2107,7 +2107,7 @@ func _pintar_detalles_probs(pj: PersonajeData, vb: VBoxContainer) -> void:
 				txt += ", y cae grimorio seguro: la rareza ya es cosa del azar"
 			MenuScaffold.nota(vb, txt + ". Y también es del mundo: la regala el primero que se siente.")
 	else:
-		for r in Game._pity_por_rareza(b.get("pity", {})):
+		for r in Game.gacha._pity_por_rareza(b.get("pity", {})):
 			MenuScaffold.nota(vb, "Cada %d tiradas, un grimorio %s o mejor."
 				% [int(b["pity"][r]), _nombre_rareza(int(r)).to_lower()])
 		MenuScaffold.nota(vb, "Se cuentan tiradas, no la racha: que te salga uno bueno por suerte no "
@@ -2324,14 +2324,14 @@ func _fecha_corta(unix: int) -> String:
 	return "%02d-%02d %02d:%02d" % [int(t["day"]), int(t["month"]), int(t["hour"]), int(t["minute"])]
 
 
-# EL NOMBRE Y EL POOL DE CADA BANNER viven en Game.BANNERS, junto al precio y al pity: son lo que
+# EL NOMBRE Y EL POOL DE CADA BANNER viven en Game.gacha.BANNERS, junto al precio y al pity: son lo que
 # define un banner y no tienen por que estar repartidos entre el motor y la pantalla. Aqui solo se
 # leen.
 #
 # EL NOMBRE ES PROPIO, no una formula del tipo "el circulo de <el tomo mas raro>". Se probo derivarlo
 # y no vale: cada banner se llama como se llama, igual que en cualquier gacha.
 func _banner_nombre() -> String:
-	return String(Game.banner(_banner_idx).get("nombre", ""))
+	return String(Game.gacha.banner(_banner_idx).get("nombre", ""))
 
 
 # TODO el catalogo: los hechizos que tienen grimorio. Sale del manifiesto y no de escanear la carpeta
@@ -2363,7 +2363,7 @@ func _todos_los_grimorios() -> Array:
 # misma cuenta que usa el sorteo, y tenerla dos veces es como la tabla de probabilidades acaba
 # prometiendo una cosa y la ruleta dando otra.
 func _pool_grimorios() -> Array:
-	return Game.pool_banner(_todos_los_grimorios(), _banner_idx)
+	return Game.gacha.pool_banner(_todos_los_grimorios(), _banner_idx)
 
 
 func _nombre_rareza(r: int) -> String:
@@ -2393,7 +2393,7 @@ func _pintar_biblioteca(_pj: PersonajeData) -> void:
 		if not secciones.has(s):
 			secciones[s] = []
 		(secciones[s] as Array).append(c)
-		if Game.tomo_leido(c.tomo_id):
+		if Game.gacha.tomo_leido(c.tomo_id):
 			leidos += 1
 
 	MenuScaffold.titulo(_lista, "BIBLIOTECA", 14)
@@ -2407,7 +2407,7 @@ func _pintar_biblioteca(_pj: PersonajeData) -> void:
 		var libros: Array = secciones[nombre]
 		var n_leidos: int = 0
 		for c in libros:
-			if Game.tomo_leido(c.tomo_id):
+			if Game.gacha.tomo_leido(c.tomo_id):
 				n_leidos += 1
 		_lista.add_child(HSeparator.new())
 		MenuScaffold.titulo(_lista, "%s   %d / %d" % [nombre.to_upper(), n_leidos, libros.size()], 13)
@@ -2422,7 +2422,7 @@ func _pintar_biblioteca(_pj: PersonajeData) -> void:
 
 	# LA FICHA DE LA DERECHA: el texto del libro que hayas abierto. Es el sitio donde se LEE, que es
 	# para lo que existe la biblioteca — el libro se gasta, el texto no.
-	if _libro_abierto == null or not Game.tomo_leido(_libro_abierto.tomo_id):
+	if _libro_abierto == null or not Game.gacha.tomo_leido(_libro_abierto.tomo_id):
 		MenuScaffold.nota(_content, "Elige un libro de la lista para releerlo.")
 		return
 	var c2: ConsumableData = _libro_abierto
@@ -2453,7 +2453,7 @@ func _pintar_biblioteca(_pj: PersonajeData) -> void:
 # Una entrada de la biblioteca. Sin leer sale en gris y SIN TITULO: enseñar el titulo de lo que no
 # has leido es medio spoiler del chiste, y ademas quita las ganas de buscarlo.
 func _celda_libro(grid: GridContainer, c: ConsumableData) -> void:
-	var leido: bool = Game.tomo_leido(c.tomo_id)
+	var leido: bool = Game.gacha.tomo_leido(c.tomo_id)
 	var b := Button.new()
 	# 38 y no 34 (06/11): cabe el libro de 32 px, y los no leidos miden lo mismo para que las filas casen.
 	b.custom_minimum_size = Vector2(0, 38)

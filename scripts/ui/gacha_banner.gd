@@ -82,7 +82,7 @@ func refrescar(pj: PersonajeData, pool: Array, nombre: String = "",
 	_pj = pj
 	_pool = pool
 	_nombre = nombre
-	# La ficha del banner (Game.BANNERS[i]): de ahi salen los escalones del garantizado, el cupo y el
+	# La ficha del banner (Game.gacha.BANNERS[i]): de ahi salen los escalones del garantizado, el cupo y el
 	# techo de rareza. Vacia = el cartel no promete nada, que es mejor que prometer lo que no es.
 	_ficha = ficha
 	for h in get_children():
