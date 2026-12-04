@@ -3,6 +3,7 @@
 # ============================================================
 extends Node
 
+const _PlanosMundo := preload("res://scripts/core/game/planos_mundo.gd")
 
 # BASELINE de la NIEBLA (zonas_vistas) al empezar la expedicion, para revertirla al MORIR:
 # zonas_vistas persiste entre expediciones (alimenta la captura), asi que al morir hay que
@@ -433,6 +434,7 @@ func exportar_partida(para_volcado: bool = false) -> SaveData:
 			_cabecera_de_sala(d)   # la sala no es nadie: ni "yo" dentro, ni cabecera propia
 		else:
 			d.jugadores[Identidad.id] = _mi_jugador_data(en_mazmorra, player)
+		_PlanosMundo.vaciar_personales(d)   # lo tuyo ya va en tu JugadorData: una sola copia
 	return d
 
 

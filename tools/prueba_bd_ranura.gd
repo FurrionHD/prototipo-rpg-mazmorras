@@ -113,9 +113,13 @@ func _correr() -> void:
 	# Reabrir: lo cambiado esta.
 	Perfil._cerrar_bd()
 	var leida: SaveData = Perfil.inspeccionar(SLOT)["datos"]
-	if leida == null or leida.money != dinero:
+	# En un MUNDO tu dinero va solo en tu JugadorData (ver planos_mundo.gd): los planos quedan de serie.
+	var leido = null
+	if leida != null:
+		leido = leida.jugadores[Identidad.id].dinero if leida.mundo_compartido and leida.jugadores.has(Identidad.id) else leida.money
+	if leido != dinero:
 		fallos += 1
-		print("MAL: al reabrir el dinero es %s (esperado %d)" % [str(leida.money) if leida else "?", dinero])
+		print("MAL: al reabrir el dinero es %s (esperado %d)" % [str(leido), dinero])
 
 	# 4. Borrar.
 	Perfil.borrar(SLOT)
