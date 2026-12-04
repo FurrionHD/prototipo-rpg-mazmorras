@@ -129,3 +129,29 @@ func test_en_la_sala_sobre_el_jugador() -> void:
 	igual(jd.dinero, 500 - precio * 2, "y su ficha queda como estaba")
 	igual(int(jd.consumibles.get(POCION, 0)), 2)
 	_Cartera.de_jd(_guardada)
+
+
+# LA MUNICION QUE VUELVE DE UNA PELEA va a la ficha de su dueño en la sala, este conectado o no, y sale del lote (si no,
+# su juego la sumaria otra vez).
+func test_la_municion_vuelve_a_su_ficha() -> void:
+	var md: MunicionData = null
+	for f in DirAccess.get_files_at("res://resources/materials"):
+		var r: Resource = load("res://resources/materials/" + f.trim_suffix(".remap")) if f.get_basename().get_extension() != "uid" else null
+		if r is MunicionData:
+			md = r
+			break
+	if not cierto(md != null, "hay municion en el juego"):
+		return
+	var jd := JugadorData.new()
+	jd.id = "arquero"
+	Game.grupo.jugadores_mundo["arquero"] = jd
+	var lote: Array = [{"uid": "x", "municion": [[IdsRed.de(md), 0], [IdsRed.de(md), 0], [IdsRed.de(md), 2]]}]
+	Net.cartera.devolver_municion("arquero", lote)
+	var n: int = 0
+	for it in jd.materiales:
+		n += int(it.n)
+	igual(n, 3, "las 3 estan en su ficha")
+	cierto(not (lote[0] as Dictionary).has("municion"), "y ya no van en el lote")
+	igual(Game.bolsa.total(), 0, "ni se quedan en el Game de la sala")
+	Game.grupo.jugadores_mundo.erase("arquero")
+	_Cartera.de_jd(_guardada)

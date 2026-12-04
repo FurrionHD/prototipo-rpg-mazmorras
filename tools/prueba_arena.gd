@@ -143,6 +143,10 @@ func _correr() -> void:
 	_ok("la excelia vuelve a la de antes", float(lider.ability_internal.get("fuerza", 0.0)) == fuerza_antes)
 	_ok("el dinero tambien", Game.money == dinero_antes)
 	_ok("y lo recogido no sale", Game.bolsa.total() == bolsa_antes)
+	# (04/12) Y EN LA SALA TAMPOCO: me contesta con su cartera, que es la de verdad.
+	await Net.cartera.pedir("comprar_consumible", ["", 0])
+	_ok("la sala tiene lo mismo que yo (dinero %d, bolsa %d, plato %d)" % [Game.money, Game.bolsa.total(), int(Game.consumables.get(plato, 0))],
+		Game.money == dinero_antes and Game.bolsa.total() == bolsa_antes and int(Game.consumables.get(plato, 0)) == 3)
 	jug = get_tree().get_first_node_in_group("player") as Node2D
 	var junto: bool = jug != null and jug.global_position.distance_to(PuebloPlano.vuelta_de_arena_px()) < 40.0
 	_ok("aparezco junto al porton del pueblo", junto)

@@ -114,6 +114,7 @@ var vuelta_de_arena := false   # recado para el pueblo (town._colocar_jugador): 
 func entrar_en_arena() -> void:
 	if _foto_arena.is_empty():
 		_foto_arena = _ArenaFoto.sacar(Game)
+		Net.cartera.arena(true)   # (04/12) la sala trabaja con una copia mientras estoy dentro
 
 
 # Al salir (por la puerta o al caer): todo como estaba al entrar.
@@ -124,6 +125,7 @@ func salir_de_arena() -> void:
 		Game.reloj_pisos.arena_activa = false
 		return
 	_ArenaFoto.aplicar(Game, _foto_arena)
+	Net.cartera.arena(false)
 	_foto_arena = {}
 	Game.reloj_pisos.arena_activa = false
 	Game.bolsa_pesca.limpiar_curas_pendientes()

@@ -4,6 +4,7 @@
 #   3) Trampas: extraer un bicho vivo, una veta que no es mia, un pez que no tengo, plantar en el suelo lo que no llevo: NO.
 #   4) Peleo, BEBO UNA POCION en la pelea (se gasta una), lo mato y le saco el cristal: lo da la sala, una vez.
 #   5) Pesco, si el piso tiene charco. Y el farolillo: prender el siguiente trozo gasta un carbon.
+#   5b) El cofre de pociones: meter, sacar y vender desde el. Y MORIR: pierdo la parte justa, una vez, y la sala tiene lo mismo.
 #   6) En el registro de la sala nada de eso sale como DECLARADO (o sea: no lo ha hecho mi juego por su cuenta).
 # Se lanza con:  <godot> --headless --path . res://tools/prueba_sala_botin.tscn -- nube_local
 extends Node
@@ -47,6 +48,8 @@ func _ready() -> void:
 	var antes_decl: int = _declarados().size()
 	_ok(antes_decl == 0, "nada de eso lo ha hecho mi juego por su cuenta (%s)" % str(_declarados()))
 	await _pelea_y_cristal()
+	await _cofre()
+	await _morir()
 	await _fin()
 
 
@@ -199,6 +202,41 @@ func _pelea_y_cristal() -> void:
 	var r2: Dictionary = await Net.cartera.pedir("extraer", [nid, 0, {}])
 	_ok(String(r2["msg"]) == "no_es_tuyo", "el mismo cuerpo no da dos veces (%s)" % r2["msg"])
 	_ok(not _declarados().any(func(l): return "c|" in l or "pocion" in l), "y tampoco aqui ha hecho nada mi juego por su cuenta")
+
+
+func _cofre() -> void:
+	var poc: ConsumableData = load(POCION)
+	var habia: int = int(Game.consumables.get(poc, 0))
+	if habia < 1:
+		_ok(false, "me queda una pocion para el cofre")
+		return
+	await Net.hogar.meter_consumible_cofre(POCION, 1)
+	_ok(int(Game.consumables.get(poc, 0)) == habia - 1, "meto una en el cofre: sale de mi bolsa")
+	await Net.hogar.sacar_consumible_cofre(POCION, 1)
+	_ok(int(Game.consumables.get(poc, 0)) == habia, "la saco: vuelve")
+	await Net.hogar.meter_consumible_cofre(POCION, 1)
+	var dinero: int = Game.money
+	await Net.hogar.sacar_consumible_cofre(POCION, 1, true)
+	_ok(Game.money == dinero + Game.tienda.precio_venta_consumible(poc) and int(Game.consumables.get(poc, 0)) == habia - 1,
+		"la vendo desde el cofre: cobro y no pasa por mi bolsa")
+
+
+func _morir() -> void:
+	var c: int = Game.cristales.total()
+	var m: int = Game.bolsa.total()
+	var queda_c: int = c - Game.muerte.cuantos_se_pierden(Game.cristales)
+	var queda_m: int = m - Game.muerte.cuantos_se_pierden(Game.bolsa)
+	var dinero: int = Game.money
+	Game.muerte.morir_jugador()
+	await j._hasta(func(): return Game.bolsa.total() != m or Game.cristales.total() != c, 15.0)
+	await j._esperar(2.0)
+	_ok(Game.cristales.total() == queda_c and Game.bolsa.total() == queda_m,
+		"al morir pierdo la parte justa, una vez (cristales %d -> %d, materiales %d -> %d)" % [c, Game.cristales.total(), m, Game.bolsa.total()])
+	_ok(Game.money == dinero, "y el dinero no")
+	# La sala me contesta con SU cartera: si no fuera la misma, aqui cambiaria.
+	var antes: Dictionary = Net.cartera._Cuenta.de_game()
+	await Net.cartera.pedir("comprar_consumible", [POCION, 0])
+	_ok(Net.cartera._Cuenta.restar(Net.cartera._Cuenta.de_game(), antes).is_empty(), "y la sala tiene lo mismo que yo")
 
 
 # Las lineas DECLARADO del registro de la sala.

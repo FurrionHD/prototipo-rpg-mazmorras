@@ -62,6 +62,8 @@ var _t_declara: float = 0.0
 var _sala_id: String = ""
 var _version: Dictionary = {}          # identidad -> version de su cartera
 var _acuse: Dictionary = {}            # identidad -> [sesion, ultima diferencia sumada]
+var _arena: Dictionary = {}            # identidad -> {"jd": copia de su ficha, "peer"}: la cartera de mentira de la arena
+var _arena_salio: Dictionary = {}      # identidad -> true: ha dicho que sale y su lugar aun no lo dice
 var peticionario: int = 0              # el peer de la operacion en curso (0 = ninguno): lo leen las operaciones del mapa
 var _avisos = null                     # Array mientras una operacion corre en la sala: los avisos de "has recogido"
 var _recuerdo: Dictionary = {}         # identidad -> {id: respuesta}
@@ -73,6 +75,10 @@ func _ready() -> void:
 	r.randomize()
 	_sesion = "%x" % r.randi()
 	_sala_id = "%x" % r.randi()
+	multiplayer.peer_disconnected.connect(func(peer: int):   # se fue desde la arena: lo de alli se tira
+		for k in _arena.keys():
+			if int(_arena[k]["peer"]) == peer:
+				_arena.erase(k))
 
 
 # ============================================================
@@ -148,10 +154,24 @@ func _process(delta: float) -> void:
 		declarar()
 
 
-# Le cuento a la sala lo que ha cambiado aqui sin pasar por ella. En la ARENA no: lo de alli no es de verdad (al salir
-# se devuelve todo, ver arena_foto.gd).
+# LA ARENA NO DEJA HUELLA (Game.dev, arena_foto.gd: al salir todo vuelve a como estaba). En la sala tampoco: mientras
+# estoy dentro trabaja con una COPIA de mi ficha, y al salir la tira y me manda la de verdad. Va por este canal para ir en
+# orden con las peticiones.
+func arena(dentro: bool) -> void:
+	if not _hay_sala():
+		return
+	if dentro:
+		declarar()
+	else:   # Game ya es el de antes de entrar: de ahi se parte
+		_base = _Cuenta.de_game()
+		_sello = []
+		_declarado.clear()
+	_en_arena.rpc_id(1, dentro)
+
+
+# Le cuento a la sala lo que ha cambiado aqui sin pasar por ella.
 func declarar() -> void:
-	if not _hay_sala() or Game.arena_mapa.es_arena():
+	if not _hay_sala():
 		return
 	var ahora: Array = _Cuenta.sello()
 	if ahora == _sello:
@@ -198,9 +218,54 @@ func _pintar(d: Dictionary, acuse: int) -> void:
 #  LA SALA DECIDE
 # ============================================================
 
+# La ficha con la que se trabaja: la suya, o la copia si esta en la ARENA. null = no se puede ahora.
 func _jd_de(peer: int) -> JugadorData:
 	var identidad := String(Net._identidades.get(peer, ""))
+	var en: bool = String(Net._peers.get(peer, {}).get("lugar", "")) == "piso:%d" % Game.reloj_pisos.PISO_ARENA
+	if not en:
+		_arena_salio.erase(identidad)
+	elif _arena_salio.has(identidad):
+		return null   # ha dicho que sale y sigue alli: lo de la arena no puede caer en su ficha de verdad
+	elif not _arena.has(identidad):
+		_abrir_arena(identidad, peer)
+	return _ficha(identidad)
+
+
+func _ficha(identidad: String) -> JugadorData:
+	if _arena.has(identidad):
+		return _arena[identidad]["jd"]
 	return (Game.grupo.jugadores_mundo.get(identidad) as JugadorData) if identidad != "" else null
+
+
+func _abrir_arena(identidad: String, peer: int) -> void:
+	var suya: JugadorData = Game.grupo.jugadores_mundo.get(identidad) as JugadorData
+	if suya == null:
+		return
+	# Copia de la FICHA, no de sus personajes; y la cartera por los montones de Game, que son objetos nuevos.
+	var copia: JugadorData = suya.duplicate(false)
+	_Cartera.de_jd(suya)
+	_Cartera.a_jd(copia)
+	_vaciar_game()
+	_arena[identidad] = {"jd": copia, "peer": peer}
+
+
+@rpc("any_peer", "call_remote", "reliable", Canal.PARTIDA)
+func _en_arena(dentro: bool) -> void:
+	if not Net.es_host:
+		return
+	var peer := multiplayer.get_remote_sender_id()
+	var identidad := String(Net._identidades.get(peer, ""))
+	if not (Game.grupo.jugadores_mundo.get(identidad) is JugadorData):
+		return
+	if dentro:
+		if not _arena.has(identidad):
+			_arena_salio.erase(identidad)
+			_abrir_arena(identidad, peer)
+		return
+	_arena.erase(identidad)
+	_arena_salio[identidad] = true
+	_version[identidad] = int(_version.get(identidad, 0)) + 1
+	_mandar(peer, "", {"ok": true, "msg": "", "res": null}, _ficha(identidad))
 
 
 # El que va en cabeza del grupo de ese jugador, en su ficha de la sala (null si no hay).
@@ -217,6 +282,10 @@ func _contestar(peer: int, id: String, r: Dictionary) -> void:
 	if jd == null:
 		_respuesta.rpc_id(peer, id, r, Net.zip({}), -1, _sala_id)
 		return
+	_mandar(peer, id, r, jd)
+
+
+func _mandar(peer: int, id: String, r: Dictionary, jd: JugadorData) -> void:
 	var ac: Array = _acuse.get(jd.id, ["", 0])
 	_respuesta.rpc_id(peer, id, r, Net.zip(_Cartera.a_red(jd)), int(_version.get(jd.id, 0)), _sala_id, int(ac[1]))
 
@@ -320,7 +389,7 @@ func devolver_municion(identidad: String, lote: Array) -> void:
 		for par in (d as Dictionary).get("municion", []):
 			lista.append([IdsRed.ruta(int(par[0])), int(par[1])])
 		(d as Dictionary).erase("municion")
-	var jd: JugadorData = Game.grupo.jugadores_mundo.get(identidad) as JugadorData
+	var jd: JugadorData = _ficha(identidad)
 	if lista.is_empty() or jd == null:
 		return
 	var peer: int = Net.peer_de_identidad(identidad)
