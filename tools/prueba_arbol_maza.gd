@@ -172,6 +172,9 @@ func _demoledor() -> void:
 	ab2.efectos = []   # (sin tirada de aturdido: con el de la maza, una de cada ocho llenaria la barra)
 	ab2.forma_radio = 55.0
 	ab2.lento_secundarios = 10.0
+	# SEMILLA FIJA: ninguna probabilidad de estado pasa del 95 % (techo), asi que sin esto el Lento fallaba 1 de cada 20
+	# (banco a47f28da). Lo que se prueba es que el Temblor lo pone, no la tirada.
+	seed(4)
 	_lanzar(ab2, t.pies_de(es[0]))
 	_ver(es[0].cargas_control(AT) == 1, "Mareo por cargas: el del centro, 1 de 3 (%d)" % es[0].cargas_control(AT))
 	_ver(es[1].cargas_control(AT) == 1, "Eco del mareo: el de alrededor, 1 (%d)" % es[1].cargas_control(AT))
