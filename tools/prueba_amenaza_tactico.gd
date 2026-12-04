@@ -92,6 +92,8 @@ func _correr() -> void:
 	print("--- amenaza (paso A) ---")
 	await _probar_tabla(combat, t, e, al)
 	await _probar_presa(combat, t, e, al)
+	print("--- el area de un provocado ---")
+	await _probar_area_provocado(combat, t, e, al)
 	print("--- pasivas (paso B) ---")
 	await _probar_pasivas(combat, t, al)
 	print("--- desplazamientos (paso C) ---")
@@ -155,6 +157,50 @@ func _probar_presa(combat, t, e: Combatant, al: Array) -> void:
 	al[0].provocar_turnos = 2
 	al[0].provocados = [e]
 	_ver(t.ia_mapa._presa_de(e) == al[0], "y si le provoca, tambien")
+	al[0].provocar_turnos = 0
+	al[0].provocados = []
+
+
+# (04/12, el jefe) UN AREA PROVOCADA pilla SIEMPRE al que provoca y, de esos sitios, el que pille a mas. Sin provocar, a los
+# mas posibles. Y si al que provoca no le alcanza, tambien a los mas posibles.
+func _probar_area_provocado(combat, t, e: Combatant, al: Array) -> void:
+	if al.size() < 3:
+		_ver(false, "hacen falta tres de los tuyos (%d)" % al.size())
+		return
+	var ab := AbilityData.new()
+	ab.nombre = "Area de prueba"
+	ab.dano_mult = 1.0
+	ab.forma = CombatFormas.Tipo.CIRCULO
+	ab.forma_apunte = CombatFormas.Apunte.LIBRE
+	ab.forma_radio = 40.0
+	ab.forma_rango = 260.0
+	var pe: Vector2 = t.pies_de(e)
+	for a in al:
+		a.provocar_turnos = 0
+		a.provocados = []
+	var lejos: Array = []   # los que sobren, fuera de todo
+	for i in range(3, al.size()):
+		lejos.append(pe + Vector2(-600.0 - 40.0 * i, 200.0))
+	# el tanque solo a un lado; los otros dos, juntos al otro
+	_colocar(t, al, [pe + Vector2(-130, 0), pe + Vector2(130, 0), pe + Vector2(130, 28)] + lejos)
+	await _esperar(2)
+	var que: Callable = func() -> Array:
+		var m: Dictionary = t.ataque_enemigo.mejor_apunte(e, ab)
+		return t.formas_golpe._reparto_en(ab, e, t.formas_golpe.forma_de(ab, e, m["punto"])).map(func(d): return d["c"])
+	var r: Array = que.call()
+	_ver(r.has(al[1]) and r.has(al[2]) and not r.has(al[0]), "sin provocar, a los dos que van juntos")
+	al[0].provocar_turnos = 2
+	al[0].provocados = [e]
+	_ver(que.call().has(al[0]), "provocado, al que le provoca, aunque pille a menos")
+	_colocar(t, al, [pe + Vector2(-130, 0), pe + Vector2(-130, 28), pe + Vector2(130, 0)] + lejos)
+	await _esperar(2)
+	r = que.call()
+	_ver(r.has(al[0]) and r.has(al[1]), "y de paso al que tenga pegado")
+	ab.forma_rango = 120.0
+	_colocar(t, al, [pe + Vector2(-330, 0), pe + Vector2(100, 0), pe + Vector2(100, 28)] + lejos)
+	await _esperar(2)
+	r = que.call()
+	_ver(not r.has(al[0]) and r.has(al[1]) and r.has(al[2]), "si no le alcanza, a los mas posibles (%d)" % r.size())
 	al[0].provocar_turnos = 0
 	al[0].provocados = []
 

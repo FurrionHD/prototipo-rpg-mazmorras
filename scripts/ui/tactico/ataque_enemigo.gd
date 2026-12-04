@@ -92,6 +92,11 @@ func olvidar_carga(c: Combatant) -> void:
 # cada uno por lo que le entra (el nucleo cuenta entero, el anillo menos). A igualdad, el que pilla a su
 # PRESA ('preferido', el que eligio el sorteo por aggro), y si no el primero: el mismo en todas las maquinas.
 # n = 0: desde aqui no pilla a nadie.
+# PROVOCADO (04/12, el jefe: "a lo que le provoca, pero pegando a todo lo que pueda; los monstruos no son tontos"): un sitio
+# que pilla al que le provoca va SIEMPRE por delante de uno que no, y de esos, el que mas pilla. Si desde aqui no le alcanza,
+# a los mas posibles, como sin provocar. Antes la Provocacion solo desempataba: dejaba al tanque por dos que fueran juntos.
+const PESO_PROVOCA := 1000.0
+
 func mejor_apunte(e: Combatant, ab: AbilityData, preferido: Combatant = null) -> Dictionary:
 	var vivos: Array = _pantalla._aliados_vivos()
 	var pies: Vector2 = _tm.pies_de(e)
@@ -119,6 +124,7 @@ func mejor_apunte(e: Combatant, ab: AbilityData, preferido: Combatant = null) ->
 		for i in vivos.size():
 			if (puntos[i] as Vector2).distance_squared_to(pies) < hacia.distance_squared_to(pies):
 				hacia = puntos[i]
+	var prov: Combatant = _pantalla.objetivos.provocador_de(e)
 	var mejor: Dictionary = {"punto": hacia, "n": 0, "valor": 0.0}
 	for p in puntos:
 		var rep: Array = _tm.formas_golpe._reparto_en(ab, e, _tm.formas_golpe.forma_de(ab, e, p))
@@ -129,6 +135,8 @@ func mejor_apunte(e: Combatant, ab: AbilityData, preferido: Combatant = null) ->
 			valor += float(d["escala"])
 			if d["c"] == preferido:
 				valor += 0.001
+			if prov != null and d["c"] == prov:
+				valor += PESO_PROVOCA
 		if valor > float(mejor["valor"]) + 0.0001:
 			mejor = {"punto": p, "n": rep.size(), "valor": valor}
 	return mejor
