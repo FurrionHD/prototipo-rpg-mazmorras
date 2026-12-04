@@ -240,6 +240,9 @@ func _process(_d: float) -> void:
 func _vida_una(r: Array) -> void:
 	var pj: PersonajeData = Game.grupo.lider()
 	var tope: float = Game.numeros_jugador.player_max_hp(pj)
+	await j._esperar(1.0)   # lo que quedaba por gotear de la pocion de la pelea es cura buena: que acabe antes de medir
+	await j._hasta(func(): return pj.heal_left <= 0.0, 30.0)
+	await j._esperar(1.0)
 	pj.estados = []   # sin el veneno de la pelea de antes: aqui se mide la vida al punto
 	pj.heal_left = 0.0
 	pj.current_hp = tope * 0.3
