@@ -230,7 +230,9 @@ const MAX_CONEXIONES := 32
 #   79 = (20/11) el set Noche de luna del acechador: estado NOCHE_LUNA 76 (la fase del portador en su magnitud; viaja por
 #        su id).
 #   80 = (03/12) el arco y la ballesta: los 7 estados del final del enum y el margen para moverse, que viaja con el turno (_tu_turno).
-const PROTOCOLO := 80
+#   81 = (04/12) SALA DUENA, tanda 1: el dinero y la bolsa los lleva la sala (net_cartera.gd); fuera los mensajes del bote,
+#        de plantar en el suelo y de dar lo recogido.
+const PROTOCOLO := 81
 
 # Cuanto espera el cliente una respuesta al saludo antes de dar por hecho que no se entienden.
 const _PLAZO_SALUDO := 5.0

@@ -82,17 +82,12 @@ func solicitar_soltar(item: Resource, pos: Vector2, n: int = 1, lugar: String = 
 		return
 	if n > 1:
 		d["n"] = n   # un MONTON de iguales en un solo drop (las flechas que se recuperan)
-	if Net.es_host:
-		_registrar_y_difundir(d, pos, lugar)
-	else:
-		_pedir_soltar.rpc_id(1, IdsRed.a_red(d), pos, lugar)
-
-
-@rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
-func _pedir_soltar(d: Dictionary, pos: Vector2, lugar: String) -> void:
-	if not Net.es_host:
+	# (04/12, SALA DUENA) SOLO LA SALA pone cosas en el suelo. Un jugador suelta lo SUYO con la operacion "soltar"
+	# (cartera_ops_botin), que lo saca de su bolsa: antes aqui se podia plantar cualquier cosa.
+	if Net.activo and not Net.es_host:
+		push_error("[suelo] un jugador no planta cosas: usa Game.al_suelo.soltar_por_sala")
 		return
-	_registrar_y_difundir(IdsRed.de_red(d), pos, lugar)   # con rutas: _suelo se guarda en disco
+	_registrar_y_difundir(d, pos, lugar)
 
 
 # Solo host: apunta el drop en el registro y lo difunde (a los peers por RPC, a si mismo directo).
@@ -174,14 +169,13 @@ func _resolver_recogida(id: int, ganador: int) -> void:
 		return   # llego tarde: silencio
 	var d: Dictionary = _suelo[id]["d"]
 	var lugar: String = String(_suelo[id]["lugar"])
+	# PRIMERO a su bolsa (la suya de la sala, net_cartera) y luego fuera del suelo: si no se le puede dar, se queda ahi.
+	if not bool(Net.cartera.cobrar_de(ganador, "embolsar", [d]).get("ok", false)):
+		return
 	_suelo.erase(id)
 	for p in Net.peers_en(lugar):
 		_despawn_drop.rpc_id(p, id)
 	_despawn_drop(id)
-	if ganador == 1:
-		_recoger_concedido(d)          # el host se lo queda: sin viaje de red
-	else:
-		_recoger_concedido.rpc_id(ganador, IdsRed.a_red(d))
 
 
 @rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
@@ -190,17 +184,6 @@ func _despawn_drop(id: int) -> void:
 	if n != null and is_instance_valid(n):
 		n.queue_free()
 	_drops.erase(id)
-
-
-# SOLO le llega al ganador: reconstruye el item y lo embolsa. Como esto corre unicamente en su
-# proceso, el aviso del HUD ("Recoges X") sale solo en SU pantalla.
-@rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
-func _recoger_concedido(d: Dictionary) -> void:
-	# Un monton (d["n"]) entra de golpe. Antes iba unidad a unidad, y como _item_de_dict ya le pone su n a cada
-	# pieza, un monton de 5 flechas embolsaba 5 x 5 = 25.
-	var item := _item_de_dict(IdsRed.de_red(d))
-	if item != null:
-		Game.al_suelo.embolsar(item, int(d.get("n", 1)))
 
 
 # --- UN ENEMIGO SE COME UN CRISTAL DEL SUELO (05/10, ver ComerCristales) ---------------------

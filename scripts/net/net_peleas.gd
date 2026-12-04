@@ -484,6 +484,7 @@ func sacar_de_la_pelea(peer: int, pe: PeleaViva = null) -> void:
 			# ficha antes de mandarlos, o se iria con los que entro.
 			Game.estados_mapa.volcar_desgaste_en_ficha(doble)
 			lote.append(Net.partida.desgaste_a_dict(doble))
+		Net.cartera.devolver_municion(String(Net._identidades.get(peer, "")), lote)
 		_devolver_desgaste.rpc_id(peer, lote, pe.id)
 		pe.dobles.erase(peer)
 	_fin_espejo.rpc_id(peer, pe.id)
@@ -557,6 +558,7 @@ func cerrar_pelea(derrotados: Array = [], pe: PeleaViva = null) -> void:
 				var lote: Array = []
 				for doble in pe.dobles[p]:
 					lote.append(Net.partida.desgaste_a_dict(doble))
+				Net.cartera.devolver_municion(String(Net._identidades.get(p, "")), lote)
 				_devolver_desgaste.rpc_id(p, lote, pe.id)
 			_fin_espejo.rpc_id(p, pe.id)
 		pe.participantes.clear()

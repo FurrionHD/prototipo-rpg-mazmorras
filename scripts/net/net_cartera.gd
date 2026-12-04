@@ -203,6 +203,14 @@ func _jd_de(peer: int) -> JugadorData:
 	return (Game.grupo.jugadores_mundo.get(identidad) as JugadorData) if identidad != "" else null
 
 
+# El que va en cabeza del grupo de ese jugador, en su ficha de la sala (null si no hay).
+func lider_de(peer: int) -> PersonajeData:
+	var jd: JugadorData = _jd_de(peer)
+	if jd == null or jd.equipo.is_empty():
+		return null
+	return jd.equipo[clampi(jd.lider_pos, 0, jd.equipo.size() - 1)] as PersonajeData
+
+
 # Le mando su cartera a un jugador, con la respuesta a su peticion (id "" = no la pidio: se la empujo).
 func _contestar(peer: int, id: String, r: Dictionary) -> void:
 	var jd: JugadorData = _jd_de(peer)
@@ -303,6 +311,22 @@ func cobrar_de(peer: int, op: String, args: Array) -> Dictionary:
 	var r: Dictionary = ejecutar_para(jd, op, args, peer)
 	_contestar(peer, "", r)
 	return r
+
+
+# La municion que vuelve de una pelea va a SU bolsa (la de la sala), este conectado o no: sale del lote de desgaste.
+func devolver_municion(identidad: String, lote: Array) -> void:
+	var lista: Array = []
+	for d in lote:
+		for par in (d as Dictionary).get("municion", []):
+			lista.append([IdsRed.ruta(int(par[0])), int(par[1])])
+		(d as Dictionary).erase("municion")
+	var jd: JugadorData = Game.grupo.jugadores_mundo.get(identidad) as JugadorData
+	if lista.is_empty() or jd == null:
+		return
+	var peer: int = Net.peer_de_identidad(identidad)
+	var r: Dictionary = ejecutar_para(jd, "devolver_municion", lista, peer)
+	if peer > 1:
+		_contestar(peer, "", r)
 
 
 # Llega el estado de un jugador (_mi_estado): su cartera NO se toca, es la mia.

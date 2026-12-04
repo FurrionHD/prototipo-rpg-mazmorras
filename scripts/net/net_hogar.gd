@@ -822,23 +822,10 @@ func _set_partes_encargo(partes: Array) -> void:
 
 # --- COFRE de CONSUMIBLES (pociones/grimorios): stackeable, ruta -> cantidad -----------------
 
+# (04/12, SALA DUENA) Meter y sacar los hace la sala, las dos cosas juntas: tu bolsa y el cofre (cartera_ops_botin).
 func meter_consumible_cofre(ruta: String, n: int) -> void:
-	var quita: int = Game.consumo.quitar_consumible(load(ruta), n)   # sale de MI inventario
-	if quita <= 0:
-		return
-	if Net._soy_cliente():
-		_pedir_meter_consumible.rpc_id(1, IdsRed.de(ruta), quita)
-	else:
-		_apuntar_consumible(ruta, quita)
-
-
-@rpc("any_peer", "call_remote", "reliable", Canal.HOGAR)
-func _pedir_meter_consumible(id: int, n: int) -> void:
-	var ruta: String = IdsRed.ruta(id)   # por la red, su id (IdsRed)
-	if ruta.is_empty():
-		return
-	if Net.es_host:
-		_apuntar_consumible(ruta, n)
+	await Net.cartera.pedir("meter_cofre", [ruta, n])
+	Net.hogar_cambiado.emit()
 
 
 # Host o solitario: apunta en Game.cofre_consumibles (persiste).
@@ -849,55 +836,10 @@ func _apuntar_consumible(ruta: String, n: int) -> void:
 
 # vender=true: la TIENDA, igual que sacar_de_cofre.
 func sacar_consumible_cofre(ruta: String, n: int, vender: bool = false) -> void:
-	if Net._soy_cliente():
-		_pedir_sacar_consumible.rpc_id(1, IdsRed.de(ruta), n, vender)
-	else:
-		_resolver_saca_consumible(ruta, n, 1, vender)
-
-
-@rpc("any_peer", "call_remote", "reliable", Canal.HOGAR)
-func _pedir_sacar_consumible(id: int, n: int, vender: bool) -> void:
-	var ruta: String = IdsRed.ruta(id)
-	if ruta.is_empty():
-		return
-	if Net.es_host:
-		_resolver_saca_consumible(ruta, n, multiplayer.get_remote_sender_id(), vender)
-
-
-func _resolver_saca_consumible(ruta: String, n: int, quien: int, vender: bool = false) -> void:
-	var hay: int = int(Game.cofre_consumibles.get(ruta, 0))
-	var da: int = mini(hay, maxi(0, n))
-	if da <= 0:
-		return
-	if hay - da <= 0:
-		Game.cofre_consumibles.erase(ruta)
-	else:
-		Game.cofre_consumibles[ruta] = hay - da
-	_difundir_cofre_consumibles()
-	if quien == 1:
-		_recibir_consumible(ruta, da, vender)
-	else:
-		_consumible_concedido.rpc_id(quien, IdsRed.de(ruta), da, vender)
-
-
-@rpc("any_peer", "call_remote", "reliable", Canal.HOGAR)
-func _consumible_concedido(id: int, n: int, vender: bool) -> void:
-	_recibir_consumible(IdsRed.ruta(id), n, vender)
+	var r: Dictionary = await Net.cartera.pedir("sacar_cofre", [ruta, n, vender])
+	if vender and bool(r.get("ok", false)):
+		Net.venta_cofre.emit("Vendes %s ×%d por %d monedas." % [(load(ruta) as ConsumableData).nombre, n, int(r["res"])])
 	Net.hogar_cambiado.emit()
-
-
-# Para vender NO pasa por el inventario: add_consumable descarta tochos leidos y copias de mas, y lo que
-# ha salido del cofre tiene que cobrarse entero, unidad por unidad.
-func _recibir_consumible(ruta: String, n: int, vender: bool) -> void:
-	var c: Resource = load(ruta)
-	if not vender:
-		Game.consumo.add_consumable(c, n)
-		return
-	if not (c is ConsumableData):
-		return
-	var cobrado: int = Game.tienda.precio_venta_consumible(c) * n
-	Game.tienda.ingresar(cobrado)
-	Net.venta_cofre.emit("Vendes %s ×%d por %d monedas." % [(c as ConsumableData).nombre, n, cobrado])
 
 
 func _difundir_cofre_consumibles() -> void:

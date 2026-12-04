@@ -761,29 +761,6 @@ func rodar_slayer_por_familia(fam: int, pj: PersonajeData = null) -> void:
 			rodar_pasiva(str(p["id"]), pj)
 			return
 
-# Pasiva de una RECOLECCION: tira por conseguirla y, si ya la tienes, mete UNA pieza extra en la
-# bolsa. Lo llaman las finales de mineria/herboristeria/talado.
-#
-# La extra sale con la MISMA calidad que la que acabas de recoger, salvo cuando la recogida ha sido
-# PERFECTA (INTACTO): ahi tira por PASIVA_RECO_PURO y puede salir PURA. Sube SOLO la extra y nunca
-# la original: la pieza que te has ganado con la mano es tuya tal cual, y lo que regala la pasiva se
-# ve aparte. Devuelve la calidad de la extra para que quien llama pueda cantarla.
-func _botin_extra_reco(pasiva_id: String, data: MaterialData, calidad: int) -> int:
-	rodar_pasiva(pasiva_id)
-	if not tiene_pasiva(pasiva_id) or data == null:
-		return -1
-	var d: Dictionary = pasiva_por_id(pasiva_id)
-	var cal: int = calidad
-	if bool(d.get("puro", false)) and calidad == int(MaterialItem.Calidad.INTACTO) \
-			and randf() < Game.recolectar.PASIVA_RECO_PURO:
-		cal = int(MaterialItem.Calidad.PURO)
-	Game.bolsa_pesca.guardar_material(MaterialItem.crear(data, cal as MaterialItem.Calidad))
-	if cal == int(MaterialItem.Calidad.PURO):
-		print("[pasiva] ¡%s sale PURO por '%s'!" % [data.nombre, str(d.get("nombre", pasiva_id))])
-	else:
-		print("[pasiva] +1 %s por '%s'." % [data.nombre, str(d.get("nombre", pasiva_id))])
-	return cal
-
 # Sella en el Combatant del JUGADOR los multiplicadores de daño de sus slayer (vs/from familia).
 # Los enemigos NO llaman a esto: sus dicts quedan vacios (mult 1.0). Ver Combatant.mult_vs/from.
 func _aplicar_pasivas_slayer(c: Combatant, pj: PersonajeData = null) -> void:

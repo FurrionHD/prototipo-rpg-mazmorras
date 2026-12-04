@@ -25,7 +25,10 @@ func morir_jugador() -> void:
 		Game.dev._caer_en_arena()
 		return
 	Game._muriendo = true
-	var perdido: Array = perder_botin_por_muerte()
+	# (04/12, SALA DUENA) El botin lo quita la SALA al saber que has caido (net_pisos._pedir_muerte). Cuantos son se sabe
+	# ya (la cuenta es fija); cuales, lo sortea ella.
+	var perdido: Array = [cuantos_se_pierden(Game.cristales), cuantos_se_pierden(Game.bolsa)] if Net.activo \
+		else perder_botin_por_muerte()
 	var perdidos_c: int = int(perdido[0])
 	var perdidos_d: int = int(perdido[1])
 
@@ -82,7 +85,8 @@ func perder_botin_por_muerte() -> Array:
 
 
 func _perder_de(m: Monton) -> int:
-	var n: int = m.total()
-	if n == 0:
-		return 0
-	return m.quitar_al_azar(mini(n, int(round(float(n) * MUERTE_PERDIDA))))
+	return m.quitar_al_azar(cuantos_se_pierden(m))
+
+
+func cuantos_se_pierden(m: Monton) -> int:
+	return mini(m.total(), int(round(float(m.total()) * MUERTE_PERDIDA)))

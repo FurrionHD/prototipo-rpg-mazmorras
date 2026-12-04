@@ -108,8 +108,8 @@ func notificar_extraido(id: int) -> void:
 
 @rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
 func _pedir_consumir(id: int, lugar: String) -> void:
-	if not Net.es_host:
-		return
+	if not Net.es_host or int(_extrayendo.get(id, 0)) != multiplayer.get_remote_sender_id():
+		return   # solo lo consume quien lo esta trabajando
 	_encaminar_consumir(id, lugar)
 
 

@@ -267,17 +267,27 @@ func _paso_cobro(_delta: float) -> void:
 		_cobrar()
 
 
+var _cobrando := false   # la sala aun no ha contestado: _paso_cobro llama aqui en cada fotograma
+
 func _cobrar() -> void:
+	if _cobrando:
+		return
 	var d: MaterialData = _lago._pez.get("data", null)
-	var cm: float = float(_lago._pez.get("cm", 0.0))
-	_quitar_pez(true)   # este SI sale del banco: te lo llevas puesto
+	var nonce: int = int(_lago._pez.get("nonce", 0))
+	# Este SI sale del banco, pero lo saca la SALA al darmelo (operacion "pescar"): aqui solo suelto mi copia.
+	_lago._pez = {}
+	_lago._idx_enganchado = -1
+	_lago._espero_mordida = false
 	# EL ORDEN IMPORTA: primero se cobra y se paga el cebo, y la vuelta a la mira va LA ULTIMA. Al
 	# reves, el re-equipado de _volver_a_apuntar pondria un cebo que la linea siguiente se gasta.
 	if d != null:
-		Game.recolectar.cobrar_pesca(d, cm)
 		# EL CEBO SE PAGA AQUI Y SOLO AQUI: con la pieza ya en la mano. Ni al escaparse el pez ni al
 		# recoger el sedal, para que fallar el tiron no cueste dos veces.
-		var aviso: String = Game.consumo.gastar_cebo_al_cobrar()
+		_cobrando = true
+		var aviso: String = await Game.recolectar.cobrar_pesca(nonce)
+		_cobrando = false
+		if not is_instance_valid(_lago) or not _lago.is_inside_tree():
+			return
 		if aviso != "":
 			_lago.lanzar._decir(aviso)
 	_volver_a_apuntar()

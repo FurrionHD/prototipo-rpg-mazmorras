@@ -18,14 +18,34 @@ func soltar_item(modelo: Resource, cantidad: int, delante: bool = false) -> int:
 	var pnode := get_tree().get_first_node_in_group("player")
 	if pnode == null:
 		return 0
-	var parent: Node = pnode.get_parent()
-	if parent == null:
-		return 0
+	return soltar_desde(modelo, cantidad, _centro(pnode, delante), 6.0 if delante else 18.0)
 
-	# UN SOLO MONTON EN EL SUELO (optimizacion 1A, 16/10): soltar 40 de cobre eran 40 nodos y, en multi, 40 viajes
-	# al host; ahora es un drop con su cantidad (DropPickup.cantidad, el "x40" que pinta). Los CRISTALES no: siguen
-	# cayendo de uno en uno, porque son cebo -- el slime se come UNO (ComerCristales) y un monton entero se lo
-	# tragaria de golpe.
+
+# Donde cae: a tus pies, o DELANTE de ti, a donde miras.
+func _centro(pnode: Node2D, delante: bool) -> Vector2:
+	if not delante:
+		return pnode.global_position
+	var mira: Vector2 = pnode.get("_facing") if pnode.get("_facing") is Vector2 else Vector2.DOWN
+	return pnode.global_position + mira.normalized() * SOLTAR_DELANTE
+
+
+# LO QUE USAN LOS MENUS (04/12, SALA DUENA): lo saca de mi bolsa y lo planta la SALA. Devuelve cuantos solto.
+func soltar_por_sala(modelo: Resource, cantidad: int, delante: bool = false) -> int:
+	if not Net.activo:
+		return soltar_item(modelo, cantidad, delante)
+	var pnode := get_tree().get_first_node_in_group("player") as Node2D
+	if pnode == null or modelo == null or cantidad <= 0:
+		return 0
+	var r: Dictionary = await Net.cartera.pedir("soltar",
+		[Net.suelo._item_a_dict(modelo), cantidad, _centro(pnode, delante), delante])
+	return int(r["res"]) if bool(r.get("ok", false)) else 0
+
+
+# De la bolsa de Game (en la sala, la del jugador montada) al suelo, alrededor de 'centro'.
+# UN SOLO MONTON EN EL SUELO (optimizacion 1A, 16/10): soltar 40 de cobre eran 40 nodos y, en multi, 40 viajes al host;
+# ahora es un drop con su cantidad (DropPickup.cantidad, el "x40" que pinta). Los CRISTALES no: siguen cayendo de uno en
+# uno, porque son cebo -- el slime se come UNO (ComerCristales) y un monton entero se lo tragaria de golpe.
+func soltar_desde(modelo: Resource, cantidad: int, centro: Vector2, disp: float, lugar: String = "") -> int:
 	var de_uno: bool = modelo is Cristal
 	var soltados: int = 0
 	while soltados < cantidad:
@@ -36,18 +56,8 @@ func soltar_item(modelo: Resource, cantidad: int, delante: bool = false) -> int:
 		if not de_uno:
 			while soltados + n < cantidad and _sacar_de_bolsa(modelo) != null:
 				n += 1
-		# Pequeño offset aleatorio para que no queden todos apilados en el mismo pixel. Se
-		# calcula AQUI (quien suelta) tambien en multi: la posicion viaja ya resuelta y ambas
-		# maquinas ven el drop en el MISMO sitio.
-		var pos: Vector2 = pnode.global_position + Vector2(
-			randf_range(-18.0, 18.0), randf_range(-18.0, 18.0))
-		if delante:
-			var mira: Vector2 = pnode.get("_facing") if pnode.get("_facing") is Vector2 else Vector2.DOWN
-			pos = pnode.global_position + mira.normalized() * SOLTAR_DELANTE + Vector2(
-				randf_range(-6.0, 6.0), randf_range(-6.0, 6.0))
-		# El suelo es de la sala. El drop lo planta Net en TODOS los mundos (el mio incluido) con su id de
-		# red; aqui solo se saca de la bolsa.
-		Net.suelo.solicitar_soltar(item, pos, n)
+		# Pequeño desvio para que no queden todos apilados en el mismo pixel.
+		Net.suelo.solicitar_soltar(item, centro + Vector2(randf_range(-disp, disp), randf_range(-disp, disp)), n, lugar)
 		soltados += n
 	if soltados > 0:
 		print("[bolsa] Sueltas %d x %s al suelo" % [soltados, _nombre_item(modelo)])

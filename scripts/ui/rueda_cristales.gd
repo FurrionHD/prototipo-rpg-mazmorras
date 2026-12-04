@@ -139,7 +139,9 @@ func _gui_input(event: InputEvent) -> void:
 
 func _soltar(i: int, n: int) -> void:
 	var g: Dictionary = _grupos[i]
-	var hechos: int = Game.al_suelo.soltar_item(g["modelo"], mini(n, int(g["n"])), true)
+	var hechos: int = await Game.al_suelo.soltar_por_sala(g["modelo"], mini(n, int(g["n"])), true)   # (04/12) la sala
+	if not is_instance_valid(_root) or not _root.is_inside_tree():
+		return
 	if hechos > 0:
 		Net._toast("Sueltas %s%s" % [Game.al_suelo._nombre_item(g["modelo"]), "" if hechos == 1 else " ×%d" % hechos])
 	_rehacer_grupos()

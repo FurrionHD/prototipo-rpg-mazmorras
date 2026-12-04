@@ -39,7 +39,7 @@ func _try_interact() -> void:
 	elif n.is_in_group("pickup"):
 		# MULTIJUGADOR: un drop replicado (con net_id) no se coge a pelo: se le PIDE al host,
 		# que arbitra la carrera (el primero se lo lleva; a los demas, silencio). El item
-		# llegara por Net.suelo._recoger_concedido -> Game.al_suelo.embolsar si me lo dan.
+		# entra en mi bolsa cuando la sala me lo da (cartera_ops_botin.embolsar).
 		if Net.activo and n.has_meta("net_id"):
 			Net.suelo.solicitar_recoger(n.get_meta("net_id"))
 			return

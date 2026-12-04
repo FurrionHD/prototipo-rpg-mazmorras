@@ -46,6 +46,7 @@ func _desgaste_a_la_sala(peer: int, ident: String, pe: PeleaViva = null) -> void
 	if ident == "":
 		push_warning("[pelea] lo vivido por los personajes del peer %d se pierde: no se sabe de quien era" % peer)
 		return
+	Net.cartera.devolver_municion(ident, lote)
 	Net.partida.desgaste_de_ausente(ident, lote)
 
 

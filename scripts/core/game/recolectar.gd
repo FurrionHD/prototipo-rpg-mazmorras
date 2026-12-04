@@ -3,6 +3,10 @@
 # ============================================================
 extends Node
 
+const _Cuerpo := preload("res://scripts/core/game/botin_cuerpo.gd")
+const _Botin := preload("res://scripts/core/game/cartera_ops_botin.gd")
+const _Avisos := preload("res://scripts/ui/cartera_avisos.gd")
+
 const _FAENA_SCRIPT := preload("res://scripts/world/faena.gd")
 
 
@@ -313,12 +317,7 @@ func start_extraction(corpse: Node) -> void:
 		corpse.set_meta("permiso_extraccion", true)
 
 	# Categoria ponderada por el poder del bicho (t).
-	var t: float = 0.5
-	if corpse.has_method("poder_normalizado"):
-		t = corpse.poder_normalizado()
-	# El +1 del MUTANTE va dentro (ver EnemyData.categoria_cristal: la comparte el cadaver podrido).
-	var categoria: int = data.categoria_cristal(t, bool(corpse.get("mutante")),
-		StringName(corpse.get("mutacion")) if corpse.get("mutacion") != null else &"")
+	var categoria: int = _Cuerpo.categoria(corpse)   # la misma cuenta que hara la sala al darlo
 	# Destreza CONSOLIDADA (la del ultimo altar) y con el plato puesto si lo llevas: es la stat de
 	# efecto fuera de combate. No se endurece al subir de nivel (a diferencia de la visible, que cae
 	# a 0) y no se mueve con la excelia que aun no has descansado. Ver stat_consolidado_eff.
@@ -405,7 +404,8 @@ func _on_extraction_finished(cristal: Cristal, progreso: float, corpse) -> void:
 		# MULTIJUGADOR: avisar a quien simula el piso para que consuma el cuerpo DE VERDAD y suelte
 		# el candado. Su baja despawnea los espejos de todos, asi que el cadaver desaparece para
 		# todo el mundo y nadie puede volver a extraerlo.
-		if Net.activo and corpse.has_meta("net_id"):
+		# (04/12, SALA DUENA) Con cristal lo consume la operacion "extraer", mas abajo, que es la que lo da.
+		if cristal == null and Net.activo and corpse.has_meta("net_id"):
 			Net.extraccion.notificar_extraido(corpse.get_meta("net_id"))
 		if corpse.has_method("desvanecer"):
 			corpse.desvanecer()  # el cuerpo se desvanece y desaparece
@@ -419,20 +419,19 @@ func _on_extraction_finished(cristal: Cristal, progreso: float, corpse) -> void:
 		Game._active_layer.queue_free()
 	Game._active_layer = null
 
+	# (04/12) QUE SALE LO DECIDE LA SALA, con el cuerpo de verdad: yo digo como me ha salido (botin_cuerpo.gd).
+	if cristal != null and is_instance_valid(corpse):
+		var mods: Dictionary = _Cuerpo.mods(_extraccion_drop_mult)
+		_extraccion_drop_mult = 1.0
+		if Net.activo and net_id != 0:
+			var r: Dictionary = await Net.cartera.pedir("extraer", [net_id, int(cristal.calidad), mods])
+			if not bool(r.get("ok", false)):
+				Net._toast(_Avisos.texto(r))
+				return
+		else:
+			_Cuerpo.extraer(corpse, int(cristal.calidad), mods)
 	if cristal != null and not cristal.se_pierde():
-		Game.cristales.anadir(cristal)
-		# Pasiva RNG de extraccion: tira por conseguirla y, si la tienes, un cristal extra igual.
-		Game.excelia.rodar_pasiva("reco_extraccion")
-		if Game.excelia.tiene_pasiva("reco_extraccion"):
-			var extra := Cristal.new()
-			extra.categoria = cristal.categoria
-			extra.calidad = cristal.calidad
-			Game.cristales.anadir(extra)
-			print("[pasiva] +1 cristal por 'Pulso de joyero'.")
-		print("Obtienes cristal categoria ", cristal.categoria,
-			" (", cristal.calidad_texto(), "). Total: ", Game.cristales.total())
-		var cant_cristal: int = 2 if Game.excelia.tiene_pasiva("reco_extraccion") else 1
-		_aviso_recogida("Cristal T%d" % cristal.categoria, cant_cristal, cristal.calidad_texto())
+		Game.excelia.rodar_pasiva("reco_extraccion")   # tira por conseguirla (la ficha es mia hasta la tanda 4)
 		# Destreza: subes mas cuanto mas dificil era el cuerpo PARA TI. Mismo trato exacto que las
 		# otras tres profesiones (ver _on_herboristeria_finished y sus hermanas): la dificultad
 		# cruda -> curva_reto -> ganar, con los mismos pivote/pendiente/tope. Asi un veterano
@@ -449,133 +448,6 @@ func _on_extraction_finished(cristal: Cristal, progreso: float, corpse) -> void:
 			Game.excelia.ganar_recoleccion("destreza", Game.excelia.curva_reto(_last_extraction_reto, EXTRACTION_DESTREZA_PIVOTE,
 				EXTRACTION_DESTREZA_SLOPE, EXTRACTION_DESTREZA_RETO_MAX), GAIN_DESTREZA_MINIJUEGO,
 				RETO_MAX, progreso, false)
-
-	# Lo que deja el bicho (probabilidad baja; en pruebas, 100%). La CALIDAD del material
-	# la hereda de TU cristal: si lo sacaste intacto, el material sale intacto (premia el
-	# minijuego, no el grindeo).
-	if cristal != null and is_instance_valid(corpse) and corpse.data != null:
-		_tirar_drop(corpse, _calidad_material_de_cristal(cristal.calidad))
-
-
-# Tira (o no) lo que suelta el monstruo. Son DOS tiradas independientes, y esa separacion
-# es justo el punto del modelo de familias:
-#   - el material CORRIENTE (la baba): frecuente, va a las pociones.
-#   - el NUCLEO: raro de verdad, va a mejorar el equipo.
-# Un bicho puede dejar los dos, uno, o ninguno. Aparecen en el SUELO (se recogen con F)
-# DESPUES de que el cuerpo se desvanezca.
-# Calidad de UNA pieza que suelta el cuerpo, con el Pulso de joyero puesto. Se tira POR PIEZA (una
-# piel puede salir pura y su nucleo no), y solo si la extraccion fue PERFECTA: la calidad del
-# material la hereda del cristal (ver _calidad_material_de_cristal), asi que INTACTO aqui significa
-# exactamente "sacaste el cristal sin una grieta".
-func _calidad_joyero(calidad: MaterialItem.Calidad, joyero: bool) -> MaterialItem.Calidad:
-	if not joyero or calidad != MaterialItem.Calidad.INTACTO:
-		return calidad
-	if randf() >= PASIVA_RECO_PURO:
-		return calidad
-	return MaterialItem.Calidad.PURO
-
-
-func _tirar_drop(corpse: Node, calidad: MaterialItem.Calidad) -> void:
-	var data: EnemyData = corpse.data
-	var caidos: Array[MaterialItem] = []
-
-	# Factor por PROFUNDIDAD: el mismo bicho rinde menos en los pisos donde acaba de aparecer y
-	# llega al 100% mas abajo. Es lo que hace que bajar a por SU material compense. Afecta a las
-	# dos tiradas por igual, y los jefes salen a 1.0 solos (ver EnemyData.drop_factor_piso).
-	# EL PISO DEL CADAVER, no el de la maquina (30/10): en la sala, que lleva varios pisos, current_floor no es el suyo.
-	var f_piso: float = data.drop_factor_piso(PisoVivo.numero_de(corpse))
-
-	# PULSO DE JOYERO: sube las DOS probabilidades (ver PASIVA_JOYERO_*) y, si la extraccion salio
-	# perfecta, cada pieza que caiga puede salir PURA. El bonus se suma DESPUES del factor de piso:
-	# es tu pulso, no el bicho, asi que no se diluye por bajar a un piso donde ese bicho rinde poco.
-	var joyero: bool = Game.excelia.tiene_pasiva("reco_extraccion")
-	var mas: float = PASIVA_JOYERO_DROP if joyero else 0.0
-	var mas_n: float = PASIVA_JOYERO_NUCLEO if joyero else 0.0
-
-	# PLATO DE LA FORTUNA (🍀). Dos palancas distintas y las dos del LIDER: el botin cae al suelo para
-	# el grupo entero, asi que no tiene sentido promediar quien ha comido que.
-	#   - suerte: MULTIPLICA las probabilidades. Va antes del clamp para que no regale un 100%.
-	#   - doble:  cuando el material ya ha salido, a veces sale el doble. Se tira aparte a proposito —
-	#     asi el golpe de suerte se ve (sale el DOBLE de baba, no un 3% mas de nada).
-	# La tirada de cocina de mas abajo NO las lleva, por lo mismo que no lleva el factor de piso.
-	var lid: PersonajeData = Game.grupo.lider()
-	var suerte: float = lid.estados_drop_mult if lid != null else 1.0
-	var doble: float = lid.estados_drop_doble if lid != null else 0.0
-
-	# MUTANTE (mini-jefe): suelta como dos. Se aplica a las dos tiradas de material y NO a la de
-	# cocina: lo que tiene que compensar de pelear un mini-jefe es su NUCLEO, que es lo que va al
-	# equipo; que un bicho enorme deje el doble de filetes no le interesa a nadie.
-	var mut: float = float(EnemyData.mult_mutante(bool(corpse.get("es_boss")), corpse.data.grado_de(true,
-		StringName(corpse.get("mutacion")) if corpse.get("mutacion") != null else &""))["botin"]) \
-		if bool(corpse.get("mutante")) else 1.0
-
-	# CUCHILLO DE DESOLLAR: multiplica, como la suerte, lo que ya tiene el bicho (ver
-	# Upgrades.cuchillo_drop_mult). Solo material y nucleo: la carne se queda como esta, lo pidio el jefe.
-	var cuchillo_m: float = _extraccion_drop_mult
-	_extraccion_drop_mult = 1.0
-	var chance: float = 1.0 if dev_force_drop else clampf(data.drop_chance * f_piso * suerte * mut * cuchillo_m + mas, 0.0, 1.0)
-	if data.drop_material != null and randf() < chance:
-		var cuantos: int = randi_range(maxi(1, data.drop_cantidad_min), maxi(1, data.drop_cantidad_max))
-		if doble > 0.0 and randf() < doble:
-			cuantos *= 2
-		for _i in range(cuantos):
-			caidos.append(MaterialItem.crear(data.drop_material, _calidad_joyero(calidad, joyero)))
-
-	var chance_n: float = 1.0 if dev_force_drop else clampf(data.nucleo_chance * f_piso * suerte * mut * cuchillo_m + mas_n, 0.0, 1.0)
-	if data.nucleo != null and randf() < chance_n:
-		caidos.append(MaterialItem.crear(data.nucleo, _calidad_joyero(calidad, joyero)))
-		# El nucleo tambien puede salir doble: es lo caro, y dejarlo fuera haria que el plato solo se
-		# notase en la baba, que es justo lo que menos falta te hace.
-		if doble > 0.0 and randf() < doble:
-			caidos.append(MaterialItem.crear(data.nucleo, _calidad_joyero(calidad, joyero)))
-
-	# LA RUNA (08/10/2026): casi nunca del normal, mucho de sus mutantes (Runas.DROP_RUNA por grado). Sin factor de
-	# piso, suerte ni cuchillo: es lo que se gana por PELEARSE con el mutante, no por desollar bien.
-	if data.drop_runa != null:
-		var grado: int = data.grado_de(bool(corpse.get("mutante")),
-			StringName(corpse.get("mutacion")) if corpse.get("mutacion") != null else &"")
-		var p_runa: float = 1.0 if dev_force_drop else float(Runas.DROP_RUNA[clampi(grado, 0, Runas.DROP_RUNA.size() - 1)])
-		if randf() < p_runa:
-			caidos.append(MaterialItem.crear(data.drop_runa, MaterialItem.Calidad.NORMAL))
-
-	# TERCERA tirada, la de COCINA (carne, y mañana pescado). Va aparte de las dos de arriba y no la
-	# tocan ni el factor de piso ni el Pulso de joyero, a proposito:
-	#   - el factor de piso existe para que bajar a por EL MATERIAL de un bicho compense; la carne es
-	#     un ingrediente, y una rata del piso 1 tiene la misma que la del 4.
-	#   - el joyero es una pasiva de EXTRACCION de cristales: no hace mejor carnicero a nadie.
-	var chance_x: float = 1.0 if dev_force_drop else clampf(data.drop_extra_chance, 0.0, 1.0)
-	if data.drop_extra != null and randf() < chance_x:
-		var cuantos_x: int = randi_range(maxi(1, data.drop_extra_min), maxi(1, data.drop_extra_max))
-		for _i in range(cuantos_x):
-			caidos.append(MaterialItem.crear(data.drop_extra, calidad))
-
-	if caidos.is_empty():
-		return
-
-	var pos: Vector2 = corpse.global_position
-	var parent: Node = corpse.get_parent()
-
-	# Esperamos a que el cuerpo termine de desvanecerse, y entonces dejamos lo suyo
-	# en el suelo donde estaba.
-	await get_tree().create_timer(0.7).timeout
-	if parent == null or not is_instance_valid(parent):
-		return
-	for item in caidos:
-		var donde: Vector2 = pos + Vector2(randf_range(-14.0, 14.0), randf_range(-14.0, 14.0))
-		# MULTIJUGADOR: por la red, para que el suelo sea el MISMO para todos y lo arbitre el host
-		# (quien llega primero se lo lleva). Era el unico drop del juego que se plantaba en local
-		# saltandose Net: el compañero no llegaba a ver el botin siquiera. Misma via que soltar_item.
-		Net.suelo.solicitar_soltar(item, donde)
-		print("El monstruo deja en el suelo: ", item.nombre(), " (", item.calidad_texto(), ")")
-
-
-# Calidad del material que cae, HEREDADA de la del cristal que extrajiste (mismo enum en
-# Cristal y MaterialItem). Asi lo que dejas el bicho refleja como te salio el minijuego:
-# cristal intacto -> material intacto. Unico matiz: un cristal ROTO (se pierde) no deja el
-# material tambien roto (seria doble castigo y ademas ROTO se descarta): baja a DAÑADO, que
-# el material bruto -baba, cuero- es mas resistente que el cristal fragil y sobrevive pobre.
-func _calidad_material_de_cristal(cal: int) -> MaterialItem.Calidad:
-	return mini(int(cal), int(MaterialItem.Calidad.DANADO))
 
 
 # ============================================================
@@ -674,24 +546,34 @@ func start_mineria(nodo) -> void:
 
 
 func _on_mineria_finished(item: MaterialItem, progreso: float, nodo) -> void:
-	_cerrar_recoleccion(nodo)
-	if item == null:
+	_cerrar_recoleccion(nodo, item == null)
+	if item == null or not await _cobrar_recogido(item, nodo):
 		return
-	if not item.se_pierde():
-		Game.bolsa_pesca.guardar_material(item)
-		Game.materiales_taller.descubrir(item.data)
-		# Pasiva RNG: +1 al botin, y esa pieza extra puede salir PURA si la recogida fue perfecta.
-		var cal_extra: int = Game.excelia._botin_extra_reco("reco_mineria", item.data, int(item.calidad))
-		print("Sacas ", item.nombre(), " (", item.calidad_texto(), "). Materiales: ", Game.bolsa.total())
-		_aviso_recogida(item.nombre(), 1, item.calidad_texto())
-		if cal_extra == int(MaterialItem.Calidad.PURO):
-			_aviso_recogida(item.nombre(), 1, "¡PURO!")
-	else:
+	if item.se_pierde():
 		print("La veta se deshace en escombro: no sacas nada.")
 	# La FUERZA se entrena aunque la pieza salga rota (has picado igual), pero en proporcion a los
 	# golpes que llegaste a dar bien: ver ganar_recoleccion.
 	Game.excelia.ganar_recoleccion("fuerza", Game.excelia.curva_reto(_last_reco_reto, MINERIA_PIVOTE, MINERIA_SLOPE, MINERIA_RETO_MAX),
 		GAIN_FUERZA_MINERIA, RETO_MAX_FISICO, progreso, not item.se_pierde())
+
+
+# (04/12, SALA DUENA) LA PIEZA LA DA LA SALA: mira que la veta la tenga yo y que material es (cartera_ops_botin). En la
+# ARENA lo que planta el spawner no existe en la sala: se queda aqui, y al salir se devuelve todo. false = no hubo pieza.
+func _cobrar_recogido(item: MaterialItem, nodo) -> bool:
+	if not is_instance_valid(nodo):
+		return false
+	var pasiva: String = _Botin.pasiva_de(nodo)
+	if Game.arena_mapa.es_arena() or not Net.activo:
+		if not item.se_pierde():
+			_Botin.embolsar_recogido(item, Game.excelia.tiene_pasiva(pasiva))
+	else:
+		var r: Dictionary = await Net.cartera.pedir("recolectar", [nodo.celda, Game.current_floor, int(item.calidad)])
+		if not bool(r.get("ok", false)):
+			Net._toast(_Avisos.texto(r))
+			return false
+	if not item.se_pierde():
+		Game.excelia.rodar_pasiva(pasiva)
+	return true
 
 
 # --- HERBORISTERIA ---
@@ -735,19 +617,10 @@ func start_herboristeria(nodo) -> void:
 
 
 func _on_herboristeria_finished(item: MaterialItem, progreso: float, nodo) -> void:
-	_cerrar_recoleccion(nodo)
-	if item == null:
+	_cerrar_recoleccion(nodo, item == null)
+	if item == null or not await _cobrar_recogido(item, nodo):
 		return
-	if not item.se_pierde():
-		Game.bolsa_pesca.guardar_material(item)
-		Game.materiales_taller.descubrir(item.data)
-		# Pasiva RNG: +1 al botin, y esa pieza extra puede salir PURA si la recogida fue perfecta.
-		var cal_extra: int = Game.excelia._botin_extra_reco("reco_herboristeria", item.data, int(item.calidad))
-		print("Recoges ", item.nombre(), " (", item.calidad_texto(), "). Materiales: ", Game.bolsa.total())
-		_aviso_recogida(item.nombre(), 1, item.calidad_texto())
-		if cal_extra == int(MaterialItem.Calidad.PURO):
-			_aviso_recogida(item.nombre(), 1, "¡PURO!")
-	else:
+	if item.se_pierde():
 		print("La planta queda hecha jirones: no sirve.")
 	# Como sus hermanas: entrena aunque la planta quede hecha jirones, en proporcion a los cortes
 	# limpios que le llegaste a dar (ver ganar_recoleccion).
@@ -799,19 +672,10 @@ func start_talado(nodo) -> void:
 
 
 func _on_talado_finished(item: MaterialItem, progreso: float, nodo) -> void:
-	_cerrar_recoleccion(nodo)
-	if item == null:
+	_cerrar_recoleccion(nodo, item == null)
+	if item == null or not await _cobrar_recogido(item, nodo):
 		return
-	if not item.se_pierde():
-		Game.bolsa_pesca.guardar_material(item)
-		Game.materiales_taller.descubrir(item.data)
-		# Pasiva RNG: +1 al botin, y esa pieza extra puede salir PURA si la recogida fue perfecta.
-		var cal_extra: int = Game.excelia._botin_extra_reco("reco_talado", item.data, int(item.calidad))
-		print("Sacas ", item.nombre(), " (", item.calidad_texto(), "). Materiales: ", Game.bolsa.total())
-		_aviso_recogida(item.nombre(), 1, item.calidad_texto())
-		if cal_extra == int(MaterialItem.Calidad.PURO):
-			_aviso_recogida(item.nombre(), 1, "¡PURO!")
-	else:
+	if item.se_pierde():
 		print("El tronco se raja en astillas: no sacas nada.")
 	# Como en la mineria: la Agilidad se entrena aunque el tronco se raje, pero SEGUN LO QUE HICISTE
 	# (ver ganar_recoleccion): siete hachazos limpios de nueve enseñan, aunque no te lleves la madera.
@@ -886,18 +750,16 @@ func _on_pesca_finished(logrado: bool, progreso: float, nodo) -> void:
 		nodo.terminar_lucha(logrado)
 
 
-# EL PEZ YA ESTA EN TUS MANOS. Lo llama el estanque cuando el bicho termina de venir por el hilo.
-# Es el unico sitio donde el pez entra en la bolsa y donde salta el aviso de material obtenido.
-func cobrar_pesca(data: MaterialData, cm: float) -> void:
-	print("Pescas %s de %.1f cm." % [data.nombre, cm])
-	_embolsar_pez(data, cm)
-	# Pasiva RNG de recoleccion. No pasa por _botin_extra_reco (que clona la calidad de la pieza
-	# original) porque el eje del pez no es la calidad sino la TALLA: la pieza extra se sortea entera,
-	# asi que puede salirte mas grande que la que acabas de sacar. Y con eso, batirte el record.
+# EL PEZ YA ESTA EN TUS MANOS. Lo llama el estanque cuando el bicho termina de venir por el hilo. (04/12) Lo da la SALA,
+# que es quien tiene el pez y sabe que lo tenias enganchado tu (cartera_ops_botin.pescar), y en la misma cuenta tira el
+# dado del cebo. Devuelve el aviso para el cartel ("" si nada).
+func cobrar_pesca(nonce: int) -> String:
+	var cebo: ConsumableData = Game.cebo_activo
+	var r: Dictionary = await Net.cartera.pedir("pescar", [nonce, cebo.resource_path if cebo != null else ""])
+	if not bool(r.get("ok", false)):
+		return _Avisos.texto(r)
 	Game.excelia.rodar_pasiva("reco_pesca")
-	if Game.excelia.tiene_pasiva("reco_pesca"):
-		print("[pasiva] +1 %s por 'Muñeca de pescador'." % data.nombre)
-		_embolsar_pez(data, data.talla_desde(MaterialData.tirada_talla()))
+	return "Se te ha acabado el cebo (%s)." % cebo.nombre if cebo != null and bool(r["res"]) else ""
 
 
 func _embolsar_pez(data: MaterialData, cm: float) -> void:
@@ -1007,7 +869,8 @@ func esconder_mundo(esconder: bool) -> void:
 
 # Cierra el minijuego y AGOTA el recolectable: la veta picada no vuelve a estar entera, ni
 # ahora ni cuando vuelvas al piso (su celda queda apuntada en la memoria del piso).
-func _cerrar_recoleccion(nodo) -> void:
+# avisa = false: el agotado lo apunta la sala al dar la pieza (operacion "recolectar").
+func _cerrar_recoleccion(nodo, avisa: bool = true) -> void:
 	Game.modales.salir_modal(Game._active_layer)
 	_cerro_una_faena = _faena != null and is_instance_valid(_faena)
 	_cerrar_faena()
@@ -1023,7 +886,7 @@ func _cerrar_recoleccion(nodo) -> void:
 			# La arena no recuerda nada: el nodo se gasta y ya (ver resource_node.interactuar).
 			if nodo.has_method("agotar"):
 				nodo.agotar()
-		else:
+		elif avisa:
 			Net.recoleccion.notificar_agotado(nodo.celda, Game.current_floor, retraso)
 		# ALBOROTO: picar y talar suenan. Menos que pelear, pero un rato dando golpes a una veta
 		# tambien te delata y ayuda a cebar un brote. CON FAENA se suma POR GOLPE (ver

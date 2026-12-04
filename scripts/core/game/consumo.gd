@@ -212,22 +212,6 @@ func cebo_radio() -> float:
 	return Game.cebo_activo.cebo_radio if Game.cebo_activo != null else 0.0
 
 
-# Tirar el dado del cebo AL COBRAR una pieza. Devuelve el aviso para el toast ("" si no hay nada que
-# decir). Se llama SOLO desde FishingSpot._cobrar: si el pez se escapa o recoges el sedal no se
-# gasta, que es lo que impide que fallar el tiron te cueste dos veces.
-func gastar_cebo_al_cobrar() -> String:
-	if Game.cebo_activo == null:
-		return ""
-	if randf() >= CEBO_GASTO:
-		return ""   # se ha aguantado en el anzuelo
-	var c: ConsumableData = Game.cebo_activo
-	gastar_consumible(c)
-	if int(Game.consumables.get(c, 0)) > 0:
-		return ""
-	Game.cebo_activo = null
-	return "Se te ha acabado el cebo (%s)." % c.nombre
-
-
 # USAR un consumible del inventario (lo que hace el boton "Usar"): una poción se BEBE, un
 # grimorio se ESTUDIA y una piedra de retorno te SACA al pueblo. Punto unico para que la UI no
 # tenga que saber cual es cual.

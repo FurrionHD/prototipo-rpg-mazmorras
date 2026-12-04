@@ -1,0 +1,213 @@
+# PRUEBA (SALA DUENA, tanda 1, 04/12): EL BOTIN LO DA LA SALA, con red de verdad (este proceso es el jugador, en el piso 1):
+#   1) Pico una veta: entra UNA pieza (o dos con la pasiva) y no la puedo cobrar otra vez.
+#   2) Suelto algo y lo recojo: sale de mi bolsa y vuelve.
+#   3) Trampas: extraer un bicho vivo, una veta que no es mia, un pez que no tengo, plantar en el suelo lo que no llevo: NO.
+#   4) Peleo, BEBO UNA POCION en la pelea (se gasta una), lo mato y le saco el cristal: lo da la sala, una vez.
+#   5) Pesco, si el piso tiene charco. Y el farolillo: prender el siguiente trozo gasta un carbon.
+#   6) En el registro de la sala nada de eso sale como DECLARADO (o sea: no lo ha hecho mi juego por su cuenta).
+# Se lanza con:  <godot> --headless --path . res://tools/prueba_sala_botin.tscn -- nube_local
+extends Node
+
+const NOMBRE := "prueba_sala_botin"
+const POCION := "res://resources/consumables/pocion_menor.tres"
+var j = null
+var malos := 0
+
+
+func _ok(c: bool, t: String) -> void:
+	print(("  OK   " if c else "  MAL: ") + t)
+	if not c:
+		malos += 1
+
+
+func _bolsa() -> int:
+	return Game.bolsa.total() + Game.carbonera.total()
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	# Que cambiar de escena no me lleve por delante: la actual pasa a ser un nodo vacio.
+	var hueco := Node.new()
+	get_tree().root.add_child.call_deferred(hueco)
+	await get_tree().process_frame
+	get_tree().current_scene = hueco
+	j = preload("res://tools/prueba_con_jugador.gd").new()
+	add_child(j)
+	if not await j.arrancar(NOMBRE, 84, 1):
+		_ok(false, "entro en el piso 1")
+		await _fin()
+		return
+	for pj in Game.party:   # que no me maten a media prueba
+		pj.ability_internal["resistencia"] = 900.0
+	await _farolillo()
+	await _veta()
+	await _soltar()
+	await _trampas()
+	await _pescar()
+	var antes_decl: int = _declarados().size()
+	_ok(antes_decl == 0, "nada de eso lo ha hecho mi juego por su cuenta (%s)" % str(_declarados()))
+	await _pelea_y_cristal()
+	await _fin()
+
+
+# Se acaba el trozo que arde: la sala gasta UNO de la carbonera y este juego lo enciende.
+func _farolillo() -> void:
+	if Game.equipped_lampara == null or Game.carbonera.esta_vacio():
+		print("  --   sin farolillo o sin carbon: no se prueba")
+		return
+	await j._hasta(func(): return not Game.utiles._prendiendo, 10.0)
+	var habia: int = Game.carbonera.total()
+	Game.lampara_llama = 0.0
+	_ok(Game.utiles.lampara_encendida(), "el farolillo sigue dando luz mientras prende")
+	await j._hasta(func(): return Game.lampara_llama > 0.0, 10.0)
+	_ok(Game.carbonera.total() == habia - 1 and Game.lampara_llama > 0.0, "y gasta UN carbon (%d de %d)" % [Game.carbonera.total(), habia])
+
+
+func _veta() -> void:
+	var nodo: Node2D = null
+	for n in get_tree().get_nodes_in_group("recolectable"):
+		if is_instance_valid(n) and n.get("material_data") != null and not n.agotado:
+			nodo = n
+			break
+	_ok(nodo != null, "hay algo que recoger en el piso")
+	if nodo == null:
+		return
+	var celda: Vector2i = nodo.celda
+	var que: MaterialData = nodo.material_data
+	Net.recoleccion.solicitar_veta(celda, Game.current_floor)
+	_ok(await j._hasta(func(): return Game._active_layer != null, 10.0), "la sala me la concede y se abre el minijuego (%s)" % que.nombre)
+	var antes: int = _bolsa()
+	var item := MaterialItem.crear(que, MaterialItem.Calidad.INTACTO)
+	if nodo.es_veta():
+		await Game.recolectar._on_mineria_finished(item, 1.0, nodo)
+	elif nodo.es_madera():
+		await Game.recolectar._on_talado_finished(item, 1.0, nodo)
+	else:
+		await Game.recolectar._on_herboristeria_finished(item, 1.0, nodo)
+	_ok(_bolsa() - antes in [1, 2], "y me da la pieza (%d -> %d)" % [antes, _bolsa()])
+	var r: Dictionary = await Net.cartera.pedir("recolectar", [celda, Game.current_floor, 0])
+	_ok(String(r["msg"]) == "no_es_tuyo", "no la cobro dos veces (%s)" % r["msg"])
+
+
+func _soltar() -> void:
+	var monton: Resource = null
+	for m in Game.bolsa.montones() + Game.carbonera.montones():
+		monton = m
+		break
+	if monton == null:
+		_ok(false, "llevo algo que soltar")
+		return
+	var antes: int = _bolsa()
+	var en_suelo: Array = Net.suelo._drops.keys()
+	_ok(await Game.al_suelo.soltar_por_sala(monton, 1) == 1 and _bolsa() == antes - 1, "suelto una: sale de mi bolsa")
+	var nuevo: Array = [0]
+	_ok(await j._hasta(func():
+		for id in Net.suelo._drops:
+			if not en_suelo.has(id):
+				nuevo[0] = id
+		return nuevo[0] != 0, 10.0), "y aparece en el suelo")
+	Net.suelo.solicitar_recoger(nuevo[0])
+	Net.suelo.solicitar_recoger(nuevo[0])   # dos F seguidas
+	await j._hasta(func(): return _bolsa() >= antes, 10.0)
+	await j._esperar(0.5)
+	_ok(_bolsa() == antes, "la recojo (dos veces la F): vuelve UNA (%d, esperaba %d)" % [_bolsa(), antes])
+
+
+func _trampas() -> void:
+	var antes: Dictionary = Net.cartera._Cuenta.de_game()
+	var vivo: Node2D = j.enemigo_libre()
+	if vivo != null:
+		var r: Dictionary = await Net.cartera.pedir("extraer", [int(vivo.get_meta("net_id")), 0, {}])
+		_ok(String(r["msg"]) == "no_es_tuyo", "no extraigo un bicho vivo (%s)" % r["msg"])
+	for t in [["extraer", [1, 0, {}]], ["pescar", [123456, ""]], ["recolectar", [Vector2i(3, 3), 1, 0]]]:
+		var r2: Dictionary = await Net.cartera.pedir(t[0], t[1])
+		_ok(String(r2["msg"]) == "no_es_tuyo", "%s lo que no es mio: no (%s)" % [t[0], r2["msg"]])
+	var r3: Dictionary = await Net.cartera.pedir("soltar", [{"t": "cri", "categoria": 9, "calidad": 0}, 5, Vector2.ZERO, false])
+	_ok(String(r3["msg"]) == "no_tienes", "no planto un cristal que no llevo (%s)" % r3["msg"])
+	var r4: Dictionary = await Net.cartera.pedir("embolsar", [{"t": "cri", "categoria": 9, "calidad": 0}])
+	_ok(String(r4["msg"]) == "op_desconocida", "ni me doy cosas yo (%s)" % r4["msg"])
+	_ok(Net.cartera._Cuenta.restar(Net.cartera._Cuenta.de_game(), antes).is_empty(), "y mi cartera sigue igual")
+
+
+func _pescar() -> void:
+	var charco: Node = Net.pesca._charco
+	if charco != null:   # al lado del agua, que es cuando la sala me manda sus peces
+		(get_tree().get_first_node_in_group("player") as Node2D).global_position = charco.global_position + Vector2(0, 110)
+		await j._hasta(func(): return not charco._peces.is_empty(), 60.0)
+	print("  --   charco: %s, peces: %d" % [charco, charco._peces.size() if charco != null else -1])
+	if charco == null or not is_instance_valid(charco) or charco._peces.is_empty():
+		print("  --   este piso no tiene charco con peces: la pesca no se prueba aqui")
+		return
+	var antes: int = Game.bolsa.total()
+	var pesque := false
+	for i in 120:
+		if charco._peces.is_empty():
+			break
+		var p: Dictionary = charco._peces[0]
+		Net.pesca.publicar_corcho(p["pos"], 2)   # 2 = pescando
+		await j._esperar(0.25)
+		for q in charco._peces:
+			if i % 4 == 3 and bool((await Net.cartera.pedir("pescar", [int(q.get("nonce", 0)), ""])).get("ok", false)):
+				pesque = true
+				break
+		if pesque:
+			break
+	_ok(pesque and Game.bolsa.total() - antes in [1, 2], "pesco un pez y me lo da la sala (%d -> %d)" % [antes, Game.bolsa.total()])
+
+
+func _pelea_y_cristal() -> void:
+	var r: Dictionary = await Net.cartera.pedir("comprar_consumible", [POCION, 2])
+	var poc: ConsumableData = load(POCION)
+	var habia: int = int(Game.consumables.get(poc, 0))
+	_ok(habia >= 2, "llevo pociones (%d, %s)" % [habia, r["msg"]])
+	var presa: Node2D = j.enemigo_libre()
+	if presa == null:
+		_ok(false, "hay un enemigo libre")
+		return
+	var nid: int = int(presa.get_meta("net_id"))
+	var pant: Node = await j.pelear(presa)
+	_ok(pant != null, "se abre la pelea")
+	if pant == null:
+		return
+	if await j._hasta(func(): return j.pantalla() != null and int(j.pantalla().get("_state")) == 1, 60.0):
+		pant.objetos._usar_objeto(poc, pant._player)
+		await j._hasta(func(): return int(Game.consumables.get(poc, 0)) == habia - 1, 10.0)
+		await j._esperar(1.0)
+		_ok(int(Game.consumables.get(poc, 0)) == habia - 1, "bebo en la pelea: se gasta UNA (%d de %d)" % [int(Game.consumables.get(poc, 0)), habia])
+	else:
+		_ok(false, "me llega el turno")
+	_ok(await j.pelear_hasta_el_final(240.0), "la pelea acaba")
+	await j._esperar(2.0)
+	var cuerpo: Node2D = Net.enemigos._enem_nodos.get(nid)
+	if cuerpo == null or not is_instance_valid(cuerpo) or not cuerpo.muerto:
+		for n in Net.enemigos._enem_nodos.values():
+			if is_instance_valid(n) and n.muerto:
+				cuerpo = n
+	_ok(cuerpo != null and is_instance_valid(cuerpo) and cuerpo.muerto, "queda un cuerpo")
+	if cuerpo == null or not is_instance_valid(cuerpo) or not cuerpo.muerto:
+		return
+	nid = int(cuerpo.get_meta("net_id"))
+	var antes: int = Game.cristales.total()
+	Net.extraccion.solicitar_extraccion(nid)
+	_ok(await j._hasta(func(): return Game._active_layer != null, 10.0), "la sala me da el cuerpo y se abre la extraccion")
+	var c := Cristal.new()
+	c.categoria = 9   # lo que diga yo da igual: la categoria la pone la sala
+	c.calidad = Cristal.Calidad.INTACTO
+	await Game.recolectar._on_extraction_finished(c, 1.0, cuerpo)
+	_ok(Game.cristales.total() - antes in [1, 2], "y me da el cristal (%d -> %d)" % [antes, Game.cristales.total()])
+	_ok(Game.bolsa_pesca.cristales_en_bolsa(9) == 0, "de la categoria del bicho, no de la que diga yo")
+	var r2: Dictionary = await Net.cartera.pedir("extraer", [nid, 0, {}])
+	_ok(String(r2["msg"]) == "no_es_tuyo", "el mismo cuerpo no da dos veces (%s)" % r2["msg"])
+	_ok(not _declarados().any(func(l): return "c|" in l or "pocion" in l), "y tampoco aqui ha hecho nada mi juego por su cuenta")
+
+
+# Las lineas DECLARADO del registro de la sala.
+func _declarados() -> Array:
+	var f := FileAccess.open(OS.get_user_data_dir().path_join("logs/%s_sala.log" % NOMBRE), FileAccess.READ)
+	return Array(f.get_as_text().split("\n")).filter(func(l): return "DECLARADO" in l) if f != null else ["no hay registro"]
+
+
+func _fin() -> void:
+	print("TODO BIEN" if malos == 0 else "%d MAL" % malos)
+	await j.cerrar()
+	get_tree().quit(0 if malos == 0 else 1)

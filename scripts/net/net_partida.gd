@@ -592,12 +592,7 @@ func aplicar_desgaste(pj: PersonajeData, d: Dictionary) -> void:
 			Game.desgaste._avisar_durabilidad(String(slot), pj, antes, ahora)
 	for id in (d.get("pasivas_pendientes", {}) as Dictionary):
 		pj.pasivas_pendientes[id] = true
-	var mun: Array = []
-	for par in (d.get("municion", []) as Array):
-		var md: MunicionData = (IdsRed.cargar(int(par[0])) if par[0] is int else load(String(par[0]))) as MunicionData
-		if md != null:
-			mun.append([md, int(par[1])])
-	Game.consumo.devolver_municion_a_bolsa(mun)
+	# (La municion que vuelve ya la ha metido la sala en su bolsa: Net.cartera.devolver_municion.)
 	# Los estados vuelven como datos, pero lo que el mapa lee de ellos (cuanto te frenan, sus chips)
 	# esta CACHEADO en la ficha: sin recalcularlo, el que se une a una pelea salia con el Pegajoso
 	# puesto y andando a velocidad normal, y sin chips que lo dijeran.

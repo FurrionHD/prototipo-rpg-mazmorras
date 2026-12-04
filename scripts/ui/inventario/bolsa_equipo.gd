@@ -69,8 +69,11 @@ func _on_soltar() -> void:
 
 func _confirmar_soltar(cant: int) -> void:
 	if _menu.armas_inv._pending_modelo != null:
-		Game.al_suelo.soltar_item(_menu.armas_inv._pending_modelo, cant)
+		var que: Resource = _menu.armas_inv._pending_modelo
 		_menu.armas_inv._pending_modelo = null
+		await Game.al_suelo.soltar_por_sala(que, cant)   # (04/12) lo suelta la sala
+		if not is_instance_valid(_menu) or not _menu.is_inside_tree():
+			return
 	_menu._rebuild()
 
 

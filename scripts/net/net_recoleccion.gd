@@ -114,8 +114,8 @@ func notificar_agotado(celda: Vector2i, piso: int, retraso: float = 0.0) -> void
 
 @rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
 func _pedir_agotar(celda: Vector2i, piso: int, retraso: float = 0.0) -> void:
-	if not Net.es_host:
-		return
+	if not Net.es_host or int(_vetas_ocupadas.get(_sitio(piso, celda), 0)) != multiplayer.get_remote_sender_id():
+		return   # solo lo agota quien lo esta trabajando
 	_registrar_agotado(celda, piso, retraso)
 
 
