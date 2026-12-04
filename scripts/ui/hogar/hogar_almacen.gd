@@ -21,6 +21,8 @@
 # ============================================================
 extends RefCounted
 
+const _Avisos := preload("res://scripts/ui/cartera_avisos.gd")
+
 const HogarHucha = preload("res://scripts/ui/hogar/hogar_hucha.gd")
 
 const AMBAR := Color(0.95, 0.72, 0.36)
@@ -169,7 +171,7 @@ func _pintar_subcategorias() -> void:
 
 func _taller_listo() -> bool:
 	# Desde el 08/10/2026 (el taller al instante) el espejo del baul esta SIEMPRE al dia y el permiso se pide POR
-	# ACCION (ver _con_permiso y _mover): ya no se "abre el baul" al entrar ni se bloquea al compañero mientras miras.
+	# ACCION (la hace la sala: Net.cartera.pedir_baul): ya no se "abre el baul" al entrar ni se bloquea al compañero mientras miras.
 	return true
 
 
@@ -352,21 +354,30 @@ func _confirmar_bloque(que: String) -> void:
 			titulo = "Guardar todos los materiales"
 			texto = "Dejas en casa los %d materiales de tu inventario. Los cristales no: esos se venden en la tienda." % en_bolsa
 			accion = func():
-				var n: int = Game.escaparate.guardar_materiales_en_hogar()
+				var r: Dictionary = await Net.cartera.pedir_baul("baul_guardar")   # (04/12) lo hace la sala
+				if _no_se_pudo(r):
+					return
+				var n: int = _cuantos(r)
 				_decir("Guardas %d material%s en casa." % [n, "" if n == 1 else "es"] if n > 0
 					else "No tienes materiales en el inventario.", n > 0)
 		"recoger":
 			titulo = "Recoger sin sobrecargarte"
 			texto = "Te llevas de casa todo lo que puedas cargar sin empezar a ir lento. Lo que no quepa se queda guardado."
 			accion = func():
-				var n: int = Game.escaparate.recoger_materiales_del_hogar(false)
+				var r: Dictionary = await Net.cartera.pedir_baul("baul_recoger", [false, Game.ficha.peso_libre()])
+				if _no_se_pudo(r):
+					return
+				var n: int = _cuantos(r)
 				_decir("Te llevas %d material%s." % [n, "" if n == 1 else "es"] if n > 0
 					else "Ya vas cargado: llevar más te dejaría lento.", n > 0)
 		_:
 			titulo = "Recoger todo"
 			texto = "Te llevas los %d materiales que hay en casa, aunque vayas sobrecargado y te muevas lento." % en_casa
 			accion = func():
-				var n: int = Game.escaparate.recoger_materiales_del_hogar(true)
+				var r: Dictionary = await Net.cartera.pedir_baul("baul_recoger", [true, Game.ficha.peso_libre()])
+				if _no_se_pudo(r):
+					return
+				var n: int = _cuantos(r)
 				var txt: String = "Te llevas %d material%s." % [n, "" if n == 1 else "es"] if n > 0 \
 					else "No hay materiales en casa."
 				if n > 0 and Game.ficha.esta_sobrecargado():
@@ -379,7 +390,7 @@ func _confirmar_bloque(que: String) -> void:
 	MenuScaffold._TPastillasModal.pastilla(m["acciones"], "Cancelar", cerrar_modal, false)
 	MenuScaffold._TPastillasModal.pastilla(m["acciones"], "Confirmar", func():
 		cerrar_modal()
-		_con_permiso(accion))
+		accion.call())
 
 
 # true si habia un modal abierto (el armazon lo pregunta antes de cerrar el hogar con Esc).
@@ -686,16 +697,13 @@ func _mover(s: Dictionary, cuantos: int) -> void:
 	var nombre: String = _nombre(m)
 	match _cat:
 		CAT_MATERIALES:
-			var movidos: int = 0
-			if not await Net.hogar.abrir_taller():
-				_decir("Tu compañero está usando el baúl justo ahora: inténtalo de nuevo.", false)
+			var r: Dictionary = await Net.cartera.pedir_baul("baul_mover", [Net.suelo._item_a_dict(m), a_casa, cuantos])
+			if _no_se_pudo(r):
 				return
-			movidos = Game.escaparate.mover_monton_material(m, a_casa, cuantos)
-			Net.hogar.cerrar_taller()
-			if movidos <= 0:
+			if _cuantos(r) <= 0:
 				_decir("No se ha podido mover.", false)
 				return
-			_decir("%s %s ×%d." % ["Guardas" if a_casa else "Sacas", nombre, movidos], true)
+			_decir("%s %s ×%d." % ["Guardas" if a_casa else "Sacas", nombre, _cuantos(r)], true)
 		CAT_CONSUMIBLES:
 			if a_casa:
 				Net.hogar.meter_consumible_cofre(str(s["ruta"]), cuantos)
@@ -717,13 +725,18 @@ func _mover(s: Dictionary, cuantos: int) -> void:
 				_decir("Sacas %s al inventario." % nombre, true)
 
 
-# Una accion sobre el baul de materiales con el PERMISO del host alrededor (en multi; en solitario, a secas).
-func _con_permiso(accion: Callable) -> void:
-	if not await Net.hogar.abrir_taller():
-		_decir("Tu compañero está usando el baúl justo ahora: inténtalo de nuevo.", false)
-		return
-	accion.call()
-	Net.hogar.cerrar_taller()
+# La sala no ha podido (ocupado, sin respuesta) o el menu ya no esta: lo dice y true. "No habia nada" no cuenta como fallo.
+func _no_se_pudo(r: Dictionary) -> bool:
+	if not is_instance_valid(hogar) or not hogar.is_inside_tree():
+		return true
+	if bool(r.get("ok", false)) or String(r.get("msg", "")) == "nada":
+		return false
+	_decir(_Avisos.texto(r), false)
+	return true
+
+
+func _cuantos(r: Dictionary) -> int:
+	return int(r["res"]) if bool(r.get("ok", false)) else 0
 
 
 func _decir(txt: String, ok: bool) -> void:

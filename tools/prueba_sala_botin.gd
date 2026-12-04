@@ -49,6 +49,7 @@ func _ready() -> void:
 	_ok(antes_decl == 0, "nada de eso lo ha hecho mi juego por su cuenta (%s)" % str(_declarados()))
 	await _pelea_y_cristal()
 	await _cofre()
+	await _baul()
 	await _morir()
 	await _fin()
 
@@ -219,6 +220,36 @@ func _cofre() -> void:
 	await Net.hogar.sacar_consumible_cofre(POCION, 1, true)
 	_ok(Game.money == dinero + Game.tienda.precio_venta_consumible(poc) and int(Game.consumables.get(poc, 0)) == habia - 1,
 		"la vendo desde el cofre: cobro y no pasa por mi bolsa")
+
+
+# EL BAUL DEL HOGAR: guardar, recoger, mover y vender. Nada se pierde ni se duplica, y mi copia del baul acaba como la suya.
+func _baul() -> void:
+	if not await Net.hogar.necesito_baul():
+		_ok(false, "me llega el baul del hogar")
+		return
+	var bolsa: int = Game.bolsa.total()
+	var casa: int = Game.baul.total()
+	var r: Dictionary = await Net.cartera.pedir_baul("baul_guardar")
+	await j._hasta(func(): return Game.baul.total() == casa + bolsa, 5.0)
+	_ok(int(r["res"]) == bolsa and Game.bolsa.total() == 0 and Game.baul.total() == casa + bolsa, "guardo los %d en casa (%d -> %d)" % [bolsa, casa, Game.baul.total()])
+	_ok(String((await Net.cartera.pedir_baul("baul_guardar"))["msg"]) == "nada", "y otra vez no guarda nada")
+	var m: MaterialItem = Game.baul.montones()[0]
+	var d: Dictionary = Net.suelo._item_a_dict(m)
+	var hay: int = int(m.n)
+	var todo: int = Game.baul.total()
+	r = await Net.cartera.pedir_baul("baul_mover", [d, false, hay + 50])
+	await j._hasta(func(): return Game.baul.total() == todo - hay, 5.0)
+	_ok(int(r["res"]) == hay and Game.bolsa.total() == hay and Game.baul.total() == todo - hay, "pido de mas de un monton: me da los %d que hay" % hay)
+	r = await Net.cartera.pedir_baul("baul_mover", [d, true, hay])
+	await j._hasta(func(): return Game.baul.total() == todo, 5.0)
+	var dinero: int = Game.money
+	r = await Net.cartera.pedir_baul("baul_vender", [d, 1])
+	await j._hasta(func(): return Game.baul.total() == todo - 1, 5.0)
+	_ok(bool(r["ok"]) and Game.money == dinero + int(r["res"]) and Game.baul.total() == todo - 1, "vendo uno desde casa (+%d)" % int(r["res"]))
+	r = await Net.cartera.pedir_baul("baul_recoger", [false, 20.0])
+	_ok(Game.bolsa.peso() <= 20.01 and Game.bolsa.total() > 0, "recojo hasta lo que me cabe (%.1f de 20)" % Game.bolsa.peso())
+	await j._hasta(func(): return Game.baul.total() + Game.bolsa.total() == todo - 1, 5.0)
+	_ok(Game.baul.total() + Game.bolsa.total() == todo - 1, "y entre casa y bolsa no falta ni sobra nada")
 
 
 func _morir() -> void:

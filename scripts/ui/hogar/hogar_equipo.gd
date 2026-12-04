@@ -258,13 +258,16 @@ func _acciones() -> void:
 
 func _guardar_materiales() -> void:
 	# En multi el baul es compartido: se coge su candado como hace el Cofre, y se suelta al acabar.
-	if not await Net.hogar.abrir_taller():
-		hogar._aviso = "Tu compañero está usando el baúl de materiales."
+	# (04/12, SALA DUENA) Lo hace la sala: tu bolsa y el baul, juntos.
+	var r: Dictionary = await Net.cartera.pedir_baul("baul_guardar")
+	if not is_instance_valid(hogar) or not hogar.is_inside_tree():
+		return
+	if not bool(r.get("ok", false)) and String(r.get("msg", "")) != "nada":
+		hogar._aviso = preload("res://scripts/ui/cartera_avisos.gd").texto(r)
 		hogar._aviso_ok = false
 		hogar._rebuild()
 		return
-	var n: int = Game.escaparate.guardar_materiales_en_hogar()
-	Net.hogar.cerrar_taller()
+	var n: int = int(r["res"]) if bool(r.get("ok", false)) else 0
 	hogar._aviso = "Guardas %d material%s en casa." % [n, "" if n == 1 else "es"] if n > 0 \
 		else "No llevas materiales."
 	hogar._aviso_ok = n > 0

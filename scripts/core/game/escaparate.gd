@@ -232,7 +232,8 @@ func guardar_materiales_en_hogar() -> int:
 # mover el umbral mueve tambien este tope solo: no hay ningun 0.8 escrito a mano por ahi.
 #
 # Devuelve cuantos se recogieron.
-func recoger_materiales_del_hogar(todo: bool = true) -> int:
+# 'libre' = el peso que cabe (lo pasa quien pide, por la sala); < 0 = se calcula aqui.
+func recoger_materiales_del_hogar(todo: bool = true, libre_de: float = -1.0) -> int:
 	# El mismo candado que para depositar: en multi el baul es del host y no se toca sin el taller.
 	if not Net.hogar.tengo_taller():
 		return 0
@@ -246,7 +247,7 @@ func recoger_materiales_del_hogar(todo: bool = true) -> int:
 		Game.baul.vaciar()
 	else:
 		# Solo hasta el umbral de sobrecarga, monton a monton: de cada uno, los que quepan.
-		var libre: float = (Game.ficha.capacidad_carga() * Game.overload_threshold) - Game.ficha.peso_actual()
+		var libre: float = libre_de if libre_de >= 0.0 else Game.ficha.peso_libre()
 		for e in Game.baul.montones().duplicate():
 			var w: float = e.peso()
 			var caben: int = int(e.n) if w <= 0.0 else mini(int(e.n), int(floor(libre / w)))

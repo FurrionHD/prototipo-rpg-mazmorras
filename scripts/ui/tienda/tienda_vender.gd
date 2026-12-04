@@ -563,15 +563,7 @@ func _vender(s: Dictionary, n: int) -> int:
 		"bolsa":   # (04/12) lo de TU bolsa lo vende la sala (net_cartera.gd)
 			return _cobrado(await Net.cartera.pedir("vender_material", [Net.suelo._item_a_dict(m), n]))
 		"hogar":
-			# El baul es COMPARTIDO en multi: sin candado, Game.tienda.vender_item no hace nada.
-			if not Net.hogar.tengo_taller():
-				if not await Net.hogar.abrir_taller():
-					t.decir("El hogar está ocupado: tu compañero está en el taller.", false)
-					return 0
-				var c: int = Game.tienda.vender_item(m, n, true)
-				Net.hogar.cerrar_taller()
-				return c
-			return Game.tienda.vender_item(m, n, true)
+			return _cobrado(await Net.cartera.pedir_baul("baul_vender", [Net.suelo._item_a_dict(m), n]))   # (04/12) la sala
 		"equipo":
 			return Game.tienda.vender_equipo(m)
 		"consumible":
@@ -616,34 +608,20 @@ func _cobrar_cesta() -> void:
 	var antes: int = Game.money
 	var cosas: int = 0
 	var por_llegar: bool = false
-	# El candado del baul, UNA vez para toda la cesta (y solo si hace falta y no lo tienes ya).
-	var candado_mio: bool = false
-	var hogar_ok: bool = true
-	var hay_hogar: bool = false
-	for e in cesta.entradas:
-		if String(e["stack"]["origen"]) == "hogar":
-			hay_hogar = true
-	if hay_hogar and not Net.hogar.tengo_taller():
-		hogar_ok = await Net.hogar.abrir_taller()
-		candado_mio = hogar_ok
 	for e in cesta.entradas.duplicate():
 		var s: Dictionary = e["stack"]
-		if String(s["origen"]) == "hogar" and not hogar_ok:
-			continue
 		var c: int = await _vender(s, int(e["n"]))
 		if c != 0:
 			cosas += 1
 		if c < 0:
 			por_llegar = true
-	if candado_mio:
-		Net.hogar.cerrar_taller()
+	if not is_instance_valid(t) or not t.is_inside_tree():
+		return
 	var cobrado: int = Game.money - antes
 	var txt: String = "Vendes la cesta: %d %s por %d monedas." % [cosas, "cosa" if cosas == 1 else "cosas", cobrado]
 	if por_llegar:
 		txt += " Lo del cofre se cobra cuando lo conceda el anfitrión."
-	if not hogar_ok:
-		txt += " Lo del baúl no: tu compañero está en el taller."
-	t.decir(txt, hogar_ok)
+	t.decir(txt, cosas > 0)
 	cesta.vaciar()
 	t.cant = -1
 	t.rebuild()

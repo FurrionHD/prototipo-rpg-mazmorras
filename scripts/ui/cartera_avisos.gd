@@ -18,6 +18,8 @@ static func texto(r: Dictionary, que: String = "") -> String:
 			return "Ya no lo tienes."
 		"no_es_tuyo":
 			return "Ya no estaba ahí para ti."
+		"ocupado":
+			return "Tu compañero está usando el baúl justo ahora: inténtalo de nuevo."
 		"sin_bote":
 			return "No hay tanto en la hucha."
 		"sin_respuesta":

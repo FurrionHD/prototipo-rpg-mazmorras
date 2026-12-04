@@ -21,5 +21,5 @@ func interact_with_player() -> void:
 		menu.abrir()
 		return
 	# Sin menu (no deberia pasar): al menos que guardar materiales siga funcionando.
-	var n: int = Game.escaparate.guardar_materiales_en_hogar()
-	print("[Hogar] Guardaste %d materiales." % n)
+	var r: Dictionary = await Net.cartera.pedir_baul("baul_guardar")
+	print("[Hogar] Guardar los materiales: ", r)

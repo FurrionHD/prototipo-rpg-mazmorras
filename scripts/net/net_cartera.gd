@@ -114,6 +114,16 @@ func pedir(op: String, args: Array = []) -> Dictionary:
 	return espera["r"]
 
 
+# Pedir algo del BAUL del hogar: si otro esta a mitad de una accion, se reintenta un rato antes de decir que no.
+func pedir_baul(op: String, args: Array = []) -> Dictionary:
+	var limite: int = Time.get_ticks_msec() + int(Net.hogar.PERMISO_ESPERA * 1000.0)
+	var r: Dictionary = await pedir(op, args)
+	while String(r.get("msg", "")) == "ocupado" and Time.get_ticks_msec() < limite:
+		await get_tree().create_timer(0.1).timeout
+		r = await pedir(op, args)
+	return r
+
+
 # GASTAR UNO de mi bolsa fuera de la pelea (pocion, plato, libro, piedra). Con cerrojo: el segundo clic mientras la sala
 # contesta no gasta otro.
 var _gastando := false

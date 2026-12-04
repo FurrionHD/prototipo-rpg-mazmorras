@@ -842,6 +842,10 @@ func peso_actual() -> float:
 	# su peso en cache y solo lo rehace cuando cambia: antes esto recorria la bolsa entera varias veces por frame.
 	return Game.cristales.peso() + Game.bolsa.peso()
 
+# Lo que cabe sin empezar a ir lento (nunca negativo).
+func peso_libre() -> float:
+	return maxf(0.0, capacidad_carga() * Game.overload_threshold - peso_actual())
+
 func ratio_carga() -> float:
 	var cap: float = capacidad_carga()
 	return 0.0 if cap <= 0.0 else peso_actual() / cap
