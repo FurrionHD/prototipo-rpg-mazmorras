@@ -4,6 +4,7 @@
 extends Node
 
 const _PlanosMundo := preload("res://scripts/core/game/planos_mundo.gd")
+const _MapaDif := preload("res://scripts/core/game/mapa_dif.gd")
 
 # BASELINE de la NIEBLA (zonas_vistas) al empezar la expedicion, para revertirla al MORIR:
 # zonas_vistas persiste entre expediciones (alimenta la captura), asi que al morir hay que
@@ -407,7 +408,7 @@ func exportar_partida(para_volcado: bool = false) -> SaveData:
 				Net.mapa.vistas_sesion(np), true)
 	# Estado de la EXPEDICION en curso (para no cometer ni perder mapa por un guardar+recargar a
 	# media bajada): el snapshot de trabajo y el baseline de la niebla.
-	d.mapa_trabajo = Game.mapa_trabajo.duplicate(true)
+	d.mapa_trabajo = _MapaDif.a_dif(Game.mapa_trabajo, d.mapa_snapshot)   # solo lo que no esta en la libreta
 	d.vistas_baseline = _vistas_baseline.duplicate(true)
 	d.tiempo_mazmorra = Game.tiempo_mazmorra
 	# Y los sellos de los jefes, que desde que van con el reloj de pared tienen sentido fuera de la
@@ -1207,7 +1208,7 @@ func importar_partida(d: SaveData) -> void:
 	Game.mazmorra_persistente = d.mazmorra_persistente.duplicate(true)
 	Game.reloj_pisos._migrar_sellos_a_reloj_de_pared()
 	Game.mapa_snapshot = d.mapa_snapshot.duplicate(true)
-	Game.mapa_trabajo = d.mapa_trabajo.duplicate(true)
+	Game.mapa_trabajo = _MapaDif.de_dif(d.mapa_trabajo, d.mapa_snapshot)
 	_vistas_baseline = d.vistas_baseline.duplicate(true)
 	Game.tiempo_mazmorra = d.tiempo_mazmorra
 	Game.reloj_jefes.bosses_sello = d.bosses_sello.duplicate()
