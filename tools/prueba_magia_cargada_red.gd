@@ -69,6 +69,9 @@ func _correr() -> void:
 	await j._esperar(10.0)
 	var pj: PersonajeData = Game.grupo.lider()
 	var sp: SpellData = load(DESCARGA)
+	if not Game.saber.hechizos_sabidos(pj).has(sp):   # (04/12) la sala no deja entrar un conjuro que no sabe
+		pj.hechizos_aprendidos.append(sp)
+	Net.ficha.declarar()
 	pj.current_mp = Game.numeros_jugador.player_max_mp(pj)
 	var mp0: float = Game.numeros_jugador.player_mp(pj)
 

@@ -1279,7 +1279,7 @@ func _toggle() -> void:
 	_construir()
 	_open = not _open
 	_panel.visible = _open
-	Net.ficha.trampas = Net.ficha.trampas or _open   # (04/12) toca la ficha a mano: la sala de un build de desarrollo lo acepta
+	Net.ficha.trampas = Net.ficha.trampas or _open   # (04/12) toca la ficha a mano: la sala lo acepta (net_ficha.PANEL_DESARROLLO)
 	Game.partidas.debug_panel_open = _open
 	if _open:
 		MenuScaffold.al_frente(self)   # el que se abre manda: en la arena hay otros dos paneles

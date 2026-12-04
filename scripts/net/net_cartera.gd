@@ -33,10 +33,9 @@ const _Cartera := preload("res://scripts/core/game/cartera_jd.gd")
 const _Cuenta := preload("res://scripts/core/game/cartera_cuenta.gd")
 const _Ops := preload("res://scripts/core/game/cartera_ops.gd")
 
-# LO DECLARADO (PROVISIONAL): lo que aun cambia la cartera en el juego del jugador (tandas 2 a 4: taller, gacha, reparar,
-# equipo...) se le manda a la sala como DIFERENCIA ("+1 pocion, -50 monedas"), numerada, y ella la SUMA a su cartera una
-# sola vez (cartera_cuenta.gd). Asi nada se pisa: ni su respuesta borra lo mio ni lo mio borra lo que me ha dado. En el
-# registro sale como "DECLARADO": lo que salga ahi es lo que queda por pasar a la sala. Al acabar las tandas, fuera.
+# LO DECLARADO: si la cartera cambia en el juego del jugador SIN pasar por la sala, le llega como DIFERENCIA ("+1 pocion, -50
+# monedas"), numerada (cartera_cuenta.gd). Desde que todo se pide (04/12) ya no deberia pasar nunca: la sala NO LA ACEPTA, lo
+# apunta como RECHAZADO y le devuelve su cartera. Solo vale con trampas: el panel de desarrollo y las pruebas (net_ficha.PANEL_DESARROLLO).
 const DECLARA_CADA := 0.25
 const PLAZO := 10.0            # segundos esperando a la sala antes de dar la peticion por perdida
 const RECUERDA := 64           # respuestas que la sala recuerda por jugador (para las peticiones repetidas)
@@ -198,7 +197,7 @@ func declarar() -> void:
 	_n_declarado += 1
 	_base = cuenta
 	_declarado.append([_n_declarado, dif])
-	_declaro.rpc_id(1, _sesion, _n_declarado, Net.zip(dif))
+	_declaro.rpc_id(1, _sesion, _n_declarado, Net.zip(dif), Net.ficha.trampas)
 
 
 @rpc("authority", "call_remote", "reliable", Canal.PARTIDA)
@@ -320,12 +319,13 @@ func _pedir_op(id: String, op: String, args_z: Array) -> void:
 	_contestar(quien, id, mias[id])
 
 
-# Una diferencia que el jugador hizo en su juego: se SUMA, una vez. Nunca deja nada en negativo.
+# Una diferencia que el jugador hizo en su juego: se rechaza y se le manda la buena. Con trampas (desarrollo) se SUMA, una vez.
 @rpc("any_peer", "call_remote", "reliable", Canal.PARTIDA)
-func _declaro(sesion: String, n: int, z: Array) -> void:
+func _declaro(sesion: String, n: int, z: Array, con_trampas: bool = false) -> void:
 	if not Net.es_host:
 		return
-	var jd: JugadorData = _jd_de(multiplayer.get_remote_sender_id())
+	var peer := multiplayer.get_remote_sender_id()
+	var jd: JugadorData = _jd_de(peer)
 	var dif: Dictionary = Net.unzip_dict(z)
 	if jd == null or dif.is_empty():
 		return
@@ -333,11 +333,15 @@ func _declaro(sesion: String, n: int, z: Array) -> void:
 	if String(ac[0]) == sesion and n <= int(ac[1]):
 		return
 	_acuse[jd.id] = [sesion, n]
+	_version[jd.id] = int(_version.get(jd.id, 0)) + 1
+	if not (con_trampas and Net.ficha.PANEL_DESARROLLO):
+		print("[cartera] %s RECHAZADO %s" % [jd.id, _Cuenta.texto(dif)])
+		_contestar(peer, "", {"ok": false, "msg": "rechazado", "res": null})
+		return
 	_Cartera.de_jd(jd)
 	_Cuenta.a_game(_Cuenta.sumar(_Cuenta.de_game(), dif))
 	_Cartera.a_jd(jd)
 	_vaciar_game()
-	_version[jd.id] = int(_version.get(jd.id, 0)) + 1
 	print("[cartera] %s DECLARADO %s" % [jd.id, _Cuenta.texto(dif)])
 
 

@@ -706,8 +706,9 @@ func _montar_botonera() -> void:
 	# El DEBUG va el PRIMERO (a la izquierda del todo): asi los cuatro de siempre no se mueven de
 	# sitio y el engranaje sigue siendo el de la esquina. Antes era un boton de texto suelto abajo a
 	# la izquierda, con el estilo por defecto de Godot y lejos de todo lo demas.
-	fila.add_child(BotonIcono.crear(Callable(Iconos, "consola"),
-		_abrir_menu.bind("debug_panel", "_toggle"), ICONO_LADO))
+	if Net.ficha.PANEL_DESARROLLO:
+		fila.add_child(BotonIcono.crear(Callable(Iconos, "consola"),
+			_abrir_menu.bind("debug_panel", "_toggle"), ICONO_LADO))
 	fila.add_child(BotonIcono.crear(Callable(Iconos, "persona"),
 		_abrir_menu.bind("menu_personaje", "_toggle"), ICONO_LADO))
 	fila.add_child(BotonIcono.crear(Callable(Iconos, "mochila"),

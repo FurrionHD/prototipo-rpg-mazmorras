@@ -49,15 +49,15 @@ func _ready() -> void:
 	_ok(i >= 0, "el peto sale en Armaduras")
 	menu._pick(i)
 	await get_tree().process_frame
-	await menu._hacer(func() -> String: return Runas.activar(peto, s), "ok")
+	await menu._hacer("runas.activar", [peto, s], "ok")
 	_ok(Runas.set_de(peto) == s, "activado desde el menu")
 	menu._pick(menu.stacks.find(peto))
 	for k in 3:
-		await menu._hacer(func() -> String: return Runas.subir(peto), "ok")
+		await menu._hacer("runas.subir", [peto], "ok")
 	_ok(Runas.subs_de(peto).size() == 3, "tres sub-stats desde el menu")
 	menu._on_sub(1)
-	await menu._hacer(func() -> String: return Runas.cambiar(peto, 1), "ok")
-	await menu._hacer(func() -> String: return Runas.retirar(peto, 1), "ok")
+	await menu._hacer("runas.cambiar", [peto, 1], "ok")
+	await menu._hacer("runas.retirar", [peto, 1], "ok")
 	# La fila de tipos: en Armaduras, "Pecho" deja solo petos.
 	menu._on_sub_tipo(2)
 	await get_tree().process_frame

@@ -24,7 +24,7 @@ static func mods(cuchillo: float) -> Dictionary:
 static func limpiar(m: Dictionary, joyero: bool) -> Dictionary:
 	return {"joyero": joyero, "cuchillo": _num(m, "cuchillo", 1.0, 1.0, 1.0 + Upgrades.CUCHILLO_DROP_TOPE),
 		"suerte": _num(m, "suerte", 1.0, 0.0, SUERTE_MAX), "doble": _num(m, "doble", 0.0, 0.0, DOBLE_MAX),
-		"dev": OS.is_debug_build() and bool(m.get("dev", false))}
+		"dev": Net.ficha.PANEL_DESARROLLO and bool(m.get("dev", false))}
 
 
 static func _num(m: Dictionary, k: String, serie: float, lo: float, hi: float) -> float:

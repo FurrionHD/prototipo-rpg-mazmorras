@@ -29,7 +29,11 @@ func _ready() -> void:
 		_ok(false, "entro en el pueblo")
 		await _fin()
 		return
-	Game.money += 500000   # (llega a la sala como DECLARADO: de esto vive la prueba)
+	Net.ficha.trampas = true   # (preparar la prueba: dinero para todo)
+	Game.money += 500000
+	Net.cartera.declarar()
+	Net.ficha.trampas = false
+	await j._esperar(0.5)
 	if not await Net.hogar.necesito_baul():
 		_ok(false, "me llega el baul del hogar")
 	await _iguales("al entrar")
@@ -220,7 +224,30 @@ func _trampas() -> void:
 	await j._hasta(func(): return pj.level == nivel, 10.0)
 	_ok(pj.level == nivel and pj.base_attack < 9999.0 and Game.owned_weapons.size() == armas, "subirme el nivel y darme un mandoble T9: la sala me lo quita")
 	_ok(await Net.ficha.hacer("tienda.vender_equipo", [Game.objetos.crear_item(load("res://resources/weapons/mandobles.tres"), 9, 7, {})]) == 0, "ni venderlo antes")
+	var dinero: int = Game.money
+	var crist: int = Game.cristales.total()
+	Game.money += 99999
+	Game.cristales.anadir_cristal(9, 0, 50)
+	await j._hasta(func(): return Game.money == dinero, 10.0)
+	var casa: int = Game.baul.total()
+	if await Net.hogar.abrir_taller():
+		Game.baul.anadir_de(load("res://resources/materials/pan.tres"), 1, 500)
+		Net.hogar.cerrar_taller()
+	await j._hasta(func(): return Game.baul.total() == casa, 10.0)
+	_ok(Game.baul.total() == casa, "ni meter cosas en el baul de todos (%d)" % Game.baul.total())
+	_ok(Game.money == dinero and Game.cristales.total() == crist, "ni darme dinero o cristales: la sala me lo quita (%d)" % Game.money)
 	await _iguales("tras las trampas")
+	# EL PANEL DE DESARROLLO si puede: es para las pruebas
+	Net.ficha.trampas = true
+	Game.money += 1234
+	pj.level = nivel + 1
+	Net.cartera.declarar()
+	Net.ficha.declarar()
+	Net.ficha.trampas = false
+	await j._esperar(1.0)
+	await Net.cartera.pedir("comprar_consumible", ["", 0])   # la sala me contesta con su cartera
+	_ok(Game.money == dinero + 1234 and pj.level == nivel + 1, "con el panel de desarrollo, dinero y nivel se quedan")
+	await _iguales("tras el panel")
 
 
 func _fin() -> void:

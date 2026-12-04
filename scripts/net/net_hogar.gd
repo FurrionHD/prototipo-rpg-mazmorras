@@ -839,7 +839,7 @@ func cerrar_taller() -> void:
 			Net.hogar_cambiado.emit()
 	else:
 		_taller_dueno = 0
-		_delta_al_host.rpc_id(1, IdsRed.a_red(delta["quitar"]), IdsRed.a_red(delta["poner"]))   # (vacio = solo soltar el permiso)
+		_delta_al_host.rpc_id(1, IdsRed.a_red(delta["quitar"]), IdsRed.a_red(delta["poner"]), Net.ficha.trampas)   # (vacio = solo soltar el permiso)
 
 
 @rpc("any_peer", "call_remote", "reliable", Canal.HOGAR)
@@ -924,13 +924,18 @@ func _aplicar_delta_local(quitar: Array, poner: Array) -> int:
 # HOST: lo que ha gastado/añadido el cliente que tenia el permiso. Se aplica al baul bueno, se reparte a los DEMAS (el
 # que lo manda ya lo tiene) y se suelta el permiso. Si algo no cuadra (no deberia, con el permiso), se le corrige entero.
 @rpc("any_peer", "call_remote", "reliable", Canal.HOGAR)
-func _delta_al_host(quitar: Array, poner: Array) -> void:
+func _delta_al_host(quitar: Array, poner: Array, con_trampas: bool = false) -> void:
 	if not Net.es_host:
 		return
 	var quien := multiplayer.get_remote_sender_id()
 	if _taller_dueno == quien:
 		_taller_dueno = 0
 	if quitar.is_empty() and poner.is_empty():
+		return
+	# (04/12, SALA DUENA) El taller y el hogar gastan el baul en la sala: por aqui solo entra el panel de desarrollo.
+	if not (con_trampas and Net.ficha.PANEL_DESARROLLO):
+		print("[hogar] RECHAZADO un cambio del baul de %d" % quien)
+		_set_almacen.rpc_id(quien, Net.zip(_almacen_dicts()))
 		return
 	quitar = IdsRed.de_red(quitar)
 	poner = IdsRed.de_red(poner)

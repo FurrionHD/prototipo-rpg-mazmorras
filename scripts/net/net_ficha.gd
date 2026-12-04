@@ -30,7 +30,11 @@ var _base: Dictionary = {}     # mi ficha como la tiene la sala
 var _n: int = 0
 var _t: float = 0.0
 var ultimo: Dictionary = {}    # la ultima respuesta, para decir por que no se pudo (motivo())
-# EL PANEL DE DESARROLLO toca la ficha a mano: con esto puesto, la sala de un build de desarrollo lo acepta.
+# EL PANEL DE DESARROLLO (el boton de la consola): darse dinero, equipo, nivel... para probar, TAMBIEN EN EL JUEGO EXPORTADO (el
+# jefe, 04/12). EL UNICO INTERRUPTOR: con false no sale el boton (hud.gd) y la sala no acepta ninguna trampa. Apagarlo el dia
+# que se saque para todo el mundo.
+const PANEL_DESARROLLO := true
+# Este juego ha abierto el panel: lo que mande va marcado como trampa.
 var trampas := false
 
 # --- SALA ---
@@ -45,7 +49,7 @@ var en_accion := false         # hay una ficha puesta ahora mismo
 
 func _ready() -> void:
 	# Las pruebas y los visores montan a los personajes a mano (res://tools/...).
-	trampas = OS.is_debug_build() and Array(OS.get_cmdline_args()).any(func(a): return "res://tools/" in String(a))
+	trampas = PANEL_DESARROLLO and Array(OS.get_cmdline_args()).any(func(a): return "res://tools/" in String(a))
 
 
 # Pide una accion (ver acciones_ficha.gd) y devuelve lo que devuelve su funcion; si no se pudo, su valor de "no".
@@ -277,6 +281,11 @@ func las_de_la_sala(peer: int, fichas: Array) -> Array:
 			for k in f:
 				if _Dif.VIVO.has(k) or _CON_EL_CUERPO.has(k):
 					buena[k] = f[k]
+			# EL CONJURO QUE TRAE (cargado o a medias en el mapa), si es uno de los que sabe.
+			var cast = f.get("casteo", {})
+			var ruta: String = String((cast as Dictionary).get("ruta", "")) if cast is Dictionary else ""
+			if ruta != "" and Game.saber.hechizos_disponibles(pj).any(func(x): return x != null and x.resource_path == ruta):
+				buena["casteo"] = cast
 			out.append(buena)
 			break
 	return out
@@ -315,12 +324,12 @@ func _declaro(sesion: String, n: int, z: Array, con_trampas: bool) -> void:
 		return
 	_acuse[jd.id] = [sesion, n]
 	var no: PackedStringArray = []
-	if not (con_trampas and OS.is_debug_build()):
+	if not (con_trampas and PANEL_DESARROLLO):
 		var par: Array = _Dif.solo_vivo(dif)
 		dif = par[0]
 		no = par[1]
 	var puesto: Dictionary = _Montar.montar(jd)
-	if not (con_trampas and OS.is_debug_build()) and _limitar(dif, peer):
+	if not (con_trampas and PANEL_DESARROLLO) and _limitar(dif, peer):
 		no.append("mas progreso del que cabe en ese rato")
 	_Dif.aplicar(dif)
 	var buena: Dictionary = _Dif.foto() if not no.is_empty() else {}
