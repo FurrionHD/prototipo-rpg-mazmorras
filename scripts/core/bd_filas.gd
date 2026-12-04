@@ -31,6 +31,10 @@ const C := "§c"
 const PARTIDOS := ["memoria_pisos", "mazmorra_persistente", "mapa_snapshot", "mapa_trabajo", "vistas_baseline",
 	"sesion_fotos_piso", "sesion_suelo", "posiciones"]
 
+# METADATOS DE SESION: no se guardan. sin_fuelle es el agotado del momento (al cargar se deduce del aguante,
+# ver player._ready y aguante_jug); cds y cuerpo_red solo los ponen las copias que llegan por red.
+const METAS_DE_SESION := {"sin_fuelle": true, "cds": true, "cuerpo_red": true}
+
 const _NO_SON_DATOS := {
 	"script": true, "resource_path": true, "resource_name": true,
 	"resource_local_to_scene": true, "resource_scene_unique_id": true,
@@ -458,7 +462,8 @@ static func _campos(o: Object) -> Array:
 		return l
 	var con: Array = l.duplicate()
 	for m in metas:
-		con.append("metadata/" + String(m))
+		if not METAS_DE_SESION.has(String(m)):
+			con.append("metadata/" + String(m))
 	return con
 
 

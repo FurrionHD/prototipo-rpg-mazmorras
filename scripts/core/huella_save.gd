@@ -115,6 +115,8 @@ static func _de_resource(r: Resource, ruta: String, vistos: Dictionary, grupos: 
 		var n: String = p["name"]
 		if _NO_SON_DATOS.has(n):
 			continue
+		if n.begins_with("metadata/") and BDFilas.METAS_DE_SESION.has(n.substr(9)):
+			continue   # de sesion: no se guardan (ver BDFilas.METAS_DE_SESION)
 		if n == "n" and (r is MaterialItem or r is Cristal):
 			continue   # la cantidad de un monton va en la cuenta de su lista, no en la huella de la cosa
 		d[n] = _valor(r.get(n), "%s.%s" % [ruta, n], vistos, grupos, pila)

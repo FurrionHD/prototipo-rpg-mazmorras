@@ -276,7 +276,9 @@ func _ready() -> void:
 	_pj_actual = Game.grupo.lider()
 	max_stamina = aguante_jug._calc_max_aguante()
 	current_stamina = aguante_jug._aguante_de(_pj_actual)
-	_exhausted = bool(_pj_actual.get_meta("sin_fuelle", false))
+	# Sin la marca (recien cargado: es de sesion y no se guarda, ver bd_filas.METAS_DE_SESION) se deduce
+	# del lado prudente: agotado mientras no haya recuperado lo que pide salir. Guardar y cargar no da fuelle.
+	_exhausted = bool(_pj_actual.get_meta("sin_fuelle", current_stamina < max_stamina * exhausted_recover_ratio))
 
 	# ASPECTO del personaje: el color y el acabado que eligio al crear la partida (van en el
 	# SaveData). El cuerpo es un ColorRect mientras no haya arte; el brillo metalico lo pinta
@@ -566,7 +568,7 @@ func refrescar_lider() -> void:
 	max_stamina = aguante_jug._calc_max_aguante()
 	current_stamina = aguante_jug._aguante_de(_pj_actual)
 	# El cansancio viaja CON la persona: si el que pones delante venia agotado, sigue agotado.
-	_exhausted = bool(_pj_actual.get_meta("sin_fuelle", false))
+	_exhausted = bool(_pj_actual.get_meta("sin_fuelle", current_stamina < max_stamina * exhausted_recover_ratio))
 	refrescar_grupo()
 	# Y la fila, tal y como estaba: cada cuerpo en su sitio y el rastro tendido entre ellos.
 	if _sequito != null and _sequito.has_method("reordenar"):
@@ -888,7 +890,7 @@ func recargar_aguante_lider() -> void:
 	_pj_actual = Game.grupo.lider()
 	max_stamina = aguante_jug._calc_max_aguante()
 	current_stamina = aguante_jug._aguante_de(_pj_actual)
-	_exhausted = bool(_pj_actual.get_meta("sin_fuelle", false))
+	_exhausted = bool(_pj_actual.get_meta("sin_fuelle", current_stamina < max_stamina * exhausted_recover_ratio))
 
 
 # El aguante de UN miembro del grupo: (actual, maximo). Lo pide Game al montar el combate, porque

@@ -72,7 +72,7 @@ func _pj_agotado() -> PersonajeData:
 			pj.set_meta("sin_fuelle", true)
 		elif _aguante_de(pj) >= maxi_ * _jug.exhausted_recover_ratio:
 			pj.set_meta("sin_fuelle", false)
-		if not bool(pj.get_meta("sin_fuelle", false)):
+		if not bool(pj.get_meta("sin_fuelle", true)):   # sin marca aqui = recien cargado y a medio recuperar
 			continue
 		var agi: float = Game.excelia.stat_consolidado_eff("agilidad", pj)
 		if peor == null or agi < peor_agi:

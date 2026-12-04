@@ -66,7 +66,12 @@ func _limpiar(id: String) -> void:
 # El dinero que hay en la BD de este disco (sin cargarla en Game).
 func _dinero_en_disco(id: String) -> int:
 	var d: SaveData = PartidaBD.inspeccionar_ruta(Mundos.ruta_bd(id))["datos"]
-	return d.money if d != null else -1
+	if d == null:
+		return -1
+	# En un MUNDO el dinero va solo en tu JugadorData (ver planos_mundo.gd); los planos quedan de serie.
+	if d.mundo_compartido and d.jugadores.has(Identidad.id):
+		return d.jugadores[Identidad.id].dinero
+	return d.money
 
 
 func _rev_nube_en_disco(id: String) -> int:
