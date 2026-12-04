@@ -35,6 +35,7 @@ func _correr() -> void:
 	Game.gacha_historial = [{"quien": "Dasui", "nombre": "Prueba", "seccion": "x", "rareza": 2, "pity": 7,
 		"cuando": 1790000000}]
 	# Lo de antes, normalizado (sin objetos: rutas e identidades), por uid de personaje.
+	preload("res://scripts/core/game/ficha_dif.gd").foto()   # (04/12) cada pieza, con su numero ya puesto: viaja con ella
 	var antes_pjs: Dictionary = {}
 	for pj in Game.plantilla:
 		antes_pjs[String(pj.uid)] = _campos(pj)

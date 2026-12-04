@@ -142,7 +142,9 @@ func _preview_mochila(vb: VBoxContainer) -> void:
 
 	vb.add_child(HSeparator.new())
 	MenuScaffold._TPastillasModal.pastilla(vb, "Quitar" if puesta else "Equipar", func():
-		Game.ficha.equipar_mochila(null if puesta else m)
+		await Net.ficha.hacer("ficha.equipar_mochila", [null if puesta else m])   # (04/12) lo hace la sala
+		if not is_instance_valid(_menu) or not _menu.is_inside_tree():
+			return
 		_menu._rebuild(), not puesta, Game.en_pueblo())
 	if not Game.en_pueblo():
 		_menu._note(vb, "El equipo solo se puede cambiar en el pueblo.")
@@ -275,9 +277,11 @@ func _preview_herramienta(vb: VBoxContainer) -> void:
 	vb.add_child(HSeparator.new())
 	MenuScaffold._TPastillasModal.pastilla(vb, "Quitar" if puesta else "Equipar", func():
 		if puesta:
-			Game.utiles.desequipar_herramienta(int(t.tipo))
+			await Net.ficha.hacer("utiles.desequipar_herramienta", [int(t.tipo)])
 		else:
-			Game.utiles.equipar_herramienta(t)
+			await Net.ficha.hacer("utiles.equipar_herramienta", [t])
+		if not is_instance_valid(_menu) or not _menu.is_inside_tree():
+			return
 		_menu._rebuild(), not puesta, Game.en_pueblo())
 	if not Game.en_pueblo():
 		_menu._note(vb, "El equipo solo se puede cambiar en el pueblo.")

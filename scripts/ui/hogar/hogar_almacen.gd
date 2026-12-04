@@ -706,22 +706,25 @@ func _mover(s: Dictionary, cuantos: int) -> void:
 			_decir("%s %s ×%d." % ["Guardas" if a_casa else "Sacas", nombre, _cuantos(r)], true)
 		CAT_CONSUMIBLES:
 			if a_casa:
-				Net.hogar.meter_consumible_cofre(str(s["ruta"]), cuantos)
+				await Net.hogar.meter_consumible_cofre(str(s["ruta"]), cuantos)
 			else:
-				Net.hogar.sacar_consumible_cofre(str(s["ruta"]), cuantos)
+				await Net.hogar.sacar_consumible_cofre(str(s["ruta"]), cuantos)
 			_decir("%s %s ×%d." % ["Guardas" if a_casa else "Sacas", nombre, cuantos], true)
 		_:
 			if a_casa:
 				if Game.mejora.item_equipado(m):
 					_decir("Está puesto: quítaselo antes de guardarlo.", false)
 					return
-				if not Net.hogar.meter_en_cofre(m):
+				if not await Net.hogar.meter_en_cofre(m):
 					_decir("No se ha podido guardar.", false)
 					return
 				_decir("Guardas %s en casa." % nombre, true)
 			else:
-				Net.hogar.sacar_de_cofre(int(s["id"]))
+				var err: String = await Net.hogar.sacar_de_cofre(int(s["id"]))
 				_cache_cofre.erase(int(s["id"]))
+				if err != "":
+					_decir(err, false)
+					return
 				_decir("Sacas %s al inventario." % nombre, true)
 
 

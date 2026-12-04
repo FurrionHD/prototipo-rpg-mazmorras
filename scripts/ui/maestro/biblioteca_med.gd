@@ -37,12 +37,7 @@ func _senuelo(r: int, real: StringName) -> StringName:
 
 
 func _todos_los_grimorios() -> Array:
-	var out: Array = []
-	for ruta in Libros.GRIMORIOS:
-		var c: ConsumableData = _menu._cargar(ruta) as ConsumableData
-		if c != null and c.spell != null:
-			out.append(c.spell)
-	return out
+	return preload("res://scripts/core/game/meditacion.gd").grimorios()   # la misma lista que tira la sala
 
 
 # Los que pueden salir EN EL BANNER ABIERTO. El filtro es de Game (pool_banner), no de aqui: es la
@@ -352,8 +347,11 @@ func _aprender(ab: AbilityData) -> void:
 	var pj: PersonajeData = _menu._pj()
 	if _menu._de_encargo_avisa(pj):
 		return
-	if not Game.saber.aprender_habilidad(ab, pj):
-		_menu._aviso = "No te llega el dinero."
+	var ok: bool = await Net.ficha.hacer("saber.aprender_habilidad", [ab, pj])   # (04/12) lo hace la sala
+	if not is_instance_valid(_menu) or not _menu.is_inside_tree():
+		return
+	if not ok:
+		_menu._aviso = Net.ficha.motivo() if Net.ficha.motivo() != "" else "No te llega el dinero."
 		_menu._aviso_ok = false
 		_menu._rebuild()
 		return

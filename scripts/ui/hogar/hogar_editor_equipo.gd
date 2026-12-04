@@ -146,7 +146,9 @@ func _pintar_lista() -> void:
 		MenuScaffold._TPastillasModal.pastilla(hogar._lista, "Recoger el equipo de los de casa", func():
 			var total: int = 0
 			for pj in con_piezas:
-				total += Game.mejora.desequipar_todo(pj)
+				total += int(await Net.ficha.hacer("mejora.desequipar_todo", [pj]))   # (04/12) lo hace la sala
+			if not is_instance_valid(hogar) or not hogar.is_inside_tree():
+				return
 			hogar._aviso = "Dejan %d pieza%s en el baúl." % [total, "" if total == 1 else "s"]
 			hogar._aviso_ok = true
 			hogar._rebuild(), false)
@@ -354,7 +356,9 @@ func soltar(desde: int, hasta: int) -> void:
 
 func confirmar() -> void:
 	var mios: Array = _mios()
-	var error: String = Game.grupo.aplicar_equipo(mios)
+	var error: String = await Net.ficha.hacer("grupo.aplicar_equipo", [mios])   # (04/12) lo hace la sala
+	if not is_instance_valid(hogar) or not hogar.is_inside_tree():
+		return
 	if error != "":
 		_decir(error, false)
 		return

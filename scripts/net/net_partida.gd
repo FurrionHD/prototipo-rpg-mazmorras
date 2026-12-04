@@ -6,6 +6,8 @@
 # ============================================================
 extends Node
 
+const _Montar := preload("res://scripts/core/game/ficha_montar.gd")
+
 # El canal de cada mensaje (ver net_canales.gd: por que va cada uno en el suyo).
 const Canal := preload("res://scripts/net/net_canales.gd")
 
@@ -137,6 +139,7 @@ static func jd_de_red(d: Dictionary) -> Dictionary:
 # TODO lo de una persona en un mundo: sus personajes y lo que es suyo y de nadie mas (dinero, bolsa,
 # oficios, donde se quedo). Es el JugadorData de jugador_data.gd, pero por cable.
 func jd_a_dict(jd: JugadorData) -> Dictionary:
+	_Montar.asegurar_ids(jd)
 	var fichas: Array = []
 	for pj in jd.personajes:
 		if pj is PersonajeData:
@@ -689,12 +692,10 @@ func recoger_estados(cerrando: bool = false) -> void:
 	_estados_pedidos = Net._peers.keys()
 	if _estados_pedidos.is_empty():
 		return
-	# A cada uno, diciendole si ya tengo una base suya con la que juntar solo lo que cambie (ver _mi_estado).
 	for pid in _estados_pedidos:
 		# Con BARRERA (canales, 29/10): lo que le he mandado antes por otros canales (el desgaste de una pelea, un retiro
 		# del hogar...) tiene que estar ya en su estado cuando me lo mande.
-		var hay_base: bool = _base_estado.has(String(Net._identidades.get(pid, "")))
-		_dame_tu_estado.rpc_id(pid, cerrando, hay_base, Net.canales.barrera(pid))
+		_dame_tu_estado.rpc_id(pid, cerrando, Net.canales.barrera(pid))
 	var esperado := 0.0
 	while not _estados_pedidos.is_empty() and esperado < _PLAZO_ESTADOS:
 		await get_tree().create_timer(0.1).timeout
@@ -707,20 +708,19 @@ func recoger_estados(cerrando: bool = false) -> void:
 
 # El host pide lo mio. Corre en el INVITADO.
 @rpc("any_peer", "call_remote", "reliable", Canal.PARTIDA)
-func _dame_tu_estado(cerrando: bool, hay_base: bool = false, barrera: int = 0) -> void:
+func _dame_tu_estado(cerrando: bool, barrera: int = 0) -> void:
 	if Net.es_host:
 		return
 	# Primero, lo que la sala me mando antes de pedirmelo (por los otros canales): si no, mandaria un estado sin ello.
 	await Net.canales.pasada(multiplayer.get_remote_sender_id(), barrera)
-	# SOLO LO QUE HA CAMBIADO (fase 3, 28/10): eran ~83 KB en cada guardado (el baul entero, cada minuto), y
-	# casi nada cambia de uno a otro. Sin base en la sala (sala nueva, o es la primera vez), entero.
-	var d: Dictionary = jd_a_red(jd_a_dict(Game.partidas.mi_jugador_data()))   # con ids: las partes se comparan ya asi
-	if not hay_base:
-		_hash_enviado.clear()
-	var r: Array = solo_lo_cambiado(d, _hash_enviado)
-	_hash_enviado = r[1]
+	# (04/12, SALA DUENA) Mi ficha y mi cartera ya las tiene la sala: solo lo que se mueve conmigo y aun no le he contado.
 	Net.cartera.declarar()
-	_mi_estado.rpc_id(1, Net.zip(r[0] if hay_base else d), Net.canales.barrera(1))
+	Net.ficha.declarar()
+	var jd: JugadorData = Game.partidas.mi_jugador_data()
+	var sitio: Dictionary = {}
+	for k in _SITIO:
+		sitio[k] = jd.get(k)
+	_mi_estado.rpc_id(1, sitio, Net.canales.barrera(1))
 	if not cerrando:
 		Net._aviso_esquina("Partida guardada")
 		return
@@ -732,145 +732,27 @@ func _dame_tu_estado(cerrando: bool, hay_base: bool = false, barrera: int = 0) -
 	Net.avatares_red._sacar_a_escena(Mundos.menu_al_salir())
 
 
-# Lo que manda el invitado. Corre EN EL HOST: lo mete en el mundo, tal cual, a nombre de su identidad.
-#
-# SIN REGISTRAR EL EQUIPO, y esto es lo importante. Esto corre en CADA guardado (el autoguardado del
-# mundo es cada 60 s), y reconstruir una ficha con registrar=true mete su equipo en MI baul. Como
-# crear_item hace base.duplicate(), cada vuelta son objetos NUEVOS y el guardia `not
-# owned_weapons.has(item)` -- que compara por REFERENCIA -- no los reconoce: cada guardado añadia
-# arma + escudo + 5 piezas + mochila al baul del host, y en media hora lo dejaba inservible.
-# Su equipo ya se registro cuando entro al mundo (_alta_jugador / _alta_personaje); esto es una
-# ACTUALIZACION, no un alta. Es el mismo fallo que el "bug de las 6 hachas" de ficha_de_dict, que se
-# arreglo para el camino del combate y quedo vivo en este.
+# LO QUE VA CON EL CUERPO del jugador: donde esta, la llama que arde, el cebo puesto y el x2 de la pelea. Es todo lo que manda
+# en cada guardado: la ficha y la cartera las lleva la sala (net_ficha.gd, net_cartera.gd).
+const _SITIO: Array[String] = ["en_mazmorra", "current_floor", "pos", "lampara_llama", "lampara_llama_total", "cebo",
+	"velocidad_combate"]
+
 @rpc("any_peer", "call_remote", "reliable", Canal.PARTIDA)
-func _mi_estado(z: Array, barrera: int = 0) -> void:
-	var d: Dictionary = jd_de_red(Net.unzip_dict(z))
+func _mi_estado(sitio: Dictionary, barrera: int = 0) -> void:
 	if not Net.es_host or not Net.mundo_compartido:
 		return
 	var quien := multiplayer.get_remote_sender_id()
-	# Lo que me pidio antes por otros canales (depositar, recoger...) va primero: su estado ya lo cuenta hecho.
+	# Lo que me pidio antes por otros canales (recoger, la pelea...) va primero: su sitio ya lo cuenta hecho.
 	await Net.canales.pasada(quien, barrera)
-	var identidad := String(Net._identidades.get(quien, ""))
-	if identidad == "":
-		return
-	if bool(d.get(_PARCIAL, false)):
-		if not _base_estado.has(identidad):
-			# No deberia pasar (solo se manda en parte si le dije que tenia base): me quedo con lo ultimo y la
-			# siguiente vez se lo pido entero.
-			push_warning("[multi] estado en parte sin base de %s: se ignora" % identidad)
-			_estados_pedidos.erase(quien)
-			return
-		d = juntar_estado(_base_estado[identidad], d)
-	_base_estado[identidad] = d
-	var jd: JugadorData = jd_de_dict(d, false)
-	jd.id = identidad          # manda MI registro de quien es, no lo que diga el paquete
-	_conservar_fotos(jd, Game.grupo.jugadores_mundo.get(identidad))
-	Net.cartera.conservar(Game.grupo.jugadores_mundo.get(identidad), jd)   # (04/12) el dinero y la bolsa los lleva la sala
-	# El estado ANTERIOR se tira: que se lleve consigo la meta de su equipo. Sin esto la fuga seguia
-	# por debajo: crear_item apunta en item_meta ANTES de mirar 'registrar', asi que cada
-	# sincronizacion dejaba ~8 entradas huerfanas que no purga nadie y que se vuelcan enteras al
-	# save (y cada clave es un Resource, o sea un [sub_resource] entero en el .tres).
-	_olvidar_meta_de(Game.grupo.jugadores_mundo.get(identidad))
-	Game.grupo.jugadores_mundo[identidad] = jd
 	_estados_pedidos.erase(quien)
-	print("[multi] estado recibido de ", jd.nombre_visible, ": ", jd.resumen())
-
-
-# LA SALA NO PIERDE UNA FOTO: si el estado nuevo trae la huella de una foto que aun no me ha llegado (no deberia: la
-# subida va por delante en el mismo canal), el personaje se queda con la que ya tenia hasta que llegue la nueva. Si
-# no, el guardado de ese rato lo dejaria sin cara.
-func _conservar_fotos(nuevo: JugadorData, viejo) -> void:
-	if not (viejo is JugadorData):
+	var jd: JugadorData = Game.grupo.jugadores_mundo.get(String(Net._identidades.get(quien, ""))) as JugadorData
+	if jd == null:
 		return
-	var antes: Dictionary = {}
-	for pj in (viejo as JugadorData).personajes:
-		if pj is PersonajeData and not (pj as PersonajeData).imagen.is_empty():
-			antes[String((pj as PersonajeData).uid)] = pj
-	for pj in nuevo.personajes:
-		if not (pj is PersonajeData) or not (pj as PersonajeData).imagen.is_empty():
-			continue
-		var espera: int = int(pj.get_meta(PersonajeData.META_FOTO_PENDIENTE, 0))
-		var old: PersonajeData = antes.get(String((pj as PersonajeData).uid))
-		if espera == 0 or old == null:
-			continue
-		push_warning("[fotos] %s llega con una foto que la sala aun no tiene: se queda con la de antes" % old.nombre)
-		(pj as PersonajeData).set_imagen(old.imagen)
-		if old.huella_imagen() != espera:
-			Net.fotos.poner_en(pj, espera)   # y la nueva la pisa al llegar
-
-
-# EL ESTADO EN PARTES (fase 3). En el invitado, el hash de cada seccion de lo ultimo que mande; en la sala, el ultimo
-# estado ENTERO de cada identidad, con el que se juntan las partes. Las secciones son las claves de jd_a_dict.
-const _PARCIAL := "_parcial"
-const _CLAVES := "_claves"
-var _hash_enviado: Dictionary = {}   # (invitado) clave -> hash de lo que se mando
-var _base_estado: Dictionary = {}    # (sala) identidad -> el ultimo estado entero
-
-
-# Lo que hay que mandar de 'd' sabiendo los hashes de lo que ya se mando: [envio, hashes nuevos]. El envio lleva las
-# secciones que han cambiado y la lista de todas (para que la sala quite las que ya no esten).
-static func solo_lo_cambiado(d: Dictionary, enviado: Dictionary) -> Array:
-	var envio: Dictionary = {_PARCIAL: true, _CLAVES: PackedStringArray(d.keys())}
-	var hashes: Dictionary = {}
-	for k in d:
-		var h: int = hash(d[k])
-		hashes[k] = h
-		if not enviado.has(k) or int(enviado[k]) != h:
-			envio[k] = d[k]
-	return [envio, hashes]
-
-
-# La sala: el estado entero que resulta de poner 'parte' sobre 'base'.
-static func juntar_estado(base: Dictionary, parte: Dictionary) -> Dictionary:
-	var claves: PackedStringArray = parte.get(_CLAVES, PackedStringArray(base.keys()))
-	var out: Dictionary = {}
-	for k in claves:
-		if parte.has(k):
-			out[k] = parte[k]
-		elif base.has(k):
-			out[k] = base[k]
-	return out
-
-
-# La meta del equipo de un JugadorData que se va a TIRAR. Esas piezas las fabrico la sincronizacion
-# anterior y no las referencia ya nadie, pero item_meta las tiene de CLAVE y eso las mantiene vivas
-# (y las escribe en el save) para siempre.
-func _olvidar_meta_de(jd) -> void:
-	if not (jd is JugadorData):
-		return
-	for pj in (jd as JugadorData).personajes:
-		if pj is PersonajeData:
-			for r in Net.peleas._RANURAS:
-				_olvidar_meta_item((pj as PersonajeData).get(r))
-	_olvidar_meta_item((jd as JugadorData).equipped_mochila)
-	for it in (jd as JugadorData).baul:
-		_olvidar_meta_item(it)
-	for t in [(jd as JugadorData).equipped_pico, (jd as JugadorData).equipped_hoz,
-			(jd as JugadorData).equipped_hacha, (jd as JugadorData).equipped_cana,
-			(jd as JugadorData).equipped_cuchillo, (jd as JugadorData).equipped_lampara]:
-		_olvidar_meta_item(t)
-
-
-func _olvidar_meta_item(item) -> void:
-	if not (item is Resource):
-		return
-	# SALVAGUARDA: si la pieza SI vive en mi baul (viene de un alta con registro, o de lo que dejo
-	# acumulado este bug), su meta es la buena y borrarla la degradaria a T1/Comun -- meta_de fabrica
-	# un por-defecto cuando no encuentra la entrada. Solo se olvida lo que no es de nadie.
-	# Se pregunta por TIPO antes del has(): los arrays estan tipados y preguntarle a owned_armor por
-	# un arma revienta (ver la nota de Game.escaparate.sacar_de_baul).
-	if item is ArmorData:
-		if Game.owned_armor.has(item):
-			return
-	elif item is BackpackData:
-		if Game.owned_mochilas.has(item):
-			return
-	elif item is ToolData:
-		if Game.owned_tools.has(item):
-			return
-	elif Game.owned_weapons.has(item):
-		return
-	Game.objetos.item_meta.erase(item)
+	for k in _SITIO:
+		if sitio.has(k) and typeof(sitio[k]) == typeof(jd.get(k)):
+			jd.set(k, sitio[k])
+	jd.fecha_visto = Time.get_datetime_string_from_system(false, true)
+	print("[multi] guardo a ", jd.nombre_visible, ": ", jd.resumen())
 
 
 # Solo host: guardar por los dos. Mi partida la guarda quien me llama (el menu de pausa); aqui se le
@@ -1017,7 +899,7 @@ func _alta_personaje(z: Array) -> void:
 	var identidad := String(Net._identidades.get(quien, ""))
 	if identidad == "":
 		return
-	var pj: PersonajeData = pj_de_dict(d)
+	var pj: PersonajeData = pj_de_dict(d, false)   # su equipo es SUYO, no del baul de la sala
 	pj.es_original = true       # EL personaje de esa persona en este mundo (su referencia)
 	pj.dueno = identidad
 	# Red de seguridad para clientes de versiones anteriores, que mandaban el uid vacio (no pasaban
@@ -1034,7 +916,7 @@ func _alta_personaje(z: Array) -> void:
 	Game.grupo.jugadores_mundo[identidad] = jd
 	print("[multi] alta de ", pj.nombre, " (", jd.nombre_visible, ") en el mundo")
 	# Se le devuelve YA empaquetado: asi los dos lados parten de lo mismo y no hay dos verdades.
-	_tu_jugador.rpc_id(quien, Net.zip(jd_a_red(jd_a_dict(jd))), Game.semilla_mundo, _donde_estaba(quien))
+	_tu_jugador.rpc_id(quien, Net.zip(jd_a_red(jd_a_dict(Net.ficha.poner_al_dia(jd)))), Game.semilla_mundo, _donde_estaba(quien))
 
 
 # MUDANZA: el invitado trae un jugador ENTERO de una de sus partidas (personajes + bolsa + oficios).
@@ -1057,11 +939,11 @@ func _alta_jugador(d: Dictionary) -> void:
 	# mundo, y con el todo lo que hubiera hecho dentro).
 	if Game.grupo.jugadores_mundo.get(identidad) is JugadorData:
 		print("[multi] %s ya tiene personaje en este mundo: no se importa nada" % identidad)
-		_tu_jugador.rpc_id(quien, Net.zip(jd_a_red(jd_a_dict(Game.grupo.jugadores_mundo[identidad]))), Game.semilla_mundo,
+		_tu_jugador.rpc_id(quien, Net.zip(jd_a_red(jd_a_dict(Net.ficha.poner_al_dia(Game.grupo.jugadores_mundo[identidad])))), Game.semilla_mundo,
 			_donde_estaba(quien))
 		return
 
-	var jd: JugadorData = jd_de_dict(d)
+	var jd: JugadorData = jd_de_dict(d, false)
 	if jd.equipo.is_empty():
 		print("[multi] el paquete de %s no trae equipo: no se da de alta" % identidad)
 		return
@@ -1084,7 +966,7 @@ func _alta_jugador(d: Dictionary) -> void:
 	Game.grupo.jugadores_mundo[identidad] = jd
 	print("[multi] MUDANZA: entra %s con %d personajes y %d materiales" % [
 		jd.resumen(), jd.personajes.size(), jd.materiales.size()])
-	_tu_jugador.rpc_id(quien, Net.zip(jd_a_red(jd_a_dict(jd))), Game.semilla_mundo, _donde_estaba(quien))
+	_tu_jugador.rpc_id(quien, Net.zip(jd_a_red(jd_a_dict(Net.ficha.poner_al_dia(jd)))), Game.semilla_mundo, _donde_estaba(quien))
 
 
 # Donde estaba este jugador cuando se guardo el mundo ({lugar, pos}, o vacio): se le devuelve alli al
@@ -1112,6 +994,7 @@ func _tu_jugador(z: Array, semilla: int, donde: Dictionary = {}) -> void:
 	var jd: JugadorData = jd_de_dict(d)
 	Net.cartera.empezar(jd)
 	Game.partidas.aplicar_jugador_mundo(jd, semilla)
+	Net.ficha.empezar()
 	# Entro SIEMPRE por el pueblo: la posicion de la mazmorra que traiga mi JugadorData es de una
 	# expedicion que no es esta, y sin esto mi primera bajada me dejaba en ese sitio viejo.
 	Game.partidas.pos_cargada = Vector2.INF

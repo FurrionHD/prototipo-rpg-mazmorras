@@ -671,7 +671,9 @@ func _actualizar(pj: PersonajeData) -> void:
 	var rangos_antes: Dictionary = pj.desarrollos_rango.duplicate()
 	# Lo que devuelve es lo que ha salido a la luz al leer el estado: pasivas que te habian tocado
 	# sin saberlo y desarrollos que han subido de rango.
-	var revelado: Dictionary = Game.excelia.actualizar_estado(pj)
+	var revelado: Dictionary = await Net.ficha.hacer("excelia.actualizar_estado", [pj])   # (04/12) lo hace la sala
+	if not is_inside_tree() or revelado.is_empty():
+		return
 	var d: Dictionary = {}
 	for s in STATS:
 		d[s] = [antes[s], int(pj.get(s))]

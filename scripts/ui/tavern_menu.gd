@@ -130,9 +130,11 @@ func _abrir_creador(arma: Resource) -> void:
 			else "Llega a nivel 1, sin habilidades y sin equipo. Lo demás lo pones tú.",
 		"Contratar", {"color": CreadorPersonaje.COLOR_INICIAL},
 		func(nombre: String, asp: Dictionary):
-			var pj: PersonajeData = Game.grupo.fichar_en_taberna(nombre, asp, arma)
+			var pj: PersonajeData = await Net.ficha.hacer("grupo.fichar_en_taberna", [nombre, asp, arma])   # (04/12) la sala
+			if not is_inside_tree():
+				return
 			if pj == null:
-				decir("No te llega el dinero.", false)
+				decir(Net.ficha.motivo() if Net.ficha.motivo() != "" else "No te llega el dinero.", false)
 			elif Game.party.has(pj):
 				decir("%s se une al grupo%s. Baja contigo desde ya." % [pj.nombre,
 					" con su arma puesta" if pj.equipped_main != null else ""])

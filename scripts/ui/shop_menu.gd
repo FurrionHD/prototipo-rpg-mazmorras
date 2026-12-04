@@ -915,7 +915,10 @@ func _preview_recompra(vb: VBoxContainer) -> void:
 func _on_recomprar() -> void:
 	var s: Dictionary = stacks[sel]
 	var nombre: String = Game.escaparate.item_display_name(s["modelo"])
-	if Game.tienda.recomprar(int(s["idx"])):
+	var ok: bool = await Net.ficha.hacer("tienda.recomprar", [int(s["idx"])])   # (04/12) lo hace la sala
+	if not is_inside_tree():
+		return
+	if ok:
 		decir("Recompras %s por %d monedas." % [nombre, int(s["precio"])])
 	else:
 		decir("No te llega para recomprar %s." % nombre, false)
@@ -1047,7 +1050,10 @@ func _pick_pack(i: int) -> void:
 
 func _on_reclamar_pack() -> void:
 	var base: Resource = stacks[sel]["base"]
-	if Game.objetos.reclamar_pack_inicial(base):
+	var ok: bool = await Net.ficha.hacer("objetos.reclamar_pack_inicial", [base])   # (04/12) lo hace la sala
+	if not is_inside_tree():
+		return
+	if ok:
 		decir("Te llevas %s, el farolillo (ya puesto), %d carbones y %d pociones menores. Equipa el arma en el menú de personaje [C]." % [
 			str(base.get("nombre")), Game.objetos.PACK_CARBON_N, Game.objetos.PACK_POCIONES_N])
 	else:

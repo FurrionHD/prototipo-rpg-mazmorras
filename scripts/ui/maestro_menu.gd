@@ -116,7 +116,6 @@ func _ready() -> void:
 	# solitario (ahi en el mismo frame). Se conecta aqui y no al abrir la pestaña: si se conectara y
 	# desconectara con la pantalla, una respuesta que llegara con el menu ya cerrado se perderia y la
 	# tirada quedaria cobrada del cupo sin darse.
-	Net.hogar.tiradas_novato_concedidas.connect(meditar._cupo_concedido)
 	# LA INTERFAZ SE MONTA AL ABRIRLO (_construir): el jugador crea el maestro en CADA escena y montarlo eran ~1,7 ms
 	# de cada cambio de escena (medido 16/10).
 

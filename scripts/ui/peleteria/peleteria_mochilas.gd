@@ -384,18 +384,15 @@ func _auto_sel(mat: MaterialData, necesita: int, mejor_primero: bool) -> Diction
 
 
 func _coser(heb: MaterialData) -> void:
-	if not await Net.hogar.abrir_taller():
-		t.ocupado()
-		t.rebuild()
-		return
 	# TANDA: se cosen todas las que cubra lo elegido, cada una con su lote de material y su tirada.
 	var coste: Dictionary = Game.mejora.MOCHILA_COSTE
 	var piezas: int = Game.forja.piezas_de_coste(
 		[heb, Game.forja.correa_de_mochila(heb), Game.forja.cuero_de_mochila(heb)],
 		[_sel_heb, _sel_cor, _sel_cue],
 		[int(coste["hebillas"]), int(coste["correa"]), int(coste["cuero"])])
-	var hechas: Array = Game.forja.fabricar_mochila_tanda(heb, _sel_heb, _sel_cor, _sel_cue, piezas)
-	Net.hogar.cerrar_taller()
+	var hechas: Array = await Net.ficha.hacer("forja.fabricar_mochila_tanda", [heb, _sel_heb, _sel_cor, _sel_cue, piezas])   # (04/12) la sala
+	if not is_instance_valid(t) or not t.is_inside_tree():   # se cerro mientras contestaba la sala: ya esta hecho
+		return
 	Net.hogar.liberar_mis_reservas()   # consumido: suelto la reserva
 	if hechas.size() == 1:
 		t.decir("Coses %s: +%.0f de carga. Equípala en el menú de personaje [C]." % [
@@ -406,7 +403,7 @@ func _coser(heb: MaterialData) -> void:
 			nombres.append(Game.escaparate.item_display_name(m as Resource))
 		t.decir("Coses %d mochilas: %s. Están en tu baúl [C]." % [hechas.size(), ", ".join(nombres)])
 	else:
-		t.decir("Te faltan materiales.", false)
+		t.decir(Net.ficha.motivo() if Net.ficha.motivo() != "" else "Te faltan materiales.", false)
 	limpiar()
 	t.rebuild()
 

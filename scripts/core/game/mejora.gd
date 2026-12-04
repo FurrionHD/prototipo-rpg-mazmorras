@@ -451,6 +451,8 @@ func _consumir_nucleos(nucleo: MaterialData, n: int) -> void:
 		if restan <= 0:
 			break
 		restan -= Game.baul.quitar_material(nucleo, int(cal), restan)
+	if restan > 0:
+		Net.ficha.falto_material()
 
 
 # Quita `uds` UNIDADES de un material del hogar, gastando lo PEOR primero. Es lo que usa la
@@ -467,6 +469,8 @@ func _consumir_unidades(mat: MaterialData, uds: int) -> void:
 		var por_pieza: int = MaterialItem.crear(null, int(cal)).unidades_crafteo()
 		while restan > 0 and Game.baul.quitar_material(mat, int(cal), 1) == 1:
 			restan -= por_pieza
+	if restan > 0:
+		Net.ficha.falto_material()
 
 
 # ============================================================

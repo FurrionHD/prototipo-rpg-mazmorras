@@ -911,6 +911,8 @@ func guardar_partida_invitado() -> bool:
 # ranura el baul, el mapa, los bosses y el PISO del mundo del HOST: justo lo que
 # exportar_partida_invitado existe para evitar.
 func guardar_mi_partida() -> bool:
+	if Net.ficha.en_accion:
+		return true   # la sala esta con la ficha de alguien puesta: lo guarda su juego al recibir la respuesta
 	# MUNDO COMPARTIDO: la partida no es de una ranura, es del mundo (user://mundos/<clave>.tres) y
 	# lleva dentro a todos los jugadores. Va primero porque en un mundo abierto Perfil.ranura_actual
 	# esta a 0 a proposito: cualquier camino que acabara en Perfil solo avisaria de que no hay ranura.

@@ -149,6 +149,7 @@ COMO_SE_LANZA = {
     "prueba_town_crias_red": NUBE_LOCAL,
     "prueba_menu_por_sala": [{"despues": ["nube_local", "sala_vacia=6"]}],
     "prueba_sala_botin": NUBE_LOCAL,
+    "prueba_sala_ficha": NUBE_LOCAL,
     "prueba_sala_cartera": [{"despues": ["nube_local", "sala_vacia=6"]}],   # (04/12) la cartera la decide la sala
     "prueba_sala_steam": NUBE_LOCAL,
     "prueba_vinculo_steam": NUBE_LOCAL,

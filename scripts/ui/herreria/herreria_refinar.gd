@@ -331,26 +331,23 @@ static func _verbo(que: int) -> String:
 
 func refinar(que: int, s: Dictionary) -> void:
 	var veces: int = clampi(_cant, 1, maxi(1, int(s["tengo"]) / maxi(1, int(s["por_uno"]))))
-	if not await Net.hogar.abrir_taller():
-		t.ocupado()
-		t.rebuild()
-		return
 	var origen: MaterialData = s["mat"]
 	var cal: int = int(s["cal"])
 	var n: int = 0
 	match que:
-		Que.CHAPAS: n = Game.materiales_taller.batir_chapa(origen, cal, veces)
-		Que.HEBILLAS: n = Game.materiales_taller.hacer_hebillas(origen, cal, veces)
-		Que.TABLONES: n = Game.materiales_taller.aserrar(origen, cal, veces)
-		Que.CARBON: n = Game.materiales_taller.carbonizar(origen, cal, veces)
-		Que.FLECHAS, Que.VIROTES: n = Game.materiales_taller.fabricar_municion(origen, cal, veces, _arma_de(que)) * _sale_por_tanda(que)
-		_: n = Game.materiales_taller.fundir(origen, cal, veces)
-	Net.hogar.cerrar_taller()
+		Que.CHAPAS: n = await Net.ficha.hacer("materiales_taller.batir_chapa", [origen, cal, veces])
+		Que.HEBILLAS: n = await Net.ficha.hacer("materiales_taller.hacer_hebillas", [origen, cal, veces])
+		Que.TABLONES: n = await Net.ficha.hacer("materiales_taller.aserrar", [origen, cal, veces])
+		Que.CARBON: n = await Net.ficha.hacer("materiales_taller.carbonizar", [origen, cal, veces])
+		Que.FLECHAS, Que.VIROTES: n = (await Net.ficha.hacer("materiales_taller.fabricar_municion", [origen, cal, veces, _arma_de(que)])) * _sale_por_tanda(que)
+		_: n = await Net.ficha.hacer("materiales_taller.fundir", [origen, cal, veces])
+	if not is_instance_valid(t) or not t.is_inside_tree():   # se cerro mientras contestaba la sala: ya esta hecho
+		return
 	if n > 0:
 		t.decir("Sacas %d × %s de calidad %s." % [n, (s["destino"] as MaterialData).nombre.to_lower(),
 			t.cal_txt(cal).to_lower()])
 	else:
-		t.decir("No te llega el material.", false)
+		t.decir(Net.ficha.motivo() if Net.ficha.motivo() != "" else "No te llega el material.", false)
 	# El montón se ha encogido (o ha desaparecido): la cantidad vuelve a 1.
 	_cant = 1
 	t.rebuild()

@@ -13,7 +13,7 @@
 #  Montar/desmontar es atomico: la sala es un solo hilo y aqui no hay ningun await.
 #
 #  Es la misma cuenta que partidas._mi_jugador_data / _adoptar_jugador, solo de estos campos: si se añade algo a la
-#  cartera, va en a_jd, de_jd, a_red/pintar y conservar (test_cartera_ops lo comprueba ida y vuelta).
+#  cartera, va en a_jd, de_jd, a_red (test_cartera_ops lo comprueba ida y vuelta).
 # ============================================================
 extends RefCounted
 
@@ -59,18 +59,8 @@ static func de_jd(jd: JugadorData) -> void:
 
 
 # LA FOTO PARA LA RED: la cuenta entera (cartera_cuenta.gd) y lo que solo crece (materiales vistos, libro de pesca). El
-# CEBO puesto y la LLAMA de la lampara no van: son del jugador (los gasta su reloj) y la sala los lee de _mi_estado.
+# CEBO puesto y la LLAMA de la lampara no van: son del jugador (los gasta su reloj) y la sala los recibe con cada guardado (_mi_estado).
 static func a_red(jd: JugadorData) -> Dictionary:
 	return {"cuenta": _Cuenta.de_jd(jd), "vistos": jd.materiales_vistos.duplicate(),
 		"pesca": jd.registro_pesca.duplicate(true)}
 
-
-# LA SALA SE QUEDA CON SU CARTERA cuando llega el estado de un jugador (_mi_estado): de ahi solo vale lo demas.
-static func conservar(suya: JugadorData, nueva: JugadorData) -> void:
-	nueva.dinero = suya.dinero
-	nueva.crystals = suya.crystals
-	nueva.materiales = suya.materiales
-	nueva.carbon = suya.carbon
-	nueva.consumibles = suya.consumibles
-	nueva.registro_pesca = suya.registro_pesca
-	nueva.materiales_vistos.merge(suya.materiales_vistos)

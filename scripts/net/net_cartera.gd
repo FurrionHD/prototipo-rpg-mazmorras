@@ -65,6 +65,7 @@ var _acuse: Dictionary = {}            # identidad -> [sesion, ultima diferencia
 var _arena: Dictionary = {}            # identidad -> {"jd": copia de su ficha, "peer"}: la cartera de mentira de la arena
 var _arena_salio: Dictionary = {}      # identidad -> true: ha dicho que sale y su lugar aun no lo dice
 var peticionario: int = 0              # el peer de la operacion en curso (0 = ninguno): lo leen las operaciones del mapa
+var jd_actual: JugadorData = null      # y su ficha
 var _avisos = null                     # Array mientras una operacion corre en la sala: los avisos de "has recogido"
 var _recuerdo: Dictionary = {}         # identidad -> {id: respuesta}
 var _recuerdo_orden: Dictionary = {}   # identidad -> [ids], para olvidar las viejas
@@ -102,6 +103,7 @@ func pedir(op: String, args: Array = []) -> Dictionary:
 	var espera := {"hecho": false, "r": {}}
 	_esperando[id] = espera
 	declarar()   # lo mio sin contar va por delante, en el mismo canal
+	Net.ficha.declarar()
 	_pedir_op.rpc_id(1, id, op, Net.zip(args))
 	var limite: float = Time.get_ticks_msec() / 1000.0 + PLAZO
 	while not bool(espera["hecho"]) and Time.get_ticks_msec() / 1000.0 < limite and _hay_sala():
@@ -172,10 +174,12 @@ func arena(dentro: bool) -> void:
 		return
 	if dentro:
 		declarar()
+		Net.ficha.declarar()
 	else:   # Game ya es el de antes de entrar: de ahi se parte
 		_base = _Cuenta.de_game()
 		_sello = []
 		_declarado.clear()
+		Net.ficha.rebase()
 	_en_arena.rpc_id(1, dentro)
 
 
@@ -205,6 +209,7 @@ func _respuesta(id: String, r: Dictionary, cartera_z: Array, version: int, sala:
 		_version_pintada = version
 		_pintar(Net.unzip_dict(cartera_z), acuse)
 		cambiada.emit()
+	Net.ficha.recibir(r.get("dif", {}))   # lo que ha cambiado en mi ficha, antes de soltar a quien espera
 	for a in r.get("avisos", []):
 		Game.recolectar._aviso_recogida(String(a[0]), int(a[1]), String(a[2]))
 	if _esperando.has(id):
@@ -251,12 +256,7 @@ func _abrir_arena(identidad: String, peer: int) -> void:
 	var suya: JugadorData = Game.grupo.jugadores_mundo.get(identidad) as JugadorData
 	if suya == null:
 		return
-	# Copia de la FICHA, no de sus personajes; y la cartera por los montones de Game, que son objetos nuevos.
-	var copia: JugadorData = suya.duplicate(false)
-	_Cartera.de_jd(suya)
-	_Cartera.a_jd(copia)
-	_vaciar_game()
-	_arena[identidad] = {"jd": copia, "peer": peer}
+	_arena[identidad] = {"jd": preload("res://scripts/core/game/ficha_montar.gd").copia(suya), "peer": peer}
 
 
 @rpc("any_peer", "call_remote", "reliable", Canal.PARTIDA)
@@ -352,6 +352,7 @@ func con_cartera(jd: JugadorData, que: String, hacer: Callable, peer: int = 0) -
 	var antes: int = jd.dinero
 	_Cartera.de_jd(jd)
 	peticionario = peer
+	jd_actual = jd
 	_avisos = []
 	var r: Variant = hacer.call()
 	if not (r is Dictionary):
@@ -364,6 +365,7 @@ func con_cartera(jd: JugadorData, que: String, hacer: Callable, peer: int = 0) -
 			r["avisos"] = _avisos
 	_avisos = null
 	peticionario = 0
+	jd_actual = null
 	_vaciar_game()
 	print("[cartera] %s %s -> %s · dinero %d -> %d" % [jd.id, que,
 		"ok" if ok else "NO (%s)" % str((r as Dictionary).get("msg", "")), antes, jd.dinero])
@@ -406,12 +408,6 @@ func devolver_municion(identidad: String, lote: Array) -> void:
 	var r: Dictionary = ejecutar_para(jd, "devolver_municion", lista, peer)
 	if peer > 1:
 		_contestar(peer, "", r)
-
-
-# Llega el estado de un jugador (_mi_estado): su cartera NO se toca, es la mia.
-func conservar(suya, nueva: JugadorData) -> void:
-	if suya is JugadorData:
-		_Cartera.conservar(suya, nueva)
 
 
 func _recordar(identidad: String, id: String, r: Dictionary) -> void:

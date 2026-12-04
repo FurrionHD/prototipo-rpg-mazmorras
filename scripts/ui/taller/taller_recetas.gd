@@ -458,18 +458,15 @@ func _on_fabricar() -> void:
 		return
 	var receta: RecipeData = t.stacks[t.sel]
 	var nombre: String = receta.nombre()
-	if not await Net.hogar.abrir_taller():
-		t.ocupado()
-		t.rebuild()
+	var total: int = await Net.ficha.hacer("botica.craftear_con", [receta, _seleccion])   # (04/12) lo hace la sala
+	if not is_instance_valid(t) or not t.is_inside_tree():   # se cerro mientras contestaba la sala: ya esta hecho
 		return
-	var total: int = Game.botica.craftear_con(receta, _seleccion)
-	Net.hogar.cerrar_taller()
 	Net.hogar.liberar_mis_reservas()   # consumido: suelto la reserva
 	if total > 0:
 		t.decir("%s %d × %s. Está en tu bolsa." % ["Cocinas" if t.es_cocina() else "Fabricas", total, nombre])
 		_seleccion = []   # los materiales cambiaron: empezar limpio
 	else:
-		t.decir("No te llega el material.", false)
+		t.decir(Net.ficha.motivo() if Net.ficha.motivo() != "" else "No te llega el material.", false)
 	t.rebuild()
 
 

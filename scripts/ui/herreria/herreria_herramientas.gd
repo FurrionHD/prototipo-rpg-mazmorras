@@ -260,13 +260,10 @@ func _on_auto(tipo: int, lingote: MaterialData, mejor_primero: bool) -> void:
 
 
 func _forjar(tipo: int, lingote: MaterialData) -> void:
-	if not await Net.hogar.abrir_taller():
-		t.ocupado()
-		t.rebuild()
+	var items: Array = await Net.ficha.hacer("forja.fabricar_herramienta_tanda", [tipo, lingote, _sel_met, _sel_tab,
+		Game.forja.piezas_de_seleccion_herramienta(tipo, lingote, _sel_met, _sel_tab)])   # (04/12) lo hace la sala
+	if not is_instance_valid(t) or not t.is_inside_tree():   # se cerro mientras contestaba la sala: ya esta hecho
 		return
-	var items: Array = Game.forja.fabricar_herramienta_tanda(tipo, lingote, _sel_met, _sel_tab,
-		Game.forja.piezas_de_seleccion_herramienta(tipo, lingote, _sel_met, _sel_tab))
-	Net.hogar.cerrar_taller()
 	Net.hogar.liberar_mis_reservas()
 	if items.size() == 1:
 		t.decir("Forjas %s. Equípala en el inventario [I], pestaña Equipo." % Game.escaparate.item_display_name(items[0]))
@@ -276,7 +273,7 @@ func _forjar(tipo: int, lingote: MaterialData) -> void:
 			nombres.append(Game.escaparate.item_display_name(it as Resource))
 		t.decir("Forjas %d herramientas: %s. Están en el inventario [I]." % [items.size(), ", ".join(nombres)])
 	else:
-		t.decir("Te faltan materiales.", false)
+		t.decir(Net.ficha.motivo() if Net.ficha.motivo() != "" else "Te faltan materiales.", false)
 	_sel_met = {}
 	_sel_tab = {}
 	t.rebuild()

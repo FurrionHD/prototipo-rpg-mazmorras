@@ -19,6 +19,7 @@ func serializar_equipo(item: Resource) -> Dictionary:
 		("mochila" if item is BackpackData else ("herramienta" if item is ToolData else "arma"))
 	var cap: int = int(item.get("capacidad")) if item is BackpackData else 0
 	return {
+		"id": String(m.get("id", "")),   # su NUMERO (04/12): el mismo en mi juego y en la sala (ficha_dif.gd)
 		"ruta": ruta,
 		"tier": int(m.get("tier", 1)),
 		"rareza": int(m.get("rareza", 0)),
@@ -57,6 +58,8 @@ func deserializar_equipo(d: Dictionary, registrar: bool = true) -> Resource:
 	if item == null:
 		return null
 	Game.desgaste.meta_de(item)["durabilidad"] = float(d.get("durabilidad", 1.0))
+	if String(d.get("id", "")) != "":
+		Game.desgaste.meta_de(item)["id"] = String(d["id"])
 	if not (d.get("runas", {}) as Dictionary).is_empty():
 		Game.desgaste.meta_de(item)["runas"] = (d["runas"] as Dictionary).duplicate(true)
 	if item is BackpackData and int(d.get("capacidad", 0)) > 0:

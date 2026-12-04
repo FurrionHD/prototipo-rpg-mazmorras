@@ -83,15 +83,12 @@ func _ficha(vb: VBoxContainer) -> void:
 
 func _deshacer(item: Resource) -> void:
 	var nombre: String = Game.escaparate.item_display_name(item)
-	if not await Net.hogar.abrir_taller():
-		t.ocupado()
-		t.rebuild()
+	var ok: bool = await Net.ficha.hacer("mejora.fundir_item", [item])   # (04/12) lo hace la sala
+	if not is_instance_valid(t) or not t.is_inside_tree():   # se cerro mientras contestaba la sala: ya esta hecho
 		return
-	var ok: bool = Game.mejora.fundir_item(item)
-	Net.hogar.cerrar_taller()
 	if ok:
 		t.sel = 0   # la pieza ya no existe
 		t.decir("Deshaces %s. El material está en tu baúl." % nombre)
 	else:
-		t.decir("Esa pieza no se puede deshacer.", false)
+		t.decir(Net.ficha.motivo() if Net.ficha.motivo() != "" else "Esa pieza no se puede deshacer.", false)
 	t.rebuild()

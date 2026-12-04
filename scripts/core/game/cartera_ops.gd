@@ -22,7 +22,7 @@ const _Catalogo := preload("res://scripts/core/game/catalogo_tienda.gd")
 const OPS: Array[String] = ["comprar_consumible", "comprar_lote", "comprar_comida", "vender_material",
 	"vender_consumible", "vender_cristales", "depositar_bote", "retirar_bote", "gastar_consumible", "sacar_municion",
 	"extraer", "recolectar", "pescar", "soltar", "embolsar", "prender", "perder_botin", "devolver_municion",
-	"meter_cofre", "sacar_cofre", "baul_guardar", "baul_recoger", "baul_mover", "baul_vender"]
+	"meter_cofre", "sacar_cofre", "baul_guardar", "baul_recoger", "baul_mover", "baul_vender", "ficha"]
 # LAS QUE SOLO PIDE LA SALA al resolver tu turno (cargar municion: ver
 # peticiones_red.aplicar_accion_remota), nunca el cliente por su cuenta (net_cartera._pedir_op las rechaza).
 const SOLO_SALA: Array[String] = ["sacar_municion", "embolsar", "perder_botin", "devolver_municion"]
@@ -50,6 +50,10 @@ static func ejecutar(op: String, args: Array) -> Dictionary:
 		"devolver_municion": return _Botin.devolver_municion(args)
 		"meter_cofre": return _Botin.meter_cofre(args)
 		"sacar_cofre": return _Botin.sacar_cofre(args)
+		"ficha":   # una accion sobre su ficha: forjar, equipar, aprender... (net_ficha.gd)
+			if args.size() != 2 or not (args[0] is String) or not (args[1] is Array) or Net.cartera.jd_actual == null:
+				return _R.no("datos")
+			return Net.ficha.ejecutar(Net.cartera.jd_actual, args[0], args[1])
 		"baul_guardar": return _Baul.guardar(args)
 		"baul_recoger": return _Baul.recoger(args)
 		"baul_mover": return _Baul.mover(args)

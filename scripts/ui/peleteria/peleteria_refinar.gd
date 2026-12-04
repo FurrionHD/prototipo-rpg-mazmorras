@@ -305,22 +305,19 @@ func _pie(modo: int, s: Dictionary, salen: int) -> void:
 
 func _refinar(modo: int, s: Dictionary) -> void:
 	var veces: int = clampi(_cant, 1, maxi(1, int(s["tengo"]) / maxi(1, int(s["por_uno"]))))
-	if not await Net.hogar.abrir_taller():
-		t.ocupado()
-		t.rebuild()
-		return
 	var n: int = 0
 	match modo:
-		Modo.CORREAS: n = Game.materiales_taller.hacer_correa(int(s["cal"]), veces, int(s["tier"]))
-		Modo.CUERDAS: n = Game.materiales_taller.hacer_cuerda(s["mat"] as MaterialData, int(s["cal"]), veces)
-		Modo.HILAR: n = Game.materiales_taller.hilar(int(s["cal"]), veces, s["mat"] as MaterialData)
-		_: n = Game.materiales_taller.curtir(int(s["cal"]), veces, s["mat"] as MaterialData)
-	Net.hogar.cerrar_taller()
+		Modo.CORREAS: n = await Net.ficha.hacer("materiales_taller.hacer_correa", [int(s["cal"]), veces, int(s["tier"])])
+		Modo.CUERDAS: n = await Net.ficha.hacer("materiales_taller.hacer_cuerda", [s["mat"] as MaterialData, int(s["cal"]), veces])
+		Modo.HILAR: n = await Net.ficha.hacer("materiales_taller.hilar", [int(s["cal"]), veces, s["mat"] as MaterialData])
+		_: n = await Net.ficha.hacer("materiales_taller.curtir", [int(s["cal"]), veces, s["mat"] as MaterialData])
+	if not is_instance_valid(t) or not t.is_inside_tree():   # se cerro mientras contestaba la sala: ya esta hecho
+		return
 	if n > 0:
 		t.decir("Sacas %d %s de calidad %s." % [n,
 			(["cuero", "correa", "cuerda", "tela"][modo] + ("" if n == 1 else "s")), t.cal_txt(int(s["cal"])).to_lower()])
 	else:
-		t.decir("No te llega el material.", false)
+		t.decir(Net.ficha.motivo() if Net.ficha.motivo() != "" else "No te llega el material.", false)
 	# El montón se ha encogido (o ha desaparecido): la cantidad vuelve a salir del nuevo máximo.
 	_cant = -1
 	t.rebuild()

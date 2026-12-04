@@ -328,12 +328,9 @@ func _mejorar(item: Resource, cat: String) -> void:
 	if nucleo == null:
 		t.decir("No se ha podido mejorar.", false)
 		return
-	if not await Net.hogar.abrir_taller():
-		t.ocupado()
-		t.rebuild()
+	var ok: bool = await Net.ficha.hacer("mejora.mejorar_item", [item, cat, nucleo])   # (04/12) lo hace la sala
+	if not is_instance_valid(t) or not t.is_inside_tree():   # se cerro mientras contestaba la sala: ya esta hecho
 		return
-	var ok: bool = Game.mejora.mejorar_item(item, cat, nucleo)
-	Net.hogar.cerrar_taller()
 	if ok:
 		if cat == Upgrades.LUMINOSIDAD:
 			t.decir("El %s alumbra más: %s casillas." % [str(item.get("nombre")).to_lower(), StatusEffects._TTextosEstado.num(snappedf(Game.utiles.radio_lampara(), 0.1))])

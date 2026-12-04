@@ -11,22 +11,33 @@ const CAMBIA := r"(tienda\.(ingresar|gastar|comprar_[a-z_]+|vender_[a-z_]+|recom
 	+ r"|Game\.money *[-+]?= |Game\.consumables(\[[^\]]*\] *[-+]?= |\.(erase|clear)\()"
 
 const DENTRO: Array[String] = ["core/game/cartera_jd.gd", "core/game/cartera_cuenta.gd", "core/game/cartera_ops.gd",
-	"core/game/cartera_ops_botin.gd", "core/game/botin_cuerpo.gd", "core/game/tienda.gd", "core/game/consumo.gd",
-	"core/game/al_suelo.gd", "core/game/bolsa_pesca.gd", "core/game/utiles.gd", "core/game/recolectar.gd",
-	"core/game/partidas.gd", "core/arena_foto.gd", "core/game/escaparate.gd", "core/game/cartera_ops_baul.gd"]
+	"core/game/cartera_ops_botin.gd", "core/game/cartera_ops_baul.gd", "core/game/botin_cuerpo.gd", "core/game/tienda.gd",
+	"core/game/consumo.gd", "core/game/al_suelo.gd", "core/game/bolsa_pesca.gd", "core/game/utiles.gd", "core/game/recolectar.gd",
+	"core/game/partidas.gd", "core/arena_foto.gd", "core/game/escaparate.gd",
+	# las acciones de la ficha (acciones_ficha.gd): corren en la sala
+	"core/game/botica.gd", "core/game/materiales_taller.gd", "core/game/desgaste.gd", "core/game/objetos.gd",
+	"core/game/grupo.gd", "core/game/saber.gd", "core/game/meditacion.gd", "core/game/cofre_equipo.gd"]
 
 const POR_PASAR := {
-	# TANDA 2: el taller y el baul del hogar (el baul se trabaja con el candado y se sube entero al cerrarlo)
-	"core/game/botica.gd": 2, "core/game/materiales_taller.gd": 1,
-	# TANDAS 2 y 3: comprar, vender y reparar EQUIPO, y el pack inicial
-	"core/game/desgaste.gd": 2, "core/game/objetos.gd": 2, "net/net_hogar.gd": 1, "ui/shop_menu.gd": 1,
-	"ui/tienda/tienda_comprar.gd": 1, "ui/tienda/tienda_vender.gd": 1,
-	# TANDA 4: contratar, aprender y el gacha
-	"core/game/grupo.gd": 1, "core/game/saber.gd": 5, "ui/maestro/meditar.gd": 2,
 	# Solo corren SIN RED o en la pelea que no es un espejo (pruebas); y el panel de desarrollo
 	"actors/player/jugador/interaccion.gd": 1, "core/game/en_pelea.gd": 1, "ui/combat_objetos.gd": 1,
 	"ui/habilidades/municion_hab.gd": 2, "ui/debug_panel.gd": 2,
 }
+
+
+# LAS ACCIONES DE LA FICHA SOLO SE PIDEN: ningun menu llama a pelo a una funcion que ejecuta la sala (acciones_ficha.gd). Lo
+# haria en la copia de su juego, y la sala se lo quitaria.
+func test_los_menus_piden_las_acciones() -> void:
+	var nombres: Array = []
+	for fn in preload("res://scripts/core/game/acciones_ficha.gd").ACCIONES:
+		var p: PackedStringArray = String(fn).split(".")
+		nombres.append(("Runas" if p[0] == "runas" else p[0]) + "\\." + p[1])
+	var re := RegEx.create_from_string("(" + "|".join(nombres) + ")\\(")
+	var hay: Dictionary = {}
+	for dir in ["res://scripts/ui", "res://scripts/town", "res://scripts/actors", "res://scripts/world"]:
+		_recorrer(dir, re, hay)
+	hay.erase("ui/debug_panel.gd")
+	cierto(hay.is_empty(), "llaman a pelo a una accion de la ficha: %s" % str(hay))
 
 
 func test_nada_nuevo_fuera_de_la_sala() -> void:

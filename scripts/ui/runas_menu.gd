@@ -181,7 +181,7 @@ func _ficha_sin_set(vb: VBoxContainer, item: Resource) -> void:
 	var pie: VBoxContainer = acciones()
 	pie.add_child(HSeparator.new())
 	MenuScaffold._TPastillasModal.pastilla(pie, "Activar %s" % sd.nombre if puede else "Te falta material",
-		func() -> void: _hacer(func() -> String: return Runas.activar(item, sd), "Set %s activado." % sd.nombre),
+		func() -> void: _hacer("runas.activar", [item, sd], "Set %s activado." % sd.nombre),
 		true, puede)
 
 
@@ -219,15 +219,15 @@ func _ficha_con_set(vb: VBoxContainer, item: Resource, s: RunaSetData) -> void:
 	pie.add_child(HSeparator.new())
 	var lleno: bool = subs.size() >= Runas.MAX_SUBS
 	MenuScaffold._TPastillasModal.pastilla(pie, "Añadir atributo secundario" if not lleno else "Ya tiene %d atributos secundarios" % Runas.MAX_SUBS,
-		func() -> void: _hacer(func() -> String: return Runas.subir(item), "Nuevo atributo secundario."), true, hay and not lleno)
+		func() -> void: _hacer("runas.subir", [item], "Nuevo atributo secundario."), true, hay and not lleno)
 	if not subs.is_empty():
 		var i: int = _sub_idx
 		MenuScaffold._TPastillasModal.pastilla(pie, "Cambiar el elegido por otro",
-			func() -> void: _hacer(func() -> String: return Runas.cambiar(item, i), "Atributo secundario cambiado."), false, hay)
+			func() -> void: _hacer("runas.cambiar", [item, i], "Atributo secundario cambiado."), false, hay)
 		MenuScaffold._TPastillasModal.pastilla(pie, "Volver a tirar su valor",
-			func() -> void: _hacer(func() -> String: return Runas.retirar(item, i), "Valor vuelto a tirar."), false, hay)
+			func() -> void: _hacer("runas.retirar", [item, i], "Valor vuelto a tirar."), false, hay)
 	MenuScaffold._TPastillasModal.pastilla(pie, "Desencantar (las runas no vuelven)",
-		func() -> void: _hacer(func() -> String: return Runas.desencantar(item), "La pieza queda limpia."), false, true)
+		func() -> void: _hacer("runas.desencantar", [item], "La pieza queda limpia."), false, true)
 
 
 # ============================================================
@@ -442,13 +442,10 @@ func _on_sub(i: int) -> void:
 
 
 # Una accion del taller, con el candado del hogar en multi (como la herreria: se gasta del baul compartido).
-func _hacer(accion: Callable, ok_txt: String) -> void:
-	if not await Net.hogar.abrir_taller():
-		ocupado()
-		rebuild()
+func _hacer(accion: String, args: Array, ok_txt: String) -> void:
+	var err: String = await Net.ficha.hacer(accion, args)   # (04/12) lo hace la sala
+	if not is_inside_tree():
 		return
-	var err: String = accion.call()
-	Net.hogar.cerrar_taller()
 	decir(ok_txt if err == "" else err, err == "")
 	rebuild()
 

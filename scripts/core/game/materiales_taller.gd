@@ -924,7 +924,8 @@ func _mismo_metal(mat: MaterialData, col: int, destino: int) -> MaterialData:
 
 # Quita n items de un material Y calidad concretos del hogar.
 func _consumir_items_calidad(mat: MaterialData, cal: int, n: int) -> void:
-	Game.baul.quitar_material(mat, cal, n)
+	if Game.baul.quitar_material(mat, cal, n) < n:
+		Net.ficha.falto_material()
 
 
 # El nucleo que TOCA para la proxima mejora de esta pieza: el unico cuya banda cubre el +N actual

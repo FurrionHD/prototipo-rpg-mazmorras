@@ -43,6 +43,27 @@ static func consumible_en_venta(base: Resource) -> bool:
 	return (POCIONES_T2.has(ruta) or CEBOS_T2.has(ruta)) and Game.tienda.tienda_t2_abierta()
 
 
+# LA TIENDA, por tier: la mochila basica es la unica que se compra hecha (las buenas las cose el peletero) y las armaduras, los
+# 5 tipos x los 5 huecos.
+const MOCHILAS: Array[String] = ["res://resources/backpacks/mochila_basica.tres"]
+const ARMADURAS: Array[String] = ["cuero", "hierro", "hierro_completo", "placas", "tela"]
+
+
+static func en_venta(base: Variant, tier: int) -> bool:
+	if base is ConsumableData:
+		return tier == 1 and consumible_en_venta(base)
+	if not (base is Resource) or tier < 1 or tier > 2 or (tier == 2 and not Game.tienda.tienda_t2_abierta()):
+		return false
+	var ruta: String = (base as Resource).resource_path
+	if base is ArmorData:
+		for t in ARMADURAS:
+			for h in Game.escaparate.ARMOR_SLOT_ORDEN:
+				if ruta == "res://resources/armor/%s_%s.tres" % [t, h]:
+					return true
+		return false
+	return CatalogoEquipo.ARMAS.has(ruta) or CatalogoEquipo.SECUNDARIAS.has(ruta) or MOCHILAS.has(ruta)
+
+
 # ¿Vende ESE puesto del mercadillo esta comida, y esta abierto AHORA?
 static func comida_en_venta(base: Resource, vendedor: int) -> bool:
 	if not (base is MaterialData) or vendedor < 0 or vendedor >= VendedoresPlan.VENDEDORES.size():

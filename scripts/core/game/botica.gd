@@ -71,7 +71,8 @@ func craftear_con(receta: RecipeData, seleccion: Array) -> int:
 	var subidas: int = 0
 	for _k in range(n):
 		if receta.es_mejora():
-			Game.consumo.gastar_consumible(receta.pocion_base)
+			if not Game.consumo.gastar_consumible(receta.pocion_base):
+				Net.ficha.falto_material()
 		# El doble se tira por UNIDAD fabricada, con la calidad de SU lote; la subida, por cada
 		# poción que sale de ella.
 		var prob: float = float(probs[_k]) if _k < probs.size() else 0.0
@@ -128,7 +129,8 @@ func craftear_con(receta: RecipeData, seleccion: Array) -> int:
 # Quita del baul `cantidad` items de cada (material, calidad) de la seleccion.
 func _consumir_seleccion_material(mat: MaterialData, dict: Dictionary) -> void:
 	for cal in dict:
-		Game.baul.quitar_material(mat, int(cal), int(dict[cal]))
+		if Game.baul.quitar_material(mat, int(cal), int(dict[cal])) < int(dict[cal]):
+			Net.ficha.falto_material()
 
 
 # Seleccion AUTO que cubre las unidades de `veces` piezas de cada ingrediente. La usan los dos

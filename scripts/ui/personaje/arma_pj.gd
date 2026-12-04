@@ -368,11 +368,13 @@ func _equipar() -> void:
 	# Si lo lleva otro, se pregunta antes: el modal llama a esto solo si dices que si.
 	_menu.armadura_desarrollo._confirmar_robo(elegido, func():
 		if es_armadura:
-			Game.ficha.equipar_armadura(slot, elegido as ArmorData, _menu._pj())
+			await Net.ficha.hacer("ficha.equipar_armadura", [slot, elegido, _menu._pj()])   # (04/12) lo hace la sala
 		elif es_main:
-			Game.ficha.equipar_arma(elegido as WeaponData, _menu._pj())
+			await Net.ficha.hacer("ficha.equipar_arma", [elegido, _menu._pj()])
 		else:
-			Game.ficha.equipar_secundaria(elegido, _menu._pj())
+			await Net.ficha.hacer("ficha.equipar_secundaria", [elegido, _menu._pj()])
+		if not is_instance_valid(_menu) or not _menu.is_inside_tree():
+			return
 		# SE QUEDA EN CAMBIAR: aqui se equipa pieza a pieza (casco, luego guantes...) y echarte a la
 		# seccion tras cada una obligaba a volver a entrar. El candidato va a lo que te acabas de poner;
 		# si has desequipado, se queda donde estaba.

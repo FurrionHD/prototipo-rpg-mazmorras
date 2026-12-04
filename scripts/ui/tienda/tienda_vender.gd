@@ -565,18 +565,17 @@ func _vender(s: Dictionary, n: int) -> int:
 		"hogar":
 			return _cobrado(await Net.cartera.pedir_baul("baul_vender", [Net.suelo._item_a_dict(m), n]))   # (04/12) la sala
 		"equipo":
-			return Game.tienda.vender_equipo(m)
+			return await Net.ficha.hacer("tienda.vender_equipo", [m])   # (04/12) lo hace la sala
 		"consumible":
 			return _cobrado(await Net.cartera.pedir("vender_consumible", [m.resource_path, n]))
-		"cofre":
+		"cofre", "cofre_c":   # del cofre del hogar: lo saca, lo vende y lo cobra la sala, todo junto
 			var antes: int = Game.money
-			Net.hogar.sacar_de_cofre(int(s["id"]), true)
-			_cache_cofre.erase(int(s["id"]))
-			return -1 if Net._soy_cliente() else Game.money - antes
-		"cofre_c":
-			var antes2: int = Game.money
-			Net.hogar.sacar_consumible_cofre(String(s["ruta"]), n, true)
-			return -1 if Net._soy_cliente() else Game.money - antes2
+			if String(s["origen"]) == "cofre":
+				await Net.hogar.sacar_de_cofre(int(s["id"]), true)
+				_cache_cofre.erase(int(s["id"]))
+			else:
+				await Net.hogar.sacar_consumible_cofre(String(s["ruta"]), n, true)
+			return maxi(0, Game.money - antes)
 	return 0
 
 
@@ -607,20 +606,15 @@ func _cobrar_cesta() -> void:
 	cesta.sanear(disponible)
 	var antes: int = Game.money
 	var cosas: int = 0
-	var por_llegar: bool = false
 	for e in cesta.entradas.duplicate():
 		var s: Dictionary = e["stack"]
 		var c: int = await _vender(s, int(e["n"]))
 		if c != 0:
 			cosas += 1
-		if c < 0:
-			por_llegar = true
 	if not is_instance_valid(t) or not t.is_inside_tree():
 		return
 	var cobrado: int = Game.money - antes
 	var txt: String = "Vendes la cesta: %d %s por %d monedas." % [cosas, "cosa" if cosas == 1 else "cosas", cobrado]
-	if por_llegar:
-		txt += " Lo del cofre se cobra cuando lo conceda el anfitrión."
 	t.decir(txt, cosas > 0)
 	cesta.vaciar()
 	t.cant = -1

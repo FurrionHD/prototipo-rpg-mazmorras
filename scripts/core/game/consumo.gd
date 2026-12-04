@@ -227,12 +227,12 @@ func usar_consumible(c: ConsumableData, pj: PersonajeData = null) -> bool:
 	if c.es_cebo():
 		return false
 	if c.es_grimorio():
-		return await aprender_de_grimorio(c, pj)
+		return await Net.ficha.hacer("consumo.aprender_de_grimorio", [c, pj])   # (04/12) lo hace la sala, hechizo incluido
 	# El TOCHO va ANTES que el plato y la poción y DESPUES del grimorio: un tocho no lleva hechizo
 	# (si lo llevara seria un grimorio de verdad) y tiene los campos de poción a 0, asi que si cayera
 	# al final se lo tragaria beber_pocion_fuera y no pasaria nada al pulsar Leer.
 	if c.es_tocho():
-		return await leer_tocho(c, pj)
+		return await Net.ficha.hacer("consumo.leer_tocho", [c, pj])
 	# El ANTIDOTO va por la misma puerta que el plato aunque se beba: los dos ponen un estado y ya,
 	# y beber_pocion_fuera lo rechazaria de plano -- su primer filtro es "¿te hace falta vida o
 	# mana?", y un antidoto no da ni lo uno ni lo otro.
@@ -396,7 +396,7 @@ func aprender_de_grimorio(c: ConsumableData, pj: PersonajeData = null) -> bool:
 	if Game.saber.hechizos_sabidos(p).has(c.spell):
 		print("[grimorio] %s ya se sabe %s: no abre el libro." % [p.nombre, c.spell.nombre])
 		return false
-	if not await Net.cartera.gastar(c):   # (04/12) lo gasta la sala; el efecto, aqui (tanda 4)
+	if not gastar_consumible(c):
 		return false
 	# Un grimorio tambien es un LIBRO: su texto queda en la biblioteca igual que el de un tocho. Va
 	# aqui y no en leer_tocho porque el grimorio nunca pasa por ahi (usar_consumible lo desvia antes),
@@ -443,7 +443,7 @@ func leer_tocho(c: ConsumableData, pj: PersonajeData = null) -> bool:
 	if not c.es_tomo_sabio() and Game.gacha.tomo_leido(c.tomo_id):
 		print("[tocho] %s ya está en la biblioteca: no se abre otra vez." % c.nombre)
 		return false
-	if not await Net.cartera.gastar(c):   # (04/12) lo gasta la sala; el efecto, aqui (tanda 4)
+	if not gastar_consumible(c):
 		return false
 	var nuevo: bool = not Game.gacha.tomo_leido(c.tomo_id)
 	Game.gacha.apuntar_en_biblioteca(c.tomo_id)

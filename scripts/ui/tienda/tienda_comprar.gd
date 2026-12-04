@@ -30,12 +30,12 @@ const SUB_CONSUMIBLES := 3
 const CAT_ARMAS: Array[String] = CatalogoEquipo.ARMAS
 const CAT_SECUNDARIAS: Array[String] = CatalogoEquipo.SECUNDARIAS
 # La mochila basica: la unica que se compra hecha. Las buenas las cose el peletero.
-const CAT_MOCHILAS: Array[String] = ["res://resources/backpacks/mochila_basica.tres"]
+const CAT_MOCHILAS: Array[String] = _Catalogo.MOCHILAS
 # Solo las pociones BASE: las +1/+2 te las mejora la boticaria.
 const CAT_POCIONES: Array[String] = _Catalogo.POCIONES   # (04/12) la lista vive en catalogo_tienda.gd: la sala mira la misma
 const CAT_POCIONES_T2: Array[String] = _Catalogo.POCIONES_T2   # (04/12) la lista vive en catalogo_tienda.gd: la sala mira la misma
 # Armaduras: los 4 tipos x los 5 slots, de la mas ligera a la mas pesada.
-const ARMOR_TIPOS: Array[String] = ["cuero", "hierro", "hierro_completo", "placas", "tela"]
+const ARMOR_TIPOS: Array[String] = _Catalogo.ARMADURAS
 const ARMOR_TIPO_LABELS := ["Cuero", "Hierro", "Hierro completo", "Placas", "Tela"]
 const ARMOR_SLOT_LABELS := ["Casco", "Pecho", "Manos", "Pantalones", "Botas"]
 # Tope de unidades por compra: el equipo de uno en uno cansa, pero cien espadas no las quiere nadie.
@@ -284,17 +284,10 @@ func _comprar(entradas: Array, n: int, nombre: String) -> void:
 	t.rebuild()
 
 
-# (04/12, SALA DUENA) LA COMPRA LA DECIDE LA SALA (net_cartera.gd): se le manda que y cuanto, nunca el precio.
-# Lo que lleva EQUIPO va todavia por el camino viejo: el equipo entra en tu baul, y el baul pasa a la sala en la
-# tanda 2. Devuelve lo cobrado (0 = no se pudo).
+# (04/12, SALA DUENA) LA COMPRA LA DECIDE LA SALA: se le manda que y cuanto, nunca el precio, y mira que este a la venta
+# (catalogo_tienda.gd). Devuelve lo cobrado (0 = no se pudo).
 func _lote_a_sala(entradas: Array) -> int:
-	var lote: Array = []
-	for e in entradas:
-		if not (e["base"] is ConsumableData):
-			return Game.tienda.comprar_lote(entradas)   # TANDA 2: el equipo y el baul, a la sala
-		lote.append([(e["base"] as Resource).resource_path, int(e["n"])])
-	var r: Dictionary = await Net.cartera.pedir("comprar_lote", [lote])
-	return int(r["res"]) if bool(r.get("ok", false)) else 0
+	return await Net.ficha.hacer("tienda.comprar_lote", [entradas])
 
 
 func confirmar_cesta() -> void:

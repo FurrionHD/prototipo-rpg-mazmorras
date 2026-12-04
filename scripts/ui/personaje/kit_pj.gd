@@ -180,16 +180,18 @@ func _soltar_kit(it: Resource, _origen_pos: int, origen_ranura: bool,
 	var pj: PersonajeData = _menu._pj()
 	if destino_ranura:
 		if _es_magia():
-			Game.saber.colocar_hechizo(it as SpellData, destino_pos, pj)
+			await Net.ficha.hacer("saber.colocar_hechizo", [it, destino_pos, pj])
 		else:
-			Game.saber.colocar_habilidad(it as AbilityData, destino_pos, pj)
+			await Net.ficha.hacer("saber.colocar_habilidad", [it, destino_pos, pj])
 	elif origen_ranura:
 		if _es_magia():
-			Game.saber.quitar_hechizo(it as SpellData, pj)
+			await Net.ficha.hacer("saber.quitar_hechizo", [it, pj])
 		else:
-			Game.saber.desequipar_habilidad(it as AbilityData, pj)
+			await Net.ficha.hacer("saber.desequipar_habilidad", [it, pj])
 	else:
 		return   # de abajo a abajo: no hay nada que cambiar
+	if not is_instance_valid(_menu) or not _menu.is_inside_tree():
+		return
 	_menu._rebuild()
 
 
@@ -256,14 +258,16 @@ func _alternar_kit(it: Resource, puesto: bool, es_magia: bool) -> void:
 	var pj: PersonajeData = _menu._pj()
 	if es_magia:
 		if puesto:
-			Game.saber.quitar_hechizo(it as SpellData, pj)
+			await Net.ficha.hacer("saber.quitar_hechizo", [it, pj])
 		else:
-			Game.saber.equipar_hechizo(it as SpellData, pj)
+			await Net.ficha.hacer("saber.equipar_hechizo", [it, pj])
 	else:
 		if puesto:
-			Game.saber.desequipar_habilidad(it as AbilityData, pj)
+			await Net.ficha.hacer("saber.desequipar_habilidad", [it, pj])
 		else:
-			Game.saber.equipar_habilidad(it as AbilityData, pj)
+			await Net.ficha.hacer("saber.equipar_habilidad", [it, pj])
+	if not is_instance_valid(_menu) or not _menu.is_inside_tree():
+		return
 	_menu._sel = 0
 	_menu._rebuild()
 

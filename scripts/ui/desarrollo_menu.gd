@@ -266,9 +266,16 @@ func _pick(i: int) -> void:
 	_rebuild()
 
 
+var _subiendo := false
+
 func _elegir(id: String) -> void:
-	var subio: bool = Game.excelia.subir_nivel(id)
+	if _subiendo:
+		return
+	_subiendo = true   # la sala tarda un ping: que dos clics no pidan dos subidas
+	var subio: bool = await Net.ficha.hacer("excelia.subir_nivel", [id])   # (04/12) lo hace la sala
+	_subiendo = false
 	if subio:
+		Game.partidas.guardar_mi_partida()   # subir de nivel se guarda al momento
 		print("[desarrollo] Subes de nivel eligiendo ", id)
 	_cerrar()   # si venias del altar, esto ya lo ha vuelto a abrir
 	# Refrescar el menu del altar si sigue vivo (para que muestre el nuevo nivel / el antes-despues).

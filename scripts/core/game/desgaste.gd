@@ -75,7 +75,7 @@ func _item_equipado_de(slot: String, pj: PersonajeData) -> Resource:
 # invariante que el resto del codigo da por hecha. item_meta es del baul compartido, asi que el
 # objeto que lleve cualquiera esta en el.
 func _realinear_equip_meta() -> void:
-	for pj in Game.party:
+	for pj in Game.plantilla:   # (04/12) tambien los del banquillo: antes solo los que bajaban
 		if pj == null:
 			continue
 		for slot in Game.mejora.EQUIP_SLOTS:

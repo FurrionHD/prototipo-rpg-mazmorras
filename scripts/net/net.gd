@@ -232,7 +232,8 @@ const MAX_CONEXIONES := 32
 #   80 = (03/12) el arco y la ballesta: los 7 estados del final del enum y el margen para moverse, que viaja con el turno (_tu_turno).
 #   81 = (04/12) SALA DUENA, tanda 1: el dinero y la bolsa los lleva la sala (net_cartera.gd); fuera los mensajes del bote,
 #        de plantar en el suelo y de dar lo recogido.
-const PROTOCOLO := 81
+#   82 = (04/12) SALA DUENA, tandas 2 a 4: la ficha la lleva la sala (net_ficha.gd); _mi_estado ya solo dice donde estas.
+const PROTOCOLO := 82
 
 # Cuanto espera el cliente una respuesta al saludo antes de dar por hecho que no se entienden.
 const _PLAZO_SALUDO := 5.0
@@ -641,6 +642,9 @@ func _ready() -> void:
 	cartera = NetCartera.new()
 	cartera.name = "Cartera"
 	add_child(cartera)
+	ficha = NetFicha.new()
+	ficha.name = "Ficha"
+	add_child(ficha)
 	tunel = Tunel.new()
 	tunel.name = "Tunel"
 	add_child(tunel)
@@ -673,6 +677,7 @@ const NetSuelo = preload("res://scripts/net/net_suelo.gd")
 const NetFotos = preload("res://scripts/net/net_fotos.gd")
 const NetCanales = preload("res://scripts/net/net_canales.gd")
 const NetCartera = preload("res://scripts/net/net_cartera.gd")
+const NetFicha = preload("res://scripts/net/net_ficha.gd")
 var pesca: NetPesca = null
 var jugadores: NetJugadores = null
 var pisos: NetPisos = null
@@ -688,6 +693,7 @@ var enemigos: NetEnemigos = null
 var suelo: NetSuelo = null
 var fotos: NetFotos = null
 var canales: NetCanales = null
+var ficha: NetFicha = null       # (04/12) y tu ficha (equipo, arboles, nivel): ver net_ficha.gd
 var cartera: NetCartera = null   # (04/12) la cartera la decide la sala: ver net_cartera.gd
 
 # --- LA SALA (ver sala.gd) ---
@@ -1120,7 +1126,7 @@ func _saludar(codigo: String, protocolo: int, identidad: String, nombre_visible:
 			estado_cambiado.emit("%s vuelve al mundo." % nombre_visible)
 			# Con DONDE ESTABAS (fase 4 de la BD): sin el, el que volvia al mundo aparecia siempre en la plaza, aunque se
 			# hubiera ido desde un piso (solo se lo decia a los que entraban por primera vez).
-			partida._tu_jugador.rpc_id(quien, zip(partida.jd_a_red(partida.jd_a_dict(jd as JugadorData))), Game.semilla_mundo,
+			partida._tu_jugador.rpc_id(quien, zip(partida.jd_a_red(partida.jd_a_dict(ficha.poner_al_dia(jd as JugadorData)))), Game.semilla_mundo,
 				partida._donde_estaba(quien))
 		else:
 			# ALGUIEN NUEVO: tener el codigo y la contraseña no basta, alguien de dentro le tiene que

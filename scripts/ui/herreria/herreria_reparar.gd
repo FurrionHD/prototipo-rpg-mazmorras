@@ -103,7 +103,10 @@ func _pie(pj: PersonajeData, p: Dictionary) -> void:
 
 
 func _reparar(slot: String, pj: PersonajeData) -> void:
-	if Game.desgaste.reparar_slot(slot, pj):
+	var ok: bool = await Net.ficha.hacer("desgaste.reparar_slot", [slot, pj])   # (04/12) lo hace la sala
+	if not is_instance_valid(t) or not t.is_inside_tree():   # se cerro mientras contestaba la sala: ya esta hecho
+		return
+	if ok:
 		t.decir("Reparada. Como nueva.")
 	else:
 		t.decir("No te llega para repararla.", false)
@@ -112,7 +115,9 @@ func _reparar(slot: String, pj: PersonajeData) -> void:
 
 # Sin pj = el grupo entero.
 func _reparar_todo(pj: PersonajeData) -> void:
-	var gastado: int = Game.desgaste.reparar_todo(pj)
+	var gastado: int = await Net.ficha.hacer("desgaste.reparar_todo", [pj])
+	if not is_instance_valid(t) or not t.is_inside_tree():   # se cerro mientras contestaba la sala: ya esta hecho
+		return
 	if gastado > 0:
 		t.decir("%s reparado por %d monedas." % ["Equipo de " + pj.nombre if pj != null else "Equipo del grupo", gastado])
 	else:

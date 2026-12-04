@@ -33,91 +33,33 @@ func _meditar_x10() -> void:
 # UNA TANDA DE TIRADAS. Cobra UNA VEZ por la tanda (por eso la x10 puede tener descuento) y despues
 # tira: Game.gacha.tirar_meditacion no cobra ni entrega nada a proposito, para que se pueda tirar diez mil
 # veces en el visor sin tocar la partida.
+var _pidiendo := false
+
+# (04/12, SALA DUENA) EL AZAR LO TIRA LA SALA (meditacion.gd: cupo, precio, tiradas, bolsa e historial). Aqui se pide y se enseña.
 func _meditar(cuantas: int) -> void:
-	if _menu._de_encargo_avisa(_menu._pj()):
+	# Quien esta de encargo no puede meditar: no esta. Medita el que tienes delante, y el que esta
+	# fuera sigue pudiendo salir en la columna porque a el si le puedes mirar los porcentajes.
+	if _pidiendo or _menu._de_encargo_avisa(_menu._pj()):
 		return
-	# EL CUPO SE PIDE ANTES DE COBRAR, y esto no es manía: en un mundo compartido las 30 tiradas del
-	# novato las lleva el HOST, asi que cobrar primero y preguntar despues es pagar 4500 y que te
-	# digan que no quedan. Ademas la respuesta puede ser PARCIAL (pides 10, quedan 3), y entonces
-	# tanto el precio como el numero de tiradas son otros.
-	if int(Game.gacha.banner(_menu._banner_idx).get("cupo", 0)) > 0:
-		_pidiendo_cupo = cuantas
-		Net.hogar.pedir_tiradas_novato(cuantas)
-		return
-	# Sin cupo, 'ya' da igual (esos banners no tienen tiradas gratis) pero se pasa el de verdad: el
-	# dia que un banner grande regale la primera, esta linea ya esta bien.
-	_meditar_ya(cuantas, Game.gacha.gacha_precio_tanda(_menu._banner_idx, Net.hogar.tiradas_novato_visibles(), cuantas))
-
-
-# Lo que el host (o yo mismo, en solitario) me ha concedido del cupo. 'k' puede ser MENOS de lo que
-# pedi, y entonces se tira y se cobra por lo concedido, nunca por lo pedido.
-func _cupo_concedido(k: int) -> void:
-	var pedidas: int = _pidiendo_cupo
-	_pidiendo_cupo = 0
-	if pedidas <= 0:
-		return
-	if k <= 0:
-		_menu._aviso = "Este rito ya se ha agotado en este mundo."
-		_menu._aviso_ok = false
-		_menu._rebuild()
-		return
-	# EL PRECIO SE CALCULA CON LO CONCEDIDO Y CON LO YA GASTADO, no con lo pedido: el host acaba de
-	# apuntar las k tiradas, asi que las de esta tanda son las que van de 'ya + 1' a 'ya + k' -- y ahi
-	# dentro puede estar la primera del mundo, que es gratis. (El descuento del pack solo sale si se
-	# pagan las diez; eso lo decide Game.gacha.gacha_precio_tanda.)
-	var ya: int = maxi(0, Net.hogar.tiradas_novato_visibles() - k)
-	var precio: int = Game.gacha.gacha_precio_tanda(_menu._banner_idx, ya, k)
-	if k < pedidas:
-		_aviso_cupo_corto = k
-	_meditar_ya(k, precio)
-
-
-# EL NUMERO DE TIRADA DEL MUNDO de la ULTIMA de esta tanda. Hace falta para saber cual de las diez es
-# la que cierra el cupo y se lleva el garantizado de despedida: Game.gacha.tirar_meditacion no puede
-# mirarlo por su cuenta porque en una x10 valdria lo mismo en las diez llamadas.
-var _pidiendo_cupo: int = 0
-var _aviso_cupo_corto: int = 0
-
-
-func _meditar_ya(cuantas: int, precio: int) -> void:
-	if not Game.tienda.gastar(precio):
-		_menu._aviso = "No te llega."
-		_menu._aviso_ok = false
-		_menu._rebuild()
-		return
-	# EL SONIDO DE PAGAR, aqui y no en el boton: solo suena si el cobro ha salido bien. Pulsar sin
-	# monedas contesta con el aviso, no con el ruido de la caja.
-	Sonido.ui("gacha_tirada")
+	_pidiendo = true
 	var pj: PersonajeData = _menu._pj()
-	var pool: Array = _menu.biblioteca_med._pool_grimorios()
-	var tochos: Array = _menu.detalles_med._pool_tochos()
-	# UN RNG NUEVO POR TANDA, sin semilla fija: aqui se quiere azar de verdad. El parametro existe
-	# para que el visor pueda repetir una racha y, el dia que esto vaya por red, para que las tire
-	# el host con su semilla (ver Game.gacha.sortear_grimorio).
-	var rng := RandomNumberGenerator.new()
-	rng.randomize()
+	var r: Dictionary = await Net.ficha.hacer("meditacion.meditar", [pj, _menu._banner_idx, cuantas])
+	_pidiendo = false
+	if not is_instance_valid(_menu) or not _menu.is_inside_tree():
+		return
+	var tiradas: Array = r.get("tiradas", [])
+	if tiradas.is_empty():
+		_menu._aviso = String(r.get("msg", "")) if String(r.get("msg", "")) != "" else Net.ficha.motivo()
+		_menu._aviso_ok = false
+		_menu._rebuild()
+		return
+	# EL SONIDO DE PAGAR, aqui y no en el boton: solo suena si el cobro ha salido bien.
+	Sonido.ui("gacha_tirada")
 	_menu.resumen_res._revelado.clear()
-	for i in cuantas:
-		# EL NUMERO DE TIRADA DEL MUNDO de esta de aqui. Las de la tanda ya estan apuntadas en
-		# Game.tiradas_novato (las apunto el host al conceder), asi que la ultima lleva el numero de
-		# hoy y las de delante van restando. De ese numero salen los dos garantizados sueltos: el de
-		# bienvenida (la primera del mundo) y el de despedida (la que cierra el cupo).
-		var num: int = Net.hogar.tiradas_novato_visibles() - (cuantas - 1 - i)
-		var garantiza: int = Game.gacha.gacha_garantia_suelta(_menu._banner_idx, num)
-		var t: Dictionary = Game.gacha.tirar_meditacion(pj, rng, pool, tochos, _menu._banner_idx, garantiza)
-		var c: ConsumableData = t.get("item")
-		if c == null:
-			continue
-		Game.consumo.add_consumable(c, 1)
-		Game.gacha.gacha_apuntar(pj, c, int(t.get("pity", -1)))
-		_menu.resumen_res._revelado.append(t)
-	if _aviso_cupo_corto > 0:
-		_menu._aviso = "Solo quedaban %d tiradas en este mundo." % _aviso_cupo_corto
-		_menu._aviso_ok = true
-		_aviso_cupo_corto = 0
-	else:
-		_menu._aviso = "%s medita." % pj.nombre
-		_menu._aviso_ok = true
+	_menu.resumen_res._revelado.append_array(tiradas)
+	_menu._aviso = "%s medita." % pj.nombre if tiradas.size() >= cuantas \
+		else "Solo quedaban %d tiradas en este mundo." % tiradas.size()
+	_menu._aviso_ok = true
 
 	# SE GUARDA AQUI MISMO, ANTES DE ENSEÑAR NADA. Es la excepcion a la regla de la casa (ninguna
 	# pantalla guarda al comprar, tampoco la tienda) y tiene un motivo que solo se da en el gacha:

@@ -120,52 +120,7 @@ func _set_bote(v: int) -> void:
 # vez de "¿hay bastante para retirar?", "¿queda cupo para gastar?". Y como todo lo que es del mundo,
 # lo lleva el HOST: si cada cliente contara las suyas, dos jugadores tirando a la vez se gastarian 60.
 #
-# SE CONCEDE LO QUE HAYA, NO TODO O NADA. Pides x10 y quedan 3 -> te da 3, y la pantalla cobra 3. La
-# otra opcion era apagar el boton del x10 al bajar de 10, y eso deja el final del cupo inalcanzable
-# salvo de una en una. El que llama TIENE QUE MIRAR lo que se le concede y cobrar por eso, nunca por
-# lo que pidio.
-signal tiradas_novato_concedidas(n: int)
-
-
-# La pantalla llama aqui y espera la señal. En solitario y de host llega en el mismo frame; de
-# cliente, cuando conteste el host. Por eso se pide ANTES de cobrar: al reves, un cliente podria
-# pagar 4500 y que el host le dijera que no quedan.
-func pedir_tiradas_novato(n: int) -> void:
-	if Net._soy_cliente():
-		_pedir_tiradas_novato.rpc_id(1, n)
-	else:
-		_resolver_tiradas_novato(n, 1)
-
-
-@rpc("any_peer", "call_remote", "reliable", Canal.HOGAR)
-func _pedir_tiradas_novato(n: int) -> void:
-	if not Net.es_host:
-		return
-	_resolver_tiradas_novato(n, multiplayer.get_remote_sender_id())
-
-
-# Host o solitario: cuantas de las que pide caben en lo que queda. quien=1 = yo mismo.
-func _resolver_tiradas_novato(n: int, quien: int) -> void:
-	var cupo: int = int(Game.gacha.banner(Game.BANNER_NOVATO).get("cupo", 0))
-	var quedan: int = maxi(0, cupo - Game.tiradas_novato)
-	var k: int = mini(maxi(0, n), quedan)
-	if k > 0:
-		# SE APUNTAN AL CONCEDER, no al tirar. El que las tiene concedidas ya las ha gastado aunque
-		# tarde un segundo en darle al boton: si se apuntaran despues, dos clientes pidiendo a la vez
-		# se llevarian los dos las mismas ultimas tiradas.
-		Game.tiradas_novato += k
-		_difundir_tiradas_novato()
-	if quien == 1:
-		tiradas_novato_concedidas.emit(k)
-	else:
-		_tiradas_novato_ok.rpc_id(quien, k)
-
-
-@rpc("any_peer", "call_remote", "reliable", Canal.HOGAR)
-func _tiradas_novato_ok(k: int) -> void:
-	tiradas_novato_concedidas.emit(k)
-
-
+# Se gasta en la propia meditacion (meditacion.gd), que corre en la sala: da las que queden y cobra esas.
 func _difundir_tiradas_novato() -> void:
 	if Net.activo:
 		_set_tiradas_novato.rpc(Game.tiradas_novato)
@@ -275,25 +230,20 @@ func _vistos_de_todos() -> Dictionary:
 # reconstruye en su baul. Host-autoritativo: el cofre "de verdad" es el del host, los demas lo
 # reflejan.
 
-# La UI llama a esta con una pieza de owned_* NO equipada. false si no se puede serializar/sacar.
+# La UI llama a estas dos. (04/12, SALA DUENA) Meter y sacar una pieza son acciones de tu ficha (cofre_equipo.gd): sale de un
+# sitio y entra en el otro a la vez, en la sala.
 func meter_en_cofre(item: Resource) -> bool:
-	var d: Dictionary = Game.escaparate.serializar_equipo(item)
-	if d.is_empty():
-		return false
-	if not Game.escaparate.sacar_de_baul(item):   # se va de MI baul ya
-		return false
-	if Net._soy_cliente():
-		_pedir_meter_cofre.rpc_id(1, d)
-	else:
-		_apuntar_en_cofre(d)
-	return true
+	return await Net.ficha.hacer("cofre.meter", [item])
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.HOGAR)
-func _pedir_meter_cofre(d: Dictionary) -> void:
-	if not Net.es_host:
-		return
-	_apuntar_en_cofre(d)
+# "" si sale bien, o por que no. vender = la TIENDA: se vende en vez de guardarla (y queda en Recomprar).
+func sacar_de_cofre(id: int, vender: bool = false) -> String:
+	var antes: int = Game.money
+	var err: String = await Net.ficha.hacer("cofre.sacar", [id, vender])
+	if vender:
+		Net.venta_cofre.emit("Vendes la pieza por %d monedas." % (Game.money - antes) if err == "" else err)
+	Net.hogar_cambiado.emit()
+	return err
 
 
 # Host o solitario: apunta la pieza en el cofre (Game.cofre_equipo, que persiste).
@@ -305,68 +255,6 @@ func _apuntar_en_cofre(d: Dictionary) -> void:
 		"clase": str(d.get("clase", "arma")), "desc": str(d.get("desc", "?")), "encargo": 0})
 	Game.partidas._cofre_next_id += 1
 	_difundir_cofre()
-
-
-# La UI llama a esta con el id de una entrada del cofre. El host la concede al que la pide.
-# vender=true: la TIENDA. Sale del cofre por el mismo camino (manda el host, el primero se la lleva, las
-# de encargo no salen) y quien la pidio la vende al recibirla en vez de guardarla. Se vende en SU maquina
-# porque el dinero y el mostrador de recompra son suyos.
-func sacar_de_cofre(id: int, vender: bool = false) -> void:
-	if Net._soy_cliente():
-		_pedir_sacar_cofre.rpc_id(1, id, vender)
-	else:
-		_resolver_saca_cofre(id, 1, vender)
-
-
-@rpc("any_peer", "call_remote", "reliable", Canal.HOGAR)
-func _pedir_sacar_cofre(id: int, vender: bool) -> void:
-	if not Net.es_host:
-		return
-	_resolver_saca_cofre(id, multiplayer.get_remote_sender_id(), vender)
-
-
-# Host o solitario: el primero que la pide se la lleva; el resto, silencio (ya no esta). quien=1 =
-# yo mismo (host/solitario); otro id = un cliente al que hay que enviarsela.
-func _resolver_saca_cofre(id: int, quien: int, vender: bool = false) -> void:
-	var idx := -1
-	for i in Game.cofre_equipo.size():
-		if int(Game.cofre_equipo[i]["id"]) == id:
-			idx = i
-			break
-	if idx < 0:
-		return
-	# EN USO en un encargo: no se la lleva nadie, ni el que la metio. La UI ya deshabilita el boton,
-	# pero el que manda es el host: un cliente con la lista desfasada podria pedirla igual.
-	if int(Game.cofre_equipo[idx].get("encargo", 0)) != 0:
-		if quien == 1:
-			Net._aviso_esquina("Esa pieza está en un encargo")
-		else:
-			_aviso_remoto.rpc_id(quien, "Esa pieza está en un encargo")
-		return
-	var d: Dictionary = Game.cofre_equipo[idx]["dict"]
-	Game.cofre_equipo.remove_at(idx)
-	_difundir_cofre()
-	if quien == 1:
-		_recibir_del_cofre(d, vender)
-	else:
-		_cofre_concedido.rpc_id(quien, d, vender)
-
-
-@rpc("any_peer", "call_remote", "reliable", Canal.HOGAR)
-func _cofre_concedido(d: Dictionary, vender: bool) -> void:
-	_recibir_del_cofre(d, vender)
-	Net.hogar_cambiado.emit()
-
-
-# La pieza se reconstruye en MI baul; si era para vender, se vende ahi mismo (y queda en Recomprar, como
-# cualquier venta de equipo: si te equivocas, vuelve a tu baul, no al cofre).
-func _recibir_del_cofre(d: Dictionary, vender: bool) -> void:
-	var item: Resource = Game.escaparate.deserializar_equipo(d)
-	if not vender or item == null:
-		return
-	var nombre: String = Game.escaparate.item_display_name(item)
-	var cobrado: int = Game.tienda.vender_equipo(item)
-	Net.venta_cofre.emit("Vendes %s por %d monedas." % [nombre, cobrado])
 
 
 func _difundir_cofre() -> void:

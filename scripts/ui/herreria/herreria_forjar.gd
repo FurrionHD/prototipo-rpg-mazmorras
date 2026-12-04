@@ -335,13 +335,11 @@ func _on_auto(base: Resource, metal: MaterialData, mejor_primero: bool) -> void:
 
 
 func _forjar(base: Resource, metal: MaterialData) -> void:
-	if not await Net.hogar.abrir_taller():
-		t.ocupado()
-		t.rebuild()
-		return
 	# TANDA: cada pieza con su lote de material y su tirada (ver Game.forja.forjar_tanda).
-	var items: Array = Game.forja.forjar_tanda(base, metal, _sel, Game.forja.piezas_de_seleccion_forja(base, metal, _sel))
-	Net.hogar.cerrar_taller()
+	var items: Array = await Net.ficha.hacer("forja.forjar_tanda", [base, metal, _sel,
+		Game.forja.piezas_de_seleccion_forja(base, metal, _sel)])   # (04/12) lo hace la sala
+	if not is_instance_valid(t) or not t.is_inside_tree():   # se cerro mientras contestaba la sala: ya esta hecho
+		return
 	Net.hogar.liberar_mis_reservas()
 	var verbo: String = "Coses" if catalogo == Catalogo.CUERO else "Forjas"
 	if items.size() == 1:
@@ -352,7 +350,7 @@ func _forjar(base: Resource, metal: MaterialData) -> void:
 			nombres.append(Game.escaparate.item_display_name(it as Resource))
 		t.decir("%s %d piezas: %s. Están en tu baúl [C]." % [verbo, items.size(), ", ".join(nombres)])
 	else:
-		t.decir("Te faltan materiales.", false)
+		t.decir(Net.ficha.motivo() if Net.ficha.motivo() != "" else "Te faltan materiales.", false)
 	limpiar()
 	t.rebuild()
 
