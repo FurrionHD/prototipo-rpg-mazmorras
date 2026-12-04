@@ -928,6 +928,8 @@ var _last_reco_reto: float = 1.0
 # Aviso de RECOGIDA a la izquierda (el feed de pildoras del HUD). No bloqueante; si no hay HUD en
 # escena (p.ej. en pruebas) no pasa nada. Mismo patron que los toasts de pasivas: via grupo "hud".
 func _aviso_recogida(nombre: String, cantidad: int = 1, calidad_txt: String = "") -> void:
+	if Net.cartera.captura_aviso(nombre, cantidad, calidad_txt):   # en la sala: sale en la pantalla de quien recoge
+		return
 	var hud: Node = get_tree().get_first_node_in_group("hud")
 	if hud != null and hud.has_method("mostrar_recogida"):
 		hud.mostrar_recogida(nombre, cantidad, calidad_txt)

@@ -724,6 +724,7 @@ func _dame_tu_estado(cerrando: bool, hay_base: bool = false, barrera: int = 0) -
 		_hash_enviado.clear()
 	var r: Array = solo_lo_cambiado(d, _hash_enviado)
 	_hash_enviado = r[1]
+	Net.cartera.declarar()
 	_mi_estado.rpc_id(1, Net.zip(r[0] if hay_base else d), Net.canales.barrera(1))
 	if not cerrando:
 		Net._aviso_esquina("Partida guardada")
@@ -769,6 +770,7 @@ func _mi_estado(z: Array, barrera: int = 0) -> void:
 	var jd: JugadorData = jd_de_dict(d, false)
 	jd.id = identidad          # manda MI registro de quien es, no lo que diga el paquete
 	_conservar_fotos(jd, Game.grupo.jugadores_mundo.get(identidad))
+	Net.cartera.conservar(Game.grupo.jugadores_mundo.get(identidad), jd)   # (04/12) el dinero y la bolsa los lleva la sala
 	# El estado ANTERIOR se tira: que se lleve consigo la meta de su equipo. Sin esto la fuga seguia
 	# por debajo: crear_item apunta en item_meta ANTES de mirar 'registrar', asi que cada
 	# sincronizacion dejaba ~8 entradas huerfanas que no purga nadie y que se vuelcan enteras al
@@ -1113,6 +1115,7 @@ func _tu_jugador(z: Array, semilla: int, donde: Dictionary = {}) -> void:
 	# limpiar despues seria borrarselo.
 	Game.partidas.limpiar_mundo_heredado()
 	var jd: JugadorData = jd_de_dict(d)
+	Net.cartera.empezar(jd)
 	Game.partidas.aplicar_jugador_mundo(jd, semilla)
 	# Entro SIEMPRE por el pueblo: la posicion de la mazmorra que traiga mi JugadorData es de una
 	# expedicion que no es esta, y sin esto mi primera bajada me dejaba en ese sitio viejo.

@@ -30,14 +30,14 @@ extends Node
 
 const Canal := preload("res://scripts/net/net_canales.gd")
 const _Cartera := preload("res://scripts/core/game/cartera_jd.gd")
+const _Cuenta := preload("res://scripts/core/game/cartera_cuenta.gd")
 const _Ops := preload("res://scripts/core/game/cartera_ops.gd")
 
-# EL PUENTE (TEMPORAL, 04/12): mientras quede UNA entrada a la bolsa que se haga en el juego del jugador (minar, extraer,
-# pescar, recoger, hogar, taller...), la copia de la sala va atrasada hasta el siguiente _mi_estado, y contestar con ella
-# BORRABA ese botin. Con el puente, cada peticion lleva la cartera del cliente y la sala parte de ella: se fia igual que
-# ya se fia de _mi_estado, asi que LA SALA AUN NO MANDA DE VERDAD. La tanda 1 no esta cerrada hasta ponerlo a false
-# (con todas las entradas por la sala y _mi_estado sin cartera) y borrarlo.
-const PUENTE := true
+# LO DECLARADO (PROVISIONAL): lo que aun cambia la cartera en el juego del jugador (tandas 2 a 4: taller, gacha, reparar,
+# equipo...) se le manda a la sala como DIFERENCIA ("+1 pocion, -50 monedas"), numerada, y ella la SUMA a su cartera una
+# sola vez (cartera_cuenta.gd). Asi nada se pisa: ni su respuesta borra lo mio ni lo mio borra lo que me ha dado. En el
+# registro sale como "DECLARADO": lo que salga ahi es lo que queda por pasar a la sala. Al acabar las tandas, fuera.
+const DECLARA_CADA := 0.25
 const PLAZO := 10.0            # segundos esperando a la sala antes de dar la peticion por perdida
 const RECUERDA := 64           # respuestas que la sala recuerda por jugador (para las peticiones repetidas)
 
@@ -51,10 +51,19 @@ var _esperando: Dictionary = {}        # id -> {"hecho": bool, "r": Dictionary}
 var _version_pintada: int = -1
 var _sala_pintada: String = ""
 var _cola: Array = []                  # una peticion a la vez: las demas esperan su turno, en orden
+var _sincro := false                   # la sala ya me ha dado mi ficha: hay una cuenta de partida
+var _base: Dictionary = {}             # la cuenta que la sala tiene o va a tener (con lo ya declarado)
+var _sello: Array = []
+var _declarado: Array = []             # [numero, diferencia] mandadas y sin acuse
+var _n_declarado: int = 0
+var _t_declara: float = 0.0
 
 # --- SALA ---
 var _sala_id: String = ""
 var _version: Dictionary = {}          # identidad -> version de su cartera
+var _acuse: Dictionary = {}            # identidad -> [sesion, ultima diferencia sumada]
+var peticionario: int = 0              # el peer de la operacion en curso (0 = ninguno): lo leen las operaciones del mapa
+var _avisos = null                     # Array mientras una operacion corre en la sala: los avisos de "has recogido"
 var _recuerdo: Dictionary = {}         # identidad -> {id: respuesta}
 var _recuerdo_orden: Dictionary = {}   # identidad -> [ids], para olvidar las viejas
 
@@ -74,6 +83,8 @@ func _ready() -> void:
 # "msg" es el motivo si no se pudo (sin dinero, no esta a la venta, sin respuesta...).
 func pedir(op: String, args: Array = []) -> Dictionary:
 	if not _hay_sala():
+		if Net.activo and not Net.es_host and Net.mundo_compartido:
+			return {"ok": false, "msg": "sin_jugador", "res": null}   # entrando: aun no tengo mi ficha
 		return _Ops.ejecutar(op, args)
 	# UNA A LA VEZ: si ya hay una en vuelo, espero mi turno (en orden de llegada).
 	var turno := {}
@@ -84,7 +95,8 @@ func pedir(op: String, args: Array = []) -> Dictionary:
 	var id := "%s:%d" % [_sesion, _contador]
 	var espera := {"hecho": false, "r": {}}
 	_esperando[id] = espera
-	_pedir_op.rpc_id(1, id, op, Net.zip(args), mia())
+	declarar()   # lo mio sin contar va por delante, en el mismo canal
+	_pedir_op.rpc_id(1, id, op, Net.zip(args))
 	var limite: float = Time.get_ticks_msec() / 1000.0 + PLAZO
 	while not bool(espera["hecho"]) and Time.get_ticks_msec() / 1000.0 < limite and _hay_sala():
 		await get_tree().process_frame
@@ -109,109 +121,194 @@ func gastar(c: ConsumableData) -> bool:
 	return bool(r.get("ok", false))
 
 
-# Mi cartera de ahora, para el PUENTE ([] cuando se quite).
-func mia() -> Array:
-	if not PUENTE:
-		return []
-	var jd := JugadorData.new()
-	_Cartera.a_jd(jd)
-	return Net.zip(_Cartera.a_red(jd))
-
-
-func _adoptar(jd: JugadorData, cartera_z: Array) -> void:
-	if PUENTE and not cartera_z.is_empty():
-		var d: Dictionary = Net.unzip_dict(cartera_z)
-		if d.has("dinero"):
-			_Cartera.de_red(d, jd)
-
-
 func _hay_sala() -> bool:
-	return Net.activo and not Net.es_host and multiplayer.multiplayer_peer != null
+	return _sincro and Net.activo and not Net.es_host and multiplayer.multiplayer_peer != null
+
+
+# LA SALA ME HA DADO MI FICHA (net_partida._tu_jugador): de esta cuenta se parte. Va con lo que MANDO ELLA, antes de
+# adoptarla: lo que cambie al adoptarla (migraciones) se declara como cualquier otra diferencia.
+func empezar(jd: JugadorData) -> void:
+	_base = _Cuenta.de_jd(jd)
+	_sello = []
+	_declarado.clear()
+	_version_pintada = -1
+	_sala_pintada = ""
+	_sincro = true
+
+
+func olvidar() -> void:
+	_sincro = false
+	_declarado.clear()
+
+
+func _process(delta: float) -> void:
+	_t_declara += delta
+	if _t_declara >= DECLARA_CADA:
+		_t_declara = 0.0
+		declarar()
+
+
+# Le cuento a la sala lo que ha cambiado aqui sin pasar por ella. En la ARENA no: lo de alli no es de verdad (al salir
+# se devuelve todo, ver arena_foto.gd).
+func declarar() -> void:
+	if not _hay_sala() or Game.arena_mapa.es_arena():
+		return
+	var ahora: Array = _Cuenta.sello()
+	if ahora == _sello:
+		return
+	_sello = ahora
+	var cuenta: Dictionary = _Cuenta.de_game()
+	var dif: Dictionary = _Cuenta.restar(cuenta, _base)
+	if dif.is_empty():
+		return
+	_n_declarado += 1
+	_base = cuenta
+	_declarado.append([_n_declarado, dif])
+	_declaro.rpc_id(1, _sesion, _n_declarado, Net.zip(dif))
 
 
 @rpc("authority", "call_remote", "reliable", Canal.PARTIDA)
-func _respuesta(id: String, r: Dictionary, cartera_z: Array, version: int, sala: String) -> void:
+func _respuesta(id: String, r: Dictionary, cartera_z: Array, version: int, sala: String, acuse: int = 0) -> void:
 	# La cartera se pinta SOLO si es mas nueva que la ultima pintada (o es de otra sala: la sala se reinicio).
-	if sala != _sala_pintada or version > _version_pintada:
+	if _sincro and version >= 0 and (sala != _sala_pintada or version > _version_pintada):
 		_sala_pintada = sala
 		_version_pintada = version
-		_Cartera.aplicar_red(Net.unzip_dict(cartera_z))
+		_pintar(Net.unzip_dict(cartera_z), acuse)
 		cambiada.emit()
+	for a in r.get("avisos", []):
+		Game.recolectar._aviso_recogida(String(a[0]), int(a[1]), String(a[2]))
 	if _esperando.has(id):
 		_esperando[id]["r"] = r
 		_esperando[id]["hecho"] = true
 
 
-# Al entrar a otra sala (o volver a entrar), la version vuelve a empezar.
-func olvidar_versiones() -> void:
-	_version_pintada = -1
-	_sala_pintada = ""
+# Mi cartera = la de la sala + lo declarado que aun no habia sumado + lo que acaba de cambiar aqui sin declarar.
+func _pintar(d: Dictionary, acuse: int) -> void:
+	_declarado = _declarado.filter(func(x): return int(x[0]) > acuse)
+	var sin_declarar: Dictionary = _Cuenta.restar(_Cuenta.de_game(), _base)
+	_base = d.get("cuenta", {})
+	for x in _declarado:
+		_base = _Cuenta.sumar(_base, x[1])
+	_Cuenta.a_game(_Cuenta.sumar(_base, sin_declarar))
+	Game.materiales_vistos.merge(d.get("vistos", {}))
+	Game.registro_pesca = (d.get("pesca", {}) as Dictionary).duplicate(true)
 
 
 # ============================================================
 #  LA SALA DECIDE
 # ============================================================
 
+func _jd_de(peer: int) -> JugadorData:
+	var identidad := String(Net._identidades.get(peer, ""))
+	return (Game.grupo.jugadores_mundo.get(identidad) as JugadorData) if identidad != "" else null
+
+
+# Le mando su cartera a un jugador, con la respuesta a su peticion (id "" = no la pidio: se la empujo).
+func _contestar(peer: int, id: String, r: Dictionary) -> void:
+	var jd: JugadorData = _jd_de(peer)
+	if jd == null:
+		_respuesta.rpc_id(peer, id, r, Net.zip({}), -1, _sala_id)
+		return
+	var ac: Array = _acuse.get(jd.id, ["", 0])
+	_respuesta.rpc_id(peer, id, r, Net.zip(_Cartera.a_red(jd)), int(_version.get(jd.id, 0)), _sala_id, int(ac[1]))
+
+
 @rpc("any_peer", "call_remote", "reliable", Canal.PARTIDA)
-func _pedir_op(id: String, op: String, args_z: Array, cartera_z: Array = []) -> void:
+func _pedir_op(id: String, op: String, args_z: Array) -> void:
 	if not Net.es_host:
 		return
 	var quien := multiplayer.get_remote_sender_id()
-	var identidad := String(Net._identidades.get(quien, ""))
-	var jd = Game.grupo.jugadores_mundo.get(identidad) if identidad != "" else null
-	if not (jd is JugadorData):
-		_respuesta.rpc_id(quien, id, {"ok": false, "msg": "sin_jugador", "res": null}, Net.zip({}), -1, _sala_id)
+	var jd: JugadorData = _jd_de(quien)
+	if jd == null:
+		_contestar(quien, id, {"ok": false, "msg": "sin_jugador", "res": null})
 		return
 	if _Ops.SOLO_SALA.has(op):   # las de la pelea las pide la sala al resolver tu turno, no tu
-		_respuesta.rpc_id(quien, id, {"ok": false, "msg": "op_desconocida", "res": null}, Net.zip(_Cartera.a_red(jd)),
-			int(_version.get(identidad, 0)), _sala_id)
+		_contestar(quien, id, {"ok": false, "msg": "op_desconocida", "res": null})
 		return
 	# REPETIDA: la misma respuesta de antes, sin volver a hacerla.
-	var mias: Dictionary = _recuerdo.get(identidad, {})
-	var r: Dictionary
-	if mias.has(id):
-		r = mias[id]
-	else:
-		_adoptar(jd as JugadorData, cartera_z)
-		r = ejecutar_para(jd as JugadorData, op, Net.unzip_array(args_z))
-		_recordar(identidad, id, r)
-	_respuesta.rpc_id(quien, id, r, Net.zip(_Cartera.a_red(jd)), int(_version.get(identidad, 0)), _sala_id)
+	var mias: Dictionary = _recuerdo.get(jd.id, {})
+	if not mias.has(id):
+		_recordar(jd.id, id, ejecutar_para(jd, op, Net.unzip_array(args_z), quien))
+		mias = _recuerdo[jd.id]
+	_contestar(quien, id, mias[id])
 
+
+# Una diferencia que el jugador hizo en su juego: se SUMA, una vez. Nunca deja nada en negativo.
+@rpc("any_peer", "call_remote", "reliable", Canal.PARTIDA)
+func _declaro(sesion: String, n: int, z: Array) -> void:
+	if not Net.es_host:
+		return
+	var jd: JugadorData = _jd_de(multiplayer.get_remote_sender_id())
+	var dif: Dictionary = Net.unzip_dict(z)
+	if jd == null or dif.is_empty():
+		return
+	var ac: Array = _acuse.get(jd.id, ["", 0])
+	if String(ac[0]) == sesion and n <= int(ac[1]):
+		return
+	_acuse[jd.id] = [sesion, n]
+	_Cartera.de_jd(jd)
+	_Cuenta.a_game(_Cuenta.sumar(_Cuenta.de_game(), dif))
+	_Cartera.a_jd(jd)
+	_vaciar_game()
+	_version[jd.id] = int(_version.get(jd.id, 0)) + 1
+	print("[cartera] %s DECLARADO %s" % [jd.id, _Cuenta.texto(dif)])
 
 
 # LA OPERACION SOBRE UN JUGADOR: montar su cartera en Game, hacerla con la funcion de siempre, y guardarla en su
 # JugadorData SOLO si salio bien. Sin awaits: nada se puede colar en medio. Game se queda vacio al acabar (en la sala
 # no es de nadie): asi la cartera de uno nunca se le queda puesta al siguiente.
-func ejecutar_para(jd: JugadorData, op: String, args: Array) -> Dictionary:
+func ejecutar_para(jd: JugadorData, op: String, args: Array, peer: int = 0) -> Dictionary:
+	return con_cartera(jd, op + " " + str(args).left(120), _Ops.ejecutar.bind(op, args), peer)
+
+
+func con_cartera(jd: JugadorData, que: String, hacer: Callable, peer: int = 0) -> Dictionary:
 	var antes: int = jd.dinero
 	_Cartera.de_jd(jd)
-	var r: Variant = _Ops.ejecutar(op, args)
-	var ok: bool = r is Dictionary and bool((r as Dictionary).get("ok", false))
+	peticionario = peer
+	_avisos = []
+	var r: Variant = hacer.call()
+	if not (r is Dictionary):
+		r = {"ok": false, "msg": "error", "res": null}
+	var ok: bool = bool((r as Dictionary).get("ok", false))
 	if ok:
 		_Cartera.a_jd(jd)
 		_version[jd.id] = int(_version.get(jd.id, 0)) + 1
+		if not (_avisos as Array).is_empty():
+			r["avisos"] = _avisos
+	_avisos = null
+	peticionario = 0
 	_vaciar_game()
-	if not (r is Dictionary):
-		r = {"ok": false, "msg": "error", "res": null}
-	print("[cartera] %s %s %s -> %s · dinero %d -> %d" % [jd.id, op, str(args).left(120),
+	print("[cartera] %s %s -> %s · dinero %d -> %d" % [jd.id, que,
 		"ok" if ok else "NO (%s)" % str((r as Dictionary).get("msg", "")), antes, jd.dinero])
 	return r
 
 
-# LA SALA COBRA POR SU CUENTA (la pelea: beber, untar, cargar municion al resolver el turno de 'peer') y le EMPUJA la
-# cartera nueva (sin peticion pendiente: entra por la version). peer 0/1 o sin red = mi propia cartera (el anfitrion
-# que juega en el LAN de antes, o las pruebas sin red).
-func cobrar_de(peer: int, op: String, args: Array, cartera_z: Array = []) -> Dictionary:
+# Los avisos de "has recogido X" que salen mientras la sala hace la operacion: van con la respuesta, a SU pantalla
+# (los pide Game.recolectar._aviso_recogida). Devuelve si se lo ha quedado.
+func captura_aviso(nombre: String, cantidad: int, calidad: String) -> bool:
+	if _avisos == null:
+		return false
+	(_avisos as Array).append([nombre, cantidad, calidad])
+	return true
+
+
+# LA SALA COBRA O DA POR SU CUENTA (la pelea: beber, untar, cargar; lo que recoges del suelo) y le EMPUJA la cartera.
+# peer 0/1 o sin red = mi propia cartera (las pruebas sin red).
+func cobrar_de(peer: int, op: String, args: Array) -> Dictionary:
 	if not Net.activo or not Net.es_host or peer <= 1:
 		return _Ops.ejecutar(op, args)
-	var identidad := String(Net._identidades.get(peer, ""))
-	var jd = Game.grupo.jugadores_mundo.get(identidad) if identidad != "" else null
-	if not (jd is JugadorData):
+	var jd: JugadorData = _jd_de(peer)
+	if jd == null:
 		return {"ok": false, "msg": "sin_jugador", "res": null}
-	_adoptar(jd as JugadorData, cartera_z)
-	var r: Dictionary = ejecutar_para(jd as JugadorData, op, args)
-	_respuesta.rpc_id(peer, "", r, Net.zip(_Cartera.a_red(jd)), int(_version.get(identidad, 0)), _sala_id)
+	var r: Dictionary = ejecutar_para(jd, op, args, peer)
+	_contestar(peer, "", r)
 	return r
+
+
+# Llega el estado de un jugador (_mi_estado): su cartera NO se toca, es la mia.
+func conservar(suya, nueva: JugadorData) -> void:
+	if suya is JugadorData:
+		_Cartera.conservar(suya, nueva)
 
 
 func _recordar(identidad: String, id: String, r: Dictionary) -> void:

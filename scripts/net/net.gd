@@ -901,6 +901,7 @@ func desconectar() -> void:
 	_identidades.clear()
 	_en_la_puerta.clear()
 	# El interruptor, al final: todo lo de arriba lo consulta.
+	cartera.olvidar()
 	mundo_compartido = false
 
 

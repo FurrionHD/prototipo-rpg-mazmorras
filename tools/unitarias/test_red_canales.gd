@@ -36,8 +36,8 @@ func test_cada_mensaje_por_su_canal() -> void:
 				continue
 			fiables += 1
 			igual(canal, int(EXCEPCIONES.get(String(metodo), CANAL_DE[tema])), "%s.%s" % [tema, metodo])
-	# (04/12) 192: fuera los 4 del bote viejo (net_hogar), entran los 2 de la cartera (net_cartera).
-	igual(fiables + no_fiables, 192, "los 192 mensajes auditados (uno nuevo: pensar su canal y contarlo aqui)")
+	# (04/12) 193: fuera los 4 del bote viejo (net_hogar), entran los 3 de la cartera (net_cartera).
+	igual(fiables + no_fiables, 193, "los 193 mensajes auditados (uno nuevo: pensar su canal y contarlo aqui)")
 	igual(no_fiables, 11, "los no fiables")
 
 

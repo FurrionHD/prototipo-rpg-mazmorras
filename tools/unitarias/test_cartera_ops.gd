@@ -5,6 +5,7 @@ extends "res://tools/unitarias/caso.gd"
 
 const _Ops := preload("res://scripts/core/game/cartera_ops.gd")
 const _Cartera := preload("res://scripts/core/game/cartera_jd.gd")
+const _Cuenta := preload("res://scripts/core/game/cartera_cuenta.gd")
 const POCION := "res://resources/consumables/pocion_menor.tres"
 const POCION_T2 := "res://resources/consumables/pocion_media.tres"
 
@@ -85,12 +86,28 @@ func test_ida_y_vuelta_por_la_red() -> void:
 	Game.lampara_llama_total = 40.0
 	var jd := JugadorData.new()
 	_Cartera.a_jd(jd)
-	var vuelta := JugadorData.new()
-	_Cartera.de_red(Net.unzip_dict(Net.zip(_Cartera.a_red(jd))), vuelta)
-	igual(vuelta.dinero, 4321)
-	igual(int(vuelta.consumibles.get(POCION, 0)), 4)
-	cerca(vuelta.lampara_llama, 12.5)
-	cerca(vuelta.lampara_llama_total, 40.0)
+	var d: Dictionary = Net.unzip_dict(Net.zip(_Cartera.a_red(jd)))
+	_Cartera.de_jd(JugadorData.new())
+	_Cuenta.a_game(d["cuenta"])
+	igual(Game.money, 4321)
+	igual(_cuantas(POCION), 4)
+	_Cartera.de_jd(_guardada)
+
+
+# LAS DIFERENCIAS SE SUMAN: lo que me da la sala y lo que entra aqui a la vez no se pisan.
+func test_las_diferencias_no_se_pisan() -> void:
+	Game.money = 100
+	Game.cristales.anadir_cristal(1, 2, 3)
+	var base: Dictionary = _Cuenta.de_game()
+	Game.cristales.anadir_cristal(1, 2, 2)      # entra aqui mientras...
+	var mio: Dictionary = _Cuenta.restar(_Cuenta.de_game(), base)
+	var sala: Dictionary = _Cuenta.sumar(base, {"$": [-40, {}]})   # ...la sala me cobra 40
+	_Cuenta.a_game(_Cuenta.sumar(sala, mio))
+	igual(Game.money, 60)
+	igual(Game.cristales.total(), 5)
+	cierto(_Cuenta.restar(_Cuenta.de_game(), _Cuenta.de_game()).is_empty(), "restarse a si misma no deja nada")
+	_Cuenta.a_game(_Cuenta.sumar(_Cuenta.de_game(), {"$": [-999, {}]}))
+	igual(Game.money, 0, "nadie queda a deber")
 	_Cartera.de_jd(_guardada)
 
 

@@ -174,7 +174,7 @@ func _cargar(ab: AbilityData, md: MunicionData) -> void:
 	if _pantalla._espejo:
 		if Game.bolsa.unidades(md) <= 0:
 			return
-		_pantalla.espejo.volcado_red._responder_al_anfitrion({"tipo": "cargar", "cartera": Net.cartera.mia(), "ruta": md.resource_path,
+		_pantalla.espejo.volcado_red._responder_al_anfitrion({"tipo": "cargar", "ruta": md.resource_path,
 			"hab": ab.resource_path})
 		return
 	var cals: Array = Game.consumo.sacar_municion_de_bolsa(md, ab.cargar_municion)
@@ -244,7 +244,7 @@ func _untar(ab: AbilityData, cons: ConsumableData) -> void:
 	if _pantalla._espejo:
 		if int(Game.consumables.get(cons, 0)) <= 0:
 			return
-		_pantalla.espejo.volcado_red._responder_al_anfitrion({"tipo": "untar", "cartera": Net.cartera.mia(), "ruta": cons.resource_path, "hab": ab.resource_path})
+		_pantalla.espejo.volcado_red._responder_al_anfitrion({"tipo": "untar", "ruta": cons.resource_path, "hab": ab.resource_path})
 		return
 	if not Game.consumo.gastar_consumible(cons):
 		return
