@@ -22,8 +22,7 @@ const HUELLA := "@foto"
 # que la sala acepta como diferencia suya; lo demas (equipo, nivel, arboles, hechizos, gacha...) solo cambia por una accion.
 const VIVO: Array[String] = ["current_hp", "current_mp", "stamina", "heal_left", "heal_rate", "mana_heal_left", "mana_heal_rate",
 	"heal_turnos", "mana_heal_turnos", "imbue", "municion_cargada", "estados", "estados_reloj", "foco_cargas",
-	"ability_internal", "dominio", "piso_hondo", "guardianes_vencidos", "pasivas_pendientes", "esquivas_exp", "hechizos_exp",
-	"recitado_exp", "dano_recibido_exp", "dano_infligido_exp", "dano_bloqueado_exp",
+	"ability_internal", "piso_hondo", "hechizos_exp", "recitado_exp",   # (con tope: net_ficha._limitar)
 	"nombre", "color", "metalico", "color_alpha", "aspecto"]   # (y su cara: se cambia en el hogar y no da nada)
 
 # Y de lo suelto: a quien lleva de los suyos, en que orden y quien es su artesano. No da nada: solo es elegir.

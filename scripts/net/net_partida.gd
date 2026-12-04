@@ -568,6 +568,7 @@ func _desgaste_suelto(lote: Array) -> void:
 		var pj: PersonajeData = Net.peleas.caidos_red._mio_de_la_plantilla(String(d.get("uid", "")))
 		if pj != null:
 			aplicar_desgaste(pj, d)
+			Net.ficha.ya_lo_sabe(pj)
 
 
 func aplicar_desgaste(pj: PersonajeData, d: Dictionary) -> void:

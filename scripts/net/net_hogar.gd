@@ -660,52 +660,27 @@ func peer_de_identidad(identidad: String) -> int:
 	return 0
 
 
-# El host le manda a un jugador la excelia que se han ganado SUS personajes en un encargo.
+# LO QUE SE HAN GANADO SUS PERSONAJES EN UN ENCARGO: la excelia y el parte de trabajo (pasivas y contadores ocultos). (04/12) Lo
+# apunta la SALA en su ficha y le manda lo que cambia (net_ficha.en_la_ficha); antes lo sumaba su juego.
 func mandar_excelia(identidad: String, entradas: Array) -> void:
-	var peer: int = Net.peer_de_identidad(identidad)
-	if peer != 0:
-		_set_excelia_encargo.rpc_id(peer, entradas)
+	Net.ficha.en_la_ficha(identidad, func() -> void:
+		for d in entradas:
+			var pj: PersonajeData = Game.grupo.pj_por_uid(String(d.get("uid", "")))
+			if pj == null:
+				push_warning("[encargos] excelia para un uid que no existe: %s" % String(d.get("uid", "")))
+				continue
+			Game.excelia.ganar(String(d["abil"]), float(d["reto"]), float(d["base"]), float(d["max_reto"]), pj),
+		"Los tuyos han vuelto de un encargo")
 
 
-# Corre en el DUEÑO. Aplica lo suyo a sus propios PersonajeData: son los unicos autoritativos.
-@rpc("authority", "call_remote", "reliable", Canal.HOGAR)
-func _set_excelia_encargo(entradas: Array) -> void:
-	var tocados: int = 0
-	for g in entradas:
-		var d := g as Dictionary
-		var pj: PersonajeData = Game.grupo.pj_por_uid(String(d.get("uid", "")))
-		if pj == null:
-			# Puede pasar si el save de este jugador es anterior al uid y el backfill le puso otro.
-			# Se avisa en vez de callarlo: perder excelia en silencio es de lo peor que puede hacer
-			# un sistema que tarda ocho horas en dar su premio.
-			push_warning("[encargos] llega excelia para un uid que no tengo: %s" % String(d.get("uid", "")))
-			continue
-		Game.excelia.ganar(String(d["abil"]), float(d["reto"]), float(d["base"]), float(d["max_reto"]), pj)
-		tocados += 1
-	if tocados > 0:
-		Net._aviso_esquina("Los tuyos han vuelto de un encargo")
-
-
-# Y el PARTE DE TRABAJO: las pasivas RNG y los contadores ocultos de los desarrollos. Va por su
-# propio RPC pero por la MISMA via y el mismo motivo que la excelia — solo esta maquina tiene sus
-# PersonajeData. Si esto solo se enganchara en Game.encargos_grupo.recoger_encargo, el compañero conectado se
-# quedaria sin pasivas y sin contadores y no habria ni un error que lo dijera.
 func mandar_partes_encargo(identidad: String, partes: Array) -> void:
-	var peer: int = Net.peer_de_identidad(identidad)
-	if peer != 0:
-		_set_partes_encargo.rpc_id(peer, partes)
-
-
-@rpc("authority", "call_remote", "reliable", Canal.HOGAR)
-func _set_partes_encargo(partes: Array) -> void:
-	for p in partes:
-		var parte := p as Dictionary
-		var pj: PersonajeData = Game.grupo.pj_por_uid(String(parte.get("uid", "")))
-		if pj == null:
-			push_warning("[encargos] llega un parte de trabajo para un uid que no tengo: %s"
-				% String(parte.get("uid", "")))
-			continue
-		Game.encargos_grupo.aplicar_parte_encargo(parte, int(parte.get("piso", 1)), pj)
+	Net.ficha.en_la_ficha(identidad, func() -> void:
+		for parte in partes:
+			var pj: PersonajeData = Game.grupo.pj_por_uid(String(parte.get("uid", "")))
+			if pj == null:
+				push_warning("[encargos] parte de trabajo para un uid que no existe: %s" % String(parte.get("uid", "")))
+				continue
+			Game.encargos_grupo.aplicar_parte_encargo(parte, int(parte.get("piso", 1)), pj))
 
 
 # --- COFRE de CONSUMIBLES (pociones/grimorios): stackeable, ruta -> cantidad -----------------

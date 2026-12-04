@@ -396,6 +396,7 @@ func cobrar_de(peer: int, op: String, args: Array) -> Dictionary:
 
 # La municion que vuelve de una pelea va a SU bolsa (la de la sala), este conectado o no: sale del lote de desgaste.
 func devolver_municion(identidad: String, lote: Array) -> void:
+	Net.ficha.vivido(identidad, lote)
 	var lista: Array = []
 	for d in lote:
 		for par in (d as Dictionary).get("municion", []):

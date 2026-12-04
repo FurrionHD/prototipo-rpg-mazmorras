@@ -22,6 +22,7 @@ func _ready() -> void:
 	get_tree().root.add_child.call_deferred(hueco)
 	await get_tree().process_frame
 	get_tree().current_scene = hueco
+	Net.ficha.trampas = false   # como en el juego: lo que no es mio, la sala me lo quita
 	j = preload("res://tools/prueba_con_jugador.gd").new()
 	add_child(j)
 	if not await j.arrancar(NOMBRE, 83, 0):

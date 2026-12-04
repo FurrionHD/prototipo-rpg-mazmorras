@@ -184,7 +184,12 @@ static func _lugar(peer: int) -> String:
 	return String(Net._peers.get(peer, {}).get("lugar", ""))
 
 
-# ¿Tiene esa pasiva el que va EN CABEZA del que pide? En su ficha de la sala.
+# ¿Tiene esa pasiva el que va EN CABEZA del que pide? En su ficha de la sala. Si no, tira por conseguirla (se revela en el altar).
 static func _pasiva(id: String) -> bool:
 	var p: PersonajeData = Net.cartera.lider_de(Net.cartera.peticionario)
-	return p != null and Game.excelia.tiene_pasiva(id, p)
+	if p == null:
+		return false
+	if Game.excelia.tiene_pasiva(id, p):
+		return true
+	Game.excelia.rodar_pasiva(id, p)
+	return false

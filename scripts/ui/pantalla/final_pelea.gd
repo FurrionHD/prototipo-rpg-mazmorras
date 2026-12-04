@@ -156,6 +156,7 @@ func _end(player_won: bool, fled: bool = false) -> void:
 		for e in _pantalla._enemies:
 			if not e.is_alive():
 				Game.excelia.rodar_slayer_por_familia(int(e.familia), _pantalla._ultimo_en_golpear.get(e))
+		Game.en_pelea.credito_guardian(_pantalla)
 		_pantalla.acciones._recoger_flechas()
 	_pantalla._state = Mod.State.FINISHED
 	# (06/11) Un conjuro a medias se queda en el registro: cual era y que frases llevaba.

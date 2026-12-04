@@ -276,7 +276,7 @@ func _pelea_en_ejecutor(ids: Array, emboscada: bool, ejecutor: int) -> void:
 # Corre en LA SALA: llegan las fichas del que pelea (ver _abre_en_la_sala).
 @rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
 func _abre_mi_pelea(ids: Array, emboscada: bool, z: Array, vel: float = 1.0, espera: float = 0.0) -> void:
-	var fichas: Array = Net.partida.fichas_de_red(Net.unzip_array(z))
+	var fichas: Array = Net.ficha.las_de_la_sala(multiplayer.get_remote_sender_id(), Net.partida.fichas_de_red(Net.unzip_array(z)))
 	Medidor.marca("pelea", "sala_abre")
 	var quien := multiplayer.get_remote_sender_id()
 	if not Net.soy_sala:
@@ -636,6 +636,7 @@ func _devolver_desgaste(lote: Array, pelea: int = 0) -> void:
 			push_warning("[multi] desgaste sin dueño (uid '%s'): se descarta" % String(d.get("uid", "")))
 			continue
 		Net.partida.aplicar_desgaste(pj, d)
+		Net.ficha.ya_lo_sabe(pj)
 	# Ya tengo lo mio: si me habia salido del espejo por mi cuenta, se acabo la espera y puedo
 	# volver a meterme en peleas (ver salir_del_espejo).
 	_desgaste_pendiente = false
@@ -709,6 +710,7 @@ const _VUELVE := ["current_hp", "current_mp", "stamina", "level",
 
 # LAS FICHAS DE MI GRUPO para una pelea que ejecuta la sala (la mia, o unirme a la de otro). Apunta a quien mando (_mis_en_pelea) y se lleva el conjuro que traiga cada uno.
 func _fichas_de_mi_grupo() -> Array:
+	Net.ficha.declarar()   # la sala pelea con SU ficha de los mios (net_ficha.las_de_la_sala): que este al dia
 	# EL CANTO SE CORTA AQUI, y no en Game.en_pelea._montar_pantalla_combate como en las demas peleas: alli
 	# seria tarde, la ficha ya habria salido. Interrumpirlo ahora deja player._casteo en null, asi que
 	# el interrumpir_casteo de _montar_pantalla_combate se queda en nada y no lo apunta dos veces.
@@ -736,7 +738,7 @@ func _fichas_de_mi_grupo() -> Array:
 # 'pelea' (su id: lleva varias).
 @rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
 func _pedir_unirme(z: Array, pelea: int = 0, espera: float = 0.0) -> void:
-	var fichas: Array = Net.partida.fichas_de_red(Net.unzip_array(z))
+	var fichas: Array = Net.ficha.las_de_la_sala(multiplayer.get_remote_sender_id(), Net.partida.fichas_de_red(Net.unzip_array(z)))
 	Medidor.marca("pelea_compa", "anfitrion_recibe_union")
 	var quien := multiplayer.get_remote_sender_id()
 	# Entra al tocar su golpe, como al abrir una (ver _abre_mi_pelea).

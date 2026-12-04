@@ -205,14 +205,27 @@ func _soltar_cadaver_al_acabar(n, pe: PeleaViva) -> void:
 		n.quitar_muerto_en_pelea()
 
 
+# EL GUARDIAN DEL RANGO: vencerlo desbloquea SU nivel (persistente), a TODOS los que estaban en la pelea, cada uno en su ficha.
+# (04/12) Antes se apuntaba "al lider" DESPUES de devolver las fichas, y desde que las peleas las lleva la sala ese lider es un
+# fantasma: nadie podia ascender. Lo llama el final de la pelea (final_pelea._end): despues, cada uno ya se ha llevado su ficha.
+func credito_guardian(pantalla: Node) -> void:
+	for e in pantalla._enemies:
+		if e.is_alive():
+			continue
+		var cuerpo = pantalla.turno_mapa.cuerpo_de(e) if pantalla.turno_mapa != null else null
+		var data = cuerpo.get("data") if is_instance_valid(cuerpo) else null
+		if not (data is EnemyData) or int(data.nivel_que_otorga) <= 0:
+			continue
+		for al in pantalla._aliados:
+			var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(al)
+			if pj != null:
+				pj.guardianes_vencidos[int(data.nivel_que_otorga)] = true
+		print("[nivel] Vencido el guardián del nivel %d: los que estaban podrán ascender si tienen rango C." % int(data.nivel_que_otorga))
+
+
 func matar_enemigo_de_combate(n) -> void:
 	if not is_instance_valid(n):
 		return
-	# ¿Era un "guardián del rango"? Vencerlo desbloquea SU nivel objetivo (persistente).
-	if "data" in n and n.data != null and n.data.nivel_que_otorga > 0:
-		var nv: int = n.data.nivel_que_otorga
-		Game.guardianes_vencidos[nv] = true
-		print("[nivel] Vencido el guardián del nivel ", nv, ": podrás ascender si tienes rango C.")
 	if n.has_method("morir"):
 		n.morir()
 

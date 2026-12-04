@@ -43,6 +43,11 @@ var en_accion := false         # hay una ficha puesta ahora mismo
 #  EL CLIENTE
 # ============================================================
 
+func _ready() -> void:
+	# Las pruebas y los visores montan a los personajes a mano (res://tools/...).
+	trampas = OS.is_debug_build() and Array(OS.get_cmdline_args()).any(func(a): return "res://tools/" in String(a))
+
+
 # Pide una accion (ver acciones_ficha.gd) y devuelve lo que devuelve su funcion; si no se pudo, su valor de "no".
 func hacer(fn: String, args: Array = []) -> Variant:
 	if not _Acciones.ACCIONES.has(fn):
@@ -82,6 +87,15 @@ func empezar() -> void:
 # Mi ficha ha cambiado de golpe y la sala ya lo sabe (salgo de la arena): de aqui se parte.
 func rebase() -> void:
 	_base = _Dif.foto()
+
+
+# La sala ya le ha apuntado a este lo que acaba de vivir en una pelea (vivido): lo que no es vivo no hay que contarselo.
+func ya_lo_sabe(pj: PersonajeData) -> void:
+	var d = (_base.get("j", {}) as Dictionary).get(String(pj.uid))
+	if d is Dictionary:
+		for c in _Dif.campos():
+			if not _Dif.VIVO.has(c):
+				d[c] = _Dif.a_red(pj.get(c))
 
 
 func _process(delta: float) -> void:
@@ -166,6 +180,108 @@ func ejecutar(jd: JugadorData, fn: String, args_red: Array) -> Dictionary:
 	return r
 
 
+# LO QUE SE GANA FUERA DE LA PELEA (minijuegos, huir, andar a oscuras, magia en el mapa) lo suma el juego del jugador, y la sala
+# le pone un TOPE POR TIEMPO: lo de una pelea o un encargo se lo apunta ella misma (vivido, en_la_ficha) y no pasa por aqui. El
+# minijuego que mas da ronda 25 puntos y dura varios segundos: 4 por segundo, guardando hasta 120, no le quita nada a nadie.
+const CUPO_SEG := 4.0
+const CUPO_MAX := 120.0
+var _cupo: Dictionary = {}   # uid -> [lo que le queda, cuando se miro]
+
+# Recorta 'dif' (la declaracion de un jugador, ya solo con lo vivo). Corre con su ficha puesta. Devuelve si ha recortado algo.
+func _limitar(dif: Dictionary, peer: int) -> bool:
+	var corto := false
+	for uid in dif.get("j", {}):
+		var pj: PersonajeData = _Dif.pj_de(uid)
+		var d: Dictionary = dif["j"][uid]
+		if pj == null:
+			continue
+		if d.has("piso_hondo"):
+			var lugar: String = String(Net._peers.get(peer, {}).get("lugar", ""))
+			var tope: int = maxi(pj.piso_hondo, int(lugar.trim_prefix("piso:")) if lugar.begins_with("piso:") else 1)
+			corto = corto or int(d["piso_hondo"]) > tope
+			d["piso_hondo"] = clampi(int(d["piso_hondo"]), pj.piso_hondo, tope)
+		var ahora: float = Time.get_ticks_msec() / 1000.0
+		var c: Array = _cupo.get(uid, [CUPO_MAX, ahora])
+		var queda: float = minf(CUPO_MAX, float(c[0]) + (ahora - float(c[1])) * CUPO_SEG)
+		if d.has("ability_internal"):
+			var nuevo: Dictionary = pj.ability_internal.duplicate()
+			for s in nuevo:
+				var sube: float = maxf(0.0, float((d["ability_internal"] as Dictionary).get(s, 0.0)) - float(nuevo[s]))
+				corto = corto or sube > queda + 0.001
+				sube = minf(sube, queda)
+				queda -= sube
+				nuevo[s] = float(nuevo[s]) + sube
+			d["ability_internal"] = nuevo
+		for k in ["hechizos_exp", "recitado_exp"]:
+			if d.has(k):
+				var sube: float = maxf(0.0, float(d[k]) - float(pj.get(k)))
+				corto = corto or sube > CUPO_MAX
+				d[k] = float(pj.get(k)) + minf(sube, CUPO_MAX)
+		_cupo[uid] = [queda, ahora]
+	return corto
+
+
+# LA SALA CAMBIA LA FICHA DE ALGUIEN POR SU CUENTA (lo que ha vivido en una pelea, lo que trae de un encargo) y, si esta
+# conectado, le manda lo que ha cambiado. 'hacer' corre con su ficha puesta en Game.
+func en_la_ficha(identidad: String, hacer: Callable, aviso: String = "") -> void:
+	var jd: JugadorData = Net.cartera._ficha(identidad)
+	if jd == null:
+		return
+	var puesto: Dictionary = _Montar.montar(jd)
+	en_accion = true
+	var antes: Dictionary = _Dif.foto()
+	hacer.call()
+	var dif: Dictionary = _Dif.restar(antes, _Dif.foto())
+	_Montar.desmontar(jd, puesto)
+	en_accion = false
+	var peer: int = Net.peer_de_identidad(identidad)
+	if peer > 1 and not dif.is_empty():
+		_empuja.rpc_id(peer, Net.zip(dif), aviso)
+
+
+@rpc("authority", "call_remote", "reliable", Canal.PARTIDA)
+func _empuja(z: Array, aviso: String) -> void:
+	recibir(Net.unzip_dict(z))
+	if aviso != "":
+		Net._aviso_esquina(aviso)
+
+
+# LO VIVIDO EN UNA PELEA, a su ficha de la sala. A su juego le llega ademas con el desgaste, como siempre (por eso no se empuja:
+# seria lo mismo dos veces).
+func vivido(identidad: String, lote: Array) -> void:
+	var jd: JugadorData = Net.cartera._ficha(identidad)
+	if jd == null:
+		return
+	for d in lote:
+		for pj in jd.personajes:
+			if String((pj as PersonajeData).uid) == String((d as Dictionary).get("uid", "")):
+				var sin_cds: Dictionary = (d as Dictionary).duplicate()
+				sin_cds.erase("cds")   # (van con el personaje de su juego, no con la ficha)
+				Net.partida.aplicar_desgaste(pj, sin_cds)
+
+
+# CON QUE PELEA CADA UNO: la sala monta a sus personajes con SU ficha (nivel, stats, equipo, nodos, hechizos...) y de la que le
+# manda su juego solo coge lo vivo y lo que va con el cuerpo. Uno que la sala no conozca no entra.
+const _CON_EL_CUERPO: Array[String] = ["uid", "cuerpo", "aguante", "overload", "cds", "sin_fuelle", "imagen_huella"]
+
+func las_de_la_sala(peer: int, fichas: Array) -> Array:
+	var jd: JugadorData = Net.cartera._jd_de(peer)
+	if jd == null:
+		return fichas if not Net.mundo_compartido else []
+	var out: Array = []
+	for f in fichas:
+		for pj in jd.personajes:
+			if String((pj as PersonajeData).uid) != String((f as Dictionary).get("uid", "")):
+				continue
+			var buena: Dictionary = Net.partida.ficha_a_dict(pj)
+			for k in f:
+				if _Dif.VIVO.has(k) or _CON_EL_CUERPO.has(k):
+					buena[k] = f[k]
+			out.append(buena)
+			break
+	return out
+
+
 # Los arreglos de las fichas de antes, en la SALA y antes de mandarsela (los hacia su juego al adoptarla, y entonces la sala no
 # se enteraba): el farolillo perdido y la metalurgia fundida en la herreria.
 func poner_al_dia(jd: JugadorData) -> JugadorData:
@@ -204,6 +320,8 @@ func _declaro(sesion: String, n: int, z: Array, con_trampas: bool) -> void:
 		dif = par[0]
 		no = par[1]
 	var puesto: Dictionary = _Montar.montar(jd)
+	if not (con_trampas and OS.is_debug_build()) and _limitar(dif, peer):
+		no.append("mas progreso del que cabe en ese rato")
 	_Dif.aplicar(dif)
 	var buena: Dictionary = _Dif.foto() if not no.is_empty() else {}
 	_Montar.desmontar(jd, puesto)

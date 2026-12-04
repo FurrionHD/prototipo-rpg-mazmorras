@@ -431,7 +431,6 @@ func _on_extraction_finished(cristal: Cristal, progreso: float, corpse) -> void:
 		else:
 			_Cuerpo.extraer(corpse, int(cristal.calidad), mods)
 	if cristal != null and not cristal.se_pierde():
-		Game.excelia.rodar_pasiva("reco_extraccion")   # tira por conseguirla (la ficha es mia hasta la tanda 4)
 		# Destreza: subes mas cuanto mas dificil era el cuerpo PARA TI. Mismo trato exacto que las
 		# otras tres profesiones (ver _on_herboristeria_finished y sus hermanas): la dificultad
 		# cruda -> curva_reto -> ganar, con los mismos pivote/pendiente/tope. Asi un veterano
@@ -571,8 +570,6 @@ func _cobrar_recogido(item: MaterialItem, nodo) -> bool:
 		if not bool(r.get("ok", false)):
 			Net._toast(_Avisos.texto(r))
 			return false
-	if not item.se_pierde():
-		Game.excelia.rodar_pasiva(pasiva)
 	return true
 
 
@@ -758,7 +755,6 @@ func cobrar_pesca(nonce: int) -> String:
 	var r: Dictionary = await Net.cartera.pedir("pescar", [nonce, cebo.resource_path if cebo != null else ""])
 	if not bool(r.get("ok", false)):
 		return _Avisos.texto(r)
-	Game.excelia.rodar_pasiva("reco_pesca")
 	return "Se te ha acabado el cebo (%s)." % cebo.nombre if cebo != null and bool(r["res"]) else ""
 
 
