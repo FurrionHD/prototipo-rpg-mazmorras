@@ -100,7 +100,31 @@ func _ready() -> void:
 	_ok(_cuantos(real) == 0, "se gasto UNA runa, no dos ni ninguna de mas")
 	_ok(Game.baul.total() == RELLENO + 27 + 9, "el baul de A cuadra (%d)" % Game.baul.total())
 	_ok(await _dato_de_b("baul_b", 10.0) == Game.baul.total(), "y el de B es igual")
+
+	# 4) (04/12, SALA DUENA) LOS DOS A LA VEZ por las operaciones de la sala: 40 tirones cada uno a las 27 babas que quedan, y
+	#    los dos a por la misma pieza del cofre. Cada cosa acaba en un solo sitio.
+	var espada: Resource = Game.objetos.crear_item(load("res://resources/weapons/espada_larga.tres"), 1, 0, {})
+	Net.ficha.declarar()   # (trampas: es una prueba)
+	_ok(await Net.hogar.meter_en_cofre(espada), "A deja una espada en el cofre")
+	await _esperar(1.0)
+	var id: int = int(Net.hogar.cofre_visible()[-1]["id"])
+	var quedan: int = _cuantos(baba)
+	escribir_fase(5, [id])
+	await _esperar(0.3)
+	var mias := 0
+	for k in 40:
+		mias += _res(await Net.cartera.pedir_baul("baul_mover", [{"t": "mat", "ruta": baba.resource_path, "calidad": MaterialItem.Calidad.NORMAL, "cm": 0.0}, false, 1]))
+	var saque: bool = await Net.hogar.sacar_de_cofre(id) == ""
+	var suyas: int = await _dato_de_b("babas_b", 30.0)
+	var saco_b: int = await _dato_de_b("espada_b", 10.0)
+	await _esperar(1.0)
+	_ok(mias + suyas == quedan and _cuantos(baba) == 0 and mias > 0 and suyas > 0, "de %d babas, %d para A y %d para B: ni una de mas" % [quedan, mias, suyas])
+	_ok(int(saque) + saco_b == 1, "y la espada del cofre, para uno solo (A %s, B %d)" % [saque, saco_b])
 	await _fin()
+
+
+func _res(r: Dictionary) -> int:
+	return int(r["res"]) if bool(r.get("ok", false)) else 0
 
 
 func _cuantos(mat: MaterialData) -> int:

@@ -58,6 +58,14 @@ func _ready() -> void:
 	print("[B] dato gasto_real=%d" % gasto)
 	await _esperar(1.5)
 	print("[B] dato baul_b=%d" % Game.baul.total())
+	# 4) Los dos a la vez por las operaciones de la sala.
+	var f: Array = await esperar_fase(5, 30.0)
+	var mias := 0
+	for k in 40:
+		var r: Dictionary = await Net.cartera.pedir_baul("baul_mover", [{"t": "mat", "ruta": baba.resource_path, "calidad": MaterialItem.Calidad.NORMAL, "cm": 0.0}, false, 1])
+		mias += int(r["res"]) if bool(r.get("ok", false)) else 0
+	print("[B] dato babas_b=%d" % mias)
+	print("[B] dato espada_b=%d" % int(await Net.hogar.sacar_de_cofre(int(f[1])) == ""))
 	await esperar_fase(9, 30.0)
 	print("[B] RESULTADO: ", "TODO PASA" if fallos.is_empty() else "FALLAN %d" % fallos.size())
 	get_tree().quit()

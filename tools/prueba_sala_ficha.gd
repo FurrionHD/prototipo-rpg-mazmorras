@@ -25,6 +25,7 @@ func _ready() -> void:
 	Net.ficha.trampas = false   # como en el juego: lo que no es mio, la sala me lo quita
 	j = preload("res://tools/prueba_con_jugador.gd").new()
 	add_child(j)
+	_mala_red()
 	if not await j.arrancar(NOMBRE, 83, 0):
 		_ok(false, "entro en el pueblo")
 		await _fin()
@@ -43,6 +44,11 @@ func _ready() -> void:
 	await _personaje()
 	await _trampas()
 	await _fin()
+
+
+# (prueba_sala_ficha_lenta la repite con retraso y perdidas)
+func _mala_red() -> void:
+	pass
 
 
 # MI FICHA Y LA DE LA SALA, IGUALES. Se le cuela un cambio que no vale: la sala lo rechaza y me manda la suya entera.

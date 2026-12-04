@@ -24,6 +24,30 @@ var _p_sala: int = 0
 var _pid_nube: String = ""
 var _entrado := false
 
+# MALA RED (04/12): con rele_ms > 0 hablo con mi sala por un rele que pone ese retraso en cada sentido y pierde paquetes.
+var rele_ms: int = 0
+var rele_pierde: float = 0.0
+var _rele := PacketPeerUDP.new()
+var _rele_cli: int = 0
+var _rele_cola: Array = []   # [cuando, puerto de destino, datos]
+
+
+func _process(_delta: float) -> void:
+	if rele_ms <= 0 or not _rele.is_bound():
+		return
+	while _rele.get_available_packet_count() > 0:
+		var p: PackedByteArray = _rele.get_packet()
+		var desde: int = _rele.get_packet_port()
+		if desde != puerto:
+			_rele_cli = desde
+		var hacia: int = _rele_cli if desde == puerto else puerto
+		if hacia != 0 and randf() >= rele_pierde:
+			_rele_cola.append([Time.get_ticks_msec() + rele_ms, hacia, p])
+	while not _rele_cola.is_empty() and int(_rele_cola[0][0]) <= Time.get_ticks_msec():
+		var c: Array = _rele_cola.pop_front()
+		_rele.set_dest_address("127.0.0.1", int(c[1]))
+		_rele.put_packet(c[2])
+
 
 # Prepara la ranura, lanza la sala, me conecto y bajo a 'destino' (la arena, o un piso por la puerta del pueblo). false si
 # algo no llega.
@@ -80,7 +104,9 @@ func arrancar(nombre: String, ranura: int, destino: int = Game.reloj_pisos.PISO_
 		await arbol.process_frame
 		Net.anunciar_lugar("pueblo")
 		_entrado = true, CONNECT_ONE_SHOT)
-	if Net.unirse("127.0.0.1", CODIGO, puerto, true) != OK:
+	if rele_ms > 0:
+		_rele.bind(puerto + 400, "127.0.0.1")
+	if Net.unirse("127.0.0.1", CODIGO, puerto + 400 if rele_ms > 0 else puerto, true) != OK:
 		return false
 	if not await _hasta(func(): return _entrado, 60.0):
 		push_error("[con jugador] no entro en el mundo")
