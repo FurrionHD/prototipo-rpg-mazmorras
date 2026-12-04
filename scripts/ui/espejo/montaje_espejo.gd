@@ -5,6 +5,7 @@
 extends RefCounted
 
 const Pantalla = preload("res://scripts/ui/combat.gd")
+const _FichasEscaparate = preload("res://scripts/ui/espejo/fichas_escaparate.gd")
 
 var _pantalla: Pantalla
 var _esp:
@@ -105,7 +106,7 @@ func _maniqui_de_fila(d: Dictionary) -> Combatant:
 	# _active_player_cs esta vacio (los personajes de verdad los lleva quien ejecuta la pelea).
 	var pjd: Dictionary = d.get("pj", {})
 	if not pjd.is_empty():
-		c.pj_escaparate = Game.escaparate.pj_de_dict(pjd)
+		c.pj_escaparate = _FichasEscaparate.de(pjd)   # guardada: los mismos aliados no se rehacen en cada pelea
 		# EL TAMAÑO DE SU ESCUDO, que es lo que decide que escudo se dibuja en sus golpes (Escudazo,
 		# Muro, Cobertura...: ver CapaHechizos._TEscudos._escudo_cara). En el que ejecuta la pelea lo pone
 		# Game.ficha.crear_player_combatant; el maniqui no pasa por ahi y se quedaba en -1, o sea el escudo por

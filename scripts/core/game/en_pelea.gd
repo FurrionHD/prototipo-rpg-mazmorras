@@ -5,6 +5,7 @@ extends Node
 
 const Mejoras = preload("res://scripts/core/mejoras.gd")
 const _RETRATO_COMBATE := preload("res://scripts/ui/retrato_combate.gd")
+const _FichasEscaparate := preload("res://scripts/ui/espejo/fichas_escaparate.gd")
 const _TURN_TIMELINE := preload("res://scripts/ui/turn_timeline.gd")
 
 
@@ -603,6 +604,7 @@ func precalentar_pelea() -> void:
 	Musica.precargar(["combate", "jefe"])
 	for pj in Game.party:
 		_RETRATO_COMBATE.precalentar(pj, _TURN_TIMELINE.RADIO * 2.0)
+	_FichasEscaparate.precalentar(Game.party)   # las fichas de mi grupo y los iconos de los botones
 
 
 func _abrir_pelea(enemy_nodes: Array, enemy_initiated: bool, pjs: Array, pe: PeleaViva = null) -> bool:

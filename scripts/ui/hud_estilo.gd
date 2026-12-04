@@ -375,5 +375,13 @@ static func _redondo(fondo: Color, borde: Color) -> StyleBoxFlat:
 #  LOS ICONOS DE LAS ACCIONES (los de la fuente de iconos en pixel, assets/ui/estados)
 # ------------------------------------------------------------
 static func icono(nombre: String) -> Texture2D:
+	# GUARDADO (04/12): ResourceLoader.exists pregunta al disco CADA vez (load si lo guarda Godot, exists no). Con seis
+	# botones de accion al abrir cada pelea eran ~0,5 ms por boton del tiron de abrir pelea.
+	if _iconos.has(nombre):
+		return _iconos[nombre]
 	var ruta: String = "res://assets/ui/estados/%s.png" % nombre
-	return load(ruta) if ResourceLoader.exists(ruta) else null
+	var t: Texture2D = load(ruta) if ResourceLoader.exists(ruta) else null
+	_iconos[nombre] = t
+	return t
+
+static var _iconos: Dictionary = {}   # nombre -> Texture2D (o null si no existe), ver icono()

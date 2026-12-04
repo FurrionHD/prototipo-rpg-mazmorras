@@ -169,7 +169,8 @@ func _setup_ui() -> void:
 	# 0 = sin numerar y sin clic: a los tuyos no hace falta apuntarles). Cada uno lleva sus tres
 	# barras (vida, energia y maná), porque cada uno gasta las suyas.
 	for i in _pantalla._aliados.size():
-		_pantalla.altas._anadir_bloque_aliado(_pantalla._aliados[i])
+		_pantalla.altas._anadir_bloque_aliado(_pantalla._aliados[i], false)
+	_pantalla.altas._ordenar_fila_aliados()   # una sola vez, con todos dentro
 	_pantalla.figuras._seleccionar(0)
 	# Ya estan todos: ahora se sabe cual es el mas grande y se puede repartir el tamaño.
 	_pantalla.figuras._ajustar_zoom_sprites()

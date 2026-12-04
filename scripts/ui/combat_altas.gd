@@ -25,12 +25,15 @@ var _espera_refuerzo := false
 # El bloque de UN aliado (su caja con nombre, estados y las tres barras), colgado de la fila. Se
 # saco del bucle de _setup_ui para poder añadir aliados a MITAD de pelea (hito 5.4-C): un
 # compañero que se une necesita exactamente esto y nada mas.
-func _anadir_bloque_aliado(c: Combatant) -> void:
+# ordenar=false: solo el montaje inicial (combat_montaje._setup_ui), que mete a todos y ordena UNA vez al final (04/12:
+# reordenar la fila entera por cada uno eran ~0,45 ms x aliado del tiron de abrir pelea). El orden sale de los datos.
+func _anadir_bloque_aliado(c: Combatant, ordenar: bool = true) -> void:
 	var ba: Dictionary = _pantalla.figuras._crear_bloque(c, 0, -1)
 	_pantalla.efectos._crear_barras_aliado(ba, c)
 	_pantalla._bloques_aliados.append(ba)
 	_pantalla.montaje._aliados_box.add_child(ba["columna"])
-	_ordenar_fila_aliados()   # cada uno a su puesto de la formacion, entre quien haya dentro
+	if ordenar:
+		_ordenar_fila_aliados()   # cada uno a su puesto de la formacion, entre quien haya dentro
 	# Y puede que el que se une sea mas grande (o mas pequeño) que el resto de la pelea -- el factor
 	# de zoom es compartido con los enemigos, ver _ajustar_zoom_sprites.
 	_pantalla.figuras._ajustar_zoom_sprites()
