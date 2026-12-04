@@ -14,6 +14,8 @@
 # ============================================================
 extends RefCounted
 
+const _Catalogo := preload("res://scripts/core/game/catalogo_tienda.gd")
+
 const TiendaCesta = preload("res://scripts/ui/tienda/tienda_cesta.gd")
 
 const SUBS := ["Armas", "Armaduras", "Mochilas", "Consumibles"]
@@ -30,16 +32,8 @@ const CAT_SECUNDARIAS: Array[String] = CatalogoEquipo.SECUNDARIAS
 # La mochila basica: la unica que se compra hecha. Las buenas las cose el peletero.
 const CAT_MOCHILAS: Array[String] = ["res://resources/backpacks/mochila_basica.tres"]
 # Solo las pociones BASE: las +1/+2 te las mejora la boticaria.
-const CAT_POCIONES: Array[String] = [
-	"res://resources/consumables/pocion_menor.tres",
-	"res://resources/consumables/pocion_mana_menor.tres",
-	"res://resources/consumables/piedra_retorno.tres",
-]
-const CAT_POCIONES_T2: Array[String] = [
-	"res://resources/consumables/pocion_media.tres",
-	"res://resources/consumables/pocion_mana_media.tres",
-	"res://resources/consumables/piedra_retorno_t2.tres",
-]
+const CAT_POCIONES: Array[String] = _Catalogo.POCIONES   # (04/12) la lista vive en catalogo_tienda.gd: la sala mira la misma
+const CAT_POCIONES_T2: Array[String] = _Catalogo.POCIONES_T2   # (04/12) la lista vive en catalogo_tienda.gd: la sala mira la misma
 # Armaduras: los 4 tipos x los 5 slots, de la mas ligera a la mas pesada.
 const ARMOR_TIPOS: Array[String] = ["cuero", "hierro", "hierro_completo", "placas", "tela"]
 const ARMOR_TIPO_LABELS := ["Cuero", "Hierro", "Hierro completo", "Placas", "Tela"]
@@ -276,7 +270,9 @@ func pie_extra(_barra: HBoxContainer) -> void:
 # ============================================================
 
 func _comprar(entradas: Array, n: int, nombre: String) -> void:
-	var cobrado: int = Game.tienda.comprar_lote(entradas)
+	var cobrado: int = await _lote_a_sala(entradas)
+	if not is_instance_valid(t) or not t.is_inside_tree():
+		return
 	if cobrado <= 0:
 		t.decir("No te llega para %s." % nombre, false)
 	else:
@@ -286,6 +282,19 @@ func _comprar(entradas: Array, n: int, nombre: String) -> void:
 			+ (" Está en tu baúl: equípalo en el menú de personaje [C]." if equipo else ""))
 	t.cant = -1
 	t.rebuild()
+
+
+# (04/12, SALA DUENA) LA COMPRA LA DECIDE LA SALA (net_cartera.gd): se le manda que y cuanto, nunca el precio.
+# Lo que lleva EQUIPO va todavia por el camino viejo: el equipo entra en tu baul, y el baul pasa a la sala en la
+# tanda 2. Devuelve lo cobrado (0 = no se pudo).
+func _lote_a_sala(entradas: Array) -> int:
+	var lote: Array = []
+	for e in entradas:
+		if not (e["base"] is ConsumableData):
+			return Game.tienda.comprar_lote(entradas)   # TANDA 2: el equipo y el baul, a la sala
+		lote.append([(e["base"] as Resource).resource_path, int(e["n"])])
+	var r: Dictionary = await Net.cartera.pedir("comprar_lote", [lote])
+	return int(r["res"]) if bool(r.get("ok", false)) else 0
 
 
 func confirmar_cesta() -> void:
@@ -310,7 +319,9 @@ func confirmar_cesta() -> void:
 		for e in cesta.entradas:
 			entradas.append({"base": e["stack"]["base"], "tier": int(e["stack"]["tier"]), "n": int(e["n"])})
 		var cosas: int = entradas.size()
-		var cobrado: int = Game.tienda.comprar_lote(entradas)
+		var cobrado: int = await _lote_a_sala(entradas)
+		if not is_instance_valid(t) or not t.is_inside_tree():
+			return
 		if cobrado <= 0:
 			t.decir("No te llega para la cesta.", false)
 		else:

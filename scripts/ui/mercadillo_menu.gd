@@ -12,6 +12,8 @@
 #  (Game.tienda.precio_mostrador / Game.tienda.comprar_lote).
 # ============================================================
 extends CanvasLayer
+
+const _Avisos := preload("res://scripts/ui/cartera_avisos.gd")
 const HudEstilo = preload("res://scripts/ui/hud_estilo.gd")
 
 const AMBAR := Color(0.95, 0.72, 0.36)
@@ -262,10 +264,14 @@ const TOPE := 99
 
 func _comprar(md: MaterialData) -> void:
 	var n: int = _cant
-	var cobrado: int = Game.tienda.comprar_lote([{"base": md, "tier": 1, "n": n}])
+	# (04/12) LO DECIDE LA SALA: comprueba que ESTE puesto vende eso y esta abierto ahora (net_cartera.gd).
+	var r: Dictionary = await Net.cartera.pedir("comprar_comida", [md.resource_path, n, _vendedor])
+	if not is_inside_tree():
+		return
+	var cobrado: int = int(r["res"]) if bool(r.get("ok", false)) else 0
 	if cobrado <= 0:
 		_aviso.add_theme_color_override("font_color", Color(0.9, 0.5, 0.5))
-		_aviso.text = "No te llega para %s ×%d." % [md.nombre, n]
+		_aviso.text = _Avisos.texto(r, "para %s ×%d" % [md.nombre, n])
 	else:
 		_aviso.add_theme_color_override("font_color", Color(0.55, 0.85, 0.55))
 		_aviso.text = "Compras %s ×%d por %d monedas." % [md.nombre, n, cobrado] if n > 1 \

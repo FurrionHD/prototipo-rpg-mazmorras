@@ -24,6 +24,10 @@
 # ============================================================
 
 extends "res://scripts/ui/taller_menu.gd"
+
+const _Avisos := preload("res://scripts/ui/cartera_avisos.gd")
+
+const _Catalogo := preload("res://scripts/core/game/catalogo_tienda.gd")
 const HudEstilo = preload("res://scripts/ui/hud_estilo.gd")
 
 const TABS := ["Libro", "Cebos"]
@@ -43,12 +47,8 @@ const AUMENTO_FOTO := 6.0
 const ANCHO_FICHA_PESCADOR := 700.0
 
 # EL MOSTRADOR. El T2 va aparte porque lo gatea el Rey Slime (Game.tienda.tienda_t2_abierta).
-const CAT_CEBOS: Array[String] = [
-	"res://resources/consumables/cebo_gusano.tres",
-]
-const CAT_CEBOS_T2: Array[String] = [
-	"res://resources/consumables/cebo_sanguijuela.tres",
-]
+const CAT_CEBOS: Array[String] = _Catalogo.CEBOS   # (04/12) la lista vive en catalogo_tienda.gd: la sala mira la misma
+const CAT_CEBOS_T2: Array[String] = _Catalogo.CEBOS_T2   # (04/12) la lista vive en catalogo_tienda.gd: la sala mira la misma
 
 # CUANTOS cebos vas a comprar. Es un CAMPO y no un local: las lambdas capturan los locales POR VALOR,
 # y el boton de comprar leia el 1 de siempre (comprabas cuatro y te llevabas uno).
@@ -293,9 +293,12 @@ func _ficha_cebo(vb: VBoxContainer) -> void:
 
 func _comprar(c: ConsumableData) -> void:
 	var n: int = _cuantas
-	if Game.tienda.comprar_consumible(c, n):
+	var r: Dictionary = await Net.cartera.pedir("comprar_consumible", [c.resource_path, n])   # (04/12) lo decide la sala
+	if not is_inside_tree():   # cerraste el libro mientras contestaba: lo comprado ya esta en tu cartera
+		return
+	if bool(r.get("ok", false)):
 		decir("Compras %s ×%d. Se pone en el estanque, con [F] sobre el agua." % [c.nombre, n])
 	else:
-		decir("No te llega para %s ×%d." % [c.nombre, n], false)
+		decir(_Avisos.texto(r, "para %s ×%d" % [c.nombre, n]), false)
 	_cuantas = 1
 	rebuild()

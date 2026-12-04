@@ -522,7 +522,9 @@ func pie_extra(barra: HBoxContainer) -> void:
 		total += Game.tienda.precio_venta_item(c) * int(c.n)
 	MenuScaffold._TPastillasModal.pastilla(barra, "Vender los %d cristales por %d monedas" % [Game.cristales.total(), total], func():
 		var n: int = Game.cristales.total()
-		var cobrado: int = Game.tienda.vender_todos_cristales()
+		var cobrado: int = _cobrado(await Net.cartera.pedir("vender_cristales"))   # (04/12) lo decide la sala
+		if not is_instance_valid(t) or not t.is_inside_tree():
+			return
 		t.decir("Vendes %d cristales por %d monedas." % [n, cobrado])
 		t.cant = -1
 		t.rebuild(), false)
@@ -535,12 +537,19 @@ func pie_extra(barra: HBoxContainer) -> void:
 func _vender_uno(s: Dictionary, n: int) -> void:
 	var nombre: String = nombre_de(s)
 	var cobrado: int = await _vender(s, n)
+	if not is_instance_valid(t) or not t.is_inside_tree():
+		return
 	if cobrado > 0:
 		t.decir("Vendes %s ×%d por %d monedas." % [nombre, n, cobrado] if n > 1 else "Vendes %s por %d monedas." % [nombre, cobrado])
 	elif cobrado == 0:
 		t.decir("No se ha podido vender %s." % nombre, false)
 	t.cant = -1
 	t.rebuild()
+
+
+# Lo cobrado segun la respuesta de la sala (0 si no se pudo: sin respuesta, ya no lo tenias...).
+func _cobrado(r: Dictionary) -> int:
+	return int(r["res"]) if bool(r.get("ok", false)) else 0
 
 
 # Vende n de un monton por el camino de su origen. Devuelve lo cobrado; -1 = va por el host (el cofre en
@@ -551,8 +560,8 @@ func _vender(s: Dictionary, n: int) -> int:
 	n = mini(n, disponible(s))
 	var m: Resource = s["modelo"]
 	match String(s["origen"]):
-		"bolsa":
-			return Game.tienda.vender_item(m, n)
+		"bolsa":   # (04/12) lo de TU bolsa lo vende la sala (net_cartera.gd)
+			return _cobrado(await Net.cartera.pedir("vender_material", [Net.suelo._item_a_dict(m), n]))
 		"hogar":
 			# El baul es COMPARTIDO en multi: sin candado, Game.tienda.vender_item no hace nada.
 			if not Net.hogar.tengo_taller():
@@ -566,7 +575,7 @@ func _vender(s: Dictionary, n: int) -> int:
 		"equipo":
 			return Game.tienda.vender_equipo(m)
 		"consumible":
-			return Game.tienda.vender_consumible(m as ConsumableData, n)
+			return _cobrado(await Net.cartera.pedir("vender_consumible", [m.resource_path, n]))
 		"cofre":
 			var antes: int = Game.money
 			Net.hogar.sacar_de_cofre(int(s["id"]), true)

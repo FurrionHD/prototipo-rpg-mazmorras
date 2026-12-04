@@ -636,6 +636,9 @@ func _ready() -> void:
 	suelo = NetSuelo.new()
 	suelo.name = "Suelo"
 	add_child(suelo)
+	cartera = NetCartera.new()
+	cartera.name = "Cartera"
+	add_child(cartera)
 	tunel = Tunel.new()
 	tunel.name = "Tunel"
 	add_child(tunel)
@@ -667,6 +670,7 @@ const NetEnemigos = preload("res://scripts/net/net_enemigos.gd")
 const NetSuelo = preload("res://scripts/net/net_suelo.gd")
 const NetFotos = preload("res://scripts/net/net_fotos.gd")
 const NetCanales = preload("res://scripts/net/net_canales.gd")
+const NetCartera = preload("res://scripts/net/net_cartera.gd")
 var pesca: NetPesca = null
 var jugadores: NetJugadores = null
 var pisos: NetPisos = null
@@ -682,6 +686,7 @@ var enemigos: NetEnemigos = null
 var suelo: NetSuelo = null
 var fotos: NetFotos = null
 var canales: NetCanales = null
+var cartera: NetCartera = null   # (04/12) la cartera la decide la sala: ver net_cartera.gd
 
 # --- LA SALA (ver sala.gd) ---
 const _SALA = preload("res://scripts/net/sala.gd")
