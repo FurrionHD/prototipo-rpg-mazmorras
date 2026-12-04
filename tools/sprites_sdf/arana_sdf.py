@@ -13,6 +13,7 @@
 import sys, os, math
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import derribo
 from sdf_comun import *
 
 SALIDA = 'assets/sprites/enemigos/arana_sdf/'
@@ -218,6 +219,11 @@ ANIMS = {
     'muerte': (8, 10.0, False, 8, anim_muerte),
     'comer': (10, 10.0, False, 8, anim_comer),
 }
+
+
+# EL DERRIBO (04/12): caer, en el suelo y levantarse (derribo.py)
+derribo.poner(ANIMS, POSE, 'arana')
+escena = derribo.con_vuelco(escena)
 
 
 if __name__ == '__main__':

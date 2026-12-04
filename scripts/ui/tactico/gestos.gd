@@ -373,27 +373,41 @@ func _tick_cargas_bicho(delta: float) -> void:
 # volteo es la interrupcion.
 # (04/11) LOS QUE VUELAN (el saeta y el iman errante, los que tienen hoja 'volteado'): lo mismo, 'caer>volteado' y 'recolocarse'.
 # Bajado del aire SIN aturdir no se queda tumbado: su fx_anim_interrumpe es 'caer>recolocarse'.
-var _volcadas: Dictionary = {}   # Combatant -> true
+var _volcadas: Dictionary = {}   # Combatant -> como se levanta
 
+# (04/12) Y EL DERRIBADO, para todos los que tienen sus hojas (derribo_hojas.gd): 'derribar>derribado' y 'levantarse'.
 func _tick_volcadas() -> void:
 	for e in _pantalla._enemies:
-		var tumbada: bool = (e as Combatant).is_alive() and (e as Combatant).aturdido()
-		if tumbada == _volcadas.has(e):
+		var c: Combatant = e
+		var cae: bool = c.is_alive() and (c.aturdido() or c.has_status(StatusEffects.Id.DERRIBADO))
+		if not cae and not _volcadas.has(e):
 			continue
 		var cu: Node2D = _tm.cuerpo_de(e)
 		if cu == null:
 			continue
-		var vuela: bool = _tiene_anim_bicho(cu, "volteado")
-		if (e as Combatant).volteo_mult == 1.0 and not vuela:
+		var pose: Array = _pose_en_el_suelo(c, cu) if cae else []
+		if pose.is_empty() == not _volcadas.has(e):
 			continue
-		if tumbada:
-			_volcadas[e] = true
+		if not pose.is_empty():
+			_volcadas[e] = pose[1]
 			_tm.caidos._poses_carga.erase(e)
-			gesto_bicho_en_mapa(e, &"caer>volteado" if vuela else &"volcar>volcada", -1.0, false, true)
+			gesto_bicho_en_mapa(e, pose[0], -1.0, false, true)
 		else:
+			var arriba: StringName = _volcadas[e]
 			_volcadas.erase(e)
-			if (e as Combatant).is_alive():
-				gesto_bicho_en_mapa(e, &"recolocarse" if vuela else &"enderezarse", -1.0)
+			if c.is_alive():
+				gesto_bicho_en_mapa(e, arriba, -1.0)
+
+
+# [como cae y se queda, como se levanta], o vacio si lo que le pasa no lo tumba.
+func _pose_en_el_suelo(c: Combatant, cu: Node2D) -> Array:
+	if _tiene_anim_bicho(cu, "volteado"):
+		return [&"caer>volteado", &"recolocarse"]
+	if c.volteo_mult != 1.0:
+		return [&"volcar>volcada", &"enderezarse"]
+	if c.has_status(StatusEffects.Id.DERRIBADO) and _tiene_anim_bicho(cu, "derribado"):
+		return [&"derribar>derribado", &"levantarse"]
+	return []
 
 
 func _soltar_gesto_bicho(cuerpo: Node2D) -> void:

@@ -1,0 +1,57 @@
+# PRUEBA (04/12): LA BETA LLEGA AL PISO 12. La escalera del 12 enseña el cartel y no baja; pedirselo a la sala a pelo, tampoco; y
+# subir al 11 (y volver a bajar al 12) funciona como siempre.
+# Se lanza con:  <godot> --headless --path . res://tools/prueba_tope_piso.tscn -- nube_local
+extends Node
+
+const _Pisos := preload("res://scripts/world/pisos_abiertos.gd")
+var j = null
+var malos := 0
+
+
+func _ok(c: bool, t: String) -> void:
+	print(("  OK   " if c else "  MAL: ") + t)
+	if not c:
+		malos += 1
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var hueco := Node.new()
+	get_tree().root.add_child.call_deferred(hueco)
+	await get_tree().process_frame
+	get_tree().current_scene = hueco
+	j = preload("res://tools/prueba_con_jugador.gd").new()
+	add_child(j)
+	_ok(not _Pisos.cerrado(1) and not _Pisos.cerrado(12) and _Pisos.cerrado(13) and not _Pisos.cerrado(Game.reloj_pisos.PISO_ARENA), "del 1 al 12 y la arena, abiertos; el 13 no")
+	if not await j.arrancar("prueba_tope_piso", 86, 12):
+		_ok(false, "entro en el piso 12")
+		await _fin()
+		return
+	var baja: Node = preload("res://scripts/world/stairs.gd").new()
+	get_tree().current_scene.add_child(baja)
+	baja.interact_with_player()
+	await get_tree().process_frame
+	var cartel: Node = get_tree().get_first_node_in_group("aviso_pisos")
+	_ok(cartel != null, "la escalera del 12 enseña el cartel")
+	baja.interact_with_player()
+	await get_tree().process_frame
+	_ok(get_tree().get_nodes_in_group("aviso_pisos").size() == 1, "una sola vez")
+	if cartel != null:
+		cartel.cerrar()
+	await j._esperar(1.0)
+	_ok(not get_tree().paused and get_tree().get_first_node_in_group("aviso_pisos") == null, "se cierra y el mundo sigue")
+	Net.pisos.solicitar_piso(13, false)
+	await j._esperar(4.0)
+	_ok(Game.current_floor == 12 and Net.pisos.mi_piso() == 12, "pedirselo a la sala a pelo no me baja (piso %d)" % Game.current_floor)
+	Net.pisos.solicitar_piso(11, true)
+	_ok(await j._hasta(func(): return Net.pisos.mi_piso() == 11, 40.0), "subir al 11, si")
+	await j._esperar(3.0)
+	Net.pisos.solicitar_piso(12, false)
+	_ok(await j._hasta(func(): return Net.pisos.mi_piso() == 12, 40.0), "y volver a bajar al 12")
+	await _fin()
+
+
+func _fin() -> void:
+	print("TODO BIEN" if malos == 0 else "%d MAL" % malos)
+	await j.cerrar()
+	get_tree().quit(0 if malos == 0 else 1)

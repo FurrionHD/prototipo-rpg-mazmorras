@@ -232,6 +232,7 @@ func _segunda_onda(ab: AbilityData, p: Combatant, en_mapa: bool) -> Array:
 	if en_mapa:
 		var f = _pantalla.turno_mapa.formas_golpe.forma_de(ab, p, _pantalla.turno_mapa.apunte)
 		var f2 = CombatFormas.circulo(f.centro, f.radio * AbilityData.SEGUNDA_ONDA_RADIO)
+		_pantalla.efectos._fx_golpe(p, p, 0.0, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.ARBOL_ANILLO, f2.radio / 100.0, true)
 		for e in _pantalla._vivos():
 			if f2.toca(_pantalla.turno_mapa.bulto_de(e)):
 				a_quien.append(e)
@@ -323,7 +324,7 @@ func golpe_de_zona(p: Combatant, ab: AbilityData, e: Combatant, frac: float, que
 		return ""
 	e.take_damage(d)
 	_pantalla.pasivas_mult._apuntar_dano(e, d, p)
-	_pantalla.efectos._fx_golpe(p, e, d, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.PASIVA_DESTELLO, 0.6, true)
+	_pantalla.efectos._fx_golpe(p, e, d, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.ARBOL_SUELO, 1.0, true)
 	if not e.is_alive():
 		_pantalla.muertes._morir_enemigo(e)
 	return "%s: %s (%s)" % [_pantalla._etq(e), que, _pantalla._n(d)]

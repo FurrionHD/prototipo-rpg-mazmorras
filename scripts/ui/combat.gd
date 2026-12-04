@@ -466,6 +466,7 @@ func _detonar_hueco(objetivo: Combatant, quien: Combatant) -> void:
 		var d: float = StatsMath.damage(autor.atk() * pct, objetivo.def_value())
 		_en_detona = true
 		objetivo.take_damage(d)
+		efectos._fx_golpe(quien, objetivo, d, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.ARBOL_HUECO, 1.0, true)
 		_log_extra("💥 el Hueco señalado de %s estalla: +%d" % [_etq(objetivo), roundi(d)])
 		pasivas_mult._apuntar_dano(objetivo, d, autor)
 		_en_detona = false

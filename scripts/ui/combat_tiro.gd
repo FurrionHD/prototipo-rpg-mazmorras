@@ -380,7 +380,7 @@ func _explosion(o: Combatant, autor: Combatant, ex: Dictionary, fuerza: float, p
 		var zona: Rect2 = tm.bulto_de(o).grow(radio)
 		tuyos = _pantalla._aliados_vivos().filter(func(al): return zona.intersects(tm.bulto_de(al)))
 	_portadores.append(o)
-	_pantalla.efectos._fx_golpe(autor, o, 0.0, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.PASIVA_DESTELLO, 1.3, true)
+	_pantalla.efectos._fx_golpe(autor, o, 0.0, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.ARBOL_EXPLOSION, 1.0, true)
 	var caidos: Array = []
 	var total: float = 0.0
 	for c in alcanza:
@@ -391,7 +391,7 @@ func _explosion(o: Combatant, autor: Combatant, ex: Dictionary, fuerza: float, p
 		e.take_damage(d)
 		total += d
 		_pantalla.pasivas_mult._apuntar_dano(e, d, autor)
-		_pantalla.efectos._fx_golpe(autor, e, d, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.PASIVA_DESTELLO, 0.6, true)
+		_pantalla.efectos._fx_golpe(autor, e, d, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.ARBOL_EXPLOSION, 0.5, true)
 		if not e.is_alive():
 			caidos.append(e)
 			continue
@@ -461,7 +461,7 @@ func garfios(e: Combatant) -> bool:
 		var d: float = StatsMath.damage(autor.atk() * pct, e.def_value())
 		e.take_damage(d)
 		_pantalla._log_extra("🪝 los garfios le pasan factura a %s por moverse: %s de daño" % [_pantalla._etq(e), _pantalla._n(d)])
-		_pantalla.efectos._fx_golpe(autor, e, d, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.PASIVA_DESTELLO, 0.6, true)
+		_pantalla.efectos._fx_golpe(autor, e, d, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.ARBOL_GARFIO, 1.0, true)
 		_pantalla.pasivas_mult._apuntar_dano(e, d, autor)
 	return not e.is_alive()
 

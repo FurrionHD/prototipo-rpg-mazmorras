@@ -8,6 +8,7 @@
 extends Node
 
 # El canal de cada mensaje (ver net_canales.gd: por que va cada uno en el suyo).
+const _Pisos := preload("res://scripts/world/pisos_abiertos.gd")
 const Canal := preload("res://scripts/net/net_canales.gd")
 
 # --- AVISO DE PARED replicado (los brotes) ----------------------------------------------------
@@ -368,7 +369,7 @@ func _pedir_volver(piso: int) -> void:
 	var quien: int = multiplayer.get_remote_sender_id()
 	var guardada: Dictionary = Net._posiciones.get(Net.lugar_red._identidad_de_peer(quien), {})
 	var sigue: bool = Net._fotos_piso.has(piso) or Net._dueno_piso.has(piso)
-	if String(guardada.get("lugar", "")) != "piso:%d" % piso or not sigue or piso == Game.reloj_pisos.PISO_ARENA:
+	if String(guardada.get("lugar", "")) != "piso:%d" % piso or not sigue or piso == Game.reloj_pisos.PISO_ARENA or _Pisos.cerrado(piso):
 		_volver_no.rpc_id(quien)
 		return
 	_conceder_entrada(quien, piso, true)
@@ -776,6 +777,9 @@ func _conceder_piso(quien: int, nuevo: int, bajando: bool) -> void:
 		print("[pisos] %d pide ir al piso %d en mitad de una pelea: se queda" % [quien, nuevo])
 		return
 	var viejo: int = _piso_de(quien)
+	if nuevo > viejo and _Pisos.cerrado(nuevo):   # (04/12) su escalera ya se lo dice
+		print("[pisos] %d pide bajar al %d: aun no esta abierto" % [quien, nuevo])
+		return
 	sala_montar(nuevo)
 	Net._viajando[quien] = nuevo   # hasta que llegue su _rel_lugar (ver _alguien_en)
 	if viejo != nuevo:

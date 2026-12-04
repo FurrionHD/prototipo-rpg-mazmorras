@@ -191,6 +191,7 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 				continue
 			var ds: float = dmg * ab.salpica_frac
 			(e as Combatant).take_damage(ds)
+			_pantalla.efectos._fx_golpe(_pantalla._player, e, ds, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.ARBOL_ONDA, 1.0, true)
 			_pantalla.pasivas_mult._apuntar_dano(e, ds, _pantalla._player)
 			if not (e as Combatant).is_alive():
 				_pantalla.final_pelea._caidos_de_rebote.append(e)   # (02/12) no es de los tocados: sin esto se quedaba a 0 sin darse por caido

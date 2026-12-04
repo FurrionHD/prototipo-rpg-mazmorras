@@ -15,6 +15,7 @@
 import sys, os, math
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import derribo
 from sdf_comun import *
 import miconido_sdf as base
 import miconido_mutantes_versiones as ver
@@ -554,6 +555,10 @@ def _hoja_ver(nombres):
                 dentro = a[:, :, 3] > 0
                 medias.append(a[dentro][:, :3].mean(axis=0))
             print('evolucion d%d: mayor salto de color %.1f' % (d, max(np.abs(x - y).sum() for x, y in zip(medias, medias[1:]))))
+
+
+# EL DERRIBO (04/12): caer, en el suelo y levantarse (derribo.py)
+derribo.poner(ANIMS, POSE, 'miconido')
 
 
 if __name__ == '__main__':

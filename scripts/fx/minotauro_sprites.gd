@@ -104,8 +104,9 @@ static func generar(roto: bool = false) -> SpriteFrames:
 	var indice: Dictionary = {}                    # color (rgba8 como entero) -> tono
 	var hojas: Dictionary = {}
 	var anims: Array = []
-	for nombre in ANIMS:
-		var a: Dictionary = ANIMS[nombre]
+	var tabla: Dictionary = preload("res://scripts/fx/derribo_hojas.gd").con(CARPETA, ANIMS)
+	for nombre in tabla:
+		var a: Dictionary = tabla[nombre]
 		var hoja: String = String(a["hoja"])
 		if roto and ResourceLoader.exists(CARPETA + hoja + "_roto.png"):
 			hoja += "_roto"

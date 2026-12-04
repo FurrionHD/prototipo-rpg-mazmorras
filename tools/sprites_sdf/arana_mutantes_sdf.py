@@ -13,6 +13,7 @@
 import sys, os, math
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import derribo
 from sdf_comun import *
 import arana_sdf as ars
 import arana_mutantes_versiones as am
@@ -405,6 +406,11 @@ def escena(pose):
     else:
         piezas_tormentosa(e, pose)
     return e.L
+
+
+# EL DERRIBO (04/12): caer, en el suelo y levantarse (derribo.py)
+derribo.poner(ANIMS, POSE, 'arana')
+escena = derribo.con_vuelco(escena)
 
 
 if __name__ == '__main__':

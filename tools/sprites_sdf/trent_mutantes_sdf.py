@@ -12,6 +12,7 @@
 import sys, os, math, random
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import derribo
 from sdf_comun import *
 import trent_sdf as ts
 import trent_mutantes_versiones as tv
@@ -620,6 +621,10 @@ def escena(pose):
         Lm = list(escena_mutante(POSE(mece=1.2 * (1 - sube), alza=0.8 * (1 - sube), cabeza=2.0 * (1 - sube))))
         L.extend(_escala(Lm, 0.55 + 0.45 * sube, -38.0 * (1 - sube)))
     return L
+
+
+# EL DERRIBO (04/12): caer, en el suelo y levantarse (derribo.py)
+derribo.poner(ANIMS, POSE, VAR)
 
 
 if __name__ == '__main__':

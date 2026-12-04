@@ -62,6 +62,7 @@ static func _estructura(carpeta: String, anims_tabla: Dictionary, lienzo: Vector
 	var paleta: Array = [Color(0, 0, 0, 0)]       # el 0 es VACIO
 	var indice: Dictionary = {}                    # color (rgba8 como entero) -> tono
 	var anims: Array = []
+	anims_tabla = preload("res://scripts/fx/derribo_hojas.gd").con(carpeta, anims_tabla, sufijo)
 	for nombre in anims_tabla:
 		var a: Dictionary = anims_tabla[nombre]
 		var ruta: String = carpeta + String(a["hoja"]) + sufijo + ".png"

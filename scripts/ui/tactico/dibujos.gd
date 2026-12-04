@@ -227,7 +227,7 @@ func _on_dibujo_mapa(ev: Dictionary, vuelo: float) -> void:
 
 
 func _dibujo_mapa(ev: Dictionary, vuelo: float) -> void:
-	if int(ev.get("estilo", 0)) >= CombatFX.Estilo.PASIVA_LLAMADA and int(ev.get("estilo", 0)) <= CombatFX.Estilo.AVISO_INMUNE 			or int(ev.get("estilo", 0)) == CombatFX.Estilo.AVISO_REACCION:
+	if int(ev.get("estilo", 0)) >= CombatFX.Estilo.PASIVA_LLAMADA and int(ev.get("estilo", 0)) <= CombatFX.Estilo.AVISO_INMUNE 			or int(ev.get("estilo", 0)) == CombatFX.Estilo.AVISO_REACCION or int(ev.get("estilo", 0)) >= CombatFX.Estilo.ARBOL_EXPLOSION:
 		_tm.pasivas_vista._dibujo_pasiva(ev, vuelo)
 		return
 	var arena: ArenaCombate = _tm._arena()

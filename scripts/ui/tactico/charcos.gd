@@ -95,12 +95,12 @@ func poner_nube_jugador(p: Combatant, ab: AbilityData) -> void:
 # a los espejos y se seca en los turnos de su dueño). "replica" (Golpe sismico, Temblor): al empezar el siguiente turno de su
 # dueño, a los que sigan dentro, ab.replica del golpe, y se va (zonas_grandes_dueno). "temblor" (Temblor que sigue): el enemigo
 # que empieza su turno dentro se lleva ab.temblor_sigue del golpe y el Lento otra vez (charcos_turno_enemigo).
-# Se pintan como la ceniza (estilo 7) mientras no tengan dibujo propio.
+# "lluvia" (el arco): el suelo de flechas. Su dibujo, ArbolAire.zona (estilos 12 a 14 de charcos_vista).
 func poner_zona_grande(p: Combatant, ab: AbilityData, f, tipo: String, turnos: int) -> void:
 	if _pantalla._espejo or p == null or ab == null or f == null or turnos <= 0:
 		return
 	var fc = CombatFormas.circulo(f.centro, f.radio)
-	fc.apertura = 7.0
+	fc.apertura = {"replica": 12.0, "temblor": 13.0}.get(tipo, 14.0)
 	var clave: String = clave_charco(CLASE_SAVIA, _tm.huellas_red._cod(p)) + "_" + tipo
 	_tm._charcos[clave] = {"dueno": p, "f": fc, "turnos": turnos, "max": turnos, "ab": ab, "clase": CLASE_SAVIA,
 		"jugador": true, "grande": tipo}

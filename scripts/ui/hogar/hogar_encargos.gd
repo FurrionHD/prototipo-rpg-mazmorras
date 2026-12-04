@@ -398,7 +398,7 @@ func _piso_tope() -> int:
 	var tope: int = 1
 	for p in Game.mapa_visto.mapa_visible().keys():
 		tope = maxi(tope, int(p))
-	return tope
+	return mini(tope, preload("res://scripts/world/pisos_abiertos.gd").ULTIMO)
 
 
 # EL OBJETIVO: una celda de inventario por grupo, con la cara del material mas comun de ese grupo en

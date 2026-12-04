@@ -9,6 +9,7 @@
 import sys, os, math
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import derribo
 from sdf_comun import *
 
 SALIDA = 'assets/sprites/enemigos/jabali_sdf/'
@@ -38,7 +39,7 @@ ANCA = Z(0, -8.0, 0.0)        # donde se apoya al empinarse (las traseras)
 def POSE(**k):
     # 'evo' (los mutantes): la TRANSFORMACION hasta su hoja: 0 = aun es lo que era, 1 = ya es el mutante.
     p = dict(avance=0.0, agacha=0.0, cabeza=0.0, estira=1.0, tumba=0.0, empina=0.0, escarba=0.0, patas=0.0,
-             paso=0.0, muere=0.0, evo=1.0, quema=0.0)
+             paso=0.0, muere=0.0, evo=1.0, quema=0.0, cocea=0.0)
     p.update(k)
     return p
 
@@ -64,7 +65,7 @@ def huesos(p):
                 e = p['escarba']
                 a += 0.7 * e if e > 0 else 1.1 * e      # + raspa hacia atras; - se alza hacia delante
             if p['muere'] > 0.0:
-                a = 0.25 * p['muere'] * (1 if dt == 'del' else -1)   # tiesas
+                a = 0.25 * p['muere'] * (1 if dt == 'del' else -1) + 0.55 * p['cocea'] * (1 if s > 0 else -1)   # tiesas (o coceando, derribado)
             X['pata_%s_%s' % (dt, ld)] = comp(raiz, sobre(Z(3.8 * s, y0, 6.0), rx(a)))
     return X
 
@@ -314,6 +315,10 @@ if VAR in ('colmillo', 'ancestral'):
             for i, (fn, m, g, k, Xh, nh) in enumerate(L):
                 L[i] = (fn, m, g, k, (Xh[0] * s, Xh[1] * s), nh)
         return L
+
+
+# EL DERRIBO (04/12): caer, en el suelo y levantarse (derribo.py)
+derribo.poner(ANIMS, POSE, 'jabali')
 
 
 if __name__ == '__main__':

@@ -14,6 +14,7 @@
 import sys, os, math, json
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import derribo
 from sdf_comun import *
 import escarabajo_versiones as base
 import escarabajo_mutantes_versiones as ver
@@ -522,6 +523,12 @@ def _hoja(var):
     hoja.save(ruta)
     hoja.save('tools/salida/sdf/escarabajo_%s_hoja.png' % var)
     print(ruta, hoja.size)
+
+
+# EL DERRIBO (04/12): caer, en el suelo y levantarse (derribo.py)
+if VAR == 'iman':   # (los que vuelan ya tienen caer, volteado y recolocarse)
+    derribo.poner(ANIMS, POSE, 'iman')
+    escena = derribo.con_vuelco(escena)
 
 
 if __name__ == '__main__':

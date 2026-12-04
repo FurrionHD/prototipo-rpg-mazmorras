@@ -22,6 +22,7 @@
 import sys, os, math
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import derribo
 from sdf_comun import *
 import acechador_sdf as base
 import acechador_mutantes_versiones as vers
@@ -392,6 +393,10 @@ def _hoja(nombres):
     hoja.save(ruta)
     hoja.save(VISTAS + 'acechador_%s_hoja%s.png' % (VAR, sufijo))
     print(ruta, hoja.size)
+
+
+# EL DERRIBO (04/12): caer, en el suelo y levantarse (derribo.py)
+derribo.poner(ANIMS, base.POSE, 'acechador', (lambda fn: lobo(fn, sin_porte_al_morir=True)) if VAR != 'sombra' else None)
 
 
 if __name__ == '__main__':

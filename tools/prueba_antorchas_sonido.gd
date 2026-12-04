@@ -66,11 +66,12 @@ func _empezar() -> void:
 	# 3) DE DIA.
 	jugador.global_position = junto.global_position + Vector2(0, 40)
 	CicloDia.hora_forzada = _hora_de_dia()
-	await _segundos(1.5)
-	var de_dia: int = 0
-	for a in antorchas:
-		if a._sonido != null and a._sonido.playing:
-			de_dia += 1
+	# (04/12, banco) se apagan poco a poco y lo miran cada SONIDO_CADA fotogramas: con el PC cargado, se espera a que pase.
+	var de_dia: int = 1
+	tope = Time.get_ticks_msec() + 8000
+	while de_dia > 0 and Time.get_ticks_msec() < tope:
+		await _segundos(0.25)
+		de_dia = antorchas.filter(func(a): return a._sonido != null and a._sonido.playing).size()
 	_ver(de_dia == 0, "de dia no suena ninguna (%d)" % de_dia)
 	CicloDia.hora_forzada = -1.0
 	print("FIN: %s (%d MAL)" % ["TODO BIEN" if _mal == 0 else "HAY FALLOS", _mal])

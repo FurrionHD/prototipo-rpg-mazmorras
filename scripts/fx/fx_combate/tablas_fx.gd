@@ -415,7 +415,9 @@ enum Estilo { MELEE = 0, PROYECTIL = 1, ARCANO = 2, RAYO = 3, CAIDA_RAYO = 4,
 		ABERRACION_CONDUCTORA = 236,
 		# (20/11) EL CAZADOR LUNAR en pixel: la Media luna (su hoja), la Marca (la creciente la pone _tick_marcas) y la
 		# Caida (cae la luna del cielo). Antes iban con CHILLIDO, que no esta en DIBUJO_MAPA: en el juego no salia nada.
-		LUNA_MEDIA = 237, LUNA_MARCA = 238, LUNA_CAIDA = 239 }
+		LUNA_MEDIA = 237, LUNA_MARCA = 238, LUNA_CAIDA = 239,
+		# (04/12) LOS NODOS DE LOS ARBOLES (ArbolAire), en el orden de ArbolAire.Modo.
+		ARBOL_EXPLOSION = 240, ARBOL_HUECO = 241, ARBOL_SUELO = 242, ARBOL_ONDA = 243, ARBOL_GARFIO = 244, ARBOL_ANILLO = 245 }
 
 
 # QUE GESTO hace cada arma con su golpe basico. La clave es WeaponData.Tipo.
@@ -490,6 +492,7 @@ const DIBUJO_MAPA := [Estilo.CRIA_LANZADA, Estilo.DAGA_CORTE, Estilo.DAGA_RAFAGA
 	# y las pasivas del repaso y los avisos (PasivaAire, 30/09).
 	Estilo.PASIVA_LLAMADA, Estilo.PASIVA_ARDE, Estilo.PASIVA_DESTELLO,
 	Estilo.AVISO_INTERRUMPIDO, Estilo.AVISO_RETRASO, Estilo.AVISO_INMUNE, Estilo.AVISO_REACCION,
+	Estilo.ARBOL_EXPLOSION, Estilo.ARBOL_HUECO, Estilo.ARBOL_SUELO, Estilo.ARBOL_ONDA, Estilo.ARBOL_GARFIO, Estilo.ARBOL_ANILLO,
 	# y los constructos (ConstructoAire, 30/09).
 	Estilo.CONSTRUCTO_PUNO, Estilo.CONSTRUCTO_MACHACA,
 	Estilo.GARGOLA_ZARPA, Estilo.GARGOLA_PICADO, Estilo.GARGOLA_PETREA,
@@ -691,6 +694,8 @@ const T_VUELO := {
 	Estilo.LUNA_MEDIA: 0.12, Estilo.LUNA_MARCA: 0.02, Estilo.LUNA_CAIDA: 0.8,
 	# Las pasivas y los avisos salen EN el golpe (la lengua de fuego sale del golpe y viaja por su cuenta).
 	Estilo.PASIVA_LLAMADA: 0.02, Estilo.PASIVA_ARDE: 0.02, Estilo.PASIVA_DESTELLO: 0.02,
+	Estilo.ARBOL_EXPLOSION: 0.02, Estilo.ARBOL_HUECO: 0.02, Estilo.ARBOL_SUELO: 0.02, Estilo.ARBOL_ONDA: 0.02,
+	Estilo.ARBOL_GARFIO: 0.02, Estilo.ARBOL_ANILLO: 0.02,
 	Estilo.AVISO_INTERRUMPIDO: 0.02, Estilo.AVISO_RETRASO: 0.02, Estilo.AVISO_INMUNE: 0.02, Estilo.AVISO_REACCION: 0.02,
 	# Los tentaculos de la anemona se estiran mientras llega el golpe (ProfundoAire.T_ESTIRA); el hielo, EN el golpe.
 	Estilo.PROFUNDO_ANEMONA: 0.12, Estilo.PROFUNDO_HELADA: 0.02,

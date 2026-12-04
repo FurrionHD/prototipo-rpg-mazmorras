@@ -47,6 +47,9 @@ func _dibujo_pasiva(ev: Dictionary, vuelo: float) -> void:
 	var ritmo: float = _pantalla._fx.escala_tiempo if _pantalla._fx != null else 1.0
 	var semilla: int = (int(ev.get("semilla", 1)) ^ (int(ev.get("pos_tanda", 0)) * 7919)) | 1
 	var caja_a: Rect2 = _tm.bulto_de(a) if a != null and _tm.cuerpo_de(a) != null else Rect2()
+	if estilo >= CombatFX.Estilo.ARBOL_EXPLOSION and estilo <= CombatFX.Estilo.ARBOL_ANILLO:   # (04/12) los nodos de los arboles
+		ArbolAire.sobre_cuerpo(arena, estilo - CombatFX.Estilo.ARBOL_EXPLOSION, caja_a, _tm.bulto_de(v), _tm.pies_de(v), semilla, vuelo, ritmo, float(ev.get("peso", 1.0)))
+		return
 	match estilo:
 		CombatFX.Estilo.PASIVA_LLAMADA:
 			# El rey (a) llama a su camada al pegar a su victima (v).

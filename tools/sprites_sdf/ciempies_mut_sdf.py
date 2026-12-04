@@ -15,6 +15,7 @@
 import sys, os, math
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import derribo
 from sdf_comun import *
 import ciempies_sdf as normal
 import ciempies_mutantes_versiones as ver
@@ -538,6 +539,10 @@ def _hoja(var, nombres):
     hoja.save(ruta)
     hoja.save(VISTAS + 'ciempies_%s_hoja.png' % var)
     print(ruta, hoja.size)
+
+
+# EL DERRIBO (04/12): caer, en el suelo y levantarse (derribo.py)
+derribo.poner(ANIMS, POSE, VAR)
 
 
 if __name__ == '__main__':

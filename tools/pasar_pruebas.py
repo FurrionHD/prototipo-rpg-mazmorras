@@ -151,7 +151,7 @@ COMO_SE_LANZA = {
     "prueba_sala_botin": NUBE_LOCAL,
     "prueba_sala_ficha_lenta": NUBE_LOCAL,
     "prueba_sala_taller": NUBE_LOCAL,
-    "prueba_sala_guardian": NUBE_LOCAL,
+    "prueba_sala_guardian": NUBE_LOCAL, "prueba_tope_piso": NUBE_LOCAL,
     "prueba_sala_ficha": NUBE_LOCAL,
     "prueba_sala_cartera": [{"despues": ["nube_local", "sala_vacia=6"]}],   # (04/12) la cartera la decide la sala
     "prueba_sala_steam": NUBE_LOCAL,

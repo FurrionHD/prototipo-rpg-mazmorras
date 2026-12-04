@@ -168,6 +168,12 @@ func _temblor() -> void:
 		if not t.formas_golpe.reparto_habilidad(ab, yo).map(func(x): return x["c"]).has(es[2]):
 			break
 		d += 3.0
+	# el de al lado cae justo en el borde del circulo segun el tamaño que les haya tocado: hacia dentro hasta que entre
+	for i in 12:
+		if t.formas_golpe.reparto_habilidad(ab, yo).map(func(x): return x["c"]).has(es[1]):
+			break
+		t._colocar(es[1], t.cuerpo_de(es[1]), t.pos_de(es[1]) + (t.pies_de(yo) - t.pies_de(es[1])).normalized() * 4.0)
+		await _esperar(2)
 	_limpiar(es[2])
 	es[0].apply_status(LE)
 	var g1: float = float(combat._gauge[es[1]])

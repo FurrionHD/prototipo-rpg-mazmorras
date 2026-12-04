@@ -69,6 +69,24 @@
    "fps": 9.0,
    "loop": false,
    "dirs": 8
+  },
+  "derribar": {
+   "fotogramas": 6,
+   "fps": 14.0,
+   "loop": false,
+   "dirs": 8
+  },
+  "derribado": {
+   "fotogramas": 6,
+   "fps": 7.0,
+   "loop": true,
+   "dirs": 8
+  },
+  "levantarse": {
+   "fotogramas": 6,
+   "fps": 11.0,
+   "loop": false,
+   "dirs": 8
   }
  },
  "pies": [

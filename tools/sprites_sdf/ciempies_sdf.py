@@ -15,6 +15,7 @@
 import sys, os, math
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import derribo
 from sdf_comun import *
 
 SALIDA = 'assets/sprites/enemigos/ciempies_sdf/'
@@ -274,6 +275,10 @@ for _m, _suf in ((1, '_detras'), (2, '_delante')):
     ANIMS['enroscado' + _suf] = (8, 8.0, True, 1, _e['enroscado'])
     ANIMS['apreton' + _suf] = (5, 14.0, False, 1, _e['apreton'])
     ANIMS['desenroscarse' + _suf] = (6, 12.0, False, 1, _e['desenroscarse'])
+
+
+# EL DERRIBO (04/12): caer, en el suelo y levantarse (derribo.py)
+derribo.poner(ANIMS, POSE, 'ciempies')
 
 
 if __name__ == '__main__':

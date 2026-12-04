@@ -13,6 +13,7 @@
 import sys, os, math, random
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import derribo
 from sdf_comun import *
 import bichos_ambar_versiones as bv
 
@@ -398,6 +399,12 @@ def escena(pose):
     else:
         e = _Esc(huesos_pelotero(pose)); piezas_pelotero(e, pose)
     return e.L
+
+
+# EL DERRIBO (04/12): caer, en el suelo y levantarse (derribo.py)
+if BICHO != 'mosquito':
+    derribo.poner(ANIMS, POSE, BICHO)
+    escena = derribo.con_vuelco(escena)
 
 
 if __name__ == '__main__':

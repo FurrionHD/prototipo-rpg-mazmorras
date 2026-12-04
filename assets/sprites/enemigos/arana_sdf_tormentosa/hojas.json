@@ -107,6 +107,30 @@
    "dirs": 8,
    "parpado": true,
    "grupos_parpado": 4
+  },
+  "derribar": {
+   "fotogramas": 6,
+   "fps": 14.0,
+   "loop": false,
+   "dirs": 8,
+   "parpado": true,
+   "grupos_parpado": 4
+  },
+  "derribado": {
+   "fotogramas": 6,
+   "fps": 7.0,
+   "loop": true,
+   "dirs": 8,
+   "parpado": true,
+   "grupos_parpado": 4
+  },
+  "levantarse": {
+   "fotogramas": 6,
+   "fps": 11.0,
+   "loop": false,
+   "dirs": 8,
+   "parpado": true,
+   "grupos_parpado": 4
   }
  },
  "pies": [

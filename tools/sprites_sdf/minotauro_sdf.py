@@ -16,6 +16,7 @@
 #        tools/salida/sdf/<anim>_vista.png                   (vista ampliada para mirarla)
 #  Sin argumentos: todas. 'vistas' saca solo la pose quieta en 5 direcciones (tools/salida/sdf/sdf_<dir>.png).
 # ============================================================
+import derribo
 import sys, math, json, os
 from multiprocessing import Pool
 import numpy as np
@@ -859,6 +860,10 @@ def hornear(nombres, roto=False):
         vista.save(VISTAS + nm + '_vista.png')
         print(nm, 'ok')
     json.dump(meta, open(meta_path, 'w'), indent=1)
+
+
+# EL DERRIBO (04/12): caer, en el suelo y levantarse (derribo.py)
+derribo.poner(ANIMS, POSE, 'minotauro')
 
 
 if __name__ == '__main__':
