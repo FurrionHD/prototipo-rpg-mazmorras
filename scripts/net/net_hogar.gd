@@ -982,7 +982,7 @@ func _set_almacen(z: Array) -> void:
 #  (necesito_baul: los talleres, el hogar, la tienda, la pestaña Materiales del inventario) y abrir_taller, por donde
 #  pasa todo lo que lo toca. Desde entonces la sala le manda sus cambios (_con_baul); a quien no lo ha pedido, nada.
 # ------------------------------------------------------------
-const PLAZO_BAUL := 5.0
+const PLAZO_BAUL := 15.0   # (04/12) con mala red, sus 110 KB tardan mas de 5 s: es esperar, no que la sala se haya ido
 var _baul_al_dia := false     # CLIENTE: me ha llegado el baul y me llegan sus cambios
 var _baul_pedido := false     # CLIENTE: ya lo he pedido (no se pide dos veces)
 var _con_baul: Dictionary = {}   # SALA: peer -> true, a quien se le mandan los cambios del baul

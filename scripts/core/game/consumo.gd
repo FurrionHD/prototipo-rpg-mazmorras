@@ -217,9 +217,19 @@ func cebo_radio() -> float:
 # tenga que saber cual es cual.
 # 'pj' = a QUIEN se le da (null = el lider). Una poción se le puede dar a cualquiera del grupo;
 # un grimorio lo estudia ese mismo personaje; la piedra de retorno saca a todos igual.
+# (04/12) de una en una: dos clics seguidos mientras contesta la sala gastan UNA.
+var usando := false
+
 func usar_consumible(c: ConsumableData, pj: PersonajeData = null) -> bool:
-	if c == null:
+	if c == null or usando:
 		return false
+	usando = true
+	var ok: bool = await _usar(c, pj)
+	usando = false
+	return ok
+
+
+func _usar(c: ConsumableData, pj: PersonajeData) -> bool:
 	if c.es_vuelta_pueblo():
 		return await volver_al_pueblo_con_objeto(c)
 	# Un cebo no se "usa": se PONE, y solo hay un sitio donde eso significa algo (el estanque). Aqui
@@ -237,8 +247,8 @@ func usar_consumible(c: ConsumableData, pj: PersonajeData = null) -> bool:
 	# y beber_pocion_fuera lo rechazaria de plano -- su primer filtro es "¿te hace falta vida o
 	# mana?", y un antidoto no da ni lo uno ni lo otro.
 	if c.es_plato() or c.es_brebaje_de_estado():
-		return await comer_plato(c, pj)
-	return await beber_pocion_fuera(c, pj)
+		return await Net.ficha.hacer("consumo.comer_plato", [c, pj])
+	return await Net.ficha.hacer("consumo.beber_pocion_fuera", [c, pj])
 
 
 # COMERSE UN PLATO (cocina). Le pone su estado largo (20 min) al que elijas del grupo, y solo a el:
@@ -254,7 +264,7 @@ func comer_plato(c: ConsumableData, pj: PersonajeData = null) -> bool:
 	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	if p == null:
 		return false
-	if not await Net.cartera.gastar(c):   # (04/12) lo gasta la sala; el efecto, aqui (tanda 4)
+	if not gastar_consumible(c):
 		return false
 	# Se monta un Combatant de usar y tirar SOLO para reutilizar apply_status: es quien sabe de
 	# inmunidades, de familias excluyentes y de stack_modes. Duplicar esa logica aqui seria pedir que
@@ -484,7 +494,7 @@ func beber_pocion_fuera(c: ConsumableData, pj: PersonajeData = null) -> bool:
 		print("[objeto] A %s no le hace falta (o ya tiene cura en camino): no bebe la %s" % [
 			p.nombre, c.nombre])
 		return false
-	if not await Net.cartera.gastar(c):   # (04/12) lo gasta la sala; el efecto, aqui (tanda 4)
+	if not gastar_consumible(c):
 		return false
 	var partes: Array = []
 	# CURACION RECIBIDA por estados (plato de Remedios / Herida profunda). Dentro del combate esto lo
@@ -516,10 +526,10 @@ func beber_optima() -> bool:
 	for p in Game.party:
 		var bebio_pj: bool = false
 		var pv: ConsumableData = _pocion_menor_util(true, p)
-		if pv != null and await beber_pocion_fuera(pv, p):
+		if pv != null and await Net.ficha.hacer("consumo.beber_pocion_fuera", [pv, p]):
 			bebio_pj = true
 		var pm: ConsumableData = _pocion_menor_util(false, p)
-		if pm != null and await beber_pocion_fuera(pm, p):
+		if pm != null and await Net.ficha.hacer("consumo.beber_pocion_fuera", [pm, p]):
 			bebio_pj = true
 		if bebio_pj:
 			atendidos.append(p.nombre)

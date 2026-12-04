@@ -72,6 +72,8 @@ const ACCIONES := {
 	"saber.colocar_hechizo": [false, false, ""],
 	"consumo.aprender_de_grimorio": [false, false, ""],
 	"consumo.leer_tocho": [false, false, ""],
+	"consumo.comer_plato": [false, false, ""],
+	"consumo.beber_pocion_fuera": [false, false, ""],
 	"excelia.actualizar_estado": [false, {}, ""],
 	"excelia.subir_nivel": [false, false, ""],
 	"grupo.fichar_en_taberna": [false, null, "_ok_fichar"],

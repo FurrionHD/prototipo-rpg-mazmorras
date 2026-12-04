@@ -490,6 +490,7 @@ func _rel_apoyo(peer: int, hechizo: int, idx: int, nombre: String, lanzador: Str
 	if peer == Net._mi_id():
 		_apoyarte(hechizo, idx, nombre, lanzador, cura, grupo, entre)
 	elif Net._peers.has(peer):
+		Net.ficha.te_cura_otro(peer)   # (04/12) su vida va a subir: que la sala lo espere
 		_apoyarte.rpc_id(peer, hechizo, idx, nombre, lanzador, cura, grupo, entre)
 
 

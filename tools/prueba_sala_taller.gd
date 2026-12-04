@@ -135,6 +135,15 @@ func _runas_y_reparar() -> void:
 func _arboles() -> void:
 	var pj: PersonajeData = Game.grupo.lider()
 	var hecho := false
+	await Net.ficha.hacer("tienda.comprar_lote", [[{"base": load("res://resources/weapons/espada_larga.tres"), "tier": 1, "n": 1}]])
+	await Net.ficha.hacer("ficha.equipar_arma", [Game.owned_weapons[-1], pj])
+	# (los nodos piden 300 de dominio: usarla en muchas peleas)
+	Net.ficha.trampas = true
+	for ab in Game.saber.pool_habilidades(pj):
+		pj.dominio[String(ab.resource_path)] = 300
+	Net.ficha.declarar()
+	await j._esperar(0.5)
+	Net.ficha.trampas = false
 	for ab in Game.saber.pool_habilidades(pj):
 		for n in ab.arbol:
 			if Game.saber.habilidad_desbloqueada(ab, pj) and Mejoras.motivo_no(pj, ab, StringName(n.id), pj.level, Game.money) == "":
@@ -147,7 +156,11 @@ func _arboles() -> void:
 		if hecho:
 			break
 	if not hecho:
-		print("  --   ningun nodo se puede coger a nivel %d" % pj.level)
+		var por: Dictionary = {}
+		for ab in Game.saber.pool_habilidades(pj):
+			for n in ab.arbol:
+				por["%s%s" % ["" if Game.saber.habilidad_desbloqueada(ab, pj) else "(sin aprender) ", Mejoras.motivo_no(pj, ab, StringName(n.id), pj.level, Game.money)]] = ab.nombre
+		_ok(false, "ningun nodo se puede coger a nivel %d: %s" % [pj.level, str(por)])
 	var tipo: int = Game.saber.clave_loadout(pj)
 	var pasos: int = int(Game.saber.basico_de(tipo, pj).get("pasos", 0))
 	var err2: String = await Net.ficha.hacer("saber.comprar_paso_basico", [tipo, pj])

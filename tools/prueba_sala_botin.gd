@@ -49,6 +49,7 @@ func _ready() -> void:
 	var antes_decl: int = _declarados().size()
 	_ok(antes_decl == 0, "nada de eso lo ha hecho mi juego por su cuenta (%s)" % str(_declarados()))
 	await _pelea_y_cristal()
+	await _vida()
 	await _cofre()
 	await _baul()
 	await _morir()
@@ -161,7 +162,7 @@ func _pescar() -> void:
 
 
 func _pelea_y_cristal() -> void:
-	var r: Dictionary = await Net.cartera.pedir("comprar_consumible", [POCION, 2])
+	var r: Dictionary = await Net.cartera.pedir("comprar_consumible", [POCION, 3])
 	var poc: ConsumableData = load(POCION)
 	var habia: int = int(Game.consumables.get(poc, 0))
 	_ok(habia >= 2, "llevo pociones (%d, %s)" % [habia, r["msg"]])
@@ -204,6 +205,38 @@ func _pelea_y_cristal() -> void:
 	var r2: Dictionary = await Net.cartera.pedir("extraer", [nid, 0, {}])
 	_ok(String(r2["msg"]) == "no_es_tuyo", "el mismo cuerpo no da dos veces (%s)" % r2["msg"])
 	_ok(not _declarados().any(func(l): return "c|" in l or "pocion" in l), "y tampoco aqui ha hecho nada mi juego por su cuenta")
+
+
+# LA VIDA EN LA MAZMORRA: bajar, baja sola; subir, solo por algo que la sala conozca.
+func _vida() -> void:
+	var pj: PersonajeData = Game.grupo.lider()
+	var tope: float = Game.numeros_jugador.player_max_hp(pj)
+	pj.heal_left = 0.0
+	pj.current_hp = tope * 0.3
+	Net.ficha.declarar()
+	await j._esperar(0.5)
+	pj.current_hp = tope
+	Net.ficha.declarar()
+	await j._hasta(func(): return pj.current_hp < tope * 0.9, 10.0)
+	_ok(pj.current_hp < tope * 0.4, "curarme porque si: la sala me lo quita (%.0f de %.0f)" % [pj.current_hp, tope])
+	var poc: ConsumableData = load(POCION)
+	var habia: int = int(Game.consumables.get(poc, 0))
+	var hp: float = pj.current_hp + pj.heal_left
+	_ok(await Game.consumo.usar_consumible(poc, pj) and int(Game.consumables.get(poc, 0)) == habia - 1 and pj.current_hp + pj.heal_left > hp + 1.0, "bebo una pocion: me cura y se gasta")
+	await j._hasta(func(): return pj.heal_left <= 0.0, 40.0)
+	var ya: float = pj.current_hp
+	Net.ficha.declarar()
+	await j._esperar(1.5)
+	_ok(is_equal_approx(pj.current_hp, ya) and ya > hp + 1.0, "y esa vida es mia: la sala la da por buena (%.0f)" % ya)
+	# un plato que no he comido
+	var plato: ConsumableData = load("res://resources/consumables/plato_compota.tres")
+	if plato != null:
+		var n: int = pj.estados.size()
+		Game.consumables[plato] = 1
+		Game.consumo.comer_plato(plato, pj)   # a pelo, sin la sala
+		Net.ficha.declarar()
+		await j._hasta(func(): return pj.estados.size() == n, 10.0)
+		_ok(pj.estados.size() == n, "un plato que no me ha dado la sala, fuera")
 
 
 func _cofre() -> void:

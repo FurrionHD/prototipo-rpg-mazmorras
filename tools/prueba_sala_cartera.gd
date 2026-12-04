@@ -161,7 +161,7 @@ func _ready() -> void:
 	var habia: int = _pociones()
 	Game.consumo.usar_consumible(load(POCION), lider)
 	Game.consumo.usar_consumible(load(POCION), lider)
-	await _hasta(func(): return not Net.cartera._gastando, 10.0)
+	await _hasta(func(): return not Game.consumo.usando, 10.0)
 	ok(_pociones() == habia - 1, "dos clics gastan UNA pocion (%d de %d)" % [_pociones(), habia])
 	ok(lider.heal_left > 0.0 or lider.current_hp > 1.0, "y me cura")
 

@@ -18,6 +18,7 @@ const Canal := preload("res://scripts/net/net_canales.gd")
 const _Dif := preload("res://scripts/core/game/ficha_dif.gd")
 const _Montar := preload("res://scripts/core/game/ficha_montar.gd")
 const _Acciones := preload("res://scripts/core/game/acciones_ficha.gd")
+const _Vida := preload("res://scripts/core/game/vida_sala.gd")
 const _Avisos := preload("res://scripts/ui/cartera_avisos.gd")
 
 const DECLARA_CADA := 10.0   # lo vivo, por si se corta de golpe; ademas va delante de cada accion, pelea y guardado
@@ -204,6 +205,8 @@ func _limitar(dif: Dictionary, peer: int) -> bool:
 			var tope: int = maxi(pj.piso_hondo, int(lugar.trim_prefix("piso:")) if lugar.begins_with("piso:") else 1)
 			corto = corto or int(d["piso_hondo"]) > tope
 			d["piso_hondo"] = clampi(int(d["piso_hondo"]), pj.piso_hondo, tope)
+		corto = _Vida.recortar(pj, d, _en_pueblo(peer)) or corto
+		corto = _Vida.platos(pj, d) or corto
 		var ahora: float = Time.get_ticks_msec() / 1000.0
 		var c: Array = _cupo.get(uid, [CUPO_MAX, ahora])
 		var queda: float = minf(CUPO_MAX, float(c[0]) + (ahora - float(c[1])) * CUPO_SEG)
@@ -223,6 +226,10 @@ func _limitar(dif: Dictionary, peer: int) -> bool:
 				d[k] = float(pj.get(k)) + minf(sube, CUPO_MAX)
 		_cupo[uid] = [queda, ahora]
 	return corto
+
+
+func _en_pueblo(peer: int) -> bool:
+	return not String(Net._peers.get(peer, {}).get("lugar", "pueblo")).begins_with("piso:")
 
 
 # LA SALA CAMBIA LA FICHA DE ALGUIEN POR SU CUENTA (lo que ha vivido en una pelea, lo que trae de un encargo) y, si esta
@@ -273,11 +280,14 @@ func las_de_la_sala(peer: int, fichas: Array) -> Array:
 	if jd == null:
 		return fichas if not Net.mundo_compartido else []
 	var out: Array = []
+	var puesto: Dictionary = _Montar.montar(jd)
 	for f in fichas:
-		for pj in jd.personajes:
+		for pj in jd.personajes.duplicate():
 			if String((pj as PersonajeData).uid) != String((f as Dictionary).get("uid", "")):
 				continue
 			var buena: Dictionary = Net.partida.ficha_a_dict(pj)
+			_Vida.recortar(pj, f, _en_pueblo(peer))   # la vida con la que entra, tambien comprobada
+			_Vida.platos(pj, f)
 			for k in f:
 				if _Dif.VIVO.has(k) or _CON_EL_CUERPO.has(k):
 					buena[k] = f[k]
@@ -288,7 +298,28 @@ func las_de_la_sala(peer: int, fichas: Array) -> Array:
 				buena["casteo"] = cast
 			out.append(buena)
 			break
+	_Montar.desmontar(jd, puesto)
 	return out
+
+
+# Un compañero cura o ayuda con su magia a los de 'peer' en el mapa (net_jugadores._rel_apoyo pasa por aqui).
+func te_cura_otro(peer: int) -> void:
+	var jd: JugadorData = Net.cartera._jd_de(peer)
+	if jd == null:
+		return
+	var puesto: Dictionary = _Montar.montar(jd)
+	for pj in Game.party:
+		_Vida.te_cura_otro(pj)
+	_Montar.desmontar(jd, puesto)
+
+
+# CAE EN LA MAZMORRA: despierta entero en el pueblo (Game.muerte.morir_jugador hace lo mismo en su juego).
+func ha_caido(peer: int) -> void:
+	var jd: JugadorData = Net.cartera._jd_de(peer)
+	for pj in (jd.equipo if jd != null else []):
+		pj.current_hp = -1.0
+		pj.current_mp = -1.0
+		pj.stamina = -1.0
 
 
 # Los arreglos de las fichas de antes, en la SALA y antes de mandarsela (los hacia su juego al adoptarla, y entonces la sala no
