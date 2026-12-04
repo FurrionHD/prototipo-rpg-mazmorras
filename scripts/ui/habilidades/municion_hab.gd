@@ -169,12 +169,16 @@ func _elegir_municion(ab: AbilityData) -> void:
 func _cargar(ab: AbilityData, md: MunicionData) -> void:
 	if _pantalla._state != _pantalla.State.WAITING_PLAYER and not _pantalla._espejo:
 		return
+	# (04/12, SALA DUENA) En el espejo la municion la saca la SALA de tu bolsa (peticiones_red "cargar"): aqui solo
+	# se mira que tengas.
+	if _pantalla._espejo:
+		if Game.bolsa.unidades(md) <= 0:
+			return
+		_pantalla.espejo.volcado_red._responder_al_anfitrion({"tipo": "cargar", "cartera": Net.cartera.mia(), "ruta": md.resource_path,
+			"hab": ab.resource_path})
+		return
 	var cals: Array = Game.consumo.sacar_municion_de_bolsa(md, ab.cargar_municion)
 	if cals.is_empty():
-		return
-	if _pantalla._espejo:
-		_pantalla.espejo.volcado_red._responder_al_anfitrion({"tipo": "cargar", "ruta": md.resource_path, "cals": cals,
-			"hab": ab.resource_path})
 		return
 	aplicar_carga(ab, md, cals)
 
@@ -236,10 +240,13 @@ func _elegir_untura(ab: AbilityData) -> void:
 func _untar(ab: AbilityData, cons: ConsumableData) -> void:
 	if _pantalla._state != _pantalla.State.WAITING_PLAYER and not _pantalla._espejo:
 		return
-	if not Game.consumo.gastar_consumible(cons):
-		return
+	# (04/12) En el espejo la untura la gasta la SALA (peticiones_red "untar"): aqui solo se mira que la tengas.
 	if _pantalla._espejo:
-		_pantalla.espejo.volcado_red._responder_al_anfitrion({"tipo": "untar", "ruta": cons.resource_path, "hab": ab.resource_path})
+		if int(Game.consumables.get(cons, 0)) <= 0:
+			return
+		_pantalla.espejo.volcado_red._responder_al_anfitrion({"tipo": "untar", "cartera": Net.cartera.mia(), "ruta": cons.resource_path, "hab": ab.resource_path})
+		return
+	if not Game.consumo.gastar_consumible(cons):
 		return
 	aplicar_untura(ab, cons)
 

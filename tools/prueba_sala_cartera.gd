@@ -112,6 +112,14 @@ func _ready() -> void:
 	ok(_pociones() == 2, "y tengo 2 (%d)" % _pociones())
 	var dinero: int = Game.money
 
+	# --- 1b) BOTIN: lo que acaba de entrar en mi bolsa no se puede perder porque la sala me conteste a una compra ---
+	var crist: int = Game.cristales.total()
+	Game.cristales.anadir_cristal(1, 2, 3)   # como recolectar.gd, por el camino LOCAL de hoy
+	r = await Net.cartera.pedir("comprar_consumible", [POCION, 1])
+	ok(Game.cristales.total() == crist + 3, "los 3 cristales siguen tras comprar (%d, esperaba %d)" % [Game.cristales.total(), crist + 3])
+	r = await Net.cartera.pedir("vender_consumible", [POCION, 1])
+	dinero = Game.money
+
 	# --- 2) No me llega ---
 	r = await Net.cartera.pedir("comprar_consumible", [POCION, 99])
 	ok(String(r.get("msg", "")) == "sin_dinero", "99 no me llegan (%s)" % r.get("msg", ""))

@@ -5,6 +5,8 @@
 # ============================================================
 extends RefCounted
 
+const _Avisos := preload("res://scripts/ui/cartera_avisos.gd")
+
 const AMBAR := Color(0.95, 0.72, 0.36)
 const GRIS := Color(0.6, 0.63, 0.7)
 const RAPIDAS := [100, 1000, 10000]   # botones de cantidad rapida
@@ -96,11 +98,16 @@ func _depositar() -> void:
 	var n: int = _cantidad()
 	if n <= 0:
 		_decir("Escribe una cantidad.", false)
-	elif Net.hogar.depositar_bote(n):
-		_input = ""
-		_decir("Guardas %d monedas en la hucha." % n, true)
 	else:
-		_decir("No llevas tanto encima.", false)
+		# (04/12) LO HACE LA SALA, las dos cosas juntas: tu bolsillo y el bote (cartera_ops._op_depositar_bote).
+		var r: Dictionary = await Net.cartera.pedir("depositar_bote", [n])
+		if not is_instance_valid(hogar) or not hogar.is_inside_tree():
+			return
+		if bool(r.get("ok", false)):
+			_input = ""
+			_decir("Guardas %d monedas en la hucha." % n, true)
+		else:
+			_decir("No llevas tanto encima." if String(r.get("msg", "")) == "sin_dinero" else _Avisos.texto(r), false)
 
 
 func _retirar() -> void:
@@ -114,17 +121,15 @@ func _retirar() -> void:
 	if n > hay:
 		_decir("Solo hay %d monedas en la hucha." % hay, false)
 		return
-	var antes: int = Game.money
-	Net.hogar.retirar_bote(n)
-	_input = ""
-	if Net._soy_cliente():
-		# De invitado la respuesta llega por red: la hucha que se ve es la copia del host, asi que casi
-		# siempre acierta; si el host lo rechaza igualmente, avisa el (toast de _retiro_fallido).
-		_decir("Pides sacar %d monedas de la hucha." % n, true)
-	elif Game.money > antes:
+	# (04/12) Se ESPERA a la sala: antes, de invitado, se decia "Pides sacar..." sin saber si habia salido.
+	var r: Dictionary = await Net.cartera.pedir("retirar_bote", [n])
+	if not is_instance_valid(hogar) or not hogar.is_inside_tree():
+		return
+	if bool(r.get("ok", false)):
+		_input = ""
 		_decir("Sacas %d monedas de la hucha." % n, true)
 	else:
-		_decir("No se han podido sacar: no hay tanto en la hucha.", false)
+		_decir(_Avisos.texto(r), false)
 
 
 func _decir(txt: String, ok: bool) -> void:

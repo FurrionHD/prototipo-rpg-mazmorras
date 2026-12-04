@@ -87,12 +87,12 @@ func _elegir_objetivo_objeto(cons: ConsumableData) -> void:
 func _usar_objeto(cons: ConsumableData, objetivo: Combatant, cobrar: bool = true) -> void:
 	# Igual que las habilidades: el espejo elige y el anfitrion resuelve. El objetivo viaja como
 	# INDICE dentro de los aliados, que es lo unico que significa lo mismo en las dos maquinas.
-	# La POCION la pone quien la usa, no el anfitrion: las bolsas son por jugador y nunca se
-	# sincronizan, asi que se gasta AQUI y el anfitrion resuelve el efecto sin cobrar nada.
+	# (04/12, SALA DUENA) La POCION la gasta la SALA, de tu cartera, al resolver (peticiones_red "objeto"): aqui solo
+	# se mira que la tengas, para no gastar el turno pidiendo una que no hay.
 	if _pantalla._espejo and cons != null:
-		if not Game.consumo.gastar_consumible(cons):
+		if int(Game.consumables.get(cons, 0)) <= 0:
 			return
-		_pantalla.espejo.volcado_red._responder_al_anfitrion({"tipo": "objeto", "ruta": cons.resource_path,
+		_pantalla.espejo.volcado_red._responder_al_anfitrion({"tipo": "objeto", "cartera": Net.cartera.mia(), "ruta": cons.resource_path,
 			"aliado": _pantalla._aliados.find(objetivo)})
 		return
 	if _pantalla._state != _pantalla.State.WAITING_PLAYER or objetivo == null or not objetivo.is_alive():

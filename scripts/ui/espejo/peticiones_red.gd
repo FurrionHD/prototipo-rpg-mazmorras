@@ -338,19 +338,23 @@ func aplicar_accion_remota(accion: Dictionary, emisor: int = 0) -> void:
 			else:
 				_pantalla.habilidades.municion_hab._soltar_la_carga()
 		"cargar":
-			# Cargo municion de MI bolsa (ya la saque alli): aqui solo se pone en el combatiente.
+			# (04/12, SALA DUENA) La municion la saca la SALA de SU bolsa (Net.cartera.cobrar_de), con las calidades que
+			# tenga de verdad: antes la sacaba su juego y la sala se creia las calidades que le mandaba.
 			var md_c: MunicionData = load(String(accion.get("ruta", ""))) as MunicionData
-			if md_c != null:
-				var ab_c: AbilityData = load(String(accion.get("hab", ""))) as AbilityData 					if String(accion.get("hab", "")) != "" else null
-				_pantalla.habilidades.municion_hab.aplicar_carga(ab_c if ab_c != null else Game.HAB_CARGAR, md_c,
-					accion.get("cals", []) as Array)
+			var ab_c: AbilityData = load(String(accion.get("hab", ""))) as AbilityData 				if String(accion.get("hab", "")) != "" else null
+			var hab_c: AbilityData = ab_c if ab_c != null else Game.HAB_CARGAR
+			var r_c: Dictionary = Net.cartera.cobrar_de(_dueno_de(emisor), "sacar_municion",
+				[md_c.resource_path if md_c != null else "", int(hab_c.cargar_municion)], accion.get("cartera", []))
+			if md_c != null and bool(r_c.get("ok", false)):
+				_pantalla.habilidades.municion_hab.aplicar_carga(hab_c, md_c, r_c["res"] as Array)
 			else:
 				_pantalla.acciones._accion_atacar()
 		"untar":
-			# La untura ya la gaste de MI bolsa: aqui solo se pone en el combatiente.
+			# (04/12) La untura la gasta la SALA de su bolsa.
 			var cons_u: ConsumableData = load(String(accion.get("ruta", ""))) as ConsumableData
 			var ab_u: AbilityData = load(String(accion.get("hab", ""))) as AbilityData 				if String(accion.get("hab", "")) != "" else null
-			if cons_u != null and cons_u.es_untura():
+			if cons_u != null and cons_u.es_untura() and bool(Net.cartera.cobrar_de(_dueno_de(emisor),
+					"gastar_consumible", [cons_u.resource_path], accion.get("cartera", [])).get("ok", false)):
 				_pantalla.habilidades.municion_hab.aplicar_untura(ab_u if ab_u != null else Game.HAB_UNTAR, cons_u)
 			else:
 				_pantalla.acciones._accion_atacar()
@@ -358,8 +362,10 @@ func aplicar_accion_remota(accion: Dictionary, emisor: int = 0) -> void:
 			var cons = load(String(accion.get("ruta", "")))
 			var ia: int = int(accion.get("aliado", -1))
 			var al: Combatant = _pantalla._aliados[ia] if ia >= 0 and ia < _pantalla._aliados.size() else _pantalla._player
-			if cons != null:
-				_pantalla.objetos._usar_objeto(cons, al, false)   # ya la pago el de su bolsa, aqui solo se resuelve
+			# (04/12) La pocion la gasta la SALA de su bolsa; si ya no la tiene, ataca de basico (no se pierde el turno).
+			if cons is ConsumableData and bool(Net.cartera.cobrar_de(_dueno_de(emisor), "gastar_consumible",
+					[(cons as Resource).resource_path], accion.get("cartera", [])).get("ok", false)):
+				_pantalla.objetos._usar_objeto(cons, al, false)
 			else:
 				_pantalla.acciones._accion_atacar()
 		_:
@@ -377,6 +383,11 @@ func aplicar_accion_remota(accion: Dictionary, emisor: int = 0) -> void:
 # (10/11, tanda 4) La sala vuelve a mirar la PROVOCACION de lo que le llega: 'motivo' = CombatTactico._TApuntado.bloqueo_provocado ("" =
 # vale). Si no vale (su pantalla se lo dejo con otra posicion, o un cliente viejo), no se rechaza el turno -congelaria la
 # pelea-: pega su basico a quien le provoco (su objetivo fijado). Devuelve true si lo ha cambiado.
+# De QUIEN es lo que se gasta: el que manda la accion (o al que se esperaba, si llega sin emisor).
+func _dueno_de(emisor: int) -> int:
+	return emisor if emisor != 0 else int(_pantalla._esperando_a)
+
+
 func _provocado_no_deja(motivo: String, tipo: String, emisor: int) -> bool:
 	if motivo == "":
 		return false

@@ -88,76 +88,10 @@ var _mi_reserva_local: Dictionary = {}
 
 # --- BOTE de dinero del hogar (hito 4) -------------------------------------------------------
 #
-# El dinero de bolsillo es de cada uno; el BOTE es un fondo comun. Depositar: el que deposita
-# YA descuenta su money (local) y avisa al host de que sume al bote. Retirar: el host valida que
-# hay tanto en el bote, lo resta, y le dice al que pide que ingrese esa cantidad. Host-autoritativo.
-
-# La UI llama a estas dos. El dinero de bolsillo (Game.money) sale/entra en LOCAL siempre; el
-# bote vive en Game (persiste) y en multi es el del host. Devuelve false si no tienes tanto.
-func depositar_bote(n: int) -> bool:
-	if n <= 0:
-		return false
-	if not Game.tienda.gastar(n):   # el dinero sale de MI bolsillo ya (personal, local)
-		return false
-	if Net._soy_cliente():
-		_pedir_depositar.rpc_id(1, n)
-	else:
-		Game.bote_dinero += n
-		_difundir_bote()
-	return true
-
-
-func retirar_bote(n: int) -> void:
-	if n <= 0:
-		return
-	if Net._soy_cliente():
-		_pedir_retirar.rpc_id(1, n)
-	else:
-		_resolver_retiro(n, 1)
-
-
-@rpc("any_peer", "call_remote", "reliable", Canal.HOGAR)
-func _pedir_depositar(n: int) -> void:
-	if not Net.es_host or n <= 0:
-		return
-	Game.bote_dinero += n
-	_difundir_bote()
-
-
-@rpc("any_peer", "call_remote", "reliable", Canal.HOGAR)
-func _pedir_retirar(n: int) -> void:
-	if not Net.es_host:
-		return
-	_resolver_retiro(n, multiplayer.get_remote_sender_id())
-
-
-# Host o solitario: hay tanto en el bote? -> se lo lleva quien lo pide; si no, aviso. quien=1 =
-# yo mismo (host o solitario); otro id = un cliente.
-func _resolver_retiro(n: int, quien: int) -> void:
-	if n <= 0 or Game.bote_dinero < n:
-		if quien == 1:
-			_retiro_fallido()
-		else:
-			_retiro_fallido.rpc_id(quien)
-		return
-	Game.bote_dinero -= n
-	_difundir_bote()
-	if quien == 1:
-		Game.tienda.ingresar(n)
-	else:
-		_retiro_ok.rpc_id(quien, n)
-
-
-@rpc("any_peer", "call_remote", "reliable", Canal.HOGAR)
-func _retiro_ok(n: int) -> void:
-	Game.tienda.ingresar(n)   # el dinero entra en MI bolsillo
-
-
-@rpc("any_peer", "call_remote", "reliable", Canal.HOGAR)
-func _retiro_fallido() -> void:
-	var hud: Node = get_tree().get_first_node_in_group("hud")
-	if hud != null and hud.has_method("mostrar_toast"):
-		hud.mostrar_toast("No hay tanto dinero en el bote del hogar.")
+# El dinero de bolsillo es de cada uno; el BOTE es un fondo comun. (04/12, SALA DUENA) Meter y sacar los hace la
+# SALA, las dos cosas juntas (tu bolsillo y el bote): cartera_ops._op_depositar_bote / _op_retirar_bote, por
+# Net.cartera.pedir. Antes tu bolsillo cambiaba en TU maquina y el bote en la sala, por dos caminos. Aqui queda
+# solo lo de DIFUNDIR el bote (abajo).
 
 
 # El host le dice a UN cliente por que no ha podido hacer algo. Generico a proposito: el motivo lo

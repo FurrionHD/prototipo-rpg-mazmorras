@@ -8,6 +8,7 @@
 #
 #  Devuelven SIEMPRE {"ok": bool, "msg": String, "res": Variant}. msg cuando no se pudo:
 #    "op_desconocida" · "datos" (llego algo mal formado) · "no_a_la_venta" · "sin_dinero" · "no_tienes" · "nada"
+#    · "sin_bote" (no hay tanto en la hucha)
 #
 #  AÑADIR UNA: su nombre en OPS, su linea en ejecutar() y su funcion _op_<nombre>. Y su prueba en tools/unitarias/test_cartera_ops.gd.
 # ============================================================
@@ -16,7 +17,10 @@ extends RefCounted
 const _Catalogo := preload("res://scripts/core/game/catalogo_tienda.gd")
 
 const OPS: Array[String] = ["comprar_consumible", "comprar_lote", "comprar_comida", "vender_material",
-	"vender_consumible", "vender_cristales"]
+	"vender_consumible", "vender_cristales", "depositar_bote", "retirar_bote", "gastar_consumible", "sacar_municion"]
+# LAS DE LA PELEA: las pide la PROPIA SALA al resolver tu turno (beber, untar, cargar municion: ver
+# peticiones_red.aplicar_accion_remota), nunca el cliente por su cuenta (net_cartera._pedir_op las rechaza).
+const SOLO_SALA: Array[String] = ["gastar_consumible", "sacar_municion"]
 
 
 static func ejecutar(op: String, args: Array) -> Dictionary:
@@ -27,6 +31,10 @@ static func ejecutar(op: String, args: Array) -> Dictionary:
 		"vender_material": return _op_vender_material(args)
 		"vender_consumible": return _op_vender_consumible(args)
 		"vender_cristales": return _op_vender_cristales(args)
+		"depositar_bote": return _op_depositar_bote(args)
+		"retirar_bote": return _op_retirar_bote(args)
+		"gastar_consumible": return _op_gastar_consumible(args)
+		"sacar_municion": return _op_sacar_municion(args)
 	return _no("op_desconocida")
 
 
@@ -110,6 +118,54 @@ static func _op_vender_consumible(a: Array) -> Dictionary:
 static func _op_vender_cristales(_a: Array) -> Dictionary:
 	var cobrado: int = Game.tienda.vender_todos_cristales()
 	return _si(cobrado) if cobrado > 0 else _no("nada")
+
+
+# EL BOTE DEL HOGAR (la hucha): es del MUNDO (Game.bote_dinero, uno para todos) y el dinero, tuyo. Antes tu bolsillo
+# cambiaba en TU maquina y el bote en la sala, por dos caminos: ahora las dos cosas las hace la sala, juntas.
+const TOPE_BOTE := 1000000000
+
+# [cuanto]
+static func _op_depositar_bote(a: Array) -> Dictionary:
+	var n: int = _entero(a, 0, 1, TOPE_BOTE)
+	if n <= 0:
+		return _no("datos")
+	if not Game.tienda.gastar(n):
+		return _no("sin_dinero")
+	Game.bote_dinero += n
+	Net.hogar._difundir_bote()
+	return _si(n)
+
+
+# [cuanto]
+static func _op_retirar_bote(a: Array) -> Dictionary:
+	var n: int = _entero(a, 0, 1, TOPE_BOTE)
+	if n <= 0:
+		return _no("datos")
+	if Game.bote_dinero < n:
+		return _no("sin_bote")
+	Game.bote_dinero -= n
+	Game.tienda.ingresar(n)
+	Net.hogar._difundir_bote()
+	return _si(n)
+
+
+# EN LA PELEA: beber una pocion o untar el arma. [ruta]
+static func _op_gastar_consumible(a: Array) -> Dictionary:
+	var c: Resource = _recurso(a, 0)
+	if not (c is ConsumableData):
+		return _no("datos")
+	return _si() if Game.consumo.gastar_consumible(c as ConsumableData) else _no("no_tienes")
+
+
+# EN LA PELEA: cargar municion de la bolsa, la mejor primero. [ruta, cuantas] -> res = las calidades sacadas (las
+# calcula la sala con TU bolsa: antes las mandaba el cliente y la sala se las creia).
+static func _op_sacar_municion(a: Array) -> Dictionary:
+	var md: Resource = _recurso(a, 0)
+	var n: int = _entero(a, 1, 1, 999)
+	if not (md is MunicionData) or n <= 0:
+		return _no("datos")
+	var cals: Array = Game.consumo.sacar_municion_de_bolsa(md as MunicionData, n)
+	return _si(cals) if not cals.is_empty() else _no("no_tienes")
 
 
 # ============================================================

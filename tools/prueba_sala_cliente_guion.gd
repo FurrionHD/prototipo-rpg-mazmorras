@@ -109,7 +109,7 @@ func _guion_a() -> void:
 	ok(await _hasta(func(): return Net._num_humanos == 2, 60.0), "B ya esta dentro: somos %d" % Net._num_humanos)
 	await _esperar(1.0)
 	ok(Net.formacion.num_jugador(Identidad.id) == 1, "soy el P1 (la sala no ocupa numero)")
-	ok(Net.hogar.depositar_bote(30), "echo 30 al bote")
+	ok(bool((await Net.cartera.pedir("depositar_bote", [30])).get("ok", false)), "echo 30 al bote (lo hace la sala)")
 	ok(await _hasta(func(): return Net.hogar.bote_visible() == 30, 10.0), "el bote tiene 30")
 	await _esperar(6.0)   # que B tenga tiempo de verme dentro antes de irme
 	# "Cierro el juego": guardar por el camino del invitado y fuera. La sala tiene que seguir para B.
@@ -168,7 +168,7 @@ func _guion_l() -> void:
 # S: Ana, por Steam. Lo mismo que A hasta el bote (sin nadie a quien aceptar) y se va.
 func _guion_s() -> void:
 	ok(Game.money == 100 and Game.grupo.lider().nombre == "Ana", "soy Ana, con mis 100 monedas (%d)" % Game.money)
-	ok(Net.hogar.depositar_bote(30), "echo 30 al bote")
+	ok(bool((await Net.cartera.pedir("depositar_bote", [30])).get("ok", false)), "echo 30 al bote (lo hace la sala)")
 	ok(await _hasta(func(): return Net.hogar.bote_visible() == 30, 10.0), "el bote tiene 30")
 	print("[S] %s" % Net.tunel.resumen())
 	await Ventana.guardar_al_cerrar()
@@ -183,7 +183,8 @@ func _guion_b() -> void:
 	# A se va. Yo sigo dentro y la sala sigue viva.
 	ok(await _hasta(func(): return Net._num_humanos == 1, 90.0), "A se ha ido y yo sigo dentro")
 	ok(await _hasta(func(): return Net.hogar.bote_visible() == 30, 10.0), "veo los 30 que echo A")
-	Net.hogar.retirar_bote(10)
-	ok(await _hasta(func(): return Game.money == 10, 10.0), "saco 10 del bote")
+	ok(bool((await Net.cartera.pedir("retirar_bote", [10])).get("ok", false)), "la sala me deja sacar 10")
+	ok(Game.money == 10, "saco 10 del bote (%d)" % Game.money)
+	ok(String((await Net.cartera.pedir("retirar_bote", [999])).get("msg", "")) == "sin_bote", "y no mas de lo que hay")
 	await Ventana.guardar_al_cerrar()
 	Net.desconectar()
