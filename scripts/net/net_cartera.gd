@@ -96,6 +96,19 @@ func pedir(op: String, args: Array = []) -> Dictionary:
 	return espera["r"]
 
 
+# GASTAR UNO de mi bolsa fuera de la pelea (pocion, plato, libro, piedra). Con cerrojo: el segundo clic mientras la sala
+# contesta no gasta otro.
+var _gastando := false
+
+func gastar(c: ConsumableData) -> bool:
+	if c == null or _gastando:
+		return false
+	_gastando = true
+	var r: Dictionary = await pedir("gastar_consumible", [c.resource_path])
+	_gastando = false
+	return bool(r.get("ok", false))
+
+
 # Mi cartera de ahora, para el PUENTE ([] cuando se quite).
 func mia() -> Array:
 	if not PUENTE:

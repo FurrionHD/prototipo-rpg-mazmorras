@@ -140,7 +140,9 @@ func _preview_consumible(vb: VBoxContainer) -> void:
 
 
 func _on_usar(cons: ConsumableData, pj: PersonajeData = null) -> void:
-	Game.consumo.usar_consumible(cons, pj)   # poción -> se la bebe 'pj'; grimorio -> se estudia
+	await Game.consumo.usar_consumible(cons, pj)   # poción -> se la bebe 'pj'; grimorio -> se estudia
+	if not is_instance_valid(_menu) or not _menu.is_inside_tree():   # la piedra de retorno cierra el menu
+		return
 	_menu._rebuild()
 
 

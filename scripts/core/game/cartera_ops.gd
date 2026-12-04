@@ -18,9 +18,9 @@ const _Catalogo := preload("res://scripts/core/game/catalogo_tienda.gd")
 
 const OPS: Array[String] = ["comprar_consumible", "comprar_lote", "comprar_comida", "vender_material",
 	"vender_consumible", "vender_cristales", "depositar_bote", "retirar_bote", "gastar_consumible", "sacar_municion"]
-# LAS DE LA PELEA: las pide la PROPIA SALA al resolver tu turno (beber, untar, cargar municion: ver
+# LAS QUE SOLO PIDE LA SALA al resolver tu turno (cargar municion: ver
 # peticiones_red.aplicar_accion_remota), nunca el cliente por su cuenta (net_cartera._pedir_op las rechaza).
-const SOLO_SALA: Array[String] = ["gastar_consumible", "sacar_municion"]
+const SOLO_SALA: Array[String] = ["sacar_municion"]
 
 
 static func ejecutar(op: String, args: Array) -> Dictionary:
@@ -149,7 +149,7 @@ static func _op_retirar_bote(a: Array) -> Dictionary:
 	return _si(n)
 
 
-# EN LA PELEA: beber una pocion o untar el arma. [ruta]
+# GASTAR UNO: beber o untar en la pelea (lo pide la sala) y usar algo fuera de ella (net_cartera.gastar). [ruta]
 static func _op_gastar_consumible(a: Array) -> Dictionary:
 	var c: Resource = _recurso(a, 0)
 	if not (c is ConsumableData):

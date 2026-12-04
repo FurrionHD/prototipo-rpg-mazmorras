@@ -237,24 +237,24 @@ func usar_consumible(c: ConsumableData, pj: PersonajeData = null) -> bool:
 	if c == null:
 		return false
 	if c.es_vuelta_pueblo():
-		return volver_al_pueblo_con_objeto(c)
+		return await volver_al_pueblo_con_objeto(c)
 	# Un cebo no se "usa": se PONE, y solo hay un sitio donde eso significa algo (el estanque). Aqui
 	# se planta para que el boton de Usar del inventario no se lo trague sin hacer nada.
 	if c.es_cebo():
 		return false
 	if c.es_grimorio():
-		return aprender_de_grimorio(c, pj)
+		return await aprender_de_grimorio(c, pj)
 	# El TOCHO va ANTES que el plato y la poción y DESPUES del grimorio: un tocho no lleva hechizo
 	# (si lo llevara seria un grimorio de verdad) y tiene los campos de poción a 0, asi que si cayera
 	# al final se lo tragaria beber_pocion_fuera y no pasaria nada al pulsar Leer.
 	if c.es_tocho():
-		return leer_tocho(c, pj)
+		return await leer_tocho(c, pj)
 	# El ANTIDOTO va por la misma puerta que el plato aunque se beba: los dos ponen un estado y ya,
 	# y beber_pocion_fuera lo rechazaria de plano -- su primer filtro es "¿te hace falta vida o
 	# mana?", y un antidoto no da ni lo uno ni lo otro.
 	if c.es_plato() or c.es_brebaje_de_estado():
-		return comer_plato(c, pj)
-	return beber_pocion_fuera(c, pj)
+		return await comer_plato(c, pj)
+	return await beber_pocion_fuera(c, pj)
 
 
 # COMERSE UN PLATO (cocina). Le pone su estado largo (20 min) al que elijas del grupo, y solo a el:
@@ -270,7 +270,7 @@ func comer_plato(c: ConsumableData, pj: PersonajeData = null) -> bool:
 	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	if p == null:
 		return false
-	if not gastar_consumible(c):
+	if not await Net.cartera.gastar(c):   # (04/12) lo gasta la sala; el efecto, aqui (tanda 4)
 		return false
 	# Se monta un Combatant de usar y tirar SOLO para reutilizar apply_status: es quien sabe de
 	# inmunidades, de familias excluyentes y de stack_modes. Duplicar esa logica aqui seria pedir que
@@ -332,7 +332,7 @@ func volver_al_pueblo_con_objeto(c: ConsumableData) -> bool:
 		print("[retorno] %s no llega tan hondo: alcanza hasta el piso %d y estas en el %d." % [
 			c.nombre, c.piso_max_vuelta, Game.current_floor])
 		return false
-	if not gastar_consumible(c):
+	if not await Net.cartera.gastar(c):   # (04/12) lo gasta la sala; el efecto, aqui (tanda 4)
 		return false
 	var desde: int = Game.current_floor
 	Game.menus_juego.cerrar_menu()   # lo usas DESDE el inventario: sin esto llegas al pueblo congelado y en pausa
@@ -412,7 +412,7 @@ func aprender_de_grimorio(c: ConsumableData, pj: PersonajeData = null) -> bool:
 	if Game.saber.hechizos_sabidos(p).has(c.spell):
 		print("[grimorio] %s ya se sabe %s: no abre el libro." % [p.nombre, c.spell.nombre])
 		return false
-	if not gastar_consumible(c):
+	if not await Net.cartera.gastar(c):   # (04/12) lo gasta la sala; el efecto, aqui (tanda 4)
 		return false
 	# Un grimorio tambien es un LIBRO: su texto queda en la biblioteca igual que el de un tocho. Va
 	# aqui y no en leer_tocho porque el grimorio nunca pasa por ahi (usar_consumible lo desvia antes),
@@ -459,7 +459,7 @@ func leer_tocho(c: ConsumableData, pj: PersonajeData = null) -> bool:
 	if not c.es_tomo_sabio() and Game.gacha.tomo_leido(c.tomo_id):
 		print("[tocho] %s ya está en la biblioteca: no se abre otra vez." % c.nombre)
 		return false
-	if not gastar_consumible(c):
+	if not await Net.cartera.gastar(c):   # (04/12) lo gasta la sala; el efecto, aqui (tanda 4)
 		return false
 	var nuevo: bool = not Game.gacha.tomo_leido(c.tomo_id)
 	Game.gacha.apuntar_en_biblioteca(c.tomo_id)
@@ -500,7 +500,7 @@ func beber_pocion_fuera(c: ConsumableData, pj: PersonajeData = null) -> bool:
 		print("[objeto] A %s no le hace falta (o ya tiene cura en camino): no bebe la %s" % [
 			p.nombre, c.nombre])
 		return false
-	if not gastar_consumible(c):
+	if not await Net.cartera.gastar(c):   # (04/12) lo gasta la sala; el efecto, aqui (tanda 4)
 		return false
 	var partes: Array = []
 	# CURACION RECIBIDA por estados (plato de Remedios / Herida profunda). Dentro del combate esto lo
@@ -532,10 +532,10 @@ func beber_optima() -> bool:
 	for p in Game.party:
 		var bebio_pj: bool = false
 		var pv: ConsumableData = _pocion_menor_util(true, p)
-		if pv != null and beber_pocion_fuera(pv, p):
+		if pv != null and await beber_pocion_fuera(pv, p):
 			bebio_pj = true
 		var pm: ConsumableData = _pocion_menor_util(false, p)
-		if pm != null and beber_pocion_fuera(pm, p):
+		if pm != null and await beber_pocion_fuera(pm, p):
 			bebio_pj = true
 		if bebio_pj:
 			atendidos.append(p.nombre)

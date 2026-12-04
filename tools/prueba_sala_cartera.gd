@@ -154,6 +154,17 @@ func _ready() -> void:
 	ok(Game.money == dinero - precio * cuantas, "y se cobra una vez (%d)" % Game.money)
 	ok(_pociones() == 3 + cuantas, "con sus pociones (%d)" % _pociones())
 
+	# --- 5b) Usar una fuera de la pelea, con DOS clics seguidos: se gasta una ---
+	var lider: PersonajeData = Game.grupo.lider()
+	lider.heal_left = 0.0
+	lider.current_hp = 1.0
+	var habia: int = _pociones()
+	Game.consumo.usar_consumible(load(POCION), lider)
+	Game.consumo.usar_consumible(load(POCION), lider)
+	await _hasta(func(): return not Net.cartera._gastando, 10.0)
+	ok(_pociones() == habia - 1, "dos clics gastan UNA pocion (%d de %d)" % [_pociones(), habia])
+	ok(lider.heal_left > 0.0 or lider.current_hp > 1.0, "y me cura")
+
 	# --- 6) Vender ---
 	var antes: int = Game.money
 	var tengo: int = _pociones()

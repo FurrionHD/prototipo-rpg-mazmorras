@@ -129,14 +129,14 @@ func _probar_leer() -> void:
 	Game.consumables[c] = 2
 
 	_ok("de partida la biblioteca está vacía", Game.gacha.tomos_leidos() == 0)
-	_ok("se lee", Game.consumo.leer_tocho(c, p))
+	_ok("se lee", await Game.consumo.leer_tocho(c, p))
 	_ok("y se ha gastado (quedaba 1)", int(Game.consumables.get(c, 0)) == 1)
 	_ok("queda apuntado en la biblioteca", Game.gacha.tomo_leido(c.tomo_id))
 	_ok("la biblioteca tiene 1 entrada", Game.gacha.tomos_leidos() == 1)
 
 	# EL REPETIDO DE RELLENO: no pasa nada, y sobre todo NO SE GASTA. Que siga en la bolsa es lo
 	# importante: es lo unico que te deja venderlo o guardarlo en el baul.
-	_ok("un relleno repetido NO se lee", not Game.consumo.leer_tocho(c, p))
+	_ok("un relleno repetido NO se lee", not await Game.consumo.leer_tocho(c, p))
 	_ok("y NO se gasta (sigue quedando 1)", int(Game.consumables.get(c, 0)) == 1)
 	_ok("la biblioteca sigue con 1", Game.gacha.tomos_leidos() == 1)
 
@@ -144,7 +144,7 @@ func _probar_leer() -> void:
 	# propia (si no, un dia dejarian de decir lo mismo).
 	Game.consumables[c] = 0
 	Game.biblioteca.clear()
-	_ok("sin ejemplares no se lee", not Game.consumo.leer_tocho(c, p))
+	_ok("sin ejemplares no se lee", not await Game.consumo.leer_tocho(c, p))
 
 
 # --- 4) El tomo de sabiduria enseña; el de relleno no ---
@@ -157,14 +157,14 @@ func _probar_sabiduria() -> void:
 
 	Game.consumables[basura] = 1
 	var antes_b: float = float(lector.ability_internal["magia"])
-	Game.consumo.leer_tocho(basura, lector)
+	await Game.consumo.leer_tocho(basura, lector)
 	_ok("el de relleno no enseña nada",
 		is_equal_approx(float(lector.ability_internal["magia"]), antes_b))
 
 	Game.consumables[sabio] = 1
 	var antes_s: float = float(lector.ability_internal["magia"])
 	var antes_otro: float = float(otro.ability_internal["magia"])
-	Game.consumo.leer_tocho(sabio, lector)
+	await Game.consumo.leer_tocho(sabio, lector)
 	_ok("el de sabiduría sube la magia del que lo lee",
 		float(lector.ability_internal["magia"]) > antes_s)
 	_ok("y NO la de otro del grupo",
@@ -177,7 +177,7 @@ func _probar_sabiduria() -> void:
 	# Es la diferencia exacta con el de relleno, y por eso se prueban las dos juntas.
 	Game.consumables[sabio] = 1
 	var antes_re: float = float(lector.ability_internal["magia"])
-	_ok("un sabio repetido SÍ se relee", Game.consumo.leer_tocho(sabio, lector))
+	_ok("un sabio repetido SÍ se relee", await Game.consumo.leer_tocho(sabio, lector))
 	_ok("y vuelve a enseñar", float(lector.ability_internal["magia"]) > antes_re)
 	_ok("pero gasta el ejemplar", int(Game.consumables.get(sabio, 0)) == 0)
 
@@ -189,7 +189,7 @@ func _probar_secciones() -> void:
 	var g: ConsumableData = _grimorios[0]
 	var p := PersonajeData.new()
 	Game.consumables[g] = 1
-	_ok("se estudia el grimorio", Game.consumo.aprender_de_grimorio(g, p))
+	_ok("se estudia el grimorio", await Game.consumo.aprender_de_grimorio(g, p))
 	_ok("aprende su hechizo", Game.saber.hechizos_sabidos(p).has(g.spell))
 	_ok("y ADEMAS queda en la biblioteca", Game.gacha.tomo_leido(g.tomo_id))
 
@@ -198,10 +198,10 @@ func _probar_secciones() -> void:
 	# dinero a la basura. Va con OTRO personaje al lado para dejar claro que el bloqueo es POR
 	# PERSONA y no global.
 	Game.consumables[g] = 1
-	_ok("el mismo personaje NO puede volver a estudiarlo", not Game.consumo.aprender_de_grimorio(g, p))
+	_ok("el mismo personaje NO puede volver a estudiarlo", not await Game.consumo.aprender_de_grimorio(g, p))
 	_ok("y el libro NO se gasta (queda para el baúl)", int(Game.consumables.get(g, 0)) == 1)
 	var otro := PersonajeData.new()
-	_ok("pero OTRO del grupo sí puede", Game.consumo.aprender_de_grimorio(g, otro))
+	_ok("pero OTRO del grupo sí puede", await Game.consumo.aprender_de_grimorio(g, otro))
 
 	# LO QUE EL GACHA VA A PREGUNTAR (2c). Solo el relleno leido se descarta; el grimorio y el
 	# sabio entran en la bolsa siempre, porque los dos siguen sirviendo para algo.

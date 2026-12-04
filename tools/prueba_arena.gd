@@ -108,7 +108,7 @@ func _correr() -> void:
 	_ok("Limpiar la deja vacia", get_tree().get_nodes_in_group("enemy").is_empty())
 
 	# 3) HACER COSAS DENTRO: comer, ganar excelia, dinero y un material.
-	_ok("me como un plato", Game.consumo.comer_plato(plato, lider))
+	_ok("me como un plato", await Game.consumo.comer_plato(plato, lider))
 	lider.ability_internal["fuerza"] = fuerza_antes + 500.0
 	Game.money = dinero_antes + 12345
 	var mat: MaterialItem = null
