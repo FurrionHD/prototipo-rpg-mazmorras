@@ -22,6 +22,7 @@ var _mal := 0
 
 
 func _ready() -> void:
+	StatusEffects.techo = 1.0   # sin el techo del 95 %: con el, un estado de cada 20 no entraba y fallaba la prueba
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var hueco := Node.new()
 	get_tree().root.add_child(hueco)
@@ -214,6 +215,8 @@ func _paso() -> void:
 	ida.vuelve = true
 	ida.infalible = true
 	await _colocar(yo, [50.0, 140.0, 170.0])
+	for x in combat._enemies:   # (04/12, banco e03ab949) que nadie actue en medio: una Cornada le empujo a mitad de la vuelta
+		combat._gauge[x] = 0.0
 	var sitio: Vector2 = t.pos_de(yo)
 	var hp0: float = es[0].current_hp
 	_lanzar(ida, t.pies_de(yo) + lado * 60.0)
