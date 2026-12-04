@@ -683,11 +683,6 @@ func _tras_quitar() -> void:
 		if is_alive():
 			apply_status(StatusEffects.Id.LENTO, t_c)
 			print("[estado] %s: la conmocion le deja Lento %d turno(s)" % [nombre, t_c])
-	if not _deshielo_pendiente:
-		return
-	_deshielo_pendiente = false
-	if is_alive():
-		apply_status(StatusEffects.Id.DESHIELO)
 
 
 # Tick AL INICIO del turno de este combatiente: aplica el DoT de todos sus estados,
@@ -923,9 +918,6 @@ func quitar_estado(id: int) -> bool:
 			statuses.remove_at(i)
 			_al_quitar_status(inst)
 			fuera = true
-	if fuera and id == StatusEffects.Id.CONGELADO:
-		_deshielo_pendiente = true
-		_tras_quitar()
 	return fuera
 
 # LE QUEMAN EL MUSGO DE LA CHEPA (31/10, el Jabali ancestral): si lo tiene y aun no se lo han quemado. True si arde ahora.

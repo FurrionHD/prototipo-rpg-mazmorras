@@ -75,7 +75,7 @@ func difundir_charco(snap: Array, charco: Node = null) -> void:
 				_tick_charco.rpc_id(peer_id, snap)
 
 
-@rpc("any_peer", "call_remote", "unreliable_ordered")
+@rpc("authority", "call_remote", "unreliable_ordered")
 func _tick_charco(snap: Array) -> void:
 	if _charco != null and is_instance_valid(_charco):
 		_charco.aplicar_red(snap)
@@ -149,7 +149,7 @@ func avisar_mordida(a_quien: int, nonce: int) -> void:
 		_pez_pica.rpc_id(a_quien, nonce)
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
+@rpc("authority", "call_remote", "reliable", Canal.MUNDO)
 func _pez_pica(nonce: int) -> void:
 	if _charco != null and is_instance_valid(_charco):
 		_charco.me_ha_picado(nonce)

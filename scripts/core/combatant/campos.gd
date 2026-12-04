@@ -957,10 +957,6 @@ var acierto_siguiente: float = 0.0
 var _hp_escalado_por: Dictionary = {}
 
 
-# EL DESHIELO (12/11): se vaya como se vaya el Congelado (se le acaba, se rompe, se derrite), detras viene el Deshielo:
-# dos turnos sin poder volver a congelarte. Para ti y para los enemigos.
-var _deshielo_pendiente: bool = false
-
 var _conmocion_pendiente: int = 0
 
 
@@ -996,6 +992,7 @@ const UMBRAL_CONTROL := {
 	StatusEffects.Id.MIEDO: [3, 4, 5, 6],
 	StatusEffects.Id.PARALISIS: [3, 4, 5, 6],
 	StatusEffects.Id.DERRIBADO: [3, 4, 5, 6],
+	StatusEffects.Id.CONGELADO: [3, 4, 5, 6],   # (05/12) antes entraba directo y lo frenaba el Deshielo
 }
 const CONTROL_SUBE := 1.25
 const CONTROL_RESET := 4   # turnos suyos sin caer para que su barra vuelva un escalon atras

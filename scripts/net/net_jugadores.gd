@@ -161,7 +161,7 @@ func avisar_combate(peleando: bool) -> void:
 		_rel_peleando.rpc_id(1, peleando)
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
+@rpc("authority", "call_remote", "reliable", Canal.CONTROL)
 func _set_peleando(emisor: int, peleando: bool) -> void:
 	if Net._peers.has(emisor):
 		Net._peers[emisor]["peleando"] = peleando
@@ -212,7 +212,7 @@ func _repartir_impacto(de: int, pos: Vector2) -> void:
 			_impacto.rpc_id(pid, de, pos)
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
+@rpc("authority", "call_remote", "reliable", Canal.CONTROL)
 func _impacto(de: int, pos: Vector2) -> void:
 	Game.arena_mapa.impacto_ajeno(de, pos)
 
@@ -244,7 +244,7 @@ func _repartir_zona(de: int, anfitrion: int, r: Array, mascara: PackedByteArray)
 			_zona.rpc_id(pid, de, anfitrion, r, mascara)
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
+@rpc("authority", "call_remote", "reliable", Canal.CONTROL)
 func _zona(de: int, anfitrion: int, r: Array, mascara: PackedByteArray) -> void:
 	if r.size() != 4:
 		return
@@ -307,7 +307,7 @@ func _alcanza_la_piedra(lugar: String, piso_max: int) -> bool:
 	return int(lugar.substr(5)) <= piso_max
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
+@rpc("authority", "call_remote", "reliable", Canal.CONTROL)
 func _ofrecer_retorno(piso_max: int, quien: String) -> void:
 	Game.consumo.recibir_oferta_retorno(quien, piso_max)
 
@@ -359,7 +359,7 @@ func _datos_grupo() -> Array:
 	return datos
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
+@rpc("authority", "call_remote", "reliable", Canal.CONTROL)
 func _set_grupo(emisor: int, z: Array) -> void:
 	if not Net._peers.has(emisor):
 		return
@@ -437,7 +437,7 @@ func _mis_imbues() -> PackedInt32Array:
 	return out
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
+@rpc("authority", "call_remote", "reliable", Canal.CONTROL)
 func _set_imbue(emisor: int, elems: PackedInt32Array) -> void:
 	if not Net._peers.has(emisor):
 		return
@@ -549,7 +549,7 @@ func anunciar_fx_cura(que: int) -> void:
 		_rel_fx_cura.rpc_id(1, que, Net._mi_lugar)
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
+@rpc("authority", "call_remote", "reliable", Canal.CONTROL)
 func _set_fx_cura(emisor: int, que: int) -> void:
 	var viejo = _circulos_cura.get(emisor)   # SIN tipar: puede estar liberado
 	if viejo != null and is_instance_valid(viejo):
@@ -590,7 +590,7 @@ func anunciar_circulo(ruta: String, dichas: int, fin: int) -> void:
 		_rel_circulo.rpc_id(1, IdsRed.de(ruta), dichas, fin, Net._mi_lugar)
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
+@rpc("authority", "call_remote", "reliable", Canal.CONTROL)
 func _set_circulo(emisor: int, hechizo: int, dichas: int, fin: int) -> void:
 	var a = Net._avatares.get(emisor)   # SIN tipar: puede estar liberado
 	if a == null or not is_instance_valid(a) or not (a is Node2D):
@@ -687,7 +687,7 @@ func _rel_barras(filas: Array) -> void:
 			_set_barras.rpc_id(pid, de, filas)
 
 
-@rpc("any_peer", "call_remote", "unreliable_ordered")
+@rpc("authority", "call_remote", "unreliable_ordered")
 func _set_barras(emisor: int, filas: Array) -> void:
 	# Solo del host (o del propio host, que la llama dentro del RPC del que la manda: ahi el remitente es el otro).
 	if (not Net.es_host and multiplayer.get_remote_sender_id() != 1) or not Net._peers.has(emisor):
@@ -740,7 +740,7 @@ func anunciar_luz() -> void:
 		_rel_luz.rpc_id(1, r)
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
+@rpc("authority", "call_remote", "reliable", Canal.CONTROL)
 func _set_luz(emisor: int, radio: float) -> void:
 	if not Net._peers.has(emisor):
 		return
@@ -787,7 +787,7 @@ func anunciar_canto(texto: String, color: Color) -> void:
 		_rel_canto.rpc_id(1, texto, color, Net._mi_lugar)
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
+@rpc("authority", "call_remote", "reliable", Canal.CONTROL)
 func _set_canto(emisor: int, texto: String, color: Color) -> void:
 	var a = Net._avatares.get(emisor)   # SIN tipar: puede estar liberado
 	if a == null or not is_instance_valid(a) or not a.has_method("cantar"):
@@ -826,7 +826,7 @@ func anunciar_conjuro(objetivo: Node, color: Color, spell: SpellData = null) -> 
 		_rel_conjuro.rpc_id(1, id, color, hechizo, Net._mi_lugar)
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
+@rpc("authority", "call_remote", "reliable", Canal.CONTROL)
 func _set_conjuro(emisor: int, id: int, color: Color, hechizo: int = 0) -> void:
 	var a = Net._avatares.get(emisor)
 	var obj = Net.enemigos._enem_nodos.get(id)

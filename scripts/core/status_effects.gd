@@ -62,7 +62,7 @@ enum Id { VENENO, SANGRADO, QUEMADURA, LENTO, DEBIL, VULNERABLE, FORTALEZA, ATUR
 	PARALISIS, ENCAPULLADO,
 	IMANTADO, ADHERIDO, LIMADURAS, EN_VUELO, ORBITA, CORAZA_IMAN, ELITROS, UNA_CABEZA,
 	INFECTADO, FLORECIDO,
-	CONGELADO, DESHIELO,
+	CONGELADO, DESHIELO,   # (05/12) el DESHIELO ya no existe (la barra del Congelado hace su papel); su hueco se queda: los demas guardan su numero
 	OJOS_INSOMNES, CONCENTRACION,
 	COSTRA_SANGRE, SED_MANA,
 	A_OSCURAS, BEBE_LUZ, RACIMO,
@@ -281,7 +281,7 @@ static func prob_final(prob_base: float, atacante, objetivo, id: int,
 # control total, entra aqui.
 # La PARALISIS (03/11) tambien: resiste como un control y gasta su escalon, pero solo te quita el turno si falla la
 # tirada; por eso no lleva is_stun, y una carga solo se corta el turno que la falla (ver Combatant.tick_statuses).
-const CONTROL := [Id.ATURDIDO, Id.MIEDO, Id.PARALISIS, Id.DERRIBADO]   # (01/12) el Derribado tambien va por barra
+const CONTROL := [Id.ATURDIDO, Id.MIEDO, Id.PARALISIS, Id.DERRIBADO, Id.CONGELADO]   # (01/12) el Derribado y (05/12) el Congelado, tambien por barra
 
 static func es_control(id: int) -> bool:
 	return CONTROL.has(id)

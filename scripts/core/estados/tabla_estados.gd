@@ -382,18 +382,14 @@ static var DEFS: Dictionary = {
 	},
 	# CONGELADO (12/11, la tabla de reacciones del 10/11): Mojado + un golpe de Hielo. Pierdes el turno entero; un golpe
 	# fisico lo rompe (+50 % y te suelta), el rayo lo revienta en esquirlas a los de al lado y el fuego lo derrite (te deja
-	# Mojado). Al irse, por lo que sea, DESHIELO: dos turnos sin poder volver a congelarte (Combatant._tras_quitar).
+	# Mojado). (05/12) Va por su barra de control, como los demas: 3 cargas por golpe de hielo sobre mojado.
 	StatusEffects.Id.CONGELADO: {
 		"id": StatusEffects.Id.CONGELADO, "nombre": "Congelado", "icono": "🧊", "color": Color(0.55, 0.8, 1.0),
 		"turns": 1, "is_stun": true,
 		"debuff": true,
 		"descripcion": "Metido en un bloque de hielo: pierde el turno entero. Un golpe físico lo rompe y le pega más; el rayo lo revienta en esquirlas contra los de al lado y el fuego lo derrite.",
 	},
-	StatusEffects.Id.DESHIELO: {
-		"id": StatusEffects.Id.DESHIELO, "nombre": "Deshielo", "icono": "💦", "color": Color(0.5, 0.75, 0.95),
-		"turns": 2, "inmune": [StatusEffects.Id.CONGELADO],
-		"descripcion": "Aún chorrea del hielo de antes: no se le puede volver a congelar.",
-	},
+
 	# LAS PASIVAS QUE SE VEN (12/11, el jefe: "en la ficha del enemigo al inspeccionarlo... como buff permanente e
 	# indisipable, para que se vea visualmente"). Las pone su mutacion al nacer (MutacionData.pasivas_visibles): no se
 	# gastan con los turnos ("pasiva": true, ver Combatant.tick_statuses), salen con "∞" y NO SE PUEDEN DISIPAR (ver

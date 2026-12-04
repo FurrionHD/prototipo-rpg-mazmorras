@@ -6,6 +6,7 @@
 # ============================================================
 extends Node
 
+const _Vale := preload("res://scripts/net/vale_sala.gd")
 const _Montar := preload("res://scripts/core/game/ficha_montar.gd")
 
 # El canal de cada mensaje (ver net_canales.gd: por que va cada uno en el suyo).
@@ -541,7 +542,7 @@ func desgaste_de_ausente(ident: String, lote: Array) -> void:
 
 @rpc("any_peer", "call_remote", "reliable", Canal.PARTIDA)
 func _desgaste_de_ausente(ident: String, lote: Array) -> void:
-	if not Net.es_host:
+	if not Net.es_host or (multiplayer.get_remote_sender_id() != 0 and _Vale.lo_lleva_la_sala("lo vivido por otro")):
 		return
 	var vivo: int = Net.peer_de_identidad(ident)
 	if vivo != 0:
@@ -708,7 +709,7 @@ func recoger_estados(cerrando: bool = false) -> void:
 
 
 # El host pide lo mio. Corre en el INVITADO.
-@rpc("any_peer", "call_remote", "reliable", Canal.PARTIDA)
+@rpc("authority", "call_remote", "reliable", Canal.PARTIDA)
 func _dame_tu_estado(cerrando: bool, barrera: int = 0) -> void:
 	if Net.es_host:
 		return
@@ -880,7 +881,7 @@ func mandar_alta_jugador(jd: JugadorData) -> void:
 	_alta_jugador.rpc_id(1, jd_a_red(jd_a_dict(jd)))
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.PARTIDA)
+@rpc("authority", "call_remote", "reliable", Canal.PARTIDA)
 func _crea_tu_personaje(nombre_mundo: String) -> void:
 	Net.fase_entrada("creando")   # lo hace la persona: sin plazo
 	Net.estado_cambiado.emit("Es tu primera vez en este mundo: crea tu personaje.")
@@ -900,7 +901,7 @@ func _alta_personaje(z: Array) -> void:
 	var identidad := String(Net._identidades.get(quien, ""))
 	if identidad == "":
 		return
-	var pj: PersonajeData = pj_de_dict(d, false)   # su equipo es SUYO, no del baul de la sala
+	var pj: PersonajeData = _Vale.recien_creado(pj_de_dict(d, false))   # su equipo es SUYO, no del baul de la sala
 	pj.es_original = true       # EL personaje de esa persona en este mundo (su referencia)
 	pj.dueno = identidad
 	# Red de seguridad para clientes de versiones anteriores, que mandaban el uid vacio (no pasaban
@@ -981,7 +982,7 @@ var donde_volver: Dictionary = {}
 
 
 # El host le da al invitado SU jugador de este mundo. Corre en el CLIENTE.
-@rpc("any_peer", "call_remote", "reliable", Canal.PARTIDA)
+@rpc("authority", "call_remote", "reliable", Canal.PARTIDA)
 func _tu_jugador(z: Array, semilla: int, donde: Dictionary = {}) -> void:
 	var d: Dictionary = jd_de_red(Net.unzip_dict(z))
 	donde_volver = donde

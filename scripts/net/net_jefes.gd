@@ -7,6 +7,7 @@
 extends Node
 
 # El canal de cada mensaje (ver net_canales.gd: por que va cada uno en el suyo).
+const _Vale := preload("res://scripts/net/vale_sala.gd")
 const Canal := preload("res://scripts/net/net_canales.gd")
 
 # JEFES caidos de la sesion: piso -> unix time (reloj de pared) en que cayo. Mismo mecanismo que
@@ -46,7 +47,7 @@ func avisar_boss_caido(piso: int) -> void:
 
 @rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
 func _pedir_sellar_boss(piso: int) -> void:
-	if Net.es_host:
+	if Net.es_host and not _Vale.lo_lleva_la_sala("un jefe caido"):
 		_sellar_boss_host(piso)
 
 
@@ -65,7 +66,7 @@ func _sellar_boss_host(piso: int) -> void:
 		piso, roundi(float(Game.reloj_jefes.BOSS_RESPAWN.get(piso, 0.0)))])
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
+@rpc("authority", "call_remote", "reliable", Canal.MUNDO)
 func _marcar_boss(piso: int, muerto: bool, restan: float = -1.0) -> void:
 	if muerto:
 		# Quien MANDA la decision sigue siendo el host (esta clave puesta = el jefe esta muerto). Lo
@@ -132,7 +133,7 @@ func boss_restante(piso: int) -> float:
 # Corre en TODOS: apunta el hito de mundo y, si estoy en ESE piso, abre sus salidas (la escalera
 # de bajada y la puerta al pueblo). Sin esto, el compañero que estaba en la sala del jefe nunca
 # veria aparecer la bajada.
-@rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
+@rpc("authority", "call_remote", "reliable", Canal.MUNDO)
 func _boss_caido(piso: int) -> void:
 	Game.reloj_jefes.marcar_boss_derrotado(piso)
 	if Net.pisos.mi_piso() != piso:

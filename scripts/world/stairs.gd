@@ -12,6 +12,10 @@
 extends Node2D
 
 const _Pisos := preload("res://scripts/world/pisos_abiertos.gd")
+const _Derrumbe := preload("res://scripts/fx/derrumbe_sprites.gd")
+
+var piso_abajo: int = 0   # a que piso baja (lo pone actores.gd); 0 = al siguiente del mio
+var radio_extra: float = 0.0   # lo que choca: la tecla llega desde su borde
 
 var sube: bool = false   # false = baja un piso; true = sube uno
 
@@ -24,6 +28,8 @@ func _ready() -> void:
 
 # Lo que dice el boton flotante del HUD al tenerlo a mano (ver player.texto_interaccion).
 func texto_interaccion() -> String:
+	if hundida():
+		return "Mirar el derrumbe"
 	return ("Subir al piso %d" % (Game.current_floor - 1)) if sube else ("Bajar al piso %d" % (Game.current_floor + 1))
 
 
@@ -36,7 +42,7 @@ func interact_with_player() -> void:
 		return   # en el piso 1 no hay escalera de subir: ahi esta la puerta al pueblo
 	if Game.en_pelea.hay_pelea_en_pantalla() or Net.peleas.espejando():
 		return   # en pelea no se viaja (la sala tampoco lo daria: Net.pisos._conceder_piso)
-	if not sube and _Pisos.cerrado(Game.current_floor + 1):
+	if hundida():
 		_Pisos.avisar()
 		return
 	# OJO con el segundo flag: 'por_la_bajada' NO significa "voy hacia abajo", significa "llego por
@@ -47,7 +53,16 @@ func interact_with_player() -> void:
 	Net.pisos.solicitar_piso(Game.current_floor + (-1 if sube else 1), sube)
 
 
+# LA BAJADA A UN PISO QUE AUN NO ESTA ABIERTO: se ha venido abajo el techo encima (pisos_abiertos.gd).
+func hundida() -> bool:
+	return not sube and _Pisos.cerrado(piso_abajo if piso_abajo > 0 else Game.current_floor + 1)
+
+
 func _crear_aspecto() -> void:
+	if hundida():
+		_Derrumbe.montar(self)
+		radio_extra = _Derrumbe.RADIO
+		return
 	# Integradas en el suelo (EscaleraSprites): la bajada es un hueco en el piso y la subida un tramo de
 	# peldaños que sale de el hasta un arco con luz. Antes eran la misma caja con marco, con la luz al reves.
 	EscaleraSprites.montar(self, "sube" if sube else "baja")

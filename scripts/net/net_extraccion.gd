@@ -76,7 +76,7 @@ func _responder_extraccion(quien: int, id: int, ok: bool) -> void:
 
 
 # Corre en QUIEN PIDIO extraer: si se la han dado, se abre el minijuego sobre SU cuerpo espejado.
-@rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
+@rpc("authority", "call_remote", "reliable", Canal.MUNDO)
 func _extraccion_concedida(id: int, ok: bool) -> void:
 	_extraccion_pidiendo = false   # la peticion ya no esta en vuelo, salga bien o mal
 	if not ok:
@@ -192,7 +192,7 @@ func _lugar_de(id: int) -> String:
 	return String((Net.enemigos._enemigos.get(id, {}) as Dictionary).get("lugar", ""))
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
+@rpc("authority", "call_remote", "reliable", Canal.MUNDO)
 func _set_extrayendo(d: Dictionary) -> void:
 	_extrayendo = d.duplicate()
 

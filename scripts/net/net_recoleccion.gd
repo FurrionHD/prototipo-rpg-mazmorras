@@ -85,7 +85,7 @@ func _resolver_veta(celda: Vector2i, piso: int, quien: int) -> void:
 		_veta_concedida.rpc_id(quien, celda)
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
+@rpc("authority", "call_remote", "reliable", Canal.MUNDO)
 func _veta_concedida(celda: Vector2i) -> void:
 	for n in get_tree().get_nodes_in_group("recolectable"):
 		if is_instance_valid(n) and n.celda == celda:
@@ -93,7 +93,7 @@ func _veta_concedida(celda: Vector2i) -> void:
 			return
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
+@rpc("authority", "call_remote", "reliable", Canal.MUNDO)
 func _veta_ocupada() -> void:
 	var hud: Node = get_tree().get_first_node_in_group("hud")
 	if hud != null and hud.has_method("mostrar_toast"):
@@ -142,7 +142,7 @@ func _registrar_agotado(celda: Vector2i, piso: int, retraso: float = 0.0) -> voi
 #
 # En el host esto corre justo despues de _registrar_agotado (que lo llama directo), asi que tiene que
 # sellar con el MISMO reloj o le pisaria el valor bueno al que se acaba de guardar en el save.
-@rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
+@rpc("authority", "call_remote", "reliable", Canal.MUNDO)
 func _agotar_celda(celda: Vector2i, piso: int, retraso: float = 0.0) -> void:
 	_agotados_sesion[_sitio(piso, celda)] = Game.reloj_pisos.reloj_mundo() + retraso
 	if not _llevo_el_piso(piso):
@@ -204,7 +204,7 @@ func _sembrar_agotados_del_save() -> void:
 # Corre en TODOS: se levanta el sello y, si estoy en ese piso, brota el nodo otra vez (con el
 # material RE-TIRADO, igual que en solitario). Si no estoy alli basta con soltar el sello: cuando
 # baje, el piso se construye y la celda vuelve a nacer sola.
-@rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
+@rpc("authority", "call_remote", "reliable", Canal.MUNDO)
 func _revivir_celda(celda: Vector2i, piso: int, nonce: int = 0) -> void:
 	_agotados_sesion.erase(_sitio(piso, celda))
 	# El nonce se APUNTA, no solo se usa: es lo que hace que el sub-tier con el que acaba de brotar

@@ -9,18 +9,20 @@ extends Control
 #
 # El alto es FIJO (dos filas; si un dia hay mas, se aprietan): como los chips, que entre o salga una barra no mueve nada.
 
-const ORDEN := [StatusEffects.Id.ATURDIDO, StatusEffects.Id.MIEDO, StatusEffects.Id.PARALISIS, StatusEffects.Id.DERRIBADO]
+const ORDEN := [StatusEffects.Id.ATURDIDO, StatusEffects.Id.MIEDO, StatusEffects.Id.PARALISIS, StatusEffects.Id.DERRIBADO, StatusEffects.Id.CONGELADO]
 const COLOR := {
 	StatusEffects.Id.ATURDIDO: Color8(240, 200, 70),
 	StatusEffects.Id.MIEDO: Color8(172, 112, 242),
 	StatusEffects.Id.PARALISIS: Color8(90, 200, 230),
 	StatusEffects.Id.DERRIBADO: Color8(220, 130, 60),
+	StatusEffects.Id.CONGELADO: Color8(170, 226, 255),
 }
 const ICONO := {
 	StatusEffects.Id.ATURDIDO: "res://assets/ui/estados/aturdido.png",
 	StatusEffects.Id.MIEDO: "res://assets/ui/estados/miedo.png",
 	StatusEffects.Id.PARALISIS: "res://assets/ui/estados/paralisis.png",
 	StatusEffects.Id.DERRIBADO: "res://assets/ui/estados/derribado.png",
+	StatusEffects.Id.CONGELADO: "res://assets/ui/estados/congelado.png",
 }
 const VACIO := Color8(66, 62, 80)
 const ALTO := 24.0        # dos filas de 12

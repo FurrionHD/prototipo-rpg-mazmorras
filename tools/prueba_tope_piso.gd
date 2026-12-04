@@ -27,8 +27,13 @@ func _ready() -> void:
 		_ok(false, "entro en el piso 12")
 		await _fin()
 		return
-	var baja: Node = preload("res://scripts/world/stairs.gd").new()
-	get_tree().current_scene.add_child(baja)
+	var bajas: Array = get_tree().get_nodes_in_group("escalera").filter(func(e): return not e.sube)
+	var baja: Node = bajas[0] if not bajas.is_empty() else null
+	if baja == null:   # (el guardian, sin vencer, aun no la deja ver)
+		baja = preload("res://scripts/world/stairs.gd").new()
+		baja.piso_abajo = 13
+		get_tree().current_scene.add_child(baja)
+	_ok(baja.hundida() and baja.has_node("ChoqueDerrumbe"), "la bajada del 12 esta bajo el derrumbe (%s)" % baja.texto_interaccion())
 	baja.interact_with_player()
 	await get_tree().process_frame
 	var cartel: Node = get_tree().get_first_node_in_group("aviso_pisos")
@@ -46,6 +51,7 @@ func _ready() -> void:
 	Net.pisos.solicitar_piso(11, true)
 	_ok(await j._hasta(func(): return Net.pisos.mi_piso() == 11, 40.0), "subir al 11, si")
 	await j._esperar(3.0)
+	_ok(get_tree().get_nodes_in_group("escalera").any(func(e): return not e.sube and not e.hundida()), "la del 11 esta abierta")
 	Net.pisos.solicitar_piso(12, false)
 	_ok(await j._hasta(func(): return Net.pisos.mi_piso() == 12, 40.0), "y volver a bajar al 12")
 	await _fin()

@@ -309,7 +309,7 @@ static func filas_de_tick(lote: Array) -> Array:
 	return filas
 
 
-@rpc("any_peer", "call_remote", "unreliable_ordered")
+@rpc("authority", "call_remote", "unreliable_ordered")
 func _tick_enemigos(lote: Array) -> void:
 	# Los bichos de MI pelea en el mapa (la que espejo): su sitio y su pose los pone la pantalla de combate con lo que le
 	# manda la sala de la pelea (el turno, los vuelos de las crias, quien se ve). El tick va por otro lado y con retraso:

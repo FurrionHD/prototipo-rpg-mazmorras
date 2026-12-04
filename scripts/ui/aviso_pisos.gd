@@ -1,6 +1,6 @@
 # ============================================================
 #  aviso_pisos.gd  (CanvasLayer creada por codigo desde pisos_abiertos.avisar)
-#  "AUN NO": la escalera que baja a los pisos que todavia no estan abiertos (04/12, la beta). Una frase y un boton, en la misma
+#  EL DERRUMBE: la escalera que baja a los pisos que todavia no estan abiertos (04/12, la beta). Dos frases y un boton, en la misma
 #  tarjeta que la pregunta de la pelea ajena (pregunta_pelea.gd). Se cierra con el boton, Escape o la tecla de actuar.
 # ============================================================
 extends CanvasLayer
@@ -34,8 +34,9 @@ func _ready() -> void:
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 12)
 	caja.add_child(vb)
-	vb.add_child(_texto("Estos pisos aún no están desbloqueados", 18, AMBAR))
-	vb.add_child(_texto("De momento la mazmorra llega hasta el piso %d. Lo de abajo está en obras." % _Pisos.ULTIMO, 14, Color(0.88, 0.88, 0.9)))
+	vb.add_child(_texto("El techo se ha venido abajo", 18, AMBAR))
+	vb.add_child(_texto("La bajada al piso %d está sepultada. Los mineros ya han venido a verla, han silbado muy despacio y han dicho que esto lleva su tiempo." % (_Pisos.ULTIMO + 1), 14, Color(0.88, 0.88, 0.9)))
+	vb.add_child(_texto("Los pisos de más abajo aún no están desbloqueados.", 13, Color(0.7, 0.7, 0.74)))
 	var b := Button.new()
 	b.text = "Entendido"
 	b.custom_minimum_size = Vector2(130, MenuScaffold._TRejillas.ALTO_BOTON)

@@ -7,6 +7,7 @@
 extends Node
 
 # El canal de cada mensaje (ver net_canales.gd: por que va cada uno en el suyo).
+const _Vale := preload("res://scripts/net/vale_sala.gd")
 const Canal := preload("res://scripts/net/net_canales.gd")
 
 # Una pelea EXISTE en la red: tiene id y una maquina que la EJECUTA (la de quien la abrio, porque
@@ -248,7 +249,7 @@ func empujar_pelea(nodo: Node, peer: int, emboscada: bool = true) -> bool:
 # Corre en EL QUE PELEA: monta el combate contra sus propios espejos, o los METE en la pelea que ya
 # tenga abierta (hito 5.4). Se les puede pasar tal cual a Game.en_pelea._abrir_pelea porque exponen
 # data/current_t/hp_restante y saben morir().
-@rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
+@rpc("authority", "call_remote", "reliable", Canal.COMBATE)
 func _pelea_resuelta(ids: Array, emboscada: bool = false, anfitrion: int = 0) -> void:
 	llegada._llega_pelea(ids, emboscada, anfitrion, 0)
 
@@ -267,7 +268,7 @@ func causante_alboroto(pe: PeleaViva = null) -> int:
 
 
 # Corre en EL QUE ATACA (o al que embisten): el host le dice que su pelea la ejecuta 'ejecutor'.
-@rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
+@rpc("authority", "call_remote", "reliable", Canal.COMBATE)
 func _pelea_en_ejecutor(ids: Array, emboscada: bool, ejecutor: int) -> void:
 	Medidor.marca("pelea", "cliente_ejecutor")
 	llegada._llega_pelea(ids, emboscada, 0, ejecutor)
@@ -363,7 +364,7 @@ func reasignar_reservas(ids: Array) -> void:
 
 @rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
 func _pedir_reasignacion(ids: Array, lugar: String, para: int) -> void:
-	if not Net.es_host:
+	if not Net.es_host or _Vale.lo_lleva_la_sala("reservar enemigos"):
 		return
 	llegada._encaminar_reasignacion(ids, lugar, para)
 
@@ -382,7 +383,7 @@ func resultado_bicho(id: int, ha_muerto: bool, hp: float) -> void:
 
 @rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
 func _pedir_resultado(id: int, ha_muerto: bool, hp: float, lugar: String) -> void:
-	if not Net.es_host:
+	if not Net.es_host or _Vale.lo_lleva_la_sala("el resultado de una pelea"):
 		return
 	llegada._encaminar_resultado(id, ha_muerto, hp, lugar)
 
@@ -391,7 +392,7 @@ func _pedir_resultado(id: int, ha_muerto: bool, hp: float, lugar: String) -> voi
 # Alguien se fue (o se le corto). Si tenia bichos RESERVADOS para su pelea, hay que soltarlos o se
 # quedan congelados para siempre: es el bug de las estatuas, pero por red. Lo difunde el host y lo
 # aplica cada dueño sobre los suyos.
-@rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
+@rpc("authority", "call_remote", "reliable", Canal.COMBATE)
 func _soltar_reservas_de(quien: int) -> void:
 	if not _soy_servidor():
 		return
@@ -581,7 +582,7 @@ func cerrar_pelea(derrotados: Array = [], pe: PeleaViva = null) -> void:
 # morir en solitario (decision del usuario: en multi los jugadores mueren de verdad, no se quedan a
 # 1 de vida). Primero cierra su espejo (recoge la capa y despausa) y luego morir_jugador cambia de
 # escena al pueblo. Sus personajes viven en SU maquina, asi que la muerte se resuelve aqui.
-@rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
+@rpc("authority", "call_remote", "reliable", Canal.COMBATE)
 func _moriste(pelea: int = 0) -> void:
 	# Y DE LA PELEA QUE ESPEJO, no de una vieja: mismo motivo que _fin_espejo, pero peor, porque esto
 	# manda al jugador al pueblo con la penalizacion. Un "has muerto" rezagado de otra pelea te mataba
@@ -615,7 +616,7 @@ func _moriste(pelea: int = 0) -> void:
 #     una union anterior, y aqui no se validaba ninguna id de pelea.
 # Como aplicar_desgaste ASIGNA, un desfase de un puesto copiaba al mago encima del tanque: su
 # excelia, su nivel, sus cinco stats y sus contadores. El uid lo hace imposible.
-@rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
+@rpc("authority", "call_remote", "reliable", Canal.COMBATE)
 func _devolver_desgaste(lote: Array, pelea: int = 0) -> void:
 	# Y SOLO DE UNA PELEA MIA: la que espejo ahora, o la que acabo de dejar y cuyo lote espero. Un lote
 	# de una pelea vieja (una union rechazada, un anfitrion que contesta tarde) trae la vida y el mana
@@ -785,7 +786,7 @@ func _pedir_unirme(z: Array, pelea: int = 0, espera: float = 0.0) -> void:
 	_union_ok.rpc_id(quien, pe.id, Net.zip(p.roster_para_espejo()), idxs)
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
+@rpc("authority", "call_remote", "reliable", Canal.COMBATE)
 func _union_denegada(motivo: String = "Esa pelea ya no está disponible.") -> void:
 	_fichas_mandadas_a = 0   # (etapa 3) la sala me deniega la pelea que le pedi: ya no espero su respuesta
 	Game.en_pelea.soltar_entrando_en_pelea()
@@ -804,7 +805,7 @@ func _union_denegada(motivo: String = "Esa pelea ya no está disponible.") -> vo
 # Corre en EL QUE SE UNE: abre su pantalla en espejo.
 # 'idxs' son los huecos de la fila de aliados que han tocado a MIS personajes, en el mismo orden en
 # que mande las fichas. Con ellos se sabe a quien muevo yo cuando el anfitrion pide una accion.
-@rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
+@rpc("authority", "call_remote", "reliable", Canal.COMBATE)
 func _union_ok(id: int, z: Array, idxs: Array) -> void:
 	var roster: Dictionary = Net.unzip_dict(z)
 	Medidor.marca("pelea", "union_ok")
@@ -906,7 +907,7 @@ func difundir_atb(paq: PackedByteArray, pe: PeleaViva = null) -> void:   # empaq
 		_atb.rpc_id(p, paq, pe.id)
 
 
-@rpc("any_peer", "call_remote", "unreliable_ordered")
+@rpc("authority", "call_remote", "unreliable_ordered")
 func _atb(paq: PackedByteArray, pelea: int = 0) -> void:
 	if _pelea_sigo == 0 or not turnos_red._de_mi_anfitrion(pelea):
 		return
@@ -927,7 +928,7 @@ func difundir_huellas(datos: PackedFloat32Array, pe: PeleaViva = null) -> void:
 		_huellas.rpc_id(p, datos, pe.id)
 
 
-@rpc("any_peer", "call_remote", "unreliable_ordered")
+@rpc("authority", "call_remote", "unreliable_ordered")
 func _huellas(datos: PackedFloat32Array, pelea: int = 0) -> void:
 	if _pelea_sigo == 0 or not turnos_red._de_mi_anfitrion(pelea):
 		return
@@ -970,7 +971,7 @@ func difundir_impactos(datos: PackedInt32Array, pe: PeleaViva = null) -> void:
 		_impactos.rpc_id(p, datos, pe.id)
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
+@rpc("authority", "call_remote", "reliable", Canal.COMBATE)
 func _impactos(datos: PackedInt32Array, pelea: int = 0) -> void:
 	if _pelea_sigo == 0 or not turnos_red._de_mi_anfitrion(pelea):
 		return
@@ -981,7 +982,7 @@ func _impactos(datos: PackedInt32Array, pelea: int = 0) -> void:
 		p.aplicar_impactos(datos)
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
+@rpc("authority", "call_remote", "reliable", Canal.COMBATE)
 func _instantanea(snap: Dictionary, pelea: int = 0) -> void:
 	if _pelea_sigo == 0 or not turnos_red._de_mi_anfitrion(pelea):
 		return
@@ -1007,7 +1008,7 @@ func difundir_roster(roster: Dictionary, pe: PeleaViva = null) -> void:
 		_roster_pelea.rpc_id(p, Net.zip(roster), pe.id)
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
+@rpc("authority", "call_remote", "reliable", Canal.COMBATE)
 func _roster_pelea(z: Array, pelea: int = 0) -> void:
 	var roster: Dictionary = Net.unzip_dict(z)
 	if _pelea_sigo == 0 or not turnos_red._de_mi_anfitrion(pelea):
@@ -1035,7 +1036,7 @@ func _pedir_log_pelea() -> void:
 		_log_pelea.rpc_id(multiplayer.get_remote_sender_id(), p.log_entero(), pe.id)
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
+@rpc("authority", "call_remote", "reliable", Canal.COMBATE)
 func _log_pelea(lineas: Array, pelea: int = 0) -> void:
 	if _pelea_sigo == 0 or not turnos_red._de_mi_anfitrion(pelea):
 		return
@@ -1199,7 +1200,7 @@ func _vuelve(viejo: int, nuevo: int) -> void:
 
 
 # EN EL QUE VUELVE: se le abre el espejo de la pelea que dejo a medias, con sus personajes (por uid).
-@rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
+@rpc("authority", "call_remote", "reliable", Canal.COMBATE)
 func _retoma_tu_pelea(id: int, roster: Dictionary, pares: Array) -> void:
 	roster = IdsRed.de_red(roster)
 	var otro := multiplayer.get_remote_sender_id()
@@ -1352,7 +1353,7 @@ func pedir_frase(peer: int, idx: int, opciones: Array, nombre: String, largo: in
 	_tu_frase.rpc_id(peer, idx, opciones, nombre, largo, seq, pe.id if pe != null else 0, apuntar)
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
+@rpc("authority", "call_remote", "reliable", Canal.COMBATE)
 func _tu_frase(idx: int, opciones: Array, nombre: String, largo: int, seq: int = 0, pelea: int = 0, apuntar: String = "") -> void:
 	if _pelea_sigo == 0 or not turnos_red._lo_manda_el_anfitrion(pelea):
 		return
@@ -1369,7 +1370,7 @@ func pedir_disparo(peer: int, nombre: String, seq: int = 0, pe: PeleaViva = null
 	_tu_disparo.rpc_id(peer, nombre, seq, pe.id if pe != null else 0, reelegir, apuntar)
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
+@rpc("authority", "call_remote", "reliable", Canal.COMBATE)
 func _tu_disparo(nombre: String, seq: int = 0, pelea: int = 0, reelegir: bool = false, apuntar: String = "") -> void:
 	if _pelea_sigo == 0 or not turnos_red._lo_manda_el_anfitrion(pelea):
 		return
@@ -1386,7 +1387,7 @@ func pedir_soltar(peer: int, nombre: String, seq: int = 0, pe: PeleaViva = null)
 	_tu_carga.rpc_id(peer, nombre, seq, pe.id if pe != null else 0)
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
+@rpc("authority", "call_remote", "reliable", Canal.COMBATE)
 func _tu_carga(nombre: String, seq: int = 0, pelea: int = 0) -> void:
 	if _pelea_sigo == 0 or not turnos_red._lo_manda_el_anfitrion(pelea):
 		return
@@ -1433,7 +1434,7 @@ func _accion_elegida(accion: Dictionary) -> void:
 
 
 # El anfitrion cierra: los espejos se cierran con el.
-@rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
+@rpc("authority", "call_remote", "reliable", Canal.COMBATE)
 func _fin_espejo(pelea: int = 0) -> void:
 	var quien := multiplayer.get_remote_sender_id()
 	# ¿ES DE LA PELEA QUE ESTOY VIENDO? Un cierre de OTRA pelea (una union rechazada, un anfitrion

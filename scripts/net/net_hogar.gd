@@ -9,6 +9,7 @@
 extends Node
 
 # El canal de cada mensaje (ver net_canales.gd: por que va cada uno en el suyo).
+const _Vale := preload("res://scripts/net/vale_sala.gd")
 const Canal := preload("res://scripts/net/net_canales.gd")
 
 
@@ -96,7 +97,7 @@ var _mi_reserva_local: Dictionary = {}
 
 # El host le dice a UN cliente por que no ha podido hacer algo. Generico a proposito: el motivo lo
 # escribe quien lo rechaza, que es el unico que lo sabe.
-@rpc("any_peer", "call_remote", "reliable", Canal.HOGAR)
+@rpc("authority", "call_remote", "reliable", Canal.HOGAR)
 func _aviso_remoto(texto: String) -> void:
 	Net._aviso_esquina(texto)
 
@@ -154,7 +155,7 @@ func _set_biblioteca(v: Dictionary) -> void:
 # resto del estado del hogar.
 @rpc("any_peer", "call_remote", "reliable", Canal.HOGAR)
 func _apuntar_tomo(id: String) -> void:
-	if id == "":
+	if id == "" or (Net.es_host and multiplayer.get_remote_sender_id() != 0 and _Vale.lo_lleva_la_sala("un tomo leido")):
 		return
 	Game.biblioteca[StringName(id)] = true
 	# El host lo reparte a los demas; un cliente solo se lo apunta. Sin esto, lo que leyera un
@@ -380,7 +381,7 @@ func _pedir_traer_encargo(id: int) -> void:
 
 @rpc("any_peer", "call_remote", "reliable", Canal.HOGAR)
 func _pedir_dev_terminar_encargo(id: int) -> void:
-	if Net.es_host and Game.encargos_grupo.dev_terminar_encargo(id):
+	if Net.es_host and _Vale.desarrollo() and Game.encargos_grupo.dev_terminar_encargo(id):
 		_difundir_hogar()
 
 

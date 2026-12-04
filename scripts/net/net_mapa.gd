@@ -6,6 +6,7 @@
 extends Node
 
 # El canal de cada mensaje (ver net_canales.gd: por que va cada uno en el suyo).
+const _Vale := preload("res://scripts/net/vale_sala.gd")
 const Canal := preload("res://scripts/net/net_canales.gd")
 
 # --- MAPA DE LA SESION (la libreta del mundo del HOST) ----------------------------------------
@@ -82,7 +83,7 @@ func _pedir_fusion_mapa(z: Array) -> void:
 	var libreta: Array = libreta_de_red(z)
 	if libreta.is_empty():
 		return
-	_fusionar_mapa(libreta[0], libreta[1])
+	_fusionar_mapa(_Vale.libreta(quien, libreta[0]), _Vale.libreta(quien, libreta[1]))
 	# Solo A EL: los demas siguen con su copia vieja hasta que suban ellos.
 	_set_mapa_sesion.rpc_id(quien, libreta_a_red(_mapa_sesion, _vistas_sesion))
 

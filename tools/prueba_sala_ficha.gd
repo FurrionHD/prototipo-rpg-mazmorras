@@ -26,7 +26,7 @@ func _ready() -> void:
 	j = preload("res://tools/prueba_con_jugador.gd").new()
 	add_child(j)
 	_mala_red()
-	if not await j.arrancar(NOMBRE, 83, 0):
+	if not await j.arrancar(NOMBRE, _ranura(), 0):
 		_ok(false, "entro en el pueblo")
 		await _fin()
 		return
@@ -47,6 +47,11 @@ func _ready() -> void:
 
 
 # (prueba_sala_ficha_lenta la repite con retraso y perdidas)
+# La suya: el puerto sale de ella, y el banco corre varias a la vez.
+func _ranura() -> int:
+	return 83
+
+
 func _mala_red() -> void:
 	pass
 

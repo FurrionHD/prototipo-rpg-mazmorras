@@ -88,6 +88,7 @@ func _on_peer_disconnected(id: int) -> void:
 		_red.hogar._con_baul.erase(id)   # y el baul, si lo vuelve a abrir
 		# El piso en el que estaba puede haberse quedado vacio (la sala lo congelara).
 		_red._viajando.erase(id)
+		preload("res://scripts/net/vale_sala.gd").olvidar(id)
 		_red.pisos.revisar_vacio(piso_viejo, id)
 		# Y si se fue A MEDIA PELEA, los bichos que tenia reservados quedarian congelados para
 		# siempre. Que cada dueño suelte los suyos.

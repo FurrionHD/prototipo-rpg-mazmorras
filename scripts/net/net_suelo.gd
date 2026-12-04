@@ -129,7 +129,7 @@ func _hacer_hueco_en(lugar: String) -> void:
 	print("[suelo] %s estaba lleno (%d): se van los %d mas viejos" % [lugar, ids.size(), sobran])
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
+@rpc("authority", "call_remote", "reliable", Canal.MUNDO)
 func _spawn_drop(id: int, d: Dictionary, pos: Vector2, lugar: String) -> void:
 	if not PisoVivo.lleva(lugar):
 		Net.contar_de_otro_sitio()
@@ -178,7 +178,7 @@ func _resolver_recogida(id: int, ganador: int) -> void:
 	_despawn_drop(id)
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
+@rpc("authority", "call_remote", "reliable", Canal.MUNDO)
 func _despawn_drop(id: int) -> void:
 	var n = _drops.get(id)
 	if n != null and is_instance_valid(n):
@@ -224,7 +224,7 @@ func _resolver_comida(id: int, bid: int, dueno: int) -> void:
 
 # El cristal 'id' se lo come el bicho 'bid': el MISMO nodo del suelo se le mete dentro. El bicho es el de verdad en el
 # que simula el piso y su espejo en los demas; si aqui no esta (otro piso, aun no ha llegado), se borra sin mas.
-@rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
+@rpc("authority", "call_remote", "reliable", Canal.MUNDO)
 func _tragar_drop(id: int, bid: int) -> void:
 	var n = _drops.get(id)
 	_drops.erase(id)
@@ -238,7 +238,7 @@ func _tragar_drop(id: int, bid: int) -> void:
 	ComerCristales.tragar_visual(n, bicho)
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
+@rpc("authority", "call_remote", "reliable", Canal.MUNDO)
 func _comida_concedida(bid: int, d: Dictionary) -> void:
 	var reg: Dictionary = Net.enemigos._enemigos.get(bid, {})
 	var bicho = reg.get("nodo")

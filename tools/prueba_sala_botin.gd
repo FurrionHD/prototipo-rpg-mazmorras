@@ -211,6 +211,7 @@ func _pelea_y_cristal() -> void:
 func _vida() -> void:
 	var pj: PersonajeData = Game.grupo.lider()
 	var tope: float = Game.numeros_jugador.player_max_hp(pj)
+	pj.estados = []   # sin el veneno de la pelea de antes: aqui se mide la vida al punto
 	pj.heal_left = 0.0
 	pj.current_hp = tope * 0.3
 	Net.ficha.declarar()
@@ -227,7 +228,7 @@ func _vida() -> void:
 	var ya: float = pj.current_hp
 	Net.ficha.declarar()
 	await j._esperar(1.5)
-	_ok(is_equal_approx(pj.current_hp, ya) and ya > hp + 1.0, "y esa vida es mia: la sala la da por buena (%.0f)" % ya)
+	_ok(is_equal_approx(pj.current_hp, ya) and ya > hp + 1.0, "y esa vida es mia: la sala la da por buena (%.1f de %.1f, antes %.1f, pendiente %.1f)" % [ya, pj.current_hp, hp, pj.heal_left])
 	# un plato que no he comido
 	var plato: ConsumableData = load("res://resources/consumables/plato_compota.tres")
 	if plato != null:

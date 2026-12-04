@@ -13,7 +13,7 @@
 #    SOBRECARGA  Rayo sobre Quemado      -> +50 % (Elementos) y empuja a los pegados
 #    PROPAGACION Viento sobre un estado de elemento -> Quemado, Electrizado, Frio y Mojado saltan a los pegados
 #                (un Congelado no congela a nadie: a los pegados les sopla Frio)
-#  Despues de un Congelado, por lo que sea, viene el Deshielo (Combatant._tras_quitar): 2 turnos sin volver a congelarte.
+#  El Congelado va por su barra de control (Combatant.UMBRAL_CONTROL), como el Aturdido o el Miedo.
 #  Lo resuelve quien lleva la pelea; a los espejos les llegan los estados, los golpes y los rotulos.
 # ============================================================
 extends RefCounted
@@ -92,6 +92,8 @@ func al_entrar(atacante: Combatant, victima: Combatant, dmg: float, elem: int) -
 				if victima.has_status(StatusEffects.Id.CONGELADO):
 					_rotulo(atacante, victima, Reaccion.CONGELA)
 					_pantalla._log_extra("❄ ¡%s estaba mojado y se queda congelado! Pierde su próximo turno." % _pantalla._etq(victima))
+				elif victima.ultimo_control_cargas:   # (05/12) a su barra: aun no ha entrado
+					_pantalla._log_extra("❄ El agua de %s empieza a helarse (%s)." % [_pantalla._etq(victima), victima.texto_barra(StatusEffects.Id.CONGELADO)])
 		Elementos.Elemento.NINGUNO:
 			if victima.has_status(StatusEffects.Id.CONGELADO):
 				victima.quitar_estado(StatusEffects.Id.CONGELADO)

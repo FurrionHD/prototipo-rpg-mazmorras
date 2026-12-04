@@ -8,6 +8,7 @@
 extends Node
 
 # El canal de cada mensaje (ver net_canales.gd: por que va cada uno en el suyo).
+const _Vale := preload("res://scripts/net/vale_sala.gd")
 const _Pisos := preload("res://scripts/world/pisos_abiertos.gd")
 const Canal := preload("res://scripts/net/net_canales.gd")
 
@@ -49,7 +50,7 @@ func _rel_brote(paredes_px: Array, dur: float, amp: float, col: Color, lugar: St
 			_pintar_brote.rpc_id(pid, paredes_px, dur, amp, col)
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
+@rpc("authority", "call_remote", "reliable", Canal.MUNDO)
 func _pintar_brote(paredes_px: Array, dur: float, amp: float, col: Color) -> void:
 	var piso: Node = Game.get_tree().get_first_node_in_group("dungeon_floor")
 	if piso != null and (piso.get("avisos_piso") != null):
@@ -92,7 +93,7 @@ func _medir_llegada(emisor: int, se_mueve: bool = true) -> void:
 
 
 # Su posicion, empaquetada (ver net_jugadores.empaquetar_estado).
-@rpc("any_peer", "call_remote", "unreliable_ordered")
+@rpc("authority", "call_remote", "unreliable_ordered")
 func _recibir_estado(emisor: int, paq: PackedByteArray) -> void:
 	var e: Array = Net.jugadores.desempaquetar_estado(paq)
 	if e.is_empty():
@@ -191,7 +192,7 @@ func anunciar_aspecto() -> void:
 		_rel_aspecto.rpc_id(1, c, m, n, img, al, z)
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
+@rpc("authority", "call_remote", "reliable", Canal.CONTROL)
 func _set_aspecto(emisor: int, color: Color, metal: float, nombre: String, huella: int,
 		alpha: float, z: Array) -> void:
 	if not Net._peers.has(emisor):
@@ -284,6 +285,7 @@ func _conceder_entrada(quien: int, piso: int = 1, volver := false) -> void:
 	sala_montar(piso)   # la sala lo monta (si no lo estaba) y yo entro de espejo
 	# VA DE CAMINO al piso, igual que en _conceder_piso: desde ya le llega lo que pase alli (Net.peers_en).
 	Net._viajando[quien] = piso
+	_Vale.conceder_piso(quien, piso)
 	# Va el diccionario (de ESE piso) ENTERO, no solo las claves: el valor es el momento en que se pico, y sin el
 	# quien entra no sabria cuanto le queda a cada sitio para revivir.
 	# Los jefes viajan como SEGUNDOS QUE FALTAN, no como el instante en que cayeron: el instante esta
@@ -401,7 +403,7 @@ func _restantes_boss() -> Dictionary:
 # mazmorra persistente la lleva el HOST (_fotos_piso), y tu memoria local solo vale como cache de la
 # foto que el te manda tres lineas mas abajo. Borrarla aqui es lo que impide que tu mundo propio se
 # mezcle con el suyo.
-@rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
+@rpc("authority", "call_remote", "reliable", Canal.MUNDO)
 func _entrar_ok(piso: int, agotados: Dictionary, sellos_boss: Dictionary = {}, epoca: int = 0,
 		nonces: Dictionary = {}) -> void:
 	Net.recoleccion._agotados_sesion = agotados.duplicate()
@@ -590,7 +592,7 @@ func pedir_forzar_jefe() -> void:
 
 @rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
 func _pedir_forzar_jefe(lugar: String) -> void:
-	if Net.es_host:
+	if Net.es_host and _Vale.desarrollo():
 		_encaminar_forzar_jefe(lugar)
 
 
@@ -781,6 +783,7 @@ func _conceder_piso(quien: int, nuevo: int, bajando: bool) -> void:
 		print("[pisos] %d pide bajar al %d: aun no esta abierto" % [quien, nuevo])
 		return
 	sala_montar(nuevo)
+	_Vale.conceder_piso(quien, nuevo)
 	Net._viajando[quien] = nuevo   # hasta que llegue su _rel_lugar (ver _alguien_en)
 	if viejo != nuevo:
 		revisar_vacio(viejo, quien)
@@ -920,7 +923,7 @@ func _piso_de(quien: int) -> int:
 
 
 # Corre en EL VIAJERO: ya puede reconstruir su piso (de espejo: lo lleva la sala).
-@rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
+@rpc("authority", "call_remote", "reliable", Canal.MUNDO)
 func _viaje_ok(nuevo: int, bajando: bool, agotados: Dictionary = {}, nonces: Dictionary = {}) -> void:
 	if not Net.es_host:
 		Net.recoleccion._agotados_sesion = agotados.duplicate()   # los de MI piso (ver _conceder_piso)

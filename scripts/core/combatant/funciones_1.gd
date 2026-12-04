@@ -783,8 +783,6 @@ func _al_quitar_status(inst) -> void:
 		detonador_acabado = inst
 	if id_est == StatusEffects.Id.ENRAIZADO and bool(inst.extra("clav_tiron", false)):
 		tiron_sangrado = true
-	if id_est == StatusEffects.Id.CONGELADO:
-		_deshielo_pendiente = true   # se pone en _tras_quitar, cuando la lista ya esta escrita (si no, se la comeria)
 	# (01/12, Golpe demoledor) CONMOCION: al pasarsele el aturdido, sigue Lento (tambien en _tras_quitar).
 	if id_est == StatusEffects.Id.ATURDIDO and int(inst.extra("conmocion", 0)) > 0:
 		_conmocion_pendiente = maxi(_conmocion_pendiente, int(inst.extra("conmocion", 0)))

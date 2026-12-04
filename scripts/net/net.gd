@@ -35,6 +35,7 @@
 extends Node
 
 # El canal de cada mensaje (ver net_canales.gd: por que va cada uno en el suyo).
+const _Vale := preload("res://scripts/net/vale_sala.gd")
 const Canal := preload("res://scripts/net/net_canales.gd")
 
 const PUERTO := 24567
@@ -952,7 +953,7 @@ func anunciar_lugar(lugar: String) -> void:
 		lugar_red._reconstruir_vista()
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
+@rpc("authority", "call_remote", "reliable", Canal.CONTROL)
 func _cambiar_lugar(emisor: int, lugar: String) -> void:
 	if not _peers.has(emisor):
 		return
@@ -981,6 +982,8 @@ func _rel_lugar(lugar: String) -> void:
 	if not es_host:
 		return
 	var de := multiplayer.get_remote_sender_id()
+	if not _Vale.lugar(de, lugar):
+		return
 	_viajando.erase(de)   # ya ha llegado: a partir de aqui manda su lugar de verdad
 	peleas.revisar_vuelta(de, lugar)   # ¿es uno que se cayo a media pelea y vuelve a su piso? (fase 5)
 	# Aplicar en el host PRIMERO (actualiza _peers[de]["lugar"]) y luego repartir a los demas: asi
@@ -1233,7 +1236,7 @@ func _respuesta_permiso(nuevo: int, si: bool) -> void:
 
 # Corre en el CLIENTE: el host me ha oido y le esta preguntando a los de dentro. Cuenta como respuesta
 # para el plazo del saludo (si no, a los 5 s creeria que el anfitrion es de otro build).
-@rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
+@rpc("authority", "call_remote", "reliable", Canal.CONTROL)
 func _esperando_permiso() -> void:
 	if multiplayer.get_remote_sender_id() != 1:
 		return
@@ -1241,7 +1244,7 @@ func _esperando_permiso() -> void:
 	estado_cambiado.emit("Es tu primera vez en este mundo: esperando a que alguien de dentro te deje entrar...")
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
+@rpc("authority", "call_remote", "reliable", Canal.CONTROL)
 func _set_hora_pueblo(t_host: float) -> void:
 	if multiplayer.get_remote_sender_id() != 1:
 		return
@@ -1260,7 +1263,7 @@ func renovar_semilla_pueblo() -> void:
 	semilla_pueblo_cambiada.emit()
 
 
-@rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
+@rpc("authority", "call_remote", "reliable", Canal.CONTROL)
 func _set_semilla_pueblo(v: int) -> void:
 	if multiplayer.get_remote_sender_id() != 1:
 		return
@@ -1269,7 +1272,7 @@ func _set_semilla_pueblo(v: int) -> void:
 
 
 # Corre en el CLIENTE, llamado por el host tras aceptarlo: registra al host y guarda su semilla.
-@rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
+@rpc("authority", "call_remote", "reliable", Canal.CONTROL)
 func _presentarse(color: Color, metal: float, nombre: String, lugar: String, semilla: int,
 		t2: bool, huella: int = 0, alpha: float = 1.0,
 		atajos: PackedInt32Array = PackedInt32Array(), piezas: Dictionary = {}) -> void:
@@ -1290,7 +1293,7 @@ func _presentarse(color: Color, metal: float, nombre: String, lugar: String, sem
 # posterior pise el aviso con un "el host ha cerrado" que no cuenta la verdad.
 var _fui_rechazado := false
 
-@rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
+@rpc("authority", "call_remote", "reliable", Canal.CONTROL)
 func _rechazado(motivo: String = "No hay ninguna sala con ese código en esa IP.") -> void:
 	_fui_rechazado = true
 	fase_entrada("")   # me han dicho que no: eso no se reintenta

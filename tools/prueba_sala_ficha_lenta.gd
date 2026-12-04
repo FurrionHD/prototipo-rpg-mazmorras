@@ -7,3 +7,7 @@ extends "res://tools/prueba_sala_ficha.gd"
 func _mala_red() -> void:
 	j.rele_ms = 120
 	j.rele_pierde = 0.05
+
+
+func _ranura() -> int:
+	return 99

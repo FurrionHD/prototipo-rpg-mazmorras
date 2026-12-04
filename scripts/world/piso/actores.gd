@@ -108,6 +108,7 @@ func abrir_salidas() -> void:
 
 	var bajar = _stairs_script.new()
 	bajar.position = _piso._salida_pos
+	bajar.piso_abajo = _piso._numero() + 1
 	_piso._geo.add_child(bajar)
 
 	# Salida al PUEBLO junto a la bajada: el premio del boss es no tener que desandar el

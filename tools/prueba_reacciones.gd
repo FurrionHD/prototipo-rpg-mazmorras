@@ -68,6 +68,7 @@ func _empuja(tm, c: Combatant) -> float:
 func _limpiar(lista: Array) -> void:
 	for c in lista:
 		(c as Combatant).statuses.clear()
+		(c as Combatant).reiniciar_control()
 		(c as Combatant).current_hp = (c as Combatant).max_hp
 
 
@@ -84,27 +85,22 @@ func _correr() -> void:
 	_ver(Elementos.TODOS.has(H) and not Elementos.AZAR_MAGIA.has(H), "sale en las fichas, no al azar en las magias")
 	_ver(Elementos.nombre(H) == "Hielo" and Elementos.tiene_color(H), "tiene nombre y color")
 
-	print("2) FRIO, CONGELADO Y DESHIELO")
+	print("2) FRIO Y CONGELADO (por su barra)")
 	_ver(String(StatusEffects.def(ID.CONGELACION)["nombre"]) == "Frío", "la Congelacion de antes se llama Frio")
 	var c: Combatant = _de(E.NINGUNO)
 	c.apply_status(ID.CONGELADO)
 	var t1: Dictionary = c.tick_statuses()
 	_ver(bool(t1.get("stunned", false)), "Congelado: pierde el turno entero")
-	_ver(not c.has_status(ID.CONGELADO) and c.has_status(ID.DESHIELO), "y se le va dejando el Deshielo")
+	_ver(not c.has_status(ID.CONGELADO), "y se le va")
 	c.apply_status(ID.CONGELADO)
-	_ver(not c.has_status(ID.CONGELADO), "con Deshielo no se le puede volver a congelar")
-	var t2: Dictionary = c.tick_statuses()
-	_ver(not bool(t2.get("stunned", false)) and c.has_status(ID.DESHIELO), "el turno siguiente actua, aun con Deshielo")
-	c.tick_statuses()
-	_ver(c.has_status(ID.DESHIELO), "y el otro tambien (dos turnos)")
-	c.tick_statuses()
-	_ver(not c.has_status(ID.DESHIELO), "luego se va")
+	_ver(not c.has_status(ID.CONGELADO) and c.cargas_control(ID.CONGELADO) == 3 and c.umbral_control(ID.CONGELADO) == 4,
+		"el segundo pide un 25 %% mas: se queda en su barra (%s)" % c.texto_barra(ID.CONGELADO))
 	c.apply_status(ID.CONGELADO)
-	_ver(c.has_status(ID.CONGELADO), "y ya se le puede congelar otra vez")
+	_ver(c.has_status(ID.CONGELADO), "y con otro entra")
 	_ver(_casi(Elementos.mult_recibido(E.NINGUNO, c), 1.5), "un golpe fisico al congelado: x1,5 (Se rompe)")
 	_ver(_casi(Elementos.mult_recibido(E.FUEGO, c), 1.0), "(uno de fuego, no)")
 	c.quitar_estado(ID.CONGELADO)
-	_ver(c.has_status(ID.DESHIELO), "quitarle el hielo a mano tambien deja Deshielo")
+	_ver(not c.has_status(ID.CONGELADO), "se le puede quitar a mano")
 	_ver(_de(H).es_inmune(ID.CONGELADO) and _de(H).es_inmune(ID.CONGELACION), "al de hielo ni frio ni congelado")
 	var q: Combatant = _de(E.NINGUNO)
 	q.apply_status(ID.QUEMADURA)
@@ -165,16 +161,18 @@ func _correr() -> void:
 	_limpiar(en)
 	re.al_entrar(yo, a, 5.0, H)
 	_ver(not a.has_status(ID.CONGELADO), "(seco, no)")
-	a.apply_status(ID.DESHIELO)
+	a.apply_status(ID.CONGELADO)
+	a.quitar_estado(ID.CONGELADO)   # ya ha caido una vez
 	a.apply_status(ID.MOJADO)
 	re.al_entrar(yo, a, 5.0, H)
-	_ver(not a.has_status(ID.CONGELADO) and a.has_status(ID.MOJADO), "con Deshielo no se congela (y sigue mojado)")
+	_ver(not a.has_status(ID.CONGELADO) and not a.has_status(ID.MOJADO) and a.cargas_control(ID.CONGELADO) == 3,
+		"la segunda vez, a su barra (%s), y el agua se gasta igual" % a.texto_barra(ID.CONGELADO))
 
 	print("5) SE ROMPE")
 	_limpiar(en)
 	a.apply_status(ID.CONGELADO)
 	re.al_entrar(yo, a, 5.0, E.NINGUNO)
-	_ver(not a.has_status(ID.CONGELADO) and a.has_status(ID.DESHIELO), "un golpe fisico lo suelta (y queda el Deshielo)")
+	_ver(not a.has_status(ID.CONGELADO), "un golpe fisico lo suelta")
 	_ver(_casi(b.current_hp, b.max_hp), "(no le salta nada a los de al lado)")
 
 	print("6) ESQUIRLAS")
@@ -196,8 +194,8 @@ func _correr() -> void:
 	_limpiar(en)
 	a.apply_status(ID.CONGELADO)
 	re.al_entrar(yo, a, 5.0, E.FUEGO)
-	_ver(not a.has_status(ID.CONGELADO) and a.has_status(ID.MOJADO) and a.has_status(ID.DESHIELO),
-		"fuego sobre Congelado: suelto, Mojado y con Deshielo")
+	_ver(not a.has_status(ID.CONGELADO) and a.has_status(ID.MOJADO),
+		"fuego sobre Congelado: suelto y Mojado")
 	a.apply_status(ID.QUEMADURA)
 	_ver(not a.has_status(ID.QUEMADURA), "(y mojado no arde)")
 
