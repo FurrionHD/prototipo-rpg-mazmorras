@@ -124,7 +124,9 @@ func _correr() -> void:
 	var d: SaveData = Game.partidas.exportar_partida()
 	_ok("el save es del pueblo (piso %d, en mazmorra=%s)" % [d.current_floor, str(d.en_mazmorra)],
 		d.current_floor == 1 and not d.en_mazmorra)
-	_ok("con el dinero de antes de entrar (%d)" % d.money, d.money == dinero_antes)
+	# En un MUNDO el dinero va solo en tu JugadorData (ver planos_mundo.gd): es el que tiene que ser el de antes.
+	var dinero_save: int = d.jugadores[Identidad.id].dinero if d.mundo_compartido and d.jugadores.has(Identidad.id) else d.money
+	_ok("con el dinero de antes de entrar (%d)" % dinero_save, dinero_save == dinero_antes)
 	_ok("y dentro sigo con lo de dentro", Game.money == dinero_antes + 12345 and Game.arena_mapa.es_arena())
 
 	# 5) SALIR por la puerta.

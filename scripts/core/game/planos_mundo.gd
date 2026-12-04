@@ -25,7 +25,7 @@ const CAMPOS_PERSONALES: Array[String] = [
 	"player_base_speed", "player_base_mp", "player_base_magia_factor", "player_base_crit",
 	"player_base_eficacia", "player_base_resist_voluntad",
 	"player_estados", "player_estados_reloj", "player_current_hp", "player_current_mp",
-	"player_gacha_pity", "player_gacha_n", "player_gacha_total",
+	"player_gacha_pity", "player_gacha_n50", "player_gacha_n200", "player_gacha_total",
 	"ability_internal", "ability_consolidado", "ability_base_nivel",
 	"desarrollos_rango", "pasivas_rng", "pasivas_pendientes", "lider_municion_cargada",
 	"plantilla", "equipo", "lider_pos", "stamina", "money",
