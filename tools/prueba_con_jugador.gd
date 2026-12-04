@@ -38,9 +38,9 @@ func _process(_delta: float) -> void:
 	while _rele.get_available_packet_count() > 0:
 		var p: PackedByteArray = _rele.get_packet()
 		var desde: int = _rele.get_packet_port()
-		if desde != puerto:
+		if desde != Net.puerto_fisico(puerto):   # (el banco corre en carriles, con los puertos desplazados)
 			_rele_cli = desde
-		var hacia: int = _rele_cli if desde == puerto else puerto
+		var hacia: int = _rele_cli if desde == Net.puerto_fisico(puerto) else Net.puerto_fisico(puerto)
 		if hacia != 0 and randf() >= rele_pierde:
 			_rele_cola.append([Time.get_ticks_msec() + rele_ms, hacia, p])
 	while not _rele_cola.is_empty() and int(_rele_cola[0][0]) <= Time.get_ticks_msec():
@@ -105,7 +105,7 @@ func arrancar(nombre: String, ranura: int, destino: int = Game.reloj_pisos.PISO_
 		Net.anunciar_lugar("pueblo")
 		_entrado = true, CONNECT_ONE_SHOT)
 	if rele_ms > 0:
-		_rele.bind(puerto + 400, "127.0.0.1")
+		_rele.bind(Net.puerto_fisico(puerto + 400), "127.0.0.1")
 	if Net.unirse("127.0.0.1", CODIGO, puerto + 400 if rele_ms > 0 else puerto, true) != OK:
 		return false
 	if not await _hasta(func(): return _entrado, 60.0):

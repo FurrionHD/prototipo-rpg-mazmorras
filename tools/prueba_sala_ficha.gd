@@ -173,9 +173,10 @@ func _forja() -> void:
 		_ok(ok and Game.mejora.mejoras_actuales(it) == 1, "la mejoro a +1")
 	else:
 		print("  --   no hay con que mejorarla")
+	await j._esperar(1.5)   # que llegue lo que ha gastado la mejora: con mala red viene despues, y se contaba como si fuera de aqui
 	casa = Game.baul.total()
 	_ok(await Net.ficha.hacer("mejora.fundir_item", [it]) and not Game.owned_weapons.has(it), "la deshago")
-	await j._hasta(func(): return Game.baul.total() != casa, 5.0)
+	await j._hasta(func(): return Game.baul.total() > casa, 5.0)
 	_ok(Game.baul.total() > casa, "y vuelve parte del material")
 	await _iguales("tras el taller")
 

@@ -12,9 +12,13 @@ extends RefCounted
 
 const CURA_POR_MANA := 0.10      # por punto de mana gastado, esta parte de tu vida maxima (el Vendaje: 6 de mana, ~7 % + magia)
 const DE_OTRO := 1.0             # lo que te puede curar el hechizo de un compañero, en vidas tuyas
-const HOLGURA := 0.04            # el redondeo y el ratito entre que se mira y llega
+const HOLGURA := 0.04            # el redondeo y el ratito entre que se mira y llega: lo que se puede pasar EN TOTAL...
+const HOLGURA_VUELVE := 0.04 / 60.0   # ...y lo que se recupera por segundo (no en cada aviso: a pellizcos te curabas entero)
 
 static var _vale: Dictionary = {}   # uid -> [vida que aun puede subir, mana que puede volver (un canto que se corta)]
+
+
+static var _pasado: Dictionary = {}   # uid + campo -> [lo que ya ha usado de la holgura (parte de su tope), cuando]
 
 
 static func te_cura_otro(pj: PersonajeData) -> void:
@@ -65,7 +69,12 @@ static func _subida(pj: PersonajeData, d: Dictionary, campo: String, goteo: Stri
 	ahora = tope if ahora < 0.0 else minf(ahora, tope)
 	var gota: float = maxf(0.0, float(d.get(goteo, pj.get(goteo))))
 	var sube: float = ahora + gota - tenia
-	if sube <= vale + tope * HOLGURA:
+	var clave: String = String(pj.uid) + campo
+	var ahora_s: float = Time.get_ticks_msec() / 1000.0
+	var us: Array = _pasado.get(clave, [0.0, ahora_s])
+	var usado: float = maxf(0.0, float(us[0]) - (ahora_s - float(us[1])) * HOLGURA_VUELVE)
+	if sube <= vale + tope * (HOLGURA - usado):
+		_pasado[clave] = [usado + maxf(0.0, sube - vale) / maxf(tope, 1.0), ahora_s]
 		return [false, sube, maxf(0.0, vale - maxf(0.0, sube))]
 	var total: float = tenia + vale
 	d[campo] = minf(ahora, total)

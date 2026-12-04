@@ -161,8 +161,17 @@ func _pescar() -> void:
 	_ok(pesque and Game.bolsa.total() - antes in [1, 2], "pesco un pez y me lo da la sala (%d -> %d)" % [antes, Game.bolsa.total()])
 
 
+# Otro bicho se puede echar encima nada mas acabar: se pelea tambien, que con una pelea delante no se extrae ni se bebe del mapa.
+func _sin_peleas() -> void:
+	for i in 6:
+		if j.pantalla() == null and Game._active_layer == null:
+			return
+		await j.pelear_hasta_el_final(120.0)
+		await j._esperar(2.0)
+
+
 func _pelea_y_cristal() -> void:
-	var r: Dictionary = await Net.cartera.pedir("comprar_consumible", [POCION, 3])
+	var r: Dictionary = await Net.cartera.pedir("comprar_consumible", [POCION, 6])
 	var poc: ConsumableData = load(POCION)
 	var habia: int = int(Game.consumables.get(poc, 0))
 	_ok(habia >= 2, "llevo pociones (%d, %s)" % [habia, r["msg"]])
@@ -184,6 +193,7 @@ func _pelea_y_cristal() -> void:
 		_ok(false, "me llega el turno")
 	_ok(await j.pelear_hasta_el_final(240.0), "la pelea acaba")
 	await j._esperar(2.0)
+	await _sin_peleas()
 	var cuerpo: Node2D = Net.enemigos._enem_nodos.get(nid)
 	if cuerpo == null or not is_instance_valid(cuerpo) or not cuerpo.muerto:
 		for n in Net.enemigos._enem_nodos.values():
@@ -209,6 +219,25 @@ func _pelea_y_cristal() -> void:
 
 # LA VIDA EN LA MAZMORRA: bajar, baja sola; subir, solo por algo que la sala conozca.
 func _vida() -> void:
+	for i in 4:
+		await _sin_peleas()
+		_hubo_pelea = false
+		var r: Array = []
+		await _vida_una(r)
+		if not _hubo_pelea or i == 3:
+			for x in r:
+				_ok(x[0], x[1])
+			return
+		print("  --   se ha metido una pelea por medio: lo mido otra vez")
+
+
+var _hubo_pelea := false   # (el que se echa encima mientras mido)
+
+func _process(_d: float) -> void:
+	_hubo_pelea = _hubo_pelea or Game._active_layer != null
+
+
+func _vida_una(r: Array) -> void:
 	var pj: PersonajeData = Game.grupo.lider()
 	var tope: float = Game.numeros_jugador.player_max_hp(pj)
 	pj.estados = []   # sin el veneno de la pelea de antes: aqui se mide la vida al punto
@@ -219,16 +248,22 @@ func _vida() -> void:
 	pj.current_hp = tope
 	Net.ficha.declarar()
 	await j._hasta(func(): return pj.current_hp < tope * 0.9, 10.0)
-	_ok(pj.current_hp < tope * 0.4, "curarme porque si: la sala me lo quita (%.0f de %.0f)" % [pj.current_hp, tope])
+	# y a pellizcos, tampoco: la holgura no se suma
+	for i in 12:
+		pj.current_hp = minf(tope, pj.current_hp + tope * 0.03)
+		Net.ficha.declarar()
+		await j._esperar(0.2)
+	await j._esperar(1.0)
+	r.append([pj.current_hp < tope * 0.4, "curarme porque si: la sala me lo quita (%.0f de %.0f)" % [pj.current_hp, tope]])
 	var poc: ConsumableData = load(POCION)
 	var habia: int = int(Game.consumables.get(poc, 0))
 	var hp: float = pj.current_hp + pj.heal_left
-	_ok(await Game.consumo.usar_consumible(poc, pj) and int(Game.consumables.get(poc, 0)) == habia - 1 and pj.current_hp + pj.heal_left > hp + 1.0, "bebo una pocion: me cura y se gasta")
+	r.append([await Game.consumo.usar_consumible(poc, pj) and int(Game.consumables.get(poc, 0)) == habia - 1 and pj.current_hp + pj.heal_left > hp + 1.0, "bebo una pocion: me cura y se gasta"])
 	await j._hasta(func(): return pj.heal_left <= 0.0, 40.0)
 	var ya: float = pj.current_hp
 	Net.ficha.declarar()
 	await j._esperar(1.5)
-	_ok(is_equal_approx(pj.current_hp, ya) and ya > hp + 1.0, "y esa vida es mia: la sala la da por buena (%.1f de %.1f, antes %.1f, pendiente %.1f)" % [ya, pj.current_hp, hp, pj.heal_left])
+	r.append([is_equal_approx(pj.current_hp, ya) and ya > hp + 1.0, "y esa vida es mia: la sala la da por buena (%.1f de %.1f, antes %.1f, pendiente %.1f)" % [ya, pj.current_hp, hp, pj.heal_left]])
 	# un plato que no he comido
 	var plato: ConsumableData = load("res://resources/consumables/plato_compota.tres")
 	if plato != null:
@@ -237,7 +272,7 @@ func _vida() -> void:
 		Game.consumo.comer_plato(plato, pj)   # a pelo, sin la sala
 		Net.ficha.declarar()
 		await j._hasta(func(): return pj.estados.size() == n, 10.0)
-		_ok(pj.estados.size() == n, "un plato que no me ha dado la sala, fuera")
+		r.append([pj.estados.size() == n, "un plato que no me ha dado la sala, fuera"])
 
 
 func _cofre() -> void:

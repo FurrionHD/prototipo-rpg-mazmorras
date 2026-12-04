@@ -10,4 +10,4 @@ func _mala_red() -> void:
 
 
 func _ranura() -> int:
-	return 99
+	return 69
