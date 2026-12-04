@@ -103,6 +103,7 @@ func _rompecorazas() -> void:
 	_ver(m > 1.0 and m <= 1.401, "Contra el acorazado: mas cuanto mas le para su defensa (x%.2f)" % m)
 	_lanzar(ab, t.pies_de(es[0]))
 	_ver(es[0].cargas_control(AT) == 1, "Rompe y marea: 1 de Mareo")
+	ab.efectos_prob_mult = 10.0   # (04/12) que entre seguro: a los pegados va a la mitad y el Minotauro resiste (fallo 2 de 4 vueltas)
 	var n: int = 1 + _lanzar_hasta(ab, t.pies_de(es[0]), func() -> bool: return es[0].has_status(co) and es[1].has_status(co), 14)
 	var c0 = es[0].get_status(co)
 	_ver(c0 != null and es[1].has_status(co), "Abrir para todos: tambien al pegado (%d intentos)" % n)

@@ -238,6 +238,7 @@ static func sangrado_magnitude(applier_atk: float, motion_value: float = 1.0) ->
 # La EFICACIA es su espejo exacto: multiplica por (1+ef), asi que 100% de eficacia contra 100% de
 # resistencia devuelve la probabilidad base. Nadie gana la carrera de forma definitiva.
 const PROB_TECHO := 0.95     # nunca es SEGURO meter un estado
+static var techo: float = PROB_TECHO   # (04/12) SOLO lo cambian las pruebas (a 1.0): miran que el nodo haga lo suyo, no la tirada
 const PROB_SUELO_FRAC := 0.05  # ...ni imposible: la resistencia nunca quita mas del 95% de la tirada
 
 
@@ -266,7 +267,7 @@ static func prob_final(prob_base: float, atacante, objetivo, id: int,
 	# se pueda dividir por cero ni por un numero minusculo.
 	var re: float = maxf(objetivo.resist_estados(id, con_afinidad), -0.9)
 	var p: float = prob_base * (1.0 + maxf(ef, 0.0)) / (1.0 + re)
-	return clampf(p, prob_base * PROB_SUELO_FRAC, PROB_TECHO)
+	return clampf(p, prob_base * PROB_SUELO_FRAC, techo)
 
 
 # ============================================================

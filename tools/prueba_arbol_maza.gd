@@ -25,6 +25,7 @@ var _mal := 0
 
 
 func _ready() -> void:
+	StatusEffects.techo = 1.0   # sin el techo del 95 %: con el, un estado de cada 20 no entraba y fallaba la prueba
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var hueco := Node.new()
 	get_tree().root.add_child(hueco)

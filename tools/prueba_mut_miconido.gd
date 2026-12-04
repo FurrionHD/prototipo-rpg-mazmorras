@@ -813,6 +813,15 @@ func _fase3_magias(combat: Node, t, fp: Combatant, yo: Combatant) -> void:
 	var donde0: Vector2 = t.pies_de(yo)
 	fp.current_mp = fp.max_mp
 	nuevo = await _lanza_hasta(combat, t, fp, yo, hch, chorro.longitud() + 6)
+	# (04/12, banco ce22bac6) El bicho apunta al sitio que pilla a MAS, y a veces son los otros dos: si a mi no me ha dado,
+	# no hay empuje que mirar. Se repite hasta que me alcance.
+	for _intento in 8:
+		if nuevo.contains(yo.nombre):
+			break
+		_poner(t, yo, t.pies_de(fp) + al_centro * 60.0)
+		donde0 = t.pies_de(yo)
+		fp.current_mp = fp.max_mp
+		nuevo = await _lanza_hasta(combat, t, fp, yo, hch, chorro.longitud() + 6)
 	var movido: float = t.pies_de(yo).distance_to(donde0)
 	# (sin ventana el gesto no llega a verse: el empuje arranca a los T_TIRON_ESPERA s de margen)
 	for _k in 240:
