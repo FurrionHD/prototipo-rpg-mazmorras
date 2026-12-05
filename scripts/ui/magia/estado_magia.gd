@@ -66,7 +66,7 @@ func _aplicar_estado_hechizo(spell: SpellData, objetivo_ataque: Combatant = null
 			# Mi eficacia contra su resistencia, por la puerta comun. Lo del ATURDIDO ya va dentro:
 			# el x1.5 por estar ELECTRIZADO y el x0.6 de la afinidad Rayo entran como resistencia de
 			# familia (ver Combatant._resist_control_extra), no como un carril aparte.
-			var p: float = StatusEffects.prob_final(spell.efecto_prob(a), _mag._lanza(), objetivo, a.estado)
+			var p: float = StatusEffects.prob_final(_mag.nodos_magia.efecto_prob(spell, a), _mag._lanza(), objetivo, a.estado)
 			if randf() >= p:
 				if verboso and not silencioso:   # en multi-golpe callamos los fallos: serian 20 lineas de ruido
 					_pantalla._set_log("… pero %s se libra de %s (tenía un %s %% de probabilidad)." % [_pantalla._etq(objetivo), nom,

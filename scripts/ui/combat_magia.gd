@@ -27,12 +27,15 @@ const _TTextosMagia = preload("res://scripts/ui/magia/textos_magia.gd")
 var textos_magia: _TTextosMagia   # los textos
 const _TEstadoMagia = preload("res://scripts/ui/magia/estado_magia.gd")
 var estado_magia: _TEstadoMagia   # estados, contragolpe y concentracion
+const _TNodosMagia = preload("res://scripts/ui/magia/nodos_magia.gd")
+var nodos_magia: _TNodosMagia   # (05/12) lo que hacen los nodos de los arboles de las magias
 # <<< FIN DE LOS TEMAS >>>
 
 
 func _init(pantalla: Pantalla) -> void:
 	_pantalla = pantalla
 	estado_magia = _TEstadoMagia.new(pantalla)
+	nodos_magia = _TNodosMagia.new(pantalla)
 	textos_magia = _TTextosMagia.new(pantalla)
 	golpes_magia = _TGolpesMagia.new(pantalla)
 	apoyo_magia = _TApoyoMagia.new(pantalla)
@@ -383,6 +386,7 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 		# los OFENSIVOS gastan carga; el largo la gasta AL DISPARAR (respeta el canto). Se
 		# consume UNA vez y multiplica TODOS los golpes (los del area y los de los rebotes).
 		var foco: float = _lanza().consumir_foco()
+		nodos_magia.empezar(spell, reparto_mapa)
 		# 1) AREA: el principal y a quien salpique, cada uno con su multiplicador.
 		#    DISPERSA (Tormenta, Andanada): los golpes no van al objetivo fijo, sino repartidos
 		#    a vivos al azar; cada bola aplica ahi el alcance del hechizo. Ver _resolver_dispersa.
@@ -435,50 +439,8 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 			for r in golpes_magia._saltar_sobrantes(spell, res_area[0], foco, fila_m):
 				res_reb.append(r)
 				tocados.append(r.c)
-		# De donde SALE cada arco. El primero de tu mano, y a partir de ahi cada salto desde la
-		# victima anterior: es puro dibujo (la mecanica sigue eligiendo al azar, y puede repetir
-		# objetivo), pero es lo que hace que cinco rebotes se lean como UNA cadena y no como cinco
-		# lanzamientos sueltos.
-		var anterior: Combatant = null
-		# La cadena arranca DESPUES del ultimo golpe del area: un rebote es una cosa que pasa
-		# detras, no a la vez (ver _fx_tanda).
-		var tanda_reb: int = spell.golpes()
-		# EN EL MAPA, la CADENA (forma_cadena): cada salto al mas cercano del ultimo que aun no haya recibido.
-		var cadena: bool = en_mapa and spell.forma_cadena > 0.0
-		var ya: Array = tocados.duplicate()
-		var desde: Combatant = obj
-		for i in spell.rebotes_n():
-			var vivos: Array[Combatant] = _rivales()
-			if vivos.is_empty():
-				break   # no queda nadie a quien saltar: la cadena se apaga
-			var victima: Combatant = null
-			if cadena:
-				victima = _pantalla.turno_mapa.hechizos_mapa.siguiente_en_cadena(desde, ya, spell.forma_cadena)
-				# NADIE NUEVO A TIRO: el rebote vuelve sobre uno que ya ha recibido (12/10, playtest 11/10: "Descarga no
-				# hace los rebotes en el enemigo; los rebotes tienen que ser si o si a otros"). Su descripcion lo dice
-				# ("a veces se ensaña con el mismo"): con un solo enemigo, los rebotes le caen a el. Se elige al azar
-				# entre los vivos a tiro del ultimo, incluido el propio ultimo.
-				if victima == null:
-					var a_tiro: Array = []
-					for v in vivos:
-						if v == desde or _pantalla.turno_mapa.hueco_entre(desde, v) <= spell.forma_cadena:
-							a_tiro.append(v)
-					if a_tiro.is_empty():
-						break   # el ultimo ha caido y no queda nadie cerca: la cadena se corta
-					victima = a_tiro.pick_random()
-				ya.append(victima)
-				desde = victima
-				if anterior == null:
-					anterior = obj   # el primer salto sale del que recibio el rayo, no de tu mano
-			else:
-				victima = vivos.pick_random()
-			res_reb.append(golpes_magia._resolver_golpes_hechizo(spell, victima, foco, spell.dano_rebote,
-				spell.rebote_estados, anterior, true, tanda_reb))
-			tanda_reb += spell.golpes()
-			tocados.append(victima)
-			# Se apunta aunque este rebote la mate: los muertos se rematan al final de la accion
-			# (_tras_accion_jugador_varios), asi que su tarjeta sigue ahi para el arco siguiente.
-			anterior = victima
+		# LOS REBOTES (la cadena de la Descarga, con lo que le cambien los nodos de su arbol): ver nodos_magia.cadena.
+		res_reb.append_array(nodos_magia.cadena(spell, obj, foco, tocados, en_mapa))
 		if con_efecto:
 			_pantalla.efectos.soltar_suelo()
 		# EL EMPUJE (Torrente): a los que les entro y siguen en pie, cuando se vea el golpe.
@@ -506,6 +468,7 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 					if dsp2 != "":
 						_pantalla._set_log(dsp2)
 		dano = textos_magia._log_hechizo(spell, res_area, res_reb, foco)
+		nodos_magia.tras_hechizo(spell, obj, tocados, punto, en_mapa)   # (05/12) lo de sus nodos al acabar
 		if _lanzador == null:
 			_pantalla.salidas._dps_add("Hechizo: %s" % spell.nombre, dano)   # una entrada por lanzamiento, agregada
 	else:

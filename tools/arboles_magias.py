@@ -1,0 +1,70 @@
+# LOS ARBOLES DE LAS MAGIAS (05/12; memorias arboles-magia-*): lo ejecuta arboles_habilidades_3.py en SU espacio de nombres,
+# con sus ayudantes (N, P, linea_fija, escribir). Las claves de MAGIAS escriben en resources/spells/<clave>.tres.
+#
+# LA FORMA (propuesta 05/12, copiando la de las armas): Nv2 la PUERTA de cada rama (A | B, una cierra la otra); Nv3, Nv4 y
+# Nv5 dos de cada rama (una cierra la otra); en una rama que no da para dos, un nivel puede llevar uno solo. Luego la linea
+# fija del 6 al 16. Los nodos van con su parte del presupuesto (lo aprobado en cada arbol) y los campos de
+# scripts/items/magia/campos_arbol.gd (los lee scripts/ui/magia/nodos_magia.gd).
+
+MAGIAS = set()
+RAYO_E = 8          # StatusEffects.Id.RAYO (el Electrizado)
+QUEMADURA_E = 2
+
+
+def _arbol_magia(rama_a, rama_b):
+    """rama = [nv2, [nv3..], [nv4..], [nv5..]]. Los de un nivel de una rama se excluyen entre si; cuelgan de los del nivel
+    anterior de su rama (o de los 'padres' que traigan). Las dos puertas del Nv2 se excluyen."""
+    out = []
+    a2, b2 = rama_a[0], rama_b[0]
+    for n, otro in ((a2, b2), (b2, a2)):
+        out.append((n["id"], 2, [], [otro["id"]], n["nombre"], n["sabor"], n["cambios"]))
+    for rama in (rama_a, rama_b):
+        antes = [rama[0]["id"]]
+        for nv, nodos in zip((3, 4, 5), rama[1:]):
+            ids = [n["id"] for n in nodos]
+            for n in nodos:
+                out.append((n["id"], nv, n["padres"] if n["padres"] is not None else antes,
+                            [x for x in ids if x != n["id"]], n["nombre"], n["sabor"], n["cambios"]))
+            antes = ids
+    return out
+
+
+# ------------------------------------------------------------------ DESCARGA (memoria arboles-magia-descarga)
+# Cadena desde el que apuntas: 3 rebotes al 55 %, salto <= 60 px al mas cercano no tocado; Electrizado 30 % (no en rebotes).
+def _desc(s):
+    return {
+        "ensanarse": N("ensanarse", "Ensañarse", "La descarga no busca a nadie más: se queda con el que eligió.",
+                       {"ensanarse": ("set", True), "dano_rebote": ("set", 0.80)}, 0.375),
+        "vuelta": N("vuelta_al_primero", "Vuelta al primero", "Cuando la cadena se cansa, vuelve a casa.",
+                    {"vuelta_primero": ("set", 1)}, 0.5),
+        "sobretension": N("sobretension", "Sobretensión", "Al que ya chisporrotea le sobra un poco más.",
+                          {"contra_estado": ("set", RAYO_E), "contra_estado_mult": ("set", 0.30)}, 0.375),
+        "doble": N("descarga_doble", "Descarga doble", "A veces el cielo repite.", {"doble_prob": ("set", 0.15)}, 0.25),
+        "viva": N("cadena_viva", "Cadena viva", "Cada salto deja los músculos temblando.",
+                  {"rebote_estados": ("set", True)}, 0.5),
+        "saltos": N("mas_saltos", "Más saltos", "La chispa tiene más ganas de conocer gente.",
+                    {"rebotes_nuevos": ("set", 2)}, 0.375),
+        "creciente": N("cadena_creciente", "Cadena creciente", "Cuanta más gente toca, más se anima.",
+                       {"cadena_crece": ("set", 0.25)}, 0.375),
+        "lejana": N("centella_lejana", "Centella lejana", "Salta huecos que antes la dejaban tirada.",
+                    {"forma_cadena": ("set", 100.0)}, 0.75),
+        "cargado": N("buscar_lo_cargado", "Buscar lo cargado", "La chispa sabe dónde la esperan.",
+                     {"busca_cargado": ("set", 140.0)}, 0.625),
+        "no_apaga": N("cadena_que_no_se_apaga", "Cadena que no se apaga", "Los saltos llegan casi tan enteros como el primero.",
+                      {"dano_rebote": ("set", 0.70)}, 0.5),
+        "electriza": N("electriza_mas_facil", "Electriza más fácil", "El primer chispazo se queda más a menudo.",
+                       {"prob_estado": ("set", 0.45)}, 0.625),
+        "espasmo": N("espasmo", "Espasmo", "Al que ya estaba cargado, el golpe le hace bailar.",
+                     {"espasmo": ("set", 1)}, 0.5),
+        "mazon": N("paraiso_del_mazon", "Paraíso del mazón", "El Electrizado que deja pone a cualquiera a tiro de mazo.",
+                   {"electrizado_mult": ("set", 2.0)}, 0.625),
+        "tierra": N("descarga_a_tierra", "Descarga a tierra", "Lo que sobra de la cadena se va por el suelo a los de al lado.",
+                    {"a_tierra_prob": ("set", 0.30), "a_tierra_radio": ("set", 45.0)}, 0.625),
+    }
+
+
+_d = _desc(None)
+ARBOLES["descarga"] = _arbol_magia(
+    [_d["ensanarse"], [_d["sobretension"], _d["electriza"]], [_d["vuelta"], _d["espasmo"]], [_d["doble"], _d["mazon"]]],
+    [_d["viva"], [_d["saltos"], _d["lejana"]], [_d["creciente"], _d["cargado"]], [_d["no_apaga"], _d["tierra"]]])
+MAGIAS.add("descarga")

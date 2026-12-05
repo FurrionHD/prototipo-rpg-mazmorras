@@ -617,8 +617,8 @@ class Instance extends RefCounted:
 		return bool(d.get("is_stun", false))
 
 	# Multiplicador de la prob. de aturdir que RECIBE el objetivo (RAYO). 1.0 = neutro.
-	func stun_prob_mult() -> float:
-		return float(d.get("stun_prob_mult", 1.0))
+	func stun_prob_mult() -> float:   # (05/12) el que lo pone puede dejarlo mas fuerte: mult_override (Paraiso del mazon)
+		return mult_override if mult_override > 0.0 and d.has("stun_prob_mult") else float(d.get("stun_prob_mult", 1.0))
 
 	# True si tener ESTE estado te hace INMUNE al estado 'id' (Mojado -> Quemadura).
 	func inmuniza_a(id_estado: int) -> bool:

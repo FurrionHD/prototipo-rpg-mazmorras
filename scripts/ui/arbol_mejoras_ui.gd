@@ -875,6 +875,10 @@ func _req(content: VBoxContainer, txt: String, ok: bool) -> void:
 # corto hasta este nodo, si aun no lo tiene) SIN el nodo, contra la misma CON el. «Daño de cada golpe: 90 % -> 88 % del
 # Ataque de quien la usa», «Coste de energía: 48 -> 67 (con dos armas: 70 -> 98)».
 static func texto_cambios(base: Resource, n: Resource, cogidos: Array = []) -> Array:
+	if base is SpellData:   # (05/12) las magias: scripts/ui/arbol/texto_nodo_magia.gd
+		var cam: Array = camino_hasta(base, n, cogidos)
+		return preload("res://scripts/ui/arbol/texto_nodo_magia.gd").texto(base, Mejoras.montar_sin_nombre(base, _en_orden(base, cam)),
+			Mejoras.montar_sin_nombre(base, _en_orden(base, cam + [n])), n)
 	if not (base is AbilityData):
 		return texto_cambios_viejo(base, n)
 	var camino: Array = camino_hasta(base, n, cogidos)

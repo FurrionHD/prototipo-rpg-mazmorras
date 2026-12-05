@@ -16,7 +16,7 @@
 #  definidos en el modelo pero se implementan en una tarea futura (con KAN-58).
 # ============================================================
 
-extends Resource
+extends "res://scripts/items/magia/campos_arbol.gd"
 class_name SpellData
 
 # CURACION va AL FINAL, como todo enum que viaje en un .tres: meterla en medio le cambiaria el tipo

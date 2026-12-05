@@ -1,0 +1,127 @@
+# ============================================================
+# LO QUE CAMBIA UN NODO DEL ARBOL DE UNA MAGIA, con los numeros REALES (05/12): la magia montada SIN el nodo contra la
+# misma CON el (las monta arbol_mejoras_ui.texto_cambios). Las frases dicen siempre de que es cada % (memoria
+# porcentaje-siempre-dice-de-que). Sin class_name: se usa por preload.
+# ============================================================
+extends RefCounted
+
+const _CAMPOS_PROPIOS := ["dano_base", "coste_mana", "potencia", "potencia_coste"]
+
+
+static func texto(base: SpellData, antes: SpellData, despues: SpellData, n: Resource) -> Array:
+	var out: Array = []
+	var ref: float = maxf(base.dano_base, 0.001)
+	if not is_equal_approx(antes.dano_base, despues.dano_base):
+		out.append("Daño del hechizo: %s → %s del de la magia sin mejorar." % [_pct(antes.dano_base / ref), _pct(despues.dano_base / ref)])
+	if antes.coste_mana != despues.coste_mana:
+		out.append("Maná que cuesta: %d → %d." % [antes.coste_mana, despues.coste_mana])
+	for c in (n.cambios as Dictionary):
+		if _CAMPOS_PROPIOS.has(String(c)):
+			continue
+		var f: String = frase(String(c), antes, despues)
+		if f != "" and not out.has(f):
+			out.append(f)
+	return out
+
+
+static func _pct(f: float) -> String:
+	return "%d %%" % roundi(f * 100.0)
+
+
+static func _dist(px: float) -> String:
+	return AbilityData.casillas_txt(px)
+
+
+static func _estado(id: int) -> String:
+	return String(StatusEffects.def(id).get("nombre", "?"))
+
+
+static func _estado_propio(s: SpellData) -> String:
+	return _estado(int(s.efectos[0].estado)) if not s.efectos.is_empty() and s.efectos[0] != null else "su estado"
+
+
+static func frase(c: String, a: SpellData, d: SpellData) -> String:
+	match c:
+		# --- la forma ---
+		"forma_radio":
+			return "Alcance: %s → %s." % [_dist(a.forma_radio), _dist(d.forma_radio)]
+		"forma_apertura":
+			return "Ángulo del cono: %d° → %d°." % [roundi(a.forma_apertura), roundi(d.forma_apertura)]
+		"forma_ancho":
+			return "Ancho: %s → %s." % [_dist(a.forma_ancho), _dist(d.forma_ancho)]
+		"forma_escalas":
+			var nombres: Array = ["el centro", "los de al lado", "los bordes"]
+			var partes: Array = []
+			for i in mini(a.forma_escalas.size(), d.forma_escalas.size()):
+				if not is_equal_approx(a.forma_escalas[i], d.forma_escalas[i]):
+					partes.append("%s %s → %s" % [nombres[mini(i, 2)], _pct(a.forma_escalas[i]), _pct(d.forma_escalas[i])])
+			return ("Daño en %s, del daño del hechizo." % ", ".join(partes)) if not partes.is_empty() else ""
+		"forma_cadena":
+			return "Distancia de cada salto de la cadena: %s → %s." % [_dist(a.forma_cadena), _dist(d.forma_cadena)]
+		"hits":
+			return "Golpes: %d → %d." % [a.golpes(), d.golpes()]
+		"frases":
+			return "Frases que recitar: %d → %d." % [a.longitud(), d.longitud()]
+		# --- comunes ---
+		"doble_prob":
+			return "Un %s de probabilidad de que salga dos veces (la segunda no gasta maná)." % _pct(d.doble_prob)
+		"prob_estado":
+			var p0: float = float(a.efectos[0].prob) if a.prob_estado < 0.0 and not a.efectos.is_empty() else a.prob_estado
+			return "Probabilidad de %s en cada enemigo que golpea: %s → %s." % [_estado_propio(d), _pct(p0), _pct(d.prob_estado)]
+		"contra_estado", "contra_estado_mult":
+			if d.contra_estado < 0 or d.contra_estado_mult <= 0.0:
+				return ""
+			return "A los que ya tengan %s les inflige un %s más de daño." % [_estado(d.contra_estado), _pct(d.contra_estado_mult)]
+		# --- la cadena ---
+		"dano_rebote":
+			return "Daño de cada rebote: %s → %s del golpe del hechizo." % [_pct(a.dano_rebote), _pct(d.dano_rebote)]
+		"ensanarse":
+			return "Los rebotes ya no saltan a otros: todos vuelven a caerle al primero." if d.ensanarse else ""
+		"vuelta_primero":
+			return "Al acabar la cadena, %d rebote más le cae al primero." % d.vuelta_primero
+		"rebote_estados":
+			return ("Los rebotes también pueden dejar %s." % _estado_propio(d)) if d.rebote_estados else ""
+		"rebotes_nuevos":
+			return "+%d rebotes que solo saltan a enemigos que aún no hayan recibido." % d.rebotes_nuevos
+		"cadena_crece":
+			return "Cada enemigo nuevo que toca la cadena recibe un %s más de daño que el anterior (los repetidos no suben)." % _pct(d.cadena_crece)
+		"busca_cargado":
+			return "La cadena salta antes a uno con %s que aún no haya recibido, hasta a %s." % [_estado(StatusEffects.Id.RAYO), _dist(d.busca_cargado)]
+		"espasmo":
+			return "Golpear a uno con %s le mete %d carga de Aturdido (con su barra llena, queda Aturdido)." % [_estado(StatusEffects.Id.RAYO), d.espasmo]
+		"electrizado_mult":
+			var m0: float = float(StatusEffects.def(StatusEffects.Id.RAYO).get("stun_prob_mult", 1.5))
+			return "El %s que deja baja su resistencia al control: %s → %s menos." % [_estado(StatusEffects.Id.RAYO),
+				_pct(1.0 - 1.0 / m0), _pct(1.0 - 1.0 / d.electrizado_mult)]
+		"a_tierra_prob", "a_tierra_radio":
+			if d.a_tierra_prob <= 0.0:
+				return ""
+			return "El último golpe de la cadena tiene un %s de probabilidad de dejar %s a los enemigos que estén a %s o menos." % [
+				_pct(d.a_tierra_prob), _estado(StatusEffects.Id.RAYO), _dist(d.a_tierra_radio)]
+		# --- el fuego ---
+		"racha_quemados", "racha_tope":
+			if d.racha_quemados <= 0.0:
+				return ""
+			return "Inflige un %s más por cada enemigo con %s dentro al lanzarla (hasta un %s más)." % [_pct(d.racha_quemados),
+				_estado(StatusEffects.Id.QUEMADURA), _pct(d.racha_tope)]
+		"mana_por_quemado":
+			return "Te devuelve 1 de maná por cada enemigo que quede con %s (hasta %d)." % [_estado(StatusEffects.Id.QUEMADURA), d.mana_por_quemado]
+		"suelo_arde", "suelo_arde_prob":
+			if d.suelo_arde <= 0.0:
+				return ""
+			return "El suelo que toca arde 1 turno: quien empiece su turno dentro recibe un %s del daño del hechizo y un %s de probabilidad de %s." % [
+				_pct(d.suelo_arde), _pct(d.suelo_arde_prob), _estado(StatusEffects.Id.QUEMADURA)]
+		# --- el agua ---
+		"junta_linea":
+			return "Arrastra a los que golpea hacia el centro de la ola, hasta dejarlos a %s de él." % _dist(d.junta_linea)
+		"barrida", "barrida_congela":
+			if d.barrida <= 0.0:
+				return ""
+			return "Tras la ola, un viento de hielo por la misma línea: un %s del daño del hechizo a cada uno, y a los que tengan %s les mete %d cargas de %s." % [
+				_pct(d.barrida), _estado(StatusEffects.Id.MOJADO), d.barrida_congela, _estado(StatusEffects.Id.CONGELADO)]
+		"escarcha_prob":
+			return "A los que golpee y no queden con %s, un %s de probabilidad de %s." % [_estado(StatusEffects.Id.MOJADO),
+				_pct(d.escarcha_prob), _estado(StatusEffects.Id.CONGELACION)]
+		"frases_nodo":
+			return ""
+	return ""

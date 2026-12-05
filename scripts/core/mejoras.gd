@@ -28,14 +28,15 @@ const SEP_NODOS := "+"
 # que junta dos ramas da lo mismo llegues por donde llegues. Lo que cambia la FORMA de la rama (mas o menos tajos) va
 # aparte, con "mult".
 const PASO_NIVEL := 1.4
+const PASO_MANA := 2.5   # (05/12) el coste de MANA de las magias por nivel (memoria rangos-magias-y-habilidades)
 # Los campos que fijan los nodos y se HORNEAN al final del montaje (ver _hornear). En la ficha valen 1.
 const POTENCIA := "potencia"
 const POTENCIA_COSTE := "potencia_coste"
 
 
 # Lo que vale ["presupuesto", parte] en un nodo de ese nivel.
-static func presupuesto(nivel: int, parte: float) -> float:
-	return pow(PASO_NIVEL, float(maxi(nivel, 2) - 2)) * (1.0 + (PASO_NIVEL - 1.0) * parte)
+static func presupuesto(nivel: int, parte: float, paso: float = PASO_NIVEL) -> float:
+	return pow(paso, float(maxi(nivel, 2) - 2)) * (1.0 + (paso - 1.0) * parte)
 
 
 # La ruta de la FICHA de una habilidad, montada o no.
@@ -141,7 +142,12 @@ static func _aplicar(copia: Resource, n: Resource) -> void:
 					copia.set(c, ahora + v)
 			"set": copia.set(c, v)
 			"max": copia.set(c, maxf(float(ahora), float(v)))   # (01/12) como minimo esto, sin bajar lo de otro nodo
-			"presupuesto": copia.set(c, presupuesto(int(n.nivel_min), float(v)))
+			"presupuesto":
+				# (05/12) EL MANA DE LAS MAGIAS sube x2,5 por nivel (su decision 23/11: el mana maximo sube ~x2,46), no x1,4
+				if c == POTENCIA_COSTE and copia is SpellData:
+					copia.set(c, presupuesto(int(n.nivel_min), float(v), PASO_MANA))
+				else:
+					copia.set(c, presupuesto(int(n.nivel_min), float(v)))
 			_: push_warning("[mejoras] el nodo '%s' usa la operacion '%s' (mult, add, set, max o presupuesto)" % [n.id, op])
 
 
