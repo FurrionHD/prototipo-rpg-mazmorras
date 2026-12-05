@@ -12,7 +12,7 @@ static func texto(base: SpellData, antes: SpellData, despues: SpellData, n: Reso
 	var out: Array = []
 	var ref: float = maxf(base.dano_base, 0.001)
 	if not is_equal_approx(antes.dano_base, despues.dano_base):
-		out.append("Daño del hechizo: %s → %s del de la magia sin mejorar." % [_pct(antes.dano_base / ref), _pct(despues.dano_base / ref)])
+		out.append("%s: %s → %s de la de la magia sin mejorar." % ["Parte mágica de la cura" if base.tipo == SpellData.TipoEfecto.CURACION else "Daño del hechizo", _pct(antes.dano_base / ref), _pct(despues.dano_base / ref)])
 	if antes.coste_mana != despues.coste_mana:
 		out.append("Maná que cuesta: %d → %d." % [antes.coste_mana, despues.coste_mana])
 	for c in (n.cambios as Dictionary):
@@ -124,4 +124,35 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 				_pct(d.escarcha_prob), _estado(StatusEffects.Id.CONGELACION)]
 		"frases_nodo":
 			return ""
+		# --- la luz que cura ---
+		"cura_pct":
+			return "Cura: %s → %s de la vida máxima del que la recibe (más la parte mágica)." % [_pct(a.cura_pct), _pct(d.cura_pct)]
+		"forma_rango":
+			return "Distancia a la que llega: %s → %s." % [_dist(a.forma_rango), _dist(d.forma_rango)]
+		"cura_propia":
+			return "Si te curas a ti, cura un %s más." % _pct(d.cura_propia)
+		"cura_salto", "cura_salto_dist":
+			if d.cura_salto <= 0.0:
+				return ""
+			return "Después salta al más herido de los tuyos que esté a %s o menos del curado, con un %s de la cura." % [
+				_dist(d.cura_salto_dist), _pct(d.cura_salto)]
+		"cura_inmediata", "cura_regen_turnos", "cura_regen_pct":
+			if d.cura_regen_turnos <= 0:
+				return ""
+			return "Al instante cura un %s de lo suyo; luego %s cada turno durante %d turnos (en total, un %s)." % [
+				_pct(d.cura_inmediata), _pct(d.cura_regen_pct), d.cura_regen_turnos,
+				_pct(d.cura_inmediata + d.cura_regen_pct * d.cura_regen_turnos)]
+		"cura_limite", "cura_limite_vida":
+			if d.cura_limite <= 0.0:
+				return ""
+			return "Si el curado tenía menos de un %s de su vida, además %s (+%s de Defensa) mientras dura la regeneración." % [
+				_pct(d.cura_limite_vida), _estado(StatusEffects.Id.BALUARTE), _pct(d.cura_limite)]
+		"cura_quita_males":
+			return "Le quita %d mal (veneno, quemadura, lentitud...)." % d.cura_quita_males
+		"cura_fortaleza":
+			var f: Dictionary = StatusEffects.def(StatusEffects.Id.FORTALEZA)
+			return "Le da %s (+%s de Ataque) durante %d turnos." % [_estado(StatusEffects.Id.FORTALEZA),
+				_pct(float(f.get("atk_mult", 1.25)) - 1.0), d.cura_fortaleza]
+		"cura_amenaza":
+			return "Curar te da un %s de la amenaza de siempre." % _pct(d.cura_amenaza)
 	return ""

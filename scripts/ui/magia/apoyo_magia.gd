@@ -208,13 +208,17 @@ func _curar_con_hechizo(spell: SpellData) -> void:
 	var entre: int = vivos.size() if spell.alcance == SpellData.Alcance.TODOS else 1
 	var parte_magica: float = StatsMath.resolve_heal(_pantalla._player, spell)
 	var partes: PackedStringArray = []
-	for c in vivos:
+	# (05/12) A QUIEN y A CUANTO, con lo que digan los nodos de su arbol (nodos_magia.gd: la venda que salta...).
+	for par in _mag.nodos_magia.destinos_cura(spell, vivos):
+		var c: Combatant = par[0]
 		var antes: float = c.current_hp
-		var cura: float = spell.cura_de(c.max_hp, parte_magica, entre)
+		var entera: float = spell.cura_de(c.max_hp, parte_magica, entre) * float(par[1])
+		var cura: float = entera * _mag.nodos_magia.cura_mult(spell, c)
 		c.heal(cura)
 		var real: float = c.current_hp - antes
+		_mag.nodos_magia.tras_cura(spell, c, entera, antes / maxf(1.0, c.max_hp))
 		# CURAR GENERA AMENAZA con todos los enemigos (la mitad, repartida: ver CombatObjetivos.amenaza_por_cura).
-		_pantalla.objetivos.amenaza_por_cura(_pantalla._player, real)
+		_pantalla.objetivos.amenaza_por_cura(_pantalla._player, real * spell.cura_amenaza)
 		# EL NUMERO QUE VUELA ES LO QUE CURA EL HECHIZO, aunque pase del maximo: se pidio asi, para ver
 		# lo que hace el conjuro. Va como daño NEGATIVO (ver CombatFX.encolar), que es lo que le da su
 		# «+N» verde, la barra subiendo despacio y el viaje por red al espejo sin tocar el paquete.

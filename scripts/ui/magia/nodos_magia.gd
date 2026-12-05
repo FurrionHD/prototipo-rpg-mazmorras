@@ -7,6 +7,7 @@
 #   efecto_prob()  la probabilidad del estado propio
 #   cadena()       los rebotes (la Descarga): ensañarse, mas saltos, vuelta al primero, buscar lo cargado, a tierra
 #   tras_hechizo() al acabar: maná por quemado, escarcha, barrida helada, marea que junta, y que salga dos veces
+#   destinos_cura() / cura_mult() / tras_cura()   las curas (Vendaje de luz): a quien, cuanto y lo que deja
 # ============================================================
 extends RefCounted
 
@@ -272,3 +273,55 @@ func _marea_que_junta(spell: SpellData, punto: Vector2, vivos: Array) -> void:
 		var d: float = _pantalla.turno_mapa.pies_de(c).distance_to(centro)
 		if d > spell.junta_linea:
 			_pantalla.turno_mapa.tirones.pedir_atraccion(c, _lanza(), centro, d - spell.junta_linea)
+
+
+# ------------------------------------------------------------
+#  LAS CURAS (Vendaje de luz)
+# ------------------------------------------------------------
+# A quien cura y a cuanto de lo suyo: [[Combatant, mult]]. VENDA QUE SALTA: tras el elegido, al mas herido de los suyos que
+# tenga cerca.
+func destinos_cura(spell: SpellData, vivos: Array) -> Array:
+	var out: Array = []
+	for c in vivos:
+		out.append([c, 1.0])
+	if spell.cura_salto <= 0.0 or vivos.size() != 1 or _pantalla.turno_mapa == null:
+		return out
+	var de: Combatant = vivos[0]
+	var mejor: Combatant = null
+	var falta: float = 0.0
+	for a in _pantalla._aliados_vivos():
+		var c: Combatant = a
+		if c == de or _pantalla.turno_mapa.hueco_entre(de, c) > spell.cura_salto_dist:
+			continue
+		var f: float = 1.0 - c.current_hp / maxf(1.0, c.max_hp)
+		if f > falta:
+			mejor = c
+			falta = f
+	if mejor != null:
+		out.append([mejor, spell.cura_salto])
+	return out
+
+
+# Lo que se lleva AL INSTANTE (la Cura que dura deja el resto para la regeneracion) y Primeros auxilios.
+func cura_mult(spell: SpellData, c: Combatant) -> float:
+	var m: float = spell.cura_inmediata
+	if c == _lanza() and spell.cura_propia > 0.0:
+		m *= 1.0 + spell.cura_propia
+	return m
+
+
+# Despues de curar a 'c' ('entera' = la cura sin el recorte de la Cura que dura; 'vida_antes' = la parte de su vida que tenia).
+func tras_cura(spell: SpellData, c: Combatant, entera: float, vida_antes: float) -> void:
+	if not c.is_alive():
+		return
+	if spell.cura_regen_turnos > 0 and spell.cura_regen_pct > 0.0:
+		c.apply_status(StatusEffects.Id.REGENERACION, spell.cura_regen_turnos, entera * spell.cura_regen_pct)
+		if spell.cura_limite > 0.0 and vida_antes < spell.cura_limite_vida:
+			c.apply_status(StatusEffects.Id.BALUARTE, spell.cura_regen_turnos, -1.0, 1, false, -1, 1.0 + spell.cura_limite)
+			_pantalla._log_extra("🛡 %s estaba al límite: la luz le sostiene (Baluarte)." % c.nombre)
+	if spell.cura_quita_males > 0:
+		var quitados: Array = c.limpiar_debuffs(spell.cura_quita_males)
+		if not quitados.is_empty():
+			_pantalla._log_extra("✨ La luz le cierra la herida a %s." % c.nombre)
+	if spell.cura_fortaleza > 0:
+		c.apply_status(StatusEffects.Id.FORTALEZA, spell.cura_fortaleza)

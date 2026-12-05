@@ -154,7 +154,12 @@ static func _aplicar(copia: Resource, n: Resource) -> void:
 			"max": copia.set(c, maxf(float(ahora), float(v)))   # (01/12) como minimo esto, sin bajar lo de otro nodo
 			"presupuesto":
 				# (05/12) EL MANA DE LAS MAGIAS sube x2,5 por nivel (su decision 23/11: el mana maximo sube ~x2,46), no x1,4
-				if c == POTENCIA_COSTE and copia is SpellData:
+				# (05/12) LAS CURAS NO SUMAN NIVEL A NIVEL (regla del 04/12: no llevan el x1,4): la medida del simulador dio que
+				# su parte magica ya sube sola ~x10 por nivel (el mago cura el 160 % de su vida en el piso 13). Hasta que el jefe
+				# decida la formula, sus nodos dan solo su parte de su nivel (como en el nivel 2).
+				if c == POTENCIA and copia is SpellData and copia.tipo == SpellData.TipoEfecto.CURACION:
+					copia.set(c, presupuesto(2, float(v)))
+				elif c == POTENCIA_COSTE and copia is SpellData:
 					copia.set(c, presupuesto(int(n.nivel_min), float(v), PASO_MANA))
 				else:
 					copia.set(c, presupuesto(int(n.nivel_min), float(v)))

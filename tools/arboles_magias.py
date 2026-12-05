@@ -144,3 +144,35 @@ ARBOLES["brasa"] = _arbol_magia(
      [_ch_mana, _largo_bb],
      [dict(_ch_mana, id="chispa_de_mana_b5", padres=[_largo_bb["id"]]), _largo_b("b5", [_ch_mana["id"]])]])
 MAGIAS.add("brasa")
+
+
+# ------------------------------------------------------------------ VENDAJE DE LUZ (memoria arboles-magia-vendaje)
+# Clic a uno de los tuyos a <= 150: 7 % de SU vida max + la parte magica, al instante. 6 de mana, 1 frase.
+# LAS CURAS NO LLEVAN EL x1,4 DEL DAÑO (regla del 04/12): su presupuesto sube lo que sube nuestra vida (Mejoras.PASO_CURA).
+# Venda que salta: "a otro cercano" sin numero en el diseño: 60 px (como un salto de la Descarga) y al mas herido (05/12, mio).
+def _sombra(s, padres=None):
+    n = N("luz_que_no_se_ve_" + s, "Luz que no se ve", "Cura igual, pero los de enfrente ni se enteran.",
+          {"cura_amenaza": ("set", 0.5)}, 0.5)
+    n["padres"] = padres
+    return n
+
+
+_salta = N("venda_que_salta", "Venda que salta", "La luz que sobra busca al que la necesita al lado.",
+           {"cura_salto": ("set", 0.5), "cura_salto_dist": ("set", 60.0)}, 0.625)
+_sombra_a = _sombra("a")
+_firme = N("venda_firme", "Venda firme", "Curado y con ganas de devolverla.", {"cura_fortaleza": ("set", 2)}, 0.5)
+_sombra_b = _sombra("b")
+ARBOLES["vendaje_de_luz"] = _arbol_magia(
+    [N("venda_gruesa", "Venda gruesa", "Más tela, más luz.", {"cura_pct": ("set", 0.10)}, 0.625),
+     [N("brazo_largo", "Brazo largo", "Llega a quien antes había que ir a buscar.", {"forma_rango": ("set", 220.0)}, 0.5),
+      N("primeros_auxilios", "Primeros auxilios", "Uno se venda mejor a sí mismo.", {"cura_propia": ("set", 0.25)}, 0.375)],
+     [_salta, _sombra_a],
+     [dict(_salta, id="venda_que_salta_a5", padres=[_sombra_a["id"]]), _sombra("a5", [_salta["id"]])]],
+    [N("cura_que_dura", "Cura que dura", "Menos de golpe y más poco a poco: al final, más.",
+       {"cura_inmediata": ("set", 0.70), "cura_regen_turnos": ("set", 3), "cura_regen_pct": ("set", 0.15)}, 0.5),
+     [N("al_limite", "Al límite", "Al que está a punto de caer, la luz además le sostiene.",
+        {"cura_limite": ("set", 0.10), "cura_limite_vida": ("set", 0.30)}, 0.5),
+      N("cierra_la_herida", "Cierra la herida", "Lo que sangra, deja de sangrar.", {"cura_quita_males": ("set", 1)}, 0.625)],
+     [_firme, _sombra_b],
+     [dict(_firme, id="venda_firme_b5", padres=[_sombra_b["id"]]), _sombra("b5", [_firme["id"]])]])
+MAGIAS.add("vendaje_de_luz")

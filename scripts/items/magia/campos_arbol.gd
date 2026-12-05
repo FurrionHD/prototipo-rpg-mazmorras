@@ -60,3 +60,25 @@ extends Resource
 @export var escarcha_prob: float = 0.0
 # LAS FRASES QUE PONE UN NODO (la Barrida): alargan el recitado pero no suben la probabilidad de los estados.
 @export var frases_nodo: int = 0
+
+# --- LA LUZ QUE CURA (Vendaje de luz) ---
+# PRIMEROS AUXILIOS: +este tanto por uno de cura si te curas a ti.
+@export var cura_propia: float = 0.0
+# VENDA QUE SALTA: tras curar, cura a otro de los tuyos (el mas herido a cura_salto_dist o menos) a este tanto por uno.
+@export var cura_salto: float = 0.0
+@export var cura_salto_dist: float = 60.0
+# CURA QUE DURA: al instante solo este tanto por uno; el resto llega con REGENERACION: cura_regen_pct de la cura entera en
+# cada uno de cura_regen_turnos turnos.
+@export var cura_inmediata: float = 1.0
+@export var cura_regen_turnos: int = 0
+@export var cura_regen_pct: float = 0.0
+# AL LIMITE: si el curado tenia menos de cura_limite_vida de su vida, ademas Baluarte a este tanto por uno mientras dura la
+# regeneracion (0 = no).
+@export var cura_limite: float = 0.0
+@export var cura_limite_vida: float = 0.30
+# CIERRA LA HERIDA: le quita estos males (los de limpiar_debuffs).
+@export var cura_quita_males: int = 0
+# VENDA FIRME: le pone Fortaleza (la de la ficha) estos turnos.
+@export var cura_fortaleza: int = 0
+# LUZ QUE NO SE VE: la amenaza que da curar, multiplicada por esto.
+@export var cura_amenaza: float = 1.0
