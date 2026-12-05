@@ -143,7 +143,14 @@ static func _aplicar(copia: Resource, n: Resource) -> void:
 					copia.set(c, (ahora as Dictionary).merged(v as Dictionary, true))   # (25/11) uno NUEVO, mezclado
 				else:
 					copia.set(c, ahora + v)
-			"set": copia.set(c, v)
+			"set":
+				if ahora is Array and v is Array:   # (05/12) CON SU TIPO (las cuñas del cono, Array[float])
+					var lista: Array = (ahora as Array).duplicate()
+					lista.clear()
+					lista.append_array(v as Array)
+					copia.set(c, lista)
+				else:
+					copia.set(c, v)
 			"max": copia.set(c, maxf(float(ahora), float(v)))   # (01/12) como minimo esto, sin bajar lo de otro nodo
 			"presupuesto":
 				# (05/12) EL MANA DE LAS MAGIAS sube x2,5 por nivel (su decision 23/11: el mana maximo sube ~x2,46), no x1,4

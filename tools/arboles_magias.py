@@ -108,3 +108,39 @@ ARBOLES["rocio"] = _arbol_magia(
      [_gota_b, _doble_b],
      [dict(_doble_r("b5"), padres=[_gota_b["id"]]), dict(_gota("b5"), padres=[_doble_b["id"]])]])
 MAGIAS.add("rocio")
+
+
+# ------------------------------------------------------------------ BRASA (memoria arboles-magia-brasa)
+# Cono LARGO y CERRADO de 5 cuñas (radio 110, 50 grados; centro 150 %, al lado 110 %, bordes 75 %), Quemadura 30 %, 6 de mana.
+# PENDIENTE DEL JEFE (05/12): el nombre de Avivar (va "Atizar", PROVISIONAL), el suelo que arde (Rescoldo: nombre y dibujo; va
+# en la rama B cuando lo apruebe) y Secar (la reaccion no existe: decidir).
+def _largo_b(s, padres=None):
+    n = N("cono_largo_" + s, "Cono largo", "La llama llega donde antes solo llegaba el calor.", {"forma_radio": ("set", 145.0)}, 0.75)
+    n["padres"] = padres
+    return n
+
+
+def _prende(s):
+    return N("prende_mas_" + s, "Prende más", "Lo que toca, arde.", {"prob_estado": ("set", 0.45)}, 0.625)
+
+
+_ch_doble = N("chispa_doble", "Chispa doble", "A veces la mano suelta dos llamaradas por el precio de una.",
+              {"doble_prob": ("set", 0.20)}, 0.25)
+_largo_a = _largo_b("a")
+_ch_mana = N("chispa_de_mana", "Chispa de maná", "Lo que arde devuelve algo de lo que costó encenderlo.",
+             {"mana_por_quemado": ("set", 3)}, 0.75)
+_largo_bb = _largo_b("b")
+ARBOLES["brasa"] = _arbol_magia(
+    [N("cono_concentrado", "Cono concentrado", "Menos abanico y más soplete.",
+       {"forma_apertura": ("set", 35.0), "forma_escalas": ("set", [1.85, 1.1, 0.75])}, 0.375),
+     [N("atizar", "Atizar", "Al que ya arde, se le echa más leña.",
+        {"contra_estado": ("set", QUEMADURA_E), "contra_estado_mult": ("set", 0.30)}, 0.375), _prende("a")],
+     [_ch_doble, _largo_a],
+     [dict(_ch_doble, id="chispa_doble_a5", padres=[_largo_a["id"]]), _largo_b("a5", [_ch_doble["id"]])]],
+    [N("cono_abierto", "Cono abierto", "El fuego se abre y nadie de los lados se libra.",
+       {"forma_apertura": ("set", 80.0), "forma_escalas": ("set", [1.5, 1.1, 1.1])}, 0.375),
+     [N("racha_por_quemados", "Racha por quemados", "Cuanto más arde el grupo, más fuerte sopla.",
+        {"racha_quemados": ("set", 0.06), "racha_tope": ("set", 0.30)}, 0.375), _prende("b")],
+     [_ch_mana, _largo_bb],
+     [dict(_ch_mana, id="chispa_de_mana_b5", padres=[_largo_bb["id"]]), _largo_b("b5", [_ch_mana["id"]])]])
+MAGIAS.add("brasa")
