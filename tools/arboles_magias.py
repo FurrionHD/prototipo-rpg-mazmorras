@@ -68,3 +68,43 @@ ARBOLES["descarga"] = _arbol_magia(
     [_d["ensanarse"], [_d["sobretension"], _d["electriza"]], [_d["vuelta"], _d["espasmo"]], [_d["doble"], _d["mazon"]]],
     [_d["viva"], [_d["saltos"], _d["lejana"]], [_d["creciente"], _d["cargado"]], [_d["no_apaga"], _d["tierra"]]])
 MAGIAS.add("descarga")
+
+
+# ------------------------------------------------------------------ ROCIO (memoria arboles-magia-rocio)
+# Ola en LINEA 160x65, 92 % a todos los de dentro, Mojado 30 %, 6 de mana, 1 frase.
+def _r(nid, nombre, sabor, cambios, parte):
+    return N(nid, nombre, sabor, cambios, parte)
+
+
+def _gota(s):
+    return _r("gota_gorda_" + s, "Gota gorda", "Cada gota pesa como una piedra pequeña.",
+              {"dano_objetivo": ("set", 1.10), "dano_salpicon": ("set", 1.10)}, 0.5)
+
+
+def _doble_r(s, padres=None):
+    n = _r("rocio_doble_" + s, "Rocío doble", "A veces llueve dos veces en el mismo sitio.", {"doble_prob": ("set", 0.15)}, 0.25)
+    n["padres"] = padres
+    return n
+
+
+_ola_ancha = _r("ola_ancha", "Ola ancha", "El agua no cabe en el camino de siempre.", {"forma_ancho": ("set", 90.0)}, 0.5)
+_barrida = N("barrida_helada", "Barrida helada",
+             "Una frase más y, detrás de la ola, el viento que la hiela.",
+             {"frases": ("add", ["Escarcha, barre la orilla"]), "frases_nodo": ("set", 1), "coste_mana": ("set", 8),
+              "barrida": ("set", 0.70), "barrida_congela": ("set", 3)}, 0.0)
+_gota_b = _gota("b")
+_doble_b = _doble_r("b")
+ARBOLES["rocio"] = _arbol_magia(
+    [_ola_ancha,
+     [_r("empapa_mas", "Empapa más", "Nadie sale seco de esta.", {"prob_estado": ("set", 0.45)}, 0.625),
+      _r("ola_larga", "Ola larga", "La ola no se cansa tan pronto.", {"forma_radio": ("set", 200.0)}, 0.5)],
+     [_r("marea_que_junta", "Marea que junta", "Al retirarse, el agua se lleva a todos al mismo charco.",
+         {"junta_linea": ("set", 45.0)}, 0.625), _gota("a")],
+     [_doble_r("a")]],
+    [_barrida,
+     [_r("chaparron", "Chaparrón", "La ola cae en dos tandas: mojarse es casi seguro.",
+         {"hits": ("set", 2), "dano_base": ("mult", 1.10)}, 0.5),
+      _r("escarcha", "Escarcha", "Al que no se moja, el frío le muerde igual.", {"escarcha_prob": ("set", 0.50)}, 0.375)],
+     [_gota_b, _doble_b],
+     [dict(_doble_r("b5"), padres=[_gota_b["id"]]), dict(_gota("b5"), padres=[_doble_b["id"]])]])
+MAGIAS.add("rocio")

@@ -135,7 +135,10 @@ static func _aplicar(copia: Resource, n: Resource) -> void:
 			"mult": copia.set(c, ahora * v)
 			"add":
 				if ahora is Array:
-					copia.set(c, (ahora as Array) + (v as Array))   # una lista NUEVA: la de la ficha no se toca
+					# una lista NUEVA (la de la ficha no se toca) y CON SU TIPO: Array[String] + Array no entra en un Array[String] (05/12)
+					var nueva: Array = (ahora as Array).duplicate()
+					nueva.append_array(v as Array)
+					copia.set(c, nueva)
 				elif ahora is Dictionary:
 					copia.set(c, (ahora as Dictionary).merged(v as Dictionary, true))   # (25/11) uno NUEVO, mezclado
 				else:
