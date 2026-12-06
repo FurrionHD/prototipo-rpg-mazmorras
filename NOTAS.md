@@ -94,6 +94,9 @@ docs/          documentación larga y material de referencia
 tools/         utillaje que se ejecuta a mano; tools/visores/ son los cuatro visores con ventana
 herramientas/  los .bat de doble clic que lanzan lo de tools/
 build/         lo que sale del export (ignorado por git)
+material/      (06/12) el material de trabajo que estaba en el escritorio: láminas, capturas, referencias, vídeos de prueba
+               y versiones exportadas. Ignorado por git y con .gdignore (Godot no lo importa). Por temas:
+               arboles_habilidades/ efectos/ personajes/ enemigos/ interfaz/ oficios/ referencias/ videos_prueba/ versiones/
 ```
 
 **En la raíz solo vive lo que Godot exige que esté ahí**, más los dos documentos que se leen:
