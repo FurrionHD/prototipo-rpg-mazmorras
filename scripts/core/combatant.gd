@@ -375,7 +375,7 @@ func take_damage(amount: float, es_dot: bool = false) -> void:
 			runa_escudo_agua -= come
 			amount -= come
 			if runa_escudo_agua <= 0.0:
-				runa_agua_rota = not escudo_es_jaula()   # (mojar al que lo rompe es de la Marea, no de la Jaula)
+				runa_agua_rota = not escudo_es_jaula() and not escudo_luz   # (mojar al que lo rompe es de la Marea: ni Jaula ni Luz)
 				print("[runas] %s: se rompe su escudo de agua" % nombre)
 		# ...y la costra de ambar (el Tocon ambarino) igual, despues del agua.
 		if costra > 0.0 and amount > 0.0:

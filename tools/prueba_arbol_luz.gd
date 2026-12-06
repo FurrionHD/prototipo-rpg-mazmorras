@@ -117,6 +117,39 @@ func _correr() -> void:
 	_ver(not zonas.is_empty() and not tm._charcos.has(zonas[0]), "Luz que se queda: tras dos, se seca")
 	await _esperar(2)
 
+	# --- ESCUDO DE LUZ: lo que sobra, como escudo, hasta el 30 %; se come el golpe; al romperse no moja; el agua mayor manda ---
+	for c in combat._aliados:
+		c.statuses.clear()
+		c.runa_escudo_agua = 0.0
+		c.runa_escudo_max = 0.0
+		c.escudo_luz = false
+	var sp_e: SpellData = _montar(LUZ, ["amparo", "escudo_de_luz"])
+	var casi: Array = []
+	for _k in n:
+		casi.append(0.97)
+	_curar(sp_e, casi)
+	_ver(quien.escudo_luz and quien.runa_escudo_agua > 0.0 and quien.runa_escudo_agua <= 300.01,
+		"Escudo de luz: lo que sobra se le queda de escudo, hasta el 30 %% de su vida (%.0f)" % quien.runa_escudo_agua)
+	for _r in 4:
+		_curar(sp_e, casi)
+	_ver(quien.runa_escudo_agua <= 300.01, "Escudo de luz: aunque se cure mas veces, no pasa del 30 %% (%.0f)" % quien.runa_escudo_agua)
+	combat._update_hp()
+	await _esperar(2)
+	_ver(load("res://scripts/fx/escudo_luz.gd").de(tm.cuerpo_de(quien)) != null, "Escudo de luz: lleva el halo y las alas")
+	var esc0: float = quien.runa_escudo_agua
+	var hp_e: float = quien.current_hp
+	quien.take_damage(esc0 * 0.5)
+	_ver(is_equal_approx(quien.current_hp, hp_e) and quien.runa_escudo_agua < esc0, "Escudo de luz: se come el golpe antes que la vida")
+	quien.take_damage(esc0 * 2.0)
+	_ver(quien.runa_escudo_agua <= 0.0 and not quien.runa_agua_rota, "Escudo de luz: se rompe y no moja (eso es de la Marea)")
+	otro.runa_escudo_agua = 500.0
+	otro.runa_escudo_max = 500.0
+	otro.escudo_luz = false
+	_curar(sp_e, casi)
+	_ver(not otro.escudo_luz and is_equal_approx(otro.runa_escudo_agua, 500.0), "Escudo de luz: con un escudo de agua mayor, se queda el agua")
+	otro.runa_escudo_agua = 0.0
+	otro.runa_escudo_max = 0.0
+
 	# --- DESLUMBRA (probabilidad entera): dentro si, fuera no ---
 	_colocar(enes[0], centro + Vector2(0, 120))
 	_colocar(enes[1], centro + Vector2(0, 600))

@@ -130,3 +130,23 @@ func zona_empezar_turno(c: Combatant) -> void:
 	if _pantalla._fx != null and not _pantalla._fx.ocupada() and not _pantalla._fx._cola.is_empty():
 		_pantalla._fx.arrancar_cola()
 		_pantalla.espejo.impactos_red._soltar_impactos_red()
+
+
+# ------------------------------------------------------------
+#  ESCUDO DE LUZ: lo que SOBRA de la cura (lo que pasa de su vida maxima) se queda como escudo, sumando, hasta
+#  cura_escudo_tope de su vida maxima. Va en la capa del escudo de agua (absorbe, barra, red; escudo_luz lo marca: halo y
+#  alas). Si ya lleva un escudo de agua o de la Jaula MAYOR, se queda ese (no se suman, como la Jaula).
+# ------------------------------------------------------------
+func escudo(spell: SpellData, c: Combatant, sobra: float) -> void:
+	if spell.cura_escudo_tope <= 0.0 or sobra <= 0.0 or c == null or not c.is_alive():
+		return
+	var tope: float = c.max_hp * spell.cura_escudo_tope
+	var ya: float = c.runa_escudo_agua if c.escudo_luz else 0.0
+	var nuevo: float = minf(ya + sobra, tope)
+	if nuevo <= ya + 0.01 or (not c.escudo_luz and c.runa_escudo_agua >= nuevo):
+		return
+	c.runa_escudo_agua = nuevo
+	c.runa_escudo_max = tope
+	c.escudo_luz = true
+	c.runa_agua_rota = false
+	_pantalla._log_extra("✨ La luz que le sobra a %s se le queda encima: escudo de %s." % [c.nombre, _pantalla._n(nuevo)])

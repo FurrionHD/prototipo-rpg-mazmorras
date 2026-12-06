@@ -72,6 +72,7 @@ func _volcar(lista: Array, valores: Array) -> void:
 			lista[i].runa_agua_paradas = int(v[11][2])
 			if (v[11] as Array).size() >= 4:
 				lista[i].runa_jaula = 2.0 if int(v[11][3]) == 1 else 0.0   # (en el espejo solo dice QUE escudo es)
+				lista[i].escudo_luz = int(v[11][3]) == 2   # (06/12) el Escudo de luz
 		if v.size() > 12 and (v[12] as Array).size() >= 2:
 			lista[i].costra = float(v[12][0])
 			lista[i].costra_max = float(v[12][1])

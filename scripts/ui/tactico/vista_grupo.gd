@@ -3,6 +3,7 @@
 # (tema de combat_tactico.gd: combat.turno_mapa.vista_grupo; llega a el por _tm)
 # ============================================================
 extends RefCounted
+const _TEscudoLuz = preload("res://scripts/fx/escudo_luz.gd")   # (06/12) halo y alas del Escudo de luz
 
 const Pantalla = preload("res://scripts/ui/combat.gd")
 const Mod = preload("res://scripts/ui/combat_tactico.gd")
@@ -50,6 +51,17 @@ func pintar_escudos_agua(soltar: bool = false) -> void:
 			continue
 		if soltar:
 			EscudoAgua.quitar(cu)
+			_TEscudoLuz.quitar(cu)
+		elif c.escudo_luz and c.agua_vista() > 0.0 and c.is_alive():
+			# (06/12) EL ESCUDO DE LUZ (Luz restauradora): halo y alas (escudo_luz.gd), en vez de la burbuja.
+			EscudoAgua.quitar(cu)
+			var m_l = cu.get("_muneco")
+			var r_l: Rect2 = Mod._TFormasGolpe.rect_dibujo_entero(m_l) if m_l is Node2D else Rect2()
+			if not r_l.has_area():
+				r_l = _tm.bulto_visual(c)
+				r_l.position -= _tm.pos_de(c) - cu.global_position
+			var base_l: int = (m_l as CanvasItem).z_index if m_l is CanvasItem else Game.Z_PERSONAJES
+			_TEscudoLuz.seguir(cu, c, r_l, Game.Z_PERSONAJES - 1, mini(base_l + 1100, RenderingServer.CANVAS_ITEM_Z_MAX))
 		elif c.runa_escudo_max > 0.0 and c.agua_vista() > 0.0 and c.is_alive():
 			# EL DIBUJO ENTERO del muñeco (no su caja de choque, que es solo la parte de abajo: la primera lamina salio
 			# con la burbuja en los pies). Ya esta donde esta el nodo, que es lo que sigue la burbuja.

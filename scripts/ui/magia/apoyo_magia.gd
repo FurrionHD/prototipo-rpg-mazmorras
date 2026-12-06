@@ -224,6 +224,7 @@ func _curar_con_hechizo(spell: SpellData) -> void:
 		# lo que hace el conjuro. Va como daño NEGATIVO (ver CombatFX.encolar), que es lo que le da su
 		# «+N» verde, la barra subiendo despacio y el viaje por red al espejo sin tocar el paquete.
 		var pedida: float = cura * c.status_heal_recv_mult()
+		_mag.nodos_magia.luz.escudo(spell, c, pedida - real)   # (06/12) Escudo de luz: lo que sobra
 		# EN EL MAPA, la de grupo con su efecto por el suelo (la onda de la Luz restauradora): a cada uno le cae su
 		# columna de luz cuando la onda le llega.
 		var estilo_c: int = spell.fx_estilo if spell.fx_estilo >= 0 else CombatFX.Estilo.CURACION_LUZ

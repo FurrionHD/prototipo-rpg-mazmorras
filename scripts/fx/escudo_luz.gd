@@ -22,6 +22,9 @@ var _destello: float = 0.0
 var _rng := RandomNumberGenerator.new()
 var _detras: Node2D = null
 var _delante: Node2D = null
+var _c: Combatant = null      # en la pelea: el que lo lleva (se sigue su escudo, como la burbuja del agua)
+var _visto: float = -1.0
+var _z: Array = []            # [z detras, z delante] absolutos (los de las capas del muñeco); vacio = relativos
 
 
 static func poner(padre: Node, caja: Rect2, semilla: int = 1) -> Node2D:
@@ -36,9 +39,44 @@ static func poner(padre: Node, caja: Rect2, semilla: int = 1) -> Node2D:
 	return e
 
 
+# EN LA PELEA (vista_grupo.pintar_escudos_agua): sobre el cuerpo de 'c', siguiendo su escudo (agua_vista: lo que se ve,
+# que baja cuando aterriza el golpe). 'caja' = su dibujo entero en el mundo. Si ya lo lleva, lo deja.
+static func seguir(cuerpo: Node2D, c: Combatant, caja: Rect2, z_detras: int = -1, z_delante: int = -1) -> Node2D:
+	var ya = de(cuerpo)
+	if ya != null and ya._rompe_t < 0.0:
+		ya._c = c
+		return ya
+	if ya != null:
+		ya.name = "EscudoLuzRoto"   # el que se esta deshaciendo sigue a lo suyo; el nuevo, aparte
+	var e = load("res://scripts/fx/escudo_luz.gd").new()
+	e.name = "EscudoLuz"
+	e._c = c
+	e.cuerpo = Rect2(caja.position - cuerpo.global_position, caja.size)
+	e._rng.seed = hash(c.nombre)
+	if z_detras >= 0:
+		e._z = [z_detras, z_delante]
+	cuerpo.add_child(e)
+	CapaPixel.meter(e, true)
+	return e
+
+
+static func de(cuerpo: Node2D) -> Node2D:
+	return CapaPixel.hijo_de(cuerpo, "EscudoLuz") as Node2D if is_instance_valid(cuerpo) else null
+
+
+static func quitar(cuerpo: Node2D) -> void:
+	var e = de(cuerpo)
+	if e != null:
+		e.queue_free()
+
+
 func _ready() -> void:
 	_detras = _capa(-1, true)     # las alas, detras del cuerpo
 	_delante = _capa(1, true)     # el halo y las plumas que caen, delante
+	if not _z.is_empty():
+		for par in [[_detras, int(_z[0])], [_delante, int(_z[1])]]:
+			(par[0] as Node2D).z_as_relative = false
+			(par[0] as Node2D).z_index = par[1]
 
 
 func _capa(z: int, aditiva: bool) -> Node2D:
@@ -77,6 +115,14 @@ func _soltar_pluma(izq: bool) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if _c != null and _rompe_t < 0.0:
+		var v: float = _c.agua_vista()
+		fuerza = clampf(v / maxf(_c.runa_escudo_max, 0.001), 0.0, 1.0)
+		if (_visto > 0.0 and v <= 0.0) or not _c.escudo_luz or not _c.is_alive():
+			romper()
+		elif _visto >= 0.0 and v < _visto - 0.01:
+			golpe()
+		_visto = v
 	_destello = maxf(0.0, _destello - delta * 4.0)
 	for p in _plumas:
 		p["t"] = float(p["t"]) + delta
