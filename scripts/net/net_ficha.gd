@@ -202,11 +202,6 @@ func _limitar(dif: Dictionary, peer: int) -> bool:
 		var d: Dictionary = dif["j"][uid]
 		if pj == null:
 			continue
-		if d.has("piso_hondo"):
-			var lugar: String = String(Net._peers.get(peer, {}).get("lugar", ""))
-			var tope: int = maxi(pj.piso_hondo, int(lugar.trim_prefix("piso:")) if lugar.begins_with("piso:") else 1)
-			corto = corto or int(d["piso_hondo"]) > tope
-			d["piso_hondo"] = clampi(int(d["piso_hondo"]), pj.piso_hondo, tope)
 		corto = _Vida.recortar(pj, d, _en_pueblo(peer)) or corto
 		corto = _Vida.platos(pj, d) or corto
 		var ahora: float = Time.get_ticks_msec() / 1000.0

@@ -22,9 +22,10 @@ const HUELLA := "@foto"
 # que la sala acepta como diferencia suya; lo demas (equipo, nivel, arboles, hechizos, gacha...) solo cambia por una accion.
 # (06/12) El ESCUDO DE LUZ (escudo_luz, escudo_luz_max) y la magia pagada (conjuro_pagado) NO son de aqui: los pone la sala
 # (magia_mapa.gd, y la pelea que corre en ella). Que su juego dijera "tengo 500 de escudo" no puede valer.
+# (06/12) El PISO MAS HONDO tampoco: lo apunta la sala al llegar a un piso (sala_cuenta.piso_hondo).
 const VIVO: Array[String] = ["current_hp", "current_mp", "stamina", "heal_left", "heal_rate", "mana_heal_left", "mana_heal_rate",
 	"heal_turnos", "mana_heal_turnos", "imbue", "municion_cargada", "estados", "estados_reloj", "foco_cargas",
-	"ability_internal", "piso_hondo", "hechizos_exp", "recitado_exp",   # (con tope: net_ficha._limitar)
+	"ability_internal", "hechizos_exp", "recitado_exp",   # (con tope: net_ficha._limitar)
 	"nombre", "color", "metalico", "color_alpha", "aspecto"]   # (y su cara: se cambia en el hogar y no da nada)
 
 # Y de lo suelto: a quien lleva de los suyos, en que orden y quien es su artesano. No da nada: solo es elegir.

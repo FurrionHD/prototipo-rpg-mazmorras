@@ -26,7 +26,8 @@ func fijar_piso(p: int) -> void:
 	arena_activa = p == PISO_ARENA
 	Game.current_floor = arena_piso_juego if arena_activa else maxi(1, p)
 	# EL PISO MAS HONDO de cada uno del grupo (23/11, lo pide el arbol del basico). La arena no cuenta.
-	if not arena_activa:
+	# (06/12) EN RED lo apunta la SALA al llegar (sala_cuenta.piso_hondo): aqui solo sin red.
+	if not arena_activa and not Net.activo:
 		for pj in [Game.grupo.lider()] + Game.grupo.companeros():
 			if pj != null and Game.current_floor > int(pj.piso_hondo):
 				pj.piso_hondo = Game.current_floor

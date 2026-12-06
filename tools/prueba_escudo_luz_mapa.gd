@@ -76,8 +76,10 @@ func _correr() -> void:
 		and pj.escudo_luz == 0.0, "SIN PAGAR no sale (hay que recitarla entera: la sala cobra el mana)")
 	pj.current_mp = 5000.0   # (los nodos altos cuestan x2,5 por nivel: el de prueba es de nivel bajo)
 	var mp0: float = Game.numeros_jugador.player_mp(pj)
+	var rec0: float = pj.recitado_exp
 	_ver(await Net.ficha.hacer("magia_mapa.recitar", [uid, ruta]) == true and pj.conjuro_pagado == ruta,
 		"recitada entera: la sala cobra el mana y la apunta pagada")
+	_ver(pj.recitado_exp > rec0, "y cuenta sus frases recitadas ella (%.1f -> %.1f)" % [rec0, pj.recitado_exp])
 	_ver(is_equal_approx(Game.numeros_jugador.player_mp(pj), mp0 - Game.numeros_jugador.coste_mana_efectivo(sp, pj)),
 		"le cuesta lo suyo de mana (%.1f -> %.1f)" % [mp0, Game.numeros_jugador.player_mp(pj)])
 	var r = await Net.ficha.hacer("magia_mapa.apoyo", [uid, ruta, [uid], [], false])

@@ -27,6 +27,10 @@ func _ready() -> void:
 		_ok(false, "entro en el piso 12")
 		await _fin()
 		return
+	# (06/12) EL PISO MAS HONDO LO APUNTA LA SALA (sala_cuenta.piso_hondo): en red mi juego ya no lo toca, asi que si llega
+	# el 12 es que me lo ha mandado ella.
+	_ok(await j._hasta(func(): return int(Game.grupo.lider().piso_hondo) == 12, 20.0),
+		"el piso mas hondo lo apunta la sala al llegar (%d)" % int(Game.grupo.lider().piso_hondo))
 	var bajas: Array = get_tree().get_nodes_in_group("escalera").filter(func(e): return not e.sube)
 	var baja: Node = bajas[0] if not bajas.is_empty() else null
 	if baja == null:   # (el guardian, sin vencer, aun no la deja ver)
@@ -52,6 +56,7 @@ func _ready() -> void:
 	_ok(await j._hasta(func(): return Net.pisos.mi_piso() == 11, 40.0), "subir al 11, si")
 	await j._esperar(3.0)
 	_ok(get_tree().get_nodes_in_group("escalera").any(func(e): return not e.sube and not e.hundida()), "la del 11 esta abierta")
+	_ok(int(Game.grupo.lider().piso_hondo) == 12, "al subir al 11 el piso mas hondo sigue en el 12")
 	Net.pisos.solicitar_piso(12, false)
 	_ok(await j._hasta(func(): return Net.pisos.mi_piso() == 12, 40.0), "y volver a bajar al 12")
 	await _fin()

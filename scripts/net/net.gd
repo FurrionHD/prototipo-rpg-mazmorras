@@ -992,6 +992,7 @@ func _rel_lugar(lugar: String) -> void:
 	for pid in _peers:
 		if pid != de:
 			_cambiar_lugar.rpc_id(pid, de, lugar)
+	preload("res://scripts/core/game/sala_cuenta.gd").piso_hondo(de, lugar)   # (06/12) lo apunta la sala, no su juego
 
 
 # Un cliente que acaba de viajar pide el suelo de su lugar nuevo.

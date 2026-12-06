@@ -56,6 +56,8 @@ static func recitar(uid: String, ruta: String) -> bool:
 			Game.numeros_jugador.coste_mana_efectivo(sp, pj)])
 		return false
 	pj.conjuro_pagado = ruta
+	for _i in sp.longitud():   # (06/12) las frases recitadas las cuenta la sala (antes su juego, una a una)
+		Game.contadores.contar_frase_recitada(pj)
 	return true
 
 
@@ -67,6 +69,8 @@ static func fallar(uid: String, ruta: String, frase: int) -> Array:
 		return []
 	var coste: float = Game.numeros_jugador.coste_mana_efectivo(sp, pj)
 	pj.current_mp = maxf(0.0, Game.numeros_jugador.player_mp(pj) - coste)
+	for _i in clampi(frase, 0, sp.longitud()):   # (06/12) las que dijo bien antes de fallar, las cuenta la sala
+		Game.contadores.contar_frase_recitada(pj)
 	var vida_max: float = Game.numeros_jugador.player_max_hp(pj)
 	var dano: float = StatsMath.backfire_damage(sp, clampi(frase, 0, sp.longitud() - 1), sp.longitud(), vida_max)
 	var antes: float = Game.numeros_jugador.player_hp(pj)

@@ -417,7 +417,7 @@ func _responder(elegida: String, correcta: String) -> void:
 		return
 	_frase += 1
 	_circulo_magico(CirculoMagico.Fin.SIGUE)
-	Game.contadores.contar_frase_recitada(_pj)   # el mismo contador oculto que en combate (Encantamiento rapido)
+	# (06/12) la frase la cuenta la SALA al recitarla entera o al fallar (magia_mapa.recitar/fallar), no aqui
 	if _frase < _spell.longitud():
 		_mostrar_frase()
 	else:
