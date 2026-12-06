@@ -88,7 +88,7 @@ func arrancar(nombre: String, ranura: int, destino: int = Game.reloj_pisos.PISO_
 		"--log-file", OS.get_user_data_dir().path_join("logs/%s_sala.log" % nombre), "--", "sala", clave, str(puerto),
 		Identidad.id, "nube_local", "sala_vacia=3", "sala_espera=30"])
 	var lista := false
-	for i in 400:
+	for i in 1200:   # (06/12) hasta 120 s a que la sala este lista: con el banco cargado tardaba mas de 40
 		await get_tree().create_timer(0.1).timeout
 		var est: Dictionary = Sala.leer_estado(clave)
 		if String(est.get("estado", "")) in ["lista", "error"]:

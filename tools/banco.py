@@ -8,7 +8,7 @@ mientras tanto (lo pidio el jefe el 29/10/2026: "si no perdemos un monton de tie
   python tools/banco.py 24cc899d        # sobre ese commit
   python tools/banco.py HEAD sala town  # solo las que contengan esas palabras (como pasar_pruebas.py)
   python tools/banco.py --hilos 2       # menos a la vez, si hay poca RAM libre (por defecto 8)
-  python tools/banco.py --carriles 1    # las de red de una en una (por defecto 8 carriles a la vez)
+  python tools/banco.py --carriles 1    # las de red de una en una (por defecto 4 carriles a la vez)
 
 COMO VA:
   - El banco es un worktree fijo, ../prm-banco, que no se toca a mano: cada vez se pone en el commit que toca (detached).
@@ -94,7 +94,7 @@ def main() -> int:
     ap.add_argument("filtros", nargs="*")
     ap.add_argument("--hilos", type=int, default=8)   # (25/11, el jefe) a tope: memoria simulador-apurar-ram-y-cpu
     # (25/11) las de red en varios carriles a la vez (worktrees ../prm-banco-carril<k>, ver pasar_pruebas.py)
-    ap.add_argument("--carriles", type=int, default=8)   # (06/12) PC Radeon: 24 hilos y 64 GB
+    ap.add_argument("--carriles", type=int, default=4)   # (06/12) 8 a la vez que las normales ahogaba el PC
     a = ap.parse_args()
     if RAIZ.name == BANCO.name:
         raise SystemExit("banco.py se lanza desde el worktree de trabajo, no desde el banco.")

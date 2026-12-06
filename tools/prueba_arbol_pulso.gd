@@ -99,7 +99,10 @@ func _correr() -> void:
 	atu.aturde_prob = 1.0
 	atu.forma_tiron = 0.0
 	_limpiar()
+	var techo0: float = StatusEffects.techo
+	StatusEffects.techo = 1.0   # sin el techo del 95 %: una de cada 20 no prendia y fallaba la prueba
 	await _soltar(atu, punto, enes)
+	StatusEffects.techo = techo0
 	_ver(a.cargas_control(StatusEffects.Id.ATURDIDO) > 0 or a.has_status(StatusEffects.Id.ATURDIDO),
 		"Aturde: el golpe le mete cargas de Aturdido (%s)" % a.texto_barra(StatusEffects.Id.ATURDIDO))
 

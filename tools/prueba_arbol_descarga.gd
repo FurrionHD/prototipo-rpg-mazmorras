@@ -94,13 +94,11 @@ func _correr() -> void:
 	una.doble_prob = 0.0
 	var doble: SpellData = una.duplicate()
 	doble.doble_prob = 1.0
-	var hp0: float = a.current_hp
-	await _soltar(una, punto, enes)
-	var p1: float = hp0 - a.current_hp
+	# (06/12) Por los GOLPES, no por la vida: el daño varia (criticos, esquivas) y a veces se quedaba por debajo de x1,6
+	# sin que nada estuviera mal. Lo que hace el nodo es salir dos veces: el doble de golpes.
+	var g1: Array = await _soltar(una, punto, enes)
 	_limpiar()
-	hp0 = a.current_hp
-	await _soltar(doble, punto, enes)
-	var p2: float = hp0 - a.current_hp
-	_ver(p2 > p1 * 1.6, "Descarga doble: sale dos veces (le quita %.0f, sin ella %.0f)" % [p2, p1])
+	var g2: Array = await _soltar(doble, punto, enes)
+	_ver(int(g1[0]) > 0 and int(g2[0]) == 2 * int(g1[0]), "Descarga doble: sale dos veces (%d golpes al primero; sin ella %d)" % [int(g2[0]), int(g1[0])])
 
 	_fin()

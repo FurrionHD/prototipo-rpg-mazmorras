@@ -293,7 +293,7 @@ static var _dado: RandomNumberGenerator = null
 static func _tirada_dominio() -> float:
 	if _dado == null:
 		_dado = RandomNumberGenerator.new()
-		_dado.randomize()
+		preload("res://scripts/core/semilla_pruebas.gd").azar_rng(_dado, 1)   # (06/12) fija en las pruebas
 	return _dado.randf()
 
 

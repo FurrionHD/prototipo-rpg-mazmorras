@@ -124,6 +124,9 @@ func _golpes_a(a: Combatant) -> int:
 # Suelta 'sp' (ya recitada) de 'quien' hacia 'punto'. Devuelve los golpes que recibe cada uno de 'otros'.
 func _soltar(sp: SpellData, punto: Vector2, otros: Array) -> Array:
 	await _esperar_a(func() -> bool: return not combat._fx.ocupado(), 6.0)
+	# (06/12) La cola, vacia: aqui los lanzamientos no se animan y se iba llenando de una comprobacion a otra; con su tope
+	# (CombatFX.MAX_EVENTOS, 40) los golpes de mas no se apuntaban y la cuenta salia corta (la Descarga doble, 8 de 10).
+	combat._fx.cancelar()
 	var antes: Array = otros.map(func(o): return _golpes_a(o))
 	combat._player = quien
 	combat._casteos[quien] = {"spell": sp, "idx": sp.longitud(), "punto": punto}

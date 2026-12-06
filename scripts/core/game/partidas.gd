@@ -52,7 +52,7 @@ func nueva_partida(nombre_: String = Game.grupo.NOMBRE_POR_DEFECTO, asp: Diction
 	# reparto por humanos de la anterior.
 	Game.grupo.mundo_compartido = false
 	Game.grupo.jugadores_mundo.clear()
-	randomize()
+	preload("res://scripts/core/semilla_pruebas.gd").azar()   # (06/12) fija en las pruebas
 	Game.semilla_mundo = randi()
 	if Game.semilla_mundo == 0:
 		Game.semilla_mundo = 1   # 0 = "sin semilla"; nunca puede ser el valor bueno

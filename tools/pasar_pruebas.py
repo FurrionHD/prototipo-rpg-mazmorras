@@ -255,6 +255,9 @@ def _una_pasada(godot: str, nombre: str, pasada: dict, tope: float, raiz: Path =
     if pasada.get("despues"):
         cmd += ["--"] + pasada["despues"]
     env = dict(os.environ)
+    # (06/12) EL AZAR CON SEMILLA FIJA (scripts/core/semilla_pruebas.gd): la misma tirada en cada pasada. Una prueba puede
+    # pedir otra en su "env"; la de fuera (DO_SEMILLA=...) manda sobre esta.
+    env.setdefault("DO_SEMILLA", "20261206")
     env.update(pasada.get("env", {}))
     if despl:
         env["DO_DESPL_PUERTO"] = str(despl)   # su carril: sus puertos, desplazados (Net.puerto_fisico)
@@ -357,6 +360,11 @@ def preparar_carril(k: int, godot: str) -> Path:
     if ref.exists():
         (dest / "tools" / "huellas").mkdir(parents=True, exist_ok=True)
         shutil.copy2(ref, dest / "tools" / "huellas" / "mundo_ref.tres")
+    # (06/12) SU CARPETA DE DATOS, LIMPIA: un banco cortado a medias dejaba salas, pedidos y mundos a medio hacer que la
+    # siguiente pasada se encontraba (fallaban al entrar al pueblo). Es solo de pruebas: se borra entera.
+    datos = Path(os.environ.get("APPDATA", "")) / ("%s_carril%d" % (_carpeta_datos(), k))
+    if os.environ.get("APPDATA") and datos.name.endswith("_carril%d" % k) and datos.exists():
+        shutil.rmtree(datos, ignore_errors=True)
     (dest / "override.cfg").write_text(
         "; Carril %d de las pruebas de red (tools/pasar_pruebas.py --carriles): su propia carpeta de datos.\n"
         "[application]\nconfig/custom_user_dir_name=\"%s_carril%d\"\n" % (k, _carpeta_datos(), k), encoding="utf-8")
@@ -442,7 +450,9 @@ def main() -> int:
     # arranca en cuanto esta listo (el 0 ya); las normales se quedan con los hilos que sobran (cada carril de red lleva
     # 2-3 Godots: sala y jugadores). Antes las de red esperaban a que acabasen TODAS las normales.
     n_carriles = carriles if con_red else 0
-    hilos_norm = max(1, a.hilos - n_carriles) if sin_red else 0
+    # Cada carril de red cuenta como DOS hilos (sala y jugadores): con 8 carriles y 8 normales a la vez el PC se ahogaba y
+    # fallaban 43 de red que solas pasan (banco 7ffe10a0, 06/12).
+    hilos_norm = max(1, a.hilos - 2 * n_carriles) if sin_red else 0
     # Cada carril coge la siguiente de la cola (las mas largas primero, para que no quede una sola al final); las del
     # tunel de Steam, solo el carril 0.
     pendientes = sorted(con_red, key=lambda n: -TOPES.get(n, TOPE_RED if es_de_red(n) else TOPE_NORMAL))

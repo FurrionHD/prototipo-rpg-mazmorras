@@ -83,7 +83,10 @@ func _correr() -> void:
 	esc.escarcha_prob = 1.0
 	esc.prob_estado = 0.0
 	esc.barrida = 0.0
+	var techo0: float = StatusEffects.techo
+	StatusEffects.techo = 1.0   # (06/12) sin el techo del 95 %: una de cada 20 no entraba y fallaba la prueba
 	await _soltar(esc, punto, [e0])
+	StatusEffects.techo = techo0
 	_ver(e0.has_status(StatusEffects.Id.CONGELACION), "Escarcha: el que no se moja se lleva el Frio")
 
 	# MAREA QUE JUNTA: el del fondo acaba cerca del centro de la ola
@@ -107,16 +110,11 @@ func _correr() -> void:
 	una.doble_prob = 0.0
 	var doble: SpellData = una.duplicate()
 	doble.doble_prob = 1.0
-	var p1: float = 0.0
-	var p2: float = 0.0
-	for _k in 5:   # cinco de cada: un critico suelto no lo descuadra
-		_limpiar()
-		var hp0: float = e0.current_hp
-		await _soltar(una, punto, [e0])
-		p1 += hp0 - e0.current_hp
-		_limpiar()
-		hp0 = e0.current_hp
-		await _soltar(doble, punto, [e0])
-		p2 += hp0 - e0.current_hp
-	_ver(p2 > p1 * 1.6, "Rocio doble: sale dos veces (le quita %.0f, sin ella %.0f)" % [p2, p1])
+	# (06/12) Por los GOLPES, no por la vida: el daño varia (criticos, esquivas) y a veces 5 dobles se quedaban por debajo
+	# de x1,6 de 5 sencillas sin que nada estuviera mal. Lo que hace el nodo es salir dos veces: el doble de golpes.
+	_limpiar()
+	var g1: Array = await _soltar(una, punto, [e0])
+	_limpiar()
+	var g2: Array = await _soltar(doble, punto, [e0])
+	_ver(int(g1[0]) > 0 and int(g2[0]) == 2 * int(g1[0]), "Rocio doble: sale dos veces (%d golpes; sin ella %d)" % [int(g2[0]), int(g1[0])])
 	_fin()

@@ -152,7 +152,9 @@ func abrir_sala_y_entrar() -> bool:
 	_pid_sala = _lanzar(["--", "sala", clave, str(puerto), Identidad.id, "nube_local", "sala_vacia=3",
 		"sala_espera=30", "sonda"], registro_sala)
 	var est: Dictionary = {}
-	for i in 400:
+	# (06/12) hasta 120 s, no 40: con el banco cargado (carriles importando a la vez) la sala tardaba mas de 40 en estar
+	# lista y la prueba fallaba sin que nada estuviera mal. Espera a que avise: si va rapida, no tarda mas.
+	for i in 1200:
 		await _esperar(0.1)
 		est = Sala.leer_estado(clave)
 		if String(est.get("estado", "")) in ["lista", "error"]:

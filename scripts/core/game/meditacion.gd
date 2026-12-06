@@ -32,7 +32,7 @@ static func meditar(pj: PersonajeData, i_banner: int, cuantas: int) -> Dictionar
 	var pool: Array = Game.gacha.pool_banner(grimorios(), i_banner)
 	var libros: Array = tochos()
 	var rng := RandomNumberGenerator.new()   # sin semilla fija: aqui se quiere azar de verdad
-	rng.randomize()
+	preload("res://scripts/core/semilla_pruebas.gd").azar_rng(rng, 2)   # (06/12) fija en las pruebas
 	for n in k:
 		# EL NUMERO DE TIRADA DEL MUNDO de esta: de el salen el garantizado de bienvenida (la primera) y el de despedida (la
 		# que cierra el cupo).
