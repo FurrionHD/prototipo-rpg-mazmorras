@@ -37,7 +37,8 @@ func reparto(spell: SpellData, out: Array) -> Array:
 
 # AMPARO sin regeneracion (la Luz no la deja): al que estaba por debajo de cura_limite_vida, Baluarte cura_limite_turnos.
 # (Con regeneracion lo hace nodos_magia.tras_cura, como el Al limite del Vendaje.)
-func tras_cura(spell: SpellData, c: Combatant, vida_antes: float) -> void:
+func tras_cura(spell: SpellData, c: Combatant, vida_antes: float, entera: float = 0.0) -> void:
+	apuntar_cura(spell, c, entera)
 	if spell.cura_limite <= 0.0 or spell.cura_regen_turnos > 0 or spell.cura_limite_turnos <= 0:
 		return
 	if vida_antes < spell.cura_limite_vida:
@@ -48,6 +49,8 @@ func tras_cura(spell: SpellData, c: Combatant, vida_antes: float) -> void:
 # Una vez por lanzamiento, despues de curar a todos. DESLUMBRA: Ceguera a los enemigos dentro del circulo (con su
 # resistencia y su inmunidad, como cualquier estado de una magia).
 func tras_cura_grupo(spell: SpellData) -> void:
+	if spell.cura_queda_turnos > 0:
+		_poner_zona(spell)
 	if spell.ciega_prob <= 0.0:
 		return
 	var yo: Combatant = _pantalla._player
@@ -64,3 +67,66 @@ func tras_cura_grupo(spell: SpellData) -> void:
 		if randf() < p:
 			en.apply_status(CEG)
 			_pantalla._log_extra("☀ La luz deslumbra a %s." % _pantalla._etq(en))
+
+
+# ------------------------------------------------------------
+#  LUZ QUE SE QUEDA: el circulo se queda en el suelo cura_queda_turnos (turnos de quien la lanzo: se seca en los suyos,
+#  como las zonas grandes del jugador). A los tuyos que EMPIECEN su turno dentro, cura_queda_pct de lo que les curo.
+#  Va en las zonas del jugador (charcos: viaja por red como ellas) con su dibujo (estilo 15: luz_queda.gd).
+# ------------------------------------------------------------
+const ESTILO_LUZ := 15.0
+var _curados: Dictionary = {}   # Combatant -> lo que le curo (entero) en ESTE lanzamiento
+
+
+# Lo que le curo a 'c' este lanzamiento (nodos_magia.tras_cura).
+func apuntar_cura(spell: SpellData, c: Combatant, entera: float) -> void:
+	if spell.cura_queda_turnos > 0:
+		_curados[c] = entera
+
+
+func _poner_zona(spell: SpellData) -> void:
+	var yo: Combatant = _pantalla._player
+	var tm = _pantalla.turno_mapa
+	if _pantalla._espejo or yo == null or tm == null or tm.cuerpo_de(yo) == null:
+		_curados.clear()
+		return
+	var fc = CombatFormas.circulo(tm.pies_de(yo), spell.forma_radio)
+	fc.apertura = ESTILO_LUZ
+	var clase: int = tm.charcos.CLASE_SAVIA
+	var clave: String = tm.charcos.clave_charco(clase, tm.huellas_red._cod(yo)) + "_luz"
+	# 'ab' vacia: las zonas del jugador la leen (la nube de humo, su nube_estado) y asi no hace nada que no sea suyo.
+	tm._charcos[clave] = {"dueno": yo, "f": fc, "turnos": spell.cura_queda_turnos, "max": spell.cura_queda_turnos,
+		"ab": AbilityData.new(), "clase": clase, "jugador": true, "grande": "luz", "cura": _curados.duplicate(),
+		"pct": spell.cura_queda_pct, "elem": int(spell.elemento)}
+	_curados.clear()
+	tm.huellas_red._anotar_huella_red(yo, clase, fc, 1.0)
+	tm.charcos_vista._charco_visible(clave, fc, 1.0, yo)
+
+
+# Al empezar 'c' su turno (turno_jugador): si esta dentro de una Luz que se queda, se cura.
+func zona_empezar_turno(c: Combatant) -> void:
+	var tm = _pantalla.turno_mapa
+	if _pantalla._espejo or c == null or not c.is_alive() or tm == null or tm.cuerpo_de(c) == null:
+		return
+	for clave in tm._charcos.keys():
+		var ch: Dictionary = tm._charcos.get(clave, {})
+		if ch.is_empty() or String(ch.get("grande", "")) != "luz" or not (ch["f"]).toca(tm.bulto_de(c)):
+			continue
+		var curas: Dictionary = ch["cura"]
+		var base: float = float(curas.get(c, 0.0))
+		if base <= 0.0 and not curas.is_empty():   # no estaba al lanzarla: lo que les toco de media
+			for v in curas.values():
+				base += float(v)
+			base /= float(curas.size())
+		var cura: float = base * float(ch["pct"])
+		if cura <= 0.0:
+			continue
+		var antes: float = c.current_hp
+		c.heal(cura)
+		var pedida: float = cura * c.status_heal_recv_mult()
+		var dueno: Combatant = ch["dueno"]
+		_pantalla.efectos._fx_golpe(dueno, c, -pedida, false, false, int(ch.get("elem", 0)), CombatFX.Estilo.CURACION_LUZ, 1.5, false)
+		_pantalla._log_extra("✨ La luz que se queda cura a %s (+%s)." % [c.nombre, _pantalla._n(c.current_hp - antes)])
+	if _pantalla._fx != null and not _pantalla._fx.ocupada() and not _pantalla._fx._cola.is_empty():
+		_pantalla._fx.arrancar_cola()
+		_pantalla.espejo.impactos_red._soltar_impactos_red()

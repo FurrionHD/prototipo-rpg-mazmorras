@@ -357,7 +357,7 @@ func tras_cura(spell: SpellData, c: Combatant, entera: float, vida_antes: float)
 			_pantalla._log_extra("✨ La luz le cierra la herida a %s." % c.nombre)
 	if spell.cura_fortaleza > 0:
 		c.apply_status(StatusEffects.Id.FORTALEZA, spell.cura_fortaleza)
-	luz.tras_cura(spell, c, vida_antes)   # (06/12) Amparo
+	luz.tras_cura(spell, c, vida_antes, entera)   # (06/12) Amparo y lo que se queda la Luz
 
 
 # Una vez por lanzamiento, despues de curar a todos (apoyo_magia._curar_con_hechizo).

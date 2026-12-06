@@ -93,7 +93,7 @@ func _correr() -> void:
 			var s: float = (Time.get_ticks_msec() - t0) / 1000.0
 			if s >= 0.8 and not hecho.has("zona"):
 				hecho["zona"] = true
-				zona = _TQueda.crear(self, Vector2.ZERO, RADIO, 3)
+				zona = _TQueda.crear(self, Vector2.ZERO, RADIO, 3, 0.0)
 			if s >= 1.0 and not hecho.has("escudo"):
 				hecho["escudo"] = true
 				var caja: Rect2 = Tactico._TFormasGolpe.rect_dibujo_entero(con_escudo[1])

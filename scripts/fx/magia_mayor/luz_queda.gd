@@ -25,13 +25,17 @@ var _suelo: Node2D = null
 var _encima: Node2D = null
 
 
-static func crear(padre: Node, centro: Vector2, radio: float, semilla: int) -> Node2D:
+# 'espera': lo que tarda en quedarse (en la pelea, a que la onda de la Luz llegue al borde; en la lamina, 0).
+const ESPERA_ONDA := 0.9
+
+static func crear(padre: Node, centro: Vector2, radio: float, semilla: int, espera: float = ESPERA_ONDA) -> Node2D:
 	if padre == null:
 		return null
 	var e = load("res://scripts/fx/magia_mayor/luz_queda.gd").new()
 	e._c = centro
 	e._radio = maxf(radio, 12.0)
 	e._rng.seed = hash(semilla)
+	e._t = -espera
 	e.z_as_relative = false
 	e.process_mode = Node.PROCESS_MODE_ALWAYS
 	padre.add_child(e)
@@ -89,6 +93,8 @@ func _en(a: float, d: float) -> Vector2:
 
 
 func _dibujar(capa: Node2D) -> void:
+	if _t < 0.0:
+		return
 	var sale: float = clampf(_t / T_ENCIENDE, 0.0, 1.0)
 	# se apaga DEL BORDE AL CENTRO: lo que queda encendido es lo que esta por dentro de 'hasta'
 	var hasta: float = 1.0 - clampf(_seca_t / T_SECA, 0.0, 1.0) if _seca_t >= 0.0 else 1.0

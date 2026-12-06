@@ -3,6 +3,7 @@
 # (tema de combat_tactico.gd: combat.turno_mapa.charcos_vista; llega a el por _tm)
 # ============================================================
 extends RefCounted
+const _TLuzQueda = preload("res://scripts/fx/magia_mayor/luz_queda.gd")   # (06/12) la zona de la Luz restauradora
 
 const Pantalla = preload("res://scripts/ui/combat.gd")
 const Mod = preload("res://scripts/ui/combat_tactico.gd")
@@ -137,6 +138,9 @@ func _charco_visible(clave: String, f, queda: float, dueno: Combatant = null) ->
 		elif estilo == 7:
 			# LA NUBE DE CENIZA (06/10, la ceniza y brasa): la misma nube, gris ceniza.
 			n = SlimeAire.nube_ceniza_pixel(arena, f, SimaAire.T_NUBE_SALE)
+		elif estilo == 15:
+			# (06/12) LA LUZ QUE SE QUEDA (Luz restauradora): el anillo de la onda que se queda en el suelo.
+			n = _TLuzQueda.crear(arena, f.centro, f.radio, hash(clave))
 		elif estilo >= 12:
 			# (04/12) las zonas de los arboles: la Replica (12), el Temblor (13) y el suelo de flechas (14).
 			n = ArbolAire.zona(arena, ArbolAire.Modo.REPLICA + estilo - 12, f, hash(clave))

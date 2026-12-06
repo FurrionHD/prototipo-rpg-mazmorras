@@ -87,6 +87,36 @@ func _correr() -> void:
 		"Amparo: Baluarte al que estaba por debajo del 30 %, no al otro")
 	_ver(not otro.has_status(StatusEffects.Id.VENENO), "Limpia: le quita el veneno")
 
+	# --- LUZ QUE SE QUEDA: al instante el 70 %, deja su zona, al empezar el turno dentro otro 25 %, y se seca en 2 turnos ---
+	var tm = combat.turno_mapa
+	var sp_q: SpellData = _montar(LUZ, ["circulo_ancho", "luz_que_se_queda"])
+	var sp_q100: SpellData = sp_q.duplicate()
+	sp_q100.cura_inmediata = 1.0
+	sp_q100.cura_queda_turnos = 0
+	var entera: Array = _curar(sp_q100, vidas_igual)
+	for k in tm._charcos.keys():
+		if String(tm._charcos[k].get("grande", "")) == "luz":
+			tm._charcos.erase(k)
+	var al_ins: Array = _curar(sp_q, vidas_igual)
+	_ver(absf(float(al_ins[1]) / float(entera[1]) - 0.70) < 0.02, "Luz que se queda: al instante el 70 %% (%.0f de %.0f)" % [al_ins[1], entera[1]])
+	var zonas: Array = tm._charcos.keys().filter(func(k): return String(tm._charcos[k].get("grande", "")) == "luz")
+	_ver(zonas.size() == 1, "Luz que se queda: deja su zona en el suelo")
+	var hp0: float = otro.current_hp
+	combat.magia.nodos_magia.luz.zona_empezar_turno(otro)
+	_ver(absf((otro.current_hp - hp0) / float(entera[1]) - 0.25) < 0.02,
+		"Luz que se queda: al empezar su turno dentro, otro 25 %% (+%.0f)" % (otro.current_hp - hp0))
+	_colocar(otro, centro + Vector2(0, 700))
+	await _esperar(2)
+	hp0 = otro.current_hp
+	combat.magia.nodos_magia.luz.zona_empezar_turno(otro)
+	_ver(is_equal_approx(otro.current_hp, hp0), "Luz que se queda: fuera de la zona, nada")
+	_colocar(otro, centro + Vector2(-60, 0))
+	tm.charcos.charcos_empezar_turno(quien)
+	_ver(not zonas.is_empty() and tm._charcos.has(zonas[0]), "Luz que se queda: tras un turno del que la lanzo, sigue")
+	tm.charcos.charcos_empezar_turno(quien)
+	_ver(not zonas.is_empty() and not tm._charcos.has(zonas[0]), "Luz que se queda: tras dos, se seca")
+	await _esperar(2)
+
 	# --- DESLUMBRA (probabilidad entera): dentro si, fuera no ---
 	_colocar(enes[0], centro + Vector2(0, 120))
 	_colocar(enes[1], centro + Vector2(0, 600))
