@@ -98,6 +98,7 @@ def pruebas_de_tocados(disponibles: list) -> list:
 
 # Escenas que NO son una prueba por si solas: las lanza otra prueba como segundo proceso.
 AYUDANTES = {
+    "prueba_escudo_luz_red_b",   # (06/12) la B de la pareja del escudo de luz
     "prueba_town_dos_cliente",
     "prueba_town_tactico_b",
     "prueba_town_zona_ajena_b",
@@ -120,7 +121,9 @@ def es_de_red(nombre: str) -> bool:
                           "prueba_arena", "prueba_bd_altf4", "prueba_mut_miconido_espejo", "prueba_mut_polilla_espejo", "prueba_mut_aberracion_espejo",
                           "prueba_mut_chupasimas_espejo", "prueba_mut_chillon_espejo", "prueba_mut_acechador_espejo",
                           # (29/10) los canales y la barrera con un rele que pierde paquetes (puertos fijos)
-                          "prueba_canales_perdidas"})
+                          "prueba_canales_perdidas",
+                          # (06/12) magias del mapa por la sala: pareja con B
+                          "prueba_escudo_luz_red"})
 
 # Las que NO son una prueba sin ventana (necesitan pantalla de verdad): no se pasan.
 NO_SIN_VENTANA = {"prueba_rueda_cristales"}
@@ -146,6 +149,7 @@ COMO_SE_LANZA = {
     "prueba_town_baul_red": NUBE_LOCAL,
     "prueba_town_dos_pisos": NUBE_LOCAL,
     "prueba_town_dos_peleas": NUBE_LOCAL,
+    "prueba_escudo_luz_red": NUBE_LOCAL,
     "prueba_town_crias_red": NUBE_LOCAL,
     "prueba_menu_por_sala": [{"despues": ["nube_local", "sala_vacia=6"]}],
     "prueba_sala_botin": NUBE_LOCAL,
@@ -311,9 +315,12 @@ def pasar(godot: str, nombre: str, raiz: Path = RAIZ, despl: int = 0) -> dict:
 # Las de red iban de una en una porque compartian PUERTOS y la CARPETA DE DATOS (user://: partidas, nube local, base de
 # datos). Con --carriles N se reparten en N carriles a la vez: el carril 0 es este worktree; cada uno de los demas es un
 # worktree hermano (<este>-carril<k>) en el MISMO commit, con su override.cfg (su carpeta de datos) y su desplazamiento
-# de puertos (DO_DESPL_PUERTO = 1000*k, ver Net.puerto_fisico). Las del tunel de Steam van siempre en el carril 0 (su
+# de puertos (DO_DESPL_PUERTO = DESPL_CARRIL*k, ver Net.puerto_fisico). Las del tunel de Steam van siempre en el carril 0 (su
 # tunel abre puertos de verdad). Los carriles usan lo COMMITEADO: con cambios sin commitear aqui, se va con uno solo.
-DESPL_CARRIL = 1000
+# (06/12) 3000 y no 1000: ahora las de red van A LA VEZ que las normales, y las salas propias de las normales usan
+# 26000-26999 (prueba_sala_propia.PUERTO_BASE); con 1000, el carril 2 (24xxx + 2000) caia encima. Con 3000 ningun carril pisa
+# a las normales ni a otro carril (24500-24700 y 26000-26999 de cada uno, +3000 por carril; 8 carriles llegan a ~51000).
+DESPL_CARRIL = 3000
 SOLO_CARRIL_0 = {"prueba_tunel", "prueba_vinculo_steam"}
 
 
@@ -431,19 +438,15 @@ def main() -> int:
         prep = ThreadPoolExecutor(max_workers=carriles - 1)
         futs_carril = [prep.submit(preparar_carril, k, godot) for k in range(1, carriles)]
 
-    with ThreadPoolExecutor(max_workers=max(1, a.hilos)) as ex:
-        for fut in as_completed([ex.submit(pasar, godot, n) for n in sin_red]):
-            apuntar(fut.result())
-    if prep is not None:
-        raices += [f.result() for f in futs_carril]
-        prep.shutdown()
-    if any(es_de_red(n) for n in con_red):
-        for k in range(len(raices)):
-            matar_restos(DESPL_CARRIL * k)
+    # (06/12, el jefe: "las de red de una en una es infumable") LAS DE RED VAN A LA VEZ QUE LAS NORMALES: cada carril
+    # arranca en cuanto esta listo (el 0 ya); las normales se quedan con los hilos que sobran (cada carril de red lleva
+    # 2-3 Godots: sala y jugadores). Antes las de red esperaban a que acabasen TODAS las normales.
+    n_carriles = carriles if con_red else 0
+    hilos_norm = max(1, a.hilos - n_carriles) if sin_red else 0
     # Cada carril coge la siguiente de la cola (las mas largas primero, para que no quede una sola al final); las del
     # tunel de Steam, solo el carril 0.
     pendientes = sorted(con_red, key=lambda n: -TOPES.get(n, TOPE_RED if es_de_red(n) else TOPE_NORMAL))
-    solo_0 = [n for n in pendientes if solo_carril_0(n) and len(raices) > 1]
+    solo_0 = [n for n in pendientes if solo_carril_0(n) and carriles > 1]
     cola_libre = queue.Queue()
     for n in pendientes:
         if n not in solo_0:
@@ -451,24 +454,41 @@ def main() -> int:
 
     def carril(k: int):
         if k == 0:
+            raiz = raices[0]
+        else:
+            try:
+                raiz = futs_carril[k - 1].result()
+            except Exception as e:   # un carril que no se monta no para a los demas
+                print("  (el carril %d no se ha podido preparar: %s)" % (k, e), flush=True)
+                return
+        if any(es_de_red(n) for n in con_red):
+            matar_restos(DESPL_CARRIL * k)
+        if k == 0:
             for n in solo_0:
-                apuntar(pasar(godot, n, raices[0], 0))
+                apuntar(pasar(godot, n, raiz, 0))
         while True:
             try:
                 n = cola_libre.get_nowait()
             except queue.Empty:
                 return
-            r = pasar(godot, n, raices[k], DESPL_CARRIL * k)
+            r = pasar(godot, n, raiz, DESPL_CARRIL * k)
             r["carril"] = k
             apuntar(r)
 
-    if len(raices) > 1:
-        print("Las %d que van solas, en %d carriles a la vez." % (len(con_red), len(raices)), flush=True)
-    hilos_c = [threading.Thread(target=carril, args=(k,)) for k in range(len(raices))]
+    if con_red:
+        print("Las %d que van solas, en %d carriles a la vez (con las normales en %d hilos)." % (
+            len(con_red), carriles, hilos_norm), flush=True)
+    hilos_c = [threading.Thread(target=carril, args=(k,)) for k in range(carriles if con_red else 0)]
     for h in hilos_c:
         h.start()
+    if sin_red:
+        with ThreadPoolExecutor(max_workers=hilos_norm) as ex:
+            for fut in as_completed([ex.submit(pasar, godot, n) for n in sin_red]):
+                apuntar(fut.result())
     for h in hilos_c:
         h.join()
+    if prep is not None:
+        prep.shutdown()
 
     malas = [r for r in res if r["estado"] != "BIEN"]
     print("\n================ RESUMEN (%.0f s) ================" % (time.time() - t0))

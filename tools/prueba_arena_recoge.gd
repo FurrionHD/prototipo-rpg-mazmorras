@@ -44,14 +44,18 @@ func _correr() -> void:
 	sala.poner("res://scenes/actors/enemy/slime.tres", Vector2(60, 0), {})
 	await _esperar(3)
 	sala.poner("res://scenes/actors/enemy/rata.tres", Vector2(-150, 40), {})
-	await _esperar(20)
+	# Hasta que esten los dos (no un numero fijo de fotogramas). Se cogen por quien es, NO por el lado: andan hacia el
+	# jugador y podian acabar los dos en el mismo lado (fallaba a veces); abajo se colocan a mano de todas formas.
+	var t_esp: int = Time.get_ticks_msec()
+	while get_tree().get_nodes_in_group("enemy").size() < 2 and Time.get_ticks_msec() - t_esp < 5000:
+		await _esperar(1)
 	var todos: Array = get_tree().get_nodes_in_group("enemy")
 	var cerca: Node2D = null
 	var lejos: Node2D = null
 	for e in todos:
-		if (e as Node2D).global_position.x > jug.global_position.x:
+		if cerca == null:
 			cerca = e
-		else:
+		elif lejos == null:
 			lejos = e
 	if cerca == null or lejos == null:
 		print("MAL: no estan los dos enemigos")
