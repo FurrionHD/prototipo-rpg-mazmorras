@@ -123,7 +123,9 @@ def es_de_red(nombre: str) -> bool:
                           # (29/10) los canales y la barrera con un rele que pierde paquetes (puertos fijos)
                           "prueba_canales_perdidas",
                           # (06/12) magias del mapa por la sala: pareja con B
-                          "prueba_escudo_luz_red"})
+                          "prueba_escudo_luz_red",
+                          # (06/12) va con prueba_con_jugador (sala y jugador): iba con las normales y se colgaba
+                          "prueba_tope_piso"})
 
 # Las que NO son una prueba sin ventana (necesitan pantalla de verdad): no se pasan.
 NO_SIN_VENTANA = {"prueba_rueda_cristales"}
