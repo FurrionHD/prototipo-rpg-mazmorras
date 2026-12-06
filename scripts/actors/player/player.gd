@@ -313,13 +313,16 @@ func _physics_process(delta: float) -> void:
 	# En solitario esto no llegaba a correr (el árbol se pausa con el combate delante), pero en MULTI
 	# el árbol sigue vivo: al que espejaba la pelea de otro se le quemaba la poción al vacío mientras
 	# peleaba, y al salir le machacaban la vida con la del doble. Ahí se perdía entera.
-	if not Game.modales.hay_modal_de(Game.menus_juego.Modal.COMBATE):
+	# (07/12) CON SALA, LOS GASTA ELLA (scripts/core/game/reloj_sala.gd) y aqui solo se pintan.
+	if not Game.modales.hay_modal_de(Game.menus_juego.Modal.COMBATE) and (not Net.activo or Net.es_host):
 		Game.estados_mapa.tick_heal(delta)
 		Game.estados_mapa.tick_mana_pocion(delta)
 		# Y los ESTADOS que salieron de la ultima pelea: el veneno sigue corriendo por el mapa, a
 		# Game.estados_mapa.SEG_POR_TURNO_FUERA segundos por turno. Con una pelea delante NO, por lo mismo que la
 		# cola de poción: ahi los estados ya viven en el combatiente y los tiquea el combate.
 		Game.estados_mapa.tick_estados(delta)
+	elif not Game.modales.hay_modal_de(Game.menus_juego.Modal.COMBATE):
+		Game.estados_mapa.tick_oscuras(delta)
 	aguante_jug._actualizar_max_aguante()     # el maximo escala con Resistencia/Agilidad (refresca si cambian las stats)
 	# hay_modal() cubre TODOS los menus de la pila (personaje, ayuda, pausa, panel multi...),
 	# no solo el inventario. En solitario esta rama casi no corria (la pausa congelaba el arbol

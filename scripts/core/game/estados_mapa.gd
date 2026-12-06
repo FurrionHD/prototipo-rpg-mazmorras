@@ -2,6 +2,8 @@
 # ESTADOS, CURAS E IMBUICIONES FUERA DE LA PELEA: lo que se lleva de una pelea a otra y corre en el mapa
 # ============================================================
 extends Node
+
+const _Platos := preload("res://scripts/core/game/platos_reloj.gd")   # (07/12) los platos, de segundo en segundo
 const _TLuzFicha = preload("res://scripts/core/game/escudo_luz_ficha.gd")   # (06/12) el Escudo de luz entre peleas
 const _TFormulaCura := preload("res://scripts/items/magia/formula_cura.gd")   # (06/12) el % de la Magia en las curas
 
@@ -328,10 +330,7 @@ func tick_heal(delta: float) -> void:
 const SEG_POR_TURNO_FUERA := 5.0
 
 func tick_estados(delta: float) -> void:
-	# (18/11) el reloj del grupo de A oscuras corre por el mapa (ver a_oscuras_seg)
-	if a_oscuras_seg > 0.0:
-		a_oscuras_seg = maxf(0.0, a_oscuras_seg - delta)
-	_oscuras_turnos_pelea = 0
+	tick_oscuras(delta)
 	for p in Game.party:
 		# Ni con la lista vacia ni con TODO congelado (buffs que no se gastan andando, ver
 		# StatusEffects.corre_fuera): en los dos casos no hay nada que tiquear y el reloj se para.
@@ -339,11 +338,21 @@ func tick_estados(delta: float) -> void:
 		if not _algo_corre_fuera(p):
 			p.estados_reloj = 0.0
 			continue
+		# (07/12) los PLATOS, de segundo en segundo (platos_reloj.gd); los demas, por turnos de 5 s como siempre
+		if _Platos.pasar(p, int(floor(p.estados_reloj + delta)) - int(floor(p.estados_reloj))):
+			refrescar_cache_estados(p)
 		p.estados_reloj += delta
 		if p.estados_reloj < SEG_POR_TURNO_FUERA:
 			continue
 		p.estados_reloj -= SEG_POR_TURNO_FUERA
 		_turno_de_estados_fuera(p)
+
+
+# (18/11) el reloj del grupo de A oscuras corre por el mapa (ver a_oscuras_seg). Es de su juego (07/12: con sala, solo esto).
+func tick_oscuras(delta: float) -> void:
+	if a_oscuras_seg > 0.0:
+		a_oscuras_seg = maxf(0.0, a_oscuras_seg - delta)
+	_oscuras_turnos_pelea = 0
 
 
 # ¿Le queda a 'p' algun estado al que le corra el reloj por el mapa?
@@ -373,7 +382,7 @@ func _turno_de_estados_fuera(p: PersonajeData) -> void:
 		dot_mult *= inst.mult_de("dot_taken_mult")
 		# LOS BUFFS NO SE GASTAN ANDANDO: solo corren los estorbos, lo que te cura y los platos
 		# (ver StatusEffects.corre_fuera). Un buff se queda ENTERO para el siguiente combate.
-		if not StatusEffects.corre_fuera(inst.d):
+		if not StatusEffects.corre_fuera(inst.d) or inst.es_tiempo_real():   # (los platos van por segundos: platos_reloj.gd)
 			quedan.append(StatusEffects._TInstancias.dict_de_instancia(inst))
 			continue
 		inst.turns -= 1

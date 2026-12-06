@@ -21,6 +21,7 @@ const _Acciones := preload("res://scripts/core/game/acciones_ficha.gd")
 const _MagiaMapa := preload("res://scripts/core/game/magia_mapa.gd")
 const _Vida := preload("res://scripts/core/game/vida_sala.gd")
 const _Avisos := preload("res://scripts/ui/cartera_avisos.gd")
+const _Reloj := preload("res://scripts/core/game/reloj_sala.gd")
 
 const DECLARA_CADA := 10.0   # lo vivo, por si se corta de golpe; ademas va delante de cada accion, pelea y guardado
 
@@ -42,6 +43,7 @@ var trampas := false
 # --- SALA ---
 var _acuse: Dictionary = {}    # identidad -> [sesion, ultima diferencia]
 var _falto := false
+var reloj = _Reloj.new()      # (07/12) en la sala: el reloj del mapa de cada jugador (reloj_sala.gd)
 var en_accion := false         # hay una ficha puesta ahora mismo
 
 
@@ -105,6 +107,8 @@ func ya_lo_sabe(pj: PersonajeData) -> void:
 
 
 func _process(delta: float) -> void:
+	if Net.es_host and Net.soy_sala:
+		reloj.tick(delta)
 	_t += delta
 	if _t >= DECLARA_CADA:
 		_t = 0.0
@@ -130,6 +134,7 @@ func recibir(dif: Dictionary) -> void:
 		return
 	declarar()   # lo mio de este rato, por delante: si no, se quedaria dentro de la foto sin contarse
 	_Dif.aplicar(dif)
+	_Reloj.tras_recibir()
 	_base = _Dif.foto()
 	if (dif.get("g", {}) as Dictionary).has("party") or (dif.get("g", {}) as Dictionary).has("plantilla"):
 		Net.hogar.marcar_hogar_sucio()

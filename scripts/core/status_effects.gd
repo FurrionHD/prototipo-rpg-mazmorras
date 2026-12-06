@@ -351,8 +351,10 @@ static func magnitud_por_golpe(id: int, applier_atk: float, golpe: float = -1.0)
 	return -1.0
 
 const PLATO_SEGUNDOS := 20.0 * 60.0
-const PLATO_TURNOS := int(PLATO_SEGUNDOS / 5.0)   # 5.0 = Game.estados_mapa.SEG_POR_TURNO_FUERA (no se puede
-                                                  # referenciar: Game es autoload y esto es estatico)
+# (07/12, el jefe: "20 minutos son 20 minutos, y que se vea bien") LOS PLATOS CUENTAN SEGUNDOS: en un estado de 'tiempo_real'
+# los "turns" son SEGUNDOS que quedan, y bajan de uno en uno por el reloj (scripts/core/game/platos_reloj.gd en el mapa,
+# combat._tick_platos en la pelea), no a saltos de 5 s.
+const PLATO_TURNOS := int(PLATO_SEGUNDOS)
 
 # Catalogo. Cada entrada trae solo los campos que usa (el resto = neutro por defecto,
 # ver los get(...) del motor). 'turns' = duracion base por defecto; 'dot' = es DoT;
@@ -584,9 +586,9 @@ class Instance extends RefCounted:
 	func es_tiempo_real() -> bool: return bool(d.get("tiempo_real", false))
 
 	# Lo que le queda, en mm:ss. Solo para los estados de 'tiempo_real' (platos): un buff de 20
-	# minutos en "240t" no lo lee nadie. El 5.0 es Game.estados_mapa.SEG_POR_TURNO_FUERA.
+	# minutos en "1200t" no lo lee nadie.
 	func tiempo_restante() -> String:
-		var seg: int = int(round(float(turns) * 5.0))
+		var seg: int = maxi(0, turns)   # (07/12) son segundos (ver PLATO_TURNOS)
 		@warning_ignore("integer_division")
 		var mins: int = seg / 60
 		return "%d:%02d" % [mins, seg % 60]

@@ -23,8 +23,9 @@ const HUELLA := "@foto"
 # (06/12) El ESCUDO DE LUZ (escudo_luz, escudo_luz_max) y la magia pagada (conjuro_pagado) NO son de aqui: los pone la sala
 # (magia_mapa.gd, y la pelea que corre en ella). Que su juego dijera "tengo 500 de escudo" no puede valer.
 # (06/12) El PISO MAS HONDO tampoco: lo apunta la sala al llegar a un piso (sala_cuenta.piso_hondo).
-const VIVO: Array[String] = ["current_hp", "current_mp", "stamina", "heal_left", "heal_rate", "mana_heal_left", "mana_heal_rate",
-	"heal_turnos", "mana_heal_turnos", "imbue", "municion_cargada", "estados", "estados_reloj", "foco_cargas",
+# (07/12) Ni los ESTADOS ni las CURAS de pocion (heal_*, mana_heal_*): salen de la pelea y de las acciones en la sala, y en el
+# mapa los gasta su reloj (reloj_sala.gd).
+const VIVO: Array[String] = ["current_hp", "current_mp", "stamina", "imbue", "municion_cargada", "foco_cargas",
 	"ability_internal", "hechizos_exp", "recitado_exp",   # (con tope: net_ficha._limitar)
 	"nombre", "color", "metalico", "color_alpha", "aspecto"]   # (y su cara: se cambia en el hogar y no da nada)
 

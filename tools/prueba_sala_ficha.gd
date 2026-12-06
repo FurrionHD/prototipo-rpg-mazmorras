@@ -43,6 +43,7 @@ func _ready() -> void:
 	await _botica()
 	await _personaje()
 	await _cebo()
+	await _reloj()
 	await _trampas()
 	await _fin()
 
@@ -68,7 +69,7 @@ func _iguales(cuando: String) -> void:
 	await j._hasta(func(): return llego[0], 10.0)
 	var dif: Dictionary = _Dif.restar(mia, _Dif.foto())
 	for uid in (dif.get("j", {}) as Dictionary).keys():   # (lo que corre solo mientras tanto no cuenta)
-		for c in ["stamina", "estados_reloj", "current_mp", "current_hp"]:
+		for c in ["stamina", "estados_reloj", "current_mp", "current_hp", "mana_heal_left", "mana_heal_turnos", "mana_heal_rate", "estados"]:   # (07/12: los gasta el reloj de la sala)
 			(dif["j"][uid] as Dictionary).erase(c)
 		if (dif["j"][uid] as Dictionary).is_empty():
 			dif["j"].erase(uid)
@@ -212,6 +213,67 @@ func _cebo() -> void:
 	await Net.ficha.hacer("consumo.poner_cebo", [null])
 	_ok(Game.cebo_activo == null, "y lo quito")
 	await _iguales("tras el cebo")
+
+
+# (07/12, barrida tanda 2) LA POCION DE MANA GOTEA CON EL RELOJ DE LA SALA (reloj_sala.gd): su juego ya no la gasta. Y como
+# juego SOLO, con un menu abierto se para (en multi correria siempre).
+func _reloj() -> void:
+	var poc: ConsumableData = load("res://resources/consumables/pocion_mana_menor.tres")
+	var pj: PersonajeData = Game.grupo.lider()
+	Net.ficha.trampas = true
+	Game.consumables[poc] = 1
+	Net.cartera.declarar()
+	pj.current_mp = 1.0
+	Net.ficha.declarar()
+	Net.ficha.trampas = false
+	await j._esperar(0.5)
+	_ok(await Net.ficha.hacer("consumo.beber_pocion_fuera", [poc, null]) == true and pj.mana_heal_left > 0.0,
+		"me bebo una de mana: la sala la pone a gotear (%.1f)" % pj.mana_heal_left)
+	var mp0: float = pj.current_mp
+	var q0: float = pj.mana_heal_left
+	await j._esperar(2.5)
+	_ok(pj.current_mp > mp0 and pj.mana_heal_left < q0, "gotea por el reloj de la sala (%.1f -> %.1f)" % [mp0, pj.current_mp])
+	var menu := Node.new()
+	add_child(menu)
+	Game.menus_juego.abrir_menu(menu)
+	await j._hasta(func(): return Net.pausa_solo >= Net.PAUSA_SOLO_TODO, 5.0)
+	await j._esperar(1.0)
+	var mp1: float = pj.current_mp
+	await j._esperar(2.5)
+	_ok(Net.pausa_solo >= Net.PAUSA_SOLO_TODO and is_equal_approx(pj.current_mp, mp1),
+		"solo y con un menu abierto, no gotea (%.1f -> %.1f)" % [mp1, pj.current_mp])
+	Game.menus_juego.cerrar_menu(menu)
+	await j._hasta(func(): return Net.pausa_solo < Net.PAUSA_SOLO_TODO, 5.0)
+	await j._esperar(2.5)
+	_ok(pj.current_mp > mp1 or pj.mana_heal_left <= 0.0, "al cerrarlo sigue (%.1f -> %.1f)" % [mp1, pj.current_mp])
+	menu.queue_free()
+	await _iguales("tras la pocion")
+	# (07/12) UN PLATO: 20 minutos de verdad, y se ven bajar DE SEGUNDO EN SEGUNDO (no a saltos de 5 s).
+	var plato: ConsumableData = load("res://resources/consumables/plato_caldo_puerro.tres")
+	Net.ficha.trampas = true
+	Game.consumables[plato] = 1
+	Net.cartera.declarar()
+	Net.ficha.trampas = false
+	await j._esperar(0.5)
+	_ok(await Net.ficha.hacer("consumo.comer_plato", [plato, null]) == true, "me como un caldo (la sala)")
+	var seg0: int = _seg_plato(pj)
+	_ok(seg0 > 1190 and seg0 <= StatusEffects.PLATO_TURNOS, "dura 20 minutos, en segundos (%d)" % seg0)
+	var vistos: Dictionary = {}
+	var t0: int = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 4500:
+		vistos[_seg_plato(pj)] = true
+		await get_tree().process_frame
+	var seg1: int = _seg_plato(pj)
+	_ok(seg0 - seg1 >= 3 and seg0 - seg1 <= 6, "en 4,5 s le bajan unos 4 segundos (%d -> %d)" % [seg0, seg1])
+	_ok(vistos.size() >= 4, "y se ven de uno en uno, no a saltos de 5 (%s)" % str(vistos.keys()))
+
+
+# Los segundos que le quedan al plato que lleve encima (-1 sin plato).
+func _seg_plato(pj: PersonajeData) -> int:
+	for d in pj.estados:
+		if bool(StatusEffects.def(int(d.get("id", -1))).get("tiempo_real", false)):
+			return int(d.get("turns", 0))
+	return -1
 
 
 func _personaje() -> void:

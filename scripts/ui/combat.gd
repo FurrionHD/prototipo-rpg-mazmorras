@@ -964,9 +964,9 @@ var _t_plato: float = 0.0
 
 func _tick_platos(delta: float) -> void:
 	_t_plato += delta
-	if _t_plato < Game.estados_mapa.SEG_POR_TURNO_FUERA:
+	if _t_plato < 1.0:   # (07/12) de segundo en segundo: los platos cuentan segundos (StatusEffects.PLATO_TURNOS)
 		return
-	_t_plato -= Game.estados_mapa.SEG_POR_TURNO_FUERA
+	_t_plato -= 1.0
 	for c in _aliados + _enemies:
 		if not c.is_alive():
 			continue
