@@ -5,6 +5,7 @@
 extends RefCounted
 
 const Mod = preload("res://scripts/fx/magia_aire.gd")
+const _TViento = preload("res://scripts/fx/magia_aire/viento_hielo.gd")   # (06/12) la nube que se lleva el viento
 
 var _ma   # la capa que pinta (un Node: no cuenta referencias, no hay circulo)
 
@@ -60,8 +61,17 @@ func _lluvia(capa: Node2D) -> void:
 			var c: Vector2 = _ma._o + _ma._dir * _ma._largo * u + _ma._lat * _ma._ancho * float(nu["v"]) + Mod._alto(ALTO_NUBE) \
 				+ Vector2(sin(_ma._t * 1.3 + float(nu["fase"])) * 1.5, 0.0)
 			var r: float = float(nu["r"]) * (0.7 + 0.3 * llega)
-			BarridoAire.brillo(capa, c, r * 1.1, Color(NUBE, 0.8 * llega * fin))
-			BarridoAire.brillo(capa, c + Vector2(r * 0.15, -r * 0.35), r * 0.62, Color(NUBE_LUZ, 0.55 * llega * fin))
+			var queda: float = fin
+			var col_n: Color = NUBE
+			var col_l: Color = NUBE_LUZ
+			if _ma.sopla_en >= 0.0:   # (06/12) se la lleva el viento de la Barrida, desde ti hacia delante (viento_hielo.soplo_nube)
+				var sp: Array = _TViento.soplo_nube(_ma.sopla_en, u, _ma._t)
+				queda = float(sp[0])
+				c += _ma._dir * float(sp[1])
+				col_n = NUBE.lerp(_TViento.ESCARCHA, float(sp[2]))
+				col_l = NUBE_LUZ.lerp(_TViento.BLANCO, float(sp[2]))
+			BarridoAire.brillo(capa, c, r * 1.1, Color(col_n, 0.8 * llega * queda))
+			BarridoAire.brillo(capa, c + Vector2(r * 0.15, -r * 0.35), r * 0.62, Color(col_l, 0.55 * llega * queda))
 		# LAS GOTAS cayendo: cometas finas de la nube al suelo.
 		for g in _ma._gotas:
 			var tg: float = _ma._t - float(g["t0"])

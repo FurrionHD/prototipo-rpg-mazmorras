@@ -201,7 +201,7 @@ func _tick_raices() -> void:
 	todos.append_array(_pantalla._enemies)
 	for c in todos:
 		# (el Resinado tambien enraiza, pero lo suyo es el cepo de ambar: TacticoTrent)
-		var atado: bool = (c as Combatant).is_alive() and (c as Combatant).enraizado() and _tm.cuerpo_de(c) != null \
+		var atado: bool = (c as Combatant).is_alive() and _tm.estados_vistos.enraizado(c) and _tm.cuerpo_de(c) != null \
 			and not (c as Combatant).has_status(StatusEffects.Id.RESINADO) and not (c as Combatant).has_status(StatusEffects.Id.IMANTADO)
 		var n = _tm.dibujos._raices.get(c)
 		# EL DEL MICELIO (30/09): lo marca el Latigazo al pegar (_on_dibujo_mapa), con el color del miconido.
@@ -247,7 +247,7 @@ func _tick_olor() -> void:
 	var ahora: int = _pantalla.reloj_ms
 	for c in _pantalla._aliados:
 		var sangra: bool = not huelen.is_empty() and (c as Combatant).is_alive() \
-			and (c as Combatant).has_status(StatusEffects.Id.SANGRADO) and _tm.cuerpo_de(c) != null
+			and _tm.estados_vistos.tiene(c, StatusEffects.Id.SANGRADO) and _tm.cuerpo_de(c) != null
 		if not sangra:
 			_olor.erase(c)
 			continue

@@ -34,7 +34,7 @@ func _sigilo_visible(quitar: bool) -> void:
 		if a < 1.0 and _pantalla.reloj_ms < int(cu.get_meta(&"revelado_hasta", 0)):
 			a = 1.0
 		# LA GUARDIA DE CARNE SE VE (25/09, lo pidio el): "te tiene que hacer mas grande y ponerte rojito un poco".
-		var carne: bool = not quitar and al.has_status(StatusEffects.Id.GUARDIA_CARNE)
+		var carne: bool = not quitar and _tm.estados_vistos.tiene(al, StatusEffects.Id.GUARDIA_CARNE)
 		var col := Color(1.0, 0.72, 0.7, a) if carne else Color(1.0, 1.0, 1.0, a)
 		if not (m as CanvasItem).modulate.is_equal_approx(col):
 			(m as CanvasItem).modulate = col

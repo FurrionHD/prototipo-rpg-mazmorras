@@ -54,7 +54,9 @@ enum Tipo { GRIETAS, FRAGMENTOS, ESTALLIDO, ESTELA, CORTE, GIRO, SIEGA, GRITO, T
 	TRENT_RESINA, TRENT_SAVIA, TRENT_GEISER, AMBAR_BOLA, MICONIDO_FOCO,
 	POLILLA_ORO, POLILLA_CENIZA, POLILLA_ROJO, POLILLA_LLUVIA,
 	ABERRACION_DESCARGA, ABERRACION_ARO,
-	CHILLON_SOMBRA, CHILLON_CONO }
+	CHILLON_SOMBRA, CHILLON_CONO,
+	MAGIA_LLUVIA_VIENTO }   # (06/12) el Rocio con la Barrida helada: lluvia y luego viento (viento_hielo.gd). OJO: va detras de
+	# todos y los >= de abajo no lo saben: cada repartidor lo mira el PRIMERO.
 # CHILLON_* (18/11, 121-122 en las fichas): EL CHILLON Y SUS MUTANTES EN PIXEL (tools/sprites_sdf/chillon_efectos_horno.py): la
 # SOMBRA del Chillido de oscuridad (la C3 Marea: hoja de 70 o de 45 segun el radio, centrada en el) y las ONDAS EN CONO del
 # Chillido normal (5 direcciones, desde el vertice). Mirados ANTES que los de la polilla (van detras en el enum).
@@ -168,6 +170,9 @@ static func t_embestida(f: CombatFormas.Forma) -> float:
 
 # Lo pone en el suelo. 'padre' = algo en coordenadas de mundo (la arena).
 # 'espera' = segundos hasta que el martillo toca el suelo (hasta entonces no se pinta nada).
+const _TVientoHielo := preload("res://scripts/fx/magia_aire/viento_hielo.gd")   # (06/12) la Barrida helada
+
+
 static func lanzar(padre: Node, f: CombatFormas.Forma, t: int, semilla: int,
 		n_nucleo: float = 0.0, espera: float = 0.0) -> Node2D:
 	if padre == null or f == null or t == EMBESTIDA_MUDA:
@@ -237,6 +242,8 @@ static func _retraso_chillon(f: CombatFormas.Forma, p: Vector2, t: int) -> float
 
 static func _lanzar_tipo(padre: Node, f: CombatFormas.Forma, t: int, semilla: int,
 		n_nucleo: float, espera: float) -> Node2D:
+	if t == Tipo.MAGIA_LLUVIA_VIENTO:
+		return _TVientoHielo.lanzar(padre, f, semilla, espera)
 	if t == Tipo.CHILLON_SOMBRA or t == Tipo.CHILLON_CONO:
 		return _chillon(padre, f, t, espera)
 	if t in [Tipo.ABERRACION_DESCARGA, Tipo.ABERRACION_ARO, Tipo.FIERA_ALARIDO, Tipo.FIERA_CONO]:
@@ -325,6 +332,8 @@ static func _lanzar_tipo(padre: Node, f: CombatFormas.Forma, t: int, semilla: in
 static func retraso(f: CombatFormas.Forma, p: Vector2, t: int = Tipo.GRIETAS) -> float:
 	if f == null or f.radio <= 0.0 or t == Tipo.ESTELA:
 		return 0.0   # la estela no se propaga: pega en el instante del golpe
+	if t == Tipo.MAGIA_LLUVIA_VIENTO:
+		return MagiaAire.retraso(MagiaAire.Modo.LLUVIA, f, p)   # los de AGUA; los de hielo, retraso_caja con su elemento
 	if t == Tipo.ABERRACION_DESCARGA or t == Tipo.ABERRACION_ARO:
 		return FieraAire.retraso(Tipo.FIERA_ALARIDO - Tipo.FIERA_ARROLLA, f, p)   # sale de ella, como el Alarido
 	if t == Tipo.CHILLON_SOMBRA or t == Tipo.CHILLON_CONO:
@@ -401,6 +410,8 @@ static func retraso(f: CombatFormas.Forma, p: Vector2, t: int = Tipo.GRIETAS) ->
 
 # Lo que tarda el frente de cada tipo en llegar a su borde.
 static func t_salir_de(t: int) -> float:
+	if t == Tipo.MAGIA_LLUVIA_VIENTO:
+		return _TVientoHielo.t_salir()
 	if t == EMBESTIDA_MUDA:
 		return T_EMBESTIDA_MIN
 	if t == Tipo.CORTE:
@@ -480,7 +491,7 @@ static func t_salir_de(t: int) -> float:
 
 # ¿Lo lanza un ENEMIGO? Entonces a quien le llega el frente es a los tuyos (CombatEfectos._retraso_suelo).
 static func es_de_enemigo(t: int) -> bool:
-	return t >= Tipo.SLIME_SPLAT
+	return t >= Tipo.SLIME_SPLAT and t != Tipo.MAGIA_LLUVIA_VIENTO
 
 
 # EL DE DOS MANOS (la maza en dual, 25/09): la ficha lleva el de una; con dos armas que la traen, su variante.
@@ -509,9 +520,11 @@ static func al_ritmo_de_pelea(t: int) -> bool:
 	return t >= Tipo.GIRO
 
 
-static func retraso_caja(f: CombatFormas.Forma, r: Rect2, t: int = Tipo.GRIETAS) -> float:
+static func retraso_caja(f: CombatFormas.Forma, r: Rect2, t: int = Tipo.GRIETAS, elem: int = -1) -> float:
 	if f == null:
 		return 0.0
+	if t == Tipo.MAGIA_LLUVIA_VIENTO and elem == Elementos.Elemento.HIELO:
+		return _TVientoHielo.retraso_caja_viento(f, r)   # (06/12) el golpe del viento, cuando le llega el viento
 	var o: Vector2 = origen_de(f)
 	return retraso(f, Vector2(clampf(o.x, r.position.x, r.end.x), clampf(o.y, r.position.y, r.end.y)), t)
 

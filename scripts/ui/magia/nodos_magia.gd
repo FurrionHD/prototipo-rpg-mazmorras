@@ -189,6 +189,24 @@ func _a_tierra(spell: SpellData, ultimo: Combatant) -> void:
 			_pantalla._log_extra("⚡ La descarga baja a tierra y electriza a %s." % _pantalla._etq(c))
 
 
+# EL SUELO QUE PIDE (06/12): el Rocio con la BARRIDA HELADA pide "lluvia y luego viento" (SueloRoto.MAGIA_LLUVIA_VIENTO,
+# viento_hielo.gd) y deja en la forma los pies de los que pilla, para que el viento les reviente encima (viajan al espejo).
+var _forma_barrida = null   # la forma del suelo de la Barrida que esta en marcha (la usa _barrida para sus golpes)
+
+
+func tipo_suelo(spell: SpellData, f_ef, reparto: Array) -> int:
+	_forma_barrida = null
+	if spell.barrida <= 0.0 or spell.suelo_mapa != SueloRoto.Tipo.MAGIA_LLUVIA:
+		return spell.suelo_mapa
+	if f_ef != null and f_ef.puntos.is_empty():
+		for r in reparto:
+			var c: Combatant = r.get("c")
+			if c != null and not f_ef.puntos.has(_pantalla.turno_mapa.pies_de(c)):
+				f_ef.puntos.append(_pantalla.turno_mapa.pies_de(c))
+	_forma_barrida = f_ef
+	return SueloRoto.Tipo.MAGIA_LLUVIA_VIENTO
+
+
 # ------------------------------------------------------------
 #  AL ACABAR EL HECHIZO
 # ------------------------------------------------------------
@@ -251,6 +269,13 @@ func _barrida(spell: SpellData, punto: Vector2, tocados: Array) -> void:
 	viento.barrida = 0.0
 	var CONG: int = StatusEffects.Id.CONGELADO
 	var tanda: int = spell.golpes() + 1
+	# SUS GOLPES LLEGAN CON EL VIENTO (06/12): el suelo del hechizo ya se solto; se vuelve a poner mientras se resuelven
+	# (en el espejo sigue puesto hasta el final del paquete: los dos calculan lo mismo, por el elemento HIELO).
+	var ef = _pantalla.efectos
+	var repone: bool = ef._suelo_forma == null and _forma_barrida != null
+	if repone:
+		ef._suelo_forma = _forma_barrida
+		ef._suelo_tipo = SueloRoto.Tipo.MAGIA_LLUVIA_VIENTO
 	for v in _pantalla.turno_mapa.hechizos_mapa.dentro_del_hechizo(spell, _lanza(), punto):
 		var c: Combatant = v
 		if not c.is_alive():
@@ -260,6 +285,9 @@ func _barrida(spell: SpellData, punto: Vector2, tocados: Array) -> void:
 		_mag.golpes_magia._resolver_golpes_hechizo(viento, c, 1.0, spell.barrida, false, null, false, tanda)
 		if not tocados.has(c):
 			tocados.append(c)
+	if repone:
+		ef._suelo_forma = null
+	_forma_barrida = null
 
 
 # MAREA QUE JUNTA: arrastra a los tocados hacia el centro de la ola, hasta dejarlos a junta_linea de el.

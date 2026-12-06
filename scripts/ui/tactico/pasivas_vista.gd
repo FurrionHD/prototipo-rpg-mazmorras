@@ -119,7 +119,7 @@ func _tick_runas() -> void:
 		var cu: Node2D = _tm.cuerpo_de(e)
 		if cu == null:
 			continue
-		var ahora: bool = e.is_alive() and e.has_status(StatusEffects.Id.FORTALEZA)
+		var ahora: bool = e.is_alive() and _tm.estados_vistos.tiene(e, StatusEffects.Id.FORTALEZA)
 		var antes: bool = bool(_runas.get(e, false))
 		if ahora and not antes and arena != null:
 			ConstructoAire.sobre_cuerpo(arena, ConstructoAire.Modo.MURALLA, Vector2.ZERO, _tm.bulto_de(e), _tm.pies_de(e),
@@ -259,8 +259,8 @@ func _tick_jabali() -> void:
 		var ed = cu.get("data")
 		if not (ed is EnemyData) or (ed as EnemyData).sprite_gen != &"jabali":
 			continue
-		var rotos: bool = e.has_status(StatusEffects.Id.COLMILLOS_ROTOS)
-		var pelado: bool = e.has_status(StatusEffects.Id.MUSGO_QUEMADO)
+		var rotos: bool = _tm.estados_vistos.tiene(e, StatusEffects.Id.COLMILLOS_ROTOS)
+		var pelado: bool = _tm.estados_vistos.tiene(e, StatusEffects.Id.MUSGO_QUEMADO)
 		var antes: String = String(_jabali_var.get(cu, ""))
 		var spr = cu.get("_sprite")
 		var en_cornada: bool = spr is AnimatedSprite2D and String((spr as AnimatedSprite2D).animation).begins_with("cornada") \
@@ -426,7 +426,7 @@ func _estado_barro(e: Combatant) -> String:
 		return ""
 	if e.ablandado > 0:
 		return "blando"
-	if e.cocido > 0 or e.has_status(StatusEffects.Id.FORTALEZA):
+	if e.cocido > 0 or _tm.estados_vistos.tiene(e, StatusEffects.Id.FORTALEZA):
 		return "duro"
 	return ""
 

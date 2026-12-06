@@ -94,12 +94,15 @@ const _TCrias = preload("res://scripts/ui/tactico/crias.gd")
 var crias: _TCrias   # las crias
 const _TCaidos = preload("res://scripts/ui/tactico/caidos.gd")
 var caidos: _TCaidos   # los que caen y el cuerpo prestado
+const _TEstadosVistos = preload("res://scripts/ui/tactico/estados_vistos.gd")
+var estados_vistos: _TEstadosVistos   # (06/12) los estados que SE VEN: lo nuevo, cuando aterriza su golpe
 # <<< FIN DE LOS TEMAS >>>
 
 
 func _init(pantalla: Pantalla) -> void:
 	_pantalla = pantalla
 	caidos = _TCaidos.new(pantalla)
+	estados_vistos = _TEstadosVistos.new(pantalla)
 	crias = _TCrias.new(pantalla)
 	gestos = _TGestos.new(pantalla)
 	deslices = _TDeslices.new(pantalla)
@@ -922,6 +925,7 @@ func radio_del_turno() -> float:
 # Cada fotograma, desde _process (tambien en el espejo). Devuelve true si el turno lo tiene ESTE tema
 # (un enemigo acercandose) y la pantalla no debe hacer nada mas este fotograma.
 func tick(delta: float) -> bool:
+	estados_vistos.tick()   # (06/12) antes de que pinte nadie: lo que se ve de cada uno
 	if is_instance_valid(_foco):
 		Game.arena_mapa.camara_tactica_sigue(_foco.global_position)
 	# LA OSCURIDAD SIGUE A LA PELEA aunque el arbol este en pausa (jugando solo): con la niebla congelada, la luz y lo

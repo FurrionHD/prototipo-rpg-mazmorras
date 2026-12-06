@@ -351,7 +351,7 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 				_pantalla.efectos.golpe_al_aire(_lanza())
 				_pantalla.efectos.soltar_suelo()
 			else:
-				_pantalla.efectos.fijar_suelo(spell.suelo_mapa, f_ef, (randi() & 0x3FFFFFFF) | 1, 0.0)
+				_pantalla.efectos.fijar_suelo(nodos_magia.tipo_suelo(spell, f_ef, reparto_mapa), f_ef, (randi() & 0x3FFFFFFF) | 1, 0.0)
 				con_efecto = true
 		if spell.tipo == SpellData.TipoEfecto.DEBUFF and reparto_mapa.is_empty():
 			_pantalla._set_log("💨 %s de %s cae donde no hay nadie." % [spell.nombre, _lanza().nombre])
