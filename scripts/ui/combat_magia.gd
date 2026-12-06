@@ -361,6 +361,7 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 			_pantalla._set_log("💨 %s de %s cae donde no hay nadie y se pierde contra el suelo." % [
 				spell.nombre, _lanza().nombre])
 			return tocados
+		reparto_mapa = nodos_magia.pulso.atraviesa(spell, reparto_mapa, punto)   # (06/12) Atraviesa (Pulso menor)
 		if not reparto_mapa.is_empty():
 			obj = reparto_mapa[0]["c"]
 	# DAÑO solo para hechizos de ATAQUE (los de BUFF/DEBUFF no pegan, solo aplican estado).

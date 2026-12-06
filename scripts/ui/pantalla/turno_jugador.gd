@@ -94,6 +94,7 @@ func _begin_player_turn() -> void:
 	# (23/11) donde empieza tu turno: PLANTADO (arbol del basico de la ballesta) mira si te has movido desde aqui.
 	_pantalla.turno_mapa.marcar_inicio_turno(_pantalla._player)
 	_pantalla.habilidades.tiro.empieza_turno(_pantalla._player)   # (03/12) PLANTADO y AFIANZADO duran hasta aqui
+	_pantalla.magia.nodos_magia.pulso.empieza_turno(_pantalla._player)   # (06/12) el Martilleo se pierde si no le diste
 	_pantalla.enemigos.rarezas.revisar_capullos()
 	_log_tick(_pantalla._player, ev)
 	# (02/12) LA REPLICA (Golpe sismico, Temblor): al empezar tu turno, el suelo vuelve a sacudir donde cayo.

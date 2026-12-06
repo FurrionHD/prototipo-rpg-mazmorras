@@ -16,6 +16,8 @@ const Pantalla = preload("res://scripts/ui/combat.gd")
 var _pantalla: Pantalla
 const _TNodosLuz = preload("res://scripts/ui/magia/nodos_luz.gd")
 var luz: _TNodosLuz   # (06/12) los de la Luz restauradora
+const _TNodosPulso = preload("res://scripts/ui/magia/nodos_pulso.gd")
+var pulso: _TNodosPulso   # (06/12) los del Pulso menor
 var _mag:
 	get: return _pantalla.magia
 
@@ -29,6 +31,7 @@ var _doblando: bool = false  # la segunda de un "sale dos veces" no vuelve a sal
 func _init(pantalla: Pantalla) -> void:
 	_pantalla = pantalla
 	luz = _TNodosLuz.new(pantalla)
+	pulso = _TNodosPulso.new(pantalla)
 
 
 func _lanza() -> Combatant:
@@ -40,6 +43,7 @@ func empezar(spell: SpellData, reparto: Array) -> void:
 	_racha = 1.0
 	_crece = 1.0
 	_en_rebote = false
+	pulso.empezar(spell, reparto)
 	if spell.racha_quemados > 0.0:
 		var n: int = 0
 		for t in reparto:
@@ -50,7 +54,7 @@ func empezar(spell: SpellData, reparto: Array) -> void:
 
 # Lo que multiplica ESTE golpe a 'o'. Se mira ANTES de pegarle.
 func mult_golpe(spell: SpellData, o: Combatant) -> float:
-	var m: float = _racha * _crece
+	var m: float = _racha * _crece * pulso.mult(spell, o)
 	if spell.contra_estado >= 0 and spell.contra_estado_mult > 0.0 and o.has_status(spell.contra_estado):
 		m *= 1.0 + spell.contra_estado_mult
 	_tenia_rayo = o.has_status(StatusEffects.Id.RAYO)
@@ -68,6 +72,7 @@ func tras_golpe(spell: SpellData, o: Combatant) -> void:
 		else:
 			_pantalla._log_extra("⚡ %s sufre un espasmo (%s)." % [_pantalla._etq(o), o.texto_barra(StatusEffects.Id.ATURDIDO)])
 	_electrizado_fuerte(spell, o)
+	pulso.tras_golpe(spell, o)
 
 
 func _electrizado_fuerte(spell: SpellData, o: Combatant) -> void:
@@ -125,6 +130,8 @@ func cadena(spell: SpellData, obj: Combatant, foco: float, tocados: Array, en_ma
 					continue
 				var a_tiro: Array = []
 				for v in vivos:
+					if v == desde and spell.rebote_a_otro:
+						continue   # (06/12) el Rebote del Pulso: a otro, nunca al mismo
 					if v == desde or _pantalla.turno_mapa.hueco_entre(desde, v) <= spell.forma_cadena:
 						a_tiro.append(v)
 				if a_tiro.is_empty():
@@ -132,6 +139,10 @@ func cadena(spell: SpellData, obj: Combatant, foco: float, tocados: Array, en_ma
 				victima = a_tiro.pick_random()
 		else:
 			var libres: Array = vivos.filter(func(v): return not ya.has(v))
+			if spell.rebote_a_otro:
+				if libres.is_empty():
+					continue
+				solo_nuevo = true
 			if solo_nuevo and libres.is_empty():
 				continue
 			victima = (libres if solo_nuevo else vivos).pick_random()

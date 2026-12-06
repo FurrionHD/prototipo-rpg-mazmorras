@@ -230,3 +230,49 @@ _rama_b = [N("amparo", "Amparo", "Al que estaba a punto de caer, la luz además 
             _variante("deslumbra", "5", [_e4["id"], _l4["id"]])]]
 ARBOLES["luz_restauradora"] = _arbol_magia(_rama_a, _rama_b)
 MAGIAS.add("luz_restauradora")
+
+
+# ------------------------------------------------------------------ PULSO MENOR (memoria arboles-magia-pulso-menor)
+# Proyectil en linea fina (alcance 150, iman 28), solo al primero, 11,5 de daño, 4 de mana. Numeros aprobados 06/12 noche.
+# Rama A Pulso que se reparte: Alcance largo · Iman fuerte | Atraviesa · Rebote | la otra del Nv3.
+# Rama B Pulso que marca: Martilleo · Empujon | Disipar · Aturde | la otra del Nv3. Nv5 COMUN: Sello arcano | Pulso doble.
+def _pul(s):
+    nodos = {
+        "iman": N("iman_fuerte", "Imán fuerte", "El pulso tira hacia lo que tiene vida.", {"forma_iman": ("set", 50.0)}, 0.625),
+        "atraviesa": N("atraviesa", "Atraviesa", "Al primero lo cruza; a los de detrás les llega lo que queda.",
+                       {"atraviesa": ("set", [0.60, 0.35])}, 0.375),
+        "rebote": N("rebote", "Rebote", "Al tocar, el pulso busca a otro.",
+                    {"rebotes": ("set", 1), "dano_rebote": ("set", 0.60), "forma_cadena": ("set", 120.0),
+                     "rebote_a_otro": ("set", True)}, 0.5),
+        "empujon": N("empujon", "Empujón", "El golpe no se queda en el sitio: lo aparta.",
+                     {"forma_tiron": ("set", -60.0), "pared_mult": ("set", 0.30)}, 0.5),
+        "disipar": N("disipar", "Disipar", "La magia ajena se deshace con el golpe.", {"disipa_prob": ("set", 0.30)}, 0.5625),
+        "aturde": N("aturde", "Aturde", "Un golpe seco en la cabeza.", {"aturde_prob": ("set", 0.25)}, 0.5625),
+    }
+    return dict(nodos[s])
+
+
+def _pul_v(s, sufijo, padres):
+    n = dict(_pul(s), id=_pul(s)["id"] + "_" + sufijo)
+    n["padres"] = padres
+    return n
+
+
+_pi3, _pa3 = _pul("iman"), _pul("atraviesa")
+_pe3, _pd3 = _pul("empujon"), _pul("disipar")
+_pul_a4 = [_pul_v("rebote", "i", [_pi3["id"]]), _pul_v("rebote", "a", [_pa3["id"]]),
+           _pul_v("atraviesa", "4", [_pi3["id"]]), _pul_v("iman", "4", [_pa3["id"]])]
+_pul_b4 = [_pul_v("aturde", "e", [_pe3["id"]]), _pul_v("aturde", "d", [_pd3["id"]]),
+           _pul_v("disipar", "4", [_pe3["id"]]), _pul_v("empujon", "4", [_pd3["id"]])]
+_pul_4 = [n["id"] for n in _pul_a4 + _pul_b4]
+_pul_5 = [N("sello_arcano", "Sello arcano", "El pulso le dibuja un círculo; los golpes lo van cerrando.",
+            {"sello_marcas": ("set", 5), "sello_mult": ("set", 1.5), "sello_radio": ("set", 60.0)}, 0.5, padres=_pul_4),
+          N("pulso_doble", "Pulso doble", "A veces la voluntad empuja dos veces.", {"doble_prob": ("set", 0.20)}, 0.375,
+            padres=_pul_4)]
+ARBOLES["pulso_menor"] = _arbol_magia(
+    [N("alcance_largo", "Alcance largo", "El pulso llega más lejos antes de apagarse.", {"forma_radio": ("set", 220.0)}, 0.5),
+     [_pi3, _pa3], _pul_a4, _pul_5],
+    [N("martilleo", "Martilleo", "Al mismo sitio, una y otra vez.",
+       {"martilleo_paso": ("set", 0.10), "martilleo_tope": ("set", 0.30)}, 0.625),
+     [_pe3, _pd3], _pul_b4, []])
+MAGIAS.add("pulso_menor")

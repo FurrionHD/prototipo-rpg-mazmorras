@@ -98,3 +98,24 @@ extends Resource
 @export var cura_escudo_tope: float = 0.0
 # DESLUMBRA: probabilidad de Ceguera a cada ENEMIGO dentro del circulo (con su resistencia).
 @export var ciega_prob: float = 0.0
+
+# --- PULSO MENOR (06/12; memoria arboles-magia-pulso-menor; los lee scripts/ui/magia/nodos_pulso.gd) ---
+# ATRAVIESA: el proyectil sigue tras el primero; lo que hace a cada uno de detras, por orden ([0.6, 0.35] = 2.º y 3.º).
+@export var atraviesa: Array = []
+# REBOTE: el salto de la cadena (rebotes/forma_cadena/dano_rebote) nunca vuelve al mismo: si no hay otro, no salta.
+@export var rebote_a_otro: bool = false
+# MARTILLEO: cada Pulso seguido al MISMO enemigo pega este tanto mas, hasta el tope. Se pierde al cambiar de enemigo o
+# al pasar un turno tuyo sin darle.
+@export var martilleo_paso: float = 0.0
+@export var martilleo_tope: float = 0.0
+# EMPUJON: con forma_tiron (negativo = lo aparta); si la pared o el borde lo paran antes de acabar, pega este tanto mas.
+@export var pared_mult: float = 0.0
+# DISIPAR: probabilidad de quitarle al enemigo una de sus mejoras (nunca las pasivas: StatusEffects.se_puede_disipar).
+@export var disipa_prob: float = 0.0
+# ATURDE: probabilidad de que el golpe prenda el Aturdido (mete sus cargas en la barra, no aturde directo).
+@export var aturde_prob: float = 0.0
+# SELLO ARCANO: el Pulso le dibuja al enemigo una corona de runas; cada golpe que reciba (de lo que sea, de cualquiera) le
+# pone una; con sello_marcas el siguiente golpe la hace estallar: sello_mult del daño del Pulso a todos a sello_radio.
+@export var sello_marcas: int = 0
+@export var sello_mult: float = 0.0
+@export var sello_radio: float = 0.0

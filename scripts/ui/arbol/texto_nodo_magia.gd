@@ -5,6 +5,7 @@
 # ============================================================
 extends RefCounted
 
+const _TPulso = preload("res://scripts/ui/arbol/texto_nodo_pulso.gd")
 const _CAMPOS_PROPIOS := ["dano_base", "coste_mana", "potencia", "potencia_coste", "cura_pct"]
 
 
@@ -61,6 +62,8 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 					partes.append("%s %s → %s" % [nombres[mini(i, 2)], _pct(a.forma_escalas[i]), _pct(d.forma_escalas[i])])
 			return ("Daño en %s, del daño del hechizo." % ", ".join(partes)) if not partes.is_empty() else ""
 		"forma_cadena":
+			if d.rebote_a_otro:
+				return ""   # (06/12) el Rebote del Pulso lo dice todo en una (texto_nodo_pulso)
 			return "Distancia de cada salto de la cadena: %s → %s." % [_dist(a.forma_cadena), _dist(d.forma_cadena)]
 		"hits":
 			return "Golpes: %d → %d." % [a.golpes(), d.golpes()]
@@ -78,6 +81,8 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 			return "A los que ya tengan %s les inflige un %s más de daño." % [_estado(d.contra_estado), _pct(d.contra_estado_mult)]
 		# --- la cadena ---
 		"dano_rebote":
+			if d.rebote_a_otro:
+				return ""
 			return "Daño de cada rebote: %s → %s del golpe del hechizo." % [_pct(a.dano_rebote), _pct(d.dano_rebote)]
 		"ensanarse":
 			return "Los rebotes ya no saltan a otros: todos vuelven a caerle al primero." if d.ensanarse else ""
@@ -176,4 +181,4 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 			return "Lo que sobra de la cura (al que ya tiene la vida llena) se queda como escudo, hasta un %s de su vida máxima. Dura hasta que se gaste, también fuera de combate." % _pct(d.cura_escudo_tope)
 		"ciega_prob":
 			return "A los enemigos que estén dentro del círculo, un %s de probabilidad de %s." % [_pct(d.ciega_prob), _estado(StatusEffects.Id.CEGUERA)]
-	return ""
+	return _TPulso.frase(c, a, d)   # (06/12) los del Pulso menor, en su archivo
