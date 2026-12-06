@@ -93,6 +93,7 @@ enum Alcance { OBJETIVO, ADYACENTES, TODOS }
 # que la lanza (decision del usuario, 21/09/2026). En combate no hay distancias y va a todo el grupo.
 # Empezo en 350 y se bajo a 200 al verlo: con 350 cubria media sala.
 const RADIO_CURA_AREA := 200.0
+const _TFormulaCura := preload("res://scripts/items/magia/formula_cura.gd")   # (06/12) la formula de las curas
 
 # ELEMENTO del hechizo (Elementos.Elemento): decide la resistencia/debilidad del objetivo.
 # NINGUNO = daño mágico neutro (no lo modula ningún elemento). Ver elements.gd.
@@ -443,8 +444,8 @@ func dispersa_texto() -> String:
 # LO QUE CURA a alguien de 'vida_max'. 'parte_magica' es la del que lanza (StatsMath.resolve_heal) y
 # 'entre' a cuantos se reparte: la de grupo divide TODO (el % y la parte fija) entre los que alcanza.
 # Un solo sitio para el combate, el mapa y la ficha, que si no acaban contando curas distintas.
-func cura_de(vida_max: float, parte_magica: float, entre: int = 1) -> float:
-	return (cura_pct * vida_max + parte_magica) / float(maxi(entre, 1))
+func cura_de(vida_max: float, parte_magica: float, entre: int = 1, pct_magia: float = 0.0) -> float:
+	return ((cura_pct + pct_magia) * vida_max + parte_magica) / float(maxi(entre, 1))   # (06/12) pct_magia: formula_cura.gd
 
 
 func es_imbuicion() -> bool:
@@ -711,8 +712,8 @@ func _texto_curacion(cura_magica: float, ref: float = 0.0) -> String:
 			a_quien = "todos los aliados %s" % AbilityData._DEL_FORMA[int(forma)]
 		return ("Cura a %s con una cantidad de vida equivalente "
 			+ "al %s de la vida máxima de cada uno%s.\nSe reparte entre todos los que alcanza: con 4 aliados, cada uno "
-			+ "recibe un cuarto.") % [a_quien, _pct(cura_pct), fija]
-	return "Cura a un aliado con una cantidad de vida equivalente al %s de su vida máxima%s." % [_pct(cura_pct), fija]
+			+ "recibe un cuarto.") % [a_quien, "%s (%s)" % [_pct(cura_pct), _TFormulaCura.frase_magia()], fija]
+	return "Cura a un aliado con una cantidad de vida equivalente al %s (%s) de su vida máxima%s." % [_pct(cura_pct), _TFormulaCura.frase_magia(), fija]
 
 
 # A quien llega el salpicon, en palabras.
@@ -943,7 +944,7 @@ func resumen() -> String:
 		if dispersa:
 			p.append(dispersa_texto())
 	if tipo == TipoEfecto.CURACION:
-		p.append("cura un %s de la vida + una parte del Ataque mágico del lanzador%s" % [_pct(cura_pct),
+		p.append("cura un %s (%s) de la vida + una parte del Ataque mágico del lanzador%s" % [_pct(cura_pct), _TFormulaCura.frase_magia(),
 			" · repartido entre los aliados cercanos" if alcance == Alcance.TODOS else " · a un aliado"])
 	if es_imbuicion():
 		p.append("imbuye el %s de %s" % [imbue_texto(), "todos los elementos" if imbue_prisma

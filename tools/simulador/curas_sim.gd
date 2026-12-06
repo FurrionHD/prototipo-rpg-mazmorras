@@ -7,6 +7,7 @@
 # ============================================================
 extends RefCounted
 
+const _TFormulaCura := preload("res://scripts/items/magia/formula_cura.gd")
 const VENDAJE := "res://resources/spells/vendaje_de_luz.tres"
 
 
@@ -15,10 +16,16 @@ static func medir(piso: int, aliados: Array, enemigos: Array) -> void:
 	var golpe: float = 0.0
 	for e in enemigos:
 		golpe = maxf(golpe, float(e.atk()))
+	# (06/12) LO CURA EL QUE MAS MAGIA TIENE (el mago del grupo): asi se ve cuanto le cura a cada arquetipo.
+	var cura: Combatant = aliados[0]
+	for a in aliados:
+		if float(a.hab("magia")) > float(cura.hab("magia")):
+			cura = a
 	for a in aliados:
 		var c: Combatant = a
-		var magica: float = StatsMath.resolve_heal(c, sp)
-		var pct: float = c.max_hp * sp.cura_pct
+		var magica: float = StatsMath.resolve_heal(cura, sp)
+		# (06/12) la formula nueva: % de la magia + el de la Magia del que cura (formula_cura.gd) + la parte en numero
+		var pct: float = c.max_hp * (sp.cura_pct + _TFormulaCura.pct_magia(cura))
 		var g: float = StatsMath.damage(golpe, c.def_value()) * (1.0 - clampf(c.armor_reduction, 0.0, StatsMath.ARMOR_REDUCTION_MAX))
 		print("[cura] piso %d %s nivel %d vida %.1f magia %.1f cura %.1f (pct %.1f + magica %.1f) = %.1f %% de su vida; golpe %.1f = %.1f %%" % [
 			piso, c.nombre, int(c.level), c.max_hp, float(c.hab("magia")), pct + magica, pct, magica,

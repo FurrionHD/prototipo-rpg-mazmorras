@@ -3,6 +3,7 @@
 # (tema de combat_magia.gd: combat.magia.apoyo_magia; llega a el por _mag)
 # ============================================================
 extends RefCounted
+const _TFormulaCura := preload("res://scripts/items/magia/formula_cura.gd")   # (06/12) el % de la Magia en las curas
 
 const Mejoras = preload("res://scripts/core/mejoras.gd")
 const Pantalla = preload("res://scripts/ui/combat.gd")
@@ -212,7 +213,7 @@ func _curar_con_hechizo(spell: SpellData) -> void:
 	for par in _mag.nodos_magia.destinos_cura(spell, vivos):
 		var c: Combatant = par[0]
 		var antes: float = c.current_hp
-		var entera: float = spell.cura_de(c.max_hp, parte_magica, entre) * float(par[1])
+		var entera: float = spell.cura_de(c.max_hp, parte_magica, entre, _TFormulaCura.pct_magia(_pantalla._player)) * float(par[1])
 		var cura: float = entera * _mag.nodos_magia.cura_mult(spell, c)
 		c.heal(cura)
 		var real: float = c.current_hp - antes

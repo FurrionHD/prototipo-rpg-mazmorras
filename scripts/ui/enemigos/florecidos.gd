@@ -3,6 +3,7 @@
 # (tema de combat_enemigos.gd: combat.enemigos.florecidos; llega a el por _en)
 # ============================================================
 extends RefCounted
+const _TFormulaCura := preload("res://scripts/items/magia/formula_cura.gd")   # (06/12) el % de la Magia en las curas
 
 const Pantalla = preload("res://scripts/ui/combat.gd")
 
@@ -144,7 +145,7 @@ func _apoyo_florecido(e: Combatant, ab: AbilityData) -> void:
 			var dc: Combatant = d
 			if not dc.is_alive():
 				continue
-			var cura: float = sp_c.cura_de(dc.max_hp, parte, 1 if de_uno else a_curar.size())
+			var cura: float = sp_c.cura_de(dc.max_hp, parte, 1 if de_uno else a_curar.size(), _TFormulaCura.pct_magia(e))
 			dc.heal(cura)
 			_pantalla.efectos._fx_golpe(e, dc, -cura * dc.status_heal_recv_mult(), false, false, int(sp_c.elemento),
 				sp_c.fx_estilo if sp_c.fx_estilo >= 0 else CombatFX.Estilo.CURACION_LUZ, 1.5, false)

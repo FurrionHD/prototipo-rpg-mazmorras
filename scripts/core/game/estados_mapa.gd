@@ -2,6 +2,7 @@
 # ESTADOS, CURAS E IMBUICIONES FUERA DE LA PELEA: lo que se lleva de una pelea a otra y corre en el mapa
 # ============================================================
 extends Node
+const _TFormulaCura := preload("res://scripts/items/magia/formula_cura.gd")   # (06/12) el % de la Magia en las curas
 
 
 # De quien es este combatiente. null si no es de los tuyos (un enemigo) o si el combate se abrio
@@ -101,7 +102,7 @@ func imbuir_desde_mapa(spell: SpellData, pj: PersonajeData, lanzador: String) ->
 # 'entre' = a cuantos se reparte la cura (la de grupo divide entre todos los que alcanza el area). La vida
 # NO entra de golpe: sube lo que dura la espiral (CuraEnCurso), sobre el cuerpo de ese personaje.
 func apoyo_desde_mapa(spell: SpellData, pj: PersonajeData, lanzador: String, cura_magica: float,
-		entre: int = 1) -> String:
+		entre: int = 1, pct_m: float = 0.0) -> String:
 	if spell == null or pj == null:
 		return ""
 	if spell.es_imbuicion():
@@ -115,8 +116,8 @@ func apoyo_desde_mapa(spell: SpellData, pj: PersonajeData, lanzador: String, cur
 	var partes: PackedStringArray = []
 	if spell.tipo == SpellData.TipoEfecto.CURACION:
 		var antes: float = c.current_hp
-		var pedida: float = spell.cura_de(c.max_hp, cura_magica, entre) * c.status_heal_recv_mult()
-		c.heal(spell.cura_de(c.max_hp, cura_magica, entre))
+		var pedida: float = spell.cura_de(c.max_hp, cura_magica, entre, pct_m) * c.status_heal_recv_mult()
+		c.heal(spell.cura_de(c.max_hp, cura_magica, entre, pct_m))
 		var real: float = c.current_hp - antes
 		# Sin cuerpo en el mundo (en un menu, sin escena de mapa) entra de golpe, como antes.
 		if CuraEnCurso.lanzar(cuerpo_de(pj), pj, real, pedida) == null:
@@ -144,6 +145,13 @@ func cuerpo_de(pj: PersonajeData) -> Node2D:
 	if yo == null or not yo.has_method("cuerpo_de"):
 		return null
 	return yo.cuerpo_de(pj)
+
+
+# (06/12) EL % DE LA VIDA del curado que pone la Magia del que lanza (formula_cura.gd). 0 si el hechizo no cura.
+func pct_magia_de(spell: SpellData, lanzador: PersonajeData) -> float:
+	if spell == null or spell.tipo != SpellData.TipoEfecto.CURACION:
+		return 0.0
+	return _TFormulaCura.pct_magia(Game.ficha.crear_player_combatant(lanzador))
 
 
 # La parte de la cura que pone EL QUE LANZA (su Magia y su baston). 0 si el hechizo no cura.

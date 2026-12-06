@@ -476,28 +476,29 @@ func apoyo_a_otro(spell: SpellData, peer: int, idx: int, nombre: String, grupo: 
 		return
 	var lanzador: String = Game.grupo.lider().nombre
 	var cura: float = Game.estados_mapa.cura_magica_de(spell, Game.grupo.lider())
+	var pct_m: float = Game.estados_mapa.pct_magia_de(spell, Game.grupo.lider())   # (06/12) el % de su Magia
 	if Net.es_host:
-		_apoyarte.rpc_id(peer, IdsRed.de(spell), idx, nombre, lanzador, cura, grupo, entre)
+		_apoyarte.rpc_id(peer, IdsRed.de(spell), idx, nombre, lanzador, cura, grupo, entre, pct_m)
 	else:
-		_rel_apoyo.rpc_id(1, peer, IdsRed.de(spell), idx, nombre, lanzador, cura, grupo, entre)
+		_rel_apoyo.rpc_id(1, peer, IdsRed.de(spell), idx, nombre, lanzador, cura, grupo, entre, pct_m)
 
 
 @rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
 func _rel_apoyo(peer: int, hechizo: int, idx: int, nombre: String, lanzador: String, cura: float,
-		grupo: bool, entre: int) -> void:
+		grupo: bool, entre: int, pct_m: float) -> void:
 	if not Net.es_host:
 		return
 	if peer == Net._mi_id():
-		_apoyarte(hechizo, idx, nombre, lanzador, cura, grupo, entre)
+		_apoyarte(hechizo, idx, nombre, lanzador, cura, grupo, entre, pct_m)
 	elif Net._peers.has(peer):
 		Net.ficha.te_cura_otro(peer)   # (04/12) su vida va a subir: que la sala lo espere
-		_apoyarte.rpc_id(peer, hechizo, idx, nombre, lanzador, cura, grupo, entre)
+		_apoyarte.rpc_id(peer, hechizo, idx, nombre, lanzador, cura, grupo, entre, pct_m)
 
 
 # Corre en el DUEÑO del personaje.
 @rpc("authority", "call_remote", "reliable", Canal.CONTROL)
 func _apoyarte(hechizo: int, idx: int, nombre: String, lanzador: String, cura: float, grupo: bool,
-		entre: int) -> void:
+		entre: int, pct_m: float) -> void:
 	var spell = IdsRed.cargar(hechizo)   # el hechizo, como id: solo los del juego
 	if not (spell is SpellData) or not (spell as SpellData).es_apoyo():
 		return
@@ -521,7 +522,7 @@ func _apoyarte(hechizo: int, idx: int, nombre: String, lanzador: String, cura: f
 				break
 	var partes: PackedStringArray = []
 	for pj in destinos:
-		var hecho: String = Game.estados_mapa.apoyo_desde_mapa(sp, pj, lanzador, cura, entre)
+		var hecho: String = Game.estados_mapa.apoyo_desde_mapa(sp, pj, lanzador, cura, entre, pct_m)
 		if hecho != "":
 			partes.append("%s: %s" % ["tú" if pj == Game.grupo.lider() else (pj as PersonajeData).nombre, hecho])
 	if not partes.is_empty():

@@ -5,7 +5,7 @@
 # ============================================================
 extends RefCounted
 
-const _CAMPOS_PROPIOS := ["dano_base", "coste_mana", "potencia", "potencia_coste"]
+const _CAMPOS_PROPIOS := ["dano_base", "coste_mana", "potencia", "potencia_coste", "cura_pct"]
 
 
 static func texto(base: SpellData, antes: SpellData, despues: SpellData, n: Resource) -> Array:
@@ -13,6 +13,8 @@ static func texto(base: SpellData, antes: SpellData, despues: SpellData, n: Reso
 	var ref: float = maxf(base.dano_base, 0.001)
 	if not is_equal_approx(antes.dano_base, despues.dano_base):
 		out.append("%s: %s → %s de la de la magia sin mejorar." % ["Parte mágica de la cura" if base.tipo == SpellData.TipoEfecto.CURACION else "Daño del hechizo", _pct(antes.dano_base / ref), _pct(despues.dano_base / ref)])
+	if not is_equal_approx(antes.cura_pct, despues.cura_pct):   # (06/12) el nodo y los +2 % de su nivel (formula_cura.gd)
+		out.append(frase("cura_pct", antes, despues))
 	if antes.coste_mana != despues.coste_mana:
 		out.append("Maná que cuesta: %d → %d." % [antes.coste_mana, despues.coste_mana])
 	for c in (n.cambios as Dictionary):

@@ -152,7 +152,8 @@ func _curar_en_area(spell: SpellData) -> void:
 		var pj_m: PersonajeData = m[0]
 		var cuerpo_m: Node2D = _jug.cuerpo_de(pj_m)
 		_tras(AreaCuracion.retraso(float(m[1])), func() -> void:
-			Game.estados_mapa.apoyo_desde_mapa(spell, pj_m, Game.grupo.lider().nombre, cura, entre)
+			Game.estados_mapa.apoyo_desde_mapa(spell, pj_m, Game.grupo.lider().nombre, cura, entre,
+				Game.estados_mapa.pct_magia_de(spell, Game.grupo.lider()))
 			# Su COLUMNA DE LUZ al llegarle la onda (como en la pelea).
 			if is_instance_valid(cuerpo_m) and cuerpo_m.get_parent() != null:
 				MagiaMayor._TLuzMayor.columna_luz(cuerpo_m.get_parent(), Cuerpos.caja_de(cuerpo_m), randi() | 1, 0.0, 1.0))
@@ -184,7 +185,8 @@ func _apoyo_a_los_mios(spell: SpellData, quienes: Array) -> void:
 		var pj := q as PersonajeData
 		if pj == null:
 			continue
-		var hecho: String = Game.estados_mapa.apoyo_desde_mapa(spell, pj, Game.grupo.lider().nombre, cura)
+		var hecho: String = Game.estados_mapa.apoyo_desde_mapa(spell, pj, Game.grupo.lider().nombre, cura, 1,
+			Game.estados_mapa.pct_magia_de(spell, Game.grupo.lider()))
 		if hecho != "":
 			partes.append("%s: %s" % ["tú" if pj == Game.grupo.lider() else pj.nombre, hecho])
 	if not partes.is_empty():

@@ -148,7 +148,7 @@ MAGIAS.add("brasa")
 
 # ------------------------------------------------------------------ VENDAJE DE LUZ (memoria arboles-magia-vendaje)
 # Clic a uno de los tuyos a <= 150: 7 % de SU vida max + la parte magica, al instante. 6 de mana, 1 frase.
-# LAS CURAS NO LLEVAN EL x1,4 DEL DAÑO (regla del 04/12): su presupuesto sube lo que sube nuestra vida (Mejoras.PASO_CURA).
+# LAS CURAS NO LLEVAN EL x1,4 DEL DAÑO (regla del 04/12): lo que sube por nivel es su % de vida, +2 % (06/12, formula_cura.gd).
 # Venda que salta: "a otro cercano" sin numero en el diseño: 60 px (como un salto de la Descarga) y al mas herido (05/12, mio).
 def _sombra(s, padres=None):
     n = N("luz_que_no_se_ve_" + s, "Luz que no se ve", "Cura igual, pero los de enfrente ni se enteran.",
@@ -163,7 +163,7 @@ _sombra_a = _sombra("a")
 _firme = N("venda_firme", "Venda firme", "Curado y con ganas de devolverla.", {"cura_fortaleza": ("set", 2)}, 0.5)
 _sombra_b = _sombra("b")
 ARBOLES["vendaje_de_luz"] = _arbol_magia(
-    [N("venda_gruesa", "Venda gruesa", "Más tela, más luz.", {"cura_pct": ("set", 0.10)}, 0.625),
+    [N("venda_gruesa", "Venda gruesa", "Más tela, más luz.", {"cura_pct": ("add", 0.03)}, 0.625),
      [N("brazo_largo", "Brazo largo", "Llega a quien antes había que ir a buscar.", {"forma_rango": ("set", 220.0)}, 0.5),
       N("primeros_auxilios", "Primeros auxilios", "Uno se venda mejor a sí mismo.", {"cura_propia": ("set", 0.25)}, 0.375)],
      [_salta, _sombra_a],

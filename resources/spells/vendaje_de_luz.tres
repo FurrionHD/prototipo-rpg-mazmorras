@@ -13,7 +13,7 @@ excluye = Array[StringName]([&"cura_que_dura"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"cura_pct": ["set", 0.1], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"cura_pct": ["add", 0.03], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_ven_cura_que_dura"]
 script = ExtResource("nodo_mejora")
