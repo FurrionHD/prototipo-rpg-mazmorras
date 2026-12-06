@@ -734,9 +734,9 @@ func _dame_tu_estado(cerrando: bool, barrera: int = 0) -> void:
 	Net.avatares_red._sacar_a_escena(Mundos.menu_al_salir())
 
 
-# LO QUE VA CON EL CUERPO del jugador: donde esta, la llama que arde, el cebo puesto y el x2 de la pelea. Es todo lo que manda
-# en cada guardado: la ficha y la cartera las lleva la sala (net_ficha.gd, net_cartera.gd).
-const _SITIO: Array[String] = ["en_mazmorra", "current_floor", "pos", "lampara_llama", "lampara_llama_total", "cebo",
+# LO QUE VA CON EL CUERPO del jugador: donde esta, la llama que arde y el x2 de la pelea. Es todo lo que manda en cada
+# guardado: la ficha y la cartera las lleva la sala (net_ficha.gd, net_cartera.gd). El CEBO ya no (06/12): lo pone la sala.
+const _SITIO: Array[String] = ["en_mazmorra", "current_floor", "pos", "lampara_llama", "lampara_llama_total",
 	"velocidad_combate"]
 
 @rpc("any_peer", "call_remote", "reliable", Canal.PARTIDA)

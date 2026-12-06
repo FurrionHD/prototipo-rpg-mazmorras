@@ -158,7 +158,7 @@ func _volver_a_apuntar() -> void:
 	# unidad, asi que esto casi nunca llega a hacer nada: va para que la regla ("si te quedan mas,
 	# sigue puesto") este escrita aqui y no dependa de un detalle de gastar_cebo_al_cobrar.
 	if Game.cebo_activo == null and _ultimo_cebo != null:
-		Game.consumo.poner_cebo(_ultimo_cebo)   # el se niega solo si te quedan 0
+		Net.ficha.hacer("consumo.poner_cebo", [_ultimo_cebo])   # (06/12) lo pone la sala; ella se niega si te quedan 0
 
 	# Se conserva el ANGULO (estas trabajando el mismo sitio del agua: re-apuntar a mano despues de
 	# cada pez seria el mismo peaje por otro camino) y se tira la FUERZA, que es la decision del tiro.

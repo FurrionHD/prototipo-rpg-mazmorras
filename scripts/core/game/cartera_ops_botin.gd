@@ -90,7 +90,9 @@ static func pescar(a: Array) -> Dictionary:
 	Game.recolectar._embolsar_pez(data, cm)
 	if _pasiva("reco_pesca"):   # la de mas se sortea entera: puede salir mas grande que la que acabas de sacar
 		Game.recolectar._embolsar_pez(data, data.talla_desde(MaterialData.tirada_talla()))
-	var cebo: Resource = _R.recurso(a, 1)
+	# (06/12) EL CEBO QUE GASTA ES EL QUE TIENE APUNTADO LA SALA (consumo.poner_cebo), no el que diga su juego: con "a pelo"
+	# se ahorraba el gasto. a[1] se sigue mandando (juegos viejos), pero no se mira.
+	var cebo: Resource = Game.cebo_activo
 	if cebo is ConsumableData and (cebo as ConsumableData).es_cebo() and randf() < Game.consumo.CEBO_GASTO \
 			and Game.consumo.gastar_consumible(cebo):
 		return _R.si(int(Game.consumables.get(cebo, 0)) <= 0)

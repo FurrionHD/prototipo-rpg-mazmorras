@@ -59,8 +59,9 @@ static func de_jd(jd: JugadorData) -> void:
 
 
 # LA FOTO PARA LA RED: la cuenta entera (cartera_cuenta.gd) y lo que solo crece (materiales vistos, libro de pesca). El
-# CEBO puesto y la LLAMA de la lampara no van: son del jugador (los gasta su reloj) y la sala los recibe con cada guardado (_mi_estado).
+# CEBO puesto (06/12: lo pone la sala, consumo.poner_cebo, y se gasta al pescar en ella). La LLAMA de la lampara no va: la
+# gasta su reloj y la sala la recibe con cada guardado (_mi_estado).
 static func a_red(jd: JugadorData) -> Dictionary:
 	return {"cuenta": _Cuenta.de_jd(jd), "vistos": jd.materiales_vistos.duplicate(),
-		"pesca": jd.registro_pesca.duplicate(true)}
+		"pesca": jd.registro_pesca.duplicate(true), "cebo": jd.cebo}
 

@@ -42,6 +42,7 @@ func _ready() -> void:
 	await _forja()
 	await _botica()
 	await _personaje()
+	await _cebo()
 	await _trampas()
 	await _fin()
 
@@ -191,6 +192,26 @@ func _botica() -> void:
 		_ok(n >= 1 and int(Game.consumables.get(rec.resultado, 0)) >= habia, "fabrico %s (%d)" % [rec.nombre(), n])
 		return
 	print("  --   no hay material para ninguna pocion")
+
+
+# (06/12, barrida tanda 3) EL CEBO DEL ANZUELO LO PONE LA SALA: el que tengo si, el que no tengo no; y se puede quitar.
+func _cebo() -> void:
+	var gusano: ConsumableData = load("res://resources/consumables/cebo_gusano.tres")
+	var sangui: ConsumableData = load("res://resources/consumables/cebo_sanguijuela.tres")
+	Net.ficha.trampas = true   # (preparar: un gusano, ninguna sanguijuela)
+	Game.consumables[gusano] = 1
+	Game.consumables.erase(sangui)
+	Game.cebo_activo = null
+	Net.cartera.declarar()
+	Net.ficha.trampas = false
+	await j._esperar(0.5)
+	await Net.ficha.hacer("consumo.poner_cebo", [gusano])
+	_ok(Game.cebo_activo == gusano, "pongo el gusano y la sala me lo deja puesto")
+	await Net.ficha.hacer("consumo.poner_cebo", [sangui])
+	_ok(Game.cebo_activo == gusano, "una sanguijuela que no tengo: la sala no la pone")
+	await Net.ficha.hacer("consumo.poner_cebo", [null])
+	_ok(Game.cebo_activo == null, "y lo quito")
+	await _iguales("tras el cebo")
 
 
 func _personaje() -> void:

@@ -226,6 +226,8 @@ func _pintar(d: Dictionary, acuse: int) -> void:
 	_Cuenta.a_game(_Cuenta.sumar(_base, sin_declarar))
 	Game.materiales_vistos.merge(d.get("vistos", {}))
 	Game.registro_pesca = (d.get("pesca", {}) as Dictionary).duplicate(true)
+	if d.has("cebo"):
+		Game.consumo._cargar_cebo(String(d["cebo"]))
 
 
 # ============================================================
