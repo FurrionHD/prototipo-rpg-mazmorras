@@ -66,6 +66,7 @@ func _comparar_numeros(pelea: Node, espejo: Node, escenario: String) -> int:
 
 func _jugar(escenario: String) -> PackedStringArray:
 	seed(SEMILLA)
+	StatusEffects.techo = StatusEffects.PROB_TECHO   # (07/12) la huella mide el juego TAL CUAL (las pruebas lo ponen a 1)
 	_traza = []
 	_ultimo_log = ""
 	_ultimo_estado = {}
@@ -156,6 +157,7 @@ func _jugar_fichas(escenario: String) -> PackedStringArray:
 	# la raiz no admite hijos: sin este fotograma la pantalla no llegaba a existir.
 	await get_tree().process_frame
 	seed(SEMILLA)
+	StatusEffects.techo = StatusEffects.PROB_TECHO   # (07/12) la huella mide el juego TAL CUAL (las pruebas lo ponen a 1)
 	_traza = []
 	_ultimo_log = ""
 	_ultimo_estado = {}

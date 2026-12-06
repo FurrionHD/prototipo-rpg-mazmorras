@@ -36,6 +36,7 @@ import shutil
 import threading
 import subprocess
 import sys
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -252,7 +253,7 @@ def matar_restos(despl: int = 0) -> None:
         subprocess.run(["taskkill", "/F", "/T", "/PID", pid], capture_output=True)
 
 
-def _una_pasada(godot: str, nombre: str, pasada: dict, tope: float, raiz: Path = RAIZ, despl: int = 0):
+def _una_pasada(godot: str, nombre: str, pasada: dict, tope: float, raiz: Path = RAIZ, despl: int = 0, datos: str = ""):
     cmd = [godot, "--headless"] + pasada.get("antes", []) + ["--path", str(raiz), "res://tools/%s.tscn" % nombre]
     if pasada.get("despues"):
         cmd += ["--"] + pasada["despues"]
@@ -263,6 +264,8 @@ def _una_pasada(godot: str, nombre: str, pasada: dict, tope: float, raiz: Path =
     env.update(pasada.get("env", {}))
     if despl:
         env["DO_DESPL_PUERTO"] = str(despl)   # su carril: sus puertos, desplazados (Net.puerto_fisico)
+    if datos:
+        env["APPDATA"] = datos   # su carpeta de datos (user:// cuelga de APPDATA en Windows), ver pasar()
     try:
         p = subprocess.run(cmd, capture_output=True, timeout=tope, cwd=str(raiz), env=env)
         return (p.stdout + p.stderr).decode("utf-8", "replace"), p.returncode, False
@@ -296,8 +299,17 @@ def pasar(godot: str, nombre: str, raiz: Path = RAIZ, despl: int = 0) -> dict:
     t0 = time.time()
     textos = []
     estado, fallos, codigo = "BIEN", [], 0
+    # (07/12) CADA PRUEBA NORMAL, SU CARPETA DE DATOS, LIMPIA: corrian 12 a la vez sobre la MISMA (mundos, nube local,
+    # cerrojos, partidas) y se pisaban: fallaban en el banco y solas pasaban, con el PC sin llegar al tope. Las de red ya
+    # tienen la de su carril (una detras de otra). Su sala propia es hija suya y hereda la misma.
+    datos = ""
+    if not despl:
+        d = Path(tempfile.gettempdir()) / "do_pruebas" / ("%s_%s" % (raiz.name, nombre))
+        shutil.rmtree(d, ignore_errors=True)
+        d.mkdir(parents=True, exist_ok=True)
+        datos = str(d)
     for i, pasada in enumerate(pasadas):
-        texto, cod, colgada = _una_pasada(godot, nombre, pasada, tope, raiz, despl)
+        texto, cod, colgada = _una_pasada(godot, nombre, pasada, tope, raiz, despl, datos)
         textos.append("===== pasada %d %s =====\n%s" % (i + 1, pasada, texto))
         if colgada and es_de_red(nombre):
             matar_restos(despl)

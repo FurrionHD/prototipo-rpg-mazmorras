@@ -54,7 +54,7 @@ func empezar(spell: SpellData, reparto: Array) -> void:
 	_martillo_obj = obj
 	_martillo_m = 1.0 + minf(spell.martilleo_paso * n, spell.martilleo_tope)
 	if n > 0:
-		_pantalla._log_extra("🔨 Martilleo: el Pulso de %s pega un %d %% más a %s." % [
+		_pantalla._log_extra("💥 Martilleo: el Pulso de %s pega un %d %% más a %s." % [
 			lanza.nombre, int(roundf((_martillo_m - 1.0) * 100.0)), _pantalla._etq(obj)])
 	lanza.set_meta(META_MARTILLO, {"obj": obj, "n": n + 1, "dio": true})
 

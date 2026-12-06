@@ -155,6 +155,10 @@ func _guion() -> void:
 	var t_m := await _hasta(func(): return p._aliados.any(func(a): return a.has_status(StatusEffects.Id.MARCA_LUNA)), 8.0)
 	_ok(p._aliados.any(func(a): return a.has_status(StatusEffects.Id.MARCA_LUNA)), "la Marca le llega a %s (%.1f s)" % [marcado, t_m])
 	vistas = await _vigilar(arena, 1.5)
+	for _v in 4:   # (07/12) hasta que sale, con tope: con el PC cargado no siempre caia en 1,5 s
+		if vistas.has("marca"):
+			break
+		vistas.merge(await _vigilar(arena, 1.5))
 	_ok(vistas.has("marca"), "con la creciente encima (%s)" % str(vistas.keys()))
 
 	# 6) LA SOMBRA SE FUNDE: su cuerpo se va de mi pantalla
