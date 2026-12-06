@@ -111,11 +111,42 @@ func _guion_a() -> void:
 	ok(Net.formacion.num_jugador(Identidad.id) == 1, "soy el P1 (la sala no ocupa numero)")
 	ok(bool((await Net.cartera.pedir("depositar_bote", [30])).get("ok", false)), "echo 30 al bote (lo hace la sala)")
 	ok(await _hasta(func(): return Net.hogar.bote_visible() == 30, 10.0), "el bote tiene 30")
+	await _reloj_en_multi()
 	await _esperar(6.0)   # que B tenga tiempo de verme dentro antes de irme
 	# "Cierro el juego": guardar por el camino del invitado y fuera. La sala tiene que seguir para B.
 	await Ventana.guardar_al_cerrar()
 	Net.desconectar()
 
+
+# (07/12, barrida tanda 2) EN MULTI EL RELOJ DEL MAPA CORRE SIEMPRE (lo lleva la sala, reloj_sala.gd): con B dentro, un menu
+# abierto no para el plato. En un jugador si (prueba_sala_ficha).
+func _reloj_en_multi() -> void:
+	var plato: ConsumableData = load("res://resources/consumables/plato_caldo_puerro.tres")
+	var pj: PersonajeData = Game.grupo.lider()
+	Net.ficha.trampas = true   # (preparar: un caldo)
+	Game.consumables[plato] = 1
+	Net.cartera.declarar()
+	Net.ficha.trampas = false
+	await _esperar(0.5)
+	ok(await Net.ficha.hacer("consumo.comer_plato", [plato, null]) == true, "me como un caldo (la sala)")
+	var menu := Node.new()
+	add_child(menu)
+	Game.menus_juego.abrir_menu(menu)
+	await _esperar(1.0)
+	var s0: int = _seg_plato(pj)
+	await _esperar(3.0)
+	var s1: int = _seg_plato(pj)
+	ok(Net.pausa_solo < Net.PAUSA_SOLO_TODO and s0 > 0 and s0 - s1 >= 2,
+		"con B dentro y mi menu abierto, el plato sigue bajando (%d -> %d)" % [s0, s1])
+	Game.menus_juego.cerrar_menu(menu)
+	menu.queue_free()
+
+
+func _seg_plato(pj: PersonajeData) -> int:
+	for d in pj.estados:
+		if bool(StatusEffects.def(int(d.get("id", -1))).get("tiempo_real", false)):
+			return int(d.get("turns", 0))
+	return -1
 
 # R: el dueño de la ranura. Entra con su grupo y su dinero de siempre (los de la ranura), gana 25, deja pasar un
 # autoguardado de la sala y se va guardando.
