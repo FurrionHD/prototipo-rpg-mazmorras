@@ -233,6 +233,7 @@ func _curar_con_hechizo(spell: SpellData) -> void:
 			estilo_c, 1.5, false)
 		partes.append("%s +%.0f%s" % [c.nombre, pedida,
 			"" if absf(real - pedida) < 0.5 else " (le suben %.0f)" % real])
+	_mag.nodos_magia.tras_cura_grupo(spell)   # (06/12) lo de sus nodos al acabar (Deslumbra...)
 	_pantalla._set_log("✨ %s lanza %s.  %s" % [_pantalla._player.nombre, spell.nombre, "  ·  ".join(partes)])
 	print("[magia] %s cura con %s: %s" % [_pantalla._player.nombre, spell.nombre, ", ".join(partes)])
 

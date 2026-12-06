@@ -14,6 +14,8 @@ extends RefCounted
 const Pantalla = preload("res://scripts/ui/combat.gd")
 
 var _pantalla: Pantalla
+const _TNodosLuz = preload("res://scripts/ui/magia/nodos_luz.gd")
+var luz: _TNodosLuz   # (06/12) los de la Luz restauradora
 var _mag:
 	get: return _pantalla.magia
 
@@ -26,6 +28,7 @@ var _doblando: bool = false  # la segunda de un "sale dos veces" no vuelve a sal
 
 func _init(pantalla: Pantalla) -> void:
 	_pantalla = pantalla
+	luz = _TNodosLuz.new(pantalla)
 
 
 func _lanza() -> Combatant:
@@ -312,6 +315,7 @@ func destinos_cura(spell: SpellData, vivos: Array) -> Array:
 	var out: Array = []
 	for c in vivos:
 		out.append([c, 1.0])
+	out = luz.reparto(spell, out)   # (06/12) Al mas herido
 	if spell.cura_salto <= 0.0 or vivos.size() != 1 or _pantalla.turno_mapa == null:
 		return out
 	var de: Combatant = vivos[0]
@@ -332,7 +336,7 @@ func destinos_cura(spell: SpellData, vivos: Array) -> Array:
 
 # Lo que se lleva AL INSTANTE (la Cura que dura deja el resto para la regeneracion) y Primeros auxilios.
 func cura_mult(spell: SpellData, c: Combatant) -> float:
-	var m: float = spell.cura_inmediata
+	var m: float = spell.cura_inmediata * spell.cura_mult_nodo   # (06/12) Oracion corta
 	if c == _lanza() and spell.cura_propia > 0.0:
 		m *= 1.0 + spell.cura_propia
 	return m
@@ -353,3 +357,9 @@ func tras_cura(spell: SpellData, c: Combatant, entera: float, vida_antes: float)
 			_pantalla._log_extra("✨ La luz le cierra la herida a %s." % c.nombre)
 	if spell.cura_fortaleza > 0:
 		c.apply_status(StatusEffects.Id.FORTALEZA, spell.cura_fortaleza)
+	luz.tras_cura(spell, c, vida_antes)   # (06/12) Amparo
+
+
+# Una vez por lanzamiento, despues de curar a todos (apoyo_magia._curar_con_hechizo).
+func tras_cura_grupo(spell: SpellData) -> void:
+	luz.tras_cura_grupo(spell)   # (06/12) Deslumbra

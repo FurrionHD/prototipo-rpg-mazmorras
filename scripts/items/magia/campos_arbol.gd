@@ -82,3 +82,19 @@ extends Resource
 @export var cura_fortaleza: int = 0
 # LUZ QUE NO SE VE: la amenaza que da curar, multiplicada por esto.
 @export var cura_amenaza: float = 1.0
+
+# --- LA LUZ RESTAURADORA (cura en area; memoria arboles-magia-luz-restauradora) ---
+# AMPARO: los turnos del Baluarte de cura_limite cuando no hay regeneracion (0 = los de la regeneracion, como el Vendaje).
+@export var cura_limite_turnos: int = 0
+# AL MAS HERIDO: el reparto no es a partes iguales; el peso de cada uno es 1 + esto x lo que le falta de vida (0..1).
+@export var cura_reparto_herido: float = 0.0
+# ORACION CORTA: toda la cura multiplicada por esto (una frase menos, cura algo menos).
+@export var cura_mult_nodo: float = 1.0
+# LUZ QUE SE QUEDA: el circulo se queda estos turnos; quien de los tuyos EMPIECE su turno dentro recibe cura_queda_pct de lo
+# que le curo la Luz (con cura_inmediata al instante).
+@export var cura_queda_turnos: int = 0
+@export var cura_queda_pct: float = 0.0
+# ESCUDO DE LUZ: lo que sobra de la cura se queda como escudo, hasta este tanto por uno de su vida maxima (0 = no).
+@export var cura_escudo_tope: float = 0.0
+# DESLUMBRA: probabilidad de Ceguera a cada ENEMIGO dentro del circulo (con su resistencia).
+@export var ciega_prob: float = 0.0

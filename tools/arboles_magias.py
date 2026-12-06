@@ -176,3 +176,57 @@ ARBOLES["vendaje_de_luz"] = _arbol_magia(
      [_firme, _sombra_b],
      [dict(_firme, id="venda_firme_b5", padres=[_sombra_b["id"]]), _sombra("b5", [_firme["id"]])]])
 MAGIAS.add("vendaje_de_luz")
+
+
+# ------------------------------------------------------------------ LUZ RESTAURADORA (memoria arboles-magia-luz-restauradora)
+# Circulo de 200 que sale de ti, a todos los tuyos dentro, SE REPARTE entre todos (formula_cura.gd), 3 frases, 15 de mana.
+# A LUZ QUE CURA: Circulo ancho -> Luz que se queda | Al mas herido -> Oracion corta | la otra -> la que quede.
+# B LUZ QUE AMPARA: Amparo -> Escudo de luz | Limpia -> Deslumbra | la otra -> la que quede. (Sin Luz que no se ve.)
+# Numeros mios (el jefe dio la Luz que se queda, 70 % + 2 x 25 %, el tope del escudo, 30 %, y la frase): Circulo ancho
+# 200 -> 260, Oracion corta cura x0,85, Al mas herido peso 1 + 1,5 x lo que le falta, Amparo Baluarte +10 % 2 turnos al
+# que estaba < 30 %, Deslumbra Ceguera al 35 %.
+def _luz(s):
+    nodos = {
+        "queda": N("luz_que_se_queda", "Luz que se queda", "La luz no se va del todo: el suelo sigue brillando un rato.",
+                   {"cura_inmediata": ("set", 0.70), "cura_queda_turnos": ("set", 2), "cura_queda_pct": ("set", 0.25)}, 0.5),
+        "herido": N("al_mas_herido", "Al más herido", "La luz va primero adonde más falta hace.",
+                    {"cura_reparto_herido": ("set", 1.5)}, 0.5),
+        "oracion": N("oracion_corta", "Oración corta", "Menos palabras, la misma fe.",
+                     {"frases": ("set", ["Luz sagrada, restáurame", "Mientras quede luz, aquí no cae nadie"]),
+                      "cura_mult_nodo": ("set", 0.85)}, 0.0),
+        "escudo": N("escudo_de_luz", "Escudo de luz", "La luz que sobra no se pierde: se queda encima.",
+                    {"cura_escudo_tope": ("set", 0.30)}, 0.5),
+        "limpia": N("limpia", "Limpia", "Lo que entra con la luz, sale.", {"cura_quita_males": ("set", 1)}, 0.625),
+        "deslumbra": N("deslumbra", "Deslumbra", "A los de enfrente, la misma luz les quema los ojos.",
+                       {"ciega_prob": ("set", 0.35)}, 0.5),
+    }
+    return dict(nodos[s])
+
+
+def _variante(s, sufijo, padres):
+    n = dict(_luz(s), id=_luz(s)["id"] + "_" + sufijo)
+    n["padres"] = padres
+    return n
+
+
+# Rama A: Nv3 queda | herido; Nv4 la Oracion (una por cada Nv3, para saber cual queda) | la otra del Nv3; Nv5 la que quede.
+_q3, _h3 = _luz("queda"), _luz("herido")
+_oq, _oh = _variante("oracion", "q", [_q3["id"]]), _variante("oracion", "h", [_h3["id"]])
+_q4, _h4 = _variante("queda", "4", [_h3["id"]]), _variante("herido", "4", [_q3["id"]])
+_rama_a = [N("circulo_ancho", "Círculo ancho", "La luz llega a los que se quedaron atrás.", {"forma_radio": ("set", 260.0)}, 0.375),
+           [_q3, _h3],
+           [_oq, _oh, _q4, _h4],
+           [_variante("herido", "5", [_oq["id"]]), _variante("queda", "5", [_oh["id"]]),
+            _variante("oracion", "5", [_q4["id"], _h4["id"]])]]
+# Rama B: igual con Escudo | Limpia y Deslumbra.
+_e3, _l3 = _luz("escudo"), _luz("limpia")
+_de, _dl = _variante("deslumbra", "e", [_e3["id"]]), _variante("deslumbra", "l", [_l3["id"]])
+_e4, _l4 = _variante("escudo", "4", [_l3["id"]]), _variante("limpia", "4", [_e3["id"]])
+_rama_b = [N("amparo", "Amparo", "Al que estaba a punto de caer, la luz además le sostiene.",
+             {"cura_limite": ("set", 0.10), "cura_limite_vida": ("set", 0.30), "cura_limite_turnos": ("set", 2)}, 0.5),
+           [_e3, _l3],
+           [_de, _dl, _e4, _l4],
+           [_variante("limpia", "5", [_de["id"]]), _variante("escudo", "5", [_dl["id"]]),
+            _variante("deslumbra", "5", [_e4["id"], _l4["id"]])]]
+ARBOLES["luz_restauradora"] = _arbol_magia(_rama_a, _rama_b)
+MAGIAS.add("luz_restauradora")

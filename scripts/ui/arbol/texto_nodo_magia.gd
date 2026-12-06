@@ -46,6 +46,8 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 	match c:
 		# --- la forma ---
 		"forma_radio":
+			if d.forma_a_aliados:   # (06/12) la Luz restauradora: el circulo que sale de ti
+				return "Radio del círculo que sale de ti: %s → %s." % [_dist(a.forma_radio), _dist(d.forma_radio)]
 			return "Alcance: %s → %s." % [_dist(a.forma_radio), _dist(d.forma_radio)]
 		"forma_apertura":
 			return "Ángulo del cono: %d° → %d°." % [roundi(a.forma_apertura), roundi(d.forma_apertura)]
@@ -140,13 +142,16 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 				_dist(d.cura_salto_dist), _pct(d.cura_salto)]
 		"cura_inmediata", "cura_regen_turnos", "cura_regen_pct":
 			if d.cura_regen_turnos <= 0:
-				return ""
+				return ("Al instante cura un %s de lo suyo." % _pct(d.cura_inmediata)) if d.cura_queda_turnos > 0 and d.cura_inmediata < 1.0 else ""
 			return "Al instante cura un %s de lo suyo; luego %s cada turno durante %d turnos (en total, un %s)." % [
 				_pct(d.cura_inmediata), _pct(d.cura_regen_pct), d.cura_regen_turnos,
 				_pct(d.cura_inmediata + d.cura_regen_pct * d.cura_regen_turnos)]
-		"cura_limite", "cura_limite_vida":
+		"cura_limite", "cura_limite_vida", "cura_limite_turnos":
 			if d.cura_limite <= 0.0:
 				return ""
+			if d.cura_regen_turnos <= 0 and d.cura_limite_turnos > 0:   # (06/12) Amparo: sin regeneracion
+				return "A los que tenían menos de un %s de su vida, además %s (+%s de Defensa) durante %d turnos." % [
+					_pct(d.cura_limite_vida), _estado(StatusEffects.Id.BALUARTE), _pct(d.cura_limite), d.cura_limite_turnos]
 			return "Si el curado tenía menos de un %s de su vida, además %s (+%s de Defensa) mientras dura la regeneración." % [
 				_pct(d.cura_limite_vida), _estado(StatusEffects.Id.BALUARTE), _pct(d.cura_limite)]
 		"cura_quita_males":
@@ -157,4 +162,18 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 				_pct(float(f.get("atk_mult", 1.25)) - 1.0), d.cura_fortaleza]
 		"cura_amenaza":
 			return "Curar te da un %s de la amenaza de siempre." % _pct(d.cura_amenaza)
+		# --- la Luz restauradora (06/12) ---
+		"cura_reparto_herido":
+			return "El reparto no es a partes iguales: a cada uno le toca más cuanta menos vida tenga (el que está a la mitad, un %s más de peso que el que está lleno). Lo que cura en total, igual." % _pct(d.cura_reparto_herido * 0.5)
+		"cura_mult_nodo":
+			return "Cura un %s de lo de siempre." % _pct(d.cura_mult_nodo)
+		"cura_queda_turnos", "cura_queda_pct":
+			if d.cura_queda_turnos <= 0:
+				return ""
+			return "El círculo se queda en el suelo %d turnos: a los tuyos que empiecen su turno dentro les cura otro %s de lo que les curó (en total, hasta un %s)." % [
+				d.cura_queda_turnos, _pct(d.cura_queda_pct), _pct(d.cura_inmediata + d.cura_queda_pct * d.cura_queda_turnos)]
+		"cura_escudo_tope":
+			return "Lo que sobra de la cura (al que ya tiene la vida llena) se queda como escudo, hasta un %s de su vida máxima. Dura hasta que se gaste, también fuera de combate." % _pct(d.cura_escudo_tope)
+		"ciega_prob":
+			return "A los enemigos que estén dentro del círculo, un %s de probabilidad de %s." % [_pct(d.ciega_prob), _estado(StatusEffects.Id.CEGUERA)]
 	return ""
