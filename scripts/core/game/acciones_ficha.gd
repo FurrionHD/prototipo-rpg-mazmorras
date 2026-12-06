@@ -13,6 +13,7 @@ extends RefCounted
 const _Meditar := preload("res://scripts/core/game/meditacion.gd")
 const _Cofre := preload("res://scripts/core/game/cofre_equipo.gd")
 const _Dif := preload("res://scripts/core/game/ficha_dif.gd")
+const _MagiaMapa := preload("res://scripts/core/game/magia_mapa.gd")
 const _Catalogo := preload("res://scripts/core/game/catalogo_tienda.gd")
 
 const ACCIONES := {
@@ -78,6 +79,11 @@ const ACCIONES := {
 	"excelia.subir_nivel": [false, false, ""],
 	"grupo.fichar_en_taberna": [false, null, "_ok_fichar"],
 	"meditacion.meditar": [false, {}, ""],
+	# (06/12) LAS MAGIAS DEL MAPA: las calcula la sala (magia_mapa.gd)
+	"magia_mapa.recitar": [false, false, ""],
+	"magia_mapa.fallar": [false, [], ""],
+	"magia_mapa.devolver": [false, 0.0, ""],
+	"magia_mapa.apoyo": [false, {}, "_ok_apoyo"],
 }
 
 
@@ -87,6 +93,7 @@ static func _funcion(fn: String) -> Callable:
 		"meditacion": return Callable(_Meditar, partes[1])
 		"cofre": return Callable(_Cofre, partes[1])
 		"runas": return Callable(Runas, partes[1])
+		"magia_mapa": return Callable(_MagiaMapa, partes[1])
 	return Callable(Game.get(partes[0]), partes[1])
 
 
@@ -185,6 +192,11 @@ static func _ok_lote(a: Array) -> bool:
 
 static func _ok_pack(a: Array) -> bool:
 	return not a.is_empty() and a[0] is Resource and Game.grupo.PACK_ARMAS.has((a[0] as Resource).resource_path)
+
+
+# (06/12) [uid, ruta, mios: Array, otros: Array de [identidad, idx, nombre], area: bool]
+static func _ok_apoyo(a: Array) -> bool:
+	return a.size() == 5 and a[2] is Array and a[3] is Array and a[4] is bool 		and (a[3] as Array).all(func(o): return o is Array and (o as Array).size() == 3)
 
 
 static func _ok_fichar(a: Array) -> bool:

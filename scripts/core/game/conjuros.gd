@@ -69,10 +69,9 @@ func tick_hechizo_de_entrada(delta: float) -> void:
 	_hechizo_entrada = {}
 	if pj == null or spell == null:
 		return
-	var devuelto: float = Game.numeros_jugador.coste_mana_efectivo(spell, pj)
-	pj.current_mp = minf(Game.numeros_jugador.player_max_mp(pj), Game.numeros_jugador.player_mp(pj) + devuelto)
-	print("[casteo] la pelea no se abrio aqui: %s se pierde y se devuelven %.2f MP" % [
-		spell.nombre, devuelto])
+	# (06/12) El mana lo DEVUELVE LA SALA (magia_mapa.devolver), y solo si la tenia pagada.
+	Net.ficha.hacer("magia_mapa.devolver", [String(pj.uid), String(spell.resource_path)])
+	print("[casteo] la pelea no se abrio aqui: %s se pierde y la sala devuelve el mana" % spell.nombre)
 	var hud: Node = get_tree().get_first_node_in_group("hud")
 	if hud != null and hud.has_method("mostrar_toast"):
 		hud.mostrar_toast("El conjuro se disipa sin llegar a ninguna pelea. Se te devuelve el maná.")

@@ -270,6 +270,9 @@ const AURA_CAPA := preload("res://scripts/fx/aura_capa.gd")
 var _imbue_cod: int = 0          # el que se pinta
 var _imbue_ficha: int = 0        # el que dice su ficha (lo pone su cuerpo)
 var _imbue_pelea: int = -1       # el de su combatiente, en la pelea tactica; -1 = no hay pelea
+var _luz_nivel: int = 0           # (06/12) el Escudo de luz de su ficha, 0..7 (escudo_luz_ficha.gd)
+const _TLuzFicha = preload("res://scripts/core/game/escudo_luz_ficha.gd")
+const _TLuzMapa = preload("res://scripts/fx/escudo_luz_mapa.gd")
 var _mat_aura: ShaderMaterial = null
 var _mat_aura_plana: ShaderMaterial = null
 var _mat_aura_filo: ShaderMaterial = null   # el arma del prismatico (arcoiris encima, como un Filo)
@@ -284,7 +287,8 @@ func capa_nodo(clave: String) -> AnimatedSprite2D:
 
 
 func poner_imbue(cod: int) -> void:
-	_imbue_ficha = cod
+	_luz_nivel = _TLuzFicha.nivel(cod)   # (06/12) el Escudo de luz viaja en el mismo codigo (escudo_luz_mapa.gd)
+	_imbue_ficha = _TLuzFicha.sin_escudo(cod)
 	_aplicar_imbue()
 
 
@@ -296,6 +300,8 @@ func poner_imbue_pelea(cod: int) -> void:
 
 
 func _aplicar_imbue() -> void:
+	if _imbue_pelea >= 0: _TLuzMapa.quitar(self)   # en la pelea lo pinta ella, siguiendo al combatiente
+	else: _TLuzMapa.poner(self, _luz_nivel)
 	var cod: int = _imbue_pelea if _imbue_pelea >= 0 else _imbue_ficha
 	if cod == _imbue_cod:
 		return

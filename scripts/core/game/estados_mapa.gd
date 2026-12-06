@@ -2,6 +2,7 @@
 # ESTADOS, CURAS E IMBUICIONES FUERA DE LA PELEA: lo que se lleva de una pelea a otra y corre en el mapa
 # ============================================================
 extends Node
+const _TLuzFicha = preload("res://scripts/core/game/escudo_luz_ficha.gd")   # (06/12) el Escudo de luz entre peleas
 const _TFormulaCura := preload("res://scripts/items/magia/formula_cura.gd")   # (06/12) el % de la Magia en las curas
 
 
@@ -67,8 +68,7 @@ func volcar_desgaste_en_ficha(pj: PersonajeData) -> void:
 # y tirar que sabe aplicarla y de ahi a la ficha: sin una segunda implementacion que se desincronice
 # con la de combat._aplicar_imbuicion, que es la que manda.
 #
-# Vive aqui y no en el player porque la usan DOS maquinas: la del que la lanza a los suyos, y en multi
-# la del dueño del personaje cuando se la pone otro jugador (ver Net.jugadores._apoyarte).
+# (06/12) La llama LA SALA (magia_mapa.aplicar): la de quien la lanza y la de otro jugador, en su ficha.
 func imbuir_desde_mapa(spell: SpellData, pj: PersonajeData, lanzador: String) -> int:
 	var cuerpo: bool = spell.imbue_tipo == 2
 	# UNA sola pregunta por el elemento, como en combat._aplicar_imbuicion: los que van al azar dan
@@ -82,60 +82,9 @@ func imbuir_desde_mapa(spell: SpellData, pj: PersonajeData, lanzador: String) ->
 	print("[imbuicion] %s imbuye %s de %s a %s desde el mapa: +%d%% durante %d cargas" % [
 		lanzador, ("el CUERPO" if cuerpo else "el ARMA"), Elementos.nombre(elem_id), pj.nombre,
 		roundi(spell.imbue_pct * 100.0), spell.imbue_usos])
-	# Y que se le vea el rastro a los demas: la imbuicion tiene su propio canal de red, y sin esto en
-	# la pantalla del compañero seguiria sin teñir hasta el siguiente combate.
-	Net.jugadores.anunciar_imbue()
+	# (06/12) Que se vea en los demas lo hace el juego de su dueño: le llega la ficha cambiada y su jugador ve que la firma
+	# de la imbuicion ha cambiado (player._process -> anunciar_imbue). Desde la sala no se anuncia nada.
 	return elem_id
-
-
-# APOYO DESDE EL MAPA a UN personaje: imbuir, curar o poner un buff. Devuelve lo que le ha hecho, en
-# corto ("" = nada, p.ej. porque estaba KO). Como imbuir_desde_mapa, la usan las dos maquinas: la del
-# que la lanza a los suyos y la del dueño del personaje cuando se la echa otro jugador.
-#
-# 'cura_magica' es la parte de la cura que sale del PODER DEL QUE LANZA (StatsMath.resolve_heal): se
-# calcula en su maquina, que es donde estan su Magia y su baston, y viaja ya hecha.
-#
-# La cura y el buff pasan por un Combatant montado con la fabrica de siempre y vuelven a la ficha: asi
-# la Herida profunda sigue recortando la cura (Combatant.heal) y el buff queda en pj.estados, que es
-# donde lo recoge la siguiente pelea. Sin una segunda implementacion.
-#
-# 'entre' = a cuantos se reparte la cura (la de grupo divide entre todos los que alcanza el area). La vida
-# NO entra de golpe: sube lo que dura la espiral (CuraEnCurso), sobre el cuerpo de ese personaje.
-func apoyo_desde_mapa(spell: SpellData, pj: PersonajeData, lanzador: String, cura_magica: float,
-		entre: int = 1, pct_m: float = 0.0) -> String:
-	if spell == null or pj == null:
-		return ""
-	if spell.es_imbuicion():
-		if int(spell.imbue_tipo) == 1 and pj.equipped_main == null:
-			return ""   # a manos vacias no hay acero que teñir
-		var elem: int = imbuir_desde_mapa(spell, pj, lanzador)
-		return "%s de %s" % [spell.imbue_texto(), Elementos.nombre(elem)]
-	if Game.numeros_jugador.player_hp(pj) <= 0.0:
-		return ""
-	var c: Combatant = Game.ficha.crear_player_combatant(pj)
-	var partes: PackedStringArray = []
-	if spell.tipo == SpellData.TipoEfecto.CURACION:
-		var antes: float = c.current_hp
-		var pedida: float = spell.cura_de(c.max_hp, cura_magica, entre, pct_m) * c.status_heal_recv_mult()
-		c.heal(spell.cura_de(c.max_hp, cura_magica, entre, pct_m))
-		var real: float = c.current_hp - antes
-		# Sin cuerpo en el mundo (en un menu, sin escena de mapa) entra de golpe, como antes.
-		if CuraEnCurso.lanzar(cuerpo_de(pj), pj, real, pedida) == null:
-			pj.current_hp = c.current_hp
-		partes.append("+%.0f de vida" % pedida)
-	var con_estado := false
-	for a in spell.efectos:
-		if a == null or a.estado < 0 or a.en_objetivo:
-			continue
-		if c.es_inmune(a.estado):
-			continue
-		c.apply_status(a.estado, a.turns, a.magnitud, 1, false, a.cap)
-		partes.append(str(StatusEffects.def(a.estado).get("nombre", "?")))
-		con_estado = true
-	if con_estado:
-		guardar_estados_en_ficha(c, pj)
-	print("[apoyo] %s echa %s a %s desde el mapa: %s" % [lanzador, spell.nombre, pj.nombre, ", ".join(partes)])
-	return ", ".join(partes)
 
 
 # EL CUERPO DEL MUNDO de uno de mis personajes: el jugador si va en cabeza, o su hueco en el sequito.
@@ -272,6 +221,7 @@ func guardar_estados_en_ficha(c: Combatant, pj: PersonajeData) -> void:
 	var out: Array = StatusEffects._TInstancias.estados_que_salen(c.statuses)
 	pj.estados = out
 	pj.foco_cargas = c.foco_cargas
+	_TLuzFicha.guardar(c, pj)   # (06/12) el Escudo de luz sale de la pelea
 	refrescar_cache_estados(pj)
 	# (Se guarda en el cierre y otra vez al cerrar la pelea quien la lleva: se dice una vez por combatiente.)
 	if not out.is_empty() and not c.has_meta(&"estados_dichos"):
@@ -285,6 +235,7 @@ func restaurar_estados_de_ficha(c: Combatant, pj: PersonajeData) -> void:
 	if c == null or pj == null:
 		return
 	c.foco_cargas = pj.foco_cargas
+	_TLuzFicha.restaurar(c, pj)   # (06/12) y vuelve a la siguiente
 	# (18/11) A OSCURAS: el reloj del grupo vuelve a ser el estado en cada uno de los tuyos (con los turnos que le queden)
 	if a_oscuras_seg > 0.0:
 		_oscuras_turnos_pelea = ceili(a_oscuras_seg / float(StatusEffects.def(StatusEffects.Id.A_OSCURAS).get("seg_fuera", 30.0)))

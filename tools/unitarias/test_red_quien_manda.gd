@@ -15,7 +15,7 @@ const DE_JUGADOR: Array[String] = [
 	"_pedir_recoger_encargo", "_pedir_repaso_encargos", "_pedir_resultado", "_pedir_roster_pelea", "_pedir_salir",
 	"_pedir_sellar_boss", "_pedir_soltar_cuerpo", "_pedir_suelo", "_pedir_traer_encargo", "_pedir_unirme",
 	"_pedir_velocidad", "_pedir_veta", "_pedir_viaje", "_pedir_volver", "_quiero_baul", "_refuerzos_para_mi_pelea",
-	"_registrar_invitacion", "_rel_apoyo", "_rel_aspecto", "_rel_barras", "_rel_brote", "_rel_canto", "_rel_circulo",
+	"_registrar_invitacion", "_rel_aspecto", "_rel_barras", "_rel_brote", "_rel_canto", "_rel_circulo",
 	"_rel_conjuro", "_rel_estado", "_rel_fx_cura", "_rel_grupo", "_rel_imbue", "_rel_impacto", "_rel_lugar", "_rel_luz",
 	"_rel_peleando", "_rel_retorno", "_rel_zona", "_respuesta", "_respuesta_permiso", "_salgo_de_la_pelea", "_saludar",
 	"_subir", "pedir_reserva",

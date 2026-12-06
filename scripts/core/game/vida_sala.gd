@@ -4,26 +4,18 @@
 #  que muerde andando, la pocion que gotea), pero SUBIR solo pueden por algo que la sala conoce:
 #   - lo que ya tenias pendiente: vida + goteo por entrar. Beber y comer son acciones suyas (acciones_ficha), asi que el goteo
 #     lo ha puesto ella;
-#   - la MAGIA de curar del mapa: segun el mana que hayas gastado;
-#   - que te cure OTRO (su hechizo pasa por la sala, net_jugadores._rel_apoyo).
+#   (06/12) La MAGIA del mapa (la tuya y la de otro) ya no pasa por aqui: la calcula y la apunta la sala (magia_mapa.gd), y
+#   el mana tambien lo cobra y lo devuelve ella. Antes se fiaba de "he gastado X de mana, dejame curar".
 #  En el PUEBLO, lo que sea: alli esta el altar. Lo que pase de ahi se recorta y se le corrige.
 # ============================================================
 extends RefCounted
 
-const CURA_POR_MANA := 0.10      # por punto de mana gastado, esta parte de tu vida maxima (el Vendaje: 6 de mana, ~7 % + magia)
-const DE_OTRO := 1.0             # lo que te puede curar el hechizo de un compañero, en vidas tuyas
 const HOLGURA := 0.04            # el redondeo y el ratito entre que se mira y llega: lo que se puede pasar EN TOTAL...
 const HOLGURA_VUELVE := 0.04 / 60.0   # ...y lo que se recupera por segundo (no en cada aviso: a pellizcos te curabas entero)
 
-static var _vale: Dictionary = {}   # uid -> [vida que aun puede subir, mana que puede volver (un canto que se corta)]
 
 
 static var _pasado: Dictionary = {}   # uid + campo -> [lo que ya ha usado de la holgura (parte de su tope), cuando]
-
-
-static func te_cura_otro(pj: PersonajeData) -> void:
-	var v: Array = _vale.get(String(pj.uid), [0.0, 0.0])
-	_vale[String(pj.uid)] = [maxf(float(v[0]), Game.numeros_jugador.player_max_hp(pj) * DE_OTRO), v[1]]
 
 
 # LOS PLATOS Y BREBAJES los pone la sala al comerlos (consumo.comer_plato): uno que ella no te haya dado, o al que le queden mas
@@ -47,17 +39,10 @@ static func platos(pj: PersonajeData, d: Dictionary) -> bool:
 # Recorta en 'd' (los campos vivos que manda su juego) lo que no puede ser. Corre con su ficha puesta. true = ha recortado.
 static func recortar(pj: PersonajeData, d: Dictionary, en_pueblo: bool) -> bool:
 	if en_pueblo:
-		_vale.erase(String(pj.uid))
 		return false
-	var v: Array = _vale.get(String(pj.uid), [0.0, 0.0])
-	var tope_hp: float = Game.numeros_jugador.player_max_hp(pj)
-	var tope_mp: float = Game.numeros_jugador.player_max_mp(pj)
-	# el mana primero: gastarlo es lo que deja curar
-	var mp: Array = _subida(pj, d, "current_mp", "mana_heal_left", tope_mp, float(v[1]))
-	var gastado: float = maxf(0.0, -float(mp[1]))
-	v = [float(v[0]) + gastado * CURA_POR_MANA * tope_hp, float(mp[2]) + gastado]
-	var hp: Array = _subida(pj, d, "current_hp", "heal_left", tope_hp, float(v[0]))
-	_vale[String(pj.uid)] = [minf(float(hp[2]), tope_hp * 2.0), minf(float(v[1]), tope_mp)]
+	# Sin vale: subir solo por el goteo que ya tenias (pociones, platos: los pone la sala) y la holgura del redondeo.
+	var mp: Array = _subida(pj, d, "current_mp", "mana_heal_left", Game.numeros_jugador.player_max_mp(pj), 0.0)
+	var hp: Array = _subida(pj, d, "current_hp", "heal_left", Game.numeros_jugador.player_max_hp(pj), 0.0)
 	return bool(mp[0]) or bool(hp[0])
 
 

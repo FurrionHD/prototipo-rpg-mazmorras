@@ -20,6 +20,8 @@ const HUELLA := "@foto"
 
 # LO VIVO: lo que cambia solo mientras juegas (pelear, andar, recolectar, comer) y lleva el juego del jugador. Es lo unico
 # que la sala acepta como diferencia suya; lo demas (equipo, nivel, arboles, hechizos, gacha...) solo cambia por una accion.
+# (06/12) El ESCUDO DE LUZ (escudo_luz, escudo_luz_max) y la magia pagada (conjuro_pagado) NO son de aqui: los pone la sala
+# (magia_mapa.gd, y la pelea que corre en ella). Que su juego dijera "tengo 500 de escudo" no puede valer.
 const VIVO: Array[String] = ["current_hp", "current_mp", "stamina", "heal_left", "heal_rate", "mana_heal_left", "mana_heal_rate",
 	"heal_turnos", "mana_heal_turnos", "imbue", "municion_cargada", "estados", "estados_reloj", "foco_cargas",
 	"ability_internal", "piso_hondo", "hechizos_exp", "recitado_exp",   # (con tope: net_ficha._limitar)

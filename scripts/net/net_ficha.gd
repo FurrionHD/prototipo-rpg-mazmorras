@@ -18,6 +18,7 @@ const Canal := preload("res://scripts/net/net_canales.gd")
 const _Dif := preload("res://scripts/core/game/ficha_dif.gd")
 const _Montar := preload("res://scripts/core/game/ficha_montar.gd")
 const _Acciones := preload("res://scripts/core/game/acciones_ficha.gd")
+const _MagiaMapa := preload("res://scripts/core/game/magia_mapa.gd")
 const _Vida := preload("res://scripts/core/game/vida_sala.gd")
 const _Avisos := preload("res://scripts/ui/cartera_avisos.gd")
 
@@ -182,6 +183,7 @@ func ejecutar(jd: JugadorData, fn: String, args_red: Array) -> Dictionary:
 	en_accion = false
 	if baul:
 		Net.hogar.cerrar_taller()
+	_MagiaMapa.repartir_pendientes(jd)   # (06/12) lo que una magia del mapa le hace a OTROS jugadores, ya sin su ficha puesta
 	return r
 
 
@@ -294,7 +296,9 @@ func las_de_la_sala(peer: int, fichas: Array) -> Array:
 			# EL CONJURO QUE TRAE (cargado o a medias en el mapa), si es uno de los que sabe.
 			var cast = f.get("casteo", {})
 			var ruta: String = String((cast as Dictionary).get("ruta", "")) if cast is Dictionary else ""
-			if ruta != "" and Game.saber.hechizos_disponibles(pj).any(func(x): return x != null and x.resource_path == ruta):
+			# (06/12) Y si dice que viene PAGADO, que la sala lo tenga apuntado (magia_mapa.recitar): se gasta al entrar.
+			# (06/12) La suya CON SUS NODOS (antes se comparaba con la pelada: una con nodos no entraba nunca).
+			if _MagiaMapa._suya(pj, ruta) != null and _MagiaMapa.cobrar_al_entrar(pj, cast):
 				buena["casteo"] = cast
 			out.append(buena)
 			break
@@ -302,15 +306,10 @@ func las_de_la_sala(peer: int, fichas: Array) -> Array:
 	return out
 
 
-# Un compañero cura o ayuda con su magia a los de 'peer' en el mapa (net_jugadores._rel_apoyo pasa por aqui).
-func te_cura_otro(peer: int) -> void:
-	var jd: JugadorData = Net.cartera._jd_de(peer)
-	if jd == null:
-		return
-	var puesto: Dictionary = _Montar.montar(jd)
-	for pj in Game.party:
-		_Vida.te_cura_otro(pj)
-	_Montar.desmontar(jd, puesto)
+# (06/12) LA MAGIA DE OTRO EN MI: la sala ya me ha puesto la vida (en_la_ficha); aqui solo el dibujo y el aviso.
+@rpc("authority", "call_remote", "reliable", Canal.PARTIDA)
+func _pinta_apoyo(lanzador: String, nombre_magia: String, filas: Array, texto: String) -> void:
+	_MagiaMapa.pintar(lanzador, nombre_magia, filas, texto)
 
 
 # CAE EN LA MAZMORRA: despierta entero en el pueblo (Game.muerte.morir_jugador hace lo mismo en su juego).
@@ -320,6 +319,9 @@ func ha_caido(peer: int) -> void:
 		pj.current_hp = -1.0
 		pj.current_mp = -1.0
 		pj.stamina = -1.0
+		pj.escudo_luz = 0.0   # (06/12) lo que su juego borra al caer (bolsa_pesca.limpiar_curas_pendientes), aqui la sala
+		pj.escudo_luz_max = 0.0
+		pj.conjuro_pagado = ""
 
 
 # Los arreglos de las fichas de antes, en la SALA y antes de mandarsela (los hacia su juego al adoptarla, y entonces la sala no

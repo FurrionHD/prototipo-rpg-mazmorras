@@ -465,68 +465,8 @@ func _imbue_en(elems: PackedInt32Array, i: int) -> int:
 	return int(elems[i]) if i >= 0 and i < elems.size() else Elementos.Elemento.NINGUNO
 
 
-# --- APOYO AL PERSONAJE DE OTRO JUGADOR (Mantos, curas y buffs desde el mapa) -----------------
-# La ficha de ese personaje vive en la maquina de su dueño, asi que se aplica ALLI. Viaja la ruta del
-# hechizo y a quien: 'idx' en el orden [lider] + companeros() (el de _mis_imbues) y el nombre como
-# comprobacion, por si su grupo ha cambiado entre medias; 'grupo' = a todos los suyos. La cura que pone
-# el que lanza ya va calculada (Game.estados_mapa.cura_magica_de). El mana ya lo cobro quien lo recito.
-# 'entre' = a cuantos se reparte la cura (la de area divide entre todos los que alcanza).
-func apoyo_a_otro(spell: SpellData, peer: int, idx: int, nombre: String, grupo: bool, entre: int = 1) -> void:
-	if not Net.activo or spell == null or peer == 0:
-		return
-	var lanzador: String = Game.grupo.lider().nombre
-	var cura: float = Game.estados_mapa.cura_magica_de(spell, Game.grupo.lider())
-	var pct_m: float = Game.estados_mapa.pct_magia_de(spell, Game.grupo.lider())   # (06/12) el % de su Magia
-	if Net.es_host:
-		_apoyarte.rpc_id(peer, IdsRed.de(spell), idx, nombre, lanzador, cura, grupo, entre, pct_m)
-	else:
-		_rel_apoyo.rpc_id(1, peer, IdsRed.de(spell), idx, nombre, lanzador, cura, grupo, entre, pct_m)
-
-
-@rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
-func _rel_apoyo(peer: int, hechizo: int, idx: int, nombre: String, lanzador: String, cura: float,
-		grupo: bool, entre: int, pct_m: float) -> void:
-	if not Net.es_host:
-		return
-	if peer == Net._mi_id():
-		_apoyarte(hechizo, idx, nombre, lanzador, cura, grupo, entre, pct_m)
-	elif Net._peers.has(peer):
-		Net.ficha.te_cura_otro(peer)   # (04/12) su vida va a subir: que la sala lo espere
-		_apoyarte.rpc_id(peer, hechizo, idx, nombre, lanzador, cura, grupo, entre, pct_m)
-
-
-# Corre en el DUEÑO del personaje.
-@rpc("authority", "call_remote", "reliable", Canal.CONTROL)
-func _apoyarte(hechizo: int, idx: int, nombre: String, lanzador: String, cura: float, grupo: bool,
-		entre: int, pct_m: float) -> void:
-	var spell = IdsRed.cargar(hechizo)   # el hechizo, como id: solo los del juego
-	if not (spell is SpellData) or not (spell as SpellData).es_apoyo():
-		return
-	var sp: SpellData = spell
-	# Metido en una pelea, la ficha la lleva el combate y la pisaria al cerrarse. No deberia llegar aqui
-	# (quien lanza te ve peleando y entra en tu pelea en vez de mandar esto), pero la carrera existe.
-	if Game.en_pelea.hay_pelea_en_pantalla():
-		Net._toast("✨ %s ha intentado lanzarte %s, pero estabas en una pelea." % [lanzador, sp.nombre])
-		return
-	var mios: Array = [Game.grupo.lider()]
-	mios.append_array(Game.grupo.companeros())
-	var destinos: Array = []
-	if grupo:
-		destinos = mios
-	elif idx >= 0 and idx < mios.size() and (mios[idx] as PersonajeData).nombre == nombre:
-		destinos = [mios[idx]]
-	else:
-		for g in mios:
-			if (g as PersonajeData).nombre == nombre:
-				destinos = [g]
-				break
-	var partes: PackedStringArray = []
-	for pj in destinos:
-		var hecho: String = Game.estados_mapa.apoyo_desde_mapa(sp, pj, lanzador, cura, entre, pct_m)
-		if hecho != "":
-			partes.append("%s: %s" % ["tú" if pj == Game.grupo.lider() else (pj as PersonajeData).nombre, hecho])
-	if not partes.is_empty():
-		Net._toast("✨ %s te lanza %s.  %s" % [lanzador, sp.nombre, "  ·  ".join(partes)])
+# --- APOYO AL PERSONAJE DE OTRO JUGADOR: (06/12) ya no va por aqui. Lo calcula y lo apunta LA SALA en su ficha
+# (magia_mapa.gd, accion de la ficha "magia_mapa.apoyo"); antes lo calculaba la maquina del que lo recibia.
 
 
 # --- LOS EFECTOS DE UNA CURA DE AREA, para que los vean los demas -----------------------------
@@ -539,7 +479,10 @@ const FX_CURA_ONDA := 2
 var _circulos_cura: Dictionary = {}   # emisor -> AreaCuracion que se esta pintando sobre su avatar
 
 
-func anunciar_fx_cura(que: int) -> void:
+# (06/12) 'radio' = el del hechizo (con sus nodos), para que los demas lo vean igual: viaja en el mismo entero, 'que' en
+# los 4 bits bajos y el radio en px encima (0 = el de siempre). Sin cambiar el rpc.
+func anunciar_fx_cura(que: int, radio: float = 0.0) -> void:
+	que = (que & 15) | (clampi(roundi(radio), 0, 100000) << 4)
 	if not Net.activo or multiplayer.multiplayer_peer == null:
 		return
 	if Net.es_host:
@@ -552,6 +495,8 @@ func anunciar_fx_cura(que: int) -> void:
 
 @rpc("authority", "call_remote", "reliable", Canal.CONTROL)
 func _set_fx_cura(emisor: int, que: int) -> void:
+	var radio: float = float(que >> 4)
+	que = que & 15
 	var viejo = _circulos_cura.get(emisor)   # SIN tipar: puede estar liberado
 	if viejo != null and is_instance_valid(viejo):
 		viejo.apagar()
@@ -560,9 +505,9 @@ func _set_fx_cura(emisor: int, que: int) -> void:
 	if a == null or not is_instance_valid(a) or que == FX_CURA_APAGAR:
 		return
 	if que == FX_CURA_CIRCULO:
-		_circulos_cura[emisor] = AreaCuracion.circulo(a)
+		_circulos_cura[emisor] = AreaCuracion.circulo(a, radio)
 	elif que == FX_CURA_ONDA:
-		AreaCuracion.onda(a)
+		AreaCuracion.onda(a, radio)
 
 
 @rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
@@ -586,22 +531,22 @@ func anunciar_circulo(ruta: String, dichas: int, fin: int) -> void:
 	if Net.es_host:
 		for pid in Net._peers:
 			if Net._peers[pid].get("lugar", "") == Net._mi_lugar:
-				_set_circulo.rpc_id(pid, Net._mi_id(), IdsRed.de(ruta), dichas, fin)
+				_set_circulo.rpc_id(pid, Net._mi_id(), IdsRed.de_o_texto(ruta), dichas, fin)
 	else:
-		_rel_circulo.rpc_id(1, IdsRed.de(ruta), dichas, fin, Net._mi_lugar)
+		_rel_circulo.rpc_id(1, IdsRed.de_o_texto(ruta), dichas, fin, Net._mi_lugar)   # (06/12) con sus nodos
 
 
 @rpc("authority", "call_remote", "reliable", Canal.CONTROL)
-func _set_circulo(emisor: int, hechizo: int, dichas: int, fin: int) -> void:
+func _set_circulo(emisor: int, hechizo, dichas: int, fin: int) -> void:
 	var a = Net._avatares.get(emisor)   # SIN tipar: puede estar liberado
 	if a == null or not is_instance_valid(a) or not (a is Node2D):
 		return
-	var sp = IdsRed.cargar(hechizo)   # el hechizo, como id (IdsRed)
+	var sp = IdsRed.cargar_o_texto(hechizo)   # el hechizo: id, o su ruta con los nodos de su arbol (06/12)
 	CirculoMagico.en_cuerpo(a, sp as SpellData, dichas, fin)
 
 
 @rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
-func _rel_circulo(hechizo: int, dichas: int, fin: int, lugar: String) -> void:
+func _rel_circulo(hechizo, dichas: int, fin: int, lugar: String) -> void:
 	if not Net.es_host:
 		return
 	var de := multiplayer.get_remote_sender_id()
@@ -818,7 +763,7 @@ func anunciar_conjuro(objetivo: Node, color: Color, spell: SpellData = null) -> 
 	var id: int = int(objetivo.get_meta("net_id", 0)) if objetivo.has_meta("net_id") else 0
 	if id == 0:
 		return
-	var hechizo: int = IdsRed.de(spell)   # 0 = sin hechizo
+	var hechizo = IdsRed.de_o_texto(spell) if spell != null else 0   # 0 = sin hechizo; (06/12) con sus nodos, en texto
 	if Net.es_host:
 		for pid in Net._peers:
 			if Net._peers[pid].get("lugar", "") == Net._mi_lugar:
@@ -828,13 +773,13 @@ func anunciar_conjuro(objetivo: Node, color: Color, spell: SpellData = null) -> 
 
 
 @rpc("authority", "call_remote", "reliable", Canal.CONTROL)
-func _set_conjuro(emisor: int, id: int, color: Color, hechizo: int = 0) -> void:
+func _set_conjuro(emisor: int, id: int, color: Color, hechizo = 0) -> void:
 	var a = Net._avatares.get(emisor)
 	var obj = Net.enemigos._enem_nodos.get(id)
 	if a == null or not is_instance_valid(a) or obj == null or not is_instance_valid(obj):
 		return
 	var p: Node2D = _PROYECTIL_HECHIZO.new()
-	p.setup(obj, color, IdsRed.cargar(hechizo) as SpellData)
+	p.setup(obj, color, IdsRed.cargar_o_texto(hechizo) as SpellData)
 	p.global_position = (a as Node2D).global_position
 	var mundo: Node = PisoVivo.raiz_de(a)
 	if mundo != null:
@@ -842,7 +787,7 @@ func _set_conjuro(emisor: int, id: int, color: Color, hechizo: int = 0) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
-func _rel_conjuro(id: int, color: Color, hechizo: int, lugar: String) -> void:
+func _rel_conjuro(id: int, color: Color, hechizo, lugar: String) -> void:
 	if not Net.es_host:
 		return
 	var de := multiplayer.get_remote_sender_id()

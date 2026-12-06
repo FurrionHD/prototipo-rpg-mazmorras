@@ -19,6 +19,7 @@ class_name IdsRed
 extends RefCounted
 
 # De donde salen los recursos que viajan: el contenido del juego (resources/) y los datos de los enemigos (scenes/).
+const Mejoras = preload("res://scripts/core/mejoras.gd")   # (06/12) montar lo que llega con nodos
 const RAICES := ["res://resources", "res://scenes"]
 const TOPE := 65535   # caben en 16 bits (el 0 es "nada")
 
@@ -73,6 +74,44 @@ static func de(r) -> int:
 static func de_o_texto(r):
 	var ruta: String = (r as Resource).resource_path if r is Resource else String(r) if r != null else ""
 	return ruta if ruta.contains("#") else de(r)
+
+
+# (06/12) LO QUE VA EN NUMEROS (los impactos de la pelea: un PackedInt32Array) y lleva NODOS DE SU ARBOL: el numero de la
+# ficha (de) y aparte, en otro entero, QUE NODOS lleva (bit i = el nodo i de base.arbol; caben 31, el arbol mas grande).
+# Sin esto al otro le llegaba la habilidad o la magia PELADA y la veia distinta que quien la lanza (el jefe: "si tiene
+# mejoras, el otro lo debe ver igual que tu").
+static func mascara_nodos(r) -> int:
+	if not (r is Resource) or not (r as Resource).has_meta(&"nodos"):
+		return 0
+	var base: Resource = Mejoras.cargar(String((r as Resource).get_meta(&"ruta_base", "")))
+	if base == null or not ("arbol" in base):
+		return 0
+	var nodos: Array = (r as Resource).get_meta(&"nodos")
+	var m: int = 0
+	for i in mini((base.arbol as Array).size(), 31):
+		var n = base.arbol[i]
+		if n != null and nodos.has(String(n.id)):
+			m |= 1 << i
+	return m
+
+
+# Y la vuelta: la ficha 'id' montada con los nodos de 'mascara' (la misma copia que en la otra maquina: Mejoras.montar).
+static func cargar_con_nodos(id: int, mascara: int) -> Resource:
+	var base: Resource = cargar(id)
+	if base == null or mascara == 0 or not ("arbol" in base):
+		return base
+	var ids: Array = []
+	for i in mini((base.arbol as Array).size(), 31):
+		if mascara & (1 << i) and base.arbol[i] != null:
+			ids.append(String(base.arbol[i].id))
+	return Mejoras.montar(base, ids)
+
+
+# (06/12) LO QUE ADMITE TEXTO (un Array, un parametro sin tipo): el numero, o la ruta montada entera (de_o_texto). Y su vuelta.
+static func cargar_o_texto(v) -> Resource:
+	if v is String:
+		return Mejoras.cargar(v)
+	return cargar(int(v)) if v != null else null
 
 
 # La ruta de un numero ("" si no es ninguno).
