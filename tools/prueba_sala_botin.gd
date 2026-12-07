@@ -233,12 +233,12 @@ func _trampas() -> void:
 	var antes: Dictionary = Net.cartera._Cuenta.de_game()
 	var vivo: Node2D = j.enemigo_libre()
 	if vivo != null:
-		var r: Dictionary = await Net.cartera.pedir("extraer", [int(vivo.get_meta("net_id")), 0, {}])
-		_ok(String(r["msg"]) == "no_es_tuyo", "no extraigo un bicho vivo (%s)" % r["msg"])
-	for t in [["extraer", [1, 0, {}]], ["pescar", [123456, ""]], ["recolectar", [Vector2i(3, 3), 1, 0]]]:
+		var r = await Net.ficha.hacer("faena.empezar", ["extraer", int(vivo.get_meta("net_id")), 0, false])
+		_ok(r is Dictionary and (r as Dictionary).is_empty(), "no extraigo un bicho vivo (la sala no da la partida)")
+	for t in [["pescar", [123456, ""]], ["recolectar", [Vector2i(3, 3), 1, 0]], ["extraer", [1, 0, {}]]]:
 		var r2: Dictionary = await Net.cartera.pedir(t[0], t[1])
 		# (07/12) "recolectar" ya ni se puede pedir: solo la sala (la calidad la saca ella repitiendo el minijuego)
-		_ok(String(r2["msg"]) == ("op_desconocida" if t[0] == "recolectar" else "no_es_tuyo"), "%s lo que no es mio: no (%s)" % [t[0], r2["msg"]])
+		_ok(String(r2["msg"]) == ("no_es_tuyo" if t[0] == "pescar" else "op_desconocida"), "%s lo que no es mio: no (%s)" % [t[0], r2["msg"]])
 	var r3: Dictionary = await Net.cartera.pedir("soltar", [{"t": "cri", "categoria": 9, "calidad": 0}, 5, Vector2.ZERO, false])
 	_ok(String(r3["msg"]) == "no_tienes", "no planto un cristal que no llevo (%s)" % r3["msg"])
 	var r4: Dictionary = await Net.cartera.pedir("embolsar", [{"t": "cri", "categoria": 9, "calidad": 0}])
@@ -317,14 +317,30 @@ func _pelea_y_cristal() -> void:
 	var antes: int = Game.cristales.total()
 	Net.extraccion.solicitar_extraccion(nid)
 	_ok(await j._hasta(func(): return Game._active_layer != null, 10.0), "la sala me da el cuerpo y se abre la extraccion")
-	var c := Cristal.new()
-	c.categoria = 9   # lo que diga yo da igual: la categoria la pone la sala
-	c.calidad = Cristal.Calidad.INTACTO
-	await Game.recolectar._on_extraction_finished(c, 1.0, cuerpo)
-	_ok(Game.cristales.total() - antes in [1, 2], "y me da el cristal (%d -> %d)" % [antes, Game.cristales.total()])
-	_ok(Game.bolsa_pesca.cristales_en_bolsa(9) == 0, "de la categoria del bicho, no de la que diga yo")
-	var r2: Dictionary = await Net.cartera.pedir("extraer", [nid, 0, {}])
-	_ok(String(r2["msg"]) == "no_es_tuyo", "el mismo cuerpo no da dos veces (%s)" % r2["msg"])
+	# (07/12) SE JUEGA DE VERDAD: la sala repite mis pulsaciones y da el cristal (y lo demas del cuerpo) si no se rompe.
+	var pide: Dictionary = await Net.cartera.pedir("extraer", [nid, Cristal.Calidad.INTACTO, {}])
+	_ok(String(pide.get("msg", "")) == "op_desconocida", "pedir el cristal intacto sin jugar: no (%s)" % pide.get("msg", ""))
+	var ex: Control = null
+	await j._hasta(func(): ex = _pantalla_mina(); return ex != null, 10.0)
+	ex = _pantalla_mina()
+	if ex != null:
+		var m = ex._m
+		await _pulsar(0.1)   # empezar
+		var t0: int = Time.get_ticks_msec()
+		while is_instance_valid(ex) and not m.acabado and Time.get_ticks_msec() - t0 < 40000:
+			if m.marker >= m.zona_ini + m.zona * 0.25 and m.marker <= m.zona_ini + m.zona * 0.75:
+				await _pulsar(0.03)
+			else:
+				await get_tree().process_frame
+		var roto: bool = m.calidad() == Cristal.Calidad.ROTO
+		await _pulsar(0.1)   # salir
+		await j._hasta(func(): return Game.cristales.total() != antes, 10.0)
+		await j._esperar(0.5)
+		_ok((Game.cristales.total() - antes in [1, 2]) != roto,
+			"la sala repite mis pulsaciones: cristal %s (%d -> %d)" % ["roto" if roto else "entero", antes, Game.cristales.total()])
+	_ok(Game.bolsa_pesca.cristales_en_bolsa(9) == 0, "de la categoria del bicho (la pone la sala)")
+	var r2 = await Net.ficha.hacer("faena.empezar", ["extraer", nid, 0, false])
+	_ok(r2 is Dictionary and (r2 as Dictionary).is_empty(), "el mismo cuerpo no da dos veces")
 	_ok(not _declarados().any(func(l): return "c|" in l or "pocion" in l), "y tampoco aqui ha hecho nada mi juego por su cuenta")
 
 

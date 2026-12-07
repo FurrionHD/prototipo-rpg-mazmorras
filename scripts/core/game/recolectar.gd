@@ -318,69 +318,21 @@ func start_extraction(corpse: Node) -> void:
 		corpse.set_meta("permiso_extraccion", true)
 
 	# Categoria ponderada por el poder del bicho (t).
-	var categoria: int = _Cuerpo.categoria(corpse)   # la misma cuenta que hara la sala al darlo
-	# Destreza CONSOLIDADA (la del ultimo altar) y con el plato puesto si lo llevas: es la stat de
-	# efecto fuera de combate. No se endurece al subir de nivel (a diferencia de la visible, que cae
-	# a 0) y no se mueve con la excelia que aun no has descansado. Ver stat_consolidado_eff.
-	var eff_destreza: int = int(round(Game.excelia.stat_consolidado_eff("destreza")))
+	# (07/12) LA PARTIDA LA DA LA SALA, con el cuerpo de verdad y SU ficha (faena_cliente.gd / modelo_extraccion.gd)
 	var cu: ToolData = Game.utiles.cuchillo()
-	var tm: Dictionary = Game.utiles.tool_mods(cu)
-
-	# Exigencia por TIER del cristal (no por enemigo ni por piso): un t4 cuesta lo mismo lo saques
-	# donde lo saques. La tabla cubre las categorias bajas y por encima se extrapola (ver _extraction_req).
-	var req: float = maxf(1.0, _extraction_req(categoria))
-
-	# Dificultad RELATIVA: exigencia del tier / tu DESTREZA (solo Destreza, con peso y suelo).
-	# ~1 = a la par; >1 mas dificil. Subir Destreza sigue facilitando los tiers altos.
-	var difficulty: float = req / (float(eff_destreza) * RECOLECCION_STAT_PESO + EXTRACTION_DESTREZA_FLOOR)
-	# EL CUCHILLO SOLO ENSANCHA LA ZONA: su afinidad entra en el denominador de ESTA dificultad y de
-	# ninguna otra. El marcador y las pulsaciones salen de la de arriba, como si no lo llevaras (asi lo
-	# pidio el jefe: margen para acertar, no un minijuego mas lento ni mas corto). Por ir dividiendo,
-	# el alivio decae solo con el tier del cristal, igual que en los otros minijuegos.
-	var d_zona: float = _reto_recoleccion(req, float(eff_destreza), EXTRACTION_DESTREZA_FLOOR,
-		float(tm["afinidad"]))
-	var zone_ratio: float = clampf(EXTRACTION_BASE_ZONE / d_zona, 0.05, 0.35)
-
-	# Pulsaciones: base del enemigo, ajustadas por la DIFICULTAD:
-	#   dificil (enemigo muy superior) -> MAS pulsaciones (~2x = +1, ~3x = +2...);
-	#   facil (tu muy superior) -> MENOS. El cuchillo NO resta (ver arriba).
-	# El minimo baja a DOS: superar a un bicho tiene que notarse en que lo despachas rapido, y con
-	# el suelo en tres, a un carnicero veterano una rata le costaba lo mismo que el primer dia. En
-	# uno no se queda a proposito: una extraccion no puede ser un "toque y listo".
-	var ajuste_hits: int = 0
-	if difficulty >= 1.0:
-		ajuste_hits = floori(difficulty) - 1
-	else:
-		ajuste_hits = -(floori(1.0 / difficulty) - 1)
-	var required_hits: int = maxi(EXTRACTION_HITS_MIN,
-		data.extraction_hits + ajuste_hits)
-	# LA QUE ENSEÑA, aparte: con la Destreza INTERNA (lo ganado hasta el ultimo golpe) y SIN el plato.
-	# Y SIN el cuchillo, al reves que la afinidad en los otros minijuegos: alli entra en la excelia
-	# porque la herramienta quita golpes y asi la excelia POR GOLPE sale plana (ver _reto_recoleccion).
-	# El cuchillo no quita ninguna pulsacion, asi que cada extraccion cuesta lo mismo y paga lo mismo.
-	# Ni la zona ni las pulsaciones entran aqui: las dos estan topadas por jugabilidad y con ellas el
-	# aprendizaje se congelaba.
-	_last_extraction_reto = req / (float(Game.excelia.stat_total("destreza"))
-		* RECOLECCION_STAT_PESO + EXTRACTION_DESTREZA_FLOOR)
-	# Lo que hace falta al CERRAR para el botin (ver _tirar_drop): el multiplicador del cuchillo se
-	# fija aqui, con la exigencia del cristal que sale, y se lee alli.
-	_extraccion_drop_mult = Upgrades.cuchillo_drop_mult(float(tm["afinidad"]), req)
-	# Marcador: mas rapido cuanto mas DIFICIL (ahora la dificultad la pone el TIER, no el piso),
-	# con TECHO y con SUELO (ver RECOLECCION_VEL_RETO_MIN: ser bueno no puede frenar el marcador).
-	var marker_speed: float = EXTRACTION_BASE_MARKER \
-		* clampf(difficulty, RECOLECCION_VEL_RETO_MIN, RECOLECCION_VEL_RETO_MAX)
-	marker_speed = minf(marker_speed, EXTRACTION_MARKER_MAX)
-	var speed_step: float = 0.15
-	print("[reco] extraccion tier %d (req %.0f) · Destreza %.0f (crudo %d) -> reto %.2f (zona con cuchillo %.2f, paga %.2f)  (zona %.3f, marcador %.2f, pulsaciones %d)%s, perdona %d, drop x%.2f" % [
-		categoria, req, Game.excelia.stat_consolidado_eff("destreza"), Game.excelia.stat_total("destreza"),
-		difficulty, d_zona, _last_extraction_reto, zone_ratio, marker_speed, required_hits,
-		_log_herramienta(cu, tm), int(tm["perdona"]), _extraccion_drop_mult])
-
+	var r: Dictionary = await _Faenas.empezar_extraccion(corpse)
+	if r.is_empty() or Game._active_layer != null or not is_instance_valid(corpse):
+		return
+	var prm: Dictionary = r["prm"]
+	_last_extraction_reto = float(prm["d_reto"])
+	_extraccion_drop_mult = float(prm["drop_mult"])
+	print("[reco] extraccion tier %d -> reto %.2f (zona con cuchillo %.2f, paga %.2f)  (zona %.3f, marcador %.2f, pulsaciones %d, perdona %d, botin x%.2f)%s" % [
+		int(prm["categoria"]), float(prm["d"]), float(prm["d_zona"]), float(prm["d_reto"]), float(prm["zona"]),
+		float(prm["vel"]), int(prm["presses"]), int(prm["perdona"]), float(prm["drop_mult"]), _log_herramienta(cu, Game.utiles.tool_mods(cu))])
 	var ex: Control = _extraction_script.new()
 	ex.process_mode = Node.PROCESS_MODE_ALWAYS
-	ex.setup(categoria, required_hits, zone_ratio, marker_speed, speed_step, corpse,
-		int(tm["perdona"]))
-	ex.extraction_finished.connect(_on_extraction_finished.bind(corpse))
+	ex.setup(prm, int(r["semilla"]), corpse)
+	ex.extraction_finished.connect(_on_extraction_finished.bind(corpse, ex))
 	# MULTIJUGADOR: el net_id del cuerpo, para poder DEVOLVER el candado si la extraccion se cancela
 	# sola. Se guarda aqui porque en ese caso el nodo ya esta liberado cuando toca soltarlo.
 	_extraccion_net_id = int(corpse.get_meta("net_id")) if corpse.has_meta("net_id") else 0
@@ -391,7 +343,7 @@ func start_extraction(corpse: Node) -> void:
 # 'corpse' SIN tipar a proposito: al salir del piso a media extraccion se libera con la escena, y
 # pasar una instancia liberada a un parametro TIPADO revienta en Godot 4 (la trampa de net.gd). Se
 # lee siempre con is_instance_valid() antes de tocarlo.
-func _on_extraction_finished(cristal: Cristal, progreso: float, corpse) -> void:
+func _on_extraction_finished(cristal: Cristal, progreso: float, corpse, ex = null) -> void:
 	Game.modales.salir_modal(Game._active_layer)
 	_cerrar_faena()
 	# El minijuego se juega con ESPACIO, que ahora es TAMBIEN la tecla de atacar/interactuar:
@@ -420,7 +372,15 @@ func _on_extraction_finished(cristal: Cristal, progreso: float, corpse) -> void:
 		Game._active_layer.queue_free()
 	Game._active_layer = null
 
-	# (04/12) QUE SALE LO DECIDE LA SALA, con el cuerpo de verdad: yo digo como me ha salido (botin_cuerpo.gd).
+	# (07/12) CON SALA, el cristal, lo demas del cuerpo y la Destreza los saca ELLA repitiendo mis pulsaciones.
+	if _Faenas.con_sala() and net_id != 0:
+		if cristal != null and ex != null:
+			if (await _Faenas.acabar(ex.cambios())).is_empty():
+				Net._toast("La sala no ha dado por buena la extracción.")
+		else:
+			_Faenas.cancelar()
+		return
+	# Sin sala: lo de siempre, aqui (botin_cuerpo.gd).
 	if cristal != null and is_instance_valid(corpse):
 		var mods: Dictionary = _Cuerpo.mods(_extraccion_drop_mult)
 		_extraccion_drop_mult = 1.0

@@ -24,6 +24,18 @@ static func empezar(tipo: String, nodo, m: MaterialData, herramienta: ToolData) 
 	return {}
 
 
+# La extraccion de un cuerpo: con sala, por su net_id (y el panel de desarrollo, si fuerza botin); sin ella, aqui.
+static func empezar_extraccion(corpse: Node) -> Dictionary:
+	if not (con_sala() and corpse.has_meta("net_id")):
+		return {"semilla": randi(), "prm": _Sala.MODELOS["extraer"].params(corpse)}
+	var r = await Net.ficha.hacer("faena.empezar", ["extraer", int(corpse.get_meta("net_id")), 0, Game.recolectar.dev_force_drop])
+	if r is Dictionary and (r as Dictionary).has("prm") and (r as Dictionary).has("semilla"):
+		return r
+	Net._toast("No se ha podido empezar: la sala no te la da.")
+	Net.extraccion.soltar_extraccion(int(corpse.get_meta("net_id")))
+	return {}
+
+
 static func acabar(cambios: Array) -> Dictionary:
 	var r = await Net.ficha.hacer("faena.acabar", [cambios])
 	return r if r is Dictionary else {}

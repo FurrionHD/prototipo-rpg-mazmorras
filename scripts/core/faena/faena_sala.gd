@@ -13,7 +13,9 @@ extends RefCounted
 const _Mineria := preload("res://scripts/core/faena/modelo_mineria.gd")
 const _Cosecha := preload("res://scripts/core/faena/modelo_cosecha.gd")
 const _Tala := preload("res://scripts/core/faena/modelo_tala.gd")
-const MODELOS := {"picar": _Mineria, "segar": _Cosecha, "talar": _Tala}
+const _Extraccion := preload("res://scripts/core/faena/modelo_extraccion.gd")
+const _Cuerpo := preload("res://scripts/core/game/botin_cuerpo.gd")
+const MODELOS := {"picar": _Mineria, "segar": _Cosecha, "talar": _Tala, "extraer": _Extraccion}
 const _Botin := preload("res://scripts/core/game/cartera_ops_botin.gd")
 
 const HOLGURA_MS := 750          # lo que puede adelantarse el reloj del jugador al de la sala
@@ -26,19 +28,28 @@ static func _quien() -> JugadorData:
 	return Net.cartera.jd_actual
 
 
-static func empezar(tipo: String, celda: Vector2i, piso: int) -> Dictionary:
+# 'donde': la celda del recolectable (Vector2i) o, al extraer, el net_id del cuerpo. 'dev': el panel de desarrollo
+# (forzar botin), que solo vale si el juego lo trae (botin_cuerpo.limpiar).
+static func empezar(tipo: String, donde: Variant, piso: int, dev: bool = false) -> Dictionary:
 	var jd: JugadorData = _quien()
 	var peer: int = Net.cartera.peticionario
 	if jd == null or peer == 0 or not MODELOS.has(tipo):
 		return {}
-	if int(Net.recoleccion._vetas_ocupadas.get(Net.recoleccion._sitio(piso, celda), 0)) != peer:
-		return {}   # no te la han dado
-	var nodo: Node = _nodo(celda, piso)
-	if nodo == null or tipo != tipo_de(nodo):
-		return {}
-	var prm: Dictionary = MODELOS[tipo].params(nodo.material_data, piso, herramienta(tipo))
+	var prm: Dictionary
+	if tipo == "extraer":
+		var cuerpo = _cuerpo(donde, peer)
+		if cuerpo == null:
+			return {}
+		prm = _Extraccion.params(cuerpo)
+	else:
+		if not (donde is Vector2i) or int(Net.recoleccion._vetas_ocupadas.get(Net.recoleccion._sitio(piso, donde), 0)) != peer:
+			return {}   # no te la han dado
+		var nodo: Node = _nodo(donde, piso)
+		if nodo == null or tipo != tipo_de(nodo):
+			return {}
+		prm = MODELOS[tipo].params(nodo.material_data, piso, herramienta(tipo))
 	var semilla: int = randi()
-	_partidas[jd.id] = {"tipo": tipo, "celda": celda, "piso": piso, "prm": prm, "semilla": semilla,
+	_partidas[jd.id] = {"tipo": tipo, "donde": donde, "piso": piso, "prm": prm, "semilla": semilla, "dev": dev,
 		"t0": Time.get_ticks_msec()}
 	return {"semilla": semilla, "prm": prm}
 
@@ -49,27 +60,54 @@ static func acabar(cambios: Array) -> Dictionary:
 		return {}
 	var pa: Dictionary = _partidas[jd.id]
 	_partidas.erase(jd.id)
-	var nodo: Node = _nodo(pa["celda"], int(pa["piso"]))
+	var tipo: String = String(pa["tipo"])
+	var nodo = _cuerpo(pa["donde"], Net.cartera.peticionario) if tipo == "extraer" else _nodo(pa["donde"], int(pa["piso"]))
 	if nodo == null:
 		return {}
 	for c in cambios:
 		if not (c is int) or int(c) < 0:
 			return {}
-	var M = MODELOS[String(pa["tipo"])]
+	var M = MODELOS[tipo]
 	var mo = M.new()
-	mo.setup(nodo.material_data, pa["prm"], int(pa["semilla"]))
+	mo.setup(nodo.get("material_data"), pa["prm"], int(pa["semilla"]))
 	var pasos: int = _repetir(mo, cambios)
 	var jugado_ms: int = int(float(pasos) * M.DT * 1000.0)
 	if not mo.acabado or jugado_ms > Time.get_ticks_msec() - int(pa["t0"]) + HOLGURA_MS:
 		print("[faena] %s: partida que no cuadra (%s, %d ms jugados)" % [jd.id, "sin acabar" if not mo.acabado else "demasiado deprisa", jugado_ms])
 		return {}
+	if tipo == "extraer":
+		return _dar_cristal(nodo, pa, mo)
 	var item := MaterialItem.crear(nodo.material_data, mo.calidad() as MaterialItem.Calidad)
 	if not item.se_pierde():
 		_Botin.embolsar_recogido(item, _Botin._pasiva(_Botin.pasiva_de(nodo)))
 	var R = Game.recolectar
-	Net.recoleccion._registrar_agotado(pa["celda"], int(pa["piso"]), R.RESPAWN_RETRASO_DESPENSA if nodo.es_despensa() else 0.0)
+	Net.recoleccion._registrar_agotado(pa["donde"], int(pa["piso"]), R.RESPAWN_RETRASO_DESPENSA if nodo.es_despensa() else 0.0)
 	M.pagar(pa["prm"], mo.progreso_frac(), not item.se_pierde())   # la excelia de su oficio, aqui (ya no la pone su juego)
 	return {"calidad": int(item.calidad), "progreso": mo.progreso_frac()}
+
+
+# EL CRISTAL (y lo demas del cuerpo): lo de la op "extraer", pero con la calidad de la repeticion y los MODS (cuchillo,
+# suerte, joyero) de SU ficha, no los que dijera su juego.
+static func _dar_cristal(cuerpo, pa: Dictionary, mo) -> Dictionary:
+	var mods: Dictionary = _Cuerpo.mods(float(pa["prm"]["drop_mult"]))
+	mods["dev"] = bool(pa.get("dev", false))
+	var id: int = int(pa["donde"])
+	var reg: Dictionary = Net.enemigos._enemigos.get(id, {})
+	var n: int = _Cuerpo.extraer(cuerpo, mo.calidad(), _Cuerpo.limpiar(mods, _Botin._pasiva("reco_extraccion")),
+		String(reg.get("lugar", "")))
+	Net.extraccion._consumir_cadaver(id)
+	_Extraccion.pagar(pa["prm"], mo.progreso_frac(), mo.calidad() != Cristal.Calidad.ROTO)
+	return {"calidad": mo.calidad(), "progreso": mo.progreso_frac(), "cristales": n}
+
+
+# El cuerpo que 'peer' tiene permiso para extraer (y que aun no se ha extraido), o null.
+static func _cuerpo(id: Variant, peer: int):
+	if not (id is int) or int(Net.extraccion._extrayendo.get(id, 0)) != peer:
+		return null
+	var c = (Net.enemigos._enemigos.get(id, {}) as Dictionary).get("nodo")
+	if not is_instance_valid(c) or c.extracted or c.data == null:
+		return null
+	return c
 
 
 # Abandona a medias (o se le cae la pantalla): se olvida la partida. La veta la suelta el agotado de siempre.
