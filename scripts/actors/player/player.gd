@@ -60,6 +60,7 @@ var _muneco: MunecoJugador = null
 # Lo que le queda al espadazo del mapa. Mientras corre, manda sobre andar y sobre estar quieto.
 # Los 8 fotogramas de 'golpe' a 12 fps duran esto exacto: si se acortara, la animacion se cortaria a
 # medio tajo, y si se alargara, el personaje se quedaria clavado en el ultimo fotograma.
+const _Mover := preload("res://scripts/core/mover/modelo_mover.gd")   # (07/12) el movimiento, sin nodo (paso 1 de la posicion)
 const DUR_GOLPE := 8.0 / 12.0
 # El de dos manos va mas lento (8 fotogramas a 10 fps): un hacha no se blande a la misma cadencia.
 const DUR_GOLPE_2M := 8.0 / 10.0
@@ -303,6 +304,11 @@ func _ready() -> void:
 	_regen_actual = stamina_regen + stamina_regen_per_level * (Game.player_level - 1)
 
 
+# (07/12) Lo del aguante que pide el modelo de movimiento (scripts/core/mover/modelo_mover.gd).
+func _aguante_prm() -> Dictionary:
+	return {"max": max_stamina, "gasto": run_drain, "regen": _regen_actual, "recupera": exhausted_recover_ratio}
+
+
 func _physics_process(delta: float) -> void:
 	# Con el inventario abierto: no te mueves ni interactuas (F/ataque). El
 	# enemigo sigue su IA aparte, asi que puede emboscarte igualmente. Pero el
@@ -342,10 +348,10 @@ func _physics_process(delta: float) -> void:
 		# larga te curaria el aguante gratis, incluido salir de _exhausted. Con un menu abierto si
 		# regenera, como siempre.
 		if not Game.modales.hay_modal_de(Game.menus_juego.Modal.COMBATE):
-			current_stamina = minf(max_stamina, current_stamina + _regen_actual * delta)
+			var ag0: Array = _Mover.aguante(current_stamina, _exhausted, false, delta, _aguante_prm())
+			current_stamina = float(ag0[0])
+			_exhausted = bool(ag0[1])
 			aguante_jug._tick_aguante_companeros(delta, false)   # el tiempo pasa para todos, no solo para ti
-			if _exhausted and current_stamina >= max_stamina * exhausted_recover_ratio:
-				_exhausted = false
 		barras_fila._refrescar_barras()
 		# EL RUIDO SE DESINFLA TAMBIEN AQUI. Con una faena abierta (picar, talar...) se esta en esta
 		# rama, y en multijugador el mundo sigue: sin esto, el primer golpe bruto dejaba el ruido
@@ -371,102 +377,41 @@ func _physics_process(delta: float) -> void:
 	# Modo segun teclas (Ctrl = sigilo tiene prioridad sobre Shift = correr).
 	# Si estamos AGOTADOS, no se puede correr (hasta recuperar la mitad).
 	var sneaking: bool = Input.is_action_pressed(&"sigilo")
-	# El grupo va al paso del MAS CANSADO: basta con que UNO este sin fuelle para que el grupo entero
-	# se arrastre, sea el lider o un companero. Antes, si el agotado era un companero, solo se perdia
-	# el correr (seguias andando normal) y el que no podia mas te seguia el paso como si nada.
+	# El grupo va al paso del MAS CANSADO: basta con que UNO este sin fuelle para que el grupo entero se arrastre (a
+	# velocidad de sigilo, corras o no), sea el lider o un companero.
 	var agotado: PersonajeData = aguante_jug._pj_agotado()
-	var running: bool = Input.is_action_pressed(&"correr") and not sneaking \
-		and moving and agotado == null
-
-	var speed: float = walk_speed
-	if agotado != null:
-		# Alguien sin fuelle: el grupo se arrastra a velocidad de sigilo, corras o no.
-		speed = walk_speed * sneak_multiplier
-		movement_mode = 0
-	elif sneaking:
-		speed = walk_speed * sneak_multiplier
-		movement_mode = 0
-	elif running:
-		speed = walk_speed * run_multiplier
-		movement_mode = 2
-	else:
-		movement_mode = 1
-
-	# Enemigo mas cercano. Se calcula UNA vez por frame y lo comparten el aguante, la Excelia de
-	# Agilidad y el desenvainar. Antes solo se miraba al correr; ahora el arma tambien lo necesita.
+	# Enemigo mas cercano. Se calcula UNA vez por frame y lo comparten el aguante, la Excelia de Agilidad y el
+	# desenvainar (histeresis: entras dentro de _ARMA_RANGE, sales al pasar de _ARMA_RANGE_SALIR).
 	var cercano: Array = huida_ruido._enemigo_mas_cercano()
 	var enemigo_cerca: Node = cercano[0]
 	var dist_enemigo: float = float(cercano[1])
-
-	# DESENVAINAR / ENVAINAR segun tengas un enemigo cerca y a la vista. Histeresis: entras dentro
-	# de _ARMA_RANGE, sales al pasar de _ARMA_RANGE_SALIR.
 	_tick_arma(enemigo_cerca, dist_enemigo)
-
-	# Aguante: baja al correr, pero SOLO con un enemigo dentro del radio de peligro. Correr por el
-	# pueblo o por un pasillo vacio ya no cansa (y encima regenera). Ir a por un bicho sigue
-	# costando: cruzas los 300 px mucho antes de alcanzarlo, asi que "correr antes de pelear se
-	# paga" se mantiene. Los companeros pagan exactamente lo mismo (ver _tick_aguante_companeros).
+	# (07/12) LAS CUENTAS VAN EN EL MODELO (scripts/core/mover/modelo_mover.gd), para que la sala las pueda hacer igual. Aqui se
+	# le da lo que frena: peso (sobrecarga), armadura (como en el ATB), la Agilidad del que marca el paso (el que va en cabeza,
+	# o el agotado si lo hay), lo que frenan los ESTADOS (manda el peor del grupo), EL SUELO que pisas (los charcos de limo:
+	# DungeonFloor._TGeometria.freno_en) y si estas dando un espadazo (plantado: la animacion de golpe ocupa el cuerpo entero,
+	# DUR_GOLPE 0,67 s, tambien al fallar). Todo va en la cola, sin tocar los modos: correr es siempre mas rapido que andar.
+	var piso: Node = PisoVivo.primero_de(self, &"dungeon_floor")
+	var freno: float = float(piso.geometria.freno_en(global_position)) if piso != null and piso.get("geometria") != null else 1.0
+	var v: Dictionary = _Mover.velocidad(direction, Input.is_action_pressed(&"correr"), sneaking, agotado != null, {
+		"walk": walk_speed, "sneak": sneak_multiplier, "run": run_multiplier, "freno": freno, "golpeando": _golpe_t > 0.0,
+		"mult": Game.overload_speed_factor() * barras_fila._freno_armadura() * Game.excelia.agilidad_speed_mult(agotado)
+			* Game.estados_mapa.estados_speed_mult_grupo()})
+	movement_mode = int(v["modo"])
+	# Aguante: baja al correr, pero SOLO con peligro: (A) te persigue alguien (a ti o a un companero), aunque haya una pared
+	# por medio; o (B) un enemigo dentro del radio de peligro al que VES. Correr por el pueblo o un pasillo vacio regenera.
+	# Los companeros pagan exactamente lo mismo (ver _tick_aguante_companeros). Agotado, sales al recuperar la mitad.
 	var gastando: bool = false
-	if running:
-		# (A) Te persigue alguien (a ti o a un companero): pagas AUNQUE metas una pared de por medio.
-		# Huir es correr con uno pegado a los talones, y cortar la esquina no te libra del esfuerzo.
+	if bool(v["corre"]):
 		var persiguiendo: bool = huida_ruido._perseguidor()[0] != null
-		# (B) O un enemigo dentro del radio de peligro al que VES (sin pared en medio). Correr a la
-		# vista de un bicho cuesta; al otro lado de un muro que no te ve, correr es gratis.
 		var cerca_visible: bool = enemigo_cerca != null and dist_enemigo <= _PELIGRO_RANGE and huida_ruido._vision_libre((enemigo_cerca as Node2D).global_position)
 		gastando = persiguiendo or cerca_visible
-	if gastando:
-		current_stamina -= run_drain * delta
-		if current_stamina <= 0.0:
-			current_stamina = 0.0
-			_exhausted = true  # nos quedamos sin fuelle
-	else:
-		current_stamina = minf(max_stamina, current_stamina + _regen_actual * delta)
-		# Salimos de agotado al recuperar la mitad del aguante.
-		if _exhausted and current_stamina >= max_stamina * exhausted_recover_ratio:
-			_exhausted = false
+	var ag: Array = _Mover.aguante(current_stamina, _exhausted, gastando, delta, _aguante_prm())
+	current_stamina = float(ag[0])
+	_exhausted = bool(ag[1])
 	aguante_jug._tick_aguante_companeros(delta, gastando)
-
 	barras_fila._refrescar_barras()
-
-	# Sobrecarga (loot): cuanto mas peso en la mochila, mas lento (gradual).
-	speed *= Game.overload_speed_factor()
-	# Armadura: la categoria modula la velocidad de movimiento (placas te frenan,
-	# ir ligero/sin armadura te acelera un pelin). Igual que en el ATB de combate.
-	speed *= barras_fila._freno_armadura()
-	# La AGILIDAD del que marca el paso: normalmente el que va en cabeza (por eso cambiar de lider
-	# con 1/2/3 se nota tambien fuera del combate), pero si alguien va sin fuelle manda EL, que es
-	# quien se arrastra. Con dos agotados, el de menos Agilidad (ver _pj_agotado).
-	speed *= Game.excelia.agilidad_speed_mult(agotado)
-	# Y lo que FRENAN los estados (Lento, Pegajoso; Presteza acelera). Manda el PEOR del grupo, como
-	# con el que se queda sin fuelle: bajais juntos y en fila, asi que la baba que se ha comido el que
-	# va detras os frena a todos. Va al final de la cadena, como un multiplicador mas: los modos de
-	# movimiento (sigilo/correr) se calculan arriba y NO se tocan, que es lo que mantiene en pie la
-	# invariante de que correr es siempre mas rapido que andar, lleves lo que lleves encima.
-	speed *= Game.estados_mapa.estados_speed_mult_grupo()
-	# Y lo que frena EL SUELO QUE PISAS: hoy, los charcos de limo de la sala del jefe (ver
-	# DungeonFloor._TGeometria.freno_en). Va aqui, en la cola de la cadena y no tocando los modos de movimiento,
-	# por lo mismo que los estados: correr por el limo sigue siendo mas rapido que andar por el limo.
-	var piso: Node = PisoVivo.primero_de(self, &"dungeon_floor")
-	if piso != null and (piso.get("geometria") != null):
-		speed *= float(piso.geometria.freno_en(global_position))
-
-	# PLANTADO MIENTRAS DAS EL ESPADAZO. Dar y andar a la vez no es que quede feo: es que MIENTE.
-	# La animacion de golpe ocupa el cuerpo entero (ver PoseJugador.animacion, que devuelve "golpe_N"
-	# y pisa al "walk_N"), asi que mientras atacabas las piernas se quedaban quietas y el personaje se
-	# deslizaba por el suelo como si patinara.
-	#
-	# Se planta el cuerpo entero y no solo las piernas porque la otra salida -- dejar que las piernas
-	# sigan andando durante el golpe -- pide una animacion que no existe: son ocho fotogramas de
-	# cuerpo completo, no un tren de arriba y otro de abajo.
-	#
-	# CUESTA DUR_GOLPE (0,67 s) Y SE PAGA TAMBIEN AL FALLAR, que es lo que hay que vigilar al jugarlo:
-	# si al golpear al aire se siente pegajoso, el numero a mover son los fps de la animacion 'golpe'
-	# en PoseJugador.ANIMS (y DUR_GOLPE con ellos, que es su duracion exacta).
-	if _golpe_t > 0.0:
-		direction = Vector2.ZERO
-
-	velocity = direction * speed
+	velocity = v["vel"]
 	var antes_de_andar: Vector2 = global_position
 	move_and_slide()
 	# LA LINEA DE LA PELEA DE OTRO te frena (y al tocarla te pregunta si entras): ver Game.arena_mapa.frenar_en_zonas_ajenas.
