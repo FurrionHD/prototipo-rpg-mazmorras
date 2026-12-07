@@ -52,7 +52,9 @@ func trazar(ancho_: int, alto_: int, semilla: int, max_salas: int = 14, sala_min
 	_salas(max_salas, sala_min, sala_max, jefe_mult)
 	_unir(ancho_pasillo)
 	_alisar()
+	_sin_picos()
 	_quitar_islas()
+	_sin_pilares()
 	_anclas()
 
 
@@ -79,7 +81,7 @@ func _salas(max_salas: int, sala_min: Vector2i, sala_max: Vector2i, jefe_mult: f
 		var r := Rect2i(_rng.randi_range(dentro.position.x, dentro.end.x - w), _rng.randi_range(dentro.position.y, dentro.end.y - h), w, h)
 		var choca := false
 		for otra in salas:
-			if otra.grow(3).intersects(r):
+			if otra.grow(SEPARACION).intersects(r):
 				choca = true
 				break
 		if choca:
@@ -209,14 +211,18 @@ func _pasillo_curvo(a: Vector2i, b: Vector2i, ancho_pasillo: int) -> void:
 	for i in pasos + 1:
 		var t: float = float(i) / float(pasos)
 		var p: Vector2 = pa.lerp(ctrl, t).lerp(ctrl.lerp(pb, t), t)
-		var radio: float = float(ancho_pasillo) * 0.5 + 0.45 * sin(t * 9.0 + fase)
-		var ri: int = ceili(radio)
+		# (07/12, el jefe: "¿miden lo suficiente para que pasen los enemigos como antes?") El radio NUNCA baja de la mitad
+		# del ancho de base (+ un poco, que el suavizado come el borde): de lado a lado mide como poco lo que los pasillos
+		# rectos de antes, tambien en diagonal; la onda solo lo ENSANCHA.
+		# (la distancia, del CENTRO de cada celda al punto exacto del camino: asi un radio de 2 son 4 celdas de lado a lado,
+		# tambien en diagonal; midiendo desde la celda, de 2 a 3 salian siempre 5)
+		var radio: float = float(ancho_pasillo) * 0.5 + 0.35 + 0.45 * (0.5 + 0.5 * sin(t * 9.0 + fase))
+		var ri: int = ceili(radio) + 1
 		for dy in range(-ri, ri + 1):
 			for dx in range(-ri, ri + 1):
-				if Vector2(dx, dy).length() <= radio:
-					var c := Vector2i(int(p.x) + dx, int(p.y) + dy)
-					if _dentro(c) and solido[_i(c)] == 1:
-						_excavar(c, idx)
+				var c := Vector2i(floori(p.x) + dx, floori(p.y) + dy)
+				if (Vector2(c) + Vector2(0.5, 0.5)).distance_to(p) <= radio and _dentro(c) and solido[_i(c)] == 1:
+					_excavar(c, idx)
 
 
 # --- EL ALISADO DE TODO: quita las celdas sueltas de roca dentro del suelo y los picos de una celda -------------------
@@ -235,6 +241,30 @@ func _alisar() -> void:
 					cambios.append(c)   # roca casi rodeada de suelo: fuera
 		for c in cambios:
 			_excavar(c, _zona_vecina(c))
+
+
+# SIN PICOS (07/12, el jefe: "esta todo lleno de picos"): la roca que asoma una celda en el suelo (3 o 4 vecinas en cruz de
+# suelo) se va, y el suelo que se mete una celda en la roca (3 o 4 vecinas en cruz de roca) se cierra. Varias pasadas.
+func _sin_picos() -> void:
+	for _p in 3:
+		var a_suelo: Array = []
+		var a_roca: Array = []
+		for y in range(margen, alto - margen):
+			for x in range(margen, ancho - margen):
+				var c := Vector2i(x, y)
+				var n_suelo: int = 0
+				for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+					if solido[_i(c + d)] == 0:
+						n_suelo += 1
+				if solido[_i(c)] == 1 and n_suelo >= 3:
+					a_suelo.append(c)
+				elif solido[_i(c)] == 0 and n_suelo <= 1:
+					a_roca.append(c)
+		for c in a_suelo:
+			_excavar(c, _zona_vecina(c))
+		for c in a_roca:
+			solido[_i(c)] = 1
+			zona_de[_i(c)] = -1
 
 
 func _zona_vecina(c: Vector2i) -> int:
@@ -264,6 +294,39 @@ func _quitar_islas() -> void:
 			if solido[_i(c)] == 0 and not visto.has(c):
 				solido[_i(c)] = 1
 				zona_de[_i(c)] = -1
+
+
+# (07/12) Las salas, con al menos este hueco de roca entre ellas (eran 2: con las salas en mancha quedaban pegadas y los
+# pasillos, cortos y estrechos).
+const SEPARACION := 3
+
+# (07/12) Los PILARES SUELTOS de roca de menos de PILAR_MIN celdas, a suelo: con el contorno suave salian como cuadraditos.
+const PILAR_MIN := 12
+
+func _sin_pilares() -> void:
+	var visto: Dictionary = {}
+	for y in range(margen, alto - margen):
+		for x in range(margen, ancho - margen):
+			var c0 := Vector2i(x, y)
+			if solido[_i(c0)] == 0 or visto.has(c0):
+				continue
+			var grupo: Array = [c0]
+			var toca_borde: bool = false
+			visto[c0] = true
+			var k: int = 0
+			while k < grupo.size():
+				var c: Vector2i = grupo[k]
+				k += 1
+				for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+					var v: Vector2i = c + d
+					if v.x < margen or v.y < margen or v.x >= ancho - margen or v.y >= alto - margen:
+						toca_borde = true
+					elif solido[_i(v)] == 1 and not visto.has(v):
+						visto[v] = true
+						grupo.append(v)
+			if grupo.size() < PILAR_MIN and not toca_borde:
+				for c in grupo:
+					_excavar(c, _zona_vecina(c))
 
 
 # LAS ANCLAS: celdas de suelo de SALA pegadas a la roca por el lado que mira al borde del mapa, a no mas de 'margen' + 6

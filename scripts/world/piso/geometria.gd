@@ -5,6 +5,7 @@
 extends RefCounted
 
 const Mod = preload("res://scripts/world/dungeon_floor.gd")
+const _TRoca = preload("res://scripts/world/piso/roca_suave.gd")
 
 var _piso   # la capa que pinta (un Node: no cuenta referencias, no hay circulo)
 
@@ -112,6 +113,9 @@ func _construir_geometria() -> void:
 				_piso.avisos_piso._tm["columna"].set_cell(c, fte, TerrenoSprites.celda_para("columna", c, 0, sem))
 			elif _piso.gen.es_suelo(c):
 				suelo.set_cell(c, fte, TerrenoSprites.celda_para("suelo", c, 0, sem))
+			elif DungeonGenerator.CUEVA:
+				# (07/12) LA CUEVA: suelo debajo de toda la roca; la roca la pinta RocaSuave entera, con el contorno suave.
+				suelo.set_cell(c, fte, TerrenoSprites.celda_para("suelo", c, 0, sem))
 			elif Decorado.muro_visible(_piso.gen, c):
 				# EN LA CUEVA, SUELO TAMBIEN DEBAJO DEL MURO. Su roca no llena la celda: el borde
 				# ondula y deja pixeles transparentes (ver TerrenoSprites._pintar_muro_cueva), asi
@@ -129,6 +133,9 @@ func _construir_geometria() -> void:
 				# suelo era de cueva y las paredes seguian siendo las de la mazmorra de arriba: lo
 				# canto el usuario jugando, "es entera la pared de color de los pisos otros".
 				muro.set_cell(c, fte, TerrenoSprites.celda_para("muro", c, m, sem))
+
+	if DungeonGenerator.CUEVA:
+		_TRoca.en_piso(_piso._geo, _piso.gen, TerrenoSprites.tramos_de(_piso._piso_estilo())[0], _piso._es_formacion, sem)
 
 	# --- Colision: EXACTAMENTE lo de antes ---
 	var cuerpo := StaticBody2D.new()

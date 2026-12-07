@@ -320,7 +320,7 @@ func _construir(por_la_bajada: bool = false) -> void:
 		return
 	gen = DungeonGenerator.new()
 	# El tamaño del @export es el del piso 1; abajo el mapa crece (ver AREA_GROWTH).
-	var fl: float = escala_piso._factor_lineal_piso()
+	var fl: float = escala_piso._factor_lineal_piso() * DungeonGenerator.escala_cueva()
 	var w: int = roundi(float(ancho_celdas) * fl)
 	var h: int = roundi(float(alto_celdas) * fl)
 	var salas: int = roundi(float(max_salas) * escala_piso._factor_area_piso())
