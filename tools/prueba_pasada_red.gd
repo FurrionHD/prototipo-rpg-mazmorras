@@ -174,6 +174,25 @@ func _ready() -> void:
 	_ok(await j._hasta(func(): return Game.bolsa.total() < llevo, 10.0),
 		"subir sin salida NO sale gratis: pierdo botin (%d -> %d)" % [llevo, Game.bolsa.total()])
 
+	# 5) DESDE EL PUEBLO: ni pedir un piso "por la escalera" (no se viaja por ahi) ni un atajo que nadie ha abierto
+	Net.mover.salto_de_prueba = false
+	await j._hasta(func(): return Net._mi_lugar == "pueblo", 10.0)
+	await j._esperar(1.0)
+	Net.pisos.solicitar_piso(5, false)
+	await j._esperar(3.0)
+	_ok(Net._mi_lugar == "pueblo", "desde el pueblo, pedir el piso 5 sin la puerta: me quedo (%s)" % Net._mi_lugar)
+	var cerrado: int = -1
+	for p_ in Game.reloj_jefes.BOSSES:
+		if int(p_) > 1 and not Game.reloj_jefes.pisos_desbloqueados().has(int(p_)):
+			cerrado = int(p_)
+			break
+	if cerrado < 0:
+		print("  (todos los atajos abiertos: no se mira)")
+	else:
+		Net.pisos.solicitar_entrar(cerrado)
+		await j._hasta(func(): return Net._mi_lugar.begins_with("piso:"), 20.0)
+		_ok(Net._mi_lugar == "piso:1", "por la puerta, el atajo al %d sin su jefe caido: me deja en el 1 (%s)" % [cerrado, Net._mi_lugar])
+
 	await _fin()
 
 

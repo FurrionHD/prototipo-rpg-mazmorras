@@ -262,6 +262,15 @@ func _conceder_entrada(quien: int, piso: int = 1, volver := false) -> void:
 	# La ARENA de pruebas tambien pasa: es un piso mas para la red (ver Game.reloj_pisos.PISO_ARENA).
 	if not volver and piso != Game.reloj_pisos.PISO_ARENA and (piso <= 1 or not Game.reloj_jefes.BOSSES.has(piso)):
 		piso = 1
+	# (07/12) Por la puerta: el 1, los ATAJOS que de verdad estan abiertos (el jefe de ese piso caido en el mundo) y la arena
+	# solo con el panel. Antes valia cualquier piso de jefe, aunque nadie lo hubiera matado.
+	if not volver and quien != 1 and Net.soy_sala and piso > 1:
+		if piso == Game.reloj_pisos.PISO_ARENA and not _Vale.desarrollo():
+			print("[pisos] %d pide la arena sin el panel: al piso 1" % quien)
+			piso = 1
+		elif piso != Game.reloj_pisos.PISO_ARENA and not Game.reloj_jefes.pisos_desbloqueados().has(piso):
+			print("[pisos] %d pide el atajo al piso %d sin estar abierto: al piso 1" % [quien, piso])
+			piso = 1
 	# Alguien baja: el pueblo se recoloca (las cañas del muelle), igual para todos.
 	Net.renovar_semilla_pueblo()
 	# La EPOCA de la sesion se fija UNA vez y no la mueve entrar ni salir: la mazmorra persiste, asi

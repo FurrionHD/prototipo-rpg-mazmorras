@@ -120,7 +120,7 @@ func declarar() -> void:
 	if not Net.cartera._hay_sala() or _base.is_empty():
 		return
 	var ahora: Dictionary = _Dif.foto()
-	var dif: Dictionary = _Dif.restar(_base, ahora)
+	var dif: Dictionary = _Dif.sin_predicho(_Dif.restar(_base, ahora))
 	if dif.is_empty():
 		return
 	_base = ahora

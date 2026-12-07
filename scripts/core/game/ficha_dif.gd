@@ -35,6 +35,9 @@ const VIVO: Array[String] = ["current_hp", "current_mp",
 
 # Y de lo suelto: a quien lleva de los suyos, en que orden y quien es su artesano. No da nada: solo es elegir.
 const G_VIVO: Array[String] = ["lider_idx", "party", "artesanos"]
+# LO PREDICHO (07/12): lo que su juego mueve al momento para que no se note el retraso, pero lo lleva la SALA y le corrige
+# (el aguante: net/red/aguante_corregir.gd). Su juego no lo declara y, si llega, no es un rechazo: se tira sin mas.
+const PREDICHO: Array[String] = ["stamina"]
 
 const HERRAMIENTAS: Array[String] = ["equipped_pico", "equipped_hoz", "equipped_hacha", "equipped_cana", "equipped_lampara",
 	"equipped_cuchillo"]
@@ -202,6 +205,8 @@ static func solo_vivo(dif: Dictionary) -> Array:
 		for c in dif["j"][uid]:
 			if VIVO.has(c) or c == HUELLA:
 				d[c] = dif["j"][uid][c]
+			elif PREDICHO.has(c):
+				continue
 			else:
 				no.append("%s.%s" % [String(uid).left(6), c])
 		if not d.is_empty():
@@ -308,3 +313,15 @@ static func _aplicar_pj(pj: PersonajeData, d: Dictionary, mias: Dictionary) -> v
 			pj.equip_meta[String(c).trim_prefix("equipped_")] = Game.desgaste.meta_de(v) if v != null \
 				else Game.desgaste._meta_por_defecto()
 	Game.estados_mapa.refrescar_cache_estados(pj)
+
+
+# Quita de una diferencia lo PREDICHO (antes de declararla: no es suyo).
+static func sin_predicho(dif: Dictionary) -> Dictionary:
+	for uid in (dif.get("j", {}) as Dictionary).keys():
+		for c in PREDICHO:
+			(dif["j"][uid] as Dictionary).erase(c)
+		if (dif["j"][uid] as Dictionary).is_empty():
+			(dif["j"] as Dictionary).erase(uid)
+	if dif.has("j") and (dif["j"] as Dictionary).is_empty():
+		dif.erase("j")
+	return dif
