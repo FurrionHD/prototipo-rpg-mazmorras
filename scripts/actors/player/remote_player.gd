@@ -36,6 +36,7 @@ const CONTACTO_GOLPE := 0.55
 const CONTACTO_GOLPE_2M := 0.60
 
 var _objetivo := Vector2.INF   # ultimo destino recibido; INF = aun no ha llegado ninguno
+var _interp = preload("res://scripts/actors/player/interpolar_red.gd").new()   # (07/12, paso 5) se le ve ~100 ms en el pasado
 # LA POSE que llega por red (ver aplicar_pose). _golpe_seq = -1 hasta el primer paquete: asi el
 # estreno del cuerpo no se confunde con un golpe.
 var _modo: int = 1
@@ -316,7 +317,9 @@ func ir_a(pos: Vector2) -> void:
 	if _objetivo == Vector2.INF or global_position.distance_to(pos) > SALTO:
 		global_position = pos   # primer paquete o salto grande: aparecer alli, sin deslizarse
 		velocity = Vector2.ZERO # un teletransporte no es correr: que no lo "oigan" a kilometros
+		_interp.vaciar()
 	_objetivo = pos
+	_interp.meter(pos, Time.get_ticks_msec())
 
 
 func _physics_process(delta: float) -> void:
@@ -331,9 +334,13 @@ func _physics_process(delta: float) -> void:
 			_faena_impacto_remoto()
 	if _objetivo == Vector2.INF or delta <= 0.0:
 		return
-	# Lerp exponencial clasico hacia el ultimo objetivo: tapa el hueco entre paquetes.
 	var antes: Vector2 = global_position
-	global_position = global_position.lerp(_objetivo, 1.0 - exp(-SUAVIZADO * delta))
+	if not Net.soy_sala and not _interp.vacio():
+		# (07/12, paso 5) EN LOS JUEGOS: ~100 ms en el pasado, entre las dos posiciones que lo rodean (interpolar_red.gd).
+		global_position = _interp.donde(Time.get_ticks_msec())
+	else:
+		# EN LA SALA (y sin puntos): lerp hacia el ultimo objetivo; alli tiene que estar donde esta (lo ven los bichos).
+		global_position = global_position.lerp(_objetivo, 1.0 - exp(-SUAVIZADO * delta))
 	# VELOCIDAD derivada del propio movimiento. No es cosmetica: el OIDO del enemigo sale de
 	# velocity.length() (ver enemy.deteccion._detecta_a), asi que sin esto un jugador remoto seria
 	# COMPLETAMENTE silencioso y solo lo detectarian por el cono de vision.
