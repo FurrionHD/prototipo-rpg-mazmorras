@@ -11,6 +11,9 @@
 extends RefCounted
 
 const _Mineria := preload("res://scripts/core/faena/modelo_mineria.gd")
+const _Cosecha := preload("res://scripts/core/faena/modelo_cosecha.gd")
+const _Tala := preload("res://scripts/core/faena/modelo_tala.gd")
+const MODELOS := {"picar": _Mineria, "segar": _Cosecha, "talar": _Tala}
 const _Botin := preload("res://scripts/core/game/cartera_ops_botin.gd")
 
 const HOLGURA_MS := 750          # lo que puede adelantarse el reloj del jugador al de la sala
@@ -26,14 +29,14 @@ static func _quien() -> JugadorData:
 static func empezar(tipo: String, celda: Vector2i, piso: int) -> Dictionary:
 	var jd: JugadorData = _quien()
 	var peer: int = Net.cartera.peticionario
-	if jd == null or peer == 0 or tipo != "picar":
+	if jd == null or peer == 0 or not MODELOS.has(tipo):
 		return {}
 	if int(Net.recoleccion._vetas_ocupadas.get(Net.recoleccion._sitio(piso, celda), 0)) != peer:
 		return {}   # no te la han dado
 	var nodo: Node = _nodo(celda, piso)
-	if nodo == null or not nodo.es_veta():
+	if nodo == null or tipo != tipo_de(nodo):
 		return {}
-	var prm: Dictionary = _Mineria.params(nodo.material_data, piso, Game.utiles.pico())
+	var prm: Dictionary = MODELOS[tipo].params(nodo.material_data, piso, herramienta(tipo))
 	var semilla: int = randi()
 	_partidas[jd.id] = {"tipo": tipo, "celda": celda, "piso": piso, "prm": prm, "semilla": semilla,
 		"t0": Time.get_ticks_msec()}
@@ -52,10 +55,11 @@ static func acabar(cambios: Array) -> Dictionary:
 	for c in cambios:
 		if not (c is int) or int(c) < 0:
 			return {}
-	var mo = _Mineria.new()
+	var M = MODELOS[String(pa["tipo"])]
+	var mo = M.new()
 	mo.setup(nodo.material_data, pa["prm"], int(pa["semilla"]))
-	var pasos: int = mo.repetir(cambios, TOPE_PASOS)
-	var jugado_ms: int = int(float(pasos) * _Mineria.DT * 1000.0)
+	var pasos: int = _repetir(mo, cambios)
+	var jugado_ms: int = int(float(pasos) * M.DT * 1000.0)
 	if not mo.acabado or jugado_ms > Time.get_ticks_msec() - int(pa["t0"]) + HOLGURA_MS:
 		print("[faena] %s: partida que no cuadra (%s, %d ms jugados)" % [jd.id, "sin acabar" if not mo.acabado else "demasiado deprisa", jugado_ms])
 		return {}
@@ -64,9 +68,7 @@ static func acabar(cambios: Array) -> Dictionary:
 		_Botin.embolsar_recogido(item, _Botin._pasiva(_Botin.pasiva_de(nodo)))
 	var R = Game.recolectar
 	Net.recoleccion._registrar_agotado(pa["celda"], int(pa["piso"]), R.RESPAWN_RETRASO_DESPENSA if nodo.es_despensa() else 0.0)
-	# La FUERZA se entrena aunque la pieza salga rota, en proporcion a lo que llego a ceder (ver ganar_recoleccion).
-	Game.excelia.ganar_recoleccion("fuerza", Game.excelia.curva_reto(float(pa["prm"]["d_reto"]), R.MINERIA_PIVOTE,
-		R.MINERIA_SLOPE, R.MINERIA_RETO_MAX), R.GAIN_FUERZA_MINERIA, R.RETO_MAX_FISICO, mo.progreso_frac(), not item.se_pierde())
+	M.pagar(pa["prm"], mo.progreso_frac(), not item.se_pierde())   # la excelia de su oficio, aqui (ya no la pone su juego)
 	return {"calidad": int(item.calidad), "progreso": mo.progreso_frac()}
 
 
@@ -76,6 +78,32 @@ static func cancelar() -> bool:
 	if jd != null:
 		_partidas.erase(jd.id)
 	return true
+
+
+# Que minijuego es este recolectable, y con que herramienta (la puesta en SU ficha).
+static func tipo_de(nodo: Node) -> String:
+	return "picar" if nodo.es_veta() else ("talar" if nodo.es_madera() else "segar")
+
+
+static func herramienta(tipo: String) -> ToolData:
+	match tipo:
+		"picar": return Game.utiles.pico()
+		"talar": return Game.utiles.hacha()
+	return Game.utiles.hoz()
+
+
+# LA REPETICION: 'cambios' son los pasos en que la tecla CAMBIA, desde como empieza (INICIAL_PULSADO). Los pasos jugados.
+static func _repetir(mo, cambios: Array) -> int:
+	var pulsado: bool = mo.INICIAL_PULSADO
+	var k: int = 0
+	var n: int = 0
+	while n < TOPE_PASOS and not mo.acabado:
+		while k < cambios.size() and int(cambios[k]) <= n:
+			pulsado = not pulsado
+			k += 1
+		mo.paso(pulsado)
+		n += 1
+	return n
 
 
 static func _nodo(celda: Vector2i, piso: int) -> Node:

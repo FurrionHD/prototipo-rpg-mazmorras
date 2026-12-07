@@ -9,6 +9,7 @@
 extends RefCounted
 
 const DT := 1.0 / 120.0        # un paso del minijuego (la pantalla mete los que quepan en cada fotograma)
+const INICIAL_PULSADO := false # empieza al SOLTAR la tecla del arranque
 const GOLPES_MARGEN := 4       # golpes que aguanta la veta por encima de los necesarios
 const GRIETAS_ROTO := 3
 const MARGEN_FRANJA := 0.12    # cuanto se mueve la franja alrededor de donde la pone la dificultad
@@ -45,6 +46,13 @@ static func params(m: MaterialData, piso: int, p: ToolData) -> Dictionary:
 	vel = clampf(vel, R.MINERIA_CARGA_MIN, R.MINERIA_CARGA_MAX)   # el techo AL FINAL, con el piso ya dentro
 	var g: int = maxi(2, clampi(roundi(R.MINERIA_GOLPES_BASE * d), 2, 8) - int(tm["golpes_menos"]))
 	return {"d": d, "d_reto": d_reto, "ancho": ancho, "ini": ini, "carga": vel, "golpes": g}
+
+
+# Lo que se cobra (la FUERZA): se entrena aunque la pieza salga rota, en proporcion a lo que llego a ceder.
+static func pagar(prm: Dictionary, prog: float, logrado: bool) -> void:
+	var R = Game.recolectar
+	Game.excelia.ganar_recoleccion("fuerza", Game.excelia.curva_reto(float(prm["d_reto"]), R.MINERIA_PIVOTE, R.MINERIA_SLOPE,
+		R.MINERIA_RETO_MAX), R.GAIN_FUERZA_MINERIA, R.RETO_MAX_FISICO, prog, logrado)
 
 
 func setup(m: MaterialData, prm: Dictionary, semilla: int) -> void:
@@ -108,17 +116,3 @@ func calidad() -> int:
 
 func progreso_frac() -> float:
 	return clampf(progreso / float(maxi(1, golpes_necesarios)), 0.0, 1.0)
-
-
-# LA REPETICION (en la sala): 'cambios' son los pasos en que la tecla CAMBIA (empieza suelta). Devuelve los pasos jugados.
-func repetir(cambios: Array, tope_pasos: int) -> int:
-	var pulsado := false
-	var k: int = 0
-	var n: int = 0
-	while n < tope_pasos and not acabado:
-		while k < cambios.size() and int(cambios[k]) <= n:
-			pulsado = not pulsado
-			k += 1
-		paso(pulsado)
-		n += 1
-	return n

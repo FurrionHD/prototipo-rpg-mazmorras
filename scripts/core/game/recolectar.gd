@@ -527,16 +527,10 @@ func start_mineria(nodo) -> void:
 	_abrir_faena("picar", nodo, ex, p)
 
 
-func _on_mineria_finished(item: MaterialItem, progreso: float, nodo, ex) -> void:
+func _on_mineria_finished(item: MaterialItem, progreso: float, nodo, ex = null) -> void:
 	# (07/12) CON SALA, la pieza y la Fuerza las saca ELLA repitiendo mis pulsaciones (faena_cliente.gd).
 	if _Faenas.con_sala():
-		_cerrar_recoleccion(nodo, item == null)
-		if item == null:
-			_Faenas.cancelar()
-			return
-		var r: Dictionary = await _Faenas.acabar(ex.cambios())
-		if r.is_empty():
-			Net._toast("La sala no ha dado por buena la faena.")
+		await _Faenas.acabar_con_sala(nodo, item, ex)
 		return
 	_cerrar_recoleccion(nodo, item == null)
 	if item == null or not await _cobrar_recogido(item, nodo):
@@ -572,41 +566,25 @@ func start_herboristeria(nodo) -> void:
 		return
 	var m: MaterialData = nodo.material_data
 	var h: ToolData = Game.utiles.hoz()
-	var tm: Dictionary = Game.utiles.tool_mods(h)
-
-	# La que arma el minijuego y la que paga la excelia. Ver _reto_recoleccion.
-	var d: float = _reto_recoleccion(_exigencia_material(m), Game.excelia.stat_consolidado_eff("destreza"),
-		HERB_DESTREZA_FLOOR, float(tm["afinidad"]))
-	var d_reto: float = _reto_recoleccion(_exigencia_material(m), float(Game.excelia.stat_total("destreza")),
-		HERB_DESTREZA_FLOOR, float(tm["afinidad"]))
-
-	var nucleo: float = clampf(HERB_BASE_NUCLEO / d, 0.015, 0.14)
-	var borde: float = nucleo * HERB_BORDE_MULT
-	# El techo (HERB_VEL_MAX) estaba declarado pero NO se aplicaba: la pasada podia dispararse
-	# con el piso y volverse imposible de seguir con la vista, que es justo lo que el techo
-	# existia para evitar. Ahora se aplica, y con el suelo comun al otro lado.
-	var vel: float = HERB_BASE_VEL \
-		* clampf(d, RECOLECCION_VEL_RETO_MIN, RECOLECCION_VEL_RETO_MAX) \
-		+ 0.05 * float(Game.current_floor - 1)
-	vel = minf(vel, HERB_VEL_MAX)
-	# Mas cortes (tope 8, antes 5) para compensar el techo de velocidad mas bajo (HERB_VEL_MAX):
-	# un material exigente pide mas tallos seguibles en vez de una sola pasada imposible.
-	var cortes: int = clampi(2 + floori(d), 2, 8) - int(tm["golpes_menos"])
-	cortes = maxi(2, cortes)
-
-	_last_reco_reto = d_reto
-	print("[reco] herboristeria %s · piso %d · Destreza %.0f (crudo %d) · exigencia %.0f -> reto %.2f (paga %.2f)  (nucleo %.3f, vel %.2f, cortes %d)%s" % [
-		m.nombre, Game.current_floor, Game.excelia.stat_consolidado_eff("destreza"), Game.excelia.stat_total("destreza"),
-		_exigencia_material(m), d, d_reto, nucleo, vel, cortes,
-		_log_herramienta(h, tm)])
+	var r: Dictionary = await _Faenas.empezar("segar", nodo, m, h)   # (07/12) la partida la da la sala (faena_cliente.gd)
+	if r.is_empty() or Game._active_layer != null or not is_instance_valid(nodo):
+		return
+	var prm: Dictionary = r["prm"]
+	_last_reco_reto = float(prm["d_reto"])
+	print("[reco] herboristeria %s · piso %d · reto %.2f (paga %.2f)  (nucleo %.3f, vel %.2f, cortes %d)%s" % [
+		m.nombre, Game.current_floor, float(prm["d"]), float(prm["d_reto"]), float(prm["nucleo"]), float(prm["vel"]),
+		int(prm["cortes"]), _log_herramienta(h, Game.utiles.tool_mods(h))])
 	var ex: Control = _harvest_script.new()
 	ex.process_mode = Node.PROCESS_MODE_ALWAYS
-	ex.setup(m, cortes, nucleo, borde, vel)
-	ex.recoleccion_finished.connect(_on_herboristeria_finished.bind(nodo))
+	ex.setup(m, prm, int(r["semilla"]))
+	ex.recoleccion_finished.connect(_on_herboristeria_finished.bind(nodo, ex))
 	_abrir_faena("segar", nodo, ex, h)
 
 
-func _on_herboristeria_finished(item: MaterialItem, progreso: float, nodo) -> void:
+func _on_herboristeria_finished(item: MaterialItem, progreso: float, nodo, ex = null) -> void:
+	if _Faenas.con_sala():
+		await _Faenas.acabar_con_sala(nodo, item, ex)
+		return
 	_cerrar_recoleccion(nodo, item == null)
 	if item == null or not await _cobrar_recogido(item, nodo):
 		return
@@ -624,44 +602,25 @@ func start_talado(nodo) -> void:
 		return
 	var m: MaterialData = nodo.material_data
 	var a: ToolData = Game.utiles.hacha()
-	var tm: Dictionary = Game.utiles.tool_mods(a)
-
-	# La que arma el minijuego y la que paga la excelia. Ver _reto_recoleccion.
-	var d: float = _reto_recoleccion(_exigencia_material(m), Game.excelia.stat_consolidado_eff("agilidad"),
-		TALA_AGILIDAD_FLOOR, float(tm["afinidad"]))
-	var d_reto: float = _reto_recoleccion(_exigencia_material(m), float(Game.excelia.stat_total("agilidad")),
-		TALA_AGILIDAD_FLOOR, float(tm["afinidad"]))
-
-	# La Agilidad ensancha la ventana del hachazo y frena el tempo. El hacha, al bajar la dificultad,
-	# hace las dos cosas a la vez y ademas quita hachazos: por eso se nota como "esta hacha va
-	# conmigo" y no como un numerito suelto (ver Upgrades.TOOL_AFINIDAD_TIER).
-	var ancho: float = clampf(TALA_BASE_VENTANA / d, 0.05, 0.26)
-	var tempo: float = TALA_BASE_TEMPO \
-		* clampf(d, RECOLECCION_VEL_RETO_MIN, RECOLECCION_VEL_RETO_MAX) \
-		+ 0.05 * float(Game.current_floor - 1)
-	tempo = minf(tempo, TALA_TEMPO_MAX)
-	# SUELO 2, como la mineria y la herboristeria. Era 4, y sin ninguna razon escrita: el talado era
-	# el unico de los tres con suelo propio. Lo malo no era el tronco de inicio, era que ese 4 se
-	# comia el -N de la herramienta justo arriba — una hacha EPICA y una PRISTINA de veta profunda
-	# daban los mismos 4 hachazos en las CUATRO maderas, o sea que la mejor del juego no se
-	# distinguia de una decente. Con 2 se separan, y el material facil se despacha igual de rapido
-	# que una veta de cobre o un tallo, que es lo coherente.
-	var hachazos: int = clampi(roundi(TALA_HACHAZOS_BASE * d), 2, 9) - int(tm["golpes_menos"])
-	hachazos = maxi(2, hachazos)
-
-	_last_reco_reto = d_reto
-	print("[reco] talado %s · piso %d · Agilidad %.0f (crudo %d) · exigencia %.0f -> reto %.2f (paga %.2f)  (ventana %.3f, tempo %.2f, hachazos %d)%s" % [
-		m.nombre, Game.current_floor, Game.excelia.stat_consolidado_eff("agilidad"), Game.excelia.stat_total("agilidad"),
-		_exigencia_material(m), d, d_reto, ancho, tempo, hachazos,
-		_log_herramienta(a, tm)])
+	var r: Dictionary = await _Faenas.empezar("talar", nodo, m, a)   # (07/12) la partida la da la sala (faena_cliente.gd)
+	if r.is_empty() or Game._active_layer != null or not is_instance_valid(nodo):
+		return
+	var prm: Dictionary = r["prm"]
+	_last_reco_reto = float(prm["d_reto"])
+	print("[reco] talado %s · piso %d · reto %.2f (paga %.2f)  (ventana %.3f, tempo %.2f, hachazos %d)%s" % [
+		m.nombre, Game.current_floor, float(prm["d"]), float(prm["d_reto"]), float(prm["ancho"]), float(prm["vel"]),
+		int(prm["hachazos"]), _log_herramienta(a, Game.utiles.tool_mods(a))])
 	var ex: Control = _talado_script.new()
 	ex.process_mode = Node.PROCESS_MODE_ALWAYS
-	ex.setup(m, hachazos, ancho, tempo)
-	ex.talado_finished.connect(_on_talado_finished.bind(nodo))
+	ex.setup(m, prm, int(r["semilla"]))
+	ex.talado_finished.connect(_on_talado_finished.bind(nodo, ex))
 	_abrir_faena("talar", nodo, ex, a)
 
 
-func _on_talado_finished(item: MaterialItem, progreso: float, nodo) -> void:
+func _on_talado_finished(item: MaterialItem, progreso: float, nodo, ex = null) -> void:
+	if _Faenas.con_sala():
+		await _Faenas.acabar_con_sala(nodo, item, ex)
+		return
 	_cerrar_recoleccion(nodo, item == null)
 	if item == null or not await _cobrar_recogido(item, nodo):
 		return
