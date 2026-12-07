@@ -209,19 +209,7 @@ func _limitar(dif: Dictionary, peer: int) -> bool:
 			continue
 		corto = _Vida.recortar(pj, d, _en_pueblo(peer)) or corto
 		corto = _Vida.platos(pj, d) or corto
-		var ahora: float = Time.get_ticks_msec() / 1000.0
-		var c: Array = _cupo.get(uid, [CUPO_MAX, ahora])
-		var queda: float = minf(CUPO_MAX, float(c[0]) + (ahora - float(c[1])) * CUPO_SEG)
-		if d.has("ability_internal"):
-			var nuevo: Dictionary = pj.ability_internal.duplicate()
-			for s in nuevo:
-				var sube: float = maxf(0.0, float((d["ability_internal"] as Dictionary).get(s, 0.0)) - float(nuevo[s]))
-				corto = corto or sube > queda + 0.001
-				sube = minf(sube, queda)
-				queda -= sube
-				nuevo[s] = float(nuevo[s]) + sube
-			d["ability_internal"] = nuevo
-		_cupo[uid] = [queda, ahora]
+		# (07/12) la experiencia ya no la declara su juego (ficha_dif.VIVO): fuera su cupo
 	return corto
 
 

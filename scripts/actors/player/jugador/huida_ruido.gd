@@ -68,6 +68,8 @@ var _oscuridad_acum: float = 0.0
 func _tick_oscuridad(delta: float) -> void:
 	if Game.current_floor <= 0 or Game.en_pelea.combate_activo():
 		return
+	if Net.cartera._hay_sala():
+		return   # (07/12, posicion paso 6) con sala la cuenta ELLA con la sombra (net/red/excelia_andar_sala.gd)
 	var paso: float = _jug.velocity.length() * delta
 	if paso <= 0.0:
 		return
@@ -124,6 +126,8 @@ func _tick_huida() -> void:
 	var nivel: int = _nivel_enemigo_nodo(_huida_perseguidor)
 	while _huida_acum >= _HUIDA_TICK:
 		_huida_acum -= _HUIDA_TICK
+		if Net.cartera._hay_sala():
+			continue   # (07/12, posicion paso 6) con sala la paga ELLA con la sombra (net/red/excelia_andar_sala.gd)
 		# Entrena el GRUPO ENTERO, no solo el lider: huir corre todo el mundo y el aguante lo pagan
 		# los tres (ver _tick_aguante_companeros), asi que seria absurdo que la Agilidad se la
 		# quedara el que va delante. Mismo criterio que el combate, que ya reparte por persona.

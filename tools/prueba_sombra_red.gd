@@ -26,6 +26,9 @@ func _ready() -> void:
 		_ok(false, "entro en la arena")
 		await _fin()
 		return
+	var lider: PersonajeData = Game.grupo.lider()
+	var vol0: float = float(lider.ability_internal.get("voluntad", 0.0))
+	var osc: float = Game.excelia.oscuridad_actual()
 	# Un rato andando en cada direccion (las paredes pararan alguna), corriendo y con sigilo.
 	for paso in [[&"move_right", ""], [&"move_down", "correr"], [&"move_left", ""], [&"move_up", "sigilo"], [&"move_right", "correr"],
 			[&"move_down", ""], [&"move_left", "correr"]]:
@@ -41,6 +44,11 @@ func _ready() -> void:
 	var u: Dictionary = Net.mover.ultimo
 	print("  sombra: %s" % str(u))
 	_ok(int(u.get("n", 0)) >= 30, "la sala ha movido mi sombra con lo que le mando (%d lotes)" % int(u.get("n", 0)))
+	# (paso 6) LA OSCURIDAD LA PAGA LA SALA: andando a oscuras sube la Voluntad (su juego ya no la suma por su cuenta).
+	var vol1: float = float(lider.ability_internal.get("voluntad", 0.0))
+	print("  oscuridad %.2f, Voluntad %.3f -> %.3f" % [osc, vol0, vol1])
+	if osc > 0.05:
+		_ok(vol1 > vol0, "andando a oscuras la sala me sube la Voluntad (%.3f -> %.3f)" % [vol0, vol1])
 	# (2b, 2c) lo que frena y el agotado los saca la sala de mi ficha y de su aguante: tienen que coincidir SIEMPRE.
 	_ok(int(u.get("distinto", -1)) == 0, "la sala saca el mismo freno que yo (%d pasos distintos)" % int(u.get("distinto", -1)))
 	_ok(int(u.get("agot_distinto", -1)) == 0, "y el mismo agotado (%d pasos distintos)" % int(u.get("agot_distinto", -1)))

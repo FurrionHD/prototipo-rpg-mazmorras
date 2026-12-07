@@ -15,6 +15,7 @@ const _Mover := preload("res://scripts/core/mover/modelo_mover.gd")
 const _Montar := preload("res://scripts/core/game/ficha_montar.gd")
 const _CarteraJd := preload("res://scripts/core/game/cartera_jd.gd")
 const _Aguante := preload("res://scripts/net/red/aguante_sala.gd")   # (2c) el aguante del grupo, en la sala
+const _Andar := preload("res://scripts/net/red/excelia_andar_sala.gd")   # (6) la experiencia de huir y de la oscuridad
 const MULT_CADA_MS := 1000      # lo que frena de su ficha se recalcula cada segundo (no cambia mas deprisa)
 
 const LOTE := 6                 # pasos por envio (10 al segundo a 60 de fisica)
@@ -146,6 +147,7 @@ func _andar(peer: int, paq: PackedByteArray, pos: Vector2, n0: int = 0) -> void:
 		s["pelea_ms"] = ahora_ms   # (lo que hace valer un salto: la pelea mueve el cuerpo por su cuenta)
 	var salto_vale: bool = ahora_ms - int(s.get("pelea_ms", -SALTO_VALE_MS)) < SALTO_VALE_MS 		or ahora_ms - int(s.get("creada_ms", 0)) < SALTO_VALE_MS
 	var dt: float = 1.0 / float(Engine.physics_ticks_per_second)
+	var corre_ultimo: bool = false
 	for e in lote:
 		if not (e is Array) or (e as Array).size() < 10:
 			return
@@ -175,6 +177,7 @@ func _andar(peer: int, paq: PackedByteArray, pos: Vector2, n0: int = 0) -> void:
 				continue
 			s["saltos_no"] = int(s.get("saltos_no", 0)) + 1   # sin motivo: no se cree; se anda normal y se le corrige
 		var antes_paso: Vector2 = cu.global_position
+		corre_ultimo = bool(v["corre"])
 		cu.move_and_slide()
 		# LAS ZONAS DE PELEA DE OTROS (como arena_mapa.frenar_en_zonas_ajenas en su juego): no se entra en ellas andando.
 		for z in (_zonas.get(lugar, {}) as Dictionary).values():
@@ -190,8 +193,13 @@ func _andar(peer: int, paq: PackedByteArray, pos: Vector2, n0: int = 0) -> void:
 				cu.global_position.distance_to(e[10]), str(cu.global_position), str(v["vel"]), str(choques), String(e[11]), str(e[10])])
 			# (ya no se recoloca: desde el paso 3 la que manda es ELLA)
 		_Aguante.paso(s, bool(v["corre"]) and hay_peligro, dt)
+		_Andar.paso_oscuridad(s, cu.global_position.distance_to(antes_paso))
 	if MANDA:
 		_donde.rpc_id(peer, n0 + (lote as Array).size() - 1, cu.global_position)   # (paso 3-4) aqui estas
+	# (6) LA EXPERIENCIA DE ANDAR: la huida (una vez por lote) y lo que se pague, con su ficha puesta (se la manda)
+	_Andar.lote_huida(s, peer, cu, corre_ultimo)
+	if _Andar.pendiente(s) and not Net.ficha.en_accion:
+		Net.ficha.en_la_ficha(String(Net._identidades.get(peer, "")), func(): _Andar.pagar(s))
 	var err: float = cu.global_position.distance_to(pos)
 	if err > SALTO and salto_vale:
 		s["saltos"] = int(s["saltos"]) + 1
@@ -272,6 +280,7 @@ func _mult_sala(peer: int, lugar: String, agotado: bool, s: Dictionary) -> float
 		lento = minf(lento, Game.excelia.agilidad_speed_mult(pj, piso))
 	var normal: float = base * Game.excelia.agilidad_speed_mult(Game.grupo.lider(), piso)
 	_Aguante.refrescar(s)   # (2c) maximos y recuperacion del aguante de cada uno, con su ficha puesta
+	_Andar.refrescar(s)     # (6) cuanta oscuridad le rodea (su farolillo)
 	_Montar.desmontar(jd, puesto)
 	Net.ficha.en_accion = false
 	Net.cartera._vaciar_game()

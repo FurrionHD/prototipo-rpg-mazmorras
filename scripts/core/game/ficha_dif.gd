@@ -26,11 +26,10 @@ const HUELLA := "@foto"
 # (07/12) Ni los ESTADOS ni las CURAS de pocion (heal_*, mana_heal_*): salen de la pelea y de las acciones en la sala, y en el
 # mapa los gasta su reloj (reloj_sala.gd). Ni la IMBUICION, la MUNICION cargada y el FOCO (07/12): salen de la pelea (que
 # corre en la sala) y la imbuicion del mapa la pone magia_mapa (en la sala); al caer los borra ella (net_ficha.ha_caido).
-# (07/12) Ni la EXPERIENCIA DE HECHIZOS Y FRASES (hechizos_exp, recitado_exp): la cuentan la pelea, los encargos y las magias
-# del mapa, todo en la sala. La de las Stats (ability_internal) sigue aqui por el ruido al huir y la oscuridad (van con la
-# posicion); la de los minijuegos ya la pone la sala (scripts/core/faena/).
+# (07/12) Ni la EXPERIENCIA: la de hechizos y frases la cuentan la pelea, los encargos y las magias del mapa; la de las Stats
+# (ability_internal) la pelea, los minijuegos (scripts/core/faena/) y, andando, la huida y la oscuridad
+# (net/red/excelia_andar_sala.gd, con la sombra). Todo en la sala.
 const VIVO: Array[String] = ["current_hp", "current_mp", "stamina",
-	"ability_internal",   # (con tope: net_ficha._limitar)
 	"nombre", "color", "metalico", "color_alpha", "aspecto"]   # (y su cara: se cambia en el hogar y no da nada)
 
 # Y de lo suelto: a quien lleva de los suyos, en que orden y quien es su artesano. No da nada: solo es elegir.
