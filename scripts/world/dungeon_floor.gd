@@ -24,6 +24,8 @@ class_name DungeonFloor
 @export var ancho_celdas: int = 100
 @export var alto_celdas: int = 60
 @export var max_salas: int = 14
+# (07/12, el jefe) EL LAGO NO SALE EN TODOS LOS PISOS: en cada uno, con esta probabilidad (de la semilla) y nunca en dos seguidos.
+@export var lago_prob: float = 0.35
 @export var sala_min: Vector2i = Vector2i(8, 6)
 @export var sala_max: Vector2i = Vector2i(18, 12)
 # Pasillo de 3 celdas (96 px) = cabeis tu y un bicho, y puedes esquivarlo. A 1 celda el

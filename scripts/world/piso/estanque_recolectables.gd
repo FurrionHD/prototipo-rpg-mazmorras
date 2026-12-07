@@ -48,8 +48,25 @@ func _sala_central() -> Rect2i:
 #
 #  "Uno por piso, SIEMPRE" vive entero AQUI: el dia que quiera que sea probabilistico, o que solo
 #  aparezca a partir del piso N, es esta funcion y nada mas.
+# (07/12, el jefe) ¿TIENE LAGO el piso 'piso'? Con 'prob' de la semilla del mundo ('base') y NUNCA EN DOS SEGUIDOS: se mira
+# piso a piso desde el 1 (cada uno sabe si el de arriba lo tuvo sin que nada viaje por la red: todos ven lo mismo).
+static func hay_lago(base: int, piso: int, prob: float) -> bool:
+	var antes: bool = false
+	var ahora: bool = false
+	for n in range(1, maxi(piso, 1) + 1):
+		var rng := RandomNumberGenerator.new()
+		rng.seed = base + n * 7919 + 3141
+		ahora = not antes and rng.randf() < prob
+		antes = ahora
+	return ahora
+
+
 func _elegir_estanque() -> void:
 	if _piso.gen == null or _piso.gen.salas.is_empty():
+		return
+	var base: int = _piso.geometria._semilla_del_piso() - _piso._numero() * 7919
+	if not hay_lago(base, _piso._numero(), float(_piso.lago_prob)):
+		print("[mazmorra] piso ", _piso._piso_construido, ": este piso no tiene lago (", int(_piso.lago_prob * 100.0), " %, nunca dos seguidos)")
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = _piso.geometria._semilla_del_piso() + 2027
