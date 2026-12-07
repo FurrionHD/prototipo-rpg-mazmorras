@@ -21,24 +21,57 @@ const LOTE := 6                 # pasos por envio (10 al segundo a 60 de fisica)
 const SALTO := 48.0             # mas que esto: no es error de andar, es que le han colocado (cambio de piso, recolocar)
 const CONTAR_CADA_MS := 2000    # cada cuanto le cuenta la sala a cada uno como va su sombra
 const MAX_POR_LOTE := 60        # (lo que se acepta de un golpe)
+const SALTO_VALE_MS := 4000     # un salto solo vale si acaba de entrar al piso o de salir de una pelea (en ese rato)
+# EL INTERRUPTOR DEL PASO 3-4 (07/12): con false la sala SOLO MIDE (no corrige a nadie ni cambia la posicion que reenvia).
+# Apagado hasta cerrar lo que queda: en unas pasadas corregia de mas andando normal (saltos que su juego no marca: ¿la sombra
+# se recrea?), y abrir el panel deja Net.ficha.trampas puesto para siempre (los saltos "del panel" valdrian siempre).
+const MANDA := false
+
+# PASO 3-4 (07/12): LA SALA MANDA. Tras cada lote contesta donde esta la sombra (_donde) y su juego se corrige por la
+# diferencia (casi nunca: van clavados); a los demas les reenvia la posicion de la SOMBRA (net_jugadores._rel_estado), no
+# la que diga su juego. Las velocidades base son las de la sala (modelo_mover.WALK...). Los SALTOS (entrar a un piso, que te
+# recoloquen) aun los decide su juego: se cuentan y la sombra se pone donde dice (lo siguiente: que los haga la sala).
 
 # --- su juego ---
 var _lote: Array = []           # [dir, correr, sigilo, agotado, golpeando, vel_max (walk*mult*freno), sneak, run]
 var _n: int = 0
 var ultimo: Dictionary = {}     # lo que la sala dijo de mi sombra: {medio, max, saltos, n}
+var _hist: Dictionary = {}      # paso -> donde quede (para corregirme con lo que diga la sala)
+var _cuerpo: WeakRef = null     # mi jugador
+var correcciones: int = 0       # cuantas veces me ha corregido la sala (y cuanto, la ultima)
+var _salto: bool = false        # me acaban de colocar (recolocar): el siguiente paso lo dice
+var _ultimo_fis: int = -1       # el ultimo paso de fisica en que anduve: si hay hueco (pelea, menu), lo siguiente es un SALTO
+var _ult_pos: Vector2 = Vector2.INF   # donde acabe el paso anterior: si empiezo en otro sitio, algo me ha movido (un SALTO)
+var ultima_correccion: float = 0.0
 
 # --- la sala ---
 var _sombras: Dictionary = {}   # peer -> {"cuerpo": CharacterBody2D, "lugar", "n", "suma", "max", "saltos", "t"}
 
 
 # EN SU JUEGO, cada paso de fisica en un piso (player._physics_process): lo que acaba de mover.
-func apuntar(dir: Vector2, correr: bool, sigilo: bool, agotado: bool, prm: Dictionary, pos: Vector2) -> void:
+func apuntar(dir: Vector2, correr: bool, sigilo: bool, agotado: bool, prm: Dictionary, pos: Vector2, cuerpo: Node2D = null) -> void:
+	if cuerpo != null:
+		_cuerpo = weakref(cuerpo)
 	if not Net.cartera._hay_sala() or not Net._mi_lugar.begins_with("piso:"):
 		_lote.clear()
 		return
+	# Un HUECO sin andar (una pelea, que mueve el cuerpo por su cuenta; un menu): el primer paso de despues es un salto.
+	var f: int = Engine.get_physics_frames()
+	if _ultimo_fis >= 0 and f - _ultimo_fis > 2:
+		_salto = true
+	_ultimo_fis = f
+	var cu0 = _cuerpo.get_ref() if _cuerpo != null else null
+	if cu0 != null and _ult_pos != Vector2.INF and pos.distance_to(_ult_pos) > float(prm.get("walk", 100.0)) * 2.0 / 60.0 * 3.0:
+		_salto = true   # me he movido mas de lo que se anda en un paso: algo me ha colocado
+	_ult_pos = pos
+	if _hist.size() > 4000:
+		_hist.clear()   # (la sala no contesta: no se guarda para siempre)
+	_hist[_n + _lote.size()] = pos
 	_lote.append([dir, correr, sigilo, agotado, bool(prm.get("golpeando", false)), float(prm.get("walk", 0.0)),
 		float(prm.get("sneak", 1.0)), float(prm.get("run", 1.0)), float(prm.get("mult", 1.0)), float(prm.get("freno", 1.0)),
-		pos, String(prm.get("choque", ""))])   # (para medir: donde quedo y con que choco en ESTE paso)
+		pos, String(prm.get("choque", "")), (2 if Net.ficha.trampas else 1) if _salto else 0])
+		# (donde quedo y con que choco en ESTE paso; y si fue un SALTO: 1, o 2 con las trampas del panel puestas)
+	_salto = false
 	if _lote.size() >= LOTE:
 		_pasos.rpc_id(1, _n, var_to_bytes(_lote), pos)
 		_n += _lote.size()
@@ -50,20 +83,26 @@ func _pasos(n0: int, paq: PackedByteArray, pos: Vector2) -> void:
 	if not (Net.es_host and Net.soy_sala):
 		return
 	# Se andan en el siguiente PASO DE FISICA: move_and_slide fuera de el usa el tiempo del fotograma, no el de la fisica.
-	_cola.append([multiplayer.get_remote_sender_id(), paq, pos])
+	_cola.append([multiplayer.get_remote_sender_id(), paq, pos, n0])
 
 
 var _cola: Array = []   # (sala) lotes que esperan al paso de fisica: [peer, paq, pos]
 
 
 func _physics_process(_delta: float) -> void:
+	# Quien esta peleando (aunque no ande): al acabar, el salto de su cuerpo vale un rato (SALTO_VALE_MS).
+	if not _sombras.is_empty():
+		var ahora: int = Time.get_ticks_msec()
+		for peer in _sombras:
+			if Net.peleas.peer_en_pelea(peer):
+				_sombras[peer]["pelea_ms"] = ahora
 	var cola: Array = _cola
 	_cola = []
 	for c in cola:
-		_andar(int(c[0]), c[1], c[2])
+		_andar(int(c[0]), c[1], c[2], int(c[3]))
 
 
-func _andar(peer: int, paq: PackedByteArray, pos: Vector2) -> void:
+func _andar(peer: int, paq: PackedByteArray, pos: Vector2, n0: int = 0) -> void:
 	var lote = bytes_to_var(paq)
 	if not (lote is Array) or (lote as Array).size() > MAX_POR_LOTE:
 		return
@@ -77,6 +116,10 @@ func _andar(peer: int, paq: PackedByteArray, pos: Vector2) -> void:
 		return
 	var suelo: Node = PisoVivo.primero_de(cu, &"dungeon_floor")
 	var hay_peligro: bool = _Aguante.peligro(peer, cu)   # (2c) una vez por lote: correr con peligro cansa
+	var ahora_ms: int = Time.get_ticks_msec()
+	if Net.peleas.peer_en_pelea(peer):
+		s["pelea_ms"] = ahora_ms   # (lo que hace valer un salto: la pelea mueve el cuerpo por su cuenta)
+	var salto_vale: bool = ahora_ms - int(s.get("pelea_ms", -SALTO_VALE_MS)) < SALTO_VALE_MS 		or ahora_ms - int(s.get("creada_ms", 0)) < SALTO_VALE_MS
 	var dt: float = 1.0 / float(Engine.physics_ticks_per_second)
 	for e in lote:
 		if not (e is Array) or (e as Array).size() < 10:
@@ -92,9 +135,20 @@ func _andar(peer: int, paq: PackedByteArray, pos: Vector2) -> void:
 			s["distinto"] = int(s.get("distinto", 0)) + 1
 			if int(s["distinto"]) <= 3:   # (las primeras, para ver por que)
 				print("[sombra] freno distinto: su juego mult %.4f suelo %.4f | sala mult %.4f suelo %.4f (agot %s)" % [float(e[8]), float(e[9]), mult, freno, agot])
-		var v: Dictionary = _Mover.velocidad(e[0], bool(e[1]), bool(e[2]), agot, {"walk": e[5], "sneak": e[6],
-			"run": e[7], "mult": mult, "freno": freno, "golpeando": e[4]})
+		var dir: Vector2 = e[0] if e[0] is Vector2 else Vector2.ZERO
+		if dir.length() > 1.0:
+			dir = dir.normalized()   # (el mando no da mas de 1)
+		var v: Dictionary = _Mover.velocidad(dir, bool(e[1]), bool(e[2]), agot, {"walk": _Mover.WALK, "sneak": _Mover.SNEAK,
+			"run": _Mover.RUN, "mult": mult, "freno": freno, "golpeando": e[4]})
 		cu.velocity = v["vel"]
+		if (e as Array).size() >= 13 and int(e[12]) > 0 and e[10] is Vector2:
+			# Con motivo (entrar al piso, salir de una pelea) o con las TRAMPAS DEL PANEL (el jefe: el panel siempre puede).
+			if salto_vale or (int(e[12]) == 2 and Net.ficha.PANEL_DESARROLLO):
+				cu.global_position = e[10]   # un SALTO con motivo (entrar al piso, salir de una pelea): se acepta y se cuenta
+				s["saltos"] = int(s["saltos"]) + 1
+				_Aguante.paso(s, false, dt)
+				continue
+			s["saltos_no"] = int(s.get("saltos_no", 0)) + 1   # sin motivo: no se cree; se anda normal y se le corrige
 		cu.move_and_slide()
 		if (e as Array).size() >= 12 and int(s.get("pistas", 0)) < 6 and cu.global_position.distance_to(e[10]) > 1.0:
 			s["pistas"] = int(s.get("pistas", 0)) + 1   # LA PRIMERA VEZ QUE SE SEPARAN: con que ha chocado cada uno
@@ -104,12 +158,16 @@ func _andar(peer: int, paq: PackedByteArray, pos: Vector2) -> void:
 				choques.append(String(c.name) if c is Node else str(c))
 			print("[sombra] se separa %.1f px en %s (vel %s): la sala choca con %s; su juego con '%s' y esta en %s" % [
 				cu.global_position.distance_to(e[10]), str(cu.global_position), str(v["vel"]), str(choques), String(e[11]), str(e[10])])
-			cu.global_position = e[10]   # (se recoloca para encontrar la SIGUIENTE, no arrastrar esta)
+			# (ya no se recoloca: desde el paso 3 la que manda es ELLA)
 		_Aguante.paso(s, bool(v["corre"]) and hay_peligro, dt)
+	if MANDA:
+		_donde.rpc_id(peer, n0 + (lote as Array).size() - 1, cu.global_position)   # (paso 3-4) aqui estas
 	var err: float = cu.global_position.distance_to(pos)
-	if err > SALTO:
+	if err > SALTO and salto_vale:
 		s["saltos"] = int(s["saltos"]) + 1
 		cu.global_position = pos
+	elif err > SALTO:
+		s["saltos_no"] = int(s.get("saltos_no", 0)) + 1   # lejos y sin motivo: manda la sombra (_donde le corrige)
 	else:
 		s["n"] = int(s["n"]) + 1
 		s["suma"] = float(s["suma"]) + err
@@ -120,7 +178,8 @@ func _andar(peer: int, paq: PackedByteArray, pos: Vector2) -> void:
 		var medio: float = float(s["suma"]) / float(maxi(1, int(s["n"])))
 		print("[sombra] %d en %s: error medio %.2f px, mayor %.2f px, %d saltos, %d lotes, %d pasos con freno distinto, %d con agotado distinto" % [
 			peer, lugar, medio, float(s["max"]), int(s["saltos"]), int(s["n"]), int(s.get("distinto", 0)), int(s.get("agot_distinto", 0))])
-		_cuenta.rpc_id(peer, medio, float(s["max"]), int(s["saltos"]), int(s["n"]), int(s.get("distinto", 0)), int(s.get("agot_distinto", 0)))
+		_cuenta.rpc_id(peer, medio, float(s["max"]), int(s["saltos"]), int(s["n"]), int(s.get("distinto", 0)), int(s.get("agot_distinto", 0)),
+			int(s.get("saltos_no", 0)))
 
 
 # La sombra de 'peer' en el piso de su lugar (se crea donde dice, y se recrea si cambia de lugar).
@@ -148,14 +207,16 @@ func _sombra(peer: int, lugar: String, pos: Vector2) -> Dictionary:
 		cu.add_child(forma)
 		piso.add_child(cu)
 		cu.global_position = pos
-		s = {"cuerpo": cu, "lugar": lugar, "n": 0, "suma": 0.0, "max": 0.0, "saltos": 0, "t": Time.get_ticks_msec(), "nueva": true}
+		s = {"cuerpo": cu, "lugar": lugar, "n": 0, "suma": 0.0, "max": 0.0, "saltos": 0, "t": Time.get_ticks_msec(), "nueva": true,
+			"creada_ms": Time.get_ticks_msec()}
 		_sombras[peer] = s
 	return s
 
 
 @rpc("authority", "call_remote", "unreliable", Canal.MUNDO)
-func _cuenta(medio: float, maximo: float, saltos: int, n: int, distinto: int = 0, agot_distinto: int = 0) -> void:
-	ultimo = {"medio": medio, "max": maximo, "saltos": saltos, "n": n, "distinto": distinto, "agot_distinto": agot_distinto}
+func _cuenta(medio: float, maximo: float, saltos: int, n: int, distinto: int = 0, agot_distinto: int = 0, saltos_no: int = 0) -> void:
+	ultimo = {"medio": medio, "max": maximo, "saltos": saltos, "n": n, "distinto": distinto, "agot_distinto": agot_distinto,
+		"saltos_no": saltos_no}
 
 
 # LO QUE FRENA SEGUN SU FICHA Y SU CARTERA (2b): peso, armadura, estados del grupo y la Agilidad del que marca el paso (el que
@@ -185,6 +246,45 @@ func _mult_sala(peer: int, lugar: String, agotado: bool, s: Dictionary) -> float
 	s["mult"] = [normal, base * (lento if lento != INF else 1.0)]
 	s["mult_t"] = ahora
 	return float(s["mult"][1 if agotado else 0])
+
+
+# EN SU JUEGO: me acaban de colocar (al entrar a un piso, tras una pelea...). Lo dice el siguiente paso.
+func marcar_salto() -> void:
+	_salto = true
+
+
+# EN SU JUEGO: "hasta el paso n estas en pos". Me corrijo por la diferencia con donde estaba yo en ese paso (y lo que he
+# andado despues se queda: se desplaza con ella).
+@rpc("authority", "call_remote", "unreliable_ordered", Canal.MUNDO)
+func _donde(n: int, pos: Vector2) -> void:
+	if not _hist.has(n):
+		return
+	var dif: Vector2 = pos - Vector2(_hist[n])
+	for k in _hist.keys():
+		if int(k) <= n:
+			_hist.erase(k)
+	if dif.length() <= 0.5:
+		return
+	var cu = _cuerpo.get_ref() if _cuerpo != null else null
+	if cu == null:
+		return
+	(cu as Node2D).global_position += dif
+	if _ult_pos != Vector2.INF:
+		_ult_pos += dif   # (la correccion no es un salto mio)
+	for k in _hist:
+		_hist[k] = Vector2(_hist[k]) + dif
+	correcciones += 1
+	ultima_correccion = dif.length()
+
+
+# EN LA SALA: donde esta la sombra de 'peer' (lo que se reenvia a los demas), o INF si no la lleva.
+func pos_de(peer: int, lugar: String) -> Vector2:
+	if not MANDA:
+		return Vector2.INF
+	var s: Dictionary = _sombras.get(peer, {})
+	if s.is_empty() or String(s["lugar"]) != lugar or not is_instance_valid(s["cuerpo"]) or bool(s.get("nueva", false)):
+		return Vector2.INF
+	return (s["cuerpo"] as Node2D).global_position
 
 
 # Al irse un jugador, fuera su sombra.

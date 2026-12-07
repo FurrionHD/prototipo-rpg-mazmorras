@@ -48,6 +48,9 @@ func _ready() -> void:
 	# (door.gd miraba el global). Al entrar al piso se coloca una vez (la sonda de net_mover la recoloca): no cuenta.
 	_ok(float(u.get("medio", 999.0)) < 1.0, "la sombra va pegada a mi: media %.2f px" % float(u.get("medio", 999.0)))
 	_ok(float(u.get("max", 999.0)) < 2.0, "como mucho %.2f px" % float(u.get("max", 999.0)))
+	# (paso 3-4) LA SALA MANDA: solo con el interruptor encendido (net_mover.MANDA; 07/12 apagado hasta cerrarlo).
+	if Net.mover.MANDA:
+		await _manda()
 	await _fin()
 
 
@@ -55,3 +58,35 @@ func _fin() -> void:
 	print("TODO BIEN" if malos == 0 else "%d MAL" % malos)
 	await j.cerrar()
 	get_tree().quit(0 if malos == 0 else 1)
+
+
+# (paso 3-4) andando normal casi no me corrige; con trampa de velocidad tira de mi; un salto sin motivo no se lo cree.
+func _manda() -> void:
+	# (paso 3-4) LA SALA MANDA: andando normal casi no me corrige; y si mi juego hace trampa (andar al triple), tira de mi.
+	var c0: int = Net.mover.correcciones
+	print("  correcciones andando normal: %d (la ultima %.1f px)" % [c0, Net.mover.ultima_correccion])
+	_ok(c0 <= 2, "andando normal la sala casi no me corrige (%d)" % c0)
+	var yo: Node2D = get_tree().get_first_node_in_group("player") as Node2D
+	var p0: Vector2 = yo.global_position
+	yo.walk_speed = 300.0   # TRAMPA: mi juego anda al triple
+	Input.action_press(&"move_left")
+	await j._esperar(1.5)
+	Input.action_release(&"move_left")
+	await j._esperar(1.0)
+	yo.walk_speed = 100.0
+	var andado: float = absf(yo.global_position.x - p0.x)
+	_ok(Net.mover.correcciones > c0 and andado < 200.0,
+		"con trampa, la sala me devuelve a lo que puedo andar (%.0f px en 1,5 s; al triple serian ~450; %d correcciones)" % [
+		andado, Net.mover.correcciones - c0])
+	# (saltos) TRAMPA: mi juego se teletransporta 100 px (con recolocar, que marca el salto) sin entrar a un piso ni salir de
+	# una pelea. La sala no se lo cree y me devuelve.
+	await j._esperar(1.0)
+	var antes_salto: Vector2 = yo.global_position
+	yo.recolocar(antes_salto + Vector2(100, 0))
+	Input.action_press(&"move_up")   # (andar un poco para que salgan pasos)
+	await j._esperar(0.3)
+	Input.action_release(&"move_up")
+	await j._esperar(1.5)
+	print("  tras el salto falso: %s (antes %s)" % [str(yo.global_position), str(antes_salto)])
+	_ok(absf(yo.global_position.x - antes_salto.x) < 20.0,
+		"un salto sin motivo: la sala no se lo cree y me devuelve (%.0f px de donde estaba)" % absf(yo.global_position.x - antes_salto.x))

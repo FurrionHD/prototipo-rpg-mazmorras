@@ -140,6 +140,11 @@ func _rel_estado(paq: PackedByteArray) -> void:
 		return
 	var de := multiplayer.get_remote_sender_id()
 	var lugar: String = Net._peers.get(de, {}).get("lugar", "")
+	# (07/12, posicion competitiva 3-4) DONDE ESTA LO DICE LA SALA: la posicion de su SOMBRA (net_mover.gd), no la suya.
+	var en_sala: Vector2 = Net.mover.pos_de(de, lugar)
+	if en_sala != Vector2.INF:
+		var e: Array = desempaquetar_estado(paq)
+		paq = empaquetar_estado(en_sala, e[1], e[2], e[3])
 	if PisoVivo.lleva(lugar):
 		Net.pisos._recibir_estado(de, paq)
 	for pid in Net._peers:

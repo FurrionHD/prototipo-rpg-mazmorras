@@ -421,7 +421,7 @@ func _physics_process(delta: float) -> void:
 			var c = get_slide_collision(i).get_collider()
 			choque += (String(c.name) if c is Node else str(c)) + " "
 		prm_mover["choque"] = choque
-		Net.mover.apuntar(direction, correr_pulsado, sneaking, agotado != null, prm_mover, global_position)
+		Net.mover.apuntar(direction, correr_pulsado, sneaking, agotado != null, prm_mover, global_position, self)
 	# LA LINEA DE LA PELEA DE OTRO te frena (y al tocarla te pregunta si entras): ver Game.arena_mapa.frenar_en_zonas_ajenas.
 	Game.arena_mapa.frenar_en_zonas_ajenas(self, antes_de_andar)
 
@@ -1159,6 +1159,8 @@ func sin_fuelle() -> bool:
 # teletransporte NO es huir y no debe contar como excelia.
 func recolocar(pos: Vector2) -> void:
 	global_position = pos
+	if Net.activo:
+		Net.mover.marcar_salto()   # (07/12) un SALTO: la sala lo acepta y lo cuenta (net_mover.gd); no lo corrige
 	huida_ruido._reset_huida()
 	# EL SEQUITO VIENE CONTIGO. Esto no es un detalle: los companeros son cuerpos con colision, y
 	# el rastro que traian apunta al sitio del que acabas de salir. Sin rehacerlo aqui se quedaban

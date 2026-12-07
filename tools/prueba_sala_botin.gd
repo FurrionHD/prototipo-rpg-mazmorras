@@ -249,7 +249,11 @@ func _trampas() -> void:
 func _pescar() -> void:
 	var charco: Node = Net.pesca._charco
 	if charco != null:   # al lado del agua, que es cuando la sala me manda sus peces
+		Net.ficha.trampas = true   # (07/12) un salto de prueba: con las trampas del panel (si no, la sala no se lo cree)
 		(get_tree().get_first_node_in_group("player") as Node2D).global_position = charco.global_position + Vector2(0, 110)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		Net.ficha.trampas = false
 		await j._hasta(func(): return not charco._peces.is_empty(), 60.0)
 	print("  --   charco: %s, peces: %d" % [charco, charco._peces.size() if charco != null else -1])
 	if charco == null or not is_instance_valid(charco) or charco._peces.is_empty():
@@ -395,8 +399,15 @@ func _vida_una(r: Array) -> void:
 	await j._esperar(1.0)   # lo que quedaba por gotear de la pocion de la pelea es cura buena: que acabe antes de medir
 	await j._hasta(func(): return pj.heal_left <= 0.0, 30.0)
 	await j._esperar(1.0)
+	# (07/12) estados y cura pendiente los lleva la SALA (reloj_sala.gd): se preparan con las trampas del panel, como el dinero
+	Net.ficha.trampas = true
 	pj.estados = []   # sin el veneno de la pelea de antes: aqui se mide la vida al punto
 	pj.heal_left = 0.0
+	pj.heal_rate = 0.0
+	pj.heal_turnos = 0.0
+	Net.ficha.declarar()
+	await j._esperar(0.5)
+	Net.ficha.trampas = false
 	pj.current_hp = tope * 0.3
 	Net.ficha.declarar()
 	await j._esperar(0.5)

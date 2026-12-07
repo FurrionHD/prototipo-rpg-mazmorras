@@ -10,6 +10,12 @@ extends RefCounted
 
 enum Modo { SIGILO, ANDAR, CORRER }
 
+# LAS VELOCIDADES BASE (las de player.gd: walk_speed, sneak_multiplier, run_multiplier). La sala usa ESTAS, no las que diga
+# un juego (paso 3: si no, bastaba con mandarle otra para correr mas).
+const WALK := 100.0
+const SNEAK := 0.45
+const RUN := 1.7
+
 
 # La velocidad de este paso. 'dir' como la da el mando (largo <= 1). p: {walk, sneak, run, mult (peso * armadura * Agilidad
 # * estados), freno (el del suelo aqui), golpeando}. Devuelve {vel, modo, corre}.
