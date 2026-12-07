@@ -114,4 +114,39 @@ func _correr() -> void:
 	_limpiar()
 	g = await _soltar(dob, punto, enes)
 	_ver(g[0] == 2, "Pulso doble: le llegan dos %s" % str(g))
+
+	# SELLO ARCANO (07/12): el Pulso le pone la corona (sin runas); cada golpe de quien sea le suma una, UNA POR TURNO (dos
+	# golpes en el mismo turno, una); los del turno del Pulso no cuentan; con las 5, el siguiente estalla: el 150 % del daño
+	# de aquel Pulso a el y a los suyos a 60 (el 2.º, a 50, si; el 3.º, a 100, no) y la corona se va.
+	var SE: int = StatusEffects.Id.SELLO_ARCANO
+	var sel: SpellData = _montar(PULSO, ["alcance_largo", "atraviesa", "rebote_a", "sello_arcano"])
+	_ver(sel.sello_marcas == 5 and is_equal_approx(sel.sello_mult, 1.5) and is_equal_approx(sel.sello_radio, 60.0),
+		"Sello arcano: 5 runas, 150 %%, a 60 (%d, %.2f, %.0f)" % [sel.sello_marcas, sel.sello_mult, sel.sello_radio])
+	sel.rebotes = 0
+	sel.doble_prob = 0.0
+	sel.atraviesa = []
+	_limpiar()
+	for k in 4:   # (los de antes los han movido: otra vez en fila, a 50)
+		_colocar(enes[k], centro + Vector2(50.0 * k, 0))
+	await _esperar(3)
+	print("  sello: a %.0f px el 2.º, a %.0f el 3.º" % [t.pies_de(a).distance_to(t.pies_de(enes[1])), t.pies_de(a).distance_to(t.pies_de(enes[2]))])
+	await _soltar(sel, t.bulto_de(a).get_center(), enes)
+	var runas := func() -> int: return int(a.get_status(SE).extras.get("sello_runas", -1)) if a.has_status(SE) else -1
+	_ver(runas.call() == 0, "Sello: el Pulso le pone la corona, sin runas (%d)" % runas.call())
+	a.take_damage(1.0)
+	_ver(runas.call() == 0, "Sello: un golpe en el mismo turno del Pulso no cuenta (%d)" % runas.call())
+	var sp = pn.sello
+	for k in 5:
+		sp._al_turno(null)
+		a.take_damage(1.0)
+		a.take_damage(1.0)   # (el segundo del mismo turno: no suma)
+	_ver(runas.call() == 5, "Sello: una runa por turno aunque le den dos veces (%d)" % runas.call())
+	var b: Combatant = enes[1]
+	var c: Combatant = enes[2]
+	var hp: Array = [a.current_hp, b.current_hp, c.current_hp]
+	sp._al_turno(null)
+	a.take_damage(1.0)
+	_ver(not a.has_status(SE), "Sello: con las 5, el siguiente golpe la hace estallar (se va la corona)")
+	_ver(a.current_hp < hp[0] - 2.0 and b.current_hp < hp[1] - 0.5 and is_equal_approx(c.current_hp, hp[2]),
+		"Sello: el estallido da a el y al de al lado (a 50), no al de 100 (%.1f %.1f %.1f)" % [hp[0] - a.current_hp, hp[1] - b.current_hp, hp[2] - c.current_hp])
 	_fin()

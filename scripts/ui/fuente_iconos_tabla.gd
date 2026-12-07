@@ -112,6 +112,7 @@ const TABLA := {
 	"🏮": "a_oscuras",
 	"🌘": "bebe_luz",
 	"🍇": "racimo",
+	"🔯": "sello_arcano",
 	"🐺": "paciencia",
 	"🌙": "marca_luna",
 	"🌗": "fases_luna",

@@ -410,6 +410,8 @@ func take_damage(amount: float, es_dot: bool = false) -> void:
 	if al_recibir.is_valid():
 		golpe_entero = amount   # (23/11) lo que pegaba el golpe entero, sin recortar por la vida que le quedaba
 		al_recibir.call(self, antes_hp - current_hp, es_dot)
+	if not es_dot and amount > 0.0 and al_encajar.is_valid():
+		al_encajar.call(self)   # (07/12) el Sello arcano: una runa mas o el estallido
 
 
 # ¿No se le puede elegir de objetivo? En las sombras o en el aire: las areas si le dan.

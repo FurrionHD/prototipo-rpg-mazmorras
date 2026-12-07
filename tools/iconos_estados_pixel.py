@@ -362,6 +362,11 @@ ICONOS = [
         {'a': (255, 226, 140), 'b': (16, 16, 26), 'h': (96, 88, 120), 'w': (70, 64, 80)}),
     # (20/11, el Cazador lunar; elegidos por el jefe en tools/iconos_acechador_versiones.py) MARCA DE LA LUNA = la
     # creciente y la estrella (B); FASES DE LA LUNA = la luna a medias con sus puntos (B); LUZ DE LUNA = la llena (A).
+    # (07/12) EL SELLO ARCANO del Pulso: la corona de runas (cinco runitas en corro, violeta arcano).
+    ("sello_arcano", "Sello arcano", (0.66, 0.46, 1.0), (
+        "............", ".....w......", "....www.....", ".....w......", ".w........w.", "www......www",
+        ".w........w.", "............", "..l......l..", ".lll....lll.", "..l......l..", "............"),
+        {'w': (230, 214, 255), 'l': (168, 118, 255)}),
     ("marca_luna", "Marca de la luna", (0.75, 0.8, 1.0), (
         "............", "....wwww....", "...wwll.....", "..wwl.......", "..wl...s....", ".wwl..sss...",
         ".wwl...s....", "..wl........", "..wwl.......", "...wwll.....", "....wwww....", "............"),
@@ -656,6 +661,7 @@ EMOJI = {
     "🔮": "foco", "⏳": "cargando", "🤺": "en_guardia", "😮": "sin_fuelle", "💚": "plato_remedio",
     "🧄": "plato_estomago", "🍀": "plato_fortuna", "🦠": "infectado", "🌿": "florecido", "👁": "ojos_insomnes", "🕯": "concentracion",
     "🧫": "costra_sangre", "🫦": "sed_mana", "🏮": "a_oscuras", "🌘": "bebe_luz", "🍇": "racimo",
+    "🔯": "sello_arcano",   # (07/12) el Sello arcano del Pulso
     "🐺": "paciencia", "🌙": "marca_luna", "🌗": "fases_luna", "🌕": "luz_luna", "🌒": "fases_luna",
     "🌪": "furia_filo",   # (26/11, espada corta: Doble tajo)
     "🔍": "hueco_senalado",   # (26/11, Señalar el hueco: estado con nombre propio)

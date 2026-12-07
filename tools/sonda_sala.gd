@@ -179,6 +179,27 @@ func _hacer_orden(orden: String, nombre: String) -> String:
 	if p == null:
 		return "sin_pelea"
 	match orden:
+		# (07/12) EL SELLO ARCANO (prueba_sello_red): se lo pone el Pulso (con su nodo) a un bicho, y luego un golpe por turno.
+		"sello_poner":
+			var sp: SpellData = preload("res://scripts/core/mejoras.gd").montar(load("res://resources/spells/pulso_menor.tres"),
+				["alcance_largo", "atraviesa", "rebote_a", "sello_arcano"]) as SpellData
+			for c in p._enemies:
+				var e: Combatant = c
+				if e.is_alive():
+					p.magia.nodos_magia.pulso.sello.poner(sp, e, 40.0, p._aliados[0])
+					p.espejo.atb_red._difundir()   # (en el juego la foto sale tras el golpe; aqui no hay golpe)
+					return ("ok:" + e.nombre) if e.has_status(StatusEffects.Id.SELLO_ARCANO) else "no_prende"
+			return "sin_bicho"
+		"sello_golpe":
+			for c in p._enemies:
+				var e: Combatant = c
+				if e.is_alive() and e.has_status(StatusEffects.Id.SELLO_ARCANO):
+					p.magia.nodos_magia.pulso.sello._al_turno(null)
+					e.take_damage(1.0)
+					p.espejo.atb_red._difundir()
+					var st = e.get_status(StatusEffects.Id.SELLO_ARCANO)
+					return ("runas:%d" % int(st.extras.get("sello_runas", 0))) if st != null else "estalla"
+			return "sin_sello"
 		"preparar":
 			# Que no se acabe sola: todos con muchisima vida.
 			for c in p._aliados + p._enemies:

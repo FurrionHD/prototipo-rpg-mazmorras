@@ -13,10 +13,12 @@ const META_MARTILLO := &"pulso_martilleo"   # en quien lanza: {"obj": Combatant,
 var _pantalla: Pantalla
 var _martillo_obj: Combatant = null   # a quien le toca el Martilleo en ESTE lanzamiento
 var _martillo_m: float = 1.0
+var sello = preload("res://scripts/ui/magia/sello_pulso.gd").new()   # (07/12) el Sello arcano (Nv5)
 
 
 func _init(pantalla: Pantalla) -> void:
 	_pantalla = pantalla
+	sello.montar(pantalla)
 
 
 func _lanza() -> Combatant:
@@ -89,9 +91,10 @@ func contra_la_pared(spell: SpellData, o: Combatant) -> bool:
 
 
 # Tras un golpe que ha entrado: DISIPAR (le quita una mejora) y ATURDE (prende el Aturdido: cargas en su barra).
-func tras_golpe(spell: SpellData, o: Combatant) -> void:
+func tras_golpe(spell: SpellData, o: Combatant, dmg: float = 0.0) -> void:
 	if not o.is_alive():
 		return
+	sello.poner(spell, o, dmg, _lanza())
 	if spell.disipa_prob > 0.0 and randf() < spell.disipa_prob:
 		var quitable: Array = []
 		for e in o.statuses:

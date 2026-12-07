@@ -826,6 +826,9 @@ var _golpe_frame: int = -1
 # SOLO HERRAMIENTAS (tools/simulador_peleas.gd, 19/11): si esta puesto, se le avisa de la vida que quita cada daño que entra
 # (ya con defensa, armadura, escudos y costras). En el juego esta siempre vacio.
 static var al_recibir: Callable = Callable()
+# (07/12) A QUIEN AVISAR cuando ESTE encaja un golpe (no los de con el tiempo): lo pone el Sello arcano del Pulso
+# (scripts/ui/magia/sello_pulso.gd) mientras lleva la corona, para sumarle una runa o hacerla estallar.
+var al_encajar: Callable = Callable()
 # Lo que pegaba entero el ultimo golpe que ha entrado (antes de recortarlo por la vida que quedaba). Solo para el simulador.
 static var golpe_entero: float = 0.0
 # Y EL ELEMENTO del golpe que esta entrando (20/11): lo ponen los golpes de hechizo (CombatMagia) justo antes de
