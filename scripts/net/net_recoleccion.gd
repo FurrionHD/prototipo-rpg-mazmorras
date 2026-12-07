@@ -6,6 +6,8 @@
 # ============================================================
 extends Node
 
+const _Alcance := preload("res://scripts/net/red/alcance_sala.gd")   # (07/12) ¿llega a lo que pide? (con su sombra)
+
 # El canal de cada mensaje (ver net_canales.gd: por que va cada uno en el suyo).
 const Canal := preload("res://scripts/net/net_canales.gd")
 
@@ -72,6 +74,11 @@ func _resolver_veta(celda: Vector2i, piso: int, quien: int) -> void:
 	var s: Vector3i = _sitio(piso, celda)
 	if _agotados_sesion.has(s):
 		return   # ya no existe: su nodo esta cayendo, no hay nada que decir
+	var nodo_v: Node = preload("res://scripts/core/faena/faena_sala.gd")._nodo(celda, piso)
+	var lejos: bool = nodo_v != null and not _Alcance.llega(quien, "piso:%d" % piso, (nodo_v as Node2D).global_position,
+		float(nodo_v.get("radio_extra")) if nodo_v.get("radio_extra") != null else 0.0)   # (07/12) ¿estas a su lado?
+	if lejos:
+		return   # (de lejos o desde otro piso: silencio, como el suelo; alcance_sala lo apunta)
 	if _vetas_ocupadas.has(s) and _vetas_ocupadas[s] != quien:
 		if quien == 1:
 			_veta_ocupada()

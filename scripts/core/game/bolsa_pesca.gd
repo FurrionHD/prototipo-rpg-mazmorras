@@ -183,6 +183,9 @@ func limpiar_curas_pendientes(estados: bool = true) -> void:
 		pj.mana_heal_turnos = 0.0
 		pj.foco_cargas = 0
 		pj.imbue = {}
+		pj.escudo_luz = 0.0   # (06/12) el Escudo de luz, igual que la imbuicion: de sesion (en la sala: net_ficha.ha_caido)
+		pj.escudo_luz_max = 0.0
+		pj.conjuro_pagado = ""
 		if estados:
 			pj.estados = []
 			pj.estados_reloj = 0.0

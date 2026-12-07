@@ -225,6 +225,8 @@ func _pelea(caso: Array, reponer: bool = true) -> String:
 		_sim.planes_sim._cb._enemies[i].set_meta("t", float(nodos[i].get_meta("t_sim", -1.0)))
 	for e in _sim.planes_sim._cb._enemies:
 		stats_e[e] = [e.max_hp, e.atk(), e.def_value(), e.mdef_value(), e.spd()]
+	if OS.get_environment("SIM_CURAS") == "1":   # (05/12) la medida de las curas (curas_sim.gd)
+		preload("res://tools/simulador/curas_sim.gd").medir(int(caso[0]), aliados, _sim.planes_sim._cb._enemies)
 	# EL MUÑECO NO ACTUA NUNCA (19/11, lo pidio: "que no actue, que se quede para recibir daño y ya"): su barra casi no se
 	# llena (ni anda, ni pega, ni carga, ni se cura) y, por si acaso, lo que hiciera no quita nada.
 	if String(caso[2]) in ESC_MUNECO:

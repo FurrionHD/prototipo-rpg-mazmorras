@@ -1537,7 +1537,6 @@ f1198 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f1198 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f1199 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f1199 Slime venenoso hp=38.050 mp=20.363 en=0.000
-f1200 LOG ¡Turno de Catalardio! Elige una acción.
 f1200 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f1200 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f1200 PULSA Defender
@@ -8415,7 +8414,6 @@ f4498 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4498 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4499 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4499 Slime venenoso hp=38.050 mp=20.363 en=0.000
-f4500 LOG ¡Turno de Catalardio! Elige una acción.
 f4500 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4500 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4500 PULSA Defender

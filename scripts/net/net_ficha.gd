@@ -18,8 +18,10 @@ const Canal := preload("res://scripts/net/net_canales.gd")
 const _Dif := preload("res://scripts/core/game/ficha_dif.gd")
 const _Montar := preload("res://scripts/core/game/ficha_montar.gd")
 const _Acciones := preload("res://scripts/core/game/acciones_ficha.gd")
+const _MagiaMapa := preload("res://scripts/core/game/magia_mapa.gd")
 const _Vida := preload("res://scripts/core/game/vida_sala.gd")
 const _Avisos := preload("res://scripts/ui/cartera_avisos.gd")
+const _Reloj := preload("res://scripts/core/game/reloj_sala.gd")
 
 const DECLARA_CADA := 10.0   # lo vivo, por si se corta de golpe; ademas va delante de cada accion, pelea y guardado
 
@@ -41,6 +43,7 @@ var trampas := false
 # --- SALA ---
 var _acuse: Dictionary = {}    # identidad -> [sesion, ultima diferencia]
 var _falto := false
+var reloj = _Reloj.new()      # (07/12) en la sala: el reloj del mapa de cada jugador (reloj_sala.gd)
 var en_accion := false         # hay una ficha puesta ahora mismo
 
 
@@ -104,6 +107,8 @@ func ya_lo_sabe(pj: PersonajeData) -> void:
 
 
 func _process(delta: float) -> void:
+	if Net.es_host and Net.soy_sala:
+		reloj.tick(delta)
 	_t += delta
 	if _t >= DECLARA_CADA:
 		_t = 0.0
@@ -115,7 +120,7 @@ func declarar() -> void:
 	if not Net.cartera._hay_sala() or _base.is_empty():
 		return
 	var ahora: Dictionary = _Dif.foto()
-	var dif: Dictionary = _Dif.restar(_base, ahora)
+	var dif: Dictionary = _Dif.sin_predicho(_Dif.restar(_base, ahora))
 	if dif.is_empty():
 		return
 	_base = ahora
@@ -129,6 +134,7 @@ func recibir(dif: Dictionary) -> void:
 		return
 	declarar()   # lo mio de este rato, por delante: si no, se quedaria dentro de la foto sin contarse
 	_Dif.aplicar(dif)
+	_Reloj.tras_recibir()
 	_base = _Dif.foto()
 	if (dif.get("g", {}) as Dictionary).has("party") or (dif.get("g", {}) as Dictionary).has("plantilla"):
 		Net.hogar.marcar_hogar_sucio()
@@ -182,6 +188,7 @@ func ejecutar(jd: JugadorData, fn: String, args_red: Array) -> Dictionary:
 	en_accion = false
 	if baul:
 		Net.hogar.cerrar_taller()
+	_MagiaMapa.repartir_pendientes(jd)   # (06/12) lo que una magia del mapa le hace a OTROS jugadores, ya sin su ficha puesta
 	return r
 
 
@@ -200,31 +207,9 @@ func _limitar(dif: Dictionary, peer: int) -> bool:
 		var d: Dictionary = dif["j"][uid]
 		if pj == null:
 			continue
-		if d.has("piso_hondo"):
-			var lugar: String = String(Net._peers.get(peer, {}).get("lugar", ""))
-			var tope: int = maxi(pj.piso_hondo, int(lugar.trim_prefix("piso:")) if lugar.begins_with("piso:") else 1)
-			corto = corto or int(d["piso_hondo"]) > tope
-			d["piso_hondo"] = clampi(int(d["piso_hondo"]), pj.piso_hondo, tope)
 		corto = _Vida.recortar(pj, d, _en_pueblo(peer)) or corto
 		corto = _Vida.platos(pj, d) or corto
-		var ahora: float = Time.get_ticks_msec() / 1000.0
-		var c: Array = _cupo.get(uid, [CUPO_MAX, ahora])
-		var queda: float = minf(CUPO_MAX, float(c[0]) + (ahora - float(c[1])) * CUPO_SEG)
-		if d.has("ability_internal"):
-			var nuevo: Dictionary = pj.ability_internal.duplicate()
-			for s in nuevo:
-				var sube: float = maxf(0.0, float((d["ability_internal"] as Dictionary).get(s, 0.0)) - float(nuevo[s]))
-				corto = corto or sube > queda + 0.001
-				sube = minf(sube, queda)
-				queda -= sube
-				nuevo[s] = float(nuevo[s]) + sube
-			d["ability_internal"] = nuevo
-		for k in ["hechizos_exp", "recitado_exp"]:
-			if d.has(k):
-				var sube: float = maxf(0.0, float(d[k]) - float(pj.get(k)))
-				corto = corto or sube > CUPO_MAX
-				d[k] = float(pj.get(k)) + minf(sube, CUPO_MAX)
-		_cupo[uid] = [queda, ahora]
+		# (07/12) la experiencia ya no la declara su juego (ficha_dif.VIVO): fuera su cupo
 	return corto
 
 
@@ -291,10 +276,16 @@ func las_de_la_sala(peer: int, fichas: Array) -> Array:
 			for k in f:
 				if _Dif.VIVO.has(k) or _CON_EL_CUERPO.has(k):
 					buena[k] = f[k]
+			var ag: Array = Net.mover.aguante_de(peer, String(pj.uid))   # (07/12, paso 6) el aguante, el de la sala
+			if not ag.is_empty():
+				buena["aguante"] = [ag[0], ag[1]]
+				buena["sin_fuelle"] = ag[2]
 			# EL CONJURO QUE TRAE (cargado o a medias en el mapa), si es uno de los que sabe.
 			var cast = f.get("casteo", {})
 			var ruta: String = String((cast as Dictionary).get("ruta", "")) if cast is Dictionary else ""
-			if ruta != "" and Game.saber.hechizos_disponibles(pj).any(func(x): return x != null and x.resource_path == ruta):
+			# (06/12) Y si dice que viene PAGADO, que la sala lo tenga apuntado (magia_mapa.recitar): se gasta al entrar.
+			# (06/12) La suya CON SUS NODOS (antes se comparaba con la pelada: una con nodos no entraba nunca).
+			if _MagiaMapa._suya(pj, ruta) != null and _MagiaMapa.cobrar_al_entrar(pj, cast):
 				buena["casteo"] = cast
 			out.append(buena)
 			break
@@ -302,24 +293,34 @@ func las_de_la_sala(peer: int, fichas: Array) -> Array:
 	return out
 
 
-# Un compañero cura o ayuda con su magia a los de 'peer' en el mapa (net_jugadores._rel_apoyo pasa por aqui).
-func te_cura_otro(peer: int) -> void:
-	var jd: JugadorData = Net.cartera._jd_de(peer)
-	if jd == null:
-		return
-	var puesto: Dictionary = _Montar.montar(jd)
-	for pj in Game.party:
-		_Vida.te_cura_otro(pj)
-	_Montar.desmontar(jd, puesto)
+# (06/12) LA MAGIA DE OTRO EN MI: la sala ya me ha puesto la vida (en_la_ficha); aqui solo el dibujo y el aviso.
+@rpc("authority", "call_remote", "reliable", Canal.PARTIDA)
+func _pinta_apoyo(lanzador: String, nombre_magia: String, filas: Array, texto: String) -> void:
+	_MagiaMapa.pintar(lanzador, nombre_magia, filas, texto)
 
 
 # CAE EN LA MAZMORRA: despierta entero en el pueblo (Game.muerte.morir_jugador hace lo mismo en su juego).
 func ha_caido(peer: int) -> void:
+	Net.mover.mapa.olvidar(peer)   # (07/12) lo que vio en esta bajada no se apunta (como en su juego)
 	var jd: JugadorData = Net.cartera._jd_de(peer)
 	for pj in (jd.equipo if jd != null else []):
 		pj.current_hp = -1.0
 		pj.current_mp = -1.0
 		pj.stamina = -1.0
+		pj.escudo_luz = 0.0   # (06/12) lo que su juego borra al caer (bolsa_pesca.limpiar_curas_pendientes), aqui la sala
+		pj.escudo_luz_max = 0.0
+		pj.conjuro_pagado = ""
+		# (07/12) y lo que ya no declara su juego (ficha_dif.VIVO): curas de pocion, estados, foco e imbuicion
+		pj.heal_left = 0.0
+		pj.heal_rate = 0.0
+		pj.heal_turnos = 0.0
+		pj.mana_heal_left = 0.0
+		pj.mana_heal_rate = 0.0
+		pj.mana_heal_turnos = 0.0
+		pj.foco_cargas = 0
+		pj.imbue = {}
+		pj.estados = []
+		pj.estados_reloj = 0.0
 
 
 # Los arreglos de las fichas de antes, en la SALA y antes de mandarsela (los hacia su juego al adoptarla, y entonces la sala no

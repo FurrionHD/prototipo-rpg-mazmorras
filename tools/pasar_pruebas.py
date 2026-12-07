@@ -36,6 +36,7 @@ import shutil
 import threading
 import subprocess
 import sys
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -98,6 +99,8 @@ def pruebas_de_tocados(disponibles: list) -> list:
 
 # Escenas que NO son una prueba por si solas: las lanza otra prueba como segundo proceso.
 AYUDANTES = {
+    "prueba_escudo_luz_red_b",   # (06/12) la B de la pareja del escudo de luz
+    "prueba_mudanza_red_cliente",  # (07/12) los dos jugadores de la mudanza
     "prueba_town_dos_cliente",
     "prueba_town_tactico_b",
     "prueba_town_zona_ajena_b",
@@ -120,7 +123,19 @@ def es_de_red(nombre: str) -> bool:
                           "prueba_arena", "prueba_bd_altf4", "prueba_mut_miconido_espejo", "prueba_mut_polilla_espejo", "prueba_mut_aberracion_espejo",
                           "prueba_mut_chupasimas_espejo", "prueba_mut_chillon_espejo", "prueba_mut_acechador_espejo",
                           # (29/10) los canales y la barrera con un rele que pierde paquetes (puertos fijos)
-                          "prueba_canales_perdidas"})
+                          "prueba_canales_perdidas",
+                          # (06/12) magias del mapa por la sala: pareja con B
+                          "prueba_escudo_luz_red",
+                          # (06/12) va con prueba_con_jugador (sala y jugador): iba con las normales y se colgaba
+                          "prueba_tope_piso",
+                          # (07/12) la mudanza: sala y dos jugadores
+                          "prueba_mudanza_red",
+                          # (07/12) la sombra de la posicion (paso 2a): jugador y su sala
+                          "prueba_sombra_red",
+                          # (07/12) la libreta del mapa la hace la sala (paso 6): jugador y su sala
+                          "prueba_mapa_sala_red",
+                          # (07/12) la pasada: alcance y escalera los mira la sala
+                          "prueba_pasada_red"})
 
 # Las que NO son una prueba sin ventana (necesitan pantalla de verdad): no se pasan.
 NO_SIN_VENTANA = {"prueba_rueda_cristales"}
@@ -135,6 +150,10 @@ COMO_SE_LANZA = {
     "prueba_nube_sin_red": NUBE_LOCAL,
     "prueba_sala": NUBE_LOCAL,
     "prueba_sala_dos_jugadores": NUBE_LOCAL,
+    "prueba_mudanza_red": NUBE_LOCAL,
+    "prueba_mapa_sala_red": NUBE_LOCAL,
+    "prueba_pasada_red": NUBE_LOCAL,
+    "prueba_sombra_red": NUBE_LOCAL + [{"despues": ["nube_local", "mala_red"]}],   # (07/12, paso 7) y con mala red
     "prueba_sala_ranura": NUBE_LOCAL,
     "prueba_solo_por_sala": NUBE_LOCAL,
     "prueba_sala_pisos": NUBE_LOCAL,
@@ -146,6 +165,7 @@ COMO_SE_LANZA = {
     "prueba_town_baul_red": NUBE_LOCAL,
     "prueba_town_dos_pisos": NUBE_LOCAL,
     "prueba_town_dos_peleas": NUBE_LOCAL,
+    "prueba_escudo_luz_red": NUBE_LOCAL,
     "prueba_town_crias_red": NUBE_LOCAL,
     "prueba_menu_por_sala": [{"despues": ["nube_local", "sala_vacia=6"]}],
     "prueba_sala_botin": NUBE_LOCAL,
@@ -246,14 +266,19 @@ def matar_restos(despl: int = 0) -> None:
         subprocess.run(["taskkill", "/F", "/T", "/PID", pid], capture_output=True)
 
 
-def _una_pasada(godot: str, nombre: str, pasada: dict, tope: float, raiz: Path = RAIZ, despl: int = 0):
+def _una_pasada(godot: str, nombre: str, pasada: dict, tope: float, raiz: Path = RAIZ, despl: int = 0, datos: str = ""):
     cmd = [godot, "--headless"] + pasada.get("antes", []) + ["--path", str(raiz), "res://tools/%s.tscn" % nombre]
     if pasada.get("despues"):
         cmd += ["--"] + pasada["despues"]
     env = dict(os.environ)
+    # (06/12) EL AZAR CON SEMILLA FIJA (scripts/core/semilla_pruebas.gd): la misma tirada en cada pasada. Una prueba puede
+    # pedir otra en su "env"; la de fuera (DO_SEMILLA=...) manda sobre esta.
+    env.setdefault("DO_SEMILLA", "20261206")
     env.update(pasada.get("env", {}))
     if despl:
         env["DO_DESPL_PUERTO"] = str(despl)   # su carril: sus puertos, desplazados (Net.puerto_fisico)
+    if datos:
+        env["APPDATA"] = datos   # su carpeta de datos (user:// cuelga de APPDATA en Windows), ver pasar()
     try:
         p = subprocess.run(cmd, capture_output=True, timeout=tope, cwd=str(raiz), env=env)
         return (p.stdout + p.stderr).decode("utf-8", "replace"), p.returncode, False
@@ -287,8 +312,17 @@ def pasar(godot: str, nombre: str, raiz: Path = RAIZ, despl: int = 0) -> dict:
     t0 = time.time()
     textos = []
     estado, fallos, codigo = "BIEN", [], 0
+    # (07/12) CADA PRUEBA NORMAL, SU CARPETA DE DATOS, LIMPIA: corrian 12 a la vez sobre la MISMA (mundos, nube local,
+    # cerrojos, partidas) y se pisaban: fallaban en el banco y solas pasaban, con el PC sin llegar al tope. Las de red ya
+    # tienen la de su carril (una detras de otra). Su sala propia es hija suya y hereda la misma.
+    datos = ""
+    if not despl:
+        d = Path(tempfile.gettempdir()) / "do_pruebas" / ("%s_%s" % (raiz.name, nombre))
+        shutil.rmtree(d, ignore_errors=True)
+        d.mkdir(parents=True, exist_ok=True)
+        datos = str(d)
     for i, pasada in enumerate(pasadas):
-        texto, cod, colgada = _una_pasada(godot, nombre, pasada, tope, raiz, despl)
+        texto, cod, colgada = _una_pasada(godot, nombre, pasada, tope, raiz, despl, datos)
         textos.append("===== pasada %d %s =====\n%s" % (i + 1, pasada, texto))
         if colgada and es_de_red(nombre):
             matar_restos(despl)
@@ -311,9 +345,12 @@ def pasar(godot: str, nombre: str, raiz: Path = RAIZ, despl: int = 0) -> dict:
 # Las de red iban de una en una porque compartian PUERTOS y la CARPETA DE DATOS (user://: partidas, nube local, base de
 # datos). Con --carriles N se reparten en N carriles a la vez: el carril 0 es este worktree; cada uno de los demas es un
 # worktree hermano (<este>-carril<k>) en el MISMO commit, con su override.cfg (su carpeta de datos) y su desplazamiento
-# de puertos (DO_DESPL_PUERTO = 1000*k, ver Net.puerto_fisico). Las del tunel de Steam van siempre en el carril 0 (su
+# de puertos (DO_DESPL_PUERTO = DESPL_CARRIL*k, ver Net.puerto_fisico). Las del tunel de Steam van siempre en el carril 0 (su
 # tunel abre puertos de verdad). Los carriles usan lo COMMITEADO: con cambios sin commitear aqui, se va con uno solo.
-DESPL_CARRIL = 1000
+# (06/12) 3000 y no 1000: ahora las de red van A LA VEZ que las normales, y las salas propias de las normales usan
+# 26000-26999 (prueba_sala_propia.PUERTO_BASE); con 1000, el carril 2 (24xxx + 2000) caia encima. Con 3000 ningun carril pisa
+# a las normales ni a otro carril (24500-24700 y 26000-26999 de cada uno, +3000 por carril; 8 carriles llegan a ~51000).
+DESPL_CARRIL = 3000
 SOLO_CARRIL_0 = {"prueba_tunel", "prueba_vinculo_steam"}
 
 
@@ -350,6 +387,11 @@ def preparar_carril(k: int, godot: str) -> Path:
     if ref.exists():
         (dest / "tools" / "huellas").mkdir(parents=True, exist_ok=True)
         shutil.copy2(ref, dest / "tools" / "huellas" / "mundo_ref.tres")
+    # (06/12) SU CARPETA DE DATOS, LIMPIA: un banco cortado a medias dejaba salas, pedidos y mundos a medio hacer que la
+    # siguiente pasada se encontraba (fallaban al entrar al pueblo). Es solo de pruebas: se borra entera.
+    datos = Path(os.environ.get("APPDATA", "")) / ("%s_carril%d" % (_carpeta_datos(), k))
+    if os.environ.get("APPDATA") and datos.name.endswith("_carril%d" % k) and datos.exists():
+        shutil.rmtree(datos, ignore_errors=True)
     (dest / "override.cfg").write_text(
         "; Carril %d de las pruebas de red (tools/pasar_pruebas.py --carriles): su propia carpeta de datos.\n"
         "[application]\nconfig/custom_user_dir_name=\"%s_carril%d\"\n" % (k, _carpeta_datos(), k), encoding="utf-8")
@@ -431,19 +473,17 @@ def main() -> int:
         prep = ThreadPoolExecutor(max_workers=carriles - 1)
         futs_carril = [prep.submit(preparar_carril, k, godot) for k in range(1, carriles)]
 
-    with ThreadPoolExecutor(max_workers=max(1, a.hilos)) as ex:
-        for fut in as_completed([ex.submit(pasar, godot, n) for n in sin_red]):
-            apuntar(fut.result())
-    if prep is not None:
-        raices += [f.result() for f in futs_carril]
-        prep.shutdown()
-    if any(es_de_red(n) for n in con_red):
-        for k in range(len(raices)):
-            matar_restos(DESPL_CARRIL * k)
+    # (06/12, el jefe: "las de red de una en una es infumable") LAS DE RED VAN A LA VEZ QUE LAS NORMALES: cada carril
+    # arranca en cuanto esta listo (el 0 ya); las normales se quedan con los hilos que sobran (cada carril de red lleva
+    # 2-3 Godots: sala y jugadores). Antes las de red esperaban a que acabasen TODAS las normales.
+    n_carriles = carriles if con_red else 0
+    # Cada carril de red cuenta como DOS hilos (sala y jugadores): con 8 carriles y 8 normales a la vez el PC se ahogaba y
+    # fallaban 43 de red que solas pasan (banco 7ffe10a0, 06/12).
+    hilos_norm = max(1, a.hilos - 2 * n_carriles) if sin_red else 0
     # Cada carril coge la siguiente de la cola (las mas largas primero, para que no quede una sola al final); las del
     # tunel de Steam, solo el carril 0.
     pendientes = sorted(con_red, key=lambda n: -TOPES.get(n, TOPE_RED if es_de_red(n) else TOPE_NORMAL))
-    solo_0 = [n for n in pendientes if solo_carril_0(n) and len(raices) > 1]
+    solo_0 = [n for n in pendientes if solo_carril_0(n) and carriles > 1]
     cola_libre = queue.Queue()
     for n in pendientes:
         if n not in solo_0:
@@ -451,24 +491,41 @@ def main() -> int:
 
     def carril(k: int):
         if k == 0:
+            raiz = raices[0]
+        else:
+            try:
+                raiz = futs_carril[k - 1].result()
+            except Exception as e:   # un carril que no se monta no para a los demas
+                print("  (el carril %d no se ha podido preparar: %s)" % (k, e), flush=True)
+                return
+        if any(es_de_red(n) for n in con_red):
+            matar_restos(DESPL_CARRIL * k)
+        if k == 0:
             for n in solo_0:
-                apuntar(pasar(godot, n, raices[0], 0))
+                apuntar(pasar(godot, n, raiz, 0))
         while True:
             try:
                 n = cola_libre.get_nowait()
             except queue.Empty:
                 return
-            r = pasar(godot, n, raices[k], DESPL_CARRIL * k)
+            r = pasar(godot, n, raiz, DESPL_CARRIL * k)
             r["carril"] = k
             apuntar(r)
 
-    if len(raices) > 1:
-        print("Las %d que van solas, en %d carriles a la vez." % (len(con_red), len(raices)), flush=True)
-    hilos_c = [threading.Thread(target=carril, args=(k,)) for k in range(len(raices))]
+    if con_red:
+        print("Las %d que van solas, en %d carriles a la vez (con las normales en %d hilos)." % (
+            len(con_red), carriles, hilos_norm), flush=True)
+    hilos_c = [threading.Thread(target=carril, args=(k,)) for k in range(carriles if con_red else 0)]
     for h in hilos_c:
         h.start()
+    if sin_red:
+        with ThreadPoolExecutor(max_workers=hilos_norm) as ex:
+            for fut in as_completed([ex.submit(pasar, godot, n) for n in sin_red]):
+                apuntar(fut.result())
     for h in hilos_c:
         h.join()
+    if prep is not None:
+        prep.shutdown()
 
     malas = [r for r in res if r["estado"] != "BIEN"]
     print("\n================ RESUMEN (%.0f s) ================" % (time.time() - t0))

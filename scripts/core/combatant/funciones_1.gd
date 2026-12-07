@@ -539,7 +539,7 @@ func agua_vista() -> float:
 
 # ¿El escudo de la capa de agua es el de la JAULA DE FARADAY (13/11)? Para pintarlo violeta con nervios (burbuja y tramo).
 func escudo_es_jaula() -> bool:
-	return runa_jaula > 0.0
+	return runa_jaula > 0.0 and not escudo_luz
 
 # BEBE LA LUZ: lo que multiplica su velocidad y su daño (1 sin nadie a oscuras o sin la pasiva).
 func mult_bebe_luz_vel() -> float:

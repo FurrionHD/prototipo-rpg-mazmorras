@@ -90,7 +90,7 @@ func _ready() -> void:
 	var p_sala := _lanzar(["--", "sala", clave, str(PUERTO), Identidad.id, "nube_local", "sala_vacia=3",
 		"sala_espera=30"], "prueba_lan_por_sala_sala.log")
 	var est: Dictionary = {}
-	for i in 400:
+	for i in 1200:   # (06/12) hasta 120 s a que la sala este lista: con el banco cargado tardaba mas de 40
 		await get_tree().create_timer(0.1).timeout
 		est = Sala.leer_estado(clave)
 		if String(est.get("estado", "")) in ["lista", "error"]:

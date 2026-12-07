@@ -379,7 +379,7 @@ var _volcadas: Dictionary = {}   # Combatant -> como se levanta
 func _tick_volcadas() -> void:
 	for e in _pantalla._enemies:
 		var c: Combatant = e
-		var cae: bool = c.is_alive() and (c.aturdido() or c.has_status(StatusEffects.Id.DERRIBADO))
+		var cae: bool = c.is_alive() and (_tm.estados_vistos.aturdido(c) or _tm.estados_vistos.tiene(c, StatusEffects.Id.DERRIBADO))   # (06/12) cuando se VE
 		if not cae and not _volcadas.has(e):
 			continue
 		var cu: Node2D = _tm.cuerpo_de(e)
@@ -405,7 +405,7 @@ func _pose_en_el_suelo(c: Combatant, cu: Node2D) -> Array:
 		return [&"caer>volteado", &"recolocarse"]
 	if c.volteo_mult != 1.0:
 		return [&"volcar>volcada", &"enderezarse"]
-	if c.has_status(StatusEffects.Id.DERRIBADO) and _tiene_anim_bicho(cu, "derribado"):
+	if _tm.estados_vistos.tiene(c, StatusEffects.Id.DERRIBADO) and _tiene_anim_bicho(cu, "derribado"):
 		return [&"derribar>derribado", &"levantarse"]
 	return []
 

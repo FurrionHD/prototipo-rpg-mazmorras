@@ -76,7 +76,10 @@ func _a_la_vez(fase: int, lugares: String) -> void:
 # Le pego con un espadazo de 'golpe' segundos y mido cuanto tarda en abrirse mi pantalla.
 func _al_pulsar(presa: Node2D, golpe: float) -> float:
 	var jugador: Node2D = get_tree().get_first_node_in_group("player") as Node2D
+	Net.mover.salto_de_prueba = true   # (07/12) me coloco a mano: como las trampas del panel
 	jugador.recolocar(presa.global_position + Vector2(40, 0))
+	for _f in 3:
+		await get_tree().physics_frame   # (el salto entra en mis pasos: si no, la sala me ve donde estaba)
 	var t0: int = Time.get_ticks_msec()
 	presa.atacado_por_jugador(golpe)
 	await _hasta(func(): return Game.en_pelea.hay_pelea_en_pantalla(), 10.0)
@@ -112,6 +115,7 @@ func _me_embisten(fase: int) -> void:
 	_ok(presa != null and jugador != null, "hay un enemigo libre para mi (fase %d)" % fase)
 	if presa == null or jugador == null:
 		return
+	Net.mover.salto_de_prueba = true   # (07/12) me coloco a mano: como las trampas del panel
 	jugador.recolocar(delante_de(presa, 40.0))   # DELANTE de el, donde te ve (quieto a su espalda no te nota)
 	_ok(await _hasta(func(): return Game.en_pelea.hay_pelea_en_pantalla(), 20.0),
 		"un enemigo me embiste y se abre la pelea SIN que yo ataque")

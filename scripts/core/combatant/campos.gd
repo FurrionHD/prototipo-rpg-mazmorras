@@ -695,6 +695,7 @@ var runa_gordo_usado: bool = false
 var runa_pegajoso: float = 0.0          # ...y a quien te pega cuerpo a cuerpo le deja Pegajoso
 var runa_marea: float = 0.0             # set Marea: escudo de agua al empezar (fraccion de tu vida)
 var runa_escudo_agua: float = 0.0       # lo que le queda al escudo
+var escudo_luz: bool = false            # (06/12) el escudo de esa capa es el ESCUDO DE LUZ (Luz restauradora): halo y alas
 var runa_escudo_max: float = 0.0        # con lo que empezo (para la burbuja y el tramo azul de su barra, 09/10)
 var runa_agua_paradas: int = 0          # cuantos Lento/Congelacion ha parado (la burbuja destella al subir)
 var runa_agua_rota: bool = false        # se acaba de romper (quien lo rompio se moja: combat_enemigos)

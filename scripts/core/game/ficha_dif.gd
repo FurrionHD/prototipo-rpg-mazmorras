@@ -20,13 +20,24 @@ const HUELLA := "@foto"
 
 # LO VIVO: lo que cambia solo mientras juegas (pelear, andar, recolectar, comer) y lleva el juego del jugador. Es lo unico
 # que la sala acepta como diferencia suya; lo demas (equipo, nivel, arboles, hechizos, gacha...) solo cambia por una accion.
-const VIVO: Array[String] = ["current_hp", "current_mp", "stamina", "heal_left", "heal_rate", "mana_heal_left", "mana_heal_rate",
-	"heal_turnos", "mana_heal_turnos", "imbue", "municion_cargada", "estados", "estados_reloj", "foco_cargas",
-	"ability_internal", "piso_hondo", "hechizos_exp", "recitado_exp",   # (con tope: net_ficha._limitar)
+# (06/12) El ESCUDO DE LUZ (escudo_luz, escudo_luz_max) y la magia pagada (conjuro_pagado) NO son de aqui: los pone la sala
+# (magia_mapa.gd, y la pelea que corre en ella). Que su juego dijera "tengo 500 de escudo" no puede valer.
+# (06/12) El PISO MAS HONDO tampoco: lo apunta la sala al llegar a un piso (sala_cuenta.piso_hondo).
+# (07/12) Ni los ESTADOS ni las CURAS de pocion (heal_*, mana_heal_*): salen de la pelea y de las acciones en la sala, y en el
+# mapa los gasta su reloj (reloj_sala.gd). Ni la IMBUICION, la MUNICION cargada y el FOCO (07/12): salen de la pelea (que
+# corre en la sala) y la imbuicion del mapa la pone magia_mapa (en la sala); al caer los borra ella (net_ficha.ha_caido).
+# (07/12) Ni la EXPERIENCIA: la de hechizos y frases la cuentan la pelea, los encargos y las magias del mapa; la de las Stats
+# (ability_internal) la pelea, los minijuegos (scripts/core/faena/) y, andando, la huida y la oscuridad
+# (net/red/excelia_andar_sala.gd, con la sombra). Todo en la sala.
+# (07/12) Ni el AGUANTE (stamina): lo lleva la sombra de la sala (net/red/aguante_sala.gd) y, en el pueblo, su reloj.
+const VIVO: Array[String] = ["current_hp", "current_mp",
 	"nombre", "color", "metalico", "color_alpha", "aspecto"]   # (y su cara: se cambia en el hogar y no da nada)
 
 # Y de lo suelto: a quien lleva de los suyos, en que orden y quien es su artesano. No da nada: solo es elegir.
 const G_VIVO: Array[String] = ["lider_idx", "party", "artesanos"]
+# LO PREDICHO (07/12): lo que su juego mueve al momento para que no se note el retraso, pero lo lleva la SALA y le corrige
+# (el aguante: net/red/aguante_corregir.gd). Su juego no lo declara y, si llega, no es un rechazo: se tira sin mas.
+const PREDICHO: Array[String] = ["stamina"]
 
 const HERRAMIENTAS: Array[String] = ["equipped_pico", "equipped_hoz", "equipped_hacha", "equipped_cana", "equipped_lampara",
 	"equipped_cuchillo"]
@@ -194,6 +205,8 @@ static func solo_vivo(dif: Dictionary) -> Array:
 		for c in dif["j"][uid]:
 			if VIVO.has(c) or c == HUELLA:
 				d[c] = dif["j"][uid][c]
+			elif PREDICHO.has(c):
+				continue
 			else:
 				no.append("%s.%s" % [String(uid).left(6), c])
 		if not d.is_empty():
@@ -300,3 +313,15 @@ static func _aplicar_pj(pj: PersonajeData, d: Dictionary, mias: Dictionary) -> v
 			pj.equip_meta[String(c).trim_prefix("equipped_")] = Game.desgaste.meta_de(v) if v != null \
 				else Game.desgaste._meta_por_defecto()
 	Game.estados_mapa.refrescar_cache_estados(pj)
+
+
+# Quita de una diferencia lo PREDICHO (antes de declararla: no es suyo).
+static func sin_predicho(dif: Dictionary) -> Dictionary:
+	for uid in (dif.get("j", {}) as Dictionary).keys():
+		for c in PREDICHO:
+			(dif["j"][uid] as Dictionary).erase(c)
+		if (dif["j"][uid] as Dictionary).is_empty():
+			(dif["j"] as Dictionary).erase(uid)
+	if dif.has("j") and (dif["j"] as Dictionary).is_empty():
+		dif.erase("j")
+	return dif

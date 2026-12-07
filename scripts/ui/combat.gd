@@ -964,9 +964,10 @@ var _t_plato: float = 0.0
 
 func _tick_platos(delta: float) -> void:
 	_t_plato += delta
-	if _t_plato < Game.estados_mapa.SEG_POR_TURNO_FUERA:
+	if _t_plato < 1.0:   # (07/12) de segundo en segundo: los platos cuentan segundos (StatusEffects.PLATO_TURNOS)
 		return
-	_t_plato -= Game.estados_mapa.SEG_POR_TURNO_FUERA
+	_t_plato -= 1.0
+	var hubo: bool = false   # (07/12) se repinta solo si alguien lleva un plato (antes, cada 5 s aunque no hubiera ninguno)
 	for c in _aliados + _enemies:
 		if not c.is_alive():
 			continue
@@ -975,12 +976,14 @@ func _tick_platos(delta: float) -> void:
 		for e in c.statuses.duplicate():
 			if not e.es_tiempo_real():
 				continue
+			hubo = true
 			e.turns -= 1
 			if e.turns > 0:
 				continue
 			c.retirar_status(e)
 			_set_log("A %s se le pasa el efecto de %s." % [_etq(c), str(e.d.get("nombre", "?"))], "s")
-	_update_hp()
+	if hubo:
+		_update_hp()
 
 
 func _process(delta: float) -> void:

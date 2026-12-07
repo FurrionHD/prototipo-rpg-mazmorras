@@ -429,6 +429,11 @@ func _apagar_diferido(b: Dictionary, es_aliado: bool) -> void:
 		b["fx_apagar"] = true
 		b["fx_apagar_aliado"] = es_aliado
 		return
+	# (06/12) sin golpes por caer pero con la vida aun bajando: se muere cuando llegue al fondo (barras_fx._mover_barras)
+	if _pantalla._fx != null and not _pantalla._fx.barras_fx.vida_abajo(b):
+		b["fx_apagar_barra"] = true
+		b["fx_apagar_aliado"] = es_aliado
+		return
 	_apagar_visual(b, es_aliado)
 
 
@@ -687,6 +692,7 @@ func _revivir_bloque(i: int, c: Combatant) -> void:
 	b["muerte_pintada"] = false
 	b.erase("cero_desde")   # la espera del espejo a los golpes del muerto anterior (combat_espejo._toca_apagar)
 	b.erase("fx_apagar")
+	b.erase("fx_apagar_barra")   # (06/12) el que esperaba a que bajase su vida
 	b["panel"].modulate = Color(1, 1, 1)
 	b["panel"].mouse_filter = Control.MOUSE_FILTER_STOP
 	b["panel"].add_theme_stylebox_override("panel", _pantalla.figuras._sb_bloque(false))

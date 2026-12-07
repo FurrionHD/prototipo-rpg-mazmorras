@@ -68,6 +68,7 @@ func _correr() -> void:
 	Net.pisos.solicitar_entrar(6)
 	await _hasta_piso(6)
 	for p in [7, 8]:
+		Net.mover.salto_de_prueba = true   # (07/12) piso a mano, como el panel (si no, solo por la escalera)
 		Net.pisos.solicitar_piso(p, true)
 		await _hasta_piso(p)
 	await _esperar(90)

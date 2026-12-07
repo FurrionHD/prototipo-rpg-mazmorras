@@ -226,6 +226,11 @@ func _pintar(d: Dictionary, acuse: int) -> void:
 	_Cuenta.a_game(_Cuenta.sumar(_base, sin_declarar))
 	Game.materiales_vistos.merge(d.get("vistos", {}))
 	Game.registro_pesca = (d.get("pesca", {}) as Dictionary).duplicate(true)
+	if d.has("cebo"):
+		Game.consumo._cargar_cebo(String(d["cebo"]))
+	if d.has("llama"):
+		Game.lampara_llama = float(d["llama"][0])
+		Game.lampara_llama_total = float(d["llama"][1])
 
 
 # ============================================================
@@ -267,6 +272,9 @@ func _en_arena(dentro: bool) -> void:
 	if not (Game.grupo.jugadores_mundo.get(identidad) is JugadorData):
 		return
 	if dentro:
+		if not preload("res://scripts/net/vale_sala.gd").desarrollo():
+			print("[cartera] %d dice que entra en la arena sin el panel: no" % peer)   # (pasada 07/12: lo gastado no contaria)
+			return
 		if not _arena.has(identidad):
 			_arena_salio.erase(identidad)
 			_abrir_arena(identidad, peer)

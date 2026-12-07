@@ -474,6 +474,7 @@ func _efectos(combat: Node, so: Combatant, yo: Combatant) -> void:
 	var hz: Array = _hojas_de(arena)
 	_ok(hz.has("zarpa_i") and hz.has("zarpa_d"), "el Zarpazo doble: un golpe con cada mano")
 	# EL OLOR A SANGRE: motas de quien sangra al acechador; escondido, no (le delataria)
+	combat._fx.cancelar()   # (06/12) los golpes de antes, ya vistos: con un golpe en camino el estado nuevo aun no se ve (estados_vistos)
 	yo.apply_status(StatusEffects.Id.SANGRADO, 3, 1.0)
 	for e in combat._enemies:
 		if not e.en_sombras():
@@ -499,6 +500,7 @@ func _efectos_cazador(combat: Node, ca: Combatant, yo: Combatant) -> void:
 	var tm = combat.turno_mapa
 	var arena: Node = tm._arena()
 	# LA MARCA: la creciente sobre quien la lleva, mientras la lleve
+	combat._fx.cancelar()   # (06/12) los golpes de antes, ya vistos (estados_vistos)
 	yo.apply_status(StatusEffects.Id.MARCA_LUNA, 3)
 	tm.pixel_bichos._tick_marcas()
 	_ok(_hojas_de(arena).has("marca"), "con la Marca de la luna, la creciente sobre su cabeza")

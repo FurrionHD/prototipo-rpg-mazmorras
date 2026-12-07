@@ -390,7 +390,7 @@ func resumen_plato() -> String:
 			break
 	# UN PLATO se mide en MINUTOS (dura 20 y lo llevas puesto por el mapa); un brebaje de combate,
 	# en TURNOS. Con la cuenta del plato, un antidoto de 3 turnos anunciaba "dura 0 minutos".
-	var durante: String = ("durante %d minutos" % int(round(float(turnos) * 5.0 / 60.0))) if es_comida \
+	var durante: String = ("durante %d minutos" % int(round(float(turnos) / 60.0))) if es_comida \
 		else ("durante %d turno%s" % [turnos, "" if turnos == 1 else "s"])
 	var quien: String = "quien se lo come" if es_comida else "quien lo bebe"
 	var lineas: PackedStringArray = []

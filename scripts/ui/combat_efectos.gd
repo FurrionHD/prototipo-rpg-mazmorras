@@ -152,7 +152,7 @@ func soltar_suelo() -> void:
 	_suelo_forma = null
 
 
-func _retraso_suelo(victima: Combatant, estilo: int = -1) -> float:
+func _retraso_suelo(victima: Combatant, estilo: int = -1, elem: int = -1) -> float:
 	if _suelo_forma == null or victima == null:
 		return -1.0
 	# A los enemigos siempre; a los TUYOS solo lo que es de apoyo y va por el suelo (la onda de la Fortaleza) o lo
@@ -164,7 +164,7 @@ func _retraso_suelo(victima: Combatant, estilo: int = -1) -> float:
 		return -1.0
 	if estilo == CombatFX.Estilo.ARCO and _rs_primero >= 0.0:
 		return _rs_primero
-	var rs: float = SueloRoto.retraso_caja(_suelo_forma, _pantalla.turno_mapa.bulto_de(victima), _suelo_tipo)
+	var rs: float = SueloRoto.retraso_caja(_suelo_forma, _pantalla.turno_mapa.bulto_de(victima), _suelo_tipo, elem)
 	# (LA EMBESTIDA, que va en tiempo de la pelea, se pasaba aqui a segundos de verdad. Desde el 21/11 lo decide la cola para
 	# todos: CombatFX.arrancar_cola, SueloRoto.al_ritmo_de_pelea.)
 	if _rs_primero < 0.0:
@@ -359,7 +359,7 @@ func _dibujar_golpe(atacante: Combatant, victima: Combatant, dmg: float, crit: b
 	_pantalla._fx.encolar(_pantalla._bloque_de(atacante), bv, dmg, crit, evadido,
 		_color_golpe(atacante, elem, estilo), estilo, peso, solo_dibujo, sfx, elem,
 		atacante.fx_escudo if atacante != null else -1, gesto, anim, semilla, mult_elem,
-		_retraso_suelo(victima, estilo), mano)
+		_retraso_suelo(victima, estilo, elem), mano)
 	# LA ESQUIVA EN GUARDIA (estoque): el mapa la enseña con su propio gesto (CombatTactico._on_esquiva).
 	# En el espejo en_guardia no viaja: le llega marcada en el paquete (guardia_red).
 	var en_guardia: bool = evadido and (guardia_red or (not _pantalla._espejo and victima.en_guardia))

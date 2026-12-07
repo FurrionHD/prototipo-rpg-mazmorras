@@ -240,6 +240,7 @@ var _extraccion_net_id: int = 0
 # Cuanto multiplica el CUCHILLO el botin del cuerpo que estoy extrayendo (1.0 = nada). Se fija al
 # abrir (start_extraction, que es donde se sabe la exigencia del cristal) y lo lee _tirar_drop.
 var _extraccion_drop_mult: float = 1.0
+const _Faenas := preload("res://scripts/core/faena/faena_cliente.gd")   # (07/12) los minijuegos, por la sala
 var _extraction_script: GDScript = preload("res://scripts/ui/extraction.gd")
 var _mining_script: GDScript = preload("res://scripts/ui/mining.gd")
 var _harvest_script: GDScript = preload("res://scripts/ui/harvest.gd")
@@ -317,69 +318,21 @@ func start_extraction(corpse: Node) -> void:
 		corpse.set_meta("permiso_extraccion", true)
 
 	# Categoria ponderada por el poder del bicho (t).
-	var categoria: int = _Cuerpo.categoria(corpse)   # la misma cuenta que hara la sala al darlo
-	# Destreza CONSOLIDADA (la del ultimo altar) y con el plato puesto si lo llevas: es la stat de
-	# efecto fuera de combate. No se endurece al subir de nivel (a diferencia de la visible, que cae
-	# a 0) y no se mueve con la excelia que aun no has descansado. Ver stat_consolidado_eff.
-	var eff_destreza: int = int(round(Game.excelia.stat_consolidado_eff("destreza")))
+	# (07/12) LA PARTIDA LA DA LA SALA, con el cuerpo de verdad y SU ficha (faena_cliente.gd / modelo_extraccion.gd)
 	var cu: ToolData = Game.utiles.cuchillo()
-	var tm: Dictionary = Game.utiles.tool_mods(cu)
-
-	# Exigencia por TIER del cristal (no por enemigo ni por piso): un t4 cuesta lo mismo lo saques
-	# donde lo saques. La tabla cubre las categorias bajas y por encima se extrapola (ver _extraction_req).
-	var req: float = maxf(1.0, _extraction_req(categoria))
-
-	# Dificultad RELATIVA: exigencia del tier / tu DESTREZA (solo Destreza, con peso y suelo).
-	# ~1 = a la par; >1 mas dificil. Subir Destreza sigue facilitando los tiers altos.
-	var difficulty: float = req / (float(eff_destreza) * RECOLECCION_STAT_PESO + EXTRACTION_DESTREZA_FLOOR)
-	# EL CUCHILLO SOLO ENSANCHA LA ZONA: su afinidad entra en el denominador de ESTA dificultad y de
-	# ninguna otra. El marcador y las pulsaciones salen de la de arriba, como si no lo llevaras (asi lo
-	# pidio el jefe: margen para acertar, no un minijuego mas lento ni mas corto). Por ir dividiendo,
-	# el alivio decae solo con el tier del cristal, igual que en los otros minijuegos.
-	var d_zona: float = _reto_recoleccion(req, float(eff_destreza), EXTRACTION_DESTREZA_FLOOR,
-		float(tm["afinidad"]))
-	var zone_ratio: float = clampf(EXTRACTION_BASE_ZONE / d_zona, 0.05, 0.35)
-
-	# Pulsaciones: base del enemigo, ajustadas por la DIFICULTAD:
-	#   dificil (enemigo muy superior) -> MAS pulsaciones (~2x = +1, ~3x = +2...);
-	#   facil (tu muy superior) -> MENOS. El cuchillo NO resta (ver arriba).
-	# El minimo baja a DOS: superar a un bicho tiene que notarse en que lo despachas rapido, y con
-	# el suelo en tres, a un carnicero veterano una rata le costaba lo mismo que el primer dia. En
-	# uno no se queda a proposito: una extraccion no puede ser un "toque y listo".
-	var ajuste_hits: int = 0
-	if difficulty >= 1.0:
-		ajuste_hits = floori(difficulty) - 1
-	else:
-		ajuste_hits = -(floori(1.0 / difficulty) - 1)
-	var required_hits: int = maxi(EXTRACTION_HITS_MIN,
-		data.extraction_hits + ajuste_hits)
-	# LA QUE ENSEÑA, aparte: con la Destreza INTERNA (lo ganado hasta el ultimo golpe) y SIN el plato.
-	# Y SIN el cuchillo, al reves que la afinidad en los otros minijuegos: alli entra en la excelia
-	# porque la herramienta quita golpes y asi la excelia POR GOLPE sale plana (ver _reto_recoleccion).
-	# El cuchillo no quita ninguna pulsacion, asi que cada extraccion cuesta lo mismo y paga lo mismo.
-	# Ni la zona ni las pulsaciones entran aqui: las dos estan topadas por jugabilidad y con ellas el
-	# aprendizaje se congelaba.
-	_last_extraction_reto = req / (float(Game.excelia.stat_total("destreza"))
-		* RECOLECCION_STAT_PESO + EXTRACTION_DESTREZA_FLOOR)
-	# Lo que hace falta al CERRAR para el botin (ver _tirar_drop): el multiplicador del cuchillo se
-	# fija aqui, con la exigencia del cristal que sale, y se lee alli.
-	_extraccion_drop_mult = Upgrades.cuchillo_drop_mult(float(tm["afinidad"]), req)
-	# Marcador: mas rapido cuanto mas DIFICIL (ahora la dificultad la pone el TIER, no el piso),
-	# con TECHO y con SUELO (ver RECOLECCION_VEL_RETO_MIN: ser bueno no puede frenar el marcador).
-	var marker_speed: float = EXTRACTION_BASE_MARKER \
-		* clampf(difficulty, RECOLECCION_VEL_RETO_MIN, RECOLECCION_VEL_RETO_MAX)
-	marker_speed = minf(marker_speed, EXTRACTION_MARKER_MAX)
-	var speed_step: float = 0.15
-	print("[reco] extraccion tier %d (req %.0f) · Destreza %.0f (crudo %d) -> reto %.2f (zona con cuchillo %.2f, paga %.2f)  (zona %.3f, marcador %.2f, pulsaciones %d)%s, perdona %d, drop x%.2f" % [
-		categoria, req, Game.excelia.stat_consolidado_eff("destreza"), Game.excelia.stat_total("destreza"),
-		difficulty, d_zona, _last_extraction_reto, zone_ratio, marker_speed, required_hits,
-		_log_herramienta(cu, tm), int(tm["perdona"]), _extraccion_drop_mult])
-
+	var r: Dictionary = await _Faenas.empezar_extraccion(corpse)
+	if r.is_empty() or Game._active_layer != null or not is_instance_valid(corpse):
+		return
+	var prm: Dictionary = r["prm"]
+	_last_extraction_reto = float(prm["d_reto"])
+	_extraccion_drop_mult = float(prm["drop_mult"])
+	print("[reco] extraccion tier %d -> reto %.2f (zona con cuchillo %.2f, paga %.2f)  (zona %.3f, marcador %.2f, pulsaciones %d, perdona %d, botin x%.2f)%s" % [
+		int(prm["categoria"]), float(prm["d"]), float(prm["d_zona"]), float(prm["d_reto"]), float(prm["zona"]),
+		float(prm["vel"]), int(prm["presses"]), int(prm["perdona"]), float(prm["drop_mult"]), _log_herramienta(cu, Game.utiles.tool_mods(cu))])
 	var ex: Control = _extraction_script.new()
 	ex.process_mode = Node.PROCESS_MODE_ALWAYS
-	ex.setup(categoria, required_hits, zone_ratio, marker_speed, speed_step, corpse,
-		int(tm["perdona"]))
-	ex.extraction_finished.connect(_on_extraction_finished.bind(corpse))
+	ex.setup(prm, int(r["semilla"]), corpse)
+	ex.extraction_finished.connect(_on_extraction_finished.bind(corpse, ex))
 	# MULTIJUGADOR: el net_id del cuerpo, para poder DEVOLVER el candado si la extraccion se cancela
 	# sola. Se guarda aqui porque en ese caso el nodo ya esta liberado cuando toca soltarlo.
 	_extraccion_net_id = int(corpse.get_meta("net_id")) if corpse.has_meta("net_id") else 0
@@ -390,7 +343,7 @@ func start_extraction(corpse: Node) -> void:
 # 'corpse' SIN tipar a proposito: al salir del piso a media extraccion se libera con la escena, y
 # pasar una instancia liberada a un parametro TIPADO revienta en Godot 4 (la trampa de net.gd). Se
 # lee siempre con is_instance_valid() antes de tocarlo.
-func _on_extraction_finished(cristal: Cristal, progreso: float, corpse) -> void:
+func _on_extraction_finished(cristal: Cristal, progreso: float, corpse, ex = null) -> void:
 	Game.modales.salir_modal(Game._active_layer)
 	_cerrar_faena()
 	# El minijuego se juega con ESPACIO, que ahora es TAMBIEN la tecla de atacar/interactuar:
@@ -419,7 +372,15 @@ func _on_extraction_finished(cristal: Cristal, progreso: float, corpse) -> void:
 		Game._active_layer.queue_free()
 	Game._active_layer = null
 
-	# (04/12) QUE SALE LO DECIDE LA SALA, con el cuerpo de verdad: yo digo como me ha salido (botin_cuerpo.gd).
+	# (07/12) CON SALA, el cristal, lo demas del cuerpo y la Destreza los saca ELLA repitiendo mis pulsaciones.
+	if _Faenas.con_sala() and net_id != 0:
+		if cristal != null and ex != null:
+			if (await _Faenas.acabar(ex.cambios())).is_empty():
+				Net._toast("La sala no ha dado por buena la extracción.")
+		else:
+			_Faenas.cancelar()
+		return
+	# Sin sala: lo de siempre, aqui (botin_cuerpo.gd).
 	if cristal != null and is_instance_valid(corpse):
 		var mods: Dictionary = _Cuerpo.mods(_extraccion_drop_mult)
 		_extraccion_drop_mult = 1.0
@@ -511,40 +472,26 @@ func start_mineria(nodo) -> void:
 		return
 	var m: MaterialData = nodo.material_data
 	var p: ToolData = Game.utiles.pico()
-	var tm: Dictionary = Game.utiles.tool_mods(p)
-
-	# DOS dificultades: la que ARMA el minijuego y la que PAGA la excelia. Ver _reto_recoleccion para
-	# el reparto (consolidado+plato vs interno crudo) y por que la afinidad del pico va en LAS DOS.
-	var d: float = _reto_recoleccion(_exigencia_material(m), Game.excelia.stat_consolidado_eff("fuerza"),
-		MINERIA_FUERZA_FLOOR, float(tm["afinidad"]))
-	var d_reto: float = _reto_recoleccion(_exigencia_material(m), float(Game.excelia.stat_total("fuerza")),
-		MINERIA_FUERZA_FLOOR, float(tm["afinidad"]))
-
-	# La Fuerza ensancha la franja optima Y la baja (no necesitas cargar tanto el pico).
-	var ancho: float = clampf(MINERIA_BASE_VENTANA / d, 0.06, 0.30)
-	var ini: float = clampf(0.45 * d, 0.15, 1.0 - ancho - 0.05)
-	var carga: float = MINERIA_BASE_CARGA \
-		* clampf(d, RECOLECCION_VEL_RETO_MIN, RECOLECCION_VEL_RETO_MAX) \
-		+ 0.06 * float(Game.current_floor - 1)
-	# El techo se aplica AL FINAL, con el piso ya dentro: si se aplicara antes, la profundidad
-	# volveria a colarse por encima de el.
-	carga = clampf(carga, MINERIA_CARGA_MIN, MINERIA_CARGA_MAX)
-	var golpes: int = clampi(roundi(MINERIA_GOLPES_BASE * d), 2, 8) - int(tm["golpes_menos"])
-	golpes = maxi(2, golpes)
-
-	_last_reco_reto = d_reto
-	print("[reco] mineria %s · piso %d · Fuerza %.0f (crudo %d) · exigencia %.0f -> reto %.2f (paga %.2f)  (franja %.3f, carga %.2f, golpes %d)%s" % [
-		m.nombre, Game.current_floor, Game.excelia.stat_consolidado_eff("fuerza"), Game.excelia.stat_total("fuerza"),
-		_exigencia_material(m), d, d_reto, ancho, carga, golpes,
-		_log_herramienta(p, tm)])
+	var r: Dictionary = await _Faenas.empezar("picar", nodo, m, p)   # (07/12) la partida la da la sala (faena_cliente.gd)
+	if r.is_empty() or Game._active_layer != null or not is_instance_valid(nodo):
+		return
+	var prm: Dictionary = r["prm"]
+	_last_reco_reto = float(prm["d_reto"])
+	print("[reco] mineria %s · piso %d · reto %.2f (paga %.2f)  (franja %.3f, carga %.2f, golpes %d)%s" % [
+		m.nombre, Game.current_floor, float(prm["d"]), float(prm["d_reto"]), float(prm["ancho"]), float(prm["carga"]),
+		int(prm["golpes"]), _log_herramienta(p, Game.utiles.tool_mods(p))])
 	var ex: Control = _mining_script.new()
 	ex.process_mode = Node.PROCESS_MODE_ALWAYS
-	ex.setup(m, golpes, ini, ancho, carga)
-	ex.mineria_finished.connect(_on_mineria_finished.bind(nodo))
+	ex.setup(m, prm, int(r["semilla"]))
+	ex.mineria_finished.connect(_on_mineria_finished.bind(nodo, ex))
 	_abrir_faena("picar", nodo, ex, p)
 
 
-func _on_mineria_finished(item: MaterialItem, progreso: float, nodo) -> void:
+func _on_mineria_finished(item: MaterialItem, progreso: float, nodo, ex = null) -> void:
+	# (07/12) CON SALA, la pieza y la Fuerza las saca ELLA repitiendo mis pulsaciones (faena_cliente.gd).
+	if _Faenas.con_sala():
+		await _Faenas.acabar_con_sala(nodo, item, ex)
+		return
 	_cerrar_recoleccion(nodo, item == null)
 	if item == null or not await _cobrar_recogido(item, nodo):
 		return
@@ -579,41 +526,25 @@ func start_herboristeria(nodo) -> void:
 		return
 	var m: MaterialData = nodo.material_data
 	var h: ToolData = Game.utiles.hoz()
-	var tm: Dictionary = Game.utiles.tool_mods(h)
-
-	# La que arma el minijuego y la que paga la excelia. Ver _reto_recoleccion.
-	var d: float = _reto_recoleccion(_exigencia_material(m), Game.excelia.stat_consolidado_eff("destreza"),
-		HERB_DESTREZA_FLOOR, float(tm["afinidad"]))
-	var d_reto: float = _reto_recoleccion(_exigencia_material(m), float(Game.excelia.stat_total("destreza")),
-		HERB_DESTREZA_FLOOR, float(tm["afinidad"]))
-
-	var nucleo: float = clampf(HERB_BASE_NUCLEO / d, 0.015, 0.14)
-	var borde: float = nucleo * HERB_BORDE_MULT
-	# El techo (HERB_VEL_MAX) estaba declarado pero NO se aplicaba: la pasada podia dispararse
-	# con el piso y volverse imposible de seguir con la vista, que es justo lo que el techo
-	# existia para evitar. Ahora se aplica, y con el suelo comun al otro lado.
-	var vel: float = HERB_BASE_VEL \
-		* clampf(d, RECOLECCION_VEL_RETO_MIN, RECOLECCION_VEL_RETO_MAX) \
-		+ 0.05 * float(Game.current_floor - 1)
-	vel = minf(vel, HERB_VEL_MAX)
-	# Mas cortes (tope 8, antes 5) para compensar el techo de velocidad mas bajo (HERB_VEL_MAX):
-	# un material exigente pide mas tallos seguibles en vez de una sola pasada imposible.
-	var cortes: int = clampi(2 + floori(d), 2, 8) - int(tm["golpes_menos"])
-	cortes = maxi(2, cortes)
-
-	_last_reco_reto = d_reto
-	print("[reco] herboristeria %s · piso %d · Destreza %.0f (crudo %d) · exigencia %.0f -> reto %.2f (paga %.2f)  (nucleo %.3f, vel %.2f, cortes %d)%s" % [
-		m.nombre, Game.current_floor, Game.excelia.stat_consolidado_eff("destreza"), Game.excelia.stat_total("destreza"),
-		_exigencia_material(m), d, d_reto, nucleo, vel, cortes,
-		_log_herramienta(h, tm)])
+	var r: Dictionary = await _Faenas.empezar("segar", nodo, m, h)   # (07/12) la partida la da la sala (faena_cliente.gd)
+	if r.is_empty() or Game._active_layer != null or not is_instance_valid(nodo):
+		return
+	var prm: Dictionary = r["prm"]
+	_last_reco_reto = float(prm["d_reto"])
+	print("[reco] herboristeria %s · piso %d · reto %.2f (paga %.2f)  (nucleo %.3f, vel %.2f, cortes %d)%s" % [
+		m.nombre, Game.current_floor, float(prm["d"]), float(prm["d_reto"]), float(prm["nucleo"]), float(prm["vel"]),
+		int(prm["cortes"]), _log_herramienta(h, Game.utiles.tool_mods(h))])
 	var ex: Control = _harvest_script.new()
 	ex.process_mode = Node.PROCESS_MODE_ALWAYS
-	ex.setup(m, cortes, nucleo, borde, vel)
-	ex.recoleccion_finished.connect(_on_herboristeria_finished.bind(nodo))
+	ex.setup(m, prm, int(r["semilla"]))
+	ex.recoleccion_finished.connect(_on_herboristeria_finished.bind(nodo, ex))
 	_abrir_faena("segar", nodo, ex, h)
 
 
-func _on_herboristeria_finished(item: MaterialItem, progreso: float, nodo) -> void:
+func _on_herboristeria_finished(item: MaterialItem, progreso: float, nodo, ex = null) -> void:
+	if _Faenas.con_sala():
+		await _Faenas.acabar_con_sala(nodo, item, ex)
+		return
 	_cerrar_recoleccion(nodo, item == null)
 	if item == null or not await _cobrar_recogido(item, nodo):
 		return
@@ -631,44 +562,25 @@ func start_talado(nodo) -> void:
 		return
 	var m: MaterialData = nodo.material_data
 	var a: ToolData = Game.utiles.hacha()
-	var tm: Dictionary = Game.utiles.tool_mods(a)
-
-	# La que arma el minijuego y la que paga la excelia. Ver _reto_recoleccion.
-	var d: float = _reto_recoleccion(_exigencia_material(m), Game.excelia.stat_consolidado_eff("agilidad"),
-		TALA_AGILIDAD_FLOOR, float(tm["afinidad"]))
-	var d_reto: float = _reto_recoleccion(_exigencia_material(m), float(Game.excelia.stat_total("agilidad")),
-		TALA_AGILIDAD_FLOOR, float(tm["afinidad"]))
-
-	# La Agilidad ensancha la ventana del hachazo y frena el tempo. El hacha, al bajar la dificultad,
-	# hace las dos cosas a la vez y ademas quita hachazos: por eso se nota como "esta hacha va
-	# conmigo" y no como un numerito suelto (ver Upgrades.TOOL_AFINIDAD_TIER).
-	var ancho: float = clampf(TALA_BASE_VENTANA / d, 0.05, 0.26)
-	var tempo: float = TALA_BASE_TEMPO \
-		* clampf(d, RECOLECCION_VEL_RETO_MIN, RECOLECCION_VEL_RETO_MAX) \
-		+ 0.05 * float(Game.current_floor - 1)
-	tempo = minf(tempo, TALA_TEMPO_MAX)
-	# SUELO 2, como la mineria y la herboristeria. Era 4, y sin ninguna razon escrita: el talado era
-	# el unico de los tres con suelo propio. Lo malo no era el tronco de inicio, era que ese 4 se
-	# comia el -N de la herramienta justo arriba — una hacha EPICA y una PRISTINA de veta profunda
-	# daban los mismos 4 hachazos en las CUATRO maderas, o sea que la mejor del juego no se
-	# distinguia de una decente. Con 2 se separan, y el material facil se despacha igual de rapido
-	# que una veta de cobre o un tallo, que es lo coherente.
-	var hachazos: int = clampi(roundi(TALA_HACHAZOS_BASE * d), 2, 9) - int(tm["golpes_menos"])
-	hachazos = maxi(2, hachazos)
-
-	_last_reco_reto = d_reto
-	print("[reco] talado %s · piso %d · Agilidad %.0f (crudo %d) · exigencia %.0f -> reto %.2f (paga %.2f)  (ventana %.3f, tempo %.2f, hachazos %d)%s" % [
-		m.nombre, Game.current_floor, Game.excelia.stat_consolidado_eff("agilidad"), Game.excelia.stat_total("agilidad"),
-		_exigencia_material(m), d, d_reto, ancho, tempo, hachazos,
-		_log_herramienta(a, tm)])
+	var r: Dictionary = await _Faenas.empezar("talar", nodo, m, a)   # (07/12) la partida la da la sala (faena_cliente.gd)
+	if r.is_empty() or Game._active_layer != null or not is_instance_valid(nodo):
+		return
+	var prm: Dictionary = r["prm"]
+	_last_reco_reto = float(prm["d_reto"])
+	print("[reco] talado %s · piso %d · reto %.2f (paga %.2f)  (ventana %.3f, tempo %.2f, hachazos %d)%s" % [
+		m.nombre, Game.current_floor, float(prm["d"]), float(prm["d_reto"]), float(prm["ancho"]), float(prm["vel"]),
+		int(prm["hachazos"]), _log_herramienta(a, Game.utiles.tool_mods(a))])
 	var ex: Control = _talado_script.new()
 	ex.process_mode = Node.PROCESS_MODE_ALWAYS
-	ex.setup(m, hachazos, ancho, tempo)
-	ex.talado_finished.connect(_on_talado_finished.bind(nodo))
+	ex.setup(m, prm, int(r["semilla"]))
+	ex.talado_finished.connect(_on_talado_finished.bind(nodo, ex))
 	_abrir_faena("talar", nodo, ex, a)
 
 
-func _on_talado_finished(item: MaterialItem, progreso: float, nodo) -> void:
+func _on_talado_finished(item: MaterialItem, progreso: float, nodo, ex = null) -> void:
+	if _Faenas.con_sala():
+		await _Faenas.acabar_con_sala(nodo, item, ex)
+		return
 	_cerrar_recoleccion(nodo, item == null)
 	if item == null or not await _cobrar_recogido(item, nodo):
 		return
@@ -692,35 +604,21 @@ func start_pesca(nodo, data: MaterialData, cm: float) -> void:
 	if Game._active_layer != null or nodo == null or data == null:
 		return
 	var c: ToolData = Game.utiles.cana()
-	var tm: Dictionary = Game.utiles.tool_mods(c)
-
-	# Misma tuberia de dificultad que las otras tres: una arma el minijuego y otra paga la excelia,
-	# con la afinidad de la caña DENTRO de las dos (ver el bloque largo de _reto_recoleccion).
-	var d: float = _reto_recoleccion(_exigencia_material(data), Game.excelia.stat_consolidado_eff("resistencia"),
-		PESCA_RESISTENCIA_FLOOR, float(tm["afinidad"]))
-	var d_reto: float = _reto_recoleccion(_exigencia_material(data), float(Game.excelia.stat_total("resistencia")),
-		PESCA_RESISTENCIA_FLOOR, float(tm["afinidad"]))
-
-	# La Resistencia ENSANCHA tu tramo (aguantas al pez con mas margen) y CALMA la barra: el pez se
-	# mueve mas despacio para ti y la tension sube mas rapido. No pesca por ti: sigues teniendo que
-	# seguirlo con la mano.
-	var tramo: float = clampf(PESCA_BASE_TRAMO / d, PESCA_TRAMO_MIN, PESCA_TRAMO_MAX)
-	var vel: float = minf(PESCA_BASE_VEL * clampf(d, RECOLECCION_VEL_RETO_MIN, RECOLECCION_VEL_RETO_MAX)
-		+ 0.03 * float(Game.current_floor - 1), PESCA_VEL_MAX)
-	var erratico: float = minf(PESCA_BASE_ERRATICO * d, PESCA_ERRATICO_MAX)
-	var sube: float = maxf(PESCA_SUBE_BASE / d, PESCA_SUBE_MIN)
-	var baja: float = minf(PESCA_BAJA_BASE * d, PESCA_BAJA_MAX)
-
-	_last_reco_reto = d_reto
-	print("[reco] pesca %s (%.0f cm) · piso %d · Resistencia %.0f (crudo %d) · exigencia %.0f -> reto %.2f (paga %.2f)  (tramo %.3f, vel %.2f, err %.2f, +%.2f/-%.2f)%s" % [
-		data.nombre, cm, Game.current_floor, Game.excelia.stat_consolidado_eff("resistencia"), Game.excelia.stat_total("resistencia"),
-		_exigencia_material(data), d, d_reto,
-		tramo, vel, erratico, sube, baja, _log_herramienta(c, tm)])
-
+	# (07/12) LA LUCHA LA DA LA SALA: el pez enganchado (por su nonce), la Resistencia y la caña de SU ficha (faena_cliente.gd)
+	var r: Dictionary = await _Faenas.empezar_pesca(nodo, data, c)
+	if r.is_empty() or Game._active_layer != null or not is_instance_valid(nodo):
+		if is_instance_valid(nodo) and nodo.has_method("terminar_lucha"):
+			nodo.terminar_lucha(false)
+		return
+	var prm: Dictionary = r["prm"]
+	_last_reco_reto = float(prm["d_reto"])
+	print("[reco] pesca %s (%.0f cm) · piso %d · reto %.2f (paga %.2f)  (tramo %.3f, vel %.2f, err %.2f, +%.2f/-%.2f)%s" % [
+		data.nombre, cm, Game.current_floor, float(prm["d"]), float(prm["d_reto"]), float(prm["tramo"]), float(prm["vel"]),
+		float(prm["erratico"]), float(prm["sube"]), float(prm["baja"]), _log_herramienta(c, Game.utiles.tool_mods(c))])
 	var ex: Control = _fishing_script.new()
 	ex.process_mode = Node.PROCESS_MODE_ALWAYS
-	ex.setup(data, cm, tramo, vel, erratico, sube, baja)
-	ex.pesca_finished.connect(_on_pesca_finished.bind(nodo))
+	ex.setup(data, cm, prm, int(r["semilla"]))
+	ex.pesca_finished.connect(_on_pesca_finished.bind(nodo, ex))
 
 	var layer := CanvasLayer.new()
 	layer.layer = 100
@@ -733,14 +631,18 @@ func start_pesca(nodo, data: MaterialData, cm: float) -> void:
 # La barra ha terminado. AQUI NO SE COBRA EL PEZ: solo se cierra la capa y se le dice al estanque
 # como fue. El pez es tuyo cuando LLEGA A TUS MANOS por el hilo (ver cobrar_pesca), ni un frame
 # antes -- que es justo lo que se pidio: nada de "has conseguido X" con el bicho aun en el agua.
-func _on_pesca_finished(logrado: bool, progreso: float, nodo) -> void:
+func _on_pesca_finished(logrado: bool, progreso: float, nodo, ex = null) -> void:
 	if is_instance_valid(Game._active_layer):
 		Game._active_layer.queue_free()
 	Game._active_layer = null
-	# La RESISTENCIA se entrena aunque se te escape, en proporcion a lo que aguantaste: ver
-	# ganar_recoleccion. Se paga aqui (y no en cobrar_pesca) porque el esfuerzo fue la pelea.
-	Game.excelia.ganar_recoleccion("resistencia", Game.excelia.curva_reto(_last_reco_reto, PESCA_PIVOTE, PESCA_SLOPE, PESCA_RETO_MAX),
-		GAIN_RESISTENCIA_PESCA, RETO_MAX_FISICO, progreso, logrado)
+	if _Faenas.con_sala():
+		# (07/12) CON SALA lo decide ELLA repitiendo mis pulsaciones: si lo saco, el pez, el cebo y la Resistencia van con su
+		# respuesta (faena_cliente.acabar_pesca).
+		logrado = await _Faenas.acabar_pesca(ex, nodo)
+	else:
+		# La RESISTENCIA se entrena aunque se te escape, en proporcion a lo que aguantaste (ver ganar_recoleccion).
+		Game.excelia.ganar_recoleccion("resistencia", Game.excelia.curva_reto(_last_reco_reto, PESCA_PIVOTE, PESCA_SLOPE,
+			PESCA_RETO_MAX), GAIN_RESISTENCIA_PESCA, RETO_MAX_FISICO, progreso, logrado)
 	# Pescar hace ruido: el mismo alboroto que picar una veta.
 	Game.reloj_pisos.sumar_alboroto(ALBOROTO_RECOLECTAR)
 	if is_instance_valid(nodo) and nodo.has_method("terminar_lucha"):
@@ -751,6 +653,10 @@ func _on_pesca_finished(logrado: bool, progreso: float, nodo) -> void:
 # que es quien tiene el pez y sabe que lo tenias enganchado tu (cartera_ops_botin.pescar), y en la misma cuenta tira el
 # dado del cebo. Devuelve el aviso para el cartel ("" si nada).
 func cobrar_pesca(nonce: int) -> String:
+	if _Faenas.pesca_pagada.has(nonce):   # (07/12) con sala ya me lo dio al acabar la lucha (faena_cliente.acabar_pesca)
+		var aviso: String = String(_Faenas.pesca_pagada[nonce])
+		_Faenas.pesca_pagada.erase(nonce)
+		return aviso
 	var cebo: ConsumableData = Game.cebo_activo
 	var r: Dictionary = await Net.cartera.pedir("pescar", [nonce, cebo.resource_path if cebo != null else ""])
 	if not bool(r.get("ok", false)):

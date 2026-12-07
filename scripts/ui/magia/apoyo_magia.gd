@@ -3,6 +3,7 @@
 # (tema de combat_magia.gd: combat.magia.apoyo_magia; llega a el por _mag)
 # ============================================================
 extends RefCounted
+const _TFormulaCura := preload("res://scripts/items/magia/formula_cura.gd")   # (06/12) el % de la Magia en las curas
 
 const Mejoras = preload("res://scripts/core/mejoras.gd")
 const Pantalla = preload("res://scripts/ui/combat.gd")
@@ -208,17 +209,22 @@ func _curar_con_hechizo(spell: SpellData) -> void:
 	var entre: int = vivos.size() if spell.alcance == SpellData.Alcance.TODOS else 1
 	var parte_magica: float = StatsMath.resolve_heal(_pantalla._player, spell)
 	var partes: PackedStringArray = []
-	for c in vivos:
+	# (05/12) A QUIEN y A CUANTO, con lo que digan los nodos de su arbol (nodos_magia.gd: la venda que salta...).
+	for par in _mag.nodos_magia.destinos_cura(spell, vivos):
+		var c: Combatant = par[0]
 		var antes: float = c.current_hp
-		var cura: float = spell.cura_de(c.max_hp, parte_magica, entre)
+		var entera: float = spell.cura_de(c.max_hp, parte_magica, entre, _TFormulaCura.pct_magia(_pantalla._player)) * float(par[1])
+		var cura: float = entera * _mag.nodos_magia.cura_mult(spell, c)
 		c.heal(cura)
 		var real: float = c.current_hp - antes
+		_mag.nodos_magia.tras_cura(spell, c, entera, antes / maxf(1.0, c.max_hp))
 		# CURAR GENERA AMENAZA con todos los enemigos (la mitad, repartida: ver CombatObjetivos.amenaza_por_cura).
-		_pantalla.objetivos.amenaza_por_cura(_pantalla._player, real)
+		_pantalla.objetivos.amenaza_por_cura(_pantalla._player, real * spell.cura_amenaza)
 		# EL NUMERO QUE VUELA ES LO QUE CURA EL HECHIZO, aunque pase del maximo: se pidio asi, para ver
 		# lo que hace el conjuro. Va como daño NEGATIVO (ver CombatFX.encolar), que es lo que le da su
 		# «+N» verde, la barra subiendo despacio y el viaje por red al espejo sin tocar el paquete.
 		var pedida: float = cura * c.status_heal_recv_mult()
+		_mag.nodos_magia.luz.escudo(spell, c, pedida - real)   # (06/12) Escudo de luz: lo que sobra
 		# EN EL MAPA, la de grupo con su efecto por el suelo (la onda de la Luz restauradora): a cada uno le cae su
 		# columna de luz cuando la onda le llega.
 		var estilo_c: int = spell.fx_estilo if spell.fx_estilo >= 0 else CombatFX.Estilo.CURACION_LUZ
@@ -228,6 +234,7 @@ func _curar_con_hechizo(spell: SpellData) -> void:
 			estilo_c, 1.5, false)
 		partes.append("%s +%.0f%s" % [c.nombre, pedida,
 			"" if absf(real - pedida) < 0.5 else " (le suben %.0f)" % real])
+	_mag.nodos_magia.tras_cura_grupo(spell)   # (06/12) lo de sus nodos al acabar (Deslumbra...)
 	_pantalla._set_log("✨ %s lanza %s.  %s" % [_pantalla._player.nombre, spell.nombre, "  ·  ".join(partes)])
 	print("[magia] %s cura con %s: %s" % [_pantalla._player.nombre, spell.nombre, ", ".join(partes)])
 

@@ -115,6 +115,8 @@ func _corcho_pesca(lugar: String, pos: Vector2, modo: int) -> void:
 # el agua --, cada uno miraba su propio sedal y el charco parecia vacio. El dueño sigue siendo el
 # unico que DECIDE (ver fishing_spot.corcho_de); los demas solo lo PINTAN.
 func _encaminar_corcho(de: int, lugar: String, pos: Vector2, modo: int) -> void:
+	if modo == 2 and _charco_de(lugar) != null and not preload("res://scripts/net/red/alcance_sala.gd").corcho_vale(de, lugar, _charco_de(lugar), pos):
+		return
 	if PisoVivo.lleva(lugar) and _charco_de(lugar) != null:
 		_charco_de(lugar).corcho_de(de, pos, modo)
 	if not Net.es_host:

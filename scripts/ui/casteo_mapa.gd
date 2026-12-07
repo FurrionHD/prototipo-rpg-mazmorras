@@ -30,6 +30,8 @@ const GloboCasteoS = preload("res://scripts/ui/globo_casteo.gd")
 # nadie, se le ponen a un compañero (o a ti). Para el resto de hechizos es null: se quedan cargados.
 # 'destino': un PersonajeData de mi grupo, o en multi un Dictionary {peer, idx, nombre} con el personaje
 # de OTRO jugador (ver _candidatos_imbue).
+const Mejoras = preload("res://scripts/core/mejoras.gd")
+const _TCliente = preload("res://scripts/ui/magia_mapa_cliente.gd")   # (06/12) pedir a la sala y esperar
 signal lanzado(spell: SpellData, destino: Variant)
 # Se ha fallado una frase: backfire ya aplicado (daño y mana). 'muerto' = te ha matado.
 signal fallado(spell: SpellData, dano: float, muerto: bool)
@@ -155,7 +157,8 @@ func _menu_hechizos() -> void:
 	_apagar_circulo()   # volviendo atras desde las frases de una cura de area
 	# SIN huecos: el set de magias los guarda (ver Game.saber._set_hechizos) y el sort_custom de abajo
 	# pide el coste de cada uno -- un null aqui reventaba el panel de recitado.
-	var spells: Array = Game.saber.hechizos_equipados(_pj)
+	# (06/12) CON LOS NODOS DE SU ARBOL, como en la pelea (ficha.crear_player_combatant): antes salian peladas en el mapa.
+	var spells: Array = Game.saber.hechizos_equipados(_pj).map(func(s): return Mejoras.para_combate(_pj, s) if s != null else null)
 	spells.sort_custom(func(a, b): return _coste(a) > _coste(b))
 	var grid := _rejilla()
 	for sp in spells:
@@ -206,8 +209,8 @@ func _elegir(sp: SpellData) -> void:
 		_destino_pj = {"area": true}
 		_apagar_circulo(false)
 		if is_instance_valid(_jugador):
-			_circulo = AreaCuracion.circulo(_jugador)
-		Net.jugadores.anunciar_fx_cura(Net.jugadores.FX_CURA_CIRCULO)
+			_circulo = AreaCuracion.circulo(_jugador, AreaCuracion.radio_de(sp))   # (06/12) el radio del hechizo
+		Net.jugadores.anunciar_fx_cura(Net.jugadores.FX_CURA_CIRCULO, AreaCuracion.radio_de(sp))
 		_mostrar_frase()
 		return
 	# Las de apoyo preguntan A QUIEN antes de recitar. Con un solo candidato NO se pregunta y se va
@@ -239,7 +242,7 @@ const RANGO_APOYO := 400.0
 # eligen grupo (el tuyo, o el de otro jugador).
 #
 # MULTIJUGADOR: los otros jugadores cerca de ti, y los suyos. Van como diccionario, porque su ficha vive
-# en SU maquina (ver Net.jugadores.apoyo_a_otro). El orden es el de su grupo, [lider] + companeros(), el mismo del
+# en la SALA y en SU maquina (06/12: la magia se la calcula la sala, magia_mapa.apoyo). El orden es el de su grupo, [lider] + companeros(), el mismo del
 # canal de imbuiciones. Si estan PELEANDO tambien salen: echarsela es entrar en su pelea con ella lista
 # (ver player.casteo_jug._soltar_conjuro). Decision del usuario tras el playtest del 11/09/2026.
 func _candidatos_imbue(sp: SpellData) -> Array:
@@ -414,7 +417,7 @@ func _responder(elegida: String, correcta: String) -> void:
 		return
 	_frase += 1
 	_circulo_magico(CirculoMagico.Fin.SIGUE)
-	Game.contadores.contar_frase_recitada(_pj)   # el mismo contador oculto que en combate (Encantamiento rapido)
+	# (06/12) la frase la cuenta la SALA al recitarla entera o al fallar (magia_mapa.recitar/fallar), no aqui
 	if _frase < _spell.longitud():
 		_mostrar_frase()
 	else:
@@ -426,11 +429,22 @@ func _responder(elegida: String, correcta: String) -> void:
 # ------------------------------------------------------------
 # Cantado entero: se cobra el mana (al SOLTARLO, igual que en combate) y sale el conjuro.
 func _completar() -> void:
-	var coste: float = _coste(_spell)
-	Game.numeros_jugador.gastar_mana(_pj, coste)
-	print("[casteo] %s lanza %s desde el mapa | -%.2f MP" % [_pj.nombre, _spell.nombre, coste])
+	# (06/12) EL MANA LO COBRA LA SALA (magia_mapa.recitar): pide y ESPERA (magia_mapa_cliente); mientras, sin botones.
+	_vaciar()
+	_TCliente.recitar(self, String(_pj.uid), String(_spell.resource_path))
+
+
+# La sala ha contestado: pagada (sale el conjuro) o no (no te llegaba el mana).
+func _recitado(pagado: bool) -> void:
 	var sp := _spell
 	var destino = _destino_pj
+	if not pagado:
+		_globo_estado("No te llega el maná", Color(1.0, 0.5, 0.4))
+		_circulo_magico(CirculoMagico.Fin.FALLO)
+		_cerrar()
+		cancelado.emit()
+		return
+	print("[casteo] %s lanza %s desde el mapa (la sala cobra el mana)" % [_pj.nombre, sp.nombre])
 	# EL DE ATAQUE SE QUEDA CARGADO (04/11, el jefe): el circulo sigue a tus pies mientras andas con el; lo cierra
 	# conjuro_cargado.gd cuando lo sueltes. El de apoyo sale ya.
 	if destino == null:
@@ -444,16 +458,16 @@ func _completar() -> void:
 # Fallar una frase EN EL MAPA. Mismo precio que en combate (mana + daño), pero aqui puede matarte y
 # ademas el estallido se oye: los bichos de alrededor vienen a ver que ha pasado. NO se abre pelea.
 # 'correcta': la frase que tocaba, para que el aviso diga POR QUE ha fallado (igual que el registro del combate).
+# (06/12) El mana y el daño los pone la SALA (magia_mapa.fallar): pide y ESPERA (magia_mapa_cliente).
 func _backfire(correcta: String = "") -> void:
+	_vaciar()
+	_TCliente.fallar(self, String(_pj.uid), String(_spell.resource_path), _frase, correcta)
+
+
+func _estallido(dano: float, muerto: bool, correcta: String) -> void:
 	var sp := _spell
-	Game.numeros_jugador.gastar_mana(_pj, _coste(sp))
-	var vida_max: float = Game.numeros_jugador.player_max_hp(_pj)
-	var dano: float = StatsMath.backfire_damage(sp, _frase, sp.longitud(), vida_max)
-	var antes: float = Game.numeros_jugador.player_hp(_pj)
-	var muerto: bool = dano >= antes
-	_pj.current_hp = maxf(0.0, antes - dano)
 	print("[casteo] BACKFIRE de %s en el mapa | frase %d/%d | %.1f de daño | HP %.1f/%.1f%s" % [
-		sp.nombre, _frase + 1, sp.longitud(), dano, _pj.current_hp, vida_max,
+		sp.nombre, _frase + 1, sp.longitud(), dano, _pj.current_hp, Game.numeros_jugador.player_max_hp(_pj),
 		"  MUERTO" if muerto else ""])
 	var hud: Node = get_tree().get_first_node_in_group("hud")
 	if hud != null and hud.has_method("mostrar_toast"):

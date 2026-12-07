@@ -24,6 +24,7 @@ const BIT_CUERPO := 8
 const DESDE_ESTADO := 16
 # El ARCOIRIS del Manto prismatico (26/09): muy por encima de los estados para no pisarlos.
 const BIT_PRISMA := 1 << 20
+const _TLuzFicha = preload("res://scripts/core/game/escudo_luz_ficha.gd")   # (06/12) bits 21-23: el Escudo de luz
 
 # Que suelta el elemento. Lo lee el shader ('modo'): el fuego LLAMAS, el agua GOTAS y un reflejo, el
 # rayo RAYITOS en zigzag, la luz DESTELLOS de estrella, la oscuridad HUMO y el veneno gotas y burbujas.
@@ -61,10 +62,14 @@ static func codigo(elem: int, estado: int, cuerpo: bool, usos: int, prisma: bool
 
 # El de una FICHA (fuera de pelea, o de un personaje que no esta peleando).
 static func de_ficha(pj: PersonajeData) -> int:
-	if pj == null or pj.imbue.is_empty():
+	if pj == null:
 		return 0
+	# (06/12) EL ESCUDO DE LUZ viaja aqui tambien (bits 21-23): asi se ve en el mapa y en el otro PC sin canal nuevo.
+	var luz: int = _TLuzFicha.bits(pj)
+	if pj.imbue.is_empty():
+		return luz
 	var im: Dictionary = pj.imbue
-	return codigo(int(im.get("elem", 0)), int(im.get("estado", -1)), bool(im.get("cuerpo", false)),
+	return luz | codigo(int(im.get("elem", 0)), int(im.get("estado", -1)), bool(im.get("cuerpo", false)),
 		int(im.get("usos", 0)), bool(im.get("prisma", false)))
 
 

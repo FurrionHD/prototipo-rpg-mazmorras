@@ -119,13 +119,22 @@ func _aterrizar_cura(bloque: Dictionary, cura: float) -> void:
 			bloque["hp_vel_subida"] = falta / T_SUBIDA_CURA
 
 
-# Si esta tarjeta estaba esperando a morirse en pantalla, ya puede: le ha caido todo lo que le
-# tenia que caer.
+# Si esta tarjeta estaba esperando a morirse en pantalla, ya le ha caido todo lo que le tenia que caer.
+# (06/12, el jefe: "muere cuando termina de bajar la vida") Pero aun no se muere: lo hace cuando su barra de vida
+# LLEGA AL FONDO (ver _mover_barras), no en el instante del ultimo golpe, con la barra aun bajando.
 func _soltar_apagado(bloque: Dictionary) -> void:
 	if not bool(bloque.get("fx_apagar", false)):
 		return
 	bloque.erase("fx_apagar")
-	_fx.apagar_ahora.emit(bloque)
+	bloque["fx_apagar_barra"] = true
+
+
+# ¿Ya ha terminado de bajar su vida? (sin barra, si)
+func vida_abajo(b: Dictionary) -> bool:
+	var bar = b.get("hp")
+	if not (bar is ProgressBar) or not is_instance_valid(bar) or not b.has("hp_meta"):
+		return true
+	return _barra_llego(bar, float(b["hp_meta"]))
 
 
 # ¿Le queda a esta tarjeta algun golpe por aterrizar? Lo pregunta combat.gd antes de poner un
@@ -192,7 +201,10 @@ func _barra_llego(bar: ProgressBar, meta: float) -> bool:
 
 
 func _mover_barras(delta: float) -> void:
+	var mueren: Array = []
 	for b in _fx._tarjetas:
+		if bool(b.get("fx_apagar_barra", false)) and vida_abajo(b):
+			mueren.append(b)
 		for clave in ["hp", "en", "mp"]:
 			if not b.has(clave) or not b.has(clave + "_meta"):
 				continue
@@ -213,6 +225,9 @@ func _mover_barras(delta: float) -> void:
 			# donde estaba... pero _update_hp ya ha escrito el numero de despues. Sin repintar aqui,
 			# la cifra seguia adelantandose al golpe justo en el hueco que importa.
 			_pintar_numero(b, clave)
+	for b in mueren:   # (06/12) se mueren cuando su vida ha terminado de bajar (fuera del bucle: apagar toca las tarjetas)
+		b.erase("fx_apagar_barra")
+		_fx.apagar_ahora.emit(b)
 
 
 # EL NUMERO de una barra, sacado de la BARRA y no del combatiente: es lo que hace que la cifra y

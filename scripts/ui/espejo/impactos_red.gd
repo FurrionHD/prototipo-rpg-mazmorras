@@ -81,10 +81,10 @@ func _apuntar_impacto_red(atacante: Combatant, victima: Combatant, dmg: float,
 	if cv < 0:
 		return
 	# LA ANIMACION Y EL GESTO, delante del golpe y solo cuando cambian para ese atacante (ver MARCA_ANIM).
-	var clave_anim: Array = [cod_anim(anim_de), gesto]
-	if _ult_anim_red.get(ca, [0, AbilityData.Gesto.AUTO]) != clave_anim:
+	var clave_anim: Array = [cod_anim(anim_de), gesto, IdsRed.mascara_nodos(anim_de)]
+	if _ult_anim_red.get(ca, [0, AbilityData.Gesto.AUTO, 0]) != clave_anim:
 		_ult_anim_red[ca] = clave_anim
-		_impactos_red.append_array(_bloques_anim(ca, int(clave_anim[0]), gesto))
+		_impactos_red.append_array(_bloques_anim(ca, int(clave_anim[0]), gesto, IdsRed.mascara_nodos(anim_de)))
 	# LA TANDA VIAJA. El espejo reconstruye la cola llamando a _fx_golpe en orden, pero no pasa por
 	# los _fx_tanda de la resolucion, asi que sin esto veria un molinete como cuatro golpes sueltos
 	# mientras el anfitrion lo ve como un barrido. No hace falta mandar el numero: como el orden se
@@ -211,16 +211,16 @@ static func cod_anim(anim_de) -> int:
 
 
 # Lo contrario: la habilidad, el nombre suelto o null.
-static func anim_de_cod(cod: int):
+static func anim_de_cod(cod: int, nodos: int = 0):
 	if cod > 0:
-		return IdsRed.cargar(cod) as AbilityData
+		return IdsRed.cargar_con_nodos(cod, nodos) as AbilityData   # (06/12) con los nodos de su arbol
 	if cod < 0 and -cod - 1 < ANIMS_SUELTAS.size():
 		return ANIMS_SUELTAS[-cod - 1]
 	return null
 
 
-static func _bloques_anim(quien: int, cod: int, gesto: int) -> PackedInt32Array:
-	return PackedInt32Array([MARCA_ANIM, quien, gesto, cod, 0])
+static func _bloques_anim(quien: int, cod: int, gesto: int, nodos: int = 0) -> PackedInt32Array:
+	return PackedInt32Array([MARCA_ANIM, quien, gesto, cod, nodos])   # (06/12) el ultimo: que nodos lleva (IdsRed.mascara_nodos)
 
 
 # [quien, lo que pide la animacion (habilidad, nombre o null), gesto, enteros que ocupa] desde el bloque que empieza en
@@ -228,7 +228,7 @@ static func _bloques_anim(quien: int, cod: int, gesto: int) -> PackedInt32Array:
 static func _leer_anim(d: PackedInt32Array, j: int) -> Array:
 	if j + 5 > d.size():
 		return [d[j + 1], null, AbilityData.Gesto.AUTO, d.size() - j]
-	return [d[j + 1], anim_de_cod(d[j + 3]), d[j + 2], 5]
+	return [d[j + 1], anim_de_cod(d[j + 3], d[j + 4]), d[j + 2], 5]
 
 
 static func _leer_suelo(d: PackedInt32Array, j: int) -> Array:

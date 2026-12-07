@@ -17,6 +17,8 @@ func _lento_del_suelo() -> float:
 	if _fx._suelo.is_empty():
 		return 1.0
 	var t: int = int(_fx._suelo.get("tipo", -1))
+	if t == SueloRoto.Tipo.MAGIA_LLUVIA_VIENTO:
+		return MagiaAire.lento(MagiaAire.Modo.LLUVIA)
 	if t >= SueloRoto.Tipo.MAGIA_SOL:
 		return MagiaMayor.lento(t - SueloRoto.Tipo.MAGIA_SOL)
 	if t >= SueloRoto.Tipo.MAGIA_ALIENTO:

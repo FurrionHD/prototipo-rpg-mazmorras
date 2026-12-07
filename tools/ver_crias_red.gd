@@ -225,7 +225,10 @@ func _escena_una(titulo: String, ruta: String, muneco: Dictionary, pegarle: bool
 	await _esperar(1.0)
 	# Le ataco YO nada mas llegar: si me embiste el primero, en esta rama la pelea se monta en mi PC (A1, arreglado en
 	# fix/peleas-red) y no se veria el espejo, que es lo que falla.
+	Net.mover.salto_de_prueba = true   # (07/12) me coloco a mano: la sala no se cree un salto sin motivo
 	jug.recolocar(presa.global_position + Vector2(0, -110))
+	for _f in 3:
+		await get_tree().physics_frame   # (que el salto entre en mis pasos antes del golpe)
 	presa.atacado_por_jugador(0.3)
 	t = 0.0
 	while not Game.en_pelea.hay_pelea_en_pantalla() and t < 10.0:

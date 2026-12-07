@@ -59,6 +59,7 @@ func _correr() -> void:
 	var combat: Node = null
 	if nodo != null:
 		var yo: Node2D = get_tree().get_first_node_in_group("player") as Node2D
+		Net.mover.salto_de_prueba = true   # (07/12) me coloco a mano: como las trampas del panel
 		yo.recolocar(nodo.global_position + Vector2(40, 0))
 		# (06/11) LOS OTROS DOS, YA AQUI y pegados (se ponen respecto al jugador): puestos al principio, con el banco
 		# cargando la maquina pasaba rato hasta el golpe, se iban andando fuera de la zona y la pelea se abria solo con el

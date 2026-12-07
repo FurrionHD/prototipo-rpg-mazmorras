@@ -223,3 +223,12 @@ func _tick_tirones(delta: float) -> void:
 		_tm._colocar(c, cuerpo, p)
 		if u >= 1.0:
 			_tm._tirones.erase(tr)
+
+
+# Los empujados, DEL MAS CERCANO AL MAS LEJANO de quien empuja (07/12): si el de detras se movia antes, el de delante ya no
+# tenia contra quien estamparse (Contra la pared salia o no segun el orden en que venian; prueba_arbol_martillo inestable).
+func por_cercania(lista: Array, de: Combatant) -> Array:
+	var out: Array = lista.duplicate()
+	var o: Vector2 = _tm.pies_de(de)
+	out.sort_custom(func(a, b): return _tm.pies_de(a).distance_to(o) < _tm.pies_de(b).distance_to(o))
+	return out

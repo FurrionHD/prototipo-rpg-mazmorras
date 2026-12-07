@@ -342,6 +342,8 @@ func _pedir_enemigos(lugar: String) -> void:
 	if not Net.es_host:
 		return
 	var quien := multiplayer.get_remote_sender_id()
+	if not await preload("res://scripts/net/red/alcance_sala.gd").de_su_lugar(quien, lugar):
+		return   # (07/12) solo los de su sitio
 	if PisoVivo.dueno_de(lugar):
 		# Solo los de ESE piso: en la sala (etapa 2) llevo varios, y sin filtrar le llegaban los de todos con su lugar.
 		for id in _enemigos:

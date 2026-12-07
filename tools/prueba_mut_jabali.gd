@@ -215,6 +215,7 @@ func _pelea() -> void:
 	cu.set("_facing", Vector2.LEFT)
 
 	print("9) LA CHEPA QUE AGUANTA Y EL FUEGO")
+	combat._fx.cancelar()   # (06/12) las Descargas de antes, ya vistas: con un golpe en camino el estado nuevo aun no se ve (estados_vistos)
 	_ver(is_equal_approx(combat.pasivas_golpe.mult_chepa(jab, true), 0.6) and is_equal_approx(combat.pasivas_golpe.mult_chepa(jab, false), 1.0),
 		"las areas le hacen un 40 % menos (un golpe suelto, entero)")
 	combat.pasivas_golpe.fuego_al_musgo(jab, Elementos.Elemento.AGUA)

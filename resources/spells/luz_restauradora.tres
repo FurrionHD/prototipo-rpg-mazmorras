@@ -1,6 +1,379 @@
 [gd_resource type="Resource" script_class="SpellData" format=3]
 
 [ext_resource type="Script" path="res://scripts/items/spell_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/nodo_mejora.gd" id="nodo_mejora"]
+
+[sub_resource type="Resource" id="NM_luz_circulo_ancho"]
+script = ExtResource("nodo_mejora")
+id = &"circulo_ancho"
+nombre = "Círculo ancho"
+descripcion = "La luz llega a los que se quedaron atrás."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"amparo"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"forma_radio": ["set", 260.0], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_amparo"]
+script = ExtResource("nodo_mejora")
+id = &"amparo"
+nombre = "Amparo"
+descripcion = "Al que estaba a punto de caer, la luz además le sostiene."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"circulo_ancho"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"cura_limite": ["set", 0.1], "cura_limite_vida": ["set", 0.3], "cura_limite_turnos": ["set", 2], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_luz_que_se_queda"]
+script = ExtResource("nodo_mejora")
+id = &"luz_que_se_queda"
+nombre = "Luz que se queda"
+descripcion = "La luz no se va del todo: el suelo sigue brillando un rato."
+padres = Array[StringName]([&"circulo_ancho"])
+excluye = Array[StringName]([&"al_mas_herido"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"cura_inmediata": ["set", 0.7], "cura_queda_turnos": ["set", 2], "cura_queda_pct": ["set", 0.25], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_al_mas_herido"]
+script = ExtResource("nodo_mejora")
+id = &"al_mas_herido"
+nombre = "Al más herido"
+descripcion = "La luz va primero adonde más falta hace."
+padres = Array[StringName]([&"circulo_ancho"])
+excluye = Array[StringName]([&"luz_que_se_queda"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"cura_reparto_herido": ["set", 1.5], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_oracion_corta_q"]
+script = ExtResource("nodo_mejora")
+id = &"oracion_corta_q"
+nombre = "Oración corta"
+descripcion = "Menos palabras, la misma fe."
+padres = Array[StringName]([&"luz_que_se_queda"])
+excluye = Array[StringName]([&"oracion_corta_h", &"luz_que_se_queda_4", &"al_mas_herido_4"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"frases": ["set", ["Luz sagrada, restáurame", "Mientras quede luz, aquí no cae nadie"]], "cura_mult_nodo": ["set", 0.85], "potencia": ["presupuesto", 0.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_oracion_corta_h"]
+script = ExtResource("nodo_mejora")
+id = &"oracion_corta_h"
+nombre = "Oración corta"
+descripcion = "Menos palabras, la misma fe."
+padres = Array[StringName]([&"al_mas_herido"])
+excluye = Array[StringName]([&"oracion_corta_q", &"luz_que_se_queda_4", &"al_mas_herido_4"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"frases": ["set", ["Luz sagrada, restáurame", "Mientras quede luz, aquí no cae nadie"]], "cura_mult_nodo": ["set", 0.85], "potencia": ["presupuesto", 0.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_luz_que_se_queda_4"]
+script = ExtResource("nodo_mejora")
+id = &"luz_que_se_queda_4"
+nombre = "Luz que se queda"
+descripcion = "La luz no se va del todo: el suelo sigue brillando un rato."
+padres = Array[StringName]([&"al_mas_herido"])
+excluye = Array[StringName]([&"oracion_corta_q", &"oracion_corta_h", &"al_mas_herido_4"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"cura_inmediata": ["set", 0.7], "cura_queda_turnos": ["set", 2], "cura_queda_pct": ["set", 0.25], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_al_mas_herido_4"]
+script = ExtResource("nodo_mejora")
+id = &"al_mas_herido_4"
+nombre = "Al más herido"
+descripcion = "La luz va primero adonde más falta hace."
+padres = Array[StringName]([&"luz_que_se_queda"])
+excluye = Array[StringName]([&"oracion_corta_q", &"oracion_corta_h", &"luz_que_se_queda_4"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"cura_reparto_herido": ["set", 1.5], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_al_mas_herido_5"]
+script = ExtResource("nodo_mejora")
+id = &"al_mas_herido_5"
+nombre = "Al más herido"
+descripcion = "La luz va primero adonde más falta hace."
+padres = Array[StringName]([&"oracion_corta_q"])
+excluye = Array[StringName]([&"luz_que_se_queda_5", &"oracion_corta_5"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"cura_reparto_herido": ["set", 1.5], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_luz_que_se_queda_5"]
+script = ExtResource("nodo_mejora")
+id = &"luz_que_se_queda_5"
+nombre = "Luz que se queda"
+descripcion = "La luz no se va del todo: el suelo sigue brillando un rato."
+padres = Array[StringName]([&"oracion_corta_h"])
+excluye = Array[StringName]([&"al_mas_herido_5", &"oracion_corta_5"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"cura_inmediata": ["set", 0.7], "cura_queda_turnos": ["set", 2], "cura_queda_pct": ["set", 0.25], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_oracion_corta_5"]
+script = ExtResource("nodo_mejora")
+id = &"oracion_corta_5"
+nombre = "Oración corta"
+descripcion = "Menos palabras, la misma fe."
+padres = Array[StringName]([&"luz_que_se_queda_4", &"al_mas_herido_4"])
+excluye = Array[StringName]([&"al_mas_herido_5", &"luz_que_se_queda_5"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"frases": ["set", ["Luz sagrada, restáurame", "Mientras quede luz, aquí no cae nadie"]], "cura_mult_nodo": ["set", 0.85], "potencia": ["presupuesto", 0.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_escudo_de_luz"]
+script = ExtResource("nodo_mejora")
+id = &"escudo_de_luz"
+nombre = "Escudo de luz"
+descripcion = "La luz que sobra no se pierde: se queda encima."
+padres = Array[StringName]([&"amparo"])
+excluye = Array[StringName]([&"limpia"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"cura_escudo_tope": ["set", 0.3], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_limpia"]
+script = ExtResource("nodo_mejora")
+id = &"limpia"
+nombre = "Limpia"
+descripcion = "Lo que entra con la luz, sale."
+padres = Array[StringName]([&"amparo"])
+excluye = Array[StringName]([&"escudo_de_luz"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"cura_quita_males": ["set", 1], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_deslumbra_e"]
+script = ExtResource("nodo_mejora")
+id = &"deslumbra_e"
+nombre = "Deslumbra"
+descripcion = "A los de enfrente, la misma luz les quema los ojos."
+padres = Array[StringName]([&"escudo_de_luz"])
+excluye = Array[StringName]([&"deslumbra_l", &"escudo_de_luz_4", &"limpia_4"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"ciega_prob": ["set", 0.35], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_deslumbra_l"]
+script = ExtResource("nodo_mejora")
+id = &"deslumbra_l"
+nombre = "Deslumbra"
+descripcion = "A los de enfrente, la misma luz les quema los ojos."
+padres = Array[StringName]([&"limpia"])
+excluye = Array[StringName]([&"deslumbra_e", &"escudo_de_luz_4", &"limpia_4"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"ciega_prob": ["set", 0.35], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_escudo_de_luz_4"]
+script = ExtResource("nodo_mejora")
+id = &"escudo_de_luz_4"
+nombre = "Escudo de luz"
+descripcion = "La luz que sobra no se pierde: se queda encima."
+padres = Array[StringName]([&"limpia"])
+excluye = Array[StringName]([&"deslumbra_e", &"deslumbra_l", &"limpia_4"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"cura_escudo_tope": ["set", 0.3], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_limpia_4"]
+script = ExtResource("nodo_mejora")
+id = &"limpia_4"
+nombre = "Limpia"
+descripcion = "Lo que entra con la luz, sale."
+padres = Array[StringName]([&"escudo_de_luz"])
+excluye = Array[StringName]([&"deslumbra_e", &"deslumbra_l", &"escudo_de_luz_4"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"cura_quita_males": ["set", 1], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_limpia_5"]
+script = ExtResource("nodo_mejora")
+id = &"limpia_5"
+nombre = "Limpia"
+descripcion = "Lo que entra con la luz, sale."
+padres = Array[StringName]([&"deslumbra_e"])
+excluye = Array[StringName]([&"escudo_de_luz_5", &"deslumbra_5"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"cura_quita_males": ["set", 1], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_escudo_de_luz_5"]
+script = ExtResource("nodo_mejora")
+id = &"escudo_de_luz_5"
+nombre = "Escudo de luz"
+descripcion = "La luz que sobra no se pierde: se queda encima."
+padres = Array[StringName]([&"deslumbra_l"])
+excluye = Array[StringName]([&"limpia_5", &"deslumbra_5"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"cura_escudo_tope": ["set", 0.3], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_deslumbra_5"]
+script = ExtResource("nodo_mejora")
+id = &"deslumbra_5"
+nombre = "Deslumbra"
+descripcion = "A los de enfrente, la misma luz les quema los ojos."
+padres = Array[StringName]([&"escudo_de_luz_4", &"limpia_4"])
+excluye = Array[StringName]([&"limpia_5", &"escudo_de_luz_5"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"ciega_prob": ["set", 0.35], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_linea_6"]
+script = ExtResource("nodo_mejora")
+id = &"linea_6"
+nombre = "Nivel 6"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"al_mas_herido_5", &"luz_que_se_queda_5", &"oracion_corta_5", &"limpia_5", &"escudo_de_luz_5", &"deslumbra_5"])
+excluye = Array[StringName]([])
+nivel_min = 6
+dominio = 1500
+oro = 1024000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_linea_7"]
+script = ExtResource("nodo_mejora")
+id = &"linea_7"
+nombre = "Nivel 7"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_6"])
+excluye = Array[StringName]([])
+nivel_min = 7
+dominio = 1800
+oro = 1638000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_linea_8"]
+script = ExtResource("nodo_mejora")
+id = &"linea_8"
+nombre = "Nivel 8"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_7"])
+excluye = Array[StringName]([])
+nivel_min = 8
+dominio = 2100
+oro = 2621000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_linea_9"]
+script = ExtResource("nodo_mejora")
+id = &"linea_9"
+nombre = "Nivel 9"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_8"])
+excluye = Array[StringName]([])
+nivel_min = 9
+dominio = 2400
+oro = 4194000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_linea_10"]
+script = ExtResource("nodo_mejora")
+id = &"linea_10"
+nombre = "Nivel 10"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_9"])
+excluye = Array[StringName]([])
+nivel_min = 10
+dominio = 2700
+oro = 6710000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_linea_11"]
+script = ExtResource("nodo_mejora")
+id = &"linea_11"
+nombre = "Nivel 11"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_10"])
+excluye = Array[StringName]([])
+nivel_min = 11
+dominio = 3000
+oro = 10736000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_linea_12"]
+script = ExtResource("nodo_mejora")
+id = &"linea_12"
+nombre = "Nivel 12"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_11"])
+excluye = Array[StringName]([])
+nivel_min = 12
+dominio = 3300
+oro = 17178000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_linea_13"]
+script = ExtResource("nodo_mejora")
+id = &"linea_13"
+nombre = "Nivel 13"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_12"])
+excluye = Array[StringName]([])
+nivel_min = 13
+dominio = 3600
+oro = 27485000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_linea_14"]
+script = ExtResource("nodo_mejora")
+id = &"linea_14"
+nombre = "Nivel 14"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_13"])
+excluye = Array[StringName]([])
+nivel_min = 14
+dominio = 3900
+oro = 43976000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_linea_15"]
+script = ExtResource("nodo_mejora")
+id = &"linea_15"
+nombre = "Nivel 15"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_14"])
+excluye = Array[StringName]([])
+nivel_min = 15
+dominio = 4200
+oro = 70362000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_luz_linea_16"]
+script = ExtResource("nodo_mejora")
+id = &"linea_16"
+nombre = "Nivel 16"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_15"])
+excluye = Array[StringName]([])
+nivel_min = 16
+dominio = 4500
+oro = 112579000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
 
 [resource]
 script = ExtResource("1")
@@ -23,3 +396,5 @@ forma_radio = 200.0
 forma_apunte = 2
 forma_a_aliados = true
 suelo_mapa = 57
+; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
+arbol = [SubResource("NM_luz_circulo_ancho"), SubResource("NM_luz_amparo"), SubResource("NM_luz_luz_que_se_queda"), SubResource("NM_luz_al_mas_herido"), SubResource("NM_luz_oracion_corta_q"), SubResource("NM_luz_oracion_corta_h"), SubResource("NM_luz_luz_que_se_queda_4"), SubResource("NM_luz_al_mas_herido_4"), SubResource("NM_luz_al_mas_herido_5"), SubResource("NM_luz_luz_que_se_queda_5"), SubResource("NM_luz_oracion_corta_5"), SubResource("NM_luz_escudo_de_luz"), SubResource("NM_luz_limpia"), SubResource("NM_luz_deslumbra_e"), SubResource("NM_luz_deslumbra_l"), SubResource("NM_luz_escudo_de_luz_4"), SubResource("NM_luz_limpia_4"), SubResource("NM_luz_limpia_5"), SubResource("NM_luz_escudo_de_luz_5"), SubResource("NM_luz_deslumbra_5"), SubResource("NM_luz_linea_6"), SubResource("NM_luz_linea_7"), SubResource("NM_luz_linea_8"), SubResource("NM_luz_linea_9"), SubResource("NM_luz_linea_10"), SubResource("NM_luz_linea_11"), SubResource("NM_luz_linea_12"), SubResource("NM_luz_linea_13"), SubResource("NM_luz_linea_14"), SubResource("NM_luz_linea_15"), SubResource("NM_luz_linea_16")]

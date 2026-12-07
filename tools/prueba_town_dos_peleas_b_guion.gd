@@ -41,6 +41,7 @@ func _ready() -> void:
 
 	# FASE 4: bajo al 2.
 	await esperar_fase_peleando(4, 180.0)
+	Net.mover.salto_de_prueba = true   # (07/12) piso a mano, como el panel (si no, solo por la escalera)
 	Net.pisos.solicitar_piso(2, true)
 	_ok(await _hasta(func(): return Net._mi_lugar == "piso:2" and get_tree().get_first_node_in_group("dungeon_floor") != null, 40.0),
 		"bajo al piso 2")

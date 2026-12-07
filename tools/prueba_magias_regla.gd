@@ -89,15 +89,18 @@ func _total(s: SpellData) -> float:
 	return s.dano_base * (s.dano_objetivo + salp + float(s.rebotes_n()) * s.dano_rebote)
 
 
-# LAS CURAS contra la tabla que aprobo el usuario el 21/09/2026 (Magia y baston al 50 %; nivel 1, 199 de
-# vida, las mejoras son de Potencia). Vendaje = a uno; Luz = el TOTAL, que luego se reparte.
+# LAS CURAS contra su tabla (la del 21/09/2026, rehecha el 06/12 con la formula nueva del jefe: + hasta 15 % por la
+# Magia y la parte en numero suavizada, formula_cura.gd) (Magia y baston al 50 %; nivel 1, 199 de vida, las mejoras son de Potencia). Vendaje = a uno; Luz = el TOTAL, que luego se reparte.
+const _TFormulaCura := preload("res://scripts/items/magia/formula_cura.gd")
+
+
 func _curas() -> int:
 	var vendaje := load(CARPETA + "vendaje_de_luz.tres") as SpellData
 	var luz := load(CARPETA + "luz_restauradora.tres") as SpellData
 	# [tier, rareza, mejoras, magia, vendaje esperado, luz total esperada]
 	var casos: Array = [
-		[1, 0, 0, 0, 42, 144], [1, 0, 0, 800, 80, 275], [1, 5, 3, 400, 86, 293],
-		[2, 3, 0, 200, 79, 270], [2, 5, 3, 800, 133, 456],
+		[1, 0, 0, 0, 42, 144], [1, 0, 0, 800, 86, 236], [1, 5, 3, 400, 76, 231],
+		[2, 3, 0, 200, 67, 216], [2, 5, 3, 800, 102, 292],
 	]
 	var fallos: int = 0
 	for c in casos:
@@ -107,8 +110,9 @@ func _curas() -> int:
 		var mm: Dictionary = Upgrades.magic_mods(1.7, Game.desgaste.tier_mult(int(c[0])), int(c[1]), {Upgrades.POTENCIA: int(c[2])})
 		lanzador.magic_amp = float(mm["magic_amp"])
 		lanzador.amp_cura_corr = float(mm.get("amp_cura_corr", 1.0))   # (22/11) como Game.ficha.loadout_mods: las curas, con la curva vieja
-		var v: float = vendaje.cura_de(199.0, StatsMath.resolve_heal(lanzador, vendaje))
-		var l: float = luz.cura_de(199.0, StatsMath.resolve_heal(lanzador, luz))
+		var pm: float = _TFormulaCura.pct_magia(lanzador)   # (06/12) el % de su Magia
+		var v: float = vendaje.cura_de(199.0, StatsMath.resolve_heal(lanzador, vendaje), 1, pm)
+		var l: float = luz.cura_de(199.0, StatsMath.resolve_heal(lanzador, luz), 1, pm)
 		var ok: bool = absf(v - float(c[4])) <= 1.0 and absf(l - float(c[5])) <= 2.0
 		if not ok:
 			fallos += 1

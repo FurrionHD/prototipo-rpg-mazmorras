@@ -7,6 +7,7 @@
 extends Node
 
 const _Vale := preload("res://scripts/net/vale_sala.gd")
+const _Mudanza := preload("res://scripts/net/red/mudanza_sala.gd")
 const _Montar := preload("res://scripts/core/game/ficha_montar.gd")
 
 # El canal de cada mensaje (ver net_canales.gd: por que va cada uno en el suyo).
@@ -734,10 +735,10 @@ func _dame_tu_estado(cerrando: bool, barrera: int = 0) -> void:
 	Net.avatares_red._sacar_a_escena(Mundos.menu_al_salir())
 
 
-# LO QUE VA CON EL CUERPO del jugador: donde esta, la llama que arde, el cebo puesto y el x2 de la pelea. Es todo lo que manda
-# en cada guardado: la ficha y la cartera las lleva la sala (net_ficha.gd, net_cartera.gd).
-const _SITIO: Array[String] = ["en_mazmorra", "current_floor", "pos", "lampara_llama", "lampara_llama_total", "cebo",
-	"velocidad_combate"]
+# LO QUE VA CON EL CUERPO del jugador: donde esta y el x2 de la pelea. Es todo lo que manda en cada guardado: la ficha y la
+# cartera las lleva la sala (net_ficha.gd, net_cartera.gd). El CEBO ya no (06/12): lo pone la sala. Ni la LLAMA (07/12): la
+# quema la sala (llama_sala.gd).
+const _SITIO: Array[String] = ["en_mazmorra", "current_floor", "pos", "velocidad_combate"]
 
 @rpc("any_peer", "call_remote", "reliable", Canal.PARTIDA)
 func _mi_estado(sitio: Dictionary, barrera: int = 0) -> void:
@@ -750,6 +751,7 @@ func _mi_estado(sitio: Dictionary, barrera: int = 0) -> void:
 	var jd: JugadorData = Game.grupo.jugadores_mundo.get(String(Net._identidades.get(quien, ""))) as JugadorData
 	if jd == null:
 		return
+	sitio = preload("res://scripts/net/red/sitio_sala.gd").corregir(quien, sitio)
 	for k in _SITIO:
 		if sitio.has(k) and typeof(sitio[k]) == typeof(jd.get(k)):
 			jd.set(k, sitio[k])
@@ -877,7 +879,8 @@ func mandar_alta_personaje(pj: PersonajeData) -> void:
 func mandar_alta_jugador(jd: JugadorData) -> void:
 	if not Net.activo or Net.es_host or jd == null:
 		return
-	Net.fase_entrada("alta")
+	Net.fase_entrada("alta_mudanza")   # (07/12) hasta que alguien de dentro la acepte (mudanza_sala.gd)
+	Net.estado_cambiado.emit("Esperando a que alguien de dentro te deje traer a tu personaje...")
 	_alta_jugador.rpc_id(1, jd_a_red(jd_a_dict(jd)))
 
 
@@ -949,6 +952,20 @@ func _alta_jugador(d: Dictionary) -> void:
 	if jd.equipo.is_empty():
 		print("[multi] el paquete de %s no trae equipo: no se da de alta" % identidad)
 		return
+	# (07/12, el jefe) SOLO SI LO ACEPTA alguien de dentro, viendo lo que trae (mudanza_sala.gd); si no, personaje nuevo.
+	var nombre: String = String(Net._en_la_puerta[quien].get("nombre", ""))
+	Net.entrada_red.pedir_mudanza(quien, nombre, _Mudanza.resumen(nombre, jd), func(si: bool):
+		if si:
+			_dar_de_alta_mudanza(quien, identidad, jd)
+		else:
+			print("[multi] no se deja traer a %s su partida: personaje nuevo" % identidad)
+			_crea_tu_personaje.rpc_id(quien, Net.nombre_para_invitados()))
+
+
+func _dar_de_alta_mudanza(quien: int, identidad: String, jd: JugadorData) -> void:
+	if not Net._en_la_puerta.has(quien) or Game.grupo.jugadores_mundo.get(identidad) is JugadorData:
+		return
+	_Mudanza.recortar(jd)
 	# La IDENTIDAD la pone el host con la del que lo manda, pase lo que pase en el diccionario.
 	jd.id = identidad
 	jd.nombre_visible = String(Net._en_la_puerta[quien].get("nombre", ""))

@@ -190,6 +190,7 @@ func solicitar_pelea(id: int) -> void:
 	if Net.es_host:
 		pedir_pelea._encaminar_pelea(id, Net._mi_lugar, 1)
 	else:
+		Net.mover.vaciar()   # (pasada 07/12) que la sala sepa donde estoy antes de pedirla
 		_pedir_pelea.rpc_id(1, id, Net._mi_lugar)
 
 
@@ -335,6 +336,8 @@ func _refuerzos_para_mi_pelea(ids: Array) -> void:
 		var n = llegada._nodo_de_id(int(i))
 		if n == null or not is_instance_valid(n):
 			continue
+		if Net.soy_sala and int(_enem_ocupados.get(int(i), 0)) != multiplayer.get_remote_sender_id():
+			continue   # (pasada 07/12) solo los que la sala le reservo a el: no cualquier bicho de cualquier piso
 		if n.has_method("entrar_en_pelea"):
 			n.entrar_en_pelea()        # espejo: a partir de aqui es un combatiente mio
 		else:
@@ -742,6 +745,7 @@ func _pedir_unirme(z: Array, pelea: int = 0, espera: float = 0.0) -> void:
 	var fichas: Array = Net.ficha.las_de_la_sala(multiplayer.get_remote_sender_id(), Net.partida.fichas_de_red(Net.unzip_array(z)))
 	Medidor.marca("pelea_compa", "anfitrion_recibe_union")
 	var quien := multiplayer.get_remote_sender_id()
+	Net.mover.golpe_de(quien)   # (07/12) unirse es un golpe: los pasos del golpe, quietos
 	# Entra al tocar su golpe, como al abrir una (ver _abre_mi_pelea).
 	if espera > 0.0 and Net.soy_sala:
 		await get_tree().create_timer(minf(espera, ESPERA_GOLPE_MAX), true).timeout
@@ -762,6 +766,13 @@ func _pedir_unirme(z: Array, pelea: int = 0, espera: float = 0.0) -> void:
 	if pe.participantes.has(quien):
 		print("[Net.unirse] ", quien, " ya esta en mi pelea: no se le mete dos veces")
 		return
+	if not preload("res://scripts/net/red/alcance_sala.gd").unirse_a(quien, pe):
+		await get_tree().create_timer(0.3, true).timeout   # (sus ultimos pasos van por otro canal: se les da un momento)
+		if not is_instance_valid(pe) or not preload("res://scripts/net/red/alcance_sala.gd").unirse_a(quien, pe):
+			_union_denegada.rpc_id(quien, "Esa pelea está demasiado lejos.")
+			return
+		if pe.participantes.has(quien):
+			return
 	print("[Net.unirse] ", quien, " entra en mi pelea con ", fichas.size(), " personaje(s)")
 	# Aguanta la pelea hasta que entre de verdad: si caen todos en ese hueco, no se cierra
 	# dejando al que venia de rescate con una pelea muerta.

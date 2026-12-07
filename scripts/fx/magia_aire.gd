@@ -48,7 +48,7 @@ class_name MagiaAire
 # Los del suelo van en el orden de SueloRoto.Tipo.MAGIA_*: no reordenar.
 enum Modo { ALIENTO, LLUVIA, ORBE, BOLA, ORBE_FALLA, BOLA_FALLA, ANDANADA, OLA, RAYO_CIELO, HELICE, HELICE_FALLA,
 	LAVA, JABALINA, JABALINA_FALLA, MIASMA, ONDA_FUERZA,
-	ARCO, CURA, MALDICION, FORTALECER, FILO }
+	ARCO, CURA, MALDICION, FORTALECER, FILO, VIENTO_HIELO }   # VIENTO_HIELO (06/12): la Barrida helada, viento_hielo.gd
 
 const K := 0.7071
 const Z_ENCIMA := Game.Z_ENCIMA_PERSONAJES + 80
@@ -168,6 +168,8 @@ const _TJabalinaFilo = preload("res://scripts/fx/magia_aire/jabalina_filo.gd")
 var jabalina_filo: _TJabalinaFilo = _TJabalinaFilo.new(self)   # jabalina, galon, sobre y el filo elemental
 const _TMantoMiasma = preload("res://scripts/fx/magia_aire/manto_miasma.gd")
 var manto_miasma: _TMantoMiasma = _TMantoMiasma.new(self)   # el manto, el miasma, la onda de fuerza y las losas
+const _TVientoHielo = preload("res://scripts/fx/magia_aire/viento_hielo.gd")
+var viento_hielo: _TVientoHielo = _TVientoHielo.new(self)   # el viento de escarcha de la Barrida helada
 # <<< FIN DE LOS TEMAS >>>
 
 # (03/12) Variables de cada instancia (las rellenan desde fuera): viven en el nodo, no en los temas.
@@ -177,6 +179,7 @@ var _pies_filo: Vector2 = Vector2.ZERO
 var _alto_manto: float = 20.0   # lo que mide el cuerpo que envuelve el manto (de los pies a la cabeza), en "altura"
 var _hasta: Vector2 = Vector2.ZERO
 var _semilla: int = 1
+var sopla_en: float = -1.0   # (06/12) LLUVIA con el viento de la Barrida detras: cuando sale (su nube se la lleva el viento)
 
 
 static func bolas_de(f: CombatFormas.Forma) -> Array:
@@ -234,7 +237,7 @@ static func area(padre: Node, f: CombatFormas.Forma, m: int, semilla: int, esper
 # MAS DESPACIO (21/11, el jefe: "torrente, eclipse y algunas magias son demasiado rapidas, no da tiempo a apreciarlas"):
 # cuantas veces mas lento va el dibujo de cada una. Se estira TODO a la vez (su reloj, cuando llega el golpe -retraso- y
 # cuando sale -t_salir-), asi que el daño sigue cayendo con el dibujo.
-const LENTO := {Modo.OLA: 1.6, Modo.LLUVIA: 1.3, Modo.ANDANADA: 1.3}
+const LENTO := {Modo.OLA: 1.6, Modo.LLUVIA: 1.3, Modo.ANDANADA: 1.3, Modo.VIENTO_HIELO: 1.3}
 
 static func lento(m: int) -> float:
 	return float(LENTO.get(m, 1.0))
@@ -281,6 +284,8 @@ static func _retraso_base(m: int, f: CombatFormas.Forma, p: Vector2) -> float:
 			return T_CAE_MALDICION + clampf(p.distance_to(f.centro) / maxf(f.radio, 1.0), 0.0, 1.0) * T_EXPANDE
 		Modo.ONDA_FUERZA:
 			return T_CARGA + clampf(p.distance_to(f.centro) / maxf(f.radio, 1.0), 0.0, 1.0) * T_ONDA_FUERZA
+		Modo.VIENTO_HIELO:
+			return _TVientoHielo.retraso(f, p)
 	return 0.0
 
 
@@ -298,6 +303,7 @@ static func _t_salir_base(m: int) -> float:
 		Modo.LAVA: return T_LAVA
 		Modo.MIASMA: return T_CAE_MALDICION + T_EXPANDE
 		Modo.ONDA_FUERZA: return T_CARGA + T_ONDA_FUERZA
+		Modo.VIENTO_HIELO: return _TVientoHielo.T_VIENTO
 	return 0.3
 
 
@@ -315,6 +321,7 @@ func duracion() -> float:
 		Modo.JABALINA, Modo.JABALINA_FALLA: return _largo / V_JABALINA + T_ENTRE_LANZAS + T_REVIENTA + 0.5
 		Modo.MIASMA: return T_CAE_MALDICION + T_EXPANDE + 1.1
 		Modo.ONDA_FUERZA: return T_CARGA + T_ONDA_FUERZA + 0.8
+		Modo.VIENTO_HIELO: return viento_hielo.duracion()
 		Modo.ARCO: return T_ARCO + 0.05
 		Modo.CURA: return T_CURA
 		Modo.MALDICION, Modo.FORTALECER: return T_SOBRE
@@ -384,6 +391,8 @@ func _preparar_area() -> void:
 			for i in int(clampf(_largo / 14.0, 8.0, 16.0)):
 				_charcos.append({"u": (float(i) + _rng.randf_range(0.1, 0.9)) / clampf(_largo / 14.0, 8.0, 16.0),
 					"v": _rng.randf_range(-0.38, 0.38), "r": _rng.randf_range(5.0, 11.0)})
+		Modo.VIENTO_HIELO:
+			viento_hielo.preparar()
 		Modo.ONDA_FUERZA:
 			for i in 12:
 				var a2: float = _rng.randf_range(0.0, TAU)

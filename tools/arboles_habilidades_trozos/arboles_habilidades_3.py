@@ -424,7 +424,7 @@ def _sub(clave: str, n) -> tuple:
 
 
 def escribir(clave: str) -> None:
-    ruta = RAIZ / "resources" / "abilities" / (clave + ".tres")
+    ruta = RAIZ / "resources" / ("spells" if clave in globals().get("MAGIAS", ()) else "abilities") / (clave + ".tres")
     t = ruta.read_text(encoding="utf-8")
     # Fuera los nodos viejos (cada bloque [sub_resource ... id="NM_..."] hasta el siguiente '[').
     t = re.sub(r'\[sub_resource type="Resource" id="NM_[^"]*"\]\n(?:[^\[\n].*\n|\n)*', "", t)
@@ -449,6 +449,6 @@ def escribir(clave: str) -> None:
 
 
 # CADA ARMA NUEVA EN SU ARCHIVO (03/12): se ejecuta aqui dentro, con los ayudantes de arriba.
-for _extra in ("arboles_tiro.py",):
+for _extra in ("arboles_tiro.py", "arboles_magias.py"):
     _ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), _extra)
     exec(compile(open(_ruta, encoding="utf-8").read(), _ruta, "exec"))

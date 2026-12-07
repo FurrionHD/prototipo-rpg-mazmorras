@@ -293,7 +293,8 @@ func _ficha_hechizo(s: SpellData) -> void:
 	# como el daño (ver StatsMath.resolve_heal), por eso no sale de 'ref'.
 	var cura_magica: float = Game.estados_mapa.cura_magica_de(s, _menu._pj())
 	if s.tipo == SpellData.TipoEfecto.CURACION:
-		_menu.stats_pj._row("Cura", "%s de la vida máxima + %.0f" % [s._pct(s.cura_pct), cura_magica])
+		_menu.stats_pj._row("Cura", "%s + %s por su Magia, de la vida máxima, + %.0f" % [s._pct(s.cura_pct),
+			s._pct(Game.estados_mapa.pct_magia_de(s, _menu._pj())), cura_magica])
 
 	var mecanica: String = s.descripcion_mecanica(ref, cura_magica)
 	if mecanica != "":

@@ -1,0 +1,38 @@
+# ============================================================
+# DONDE SE PUEDE APARECER AL ENTRAR A UN PISO (posicion como los competitivos, 07/12; memoria posicion-competitiva-plan).
+# Su juego le coloca al llegar (piso/actores._colocar_actores): en la BOCA del piso, en el FONDO (si sube o entra por el
+# atajo), en el sitio donde guardo (si carga dentro) o, en la arena, delante de su porton. La sala ya no se cree cualquier
+# sitio en los primeros segundos: solo cerca de uno de esos; si no, la sombra empieza en la boca y su juego se corrige.
+# Sin class_name: se usa por preload.
+# ============================================================
+extends RefCounted
+
+const RADIO := 4.0 * 32.0   # (4 celdas: lo que se anda mientras llega el primer lote, de sobra)
+
+
+static func puntos(suelo: Node, jd: JugadorData) -> Array:
+	var out: Array = []
+	if suelo == null or suelo.get("gen") == null or (suelo.gen.salas as Array).is_empty():
+		return out
+	var gen = suelo.gen
+	var entrada: Rect2i = gen.salas[0]
+	if suelo.has_method("_es_arena") and suelo._es_arena():
+		out.append(gen.centro_px(Vector2i(entrada.get_center().x, entrada.end.y - 4)))   # (dungeon_floor, la arena)
+		return out
+	out.append(gen.centro_px(entrada.get_center()))
+	var lejana: Rect2i = suelo.zonas_piso._sala_mas_lejana(entrada)
+	if lejana.size != Vector2i.ZERO:
+		out.append(gen.centro_px(lejana.get_center()))
+	if jd != null and jd.en_mazmorra and jd.pos != Vector2.ZERO:
+		out.append(jd.pos)   # (carga dentro de la mazmorra: donde guardo)
+	return out
+
+
+# ¿Puede aparecer en 'pos'? (sin puntos que mirar, si: no se sabe)
+static func vale(pts: Array, pos: Vector2) -> bool:
+	if pts.is_empty():
+		return true
+	for p in pts:
+		if pos.distance_to(p) <= RADIO:
+			return true
+	return false

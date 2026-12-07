@@ -147,6 +147,7 @@ func _dibujar_capa(capa: Node2D) -> void:
 		Mod.Modo.CURA: _ma.andanada_ola._cura(capa)
 		Mod.Modo.MALDICION, Mod.Modo.FORTALECER: _ma.jabalina_filo._sobre(capa)
 		Mod.Modo.FILO: _ma.jabalina_filo._filo(capa)
+		Mod.Modo.VIENTO_HIELO: _ma.viento_hielo.dibujar(capa)
 
 
 # Un punto del cono en el suelo: a la fraccion 'u' del radio y 'a' radianes del eje.

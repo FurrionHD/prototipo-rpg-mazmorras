@@ -922,14 +922,16 @@ const BACKFIRE_PCT := 0.08
 # Magia se mira al 50 % (como si tuvieras la mitad) y del bastón cuenta la mitad de lo que SUMA.
 const CURA_MAGIA_PESO := 0.5
 const CURA_BASTON_PESO := 0.5
+const _TFormulaCura := preload("res://scripts/items/magia/formula_cura.gd")
 
 static func resolve_heal(attacker: Combatant, spell: SpellData, frac: float = 1.0) -> float:
 	var raw: float = spell.dano_base * frac
 	# (22/11) LAS CURAS SE QUEDAN COMO ESTABAN (su tabla del 21/09): el baston con su curva vieja (amp_cura_corr) y lo
 	# guardado multiplicando, como antes de magia_suma. El cambio del 22/11 era para el DAÑO.
 	var baston: float = 1.0 + (attacker.magic_amp * attacker.amp_cura_corr - 1.0) * CURA_BASTON_PESO
-	return raw * magia_factor(attacker.hab("magia") * CURA_MAGIA_PESO) * baston * attacker.magia_base_factor \
-		* SPELL_DAMAGE_MULT * attacker.status_spell_dmg_mult()
+	# (06/12) SUAVIZADA (formula_cura.gd): subia ~x10 por nivel y la vida ~x3.
+	return raw * _TFormulaCura.suavizar(magia_factor(attacker.hab("magia") * CURA_MAGIA_PESO) * baston \
+		* attacker.magia_base_factor * SPELL_DAMAGE_MULT) * attacker.status_spell_dmg_mult()
 
 
 static func resolve_spell(attacker: Combatant, defender: Combatant, spell: SpellData,

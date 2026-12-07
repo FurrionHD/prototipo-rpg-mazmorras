@@ -67,7 +67,7 @@ func _resolver_golpes_hechizo(spell: SpellData, objetivo: Combatant, foco: float
 		_pantalla.efectos._fx_tanda(tanda_base + i)
 		var elem: int = spell.elemento_de_golpe(i, n)
 		var res: Dictionary = StatsMath.resolve_spell(_mag._lanza(), objetivo, spell, elem, frac)
-		var dmg: float = float(res.damage) * foco * marca_mult
+		var dmg: float = float(res.damage) * foco * marca_mult * _mag.nodos_magia.mult_golpe(spell, objetivo)
 		# (31/10) LA CHEPA del Jabali ancestral aguanta las AREAS (y el fuego se la quema, despues del golpe).
 		dmg *= _pantalla.pasivas_golpe.mult_chepa(objetivo, spell.alcance != SpellData.Alcance.OBJETIVO \
 			or spell.forma == CombatFormas.Tipo.CIRCULO or spell.forma == CombatFormas.Tipo.CONO)
@@ -112,6 +112,7 @@ func _resolver_golpes_hechizo(spell: SpellData, objetivo: Combatant, foco: float
 			# En multi-objetivo el log lo escribe _log_hechizo de una sentada: aqui callamos.
 			_mag.estado_magia._aplicar_estado_hechizo(spell, objetivo, elem, not multi, anunciados,
 				spell.es_multiobjetivo(), aplicados, dmg)
+		_mag.nodos_magia.tras_golpe(spell, objetivo)
 	# LAS DRUSAS lo devuelven de una vez, al acabar el hechizo: el destello en su morro y la bola que vuelve.
 	if reflejado > 0.0 and lanzador != null and lanzador.is_alive() and not _pantalla._espejo:
 		lanzador.take_damage(reflejado)

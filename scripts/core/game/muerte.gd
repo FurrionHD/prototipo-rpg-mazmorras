@@ -40,6 +40,10 @@ func morir_jugador() -> void:
 		pj.stamina = -1
 		pj.set_meta("sin_fuelle", false)
 	Game.bolsa_pesca.limpiar_curas_pendientes()
+	# (06/12) El Escudo de luz y la magia pagada los borra tambien la sala al caer (net_ficha.ha_caido): no hay que contarselo.
+	if Net.activo:
+		for pj in Game.party:
+			Net.ficha.ya_lo_sabe(pj)
 
 	# MULTIJUGADOR: caer es SALIR del piso, y hay que decirlo antes de desmontar la escena. Si no, te
 	# vas siendo aun el dueño del piso y cada bicho, al morir con la escena, difunde su propia baja

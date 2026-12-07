@@ -25,62 +25,42 @@
 extends Control
 
 signal mineria_finished(item: MaterialItem, progreso: float)
-# Para la FAENA: cada golpe (con como ha salido) y la carga, que es lo alto que va el pico.
 enum Golpe { FLOJO, LIMPIO, BRUTO }
 signal golpe(tipo: int)
-
 enum { READY, RUNNING, FINISHED }
 
-var _material: MaterialData = null
-var _golpes_necesarios: int = 3
-var _opt_ini: float = 0.5      # inicio de la franja optima EN ESTE GOLPE (0..1)
-var _opt_base: float = 0.5     # donde la pone la dificultad; el sorteo se mueve ALREDEDOR
-var _opt_ancho: float = 0.22
-var _carga_vel: float = 1.0    # de 0 a 1 en 1/_carga_vel segundos
+# (07/12) LA LOGICA ES DEL MODELO (scripts/core/faena/modelo_mineria.gd), a pasos fijos y con la semilla de quien manda:
+# asi la sala la puede REPETIR con mis pulsaciones. Aqui solo se dibuja y se le pasa la tecla en cada paso.
+const _Modelo := preload("res://scripts/core/faena/modelo_mineria.gd")
+const GRIETAS_ROTO := _Modelo.GRIETAS_ROTO
 
-var _carga: float = 0.0
-var _cargando: bool = false
-var _progreso: float = 0.0
-var _grietas: int = 0
-var _golpes: int = 0
+var _m = _Modelo.new()
+var _acum: float = 0.0          # tiempo de pantalla aun sin convertir en pasos
+var _pasos: int = 0             # pasos jugados
+var _cambios: Array = []        # en que pasos CAMBIA la tecla (lo que se manda a la sala)
+var _pulsado_modelo := false
 var _ultimo: String = ""       # texto del ultimo golpe (para el HUD)
 var _ultimo_t: float = 0.0     # cuanto le queda en pantalla a ese texto
 var _state: int = READY        # empieza en espera: no arranca hasta pulsar ESPACIO
 var _result: MaterialItem = null
 var _press_was: bool = false
 
-# Golpes de MARGEN por encima de los necesarios: lo que la veta aguanta antes de venirse
-# abajo. Es lo que le pone precio a fallar (y lo que impide sacar la pieza a toquecitos).
-const GOLPES_MARGEN := 4
-# Grietas a las que la pieza se parte del todo.
-const GRIETAS_ROTO := 3
+
+func setup(material: MaterialData, prm: Dictionary, semilla: int) -> void:
+	_m.setup(material, prm, semilla)
 
 
-func setup(material: MaterialData, golpes: int, opt_ini: float, opt_ancho: float,
-		carga_vel: float) -> void:
-	_material = material
-	_golpes_necesarios = maxi(1, golpes)
-	_opt_ini = opt_ini
-	_opt_base = opt_ini
-	_opt_ancho = opt_ancho
-	_carga_vel = carga_vel
+# Las pulsaciones de esta partida (para que la sala la repita).
+func cambios() -> Array:
+	return _cambios.duplicate()
 
 
 const _TOUCH_PAD := preload("res://scripts/ui/touch_pad.gd")
 
-
 func _ready() -> void:
 	size = Vector2(MedidorFaena.ANCHO, MedidorFaena.ALTO)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_sortear_franja()
 	if Tactil.activo:
-		# Con los dedos la pantalla entera es el pico (ver touch_pad.gd) y hace falta una PUERTA:
-		# hasta ahora de aqui no se salia mas que picando, y sin teclado eso es una ratonera.
-		# El pad va en la CAPA y no dentro del medidor: el medidor es pequeño y la zona de pulsar
-		# tiene que seguir siendo la pantalla entera (lo mismo hace la pesca).
-		# DIFERIDO, y el boton con el: la capa esta montando a sus hijos en este instante y no admite
-		# otro, y el boton se cuelga de un contenedor que el pad crea en SU _ready (pedirselo antes
-		# reventaba con "add_child on a null value" al darle a la veta).
 		_montar_pad.call_deferred()
 
 
@@ -93,9 +73,8 @@ func _montar_pad() -> void:
 	pad.anadir_boton("Salir", Color(0.42, 0.20, 0.22)).pressed.connect(_abandonar)
 
 
-# Lo que lee la faena para alzar el pico mientras cargas.
 func carga() -> float:
-	return _carga if _cargando else 0.0
+	return _m.carga if _m.cargando else 0.0
 
 
 func terminado() -> bool:
@@ -122,9 +101,8 @@ func _process(delta: float) -> void:
 		_press_was = pressed
 		return
 
-	# En espera: arranca al SOLTAR el primer ESPACIO (pulsar-y-soltar). Empezar al soltar evita
-	# que el toque de arranque cuente como un golpe flojo por accidente (la mineria carga MIENTRAS
-	# pulsas). Tras arrancar, ya cargas normal con la siguiente pulsacion.
+	# En espera: arranca al SOLTAR el primer ESPACIO (pulsar-y-soltar), para que el toque de arranque no cuente como un
+	# golpe flojo. El modelo empieza a contar pasos desde aqui.
 	if _state == READY:
 		if _press_was and not pressed:
 			_state = RUNNING
@@ -132,87 +110,34 @@ func _process(delta: float) -> void:
 		queue_redraw()
 		return
 
-	if pressed:
-		_cargando = true
-		_carga += _carga_vel * delta
-		if _carga >= 1.0:
-			# Cargar hasta reventar es una decision, y se paga: golpe bruto forzado.
-			_carga = 1.0
-			_golpear()
-	elif _cargando:
-		_golpear()   # has soltado: ahi va el golpe
-
+	_acum += delta
+	while _acum >= _Modelo.DT and not _m.acabado:
+		_acum -= _Modelo.DT
+		if pressed != _pulsado_modelo:
+			_pulsado_modelo = pressed
+			_cambios.append(_pasos)
+		var tipo: int = _m.paso(pressed)
+		_pasos += 1
+		if tipo >= 0:
+			_ultimo = ["Flojo: rebota", "¡Limpio!", "Bruto: se agrieta"][tipo]
+			_ultimo_t = 1.4
+			golpe.emit(tipo)
+	if _m.acabado:
+		_terminar()
 	_press_was = pressed
 	queue_redraw()
 
 
-func _golpear() -> void:
-	_cargando = false
-	_golpes += 1
-	var tipo: int = Golpe.LIMPIO
-	if _carga < _opt_ini:
-		_ultimo = "Flojo: rebota"   # no avanza: has gastado un golpe y ya
-		tipo = Golpe.FLOJO
-	elif _carga <= _opt_ini + _opt_ancho:
-		_progreso += 1.0
-		_ultimo = "¡Limpio!"
-	else:
-		_progreso += 1.0
-		_grietas += 1
-		_ultimo = "Bruto: se agrieta"
-		tipo = Golpe.BRUTO
-	_ultimo_t = 1.4
-	golpe.emit(tipo)
-
-	_carga = 0.0
-	_sortear_franja()
-
-	# ¿Ya la tienes? (esto va PRIMERO: el golpe que la abre cuenta aunque sea el ultimo)
-	if _progreso >= float(_golpes_necesarios):
-		_terminar()
-		return
-	# Ya esta agrietada del todo, o la has machacado tanto que se viene abajo: escombro.
-	if _grietas >= GRIETAS_ROTO or _golpes >= _golpes_max():
-		_grietas = GRIETAS_ROTO   # se derrumba: no hay pieza que sacar
-		_terminar()
-
-
-# Golpes que aguanta la veta antes de derrumbarse.
-func _golpes_max() -> int:
-	return _golpes_necesarios + GOLPES_MARGEN
-
-
-
-# Fraccion de la tarea que llegaste a COMPLETAR (0..1). La usa Game para pagar la excelia aunque
-# falles: hasta el 29/07 la ganancia no miraba tus aciertos en absoluto, asi que abandonar a la
-# primera pagaba lo mismo que terminarlo. Ver Game.excelia.ganar_recoleccion.
+# Fraccion de la tarea que llegaste a COMPLETAR (0..1). La usa Game para pagar la excelia aunque falles (ver
+# Game.excelia.ganar_recoleccion).
 func progreso_frac() -> float:
-	return clampf(_progreso / float(maxi(1, _golpes_necesarios)), 0.0, 1.0)
+	return _m.progreso_frac()
 
 
 func _terminar() -> void:
 	_state = FINISHED
-	var item := MaterialItem.new()
-	item.data = _material
-	if _grietas >= GRIETAS_ROTO:
-		item.calidad = MaterialItem.Calidad.ROTO
-	elif _grietas == 0:
-		item.calidad = MaterialItem.Calidad.INTACTO
-	elif _grietas == 1:
-		item.calidad = MaterialItem.Calidad.NORMAL
-	else:
-		item.calidad = MaterialItem.Calidad.DANADO
-	_result = item
+	_result = MaterialItem.crear(_m.material, _m.calidad() as MaterialItem.Calidad)
 	queue_redraw()
-
-
-func _sortear_franja() -> void:
-	# El ancho y la altura MEDIA los fija la dificultad (Game); aqui la franja solo se mueve
-	# un poco arriba y abajo de esa media. Se sortea alrededor de _opt_base y NO de la franja
-	# anterior: si no, cada golpe la empujaria un poco mas y acabaria pegada a un extremo.
-	var margen: float = 0.12
-	var ini: float = _opt_base + randf_range(-margen, margen)
-	_opt_ini = clampf(ini, 0.05, 1.0 - _opt_ancho - 0.02)
 
 
 # EL MEDIDOR, al lado del personaje (ver MedidorFaena para el estilo comun):
@@ -222,17 +147,17 @@ func _sortear_franja() -> void:
 func _draw() -> void:
 	var w: float = size.x
 	MedidorFaena.panel(self, Rect2(Vector2.ZERO, size))
-	var nombre: String = _material.nombre if _material != null else "Veta"
+	var nombre: String = _m.material.nombre if _m.material != null else "Veta"
 	MedidorFaena.texto(self, 25.0, 4.0, w - 8.0, nombre, 16)
 
 	var cr: Rect2 = MedidorFaena.CARRIL
 	MedidorFaena.carril(self, cr)
 	# Lo que te PASA (encima de la franja) en rojo tenue: es lo que agrieta la pieza.
-	var tope_franja: float = cr.position.y + cr.size.y * (1.0 - _opt_ini - _opt_ancho)
+	var tope_franja: float = cr.position.y + cr.size.y * (1.0 - _m.opt_ini - _m.opt_ancho)
 	draw_rect(Rect2(cr.position, Vector2(cr.size.x, tope_franja - cr.position.y)),
 		Color(MedidorFaena.ROJO, 0.30))
 	# La franja buena.
-	var franja := Rect2(cr.position.x, tope_franja, cr.size.x, cr.size.y * _opt_ancho)
+	var franja := Rect2(cr.position.x, tope_franja, cr.size.x, cr.size.y * _m.opt_ancho)
 	MedidorFaena.zona(self, franja, MedidorFaena.AMBAR)
 	# La carga: una columna que sube desde abajo y una raya blanca que la remata, que sobresale del
 	# carril por los dos lados para que se lea aunque la columna caiga dentro de la franja.
@@ -244,8 +169,8 @@ func _draw() -> void:
 		MedidorFaena.marcador(self, cr, cy)
 
 	# Lo que ha cedido la veta y las grietas que lleva.
-	MedidorFaena.marcas(self, w * 0.5, MedidorFaena.Y_MARCAS, _golpes_necesarios, int(_progreso), MedidorFaena.AZUL)
-	MedidorFaena.marcas(self, w * 0.5, MedidorFaena.Y_MARCAS_2, GRIETAS_ROTO, _grietas, MedidorFaena.ROJO)
+	MedidorFaena.marcas(self, w * 0.5, MedidorFaena.Y_MARCAS, _m.golpes_necesarios, int(_m.progreso), MedidorFaena.AZUL)
+	MedidorFaena.marcas(self, w * 0.5, MedidorFaena.Y_MARCAS_2, GRIETAS_ROTO, _m.grietas, MedidorFaena.ROJO)
 
 	var estado: String
 	var col: Color = MedidorFaena.TEXTO_SUAVE

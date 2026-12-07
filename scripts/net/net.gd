@@ -234,7 +234,11 @@ const MAX_CONEXIONES := 32
 #   81 = (04/12) SALA DUENA, tanda 1: el dinero y la bolsa los lleva la sala (net_cartera.gd); fuera los mensajes del bote,
 #        de plantar en el suelo y de dar lo recogido.
 #   82 = (04/12) SALA DUENA, tandas 2 a 4: la ficha la lleva la sala (net_ficha.gd); _mi_estado ya solo dice donde estas.
-const PROTOCOLO := 82
+#   83 = (07/12) la barrida del servidor: los minijuegos los repite la sala (acciones faena.*; recolectar/extraer/pescar ya
+#        solo de la sala), el reloj del mapa, el cebo y la llama en la sala, la mudanza con permiso, y Net.mover (_pasos).
+#   84 = (07/12) posicion competitiva, paso 6: _donde lleva el aguante de la sala (la stamina ya no es VIVO).
+#   85 = (07/12) la pasada: _pedir_viaje lleva si es del panel (solo por la escalera si no).
+const PROTOCOLO := 87
 
 # Cuanto espera el cliente una respuesta al saludo antes de dar por hecho que no se entienden.
 const _PLAZO_SALUDO := 5.0
@@ -646,6 +650,9 @@ func _ready() -> void:
 	ficha = NetFicha.new()
 	ficha.name = "Ficha"
 	add_child(ficha)
+	mover = NetMover.new()
+	mover.name = "Mover"
+	add_child(mover)
 	tunel = Tunel.new()
 	tunel.name = "Tunel"
 	add_child(tunel)
@@ -679,6 +686,7 @@ const NetFotos = preload("res://scripts/net/net_fotos.gd")
 const NetCanales = preload("res://scripts/net/net_canales.gd")
 const NetCartera = preload("res://scripts/net/net_cartera.gd")
 const NetFicha = preload("res://scripts/net/net_ficha.gd")
+const NetMover = preload("res://scripts/net/net_mover.gd")
 var pesca: NetPesca = null
 var jugadores: NetJugadores = null
 var pisos: NetPisos = null
@@ -696,6 +704,7 @@ var fotos: NetFotos = null
 var canales: NetCanales = null
 var ficha: NetFicha = null       # (04/12) y tu ficha (equipo, arboles, nivel): ver net_ficha.gd
 var cartera: NetCartera = null   # (04/12) la cartera la decide la sala: ver net_cartera.gd
+var mover = null                 # (07/12) la posicion como los competitivos: ver net_mover.gd
 
 # --- LA SALA (ver sala.gd) ---
 const _SALA = preload("res://scripts/net/sala.gd")
@@ -949,7 +958,7 @@ func anunciar_lugar(lugar: String) -> void:
 			for pid in _peers:
 				_cambiar_lugar.rpc_id(pid, _mi_id(), lugar)
 		else:
-			_rel_lugar.rpc_id(1, lugar)
+			_rel_lugar.rpc_id(1, lugar, mover._salto_de_panel())
 		lugar_red._reconstruir_vista()
 
 
@@ -978,12 +987,14 @@ func _cambiar_lugar(emisor: int, lugar: String) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
-func _rel_lugar(lugar: String) -> void:
+func _rel_lugar(lugar: String, panel: bool = false) -> void:
 	if not es_host:
 		return
 	var de := multiplayer.get_remote_sender_id()
 	if not _Vale.lugar(de, lugar):
 		return
+	if not lugar.begins_with("piso:"):
+		preload("res://scripts/net/red/vuelta_sala.gd").al_pueblo(de, panel and _Vale.desarrollo())   # (pasada 07/12) ¿por una salida, una piedra o una caida?
 	_viajando.erase(de)   # ya ha llegado: a partir de aqui manda su lugar de verdad
 	peleas.revisar_vuelta(de, lugar)   # ¿es uno que se cayo a media pelea y vuelve a su piso? (fase 5)
 	# Aplicar en el host PRIMERO (actualiza _peers[de]["lugar"]) y luego repartir a los demas: asi
@@ -992,6 +1003,7 @@ func _rel_lugar(lugar: String) -> void:
 	for pid in _peers:
 		if pid != de:
 			_cambiar_lugar.rpc_id(pid, de, lugar)
+	preload("res://scripts/core/game/sala_cuenta.gd").piso_hondo(de, lugar)   # (06/12) lo apunta la sala, no su juego
 
 
 # Un cliente que acaba de viajar pide el suelo de su lugar nuevo.
@@ -1000,6 +1012,8 @@ func _pedir_suelo(lugar: String) -> void:
 	if not es_host:
 		return
 	var quien := multiplayer.get_remote_sender_id()
+	if not await preload("res://scripts/net/red/alcance_sala.gd").de_su_lugar(quien, lugar):
+		return   # (07/12) solo lo de su sitio
 	for id in suelo._suelo:
 		if suelo._suelo[id]["lugar"] == lugar:
 			suelo._spawn_drop.rpc_id(quien, id, IdsRed.a_red(suelo._suelo[id]["d"]), suelo._suelo[id]["pos"], lugar)
@@ -1052,7 +1066,8 @@ func peer_de_identidad(identidad: String) -> int:
 # Las que esperan a una PERSONA ("creando" tu personaje, "permiso" de alguien de dentro) no tienen plazo.
 # Si vence (o ENet se rinde antes): se dice y se REINTENTA UNA VEZ, sola, como diga unirse(); si tampoco, se dice que
 # no se ha podido y se para ahi.
-const _PLAZOS_ENTRADA := {"conectando": 15.0, "saludo": _PLAZO_SALUDO, "alta": 10.0, "presentacion": 10.0}
+const _PLAZOS_ENTRADA := {"conectando": 15.0, "saludo": _PLAZO_SALUDO, "alta": 10.0, "presentacion": 10.0,
+	"alta_mudanza": PLAZO_PERMISO + 15.0}   # (07/12) la mudanza espera a que alguien de dentro la acepte (mudanza_sala.gd)
 var _fase_entrada := ""            # "" = no estoy entrando (o ya estoy dentro)
 # Cada fase lleva su numero: el plazo de una VIEJA (salir y volver a entrar en menos de lo que dura) no corta la nueva.
 var _vigilancia := 0

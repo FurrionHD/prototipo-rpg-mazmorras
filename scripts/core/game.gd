@@ -732,6 +732,7 @@ var dev_hitboxes: bool = false
 
 
 func _ready() -> void:
+	preload("res://scripts/core/semilla_pruebas.gd").al_arrancar()   # (06/12) en las pruebas: semilla fija y sin el techo del 95 %
 	# El reloj de expedicion (ver _process) tiene que seguir corriendo con el arbol PARADO: el
 	# combate y la extraccion pausan el arbol, y ese tiempo SI cuenta. Sin esto, un autoload
 	# hereda "pausable" y se congelaria igual que el resto.

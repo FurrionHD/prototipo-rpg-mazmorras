@@ -33,6 +33,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	get_tree().current_scene = hueco
 	Net.ficha.trampas = false   # como en el juego: lo que no es mio, la sala me lo quita
+	OS.set_environment("DO_LLAMA_X", "60")   # (07/12) en SU SALA (la hereda) la llama arde 60 veces mas deprisa: _farolillo
 	j = preload("res://tools/prueba_con_jugador.gd").new()
 	add_child(j)
 	if not await j.arrancar(NOMBRE, 84, 1):
@@ -42,6 +43,7 @@ func _ready() -> void:
 	for pj in Game.party:   # que no me maten a media prueba
 		pj.ability_internal["resistencia"] = 900.0
 	await _farolillo()
+	await _picar()
 	await _veta()
 	await _soltar()
 	await _trampas()
@@ -56,23 +58,143 @@ func _ready() -> void:
 	await _fin()
 
 
-# Se acaba el trozo que arde: la sala gasta UNO de la carbonera y este juego lo enciende.
+# (07/12) LA LLAMA LA QUEMA LA SALA (llama_sala.gd; aqui arde x60): al acabarse el trozo, ELLA gasta UNO de la carbonera y
+# me manda el trozo nuevo. Que mi juego diga "se me ha acabado" no le hace nada.
 func _farolillo() -> void:
 	if Game.equipped_lampara == null or Game.carbonera.esta_vacio():
 		print("  --   sin farolillo o sin carbon: no se prueba")
 		return
-	await j._hasta(func(): return not Game.utiles._prendiendo, 10.0)
 	var habia: int = Game.carbonera.total()
-	Game.lampara_llama = 0.0
-	_ok(Game.utiles.lampara_encendida(), "el farolillo sigue dando luz mientras prende")
-	await j._hasta(func(): return Game.lampara_llama > 0.0, 10.0)
-	_ok(Game.carbonera.total() == habia - 1 and Game.lampara_llama > 0.0, "y gasta UN carbon (%d de %d)" % [Game.carbonera.total(), habia])
+	Game.lampara_llama = 0.0   # mi juego dice que se acabo...
+	_ok(Game.utiles.lampara_encendida(), "el farolillo sigue dando luz mientras la sala prende")
+	# (ya no se lo dice a nadie: ni manda la llama con el guardado ni pide prender; aqui arde x60, asi que esperar a ver que
+	# "no gasta" podia pillar el final de verdad del trozo de la sala)
+	var t0: int = Time.get_ticks_msec()
+	await j._hasta(func(): return Game.carbonera.total() < habia, 40.0)
+	_ok(Game.carbonera.total() == habia - 1 and Game.lampara_llama > 0.0,
+		"se le acaba el trozo en la sala: gasta UN carbon y me llega el nuevo (%d de %d, llama %.0f, %.1f s)" % [
+		Game.carbonera.total(), habia, Game.lampara_llama, (Time.get_ticks_msec() - t0) / 1000.0])
+	# Y fuera el farolillo: con la llama x60 la sala iria gastando carbon y ensuciaria las cuentas de la bolsa de lo demas.
+	await Net.ficha.hacer("utiles.desequipar_herramienta", [ToolData.Tipo.LAMPARA])
+	await j._esperar(0.5)
+
+
+# (07/12) LOS MINIJUEGOS LOS REPITE LA SALA (scripts/core/faena/): se juega DE VERDAD (pulsando la tecla) cada uno de los
+# tres y la sala, con mis pulsaciones, saca LO MISMO que mi pantalla (pieza si no se pierde) y sube la excelia. Una partida
+# inventada, o que dice durar mas de lo que ha pasado, no.
+func _picar() -> void:
+	_ok(await Net.ficha.hacer("faena.acabar", [[10, 50]]) is Dictionary
+		and (await Net.ficha.hacer("faena.acabar", [[10, 50]])).is_empty(), "acabar una faena que no he empezado: nada")
+	var usado: Array = []
+	for tipo in ["picar", "segar", "talar"]:
+		var nodo = _recolectable(tipo, usado)
+		if nodo == null:
+			print("  --   no hay donde %s en este piso" % tipo)
+			continue
+		usado.append(nodo)
+		await _jugar(tipo, nodo)
+	var otra = _recolectable("picar", usado)
+	if otra != null:
+		await _a_destiempo(otra)
+
+
+func _recolectable(tipo: String, usado: Array):
+	for n in get_tree().get_nodes_in_group("recolectable"):
+		if is_instance_valid(n) and n.get("material_data") != null and not n.agotado and not usado.has(n) 				and preload("res://scripts/core/faena/faena_sala.gd").tipo_de(n) == tipo:
+			return n
+	return null
+
+
+# La sala solo da lo que esta a tu alcance (pasada 07/12): me pongo a su lado (un salto de prueba).
+func _junto_a(nodo: Node2D) -> void:
+	Net.mover.salto_de_prueba = true
+	(get_tree().get_first_node_in_group("player") as Node2D).recolocar(nodo.global_position + Vector2(0, 30))
+	await j._esperar(1.0)
+	Net.mover.salto_de_prueba = false
+
+
+func _jugar(tipo: String, nodo) -> void:
+	var abil: String = {"picar": "fuerza", "segar": "destreza", "talar": "agilidad"}[tipo]
+	var pj: PersonajeData = Game.grupo.lider()
+	var x0: float = float(pj.ability_internal.get(abil, 0.0))
+	var antes: int = _bolsa()
+	await _junto_a(nodo)
+	Net.recoleccion.solicitar_veta(nodo.celda, Game.current_floor)
+	_ok(await j._hasta(func(): return _pantalla_mina() != null, 10.0), "%s: la sala me da la partida y se abre" % tipo)
+	var ex: Control = _pantalla_mina()
+	if ex == null:
+		return
+	var m = ex._m
+	await _pulsar(0.1)   # empezar
+	var t0: int = Time.get_ticks_msec()
+	while is_instance_valid(ex) and not m.acabado and Time.get_ticks_msec() - t0 < 40000:
+		match tipo:
+			"picar":
+				var obj: float = m.opt_ini + m.opt_ancho * 0.5
+				await _pulsar(obj / m.carga_vel)
+				await j._esperar(0.15)
+			"segar":
+				if m.marker >= m.linea - m.vel * 0.03:
+					await _pulsar(0.03)
+				else:
+					await get_tree().process_frame
+			"talar":
+				if m.pos >= m.TRONCO - m.ancho * 0.6 and m.pos <= m.TRONCO:
+					await _pulsar(0.03)
+				else:
+					await get_tree().process_frame
+	var cal: int = m.calidad() if is_instance_valid(ex) else -1
+	var se_pierde: bool = MaterialItem.crear(m.material, cal as MaterialItem.Calidad).se_pierde()
+	await _pulsar(0.1)   # una pulsacion nueva: salir
+	await j._hasta(func(): return _bolsa() != antes or float(pj.ability_internal.get(abil, 0.0)) > x0, 10.0)
+	await j._esperar(0.5)
+	_ok(_bolsa() - antes == (0 if se_pierde else 1) and m.acabado,
+		"%s: la sala repite mis pulsaciones y saca lo mismo que yo (calidad %d, %d pieza)" % [tipo, cal, _bolsa() - antes])
+	_ok(float(pj.ability_internal.get(abil, 0.0)) > x0 or m.progreso_frac() <= 0.0,
+		"%s: y la %s la sube ella (%.2f -> %.2f)" % [tipo, abil, x0, float(pj.ability_internal.get(abil, 0.0))])
+
+
+func _pulsar(seg: float) -> void:
+	Input.action_press(&"recolectar")
+	await j._esperar(seg)
+	Input.action_release(&"recolectar")
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
+# Una partida que dice haber durado 30 s, mandada al momento: la sala no se la cree (no se juega mas deprisa que el reloj).
+func _a_destiempo(otra) -> void:
+	var b0: int = _bolsa()
+	Net.recoleccion.solicitar_veta(otra.celda, Game.current_floor)
+	await j._hasta(func(): return _pantalla_mina() != null, 10.0)
+	var ex2: Control = _pantalla_mina()
+	var cambios: Array = []
+	if ex2 != null:   # 30 s quieto y luego golpes de sobra: mandado YA
+		var n_paso: int = 120 * 30
+		for _g in ex2._m.golpes_necesarios + 4:
+			cambios.append(n_paso)
+			n_paso += int((ex2._m.opt_ancho * 0.5 + ex2._m.opt_base) / ex2._m.carga_vel * 120.0)
+			cambios.append(n_paso)
+			n_paso += 2
+	var r = await Net.ficha.hacer("faena.acabar", [cambios])
+	_ok(r is Dictionary and (r as Dictionary).is_empty() and _bolsa() == b0, "una partida de 30 s mandada al momento: no la da por buena")
+	if is_instance_valid(ex2):
+		ex2._abandonar()
+
+
+func _pantalla_mina() -> Control:
+	if Game._active_layer == null or not is_instance_valid(Game._active_layer):
+		return null
+	for n in Game._active_layer.find_children("*", "Control", true, false):
+		if n.has_method("cambios") and n.get("_m") != null and n.is_inside_tree():
+			return n
+	return null
 
 
 func _veta() -> void:
 	var nodo: Node2D = null
 	for n in get_tree().get_nodes_in_group("recolectable"):
-		if is_instance_valid(n) and n.get("material_data") != null and not n.agotado:
+		if is_instance_valid(n) and n.get("material_data") != null and not n.agotado and not n.es_veta():   # (las vetas: _picar)
 			nodo = n
 			break
 	_ok(nodo != null, "hay algo que recoger en el piso")
@@ -80,19 +202,17 @@ func _veta() -> void:
 		return
 	var celda: Vector2i = nodo.celda
 	var que: MaterialData = nodo.material_data
+	await _junto_a(nodo)
 	Net.recoleccion.solicitar_veta(celda, Game.current_floor)
 	_ok(await j._hasta(func(): return Game._active_layer != null, 10.0), "la sala me la concede y se abre el minijuego (%s)" % que.nombre)
+	# (07/12) LA CALIDAD YA NO LA DIGO YO: pedir la pieza "intacta" sin jugar no cuela (la saca la sala repitiendo el minijuego).
 	var antes: int = _bolsa()
-	var item := MaterialItem.crear(que, MaterialItem.Calidad.INTACTO)
-	if nodo.es_veta():
-		await Game.recolectar._on_mineria_finished(item, 1.0, nodo)
-	elif nodo.es_madera():
-		await Game.recolectar._on_talado_finished(item, 1.0, nodo)
-	else:
-		await Game.recolectar._on_herboristeria_finished(item, 1.0, nodo)
-	_ok(_bolsa() - antes in [1, 2], "y me da la pieza (%d -> %d)" % [antes, _bolsa()])
-	var r: Dictionary = await Net.cartera.pedir("recolectar", [celda, Game.current_floor, 0])
-	_ok(String(r["msg"]) == "no_es_tuyo", "no la cobro dos veces (%s)" % r["msg"])
+	var r: Dictionary = await Net.cartera.pedir("recolectar", [celda, Game.current_floor, MaterialItem.Calidad.INTACTO])
+	_ok(not bool(r.get("ok", false)) and _bolsa() == antes, "pedir la pieza intacta sin jugar: no (%s)" % str(r.get("msg", "")))
+	var ex: Control = _pantalla_mina()
+	if ex != null:
+		ex._abandonar()
+	await j._esperar(0.5)
 
 
 func _soltar() -> void:
@@ -123,11 +243,12 @@ func _trampas() -> void:
 	var antes: Dictionary = Net.cartera._Cuenta.de_game()
 	var vivo: Node2D = j.enemigo_libre()
 	if vivo != null:
-		var r: Dictionary = await Net.cartera.pedir("extraer", [int(vivo.get_meta("net_id")), 0, {}])
-		_ok(String(r["msg"]) == "no_es_tuyo", "no extraigo un bicho vivo (%s)" % r["msg"])
-	for t in [["extraer", [1, 0, {}]], ["pescar", [123456, ""]], ["recolectar", [Vector2i(3, 3), 1, 0]]]:
+		var r = await Net.ficha.hacer("faena.empezar", ["extraer", int(vivo.get_meta("net_id")), 0, false])
+		_ok(r is Dictionary and (r as Dictionary).is_empty(), "no extraigo un bicho vivo (la sala no da la partida)")
+	for t in [["pescar", [123456, ""]], ["recolectar", [Vector2i(3, 3), 1, 0]], ["extraer", [1, 0, {}]]]:
 		var r2: Dictionary = await Net.cartera.pedir(t[0], t[1])
-		_ok(String(r2["msg"]) == "no_es_tuyo", "%s lo que no es mio: no (%s)" % [t[0], r2["msg"]])
+		# (07/12) ninguna de las tres se puede pedir ya: son solo de la sala (la saca ella repitiendo el minijuego)
+		_ok(String(r2["msg"]) == "op_desconocida", "%s lo que no es mio: no (%s)" % [t[0], r2["msg"]])
 	var r3: Dictionary = await Net.cartera.pedir("soltar", [{"t": "cri", "categoria": 9, "calidad": 0}, 5, Vector2.ZERO, false])
 	_ok(String(r3["msg"]) == "no_tienes", "no planto un cristal que no llevo (%s)" % r3["msg"])
 	var r4: Dictionary = await Net.cartera.pedir("embolsar", [{"t": "cri", "categoria": 9, "calidad": 0}])
@@ -138,7 +259,11 @@ func _trampas() -> void:
 func _pescar() -> void:
 	var charco: Node = Net.pesca._charco
 	if charco != null:   # al lado del agua, que es cuando la sala me manda sus peces
+		Net.mover.salto_de_prueba = true   # (07/12) un salto de prueba: como el panel (si no, la sala no se lo cree)
 		(get_tree().get_first_node_in_group("player") as Node2D).global_position = charco.global_position + Vector2(0, 110)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		Net.mover.salto_de_prueba = false
 		await j._hasta(func(): return not charco._peces.is_empty(), 60.0)
 	print("  --   charco: %s, peces: %d" % [charco, charco._peces.size() if charco != null else -1])
 	if charco == null or not is_instance_valid(charco) or charco._peces.is_empty():
@@ -153,9 +278,34 @@ func _pescar() -> void:
 		Net.pesca.publicar_corcho(p["pos"], 2)   # 2 = pescando
 		await j._esperar(0.25)
 		for q in charco._peces:
-			if i % 4 == 3 and bool((await Net.cartera.pedir("pescar", [int(q.get("nonce", 0)), ""])).get("ok", false)):
-				pesque = true
-				break
+			if i % 4 != 3:
+				continue
+			# (07/12) LA LUCHA LA REPITE LA SALA: me da la partida del pez que tengo enganchado; la juego con el mismo modelo
+			# (subir la linea si esta por debajo del pez), espero lo que dura de verdad y le mando las pulsaciones.
+			var nonce: int = int(q.get("nonce", 0))
+			var r = await Net.ficha.hacer("faena.empezar", ["pescar", nonce, Game.current_floor])
+			if not (r is Dictionary and (r as Dictionary).has("prm")):
+				continue
+			var pide: Dictionary = await Net.cartera.pedir("pescar", [nonce, ""])
+			_ok(String(pide.get("msg", "")) == "op_desconocida", "pedir el pez sin la lucha: no (%s)" % pide.get("msg", ""))
+			var mo = preload("res://scripts/core/faena/modelo_pesca.gd").new()
+			mo.setup(q.get("data"), r["prm"], int(r["semilla"]))
+			var cambios: Array = []
+			var pul: bool = mo.INICIAL_PULSADO
+			var n: int = 0
+			while not mo.acabado and n < 120 * 120:
+				var quiero: bool = mo.y < mo.pez_y
+				if quiero != pul:
+					pul = quiero
+					cambios.append(n)
+				mo.paso(pul)
+				n += 1
+			await j._esperar(float(n) * mo.DT + 0.2)
+			var fin = await Net.ficha.hacer("faena.acabar", [cambios])
+			_ok(fin is Dictionary and bool((fin as Dictionary).get("logrado", false)) == mo.logrado,
+				"la sala repite la lucha y saca lo mismo que yo (%s, %.1f s)" % ["lo saco" if mo.logrado else "se escapa", float(n) * mo.DT])
+			pesque = mo.logrado
+			break
 		if pesque:
 			break
 	_ok(pesque and Game.bolsa.total() - antes in [1, 2], "pesco un pez y me lo da la sala (%d -> %d)" % [antes, Game.bolsa.total()])
@@ -204,16 +354,33 @@ func _pelea_y_cristal() -> void:
 		return
 	nid = int(cuerpo.get_meta("net_id"))
 	var antes: int = Game.cristales.total()
+	await _junto_a(cuerpo)
 	Net.extraccion.solicitar_extraccion(nid)
 	_ok(await j._hasta(func(): return Game._active_layer != null, 10.0), "la sala me da el cuerpo y se abre la extraccion")
-	var c := Cristal.new()
-	c.categoria = 9   # lo que diga yo da igual: la categoria la pone la sala
-	c.calidad = Cristal.Calidad.INTACTO
-	await Game.recolectar._on_extraction_finished(c, 1.0, cuerpo)
-	_ok(Game.cristales.total() - antes in [1, 2], "y me da el cristal (%d -> %d)" % [antes, Game.cristales.total()])
-	_ok(Game.bolsa_pesca.cristales_en_bolsa(9) == 0, "de la categoria del bicho, no de la que diga yo")
-	var r2: Dictionary = await Net.cartera.pedir("extraer", [nid, 0, {}])
-	_ok(String(r2["msg"]) == "no_es_tuyo", "el mismo cuerpo no da dos veces (%s)" % r2["msg"])
+	# (07/12) SE JUEGA DE VERDAD: la sala repite mis pulsaciones y da el cristal (y lo demas del cuerpo) si no se rompe.
+	var pide: Dictionary = await Net.cartera.pedir("extraer", [nid, Cristal.Calidad.INTACTO, {}])
+	_ok(String(pide.get("msg", "")) == "op_desconocida", "pedir el cristal intacto sin jugar: no (%s)" % pide.get("msg", ""))
+	var ex: Control = null
+	await j._hasta(func(): ex = _pantalla_mina(); return ex != null, 10.0)
+	ex = _pantalla_mina()
+	if ex != null:
+		var m = ex._m
+		await _pulsar(0.1)   # empezar
+		var t0: int = Time.get_ticks_msec()
+		while is_instance_valid(ex) and not m.acabado and Time.get_ticks_msec() - t0 < 40000:
+			if m.marker >= m.zona_ini + m.zona * 0.25 and m.marker <= m.zona_ini + m.zona * 0.75:
+				await _pulsar(0.03)
+			else:
+				await get_tree().process_frame
+		var roto: bool = m.calidad() == Cristal.Calidad.ROTO
+		await _pulsar(0.1)   # salir
+		await j._hasta(func(): return Game.cristales.total() != antes, 10.0)
+		await j._esperar(0.5)
+		_ok((Game.cristales.total() - antes in [1, 2]) != roto,
+			"la sala repite mis pulsaciones: cristal %s (%d -> %d)" % ["roto" if roto else "entero", antes, Game.cristales.total()])
+	_ok(Game.bolsa_pesca.cristales_en_bolsa(9) == 0, "de la categoria del bicho (la pone la sala)")
+	var r2 = await Net.ficha.hacer("faena.empezar", ["extraer", nid, 0, false])
+	_ok(r2 is Dictionary and (r2 as Dictionary).is_empty(), "el mismo cuerpo no da dos veces")
 	_ok(not _declarados().any(func(l): return "c|" in l or "pocion" in l), "y tampoco aqui ha hecho nada mi juego por su cuenta")
 
 
@@ -243,8 +410,15 @@ func _vida_una(r: Array) -> void:
 	await j._esperar(1.0)   # lo que quedaba por gotear de la pocion de la pelea es cura buena: que acabe antes de medir
 	await j._hasta(func(): return pj.heal_left <= 0.0, 30.0)
 	await j._esperar(1.0)
+	# (07/12) estados y cura pendiente los lleva la SALA (reloj_sala.gd): se preparan con las trampas del panel, como el dinero
+	Net.ficha.trampas = true
 	pj.estados = []   # sin el veneno de la pelea de antes: aqui se mide la vida al punto
 	pj.heal_left = 0.0
+	pj.heal_rate = 0.0
+	pj.heal_turnos = 0.0
+	Net.ficha.declarar()
+	await j._esperar(0.5)
+	Net.ficha.trampas = false
 	pj.current_hp = tope * 0.3
 	Net.ficha.declarar()
 	await j._esperar(0.5)

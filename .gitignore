@@ -91,3 +91,7 @@ tools/resultados_simulador/
 
 # El override.cfg del banco de pruebas (tools/banco.py): su propia carpeta de usuario. Solo existe en ../prm-banco.
 override.cfg
+
+# (06/12) MATERIAL DE TRABAJO (laminas, capturas, referencias, videos, versiones exportadas): antes en el escritorio.
+# Pesa y no es del juego: fuera de git (y con .gdignore, para que Godot no lo importe).
+material/

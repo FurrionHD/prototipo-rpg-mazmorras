@@ -273,7 +273,10 @@ func pelear_con(presa: Node2D) -> void:
 	if jugador == null or presa == null:
 		print(prefijo, "[dev] no hay jugador o enemigo")
 		return
+	Net.mover.salto_de_prueba = true   # (la sala no se cree un salto sin motivo: y sin el, la presa esta lejos)
 	jugador.recolocar(presa.global_position + Vector2(40, 0))
+	print(prefijo, "[dev] me pongo junto a ", presa.name, " en ", presa.global_position)
+	await _esperar(0.5)   # (que la sala vea el salto antes que el golpe: andando, su sombra ya iria conmigo)
 	var t := 0.0
 	while not Game.en_pelea.hay_pelea_en_pantalla() and t < 2.0:
 		await _esperar(0.25)

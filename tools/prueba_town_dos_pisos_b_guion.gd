@@ -17,6 +17,7 @@ func _ready() -> void:
 	_ok(await _hasta(func(): return Net._mi_lugar == "piso:1" and get_tree().get_first_node_in_group("dungeon_floor") != null, 40.0),
 		"bajo al piso 1")
 	await _esperar(1.0)
+	Net.mover.salto_de_prueba = true   # (07/12) piso a mano, como el panel (si no, solo por la escalera)
 	Net.pisos.solicitar_piso(2, true)
 	_ok(await _hasta(func(): return Net._mi_lugar == "piso:2" and get_tree().get_first_node_in_group("dungeon_floor") != null, 40.0),
 		"bajo al piso 2")

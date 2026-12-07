@@ -25,25 +25,34 @@ var _apagando: float = -1.0   # >= 0 = el circulo se esta yendo
 
 
 # El circulo de mientras recitas. Se quita con apagar().
-static func circulo(cuerpo: Node2D) -> AreaCuracion:
-	return _nuevo(cuerpo, false)
+# (06/12) 'radio' = el DEL HECHIZO (forma_radio: el nodo Circulo ancho lo ensancha); <= 0 = el de siempre.
+static func circulo(cuerpo: Node2D, radio: float = 0.0) -> AreaCuracion:
+	var a := _nuevo(cuerpo, false)
+	if a != null and radio > 0.0:
+		a._radio = radio
+	return a
+
+
+# El radio de la cura de grupo de un hechizo: el suyo (con sus nodos) o el de siempre.
+static func radio_de(spell: SpellData) -> float:
+	return spell.forma_radio if spell != null and spell.forma_radio > 0.0 else SpellData.RADIO_CURA_AREA
 
 
 # La onda de soltarla: se va sola al llegar al borde.
-static func onda(cuerpo: Node2D) -> AreaCuracion:
+static func onda(cuerpo: Node2D, radio: float = 0.0) -> AreaCuracion:
 	if cuerpo == null or not is_instance_valid(cuerpo) or cuerpo.get_parent() == null:
 		return null
 	var ritmo_antes: float = BarridoAire.ritmo
 	BarridoAire.ritmo = 1.0
-	MagiaMayor.area(cuerpo.get_parent(), CombatFormas.circulo(cuerpo.global_position, SpellData.RADIO_CURA_AREA),
+	MagiaMayor.area(cuerpo.get_parent(), CombatFormas.circulo(cuerpo.global_position, radio if radio > 0.0 else SpellData.RADIO_CURA_AREA),
 		MagiaMayor.Modo.LUZ, (randi() & 0x3FFFFFFF) | 1, 0.0)
 	BarridoAire.ritmo = ritmo_antes
 	return null
 
 
 # CUANDO LE LLEGA la onda a quien esta a 'dist' del que la lanza (la misma cuenta que el dibujo).
-static func retraso(dist: float) -> float:
-	var f := CombatFormas.circulo(Vector2.ZERO, SpellData.RADIO_CURA_AREA)
+static func retraso(dist: float, radio: float = 0.0) -> float:
+	var f := CombatFormas.circulo(Vector2.ZERO, radio if radio > 0.0 else SpellData.RADIO_CURA_AREA)
 	return MagiaMayor.retraso(MagiaMayor.Modo.LUZ, f, Vector2(dist, 0.0))
 
 

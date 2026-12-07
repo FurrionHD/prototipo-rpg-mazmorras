@@ -424,7 +424,7 @@ func _tick_marcas() -> void:
 		return
 	for c in _pantalla._aliados + _pantalla._enemies:
 		var cb: Combatant = c
-		var lleva: bool = cb.is_alive() and cb.has_status(StatusEffects.Id.MARCA_LUNA) and _tm.cuerpo_de(cb) != null
+		var lleva: bool = cb.is_alive() and _tm.estados_vistos.tiene(cb, StatusEffects.Id.MARCA_LUNA) and _tm.cuerpo_de(cb) != null
 		var n = _marcas.get(cb)
 		if lleva and (n == null or not is_instance_valid(n)):
 			# (20/11, lo vio el jefe) sobre la CABEZA del DIBUJO (bulto_visual), no sobre lo que recibe los golpes (bulto_de,

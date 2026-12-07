@@ -26,7 +26,8 @@ func fijar_piso(p: int) -> void:
 	arena_activa = p == PISO_ARENA
 	Game.current_floor = arena_piso_juego if arena_activa else maxi(1, p)
 	# EL PISO MAS HONDO de cada uno del grupo (23/11, lo pide el arbol del basico). La arena no cuenta.
-	if not arena_activa:
+	# (06/12) EN RED lo apunta la SALA al llegar (sala_cuenta.piso_hondo): aqui solo sin red.
+	if not arena_activa and not Net.activo:
 		for pj in [Game.grupo.lider()] + Game.grupo.companeros():
 			if pj != null and Game.current_floor > int(pj.piso_hondo):
 				pj.piso_hondo = Game.current_floor
@@ -84,8 +85,8 @@ const ALBOROTO_ENFRIAMIENTO := 120.0   # subido de 60: el doble de respiro entre
 # El movimiento del jugador llama a esto cada frame con su modo (0 sigilo, 1 andar, 2 correr).
 # Sube o baja el medidor segun el ruido y, si se llena, dispara el brote.
 func tick_alboroto(delta: float, movement_mode: int) -> void:
-	if Game.en_pueblo():
-		return
+	if Game.en_pueblo() or Net.cartera._hay_sala():
+		return   # (07/12) con sala, el ruido de moverse lo cuenta ELLA con tu sombra (net/red/paso_sala.gd)
 	var ritmo: float = ALBOROTO_ANDAR
 	if movement_mode == 2:
 		ritmo = ALBOROTO_CORRER

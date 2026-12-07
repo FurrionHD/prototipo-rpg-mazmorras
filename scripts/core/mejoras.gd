@@ -28,14 +28,16 @@ const SEP_NODOS := "+"
 # que junta dos ramas da lo mismo llegues por donde llegues. Lo que cambia la FORMA de la rama (mas o menos tajos) va
 # aparte, con "mult".
 const PASO_NIVEL := 1.4
+const PASO_MANA := 2.5   # (05/12) el coste de MANA de las magias por nivel (memoria rangos-magias-y-habilidades)
+const _TFormulaCura := preload("res://scripts/items/magia/formula_cura.gd")
 # Los campos que fijan los nodos y se HORNEAN al final del montaje (ver _hornear). En la ficha valen 1.
 const POTENCIA := "potencia"
 const POTENCIA_COSTE := "potencia_coste"
 
 
 # Lo que vale ["presupuesto", parte] en un nodo de ese nivel.
-static func presupuesto(nivel: int, parte: float) -> float:
-	return pow(PASO_NIVEL, float(maxi(nivel, 2) - 2)) * (1.0 + (PASO_NIVEL - 1.0) * parte)
+static func presupuesto(nivel: int, parte: float, paso: float = PASO_NIVEL) -> float:
+	return pow(paso, float(maxi(nivel, 2) - 2)) * (1.0 + (paso - 1.0) * parte)
 
 
 # La ruta de la FICHA de una habilidad, montada o no.
@@ -90,6 +92,7 @@ static func montar_sin_nombre(base: Resource, nodos: Array) -> Resource:
 	for n in nodos:
 		_aplicar(copia, n)
 	_hornear(copia)
+	_TFormulaCura.subir_por_nivel(copia, nodos)   # (06/12) las curas: +2 % de vida por nivel de la magia
 	return copia
 
 
@@ -134,14 +137,33 @@ static func _aplicar(copia: Resource, n: Resource) -> void:
 			"mult": copia.set(c, ahora * v)
 			"add":
 				if ahora is Array:
-					copia.set(c, (ahora as Array) + (v as Array))   # una lista NUEVA: la de la ficha no se toca
+					# una lista NUEVA (la de la ficha no se toca) y CON SU TIPO: Array[String] + Array no entra en un Array[String] (05/12)
+					var nueva: Array = (ahora as Array).duplicate()
+					nueva.append_array(v as Array)
+					copia.set(c, nueva)
 				elif ahora is Dictionary:
 					copia.set(c, (ahora as Dictionary).merged(v as Dictionary, true))   # (25/11) uno NUEVO, mezclado
 				else:
 					copia.set(c, ahora + v)
-			"set": copia.set(c, v)
+			"set":
+				if ahora is Array and v is Array:   # (05/12) CON SU TIPO (las cuñas del cono, Array[float])
+					var lista: Array = (ahora as Array).duplicate()
+					lista.clear()
+					lista.append_array(v as Array)
+					copia.set(c, lista)
+				else:
+					copia.set(c, v)
 			"max": copia.set(c, maxf(float(ahora), float(v)))   # (01/12) como minimo esto, sin bajar lo de otro nodo
-			"presupuesto": copia.set(c, presupuesto(int(n.nivel_min), float(v)))
+			"presupuesto":
+				# (05/12) EL MANA DE LAS MAGIAS sube x2,5 por nivel (su decision 23/11: el mana maximo sube ~x2,46), no x1,4
+				# (05/12) LAS CURAS NO SUMAN NIVEL A NIVEL (regla del 04/12: no llevan el x1,4): lo que sube por nivel es su %
+				# de vida (+2 % por nivel, decision del jefe 06/12, formula_cura.gd); sus nodos dan su parte del nivel 2.
+				if c == POTENCIA and copia is SpellData and copia.tipo == SpellData.TipoEfecto.CURACION:
+					copia.set(c, presupuesto(2, float(v)))
+				elif c == POTENCIA_COSTE and copia is SpellData:
+					copia.set(c, presupuesto(int(n.nivel_min), float(v), PASO_MANA))
+				else:
+					copia.set(c, presupuesto(int(n.nivel_min), float(v)))
 			_: push_warning("[mejoras] el nodo '%s' usa la operacion '%s' (mult, add, set, max o presupuesto)" % [n.id, op])
 
 
@@ -271,7 +293,7 @@ static var _dado: RandomNumberGenerator = null
 static func _tirada_dominio() -> float:
 	if _dado == null:
 		_dado = RandomNumberGenerator.new()
-		_dado.randomize()
+		preload("res://scripts/core/semilla_pruebas.gd").azar_rng(_dado, 1)   # (06/12) fija en las pruebas
 	return _dado.randf()
 
 

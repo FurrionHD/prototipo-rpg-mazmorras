@@ -616,7 +616,7 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 						float(escala_por_obj.get(t, 1.0)), float(escala_por_obj.get(t, 1.0)))
 			# EL TIRON (Desgarro): a los que les entro y siguen en pie. Se arrastran cuando se VEA el golpe.
 			if en_mapa and not is_zero_approx(ab.tiron):
-				for t in tocados:
+				for t in _pantalla.turno_mapa.tirones.por_cercania(tocados, _pantalla._player):   # (07/12) el de delante, primero
 					if t.is_alive() and int(conecto_por_obj.get(t, 0)) > 0:
 						# (30/11, Embestida) CONTRA LA PARED / APLASTADO / CHOQUE EN CADENA: antes de moverlo, contra que se estampa
 						# (01/12) y si se estampa contra otro (y no se aparta), el empujon se queda pegado a el ("desplaza").

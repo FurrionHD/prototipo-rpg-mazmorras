@@ -6,6 +6,8 @@ extends RefCounted
 
 const CASTEO_MAPA = preload("res://scripts/ui/casteo_mapa.gd")
 const PROYECTIL_HECHIZO = preload("res://scripts/actors/player/proyectil_hechizo.gd")
+const _TMagiaMapa = preload("res://scripts/core/game/magia_mapa.gd")
+const _TCliente = preload("res://scripts/ui/magia_mapa_cliente.gd")   # (06/12) magias del mapa: pide a la sala
 const CONJURO_CARGADO = preload("res://scripts/ui/conjuro_cargado.gd")
 const Mod = preload("res://scripts/actors/player/player.gd")
 
@@ -84,7 +86,7 @@ func _tick_conjuro_cargado() -> void:
 #   - de otro y PELEANDO -> entro en su pelea con el conjuro ya recitado y apuntado a el (o a todos).
 #     Es la misma nota que el conjuro de ataque con el que abres una pelea: viaja con mi ficha y el
 #     anfitrion me saca el disparo en mi primer turno (ver Game.conjuros.apuntar_hechizo_de_entrada).
-#   - de otro y libre    -> se le aplica en su maquina (Net.jugadores.apoyo_a_otro).
+#   - de otro y libre    -> se lo calcula y apunta LA SALA en su ficha (magia_mapa.apoyo, 06/12).
 func _soltar_apoyo(spell: SpellData, d: Dictionary) -> void:
 	if bool(d.get("area", false)):
 		_curar_en_area(spell)
@@ -104,8 +106,9 @@ func _soltar_apoyo(spell: SpellData, d: Dictionary) -> void:
 		Net.jugadores.unirme_a_la_pelea_del_jugador(peer)
 		_jug._toast("⚔ Entras en la pelea con %s listo." % spell.nombre)
 		return
-	Net.jugadores.apoyo_a_otro(spell, peer, int(d.get("idx", 0)), nombre, grupo)
-	_jug._toast("✨ Lanzas %s a %s." % [spell.nombre, nombre])
+	# (06/12) La calcula y la apunta LA SALA en su ficha (magia_mapa.apoyo); aqui solo se pinta.
+	var cu_o = Net._avatares.get(peer)
+	_TCliente.apoyo(_jug, spell, [], [[peer, _TMagiaMapa.GRUPO if grupo else int(d.get("idx", 0)), nombre, cu_o, 0.0]], false)
 
 
 # LA CURA DE GRUPO EN EL MAPA (decision del usuario, 21/09/2026). Antes te hacia elegir "tu grupo" o
@@ -115,7 +118,7 @@ func _soltar_apoyo(spell: SpellData, d: Dictionary) -> void:
 # Sale una onda de ti hacia fuera (AreaCuracion) y a cada uno le cura cuando le llega, asi que se
 # retrasa por su distancia. Los que estan peleando se quedan fuera: su vida la lleva la pelea.
 func _curar_en_area(spell: SpellData) -> void:
-	var radio: float = SpellData.RADIO_CURA_AREA
+	var radio: float = AreaCuracion.radio_de(spell)   # (06/12) el del hechizo: Circulo ancho lo ensancha
 	var centro: Vector2 = _jug.global_position
 	var mios: Array = []      # [PersonajeData, distancia]
 	for pj in Game.party:
@@ -144,51 +147,23 @@ func _curar_en_area(spell: SpellData) -> void:
 				if dist2 <= radio:
 					var nom: String = String((fichas[i] as Dictionary).get("nombre", "?")) if i < fichas.size() else "?"
 					otros.append([int(pid), i, nom, cu, dist2])
-	var entre: int = maxi(1, mios.size() + otros.size())
-	var cura: float = Game.estados_mapa.cura_magica_de(spell, Game.grupo.lider())
-	AreaCuracion.onda(_jug)
-	Net.jugadores.anunciar_fx_cura(Net.jugadores.FX_CURA_ONDA)
-	for m in mios:
-		var pj_m: PersonajeData = m[0]
-		var cuerpo_m: Node2D = _jug.cuerpo_de(pj_m)
-		_tras(AreaCuracion.retraso(float(m[1])), func() -> void:
-			Game.estados_mapa.apoyo_desde_mapa(spell, pj_m, Game.grupo.lider().nombre, cura, entre)
-			# Su COLUMNA DE LUZ al llegarle la onda (como en la pelea).
-			if is_instance_valid(cuerpo_m) and cuerpo_m.get_parent() != null:
-				MagiaMayor._TLuzMayor.columna_luz(cuerpo_m.get_parent(), Cuerpos.caja_de(cuerpo_m), randi() | 1, 0.0, 1.0))
-	for o in otros:
-		var datos: Array = o
-		_tras(AreaCuracion.retraso(float(datos[4])), func() -> void:
-			Net.jugadores.apoyo_a_otro(spell, int(datos[0]), int(datos[1]), String(datos[2]), false, entre)
-			# Aqui solo el DIBUJO: su vida se cura en la maquina de su dueño, que es quien sabe cuanta tiene.
-			if is_instance_valid(datos[3]):
-				CuraEnCurso.lanzar(datos[3], null, 0.0, 0.0)
-				var cu_o: Node2D = datos[3]
-				if cu_o.get_parent() != null:
-					MagiaMayor._TLuzMayor.columna_luz(cu_o.get_parent(), Cuerpos.caja_de(cu_o), randi() | 1, 0.0, 1.0))
-	_jug._toast("✨ %s: %d aliado%s en el área." % [spell.nombre, entre, "" if entre == 1 else "s"])
-
-
-# Algo que pasa dentro de 's' segundos, sin atarse a un nodo que pueda morir antes (el temporizador es
-# del arbol). Con 0 pasa en el siguiente frame, que para la onda es "ya".
-func _tras(s: float, que: Callable) -> void:
-	_jug.get_tree().create_timer(maxf(s, 0.0)).timeout.connect(que)
+	AreaCuracion.onda(_jug, radio)
+	Net.jugadores.anunciar_fx_cura(Net.jugadores.FX_CURA_ONDA, radio)
+	# (06/12) La cura la calcula y la apunta LA SALA (magia_mapa.apoyo), repartida entre todos; aqui se pinta cuando llega
+	# la onda a cada uno (su retraso por la distancia).
+	_TCliente.apoyo(_jug, spell, mios.map(func(m): return [m[0], AreaCuracion.retraso(float(m[1]), radio)]),
+		otros.map(func(o): return [o[0], o[1], o[2], o[3], AreaCuracion.retraso(float(o[4]), radio)]), true)
 
 
 # APOYO A LOS DE MI GRUPO desde el mapa (imbuir, curar o buff). Se aplica en la ficha y ya: nada vuela
-# ni abre pelea. Ver Game.estados_mapa.apoyo_desde_mapa, que es la que manda.
+# ni abre pelea. (06/12) Lo calcula LA SALA: magia_mapa.apoyo / aplicar.
 func _apoyo_a_los_mios(spell: SpellData, quienes: Array) -> void:
-	var cura: float = Game.estados_mapa.cura_magica_de(spell, Game.grupo.lider())
-	var partes: PackedStringArray = []
+	# (06/12) La calcula y la apunta LA SALA (magia_mapa.apoyo); aqui solo se pinta.
+	var mios: Array = []
 	for q in quienes:
-		var pj := q as PersonajeData
-		if pj == null:
-			continue
-		var hecho: String = Game.estados_mapa.apoyo_desde_mapa(spell, pj, Game.grupo.lider().nombre, cura)
-		if hecho != "":
-			partes.append("%s: %s" % ["tú" if pj == Game.grupo.lider() else pj.nombre, hecho])
-	if not partes.is_empty():
-		_jug._toast("✨ %s.  %s" % [spell.nombre, "  ·  ".join(partes)])
+		if q is PersonajeData:
+			mios.append([q, 0.0])
+	_TCliente.apoyo(_jug, spell, mios, [], false)
 
 
 # EL DISPARO EN EL MAPA (arco y ballesta, 02/10). De centro a centro: el alcance del arma (que es HUECO, como en la

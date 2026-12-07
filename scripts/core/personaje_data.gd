@@ -276,6 +276,15 @@ var estados_drop_doble: float = 0.0
 # igual que las cargas de una imbuicion. Canalizas, sales de la pelea y siguen ahi.
 var foco_cargas: int = 0
 
+# (06/12) EL ESCUDO DE LUZ que le queda (Luz restauradora): dura entre peleas hasta que se gaste. De sesion, como imbue.
+# Lo escribe y lo lee escudo_luz_ficha.gd. _max = su tope (para lo que se ve: cuanto queda).
+var escudo_luz: float = 0.0
+var escudo_luz_max: float = 0.0
+# (06/12) LA MAGIA QUE TIENE PAGADA (su ruta, con nodos; "" = ninguna): la apunta la SALA al recitarla entera en el mapa
+# (magia_mapa.recitar) y la gasta al soltarla, al entrar con ella a una pelea o al devolver el mana. No es de lo vivo: su
+# juego no la puede cambiar.
+var conjuro_pagado: String = ""
+
 
 # El elemento de la imbuicion QUE SE VE, o NINGUNO. Vive aqui porque la pregunta es sobre esta
 # ficha, y la hacen dos sitios distintos (el cuerpo del lider en player.gd y cada companero en

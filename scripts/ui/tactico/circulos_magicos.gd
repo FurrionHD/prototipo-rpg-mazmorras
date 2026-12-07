@@ -122,7 +122,7 @@ func circulo_acaba(c: Combatant, disparo: bool, spell: SpellData = null) -> void
 	# Para los espejos: viaja en la instantanea (circulos_para_red).
 	if not _pantalla._espejo and spell != null:
 		_fin_seq += 1
-		_fines.append([_cod_circulo(c), disparo, IdsRed.de(spell), _fin_seq])   # el hechizo, como id
+		_fines.append([_cod_circulo(c), disparo, IdsRed.de_o_texto(spell), _fin_seq])   # el hechizo: id, o con sus nodos (06/12)
 		if _fines.size() > 4:
 			_fines.pop_front()
 	var circ = _circulos.get(c)
@@ -154,13 +154,13 @@ func circulos_para_red() -> Dictionary:
 		var i: int = _pantalla._aliados.find(c)
 		if i >= 0 and d.get("spell") is SpellData:
 			var pt = d.get("punto")
-			cs.append([i, IdsRed.de(d["spell"]), int(d.get("idx", 0))]
+			cs.append([i, IdsRed.de_o_texto(d["spell"]), int(d.get("idx", 0))]
 				+ ([(pt as Vector2).x, (pt as Vector2).y] if pt is Vector2 else []))
 	# (10/11) y los florecidos que recitan (1000 + su indice), sin punto
 	var vistos: Dictionary = _casteos_vistos()
 	for c2 in vistos:
 		if _pantalla._enemies.has(c2):
-			cs.append([_cod_circulo(c2), IdsRed.de(vistos[c2][0]), int(vistos[c2][1])])
+			cs.append([_cod_circulo(c2), IdsRed.de_o_texto(vistos[c2][0]), int(vistos[c2][1])])
 	return {"c": cs, "f": _fines}
 
 
@@ -174,14 +174,14 @@ func aplicar_circulos_red(d: Dictionary) -> void:
 		if _fin_visto < 0 or seq <= _fin_visto:
 			continue   # al llegar a mitad no se repiten los de antes
 		var quien: Combatant = _de_cod_circulo(int(f[0]))
-		var sp = IdsRed.cargar(int(f[2]))
+		var sp = IdsRed.cargar_o_texto(f[2])
 		if quien != null and sp is SpellData:
 			circulo_acaba(quien, bool(f[1]), sp)
 	_fin_visto = maxi(tope, 0)
 	_casteos_red.clear()
 	for c in d.get("c", []):
 		var quien2: Combatant = _de_cod_circulo(int(c[0]))
-		var sp2 = IdsRed.cargar(int(c[1]))
+		var sp2 = IdsRed.cargar_o_texto(c[1])
 		if quien2 != null and sp2 is SpellData:
 			_casteos_red[quien2] = [sp2, int(c[2]),
 				Vector2(float(c[3]), float(c[4])) if (c as Array).size() >= 5 else null]

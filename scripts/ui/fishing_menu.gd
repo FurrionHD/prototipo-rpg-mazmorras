@@ -139,7 +139,10 @@ func _on_sel(i: int) -> void:
 	# Marcarlo YA lo pone: no hay un boton de "confirmar cebo" porque no hay nada que confirmar
 	# (ponerlo y quitarlo es gratis, lo que cuesta es pescar con el).
 	var cebos: Array = Game.consumo.cebos()
-	Game.consumo.poner_cebo(cebos[i] if i >= 0 and i < cebos.size() else null)
+	# (06/12) lo pone la SALA (es la que lo gasta al pescar): se espera su respuesta y se pinta lo que dice
+	await Net.ficha.hacer("consumo.poner_cebo", [cebos[i] if i >= 0 and i < cebos.size() else null])
+	if not is_inside_tree():
+		return
 	_rebuild()
 
 

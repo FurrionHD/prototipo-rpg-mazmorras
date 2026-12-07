@@ -94,6 +94,7 @@ func _ready() -> void:
 	_ok(con_foto, "en el espejo de mi pelea mi lider lleva su foto")
 	# EN PELEA NO SE VIAJA (23/10): pido la escalera como si la hubiera pisado justo cuando me pillo la pelea. La
 	# sala no me la da: sigo en el piso 1 (antes viajaba y la pelea vieja se colaba en la siguiente).
+	Net.mover.salto_de_prueba = true   # (07/12) piso a mano, como el panel (si no, solo por la escalera)
 	Net.pisos.solicitar_piso(2, false)
 	await _esperar(2.0)
 	_ok(Net.pisos.mi_piso() == 1 and Game.current_floor == 1, "en mitad de mi pelea la sala no me deja bajar")
@@ -140,6 +141,24 @@ func _ready() -> void:
 		t += 0.25
 	_ok(not Net.peleas.espejando() and not Game.en_pelea.hay_pelea_en_pantalla(), "huyo y salgo de la pelea de A")
 	_ok(agilidad_grupo() > agilidad_antes, "huir me entrena la Agilidad (%.3f -> %.3f)" % [agilidad_antes, agilidad_grupo()])
+	# (07/12, TODO AL SERVIDOR) RECIEN SALIDO DE LA PELEA, UN SALTO LEJOS: el de despues de una pelea solo vale dentro de SU
+	# zona (la calcula la sala con su pelea); antes, sin zona conocida, valia cualquier sitio durante 4 s.
+	Net.mover.salto_de_prueba = false
+	var yo_b: Node2D = get_tree().get_first_node_in_group("player") as Node2D
+	var suelo_b: Node = get_tree().get_first_node_in_group("dungeon_floor")
+	if yo_b != null and suelo_b != null:
+		var donde_b: Vector2 = yo_b.global_position
+		var lejos_b: Vector2 = donde_b
+		for z in suelo_b.gen.zonas:
+			var cs: Array = z["celdas"]
+			if not cs.is_empty():
+				var p_: Vector2 = (Vector2(cs[cs.size() / 2]) + Vector2(0.5, 0.5)) * DungeonGenerator.CELDA
+				if p_.distance_to(donde_b) > lejos_b.distance_to(donde_b):
+					lejos_b = p_
+		yo_b.recolocar(lejos_b)
+		await _esperar(1.5)
+		_ok(yo_b.global_position.distance_to(donde_b) < 200.0, "tras la pelea, un salto LEJOS de ella no cuela: la sala me devuelve (a %.0f px de donde sali; el salto era de %.0f)" % [
+			yo_b.global_position.distance_to(donde_b), lejos_b.distance_to(donde_b)])
 	print("[B] dato fase3_fin")
 
 	# FASE 4: LA ARENA. No soy su dueño (la lleva la sala), y aun asi todo lo que pulso funciona.

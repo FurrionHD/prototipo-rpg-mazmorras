@@ -58,6 +58,7 @@ func _entrada_atascada(fase: String) -> void:
 			else "No se ha encontrado ninguna partida en esa dirección.",
 		"saludo": "La sala no contesta (puede que sea de otra versión del juego).",
 		"alta": "La sala no ha contestado con tu personaje.",
+		"alta_mudanza": "Nadie ha contestado si puedes traer a tu personaje.",
 		"presentacion": "La sala ha dejado de contestar mientras entrabas.",
 	}.get(fase, "Algo ha fallado al entrar.")
 	print("[entrada] atascada en '%s'%s" % [fase, "" if _red._reintentada else ": la reintento"])
@@ -79,13 +80,27 @@ func _entrada_atascada(fase: String) -> void:
 	else:
 		_red.estado_cambiado.emit(que + " No se ha podido entrar: vuelve a intentarlo.")
 var _esperan_permiso: Dictionary = {}   # peer -> true: en la puerta esperando a que le contesten (host)
+var _al_responder: Dictionary = {}      # (07/12) peer -> Callable(si): una pregunta que no es la de entrar (la mudanza)
 
 func _pedir_permiso(quien: int, nombre: String) -> void:
-	var texto: String = "«%s» quiere entrar en el mundo por primera vez." % nombre
+	await _preguntar(quien, nombre, "«%s» quiere entrar en el mundo por primera vez." % nombre)
+
+
+# (07/12) LA MUDANZA (mudanza_sala.gd): la misma pregunta a los de dentro, con lo que trae, y su respuesta a 'al_responder'.
+func pedir_mudanza(quien: int, nombre: String, texto: String, al_responder: Callable) -> void:
+	_al_responder[quien] = al_responder
+	await _preguntar(quien, nombre, texto)
+
+
+func _preguntar(quien: int, nombre: String, texto: String) -> void:
 	if _red.soy_sala:
 		# LA SALA no tiene pantalla: se lo pregunta a los que estan DENTRO, y el primero que conteste decide.
 		var dentro: Array = _red.humanos_dentro()
 		if dentro.is_empty():
+			if _al_responder.has(quien):
+				_esperan_permiso[quien] = true
+				_permiso_respondido(quien, nombre, false)
+				return
 			await _red.admitir_red._echar(quien, "Ahora mismo no hay nadie dentro que pueda dejarte entrar. Prueba cuando haya alguien.")
 			return
 		_esperan_permiso[quien] = true
@@ -110,7 +125,13 @@ func _permiso_respondido(quien: int, nombre: String, si: bool) -> void:
 		return   # ya contestado (o por el plazo)
 	_esperan_permiso.erase(quien)
 	if not _red._en_la_puerta.has(quien):
+		_al_responder.erase(quien)
 		return   # se fue mientras tanto
+	if _al_responder.has(quien):
+		var cb: Callable = _al_responder[quien]
+		_al_responder.erase(quien)
+		cb.call(si)
+		return
 	if si:
 		_red.estado_cambiado.emit("%s entra por primera vez: está creando su personaje." % nombre)
 		_red.partida._crea_tu_personaje.rpc_id(quien, _red.nombre_para_invitados())

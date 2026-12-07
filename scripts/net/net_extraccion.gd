@@ -6,6 +6,8 @@
 # ============================================================
 extends Node
 
+const _Alcance := preload("res://scripts/net/red/alcance_sala.gd")   # (07/12) ¿llega a lo que pide? (con su sombra)
+
 # El canal de cada mensaje (ver net_canales.gd: por que va cada uno en el suyo).
 const Canal := preload("res://scripts/net/net_canales.gd")
 
@@ -61,6 +63,10 @@ func _encaminar_extraccion(id: int, lugar: String, quien: int) -> void:
 func _resolver_extraccion(id: int, quien: int) -> void:
 	var mio_ya: bool = Net.peleas._enem_ocupados.has(id) and int(Net.peleas._enem_ocupados[id]) == quien
 	var libre: bool = Net.enemigos._enemigos.has(id) and (mio_ya or not Net.peleas._enem_ocupados.has(id))
+	var c = (Net.enemigos._enemigos.get(id, {}) as Dictionary).get("nodo")   # (07/12) ¿estas al lado del cuerpo?
+	if libre and is_instance_valid(c) and not _Alcance.llega(quien, String((Net.enemigos._enemigos[id] as Dictionary).get("lugar", "")),
+			(c as Node2D).global_position, float(c.get("radio_extra")) if c.get("radio_extra") != null else 0.0):
+		libre = false
 	if libre:
 		Net.peleas._enem_ocupados[id] = quien
 		_apuntar_extrayendo(id, quien)
@@ -133,6 +139,10 @@ func soltar_extraccion(id: int) -> void:
 @rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
 func _pedir_soltar_cuerpo(id: int, lugar: String) -> void:
 	if not Net.es_host:
+		return
+	var de: int = multiplayer.get_remote_sender_id()
+	if Net.soy_sala and int(Net.peleas._enem_ocupados.get(id, de)) != de:
+		print("[extraccion] %d suelta un cuerpo que no es suyo (%d)" % [de, id])   # (pasada 07/12) el de otro no
 		return
 	_encaminar_soltar_cuerpo(id, lugar)
 

@@ -130,7 +130,18 @@ func _correr() -> void:
 	await j._esperar(1.0)
 
 	# 4) ENTRAR EN OTRA PELEA CARGADO Y SIN SITIO: apunta en su turno y sale al elegir.
-	Game.conjuros.cargar_conjuro(sp, pj)
+	# (07/12) RECITADO de verdad, como en el 1: la sala solo deja entrar lo pagado (magia_mapa.cobrar_al_entrar); el
+	# cargar_conjuro a pelo de antes no lo pagaba y la pelea lo tiraba.
+	var c2: Node = CASTEO_MAPA.new()
+	c2.setup(pj, yo)
+	c2.lanzado.connect(yo.casteo_jug._soltar_conjuro)
+	yo.add_child(c2)
+	await j._esperar(0.2)
+	c2._elegir(sp)
+	for k in sp.longitud():
+		c2._responder(sp.frases[k], sp.frases[k])
+	await j._esperar(0.5)
+	_ver(Game.conjuros.conjuro_cargado() == sp, "lo vuelvo a recitar: cargado y pagado")
 	var s2: Node2D = await j.poner("res://scenes/actors/enemy/slime.tres", Vector2(40, 0))
 	var p2: Node = await j.pelear(s2) if s2 != null else null
 	_ver(p2 != null, "entra pegando con el arma, con el conjuro cargado")
