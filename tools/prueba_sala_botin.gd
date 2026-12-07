@@ -66,8 +66,8 @@ func _farolillo() -> void:
 	var habia: int = Game.carbonera.total()
 	Game.lampara_llama = 0.0   # mi juego dice que se acabo...
 	_ok(Game.utiles.lampara_encendida(), "el farolillo sigue dando luz mientras la sala prende")
-	await j._esperar(1.0)
-	_ok(Game.carbonera.total() == habia, "...y la sala no gasta carbon por eso (%d de %d)" % [Game.carbonera.total(), habia])
+	# (ya no se lo dice a nadie: ni manda la llama con el guardado ni pide prender; aqui arde x60, asi que esperar a ver que
+	# "no gasta" podia pillar el final de verdad del trozo de la sala)
 	var t0: int = Time.get_ticks_msec()
 	await j._hasta(func(): return Game.carbonera.total() < habia, 40.0)
 	_ok(Game.carbonera.total() == habia - 1 and Game.lampara_llama > 0.0,

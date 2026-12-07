@@ -322,6 +322,17 @@ func ha_caido(peer: int) -> void:
 		pj.escudo_luz = 0.0   # (06/12) lo que su juego borra al caer (bolsa_pesca.limpiar_curas_pendientes), aqui la sala
 		pj.escudo_luz_max = 0.0
 		pj.conjuro_pagado = ""
+		# (07/12) y lo que ya no declara su juego (ficha_dif.VIVO): curas de pocion, estados, foco e imbuicion
+		pj.heal_left = 0.0
+		pj.heal_rate = 0.0
+		pj.heal_turnos = 0.0
+		pj.mana_heal_left = 0.0
+		pj.mana_heal_rate = 0.0
+		pj.mana_heal_turnos = 0.0
+		pj.foco_cargas = 0
+		pj.imbue = {}
+		pj.estados = []
+		pj.estados_reloj = 0.0
 
 
 # Los arreglos de las fichas de antes, en la SALA y antes de mandarsela (los hacia su juego al adoptarla, y entonces la sala no

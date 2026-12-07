@@ -24,8 +24,9 @@ const HUELLA := "@foto"
 # (magia_mapa.gd, y la pelea que corre en ella). Que su juego dijera "tengo 500 de escudo" no puede valer.
 # (06/12) El PISO MAS HONDO tampoco: lo apunta la sala al llegar a un piso (sala_cuenta.piso_hondo).
 # (07/12) Ni los ESTADOS ni las CURAS de pocion (heal_*, mana_heal_*): salen de la pelea y de las acciones en la sala, y en el
-# mapa los gasta su reloj (reloj_sala.gd).
-const VIVO: Array[String] = ["current_hp", "current_mp", "stamina", "imbue", "municion_cargada", "foco_cargas",
+# mapa los gasta su reloj (reloj_sala.gd). Ni la IMBUICION, la MUNICION cargada y el FOCO (07/12): salen de la pelea (que
+# corre en la sala) y la imbuicion del mapa la pone magia_mapa (en la sala); al caer los borra ella (net_ficha.ha_caido).
+const VIVO: Array[String] = ["current_hp", "current_mp", "stamina",
 	"ability_internal", "hechizos_exp", "recitado_exp",   # (con tope: net_ficha._limitar)
 	"nombre", "color", "metalico", "color_alpha", "aspecto"]   # (y su cara: se cambia en el hogar y no da nada)
 
