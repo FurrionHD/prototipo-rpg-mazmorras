@@ -221,11 +221,6 @@ func _limitar(dif: Dictionary, peer: int) -> bool:
 				queda -= sube
 				nuevo[s] = float(nuevo[s]) + sube
 			d["ability_internal"] = nuevo
-		for k in ["hechizos_exp", "recitado_exp"]:
-			if d.has(k):
-				var sube: float = maxf(0.0, float(d[k]) - float(pj.get(k)))
-				corto = corto or sube > CUPO_MAX
-				d[k] = float(pj.get(k)) + minf(sube, CUPO_MAX)
 		_cupo[uid] = [queda, ahora]
 	return corto
 
