@@ -237,8 +237,8 @@ func _trampas() -> void:
 		_ok(r is Dictionary and (r as Dictionary).is_empty(), "no extraigo un bicho vivo (la sala no da la partida)")
 	for t in [["pescar", [123456, ""]], ["recolectar", [Vector2i(3, 3), 1, 0]], ["extraer", [1, 0, {}]]]:
 		var r2: Dictionary = await Net.cartera.pedir(t[0], t[1])
-		# (07/12) "recolectar" ya ni se puede pedir: solo la sala (la calidad la saca ella repitiendo el minijuego)
-		_ok(String(r2["msg"]) == ("no_es_tuyo" if t[0] == "pescar" else "op_desconocida"), "%s lo que no es mio: no (%s)" % [t[0], r2["msg"]])
+		# (07/12) ninguna de las tres se puede pedir ya: son solo de la sala (la saca ella repitiendo el minijuego)
+		_ok(String(r2["msg"]) == "op_desconocida", "%s lo que no es mio: no (%s)" % [t[0], r2["msg"]])
 	var r3: Dictionary = await Net.cartera.pedir("soltar", [{"t": "cri", "categoria": 9, "calidad": 0}, 5, Vector2.ZERO, false])
 	_ok(String(r3["msg"]) == "no_tienes", "no planto un cristal que no llevo (%s)" % r3["msg"])
 	var r4: Dictionary = await Net.cartera.pedir("embolsar", [{"t": "cri", "categoria": 9, "calidad": 0}])
@@ -264,9 +264,34 @@ func _pescar() -> void:
 		Net.pesca.publicar_corcho(p["pos"], 2)   # 2 = pescando
 		await j._esperar(0.25)
 		for q in charco._peces:
-			if i % 4 == 3 and bool((await Net.cartera.pedir("pescar", [int(q.get("nonce", 0)), ""])).get("ok", false)):
-				pesque = true
-				break
+			if i % 4 != 3:
+				continue
+			# (07/12) LA LUCHA LA REPITE LA SALA: me da la partida del pez que tengo enganchado; la juego con el mismo modelo
+			# (subir la linea si esta por debajo del pez), espero lo que dura de verdad y le mando las pulsaciones.
+			var nonce: int = int(q.get("nonce", 0))
+			var r = await Net.ficha.hacer("faena.empezar", ["pescar", nonce, Game.current_floor])
+			if not (r is Dictionary and (r as Dictionary).has("prm")):
+				continue
+			var pide: Dictionary = await Net.cartera.pedir("pescar", [nonce, ""])
+			_ok(String(pide.get("msg", "")) == "op_desconocida", "pedir el pez sin la lucha: no (%s)" % pide.get("msg", ""))
+			var mo = preload("res://scripts/core/faena/modelo_pesca.gd").new()
+			mo.setup(q.get("data"), r["prm"], int(r["semilla"]))
+			var cambios: Array = []
+			var pul: bool = mo.INICIAL_PULSADO
+			var n: int = 0
+			while not mo.acabado and n < 120 * 120:
+				var quiero: bool = mo.y < mo.pez_y
+				if quiero != pul:
+					pul = quiero
+					cambios.append(n)
+				mo.paso(pul)
+				n += 1
+			await j._esperar(float(n) * mo.DT + 0.2)
+			var fin = await Net.ficha.hacer("faena.acabar", [cambios])
+			_ok(fin is Dictionary and bool((fin as Dictionary).get("logrado", false)) == mo.logrado,
+				"la sala repite la lucha y saca lo mismo que yo (%s, %.1f s)" % ["lo saco" if mo.logrado else "se escapa", float(n) * mo.DT])
+			pesque = mo.logrado
+			break
 		if pesque:
 			break
 	_ok(pesque and Game.bolsa.total() - antes in [1, 2], "pesco un pez y me lo da la sala (%d -> %d)" % [antes, Game.bolsa.total()])

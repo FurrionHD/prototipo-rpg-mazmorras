@@ -26,7 +26,7 @@ const OPS: Array[String] = ["comprar_consumible", "comprar_lote", "comprar_comid
 # LAS QUE SOLO PIDE LA SALA al resolver tu turno (cargar municion: ver
 # peticiones_red.aplicar_accion_remota), nunca el cliente por su cuenta (net_cartera._pedir_op las rechaza).
 # (07/12) "recolectar" tambien: decia la CALIDAD el jugador; ahora la saca la sala repitiendo el minijuego (scripts/core/faena/).
-const SOLO_SALA: Array[String] = ["sacar_municion", "embolsar", "perder_botin", "devolver_municion", "recolectar", "extraer"]
+const SOLO_SALA: Array[String] = ["sacar_municion", "embolsar", "perder_botin", "devolver_municion", "recolectar", "extraer", "pescar"]
 
 
 static func ejecutar(op: String, args: Array) -> Dictionary:

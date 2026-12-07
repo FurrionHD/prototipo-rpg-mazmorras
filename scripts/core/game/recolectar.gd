@@ -604,35 +604,21 @@ func start_pesca(nodo, data: MaterialData, cm: float) -> void:
 	if Game._active_layer != null or nodo == null or data == null:
 		return
 	var c: ToolData = Game.utiles.cana()
-	var tm: Dictionary = Game.utiles.tool_mods(c)
-
-	# Misma tuberia de dificultad que las otras tres: una arma el minijuego y otra paga la excelia,
-	# con la afinidad de la caña DENTRO de las dos (ver el bloque largo de _reto_recoleccion).
-	var d: float = _reto_recoleccion(_exigencia_material(data), Game.excelia.stat_consolidado_eff("resistencia"),
-		PESCA_RESISTENCIA_FLOOR, float(tm["afinidad"]))
-	var d_reto: float = _reto_recoleccion(_exigencia_material(data), float(Game.excelia.stat_total("resistencia")),
-		PESCA_RESISTENCIA_FLOOR, float(tm["afinidad"]))
-
-	# La Resistencia ENSANCHA tu tramo (aguantas al pez con mas margen) y CALMA la barra: el pez se
-	# mueve mas despacio para ti y la tension sube mas rapido. No pesca por ti: sigues teniendo que
-	# seguirlo con la mano.
-	var tramo: float = clampf(PESCA_BASE_TRAMO / d, PESCA_TRAMO_MIN, PESCA_TRAMO_MAX)
-	var vel: float = minf(PESCA_BASE_VEL * clampf(d, RECOLECCION_VEL_RETO_MIN, RECOLECCION_VEL_RETO_MAX)
-		+ 0.03 * float(Game.current_floor - 1), PESCA_VEL_MAX)
-	var erratico: float = minf(PESCA_BASE_ERRATICO * d, PESCA_ERRATICO_MAX)
-	var sube: float = maxf(PESCA_SUBE_BASE / d, PESCA_SUBE_MIN)
-	var baja: float = minf(PESCA_BAJA_BASE * d, PESCA_BAJA_MAX)
-
-	_last_reco_reto = d_reto
-	print("[reco] pesca %s (%.0f cm) · piso %d · Resistencia %.0f (crudo %d) · exigencia %.0f -> reto %.2f (paga %.2f)  (tramo %.3f, vel %.2f, err %.2f, +%.2f/-%.2f)%s" % [
-		data.nombre, cm, Game.current_floor, Game.excelia.stat_consolidado_eff("resistencia"), Game.excelia.stat_total("resistencia"),
-		_exigencia_material(data), d, d_reto,
-		tramo, vel, erratico, sube, baja, _log_herramienta(c, tm)])
-
+	# (07/12) LA LUCHA LA DA LA SALA: el pez enganchado (por su nonce), la Resistencia y la caña de SU ficha (faena_cliente.gd)
+	var r: Dictionary = await _Faenas.empezar_pesca(nodo, data, c)
+	if r.is_empty() or Game._active_layer != null or not is_instance_valid(nodo):
+		if is_instance_valid(nodo) and nodo.has_method("terminar_lucha"):
+			nodo.terminar_lucha(false)
+		return
+	var prm: Dictionary = r["prm"]
+	_last_reco_reto = float(prm["d_reto"])
+	print("[reco] pesca %s (%.0f cm) · piso %d · reto %.2f (paga %.2f)  (tramo %.3f, vel %.2f, err %.2f, +%.2f/-%.2f)%s" % [
+		data.nombre, cm, Game.current_floor, float(prm["d"]), float(prm["d_reto"]), float(prm["tramo"]), float(prm["vel"]),
+		float(prm["erratico"]), float(prm["sube"]), float(prm["baja"]), _log_herramienta(c, Game.utiles.tool_mods(c))])
 	var ex: Control = _fishing_script.new()
 	ex.process_mode = Node.PROCESS_MODE_ALWAYS
-	ex.setup(data, cm, tramo, vel, erratico, sube, baja)
-	ex.pesca_finished.connect(_on_pesca_finished.bind(nodo))
+	ex.setup(data, cm, prm, int(r["semilla"]))
+	ex.pesca_finished.connect(_on_pesca_finished.bind(nodo, ex))
 
 	var layer := CanvasLayer.new()
 	layer.layer = 100
@@ -645,14 +631,18 @@ func start_pesca(nodo, data: MaterialData, cm: float) -> void:
 # La barra ha terminado. AQUI NO SE COBRA EL PEZ: solo se cierra la capa y se le dice al estanque
 # como fue. El pez es tuyo cuando LLEGA A TUS MANOS por el hilo (ver cobrar_pesca), ni un frame
 # antes -- que es justo lo que se pidio: nada de "has conseguido X" con el bicho aun en el agua.
-func _on_pesca_finished(logrado: bool, progreso: float, nodo) -> void:
+func _on_pesca_finished(logrado: bool, progreso: float, nodo, ex = null) -> void:
 	if is_instance_valid(Game._active_layer):
 		Game._active_layer.queue_free()
 	Game._active_layer = null
-	# La RESISTENCIA se entrena aunque se te escape, en proporcion a lo que aguantaste: ver
-	# ganar_recoleccion. Se paga aqui (y no en cobrar_pesca) porque el esfuerzo fue la pelea.
-	Game.excelia.ganar_recoleccion("resistencia", Game.excelia.curva_reto(_last_reco_reto, PESCA_PIVOTE, PESCA_SLOPE, PESCA_RETO_MAX),
-		GAIN_RESISTENCIA_PESCA, RETO_MAX_FISICO, progreso, logrado)
+	if _Faenas.con_sala():
+		# (07/12) CON SALA lo decide ELLA repitiendo mis pulsaciones: si lo saco, el pez, el cebo y la Resistencia van con su
+		# respuesta (faena_cliente.acabar_pesca).
+		logrado = await _Faenas.acabar_pesca(ex, nodo)
+	else:
+		# La RESISTENCIA se entrena aunque se te escape, en proporcion a lo que aguantaste (ver ganar_recoleccion).
+		Game.excelia.ganar_recoleccion("resistencia", Game.excelia.curva_reto(_last_reco_reto, PESCA_PIVOTE, PESCA_SLOPE,
+			PESCA_RETO_MAX), GAIN_RESISTENCIA_PESCA, RETO_MAX_FISICO, progreso, logrado)
 	# Pescar hace ruido: el mismo alboroto que picar una veta.
 	Game.reloj_pisos.sumar_alboroto(ALBOROTO_RECOLECTAR)
 	if is_instance_valid(nodo) and nodo.has_method("terminar_lucha"):
@@ -663,6 +653,10 @@ func _on_pesca_finished(logrado: bool, progreso: float, nodo) -> void:
 # que es quien tiene el pez y sabe que lo tenias enganchado tu (cartera_ops_botin.pescar), y en la misma cuenta tira el
 # dado del cebo. Devuelve el aviso para el cartel ("" si nada).
 func cobrar_pesca(nonce: int) -> String:
+	if _Faenas.pesca_pagada.has(nonce):   # (07/12) con sala ya me lo dio al acabar la lucha (faena_cliente.acabar_pesca)
+		var aviso: String = String(_Faenas.pesca_pagada[nonce])
+		_Faenas.pesca_pagada.erase(nonce)
+		return aviso
 	var cebo: ConsumableData = Game.cebo_activo
 	var r: Dictionary = await Net.cartera.pedir("pescar", [nonce, cebo.resource_path if cebo != null else ""])
 	if not bool(r.get("ok", false)):

@@ -14,8 +14,9 @@ const _Mineria := preload("res://scripts/core/faena/modelo_mineria.gd")
 const _Cosecha := preload("res://scripts/core/faena/modelo_cosecha.gd")
 const _Tala := preload("res://scripts/core/faena/modelo_tala.gd")
 const _Extraccion := preload("res://scripts/core/faena/modelo_extraccion.gd")
+const _Pesca := preload("res://scripts/core/faena/modelo_pesca.gd")
 const _Cuerpo := preload("res://scripts/core/game/botin_cuerpo.gd")
-const MODELOS := {"picar": _Mineria, "segar": _Cosecha, "talar": _Tala, "extraer": _Extraccion}
+const MODELOS := {"picar": _Mineria, "segar": _Cosecha, "talar": _Tala, "extraer": _Extraccion, "pescar": _Pesca}
 const _Botin := preload("res://scripts/core/game/cartera_ops_botin.gd")
 
 const HOLGURA_MS := 750          # lo que puede adelantarse el reloj del jugador al de la sala
@@ -36,7 +37,14 @@ static func empezar(tipo: String, donde: Variant, piso: int, dev: bool = false) 
 	if jd == null or peer == 0 or not MODELOS.has(tipo):
 		return {}
 	var prm: Dictionary
-	if tipo == "extraer":
+	var pez: MaterialData = null
+	if tipo == "pescar":
+		pez = _pez(donde, peer)
+		var lugar: String = _Botin._lugar(peer)
+		if pez == null or not lugar.begins_with("piso:"):
+			return {}
+		prm = _Pesca.params(pez, int(lugar.trim_prefix("piso:")), Game.utiles.cana())
+	elif tipo == "extraer":
 		var cuerpo = _cuerpo(donde, peer)
 		if cuerpo == null:
 			return {}
@@ -50,7 +58,7 @@ static func empezar(tipo: String, donde: Variant, piso: int, dev: bool = false) 
 		prm = MODELOS[tipo].params(nodo.material_data, piso, herramienta(tipo))
 	var semilla: int = randi()
 	_partidas[jd.id] = {"tipo": tipo, "donde": donde, "piso": piso, "prm": prm, "semilla": semilla, "dev": dev,
-		"t0": Time.get_ticks_msec()}
+		"pez": pez, "t0": Time.get_ticks_msec()}
 	return {"semilla": semilla, "prm": prm}
 
 
@@ -61,7 +69,11 @@ static func acabar(cambios: Array) -> Dictionary:
 	var pa: Dictionary = _partidas[jd.id]
 	_partidas.erase(jd.id)
 	var tipo: String = String(pa["tipo"])
-	var nodo = _cuerpo(pa["donde"], Net.cartera.peticionario) if tipo == "extraer" else _nodo(pa["donde"], int(pa["piso"]))
+	var nodo = null
+	match tipo:
+		"extraer": nodo = _cuerpo(pa["donde"], Net.cartera.peticionario)
+		"pescar": nodo = pa["pez"] if _pez(pa["donde"], Net.cartera.peticionario) != null else null
+		_: nodo = _nodo(pa["donde"], int(pa["piso"]))
 	if nodo == null:
 		return {}
 	for c in cambios:
@@ -69,7 +81,7 @@ static func acabar(cambios: Array) -> Dictionary:
 			return {}
 	var M = MODELOS[tipo]
 	var mo = M.new()
-	mo.setup(nodo.get("material_data"), pa["prm"], int(pa["semilla"]))
+	mo.setup(nodo if nodo is MaterialData else nodo.get("material_data"), pa["prm"], int(pa["semilla"]))
 	var pasos: int = _repetir(mo, cambios)
 	var jugado_ms: int = int(float(pasos) * M.DT * 1000.0)
 	if not mo.acabado or jugado_ms > Time.get_ticks_msec() - int(pa["t0"]) + HOLGURA_MS:
@@ -77,6 +89,8 @@ static func acabar(cambios: Array) -> Dictionary:
 		return {}
 	if tipo == "extraer":
 		return _dar_cristal(nodo, pa, mo)
+	if tipo == "pescar":
+		return _dar_pez(pa, mo)
 	var item := MaterialItem.crear(nodo.material_data, mo.calidad() as MaterialItem.Calidad)
 	if not item.se_pierde():
 		_Botin.embolsar_recogido(item, _Botin._pasiva(_Botin.pasiva_de(nodo)))
@@ -98,6 +112,28 @@ static func _dar_cristal(cuerpo, pa: Dictionary, mo) -> Dictionary:
 	Net.extraccion._consumir_cadaver(id)
 	_Extraccion.pagar(pa["prm"], mo.progreso_frac(), mo.calidad() != Cristal.Calidad.ROTO)
 	return {"calidad": mo.calidad(), "progreso": mo.progreso_frac(), "cristales": n}
+
+
+# EL PEZ: si lo saca, el cobro de siempre (op "pescar": a la bolsa, fuera del banco, el cebo); si se escapa, nada (su juego
+# lo devuelve al agua: Net.pesca.resolver_pesca). La Resistencia, en los dos casos.
+static func _dar_pez(pa: Dictionary, mo) -> Dictionary:
+	var agotado: bool = false
+	if mo.logrado:
+		var r: Dictionary = _Botin.pescar([int(pa["donde"]), ""])
+		if not bool(r.get("ok", false)):
+			return {}
+		agotado = bool(r.get("res", false))
+	_Pesca.pagar(pa["prm"], mo.progreso_frac(), mo.logrado)
+	return {"logrado": mo.logrado, "progreso": mo.progreso_frac(), "cebo_agotado": agotado}
+
+
+# El pez que 'peer' tiene ENGANCHADO (por su nonce) en el charco de donde esta, o null.
+static func _pez(nonce: Variant, peer: int) -> MaterialData:
+	var charco: Node = Net.pesca._charco_de(_Botin._lugar(peer)) if nonce is int else null
+	var i: int = charco.pesca_red._idx_por_nonce(nonce) if charco != null else -1
+	if i < 0 or int(charco._peces[i].get("de", 0)) != peer:
+		return null
+	return charco._peces[i]["data"] as MaterialData
 
 
 # El cuerpo que 'peer' tiene permiso para extraer (y que aun no se ha extraido), o null.
