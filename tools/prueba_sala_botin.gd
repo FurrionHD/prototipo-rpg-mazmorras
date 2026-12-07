@@ -249,11 +249,11 @@ func _trampas() -> void:
 func _pescar() -> void:
 	var charco: Node = Net.pesca._charco
 	if charco != null:   # al lado del agua, que es cuando la sala me manda sus peces
-		Net.ficha.trampas = true   # (07/12) un salto de prueba: con las trampas del panel (si no, la sala no se lo cree)
+		Net.mover.salto_de_prueba = true   # (07/12) un salto de prueba: como el panel (si no, la sala no se lo cree)
 		(get_tree().get_first_node_in_group("player") as Node2D).global_position = charco.global_position + Vector2(0, 110)
 		await get_tree().physics_frame
 		await get_tree().physics_frame
-		Net.ficha.trampas = false
+		Net.mover.salto_de_prueba = false
 		await j._hasta(func(): return not charco._peces.is_empty(), 60.0)
 	print("  --   charco: %s, peces: %d" % [charco, charco._peces.size() if charco != null else -1])
 	if charco == null or not is_instance_valid(charco) or charco._peces.is_empty():

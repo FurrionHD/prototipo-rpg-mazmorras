@@ -415,15 +415,15 @@ func _physics_process(delta: float) -> void:
 	velocity = v["vel"]
 	var antes_de_andar: Vector2 = global_position
 	move_and_slide()
-	if Net.activo:   # (07/12, paso 2a de la posicion) la sala mueve una SOMBRA con esto y mide cuanto se separa (net_mover.gd)
+	# LA LINEA DE LA PELEA DE OTRO te frena (y al tocarla te pregunta si entras): ver Game.arena_mapa.frenar_en_zonas_ajenas.
+	Game.arena_mapa.frenar_en_zonas_ajenas(self, antes_de_andar)
+	if Net.activo:   # (07/12, posicion: DESPUES de frenar en las zonas ajenas) la sala mueve una SOMBRA con esto y mide cuanto se separa (net_mover.gd)
 		var choque: String = ""
 		for i in get_slide_collision_count():
 			var c = get_slide_collision(i).get_collider()
 			choque += (String(c.name) if c is Node else str(c)) + " "
 		prm_mover["choque"] = choque
 		Net.mover.apuntar(direction, correr_pulsado, sneaking, agotado != null, prm_mover, global_position, self)
-	# LA LINEA DE LA PELEA DE OTRO te frena (y al tocarla te pregunta si entras): ver Game.arena_mapa.frenar_en_zonas_ajenas.
-	Game.arena_mapa.frenar_en_zonas_ajenas(self, antes_de_andar)
 
 	# La animacion va DESPUES de mover, con lo que de verdad ha pasado. Puesta antes, un personaje
 	# empotrado contra una pared seguiria haciendo el paso: se mueve el que EMPUJA, no el que avanza.

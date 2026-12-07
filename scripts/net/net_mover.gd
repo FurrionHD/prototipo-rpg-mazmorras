@@ -20,12 +20,12 @@ const MULT_CADA_MS := 1000      # lo que frena de su ficha se recalcula cada seg
 const LOTE := 6                 # pasos por envio (10 al segundo a 60 de fisica)
 const SALTO := 48.0             # mas que esto: no es error de andar, es que le han colocado (cambio de piso, recolocar)
 const CONTAR_CADA_MS := 2000    # cada cuanto le cuenta la sala a cada uno como va su sombra
-const MAX_POR_LOTE := 60        # (lo que se acepta de un golpe)
+const MAX_POR_LOTE := 60        # (lo que se acepta de un golpe: REPITE lotes de LOTE pasos caben de sobra)
 const SALTO_VALE_MS := 4000     # un salto solo vale si acaba de entrar al piso o de salir de una pelea (en ese rato)
 # EL INTERRUPTOR DEL PASO 3-4 (07/12): con false la sala SOLO MIDE (no corrige a nadie ni cambia la posicion que reenvia).
-# Apagado hasta cerrar lo que queda: en unas pasadas corregia de mas andando normal (saltos que su juego no marca: ¿la sombra
-# se recrea?), y abrir el panel deja Net.ficha.trampas puesto para siempre (los saltos "del panel" valdrian siempre).
-const MANDA := false
+# Encendido tras cerrar: los pasos se perdian (iban sin garantia; ahora con garantia y redundancia), el salto "del panel" solo
+# vale con el panel ABIERTO, y la cache de estados se rehace antes de calcular el freno.
+const MANDA := true
 
 # PASO 3-4 (07/12): LA SALA MANDA. Tras cada lote contesta donde esta la sombra (_donde) y su juego se corrige por la
 # diferencia (casi nunca: van clavados); a los demas les reenvia la posicion de la SOMBRA (net_jugadores._rel_estado), no
@@ -34,12 +34,15 @@ const MANDA := false
 
 # --- su juego ---
 var _lote: Array = []           # [dir, correr, sigilo, agotado, golpeando, vel_max (walk*mult*freno), sneak, run]
+var _enviados: Array = []       # los ultimos lotes mandados (REDUNDANCIA: cada envio lleva tambien los anteriores)
+const REPITE := 3               # cuantos lotes van en cada envio (el nuevo y los dos de antes)
 var _n: int = 0
 var ultimo: Dictionary = {}     # lo que la sala dijo de mi sombra: {medio, max, saltos, n}
 var _hist: Dictionary = {}      # paso -> donde quede (para corregirme con lo que diga la sala)
 var _cuerpo: WeakRef = null     # mi jugador
 var correcciones: int = 0       # cuantas veces me ha corregido la sala (y cuanto, la ultima)
 var _salto: bool = false        # me acaban de colocar (recolocar): el siguiente paso lo dice
+var salto_de_prueba: bool = false   # una PRUEBA que coloca al jugador a mano lo pide aqui (como las trampas del panel)
 var _ultimo_fis: int = -1       # el ultimo paso de fisica en que anduve: si hay hueco (pelea, menu), lo siguiente es un SALTO
 var _ult_pos: Vector2 = Vector2.INF   # donde acabe el paso anterior: si empiezo en otro sitio, algo me ha movido (un SALTO)
 var ultima_correccion: float = 0.0
@@ -69,16 +72,25 @@ func apuntar(dir: Vector2, correr: bool, sigilo: bool, agotado: bool, prm: Dicti
 	_hist[_n + _lote.size()] = pos
 	_lote.append([dir, correr, sigilo, agotado, bool(prm.get("golpeando", false)), float(prm.get("walk", 0.0)),
 		float(prm.get("sneak", 1.0)), float(prm.get("run", 1.0)), float(prm.get("mult", 1.0)), float(prm.get("freno", 1.0)),
-		pos, String(prm.get("choque", "")), (2 if Net.ficha.trampas else 1) if _salto else 0])
+		pos, String(prm.get("choque", "")), (2 if _salto_de_panel() else 1) if _salto else 0])
 		# (donde quedo y con que choco en ESTE paso; y si fue un SALTO: 1, o 2 con las trampas del panel puestas)
 	_salto = false
 	if _lote.size() >= LOTE:
-		_pasos.rpc_id(1, _n, var_to_bytes(_lote), pos)
+		# REDUNDANCIA (como los competitivos): van tambien los lotes de antes, por si alguno se perdio (no van con garantia).
+		_enviados.append(_lote.duplicate())
+		while _enviados.size() > REPITE:
+			_enviados.pop_front()
+		var todos: Array = []
+		for l in _enviados:
+			todos.append_array(l)
+		_pasos.rpc_id(1, _n + _lote.size() - todos.size(), var_to_bytes(todos), pos)
 		_n += _lote.size()
 		_lote.clear()
 
 
-@rpc("any_peer", "call_remote", "unreliable_ordered", Canal.MUNDO)
+# CON GARANTIA (07/12): sin ella, con la sala cargada (al arrancar el piso) se perdian rafagas enteras y la sombra se quedaba
+# atras. La redundancia se queda (no estorba: la sala solo anda los pasos que no tenia).
+@rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
 func _pasos(n0: int, paq: PackedByteArray, pos: Vector2) -> void:
 	if not (Net.es_host and Net.soy_sala):
 		return
@@ -87,6 +99,7 @@ func _pasos(n0: int, paq: PackedByteArray, pos: Vector2) -> void:
 
 
 var _cola: Array = []   # (sala) lotes que esperan al paso de fisica: [peer, paq, pos]
+var _zonas: Dictionary = {}   # (sala) lugar -> {pelea: {"arena": ArenaCombate, "de": {peer: true}, "rect", "mascara"}}
 
 
 func _physics_process(_delta: float) -> void:
@@ -111,9 +124,21 @@ func _andar(peer: int, paq: PackedByteArray, pos: Vector2, n0: int = 0) -> void:
 	if s.is_empty():
 		return
 	var cu: CharacterBody2D = s["cuerpo"]
+	var n_fin: int = n0 + (lote as Array).size() - 1
 	if bool(s.get("nueva", false)):
 		s["nueva"] = false   # recien puesta donde ACABA este lote: este ya esta andado
+		s["n_hecho"] = n_fin
 		return
+	# REDUNDANCIA: el envio trae tambien lotes de antes; solo se andan los pasos que aun no tenia. Si falta alguno (se
+	# perdieron todas sus copias), se apunta: la sombra no los anda y su juego se corregira.
+	var hecho: int = int(s.get("n_hecho", n0 - 1))
+	if n_fin <= hecho:
+		return   # (todo repetido: llego tarde)
+	if n0 > hecho + 1:
+		s["faltan"] = int(s.get("faltan", 0)) + (n0 - hecho - 1)
+	lote = (lote as Array).slice(maxi(0, hecho + 1 - n0))
+	n0 = maxi(n0, hecho + 1)
+	s["n_hecho"] = n_fin
 	var suelo: Node = PisoVivo.primero_de(cu, &"dungeon_floor")
 	var hay_peligro: bool = _Aguante.peligro(peer, cu)   # (2c) una vez por lote: correr con peligro cansa
 	var ahora_ms: int = Time.get_ticks_msec()
@@ -149,7 +174,12 @@ func _andar(peer: int, paq: PackedByteArray, pos: Vector2, n0: int = 0) -> void:
 				_Aguante.paso(s, false, dt)
 				continue
 			s["saltos_no"] = int(s.get("saltos_no", 0)) + 1   # sin motivo: no se cree; se anda normal y se le corrige
+		var antes_paso: Vector2 = cu.global_position
 		cu.move_and_slide()
+		# LAS ZONAS DE PELEA DE OTROS (como arena_mapa.frenar_en_zonas_ajenas en su juego): no se entra en ellas andando.
+		for z in (_zonas.get(lugar, {}) as Dictionary).values():
+			if not (z["de"] as Dictionary).has(peer) and is_instance_valid(z["arena"]):
+				cu.global_position = (z["arena"] as ArenaCombate).frenar(antes_paso, cu.global_position)
 		if (e as Array).size() >= 12 and int(s.get("pistas", 0)) < 6 and cu.global_position.distance_to(e[10]) > 1.0:
 			s["pistas"] = int(s.get("pistas", 0)) + 1   # LA PRIMERA VEZ QUE SE SEPARAN: con que ha chocado cada uno
 			var choques: PackedStringArray = []
@@ -234,6 +264,8 @@ func _mult_sala(peer: int, lugar: String, agotado: bool, s: Dictionary) -> float
 	_CarteraJd.de_jd(jd)
 	var puesto: Dictionary = _Montar.montar(jd)
 	Net.ficha.en_accion = true
+	for pj in Game.party:   # (la cache de lo que frenan los estados: en la sala no siempre se rehacia al cambiar)
+		Game.estados_mapa.refrescar_cache_estados(pj)
 	var base: float = Game.overload_speed_factor() * Game.ficha.armor_speed_mult() * Game.estados_mapa.estados_speed_mult_grupo()
 	var lento: float = INF
 	for pj in Game.party:
@@ -246,6 +278,12 @@ func _mult_sala(peer: int, lugar: String, agotado: bool, s: Dictionary) -> float
 	s["mult"] = [normal, base * (lento if lento != INF else 1.0)]
 	s["mult_t"] = ahora
 	return float(s["mult"][1 if agotado else 0])
+
+
+# ¿Es un salto "del panel"? Solo con el panel ABIERTO (Net.ficha.trampas se queda puesto para siempre al abrirlo una vez:
+# no vale) o si una prueba lo pide (salto_de_prueba).
+func _salto_de_panel() -> bool:
+	return salto_de_prueba or bool(Game.partidas.debug_panel_open)
 
 
 # EN SU JUEGO: me acaban de colocar (al entrar a un piso, tras una pelea...). Lo dice el siguiente paso.
@@ -285,6 +323,48 @@ func pos_de(peer: int, lugar: String) -> Vector2:
 	if s.is_empty() or String(s["lugar"]) != lugar or not is_instance_valid(s["cuerpo"]) or bool(s.get("nueva", false)):
 		return Vector2.INF
 	return (s["cuerpo"] as Node2D).global_position
+
+
+# EN LA SALA: alguien anuncia la zona de su pelea (net_jugadores._repartir_zona). Se monta en SU piso, sin verse, para frenar
+# con ella las sombras de los demas igual que se frenan en su juego.
+func zona(de: int, pelea: int, rect: Rect2i, mascara: PackedByteArray, lugar: String) -> void:
+	if not Net.soy_sala or not rect.has_area():
+		return
+	var pv: PisoVivo = PisoVivo.del_lugar(lugar)
+	var suelo: Node = pv.nodos(&"dungeon_floor")[0] if pv != null and not pv.nodos(&"dungeon_floor").is_empty() else null
+	if suelo == null:
+		return
+	var zs: Dictionary = _zonas.get(lugar, {})
+	for otra in zs:   # cada uno esta en UNA pelea: si anunciaba otra, ya no
+		if otra != pelea:
+			(zs[otra]["de"] as Dictionary).erase(de)
+	var z: Dictionary = zs.get(pelea, {})
+	if z.is_empty() or z["rect"] != rect or z["mascara"] != mascara:
+		if not z.is_empty() and is_instance_valid(z["arena"]):
+			(z["arena"] as Node).queue_free()
+		var arena: ArenaCombate = ArenaCombate.montar(suelo, rect, mascara)
+		if arena == null:
+			return
+		arena.ajena = true
+		arena.visible = false
+		z = {"arena": arena, "de": z.get("de", {}), "rect": rect, "mascara": mascara}
+		zs[pelea] = z
+	(z["de"] as Dictionary)[de] = true
+	_zonas[lugar] = zs
+
+
+# EN LA SALA: 'peer' deja de pelear: sus zonas, fuera si ya no queda nadie en ellas.
+func zona_cerrada(peer: int) -> void:
+	for lugar in _zonas.keys():
+		var zs: Dictionary = _zonas[lugar]
+		for pelea in zs.keys():
+			(zs[pelea]["de"] as Dictionary).erase(peer)
+			if (zs[pelea]["de"] as Dictionary).is_empty():
+				if is_instance_valid(zs[pelea]["arena"]):
+					(zs[pelea]["arena"] as Node).queue_free()
+				zs.erase(pelea)
+		if zs.is_empty():
+			_zonas.erase(lugar)
 
 
 # Al irse un jugador, fuera su sombra.

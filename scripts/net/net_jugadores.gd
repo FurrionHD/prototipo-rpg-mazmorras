@@ -181,6 +181,8 @@ func _rel_peleando(peleando: bool) -> void:
 		return
 	var de := multiplayer.get_remote_sender_id()
 	_set_peleando(de, peleando)
+	if not peleando:
+		Net.mover.zona_cerrada(de)   # (07/12) su zona deja de frenar sombras
 	for pid in Net._peers:
 		if pid != de:
 			_set_peleando.rpc_id(pid, de, peleando)
@@ -242,6 +244,8 @@ func _rel_zona(anfitrion: int, r: Array, mascara: PackedByteArray) -> void:
 
 func _repartir_zona(de: int, anfitrion: int, r: Array, mascara: PackedByteArray) -> void:
 	var lugar: String = _lugar_de(de)
+	if Net.soy_sala and r.size() == 4:   # (07/12) la sala frena con ella las sombras de los demas (net_mover.zona)
+		Net.mover.zona(de, anfitrion, Rect2i(int(r[0]), int(r[1]), int(r[2]), int(r[3])), mascara, lugar)
 	if de != Net._mi_id() and PisoVivo.lleva(lugar):
 		_zona(de, anfitrion, r, mascara)
 	for pid in Net._peers:
