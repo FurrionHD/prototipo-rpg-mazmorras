@@ -40,7 +40,10 @@ func _vestir() -> void:
 		return
 	# EN LA ARENA la salida es un PORTON (el mismo del pueblo, lo dibuja DungeonFloor._construir_arena en
 	# la pared), no una escalera: se vuelve por donde se entro.
-	if Game.arena_mapa.es_arena():
+	# (07/12) Preguntando a SU piso: la sala lleva varios a la vez y el global le decia que no, asi que en SU arena montaba
+	# una caracol invisible CON SU CHOQUE (los enemigos y la sombra de net_mover chocaban con lo que el jugador no tiene).
+	var pv: PisoVivo = PisoVivo.de(self)
+	if pv.es_arena if pv != null else Game.arena_mapa.es_arena():
 		viejo.color = Color(0, 0, 0, 0)
 		var lb: Label = viejo.get_node_or_null("Label") as Label
 		if lb != null:

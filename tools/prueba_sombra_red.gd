@@ -44,10 +44,10 @@ func _ready() -> void:
 	# (2b, 2c) lo que frena y el agotado los saca la sala de mi ficha y de su aguante: tienen que coincidir SIEMPRE.
 	_ok(int(u.get("distinto", -1)) == 0, "la sala saca el mismo freno que yo (%d pasos distintos)" % int(u.get("distinto", -1)))
 	_ok(int(u.get("agot_distinto", -1)) == 0, "y el mismo agotado (%d pasos distintos)" % int(u.get("agot_distinto", -1)))
-	# LO QUE QUEDA (07/12): la sombra arranca clavada pero se va separando en algun choque y no se corrige (2a solo mide).
-	# Se imprime para seguirlo; se exigira < 2 px cuando la sala corrija (paso 3-4).
-	print("  [medir] separacion de la sombra: media %.2f px, mayor %.2f px, %d saltos" % [float(u.get("medio", -1.0)),
-		float(u.get("max", -1.0)), int(u.get("saltos", -1))])
+	# (07/12) Y PEGADA: se separaba en la arena porque la sala montaba en SU arena la caracol de la puerta, con su choque
+	# (door.gd miraba el global). Al entrar al piso se coloca una vez (la sonda de net_mover la recoloca): no cuenta.
+	_ok(float(u.get("medio", 999.0)) < 1.0, "la sombra va pegada a mi: media %.2f px" % float(u.get("medio", 999.0)))
+	_ok(float(u.get("max", 999.0)) < 2.0, "como mucho %.2f px" % float(u.get("max", 999.0)))
 	await _fin()
 
 

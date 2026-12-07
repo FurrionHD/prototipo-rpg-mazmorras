@@ -37,7 +37,8 @@ func apuntar(dir: Vector2, correr: bool, sigilo: bool, agotado: bool, prm: Dicti
 		_lote.clear()
 		return
 	_lote.append([dir, correr, sigilo, agotado, bool(prm.get("golpeando", false)), float(prm.get("walk", 0.0)),
-		float(prm.get("sneak", 1.0)), float(prm.get("run", 1.0)), float(prm.get("mult", 1.0)), float(prm.get("freno", 1.0))])
+		float(prm.get("sneak", 1.0)), float(prm.get("run", 1.0)), float(prm.get("mult", 1.0)), float(prm.get("freno", 1.0)),
+		pos, String(prm.get("choque", ""))])   # (para medir: donde quedo y con que choco en ESTE paso)
 	if _lote.size() >= LOTE:
 		_pasos.rpc_id(1, _n, var_to_bytes(_lote), pos)
 		_n += _lote.size()
@@ -95,6 +96,15 @@ func _andar(peer: int, paq: PackedByteArray, pos: Vector2) -> void:
 			"run": e[7], "mult": mult, "freno": freno, "golpeando": e[4]})
 		cu.velocity = v["vel"]
 		cu.move_and_slide()
+		if (e as Array).size() >= 12 and int(s.get("pistas", 0)) < 6 and cu.global_position.distance_to(e[10]) > 1.0:
+			s["pistas"] = int(s.get("pistas", 0)) + 1   # LA PRIMERA VEZ QUE SE SEPARAN: con que ha chocado cada uno
+			var choques: PackedStringArray = []
+			for i in cu.get_slide_collision_count():
+				var c = cu.get_slide_collision(i).get_collider()
+				choques.append(String(c.name) if c is Node else str(c))
+			print("[sombra] se separa %.1f px en %s (vel %s): la sala choca con %s; su juego con '%s' y esta en %s" % [
+				cu.global_position.distance_to(e[10]), str(cu.global_position), str(v["vel"]), str(choques), String(e[11]), str(e[10])])
+			cu.global_position = e[10]   # (se recoloca para encontrar la SIGUIENTE, no arrastrar esta)
 		_Aguante.paso(s, bool(v["corre"]) and hay_peligro, dt)
 	var err: float = cu.global_position.distance_to(pos)
 	if err > SALTO:
