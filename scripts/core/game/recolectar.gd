@@ -240,6 +240,7 @@ var _extraccion_net_id: int = 0
 # Cuanto multiplica el CUCHILLO el botin del cuerpo que estoy extrayendo (1.0 = nada). Se fija al
 # abrir (start_extraction, que es donde se sabe la exigencia del cristal) y lo lee _tirar_drop.
 var _extraccion_drop_mult: float = 1.0
+const _Faenas := preload("res://scripts/core/faena/faena_cliente.gd")   # (07/12) los minijuegos, por la sala
 var _extraction_script: GDScript = preload("res://scripts/ui/extraction.gd")
 var _mining_script: GDScript = preload("res://scripts/ui/mining.gd")
 var _harvest_script: GDScript = preload("res://scripts/ui/harvest.gd")
@@ -511,40 +512,32 @@ func start_mineria(nodo) -> void:
 		return
 	var m: MaterialData = nodo.material_data
 	var p: ToolData = Game.utiles.pico()
-	var tm: Dictionary = Game.utiles.tool_mods(p)
-
-	# DOS dificultades: la que ARMA el minijuego y la que PAGA la excelia. Ver _reto_recoleccion para
-	# el reparto (consolidado+plato vs interno crudo) y por que la afinidad del pico va en LAS DOS.
-	var d: float = _reto_recoleccion(_exigencia_material(m), Game.excelia.stat_consolidado_eff("fuerza"),
-		MINERIA_FUERZA_FLOOR, float(tm["afinidad"]))
-	var d_reto: float = _reto_recoleccion(_exigencia_material(m), float(Game.excelia.stat_total("fuerza")),
-		MINERIA_FUERZA_FLOOR, float(tm["afinidad"]))
-
-	# La Fuerza ensancha la franja optima Y la baja (no necesitas cargar tanto el pico).
-	var ancho: float = clampf(MINERIA_BASE_VENTANA / d, 0.06, 0.30)
-	var ini: float = clampf(0.45 * d, 0.15, 1.0 - ancho - 0.05)
-	var carga: float = MINERIA_BASE_CARGA \
-		* clampf(d, RECOLECCION_VEL_RETO_MIN, RECOLECCION_VEL_RETO_MAX) \
-		+ 0.06 * float(Game.current_floor - 1)
-	# El techo se aplica AL FINAL, con el piso ya dentro: si se aplicara antes, la profundidad
-	# volveria a colarse por encima de el.
-	carga = clampf(carga, MINERIA_CARGA_MIN, MINERIA_CARGA_MAX)
-	var golpes: int = clampi(roundi(MINERIA_GOLPES_BASE * d), 2, 8) - int(tm["golpes_menos"])
-	golpes = maxi(2, golpes)
-
-	_last_reco_reto = d_reto
-	print("[reco] mineria %s · piso %d · Fuerza %.0f (crudo %d) · exigencia %.0f -> reto %.2f (paga %.2f)  (franja %.3f, carga %.2f, golpes %d)%s" % [
-		m.nombre, Game.current_floor, Game.excelia.stat_consolidado_eff("fuerza"), Game.excelia.stat_total("fuerza"),
-		_exigencia_material(m), d, d_reto, ancho, carga, golpes,
-		_log_herramienta(p, tm)])
+	var r: Dictionary = await _Faenas.empezar("picar", nodo, m, p)   # (07/12) la partida la da la sala (faena_cliente.gd)
+	if r.is_empty() or Game._active_layer != null or not is_instance_valid(nodo):
+		return
+	var prm: Dictionary = r["prm"]
+	_last_reco_reto = float(prm["d_reto"])
+	print("[reco] mineria %s · piso %d · reto %.2f (paga %.2f)  (franja %.3f, carga %.2f, golpes %d)%s" % [
+		m.nombre, Game.current_floor, float(prm["d"]), float(prm["d_reto"]), float(prm["ancho"]), float(prm["carga"]),
+		int(prm["golpes"]), _log_herramienta(p, Game.utiles.tool_mods(p))])
 	var ex: Control = _mining_script.new()
 	ex.process_mode = Node.PROCESS_MODE_ALWAYS
-	ex.setup(m, golpes, ini, ancho, carga)
-	ex.mineria_finished.connect(_on_mineria_finished.bind(nodo))
+	ex.setup(m, prm, int(r["semilla"]))
+	ex.mineria_finished.connect(_on_mineria_finished.bind(nodo, ex))
 	_abrir_faena("picar", nodo, ex, p)
 
 
-func _on_mineria_finished(item: MaterialItem, progreso: float, nodo) -> void:
+func _on_mineria_finished(item: MaterialItem, progreso: float, nodo, ex) -> void:
+	# (07/12) CON SALA, la pieza y la Fuerza las saca ELLA repitiendo mis pulsaciones (faena_cliente.gd).
+	if _Faenas.con_sala():
+		_cerrar_recoleccion(nodo, item == null)
+		if item == null:
+			_Faenas.cancelar()
+			return
+		var r: Dictionary = await _Faenas.acabar(ex.cambios())
+		if r.is_empty():
+			Net._toast("La sala no ha dado por buena la faena.")
+		return
 	_cerrar_recoleccion(nodo, item == null)
 	if item == null or not await _cobrar_recogido(item, nodo):
 		return

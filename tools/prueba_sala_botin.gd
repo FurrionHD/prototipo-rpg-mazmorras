@@ -43,6 +43,7 @@ func _ready() -> void:
 	for pj in Game.party:   # que no me maten a media prueba
 		pj.ability_internal["resistencia"] = 900.0
 	await _farolillo()
+	await _picar()
 	await _veta()
 	await _soltar()
 	await _trampas()
@@ -75,10 +76,89 @@ func _farolillo() -> void:
 		Game.carbonera.total(), habia, Game.lampara_llama, (Time.get_ticks_msec() - t0) / 1000.0])
 
 
+# (07/12) LA MINERIA LA REPITE LA SALA (scripts/core/faena/): se juega DE VERDAD (pulsando la tecla) y la sala, con mis
+# pulsaciones, saca la MISMA calidad, me da la pieza y la Fuerza. Una partida inventada o jugada mas deprisa que el reloj, no.
+func _picar() -> void:
+	var nodo: Node2D = null
+	for n in get_tree().get_nodes_in_group("recolectable"):
+		if is_instance_valid(n) and n.get("material_data") != null and not n.agotado and n.es_veta():
+			nodo = n
+			break
+	if nodo == null:
+		print("  --   no hay veta en este piso: la mineria no se prueba aqui")
+		return
+	_ok(await Net.ficha.hacer("faena.acabar", [[10, 50]]) is Dictionary
+		and (await Net.ficha.hacer("faena.acabar", [[10, 50]])).is_empty(), "acabar una faena que no he empezado: nada")
+	var pj: PersonajeData = Game.grupo.lider()
+	var f0: float = float(pj.ability_internal.get("fuerza", 0.0))
+	var antes: int = _bolsa()
+	Net.recoleccion.solicitar_veta(nodo.celda, Game.current_floor)
+	_ok(await j._hasta(func(): return Game._active_layer != null and _pantalla_mina() != null, 10.0),
+		"la sala me da la veta y la partida, y se abre la mineria")
+	var ex: Control = _pantalla_mina()
+	if ex == null:
+		return
+	Input.action_press(&"recolectar")   # pulsar y soltar: empieza
+	await j._esperar(0.1)
+	Input.action_release(&"recolectar")
+	await j._esperar(0.1)
+	var golpes: int = 0
+	while is_instance_valid(ex) and not ex._m.acabado and golpes < 20:
+		var obj: float = ex._m.opt_ini + ex._m.opt_ancho * 0.5   # a la mitad de la franja: golpe limpio
+		Input.action_press(&"recolectar")
+		await j._esperar(obj / ex._m.carga_vel)
+		Input.action_release(&"recolectar")
+		await j._esperar(0.15)
+		golpes += 1
+	var cal: int = ex._m.calidad() if is_instance_valid(ex) else -1
+	Input.action_press(&"recolectar")   # una pulsacion nueva: salir
+	await j._esperar(0.1)
+	Input.action_release(&"recolectar")
+	await j._hasta(func(): return _bolsa() > antes, 10.0)
+	_ok(_bolsa() > antes, "la sala repite mis golpes y me da la pieza (%d golpes, calidad %d)" % [golpes, cal])
+	_ok(float(pj.ability_internal.get("fuerza", 0.0)) > f0, "y la Fuerza la sube ella (%.2f -> %.2f)" % [
+		f0, float(pj.ability_internal.get("fuerza", 0.0))])
+	# Una partida que dice haber durado 30 s, mandada al momento: la sala no se la cree (no se juega mas deprisa que el reloj).
+	var otra: Node2D = null
+	for n in get_tree().get_nodes_in_group("recolectable"):
+		if is_instance_valid(n) and n.get("material_data") != null and not n.agotado and n.es_veta() and n != nodo:
+			otra = n
+			break
+	if otra != null:
+		var b0: int = _bolsa()
+		Net.recoleccion.solicitar_veta(otra.celda, Game.current_floor)
+		await j._hasta(func(): return _pantalla_mina() != null, 10.0)
+		var ex2: Control = _pantalla_mina()
+		var cambios: Array = []
+		if ex2 != null:   # 30 s quieto y luego los golpes: mandado YA
+			var mo = preload("res://scripts/core/faena/modelo_mineria.gd").new()
+			mo.setup(ex2._m.material, {"golpes": ex2._m.golpes_necesarios, "ini": ex2._m.opt_base, "ancho": ex2._m.opt_ancho,
+				"carga": ex2._m.carga_vel}, 0)
+			var n_paso: int = 120 * 30
+			for _g in ex2._m.golpes_necesarios + 4:
+				cambios.append(n_paso)
+				n_paso += int((ex2._m.opt_ancho * 0.5 + ex2._m.opt_base) / ex2._m.carga_vel / mo.DT)
+				cambios.append(n_paso)
+				n_paso += 2
+		var r = await Net.ficha.hacer("faena.acabar", [cambios])
+		_ok(r is Dictionary and (r as Dictionary).is_empty() and _bolsa() == b0, "una partida de 30 s mandada al momento: no la da por buena")
+		if is_instance_valid(ex2):
+			ex2._abandonar()
+
+
+func _pantalla_mina() -> Control:
+	if Game._active_layer == null or not is_instance_valid(Game._active_layer):
+		return null
+	for n in Game._active_layer.find_children("*", "Control", true, false):
+		if n.has_method("cambios") and n.get("_m") != null:
+			return n
+	return null
+
+
 func _veta() -> void:
 	var nodo: Node2D = null
 	for n in get_tree().get_nodes_in_group("recolectable"):
-		if is_instance_valid(n) and n.get("material_data") != null and not n.agotado:
+		if is_instance_valid(n) and n.get("material_data") != null and not n.agotado and not n.es_veta():   # (las vetas: _picar)
 			nodo = n
 			break
 	_ok(nodo != null, "hay algo que recoger en el piso")
@@ -90,9 +170,7 @@ func _veta() -> void:
 	_ok(await j._hasta(func(): return Game._active_layer != null, 10.0), "la sala me la concede y se abre el minijuego (%s)" % que.nombre)
 	var antes: int = _bolsa()
 	var item := MaterialItem.crear(que, MaterialItem.Calidad.INTACTO)
-	if nodo.es_veta():
-		await Game.recolectar._on_mineria_finished(item, 1.0, nodo)
-	elif nodo.es_madera():
+	if nodo.es_madera():
 		await Game.recolectar._on_talado_finished(item, 1.0, nodo)
 	else:
 		await Game.recolectar._on_herboristeria_finished(item, 1.0, nodo)

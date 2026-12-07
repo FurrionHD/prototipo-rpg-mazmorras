@@ -15,6 +15,7 @@ const _Cofre := preload("res://scripts/core/game/cofre_equipo.gd")
 const _Dif := preload("res://scripts/core/game/ficha_dif.gd")
 const _MagiaMapa := preload("res://scripts/core/game/magia_mapa.gd")
 const _Catalogo := preload("res://scripts/core/game/catalogo_tienda.gd")
+const _Faena := preload("res://scripts/core/faena/faena_sala.gd")
 
 const ACCIONES := {
 	# EL TALLER
@@ -75,7 +76,11 @@ const ACCIONES := {
 	"consumo.leer_tocho": [false, false, ""],
 	"consumo.comer_plato": [false, false, ""],
 	"consumo.beber_pocion_fuera": [false, false, ""],
-	"consumo.poner_cebo": [false, null, ""],   # (06/12) el cebo del anzuelo lo apunta la sala (poner_cebo ya mira que lo tengas)
+	"consumo.poner_cebo": [false, null, ""],
+	# (07/12) LOS MINIJUEGOS LOS REPITE LA SALA (scripts/core/faena/faena_sala.gd)
+	"faena.empezar": [false, {}, ""],
+	"faena.acabar": [false, {}, ""],
+	"faena.cancelar": [false, false, ""],   # (06/12) el cebo del anzuelo lo apunta la sala (poner_cebo ya mira que lo tengas)
 	"excelia.actualizar_estado": [false, {}, ""],
 	"excelia.subir_nivel": [false, false, ""],
 	"grupo.fichar_en_taberna": [false, null, "_ok_fichar"],
@@ -95,6 +100,7 @@ static func _funcion(fn: String) -> Callable:
 		"cofre": return Callable(_Cofre, partes[1])
 		"runas": return Callable(Runas, partes[1])
 		"magia_mapa": return Callable(_MagiaMapa, partes[1])
+		"faena": return Callable(_Faena, partes[1])
 	return Callable(Game.get(partes[0]), partes[1])
 
 

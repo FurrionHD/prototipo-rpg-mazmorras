@@ -1,0 +1,33 @@
+# ============================================================
+# LOS MINIJUEGOS, DESDE ESTE JUEGO (barrida del servidor, 07/12): con sala, la partida (semilla y parametros) la da ELLA y al
+# acabar se le mandan las pulsaciones (faena_sala.gd, que la repite y da la pieza y la excelia). Sin sala (las pruebas sin
+# red) o en la ARENA (lo que planta su spawner no existe en la sala) se arma aqui, con el mismo modelo, y se cobra como antes.
+# Lo usa recolectar.gd. Sin class_name: se usa por preload.
+# ============================================================
+extends RefCounted
+
+const _Mineria := preload("res://scripts/core/faena/modelo_mineria.gd")
+
+
+static func con_sala() -> bool:
+	return Net.cartera._hay_sala() and not Game.arena_mapa.es_arena()
+
+
+# {semilla, prm}, o vacio si la sala no la da (no es tuya, ya no esta...).
+static func empezar(tipo: String, nodo, m: MaterialData, herramienta: ToolData) -> Dictionary:
+	if not con_sala():
+		return {"semilla": randi(), "prm": _Mineria.params(m, Game.current_floor, herramienta)}
+	var r = await Net.ficha.hacer("faena.empezar", [tipo, nodo.celda, Game.current_floor])
+	if r is Dictionary and (r as Dictionary).has("prm") and (r as Dictionary).has("semilla"):
+		return r
+	Net._toast("No se ha podido empezar: la sala no te la da.")
+	return {}
+
+
+static func acabar(cambios: Array) -> Dictionary:
+	var r = await Net.ficha.hacer("faena.acabar", [cambios])
+	return r if r is Dictionary else {}
+
+
+static func cancelar() -> void:
+	Net.ficha.hacer("faena.cancelar", [])
