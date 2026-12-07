@@ -7,7 +7,9 @@ const DE_JUGADOR: Array[String] = [
 	"_abre_mi_pelea", "_accion_elegida", "_alta_jugador", "_alta_personaje", "_apuntar_tomo", "_apuntar_visto",
 	"_corcho_pesca", "_declaro", "_delta_al_host", "_desgaste_de_ausente", "_dime_tu_pelea", "_en_arena",
 	"_esta_es_mi_pelea", "_estado_modales", "_fin_pesca", "_listo", "_marca_combate", "_marca_control", "_marca_fotos",
-	"_marca_hogar", "_marca_mundo", "_marca_partida", "_mi_estado", "_mi_hogar", "_mi_huella", "_pedir",
+	"_marca_hogar", "_marca_mundo", "_marca_partida", "_mi_estado", "_mi_hogar", "_mi_huella",
+	"_pasos",   # (07/12) net_mover: las teclas para la SOMBRA de la sala; solo mide, y lo que frena lo saca ella
+	"_pedir",
 	"_pedir_abrir_lan", "_pedir_agotar", "_pedir_alboroto", "_pedir_arena", "_pedir_comer", "_pedir_consumir",
 	"_pedir_dev_terminar_encargo", "_pedir_encargo", "_pedir_enemigos", "_pedir_entrar", "_pedir_extraccion",
 	"_pedir_forzar_jefe", "_pedir_fusion_mapa", "_pedir_guardar", "_pedir_log_pelea", "_pedir_muerte", "_pedir_op",

@@ -234,7 +234,9 @@ const MAX_CONEXIONES := 32
 #   81 = (04/12) SALA DUENA, tanda 1: el dinero y la bolsa los lleva la sala (net_cartera.gd); fuera los mensajes del bote,
 #        de plantar en el suelo y de dar lo recogido.
 #   82 = (04/12) SALA DUENA, tandas 2 a 4: la ficha la lleva la sala (net_ficha.gd); _mi_estado ya solo dice donde estas.
-const PROTOCOLO := 82
+#   83 = (07/12) la barrida del servidor: los minijuegos los repite la sala (acciones faena.*; recolectar/extraer/pescar ya
+#        solo de la sala), el reloj del mapa, el cebo y la llama en la sala, la mudanza con permiso, y Net.mover (_pasos).
+const PROTOCOLO := 83
 
 # Cuanto espera el cliente una respuesta al saludo antes de dar por hecho que no se entienden.
 const _PLAZO_SALUDO := 5.0
@@ -646,6 +648,9 @@ func _ready() -> void:
 	ficha = NetFicha.new()
 	ficha.name = "Ficha"
 	add_child(ficha)
+	mover = NetMover.new()
+	mover.name = "Mover"
+	add_child(mover)
 	tunel = Tunel.new()
 	tunel.name = "Tunel"
 	add_child(tunel)
@@ -679,6 +684,7 @@ const NetFotos = preload("res://scripts/net/net_fotos.gd")
 const NetCanales = preload("res://scripts/net/net_canales.gd")
 const NetCartera = preload("res://scripts/net/net_cartera.gd")
 const NetFicha = preload("res://scripts/net/net_ficha.gd")
+const NetMover = preload("res://scripts/net/net_mover.gd")
 var pesca: NetPesca = null
 var jugadores: NetJugadores = null
 var pisos: NetPisos = null
@@ -696,6 +702,7 @@ var fotos: NetFotos = null
 var canales: NetCanales = null
 var ficha: NetFicha = null       # (04/12) y tu ficha (equipo, arboles, nivel): ver net_ficha.gd
 var cartera: NetCartera = null   # (04/12) la cartera la decide la sala: ver net_cartera.gd
+var mover = null                 # (07/12) la posicion como los competitivos: ver net_mover.gd
 
 # --- LA SALA (ver sala.gd) ---
 const _SALA = preload("res://scripts/net/sala.gd")

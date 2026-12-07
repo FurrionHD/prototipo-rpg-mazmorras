@@ -129,7 +129,9 @@ def es_de_red(nombre: str) -> bool:
                           # (06/12) va con prueba_con_jugador (sala y jugador): iba con las normales y se colgaba
                           "prueba_tope_piso",
                           # (07/12) la mudanza: sala y dos jugadores
-                          "prueba_mudanza_red"})
+                          "prueba_mudanza_red",
+                          # (07/12) la sombra de la posicion (paso 2a): jugador y su sala
+                          "prueba_sombra_red"})
 
 # Las que NO son una prueba sin ventana (necesitan pantalla de verdad): no se pasan.
 NO_SIN_VENTANA = {"prueba_rueda_cristales"}
@@ -145,6 +147,7 @@ COMO_SE_LANZA = {
     "prueba_sala": NUBE_LOCAL,
     "prueba_sala_dos_jugadores": NUBE_LOCAL,
     "prueba_mudanza_red": NUBE_LOCAL,
+    "prueba_sombra_red": NUBE_LOCAL,
     "prueba_sala_ranura": NUBE_LOCAL,
     "prueba_solo_por_sala": NUBE_LOCAL,
     "prueba_sala_pisos": NUBE_LOCAL,

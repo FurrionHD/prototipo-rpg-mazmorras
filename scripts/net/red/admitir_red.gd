@@ -132,5 +132,6 @@ func _olvidar_peer(peer_id: int) -> void:
 	# volver le mandaba al pueblo (prueba_town_pelea_guardada fallaba a veces).
 	if _red.es_host:
 		_red.pisos.posiciones_al_dia()
+		_red.mover.olvidar(peer_id)   # (07/12) y su sombra (net_mover.gd)
 	_red._peers.erase(peer_id)
 	_red._viajando.erase(peer_id)

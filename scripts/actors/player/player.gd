@@ -393,10 +393,11 @@ func _physics_process(delta: float) -> void:
 	# DUR_GOLPE 0,67 s, tambien al fallar). Todo va en la cola, sin tocar los modos: correr es siempre mas rapido que andar.
 	var piso: Node = PisoVivo.primero_de(self, &"dungeon_floor")
 	var freno: float = float(piso.geometria.freno_en(global_position)) if piso != null and piso.get("geometria") != null else 1.0
-	var v: Dictionary = _Mover.velocidad(direction, Input.is_action_pressed(&"correr"), sneaking, agotado != null, {
-		"walk": walk_speed, "sneak": sneak_multiplier, "run": run_multiplier, "freno": freno, "golpeando": _golpe_t > 0.0,
-		"mult": Game.overload_speed_factor() * barras_fila._freno_armadura() * Game.excelia.agilidad_speed_mult(agotado)
-			* Game.estados_mapa.estados_speed_mult_grupo()})
+	var prm_mover: Dictionary = {"walk": walk_speed, "sneak": sneak_multiplier, "run": run_multiplier, "freno": freno,
+		"golpeando": _golpe_t > 0.0, "mult": Game.overload_speed_factor() * barras_fila._freno_armadura()
+			* Game.excelia.agilidad_speed_mult(agotado) * Game.estados_mapa.estados_speed_mult_grupo()}
+	var correr_pulsado: bool = Input.is_action_pressed(&"correr")
+	var v: Dictionary = _Mover.velocidad(direction, correr_pulsado, sneaking, agotado != null, prm_mover)
 	movement_mode = int(v["modo"])
 	# Aguante: baja al correr, pero SOLO con peligro: (A) te persigue alguien (a ti o a un companero), aunque haya una pared
 	# por medio; o (B) un enemigo dentro del radio de peligro al que VES. Correr por el pueblo o un pasillo vacio regenera.
@@ -414,6 +415,8 @@ func _physics_process(delta: float) -> void:
 	velocity = v["vel"]
 	var antes_de_andar: Vector2 = global_position
 	move_and_slide()
+	if Net.activo:   # (07/12, paso 2a de la posicion) la sala mueve una SOMBRA con esto y mide cuanto se separa (net_mover.gd)
+		Net.mover.apuntar(direction, correr_pulsado, sneaking, agotado != null, prm_mover, global_position)
 	# LA LINEA DE LA PELEA DE OTRO te frena (y al tocarla te pregunta si entras): ver Game.arena_mapa.frenar_en_zonas_ajenas.
 	Game.arena_mapa.frenar_en_zonas_ajenas(self, antes_de_andar)
 
