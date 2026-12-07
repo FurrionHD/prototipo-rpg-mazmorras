@@ -28,6 +28,8 @@ var _entrado := false
 var rele_ms: int = 0
 var preparar: Callable   # (07/12) si se da, recibe el SaveData del mundo antes de guardarlo (p. ej. para olvidar zonas)
 var rele_pierde: float = 0.0
+var con_sonda := false   # (07/12) la sala con su sonda (tools/sonda_sala.gd): lo que dice se lee con dato_sala
+var _registro_sala := ""
 var _rele := PacketPeerUDP.new()
 var _rele_cli: int = 0
 var _rele_cola: Array = []   # [cuando, puerto de destino, datos]
@@ -87,9 +89,13 @@ func arrancar(nombre: String, ranura: int, destino: int = Game.reloj_pisos.PISO_
 	var f := FileAccess.open(Sala.ruta_pedido(clave), FileAccess.WRITE)
 	f.store_string(CODIGO)
 	f.close()
-	_p_sala = OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"),
-		"--log-file", OS.get_user_data_dir().path_join("logs/%s_sala.log" % nombre), "--", "sala", clave, str(puerto),
-		Identidad.id, "nube_local", "sala_vacia=3", "sala_espera=30"])
+	_registro_sala = OS.get_user_data_dir().path_join("logs/%s_sala.log" % nombre)
+	var args_sala: PackedStringArray = ["--headless", "--path", ProjectSettings.globalize_path("res://"),
+		"--log-file", _registro_sala, "--", "sala", clave, str(puerto),
+		Identidad.id, "nube_local", "sala_vacia=3", "sala_espera=30"]
+	if con_sonda:
+		args_sala.append("sonda")
+	_p_sala = OS.create_process(OS.get_executable_path(), args_sala)
 	var lista := false
 	for i in 1200:   # (06/12) hasta 120 s a que la sala este lista: con el banco cargado tardaba mas de 40
 		await get_tree().create_timer(0.1).timeout
@@ -190,3 +196,18 @@ func _hasta(cond: Callable, tope: float) -> bool:
 		await _esperar(0.25)
 		t += 0.25
 	return cond.call()
+
+
+# Lo que la sala dice AHORA de 'clave' (con con_sonda: su ultima linea "[S] dato clave=valor"; "" si nunca lo ha dicho).
+func dato_sala(clave: String) -> String:
+	var f := FileAccess.open(_registro_sala, FileAccess.READ)
+	if f == null:
+		return ""
+	var ultimo := ""
+	var marca := "[S] dato " + clave + "="
+	for l in f.get_as_text().split("
+"):
+		var i: int = l.find(marca)
+		if i >= 0:
+			ultimo = l.substr(i + marca.length()).strip_edges()
+	return ultimo

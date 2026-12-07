@@ -85,8 +85,8 @@ const ALBOROTO_ENFRIAMIENTO := 120.0   # subido de 60: el doble de respiro entre
 # El movimiento del jugador llama a esto cada frame con su modo (0 sigilo, 1 andar, 2 correr).
 # Sube o baja el medidor segun el ruido y, si se llena, dispara el brote.
 func tick_alboroto(delta: float, movement_mode: int) -> void:
-	if Game.en_pueblo():
-		return
+	if Game.en_pueblo() or Net.cartera._hay_sala():
+		return   # (07/12) con sala, el ruido de moverse lo cuenta ELLA con tu sombra (net/red/paso_sala.gd)
 	var ritmo: float = ALBOROTO_ANDAR
 	if movement_mode == 2:
 		ritmo = ALBOROTO_CORRER

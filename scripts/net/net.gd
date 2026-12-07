@@ -238,7 +238,7 @@ const MAX_CONEXIONES := 32
 #        solo de la sala), el reloj del mapa, el cebo y la llama en la sala, la mudanza con permiso, y Net.mover (_pasos).
 #   84 = (07/12) posicion competitiva, paso 6: _donde lleva el aguante de la sala (la stamina ya no es VIVO).
 #   85 = (07/12) la pasada: _pedir_viaje lleva si es del panel (solo por la escalera si no).
-const PROTOCOLO := 86
+const PROTOCOLO := 87
 
 # Cuanto espera el cliente una respuesta al saludo antes de dar por hecho que no se entienden.
 const _PLAZO_SALUDO := 5.0
@@ -1012,6 +1012,8 @@ func _pedir_suelo(lugar: String) -> void:
 	if not es_host:
 		return
 	var quien := multiplayer.get_remote_sender_id()
+	if not await preload("res://scripts/net/red/alcance_sala.gd").de_su_lugar(quien, lugar):
+		return   # (07/12) solo lo de su sitio
 	for id in suelo._suelo:
 		if suelo._suelo[id]["lugar"] == lugar:
 			suelo._spawn_drop.rpc_id(quien, id, IdsRed.a_red(suelo._suelo[id]["d"]), suelo._suelo[id]["pos"], lugar)

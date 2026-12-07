@@ -21,6 +21,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	get_tree().current_scene = hueco
 	j = preload("res://tools/prueba_con_jugador.gd").new()
+	j.con_sonda = true   # (07/12) para leer de la sala el alboroto y los golpes que frena
 	add_child(j)
 	# (paso 7) MALA RED: con "mala_red" hablo con la sala por un rele con 60 ms por sentido y el 5 % de perdidas.
 	if OS.get_cmdline_user_args().has("mala_red"):
@@ -77,6 +78,47 @@ func _ready() -> void:
 	await _fin()
 
 
+# (07/12, TODO AL SERVIDOR) EL GOLPE Y EL RUIDO los decide la sala, no mi juego.
+#   - Golpe: ando, y a mitad le pido una pelea (un golpe) sin que mi juego marque los pasos del golpe: la sala los frena
+#     y me devuelve; ando bastante menos que sin golpe.
+#   - Ruido: corriendo el alboroto del piso SUBE y en sigilo BAJA, sin que mi juego mande nada (lo cuenta con mi sombra).
+func _golpe_y_ruido(yo: Node2D) -> void:
+	var a: Vector2 = yo.global_position
+	Input.action_press(&"move_right")
+	await j._esperar(1.0)
+	Input.action_release(&"move_right")
+	await j._esperar(0.8)
+	var d1: float = yo.global_position.x - a.x
+	var b: Vector2 = yo.global_position
+	Input.action_press(&"move_left")
+	await j._esperar(0.2)
+	Net.peleas.solicitar_pelea(999999)   # (un golpe a nada: la sala no da pelea, pero el golpe es golpe)
+	await j._esperar(0.8)
+	Input.action_release(&"move_left")
+	await j._esperar(0.8)
+	var d2: float = b.x - yo.global_position.x
+	var forzados: int = int(j.dato_sala("golpe_forzado_" + Identidad.id))
+	print("  golpe: sin el ando %.0f px, con el %.0f (la sala frena %d pasos)" % [d1, d2, forzados])
+	_ok(forzados >= 20 and d2 < d1 - 30.0, "al golpear no se anda: lo frena la SALA aunque mi juego no lo diga (%.0f px frente a %.0f; %d pasos)" % [d2, d1, forzados])
+	var clave: String = "alboroto_piso_%d" % Game.reloj_pisos.PISO_ARENA
+	var r0: int = int(j.dato_sala(clave))
+	Input.action_press(&"correr")
+	Input.action_press(&"move_right")
+	await j._esperar(2.0)
+	Input.action_release(&"move_right")
+	Input.action_release(&"correr")
+	await j._esperar(1.5)
+	var r1: int = int(j.dato_sala(clave))
+	Input.action_press(&"sigilo")
+	await j._esperar(3.0)
+	Input.action_release(&"sigilo")
+	await j._esperar(1.5)
+	var r2: int = int(j.dato_sala(clave))
+	print("  alboroto del piso en la sala: %d, corriendo %d, en sigilo %d" % [r0, r1, r2])
+	_ok(r1 >= r0 + 5, "corriendo, la SALA sube el alboroto del piso (%d -> %d)" % [r0, r1])
+	_ok(r2 < r1, "en sigilo lo baja (%d -> %d)" % [r1, r2])
+
+
 func _fin() -> void:
 	print("TODO BIEN" if malos == 0 else "%d MAL" % malos)
 	await j.cerrar()
@@ -122,6 +164,7 @@ func _manda() -> void:
 	_ok(absf(yo.current_stamina - ag_sala) < 25.0 and not yo._exhausted,
 		"mi aguante lo manda la sala: me lo pongo a 1 y me devuelve el suyo (%.1f, antes %.1f)" % [yo.current_stamina, ag_sala])
 	await _huida(yo)
+	await _golpe_y_ruido(yo)
 	# (paso 6) LA OSCURIDAD LA PAGA LA SALA: sin farolillo (se lo pido a ella) ando a oscuras y me sube la Voluntad.
 	await Net.ficha.hacer("utiles.desequipar_herramienta", [ToolData.Tipo.LAMPARA])
 	var lider: PersonajeData = Game.grupo.lider()

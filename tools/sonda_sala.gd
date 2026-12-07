@@ -87,6 +87,17 @@ func _datos() -> Dictionary:
 			lugares.append(pe.piso.lugar if is_instance_valid(pe.piso) else "?")
 	d["peleas_lugares"] = _lista(lugares)
 	d["reservas"] = Net.peleas._enem_ocupados.size()
+	# (07/12, todo al servidor) EL ALBOROTO de cada piso montado (lo cuenta la sala con las sombras) y los pasos que la sala
+	# le ha frenado a cada uno por un golpe que su juego no marco.
+	if Net.servidor != null:
+		for piso in Net.servidor.pisos():
+			var pv: PisoVivo = PisoVivo.del_lugar("piso:%d" % int(piso))
+			if pv != null:
+				d["alboroto_piso_%d" % int(piso)] = int(pv.alboroto)
+	for peer in Net.mover._sombras:
+		var ident: String = Net.lugar_red._identidad_de_peer(peer)
+		if ident != "":
+			d["golpe_forzado_" + ident] = int((Net.mover._sombras[peer] as Dictionary).get("golpe_forzado", 0))
 	return d
 
 

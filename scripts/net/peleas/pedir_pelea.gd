@@ -15,6 +15,7 @@ func _init(capa) -> void:
 
 # SOLO host: la resuelve la sala, que lleva todos los pisos (etapa 2).
 func _encaminar_pelea(id: int, lugar: String, quien: int) -> void:
+	Net.mover.golpe_de(quien)   # (07/12) le ha pegado: los pasos del golpe, quietos (lo dice la sala, no su juego)
 	if PisoVivo.dueno_de(lugar) and not preload("res://scripts/net/red/alcance_sala.gd").pelea_con(quien, id):
 		await _np.get_tree().create_timer(0.3, true).timeout   # (sus ultimos pasos van por otro canal: se les da un momento)
 	if PisoVivo.dueno_de(lugar) and preload("res://scripts/net/red/alcance_sala.gd").pelea_con(quien, id):

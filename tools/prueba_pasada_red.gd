@@ -75,6 +75,12 @@ func _ready() -> void:
 		piso = get_tree().get_first_node_in_group("dungeon_floor")
 		inicio = yo.global_position
 		lejos = _lejos(piso, inicio)
+		# (07/12) LA LISTA DE BICHOS Y LA DEL SUELO DE OTRO PISO (el 1, que la sala aun tiene montado): no me la da.
+		var otros0: int = Net.de_otro_sitio
+		Net.enemigos._pedir_enemigos.rpc_id(1, "piso:1")
+		Net._pedir_suelo.rpc_id(1, "piso:1")
+		await j._esperar(4.0)
+		_ok(Net.de_otro_sitio == otros0, "pedir los bichos y el suelo del piso 1 desde el 2: no me llega nada (%d)" % (Net.de_otro_sitio - otros0))
 
 	# 1) SUELO
 	# (el jugador del mundo de prueba no lleva nada encima: se le da algo con las trampas, como el panel)
@@ -148,9 +154,10 @@ func _ready() -> void:
 	if lejano_id < 0 or lejano_d < 800.0:
 		print("  (sin bicho lejos: no se mira; %d bichos)" % bichos.size())
 	else:
+		var capa_antes = Game._active_layer   # (si un bicho de verdad me ha pillado antes, esa pelea ya estaba: no cuenta)
 		Net.peleas.solicitar_pelea(lejano_id)
 		await j._esperar(3.0)
-		_ok(Game._active_layer == null, "pelea con un bicho a %.0f px: NO se abre" % lejano_d)
+		_ok(Game._active_layer == capa_antes, "pelea con un bicho a %.0f px: NO se abre" % lejano_d)
 		Game.en_pelea.soltar_entrando_en_pelea()
 
 	# 4) VOLVER AL PUEBLO SIN SALIDA (a mitad del piso, sin piedra): cuenta como caida, se pierde el botin

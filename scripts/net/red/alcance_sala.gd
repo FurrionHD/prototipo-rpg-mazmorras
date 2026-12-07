@@ -114,3 +114,23 @@ static func corcho_vale(peer: int, lugar: String, charco: Node2D, pos: Vector2) 
 	if Net.mover.pos_de(peer, lugar) == Vector2.INF:
 		return true
 	return llega(peer, lugar, charco.global_position, float(charco.radio_extra))
+
+
+# ¿Pide lo de SU lugar? (la lista de bichos y la del suelo: net_enemigos._pedir_enemigos, net._pedir_suelo; 07/12) Lo de
+# otro piso solo servia para espiarlo. Su "he llegado" (net._rel_lugar) va por otro canal y puede llegar DESPUES de la
+# peticion: se le espera un poco antes de decir que no.
+const ESPERA_LUGAR := 3.0
+
+static func de_su_lugar(peer: int, lugar: String) -> bool:
+	if not Net.soy_sala or peer == 1:
+		return true
+	var t := 0.0
+	while t < ESPERA_LUGAR:
+		if not Net._peers.has(peer):
+			return false
+		if String((Net._peers[peer] as Dictionary).get("lugar", "")) == lugar:
+			return true
+		await Net.get_tree().create_timer(0.2, true).timeout
+		t += 0.2
+	print("[alcance] %d pide lo de %s sin estar alli" % [peer, lugar])
+	return false

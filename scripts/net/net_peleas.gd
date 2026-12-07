@@ -745,6 +745,7 @@ func _pedir_unirme(z: Array, pelea: int = 0, espera: float = 0.0) -> void:
 	var fichas: Array = Net.ficha.las_de_la_sala(multiplayer.get_remote_sender_id(), Net.partida.fichas_de_red(Net.unzip_array(z)))
 	Medidor.marca("pelea_compa", "anfitrion_recibe_union")
 	var quien := multiplayer.get_remote_sender_id()
+	Net.mover.golpe_de(quien)   # (07/12) unirse es un golpe: los pasos del golpe, quietos
 	# Entra al tocar su golpe, como al abrir una (ver _abre_mi_pelea).
 	if espera > 0.0 and Net.soy_sala:
 		await get_tree().create_timer(minf(espera, ESPERA_GOLPE_MAX), true).timeout

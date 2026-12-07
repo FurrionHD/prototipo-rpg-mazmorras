@@ -18,7 +18,8 @@ const _Aguante := preload("res://scripts/net/red/aguante_sala.gd")   # (2c) el a
 const _Andar := preload("res://scripts/net/red/excelia_andar_sala.gd")   # (6) la experiencia de huir y de la oscuridad
 const _AgCorregir := preload("res://scripts/net/red/aguante_corregir.gd")   # (6) su juego se corrige el aguante
 var mapa = preload("res://scripts/net/red/mapa_sala.gd").new()   # (6) la libreta del mapa la hace la sala con tu sombra
-const _Llegada := preload("res://scripts/net/red/llegada_sala.gd")   # donde se puede aparecer al entrar a un piso
+const _Llegada := preload("res://scripts/net/red/llegada_sala.gd")
+const _Paso := preload("res://scripts/net/red/paso_sala.gd")   # el golpe, el ruido de andar y la zona de su pelea, en la sala   # donde se puede aparecer al entrar a un piso
 const ZONA_MARGEN := 4.0         # celdas de margen alrededor de la zona de su pelea para el salto de despues
 const HUECO_MS := 200           # (6) sin pasos tanto rato (un menu): el aguante se recupera en la sala por el reloj
 const MULT_CADA_MS := 1000      # lo que frena de su ficha se recalcula cada segundo (no cambia mas deprisa)
@@ -90,6 +91,12 @@ func apuntar(dir: Vector2, correr: bool, sigilo: bool, agotado: bool, prm: Dicti
 
 # ANTES DE PEDIRLE ALGO A LA SALA que dependa de donde estoy (pelea, unirme): lo que llevo andado sin mandar, ya. Si no, la
 # sala me ve un lote atras (y tras un salto, en el sitio de antes): pasaba al meterme en una pelea al colocarme.
+# (sala) Le ha llegado un golpe suyo (pedir pelea, unirse): los pasos de un golpe van quietos.
+func golpe_de(peer: int) -> void:
+	if Net.soy_sala and _sombras.has(peer):
+		_Paso.golpe_pedido(_sombras[peer])
+
+
 func vaciar() -> void:
 	if not _lote.is_empty() and Net.cartera._hay_sala() and _ult_pos != Vector2.INF:
 		_enviar(_ult_pos)
@@ -131,6 +138,10 @@ func _physics_process(_delta: float) -> void:
 			if Net.peleas.peer_en_pelea(peer):
 				if ahora - int(_sombras[peer].get("pelea_ms", -SALTO_VALE_MS)) >= SALTO_VALE_MS:
 					_sombras[peer].erase("zona_px")   # (una pelea NUEVA: su zona la dira ella; la de la anterior ya no vale)
+					_sombras[peer].erase("zona_sala")
+				var zs: Rect2 = _Paso.zona_pelea(peer)   # la de SU pelea en la sala (la que manda para el salto de despues)
+				if zs.has_area():
+					_sombras[peer]["zona_sala"] = zs
 				_sombras[peer]["pelea_ms"] = ahora
 				if _sombras[peer].has("ag"):   # (6) la pelea gasta el suyo y lo devuelve a la ficha: despues se lee de alli
 					_Aguante.guardar(_sombras[peer], Net.cartera._jd_de(peer))
@@ -174,7 +185,10 @@ func _andar(peer: int, paq: PackedByteArray, pos: Vector2, n0: int = 0) -> void:
 	if Net.peleas.peer_en_pelea(peer):
 		s["pelea_ms"] = ahora_ms   # (lo que hace valer un salto: la pelea mueve el cuerpo por su cuenta)
 	var tras_pelea: bool = ahora_ms - int(s.get("pelea_ms", -SALTO_VALE_MS)) < SALTO_VALE_MS
-	var zona_px: Rect2 = s.get("zona_px", Rect2())   # (si se sabe la zona de su pelea, el salto solo vale dentro)
+	# El salto de despues de una pelea solo vale DENTRO de su zona: la que calcula la sala (o, si no, la anunciada); sin zona, no.
+	var zona_px: Rect2 = s.get("zona_sala", Rect2())
+	if not zona_px.has_area():
+		zona_px = s.get("zona_px", Rect2())
 	var llegando: bool = ahora_ms - int(s.get("creada_ms", 0)) < SALTO_VALE_MS   # (al entrar: solo a donde se puede llegar)
 	var dt: float = 1.0 / float(Engine.physics_ticks_per_second)
 	var corre_ultimo: bool = false
@@ -197,11 +211,11 @@ func _andar(peer: int, paq: PackedByteArray, pos: Vector2, n0: int = 0) -> void:
 		if dir.length() > 1.0:
 			dir = dir.normalized()   # (el mando no da mas de 1)
 		var v: Dictionary = _Mover.velocidad(dir, bool(e[1]), bool(e[2]), agot, {"walk": _Mover.WALK, "sneak": _Mover.SNEAK,
-			"run": _Mover.RUN, "mult": mult, "freno": freno, "golpeando": e[4]})
+			"run": _Mover.RUN, "mult": mult, "freno": freno, "golpeando": _Paso.golpeando(s, bool(e[4]))})
 		cu.velocity = v["vel"]
 		if (e as Array).size() >= 13 and int(e[12]) > 0 and e[10] is Vector2:
 			# Con motivo (entrar al piso, salir de una pelea) o con las TRAMPAS DEL PANEL (el jefe: el panel siempre puede).
-			if (tras_pelea and (not zona_px.has_area() or zona_px.has_point(e[10]))) or (llegando and _Llegada.vale(s.get("llegada", []), e[10])) or (int(e[12]) == 2 and Net.ficha.PANEL_DESARROLLO):
+			if (tras_pelea and zona_px.has_point(e[10])) or (llegando and _Llegada.vale(s.get("llegada", []), e[10])) or (int(e[12]) == 2 and Net.ficha.PANEL_DESARROLLO):
 				cu.global_position = e[10]   # un SALTO con motivo (entrar al piso, salir de una pelea): se acepta y se cuenta
 				s["saltos"] = int(s["saltos"]) + 1
 				_Aguante.paso(s, false, dt)
@@ -226,6 +240,7 @@ func _andar(peer: int, paq: PackedByteArray, pos: Vector2, n0: int = 0) -> void:
 			# (ya no se recoloca: desde el paso 3 la que manda es ELLA)
 		_Aguante.paso(s, bool(v["corre"]) and hay_peligro, dt)
 		_Andar.paso_oscuridad(s, cu.global_position.distance_to(antes_paso))
+		_Paso.ruido_paso(s, int(v["modo"]), dt)
 	if MANDA:
 		_donde.rpc_id(peer, n0 + (lote as Array).size() - 1, cu.global_position, _Aguante.foto(s))   # (paso 3-4) aqui estas (y tu aguante)
 		var av = Net._avatares.get(peer)   # su cuerpo en la sala (el que ven y oyen los bichos) va con la sombra
@@ -234,10 +249,11 @@ func _andar(peer: int, paq: PackedByteArray, pos: Vector2, n0: int = 0) -> void:
 	mapa.paso(peer, suelo, int(lugar.trim_prefix("piso:")), cu.global_position)   # (6) las zonas que pisa, a SU libreta
 	# (6) LA EXPERIENCIA DE ANDAR: la huida (una vez por lote) y lo que se pague, con su ficha puesta (se la manda)
 	_Andar.lote_huida(s, peer, cu, corre_ultimo)
+	_Paso.ruido_lote(s, peer, lugar)
 	if _Andar.pendiente(s) and not Net.ficha.en_accion:
 		Net.ficha.en_la_ficha(String(Net._identidades.get(peer, "")), func(): _Andar.pagar(s))
 	var err: float = cu.global_position.distance_to(pos)
-	if err > SALTO and ((tras_pelea and (not zona_px.has_area() or zona_px.has_point(pos))) or (llegando and _Llegada.vale(s.get("llegada", []), pos))):
+	if err > SALTO and ((tras_pelea and zona_px.has_point(pos)) or (llegando and _Llegada.vale(s.get("llegada", []), pos))):
 		s["saltos"] = int(s["saltos"]) + 1
 		cu.global_position = pos
 	elif err > SALTO:
