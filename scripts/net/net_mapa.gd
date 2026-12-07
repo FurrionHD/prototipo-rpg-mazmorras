@@ -83,7 +83,14 @@ func _pedir_fusion_mapa(z: Array) -> void:
 	var libreta: Array = libreta_de_red(z)
 	if libreta.is_empty():
 		return
-	_fusionar_mapa(_Vale.libreta(quien, libreta[0]), _Vale.libreta(quien, libreta[1]))
+	if Net.soy_sala and Net.mover.MANDA:
+		# (07/12, posicion paso 6) LO QUE HA VISTO LO SABE LA SALA: las zonas por donde ha andado su sombra y lo que ella ha
+		# capturado en ellas (net/red/mapa_sala.gd). Lo que trae su juego no se mira.
+		var mio: Array = Net.mover.mapa.sacar(quien)
+		if not mio.is_empty():
+			_fusionar_mapa(mio[0], mio[1])
+	else:
+		_fusionar_mapa(_Vale.libreta(quien, libreta[0]), _Vale.libreta(quien, libreta[1]))
 	# Solo A EL: los demas siguen con su copia vieja hasta que suban ellos.
 	_set_mapa_sesion.rpc_id(quien, libreta_a_red(_mapa_sesion, _vistas_sesion))
 

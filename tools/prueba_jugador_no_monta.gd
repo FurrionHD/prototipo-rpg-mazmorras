@@ -73,6 +73,8 @@ func _correr() -> void:
 		_poner(e, LEJOS)
 		(e as Node).set_physics_process(false)   # quietos: los colocamos a mano
 	var centro: Vector2 = gen.centro_px(sala.position + sala.size / 2)
+	Net.mover.salto_de_prueba = true   # (07/12) me coloco a mano: como las trampas del panel (si no, la sala no se lo cree)
+	Net.mover.sin_corregir = true   # (los bichos se mueven SOLO en mi juego: la sala no los tiene ahi y me corregiria)
 	jug.global_position = centro
 	await _fisica(3)
 

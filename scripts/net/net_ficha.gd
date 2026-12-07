@@ -276,6 +276,10 @@ func las_de_la_sala(peer: int, fichas: Array) -> Array:
 			for k in f:
 				if _Dif.VIVO.has(k) or _CON_EL_CUERPO.has(k):
 					buena[k] = f[k]
+			var ag: Array = Net.mover.aguante_de(peer, String(pj.uid))   # (07/12, paso 6) el aguante, el de la sala
+			if not ag.is_empty():
+				buena["aguante"] = [ag[0], ag[1]]
+				buena["sin_fuelle"] = ag[2]
 			# EL CONJURO QUE TRAE (cargado o a medias en el mapa), si es uno de los que sabe.
 			var cast = f.get("casteo", {})
 			var ruta: String = String((cast as Dictionary).get("ruta", "")) if cast is Dictionary else ""
@@ -297,6 +301,7 @@ func _pinta_apoyo(lanzador: String, nombre_magia: String, filas: Array, texto: S
 
 # CAE EN LA MAZMORRA: despierta entero en el pueblo (Game.muerte.morir_jugador hace lo mismo en su juego).
 func ha_caido(peer: int) -> void:
+	Net.mover.mapa.olvidar(peer)   # (07/12) lo que vio en esta bajada no se apunta (como en su juego)
 	var jd: JugadorData = Net.cartera._jd_de(peer)
 	for pj in (jd.equipo if jd != null else []):
 		pj.current_hp = -1.0

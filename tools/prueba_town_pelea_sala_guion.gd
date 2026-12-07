@@ -206,6 +206,7 @@ func _abrir_pelea_con_un_enemigo() -> void:
 	if jugador == null or presa == null:
 		print("[dev] no hay jugador o enemigo libre para pelear")
 		return
+	Net.mover.salto_de_prueba = true   # (07/12) me coloco a mano: como las trampas del panel
 	jugador.recolocar((presa as Node2D).global_position + Vector2(40, 0))
 	var t := 0.0
 	while not Game.en_pelea.hay_pelea_en_pantalla() and t < 6.0:

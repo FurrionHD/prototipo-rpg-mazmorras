@@ -26,6 +26,7 @@ var _entrado := false
 
 # MALA RED (04/12): con rele_ms > 0 hablo con mi sala por un rele que pone ese retraso en cada sentido y pierde paquetes.
 var rele_ms: int = 0
+var preparar: Callable   # (07/12) si se da, recibe el SaveData del mundo antes de guardarlo (p. ej. para olvidar zonas)
 var rele_pierde: float = 0.0
 var _rele := PacketPeerUDP.new()
 var _rele_cli: int = 0
@@ -69,6 +70,8 @@ func arrancar(nombre: String, ranura: int, destino: int = Game.reloj_pisos.PISO_
 	d.jugadores = {}
 	d.en_mazmorra = false
 	d.trazado = SaveData.TRAZADO_ACTUAL
+	if preparar.is_valid():
+		preparar.call(d)   # (07/12) la prueba toca el mundo antes de que lo abra su sala
 	if not Perfil._guardar_bd(slot, d):
 		return false
 	Perfil._cerrar_bd()

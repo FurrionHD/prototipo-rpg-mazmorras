@@ -5,7 +5,8 @@
 #   - se gasta CORRIENDO con peligro: te persigue alguien (a ti o a uno de los tuyos; los otros jugadores no cuentan) o un
 #     enemigo a menos de 300 px al que ves (sin roca en medio); si no, se recupera;
 #   - el grupo va AGOTADO si alguno se ha quedado a cero, hasta que recupera la mitad.
-# Aun SOLO MIDE: net_mover cuenta cuando su juego dice otra cosa. Sin class_name: se usa por preload.
+# PASO 6 (07/12): LA SALA MANDA EN EL AGUANTE. Lo guarda en su ficha (guardar: lo que se salva y con lo que se entra a
+# pelear), su juego se corrige con lo que le dice (net_mover._donde) y la stamina ya no es VIVO. Sin class_name: por preload.
 # ============================================================
 extends RefCounted
 
@@ -65,3 +66,35 @@ static func peligro(peer: int, cuerpo: CharacterBody2D) -> bool:
 			if espacio.intersect_ray(q).is_empty():
 				return true
 	return false
+
+
+# Lo que lleva la sala, a SU FICHA (sin montarla): con esto se guarda y se entra a pelear.
+static func guardar(s: Dictionary, jd: JugadorData) -> void:
+	if jd == null or not s.has("ag"):
+		return
+	for pj in jd.personajes:
+		var a = s["ag"].get(String(pj.uid))
+		if a != null:
+			pj.stamina = float(a[0])
+			pj.set_meta("sin_fuelle", bool(a[1]))
+
+
+# Para mandarselo a su juego: [[uid, aguante, agotado], ...]
+static func foto(s: Dictionary) -> Array:
+	var out: Array = []
+	for uid in s.get("ag", {}):
+		out.append([uid, float(s["ag"][uid][0]), bool(s["ag"][uid][1])])
+	return out
+
+
+# SIN SOMBRA (en el pueblo): se recupera en su ficha montada (reloj_sala, cada medio segundo). -1 = lleno.
+static func recuperar_ficha(dt: float) -> void:
+	var regen: float = 20.0 + 2.0 * float(Game.player_level - 1)
+	for pj in Game.party:
+		if pj == null or pj.stamina < 0.0:
+			continue
+		var m: float = Game.excelia.max_aguante_de(pj)
+		var nuevo: float = minf(m, pj.stamina + regen * dt)
+		if bool(pj.get_meta("sin_fuelle", false)) and nuevo >= m * RECUPERA:
+			pj.set_meta("sin_fuelle", false)
+		pj.stamina = -1.0 if nuevo >= m else nuevo

@@ -236,7 +236,8 @@ const MAX_CONEXIONES := 32
 #   82 = (04/12) SALA DUENA, tandas 2 a 4: la ficha la lleva la sala (net_ficha.gd); _mi_estado ya solo dice donde estas.
 #   83 = (07/12) la barrida del servidor: los minijuegos los repite la sala (acciones faena.*; recolectar/extraer/pescar ya
 #        solo de la sala), el reloj del mapa, el cebo y la llama en la sala, la mudanza con permiso, y Net.mover (_pasos).
-const PROTOCOLO := 83
+#   84 = (07/12) posicion competitiva, paso 6: _donde lleva el aguante de la sala (la stamina ya no es VIVO).
+const PROTOCOLO := 84
 
 # Cuanto espera el cliente una respuesta al saludo antes de dar por hecho que no se entienden.
 const _PLAZO_SALUDO := 5.0

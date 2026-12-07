@@ -1,6 +1,7 @@
 # PRUEBA (07/12): LA POSICION COMO LOS COMPETITIVOS, PASOS 2a-2c. Ando por la arena (tambien contra las paredes y corriendo) y la
 # SALA mueve una sombra con lo que le mando (net_mover.gd, el modelo de scripts/core/mover/): tiene que quedarse pegada a mi.
 # Se lanza con:  <godot> --headless --path . res://tools/prueba_sombra_red.tscn -- nube_local
+# (paso 7) y con mala red:  ... -- nube_local mala_red
 extends Node
 
 var j = null
@@ -21,11 +22,25 @@ func _ready() -> void:
 	get_tree().current_scene = hueco
 	j = preload("res://tools/prueba_con_jugador.gd").new()
 	add_child(j)
+	# (paso 7) MALA RED: con "mala_red" hablo con la sala por un rele con 60 ms por sentido y el 5 % de perdidas.
+	if OS.get_cmdline_user_args().has("mala_red"):
+		j.rele_ms = 60
+		j.rele_pierde = 0.05
+		print("  MALA RED: 60 ms por sentido, 5 % de perdidas")
 	# En la ARENA, que empieza sin enemigos: apartarlos solo los quitaria de MI juego, y en la sala la sombra chocaria con ellos.
 	if not await j.arrancar("prueba_sombra_red", 87):
 		_ok(false, "entro en la arena")
 		await _fin()
 		return
+	# (llegada) RECIEN ENTRADO, mi juego se coloca lejos de donde se puede aparecer (300 px por encima del porton): antes la
+	# sala se lo creia los primeros 4 s; ahora solo vale cerca de la boca, el fondo o donde guarde.
+	if Net.mover.MANDA:
+		var yo0: Node2D = get_tree().get_first_node_in_group("player") as Node2D
+		var p_llegada: Vector2 = yo0.global_position
+		yo0.recolocar(p_llegada + Vector2(0, -300))
+		await j._esperar(1.0)
+		_ok(yo0.global_position.distance_to(p_llegada) < 40.0,
+			"al entrar no me puedo poner donde quiera: la sala me devuelve (%.0f px de donde llegue)" % yo0.global_position.distance_to(p_llegada))
 	var lider: PersonajeData = Game.grupo.lider()
 	var vol0: float = float(lider.ability_internal.get("voluntad", 0.0))
 	var osc: float = Game.excelia.oscuridad_actual()
@@ -98,3 +113,54 @@ func _manda() -> void:
 	print("  tras el salto falso: %s (antes %s)" % [str(yo.global_position), str(antes_salto)])
 	_ok(absf(yo.global_position.x - antes_salto.x) < 20.0,
 		"un salto sin motivo: la sala no se lo cree y me devuelve (%.0f px de donde estaba)" % absf(yo.global_position.x - antes_salto.x))
+	# (paso 6) EL AGUANTE LO LLEVA LA SALA: si mi juego se lo cambia (aqui a 1, y agotado), ella me devuelve el suyo.
+	var ag_sala: float = yo.current_stamina
+	yo.current_stamina = 1.0
+	yo._exhausted = true
+	await j._esperar(1.0)
+	print("  aguante: %.1f antes de la trampa, %.1f despues (agotado %s)" % [ag_sala, yo.current_stamina, str(yo._exhausted)])
+	_ok(absf(yo.current_stamina - ag_sala) < 25.0 and not yo._exhausted,
+		"mi aguante lo manda la sala: me lo pongo a 1 y me devuelve el suyo (%.1f, antes %.1f)" % [yo.current_stamina, ag_sala])
+	await _huida(yo)
+	# (paso 6) LA OSCURIDAD LA PAGA LA SALA: sin farolillo (se lo pido a ella) ando a oscuras y me sube la Voluntad.
+	await Net.ficha.hacer("utiles.desequipar_herramienta", [ToolData.Tipo.LAMPARA])
+	var lider: PersonajeData = Game.grupo.lider()
+	var vol0: float = float(lider.ability_internal.get("voluntad", 0.0))
+	for dir in [&"move_right", &"move_left", &"move_right"]:
+		Input.action_press(dir)
+		await j._esperar(1.5)
+		Input.action_release(dir)
+	await j._esperar(1.5)
+	var vol1: float = float(lider.ability_internal.get("voluntad", 0.0))
+	print("  sin farolillo (oscuridad %.2f): Voluntad %.4f -> %.4f" % [Game.excelia.oscuridad_actual(), vol0, vol1])
+	_ok(vol1 > vol0, "andando a oscuras la SALA me sube la Voluntad (%.4f -> %.4f)" % [vol0, vol1])
+
+
+
+# (paso 6) LA HUIDA LA PAGA LA SALA: me pone un bicho al lado (el spawner de la arena, que lleva ella), me persigue y corro
+# en contra: cada 55 px que le saco, Agilidad (la cuenta la sala con mi sombra; mi juego ya no la suma).
+func _huida(yo: Node2D) -> void:
+	var lider: PersonajeData = Game.grupo.lider()
+	var agi0: float = float(lider.ability_internal.get("agilidad", 0.0))
+	# A 200 px (fuera de su cono de vision de 130 y lejos de su embestida): corriendo hago ruido, me oye y me persigue, y como
+	# corro mas que el le saco distancia. Mas cerca, a veces se me echaba encima y abria una PELEA (y ya no hay huida).
+	Net.pisos.pedir_spawn_arena("res://scenes/actors/enemy/slime.tres", yo.global_position + Vector2(200, 0), {})
+	await j._hasta(func(): return not get_tree().get_nodes_in_group("enemy").is_empty(), 10.0)
+	var bicho: Node2D = get_tree().get_nodes_in_group("enemy")[0] as Node2D
+	var x_bicho: float = bicho.global_position.x
+	print("  bicho en %s, yo en %s" % [str(bicho.global_position), str(yo.global_position)])
+	Input.action_press(&"correr")
+	Input.action_press(&"move_left")
+	for _k in 7:
+		await j._esperar(0.5)
+		if _k % 2 == 1:
+			print("    corriendo: yo %s, bicho %s (a %.0f px)" % [str(yo.global_position), str(bicho.global_position), yo.global_position.distance_to(bicho.global_position)])
+	Input.action_release(&"move_left")
+	Input.action_release(&"correr")
+	_ok(bicho.global_position.x < x_bicho - 60.0, "el bicho me persigue (%.0f px hacia mi)" % (x_bicho - bicho.global_position.x))
+	await j._esperar(1.5)
+	var agi1: float = float(lider.ability_internal.get("agilidad", 0.0))
+	print("  huyendo del bicho: Agilidad %.4f -> %.4f" % [agi0, agi1])
+	_ok(agi1 > agi0, "huyendo de un bicho la SALA me sube la Agilidad (%.4f -> %.4f)" % [agi0, agi1])
+	Net.pisos.pedir_limpiar_arena()
+	await j._hasta(func(): return get_tree().get_nodes_in_group("enemy").is_empty(), 10.0)

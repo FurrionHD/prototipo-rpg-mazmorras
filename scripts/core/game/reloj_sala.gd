@@ -10,6 +10,7 @@
 extends RefCounted
 
 const _Llama := preload("res://scripts/core/game/llama_sala.gd")
+const _Aguante := preload("res://scripts/net/red/aguante_sala.gd")   # (07/12, paso 6) el aguante lo lleva la sala
 const PASO := 0.5   # cada cuanto se le cuenta a cada uno (y se le empuja lo cambiado)
 
 var _t: float = 0.0
@@ -29,12 +30,16 @@ func tick(delta: float) -> void:
 			continue
 		var ident: String = String(Net._identidades.get(pid, ""))
 		var jd: JugadorData = Net.cartera._ficha(ident) if ident != "" else null
-		if jd == null or not _algo_corre(jd):
+		# EL AGUANTE: en un piso lo lleva su sombra (que lo recupera aqui si no anda: un menu); sin sombra, su ficha.
+		var en_ficha: bool = not Net.mover.hueco_aguante(pid, dt)
+		if jd == null or not (_algo_corre(jd) or (en_ficha and _cansado(jd))):
 			continue
-		Net.ficha.en_la_ficha(ident, func(): _correr(dt))
+		Net.ficha.en_la_ficha(ident, func(): _correr(dt, en_ficha))
 
 
-func _correr(dt: float) -> void:
+func _correr(dt: float, aguante := false) -> void:
+	if aguante:
+		_Aguante.recuperar_ficha(dt)
 	Game.estados_mapa.tick_heal(dt)
 	Game.estados_mapa.tick_mana_pocion(dt)
 	Game.estados_mapa.tick_estados(dt)
@@ -44,6 +49,13 @@ func _correr(dt: float) -> void:
 func _algo_corre(jd: JugadorData) -> bool:
 	for pj in jd.equipo:
 		if pj != null and (pj.heal_left > 0.0 or pj.mana_heal_left > 0.0 or Game.estados_mapa._algo_corre_fuera(pj)):
+			return true
+	return false
+
+
+func _cansado(jd: JugadorData) -> bool:
+	for pj in jd.equipo:
+		if pj != null and pj.stamina >= 0.0:
 			return true
 	return false
 

@@ -29,7 +29,8 @@ const HUELLA := "@foto"
 # (07/12) Ni la EXPERIENCIA: la de hechizos y frases la cuentan la pelea, los encargos y las magias del mapa; la de las Stats
 # (ability_internal) la pelea, los minijuegos (scripts/core/faena/) y, andando, la huida y la oscuridad
 # (net/red/excelia_andar_sala.gd, con la sombra). Todo en la sala.
-const VIVO: Array[String] = ["current_hp", "current_mp", "stamina",
+# (07/12) Ni el AGUANTE (stamina): lo lleva la sombra de la sala (net/red/aguante_sala.gd) y, en el pueblo, su reloj.
+const VIVO: Array[String] = ["current_hp", "current_mp",
 	"nombre", "color", "metalico", "color_alpha", "aspecto"]   # (y su cara: se cambia en el hogar y no da nada)
 
 # Y de lo suelto: a quien lleva de los suyos, en que orden y quien es su artesano. No da nada: solo es elegir.

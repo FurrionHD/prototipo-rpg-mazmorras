@@ -73,6 +73,7 @@ func _correr() -> void:
 	# Los enemigos fuera de la sala, que no se metan en medio.
 	j.apartar_enemigos()
 	var centro: Vector2 = gen.centro_px(sala.position + sala.size / 2)
+	Net.mover.salto_de_prueba = true   # (07/12) me coloco a mano: como las trampas del panel
 	jug.global_position = centro
 	_vigia_jug = jug
 	_vigia_ult = centro

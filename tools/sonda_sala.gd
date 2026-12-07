@@ -323,6 +323,7 @@ func _hacer_orden(orden: String, nombre: String) -> String:
 				if e.is_alive() and e.mutacion == &"apagaluces":
 					e.sigilo_prob = 0.0
 					e.apply_status(StatusEffects.Id.EN_SOMBRAS)
+					p._update_hp()   # (07/12) la foto a los espejos: ya no sale sola cada segundo (combat._tick_platos)
 					Net.peleas.difundir_roster(p.espejo.montaje_espejo.roster_para_espejo(), p.pelea)
 					return "ok:" + al_e.nombre
 			return "sin_apagaluces"

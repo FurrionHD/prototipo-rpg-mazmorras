@@ -16,6 +16,11 @@ const _Montar := preload("res://scripts/core/game/ficha_montar.gd")
 const _CarteraJd := preload("res://scripts/core/game/cartera_jd.gd")
 const _Aguante := preload("res://scripts/net/red/aguante_sala.gd")   # (2c) el aguante del grupo, en la sala
 const _Andar := preload("res://scripts/net/red/excelia_andar_sala.gd")   # (6) la experiencia de huir y de la oscuridad
+const _AgCorregir := preload("res://scripts/net/red/aguante_corregir.gd")   # (6) su juego se corrige el aguante
+var mapa = preload("res://scripts/net/red/mapa_sala.gd").new()   # (6) la libreta del mapa la hace la sala con tu sombra
+const _Llegada := preload("res://scripts/net/red/llegada_sala.gd")   # donde se puede aparecer al entrar a un piso
+const ZONA_MARGEN := 4.0         # celdas de margen alrededor de la zona de su pelea para el salto de despues
+const HUECO_MS := 200           # (6) sin pasos tanto rato (un menu): el aguante se recupera en la sala por el reloj
 const MULT_CADA_MS := 1000      # lo que frena de su ficha se recalcula cada segundo (no cambia mas deprisa)
 
 const LOTE := 6                 # pasos por envio (10 al segundo a 60 de fisica)
@@ -40,9 +45,11 @@ const REPITE := 3               # cuantos lotes van en cada envio (el nuevo y lo
 var _n: int = 0
 var ultimo: Dictionary = {}     # lo que la sala dijo de mi sombra: {medio, max, saltos, n}
 var _hist: Dictionary = {}      # paso -> donde quede (para corregirme con lo que diga la sala)
+var _hist_ag: Dictionary = {}   # (6) paso (el ultimo de cada lote) -> el aguante que llevaba cada uno
 var _cuerpo: WeakRef = null     # mi jugador
 var correcciones: int = 0       # cuantas veces me ha corregido la sala (y cuanto, la ultima)
 var _salto: bool = false        # me acaban de colocar (recolocar): el siguiente paso lo dice
+var sin_corregir: bool = false   # (07/12) una PRUEBA que mira la fisica de SU juego (bichos movidos solo en el) no quiere correcciones
 var salto_de_prueba: bool = false   # una PRUEBA que coloca al jugador a mano lo pide aqui (como las trampas del panel)
 var _ultimo_fis: int = -1       # el ultimo paso de fisica en que anduve: si hay hueco (pelea, menu), lo siguiente es un SALTO
 var _ult_pos: Vector2 = Vector2.INF   # donde acabe el paso anterior: si empiezo en otro sitio, algo me ha movido (un SALTO)
@@ -70,6 +77,7 @@ func apuntar(dir: Vector2, correr: bool, sigilo: bool, agotado: bool, prm: Dicti
 	_ult_pos = pos
 	if _hist.size() > 4000:
 		_hist.clear()   # (la sala no contesta: no se guarda para siempre)
+		_hist_ag.clear()
 	_hist[_n + _lote.size()] = pos
 	_lote.append([dir, correr, sigilo, agotado, bool(prm.get("golpeando", false)), float(prm.get("walk", 0.0)),
 		float(prm.get("sneak", 1.0)), float(prm.get("run", 1.0)), float(prm.get("mult", 1.0)), float(prm.get("freno", 1.0)),
@@ -77,6 +85,7 @@ func apuntar(dir: Vector2, correr: bool, sigilo: bool, agotado: bool, prm: Dicti
 		# (donde quedo y con que choco en ESTE paso; y si fue un SALTO: 1, o 2 con las trampas del panel puestas)
 	_salto = false
 	if _lote.size() >= LOTE:
+		_hist_ag[_n + _lote.size() - 1] = _AgCorregir.foto(_cuerpo.get_ref() if _cuerpo != null else null)
 		# REDUNDANCIA (como los competitivos): van tambien los lotes de antes, por si alguno se perdio (no van con garantia).
 		_enviados.append(_lote.duplicate())
 		while _enviados.size() > REPITE:
@@ -109,7 +118,12 @@ func _physics_process(_delta: float) -> void:
 		var ahora: int = Time.get_ticks_msec()
 		for peer in _sombras:
 			if Net.peleas.peer_en_pelea(peer):
+				if ahora - int(_sombras[peer].get("pelea_ms", -SALTO_VALE_MS)) >= SALTO_VALE_MS:
+					_sombras[peer].erase("zona_px")   # (una pelea NUEVA: su zona la dira ella; la de la anterior ya no vale)
 				_sombras[peer]["pelea_ms"] = ahora
+				if _sombras[peer].has("ag"):   # (6) la pelea gasta el suyo y lo devuelve a la ficha: despues se lee de alli
+					_Aguante.guardar(_sombras[peer], Net.cartera._jd_de(peer))
+					_sombras[peer].erase("ag")
 	var cola: Array = _cola
 	_cola = []
 	for c in cola:
@@ -125,10 +139,13 @@ func _andar(peer: int, paq: PackedByteArray, pos: Vector2, n0: int = 0) -> void:
 	if s.is_empty():
 		return
 	var cu: CharacterBody2D = s["cuerpo"]
+	s["ult_ms"] = Time.get_ticks_msec()
 	var n_fin: int = n0 + (lote as Array).size() - 1
 	if bool(s.get("nueva", false)):
 		s["nueva"] = false   # recien puesta donde ACABA este lote: este ya esta andado
 		s["n_hecho"] = n_fin
+		if MANDA and bool(s.get("recolocada", false)):
+			_donde.rpc_id(peer, n_fin, cu.global_position, _Aguante.foto(s))   # (no venia de donde se puede llegar)
 		return
 	# REDUNDANCIA: el envio trae tambien lotes de antes; solo se andan los pasos que aun no tenia. Si falta alguno (se
 	# perdieron todas sus copias), se apunta: la sombra no los anda y su juego se corregira.
@@ -145,7 +162,9 @@ func _andar(peer: int, paq: PackedByteArray, pos: Vector2, n0: int = 0) -> void:
 	var ahora_ms: int = Time.get_ticks_msec()
 	if Net.peleas.peer_en_pelea(peer):
 		s["pelea_ms"] = ahora_ms   # (lo que hace valer un salto: la pelea mueve el cuerpo por su cuenta)
-	var salto_vale: bool = ahora_ms - int(s.get("pelea_ms", -SALTO_VALE_MS)) < SALTO_VALE_MS 		or ahora_ms - int(s.get("creada_ms", 0)) < SALTO_VALE_MS
+	var tras_pelea: bool = ahora_ms - int(s.get("pelea_ms", -SALTO_VALE_MS)) < SALTO_VALE_MS
+	var zona_px: Rect2 = s.get("zona_px", Rect2())   # (si se sabe la zona de su pelea, el salto solo vale dentro)
+	var llegando: bool = ahora_ms - int(s.get("creada_ms", 0)) < SALTO_VALE_MS   # (al entrar: solo a donde se puede llegar)
 	var dt: float = 1.0 / float(Engine.physics_ticks_per_second)
 	var corre_ultimo: bool = false
 	for e in lote:
@@ -170,7 +189,7 @@ func _andar(peer: int, paq: PackedByteArray, pos: Vector2, n0: int = 0) -> void:
 		cu.velocity = v["vel"]
 		if (e as Array).size() >= 13 and int(e[12]) > 0 and e[10] is Vector2:
 			# Con motivo (entrar al piso, salir de una pelea) o con las TRAMPAS DEL PANEL (el jefe: el panel siempre puede).
-			if salto_vale or (int(e[12]) == 2 and Net.ficha.PANEL_DESARROLLO):
+			if (tras_pelea and (not zona_px.has_area() or zona_px.has_point(e[10]))) or (llegando and _Llegada.vale(s.get("llegada", []), e[10])) or (int(e[12]) == 2 and Net.ficha.PANEL_DESARROLLO):
 				cu.global_position = e[10]   # un SALTO con motivo (entrar al piso, salir de una pelea): se acepta y se cuenta
 				s["saltos"] = int(s["saltos"]) + 1
 				_Aguante.paso(s, false, dt)
@@ -195,13 +214,14 @@ func _andar(peer: int, paq: PackedByteArray, pos: Vector2, n0: int = 0) -> void:
 		_Aguante.paso(s, bool(v["corre"]) and hay_peligro, dt)
 		_Andar.paso_oscuridad(s, cu.global_position.distance_to(antes_paso))
 	if MANDA:
-		_donde.rpc_id(peer, n0 + (lote as Array).size() - 1, cu.global_position)   # (paso 3-4) aqui estas
+		_donde.rpc_id(peer, n0 + (lote as Array).size() - 1, cu.global_position, _Aguante.foto(s))   # (paso 3-4) aqui estas (y tu aguante)
+	mapa.paso(peer, suelo, int(lugar.trim_prefix("piso:")), cu.global_position)   # (6) las zonas que pisa, a SU libreta
 	# (6) LA EXPERIENCIA DE ANDAR: la huida (una vez por lote) y lo que se pague, con su ficha puesta (se la manda)
 	_Andar.lote_huida(s, peer, cu, corre_ultimo)
 	if _Andar.pendiente(s) and not Net.ficha.en_accion:
 		Net.ficha.en_la_ficha(String(Net._identidades.get(peer, "")), func(): _Andar.pagar(s))
 	var err: float = cu.global_position.distance_to(pos)
-	if err > SALTO and salto_vale:
+	if err > SALTO and ((tras_pelea and (not zona_px.has_area() or zona_px.has_point(pos))) or (llegando and _Llegada.vale(s.get("llegada", []), pos))):
 		s["saltos"] = int(s["saltos"]) + 1
 		cu.global_position = pos
 	elif err > SALTO:
@@ -225,6 +245,7 @@ func _sombra(peer: int, lugar: String, pos: Vector2) -> Dictionary:
 	var piso: PisoVivo = PisoVivo.del_lugar(lugar) if lugar.begins_with("piso:") else null
 	var s: Dictionary = _sombras.get(peer, {})
 	if not s.is_empty() and (String(s["lugar"]) != lugar or not is_instance_valid(s["cuerpo"])):
+		_Aguante.guardar(s, Net.cartera._jd_de(peer))   # (6) su aguante se queda en su ficha
 		if is_instance_valid(s["cuerpo"]):
 			(s["cuerpo"] as Node).queue_free()
 		_sombras.erase(peer)
@@ -244,9 +265,15 @@ func _sombra(peer: int, lugar: String, pos: Vector2) -> Dictionary:
 		forma.position = Vector2(0, 11)
 		cu.add_child(forma)
 		piso.add_child(cu)
-		cu.global_position = pos
+		# AL ENTRAR: solo cerca de donde se puede aparecer (la boca, el fondo, donde guardo); si no, en la boca.
+		var suelo0: Node = piso.nodos(&"dungeon_floor")[0] if not piso.nodos(&"dungeon_floor").is_empty() else null
+		var pts: Array = _Llegada.puntos(suelo0, Net.cartera._jd_de(peer))
+		var donde: Vector2 = pos if _Llegada.vale(pts, pos) else Vector2(pts[0])
+		cu.global_position = donde
 		s = {"cuerpo": cu, "lugar": lugar, "n": 0, "suma": 0.0, "max": 0.0, "saltos": 0, "t": Time.get_ticks_msec(), "nueva": true,
-			"creada_ms": Time.get_ticks_msec()}
+			"creada_ms": Time.get_ticks_msec(), "llegada": pts, "recolocada": donde != pos}
+		if donde != pos:
+			print("[sombra] %d aparece en %s, donde no se puede llegar: la sala le pone en la boca %s" % [peer, str(pos), str(donde)])
 		_sombras[peer] = s
 	return s
 
@@ -280,6 +307,7 @@ func _mult_sala(peer: int, lugar: String, agotado: bool, s: Dictionary) -> float
 		lento = minf(lento, Game.excelia.agilidad_speed_mult(pj, piso))
 	var normal: float = base * Game.excelia.agilidad_speed_mult(Game.grupo.lider(), piso)
 	_Aguante.refrescar(s)   # (2c) maximos y recuperacion del aguante de cada uno, con su ficha puesta
+	_Aguante.guardar(s, jd)   # (6) y el que lleva la sala, a su ficha (lo que se salva)
 	_Andar.refrescar(s)     # (6) cuanta oscuridad le rodea (su farolillo)
 	_Montar.desmontar(jd, puesto)
 	Net.ficha.en_accion = false
@@ -303,8 +331,13 @@ func marcar_salto() -> void:
 # EN SU JUEGO: "hasta el paso n estas en pos". Me corrijo por la diferencia con donde estaba yo en ese paso (y lo que he
 # andado despues se queda: se desplaza con ella).
 @rpc("authority", "call_remote", "unreliable_ordered", Canal.MUNDO)
-func _donde(n: int, pos: Vector2) -> void:
-	if not _hist.has(n):
+func _donde(n: int, pos: Vector2, ag: Array = []) -> void:
+	if _hist_ag.has(n):   # (6) el aguante lo manda la sala
+		_AgCorregir.corregir(_cuerpo.get_ref() if _cuerpo != null else null, _hist_ag[n], ag)
+		for k in _hist_ag.keys():
+			if int(k) <= n:
+				_hist_ag.erase(k)
+	if not _hist.has(n) or sin_corregir:
 		return
 	var dif: Vector2 = pos - Vector2(_hist[n])
 	for k in _hist.keys():
@@ -326,8 +359,8 @@ func _donde(n: int, pos: Vector2) -> void:
 
 # EN LA SALA: donde esta la sombra de 'peer' (lo que se reenvia a los demas), o INF si no la lleva.
 func pos_de(peer: int, lugar: String) -> Vector2:
-	if not MANDA:
-		return Vector2.INF
+	if not MANDA or Net.peleas.peer_en_pelea(peer):
+		return Vector2.INF   # (en una pelea el cuerpo lo mueve ELLA, por turnos: su sombra no anda y se quedaria quieta)
 	var s: Dictionary = _sombras.get(peer, {})
 	if s.is_empty() or String(s["lugar"]) != lugar or not is_instance_valid(s["cuerpo"]) or bool(s.get("nueva", false)):
 		return Vector2.INF
@@ -360,6 +393,9 @@ func zona(de: int, pelea: int, rect: Rect2i, mascara: PackedByteArray, lugar: St
 		zs[pelea] = z
 	(z["de"] as Dictionary)[de] = true
 	_zonas[lugar] = zs
+	if _sombras.has(de):   # (07/12) lo que vale su salto al acabar: dentro de la zona de SU pelea (con un margen)
+		var c: float = float(DungeonGenerator.CELDA)
+		_sombras[de]["zona_px"] = Rect2(Vector2(rect.position) * c, Vector2(rect.size) * c).grow(ZONA_MARGEN * c)
 
 
 # EN LA SALA: 'peer' deja de pelear: sus zonas, fuera si ya no queda nadie en ellas.
@@ -378,7 +414,30 @@ func zona_cerrada(peer: int) -> void:
 
 # Al irse un jugador, fuera su sombra.
 func olvidar(peer: int) -> void:
+	mapa.olvidar(peer)
 	var s: Dictionary = _sombras.get(peer, {})
+	if not s.is_empty():
+		_Aguante.guardar(s, Net.cartera._jd_de(peer))
 	if not s.is_empty() and is_instance_valid(s["cuerpo"]):
 		(s["cuerpo"] as Node).queue_free()
 	_sombras.erase(peer)
+
+
+# (6) EN LA SALA: el aguante de uno de 'peer' que lleva su sombra, [actual, maximo, agotado]; vacio si no lo lleva.
+func aguante_de(peer: int, uid: String) -> Array:
+	var s: Dictionary = _sombras.get(peer, {})
+	if not s.has("ag") or not (s["ag"] as Dictionary).has(uid):
+		return []
+	var a: Array = s["ag"][uid]
+	return [float(a[0]), float((s.get("ag_max", {}) as Dictionary).get(uid, 100.0)), bool(a[1])]
+
+
+# (6) EN LA SALA, cada medio segundo (reloj_sala): si su sombra no anda (un menu abierto), su aguante se recupera con el
+# reloj. Devuelve false si no tiene sombra (en el pueblo: se recupera en su ficha).
+func hueco_aguante(peer: int, dt: float) -> bool:
+	var s: Dictionary = _sombras.get(peer, {})
+	if s.is_empty():
+		return false
+	if s.has("ag") and Time.get_ticks_msec() - int(s.get("ult_ms", 0)) > HUECO_MS:
+		_Aguante.paso(s, false, dt)
+	return true
