@@ -54,6 +54,7 @@ func solicitar_unirse(pelea: int) -> void:
 	if _np._fichas_mandadas_a != 0 and _np._fichas_mandadas_a == a:
 		return
 	Game.en_pelea.marcar_entrando_en_pelea()   # quieto mientras me contestan (ver _llega_pelea)
+	Net.mover.vaciar()   # (pasada 07/12) que la sala sepa donde estoy antes de pedirlo
 	_np._pedir_unirme.rpc_id(a, Net.zip(Net.partida.fichas_a_red(_np._fichas_de_mi_grupo())), pelea, _np._espera_golpe())
 
 

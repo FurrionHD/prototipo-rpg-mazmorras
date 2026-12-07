@@ -42,6 +42,7 @@ func _ready() -> void:
 		await esperar_fase(9, 120.0)
 		_acabar()
 		return
+	Net.mover.salto_de_prueba = true   # (la sala no se cree un salto sin motivo)
 	yo.recolocar(sitio)
 	await _esperar(1.0)
 	print("[B] dato colocado=1")

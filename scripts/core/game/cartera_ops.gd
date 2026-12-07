@@ -178,7 +178,11 @@ static func _op_gastar_consumible(a: Array) -> Dictionary:
 	var c: Resource = _R.recurso(a, 0)
 	if not (c is ConsumableData):
 		return _R.no("datos")
-	return _R.si() if Game.consumo.gastar_consumible(c as ConsumableData) else _R.no("no_tienes")
+	if not Game.consumo.gastar_consumible(c as ConsumableData):
+		return _R.no("no_tienes")
+	if (c as ConsumableData).es_vuelta_pueblo():   # (pasada 07/12) la sala ve la piedra: puede volver (y ofrecerla)
+		preload("res://scripts/net/red/vuelta_sala.gd").piedra(Net.cartera.peticionario, (c as ConsumableData).piso_max_vuelta)
+	return _R.si()
 
 
 # EN LA PELEA: cargar municion de la bolsa, la mejor primero. [ruta, cuantas] -> res = las calidades sacadas (las

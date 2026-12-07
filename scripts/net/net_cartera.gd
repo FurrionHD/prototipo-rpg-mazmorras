@@ -272,6 +272,9 @@ func _en_arena(dentro: bool) -> void:
 	if not (Game.grupo.jugadores_mundo.get(identidad) is JugadorData):
 		return
 	if dentro:
+		if not preload("res://scripts/net/vale_sala.gd").desarrollo():
+			print("[cartera] %d dice que entra en la arena sin el panel: no" % peer)   # (pasada 07/12: lo gastado no contaria)
+			return
 		if not _arena.has(identidad):
 			_arena_salio.erase(identidad)
 			_abrir_arena(identidad, peer)

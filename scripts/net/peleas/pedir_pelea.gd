@@ -15,7 +15,9 @@ func _init(capa) -> void:
 
 # SOLO host: la resuelve la sala, que lleva todos los pisos (etapa 2).
 func _encaminar_pelea(id: int, lugar: String, quien: int) -> void:
-	if PisoVivo.dueno_de(lugar):
+	if PisoVivo.dueno_de(lugar) and not preload("res://scripts/net/red/alcance_sala.gd").pelea_con(quien, id):
+		await _np.get_tree().create_timer(0.3, true).timeout   # (sus ultimos pasos van por otro canal: se les da un momento)
+	if PisoVivo.dueno_de(lugar) and preload("res://scripts/net/red/alcance_sala.gd").pelea_con(quien, id):
 		_resolver_pelea(id, quien, lugar)
 	else:
 		_responder_pelea(quien, [], false)   # la sala no lleva ese piso: no hay pelea que dar

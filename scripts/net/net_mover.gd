@@ -85,17 +85,28 @@ func apuntar(dir: Vector2, correr: bool, sigilo: bool, agotado: bool, prm: Dicti
 		# (donde quedo y con que choco en ESTE paso; y si fue un SALTO: 1, o 2 con las trampas del panel puestas)
 	_salto = false
 	if _lote.size() >= LOTE:
-		_hist_ag[_n + _lote.size() - 1] = _AgCorregir.foto(_cuerpo.get_ref() if _cuerpo != null else null)
-		# REDUNDANCIA (como los competitivos): van tambien los lotes de antes, por si alguno se perdio (no van con garantia).
-		_enviados.append(_lote.duplicate())
-		while _enviados.size() > REPITE:
-			_enviados.pop_front()
-		var todos: Array = []
-		for l in _enviados:
-			todos.append_array(l)
-		_pasos.rpc_id(1, _n + _lote.size() - todos.size(), var_to_bytes(todos), pos)
-		_n += _lote.size()
-		_lote.clear()
+		_enviar(pos)
+
+
+# ANTES DE PEDIRLE ALGO A LA SALA que dependa de donde estoy (pelea, unirme): lo que llevo andado sin mandar, ya. Si no, la
+# sala me ve un lote atras (y tras un salto, en el sitio de antes): pasaba al meterme en una pelea al colocarme.
+func vaciar() -> void:
+	if not _lote.is_empty() and Net.cartera._hay_sala() and _ult_pos != Vector2.INF:
+		_enviar(_ult_pos)
+
+
+func _enviar(pos: Vector2) -> void:
+	_hist_ag[_n + _lote.size() - 1] = _AgCorregir.foto(_cuerpo.get_ref() if _cuerpo != null else null)
+	# REDUNDANCIA (como los competitivos): van tambien los lotes de antes, por si alguno se perdio (no van con garantia).
+	_enviados.append(_lote.duplicate())
+	while _enviados.size() > REPITE:
+		_enviados.pop_front()
+	var todos: Array = []
+	for l in _enviados:
+		todos.append_array(l)
+	_pasos.rpc_id(1, _n + _lote.size() - todos.size(), var_to_bytes(todos), pos)
+	_n += _lote.size()
+	_lote.clear()
 
 
 # CON GARANTIA (07/12): sin ella, con la sala cargada (al arrancar el piso) se perdian rafagas enteras y la sombra se quedaba
@@ -167,6 +178,7 @@ func _andar(peer: int, paq: PackedByteArray, pos: Vector2, n0: int = 0) -> void:
 	var llegando: bool = ahora_ms - int(s.get("creada_ms", 0)) < SALTO_VALE_MS   # (al entrar: solo a donde se puede llegar)
 	var dt: float = 1.0 / float(Engine.physics_ticks_per_second)
 	var corre_ultimo: bool = false
+	var vel_ultima: Vector2 = Vector2.ZERO
 	for e in lote:
 		if not (e is Array) or (e as Array).size() < 10:
 			return
@@ -198,6 +210,7 @@ func _andar(peer: int, paq: PackedByteArray, pos: Vector2, n0: int = 0) -> void:
 		var antes_paso: Vector2 = cu.global_position
 		corre_ultimo = bool(v["corre"])
 		cu.move_and_slide()
+		vel_ultima = cu.velocity
 		# LAS ZONAS DE PELEA DE OTROS (como arena_mapa.frenar_en_zonas_ajenas en su juego): no se entra en ellas andando.
 		for z in (_zonas.get(lugar, {}) as Dictionary).values():
 			if not (z["de"] as Dictionary).has(peer) and is_instance_valid(z["arena"]):
@@ -215,6 +228,9 @@ func _andar(peer: int, paq: PackedByteArray, pos: Vector2, n0: int = 0) -> void:
 		_Andar.paso_oscuridad(s, cu.global_position.distance_to(antes_paso))
 	if MANDA:
 		_donde.rpc_id(peer, n0 + (lote as Array).size() - 1, cu.global_position, _Aguante.foto(s))   # (paso 3-4) aqui estas (y tu aguante)
+		var av = Net._avatares.get(peer)   # su cuerpo en la sala (el que ven y oyen los bichos) va con la sombra
+		if av != null and is_instance_valid(av) and av.has_method("de_sombra") and PisoVivo.de(av) == PisoVivo.de(cu) and not Net.peleas.peer_en_pelea(peer):
+			av.de_sombra(cu.global_position, vel_ultima)
 	mapa.paso(peer, suelo, int(lugar.trim_prefix("piso:")), cu.global_position)   # (6) las zonas que pisa, a SU libreta
 	# (6) LA EXPERIENCIA DE ANDAR: la huida (una vez por lote) y lo que se pague, con su ficha puesta (se la manda)
 	_Andar.lote_huida(s, peer, cu, corre_ultimo)

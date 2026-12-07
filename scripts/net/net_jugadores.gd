@@ -244,6 +244,8 @@ func _rel_zona(anfitrion: int, r: Array, mascara: PackedByteArray) -> void:
 
 func _repartir_zona(de: int, anfitrion: int, r: Array, mascara: PackedByteArray) -> void:
 	var lugar: String = _lugar_de(de)
+	if r.size() == 4 and not preload("res://scripts/net/red/alcance_sala.gd").zona_vale(de, Rect2i(int(r[0]), int(r[1]), int(r[2]), int(r[3]))):
+		return
 	if Net.soy_sala and r.size() == 4:   # (07/12) la sala frena con ella las sombras de los demas (net_mover.zona)
 		Net.mover.zona(de, anfitrion, Rect2i(int(r[0]), int(r[1]), int(r[2]), int(r[3])), mascara, lugar)
 	if de != Net._mi_id() and PisoVivo.lleva(lugar):
@@ -291,6 +293,8 @@ func anunciar_retorno(piso_max: int, quien: String) -> void:
 func _rel_retorno(piso_max: int, quien: String) -> void:
 	if not Net.es_host:
 		return
+	if not preload("res://scripts/net/red/vuelta_sala.gd").ofrecer(multiplayer.get_remote_sender_id(), piso_max):
+		return   # (pasada 07/12) una piedra que la sala no le ha visto gastar
 	_repartir_retorno(piso_max, quien, multiplayer.get_remote_sender_id())
 
 
@@ -305,6 +309,7 @@ func _repartir_retorno(piso_max: int, quien: String, de: int) -> void:
 		if pid == de:
 			continue
 		if _alcanza_la_piedra(str(Net._peers[pid].get("lugar", "")), piso_max):
+			preload("res://scripts/net/red/vuelta_sala.gd").ofrecida(pid)
 			_ofrecer_retorno.rpc_id(pid, piso_max, quien)
 
 

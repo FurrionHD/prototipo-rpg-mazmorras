@@ -94,6 +94,7 @@ func _ready() -> void:
 	_ok(con_foto, "en el espejo de mi pelea mi lider lleva su foto")
 	# EN PELEA NO SE VIAJA (23/10): pido la escalera como si la hubiera pisado justo cuando me pillo la pelea. La
 	# sala no me la da: sigo en el piso 1 (antes viajaba y la pelea vieja se colaba en la siguiente).
+	Net.mover.salto_de_prueba = true   # (07/12) piso a mano, como el panel (si no, solo por la escalera)
 	Net.pisos.solicitar_piso(2, false)
 	await _esperar(2.0)
 	_ok(Net.pisos.mi_piso() == 1 and Game.current_floor == 1, "en mitad de mi pelea la sala no me deja bajar")

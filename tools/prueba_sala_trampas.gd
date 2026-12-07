@@ -55,6 +55,7 @@ func _ready() -> void:
 	Net.hogar._apuntar_tomo.rpc_id(1, "tomo_inventado")
 	await _rechaza("leer un libro sin tenerlo", "un tomo leido")
 	# y lo normal sigue yendo
+	Net.mover.salto_de_prueba = true   # (07/12) piso a mano, como el panel (si no, solo por la escalera)
 	Net.pisos.solicitar_piso(2, false)
 	_ok(await j._hasta(func(): return Net.pisos.mi_piso() == 2, 40.0), "bajar al 2 de verdad, si")
 	await j._esperar(2.0)

@@ -133,7 +133,9 @@ def es_de_red(nombre: str) -> bool:
                           # (07/12) la sombra de la posicion (paso 2a): jugador y su sala
                           "prueba_sombra_red",
                           # (07/12) la libreta del mapa la hace la sala (paso 6): jugador y su sala
-                          "prueba_mapa_sala_red"})
+                          "prueba_mapa_sala_red",
+                          # (07/12) la pasada: alcance y escalera los mira la sala
+                          "prueba_pasada_red"})
 
 # Las que NO son una prueba sin ventana (necesitan pantalla de verdad): no se pasan.
 NO_SIN_VENTANA = {"prueba_rueda_cristales"}
@@ -150,6 +152,7 @@ COMO_SE_LANZA = {
     "prueba_sala_dos_jugadores": NUBE_LOCAL,
     "prueba_mudanza_red": NUBE_LOCAL,
     "prueba_mapa_sala_red": NUBE_LOCAL,
+    "prueba_pasada_red": NUBE_LOCAL,
     "prueba_sombra_red": NUBE_LOCAL + [{"despues": ["nube_local", "mala_red"]}],   # (07/12, paso 7) y con mala red
     "prueba_sala_ranura": NUBE_LOCAL,
     "prueba_solo_por_sala": NUBE_LOCAL,

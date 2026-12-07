@@ -142,21 +142,41 @@ func _manda() -> void:
 func _huida(yo: Node2D) -> void:
 	var lider: PersonajeData = Game.grupo.lider()
 	var agi0: float = float(lider.ability_internal.get("agilidad", 0.0))
-	# A 200 px (fuera de su cono de vision de 130 y lejos de su embestida): corriendo hago ruido, me oye y me persigue, y como
-	# corro mas que el le saco distancia. Mas cerca, a veces se me echaba encima y abria una PELEA (y ya no hay huida).
-	Net.pisos.pedir_spawn_arena("res://scenes/actors/enemy/slime.tres", yo.global_position + Vector2(200, 0), {})
-	await j._hasta(func(): return not get_tree().get_nodes_in_group("enemy").is_empty(), 10.0)
-	var bicho: Node2D = get_tree().get_nodes_in_group("enemy")[0] as Node2D
-	var x_bicho: float = bicho.global_position.x
-	print("  bicho en %s, yo en %s" % [str(bicho.global_position), str(yo.global_position)])
-	Input.action_press(&"correr")
-	Input.action_press(&"move_left")
-	for _k in 7:
-		await j._esperar(0.5)
-		if _k % 2 == 1:
-			print("    corriendo: yo %s, bicho %s (a %.0f px)" % [str(yo.global_position), str(bicho.global_position), yo.global_position.distance_to(bicho.global_position)])
-	Input.action_release(&"move_left")
-	Input.action_release(&"correr")
+	# Corriendo hago ruido, me oye y me persigue, y como corro mas que el le saco distancia.
+	# Que te OIGA tiene su suerte (y con la mala red mas): hasta 3 intentos, cada uno con un bicho nuevo desde el mismo sitio.
+	var inicio: Vector2 = yo.global_position
+	var bicho: Node2D = null
+	var x_bicho: float = 0.0
+	for intento in 3:
+		if intento > 0:
+			print("  (no me ha oido: otro bicho)")
+			Net.pisos.pedir_limpiar_arena()
+			await j._hasta(func(): return get_tree().get_nodes_in_group("enemy").is_empty(), 10.0)
+			Net.mover.salto_de_prueba = true
+			yo.recolocar(inicio)
+			await j._esperar(1.0)
+			Net.mover.salto_de_prueba = false
+		# Ya CORRIENDO, el bicho a 90 px detras: un slime OYE como mucho a 130 (enemy.hearing_max) y a quien corre a ~112; a
+		# 200 solo te pillaba si deambulaba hacia ti, y quieto a 100 a veces se echaba encima y abria una PELEA.
+		Input.action_press(&"correr")
+		Input.action_press(&"move_left")
+		await j._esperar(0.25)
+		Net.pisos.pedir_spawn_arena("res://scenes/actors/enemy/slime.tres", yo.global_position + Vector2(90, 0), {})
+		await j._hasta(func(): return not get_tree().get_nodes_in_group("enemy").is_empty(), 10.0)
+		bicho = get_tree().get_nodes_in_group("enemy")[0] as Node2D
+		x_bicho = bicho.global_position.x
+		print("  bicho en %s, yo en %s" % [str(bicho.global_position), str(yo.global_position)])
+		for _k in 6:
+			await j._esperar(0.5)
+			if _k % 2 == 1:
+				print("    corriendo: yo %s, bicho %s (a %.0f px)" % [str(yo.global_position), str(bicho.global_position), yo.global_position.distance_to(bicho.global_position)])
+		Input.action_release(&"move_left")
+		Input.action_release(&"correr")
+		if Game.en_pelea.hay_pelea_en_pantalla():
+			print("  (me ha alcanzado: pelea abierta, no hay huida que medir)")
+			break
+		if bicho.global_position.x < x_bicho - 60.0:
+			break
 	_ok(bicho.global_position.x < x_bicho - 60.0, "el bicho me persigue (%.0f px hacia mi)" % (x_bicho - bicho.global_position.x))
 	await j._esperar(1.5)
 	var agi1: float = float(lider.ability_internal.get("agilidad", 0.0))

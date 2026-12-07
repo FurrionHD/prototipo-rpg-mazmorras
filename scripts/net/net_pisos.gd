@@ -10,6 +10,7 @@ extends Node
 # El canal de cada mensaje (ver net_canales.gd: por que va cada uno en el suyo).
 const _Vale := preload("res://scripts/net/vale_sala.gd")
 const _Pisos := preload("res://scripts/world/pisos_abiertos.gd")
+const _Escalera := preload("res://scripts/net/red/escalera_sala.gd")   # (07/12) solo se viaja por la escalera
 const Canal := preload("res://scripts/net/net_canales.gd")
 
 # --- AVISO DE PARED replicado (los brotes) ----------------------------------------------------
@@ -757,19 +758,19 @@ func personajes_en_mi_piso(lugar: String = "") -> int:
 func solicitar_piso(nuevo: int, bajando: bool) -> void:
 	if nuevo < 1:
 		return
-	_pedir_viaje.rpc_id(1, nuevo, bajando)
+	_pedir_viaje.rpc_id(1, nuevo, bajando, Net.mover._salto_de_panel())   # (07/12) con el panel abierto (o una prueba) vale cualquiera
 
 
 @rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
-func _pedir_viaje(nuevo: int, bajando: bool) -> void:
+func _pedir_viaje(nuevo: int, bajando: bool, panel: bool = false) -> void:
 	if not Net.es_host:
 		return
-	_conceder_piso(multiplayer.get_remote_sender_id(), nuevo, bajando)
+	_conceder_piso(multiplayer.get_remote_sender_id(), nuevo, bajando, panel and _Vale.desarrollo())
 
 
 # Solo host: arbitra el viaje de 'quien' al piso 'nuevo': la sala monta el nuevo (si no lo estaba) y el viejo puede
 # quedarse vacio (se congelara). Al que esta en pelea no se le da el viaje.
-func _conceder_piso(quien: int, nuevo: int, bajando: bool) -> void:
+func _conceder_piso(quien: int, nuevo: int, bajando: bool, panel: bool = false) -> void:
 	if not Net.expedicion_abierta:
 		return
 	# EN PELEA NO SE VIAJA (23/10): si le pilla una pelea justo al pisar la escalera, se queda. Antes viajaba y seguia
@@ -779,6 +780,8 @@ func _conceder_piso(quien: int, nuevo: int, bajando: bool) -> void:
 		print("[pisos] %d pide ir al piso %d en mitad de una pelea: se queda" % [quien, nuevo])
 		return
 	var viejo: int = _piso_de(quien)
+	if not panel and not _Escalera.vale(quien, viejo, nuevo):
+		return   # (07/12) de piso en piso y POR SU ESCALERA (net/red/escalera_sala.gd)
 	if nuevo > viejo and _Pisos.cerrado(nuevo):   # (04/12) su escalera ya se lo dice
 		print("[pisos] %d pide bajar al %d: aun no esta abierto" % [quien, nuevo])
 		return
@@ -1054,7 +1057,12 @@ func _process(delta: float) -> void:
 @rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
 func _pedir_alboroto(lugar: String, cuanto: float, causante: int = 0) -> void:
 	if Net.es_host:
-		_encaminar_alboroto(multiplayer.get_remote_sender_id(), lugar, cuanto, causante)
+		var de: int = multiplayer.get_remote_sender_id()
+		if Net.soy_sala:   # (pasada 07/12) con tope, y suyo
+			cuanto = preload("res://scripts/net/red/alboroto_sala.gd").limitar(de, cuanto)
+			causante = 0
+			lugar = str((Net._peers.get(de, {}) as Dictionary).get("lugar", ""))   # el de SU piso, no el de otro
+		_encaminar_alboroto(de, lugar, cuanto, causante)
 
 
 # SOLO host: el ruido de 'de' (o de su 'causante') va al dueño de ese piso (o me lo quedo, si el dueño soy yo).

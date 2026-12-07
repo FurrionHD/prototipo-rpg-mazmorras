@@ -751,6 +751,7 @@ func _mi_estado(sitio: Dictionary, barrera: int = 0) -> void:
 	var jd: JugadorData = Game.grupo.jugadores_mundo.get(String(Net._identidades.get(quien, ""))) as JugadorData
 	if jd == null:
 		return
+	sitio = preload("res://scripts/net/red/sitio_sala.gd").corregir(quien, sitio)
 	for k in _SITIO:
 		if sitio.has(k) and typeof(sitio[k]) == typeof(jd.get(k)):
 			jd.set(k, sitio[k])

@@ -105,11 +105,20 @@ func _recolectable(tipo: String, usado: Array):
 	return null
 
 
+# La sala solo da lo que esta a tu alcance (pasada 07/12): me pongo a su lado (un salto de prueba).
+func _junto_a(nodo: Node2D) -> void:
+	Net.mover.salto_de_prueba = true
+	(get_tree().get_first_node_in_group("player") as Node2D).recolocar(nodo.global_position + Vector2(0, 30))
+	await j._esperar(1.0)
+	Net.mover.salto_de_prueba = false
+
+
 func _jugar(tipo: String, nodo) -> void:
 	var abil: String = {"picar": "fuerza", "segar": "destreza", "talar": "agilidad"}[tipo]
 	var pj: PersonajeData = Game.grupo.lider()
 	var x0: float = float(pj.ability_internal.get(abil, 0.0))
 	var antes: int = _bolsa()
+	await _junto_a(nodo)
 	Net.recoleccion.solicitar_veta(nodo.celda, Game.current_floor)
 	_ok(await j._hasta(func(): return _pantalla_mina() != null, 10.0), "%s: la sala me da la partida y se abre" % tipo)
 	var ex: Control = _pantalla_mina()
@@ -193,6 +202,7 @@ func _veta() -> void:
 		return
 	var celda: Vector2i = nodo.celda
 	var que: MaterialData = nodo.material_data
+	await _junto_a(nodo)
 	Net.recoleccion.solicitar_veta(celda, Game.current_floor)
 	_ok(await j._hasta(func(): return Game._active_layer != null, 10.0), "la sala me la concede y se abre el minijuego (%s)" % que.nombre)
 	# (07/12) LA CALIDAD YA NO LA DIGO YO: pedir la pieza "intacta" sin jugar no cuela (la saca la sala repitiendo el minijuego).
@@ -344,6 +354,7 @@ func _pelea_y_cristal() -> void:
 		return
 	nid = int(cuerpo.get_meta("net_id"))
 	var antes: int = Game.cristales.total()
+	await _junto_a(cuerpo)
 	Net.extraccion.solicitar_extraccion(nid)
 	_ok(await j._hasta(func(): return Game._active_layer != null, 10.0), "la sala me da el cuerpo y se abre la extraccion")
 	# (07/12) SE JUEGA DE VERDAD: la sala repite mis pulsaciones y da el cristal (y lo demas del cuerpo) si no se rompe.

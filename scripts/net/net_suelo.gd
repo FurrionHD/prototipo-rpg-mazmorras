@@ -5,6 +5,8 @@
 # ============================================================
 extends Node
 
+const _Alcance := preload("res://scripts/net/red/alcance_sala.gd")   # (07/12) ¿llega a lo que pide? (con su sombra)
+
 # El canal de cada mensaje (ver net_canales.gd: por que va cada uno en el suyo).
 const Canal := preload("res://scripts/net/net_canales.gd")
 
@@ -169,6 +171,8 @@ func _resolver_recogida(id: int, ganador: int) -> void:
 		return   # llego tarde: silencio
 	var d: Dictionary = _suelo[id]["d"]
 	var lugar: String = String(_suelo[id]["lugar"])
+	if not _Alcance.llega(ganador, lugar, _suelo[id]["pos"]):
+		return   # (07/12) de lejos (u otro piso) no se recoge: silencio, como el que llega tarde
 	# PRIMERO a su bolsa (la suya de la sala, net_cartera) y luego fuera del suelo: si no se le puede dar, se queda ahi.
 	if not bool(Net.cartera.cobrar_de(ganador, "embolsar", [d]).get("ok", false)):
 		return

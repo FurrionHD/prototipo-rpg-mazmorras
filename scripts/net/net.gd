@@ -237,7 +237,8 @@ const MAX_CONEXIONES := 32
 #   83 = (07/12) la barrida del servidor: los minijuegos los repite la sala (acciones faena.*; recolectar/extraer/pescar ya
 #        solo de la sala), el reloj del mapa, el cebo y la llama en la sala, la mudanza con permiso, y Net.mover (_pasos).
 #   84 = (07/12) posicion competitiva, paso 6: _donde lleva el aguante de la sala (la stamina ya no es VIVO).
-const PROTOCOLO := 84
+#   85 = (07/12) la pasada: _pedir_viaje lleva si es del panel (solo por la escalera si no).
+const PROTOCOLO := 86
 
 # Cuanto espera el cliente una respuesta al saludo antes de dar por hecho que no se entienden.
 const _PLAZO_SALUDO := 5.0
@@ -957,7 +958,7 @@ func anunciar_lugar(lugar: String) -> void:
 			for pid in _peers:
 				_cambiar_lugar.rpc_id(pid, _mi_id(), lugar)
 		else:
-			_rel_lugar.rpc_id(1, lugar)
+			_rel_lugar.rpc_id(1, lugar, mover._salto_de_panel())
 		lugar_red._reconstruir_vista()
 
 
@@ -986,12 +987,14 @@ func _cambiar_lugar(emisor: int, lugar: String) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)
-func _rel_lugar(lugar: String) -> void:
+func _rel_lugar(lugar: String, panel: bool = false) -> void:
 	if not es_host:
 		return
 	var de := multiplayer.get_remote_sender_id()
 	if not _Vale.lugar(de, lugar):
 		return
+	if not lugar.begins_with("piso:"):
+		preload("res://scripts/net/red/vuelta_sala.gd").al_pueblo(de, panel and _Vale.desarrollo())   # (pasada 07/12) ¿por una salida, una piedra o una caida?
 	_viajando.erase(de)   # ya ha llegado: a partir de aqui manda su lugar de verdad
 	peleas.revisar_vuelta(de, lugar)   # ¿es uno que se cayo a media pelea y vuelve a su piso? (fase 5)
 	# Aplicar en el host PRIMERO (actualiza _peers[de]["lugar"]) y luego repartir a los demas: asi

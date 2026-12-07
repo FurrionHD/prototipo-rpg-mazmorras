@@ -78,6 +78,8 @@ func _al_pulsar(presa: Node2D, golpe: float) -> float:
 	var jugador: Node2D = get_tree().get_first_node_in_group("player") as Node2D
 	Net.mover.salto_de_prueba = true   # (07/12) me coloco a mano: como las trampas del panel
 	jugador.recolocar(presa.global_position + Vector2(40, 0))
+	for _f in 3:
+		await get_tree().physics_frame   # (el salto entra en mis pasos: si no, la sala me ve donde estaba)
 	var t0: int = Time.get_ticks_msec()
 	presa.atacado_por_jugador(golpe)
 	await _hasta(func(): return Game.en_pelea.hay_pelea_en_pantalla(), 10.0)

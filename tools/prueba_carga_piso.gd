@@ -74,6 +74,7 @@ func _correr() -> void:
 	_ver(get_tree().get_first_node_in_group("dungeon_floor") != null and Net._mi_lugar == "piso:6", "el piso 6 esta montado")
 
 	print("2) bajar al piso 7 por la escalera")
+	Net.mover.salto_de_prueba = true   # (07/12) piso a mano, como el panel (si no, solo por la escalera)
 	Net.pisos.solicitar_piso(7, false)   # lo que pide la escalera (stairs.gd)
 	_ver(await _hasta_que_tapa(600), "al bajar se pone")
 	n = await _mientras_tapa(2000)

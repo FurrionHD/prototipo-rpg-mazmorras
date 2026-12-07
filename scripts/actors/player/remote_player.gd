@@ -313,6 +313,19 @@ func quiere_atacarme(bicho: Node) -> bool:
 	return Cuerpos.hueco_entre(zona, Cuerpos.caja_de(bicho as Node2D)) <= 0.0
 
 
+# EN LA SALA, cada lote de pasos (net_mover._andar): el cuerpo va con su SOMBRA y con su velocidad de verdad. Los
+# paquetes de posicion llegan a ratos y con huecos: un hueco largo era un salto (velocidad 0) y los bichos no le OIAN correr.
+var _vel_sombra: Vector2 = Vector2.ZERO
+var _vel_sombra_ms: int = -100000
+const VEL_SOMBRA_MS := 250   # lo que vale la velocidad del ultimo lote (llegan cada ~100 ms)
+
+func de_sombra(pos: Vector2, vel: Vector2) -> void:
+	global_position = pos
+	_objetivo = pos
+	_vel_sombra = vel
+	_vel_sombra_ms = Time.get_ticks_msec()
+
+
 func ir_a(pos: Vector2) -> void:
 	if _objetivo == Vector2.INF or global_position.distance_to(pos) > SALTO:
 		global_position = pos   # primer paquete o salto grande: aparecer alli, sin deslizarse
@@ -345,6 +358,8 @@ func _physics_process(delta: float) -> void:
 	# velocity.length() (ver enemy.deteccion._detecta_a), asi que sin esto un jugador remoto seria
 	# COMPLETAMENTE silencioso y solo lo detectarian por el cono de vision.
 	velocity = (global_position - antes) / delta
+	if Net.soy_sala and Time.get_ticks_msec() - _vel_sombra_ms < VEL_SOMBRA_MS:
+		velocity = _vel_sombra   # (la de su sombra: la que oyen los bichos)
 
 	# HACIA DONDE MIRA: se deduce de por donde se mueve y NO se usa el '_facing' que ya viaja en el
 	# paquete de posicion. Suena al reves, y tiene su motivo: ese facing es el de su ULTIMO
