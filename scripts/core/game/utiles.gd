@@ -127,27 +127,12 @@ func gastar_llama(delta: float) -> void:
 # Enciende el siguiente trozo. Coge EL DE MENOS DURACION primero: asi la antracita se te queda
 # para lo hondo, que es donde hace falta, sin que tengas que administrarla a mano.
 #
-# (04/12, SALA DUENA) EL TROZO LO GASTA LA SALA; la llama que arde la lleva este juego, que es quien tiene el reloj. Mientras
-# contesta, el farolillo sigue dando luz si queda carbon.
-var _prendiendo := false
-
+# (07/12, SALA DUENA) LA LLAMA LA QUEMA LA SALA y prende ella el trozo siguiente (scripts/core/game/llama_sala.gd), que
+# llega con la cartera. Aqui solo se espera: mientras tanto el farolillo sigue dando luz si queda carbon.
 func _prender_siguiente_carbon() -> bool:
 	if not Net.activo or Net.es_host:
 		return prender_de_la_carbonera()
-	if Game.carbonera.esta_vacio():
-		return false
-	if not _prendiendo:
-		_pedir_prender()
-	return true
-
-
-func _pedir_prender() -> void:
-	_prendiendo = true
-	var r: Dictionary = await Net.cartera.pedir("prender")
-	if bool(r.get("ok", false)):
-		Game.lampara_llama = float(r["res"])
-		Game.lampara_llama_total = float(r["res"])
-	_prendiendo = false
+	return not Game.carbonera.esta_vacio()
 
 
 func prender_de_la_carbonera() -> bool:

@@ -9,6 +9,7 @@
 # ============================================================
 extends RefCounted
 
+const _Llama := preload("res://scripts/core/game/llama_sala.gd")
 const PASO := 0.5   # cada cuanto se le cuenta a cada uno (y se le empuja lo cambiado)
 
 var _t: float = 0.0
@@ -22,6 +23,7 @@ func tick(delta: float) -> void:
 	_t = 0.0
 	if Net.pausa_solo >= Net.PAUSA_SOLO_TODO:
 		return   # un jugador solo con su menu abierto: el tiempo no pasa (en multi nunca se para)
+	_Llama.tick(dt)   # (07/12) la llama del farolillo (llama_sala.gd)
 	for pid in Net._peers:
 		if Net.peleas.peer_en_pelea(pid):
 			continue

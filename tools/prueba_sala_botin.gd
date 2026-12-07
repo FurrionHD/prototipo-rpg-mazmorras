@@ -33,6 +33,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	get_tree().current_scene = hueco
 	Net.ficha.trampas = false   # como en el juego: lo que no es mio, la sala me lo quita
+	OS.set_environment("DO_LLAMA_X", "60")   # (07/12) en SU SALA (la hereda) la llama arde 60 veces mas deprisa: _farolillo
 	j = preload("res://tools/prueba_con_jugador.gd").new()
 	add_child(j)
 	if not await j.arrancar(NOMBRE, 84, 1):
@@ -56,17 +57,22 @@ func _ready() -> void:
 	await _fin()
 
 
-# Se acaba el trozo que arde: la sala gasta UNO de la carbonera y este juego lo enciende.
+# (07/12) LA LLAMA LA QUEMA LA SALA (llama_sala.gd; aqui arde x60): al acabarse el trozo, ELLA gasta UNO de la carbonera y
+# me manda el trozo nuevo. Que mi juego diga "se me ha acabado" no le hace nada.
 func _farolillo() -> void:
 	if Game.equipped_lampara == null or Game.carbonera.esta_vacio():
 		print("  --   sin farolillo o sin carbon: no se prueba")
 		return
-	await j._hasta(func(): return not Game.utiles._prendiendo, 10.0)
 	var habia: int = Game.carbonera.total()
-	Game.lampara_llama = 0.0
-	_ok(Game.utiles.lampara_encendida(), "el farolillo sigue dando luz mientras prende")
-	await j._hasta(func(): return Game.lampara_llama > 0.0, 10.0)
-	_ok(Game.carbonera.total() == habia - 1 and Game.lampara_llama > 0.0, "y gasta UN carbon (%d de %d)" % [Game.carbonera.total(), habia])
+	Game.lampara_llama = 0.0   # mi juego dice que se acabo...
+	_ok(Game.utiles.lampara_encendida(), "el farolillo sigue dando luz mientras la sala prende")
+	await j._esperar(1.0)
+	_ok(Game.carbonera.total() == habia, "...y la sala no gasta carbon por eso (%d de %d)" % [Game.carbonera.total(), habia])
+	var t0: int = Time.get_ticks_msec()
+	await j._hasta(func(): return Game.carbonera.total() < habia, 40.0)
+	_ok(Game.carbonera.total() == habia - 1 and Game.lampara_llama > 0.0,
+		"se le acaba el trozo en la sala: gasta UN carbon y me llega el nuevo (%d de %d, llama %.0f, %.1f s)" % [
+		Game.carbonera.total(), habia, Game.lampara_llama, (Time.get_ticks_msec() - t0) / 1000.0])
 
 
 func _veta() -> void:

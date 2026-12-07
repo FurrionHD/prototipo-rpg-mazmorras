@@ -62,11 +62,12 @@ func _mala_red() -> void:
 func _iguales(cuando: String) -> void:
 	Net.ficha.declarar()
 	var mia: Dictionary = _Dif.foto()
-	Game.pack_inicial_reclamado = not Game.pack_inicial_reclamado
+	var pack0: bool = Game.pack_inicial_reclamado
+	Game.pack_inicial_reclamado = not pack0
 	var llego: Array = [false]
-	Net.ficha.cambiada.connect(func(): llego[0] = true, CONNECT_ONE_SHOT)
 	Net.ficha.declarar()
-	await j._hasta(func(): return llego[0], 10.0)
+	# (07/12) hasta que la sala me lo DEVUELVE (no la primera ficha que llegue: con el reloj de la sala, llegan solas cada rato)
+	llego[0] = await j._hasta(func(): return Game.pack_inicial_reclamado == pack0, 10.0)
 	var dif: Dictionary = _Dif.restar(mia, _Dif.foto())
 	for uid in (dif.get("j", {}) as Dictionary).keys():   # (lo que corre solo mientras tanto no cuenta)
 		for c in ["stamina", "estados_reloj", "current_mp", "current_hp", "mana_heal_left", "mana_heal_turnos", "mana_heal_rate", "estados"]:   # (07/12: los gasta el reloj de la sala)

@@ -228,6 +228,9 @@ func _pintar(d: Dictionary, acuse: int) -> void:
 	Game.registro_pesca = (d.get("pesca", {}) as Dictionary).duplicate(true)
 	if d.has("cebo"):
 		Game.consumo._cargar_cebo(String(d["cebo"]))
+	if d.has("llama"):
+		Game.lampara_llama = float(d["llama"][0])
+		Game.lampara_llama_total = float(d["llama"][1])
 
 
 # ============================================================
