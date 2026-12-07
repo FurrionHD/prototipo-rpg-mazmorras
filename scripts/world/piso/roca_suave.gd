@@ -100,6 +100,7 @@ static func poner(padre: Node, ancho: int, alto: int, solido: PackedByteArray, r
 		cols.append(rampa[mini(i, rampa.size() - 1)] if not rampa.is_empty() else Color(0.3, 0.3, 0.3))
 	mat.set_shader_parameter("rampa", PackedColorArray(cols))
 	mat.set_shader_parameter("semilla", float(semilla % 1000))
+	mat.set_shader_parameter("grano", float(preload("res://scripts/fx/terreno_grueso.gd").grano()))
 	rect.material = mat
 	var nodo := Node2D.new()
 	nodo.name = "RocaSuaveNodo"

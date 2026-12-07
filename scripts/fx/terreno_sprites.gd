@@ -51,6 +51,21 @@ const CARPETA := "res://assets/sprites/terreno/"
 # El lado de la baldosa es EL de la rejilla del mapa. No es negociable: si no coinciden, el
 # TileMapLayer estira y se pierde el pixel-art.
 const LADO := 32
+# (07/12, el jefe: "la mazmorra en pixel mas gordo, x2"; "rehornea las baldosas a 16") EL LADO DEL DIBUJO: las baldosas se
+# PINTAN a 16x16 (todas las medidas en pixeles de los pintores van a esta escala) y el atlas se amplia a LADO sin mezclar.
+# Asi cada detalle se dibuja ya gordo (engordar despues perdia las lineas de 1 px). El resto del juego sigue viendo 32.
+static var LD: int = LADO   # vale LADO (32) siempre, y LADO_DIBUJO solo mientras generar() pinta el atlas de la mazmorra:
+                            # el PUEBLO (PuebloTerreno) usa los mismos pintores y ayudantes a 32 y no cambia
+const LADO_DIBUJO := 16
+
+
+# Una medida en pixeles de 32 (las constantes de abajo), a la escala a la que se esta dibujando.
+static func _s(v: float) -> float:
+	return v * float(LD) / float(LADO)
+
+
+static func _si(v: int) -> int:
+	return maxi(1, roundi(float(v) * float(LD) / float(LADO)))
 
 # Ancho del atlas en celdas. Tiene que ser multiplo del mayor 'frames' de CAPAS para que los
 # frames de una baldosa animada quepan seguidos en la misma fila.
@@ -589,10 +604,10 @@ static func _campo(per: int, semilla: int, ox: float = 0.0, oy: float = 0.0,
 		sx: float = 1.0, bloque: int = 1) -> PackedFloat32Array:
 	var lado: int = per * bloque
 	var tabla: PackedFloat32Array = _tabla(lado, semilla)
-	var paso: float = float(LADO) / float(per)
+	var paso: float = float(LD) / float(per)
 	var out := PackedFloat32Array()
-	out.resize(LADO * LADO)
-	for y in LADO:
+	out.resize(LD * LD)
+	for y in LD:
 		var fy: float = (float(y) + oy) / paso
 		var y0: int = int(floor(fy))
 		var ty: float = fy - float(y0)
@@ -601,8 +616,8 @@ static func _campo(per: int, semilla: int, ox: float = 0.0, oy: float = 0.0,
 		ty = ty * ty * (3.0 - 2.0 * ty)
 		var fa: int = posmod(y0, lado) * lado
 		var fb: int = posmod(y0 + 1, lado) * lado
-		var fila: int = y * LADO
-		for x in LADO:
+		var fila: int = y * LD
+		for x in LD:
 			var fx: float = (float(x) * sx + ox) / paso
 			var x0: int = int(floor(fx))
 			var tx: float = fx - float(x0)
@@ -623,8 +638,8 @@ static func _piedra(semilla: int, ox: float, oy: float, bl: int) -> PackedFloat3
 	var b: PackedFloat32Array = _campo(8, semilla + 77, ox, oy, 1.0, bl)
 	var c: PackedFloat32Array = _campo(16, semilla + 151, ox, oy, 1.0, bl)
 	var out := PackedFloat32Array()
-	out.resize(LADO * LADO)
-	for i in LADO * LADO:
+	out.resize(LD * LD)
+	for i in LD * LD:
 		out[i] = a[i] * 0.30 + b[i] * 0.40 + c[i] * 0.30
 	return out
 
@@ -661,9 +676,9 @@ static func _dentro(x: int, y: int, mask: int) -> float:
 	if (mask & 1) != 0:
 		d = minf(d, float(y))
 	if (mask & 2) != 0:
-		d = minf(d, float(LADO - 1 - x))
+		d = minf(d, float(LD - 1 - x))
 	if (mask & 4) != 0:
-		d = minf(d, float(LADO - 1 - y))
+		d = minf(d, float(LD - 1 - y))
 	if (mask & 8) != 0:
 		d = minf(d, float(x))
 	return d
@@ -681,9 +696,9 @@ static func _pintar_suelo(d: PackedByteArray, W: int, o: Vector2i, rampa: Array,
 	var base: PackedFloat32Array = _piedra(sem, ox, oy, bl)
 	var grieta: PackedFloat32Array = _campo(4, sem + 311, ox, oy, 1.0, bl)
 	var mota: PackedFloat32Array = _campo(16, sem + 909, ox, oy, 1.0, bl)
-	for y in LADO:
-		for x in LADO:
-			var i: int = y * LADO + x
+	for y in LD:
+		for x in LD:
+			var i: int = y * LD + x
 			var v: float = base[i]
 			# Grietas: el ruido de manchas gordas justo en su valor medio traza lineas finas.
 			# FLOJAS y ESTRECHAS a proposito. Con el umbral en 0.035 y un -0.42, cada baldosa
@@ -718,23 +733,23 @@ static func _pintar_muro(d: PackedByteArray, W: int, o: Vector2i, rampa: Array, 
 	var negro := Color(0.02, 0.02, 0.03)
 	var base: PackedFloat32Array = _piedra(sem, ox, oy, bl)
 	var veta: PackedFloat32Array = _campo(6, sem + 41, ox, oy, 1.0, bl)
-	for y in LADO:
-		for x in LADO:
-			var i: int = y * LADO + x
+	for y in LD:
+		for x in LD:
+			var i: int = y * LD + x
 			var v: float = base[i] * 0.55 + 0.22
-			if s and y >= LADO - CARA_ALTO:
-				var t: float = float(y - (LADO - CARA_ALTO)) / float(CARA_ALTO)
+			if s and y >= LD - _si(CARA_ALTO):
+				var t: float = float(y - (LD - _si(CARA_ALTO))) / float(_si(CARA_ALTO))
 				# se apaga hacia abajo: el pie del muro recibe menos luz que el canto de arriba
 				v += 0.42 * (1.0 - t * 0.75)
 				v += (veta[i] - 0.5) * 0.22
-			if n and y < CRESTA_ALTO:
+			if n and y < _si(CRESTA_ALTO):
 				v -= 0.30
-			if w and x < CHAFLAN:
+			if w and x < _si(CHAFLAN):
 				v -= 0.16
-			if e and x >= LADO - CHAFLAN:
+			if e and x >= LD - _si(CHAFLAN):
 				v -= 0.16
 			var col: Color = _escalon(clampf(v, 0.0, 0.999), rampa)
-			if (n and y == 0) or (s and y == LADO - 1) or (w and x == 0) or (e and x == LADO - 1):
+			if (n and y == 0) or (s and y == LD - 1) or (w and x == 0) or (e and x == LD - 1):
 				col = negro
 			_poner(d, W, o.x + x, o.y + y, col)
 
@@ -752,10 +767,10 @@ static func _pintar_musgo(d: PackedByteArray, W: int, o: Vector2i, rampa: Array,
 		sem: int, ox: float, oy: float, bl: int) -> void:
 	var gordo: PackedFloat32Array = _campo(5, sem, ox, oy, 1.0, bl)
 	var fino: PackedFloat32Array = _campo(11, sem + 55, ox, oy, 1.0, bl)
-	for y in LADO:
-		for x in LADO:
-			var i: int = y * LADO + x
-			var borde: float = clampf(_dentro(x, y, mask) / MUSGO_ORILLA, 0.0, 1.0)
+	for y in LD:
+		for x in LD:
+			var i: int = y * LD + x
+			var borde: float = clampf(_dentro(x, y, mask) / _s(MUSGO_ORILLA), 0.0, 1.0)
 			var mota: float = gordo[i] * 0.6 + fino[i] * 0.4
 			# Umbral: 0.52 en el corazon de la mancha (o sea que ni ahi cubre ni la mitad), 1.05
 			# en el filo (o sea nada).
@@ -802,7 +817,7 @@ const CALMA_VAIVEN := 2.2     # px que se mueve el cabrilleo del lago. Mas y emp
 
 static func _pintar_agua(d: PackedByteArray, W: int, o: Vector2i, rampa: Array, mask: int,
 		sem: int, fase: float, ox: float, oy: float, bl: int, calma: bool = false) -> void:
-	var corre: float = fase * float(LADO)
+	var corre: float = fase * float(LD)
 	# Dos capas a distinta velocidad: es lo que da sensacion de profundidad y no de textura que se
 	# arrastra en bloque.
 	var ax: float = ox
@@ -813,20 +828,20 @@ static func _pintar_agua(d: PackedByteArray, W: int, o: Vector2i, rampa: Array, 
 		# Vuelta pequeña que CIERRA: el -1 dentro del coseno es lo que la hace arrancar y terminar
 		# en el sitio, o sea que la fase 0 del lago es identica a la del riachuelo.
 		var t: float = fase * TAU
-		ax = ox + sin(t) * CALMA_VAIVEN
-		ay = oy + (cos(t) - 1.0) * CALMA_VAIVEN
+		ax = ox + sin(t) * _s(CALMA_VAIVEN)
+		ay = oy + (cos(t) - 1.0) * _s(CALMA_VAIVEN)
 		# La segunda capa gira al REVES. Girando las dos igual, el conjunto se traslada y vuelve a
 		# leerse como una corriente que va y viene; en contrafase se cruzan y lo que se ve es el
 		# reflejo cambiando, que es lo que hace una superficie quieta.
-		bx = ox - sin(t) * CALMA_VAIVEN * 0.7
-		by = oy + (cos(t) - 1.0) * CALMA_VAIVEN * 0.7
+		bx = ox - sin(t) * _s(CALMA_VAIVEN) * 0.7
+		by = oy + (cos(t) - 1.0) * _s(CALMA_VAIVEN) * 0.7
 	var a: PackedFloat32Array = _campo(6, sem, ax, ay, 1.0, bl)
 	var b: PackedFloat32Array = _campo(10, sem + 21, bx, by, 1.3, bl)
 	var espuma := Color(0.78, 0.88, 0.95)
-	for y in LADO:
-		for x in LADO:
-			var i: int = y * LADO + x
-			var borde: float = clampf(_dentro(x, y, mask) / AGUA_ORILLA, 0.0, 1.0)
+	for y in LD:
+		for x in LD:
+			var i: int = y * LD + x
+			var borde: float = clampf(_dentro(x, y, mask) / _s(AGUA_ORILLA), 0.0, 1.0)
 			var v: float = a[i] * 0.6 + b[i] * 0.4
 			var col: Color = _escalon(clampf(v * 0.75 + 0.12, 0.0, 0.999), rampa)
 			# ESPUMA en la orilla: la cresta blanca solo donde el agua roza la tierra.
@@ -857,11 +872,11 @@ static func _pintar_hondo(d: PackedByteArray, W: int, o: Vector2i, rampa: Array,
 	# periodo fino el velo se veia granulado y competia con las ondas del agua.
 	var f: PackedFloat32Array = _campo(3, sem + 77, ox, oy, 1.0, bl)
 	var g: PackedFloat32Array = _campo(7, sem + 149, ox, oy, 1.0, bl)
-	for y in LADO:
-		for x in LADO:
-			var i: int = y * LADO + x
-			var dist: float = _dentro(x, y, mask) + (f[i] - 0.5) * 2.0 * HONDO_ROTURA
-			var borde: float = clampf(dist / HONDO_ORILLA, 0.0, 1.0)
+	for y in LD:
+		for x in LD:
+			var i: int = y * LD + x
+			var dist: float = _dentro(x, y, mask) + (f[i] - 0.5) * 2.0 * _s(HONDO_ROTURA)
+			var borde: float = clampf(dist / _s(HONDO_ORILLA), 0.0, 1.0)
 			if borde <= 0.0:
 				_poner(d, W, o.x + x, o.y + y, Color(0, 0, 0, 0))
 				continue
@@ -877,12 +892,12 @@ static func _pintar_hondo(d: PackedByteArray, W: int, o: Vector2i, rampa: Array,
 # a meterse por otra pared. Ver dungeon_floor._trazar_agua.
 static func _pintar_sumidero(d: PackedByteArray, W: int, o: Vector2i, rampa: Array,
 		sem: int) -> void:
-	var c: float = float(LADO) * 0.5
+	var c: float = float(LD) * 0.5
 	var tiembla: PackedFloat32Array = _campo(6, sem)
 	var negro := Color(0.02, 0.03, 0.05)
-	for y in LADO:
-		for x in LADO:
-			var i: int = y * LADO + x
+	for y in LD:
+		for x in LD:
+			var i: int = y * LD + x
 			var dx: float = (float(x) + 0.5 - c) / 11.0
 			var dy: float = (float(y) + 0.5 - c) / 9.5      # elipse: el suelo se ve en escorzo
 			# el borde del agujero tiembla, para que no sea un ovalo de compas
@@ -909,15 +924,15 @@ static func _pintar_columna(d: PackedByteArray, W: int, o: Vector2i, rampa: Arra
 	var forma: PackedFloat32Array = _campo(5, sem + 613, ox, oy, 1.0, bl)
 	var grano: PackedFloat32Array = _piedra(sem + 71, ox, oy, bl)
 	var negro := Color(0.02, 0.02, 0.03)
-	var cx: float = float(LADO) * 0.5
+	var cx: float = float(LD) * 0.5
 	# Alto y anchura de ESTA columna, sacados del ruido de su sitio en el tapiz: asi cada una es
 	# distinta pero siempre la misma en el mismo sitio (determinista, requisito de multijugador).
 	var alto: float = lerpf(20.0, 28.0, forma[0])
-	var ancho_pie: float = lerpf(11.0, 15.0, forma[LADO * LADO - 1])
-	var base_y: float = float(LADO) - 3.0
-	for y in LADO:
-		for x in LADO:
-			var i: int = y * LADO + x
+	var ancho_pie: float = lerpf(11.0, 15.0, forma[LD * LD - 1])
+	var base_y: float = float(LD) - 3.0
+	for y in LD:
+		for x in LD:
+			var i: int = y * LD + x
 			var fy: float = float(y) + 0.5
 			var t: float = clampf((base_y - fy) / alto, 0.0, 1.0)   # 0 al pie, 1 en la punta
 			if fy > base_y or t >= 1.0:
@@ -955,9 +970,9 @@ static func _pintar_flor(d: PackedByteArray, W: int, o: Vector2i, rampa: Array,
 	var donde: PackedFloat32Array = _campo(9, sem + 1907, ox, oy, 1.0, bl)
 	var nucleo: Color = rampa[rampa.size() - 1]
 	var borde: Color = rampa[maxi(0, rampa.size() - 3)]
-	for y in LADO:
-		for x in LADO:
-			var i: int = y * LADO + x
+	for y in LD:
+		for x in LD:
+			var i: int = y * LD + x
 			var v: float = donde[i]
 			if v > 0.93:
 				_poner(d, W, o.x + x, o.y + y, nucleo)          # el corazon de la flor
@@ -990,13 +1005,13 @@ static func _pintar_losa(d: PackedByteArray, W: int, o: Vector2i, rampa: Array,
 	# Tono por losa: un ruido MUY grueso, para que cambie de losa en losa y no dentro de una.
 	var tono: PackedFloat32Array = _campo(4, sem + 311, ox, oy, 1.0, bl)
 	var roto: PackedFloat32Array = _campo(13, sem + 733, ox, oy, 1.0, bl)
-	for y in LADO:
-		for x in LADO:
-			var i: int = y * LADO + x
+	for y in LD:
+		for x in LD:
+			var i: int = y * LD + x
 			# Donde cae dentro de SU losa (0..1). Se hace sobre la posicion en el TAPIZ, no en la
 			# baldosa, o la reticula se reiniciaria en cada celda y la junta saldria doble.
-			var u: float = fposmod(float(x) + ox, LOSA_LADO) / LOSA_LADO
-			var v: float = fposmod(float(y) + oy, LOSA_LADO) / LOSA_LADO
+			var u: float = fposmod(float(x) + ox, _s(LOSA_LADO)) / _s(LOSA_LADO)
+			var v: float = fposmod(float(y) + oy, _s(LOSA_LADO)) / _s(LOSA_LADO)
 			var junta: bool = u < LOSA_JUNTA or v < LOSA_JUNTA \
 				or u > 1.0 - LOSA_JUNTA or v > 1.0 - LOSA_JUNTA
 			if roto[i] > 0.88:
@@ -1028,10 +1043,10 @@ static func _pintar_limo(d: PackedByteArray, W: int, o: Vector2i, rampa: Array, 
 	var gordo: PackedFloat32Array = _campo(4, sem + 91, ox, oy, 1.0, bl)
 	var fino: PackedFloat32Array = _campo(9, sem + 137, ox, oy, 1.0, bl)
 	var claro: Color = rampa[rampa.size() - 1]
-	for y in LADO:
-		for x in LADO:
-			var i: int = y * LADO + x
-			var borde: float = clampf(_dentro(x, y, mask) / LIMO_ORILLA, 0.0, 1.0)
+	for y in LD:
+		for x in LD:
+			var i: int = y * LD + x
+			var borde: float = clampf(_dentro(x, y, mask) / _s(LIMO_ORILLA), 0.0, 1.0)
 			var mota: float = gordo[i] * 0.65 + fino[i] * 0.35
 			# En el corazon del charco cubre bastante (0.32) pero NUNCA del todo: por los huecos se
 			# ve la piedra, y eso es lo que separa "baba derramada" de "el suelo es azul".
@@ -1057,13 +1072,13 @@ static func _pintar_costra(d: PackedByteArray, W: int, o: Vector2i, rampa: Array
 		sem: int, ox: float, oy: float, bl: int) -> void:
 	var alto: PackedFloat32Array = _campo(6, sem + 401, ox, oy, 1.0, bl)
 	var grano: PackedFloat32Array = _campo(12, sem + 419, ox, oy, 1.0, bl)
-	for x in LADO:
+	for x in LD:
 		# La altura de ESTA columna: se lee el ruido en la fila de abajo para que la lengueta sea
 		# vertical y no una mancha (si se leyera por pixel, saldria musgo otra vez).
-		var h: float = COSTRA_ALTO * clampf(alto[(LADO - 1) * LADO + x] * 1.15, 0.0, 1.0)
-		for y in LADO:
-			var i: int = y * LADO + x
-			var desde_abajo: float = float(LADO - 1 - y)
+		var h: float = _s(COSTRA_ALTO) * clampf(alto[(LD - 1) * LD + x] * 1.15, 0.0, 1.0)
+		for y in LD:
+			var i: int = y * LD + x
+			var desde_abajo: float = float(LD - 1 - y)
 			if desde_abajo > h:
 				_poner(d, W, o.x + x, o.y + y, Color(0, 0, 0, 0))
 				continue
@@ -1084,9 +1099,9 @@ static func _pintar_brote(d: PackedByteArray, W: int, o: Vector2i, rampa: Array,
 	var donde: PackedFloat32Array = _campo(7, sem + 2311, ox, oy, 1.0, bl)
 	var nucleo: Color = rampa[rampa.size() - 1]
 	var borde: Color = rampa[maxi(0, rampa.size() - 2)]
-	for y in LADO:
-		for x in LADO:
-			var i: int = y * LADO + x
+	for y in LD:
+		for x in LD:
+			var i: int = y * LD + x
 			var v: float = donde[i]
 			if v > 0.90:
 				_poner(d, W, o.x + x, o.y + y, nucleo)
@@ -1130,11 +1145,11 @@ static func _pintar_muro_cueva(d: PackedByteArray, W: int, o: Vector2i, rampa: A
 	var onda: PackedFloat32Array = _campo(CUEVA_ONDA, sem + 137, ox, oy, 1.0, bl)
 	var estrato: PackedFloat32Array = _campo(3, sem + 421, ox, oy * 0.35, 1.0, bl)
 	var negro := Color(0.02, 0.02, 0.03)
-	for y in LADO:
-		for x in LADO:
-			var i: int = y * LADO + x
+	for y in LD:
+		for x in LD:
+			var i: int = y * LD + x
 			# Hasta donde llega la roca por este lado: el borde entra y sale con el ruido.
-			var borde: float = (onda[i] - 0.35) * CUEVA_MORDIDA * mezcla
+			var borde: float = (onda[i] - 0.35) * _s(CUEVA_MORDIDA) * mezcla
 			var dentro: float = _dentro(x, y, mask)
 			if dentro < borde:
 				_poner(d, W, o.x + x, o.y + y, Color(0, 0, 0, 0))   # aqui ya es suelo
@@ -1146,7 +1161,7 @@ static func _pintar_muro_cueva(d: PackedByteArray, W: int, o: Vector2i, rampa: A
 			#
 			# Lo que cambia respecto a la canteria es que aqui la franja NO es recta: se mide desde
 			# el borde ondulado, asi que la banda de luz sube y baja con el.
-			var d_sur: float = float(LADO - 1 - y) if (mask & 4) != 0 else 999.0
+			var d_sur: float = float(LD - 1 - y) if (mask & 4) != 0 else 999.0
 			var d_norte: float = float(y) if (mask & 1) != 0 else 999.0
 			var luz: float = clampf(1.0 - (d_sur - borde) / 14.0, 0.0, 1.0)
 			var v: float = base[i] * 0.5 + 0.16 + luz * 0.52
@@ -1172,9 +1187,9 @@ static func _pintar_suelo_cueva(d: PackedByteArray, W: int, o: Vector2i, rampa: 
 	# Las grietas de la piedra picada, para los escalones intermedios. Se saca AQUI y no dentro del
 	# bucle: ahi serian mil campos de ruido por baldosa.
 	var grieta: PackedFloat32Array = _campo(4, sem + 311, ox, oy, 1.0, bl)
-	for y in LADO:
-		for x in LADO:
-			var i: int = y * LADO + x
+	for y in LD:
+		for x in LD:
+			var i: int = y * LD + x
 			var v: float = base[i] * 0.8 + 0.10
 			# Las manchas de humedad OSCURECEN (el agua fina apaga la piedra)...
 			var mojado: float = clampf((humedad[i] - 0.52) * 3.2, 0.0, 1.0) * mezcla
@@ -1234,9 +1249,16 @@ static func _pintar(d: PackedByteArray, W: int, capa: String, o: Vector2i, rampa
 #  EL ATLAS
 # ============================================================
 static func generar(tramo: String) -> Image:
+	LD = LADO_DIBUJO
+	var img: Image = _generar(tramo)
+	LD = LADO
+	return img
+
+
+static func _generar(tramo: String) -> Image:
 	var plano: Dictionary = _plano()
-	var ancho: int = COLS * LADO
-	var alto: int = int(plano["filas"]) * LADO
+	var ancho: int = COLS * LD
+	var alto: int = int(plano["filas"]) * LD
 	var datos := PackedByteArray()
 	datos.resize(ancho * alto * 4)     # resize deja a cero = transparente, que es lo que toca
 	var base: int = hash(tramo)
@@ -1252,13 +1274,16 @@ static func generar(tramo: String) -> Image:
 			# trozos del mismo tapiz, no dibujos distintos. (Antes cada variante llevaba su propia
 			# semilla, que es justo lo que hacia que no casaran entre ellas.)
 			var trozo: int = i % v
-			var ox: float = float(trozo % bl) * float(LADO)
-			var oy: float = float(trozo / bl) * float(LADO)
+			var ox: float = float(trozo % bl) * float(LD)
+			var oy: float = float(trozo / bl) * float(LD)
 			for k in f:
-				_pintar(datos, ancho, capa, Vector2i((c.x + k) * LADO, c.y * LADO), rampa,
+				_pintar(datos, ancho, capa, Vector2i((c.x + k) * LD, c.y * LD), rampa,
 					int(i / v), sem, float(k) / float(f), ox, oy, bl,
 					estilo_de(tramo), mezcla_de(tramo))
-	return Image.create_from_data(ancho, alto, false, Image.FORMAT_RGBA8, datos)
+	var img := Image.create_from_data(ancho, alto, false, Image.FORMAT_RGBA8, datos)
+	# (07/12) Dibujado a LD (16) por celda: se amplia a LADO (32) sin mezclar, cada pixel del dibujo = 2x2 del mundo.
+	img.resize(ancho * LADO / LD, alto * LADO / LD, Image.INTERPOLATE_NEAREST)
+	return img
 
 
 

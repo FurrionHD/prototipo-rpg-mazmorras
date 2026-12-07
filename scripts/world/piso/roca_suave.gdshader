@@ -11,6 +11,7 @@ uniform vec4 rampa[5];
 uniform float semilla = 0.0;
 uniform float ruido_amp = 0.06;
 uniform float luz_alto = 14.0;
+uniform float grano = 1.0;   // (07/12) pixeles de GRANO px del mundo: la mazmorra en pixel gordo (scripts/fx/terreno_grueso.gd)
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7)) + semilla) * 43758.5453);
@@ -50,25 +51,25 @@ float suelo(vec2 px) {
 }
 
 void fragment() {
-	vec2 px = floor(UV * tam_px) + 0.5;
+	vec2 px = (floor(UV * tam_px / grano) + 0.5) * grano;   // (cada pixel del dibujo, de GRANO px)
 	if (suelo(px) > 0.5) {
 		COLOR = vec4(0.0);
 	} else {
-		bool canto = suelo(px + vec2(1.0, 0.0)) > 0.5 || suelo(px - vec2(1.0, 0.0)) > 0.5
-			|| suelo(px + vec2(0.0, 1.0)) > 0.5 || suelo(px - vec2(0.0, 1.0)) > 0.5;
+		bool canto = suelo(px + vec2(grano, 0.0)) > 0.5 || suelo(px - vec2(grano, 0.0)) > 0.5
+			|| suelo(px + vec2(0.0, grano)) > 0.5 || suelo(px - vec2(0.0, grano)) > 0.5;
 		float dsur = 99.0;
 		for (int k = 1; k <= 16; k++) {
-			if (float(k) > luz_alto) { break; }
-			if (suelo(px + vec2(0.0, float(k))) > 0.5) { dsur = float(k); break; }
+			if (float(k) * grano > luz_alto) { break; }
+			if (suelo(px + vec2(0.0, float(k) * grano)) > 0.5) { dsur = float(k) * grano; break; }
 		}
 		float dnorte = 99.0;
 		for (int k = 1; k <= 4; k++) {
-			if (suelo(px - vec2(0.0, float(k))) > 0.5) { dnorte = float(k); break; }
+			if (suelo(px - vec2(0.0, float(k) * grano)) > 0.5) { dnorte = float(k) * grano; break; }
 		}
 		float base = vnoise(px * 0.21);
 		float luz = clamp(1.0 - dsur / luz_alto, 0.0, 1.0);
 		float v = base * 0.5 * 0.5 + 0.16 + luz * 0.52;
-		if (dnorte < 4.0) { v -= 0.30; }
+		if (dnorte < 4.0 * grano) { v -= 0.30; }
 		v += (vnoise(vec2(px.x * 0.03, px.y * 0.12)) - 0.5) * 0.26;
 		int idx = clamp(int(v * 5.0), 0, 4);
 		vec4 col = rampa[idx];
