@@ -1053,7 +1053,8 @@ func peer_de_identidad(identidad: String) -> int:
 # Las que esperan a una PERSONA ("creando" tu personaje, "permiso" de alguien de dentro) no tienen plazo.
 # Si vence (o ENet se rinde antes): se dice y se REINTENTA UNA VEZ, sola, como diga unirse(); si tampoco, se dice que
 # no se ha podido y se para ahi.
-const _PLAZOS_ENTRADA := {"conectando": 15.0, "saludo": _PLAZO_SALUDO, "alta": 10.0, "presentacion": 10.0}
+const _PLAZOS_ENTRADA := {"conectando": 15.0, "saludo": _PLAZO_SALUDO, "alta": 10.0, "presentacion": 10.0,
+	"alta_mudanza": PLAZO_PERMISO + 15.0}   # (07/12) la mudanza espera a que alguien de dentro la acepte (mudanza_sala.gd)
 var _fase_entrada := ""            # "" = no estoy entrando (o ya estoy dentro)
 # Cada fase lleva su numero: el plazo de una VIEJA (salir y volver a entrar en menos de lo que dura) no corta la nueva.
 var _vigilancia := 0

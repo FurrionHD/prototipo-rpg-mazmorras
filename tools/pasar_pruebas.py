@@ -100,6 +100,7 @@ def pruebas_de_tocados(disponibles: list) -> list:
 # Escenas que NO son una prueba por si solas: las lanza otra prueba como segundo proceso.
 AYUDANTES = {
     "prueba_escudo_luz_red_b",   # (06/12) la B de la pareja del escudo de luz
+    "prueba_mudanza_red_cliente",  # (07/12) los dos jugadores de la mudanza
     "prueba_town_dos_cliente",
     "prueba_town_tactico_b",
     "prueba_town_zona_ajena_b",
@@ -126,7 +127,9 @@ def es_de_red(nombre: str) -> bool:
                           # (06/12) magias del mapa por la sala: pareja con B
                           "prueba_escudo_luz_red",
                           # (06/12) va con prueba_con_jugador (sala y jugador): iba con las normales y se colgaba
-                          "prueba_tope_piso"})
+                          "prueba_tope_piso",
+                          # (07/12) la mudanza: sala y dos jugadores
+                          "prueba_mudanza_red"})
 
 # Las que NO son una prueba sin ventana (necesitan pantalla de verdad): no se pasan.
 NO_SIN_VENTANA = {"prueba_rueda_cristales"}
@@ -141,6 +144,7 @@ COMO_SE_LANZA = {
     "prueba_nube_sin_red": NUBE_LOCAL,
     "prueba_sala": NUBE_LOCAL,
     "prueba_sala_dos_jugadores": NUBE_LOCAL,
+    "prueba_mudanza_red": NUBE_LOCAL,
     "prueba_sala_ranura": NUBE_LOCAL,
     "prueba_solo_por_sala": NUBE_LOCAL,
     "prueba_sala_pisos": NUBE_LOCAL,
