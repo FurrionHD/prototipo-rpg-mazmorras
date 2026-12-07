@@ -157,7 +157,12 @@ func _ready() -> void:
 		var capa_antes = Game._active_layer   # (si un bicho de verdad me ha pillado antes, esa pelea ya estaba: no cuenta)
 		Net.peleas.solicitar_pelea(lejano_id)
 		await j._esperar(3.0)
-		_ok(Game._active_layer == capa_antes, "pelea con un bicho a %.0f px: NO se abre" % lejano_d)
+		# (si mientras tanto me pilla un bicho de verdad se abre SU pelea: lo que se mira es que el lejano no entre en ninguna)
+		var su_pelea: int = 0
+		for n in get_tree().get_nodes_in_group("enemy"):
+			if (n as Node).has_meta("net_id") and int(n.get_meta("net_id")) == lejano_id:
+				su_pelea = Net.peleas.pelea_de_enemigo(n)
+		_ok(Game._active_layer == capa_antes or su_pelea == 0, "pelea con un bicho a %.0f px: NO se abre (el esta en la pelea %d)" % [lejano_d, su_pelea])
 		Game.en_pelea.soltar_entrando_en_pelea()
 
 	# 4) VOLVER AL PUEBLO SIN SALIDA (a mitad del piso, sin piedra): cuenta como caida, se pierde el botin

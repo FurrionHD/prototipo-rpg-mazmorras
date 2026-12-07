@@ -82,6 +82,7 @@ func _onda() -> void:
 		if yo == null:
 			return
 		await _colocar(yo, [4.0, 6.0 + r * 2.0, 400.0])
+		await _pegar_detras(yo)
 		_lanzar(ab, t.pies_de(es[0]))
 		if es[0].cargas_control(AT) == 1:
 			estampado = true
@@ -103,6 +104,7 @@ func _rompecorazas() -> void:
 	_ver(m > 1.0 and m <= 1.401, "Contra el acorazado: mas cuanto mas le para su defensa (x%.2f)" % m)
 	_lanzar(ab, t.pies_de(es[0]))
 	_ver(es[0].cargas_control(AT) == 1, "Rompe y marea: 1 de Mareo")
+	await _pegar_detras(yo, 20.0)   # (a 20 px: "pegado" es hasta 45 y con la separacion fija quedaba a 43, segun a donde mirase)
 	ab.efectos_prob_mult = 10.0   # (04/12) que entre seguro: a los pegados va a la mitad y el Minotauro resiste (fallo 2 de 4 vueltas)
 	var n: int = 1 + _lanzar_hasta(ab, t.pies_de(es[0]), func() -> bool: return es[0].has_status(co) and es[1].has_status(co), 14)
 	var c0 = es[0].get_status(co)
@@ -204,3 +206,19 @@ func _temblor() -> void:
 	combat.enemigos._enemy_turn(es[1])
 	_ver(not es[1].is_alive() and not combat._gauge.has(es[1]), "el temblor tumba al que empieza su turno dentro")
 	_ver(combat._state != combat.State.FINISHED, "y la pelea sigue con los demas")
+
+
+# El de detras (es[1]) PEGADO al de delante (es[0]), en la linea que sale de mi (07/12). El ancho de un minotauro cambia segun
+# a donde mire: con la separacion fija de _colocar se quedaba a 80-100 px y lo de "al pegado" salia o no segun hacia donde
+# mirase (Contra la pared).
+func _pegar_detras(yo: Combatant, hueco: float = 2.0) -> void:
+	var dir: Vector2 = (t.pies_de(es[0]) - t.pies_de(yo)).normalized()
+	var detras: Vector2 = t.pies_de(es[0]) + dir * (t.radio_pisa(es[0]) + t.radio_pisa(es[1]) + hueco)
+	for _k in 4:   # (el hueco que mide el juego, hueco_entre, no sale de radio_pisa: se corrige midiendo)
+		t._colocar(es[1], t.cuerpo_de(es[1]), detras - (t.pies_de(es[1]) - t.pos_de(es[1])))
+		await _esperar(1)
+		var falta: float = t.hueco_entre(es[0], es[1]) - hueco
+		if absf(falta) < 2.0:
+			break
+		detras -= dir * falta
+	await _esperar(1)
