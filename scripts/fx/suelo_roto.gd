@@ -199,6 +199,14 @@ const T_LLUVIA_POLILLA := 0.35   # las primeras escamas tocan el suelo
 const _HOJA_POLILLA := {Tipo.SIMA_ANILLO: "anillo60_polvo", Tipo.POLILLA_ORO: "anillo60_oro",
 	Tipo.POLILLA_CENIZA: "anillo60_ceniza", Tipo.POLILLA_ROJO: "anillo70_rojo", Tipo.POLILLA_LLUVIA: "lluvia"}
 
+# (07/12, el jefe) LOS QUE SE DIBUJAN A MANO (minotauro, constructo, fiera, simas, foco del miconido), en PIXEL GRUESO como
+# las magias: no pasaban por la capa de pixel y parecian dibujos.
+static func _grueso(n: Node2D) -> Node2D:
+	if n != null:
+		CapaPixel.meter(n, true)
+	return n
+
+
 static func _polilla(padre: Node, f: CombatFormas.Forma, t: int, espera: float) -> Node2D:
 	return EfectoPixel.lanzar(padre, "polilla", String(_HOJA_POLILLA.get(t, "anillo60_polvo")), f.centro, 0, null,
 		maxf(espera, 0.0), -1.0, maxf(BarridoAire.ritmo, 0.05))
@@ -261,7 +269,7 @@ static func _lanzar_tipo(padre: Node, f: CombatFormas.Forma, t: int, semilla: in
 	if t == Tipo.SLIME_PUAS:
 		return SlimeAire.area(padre, f, SlimeAire.Modo.PUAS, semilla, espera)
 	if t == Tipo.MICONIDO_FOCO:
-		return _FOCO.lanzar(padre, f, espera)
+		return _grueso(_FOCO.lanzar(padre, f, espera))
 	if t == Tipo.AMBAR_BOLA:
 		return AmbarAire.bola(padre, f, semilla, espera)
 	if t >= Tipo.TRENT_RESINA:
@@ -277,15 +285,15 @@ static func _lanzar_tipo(padre: Node, f: CombatFormas.Forma, t: int, semilla: in
 	if t == Tipo.MINO_BARRIDO:
 		return HachaAire.lanzar(padre, f, HachaAire.Modo.HACHAZO, semilla, espera)
 	if t == Tipo.MINO_PISOTON or t == Tipo.MINO_BRAMIDO:
-		return MinotauroAire.area(padre, f, t == Tipo.MINO_BRAMIDO, semilla, espera)
+		return _grueso(MinotauroAire.area(padre, f, t == Tipo.MINO_BRAMIDO, semilla, espera))
 	if t == Tipo.CONSTRUCTO_PETREA:
-		return ConstructoAire.area(padre, f, semilla, espera)
+		return _grueso(ConstructoAire.area(padre, f, semilla, espera))
 	if t == Tipo.CONSTRUCTO_SISMO:
-		return ConstructoAire.area_sismo(padre, f, semilla, espera)
+		return _grueso(ConstructoAire.area_sismo(padre, f, semilla, espera))
 	if t >= Tipo.FIERA_ARROLLA:
-		return FieraAire.area(padre, f, t - Tipo.FIERA_ARROLLA, semilla, espera, n_nucleo)
+		return _grueso(FieraAire.area(padre, f, t - Tipo.FIERA_ARROLLA, semilla, espera, n_nucleo))
 	if t >= Tipo.SIMA_ULTRA:
-		return SimaAire.area(padre, f, t - Tipo.SIMA_ULTRA, semilla, espera)
+		return _grueso(SimaAire.area(padre, f, t - Tipo.SIMA_ULTRA, semilla, espera))
 	if t >= Tipo.INSECTO_TELARANA:
 		return InsectoAire.area(padre, f, t - Tipo.INSECTO_TELARANA, semilla, espera)
 	if t >= Tipo.BESTIA_POLVO:

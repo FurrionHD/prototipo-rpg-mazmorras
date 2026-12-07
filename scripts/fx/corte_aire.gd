@@ -58,7 +58,7 @@ static func lanzar(padre: Node, f: CombatFormas.Forma, semilla: int, espera: flo
 	c.z_index = SueloRoto.Z_SUELO
 	c.process_mode = Node.PROCESS_MODE_ALWAYS
 	padre.add_child(c)
-	CapaPixel.meter(c)   # en pixel art (memoria efectos-pixel-personajes)
+	CapaPixel.meter(c)   # en pixel art (memoria efectos-pixel-personajes). (07/12) FINO: pinta tambien la grieta, que en grueso se rompe a trazos
 	return c
 
 

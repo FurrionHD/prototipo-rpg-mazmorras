@@ -188,6 +188,9 @@ var _filo_on: bool = false
 # fotos, una direccion, al zoom del juego (1,8) y a su velocidad de verdad (cada momento de 1/60 en 1/60); en bucle.
 var _vivo: bool = OS.get_environment("ATAQUES_VIVO") != ""
 const ZOOM_JUEGO := 1.8
+# (07/12) A LA ESCALA DEL JUEGO: en la pelea los efectos corren a CombatFX.RITMO_BASE (0,70), y los de los tuyos ademas
+# entre LENTO_ALIADOS (ritmo_aliados.gd). Con ATAQUES_UNA_VEZ=1 da una vuelta y se cierra (para grabarlo en video).
+var _paso_vivo: float = CombatFX.RITMO_BASE / maxf(float(OS.get_environment("LENTO_ALIADOS")) if OS.get_environment("LENTO_ALIADOS") != "" else 1.0, 0.1) / 60.0
 const DIR_VIVO := 2   # E
 var _filo_ab: AbilityData = null
 var _filo_f = null
@@ -197,7 +200,7 @@ var _forma_huella = null
 var _forma_huella2 = null   # la segunda huella de la misma habilidad (el pisoton de la Carga acorazada)
 var _color_huella: Color = COLOR_HUELLA   # rojo en las de los enemigos
 var _rotulo: Label
-var _yo_fig: ColorRect = null
+var _yo_fig: Node2D = null
 var _figs: Array = []        # las figuras de alrededor (rojas; verdes en las de apoyo)
 
 
@@ -260,15 +263,35 @@ func _losetas(ci: CanvasItem) -> void:
 			ci.draw_rect(Rect2(x, y, 16, 16), Color(0.11, 0.12, 0.14), false, 1.0)
 
 
-func _figura(p: Vector2, col: Color) -> ColorRect:
-	var fig := ColorRect.new()
-	fig.color = col
-	fig.size = Vector2(14, 26)
-	fig.position = p - Vector2(7, 26)
-	fig.z_index = 1024
-	fig.z_as_relative = false
-	add_child(fig)
-	return fig
+# (07/12) MUÑECOS DE VERDAD, no cuadrados (el jefe): tu personaje (azul) y slimes (los rojos), con los pies en 'p'.
+func _figura(p: Vector2, col: Color) -> Node2D:
+	if col != ROJO:
+		var n := Node2D.new()
+		n.global_position = p - Vector2(0.0, PoseJugador.PIES_BAJO_NODO)
+		n.z_index = 1024
+		n.z_as_relative = false
+		add_child(n)
+		var m := MunecoJugador.new()
+		n.add_child(m)
+		var pj: PersonajeData = Game.grupo.lider()
+		m.montar(pj)
+		m.tenir(Game.player_color, Game.player_metalico)
+		m.poner_cara(Game.caras.textura_cuerpo())
+		m.animar(PoseJugador.animacion(Vector2.RIGHT, 0, false))
+		return n
+	var ed: EnemyData = load("res://scenes/actors/enemy/slime.tres")
+	var spr := AnimatedSprite2D.new()
+	spr.sprite_frames = SpritesEnemigo.frames_de(ed, 0.5)
+	var sur: String = SpritesEnemigo.animacion(Vector2.DOWN, false, false)
+	spr.animation = StringName(sur) if spr.sprite_frames.has_animation(sur) else spr.sprite_frames.get_animation_names()[0]
+	spr.scale = Vector2.ONE * SpritesEnemigo.escala_de(ed)
+	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	spr.global_position = p - Vector2(0, 8)
+	spr.z_index = 1024
+	spr.z_as_relative = false
+	add_child(spr)
+	spr.play()
+	return spr
 
 
 func _correr() -> void:
@@ -361,7 +384,7 @@ func _correr() -> void:
 			var tt: float = 0.0
 			while tt <= fin:
 				densos.append(tt)
-				tt += 1.0 / 60.0
+				tt += _paso_vivo
 			tiempos = densos
 		var cols: int = 1 + tiempos.size()
 		# El zoom de toda la hoja: que quepa la forma mas larga de esta habilidad, en cualquier direccion.
@@ -466,7 +489,12 @@ func _correr() -> void:
 					n.set_process(false)
 					sangres.append({"n": n, "t0": antes + SueloRoto.retraso(f_suelo, p, ab.suelo_roto), "hecho": 0.0})
 			for col in tiempos.size():
-				s.set("_t", float(tiempos[col]))
+				# (07/12) EN VIVO, los del suelo que en el juego van en SEGUNDOS DE VERDAD (las grietas y ondas del martillo:
+				# SueloRoto.al_ritmo_de_pelea falso) no se escalan con la pelea: su tiempo es el real (tt / escala).
+				var t_s: float = float(tiempos[col])
+				if _vivo and not SueloRoto.al_ritmo_de_pelea(int(ab.suelo_roto)):
+					t_s /= maxf(_paso_vivo * 60.0, 0.01)
+				s.set("_t", t_s)
 				if is_instance_valid(s_viento):
 					s_viento.set("_t", float(tiempos[col]))
 					for hijo_v in ["_geiser", "_aire", "_atras", "_delante"]:
@@ -497,7 +525,7 @@ func _correr() -> void:
 		if not _vivo:
 			hoja.save_png(ruta)
 		print("[hoja] ", ruta)
-	if _vivo:
+	if _vivo and OS.get_environment("ATAQUES_UNA_VEZ") == "":
 		call_deferred("_correr")   # otra vuelta, hasta que se cierre la ventana
 		return
 	get_tree().quit(0)

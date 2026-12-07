@@ -67,6 +67,10 @@ static func centro_sprite(cuerpo: Node2D, si_no: Vector2) -> Vector2:
 	return si_no
 
 
+# (07/12, el jefe) LOS EFECTOS DE ENEMIGOS, EN PIXEL GRUESO como las magias: los grandes (el aura del Apagaluces) parecian
+# charcos. Salvo estos, que en grueso pierden la forma (los eligio el jefe viendo las laminas de comparar_grueso).
+const FINOS := {"trent": ["raices"], "slime": ["llamarada"]}
+
 static func lanzar(padre: Node, enemigo: String, nombre: String, pos: Vector2, dir: int = 0, seguir: Node2D = null,
 		espera: float = 0.0, dura: float = -1.0, ritmo: float = 1.0, paleta: PackedColorArray = PackedColorArray()) -> EfectoPixel:
 	var d: Dictionary = (_DATOS.HOJAS.get(enemigo, {}) as Dictionary).get(nombre, {})
@@ -97,6 +101,7 @@ static func lanzar(padre: Node, enemigo: String, nombre: String, pos: Vector2, d
 	e._capa(enemigo, nombre, "a", d.get("a"), filas, fila, espejo, Z_ENCIMA)
 	e._poner_marco()
 	e.set_meta("hoja", nombre)
+	CapaPixel.meter(e, not (FINOS.get(enemigo, []) as Array).has(nombre))   # (07/12) grueso, salvo los FINOS
 	return e
 
 

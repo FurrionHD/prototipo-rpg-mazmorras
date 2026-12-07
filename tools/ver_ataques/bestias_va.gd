@@ -116,7 +116,8 @@ func _hojas_bestias(salida: String, pedidas: String, bestia: String) -> void:
 	_va._yo_fig.visible = false
 	_va._color_huella = Color(1.0, 0.3, 0.25)
 	for fg in _va._figs:
-		(fg as ColorRect).color = AZUL
+		if fg is ColorRect:   # (07/12: ahora son slimes de verdad; los de apoyo ya no se tiñen)
+			(fg as ColorRect).color = AZUL
 	var ed: EnemyData = load("res://scenes/actors/enemy/%s.tres" % bestia)
 	var cuerpo := Node2D.new()
 	cuerpo.z_index = Game.Z_PERSONAJES   # como en el juego (enemy.gd): lo de detras de los cuerpos se tapa
@@ -265,7 +266,7 @@ func _hojas_bestias(salida: String, pedidas: String, bestia: String) -> void:
 			var frente: float = load("res://scripts/ui/combat_tactico.gd")._TFormasGolpe.frente_dibujo(cuerpo, yo, dvec)
 			var pisa_d: float = maxf(pisa, frente)
 			# La figura que recibe el mordisco suelto (en el juego, uno de los tuyos).
-			var fig_presa: ColorRect = null
+			var fig_presa: Node2D = null
 			var sobre_si: bool = modo_i == InsectoAire.Modo.CAPARAZON
 			if (nom == "basico" or sin_huella) and not sobre_si:
 				fig_presa = _va._figura(yo + dvec * (pisa_d + alcance * 0.7 + 7.0) + Vector2(0, 13), AZUL)
@@ -309,7 +310,7 @@ func _hojas_bestias(salida: String, pedidas: String, bestia: String) -> void:
 						sitios = [f.centro + Vector2(-f.radio * 0.4, 0.0), f.centro + Vector2(f.radio * 0.4, 0.0)]
 					for sitio in sitios:
 						var pies_p: Vector2 = (sitio as Vector2) + Vector2(0, 13)
-						var fp: ColorRect = _va._figura(pies_p, AZUL)
+						var fp: Node2D = _va._figura(pies_p, AZUL)
 						fp.z_index = Game.Z_PERSONAJES
 						presas_extra.append(fp)
 						cajas.append(Rect2(pies_p - Vector2(7, 26), Vector2(14, 26)))
@@ -351,7 +352,7 @@ func _hojas_bestias(salida: String, pedidas: String, bestia: String) -> void:
 			if modo_b == BestiaAire.Modo.TEMBLOR:
 				for i in cajas.size():
 					var rt: Rect2 = cajas[i]
-					var fig_t: ColorRect = null
+					var fig_t: Node2D = null
 					for q in _va._enemigos.size():
 						if rt.has_point((_va._enemigos[q] as Vector2) - Vector2(0, 13)):
 							fig_t = _va._figs[q]
@@ -427,9 +428,9 @@ func _hojas_bestias(salida: String, pedidas: String, bestia: String) -> void:
 			if modo_f == FieraAire.Modo.MIRADA:
 				for i in cajas.size():
 					var rmi: Rect2 = cajas[i]
-					var fig_m: ColorRect = null
+					var fig_m: Node2D = null
 					for fg in _va._figs + presas_extra:
-						if rmi.has_point((fg as ColorRect).position + Vector2(7, 13)):
+						if rmi.has_point((fg as Node2D).position):
 							fig_m = fg
 					piezas.append({"n": FieraAire.sobre_cuerpo(_va, modo_f, bulto.get_center(), rmi, semilla + i, 0.0, 1.0,
 						bulto.size.x, ed.color_visual(0.5), 0.0, fig_m), "t0": SueloRoto.retraso(f, _va.magia_va._pies_caja(rmi), ab.suelo_roto),
@@ -463,10 +464,10 @@ func _hojas_bestias(salida: String, pedidas: String, bestia: String) -> void:
 				if fin_carga != Vector2.INF and not ab.recorre:
 					t0 = maxf(t0, BestiaAire.T_ESTELA)
 				# La Cornada levanta a su figura (la del anillo, o la presa puesta dentro del cono).
-				var fig_g: ColorRect = null
+				var fig_g: Node2D = null
 				if modo_b == BestiaAire.Modo.CORNADA:
 					for fg in _va._figs + presas_extra:
-						if rg.has_point((fg as ColorRect).position + Vector2(7, 13)):
+						if rg.has_point((fg as Node2D).position):
 							fig_g = fg
 				if modo_f == FieraAire.Modo.PLACA:
 					# El caparazon: el destello va SOBRE ELLA, desde la figura que le pega de frente.
@@ -496,10 +497,10 @@ func _hojas_bestias(salida: String, pedidas: String, bestia: String) -> void:
 						FieraAire.Modo.YUGULAR: espera_f = _TACTICO._TAtaqueEnemigo.T_SALTO_BICHO
 						FieraAire.Modo.TENTACULO: espera_f = 0.16
 					var desde_f: Vector2 = bulto0.get_center() if modo_f == FieraAire.Modo.YUGULAR else bulto.get_center()
-					var fig_f: ColorRect = null
+					var fig_f: Node2D = null
 					if modo_f == FieraAire.Modo.DENTELLADA:
 						for fg in _va._figs + presas_extra + ([fig_presa] if fig_presa != null else []):
-							if rg.has_point((fg as ColorRect).position + Vector2(7, 13)):
+							if rg.has_point((fg as Node2D).position):
 								fig_f = fg
 					piezas.append({"n": FieraAire.sobre_cuerpo(_va, modo_f, desde_f, rg, semilla + g,
 						espera_f, 1.0, bulto.size.x, ed.color_visual(0.5),
@@ -657,8 +658,8 @@ func _hojas_aura_fria(salida: String) -> void:
 	BarridoAire.ritmo = 1.0
 	var yo := Vector2.ZERO
 	for fg in _va._figs:
-		(fg as ColorRect).visible = false
-	_va._yo_fig.color = AZUL
+		(fg as CanvasItem).visible = false
+	_va._yo_fig.modulate = Color.WHITE
 	var ed: EnemyData = load("res://scenes/actors/enemy/slime_profundo.tres")
 	for cual in ["neblina", "destello", "anemona"]:
 		var mut: StringName = &"arrecife" if cual == "anemona" else &"escarcha"
@@ -759,8 +760,8 @@ func _hojas_rey(salida: String) -> void:
 	BarridoAire.ritmo = 1.0
 	var yo := Vector2.ZERO
 	for fg in _va._figs:
-		(fg as ColorRect).visible = false
-	_va._yo_fig.color = AZUL
+		(fg as CanvasItem).visible = false
+	_va._yo_fig.modulate = Color.WHITE
 	var ed: EnemyData = load("res://scenes/actors/enemy/rey_slime.tres")
 	var ed_s: EnemyData = load("res://scenes/actors/enemy/slime.tres")
 	for cual in ["decreto", "tributo", "clavadas", "pedazos"]:

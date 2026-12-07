@@ -28,6 +28,10 @@ const BITS := BIT_SUELO | BIT_AIRE | BIT_SUELO_G | BIT_AIRE_G
 # Cuantas celdas mide cada pixel de las magias (1 = como lo demas). CAPA_GRUESO=n lo cambia (las laminas de comparar).
 static var grueso_magia: int = int(OS.get_environment("CAPA_GRUESO")) if OS.get_environment("CAPA_GRUESO") != "" else 2
 const SHADER := preload("res://scripts/fx/pixelar.gdshader")
+# (07/12) SOLO LAMINAS: con CAPA_TODO_GRUESO=1 TODO va a los lienzos gruesos (los ataques de las armas como las magias), para
+# compararlos con el jefe antes de decidir (memoria efectos-a-pixel-art). En el juego, apagado.
+static var todo_grueso: bool = OS.get_environment("CAPA_TODO_GRUESO") == "1"
+static var todo_fino: bool = OS.get_environment("CAPA_TODO_FINO") == "1"   # (y al reves: todo fino, como era)
 # El lienzo se pinta al DOBLE y cada celda se queda con lo mas fuerte de sus 4 subpixeles: un rayo de menos de una
 # celda de grueso sale como linea continua de 1 celda, no en puntos sueltos (pixelar.gdshader).
 const SUB := 2
@@ -47,6 +51,7 @@ static var tinte: Color = Color.WHITE
 
 # 'grueso' = es una MAGIA: a los lienzos gruesos (grueso_magia celdas por pixel).
 static func meter(efecto: Node, grueso: bool = false) -> void:
+	grueso = (grueso or todo_grueso) and not todo_fino
 	if tinte != Color.WHITE and efecto is CanvasItem and is_instance_valid(efecto):
 		(efecto as CanvasItem).modulate *= tinte
 	if efecto == null or not is_instance_valid(efecto) or not efecto.is_inside_tree() or efecto.has_meta(&"pixel"):

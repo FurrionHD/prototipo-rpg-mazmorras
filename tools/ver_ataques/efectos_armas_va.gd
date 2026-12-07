@@ -360,12 +360,13 @@ func _efecto_espada(ab: AbilityData, nom: String, f, fila: int, hoja: Image, tie
 		if pz["n"] != null:
 			(pz["n"] as Node).set_process(false)
 	for fg in _va._figs:
-		(fg as ColorRect).color = VERDE if nom in APOYO_ALIADOS else Mod.ROJO
+		if fg is ColorRect:   # (07/12: ahora son slimes de verdad; los de apoyo ya no se tiñen)
+			(fg as ColorRect).color = VERDE if nom in APOYO_ALIADOS else Mod.ROJO
 	for col in tiempos.size():
 		var t: float = float(tiempos[col])
 		# La Guardia de carne: tu, mas grande y rojizo (en el juego, el muñeco mientras dure).
 		if nom == "guardia_de_carne":
-			_va._yo_fig.color = Color(0.35, 0.6, 1.0).lerp(Color(0.9, 0.45, 0.5), 0.6) if t > 0.0 else Color(0.35, 0.6, 1.0)
+			_va._yo_fig.modulate = Color.WHITE.lerp(Color(0.9, 0.45, 0.5), 0.6) if t > 0.0 else Color.WHITE
 			_va._yo_fig.scale = Vector2.ONE * (1.12 if t > 0.0 else 1.0)
 		for pz in piezas:
 			var n: Node2D = pz["n"]
@@ -394,10 +395,11 @@ func _efecto_espada(ab: AbilityData, nom: String, f, fila: int, hoja: Image, tie
 		if pz["n"] != null:
 			(pz["n"] as Node).queue_free()
 	_va._yo_fig.position = yo - Vector2(7, 26)
-	_va._yo_fig.color = Color(0.35, 0.6, 1.0)
+	_va._yo_fig.modulate = Color.WHITE
 	_va._yo_fig.scale = Vector2.ONE
 	for fg in _va._figs:
-		(fg as ColorRect).color = Mod.ROJO
+		if fg is ColorRect:   # (07/12: ahora son slimes de verdad; los de apoyo ya no se tiñen)
+			(fg as ColorRect).color = Mod.ROJO
 	await _va.get_tree().process_frame
 
 
@@ -470,7 +472,8 @@ func _efecto_maza(ab: AbilityData, nom: String, dual: bool, f, fila: int, hoja: 
 		if pz["n"] != null:
 			(pz["n"] as Node).set_process(false)
 	for fg in _va._figs:
-		(fg as ColorRect).color = VERDE if nom in APOYO_ALIADOS else Mod.ROJO
+		if fg is ColorRect:   # (07/12: ahora son slimes de verdad; los de apoyo ya no se tiñen)
+			(fg as ColorRect).color = VERDE if nom in APOYO_ALIADOS else Mod.ROJO
 	for col in tiempos.size():
 		var t: float = float(tiempos[col])
 		for pz in piezas:
@@ -485,15 +488,16 @@ func _efecto_maza(ab: AbilityData, nom: String, dual: bool, f, fila: int, hoja: 
 					(su as Node2D).queue_redraw()
 		for ps in pasos:
 			var u: float = clampf(t / 0.16, 0.0, 1.0)
-			(ps["fig"] as ColorRect).position = (ps["de"] as Vector2).lerp(ps["a"], u) - Vector2(7, 26)
+			(ps["fig"] as Node2D).position = (ps["de"] as Vector2).lerp(ps["a"], u) - Vector2(0, 8)
 		await _va.magia_va._viñeta(hoja, col + 1, fila, "%s%s · %s · %.2f s" % [ab.nombre, " (dos mazas)" if dual else "", dir_n, t])
 	for pz in piezas:
 		if pz["n"] != null:
 			(pz["n"] as Node).queue_free()
 	for ps in pasos:
-		(ps["fig"] as ColorRect).position = (ps["de"] as Vector2) - Vector2(7, 26)
+		(ps["fig"] as Node2D).position = (ps["de"] as Vector2) - Vector2(0, 8)
 	for fg in _va._figs:
-		(fg as ColorRect).color = Mod.ROJO
+		if fg is ColorRect:   # (07/12: ahora son slimes de verdad; los de apoyo ya no se tiñen)
+			(fg as ColorRect).color = Mod.ROJO
 	await _va.get_tree().process_frame
 
 
@@ -562,12 +566,13 @@ func _efecto_baston(ab: AbilityData, nom: String, f, fila: int, hoja: Image, tie
 		if pz["n"] != null:
 			(pz["n"] as Node).set_process(false)
 	for fg in _va._figs:
-		(fg as ColorRect).color = VERDE if nom in APOYO_ALIADOS else Mod.ROJO
+		if fg is ColorRect:   # (07/12: ahora son slimes de verdad; los de apoyo ya no se tiñen)
+			(fg as ColorRect).color = VERDE if nom in APOYO_ALIADOS else Mod.ROJO
 	for col in tiempos.size():
 		var t: float = float(tiempos[col])
 		# El Velo: tu figura medio transparente en cuanto la sombra te ha tapado (el Sigilo, en el juego).
 		if nom == "velo_umbrio":
-			_va._yo_fig.color = Color(0.35, 0.6, 1.0, 0.45 if t > BastonAire.T_CAE_VELO else 1.0)
+			_va._yo_fig.modulate = Color(1.0, 1.0, 1.0, 0.45 if t > BastonAire.T_CAE_VELO else 1.0)
 		for pz in piezas:
 			var n: Node2D = pz["n"]
 			if n == null:
@@ -580,14 +585,15 @@ func _efecto_baston(ab: AbilityData, nom: String, f, fila: int, hoja: Image, tie
 					(su as Node2D).queue_redraw()
 		for ps in pasos:
 			var u: float = clampf((t - float(ps["t0"])) / 0.12, 0.0, 1.0)
-			(ps["fig"] as ColorRect).position = (ps["de"] as Vector2).lerp(ps["a"], u) - Vector2(7, 26)
+			(ps["fig"] as Node2D).position = (ps["de"] as Vector2).lerp(ps["a"], u) - Vector2(0, 8)
 		await _va.magia_va._viñeta(hoja, col + 1, fila, "%s · %s · %.2f s" % [ab.nombre, dir_n, t])
 	for pz in piezas:
 		if pz["n"] != null:
 			(pz["n"] as Node).queue_free()
 	for ps in pasos:
-		(ps["fig"] as ColorRect).position = (ps["de"] as Vector2) - Vector2(7, 26)
+		(ps["fig"] as Node2D).position = (ps["de"] as Vector2) - Vector2(0, 8)
 	for fg in _va._figs:
-		(fg as ColorRect).color = Mod.ROJO
-	_va._yo_fig.color = Color(0.35, 0.6, 1.0)
+		if fg is ColorRect:   # (07/12: ahora son slimes de verdad; los de apoyo ya no se tiñen)
+			(fg as ColorRect).color = Mod.ROJO
+	_va._yo_fig.modulate = Color.WHITE
 	await _va.get_tree().process_frame

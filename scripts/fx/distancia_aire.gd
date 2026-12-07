@@ -182,7 +182,7 @@ static func disparo(padre: Node, m: int, desde: Vector2, caja: Rect2, cuerpo: No
 		_cadena_activa = false
 	d.add_to_group(GRUPO_VUELO)
 	padre.add_child(d)
-	CapaPixel.meter(d)   # en pixel art (memoria efectos-pixel-personajes)
+	CapaPixel.meter(d, true)   # en pixel art (memoria efectos-pixel-personajes)   (07/12: grueso, como las magias; las grietas del suelo, finas)
 	return d
 
 
