@@ -33,6 +33,7 @@ float hash2(vec2 p) {
 // derivan despacio en direcciones distintas, y en PIXEL: solo los tonos de la rampa del agua, a pixeles gordos y con TRAMADO
 // entre tono y tono (como a mano), sin degradados. 'fondo' apagado = la capa usa su baldosa (el hondo del lago).
 uniform bool fondo = true;
+uniform sampler2D hondura : filter_linear, repeat_disable;   // 0 orilla .. 1 hondo (agua_forma.gd)
 // (los tonos sueltos y no en lista: la lista de colores llegaba a ceros y el agua salia negra)
 uniform vec4 tono0 : source_color;
 uniform vec4 tono1 : source_color;
@@ -53,16 +54,22 @@ float manchas(vec2 p) {
 
 vec4 color_fondo(vec2 px) {
 	float t = TIME;
-	float a = manchas(px * 0.022 + vec2(t * 0.045, t * 0.018));
-	float b = manchas(px * 0.041 + vec2(-t * 0.03, t * 0.05) + 31.0);
+	float a = manchas(px * 0.022 + vec2(t * 0.09, t * 0.036));
+	float b = manchas(px * 0.041 + vec2(-t * 0.06, t * 0.1) + 31.0);
 	float v = a * 0.6 + b * 0.4;
 	// tramado 2x2 (Bayer) en la rejilla de pixeles gordos: el paso de un tono a otro se hace a pixeles sueltos
 	vec2 g = floor(px / grano);
 	float bayer = (mod(g.x, 2.0) * 2.0 + mod(g.y, 2.0) * 3.0 - mod(g.x, 2.0) * mod(g.y, 2.0) * 4.0) / 4.0 - 0.375;
-	// (07/12: probado orilla/medio/profundo por un mapa de profundidad y el jefe prefirio esto)
-	float q = clamp((v - 0.22) * 1.6 + bayer * 0.22, 0.0, 0.999);
-	int i = 1 + int(q * 3.0);
-	return i <= 1 ? tono1 : (i == 2 ? tono2 : tono3);
+	// (08/12, el jefe: "este, con mas movimiento y menos claros los colores") ORILLA, MEDIO y PROFUNDO por la distancia a la
+	// orilla, un tono mas oscuros que la primera prueba; las manchas pesan mas (los limites entre zonas se mueven de verdad).
+	float h = texture(hondura, px / tam_px).r;
+	float z = h * 2.6 + (v - 0.5) * 1.5 + bayer * 0.35;
+	// (08/12, el jefe: "mas movimiento y mas colores en estas zonas") DENTRO de cada zona, dos tonos mezclados por unas
+	// manchas mas pequeñas y mas rapidas (con tramado): la zona ya no es un color plano
+	float m = manchas(px * 0.07 + vec2(t * 0.16, -t * 0.11) + 77.0) + bayer * 0.3;
+	if (z < 0.5) { return m > 0.78 ? tono3 : tono2; }      // la orilla (sin ondas: "fluctuaciones raras", el jefe)
+	if (z < 1.35) { return m > 0.62 ? tono2 : tono1; }      // el medio
+	return m > 0.66 ? tono1 : tono0;                          // lo profundo
 }
 
 // (07/12) LOS BRILLOS del agua tranquila: rayas cortas horizontales (1-3 pixeles gordos), sueltas, que aparecen, brillan y

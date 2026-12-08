@@ -84,7 +84,14 @@ func _correr() -> void:
 func _con_lago(d: SaveData) -> void:
 	var piso: int = int(OS.get_environment("VER_PISO")) if OS.get_environment("VER_PISO") != "" else 1
 	var s: int = d.semilla_mundo
-	while not preload("res://scripts/world/piso/estanque_recolectables.gd").hay_lago(s, piso, 0.35):
+	# VER_SALTO=n: se salta las n primeras semillas con lago (para ver pisos distintos)
+	var saltar: int = int(OS.get_environment("VER_SALTO")) if OS.get_environment("VER_SALTO") != "" else 0
+	while true:
+		while not preload("res://scripts/world/piso/estanque_recolectables.gd").hay_lago(s, piso, 0.35):
+			s += 1
+		if saltar <= 0:
+			break
+		saltar -= 1
 		s += 1
 	d.semilla_mundo = s
 	print("[ver] semilla del mundo con lago en el piso %d: %d" % [piso, s])

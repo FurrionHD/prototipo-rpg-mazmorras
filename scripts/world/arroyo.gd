@@ -18,6 +18,7 @@ const ANCHO_NACE := 7           # y al nacer, con este
 const NACE_LARGO := 5           # las celdas del principio que nacen anchas
 const PUENTE_CADA := 24         # un puente de mas cada tantas celdas de cauce (con suerte)
 const PUENTE_PROB := 0.45
+const PUENTE_SEPARACION := 8   # celdas de cauce entre un cruce de adorno y cualquier otro
 const PUENTE_LARGO := 3         # celdas de cauce que cubre un puente (su ANCHO de paso)
 const FRENA_DESDE := 22         # celdas antes del lago en que la corriente empieza a frenar
 const FRENO_NIVELES := 4        # escalones del freno (TerrenoSprites.FRENO: lo que se alarga la animacion en cada uno)
@@ -242,7 +243,9 @@ static func _puentes(gen: DungeonGenerator, out: Dictionary, lago: Dictionary, r
 	for i in range(3, camino.size() - 4):
 		var a: Vector2i = camino[i] - camino[i - 1]
 		var b: Vector2i = camino[i + 1] - camino[i]
-		if a != b:
+		# (08/12, el jefe: "¿este puente para quien es?": uno cayo en una curva, medio sobre tierra) RECTO DE VERDAD: el mismo
+		# rumbo dos celdas antes y dos despues
+		if a != b or camino[i - 1] - camino[i - 2] != a or camino[i + 2] - camino[i + 1] != a:
 			continue   # (07/12) en tramo recto; donde BAJA lleva ARCO y donde va de lado, PASADERAS (puente_sprites.gd)
 		var lado := Vector2i(a.y, a.x)   # perpendicular
 		if _orilla(gen, agua, lago, camino[i], lado) and _orilla(gen, agua, lago, camino[i], -lado):
@@ -275,7 +278,11 @@ static func _puentes(gen: DungeonGenerator, out: Dictionary, lago: Dictionary, r
 		if cerca:
 			ultimo = i
 			continue
-		if i - ultimo >= PUENTE_CADA and rng.randf() < PUENTE_PROB:
+		var lejos: bool = true   # (los de adorno, a PUENTE_SEPARACION celdas de cualquier otro cruce)
+		for cr in out["cruces"]:
+			if absi(camino.find(cr["centro"]) - i) < PUENTE_SEPARACION:
+				lejos = false
+		if lejos and i - ultimo >= PUENTE_CADA and rng.randf() < PUENTE_PROB:
 			for c in _celdas_puente(camino, agua, i):
 				puentes[c] = true
 			_apuntar_cruce(out, i)

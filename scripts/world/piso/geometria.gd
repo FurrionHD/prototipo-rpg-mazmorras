@@ -272,11 +272,14 @@ func _decorar() -> void:
 		var quieta: Dictionary = f["rio"].duplicate()
 		quieta.merge(f["lago"])
 		_pintar_capa("lago", quieta, sem, f["todo"])
-		_pintar_capa("hondo", _piso.estanque_recolectables._celdas_hondo, sem)
+		# (lo hondo del lago sale del mapa de profundidad de la tarjeta: su velo de baldosas no se pinta)
 		for capa in ["agua", "lago", "hondo"]:
 			var tml: TileMapLayer = _piso.avisos_piso._tm.get(capa, null)
 			if tml != null:
 				tml.material = f["material_hondo"] if capa == "hondo" else f["material"]
+		# (08/12, el agua ya esta: "en esa ultima estaba encerrado") LOS CRUCES encima: arco donde el arroyo baja, pasaderas
+		# donde va de lado. Sin dibujarlos se podia pasar por ellos pero no se veia por donde.
+		_TCruces.poner(_piso._geo, d.cruces, tramo_agua, sem)
 	else:
 		_pintar_capa("agua", d.agua, sem, lamina, d.agua_dir)
 		_pintar_capa("lago", _piso.estanque_recolectables._celdas_lago, sem, lamina)

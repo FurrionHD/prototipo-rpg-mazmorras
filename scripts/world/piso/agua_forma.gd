@@ -37,6 +37,7 @@ static func preparar(gen: DungeonGenerator, agua: Dictionary, lago: Dictionary, 
 	var todo: Dictionary = rio.duplicate()
 	todo.merge(charco)
 	var flujo: Image = _flujo(gen, agua, lago, dirs, lento)
+	var hondura: Image = _hondura(gen, agua, lago)
 	# El campo: el agua es "suelo" (0) y lo demas "roca" (1) para la funcion de la roca.
 	var s := PackedByteArray()
 	s.resize(gen.ancho * gen.alto)
@@ -53,6 +54,7 @@ static func preparar(gen: DungeonGenerator, agua: Dictionary, lago: Dictionary, 
 	mat.set_shader_parameter("grano", float(preload("res://scripts/fx/terreno_grueso.gd").grano()))
 	mat.set_shader_parameter("orilla", ESPUMA)
 	mat.set_shader_parameter("flujo", ImageTexture.create_from_image(flujo))
+	mat.set_shader_parameter("hondura", ImageTexture.create_from_image(hondura))
 	mat.set_shader_parameter("luz_agua", rampa[4])
 	for k in 5:
 		mat.set_shader_parameter("tono%d" % k, rampa[k])
@@ -116,4 +118,34 @@ static func _flujo(gen: DungeonGenerator, agua: Dictionary, lago: Dictionary, di
 				dist[v] = d + 1
 				de[v] = (r + Vector2(l) * 0.35).normalized()   # (se abre en abanico)
 				cola.append(v)
+	return img
+
+
+# --- LA PROFUNDIDAD (08/12, el jefe: orilla, medio y profundo): a cuantas celdas esta cada celda de agua de la tierra
+# (0 = pegada a la orilla .. 1 = HONDO_CELDAS o mas), leida con filtro en la tarjeta.
+const HONDO_CELDAS := 3.5
+
+static func _hondura(gen: DungeonGenerator, agua: Dictionary, lago: Dictionary) -> Image:
+	var img := Image.create(gen.ancho, gen.alto, false, Image.FORMAT_L8)
+	var dist: Dictionary = {}
+	var cola: Array = []
+	for d in [agua, lago]:
+		for c in d:
+			for l in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var v: Vector2i = c + l
+				if not agua.has(v) and not lago.has(v) and not dist.has(c):
+					dist[c] = 1
+					cola.append(c)
+	var k: int = 0
+	while k < cola.size():
+		var c: Vector2i = cola[k]
+		k += 1
+		for l in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var v: Vector2i = c + l
+			if (agua.has(v) or lago.has(v)) and not dist.has(v):
+				dist[v] = int(dist[c]) + 1
+				cola.append(v)
+	for c in dist:
+		var h: float = clampf(float(int(dist[c]) - 1) / HONDO_CELDAS, 0.0, 1.0)
+		img.set_pixel(c.x, c.y, Color(h, h, h))
 	return img
