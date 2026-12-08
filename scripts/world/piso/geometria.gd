@@ -113,7 +113,8 @@ func _construir_geometria() -> void:
 				# salia un azulejo plano y claro que parecia un fallo grafico: una celda de pared con
 				# los cuatro lados expuestos no tiene forma de piedra suelta.
 				suelo.set_cell(c, fte, TerrenoSprites.celda_para("suelo", c, 0, sem))
-				_piso.avisos_piso._tm["columna"].set_cell(c, fte, TerrenoSprites.celda_para("columna", c, 0, sem))
+				if not _piso.ambiente_celdas.has(c):   # (08/12) la de ambientacion trae su dibujo (piso/ambiente.gd)
+					_piso.avisos_piso._tm["columna"].set_cell(c, fte, TerrenoSprites.celda_para("columna", c, 0, sem))
 			elif _piso.gen.es_suelo(c):
 				suelo.set_cell(c, fte, TerrenoSprites.celda_para("suelo", c, 0, sem))
 			elif DungeonGenerator.CUEVA:

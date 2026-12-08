@@ -343,6 +343,7 @@ func _construir(por_la_bajada: bool = false) -> void:
 	# despues leyendo esa rejilla. Puestas mas tarde, cada uno de esos sistemas tendria que
 	# enterarse por su cuenta.
 	actores._sembrar_formaciones()
+	_TAmbiente.sembrar(self)   # (08/12) los objetos GRANDES de ambientacion: chocan como las formaciones (piso/ambiente.gd)
 
 	# Se arranca en limpio: lo agotado del mundo lo trae Net al construir (celda_agotada_sesion), y los
 	# nonces igual (nonce_celda_sesion).
@@ -489,6 +490,8 @@ var _celdas_flor: Dictionary = {}
 var _celdas_formacion: Array[Vector2i] = []
 # Las mismas, como diccionario, para preguntarlo rapido dentro del bucle que pinta el piso entero.
 var _es_formacion: Dictionary = {}
+const _TAmbiente := preload("res://scripts/world/piso/ambiente.gd")
+var ambiente_celdas: Dictionary = {}   # (08/12) celda -> objeto grande de ambientacion (piso/ambiente.gd)
 
 var _boss_cartel: Label = null
 const _FX_PARTO := preload("res://scripts/world/wall_birth_fx.gd")

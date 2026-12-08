@@ -198,6 +198,7 @@ func _colocar_recolectables() -> void:
 		maderas, " enredaderas (", _piso._agotados.size(), " ya recolectadas)")
 	print("[mazmorra] despensa: ", sal, " de sal y ", silvestres, " silvestres")
 	print("[mazmorra] carbon: ", carbon, " vetas")
+	_TAmbiente.pintar(_piso)   # (08/12) y la ambientacion, ya con el musgo y lo cogido (piso/ambiente.gd)
 	if _piso.tabla_vetas != null:
 		print("[mazmorra] vetas del piso: ", _piso.tabla_vetas.resumen(_piso._numero()))
 	if _piso.tabla_plantas != null:
@@ -400,6 +401,7 @@ func _tabla_de_tipo(tipo: int) -> MaterialTable:
 # golpe delante del jugador cantaria mucho); al generar el piso no hace falta.
 const _TMena := preload("res://scripts/world/mena_aspecto.gd")
 const _TBosques := preload("res://scripts/world/piso/bosquecillos.gd")
+const _TAmbiente := preload("res://scripts/world/piso/ambiente.gd")
 
 
 func _instanciar_nodo(tipo: int, celda: Vector2i, m: MaterialData, brotando: bool) -> void:
@@ -417,6 +419,16 @@ func _instanciar_nodo(tipo: int, celda: Vector2i, m: MaterialData, brotando: boo
 	var mundo: Node = _piso.get_parent()
 	if mundo == null:
 		mundo = _piso
+	# (08/12, el jefe: "problema con este arbol y su ordenacion") los ARBOLES, en un contenedor que los ordena por su pie:
+	# el de mas abajo se pinta delante (si no, iban en el orden en que nacian y uno de atras tapaba al de delante).
+	if tipo == 2:
+		var bosque: Node = mundo.get_node_or_null("ArbolesOrdenados")
+		if bosque == null:
+			bosque = Node2D.new()
+			bosque.name = "ArbolesOrdenados"
+			(bosque as Node2D).y_sort_enabled = true
+			mundo.add_child(bosque)
+		mundo = bosque
 	mundo.add_child(nodo)
 	nodo.global_position = _piso.gen.centro_px(celda)
 
