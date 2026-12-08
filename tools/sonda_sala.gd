@@ -175,6 +175,17 @@ func _pelea() -> Node:
 
 
 func _hacer_orden(orden: String, nombre: String) -> String:
+	# (07/12) PARA LAS FOTOS DE UN PISO (tools/ver_piso_cueva): se cierran las peleas y se van todos los bichos (al salir del
+	# arbol avisan a los espejos con baja_enemigo). Va antes de mirar la pelea: no la necesita.
+	if orden == "vaciar_piso":
+		for pe in Net.peleas._peleas.values():
+			if is_instance_valid(pe):
+				Net.peleas.cerrar_pelea([], pe)
+		var n: int = 0
+		for e in get_tree().get_nodes_in_group("enemy"):
+			e.queue_free()
+			n += 1
+		return "vaciado_%d" % n
 	var p: Node = _pelea()
 	if p == null:
 		return "sin_pelea"

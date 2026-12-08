@@ -6,6 +6,9 @@ extends RefCounted
 
 const Mod = preload("res://scripts/world/dungeon_floor.gd")
 const _TRoca = preload("res://scripts/world/piso/roca_suave.gd")
+const _TChoqueAgua = preload("res://scripts/world/piso/choque_agua.gd")
+const _TCruces = preload("res://scripts/world/piso/cruces_agua.gd")
+const _TAguaForma = preload("res://scripts/world/piso/agua_forma.gd")
 
 var _piso   # la capa que pinta (un Node: no cuenta referencias, no hay circulo)
 
@@ -255,11 +258,31 @@ func _decorar() -> void:
 	# EL AGUA, con su RUMBO: cada celda del cauce sabe hacia donde corre (Decorado.agua_dir) y la
 	# baldosa se coloca girada hacia alli. Antes se pintaban todas como venian del atlas, o sea
 	# corriendo hacia abajo, y un tramo que iba de lado se veia con la corriente cruzada.
-	_pintar_capa("agua", _piso.avisos_piso._celdas_agua, sem, lamina, d.agua_dir)
-	_pintar_capa("lago", _piso.estanque_recolectables._celdas_lago, sem, lamina)
-	# El fondo del lago va DETRAS de las dos: es un velo que ahonda el agua, y tiene que quedar
-	# debajo de todo lo demas que se pinte encima.
-	_pintar_capa("hondo", _piso.estanque_recolectables._celdas_hondo, sem)
+	if DungeonGenerator.CUEVA:
+		_TChoqueAgua.poner(_piso._geo, d.agua, d.puentes, d.lago)   # (07/12) el arroyo no se pisa (salvo la orilla y los puentes)
+	if DungeonGenerator.CUEVA:
+		# (07/12, el jefe: "prepara el agua para las formas de la mazmorra nueva") las MISMAS baldosas, recortadas por un
+		# contorno suave (agua_forma.gd): orilla en curva, a pixel gordo. Los cruces (cruces_agua.gd) esperan a que el agua
+		# este bien ("si metemos los puentes sin modificar esto primero no nos sirve de nada").
+		var tramo_agua: String = TerrenoSprites.tramos_de(_piso._piso_estilo())[0]
+		var f: Dictionary = _TAguaForma.preparar(_piso.gen, d.agua, d.lago, d.agua_dir, d.agua_lento,
+			TerrenoSprites._rampa(tramo_agua, "agua"), TerrenoSprites._rampa(tramo_agua, "suelo"))
+		# (07/12) UNA SOLA AGUA: el arroyo con las baldosas tranquilas del lago (sin junta en la desembocadura); la corriente
+		# la ponen las rayitas de la tarjeta (agua_forma.gdshader).
+		var quieta: Dictionary = f["rio"].duplicate()
+		quieta.merge(f["lago"])
+		_pintar_capa("lago", quieta, sem, f["todo"])
+		_pintar_capa("hondo", _piso.estanque_recolectables._celdas_hondo, sem)
+		for capa in ["agua", "lago", "hondo"]:
+			var tml: TileMapLayer = _piso.avisos_piso._tm.get(capa, null)
+			if tml != null:
+				tml.material = f["material_hondo"] if capa == "hondo" else f["material"]
+	else:
+		_pintar_capa("agua", d.agua, sem, lamina, d.agua_dir)
+		_pintar_capa("lago", _piso.estanque_recolectables._celdas_lago, sem, lamina)
+		# El fondo del lago va DETRAS de las dos: es un velo que ahonda el agua, y tiene que quedar
+		# debajo de todo lo demas que se pinte encima.
+		_pintar_capa("hondo", _piso.estanque_recolectables._celdas_hondo, sem)
 	_pintar_capa("sumidero", _piso.avisos_piso._celdas_sumidero, sem)
 	_pintar_capa("musgo", _celdas_musgo, sem)
 	# La flor va DESPUES del musgo: crece en el.
@@ -414,7 +437,7 @@ func freno_en(pos: Vector2) -> float:
 # riachuelo va a donde va, asi que se coloca GIRADA hacia su rumbo (ver TerrenoSprites.giro_para).
 # Sin direcciones, todo se pinta como siempre.
 func _pintar_capa(capa: String, celdas: Dictionary, sem: int, contra: Dictionary = {},
-		dirs: Dictionary = {}) -> void:
+		dirs: Dictionary = {}, freno: Dictionary = {}) -> void:
 	var tml: TileMapLayer = _piso.avisos_piso._tm.get(capa, null)
 	if tml == null or celdas.is_empty():
 		return
@@ -427,7 +450,8 @@ func _pintar_capa(capa: String, celdas: Dictionary, sem: int, contra: Dictionary
 		# Con la fuente de SU celda: en un piso de corte, el musgo y el agua que caen dentro de la
 		# burbuja de entrada tienen que salir del tramo viejo, o se veria musgo de cueva creciendo
 		# en una pared de mazmorra de piedra.
-		tml.set_cell(c, _trans.fuente(c), TerrenoSprites.celda_para(capa, c, m, sem, giro),
+		# (07/12) el agua que frena va con la fuente de su escalon (TerrenoSprites.FRENO)
+		tml.set_cell(c, _trans.fuente(c) + TerrenoSprites.FRENO_FUENTE * int(freno.get(c, 0)), TerrenoSprites.celda_para(capa, c, m, sem, giro),
 			TerrenoSprites.transformada(giro))
 # La CAJA con la que se choca contra una estalagmita, en px, y cuanto se levanta del borde de
 # abajo de su celda. Sale de lo que dibuja TerrenoSprites._pintar_columna: si no coinciden, chocas

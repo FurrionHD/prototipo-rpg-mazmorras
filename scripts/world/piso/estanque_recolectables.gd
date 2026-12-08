@@ -17,7 +17,7 @@ var _fishing_script: GDScript = preload("res://scripts/world/fishing_spot.gd")
 # Tamaño del charco EN CELDAS. Fijo a proposito (no escala con el piso): el minijuego se juega
 # contra el charco, y un charco de tamaño variable cambiaria el tiempo que tardan los peces en
 # cruzarlo de un piso a otro sin que nadie lo haya decidido.
-const ESTANQUE_CELDAS := Vector2i(5, 4)
+const ESTANQUE_CELDAS := Vector2i(9, 6)   # (07/12, el jefe: "el lago muy pequeño para lo que dijimos"; era 5x4. OJO: el ritmo de la pesca)
 # EL LAGO, aparte de _celdas_agua aunque este dentro de ella: `agua` es lo que se PINTA (y ahi el
 # lago y el riachuelo son lo mismo), `lago` es donde se PESCA. Ver Decorado.
 var _celdas_lago: Dictionary = {}

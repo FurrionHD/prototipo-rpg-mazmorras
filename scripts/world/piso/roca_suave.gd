@@ -16,7 +16,7 @@ static var _ultimo_campo: Image = null   # (para la colision y las pruebas: el u
 
 
 # El campo suavizado de un piso (ancho x alto celdas, 'solido' como DungeonGenerator: 1 roca, 0 suelo).
-static func campo(ancho: int, alto: int, solido: PackedByteArray) -> Image:
+static func campo(ancho: int, alto: int, solido: PackedByteArray, sigma: float = SIGMA) -> Image:
 	var w: int = ancho * PUNTOS
 	var h: int = alto * PUNTOS
 	var a := PackedFloat32Array()
@@ -25,7 +25,7 @@ static func campo(ancho: int, alto: int, solido: PackedByteArray) -> Image:
 		for x in w:
 			a[y * w + x] = 1.0 if solido[(y / PUNTOS) * ancho + (x / PUNTOS)] == 0 else 0.0
 	# Gaussiana separable (radio 3 sigma, en puntos).
-	var s: float = SIGMA * float(PUNTOS)
+	var s: float = sigma * float(PUNTOS)   # (el agua lo pide mas fino: agua_forma.gd)
 	var r: int = ceili(s * 2.5)
 	var k := PackedFloat32Array()
 	var tot: float = 0.0
@@ -79,7 +79,8 @@ static func campo(ancho: int, alto: int, solido: PackedByteArray) -> Image:
 	for y in h:
 		for x in w:
 			img.set_pixel(x, y, Color(f[y * w + x], f[y * w + x], f[y * w + x]))
-	_ultimo_campo = img
+	if sigma == SIGMA:
+		_ultimo_campo = img
 	return img
 
 

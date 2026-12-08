@@ -26,12 +26,18 @@ func _correr() -> void:
 	add_child(j)
 	if OS.get_environment("VER_LAGO") == "1":
 		j.preparar = _con_lago
+	j.con_sonda = true
 	var piso: int = int(OS.get_environment("VER_PISO")) if OS.get_environment("VER_PISO") != "" else 1
 	if not await j.arrancar("ver_piso_cueva", 79, piso):
 		print("[ver] no entro al piso")
 		get_tree().quit(1)
 		return
-	j.apartar_enemigos()   # (que no le ataquen y se abra una pelea encima de la foto)
+	# (07/12) FUERA LOS BICHOS EN LA SALA (orden de la sonda): si no, uno junto a la escalera abria pelea encima de la foto.
+	var f := FileAccess.open("user://sonda_orden.txt", FileAccess.WRITE)
+	f.store_string("%d vaciar_piso x" % (Time.get_ticks_msec() % 100000 + 1))
+	f.close()
+	await j._esperar(2.0)
+	j.apartar_enemigos()
 	await j._esperar(3.0)
 	Cargando.ocultar()
 	# (07/12, el jefe: "quita la niebla, si no no vemos nada") FUERA la niebla entera: su oscuridad va en una CanvasLayer
@@ -66,6 +72,9 @@ func _correr() -> void:
 		await j._esperar(1.0)
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/piso_%d_cerca.png" % [salida, piso])
+	# VER_ESPERA=segundos: se queda mirando antes de cerrarse (para ver moverse el agua en la ventana)
+	if OS.get_environment("VER_ESPERA") != "":
+		await j._esperar(float(OS.get_environment("VER_ESPERA")))
 	print("[ver] FIN en ", salida)
 	await j.cerrar()
 	get_tree().quit(0)

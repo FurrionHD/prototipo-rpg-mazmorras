@@ -69,7 +69,7 @@ static func _si(v: int) -> int:
 
 # Ancho del atlas en celdas. Tiene que ser multiplo del mayor 'frames' de CAPAS para que los
 # frames de una baldosa animada quepan seguidos en la misma fila.
-const COLS := 8
+const COLS := 32   # (07/12) los 32 fotogramas del agua seguidos en una fila
 
 enum Clase { BASE, MASCARA }
 
@@ -111,7 +111,7 @@ const CAPAS := {
 	"musgo": {"clase": Clase.MASCARA, "bloque": 4, "frames": 1, "overlay": true},
 	# El agua va a bloque 2 y no 4: son CUATRO frames por baldosa, asi que subirla a 16 trozos
 	# multiplicaria el atlas por cuatro. Y se le nota menos: la corriente ya esta moviendose.
-	"agua": {"clase": Clase.MASCARA, "bloque": 2, "frames": 4, "overlay": true},
+	"agua": {"clase": Clase.MASCARA, "bloque": 2, "frames": 32, "overlay": true},   # (07/12) 32: "la corriente va a tirones" (con 4, saltos de 8 px; ver _pintar_agua)
 	# EL FONDO DEL LAGO. Un rio corre y se ve entero; un lago tiene HONDO, y sin eso una lamina de
 	# agua quieta se lee como una alfombra azul. Esto es el velo que la ahonda por el centro.
 	#
@@ -130,7 +130,7 @@ const CAPAS := {
 	# Va en una capa aparte y no como variante de "agua" porque lo que cambia no es el dibujo sino
 	# COMO SE MUEVE, y eso en un TileSet es la baldosa entera. Comparten tapiz, paleta y ruido base,
 	# asi que en la fase 0 dibujan exactamente lo mismo: por eso pueden tocarse sin costura.
-	"lago": {"clase": Clase.MASCARA, "bloque": 2, "frames": 4, "overlay": true},
+	"lago": {"clase": Clase.MASCARA, "bloque": 2, "frames": 1, "overlay": true},   # (07/12) quieta: la mueven los brillos de la tarjeta
 	# EL DESAGUE. Existe por una regla de diseño: el agua NUNCA puede terminar en seco. Un
 	# riachuelo sale de una pared y tiene que acabar en el lago, meterse en otra pared o colarse
 	# por un sumidero. Sin esta pieza, la tercera salida no existe y el trazado se queda sin
@@ -817,13 +817,16 @@ const CALMA_VAIVEN := 2.2     # px que se mueve el cabrilleo del lago. Mas y emp
 
 static func _pintar_agua(d: PackedByteArray, W: int, o: Vector2i, rampa: Array, mask: int,
 		sem: int, fase: float, ox: float, oy: float, bl: int, calma: bool = false) -> void:
-	var corre: float = fase * float(LD)
 	# Dos capas a distinta velocidad: es lo que da sensacion de profundidad y no de textura que se
 	# arrastra en bloque.
+	# (07/12, el jefe: "el agua tiene un bucle que no se sincroniza: al terminar y retomar da un tiron") CADA CAPA RECORRE UN
+	# NUMERO ENTERO DE VECES SU PERIODO (el ruido se repite cada bloque de baldosas: bl * LD), asi el ultimo fotograma empalma
+	# con el primero: la de encima dos periodos por vuelta y la de debajo uno (antes una baldosa y 0,55: no volvian a su sitio).
+	var periodo: float = float(LD * bl)
 	var ax: float = ox
-	var ay: float = oy - corre
+	var ay: float = oy - fase * periodo * 2.0
 	var bx: float = ox
-	var by: float = oy - corre * 0.55
+	var by: float = oy - fase * periodo
 	if calma:
 		# Vuelta pequeña que CIERRA: el -1 dentro del coseno es lo que la hace arrancar y terminar
 		# en el sitio, o sea que la fase 0 del lago es identica a la del riachuelo.
@@ -837,6 +840,12 @@ static func _pintar_agua(d: PackedByteArray, W: int, o: Vector2i, rampa: Array, 
 		by = oy + (cos(t) - 1.0) * _s(CALMA_VAIVEN) * 0.7
 	var a: PackedFloat32Array = _campo(6, sem, ax, ay, 1.0, bl)
 	var b: PackedFloat32Array = _campo(10, sem + 21, bx, by, 1.3, bl)
+	var lisa: bool = calma and LD == LADO_DIBUJO   # (solo en el atlas de la mazmorra: el lago del PUEBLO sigue como estaba)
+	if lisa:
+		# (07/12, el jefe: "nuestra agua tranquila tiene un aspecto feo y una animacion que no termina de quedar") QUIETA y LISA:
+		# manchas grandes y suaves en tonos cercanos; lo que se mueve lo pone la tarjeta del agua (brillos y rayitas).
+		a = _campo(3, sem, ox, oy, 1.0, bl)
+		b = _campo(7, sem + 21, ox, oy, 1.0, bl)
 	var espuma := Color(0.78, 0.88, 0.95)
 	for y in LD:
 		for x in LD:
@@ -844,6 +853,8 @@ static func _pintar_agua(d: PackedByteArray, W: int, o: Vector2i, rampa: Array, 
 			var borde: float = clampf(_dentro(x, y, mask) / _s(AGUA_ORILLA), 0.0, 1.0)
 			var v: float = a[i] * 0.6 + b[i] * 0.4
 			var col: Color = _escalon(clampf(v * 0.75 + 0.12, 0.0, 0.999), rampa)
+			if lisa:
+				col = _escalon(clampf(0.24 + (a[i] * 0.75 + b[i] * 0.25) * 0.38, 0.0, 0.999), rampa)
 			# ESPUMA en la orilla: la cresta blanca solo donde el agua roza la tierra.
 			if borde < 1.0 and v > lerpf(0.30, 0.95, borde):
 				col = espuma
@@ -1354,7 +1365,12 @@ const VELOCIDAD_ANIM := 6.0    # frames por segundo de las capas animadas
 # aparte porque a la corriente del riachuelo esta velocidad le sienta bien.
 const VELOCIDAD_ANIM_LAGO := 1.5
 
+# (07/12) el agua, a 16 fotogramas por segundo: un pixel gordo cada vez, la misma velocidad que antes con 4 a 6 pero sin saltos
+const VELOCIDAD_ANIM_AGUA := 16.0   # 32 fotogramas: 2 s por vuelta
+
 static func velocidad_de(capa: String) -> float:
+	if capa == "agua":
+		return VELOCIDAD_ANIM_AGUA
 	return VELOCIDAD_ANIM_LAGO if capa == "lago" else VELOCIDAD_ANIM
 
 static func tileset_de(tramo: String) -> TileSet:
@@ -1389,7 +1405,28 @@ static func tileset_de_tramos(tramos: PackedStringArray) -> TileSet:
 				for k in f:
 					src.set_tile_animation_frame_duration(c, k, 1.0 / velocidad_de(capa))
 		ts.add_source(src, id)
+		# (07/12, el jefe: "que la corriente vaya frenando segun se acerca al lago") el AGUA otra vez, mas despacio: una fuente
+		# por escalon de freno (id + FRENO_FUENTE * k), con la misma textura y la animacion alargada FRENO[k] veces.
+		for k in range(1, FRENO.size()):
+			var lenta := TileSetAtlasSource.new()
+			lenta.texture = src.texture
+			lenta.texture_region_size = Vector2i(LADO, LADO)
+			var f: int = frames_de("agua")
+			for i in _cuantas("agua"):
+				var c: Vector2i = celda_de("agua", i)
+				lenta.create_tile(c)
+				if f <= 1:
+					continue
+				lenta.set_tile_animation_columns(c, 0)
+				lenta.set_tile_animation_frames_count(c, f)
+				for kk in f:
+					lenta.set_tile_animation_frame_duration(c, kk, FRENO[k] / velocidad_de("agua"))
+			ts.add_source(lenta, id + FRENO_FUENTE * k)
 	return ts
+
+
+const FRENO := [1.0, 1.35, 1.8, 2.6, 4.0]   # lo que se alarga la animacion del agua en cada escalon de freno
+const FRENO_FUENTE := 16                    # (la fuente del agua frenada k: la del tramo + 16 * k)
 
 
 # ============================================================

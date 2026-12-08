@@ -28,6 +28,9 @@ var agua: Dictionary = {}
 # TerrenoSprites.giro_para y DungeonFloor._TGeometria._pintar_capa).
 var agua_dir: Dictionary = {}
 var sumidero: Dictionary = {}
+var puentes: Dictionary = {}     # (07/12, cueva) celdas del arroyo con PUENTE encima: se pisan (scripts/world/arroyo.gd)
+var agua_lento: Dictionary = {}
+var cruces: Array = []           # (07/12, cueva) los cruces para dibujar: {centro: celda, orient: "v"/"h", ancho: celdas}  # (07/12, cueva) lo que FRENA la corriente en cada celda: 0 corre .. 3 casi quieta
 # EL LAGO. DISJUNTO de `agua`: son dos capas distintas porque el riachuelo CORRE y el lago esta en
 # calma (ver TerrenoSprites._pintar_agua), y como se mueve una baldosa es cosa del TileSet, no del
 # dibujo. La junta entre los dos no se ve igualmente, pero por otro motivo: la MASCARA de cada capa
@@ -65,6 +68,9 @@ func generar(gen: DungeonGenerator, celda_estanque: Vector2i, tam_estanque: Vect
 	agua.clear()
 	agua_dir.clear()
 	sumidero.clear()
+	puentes.clear()
+	agua_lento.clear()
+	cruces.clear()
 	flor.clear()
 	lago.clear()
 	lago_hondo.clear()
@@ -422,6 +428,9 @@ func _trazar_agua(sem: int) -> void:
 			brotes.append(c)
 	if brotes.is_empty():
 		return
+	if DungeonGenerator.CUEVA:
+		_arroyo_cueva(brotes, rng)   # (07/12) por los pasillos anchos, con su ancho, sus puentes y su freno (arroyo.gd)
+		return
 	var origen: Vector2i = brotes[rng.randi_range(0, brotes.size() - 1)]
 
 	# --- Camino minimo por suelo desde el manantial ---
@@ -478,6 +487,19 @@ func _trazar_agua(sem: int) -> void:
 		c2 = arriba
 	if por_sumidero:
 		sumidero[destino] = true
+
+
+func _arroyo_cueva(brotes: Array, rng: RandomNumberGenerator) -> void:
+	var r: Dictionary = preload("res://scripts/world/arroyo.gd").trazar(_gen, brotes, lago, _vetadas, rng, LARGO_MIN)
+	if r.is_empty():
+		return
+	agua = r["agua"]
+	agua_dir = r["dir"]
+	puentes = r["puentes"]
+	agua_lento = r["lento"]
+	cruces = r["cruces"]
+	if r["sumidero"] != Vector2i.MAX:
+		sumidero[r["sumidero"]] = true
 
 
 # ============================================================
