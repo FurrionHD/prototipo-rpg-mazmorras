@@ -340,15 +340,23 @@ static func _orilla(gen: DungeonGenerator, agua: Dictionary, lago: Dictionary, c
 	return gen.es_suelo(v) and not lago.has(v)
 
 
+# (08/12, el jefe: "no esta bien colocado": en una diagonal las piedras cruzaban el agua y lo pisable iba a lo largo) LAS
+# CELDAS DEL CRUCE = las de agua que caen en la FRANJA que lo dibuja: perpendicular a la corriente, de orilla a orilla, y de
+# PUENTE_LARGO celdas de ancho de paso. Lo mismo que pinta puente_sprites (centro y rumbo de _apuntar_cruce).
 static func _celdas_puente(camino: Array, agua: Dictionary, i: int) -> Array:
+	var c0 := Vector2(camino[i]) + Vector2(0.5, 0.5)
+	var rumbo := Vector2(camino[mini(i + 2, camino.size() - 1)] - camino[maxi(i - 2, 0)]).normalized()
+	var cruza := Vector2(-rumbo.y, rumbo.x)
 	var out: Array = []
-	var m: int = PUENTE_LARGO / 2
-	for k in range(i - m, i - m + PUENTE_LARGO):
-		var c: Vector2i = camino[clampi(k, 0, camino.size() - 1)]
-		for dy in range(-1, 2):
-			for dx in range(-1, 2):
-				if agua.has(c + Vector2i(dx, dy)) and not out.has(c + Vector2i(dx, dy)):
-					out.append(c + Vector2i(dx, dy))
+	var r: int = 4
+	for dy in range(-r, r + 1):
+		for dx in range(-r, r + 1):
+			var c: Vector2i = camino[i] + Vector2i(dx, dy)
+			if not agua.has(c):
+				continue
+			var d: Vector2 = Vector2(c) + Vector2(0.5, 0.5) - c0
+			if absf(d.dot(rumbo)) <= float(PUENTE_LARGO) * 0.5 and absf(d.dot(cruza)) <= 3.0:
+				out.append(c)
 	return out
 
 
