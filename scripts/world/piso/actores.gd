@@ -35,6 +35,19 @@ func _colocar_actores(por_la_bajada: bool = false) -> void:
 	var centro: Vector2 = _piso.gen.centro_px(entrada.get_center())
 	var lejana: Rect2i = _piso.zonas_piso._sala_mas_lejana(entrada)
 	var fondo: Vector2 = _piso.gen.centro_px(lejana.get_center()) if lejana.size != Vector2i.ZERO else centro
+	# (08/12, el jefe: "hay que arreglar como aparecen los personajes al subir y bajar de piso") LAS ESCALERAS EN LA
+	# PARED se buscan YA, antes de decidir donde apareces: bajando llegas DELANTE de la de subir del piso nuevo, y
+	# subiendo, delante de la de bajar. Antes caias en el centro de la sala, que con la cueva puede ser ROCA y que
+	# ademas ya no esta junto a la escalera. Siempre en una celda de SUELO (escaleras_pared.suelo_cerca).
+	var tramo: String = TerrenoSprites.tramo_de(_piso._piso_estilo())
+	var pared_boca: Dictionary = _TEsc.buscar(_piso.gen, entrada)
+	_sala_bajada = lejana
+	_pared_bajada = _TEsc.buscar(_piso.gen, lejana) if lejana.size != Vector2i.ZERO else {}
+	if not _pared_bajada.is_empty():
+		_pared_bajada["tramo"] = tramo
+	var cel: float = float(DungeonGenerator.CELDA)
+	centro = _TEsc.suelo_cerca(_piso.gen, (Vector2(pared_boca["pos"]) + Vector2(pared_boca["normal"]) * 1.5 * cel) if not pared_boca.is_empty() else centro)
+	fondo = _TEsc.suelo_cerca(_piso.gen, (Vector2(_pared_bajada["pos"]) + Vector2(_pared_bajada["normal"]) * 1.5 * cel) if not _pared_bajada.is_empty() else fondo)
 
 	# DONDE APARECES:
 	#  - Si CARGAS una partida hecha dentro de la mazmorra: en el sitio EXACTO donde guardaste.
@@ -48,6 +61,7 @@ func _colocar_actores(por_la_bajada: bool = false) -> void:
 	var por_atajo: bool = Game.entrada_por_atajo
 	Game.entrada_por_atajo = false
 	var destino: Vector2 = fondo if (por_la_bajada or por_atajo) else centro
+	var cargada: bool = Game.partidas.pos_cargada != Vector2.INF
 	if Game.partidas.pos_cargada != Vector2.INF:
 		destino = Game.partidas.pos_cargada
 		Game.partidas.pos_cargada = Vector2.INF   # de un solo uso: solo al cargar la partida
@@ -65,17 +79,22 @@ func _colocar_actores(por_la_bajada: bool = false) -> void:
 	_piso.zonas_piso._marcar_seguras([entrada.get_center(), lejana.get_center() if lejana.size != Vector2i.ZERO else entrada.get_center()])
 
 	var player := PisoVivo.primero_de(_piso, &"player")
-	if player != null and player.has_method("recolocar"):
+	# (08/12, el jefe) llegando POR UNA ESCALERA DE LA PARED: el grupo en formacion delante de su boca, mirando hacia
+	# dentro de la sala (llegada_formacion.gd). Una partida cargada o la escalera de suelo de siempre: como antes.
+	var llega_por: Dictionary = {}
+	if not cargada:
+		llega_por = _pared_bajada if (por_la_bajada or por_atajo) else pared_boca
+	if player != null and not llega_por.is_empty():
+		preload("res://scripts/actors/player/llegada_formacion.gd").colocar(player, _piso.gen, Vector2(llega_por["boca"]), Vector2(llega_por["normal"]))
+	elif player != null and player.has_method("recolocar"):
 		player.recolocar(destino)  # recolocar, no mover a pelo: no regala excelia de distancia
 
 	# Que hay en la BOCA del piso, 2 celdas por encima de ti:
 	#  - piso 1: la PUERTA al pueblo (el pueblo esta en la entrada de la mazmorra, no en
 	#    cada piso: si te sigue hacia abajo, del piso 5 sales al pueblo de un paso).
 	#  - piso 2+: una escalera de SUBIR al piso anterior. La puerta se aparta y se esconde.
-	var boca: Vector2 = centro + Vector2(0.0, -2.0 * float(DungeonGenerator.CELDA))
+	var boca: Vector2 = _TEsc.suelo_cerca(_piso.gen, centro + Vector2(0.0, -2.0 * float(DungeonGenerator.CELDA)))
 	# (08/12) EN LA PARED de la sala de entrada si tiene un tramo recto (piso/escaleras_pared.gd); si no, la de suelo
-	var tramo: String = TerrenoSprites.tramo_de(_piso._piso_estilo())
-	var pared_boca: Dictionary = _TEsc.buscar(_piso.gen, entrada)
 	if not pared_boca.is_empty():
 		boca = pared_boca["pos"]
 	var puerta: Node = _piso.get_node_or_null(_piso.puerta_pueblo)
@@ -107,11 +126,8 @@ func _colocar_actores(por_la_bajada: bool = false) -> void:
 	#
 	# EXCEPCION: en un piso con boss SIN MATAR no hay bajada ni salida. Es un callejon: o lo
 	# matas, o te vuelves por donde has venido.
-	_piso._salida_pos = fondo + Vector2(0.0, -2.0 * float(DungeonGenerator.CELDA))
-	_sala_bajada = lejana
-	_pared_bajada = _TEsc.buscar(_piso.gen, lejana) if lejana.size != Vector2i.ZERO else {}
+	_piso._salida_pos = _TEsc.suelo_cerca(_piso.gen, fondo + Vector2(0.0, -2.0 * float(DungeonGenerator.CELDA)))
 	if not _pared_bajada.is_empty():
-		_pared_bajada["tramo"] = tramo
 		_piso._salida_pos = _pared_bajada["pos"]
 	if lejana.size != Vector2i.ZERO and not Game.reloj_jefes.piso_bloqueado(_piso._numero()):
 		abrir_salidas()

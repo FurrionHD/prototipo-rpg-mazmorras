@@ -123,3 +123,25 @@ static func vestir_puerta(puerta: Node2D, info: Dictionary, tramo: String) -> vo
 	if viejo != null:   # sin letrero ("← PUEBLO"): lo dice el boton de interactuar (08/12, el jefe: "no con un texto guarro")
 		viejo.visible = false
 	montar(puerta, "pueblo", info, tramo)
+
+
+# La celda de SUELO mas cercana a 'p' (su centro), buscando en anillos de hasta 6 celdas; 'p' tal cual si ya es suelo.
+# (08/12) donde aparece el que llega por una escalera: nunca dentro de la roca.
+static func suelo_cerca(gen: DungeonGenerator, p: Vector2) -> Vector2:
+	var c := Vector2i((p / float(DungeonGenerator.CELDA)).floor())
+	if not gen.es_solido(c):
+		return p
+	for r in range(1, 7):
+		var mejor := Vector2i.MAX
+		var mejor_d: float = INF
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				if maxi(absi(dx), absi(dy)) != r:
+					continue
+				var v := c + Vector2i(dx, dy)
+				if not gen.es_solido(v) and gen.centro_px(v).distance_to(p) < mejor_d:
+					mejor_d = gen.centro_px(v).distance_to(p)
+					mejor = v
+		if mejor != Vector2i.MAX:
+			return gen.centro_px(mejor)
+	return p

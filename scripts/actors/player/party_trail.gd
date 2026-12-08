@@ -52,6 +52,12 @@ func _ready() -> void:
 	# cuerpos se pintan con z ABSOLUTO, a la altura del jugador y de los bichos (ver companion.gd).
 	_sembrar_rastro()
 	refrescar()
+	# (08/12) recien llegado por una escalera ANTES de que yo existiera: a la formacion (llegada_formacion.gd)
+	var lider: Node = get_parent()
+	if lider != null and lider.has_meta("llegada_formacion"):
+		var f: Dictionary = lider.get_meta("llegada_formacion")
+		lider.remove_meta("llegada_formacion")
+		formacion(f["puestos"], f["mira"])
 
 
 # MULTIJUGADOR: donde esta cada uno de mis acompañantes, para que los demas los vean en su mundo
@@ -80,6 +86,9 @@ func refrescar() -> void:
 		var c: CharacterBody2D = CompanionScript.new()
 		add_child(c)
 		c.plantar(_punto_a_distancia(SEPARACION * float(_cuerpos.size() + 1)))
+		if _quietos_en != Vector2.INF and _cuerpos.size() < _puestos.size():   # (08/12) recien llegados en formacion
+			c.plantar(_puestos[_cuerpos.size()])
+			c.set("_facing", _mira)
 		_cuerpos.append(c)
 		_pintados.append(null)
 	# Y el aspecto de cada uno, SIEMPRE, no solo si ha cambiado de dueño.
@@ -169,6 +178,22 @@ func _physics_process(delta: float) -> void:
 	if Game.arena_mapa.pelea_tactica_en_curso():
 		return
 	var p: Vector2 = _pos_lider()
+	# (08/12) RECIEN LLEGADOS POR UNA ESCALERA, en formacion (llegada_formacion.gd): quietos en su puesto hasta que el
+	# lider se mueva; entonces el rastro se siembra desde ahi y vuelven a la fila andando.
+	if _quietos_en != Vector2.INF:
+		if p.distance_to(_quietos_en) < 6.0:
+			return
+		_quietos_en = Vector2.INF
+		# (08/12, el jefe: "cuando empiezas a andar no se mueven desde donde estan, se teletransportan detras tuyo") la
+		# fila NO se siembra de golpe hacia cualquier lado (sus puntos quedaban lejos y el rescate los plantaba alli de un
+		# salto): el rastro pasa por donde esta CADA UNO, en orden, y desde ahi echan a andar detras de ti.
+		_rastro = PackedVector2Array([p])
+		var previo: Vector2 = p
+		for c in _cuerpos:
+			_tender_rastro(previo, c.global_position)
+			previo = c.global_position
+		for i in 8:   # y un poco mas alla del ultimo, para que el rastro no se acabe en seco
+			_rastro.append(previo)
 	# Un punto nuevo solo cuando te has movido lo suficiente. Si se apuntara cada frame, el rastro
 	# se llenaria de puntos pegados estando quieto y los companeros se te echarian encima.
 	if _rastro.is_empty() or p.distance_to(_rastro[0]) >= PASO:
@@ -240,6 +265,29 @@ func _punto_a_distancia(dist: float) -> Vector2:
 # nacian dentro de la escalera de caracol y salian andando a traves de la piedra. Asi que primero se
 # amontonan sobre ti (tu punto es pisable siempre) y, con la fisica ya al dia, se tiende la fila.
 var _despliegue: int = 0
+var _quietos_en: Vector2 = Vector2.INF   # (08/12) donde se planto el lider al llegar en formacion
+var _puestos: Array = []                 # y el puesto de cada compañero (los que se creen luego, a su puesto)
+var _mira: Vector2 = Vector2.DOWN
+
+
+# Cuantos compañeros hay (para la formacion de llegada).
+func cuantos() -> int:
+	return _cuerpos.size()
+
+
+# LLEGADA EN FORMACION (llegada_formacion.gd): cada compañero a su puesto, mirando hacia 'mira', y quietos hasta que el
+# lider se mueva. Cancela el despliegue en fila que haya pendiente (el de teletransportar).
+func formacion(puestos: Array, mira: Vector2) -> void:
+	_despliegue += 1
+	_quietos_en = _pos_lider()
+	_puestos = puestos
+	_mira = mira
+	for i in _cuerpos.size():
+		if i < puestos.size():
+			_cuerpos[i].plantar(puestos[i])
+		_cuerpos[i].set("_facing", mira)
+		if _cuerpos[i].has_method("_animar"):
+			_cuerpos[i].call("_animar", false)
 
 func teletransportar() -> void:
 	_amontonar()

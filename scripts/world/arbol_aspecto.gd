@@ -14,7 +14,8 @@ const NOMBRES := ["t1_comun", "t1_de_veta", "t1_anillada", "t2_dura", "t2_ferrea
 const VERSIONES := 6   # (08/12) los portes de tools/arte_arboles_portes.py: bajo, medio, alto, ramas, medio, alto
 const ARTE := 2.0                # 1 px de arte = 2 de mundo
 const PIES := Vector2(32, 80)    # donde pisa el tronco en el lienzo (arte_arboles_portes.PX, PY)
-const BAJA := 6.0                # el pie, un poco por debajo del centro de la celda (como los recolectables de siempre)
+const BAJA := 6.0
+const RADIO_TRONCO := 9.0        # lo que choca el tronco (px de mundo)                # el pie, un poco por debajo del centro de la celda (como los recolectables de siempre)
 
 static var _cache: Dictionary = {}
 
@@ -49,4 +50,15 @@ static func pintar(nodo: Node2D, m: MaterialData, celda: Vector2i) -> Sprite2D:
 	var pies_x: float = (float(tex.get_width()) - PIES.x) if s.flip_h else PIES.x
 	s.position = Vector2(-pies_x * ARTE, -PIES.y * ARTE + BAJA)
 	nodo.add_child(s)
+	# (08/12, el jefe: "los pilares y otras cosas tienen hitbox?") EL TRONCO CHOCA: un circulo pequeño en su pie (la copa
+	# no: por detras se pasa y la copa te tapa). No es roca en el generador porque el arbol nace con el piso ya hecho.
+	var cuerpo := StaticBody2D.new()
+	cuerpo.name = "ChoqueTronco"
+	var col := CollisionShape2D.new()
+	var forma := CircleShape2D.new()
+	forma.radius = RADIO_TRONCO
+	col.shape = forma
+	col.position = Vector2(0.0, BAJA - 4.0)
+	cuerpo.add_child(col)
+	nodo.add_child(cuerpo)
 	return s

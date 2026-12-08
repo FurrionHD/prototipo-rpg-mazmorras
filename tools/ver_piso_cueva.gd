@@ -28,6 +28,23 @@ func _correr() -> void:
 		j.preparar = _con_lago
 	j.con_sonda = true
 	var piso: int = int(OS.get_environment("VER_PISO")) if OS.get_environment("VER_PISO") != "" else 1
+	# (08/12) VER_PUEBLO=1: se queda en el PUEBLO y saca al grupo donde aparece (delante de la caracol de la plaza)
+	if OS.get_environment("VER_PUEBLO") == "1":
+		if await j.arrancar("ver_piso_cueva", 79, 0):
+			await j._esperar(3.0)
+			Cargando.ocultar()
+			var jp: Node2D = get_tree().get_first_node_in_group("player") as Node2D
+			var cp: Camera2D = get_viewport().get_camera_2d()
+			if jp != null and cp != null:
+				cp.zoom = Vector2(1.6, 1.6)
+				await j._esperar(1.0)
+				await RenderingServer.frame_post_draw
+				var sal: String = ProjectSettings.globalize_path("res://material/mazmorra/pisos")
+				get_viewport().get_texture().get_image().save_png("%s/llegada_pueblo_plaza.png" % sal)
+		print("[ver] FIN pueblo")
+		await j.cerrar()
+		get_tree().quit(0)
+		return
 	# (08/12) la sala solo deja ENTRAR al 1 (o a uno de jefe): a los demas se baja piso a piso, como un jugador
 	if not await j.arrancar("ver_piso_cueva", 79, 1 if OS.get_environment("VER_BAJANDO") == "1" else piso):
 		print("[ver] no entro al piso")
@@ -94,6 +111,52 @@ func _correr() -> void:
 			await preload("res://tools/ver_piso_mapa.gd").pantalla(self, suelo, salida, piso)
 		if OS.get_environment("VER_COSAS") == "1":   # (08/12) y de cerca las vetas (tools/ver_piso_cosas.gd)
 			await preload("res://tools/ver_piso_cosas.gd").fotos(self, cam, salida, piso)
+	# (08/12) VER_CAMBIO=1: DONDE APARECES al bajar (piso 2, delante de su subida) y al volver a subir (piso 1, delante
+	# de su bajada). El cambio de piso es el local (menus_juego._cambiar_piso: la misma colocacion que en el juego).
+	if OS.get_environment("VER_CAMBIO") == "1" and cam != null:
+		for paso in [[piso + 1, false, "bajando"], [piso, true, "subiendo"]]:
+			Game.menus_juego._cambiar_piso(int(paso[0]), bool(paso[1]))
+			await j._esperar(3.0)
+			Cargando.ocultar()
+			for n in get_tree().get_nodes_in_group("niebla"):
+				n.queue_free()
+			var jug2: Node2D = get_tree().get_first_node_in_group("player") as Node2D
+			cam.global_position = jug2.global_position if jug2 != null else cam.global_position
+			cam.zoom = Vector2(1.6, 1.6)
+			await j._esperar(1.0)
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("%s/llegar_%s_piso_%d.png" % [salida, String(paso[2]), int(paso[0])])
+			print("[ver] %s al piso %d: jugador en %s" % [String(paso[2]), int(paso[0]), str(jug2.global_position if jug2 != null else Vector2.ZERO)])
+	# (08/12) VER_SALIR=1: sale al PUEBLO por la subida del piso 1 (como el jugador: plantado en ella y pulsandola) y
+	# saca al grupo donde aparece en la plaza (delante de la caracol, en formacion).
+	if OS.get_environment("VER_SALIR") == "1":
+		var puerta: Node2D = get_tree().get_first_node_in_group("salida_pueblo") as Node2D
+		var jug3: Node = get_tree().get_first_node_in_group("player")
+		if puerta != null and jug3 != null:
+			jug3.recolocar(puerta.global_position)
+			await j._esperar(2.0)
+			puerta.interact_with_player()
+			await j._hasta(func(): return get_tree().current_scene != null and String(get_tree().current_scene.scene_file_path).contains("town"), 30.0)
+			await j._esperar(3.0)
+			Cargando.ocultar()
+			var cp: Camera2D = get_viewport().get_camera_2d()
+			var jp: Node2D = get_tree().get_first_node_in_group("player") as Node2D
+			if cp != null:
+				cp.zoom = Vector2(1.6, 1.6)
+				if jp != null:   # (la camara de la herramienta se quedo colgando de ella: se lleva a mano al jugador)
+					cp.global_position = jp.global_position
+			await j._esperar(1.0)
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("%s/llegada_pueblo_plaza.png" % salida)
+			# y echa a ANDAR hacia la plaza: los compañeros tienen que salir andando desde su sitio, no aparecer detras
+			if jp != null:
+				for k in 3:
+					for _paso in 10:
+						jp.global_position += Vector2(0.0, 3.0)
+						await get_tree().physics_frame
+					await RenderingServer.frame_post_draw
+					get_viewport().get_texture().get_image().save_png("%s/llegada_pueblo_andando_%d.png" % [salida, k])
+			print("[ver] salido al pueblo: %s" % str(get_tree().current_scene.scene_file_path if get_tree().current_scene else ""))
 	# VER_ESPERA=segundos: se queda mirando antes de cerrarse (para ver moverse el agua en la ventana)
 	if OS.get_environment("VER_ESPERA") != "":
 		await j._esperar(float(OS.get_environment("VER_ESPERA")))
