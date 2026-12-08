@@ -41,7 +41,7 @@ var _rng := RandomNumberGenerator.new()
 const CUEVA_ESCALA := 1.0   # (07/12) probado a 1.15: "demasiado grande para el piso 1"; con 3 de hueco caben las 14 en 100x60
 static func escala_cueva() -> float:
 	return CUEVA_ESCALA if CUEVA else 1.0
-const CUEVA := false   # (07/12) APAGADA hasta ver un piso de verdad con la roca suave (scripts/world/piso/roca_suave.gd)
+const CUEVA := true   # (08/12) ENCENDIDA: la cueva de roca suave (scripts/world/piso/roca_suave.gd), vista en pisos de verdad y aprobada por el jefe
 const _TCueva := preload("res://scripts/world/trazado_cueva.gd")
 # Donde podria abrirse una ZONA SECRETA (pared exterior de una sala, hacia el cinturon de roca): las da el trazado de cueva.
 var anclas: Array[Vector2i] = []
