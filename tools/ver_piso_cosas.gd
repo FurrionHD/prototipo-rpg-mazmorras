@@ -7,6 +7,10 @@ extends RefCounted
 static func fotos(quien: Node, cam: Camera2D, salida: String, piso: int, cuantas: int = 6) -> void:
 	var vetas: Array = []
 	for n in quien.get_tree().root.find_children("*", "Node2D", true, false):
+		if OS.get_environment("VER_ESCALERAS") == "1":   # (VER_ESCALERAS=1: las escaleras y la subida al pueblo)
+			if (n.is_in_group("escalera") or n.is_in_group("salida_pueblo")) and n.visible and n.global_position.x > -1e5:
+				vetas.append(n)
+			continue
 		if OS.get_environment("VER_PAREDES") == "1":   # (VER_PAREDES=1: los detalles de las paredes, piso/paredes_detalle.gd)
 			if (OS.get_environment("VER_RAICES") != "1" and n.has_meta("pared_detalle")) or (OS.get_environment("VER_RAICES") == "1" and n.has_meta("raices")):
 				vetas.append(n)
@@ -22,7 +26,7 @@ static func fotos(quien: Node, cam: Camera2D, salida: String, piso: int, cuantas
 		if n.get("mena") is Dictionary and not (n.get("mena") as Dictionary).is_empty() and (OS.get_environment("VER_CARBON") != "1" or (n.get("mena") as Dictionary).has("metal")):
 			vetas.append(n)
 	print("[ver] vetas que salen de su pared: %d" % vetas.size())
-	cam.zoom = Vector2(2.4, 2.4) if OS.get_environment("VER_ARBOLES") != "1" and OS.get_environment("VER_AMBIENTE") != "1" else Vector2(1.6, 1.6)
+	cam.zoom = Vector2(2.4, 2.4) if OS.get_environment("VER_ARBOLES") != "1" and OS.get_environment("VER_AMBIENTE") != "1" and OS.get_environment("VER_ESCALERAS") != "1" else Vector2(1.6, 1.6)
 	cam.position_smoothing_enabled = false   # (si no, la foto sale a medio camino)
 	cam.drag_horizontal_enabled = false
 	cam.drag_vertical_enabled = false

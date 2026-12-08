@@ -28,10 +28,27 @@ func _correr() -> void:
 		j.preparar = _con_lago
 	j.con_sonda = true
 	var piso: int = int(OS.get_environment("VER_PISO")) if OS.get_environment("VER_PISO") != "" else 1
-	if not await j.arrancar("ver_piso_cueva", 79, piso):
+	# (08/12) la sala solo deja ENTRAR al 1 (o a uno de jefe): a los demas se baja piso a piso, como un jugador
+	if not await j.arrancar("ver_piso_cueva", 79, 1 if OS.get_environment("VER_BAJANDO") == "1" else piso):
 		print("[ver] no entro al piso")
 		get_tree().quit(1)
 		return
+	if OS.get_environment("VER_BAJANDO") == "1":
+		for k in range(2, piso + 1):
+			# la sala solo deja bajar desde SU escalera: el jugador se planta en ella antes de pedirlo
+			for e in get_tree().get_nodes_in_group("escalera"):
+				if not bool(e.get("sube")):
+					var jug: Node = get_tree().get_first_node_in_group("player")
+					if jug != null and jug.has_method("recolocar"):
+						jug.recolocar((e as Node2D).global_position)
+					break
+			await j._esperar(2.0)
+			Net.pisos.solicitar_piso(k, false)
+			if not await j._hasta(func(): return Net._mi_lugar == "piso:%d" % k and get_tree().get_first_node_in_group("dungeon_floor") != null and int(get_tree().get_first_node_in_group("dungeon_floor").get("_piso_construido")) == k, 40.0):
+				print("[ver] no bajo al piso %d" % k)
+				get_tree().quit(1)
+				return
+			await j._esperar(1.5)
 	# (07/12) FUERA LOS BICHOS EN LA SALA (orden de la sonda): si no, uno junto a la escalera abria pelea encima de la foto.
 	var f := FileAccess.open("user://sonda_orden.txt", FileAccess.WRITE)
 	f.store_string("%d vaciar_piso x" % (Time.get_ticks_msec() % 100000 + 1))

@@ -63,6 +63,11 @@ func _crear_aspecto() -> void:
 		_Derrumbe.montar(self)
 		radio_extra = _Derrumbe.RADIO
 		return
+	if has_meta("pared"):   # (08/12) en la pared de la cueva (scripts/world/piso/escaleras_pared.gd)
+		preload("res://scripts/world/piso/escaleras_pared.gd").montar(self, "subir" if sube else "bajar", get_meta("pared"), String(get_meta("tramo", "roca")))
+		# (08/12, el jefe: "quitalo visualmente, que aparezca dentro del recuadro de la F; asi queda mas natural, y no con
+		# un texto guarro") sin letrero: lo que hace ya lo dice el boton de interactuar (texto_interaccion)
+		return
 	# Integradas en el suelo (EscaleraSprites): la bajada es un hueco en el piso y la subida un tramo de
 	# peldaños que sale de el hasta un arco con luz. Antes eran la misma caja con marco, con la luz al reves.
 	EscaleraSprites.montar(self, "sube" if sube else "baja")

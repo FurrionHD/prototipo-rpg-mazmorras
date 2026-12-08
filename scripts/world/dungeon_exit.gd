@@ -46,6 +46,10 @@ var radio_extra: float = EscaleraSprites.C_PRETIL_R
 
 
 func _crear_aspecto() -> void:
+	if has_meta("pared"):   # (08/12) la subida al pueblo en la pared de la cueva, sin letrero (lo dice la F)
+		preload("res://scripts/world/piso/escaleras_pared.gd").montar(self, "pueblo", get_meta("pared"), String(get_meta("tramo", "roca")))
+		radio_extra = 0.0
+		return
 	# La misma que la salida del piso 1 (door.gd): las dos llevan al pueblo, asi que se leen igual. Una
 	# ESCALERA DE CARACOL QUE SUBE, gemela de la que baja desde la plaza (lo pidio el usuario).
 	EscaleraSprites.montar(self, "caracol")
