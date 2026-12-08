@@ -21,15 +21,15 @@ static func poner(geo: Node, cruces: Array, tramo: String, sem: int) -> void:
 	for cr in cruces:
 		var c: Vector2i = cr["centro"]
 		var orient: String = cr["orient"]
-		var ancho: int = int(cr["ancho"])
+		var ancho: float = float(cr["ancho"]) + 0.6   # (un poco mas: que las piedras pisen las dos orillas)
 		# el centro del cruce: en medio del agua (de lado a lado) y de la celda del eje
-		var centro: Vector2 = (Vector2(c) + Vector2(0.5, 0.5)) * cel
+		var centro: Vector2 = (cr["centro_f"] if cr.has("centro_f") else Vector2(c) + Vector2(0.5, 0.5)) * cel
 		var color_suelo := func(dx: float, dy: float) -> Color:
 			var w: Vector2 = centro + Vector2(dx, dy)
 			var cc := Vector2i(floori(w.x / cel), floori(w.y / cel))
 			var at: Vector2i = TerrenoSprites.celda_para("suelo", cc, 0, sem)
 			return atlas.get_pixel(at.x * int(cel) + posmod(int(w.x), int(cel)), at.y * int(cel) + posmod(int(w.y), int(cel)))
-		var r: Dictionary = _TPuente.imagen(orient, float(ancho) * cel, 3.0 * cel, rampa, color_suelo,
+		var r: Dictionary = _TPuente.imagen(orient, ancho * cel, 3.0 * cel, rampa, color_suelo,
 			"" if orient == "v" else "piedras", hash([sem, c]), cr.get("rumbo", Vector2.ZERO))
 		var s := Sprite2D.new()
 		s.name = "Cruce"

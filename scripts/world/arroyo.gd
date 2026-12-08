@@ -274,9 +274,10 @@ static func _puentes(gen: DungeonGenerator, out: Dictionary, lago: Dictionary, r
 	# (08/12, el jefe: "¿no puedes hacer que salga uno en sitios asi?") UNO EN LA DESEMBOCADURA: en las ultimas celdas antes
 	# del lago, en el primer tramo recto (aqui basta un paso igual a cada lado), si no hay ya otro cruce a menos de 4 celdas.
 	if not lago.is_empty() and lago.has(camino[camino.size() - 1] + (camino[camino.size() - 1] - camino[camino.size() - 2])) or _toca_lago(camino[camino.size() - 1], lago):
-		for i in range(camino.size() - 3, maxi(2, camino.size() - 9), -1):
-			if camino[i] - camino[i - 1] != camino[i + 1] - camino[i]:
-				continue
+		# (08/12, "esta en un sitio que no permite pasar") en la BOCA misma, justo antes del lago, aunque no sea recta
+		for i in [camino.size() - 3]:
+			if i < 2:
+				break
 			var cerca: bool = false
 			for cr in out["cruces"]:
 				if absi(camino.find(cr["centro"]) - i) < 4:
@@ -316,14 +317,23 @@ static func _apuntar_cruce(out: Dictionary, i: int) -> void:
 	# el RUMBO real del agua ahi (tambien en diagonal): de dos celdas antes a dos despues
 	var rumbo := Vector2(camino[mini(i + 2, camino.size() - 1)] - camino[maxi(i - 2, 0)]).normalized()
 	var baja: bool = a.x == 0 and absf(rumbo.x) < 0.1   # (el ARCO, solo donde baja recto)
-	var lado := Vector2i(1, 0) if baja else Vector2i(0, 1)
-	var ancho: int = 1
-	for s in [-1, 1]:
-		var v: Vector2i = c + lado * s
-		while (out["agua"] as Dictionary).has(v):
-			ancho += 1
-			v += lado * s
-	out["cruces"].append({"centro": c, "orient": "v" if baja else "h", "ancho": ancho, "rumbo": rumbo})
+	# (08/12, "no cubre todo el agua") EL ANCHO, medido a lo largo de la linea que CRUZA (perpendicular al rumbo), de orilla a
+	# orilla; y el cruce, centrado entre las dos
+	var cruza := Vector2(-rumbo.y, rumbo.x)
+	var c0 := Vector2(c) + Vector2(0.5, 0.5)
+	var lejos: Array = [0.0, 0.0]
+	for k in 2:
+		var s: float = -1.0 if k == 0 else 1.0
+		var d: float = 0.0
+		while d < 7.0:
+			var q: Vector2 = c0 + cruza * s * (d + 0.25)
+			if not (out["agua"] as Dictionary).has(Vector2i(floori(q.x), floori(q.y))):
+				break
+			d += 0.25
+		lejos[k] = d
+	var ancho: float = float(lejos[0]) + float(lejos[1])
+	var medio: Vector2 = c0 + cruza * (float(lejos[1]) - float(lejos[0])) * 0.5
+	out["cruces"].append({"centro": c, "centro_f": medio, "orient": "v" if baja else "h", "ancho": ancho, "rumbo": rumbo})
 
 
 static func _toca_lago(c: Vector2i, lago: Dictionary) -> bool:
