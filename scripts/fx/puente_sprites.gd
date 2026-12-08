@@ -52,12 +52,12 @@ static func _lomo(cx: float, cy: float, alza_u: float) -> Color:
 
 
 static func imagen(orient: String, agua_px: float, carril_px: float, rampa: Array, suelo: Callable, estilo: String = "", semilla: int = 0,
-		rumbo: Vector2 = Vector2.ZERO) -> Dictionary:
+		rumbo: Vector2 = Vector2.ZERO, es_agua: Callable = Callable()) -> Dictionary:
 	_suelo = suelo
 	if estilo == "piedras" or orient == "h":
 		# (08/12) LAS PASADERAS en cualquier angulo: cruzan el agua de lado a lado, perpendiculares a la corriente 'rumbo'
 		var corre: Vector2 = rumbo.normalized() if rumbo.length() > 0.01 else (Vector2.DOWN if orient == "v" else Vector2.RIGHT)
-		return _pasaderas_giradas(agua_px / float(GRANO), carril_px / float(GRANO), rampa, semilla, corre)
+		return _pasaderas_giradas(agua_px / float(GRANO), carril_px / float(GRANO), rampa, semilla, corre, es_agua)
 	var aw: float = agua_px / float(GRANO)
 	var lw: float = carril_px / float(GRANO)
 	var tramo: float = aw + 2.0 * ESTRIBO        # lo que mide el puente de orilla a orilla
@@ -332,7 +332,8 @@ static func _agua_de_piedra(l: Dictionary, cx: float, cy: float, r: float, s: in
 
 # Las pasaderas en un lienzo cuadrado: piedras al azar (sin pisarse) en una franja que CRUZA el agua (perpendicular a 'corre')
 # de 'aw' de largo y 'lw' de ancho, centrada. Devuelve como imagen().
-static func _pasaderas_giradas(aw: float, lw: float, rampa: Array, semilla: int, corre: Vector2) -> Dictionary:
+static func _pasaderas_giradas(aw: float, lw: float, rampa: Array, semilla: int, corre: Vector2,
+		es_agua: Callable = Callable()) -> Dictionary:
 	var lado: int = int(aw + lw + 2.0 * ESTRIBO) + 12
 	var l: Dictionary = _lienzo(lado, lado)
 	var c := Vector2(float(lado) * 0.5, float(lado) * 0.5)
@@ -349,6 +350,9 @@ static func _pasaderas_giradas(aw: float, lw: float, rampa: Array, semilla: int,
 		var u: float = rng.randf_range(-aw * 0.5 + r * 0.4, aw * 0.5 - r * 0.4)
 		var w: float = rng.randf_range(-lw * 0.36, lw * 0.36)
 		var p: Vector2 = c + cruza * u + corre * w
+		# (08/12, el jefe: "todo eso sobra": media pasadera caia sobre la hierba) solo piedras con el centro SOBRE EL AGUA
+		if es_agua.is_valid() and not es_agua.call((p - c) * float(GRANO)):
+			continue
 		var cabe: bool = true
 		for o in piedras:
 			if Vector2(p.x - o[0], (p.y - o[1]) * 1.25).length() < (r + float(o[2])) * 0.92:

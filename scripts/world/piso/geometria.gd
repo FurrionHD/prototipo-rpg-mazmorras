@@ -280,7 +280,9 @@ func _decorar() -> void:
 				tml.material = f["material_hondo"] if capa == "hondo" else f["material"]
 		# (08/12, el agua ya esta: "en esa ultima estaba encerrado") LOS CRUCES encima: arco donde el arroyo baja, pasaderas
 		# donde va de lado. Sin dibujarlos se podia pasar por ellos pero no se veia por donde.
-		_TCruces.poner(_piso._geo, d.cruces, tramo_agua, sem)
+		var con_lago: Dictionary = d.agua.duplicate()
+		con_lago.merge(d.lago)
+		_TCruces.poner(_piso._geo, d.cruces, tramo_agua, sem, con_lago)
 	else:
 		_pintar_capa("agua", d.agua, sem, lamina, d.agua_dir)
 		_pintar_capa("lago", _piso.estanque_recolectables._celdas_lago, sem, lamina)
