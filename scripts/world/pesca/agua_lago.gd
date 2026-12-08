@@ -254,9 +254,9 @@ func _guardar_estado() -> void:
 func _cargar_estado() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([_lago.peces._semilla(), Game.reloj_pisos.epoca_actual(), _lago.celda.x, _lago.celda.y])
-	_lago._aforo = rng.randi_range(Mod.PECES_MIN, Mod.PECES_MAX)
+	_lago._aforo = roundi(float(rng.randi_range(Mod.PECES_MIN, Mod.PECES_MAX)) * _factor())
 	_t_aforo = Game.reloj_pisos.reloj_mundo()
-	_lago._stock = Mod.STOCK_MAX
+	_lago._stock = _stock_max()
 	_lago.lucha._vuelven = []
 
 	# Solo el dueño lee del save, por lo mismo que solo el escribe (ver _guardar_estado). El invitado
@@ -267,7 +267,7 @@ func _cargar_estado() -> void:
 			.get(_lago.celda, {}) as Dictionary)
 	if guardado.is_empty():
 		return   # charco virgen: lleno, como debe estar
-	_lago._stock = int(guardado.get("stock", Mod.STOCK_MAX))
+	_lago._stock = int(guardado.get("stock", _stock_max()))
 	_lago.lucha._vuelven = (guardado.get("vuelven", []) as Array).duplicate()
 	_lago._aforo = int(guardado.get("aforo", _lago._aforo))
 	_t_aforo = float(guardado.get("t_aforo", Game.reloj_pisos.reloj_mundo()))
@@ -281,7 +281,7 @@ func _cobrar_vueltas() -> void:
 	var quedan: Array = []
 	for t in _lago.lucha._vuelven:
 		if Game.reloj_pisos.reloj_mundo() >= float(t):
-			_lago._stock = mini(Mod.STOCK_MAX, _lago._stock + 1)
+			_lago._stock = mini(_stock_max(), _lago._stock + 1)
 		else:
 			quedan.append(t)
 	_lago.lucha._vuelven = quedan
@@ -296,5 +296,16 @@ func _revisar_aforo() -> void:
 	var tramo: int = int(Game.reloj_pisos.reloj_mundo() / Mod.AFORO_REVISION)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([_lago.peces._semilla(), Game.reloj_pisos.epoca_actual(), _lago.celda.x, _lago.celda.y, tramo, "aforo"])
-	_lago._aforo = rng.randi_range(Mod.PECES_MIN, Mod.PECES_MAX)
+	_lago._aforo = roundi(float(rng.randi_range(Mod.PECES_MIN, Mod.PECES_MAX)) * _factor())
 	_t_aforo = Game.reloj_pisos.reloj_mundo()
+
+
+# (08/12, el jefe: "habra que reajustar los peces") EL LAGO CRECIO (de 5x4 a 9x6): con los mismos peces quedaba vacio y la
+# pesca lenta. El aforo (los que se ven) y el banco crecen con el area del agua, pero MENOS que ella (potencia 0,55): en el
+# lago de 9x6, x1,73 (7-10 a la vista, banco de 17); en uno del tamaño viejo, igual que antes.
+func _factor() -> float:
+	return pow(maxf(1.0, float(_lago.tam_celdas.x * _lago.tam_celdas.y) / 20.0), 0.55)
+
+
+func _stock_max() -> int:
+	return roundi(float(Mod.STOCK_MAX) * _factor())
