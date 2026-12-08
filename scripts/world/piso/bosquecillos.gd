@@ -159,6 +159,9 @@ static func _pintar_tierra(piso, centro: Vector2i, arboles: Array, piedra: Array
 	var petras: Array = []
 	for a in piedra:
 		petras.append(gen.centro_px(a) + Vector2(0, 6))
+	for c in piso._sitios:   # (08/12) y las PLANTAS, que salen de su grieta en la piedra: la tierra se aparta de ellas
+		if int((piso._sitios[c] as Dictionary).get("tipo", -1)) == 1 and gen.centro_px(c).distance_to(gen.centro_px(centro)) < float(MARGEN + 2) * cel:
+			petras.append(gen.centro_px(c) + Vector2(0, 6))
 	var radio: float = (ZONA_BASE + ZONA_POR_ARBOL * arboles.size()) * cel
 	var estira := Vector2(rnd.randf_range(0.85, 1.25), rnd.randf_range(0.75, 1.0))   # ni un circulo
 	var musgo: Array = TerrenoSprites._rampa(TerrenoSprites.tramo_de(piso._piso_estilo()), "musgo")

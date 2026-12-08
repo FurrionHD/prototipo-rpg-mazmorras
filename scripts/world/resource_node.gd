@@ -47,6 +47,7 @@ var brotando: bool = false
 var mena: Dictionary = {}
 const _TMena := preload("res://scripts/world/mena_aspecto.gd")
 const _TArbol := preload("res://scripts/world/arbol_aspecto.gd")   # (08/12) cada madera, su arbol
+const _TPlanta := preload("res://scripts/world/planta_aspecto.gd")   # (08/12) las plantas, de su grieta
 
 var _rect: ColorRect = null
 var _lbl: Label = null
@@ -211,6 +212,8 @@ func _crear_sprite(color: Color) -> bool:
 			_crear_destellos(tam, sm.position - tam * 0.5)
 			return true
 	if fam == "madera" and _TArbol.pintar(self, material_data, celda) != null:
+		return true
+	if fam == "planta" and _TPlanta.pintar(self, material_data, celda, String(get_meta("tramo", "roca"))) != null:
 		return true
 	var modelo: int = RecolectableSprites.modelo_de(celda)
 	# El SUB-TIER entra en la silueta, no solo en el tinte: cobre bruto, veteado y profundo son tres

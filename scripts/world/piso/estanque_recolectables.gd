@@ -172,7 +172,16 @@ func _colocar_recolectables() -> void:
 	for c in _piso.avisos_piso._celdas_sumidero:
 		_piso.salon_jefe._ocupada[c] = true
 
-	var plantas: int = _colocar_en_pasillos(rng, _piso.tabla_plantas, _piso.max_plantas_piso, 1)
+	# (08/12, el jefe: "las plantas de grietas en el suelo de PIEDRA") nunca sobre el musgo: mientras se reparten,
+	# sus celdas cuentan como cogidas (y luego se sueltan para lo demas)
+	var tapado: Array = []
+	for c in _piso.geometria._celdas_musgo:
+		if not _piso.salon_jefe._ocupada.has(c):
+			_piso.salon_jefe._ocupada[c] = true
+			tapado.append(c)
+	var plantas: int = _colocar_en_pasillos(rng, _piso.tabla_plantas, _piso.max_plantas_piso, 1, true, true)
+	for c in tapado:
+		_piso.salon_jefe._ocupada.erase(c)
 	# (08/12, el jefe) la MADERA, en bosquecillos sobre su tierra, no suelta por los pasillos (piso/bosquecillos.gd)
 	var maderas: int = _TBosques.colocar(self, _piso, rng)
 	var vetas: int = _colocar_vetas(rng)
@@ -223,7 +232,7 @@ func _colocar_recolectables() -> void:
 # densidad, y un piso el doble de grande tiene que dar el doble. La despensa NO: su tope es un cupo
 # contado (2-3 silvestres y punto), y escalarlo lo convertiria en seis en un piso grande.
 func _colocar_en_pasillos(rng: RandomNumberGenerator, tabla: MaterialTable,
-		tope_base: int, tipo: int, escalar: bool = true) -> int:
+		tope_base: int, tipo: int, escalar: bool = true, abierto: bool = false) -> int:
 	if tabla == null:
 		return 0
 	var tope: int = _piso.escala_piso.escalar_con_el_piso(tope_base) if escalar else tope_base
@@ -235,7 +244,7 @@ func _colocar_en_pasillos(rng: RandomNumberGenerator, tabla: MaterialTable,
 			continue
 		zonas.append(i)
 		cupos.append(clampi((z["celdas"] as Array).size() / maxi(1, _piso.celdas_por_planta), 0, _piso.max_plantas_pasillo))
-	return _repartir_por_rondas(rng, zonas, cupos, tope, tipo)
+	return _repartir_por_rondas(rng, zonas, cupos, tope, tipo, abierto)
 
 
 # EL REPARTO POR RONDAS, para que el tope del piso llegue a TODO el mapa. Antes se llenaba cada zona
@@ -247,7 +256,7 @@ func _colocar_en_pasillos(rng: RandomNumberGenerator, tabla: MaterialTable,
 # uno en cada sitio, luego el segundo... hasta el tope. 'zonas' = indices de gen.zonas, 'cupos' = cuantos
 # caben como mucho en cada una (en paralelo).
 func _repartir_por_rondas(rng: RandomNumberGenerator, zonas: Array, cupos: Array, tope: int,
-		tipo: int) -> int:
+		tipo: int, abierto: bool = false) -> int:
 	var orden: Array = range(zonas.size())
 	for i in range(orden.size() - 1, 0, -1):   # Fisher-Yates con el rng del piso: determinista
 		var j: int = rng.randi_range(0, i)
@@ -266,7 +275,9 @@ func _repartir_por_rondas(rng: RandomNumberGenerator, zonas: Array, cupos: Array
 				return puestas
 			if int(cupos[k]) <= ronda or llenas.has(k):
 				continue
-			var c: Vector2i = _piso.salon_jefe._celda_junto_a_pared(_piso.gen.zonas[int(zonas[k])]["celdas"], rng)
+			var celdas_z: Array = _piso.gen.zonas[int(zonas[k])]["celdas"]
+			# (08/12) las PLANTAS salen de una grieta EN EL SUELO: celda con suelo alrededor, no pegada a la pared
+			var c: Vector2i = _celda_abierta(celdas_z, rng) if abierto else _piso.salon_jefe._celda_junto_a_pared(celdas_z, rng)
 			if c == Vector2i.MAX:
 				llenas[k] = true
 				continue
@@ -274,6 +285,25 @@ func _repartir_por_rondas(rng: RandomNumberGenerator, zonas: Array, cupos: Array
 			if _crear_recolectable(tipo, c):
 				puestas += 1
 	return puestas
+
+
+# Una celda de 'celdas' con sus 8 vecinas de suelo y sin coger (la apunta como cogida); MAX si no la encuentra.
+func _celda_abierta(celdas: Array, rng: RandomNumberGenerator) -> Vector2i:
+	if celdas.is_empty():
+		return Vector2i.MAX
+	for _i in 24:
+		var c: Vector2i = celdas[rng.randi_range(0, celdas.size() - 1)]
+		if _piso.salon_jefe._ocupada.has(c):
+			continue
+		var vale: bool = true
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				if _piso.gen.es_solido(c + Vector2i(dx, dy)):
+					vale = false
+		if vale:
+			_piso.salon_jefe._ocupada[c] = true
+			return c
+	return Vector2i.MAX
 
 
 # VETAS: en las salas MAS LEJANAS, y NUNCA en la de entrada ni en la de la escalera de
@@ -410,6 +440,8 @@ func _instanciar_nodo(tipo: int, celda: Vector2i, m: MaterialData, brotando: boo
 	nodo.material_data = m
 	nodo.celda = celda
 	nodo.brotando = brotando
+	if tipo == 1:   # (08/12) la planta, de su grieta en la piedra de SU tramo (scripts/world/planta_aspecto.gd)
+		nodo.set_meta("tramo", TerrenoSprites.tramo_de(_piso._piso_estilo()))
 	if tipo == 0 or tipo == 5:   # (08/12) la veta y el carbon salen de SU pared (scripts/world/mena_aspecto.gd)
 		nodo.mena = _TMena.preparar(_piso.gen, celda, _piso._piso_estilo())
 		if tipo == 5:

@@ -7,6 +7,10 @@ extends RefCounted
 static func fotos(quien: Node, cam: Camera2D, salida: String, piso: int, cuantas: int = 6) -> void:
 	var vetas: Array = []
 	for n in quien.get_tree().root.find_children("*", "Node2D", true, false):
+		if OS.get_environment("VER_PLANTAS") == "1":   # (VER_PLANTAS=1: las plantas en sus grietas)
+			if n.get_script() != null and str(n.get_script().resource_path).ends_with("resource_node.gd") and int(n.get("tipo")) == 1:
+				vetas.append(n)
+			continue
 		if OS.get_environment("VER_ESCALERAS") == "1":   # (VER_ESCALERAS=1: las escaleras y la subida al pueblo)
 			if (n.is_in_group("escalera") or n.is_in_group("salida_pueblo")) and n.visible and n.global_position.x > -1e5:
 				vetas.append(n)
