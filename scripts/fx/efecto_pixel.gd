@@ -30,6 +30,7 @@ var _sigue: Node2D = null
 var _desfase: Vector2 = Vector2.ZERO
 # Empieza este rato despues que los demas de su tanda (cada estrella de la Lluvia). Aparte de _t: las hojas de prueba mueven _t a mano.
 var retardo: float = 0.0
+var avance: RefCounted = null   # (08/12) si lo lleva, el trazo sigue a un cuerpo (efecto_pixel_avance.gd)
 var _corte: int = 0        # desde este marco va a _fps2 (lo que se seca, sin prisa)
 var _fps2: float = 0.0
 var _ritmo: float = 1.0     # SueloRoto lo escala en las embestidas, como en los demas efectos
@@ -194,6 +195,13 @@ func _capa(enemigo: String, nombre: String, suf: String, medida, filas: int, fil
 
 func _process(delta: float) -> void:
 	_t += delta * _ritmo
+	# (08/12) EL TRAZO VA CON EL CUERPO que lo deja (efecto_pixel_avance.gd); al llegar, sigue solo desde el final del trazo.
+	if avance != null:
+		var ta: float = avance.t_de(self)
+		visible = ta != avance.QUIETO
+		_t = ta if ta >= 0.0 else (retardo if not visible else retardo + float(_corte) / maxf(_fps, 0.01))
+		if ta < 0.0 and visible:
+			avance = null
 	if _sigue != null:
 		if not is_instance_valid(_sigue):
 			queue_free()

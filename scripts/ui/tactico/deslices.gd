@@ -515,6 +515,11 @@ func anotar_desliz(c: Combatant, hasta: Vector2, modo: int, golpes: int) -> void
 		d["armado"] = true
 		d["tope"] = INF if golpes > 0 else 0.0
 		d["nace"] = _pantalla.reloj_ms
+		# LAS DEL BROTADO (08/12, el jefe: "salieron las bolas volando sin bajar la vida ni animacion de morir"): no esperan a
+		# ningun golpe, y su paquete llega ANTES de que se vea el que lo mata. Esperan a que acabe la cola de golpes (entra
+		# el golpe, baja la barra, empieza a morirse) y un pelin de su muerte (_tick_deslices).
+		if golpes <= 0:
+			d["tras_cola"] = true
 
 
 # Su gesto ha arrancado: el paso de ANTES y el avance salen ya; el de TRAS espera a que acaben los golpes.
@@ -558,6 +563,7 @@ func _on_gesto_desliz(b: Dictionary, _dir: int, dur: float, _anim: StringName, _
 
 # EL COMPAS DE LA DANZA ha salido (SueloRoto.Tipo.DANZA): el avance arranca con su frente, a su velocidad.
 func _on_suelo_lanzado(tipo: int, espera: float) -> void:
+	_rastro_sigue_al_cuerpo()
 	if tipo != SueloRoto.Tipo.DANZA:
 		return
 	for d in _tm.crias._deslices:
@@ -565,6 +571,24 @@ func _on_suelo_lanzado(tipo: int, espera: float) -> void:
 			d["armado"] = true
 			d["espera"] = 0.0
 			d["tope"] = espera
+			return
+
+
+# EL RASTRO DE LA RODANTE SIGUE A LA BOLA (08/12, el jefe: "sale primero la marca completa y luego ya sale el bicho
+# rodando detras"): el trazo se dibuja con lo que avanza el cuerpo de quien embiste (efecto_pixel_avance.gd), no con su
+# reloj. En el espejo el cuerpo lo mueve la sala y llega por red un pelin tarde: asi el rastro va siempre detras.
+const _RASTROS_QUE_SIGUEN := ["rodada"]
+
+func _rastro_sigue_al_cuerpo() -> void:
+	var fx = _pantalla._fx
+	var e = fx.suelo_fx.ultimo if fx != null else null
+	if not (e is EfectoPixel) or not _RASTROS_QUE_SIGUEN.has(String(e.get_meta("hoja", ""))):
+		return
+	for i in range(_tm.crias._deslices.size() - 1, -1, -1):
+		var d: Dictionary = _tm.crias._deslices[i]
+		var cuerpo: Node2D = _tm.cuerpo_de(d["c"])
+		if int(d["modo"]) == Mod.Desliz.EMBISTE and float(d["t"]) < 0.0 and cuerpo != null:
+			(e as EfectoPixel).avance = _TAvance.new(cuerpo, cuerpo.global_position, Vector2(d["hasta"]))
 			return
 
 
@@ -607,6 +631,13 @@ func _tick_deslices(delta: float) -> void:
 		if cria and cuerpo.visible and not (de_grieta and float(d["t"]) >= 0.0):
 			_tm.crias._esconder_cria(cuerpo, true)
 		if float(d["t"]) < 0.0:
+			if bool(d.get("tras_cola", false)):
+				var fx = _pantalla._fx
+				if fx != null and fx.ocupada() and _pantalla.reloj_ms - int(d.get("nace", 0)) < T_TRAS_COLA_TOPE_MS:
+					continue
+				d["tras_cola"] = false
+				d["tope"] = T_TRAS_MUERTE
+				d["espera"] = 0.0
 			d["espera"] = float(d["espera"]) + delta
 			# EN EL ESPEJO la del Rey espera a su escupitajo; si ese ya paso (o no llega), sale igual (13/10, C3: se
 			# quedaba escondida toda la pelea). Quien lleva la pelea ya tiene lo suyo (_por_nacer).
@@ -664,3 +695,6 @@ func _tick_deslices(delta: float) -> void:
 			if _tm._es_mio(c) and _tm._quien == c and _tm._fase == Mod.Fase.MOVIENDO:
 				_tm._inicio = cuerpo.global_position
 const T_ESPERA_GOTA_RED := 6.0
+const _TAvance := preload("res://scripts/fx/efecto_pixel_avance.gd")
+const T_TRAS_MUERTE := 0.3          # lo que se le ve morir al brotado antes de que salgan sus crias (s)
+const T_TRAS_COLA_TOPE_MS := 4000   # si la cola no acaba (o no hay pantalla), salen igual
