@@ -1,0 +1,28 @@
+# (08/12) DE CERCA, LAS COSAS DEL PISO (para tools/ver_piso_cueva.gd con VER_COSAS=1): una foto a zoom de juego en cada una
+# de las primeras vetas del piso (las que salen de su pared: resource_node.mena), para ver que se pegan bien a la roca.
+# Salen en material/mazmorra/pisos/piso_<n>_veta_<k>.png.
+extends RefCounted
+
+
+static func fotos(quien: Node, cam: Camera2D, salida: String, piso: int, cuantas: int = 6) -> void:
+	var vetas: Array = []
+	for n in quien.get_tree().root.find_children("*", "Node2D", true, false):
+		if n.get("mena") is Dictionary and not (n.get("mena") as Dictionary).is_empty() and (OS.get_environment("VER_CARBON") != "1" or (n.get("mena") as Dictionary).has("metal")):
+			vetas.append(n)
+	print("[ver] vetas que salen de su pared: %d" % vetas.size())
+	cam.zoom = Vector2(2.4, 2.4)
+	cam.position_smoothing_enabled = false   # (si no, la foto sale a medio camino)
+	cam.drag_horizontal_enabled = false
+	cam.drag_vertical_enabled = false
+	for k in mini(cuantas, vetas.size()):
+		var v: Node2D = vetas[k]
+		cam.global_position = v.global_position
+		print("[ver]   veta %d en %s: %s %s" % [k, str(v.get("celda")), v.mena.get("sitio"), v.mena.get("tramo")])
+		if OS.get_environment("VER_CERCA") == "1":   # que mas hay pegado a la veta (para ver que tapa o que asoma)
+			for o in quien.get_tree().root.find_children("*", "Node2D", true, false):
+				if o != v and o.global_position.distance_to(v.global_position) < 56.0 and o.get_parent() != v:
+					print("[ver]     cerca: %s (%s) a %s %s tipo=%s" % [o.name, o.get_class(), str(o.global_position - v.global_position), str(o.get_script().resource_path if o.get_script() else ""), str(o.get("tipo"))])
+		for i in 8:
+			await quien.get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		quien.get_viewport().get_texture().get_image().save_png("%s/piso_%d_veta_%d.png" % [salida, piso, k])

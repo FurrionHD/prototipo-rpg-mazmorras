@@ -29,18 +29,30 @@ MURO_TRAMO = {
 	"cueva": _de_godot((0.070, 0.108, 0.148), (0.115, 0.178, 0.235), (0.165, 0.248, 0.322), (0.220, 0.325, 0.415),
 		(0.285, 0.410, 0.520)),
 }
-TRAMO_DE_METAL = {"cobre": "roca", "hierro": "cueva"}
+TRAMO_DE_METAL = {"cobre": "roca", "hierro": "cueva", "carbon": "roca"}
 FUNDE = 7.0   # px de arte que el bulto se mete en la pared deshaciendose a puntos (la junta sin corte)
 
 
 def _honda(r):
 	return [tuple(int(v * 0.6) for v in r[0][:3]) + (255,)] + r[:4]
-GRIETA_LUZ = {"cobre": B.hexa("#ff9a3c"), "hierro": B.hexa("#9fd6ff")}
+GRIETA_LUZ = {"cobre": B.hexa("#ff9a3c"), "hierro": B.hexa("#9fd6ff"), "acero": B.hexa("#d6f0ff")}
 # (08/12, el jefe: "el hierro como en la realidad, y que cambie al hacer los lingotes") El hierro EN BRUTO no es gris: cada
 # subtipo es su mineral de verdad. El gris de metal es del LINGOTE (su .tres), no de la piedra.
 #   hierro (normal)    = hematites: rojo oxido terroso
 #   templado (veteado) = hematites especular: gris acero con reflejo rojo, en laminas
 #   negro (profundo)   = magnetita: negro metalico con brillo azulado
+# El ACERO EN BRUTO (T3; el del juego, que se pica): azul acero frio; el plegado en laminas claras, el espejo que
+# casi refleja.
+ACERO_BRUTO = {
+	"normal": B.rampa("#141a26", "#25304a", "#3a4c6e", "#566e94", "#7e98ba", "#c0d4ea"),
+	"veteado": B.rampa("#1c222e", "#36405a", "#56627e", "#7c88a4", "#a8b4cc", "#e2eaf6"),
+	"profundo": B.rampa("#20262e", "#46505e", "#76828e", "#a8b2bc", "#d8e0e6", "#ffffff"),
+}
+# (08/12, el jefe: una veta de CARBON junto al cobre era aun el ovalo viejo) El CARBON sale de la pared como las menas:
+# hulla negra mate con su reflejo frio (no es metal: no destella); veteado = sus capas (asi sale de verdad), profundo =
+# antracita con brasas en las grietas.
+CARBON = B.rampa("#08080a", "#141418", "#22232a", "#33353f", "#4c505e", "#7c8294")
+GRIETA_LUZ["carbon"] = B.hexa("#ff6a2a")
 HIERRO_BRUTO = {
 	"normal": B.rampa("#2e0f08", "#521c10", "#7e2e18", "#a8462a", "#c96a44", "#e89a72"),
 	"veteado": B.rampa("#1a1216", "#33242a", "#553c42", "#7e5a5e", "#aa8488", "#dcc0c2"),
@@ -54,6 +66,9 @@ SITIOS = {
 	"der": (-1.0, 0.0),
 	"diag": (-0.7071, 0.7071),   # pared arriba a la derecha, en escalera
 	"suelo": None,
+	# (08/12, el jefe: "en las de abajo y diagonales de abajo no se ven bien") la pared DEBAJO: el bulto asoma hacia arriba
+	"abajo": (0.0, -1.0),
+	"diag_abajo": (-0.7071, -0.7071),   # pared abajo a la derecha
 }
 
 
@@ -119,16 +134,16 @@ def punta(L, x0, y0, d, largo, base, ramp, borde=True):
 			L.px(cx + nx * s, cy + ny * s, B.tono(ramp, ilum))
 
 
-def mena(forma, metal, sitio, sem):
+def mena(forma, metal, sitio, sem, tramo=None):
 	rnd = random.Random(sem)
-	ramp = B.COBRE if metal == "cobre" else HIERRO_BRUTO[forma]
+	ramp = B.COBRE if metal == "cobre" else HIERRO_BRUTO[forma] if metal == "hierro" else CARBON if metal == "carbon" else ACERO_BRUTO[forma]
 	n = SITIOS[sitio]
 	L = B.Lienzo(LADO, LADO)
 	c = LADO / 2
 	suelo = n is None
 	if suelo:
 		L.sombra_suelo(c, c + 8, 12, 3)
-	muro = MURO_TRAMO[TRAMO_DE_METAL[metal]]
+	muro = MURO_TRAMO[tramo or TRAMO_DE_METAL[metal]]   # en el juego, la roca del PISO donde sale
 	roca = _honda(muro) if forma == "profundo" else muro
 	if suelo:
 		rx, ry, cy = (9, 6, c + 3) if forma != "profundo" else (10, 5, c + 5)
@@ -145,7 +160,7 @@ def mena(forma, metal, sitio, sem):
 					for (ox, oy) in ((-2, 0), (2, 1), (0, 2), (1, -2), (-1, 2), (2, -1)):
 						if _dentro(L, x + ox, yy + oy):
 							L.px(x + ox, yy + oy, B.OXIDO[rnd.randint(0, 2)])
-				B.pepita(L, x, yy, ramp, rnd, 1.2 + rnd.random() * 0.9)
+				B.pepita(L, x, yy, ramp, rnd, (1.2 + rnd.random() * 0.9) * (1.7 if metal == "carbon" else 1.0))   # (el carbon, terrones gordos)
 	elif forma == "veteado":
 		# bandas paralelas a la pared (en el suelo, en horizontal: los estratos)
 		t = (1.0, 0.0) if suelo or abs(n[1]) > 0.9 else (n[1], -n[0]) if abs(n[0]) > 0.9 else (0.7071, 0.7071)
@@ -155,7 +170,7 @@ def mena(forma, metal, sitio, sem):
 				q = (-q[0], -q[1])
 			fase = rnd.random() * 6
 			for s in range(-16, 17):
-				ond = math.sin(s * 0.45 + fase) * (0.5 if sitio == "diag" else 1.0)
+				ond = math.sin(s * 0.45 + fase) * (0.5 if sitio.startswith("diag") else 1.0)
 				x = c + t[0] * s + q[0] * (off + ond)
 				y = c + t[1] * s + q[1] * (off + ond) + (3 if suelo else 0)
 				if _dentro(L, x, y):

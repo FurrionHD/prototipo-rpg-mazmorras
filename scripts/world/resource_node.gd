@@ -43,6 +43,9 @@ var agotado: bool = false
 # Nace con un fundido de entrada en vez de aparecer de golpe. Lo pone DungeonFloor cuando el nodo
 # viene del RESPAWN en vivo (puede brotar delante de tus narices); al generar el piso, no.
 var brotando: bool = false
+# (08/12) La VETA sale de su pared: de que lado y donde pegarla, lo pone el piso al crearla (MenaAspecto.preparar).
+var mena: Dictionary = {}
+const _TMena := preload("res://scripts/world/mena_aspecto.gd")
 
 var _rect: ColorRect = null
 var _lbl: Label = null
@@ -198,6 +201,14 @@ func _crear_sprite(color: Color) -> bool:
 	var fam: String = _familia_sprite()
 	if fam == "":
 		return false
+	if (fam == "veta" or fam == "carbon") and not mena.is_empty():
+		var sm: Sprite2D = _TMena.pintar(self, material_data, mena)
+		if sm != null and fam == "carbon":
+			return true   # (el carbon no es metal: no destella)
+		if sm != null:
+			var tam: Vector2 = sm.texture.get_size() * sm.scale * 0.6
+			_crear_destellos(tam, sm.position - tam * 0.5)
+			return true
 	var modelo: int = RecolectableSprites.modelo_de(celda)
 	# El SUB-TIER entra en la silueta, no solo en el tinte: cobre bruto, veteado y profundo son tres
 	# dibujos distintos (veta/carbon/madera lo usan; el resto ignora la forma por ahora).

@@ -397,12 +397,19 @@ func _tabla_de_tipo(tipo: int) -> MaterialTable:
 # Planta el nodo en el mundo. Separado de _crear_recolectable porque lo llaman DOS sitios: la
 # generacion del piso y el respawn en vivo. 'brotando' = aparece con un fundido (si naciera de
 # golpe delante del jugador cantaria mucho); al generar el piso no hace falta.
+const _TMena := preload("res://scripts/world/mena_aspecto.gd")
+
+
 func _instanciar_nodo(tipo: int, celda: Vector2i, m: MaterialData, brotando: bool) -> void:
 	var nodo = _reco_script.new()   # sin tipar: asi GDScript deja escribirle lo suyo
 	nodo.tipo = tipo
 	nodo.material_data = m
 	nodo.celda = celda
 	nodo.brotando = brotando
+	if tipo == 0 or tipo == 5:   # (08/12) la veta y el carbon salen de SU pared (scripts/world/mena_aspecto.gd)
+		nodo.mena = _TMena.preparar(_piso.gen, celda, _piso._piso_estilo())
+		if tipo == 5:
+			nodo.mena["metal"] = "carbon"
 	# Cuelgan del PADRE del piso (junto al jugador), no del piso: si no, heredan su z_index
 	# de -1 y se dibujan por debajo del suelo.
 	var mundo: Node = _piso.get_parent()
