@@ -53,6 +53,16 @@ static func _tira(t: String, v: Array, a0: float, a1: float) -> Dictionary:
 	return {"p": izq, "t": t}
 
 
+# Un TERRON: redondo pero con bultos y mellas (las pepitas del mineral; 'k' cambia la forma de cada una).
+static func _terron(t: String, cx: float, cy: float, r: float, k: int, n: int = 14) -> Dictionary:
+	var out := PackedVector2Array()
+	for i in n:
+		var a: float = TAU * float(i) / float(n)
+		var rr: float = r * (1.0 + 0.16 * sin(3.0 * a + float(k) * 1.7) + 0.10 * sin(5.0 * a + float(k) * 0.9))
+		out.append(Vector2(cx + cos(a) * rr, cy + sin(a) * rr * 0.86))
+	return {"p": out, "t": t}
+
+
 # Una elipse como poligono (para lo redondo: anillas, ruedas de correa).
 static func _elipse(t: String, cx: float, cy: float, rx: float, ry: float, n: int = 20) -> Dictionary:
 	var out := PackedVector2Array()
@@ -63,11 +73,11 @@ static func _elipse(t: String, cx: float, cy: float, rx: float, ry: float, n: in
 
 
 # EL MINERAL: todo de mineral, sin trozos de roca (asi lo pidio el jefe: sobre el material entero se
-# dibujan bien las grietas del estado). Un pedrusco tallado en caras, con la luz de arriba a la
-# izquierda. Las tres variantes NO son "lo mismo mas oscuro":
-#   0 bruto    -> el pedrusco y un par de esquirlas sueltas al pie
-#   1 veteado  -> el mismo pedrusco cruzado por vetas de otro color
-#   2 profundo -> ya no es un pedrusco: un racimo de puntas talladas, mas brillante
+# dibujan bien las grietas del estado), con la luz de arriba a la izquierda. (08/12, el jefe: "haz el icono del
+# inventario como la mena nueva") Cada variante es la FORMA de su mena del mapa (tools/arte_menas_ideas.py):
+#   0 bruto    -> un racimo de PEPITAS redondas, como las que asoman en la roca
+#   1 veteado  -> un pedrusco EN CAPAS: estratos de tono alterno con su raya honda entre uno y otro
+#   2 profundo -> un racimo de PUNTAS talladas, mas brillante
 static func _mineral(variante: int) -> Array:
 	if variante == 2:
 		return [
@@ -87,23 +97,40 @@ static func _mineral(variante: int) -> Array:
 			_pol("l", [0.62, 0.90, 0.66, 0.74, 0.72, 0.68, 0.73, 0.90]),
 			_pol("d", [0.72, 0.68, 0.80, 0.76, 0.79, 0.90, 0.73, 0.90]),
 		]
-	var f: Array = [
-		_pol("h", [0.14, 0.60, 0.26, 0.34, 0.46, 0.13, 0.50, 0.50]),
-		_pol("l", [0.46, 0.13, 0.64, 0.19, 0.82, 0.42, 0.50, 0.50]),
-		_pol("s", [0.82, 0.42, 0.88, 0.70, 0.64, 0.72, 0.50, 0.50]),
-		_pol("b", [0.14, 0.60, 0.50, 0.50, 0.64, 0.72, 0.72, 0.86, 0.24, 0.86]),
-		_pol("d", [0.64, 0.72, 0.88, 0.70, 0.72, 0.86]),
-		# las esquirlas del pie
-		_pol("l", [0.04, 0.82, 0.10, 0.70, 0.20, 0.70, 0.17, 0.81]),
-		_pol("s", [0.04, 0.82, 0.17, 0.81, 0.22, 0.93, 0.06, 0.93]),
-		_pol("l", [0.70, 0.85, 0.80, 0.76, 0.90, 0.80, 0.83, 0.87]),
-		_pol("d", [0.70, 0.85, 0.83, 0.87, 0.90, 0.80, 0.93, 0.93, 0.72, 0.94]),
-	]
 	if variante == 1:
-		f.append(_lin("v", [0.18, 0.56, 0.34, 0.54, 0.50, 0.60, 0.66, 0.56, 0.86, 0.62]))
-		f.append(_lin("v", [0.34, 0.26, 0.42, 0.36, 0.38, 0.47]))
-		f.append(_lin("v", [0.58, 0.26, 0.66, 0.38, 0.74, 0.44]))
-		f.append(_lin("v", [0.30, 0.74, 0.44, 0.70, 0.56, 0.80]))
+		return [
+			# el pedrusco, y encima sus estratos de arriba (luz) a abajo (sombra honda)
+			_pol("s", [0.08, 0.62, 0.20, 0.30, 0.54, 0.16, 0.86, 0.30, 0.94, 0.64, 0.72, 0.88, 0.22, 0.86]),
+			_pol("l", [0.20, 0.30, 0.54, 0.16, 0.86, 0.30, 0.88, 0.38, 0.62, 0.34, 0.40, 0.40, 0.18, 0.38]),
+			_pol("b", [0.17, 0.42, 0.40, 0.44, 0.62, 0.38, 0.89, 0.42, 0.91, 0.52, 0.64, 0.50, 0.42, 0.56, 0.14, 0.52]),
+			_pol("l", [0.13, 0.56, 0.42, 0.60, 0.64, 0.54, 0.92, 0.56, 0.93, 0.62, 0.66, 0.62, 0.42, 0.68, 0.10, 0.62]),
+			_pol("s", [0.10, 0.66, 0.42, 0.72, 0.66, 0.66, 0.93, 0.66, 0.90, 0.72, 0.72, 0.88, 0.22, 0.86]),
+			_pol("d", [0.66, 0.72, 0.90, 0.72, 0.72, 0.88, 0.50, 0.86]),
+			# las rayas hondas entre capa y capa, onduladas
+			_lin("c", [0.17, 0.40, 0.40, 0.42, 0.62, 0.36, 0.88, 0.40]),
+			_lin("c", [0.14, 0.54, 0.42, 0.58, 0.64, 0.52, 0.91, 0.54]),
+			_lin("c", [0.10, 0.64, 0.42, 0.70, 0.66, 0.64, 0.93, 0.64]),
+			# el filo de luz de cada capa y la veta
+			_lin("h", [0.26, 0.28, 0.52, 0.19]),
+			_lin("h", [0.22, 0.45, 0.36, 0.46]),
+			_lin("v", [0.50, 0.60, 0.62, 0.57, 0.80, 0.58]),
+		]
+	var f: Array = []
+	# las pepitas: trozos de mineral SIN redondear (con bulto y mella), montados unos sobre otros, de atras a delante;
+	# cada una su sombra, su cuerpo corrido a la luz, su casquete y su brillo
+	var k: int = 0
+	for p in [[0.62, 0.40, 0.15], [0.38, 0.44, 0.19], [0.74, 0.64, 0.17], [0.26, 0.70, 0.17], [0.52, 0.70, 0.20]]:
+		k += 1
+		var x: float = p[0]
+		var y: float = p[1]
+		var r: float = p[2]
+		f.append(_terron("s", x, y, r, k))
+		f.append(_terron("b", x - r * 0.12, y - r * 0.14, r * 0.82, k))
+		f.append(_terron("l", x - r * 0.32, y - r * 0.36, r * 0.42, k + 3))
+		f.append(_elipse("h", x - r * 0.42, y - r * 0.48, r * 0.13, r * 0.11, 6))
+	f.append(_lin("W", [0.31, 0.36, 0.34, 0.34]))
+	f.append(_lin("W", [0.45, 0.62, 0.48, 0.60]))
+	f.push_front(_pol("d", [0.10, 0.84, 0.30, 0.90, 0.70, 0.90, 0.92, 0.80, 0.86, 0.90, 0.14, 0.92]))
 	return f
 
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bw3exaqk251ww"
-path="res://.godot/imported/mineral_veteado_858fa3ff_1_false_.png-0daa228cd74e5216a7d69e1ed0b5fe3d.ctex"
+uid="uid://b1ud3kjtm6qv3"
+path="res://.godot/imported/mineral_veteado_9c888cff_0_false_.png-8acd3bf0d6d7e7941f703c4ded192c4d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/iconos/materiales/minerales/mineral_veteado_858fa3ff_1_false_.png"
-dest_files=["res://.godot/imported/mineral_veteado_858fa3ff_1_false_.png-0daa228cd74e5216a7d69e1ed0b5fe3d.ctex"]
+source_file="res://assets/sprites/iconos/materiales/minerales/mineral_veteado_9c888cff_0_false_.png"
+dest_files=["res://.godot/imported/mineral_veteado_9c888cff_0_false_.png-8acd3bf0d6d7e7941f703c4ded192c4d.ctex"]
 
 [params]
 
