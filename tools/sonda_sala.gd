@@ -404,6 +404,23 @@ func _hacer_orden(orden: String, nombre: String) -> String:
 				p._update_hp()
 				return "ok:" + vic_l.nombre
 			return "sin_cazador"
+		"aliado_cargar", "aliado_empujar":
+			# (08/12, prueba_carga_sigue_red) EL PRIMERO DE LOS TUYOS empieza a cargar el Disparo cargado apuntando 100 px a su
+			# derecha (su huella de carga queda pintada), y luego algo le EMPUJA 60 px hacia abajo: su huella tiene que irse con el.
+			for a in p._aliados:
+				var al: Combatant = a
+				if not al.is_alive():
+					continue
+				var tm_c = p.turno_mapa
+				if orden == "aliado_cargar":
+					tm_c.apunte = tm_c.pies_de(al) + Vector2(100.0, 0.0)
+					tm_c._hay_apunte = true
+					tm_c._hay_apunte_mueve = false
+					tm_c.ataque_enemigo.guardar_carga(al, load("res://resources/abilities/disparo_cargado.tres"))
+				else:
+					tm_c._colocar(al, tm_c.cuerpo_de(al), tm_c.pos_de(al) + Vector2(0.0, 60.0))
+				return "ok:" + al.nombre
+			return "sin_aliado"
 		"brotar":
 			# (08/12, prueba_brotado_red) EL PRIMER SLIME pasa a dividirse al morir (como el brotado) y se queda a 1 de vida:
 			# el primer golpe de los tuyos lo mata y le salen sus dos crias.

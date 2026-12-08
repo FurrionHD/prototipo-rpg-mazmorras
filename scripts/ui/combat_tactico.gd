@@ -88,6 +88,8 @@ const _TDibujos = preload("res://scripts/ui/tactico/dibujos.gd")
 var dibujos: _TDibujos   # el dibujo de cada golpe en el mapa
 const _TDeslices = preload("res://scripts/ui/tactico/deslices.gd")
 var deslices: _TDeslices   # saltos, pasos, embestidas y demas desplazamientos
+const _TCargasSiguen = preload("res://scripts/ui/tactico/cargas_siguen.gd")
+var cargas_siguen: _TCargasSiguen   # (08/12) tu golpe cargado se mueve contigo si te desplazan
 const _TGestos = preload("res://scripts/ui/tactico/gestos.gd")
 var gestos: _TGestos   # el gesto de cada cuerpo en el mapa
 const _TCrias = preload("res://scripts/ui/tactico/crias.gd")
@@ -106,6 +108,7 @@ func _init(pantalla: Pantalla) -> void:
 	crias = _TCrias.new(pantalla)
 	gestos = _TGestos.new(pantalla)
 	deslices = _TDeslices.new(pantalla)
+	cargas_siguen = _TCargasSiguen.new(pantalla)
 	dibujos = _TDibujos.new(pantalla)
 	pasivas_vista = _TPasivasVista.new(pantalla)
 	pixel_bichos = _TPixelBichos.new(pantalla)
@@ -973,6 +976,7 @@ func tick(delta: float) -> bool:
 	tirones._tick_tirones(delta)
 	deslices._tick_saltos(delta)
 	deslices._tick_deslices(delta)
+	cargas_siguen.tick()
 	entradas._preparar_altas()
 	entradas._recoger_de_la_arena(delta)
 	match _fase:
