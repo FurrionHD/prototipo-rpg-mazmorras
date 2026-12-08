@@ -71,14 +71,42 @@ func _correr() -> void:
 	f.store_string("%d vaciar_piso x" % (Time.get_ticks_msec() % 100000 + 1))
 	f.close()
 	await j._esperar(2.0)
-	j.apartar_enemigos()
+	if OS.get_environment("VER_BICHOS") != "1":
+		j.apartar_enemigos()
 	await j._esperar(3.0)
 	Cargando.ocultar()
 	# (07/12, el jefe: "quita la niebla, si no no vemos nada") FUERA la niebla entera: su oscuridad va en una CanvasLayer
 	# propia (no se esconde con el nodo) y al salir del arbol vuelve a encender todo lo que habia apagado.
+	if OS.get_environment("VER_NIEBLA") == "1":   # (08/12) CON la oscuridad, a zoom de juego: la luz en las escaleras de la pared
+		await j._esperar(1.0)
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://material/mazmorra/pisos/niebla_%d.png" % piso))
 	for n in get_tree().get_nodes_in_group("niebla"):
 		n.queue_free()
 	var cam: Camera2D = get_viewport().get_camera_2d()
+	if OS.get_environment("VER_BICHOS") == "1" and cam != null:   # (08/12) de bicho en bicho, a zoom de juego (sprites desfasados)
+		cam.reparent(self)
+		cam.position_smoothing_enabled = false
+		cam.zoom = Vector2(3, 3)
+		for _w in 90:   # los bichos van saliendo de las paredes
+			if get_tree().get_nodes_in_group("enemy").size() >= 8:
+				break
+			await j._esperar(1.0)
+		print("[ver] bichos: %d" % get_tree().get_nodes_in_group("enemy").size())
+		var i: int = 0
+		for paso in 3:
+			for b in get_tree().get_nodes_in_group("enemy"):
+				if not (b is Node2D) or i >= 40:
+					continue
+				cam.global_position = (b as Node2D).global_position
+				await j._esperar(0.25)
+				await RenderingServer.frame_post_draw
+				var im: Image = get_viewport().get_texture().get_image()
+				var c: Vector2i = im.get_size() / 2
+				im.get_region(Rect2i(c - Vector2i(160, 160), Vector2i(320, 320))).save_png(ProjectSettings.globalize_path("res://material/mazmorra/bichos/b_%02d_%s.png" % [i, String(b.get("data").resource_path.get_file().get_basename()) if b.get("data") != null else "x"]))
+				i += 1
+		get_tree().quit()
+		return
 	var suelo: Node = get_tree().get_first_node_in_group("dungeon_floor")
 	var salida: String = ProjectSettings.globalize_path("res://material/mazmorra/pisos")
 	DirAccess.make_dir_recursive_absolute(salida)

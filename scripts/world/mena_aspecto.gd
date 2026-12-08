@@ -16,6 +16,8 @@ const _TRoca := preload("res://scripts/world/piso/roca_suave.gd")
 const CARPETA := "res://assets/sprites/recolectables/menas/"
 const LADO_ARTE := 40      # el lienzo del dibujo (px de arte); el punto que se pega a la pared es su centro
 const ARTE := 2.0          # 1 px de arte = 2 de mundo
+const RADIO_BULTO := 13.0  # lo que choca el bulto que asoma de la pared (px de mundo)
+const RADIO_SUELTA := 12.0 # y la veta suelta en el suelo
 const PIES_SUELO := 8.0    # en la suelta, cuanto baja su pie (su sombra) del centro del lienzo, en px de arte
 const METALES := ["cobre", "hierro", "acero"]   # por tier (el carbon, aparte: info["metal"])
 const FORMAS := ["normal", "veteado", "profundo"]   # por forma_recolectable
@@ -147,4 +149,17 @@ static func pintar(nodo: Node2D, m: MaterialData, info: Dictionary) -> Sprite2D:
 	s.centered = true
 	s.position = info["ancla"]
 	nodo.add_child(s)
+	# (08/12, el jefe: "me puedo meter dentro del mineral") EL BULTO CHOCA: un circulo en lo que asoma al suelo (desde el
+	# punto donde se pega a la roca, un poco hacia el suelo); la suelta, en su piedra. Picarla sigue siendo por distancia.
+	var cuerpo := StaticBody2D.new()
+	cuerpo.name = "ChoqueMena"
+	var col := CollisionShape2D.new()
+	var forma := CircleShape2D.new()
+	var suelta: bool = String(info["sitio"]) == "suelo"
+	forma.radius = RADIO_SUELTA if suelta else RADIO_BULTO
+	col.shape = forma
+	var hacia_suelo: Vector2 = -(Vector2(info["ancla"]).normalized()) if Vector2(info["ancla"]).length() > 0.5 else Vector2.ZERO
+	col.position = Vector2(0.0, 2.0) if suelta else Vector2(info["ancla"]) + hacia_suelo * 6.0
+	cuerpo.add_child(col)
+	nodo.add_child(cuerpo)
 	return s

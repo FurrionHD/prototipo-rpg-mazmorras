@@ -19,6 +19,14 @@ static func puntos(suelo: Node, jd: JugadorData) -> Array:
 	if suelo.has_method("_es_arena") and suelo._es_arena():
 		out.append(gen.centro_px(Vector2i(entrada.get_center().x, entrada.end.y - 4)))   # (dungeon_floor, la arena)
 		return out
+	# (08/12) las escaleras EN LA PARED: se llega en formacion delante de ellas (piso/actores, llegada_formacion). Van
+	# las PRIMERAS: si la sala tiene que corregir a alguien, que sea delante de su escalera y no en mitad de la sala.
+	var act = suelo.get("actores")
+	if act != null:
+		for clave in ["_pared_boca", "_pared_bajada", "_pared_salida"]:
+			var info = act.get(clave)
+			if info is Dictionary and not (info as Dictionary).is_empty():
+				out.append(Vector2(info["pos"]))
 	out.append(gen.centro_px(entrada.get_center()))
 	var lejana: Rect2i = suelo.zonas_piso._sala_mas_lejana(entrada)
 	if lejana.size != Vector2i.ZERO:

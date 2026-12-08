@@ -244,3 +244,15 @@ static func estilo_barra(scroll: ScrollContainer) -> void:
 	barra.add_theme_stylebox_override("grabber", asa)
 	barra.add_theme_stylebox_override("grabber_highlight", asa_encima)
 	barra.add_theme_stylebox_override("grabber_pressed", asa_encima)
+
+
+# (08/12, el jefe: "en el mapa pone recolectable en vez del tipo") lo que es, si la libreta (vieja) no trae el nombre
+static func nombre_de_tipo(tipo: int) -> String:
+	match tipo:
+		0: return "Veta de mineral"
+		1: return "Planta"
+		2: return "Madera"
+		3: return "Sal"
+		4: return "Cultivo silvestre"
+		5: return "Veta de carbón"
+	return "Recolectable"

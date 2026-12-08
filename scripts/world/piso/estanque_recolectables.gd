@@ -430,6 +430,7 @@ func _tabla_de_tipo(tipo: int) -> MaterialTable:
 # generacion del piso y el respawn en vivo. 'brotando' = aparece con un fundido (si naciera de
 # golpe delante del jugador cantaria mucho); al generar el piso no hace falta.
 const _TMena := preload("res://scripts/world/mena_aspecto.gd")
+const _TDespensa := preload("res://scripts/world/despensa_aspecto.gd")
 const _TBosques := preload("res://scripts/world/piso/bosquecillos.gd")
 const _TAmbiente := preload("res://scripts/world/piso/ambiente.gd")
 
@@ -446,6 +447,10 @@ func _instanciar_nodo(tipo: int, celda: Vector2i, m: MaterialData, brotando: boo
 		nodo.mena = _TMena.preparar(_piso.gen, celda, _piso._piso_estilo())
 		if tipo == 5:
 			nodo.mena["metal"] = "carbon"
+	if tipo == 3 or tipo == 4:   # (08/12) la sal y los silvestres: los de pared, pegados como una veta (despensa_aspecto.gd)
+		nodo.set_meta("tramo", TerrenoSprites.tramo_de(_piso._piso_estilo()))
+		# todos miran de que lado esta la pared: los de pared para pegarse a ella y los del suelo para apartarse
+		nodo.mena = _TMena.preparar(_piso.gen, celda, _piso._piso_estilo())
 	# Cuelgan del PADRE del piso (junto al jugador), no del piso: si no, heredan su z_index
 	# de -1 y se dibujan por debajo del suelo.
 	var mundo: Node = _piso.get_parent()

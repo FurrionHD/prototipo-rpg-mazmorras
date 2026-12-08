@@ -348,7 +348,7 @@ func _dibujar() -> void:
 	# 2) NODOS que estaban VIVOS al cartografiar: su glifo en pixel art, del color del material.
 	for n in (snap["vivos"] as Array):
 		_TPerg.marca(_lienzo, offset, celda_px, n["cell"], n["color"], _TPerg.glifo_de(int(n.get("tipo", -1))))
-		_hit(offset, celda_px, n["cell"], radio, String(n.get("nombre", "Recolectable")))
+		_hit(offset, celda_px, n["cell"], radio, String(n.get("nombre", _TPerg.nombre_de_tipo(int(n.get("tipo", -1))))))
 
 	# 3) NODOS AGOTADOS al cartografiar: apagados, y el tooltip dice cuanto les falta. Cuando la cuenta atras VENCE se
 	# pintan como VIVOS: el respawn corre en tiempo real, asi que a esa hora el nodo ya ha brotado de verdad.
@@ -359,7 +359,7 @@ func _dibujar() -> void:
 		var falta: float = Game.recolectar.RESPAWN_SEGUNDOS - (Game.reloj_pisos.reloj_mundo() - sello)
 		var color: Color = e["color"] if e is Dictionary and e.has("color") else _TPerg.TINTA_SUAVE
 		var glifo: String = _TPerg.glifo_de(int(e.get("tipo", -1)) if e is Dictionary else -1)
-		var nombre: String = String(e.get("nombre", "Recolectable")) if e is Dictionary else "Recolectable"
+		var nombre: String = String(e.get("nombre", _TPerg.nombre_de_tipo(int(e.get("tipo", -1))))) if e is Dictionary else "Recolectable"
 		_TPerg.marca(_lienzo, offset, celda_px, celda, color, glifo, falta > 0.0)
 		_hit(offset, celda_px, celda, radio, nombre if falta <= 0.0 else "%s (vuelve en %d min)" % [nombre, int(ceil(falta / 60.0))])
 

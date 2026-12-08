@@ -37,6 +37,7 @@ const PROB_SUELTO := 0.5           # salas con una cosa suelta
 const PROB_AVENTURERO := 0.4       # pisos con el aventurero muerto
 const CON_MUSGO := ["piedras", "estalagmita", "restos_rata", "restos_aventurero", "caparazon", "arma_rota", "cofre_podrido"]
 const NO_EN_MUSGO := ["rodal_setas", "cristales_roca"]
+const CHOCAN := ["cristales_roca"]   # los sueltos que, aun pequeños, son roca: chocan (lo demas se pisa)
 const PROB_GRANDE := 0.33          # salas con un objeto grande
 const PROB_RAICES := 0.3
 const PROB_TELARANA := 0.25
@@ -169,6 +170,15 @@ static func pintar(piso) -> void:
 		var verde: bool = _en_musgo(musgo, c)
 		var desvio := Vector2(rng.randf_range(-6.0, 6.0), rng.randf_range(-3.0, 5.0))
 		_dibujo(piso._geo, tramo, cual + ("_musgo" if verde and CON_MUSGO.has(cual) else ""), gen.centro_px(c) + Vector2(0, 10) + desvio, rng.randf() < 0.5)
+		if CHOCAN.has(cual):   # (08/12, el jefe: "quizas esto deberia tener hitbox") los cristales en su piedra chocan
+			var cuerpo := StaticBody2D.new()
+			var col := CollisionShape2D.new()
+			var forma := CircleShape2D.new()
+			forma.radius = 13.0
+			col.shape = forma
+			cuerpo.add_child(col)
+			piso._geo.add_child(cuerpo)
+			cuerpo.global_position = gen.centro_px(c) + Vector2(0, 4) + desvio
 	var salas: Array = []
 	for sala in gen.salas:
 		if sala != fondo:

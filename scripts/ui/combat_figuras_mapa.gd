@@ -447,6 +447,15 @@ func _poner_mini(ficha: Dictionary, mini: bool) -> void:
 	var hp: Control = bloque.get("hp")
 	if is_instance_valid(hp):
 		hp.custom_minimum_size.y = ALTO_BARRA_MINI if mini else _pantalla.figuras.ALTO_BARRA_HP
+		# (08/12, el jefe: "la barra de encima del enemigo no representa la vida real: compara con la de la derecha") el
+		# relleno de pixel tiene bordes y por eso un ANCHO MINIMO: en 41 px, un 14 % de vida se pintaba como un 40 %. Encima
+		# del bicho va un relleno plano sin margenes, que mide justo lo que le queda.
+		if mini:
+			var plano := StyleBoxFlat.new()
+			plano.bg_color = Color(0.82, 0.82, 0.82, 1.0)
+			hp.add_theme_stylebox_override("fill", plano)
+		else:
+			hp.add_theme_stylebox_override("fill", preload("res://scripts/ui/hud_estilo.gd").caja_barra_relleno())
 	# Las cifras dentro de la barra no caben en 5 px de alto, y ademas son ruido: lo que dice la
 	# barrita es "cuanto le queda", no "cuanto exactamente".
 	var barras = bloque.get("barras")   # (01/12) en mini, solo la del Aturdido y fina

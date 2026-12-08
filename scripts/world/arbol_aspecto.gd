@@ -62,3 +62,26 @@ static func pintar(nodo: Node2D, m: MaterialData, celda: Vector2i) -> Sprite2D:
 	cuerpo.add_child(col)
 	nodo.add_child(cuerpo)
 	return s
+
+
+# (08/12, el jefe: "los enemigos andan por detras del arbol pero se les ve por encima del sprite") delante o detras de
+# los PERSONAJES y tambien de los ENEMIGOS: Game.z_frente_a_personajes solo mira a los aliados, y sin uno cerca el
+# arbol se quedaba a la altura de todos y mandaba el orden de la escena (el bicho encima). La misma regla, con el mas
+# cercano de los dos grupos. La usan los arboles (resource_node) y los objetos grandes (piso/ambiente_bulto.gd).
+static func z_frente(nodo: Node2D, cerca: Vector2, margen: float) -> int:
+	# (08/12, el jefe con el grupo entero alrededor de un arbol) con varios cerca, uno solo no vale: si ALGUNO esta detras,
+	# el arbol va delante (la copa le tapa); si todos estan delante, detras. Los de delante no se tapan: el tronco choca
+	# (no se puede estar pegado a el por delante) y la copa queda por encima de sus cabezas.
+	var p: Vector2 = nodo.global_position
+	var hay: bool = false
+	for grupo in [&"aliado", &"enemy"]:
+		for n in nodo.get_tree().get_nodes_in_group(grupo):
+			var a := n as Node2D
+			if a == null or not a.visible:
+				continue
+			var d: Vector2 = (a.global_position - p).abs()
+			if d.x < cerca.x and d.y < cerca.y:
+				hay = true
+				if p.y > a.global_position.y + margen:
+					return Game.Z_PERSONAJES + Game.Z_DELANTE_DE_PERSONAJES
+	return Game.Z_PERSONAJES + Game.Z_DETRAS_DE_PERSONAJES if hay else Game.Z_PERSONAJES

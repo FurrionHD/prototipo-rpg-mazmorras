@@ -10,4 +10,4 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	z_index = Game.z_frente_a_personajes(self, cerca, 4.0)
+	z_index = preload("res://scripts/world/arbol_aspecto.gd").z_frente(self, cerca, 4.0)   # (tambien con los enemigos)

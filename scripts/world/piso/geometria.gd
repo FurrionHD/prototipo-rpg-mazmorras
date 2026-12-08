@@ -145,7 +145,11 @@ func _construir_geometria() -> void:
 	var cuerpo := StaticBody2D.new()
 	cuerpo.name = "Muros"
 	_piso._geo.add_child(cuerpo)
+	# (08/12) con la cueva, la roca choca por SU CONTORNO (piso/roca_choque.gd); aqui solo quedan las cajas de las formaciones
+	var por_contorno: bool = DungeonGenerator.CUEVA and preload("res://scripts/world/piso/roca_choque.gd").montar(cuerpo, _piso.gen)
 	for r in _piso.gen.muros_fusionados():
+		if por_contorno and not (r.size == Vector2i.ONE and _piso._es_formacion.has(r.position)):
+			continue
 		var forma := RectangleShape2D.new()
 		forma.size = Vector2(r.size) * celda
 		var col := CollisionShape2D.new()
@@ -191,6 +195,8 @@ func _apagar_la_luz() -> void:
 		_niebla.name = "Niebla"
 		_piso.add_child(_niebla)
 	_niebla.preparar(_piso.gen)
+	var _act = _piso.actores   # (08/12) la luz entra en las escaleras de la pared (piso/luz_escaleras)
+	preload("res://scripts/world/piso/luz_escaleras.gd").abrir(_niebla.vision, [_act._pared_boca, _act._pared_bajada, _act._pared_salida])
 	# LAS FLORES, aqui y no en _decorar: alli la niebla puede no existir todavia (se crea en esta
 	# funcion, que corre justo despues). Van despues de preparar() porque el precalculo de su luz
 	# necesita la rejilla de roca ya cargada.
