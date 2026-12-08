@@ -269,6 +269,7 @@ func _decorar() -> void:
 			TerrenoSprites._rampa(tramo_agua, "agua"), TerrenoSprites._rampa(tramo_agua, "suelo"))
 		# (07/12) UNA SOLA AGUA: el arroyo con las baldosas tranquilas del lago (sin junta en la desembocadura); la corriente
 		# la ponen las rayitas de la tarjeta (agua_forma.gdshader).
+		_piso.set_meta("campo_agua", f["campo"])   # (para los peces: estanque_recolectables -> fishing_spot.hay_agua)
 		var quieta: Dictionary = f["rio"].duplicate()
 		quieta.merge(f["lago"])
 		_pintar_capa("lago", quieta, sem, f["todo"])

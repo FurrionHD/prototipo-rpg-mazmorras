@@ -30,7 +30,7 @@ static func poner(geo: Node, cruces: Array, tramo: String, sem: int) -> void:
 			var at: Vector2i = TerrenoSprites.celda_para("suelo", cc, 0, sem)
 			return atlas.get_pixel(at.x * int(cel) + posmod(int(w.x), int(cel)), at.y * int(cel) + posmod(int(w.y), int(cel)))
 		var r: Dictionary = _TPuente.imagen(orient, float(ancho) * cel, 3.0 * cel, rampa, color_suelo,
-			"" if orient == "v" else "piedras", hash([sem, c]))
+			"" if orient == "v" else "piedras", hash([sem, c]), cr.get("rumbo", Vector2.ZERO))
 		var s := Sprite2D.new()
 		s.name = "Cruce"
 		s.texture = ImageTexture.create_from_image(r["img"])

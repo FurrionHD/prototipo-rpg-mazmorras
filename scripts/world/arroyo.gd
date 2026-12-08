@@ -245,7 +245,10 @@ static func _puentes(gen: DungeonGenerator, out: Dictionary, lago: Dictionary, r
 		var b: Vector2i = camino[i + 1] - camino[i]
 		# (08/12, el jefe: "¿este puente para quien es?": uno cayo en una curva, medio sobre tierra) RECTO DE VERDAD: el mismo
 		# rumbo dos celdas antes y dos despues
-		if a != b or camino[i - 1] - camino[i - 2] != a or camino[i + 2] - camino[i + 1] != a:
+		# (08/12, "tiene que haber diagonales tambien") o una ESCALERA regular: el mismo paso de dos celdas antes y despues
+		var recto: bool = a == b and camino[i - 1] - camino[i - 2] == a and camino[i + 2] - camino[i + 1] == a
+		var escalera: bool = camino[i] - camino[i - 2] == camino[i + 2] - camino[i] and a != b
+		if not recto and not escalera:
 			continue   # (07/12) en tramo recto; donde BAJA lleva ARCO y donde va de lado, PASADERAS (puente_sprites.gd)
 		var lado := Vector2i(a.y, a.x)   # perpendicular
 		if _orilla(gen, agua, lago, camino[i], lado) and _orilla(gen, agua, lago, camino[i], -lado):
@@ -267,6 +270,21 @@ static func _puentes(gen: DungeonGenerator, out: Dictionary, lago: Dictionary, r
 				puesto = true
 				break
 		if not puesto:
+			break
+	# (08/12, el jefe: "¿no puedes hacer que salga uno en sitios asi?") UNO EN LA DESEMBOCADURA: en las ultimas celdas antes
+	# del lago, en el primer tramo recto (aqui basta un paso igual a cada lado), si no hay ya otro cruce a menos de 4 celdas.
+	if not lago.is_empty() and lago.has(camino[camino.size() - 1] + (camino[camino.size() - 1] - camino[camino.size() - 2])) or _toca_lago(camino[camino.size() - 1], lago):
+		for i in range(camino.size() - 3, maxi(2, camino.size() - 9), -1):
+			if camino[i] - camino[i - 1] != camino[i + 1] - camino[i]:
+				continue
+			var cerca: bool = false
+			for cr in out["cruces"]:
+				if absi(camino.find(cr["centro"]) - i) < 4:
+					cerca = true
+			if not cerca:
+				for c in _celdas_puente(camino, agua, i):
+					puentes[c] = true
+				_apuntar_cruce(out, i)
 			break
 	# Los de adorno: cada PUENTE_CADA celdas desde el ultimo, con suerte.
 	var ultimo: int = 0
@@ -295,7 +313,9 @@ static func _apuntar_cruce(out: Dictionary, i: int) -> void:
 	var camino: Array = out["camino"]
 	var c: Vector2i = camino[i]
 	var a: Vector2i = camino[i] - camino[i - 1] if i > 0 else camino[i + 1] - camino[i]
-	var baja: bool = a.x == 0
+	# el RUMBO real del agua ahi (tambien en diagonal): de dos celdas antes a dos despues
+	var rumbo := Vector2(camino[mini(i + 2, camino.size() - 1)] - camino[maxi(i - 2, 0)]).normalized()
+	var baja: bool = a.x == 0 and absf(rumbo.x) < 0.1   # (el ARCO, solo donde baja recto)
 	var lado := Vector2i(1, 0) if baja else Vector2i(0, 1)
 	var ancho: int = 1
 	for s in [-1, 1]:
@@ -303,7 +323,14 @@ static func _apuntar_cruce(out: Dictionary, i: int) -> void:
 		while (out["agua"] as Dictionary).has(v):
 			ancho += 1
 			v += lado * s
-	out["cruces"].append({"centro": c, "orient": "v" if baja else "h", "ancho": ancho})
+	out["cruces"].append({"centro": c, "orient": "v" if baja else "h", "ancho": ancho, "rumbo": rumbo})
+
+
+static func _toca_lago(c: Vector2i, lago: Dictionary) -> bool:
+	for l in LADOS:
+		if lago.has(c + l):
+			return true
+	return false
 
 
 static func _orilla(gen: DungeonGenerator, agua: Dictionary, lago: Dictionary, c: Vector2i, lado: Vector2i) -> bool:

@@ -113,6 +113,7 @@ func _crear_estanque() -> void:
 	# seca de dos celdas donde luego no cabe.
 	n.celdas = _celdas_lago
 	n.celdas_hondas = _celdas_hondo
+	n.campo_agua = _piso.get_meta("campo_agua", null)   # (08/12) que los peces no naden fuera del agua que se ve
 	n.tabla = _piso.tabla_peces
 	n.position = _piso.gen.centro_px(_piso._celda_estanque)
 	# Cuelga del PADRE (Main) y no del piso: el piso va a z_index -1 y el agua tiene que verse por

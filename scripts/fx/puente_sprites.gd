@@ -51,8 +51,13 @@ static func _lomo(cx: float, cy: float, alza_u: float) -> Color:
 	return _suelo.call((cx - _centro_u.x) * float(GRANO), (cy + alza_u - _centro_u.y) * float(GRANO))
 
 
-static func imagen(orient: String, agua_px: float, carril_px: float, rampa: Array, suelo: Callable, estilo: String = "", semilla: int = 0) -> Dictionary:
+static func imagen(orient: String, agua_px: float, carril_px: float, rampa: Array, suelo: Callable, estilo: String = "", semilla: int = 0,
+		rumbo: Vector2 = Vector2.ZERO) -> Dictionary:
 	_suelo = suelo
+	if estilo == "piedras" or orient == "h":
+		# (08/12) LAS PASADERAS en cualquier angulo: cruzan el agua de lado a lado, perpendiculares a la corriente 'rumbo'
+		var corre: Vector2 = rumbo.normalized() if rumbo.length() > 0.01 else (Vector2.DOWN if orient == "v" else Vector2.RIGHT)
+		return _pasaderas_giradas(agua_px / float(GRANO), carril_px / float(GRANO), rampa, semilla, corre)
 	var aw: float = agua_px / float(GRANO)
 	var lw: float = carril_px / float(GRANO)
 	var tramo: float = aw + 2.0 * ESTRIBO        # lo que mide el puente de orilla a orilla
@@ -323,3 +328,40 @@ static func _agua_de_piedra(l: Dictionary, cx: float, cy: float, r: float, s: in
 				ES._pon(l, x, y + PIEDRA_ALTO * 0.7071, -0.2, Color(0.0, 0.02, 0.05, 0.4))   # las onditas
 			x += 0.5
 		y += 0.5
+
+
+# Las pasaderas en un lienzo cuadrado: piedras al azar (sin pisarse) en una franja que CRUZA el agua (perpendicular a 'corre')
+# de 'aw' de largo y 'lw' de ancho, centrada. Devuelve como imagen().
+static func _pasaderas_giradas(aw: float, lw: float, rampa: Array, semilla: int, corre: Vector2) -> Dictionary:
+	var lado: int = int(aw + lw + 2.0 * ESTRIBO) + 12
+	var l: Dictionary = _lienzo(lado, lado)
+	var c := Vector2(float(lado) * 0.5, float(lado) * 0.5)
+	var cruza := Vector2(-corre.y, corre.x)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = semilla
+	var r_max: float = minf(PIEDRA_R, aw * 0.3)
+	var objetivo: int = maxi(3, int(aw * lw / (PIEDRA_PASO * PIEDRA_PASO * 4.5)))
+	var piedras: Array = []
+	for _intento in 400:
+		if piedras.size() >= objetivo:
+			break
+		var r: float = r_max * rng.randf_range(0.75, 1.15)
+		var u: float = rng.randf_range(-aw * 0.5 + r * 0.4, aw * 0.5 - r * 0.4)
+		var w: float = rng.randf_range(-lw * 0.36, lw * 0.36)
+		var p: Vector2 = c + cruza * u + corre * w
+		var cabe: bool = true
+		for o in piedras:
+			if Vector2(p.x - o[0], (p.y - o[1]) * 1.25).length() < (r + float(o[2])) * 0.92:
+				cabe = false
+				break
+		if cabe:
+			piedras.append([p.x, p.y, r, rng.randi_range(0, 9999)])
+	piedras.sort_custom(func(a, b): return float(a[1]) < float(b[1]))
+	for pd in piedras:
+		_agua_de_piedra(l, pd[0], pd[1], pd[2], int(pd[3]), corre)
+	for pd in piedras:
+		_piedra(l, pd[0], pd[1], pd[2], int(pd[3]), rampa)
+	var t: Vector2i = l["t"]
+	var img := Image.create_from_data(t.x, t.y, false, Image.FORMAT_RGBA8, l["d"])
+	img.resize(t.x * GRANO, t.y * GRANO, Image.INTERPOLATE_NEAREST)
+	return {"img": img, "origen": c * float(GRANO)}

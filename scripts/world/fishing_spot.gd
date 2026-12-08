@@ -86,6 +86,8 @@ var tam_celdas: Vector2i = Vector2i(4, 3)
 var celdas: Dictionary = {}
 # El corazon del lago: donde el agua es honda y donde un pez cabe seguro. Ahi nacen.
 var celdas_hondas: Dictionary = {}
+var campo_agua: Image = null   # (08/12) el contorno curvo del agua del piso (agua_forma.gd), si lo hay
+const _TAguaForma := preload("res://scripts/world/piso/agua_forma.gd")
 var tabla: MaterialTable = null
 
 # --- Peces nadando: [{rect: ColorRect, data, cm, vel: Vector2, largo, alto}] ---
@@ -328,7 +330,8 @@ var _centro_agua: Vector2 = Vector2.ZERO    # centroide del agua, pegado a una c
 
 
 func hay_agua(p: Vector2) -> bool:
-	return celdas.has(agua_lago._celda_de(p))
+	# (08/12, el jefe: "los peces nadan por cuadrados, algunos en la piedra") tambien DENTRO DEL CONTORNO que se ve (cueva)
+	return celdas.has(agua_lago._celda_de(p)) and (campo_agua == null or _TAguaForma.dentro(campo_agua, position + p))
 
 
 func hay_hondo(p: Vector2) -> bool:

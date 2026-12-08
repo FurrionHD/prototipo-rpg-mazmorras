@@ -65,7 +65,25 @@ static func preparar(gen: DungeonGenerator, agua: Dictionary, lago: Dictionary, 
 	# El hondo del lago va con su baldosa (un velo oscuro): la misma tarjeta, sin fondo.
 	var mat_hondo: ShaderMaterial = mat.duplicate()
 	mat_hondo.set_shader_parameter("fondo", false)
-	return {"rio": rio, "lago": charco, "todo": todo, "dirs": d2, "freno": f2, "material": mat, "material_hondo": mat_hondo}
+	return {"rio": rio, "lago": charco, "todo": todo, "dirs": d2, "freno": f2, "material": mat, "material_hondo": mat_hondo,
+		"campo": img}
+
+
+# ¿El punto 'mundo' (px) esta dentro del agua que se VE? El mismo campo que corta la tarjeta, leido con interpolacion, con un
+# margen (DENTRO_MARGEN) para que un pez no roce la orilla.
+const DENTRO_MARGEN := 0.62
+
+static func dentro(campo: Image, mundo: Vector2) -> bool:
+	var q: Vector2 = mundo / float(DungeonGenerator.CELDA) * float(_TRoca.PUNTOS) - Vector2(0.5, 0.5)
+	var x0: int = floori(q.x)
+	var y0: int = floori(q.y)
+	var fx: float = q.x - float(x0)
+	var fy: float = q.y - float(y0)
+	var w: int = campo.get_width()
+	var h: int = campo.get_height()
+	var v := func(x: int, y: int) -> float: return campo.get_pixel(clampi(x, 0, w - 1), clampi(y, 0, h - 1)).r
+	var s: float = lerpf(lerpf(v.call(x0, y0), v.call(x0 + 1, y0), fx), lerpf(v.call(x0, y0 + 1), v.call(x0 + 1, y0 + 1), fx), fy)
+	return s >= DENTRO_MARGEN
 
 
 # --- EL MAPA DE LA CORRIENTE (07/12, el jefe: "el agua no parece que se junte desde una corriente"; lo que hacen los juegos:
