@@ -16,6 +16,12 @@ const HudEstilo = preload("res://scripts/ui/hud_estilo.gd")
 # Solo por el enum Tipo (VETA/PLANTA/MADERA/SAL/HUERTO) con el que se elige la forma de cada marca.
 # resource_node.gd no tiene class_name, asi que hay que precargar el script para llegar a el.
 const ResourceNode := preload("res://scripts/world/resource_node.gd")
+# (08/12, el jefe: "pixel art", "pergamino", "la tira tambien", "tooltip al pasar por encima") el estilo y sus piezas
+const _TPerg := preload("res://scripts/ui/mapa_pergamino.gd")
+const _TPlano := preload("res://scripts/ui/mapa_plano.gd")
+var _tooltip: Label = null
+var _hoja: TextureRect = null   # la hoja de pergamino de fondo (mapa_pergamino.poner_hoja)
+var _hits: Array = []   # [{pos, r, texto}]: lo que dice el tooltip de cada cosa del plano (lo rellena _dibujar)
 
 const MARGEN := 60.0        # px de borde alrededor del mapa
 const COLOR_FONDO := Color(0.04, 0.04, 0.06, 0.94)
@@ -34,7 +40,7 @@ const COLOR_AGUA := Color(0.26, 0.55, 0.82)
 const ANCHO_TIRA := 132.0
 const TARJETA_ALTO := 64.0
 const TARJETA_SEP := 8.0
-const Y_TIRA := 60.0        # debajo del titulo
+const Y_TIRA := 72.0        # debajo del titulo (08/12: dentro del pergamino)
 
 var _root: Control = null
 var _lienzo: Control = null
@@ -70,9 +76,9 @@ func _construir() -> void:
 	add_child(_root)
 
 	var fondo := ColorRect.new()
-	fondo.color = COLOR_FONDO
 	fondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(fondo)
+	_hoja = _TPerg.fondo(fondo)
 
 	_suelo = Control.new()
 	_suelo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -84,34 +90,43 @@ func _construir() -> void:
 	_lienzo = Control.new()
 	_lienzo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_lienzo.draw.connect(_dibujar)
+	_lienzo.gui_input.connect(func(ev: InputEvent) -> void:
+		if ev is InputEventMouseMotion and _tooltip != null:
+			_TPerg.mostrar(_tooltip, _hits, (ev as InputEventMouseMotion).position))
+	_lienzo.mouse_exited.connect(func() -> void:
+		if _tooltip != null:
+			_tooltip.visible = false)
 	_root.add_child(_lienzo)
 
 	_titulo = Label.new()
 	_titulo.add_theme_font_size_override("font_size", 18)
-	_titulo.position = Vector2(MARGEN, 20.0)
+	_titulo.position = Vector2(MARGEN, 30.0)
+	_TPerg.titulo(_titulo)
 	_root.add_child(_titulo)
 
 	# La TIRA DE PISOS: una tarjeta por piso, en una columna que se desliza. Sustituye al hojeo con
 	# ◀ ▶, que en el movil no existia (no hay teclas) y que ademas no te decia en cual estabas.
 	_tira = ScrollContainer.new()
 	_tira.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_tira.position = Vector2(12.0, Y_TIRA)
+	_tira.position = Vector2(30.0, Y_TIRA)   # (08/12) fuera del borde quemado
 	_tira.size = Vector2(ANCHO_TIRA, 400.0)   # el alto se ajusta en _refrescar, ya con viewport
 	_root.add_child(_tira)
 	_tira_col = VBoxContainer.new()
 	_tira_col.add_theme_constant_override("separation", int(TARJETA_SEP))
 	_tira.add_child(_tira_col)
 	ArrastreScroll.enganchar(_tira)
+	_TPerg.estilo_barra(_tira)
 
 	# La ✕ de cerrar, arriba a la derecha. Hace falta de verdad: el mapa se cerraba solo con M o
 	# ESC, asi que desde el movil se entraba y no se salia. Va tambien en escritorio.
-	var cerrar: Control = BotonIcono.crear(Callable(Iconos, "equis"), _cerrar, 56.0)
+	var cerrar: Control = _TPerg.boton_cerrar(_cerrar)   # (08/12, el jefe: "la x de cerrar, que se integre con el pergamino")
 	cerrar.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	cerrar.offset_left = -12.0 - 56.0
-	cerrar.offset_right = -12.0
-	cerrar.offset_top = 12.0
-	cerrar.offset_bottom = 12.0 + 56.0
+	cerrar.offset_left = -40.0 - 56.0   # (08/12) mas adentro: fuera del borde quemado del pergamino
+	cerrar.offset_right = -40.0
+	cerrar.offset_top = 30.0
+	cerrar.offset_bottom = 30.0 + 56.0
 	_root.add_child(cerrar)
+	_tooltip = _TPerg.crear_tooltip(_root)   # el ultimo: por encima de todo
 
 
 # ESC va en _input y CONSUME el evento: _input corre SIEMPRE antes que _unhandled_input, asi que el
@@ -164,6 +179,7 @@ func _toggle() -> void:
 	# forma de saber DONDE estas. Sin mapa se abre en blanco, que ya lo cuenta _dibujar().
 	_piso_viendo = Game.current_floor
 	_root.visible = true
+	_TPerg.poner_hoja(_hoja)
 	Game.menus_juego.abrir_menu(self)   # para el mundo entero mientras el menu esta abierto
 	# La tira se rehace CADA VEZ: la lista de pisos crece segun juegas, y el que se rehiciera solo al
 	# nacer el menu la dejaba congelada con los pisos de la primera vez que lo abriste.
@@ -210,7 +226,7 @@ func _rehacer_tira() -> void:
 		_tarjetas[int(piso)] = tarjeta
 	# El alto se fija aqui y no en _ready porque depende del viewport, que al construirse el menu
 	# todavia no es el definitivo.
-	var alto_util: float = get_viewport().get_visible_rect().size.y - Y_TIRA - 16.0
+	var alto_util: float = get_viewport().get_visible_rect().size.y - Y_TIRA - 36.0
 	_tira.size = Vector2(ANCHO_TIRA, maxf(120.0, alto_util))
 
 
@@ -220,27 +236,7 @@ func _crear_tarjeta(piso: int) -> Control:
 	c.mouse_filter = Control.MOUSE_FILTER_STOP
 	var font: Font = ThemeDB.fallback_font
 	c.draw.connect(func() -> void:
-		var aqui: bool = piso == Game.current_floor
-		var mirando: bool = piso == _piso_viendo
-		var con_mapa: bool = Game.mapa_visto.mapa_visible().has(piso)
-
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.20, 0.24, 0.34, 0.95) if mirando else Color(0.09, 0.10, 0.13, 0.85)
-		sb.border_color = COLOR_SUBE if aqui else Color(1, 1, 1, 0.18)
-		sb.set_border_width_all(3 if aqui else 1)
-		sb.set_corner_radius_all(10)
-		c.draw_style_box(HudEstilo.a_pixel(sb), Rect2(Vector2.ZERO, c.size))
-
-		# Un piso sin cartografiar se pinta apagado: se puede mirar igual, pero sale en blanco.
-		var tinta: Color = Color(0.95, 0.95, 1.0) if con_mapa else Color(0.55, 0.55, 0.62)
-		c.draw_string(font, Vector2(14.0, 34.0), "P %d" % piso,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 22, tinta)
-		if aqui:
-			c.draw_string(font, Vector2(14.0, 54.0), "AQUÍ",
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, COLOR_SUBE)
-		elif not con_mapa:
-			c.draw_string(font, Vector2(14.0, 54.0), "sin mapa",
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.5, 0.5, 0.57))
+		_TPerg.tarjeta(c, piso, piso == Game.current_floor, piso == _piso_viendo, Game.mapa_visto.mapa_visible().has(piso))
 	)
 	c.gui_input.connect(func(event: InputEvent) -> void:
 		# Solo al SOLTAR, y solo si el gesto no se ha convertido en un arrastre de la tira: si no,
@@ -288,7 +284,7 @@ func _refrescar() -> void:
 # Donde empieza el plano por la izquierda: justo despues de la tira de pisos. En un solo sitio
 # porque lo miran el dibujo del plano Y el aviso de "sin cartografiar".
 func _x_plano() -> float:
-	return 12.0 + ANCHO_TIRA + MARGEN * 0.5
+	return 30.0 + ANCHO_TIRA + MARGEN * 0.5
 
 
 # Donde y a que escala va el plano: [offset, celda_px]. Lo comparten el suelo horneado y el lienzo.
@@ -324,140 +320,62 @@ func _textura_suelo(piso: int, snap: Dictionary) -> Texture2D:
 	var e: Dictionary = _suelo_cache.get(piso, {})
 	if not e.is_empty() and is_same(e["suelo"], suelo) and int(e["n"]) == suelo.size():
 		return e["tex"]
-	var img := Image.create(maxi(1, int(snap["ancho"])), maxi(1, int(snap["alto"])), false, Image.FORMAT_RGBA8)
-	for c in suelo:
-		var v := Vector2i(c)
-		if v.x >= 0 and v.y >= 0 and v.x < img.get_width() and v.y < img.get_height():
-			img.set_pixelv(v, COLOR_SUELO)
-	var tex := ImageTexture.create_from_image(img)
+	# (08/12) el plano en pergamino y pixel art, con el contorno suave de la cueva (scripts/ui/mapa_plano.gd)
+	var tex := ImageTexture.create_from_image(_TPlano.hornear(snap, "pergamino"))
 	_suelo_cache[piso] = {"suelo": suelo, "n": suelo.size(), "tex": tex}
 	return tex
 
 
 func _dibujar() -> void:
+	_hits.clear()
 	var snap: Dictionary = Game.mapa_visto.mapa_visible().get(_piso_viendo, {})
 	# Sin snapshot, o uno viejo sin la geometria horneada (saves anteriores): nada que dibujar.
 	if snap.is_empty() or not snap.has("suelo"):
 		var f0: Font = ThemeDB.fallback_font
 		_lienzo.draw_string(f0, Vector2(_x_plano(), 90.0),
 			"Aún no has cartografiado este piso. Explóralo y sal con vida.",
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.7, 0.7, 0.75))
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 15, _TPerg.PAPEL_CLARO)
 		return
 
 	var agotados: Dictionary = snap["agotados"]
 	var geo: Array = _geometria(snap)
 	var celda_px: float = geo[1]
 	var offset: Vector2 = geo[0]
+	var radio: float = maxf(10.0, celda_px * 1.2)   # hasta donde "pilla" el tooltip
 
-	# 1) EL SUELO de las zonas cartografiadas lo pinta _suelo, debajo (ver _dibujar_suelo).
+	# 1) EL SUELO (y el agua) lo pinta _suelo, debajo (ver _dibujar_suelo y scripts/ui/mapa_plano.gd).
 
-	# 2) NODOS que estaban VIVOS al cartografiar: color del material (congelado en la libreta).
+	# 2) NODOS que estaban VIVOS al cartografiar: su glifo en pixel art, del color del material.
 	for n in (snap["vivos"] as Array):
-		_marca(offset, celda_px, n["cell"], n["color"], int(n.get("tipo", -1)), 0.42)
+		_TPerg.marca(_lienzo, offset, celda_px, n["cell"], n["color"], _TPerg.glifo_de(int(n.get("tipo", -1))))
+		_hit(offset, celda_px, n["cell"], radio, String(n.get("nombre", "Recolectable")))
 
-	# 3) NODOS AGOTADOS al cartografiar: apagados + cuenta atras hasta el respawn. Y cuando la
-	# cuenta atras VENCE se pintan como VIVOS: el respawn corre en tiempo real, asi que a esa hora
-	# el nodo ya ha brotado de verdad aunque la libreta se congelara con el agotado. Antes aqui
-	# habia un 'continue' y la celda desaparecia del plano: material listo que no salia marcado.
-	var font: Font = ThemeDB.fallback_font
+	# 3) NODOS AGOTADOS al cartografiar: apagados, y el tooltip dice cuanto les falta. Cuando la cuenta atras VENCE se
+	# pintan como VIVOS: el respawn corre en tiempo real, asi que a esa hora el nodo ya ha brotado de verdad.
 	for celda in agotados:
 		var e = agotados[celda]
 		# Saves viejos guardaban solo el sello (float); los nuevos, un dict con color y tipo.
 		var sello: float = float(e["t"]) if e is Dictionary else float(e)
 		var falta: float = Game.recolectar.RESPAWN_SEGUNDOS - (Game.reloj_pisos.reloj_mundo() - sello)
-		if falta <= 0.0:
-			if e is Dictionary and e.has("color"):
-				_marca(offset, celda_px, celda, e["color"], int(e.get("tipo", -1)), 0.42)
-			continue
-		var p: Vector2 = offset + (Vector2(celda) + Vector2(0.5, 0.5)) * celda_px
-		_lienzo.draw_circle(p, celda_px * 0.30, Color(0.4, 0.4, 0.42, 0.7))
-		_lienzo.draw_string(font, p + Vector2(celda_px * 0.4, -celda_px * 0.4),
-			"%dm" % int(ceil(falta / 60.0)), HORIZONTAL_ALIGNMENT_LEFT, -1, 11,
-			Color(0.7, 0.7, 0.75))
+		var color: Color = e["color"] if e is Dictionary and e.has("color") else _TPerg.TINTA_SUAVE
+		var glifo: String = _TPerg.glifo_de(int(e.get("tipo", -1)) if e is Dictionary else -1)
+		var nombre: String = String(e.get("nombre", "Recolectable")) if e is Dictionary else "Recolectable"
+		_TPerg.marca(_lienzo, offset, celda_px, celda, color, glifo, falta > 0.0)
+		_hit(offset, celda_px, celda, radio, nombre if falta <= 0.0 else "%s (vuelve en %d min)" % [nombre, int(ceil(falta / 60.0))])
 
-	# 4) EL ESTANQUE: la balsa entera, con su tamaño real. Va antes que las escaleras (que son las que
-	# mandan al orientarse) pero despues de los nodos, para que ninguna marca de veta se le pierda
-	# encima del azul. Con .get(): los mapas cartografiados antes de esto no traen la clave.
+	# 4) EL LAGO: el agua la pinta el plano; aqui solo lo que dice el tooltip.
 	for est in (snap.get("estanques", []) as Array):
-		_estanque(offset, celda_px, font, est["cell"], est["tam"], est.get("celdas", []))
+		_hit(offset, celda_px, est["cell"], maxf(radio, celda_px * 3.0), "Lago (se puede pescar)")
 
-	# 5) ESCALERAS y SALIDAS: los puntos por los que de verdad te orientas. Van los ULTIMOS para que
-	# no los tape ningun nodo ni su cuenta atras. Con .get(): los mapas de saves viejos no tienen
-	# estas claves (se rellenan solas la proxima vez que cartografies el piso).
+	# 5) ESCALERAS y SALIDAS: los puntos por los que de verdad te orientas. Los ULTIMOS, para que no los tape nada.
 	for esc in (snap.get("escaleras", []) as Array):
 		var sube: bool = bool(esc["sube"])
-		_hito(offset, celda_px, font, esc["cell"],
-			COLOR_SUBE if sube else COLOR_BAJA, "SUBIR" if sube else "BAJAR")
+		_TPerg.marca(_lienzo, offset, celda_px, esc["cell"], _TPerg.SUBE if sube else _TPerg.BAJA, "sube" if sube else "baja")
+		_hit(offset, celda_px, esc["cell"], radio, ("Subir al piso %d" % (_piso_viendo - 1)) if sube else ("Bajar al piso %d" % (_piso_viendo + 1)))
 	for celda_salida in (snap.get("salidas", []) as Array):
-		_hito(offset, celda_px, font, celda_salida, COLOR_PUEBLO, "PUEBLO")
+		_TPerg.marca(_lienzo, offset, celda_px, celda_salida, _TPerg.PUEBLO, "pueblo")
+		_hit(offset, celda_px, celda_salida, radio, "Salida al pueblo")
 
 
-# EL CHARCO. A diferencia de un hito de una celda, este se pinta CON SU FORMA: en el plano hay que
-# reconocer la balsa por su mancha, igual que en el suelo. La celda que se guarda es su CENTRO (ver
-# FishingSpot.celda), asi que hay que restarle la mitad para dar con la esquina.
-#
-# Los mapas cartografiados ANTES de que el charco tuviera forma no traen `celdas`: esos se siguen
-# pintando como el rectangulo de entonces, y se arreglan solos la proxima vez que se cartografie.
-func _estanque(offset: Vector2, celda_px: float, font: Font, centro: Vector2i, tam: Vector2i,
-		celdas: Variant) -> void:
-	var esquina: Vector2i = centro - Vector2i(tam.x / 2, tam.y / 2)
-	var p: Vector2 = offset + Vector2(esquina) * celda_px
-	var lista := celdas as PackedVector2Array if celdas is PackedVector2Array else PackedVector2Array()
-	if lista.is_empty():
-		_lienzo.draw_rect(Rect2(p, Vector2(tam) * celda_px), COLOR_AGUA)
-	else:
-		# El rotulo se ancla a la esquina de lo que OCUPA el agua, no a la primera celda de la lista:
-		# el diccionario no viene ordenado y "PESCA" saldria en un sitio distinto cada vez.
-		var arriba: Vector2 = lista[0]
-		for c in lista:
-			_lienzo.draw_rect(Rect2(offset + c * celda_px, Vector2(celda_px, celda_px)), COLOR_AGUA)
-			arriba = arriba.min(c)
-		p = offset + arriba * celda_px
-	_lienzo.draw_string(font, p + Vector2(0.0, -celda_px * 0.3), "PESCA",
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 12, COLOR_AGUA)
-
-
-# Un HITO del plano (escalera o salida): su celda pintada del color que tiene en el suelo, con el
-# rotulo al lado. Una sola funcion para los tres: si cambia el aspecto, cambia para todos.
-func _hito(offset: Vector2, celda_px: float, font: Font, celda: Vector2i, color: Color, txt: String) -> void:
-	var q: Vector2 = offset + Vector2(celda) * celda_px
-	_lienzo.draw_rect(Rect2(q, Vector2(celda_px, celda_px)), color)
-	_lienzo.draw_string(font, q + Vector2(celda_px * 1.2, celda_px * 0.9), txt,
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 12, color)
-
-
-# La marca de un nodo de recoleccion. El COLOR sigue siendo el del material (como antes), pero
-# ahora la FORMA dice de que tipo es, que es lo que no se podia leer de un vistazo: tres circulos
-# de colores parecidos no te dicen cual era la veta. Formas con primitivas y no glifos de fuente
-# a proposito: ThemeDB.fallback_font no garantiza ningun simbolo bonito.
-#   VETA = rombo (un bulto en la roca) · PLANTA = circulo (el manojo) · MADERA = cuadrado (tocon)
-#   SAL = triangulo (el terron que asoma) · HUERTO = barra ancha y baja (la mata a ras de suelo)
-#
-# La sal y el huerto SI se cartografiaban —tienen material_data y estan en "recolectable"—, pero
-# caian las dos en el circulo del `_:` y en el plano eran indistinguibles de una planta. Con cinco
-# tipos de nodo, "el que no es veta ni madera" ya no es una categoria: cada uno su forma.
-#
-# Las formas siguen la silueta que tiene el nodo EN EL SUELO (ver ResourceNode._crear_aspecto): el
-# huerto es ancho y bajo alli y aqui, la sal es compacta en los dos sitios. Lo que reconoces en el
-# pasillo es lo que reconoces en la libreta.
-#
-# tipo -1 = snapshot viejo sin el dato: circulo, como se dibujaba antes.
-func _marca(offset: Vector2, celda_px: float, celda: Vector2i, color: Color, tipo: int,
-		radio_frac: float) -> void:
-	var p: Vector2 = offset + (Vector2(celda) + Vector2(0.5, 0.5)) * celda_px
-	var r: float = celda_px * radio_frac
-	match tipo:
-		ResourceNode.Tipo.VETA:
-			_lienzo.draw_colored_polygon(PackedVector2Array([
-				p + Vector2(0, -r), p + Vector2(r, 0), p + Vector2(0, r), p + Vector2(-r, 0),
-			]), color)
-		ResourceNode.Tipo.MADERA:
-			_lienzo.draw_rect(Rect2(p - Vector2(r, r) * 0.8, Vector2(r, r) * 1.6), color)
-		ResourceNode.Tipo.SAL:
-			_lienzo.draw_colored_polygon(PackedVector2Array([
-				p + Vector2(0, -r), p + Vector2(r, r * 0.8), p + Vector2(-r, r * 0.8),
-			]), color)
-		ResourceNode.Tipo.HUERTO:
-			_lienzo.draw_rect(Rect2(p - Vector2(r, r * 0.45), Vector2(r * 2.0, r * 0.9)), color)
-		_:
-			_lienzo.draw_circle(p, r, color)
+func _hit(offset: Vector2, celda_px: float, celda: Vector2i, r: float, texto: String) -> void:
+	_hits.append({"pos": offset + (Vector2(celda) + Vector2(0.5, 0.5)) * celda_px, "r": r, "texto": texto})
