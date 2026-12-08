@@ -46,6 +46,7 @@ var brotando: bool = false
 # (08/12) La VETA sale de su pared: de que lado y donde pegarla, lo pone el piso al crearla (MenaAspecto.preparar).
 var mena: Dictionary = {}
 const _TMena := preload("res://scripts/world/mena_aspecto.gd")
+const _TArbol := preload("res://scripts/world/arbol_aspecto.gd")   # (08/12) cada madera, su arbol
 
 var _rect: ColorRect = null
 var _lbl: Label = null
@@ -70,7 +71,7 @@ func _ready() -> void:
 # copa y el arbol tiene que taparle; quien pasa por delante, al reves. Misma regla que un enemigo pegado a
 # un personaje (Game.z_frente_a_personajes), con el alcance de la copa y un margen para la faena de talar,
 # donde el personaje se planta al lado del tronco a su misma altura.
-const ARBOL_CERCA := Vector2(46.0, 104.0)
+const ARBOL_CERCA := Vector2(56.0, 150.0)   # (08/12) los arboles altos (arbol_aspecto.gd) llegan a ~160
 const ARBOL_MARGEN := 8.0
 
 func _process(_delta: float) -> void:
@@ -209,6 +210,8 @@ func _crear_sprite(color: Color) -> bool:
 			var tam: Vector2 = sm.texture.get_size() * sm.scale * 0.6
 			_crear_destellos(tam, sm.position - tam * 0.5)
 			return true
+	if fam == "madera" and _TArbol.pintar(self, material_data, celda) != null:
+		return true
 	var modelo: int = RecolectableSprites.modelo_de(celda)
 	# El SUB-TIER entra en la silueta, no solo en el tinte: cobre bruto, veteado y profundo son tres
 	# dibujos distintos (veta/carbon/madera lo usan; el resto ignora la forma por ahora).

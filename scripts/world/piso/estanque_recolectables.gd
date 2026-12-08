@@ -173,7 +173,8 @@ func _colocar_recolectables() -> void:
 		_piso.salon_jefe._ocupada[c] = true
 
 	var plantas: int = _colocar_en_pasillos(rng, _piso.tabla_plantas, _piso.max_plantas_piso, 1)
-	var maderas: int = _colocar_en_pasillos(rng, _piso.tabla_maderas, _piso.max_madera_piso, 2)
+	# (08/12, el jefe) la MADERA, en bosquecillos sobre su tierra, no suelta por los pasillos (piso/bosquecillos.gd)
+	var maderas: int = _TBosques.colocar(self, _piso, rng)
 	var vetas: int = _colocar_vetas(rng)
 	# La DESPENSA va la ULTIMA, y el orden importa por DOS razones:
 	#   1) es la que sobra: si el piso se queda sin celdas junto a pared, que la que falte sea una
@@ -398,6 +399,7 @@ func _tabla_de_tipo(tipo: int) -> MaterialTable:
 # generacion del piso y el respawn en vivo. 'brotando' = aparece con un fundido (si naciera de
 # golpe delante del jugador cantaria mucho); al generar el piso no hace falta.
 const _TMena := preload("res://scripts/world/mena_aspecto.gd")
+const _TBosques := preload("res://scripts/world/piso/bosquecillos.gd")
 
 
 func _instanciar_nodo(tipo: int, celda: Vector2i, m: MaterialData, brotando: bool) -> void:
