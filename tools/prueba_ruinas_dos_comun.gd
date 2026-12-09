@@ -97,3 +97,30 @@ static func cofres_vistos(arbol: SceneTree, i: int) -> Array:
 			if co.abierto:
 				out[1] += 1
 	return out
+
+
+# (6b) Una puerta de la sala del cofre de la ruina r: [el centro de la celda de FUERA de los barrotes (px), hacia la sala].
+static func puerta(gen, r: Dictionary) -> Array:
+	var sala: Rect2i = r["salas"][int(r["cofre"])]
+	for e in r["entradas"]:
+		for c in e["celdas"]:
+			for d in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+				var fuera: Vector2i = c - d
+				if sala.has_point(c + d) and not sala.has_point(fuera) and gen.solido[fuera.y * gen.ancho + fuera.x] == 0:
+					return [gen.centro_px(fuera), d]
+	return []
+
+
+# Anda hacia 'd' durante 'seg' (como con las teclas). Devuelve si ha pisado la sala.
+static func andar_hacia(nodo: Node, jug: Node2D, d: Vector2i, sala: Rect2i, seg: float) -> bool:
+	var accion: String = {Vector2i.RIGHT: "move_right", Vector2i.LEFT: "move_left", Vector2i.DOWN: "move_down", Vector2i.UP: "move_up"}[d]
+	var cel: float = float(DungeonGenerator.CELDA)
+	var piso := false
+	Input.action_press(accion)
+	var t := 0.0
+	while t < seg:
+		await nodo.get_tree().process_frame
+		t += nodo.get_process_delta_time()
+		piso = piso or sala.has_point(Vector2i((jug.global_position / cel).floor()))
+	Input.action_release(accion)
+	return piso

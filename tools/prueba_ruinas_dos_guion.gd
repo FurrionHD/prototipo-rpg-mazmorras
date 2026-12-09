@@ -7,8 +7,8 @@
 #   2) Nadie entra: se cierra SIN AVISO, y sus bichos se van con ella.
 #   3) Se abre otra (o la misma); A entra y B se queda fuera: TIEMBLA (los dos lo ven), A MUERE al cerrarse (al pueblo, con
 #      su frase) y B sigue en el piso y la ve cerrarse.
-#   3b) (fase 6b) EL PUZLE: B pide la palanca desde fuera y la sala no le deja; A va hasta ella, tira, y los dos ven
-#      hundirse los barrotes de la sala del cofre.
+#   3b) (fase 6b) EL PUZLE: B pide la palanca desde fuera y la sala no le deja; A anda contra una puerta de la sala del
+#      cofre y los barrotes no le dejan pasar; tira de la palanca, los dos ven hundirse los barrotes y ya pasa.
 #   3c) (fase 6d) LOS COFRES: al entrar A hay 1 o 2 (2 jugadores); B pide uno desde fuera y no; A abre uno y se lleva
 #      4-6 cristales y el saco sellado; no puede abrir otro; B lo ve abierto.
 #   4) (fase 5) A llevaba botin: al caer dentro de las ruinas lo pierde TODO (lo quita la sala), saco incluido.
@@ -52,7 +52,12 @@ func _guion() -> void:
 	var i: int = C.abierta(arbol)
 	_ok(await _dato_de_b("abierta", 40.0) == i, "B ve abrirse la misma (%d)" % i)
 	_ok(await _hasta(func(): return C.bichos(arbol, i)[0] >= 3, 20.0), "la ruina tiene sus bichos (%d)" % C.bichos(arbol, i)[0])
-	var b: Array = C.bichos(arbol, i)
+	# (los bichos le llegan a A de la sala uno a uno: se espera a la camada entera, no se mira en cuanto hay 3 cualesquiera)
+	var caja: Array = [C.bichos(arbol, i)]   # (en una caja: la lambda captura por valor)
+	await _hasta(func():
+		caja[0] = C.bichos(arbol, i)
+		return caja[0][2] == 3 and caja[0][1] in [1, 3], 10.0)
+	var b: Array = caja[0]
 	_ok(b[2] == 3 and b[1] in [1, 3], "la sala del cofre la guarda una camada de 3 (%d, %d mutantes)" % [b[2], b[1]])
 	# 2) sin nadie, se cierra sin aviso
 	var avisada := [false]
@@ -70,6 +75,17 @@ func _guion() -> void:
 	_ok(await _dato_de_b("lejos", 30.0) == 1, "B pide la palanca desde fuera")
 	await _esperar(2.0)
 	_ok(not C.abiertos(arbol, j), "y la sala no le deja: los barrotes siguen echados")
+	# (6b) los barrotes FRENAN: A anda contra una puerta de la sala del cofre y no entra
+	var gen = arbol.get_first_node_in_group("dungeon_floor").gen
+	var sala_cofre: Rect2i = gen.ruinas[j]["salas"][int(gen.ruinas[j]["cofre"])]
+	var puerta: Array = C.puerta(gen, gen.ruinas[j])
+	_ok(not puerta.is_empty(), "la sala del cofre tiene una puerta con suelo delante")
+	var jug := arbol.get_first_node_in_group("player") as Node2D
+	if not puerta.is_empty():
+		Net.mover.salto_de_prueba = true
+		jug.recolocar(puerta[0])
+		await _esperar(0.8)
+		_ok(not await C.andar_hacia(self, jug, puerta[1], sala_cofre, 1.5), "con los barrotes echados no se entra en la sala del cofre")
 	var pal: Vector2 = (C.barrotes(arbol).palanca_de(j) as Node2D).global_position
 	Net.mover.salto_de_prueba = true
 	(arbol.get_first_node_in_group("player") as Node).recolocar(pal + Vector2(0, 26))
@@ -77,6 +93,11 @@ func _guion() -> void:
 	Net.ruinas.tirar_palanca(j)
 	_ok(await _hasta(func(): return C.abiertos(arbol, j), 10.0), "tiro de la palanca: se hunden los barrotes")
 	_ok(await _dato_de_b("barrotes", 20.0) == 1, "B tambien los ve hundirse")
+	if not puerta.is_empty():   # y hundidos, si
+		Net.mover.salto_de_prueba = true
+		jug.recolocar(puerta[0])
+		await _esperar(0.8)
+		_ok(await C.andar_hacia(self, jug, puerta[1], sala_cofre, 1.5), "con los barrotes hundidos se entra")
 	# 3c) los cofres
 	_ok(await _hasta(func(): return C.cofres_vistos(arbol, j)[0] >= 1, 10.0), "hay cofres (%d)" % C.cofres_vistos(arbol, j)[0])
 	var n_cofres: int = C.cofres_vistos(arbol, j)[0]

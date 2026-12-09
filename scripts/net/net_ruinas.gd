@@ -48,7 +48,7 @@ func _ready() -> void:
 	if OS.get_environment("RUINAS_PRUEBA") == "1":   # tools/prueba_ruinas_dos (le llega a la sala y a B)
 		ciclo = 2.0
 		prob = 1.0
-		dentro = 12.0
+		dentro = 25.0   # (09/12) caben los paseos de A contra los barrotes
 		aviso = 6.0
 
 
@@ -75,6 +75,7 @@ func _process(delta: float) -> void:
 		if not _pisos.has(p):
 			_pisos[p] = {"fase": NADA, "i": -1, "t": 0.0, "ciclo": 0.0, "ultima": -1}
 		_latir(p, pv, _pisos[p], dt)
+		_Bichos.barrer(pv, int(_pisos[p]["i"]) if int(_pisos[p]["fase"]) != NADA else -1)   # (09/12) los que estaban en pelea al cerrarse
 
 
 func _latir(p: int, pv: Node, s: Dictionary, dt: float) -> void:

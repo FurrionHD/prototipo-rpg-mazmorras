@@ -105,16 +105,37 @@ static func _puntos(gen, s: Rect2i) -> Array:
 	return out
 
 
-# (dueño del piso) Al cerrarse: fuera todos los de la ruina i, vivos y cadaveres.
-static func quitar(suelo, i: int) -> int:
+# (dueño del piso) Al cerrarse: fuera todos los de la ruina i, vivos y cadaveres. MENOS LOS QUE ESTAN EN UNA PELEA (09/12):
+# la pelea guarda sus nodos (PeleaViva.enemigos) y borrarlos a media pelea la dejaria con nodos liberados; esos los quita
+# barrer() en cuanto la pelea los suelta. 'en_pelea' (nodo -> bool) es para las pruebas.
+static func quitar(suelo, i: int, en_pelea: Callable = _en_pelea) -> int:
 	var n: int = 0
 	for grupo in ["enemy", "corpse"]:
 		for e in PisoVivo.nodos_de(suelo, grupo):
-			if is_instance_valid(e) and e.has_meta(META) and int(e.get_meta(META)) == i:
+			if is_instance_valid(e) and e.has_meta(META) and int(e.get_meta(META)) == i and not en_pelea.call(e):
 				e.remove_from_group(grupo)
 				e.queue_free()
 				n += 1
 	return n
+
+
+# (dueño del piso, cada latido) Los que se quedaron por estar en pelea cuando su ruina se cerro: en cuanto salen de ella
+# (vivos o cadaver), fuera. 'abierta' = la ruina abierta del piso (-1: ninguna): los suyos se quedan.
+static func barrer(suelo, abierta: int, en_pelea: Callable = _en_pelea) -> int:
+	var n: int = 0
+	for grupo in ["enemy", "corpse"]:
+		for e in PisoVivo.nodos_de(suelo, grupo):
+			if is_instance_valid(e) and e.has_meta(META) and int(e.get_meta(META)) != abierta and not en_pelea.call(e):
+				e.remove_from_group(grupo)
+				e.queue_free()
+				n += 1
+	if n > 0:
+		print("[ruinas] fuera %d bichos de una ruina ya cerrada (estaban en pelea)" % n)
+	return n
+
+
+static func _en_pelea(e: Node) -> bool:
+	return Net.activo and Net.peleas.pelea_de_enemigo(e) != 0
 
 
 # ¿Es de una ruina? (poblacion y memoria_piso se los saltan)
