@@ -292,10 +292,10 @@ func _pelea() -> void:
 	yo.costra_max = 10.0
 	yo.costra = 10.0
 	tt.tick()
-	var antes_n: int = arena.get_children().filter(func(n): return n.has_meta("trent")).size()
+	var antes_n: int = CapaPixel.efectos_de(arena, "Node").filter(func(n): return n.has_meta("trent")).size()
 	yo.take_damage(20.0)
 	tt.tick()
-	var despues_n: int = arena.get_children().filter(func(n): return n.has_meta("trent")).size()
+	var despues_n: int = CapaPixel.efectos_de(arena, "Node").filter(func(n): return n.has_meta("trent")).size()
 	_ver(despues_n > antes_n, "la capa de ambar de los tuyos revienta en grumos al romperse")
 	yo.costra_max = 0.0
 	# el Geiser y la Bola por su huella

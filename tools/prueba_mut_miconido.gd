@@ -193,9 +193,16 @@ func _correr() -> void:
 		_ver(is_equal_approx(fl.max_hp, max0) and is_equal_approx(fl.current_hp, max0 * 0.5), "con la mitad de su vida")
 		_ver(not fl.has_status(StatusEffects.Id.INFECTADO), "ya no esta infectada")
 		# LAS SETAS Y EL GRIS DE MUERTO (TacticoHongos), del estado.
-		for _k in 30:
+		# (09/12) hasta que su cuerpo se ve otra vez (se levanta de la caida; antes bastaba medio segundo): las setas y el
+		# gris solo se ponen en un cuerpo visible (TacticoHongos.tick)
+		var esperado: int = 0
+		for _k in 240:
 			await get_tree().process_frame
 			t.tick(1.0 / 60.0)
+			esperado += 1
+			if _k >= 30 and t.cuerpo_de(fl) != null and t.cuerpo_de(fl).visible and t.cuerpo_de(fl).has_meta(TacticoHongos.MARCA):
+				break
+		print("    (su cuerpo se ve a los %d fotogramas)" % esperado)
 		var cu_fl: Node2D = t.cuerpo_de(fl)
 		_ver(cu_fl != null and cu_fl.has_meta(TacticoHongos.MARCA), "su cuerpo lleva la marca del gris de muerto")
 		var setas = t._hongos._setas.get(fl) if t._hongos != null else null
@@ -634,7 +641,7 @@ func _correr() -> void:
 func _efectos_pixel(t, campana: Combatant, florecido: Combatant, yo: Combatant) -> void:
 	var arena: Node = t._arena()
 	var cuenta := func(nombre: String) -> int:
-		return arena.get_children().filter(func(n): return n is EfectoPixel and String(n.get_meta("hoja", "")) == nombre).size()
+		return CapaPixel.efectos_de(arena, "Node").filter(func(n): return n is EfectoPixel and String(n.get_meta("hoja", "")) == nombre).size()
 	var casos: Array = [
 		[campana, CombatFX.Estilo.SIMA_PORRAZO, "filamentos_golpe"], [florecido, CombatFX.Estilo.SIMA_PORRAZO, "tajo_golpe"],
 		[campana, CombatFX.Estilo.SIMA_TOS, "tos_luz"], [florecido, CombatFX.Estilo.SIMA_TOS, "tos_seta"],
@@ -644,9 +651,9 @@ func _efectos_pixel(t, campana: Combatant, florecido: Combatant, yo: Combatant) 
 		var n0: int = cuenta.call(caso[2])
 		t.pixel_bichos._miconido_pixel(arena, caso[1], caso[0], yo, 0.0, 1.0)
 		_ver(cuenta.call(caso[2]) > n0, "%s: %s, en pixel" % [(caso[0] as Combatant).nombre, caso[2]])
-	var c0: int = arena.get_children().filter(func(n): return n is CintaPixel).size()
+	var c0: int = CapaPixel.efectos_de(arena, "Node").filter(func(n): return n is CintaPixel).size()
 	t.pixel_bichos._miconido_pixel(arena, CombatFX.Estilo.SIMA_LATIGO, campana, yo, 0.0, 1.0)
-	_ver(arena.get_children().filter(func(n): return n is CintaPixel).size() > c0, "el Latigazo de micelio: su cordon, en pixel")
+	_ver(CapaPixel.efectos_de(arena, "Node").filter(func(n): return n is CintaPixel).size() > c0, "el Latigazo de micelio: su cordon, en pixel")
 	# LOS GESTOS: la estela de la espada, los filamentos, la carga y el cono del Destello
 	var gestos: Array = [[florecido, "embestida", "tajo"], [florecido, "estocada", "estocada"], [campana, "embestida", "filamentos"],
 		[campana, "destello_carga", "campana_destello_carga"], [florecido, "destello_carga", "florecido_destello_carga"]]
@@ -660,7 +667,7 @@ func _efectos_pixel(t, campana: Combatant, florecido: Combatant, yo: Combatant) 
 	_ver(des_f.suelo_roto == SueloRoto.Tipo.MICONIDO_FOCO, "el Destello lleva su foco en el suelo (MICONIDO_FOCO)")
 	var circ_f := CombatFormas.circulo(t.pies_de(campana), des_f.forma_radio)
 	var foco: Node2D = SueloRoto.lanzar(arena, circ_f, des_f.suelo_roto, 1, 0.0, 0.0)
-	_ver(foco != null and foco.get_parent() == arena, "el Destello sale en la arena")
+	_ver(foco != null and CapaPixel.padre_real(foco) == arena, "el Destello sale en la arena")
 	_ver(is_equal_approx(SueloRoto.retraso(circ_f, circ_f.centro + Vector2.RIGHT * des_f.forma_radio, des_f.suelo_roto), 0.22),
 		"y al borde del circulo el golpe llega cuando llega la luz (0,22 s)")
 	# (10/11, banco 5d6e973e: esperando 20 fotogramas fallo con el PC cargado: un fotograma lento se come el segundo que

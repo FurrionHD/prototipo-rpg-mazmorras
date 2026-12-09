@@ -9406,8 +9406,11 @@ f4972 Slime hp=32.650 mp=20.429 en=0.000
 f4972 Slime hp=32.050 mp=20.363 en=0.000
 f4973 Slime hp=32.650 mp=20.429 en=0.000
 f4973 Slime hp=32.050 mp=20.363 en=0.000
-f4974 LOG … 0,86 de daño en total: Agirato ochinan (0,86), Catalardio (0), Dasui (0), Daniel (0)  🛡️ Dasui, Daniel aguantan en guardia (menos daño).
-f4974 Agirato ochinan hp=152.699 mp=36.500 en=42.425
+f4974 LOG … 2,71 de daño en total: Agirato ochinan (0,89), Catalardio (0,95), Dasui (0,38), Daniel (0,49)  🛡️ Dasui, Daniel aguantan en guardia (menos daño).  Causa Débil, Vulnerable.
+f4974 Agirato ochinan hp=152.674 mp=36.500 en=42.425
+f4974 Catalardio hp=159.588 mp=24.620 en=46.275
+f4974 Dasui hp=167.185 mp=20.000 en=46.300
+f4974 Daniel hp=153.572 mp=20.000 en=61.025
 f4974 Slime hp=32.650 mp=20.429 en=0.000
 f4974 Slime hp=32.050 mp=20.363 en=0.000
 f4975 Slime hp=32.650 mp=20.429 en=0.000
@@ -9512,7 +9515,7 @@ f5024 Slime hp=32.650 mp=20.429 en=0.000
 f5024 Slime hp=32.050 mp=20.363 en=0.000
 f5025 Slime hp=32.650 mp=20.429 en=0.000
 f5025 Slime hp=32.050 mp=20.363 en=0.000
-f5026 LOG ⏳ 5. Slime de fuego prepara Llamarada. ¡Apártate! Si queda Aturdido, se interrumpe.
+f5026 LOG ⏳ 5. Slime de fuego prepara Combustión. ¡Apártate! Si queda Aturdido, se interrumpe.
 f5026 Slime hp=32.650 mp=20.429 en=0.000
 f5026 Slime hp=32.050 mp=20.363 en=0.000
 f5027 Slime hp=32.650 mp=20.429 en=0.000
@@ -9602,7 +9605,7 @@ f5068 Slime hp=32.650 mp=20.429 en=0.000
 f5068 Slime hp=32.050 mp=20.363 en=0.000
 f5068 999 PULSA Defender
 f5069 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f5069 Dasui hp=167.567 mp=20.000 en=31.300
+f5069 Dasui hp=167.185 mp=20.000 en=31.300
 f5069 Slime hp=32.650 mp=20.429 en=0.000
 f5069 Slime hp=32.050 mp=20.363 en=0.000
 f5070 Slime hp=32.650 mp=20.429 en=0.000
@@ -9884,10 +9887,7 @@ f5206 Slime hp=32.650 mp=20.429 en=0.000
 f5206 Slime hp=32.050 mp=20.363 en=0.000
 f5207 Slime hp=32.650 mp=20.429 en=0.000
 f5207 Slime hp=32.050 mp=20.363 en=0.000
-f5208 LOG … 6,04 de daño en total: Agirato ochinan (0), Catalardio (2,9), Dasui (1,3), Daniel (1,83)  🛡️ Dasui, Daniel aguantan en guardia (menos daño).  Causa Quemadura ×2.
-f5208 Catalardio hp=157.635 mp=24.620 en=46.275
-f5208 Dasui hp=166.266 mp=20.000 en=31.300
-f5208 Daniel hp=152.231 mp=20.000 en=61.025
+f5208 LOG ⚡ 5. Slime de fuego se prepara para Combustión. ¡Prepárate! Si queda Aturdido, se interrumpe.
 f5208 Slime hp=32.650 mp=20.429 en=0.000
 f5208 Slime hp=32.050 mp=20.363 en=0.000
 f5209 Slime hp=32.650 mp=20.429 en=0.000
@@ -9958,12 +9958,17 @@ f5241 Slime hp=32.650 mp=20.429 en=0.000
 f5241 Slime hp=32.050 mp=20.363 en=0.000
 f5242 Slime hp=32.650 mp=20.429 en=0.000
 f5242 Slime hp=32.050 mp=20.363 en=0.000
+f5243 LOG Turno de Daniel. Esperando su acción...
+f5243 Daniel hp=150.572 mp=20.000 en=61.025
 f5243 Slime hp=32.650 mp=20.429 en=0.000
 f5243 Slime hp=32.050 mp=20.363 en=0.000
 f5244 Slime hp=32.650 mp=20.429 en=0.000
 f5244 Slime hp=32.050 mp=20.363 en=0.000
 f5245 Slime hp=32.650 mp=20.429 en=0.000
 f5245 Slime hp=32.050 mp=20.363 en=0.000
+f5245 999 PULSA Defender
+f5246 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f5246 Daniel hp=150.572 mp=20.000 en=46.025
 f5246 Slime hp=32.650 mp=20.429 en=0.000
 f5246 Slime hp=32.050 mp=20.363 en=0.000
 f5247 Slime hp=32.650 mp=20.429 en=0.000
@@ -9976,6 +9981,11 @@ f5250 Slime hp=32.650 mp=20.429 en=0.000
 f5250 Slime hp=32.050 mp=20.363 en=0.000
 f5251 Slime hp=32.650 mp=20.429 en=0.000
 f5251 Slime hp=32.050 mp=20.363 en=0.000
+f5252 LOG … 0,69 de daño en total: Agirato ochinan (0,2), Catalardio (0,24), Dasui (0,12), Daniel (0,12)  🛡️ Dasui, Daniel aguantan en guardia (menos daño).  Causa Veneno ×3.
+f5252 Agirato ochinan hp=152.469 mp=36.500 en=42.425
+f5252 Catalardio hp=159.344 mp=24.620 en=46.275
+f5252 Dasui hp=167.065 mp=20.000 en=31.300
+f5252 Daniel hp=150.452 mp=20.000 en=46.025
 f5252 Slime hp=32.650 mp=20.429 en=0.000
 f5252 Slime hp=32.050 mp=20.363 en=0.000
 f5253 Slime hp=32.650 mp=20.429 en=0.000
@@ -9998,17 +10008,12 @@ f5261 Slime hp=32.650 mp=20.429 en=0.000
 f5261 Slime hp=32.050 mp=20.363 en=0.000
 f5262 Slime hp=32.650 mp=20.429 en=0.000
 f5262 Slime hp=32.050 mp=20.363 en=0.000
-f5263 LOG Turno de Daniel. Esperando su acción...
-f5263 Daniel hp=148.682 mp=20.000 en=61.025
 f5263 Slime hp=32.650 mp=20.429 en=0.000
 f5263 Slime hp=32.050 mp=20.363 en=0.000
 f5264 Slime hp=32.650 mp=20.429 en=0.000
 f5264 Slime hp=32.050 mp=20.363 en=0.000
 f5265 Slime hp=32.650 mp=20.429 en=0.000
 f5265 Slime hp=32.050 mp=20.363 en=0.000
-f5265 999 PULSA Defender
-f5266 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f5266 Daniel hp=148.682 mp=20.000 en=46.025
 f5266 Slime hp=32.650 mp=20.429 en=0.000
 f5266 Slime hp=32.050 mp=20.363 en=0.000
 f5267 Slime hp=32.650 mp=20.429 en=0.000
@@ -10021,10 +10026,6 @@ f5270 Slime hp=32.650 mp=20.429 en=0.000
 f5270 Slime hp=32.050 mp=20.363 en=0.000
 f5271 Slime hp=32.650 mp=20.429 en=0.000
 f5271 Slime hp=32.050 mp=20.363 en=0.000
-f5272 LOG … 0,44 de daño en total: Agirato ochinan (0,2), Catalardio (0), Dasui (0,12), Daniel (0,12)  🛡️ Dasui, Daniel aguantan en guardia (menos daño).  Causa Veneno ×2.
-f5272 Agirato ochinan hp=152.495 mp=36.500 en=42.425
-f5272 Dasui hp=166.146 mp=20.000 en=31.300
-f5272 Daniel hp=148.562 mp=20.000 en=46.025
 f5272 Slime hp=32.650 mp=20.429 en=0.000
 f5272 Slime hp=32.050 mp=20.363 en=0.000
 f5273 Slime hp=32.650 mp=20.429 en=0.000
@@ -10127,6 +10128,7 @@ f5321 Slime hp=32.650 mp=20.429 en=0.000
 f5321 Slime hp=32.050 mp=20.363 en=0.000
 f5322 Slime hp=32.650 mp=20.429 en=0.000
 f5322 Slime hp=32.050 mp=20.363 en=0.000
+f5323 LOG ⏳ 1. Rey Slime prepara Aplastamiento. ¡Apártate! Si queda Aturdido, se interrumpe.
 f5323 Slime hp=32.650 mp=20.429 en=0.000
 f5323 Slime hp=32.050 mp=20.363 en=0.000
 f5324 Slime hp=32.650 mp=20.429 en=0.000
@@ -10167,7 +10169,6 @@ f5341 Slime hp=32.650 mp=20.429 en=0.000
 f5341 Slime hp=32.050 mp=20.363 en=0.000
 f5342 Slime hp=32.650 mp=20.429 en=0.000
 f5342 Slime hp=32.050 mp=20.363 en=0.000
-f5343 LOG ⏳ 1. Rey Slime prepara Aplastamiento. ¡Apártate! Si queda Aturdido, se interrumpe.
 f5343 Slime hp=32.650 mp=20.429 en=0.000
 f5343 Slime hp=32.050 mp=20.363 en=0.000
 f5344 Slime hp=32.650 mp=20.429 en=0.000
@@ -10196,14 +10197,20 @@ f5355 Slime hp=32.650 mp=20.429 en=0.000
 f5355 Slime hp=32.050 mp=20.363 en=0.000
 f5356 Slime hp=32.650 mp=20.429 en=0.000
 f5356 Slime hp=32.050 mp=20.363 en=0.000
+f5357 LOG Turno de Catalardio. Esperando su acción...
+f5357 Catalardio hp=156.344 mp=24.620 en=46.275
 f5357 Slime hp=32.650 mp=20.429 en=0.000
 f5357 Slime hp=32.050 mp=20.363 en=0.000
 f5358 Slime hp=32.650 mp=20.429 en=0.000
 f5358 Slime hp=32.050 mp=20.363 en=0.000
 f5359 Slime hp=32.650 mp=20.429 en=0.000
 f5359 Slime hp=32.050 mp=20.363 en=0.000
+f5359 998 PULSA Defender
+f5360 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f5360 Catalardio hp=156.344 mp=24.620 en=31.275
 f5360 Slime hp=32.650 mp=20.429 en=0.000
 f5360 Slime hp=32.050 mp=20.363 en=0.000
+f5361 LOG ⚡ 4. Slime se prepara para Reventón. ¡Prepárate! Si queda Aturdido, se interrumpe.
 f5361 Slime hp=32.650 mp=20.429 en=0.000
 f5361 Slime hp=32.050 mp=20.363 en=0.000
 f5362 Slime hp=32.650 mp=20.429 en=0.000
@@ -10236,20 +10243,14 @@ f5375 Slime hp=32.650 mp=20.429 en=0.000
 f5375 Slime hp=32.050 mp=20.363 en=0.000
 f5376 Slime hp=32.650 mp=20.429 en=0.000
 f5376 Slime hp=32.050 mp=20.363 en=0.000
-f5377 LOG Turno de Catalardio. Esperando su acción...
-f5377 Catalardio hp=153.764 mp=24.620 en=46.275
 f5377 Slime hp=32.650 mp=20.429 en=0.000
 f5377 Slime hp=32.050 mp=20.363 en=0.000
 f5378 Slime hp=32.650 mp=20.429 en=0.000
 f5378 Slime hp=32.050 mp=20.363 en=0.000
 f5379 Slime hp=32.650 mp=20.429 en=0.000
 f5379 Slime hp=32.050 mp=20.363 en=0.000
-f5379 998 PULSA Defender
-f5380 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f5380 Catalardio hp=153.764 mp=24.620 en=31.275
 f5380 Slime hp=32.650 mp=20.429 en=0.000
 f5380 Slime hp=32.050 mp=20.363 en=0.000
-f5381 LOG ⚡ 4. Slime se prepara para Reventón. ¡Prepárate! Si queda Aturdido, se interrumpe.
 f5381 Slime hp=32.650 mp=20.429 en=0.000
 f5381 Slime hp=32.050 mp=20.363 en=0.000
 f5382 Slime hp=32.650 mp=20.429 en=0.000
@@ -10310,12 +10311,16 @@ f5409 Slime hp=32.650 mp=20.429 en=0.000
 f5409 Slime hp=32.050 mp=20.363 en=0.000
 f5410 Slime hp=32.650 mp=20.429 en=0.000
 f5410 Slime hp=32.050 mp=20.363 en=0.000
+f5411 LOG Turno de Agirato ochinan. Esperando su acción...
 f5411 Slime hp=32.650 mp=20.429 en=0.000
 f5411 Slime hp=32.050 mp=20.363 en=0.000
 f5412 Slime hp=32.650 mp=20.429 en=0.000
 f5412 Slime hp=32.050 mp=20.363 en=0.000
 f5413 Slime hp=32.650 mp=20.429 en=0.000
 f5413 Slime hp=32.050 mp=20.363 en=0.000
+f5413 998 PULSA Defender
+f5414 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f5414 Agirato ochinan hp=152.469 mp=36.500 en=27.425
 f5414 Slime hp=32.650 mp=20.429 en=0.000
 f5414 Slime hp=32.050 mp=20.363 en=0.000
 f5415 Slime hp=32.650 mp=20.429 en=0.000
@@ -10328,39 +10333,40 @@ f5418 Slime hp=32.650 mp=20.429 en=0.000
 f5418 Slime hp=32.050 mp=20.363 en=0.000
 f5419 Slime hp=32.650 mp=20.429 en=0.000
 f5419 Slime hp=32.050 mp=20.363 en=0.000
+f5420 LOG Turno de Dasui. Esperando su acción...
+f5420 Dasui hp=164.065 mp=20.000 en=31.300
 f5420 Slime hp=32.650 mp=20.429 en=0.000
 f5420 Slime hp=32.050 mp=20.363 en=0.000
 f5421 Slime hp=32.650 mp=20.429 en=0.000
 f5421 Slime hp=32.050 mp=20.363 en=0.000
 f5422 Slime hp=32.650 mp=20.429 en=0.000
 f5422 Slime hp=32.050 mp=20.363 en=0.000
+f5422 999 PULSA Objeto
 f5423 Slime hp=32.650 mp=20.429 en=0.000
 f5423 Slime hp=32.050 mp=20.363 en=0.000
 f5424 Slime hp=32.650 mp=20.429 en=0.000
 f5424 Slime hp=32.050 mp=20.363 en=0.000
 f5425 Slime hp=32.650 mp=20.429 en=0.000
 f5425 Slime hp=32.050 mp=20.363 en=0.000
+f5425 999 PULSA _objeto_box: Poción de maná menor +2  x1
 f5426 Slime hp=32.650 mp=20.429 en=0.000
 f5426 Slime hp=32.050 mp=20.363 en=0.000
 f5427 Slime hp=32.650 mp=20.429 en=0.000
 f5427 Slime hp=32.050 mp=20.363 en=0.000
 f5428 Slime hp=32.650 mp=20.429 en=0.000
 f5428 Slime hp=32.050 mp=20.363 en=0.000
+f5428 999 PULSA _objeto_box: Agirato ochinan  (152/200 ♥  37/37 🔷)
+f5429 LOG Dasui le da Poción de maná menor +2 a Agirato ochinan. 🔷 24 de maná: 5 ahora y 19 durante los 4 turnos siguientes.
 f5429 Slime hp=32.650 mp=20.429 en=0.000
 f5429 Slime hp=32.050 mp=20.363 en=0.000
 f5430 Slime hp=32.650 mp=20.429 en=0.000
 f5430 Slime hp=32.050 mp=20.363 en=0.000
-f5431 LOG Turno de Agirato ochinan. Esperando su acción...
-f5431 Agirato ochinan hp=149.495 mp=36.500 en=42.425
 f5431 Slime hp=32.650 mp=20.429 en=0.000
 f5431 Slime hp=32.050 mp=20.363 en=0.000
 f5432 Slime hp=32.650 mp=20.429 en=0.000
 f5432 Slime hp=32.050 mp=20.363 en=0.000
 f5433 Slime hp=32.650 mp=20.429 en=0.000
 f5433 Slime hp=32.050 mp=20.363 en=0.000
-f5433 998 PULSA Defender
-f5434 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f5434 Agirato ochinan hp=149.495 mp=36.500 en=27.425
 f5434 Slime hp=32.650 mp=20.429 en=0.000
 f5434 Slime hp=32.050 mp=20.363 en=0.000
 f5435 Slime hp=32.650 mp=20.429 en=0.000
@@ -10373,32 +10379,30 @@ f5438 Slime hp=32.650 mp=20.429 en=0.000
 f5438 Slime hp=32.050 mp=20.363 en=0.000
 f5439 Slime hp=32.650 mp=20.429 en=0.000
 f5439 Slime hp=32.050 mp=20.363 en=0.000
-f5440 LOG Turno de Dasui. Esperando su acción...
-f5440 Dasui hp=163.146 mp=20.000 en=31.300
 f5440 Slime hp=32.650 mp=20.429 en=0.000
 f5440 Slime hp=32.050 mp=20.363 en=0.000
 f5441 Slime hp=32.650 mp=20.429 en=0.000
 f5441 Slime hp=32.050 mp=20.363 en=0.000
 f5442 Slime hp=32.650 mp=20.429 en=0.000
 f5442 Slime hp=32.050 mp=20.363 en=0.000
-f5442 999 PULSA Objeto
 f5443 Slime hp=32.650 mp=20.429 en=0.000
 f5443 Slime hp=32.050 mp=20.363 en=0.000
 f5444 Slime hp=32.650 mp=20.429 en=0.000
 f5444 Slime hp=32.050 mp=20.363 en=0.000
 f5445 Slime hp=32.650 mp=20.429 en=0.000
 f5445 Slime hp=32.050 mp=20.363 en=0.000
-f5445 999 PULSA _objeto_box: Poción de maná menor +2  x1
 f5446 Slime hp=32.650 mp=20.429 en=0.000
 f5446 Slime hp=32.050 mp=20.363 en=0.000
 f5447 Slime hp=32.650 mp=20.429 en=0.000
 f5447 Slime hp=32.050 mp=20.363 en=0.000
 f5448 Slime hp=32.650 mp=20.429 en=0.000
 f5448 Slime hp=32.050 mp=20.363 en=0.000
-f5448 999 PULSA _objeto_box: Agirato ochinan  (149/200 ♥  37/37 🔷)
-f5449 LOG Dasui le da Poción de maná menor +2 a Agirato ochinan. 🔷 24 de maná: 5 ahora y 19 durante los 4 turnos siguientes.
 f5449 Slime hp=32.650 mp=20.429 en=0.000
 f5449 Slime hp=32.050 mp=20.363 en=0.000
+f5450 LOG … 1,03 de daño en total: Agirato ochinan (0,39), Catalardio (0), Dasui (0,32), Daniel (0,32)  🛡️ Agirato ochinan, Catalardio, Daniel aguantan en guardia (menos daño).
+f5450 Agirato ochinan hp=152.075 mp=36.500 en=27.425
+f5450 Dasui hp=163.749 mp=20.000 en=31.300
+f5450 Daniel hp=150.137 mp=20.000 en=46.025
 f5450 Slime hp=32.650 mp=20.429 en=0.000
 f5450 Slime hp=32.050 mp=20.363 en=0.000
 f5451 Slime hp=32.650 mp=20.429 en=0.000
@@ -10439,10 +10443,6 @@ f5468 Slime hp=32.650 mp=20.429 en=0.000
 f5468 Slime hp=32.050 mp=20.363 en=0.000
 f5469 Slime hp=32.650 mp=20.429 en=0.000
 f5469 Slime hp=32.050 mp=20.363 en=0.000
-f5470 LOG … 1,13 de daño en total: Agirato ochinan (0,38), Catalardio (0,45), Dasui (0,3), Daniel (0)  🛡️ Agirato ochinan, Catalardio, Daniel aguantan en guardia (menos daño).  Causa Pegajoso.
-f5470 Agirato ochinan hp=149.112 mp=36.500 en=27.425
-f5470 Catalardio hp=153.311 mp=24.620 en=31.275
-f5470 Dasui hp=162.848 mp=20.000 en=31.300
 f5470 Slime hp=32.650 mp=20.429 en=0.000
 f5470 Slime hp=32.050 mp=20.363 en=0.000
 f5471 Slime hp=32.650 mp=20.429 en=0.000
@@ -10519,6 +10519,7 @@ f5506 Slime hp=32.650 mp=20.429 en=0.000
 f5506 Slime hp=32.050 mp=20.363 en=0.000
 f5507 Slime hp=32.650 mp=20.429 en=0.000
 f5507 Slime hp=32.050 mp=20.363 en=0.000
+f5508 LOG ⏳ 2. Slime prepara Placaje viscoso. ¡Apártate! Si queda Aturdido, se interrumpe.
 f5508 Slime hp=32.650 mp=20.429 en=0.000
 f5508 Slime hp=32.050 mp=20.363 en=0.000
 f5509 Slime hp=32.650 mp=20.429 en=0.000
@@ -10559,7 +10560,6 @@ f5526 Slime hp=32.650 mp=20.429 en=0.000
 f5526 Slime hp=32.050 mp=20.363 en=0.000
 f5527 Slime hp=32.650 mp=20.429 en=0.000
 f5527 Slime hp=32.050 mp=20.363 en=0.000
-f5528 LOG ⏳ 2. Slime prepara Reventón. ¡Apártate! Si queda Aturdido, se interrumpe.
 f5528 Slime hp=32.650 mp=20.429 en=0.000
 f5528 Slime hp=32.050 mp=20.363 en=0.000
 f5529 Slime hp=32.650 mp=20.429 en=0.000
@@ -10592,6 +10592,11 @@ f5542 Slime hp=32.650 mp=20.429 en=0.000
 f5542 Slime hp=32.050 mp=20.363 en=0.000
 f5543 Slime hp=32.650 mp=20.429 en=0.000
 f5543 Slime hp=32.050 mp=20.363 en=0.000
+f5544 LOG … 17,26 de daño en total: Agirato ochinan (4,51), Catalardio (5,24), Dasui (3,28), Daniel (4,23)  🛡️ Agirato ochinan, Catalardio, Daniel aguantan en guardia (menos daño).  Causa Quemadura ×2.
+f5544 Agirato ochinan hp=147.569 mp=36.500 en=27.425
+f5544 Catalardio hp=151.106 mp=24.620 en=31.275
+f5544 Dasui hp=160.469 mp=20.000 en=31.300
+f5544 Daniel hp=145.906 mp=20.000 en=46.025
 f5544 Slime hp=32.650 mp=20.429 en=0.000
 f5544 Slime hp=32.050 mp=20.363 en=0.000
 f5545 Slime hp=32.650 mp=20.429 en=0.000
@@ -10632,7 +10637,6 @@ f5562 Slime hp=32.650 mp=20.429 en=0.000
 f5562 Slime hp=32.050 mp=20.363 en=0.000
 f5563 Slime hp=32.650 mp=20.429 en=0.000
 f5563 Slime hp=32.050 mp=20.363 en=0.000
-f5564 LOG ⏳ 5. Slime de fuego prepara Combustión. ¡Apártate! Si queda Aturdido, se interrumpe.
 f5564 Slime hp=32.650 mp=20.429 en=0.000
 f5564 Slime hp=32.050 mp=20.363 en=0.000
 f5565 Slime hp=32.650 mp=20.429 en=0.000
@@ -10716,7 +10720,7 @@ f5603 Slime hp=32.050 mp=20.363 en=0.000
 f5604 Slime hp=32.650 mp=20.429 en=0.000
 f5604 Slime hp=32.050 mp=20.363 en=0.000
 f5605 LOG Turno de Daniel. Esperando su acción...
-f5605 Daniel hp=145.012 mp=20.000 en=46.025
+f5605 Daniel hp=142.906 mp=20.000 en=46.025
 f5605 Slime hp=32.650 mp=20.429 en=0.000
 f5605 Slime hp=32.050 mp=20.363 en=0.000
 f5606 Slime hp=32.650 mp=20.429 en=0.000
@@ -10725,7 +10729,7 @@ f5607 Slime hp=32.650 mp=20.429 en=0.000
 f5607 Slime hp=32.050 mp=20.363 en=0.000
 f5607 999 PULSA Defender
 f5608 LOG ⏳ 3. Slime venenoso prepara Rociada corrosiva. ¡Apártate! Si queda Aturdido, se interrumpe.
-f5608 Daniel hp=145.012 mp=20.000 en=31.025
+f5608 Daniel hp=142.906 mp=20.000 en=31.025
 f5608 Slime hp=32.650 mp=20.429 en=0.000
 f5608 Slime hp=32.050 mp=20.363 en=0.000
 f5609 Slime hp=32.650 mp=20.429 en=0.000
@@ -10862,7 +10866,9 @@ f5674 Slime hp=32.650 mp=20.429 en=0.000
 f5674 Slime hp=32.050 mp=20.363 en=0.000
 f5675 Slime hp=32.650 mp=20.429 en=0.000
 f5675 Slime hp=32.050 mp=20.363 en=0.000
-f5676 LOG ⚡ 2. Slime se prepara para Reventón. ¡Prepárate! Si queda Aturdido, se interrumpe.
+f5676 LOG … 0,24 de daño en total: Agirato ochinan (0,12), Catalardio (0), Dasui (0,12), Daniel (0)  🛡️ Agirato ochinan, Catalardio, Daniel aguantan en guardia (menos daño).  Causa Pegajoso.
+f5676 Agirato ochinan hp=147.445 mp=36.500 en=27.425
+f5676 Dasui hp=160.349 mp=20.000 en=31.300
 f5676 Slime hp=32.650 mp=20.429 en=0.000
 f5676 Slime hp=32.050 mp=20.363 en=0.000
 f5677 Slime hp=32.650 mp=20.429 en=0.000
@@ -10937,7 +10943,6 @@ f5711 Slime hp=32.650 mp=20.429 en=0.000
 f5711 Slime hp=32.050 mp=20.363 en=0.000
 f5712 Slime hp=32.650 mp=20.429 en=0.000
 f5712 Slime hp=32.050 mp=20.363 en=0.000
-f5713 LOG ⚡ 5. Slime de fuego se prepara para Combustión. ¡Prepárate! Si queda Aturdido, se interrumpe.
 f5713 Slime hp=32.650 mp=20.429 en=0.000
 f5713 Slime hp=32.050 mp=20.363 en=0.000
 f5714 Slime hp=32.650 mp=20.429 en=0.000
@@ -11002,13 +11007,13 @@ f5743 Slime hp=32.650 mp=20.429 en=0.000
 f5743 Slime hp=32.050 mp=20.363 en=0.000
 f5744 Slime hp=32.650 mp=20.429 en=0.000
 f5744 Slime hp=32.050 mp=20.363 en=0.000
-f5745 LOG … 1,07 de daño en total: Agirato ochinan (0,32), Catalardio (0,25), Dasui (0,25), Daniel (0,25)  🛡️ Agirato ochinan, Catalardio, Daniel aguantan en guardia (menos daño).
-f5745 Agirato ochinan hp=148.790 mp=36.500 en=27.425
-f5745 Catalardio hp=153.061 mp=24.620 en=31.275
-f5745 Dasui hp=162.598 mp=20.000 en=31.300
-f5745 Daniel hp=144.762 mp=20.000 en=31.025
 f5745 Slime hp=32.650 mp=20.429 en=0.000
 f5745 Slime hp=32.050 mp=20.363 en=0.000
+f5746 LOG … 1,05 de daño en total: Agirato ochinan (0,25), Catalardio (0,3), Dasui (0,25), Daniel (0,25)  🛡️ Agirato ochinan, Catalardio, Daniel aguantan en guardia (menos daño).
+f5746 Agirato ochinan hp=147.195 mp=36.500 en=27.425
+f5746 Catalardio hp=150.809 mp=24.620 en=31.275
+f5746 Dasui hp=160.099 mp=20.000 en=31.300
+f5746 Daniel hp=142.656 mp=20.000 en=31.025
 f5746 Slime hp=32.650 mp=20.429 en=0.000
 f5746 Slime hp=32.050 mp=20.363 en=0.000
 f5747 Slime hp=32.650 mp=20.429 en=0.000
@@ -11139,15 +11144,15 @@ f5809 Slime hp=32.650 mp=20.429 en=0.000
 f5809 Slime hp=32.050 mp=20.363 en=0.000
 f5810 Slime hp=32.650 mp=20.429 en=0.000
 f5810 Slime hp=32.050 mp=20.363 en=0.000
-f5811 LOG … 0,47 de daño en total: Agirato ochinan (0,08), Catalardio (0,08), Dasui (0,15), Daniel (0,15)  🛡️ Agirato ochinan, Catalardio, Daniel aguantan en guardia (menos daño).  Causa Pegajoso ×5, Veneno.
-f5811 Agirato ochinan hp=148.706 mp=36.500 en=27.425
-f5811 Catalardio hp=152.976 mp=24.620 en=31.275
-f5811 Dasui hp=162.448 mp=20.000 en=31.300
-f5811 Daniel hp=144.612 mp=20.000 en=31.025
 f5811 Slime hp=32.650 mp=20.429 en=0.000
 f5811 Slime hp=32.050 mp=20.363 en=0.000
 f5812 Slime hp=32.650 mp=20.429 en=0.000
 f5812 Slime hp=32.050 mp=20.363 en=0.000
+f5813 LOG … 0,59 de daño en total: Agirato ochinan (0,17), Catalardio (0,12), Dasui (0,15), Daniel (0,15)  🛡️ Agirato ochinan, Catalardio, Daniel aguantan en guardia (menos daño).  Causa Veneno, Pegajoso ×3.
+f5813 Agirato ochinan hp=147.026 mp=36.500 en=27.425
+f5813 Catalardio hp=150.692 mp=24.620 en=31.275
+f5813 Dasui hp=159.949 mp=20.000 en=31.300
+f5813 Daniel hp=142.506 mp=20.000 en=31.025
 f5813 Slime hp=32.650 mp=20.429 en=0.000
 f5813 Slime hp=32.050 mp=20.363 en=0.000
 f5814 Slime hp=32.650 mp=20.429 en=0.000
@@ -11260,21 +11265,16 @@ f5867 Slime hp=32.650 mp=20.429 en=0.000
 f5867 Slime hp=32.050 mp=20.363 en=0.000
 f5868 Slime hp=32.650 mp=20.429 en=0.000
 f5868 Slime hp=32.050 mp=20.363 en=0.000
-f5869 LOG Turno de Dasui. Esperando su acción...
-f5869 Dasui hp=159.448 mp=20.000 en=31.300
 f5869 Slime hp=32.650 mp=20.429 en=0.000
 f5869 Slime hp=32.050 mp=20.363 en=0.000
 f5870 Slime hp=32.650 mp=20.429 en=0.000
 f5870 Slime hp=32.050 mp=20.363 en=0.000
 f5871 Slime hp=32.650 mp=20.429 en=0.000
 f5871 Slime hp=32.050 mp=20.363 en=0.000
-f5871 999 PULSA Defender
-f5872 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f5872 Dasui hp=159.448 mp=20.000 en=16.300
 f5872 Slime hp=32.650 mp=20.429 en=0.000
 f5872 Slime hp=32.050 mp=20.363 en=0.000
 f5873 LOG Turno de Catalardio. Esperando su acción...
-f5873 Catalardio hp=149.105 mp=24.620 en=31.275
+f5873 Catalardio hp=146.121 mp=24.620 en=31.275
 f5873 Slime hp=32.650 mp=20.429 en=0.000
 f5873 Slime hp=32.050 mp=20.363 en=0.000
 f5874 Slime hp=32.650 mp=20.429 en=0.000
@@ -11282,18 +11282,14 @@ f5874 Slime hp=32.050 mp=20.363 en=0.000
 f5875 Slime hp=32.650 mp=20.429 en=0.000
 f5875 Slime hp=32.050 mp=20.363 en=0.000
 f5875 998 PULSA Defender
-f5876 LOG Turno de Agirato ochinan. Esperando su acción...
-f5876 Agirato ochinan hp=145.706 mp=36.500 en=27.425
-f5876 Catalardio hp=149.105 mp=24.620 en=16.275
+f5876 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f5876 Catalardio hp=146.121 mp=24.620 en=16.275
 f5876 Slime hp=32.650 mp=20.429 en=0.000
 f5876 Slime hp=32.050 mp=20.363 en=0.000
 f5877 Slime hp=32.650 mp=20.429 en=0.000
 f5877 Slime hp=32.050 mp=20.363 en=0.000
 f5878 Slime hp=32.650 mp=20.429 en=0.000
 f5878 Slime hp=32.050 mp=20.363 en=0.000
-f5878 998 PULSA Defender
-f5879 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f5879 Agirato ochinan hp=145.706 mp=36.500 en=12.425
 f5879 Slime hp=32.650 mp=20.429 en=0.000
 f5879 Slime hp=32.050 mp=20.363 en=0.000
 f5880 Slime hp=32.650 mp=20.429 en=0.000
@@ -11310,21 +11306,30 @@ f5885 Slime hp=32.650 mp=20.429 en=0.000
 f5885 Slime hp=32.050 mp=20.363 en=0.000
 f5886 Slime hp=32.650 mp=20.429 en=0.000
 f5886 Slime hp=32.050 mp=20.363 en=0.000
+f5887 LOG Turno de Dasui. Esperando su acción...
+f5887 Dasui hp=156.949 mp=20.000 en=31.300
 f5887 Slime hp=32.650 mp=20.429 en=0.000
 f5887 Slime hp=32.050 mp=20.363 en=0.000
 f5888 Slime hp=32.650 mp=20.429 en=0.000
 f5888 Slime hp=32.050 mp=20.363 en=0.000
 f5889 Slime hp=32.650 mp=20.429 en=0.000
 f5889 Slime hp=32.050 mp=20.363 en=0.000
+f5889 999 PULSA Defender
+f5890 LOG Turno de Agirato ochinan. Esperando su acción...
+f5890 Agirato ochinan hp=142.674 mp=36.500 en=27.425
+f5890 Dasui hp=156.949 mp=20.000 en=16.300
 f5890 Slime hp=32.650 mp=20.429 en=0.000
 f5890 Slime hp=32.050 mp=20.363 en=0.000
 f5891 Slime hp=32.650 mp=20.429 en=0.000
 f5891 Slime hp=32.050 mp=20.363 en=0.000
-f5892 LOG ⏳ 1. Rey Slime prepara Escisión. ¡Apártate! Si queda Aturdido, se interrumpe.
 f5892 Slime hp=32.650 mp=20.429 en=0.000
 f5892 Slime hp=32.050 mp=20.363 en=0.000
+f5892 998 PULSA Defender
+f5893 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f5893 Agirato ochinan hp=142.674 mp=36.500 en=12.425
 f5893 Slime hp=32.650 mp=20.429 en=0.000
 f5893 Slime hp=32.050 mp=20.363 en=0.000
+f5894 LOG ⏳ 1. Rey Slime prepara Escisión. ¡Apártate! Si queda Aturdido, se interrumpe.
 f5894 Slime hp=32.650 mp=20.429 en=0.000
 f5894 Slime hp=32.050 mp=20.363 en=0.000
 f5895 Slime hp=32.650 mp=20.429 en=0.000
@@ -11441,6 +11446,7 @@ f5950 Slime hp=32.650 mp=20.429 en=0.000
 f5950 Slime hp=32.050 mp=20.363 en=0.000
 f5951 Slime hp=32.650 mp=20.429 en=0.000
 f5951 Slime hp=32.050 mp=20.363 en=0.000
+f5952 LOG ⏳ 5. Slime de fuego prepara Salpicadura ardiente. ¡Apártate! Si queda Aturdido, se interrumpe.
 f5952 Slime hp=32.650 mp=20.429 en=0.000
 f5952 Slime hp=32.050 mp=20.363 en=0.000
 f5953 Slime hp=32.650 mp=20.429 en=0.000
@@ -11457,17 +11463,12 @@ f5958 Slime hp=32.650 mp=20.429 en=0.000
 f5958 Slime hp=32.050 mp=20.363 en=0.000
 f5959 Slime hp=32.650 mp=20.429 en=0.000
 f5959 Slime hp=32.050 mp=20.363 en=0.000
-f5960 LOG Turno de Daniel. Esperando su acción...
-f5960 Daniel hp=141.612 mp=20.000 en=31.025
 f5960 Slime hp=32.650 mp=20.429 en=0.000
 f5960 Slime hp=32.050 mp=20.363 en=0.000
 f5961 Slime hp=32.650 mp=20.429 en=0.000
 f5961 Slime hp=32.050 mp=20.363 en=0.000
 f5962 Slime hp=32.650 mp=20.429 en=0.000
 f5962 Slime hp=32.050 mp=20.363 en=0.000
-f5962 999 PULSA Defender
-f5963 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f5963 Daniel hp=141.612 mp=20.000 en=16.025
 f5963 Slime hp=32.650 mp=20.429 en=0.000
 f5963 Slime hp=32.050 mp=20.363 en=0.000
 f5964 Slime hp=32.650 mp=20.429 en=0.000
@@ -11498,11 +11499,6 @@ f5976 Slime hp=32.650 mp=20.429 en=0.000
 f5976 Slime hp=32.050 mp=20.363 en=0.000
 f5977 Slime hp=32.650 mp=20.429 en=0.000
 f5977 Slime hp=32.050 mp=20.363 en=0.000
-f5978 LOG … 0,83 de daño en total: Agirato ochinan (0,3), Catalardio (0,34), Dasui (0,08), Daniel (0,11)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).
-f5978 Agirato ochinan hp=145.405 mp=36.500 en=12.425
-f5978 Catalardio hp=148.764 mp=24.620 en=16.275
-f5978 Dasui hp=159.367 mp=20.000 en=16.300
-f5978 Daniel hp=141.501 mp=20.000 en=16.025
 f5978 Slime hp=32.650 mp=20.429 en=0.000
 f5978 Slime hp=32.050 mp=20.363 en=0.000
 f5979 Slime hp=32.650 mp=20.429 en=0.000
@@ -11529,12 +11525,17 @@ f5989 Slime hp=32.650 mp=20.429 en=0.000
 f5989 Slime hp=32.050 mp=20.363 en=0.000
 f5990 Slime hp=32.650 mp=20.429 en=0.000
 f5990 Slime hp=32.050 mp=20.363 en=0.000
+f5991 LOG Turno de Daniel. Esperando su acción...
+f5991 Daniel hp=139.506 mp=20.000 en=31.025
 f5991 Slime hp=32.650 mp=20.429 en=0.000
 f5991 Slime hp=32.050 mp=20.363 en=0.000
 f5992 Slime hp=32.650 mp=20.429 en=0.000
 f5992 Slime hp=32.050 mp=20.363 en=0.000
 f5993 Slime hp=32.650 mp=20.429 en=0.000
 f5993 Slime hp=32.050 mp=20.363 en=0.000
+f5993 999 PULSA Defender
+f5994 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f5994 Daniel hp=139.506 mp=20.000 en=16.025
 f5994 Slime hp=32.650 mp=20.429 en=0.000
 f5994 Slime hp=32.050 mp=20.363 en=0.000
 f5995 Slime hp=32.650 mp=20.429 en=0.000
@@ -11569,6 +11570,11 @@ f6009 Slime hp=32.650 mp=20.429 en=0.000
 f6009 Slime hp=32.050 mp=20.363 en=0.000
 f6010 Slime hp=32.650 mp=20.429 en=0.000
 f6010 Slime hp=32.050 mp=20.363 en=0.000
+f6011 LOG … 0,54 de daño en total: Agirato ochinan (0,15), Catalardio (0,19), Dasui (0,09), Daniel (0,12)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Pegajoso.
+f6011 Agirato ochinan hp=142.525 mp=36.500 en=12.425
+f6011 Catalardio hp=145.935 mp=24.620 en=16.275
+f6011 Dasui hp=156.862 mp=20.000 en=16.300
+f6011 Daniel hp=139.390 mp=20.000 en=16.025
 f6011 Slime hp=32.650 mp=20.429 en=0.000
 f6011 Slime hp=32.050 mp=20.363 en=0.000
 f6012 Slime hp=32.650 mp=20.429 en=0.000
@@ -11675,10 +11681,6 @@ f6062 Slime hp=32.650 mp=20.429 en=0.000
 f6062 Slime hp=32.050 mp=20.363 en=0.000
 f6063 Slime hp=32.650 mp=20.429 en=0.000
 f6063 Slime hp=32.050 mp=20.363 en=0.000
-f6064 LOG … 0,81 de daño en total: Agirato ochinan (0,27), Catalardio (0,3), Dasui (0), Daniel (0,25)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).
-f6064 Agirato ochinan hp=145.139 mp=36.500 en=12.425
-f6064 Catalardio hp=148.465 mp=24.620 en=16.275
-f6064 Daniel hp=141.251 mp=20.000 en=16.025
 f6064 Slime hp=32.650 mp=20.429 en=0.000
 f6064 Slime hp=32.050 mp=20.363 en=0.000
 f6065 Slime hp=32.650 mp=20.429 en=0.000
@@ -11719,6 +11721,7 @@ f6082 Slime hp=32.650 mp=20.429 en=0.000
 f6082 Slime hp=32.050 mp=20.363 en=0.000
 f6083 Slime hp=32.650 mp=20.429 en=0.000
 f6083 Slime hp=32.050 mp=20.363 en=0.000
+f6084 LOG ⏳ 2. Slime prepara Reventón. ¡Apártate! Si queda Aturdido, se interrumpe.
 f6084 Slime hp=32.650 mp=20.429 en=0.000
 f6084 Slime hp=32.050 mp=20.363 en=0.000
 f6085 Slime hp=32.650 mp=20.429 en=0.000
@@ -11797,6 +11800,11 @@ f6121 Slime hp=32.650 mp=20.429 en=0.000
 f6121 Slime hp=32.050 mp=20.363 en=0.000
 f6122 Slime hp=32.650 mp=20.429 en=0.000
 f6122 Slime hp=32.050 mp=20.363 en=0.000
+f6123 LOG … 0,51 de daño en total: Agirato ochinan (0,1), Catalardio (0,16), Dasui (0,08), Daniel (0,18)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).
+f6123 Agirato ochinan hp=142.423 mp=36.500 en=12.425
+f6123 Catalardio hp=145.774 mp=24.620 en=16.275
+f6123 Dasui hp=156.787 mp=20.000 en=16.300
+f6123 Daniel hp=139.212 mp=20.000 en=16.025
 f6123 Slime hp=32.650 mp=20.429 en=0.000
 f6123 Slime hp=32.050 mp=20.363 en=0.000
 f6124 Slime hp=32.650 mp=20.429 en=0.000
@@ -11809,10 +11817,6 @@ f6127 Slime hp=32.650 mp=20.429 en=0.000
 f6127 Slime hp=32.050 mp=20.363 en=0.000
 f6128 Slime hp=32.650 mp=20.429 en=0.000
 f6128 Slime hp=32.050 mp=20.363 en=0.000
-f6129 LOG … 11,92 de daño en total: Agirato ochinan (4,83), Catalardio (0), Dasui (3,03), Daniel (4,07)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Quemadura ×2.
-f6129 Agirato ochinan hp=140.314 mp=36.500 en=12.425
-f6129 Dasui hp=156.337 mp=20.000 en=16.300
-f6129 Daniel hp=137.183 mp=20.000 en=16.025
 f6129 Slime hp=32.650 mp=20.429 en=0.000
 f6129 Slime hp=32.050 mp=20.363 en=0.000
 f6130 Slime hp=32.650 mp=20.429 en=0.000
@@ -11992,30 +11996,25 @@ f6216 Slime hp=32.650 mp=20.429 en=0.000
 f6216 Slime hp=32.050 mp=20.363 en=0.000
 f6217 Slime hp=32.650 mp=20.429 en=0.000
 f6217 Slime hp=32.050 mp=20.363 en=0.000
-f6218 LOG Turno de Dasui. Esperando su acción...
-f6218 Dasui hp=152.428 mp=20.000 en=16.300
+f6218 LOG ⏳ 3. Slime venenoso prepara Placaje corrosivo. ¡Apártate! Si queda Aturdido, se interrumpe.
 f6218 Slime hp=32.650 mp=20.429 en=0.000
 f6218 Slime hp=32.050 mp=20.363 en=0.000
 f6219 Slime hp=32.650 mp=20.429 en=0.000
 f6219 Slime hp=32.050 mp=20.363 en=0.000
 f6220 Slime hp=32.650 mp=20.429 en=0.000
 f6220 Slime hp=32.050 mp=20.363 en=0.000
-f6220 999 PULSA Objeto
 f6221 Slime hp=32.650 mp=20.429 en=0.000
 f6221 Slime hp=32.050 mp=20.363 en=0.000
 f6222 Slime hp=32.650 mp=20.429 en=0.000
 f6222 Slime hp=32.050 mp=20.363 en=0.000
 f6223 Slime hp=32.650 mp=20.429 en=0.000
 f6223 Slime hp=32.050 mp=20.363 en=0.000
-f6223 999 PULSA _objeto_box: Poción de maná menor +3  x1
 f6224 Slime hp=32.650 mp=20.429 en=0.000
 f6224 Slime hp=32.050 mp=20.363 en=0.000
 f6225 Slime hp=32.650 mp=20.429 en=0.000
 f6225 Slime hp=32.050 mp=20.363 en=0.000
 f6226 Slime hp=32.650 mp=20.429 en=0.000
 f6226 Slime hp=32.050 mp=20.363 en=0.000
-f6226 999 PULSA _objeto_box: Agirato ochinan  (140/200 ♥  37/37 🔷)
-f6227 LOG ⏳ 3. Slime venenoso prepara Placaje corrosivo. ¡Apártate! Si queda Aturdido, se interrumpe.
 f6227 Slime hp=32.650 mp=20.429 en=0.000
 f6227 Slime hp=32.050 mp=20.363 en=0.000
 f6228 Slime hp=32.650 mp=20.429 en=0.000
@@ -12089,76 +12088,79 @@ f6261 Slime hp=32.050 mp=20.363 en=0.000
 f6262 Slime hp=32.650 mp=20.429 en=0.000
 f6262 Slime hp=32.050 mp=20.363 en=0.000
 f6263 LOG Turno de Agirato ochinan. Esperando su acción...
-f6263 Agirato ochinan hp=135.867 mp=36.500 en=12.425
+f6263 Agirato ochinan hp=138.071 mp=36.500 en=12.425
 f6263 Slime hp=32.650 mp=20.429 en=0.000
 f6263 Slime hp=32.050 mp=20.363 en=0.000
 f6264 Slime hp=32.650 mp=20.429 en=0.000
 f6264 Slime hp=32.050 mp=20.363 en=0.000
 f6265 Slime hp=32.650 mp=20.429 en=0.000
 f6265 Slime hp=32.050 mp=20.363 en=0.000
-f6265 998 PULSA Pasar
-f6266 LOG Agirato ochinan pasa el turno y recupera el aliento. ⏳
-f6266 Agirato ochinan hp=135.867 mp=36.500 en=30.425
+f6265 998 PULSA Objeto
 f6266 Slime hp=32.650 mp=20.429 en=0.000
 f6266 Slime hp=32.050 mp=20.363 en=0.000
 f6267 Slime hp=32.650 mp=20.429 en=0.000
 f6267 Slime hp=32.050 mp=20.363 en=0.000
 f6268 Slime hp=32.650 mp=20.429 en=0.000
 f6268 Slime hp=32.050 mp=20.363 en=0.000
+f6268 998 PULSA _objeto_box: Poción de maná menor +3  x1
 f6269 Slime hp=32.650 mp=20.429 en=0.000
 f6269 Slime hp=32.050 mp=20.363 en=0.000
 f6270 Slime hp=32.650 mp=20.429 en=0.000
 f6270 Slime hp=32.050 mp=20.363 en=0.000
 f6271 Slime hp=32.650 mp=20.429 en=0.000
 f6271 Slime hp=32.050 mp=20.363 en=0.000
+f6271 998 PULSA _objeto_box: Agirato ochinan  (138/200 ♥  37/37 🔷)
+f6272 LOG Turno de Dasui. Esperando su acción...
+f6272 Dasui hp=153.787 mp=20.000 en=16.300
 f6272 Slime hp=32.650 mp=20.429 en=0.000
 f6272 Slime hp=32.050 mp=20.363 en=0.000
 f6273 Slime hp=32.650 mp=20.429 en=0.000
 f6273 Slime hp=32.050 mp=20.363 en=0.000
-f6274 LOG Turno de Catalardio. Esperando su acción...
-f6274 Catalardio hp=145.465 mp=24.620 en=16.275
 f6274 Slime hp=32.650 mp=20.429 en=0.000
 f6274 Slime hp=32.050 mp=20.363 en=0.000
+f6274 999 PULSA Objeto
 f6275 Slime hp=32.650 mp=20.429 en=0.000
 f6275 Slime hp=32.050 mp=20.363 en=0.000
 f6276 Slime hp=32.650 mp=20.429 en=0.000
 f6276 Slime hp=32.050 mp=20.363 en=0.000
-f6276 998 PULSA Defender
-f6277 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f6277 Catalardio hp=145.465 mp=24.620 en=1.275
 f6277 Slime hp=32.650 mp=20.429 en=0.000
 f6277 Slime hp=32.050 mp=20.363 en=0.000
+f6277 999 PULSA _objeto_box: Poción media  x2
 f6278 Slime hp=32.650 mp=20.429 en=0.000
 f6278 Slime hp=32.050 mp=20.363 en=0.000
 f6279 Slime hp=32.650 mp=20.429 en=0.000
 f6279 Slime hp=32.050 mp=20.363 en=0.000
 f6280 Slime hp=32.650 mp=20.429 en=0.000
 f6280 Slime hp=32.050 mp=20.363 en=0.000
+f6280 999 PULSA _objeto_box: Agirato ochinan  (138/200 ♥)
+f6281 LOG Turno de Catalardio. Esperando su acción...
+f6281 Agirato ochinan hp=176.065 mp=36.500 en=12.425
+f6281 Catalardio hp=141.203 mp=24.620 en=16.275
 f6281 Slime hp=32.650 mp=20.429 en=0.000
 f6281 Slime hp=32.050 mp=20.363 en=0.000
 f6282 Slime hp=32.650 mp=20.429 en=0.000
 f6282 Slime hp=32.050 mp=20.363 en=0.000
 f6283 Slime hp=32.650 mp=20.429 en=0.000
 f6283 Slime hp=32.050 mp=20.363 en=0.000
+f6283 998 PULSA Objeto
 f6284 Slime hp=32.650 mp=20.429 en=0.000
 f6284 Slime hp=32.050 mp=20.363 en=0.000
 f6285 Slime hp=32.650 mp=20.429 en=0.000
 f6285 Slime hp=32.050 mp=20.363 en=0.000
 f6286 Slime hp=32.650 mp=20.429 en=0.000
 f6286 Slime hp=32.050 mp=20.363 en=0.000
+f6286 998 PULSA _objeto_box: Poción media  x1
 f6287 Slime hp=32.650 mp=20.429 en=0.000
 f6287 Slime hp=32.050 mp=20.363 en=0.000
 f6288 Slime hp=32.650 mp=20.429 en=0.000
 f6288 Slime hp=32.050 mp=20.363 en=0.000
 f6289 Slime hp=32.650 mp=20.429 en=0.000
 f6289 Slime hp=32.050 mp=20.363 en=0.000
+f6289 998 PULSA _objeto_box: Agirato ochinan  (176/200 ♥)
+f6290 LOG Catalardio le da Poción media a Agirato ochinan. ✚ 114 de vida: 38 ahora y 76 durante los 2 turnos siguientes.
+f6290 Agirato ochinan hp=199.851 mp=36.500 en=12.425
 f6290 Slime hp=32.650 mp=20.429 en=0.000
 f6290 Slime hp=32.050 mp=20.363 en=0.000
-f6291 LOG … 0,81 de daño en total: Agirato ochinan (0,31), Catalardio (0,16), Dasui (0,19), Daniel (0,15)  🛡️ Catalardio, Daniel aguantan en guardia (menos daño).  Causa Pegajoso ×3.
-f6291 Agirato ochinan hp=135.560 mp=36.500 en=30.425
-f6291 Catalardio hp=145.302 mp=24.620 en=1.275
-f6291 Dasui hp=152.236 mp=20.000 en=16.300
-f6291 Daniel hp=137.033 mp=20.000 en=16.025
 f6291 Slime hp=32.650 mp=20.429 en=0.000
 f6291 Slime hp=32.050 mp=20.363 en=0.000
 f6292 Slime hp=32.650 mp=20.429 en=0.000
@@ -12167,6 +12169,7 @@ f6293 Slime hp=32.650 mp=20.429 en=0.000
 f6293 Slime hp=32.050 mp=20.363 en=0.000
 f6294 Slime hp=32.650 mp=20.429 en=0.000
 f6294 Slime hp=32.050 mp=20.363 en=0.000
+f6295 LOG ⚡ 2. Slime se prepara para Reventón. ¡Prepárate! Si queda Aturdido, se interrumpe.
 f6295 Slime hp=32.650 mp=20.429 en=0.000
 f6295 Slime hp=32.050 mp=20.363 en=0.000
 f6296 Slime hp=32.650 mp=20.429 en=0.000
@@ -12245,6 +12248,11 @@ f6332 Slime hp=32.650 mp=20.429 en=0.000
 f6332 Slime hp=32.050 mp=20.363 en=0.000
 f6333 Slime hp=32.650 mp=20.429 en=0.000
 f6333 Slime hp=32.050 mp=20.363 en=0.000
+f6334 LOG … 0,63 de daño en total: Agirato ochinan (0,2), Catalardio (0,28), Dasui (0,08), Daniel (0,08)  🛡️ Daniel aguanta en guardia (menos daño).  Causa Pegajoso ×3.
+f6334 Agirato ochinan hp=199.650 mp=36.500 en=12.425
+f6334 Catalardio hp=140.925 mp=24.620 en=16.275
+f6334 Dasui hp=153.712 mp=20.000 en=16.300
+f6334 Daniel hp=139.137 mp=20.000 en=16.025
 f6334 Slime hp=32.650 mp=20.429 en=0.000
 f6334 Slime hp=32.050 mp=20.363 en=0.000
 f6335 Slime hp=32.650 mp=20.429 en=0.000
@@ -12285,10 +12293,6 @@ f6352 Slime hp=32.650 mp=20.429 en=0.000
 f6352 Slime hp=32.050 mp=20.363 en=0.000
 f6353 Slime hp=32.650 mp=20.429 en=0.000
 f6353 Slime hp=32.050 mp=20.363 en=0.000
-f6354 LOG … 0,5 de daño en total: Agirato ochinan (0,2), Catalardio (0,16), Dasui (0), Daniel (0,13)  🛡️ Catalardio, Daniel aguantan en guardia (menos daño).  Causa Veneno ×2, Débil.
-f6354 Agirato ochinan hp=135.358 mp=36.500 en=30.425
-f6354 Catalardio hp=145.138 mp=24.620 en=1.275
-f6354 Daniel hp=136.903 mp=20.000 en=16.025
 f6354 Slime hp=32.650 mp=20.429 en=0.000
 f6354 Slime hp=32.050 mp=20.363 en=0.000
 f6355 Slime hp=32.650 mp=20.429 en=0.000
@@ -12367,18 +12371,26 @@ f6391 Slime hp=32.650 mp=20.429 en=0.000
 f6391 Slime hp=32.050 mp=20.363 en=0.000
 f6392 Slime hp=32.650 mp=20.429 en=0.000
 f6392 Slime hp=32.050 mp=20.363 en=0.000
+f6393 LOG Turno de Daniel. Esperando su acción...
+f6393 Daniel hp=136.137 mp=20.000 en=16.025
 f6393 Slime hp=32.650 mp=20.429 en=0.000
 f6393 Slime hp=32.050 mp=20.363 en=0.000
 f6394 Slime hp=32.650 mp=20.429 en=0.000
 f6394 Slime hp=32.050 mp=20.363 en=0.000
 f6395 Slime hp=32.650 mp=20.429 en=0.000
 f6395 Slime hp=32.050 mp=20.363 en=0.000
+f6395 999 PULSA Defender
+f6396 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f6396 Daniel hp=136.137 mp=20.000 en=1.025
 f6396 Slime hp=32.650 mp=20.429 en=0.000
 f6396 Slime hp=32.050 mp=20.363 en=0.000
 f6397 Slime hp=32.650 mp=20.429 en=0.000
 f6397 Slime hp=32.050 mp=20.363 en=0.000
 f6398 Slime hp=32.650 mp=20.429 en=0.000
 f6398 Slime hp=32.050 mp=20.363 en=0.000
+f6399 LOG … 0,34 de daño en total: Agirato ochinan (0,21), Catalardio (0), Dasui (0,13), Daniel (0)  🛡️ Daniel aguanta en guardia (menos daño).  Causa Veneno.
+f6399 Agirato ochinan hp=199.444 mp=36.500 en=12.425
+f6399 Dasui hp=153.582 mp=20.000 en=16.300
 f6399 Slime hp=32.650 mp=20.429 en=0.000
 f6399 Slime hp=32.050 mp=20.363 en=0.000
 f6400 Slime hp=32.650 mp=20.429 en=0.000
@@ -12457,22 +12469,16 @@ f6436 Slime hp=32.650 mp=20.429 en=0.000
 f6436 Slime hp=32.050 mp=20.363 en=0.000
 f6437 Slime hp=32.650 mp=20.429 en=0.000
 f6437 Slime hp=32.050 mp=20.363 en=0.000
-f6438 LOG Turno de Daniel. Esperando su acción...
-f6438 Daniel hp=133.903 mp=20.000 en=16.025
 f6438 Slime hp=32.650 mp=20.429 en=0.000
 f6438 Slime hp=32.050 mp=20.363 en=0.000
 f6439 Slime hp=32.650 mp=20.429 en=0.000
 f6439 Slime hp=32.050 mp=20.363 en=0.000
 f6440 Slime hp=32.650 mp=20.429 en=0.000
 f6440 Slime hp=32.050 mp=20.363 en=0.000
-f6440 999 PULSA Defender
-f6441 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f6441 Daniel hp=133.903 mp=20.000 en=1.025
 f6441 Slime hp=32.650 mp=20.429 en=0.000
 f6441 Slime hp=32.050 mp=20.363 en=0.000
 f6442 Slime hp=32.650 mp=20.429 en=0.000
 f6442 Slime hp=32.050 mp=20.363 en=0.000
-f6443 LOG 1. Rey Slime no llega a nadie y se queda a la espera.
 f6443 Slime hp=32.650 mp=20.429 en=0.000
 f6443 Slime hp=32.050 mp=20.363 en=0.000
 f6444 Slime hp=32.650 mp=20.429 en=0.000
@@ -12547,6 +12553,7 @@ f6478 Slime hp=32.650 mp=20.429 en=0.000
 f6478 Slime hp=32.050 mp=20.363 en=0.000
 f6479 Slime hp=32.650 mp=20.429 en=0.000
 f6479 Slime hp=32.050 mp=20.363 en=0.000
+f6480 LOG 1. Rey Slime no llega a nadie y se queda a la espera.
 f6480 Slime hp=32.650 mp=20.429 en=0.000
 f6480 Slime hp=32.050 mp=20.363 en=0.000
 f6481 Slime hp=32.650 mp=20.429 en=0.000
@@ -12581,7 +12588,6 @@ f6495 Slime hp=32.650 mp=20.429 en=0.000
 f6495 Slime hp=32.050 mp=20.363 en=0.000
 f6496 Slime hp=32.650 mp=20.429 en=0.000
 f6496 Slime hp=32.050 mp=20.363 en=0.000
-f6497 LOG ⏳ 2. Slime prepara Doble embate. ¡Apártate! Si queda Aturdido, se interrumpe.
 f6497 Slime hp=32.650 mp=20.429 en=0.000
 f6497 Slime hp=32.050 mp=20.363 en=0.000
 f6498 Slime hp=32.650 mp=20.429 en=0.000
@@ -12638,6 +12644,7 @@ f6523 Slime hp=32.650 mp=20.429 en=0.000
 f6523 Slime hp=32.050 mp=20.363 en=0.000
 f6524 Slime hp=32.650 mp=20.429 en=0.000
 f6524 Slime hp=32.050 mp=20.363 en=0.000
+f6525 LOG ⏳ 5. Slime de fuego prepara Llamarada. ¡Apártate! Si queda Aturdido, se interrumpe.
 f6525 Slime hp=32.650 mp=20.429 en=0.000
 f6525 Slime hp=32.050 mp=20.363 en=0.000
 f6526 Slime hp=32.650 mp=20.429 en=0.000
@@ -12660,7 +12667,6 @@ f6534 Slime hp=32.650 mp=20.429 en=0.000
 f6534 Slime hp=32.050 mp=20.363 en=0.000
 f6535 Slime hp=32.650 mp=20.429 en=0.000
 f6535 Slime hp=32.050 mp=20.363 en=0.000
-f6536 LOG ⏳ 5. Slime de fuego prepara Llamarada. ¡Apártate! Si queda Aturdido, se interrumpe.
 f6536 Slime hp=32.650 mp=20.429 en=0.000
 f6536 Slime hp=32.050 mp=20.363 en=0.000
 f6537 Slime hp=32.650 mp=20.429 en=0.000
@@ -12741,17 +12747,12 @@ f6574 Slime hp=32.650 mp=20.429 en=0.000
 f6574 Slime hp=32.050 mp=20.363 en=0.000
 f6575 Slime hp=32.650 mp=20.429 en=0.000
 f6575 Slime hp=32.050 mp=20.363 en=0.000
-f6576 LOG Turno de Dasui. Esperando su acción...
-f6576 Dasui hp=148.327 mp=20.000 en=16.300
 f6576 Slime hp=32.650 mp=20.429 en=0.000
 f6576 Slime hp=32.050 mp=20.363 en=0.000
 f6577 Slime hp=32.650 mp=20.429 en=0.000
 f6577 Slime hp=32.050 mp=20.363 en=0.000
 f6578 Slime hp=32.650 mp=20.429 en=0.000
 f6578 Slime hp=32.050 mp=20.363 en=0.000
-f6578 999 PULSA Defender
-f6579 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f6579 Dasui hp=148.327 mp=20.000 en=1.300
 f6579 Slime hp=32.650 mp=20.429 en=0.000
 f6579 Slime hp=32.050 mp=20.363 en=0.000
 f6580 Slime hp=32.650 mp=20.429 en=0.000
@@ -12762,12 +12763,20 @@ f6582 Slime hp=32.650 mp=20.429 en=0.000
 f6582 Slime hp=32.050 mp=20.363 en=0.000
 f6583 Slime hp=32.650 mp=20.429 en=0.000
 f6583 Slime hp=32.050 mp=20.363 en=0.000
+f6584 LOG Turno de Agirato ochinan. Esperando su acción...
+f6584 Agirato ochinan hp=199.851 mp=36.500 en=12.425
 f6584 Slime hp=32.650 mp=20.429 en=0.000
 f6584 Slime hp=32.050 mp=20.363 en=0.000
 f6585 Slime hp=32.650 mp=20.429 en=0.000
 f6585 Slime hp=32.050 mp=20.363 en=0.000
 f6586 Slime hp=32.650 mp=20.429 en=0.000
 f6586 Slime hp=32.050 mp=20.363 en=0.000
+f6586 998 PULSA Pasar
+f6587 LOG … 1,33 de daño en total: Agirato ochinan (0,33), Catalardio (0,5), Dasui (0,25), Daniel (0,25)  🛡️ Daniel aguanta en guardia (menos daño).
+f6587 Agirato ochinan hp=199.524 mp=36.500 en=30.425
+f6587 Catalardio hp=140.420 mp=24.620 en=16.275
+f6587 Dasui hp=153.332 mp=20.000 en=16.300
+f6587 Daniel hp=135.887 mp=20.000 en=1.025
 f6587 Slime hp=32.650 mp=20.429 en=0.000
 f6587 Slime hp=32.050 mp=20.363 en=0.000
 f6588 Slime hp=32.650 mp=20.429 en=0.000
@@ -12778,31 +12787,24 @@ f6590 Slime hp=32.650 mp=20.429 en=0.000
 f6590 Slime hp=32.050 mp=20.363 en=0.000
 f6591 Slime hp=32.650 mp=20.429 en=0.000
 f6591 Slime hp=32.050 mp=20.363 en=0.000
-f6592 LOG Turno de Agirato ochinan. Esperando su acción...
-f6592 Agirato ochinan hp=130.911 mp=36.500 en=30.425
 f6592 Slime hp=32.650 mp=20.429 en=0.000
 f6592 Slime hp=32.050 mp=20.363 en=0.000
 f6593 Slime hp=32.650 mp=20.429 en=0.000
 f6593 Slime hp=32.050 mp=20.363 en=0.000
 f6594 Slime hp=32.650 mp=20.429 en=0.000
 f6594 Slime hp=32.050 mp=20.363 en=0.000
-f6594 998 PULSA Objeto
 f6595 Slime hp=32.650 mp=20.429 en=0.000
 f6595 Slime hp=32.050 mp=20.363 en=0.000
 f6596 Slime hp=32.650 mp=20.429 en=0.000
 f6596 Slime hp=32.050 mp=20.363 en=0.000
 f6597 Slime hp=32.650 mp=20.429 en=0.000
 f6597 Slime hp=32.050 mp=20.363 en=0.000
-f6597 998 PULSA _objeto_box: Poción media  x2
 f6598 Slime hp=32.650 mp=20.429 en=0.000
 f6598 Slime hp=32.050 mp=20.363 en=0.000
 f6599 Slime hp=32.650 mp=20.429 en=0.000
 f6599 Slime hp=32.050 mp=20.363 en=0.000
 f6600 Slime hp=32.650 mp=20.429 en=0.000
 f6600 Slime hp=32.050 mp=20.363 en=0.000
-f6600 998 PULSA _objeto_box: Agirato ochinan  (131/200 ♥)
-f6601 LOG Agirato ochinan se bebe Poción media. ✚ 114 de vida: 38 ahora y 76 durante los 2 turnos siguientes.
-f6601 Agirato ochinan hp=168.905 mp=36.500 en=30.425
 f6601 Slime hp=32.650 mp=20.429 en=0.000
 f6601 Slime hp=32.050 mp=20.363 en=0.000
 f6602 Slime hp=32.650 mp=20.429 en=0.000
@@ -12813,11 +12815,6 @@ f6604 Slime hp=32.650 mp=20.429 en=0.000
 f6604 Slime hp=32.050 mp=20.363 en=0.000
 f6605 Slime hp=32.650 mp=20.429 en=0.000
 f6605 Slime hp=32.050 mp=20.363 en=0.000
-f6606 LOG … 0,57 de daño en total: Agirato ochinan (0,1), Catalardio (0,17), Dasui (0,15), Daniel (0,15)  🛡️ Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Pegajoso ×2.
-f6606 Agirato ochinan hp=168.807 mp=36.500 en=30.425
-f6606 Catalardio hp=144.964 mp=24.620 en=1.275
-f6606 Dasui hp=148.177 mp=20.000 en=1.300
-f6606 Daniel hp=133.753 mp=20.000 en=1.025
 f6606 Slime hp=32.650 mp=20.429 en=0.000
 f6606 Slime hp=32.050 mp=20.363 en=0.000
 f6607 Slime hp=32.650 mp=20.429 en=0.000
@@ -12900,26 +12897,37 @@ f6645 Slime hp=32.650 mp=20.429 en=0.000
 f6645 Slime hp=32.050 mp=20.363 en=0.000
 f6646 Slime hp=32.650 mp=20.429 en=0.000
 f6646 Slime hp=32.050 mp=20.363 en=0.000
+f6647 LOG Turno de Dasui. Esperando su acción...
+f6647 Dasui hp=150.332 mp=20.000 en=16.300
 f6647 Slime hp=32.650 mp=20.429 en=0.000
 f6647 Slime hp=32.050 mp=20.363 en=0.000
 f6648 Slime hp=32.650 mp=20.429 en=0.000
 f6648 Slime hp=32.050 mp=20.363 en=0.000
 f6649 Slime hp=32.650 mp=20.429 en=0.000
 f6649 Slime hp=32.050 mp=20.363 en=0.000
+f6649 999 PULSA Defender
+f6650 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f6650 Dasui hp=150.332 mp=20.000 en=1.300
 f6650 Slime hp=32.650 mp=20.429 en=0.000
 f6650 Slime hp=32.050 mp=20.363 en=0.000
 f6651 Slime hp=32.650 mp=20.429 en=0.000
 f6651 Slime hp=32.050 mp=20.363 en=0.000
 f6652 Slime hp=32.650 mp=20.429 en=0.000
 f6652 Slime hp=32.050 mp=20.363 en=0.000
+f6653 LOG Turno de Catalardio. Esperando su acción...
+f6653 Catalardio hp=137.420 mp=24.620 en=16.275
 f6653 Slime hp=32.650 mp=20.429 en=0.000
 f6653 Slime hp=32.050 mp=20.363 en=0.000
 f6654 Slime hp=32.650 mp=20.429 en=0.000
 f6654 Slime hp=32.050 mp=20.363 en=0.000
 f6655 Slime hp=32.650 mp=20.429 en=0.000
 f6655 Slime hp=32.050 mp=20.363 en=0.000
+f6655 998 PULSA Defender
+f6656 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f6656 Catalardio hp=137.420 mp=24.620 en=1.275
 f6656 Slime hp=32.650 mp=20.429 en=0.000
 f6656 Slime hp=32.050 mp=20.363 en=0.000
+f6657 LOG ⏳ 4. Slime prepara Placaje viscoso. ¡Apártate! Si queda Aturdido, se interrumpe.
 f6657 Slime hp=32.650 mp=20.429 en=0.000
 f6657 Slime hp=32.050 mp=20.363 en=0.000
 f6658 Slime hp=32.650 mp=20.429 en=0.000
@@ -12950,7 +12958,6 @@ f6670 Slime hp=32.650 mp=20.429 en=0.000
 f6670 Slime hp=32.050 mp=20.363 en=0.000
 f6671 Slime hp=32.650 mp=20.429 en=0.000
 f6671 Slime hp=32.050 mp=20.363 en=0.000
-f6672 LOG ⏳ 4. Slime prepara Placaje viscoso. ¡Apártate! Si queda Aturdido, se interrumpe.
 f6672 Slime hp=32.650 mp=20.429 en=0.000
 f6672 Slime hp=32.050 mp=20.363 en=0.000
 f6673 Slime hp=32.650 mp=20.429 en=0.000
@@ -13015,15 +13022,14 @@ f6702 Slime hp=32.650 mp=20.429 en=0.000
 f6702 Slime hp=32.050 mp=20.363 en=0.000
 f6703 Slime hp=32.650 mp=20.429 en=0.000
 f6703 Slime hp=32.050 mp=20.363 en=0.000
-f6704 LOG … 6,56 de daño en total: Agirato ochinan (1,86), Catalardio (2,08), Dasui (1,17), Daniel (1,45)  🛡️ Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Quemadura ×2.
-f6704 Agirato ochinan hp=166.952 mp=36.500 en=30.425
-f6704 Catalardio hp=142.884 mp=24.620 en=1.275
-f6704 Dasui hp=147.002 mp=20.000 en=1.300
-f6704 Daniel hp=132.303 mp=20.000 en=1.025
 f6704 Slime hp=32.650 mp=20.429 en=0.000
 f6704 Slime hp=32.050 mp=20.363 en=0.000
 f6705 Slime hp=32.650 mp=20.429 en=0.000
 f6705 Slime hp=32.050 mp=20.363 en=0.000
+f6706 LOG … 4,26 de daño en total: Agirato ochinan (0), Catalardio (1,78), Dasui (1,04), Daniel (1,44)  🛡️ Catalardio, Dasui, Daniel aguantan en guardia (menos daño).
+f6706 Catalardio hp=135.639 mp=24.620 en=1.275
+f6706 Dasui hp=149.293 mp=20.000 en=1.300
+f6706 Daniel hp=134.452 mp=20.000 en=1.025
 f6706 Slime hp=32.650 mp=20.429 en=0.000
 f6706 Slime hp=32.050 mp=20.363 en=0.000
 f6707 Slime hp=32.650 mp=20.429 en=0.000
@@ -13128,27 +13134,34 @@ f6756 Slime hp=32.650 mp=20.429 en=0.000
 f6756 Slime hp=32.050 mp=20.363 en=0.000
 f6757 Slime hp=32.650 mp=20.429 en=0.000
 f6757 Slime hp=32.050 mp=20.363 en=0.000
-f6758 LOG ⏳ 3. Slime venenoso prepara Escupitajo tóxico. ¡Apártate! Si queda Aturdido, se interrumpe.
+f6758 LOG Turno de Daniel. Esperando su acción...
+f6758 Daniel hp=131.452 mp=20.000 en=1.025
 f6758 Slime hp=32.650 mp=20.429 en=0.000
 f6758 Slime hp=32.050 mp=20.363 en=0.000
 f6759 Slime hp=32.650 mp=20.429 en=0.000
 f6759 Slime hp=32.050 mp=20.363 en=0.000
 f6760 Slime hp=32.650 mp=20.429 en=0.000
 f6760 Slime hp=32.050 mp=20.363 en=0.000
+f6760 999 PULSA Objeto
 f6761 Slime hp=32.650 mp=20.429 en=0.000
 f6761 Slime hp=32.050 mp=20.363 en=0.000
 f6762 Slime hp=32.650 mp=20.429 en=0.000
 f6762 Slime hp=32.050 mp=20.363 en=0.000
 f6763 Slime hp=32.650 mp=20.429 en=0.000
 f6763 Slime hp=32.050 mp=20.363 en=0.000
+f6763 999 PULSA _objeto_box: Poción media +1  x2
 f6764 Slime hp=32.650 mp=20.429 en=0.000
 f6764 Slime hp=32.050 mp=20.363 en=0.000
 f6765 Slime hp=32.650 mp=20.429 en=0.000
 f6765 Slime hp=32.050 mp=20.363 en=0.000
 f6766 Slime hp=32.650 mp=20.429 en=0.000
 f6766 Slime hp=32.050 mp=20.363 en=0.000
+f6766 999 PULSA _objeto_box: Agirato ochinan  (200/200 ♥)
+f6767 LOG Daniel le da Poción media +1 a Agirato ochinan. ✚ 144 de vida: 36 ahora y 108 durante los 3 turnos siguientes.
+f6767 Agirato ochinan hp=199.851 mp=36.500 en=30.425
 f6767 Slime hp=32.650 mp=20.429 en=0.000
 f6767 Slime hp=32.050 mp=20.363 en=0.000
+f6768 LOG ⏳ 3. Slime venenoso prepara Escupitajo tóxico. ¡Apártate! Si queda Aturdido, se interrumpe.
 f6768 Slime hp=32.650 mp=20.429 en=0.000
 f6768 Slime hp=32.050 mp=20.363 en=0.000
 f6769 Slime hp=32.650 mp=20.429 en=0.000
@@ -13197,17 +13210,12 @@ f6790 Slime hp=32.650 mp=20.429 en=0.000
 f6790 Slime hp=32.050 mp=20.363 en=0.000
 f6791 Slime hp=32.650 mp=20.429 en=0.000
 f6791 Slime hp=32.050 mp=20.363 en=0.000
-f6792 LOG Turno de Catalardio. Esperando su acción...
-f6792 Catalardio hp=139.884 mp=24.620 en=1.275
 f6792 Slime hp=32.650 mp=20.429 en=0.000
 f6792 Slime hp=32.050 mp=20.363 en=0.000
 f6793 Slime hp=32.650 mp=20.429 en=0.000
 f6793 Slime hp=32.050 mp=20.363 en=0.000
 f6794 Slime hp=32.650 mp=20.429 en=0.000
 f6794 Slime hp=32.050 mp=20.363 en=0.000
-f6794 998 PULSA Pasar
-f6795 LOG Catalardio pasa el turno y recupera el aliento. ⏳
-f6795 Catalardio hp=139.884 mp=24.620 en=28.775
 f6795 Slime hp=32.650 mp=20.429 en=0.000
 f6795 Slime hp=32.050 mp=20.363 en=0.000
 f6796 Slime hp=32.650 mp=20.429 en=0.000
@@ -13230,17 +13238,12 @@ f6804 Slime hp=32.650 mp=20.429 en=0.000
 f6804 Slime hp=32.050 mp=20.363 en=0.000
 f6805 Slime hp=32.650 mp=20.429 en=0.000
 f6805 Slime hp=32.050 mp=20.363 en=0.000
-f6806 LOG Turno de Daniel. Esperando su acción...
-f6806 Daniel hp=129.303 mp=20.000 en=1.025
 f6806 Slime hp=32.650 mp=20.429 en=0.000
 f6806 Slime hp=32.050 mp=20.363 en=0.000
 f6807 Slime hp=32.650 mp=20.429 en=0.000
 f6807 Slime hp=32.050 mp=20.363 en=0.000
 f6808 Slime hp=32.650 mp=20.429 en=0.000
 f6808 Slime hp=32.050 mp=20.363 en=0.000
-f6808 999 PULSA Pasar
-f6809 LOG 1. Rey Slime no llega a nadie y se queda a la espera.
-f6809 Daniel hp=129.303 mp=20.000 en=23.525
 f6809 Slime hp=32.650 mp=20.429 en=0.000
 f6809 Slime hp=32.050 mp=20.363 en=0.000
 f6810 Slime hp=32.650 mp=20.429 en=0.000
@@ -13253,6 +13256,7 @@ f6813 Slime hp=32.650 mp=20.429 en=0.000
 f6813 Slime hp=32.050 mp=20.363 en=0.000
 f6814 Slime hp=32.650 mp=20.429 en=0.000
 f6814 Slime hp=32.050 mp=20.363 en=0.000
+f6815 LOG 1. Rey Slime no llega a nadie y se queda a la espera.
 f6815 Slime hp=32.650 mp=20.429 en=0.000
 f6815 Slime hp=32.050 mp=20.363 en=0.000
 f6816 Slime hp=32.650 mp=20.429 en=0.000
@@ -13337,10 +13341,6 @@ f6855 Slime hp=32.650 mp=20.429 en=0.000
 f6855 Slime hp=32.050 mp=20.363 en=0.000
 f6856 Slime hp=32.650 mp=20.429 en=0.000
 f6856 Slime hp=32.050 mp=20.363 en=0.000
-f6857 LOG … 0,71 de daño en total: Agirato ochinan (0,14), Catalardio (0), Dasui (0,12), Daniel (0,45)  🛡️ Dasui aguanta en guardia (menos daño).  Causa Pegajoso ×3, Lento ×2.
-f6857 Agirato ochinan hp=166.809 mp=36.500 en=30.425
-f6857 Dasui hp=146.882 mp=20.000 en=1.300
-f6857 Daniel hp=128.856 mp=20.000 en=23.525
 f6857 Slime hp=32.650 mp=20.429 en=0.000
 f6857 Slime hp=32.050 mp=20.363 en=0.000
 f6858 Slime hp=32.650 mp=20.429 en=0.000
@@ -13353,6 +13353,10 @@ f6861 Slime hp=32.650 mp=20.429 en=0.000
 f6861 Slime hp=32.050 mp=20.363 en=0.000
 f6862 Slime hp=32.650 mp=20.429 en=0.000
 f6862 Slime hp=32.050 mp=20.363 en=0.000
+f6863 LOG … 0,66 de daño en total: Agirato ochinan (0,17), Catalardio (0), Dasui (0,12), Daniel (0,37)  🛡️ Catalardio, Dasui aguantan en guardia (menos daño).  Causa Pegajoso ×3.
+f6863 Agirato ochinan hp=199.683 mp=36.500 en=30.425
+f6863 Dasui hp=149.173 mp=20.000 en=1.300
+f6863 Daniel hp=131.078 mp=20.000 en=1.025
 f6863 Slime hp=32.650 mp=20.429 en=0.000
 f6863 Slime hp=32.050 mp=20.363 en=0.000
 f6864 Slime hp=32.650 mp=20.429 en=0.000
@@ -13487,10 +13491,6 @@ f6928 Slime hp=32.650 mp=20.429 en=0.000
 f6928 Slime hp=32.050 mp=20.363 en=0.000
 f6929 Slime hp=32.650 mp=20.429 en=0.000
 f6929 Slime hp=32.050 mp=20.363 en=0.000
-f6930 LOG … 0,78 de daño en total: Agirato ochinan (0,16), Catalardio (0,21), Dasui (0), Daniel (0,41)  🛡️ Dasui aguanta en guardia (menos daño).  Causa Veneno ×3.
-f6930 Agirato ochinan hp=166.645 mp=36.500 en=30.425
-f6930 Catalardio hp=139.671 mp=24.620 en=28.775
-f6930 Daniel hp=128.449 mp=20.000 en=23.525
 f6930 Slime hp=32.650 mp=20.429 en=0.000
 f6930 Slime hp=32.050 mp=20.363 en=0.000
 f6931 Slime hp=32.650 mp=20.429 en=0.000
@@ -13503,6 +13503,10 @@ f6934 Slime hp=32.650 mp=20.429 en=0.000
 f6934 Slime hp=32.050 mp=20.363 en=0.000
 f6935 Slime hp=32.650 mp=20.429 en=0.000
 f6935 Slime hp=32.050 mp=20.363 en=0.000
+f6936 LOG … 0,46 de daño en total: Agirato ochinan (0,18), Catalardio (0,16), Dasui (0,12), Daniel (0)  🛡️ Catalardio, Dasui aguantan en guardia (menos daño).  Causa Veneno ×2.
+f6936 Agirato ochinan hp=199.506 mp=36.500 en=30.425
+f6936 Catalardio hp=135.481 mp=24.620 en=1.275
+f6936 Dasui hp=149.053 mp=20.000 en=1.300
 f6936 Slime hp=32.650 mp=20.429 en=0.000
 f6936 Slime hp=32.050 mp=20.363 en=0.000
 f6937 Slime hp=32.650 mp=20.429 en=0.000
@@ -13643,7 +13647,6 @@ f7004 Slime hp=32.650 mp=20.429 en=0.000
 f7004 Slime hp=32.050 mp=20.363 en=0.000
 f7005 Slime hp=32.650 mp=20.429 en=0.000
 f7005 Slime hp=32.050 mp=20.363 en=0.000
-f7006 LOG ⏳ 2. Slime prepara Placaje viscoso. ¡Apártate! Si queda Aturdido, se interrumpe.
 f7006 Slime hp=32.650 mp=20.429 en=0.000
 f7006 Slime hp=32.050 mp=20.363 en=0.000
 f7007 Slime hp=32.650 mp=20.429 en=0.000
@@ -13656,6 +13659,7 @@ f7010 Slime hp=32.650 mp=20.429 en=0.000
 f7010 Slime hp=32.050 mp=20.363 en=0.000
 f7011 Slime hp=32.650 mp=20.429 en=0.000
 f7011 Slime hp=32.050 mp=20.363 en=0.000
+f7012 LOG ⏳ 2. Slime prepara Placaje viscoso. ¡Apártate! Si queda Aturdido, se interrumpe.
 f7012 Slime hp=32.650 mp=20.429 en=0.000
 f7012 Slime hp=32.050 mp=20.363 en=0.000
 f7013 Slime hp=32.650 mp=20.429 en=0.000
@@ -13712,17 +13716,12 @@ f7038 Slime hp=32.650 mp=20.429 en=0.000
 f7038 Slime hp=32.050 mp=20.363 en=0.000
 f7039 Slime hp=32.650 mp=20.429 en=0.000
 f7039 Slime hp=32.050 mp=20.363 en=0.000
-f7040 LOG Turno de Dasui. Esperando su acción...
-f7040 Dasui hp=146.382 mp=20.000 en=1.300
 f7040 Slime hp=32.650 mp=20.429 en=0.000
 f7040 Slime hp=32.050 mp=20.363 en=0.000
 f7041 Slime hp=32.650 mp=20.429 en=0.000
 f7041 Slime hp=32.050 mp=20.363 en=0.000
 f7042 Slime hp=32.650 mp=20.429 en=0.000
 f7042 Slime hp=32.050 mp=20.363 en=0.000
-f7042 999 PULSA Pasar
-f7043 LOG Dasui pasa el turno y recupera el aliento. ⏳
-f7043 Dasui hp=146.382 mp=20.000 en=28.800
 f7043 Slime hp=32.650 mp=20.429 en=0.000
 f7043 Slime hp=32.050 mp=20.363 en=0.000
 f7044 Slime hp=32.650 mp=20.429 en=0.000
@@ -13733,7 +13732,6 @@ f7046 Slime hp=32.650 mp=20.429 en=0.000
 f7046 Slime hp=32.050 mp=20.363 en=0.000
 f7047 Slime hp=32.650 mp=20.429 en=0.000
 f7047 Slime hp=32.050 mp=20.363 en=0.000
-f7048 LOG 5. Slime de fuego usa Ignición y recibe Encendido.
 f7048 Slime hp=32.650 mp=20.429 en=0.000
 f7048 Slime hp=32.050 mp=20.363 en=0.000
 f7049 Slime hp=32.650 mp=20.429 en=0.000
@@ -13742,12 +13740,17 @@ f7050 Slime hp=32.650 mp=20.429 en=0.000
 f7050 Slime hp=32.050 mp=20.363 en=0.000
 f7051 Slime hp=32.650 mp=20.429 en=0.000
 f7051 Slime hp=32.050 mp=20.363 en=0.000
+f7052 LOG Turno de Agirato ochinan. Esperando su acción...
+f7052 Agirato ochinan hp=199.851 mp=36.500 en=30.425
 f7052 Slime hp=32.650 mp=20.429 en=0.000
 f7052 Slime hp=32.050 mp=20.363 en=0.000
 f7053 Slime hp=32.650 mp=20.429 en=0.000
 f7053 Slime hp=32.050 mp=20.363 en=0.000
 f7054 Slime hp=32.650 mp=20.429 en=0.000
 f7054 Slime hp=32.050 mp=20.363 en=0.000
+f7054 998 PULSA Defender
+f7055 LOG 5. Slime de fuego usa Ignición y recibe Encendido.
+f7055 Agirato ochinan hp=199.851 mp=36.500 en=15.425
 f7055 Slime hp=32.650 mp=20.429 en=0.000
 f7055 Slime hp=32.050 mp=20.363 en=0.000
 f7056 Slime hp=32.650 mp=20.429 en=0.000
@@ -13848,51 +13851,49 @@ f7103 Slime hp=32.650 mp=20.429 en=0.000
 f7103 Slime hp=32.050 mp=20.363 en=0.000
 f7104 Slime hp=32.650 mp=20.429 en=0.000
 f7104 Slime hp=32.050 mp=20.363 en=0.000
-f7105 LOG Turno de Agirato ochinan. Esperando su acción...
-f7105 Agirato ochinan hp=199.851 mp=36.500 en=30.425
 f7105 Slime hp=32.650 mp=20.429 en=0.000
 f7105 Slime hp=32.050 mp=20.363 en=0.000
 f7106 Slime hp=32.650 mp=20.429 en=0.000
 f7106 Slime hp=32.050 mp=20.363 en=0.000
 f7107 Slime hp=32.650 mp=20.429 en=0.000
 f7107 Slime hp=32.050 mp=20.363 en=0.000
-f7107 998 PULSA Defender
-f7108 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f7108 Agirato ochinan hp=199.851 mp=36.500 en=15.425
 f7108 Slime hp=32.650 mp=20.429 en=0.000
 f7108 Slime hp=32.050 mp=20.363 en=0.000
 f7109 Slime hp=32.650 mp=20.429 en=0.000
 f7109 Slime hp=32.050 mp=20.363 en=0.000
 f7110 Slime hp=32.650 mp=20.429 en=0.000
 f7110 Slime hp=32.050 mp=20.363 en=0.000
+f7111 LOG Turno de Dasui. Esperando su acción...
 f7111 Slime hp=32.650 mp=20.429 en=0.000
 f7111 Slime hp=32.050 mp=20.363 en=0.000
 f7112 Slime hp=32.650 mp=20.429 en=0.000
 f7112 Slime hp=32.050 mp=20.363 en=0.000
-f7113 LOG Turno de Catalardio. Esperando su acción...
-f7113 Catalardio hp=136.671 mp=24.620 en=28.775
 f7113 Slime hp=32.650 mp=20.429 en=0.000
 f7113 Slime hp=32.050 mp=20.363 en=0.000
+f7113 999 PULSA Pasar
+f7114 LOG Dasui pasa el turno y recupera el aliento. ⏳
+f7114 Dasui hp=149.053 mp=20.000 en=28.800
 f7114 Slime hp=32.650 mp=20.429 en=0.000
 f7114 Slime hp=32.050 mp=20.363 en=0.000
+f7115 LOG Turno de Catalardio. Esperando su acción...
+f7115 Catalardio hp=132.481 mp=24.620 en=1.275
 f7115 Slime hp=32.650 mp=20.429 en=0.000
 f7115 Slime hp=32.050 mp=20.363 en=0.000
-f7115 998 PULSA Objeto
 f7116 Slime hp=32.650 mp=20.429 en=0.000
 f7116 Slime hp=32.050 mp=20.363 en=0.000
 f7117 Slime hp=32.650 mp=20.429 en=0.000
 f7117 Slime hp=32.050 mp=20.363 en=0.000
+f7117 998 PULSA Pasar
+f7118 LOG Catalardio pasa el turno y recupera el aliento. ⏳
+f7118 Catalardio hp=132.481 mp=24.620 en=28.775
 f7118 Slime hp=32.650 mp=20.429 en=0.000
 f7118 Slime hp=32.050 mp=20.363 en=0.000
-f7118 998 PULSA _objeto_box: Poción media  x1
 f7119 Slime hp=32.650 mp=20.429 en=0.000
 f7119 Slime hp=32.050 mp=20.363 en=0.000
 f7120 Slime hp=32.650 mp=20.429 en=0.000
 f7120 Slime hp=32.050 mp=20.363 en=0.000
 f7121 Slime hp=32.650 mp=20.429 en=0.000
 f7121 Slime hp=32.050 mp=20.363 en=0.000
-f7121 998 PULSA _objeto_box: Agirato ochinan  (200/200 ♥)
-f7122 LOG Catalardio le da Poción media a Agirato ochinan. ✚ 114 de vida: 38 ahora y 76 durante los 2 turnos siguientes.
 f7122 Slime hp=32.650 mp=20.429 en=0.000
 f7122 Slime hp=32.050 mp=20.363 en=0.000
 f7123 Slime hp=32.650 mp=20.429 en=0.000
@@ -13968,12 +13969,16 @@ f7157 Slime hp=32.650 mp=20.429 en=0.000
 f7157 Slime hp=32.050 mp=20.363 en=0.000
 f7158 Slime hp=32.650 mp=20.429 en=0.000
 f7158 Slime hp=32.050 mp=20.363 en=0.000
+f7159 LOG Turno de Daniel. Esperando su acción...
 f7159 Slime hp=32.650 mp=20.429 en=0.000
 f7159 Slime hp=32.050 mp=20.363 en=0.000
 f7160 Slime hp=32.650 mp=20.429 en=0.000
 f7160 Slime hp=32.050 mp=20.363 en=0.000
 f7161 Slime hp=32.650 mp=20.429 en=0.000
 f7161 Slime hp=32.050 mp=20.363 en=0.000
+f7161 999 PULSA Pasar
+f7162 LOG Daniel pasa el turno y recupera el aliento. ⏳
+f7162 Daniel hp=131.078 mp=20.000 en=23.525
 f7162 Slime hp=32.650 mp=20.429 en=0.000
 f7162 Slime hp=32.050 mp=20.363 en=0.000
 f7163 Slime hp=32.650 mp=20.429 en=0.000
@@ -13988,6 +13993,9 @@ f7167 Slime hp=32.650 mp=20.429 en=0.000
 f7167 Slime hp=32.050 mp=20.363 en=0.000
 f7168 Slime hp=32.650 mp=20.429 en=0.000
 f7168 Slime hp=32.050 mp=20.363 en=0.000
+f7169 LOG … 0,6 de daño en total: Agirato ochinan (0), Catalardio (0,17), Dasui (0), Daniel (0,42)  🛡️ Agirato ochinan aguanta en guardia (menos daño).  Causa Pegajoso, Lento.
+f7169 Catalardio hp=132.306 mp=24.620 en=28.775
+f7169 Daniel hp=130.656 mp=20.000 en=23.525
 f7169 Slime hp=32.650 mp=20.429 en=0.000
 f7169 Slime hp=32.050 mp=20.363 en=0.000
 f7170 Slime hp=32.650 mp=20.429 en=0.000
@@ -14018,11 +14026,6 @@ f7182 Slime hp=32.650 mp=20.429 en=0.000
 f7182 Slime hp=32.050 mp=20.363 en=0.000
 f7183 Slime hp=32.650 mp=20.429 en=0.000
 f7183 Slime hp=32.050 mp=20.363 en=0.000
-f7184 LOG … 0,8 de daño en total: Agirato ochinan (0,13), Catalardio (0,18), Dasui (0,12), Daniel (0,37)  🛡️ Agirato ochinan aguanta en guardia (menos daño).  Causa Pegajoso ×2.
-f7184 Agirato ochinan hp=199.726 mp=36.500 en=15.425
-f7184 Catalardio hp=136.493 mp=24.620 en=28.775
-f7184 Dasui hp=146.262 mp=20.000 en=28.800
-f7184 Daniel hp=128.077 mp=20.000 en=23.525
 f7184 Slime hp=32.650 mp=20.429 en=0.000
 f7184 Slime hp=32.050 mp=20.363 en=0.000
 f7185 Slime hp=32.650 mp=20.429 en=0.000
@@ -14143,6 +14146,7 @@ f7242 Slime hp=32.650 mp=20.429 en=0.000
 f7242 Slime hp=32.050 mp=20.363 en=0.000
 f7243 Slime hp=32.650 mp=20.429 en=0.000
 f7243 Slime hp=32.050 mp=20.363 en=0.000
+f7244 LOG 4. Slime no llega a nadie y se queda a la espera.
 f7244 Slime hp=32.650 mp=20.429 en=0.000
 f7244 Slime hp=32.050 mp=20.363 en=0.000
 f7245 Slime hp=32.650 mp=20.429 en=0.000
@@ -14199,7 +14203,6 @@ f7270 Slime hp=32.650 mp=20.429 en=0.000
 f7270 Slime hp=32.050 mp=20.363 en=0.000
 f7271 Slime hp=32.650 mp=20.429 en=0.000
 f7271 Slime hp=32.050 mp=20.363 en=0.000
-f7272 LOG 4. Slime no llega a nadie y se queda a la espera.
 f7272 Slime hp=32.650 mp=20.429 en=0.000
 f7272 Slime hp=32.050 mp=20.363 en=0.000
 f7273 Slime hp=32.650 mp=20.429 en=0.000
@@ -14208,6 +14211,7 @@ f7274 Slime hp=32.650 mp=20.429 en=0.000
 f7274 Slime hp=32.050 mp=20.363 en=0.000
 f7275 Slime hp=32.650 mp=20.429 en=0.000
 f7275 Slime hp=32.050 mp=20.363 en=0.000
+f7276 LOG ⏳ 3. Slime venenoso prepara Rociada corrosiva. ¡Apártate! Si queda Aturdido, se interrumpe.
 f7276 Slime hp=32.650 mp=20.429 en=0.000
 f7276 Slime hp=32.050 mp=20.363 en=0.000
 f7277 Slime hp=32.650 mp=20.429 en=0.000
@@ -14264,7 +14268,6 @@ f7302 Slime hp=32.650 mp=20.429 en=0.000
 f7302 Slime hp=32.050 mp=20.363 en=0.000
 f7303 Slime hp=32.650 mp=20.429 en=0.000
 f7303 Slime hp=32.050 mp=20.363 en=0.000
-f7304 LOG ⏳ 3. Slime venenoso prepara Rociada corrosiva. ¡Apártate! Si queda Aturdido, se interrumpe.
 f7304 Slime hp=32.650 mp=20.429 en=0.000
 f7304 Slime hp=32.050 mp=20.363 en=0.000
 f7305 Slime hp=32.650 mp=20.429 en=0.000
@@ -14299,6 +14302,7 @@ f7319 Slime hp=32.650 mp=20.429 en=0.000
 f7319 Slime hp=32.050 mp=20.363 en=0.000
 f7320 Slime hp=32.650 mp=20.429 en=0.000
 f7320 Slime hp=32.050 mp=20.363 en=0.000
+f7321 LOG ⚡ 1. Rey Slime se prepara para Marea corrosiva. ¡Prepárate! Si queda Aturdido, se interrumpe.
 f7321 Slime hp=32.650 mp=20.429 en=0.000
 f7321 Slime hp=32.050 mp=20.363 en=0.000
 f7322 Slime hp=32.650 mp=20.429 en=0.000
@@ -14355,7 +14359,6 @@ f7347 Slime hp=32.650 mp=20.429 en=0.000
 f7347 Slime hp=32.050 mp=20.363 en=0.000
 f7348 Slime hp=32.650 mp=20.429 en=0.000
 f7348 Slime hp=32.050 mp=20.363 en=0.000
-f7349 LOG ⚡ 1. Rey Slime se prepara para Marea corrosiva. ¡Prepárate! Si queda Aturdido, se interrumpe.
 f7349 Slime hp=32.650 mp=20.429 en=0.000
 f7349 Slime hp=32.050 mp=20.363 en=0.000
 f7350 Slime hp=32.650 mp=20.429 en=0.000
@@ -14396,24 +14399,29 @@ f7367 Slime hp=32.650 mp=20.429 en=0.000
 f7367 Slime hp=32.050 mp=20.363 en=0.000
 f7368 Slime hp=32.650 mp=20.429 en=0.000
 f7368 Slime hp=32.050 mp=20.363 en=0.000
+f7369 LOG Turno de Agirato ochinan. Esperando su acción...
 f7369 Slime hp=32.650 mp=20.429 en=0.000
 f7369 Slime hp=32.050 mp=20.363 en=0.000
 f7370 Slime hp=32.650 mp=20.429 en=0.000
 f7370 Slime hp=32.050 mp=20.363 en=0.000
 f7371 Slime hp=32.650 mp=20.429 en=0.000
 f7371 Slime hp=32.050 mp=20.363 en=0.000
+f7371 998 PULSA Objeto
 f7372 Slime hp=32.650 mp=20.429 en=0.000
 f7372 Slime hp=32.050 mp=20.363 en=0.000
 f7373 Slime hp=32.650 mp=20.429 en=0.000
 f7373 Slime hp=32.050 mp=20.363 en=0.000
 f7374 Slime hp=32.650 mp=20.429 en=0.000
 f7374 Slime hp=32.050 mp=20.363 en=0.000
+f7374 998 PULSA _objeto_box: Poción media +1  x1
 f7375 Slime hp=32.650 mp=20.429 en=0.000
 f7375 Slime hp=32.050 mp=20.363 en=0.000
 f7376 Slime hp=32.650 mp=20.429 en=0.000
 f7376 Slime hp=32.050 mp=20.363 en=0.000
 f7377 Slime hp=32.650 mp=20.429 en=0.000
 f7377 Slime hp=32.050 mp=20.363 en=0.000
+f7377 998 PULSA _objeto_box: Agirato ochinan  (200/200 ♥)
+f7378 LOG Agirato ochinan se bebe Poción media +1. ✚ 144 de vida: 36 ahora y 108 durante los 3 turnos siguientes.
 f7378 Slime hp=32.650 mp=20.429 en=0.000
 f7378 Slime hp=32.050 mp=20.363 en=0.000
 f7379 Slime hp=32.650 mp=20.429 en=0.000
@@ -14422,6 +14430,7 @@ f7380 Slime hp=32.650 mp=20.429 en=0.000
 f7380 Slime hp=32.050 mp=20.363 en=0.000
 f7381 Slime hp=32.650 mp=20.429 en=0.000
 f7381 Slime hp=32.050 mp=20.363 en=0.000
+f7382 LOG ⏳ 5. Slime de fuego prepara Salpicadura ardiente. ¡Apártate! Si queda Aturdido, se interrumpe.
 f7382 Slime hp=32.650 mp=20.429 en=0.000
 f7382 Slime hp=32.050 mp=20.363 en=0.000
 f7383 Slime hp=32.650 mp=20.429 en=0.000
@@ -14460,17 +14469,12 @@ f7399 Slime hp=32.650 mp=20.429 en=0.000
 f7399 Slime hp=32.050 mp=20.363 en=0.000
 f7400 Slime hp=32.650 mp=20.429 en=0.000
 f7400 Slime hp=32.050 mp=20.363 en=0.000
-f7401 LOG Turno de Daniel. Esperando su acción...
-f7401 Daniel hp=125.077 mp=20.000 en=23.525
 f7401 Slime hp=32.650 mp=20.429 en=0.000
 f7401 Slime hp=32.050 mp=20.363 en=0.000
 f7402 Slime hp=32.650 mp=20.429 en=0.000
 f7402 Slime hp=32.050 mp=20.363 en=0.000
 f7403 Slime hp=32.650 mp=20.429 en=0.000
 f7403 Slime hp=32.050 mp=20.363 en=0.000
-f7403 999 PULSA Defender
-f7404 LOG ⏳ 5. Slime de fuego prepara Salpicadura ardiente. ¡Apártate! Si queda Aturdido, se interrumpe.
-f7404 Daniel hp=125.077 mp=20.000 en=8.525
 f7404 Slime hp=32.650 mp=20.429 en=0.000
 f7404 Slime hp=32.050 mp=20.363 en=0.000
 f7405 Slime hp=32.650 mp=20.429 en=0.000
@@ -14491,6 +14495,11 @@ f7412 Slime hp=32.650 mp=20.429 en=0.000
 f7412 Slime hp=32.050 mp=20.363 en=0.000
 f7413 Slime hp=32.650 mp=20.429 en=0.000
 f7413 Slime hp=32.050 mp=20.363 en=0.000
+f7414 LOG … 0,91 de daño en total: Agirato ochinan (0,23), Catalardio (0,27), Dasui (0,15), Daniel (0,26)  Causa Veneno ×2, Pegajoso ×4.
+f7414 Agirato ochinan hp=199.621 mp=36.500 en=15.425
+f7414 Catalardio hp=132.040 mp=24.620 en=28.775
+f7414 Dasui hp=148.903 mp=20.000 en=28.800
+f7414 Daniel hp=130.395 mp=20.000 en=23.525
 f7414 Slime hp=32.650 mp=20.429 en=0.000
 f7414 Slime hp=32.050 mp=20.363 en=0.000
 f7415 Slime hp=32.650 mp=20.429 en=0.000
@@ -14569,11 +14578,6 @@ f7451 Slime hp=32.650 mp=20.429 en=0.000
 f7451 Slime hp=32.050 mp=20.363 en=0.000
 f7452 Slime hp=32.650 mp=20.429 en=0.000
 f7452 Slime hp=32.050 mp=20.363 en=0.000
-f7453 LOG … 0,44 de daño en total: Agirato ochinan (0,08), Catalardio (0,13), Dasui (0,15), Daniel (0,08)  🛡️ Agirato ochinan, Daniel aguantan en guardia (menos daño).  Causa Pegajoso ×3, Veneno ×2.
-f7453 Agirato ochinan hp=199.648 mp=36.500 en=15.425
-f7453 Catalardio hp=136.360 mp=24.620 en=28.775
-f7453 Dasui hp=146.112 mp=20.000 en=28.800
-f7453 Daniel hp=125.002 mp=20.000 en=8.525
 f7453 Slime hp=32.650 mp=20.429 en=0.000
 f7453 Slime hp=32.050 mp=20.363 en=0.000
 f7454 Slime hp=32.650 mp=20.429 en=0.000
@@ -14614,12 +14618,16 @@ f7471 Slime hp=32.650 mp=20.429 en=0.000
 f7471 Slime hp=32.050 mp=20.363 en=0.000
 f7472 Slime hp=32.650 mp=20.429 en=0.000
 f7472 Slime hp=32.050 mp=20.363 en=0.000
+f7473 LOG Turno de Dasui. Esperando su acción...
 f7473 Slime hp=32.650 mp=20.429 en=0.000
 f7473 Slime hp=32.050 mp=20.363 en=0.000
 f7474 Slime hp=32.650 mp=20.429 en=0.000
 f7474 Slime hp=32.050 mp=20.363 en=0.000
 f7475 Slime hp=32.650 mp=20.429 en=0.000
 f7475 Slime hp=32.050 mp=20.363 en=0.000
+f7475 999 PULSA Defender
+f7476 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f7476 Dasui hp=148.903 mp=20.000 en=13.800
 f7476 Slime hp=32.650 mp=20.429 en=0.000
 f7476 Slime hp=32.050 mp=20.363 en=0.000
 f7477 Slime hp=32.650 mp=20.429 en=0.000
@@ -14664,6 +14672,7 @@ f7496 Slime hp=32.650 mp=20.429 en=0.000
 f7496 Slime hp=32.050 mp=20.363 en=0.000
 f7497 Slime hp=32.650 mp=20.429 en=0.000
 f7497 Slime hp=32.050 mp=20.363 en=0.000
+f7498 LOG ⏳ 2. Slime prepara Doble embate. ¡Apártate! Si queda Aturdido, se interrumpe.
 f7498 Slime hp=32.650 mp=20.429 en=0.000
 f7498 Slime hp=32.050 mp=20.363 en=0.000
 f7499 Slime hp=32.650 mp=20.429 en=0.000
@@ -14720,17 +14729,12 @@ f7524 Slime hp=32.650 mp=20.429 en=0.000
 f7524 Slime hp=32.050 mp=20.363 en=0.000
 f7525 Slime hp=32.650 mp=20.429 en=0.000
 f7525 Slime hp=32.050 mp=20.363 en=0.000
-f7526 LOG Turno de Dasui. Esperando su acción...
-f7526 Dasui hp=142.612 mp=20.000 en=28.800
 f7526 Slime hp=32.650 mp=20.429 en=0.000
 f7526 Slime hp=32.050 mp=20.363 en=0.000
 f7527 Slime hp=32.650 mp=20.429 en=0.000
 f7527 Slime hp=32.050 mp=20.363 en=0.000
 f7528 Slime hp=32.650 mp=20.429 en=0.000
 f7528 Slime hp=32.050 mp=20.363 en=0.000
-f7528 999 PULSA Defender
-f7529 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f7529 Dasui hp=142.612 mp=20.000 en=13.800
 f7529 Slime hp=32.650 mp=20.429 en=0.000
 f7529 Slime hp=32.050 mp=20.363 en=0.000
 f7530 Slime hp=32.650 mp=20.429 en=0.000
@@ -14747,7 +14751,6 @@ f7535 Slime hp=32.650 mp=20.429 en=0.000
 f7535 Slime hp=32.050 mp=20.363 en=0.000
 f7536 Slime hp=32.650 mp=20.429 en=0.000
 f7536 Slime hp=32.050 mp=20.363 en=0.000
-f7537 LOG 2. Slime no llega a nadie y se queda a la espera.
 f7537 Slime hp=32.650 mp=20.429 en=0.000
 f7537 Slime hp=32.050 mp=20.363 en=0.000
 f7538 Slime hp=32.650 mp=20.429 en=0.000
@@ -14780,18 +14783,28 @@ f7551 Slime hp=32.650 mp=20.429 en=0.000
 f7551 Slime hp=32.050 mp=20.363 en=0.000
 f7552 Slime hp=32.650 mp=20.429 en=0.000
 f7552 Slime hp=32.050 mp=20.363 en=0.000
+f7553 LOG Turno de Catalardio. Esperando su acción...
+f7553 Catalardio hp=129.040 mp=24.620 en=28.775
 f7553 Slime hp=32.650 mp=20.429 en=0.000
 f7553 Slime hp=32.050 mp=20.363 en=0.000
 f7554 Slime hp=32.650 mp=20.429 en=0.000
 f7554 Slime hp=32.050 mp=20.363 en=0.000
 f7555 Slime hp=32.650 mp=20.429 en=0.000
 f7555 Slime hp=32.050 mp=20.363 en=0.000
+f7555 998 PULSA Defender
+f7556 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f7556 Catalardio hp=129.040 mp=24.620 en=13.775
 f7556 Slime hp=32.650 mp=20.429 en=0.000
 f7556 Slime hp=32.050 mp=20.363 en=0.000
 f7557 Slime hp=32.650 mp=20.429 en=0.000
 f7557 Slime hp=32.050 mp=20.363 en=0.000
 f7558 Slime hp=32.650 mp=20.429 en=0.000
 f7558 Slime hp=32.050 mp=20.363 en=0.000
+f7559 LOG … 0,95 de daño en total: Agirato ochinan (0,17), Catalardio (0,23), Dasui (0,15), Daniel (0,39)  🛡️ Catalardio, Dasui aguantan en guardia (menos daño).  Causa Quemadura.
+f7559 Agirato ochinan hp=199.451 mp=36.500 en=15.425
+f7559 Catalardio hp=128.807 mp=24.620 en=13.775
+f7559 Dasui hp=148.753 mp=20.000 en=13.800
+f7559 Daniel hp=130.002 mp=20.000 en=23.525
 f7559 Slime hp=32.650 mp=20.429 en=0.000
 f7559 Slime hp=32.050 mp=20.363 en=0.000
 f7560 Slime hp=32.650 mp=20.429 en=0.000
@@ -14862,24 +14875,14 @@ f7592 Slime hp=32.650 mp=20.429 en=0.000
 f7592 Slime hp=32.050 mp=20.363 en=0.000
 f7593 Slime hp=32.650 mp=20.429 en=0.000
 f7593 Slime hp=32.050 mp=20.363 en=0.000
-f7594 LOG Turno de Agirato ochinan. Esperando su acción...
-f7594 Agirato ochinan hp=199.851 mp=36.500 en=15.425
 f7594 Slime hp=32.650 mp=20.429 en=0.000
 f7594 Slime hp=32.050 mp=20.363 en=0.000
 f7595 Slime hp=32.650 mp=20.429 en=0.000
 f7595 Slime hp=32.050 mp=20.363 en=0.000
 f7596 Slime hp=32.650 mp=20.429 en=0.000
 f7596 Slime hp=32.050 mp=20.363 en=0.000
-f7596 998 PULSA Defender
-f7597 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f7597 Agirato ochinan hp=199.851 mp=36.500 en=0.425
 f7597 Slime hp=32.650 mp=20.429 en=0.000
 f7597 Slime hp=32.050 mp=20.363 en=0.000
-f7598 LOG … 0,56 de daño en total: Agirato ochinan (0,24), Catalardio (0,16), Dasui (0,08), Daniel (0,08)  🛡️ Agirato ochinan, Dasui, Daniel aguantan en guardia (menos daño).  Causa Quemadura ×2.
-f7598 Agirato ochinan hp=199.613 mp=36.500 en=0.425
-f7598 Catalardio hp=136.199 mp=24.620 en=28.775
-f7598 Dasui hp=142.537 mp=20.000 en=13.800
-f7598 Daniel hp=124.920 mp=20.000 en=8.525
 f7598 Slime hp=32.650 mp=20.429 en=0.000
 f7598 Slime hp=32.050 mp=20.363 en=0.000
 f7599 Slime hp=32.650 mp=20.429 en=0.000
@@ -14918,6 +14921,7 @@ f7615 Slime hp=32.650 mp=20.429 en=0.000
 f7615 Slime hp=32.050 mp=20.363 en=0.000
 f7616 Slime hp=32.650 mp=20.429 en=0.000
 f7616 Slime hp=32.050 mp=20.363 en=0.000
+f7617 LOG ⏳ 4. Slime prepara Reventón. ¡Apártate! Si queda Aturdido, se interrumpe.
 f7617 Slime hp=32.650 mp=20.429 en=0.000
 f7617 Slime hp=32.050 mp=20.363 en=0.000
 f7618 Slime hp=32.650 mp=20.429 en=0.000
@@ -14996,13 +15000,15 @@ f7654 Slime hp=32.650 mp=20.429 en=0.000
 f7654 Slime hp=32.050 mp=20.363 en=0.000
 f7655 Slime hp=32.650 mp=20.429 en=0.000
 f7655 Slime hp=32.050 mp=20.363 en=0.000
-f7656 LOG ⏳ 4. Slime prepara Doble embate. ¡Apártate! Si queda Aturdido, se interrumpe.
 f7656 Slime hp=32.650 mp=20.429 en=0.000
 f7656 Slime hp=32.050 mp=20.363 en=0.000
 f7657 Slime hp=32.650 mp=20.429 en=0.000
 f7657 Slime hp=32.050 mp=20.363 en=0.000
 f7658 Slime hp=32.650 mp=20.429 en=0.000
 f7658 Slime hp=32.050 mp=20.363 en=0.000
+f7659 LOG … 1,75 de daño en total: Agirato ochinan (0,92), Catalardio (0,84), Dasui (0), Daniel (0)  🛡️ Catalardio, Dasui aguantan en guardia (menos daño).
+f7659 Agirato ochinan hp=198.536 mp=36.500 en=15.425
+f7659 Catalardio hp=127.968 mp=24.620 en=13.775
 f7659 Slime hp=32.650 mp=20.429 en=0.000
 f7659 Slime hp=32.050 mp=20.363 en=0.000
 f7660 Slime hp=32.650 mp=20.429 en=0.000
@@ -15061,17 +15067,12 @@ f7686 Slime hp=32.650 mp=20.429 en=0.000
 f7686 Slime hp=32.050 mp=20.363 en=0.000
 f7687 Slime hp=32.650 mp=20.429 en=0.000
 f7687 Slime hp=32.050 mp=20.363 en=0.000
-f7688 LOG Turno de Catalardio. Esperando su acción...
-f7688 Catalardio hp=133.199 mp=24.620 en=28.775
 f7688 Slime hp=32.650 mp=20.429 en=0.000
 f7688 Slime hp=32.050 mp=20.363 en=0.000
 f7689 Slime hp=32.650 mp=20.429 en=0.000
 f7689 Slime hp=32.050 mp=20.363 en=0.000
 f7690 Slime hp=32.650 mp=20.429 en=0.000
 f7690 Slime hp=32.050 mp=20.363 en=0.000
-f7690 998 PULSA Defender
-f7691 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f7691 Catalardio hp=133.199 mp=24.620 en=13.775
 f7691 Slime hp=32.650 mp=20.429 en=0.000
 f7691 Slime hp=32.050 mp=20.363 en=0.000
 f7692 Slime hp=32.650 mp=20.429 en=0.000
@@ -15090,11 +15091,6 @@ f7698 Slime hp=32.650 mp=20.429 en=0.000
 f7698 Slime hp=32.050 mp=20.363 en=0.000
 f7699 Slime hp=32.650 mp=20.429 en=0.000
 f7699 Slime hp=32.050 mp=20.363 en=0.000
-f7700 LOG … 2,3 de daño en total: Agirato ochinan (0,65), Catalardio (0,83), Dasui (0,34), Daniel (0,48)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).
-f7700 Agirato ochinan hp=198.965 mp=36.500 en=0.425
-f7700 Catalardio hp=132.372 mp=24.620 en=13.775
-f7700 Dasui hp=142.194 mp=20.000 en=13.800
-f7700 Daniel hp=124.435 mp=20.000 en=8.525
 f7700 Slime hp=32.650 mp=20.429 en=0.000
 f7700 Slime hp=32.050 mp=20.363 en=0.000
 f7701 Slime hp=32.650 mp=20.429 en=0.000
@@ -15133,12 +15129,17 @@ f7717 Slime hp=32.650 mp=20.429 en=0.000
 f7717 Slime hp=32.050 mp=20.363 en=0.000
 f7718 Slime hp=32.650 mp=20.429 en=0.000
 f7718 Slime hp=32.050 mp=20.363 en=0.000
+f7719 LOG Turno de Daniel. Esperando su acción...
+f7719 Daniel hp=129.502 mp=20.000 en=23.525
 f7719 Slime hp=32.650 mp=20.429 en=0.000
 f7719 Slime hp=32.050 mp=20.363 en=0.000
 f7720 Slime hp=32.650 mp=20.429 en=0.000
 f7720 Slime hp=32.050 mp=20.363 en=0.000
 f7721 Slime hp=32.650 mp=20.429 en=0.000
 f7721 Slime hp=32.050 mp=20.363 en=0.000
+f7721 999 PULSA Defender
+f7722 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f7722 Daniel hp=129.502 mp=20.000 en=8.525
 f7722 Slime hp=32.650 mp=20.429 en=0.000
 f7722 Slime hp=32.050 mp=20.363 en=0.000
 f7723 Slime hp=32.650 mp=20.429 en=0.000
@@ -15147,6 +15148,11 @@ f7724 Slime hp=32.650 mp=20.429 en=0.000
 f7724 Slime hp=32.050 mp=20.363 en=0.000
 f7725 Slime hp=32.650 mp=20.429 en=0.000
 f7725 Slime hp=32.050 mp=20.363 en=0.000
+f7726 LOG … 0,61 de daño en total: Agirato ochinan (0,2), Catalardio (0,09), Dasui (0,15), Daniel (0,17)  🛡️ Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Pegajoso ×2.
+f7726 Agirato ochinan hp=198.337 mp=36.500 en=15.425
+f7726 Catalardio hp=127.877 mp=24.620 en=13.775
+f7726 Dasui hp=148.603 mp=20.000 en=13.800
+f7726 Daniel hp=129.337 mp=20.000 en=8.525
 f7726 Slime hp=32.650 mp=20.429 en=0.000
 f7726 Slime hp=32.050 mp=20.363 en=0.000
 f7727 Slime hp=32.650 mp=20.429 en=0.000
@@ -15243,7 +15249,6 @@ f7772 Slime hp=32.650 mp=20.429 en=0.000
 f7772 Slime hp=32.050 mp=20.363 en=0.000
 f7773 Slime hp=32.650 mp=20.429 en=0.000
 f7773 Slime hp=32.050 mp=20.363 en=0.000
-f7774 LOG ⏳ 3. Slime venenoso prepara Placaje corrosivo. ¡Apártate! Si queda Aturdido, se interrumpe.
 f7774 Slime hp=32.650 mp=20.429 en=0.000
 f7774 Slime hp=32.050 mp=20.363 en=0.000
 f7775 Slime hp=32.650 mp=20.429 en=0.000
@@ -15272,18 +15277,24 @@ f7786 Slime hp=32.650 mp=20.429 en=0.000
 f7786 Slime hp=32.050 mp=20.363 en=0.000
 f7787 Slime hp=32.650 mp=20.429 en=0.000
 f7787 Slime hp=32.050 mp=20.363 en=0.000
+f7788 LOG Turno de Agirato ochinan. Esperando su acción...
+f7788 Agirato ochinan hp=199.851 mp=36.500 en=15.425
 f7788 Slime hp=32.650 mp=20.429 en=0.000
 f7788 Slime hp=32.050 mp=20.363 en=0.000
 f7789 Slime hp=32.650 mp=20.429 en=0.000
 f7789 Slime hp=32.050 mp=20.363 en=0.000
 f7790 Slime hp=32.650 mp=20.429 en=0.000
 f7790 Slime hp=32.050 mp=20.363 en=0.000
+f7790 998 PULSA Defender
+f7791 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f7791 Agirato ochinan hp=199.851 mp=36.500 en=0.425
 f7791 Slime hp=32.650 mp=20.429 en=0.000
 f7791 Slime hp=32.050 mp=20.363 en=0.000
 f7792 Slime hp=32.650 mp=20.429 en=0.000
 f7792 Slime hp=32.050 mp=20.363 en=0.000
 f7793 Slime hp=32.650 mp=20.429 en=0.000
 f7793 Slime hp=32.050 mp=20.363 en=0.000
+f7794 LOG ⏳ 3. Slime venenoso prepara Placaje corrosivo. ¡Apártate! Si queda Aturdido, se interrumpe.
 f7794 Slime hp=32.650 mp=20.429 en=0.000
 f7794 Slime hp=32.050 mp=20.363 en=0.000
 f7795 Slime hp=32.650 mp=20.429 en=0.000
@@ -15310,11 +15321,6 @@ f7805 Slime hp=32.650 mp=20.429 en=0.000
 f7805 Slime hp=32.050 mp=20.363 en=0.000
 f7806 Slime hp=32.650 mp=20.429 en=0.000
 f7806 Slime hp=32.050 mp=20.363 en=0.000
-f7807 LOG … 0,57 de daño en total: Agirato ochinan (0,1), Catalardio (0,15), Dasui (0,15), Daniel (0,17)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).
-f7807 Agirato ochinan hp=198.863 mp=36.500 en=0.425
-f7807 Catalardio hp=132.222 mp=24.620 en=13.775
-f7807 Dasui hp=142.044 mp=20.000 en=13.800
-f7807 Daniel hp=124.262 mp=20.000 en=8.525
 f7807 Slime hp=32.650 mp=20.429 en=0.000
 f7807 Slime hp=32.050 mp=20.363 en=0.000
 f7808 Slime hp=32.650 mp=20.429 en=0.000
@@ -15389,6 +15395,7 @@ f7842 Slime hp=32.650 mp=20.429 en=0.000
 f7842 Slime hp=32.050 mp=20.363 en=0.000
 f7843 Slime hp=32.650 mp=20.429 en=0.000
 f7843 Slime hp=32.050 mp=20.363 en=0.000
+f7844 LOG ⚡ 4. Slime se prepara para Reventón. ¡Prepárate! Si queda Aturdido, se interrumpe.
 f7844 Slime hp=32.650 mp=20.429 en=0.000
 f7844 Slime hp=32.050 mp=20.363 en=0.000
 f7845 Slime hp=32.650 mp=20.429 en=0.000
@@ -15463,48 +15470,45 @@ f7879 Slime hp=32.650 mp=20.429 en=0.000
 f7879 Slime hp=32.050 mp=20.363 en=0.000
 f7880 Slime hp=32.650 mp=20.429 en=0.000
 f7880 Slime hp=32.050 mp=20.363 en=0.000
+f7881 LOG Turno de Dasui. Esperando su acción...
 f7881 Slime hp=32.650 mp=20.429 en=0.000
 f7881 Slime hp=32.050 mp=20.363 en=0.000
 f7882 Slime hp=32.650 mp=20.429 en=0.000
 f7882 Slime hp=32.050 mp=20.363 en=0.000
 f7883 Slime hp=32.650 mp=20.429 en=0.000
 f7883 Slime hp=32.050 mp=20.363 en=0.000
+f7883 999 PULSA Objeto
 f7884 Slime hp=32.650 mp=20.429 en=0.000
 f7884 Slime hp=32.050 mp=20.363 en=0.000
 f7885 Slime hp=32.650 mp=20.429 en=0.000
 f7885 Slime hp=32.050 mp=20.363 en=0.000
 f7886 Slime hp=32.650 mp=20.429 en=0.000
 f7886 Slime hp=32.050 mp=20.363 en=0.000
-f7887 LOG Turno de Daniel. Esperando su acción...
-f7887 Daniel hp=120.762 mp=20.000 en=8.525
+f7886 999 PULSA _objeto_box: Poción media +2  x2
 f7887 Slime hp=32.650 mp=20.429 en=0.000
 f7887 Slime hp=32.050 mp=20.363 en=0.000
 f7888 Slime hp=32.650 mp=20.429 en=0.000
 f7888 Slime hp=32.050 mp=20.363 en=0.000
 f7889 Slime hp=32.650 mp=20.429 en=0.000
 f7889 Slime hp=32.050 mp=20.363 en=0.000
-f7889 999 PULSA Objeto
+f7889 999 PULSA _objeto_box: Agirato ochinan  (200/200 ♥)
+f7890 LOG Dasui le da Poción media +2 a Agirato ochinan. ✚ 184 de vida: 37 ahora y 147 durante los 4 turnos siguientes.
 f7890 Slime hp=32.650 mp=20.429 en=0.000
 f7890 Slime hp=32.050 mp=20.363 en=0.000
 f7891 Slime hp=32.650 mp=20.429 en=0.000
 f7891 Slime hp=32.050 mp=20.363 en=0.000
 f7892 Slime hp=32.650 mp=20.429 en=0.000
 f7892 Slime hp=32.050 mp=20.363 en=0.000
-f7892 999 PULSA _objeto_box: Poción media +1  x2
 f7893 Slime hp=32.650 mp=20.429 en=0.000
 f7893 Slime hp=32.050 mp=20.363 en=0.000
 f7894 Slime hp=32.650 mp=20.429 en=0.000
 f7894 Slime hp=32.050 mp=20.363 en=0.000
 f7895 Slime hp=32.650 mp=20.429 en=0.000
 f7895 Slime hp=32.050 mp=20.363 en=0.000
-f7895 999 PULSA _objeto_box: Agirato ochinan  (199/200 ♥)
-f7896 LOG Daniel le da Poción media +1 a Agirato ochinan. ✚ 144 de vida: 36 ahora y 108 durante los 3 turnos siguientes.
-f7896 Agirato ochinan hp=199.851 mp=36.500 en=0.425
 f7896 Slime hp=32.650 mp=20.429 en=0.000
 f7896 Slime hp=32.050 mp=20.363 en=0.000
 f7897 Slime hp=32.650 mp=20.429 en=0.000
 f7897 Slime hp=32.050 mp=20.363 en=0.000
-f7898 LOG ⏳ 2. Slime prepara Doble embate. ¡Apártate! Si queda Aturdido, se interrumpe.
 f7898 Slime hp=32.650 mp=20.429 en=0.000
 f7898 Slime hp=32.050 mp=20.363 en=0.000
 f7899 Slime hp=32.650 mp=20.429 en=0.000
@@ -15545,6 +15549,11 @@ f7916 Slime hp=32.650 mp=20.429 en=0.000
 f7916 Slime hp=32.050 mp=20.363 en=0.000
 f7917 Slime hp=32.650 mp=20.429 en=0.000
 f7917 Slime hp=32.050 mp=20.363 en=0.000
+f7918 LOG … 0,57 de daño en total: Agirato ochinan (0,15), Catalardio (0,16), Dasui (0,13), Daniel (0,13)  🛡️ Agirato ochinan, Catalardio, Daniel aguantan en guardia (menos daño).  Causa Veneno ×3, Débil ×2.
+f7918 Agirato ochinan hp=199.704 mp=36.500 en=0.425
+f7918 Catalardio hp=127.715 mp=24.620 en=13.775
+f7918 Dasui hp=148.473 mp=20.000 en=13.800
+f7918 Daniel hp=129.207 mp=20.000 en=8.525
 f7918 Slime hp=32.650 mp=20.429 en=0.000
 f7918 Slime hp=32.050 mp=20.363 en=0.000
 f7919 Slime hp=32.650 mp=20.429 en=0.000
@@ -15569,17 +15578,12 @@ f7928 Slime hp=32.650 mp=20.429 en=0.000
 f7928 Slime hp=32.050 mp=20.363 en=0.000
 f7929 Slime hp=32.650 mp=20.429 en=0.000
 f7929 Slime hp=32.050 mp=20.363 en=0.000
-f7930 LOG Turno de Dasui. Esperando su acción...
-f7930 Dasui hp=139.044 mp=20.000 en=13.800
 f7930 Slime hp=32.650 mp=20.429 en=0.000
 f7930 Slime hp=32.050 mp=20.363 en=0.000
 f7931 Slime hp=32.650 mp=20.429 en=0.000
 f7931 Slime hp=32.050 mp=20.363 en=0.000
 f7932 Slime hp=32.650 mp=20.429 en=0.000
 f7932 Slime hp=32.050 mp=20.363 en=0.000
-f7932 999 PULSA Pasar
-f7933 LOG Dasui pasa el turno y recupera el aliento. ⏳
-f7933 Dasui hp=139.044 mp=20.000 en=41.300
 f7933 Slime hp=32.650 mp=20.429 en=0.000
 f7933 Slime hp=32.050 mp=20.363 en=0.000
 f7934 Slime hp=32.650 mp=20.429 en=0.000
@@ -15594,10 +15598,6 @@ f7938 Slime hp=32.650 mp=20.429 en=0.000
 f7938 Slime hp=32.050 mp=20.363 en=0.000
 f7939 Slime hp=32.650 mp=20.429 en=0.000
 f7939 Slime hp=32.050 mp=20.363 en=0.000
-f7940 LOG … 0,82 de daño en total: Agirato ochinan (0), Catalardio (0,17), Dasui (0,13), Daniel (0,52)  🛡️ Agirato ochinan, Catalardio aguantan en guardia (menos daño).  Causa Débil ×3, Veneno.
-f7940 Catalardio hp=132.056 mp=24.620 en=13.775
-f7940 Dasui hp=138.914 mp=20.000 en=41.300
-f7940 Daniel hp=120.239 mp=20.000 en=8.525
 f7940 Slime hp=32.650 mp=20.429 en=0.000
 f7940 Slime hp=32.050 mp=20.363 en=0.000
 f7941 Slime hp=32.650 mp=20.429 en=0.000
@@ -15714,6 +15714,7 @@ f7996 Slime hp=32.650 mp=20.429 en=0.000
 f7996 Slime hp=32.050 mp=20.363 en=0.000
 f7997 Slime hp=32.650 mp=20.429 en=0.000
 f7997 Slime hp=32.050 mp=20.363 en=0.000
+f7998 LOG ⏳ 5. Slime de fuego prepara Llamarada. ¡Apártate! Si queda Aturdido, se interrumpe.
 f7998 Slime hp=32.650 mp=20.429 en=0.000
 f7998 Slime hp=32.050 mp=20.363 en=0.000
 f7999 Slime hp=32.650 mp=20.429 en=0.000
@@ -15744,7 +15745,6 @@ f8011 Slime hp=32.650 mp=20.429 en=0.000
 f8011 Slime hp=32.050 mp=20.363 en=0.000
 f8012 Slime hp=32.650 mp=20.429 en=0.000
 f8012 Slime hp=32.050 mp=20.363 en=0.000
-f8013 LOG ⏳ 5. Slime de fuego prepara Combustión. ¡Apártate! Si queda Aturdido, se interrumpe.
 f8013 Slime hp=32.650 mp=20.429 en=0.000
 f8013 Slime hp=32.050 mp=20.363 en=0.000
 f8014 Slime hp=32.650 mp=20.429 en=0.000
@@ -15793,6 +15793,7 @@ f8035 Slime hp=32.650 mp=20.429 en=0.000
 f8035 Slime hp=32.050 mp=20.363 en=0.000
 f8036 Slime hp=32.650 mp=20.429 en=0.000
 f8036 Slime hp=32.050 mp=20.363 en=0.000
+f8037 LOG ⏳ 1. Rey Slime prepara Aplastamiento. ¡Apártate! Si queda Aturdido, se interrumpe.
 f8037 Slime hp=32.650 mp=20.429 en=0.000
 f8037 Slime hp=32.050 mp=20.363 en=0.000
 f8038 Slime hp=32.650 mp=20.429 en=0.000
@@ -15823,7 +15824,6 @@ f8050 Slime hp=32.650 mp=20.429 en=0.000
 f8050 Slime hp=32.050 mp=20.363 en=0.000
 f8051 Slime hp=32.650 mp=20.429 en=0.000
 f8051 Slime hp=32.050 mp=20.363 en=0.000
-f8052 LOG ⏳ 1. Rey Slime prepara Escisión. ¡Apártate! Si queda Aturdido, se interrumpe.
 f8052 Slime hp=32.650 mp=20.429 en=0.000
 f8052 Slime hp=32.050 mp=20.363 en=0.000
 f8053 Slime hp=32.650 mp=20.429 en=0.000
@@ -15880,18 +15880,24 @@ f8078 Slime hp=32.650 mp=20.429 en=0.000
 f8078 Slime hp=32.050 mp=20.363 en=0.000
 f8079 Slime hp=32.650 mp=20.429 en=0.000
 f8079 Slime hp=32.050 mp=20.363 en=0.000
+f8080 LOG Turno de Catalardio. Esperando su acción...
+f8080 Catalardio hp=124.715 mp=24.620 en=13.775
 f8080 Slime hp=32.650 mp=20.429 en=0.000
 f8080 Slime hp=32.050 mp=20.363 en=0.000
 f8081 Slime hp=32.650 mp=20.429 en=0.000
 f8081 Slime hp=32.050 mp=20.363 en=0.000
 f8082 Slime hp=32.650 mp=20.429 en=0.000
 f8082 Slime hp=32.050 mp=20.363 en=0.000
+f8082 998 PULSA Pasar
+f8083 LOG Catalardio pasa el turno y recupera el aliento. ⏳
+f8083 Catalardio hp=124.715 mp=24.620 en=41.275
 f8083 Slime hp=32.650 mp=20.429 en=0.000
 f8083 Slime hp=32.050 mp=20.363 en=0.000
 f8084 Slime hp=32.650 mp=20.429 en=0.000
 f8084 Slime hp=32.050 mp=20.363 en=0.000
 f8085 Slime hp=32.650 mp=20.429 en=0.000
 f8085 Slime hp=32.050 mp=20.363 en=0.000
+f8086 LOG 2. Slime no llega a nadie y se queda a la espera.
 f8086 Slime hp=32.650 mp=20.429 en=0.000
 f8086 Slime hp=32.050 mp=20.363 en=0.000
 f8087 Slime hp=32.650 mp=20.429 en=0.000
@@ -15900,16 +15906,12 @@ f8088 Slime hp=32.650 mp=20.429 en=0.000
 f8088 Slime hp=32.050 mp=20.363 en=0.000
 f8089 Slime hp=32.650 mp=20.429 en=0.000
 f8089 Slime hp=32.050 mp=20.363 en=0.000
-f8090 LOG Turno de Agirato ochinan. Esperando su acción...
 f8090 Slime hp=32.650 mp=20.429 en=0.000
 f8090 Slime hp=32.050 mp=20.363 en=0.000
 f8091 Slime hp=32.650 mp=20.429 en=0.000
 f8091 Slime hp=32.050 mp=20.363 en=0.000
 f8092 Slime hp=32.650 mp=20.429 en=0.000
 f8092 Slime hp=32.050 mp=20.363 en=0.000
-f8092 998 PULSA Pasar
-f8093 LOG Agirato ochinan pasa el turno y recupera el aliento. ⏳
-f8093 Agirato ochinan hp=199.851 mp=36.500 en=18.425
 f8093 Slime hp=32.650 mp=20.429 en=0.000
 f8093 Slime hp=32.050 mp=20.363 en=0.000
 f8094 Slime hp=32.650 mp=20.429 en=0.000
@@ -15926,11 +15928,6 @@ f8099 Slime hp=32.650 mp=20.429 en=0.000
 f8099 Slime hp=32.050 mp=20.363 en=0.000
 f8100 Slime hp=32.650 mp=20.429 en=0.000
 f8100 Slime hp=32.050 mp=20.363 en=0.000
-f8101 LOG … 1,31 de daño en total: Agirato ochinan (0,32), Catalardio (0,09), Dasui (0,15), Daniel (0,75)  🛡️ Catalardio aguanta en guardia (menos daño).
-f8101 Agirato ochinan hp=199.534 mp=36.500 en=18.425
-f8101 Catalardio hp=131.969 mp=24.620 en=13.775
-f8101 Dasui hp=138.764 mp=20.000 en=41.300
-f8101 Daniel hp=119.488 mp=20.000 en=8.525
 f8101 Slime hp=32.650 mp=20.429 en=0.000
 f8101 Slime hp=32.050 mp=20.363 en=0.000
 f8102 Slime hp=32.650 mp=20.429 en=0.000
@@ -15983,16 +15980,25 @@ f8125 Slime hp=32.650 mp=20.429 en=0.000
 f8125 Slime hp=32.050 mp=20.363 en=0.000
 f8126 Slime hp=32.650 mp=20.429 en=0.000
 f8126 Slime hp=32.050 mp=20.363 en=0.000
+f8127 LOG Turno de Agirato ochinan. Esperando su acción...
+f8127 Agirato ochinan hp=199.851 mp=36.500 en=0.425
 f8127 Slime hp=32.650 mp=20.429 en=0.000
 f8127 Slime hp=32.050 mp=20.363 en=0.000
 f8128 Slime hp=32.650 mp=20.429 en=0.000
 f8128 Slime hp=32.050 mp=20.363 en=0.000
 f8129 Slime hp=32.650 mp=20.429 en=0.000
 f8129 Slime hp=32.050 mp=20.363 en=0.000
+f8129 998 PULSA Pasar
+f8130 LOG Agirato ochinan pasa el turno y recupera el aliento. ⏳
+f8130 Agirato ochinan hp=199.851 mp=36.500 en=18.425
 f8130 Slime hp=32.650 mp=20.429 en=0.000
 f8130 Slime hp=32.050 mp=20.363 en=0.000
 f8131 Slime hp=32.650 mp=20.429 en=0.000
 f8131 Slime hp=32.050 mp=20.363 en=0.000
+f8132 LOG … 0,82 de daño en total: Agirato ochinan (0,32), Catalardio (0), Dasui (0,25), Daniel (0,25)  🛡️ Daniel aguanta en guardia (menos daño).
+f8132 Agirato ochinan hp=199.535 mp=36.500 en=18.425
+f8132 Dasui hp=148.223 mp=20.000 en=13.800
+f8132 Daniel hp=128.957 mp=20.000 en=8.525
 f8132 Slime hp=32.650 mp=20.429 en=0.000
 f8132 Slime hp=32.050 mp=20.363 en=0.000
 f8133 Slime hp=32.650 mp=20.429 en=0.000
@@ -16055,17 +16061,12 @@ f8161 Slime hp=32.650 mp=20.429 en=0.000
 f8161 Slime hp=32.050 mp=20.363 en=0.000
 f8162 Slime hp=32.650 mp=20.429 en=0.000
 f8162 Slime hp=32.050 mp=20.363 en=0.000
-f8163 LOG Turno de Catalardio. Esperando su acción...
-f8163 Catalardio hp=128.969 mp=24.620 en=13.775
 f8163 Slime hp=32.650 mp=20.429 en=0.000
 f8163 Slime hp=32.050 mp=20.363 en=0.000
 f8164 Slime hp=32.650 mp=20.429 en=0.000
 f8164 Slime hp=32.050 mp=20.363 en=0.000
 f8165 Slime hp=32.650 mp=20.429 en=0.000
 f8165 Slime hp=32.050 mp=20.363 en=0.000
-f8165 998 PULSA Pasar
-f8166 LOG Catalardio pasa el turno y recupera el aliento. ⏳
-f8166 Catalardio hp=128.969 mp=24.620 en=41.275
 f8166 Slime hp=32.650 mp=20.429 en=0.000
 f8166 Slime hp=32.050 mp=20.363 en=0.000
 f8167 Slime hp=32.650 mp=20.429 en=0.000
@@ -16080,7 +16081,6 @@ f8171 Slime hp=32.650 mp=20.429 en=0.000
 f8171 Slime hp=32.050 mp=20.363 en=0.000
 f8172 Slime hp=32.650 mp=20.429 en=0.000
 f8172 Slime hp=32.050 mp=20.363 en=0.000
-f8173 LOG ⏳ 4. Slime prepara Placaje viscoso. ¡Apártate! Si queda Aturdido, se interrumpe.
 f8173 Slime hp=32.650 mp=20.429 en=0.000
 f8173 Slime hp=32.050 mp=20.363 en=0.000
 f8174 Slime hp=32.650 mp=20.429 en=0.000
@@ -16115,6 +16115,10 @@ f8188 Slime hp=32.650 mp=20.429 en=0.000
 f8188 Slime hp=32.050 mp=20.363 en=0.000
 f8189 Slime hp=32.650 mp=20.429 en=0.000
 f8189 Slime hp=32.050 mp=20.363 en=0.000
+f8190 LOG … 6,98 de daño en total: Agirato ochinan (0), Catalardio (3,53), Dasui (1,63), Daniel (1,82)  🛡️ Daniel aguanta en guardia (menos daño).  Causa Quemadura.
+f8190 Catalardio hp=121.184 mp=24.620 en=41.275
+f8190 Dasui hp=146.592 mp=20.000 en=13.800
+f8190 Daniel hp=127.138 mp=20.000 en=8.525
 f8190 Slime hp=32.650 mp=20.429 en=0.000
 f8190 Slime hp=32.050 mp=20.363 en=0.000
 f8191 Slime hp=32.650 mp=20.429 en=0.000
@@ -16145,7 +16149,6 @@ f8203 Slime hp=32.650 mp=20.429 en=0.000
 f8203 Slime hp=32.050 mp=20.363 en=0.000
 f8204 Slime hp=32.650 mp=20.429 en=0.000
 f8204 Slime hp=32.050 mp=20.363 en=0.000
-f8205 LOG ⚡ 5. Slime de fuego se prepara para Combustión. ¡Prepárate! Si queda Aturdido, se interrumpe.
 f8205 Slime hp=32.650 mp=20.429 en=0.000
 f8205 Slime hp=32.050 mp=20.363 en=0.000
 f8206 Slime hp=32.650 mp=20.429 en=0.000
@@ -16220,11 +16223,6 @@ f8240 Slime hp=32.650 mp=20.429 en=0.000
 f8240 Slime hp=32.050 mp=20.363 en=0.000
 f8241 Slime hp=32.650 mp=20.429 en=0.000
 f8241 Slime hp=32.050 mp=20.363 en=0.000
-f8242 LOG … 1,02 de daño en total: Agirato ochinan (0,22), Catalardio (0,24), Dasui (0,11), Daniel (0,45)
-f8242 Agirato ochinan hp=199.317 mp=36.500 en=18.425
-f8242 Catalardio hp=128.733 mp=24.620 en=41.275
-f8242 Dasui hp=138.650 mp=20.000 en=41.300
-f8242 Daniel hp=119.039 mp=20.000 en=8.525
 f8242 Slime hp=32.650 mp=20.429 en=0.000
 f8242 Slime hp=32.050 mp=20.363 en=0.000
 f8243 Slime hp=32.650 mp=20.429 en=0.000
@@ -16235,6 +16233,10 @@ f8245 Slime hp=32.650 mp=20.429 en=0.000
 f8245 Slime hp=32.050 mp=20.363 en=0.000
 f8246 Slime hp=32.650 mp=20.429 en=0.000
 f8246 Slime hp=32.050 mp=20.363 en=0.000
+f8247 LOG … 1,34 de daño en total: Agirato ochinan (0), Catalardio (0,68), Dasui (0,34), Daniel (0,32)  🛡️ Daniel aguanta en guardia (menos daño).
+f8247 Catalardio hp=120.499 mp=24.620 en=41.275
+f8247 Dasui hp=146.253 mp=20.000 en=13.800
+f8247 Daniel hp=126.820 mp=20.000 en=8.525
 f8247 Slime hp=32.650 mp=20.429 en=0.000
 f8247 Slime hp=32.050 mp=20.363 en=0.000
 f8248 Slime hp=32.650 mp=20.429 en=0.000
@@ -16383,12 +16385,17 @@ f8319 Slime hp=32.650 mp=20.429 en=0.000
 f8319 Slime hp=32.050 mp=20.363 en=0.000
 f8320 Slime hp=32.650 mp=20.429 en=0.000
 f8320 Slime hp=32.050 mp=20.363 en=0.000
+f8321 LOG Turno de Daniel. Esperando su acción...
+f8321 Daniel hp=123.275 mp=20.000 en=8.525
 f8321 Slime hp=32.650 mp=20.429 en=0.000
 f8321 Slime hp=32.050 mp=20.363 en=0.000
 f8322 Slime hp=32.650 mp=20.429 en=0.000
 f8322 Slime hp=32.050 mp=20.363 en=0.000
 f8323 Slime hp=32.650 mp=20.429 en=0.000
 f8323 Slime hp=32.050 mp=20.363 en=0.000
+f8323 999 PULSA Pasar
+f8324 LOG Daniel pasa el turno y recupera el aliento. ⏳
+f8324 Daniel hp=123.275 mp=20.000 en=31.025
 f8324 Slime hp=32.650 mp=20.429 en=0.000
 f8324 Slime hp=32.050 mp=20.363 en=0.000
 f8325 Slime hp=32.650 mp=20.429 en=0.000
@@ -16397,16 +16404,21 @@ f8326 Slime hp=32.650 mp=20.429 en=0.000
 f8326 Slime hp=32.050 mp=20.363 en=0.000
 f8327 Slime hp=32.650 mp=20.429 en=0.000
 f8327 Slime hp=32.050 mp=20.363 en=0.000
+f8328 LOG Turno de Dasui. Esperando su acción...
 f8328 Slime hp=32.650 mp=20.429 en=0.000
 f8328 Slime hp=32.050 mp=20.363 en=0.000
 f8329 Slime hp=32.650 mp=20.429 en=0.000
 f8329 Slime hp=32.050 mp=20.363 en=0.000
 f8330 Slime hp=32.650 mp=20.429 en=0.000
 f8330 Slime hp=32.050 mp=20.363 en=0.000
+f8330 999 PULSA Pasar
+f8331 LOG Dasui pasa el turno y recupera el aliento. ⏳
+f8331 Dasui hp=146.253 mp=20.000 en=41.300
 f8331 Slime hp=32.650 mp=20.429 en=0.000
 f8331 Slime hp=32.050 mp=20.363 en=0.000
 f8332 Slime hp=32.650 mp=20.429 en=0.000
 f8332 Slime hp=32.050 mp=20.363 en=0.000
+f8333 LOG ⏳ 3. Slime venenoso prepara Escupitajo tóxico. ¡Apártate! Si queda Aturdido, se interrumpe.
 f8333 Slime hp=32.650 mp=20.429 en=0.000
 f8333 Slime hp=32.050 mp=20.363 en=0.000
 f8334 Slime hp=32.650 mp=20.429 en=0.000
@@ -16441,7 +16453,6 @@ f8348 Slime hp=32.650 mp=20.429 en=0.000
 f8348 Slime hp=32.050 mp=20.363 en=0.000
 f8349 Slime hp=32.650 mp=20.429 en=0.000
 f8349 Slime hp=32.050 mp=20.363 en=0.000
-f8350 LOG ⏳ 3. Slime venenoso prepara Escupitajo tóxico. ¡Apártate! Si queda Aturdido, se interrumpe.
 f8350 Slime hp=32.650 mp=20.429 en=0.000
 f8350 Slime hp=32.050 mp=20.363 en=0.000
 f8351 Slime hp=32.650 mp=20.429 en=0.000
@@ -16514,11 +16525,6 @@ f8384 Slime hp=32.650 mp=20.429 en=0.000
 f8384 Slime hp=32.050 mp=20.363 en=0.000
 f8385 Slime hp=32.650 mp=20.429 en=0.000
 f8385 Slime hp=32.050 mp=20.363 en=0.000
-f8386 LOG … 0,87 de daño en total: Agirato ochinan (0,16), Catalardio (0,19), Dasui (0,12), Daniel (0,39)  Causa Pegajoso, Lento ×2.
-f8386 Agirato ochinan hp=199.156 mp=36.500 en=18.425
-f8386 Catalardio hp=128.538 mp=24.620 en=41.275
-f8386 Dasui hp=138.530 mp=20.000 en=41.300
-f8386 Daniel hp=118.648 mp=20.000 en=8.525
 f8386 Slime hp=32.650 mp=20.429 en=0.000
 f8386 Slime hp=32.050 mp=20.363 en=0.000
 f8387 Slime hp=32.650 mp=20.429 en=0.000
@@ -16529,42 +16535,53 @@ f8389 Slime hp=32.650 mp=20.429 en=0.000
 f8389 Slime hp=32.050 mp=20.363 en=0.000
 f8390 Slime hp=32.650 mp=20.429 en=0.000
 f8390 Slime hp=32.050 mp=20.363 en=0.000
+f8391 LOG Turno de Catalardio. Esperando su acción...
+f8391 Catalardio hp=117.499 mp=24.620 en=41.275
 f8391 Slime hp=32.650 mp=20.429 en=0.000
 f8391 Slime hp=32.050 mp=20.363 en=0.000
 f8392 Slime hp=32.650 mp=20.429 en=0.000
 f8392 Slime hp=32.050 mp=20.363 en=0.000
 f8393 Slime hp=32.650 mp=20.429 en=0.000
 f8393 Slime hp=32.050 mp=20.363 en=0.000
+f8393 998 PULSA Objeto
 f8394 Slime hp=32.650 mp=20.429 en=0.000
 f8394 Slime hp=32.050 mp=20.363 en=0.000
 f8395 Slime hp=32.650 mp=20.429 en=0.000
 f8395 Slime hp=32.050 mp=20.363 en=0.000
 f8396 Slime hp=32.650 mp=20.429 en=0.000
 f8396 Slime hp=32.050 mp=20.363 en=0.000
+f8396 998 PULSA _objeto_box: Poción media +2  x1
 f8397 Slime hp=32.650 mp=20.429 en=0.000
 f8397 Slime hp=32.050 mp=20.363 en=0.000
 f8398 Slime hp=32.650 mp=20.429 en=0.000
 f8398 Slime hp=32.050 mp=20.363 en=0.000
 f8399 Slime hp=32.650 mp=20.429 en=0.000
 f8399 Slime hp=32.050 mp=20.363 en=0.000
+f8399 998 PULSA _objeto_box: Agirato ochinan  (200/200 ♥)
+f8400 LOG Turno de Agirato ochinan. Esperando su acción...
+f8400 Agirato ochinan hp=199.851 mp=36.500 en=18.425
 f8400 Slime hp=32.650 mp=20.429 en=0.000
 f8400 Slime hp=32.050 mp=20.363 en=0.000
 f8401 Slime hp=32.650 mp=20.429 en=0.000
 f8401 Slime hp=32.050 mp=20.363 en=0.000
 f8402 Slime hp=32.650 mp=20.429 en=0.000
 f8402 Slime hp=32.050 mp=20.363 en=0.000
+f8402 998 PULSA Objeto
 f8403 Slime hp=32.650 mp=20.429 en=0.000
 f8403 Slime hp=32.050 mp=20.363 en=0.000
 f8404 Slime hp=32.650 mp=20.429 en=0.000
 f8404 Slime hp=32.050 mp=20.363 en=0.000
 f8405 Slime hp=32.650 mp=20.429 en=0.000
 f8405 Slime hp=32.050 mp=20.363 en=0.000
+f8405 998 PULSA _objeto_box: Poción media +3  x1
 f8406 Slime hp=32.650 mp=20.429 en=0.000
 f8406 Slime hp=32.050 mp=20.363 en=0.000
 f8407 Slime hp=32.650 mp=20.429 en=0.000
 f8407 Slime hp=32.050 mp=20.363 en=0.000
 f8408 Slime hp=32.650 mp=20.429 en=0.000
 f8408 Slime hp=32.050 mp=20.363 en=0.000
+f8408 998 PULSA _objeto_box: Agirato ochinan  (200/200 ♥)
+f8409 LOG ⏳ 2. Slime prepara Reventón. ¡Apártate! Si queda Aturdido, se interrumpe.
 f8409 Slime hp=32.650 mp=20.429 en=0.000
 f8409 Slime hp=32.050 mp=20.363 en=0.000
 f8410 Slime hp=32.650 mp=20.429 en=0.000
@@ -16641,6 +16658,11 @@ f8445 Slime hp=32.650 mp=20.429 en=0.000
 f8445 Slime hp=32.050 mp=20.363 en=0.000
 f8446 Slime hp=32.650 mp=20.429 en=0.000
 f8446 Slime hp=32.050 mp=20.363 en=0.000
+f8447 LOG … 0,92 de daño en total: Agirato ochinan (0,19), Catalardio (0,19), Dasui (0,12), Daniel (0,41)  Causa Veneno ×2.
+f8447 Agirato ochinan hp=199.657 mp=36.500 en=18.425
+f8447 Catalardio hp=117.305 mp=24.620 en=41.275
+f8447 Dasui hp=146.133 mp=20.000 en=41.300
+f8447 Daniel hp=122.866 mp=20.000 en=31.025
 f8447 Slime hp=32.650 mp=20.429 en=0.000
 f8447 Slime hp=32.050 mp=20.363 en=0.000
 f8448 Slime hp=32.650 mp=20.429 en=0.000
@@ -16705,27 +16727,18 @@ f8477 Slime hp=32.650 mp=20.429 en=0.000
 f8477 Slime hp=32.050 mp=20.363 en=0.000
 f8478 Slime hp=32.650 mp=20.429 en=0.000
 f8478 Slime hp=32.050 mp=20.363 en=0.000
-f8479 LOG Turno de Agirato ochinan. Esperando su acción...
-f8479 Agirato ochinan hp=199.851 mp=36.500 en=18.425
 f8479 Slime hp=32.650 mp=20.429 en=0.000
 f8479 Slime hp=32.050 mp=20.363 en=0.000
 f8480 Slime hp=32.650 mp=20.429 en=0.000
 f8480 Slime hp=32.050 mp=20.363 en=0.000
 f8481 Slime hp=32.650 mp=20.429 en=0.000
 f8481 Slime hp=32.050 mp=20.363 en=0.000
-f8481 998 PULSA Defender
-f8482 LOG Turno de Dasui. Esperando su acción...
-f8482 Agirato ochinan hp=199.851 mp=36.500 en=3.425
-f8482 Dasui hp=135.530 mp=20.000 en=41.300
 f8482 Slime hp=32.650 mp=20.429 en=0.000
 f8482 Slime hp=32.050 mp=20.363 en=0.000
 f8483 Slime hp=32.650 mp=20.429 en=0.000
 f8483 Slime hp=32.050 mp=20.363 en=0.000
 f8484 Slime hp=32.650 mp=20.429 en=0.000
 f8484 Slime hp=32.050 mp=20.363 en=0.000
-f8484 999 PULSA Defender
-f8485 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f8485 Dasui hp=135.530 mp=20.000 en=26.300
 f8485 Slime hp=32.650 mp=20.429 en=0.000
 f8485 Slime hp=32.050 mp=20.363 en=0.000
 f8486 Slime hp=32.650 mp=20.429 en=0.000
@@ -16738,7 +16751,6 @@ f8489 Slime hp=32.650 mp=20.429 en=0.000
 f8489 Slime hp=32.050 mp=20.363 en=0.000
 f8490 Slime hp=32.650 mp=20.429 en=0.000
 f8490 Slime hp=32.050 mp=20.363 en=0.000
-f8491 LOG ⏳ 2. Slime prepara Placaje viscoso. ¡Apártate! Si queda Aturdido, se interrumpe.
 f8491 Slime hp=32.650 mp=20.429 en=0.000
 f8491 Slime hp=32.050 mp=20.363 en=0.000
 f8492 Slime hp=32.650 mp=20.429 en=0.000
@@ -16765,6 +16777,7 @@ f8502 Slime hp=32.650 mp=20.429 en=0.000
 f8502 Slime hp=32.050 mp=20.363 en=0.000
 f8503 Slime hp=32.650 mp=20.429 en=0.000
 f8503 Slime hp=32.050 mp=20.363 en=0.000
+f8504 LOG ⏳ 4. Slime prepara Doble embate. ¡Apártate! Si queda Aturdido, se interrumpe.
 f8504 Slime hp=32.650 mp=20.429 en=0.000
 f8504 Slime hp=32.050 mp=20.363 en=0.000
 f8505 Slime hp=32.650 mp=20.429 en=0.000
@@ -16829,6 +16842,7 @@ f8534 Slime hp=32.650 mp=20.429 en=0.000
 f8534 Slime hp=32.050 mp=20.363 en=0.000
 f8535 Slime hp=32.650 mp=20.429 en=0.000
 f8535 Slime hp=32.050 mp=20.363 en=0.000
+f8536 LOG ⏳ 5. Slime de fuego prepara Combustión. ¡Apártate! Si queda Aturdido, se interrumpe.
 f8536 Slime hp=32.650 mp=20.429 en=0.000
 f8536 Slime hp=32.050 mp=20.363 en=0.000
 f8537 Slime hp=32.650 mp=20.429 en=0.000
@@ -16849,9 +16863,6 @@ f8544 Slime hp=32.650 mp=20.429 en=0.000
 f8544 Slime hp=32.050 mp=20.363 en=0.000
 f8545 Slime hp=32.650 mp=20.429 en=0.000
 f8545 Slime hp=32.050 mp=20.363 en=0.000
-f8546 LOG … 0,25 de daño en total: Agirato ochinan (0,13), Catalardio (0), Dasui (0,12), Daniel (0)  🛡️ Agirato ochinan, Dasui aguantan en guardia (menos daño).
-f8546 Agirato ochinan hp=199.721 mp=36.500 en=3.425
-f8546 Dasui hp=135.410 mp=20.000 en=26.300
 f8546 Slime hp=32.650 mp=20.429 en=0.000
 f8546 Slime hp=32.050 mp=20.363 en=0.000
 f8547 Slime hp=32.650 mp=20.429 en=0.000
@@ -16900,6 +16911,7 @@ f8568 Slime hp=32.650 mp=20.429 en=0.000
 f8568 Slime hp=32.050 mp=20.363 en=0.000
 f8569 Slime hp=32.650 mp=20.429 en=0.000
 f8569 Slime hp=32.050 mp=20.363 en=0.000
+f8570 LOG ⏳ 1. Rey Slime prepara Escisión. ¡Apártate! Si queda Aturdido, se interrumpe.
 f8570 Slime hp=32.650 mp=20.429 en=0.000
 f8570 Slime hp=32.050 mp=20.363 en=0.000
 f8571 Slime hp=32.650 mp=20.429 en=0.000
@@ -16966,11 +16978,6 @@ f8601 Slime hp=32.650 mp=20.429 en=0.000
 f8601 Slime hp=32.050 mp=20.363 en=0.000
 f8602 Slime hp=32.650 mp=20.429 en=0.000
 f8602 Slime hp=32.050 mp=20.363 en=0.000
-f8603 LOG … 24,22 de daño en total: Agirato ochinan (5,44), Catalardio (6,39), Dasui (3,51), Daniel (8,88)  🛡️ Agirato ochinan, Dasui aguantan en guardia (menos daño).  Causa Quemadura ×2.
-f8603 Agirato ochinan hp=194.280 mp=36.500 en=3.425
-f8603 Catalardio hp=122.145 mp=24.620 en=41.275
-f8603 Dasui hp=131.899 mp=20.000 en=26.300
-f8603 Daniel hp=109.773 mp=20.000 en=8.525
 f8603 Slime hp=32.650 mp=20.429 en=0.000
 f8603 Slime hp=32.050 mp=20.363 en=0.000
 f8604 Slime hp=32.650 mp=20.429 en=0.000
@@ -17007,6 +17014,7 @@ f8619 Slime hp=32.650 mp=20.429 en=0.000
 f8619 Slime hp=32.050 mp=20.363 en=0.000
 f8620 Slime hp=32.650 mp=20.429 en=0.000
 f8620 Slime hp=32.050 mp=20.363 en=0.000
+f8621 LOG ⚡ 2. Slime se prepara para Reventón. ¡Prepárate! Si queda Aturdido, se interrumpe.
 f8621 Slime hp=32.650 mp=20.429 en=0.000
 f8621 Slime hp=32.050 mp=20.363 en=0.000
 f8622 Slime hp=32.650 mp=20.429 en=0.000
@@ -17081,7 +17089,6 @@ f8656 Slime hp=32.650 mp=20.429 en=0.000
 f8656 Slime hp=32.050 mp=20.363 en=0.000
 f8657 Slime hp=32.650 mp=20.429 en=0.000
 f8657 Slime hp=32.050 mp=20.363 en=0.000
-f8658 LOG ⏳ 1. Rey Slime prepara Aplastamiento. ¡Apártate! Si queda Aturdido, se interrumpe.
 f8658 Slime hp=32.650 mp=20.429 en=0.000
 f8658 Slime hp=32.050 mp=20.363 en=0.000
 f8659 Slime hp=32.650 mp=20.429 en=0.000
@@ -17090,18 +17097,27 @@ f8660 Slime hp=32.650 mp=20.429 en=0.000
 f8660 Slime hp=32.050 mp=20.363 en=0.000
 f8661 Slime hp=32.650 mp=20.429 en=0.000
 f8661 Slime hp=32.050 mp=20.363 en=0.000
+f8662 LOG Turno de Dasui. Esperando su acción...
 f8662 Slime hp=32.650 mp=20.429 en=0.000
 f8662 Slime hp=32.050 mp=20.363 en=0.000
 f8663 Slime hp=32.650 mp=20.429 en=0.000
 f8663 Slime hp=32.050 mp=20.363 en=0.000
 f8664 Slime hp=32.650 mp=20.429 en=0.000
 f8664 Slime hp=32.050 mp=20.363 en=0.000
+f8664 999 PULSA Defender
+f8665 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f8665 Dasui hp=146.133 mp=20.000 en=26.300
 f8665 Slime hp=32.650 mp=20.429 en=0.000
 f8665 Slime hp=32.050 mp=20.363 en=0.000
 f8666 Slime hp=32.650 mp=20.429 en=0.000
 f8666 Slime hp=32.050 mp=20.363 en=0.000
 f8667 Slime hp=32.650 mp=20.429 en=0.000
 f8667 Slime hp=32.050 mp=20.363 en=0.000
+f8668 LOG … 1,13 de daño en total: Agirato ochinan (0,21), Catalardio (0,11), Dasui (0,15), Daniel (0,66)  🛡️ Dasui aguanta en guardia (menos daño).  Causa Pegajoso ×2.
+f8668 Agirato ochinan hp=199.452 mp=36.500 en=18.425
+f8668 Catalardio hp=117.197 mp=24.620 en=41.275
+f8668 Dasui hp=145.983 mp=20.000 en=26.300
+f8668 Daniel hp=122.203 mp=20.000 en=31.025
 f8668 Slime hp=32.650 mp=20.429 en=0.000
 f8668 Slime hp=32.050 mp=20.363 en=0.000
 f8669 Slime hp=32.650 mp=20.429 en=0.000
@@ -17152,31 +17168,24 @@ f8691 Slime hp=32.650 mp=20.429 en=0.000
 f8691 Slime hp=32.050 mp=20.363 en=0.000
 f8692 Slime hp=32.650 mp=20.429 en=0.000
 f8692 Slime hp=32.050 mp=20.363 en=0.000
-f8693 LOG Turno de Daniel. Esperando su acción...
-f8693 Daniel hp=104.110 mp=20.000 en=8.525
 f8693 Slime hp=32.650 mp=20.429 en=0.000
 f8693 Slime hp=32.050 mp=20.363 en=0.000
 f8694 Slime hp=32.650 mp=20.429 en=0.000
 f8694 Slime hp=32.050 mp=20.363 en=0.000
 f8695 Slime hp=32.650 mp=20.429 en=0.000
 f8695 Slime hp=32.050 mp=20.363 en=0.000
-f8695 999 PULSA Objeto
 f8696 Slime hp=32.650 mp=20.429 en=0.000
 f8696 Slime hp=32.050 mp=20.363 en=0.000
 f8697 Slime hp=32.650 mp=20.429 en=0.000
 f8697 Slime hp=32.050 mp=20.363 en=0.000
 f8698 Slime hp=32.650 mp=20.429 en=0.000
 f8698 Slime hp=32.050 mp=20.363 en=0.000
-f8698 999 PULSA _objeto_box: Poción media +1  x1
 f8699 Slime hp=32.650 mp=20.429 en=0.000
 f8699 Slime hp=32.050 mp=20.363 en=0.000
 f8700 Slime hp=32.650 mp=20.429 en=0.000
 f8700 Slime hp=32.050 mp=20.363 en=0.000
 f8701 Slime hp=32.650 mp=20.429 en=0.000
 f8701 Slime hp=32.050 mp=20.363 en=0.000
-f8701 999 PULSA _objeto_box: Agirato ochinan  (194/200 ♥)
-f8702 LOG Daniel le da Poción media +1 a Agirato ochinan. ✚ 144 de vida: 36 ahora y 108 durante los 3 turnos siguientes.
-f8702 Agirato ochinan hp=199.851 mp=36.500 en=3.425
 f8702 Slime hp=32.650 mp=20.429 en=0.000
 f8702 Slime hp=32.050 mp=20.363 en=0.000
 f8703 Slime hp=32.650 mp=20.429 en=0.000
@@ -17207,11 +17216,6 @@ f8715 Slime hp=32.650 mp=20.429 en=0.000
 f8715 Slime hp=32.050 mp=20.363 en=0.000
 f8716 Slime hp=32.650 mp=20.429 en=0.000
 f8716 Slime hp=32.050 mp=20.363 en=0.000
-f8717 LOG … 0,78 de daño en total: Agirato ochinan (0,12), Catalardio (0,17), Dasui (0,12), Daniel (0,37)  🛡️ Agirato ochinan, Dasui aguantan en guardia (menos daño).  Causa Pegajoso ×2, Lento ×2.
-f8717 Agirato ochinan hp=199.731 mp=36.500 en=3.425
-f8717 Catalardio hp=121.976 mp=24.620 en=41.275
-f8717 Dasui hp=131.779 mp=20.000 en=26.300
-f8717 Daniel hp=103.743 mp=20.000 en=8.525
 f8717 Slime hp=32.650 mp=20.429 en=0.000
 f8717 Slime hp=32.050 mp=20.363 en=0.000
 f8718 Slime hp=32.650 mp=20.429 en=0.000
@@ -17230,6 +17234,7 @@ f8724 Slime hp=32.650 mp=20.429 en=0.000
 f8724 Slime hp=32.050 mp=20.363 en=0.000
 f8725 Slime hp=32.650 mp=20.429 en=0.000
 f8725 Slime hp=32.050 mp=20.363 en=0.000
+f8726 LOG ⚡ 5. Slime de fuego se prepara para Combustión. ¡Prepárate! Si queda Aturdido, se interrumpe.
 f8726 Slime hp=32.650 mp=20.429 en=0.000
 f8726 Slime hp=32.050 mp=20.363 en=0.000
 f8727 Slime hp=32.650 mp=20.429 en=0.000
@@ -17294,6 +17299,11 @@ f8756 Slime hp=32.650 mp=20.429 en=0.000
 f8756 Slime hp=32.050 mp=20.363 en=0.000
 f8757 Slime hp=32.650 mp=20.429 en=0.000
 f8757 Slime hp=32.050 mp=20.363 en=0.000
+f8758 LOG … 1,21 de daño en total: Agirato ochinan (0,44), Catalardio (0,22), Dasui (0,08), Daniel (0,47)  🛡️ Dasui aguanta en guardia (menos daño).  Causa Pegajoso ×2.
+f8758 Agirato ochinan hp=199.007 mp=36.500 en=18.425
+f8758 Catalardio hp=116.980 mp=24.620 en=41.275
+f8758 Dasui hp=145.903 mp=20.000 en=26.300
+f8758 Daniel hp=121.734 mp=20.000 en=31.025
 f8758 Slime hp=32.650 mp=20.429 en=0.000
 f8758 Slime hp=32.050 mp=20.363 en=0.000
 f8759 Slime hp=32.650 mp=20.429 en=0.000
@@ -17394,7 +17404,6 @@ f8806 Slime hp=32.650 mp=20.429 en=0.000
 f8806 Slime hp=32.050 mp=20.363 en=0.000
 f8807 Slime hp=32.650 mp=20.429 en=0.000
 f8807 Slime hp=32.050 mp=20.363 en=0.000
-f8808 LOG ⏳ 4. Slime prepara Reventón. ¡Apártate! Si queda Aturdido, se interrumpe.
 f8808 Slime hp=32.650 mp=20.429 en=0.000
 f8808 Slime hp=32.050 mp=20.363 en=0.000
 f8809 Slime hp=32.650 mp=20.429 en=0.000
@@ -17461,31 +17470,36 @@ f8839 Slime hp=32.650 mp=20.429 en=0.000
 f8839 Slime hp=32.050 mp=20.363 en=0.000
 f8840 Slime hp=32.650 mp=20.429 en=0.000
 f8840 Slime hp=32.050 mp=20.363 en=0.000
-f8841 LOG … 2,82 de daño en total: Agirato ochinan (0,43), Catalardio (0,66), Dasui (0,23), Daniel (1,5)  🛡️ Agirato ochinan, Dasui aguantan en guardia (menos daño).
-f8841 Agirato ochinan hp=199.297 mp=36.500 en=3.425
-f8841 Catalardio hp=121.317 mp=24.620 en=41.275
-f8841 Dasui hp=131.553 mp=20.000 en=26.300
-f8841 Daniel hp=102.242 mp=20.000 en=8.525
 f8841 Slime hp=32.650 mp=20.429 en=0.000
 f8841 Slime hp=32.050 mp=20.363 en=0.000
 f8842 Slime hp=32.650 mp=20.429 en=0.000
 f8842 Slime hp=32.050 mp=20.363 en=0.000
 f8843 Slime hp=32.650 mp=20.429 en=0.000
 f8843 Slime hp=32.050 mp=20.363 en=0.000
+f8844 LOG Turno de Daniel. Esperando su acción...
+f8844 Daniel hp=118.188 mp=20.000 en=31.025
 f8844 Slime hp=32.650 mp=20.429 en=0.000
 f8844 Slime hp=32.050 mp=20.363 en=0.000
 f8845 Slime hp=32.650 mp=20.429 en=0.000
 f8845 Slime hp=32.050 mp=20.363 en=0.000
 f8846 Slime hp=32.650 mp=20.429 en=0.000
 f8846 Slime hp=32.050 mp=20.363 en=0.000
+f8846 999 PULSA Defender
+f8847 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f8847 Daniel hp=118.188 mp=20.000 en=16.025
 f8847 Slime hp=32.650 mp=20.429 en=0.000
 f8847 Slime hp=32.050 mp=20.363 en=0.000
+f8848 LOG Turno de Agirato ochinan. Esperando su acción...
+f8848 Agirato ochinan hp=199.851 mp=36.500 en=18.425
 f8848 Slime hp=32.650 mp=20.429 en=0.000
 f8848 Slime hp=32.050 mp=20.363 en=0.000
 f8849 Slime hp=32.650 mp=20.429 en=0.000
 f8849 Slime hp=32.050 mp=20.363 en=0.000
 f8850 Slime hp=32.650 mp=20.429 en=0.000
 f8850 Slime hp=32.050 mp=20.363 en=0.000
+f8850 998 PULSA Defender
+f8851 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f8851 Agirato ochinan hp=199.851 mp=36.500 en=3.425
 f8851 Slime hp=32.650 mp=20.429 en=0.000
 f8851 Slime hp=32.050 mp=20.363 en=0.000
 f8852 Slime hp=32.650 mp=20.429 en=0.000
@@ -17508,18 +17522,24 @@ f8860 Slime hp=32.650 mp=20.429 en=0.000
 f8860 Slime hp=32.050 mp=20.363 en=0.000
 f8861 Slime hp=32.650 mp=20.429 en=0.000
 f8861 Slime hp=32.050 mp=20.363 en=0.000
+f8862 LOG Turno de Catalardio. Esperando su acción...
+f8862 Catalardio hp=113.980 mp=24.620 en=41.275
 f8862 Slime hp=32.650 mp=20.429 en=0.000
 f8862 Slime hp=32.050 mp=20.363 en=0.000
 f8863 Slime hp=32.650 mp=20.429 en=0.000
 f8863 Slime hp=32.050 mp=20.363 en=0.000
 f8864 Slime hp=32.650 mp=20.429 en=0.000
 f8864 Slime hp=32.050 mp=20.363 en=0.000
+f8864 998 PULSA Defender
+f8865 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
+f8865 Catalardio hp=113.980 mp=24.620 en=26.275
 f8865 Slime hp=32.650 mp=20.429 en=0.000
 f8865 Slime hp=32.050 mp=20.363 en=0.000
 f8866 Slime hp=32.650 mp=20.429 en=0.000
 f8866 Slime hp=32.050 mp=20.363 en=0.000
 f8867 Slime hp=32.650 mp=20.429 en=0.000
 f8867 Slime hp=32.050 mp=20.363 en=0.000
+f8868 LOG ⏳ 3. Slime venenoso prepara Rociada corrosiva. ¡Apártate! Si queda Aturdido, se interrumpe.
 f8868 Slime hp=32.650 mp=20.429 en=0.000
 f8868 Slime hp=32.050 mp=20.363 en=0.000
 f8869 Slime hp=32.650 mp=20.429 en=0.000
@@ -17584,17 +17604,12 @@ f8898 Slime hp=32.650 mp=20.429 en=0.000
 f8898 Slime hp=32.050 mp=20.363 en=0.000
 f8899 Slime hp=32.650 mp=20.429 en=0.000
 f8899 Slime hp=32.050 mp=20.363 en=0.000
-f8900 LOG Turno de Catalardio. Esperando su acción...
-f8900 Catalardio hp=116.399 mp=24.620 en=41.275
 f8900 Slime hp=32.650 mp=20.429 en=0.000
 f8900 Slime hp=32.050 mp=20.363 en=0.000
 f8901 Slime hp=32.650 mp=20.429 en=0.000
 f8901 Slime hp=32.050 mp=20.363 en=0.000
 f8902 Slime hp=32.650 mp=20.429 en=0.000
 f8902 Slime hp=32.050 mp=20.363 en=0.000
-f8902 998 PULSA Defender
-f8903 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f8903 Catalardio hp=116.399 mp=24.620 en=26.275
 f8903 Slime hp=32.650 mp=20.429 en=0.000
 f8903 Slime hp=32.050 mp=20.363 en=0.000
 f8904 Slime hp=32.650 mp=20.429 en=0.000
@@ -17627,17 +17642,12 @@ f8917 Slime hp=32.650 mp=20.429 en=0.000
 f8917 Slime hp=32.050 mp=20.363 en=0.000
 f8918 Slime hp=32.650 mp=20.429 en=0.000
 f8918 Slime hp=32.050 mp=20.363 en=0.000
-f8919 LOG Turno de Dasui. Esperando su acción...
-f8919 Dasui hp=128.553 mp=20.000 en=26.300
 f8919 Slime hp=32.650 mp=20.429 en=0.000
 f8919 Slime hp=32.050 mp=20.363 en=0.000
 f8920 Slime hp=32.650 mp=20.429 en=0.000
 f8920 Slime hp=32.050 mp=20.363 en=0.000
 f8921 Slime hp=32.650 mp=20.429 en=0.000
 f8921 Slime hp=32.050 mp=20.363 en=0.000
-f8921 999 PULSA Defender
-f8922 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f8922 Dasui hp=128.553 mp=20.000 en=11.300
 f8922 Slime hp=32.650 mp=20.429 en=0.000
 f8922 Slime hp=32.050 mp=20.363 en=0.000
 f8923 Slime hp=32.650 mp=20.429 en=0.000
@@ -17652,7 +17662,6 @@ f8927 Slime hp=32.650 mp=20.429 en=0.000
 f8927 Slime hp=32.050 mp=20.363 en=0.000
 f8928 Slime hp=32.650 mp=20.429 en=0.000
 f8928 Slime hp=32.050 mp=20.363 en=0.000
-f8929 LOG ⏳ 3. Slime venenoso prepara Rociada corrosiva. ¡Apártate! Si queda Aturdido, se interrumpe.
 f8929 Slime hp=32.650 mp=20.429 en=0.000
 f8929 Slime hp=32.050 mp=20.363 en=0.000
 f8930 Slime hp=32.650 mp=20.429 en=0.000
@@ -17687,6 +17696,11 @@ f8944 Slime hp=32.650 mp=20.429 en=0.000
 f8944 Slime hp=32.050 mp=20.363 en=0.000
 f8945 Slime hp=32.650 mp=20.429 en=0.000
 f8945 Slime hp=32.050 mp=20.363 en=0.000
+f8946 LOG … 1,03 de daño en total: Agirato ochinan (0,25), Catalardio (0,28), Dasui (0,25), Daniel (0,25)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).
+f8946 Agirato ochinan hp=199.601 mp=36.500 en=3.425
+f8946 Catalardio hp=113.702 mp=24.620 en=26.275
+f8946 Dasui hp=145.653 mp=20.000 en=26.300
+f8946 Daniel hp=117.938 mp=20.000 en=16.025
 f8946 Slime hp=32.650 mp=20.429 en=0.000
 f8946 Slime hp=32.050 mp=20.363 en=0.000
 f8947 Slime hp=32.650 mp=20.429 en=0.000
@@ -17751,17 +17765,12 @@ f8976 Slime hp=32.650 mp=20.429 en=0.000
 f8976 Slime hp=32.050 mp=20.363 en=0.000
 f8977 Slime hp=32.650 mp=20.429 en=0.000
 f8977 Slime hp=32.050 mp=20.363 en=0.000
-f8978 LOG Turno de Agirato ochinan. Esperando su acción...
-f8978 Agirato ochinan hp=199.851 mp=36.500 en=3.425
 f8978 Slime hp=32.650 mp=20.429 en=0.000
 f8978 Slime hp=32.050 mp=20.363 en=0.000
 f8979 Slime hp=32.650 mp=20.429 en=0.000
 f8979 Slime hp=32.050 mp=20.363 en=0.000
 f8980 Slime hp=32.650 mp=20.429 en=0.000
 f8980 Slime hp=32.050 mp=20.363 en=0.000
-f8980 998 PULSA Pasar
-f8981 LOG Agirato ochinan pasa el turno y recupera el aliento. ⏳
-f8981 Agirato ochinan hp=199.851 mp=36.500 en=21.425
 f8981 Slime hp=32.650 mp=20.429 en=0.000
 f8981 Slime hp=32.050 mp=20.363 en=0.000
 f8982 Slime hp=32.650 mp=20.429 en=0.000
@@ -17774,7 +17783,6 @@ f8985 Slime hp=32.650 mp=20.429 en=0.000
 f8985 Slime hp=32.050 mp=20.363 en=0.000
 f8986 Slime hp=32.650 mp=20.429 en=0.000
 f8986 Slime hp=32.050 mp=20.363 en=0.000
-f8987 LOG ⚡ 4. Slime se prepara para Reventón. ¡Prepárate! Si queda Aturdido, se interrumpe.
 f8987 Slime hp=32.650 mp=20.429 en=0.000
 f8987 Slime hp=32.050 mp=20.363 en=0.000
 f8988 Slime hp=32.650 mp=20.429 en=0.000

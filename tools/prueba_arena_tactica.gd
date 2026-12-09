@@ -89,7 +89,9 @@ func _comprobar(gen: DungeonGenerator, r: Rect2i, semilla: Vector2i,
 			if gen.es_solido(Vector2i(x, y)):
 				roca += 1
 	var celdas: int = r.size.x * r.size.y
-	_afirmar(float(roca) / float(celdas) <= 0.25,
+	# (09/12) Con la CUEVA encendida (DungeonGenerator.CUEVA) las salas no son rectangulos: la arena coge el de la sala y
+	# sus esquinas redondeadas son roca (en el banco salian arenas con 25-31 %). Media pared sigue sin poder ser.
+	_afirmar(float(roca) / float(celdas) <= 0.33,
 		"%s: la arena %s es roca en un %d%% (%d de %d)"
 		% [donde, r, roundi(100.0 * float(roca) / float(celdas)), roca, celdas])
 

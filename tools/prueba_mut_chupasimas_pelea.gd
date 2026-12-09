@@ -49,12 +49,12 @@ func _poner(tm, c: Combatant, p: Vector2) -> void:
 
 # Los efectos en pixel que hay ahora en la arena con esa hoja.
 func _hojas(arena: Node, hoja: String) -> int:
-	return arena.find_children("*", "EfectoPixel", true, false).filter(
+	return CapaPixel.efectos_de(arena, "EfectoPixel").filter(
 		func(e): return is_instance_valid(e) and not e.is_queued_for_deletion() and String(e.get_meta("hoja", "")) == hoja).size()
 
 
 func _limpiar(arena: Node) -> void:
-	for n in arena.find_children("*", "EfectoPixel", true, false) + arena.find_children("*", "RayoPixel", true, false):
+	for n in CapaPixel.efectos_de(arena, "EfectoPixel") + CapaPixel.efectos_de(arena, "RayoPixel"):
 		n.free()
 
 
@@ -192,7 +192,7 @@ func _correr() -> void:
 	_limpiar(arena)
 	_poner(t, vid, p0 + Vector2(-60, 0))
 	await _esperar(3)
-	var rayos := func() -> Array: return arena.find_children("*", "RayoPixel", true, false)
+	var rayos := func() -> Array: return CapaPixel.efectos_de(arena, "RayoPixel")
 	t.pixel_bichos._chupasimas_pixel(arena, _ev(CombatFX.Estilo.ABERRACION_RAYO, &"rayo", AbilityData.peso_rayo(1.9, 12.5)),
 		CombatFX.Estilo.ABERRACION_RAYO, vid, yo, 0.3, 1.0)
 	t.pixel_bichos._chupasimas_pixel(arena, _ev(CombatFX.Estilo.ABERRACION_RAYO, &"rayo", AbilityData.peso_rayo(1.9, 12.5)),

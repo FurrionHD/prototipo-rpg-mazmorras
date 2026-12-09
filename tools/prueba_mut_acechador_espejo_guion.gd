@@ -73,7 +73,7 @@ func _vigilar(arena: Node, plazo: float) -> Dictionary:
 	var hojas: Dictionary = {}
 	var t := 0.0
 	while t < plazo:
-		for e in arena.find_children("*", "EfectoPixel", true, false):
+		for e in CapaPixel.efectos_de(arena, "EfectoPixel"):
 			hojas[String(e.get_meta("hoja", ""))] = true
 		await get_tree().process_frame
 		t += get_process_delta_time()

@@ -180,12 +180,12 @@ func _pelea() -> void:
 		if nuevas.size() > 1:
 			tm.crias._salir_de_grieta(nuevas[1], 9)
 	var grietas: int = 0
-	for n in tm._arena().get_children():
+	for n in CapaPixel.efectos_de(tm._arena(), "Node"):
 		if n.has_meta("grieta"):
 			grietas += 1
 	_ver(grietas == 1, "se abre UNA grieta junto al rey aunque salgan dos (%d)" % grietas)
 	var hoyo_lejos: float = 0.0
-	for n in tm._arena().get_children():
+	for n in CapaPixel.efectos_de(tm._arena(), "Node"):
 		if n.has_meta("grieta"):
 			hoyo_lejos = (n as Node2D).position.distance_to(tm.pies_de(rey))
 	_ver(hoyo_lejos < 45.0, "junto a el (%.0f px de sus pies)" % hoyo_lejos)
@@ -301,7 +301,7 @@ func _pelea() -> void:
 	var n_ch: int = 0
 	tm.pasivas_vista._chispas_si_para({"bv": combat._bloque_de(rey), "ba": combat._bloque_de(yo), "dmg": 5.0,
 		"elem": Elementos.Elemento.NINGUNO})
-	for n in tm._arena().get_children():
+	for n in CapaPixel.efectos_de(tm._arena(), "Node"):
 		if n.get_meta("golpe_rey", -1) == ReyRataAire.Modo.CHISPAS:
 			n_ch += 1
 	_ver(n_ch == 1, "y saltan chispas de la tapa")

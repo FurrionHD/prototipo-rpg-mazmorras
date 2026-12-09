@@ -162,7 +162,7 @@ func _pelea() -> void:
 	tm.pasivas_vista._tick_jabali()
 	_ver(String(tm.pasivas_vista._jabali_var.get(cu, "")) == "rotos", "su sprite pasa a la variante rota")
 	var est: int = 0
-	for n in tm._arena().get_children():
+	for n in CapaPixel.efectos_de(tm._arena(), "Node"):
 		if n.get_meta("jabali", -1) == JabaliAire.Modo.ESTALLIDO:
 			est += 1
 	_ver(est == 1, "con el estallido de cristal")
@@ -225,7 +225,7 @@ func _pelea() -> void:
 	_ver(is_equal_approx(combat.pasivas_golpe.mult_chepa(jab, true), 1.0), "y ya le entran las areas enteras")
 	tm.pasivas_vista._tick_jabali()
 	var qu: int = 0
-	for n in tm._arena().get_children():
+	for n in CapaPixel.efectos_de(tm._arena(), "Node"):
 		if n.get_meta("jabali", -1) == JabaliAire.Modo.QUEMA:
 			qu += 1
 	_ver(qu == 1 and String((cu.get("_sprite") as AnimatedSprite2D).animation).begins_with("quemandose"),

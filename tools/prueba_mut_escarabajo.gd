@@ -305,7 +305,7 @@ func _pelea() -> void:
 	print("13) LOS EFECTOS EN PIXEL ART")
 	var arena: Node = tm._arena()
 	var contar := func() -> int:
-		return arena.get_children().filter(func(n): return n is EfectoPixel).size()
+		return CapaPixel.efectos_de(arena, "Node").filter(func(n): return n is EfectoPixel).size()
 	for nombre in ["pulso_carga", "pulso_tiron", "mag_impacto", "picado_impacto", "emb_sale", "pasada", "coraza", "elitros", "caer"]:
 		var ef: EfectoPixel = EfectoPixel.lanzar(arena, "escarabajo", nombre, tm.pies_de(yo), 6)
 		_ver(ef != null and ef.num_capas() >= 1, "la hoja %s carga (%d capas)" % [nombre, ef.num_capas() if ef != null else 0])

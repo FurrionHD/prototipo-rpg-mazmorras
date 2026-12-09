@@ -205,6 +205,11 @@ func _correr() -> void:
 		if prueba[0] == "slime_reventon":
 			_ver(alto_max > 10.0, "el Reventon va por el aire")
 		_ver(absf(sp.position.y - sp_y0) < 0.5, "y el dibujo acaba en el suelo")
+		# (09/12) Desde el 07/12 la pelea va x1,2 mas despacio en el turno de un aliado (ritmo_aliados) y aqui el slime
+		# ataca en el de Daniel: su gesto dura algo mas que la ventana de arriba. Se le da hasta 3 s para soltarse.
+		var t2: int = Time.get_ticks_msec()
+		while cu.has_meta("gesto_pelea") and Time.get_ticks_msec() - t2 < 3000:
+			await get_tree().process_frame
 		_ver(not cu.has_meta("gesto_pelea"), "y el gesto se suelta")
 
 	# 6) LA POSE DE CARGA: se infla y se QUEDA hinchado; si la carga se va sin soltarla, se deshincha.
