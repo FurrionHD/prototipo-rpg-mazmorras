@@ -30,7 +30,7 @@ MAT = {
     'diente':   [(0.62, 0.65, 0.70), (0.74, 0.77, 0.82), (0.84, 0.87, 0.91)],
     'ojo':      [(0.86, 0.92, 0.96), (0.86, 0.92, 0.96), (0.93, 0.97, 1.00)],
 }
-MODELO = Modelo(2.4, (116, 116), (58, 66), MAT, (0.08, 0.09, 0.11),
+MODELO = Modelo(2.4, (116, 134), (58, 84), MAT, (0.08, 0.09, 0.11),
                 suaves=('cuerpo', 'cabeza', 'brazo_d', 'brazo_i', 'pierna_d', 'pierna_i', 'cola'),
                 brillan=('ojo',), corta_suelo=True)
 

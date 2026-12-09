@@ -12,7 +12,7 @@ class_name Coloso3DSprites
 
 const CARPETA := "res://assets/sprites/enemigos/coloso_sdf/"
 # El lienzo del generador viejo (y el del script de python): el juego lo coloca igual.
-const LIENZO := Vector2i(224, 238)
+const LIENZO := Vector2i(224, 266)  # (09/12) +28 arriba: el basico se salia
 # El color de la variante en que estan pintadas las hojas (la del horneado con el que se comparo).
 const BASE := Color("6a6a80")
 

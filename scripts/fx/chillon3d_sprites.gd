@@ -99,7 +99,7 @@ const _PINA_ANIMS := {
 const _APAGALUCES := ["idle", "walk", "embestida", "chillido_oscuro", "encaje", "muerte", "cadaver"]
 const MUTANTES := {
 	&"apagaluces": ["chillon_sdf_apagaluces", Vector2i(100, 100), _MUT_ANIMS, _APAGALUCES + ["comer", "evolucion"]],
-	&"pina": ["chillon_sdf_pina", Vector2i(136, 136), _PINA_ANIMS, ["idle", "walk", "chillido_oscuro", "soltar", "encaje", "muerte",
+	&"pina": ["chillon_sdf_pina", Vector2i(206, 171), _PINA_ANIMS, ["idle", "walk", "chillido_oscuro", "soltar", "encaje", "muerte",
 		"cadaver", "evolucion"]],
 }
 # La cria (sprite_variante 'cria' de su ficha): el apagaluces en pequeño, con su mismo juego.

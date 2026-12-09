@@ -12,7 +12,7 @@ class_name Gargola3DSprites
 
 const CARPETA := "res://assets/sprites/enemigos/gargola_sdf/"
 # El lienzo del generador viejo (y el del script de python): el juego lo coloca igual.
-const LIENZO := Vector2i(116, 116)
+const LIENZO := Vector2i(116, 134)  # (09/12) +18 arriba: embestida, despegar, vuelo y picar se salian
 # El color de la variante en que estan pintadas las hojas (la del horneado con el que se comparo).
 const BASE := Color("6a7380")
 

@@ -53,7 +53,7 @@ def mix(a, b, f):
 # LOS LIENZOS: el normal es 1,5 en 80 x 80 (pies 40, 43). El Apagaluces es mas grande (tiene el triple de vida); la cria, un
 # apagaluces en pequeño; la Piña, el doble de alta que un apagaluces.
 ESCALA = {'apagaluces': 1.75, 'cria': 1.05, 'pina': 1.75}[VAR]
-LIENZO = {'apagaluces': (100, 100, 50, 56), 'cria': (60, 60, 30, 34), 'pina': (136, 136, 68, 106)}[VAR]
+LIENZO = {'apagaluces': (100, 100, 50, 56), 'cria': (60, 60, 30, 34), 'pina': (206, 171, 103, 133)}[VAR]
 MODELO = Modelo(ESCALA, LIENZO[:2], LIENZO[2:], vers.MAT, (0.02, 0.02, 0.03), suaves=('cuerpo', 'cabeza'),
                 brillan=('ojo_ciego',), corta_suelo=True)
 # Los cuerpos de los apagaluces que van COPIADOS en la Piña (vers.instancia: grupo + sufijo) se funden igual que el suyo.

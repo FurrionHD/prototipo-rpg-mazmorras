@@ -209,7 +209,7 @@ MODELO = None
 def _modelo():
     L = escena(POSE())
     grupos = tuple(dict.fromkeys(x[2] for x in L))
-    return Modelo(4.0, (224, 238), (112, 161), MAT, BORDE, suaves=grupos, brillan=('ojo',), salto_grupos=0.5,
+    return Modelo(4.0, (224, 266), (112, 189), MAT, BORDE, suaves=grupos, brillan=('ojo',), salto_grupos=0.5,
                   corta_suelo=True)
 MODELO = _modelo()
 

@@ -10,7 +10,7 @@ class_name Trent3DSprites
 
 const CARPETA := "res://assets/sprites/enemigos/trent_sdf/"
 # El lienzo del generador viejo a escala 2,5 (y el del script de python): el juego lo coloca igual.
-const LIENZO := Vector2i(306, 216)
+const LIENZO := Vector2i(306, 242)  # (09/12) +26 arriba: muerte, derribar, derribado y levantarse se salian
 # El color de la variante en que estan pintadas las hojas (la del piso 4, 598040).
 const BASE := Color("598040")
 

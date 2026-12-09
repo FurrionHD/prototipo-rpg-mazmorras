@@ -27,8 +27,8 @@ MAT = {
     'ojo':     [(1.0, 0.93, 0.55)] * 3,
     'hueco':   [(0.14, 0.07, 0.06)] * 3,
 }
-LIENZO = (306, 216)
-PIES = (153.0, 216 * 2.10 / 3.80)
+LIENZO = (306, 242)   # (09/12) +26 arriba: muerte, derribar, derribado y levantarse se salian
+PIES = (153.0, 216 * 2.10 / 3.80 + 26)
 MODELO = Modelo(2.5, LIENZO, PIES, MAT, (0.12, 0.06, 0.05), suaves=('cuerpo', 'musgo'), brillan=('ojo',),
                 corta_suelo=True)
 

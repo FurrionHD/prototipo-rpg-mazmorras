@@ -45,6 +45,7 @@ def sd_roca(P, c, r, N, R, redondeo=1.16):
     radios r), recortado por el elipsoide de radios r*redondeo para que no salgan picos. Las caras PLANAS son lo que
     la separa de un canto rodado (elipsoide) y de un sillar (caja): con tres tonos por material, cada cara sale de un
     tono y la piedra se lee tallada a golpes."""
+    if P is SONDA: return ('roca', c, r, N, R, redondeo)  # (09/12) para la grafica: sdf_gpu_roca
     q = ((P - c) @ R) / r
     d = (q @ N.T).max(axis=1) - 1.0
     return np.maximum(d * r.min(), sd_elipsoide(P, c, r * redondeo))
