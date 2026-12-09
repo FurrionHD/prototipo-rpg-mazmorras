@@ -59,6 +59,8 @@ func _guardar_estado() -> void:
 			# duplicar los bichos de quien lo simula. La foto la saca solo el dueño, con los suyos.
 			if e.has_meta("es_espejo"):
 				continue
+			if e.has_meta(&"ruina"):   # (09/12) los de las ruinas: al congelarse el piso se cierran (piso/ruinas_bichos.gd)
+				continue
 			enemigos.append({
 				"data": e.data,
 				"pos": e.global_position,

@@ -36,6 +36,28 @@ static func abiertos(arbol: SceneTree, i: int) -> bool:
 	return b != null and b.abiertos(i)
 
 
+# [bichos vivos en la ruina i, mutantes en la sala del cofre, bichos en la sala del cofre] (lo que ve este jugador: los espejos de la sala).
+static func bichos(arbol: SceneTree, i: int) -> Array:
+	var t := tapon(arbol)
+	if t == null:
+		return [0, 0, 0]
+	var r: Dictionary = t.gen.ruinas[i]
+	var cofre: Rect2i = r["salas"][int(r["cofre"])] if int(r.get("cofre", -1)) >= 0 else Rect2i()
+	var cel: float = float(DungeonGenerator.CELDA)
+	var n: int = 0
+	var mut: int = 0
+	var en_cofre: int = 0
+	for e in arbol.get_nodes_in_group("enemy"):
+		var c := Vector2i(((e as Node2D).global_position / cel).floor())
+		if int(t.gen.ruina_de.get(c, -1)) == i:
+			n += 1
+			if cofre.has_point(c):
+				en_cofre += 1
+				if bool(e.get("mutante")):
+					mut += 1
+	return [n, mut, en_cofre]
+
+
 static func avisando(arbol: SceneTree, i: int) -> bool:
 	var t := tapon(arbol)
 	return t != null and i >= 0 and float(t._r[i].get("aviso", 0.0)) > 0.0

@@ -2,7 +2,9 @@
 # prueba); el de B en prueba_ruinas_dos_b_guion.gd. Con RUINAS=1 y RUINAS_PRUEBA=1 (tiempos cortos y la tirada segura), que
 # A pone antes de lanzar la sala y a B.
 #   1) Los dos en el piso 1: la sala abre una ruina y LOS DOS ven la misma.
-#   2) Nadie entra: se cierra SIN AVISO.
+#   1b) (fase 6c) Cuando acaba de abrirse tiene SUS BICHOS y la sala del cofre la guarda una CAMADA de 3: un v2 y dos v1
+#      (o, si la especie no tiene v2, el v1 y dos base).
+#   2) Nadie entra: se cierra SIN AVISO, y sus bichos se van con ella.
 #   3) Se abre otra (o la misma); A entra y B se queda fuera: TIEMBLA (los dos lo ven), A MUERE al cerrarse (al pueblo, con
 #      su frase) y B sigue en el piso y la ve cerrarse.
 #   3b) (fase 6b) EL PUZLE: B pide la palanca desde fuera y la sala no le deja; A va hasta ella, tira, y los dos ven
@@ -46,12 +48,16 @@ func _guion() -> void:
 	_ok(await _hasta(func(): return C.abierta(arbol) >= 0, 40.0), "la sala abre una ruina")
 	var i: int = C.abierta(arbol)
 	_ok(await _dato_de_b("abierta", 40.0) == i, "B ve abrirse la misma (%d)" % i)
+	_ok(await _hasta(func(): return C.bichos(arbol, i)[0] >= 3, 20.0), "la ruina tiene sus bichos (%d)" % C.bichos(arbol, i)[0])
+	var b: Array = C.bichos(arbol, i)
+	_ok(b[2] == 3 and b[1] in [1, 3], "la sala del cofre la guarda una camada de 3 (%d, %d mutantes)" % [b[2], b[1]])
 	# 2) sin nadie, se cierra sin aviso
 	var avisada := [false]
 	_ok(await _hasta(func():
 		avisada[0] = avisada[0] or C.avisando(arbol, i)
 		return C.tapon(arbol).estado(i) == C.CERRADA, 40.0), "nadie entra: se cierra")
 	_ok(not avisada[0], "y sin aviso")
+	_ok(await _hasta(func(): return C.bichos(arbol, i)[0] == 0, 10.0), "y sus bichos se van con ella (quedan %d)" % C.bichos(arbol, i)[0])
 	# 3) otra; A entra
 	_ok(await _hasta(func(): return C.abierta(arbol) >= 0 and C.tapon(arbol).estado(C.abierta(arbol)) == C.ABIERTA, 40.0),
 		"se abre otra")

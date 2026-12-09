@@ -67,7 +67,11 @@ func hay_sitio(reciclar: bool = true, forzar: bool = false) -> bool:
 
 
 func _vivos_en_el_piso() -> int:
-	return PisoVivo.nodos_de(_piso, "enemy").size()
+	var n: int = 0
+	for e in PisoVivo.nodos_de(_piso, "enemy"):
+		if not e.has_meta(&"ruina"):   # (09/12) los de las ruinas son dotacion aparte (piso/ruinas_bichos.gd)
+			n += 1
+	return n
 
 
 # Cuantos bichos VIVOS estan asignados AHORA a una zona (por su zona_idx), contando tanto los
@@ -125,6 +129,8 @@ func _reciclar_lejano(forzar: bool = false) -> bool:
 		# Los ESPEJOS tampoco: no son mios. Borrarlos aqui haria desaparecer de mi pantalla un bicho
 		# que sigue vivisimo en la maquina que simula el piso.
 		if e.has_meta("es_espejo"):
+			continue
+		if e.has_meta(&"ruina"):   # (09/12) los de las ruinas tampoco: se van al cerrarse
 			continue
 		var pos_e: Vector2 = (e as Node2D).global_position
 		var d: float = INF

@@ -11,3 +11,6 @@ Ruinas: probabilidad de abrirse una (PROB);25 % por tirada
 Ruinas: lo que dura abierta (DENTRO);600 s desde que entra el primero (sin nadie: se cierra sin aviso)
 Ruinas: tras el temblor, para salir (AVISO);120 s (quien quede dentro muere)
 Caer DENTRO de las ruinas (RUINAS_PERDIDA);100 % de cristales y materiales de la bolsa (fuera: MUERTE_PERDIDA)
+Ruinas: bichos por sala (POR_SALA);2-3 (ni la portal ni la del cofre); nacen en lo mas alto de su franja (T 1.0)
+Ruinas: mutacion de sus bichos (MUTACION);50 % normal / 40 % v1 / 10 % v2
+Ruinas: la sala del cofre;1 mutante v2 y 2 v1 de su rama (sin v2: 1 v1 y 2 base)

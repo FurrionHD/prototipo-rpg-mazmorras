@@ -18,6 +18,7 @@ const PROB := 0.25      # la tirada
 const DENTRO := 600.0   # abierta: lo que dura (desde que entra el primero; sin nadie, desde que se abre)
 const AVISO := 120.0    # tras el temblor, lo que queda para salir
 const LATIDO := 0.5
+const _Bichos := preload("res://scripts/world/piso/ruinas_bichos.gd")
 const ALCANCE_PALANCA := 96.0   # (6b) px de la sombra a la palanca para que la sala te deje tirar
 
 enum { NADA, ABIERTA, OCUPADA, AVISANDO }
@@ -32,7 +33,8 @@ var _pisos: Dictionary = {}   # (sala) piso_red -> {"fase", "i", "t", "ciclo", "
 var _rng := RandomNumberGenerator.new()
 var _t: float = 0.0
 var _en: Dictionary = {}   # (sala) peer -> estaba dentro de una ruina en el ultimo latido (lo que vale si ya no tiene sombra)
-var aplastado: bool = false   # (las pruebas) la sala me ha dicho que me quede dentro
+var aplastado: bool = false
+var _aperturas: int = 0   # (pruebas) con RUINAS_PRUEBA solo se puebla la primera (en la segunda A anda dentro sin pelear)   # (las pruebas) la sala me ha dicho que me quede dentro
 
 
 func _ready() -> void:
@@ -78,6 +80,14 @@ func _latir(p: int, pv: Node, s: Dictionary, dt: float) -> void:
 			s["ciclo"] = 0.0
 			if _rng.randf() < prob:
 				abrir(p, _elegir(pv.gen.ruinas.size(), int(s["ultima"])))
+		_:
+			if not bool(s.get("poblada", true)):
+				_poblar_si_toca(pv, s)
+			_latir_abierta(p, pv, s, dt)
+
+
+func _latir_abierta(p: int, pv: Node, s: Dictionary, dt: float) -> void:
+	match int(s["fase"]):
 		ABIERTA:
 			s["t"] += dt
 			if not dentro_de(p, pv, int(s["i"])).is_empty():
@@ -99,6 +109,15 @@ func _latir(p: int, pv: Node, s: Dictionary, dt: float) -> void:
 				_cerrar(p, pv, s)
 
 
+# (6c) En cuanto su tapon acaba de abrirse en la sala (antes su sitio aun choca como roca): sus bichos, una vez.
+func _poblar_si_toca(pv: Node, s: Dictionary) -> void:
+	var listo: Array = [false]
+	_tapon_de(pv, func(t): listo[0] = t.estado(int(s["i"])) == 3)   # (ruinas_tapon: ABIERTA)
+	if listo[0]:
+		s["poblada"] = true
+		_Bichos.poblar(pv, int(s["i"]))
+
+
 func _elegir(n: int, ultima: int) -> int:
 	if n <= 1:
 		return 0
@@ -111,7 +130,9 @@ func abrir(p: int, i: int) -> void:
 	var pv: Node = _suelo_de(p)
 	if pv == null:
 		return
-	_pisos[p] = {"fase": ABIERTA, "i": i, "t": 0.0, "ciclo": 0.0, "ultima": i, "barrotes": false}
+	_aperturas += 1
+	var poblar: bool = not (OS.get_environment("RUINAS_PRUEBA") == "1" and _aperturas > 1)
+	_pisos[p] = {"fase": ABIERTA, "i": i, "t": 0.0, "ciclo": 0.0, "ultima": i, "barrotes": false, "poblada": not poblar}
 	_tapon_de(pv, func(t): t.abrir(i))
 	_barrotes_de(pv, func(b): b.cerrar_ya(i))   # (6b) cada apertura, el puzle de nuevo
 	_difundir(p, i, ABIERTA, 0.0)
@@ -126,6 +147,7 @@ func _cerrar(p: int, pv: Node, s: Dictionary) -> void:
 	_tapon_de(pv, func(t): t.cerrar(i))
 	_barrotes_de(pv, func(b): b.cerrar_ya(i))
 	s["barrotes"] = false
+	_Bichos.quitar(pv, i)   # (6c) sus bichos se van con ella
 	_difundir(p, i, NADA, 0.0)
 
 
