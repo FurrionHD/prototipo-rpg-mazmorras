@@ -1,7 +1,7 @@
 # LAS RUINAS EN LA SALA CON DOS JUGADORES (fase 4, 09/12; scripts/net/net_ruinas.gd). Guion de A (el proceso de la
 # prueba); el de B en prueba_ruinas_dos_b_guion.gd. Con RUINAS=1 y RUINAS_PRUEBA=1 (tiempos cortos y la tirada segura), que
 # A pone antes de lanzar la sala y a B.
-#   1) Los dos en el piso 1: la sala abre una ruina y LOS DOS ven la misma.
+#   1) Los dos en el piso 1: sin dado no se abre ninguna; A pulsa "Abrir ruina" del panel de debug y LOS DOS ven la misma.
 #   1b) (fase 6c) Cuando acaba de abrirse tiene SUS BICHOS y la sala del cofre la guarda una CAMADA de 3: un v2 y dos v1
 #      (o, si la especie no tiene v2, el v1 y dos base).
 #   2) Nadie entra: se cierra SIN AVISO, y sus bichos se van con ella.
@@ -48,7 +48,11 @@ func _guion() -> void:
 	_ok(await _dato_de_b("en_piso", 120.0) == 1, "B baja al piso 1")
 	# 1) se abre una
 	var arbol := get_tree()
-	_ok(await _hasta(func(): return C.abierta(arbol) >= 0, 40.0), "la sala abre una ruina")
+	await _esperar(3.0)
+	_ok(C.abierta(arbol) < 0, "sin dado no se abre ninguna")
+	Net.ruinas.get_node("Dev").pedir()   # el boton "Abrir ruina" del panel de debug
+	_ok(await _hasta(func(): return C.abierta(arbol) >= 0, 10.0), "el panel de debug abre una ruina")
+
 	var i: int = C.abierta(arbol)
 	_ok(await _dato_de_b("abierta", 40.0) == i, "B ve abrirse la misma (%d)" % i)
 	_ok(await _hasta(func(): return C.bichos(arbol, i)[0] >= 3, 20.0), "la ruina tiene sus bichos (%d)" % C.bichos(arbol, i)[0])

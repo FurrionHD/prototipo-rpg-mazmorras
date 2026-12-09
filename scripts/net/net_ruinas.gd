@@ -45,9 +45,12 @@ func _ready() -> void:
 	botin = preload("res://scripts/net/net_ruinas_botin.gd").new()
 	botin.name = "Botin"
 	add_child(botin)
+	var dev: Node = preload("res://scripts/net/net_ruinas_dev.gd").new()   # (09/12) el panel abre una ruina ya
+	dev.name = "Dev"
+	add_child(dev)
 	if OS.get_environment("RUINAS_PRUEBA") == "1":   # tools/prueba_ruinas_dos (le llega a la sala y a B)
 		ciclo = 2.0
-		prob = 1.0
+		prob = 0.0   # (09/12) la primera la abre el boton del panel (net_ruinas_dev.gd); despues, el dado seguro
 		dentro = 25.0   # (09/12) caben los paseos de A contra los barrotes
 		aviso = 6.0
 

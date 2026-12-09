@@ -228,6 +228,8 @@ func _build_atajos(vb: VBoxContainer) -> void:
 		if motivo.is_empty():
 			_toggle())   # el panel tapa la sala: se cierra para ver salir al bicho
 	vb.add_child(jefe)
+	_atajo(fila3, "Abrir ruina", "La sala abre YA la ruina de este piso más cerca de ti (temblor, bichos y cofres).",
+		func(): Net.ruinas.get_node("Dev").pedir())
 
 	var inf := Button.new()
 	inf.text = "Informe de la partida (sigue en la tecla Ñ)"

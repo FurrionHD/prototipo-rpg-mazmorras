@@ -69,6 +69,7 @@ func test_abrir_el_saco() -> void:
 func test_la_pieza_segun_el_piso() -> void:
 	var rng := _rng()
 	var N := 4000
+	var vistas: Dictionary = {}
 	for piso in range(1, 13):
 		var tier: int = 1 + (piso - 1) / 6
 		var puesto: int = (piso - 1) % 6
@@ -76,7 +77,9 @@ func test_la_pieza_segun_el_piso() -> void:
 		var pristinos: int = 0
 		for _i in N:
 			var p: Array = _Sala.pieza(rng, piso)
-			cierto(load(p[0]) != null, "la plantilla %s existe" % p[0])
+			if not vistas.has(p[0]):   # cada plantilla UNA vez: load() sin nadie que la guarde la relee (6 ms; 48.000 = 5 min)
+				vistas[p[0]] = true
+				cierto(load(p[0]) != null, "la plantilla %s existe" % p[0])
 			if int(p[2]) == tier:
 				cierto(int(p[1]) >= Upgrades.Rareza.EPICO, "piso %d: de su tier, epico o mas (%d)" % [piso, int(p[1])])
 				if int(p[1]) == Upgrades.Rareza.PRISTINO:
