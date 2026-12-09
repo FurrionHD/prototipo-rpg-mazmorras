@@ -96,6 +96,10 @@ func _correr() -> void:
 		await get_tree().process_frame
 	_ver(e.has_status(StatusEffects.Id.ATURDIDO), "el estado esta puesto (lo aplica la resolucion)")
 	_ver(not antes_de_dar, "mientras el golpe va de camino NO se ve %s" % icono)
-	_ver(aterrizo and visto_al_aterrizar, "al aterrizar el golpe SI se ve %s (%d ms)" % [icono, Time.get_ticks_msec() - t0])
+	# (09/12) Desde el 08/12 (el jefe: "que solo se vea el tiempo de carga; los efectos ya los veras al seleccionarlo a la
+	# derecha") encima del bicho del mapa SOLO va el chip de la carga: el estado no se pinta ahi ni al aterrizar.
+	var en_mapa: bool = bool(b.get("en_mapa", false))
+	_ver(aterrizo and (visto_al_aterrizar != en_mapa), "al aterrizar el golpe %s %s (%d ms)" % [
+		"NO se ve encima del bicho (solo la carga)" if en_mapa else "SI se ve", icono, Time.get_ticks_msec() - t0])
 	print("=== FIN (%s) ===" % ("TODO BIEN" if _mal == 0 else "%d MAL" % _mal))
 	get_tree().quit(0 if _mal == 0 else 1)

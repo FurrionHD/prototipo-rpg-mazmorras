@@ -31,6 +31,11 @@ func _init() -> void:
 	_margenes()
 
 
+# (08/12) PX QUE EL MARCO SE PINTA POR FUERA de su caja (el recuadro de seleccionado del bicho, el jefe: "que salga por
+# fuera para que no modifique lo ya hecho"): con margenes de la caja sin marco, lo de dentro no se encoge al elegirlo.
+var fuera: float = 0.0
+
+
 func _margenes() -> void:
 	var m: float = P * float(2 + grueso)
 	content_margin_left = m + 4.0
@@ -47,7 +52,7 @@ func _rect(ci: RID, r: Rect2, c: Color) -> void:
 
 
 func _draw(ci: RID, rect: Rect2) -> void:
-	rect = Rect2(rect.position.floor(), rect.size.floor())
+	rect = Rect2(rect.position.floor(), rect.size.floor()).grow(fuera)
 	if forma == Forma.RELLENO:
 		_relleno(ci, rect.grow(-P))
 		return

@@ -200,8 +200,27 @@ func _fundir_snap(base: Dictionary, nuevo: Dictionary) -> void:
 	base["alto"] = nuevo.get("alto", base.get("alto", 0))
 	_unir_celdas(base, nuevo, "suelo")
 	_unir_por_celda(base, nuevo, "vivos")
-	_unir_por_celda(base, nuevo, "escaleras")
-	_unir_celdas(base, nuevo, "salidas")
+	# (08/12, el jefe: "hay dos subidas al pueblo en el mapa, la de caracol y la nueva") las ESCALERAS y las SALIDAS son
+	# fijas en cada piso: si la captura nueva trae alguna, SUSTITUYE (sumando, la de un sitio viejo se quedaba para siempre)
+	for clave in ["escaleras", "salidas"]:
+		if not (nuevo.get(clave, []) as Array).is_empty():
+			base[clave] = (nuevo[clave] as Array).duplicate(true)
+		elif not base.has(clave):
+			base[clave] = []
+	# y un recolectable viejo que cae en suelo que la captura nueva HA VISTO y ya no esta, fuera (se movio de sitio)
+	var vistas_nuevas: Dictionary = {}
+	for c in (nuevo.get("suelo", []) as Array):
+		vistas_nuevas[c] = true
+	var siguen: Dictionary = {}
+	for n in (nuevo.get("vivos", []) as Array):
+		siguen[n["cell"]] = true
+	for c in (nuevo.get("agotados", {}) as Dictionary):
+		siguen[c] = true
+	var limpios: Array = []
+	for n in (base.get("vivos", []) as Array):
+		if not vistas_nuevas.has(n["cell"]) or siguen.has(n["cell"]):
+			limpios.append(n)
+	base["vivos"] = limpios
 	# EL CHARCO SE REEMPLAZA, no se suma: hay UNO por piso, y la captura nueva sale del piso tal como es. Sumando
 	# por celda, un charco capturado de un piso mal generado (cuando el espejo generaba otro trazado) se quedaba
 	# para siempre y viajaba en el guardado: el plano del piso 6 enseñaba DOS lagos (playtest). Asi se corrige

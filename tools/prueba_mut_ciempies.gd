@@ -288,7 +288,7 @@ func _pelea() -> void:
 			(n_fx as Node).queue_free()
 	await _esperar(1)
 	var contar_fx := func() -> int:
-		return arena_fx.get_children().filter(func(n): return n is EfectoPixel).size()
+		return CapaPixel.efectos_de(arena_fx, "Node").filter(func(n): return n is EfectoPixel).size()
 	var antes_fx: int = contar_fx.call()
 	tm.gestos.gesto_bicho_en_mapa(bi, &"pinza", 0.4)
 	await _esperar(1)

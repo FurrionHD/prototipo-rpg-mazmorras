@@ -640,6 +640,10 @@ func _meter_enemigo(c: Combatant, es_invocado: bool, hueco: int = -1) -> int:
 	for i in _pantalla._enemies.size():
 		if idx >= 0:
 			break
+		# EL QUE SE DIVIDE NO CEDE SU HUECO a sus crias (08/12, el jefe: el brotado "murio antes de que le bajase la barra...
+		# sin animacion de morir"): la primera lo estrenaba y su tarjeta y su cuerpo pasaban a ser de la cria en el acto.
+		if es_invocado and (_pantalla._enemies[i] as Combatant)._dividido:
+			continue
 		if not _pantalla._enemies[i].is_alive():
 			idx = i   # hueco de cadaver: se reutiliza
 			break

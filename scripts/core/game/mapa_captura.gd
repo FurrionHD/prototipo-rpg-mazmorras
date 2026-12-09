@@ -45,7 +45,8 @@ static func capturar(piso: Node, numero: int, vistas: Dictionary) -> Dictionary:
 		if not vistas.has(gen.zona_en(nodo.celda)):
 			continue
 		# El 'tipo' es lo que le deja al mapa dibujar una marca distinta por veta/planta/madera.
-		vivos.append({"cell": nodo.celda, "color": (mat_nodo as MaterialData).color, "tipo": nodo.tipo})
+		vivos.append({"cell": nodo.celda, "color": (mat_nodo as MaterialData).color, "tipo": nodo.tipo,
+			"nombre": (mat_nodo as MaterialData).nombre})   # (08/12) el nombre, para el tooltip del mapa
 	# AGOTADOS: no basta con el sello de tiempo. Cuando a una celda le vence el respawn, el mapa
 	# tiene que poder pintarla como nodo VIVO — pero el nodo no existia al cartografiar, asi que
 	# no esta en 'vivos'. Sin color ni tipo la celda se quedaba sin dibujar de ninguna forma:
@@ -63,6 +64,7 @@ static func capturar(piso: Node, numero: int, vistas: Dictionary) -> Dictionary:
 		if mat != null:
 			e["color"] = mat.color
 			e["tipo"] = int(sitio.get("tipo", -1))
+			e["nombre"] = mat.nombre
 		agotados_snap[celda] = e
 	# ESCALERAS y SALIDAS al pueblo. Misma regla de niebla que los nodos: solo las de zonas
 	# EXPLORADAS (si no, el mapa te chiva donde esta la bajada de un piso que no has recorrido).

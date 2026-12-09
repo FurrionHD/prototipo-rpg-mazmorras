@@ -331,13 +331,24 @@ GLIFOS += GT.GLIFOS
 ASIGNACION.update(GT.ASIGNACION)
 
 
+# El catalogo de estados: estaba en scripts/core/status_effects.gd y al trocearlo paso a scripts/core/estados/tabla_estados.gd
+# (con "StatusEffects.Id.X"); se leen los dos (07/12: desde el troceo no encontraba ningun emoji).
+def _catalogo(raiz: str) -> str:
+    s = ''
+    for partes in (('scripts', 'core', 'status_effects.gd'), ('scripts', 'core', 'estados', 'tabla_estados.gd')):
+        ruta = os.path.join(raiz, *partes)
+        if os.path.exists(ruta):
+            s += open(ruta, encoding='utf-8').read() + '\n'
+    return s
+
+
 def nombres_del_catalogo() -> dict:
     """ID -> nombre, leidos de scripts/core/status_effects.gd."""
     import re
     raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    s = open(os.path.join(raiz, 'scripts', 'core', 'status_effects.gd'), encoding='utf-8').read()
+    s = _catalogo(raiz)
     out = {}
-    for k, b in re.findall(r'\tId\.([A-Z_]+): \{(.*?)\n\t\},', s, re.S):
+    for k, b in re.findall(r'\t(?:StatusEffects\.)?Id\.([A-Z_]+): \{(.*?)\n\t\},', s, re.S):
         m = re.search(r'"nombre": "([^"]*)"', b)
         out[k] = m.group(1) if m else k
     return out
@@ -353,9 +364,9 @@ NO_PISAR = {"arma", "viento", "provocado", "corona", "magia", "foco"}
 def _emoji_de_estados() -> dict:
     import re
     raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    s = open(os.path.join(raiz, 'scripts', 'core', 'status_effects.gd'), encoding='utf-8').read()
+    s = _catalogo(raiz)
     out = {}
-    for k, b in re.findall(r'\tId\.([A-Z_]+): \{(.*?)\n\t\},', s, re.S):
+    for k, b in re.findall(r'\t(?:StatusEffects\.)?Id\.([A-Z_]+): \{(.*?)\n\t\},', s, re.S):
         m = re.search(r'"icono": "([^"]*)"', b)
         if m:
             out[k] = m.group(1).replace('️', '')
@@ -368,6 +379,8 @@ def destinos() -> dict:
     emojis = _emoji_de_estados()
     out, quien = {}, {}
     for k, (g, fam) in ASIGNACION.items():
+        if k not in emojis:
+            continue   # (07/12) un estado que ya no esta en el catalogo (el Deshielo, 05/12): nada que pintar
         clave = IE.EMOJI.get(emojis.get(k, ''))
         assert clave, "%s: su emoji %r no esta en la tabla EMOJI" % (k, emojis.get(k))
         assert clave not in NO_PISAR, "%s pisaria el icono generico '%s': darle emoji propio" % (k, clave)

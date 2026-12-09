@@ -900,10 +900,26 @@ func _sb_bloque(sel: bool, tinte: Color = Color.WHITE) -> StyleBox:
 	if tenido:
 		sb.bg_color = Color(tinte.r, tinte.g, tinte.b, 0.12 if sel else 0.10)
 		sb.border_color = Color(1, 1, 1, 0.95) if sel else Color(tinte.r, tinte.g, tinte.b, 0.75)
-		return HudEstilo.a_pixel(sb)
+		return _por_fuera(HudEstilo.a_pixel(sb), sb)
 	sb.bg_color = Color(1, 1, 1, 0.05) if sel else Color(0, 0, 0, 0)
 	sb.border_color = Color(1, 1, 1, 0.95) if sel else Color(0, 0, 0, 0)
-	return HudEstilo.a_pixel(sb)
+	return _por_fuera(HudEstilo.a_pixel(sb), sb)
+
+
+# EL RECUADRO DE SELECCIONADO VA POR FUERA (08/12, el jefe: dos ratas iguales y la apuntada con la barra "mas estrecha por
+# la puta cara"; "que salga por fuera para que no modifique lo ya hecho"). La caja de pixel trae sus margenes (unos 10 px
+# por lado) y apretaba lo de dentro; la que no esta elegida es transparente y se queda con los del borde (2 px). Asi las
+# dos dejan el mismo sitio dentro y el marco se pinta alrededor.
+func _por_fuera(caja: StyleBox, plana: StyleBoxFlat) -> StyleBox:
+	if caja == plana or not ("fuera" in caja):
+		return caja
+	var grueso: float = 0.0
+	for lado in ["left", "top", "right", "bottom"]:
+		var m: float = plana.get_margin(SIDE_LEFT if lado == "left" else SIDE_TOP if lado == "top" 			else SIDE_RIGHT if lado == "right" else SIDE_BOTTOM)
+		grueso = maxf(grueso, float(caja.get("content_margin_" + lado)) - m)
+		caja.set("content_margin_" + lado, m)
+	caja.set("fuera", float(caja.get("P")) * 2.0)
+	return caja
 
 
 # Repinta el recuadro de UNA tarjeta juntando las dos cosas que deciden su estilo: si esta

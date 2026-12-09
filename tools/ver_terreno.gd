@@ -17,7 +17,7 @@ const ALTO := 18
 # son 96 px de una imagen de 2880 y no se puede juzgar si hay costura o no. Lo que se aprueba ahi
 # es un puñado de pixeles, asi que hay que verlos.
 const ZOOM_LAGO := 6
-const LAGO_TAM := Vector2i(5, 4)     # = DungeonFloor._TEstanqueRecolectables.ESTANQUE_CELDAS
+const LAGO_TAM := Vector2i(9, 6)     # = DungeonFloor._TEstanqueRecolectables.ESTANQUE_CELDAS
 const SEM_LAGO := 20260905
 
 

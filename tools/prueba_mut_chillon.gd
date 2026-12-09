@@ -296,7 +296,7 @@ func _pelea() -> void:
 # y lo que sale sobre cada uno en una pelea de verdad.
 func _hojas_de(arena: Node) -> Array:
 	var out: Array = []
-	for n in arena.get_children():
+	for n in CapaPixel.efectos_de(arena, "Node"):
 		if n is EfectoPixel and n.has_meta("hoja"):
 			out.append(String(n.get_meta("hoja")))
 	return out

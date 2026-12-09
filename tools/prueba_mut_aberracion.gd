@@ -343,7 +343,7 @@ func _correr() -> void:
 		and _ab("aberracion_ojo_se_abre").suelo_roto == SueloRoto.Tipo.ABERRACION_ARO
 		and _ab("aberracion_tormenta_basico").fx_estilo_mapa == CombatFX.Estilo.ABERRACION_CHISPAZO
 		and _ab("aberracion_rayo_del_ojo").fx_estilo_mapa == CombatFX.Estilo.ABERRACION_RAYO, "cada habilidad con su efecto")
-	var cuenta := func(clase: String) -> int: return arena.find_children("*", clase, true, false).size()
+	var cuenta := func(clase: String) -> int: return CapaPixel.efectos_de(arena, clase).size()
 	# EL LATIGAZO sale del tentaculo de su sprite (no del centro)
 	var desde_t: Vector2 = Aberracion3DSprites.punta(t.cuerpo_de(gm), Vector2.INF, &"galvanica")
 	_ver(desde_t != Vector2.INF and desde_t.distance_to(t.bulto_de(gm).get_center()) > 4.0,

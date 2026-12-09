@@ -579,6 +579,11 @@ func _refrescar_chips(c: Combatant, bloque: Dictionary, idx: int, forzar: bool =
 	# esto es lo unico que les llega resuelto, asi que asi las dos pantallas pintan igual.
 	if _pantalla._fx != null:
 		_pantalla._fx.estados_fx.pintar_estados(bloque, pares, true)
+	# ENCIMA DEL BICHO, SOLO SU CARGA (08/12, el jefe: "los iconos dentro del recuadro no se ven... que no se vean y solo se
+	# vea el tiempo de carga, pero bien; los efectos ya los veras al seleccionarlo a la derecha"). Lo demas, en la ficha
+	# del objetivo (combat_ficha_objetivo). Las particulas y el tinte de arriba si van con todos.
+	if bool(bloque.get("en_mapa", false)):
+		pares = pares.filter(func(par): return par is Array and not (par as Array).is_empty() and par[0] is String 			and ((par[0] as String).begins_with("⏳") or (par[0] as String).begins_with("⚡") or (par[0] as String).begins_with("🔮")))
 	for par in pares:
 		# Los chips de ESTADO traen ademas icono y color (chip_de_grupo); los de mecanica de combate
 		# (cargando, recitando, provocacion, imbuicion) siguen siendo pares y se pintan en gris claro.
@@ -589,6 +594,9 @@ func _refrescar_chips(c: Combatant, bloque: Dictionary, idx: int, forzar: bool =
 		var clic: Callable = _pantalla.figuras._seleccionar.bind(idx) if idx >= 0 else Callable()
 		box.add_child(StatusChip.de_par(par, clic))
 	box.visible = box.get_child_count() > 0
+	# (08/12) Encima del bicho, sin nada que enseñar no deja hueco: la ficha se apoya por abajo y la barra no se mueve.
+	if bool(bloque.get("en_mapa", false)) and bloque.get("chips_wrap") is Control:
+		(bloque["chips_wrap"] as Control).visible = box.visible
 
 
 # LAS CAPAS SE ROMPEN CUANDO TOCA EL GOLPE (04/11, playtest del .exe; tanto la costra del Tocon como la capa de ambar y el

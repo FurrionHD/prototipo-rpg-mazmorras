@@ -33,6 +33,40 @@ var sala_jefe: int = -1
 
 var _rng := RandomNumberGenerator.new()
 
+# (07/12, el jefe: "muchisimo mejor la forma") EL TRAZADO DE CUEVA (scripts/world/trazado_cueva.gd): salas de cueva, bucles,
+# pasillos curvos y el cinturon de roca de las zonas secretas. false = el de salas rectangulares y pasillos en L de antes.
+# (07/12, el jefe: "si tiene que hacer el piso mas grande para separar las salas y ensanchar los pasillos, hazlo") La
+# cueva, un 15 % mas ancha y alta que el piso recto: con las salas a 4 de hueco y los pasillos que nunca bajan del ancho
+# de base, en 100x60 no siempre cabian las 14 salas.
+const CUEVA_ESCALA := 1.0   # (07/12) probado a 1.15: "demasiado grande para el piso 1"; con 3 de hueco caben las 14 en 100x60
+static func escala_cueva() -> float:
+	return CUEVA_ESCALA if CUEVA else 1.0
+const CUEVA := true   # (08/12) ENCENDIDA: la cueva de roca suave (scripts/world/piso/roca_suave.gd), vista en pisos de verdad y aprobada por el jefe
+const _TCueva := preload("res://scripts/world/trazado_cueva.gd")
+# Donde podria abrirse una ZONA SECRETA (pared exterior de una sala, hacia el cinturon de roca): las da el trazado de cueva.
+var anclas: Array[Vector2i] = []
+
+
+func _trazar_cueva(max_salas: int, sala_min: Vector2i, sala_max: Vector2i, ancho_pasillo: int, jefe_mult: float) -> void:
+	var tc = _TCueva.new()
+	# (las salas crecen lo mismo que el mapa: si no, en el mapa mas grande parecen pequeñas y se pierden entre pasillos)
+	var smin := Vector2i((Vector2(sala_min) * CUEVA_ESCALA).round())
+	var smax := Vector2i((Vector2(sala_max) * CUEVA_ESCALA).round())
+	tc.trazar(ancho, alto, semilla, max_salas, smin, smax, ancho_pasillo, jefe_mult)
+	solido = tc.solido
+	zona_de = tc.zona_de
+	zonas.clear()
+	for z in tc.zonas:
+		zonas.append({"tipo": z["tipo"], "rect": z["rect"], "celdas": []})
+	for y in alto:
+		for x in ancho:
+			var zi: int = zona_de[y * ancho + x]
+			if zi >= 0:
+				(zonas[zi]["celdas"] as Array).append(Vector2i(x, y))
+	salas.assign(tc.salas)
+	sala_jefe = tc.sala_jefe
+	anclas.assign(tc.anclas)
+
 
 # Traza el piso entero. Los tamaños van en CELDAS.
 func generar(ancho_celdas: int, alto_celdas: int, semilla_: int,
@@ -54,8 +88,11 @@ func generar(ancho_celdas: int, alto_celdas: int, semilla_: int,
 	salas.clear()
 	sala_jefe = -1
 
-	_trazar_salas(max_salas, sala_min, sala_max, sala_jefe_mult)
-	_trazar_pasillos(ancho_pasillo)
+	if CUEVA:
+		_trazar_cueva(max_salas, sala_min, sala_max, ancho_pasillo, sala_jefe_mult)
+	else:
+		_trazar_salas(max_salas, sala_min, sala_max, sala_jefe_mult)
+		_trazar_pasillos(ancho_pasillo)
 	_calcular_rects_de_zona()
 
 

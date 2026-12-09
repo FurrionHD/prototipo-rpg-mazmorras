@@ -304,7 +304,7 @@ func _correr() -> void:
 		and _ab("polilla_nube").suelo_roto == SueloRoto.Tipo.SIMA_ANILLO, "cada nube con el suelo de su color")
 	_ver([t.pixel_bichos.color_polilla(por_mut[&"vigilia"]), t.pixel_bichos.color_polilla(por_mut[&"mortaja"]), t.pixel_bichos.color_polilla(ins)] == ["oro", "ceniza", "rojo"],
 		"los colores: oro, ceniza y rojo")
-	var cuenta := func() -> int: return arena.find_children("*", "EfectoPixel", true, false).size()
+	var cuenta := func() -> int: return CapaPixel.efectos_de(arena, "EfectoPixel").size()
 	var antes_e: int = cuenta.call()
 	t.pixel_bichos._polilla_pixel(arena, CombatFX.Estilo.SIMA_ALA, por_mut[&"vigilia"], yo, 0.0, 1.0)
 	t.pixel_bichos._polilla_pixel(arena, CombatFX.Estilo.SIMA_POLVO, por_mut[&"mortaja"], yo, 0.0, 1.0)

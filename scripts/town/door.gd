@@ -50,6 +50,9 @@ func _vestir() -> void:
 			lb.visible = false
 		radio_extra = 24.0
 		return
+	# (08/12) el piso ya le puso la subida EN LA PARED de la cueva (piso/escaleras_pared.gd): la caracol, no
+	if get_node_or_null("EscaleraPared") != null:
+		return
 	# UNA ESCALERA DE CARACOL QUE SUBE, gemela de la que baja desde la plaza (lo pidio el usuario), con
 	# el centro del pozo en este nodo. Es la misma que la salida de los pisos de jefe (dungeon_exit.gd).
 	EscaleraSprites.montar(self, "caracol")

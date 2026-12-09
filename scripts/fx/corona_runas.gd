@@ -2,8 +2,10 @@
 # LA CORONA DE RUNAS DEL SELLO ARCANO (nodo Nv5 del Pulso menor, 07/12; memoria arboles-magia-pulso-menor).
 # El Pulso le pone al enemigo una corona de runas sobre la cabeza (violeta, como el halo del Escudo de luz pero de runas).
 #   - CADA GOLPE que reciba, de quien sea (uno por turno: una habilidad de varios golpes es uno), le AÑADE UNA RUNA:
-#     aparece de golpe, mas grande y con un destello, y se asienta en su sitio de la corona.
-#   - CON LAS 5 la corona se CIERRA: gira y palpita, lista para estallar.
+#     aparece de golpe, mas grande y con un destello. Las que haya se reparten SIEMPRE POR IGUAL en el circulo (el jefe,
+#     07/12: una arriba, dos enfrentadas, tres en triangulo, cuatro en cuadrado...): al salir una, las otras se deslizan.
+#   - GIRA SIEMPRE, despacio mientras se llena (el jefe, 07/12); CON LAS 5 se CIERRA: gira mas deprisa y palpita, lista
+#     para estallar.
 #   - EL SIGUIENTE GOLPE la hace ESTALLAR (estallar): destello, una onda arcana rellena que se abre hasta el radio del
 #     estallido y las runas saliendo despedidas mientras se apagan.
 # Todo relleno y en pixel (sin lineas): las runas son glifos de 5x5 cuadritos. Sin class_name: se usa por preload.
@@ -13,9 +15,12 @@ extends Node2D
 const ARCANO := Color(0.66, 0.46, 1.0)        # baston_aire.ARCANO
 const ARCANO_CLARO := Color(0.90, 0.84, 1.0)  # baston_aire.ARCANO_CLARO
 const MARCAS := 5
-const PX := 1.25          # lado de cada cuadrito de una runa
+const PX := 2.0           # lado de cada cuadrito de una runa (pixel gordo: se lee de lejos)
 const T_APARECE := 0.3
 const T_ESTALLA := 0.65
+const GIRO_LENTO := 0.7    # rad/s mientras se llena
+const APLASTA := 0.5       # lo aplastado del circulo (visto desde arriba): con menos, las de delante y detras se montaban
+const GIRO_CERRADA := 1.8  # rad/s con las 5
 
 # Los 5 glifos (5x5; "#" = cuadrito). Uno por sitio de la corona.
 const GLIFOS := [
@@ -32,6 +37,8 @@ var marcas: int = 0
 var _t: float = 0.0
 var _aparece: Array = [-1.0, -1.0, -1.0, -1.0, -1.0]   # tiempo desde que salio cada runa (-1: aun no)
 var _cerrada_t: float = -1.0
+var _giro: float = 0.0     # el angulo acumulado (asi al cerrarse acelera sin saltar)
+var _sitio: Array = [0.0, 0.0, 0.0, 0.0, 0.0]   # angulo de cada runa en el circulo (se desliza hacia el reparto por igual)
 var _estalla_t: float = -1.0
 var _capa: Node2D = null
 
@@ -63,6 +70,7 @@ func marcar() -> void:
 	if marcas >= MARCAS or _estalla_t >= 0.0:
 		return
 	_aparece[marcas] = 0.0
+	_sitio[marcas] = TAU * float(marcas) / float(marcas + 1)   # la nueva sale en su sitio; las otras se recolocan
 	marcas += 1
 	if marcas >= MARCAS:
 		_cerrada_t = 0.0
@@ -77,6 +85,9 @@ func estallar() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	_giro += delta * (GIRO_CERRADA if _cerrada_t >= 0.0 else GIRO_LENTO)
+	for k in marcas:
+		_sitio[k] = lerp_angle(float(_sitio[k]), TAU * float(k) / float(marcas), 1.0 - exp(-8.0 * delta))
 	for i in MARCAS:
 		if float(_aparece[i]) >= 0.0:
 			_aparece[i] = float(_aparece[i]) + delta
@@ -91,11 +102,11 @@ func _process(delta: float) -> void:
 
 
 func _centro() -> Vector2:
-	return Vector2(cuerpo.get_center().x, cuerpo.position.y - 7.0 + sin(_t * 2.0) * 0.8)
+	return Vector2(cuerpo.get_center().x, cuerpo.position.y - 10.0 + sin(_t * 2.0) * 0.8)
 
 
 func _radio() -> float:
-	return maxf(7.0, cuerpo.size.x * 0.55)
+	return maxf(12.0, cuerpo.size.x * 0.6)
 
 
 func _dibujar() -> void:
@@ -105,27 +116,23 @@ func _dibujar() -> void:
 		_estallido(c, r)
 		return
 	var cerrada: bool = _cerrada_t >= 0.0
-	var giro: float = _t * 1.6 if cerrada else 0.0
+	var giro: float = _giro
 	var late: float = 0.5 + 0.5 * sin(_t * 7.0) if cerrada else 0.0
-	# La banda de la corona: tenue mientras se llena; cerrada, mas viva y latiendo.
-	_banda(c, r, Color(ARCANO, (0.16 + 0.10 * float(marcas) / MARCAS) if not cerrada else 0.35 + 0.25 * late))
+	# (07/12, el jefe) SIN BANDA que las una: cada runa suelta y bien definida. Cerrada, solo un brillo tenue que late.
 	if cerrada:
-		_brillo(c, r * 1.6, Color(ARCANO, 0.12 + 0.12 * late))
+		_brillo(c, r * 1.4, Color(ARCANO, 0.06 + 0.06 * late))
 	# Las runas, de atras a delante (las de detras de la cabeza, mas apagadas).
 	var orden: Array = []
-	for i in MARCAS:
-		var ang: float = -PI * 0.5 + TAU * float(i) / MARCAS + giro
+	for i in marcas:
+		var ang: float = -PI * 0.5 + float(_sitio[i]) + giro
 		orden.append([sin(ang), i, ang])
 	orden.sort_custom(func(a, b): return float(a[0]) < float(b[0]))
 	for o in orden:
 		var i: int = int(o[1])
 		var ang: float = float(o[2])
-		var p: Vector2 = c + Vector2(cos(ang) * r, sin(ang) * r * 0.35)
+		var p: Vector2 = c + Vector2(cos(ang) * r, sin(ang) * r * APLASTA)
 		var delante: float = 0.55 + 0.45 * (0.5 + 0.5 * sin(ang))
 		var ta: float = float(_aparece[i])
-		if ta < 0.0:
-			_glifo(p, i, 1.0, Color(ARCANO, 0.10 * delante))   # el hueco: la runa que falta, apenas insinuada
-			continue
 		var k: float = clampf(ta / T_APARECE, 0.0, 1.0)
 		var escala: float = lerpf(1.7, 1.0, k * k)
 		var col: Color = ARCANO_CLARO.lerp(ARCANO, k)
@@ -145,9 +152,9 @@ func _estallido(c: Vector2, r: float) -> void:
 	_onda(pies, maxf(4.0, radio_estallido * sale), Color(ARCANO, 0.55 * (1.0 - k)))
 	# Las runas despedidas hacia fuera, girando y apagandose.
 	for i in MARCAS:
-		var ang: float = -PI * 0.5 + TAU * float(i) / MARCAS + _t * 1.6
+		var ang: float = -PI * 0.5 + float(_sitio[i]) + _giro
 		var dir := Vector2(cos(ang), sin(ang) * 0.6 - 0.4)
-		var p: Vector2 = c + Vector2(cos(ang) * r, sin(ang) * r * 0.35) + dir * 34.0 * sale
+		var p: Vector2 = c + Vector2(cos(ang) * r, sin(ang) * r * APLASTA) + dir * 34.0 * sale
 		_glifo(p, i, 1.0 + 0.4 * k, Color(ARCANO_CLARO.lerp(ARCANO, k), 1.0 - k))
 
 
@@ -161,11 +168,6 @@ func _glifo(p: Vector2, i: int, escala: float, col: Color) -> void:
 		for x in fila.length():
 			if fila[x] == "#":
 				_capa.draw_rect(Rect2(o + Vector2(x, y) * lado, Vector2(lado, lado)), col)
-
-
-# LA BANDA de la corona: un anillo relleno aplastado (como el halo del Escudo de luz).
-func _banda(c: Vector2, r: float, col: Color) -> void:
-	_anillo(c, r * 1.15, r * 0.85, 0.35, col)
 
 
 # LA ONDA del estallido, en el suelo: anillo relleno mas aplastado, con el borde de fuera mas vivo.

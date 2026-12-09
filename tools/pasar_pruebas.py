@@ -109,6 +109,7 @@ AYUDANTES = {
     "prueba_solo_por_sala_cliente",
     "prueba_sala_pisos_cliente",
     "prueba_town_dos_pisos_b",
+    "prueba_llegada_dos_b",
     "prueba_town_dos_peleas_b",
 }
 
@@ -120,12 +121,14 @@ def es_de_red(nombre: str) -> bool:
                           # (etapa 4, 26/10) el JUGADOR con su sala: dos Godot cada una (tools/prueba_con_jugador.gd)
                           "prueba_magia_cargada_red", "prueba_orden_dibujo", "prueba_barras_registro", "prueba_lista_enemigos", "prueba_huida_lider", "prueba_playtest_exe_04_11", "prueba_carga_piso",
                           "prueba_jugador_no_monta", "prueba_niebla_quieto", "prueba_zona_ajena",
-                          "prueba_arena", "prueba_bd_altf4", "prueba_mut_miconido_espejo", "prueba_mut_polilla_espejo", "prueba_mut_aberracion_espejo",
+                          "prueba_arena", "prueba_bd_altf4", "prueba_mut_miconido_espejo", "prueba_sello_red", "prueba_mut_polilla_espejo", "prueba_mut_aberracion_espejo",
                           "prueba_mut_chupasimas_espejo", "prueba_mut_chillon_espejo", "prueba_mut_acechador_espejo",
                           # (29/10) los canales y la barrera con un rele que pierde paquetes (puertos fijos)
                           "prueba_canales_perdidas",
                           # (06/12) magias del mapa por la sala: pareja con B
                           "prueba_escudo_luz_red",
+                          # (08/12) los dos llegando delante de la escalera de la pared, con la misma despensa
+                          "prueba_llegada_dos",
                           # (06/12) va con prueba_con_jugador (sala y jugador): iba con las normales y se colgaba
                           "prueba_tope_piso",
                           # (07/12) la mudanza: sala y dos jugadores
@@ -164,6 +167,7 @@ COMO_SE_LANZA = {
     "prueba_town_zona_ajena": NUBE_LOCAL,
     "prueba_town_baul_red": NUBE_LOCAL,
     "prueba_town_dos_pisos": NUBE_LOCAL,
+    "prueba_llegada_dos": NUBE_LOCAL,
     "prueba_town_dos_peleas": NUBE_LOCAL,
     "prueba_escudo_luz_red": NUBE_LOCAL,
     "prueba_town_crias_red": NUBE_LOCAL,
@@ -193,7 +197,8 @@ COMO_SE_LANZA = {
     "prueba_niebla_quieto": NUBE_LOCAL,
     "prueba_zona_ajena": NUBE_LOCAL,
     "prueba_arena": NUBE_LOCAL,
-    "prueba_mut_miconido_espejo": NUBE_LOCAL,   # (09/11) los florecidos vistos desde el cliente, por su sala
+    "prueba_mut_miconido_espejo": NUBE_LOCAL,
+    "prueba_sello_red": NUBE_LOCAL,   # (07/12) el Sello arcano visto desde el cliente, por su sala   # (09/11) los florecidos vistos desde el cliente, por su sala
     "prueba_mut_polilla_espejo": NUBE_LOCAL,    # (12/11) la polilla y sus mutantes vistas desde el cliente, por su sala
     "prueba_mut_aberracion_espejo": NUBE_LOCAL, # (13/11) la aberracion y sus mutantes vistos desde el cliente, por su sala
     "prueba_mut_chupasimas_espejo": NUBE_LOCAL, # (18/11) la chupasimas y sus mutantes vistas desde el cliente, por su sala

@@ -175,10 +175,42 @@ func _pelea() -> Node:
 
 
 func _hacer_orden(orden: String, nombre: String) -> String:
+	# (07/12) PARA LAS FOTOS DE UN PISO (tools/ver_piso_cueva): se cierran las peleas y se van todos los bichos (al salir del
+	# arbol avisan a los espejos con baja_enemigo). Va antes de mirar la pelea: no la necesita.
+	if orden == "vaciar_piso":
+		for pe in Net.peleas._peleas.values():
+			if is_instance_valid(pe):
+				Net.peleas.cerrar_pelea([], pe)
+		var n: int = 0
+		for e in get_tree().get_nodes_in_group("enemy"):
+			e.queue_free()
+			n += 1
+		return "vaciado_%d" % n
 	var p: Node = _pelea()
 	if p == null:
 		return "sin_pelea"
 	match orden:
+		# (07/12) EL SELLO ARCANO (prueba_sello_red): se lo pone el Pulso (con su nodo) a un bicho, y luego un golpe por turno.
+		"sello_poner":
+			var sp: SpellData = preload("res://scripts/core/mejoras.gd").montar(load("res://resources/spells/pulso_menor.tres"),
+				["alcance_largo", "atraviesa", "rebote_a", "sello_arcano"]) as SpellData
+			for c in p._enemies:
+				var e: Combatant = c
+				if e.is_alive():
+					p.magia.nodos_magia.pulso.sello.poner(sp, e, 40.0, p._aliados[0])
+					p.espejo.atb_red._difundir()   # (en el juego la foto sale tras el golpe; aqui no hay golpe)
+					return ("ok:" + e.nombre) if e.has_status(StatusEffects.Id.SELLO_ARCANO) else "no_prende"
+			return "sin_bicho"
+		"sello_golpe":
+			for c in p._enemies:
+				var e: Combatant = c
+				if e.is_alive() and e.has_status(StatusEffects.Id.SELLO_ARCANO):
+					p.magia.nodos_magia.pulso.sello._al_turno(null)
+					e.take_damage(1.0)
+					p.espejo.atb_red._difundir()
+					var st = e.get_status(StatusEffects.Id.SELLO_ARCANO)
+					return ("runas:%d" % int(st.extras.get("sello_runas", 0))) if st != null else "estalla"
+			return "sin_sello"
 		"preparar":
 			# Que no se acabe sola: todos con muchisima vida.
 			for c in p._aliados + p._enemies:
@@ -372,6 +404,63 @@ func _hacer_orden(orden: String, nombre: String) -> String:
 				p._update_hp()
 				return "ok:" + vic_l.nombre
 			return "sin_cazador"
+		"aliado_cargar", "aliado_empujar":
+			# (08/12, prueba_carga_sigue_red) EL PRIMERO DE LOS TUYOS empieza a cargar el Disparo cargado apuntando 100 px a su
+			# derecha (su huella de carga queda pintada), y luego algo le EMPUJA 60 px hacia abajo: su huella tiene que irse con el.
+			for a in p._aliados:
+				var al: Combatant = a
+				if not al.is_alive():
+					continue
+				var tm_c = p.turno_mapa
+				if orden == "aliado_cargar":
+					tm_c.apunte = tm_c.pies_de(al) + Vector2(100.0, 0.0)
+					tm_c._hay_apunte = true
+					tm_c._hay_apunte_mueve = false
+					tm_c.ataque_enemigo.guardar_carga(al, load("res://resources/abilities/disparo_cargado.tres"))
+				else:
+					tm_c._colocar(al, tm_c.cuerpo_de(al), tm_c.pos_de(al) + Vector2(0.0, 60.0))
+				return "ok:" + al.nombre
+			return "sin_aliado"
+		"brotar":
+			# (08/12, prueba_brotado_red) EL PRIMER SLIME pasa a dividirse al morir (como el brotado) y se queda a 1 de vida:
+			# el primer golpe de los tuyos lo mata y le salen sus dos crias.
+			for c in p._enemies:
+				var e: Combatant = c
+				if e.is_alive():
+					e.se_divide = true
+					e._dividido = false
+					if e.sprite_res == "":
+						e.sprite_res = "res://scenes/actors/enemy/slime.tres"
+					e.current_hp = 1.0
+					p._update_hp()
+					p.espejo.atb_red._difundir()
+					return "ok:" + e.nombre
+			return "sin_bicho"
+		"escarabajo_rodar", "escarabajo_cargar":
+			# (08/12, prueba_rodante_red) EL ESCARABAJO suelta la Embestida rodante (sin cargar) desde 130 px a la izquierda del primero
+			# de los tuyos: en el cliente la bola tiene que rodar A LA VEZ que sale su rastro.
+			var vic_r: Combatant = null
+			for a in p._aliados:
+				if a.is_alive():
+					vic_r = a
+					break
+			for c in p._enemies:
+				var e: Combatant = c
+				if not (e.is_alive() and e.nombre.to_lower().contains("escarabajo") and vic_r != null):
+					continue
+				var tm_r = p.turno_mapa
+				tm_r._colocar(e, tm_r.cuerpo_de(e), tm_r.pos_de(vic_r) + Vector2(-130.0, 0.0))   # de LADO: rueda en horizontal
+				var ab_r: AbilityData = (load("res://resources/abilities/escarabajo_rodar.tres") as AbilityData).duplicate()
+				if orden == "escarabajo_cargar":   # (como en la partida: se hace bola y suelta en su turno siguiente)
+					# LA DE VERDAD, no una copia: el cliente reconoce la habilidad por su archivo (sin el, ni bola ni rodar).
+					p.enemigos.invocar._enemy_begin_charge(e, load("res://resources/abilities/escarabajo_rodar.tres"), vic_r)
+					return "ok:" + vic_r.nombre
+				ab_r.carga_turnos = 0
+				e.charging = null
+				print("[S] dato rodar_t=%d" % Time.get_ticks_msec())
+				p.enemigos._enemy_use_ability(e, ab_r, vic_r)
+				return "ok:" + vic_r.nombre
+			return "sin_escarabajo"
 		"acechador_esconder":
 			# (20/11) La Sombra sin rostro se funde en las sombras: en el cliente su cuerpo se va (y no deja ver su circulo).
 			for c in p._enemies:

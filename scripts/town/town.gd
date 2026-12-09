@@ -428,7 +428,11 @@ func _colocar_jugador() -> void:
 	# RECOLOCAR y no mover a pelo: el sequito se sembro en el _ready del jugador, en el sitio donde lo
 	# deja la escena y antes de que existiera el pueblo. Moviendolo a pelo, la fila se quedaba alli (ver
 	# party_trail.teletransportar).
-	if jugador.has_method("recolocar"):
+	if not _de_la_arena and donde == PuebloPlano.aparicion_px():
+		# (08/12, el jefe: "en la superficie igual") saliendo de la mazmorra: el grupo en FORMACION delante de la caracol
+		# de la plaza, mirando hacia la plaza (abajo), como al llegar a un piso (llegada_formacion.gd)
+		preload("res://scripts/actors/player/llegada_formacion.gd").colocar(jugador, null, donde - Vector2(0.0, 34.0), Vector2.DOWN)
+	elif jugador.has_method("recolocar"):
 		jugador.recolocar(donde)
 	else:
 		jugador.global_position = donde

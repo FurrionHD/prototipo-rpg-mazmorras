@@ -53,8 +53,8 @@ const ALTO_BARRA_MINI := 5.0
 # El hueco de los chips, y a que escala se dibujan dentro. Se escala el ENVOLTORIO en vez de tocar
 # StatusChip.crear porque los chips se borran y se rehacen en CADA _update_hp (ver
 # combat_efectos._refrescar_chips): lo que se le haga a un chip suelto no dura ni un golpe.
-const ALTO_CHIPS_MINI := 14.0
-const ESCALA_CHIPS_MINI := 0.7
+const ALTO_CHIPS_MINI := 24.0   # (08/12) el chip de la carga entero (24 px): a 14 se cortaba
+const ESCALA_CHIPS_MINI := 1.0   # (08/12) ya solo va la carga, y tiene que leerse bien
 
 var _capa: Control = null
 var _fichas: Array = []   # [{bloque: Dictionary, cuerpo: Node2D}]
@@ -181,6 +181,7 @@ func _mudar(bloque: Dictionary, cuerpo: Node2D) -> void:
 		hueco.custom_minimum_size = Vector2.ZERO
 
 	var ficha: Dictionary = {"bloque": bloque, "cuerpo": cuerpo}
+	bloque["en_mapa"] = true   # (08/12) encima del bicho solo su carga (combat_efectos._refrescar_chips)
 	# AL BICHO SE LE PULSA ENCIMA. En la fila eso lo hacia el hueco del sprite, que aqui no existe:
 	# el bicho lo pinta el mapa, y el mapa no es un Control, asi que no recibe clics de interfaz. Se
 	# le pone delante un cristal del tamaño de su cuerpo, invisible y sin nada dentro, que se coloca
@@ -446,6 +447,15 @@ func _poner_mini(ficha: Dictionary, mini: bool) -> void:
 	var hp: Control = bloque.get("hp")
 	if is_instance_valid(hp):
 		hp.custom_minimum_size.y = ALTO_BARRA_MINI if mini else _pantalla.figuras.ALTO_BARRA_HP
+		# (08/12, el jefe: "la barra de encima del enemigo no representa la vida real: compara con la de la derecha") el
+		# relleno de pixel tiene bordes y por eso un ANCHO MINIMO: en 41 px, un 14 % de vida se pintaba como un 40 %. Encima
+		# del bicho va un relleno plano sin margenes, que mide justo lo que le queda.
+		if mini:
+			var plano := StyleBoxFlat.new()
+			plano.bg_color = Color(0.82, 0.82, 0.82, 1.0)
+			hp.add_theme_stylebox_override("fill", plano)
+		else:
+			hp.add_theme_stylebox_override("fill", preload("res://scripts/ui/hud_estilo.gd").caja_barra_relleno())
 	# Las cifras dentro de la barra no caben en 5 px de alto, y ademas son ruido: lo que dice la
 	# barrita es "cuanto le queda", no "cuanto exactamente".
 	var barras = bloque.get("barras")   # (01/12) en mini, solo la del Aturdido y fina
@@ -455,6 +465,13 @@ func _poner_mini(ficha: Dictionary, mini: bool) -> void:
 	if is_instance_valid(hp_lbl):
 		hp_lbl.visible = not mini
 
+	# (08/12, el jefe: "sobra mucho espacio entre el chip y la vida") encima del bicho, las filas casi pegadas.
+	var vbox: Control = bloque.get("vbox")
+	if is_instance_valid(vbox):
+		if mini:
+			vbox.add_theme_constant_override("separation", 1)
+		else:
+			vbox.remove_theme_constant_override("separation")
 	var chips_wrap: Control = bloque.get("chips_wrap")
 	if is_instance_valid(chips_wrap):
 		chips_wrap.custom_minimum_size.y = ALTO_CHIPS_MINI if mini else _pantalla.figuras.ALTO_CHIPS

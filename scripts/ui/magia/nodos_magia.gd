@@ -63,7 +63,7 @@ func mult_golpe(spell: SpellData, o: Combatant) -> float:
 
 # Tras un golpe que ha entrado (y sus estados): el ESPASMO (al que ya estaba electrizado, cargas de Aturdido) y el
 # PARAISO DEL MAZON (su Electrizado lo deja mas facil de controlar).
-func tras_golpe(spell: SpellData, o: Combatant) -> void:
+func tras_golpe(spell: SpellData, o: Combatant, dmg: float = 0.0) -> void:
 	if not o.is_alive():
 		return
 	if spell.espasmo > 0 and _tenia_rayo and not o.es_inmune(StatusEffects.Id.ATURDIDO):
@@ -72,7 +72,7 @@ func tras_golpe(spell: SpellData, o: Combatant) -> void:
 		else:
 			_pantalla._log_extra("⚡ %s sufre un espasmo (%s)." % [_pantalla._etq(o), o.texto_barra(StatusEffects.Id.ATURDIDO)])
 	_electrizado_fuerte(spell, o)
-	pulso.tras_golpe(spell, o)
+	pulso.tras_golpe(spell, o, dmg)
 
 
 func _electrizado_fuerte(spell: SpellData, o: Combatant) -> void:

@@ -11,137 +11,131 @@ f1 Slime venenoso hp=38.950 mp=20.462 en=0.000
 f56 LOG ¡Turno de Heroe! Elige una acción.
 f59 LOG Heroe golpea con los puños e inflige 6,54 de daño.
 f59 Slime hp=26.410 mp=20.462 en=0.000
-f109 LOG ¡Turno de Bibi! Elige una acción.
-f112 LOG Bibi golpea con los puños e inflige 6,2 de daño.
-f112 Slime hp=20.209 mp=20.462 en=0.000
-f160 LOG ⏳ 5. Slime venenoso prepara Placaje corrosivo. ¡Apártate! Si queda Aturdido, se interrumpe.
-f192 LOG ⏳ 3. Jabalí prepara Pisotón. ¡Apártate! Si queda Aturdido, se interrumpe.
-f224 LOG ¡Turno de Coco! Elige una acción.
-f227 LOG Coco golpea con los puños e inflige 5,86 de daño.
-f227 Slime hp=14.347 mp=20.462 en=0.000
-f307 LOG ¡Turno de Dado! Elige una acción.
-f310 LOG Dado golpea con los puños e inflige 5,63 de daño.
-f310 Slime hp=8.721 mp=20.462 en=0.000
-f358 LOG ⏳ 2. Rata de mazmorra prepara Frenesí de dentelladas. ¡Apártate! Si queda Aturdido, se interrumpe.
-f391 LOG ⏳ 4. Trent prepara Savia corrosiva. ¡Apártate! Si queda Aturdido, se interrumpe.
-f425 LOG ⏳ 1. Slime prepara Reventón. ¡Apártate! Si queda Aturdido, se interrumpe.
-f474 LOG … 15,65 de daño en total: Heroe (3,95), Bibi (3,55), Coco (3,93), Dado (4,21)  Causa Débil ×2, Veneno ×2.
-f474 Heroe hp=59.546 mp=20.660 en=100.000
-f474 Bibi hp=59.946 mp=20.660 en=100.000
-f474 Coco hp=59.572 mp=20.660 en=100.000
-f474 Dado hp=59.288 mp=20.660 en=100.000
-f554 LOG … 18,87 de daño en total: Heroe (0), Bibi (3,91), Coco (7,53), Dado (7,43)
-f554 Bibi hp=56.036 mp=20.660 en=100.000
-f554 Coco hp=52.043 mp=20.660 en=100.000
-f554 Dado hp=51.861 mp=20.660 en=100.000
-f628 LOG ⚡ 2. Rata de mazmorra se prepara para Frenesí de dentelladas. ¡Prepárate! Si queda Aturdido, se interrumpe.
-f663 LOG … 18,28 de daño en total: Heroe (0), Bibi (5,71), Coco (6,49), Dado (6,07)  Causa Veneno ×2.
-f663 Bibi hp=50.325 mp=20.660 en=100.000
-f663 Coco hp=45.550 mp=20.660 en=100.000
-f663 Dado hp=45.787 mp=20.660 en=100.000
-f741 LOG ⚡ 1. Slime se prepara para Reventón. ¡Prepárate! Si queda Aturdido, se interrumpe.
-f784 LOG ¡Turno de Heroe! Elige una acción.
-f787 LOG Heroe golpea con los puños e inflige 4,92 de daño.
-f787 Slime hp=3.799 mp=20.462 en=0.000
-f841 LOG ¡Turno de Bibi! Elige una acción.
-f841 Bibi hp=47.325 mp=20.660 en=100.000
-f844 LOG Bibi golpea con los puños e inflige 5,56 de daño.
-f844 Slime hp=0.000 mp=20.462 en=0.000
-f899 LOG ¡Turno de Coco! Elige una acción.
-f899 Coco hp=39.550 mp=20.660 en=100.000
-f902 LOG Coco golpea con los puños e inflige 4,54 de daño.
-f902 Rata de mazmorra hp=19.861 mp=20.363 en=0.000
-f988 LOG ¡Turno de Dado! Elige una acción.
-f988 Dado hp=42.787 mp=20.660 en=100.000
-f991 LOG ¡Crítico! Dado golpea con los puños e inflige 7 de daño. 💥
-f991 Rata de mazmorra hp=12.857 mp=20.363 en=0.000
-f1040 LOG ⏳ 5. Slime venenoso prepara Escupitajo tóxico. ¡Apártate! Si queda Aturdido, se interrumpe.
-f1076 LOG ⏳ 3. Jabalí prepara Embestida. ¡Apártate! Si queda Aturdido, se interrumpe.
-f1116 LOG … 7,14 de daño en total: Heroe (2,75), Bibi (1,37), Coco (1,58), Dado (1,44)  Causa Sangrado ×3.
-f1116 Heroe hp=56.793 mp=20.660 en=100.000
-f1116 Bibi hp=45.953 mp=20.660 en=100.000
-f1116 Coco hp=37.974 mp=20.660 en=100.000
-f1116 Dado hp=41.352 mp=20.660 en=100.000
-f1200 LOG ⏳ 4. Trent prepara Raíces atenazantes. ¡Apártate! Si queda Aturdido, se interrumpe.
-f1241 LOG … 13,89 de daño en total: Heroe (3,33), Bibi (3,27), Coco (3,5), Dado (3,78)  Causa Veneno ×3.
-f1241 Heroe hp=53.459 mp=20.660 en=100.000
-f1241 Bibi hp=42.681 mp=20.660 en=100.000
-f1241 Coco hp=34.479 mp=20.660 en=100.000
-f1241 Dado hp=37.567 mp=20.660 en=100.000
-f1293 LOG ¡Turno de Heroe! Elige una acción.
-f1293 Heroe hp=49.959 mp=20.660 en=100.000
-f1296 LOG Heroe golpea con los puños e inflige 4,83 de daño.
-f1296 Rata de mazmorra hp=8.025 mp=20.363 en=0.000
-f1349 LOG … 30,98 de daño en total: Heroe (7,98), Bibi (8,01), Coco (6,75), Dado (8,24)  Causa Aturdido ×2.
-f1349 Heroe hp=41.977 mp=20.660 en=100.000
-f1349 Bibi hp=34.669 mp=20.660 en=100.000
-f1349 Coco hp=27.734 mp=20.660 en=100.000
-f1349 Dado hp=29.328 mp=20.660 en=100.000
-f1409 LOG Bibi pierde el turno: está Aturdido. 💫
-f1409 Bibi hp=28.669 mp=20.660 en=100.000
-f1452 LOG Coco pierde el turno: está Aturdido. 💫
-f1452 Coco hp=21.234 mp=20.660 en=100.000
-f1484 LOG … 2,65 de daño en total: Heroe (0), Bibi (0), Coco (2,65), Dado (0)  Causa Enraizado.
-f1484 Coco hp=18.582 mp=20.660 en=100.000
-f1594 LOG ¡Turno de Dado! Elige una acción.
-f1594 Dado hp=22.828 mp=20.660 en=100.000
-f1597 LOG Dado golpea con los puños e inflige 5,8 de daño.
-f1597 Rata de mazmorra hp=2.230 mp=20.363 en=0.000
-f1656 LOG 2. Rata de mazmorra no llega a nadie y se queda a la espera.
-f1697 LOG ¡Turno de Heroe! Elige una acción.
-f1697 Heroe hp=35.477 mp=20.660 en=100.000
-f1700 LOG Heroe golpea con los puños e inflige 5,17 de daño.
-f1700 Rata de mazmorra hp=0.000 mp=20.363 en=0.000
-f1749 LOG ⏳ 5. Slime venenoso prepara Rociada corrosiva. ¡Apártate! Si queda Aturdido, se interrumpe.
-f1789 LOG ⏳ 3. Jabalí prepara Cornada. ¡Apártate! Si queda Aturdido, se interrumpe.
-f1823 LOG ¡Turno de Bibi! Elige una acción.
-f1823 Bibi hp=22.669 mp=20.660 en=100.000
-f1826 LOG Bibi golpea con los puños e inflige 5,55 de daño.
-f1826 Jabalí hp=49.649 mp=20.363 en=0.000
-f1889 LOG ¡Turno de Coco! Elige una acción.
-f1889 Coco hp=12.082 mp=20.660 en=100.000
-f1892 LOG Coco golpea con los puños e inflige 4,2 de daño.
-f1892 Jabalí hp=45.452 mp=20.363 en=0.000
-f1970 LOG … 15,06 de daño en total: Heroe (4,35), Bibi (4,12), Coco (4,25), Dado (2,33)  Causa Pegajoso ×6, Veneno ×3.
-f1970 Heroe hp=31.125 mp=20.660 en=100.000
-f1970 Bibi hp=18.544 mp=20.660 en=100.000
-f1970 Coco hp=7.831 mp=20.660 en=100.000
-f1970 Dado hp=20.498 mp=20.660 en=100.000
-f2028 LOG ⏳ 4. Trent prepara Ramazo. ¡Apártate! Si queda Aturdido, se interrumpe.
-f2069 LOG … 18,85 de daño en total: Heroe (4,51), Bibi (4,73), Coco (5,01), Dado (4,6)  Causa Vulnerable ×2.
-f2069 Heroe hp=26.615 mp=20.660 en=100.000
-f2069 Bibi hp=13.812 mp=20.660 en=100.000
-f2069 Coco hp=2.821 mp=20.660 en=100.000
-f2069 Dado hp=15.899 mp=20.660 en=100.000
-f2127 LOG ¡Turno de Dado! Elige una acción.
-f2127 Dado hp=9.399 mp=20.660 en=100.000
-f2130 LOG Dado golpea con los puños e inflige 5,44 de daño.
-f2130 Jabalí hp=40.008 mp=20.363 en=0.000
-f2189 LOG ¡Turno de Heroe! Elige una acción.
-f2189 Heroe hp=20.115 mp=20.660 en=100.000
-f2192 LOG Heroe golpea con los puños e inflige 5,89 de daño.
-f2192 Jabalí hp=34.119 mp=20.363 en=0.000
-f2245 LOG Coco cae derrotado. 💀
-f2245 Bibi hp=7.440 mp=20.660 en=100.000
-f2245 Coco hp=0.000 mp=20.660 en=100.000
-f2245 Dado hp=3.094 mp=20.660 en=100.000
-f2317 LOG ¡Turno de Bibi! Elige una acción.
-f2317 Bibi hp=1.440 mp=20.660 en=100.000
-f2320 LOG Bibi golpea con los puños e inflige 5,99 de daño.
-f2320 Jabalí hp=28.126 mp=20.363 en=0.000
-f2380 LOG ⏳ 5. Slime venenoso prepara Placaje corrosivo. ¡Apártate! Si queda Aturdido, se interrumpe.
-f2425 LOG ⏳ 3. Jabalí prepara Pisotón. ¡Apártate! Si queda Aturdido, se interrumpe.
-f2471 LOG ¡Turno de Heroe! Elige una acción.
-f2471 Heroe hp=14.115 mp=20.660 en=100.000
-f2474 LOG Heroe golpea con los puños e inflige 5,84 de daño.
-f2474 Jabalí hp=22.285 mp=20.363 en=0.000
-f2523 LOG Dado cae derrotado. 💀
-f2523 Heroe hp=9.644 mp=20.660 en=100.000
-f2523 Bibi hp=0.000 mp=20.660 en=100.000
-f2523 Dado hp=0.000 mp=20.660 en=100.000
-f2591 LOG ⏳ 4. Trent prepara Savia corrosiva. ¡Apártate! Si queda Aturdido, se interrumpe.
-f2626 LOG … 8,83 de daño en total (aciertan 2 de 2 golpes).
-f2626 Heroe hp=0.811 mp=20.660 en=100.000
-f2724 LOG Todo el grupo ha caído en combate... 💀
-f2724 Heroe hp=0.000 mp=20.660 en=100.000
-FIN f2724 estado=3
+f118 LOG ¡Turno de Bibi! Elige una acción.
+f121 LOG Bibi golpea con los puños e inflige 6,2 de daño.
+f121 Slime hp=20.209 mp=20.462 en=0.000
+f178 LOG ⏳ 5. Slime venenoso prepara Placaje corrosivo. ¡Apártate! Si queda Aturdido, se interrumpe.
+f210 LOG ⏳ 3. Jabalí prepara Pisotón. ¡Apártate! Si queda Aturdido, se interrumpe.
+f242 LOG ¡Turno de Coco! Elige una acción.
+f245 LOG Coco golpea con los puños e inflige 5,86 de daño.
+f245 Slime hp=14.347 mp=20.462 en=0.000
+f340 LOG ¡Turno de Dado! Elige una acción.
+f343 LOG Dado golpea con los puños e inflige 5,72 de daño.
+f343 Slime hp=8.630 mp=20.462 en=0.000
+f400 LOG ⏳ 2. Rata de mazmorra prepara Frenesí de dentelladas. ¡Apártate! Si queda Aturdido, se interrumpe.
+f433 LOG ⏳ 4. Trent prepara Savia corrosiva. ¡Apártate! Si queda Aturdido, se interrumpe.
+f467 LOG ⏳ 1. Slime prepara Reventón. ¡Apártate! Si queda Aturdido, se interrumpe.
+f516 LOG … 15,49 de daño en total: Heroe (4,03), Bibi (3,81), Coco (4,17), Dado (3,48)  Causa Débil ×4, Veneno ×2.
+f516 Heroe hp=59.466 mp=20.660 en=100.000
+f516 Bibi hp=59.691 mp=20.660 en=100.000
+f516 Coco hp=59.333 mp=20.660 en=100.000
+f516 Dado hp=60.024 mp=20.660 en=100.000
+f596 LOG … 22,77 de daño en total: Heroe (4,07), Bibi (7,43), Coco (3,55), Dado (7,72)
+f596 Heroe hp=55.392 mp=20.660 en=100.000
+f596 Bibi hp=52.264 mp=20.660 en=100.000
+f596 Coco hp=55.787 mp=20.660 en=100.000
+f596 Dado hp=52.301 mp=20.660 en=100.000
+f670 LOG ⚡ 2. Rata de mazmorra se prepara para Frenesí de dentelladas. ¡Prepárate! Si queda Aturdido, se interrumpe.
+f705 LOG … 19,35 de daño en total: Heroe (6,61), Bibi (6,07), Coco (6,66), Dado (0)  Causa Veneno.
+f705 Heroe hp=48.779 mp=20.660 en=100.000
+f705 Bibi hp=46.189 mp=20.660 en=100.000
+f705 Coco hp=49.128 mp=20.660 en=100.000
+f783 LOG ⚡ 1. Slime se prepara para Reventón. ¡Prepárate! Si queda Aturdido, se interrumpe.
+f826 LOG ¡Turno de Heroe! Elige una acción.
+f826 Heroe hp=45.779 mp=20.660 en=100.000
+f829 LOG Heroe golpea con los puños e inflige 4,44 de daño.
+f829 Slime hp=4.185 mp=20.462 en=0.000
+f892 LOG ¡Turno de Bibi! Elige una acción.
+f892 Bibi hp=43.189 mp=20.660 en=100.000
+f895 LOG Bibi golpea con los puños e inflige 5,02 de daño.
+f895 Slime hp=0.000 mp=20.462 en=0.000
+f959 LOG ¡Turno de Coco! Elige una acción.
+f962 LOG ¡Crítico! Coco golpea con los puños e inflige 5,6 de daño. 💥
+f962 Rata de mazmorra hp=18.797 mp=20.363 en=0.000
+f1063 LOG ¡Turno de Dado! Elige una acción.
+f1063 Dado hp=49.301 mp=20.660 en=100.000
+f1066 LOG ¡Crítico! Dado golpea con los puños e inflige 6,74 de daño. 💥
+f1066 Rata de mazmorra hp=12.060 mp=20.363 en=0.000
+f1124 LOG ⏳ 5. Slime venenoso prepara Escupitajo tóxico. ¡Apártate! Si queda Aturdido, se interrumpe.
+f1160 LOG ⏳ 3. Jabalí prepara Embestida. ¡Apártate! Si queda Aturdido, se interrumpe.
+f1200 LOG … 9,1 de daño en total: Heroe (2,76), Bibi (3,13), Coco (1,52), Dado (1,69)  Causa Sangrado ×3.
+f1200 Heroe hp=43.022 mp=20.660 en=100.000
+f1200 Bibi hp=40.062 mp=20.660 en=100.000
+f1200 Coco hp=47.609 mp=20.660 en=100.000
+f1200 Dado hp=47.607 mp=20.660 en=100.000
+f1290 LOG ⏳ 4. Trent prepara Raíces atenazantes. ¡Apártate! Si queda Aturdido, se interrumpe.
+f1331 LOG … 15,27 de daño en total: Heroe (3,98), Bibi (3,87), Coco (3,45), Dado (3,97)  Causa Veneno ×4.
+f1331 Heroe hp=39.043 mp=20.660 en=100.000
+f1331 Bibi hp=36.192 mp=20.660 en=100.000
+f1331 Coco hp=44.158 mp=20.660 en=100.000
+f1331 Dado hp=43.637 mp=20.660 en=100.000
+f1383 LOG ¡Turno de Heroe! Elige una acción.
+f1383 Heroe hp=32.543 mp=20.660 en=100.000
+f1386 LOG ¡Crítico! Heroe golpea con los puños e inflige 6,52 de daño. 💥
+f1386 Rata de mazmorra hp=5.538 mp=20.363 en=0.000
+f1448 LOG … 30,31 de daño en total: Heroe (7,25), Bibi (7), Coco (9,47), Dado (6,59)  Causa Aturdido.
+f1448 Heroe hp=25.296 mp=20.660 en=100.000
+f1448 Bibi hp=29.192 mp=20.660 en=100.000
+f1448 Coco hp=34.687 mp=20.660 en=100.000
+f1448 Dado hp=37.044 mp=20.660 en=100.000
+f1508 LOG ¡Turno de Bibi! Elige una acción.
+f1508 Bibi hp=22.692 mp=20.660 en=100.000
+f1511 LOG Bibi golpea con los puños e inflige 5,29 de daño.
+f1511 Rata de mazmorra hp=0.248 mp=20.363 en=0.000
+f1579 LOG ¡Turno de Coco! Elige una acción.
+f1579 Coco hp=31.187 mp=20.660 en=100.000
+f1582 LOG Coco golpea con los puños e inflige 4,81 de daño.
+f1582 Rata de mazmorra hp=0.000 mp=20.363 en=0.000
+f1673 LOG … 8,92 de daño en total: Heroe (0), Bibi (3,11), Coco (2,96), Dado (2,85)  Causa Enraizado ×2.
+f1673 Bibi hp=19.579 mp=20.660 en=100.000
+f1673 Coco hp=28.228 mp=20.660 en=100.000
+f1673 Dado hp=34.198 mp=20.660 en=100.000
+f1783 LOG Dado pierde el turno: está Aturdido. 💫
+f1783 Dado hp=28.198 mp=20.660 en=100.000
+f1836 LOG ¡Turno de Heroe! Elige una acción.
+f1836 Heroe hp=18.796 mp=20.660 en=100.000
+f1839 LOG Heroe golpea con los puños e inflige 4,43 de daño.
+f1839 Jabalí hp=50.771 mp=20.363 en=0.000
+f1897 LOG ⏳ 5. Slime venenoso prepara Rociada corrosiva. ¡Apártate! Si queda Aturdido, se interrumpe.
+f1937 LOG ⏳ 3. Jabalí prepara Pisotón. ¡Apártate! Si queda Aturdido, se interrumpe.
+f1971 LOG ¡Turno de Bibi! Elige una acción.
+f1971 Bibi hp=13.079 mp=20.660 en=100.000
+f1974 LOG Bibi golpea con los puños e inflige 4,94 de daño.
+f1974 Jabalí hp=45.830 mp=20.363 en=0.000
+f2046 LOG ¡Turno de Coco! Elige una acción.
+f2046 Coco hp=21.728 mp=20.660 en=100.000
+f2049 LOG Coco golpea con los puños e inflige 4,4 de daño.
+f2049 Jabalí hp=41.430 mp=20.363 en=0.000
+f2142 LOG … 16,07 de daño en total: Heroe (4,16), Bibi (5,27), Coco (4,62), Dado (2,01)  Causa Pegajoso ×7, Veneno ×2.
+f2142 Heroe hp=14.631 mp=20.660 en=100.000
+f2142 Bibi hp=7.807 mp=20.660 en=100.000
+f2142 Coco hp=17.103 mp=20.660 en=100.000
+f2142 Dado hp=26.192 mp=20.660 en=100.000
+f2200 LOG ⏳ 4. Trent prepara Ramazo. ¡Apártate! Si queda Aturdido, se interrumpe.
+f2241 LOG Bibi cae derrotado. 💀
+f2241 Heroe hp=6.685 mp=20.660 en=100.000
+f2241 Bibi hp=0.000 mp=20.660 en=100.000
+f2241 Coco hp=13.037 mp=20.660 en=100.000
+f2241 Dado hp=18.055 mp=20.660 en=100.000
+f2314 LOG ¡Turno de Dado! Elige una acción.
+f2314 Dado hp=12.055 mp=20.660 en=100.000
+f2317 LOG Dado golpea con los puños e inflige 4,15 de daño.
+f2317 Jabalí hp=37.284 mp=20.363 en=0.000
+f2386 LOG ¡Turno de Heroe! Elige una acción.
+f2386 Heroe hp=0.185 mp=20.660 en=100.000
+f2389 LOG Heroe golpea con los puños e inflige 5,01 de daño.
+f2389 Jabalí hp=32.277 mp=20.363 en=0.000
+f2450 LOG Heroe cae derrotado. 💀
+f2450 Heroe hp=0.000 mp=20.660 en=100.000
+f2450 Coco hp=6.274 mp=20.660 en=100.000
+f2450 Dado hp=5.617 mp=20.660 en=100.000
+f2533 LOG ⏳ 5. Slime venenoso prepara Placaje corrosivo. ¡Apártate! Si queda Aturdido, se interrumpe.
+f2575 LOG Coco cae derrotado. 💀
+f2575 Coco hp=0.000 mp=20.660 en=100.000
+f2609 LOG ⏳ 3. Jabalí prepara Cornada. ¡Apártate! Si queda Aturdido, se interrumpe.
+f2656 LOG … 3,6 de daño.  Causa Débil.
+f2656 Dado hp=2.019 mp=20.660 en=100.000
+f2724 LOG ⏳ 4. Trent prepara Savia corrosiva. ¡Apártate! Si queda Aturdido, se interrumpe.
+f2759 LOG Todo el grupo ha caído en combate... 💀
+f2759 Dado hp=0.000 mp=20.660 en=100.000
+FIN f2759 estado=3

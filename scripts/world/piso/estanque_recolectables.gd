@@ -17,7 +17,7 @@ var _fishing_script: GDScript = preload("res://scripts/world/fishing_spot.gd")
 # Tamaño del charco EN CELDAS. Fijo a proposito (no escala con el piso): el minijuego se juega
 # contra el charco, y un charco de tamaño variable cambiaria el tiempo que tardan los peces en
 # cruzarlo de un piso a otro sin que nadie lo haya decidido.
-const ESTANQUE_CELDAS := Vector2i(5, 4)
+const ESTANQUE_CELDAS := Vector2i(9, 6)   # (07/12, el jefe: "el lago muy pequeño para lo que dijimos"; era 5x4. OJO: el ritmo de la pesca)
 # EL LAGO, aparte de _celdas_agua aunque este dentro de ella: `agua` es lo que se PINTA (y ahi el
 # lago y el riachuelo son lo mismo), `lago` es donde se PESCA. Ver Decorado.
 var _celdas_lago: Dictionary = {}
@@ -48,8 +48,25 @@ func _sala_central() -> Rect2i:
 #
 #  "Uno por piso, SIEMPRE" vive entero AQUI: el dia que quiera que sea probabilistico, o que solo
 #  aparezca a partir del piso N, es esta funcion y nada mas.
+# (07/12, el jefe) ¿TIENE LAGO el piso 'piso'? Con 'prob' de la semilla del mundo ('base') y NUNCA EN DOS SEGUIDOS: se mira
+# piso a piso desde el 1 (cada uno sabe si el de arriba lo tuvo sin que nada viaje por la red: todos ven lo mismo).
+static func hay_lago(base: int, piso: int, prob: float) -> bool:
+	var antes: bool = false
+	var ahora: bool = false
+	for n in range(1, maxi(piso, 1) + 1):
+		var rng := RandomNumberGenerator.new()
+		rng.seed = base + n * 7919 + 3141
+		ahora = not antes and rng.randf() < prob
+		antes = ahora
+	return ahora
+
+
 func _elegir_estanque() -> void:
 	if _piso.gen == null or _piso.gen.salas.is_empty():
+		return
+	var base: int = _piso.geometria._semilla_del_piso() - _piso._numero() * 7919
+	if not hay_lago(base, _piso._numero(), float(_piso.lago_prob)):
+		print("[mazmorra] piso ", _piso._piso_construido, ": este piso no tiene lago (", int(_piso.lago_prob * 100.0), " %, nunca dos seguidos)")
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = _piso.geometria._semilla_del_piso() + 2027
@@ -96,6 +113,7 @@ func _crear_estanque() -> void:
 	# seca de dos celdas donde luego no cabe.
 	n.celdas = _celdas_lago
 	n.celdas_hondas = _celdas_hondo
+	n.campo_agua = _piso.get_meta("campo_agua", null)   # (08/12) que los peces no naden fuera del agua que se ve
 	n.tabla = _piso.tabla_peces
 	n.position = _piso.gen.centro_px(_piso._celda_estanque)
 	# Cuelga del PADRE (Main) y no del piso: el piso va a z_index -1 y el agua tiene que verse por
@@ -154,8 +172,18 @@ func _colocar_recolectables() -> void:
 	for c in _piso.avisos_piso._celdas_sumidero:
 		_piso.salon_jefe._ocupada[c] = true
 
-	var plantas: int = _colocar_en_pasillos(rng, _piso.tabla_plantas, _piso.max_plantas_piso, 1)
-	var maderas: int = _colocar_en_pasillos(rng, _piso.tabla_maderas, _piso.max_madera_piso, 2)
+	# (08/12, el jefe: "las plantas de grietas en el suelo de PIEDRA") nunca sobre el musgo: mientras se reparten,
+	# sus celdas cuentan como cogidas (y luego se sueltan para lo demas)
+	var tapado: Array = []
+	for c in _piso.geometria._celdas_musgo:
+		if not _piso.salon_jefe._ocupada.has(c):
+			_piso.salon_jefe._ocupada[c] = true
+			tapado.append(c)
+	var plantas: int = _colocar_en_pasillos(rng, _piso.tabla_plantas, _piso.max_plantas_piso, 1, true, true)
+	for c in tapado:
+		_piso.salon_jefe._ocupada.erase(c)
+	# (08/12, el jefe) la MADERA, en bosquecillos sobre su tierra, no suelta por los pasillos (piso/bosquecillos.gd)
+	var maderas: int = _TBosques.colocar(self, _piso, rng)
 	var vetas: int = _colocar_vetas(rng)
 	# La DESPENSA va la ULTIMA, y el orden importa por DOS razones:
 	#   1) es la que sobra: si el piso se queda sin celdas junto a pared, que la que falte sea una
@@ -179,6 +207,7 @@ func _colocar_recolectables() -> void:
 		maderas, " enredaderas (", _piso._agotados.size(), " ya recolectadas)")
 	print("[mazmorra] despensa: ", sal, " de sal y ", silvestres, " silvestres")
 	print("[mazmorra] carbon: ", carbon, " vetas")
+	_TAmbiente.pintar(_piso)   # (08/12) y la ambientacion, ya con el musgo y lo cogido (piso/ambiente.gd)
 	if _piso.tabla_vetas != null:
 		print("[mazmorra] vetas del piso: ", _piso.tabla_vetas.resumen(_piso._numero()))
 	if _piso.tabla_plantas != null:
@@ -203,7 +232,7 @@ func _colocar_recolectables() -> void:
 # densidad, y un piso el doble de grande tiene que dar el doble. La despensa NO: su tope es un cupo
 # contado (2-3 silvestres y punto), y escalarlo lo convertiria en seis en un piso grande.
 func _colocar_en_pasillos(rng: RandomNumberGenerator, tabla: MaterialTable,
-		tope_base: int, tipo: int, escalar: bool = true) -> int:
+		tope_base: int, tipo: int, escalar: bool = true, abierto: bool = false) -> int:
 	if tabla == null:
 		return 0
 	var tope: int = _piso.escala_piso.escalar_con_el_piso(tope_base) if escalar else tope_base
@@ -215,7 +244,7 @@ func _colocar_en_pasillos(rng: RandomNumberGenerator, tabla: MaterialTable,
 			continue
 		zonas.append(i)
 		cupos.append(clampi((z["celdas"] as Array).size() / maxi(1, _piso.celdas_por_planta), 0, _piso.max_plantas_pasillo))
-	return _repartir_por_rondas(rng, zonas, cupos, tope, tipo)
+	return _repartir_por_rondas(rng, zonas, cupos, tope, tipo, abierto)
 
 
 # EL REPARTO POR RONDAS, para que el tope del piso llegue a TODO el mapa. Antes se llenaba cada zona
@@ -227,7 +256,7 @@ func _colocar_en_pasillos(rng: RandomNumberGenerator, tabla: MaterialTable,
 # uno en cada sitio, luego el segundo... hasta el tope. 'zonas' = indices de gen.zonas, 'cupos' = cuantos
 # caben como mucho en cada una (en paralelo).
 func _repartir_por_rondas(rng: RandomNumberGenerator, zonas: Array, cupos: Array, tope: int,
-		tipo: int) -> int:
+		tipo: int, abierto: bool = false) -> int:
 	var orden: Array = range(zonas.size())
 	for i in range(orden.size() - 1, 0, -1):   # Fisher-Yates con el rng del piso: determinista
 		var j: int = rng.randi_range(0, i)
@@ -246,7 +275,9 @@ func _repartir_por_rondas(rng: RandomNumberGenerator, zonas: Array, cupos: Array
 				return puestas
 			if int(cupos[k]) <= ronda or llenas.has(k):
 				continue
-			var c: Vector2i = _piso.salon_jefe._celda_junto_a_pared(_piso.gen.zonas[int(zonas[k])]["celdas"], rng)
+			var celdas_z: Array = _piso.gen.zonas[int(zonas[k])]["celdas"]
+			# (08/12) las PLANTAS salen de una grieta EN EL SUELO: celda con suelo alrededor, no pegada a la pared
+			var c: Vector2i = _celda_abierta(celdas_z, rng) if abierto else _piso.salon_jefe._celda_junto_a_pared(celdas_z, rng)
 			if c == Vector2i.MAX:
 				llenas[k] = true
 				continue
@@ -254,6 +285,25 @@ func _repartir_por_rondas(rng: RandomNumberGenerator, zonas: Array, cupos: Array
 			if _crear_recolectable(tipo, c):
 				puestas += 1
 	return puestas
+
+
+# Una celda de 'celdas' con sus 8 vecinas de suelo y sin coger (la apunta como cogida); MAX si no la encuentra.
+func _celda_abierta(celdas: Array, rng: RandomNumberGenerator) -> Vector2i:
+	if celdas.is_empty():
+		return Vector2i.MAX
+	for _i in 24:
+		var c: Vector2i = celdas[rng.randi_range(0, celdas.size() - 1)]
+		if _piso.salon_jefe._ocupada.has(c):
+			continue
+		var vale: bool = true
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				if _piso.gen.es_solido(c + Vector2i(dx, dy)):
+					vale = false
+		if vale:
+			_piso.salon_jefe._ocupada[c] = true
+			return c
+	return Vector2i.MAX
 
 
 # VETAS: en las salas MAS LEJANAS, y NUNCA en la de entrada ni en la de la escalera de
@@ -379,17 +429,43 @@ func _tabla_de_tipo(tipo: int) -> MaterialTable:
 # Planta el nodo en el mundo. Separado de _crear_recolectable porque lo llaman DOS sitios: la
 # generacion del piso y el respawn en vivo. 'brotando' = aparece con un fundido (si naciera de
 # golpe delante del jugador cantaria mucho); al generar el piso no hace falta.
+const _TMena := preload("res://scripts/world/mena_aspecto.gd")
+const _TDespensa := preload("res://scripts/world/despensa_aspecto.gd")
+const _TBosques := preload("res://scripts/world/piso/bosquecillos.gd")
+const _TAmbiente := preload("res://scripts/world/piso/ambiente.gd")
+
+
 func _instanciar_nodo(tipo: int, celda: Vector2i, m: MaterialData, brotando: bool) -> void:
 	var nodo = _reco_script.new()   # sin tipar: asi GDScript deja escribirle lo suyo
 	nodo.tipo = tipo
 	nodo.material_data = m
 	nodo.celda = celda
 	nodo.brotando = brotando
+	if tipo == 1:   # (08/12) la planta, de su grieta en la piedra de SU tramo (scripts/world/planta_aspecto.gd)
+		nodo.set_meta("tramo", TerrenoSprites.tramo_de(_piso._piso_estilo()))
+	if tipo == 0 or tipo == 5:   # (08/12) la veta y el carbon salen de SU pared (scripts/world/mena_aspecto.gd)
+		nodo.mena = _TMena.preparar(_piso.gen, celda, _piso._piso_estilo())
+		if tipo == 5:
+			nodo.mena["metal"] = "carbon"
+	if tipo == 3 or tipo == 4:   # (08/12) la sal y los silvestres: los de pared, pegados como una veta (despensa_aspecto.gd)
+		nodo.set_meta("tramo", TerrenoSprites.tramo_de(_piso._piso_estilo()))
+		# todos miran de que lado esta la pared: los de pared para pegarse a ella y los del suelo para apartarse
+		nodo.mena = _TMena.preparar(_piso.gen, celda, _piso._piso_estilo())
 	# Cuelgan del PADRE del piso (junto al jugador), no del piso: si no, heredan su z_index
 	# de -1 y se dibujan por debajo del suelo.
 	var mundo: Node = _piso.get_parent()
 	if mundo == null:
 		mundo = _piso
+	# (08/12, el jefe: "problema con este arbol y su ordenacion") los ARBOLES, en un contenedor que los ordena por su pie:
+	# el de mas abajo se pinta delante (si no, iban en el orden en que nacian y uno de atras tapaba al de delante).
+	if tipo == 2:
+		var bosque: Node = mundo.get_node_or_null("ArbolesOrdenados")
+		if bosque == null:
+			bosque = Node2D.new()
+			bosque.name = "ArbolesOrdenados"
+			(bosque as Node2D).y_sort_enabled = true
+			mundo.add_child(bosque)
+		mundo = bosque
 	mundo.add_child(nodo)
 	nodo.global_position = _piso.gen.centro_px(celda)
 

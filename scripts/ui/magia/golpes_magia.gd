@@ -112,7 +112,7 @@ func _resolver_golpes_hechizo(spell: SpellData, objetivo: Combatant, foco: float
 			# En multi-objetivo el log lo escribe _log_hechizo de una sentada: aqui callamos.
 			_mag.estado_magia._aplicar_estado_hechizo(spell, objetivo, elem, not multi, anunciados,
 				spell.es_multiobjetivo(), aplicados, dmg)
-		_mag.nodos_magia.tras_golpe(spell, objetivo)
+		_mag.nodos_magia.tras_golpe(spell, objetivo, dmg)
 	# LAS DRUSAS lo devuelven de una vez, al acabar el hechizo: el destello en su morro y la bola que vuelve.
 	if reflejado > 0.0 and lanzador != null and lanzador.is_alive() and not _pantalla._espejo:
 		lanzador.take_damage(reflejado)

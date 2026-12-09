@@ -231,7 +231,9 @@ const SLIMES := [["comun", "slime"], ["venenoso", "slime_veneno"], ["fuego", "sl
 	# LOS DEL PROFUNDO (07/10): el arrecife y la escarcha.
 	["arrecife", "slime_profundo", &"arrecife"], ["escarcha", "slime_profundo", &"escarcha"],
 	# LOS DEL REY SLIME (07/10): el tirano y el destronado (el Decreto, el Tributo y las piezas: ATAQUES_REY=1).
-	["tirano", "rey_slime", &"tirano"], ["destronado", "rey_slime", &"destronado"]]
+	["tirano", "rey_slime", &"tirano"], ["destronado", "rey_slime", &"destronado"],
+	# (07/12) EL APAGALUCES (el chillon mutante): su Chillido de oscuridad, para el pixel grueso.
+	["apagaluces", "chillon", &"apagaluces"]]
 const ALCANCE_ENEMIGO := 15.0
 # Los momentos de cada efecto (segundos desde el golpe; los negativos, lo que viaja antes de llegar).
 const MOMENTOS_SLIME := {
@@ -292,7 +294,8 @@ func _hojas_slimes(salida: String, pedidas: String) -> void:
 	_va._yo_fig.visible = false
 	_va._color_huella = Color(1.0, 0.3, 0.25)
 	for fg in _va._figs:
-		(fg as ColorRect).color = Mod._TBestiasVa.AZUL
+		if fg is ColorRect:   # (07/12: ahora son slimes de verdad; los de apoyo ya no se tiñen)
+			(fg as ColorRect).color = Mod._TBestiasVa.AZUL
 	var solo: String = OS.get_environment("ATAQUES_SLIME")   # ATAQUES_SLIME=rey -> solo ese
 	for sl in SLIMES:
 		if solo != "" and sl[0] != solo:
@@ -456,13 +459,13 @@ func _hojas_slimes(salida: String, pedidas: String) -> void:
 								(su as Node2D).queue_redraw()
 					for ps in pasos:
 						var u: float = clampf((t - float(ps["t0"])) / 0.15, 0.0, 1.0)
-						(ps["fig"] as ColorRect).position = (ps["de"] as Vector2).lerp(ps["a"], u) - Vector2(7, 26)
+						(ps["fig"] as Node2D).position = (ps["de"] as Vector2).lerp(ps["a"], u) - Vector2(0, 8)
 					await _viñeta(hoja, c + 1, fila, "%s · %s · %s · %.2f s" % [ed.enemy_name, ab.nombre, dir_n, t])
 				for pz in piezas:
 					if pz["n"] != null and is_instance_valid(pz["n"]):
 						(pz["n"] as Node).queue_free()
 				for ps in pasos:
-					(ps["fig"] as ColorRect).position = (ps["de"] as Vector2) - Vector2(7, 26)
+					(ps["fig"] as Node2D).position = (ps["de"] as Vector2) - Vector2(0, 8)
 				# EL CHARCO / RASTRO que se queda (06/10): como lo pone CombatTactico.poner_charco, ya asentado.
 				if extra > 0 and f != null:
 					var charcos: Array = []

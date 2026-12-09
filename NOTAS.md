@@ -13,6 +13,8 @@ Motor: **Godot 4.7** (GDScript), renderizador **GL Compatibility**.
 
 ## Estado actual
 
+- **09/12: lo hecho del 05 al 09/12 (magias, servidor, cueva, despensa, sprites de enemigos) y lo pendiente: `docs/NOTA_4_DIAS_05-09_12.md`.**
+
 - Proyecto Godot base creado, renderizador GL Compatibility.
 - Git en rama `main`, conectado a GitHub (repo: prototipo-rpg-mazmorras).
   - `.gitignore` correcto: `.godot/` (caché) NO se sube. Solo `project.godot` trackeado.

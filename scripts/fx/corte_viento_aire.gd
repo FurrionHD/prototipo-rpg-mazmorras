@@ -43,7 +43,7 @@ static func lanzar(padre: Node, desde: Vector2, caja: Rect2, vuelo: float, ritmo
 	c.z_index = Game.Z_ENCIMA_PERSONAJES + 80
 	c.z_as_relative = false
 	padre.add_child(c)
-	CapaPixel.meter(c)
+	CapaPixel.meter(c, true)   # (07/12: grueso, como las magias; las grietas del suelo, finas)
 	return c
 
 

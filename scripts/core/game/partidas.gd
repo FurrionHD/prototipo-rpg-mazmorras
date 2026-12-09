@@ -1324,8 +1324,8 @@ func _rehacer_pisos_de_otro_trazado(d: SaveData) -> void:
 	if d.trazado == SaveData.TRAZADO_ACTUAL:
 		return
 	var afectados: Array = Game.reloj_jefes.BOSSES.keys()
-	# v2 (pasillos mas anchos, 09/10) cambia la forma de TODOS los pisos, no solo los de jefe.
-	if d.trazado < 2:
+	# v2 (pasillos mas anchos, 09/10) y v3 (la cueva, 08/12) cambian la forma de TODOS los pisos.
+	if d.trazado < 3:
 		for dic in [Game.memoria_pisos, Game.mazmorra_persistente, Game.mapa_snapshot, Game.mapa_trabajo, _vistas_baseline]:
 			for piso in (dic as Dictionary).keys():
 				if not afectados.has(piso):

@@ -31,6 +31,7 @@ static func dict_de_instancia(inst) -> Dictionary:
 # {quien} = el nombre de quien lo puso (las PERSONALES salen una vez por autor, cada uno con lo suyo); {v} = el numero con
 # signo ("+15 %"), {p} = sin signo ("50 %"). El Temblor no tiene frase: ya sale en la linea de critico del estado (crit_flat).
 const EXTRAS := {
+	"sello_runas": "Lleva {n} runas de la corona; con todas, el siguiente golpe la hace estallar.",   # (07/12) Sello arcano
 	"ojo": "{quien} tiene {v} de probabilidad de crítico contra él.",
 	"energia": "Los compañeros de {quien} recuperan un {p} de su energía máxima cada vez que le golpean.",
 	"orden": "No puede esconderse: pierde el sigilo y no le valen sus esquivas de más.",

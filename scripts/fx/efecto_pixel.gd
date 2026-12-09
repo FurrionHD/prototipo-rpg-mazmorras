@@ -30,6 +30,7 @@ var _sigue: Node2D = null
 var _desfase: Vector2 = Vector2.ZERO
 # Empieza este rato despues que los demas de su tanda (cada estrella de la Lluvia). Aparte de _t: las hojas de prueba mueven _t a mano.
 var retardo: float = 0.0
+var avance: RefCounted = null   # (08/12) si lo lleva, el trazo sigue a un cuerpo (efecto_pixel_avance.gd)
 var _corte: int = 0        # desde este marco va a _fps2 (lo que se seca, sin prisa)
 var _fps2: float = 0.0
 var _ritmo: float = 1.0     # SueloRoto lo escala en las embestidas, como en los demas efectos
@@ -67,6 +68,10 @@ static func centro_sprite(cuerpo: Node2D, si_no: Vector2) -> Vector2:
 	return si_no
 
 
+# (07/12, el jefe) LOS EFECTOS DE ENEMIGOS, EN PIXEL GRUESO como las magias: los grandes (el aura del Apagaluces) parecian
+# charcos. Salvo estos, que en grueso pierden la forma (los eligio el jefe viendo las laminas de comparar_grueso).
+const FINOS := {"trent": ["raices"], "slime": ["llamarada"]}
+
 static func lanzar(padre: Node, enemigo: String, nombre: String, pos: Vector2, dir: int = 0, seguir: Node2D = null,
 		espera: float = 0.0, dura: float = -1.0, ritmo: float = 1.0, paleta: PackedColorArray = PackedColorArray()) -> EfectoPixel:
 	var d: Dictionary = (_DATOS.HOJAS.get(enemigo, {}) as Dictionary).get(nombre, {})
@@ -97,6 +102,7 @@ static func lanzar(padre: Node, enemigo: String, nombre: String, pos: Vector2, d
 	e._capa(enemigo, nombre, "a", d.get("a"), filas, fila, espejo, Z_ENCIMA)
 	e._poner_marco()
 	e.set_meta("hoja", nombre)
+	CapaPixel.meter(e, not (FINOS.get(enemigo, []) as Array).has(nombre))   # (07/12) grueso, salvo los FINOS
 	return e
 
 
@@ -189,6 +195,13 @@ func _capa(enemigo: String, nombre: String, suf: String, medida, filas: int, fil
 
 func _process(delta: float) -> void:
 	_t += delta * _ritmo
+	# (08/12) EL TRAZO VA CON EL CUERPO que lo deja (efecto_pixel_avance.gd); al llegar, sigue solo desde el final del trazo.
+	if avance != null:
+		var ta: float = avance.t_de(self)
+		visible = ta != avance.QUIETO
+		_t = ta if ta >= 0.0 else (retardo if not visible else retardo + float(_corte) / maxf(_fps, 0.01))
+		if ta < 0.0 and visible:
+			avance = null
 	if _sigue != null:
 		if not is_instance_valid(_sigue):
 			queue_free()

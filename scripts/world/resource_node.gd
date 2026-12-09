@@ -43,6 +43,12 @@ var agotado: bool = false
 # Nace con un fundido de entrada en vez de aparecer de golpe. Lo pone DungeonFloor cuando el nodo
 # viene del RESPAWN en vivo (puede brotar delante de tus narices); al generar el piso, no.
 var brotando: bool = false
+# (08/12) La VETA sale de su pared: de que lado y donde pegarla, lo pone el piso al crearla (MenaAspecto.preparar).
+var mena: Dictionary = {}
+const _TMena := preload("res://scripts/world/mena_aspecto.gd")
+const _TArbol := preload("res://scripts/world/arbol_aspecto.gd")   # (08/12) cada madera, su arbol
+const _TDespensa := preload("res://scripts/world/despensa_aspecto.gd")   # (08/12) los silvestres y la sal
+const _TPlanta := preload("res://scripts/world/planta_aspecto.gd")   # (08/12) las plantas, de su grieta
 
 var _rect: ColorRect = null
 var _lbl: Label = null
@@ -67,11 +73,11 @@ func _ready() -> void:
 # copa y el arbol tiene que taparle; quien pasa por delante, al reves. Misma regla que un enemigo pegado a
 # un personaje (Game.z_frente_a_personajes), con el alcance de la copa y un margen para la faena de talar,
 # donde el personaje se planta al lado del tronco a su misma altura.
-const ARBOL_CERCA := Vector2(46.0, 104.0)
+const ARBOL_CERCA := Vector2(56.0, 150.0)   # (08/12) los arboles altos (arbol_aspecto.gd) llegan a ~160
 const ARBOL_MARGEN := 8.0
 
 func _process(_delta: float) -> void:
-	z_index = Game.z_frente_a_personajes(self, ARBOL_CERCA, ARBOL_MARGEN)
+	z_index = _TArbol.z_frente(self, ARBOL_CERCA, ARBOL_MARGEN)   # (08/12) tambien con los enemigos
 
 
 # Se pica con el PICO: la veta de mineral y la piedra de sal (que tambien es roca).
@@ -198,6 +204,20 @@ func _crear_sprite(color: Color) -> bool:
 	var fam: String = _familia_sprite()
 	if fam == "":
 		return false
+	if (fam == "veta" or fam == "carbon") and not mena.is_empty():
+		var sm: Sprite2D = _TMena.pintar(self, material_data, mena)
+		if sm != null and fam == "carbon":
+			return true   # (el carbon no es metal: no destella)
+		if sm != null:
+			var tam: Vector2 = sm.texture.get_size() * sm.scale * 0.6
+			_crear_destellos(tam, sm.position - tam * 0.5)
+			return true
+	if fam == "madera" and _TArbol.pintar(self, material_data, celda) != null:
+		return true
+	if fam == "planta" and _TPlanta.pintar(self, material_data, celda, String(get_meta("tramo", "roca"))) != null:
+		return true
+	if (fam == "sal" or fam == "huerto") and _TDespensa.pintar(self, material_data, celda, mena, String(get_meta("tramo", "roca"))) != null:
+		return true   # (08/12) la despensa con su dibujo: del suelo o pegada a la pared (despensa_aspecto.gd)
 	var modelo: int = RecolectableSprites.modelo_de(celda)
 	# El SUB-TIER entra en la silueta, no solo en el tinte: cobre bruto, veteado y profundo son tres
 	# dibujos distintos (veta/carbon/madera lo usan; el resto ignora la forma por ahora).

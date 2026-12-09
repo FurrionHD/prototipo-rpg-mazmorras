@@ -24,6 +24,8 @@ class_name DungeonFloor
 @export var ancho_celdas: int = 100
 @export var alto_celdas: int = 60
 @export var max_salas: int = 14
+# (07/12, el jefe) EL LAGO NO SALE EN TODOS LOS PISOS: en cada uno, con esta probabilidad (de la semilla) y nunca en dos seguidos.
+@export var lago_prob: float = 0.35
 @export var sala_min: Vector2i = Vector2i(8, 6)
 @export var sala_max: Vector2i = Vector2i(18, 12)
 # Pasillo de 3 celdas (96 px) = cabeis tu y un bicho, y puedes esquivarlo. A 1 celda el
@@ -318,7 +320,7 @@ func _construir(por_la_bajada: bool = false) -> void:
 		return
 	gen = DungeonGenerator.new()
 	# El tamaño del @export es el del piso 1; abajo el mapa crece (ver AREA_GROWTH).
-	var fl: float = escala_piso._factor_lineal_piso()
+	var fl: float = escala_piso._factor_lineal_piso() * DungeonGenerator.escala_cueva()
 	var w: int = roundi(float(ancho_celdas) * fl)
 	var h: int = roundi(float(alto_celdas) * fl)
 	var salas: int = roundi(float(max_salas) * escala_piso._factor_area_piso())
@@ -341,6 +343,7 @@ func _construir(por_la_bajada: bool = false) -> void:
 	# despues leyendo esa rejilla. Puestas mas tarde, cada uno de esos sistemas tendria que
 	# enterarse por su cuenta.
 	actores._sembrar_formaciones()
+	_TAmbiente.sembrar(self)   # (08/12) los objetos GRANDES de ambientacion: chocan como las formaciones (piso/ambiente.gd)
 
 	# Se arranca en limpio: lo agotado del mundo lo trae Net al construir (celda_agotada_sesion), y los
 	# nonces igual (nonce_celda_sesion).
@@ -487,6 +490,8 @@ var _celdas_flor: Dictionary = {}
 var _celdas_formacion: Array[Vector2i] = []
 # Las mismas, como diccionario, para preguntarlo rapido dentro del bucle que pinta el piso entero.
 var _es_formacion: Dictionary = {}
+const _TAmbiente := preload("res://scripts/world/piso/ambiente.gd")
+var ambiente_celdas: Dictionary = {}   # (08/12) celda -> objeto grande de ambientacion (piso/ambiente.gd)
 
 var _boss_cartel: Label = null
 const _FX_PARTO := preload("res://scripts/world/wall_birth_fx.gd")

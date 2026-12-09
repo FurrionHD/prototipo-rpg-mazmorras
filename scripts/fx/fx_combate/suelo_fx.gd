@@ -26,6 +26,9 @@ func _lento_del_suelo() -> float:
 	return 1.0
 
 
+var ultimo: Node2D = null   # el suelo que se esta lanzando ahora mismo (solo durante suelo_lanzado)
+
+
 func pedir_suelo(padre: Node, forma: RefCounted, tipo: int, semilla: int, nucleo: float) -> void:
 	_fx._suelo = {"padre": padre, "forma": forma, "tipo": tipo, "semilla": semilla, "nucleo": nucleo}
 
@@ -50,5 +53,7 @@ func _lanzar_suelo(espera: float) -> void:
 		CapaPixel.tinte = Color.WHITE
 		if sv != null:
 			sv.z_index -= 1
-	SueloRoto.lanzar(s["padre"], s["forma"], int(s["tipo"]), int(s["semilla"]), float(s["nucleo"]), espera)
+	# (08/12) Lo que ha salido, para quien escucha suelo_lanzado (el rastro de una embestida sigue a su cuerpo).
+	ultimo = SueloRoto.lanzar(s["padre"], s["forma"], int(s["tipo"]), int(s["semilla"]), float(s["nucleo"]), espera)
 	_fx.suelo_lanzado.emit(int(s["tipo"]), espera)
+	ultimo = null

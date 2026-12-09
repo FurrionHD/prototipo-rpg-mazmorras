@@ -443,7 +443,7 @@ func _ritmo_de_las_hojas(combat: Node, ca: Combatant) -> void:
 
 func _hojas_de(arena: Node) -> Array:
 	var out: Array = []
-	for n in arena.get_children():
+	for n in CapaPixel.efectos_de(arena, "Node"):
 		if n is EfectoPixel and n.has_meta("hoja"):
 			out.append(String(n.get_meta("hoja")))
 	return out

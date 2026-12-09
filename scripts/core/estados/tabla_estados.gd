@@ -648,6 +648,13 @@ static var DEFS: Dictionary = {
 		"descripcion": "La flecha aún no ha salido y ya sabe todo el mundo adónde va.",
 	},
 	# GARFIOS (Virote de clavo: Moverse va a doler): mientras sangre, moverse (o que le muevan) le cuesta un golpe.
+	# (07/12) EL SELLO ARCANO del Pulso menor (Nv5): la corona de runas. Cada golpe de quien sea le pone una (una por turno);
+	# con las 5, el siguiente estalla a todos los de alrededor (scripts/ui/magia/sello_pulso.gd; dibujo, corona_runas.gd).
+	StatusEffects.Id.SELLO_ARCANO: {
+		"id": StatusEffects.Id.SELLO_ARCANO, "nombre": "Sello arcano", "icono": "🔯", "color": Color(0.66, 0.46, 1.0),
+		"turns": 999, "debuff": true, "con_extras": true, "de_la_pelea": true,
+		"descripcion": "Una corona de runas que se va llenando con cada golpe. Cuando está entera, el siguiente la revienta.",
+	},
 	StatusEffects.Id.GARFIOS: {
 		"id": StatusEffects.Id.GARFIOS, "nombre": "Garfios", "icono": "🪝", "color": Color(0.85, 0.3, 0.3),
 		"turns": 999, "debuff": true, "con_extras": true, "de_la_pelea": true,

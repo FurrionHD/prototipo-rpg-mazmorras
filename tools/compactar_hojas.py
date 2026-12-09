@@ -98,7 +98,10 @@ def compactar(png, gris_vale=True):
     area = sum(w * h for _, _, w, h in recortes)
     ancho = max(max((w for _, _, w, _ in recortes), default=1) + 1, int(math.sqrt(area) * 1.08))
     pos, alto = empaquetar([(w, h) for _, _, w, h in recortes], ancho)
-    nueva = Image.new('RGBA', (ancho, max(alto, 1)), (0, 0, 0, 0))
+    # (08/12) A MULTIPLO DE 4: la compresion BC7 rellena hasta multiplo de 4 y Godot mide los recortes contra el tamaño
+    # sin rellenar, asi que todo se estiraba y los fotogramas de la derecha salian cortados con la tira del vecino.
+    ancho, alto = -(-ancho // 4) * 4, -(-max(alto, 1) // 4) * 4
+    nueva = Image.new('RGBA', (ancho, alto), (0, 0, 0, 0))
     for i, (x, y, w, h) in enumerate(recortes):
         nueva.paste(im.crop((x, y, x + w, y + h)), pos[i])
     for a in d['anims']:

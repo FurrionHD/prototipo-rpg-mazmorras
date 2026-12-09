@@ -286,6 +286,7 @@ var _espejo := false
 # pelea de otro descuadraria las dos pantallas -- uno veria el turno resuelto y el otro aun
 # animando-, que es justo la clase de desincronizacion que cuesta horas de encontrar.
 var _vel_pelea: float = 1.0
+var ritmo_aliados = preload("res://scripts/ui/pantalla/ritmo_aliados.gd").new()   # (07/12) los ataques de los tuyos, mas despacio
 var _boton_vel: Control = null
 # Los que se HAN IDO por su propio pie (huida). No se sacan de _aliados -ese array se cruza por
 # INDICE con Game._active_player_pjs y combat_finished devuelve por posicion-, se apartan aqui: se
@@ -625,6 +626,7 @@ func _exit_tree() -> void:
 
 
 func _ready() -> void:
+	ritmo_aliados.montar(self)   # (07/12) los ataques de los tuyos, mas despacio
 	# El reloj de la traza (ver _traza_add) arranca AQUI y no en setup(): hay dos caminos de entrada
 	# al combate (setup y setup_espejo) y lo que solo se escribe en uno se pierde para el otro.
 	_t0 = Time.get_ticks_msec() / 1000.0
@@ -1345,7 +1347,7 @@ func _aplicar_velocidad(v: float) -> void:
 	if _fx != null:
 		# Los EFECTOS llevan ademas el ritmo base (mas lentos de lo que dicen sus constantes); la
 		# barra de accion no (ver _process). Por eso se multiplican aqui y no en el ATB.
-		_fx.escala_tiempo = CombatFX.RITMO_BASE * _vel_pelea
+		_fx.escala_tiempo = CombatFX.RITMO_BASE * _vel_pelea * ritmo_aliados.factor
 	if _boton_vel != null and is_instance_valid(_boton_vel):
 		_boton_vel.queue_redraw()
 # Estirar / recoger el registro. Estirado llega hasta donde empiezan los botones, que es todo el
