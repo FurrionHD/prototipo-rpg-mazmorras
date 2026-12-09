@@ -48,6 +48,7 @@ var anclas: Array[Vector2i] = []
 # (09/12) LAS RUINAS de las zonas secretas (scripts/world/ruinas_trazado.gd): solo datos hasta que se dibujen.
 const _TRuinas := preload("res://scripts/world/ruinas_trazado.gd")
 var ruinas: Array = []
+var ruina_de: Dictionary = {}   # celda de la HUELLA de una ruina (suelo, su muro, el tapon) -> su indice en ruinas
 
 
 func _trazar_cueva(max_salas: int, sala_min: Vector2i, sala_max: Vector2i, ancho_pasillo: int, jefe_mult: float) -> void:
@@ -91,6 +92,7 @@ func generar(ancho_celdas: int, alto_celdas: int, semilla_: int,
 	salas.clear()
 	sala_jefe = -1
 	ruinas.clear()
+	ruina_de.clear()
 
 	if CUEVA:
 		_trazar_cueva(max_salas, sala_min, sala_max, ancho_pasillo, sala_jefe_mult)
@@ -346,8 +348,8 @@ func tam_px() -> Vector2:
 # en la celda de suelo contigua).
 func celdas_de_parto(zona: int) -> Array:
 	var out: Array = []
-	if zona < 0 or zona >= zonas.size():
-		return out
+	if zona < 0 or zona >= zonas.size() or String(zonas[zona]["tipo"]).begins_with("ruina"):
+		return out   # (09/12) las ruinas no paren: llevan su propia dotacion (fase 6)
 	var vistas: Dictionary = {}  # una misma pared puede tocar 2 celdas de suelo: no la repetimos
 	for c in (zonas[zona]["celdas"] as Array):
 		for d in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:

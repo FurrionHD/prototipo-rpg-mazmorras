@@ -7,10 +7,11 @@
 #   - el PASILLO INICIAL: recto desde un ANCLA (la celda de una sala de la cueva mas cerca de ese borde) hacia fuera, de
 #     ANCHO celdas; sus primeras TAPON filas de roca son el TAPON (lo que se abre del centro a los lados);
 #   - la sala PORTAL pegada al final del pasillo y 3-5 salas RECTANGULARES mas (como el generador viejo), separadas por
-#     2 de roca y unidas en L con la mas cercana ya unida (todas quedan conectadas);
+#     SEPARA de roca y unidas en L con la mas cercana ya unida (todas quedan conectadas);
 #   - su ESTILO (0 A ladrillo gris, 1 B sillares, 2 C ladrillo viejo con musgo), al azar con la semilla.
-# EN ESTA FASE LAS RUINAS SON SOLO DATOS (gen.ruinas): sus celdas siguen siendo ROCA en gen.solido, asi que el piso, la
-# colision, la IA, la poblacion y el mapa no cambian. Las encendera el dibujo y el tapon (fases 2 y 3).
+# (fase 2) SE EXCAVAN: su suelo pasa a ser suelo de la rejilla, con zonas de tipo "ruina" (cada sala) y "ruina_pasillo"
+# (los pasillos), y gen.ruina_de dice de que ruina es cada celda de su HUELLA (suelo, su muro de una celda y el tapon) para
+# que lo de la cueva (bichos, plantas, vetas, musgo, mapa) no entre. El TAPON sigue siendo roca: la ruina queda CERRADA.
 # Datos puros, determinista (su propio dado, no toca el de la cueva). Sin class_name: por preload.
 # ============================================================
 extends RefCounted
@@ -20,11 +21,12 @@ const LARGO := 44        # lo que ocupa una ruina, como mucho, a lo largo de su 
 const ANCHO := 3         # el pasillo inicial (y el tapon)
 const TAPON := 2         # filas de roca del pasillo inicial que tapa el tapon
 const SALAS := Vector2i(4, 6)
+const SEPARA := 3        # celdas de roca entre dos salas (09/12: con 2 se juntaban en un bloque)
 const LADOS := {"izq": Vector2i(-1, 0), "der": Vector2i(1, 0), "arr": Vector2i(0, -1), "aba": Vector2i(0, 1)}
 
 # (09/12) APAGADAS hasta que se dibujen y se puedan abrir (como la cueva, CUEVA = false, hasta verla). Las pruebas y la
 # herramienta del plano las encienden.
-static var encendidas: bool = false
+static var encendidas: bool = OS.get_environment("RUINAS") == "1"   # (RUINAS=1: tambien le llega a la sala)
 
 var _rng := RandomNumberGenerator.new()
 
@@ -32,6 +34,7 @@ var _rng := RandomNumberGenerator.new()
 # gen: el DungeonGenerator con la cueva ya trazada. Lo amplia y le deja las ruinas en gen.ruinas.
 func trazar(gen, sala_min: Vector2i, sala_max: Vector2i, ancho_pasillo: int) -> void:
 	gen.ruinas.clear()
+	gen.ruina_de.clear()
 	_rng.seed = hash([gen.semilla, "ruinas"])
 	# los lados que tienen alguna ancla, barajados; 2 o 3 de ellos
 	var por_lado: Dictionary = {}
@@ -64,6 +67,44 @@ func trazar(gen, sala_min: Vector2i, sala_max: Vector2i, ancho_pasillo: int) -> 
 						for dx in range(-2, 3):
 							ocupado[c + Vector2i(dx, dy)] = true
 				break
+	for i in gen.ruinas.size():
+		_excavar(gen, i)
+
+
+# --- EXCAVAR: el suelo de la ruina (sin el tapon) a la rejilla, con sus zonas, y su huella en gen.ruina_de ------------------
+func _excavar(gen, i: int) -> void:
+	var r: Dictionary = gen.ruinas[i]
+	var tapon: Dictionary = {}
+	for c in r["tapon"]:
+		tapon[c] = true
+	var de_sala: Dictionary = {}
+	for s in r["salas"]:
+		var zi: int = gen.zonas.size()
+		gen.zonas.append({"tipo": "ruina", "rect": s, "celdas": []})
+		for y in range((s as Rect2i).position.y, (s as Rect2i).end.y):
+			for x in range((s as Rect2i).position.x, (s as Rect2i).end.x):
+				de_sala[Vector2i(x, y)] = zi
+	var zp: int = gen.zonas.size()
+	gen.zonas.append({"tipo": "ruina_pasillo", "rect": Rect2i(), "celdas": []})
+	for c in r["celdas"]:
+		gen.ruina_de[c] = i
+		if tapon.has(c):
+			continue
+		var j: int = c.y * gen.ancho + c.x
+		var zi: int = de_sala.get(c, zp)
+		gen.solido[j] = 0
+		gen.zona_de[j] = zi
+		(gen.zonas[zi]["celdas"] as Array).append(c)
+	for c in r["celdas"]:   # su muro: la celda de roca de alrededor
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				var v: Vector2i = c + Vector2i(dx, dy)
+				if _dentro(gen, v) and _roca(gen, v) and not gen.ruina_de.has(v):
+					gen.ruina_de[v] = i
+	var pr: Rect2i = Rect2i()
+	for c in gen.zonas[zp]["celdas"]:
+		pr = Rect2i(c, Vector2i.ONE) if pr.size == Vector2i.ZERO else pr.merge(Rect2i(c, Vector2i.ONE))
+	gen.zonas[zp]["rect"] = pr
 
 
 # --- EL MAPA MAS GRANDE: la cueva se desplaza (dl, dt) y se añade roca alrededor ------------------------------------------
@@ -165,7 +206,7 @@ func _ruina(gen, ancla: Vector2i, lado: String, sala_min: Vector2i, sala_max: Ve
 		var r := Rect2i(_rng.randi_range(zona.position.x, zona.end.x - w), _rng.randi_range(zona.position.y, zona.end.y - h), w, h)
 		var choca: bool = false
 		for o in salas:
-			if o.grow(2).intersects(r):
+			if o.grow(SEPARA).intersects(r):
 				choca = true
 				break
 		if not choca:

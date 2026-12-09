@@ -51,9 +51,11 @@ func test_no_tocan_la_cueva_salvo_el_tapon() -> void:
 					tapon[c] = true
 				var toca_tapon: bool = false
 				for c in r["celdas"]:
-					cierto(not _suelo(g, c), "semilla %d: la ruina sigue siendo roca en la rejilla (fase 1)" % s)
+					# (fase 2) su suelo ya es suelo de la rejilla; el tapon sigue siendo roca (cerrada)
+					igual(_suelo(g, c), not tapon.has(c), "semilla %d: suelo la ruina, roca el tapon (%s)" % [s, c])
 					for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-						if _suelo(g, c + d):
+						var v: Vector2i = c + d
+						if _suelo(g, v) and g.ruina_de.get(v, -1) != g.ruinas.find(r):
 							cierto(tapon.has(c), "semilla %d %s: solo el tapon da a la cueva (%s)" % [s, r["lado"], c])
 							toca_tapon = true
 				cierto(toca_tapon, "semilla %d %s: el tapon da a una sala de la cueva" % [s, r["lado"]])
@@ -90,6 +92,8 @@ func test_la_cueva_no_cambia() -> void:
 		var mal: int = 0
 		for y in sin.alto:
 			for x in sin.ancho:
+				if con.ruina_de.has(Vector2i(x, y) + off):
+					continue   # (fase 2) el pasillo inicial cruza el cinturon de roca de la cueva
 				if sin.solido[y * sin.ancho + x] != con.solido[(y + off.y) * con.ancho + (x + off.x)]:
 					mal += 1
 		igual(mal, 0, "semilla %d: la cueva es la misma, desplazada %s" % [s, off])
@@ -103,6 +107,23 @@ func test_misma_semilla_mismas_ruinas() -> void:
 	for i in a.ruinas.size():
 		igual(a.ruinas[i]["salas"], b.ruinas[i]["salas"], "mismas salas en la ruina %d" % i)
 		igual(a.ruinas[i]["estilo"], b.ruinas[i]["estilo"], "mismo estilo en la ruina %d" % i)
+
+
+func test_zonas_de_ruina() -> void:
+	var g := _gen(PISOS[0], 1234, true)
+	var salas: int = 0
+	for z in g.zonas:
+		if z["tipo"] == "ruina":
+			salas += 1
+			cierto(not (z["celdas"] as Array).is_empty(), "cada sala de ruina tiene celdas")
+	var esperadas: int = 0
+	for r in g.ruinas:
+		esperadas += (r["salas"] as Array).size()
+	igual(salas, esperadas, "una zona 'ruina' por sala")
+	for z in g.zonas:
+		if z["tipo"] == "sala" or z["tipo"] == "pasillo":
+			for c in z["celdas"]:
+				cierto(not g.ruina_de.has(c), "ninguna celda de la cueva en la huella de una ruina")
 
 
 func _hay(g: DungeonGenerator, lado: String) -> bool:

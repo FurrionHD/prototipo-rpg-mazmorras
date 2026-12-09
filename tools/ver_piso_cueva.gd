@@ -134,6 +134,8 @@ func _correr() -> void:
 		await j._esperar(1.0)
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/piso_%d_cerca.png" % [salida, piso])
+		if OS.get_environment("VER_RUINAS") == "1":   # (09/12) las ruinas (tools/ver_piso_ruinas.gd; con RUINAS=1)
+			await preload("res://tools/ver_piso_ruinas.gd").fotos(self, cam, suelo, salida, piso, j)
 		if OS.get_environment("VER_MAPA") == "1":   # (08/12) el plano de la libreta (tools/ver_piso_mapa.gd)
 			preload("res://tools/ver_piso_mapa.gd").fotos(suelo, salida, piso)
 			await preload("res://tools/ver_piso_mapa.gd").pantalla(self, suelo, salida, piso)

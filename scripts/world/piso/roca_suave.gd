@@ -87,6 +87,10 @@ static func campo(ancho: int, alto: int, solido: PackedByteArray, sigma: float =
 # Pone la roca suave sobre 'padre': un rectangulo del tamaño del piso con el shader. 'rampa' = los cinco tonos de la pared
 # del tramo (TerrenoSprites._rampa(tramo, "muro")).
 static func poner(padre: Node, ancho: int, alto: int, solido: PackedByteArray, rampa: Array, semilla: int) -> Node2D:
+	return poner_campo(padre, ancho, alto, campo(ancho, alto, solido), rampa, semilla)
+
+
+static func poner_campo(padre: Node, ancho: int, alto: int, img: Image, rampa: Array, semilla: int) -> Node2D:
 	var tam := Vector2(ancho, alto) * float(DungeonGenerator.CELDA)
 	var rect := ColorRect.new()
 	rect.name = "RocaSuave"
@@ -94,7 +98,7 @@ static func poner(padre: Node, ancho: int, alto: int, solido: PackedByteArray, r
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
-	mat.set_shader_parameter("campo", ImageTexture.create_from_image(campo(ancho, alto, solido)))
+	mat.set_shader_parameter("campo", ImageTexture.create_from_image(img))
 	mat.set_shader_parameter("tam_px", tam)
 	var cols: Array = []
 	for i in 5:
@@ -117,4 +121,6 @@ static func en_piso(geo: Node, gen: DungeonGenerator, tramo: String, formaciones
 	var s: PackedByteArray = gen.solido.duplicate()
 	for c in formaciones:
 		s[c.y * gen.ancho + c.x] = 0
-	return poner(geo, gen.ancho, gen.alto, s, TerrenoSprites._rampa(tramo, "muro"), semilla)
+	var img: Image = campo(gen.ancho, gen.alto, s)
+	preload("res://scripts/world/piso/ruinas_vista.gd").recortar_campo(img, gen)   # (09/12) las ruinas, a cuchillo
+	return poner_campo(geo, gen.ancho, gen.alto, img, TerrenoSprites._rampa(tramo, "muro"), semilla)

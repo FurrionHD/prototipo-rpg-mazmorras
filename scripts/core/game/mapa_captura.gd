@@ -26,8 +26,8 @@ static func capturar(piso: Node, numero: int, vistas: Dictionary) -> Dictionary:
 	# leia del piso vivo al dibujar; asi el mapa funciona tambien en el pueblo o mirando otro piso).
 	var suelo: Array = []
 	for i in range(gen.zonas.size()):
-		if not vistas.has(i):
-			continue
+		if not vistas.has(i) or String(gen.zonas[i]["tipo"]).begins_with("ruina"):
+			continue   # (09/12) las ruinas no se cartografian (el jefe: "esta zona no se marcara en el mapa")
 		for c in (gen.zonas[i]["celdas"] as Array):
 			suelo.append(c)
 	# SOLO los nodos de las zonas que has EXPLORADO. Si no, el mapa marca vetas y plantas en

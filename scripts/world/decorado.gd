@@ -188,7 +188,7 @@ func _sembrar_musgo(sem: int) -> void:
 	for y in _gen.alto:
 		for x in _gen.ancho:
 			var c := Vector2i(x, y)
-			if not _gen.es_suelo(c):
+			if not _gen.es_suelo(c) or _gen.ruina_de.has(c):   # (09/12) las ruinas no llevan musgo de cueva
 				continue
 			# La RIBERA sube la humedad, pero NO la pone al maximo. Cuando la ribera era un "si"
 			# absoluto, un pasillo estrecho con el riachuelo por el medio salia forrado de verde
@@ -421,7 +421,7 @@ func _trazar_agua(sem: int) -> void:
 	for y in _gen.alto:
 		for x in _gen.ancho:
 			var c := Vector2i(x, y)
-			if not _gen.es_suelo(c) or not _pega_a_roca(c) or _vetadas.has(c):
+			if not _gen.es_suelo(c) or not _pega_a_roca(c) or _vetadas.has(c) or _gen.ruina_de.has(c):
 				continue
 			if hay_lago and _en_estanque(c, 3):
 				continue      # que no nazca dentro del propio charco
