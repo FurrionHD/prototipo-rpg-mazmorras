@@ -104,3 +104,20 @@ func test_cerrada_choca_y_abierta_se_pisa() -> void:
 					distintos += 1
 		igual(distintos, 0, "ruina %d abierta: la roca de fuera de su huella no cambia" % i)
 	cuerpo.free()
+
+
+# (fase 3b) los GRANDES del ambiente de las ruinas son roca en el generador (chocan) pero en el dibujo de la ruina abierta
+# son suelo (el objeto va encima): ni muro de ladrillo ni roca cuadrada.
+func test_los_grandes_del_ambiente_son_suelo_en_el_dibujo() -> void:
+	var g := _piso()
+	var sala: Rect2i = (g.ruinas[0]["salas"] as Array)[0]
+	var c: Vector2i = sala.position + Vector2i(2, 2)
+	g.poner_roca(c)
+	g.set_meta(&"ruina_bultos", {c: true})
+	var img := _cerrado(g)
+	_Vista.recortar_campo(img, g, 0)
+	var p: int = _RS.PUNTOS
+	cierto(img.get_pixel(c.x * p, c.y * p).r > 0.5, "el grande de la ruina: suelo en el campo abierto")
+	var capas: Dictionary = _Vista.poner(Node2D.new(), g, 0, {})
+	cierto((capas["suelo"] as TileMapLayer).get_cell_source_id(c) != -1, "el grande de la ruina: lleva su losa")
+	igual((capas["muro"] as TileMapLayer).get_cell_source_id(c), -1, "el grande de la ruina: sin muro")

@@ -12,6 +12,7 @@
 extends RefCounted
 
 const _RS := preload("res://scripts/world/piso/roca_suave.gd")
+const _Bultos := preload("res://scripts/world/piso/ruinas_ambiente.gd")
 const ATLAS := "res://assets/sprites/ruinas/ruinas_%s.png"
 const T := 16
 const VARIANTES := 8
@@ -20,10 +21,11 @@ const VARIANTES := 8
 static func recortar_campo(img: Image, gen, i: int) -> void:
 	var p: int = _RS.PUNTOS
 	var tapon: Dictionary = _tapon(gen, i)
+	var bultos: Dictionary = _Bultos.bultos(gen)   # (los grandes del ambiente: roca en el generador, suelo en el dibujo)
 	for c in gen.ruina_de:
 		if int(gen.ruina_de[c]) != i:
 			continue
-		var v: float = 1.0 if tapon.has(c) or gen.solido[c.y * gen.ancho + c.x] == 0 else 0.0
+		var v: float = 1.0 if tapon.has(c) or bultos.has(c) or gen.solido[c.y * gen.ancho + c.x] == 0 else 0.0
 		for dy in p:
 			for dx in p:
 				img.set_pixel(c.x * p + dx, c.y * p + dy, Color(v, v, v))
@@ -45,18 +47,19 @@ static func poner(padre: Node, gen, i: int, boca: Dictionary) -> Dictionary:
 	for n in ["suelo", "muro", "boca_suelo", "boca_muro"]:
 		capas[n] = _capa(padre, ts, "Ruina%d_%s" % [i, n])
 	var tapon: Dictionary = _tapon(gen, i)
+	var bultos: Dictionary = _Bultos.bultos(gen)
 	for c in gen.ruina_de:
 		if int(gen.ruina_de[c]) != i:
 			continue
 		var pre: String = "boca_" if boca.has(c) else ""
 		var h: int = absi(hash(c))
-		if tapon.has(c) or gen.solido[c.y * gen.ancho + c.x] == 0:
+		if tapon.has(c) or bultos.has(c) or gen.solido[c.y * gen.ancho + c.x] == 0:
 			capas[pre + "suelo"].set_cell(c, 0, Vector2i(h % VARIANTES, posmod(c.y, 2)))
 		else:
 			var m: int = 0
 			for b in [[Vector2i.UP, 1], [Vector2i.RIGHT, 2], [Vector2i.DOWN, 4], [Vector2i.LEFT, 8]]:
 				var v: Vector2i = c + (b[0] as Vector2i)
-				if gen.ruina_de.has(v) and (tapon.has(v) or gen.es_suelo(v)):
+				if gen.ruina_de.has(v) and (tapon.has(v) or bultos.has(v) or gen.es_suelo(v)):
 					m |= int(b[1])
 			var k: int = m * 2 + h % 2
 			capas[pre + "muro"].set_cell(c, 0, Vector2i(k % 8, 2 + k / 8))

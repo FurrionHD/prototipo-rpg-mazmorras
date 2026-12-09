@@ -24,6 +24,15 @@ static func fotos(nodo: Node, cam: Camera2D, suelo: Node, salida: String, piso: 
 		await j._esperar(0.8)
 		await RenderingServer.frame_post_draw
 		nodo.get_viewport().get_texture().get_image().save_png("%s/piso_%d_ruina_%d.png" % [salida, piso, i])
+		for e in suelo.gen.get_meta(&"ruina_plan", []):   # (fase 3b) de cerca, el primer grande de su ambiente
+			var pide: String = OS.get_environment("VER_PIEZA")   # (o la primera de esa pieza: VER_PIEZA=vasija)
+			if int(e["i"]) == i and (String(e["nombre"]).begins_with(pide) if pide != "" else e["tipo"] == "grande"):
+				cam.global_position = (Vector2(e["c"]) + Vector2(0.5, 0.0)) * cel
+				cam.zoom = Vector2(2.2, 2.2)
+				await j._esperar(0.6)
+				await RenderingServer.frame_post_draw
+				nodo.get_viewport().get_texture().get_image().save_png("%s/piso_%d_ruina_%d_cerca.png" % [salida, piso, i])
+				break
 		var t: Vector2i = (r["tapon"] as Array)[0]
 		cam.global_position = (Vector2(t) + Vector2(0.5, 0.5) - Vector2(r["dir"]) * 3.0) * cel
 		cam.zoom = Vector2(1.6, 1.6)

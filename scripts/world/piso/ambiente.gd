@@ -132,6 +132,8 @@ static func pintar(piso) -> void:
 	# los GRANDES
 	for c in piso.ambiente_celdas:
 		var cual: String = piso.ambiente_celdas[c]
+		if not GRANDES.has(cual):
+			continue   # (09/12) los de las ruinas los pinta piso/ruinas_ambiente.gd
 		var verde: bool = _en_musgo(musgo, c)
 		if verde and NO_EN_MUSGO.has(cual):
 			cual = "estalagmita"

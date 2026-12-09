@@ -95,7 +95,11 @@ func _preparar(g, rect: ColorRect) -> void:
 		raja.montar(eje * cel, Vector2(dir), 1.8 * cel, int(r["ancla"].x) * 31 + int(r["ancla"].y))
 		raja.visible = false
 		var pol: Array = _nube((eje - Vector2(dir) * 1.0) * cel, (perp * 1.4 + Vector2(absi(dir.x), absi(dir.y)) * 0.2) * cel)
-		_r.append({"estado": CERRADA, "t": 0.0, "capas": capas, "caja": caja.grow(1),
+		var cosas := Node2D.new()   # el ambiente de dentro (piso/ruinas_ambiente.gd): se ve con la ruina
+		cosas.name = "Ruina%d_cosas" % i
+		cosas.visible = false
+		get_parent().add_child(cosas)
+		_r.append({"cosas": cosas, "estado": CERRADA, "t": 0.0, "capas": capas, "caja": caja.grow(1),
 			"zona": zona.grow(2), "horizontal": dir.x == 0, "dir": Vector2(dir), "frente": float(frente) + 0.5 * float(dir.x + dir.y), "eje": eje, "raja": raja, "polvo": pol[0], "piedras": pol[1]})
 
 
@@ -116,6 +120,10 @@ func cerrar(i: int) -> void:
 func abierta_ya(i: int) -> void:
 	_pasar(i, ABRE)
 	_pasar(i, ABIERTA)
+
+
+func cosas(i: int) -> Node2D:
+	return _r[i]["cosas"]
 
 
 func estado(i: int) -> int:
@@ -142,6 +150,7 @@ func _pasar(i: int, e: int) -> void:
 			_copiar(_fo, r["caja"])
 			capas["suelo"].visible = true
 			capas["muro"].visible = true
+			r["cosas"].visible = true
 			r["raja"].visible = false
 			(r["polvo"] as CPUParticles2D).emitting = false
 			(r["piedras"] as CPUParticles2D).emitting = false
@@ -154,6 +163,7 @@ func _pasar(i: int, e: int) -> void:
 			_copiar(_fc, r["caja"])
 			capas["suelo"].visible = false
 			capas["muro"].visible = false
+			r["cosas"].visible = false
 			_debajo(capas["boca_muro"])
 			capas["boca_muro"].modulate.a = 1.0
 			if antes == TIEMBLA:   # no llego a abrirse: se cierra sin mas

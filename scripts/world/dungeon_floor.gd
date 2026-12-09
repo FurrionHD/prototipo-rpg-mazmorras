@@ -344,6 +344,7 @@ func _construir(por_la_bajada: bool = false) -> void:
 	# enterarse por su cuenta.
 	actores._sembrar_formaciones()
 	_TAmbiente.sembrar(self)   # (08/12) los objetos GRANDES de ambientacion: chocan como las formaciones (piso/ambiente.gd)
+	preload("res://scripts/world/piso/ruinas_ambiente.gd").sembrar(self)   # (09/12) y los de las ruinas
 
 	# Se arranca en limpio: lo agotado del mundo lo trae Net al construir (celda_agotada_sesion), y los
 	# nonces igual (nonce_celda_sesion).

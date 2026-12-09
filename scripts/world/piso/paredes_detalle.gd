@@ -39,7 +39,7 @@ static func pintar(piso) -> void:
 	for y in range(1, gen.alto - 1):
 		for x in range(1, gen.ancho - 1):
 			var c := Vector2i(x, y)
-			if gen.es_solido(c):
+			if gen.es_solido(c) or gen.ruina_de.has(c):   # (09/12) las ruinas llevan su ladrillo, no roca de cueva
 				continue
 			for d in [Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN]:
 				if gen.es_solido(c + d) and not piso._es_formacion.has(c + d):

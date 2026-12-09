@@ -208,6 +208,7 @@ func _colocar_recolectables() -> void:
 	print("[mazmorra] despensa: ", sal, " de sal y ", silvestres, " silvestres")
 	print("[mazmorra] carbon: ", carbon, " vetas")
 	_TAmbiente.pintar(_piso)   # (08/12) y la ambientacion, ya con el musgo y lo cogido (piso/ambiente.gd)
+	preload("res://scripts/world/piso/ruinas_ambiente.gd").pintar(_piso)   # (09/12) y la de las ruinas
 	if _piso.tabla_vetas != null:
 		print("[mazmorra] vetas del piso: ", _piso.tabla_vetas.resumen(_piso._numero()))
 	if _piso.tabla_plantas != null:
