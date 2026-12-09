@@ -53,6 +53,11 @@ PLANO = [
     "      #............#",
     "      ##############",
 ]
+PLANO_SALA = PLANO
+# (09/12, el jefe: "que mientras se abre se vea mezclado con ladrillo") EL MARCO DE LADRILLO que deja ver el tapon al
+# retirarse la roca: el pasillo con sus dos muros, una celda mas ancho por cada lado que el hueco del tapon.
+MARCO_NORTE = ["#...#"] * 6          # tapon en la pared de arriba: el pasillo sube
+MARCO_ESTE = ["###", "...", "...", "...", "###"]   # tapon en la pared de la derecha: el pasillo va hacia las ruinas
 FACE = 20   # alto (px de arte) de la cara de un muro que mira al sur
 
 
@@ -138,6 +143,16 @@ def _remate(L, cx, cy, v, rnd):
                 L.px(xx, yy, B.tono(MUSGO, 0.4 + rnd.random() * 0.4))
 
 
+def pieza(clave, plano):
+    """Lo mismo que la sala de las ruinas, con otro plano (el marco de un tapon)."""
+    global PLANO
+    PLANO = plano
+    try:
+        return ruina(clave)
+    finally:
+        PLANO = PLANO_SALA
+
+
 def ruina(clave):
     v = VERSIONES[clave]
     rnd = random.Random(77 + ord(clave))
@@ -148,8 +163,9 @@ def ruina(clave):
             if _celda(cx, cy) == ".":
                 _losas(L, cx * CEL, cy * CEL, CEL, CEL, v, rnd)
     # las losas por celda dejan una rejilla fija: se repintan de una vez por zonas (sala y pasillo) para que corran
-    _losas(L, 7 * CEL, 1 * CEL, 12 * CEL, 8 * CEL, v, rnd)
-    _losas(L, 0, 4 * CEL, 7 * CEL, 3 * CEL, v, rnd)
+    if PLANO is PLANO_SALA:
+        _losas(L, 7 * CEL, 1 * CEL, 12 * CEL, 8 * CEL, v, rnd)
+        _losas(L, 0, 4 * CEL, 7 * CEL, 3 * CEL, v, rnd)
     for cy in range(len(PLANO)):
         for cx in range(len(PLANO[0])):
             if _celda(cx, cy) == "#":
@@ -285,6 +301,8 @@ def main():
             Image.fromarray(columna(k, rota).p, "RGBA").save(
                 os.path.join(SALIDA, "columna_%s_%s.png" % (k, "rota" if rota else "entera")))
         Image.fromarray(escombros(k).p, "RGBA").save(os.path.join(SALIDA, "escombros_%s.png" % k))
+        for nombre, plano in (("norte", MARCO_NORTE), ("este", MARCO_ESTE)):
+            Image.fromarray(pieza(k, plano).p, "RGBA").save(os.path.join(SALIDA, "marco_%s_%s.png" % (nombre, k)))
     t = tapon()
     t.save(os.path.join(SALIDA, "tapon_tira.png"))
     t.resize((t.width * 3, t.height * 3), Image.NEAREST).save(os.path.join(SALIDA, "tapon_tira_x3.png"))
