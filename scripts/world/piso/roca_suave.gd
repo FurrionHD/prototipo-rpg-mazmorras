@@ -121,6 +121,7 @@ static func en_piso(geo: Node, gen: DungeonGenerator, tramo: String, formaciones
 	var s: PackedByteArray = gen.solido.duplicate()
 	for c in formaciones:
 		s[c.y * gen.ancho + c.x] = 0
+	for c in gen.ruina_de:   # (09/12) las ruinas empiezan CERRADAS: roca (las abre piso/ruinas_tapon.gd)
+		s[c.y * gen.ancho + c.x] = 1
 	var img: Image = campo(gen.ancho, gen.alto, s)
-	preload("res://scripts/world/piso/ruinas_vista.gd").recortar_campo(img, gen)   # (09/12) las ruinas, a cuchillo
 	return poner_campo(geo, gen.ancho, gen.alto, img, TerrenoSprites._rampa(tramo, "muro"), semilla)

@@ -140,7 +140,7 @@ func _construir_geometria() -> void:
 
 	if DungeonGenerator.CUEVA:
 		_TRoca.en_piso(_piso._geo, _piso.gen, TerrenoSprites.tramos_de(_piso._piso_estilo())[0], _piso._es_formacion, sem)
-		preload("res://scripts/world/piso/ruinas_vista.gd").poner(_piso._geo, _piso.gen)   # (09/12) las ruinas
+		preload("res://scripts/world/piso/ruinas_tapon.gd").montar(_piso._geo, _piso.gen)   # (09/12) las ruinas, cerradas
 
 	# --- Colision: EXACTAMENTE lo de antes ---
 	var cuerpo := StaticBody2D.new()

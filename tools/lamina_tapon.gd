@@ -18,7 +18,7 @@ const ESTE := Rect2i(15, 10, 3, 3)    # el de la derecha, hacia las ruinas
 # (09/12, "mezclado con ladrillo") lo que se abre de verdad es el MARCO: el hueco y un muro de ladrillo a cada lado
 const MARCO_NORTE := Rect2i(6, 1, 5, 6)
 const MARCO_ESTE := Rect2i(15, 9, 3, 5)
-const Fractura := preload("res://tools/lamina_fractura.gd")
+const Fractura := preload("res://scripts/fx/ruina_fractura.gd")
 const P := RS.PUNTOS
 
 # El bucle (segundos): quieto, tiembla, se abre, abierto, se cierra.
@@ -37,7 +37,7 @@ var _img: Image
 var _tex: ImageTexture
 var _cam: Camera2D
 var _t: float = 0.0
-var _rajas: Array = []   # las fracturas (tools/lamina_fractura.gd)
+var _rajas: Array = []   # las fracturas (scripts/fx/ruina_fractura.gd)
 var _polvo: Array[CPUParticles2D] = []
 var _piedras: Array[CPUParticles2D] = []   # cascotes mientras se abre
 var _base_cam := Vector2.ZERO

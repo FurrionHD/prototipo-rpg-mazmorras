@@ -75,6 +75,8 @@ func _correr() -> void:
 		j.apartar_enemigos()
 	await j._esperar(3.0)
 	Cargando.ocultar()
+	if OS.get_environment("VER_TAPON") == "1":   # (09/12) el tapon de una ruina abriendose CON la oscuridad (ver_piso_ruinas)
+		await preload("res://tools/ver_piso_ruinas.gd").con_luz(self, j, piso)
 	# (07/12, el jefe: "quita la niebla, si no no vemos nada") FUERA la niebla entera: su oscuridad va en una CanvasLayer
 	# propia (no se esconde con el nodo) y al salir del arbol vuelve a encender todo lo que habia apagado.
 	if OS.get_environment("VER_NIEBLA") == "1":   # (08/12) CON la oscuridad, a zoom de juego: la luz en las escaleras de la pared

@@ -2,7 +2,7 @@
 # por el eje por donde se va a partir (las dos mitades se abren hacia los lados) y de ellas, ramas en angulo que se
 # meten en la roca, y de esas, ramitas. Crecen desde el centro con 'progreso' (0..1): cada trozo aparece cuando la grieta
 # llega a el. En pixel: puntos a 2 px, sin suavizar; la raya oscura con un filo de luz debajo (la grieta tiene hondo).
-# Sin class_name: por preload (tools/lamina_tapon.gd). Cuando entre en el juego, a scripts/fx/.
+# Sin class_name: por preload (scripts/world/piso/ruinas_tapon.gd y tools/lamina_tapon.gd).
 extends Node2D
 
 var progreso: float = 0.0:
