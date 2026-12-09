@@ -413,6 +413,10 @@ func _vida_una(r: Array) -> void:
 	# (07/12) estados y cura pendiente los lleva la SALA (reloj_sala.gd): se preparan con las trampas del panel, como el dinero
 	Net.ficha.trampas = true
 	pj.estados = []   # sin el veneno de la pelea de antes: aqui se mide la vida al punto
+	# La cura pendiente a 0 EN LA SALA: si mi goteo acabo antes que el suyo, mi ficha ya dice 0 y la diferencia no lo
+	# llevaria (la sala se quedaba con su resto, ~39, y lo devolvia al corregirme: 1 de 5 vueltas, 09/12). Primero 1, luego 0.
+	pj.heal_left = 1.0
+	Net.ficha.declarar()
 	pj.heal_left = 0.0
 	pj.heal_rate = 0.0
 	pj.heal_turnos = 0.0

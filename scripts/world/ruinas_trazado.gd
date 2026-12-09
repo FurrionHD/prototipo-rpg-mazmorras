@@ -24,9 +24,9 @@ const SALAS := Vector2i(4, 6)
 const SEPARA := 3        # celdas de roca entre dos salas (09/12: con 2 se juntaban en un bloque)
 const LADOS := {"izq": Vector2i(-1, 0), "der": Vector2i(1, 0), "arr": Vector2i(0, -1), "aba": Vector2i(0, 1)}
 
-# (09/12) APAGADAS hasta que se dibujen y se puedan abrir (como la cueva, CUEVA = false, hasta verla). Las pruebas y la
-# herramienta del plano las encienden.
-static var encendidas: bool = OS.get_environment("RUINAS") == "1"   # (RUINAS=1: tambien le llega a la sala)
+# (09/12, fase 8) ENCENDIDAS: dibujadas, se abren, se pueblan y dan su cofre. RUINAS=0 las apaga (tambien le llega a la
+# sala). Al encenderlas subio save_data.TRAZADO_ACTUAL (4): los pisos guardados cambian de coordenadas.
+static var encendidas: bool = OS.get_environment("RUINAS") != "0"
 
 var _rng := RandomNumberGenerator.new()
 
