@@ -7,7 +7,8 @@
 #      hasta la de la pieza, con el saco temblando mas a cada escalon. El color es toda la informacion: el jugador aprende
 #      que si pasa del morado, pica.
 #   3. EL FOGONAZO del color, que tapa el corte (como el del libro).
-#   4. EL CARRETE: pasan piezas de equipo y frena en la que ha salido; su nombre, su rareza y su tier.
+#   4. LA PIEZA (09/12, el jefe: "sin la barra de abajo: que se abra en el objeto que te ha tocado, como el libro"): sale
+#      en el medio con su luz y su marco en pixel, y debajo su nombre, su rareza y su tier.
 #  Se salta con un clic (al final de golpe); otro clic la cierra. Lo que ha salido ya lo decidio la sala
 #  (net_ruinas_botin): esta pantalla solo lo enseña.
 # ============================================================
@@ -25,10 +26,8 @@ const ESC_HALO := 5.0
 const T_ENTRA := 0.6
 const T_PASO := 0.55     # cada escalon de color
 const T_FOGONAZO := 0.7
-const T_CARRETE := 1.8
-const N_CARRETE := 16    # piezas que pasan (la buena es la penultima)
-const HUECO := 150.0     # de pieza a pieza en el carrete
-const CAJA := 110.0
+const T_PIEZA := 0.6     # lo que tarda la pieza en salir (crece a saltos)
+const CAJA := 130.0   # la pieza, dentro del marco de 34 px de arte (x5 = 170)
 
 var _item: Resource
 var _rareza: int = 0
@@ -39,8 +38,9 @@ var _lienzo: Image
 var _tex: ImageTexture
 var _halo: Image
 var _tex_halo: ImageTexture
-var _carrete: Array = []   # TextureRect
+var _pieza: TextureRect
 var _nombre: Label
+var _sub: Label
 var _pie: Label
 var _fin: bool = false
 
@@ -55,7 +55,7 @@ static func lanzar(tree: SceneTree, item: Resource, rareza: int, bases: Array) -
 	g._montar(item, rareza, bases)
 
 
-func _montar(item: Resource, rareza: int, bases: Array) -> void:
+func _montar(item: Resource, rareza: int, _bases: Array) -> void:   # (_bases: era para el carrete, que ya no esta)
 	_item = item
 	_rareza = rareza
 	_pasos = rareza + 1   # de blanco a la comun, y asi hasta la suya
@@ -74,8 +74,9 @@ func _montar(item: Resource, rareza: int, bases: Array) -> void:
 	_tex = ImageTexture.create_from_image(_lienzo)
 	_halo = Image.create(HALO, HALO, false, Image.FORMAT_RGBA8)
 	_tex_halo = ImageTexture.create_from_image(_halo)
-	_montar_carrete(bases)
-	_nombre = _etiqueta(34)
+	_montar_pieza()
+	_nombre = _etiqueta(38)
+	_sub = _etiqueta(22)
 	_pie = _etiqueta(18)
 	_pie.text = "Clic para cerrar"
 
@@ -91,37 +92,27 @@ func _etiqueta(tam: int) -> Label:
 	return l
 
 
-# Las piezas del carrete: de relleno, de las mismas plantillas que puede dar un botin y del mismo tier; la buena, la
-# penultima (asi se ve llegar una mas detras y no parece que se acaba la cinta).
-func _montar_carrete(bases: Array) -> void:
+func _montar_pieza() -> void:
 	var tier: int = maxi(1, int(Game.desgaste.meta_de(_item).get("tier", 1))) if _item != null else 1
-	var todas: Array = []
-	for g in bases:
-		todas.append_array(g)
-	for i in N_CARRETE:
-		var it: Resource = _item
-		if i != N_CARRETE - 2 and not todas.is_empty():
-			it = Game.objetos.crear_item(load(String(todas[randi() % todas.size()])), tier, 0, {}, false)
-		var tr: TextureRect = _Retrato.nodo()
-		var r: Dictionary = _Retrato.de(it, tier, 0) if it != null else {}
-		tr.texture = r.get("tex", null)
-		tr.material = r.get("material", null)
-		tr.set_meta("esc", _Retrato.ESC)
-		tr.visible = false
-		add_child(tr)
-		_carrete.append(tr)
+	_pieza = _Retrato.nodo()
+	var r: Dictionary = _Retrato.de(_item, tier, 0) if _item != null else {}
+	_pieza.texture = r.get("tex", null)
+	_pieza.material = r.get("material", null)
+	_pieza.set_meta("esc", _Retrato.ESC)
+	_pieza.visible = false
+	add_child(_pieza)
 
 
 func _t_fogonazo() -> float:
 	return T_ENTRA + T_PASO * _pasos
 
 
-func _t_carrete() -> float:
+func _t_pieza() -> float:
 	return _t_fogonazo() + T_FOGONAZO
 
 
 func _t_total() -> float:
-	return _t_carrete() + T_CARRETE
+	return _t_pieza() + T_PIEZA
 
 
 func _process(d: float) -> void:
@@ -129,7 +120,7 @@ func _process(d: float) -> void:
 		_t += d
 		if _t >= _t_total():
 			_acabar()
-	_colocar_carrete()
+	_colocar_pieza()
 	queue_redraw()
 
 
@@ -152,13 +143,16 @@ func _unhandled_input(ev: InputEvent) -> void:
 func _acabar() -> void:
 	_fin = true
 	var col: Color = Upgrades.rareza_color(_rareza)
-	_nombre.text = "%s  ·  %s  ·  T%d" % [String(_item.get("nombre")) if _item != null else "?",
-		Upgrades.rareza_nombre(_rareza), maxi(1, int(Game.desgaste.meta_de(_item).get("tier", 1))) if _item != null else 1]
+	_nombre.text = String(_item.get("nombre")) if _item != null else "?"
+	_sub.text = "%s  ·  T%d" % [Upgrades.rareza_nombre(_rareza),
+		maxi(1, int(Game.desgaste.meta_de(_item).get("tier", 1))) if _item != null else 1]
 	_nombre.add_theme_color_override("font_color", col)
-	for l in [_nombre, _pie]:
+	_sub.add_theme_color_override("font_color", col.lerp(Color.WHITE, 0.35))
+	for l in [_nombre, _sub, _pie]:
 		l.visible = true
 		l.size = Vector2(size.x, 50)
-	_nombre.position = Vector2(0, size.y * 0.5 + CAJA * 0.5 + 30)
+	_nombre.position = Vector2(0, size.y * 0.5 + float(HALO) * ESC_HALO * 0.5 - 10)
+	_sub.position = Vector2(0, _nombre.position.y + 48)
 	_pie.position = Vector2(0, size.y - 60)
 
 
@@ -182,11 +176,11 @@ func _draw() -> void:
 	var fogo: float = _t - _t_fogonazo()
 	if fogo < T_FOGONAZO:
 		_dibujar_saco(centro, entra, col)
-	if _t >= _t_carrete():
+	if _t >= _t_pieza():
 		_dibujar_halo(centro, Upgrades.rareza_color(_rareza))
 	if fogo >= 0.0 and fogo < T_FOGONAZO:
 		var f: float = clampf(fogo / T_FOGONAZO, 0.0, 1.0)
-		var a: float = (1.0 - absf(f * 2.0 - 1.0)) * 0.95   # sube y baja: tapa el cambio de saco a carrete
+		var a: float = (1.0 - absf(f * 2.0 - 1.0)) * 0.95   # sube y baja: tapa el cambio del saco a la pieza
 		draw_rect(Rect2(Vector2.ZERO, size), Color(col.r, col.g, col.b, snappedf(a, 0.25)), true)   # a escalones
 
 
@@ -225,12 +219,12 @@ func _dibujar_saco(centro: Vector2, entra: float, col: Color) -> void:
 # LA LUZ DE LA PIEZA DEL FINAL, en pixel como la del saco: aura y rayos lentos; cuando se para, su marco y estrellas en las
 # esquinas que se encienden por turnos.
 func _dibujar_halo(centro: Vector2, col: Color) -> void:
-	var u: float = clampf((_t - _t_carrete()) / T_CARRETE, 0.0, 1.0)
+	var u: float = clampf((_t - _t_pieza()) / T_PIEZA, 0.0, 1.0)
 	_halo.fill(Color(0, 0, 0, 0))
 	var c := Vector2(HALO, HALO) * 0.5
 	_Brillo.aura(_halo, c, 17.0 + sin(_t * 4.0) * 1.5, 0.55 + u * 0.35, col, _t * 0.6, 8, 24.0)
 	if u >= 1.0:
-		var r := Rect2i(9, 9, 30, 30)
+		var r := Rect2i(7, 7, 34, 34)
 		_Brillo.marco(_halo, r, col.lerp(Color.WHITE, 0.4))
 		var esquinas: Array = [r.position, Vector2i(r.end.x - 1, r.position.y), r.end - Vector2i.ONE, Vector2i(r.position.x, r.end.y - 1)]
 		_Brillo.estrella(_halo, esquinas[int(_t * 3.0) % 4], 2, col)
@@ -239,18 +233,11 @@ func _dibujar_halo(centro: Vector2, col: Color) -> void:
 	draw_texture_rect(_tex_halo, Rect2(centro - Vector2(lado, lado) * 0.5, Vector2(lado, lado)), false)
 
 
-# El carrete corre de derecha a izquierda y frena (curva de salida) hasta dejar la buena en el medio.
-func _colocar_carrete() -> void:
-	var ver: bool = _t >= _t_carrete()
-	var u: float = clampf((_t - _t_carrete()) / T_CARRETE, 0.0, 1.0)
-	var frena: float = 1.0 - pow(1.0 - u, 3.0)
-	var recorre: float = float(N_CARRETE - 2) * HUECO
-	var centro := size * 0.5
-	for i in _carrete.size():
-		var tr: TextureRect = _carrete[i]
-		var x: float = centro.x + float(i) * HUECO - recorre * frena
-		tr.visible = ver and tr.texture != null and x > -CAJA and x < size.x + CAJA
-		if tr.visible:
-			_Retrato.encajar(tr, Vector2(x, centro.y), CAJA if i == N_CARRETE - 2 and u >= 1.0 else CAJA * 0.8)
-			var lejos: float = absf(x - centro.x) / (size.x * 0.5)
-			tr.modulate = Color(1, 1, 1, clampf(1.2 - lejos, 0.15, 1.0))
+# La pieza sale en el medio creciendo A SALTOS (pixel: de 1/3 en 1/3, por un entero), como el libro al abrirse.
+func _colocar_pieza() -> void:
+	_pieza.visible = _t >= _t_pieza() and _pieza.texture != null
+	if not _pieza.visible:
+		return
+	var u: float = clampf((_t - _t_pieza()) / T_PIEZA, 0.0, 1.0)
+	var paso: float = ceilf(u * 3.0) / 3.0
+	_Retrato.encajar(_pieza, (size * 0.5).round(), CAJA * maxf(paso, 1.0 / 3.0))
