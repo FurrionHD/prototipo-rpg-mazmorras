@@ -156,6 +156,20 @@ func test_perder_botin_al_caer() -> void:
 	igual(Game.utiles.carbon_restante(), 1, "el carbon no se pierde")
 
 
+# (09/12, fase 5 de las ruinas) caer DENTRO de las ruinas: todo (menos el carbon, que no va en la bolsa).
+func test_perder_todo_en_las_ruinas() -> void:
+	_limpio()
+	for i in 10:
+		Game.al_suelo.embolsar(_mat(ACERO, N))
+	for i in 10:
+		Game.al_suelo.embolsar(_cri(1, Cristal.Calidad.NORMAL))
+	Game.al_suelo.embolsar(_mat(CARBON, N))
+	var perdido: Array = Game.muerte.perder_botin_por_muerte(Game.muerte.RUINAS_PERDIDA)
+	igual(perdido, [10, 10], "pierdes los 10 cristales y los 10 materiales")
+	igual(Game.cristales.total() + Game.bolsa.total(), 0, "no queda nada")
+	igual(Game.utiles.carbon_restante(), 1, "el carbon no se pierde")
+
+
 func test_perder_con_bolsa_vacia() -> void:
 	_limpio()
 	igual(Game.muerte.perder_botin_por_muerte(), [0, 0], "nada que perder")

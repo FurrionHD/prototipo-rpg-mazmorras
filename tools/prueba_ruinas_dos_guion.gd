@@ -5,6 +5,7 @@
 #   2) Nadie entra: se cierra SIN AVISO.
 #   3) Se abre otra (o la misma); A entra y B se queda fuera: TIEMBLA (los dos lo ven), A MUERE al cerrarse (al pueblo, con
 #      su frase) y B sigue en el piso y la ve cerrarse.
+#   4) (fase 5) A llevaba botin: al caer dentro de las ruinas lo pierde TODO (lo quita la sala).
 # Se lanza con:  <godot> --headless --path . res://tools/prueba_ruinas_dos.tscn -- nube_local
 extends "res://tools/prueba_town_sala_comun.gd"
 
@@ -55,12 +56,22 @@ func _guion() -> void:
 	var j: int = C.abierta(arbol)
 	var aqui: Vector2 = C.dentro(arbol, j)
 	_ok(aqui != Vector2.INF, "hay suelo dentro de la ruina %d" % j)
+	for k in 5:   # botin (con trampas, como el panel: la sala lo suma)
+		Game.al_suelo.embolsar(MaterialItem.crear(load("res://resources/materials/acero.tres"), MaterialItem.Calidad.NORMAL))
+		var cri := Cristal.new()
+		cri.categoria = 1
+		Game.al_suelo.embolsar(cri)
+	Net.cartera.declarar()
+	await _esperar(1.0)
+	_ok(Game.cristales.total() == 5 and Game.bolsa.total() == 5, "llevo 5 cristales y 5 materiales")
 	Net.mover.salto_de_prueba = true
 	(arbol.get_first_node_in_group("player") as Node).recolocar(aqui)
 	escribir_fase(2, [j])
 	_ok(await _hasta(func(): return C.avisando(arbol, j) or Net._mi_lugar != "piso:1", 40.0), "dentro: tiembla antes de cerrarse")
 	_ok(await _hasta(func(): return Net._mi_lugar == "pueblo", 40.0), "me quedo dentro: muero y voy al pueblo")
 	_ok(Net.ruinas.aplastado, "la sala me dice que me han aplastado las ruinas")
+	_ok(await _hasta(func(): return Game.cristales.total() + Game.bolsa.total() == 0, 15.0),
+		"caigo dentro de las ruinas: lo pierdo TODO (quedan %d cristales y %d materiales)" % [Game.cristales.total(), Game.bolsa.total()])
 	_ok(await _dato_de_b("aviso", 30.0) == 1, "B tambien nota el temblor")
 	_ok(await _dato_de_b("cerrada", 40.0) == 1, "B ve cerrarse la ruina")
 	_ok(await _dato_de_b("vivo", 10.0) == 1, "y B, que estaba fuera, sigue en el piso")

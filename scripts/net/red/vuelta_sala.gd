@@ -75,7 +75,7 @@ static func _juzgar(peer: int, piso: int) -> void:
 		_vale_hasta.erase(peer)
 		return
 	print("[vuelta] RECHAZADO %d vuelve al pueblo desde el piso %d sin salida, piedra ni caida: cuenta como caida" % [peer, piso])
-	Net.cartera.cobrar_de(peer, "perder_botin", [])
+	Net.cartera.cobrar_de(peer, "perder_botin", [Net.ruinas.fraccion_de(peer)])   # (09/12) desde las ruinas, todo
 	Net.ficha.ha_caido(peer)
 	Net.pisos._registrar_muerte(peer)
 

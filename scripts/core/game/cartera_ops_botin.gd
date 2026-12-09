@@ -131,9 +131,10 @@ static func prender(_a: Array) -> Dictionary:
 	return _R.si(Game.lampara_llama) if Game.utiles.prender_de_la_carbonera() else _R.no("no_tienes")
 
 
-# SOLO LA SALA (net_pisos._pedir_muerte): lo que se queda abajo al caer.
-static func perder_botin(_a: Array) -> Dictionary:
-	return _R.si(Game.muerte.perder_botin_por_muerte())
+# SOLO LA SALA (net_pisos._pedir_muerte): lo que se queda abajo al caer. a = [fraccion] (sin ella, la normal; en las
+# ruinas, todo: net_ruinas.fraccion_de).
+static func perder_botin(a: Array) -> Dictionary:
+	return _R.si(Game.muerte.perder_botin_por_muerte(float(a[0]) if a.size() > 0 else Game.muerte.MUERTE_PERDIDA))
 
 
 # SOLO LA SALA: la municion que quitaste cargando otra encima, al acabar la pelea. [[ruta, calidad], ...]

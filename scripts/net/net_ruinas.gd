@@ -30,6 +30,7 @@ var aviso: float = AVISO
 var _pisos: Dictionary = {}   # (sala) piso_red -> {"fase", "i", "t", "ciclo", "ultima"}
 var _rng := RandomNumberGenerator.new()
 var _t: float = 0.0
+var _en: Dictionary = {}   # (sala) peer -> estaba dentro de una ruina en el ultimo latido (lo que vale si ya no tiene sombra)
 var aplastado: bool = false   # (las pruebas) la sala me ha dicho que me quede dentro
 
 
@@ -57,6 +58,7 @@ func _process(delta: float) -> void:
 	for p in _pisos.keys():
 		if not vivos.has(p):
 			_pisos.erase(p)   # congelado: al volver, todas cerradas
+	_apuntar_dentro(vivos)
 	for p in vivos:
 		var pv: Node = _suelo_de(p)
 		if pv == null or pv.gen == null or (pv.gen.ruinas as Array).is_empty():
@@ -136,6 +138,54 @@ func dentro_de(p: int, pv: Node, i: int) -> Array:
 		if int(pv.gen.ruina_de.get(c, -1)) == i:
 			out.append(peer)
 	return out
+
+
+# (sala) Quien esta dentro de alguna ruina (abierta o no). Los que ya no estan en un piso (acaban de caer o de subir)
+# conservan lo ultimo: la muerte puede llegar despues de su cambio de lugar.
+func _apuntar_dentro(vivos: Array) -> void:
+	for peer in _en.keys():
+		if String((Net._peers.get(peer, {}) as Dictionary).get("lugar", "")).begins_with("piso:"):
+			_en.erase(peer)
+	for p in vivos:
+		var pv: Node = _suelo_de(p)
+		if pv == null or pv.gen == null or (pv.gen.ruinas as Array).is_empty():
+			continue
+		for peer in Net.peers_en("piso:%d" % p):
+			_en[peer] = _ruina_de(peer, p, pv) >= 0
+
+
+# (sala) La ruina donde esta su sombra en el piso p (-1: fuera o sin sombra).
+func _ruina_de(peer: int, p: int, pv: Node) -> int:
+	var lugar: String = "piso:%d" % p
+	var sm: Dictionary = Net.mover._sombras.get(peer, {})
+	if sm.is_empty() or String(sm["lugar"]) != lugar or not is_instance_valid(sm["cuerpo"]):
+		return -1
+	var c := Vector2i(((sm["cuerpo"] as Node2D).global_position / float(DungeonGenerator.CELDA)).floor())
+	return int(pv.gen.ruina_de.get(c, -1))
+
+
+# (sala, fase 5) Lo que pierde 'peer' al caer: si estaba dentro de unas ruinas, TODO. Su sombra si aun la tiene en un
+# piso; si no, lo del ultimo latido.
+func fraccion_de(peer: int) -> float:
+	var lugar: String = String((Net._peers.get(peer, {}) as Dictionary).get("lugar", ""))
+	var dentro_ahora: bool = bool(_en.get(peer, false))
+	if lugar.begins_with("piso:"):
+		var pv: Node = _suelo_de(int(lugar.substr(5)))
+		var sm: Dictionary = Net.mover._sombras.get(peer, {})
+		if pv != null and pv.gen != null and not sm.is_empty() and String(sm["lugar"]) == lugar and is_instance_valid(sm["cuerpo"]):
+			dentro_ahora = _ruina_de(peer, int(lugar.substr(5)), pv) >= 0
+	if dentro_ahora:
+		print("[ruinas] %d cae dentro de las ruinas: lo pierde todo" % peer)
+	return Game.muerte.RUINAS_PERDIDA if dentro_ahora else Game.muerte.MUERTE_PERDIDA
+
+
+# (su juego) ¿Estoy dentro de unas ruinas? Solo para contarme cuanto pierdo: lo que se quita lo decide la sala.
+func yo_dentro() -> bool:
+	var suelo: Node = get_tree().get_first_node_in_group("dungeon_floor")
+	var jug := get_tree().get_first_node_in_group("player") as Node2D
+	if suelo == null or jug == null or suelo.get("gen") == null:
+		return false
+	return suelo.gen.ruina_de.has(Vector2i((jug.global_position / float(DungeonGenerator.CELDA)).floor()))
 
 
 # (sala) El suelo (dungeon_floor) del piso p: el que lleva el generador y el tapon.

@@ -10,6 +10,9 @@ extends Node
 # tras el playtest: perder cuatro de cada cinco cosas borraba la expedicion entera y desanimaba a
 # bajar, que es justo lo contrario de lo que tiene que provocar.
 const MUERTE_PERDIDA := 0.7
+# (09/12, el jefe) CAER DENTRO DE LAS RUINAS (por lo que sea): se pierde TODO lo de la expedicion. Riesgo/recompensa.
+# Quien estaba dentro lo dice la sala (net_ruinas.fraccion_de); su juego solo lo usa para contarte cuanto.
+const RUINAS_PERDIDA := 1.0
 
 # Aviso pendiente de enseñar al aparecer en el pueblo (el jugador acaba de pulsar
 # "Continuar" para salir del combate: nada que se pinte en esa pantalla lo va a leer).
@@ -27,8 +30,10 @@ func morir_jugador() -> void:
 	Game._muriendo = true
 	# (04/12, SALA DUENA) El botin lo quita la SALA al saber que has caido (net_pisos._pedir_muerte). Cuantos son se sabe
 	# ya (la cuenta es fija); cuales, lo sortea ella.
-	var perdido: Array = [cuantos_se_pierden(Game.cristales), cuantos_se_pierden(Game.bolsa)] if Net.activo \
-		else perder_botin_por_muerte()
+	var ruinas: bool = Net.ruinas != null and Net.ruinas.yo_dentro()
+	var fr: float = RUINAS_PERDIDA if ruinas else MUERTE_PERDIDA
+	var perdido: Array = [cuantos_se_pierden(Game.cristales, fr), cuantos_se_pierden(Game.bolsa, fr)] if Net.activo \
+		else perder_botin_por_muerte(fr)
 	var perdidos_c: int = int(perdido[0])
 	var perdidos_d: int = int(perdido[1])
 
@@ -62,7 +67,8 @@ func morir_jugador() -> void:
 	# Y PIERDES lo que cartografiaste esta expedicion: el mapa vuelve al baseline de cuando entraste.
 	Game.mapa_visto.revertir_mapa_expedicion()
 
-	mensaje_muerte = "Has caído en la mazmorra. Te rescatan, pero el botín se queda abajo: pierdes %d cristal%s y %d material%s." % [
+	mensaje_muerte = ("Has caído dentro de las ruinas. Te rescatan, pero allí no se salva nada: pierdes %d cristal%s y %d material%s." if ruinas
+		else "Has caído en la mazmorra. Te rescatan, pero el botín se queda abajo: pierdes %d cristal%s y %d material%s.") % [
 		perdidos_c, "" if perdidos_c == 1 else "es",
 		perdidos_d, "" if perdidos_d == 1 else "es"]
 	print("[muerte] ", mensaje_muerte, " | te quedan ", Game.cristales.total(), " cristales y ",
@@ -84,13 +90,13 @@ func morir_jugador() -> void:
 # Lo que te quitan al caer: MUERTE_PERDIDA de los cristales y de los materiales de la bolsa, al azar (el carbon
 # no: es la luz, y sin ella no se vuelve a bajar). Devuelve [cristales perdidos, materiales perdidos].
 # Prueba: unitarias/test_bolsa_juego
-func perder_botin_por_muerte() -> Array:
-	return [_perder_de(Game.cristales), _perder_de(Game.bolsa)]
+func perder_botin_por_muerte(fr: float = MUERTE_PERDIDA) -> Array:
+	return [_perder_de(Game.cristales, fr), _perder_de(Game.bolsa, fr)]
 
 
-func _perder_de(m: Monton) -> int:
-	return m.quitar_al_azar(cuantos_se_pierden(m))
+func _perder_de(m: Monton, fr: float) -> int:
+	return m.quitar_al_azar(cuantos_se_pierden(m, fr))
 
 
-func cuantos_se_pierden(m: Monton) -> int:
-	return mini(m.total(), int(round(float(m.total()) * MUERTE_PERDIDA)))
+func cuantos_se_pierden(m: Monton, fr: float = MUERTE_PERDIDA) -> int:
+	return mini(m.total(), int(round(float(m.total()) * fr)))

@@ -503,7 +503,7 @@ func morir_en_la_mazmorra() -> void:
 func _pedir_muerte() -> void:
 	if not Net.es_host:
 		return
-	Net.cartera.cobrar_de(multiplayer.get_remote_sender_id(), "perder_botin", [])   # (04/12) el botin que se queda abajo
+	Net.cartera.cobrar_de(multiplayer.get_remote_sender_id(), "perder_botin", [Net.ruinas.fraccion_de(multiplayer.get_remote_sender_id())])   # (04/12) el botin que se queda abajo (09/12: en las ruinas, todo)
 	Net.ficha.ha_caido(multiplayer.get_remote_sender_id())
 	_registrar_muerte(multiplayer.get_remote_sender_id())
 
