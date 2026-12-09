@@ -26,6 +26,11 @@ func _ready() -> void:
 	print("[B] dato lejos=1")
 	var ba := await _hasta(func(): return C.abiertos(arbol, j), 40.0)
 	print("[B] dato barrotes=%d" % (1 if ba else 0))
+	await _hasta(func(): return C.cofres_vistos(arbol, j)[0] >= 1, 20.0)
+	Net.ruinas.abrir_cofre(j, 0)   # (6d) desde fuera: la sala no tiene que dejar
+	print("[B] dato cofre_lejos=1")
+	var co := await _hasta(func(): return C.cofres_vistos(arbol, j)[1] >= 1, 30.0)
+	print("[B] dato cofre_abierto=%d" % (1 if co else 0))
 	var vi := await _hasta(func(): return C.avisando(arbol, j), 40.0)
 	print("[B] dato aviso=%d" % (1 if vi else 0))
 	var ce := await _hasta(func(): return C.tapon(arbol) != null and C.tapon(arbol).estado(j) == C.CERRADA, 40.0)

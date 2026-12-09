@@ -51,6 +51,7 @@ func _preview_bolsa(vb: VBoxContainer) -> void:
 		_menu._row(vb, "Peso", "%s  (total %s)" % [MaterialData.texto_peso(m.peso()), MaterialData.texto_peso(m.peso() * n)])
 		if m.data != null and m.data.descripcion != "":
 			_menu._note(vb, m.data.descripcion)
+		preload("res://scripts/ui/inventario/botin_inv.gd").poner(vb, m, _menu)   # (6d) el saco de las ruinas
 
 	vb.add_child(HSeparator.new())
 	MenuScaffold._TPastillasModal.pastilla(vb, "Soltar al suelo", _on_soltar, false)

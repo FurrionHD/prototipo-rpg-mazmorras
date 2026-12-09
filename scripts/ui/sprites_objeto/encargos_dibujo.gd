@@ -168,6 +168,9 @@ static func _encargo_material(d: MaterialData) -> Dictionary:
 	# la misma hierba que arrancas es la que ves en la bolsa. El indice es el de resource_node.
 	if d.tipo == MaterialData.Tipo.PLANTA and PLANTAS_DEL_SUELO.has(id):
 		return {"planta": (clampi(d.tier, 1, 3) - 1) * 3 + d.forma_recolectable(), "color": d.color}
+	# (09/12) EL BOTIN DE LAS RUINAS: el saco sellado, en pixel y sin teñir (tools/arte_botin_ruinas.py --hornear).
+	if d.tipo == MaterialData.Tipo.BOTIN and ResourceLoader.exists(ruta_herramienta("botin_ruinas")):
+		return {"herramienta": "botin_ruinas", "fijo": true, "forma": "herr_px_botin_ruinas", "color": d.color, "color_fijo": true}
 	if SUELTOS.has(id):
 		return {"forma": SUELTOS[id], "color": d.color}
 	# EL PESCADO, con su sprite del minijuego de pesca (lo pidio el jefe: reutilizarlo).

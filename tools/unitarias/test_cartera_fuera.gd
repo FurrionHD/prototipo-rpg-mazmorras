@@ -11,7 +11,7 @@ const CAMBIA := r"(tienda\.(ingresar|gastar|comprar_[a-z_]+|vender_[a-z_]+|recom
 	+ r"|Game\.money *[-+]?= |Game\.consumables(\[[^\]]*\] *[-+]?= |\.(erase|clear)\()"
 
 const DENTRO: Array[String] = ["core/game/cartera_jd.gd", "core/game/cartera_cuenta.gd", "core/game/cartera_ops.gd",
-	"core/game/cartera_ops_botin.gd", "core/game/cartera_ops_baul.gd", "core/game/botin_cuerpo.gd", "core/game/tienda.gd",
+	"core/game/cartera_ops_botin.gd", "core/game/cartera_ops_baul.gd", "core/game/cartera_ops_ruinas.gd", "core/game/botin_cuerpo.gd", "core/game/tienda.gd",
 	"core/game/consumo.gd", "core/game/al_suelo.gd", "core/game/bolsa_pesca.gd", "core/game/utiles.gd", "core/game/recolectar.gd",
 	"core/game/partidas.gd", "core/arena_foto.gd", "core/game/escaparate.gd",
 	# las acciones de la ficha (acciones_ficha.gd): corren en la sala

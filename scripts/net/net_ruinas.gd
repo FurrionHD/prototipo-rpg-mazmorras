@@ -20,6 +20,8 @@ const AVISO := 120.0    # tras el temblor, lo que queda para salir
 const LATIDO := 0.5
 const _Bichos := preload("res://scripts/world/piso/ruinas_bichos.gd")
 const ALCANCE_PALANCA := 96.0   # (6b) px de la sombra a la palanca para que la sala te deje tirar
+const ALCANCE_COFRE := 96.0     # (6d) lo mismo con un cofre
+const _CofresSala := preload("res://scripts/net/red/ruinas_cofres_sala.gd")
 
 enum { NADA, ABIERTA, OCUPADA, AVISANDO }
 
@@ -34,11 +36,15 @@ var _rng := RandomNumberGenerator.new()
 var _t: float = 0.0
 var _en: Dictionary = {}   # (sala) peer -> estaba dentro de una ruina en el ultimo latido (lo que vale si ya no tiene sombra)
 var aplastado: bool = false
+var botin: Node   # (6d) abrir el botin en el pueblo: net_ruinas_botin.gd
 var _aperturas: int = 0   # (pruebas) con RUINAS_PRUEBA solo se puebla la primera (en la segunda A anda dentro sin pelear)   # (las pruebas) la sala me ha dicho que me quede dentro
 
 
 func _ready() -> void:
 	_rng.randomize()
+	botin = preload("res://scripts/net/net_ruinas_botin.gd").new()
+	botin.name = "Botin"
+	add_child(botin)
 	if OS.get_environment("RUINAS_PRUEBA") == "1":   # tools/prueba_ruinas_dos (le llega a la sala y a B)
 		ciclo = 2.0
 		prob = 1.0
@@ -93,6 +99,7 @@ func _latir_abierta(p: int, pv: Node, s: Dictionary, dt: float) -> void:
 			if not dentro_de(p, pv, int(s["i"])).is_empty():
 				s["fase"] = OCUPADA
 				s["t"] = 0.0
+				_tirar_cofres(p, pv, s)   # (6d) cuantos cofres, por los que hay en el piso
 			elif s["t"] >= dentro:
 				_cerrar(p, pv, s)   # nadie ha entrado: sin aviso
 		OCUPADA:
@@ -115,7 +122,7 @@ func _poblar_si_toca(pv: Node, s: Dictionary) -> void:
 	_tapon_de(pv, func(t): listo[0] = t.estado(int(s["i"])) == 3)   # (ruinas_tapon: ABIERTA)
 	if listo[0]:
 		s["poblada"] = true
-		_Bichos.poblar(pv, int(s["i"]))
+		_Bichos.poblar(pv, int(s["i"]), s["guardian"])
 
 
 func _elegir(n: int, ultima: int) -> int:
@@ -132,7 +139,9 @@ func abrir(p: int, i: int) -> void:
 		return
 	_aperturas += 1
 	var poblar: bool = not (OS.get_environment("RUINAS_PRUEBA") == "1" and _aperturas > 1)
-	_pisos[p] = {"fase": ABIERTA, "i": i, "t": 0.0, "ciclo": 0.0, "ultima": i, "barrotes": false, "poblada": not poblar}
+	_pisos[p] = {"fase": ABIERTA, "i": i, "t": 0.0, "ciclo": 0.0, "ultima": i, "barrotes": false, "poblada": not poblar,
+		"cofres": 0, "abiertos": [], "quien": [], "guardian": []}
+	_cofres_de(pv, func(c): c.poner(i, 0, []))
 	_tapon_de(pv, func(t): t.abrir(i))
 	_barrotes_de(pv, func(b): b.cerrar_ya(i))   # (6b) cada apertura, el puzle de nuevo
 	_difundir(p, i, ABIERTA, 0.0)
@@ -147,6 +156,8 @@ func _cerrar(p: int, pv: Node, s: Dictionary) -> void:
 	_tapon_de(pv, func(t): t.cerrar(i))
 	_barrotes_de(pv, func(b): b.cerrar_ya(i))
 	s["barrotes"] = false
+	s["cofres"] = 0
+	_cofres_de(pv, func(c): c.poner(i, 0, []))
 	_Bichos.quitar(pv, i)   # (6c) sus bichos se van con ella
 	_difundir(p, i, NADA, 0.0)
 
@@ -240,6 +251,8 @@ func mandar_a(peer: int, lugar: String) -> void:
 	_ruina.rpc_id(peer, lugar, int(s["i"]), int(s["fase"]), restan, true)
 	if bool(s.get("barrotes", false)):
 		_barrotes.rpc_id(peer, lugar, int(s["i"]), true)
+	if int(s.get("cofres", 0)) > 0:
+		_cofres.rpc_id(peer, lugar, int(s["i"]), int(s["cofres"]), s["abiertos"])
 
 
 func _barrotes_de(piso: Node, hacer: Callable) -> void:
@@ -333,6 +346,9 @@ func _ruina(lugar: String, i: int, fase: int, restan: float, ya: bool) -> void:
 	var bar: Node = _barrotes_aqui()
 	if bar != null and (fase == NADA or (fase == ABIERTA and not ya)):
 		bar.cerrar_ya(i)   # (6b) cada apertura, el puzle de nuevo
+		var cof: Node = _cofres_aqui()
+		if cof != null:
+			cof.poner(i, 0, [])   # (6d) y sin cofres hasta que entre el primero
 	match fase:
 		NADA:
 			t.cerrar(i)
@@ -364,3 +380,99 @@ func _aplastado() -> void:
 	aplastado = true
 	Game.muerte.morir_jugador()
 	Game.muerte.mensaje_muerte = "Las ruinas se han cerrado contigo dentro. " + Game.muerte.mensaje_muerte
+
+
+# ------------------------------------------------------------
+#  LOS COFRES (fase 6d): cuantos los tira la sala al entrar el primero; cada uno lo abre uno y se lo lleva todo, y cada
+#  uno abre como mucho uno por apertura. Las cuentas: net/red/ruinas_cofres_sala.gd.
+# ------------------------------------------------------------
+func _tirar_cofres(p: int, pv: Node, s: Dictionary) -> void:
+	var i: int = s["i"]
+	var caben: Array = [0]
+	_cofres_de(pv, func(c): caben[0] = c.caben(i))
+	var lugar: String = "piso:%d" % p
+	var n: int = mini(_CofresSala.cuantos(_rng, Net.peers_en(lugar).size()), int(caben[0]))
+	s["cofres"] = n
+	s["abiertos"] = []
+	s["quien"] = []
+	_cofres_de(pv, func(c): c.poner(i, n, []))
+	print("[ruinas] la ruina %d del piso %d: %d cofres para %d jugadores" % [i, p, n, Net.peers_en(lugar).size()])
+	for pid in Net.peers_en(lugar):
+		_cofres.rpc_id(pid, lugar, i, n, [])
+
+
+func abrir_cofre(i: int, k: int) -> void:
+	if Net.activo and multiplayer.multiplayer_peer != null:
+		_pedir_cofre.rpc_id(1, i, k)
+
+
+@rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
+func _pedir_cofre(i: int, k: int) -> void:
+	if not Net.es_host:
+		return
+	var peer: int = multiplayer.get_remote_sender_id()
+	var lugar: String = String((Net._peers.get(peer, {}) as Dictionary).get("lugar", ""))
+	if not lugar.begins_with("piso:"):
+		return
+	var p: int = int(lugar.substr(5))
+	var s: Dictionary = _pisos.get(p, {})
+	if s.is_empty() or int(s["fase"]) == NADA or int(s["i"]) != i or k < 0 or k >= int(s.get("cofres", 0)) 			or (s["abiertos"] as Array).has(k):
+		return   # cerrada, otra ruina, ese no esta o ya lo han abierto
+	if (s["quien"] as Array).has(peer):
+		_cofre_no.rpc_id(peer, "Ya has abierto un cofre: los demás son para el resto.")
+		return
+	var pv: Node = _suelo_de(p)
+	var sm: Dictionary = Net.mover._sombras.get(peer, {})
+	var co: Array = [null]
+	_cofres_de(pv, func(c): co[0] = c.cofre_de(i, k))
+	if co[0] == null or sm.is_empty() or not is_instance_valid(sm["cuerpo"]) 			or (sm["cuerpo"] as Node2D).global_position.distance_to((co[0] as Node2D).global_position) > ALCANCE_COFRE:
+		print("[ruinas] %d pide el cofre %d de la ruina %d sin llegar a el: no" % [peer, k, i])
+		return
+	(s["abiertos"] as Array).append(k)
+	(s["quien"] as Array).append(peer)
+	var dentro: Array = _CofresSala.contenido(_rng, _CofresSala.categoria(s["guardian"], pv), p)
+	Net.cartera.cobrar_de(peer, "cofre_ruinas", dentro)
+	print("[ruinas] %d abre el cofre %d de la ruina %d: %s" % [peer, k, i, str(dentro)])
+	_cofres_de(pv, func(c): c.abrir(i, k))
+	for pid in Net.peers_en(lugar):
+		_cofre.rpc_id(pid, lugar, i, k)
+
+
+@rpc("authority", "call_remote", "reliable", Canal.MUNDO)
+func _cofres(lugar: String, i: int, n: int, abiertos: Array) -> void:
+	for _n in 300:
+		if Net._mi_lugar != lugar:
+			return
+		if _cofres_aqui() != null:
+			break
+		await get_tree().process_frame
+	var c: Node = _cofres_aqui()
+	if c != null:
+		c.poner(i, n, abiertos)
+
+
+@rpc("authority", "call_remote", "reliable", Canal.MUNDO)
+func _cofre(lugar: String, i: int, k: int) -> void:
+	var c: Node = _cofres_aqui()
+	if c != null and Net._mi_lugar == lugar:
+		c.abrir(i, k)
+
+
+@rpc("authority", "call_remote", "reliable", Canal.MUNDO)
+func _cofre_no(texto: String) -> void:
+	var hud: Node = get_tree().get_first_node_in_group("hud")
+	if hud != null and hud.has_method("mostrar_aviso_esquina"):
+		hud.mostrar_aviso_esquina(texto, 3.0)
+
+
+func _cofres_de(piso: Node, hacer: Callable) -> void:
+	var geo = piso.get("_geo") if piso != null else null
+	var c = (geo as Node).get_node_or_null("RuinasCofres") if geo != null else null
+	if c != null:
+		hacer.call(c)
+
+
+func _cofres_aqui() -> Node:
+	var suelo: Node = get_tree().get_first_node_in_group("dungeon_floor")
+	var geo = suelo.get("_geo") if suelo != null else null
+	return (geo as Node).get_node_or_null("RuinasCofres") if geo != null else null

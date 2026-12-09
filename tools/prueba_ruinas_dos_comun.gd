@@ -74,3 +74,26 @@ static func dentro(arbol: SceneTree, i: int) -> Vector2:
 			if t.gen.solido[y * t.gen.ancho + x] == 0:
 				return (Vector2(x, y) + Vector2(0.5, 0.5)) * cel
 	return Vector2.INF
+
+
+# (6d) Los cofres de las ruinas en este juego.
+static func cofres(arbol: SceneTree) -> Node:
+	var suelo = arbol.get_first_node_in_group("dungeon_floor")
+	if suelo == null or suelo.get("_geo") == null:
+		return null
+	return (suelo._geo as Node).get_node_or_null("RuinasCofres")
+
+
+# [cuantos se ven, cuantos abiertos] en la ruina i.
+static func cofres_vistos(arbol: SceneTree, i: int) -> Array:
+	var c := cofres(arbol)
+	var out: Array = [0, 0]
+	if c == null:
+		return out
+	for k in c.caben(i):
+		var co: Node2D = c.cofre_de(i, k)
+		if co.visible:
+			out[0] += 1
+			if co.abierto:
+				out[1] += 1
+	return out

@@ -9,7 +9,10 @@
 #      su frase) y B sigue en el piso y la ve cerrarse.
 #   3b) (fase 6b) EL PUZLE: B pide la palanca desde fuera y la sala no le deja; A va hasta ella, tira, y los dos ven
 #      hundirse los barrotes de la sala del cofre.
-#   4) (fase 5) A llevaba botin: al caer dentro de las ruinas lo pierde TODO (lo quita la sala).
+#   3c) (fase 6d) LOS COFRES: al entrar A hay 1 o 2 (2 jugadores); B pide uno desde fuera y no; A abre uno y se lleva
+#      4-6 cristales y el saco sellado; no puede abrir otro; B lo ve abierto.
+#   4) (fase 5) A llevaba botin: al caer dentro de las ruinas lo pierde TODO (lo quita la sala), saco incluido.
+#   5) (fase 6d) En el pueblo, con un saco del piso 1: lo abre desde la bolsa, la sala se lo quita y le da una pieza T1 (epico o mas).
 # Se lanza con:  <godot> --headless --path . res://tools/prueba_ruinas_dos.tscn -- nube_local
 extends "res://tools/prueba_town_sala_comun.gd"
 
@@ -74,6 +77,28 @@ func _guion() -> void:
 	Net.ruinas.tirar_palanca(j)
 	_ok(await _hasta(func(): return C.abiertos(arbol, j), 10.0), "tiro de la palanca: se hunden los barrotes")
 	_ok(await _dato_de_b("barrotes", 20.0) == 1, "B tambien los ve hundirse")
+	# 3c) los cofres
+	_ok(await _hasta(func(): return C.cofres_vistos(arbol, j)[0] >= 1, 10.0), "hay cofres (%d)" % C.cofres_vistos(arbol, j)[0])
+	var n_cofres: int = C.cofres_vistos(arbol, j)[0]
+	_ok(n_cofres <= 2, "con 2 jugadores, 1 o 2 cofres")
+	_ok(await _dato_de_b("cofre_lejos", 20.0) == 1, "B pide un cofre desde fuera")
+	await _esperar(1.0)
+	_ok(C.cofres_vistos(arbol, j)[1] == 0, "y la sala no le deja")
+	var cofre: Vector2 = (C.cofres(arbol).cofre_de(j, 0) as Node2D).global_position
+	Net.mover.salto_de_prueba = true
+	(arbol.get_first_node_in_group("player") as Node).recolocar(cofre + Vector2(0, -32))   # la fila de encima del cofre siempre es suelo (ruinas_cofres.sitios)
+	await _esperar(1.5)
+	Net.ruinas.abrir_cofre(j, 0)
+	_ok(await _hasta(func(): return C.cofres_vistos(arbol, j)[1] == 1, 8.0), "abro el cofre")
+	_ok(await _hasta(func(): return Game.cristales.total() >= 4 and Game.bolsa.total() == 1, 8.0),
+		"me llevo 4-6 cristales y el saco (%d cristales, %d en la bolsa)" % [Game.cristales.total(), Game.bolsa.total()])
+	var del_cofre: int = Game.cristales.total()
+	_ok(Game.cristales.total() <= 6, "no mas de 6 cristales")
+	if n_cofres == 2:
+		Net.ruinas.abrir_cofre(j, 1)
+		await _esperar(1.5)
+		_ok(C.cofres_vistos(arbol, j)[1] == 1, "no puedo abrir otro: el segundo es para B")
+	_ok(await _dato_de_b("cofre_abierto", 20.0) == 1, "B lo ve abierto")
 	var aqui: Vector2 = C.dentro(arbol, j)
 	_ok(aqui != Vector2.INF, "hay suelo dentro de la ruina %d" % j)
 	for k in 5:   # botin (con trampas, como el panel: la sala lo suma)
@@ -83,7 +108,7 @@ func _guion() -> void:
 		Game.al_suelo.embolsar(cri)
 	Net.cartera.declarar()
 	await _esperar(1.0)
-	_ok(Game.cristales.total() == 5 and Game.bolsa.total() == 5, "llevo 5 cristales y 5 materiales")
+	_ok(Game.cristales.total() == 5 + del_cofre and Game.bolsa.total() == 6, "llevo %d cristales y 5 materiales y el saco" % (5 + del_cofre))
 	Net.mover.salto_de_prueba = true
 	(arbol.get_first_node_in_group("player") as Node).recolocar(aqui)
 	_ok(await _hasta(func(): return C.avisando(arbol, j) or Net._mi_lugar != "piso:1", 40.0), "dentro: tiembla antes de cerrarse")
@@ -94,4 +119,16 @@ func _guion() -> void:
 	_ok(await _dato_de_b("aviso", 30.0) == 1, "B tambien nota el temblor")
 	_ok(await _dato_de_b("cerrada", 40.0) == 1, "B ve cerrarse la ruina")
 	_ok(await _dato_de_b("vivo", 10.0) == 1, "y B, que estaba fuera, sigue en el piso")
+	# 5) abrir un saco en el pueblo
+	Game.al_suelo.embolsar(MaterialItem.crear(load("res://resources/materials/botin_ruinas_p1.tres")))
+	Net.cartera.declarar()
+	await _esperar(1.0)
+	var piezas: int = Game.objetos.item_meta.size()
+	_ok(Net.ruinas.botin.se_puede(), "en el pueblo se puede abrir")
+	Net.ruinas.botin.abrir(1)
+	_ok(await _hasta(func(): return not Net.ruinas.botin.ultimo.is_empty(), 10.0), "la sala me contesta con la pieza")
+	var u: Array = Net.ruinas.botin.ultimo
+	_ok(u.size() == 3 and int(u[1]) == 1 and int(u[2]) >= Upgrades.Rareza.EPICO, "una pieza T1, epica o mas (%s)" % str(u))
+	_ok(await _hasta(func(): return Game.objetos.item_meta.size() == piezas + 1, 10.0), "y la tengo en mi equipo")
+	_ok(await _hasta(func(): return Game.bolsa.total() == 0, 10.0), "el saco se gasta")
 	escribir_fase(9)

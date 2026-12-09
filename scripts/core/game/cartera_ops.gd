@@ -17,16 +17,19 @@ extends RefCounted
 const _R := preload("res://scripts/core/game/cartera_datos.gd")
 const _Botin := preload("res://scripts/core/game/cartera_ops_botin.gd")
 const _Baul := preload("res://scripts/core/game/cartera_ops_baul.gd")
+const _Ruinas := preload("res://scripts/core/game/cartera_ops_ruinas.gd")   # (09/12) el cofre y el botin de las ruinas
 const _Catalogo := preload("res://scripts/core/game/catalogo_tienda.gd")
 
 const OPS: Array[String] = ["comprar_consumible", "comprar_lote", "comprar_comida", "vender_material",
 	"vender_consumible", "vender_cristales", "depositar_bote", "retirar_bote", "gastar_consumible", "sacar_municion",
 	"extraer", "recolectar", "pescar", "soltar", "embolsar", "prender", "perder_botin", "devolver_municion",
-	"meter_cofre", "sacar_cofre", "baul_guardar", "baul_recoger", "baul_mover", "baul_vender", "ficha"]
+	"meter_cofre", "sacar_cofre", "baul_guardar", "baul_recoger", "baul_mover", "baul_vender", "ficha",
+	"cofre_ruinas", "abrir_botin_ruinas"]
 # LAS QUE SOLO PIDE LA SALA al resolver tu turno (cargar municion: ver
 # peticiones_red.aplicar_accion_remota), nunca el cliente por su cuenta (net_cartera._pedir_op las rechaza).
 # (07/12) "recolectar" tambien: decia la CALIDAD el jugador; ahora la saca la sala repitiendo el minijuego (scripts/core/faena/).
-const SOLO_SALA: Array[String] = ["sacar_municion", "embolsar", "perder_botin", "devolver_municion", "recolectar", "extraer", "pescar"]
+const SOLO_SALA: Array[String] = ["sacar_municion", "embolsar", "perder_botin", "devolver_municion", "recolectar", "extraer", "pescar",
+	"cofre_ruinas", "abrir_botin_ruinas"]
 
 
 static func ejecutar(op: String, args: Array) -> Dictionary:
@@ -59,6 +62,8 @@ static func ejecutar(op: String, args: Array) -> Dictionary:
 		"baul_recoger": return _Baul.recoger(args)
 		"baul_mover": return _Baul.mover(args)
 		"baul_vender": return _Baul.vender(args)
+		"cofre_ruinas": return _Ruinas.cofre(args)
+		"abrir_botin_ruinas": return _Ruinas.abrir_botin(args)
 	return _R.no("op_desconocida")
 
 

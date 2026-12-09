@@ -13,7 +13,7 @@ const DE_JUGADOR: Array[String] = [
 	"_pedir_abrir_lan", "_pedir_agotar", "_pedir_alboroto", "_pedir_arena", "_pedir_comer", "_pedir_consumir",
 	"_pedir_dev_terminar_encargo", "_pedir_encargo", "_pedir_enemigos", "_pedir_entrar", "_pedir_extraccion",
 	"_pedir_forzar_jefe", "_pedir_fusion_mapa", "_pedir_guardar", "_pedir_log_pelea", "_pedir_muerte", "_pedir_op",
-	"_pedir_orden", "_pedir_palanca", "_pedir_pelea", "_pedir_permiso", "_pedir_piso_arena", "_pedir_reasignacion", "_pedir_recoger",
+	"_pedir_abrir_botin", "_pedir_cofre", "_pedir_orden", "_pedir_palanca", "_pedir_pelea", "_pedir_permiso", "_pedir_piso_arena", "_pedir_reasignacion", "_pedir_recoger",
 	"_pedir_recoger_encargo", "_pedir_repaso_encargos", "_pedir_resultado", "_pedir_roster_pelea", "_pedir_salir",
 	"_pedir_sellar_boss", "_pedir_soltar_cuerpo", "_pedir_suelo", "_pedir_traer_encargo", "_pedir_unirme",
 	"_pedir_velocidad", "_pedir_veta", "_pedir_viaje", "_pedir_volver", "_quiero_baul", "_refuerzos_para_mi_pelea",

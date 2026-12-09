@@ -22,8 +22,9 @@ const RADIO := 90.0                # lo que merodean (como una zona: SpawnZone.w
 const MUTACION := [0.5, 0.4, 0.1]   # normal, v1, v2 (a la ficha: balance/constantes.csv)
 
 
-# (dueño del piso) Puebla la ruina i. Devuelve cuantos ha puesto.
-static func poblar(suelo, i: int) -> int:
+# (dueño del piso) Puebla la ruina i. Devuelve cuantos ha puesto. En 'guardian' deja [data, mutacion] del que manda la
+# camada del cofre (6d: de su categoria son los cristales del cofre).
+static func poblar(suelo, i: int, guardian: Array = []) -> int:
 	var gen = suelo.gen
 	var r: Dictionary = gen.ruinas[i]
 	var rng := RandomNumberGenerator.new()
@@ -38,6 +39,8 @@ static func poblar(suelo, i: int) -> int:
 		var cuantos: Array = []   # [data, mutacion] de cada uno: null = base
 		if k == int(r.get("cofre", -1)):
 			cuantos = _camada(suelo.poblacion.elegir_enemigo(), rng)
+			if not cuantos.is_empty():
+				guardian.append_array(cuantos[0])
 		else:
 			for _j in rng.randi_range(POR_SALA.x, POR_SALA.y):
 				var d: EnemyData = suelo.poblacion.elegir_enemigo()
