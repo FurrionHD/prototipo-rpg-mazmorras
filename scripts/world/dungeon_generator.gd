@@ -45,6 +45,9 @@ const CUEVA := true   # (08/12) ENCENDIDA: la cueva de roca suave (scripts/world
 const _TCueva := preload("res://scripts/world/trazado_cueva.gd")
 # Donde podria abrirse una ZONA SECRETA (pared exterior de una sala, hacia el cinturon de roca): las da el trazado de cueva.
 var anclas: Array[Vector2i] = []
+# (09/12) LAS RUINAS de las zonas secretas (scripts/world/ruinas_trazado.gd): solo datos hasta que se dibujen.
+const _TRuinas := preload("res://scripts/world/ruinas_trazado.gd")
+var ruinas: Array = []
 
 
 func _trazar_cueva(max_salas: int, sala_min: Vector2i, sala_max: Vector2i, ancho_pasillo: int, jefe_mult: float) -> void:
@@ -87,9 +90,12 @@ func generar(ancho_celdas: int, alto_celdas: int, semilla_: int,
 	zonas.clear()
 	salas.clear()
 	sala_jefe = -1
+	ruinas.clear()
 
 	if CUEVA:
 		_trazar_cueva(max_salas, sala_min, sala_max, ancho_pasillo, sala_jefe_mult)
+		if _TRuinas.encendidas:
+			_TRuinas.new().trazar(self, sala_min, sala_max, ancho_pasillo)
 	else:
 		_trazar_salas(max_salas, sala_min, sala_max, sala_jefe_mult)
 		_trazar_pasillos(ancho_pasillo)
