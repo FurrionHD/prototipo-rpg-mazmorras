@@ -95,3 +95,12 @@ override.cfg
 # (06/12) MATERIAL DE TRABAJO (laminas, capturas, referencias, videos, versiones exportadas): antes en el escritorio.
 # Pesa y no es del juego: fuera de git (y con .gdignore, para que Godot no lo importe).
 material/
+
+# (09/12, el jefe: "me molestan ahi, si no hacen falta metelos en un ignore") Dibujos HORNEADOS que nunca se subieron: los
+# iconos nuevos de cueros y runas (los saca el horno, HORNO_SOLO=iconos) y las casas del mago y del taller de runas. No se
+# rompe nada sin ellos: si falta el PNG, el juego los dibuja al vuelo (sprites_objeto.gd, pueblo_sprites.gd). Los que
+# ya estaban subidos en esas carpetas siguen subidos (el ignore no toca lo que git ya lleva).
+assets/sprites/iconos/materiales/cueros/
+assets/sprites/iconos/materiales/runas/
+assets/sprites/pueblo/casa_mago.png*
+assets/sprites/pueblo/casa_runas.png*
