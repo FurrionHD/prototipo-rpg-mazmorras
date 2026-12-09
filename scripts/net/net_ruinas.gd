@@ -1,0 +1,220 @@
+# ============================================================
+#  net_ruinas.gd  (hijo de Net: /root/Net/Ruinas; sin class_name, net.gd lo carga por preload)
+#  LAS RUINAS EN LA SALA (fase 4, 09/12; memoria ideas-mazmorra-tras-optimizacion). El reloj y el dado los lleva LA SALA
+#  por piso; los juegos solo abren y cierran su tapon (scripts/world/piso/ruinas_tapon.gd) cuando ella lo dice.
+#   - Cada CICLO, si el piso no tiene ninguna abierta, PROB de abrir una cerrada al azar (si puede, otra que la ultima).
+#   - Abierta sin nadie: a los DENTRO segundos se CIERRA SIN AVISO.
+#   - La cuenta de DENTRO empieza con el PRIMERO que entra y vale para todos; al acabar TIEMBLA y quedan AVISO segundos.
+#     Al cerrarse, quien siga dentro (su huella: suelo, muro y tapon) MUERE.
+#   - Al congelarse el piso (servidor_pisos.desmontar) se olvida: vuelve a montarse con todas cerradas y el ciclo de cero.
+#  Los numeros, en balance/constantes.csv. Prueba: tools/prueba_ruinas_dos.tscn (2 jugadores).
+# ============================================================
+extends Node
+
+const Canal := preload("res://scripts/net/net_canales.gd")
+
+const CICLO := 600.0    # cada cuanto se tira el dado en un piso sin ninguna abierta
+const PROB := 0.25      # la tirada
+const DENTRO := 600.0   # abierta: lo que dura (desde que entra el primero; sin nadie, desde que se abre)
+const AVISO := 120.0    # tras el temblor, lo que queda para salir
+const LATIDO := 0.5
+
+enum { NADA, ABIERTA, OCUPADA, AVISANDO }
+
+# Las PRUEBAS los acortan (los de verdad son las constantes).
+var ciclo: float = CICLO
+var prob: float = PROB
+var dentro: float = DENTRO
+var aviso: float = AVISO
+
+var _pisos: Dictionary = {}   # (sala) piso_red -> {"fase", "i", "t", "ciclo", "ultima"}
+var _rng := RandomNumberGenerator.new()
+var _t: float = 0.0
+var aplastado: bool = false   # (las pruebas) la sala me ha dicho que me quede dentro
+
+
+func _ready() -> void:
+	_rng.randomize()
+	if OS.get_environment("RUINAS_PRUEBA") == "1":   # tools/prueba_ruinas_dos (le llega a la sala y a B)
+		ciclo = 2.0
+		prob = 1.0
+		dentro = 12.0
+		aviso = 6.0
+
+
+# ------------------------------------------------------------
+#  LA SALA
+# ------------------------------------------------------------
+func _process(delta: float) -> void:
+	if not Net.es_host or Net.servidor == null or Net.servidor._pausado:
+		return
+	_t += delta
+	if _t < LATIDO:
+		return
+	var dt: float = _t
+	_t = 0.0
+	var vivos: Array = Net.servidor.pisos()
+	for p in _pisos.keys():
+		if not vivos.has(p):
+			_pisos.erase(p)   # congelado: al volver, todas cerradas
+	for p in vivos:
+		var pv: Node = _suelo_de(p)
+		if pv == null or pv.gen == null or (pv.gen.ruinas as Array).is_empty():
+			continue
+		if not _pisos.has(p):
+			_pisos[p] = {"fase": NADA, "i": -1, "t": 0.0, "ciclo": 0.0, "ultima": -1}
+		_latir(p, pv, _pisos[p], dt)
+
+
+func _latir(p: int, pv: Node, s: Dictionary, dt: float) -> void:
+	match int(s["fase"]):
+		NADA:
+			s["ciclo"] += dt
+			if s["ciclo"] < ciclo:
+				return
+			s["ciclo"] = 0.0
+			if _rng.randf() < prob:
+				abrir(p, _elegir(pv.gen.ruinas.size(), int(s["ultima"])))
+		ABIERTA:
+			s["t"] += dt
+			if not dentro_de(p, pv, int(s["i"])).is_empty():
+				s["fase"] = OCUPADA
+				s["t"] = 0.0
+			elif s["t"] >= dentro:
+				_cerrar(p, pv, s)   # nadie ha entrado: sin aviso
+		OCUPADA:
+			s["t"] += dt
+			if s["t"] >= dentro:
+				s["fase"] = AVISANDO
+				s["t"] = 0.0
+				_difundir(p, int(s["i"]), AVISANDO, aviso)
+		AVISANDO:
+			s["t"] += dt
+			if s["t"] >= aviso:
+				for peer in dentro_de(p, pv, int(s["i"])):
+					_aplastado.rpc_id(peer)
+				_cerrar(p, pv, s)
+
+
+func _elegir(n: int, ultima: int) -> int:
+	if n <= 1:
+		return 0
+	var i: int = _rng.randi_range(0, n - 2)
+	return i + 1 if i >= ultima and ultima >= 0 else i
+
+
+# (sala) Abre la ruina i del piso p (tambien la usan las pruebas y el panel).
+func abrir(p: int, i: int) -> void:
+	var pv: Node = _suelo_de(p)
+	if pv == null:
+		return
+	_pisos[p] = {"fase": ABIERTA, "i": i, "t": 0.0, "ciclo": 0.0, "ultima": i}
+	_tapon_de(pv, func(t): t.abrir(i))
+	_difundir(p, i, ABIERTA, 0.0)
+
+
+func _cerrar(p: int, pv: Node, s: Dictionary) -> void:
+	var i: int = s["i"]
+	s["fase"] = NADA
+	s["i"] = -1
+	s["t"] = 0.0
+	s["ciclo"] = 0.0
+	_tapon_de(pv, func(t): t.cerrar(i))
+	_difundir(p, i, NADA, 0.0)
+
+
+# Los que estan en la huella de la ruina i (por su sombra en la sala; tambien en plena pelea: alli no se anda).
+func dentro_de(p: int, pv: Node, i: int) -> Array:
+	var out: Array = []
+	var lugar: String = "piso:%d" % p
+	var cel: float = float(DungeonGenerator.CELDA)
+	for peer in Net.peers_en(lugar):
+		var sm: Dictionary = Net.mover._sombras.get(peer, {})
+		if sm.is_empty() or String(sm["lugar"]) != lugar or not is_instance_valid(sm["cuerpo"]):
+			continue
+		var c := Vector2i(((sm["cuerpo"] as Node2D).global_position / cel).floor())
+		if int(pv.gen.ruina_de.get(c, -1)) == i:
+			out.append(peer)
+	return out
+
+
+# (sala) El suelo (dungeon_floor) del piso p: el que lleva el generador y el tapon.
+func _suelo_de(p: int) -> Node:
+	var v: PisoVivo = Net.servidor.piso(p) if Net.servidor != null else null
+	return v.primero(&"dungeon_floor") if v != null else null
+
+
+func estado(p: int) -> Dictionary:
+	return _pisos.get(p, {})
+
+
+func _difundir(p: int, i: int, fase: int, restan: float) -> void:
+	for peer in Net.peers_en("piso:%d" % p):
+		_ruina.rpc_id(peer, "piso:%d" % p, i, fase, restan, false)
+
+
+# Quien llega a un piso (net._pedir_suelo): lo que ya esta abierto, sin animacion.
+func mandar_a(peer: int, lugar: String) -> void:
+	if not lugar.begins_with("piso:"):
+		return
+	var s: Dictionary = _pisos.get(int(lugar.substr(5)), {})
+	if s.is_empty() or int(s["fase"]) == NADA:
+		return
+	var restan: float = maxf(0.0, aviso - float(s["t"])) if int(s["fase"]) == AVISANDO else 0.0
+	_ruina.rpc_id(peer, lugar, int(s["i"]), int(s["fase"]), restan, true)
+
+
+func _tapon_de(piso: Node, hacer: Callable) -> void:
+	var geo = piso.get("_geo") if piso != null else null
+	var t = (geo as Node).get_node_or_null("RuinasTapon") if geo != null else null
+	if t != null:
+		hacer.call(t)
+
+
+# ------------------------------------------------------------
+#  LOS JUEGOS
+# ------------------------------------------------------------
+@rpc("authority", "call_remote", "reliable", Canal.MUNDO)
+func _ruina(lugar: String, i: int, fase: int, restan: float, ya: bool) -> void:
+	# Al llegar, el piso puede no estar montado aun: se espera un poco.
+	var t = null
+	for _n in 300:
+		if Net._mi_lugar != lugar:
+			return
+		t = _tapon_aqui()
+		if t != null:
+			break
+		await get_tree().process_frame
+	if t == null:
+		return
+	match fase:
+		NADA:
+			t.cerrar(i)
+			return
+		ABIERTA, OCUPADA:
+			if ya:
+				t.abierta_ya(i)
+			else:
+				t.abrir(i)
+			return
+	if ya:
+		t.abierta_ya(i)
+	t.avisar(i)
+	var hud: Node = get_tree().get_first_node_in_group("hud")
+	if hud != null and hud.has_method("mostrar_aviso_esquina"):
+		hud.mostrar_aviso_esquina("¡Las ruinas tiemblan! Se cerrarán en %d:%02d." % [int(restan) / 60, int(restan) % 60], 4.0)
+
+
+func _tapon_aqui() -> Node:
+	var suelo: Node = get_tree().get_first_node_in_group("dungeon_floor")
+	var geo = suelo.get("_geo") if suelo != null else null
+	return (geo as Node).get_node_or_null("RuinasTapon") if geo != null else null
+
+
+@rpc("authority", "call_remote", "reliable", Canal.MUNDO)
+func _aplastado() -> void:
+	if Game._muriendo:
+		return
+	aplastado = true
+	Game.muerte.morir_jugador()
+	Game.muerte.mensaje_muerte = "Las ruinas se han cerrado contigo dentro. " + Game.muerte.mensaje_muerte

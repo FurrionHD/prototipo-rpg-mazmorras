@@ -110,6 +110,7 @@ AYUDANTES = {
     "prueba_sala_pisos_cliente",
     "prueba_town_dos_pisos_b",
     "prueba_llegada_dos_b",
+    "prueba_ruinas_dos_b",
     "prueba_town_dos_peleas_b",
 }
 
@@ -129,6 +130,8 @@ def es_de_red(nombre: str) -> bool:
                           "prueba_escudo_luz_red",
                           # (08/12) los dos llegando delante de la escalera de la pared, con la misma despensa
                           "prueba_llegada_dos",
+                          # (09/12) las ruinas en la sala: dos jugadores, uno se queda dentro
+                          "prueba_ruinas_dos",
                           # (06/12) va con prueba_con_jugador (sala y jugador): iba con las normales y se colgaba
                           "prueba_tope_piso",
                           # (07/12) la mudanza: sala y dos jugadores
@@ -168,6 +171,7 @@ COMO_SE_LANZA = {
     "prueba_town_baul_red": NUBE_LOCAL,
     "prueba_town_dos_pisos": NUBE_LOCAL,
     "prueba_llegada_dos": NUBE_LOCAL,
+    "prueba_ruinas_dos": NUBE_LOCAL,
     "prueba_town_dos_peleas": NUBE_LOCAL,
     "prueba_escudo_luz_red": NUBE_LOCAL,
     "prueba_town_crias_red": NUBE_LOCAL,

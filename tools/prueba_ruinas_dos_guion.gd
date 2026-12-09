@@ -1,0 +1,67 @@
+# LAS RUINAS EN LA SALA CON DOS JUGADORES (fase 4, 09/12; scripts/net/net_ruinas.gd). Guion de A (el proceso de la
+# prueba); el de B en prueba_ruinas_dos_b_guion.gd. Con RUINAS=1 y RUINAS_PRUEBA=1 (tiempos cortos y la tirada segura), que
+# A pone antes de lanzar la sala y a B.
+#   1) Los dos en el piso 1: la sala abre una ruina y LOS DOS ven la misma.
+#   2) Nadie entra: se cierra SIN AVISO.
+#   3) Se abre otra (o la misma); A entra y B se queda fuera: TIEMBLA (los dos lo ven), A MUERE al cerrarse (al pueblo, con
+#      su frase) y B sigue en el piso y la ve cerrarse.
+# Se lanza con:  <godot> --headless --path . res://tools/prueba_ruinas_dos.tscn -- nube_local
+extends "res://tools/prueba_town_sala_comun.gd"
+
+const C := preload("res://tools/prueba_ruinas_dos_comun.gd")
+
+
+func _ready() -> void:
+	OS.set_environment("RUINAS", "1")
+	OS.set_environment("RUINAS_PRUEBA", "1")
+	preload("res://scripts/world/ruinas_trazado.gd").encendidas = true
+	slot = 97
+	puerto = 24629
+	registro_b = "user://logs/prueba_ruinas_dos_b.log"
+	if not await empezar("prueba_ruinas_dos_b"):
+		await _fin()
+		return
+	await _guion()
+	await _fin()
+
+
+func _hasta(cond: Callable, tope: float) -> bool:
+	var t := 0.0
+	while not cond.call() and t < tope:
+		await _esperar(0.25)
+		t += 0.25
+	return cond.call()
+
+
+func _guion() -> void:
+	Net.pisos.solicitar_entrar(1)
+	_ok(await _hasta(func(): return Net._mi_lugar == "piso:1" and C.tapon(get_tree()) != null, 60.0), "bajo al piso 1 (con ruinas)")
+	escribir_fase(1)
+	_ok(await _dato_de_b("en_piso", 120.0) == 1, "B baja al piso 1")
+	# 1) se abre una
+	var arbol := get_tree()
+	_ok(await _hasta(func(): return C.abierta(arbol) >= 0, 40.0), "la sala abre una ruina")
+	var i: int = C.abierta(arbol)
+	_ok(await _dato_de_b("abierta", 40.0) == i, "B ve abrirse la misma (%d)" % i)
+	# 2) sin nadie, se cierra sin aviso
+	var avisada := [false]
+	_ok(await _hasta(func():
+		avisada[0] = avisada[0] or C.avisando(arbol, i)
+		return C.tapon(arbol).estado(i) == C.CERRADA, 40.0), "nadie entra: se cierra")
+	_ok(not avisada[0], "y sin aviso")
+	# 3) otra; A entra
+	_ok(await _hasta(func(): return C.abierta(arbol) >= 0 and C.tapon(arbol).estado(C.abierta(arbol)) == C.ABIERTA, 40.0),
+		"se abre otra")
+	var j: int = C.abierta(arbol)
+	var aqui: Vector2 = C.dentro(arbol, j)
+	_ok(aqui != Vector2.INF, "hay suelo dentro de la ruina %d" % j)
+	Net.mover.salto_de_prueba = true
+	(arbol.get_first_node_in_group("player") as Node).recolocar(aqui)
+	escribir_fase(2, [j])
+	_ok(await _hasta(func(): return C.avisando(arbol, j) or Net._mi_lugar != "piso:1", 40.0), "dentro: tiembla antes de cerrarse")
+	_ok(await _hasta(func(): return Net._mi_lugar == "pueblo", 40.0), "me quedo dentro: muero y voy al pueblo")
+	_ok(Net.ruinas.aplastado, "la sala me dice que me han aplastado las ruinas")
+	_ok(await _dato_de_b("aviso", 30.0) == 1, "B tambien nota el temblor")
+	_ok(await _dato_de_b("cerrada", 40.0) == 1, "B ve cerrarse la ruina")
+	_ok(await _dato_de_b("vivo", 10.0) == 1, "y B, que estaba fuera, sigue en el piso")
+	escribir_fase(9)

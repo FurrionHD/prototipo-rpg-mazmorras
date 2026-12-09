@@ -620,6 +620,7 @@ func _ready() -> void:
 	mapa = NetMapa.new()
 	mapa.name = "Mapa"
 	add_child(mapa)
+	ruinas = preload("res://scripts/net/net_ruinas.gd").new(); ruinas.name = "Ruinas"; add_child(ruinas)   # (09/12) las ruinas: reloj y dado de la sala
 	jefes = NetJefes.new()
 	jefes.name = "Jefes"
 	add_child(jefes)
@@ -693,6 +694,7 @@ var pisos: NetPisos = null
 var partida: NetPartida = null
 var mapa: NetMapa = null
 var jefes: NetJefes = null
+var ruinas = null   # net_ruinas.gd
 var recoleccion: NetRecoleccion = null
 var hogar: NetHogar = null
 var formacion: NetFormacion = null
@@ -1017,6 +1019,7 @@ func _pedir_suelo(lugar: String) -> void:
 	for id in suelo._suelo:
 		if suelo._suelo[id]["lugar"] == lugar:
 			suelo._spawn_drop.rpc_id(quien, id, IdsRed.a_red(suelo._suelo[id]["d"]), suelo._suelo[id]["pos"], lugar)
+	ruinas.mandar_a(quien, lugar)   # (09/12) la ruina que ya este abierta
 
 
 # --- CUPO de personajes (max 4 en total en la sesion) ----------------------------------------

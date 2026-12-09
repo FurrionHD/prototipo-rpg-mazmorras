@@ -25,6 +25,7 @@ const T_CIERRA := 2.0
 const T_MURO := 0.6      # el muro de la boca, al acabar de abrirse, sube encima de la roca a fundido
 const ALCANCE := 14.0    # filas del pasillo que la apertura recorre HACIA DENTRO (lo de mas alla, al acabar: a oscuras)
 const TEMBLOR := 3.0     # px de la camara a saltos (09/12: 7 en la lamina; en el juego, "que se mueva menos")
+const T_AVISO := 3.0     # (fase 4) el temblor de "se va a cerrar"
 const T_SALTO := 0.07    # cada cuanto salta (no en cada fotograma: vibraba)
 
 enum { CERRADA, TIEMBLA, ABRE, ABIERTA, CIERRA }
@@ -122,6 +123,11 @@ func abierta_ya(i: int) -> void:
 	_pasar(i, ABIERTA)
 
 
+# (fase 4) La sala avisa de que se va a cerrar: tiembla y cae polvo, sin cambiar nada.
+func avisar(i: int) -> void:
+	_r[i]["aviso"] = T_AVISO
+
+
 func cosas(i: int) -> Node2D:
 	return _r[i]["cosas"]
 
@@ -188,6 +194,11 @@ func _process(d: float) -> void:
 		var r: Dictionary = _r[i]
 		var e: int = r["estado"]
 		if e == CERRADA or e == ABIERTA:
+			var av: float = float(r.get("aviso", 0.0))
+			if av > 0.0:
+				r["aviso"] = av - d
+				(r["polvo"] as CPUParticles2D).emitting = av - d > 0.0
+				sac = maxf(sac, 0.8)
 			continue
 		r["t"] += d
 		var t: float = r["t"]

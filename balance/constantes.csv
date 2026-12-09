@@ -6,3 +6,7 @@ Regen energia (basico / casteo);+12
 Coste Defender;15 EN
 Vida base jugador / enemigo;50 / 28
 Mana base;20 + 0.033 x Magia
+Ruinas: cada cuanto se tira el dado (CICLO);600 s (por piso, sin ninguna abierta)
+Ruinas: probabilidad de abrirse una (PROB);25 % por tirada
+Ruinas: lo que dura abierta (DENTRO);600 s desde que entra el primero (sin nadie: se cierra sin aviso)
+Ruinas: tras el temblor, para salir (AVISO);120 s (quien quede dentro muere)
