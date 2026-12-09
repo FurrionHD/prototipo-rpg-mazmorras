@@ -5,6 +5,8 @@
 #   2) Nadie entra: se cierra SIN AVISO.
 #   3) Se abre otra (o la misma); A entra y B se queda fuera: TIEMBLA (los dos lo ven), A MUERE al cerrarse (al pueblo, con
 #      su frase) y B sigue en el piso y la ve cerrarse.
+#   3b) (fase 6b) EL PUZLE: B pide la palanca desde fuera y la sala no le deja; A va hasta ella, tira, y los dos ven
+#      hundirse los barrotes de la sala del cofre.
 #   4) (fase 5) A llevaba botin: al caer dentro de las ruinas lo pierde TODO (lo quita la sala).
 # Se lanza con:  <godot> --headless --path . res://tools/prueba_ruinas_dos.tscn -- nube_local
 extends "res://tools/prueba_town_sala_comun.gd"
@@ -54,6 +56,18 @@ func _guion() -> void:
 	_ok(await _hasta(func(): return C.abierta(arbol) >= 0 and C.tapon(arbol).estado(C.abierta(arbol)) == C.ABIERTA, 40.0),
 		"se abre otra")
 	var j: int = C.abierta(arbol)
+	escribir_fase(2, [j])
+	_ok(C.barrotes(arbol) != null and C.barrotes(arbol).lleva_puzle(j), "la ruina %d lleva su puzle" % j)
+	_ok(await _dato_de_b("lejos", 30.0) == 1, "B pide la palanca desde fuera")
+	await _esperar(2.0)
+	_ok(not C.abiertos(arbol, j), "y la sala no le deja: los barrotes siguen echados")
+	var pal: Vector2 = (C.barrotes(arbol).palanca_de(j) as Node2D).global_position
+	Net.mover.salto_de_prueba = true
+	(arbol.get_first_node_in_group("player") as Node).recolocar(pal + Vector2(0, 26))
+	await _esperar(1.5)
+	Net.ruinas.tirar_palanca(j)
+	_ok(await _hasta(func(): return C.abiertos(arbol, j), 10.0), "tiro de la palanca: se hunden los barrotes")
+	_ok(await _dato_de_b("barrotes", 20.0) == 1, "B tambien los ve hundirse")
 	var aqui: Vector2 = C.dentro(arbol, j)
 	_ok(aqui != Vector2.INF, "hay suelo dentro de la ruina %d" % j)
 	for k in 5:   # botin (con trampas, como el panel: la sala lo suma)
@@ -66,7 +80,6 @@ func _guion() -> void:
 	_ok(Game.cristales.total() == 5 and Game.bolsa.total() == 5, "llevo 5 cristales y 5 materiales")
 	Net.mover.salto_de_prueba = true
 	(arbol.get_first_node_in_group("player") as Node).recolocar(aqui)
-	escribir_fase(2, [j])
 	_ok(await _hasta(func(): return C.avisando(arbol, j) or Net._mi_lugar != "piso:1", 40.0), "dentro: tiembla antes de cerrarse")
 	_ok(await _hasta(func(): return Net._mi_lugar == "pueblo", 40.0), "me quedo dentro: muero y voy al pueblo")
 	_ok(Net.ruinas.aplastado, "la sala me dice que me han aplastado las ruinas")

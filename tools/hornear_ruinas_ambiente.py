@@ -18,6 +18,7 @@ import arte_recolectables_ideas as B  # noqa: E402
 import arte_ruinas_ambiente as A  # noqa: E402
 import arte_ruinas_ideas as R  # noqa: E402
 import arte_ruinas_suelo as S  # noqa: E402
+import arte_ruinas_cofre as P  # noqa: E402  (fase 6a: cofre, palanca y barrotes)
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SALIDA = os.path.join(RAIZ, "assets", "sprites", "ambiente", "ruinas")
@@ -85,7 +86,14 @@ PIEZAS = {
     "ladrillos": A.ladrillos_sueltos,
     "estandarte": estandarte_corto,
     "grilletes": grilletes_cortos,
+    "cofre_cerrado": lambda k: P.cofre(k, False),
+    "cofre_abierto": lambda k: P.cofre(k, True),
+    "palanca_arriba": lambda k: P.palanca(k, False),
+    "palanca_bajada": lambda k: P.palanca(k, True),
 }
+PASOS_BARROTES = 5   # (fase 6b) barrotes_frente_<A|B|C>_<0..4> y barrotes_lado_<A|B|C>_<n>_<0..4> (n celdas de entrada,
+                     # 1..LADO_MAX): SIN recortar (el mismo lienzo en los 5 pasos)
+LADO_MAX = 6
 
 
 # (09/12, el jefe: "no le vas a poner musgo a veces tambien?") la version CON MUSGO de lo que es piedra o barro: manchas
@@ -103,7 +111,8 @@ def _musgo(im, semilla):
     return Image.fromarray(arte_musgo.con_musgo(p, MUSGO["roca"], semilla, 0.45 if p.shape[0] * p.shape[1] < 600 else 0.75), "RGBA")
 
 
-SUELO = ["columna_entera", "columna_rota", "pedestal", "brasero", "tambor", "vasija", "escombros", "ladrillos"]
+SUELO = ["columna_entera", "columna_rota", "pedestal", "brasero", "tambor", "vasija", "escombros", "ladrillos",
+         "cofre_cerrado", "cofre_abierto", "palanca_arriba", "palanca_bajada"]
 
 
 def _recortar(L, sombra=False):
@@ -144,6 +153,13 @@ def main():
             Image.fromarray(S.grietas(k, s, musgo=True).p, "RGBA").save(os.path.join(SALIDA, "grietas_%s_%d_musgo.png" % (k, s)))
             Image.fromarray(S.hueco(k, s).p, "RGBA").save(os.path.join(SALIDA, "hueco_%s_%d.png" % (k, s)))
             n += 2
+        for paso in range(PASOS_BARROTES):
+            Image.fromarray(P.barrotes_frente(k, paso).p, "RGBA").save(os.path.join(SALIDA, "barrotes_frente_%s_%d.png" % (k, paso)))
+            n += 1
+            for ancho in range(1, LADO_MAX + 1):
+                Image.fromarray(P.barrotes_lado(k, paso, ancho).p, "RGBA").save(
+                    os.path.join(SALIDA, "barrotes_lado_%s_%d_%d.png" % (k, ancho, paso)))
+                n += 1
     print("hecho:", n, "piezas en", SALIDA)
 
 

@@ -62,6 +62,7 @@ func trazar(gen, sala_min: Vector2i, sala_max: Vector2i, ancho_pasillo: int) -> 
 			var r: Dictionary = _ruina(gen, a, l, sala_min, sala_max, ancho_pasillo, ocupado)
 			if not r.is_empty():
 				gen.ruinas.append(r)
+				preload("res://scripts/world/ruinas_puzle.gd").trazar(r)   # (fase 6b) la sala del cofre, sus barrotes y la palanca
 				for c in r["celdas"]:
 					for dy in range(-2, 3):
 						for dx in range(-2, 3):

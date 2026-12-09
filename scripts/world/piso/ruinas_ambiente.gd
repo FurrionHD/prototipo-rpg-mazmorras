@@ -58,9 +58,11 @@ static func sembrar(piso) -> void:
 		var est: String = "ABC"[int(r["estilo"])]
 		var ref: Vector2i = (r["salas"][0] as Rect2i).get_center()
 		var ctx := {"piso": piso, "gen": gen, "i": i, "est": est, "ref": ref, "antes": gen.alcanzables(ref), "rng": rng}
-		for sala in r["salas"]:
-			var s: Rect2i = sala
+		for k in (r["salas"] as Array).size():
+			var s: Rect2i = r["salas"][k]
 			var tema: String = _tema(s, rng)
+			if k == int(r.get("cofre", -1)) or k == int(r.get("palanca", -1)):
+				tema = "vacia"   # (6b) la del cofre (su mutante y su cofre) y la de la palanca, despejadas
 			if tema == "altar":
 				if ctx.has("altar"):
 					tema = "derrumbe"   # (un altar por ruina: repetido no es un altar)

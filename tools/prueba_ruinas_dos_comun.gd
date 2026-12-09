@@ -24,6 +24,18 @@ static func abierta(arbol: SceneTree) -> int:
 	return -1
 
 
+static func barrotes(arbol: SceneTree) -> Node:
+	var suelo = arbol.get_first_node_in_group("dungeon_floor")
+	if suelo == null or suelo.get("_geo") == null:
+		return null
+	return (suelo._geo as Node).get_node_or_null("RuinasBarrotes")
+
+
+static func abiertos(arbol: SceneTree, i: int) -> bool:
+	var b := barrotes(arbol)
+	return b != null and b.abiertos(i)
+
+
 static func avisando(arbol: SceneTree, i: int) -> bool:
 	var t := tapon(arbol)
 	return t != null and i >= 0 and float(t._r[i].get("aviso", 0.0)) > 0.0

@@ -22,6 +22,10 @@ func _ready() -> void:
 	print("[B] dato abierta=%d" % C.abierta(arbol))
 	var f: Array = await esperar_fase(2, 180.0)
 	var j: int = int(f[1]) if f.size() > 1 else -1
+	Net.ruinas.tirar_palanca(j)   # (6b) desde fuera de la ruina: la sala no tiene que dejar
+	print("[B] dato lejos=1")
+	var ba := await _hasta(func(): return C.abiertos(arbol, j), 40.0)
+	print("[B] dato barrotes=%d" % (1 if ba else 0))
 	var vi := await _hasta(func(): return C.avisando(arbol, j), 40.0)
 	print("[B] dato aviso=%d" % (1 if vi else 0))
 	var ce := await _hasta(func(): return C.tapon(arbol) != null and C.tapon(arbol).estado(j) == C.CERRADA, 40.0)

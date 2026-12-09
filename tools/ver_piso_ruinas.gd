@@ -39,6 +39,7 @@ static func fotos(nodo: Node, cam: Camera2D, suelo: Node, salida: String, piso: 
 		await j._esperar(0.8)
 		await RenderingServer.frame_post_draw
 		nodo.get_viewport().get_texture().get_image().save_png("%s/piso_%d_ruina_%d_tapon.png" % [salida, piso, i])
+		await _puzle(nodo, cam, suelo, salida, piso, i, j)
 
 
 static func con_luz(nodo: Node, j, piso: int) -> void:
@@ -70,3 +71,26 @@ static func con_luz(nodo: Node, j, piso: int) -> void:
 		await j._esperar(0.4)
 		await RenderingServer.frame_post_draw
 		nodo.get_viewport().get_texture().get_image().save_png("%s/piso_%d_tapon_%02d.png" % [salida, piso, k])
+
+
+# (fase 6b) La sala del cofre con los barrotes echados, la palanca, y la sala otra vez con los barrotes hundidos.
+static func _puzle(nodo: Node, cam: Camera2D, suelo: Node, salida: String, piso: int, i: int, j) -> void:
+	var b = suelo._geo.get_node_or_null("RuinasBarrotes")
+	if b == null or not b.lleva_puzle(i):
+		return
+	var r: Dictionary = suelo.gen.ruinas[i]
+	var cel: float = float(DungeonGenerator.CELDA)
+	var sala: Rect2i = r["salas"][int(r["cofre"])]
+	var fotos: Array = [["cofre", Vector2(sala.get_center()) * cel], ["palanca", (b.palanca_de(i) as Node2D).global_position]]
+	for f in fotos:
+		cam.global_position = f[1]
+		cam.zoom = Vector2(1.4, 1.4)
+		await j._esperar(0.6)
+		await RenderingServer.frame_post_draw
+		nodo.get_viewport().get_texture().get_image().save_png("%s/piso_%d_ruina_%d_%s.png" % [salida, piso, i, f[0]])
+	b.abrir(i)
+	cam.global_position = fotos[0][1]
+	await j._esperar(2.0)
+	await RenderingServer.frame_post_draw
+	nodo.get_viewport().get_texture().get_image().save_png("%s/piso_%d_ruina_%d_cofre_abierta.png" % [salida, piso, i])
+	b.cerrar_ya(i)

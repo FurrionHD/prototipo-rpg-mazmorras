@@ -18,6 +18,7 @@ const PROB := 0.25      # la tirada
 const DENTRO := 600.0   # abierta: lo que dura (desde que entra el primero; sin nadie, desde que se abre)
 const AVISO := 120.0    # tras el temblor, lo que queda para salir
 const LATIDO := 0.5
+const ALCANCE_PALANCA := 96.0   # (6b) px de la sombra a la palanca para que la sala te deje tirar
 
 enum { NADA, ABIERTA, OCUPADA, AVISANDO }
 
@@ -110,8 +111,9 @@ func abrir(p: int, i: int) -> void:
 	var pv: Node = _suelo_de(p)
 	if pv == null:
 		return
-	_pisos[p] = {"fase": ABIERTA, "i": i, "t": 0.0, "ciclo": 0.0, "ultima": i}
+	_pisos[p] = {"fase": ABIERTA, "i": i, "t": 0.0, "ciclo": 0.0, "ultima": i, "barrotes": false}
 	_tapon_de(pv, func(t): t.abrir(i))
+	_barrotes_de(pv, func(b): b.cerrar_ya(i))   # (6b) cada apertura, el puzle de nuevo
 	_difundir(p, i, ABIERTA, 0.0)
 
 
@@ -122,6 +124,8 @@ func _cerrar(p: int, pv: Node, s: Dictionary) -> void:
 	s["t"] = 0.0
 	s["ciclo"] = 0.0
 	_tapon_de(pv, func(t): t.cerrar(i))
+	_barrotes_de(pv, func(b): b.cerrar_ya(i))
+	s["barrotes"] = false
 	_difundir(p, i, NADA, 0.0)
 
 
@@ -212,6 +216,73 @@ func mandar_a(peer: int, lugar: String) -> void:
 		return
 	var restan: float = maxf(0.0, aviso - float(s["t"])) if int(s["fase"]) == AVISANDO else 0.0
 	_ruina.rpc_id(peer, lugar, int(s["i"]), int(s["fase"]), restan, true)
+	if bool(s.get("barrotes", false)):
+		_barrotes.rpc_id(peer, lugar, int(s["i"]), true)
+
+
+func _barrotes_de(piso: Node, hacer: Callable) -> void:
+	var geo = piso.get("_geo") if piso != null else null
+	var b = (geo as Node).get_node_or_null("RuinasBarrotes") if geo != null else null
+	if b != null:
+		hacer.call(b)
+
+
+# ------------------------------------------------------------
+#  LA PALANCA (fase 6b): la pide su juego, la concede la sala, la ven todos
+# ------------------------------------------------------------
+func tirar_palanca(i: int) -> void:
+	if not Net.activo or multiplayer.multiplayer_peer == null:
+		_barrotes_de(get_tree().get_first_node_in_group("dungeon_floor"), func(b): b.abrir(i))   # (sin sala)
+		return
+	_pedir_palanca.rpc_id(1, i)
+
+
+@rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
+func _pedir_palanca(i: int) -> void:
+	if not Net.es_host:
+		return
+	var peer: int = multiplayer.get_remote_sender_id()
+	var lugar: String = String((Net._peers.get(peer, {}) as Dictionary).get("lugar", ""))
+	if not lugar.begins_with("piso:"):
+		return
+	var p: int = int(lugar.substr(5))
+	var s: Dictionary = _pisos.get(p, {})
+	if s.is_empty() or int(s["fase"]) == NADA or int(s["i"]) != i or bool(s.get("barrotes", false)):
+		return   # cerrada, otra ruina o ya tirada
+	var pv: Node = _suelo_de(p)
+	var sm: Dictionary = Net.mover._sombras.get(peer, {})
+	var pal: Array = [null]
+	_barrotes_de(pv, func(b): pal[0] = b.palanca_de(i))
+	if pal[0] == null or sm.is_empty() or not is_instance_valid(sm["cuerpo"]) 			or (sm["cuerpo"] as Node2D).global_position.distance_to((pal[0] as Node2D).global_position) > ALCANCE_PALANCA:
+		print("[ruinas] %d pide la palanca de la ruina %d sin llegar a ella: no" % [peer, i])
+		return
+	s["barrotes"] = true
+	_barrotes_de(pv, func(b): b.abrir(i))
+	for pid in Net.peers_en(lugar):
+		_barrotes.rpc_id(pid, lugar, i, false)
+
+
+@rpc("authority", "call_remote", "reliable", Canal.MUNDO)
+func _barrotes(lugar: String, i: int, ya: bool) -> void:
+	for _n in 300:
+		if Net._mi_lugar != lugar:
+			return
+		if _barrotes_aqui() != null:
+			break
+		await get_tree().process_frame
+	var b: Node = _barrotes_aqui()
+	if b == null:
+		return
+	if ya:
+		b.abiertos_ya(i)
+	else:
+		b.abrir(i)
+
+
+func _barrotes_aqui() -> Node:
+	var suelo: Node = get_tree().get_first_node_in_group("dungeon_floor")
+	var geo = suelo.get("_geo") if suelo != null else null
+	return (geo as Node).get_node_or_null("RuinasBarrotes") if geo != null else null
 
 
 func _tapon_de(piso: Node, hacer: Callable) -> void:
@@ -237,6 +308,9 @@ func _ruina(lugar: String, i: int, fase: int, restan: float, ya: bool) -> void:
 		await get_tree().process_frame
 	if t == null:
 		return
+	var bar: Node = _barrotes_aqui()
+	if bar != null and (fase == NADA or (fase == ABIERTA and not ya)):
+		bar.cerrar_ya(i)   # (6b) cada apertura, el puzle de nuevo
 	match fase:
 		NADA:
 			t.cerrar(i)
