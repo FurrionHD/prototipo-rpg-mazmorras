@@ -3,7 +3,8 @@
 # (tema de combat_tactico.gd: combat.turno_mapa.charcos_vista; llega a el por _tm)
 # ============================================================
 extends RefCounted
-const _TLuzQueda = preload("res://scripts/fx/magia_mayor/luz_queda.gd")   # (06/12) la zona de la Luz restauradora
+const _TLuzQueda = preload("res://scripts/fx/magia_mayor/luz_queda.gd")
+const _TSueloMagia = preload("res://scripts/fx/magia_suelo_zona.gd")   # (10/12) el suelo de las magias poco comunes   # (06/12) la zona de la Luz restauradora
 
 const Pantalla = preload("res://scripts/ui/combat.gd")
 const Mod = preload("res://scripts/ui/combat_tactico.gd")
@@ -142,8 +143,9 @@ func _charco_visible(clave: String, f, queda: float, dueno: Combatant = null) ->
 			# (06/12) LA LUZ QUE SE QUEDA (Luz restauradora): el anillo de la onda que se queda en el suelo.
 			n = _TLuzQueda.crear(arena, f.centro, f.radio, hash(clave))
 		elif estilo >= 16 and estilo <= 18:
-			# (10/12) EL SUELO DE LAS MAGIAS (suelo_magia.gd: fuego, agua, rayo): SIN DIBUJO hasta que el jefe apruebe su lamina.
-			n = null
+			# (10/12) EL SUELO DE LAS MAGIAS (suelo_magia.gd): 16 fuego (Suelo en llamas), 17 agua (Charcos), 18 rayo (Aire
+			# cargado); el dibujo, aprobado por el jefe en bucle (scripts/fx/magia_suelo_zona.gd).
+			n = _TSueloMagia.crear(arena, f, estilo - 16, hash(clave))
 		elif estilo >= 12:
 			# (04/12) las zonas de los arboles: la Replica (12), el Temblor (13) y el suelo de flechas (14).
 			n = ArbolAire.zona(arena, ArbolAire.Modo.REPLICA + estilo - 12, f, hash(clave))

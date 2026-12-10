@@ -1,9 +1,8 @@
 # ============================================================
-# EL SUELO QUE SE QUEDA DE LAS MAGIAS (10/12, a enseñar en lamina: tools/lamina_suelos_magia.gd). Lo deja
+# EL SUELO QUE SE QUEDA DE LAS MAGIAS (10/12, aprobados en bucle: tools/lamina_suelos_magia.gd). Lo deja
 # scripts/ui/magia/suelo_magia.gd (Suelo en llamas de la Andanada, Aire cargado del Rayo, Charcos del Torrente) y lo pinta
 # charcos_vista (estilos 16 fuego, 17 agua, 18 rayo). En un CIRCULO (cada bola, donde cae el rayo) o en la LINEA de la ola.
-#   FUEGO: el suelo chamuscado con brasas, lenguas de llama que parpadean y chispas que suben.
-#   AGUA: charcos con el borde claro y ondas que se abren de vez en cuando.
+#   FUEGO y AGUA: los dibuja magia_suelo_dibujos.gd (el fuego rastrero y el charco, elegidos por el jefe en bucle).
 #   RAYO: un aro tenue y chispazos en zigzag que saltan entre dos puntos y se apagan; alguna mota.
 # Pixel (CapaPixel), sin lineas finas. 'queda' (0..1, lo que le queda) la apaga poco a poco; secar() la quita.
 # Sin class_name: se usa por preload.
@@ -14,18 +13,13 @@ enum Tipo { FUEGO, AGUA, RAYO }
 
 const T_ENCIENDE := 0.35
 const T_SECA := 0.6
-const FUEGO_OSCURO := Color(0.32, 0.08, 0.04)
-const FUEGO_BRASA := Color(0.86, 0.3, 0.08)
-const FUEGO_LLAMA := Color(1.0, 0.62, 0.18)
-const FUEGO_CLARO := Color(1.0, 0.92, 0.6)
-const AGUA_HONDA := Color(0.12, 0.28, 0.6)
-const AGUA := Color(0.3, 0.6, 0.92)
-const AGUA_CLARA := Color(0.82, 0.94, 1.0)
 const RAYO_AZUL := Color(0.5, 0.8, 1.0)
 const RAYO_BLANCO := Color(0.94, 0.98, 1.0)
 const RAYO_AMARILLO := Color(1.0, 0.88, 0.3)
 
 var tipo: int = Tipo.FUEGO
+var _v: Dictionary = {}           # lo que guarda el dibujo del fuego o del agua (sus charcos)
+const _TDib = preload("res://scripts/fx/magia_suelo_dibujos.gd")   # (10/12) el fuego rastrero y el charco, elegidos por el jefe
 var queda: float = 1.0
 var _f = null                     # la forma (CombatFormas.Forma: circulo o linea)
 var _t: float = 0.0
@@ -124,58 +118,11 @@ func _dibujar(capa: Node2D) -> void:
 		return
 	match tipo:
 		Tipo.FUEGO:
-			_fuego(capa, a)
+			_TDib.fuego(self, capa, a)
 		Tipo.AGUA:
-			_agua(capa, a)
+			_TDib.agua(self, capa, a)
 		Tipo.RAYO:
 			_rayo(capa, a)
-
-
-# FUEGO: en el suelo, la mancha chamuscada y la brasa que late; encima, la lengua de llama y la chispa que sube.
-func _fuego(capa: Node2D, a: float) -> void:
-	for m in _manchas:
-		var p: Vector2 = m["p"]
-		var tam: float = float(m["tam"])
-		var late: float = 0.6 + 0.4 * sin(_t * 5.0 + float(m["fase"]))
-		if capa == _suelo:
-			_cuadro(capa, p, 10.0 * tam, Color(FUEGO_OSCURO, 0.55 * a))
-			_cuadro(capa, p + Vector2(1, 1), 5.0 * tam, Color(FUEGO_BRASA, 0.8 * a * late))
-		else:
-			var alto: float = (6.0 + 6.0 * late) * tam
-			_cuadro(capa, p + Vector2(0, -alto * 0.35), 4.0 * tam, Color(FUEGO_LLAMA, 0.85 * a * late))
-			_cuadro(capa, p + Vector2(0, -alto * 0.7), 2.0 * tam, Color(FUEGO_CLARO, 0.9 * a * late))
-			var ciclo: float = fmod(_t * 0.8 + float(m["fase"]), 1.0)
-			_cuadro(capa, p + Vector2(sin(ciclo * 6.0) * 2.0, -alto - 14.0 * ciclo), 2.0, Color(FUEGO_CLARO, a * (1.0 - ciclo)))
-
-
-# AGUA: los charcos se juntan en una lamina de agua (manchas solapadas, pintadas OPACAS por pasadas: el borde hondo, el
-# agua, el brillo de arriba) y la capa entera lleva la transparencia, asi lo solapado no sale mas oscuro. Alguna onda.
-func _agua(capa: Node2D, a: float) -> void:
-	if capa != _suelo:
-		return
-	capa.modulate.a = 0.7 * a
-	for pasada in 3:
-		for m in _manchas:
-			var p: Vector2 = m["p"]
-			var tam: float = float(m["tam"])
-			var w: float = 14.0 * tam
-			var h: float = 7.0 * tam
-			match pasada:
-				0:
-					for k in 3:
-						var ww: float = w * [1.0, 0.8, 0.55][k]
-						var hh: float = h * [0.6, 0.85, 1.0][k]
-						capa.draw_rect(Rect2((p - Vector2(ww, hh) * 0.5).round(), Vector2(ww, hh)), AGUA_HONDA)
-				1:
-					capa.draw_rect(Rect2((p - Vector2(w * 0.72, h * 0.6) * 0.5).round(), Vector2(w * 0.72, h * 0.6)), AGUA)
-				2:
-					capa.draw_rect(Rect2((p + Vector2(-w * 0.25, -h * 0.3)).round(), Vector2(w * 0.3, 2.0)), AGUA_CLARA)
-					var ciclo: float = fmod(_t * 0.5 + float(m["fase"]) / TAU, 1.0)
-					if ciclo < 0.5:
-						var r: float = 2.0 + 10.0 * ciclo * 2.0
-						for k in 8:
-							var ang: float = TAU * float(k) / 8.0
-							_cuadro(capa, p + Vector2(cos(ang) * r, sin(ang) * r * 0.5), 1.5, AGUA_CLARA)
 
 
 # RAYO: el aro tenue del borde (en el suelo) y, encima, el chispazo que salta entre dos puntos cada poco y alguna mota.

@@ -84,6 +84,10 @@ func _correr() -> void:
 	if OS.get_environment("BUCLE") == "1":
 		await _bucle()
 		return
+	# (10/12 tarde) VERSIONES=1: los tres suelos elegidos con su nombre, en bucle (con FOTO=<ruta>, una foto y fuera).
+	if OS.get_environment("VERSIONES") == "1":
+		await _versiones()
+		return
 	var salida: String = OS.get_environment("LAMINA_SALIDA")
 	if salida == "":
 		salida = ProjectSettings.globalize_path("res://material/efectos/poco_comunes")
@@ -133,6 +137,36 @@ func _correr() -> void:
 	_quitar(cosas)
 	print("[lamina] FIN en ", salida)
 	get_tree().quit(0)
+
+
+func _versiones() -> void:
+	_muneco(Vector2(-230, -40), Vector2.RIGHT)
+	_slime(Vector2(-150, -45))
+	# (10/12 tarde) LOS TRES ELEGIDOS: el fuego rastrero (tres bolas de la Andanada), el aire cargado y el charco.
+	for p in [Vector2(-130, -55), Vector2(-95, -75), Vector2(-110, -30)]:
+		_TSuelo.crear(self, CombatFormas.circulo(p, 45.0), _TSuelo.Tipo.FUEGO, int(p.x * 7 + p.y))
+	_rotulo("Suelo en llamas", Vector2(-150, -130))
+	_TSuelo.crear(self, CombatFormas.circulo(Vector2(60, -55), 45.0), _TSuelo.Tipo.RAYO, 3)
+	_rotulo("Aire cargado", Vector2(35, -110))
+	_TSuelo.crear(self, CombatFormas.linea(Vector2(-180, 60), Vector2.RIGHT, 200.0, 85.0), _TSuelo.Tipo.AGUA, 3)
+	_rotulo("Charcos", Vector2(-100, 10))
+	var cam: Camera2D = get_viewport().get_camera_2d()
+	cam.zoom = Vector2(2.2, 2.2)
+	cam.position = Vector2(-50, 0)
+	if OS.get_environment("FOTO") != "":   # para mirarla sin ventana: una foto y fuera
+		await get_tree().create_timer(1.2).timeout
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(OS.get_environment("FOTO"))
+		get_tree().quit(0)
+
+
+func _rotulo(texto: String, p: Vector2) -> void:
+	var l := Label.new()
+	l.text = texto
+	l.position = p
+	l.add_theme_font_size_override("font_size", 9)
+	l.z_index = 200
+	add_child(l)
 
 
 func _bucle() -> void:
