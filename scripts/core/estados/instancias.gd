@@ -23,6 +23,8 @@ static func dict_de_instancia(inst) -> Dictionary:
 		"usos": inst.usos}
 	if not inst.extras.is_empty():
 		out["extras"] = inst.extras.duplicate()
+	if inst.id() == StatusEffects.Id.VENENO:   # (10/12) su tipo (Veneno, Hiel negra...): su fuerza ya va hecha en 'magnitude'
+		out["vnivel"] = maxi(1, StatusEffects.VENENO_NOMBRES.find(String(inst.d.get("nombre", ""))) + 1)
 	return out
 
 
@@ -209,7 +211,11 @@ static func aplicar_a(c, estados: Array) -> void:
 			# cada pelea con las del catalogo: entrabas con cinco entradas por muchas que hubieras
 			# usado. Un dict de antes de que existieran no la trae y se queda en -1 = las del
 			# catalogo, que para el resto de estados es lo correcto.
-			float(d.get("escala", 1.0)), int(d.get("usos", -1)))
+			float(d.get("escala", 1.0)), int(d.get("usos", -1)),
+			# (10/12, playtest: "el veneno me ha matado con 3k de vida en el piso 1") el VENENO vuelve con su fuerza TAL CUAL
+			# (nivel en negativo = magnitud ya hecha). Sin esto se escalaba otra vez: la Hiel negra de 130/turno de fuera entraba
+			# en la pelea a 130 x 130 / 3 = 5.633.
+			-int(d.get("vnivel", StatusEffects.veneno_nivel(c))) if int(d.get("id", -1)) == StatusEffects.Id.VENENO else 0)
 		if d.has("extras"):
 			var inst = c.get_status(int(d.get("id", -1)))
 			if inst != null:
