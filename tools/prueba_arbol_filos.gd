@@ -42,7 +42,7 @@ func _correr() -> void:
 		_ver(grupo.coste_mana > _montar(_ruta(k), ["filo_hondo"]).coste_mana,
 			"%s: para el grupo cuesta mas (%d frente a %d)" % [base.nombre, grupo.coste_mana, _montar(_ruta(k), ["filo_hondo"]).coste_mana])
 
-	if not await _abrir("prueba_arbol_filos", 1):
+	if not await _abrir("prueba_arbol_filos", 2):
 		_fin()
 		return
 	if combat._aliados.size() < 2:
@@ -70,4 +70,84 @@ func _correr() -> void:
 	combat.magia.apoyo_magia._aplicar_imbuicion(hondo2)
 	combat._casteos.erase(quien)
 	_ver(is_equal_approx(cerca.imbue_pct, hondo2.imbue_pct * 1.2), "Filo hondo: al ponerlo lleva su x1,2 (%.3f)" % cerca.imbue_pct)
+	await _paso_2()
 	_fin()
+
+
+# --- PASO 2: lo de cada golpe y los finales (un golpe de elemento de 100) ---
+func _poner(k: String, ids: Array) -> SpellData:
+	var sp: SpellData = _montar(_ruta(k), ids)
+	combat.magia.nodos_magia.filos.al_poner(sp, quien)
+	quien.imbue_usos = 5
+	return sp
+
+
+func _paso_2() -> void:
+	var f = combat.magia.nodos_magia.filos
+	var e: Combatant = enes[0]
+	var desde: Vector2 = centro + Vector2(-100, 0)
+	_colocar(e, desde + Vector2(70, 0))
+	await _esperar(3)
+	var golpe := {"dmg_imbue": 100.0}
+	# ESCUDO DE AGUA y PIES DE RAYO, al ponerlo
+	quien.runa_escudo_agua = 0.0
+	_poner("filo_torrente", ["filo_para_el_grupo", "escudo_de_agua"])
+	_ver(is_equal_approx(quien.runa_escudo_agua, quien.max_hp * 0.1), "Escudo de agua: el 10 %% de su vida (%.0f)" % quien.runa_escudo_agua)
+	_poner("filo_fulgurante", ["filo_hondo", "agarra_mejor_a", "pies_de_rayo"])
+	_ver(quien.has_status(StatusEffects.Id.PRESTEZA), "Pies de rayo: Presteza al ponerlo")
+	f.al_agotarse(quien)
+	_ver(not quien.has_status(StatusEffects.Id.PRESTEZA), "Pies de rayo: se va al agotarse")
+	# SANGRE QUE ARDE y FILO QUE CURA, en cada golpe
+	quien.current_hp = quien.max_hp
+	_poner("filo_ardiente", ["filo_hondo", "agarra_mejor_a", "sangre_que_arde"])
+	f.tras_golpe(quien, e, golpe)
+	_ver(absf((quien.max_hp - quien.current_hp) - quien.max_hp * 0.02) < 1.0, "Sangre que arde: le quema el 2 %% (%.0f)" % (quien.max_hp - quien.current_hp))
+	quien.current_hp = quien.max_hp - 1000.0
+	_poner("filo_torrente", ["filo_hondo", "agarra_mejor_a", "filo_que_cura"])
+	var hp0: float = quien.current_hp
+	f.tras_golpe(quien, e, golpe)
+	_ver(quien.current_hp > hp0, "Filo que cura: le cura (%.1f)" % (quien.current_hp - hp0))
+	# CORRIENTE: lo aparta
+	t._tirones.clear()
+	_poner("filo_torrente", ["filo_hondo", "agarra_mejor_a", "corriente_a"])
+	f.tras_golpe(quien, e, golpe)
+	_ver(t._tirones.any(func(tr): return tr["c"] == e), "Corriente: lo aparta")
+	await _esperar_a(func() -> bool: return t._tirones.is_empty(), 8.0)
+	# CHISPA QUE SALTA y ASCUAS QUE SALTAN: con otro al lado
+	var otro: Combatant = enes[1] if enes.size() > 1 else null
+	if otro == null:
+		print("  (un solo enemigo: Chispa, Ascuas y la Descarga final no se comprueban)")
+	else:
+		_colocar(e, desde + Vector2(70, 0))
+		_colocar(otro, desde + Vector2(110, 0))
+		await _esperar(3)
+		var hp_o: float = otro.current_hp
+		_poner("filo_fulgurante", ["filo_hondo", "agarra_mejor_a", "chispa_que_salta_a"])
+		f.tras_golpe(quien, e, golpe)
+		_ver(absf((hp_o - otro.current_hp) - 40.0) < 0.5, "Chispa que salta: al de al lado el 40 %% (%.1f)" % (hp_o - otro.current_hp))
+		_limpiar()
+		var asc: SpellData = _poner("filo_ardiente", ["filo_hondo", "agarra_mejor_a", "ascuas_que_saltan_a"])
+		asc.filo_salta = 1.0
+		e.apply_status(StatusEffects.Id.QUEMADURA)
+		f.tras_golpe(quien, e, golpe)
+		_ver(otro.has_status(StatusEffects.Id.QUEMADURA) or otro.es_inmune(StatusEffects.Id.QUEMADURA), "Ascuas que saltan: la quemadura salta al de al lado")
+		# DESCARGA FINAL: el ultimo y el de al lado
+		var hp_e: float = e.current_hp
+		hp_o = otro.current_hp
+		_poner("filo_fulgurante", ["filo_hondo", "agarra_mejor_a", "pies_de_rayo", "descarga_final_a"])
+		f.tras_golpe(quien, e, golpe)
+		f.al_agotarse(quien)
+		_ver(hp_e - e.current_hp >= 59.0 and hp_o - otro.current_hp >= 59.0, "Descarga final: salta de uno a otro al 60 %% (%.0f y %.0f)" % [hp_e - e.current_hp, hp_o - otro.current_hp])
+	# PIRA FINAL y ULTIMO GOLPE
+	_limpiar()
+	var hp1: float = e.current_hp
+	_poner("filo_ardiente", ["filo_hondo", "agarra_mejor_a", "sangre_que_arde", "pira_final_a"])
+	f.tras_golpe(quien, e, golpe)
+	e.apply_status(StatusEffects.Id.QUEMADURA)
+	f.al_agotarse(quien)
+	_ver(absf((hp1 - e.current_hp) - 150.0) < 0.5, "Pira final: el quemado revienta al 150 %% (%.1f)" % (hp1 - e.current_hp))
+	hp1 = e.current_hp
+	_poner("filo_torrente", ["filo_hondo", "agarra_mejor_a", "filo_que_cura", "ultimo_golpe_a"])
+	f.tras_golpe(quien, e, golpe)
+	f.al_agotarse(quien)
+	_ver(absf((hp1 - e.current_hp) - 150.0) < 0.5, "Ultimo golpe: uno de agua del 150 %% (%.1f)" % (hp1 - e.current_hp))

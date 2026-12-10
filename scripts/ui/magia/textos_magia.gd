@@ -205,5 +205,6 @@ func _elem_txt(mult: float) -> String:
 # tambien se beneficia de ella).
 func _gastar_imbue() -> void:
 	if _pantalla._player.consumir_imbue():
+		_mag.nodos_magia.filos.al_agotarse(_pantalla._player)   # (10/12) el final de los Filos
 		print("[imbuicion] Se agota la imbuición de %s (sin usos)." % _pantalla._player.nombre)
 		_pantalla._set_log("Se agota la imbuición de %s. ✨" % _pantalla._player.nombre)

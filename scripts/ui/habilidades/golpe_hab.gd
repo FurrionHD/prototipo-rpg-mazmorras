@@ -311,6 +311,7 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 		r.linea += "  -> " + ", ".join(gr)
 	if objetivo.is_alive():
 		var imb_h: String = _pantalla._player.roll_imbue(objetivo)
+		_pantalla.magia.nodos_magia.filos.tras_golpe(_pantalla._player, objetivo, {"dmg_imbue": float(r.get("imbue", 0.0))})   # (10/12) los Filos
 		if imb_h != "":
 			r.estados.append(imb_h)
 			r.linea += "  ⚡ " + imb_h
