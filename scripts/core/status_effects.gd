@@ -130,11 +130,13 @@ const VENENO_FRACCION_BASICO := 0.30
 const VENENO_A_PERSONAJES := [3.0, 10.0, 36.0, 130.0, 470.0]
 
 
-# El nivel del veneno que le entra a 'victima': el de su piso si es un enemigo, el suyo si es de los tuyos.
+# El nivel del veneno que le entra a 'victima': el de su piso si es un enemigo; si es de los tuyos, el del piso donde
+# pelea (10/12: antes su nivel de personaje; ver estados/veneno_piso.gd).
 # 'forzado' > 0 = el tipo que dice quien lo pone (el Filo: por el TIER DE SU ARMA, ver veneno_de_tier).
 # LOS TEMAS (03/12): cada cosa en su archivo de scripts/core/estados/. LO NUEVO VA EN SU TEMA, no aqui.
 const _TInstancias = preload("res://scripts/core/estados/instancias.gd")   # instancias
 const _TTextosEstado = preload("res://scripts/core/estados/textos_estado.gd")   # textos
+const _TVenenoPiso = preload("res://scripts/core/estados/veneno_piso.gd")   # el nivel del veneno que te entra
 # <<< FIN DE LOS TEMAS >>>
 
 
@@ -143,7 +145,7 @@ static func veneno_nivel(victima, forzado: int = 0) -> int:
 		return clampi(forzado, 1, VENENO_NOMBRES.size())
 	if victima == null:
 		return 1
-	var n: int = int(victima.nivel_piso) if bool(victima.es_enemigo) else int(victima.level)
+	var n: int = int(victima.nivel_piso) if bool(victima.es_enemigo) else _TVenenoPiso.nivel(victima)
 	return clampi(n, 1, VENENO_NOMBRES.size())
 
 

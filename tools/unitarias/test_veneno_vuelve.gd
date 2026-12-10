@@ -18,14 +18,17 @@ func _veneno(c: Combatant):
 
 
 func test_el_veneno_vuelve_con_su_fuerza() -> void:
+	# (10/12) el tipo ya no sale de tu nivel sino del piso (test_veneno_por_piso): se varia el piso.
+	var piso_antes: int = Game.current_floor
 	for nivel in [1, 4, 5]:
-		var a := _yo(nivel)
+		Game.current_floor = 1 + (nivel - 1) * StatsMath.PISOS_NIVEL
+		var a := _yo(1)
 		a.apply_status(StatusEffects.Id.VENENO)
 		var antes = _veneno(a)
 		cierto(antes != null, "nivel %d: le entra el veneno" % nivel)
 		if antes == null:
 			continue
-		var b := _yo(nivel)
+		var b := _yo(1)
 		_Inst.aplicar_a(b, _Inst.estados_que_salen(a.statuses))
 		var luego = _veneno(b)
 		cierto(luego != null, "nivel %d: vuelve en la pelea siguiente" % nivel)
@@ -34,3 +37,4 @@ func test_el_veneno_vuelve_con_su_fuerza() -> void:
 		cierto(is_equal_approx(float(luego.magnitude), float(antes.magnitude)),
 			"nivel %d: con la misma fuerza (%.1f -> %.1f)" % [nivel, float(antes.magnitude), float(luego.magnitude)])
 		igual(String(luego.d.get("nombre", "")), String(antes.d.get("nombre", "")), "nivel %d: y el mismo nombre" % nivel)
+	Game.current_floor = piso_antes
