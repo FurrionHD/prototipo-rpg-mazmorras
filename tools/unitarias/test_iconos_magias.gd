@@ -4,7 +4,7 @@ extends "res://tools/unitarias/caso.gd"
 # (arbol_mejoras_ui._png_nodo). Se van añadiendo las magias segun se hornean.
 
 const UI_ARBOL = preload("res://scripts/ui/arbol_mejoras_ui.gd")
-const CON_ICONOS := ["res://resources/spells/pulso_menor.tres"]
+const CON_ICONOS := ["res://resources/spells/pulso_menor.tres", "res://resources/spells/luz_restauradora.tres"]
 
 
 func test_cada_nodo_tiene_su_icono() -> void:

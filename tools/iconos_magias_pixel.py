@@ -6,7 +6,8 @@
 #
 #  Empieza por el PULSO MENOR (el orbe violeta en linea fina). Las demas, cuando el jefe apruebe el estilo.
 #
-#  Uso: python tools/iconos_magias_pixel.py [--abrir]   -> material/iconos_magias/lamina_pulso_menor.png
+#  Uso: python tools/iconos_magias_pixel.py [magia] [--abrir]   -> material/iconos_magias/lamina_<magia>.png
+#  Cada magia en su archivo (iconos_magias_luz.py...); aqui solo se juntan.
 #       python tools/iconos_magias_pixel.py --hornear   -> assets/ui/habilidades/<magia>__<nodo>.png (SOLO tras su visto bueno)
 # ============================================================
 import os
@@ -141,7 +142,9 @@ PULSO = ("pulso_menor", "Pulso menor", [
 # los ids repetidos (mismo nodo en otro nivel o rama): mismo dibujo
 REPES = {"pulso_menor": {"rebote_a": "rebote_i", "atraviesa_4": "atraviesa", "iman_fuerte_4": "iman_fuerte",
                          "aturde_d": "aturde_e", "disipar_4": "disipar", "empujon_4": "empujon"}}
-MAGIAS = [PULSO]
+from iconos_magias_luz import LUZ, REPES_LUZ  # noqa: E402
+REPES["luz_restauradora"] = REPES_LUZ
+MAGIAS = [PULSO, LUZ]
 
 
 # ------------------------------------------------------------------ salida
@@ -195,7 +198,10 @@ if __name__ == '__main__':
     if '--hornear' in sys.argv:
         print(hornear())
     else:
+        cual = [a for a in sys.argv[1:] if not a.startswith('--')]
         for m in MAGIAS:
+            if cual and m[0] not in cual:
+                continue
             r = lamina(m)
             print(r)
             if '--abrir' in sys.argv:
