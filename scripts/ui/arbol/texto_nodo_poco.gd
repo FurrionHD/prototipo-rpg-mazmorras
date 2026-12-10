@@ -5,6 +5,8 @@
 # ============================================================
 extends RefCounted
 
+const _TRaras = preload("res://scripts/ui/arbol/texto_nodo_raras.gd")
+
 
 # (los ayudantes de texto_nodo_magia, copiados: precargarlo desde aqui seria un ciclo)
 static func _pct(f: float) -> String:
@@ -91,4 +93,4 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 			return "Tras soltarla avanzas %s con la ola, hacia donde va." % _dist(d.te_lleva)
 		"resaca":
 			return "Cuando acaba el empujón, la ola vuelve y arrastra %s hacia ti a los que empujó." % _dist(d.resaca)
-	return ""
+	return _TRaras.frase(c, a, d)   # (10/12) los de las raras, en el suyo

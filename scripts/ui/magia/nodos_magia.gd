@@ -20,6 +20,8 @@ const _TNodosPulso = preload("res://scripts/ui/magia/nodos_pulso.gd")
 var pulso: _TNodosPulso   # (06/12) los del Pulso menor
 const _TNodosPoco = preload("res://scripts/ui/magia/nodos_poco_comunes.gd")
 var poco: _TNodosPoco   # (10/12) los de las poco comunes (Andanada, Pulso arcano, Rayo, Torrente)
+const _TNodosFilos = preload("res://scripts/ui/magia/nodos_filos.gd")
+var filos: _TNodosFilos   # (10/12) los de los tres Filos
 var _mag:
 	get: return _pantalla.magia
 
@@ -35,6 +37,7 @@ func _init(pantalla: Pantalla) -> void:
 	luz = _TNodosLuz.new(pantalla)
 	pulso = _TNodosPulso.new(pantalla)
 	poco = _TNodosPoco.new(pantalla)
+	filos = _TNodosFilos.new(pantalla)
 
 
 func _lanza() -> Combatant:

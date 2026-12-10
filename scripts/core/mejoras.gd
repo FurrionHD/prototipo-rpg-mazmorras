@@ -30,6 +30,7 @@ const SEP_NODOS := "+"
 const PASO_NIVEL := 1.4
 const PASO_MANA := 2.5   # (05/12) el coste de MANA de las magias por nivel (memoria rangos-magias-y-habilidades)
 const _TFormulaCura := preload("res://scripts/items/magia/formula_cura.gd")
+const _TBuffPorNivel := preload("res://scripts/items/magia/buff_por_nivel.gd")
 # Los campos que fijan los nodos y se HORNEAN al final del montaje (ver _hornear). En la ficha valen 1.
 const POTENCIA := "potencia"
 const POTENCIA_COSTE := "potencia_coste"
@@ -93,6 +94,7 @@ static func montar_sin_nombre(base: Resource, nodos: Array) -> Resource:
 		_aplicar(copia, n)
 	_hornear(copia)
 	_TFormulaCura.subir_por_nivel(copia, nodos)   # (06/12) las curas: +2 % de vida por nivel de la magia
+	_TBuffPorNivel.subir(copia, nodos)   # (10/12) los buffs (los Filos: +1 % por nivel)
 	return copia
 
 

@@ -433,3 +433,67 @@ ARBOLES["chorro_agua"] = _arbol_magia(
      [_derriba("b"), _avenida("b")],
      [_contra_pared("b")]])
 MAGIAS.add("chorro_agua")
+
+
+# ------------------------------------------------------------------ LOS TRES FILOS (memoria arboles-magia-filos, 10/12)
+# La misma magia con otro elemento: imbuyes a uno de los tuyos (<=150) 10 golpes, +30 % de su elemento, 30 % de su estado.
+# PLANTILLA aprobada: A EN TU FILO (uno; Filo hondo con su x1,2 fijo) y B PARA TODOS (el Filo para el grupo y el campo). Por
+# nivel, +1 % al daño del filo (scripts/items/magia/buff_por_nivel.gd), no el presupuesto (no tienen dano_base).
+
+
+def _arbol_filo(clave, frase_grupo, elemento_n, unico_a, escudo_b, final_n, campo_n):
+    """elemento_n(s), final_n(s): constructores con sufijo; unico_a: el Nv4 de A; escudo_b: el Nv3 propio de B o None; campo_n: Nv4 de B."""
+    hondo = N("filo_hondo", "Filo hondo", "El elemento entra hasta el hueso.",
+              {"imbue_pct": ("set", 0.45), "filo_mult": ("set", 1.2)}, 0.375)   # x1,2 PARA SIEMPRE (a uno solo)
+    grupo = N("filo_para_el_grupo", "Filo para el grupo", "Que lo lleven todos los que luchan a tu lado.",
+              {"filo_grupo": ("set", 60.0), "imbue_usos": ("set", 8), "coste_mana": ("mult", 1.5),
+               "frases": ("add", [frase_grupo])}, 0.0)
+
+    def agarra(s):
+        return N("agarra_mejor_" + s, "Agarra mejor", "Lo que toca, se le queda.", {"imbue_prob": ("set", 0.50)}, 0.625)
+
+    def usos(s):
+        return N("mas_usos_" + s, "Más usos", "El elemento tarda más en irse del arma.", {"imbue_usos": ("set", 14)}, 0.25)
+
+    def alcance(s):
+        return N("alcance_largo_" + s, "Alcance largo", "Llegas a los tuyos aunque estén lejos.", {"forma_rango": ("set", 220.0)}, 0.75)
+
+    ARBOLES[clave] = _arbol_magia(
+        [hondo, [agarra("a"), usos("a")], [unico_a, elemento_n("a")], [final_n("a"), alcance("a")]],
+        [grupo, [escudo_b if escudo_b is not None else agarra("b"), elemento_n("b")], [campo_n, usos("b")],
+         [final_n("b"), alcance("b")]])
+    MAGIAS.add(clave)
+
+
+_arbol_filo(
+    "filo_ardiente", "Que ardan las armas de todos los que luchan a mi lado",
+    lambda s: N("ascuas_que_saltan_" + s, "Ascuas que saltan", "La quemadura no se queda quieta: busca al de al lado.",
+                {"filo_salta": ("set", 0.50), "filo_salta_radio": ("set", 45.0)}, 0.5),
+    N("sangre_que_arde", "Sangre que arde", "Arde más, aunque también te quema a ti.",
+      {"filo_mult": ("mult", 1.25), "filo_sangre": ("set", 0.02)}, 0.25),
+    None,
+    lambda s: N("pira_final_" + s, "Pira final", "Cuando el fuego se va, todo lo que quemó revienta.",
+                {"filo_final": ("set", 1), "filo_final_mult": ("set", 1.5)}, 0.5),
+    N("campo_de_brasas", "Campo de brasas", "Dejas brasas en el suelo: todo golpe de los tuyos ahí dentro prende.",
+      {"filo_campo": ("set", 1), "filo_campo_turnos": ("set", 2), "filo_campo_radio": ("set", 60.0)}, 0.5))
+
+_arbol_filo(
+    "filo_fulgurante", "Que la tormenta despierte en cada acero a mi lado",
+    lambda s: N("chispa_que_salta_" + s, "Chispa que salta", "Cada golpe suelta una chispa que busca a otro.",
+                {"filo_chispa": ("set", 0.40), "filo_salta_radio": ("set", 75.0)}, 0.5),
+    N("pies_de_rayo", "Pies de rayo", "Con el rayo en el arma, también en las piernas.", {"filo_presteza": ("set", True)}, 0.5),
+    None,
+    lambda s: N("descarga_final_" + s, "Descarga final", "Lo que queda del rayo sale de golpe, de cuerpo en cuerpo.",
+                {"filo_final": ("set", 2), "filo_final_mult": ("set", 0.6)}, 0.5),
+    N("campo_de_tormenta", "Campo de tormenta", "Cada golpe de los tuyos ahí dentro carga la tormenta.",
+      {"filo_campo": ("set", 2), "filo_campo_turnos": ("set", 2), "filo_campo_radio": ("set", 60.0)}, 0.5))
+
+_arbol_filo(
+    "filo_torrente", "Que el río corra por todas nuestras armas",
+    lambda s: N("corriente_" + s, "Corriente", "Cada golpe lleva detrás la fuerza del río.", {"filo_corriente": ("set", 15.0)}, 0.5),
+    N("filo_que_cura", "Filo que cura", "El agua que golpea vuelve a ti.", {"filo_cura": ("set", 0.25)}, 0.5),
+    N("escudo_de_agua", "Escudo de agua", "Antes del primer golpe, el agua ya te cubre.", {"filo_escudo": ("set", 0.10)}, 0.375),
+    lambda s: N("ultimo_golpe_" + s, "Último golpe", "El último tajo lleva todo el río dentro.",
+                {"filo_final": ("set", 3), "filo_final_mult": ("set", 1.5)}, 0.5),
+    N("campo_de_charcos", "Campo de charcos", "El suelo se encharca: los de dentro, mojados y lentos.",
+      {"filo_campo": ("set", 3), "filo_campo_turnos": ("set", 2), "filo_campo_radio": ("set", 60.0)}, 0.5))

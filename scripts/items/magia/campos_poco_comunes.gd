@@ -4,7 +4,7 @@
 #  la nombra, se usa como SpellData. En la ficha valen "apagado"; los enciende un nodo (Mejoras) y los leen en la pelea
 #  scripts/ui/magia/nodos_poco_comunes.gd y scripts/ui/magia/suelo_magia.gd.
 # ============================================================
-extends Resource
+extends "res://scripts/items/magia/campos_raras.gd"   # (10/12) los de las raras
 
 # --- LA ANDANADA ---
 # REVENTON: el radio al que revienta cada bola (0 = el de siempre, MagiaAire.R_REVIENTA).

@@ -257,19 +257,23 @@ func _aplicar_imbuicion(spell: SpellData) -> void:
 	var elem_id: int = spell.elemento_imbuido()
 	# Al DESTINATARIO elegido (ver _elegir_objetivo_aliado), que puede no ser el que lanza.
 	var quien: Combatant = _pantalla._cast_aliado
-	quien.aplicar_imbue(elem_id, spell.imbue_pct, spell.imbue_usos, cuerpo,
-		spell.imbue_estado, spell.imbue_prob, spell.imbue_intensidad,
-		0.0, false, spell.imbue_spd_mult, spell.imbue_prisma)
+	# (10/12) LOS FILOS: el % con lo que multiplica su arbol (Filo hondo, Sangre que arde) y, con el FILO PARA EL GRUPO, a todos
+	# los tuyos cerca de ti (scripts/ui/magia/nodos_filos.gd).
+	for q in _mag.nodos_magia.filos.portadores(spell, quien):
+		q.aplicar_imbue(elem_id, spell.imbue_pct * spell.filo_mult, spell.imbue_usos, cuerpo,
+			spell.imbue_estado, spell.imbue_prob, spell.imbue_intensidad,
+			0.0, false, spell.imbue_spd_mult, spell.imbue_prisma)
+		_mag.nodos_magia.filos.al_poner(spell, q)
 	var elem: String = "🌈 todos (uno al azar cada golpe)" if spell.imbue_prisma else Elementos.nombre(elem_id)
 	var usos_txt: String = "%d carga%s" % [spell.imbue_usos, "" if spell.imbue_usos == 1 else "s"]
 	print("[imbuicion] %s imbuye %s de %s a %s: +%d%% de daño %s durante %s" % [
 		_pantalla._player.nombre, ("el CUERPO" if cuerpo else "el ARMA"), elem, quien.nombre,
-		roundi(spell.imbue_pct * 100.0), elem, usos_txt])
+		roundi(spell.imbue_pct * spell.filo_mult * 100.0), elem, usos_txt])
 	var de_quien: String = "tu" if quien == _pantalla._player else ("el %s de" % ("cuerpo" if cuerpo else "arma"))
 	var msg: String = ("✨ Imbuyes tu %s de %s: +%d%% de daño de %s (%s)." % [
-		("cuerpo" if cuerpo else "arma"), elem, roundi(spell.imbue_pct * 100.0), elem, usos_txt]
+		("cuerpo" if cuerpo else "arma"), elem, roundi(spell.imbue_pct * spell.filo_mult * 100.0), elem, usos_txt]
 		) if quien == _pantalla._player else ("✨ Imbuyes %s %s de %s: +%d%% de daño de %s (%s)." % [
-		de_quien, quien.nombre, elem, roundi(spell.imbue_pct * 100.0), elem, usos_txt])
+		de_quien, quien.nombre, elem, roundi(spell.imbue_pct * spell.filo_mult * 100.0), elem, usos_txt])
 	if cuerpo and spell.imbue_prisma:
 		# El PRISMATICO no tiene una afinidad fija: la sortea en cada golpe (enseñar la del primero seria mentir).
 		msg += "  🛡 Defiendes como un elemento al azar en cada golpe que te entra."
