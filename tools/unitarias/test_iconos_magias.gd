@@ -1,0 +1,19 @@
+extends "res://tools/unitarias/caso.gd"
+# (10/12) LOS ICONOS DE LOS NODOS DE LAS MAGIAS (tools/iconos_magias_pixel.py --hornear). Cada nodo del arbol (menos la
+# linea del 6 al 16, que lleva el de la magia con un "+") encuentra SU icono por el mismo camino que la pantalla del arbol
+# (arbol_mejoras_ui._png_nodo). Se van añadiendo las magias segun se hornean.
+
+const UI_ARBOL = preload("res://scripts/ui/arbol_mejoras_ui.gd")
+const CON_ICONOS := ["res://resources/spells/pulso_menor.tres"]
+
+
+func test_cada_nodo_tiene_su_icono() -> void:
+	for ruta in CON_ICONOS:
+		var sp: SpellData = load(ruta)
+		for n in sp.arbol:
+			if String(n.id).begins_with("linea_"):
+				continue
+			var png: String = UI_ARBOL._png_nodo(sp, StringName(n.id))
+			cierto(ResourceLoader.exists(png), "%s / %s: su icono (%s)" % [sp.nombre, n.nombre, png.get_file()])
+			var tex: Texture2D = load(png) if ResourceLoader.exists(png) else null
+			cierto(tex != null and tex.get_width() == 12 and tex.get_height() == 12, "%s / %s: de 12 x 12" % [sp.nombre, n.nombre])
