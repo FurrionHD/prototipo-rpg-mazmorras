@@ -340,7 +340,9 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 		if spell.suelo_mapa >= 0:
 			var f_ef = apoyo_magia._forma_efecto(spell, punto, reparto_mapa)
 			if spell.dispersa and spell.forma_salpicon <= 0.0:
-				f_ef.puntos = apoyo_magia._bolas_a_los_de_dentro(spell, punto)
+				var eleg: Array = apoyo_magia._bolas_a_los_de_dentro(spell, punto)
+				if not eleg.is_empty():   # (10/12) sin nadie dentro se quedan las de la forma (con su numero de bolas)
+					f_ef.puntos = eleg
 			# Los de apoyo en area (Fortaleza) no pillan enemigos: cuentan los tuyos que haya dentro.
 			var hay_alguien: bool = not reparto_mapa.is_empty() or (spell.forma_a_aliados
 				and not _pantalla.turno_mapa.hechizos_mapa.aliados_hechizo(spell, _lanza()).is_empty())
@@ -402,7 +404,7 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 				dentro = _pantalla.turno_mapa.hechizos_mapa.dentro_del_hechizo(spell, _lanza(), punto)
 			elif en_mapa:
 				puntos = _bolas_elegidas if not _bolas_elegidas.is_empty() \
-					else MagiaAire.puntos_andanada(_pantalla.turno_mapa.hechizos_mapa.forma_hechizo(spell, _lanza(), punto))
+					else MagiaAire.bolas_de(_pantalla.turno_mapa.hechizos_mapa.forma_hechizo(spell, _lanza(), punto))
 				_bolas_elegidas = []
 			res_area = golpes_magia._resolver_dispersa(spell, foco, puntos, dentro)
 			for r in res_area:
@@ -559,3 +561,4 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 # los usan el dibujo (Forma.puntos, tambien en el espejo) y los golpes (_resolver_dispersa). Sin nadie dentro, [] (las de
 # siempre).
 var _bolas_elegidas: Array = []
+var _solo_bolas: int = -1   # (10/12) la BOLA REZAGADA: cuantas caen en este lanzamiento (-1 = las de la magia)

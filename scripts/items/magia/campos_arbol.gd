@@ -3,7 +3,7 @@
 #  la ficha no tenia. Es la clase base de spell_data.gd (que ya pasaba de 800 lineas): nadie de fuera la nombra, se usa
 #  como SpellData. En la ficha valen "apagado"; los enciende un nodo (Mejoras) y los lee nodos_magia.gd en la pelea.
 # ============================================================
-extends Resource
+extends "res://scripts/items/magia/campos_poco_comunes.gd"   # (10/12) los de las poco comunes
 
 # --- COMUNES ---
 # SALE DOS VECES (Chispa doble, Descarga doble, Rocio doble): probabilidad de que, al acabar, se lance otra vez gratis sobre

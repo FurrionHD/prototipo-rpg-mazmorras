@@ -18,6 +18,8 @@ const _TNodosLuz = preload("res://scripts/ui/magia/nodos_luz.gd")
 var luz: _TNodosLuz   # (06/12) los de la Luz restauradora
 const _TNodosPulso = preload("res://scripts/ui/magia/nodos_pulso.gd")
 var pulso: _TNodosPulso   # (06/12) los del Pulso menor
+const _TNodosPoco = preload("res://scripts/ui/magia/nodos_poco_comunes.gd")
+var poco: _TNodosPoco   # (10/12) los de las poco comunes (Andanada, Pulso arcano, Rayo, Torrente)
 var _mag:
 	get: return _pantalla.magia
 
@@ -32,6 +34,7 @@ func _init(pantalla: Pantalla) -> void:
 	_pantalla = pantalla
 	luz = _TNodosLuz.new(pantalla)
 	pulso = _TNodosPulso.new(pantalla)
+	poco = _TNodosPoco.new(pantalla)
 
 
 func _lanza() -> Combatant:
@@ -54,7 +57,7 @@ func empezar(spell: SpellData, reparto: Array) -> void:
 
 # Lo que multiplica ESTE golpe a 'o'. Se mira ANTES de pegarle.
 func mult_golpe(spell: SpellData, o: Combatant) -> float:
-	var m: float = _racha * _crece * pulso.mult(spell, o)
+	var m: float = _racha * _crece * pulso.mult(spell, o) * poco.mult(spell, o)
 	if spell.contra_estado >= 0 and spell.contra_estado_mult > 0.0 and o.has_status(spell.contra_estado):
 		m *= 1.0 + spell.contra_estado_mult
 	_tenia_rayo = o.has_status(StatusEffects.Id.RAYO)
@@ -73,6 +76,7 @@ func tras_golpe(spell: SpellData, o: Combatant, dmg: float = 0.0) -> void:
 			_pantalla._log_extra("⚡ %s sufre un espasmo (%s)." % [_pantalla._etq(o), o.texto_barra(StatusEffects.Id.ATURDIDO)])
 	_electrizado_fuerte(spell, o)
 	pulso.tras_golpe(spell, o, dmg)
+	poco.tras_golpe(spell, o)
 
 
 func _electrizado_fuerte(spell: SpellData, o: Combatant) -> void:
@@ -231,6 +235,7 @@ func tras_hechizo(spell: SpellData, obj: Combatant, tocados: Array, punto: Varia
 			vivos.append(t)
 	_chispa_de_mana(spell, vivos)
 	_escarcha(spell, vivos)
+	poco.tras_hechizo(spell, obj, punto, en_mapa)   # (10/12) el suelo que se queda y la bola rezagada
 	if en_mapa and punto is Vector2:
 		_barrida(spell, punto, tocados)
 		_marea_que_junta(spell, punto, vivos)

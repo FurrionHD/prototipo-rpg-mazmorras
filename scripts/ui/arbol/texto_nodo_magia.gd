@@ -6,6 +6,7 @@
 extends RefCounted
 
 const _TPulso = preload("res://scripts/ui/arbol/texto_nodo_pulso.gd")
+const _TPoco = preload("res://scripts/ui/arbol/texto_nodo_poco.gd")   # (10/12) los de las poco comunes
 const _CAMPOS_PROPIOS := ["dano_base", "coste_mana", "potencia", "potencia_coste", "cura_pct"]
 
 
@@ -49,6 +50,8 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"forma_radio":
 			if d.forma_a_aliados:   # (06/12) la Luz restauradora: el circulo que sale de ti
 				return "Radio del círculo que sale de ti: %s → %s." % [_dist(a.forma_radio), _dist(d.forma_radio)]
+			if d.dispersa:   # (10/12) la Andanada: el circulo donde caen las bolas (lo lejos que apuntas es forma_rango)
+				return "Círculo donde caen las bolas: %s → %s." % [_dist(a.forma_radio), _dist(d.forma_radio)]
 			return "Alcance: %s → %s." % [_dist(a.forma_radio), _dist(d.forma_radio)]
 		"forma_apertura":
 			return "Ángulo del cono: %d° → %d°." % [roundi(a.forma_apertura), roundi(d.forma_apertura)]
@@ -66,6 +69,8 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 				return ""   # (06/12) el Rebote del Pulso lo dice todo en una (texto_nodo_pulso)
 			return "Distancia de cada salto de la cadena: %s → %s." % [_dist(a.forma_cadena), _dist(d.forma_cadena)]
 		"hits":
+			if d.dispersa and d.forma_salpicon <= 0.0:   # (10/12) la Andanada: sus golpes son bolas
+				return "Bolas que caen: %d → %d." % [a.golpes(), d.golpes()]
 			return "Golpes: %d → %d." % [a.golpes(), d.golpes()]
 		"frases":
 			return "Frases que recitar: %d → %d." % [a.longitud(), d.longitud()]
@@ -181,4 +186,5 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 			return "Lo que sobra de la cura (al que ya tiene la vida llena) se queda como escudo, hasta un %s de su vida máxima. Dura hasta que se gaste, también fuera de combate." % _pct(d.cura_escudo_tope)
 		"ciega_prob":
 			return "A los enemigos que estén dentro del círculo, un %s de probabilidad de %s." % [_pct(d.ciega_prob), _estado(StatusEffects.Id.CEGUERA)]
-	return _TPulso.frase(c, a, d)   # (06/12) los del Pulso menor, en su archivo
+	var t_p: String = _TPulso.frase(c, a, d)   # (06/12) los del Pulso menor, en su archivo
+	return t_p if t_p != "" else _TPoco.frase(c, a, d)   # (10/12) y los de las poco comunes, en el suyo

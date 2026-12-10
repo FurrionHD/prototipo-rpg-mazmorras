@@ -276,3 +276,43 @@ ARBOLES["pulso_menor"] = _arbol_magia(
        {"martilleo_paso": ("set", 0.10), "martilleo_tope": ("set", 0.30)}, 0.625),
      [_pe3, _pd3], _pul_b4, []])
 MAGIAS.add("pulso_menor")
+
+
+# ------------------------------------------------------------------ ANDANADA IGNEA (memoria arboles-magia-andanada, 10/12)
+# Apuntas a <=160 y caen 4 bolas sobre los de dentro del circulo de 65; cada una revienta a 45 (el mas cercano 150 %, el
+# resto 75 %), Quemadura 35 %, 11 de mana, 2 frases. Oracion corta y Secar en las DOS ramas (el jefe). Oracion corta: 1
+# frase NUEVA, una bola menos, cada una al 75 % y MENOS MANA (el jefe: "tambien le tiene que bajar el mana").
+MOJADO_E = 12       # StatusEffects.Id.MOJADO (el Empapado)
+
+
+def _secar(s):
+    return N("secar_" + s, "Secar", "Lo que estaba empapado se queda en vapor y escuece más.",
+             {"contra_estado": ("set", MOJADO_E), "contra_estado_mult": ("set", 0.30), "quita_contra": ("set", True)}, 0.375)
+
+
+def _oracion_and(s):
+    return N("oracion_corta_" + s, "Oración corta", "Una frase y el cielo ya está ardiendo.",
+             {"frases": ("set", ["Que se prenda el cielo en ascuas y nadie quede en pie"]), "hits": ("add", -1),
+              "dano_base": ("mult", 0.75), "coste_mana": ("set", 7)}, 0.0)
+
+
+def _alcance_and(s):
+    return N("alcance_largo_" + s, "Alcance largo", "La mano apunta más lejos y el cielo la sigue.",
+             {"forma_rango": ("set", 220.0)}, 0.75)
+
+
+ARBOLES["bola_fuego"] = _arbol_magia(
+    [N("lluvia_apretada", "Lluvia apretada", "Todas las bolas, al mismo sitio.", {"forma_radio": ("set", 45.0)}, 0.375),
+     [N("bola_gorda", "Bola gorda", "La que da de lleno, da de lleno de verdad.", {"dano_objetivo": ("set", 2.0)}, 0.25),
+      N("prende_mas_a", "Prende más", "Lo que toca, arde.", {"prob_estado": ("set", 0.50)}, 0.625)],
+     [_secar("a"),
+      N("bola_rezagada", "Bola rezagada", "Una se lo piensa y cae cuando ya se creían a salvo.", {"rezagadas": ("set", 1)}, 0.5)],
+     [_oracion_and("a"), _alcance_and("a")]],
+    [N("lluvia_ancha", "Lluvia ancha", "El cielo se abre y no hay rincón seco.", {"forma_radio": ("set", 90.0)}, 0.375),
+     [N("mas_bolas", "Más bolas", "Una más, aunque cada una pese algo menos.", {"hits": ("add", 1), "dano_base": ("mult", 0.85)}, 0.25),
+      N("reventon", "Reventón", "Cada bola revienta más ancho.", {"reventon": ("set", 63.0)}, 0.375)],
+     [_secar("b"),
+      N("suelo_en_llamas", "Suelo en llamas", "Donde cae, el suelo sigue ardiendo un rato.",
+        {"suelo_turnos": ("set", 1), "suelo_estado": ("set", QUEMADURA_E), "suelo_prob": ("set", 1.0)}, 0.5)],
+     [_oracion_and("b"), _alcance_and("b")]])
+MAGIAS.add("bola_fuego")

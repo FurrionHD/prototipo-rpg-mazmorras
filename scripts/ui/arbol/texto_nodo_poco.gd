@@ -1,0 +1,50 @@
+# ============================================================
+# LO QUE DICE LA FICHA DE LOS NODOS DE LAS MAGIAS POCO COMUNES (10/12): Andanada, Pulso arcano, Rayo y Torrente (los campos
+# de campos_poco_comunes.gd y los de siempre que ningun nodo habia cambiado). Lo llama texto_nodo_magia.frase al final.
+# Sin class_name: se usa por preload. Los numeros salen de la ficha (nada escrito a mano).
+# ============================================================
+extends RefCounted
+
+
+# (los ayudantes de texto_nodo_magia, copiados: precargarlo desde aqui seria un ciclo)
+static func _pct(f: float) -> String:
+	return "%d %%" % roundi(f * 100.0)
+
+
+static func _dist(px: float) -> String:
+	return AbilityData.casillas_txt(px)
+
+
+static func _estado(id: int) -> String:
+	return String(StatusEffects.def(id).get("nombre", "?"))
+
+
+static func frase(c: String, a: SpellData, d: SpellData) -> String:
+	match c:
+		"dano_objetivo":
+			if d.dispersa:
+				return "El más cercano a donde cae cada bola: %s → %s del daño de la bola." % [_pct(a.dano_objetivo), _pct(d.dano_objetivo)]
+			return "Daño al objetivo: %s → %s." % [_pct(a.dano_objetivo), _pct(d.dano_objetivo)]
+		"reventon":
+			return "Cada bola revienta más ancho: %s → %s." % [_dist(a.reventon if a.reventon > 0.0 else MagiaAire.R_REVIENTA),
+				_dist(d.reventon)]
+		"quita_contra":
+			if not d.quita_contra or d.contra_estado < 0:
+				return ""
+			return "Y le quita el %s." % _estado(d.contra_estado)
+		"rezagadas":
+			if d.rezagadas <= 0:
+				return ""
+			return "%d de las bolas no cae ahora: cae al empezar tu turno siguiente, sobre donde esté entonces tu objetivo." % d.rezagadas
+		"suelo_turnos", "suelo_estado", "suelo_prob", "suelo_dano":
+			if d.suelo_turnos <= 0:
+				return ""
+			var que: Array = []
+			if d.suelo_dano > 0.0:
+				que.append("un %s del daño" % _pct(d.suelo_dano))
+			if d.suelo_estado >= 0:
+				que.append(("%s" % _estado(d.suelo_estado)) if d.suelo_prob >= 1.0
+					else "un %s de probabilidad de %s" % [_pct(d.suelo_prob), _estado(d.suelo_estado)])
+			return "Donde cae, el suelo se queda %d turno%s: al enemigo que empiece su turno dentro, %s." % [
+				d.suelo_turnos, "" if d.suelo_turnos == 1 else "s", " y ".join(que)]
+	return ""

@@ -141,6 +141,9 @@ func _charco_visible(clave: String, f, queda: float, dueno: Combatant = null) ->
 		elif estilo == 15:
 			# (06/12) LA LUZ QUE SE QUEDA (Luz restauradora): el anillo de la onda que se queda en el suelo.
 			n = _TLuzQueda.crear(arena, f.centro, f.radio, hash(clave))
+		elif estilo >= 16 and estilo <= 18:
+			# (10/12) EL SUELO DE LAS MAGIAS (suelo_magia.gd: fuego, agua, rayo): SIN DIBUJO hasta que el jefe apruebe su lamina.
+			n = null
 		elif estilo >= 12:
 			# (04/12) las zonas de los arboles: la Replica (12), el Temblor (13) y el suelo de flechas (14).
 			n = ArbolAire.zona(arena, ArbolAire.Modo.REPLICA + estilo - 12, f, hash(clave))
@@ -162,7 +165,7 @@ func _charco_visible(clave: String, f, queda: float, dueno: Combatant = null) ->
 		for b in n:
 			if is_instance_valid(b):
 				b.set("queda", queda)
-	else:
+	elif n != null:   # (10/12) el suelo de las magias, sin dibujo hasta su lamina
 		n.set("queda", queda)
 
 

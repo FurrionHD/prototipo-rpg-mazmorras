@@ -180,7 +180,9 @@ func _saltar_sobrantes(spell: SpellData, primero: Dictionary, foco: float, fila:
 # 'puntos' (EN EL MAPA): donde cae cada bola. Le da a quien pille el circulito de la bola (MagiaAire.R_BOLA): el
 # mas cercano al centro es el principal y el resto salpicados. Una bola sin nadie debajo se pierde.
 func _resolver_dispersa(spell: SpellData, foco: float, puntos: Array = [], dentro: Array = []) -> Array:
-	var n: int = spell.golpes()
+	var n: int = _mag.nodos_magia.poco.bolas_ahora(spell) if not puntos.is_empty() else spell.golpes()   # (10/12) sin las rezagadas
+	if not puntos.is_empty():
+		_mag.nodos_magia.poco.ultimas_bolas = puntos.slice(0, n)   # (10/12) donde caen: ahi se queda el Suelo en llamas
 	var acc: Dictionary = {}     # Combatant -> {c, dano, mult, golpes, trail, estados}
 	var anun: Dictionary = {}    # Combatant -> estados ya anunciados (no repetir en el log)
 	var orden: Array = []        # orden de aparicion, para un log estable
@@ -195,7 +197,7 @@ func _resolver_dispersa(spell: SpellData, foco: float, puntos: Array = [], dentr
 			var p_b: Vector2 = puntos[i % puntos.size()]
 			# (10/11) revienta a MagiaAire.R_REVIENTA (45 px, "las explosiones minimo a 40 o 45"): antes era el
 			# circulito de la bola (16 px) y a los de al lado casi nunca les llegaba el salpicon.
-			var bola := CombatFormas.circulo(p_b, MagiaAire.R_REVIENTA)
+			var bola := CombatFormas.circulo(p_b, spell.reventon if spell.reventon > 0.0 else MagiaAire.R_REVIENTA)   # (10/12) Reventon
 			var bajo: Array = []
 			for e in vivos:
 				var caja: Rect2 = _pantalla.turno_mapa.bulto_de(e)

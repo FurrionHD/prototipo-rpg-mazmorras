@@ -22,7 +22,7 @@ func _bolas_a_los_de_dentro(spell: SpellData, punto: Vector2) -> Array:
 	var dentro: Array = _pantalla.turno_mapa.hechizos_mapa.dentro_del_hechizo(spell, _mag._lanza(), punto)
 	if dentro.is_empty():
 		return []
-	for i in maxi(spell.golpes(), 1):
+	for i in _mag.nodos_magia.poco.bolas_ahora(spell):   # (10/12) sin las rezagadas
 		var caja: Rect2 = _pantalla.turno_mapa.bulto_de(dentro.pick_random())
 		var cerca: Vector2 = caja.size * 0.25
 		_mag._bolas_elegidas.append(caja.get_center() + Vector2(randf_range(-cerca.x, cerca.x), randf_range(-cerca.y, cerca.y)))

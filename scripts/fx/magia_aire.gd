@@ -188,7 +188,8 @@ static func bolas_de(f: CombatFormas.Forma) -> Array:
 	return puntos_andanada(f)
 
 
-static func puntos_andanada(f: CombatFormas.Forma) -> Array:
+# 'n': cuantas bolas (10/12: Mas bolas, Oracion corta; -1 = BOLAS).
+static func puntos_andanada(f: CombatFormas.Forma, n: int = -1) -> Array:
 	var out: Array = []
 	if f == null:
 		return out
@@ -196,7 +197,10 @@ static func puntos_andanada(f: CombatFormas.Forma) -> Array:
 	rng.seed = hash(Vector2i(roundi(f.centro.x * 16.0), roundi(f.centro.y * 16.0)))
 	var r: float = maxf(f.radio - R_BOLA * 0.5, 4.0)
 	var intentos: int = 0
-	while out.size() < BOLAS and intentos < 60:
+	var cuantas: int = BOLAS if n < 0 else n
+	if cuantas == 1:
+		return [f.centro]   # (10/12) una sola (la Bola rezagada): justo donde se apunta
+	while out.size() < cuantas and intentos < 60:
 		intentos += 1
 		var a: float = rng.randf_range(0.0, TAU)
 		var d: float = r * sqrt(rng.randf())

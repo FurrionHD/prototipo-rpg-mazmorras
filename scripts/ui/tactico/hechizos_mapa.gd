@@ -281,6 +281,10 @@ func forma_hechizo(spell: SpellData, c: Combatant, punto: Vector2) -> RefCounted
 	# su 'dir'. Ver MagiaMayor.origen.
 	if f.tipo == CombatFormas.Tipo.CIRCULO:
 		f.ancho = roundf(_tm.pies_de(c).distance_to(f.centro) * 16.0) / 16.0
+		# (10/12) LAS BOLAS DE LA ANDANADA, en la forma: con Mas bolas / Oracion corta no son 4, y asi el dibujo y el espejo
+		# (bolas_de) caen en los mismos puntos que los golpes.
+		if spell.dispersa and spell.forma_salpicon <= 0.0:
+			f.puntos = MagiaAire.puntos_andanada(f, _pantalla.magia.nodos_magia.poco.bolas_ahora(spell))
 	return f
 
 
