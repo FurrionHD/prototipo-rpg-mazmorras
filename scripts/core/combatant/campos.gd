@@ -829,6 +829,9 @@ static var al_recibir: Callable = Callable()
 # (07/12) A QUIEN AVISAR cuando ESTE encaja un golpe (no los de con el tiempo): lo pone el Sello arcano del Pulso
 # (scripts/ui/magia/sello_pulso.gd) mientras lleva la corona, para sumarle una runa o hacerla estallar.
 var al_encajar: Callable = Callable()
+# (10/12) LOS QUE ESCUCHAN TODOS LOS GOLPES que se encajan (los campos de los Filos: scripts/ui/magia/campo_filo.gd). Cada uno
+# se llama con (quien lo recibe, cuanto) y mira si es de su pelea (la sala lleva varias). Se limpian solos al irse.
+static var oyentes_golpe: Array = []
 # Lo que pegaba entero el ultimo golpe que ha entrado (antes de recortarlo por la vida que quedaba). Solo para el simulador.
 static var golpe_entero: float = 0.0
 # Y EL ELEMENTO del golpe que esta entrando (20/11): lo ponen los golpes de hechizo (CombatMagia) justo antes de

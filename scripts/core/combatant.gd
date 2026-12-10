@@ -412,6 +412,9 @@ func take_damage(amount: float, es_dot: bool = false) -> void:
 		al_recibir.call(self, antes_hp - current_hp, es_dot)
 	if not es_dot and amount > 0.0 and al_encajar.is_valid():
 		al_encajar.call(self)   # (07/12) el Sello arcano: una runa mas o el estallido
+	if not es_dot and amount > 0.0 and not oyentes_golpe.is_empty():
+		for f in oyentes_golpe.filter(func(x): return (x as Callable).is_valid()):
+			f.call(self, amount)   # (10/12) los campos de los Filos (campo_filo.gd)
 
 
 # ¿No se le puede elegir de objetivo? En las sombras o en el aire: las areas si le dan.

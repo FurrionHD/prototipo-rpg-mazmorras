@@ -264,6 +264,7 @@ func _aplicar_imbuicion(spell: SpellData) -> void:
 			spell.imbue_estado, spell.imbue_prob, spell.imbue_intensidad,
 			0.0, false, spell.imbue_spd_mult, spell.imbue_prisma)
 		_mag.nodos_magia.filos.al_poner(spell, q)
+	_mag.nodos_magia.filos.campo.poner(spell, quien)   # (10/12) el campo de la rama B, donde apuntas
 	var elem: String = "🌈 todos (uno al azar cada golpe)" if spell.imbue_prisma else Elementos.nombre(elem_id)
 	var usos_txt: String = "%d carga%s" % [spell.imbue_usos, "" if spell.imbue_usos == 1 else "s"]
 	print("[imbuicion] %s imbuye %s de %s a %s: +%d%% de daño %s durante %s" % [

@@ -14,12 +14,15 @@ extends RefCounted
 const Pantalla = preload("res://scripts/ui/combat.gd")
 
 var _pantalla: Pantalla
+const _TCampo = preload("res://scripts/ui/magia/campo_filo.gd")
+var campo: _TCampo   # (10/12) los campos (brasas, tormenta, charcos)
 var _mag:
 	get: return _pantalla.magia
 
 
 func _init(pantalla: Pantalla) -> void:
 	_pantalla = pantalla
+	campo = _TCampo.new(pantalla)
 
 
 func portadores(spell: SpellData, elegido: Combatant) -> Array:

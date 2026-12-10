@@ -71,6 +71,7 @@ func _correr() -> void:
 	combat._casteos.erase(quien)
 	_ver(is_equal_approx(cerca.imbue_pct, hondo2.imbue_pct * 1.2), "Filo hondo: al ponerlo lleva su x1,2 (%.3f)" % cerca.imbue_pct)
 	await _paso_2()
+	await _paso_3()
 	_fin()
 
 
@@ -151,3 +152,53 @@ func _paso_2() -> void:
 	f.tras_golpe(quien, e, golpe)
 	f.al_agotarse(quien)
 	_ver(absf((hp1 - e.current_hp) - 150.0) < 0.5, "Ultimo golpe: uno de agua del 150 %% (%.1f)" % (hp1 - e.current_hp))
+
+
+
+# --- PASO 3: los campos (con un enemigo dentro) ---
+func _quitar_campos() -> void:
+	for clave in t._charcos.keys():
+		if String((t._charcos[clave] as Dictionary).get("grande", "")) == "campo_filo":
+			t._charcos.erase(clave)
+
+
+func _paso_3() -> void:
+	var f = combat.magia.nodos_magia.filos
+	var e: Combatant = enes[0]
+	var desde: Vector2 = centro + Vector2(-100, 0)
+	_colocar(quien, desde)
+	_colocar(e, desde + Vector2(35, 0))
+	if enes.size() > 1:
+		_colocar(enes[1], desde + Vector2(0, 300))
+	await _esperar(3)
+	combat._player = quien
+	# BRASAS: un golpe de 100 le hace 40 mas
+	_quitar_campos()
+	f.campo.poner(_montar(_ruta("filo_ardiente"), ["filo_para_el_grupo", "agarra_mejor_b", "campo_de_brasas"]), quien)
+	var hp0: float = e.current_hp
+	e.take_damage(100.0)
+	_ver(absf((hp0 - e.current_hp) - 140.0) < 0.5, "Campo de brasas: un golpe de 100 dentro, 40 mas (%.1f)" % (hp0 - e.current_hp))
+	# TORMENTA: seis golpes de 100; al sexto, el rayo de 150
+	_quitar_campos()
+	f.campo.poner(_montar(_ruta("filo_fulgurante"), ["filo_para_el_grupo", "agarra_mejor_b", "campo_de_tormenta"]), quien)
+	hp0 = e.current_hp
+	for k in 6:
+		e.take_damage(100.0)
+	_ver(absf((hp0 - e.current_hp) - 750.0) < 0.5, "Campo de tormenta: con 6 golpes, un rayo del 150 %% (%.1f)" % (hp0 - e.current_hp))
+	# CHARCOS: al empezar su turno dentro, Mojado y Lento
+	_quitar_campos()
+	_limpiar()
+	f.campo.poner(_montar(_ruta("filo_torrente"), ["filo_para_el_grupo", "escudo_de_agua", "campo_de_charcos"]), quien)
+	t.charcos.charcos_turno_enemigo(e)
+	var mojado: bool = e.has_status(StatusEffects.Id.MOJADO) or e.es_inmune(StatusEffects.Id.MOJADO)
+	var lento: bool = e.has_status(StatusEffects.Id.LENTO) or e.es_inmune(StatusEffects.Id.LENTO)
+	_ver(mojado and lento, "Campo de charcos: al empezar su turno dentro, Mojado y Lento")
+	# FUERA DEL CAMPO no hace nada
+	_quitar_campos()
+	f.campo.poner(_montar(_ruta("filo_ardiente"), ["filo_para_el_grupo", "agarra_mejor_b", "campo_de_brasas"]), quien)
+	_colocar(e, desde + Vector2(200, 0))
+	await _esperar(2)
+	hp0 = e.current_hp
+	e.take_damage(100.0)
+	_ver(absf((hp0 - e.current_hp) - 100.0) < 0.5, "Campo de brasas: fuera del campo, nada (%.1f)" % (hp0 - e.current_hp))
+	_quitar_campos()
