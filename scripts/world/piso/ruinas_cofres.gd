@@ -49,6 +49,17 @@ func _preparar(g, tapon) -> void:
 			tapon.cosas(i).add_child(co)
 			co.montar(est, ARTE, PIES)
 			lista.append(co)
+			_ordenar.call_deferred(co)
+
+
+# (10/12, playtest: "el cofre lo atravesaban los enemigos por encima") el cofre se pinta JUNTO AL JUGADOR Y LOS BICHOS (el
+# padre del piso, como los nodos de recolección), ordenado por su pie; en las cosas de la ruina iba por debajo de todos.
+# Diferido: al montar el piso su padre aun esta ocupado. Se esconde solo al cerrarse la ruina (poner).
+func _ordenar(co: Node2D) -> void:
+	var piso: Node = get_parent().get_parent() if get_parent() != null else null
+	var mundo: Node = piso.get_parent() if piso != null else null
+	if mundo != null and is_instance_valid(co):
+		co.reparent(mundo)
 
 
 # Hasta MAX sitios para cofres en la sala s, de su medio hacia fuera: cada uno pide 3 celdas de suelo en su fila y las 3 de
