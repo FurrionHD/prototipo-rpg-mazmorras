@@ -516,6 +516,9 @@ func _pedir_muerte() -> void:
 # arreglaba aqui—, y tampoco puede borrarle la mazmorra al que esta arriba vendiendo.
 func _registrar_muerte(quien: int) -> void:
 	Net._muertos[quien] = true
+	# (10/12, playtest) su vuelta al pueblo ES la de la caida: con permiso. Si habeis caido todos, _olvidar_expedicion vacia
+	# _muertos antes de que llegue la vuelta, y la sala la daba por mala y le cobraba la caida OTRA VEZ (lo que llevas, dos veces).
+	preload("res://scripts/net/red/vuelta_sala.gd").ofrecida(quien)
 	_registrar_salida(quien)   # suelta vetas y cargos (y cierra si era el ultimo dentro)
 	if Net._dentro.is_empty() and Net._muertos.size() >= maxi(1, Net._num_humanos):
 		_olvidar_expedicion()
