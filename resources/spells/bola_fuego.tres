@@ -91,7 +91,7 @@ excluye = Array[StringName]([&"alcance_largo_a"])
 nivel_min = 5
 dominio = 1200
 oro = 640000
-cambios = {"frases": ["set", ["Que se prenda el cielo en ascuas y nadie quede en pie"]], "hits": ["add", -1], "dano_base": ["mult", 0.75], "coste_mana": ["set", 7], "potencia": ["presupuesto", 0.0], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"frases": ["set", ["Que se prenda el cielo en ascuas y nadie quede en pie"]], "hits": ["add", -1], "dano_base": ["mult", 0.75], "coste_mana": ["mult", 0.65], "potencia": ["presupuesto", 0.0], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_bol_alcance_largo_a"]
 script = ExtResource("nodo_mejora")
@@ -163,7 +163,7 @@ excluye = Array[StringName]([&"alcance_largo_b"])
 nivel_min = 5
 dominio = 1200
 oro = 640000
-cambios = {"frases": ["set", ["Que se prenda el cielo en ascuas y nadie quede en pie"]], "hits": ["add", -1], "dano_base": ["mult", 0.75], "coste_mana": ["set", 7], "potencia": ["presupuesto", 0.0], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"frases": ["set", ["Que se prenda el cielo en ascuas y nadie quede en pie"]], "hits": ["add", -1], "dano_base": ["mult", 0.75], "coste_mana": ["mult", 0.65], "potencia": ["presupuesto", 0.0], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_bol_alcance_largo_b"]
 script = ExtResource("nodo_mejora")

@@ -281,7 +281,8 @@ MAGIAS.add("pulso_menor")
 # ------------------------------------------------------------------ ANDANADA IGNEA (memoria arboles-magia-andanada, 10/12)
 # Apuntas a <=160 y caen 4 bolas sobre los de dentro del circulo de 65; cada una revienta a 45 (el mas cercano 150 %, el
 # resto 75 %), Quemadura 35 %, 11 de mana, 2 frases. Oracion corta y Secar en las DOS ramas (el jefe). Oracion corta: 1
-# frase NUEVA, una bola menos, cada una al 75 % y MENOS MANA (el jefe: "tambien le tiene que bajar el mana").
+# frase NUEVA, una bola menos, cada una al 75 % y MENOS MANA (el jefe: "tambien le tiene que bajar el mana"): un 35 % menos
+# PARA SIEMPRE (multiplica el mana base; los niveles de despues suben desde ahi: "es como restarle tanto porcentaje").
 MOJADO_E = 12       # StatusEffects.Id.MOJADO (el Empapado)
 
 
@@ -293,7 +294,7 @@ def _secar(s):
 def _oracion_and(s):
     return N("oracion_corta_" + s, "Oración corta", "Una frase y el cielo ya está ardiendo.",
              {"frases": ("set", ["Que se prenda el cielo en ascuas y nadie quede en pie"]), "hits": ("add", -1),
-              "dano_base": ("mult", 0.75), "coste_mana": ("set", 7)}, 0.0)
+              "dano_base": ("mult", 0.75), "coste_mana": ("mult", 0.65)}, 0.0)
 
 
 def _alcance_and(s):

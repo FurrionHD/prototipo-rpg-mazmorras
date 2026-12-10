@@ -32,6 +32,11 @@ func _correr() -> void:
 	_ver(corta.golpes() == base.golpes() - 1, "Oracion corta: una bola menos (%d -> %d)" % [base.golpes(), corta.golpes()])
 	var sin_corta: SpellData = _montar(ANDANADA, ["lluvia_apretada", "bola_gorda", "secar_a", "alcance_largo_a"])
 	_ver(corta.coste_mana < sin_corta.coste_mana, "Oracion corta: cuesta menos mana (%d frente a %d)" % [corta.coste_mana, sin_corta.coste_mana])
+	var linea: Array = ["linea_6", "linea_7", "linea_8", "linea_9", "linea_10"]
+	var corta10: SpellData = _montar(ANDANADA, ["lluvia_apretada", "bola_gorda", "secar_a", "oracion_corta_a"] + linea)
+	var largo10: SpellData = _montar(ANDANADA, ["lluvia_apretada", "bola_gorda", "secar_a", "alcance_largo_a"] + linea)
+	var r10: float = float(corta10.coste_mana) / float(largo10.coste_mana)
+	_ver(absf(r10 - 0.65) < 0.03, "Oracion corta: sigue costando un 35 %% menos en el nivel 10 (%d frente a %d)" % [corta10.coste_mana, largo10.coste_mana])
 	var mas: SpellData = _montar(ANDANADA, ["lluvia_ancha", "mas_bolas"])
 	_ver(mas.golpes() == base.golpes() + 1, "Mas bolas: una mas (%d)" % mas.golpes())
 	var mas_corta: SpellData = _montar(ANDANADA, ["lluvia_ancha", "mas_bolas", "secar_b", "oracion_corta_b"])
