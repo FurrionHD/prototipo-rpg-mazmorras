@@ -17,8 +17,8 @@ const FOTOS_ORBES := [0.12, 0.28, 0.45, 0.62, 0.8, 1.0]
 
 class Suelo extends Node2D:
 	func _draw() -> void:
-		for x in range(-40, 40):
-			for y in range(-25, 25):
+		for x in range(-60, 100):
+			for y in range(-40, 60):
 				var c: Color = Color(0.24, 0.22, 0.2) if (x + y) % 2 == 0 else Color(0.21, 0.19, 0.18)
 				draw_rect(Rect2(Vector2(x, y) * 16.0, Vector2(16, 16)), c)
 
@@ -38,6 +38,8 @@ func _muneco(pies: Vector2, mira: Vector2) -> Node2D:
 	var pj: PersonajeData = Game.grupo.lider()
 	var n := Node2D.new()
 	n.global_position = pies - Vector2(0.0, PoseJugador.PIES_BAJO_NODO)
+	n.z_as_relative = false
+	n.z_index = Game.Z_PERSONAJES
 	add_child(n)
 	var m := MunecoJugador.new()
 	n.add_child(m)
@@ -57,6 +59,8 @@ func _slime(pies: Vector2) -> Node2D:
 	spr.scale = Vector2.ONE * SpritesEnemigo.escala_de(ed)
 	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	spr.global_position = pies - Vector2(0, 8)
+	spr.z_as_relative = false
+	spr.z_index = Game.Z_PERSONAJES   # (10/12) a la altura de los cuerpos del juego: el suelo de los efectos va DEBAJO
 	add_child(spr)
 	spr.play()
 	return spr
@@ -85,6 +89,11 @@ func _correr() -> void:
 		await _bucle()
 		return
 	# (10/12 tarde) VERSIONES=1: los tres suelos elegidos con su nombre, en bucle (con FOTO=<ruta>, una foto y fuera).
+	# (10/12) CAMPOS=1: los cinco campos de las raras (campo_dibujos.gd), en bucle; las cargas se encienden solas y, llenas,
+	# el quebranto saca las puas (con FOTO=<ruta>, una foto y fuera).
+	if OS.get_environment("CAMPOS") == "1":
+		await _campos()
+		return
 	if OS.get_environment("VERSIONES") == "1":
 		await _versiones()
 		return
@@ -158,6 +167,65 @@ func _versiones() -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(OS.get_environment("FOTO"))
 		get_tree().quit(0)
+
+
+func _campos() -> void:
+	# (10/12, el jefe: "con el tamaño real"; "son pequeños de base"; eligio x2 y que el ancho crezca menos) cada uno con SU
+	# radio (x CAMPOS_ESCALA, por defecto 1): los de los Filos 120, el de fuerza 120 y 150 ancho, el de quebranto 110 y 138.
+	var esc: float = float(OS.get_environment("CAMPOS_ESCALA")) if OS.get_environment("CAMPOS_ESCALA") != "" else 1.0
+	var filas: Array = [
+		[["Brasas", _TSuelo.Tipo.FUEGO, 0, 120.0], ["Tormenta", _TSuelo.Tipo.RAYO, 6, 120.0], ["Charcos", _TSuelo.Tipo.AGUA, 0, 120.0]],
+		[["Fuerza", _TSuelo.Tipo.FUERZA, 0, 120.0], ["Fuerza ancho", _TSuelo.Tipo.FUERZA, 0, 150.0],
+			["Quebranto", _TSuelo.Tipo.QUEBRANTO, 8, 110.0], ["Quebranto ancho", _TSuelo.Tipo.QUEBRANTO, 8, 138.0]]]
+	var zonas: Array = []
+	var y: float = 0.0
+	var caja := Rect2()
+	for fila in filas:
+		var alto: float = 0.0
+		for d in fila:
+			alto = maxf(alto, float(d[3]) * esc)
+		y += alto + 30.0
+		var x: float = 0.0
+		var r_ant: float = 0.0
+		for d in fila:
+			var r: float = float(d[3]) * esc
+			x += r_ant + r + 25.0
+			r_ant = r
+			var c := Vector2(x, y)
+			var z = _TSuelo.crear(self, CombatFormas.circulo(c, r), d[1], int(x))
+			z.campo = true
+			z.cargas_max = int(d[2])
+			zonas.append(z)
+			_rotulo("%s (%d)" % [d[0], roundi(r)], c + Vector2(-40, -r - 30))
+			_slime(c + Vector2(12, 10))
+			caja = caja.merge(Rect2(c - Vector2(r, r + 34), Vector2(r, r) * 2.0 + Vector2(0, 34)))
+		y += alto
+	_muneco(Vector2(-20, filas[0][0][3] * esc + 30.0), Vector2.RIGHT)
+	_rotulo("x%s" % str(esc), Vector2(-30, 0))
+	var cam: Camera2D = get_viewport().get_camera_2d()
+	var vista: Vector2 = Vector2(get_viewport().get_visible_rect().size)
+	cam.zoom = Vector2.ONE * minf(vista.x / (caja.size.x + 120.0), vista.y / (caja.size.y + 80.0))
+	cam.position = caja.get_center()
+	if OS.get_environment("FOTO") != "":
+		zonas[1].cargas = 4
+		zonas[6].cargas = 8
+		zonas[6].puas()
+		await get_tree().create_timer(0.35).timeout
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(OS.get_environment("FOTO"))
+		get_tree().quit(0)
+		return
+	while is_inside_tree():
+		await get_tree().create_timer(0.45).timeout
+		for z in zonas:
+			if z.cargas_max <= 0:
+				continue
+			z.cargas += 1
+			if z.cargas >= z.cargas_max:
+				if z.tipo == _TSuelo.Tipo.QUEBRANTO:
+					z.puas()
+				await get_tree().create_timer(0.5).timeout
+				z.cargas = 0
 
 
 func _rotulo(texto: String, p: Vector2) -> void:

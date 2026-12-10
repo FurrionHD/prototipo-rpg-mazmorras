@@ -127,7 +127,7 @@ excluye = Array[StringName]([&"reciben_mas"])
 nivel_min = 3
 dominio = 600
 oro = 40000
-cambios = {"forma_radio": ["set", 80.0], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"forma_radio": ["set", 80.0], "deb_campo_radio": ["set", 138.0], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_deb_golpes_que_cargan"]
 script = ExtResource("nodo_mejora")

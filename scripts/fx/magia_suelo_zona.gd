@@ -9,7 +9,7 @@
 # ============================================================
 extends Node2D
 
-enum Tipo { FUEGO, AGUA, RAYO }
+enum Tipo { FUEGO, AGUA, RAYO, FUERZA, QUEBRANTO }   # (10/12) FUERZA y QUEBRANTO: los campos de Fortaleza y Debilidad
 
 const T_ENCIENDE := 0.35
 const T_SECA := 0.6
@@ -18,6 +18,12 @@ const RAYO_BLANCO := Color(0.94, 0.98, 1.0)
 const RAYO_AMARILLO := Color(1.0, 0.88, 0.3)
 
 var tipo: int = Tipo.FUEGO
+# (10/12) UN CAMPO (los de las raras: campo_dibujos.gd): lleva borde que se ve y, si carga, sus marcas; QUEBRANTO, sus puas.
+var campo: bool = false
+var cargas: int = 0
+var cargas_max: int = 0
+var puas_t: float = -1.0
+const _TCampo = preload("res://scripts/fx/campo_dibujos.gd")
 var _v: Dictionary = {}           # lo que guarda el dibujo del fuego o del agua (sus charcos)
 const _TDib = preload("res://scripts/fx/magia_suelo_dibujos.gd")   # (10/12) el fuego rastrero y el charco, elegidos por el jefe
 var queda: float = 1.0
@@ -46,7 +52,8 @@ static func crear(padre: Node, f, t: int, semilla: int) -> Node2D:
 
 func _ready() -> void:
 	var area: float = _area()
-	var n: int = clampi(int(area / {Tipo.FUEGO: 380.0, Tipo.AGUA: 330.0, Tipo.RAYO: 520.0}[tipo]), 4, 40)
+	var n: int = clampi(int(area / {Tipo.FUEGO: 380.0, Tipo.AGUA: 330.0, Tipo.RAYO: 520.0, Tipo.FUERZA: 260.0,
+		Tipo.QUEBRANTO: 600.0}[tipo]), 4, 40)
 	var tams: Vector2 = Vector2(1.3, 2.0) if tipo == Tipo.AGUA else Vector2(0.7, 1.3)
 	for i in n:
 		_manchas.append({"p": _punto_dentro(0.8), "tam": _rng.randf_range(tams.x, tams.y), "fase": _rng.randf_range(0.0, TAU)})
@@ -67,6 +74,11 @@ func _capa(z: int, aditiva: bool) -> Node2D:
 	return n
 
 
+# Las PUAS del campo de quebranto: salen del suelo y vuelven a meterse.
+func puas() -> void:
+	puas_t = 0.0
+
+
 func secar() -> void:
 	if _seca_t < 0.0:
 		_seca_t = 0.0
@@ -74,6 +86,10 @@ func secar() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if puas_t >= 0.0:
+		puas_t += delta
+		if puas_t > _TCampo.T_PUAS:
+			puas_t = -1.0
 	if _seca_t >= 0.0:
 		_seca_t += delta
 		if _seca_t > T_SECA + 0.1:
@@ -123,6 +139,15 @@ func _dibujar(capa: Node2D) -> void:
 			_TDib.agua(self, capa, a)
 		Tipo.RAYO:
 			_rayo(capa, a)
+		Tipo.FUERZA:
+			_TCampo.fuerza(self, capa, a)
+		Tipo.QUEBRANTO:
+			_TCampo.quebranto(self, capa, a)
+	if campo:
+		if capa == _suelo:
+			_TCampo.borde(self, capa, a, tipo)
+		else:
+			_TCampo.cargas(self, capa, a, tipo)
 
 
 # RAYO: el aro tenue del borde (en el suelo) y, encima, el chispazo que salta entre dos puntos cada poco y alguna mota.
@@ -147,7 +172,8 @@ func _rayo(capa: Node2D, a: float) -> void:
 				var u: float = float(k) / float(tramos)
 				var sig: Vector2 = p.lerp(q, u) + (Vector2(0, -6.0) if k % 2 == 1 else Vector2(0, 4.0)) * (1.0 if k < tramos else 0.0)
 				for s in 4:
-					_cuadro(capa, antes.lerp(sig, float(s) / 4.0), 3.0, Color(RAYO_BLANCO if s % 2 == 0 else RAYO_AMARILLO, a * luz))
+					# (10/12, el jefe: lo que va POR ENCIMA de los bichos, mas sutil) fino y medio transparente
+					_cuadro(capa, antes.lerp(sig, float(s) / 4.0), 2.0, Color(RAYO_BLANCO if s % 2 == 0 else RAYO_AMARILLO, 0.55 * a * luz))
 				antes = sig
 		var mota: float = fmod(_t * 0.7 + float(m["fase"]), 1.0)
 		_cuadro(capa, p + Vector2(0, -10.0 * mota), 2.0, Color(RAYO_AZUL, a * (1.0 - mota) * 0.8))

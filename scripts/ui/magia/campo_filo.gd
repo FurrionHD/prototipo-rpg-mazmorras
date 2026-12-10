@@ -17,7 +17,7 @@ const Pantalla = preload("res://scripts/ui/combat.gd")
 const LLAMARADA := 0.40
 const CARGAS := 6
 const RAYO := 1.5
-const ESTILO := {1: 16.0, 2: 18.0, 3: 17.0}
+const ESTILO := {1: 19.0, 2: 21.0, 3: 20.0}   # los campos (con borde) de charcos_vista: brasas, tormenta, charcos
 const ELEM := {1: Elementos.Elemento.FUEGO, 2: Elementos.Elemento.RAYO, 3: Elementos.Elemento.AGUA}
 
 var _pantalla: Pantalla
@@ -45,9 +45,12 @@ func poner(spell: SpellData, donde: Combatant) -> void:
 	var clave: String = _tm.charcos.clave_charco(clase, _tm.huellas_red._cod(yo)) + "_campo%d" % _n
 	_tm._charcos[clave] = {"dueno": yo, "f": f, "turnos": spell.filo_campo_turnos, "max": spell.filo_campo_turnos,
 		"ab": AbilityData.new(), "clase": clase, "jugador": true, "grande": "campo_filo", "spell": spell,
-		"cargas": 0, "golpes": {}}
+		"cargas": 0, "golpes": {}, "clave": clave}
 	_tm.huellas_red._anotar_huella_red(yo, clase, f, 1.0)
 	_tm.charcos_vista._charco_visible(clave, f, 1.0, yo)
+	var vis = _tm.charcos_vista._charco_vis.get(clave)
+	if vis != null and is_instance_valid(vis) and spell.filo_campo == 2:
+		vis.cargas_max = CARGAS   # las marcas de la tormenta
 	_pantalla._log_extra("✨ %s deja un campo de %s." % [yo.nombre, ["", "brasas", "tormenta", "charcos"][spell.filo_campo]])
 
 
@@ -75,8 +78,10 @@ func _oir(c: Combatant, cuanto: float) -> void:
 			2:   # TORMENTA: carga; con CARGAS, el rayo sobre el que mas golpes lleva
 				ch["cargas"] = int(ch["cargas"]) + 1
 				(ch["golpes"] as Dictionary)[c] = int((ch["golpes"] as Dictionary).get(c, 0)) + 1
+				_marcas(ch)
 				if int(ch["cargas"]) >= CARGAS:
 					ch["cargas"] = 0
+					_marcas(ch)
 					var blanco: Combatant = null
 					var mas: int = -1
 					for e in (ch["golpes"] as Dictionary).keys():
@@ -86,6 +91,13 @@ func _oir(c: Combatant, cuanto: float) -> void:
 					ch["golpes"] = {}
 					if blanco != null:
 						_golpe(dueno, blanco, cuanto * RAYO, 2, spell, "la tormenta")
+
+
+# Las marcas de carga del dibujo del campo (solo en quien lleva la pelea: no viajan por red).
+func _marcas(ch: Dictionary) -> void:
+	var vis = _tm.charcos_vista._charco_vis.get(String(ch.get("clave", "")))
+	if vis != null and is_instance_valid(vis):
+		vis.cargas = int(ch["cargas"])
 
 
 # Al empezar 'e' su turno: CHARCOS, Mojado y Lento.

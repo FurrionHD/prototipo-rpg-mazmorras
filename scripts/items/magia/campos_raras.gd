@@ -33,7 +33,7 @@ extends Resource
 # LOS CAMPOS (rama B): 1 BRASAS, 2 TORMENTA, 3 CHARCOS (scripts/ui/magia/campo_filo.gd). Donde apuntas, filo_campo_radio,
 # filo_campo_turnos turnos tuyos.
 @export var filo_campo: int = 0
-@export var filo_campo_radio: float = 60.0
+@export var filo_campo_radio: float = 120.0   # (10/12, el jefe: "x2 de base")
 @export var filo_campo_turnos: int = 2
 
 # --- FORTALEZA (memoria arboles-magia-fortaleza; los lee scripts/ui/magia/nodos_fortaleza.gd) ---
@@ -52,6 +52,9 @@ extends Resource
 @export var fort_aguante_campo: float = 0.0
 # CAMPO DE FUERZA: la fuerza se queda en el suelo los turnos del efecto; SOLO vale dentro (si sales, se pierde).
 @export var fort_campo: bool = false
+# (10/12, el jefe en bucle: "x2 de base"; "que no crezca tanto en el caso de campo") EL RADIO DEL CAMPO, aparte del circulo
+# de la magia (que sigue llegando a los mismos): 120, y 150 con Circulo ancho (+25 %).
+@export var fort_campo_radio: float = 120.0
 # ORACION CORTA (el jefe 10/12: "quedaria bien para este tipo de magias de apoyo"; regla oracion-corta-buffs-duracion): los
 # turnos x esto AL FINAL (redondeado: 3 -> 2, 4 -> 3).
 @export var fort_turnos_mult: float = 1.0
@@ -70,6 +73,8 @@ extends Resource
 # RECIBEN MAS, un deb_recibe mas de todo el daño. GOLPES QUE CARGAN: cada golpe a uno de dentro, una carga; con deb_cargas
 # salen PUAS DEL SUELO a todos los de dentro, de deb_puas_dano de daño de magia (sube x1,4 por nivel, como las de daño).
 @export var deb_campo: bool = false
+# (10/12) EL RADIO DEL CAMPO de quebranto, aparte del circulo de la magia: 110, y 138 con Circulo ancho (+25 %).
+@export var deb_campo_radio: float = 110.0
 @export var deb_recibe: float = 0.0
 @export var deb_cargas: int = 0
 @export var deb_puas_dano: float = 0.0

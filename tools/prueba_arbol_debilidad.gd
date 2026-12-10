@@ -81,10 +81,20 @@ func _correr() -> void:
 	_ver(e.has_status(StatusEffects.Id.VULNERABLE) and bool(e.get_status(StatusEffects.Id.VULNERABLE).extra("de_quebranto", false)),
 		"Campo de quebranto: el de dentro, Vulnerable")
 	_ver(absf(e.status_dmg_taken_mult() - 1.15) < 0.01 if e.has_method("status_dmg_taken_mult") else true, "Reciben mas: +15 %")
+	var ch_q: Dictionary = {}
+	for clave in t._charcos.keys():
+		if String((t._charcos[clave] as Dictionary).get("grande", "")) == "campo_quebranto":
+			ch_q = t._charcos[clave]
+	_ver(not ch_q.is_empty() and is_equal_approx(float((ch_q["f"]).radio), 110.0), "Campo de quebranto: radio 110 (el doble que la magia)")
+	var vis = t.charcos_vista._charco_vis.get(String(ch_q.get("clave", ""))) if not ch_q.is_empty() else null
+	_ver(vis != null and vis.campo and vis.cargas_max == 8, "Campo de quebranto: su dibujo, con borde y 8 marcas")
 	var hp0: float = e.current_hp
-	for k in 8:
+	for k in 7:
 		e.take_damage(10.0)
+	_ver(vis != null and vis.cargas == 7, "Golpes que cargan: las marcas se encienden (%d)" % (vis.cargas if vis != null else -1))
+	e.take_damage(10.0)
 	_ver(hp0 - e.current_hp > 80.0 + 1.0, "Golpes que cargan: con 8, salen las puas (%.1f de 80)" % (hp0 - e.current_hp))
+	_ver(vis != null and vis.puas_t >= 0.0 and vis.cargas == 0, "Golpes que cargan: el dibujo saca las puas y vacia las marcas")
 	_colocar(e, desde + Vector2(120, -260))
 	await _esperar(2)
 	nodos.debilidad.turno_enemigo(e)

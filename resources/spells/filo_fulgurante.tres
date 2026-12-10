@@ -133,7 +133,7 @@ excluye = Array[StringName]([&"mas_usos_b"])
 nivel_min = 4
 dominio = 900
 oro = 160000
-cambios = {"filo_campo": ["set", 2], "filo_campo_turnos": ["set", 2], "filo_campo_radio": ["set", 60.0], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"filo_campo": ["set", 2], "filo_campo_turnos": ["set", 2], "filo_campo_radio": ["set", 120.0], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_fil_mas_usos_b"]
 script = ExtResource("nodo_mejora")

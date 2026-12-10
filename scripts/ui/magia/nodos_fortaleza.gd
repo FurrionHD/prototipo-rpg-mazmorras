@@ -7,13 +7,13 @@
 #   poner_campo()  combat_magia: el CAMPO DE FUERZA (la fuerza se queda en el suelo; solo vale dentro)
 #   empieza_turno() / fin_turno()  turno_jugador: dentro del campo te la da al empezar; al acabar, el Aguante del campo si
 #                  sigues dentro, y si has salido se pierde (al ACABAR el turno: el jefe, "para que no se haga trampa")
-# El campo se ve, de momento, con el anillo de la Luz que se queda (estilo 15): FALTA SU DIBUJO (lamina con el jefe).
+# El campo se ve con su dibujo aprobado en bucle (campo_dibujos.gd, estilo 22 de charcos_vista).
 # Sin class_name: se usa por preload.
 # ============================================================
 extends RefCounted
 
 const Pantalla = preload("res://scripts/ui/combat.gd")
-const ESTILO_PROVISIONAL := 15.0
+const ESTILO_PROVISIONAL := 22.0   # (10/12) el campo de fuerza de charcos_vista (aprobado en bucle)
 
 var _pantalla: Pantalla
 var _tm:
@@ -67,7 +67,7 @@ func poner_campo(spell: SpellData, lanza: Combatant) -> void:
 	if not spell.fort_campo or _pantalla._espejo or lanza == null or _tm == null or _tm.cuerpo_de(lanza) == null:
 		return
 	var t: int = turnos(spell)
-	var f = CombatFormas.circulo(_tm.pies_de(lanza), spell.forma_radio)
+	var f = CombatFormas.circulo(_tm.pies_de(lanza), spell.fort_campo_radio)
 	f.apertura = ESTILO_PROVISIONAL
 	var clase: int = _tm.charcos.CLASE_SAVIA
 	_n += 1

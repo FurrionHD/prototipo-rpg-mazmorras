@@ -475,7 +475,7 @@ _arbol_filo(
     lambda s: N("pira_final_" + s, "Pira final", "Cuando el fuego se va, todo lo que quemó revienta.",
                 {"filo_final": ("set", 1), "filo_final_mult": ("set", 1.5)}, 0.5),
     N("campo_de_brasas", "Campo de brasas", "Dejas brasas en el suelo: todo golpe de los tuyos ahí dentro prende.",
-      {"filo_campo": ("set", 1), "filo_campo_turnos": ("set", 2), "filo_campo_radio": ("set", 60.0)}, 0.5))
+      {"filo_campo": ("set", 1), "filo_campo_turnos": ("set", 2), "filo_campo_radio": ("set", 120.0)}, 0.5))
 
 _arbol_filo(
     "filo_fulgurante", "Que la tormenta despierte en cada acero a mi lado",
@@ -486,7 +486,7 @@ _arbol_filo(
     lambda s: N("descarga_final_" + s, "Descarga final", "Lo que queda del rayo sale de golpe, de cuerpo en cuerpo.",
                 {"filo_final": ("set", 2), "filo_final_mult": ("set", 0.6)}, 0.5),
     N("campo_de_tormenta", "Campo de tormenta", "Cada golpe de los tuyos ahí dentro carga la tormenta.",
-      {"filo_campo": ("set", 2), "filo_campo_turnos": ("set", 2), "filo_campo_radio": ("set", 60.0)}, 0.5))
+      {"filo_campo": ("set", 2), "filo_campo_turnos": ("set", 2), "filo_campo_radio": ("set", 120.0)}, 0.5))
 
 _arbol_filo(
     "filo_torrente", "Que el río corra por todas nuestras armas",
@@ -496,7 +496,7 @@ _arbol_filo(
     lambda s: N("ultimo_golpe_" + s, "Último golpe", "El último tajo lleva todo el río dentro.",
                 {"filo_final": ("set", 3), "filo_final_mult": ("set", 1.5)}, 0.5),
     N("campo_de_charcos", "Campo de charcos", "El suelo se encharca: los de dentro, mojados y lentos.",
-      {"filo_campo": ("set", 3), "filo_campo_turnos": ("set", 2), "filo_campo_radio": ("set", 60.0)}, 0.5))
+      {"filo_campo": ("set", 3), "filo_campo_turnos": ("set", 2), "filo_campo_radio": ("set", 120.0)}, 0.5))
 
 
 # ------------------------------------------------------------------ FORTALEZA (memoria arboles-magia-fortaleza, 10/12)
@@ -508,8 +508,9 @@ def _fort(id_, nombre, sabor, cambios, p):
     return N(id_, nombre, sabor, cambios, p)
 
 
-def _f_ancho(s):
-    return _fort("circulo_ancho_" + s, "Círculo ancho", "La fuerza llega más lejos.", {"forma_radio": ("set", 90.0)}, 0.375)
+def _f_ancho(s):   # en la B tambien el CAMPO, que crece menos (+25 %: 120 -> 150)
+    return _fort("circulo_ancho_" + s, "Círculo ancho", "La fuerza llega más lejos.",
+                 {"forma_radio": ("set", 90.0), "fort_campo_radio": ("set", 150.0)}, 0.375)
 
 
 def _f_fuerza(s):
@@ -584,7 +585,8 @@ ARBOLES["debilidad"] = _arbol_magia(
     [N("campo_de_quebranto", "Campo de quebranto", "El círculo se queda: quien esté dentro, se cubre peor.",
        {"deb_campo": ("set", True)}, 0.375),
      [N("reciben_mas", "Reciben más", "Dentro, todo les entra más hondo.", {"deb_recibe": ("set", 0.15)}, 0.5),
-      N("circulo_ancho", "Círculo ancho", "El quebranto se extiende.", {"forma_radio": ("set", 80.0)}, 0.375)],
+      N("circulo_ancho", "Círculo ancho", "El quebranto se extiende.",
+        {"forma_radio": ("set", 80.0), "deb_campo_radio": ("set", 138.0)}, 0.375)],
      [N("golpes_que_cargan", "Golpes que cargan", "Cada golpe ahí dentro despierta algo bajo el suelo.",
         {"deb_cargas": ("set", 8), "deb_puas_dano": ("set", 19.11 * 1.5)}, 0.5), _d_debil("b")],
      [_d_dura("b"), _d_oracion("b")]])

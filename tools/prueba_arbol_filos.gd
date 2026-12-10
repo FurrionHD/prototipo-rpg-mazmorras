@@ -175,6 +175,9 @@ func _paso_3() -> void:
 	# BRASAS: un golpe de 100 le hace 40 mas
 	_quitar_campos()
 	f.campo.poner(_montar(_ruta("filo_ardiente"), ["filo_para_el_grupo", "agarra_mejor_b", "campo_de_brasas"]), quien)
+	for clave in t._charcos.keys():
+		if String((t._charcos[clave] as Dictionary).get("grande", "")) == "campo_filo":
+			_ver(is_equal_approx(float((t._charcos[clave]["f"]).radio), 120.0), "Los campos de los Filos: radio 120")
 	var hp0: float = e.current_hp
 	e.take_damage(100.0)
 	_ver(absf((hp0 - e.current_hp) - 140.0) < 0.5, "Campo de brasas: un golpe de 100 dentro, 40 mas (%.1f)" % (hp0 - e.current_hp))

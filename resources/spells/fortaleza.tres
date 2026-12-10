@@ -19,7 +19,7 @@ excluye = Array[StringName]([&"campo_de_fuerza"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"forma_radio": ["set", 90.0], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"forma_radio": ["set", 90.0], "fort_campo_radio": ["set", 150.0], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_for_campo_de_fuerza"]
 script = ExtResource("nodo_mejora")
@@ -139,7 +139,7 @@ excluye = Array[StringName]([&"dura_mas_b"])
 nivel_min = 4
 dominio = 900
 oro = 160000
-cambios = {"forma_radio": ["set", 90.0], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"forma_radio": ["set", 90.0], "fort_campo_radio": ["set", 150.0], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_for_dura_mas_b"]
 script = ExtResource("nodo_mejora")
