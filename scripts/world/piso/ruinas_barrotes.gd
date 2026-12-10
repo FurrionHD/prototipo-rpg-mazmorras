@@ -2,15 +2,15 @@
 # LOS BARROTES Y LA PALANCA DE LAS RUINAS EN EL PISO (fase 6b, 09/12). Los datos salen de scripts/world/ruinas_puzle.gd
 # (la sala del cofre, sus entradas y la sala de la palanca); aqui se pintan, chocan y se mueven. Lo monta geometria.gd con
 # el tapon (los dibujos van en sus "cosas": solo se ven con la ruina abierta) y lo manda LA SALA (net_ruinas):
-#   abrir(i)       los barrotes se hunden (la palanca ya bajada); al acabar dejan pasar
-#   cerrar_ya(i)   echados y la palanca arriba, de golpe (cada vez que la ruina se abre o se cierra)
-#   abiertos_ya(i) hundidos sin animacion (al llegar con la palanca ya tirada)
-#   palanca_de(i)  el nodo de la palanca (la sala mira si llegas)
+#   abrir(i)       los barrotes se hunden; al acabar dejan pasar
+#   cerrar_ya(i)   echados y el puzle escondido, de golpe (cada vez que la ruina se abre o se cierra)
+#   abiertos_ya(i) hundidos sin animacion (al llegar con el puzle ya resuelto)
+#   mecs           (10/12) los mecanismos del puzle (antes una palanca): scripts/world/piso/ruinas_mecanismos.gd
 # Arte: tools/arte_ruinas_cofre.py, horneado por tools/hornear_ruinas_ambiente.py. Sin class_name: por preload.
 # ============================================================
 extends Node2D
 
-const _Palanca := preload("res://scripts/world/piso/ruinas_palanca.gd")
+const _Mecs := preload("res://scripts/world/piso/ruinas_mecanismos.gd")
 const RUTA := "res://assets/sprites/ambiente/ruinas/"
 const ARTE := 2.0          # px de juego por px de arte (como ambiente.gd)
 const PASOS := 5           # barrotes_<frente|lado>_<E>_<0..4>
@@ -18,10 +18,10 @@ const PASOS := 5           # barrotes_<frente|lado>_<E>_<0..4>
 # celda de la entrada (lo alto del muro), la ranura en el pie. Los de lado, un dibujo por entrada (barrotes_lado_<E>_<n>_<paso>).
 const LADO_MAX := 6        # (tools/hornear_ruinas_ambiente.py)
 const T_BAJA := 1.4
-const PIES := 3            # (arte) los pies de la palanca, a 3 px del borde de abajo (como el ambiente)
 
 var gen
-var _r: Array = []   # por ruina: {} sin puzle; si no {"est", "ent": [{"sprites", "forma", "frente"}], "abiertos", "t", "mueve", "palanca"}
+var _r: Array = []   # por ruina: {} sin puzle; si no {"est", "ent": [{"sprites", "forma", "frente"}], "abiertos", "t", "mueve"}
+var mecs: Node2D
 var _tex: Dictionary = {}
 
 
@@ -75,26 +75,12 @@ func _preparar(g, tapon) -> void:
 			forma.position = (Vector2(rect.position) + Vector2(rect.size) * 0.5) * cel
 			cuerpo.add_child(forma)
 			ent.append({"sprites": sprites, "forma": forma, "frente": frente, "n": clampi(rect.size.y, 1, LADO_MAX)})
-		var pal = _Palanca.new()
-		pal.name = "Palanca%d" % i
-		pal.ruina = i
-		pal.position = (Vector2(_sitio_palanca(r["salas"][int(r["palanca"])])) + Vector2(0.5, 0.5)) * cel
-		cosas.add_child(pal)
-		pal.montar(est, ARTE, PIES)
-		_r.append({"est": est, "ent": ent, "abiertos": false, "t": 0.0, "mueve": 0, "palanca": pal})
+		_r.append({"est": est, "ent": ent, "abiertos": false, "t": 0.0, "mueve": 0})
 		_pintar(i, 1.0)
-
-
-# El medio de la sala, o la celda libre mas cerca de el (la sala de la palanca no lleva tema: ruinas_ambiente).
-func _sitio_palanca(s: Rect2i) -> Vector2i:
-	var m: Vector2i = s.get_center()
-	for radio in 4:
-		for dy in range(-radio, radio + 1):
-			for dx in range(-radio, radio + 1):
-				var c: Vector2i = m + Vector2i(dx, dy)
-				if s.grow(-1).has_point(c) and gen.solido[c.y * gen.ancho + c.x] == 0:
-					return c
-	return m
+	mecs = _Mecs.new()   # (10/12) los mecanismos de la pared, las placas y la nota
+	mecs.name = "Mecanismos"
+	add_child(mecs)
+	mecs.preparar(gen, tapon, ARTE)
 
 
 func _textura(est: String, frente: bool, n: int, paso: int) -> Texture2D:
@@ -125,17 +111,12 @@ func abiertos(i: int) -> bool:
 	return lleva_puzle(i) and bool(_r[i]["abiertos"])
 
 
-func palanca_de(i: int) -> Node2D:
-	return _r[i]["palanca"] if lleva_puzle(i) else null
-
-
 func abrir(i: int) -> void:
 	if not lleva_puzle(i) or _r[i]["abiertos"]:
 		return
 	_r[i]["abiertos"] = true
 	_r[i]["mueve"] = 1
 	_r[i]["t"] = 0.0
-	_r[i]["palanca"].bajar(true)
 
 
 func abiertos_ya(i: int) -> void:
@@ -143,7 +124,6 @@ func abiertos_ya(i: int) -> void:
 		return
 	_r[i]["abiertos"] = true
 	_r[i]["mueve"] = 0
-	_r[i]["palanca"].bajar(true)
 	_pintar(i, 0.0)
 	_choque(i, false)
 
@@ -153,7 +133,7 @@ func cerrar_ya(i: int) -> void:
 		return
 	_r[i]["abiertos"] = false
 	_r[i]["mueve"] = 0
-	_r[i]["palanca"].bajar(false)
+	mecs.aplicar(i, {})
 	_pintar(i, 1.0)
 	_choque(i, true)
 

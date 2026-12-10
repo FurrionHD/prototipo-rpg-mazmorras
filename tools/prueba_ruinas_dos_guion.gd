@@ -7,8 +7,9 @@
 #   2) Nadie entra: se cierra SIN AVISO, y sus bichos se van con ella.
 #   3) Se abre otra (o la misma); A entra y B se queda fuera: TIEMBLA (los dos lo ven), A MUERE al cerrarse (al pueblo, con
 #      su frase) y B sigue en el piso y la ve cerrarse.
-#   3b) (fase 6b) EL PUZLE: B pide la palanca desde fuera y la sala no le deja; A anda contra una puerta de la sala del
-#      cofre y los barrotes no le dejan pasar; tira de la palanca, los dos ven hundirse los barrotes y ya pasa.
+#   3b) (fase 6b; 10/12 mecanismos) EL PUZLE: B pide un mecanismo desde fuera y la sala no le deja; A anda contra una
+#      puerta de la sala del cofre y los barrotes no le dejan pasar; lee la nota y deja las palanquitas en su
+#      combinacion (generada al abrirse), los dos ven hundirse los barrotes y ya pasa.
 #   3c) (fase 6d) LOS COFRES: al entrar A hay 1 o 2 (2 jugadores); B pide uno desde fuera y no; A abre uno y se lleva
 #      4-6 cristales y el saco sellado; no puede abrir otro; B lo ve abierto.
 #   4) (fase 5) A llevaba botin: al caer dentro de las ruinas lo pierde TODO (lo quita la sala), saco incluido.
@@ -22,6 +23,7 @@ const C := preload("res://tools/prueba_ruinas_dos_comun.gd")
 func _ready() -> void:
 	OS.set_environment("RUINAS", "1")
 	OS.set_environment("RUINAS_PRUEBA", "1")
+	OS.set_environment("RUINAS_PUZLE", "palancas")   # (10/12) las palanquitas con su combinacion (la sala lo lee)
 	preload("res://scripts/world/ruinas_trazado.gd").encendidas = true
 	slot = 97
 	puerto = 24629
@@ -87,7 +89,7 @@ func _guion() -> void:
 	var j: int = C.abierta(arbol)
 	escribir_fase(2, [j])
 	_ok(C.barrotes(arbol) != null and C.barrotes(arbol).lleva_puzle(j), "la ruina %d lleva su puzle" % j)
-	_ok(await _dato_de_b("lejos", 30.0) == 1, "B pide la palanca desde fuera")
+	_ok(await _dato_de_b("lejos", 30.0) == 1, "B pide un mecanismo desde fuera")
 	await _esperar(2.0)
 	_ok(not C.abiertos(arbol, j), "y la sala no le deja: los barrotes siguen echados")
 	# (6b) los barrotes FRENAN: A anda contra una puerta de la sala del cofre y no entra
@@ -101,12 +103,8 @@ func _guion() -> void:
 		jug.recolocar(puerta[0])
 		await _esperar(0.8)
 		_ok(not await C.andar_hacia(self, jug, puerta[1], sala_cofre, 1.5), "con los barrotes echados no se entra en la sala del cofre")
-	var pal: Vector2 = (C.barrotes(arbol).palanca_de(j) as Node2D).global_position
-	Net.mover.salto_de_prueba = true
-	(arbol.get_first_node_in_group("player") as Node).recolocar(pal + Vector2(0, 26))
-	await _esperar(1.5)
-	Net.ruinas.tirar_palanca(j)
-	_ok(await _hasta(func(): return C.abiertos(arbol, j), 10.0), "tiro de la palanca: se hunden los barrotes")
+	await _resolver_puzle(arbol, j)
+	_ok(await _hasta(func(): return C.abiertos(arbol, j), 10.0), "puzle resuelto: se hunden los barrotes")
 	_ok(await _dato_de_b("barrotes", 20.0) == 1, "B tambien los ve hundirse")
 	if not puerta.is_empty():   # y hundidos, si
 		Net.mover.salto_de_prueba = true
@@ -177,3 +175,40 @@ func _bichos_del_piso(arbol: SceneTree) -> Array:
 		if is_instance_valid(e) and not e.has_meta("ruina"):
 			out.append(String(e.name))
 	return out
+
+
+# (10/12) EL PUZLE DE LAS PALANCAS (generado por la sala al abrirse): A lee la NOTA (como un jugador: "la primera duerme, la
+# segunda vela...") y deja cada palanquita como dice; una de mas se sube otra vez. Asi se prueba tambien que la nota es justa.
+func _resolver_puzle(arbol: SceneTree, j: int) -> void:
+	var mecs: Node = C.barrotes(arbol).mecs
+	_ok(await _hasta(func(): return mecs.lleva(j), 10.0), "la sala manda el puzle de esta apertura")
+	var pal: Array = []
+	for id in mecs.ids(j):
+		if int(id) >= 20:
+			pal.append(int(id))
+	pal.sort()
+	_ok(pal.size() >= 3, "salen %d palanquitas seguidas" % pal.size())
+	var nota = mecs.nota(j)
+	var texto: String = String(nota.texto) if nota != null else ""
+	_ok(not texto.is_empty(), "y la nota trae su acertijo: %s" % texto)
+	var ordinales: Array = ["la primera", "la segunda", "la tercera", "la cuarta"]
+	if pal.size() >= 2:   # primero una que tiene que velar, bajada y subida otra vez (suben y bajan libres)
+		for k in pal.size():
+			if texto.contains(ordinales[k] + " vela"):
+				await _tirar_mec(arbol, mecs, j, pal[k])
+				_ok(mecs.nodo(j, pal[k]).abajo, "la palanquita %d baja" % k)
+				await _tirar_mec(arbol, mecs, j, pal[k])
+				_ok(not mecs.nodo(j, pal[k]).abajo, "y vuelve a subir")
+				break
+	for k in pal.size():
+		if texto.contains(ordinales[k] + " duerme"):
+			await _tirar_mec(arbol, mecs, j, pal[k])
+	print("[A] puzle de palancas: %s" % texto)
+
+
+func _tirar_mec(arbol: SceneTree, mecs: Node, j: int, id: int) -> void:
+	Net.mover.salto_de_prueba = true
+	(arbol.get_first_node_in_group("player") as Node).recolocar(mecs.nodo(j, id).global_position)
+	await _esperar(1.0)
+	Net.ruinas.puzle.tirar(j, id)
+	await _esperar(1.0)

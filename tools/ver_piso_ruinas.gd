@@ -73,7 +73,7 @@ static func con_luz(nodo: Node, j, piso: int) -> void:
 		nodo.get_viewport().get_texture().get_image().save_png("%s/piso_%d_tapon_%02d.png" % [salida, piso, k])
 
 
-# (fase 6b) La sala del cofre con los barrotes echados, la palanca, y la sala otra vez con los barrotes hundidos.
+# (fase 6b) La sala del cofre con los barrotes echados, la del puzle (10/12) y su nota, y la sala otra vez con los barrotes hundidos.
 static func _puzle(nodo: Node, cam: Camera2D, suelo: Node, salida: String, piso: int, i: int, j) -> void:
 	var b = suelo._geo.get_node_or_null("RuinasBarrotes")
 	if b == null or not b.lleva_puzle(i):
@@ -81,7 +81,23 @@ static func _puzle(nodo: Node, cam: Camera2D, suelo: Node, salida: String, piso:
 	var r: Dictionary = suelo.gen.ruinas[i]
 	var cel: float = float(DungeonGenerator.CELDA)
 	var sala: Rect2i = r["salas"][int(r["cofre"])]
-	var fotos: Array = [["cofre", Vector2(sala.get_center()) * cel], ["palanca", (b.palanca_de(i) as Node2D).global_position]]
+	var fotos: Array = [["cofre", Vector2(sala.get_center()) * cel]]
+	var rng := RandomNumberGenerator.new()   # (10/12) un puzle como los que genera la sala al abrirse, con TODO fuera
+	rng.seed = 7
+	var sit: Dictionary = preload("res://scripts/world/ruinas_puzle_sitios.gd").elegir(suelo.gen, i, rng)
+	var sitios: Dictionary = {}
+	var tipos: Array = ["libro", "espada", "antorcha"]
+	for k in (sit["pared"] as Array).size():
+		sitios[k] = [sit["pared"][k], tipos[k % 3]]
+	for k in (sit["placas"] as Array).size():
+		sitios[10 + k] = [sit["placas"][k], ["sol", "luna", "ojo"][k]]
+	for k in (sit["palancas"] as Array).size():
+		sitios[20 + k] = [sit["palancas"][k], "palanquita"]
+	b.mecs.aplicar(i, {"ap": 1, "sitios": sitios, "nota_c": sit["nota"], "abajo": [11, 21], "nota": "(acertijo)"})
+	if not (sit["palancas"] as Array).is_empty():
+		fotos.append(["puzle", suelo.gen.centro_px(sit["palancas"][0])])
+	for k in mini(2, (sit["pared"] as Array).size()):
+		fotos.append(["pared_%d" % k, suelo.gen.centro_px(sit["pared"][k])])
 	for f in fotos:
 		cam.global_position = f[1]
 		cam.zoom = Vector2(1.4, 1.4)

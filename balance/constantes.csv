@@ -16,6 +16,11 @@ Ruinas: mutacion de sus bichos (MUTACION);50 % normal / 40 % v1 / 10 % v2
 Ruinas: la sala del cofre;1 mutante v2 y 2 v1 de su rama (sin v2: 1 v1 y 2 base)
 Ruinas: cofres por jugadores en el piso (TABLA);1 j: 1 / 2 j: 50 % 1-2 / 3 j: 25-50-25 % 1-2-3 / 4+ j: 25-50-25 % 2-3-4 (cada uno abre uno y se lo lleva todo)
 Ruinas: cristales de cada cofre (CRISTALES);4-6 de la categoria del guardian, 50 % intactos (INTACTO) y el resto normales
+Ruinas: el puzle de cada apertura (MODOS);se genera AL ABRIRSE (sitios, tipo y solucion); pesos simple 30 / libros 25 / palancas 25 / placas en orden 25 / a la vez 30 (solo con 2+ jugadores en el piso)
+Ruinas: estanterias del puzle de libros (LIBROS);hasta 3 en salas distintas, 1 buena
+Ruinas: el dardo (DARDO);10 % de la vida maxima de cada personaje del equipo, sin bajar de 1 (estanteria mala o placa fuera de orden)
+Ruinas: palancas del puzle (MAX_PALANCAS);3-4 seguidas en una pared; abre la combinacion final
+Ruinas: placas a la vez (JUNTOS);2
 Ruinas: el saco del cofre (Botin de las ruinas);4 kg en la bolsa, se pierde al caer; se abre en el pueblo: 40 % arma / 20 % secundaria / 40 % armadura (PARTE)
 Ruinas: rareza de la pieza de su tier (RAREZA_PROPIA);epico/legendario/mitico/obra maestra/pristino: 1o piso del tier 55-28-12-4-1, 2o 50-30-13-5-2, 3o 45-31-15-6-3, 4o 40-32-17-7-4, 5o 35-33-18-9-5, 6o 30-33-20-11-6
 Ruinas: pieza del tier siguiente (SIGUIENTE);5o piso del tier (5, 11): 25 %, de poco comun a mitico 35-35-20-8-2; 6o (6, 12): 40 %, de raro a obra maestra 35-35-20-8-2; hasta el T3 (acero)

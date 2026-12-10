@@ -19,6 +19,7 @@ import arte_ruinas_ambiente as A  # noqa: E402
 import arte_ruinas_ideas as R  # noqa: E402
 import arte_ruinas_suelo as S  # noqa: E402
 import arte_ruinas_cofre as P  # noqa: E402  (fase 6a: cofre, palanca y barrotes)
+import arte_ruinas_puzle_v2 as V2  # noqa: E402  (10/12: el cofre es el ARCA DE PIEDRA, visto bueno del jefe)
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SALIDA = os.path.join(RAIZ, "assets", "sprites", "ambiente", "ruinas")
@@ -86,10 +87,8 @@ PIEZAS = {
     "ladrillos": A.ladrillos_sueltos,
     "estandarte": estandarte_corto,
     "grilletes": grilletes_cortos,
-    "cofre_cerrado": lambda k: P.cofre(k, False),
-    "cofre_abierto": lambda k: P.cofre(k, True),
-    "palanca_arriba": lambda k: P.palanca(k, False),
-    "palanca_bajada": lambda k: P.palanca(k, True),
+    "cofre_cerrado": lambda k: V2.arca(k, False),
+    "cofre_abierto": lambda k: V2.arca(k, True),
 }
 PASOS_BARROTES = 5   # (fase 6b) barrotes_frente_<A|B|C>_<0..4> y barrotes_lado_<A|B|C>_<n>_<0..4> (n celdas de entrada,
                      # 1..LADO_MAX): SIN recortar (el mismo lienzo en los 5 pasos)
@@ -112,7 +111,7 @@ def _musgo(im, semilla):
 
 
 SUELO = ["columna_entera", "columna_rota", "pedestal", "brasero", "tambor", "vasija", "escombros", "ladrillos",
-         "cofre_cerrado", "cofre_abierto", "palanca_arriba", "palanca_bajada"]
+         "cofre_cerrado", "cofre_abierto"]
 
 
 def _recortar(L, sombra=False):

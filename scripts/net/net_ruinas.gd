@@ -19,7 +19,6 @@ const DENTRO := 600.0   # abierta: lo que dura (desde que entra el primero; sin 
 const AVISO := 120.0    # tras el temblor, lo que queda para salir
 const LATIDO := 0.5
 const _Bichos := preload("res://scripts/world/piso/ruinas_bichos.gd")
-const ALCANCE_PALANCA := 96.0   # (6b) px de la sombra a la palanca para que la sala te deje tirar
 const ALCANCE_COFRE := 96.0     # (6d) lo mismo con un cofre
 const _CofresSala := preload("res://scripts/net/red/ruinas_cofres_sala.gd")
 
@@ -37,6 +36,7 @@ var _t: float = 0.0
 var _en: Dictionary = {}   # (sala) peer -> estaba dentro de una ruina en el ultimo latido (lo que vale si ya no tiene sombra)
 var aplastado: bool = false
 var botin: Node   # (6d) abrir el botin en el pueblo: net_ruinas_botin.gd
+var puzle: Node   # (10/12) el puzle de los mecanismos: red/ruinas_puzle_sala.gd
 var _aperturas: int = 0   # (pruebas) con RUINAS_PRUEBA solo se puebla la primera (en la segunda A anda dentro sin pelear)   # (las pruebas) la sala me ha dicho que me quede dentro
 
 
@@ -45,6 +45,9 @@ func _ready() -> void:
 	botin = preload("res://scripts/net/net_ruinas_botin.gd").new()
 	botin.name = "Botin"
 	add_child(botin)
+	puzle = preload("res://scripts/net/red/ruinas_puzle_sala.gd").new()
+	puzle.name = "Puzle"
+	add_child(puzle)
 	var dev: Node = preload("res://scripts/net/net_ruinas_dev.gd").new()   # (09/12) el panel abre una ruina ya
 	dev.name = "Dev"
 	add_child(dev)
@@ -149,6 +152,7 @@ func abrir(p: int, i: int) -> void:
 	_tapon_de(pv, func(t): t.abrir(i))
 	_barrotes_de(pv, func(b): b.cerrar_ya(i))   # (6b) cada apertura, el puzle de nuevo
 	_difundir(p, i, ABIERTA, 0.0)
+	puzle.empezar(p, pv, i)   # (10/12) despues de _ruina: alli cada juego esconde el puzle viejo
 
 
 func _cerrar(p: int, pv: Node, s: Dictionary) -> void:
@@ -159,6 +163,7 @@ func _cerrar(p: int, pv: Node, s: Dictionary) -> void:
 	s["ciclo"] = 0.0
 	_tapon_de(pv, func(t): t.cerrar(i))
 	_barrotes_de(pv, func(b): b.cerrar_ya(i))
+	puzle.olvidar(p)
 	s["barrotes"] = false
 	s["cofres"] = 0
 	_cofres_de(pv, func(c): c.poner(i, 0, []))
@@ -255,6 +260,7 @@ func mandar_a(peer: int, lugar: String) -> void:
 	_ruina.rpc_id(peer, lugar, int(s["i"]), int(s["fase"]), restan, true)
 	if bool(s.get("barrotes", false)):
 		_barrotes.rpc_id(peer, lugar, int(s["i"]), true)
+	puzle.mandar_a(peer, lugar)
 	if int(s.get("cofres", 0)) > 0:
 		_cofres.rpc_id(peer, lugar, int(s["i"]), int(s["cofres"]), s["abiertos"])
 
@@ -267,36 +273,16 @@ func _barrotes_de(piso: Node, hacer: Callable) -> void:
 
 
 # ------------------------------------------------------------
-#  LA PALANCA (fase 6b): la pide su juego, la concede la sala, la ven todos
+#  EL PUZLE (10/12: los mecanismos de la pared y las placas; antes una palanca). Lo lleva el hijo Puzle
+#  (scripts/net/red/ruinas_puzle_sala.gd); al resolverse, esto hunde los barrotes en la sala y en todos los juegos.
 # ------------------------------------------------------------
-func tirar_palanca(i: int) -> void:
-	if not Net.activo or multiplayer.multiplayer_peer == null:
-		_barrotes_de(get_tree().get_first_node_in_group("dungeon_floor"), func(b): b.abrir(i))   # (sin sala)
-		return
-	_pedir_palanca.rpc_id(1, i)
-
-
-@rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
-func _pedir_palanca(i: int) -> void:
-	if not Net.es_host:
-		return
-	var peer: int = multiplayer.get_remote_sender_id()
-	var lugar: String = String((Net._peers.get(peer, {}) as Dictionary).get("lugar", ""))
-	if not lugar.begins_with("piso:"):
-		return
-	var p: int = int(lugar.substr(5))
+func soltar_barrotes(p: int, i: int) -> void:
 	var s: Dictionary = _pisos.get(p, {})
 	if s.is_empty() or int(s["fase"]) == NADA or int(s["i"]) != i or bool(s.get("barrotes", false)):
-		return   # cerrada, otra ruina o ya tirada
-	var pv: Node = _suelo_de(p)
-	var sm: Dictionary = Net.mover._sombras.get(peer, {})
-	var pal: Array = [null]
-	_barrotes_de(pv, func(b): pal[0] = b.palanca_de(i))
-	if pal[0] == null or sm.is_empty() or not is_instance_valid(sm["cuerpo"]) 			or (sm["cuerpo"] as Node2D).global_position.distance_to((pal[0] as Node2D).global_position) > ALCANCE_PALANCA:
-		print("[ruinas] %d pide la palanca de la ruina %d sin llegar a ella: no" % [peer, i])
 		return
 	s["barrotes"] = true
-	_barrotes_de(pv, func(b): b.abrir(i))
+	_barrotes_de(_suelo_de(p), func(b): b.abrir(i))
+	var lugar: String = "piso:%d" % p
 	for pid in Net.peers_en(lugar):
 		_barrotes.rpc_id(pid, lugar, i, false)
 

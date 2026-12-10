@@ -5,7 +5,8 @@
 #   r["cofre"]    indice de la sala del cofre en r["salas"] (-1 = esta ruina no lleva puzle)
 #   r["entradas"] [{"celdas": [Vector2i], "rect": Rect2i, "frente": bool}]  las celdas de pasillo pegadas a la sala;
 #                 frente = la pared va de lado a lado (la entrada esta arriba o abajo de la sala), si no, de lado
-#   r["palanca"]  indice de la sala de la palanca
+#   r["palanca"]  una sala sin tema de ambiente (la de la antigua palanca; 10/12: el puzle NO viene de base: lo genera la
+#                 sala en cada apertura con scripts/world/ruinas_puzle_sitios.gd)
 # La sala del cofre NUNCA es la portal (la 0), y con sus barrotes echados todo lo demas sigue unido desde el tapon: la
 # palanca siempre se alcanza sin pasar por ella. Su propio dado (por el ancla): no cambia nada de lo ya trazado.
 # Lo pinta y lo hace chocar scripts/world/piso/ruinas_barrotes.gd; lo abre la sala (net_ruinas). Sin class_name: preload.
