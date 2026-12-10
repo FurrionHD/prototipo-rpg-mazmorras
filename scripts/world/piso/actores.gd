@@ -71,7 +71,12 @@ func _colocar_actores(por_la_bajada: bool = false) -> void:
 	var destino: Vector2 = fondo if (por_la_bajada or por_atajo) else centro
 	var cargada: bool = Game.partidas.pos_cargada != Vector2.INF
 	if Game.partidas.pos_cargada != Vector2.INF:
-		destino = Game.partidas.pos_cargada
+		# (10/12) solo si hoy es suelo y no de una ruina (un piso de otro trazado o una ruina cerrada): si no, la boca
+		if preload("res://scripts/net/red/llegada_sala.gd").guardado_vale(_piso.gen, Game.partidas.pos_cargada):
+			destino = Game.partidas.pos_cargada
+		else:
+			print("[mazmorra] donde guardaste ya es roca (o una ruina): apareces en la boca del piso")
+			cargada = false
 		Game.partidas.pos_cargada = Vector2.INF   # de un solo uso: solo al cargar la partida
 
 	# La zona en la que caes, sea cual sea el camino por el que has llegado (boca, fondo o el sitio

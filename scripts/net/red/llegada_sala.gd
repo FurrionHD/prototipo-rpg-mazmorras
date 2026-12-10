@@ -31,9 +31,16 @@ static func puntos(suelo: Node, jd: JugadorData) -> Array:
 	var lejana: Rect2i = suelo.zonas_piso._sala_mas_lejana(entrada)
 	if lejana.size != Vector2i.ZERO:
 		out.append(gen.centro_px(lejana.get_center()))
-	if jd != null and jd.en_mazmorra and jd.pos != Vector2.ZERO:
+	if jd != null and jd.en_mazmorra and jd.pos != Vector2.ZERO and guardado_vale(gen, jd.pos):
 		out.append(jd.pos)   # (carga dentro de la mazmorra: donde guardo)
 	return out
+
+
+# (10/12, playtest: "la gente que estaba guardada dentro de la mazmorra les aparece dentro de la pared") el sitio donde
+# guardo solo vale si HOY es suelo y no es de una ruina (al volver estara cerrada). Si no, a la boca como cualquiera.
+static func guardado_vale(gen, pos: Vector2) -> bool:
+	var c := Vector2i((pos / float(DungeonGenerator.CELDA)).floor())
+	return gen != null and gen.es_suelo(c) and not (gen.ruina_de as Dictionary).has(c)
 
 
 # ¿Puede aparecer en 'pos'? (sin puntos que mirar, si: no se sabe)
