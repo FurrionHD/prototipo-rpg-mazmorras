@@ -219,10 +219,21 @@ func _tick_tirones(delta: float) -> void:
 		var p: Vector2 = desde.lerp(hasta, 1.0 - (1.0 - u) * (1.0 - u))
 		if not _tm._sobre_suelo(p, cuerpo) or not _tm._en_arena(p):
 			_tm._tirones.erase(tr)
+			_despues(tr)
 			continue
 		_tm._colocar(c, cuerpo, p)
 		if u >= 1.0:
 			_tm._tirones.erase(tr)
+			_despues(tr)
+
+
+# (10/12) LO QUE VA DETRAS de un tiron (la Resaca del Torrente: la ola vuelve y arrastra hacia quien la lanzo).
+func _despues(tr: Dictionary) -> void:
+	var l: Dictionary = tr.get("luego", {})
+	var c: Combatant = tr["c"]
+	if l.is_empty() or c == null or not c.is_alive() or l.get("de") == null:
+		return
+	pedir_atraccion(c, l["de"], _tm.pies_de(l["de"]), float(l["px"]))
 
 
 # Los empujados, DEL MAS CERCANO AL MAS LEJANO de quien empuja (07/12): si el de detras se movia antes, el de delante ya no

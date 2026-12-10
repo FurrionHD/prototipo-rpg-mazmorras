@@ -6,6 +6,7 @@
 #   tras_golpe()    nodos_magia.tras_golpe: cada golpe que entra (Secar, Eco, Grieta, Silencio)
 #   helice_abierta() combat_magia: el reparto del proyectil, un orbe por carril
 #   turno_enemigo() charcos.charcos_turno_enemigo: la Grieta se cierra
+#   resaca()        combat_magia: la vuelta de la ola tras el empujon (tirones._despues)
 #   bolas_ahora()   cuantas bolas caen YA (apoyo_magia, hechizos_mapa, golpes_magia): sin las rezagadas
 #   tras_hechizo()  nodos_magia.tras_hechizo: el suelo que se queda (suelo_magia.gd) y guardar la bola rezagada
 #   empieza_turno() turno_jugador: cae la bola rezagada y el rayo que espera
@@ -28,6 +29,7 @@ var _rezagadas: Dictionary = {}   # Combatant (quien la lanzo) -> {spell, obj, p
 var _cayendo: bool = false        # esta cayendo algo dejado para luego: no se guarda otro
 var _esperas: Dictionary = {}     # Combatant (quien lo lanzo) -> {spell, punto} (Rayo que espera)
 var _mojados: Array = []          # los que estaban mojados al lanzar (El agua conduce)
+var _derribados: Array = []       # a quien ya ha tumbado este lanzamiento (Derriba: una vez a cada uno)
 var _eco: Dictionary = {}         # Combatant -> impactos que ha encajado en ESTE lanzamiento (Eco)
 var _grieta_dicha: Array = []     # a quien ya se le ha dicho la Grieta en este lanzamiento
 const META_GRIETA := &"grieta_arcana"   # en el enemigo: {"v": cuanto baja su defensa magica, "t": turnos suyos que quedan}
@@ -41,6 +43,7 @@ func _init(pantalla: Pantalla) -> void:
 func empezar(spell: SpellData) -> void:
 	_eco.clear()
 	_grieta_dicha.clear()
+	_derribados.clear()
 	# EL AGUA CONDUCE: los mojados AL LANZAR (el rayo evapora el Mojado del primero al pegarle, y la cadena sale despues).
 	_mojados.clear()
 	if spell.cadena_mojado > 0.0:
@@ -95,6 +98,11 @@ func tras_golpe(spell: SpellData, o: Combatant) -> void:
 			_grieta_dicha.append(o)
 			_pantalla._log_extra("✨ %s queda agrietado: un %d %% menos de defensa mágica %d turnos." % [
 				_pantalla._etq(o), roundi(spell.grieta * 100.0), spell.grieta_turnos])
+	# DERRIBA (Torrente): sus cargas de Derribado, una vez por lanzamiento a cada uno.
+	if spell.derriba > 0 and not _derribados.has(o) and not o.es_inmune(StatusEffects.Id.DERRIBADO):
+		_derribados.append(o)
+		if o.sumar_cargas_control(StatusEffects.Id.DERRIBADO, spell.derriba):
+			_pantalla._log_extra("🛐 La ola tumba a %s." % _pantalla._etq(o))
 	# SILENCIO: un turno sin sus magias.
 	if spell.silencio_prob > 0.0 and not o.es_inmune(StatusEffects.Id.SILENCIO) \
 			and randf() < StatusEffects.prob_final(spell.silencio_prob, _mag._lanza(), o, StatusEffects.Id.SILENCIO):
@@ -165,6 +173,13 @@ func tras_hechizo(spell: SpellData, obj: Combatant, punto: Variant, en_mapa: boo
 		suelo.poner(spell, yo, formas)
 	elif spell.suelo_turnos > 0 and spell.forma == CombatFormas.Tipo.PUNTO and obj != null:
 		suelo.poner(spell, yo, [CombatFormas.circulo(_pantalla.turno_mapa.pies_de(obj), radio_salpicon(spell))])
+	elif spell.suelo_turnos > 0 and spell.forma == CombatFormas.Tipo.LINEA and yo != null:
+		suelo.poner(spell, yo, [_pantalla.turno_mapa.hechizos_mapa.forma_hechizo(spell, yo, punto)])   # Charcos: la ola entera
+	# OLA QUE TE LLEVA (Torrente): avanzas con la ola, hacia donde va.
+	if spell.te_lleva > 0.0 and yo != null and yo.is_alive() and not _cayendo:
+		var f_ola = _pantalla.turno_mapa.hechizos_mapa.forma_hechizo(spell, yo, punto)
+		var pies: Vector2 = _pantalla.turno_mapa.pies_de(yo)
+		_pantalla.turno_mapa.tirones.pedir_atraccion(yo, yo, pies + f_ola.dir.normalized() * spell.te_lleva, spell.te_lleva)
 	ultimas_bolas = []
 	# TRUENO QUE ATURDE: una vez por lanzamiento, al primero (prende el Aturdido: cargas en su barra).
 	if spell.trueno_aturde > 0.0 and obj != null and obj.is_alive() and not obj.es_inmune(StatusEffects.Id.ATURDIDO) \
@@ -174,6 +189,17 @@ func tras_hechizo(spell: SpellData, obj: Combatant, punto: Variant, en_mapa: boo
 	# BOLA REZAGADA: se guarda para el turno siguiente de quien la lanzo (sobre su objetivo, o donde apunto).
 	if spell.rezagadas > 0 and not _cayendo and yo != null and not _rezagadas.has(yo):
 		_rezagadas[yo] = {"spell": spell, "obj": obj, "punto": punto, "n": spell.rezagadas}
+
+
+# RESACA: al empujon que se acaba de pedir para 'c' le cuelga la vuelta hacia quien lo lanzo.
+func resaca(spell: SpellData, c: Combatant) -> void:
+	if spell.resaca <= 0.0 or c == null or _pantalla.turno_mapa == null:
+		return
+	var tirones: Array = _pantalla.turno_mapa._tirones
+	for k in range(tirones.size() - 1, -1, -1):
+		if tirones[k]["c"] == c:
+			tirones[k]["luego"] = {"de": _mag._lanza(), "px": spell.resaca}
+			return
 
 
 # A que distancia de su cuerpo salpica lo que cae en un punto (Impacto ancho).

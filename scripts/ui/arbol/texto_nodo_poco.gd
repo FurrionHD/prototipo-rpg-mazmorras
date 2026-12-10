@@ -84,4 +84,11 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 			if not d.espera:
 				return ""
 			return "Si cae donde no hay nadie, no se pierde: cae al empezar tu turno siguiente sobre el que esté allí."
+		"derriba":
+			return "A cada uno que pilla, %d carga%s de %s (llena su barra, no tumba directo)." % [d.derriba, "" if d.derriba == 1 else "s",
+				_estado(StatusEffects.Id.DERRIBADO)]
+		"te_lleva":
+			return "Tras soltarla avanzas %s con la ola, hacia donde va." % _dist(d.te_lleva)
+		"resaca":
+			return "Cuando acaba el empujón, la ola vuelve y arrastra %s hacia ti a los que empujó." % _dist(d.resaca)
 	return ""

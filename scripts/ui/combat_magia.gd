@@ -457,6 +457,7 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 				if t2.is_alive() and not empujados.has(t2):
 					empujados.append(t2)
 					_pantalla.turno_mapa.tirones.pedir_tiron(t2, _lanza(), spell.forma_tiron)
+					nodos_magia.poco.resaca(spell, t2)   # (10/12) RESACA (Torrente): al acabar el empujon, vuelve
 					var dsp: String = _pantalla.control_golpe.desplazado(t2, spell.forma_tiron, _lanza())
 					if dsp != "":
 						_pantalla._set_log(dsp)

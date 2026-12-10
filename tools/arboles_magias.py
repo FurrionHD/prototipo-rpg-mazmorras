@@ -396,3 +396,40 @@ ARBOLES["rayo"] = _arbol_magia(
         {"busca_cargado": ("set", 75.0), "contra_estado": ("set", RAYO_E), "contra_estado_mult": ("set", 0.15)}, 0.5),
       _agua_conduce("b")]])
 MAGIAS.add("rayo")
+
+
+# ------------------------------------------------------------------ TORRENTE (memoria arboles-magia-torrente, 10/12)
+# Ola en linea (200 de largo, 85 de ancho), 100 % a TODOS los que pilla, empuja 18, Mojado 45 %, 11 de mana, 2 frases.
+# Ninguna rama pilla a menos: A EMPUJA, B INUNDA (en las dos un nivel lleva un solo nodo). Derribado va por cargas.
+
+
+def _contra_pared(s):
+    return N("contra_la_pared_" + s, "Contra la pared", "El agua no se para en la pared; el que lleva delante, sí.",
+             {"pared_mult": ("set", 0.40)}, 0.5)
+
+
+def _derriba(s):
+    return N("derriba_" + s, "Derriba", "No hay pies que aguanten la riada.", {"derriba": ("set", 1)}, 0.5)
+
+
+def _avenida(s):
+    return N("avenida_larga_" + s, "Avenida larga", "El río no se cansa tan pronto.", {"forma_radio": ("set", 260.0)}, 0.75)
+
+
+def _charcos(s):
+    return N("charcos_" + s, "Charcos", "Donde pasa, el suelo se queda encharcado.",
+             {"suelo_turnos": ("set", 2), "suelo_estado": ("set", MOJADO_E), "suelo_prob": ("set", 1.0)}, 0.5)
+
+
+ARBOLES["chorro_agua"] = _arbol_magia(
+    [N("empuje_fuerte", "Empuje fuerte", "La ola no solo moja: arrastra.", {"forma_tiron": ("set", -40.0)}, 0.375),
+     [_contra_pared("a"), _derriba("a")],
+     [N("ola_que_te_lleva", "Ola que te lleva", "Te subes a la ola y avanzas con ella.", {"te_lleva": ("set", 60.0)}, 0.625),
+      _avenida("a")],
+     [_charcos("a")]],
+    [N("desbordamiento", "Desbordamiento", "El río se sale del cauce por los dos lados.", {"forma_ancho": ("set", 120.0)}, 0.375),
+     [_charcos("b"),
+      N("resaca", "Resaca", "Lo que el agua se lleva, el agua lo devuelve.", {"resaca": ("set", 30.0)}, 0.5)],
+     [_derriba("b"), _avenida("b")],
+     [_contra_pared("b")]])
+MAGIAS.add("chorro_agua")

@@ -50,3 +50,11 @@ extends Resource
 @export var trueno_aturde: float = 0.0
 # RAYO QUE ESPERA: si cae donde no hay nadie no se pierde: cae al empezar tu turno siguiente sobre el que este alli.
 @export var espera: bool = false
+
+# --- EL TORRENTE ---
+# DERRIBA: cargas de Derribado (por su barra de control) a cada uno que pilla, una vez por lanzamiento.
+@export var derriba: int = 0
+# OLA QUE TE LLEVA: tras soltarlo, avanzas esto con la ola (hacia donde va).
+@export var te_lleva: float = 0.0
+# RESACA: cuando el empujon acaba, la ola vuelve y arrastra esto hacia ti a los que empujo.
+@export var resaca: float = 0.0
