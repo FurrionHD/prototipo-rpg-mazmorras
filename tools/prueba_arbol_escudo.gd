@@ -384,9 +384,10 @@ func _carne() -> void:
 	yo = await _turno()
 	if yo == null:
 		return
-	_lanzar(_montar("guardia_de_carne", ["carne_que_cierra", "lo_que_queda"]), t.pies_de(yo))
-	yo.current_hp = yo.max_hp   # a tope con la vida doble
-	var normal: float = yo.max_hp / 2.0
+	var carne: AbilityData = _montar("guardia_de_carne", ["carne_que_cierra", "lo_que_queda"])
+	_lanzar(carne, t.pies_de(yo))
+	yo.current_hp = yo.max_hp   # a tope con la vida doble (x2 y +3 % por nivel: habilidad_por_nivel.gd)
+	var normal: float = yo.max_hp / (2.0 + 3.0 * carne.por_nivel)
 	yo.quitar_estado(StatusEffects.Id.GUARDIA_CARNE)
 	_ver(is_equal_approx(yo.current_hp, normal), "Lo que queda: a tope, no se pasa de su vida maxima")
 	yo.current_hp = normal * 0.5
@@ -407,8 +408,8 @@ func _postura() -> void:
 	var e: Combatant = es[0]
 	var a: AbilityData = _montar("postura_rodela", ["escudazo_duro", "contra_que_aturde", "leer_el_golpe_a", "postura_larga"])
 	_lanzar(a, t.pies_de(yo))
-	_ver(yo.en_guardia and absf(yo.guardia_contra_mult - 0.75 * pow(1.4, 3) * 1.1) < 0.001,
-		"la contra sube con el nivel (x%.2f en el 5)" % yo.guardia_contra_mult)
+	_ver(yo.en_guardia and absf(yo.guardia_contra_mult - (0.75 * 1.85 + 0.04)) < 0.001,
+		"la contra: su nodo (138,75 %%) y +1 %% por nivel (x%.4f en el 5)" % yo.guardia_contra_mult)
 	var atur := false
 	for _i in 30:
 		e.statuses.clear()
@@ -524,8 +525,8 @@ func _escolta() -> void:
 		return
 	print(g.resumen(yo))
 	_ver(g.usos == 7, "Mas entradas: 7 (%d)" % g.usos)
-	_ver(bool(g.extra("esc_doble", false)) and absf(float(g.extra("esc_pct")) - 0.75 * 1.96 * 1.2) < 0.001,
-		"Doble entrada, y cada entrada sube con el nivel (%d %%)" % roundi(float(g.extra("esc_pct")) * 100.0))
+	_ver(bool(g.extra("esc_doble", false)) and absf(float(g.extra("esc_pct")) - (0.75 * 1.7 + 0.03)) < 0.001,
+		"Doble entrada; cada entrada, su nodo (127,5 %%) y +1 %% por nivel (%.4f)" % float(g.extra("esc_pct")))
 	yo.quitar_estado(StatusEffects.Id.ESCOLTA)
 	# A
 	yo = await _turno()
@@ -574,7 +575,9 @@ func _muro() -> void:
 			otro = c
 			break
 	combat._hab_aliado = otro
-	_lanzar(_montar("muro_guardian", ["coraza_de_muro", "coraza_gruesa", "coraza_con_pinchos", "el_muro_no_cae"]), t.pies_de(otro))
+	var muro: AbilityData = _montar("muro_guardian", ["coraza_de_muro", "coraza_gruesa", "coraza_con_pinchos", "el_muro_no_cae"])
+	_lanzar(muro, t.pies_de(otro))
+	var cubre: float = 1.0 - muro.por_nivel   # (11/12) cubriendo, -1 % por nivel (habilidad_por_nivel.gd)
 	_ver(yo.protegiendo_a == otro and otro.protegido_por == yo, "Muro: delante de %s" % otro.nombre)
 	var cor = yo.get_status(StatusEffects.Id.CORAZA_ALZADA)
 	_ver(cor != null and cor.usos == 3, "Coraza de muro: 3 cargas")
@@ -583,7 +586,7 @@ func _muro() -> void:
 	var e: Combatant = es[0]
 	var hp_e: float = e.current_hp
 	var le: float = combat.enemigos.defensa_jugador._muro_encaja(e, yo, 100.0)
-	_ver(absf(le - 85.0) < 0.01, "Coraza gruesa: de 100 le entran 85")
+	_ver(absf(le - 85.0 * cubre) < 0.01, "Coraza gruesa: de 100 le entran 85 (y lo del nivel)")
 	_ver(e.current_hp < hp_e, "Coraza con pinchos: el que la gasta se pincha")
 	combat.enemigos.defensa_jugador._muro_encaja(e, yo, 100.0)
 	combat.enemigos.defensa_jugador._muro_encaja(e, yo, 100.0)
@@ -592,7 +595,7 @@ func _muro() -> void:
 	le = combat.enemigos.defensa_jugador._muro_encaja(e, yo, 1000.0)
 	_ver(absf(le - 49.0) < 0.01, "El muro no cae: el golpe que le tumbaria le deja a 1")
 	le = combat.enemigos.defensa_jugador._muro_encaja(e, yo, 1000.0)
-	_ver(absf(le - 1000.0) < 0.01, "y solo una vez")
+	_ver(absf(le - 1000.0 * cubre) < 0.01, "y solo una vez")
 	yo.current_hp = yo.max_hp
 	combat.objetivos._romper_cobertura(yo)
 	# B

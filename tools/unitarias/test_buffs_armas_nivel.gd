@@ -49,8 +49,11 @@ func test_los_buffs_suben_un_1_por_nivel() -> void:
 
 func test_escolta_y_contraataques() -> void:
 	# Escolta y Postura de rodela YA suben por su linea (x1,4 por nivel, como el daño): no se les suma nada mas.
-	cierto(absf(_montar("escolta", 16).esc_pct - 116.6761) < 0.01, "Escolta: sube por su linea, sin el +1 %% encima (%.2f)" % _montar("escolta", 16).esc_pct)
-	cierto(absf(_montar("postura_rodela", 16).contra_mult - 116.6761) < 0.01, "Postura de rodela: igual (%.2f)" % _montar("postura_rodela", 16).contra_mult)
+	# (11/12, el jefe) son PARTE DE TU BASICO: +1 % por nivel, no x1,4 (antes 116 veces el basico en el 16)
+	cerca(_montar("escolta", 16).esc_pct, 0.90, 0.0001, "Escolta: 75 -> 90 %")
+	cerca(_montar("postura_rodela", 16).contra_mult, 0.90, 0.0001, "Postura de rodela: 75 -> 90 %")
+	var duro: AbilityData = Mejoras.montar(load("res://resources/abilities/postura_rodela.tres"), ["linea_16", "escudazo_duro"])
+	cerca(duro.contra_mult, 1.20, 0.0001, "con Escudazo duro: 105 % fijo + 15 %")
 	cierto(absf(_montar("en_guardia", 16).contra_mult - 1.15) < 0.001, "En guardia: contraataque 100 -> 115 %%")
 
 

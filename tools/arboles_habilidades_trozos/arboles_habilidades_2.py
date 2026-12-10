@@ -348,12 +348,13 @@ ARBOLES["guardia_de_carne"] = [
 
 # POSTURA DE RODELA (solo el pequeño): guardia hasta tu proxima accion, capa de esquiva 14 % y el escudo alto; todo lo que
 # falla contra ti (esquives o pares) lo devuelves de un escudazo al 75 %; 42 EN, sin recarga. No pega: su "daño" es el de
-# la CONTRA (contra_mult), que sube con el presupuesto de cada nivel (como el daño de las demas). A CONTRA FUERTE | B ESQUIVA.
+# la CONTRA (contra_mult). A CONTRA FUERTE | B ESQUIVA.
+# (11/12, el jefe: "en guardia ... pega parte de tu basico asi que deberia ser con el 1 % solo"; "si que suban solo el 1 % como
+# las demas") LA CONTRA ES PARTE DE TU BASICO, que ya crece solo: NO sube x1,4 por nivel (llegaba a 116 veces el basico). Los
+# nodos la dejan en un valor fijo, un poco mas en cada nivel del arbol; y +1 % por nivel (buff_por_nivel).
 def contra_postura(nv, parte):
-    return round(0.75 * 1.4 ** (nv - 2) * (1.0 + 0.4 * parte), 4)
+    return round(0.75 * (1.0 + 0.25 * (nv - 2) + 0.4 * parte), 4)
 
-
-EXTRA_LINEA["postura_rodela"] = lambda nv: {"contra_mult": ("set", round(0.75 * 1.4 ** (nv - 1), 4))}
 NV3_POSTURA_A = ["contra_que_aturde", "desequilibrar", "contra_con_el_arma"]
 NV3_POSTURA_B = ["aliento", "bailar", "fuera_de_alcance"]
 ARBOLES["postura_rodela"] = [
@@ -446,13 +447,12 @@ ARBOLES["cobertura"] = [
 
 
 # ESCOLTA (solo el normal): te pegas a un aliado (150 px) y entras detras de cada ataque suyo al 75 %, 5 veces; 58 EN,
-# enfr 6. Su "daño" es el de las entradas (esc_pct), que sube con el presupuesto como la contra de la Postura.
+# enfr 6. Su "daño" es el de las entradas (esc_pct): parte de tu basico, +1 % por nivel (11/12).
 # Ramas: A REPARTIR EL DAÑO | B MAS GOLPES. Lo de los nodos, dentro del estado ESCOLTA.
-def entrada(nv, parte):
-    return round(0.75 * 1.4 ** (nv - 2) * (1.0 + 0.4 * parte), 4)
+def entrada(nv, parte):   # (11/12) parte de tu basico, como la contra de la Postura: sin x1,4 por nivel
+    return round(0.75 * (1.0 + 0.25 * (nv - 2) + 0.4 * parte), 4)
 
 
-EXTRA_LINEA["escolta"] = lambda nv: {"esc_pct": ("set", round(0.75 * 1.4 ** (nv - 1), 4))}
 ARBOLES["escolta"] = [
     ("recibir_por_el", 2, [], ["entrada_fuerte"], "Recibir por él",
      "Lo que le iba a él, una parte te la llevas tú.",

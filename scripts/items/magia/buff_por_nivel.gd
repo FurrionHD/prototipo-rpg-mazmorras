@@ -59,8 +59,8 @@ const _STATS_BUFF := ["atk_mult", "def_mult", "spd_mult"]
 static func _subir_habilidad(ab: AbilityData, extra: float, nodos: Array) -> void:
 	if ab.dano_mult > 0.0:
 		return
-	# Lo que ya sube su linea (Escolta y Postura de rodela suben esc_pct y contra_mult x1,4 por nivel, como el daño) no se
-	# toca: seria subirlo dos veces.
+	# Lo que ya pone algun nodo en efectos_mult_de no se toca. (11/12) La Escolta y la contra de las posturas son parte de tu
+	# basico: sus nodos les dan un valor fijo y aqui suben el +1 % como las demas (antes x1,4 por nivel: 116 veces el basico).
 	var ya: Dictionary = {}
 	for n in nodos:
 		if n != null:
@@ -82,9 +82,9 @@ static func _subir_habilidad(ab: AbilityData, extra: float, nodos: Array) -> voi
 					m = float(d[k])
 				mults[int(a.estado)] = m + suma
 				break
-		if int(a.estado) == StatusEffects.Id.ESCOLTA and not ya.has("esc_pct"):
+		if int(a.estado) == StatusEffects.Id.ESCOLTA:
 			ab.esc_pct = (ab.esc_pct if ab.esc_pct > 0.0 else float(d.get("seguimiento_pct", 0.0))) + suma
 	if not ya.has("efectos_mult_de"):
 		ab.efectos_mult_de = mults
-	if ab.postura_contraataque and not ya.has("contra_mult"):
+	if ab.postura_contraataque:
 		ab.contra_mult += suma
