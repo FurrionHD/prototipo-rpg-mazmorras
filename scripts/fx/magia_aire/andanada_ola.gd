@@ -266,12 +266,32 @@ func _rayo_cielo(capa: Node2D) -> void:
 # ------------------------------------------------------------
 # Donde va el orbe 'cual' (0/1) a los 't' segundos: avanza por la linea y gira alrededor del eje (a lo ancho en el
 # suelo y en altura), el otro medio giro por detras. Al llegar se juntan (la amplitud se cierra al final).
+# (10/12, arbol del Pulso arcano) CUANTOS ORBES y si van ABIERTOS, en la 'apertura' de la forma (la linea no la usa y viaja
+# con ella al espejo): 0 = los dos de siempre; 1 = Helice cerrada (uno, mas gordo, sin girar); 3 = Tercer orbe; negativo =
+# Helice abierta (se separan en V, cada uno a su lado).
+const CARRIL_ABIERTA := 24.0
+
+
+func _orbes() -> int:
+	var ap: float = float(_ma.forma.apertura) if _ma.forma != null else 0.0
+	return 2 if absf(ap) < 0.5 else clampi(absi(roundi(ap)), 1, 3)
+
+
+func _abierta() -> bool:
+	return _ma.forma != null and float(_ma.forma.apertura) < -0.5
+
+
 func _pos_helice(t: float, cual: int) -> Vector2:
 	var d: float = clampf(t * Mod.V_HELICE, 0.0, _ma._largo)
-	var fase: float = d / PASO_HELICE * TAU + PI * float(cual)
+	var n: int = _orbes()
+	var fase: float = d / PASO_HELICE * TAU + TAU * float(cual) / float(n)
 	var cierra: float = clampf((_ma._largo - d) / 20.0, 0.0, 1.0) * clampf(d / 10.0, 0.0, 1.0)
-	var a: float = AMPLITUD_HELICE * cierra
-	return _ma._o + _ma._dir * (6.0 + d) + _ma._lat * sin(fase) * a + Mod._alto(Mod._TJabalinaFilo.ALTO_MANO + cos(fase) * a * 0.8)
+	var a: float = AMPLITUD_HELICE * cierra * (0.0 if n == 1 or _abierta() else 1.0)
+	var aparte := Vector2.ZERO
+	if _abierta():   # se separan poco a poco, cada uno hacia su lado
+		aparte = _ma._lat * (1.0 if cual % 2 == 0 else -1.0) * CARRIL_ABIERTA * clampf(d / maxf(_ma._largo, 1.0), 0.0, 1.0)
+	return _ma._o + _ma._dir * (6.0 + d) + _ma._lat * sin(fase) * a + aparte \
+		+ Mod._alto(Mod._TJabalinaFilo.ALTO_MANO + cos(fase) * a * 0.8)
 
 
 func _helice(capa: Node2D) -> void:
@@ -279,8 +299,10 @@ func _helice(capa: Node2D) -> void:
 		return
 	var t_llega: float = _ma._largo / Mod.V_HELICE
 	var falla: bool = _ma.modo == Mod.Modo.HELICE_FALLA
+	var n_orbes: int = _orbes()
+	var gordo: float = 1.45 if n_orbes == 1 else (0.85 if n_orbes == 3 else 1.0)   # el unico, mas grande; tres, algo menores
 	if _ma._t < t_llega:
-		for cual in 2:
+		for cual in n_orbes:
 			var p: Vector2 = _pos_helice(_ma._t, cual)
 			var fase: float = clampf(_ma._t * Mod.V_HELICE, 0.0, _ma._largo) / PASO_HELICE * TAU + PI * float(cual)
 			var delante: float = 0.75 + 0.25 * cos(fase)   # el de detras, un pelo mas apagado
@@ -292,9 +314,9 @@ func _helice(capa: Node2D) -> void:
 					break
 				BarridoAire.cometa(capa, _pos_helice(ta, cual), _pos_helice(tb, cual), 5.0 - 0.6 * float(k),
 					Color(ARCANO, 0.55 * delante * (1.0 - float(k) / 6.0)))
-			BarridoAire.brillo(capa, p, 13.0, Color(ARCANO, 0.5 * delante))
-			BarridoAire.brillo(capa, p, 5.2, Color(ARCANO_CLARO, delante))
-			BarridoAire.destello(capa, p, 9.0, Color(ARCANO_CLARO, 0.55 * delante), _ma._t * 9.0 + float(cual))
+			BarridoAire.brillo(capa, p, 13.0 * gordo, Color(ARCANO, 0.5 * delante))
+			BarridoAire.brillo(capa, p, 5.2 * gordo, Color(ARCANO_CLARO, delante))
+			BarridoAire.destello(capa, p, 9.0 * gordo, Color(ARCANO_CLARO, 0.55 * delante), _ma._t * 9.0 + float(cual))
 		return
 	var tr: float = _ma._t - t_llega
 	var fin: Vector2 = _pos_helice(t_llega, 0)
@@ -304,8 +326,10 @@ func _helice(capa: Node2D) -> void:
 			BarridoAire.brillo(capa, fin, 10.0 * (1.0 - kf), Color(ARCANO, 0.4 * (1.0 - kf)))
 			BarridoAire.brillo(capa, fin, 4.0 * (1.0 - kf), Color(ARCANO_CLARO, 1.0 - kf))
 		return
-	# DOS REVENTONES seguidos (dos impactos): anillo, destello y motas.
-	for golpe in 2:
+	# UN REVENTON POR ORBE, seguidos (los impactos): anillo, destello y motas. Abiertos, cada uno donde acaba el suyo.
+	for golpe in n_orbes:
+		if _abierta():
+			fin = _pos_helice(t_llega, golpe)
 		var tg: float = tr - 0.08 * float(golpe)
 		if tg < 0.0:
 			continue

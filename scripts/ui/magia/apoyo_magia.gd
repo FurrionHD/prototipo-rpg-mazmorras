@@ -52,7 +52,13 @@ func _forma_efecto(spell: SpellData, punto: Vector2, reparto: Array) -> CombatFo
 		var cerca := Vector2(clampf(o.x, caja.position.x, caja.end.x), clampf(o.y, caja.position.y, caja.end.y))
 		largo = (cerca - o).dot(dir.normalized()) if dir.length_squared() > 0.0001 else 0.0
 		largo = maxf(largo, 4.0)
-	return CombatFormas.linea(o, dir, largo, 8.0)
+	var fl := CombatFormas.linea(o, dir, largo, 8.0)
+	# (10/12, aprobado por el jefe: "los proyectiles estaban muy bien") LOS ORBES DEL PULSO ARCANO, en su 'apertura' (viaja al
+	# espejo con el suelo): cuantos (Helice cerrada 1, Tercer orbe 3) y, en negativo, si van abiertos (andanada_ola._helice).
+	if tipo == SueloRoto.Tipo.MAGIA_HELICE and (spell.orbes > 0 or spell.helice_carril > 0.0):
+		var n: int = spell.orbes if spell.orbes > 0 else 2
+		fl.apertura = -float(n) if spell.helice_carril > 0.0 else float(n)
+	return fl
 
 
 # El mismo proyectil cuando no hay nadie donde cae: se apaga en vez de reventar.

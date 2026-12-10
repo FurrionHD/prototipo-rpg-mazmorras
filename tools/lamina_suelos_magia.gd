@@ -1,0 +1,183 @@
+# HERRAMIENTA (CON VENTANA). La lamina del ARTE QUE FALTA de las magias poco comunes (10/12), para su visto bueno, con los
+# MUÑECOS DE VERDAD (MunecoJugador) y slimes de verdad (SpritesEnemigo):
+#   1) LOS SUELOS QUE SE QUEDAN (scripts/fx/magia_suelo_zona.gd): Suelo en llamas (Andanada, un circulo por bola), Aire
+#      cargado (Rayo, donde cae) y Charcos (Torrente, la ola entera); y como se apagan.
+#   2) LOS PROYECTILES DEL PULSO ARCANO (andanada_ola._helice): el de siempre (2 orbes), Helice cerrada (1), Tercer orbe (3)
+#      y Helice abierta (se separan), uno por fila.
+#   godot --path . --position -3000,-3000 res://tools/lamina_suelos_magia.tscn   (sale en <proyecto>/material/efectos/poco_comunes)
+extends Node2D
+
+const _TSuelo := preload("res://scripts/fx/magia_suelo_zona.gd")
+const SLIME := "res://scenes/actors/enemy/slime.tres"
+const COLS := 4
+const ZOOM := 2.3
+const FOTOS_SUELO := [0.15, 0.5, 0.9, 1.3]
+const FOTOS_ORBES := [0.12, 0.28, 0.45, 0.62, 0.8, 1.0]
+
+
+class Suelo extends Node2D:
+	func _draw() -> void:
+		for x in range(-40, 40):
+			for y in range(-25, 25):
+				var c: Color = Color(0.24, 0.22, 0.2) if (x + y) % 2 == 0 else Color(0.21, 0.19, 0.18)
+				draw_rect(Rect2(Vector2(x, y) * 16.0, Vector2(16, 16)), c)
+
+
+func _ready() -> void:
+	var suelo := Suelo.new()
+	suelo.z_index = -100
+	add_child(suelo)
+	var cam := Camera2D.new()
+	cam.zoom = Vector2(ZOOM, ZOOM)
+	add_child(cam)
+	cam.make_current()
+	_correr.call_deferred()
+
+
+func _muneco(pies: Vector2, mira: Vector2) -> Node2D:
+	var pj: PersonajeData = Game.grupo.lider()
+	var n := Node2D.new()
+	n.global_position = pies - Vector2(0.0, PoseJugador.PIES_BAJO_NODO)
+	add_child(n)
+	var m := MunecoJugador.new()
+	n.add_child(m)
+	m.montar(pj)
+	m.tenir(Game.player_color, Game.player_metalico)
+	m.poner_cara(Game.caras.textura_cuerpo())
+	m.animar(PoseJugador.animacion(mira, 0, false))
+	return n
+
+
+func _slime(pies: Vector2) -> Node2D:
+	var ed: EnemyData = load(SLIME)
+	var spr := AnimatedSprite2D.new()
+	spr.sprite_frames = SpritesEnemigo.frames_de(ed, 0.5)
+	var sur: String = SpritesEnemigo.animacion(Vector2.DOWN, false, false)
+	spr.animation = StringName(sur) if spr.sprite_frames.has_animation(sur) else spr.sprite_frames.get_animation_names()[0]
+	spr.scale = Vector2.ONE * SpritesEnemigo.escala_de(ed)
+	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	spr.global_position = pies - Vector2(0, 8)
+	add_child(spr)
+	spr.play()
+	return spr
+
+
+func _quitar(nodos: Array) -> void:
+	for n in nodos:
+		if is_instance_valid(n):
+			n.queue_free()
+
+
+func _fotos(tiempos: Array, desde: int) -> Array:
+	var out: Array = []
+	for k in tiempos.size():
+		while (Time.get_ticks_msec() - desde) / 1000.0 < float(tiempos[k]):
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		out.append(get_viewport().get_texture().get_image())
+	return out
+
+
+func _correr() -> void:
+	# (10/12, el jefe: "lo quiero ver luego en loop con un godot abierto") BUCLE=1: no saca fotos ni se cierra; los suelos se
+	# quedan encendidos y las cuatro helices salen otra vez cada 1,6 s. Cerrar la ventana para acabar.
+	if OS.get_environment("BUCLE") == "1":
+		await _bucle()
+		return
+	var salida: String = OS.get_environment("LAMINA_SALIDA")
+	if salida == "":
+		salida = ProjectSettings.globalize_path("res://material/efectos/poco_comunes")
+	DirAccess.make_dir_recursive_absolute(salida)
+
+	# --- 1) LOS SUELOS ---
+	var cosas: Array = []
+	cosas.append(_muneco(Vector2(-190, -10), Vector2.RIGHT))
+	cosas.append(_slime(Vector2(-95, -55)))
+	cosas.append(_slime(Vector2(70, -50)))
+	cosas.append(_slime(Vector2(10, 75)))
+	for _i in 6:
+		await get_tree().process_frame
+	var zonas: Array = []
+	# Suelo en llamas: los circulos de tres bolas (revientan a 45)
+	for p in [Vector2(-110, -50), Vector2(-70, -70), Vector2(-85, -25)]:
+		zonas.append(_TSuelo.crear(self, CombatFormas.circulo(p, 45.0), _TSuelo.Tipo.FUEGO, int(p.x * 7 + p.y)))
+	# Aire cargado: donde cae el rayo (el salpicon, 45)
+	zonas.append(_TSuelo.crear(self, CombatFormas.circulo(Vector2(70, -50), 45.0), _TSuelo.Tipo.RAYO, 3))
+	# Charcos: la ola entera del Torrente (200 x 85)
+	zonas.append(_TSuelo.crear(self, CombatFormas.linea(Vector2(-150, 75), Vector2.RIGHT, 200.0, 85.0), _TSuelo.Tipo.AGUA, 5))
+	var fotos: Array = await _fotos(FOTOS_SUELO, Time.get_ticks_msec())
+	for z in zonas:
+		z.queda = 0.4
+	fotos.append_array(await _fotos([0.3], Time.get_ticks_msec()))
+	for z in zonas:
+		z.secar()
+	fotos.append_array(await _fotos([0.15, 0.35], Time.get_ticks_msec()))
+	_hoja(fotos, "%s/suelos.png" % salida, Rect2(-215, -125, 400, 250))
+	_quitar(cosas + zonas)
+
+	# --- 2) LOS PROYECTILES DEL PULSO ARCANO ---
+	cosas = [_muneco(Vector2(-190, 0), Vector2.RIGHT)]
+	var filas: Array = [[-90.0, 0.0, "de siempre"], [-30.0, 1.0, "Helice cerrada"], [30.0, 3.0, "Tercer orbe"], [90.0, -2.0, "Helice abierta"]]
+	for f in filas:
+		cosas.append(_slime(Vector2(10, float(f[0]))))
+	for _i in 6:
+		await get_tree().process_frame
+	for i in filas.size():
+		var fila: Array = filas[i]
+		var fl = CombatFormas.linea(Vector2(-170, float(fila[0])), Vector2.RIGHT, 175.0, 8.0)
+		fl.apertura = float(fila[1])
+		cosas.append(MagiaAire.area(self, fl, MagiaAire.Modo.HELICE, 11 + i, 0.0))
+		print("[lamina] fila %d: %s" % [i + 1, fila[2]])
+	var fotos2: Array = await _fotos(FOTOS_ORBES, Time.get_ticks_msec())
+	_hoja(fotos2, "%s/proyectiles_arcano.png" % salida, Rect2(-210, -120, 250, 240))
+	_quitar(cosas)
+	print("[lamina] FIN en ", salida)
+	get_tree().quit(0)
+
+
+func _bucle() -> void:
+	_muneco(Vector2(-190, -10), Vector2.RIGHT)
+	for p in [Vector2(-95, -55), Vector2(70, -50), Vector2(10, 75)]:
+		_slime(p)
+	for p in [Vector2(-110, -50), Vector2(-70, -70), Vector2(-85, -25)]:
+		_TSuelo.crear(self, CombatFormas.circulo(p, 45.0), _TSuelo.Tipo.FUEGO, int(p.x * 7 + p.y))
+	_TSuelo.crear(self, CombatFormas.circulo(Vector2(70, -50), 45.0), _TSuelo.Tipo.RAYO, 3)
+	_TSuelo.crear(self, CombatFormas.linea(Vector2(-150, 75), Vector2.RIGHT, 200.0, 85.0), _TSuelo.Tipo.AGUA, 5)
+	# las helices, debajo de los suelos (filas a 150-240 px)
+	var filas: Array = [[150.0, 0.0], [180.0, 1.0], [210.0, 3.0], [240.0, -2.0]]
+	_muneco(Vector2(-190, 195), Vector2.RIGHT)
+	for f in filas:
+		_slime(Vector2(10, float(f[0])))
+	var cam: Camera2D = get_viewport().get_camera_2d()
+	cam.zoom = Vector2(1.7, 1.7)
+	cam.position = Vector2(-40, 90)
+	var n := 0
+	while is_inside_tree():
+		for i in filas.size():
+			var fl = CombatFormas.linea(Vector2(-170, float(filas[i][0])), Vector2.RIGHT, 175.0, 8.0)
+			fl.apertura = float(filas[i][1])
+			MagiaAire.area(self, fl, MagiaAire.Modo.HELICE, 11 + i + n, 0.0)
+		n += 4
+		await get_tree().create_timer(1.6).timeout
+
+
+# Las fotos, recortadas al centro de la ventana (donde esta todo), en una hoja de COLS columnas.
+# 'mundo': el trozo del mundo que se quiere (la camara esta en el origen con ZOOM).
+func _hoja(fotos: Array, ruta: String, mundo: Rect2) -> void:
+	var recs: Array = []
+	for img in fotos:
+		var s: Vector2 = Vector2((img as Image).get_size())
+		var vista: Vector2 = Vector2(get_viewport().get_visible_rect().size)
+		var esc: float = ZOOM * s.x / vista.x   # pixeles de la imagen por px del mundo
+		var desde: Vector2 = s * 0.5 + mundo.position * esc
+		var rec := Rect2i(Vector2i(desde), Vector2i(mundo.size * esc)).intersection(Rect2i(Vector2i.ZERO, Vector2i(s)))
+		var r: Image = (img as Image).get_region(rec)
+		r.convert(Image.FORMAT_RGBA8)
+		recs.append(r)
+	var w: int = (recs[0] as Image).get_width()
+	var h: int = (recs[0] as Image).get_height()
+	var filas: int = ceili(float(recs.size()) / float(COLS))
+	var hoja := Image.create(w * COLS, h * filas, false, Image.FORMAT_RGBA8)
+	for i in recs.size():
+		hoja.blit_rect(recs[i], Rect2i(0, 0, w, h), Vector2i((i % COLS) * w, (i / COLS) * h))
+	hoja.save_png(ruta)
