@@ -112,6 +112,8 @@ func cadena(spell: SpellData, obj: Combatant, foco: float, tocados: Array, en_ma
 	var vistos: Array = tocados.duplicate()
 	var desde: Combatant = obj
 	var anterior: Combatant = null   # de donde SALE el arco (dibujo): el primero de tu mano y luego de la victima anterior
+	# (10/12) CIELO PARTIDO (Rayo): dos puntas que saltan por turnos, cada una desde su ultima victima.
+	var puntas: Array = [[obj, null], [obj, null]]   # [desde, anterior] de cada punta
 	var tanda: int = spell.golpes()  # la cadena arranca DESPUES del ultimo golpe del area
 	var normales: int = spell.rebotes_n()
 	var nuevos_n: int = spell.rebotes_nuevos if spell.rebotes_n() > 0 else 0
@@ -121,6 +123,9 @@ func cadena(spell: SpellData, obj: Combatant, foco: float, tocados: Array, en_ma
 		var vivos: Array[Combatant] = _mag._rivales()
 		if vivos.is_empty():
 			break   # no queda nadie a quien saltar: la cadena se apaga
+		var punta: int = (i % 2) if spell.cielo_partido else 0
+		desde = puntas[punta][0]
+		anterior = puntas[punta][1]
 		var solo_nuevo: bool = i >= normales and i < normales + nuevos_n
 		var al_primero: bool = i >= normales + nuevos_n or (spell.ensanarse and not solo_nuevo)
 		var victima: Combatant = null
@@ -170,6 +175,7 @@ func cadena(spell: SpellData, obj: Combatant, foco: float, tocados: Array, en_ma
 		tocados.append(victima)
 		# Se apunta aunque este rebote la mate: los muertos se rematan al final de la accion.
 		anterior = victima
+		puntas[punta] = [victima, victima]
 	if en_mapa and spell.a_tierra_prob > 0.0:
 		_a_tierra(spell, anterior if anterior != null else obj)
 	return res
@@ -178,6 +184,9 @@ func cadena(spell: SpellData, obj: Combatant, foco: float, tocados: Array, en_ma
 # El siguiente de la cadena: BUSCAR LO CARGADO prefiere al electrizado mas cercano que no haya recibido (hasta su
 # distancia); si no hay, el mas cercano de siempre.
 func _siguiente(spell: SpellData, desde: Combatant, ya: Array) -> Combatant:
+	var mojado: Combatant = poco.siguiente_mojado(spell, desde, ya)   # (10/12) El agua conduce (Rayo)
+	if mojado != null:
+		return mojado
 	if spell.busca_cargado > 0.0:
 		var mejor: Combatant = null
 		var d_mejor: float = INF

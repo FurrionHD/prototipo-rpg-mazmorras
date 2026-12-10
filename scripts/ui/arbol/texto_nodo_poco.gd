@@ -68,4 +68,20 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 			return "A jefes y mutantes les hace un %s más." % _pct(d.contra_grande)
 		"silencio_prob":
 			return "Un %s de probabilidad de %s: un turno sin sus magias." % [_pct(d.silencio_prob), _estado(StatusEffects.Id.SILENCIO)]
+		"cielo_partido":
+			if not d.cielo_partido:
+				return ""
+			return "En el primer salto la cadena se parte en dos y sigue por los dos lados: %d saltos en total (antes %d)." % [d.rebotes_n(), a.rebotes_n()]
+		"salpicon_radio":
+			return "Al caer salpica a los que estén a %s de su cuerpo (antes a %s)." % [_dist(d.salpicon_radio),
+				_dist(a.salpicon_radio if a.salpicon_radio > 0.0 else 45.0)]
+		"cadena_mojado":
+			return "Entre mojados, el salto llega hasta %s." % _dist(d.cadena_mojado)
+		"trueno_aturde":
+			return "Un %s de probabilidad de que el trueno prenda el %s en el primero (llena su barra, no aturde directo)." % [
+				_pct(d.trueno_aturde), _estado(StatusEffects.Id.ATURDIDO)]
+		"espera":
+			if not d.espera:
+				return ""
+			return "Si cae donde no hay nadie, no se pierde: cae al empezar tu turno siguiente sobre el que esté allí."
 	return ""

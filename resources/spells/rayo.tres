@@ -2,11 +2,312 @@
 
 [ext_resource type="Script" path="res://scripts/items/spell_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/items/status_application.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/items/nodo_mejora.gd" id="nodo_mejora"]
 
 [sub_resource type="Resource" id="SA_electrizado"]
 script = ExtResource("2")
 estado = 8
 prob = 0.35
+
+[sub_resource type="Resource" id="NM_ray_rayo_clavado"]
+script = ExtResource("nodo_mejora")
+id = &"rayo_clavado"
+nombre = "Rayo clavado"
+descripcion = "El cielo elige a uno y no lo suelta."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"cielo_partido"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"ensanarse": ["set", true], "dano_rebote": ["set", 0.6], "dano_base": ["mult", 1.2], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ray_cielo_partido"]
+script = ExtResource("nodo_mejora")
+id = &"cielo_partido"
+nombre = "Cielo partido"
+descripcion = "El primer salto se abre en dos y la tormenta corre por los dos lados."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"rayo_clavado"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"cielo_partido": ["set", true], "rebotes": ["set", 6], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ray_trueno_que_aturde"]
+script = ExtResource("nodo_mejora")
+id = &"trueno_que_aturde"
+nombre = "Trueno que aturde"
+descripcion = "Detrás del rayo llega el trueno, y deja sordo al primero."
+padres = Array[StringName]([&"rayo_clavado"])
+excluye = Array[StringName]([&"el_agua_conduce_a"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"trueno_aturde": ["set", 0.2], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ray_el_agua_conduce_a"]
+script = ExtResource("nodo_mejora")
+id = &"el_agua_conduce_a"
+nombre = "El agua conduce"
+descripcion = "Por el agua, el rayo corre más lejos y entra más hondo."
+padres = Array[StringName]([&"rayo_clavado"])
+excluye = Array[StringName]([&"trueno_que_aturde"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"contra_estado": ["set", 12], "contra_estado_mult": ["set", 0.3], "cadena_mojado": ["set", 110.0], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ray_rayo_doble"]
+script = ExtResource("nodo_mejora")
+id = &"rayo_doble"
+nombre = "Rayo doble"
+descripcion = "A veces el cielo repite."
+padres = Array[StringName]([&"trueno_que_aturde", &"el_agua_conduce_a"])
+excluye = Array[StringName]([&"alcance_largo"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"doble_prob": ["set", 0.2], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ray_alcance_largo"]
+script = ExtResource("nodo_mejora")
+id = &"alcance_largo"
+nombre = "Alcance largo"
+descripcion = "El cielo te escucha desde más lejos."
+padres = Array[StringName]([&"trueno_que_aturde", &"el_agua_conduce_a"])
+excluye = Array[StringName]([&"rayo_doble"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"forma_rango": ["set", 230.0], "potencia": ["presupuesto", 0.75], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ray_rayo_que_espera"]
+script = ExtResource("nodo_mejora")
+id = &"rayo_que_espera"
+nombre = "Rayo que espera"
+descripcion = "Si no hay nadie, el rayo se queda arriba esperando a que pase alguien."
+padres = Array[StringName]([&"rayo_doble", &"alcance_largo"])
+excluye = Array[StringName]([&"electriza_mas_a"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"espera": ["set", true], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ray_electriza_mas_a"]
+script = ExtResource("nodo_mejora")
+id = &"electriza_mas_a"
+nombre = "Electriza más"
+descripcion = "Lo que toca se queda chisporroteando."
+padres = Array[StringName]([&"rayo_doble", &"alcance_largo"])
+excluye = Array[StringName]([&"rayo_que_espera"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"prob_estado": ["set", 0.5], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ray_arcos_gordos"]
+script = ExtResource("nodo_mejora")
+id = &"arcos_gordos"
+nombre = "Arcos gordos"
+descripcion = "Cada salto llega con casi toda su fuerza."
+padres = Array[StringName]([&"cielo_partido"])
+excluye = Array[StringName]([&"impacto_ancho"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"dano_rebote": ["set", 0.7], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ray_impacto_ancho"]
+script = ExtResource("nodo_mejora")
+id = &"impacto_ancho"
+nombre = "Impacto ancho"
+descripcion = "Donde cae, revienta a todo lo que tenga cerca."
+padres = Array[StringName]([&"cielo_partido"])
+excluye = Array[StringName]([&"arcos_gordos"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"salpicon_radio": ["set", 70.0], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ray_electriza_mas_b"]
+script = ExtResource("nodo_mejora")
+id = &"electriza_mas_b"
+nombre = "Electriza más"
+descripcion = "Lo que toca se queda chisporroteando."
+padres = Array[StringName]([&"arcos_gordos", &"impacto_ancho"])
+excluye = Array[StringName]([&"aire_cargado"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"prob_estado": ["set", 0.5], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ray_aire_cargado"]
+script = ExtResource("nodo_mejora")
+id = &"aire_cargado"
+nombre = "Aire cargado"
+descripcion = "Donde cae, el aire se queda cargado un rato."
+padres = Array[StringName]([&"arcos_gordos", &"impacto_ancho"])
+excluye = Array[StringName]([&"electriza_mas_b"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"suelo_turnos": ["set", 1], "suelo_estado": ["set", 8], "suelo_prob": ["set", 1.0], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ray_pararrayos"]
+script = ExtResource("nodo_mejora")
+id = &"pararrayos"
+nombre = "Pararrayos"
+descripcion = "La chispa sabe dónde la esperan, y llega con ganas."
+padres = Array[StringName]([&"electriza_mas_b", &"aire_cargado"])
+excluye = Array[StringName]([&"el_agua_conduce_b"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"busca_cargado": ["set", 75.0], "contra_estado": ["set", 8], "contra_estado_mult": ["set", 0.15], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ray_el_agua_conduce_b"]
+script = ExtResource("nodo_mejora")
+id = &"el_agua_conduce_b"
+nombre = "El agua conduce"
+descripcion = "Por el agua, el rayo corre más lejos y entra más hondo."
+padres = Array[StringName]([&"electriza_mas_b", &"aire_cargado"])
+excluye = Array[StringName]([&"pararrayos"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"contra_estado": ["set", 12], "contra_estado_mult": ["set", 0.3], "cadena_mojado": ["set", 110.0], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ray_linea_6"]
+script = ExtResource("nodo_mejora")
+id = &"linea_6"
+nombre = "Nivel 6"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"rayo_que_espera", &"electriza_mas_a", &"pararrayos", &"el_agua_conduce_b"])
+excluye = Array[StringName]([])
+nivel_min = 6
+dominio = 1500
+oro = 1024000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ray_linea_7"]
+script = ExtResource("nodo_mejora")
+id = &"linea_7"
+nombre = "Nivel 7"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_6"])
+excluye = Array[StringName]([])
+nivel_min = 7
+dominio = 1800
+oro = 1638000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ray_linea_8"]
+script = ExtResource("nodo_mejora")
+id = &"linea_8"
+nombre = "Nivel 8"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_7"])
+excluye = Array[StringName]([])
+nivel_min = 8
+dominio = 2100
+oro = 2621000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ray_linea_9"]
+script = ExtResource("nodo_mejora")
+id = &"linea_9"
+nombre = "Nivel 9"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_8"])
+excluye = Array[StringName]([])
+nivel_min = 9
+dominio = 2400
+oro = 4194000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ray_linea_10"]
+script = ExtResource("nodo_mejora")
+id = &"linea_10"
+nombre = "Nivel 10"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_9"])
+excluye = Array[StringName]([])
+nivel_min = 10
+dominio = 2700
+oro = 6710000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ray_linea_11"]
+script = ExtResource("nodo_mejora")
+id = &"linea_11"
+nombre = "Nivel 11"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_10"])
+excluye = Array[StringName]([])
+nivel_min = 11
+dominio = 3000
+oro = 10736000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ray_linea_12"]
+script = ExtResource("nodo_mejora")
+id = &"linea_12"
+nombre = "Nivel 12"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_11"])
+excluye = Array[StringName]([])
+nivel_min = 12
+dominio = 3300
+oro = 17178000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ray_linea_13"]
+script = ExtResource("nodo_mejora")
+id = &"linea_13"
+nombre = "Nivel 13"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_12"])
+excluye = Array[StringName]([])
+nivel_min = 13
+dominio = 3600
+oro = 27485000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ray_linea_14"]
+script = ExtResource("nodo_mejora")
+id = &"linea_14"
+nombre = "Nivel 14"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_13"])
+excluye = Array[StringName]([])
+nivel_min = 14
+dominio = 3900
+oro = 43976000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ray_linea_15"]
+script = ExtResource("nodo_mejora")
+id = &"linea_15"
+nombre = "Nivel 15"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_14"])
+excluye = Array[StringName]([])
+nivel_min = 15
+dominio = 4200
+oro = 70362000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ray_linea_16"]
+script = ExtResource("nodo_mejora")
+id = &"linea_16"
+nombre = "Nivel 16"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_15"])
+excluye = Array[StringName]([])
+nivel_min = 16
+dominio = 4500
+oro = 112579000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
 
 [resource]
 script = ExtResource("1")
@@ -31,3 +332,5 @@ forma_rango = 170.0
 forma_iman = 36.0
 forma_cadena = 75.0
 suelo_mapa = 45
+; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
+arbol = [SubResource("NM_ray_rayo_clavado"), SubResource("NM_ray_cielo_partido"), SubResource("NM_ray_trueno_que_aturde"), SubResource("NM_ray_el_agua_conduce_a"), SubResource("NM_ray_rayo_doble"), SubResource("NM_ray_alcance_largo"), SubResource("NM_ray_rayo_que_espera"), SubResource("NM_ray_electriza_mas_a"), SubResource("NM_ray_arcos_gordos"), SubResource("NM_ray_impacto_ancho"), SubResource("NM_ray_electriza_mas_b"), SubResource("NM_ray_aire_cargado"), SubResource("NM_ray_pararrayos"), SubResource("NM_ray_el_agua_conduce_b"), SubResource("NM_ray_linea_6"), SubResource("NM_ray_linea_7"), SubResource("NM_ray_linea_8"), SubResource("NM_ray_linea_9"), SubResource("NM_ray_linea_10"), SubResource("NM_ray_linea_11"), SubResource("NM_ray_linea_12"), SubResource("NM_ray_linea_13"), SubResource("NM_ray_linea_14"), SubResource("NM_ray_linea_15"), SubResource("NM_ray_linea_16")]

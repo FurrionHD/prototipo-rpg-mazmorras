@@ -38,3 +38,15 @@ extends Resource
 @export var contra_grande: float = 0.0
 # SILENCIO: probabilidad de Silencio (un turno sin sus magias).
 @export var silencio_prob: float = 0.0
+
+# --- EL RAYO ---
+# CIELO PARTIDO: en el primer salto la cadena se parte en dos puntas, que saltan por turnos (los rebotes se reparten).
+@export var cielo_partido: bool = false
+# IMPACTO ANCHO: a que distancia de su cuerpo salpica lo que cae en un punto (0 = la de siempre, combat_tactico.SALPICON_MIN).
+@export var salpicon_radio: float = 0.0
+# EL AGUA CONDUCE: de un mojado a otro mojado la cadena salta hasta aqui (0 = como siempre).
+@export var cadena_mojado: float = 0.0
+# TRUENO QUE ATURDE: probabilidad de prender el Aturdido en el primero (una vez por lanzamiento; va por su barra).
+@export var trueno_aturde: float = 0.0
+# RAYO QUE ESPERA: si cae donde no hay nadie no se pierde: cae al empezar tu turno siguiente sobre el que este alli.
+@export var espera: bool = false

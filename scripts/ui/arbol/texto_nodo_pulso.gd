@@ -30,7 +30,7 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 				partes.append("al %d.º un %s" % [i + 2, _pct(float(d.atraviesa[i]))])
 			return "No se para en el primero: sigue por la línea y les pega a los de detrás (%s del daño del hechizo)." % ", ".join(partes)
 		"rebotes", "rebote_a_otro":
-			if d.rebotes_n() <= 0:
+			if d.rebotes_n() <= 0 or not d.rebote_a_otro:   # (10/12) solo el Rebote del Pulso (el Cielo partido lo dice el suyo)
 				return ""
 			return "Al tocar, salta a otro enemigo que esté a %s o menos y le hace un %s del daño (un salto, sin cadena; si no hay otro, no salta)." % [
 				_dist(d.forma_cadena), _pct(d.dano_rebote)]

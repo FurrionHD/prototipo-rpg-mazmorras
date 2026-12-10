@@ -359,3 +359,40 @@ ARBOLES["pulso_arcano"] = _arbol_magia(
      [_grieta("b"), _alcance_arc("b")],
      [_sello_mayor("b"), _silencio("b")]])
 MAGIAS.add("pulso_arcano")
+
+
+# ------------------------------------------------------------------ RAYO (memoria arboles-magia-rayo, 10/12)
+# Cae del cielo sobre el que este donde apuntas (<=170) y salta en cadena 5 veces (<=75, al 55 %); salpica de serie el 50 %
+# a los de a <45; Electrizado 35 %; 11 de mana, 2 frases. Impacto ancho = ese salpicon mas ancho (el jefe). Rayo clavado
+# lleva ademas su x1,2 PARA SIEMPRE (pilla a menos; memoria rama-a-uno-multiplicador).
+
+
+def _agua_conduce(s):
+    return N("el_agua_conduce_" + s, "El agua conduce", "Por el agua, el rayo corre más lejos y entra más hondo.",
+             {"contra_estado": ("set", MOJADO_E), "contra_estado_mult": ("set", 0.30), "cadena_mojado": ("set", 110.0)}, 0.375)
+
+
+def _electriza_rayo(s):
+    return N("electriza_mas_" + s, "Electriza más", "Lo que toca se queda chisporroteando.", {"prob_estado": ("set", 0.50)}, 0.625)
+
+
+ARBOLES["rayo"] = _arbol_magia(
+    [N("rayo_clavado", "Rayo clavado", "El cielo elige a uno y no lo suelta.",
+       {"ensanarse": ("set", True), "dano_rebote": ("set", 0.60), "dano_base": ("mult", 1.2)}, 0.25),
+     [N("trueno_que_aturde", "Trueno que aturde", "Detrás del rayo llega el trueno, y deja sordo al primero.",
+        {"trueno_aturde": ("set", 0.20)}, 0.5), _agua_conduce("a")],
+     [N("rayo_doble", "Rayo doble", "A veces el cielo repite.", {"doble_prob": ("set", 0.20)}, 0.375),
+      N("alcance_largo", "Alcance largo", "El cielo te escucha desde más lejos.", {"forma_rango": ("set", 230.0)}, 0.75)],
+     [N("rayo_que_espera", "Rayo que espera", "Si no hay nadie, el rayo se queda arriba esperando a que pase alguien.",
+        {"espera": ("set", True)}, 0.625), _electriza_rayo("a")]],
+    [N("cielo_partido", "Cielo partido", "El primer salto se abre en dos y la tormenta corre por los dos lados.",
+       {"cielo_partido": ("set", True), "rebotes": ("set", 6)}, 0.375),
+     [N("arcos_gordos", "Arcos gordos", "Cada salto llega con casi toda su fuerza.", {"dano_rebote": ("set", 0.70)}, 0.25),
+      N("impacto_ancho", "Impacto ancho", "Donde cae, revienta a todo lo que tenga cerca.", {"salpicon_radio": ("set", 70.0)}, 0.5)],
+     [_electriza_rayo("b"),
+      N("aire_cargado", "Aire cargado", "Donde cae, el aire se queda cargado un rato.",
+        {"suelo_turnos": ("set", 1), "suelo_estado": ("set", RAYO_E), "suelo_prob": ("set", 1.0)}, 0.5)],
+     [N("pararrayos", "Pararrayos", "La chispa sabe dónde la esperan, y llega con ganas.",
+        {"busca_cargado": ("set", 75.0), "contra_estado": ("set", RAYO_E), "contra_estado_mult": ("set", 0.15)}, 0.5),
+      _agua_conduce("b")]])
+MAGIAS.add("rayo")

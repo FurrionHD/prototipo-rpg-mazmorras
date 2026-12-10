@@ -359,6 +359,8 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 		if spell.tipo == SpellData.TipoEfecto.DEBUFF and reparto_mapa.is_empty():
 			_pantalla._set_log("💨 %s de %s cae donde no hay nadie." % [spell.nombre, _lanza().nombre])
 			return tocados
+		if spell.tipo == SpellData.TipoEfecto.ATAQUE and reparto_mapa.is_empty() and nodos_magia.poco.esperar(spell, punto):
+			return tocados   # (10/12) RAYO QUE ESPERA: se queda en el cielo hasta tu turno siguiente
 		if spell.tipo == SpellData.TipoEfecto.ATAQUE and reparto_mapa.is_empty():
 			_pantalla._set_log("💨 %s de %s cae donde no hay nadie y se pierde contra el suelo." % [
 				spell.nombre, _lanza().nombre])
@@ -427,7 +429,7 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 			# principal y el dano_salpicon de la ficha se perdia. Ahora le cae a los que tenga a SALPICON_MIN px de su
 			# cuerpo, y sale DEL PRINCIPAL (revienta en el y de ahi alcanza a sus vecinos).
 			if en_mapa and spell.forma == CombatFormas.Tipo.PUNTO and spell.salpica() and not reparto_mapa.is_empty():
-				for v in _pantalla.turno_mapa.hechizos_mapa.vecinos_de(obj, _pantalla.turno_mapa.SALPICON_MIN):
+				for v in _pantalla.turno_mapa.hechizos_mapa.vecinos_de(obj, nodos_magia.poco.radio_salpicon(spell)):   # (10/12) Impacto ancho
 					if tocados.has(v):
 						continue
 					res_area.append(golpes_magia._resolver_golpes_hechizo(spell, v, foco, spell.dano_salpicon, true, obj))

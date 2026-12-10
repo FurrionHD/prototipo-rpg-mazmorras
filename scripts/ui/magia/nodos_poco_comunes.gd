@@ -8,7 +8,9 @@
 #   turno_enemigo() charcos.charcos_turno_enemigo: la Grieta se cierra
 #   bolas_ahora()   cuantas bolas caen YA (apoyo_magia, hechizos_mapa, golpes_magia): sin las rezagadas
 #   tras_hechizo()  nodos_magia.tras_hechizo: el suelo que se queda (suelo_magia.gd) y guardar la bola rezagada
-#   empieza_turno() turno_jugador: cae la bola rezagada
+#   empieza_turno() turno_jugador: cae la bola rezagada y el rayo que espera
+#   esperar()       combat_magia: el Rayo que espera, si cae donde no hay nadie
+#   siguiente_mojado(), radio_salpicon()   nodos_magia.cadena / combat_magia (El agua conduce, Impacto ancho)
 # Sin class_name: se usa por preload.
 # ============================================================
 extends RefCounted
@@ -23,7 +25,9 @@ var _mag:
 var _tenia_contra: bool = false   # el de este golpe llevaba el estado de 'contra_estado' (Secar)
 var ultimas_bolas: Array = []     # donde han caido las bolas de este lanzamiento (golpes_magia._resolver_dispersa)
 var _rezagadas: Dictionary = {}   # Combatant (quien la lanzo) -> {spell, obj, punto, n}
-var _cayendo: bool = false        # esta cayendo una rezagada: no se guarda otra
+var _cayendo: bool = false        # esta cayendo algo dejado para luego: no se guarda otro
+var _esperas: Dictionary = {}     # Combatant (quien lo lanzo) -> {spell, punto} (Rayo que espera)
+var _mojados: Array = []          # los que estaban mojados al lanzar (El agua conduce)
 var _eco: Dictionary = {}         # Combatant -> impactos que ha encajado en ESTE lanzamiento (Eco)
 var _grieta_dicha: Array = []     # a quien ya se le ha dicho la Grieta en este lanzamiento
 const META_GRIETA := &"grieta_arcana"   # en el enemigo: {"v": cuanto baja su defensa magica, "t": turnos suyos que quedan}
@@ -34,9 +38,15 @@ func _init(pantalla: Pantalla) -> void:
 	suelo = _TSuelo.new(pantalla)
 
 
-func empezar(_spell: SpellData) -> void:
+func empezar(spell: SpellData) -> void:
 	_eco.clear()
 	_grieta_dicha.clear()
+	# EL AGUA CONDUCE: los mojados AL LANZAR (el rayo evapora el Mojado del primero al pegarle, y la cadena sale despues).
+	_mojados.clear()
+	if spell.cadena_mojado > 0.0:
+		for v in _mag._rivales():
+			if v.has_status(StatusEffects.Id.MOJADO):
+				_mojados.append(v)
 
 
 # Lo que multiplica ESTE golpe a 'o' (de lo de las poco comunes). Se mira ANTES de pegarle.
@@ -145,39 +155,99 @@ func tras_hechizo(spell: SpellData, obj: Combatant, punto: Variant, en_mapa: boo
 	if not en_mapa or not (punto is Vector2):
 		ultimas_bolas = []
 		return
-	# EL SUELO QUE SE QUEDA: en la Andanada, donde ha caido cada bola (del tamaño al que revienta).
+	# EL SUELO QUE SE QUEDA: en la Andanada, donde ha caido cada bola (del tamaño al que revienta); en lo que cae en un
+	# punto (el Rayo: Aire cargado), donde cayo, del tamaño de su salpicon.
 	if spell.suelo_turnos > 0 and spell.dispersa and not ultimas_bolas.is_empty():
 		var r: float = spell.reventon if spell.reventon > 0.0 else MagiaAire.R_REVIENTA
 		var formas: Array = []
 		for p in ultimas_bolas:
 			formas.append(CombatFormas.circulo(p, r))
 		suelo.poner(spell, yo, formas)
+	elif spell.suelo_turnos > 0 and spell.forma == CombatFormas.Tipo.PUNTO and obj != null:
+		suelo.poner(spell, yo, [CombatFormas.circulo(_pantalla.turno_mapa.pies_de(obj), radio_salpicon(spell))])
 	ultimas_bolas = []
+	# TRUENO QUE ATURDE: una vez por lanzamiento, al primero (prende el Aturdido: cargas en su barra).
+	if spell.trueno_aturde > 0.0 and obj != null and obj.is_alive() and not obj.es_inmune(StatusEffects.Id.ATURDIDO) \
+			and randf() < StatusEffects.prob_final(spell.trueno_aturde, yo, obj, StatusEffects.Id.ATURDIDO):
+		obj.apply_status(StatusEffects.Id.ATURDIDO)
+		_pantalla._log_extra("⚡ El trueno sacude a %s (%s)." % [_pantalla._etq(obj), obj.texto_barra(StatusEffects.Id.ATURDIDO)])
 	# BOLA REZAGADA: se guarda para el turno siguiente de quien la lanzo (sobre su objetivo, o donde apunto).
 	if spell.rezagadas > 0 and not _cayendo and yo != null and not _rezagadas.has(yo):
 		_rezagadas[yo] = {"spell": spell, "obj": obj, "punto": punto, "n": spell.rezagadas}
 
 
-# Al empezar 'c' su turno: si tiene una bola rezagada, cae. true si con ella no queda ningun enemigo.
+# A que distancia de su cuerpo salpica lo que cae en un punto (Impacto ancho).
+func radio_salpicon(spell: SpellData) -> float:
+	return spell.salpicon_radio if spell.salpicon_radio > 0.0 else _pantalla.turno_mapa.SALPICON_MIN
+
+
+# EL AGUA CONDUCE: desde un mojado, la cadena salta al mojado mas cercano que no haya recibido, hasta cadena_mojado.
+# Mojado = lo estaba al lanzar o lo esta ahora.
+func _mojado(c: Combatant) -> bool:
+	return _mojados.has(c) or c.has_status(StatusEffects.Id.MOJADO)
+
+
+func siguiente_mojado(spell: SpellData, desde: Combatant, ya: Array) -> Combatant:
+	if spell.cadena_mojado <= 0.0 or desde == null or not _mojado(desde):
+		return null
+	var mejor: Combatant = null
+	var d_mejor: float = INF
+	for v in _mag._rivales():
+		if v == desde or ya.has(v) or not _mojado(v):
+			continue
+		var d: float = _pantalla.turno_mapa.hueco_entre(desde, v)
+		if d <= spell.cadena_mojado and d < d_mejor:
+			mejor = v
+			d_mejor = d
+	return mejor
+
+
+# RAYO QUE ESPERA: lo que cae donde no hay nadie se guarda para el turno siguiente de quien lo lanzo. true = guardado.
+func esperar(spell: SpellData, punto: Variant) -> bool:
+	var yo: Combatant = _mag._lanza()
+	if not spell.espera or _cayendo or not (punto is Vector2) or yo == null or _esperas.has(yo):
+		return false
+	_esperas[yo] = {"spell": spell, "punto": punto}
+	_pantalla._set_log("⚡ El rayo de %s se queda esperando en el cielo." % yo.nombre)
+	return true
+
+
+# Al empezar 'c' su turno: cae lo que dejo para luego (la bola rezagada, el rayo que espera). true si ya no queda nadie.
 func empieza_turno(c: Combatant) -> bool:
-	if _pantalla._espejo or c == null or not _rezagadas.has(c):
+	if _pantalla._espejo or c == null:
 		return false
-	var st: Dictionary = _rezagadas[c]
-	_rezagadas.erase(c)
-	if not c.is_alive() or _pantalla._vivos().is_empty():
-		return false
-	var obj: Combatant = st.get("obj")
-	if obj == null or not obj.is_alive():
-		obj = _mas_cerca(st["punto"])
-	if obj == null:
-		return false
-	var tm = _pantalla.turno_mapa
-	var caja: Rect2 = tm.bulto_de(obj)
+	if _rezagadas.has(c):
+		var st: Dictionary = _rezagadas[c]
+		_rezagadas.erase(c)
+		var obj: Combatant = st.get("obj")
+		if obj == null or not obj.is_alive():
+			obj = _mas_cerca(st["punto"])
+		if obj != null and c.is_alive():
+			_pantalla._log_extra("🔥 Cae la bola rezagada de %s." % c.nombre)
+			_soltar_tarde(c, st["spell"], obj, int(st["n"]))
+	if _esperas.has(c):
+		var st_e: Dictionary = _esperas[c]
+		_esperas.erase(c)
+		var sp: SpellData = st_e["spell"]
+		var quien: Combatant = _quien_en(st_e["punto"], radio_salpicon(sp))
+		if quien != null and c.is_alive():
+			_pantalla._log_extra("⚡ El rayo que esperaba cae sobre %s." % _pantalla._etq(quien))
+			_soltar_tarde(c, sp, quien, -1)
+		else:
+			_pantalla._log_extra("⚡ El rayo que esperaba se apaga: no ha pasado nadie.")
+	return _pantalla._vivos().is_empty()
+
+
+# Lo suelta 'c' sobre 'obj' fuera de su turno de lanzar (n >= 0: solo esas bolas). Remata a los que caigan.
+func _soltar_tarde(c: Combatant, spell: SpellData, obj: Combatant, n: int) -> void:
+	if _pantalla._vivos().is_empty():
+		return
+	var caja: Rect2 = _pantalla.turno_mapa.bulto_de(obj)
 	var donde := Vector2(caja.get_center().x, caja.end.y)
-	_pantalla._log_extra("🔥 Cae la bola rezagada de %s." % c.nombre)
 	_cayendo = true
-	_mag._solo_bolas = int(st["n"])
-	var tocados: Array = _mag.lanzar_de_enemigo(c, st["spell"], donde, obj)
+	if n >= 0:
+		_mag._solo_bolas = n
+	var tocados: Array = _mag.lanzar_de_enemigo(c, spell, donde, obj)
 	_mag._solo_bolas = -1
 	_cayendo = false
 	var rematados: Array = []   # (la lista puede repetir a uno; _morir_enemigo, una vez por cada uno)
@@ -188,7 +258,23 @@ func empieza_turno(c: Combatant) -> bool:
 	if _pantalla._fx != null and not _pantalla._fx.ocupada() and not _pantalla._fx._cola.is_empty():
 		_pantalla._fx.arrancar_cola()
 		_pantalla.espejo.impactos_red._soltar_impactos_red()
-	return _pantalla._vivos().is_empty()
+
+
+# El enemigo que este (su cuerpo) dentro del circulo de 'r' en 'punto', el mas cercano; null = nadie.
+func _quien_en(punto, r: float) -> Combatant:
+	if not (punto is Vector2):
+		return null
+	var circ = CombatFormas.circulo(punto, r)
+	var mejor: Combatant = null
+	var d_min: float = INF
+	for e in _pantalla._vivos():
+		if not circ.toca(_pantalla.turno_mapa.bulto_de(e)):
+			continue
+		var d: float = _pantalla.turno_mapa.pies_de(e).distance_to(punto)
+		if d < d_min:
+			d_min = d
+			mejor = e
+	return mejor
 
 
 func _mas_cerca(punto) -> Combatant:
