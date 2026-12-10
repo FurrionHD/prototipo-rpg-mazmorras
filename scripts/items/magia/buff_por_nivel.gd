@@ -6,7 +6,7 @@
 #   LOS FILOS: +1 % al daño de elemento que añaden (imbue_pct).
 #   FORTALEZA: +1 % al ataque que da (fort_fuerza).
 #   DEBILIDAD: +1 % al ataque que quita la Debil (deb_fuerza); sus PUAS, x1,4 por nivel como las magias de daño.
-# (Fortaleza y Debilidad, al programarlas; luego las habilidades de buff de las armas: memoria buffs-armas-suben-por-nivel.)
+#   LAS HABILIDADES DE BUFF DE LAS ARMAS (las que no hacen daño): +1 % a su efecto (abajo; memoria buffs-armas-suben-por-nivel).
 # Sin class_name: se usa por preload.
 # ============================================================
 extends RefCounted
@@ -18,10 +18,13 @@ const DEBILIDAD_POR_NIVEL := 0.01   # (10/12) la Debil quita +1 % de ataque por 
 
 
 static func subir(copia: Resource, nodos: Array) -> void:
-	if not (copia is SpellData):
-		return
 	var extra: float = float(_TFormulaCura.nivel_de(nodos) - 1)
 	if extra <= 0.0:
+		return
+	if copia is AbilityData:
+		_subir_habilidad(copia as AbilityData, extra, nodos)
+		return
+	if not (copia is SpellData):
 		return
 	if copia.imbue_tipo > 0 and copia.imbue_pct > 0.0:
 		copia.imbue_pct += FILO_POR_NIVEL * extra
@@ -40,3 +43,47 @@ static func es_debilidad(sp: SpellData) -> bool:
 static func es_fortaleza(sp: SpellData) -> bool:
 	return sp.tipo == SpellData.TipoEfecto.BUFF and not sp.efectos.is_empty() and sp.efectos[0] != null \
 		and int(sp.efectos[0].estado) == StatusEffects.Id.FORTALEZA
+
+
+# LAS HABILIDADES DE BUFF DE LAS ARMAS (10/12, el jefe: "las habilidades de buff de las armas tambien mejoran su porcentaje
+# por nivel? porque si no hay que hacerlo"; aprobado: "menos lo de los turnos lo demas si"). Solo las que NO hacen daño
+# (las de daño ya suben por el presupuesto). +1 % por nivel:
+#   - al estado que dan a los tuyos (o a si mismas) si sube ataque, defensa o velocidad (Grito de aliento, Sed de sangre,
+#     Muro de aliados, Cobertura, Voz de mando);
+#   - a lo que pega la ESCOLTA (75 %) y al CONTRAATAQUE de las posturas (Postura de rodela 75 %, En guardia 100 %).
+# Regla general, no una lista: una habilidad de buff nueva sube sola.
+const HABILIDAD_POR_NIVEL := 0.01
+const _STATS_BUFF := ["atk_mult", "def_mult", "spd_mult"]
+
+
+static func _subir_habilidad(ab: AbilityData, extra: float, nodos: Array) -> void:
+	if ab.dano_mult > 0.0:
+		return
+	# Lo que ya sube su linea (Escolta y Postura de rodela suben esc_pct y contra_mult x1,4 por nivel, como el daño) no se
+	# toca: seria subirlo dos veces.
+	var ya: Dictionary = {}
+	for n in nodos:
+		if n != null:
+			for k in (n.cambios as Dictionary):
+				ya[String(k)] = true
+	var suma: float = HABILIDAD_POR_NIVEL * extra
+	var mults: Dictionary = ab.efectos_mult_de.duplicate()   # (la copia comparte el diccionario con la ficha)
+	for a in ab.efectos:
+		if a == null:
+			continue
+		var d: Dictionary = StatusEffects.def(int(a.estado))
+		if bool(d.get("debuff", false)):
+			continue   # (lo que ponen al enemigo, como el Miedo de Sed de sangre, no)
+		for k in _STATS_BUFF:
+			if float(d.get(k, 1.0)) > 1.0:
+				var m: float = float(mults.get(int(a.estado), a.mult))
+				if m <= 0.0:
+					m = float(d[k])
+				mults[int(a.estado)] = m + suma
+				break
+		if int(a.estado) == StatusEffects.Id.ESCOLTA and not ya.has("esc_pct"):
+			ab.esc_pct = (ab.esc_pct if ab.esc_pct > 0.0 else float(d.get("seguimiento_pct", 0.0))) + suma
+	if not ya.has("efectos_mult_de"):
+		ab.efectos_mult_de = mults
+	if ab.postura_contraataque and not ya.has("contra_mult"):
+		ab.contra_mult += suma
