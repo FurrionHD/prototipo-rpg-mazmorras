@@ -5,6 +5,7 @@
 extends RefCounted
 
 const Pantalla = preload("res://scripts/ui/combat.gd")
+const _PorNivel = preload("res://scripts/items/habilidad/habilidad_por_nivel.gd")
 
 var _pantalla: Pantalla
 var _en:
@@ -391,6 +392,7 @@ func _escolta_reparte(e: Combatant, t: Combatant, dmg: float) -> float:
 # (30/11) EL MURO, del que cubre (su arbol): la CORAZA ALZADA (cada golpe una carga, un % menos; PINCHOS al que la gasta) y
 # EL MURO NO CAE (mientras cubre, el golpe que le tumbaria le deja a 1, una vez). Devuelve lo que le entra.
 func _muro_encaja(e: Combatant, t: Combatant, dmg: float) -> float:
+	dmg = _PorNivel.encaja(e, t, dmg)
 	if t == null or dmg <= 0.0:
 		return dmg
 	var cor = t.get_status(StatusEffects.Id.CORAZA_ALZADA)

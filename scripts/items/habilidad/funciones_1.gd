@@ -2,6 +2,7 @@
 # FUNCIONES DE ability_data.gd, capa 1 (03/12): solo llaman a funciones de esta capa o de las de debajo.
 # ============================================================
 extends "res://scripts/items/habilidad/campos.gd"
+const _PorNivel = preload("res://scripts/items/habilidad/habilidad_por_nivel.gd")
 
 # Lo que roba con la fase de la luna de quien la lanza (-1 = no tiene fases).
 func robo_vida_en(fase: int) -> float:
@@ -276,6 +277,7 @@ func extras_de_estado(id_estado: int) -> Dictionary:
 				out["op_energia"] = oport_energia
 			if oport_dual_entero:
 				out["op_dual"] = true
+	_PorNivel.extras(self, id_estado, out)
 	return out
 
 func es_preparacion() -> bool:

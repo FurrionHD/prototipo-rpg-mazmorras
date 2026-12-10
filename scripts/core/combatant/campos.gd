@@ -309,6 +309,7 @@ var provocar_turnos: int = 0
 # EN EL MAPA, A QUIEN provoca: los enemigos que pillo la huella de la Provocacion (25/09). Vacio = a todos
 # (la fila, donde no hay huella). Solo lo mira quien lleva la pelea, que es quien mueve a los enemigos.
 var provocados: Array = []
+var menos_por_nivel: Dictionary = {}   # (10/12) Provocacion y Muro por nivel (habilidad_por_nivel.gd)
 
 # --- FOCO ARCANO (Canalización reworkeada, KAN-56/57) ---
 # Cargas que amplifican tus HECHIZOS: cada hechizo OFENSIVO que lanzas gasta 1 y pega

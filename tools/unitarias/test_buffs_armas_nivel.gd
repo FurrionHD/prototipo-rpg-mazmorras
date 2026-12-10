@@ -52,3 +52,53 @@ func test_escolta_y_contraataques() -> void:
 	cierto(absf(_montar("escolta", 16).esc_pct - 116.6761) < 0.01, "Escolta: sube por su linea, sin el +1 %% encima (%.2f)" % _montar("escolta", 16).esc_pct)
 	cierto(absf(_montar("postura_rodela", 16).contra_mult - 116.6761) < 0.01, "Postura de rodela: igual (%.2f)" % _montar("postura_rodela", 16).contra_mult)
 	cierto(absf(_montar("en_guardia", 16).contra_mult - 1.15) < 0.001, "En guardia: contraataque 100 -> 115 %%")
+
+
+# (10/12) LAS CUATRO SIN PORCENTAJE (scripts/items/habilidad/habilidad_por_nivel.gd): Provocacion, Muro, Buey y Carne.
+const _PorNivel = preload("res://scripts/items/habilidad/habilidad_por_nivel.gd")
+
+
+func _cmb(nombre: String) -> Combatant:
+	return Combatant.new(nombre, 1, Abilities.new(), 1000.0, 10.0, 10.0, 10.0)
+
+
+func test_las_cuatro_sin_porcentaje_suben_por_nivel() -> void:
+	for k in ["provocacion", "muro_guardian", "guardia_del_buey", "guardia_de_carne"]:
+		cerca(_montar(k, 1).por_nivel, 0.0, 0.0001, "%s sin nivel" % k)
+		cerca(_montar(k, 16).por_nivel, 0.15, 0.0001, "%s en el 16" % k)
+	var buey: Dictionary = _montar("guardia_del_buey", 16).extras_de_estado(StatusEffects.Id.GUARDIA_BUEY)
+	cerca(float(buey.get("buey_nivel", 0.0)), 0.15, 0.0001, "el Tajo del buey +15 % en el 16")
+	var carne: Dictionary = _montar("guardia_de_carne", 16).extras_de_estado(StatusEffects.Id.GUARDIA_CARNE)
+	cerca(float(carne.get("carne_vida", 0.0)), 0.45, 0.0001, "la Carne +45 % de vida en el 16")
+
+
+func test_provocados_y_muro_pegan_menos() -> void:
+	var yo := _cmb("yo")
+	var malo := _cmb("malo")
+	var otro := _cmb("otro")
+	var ab := _montar("provocacion", 16)
+	yo.provocar_turnos = 2
+	yo.provocados = [malo]
+	_PorNivel.apuntar(yo, "prov", ab)
+	cerca(_PorNivel.encaja(malo, yo, 100.0), 85.0, 0.001, "el provocado pega un 15 % menos")
+	cerca(_PorNivel.encaja(otro, yo, 100.0), 100.0, 0.001, "el que no esta provocado, igual")
+	yo.provocar_turnos = 0
+	_PorNivel.apuntar(yo, "muro", _montar("muro_guardian", 16))
+	cerca(_PorNivel.encaja(malo, yo, 100.0), 100.0, 0.001, "sin cubrir a nadie, igual")
+	yo.protegiendo_a = otro
+	cerca(_PorNivel.encaja(malo, yo, 100.0), 85.0, 0.001, "cubriendo, un 15 % menos")
+
+
+func test_carne_vida_x245_en_el_16_y_el_daño_igual() -> void:
+	var yo := _cmb("yo")
+	yo.apply_status(StatusEffects.Id.GUARDIA_CARNE, 3)
+	cerca(yo.max_hp, 2000.0, 0.01, "el x2 de su ficha")
+	var inst = yo.get_status(StatusEffects.Id.GUARDIA_CARNE)
+	var ab := _montar("guardia_de_carne", 16)
+	inst.sumar_autor(yo, ab, ab.extras_de_estado(StatusEffects.Id.GUARDIA_CARNE))
+	_PorNivel.vida_carne(yo, inst)
+	_PorNivel.vida_carne(yo, inst)   # sin repetir
+	cerca(yo.max_hp, 2450.0, 0.01, "x2,45 en el 16")
+	cerca(inst.mult_de("dmg_taken_mult") if inst.has_method("mult_de") else 2.0, 2.0, 0.001, "el daño recibido sigue x2")
+	yo.quitar_estado(StatusEffects.Id.GUARDIA_CARNE)
+	cerca(yo.max_hp, 1000.0, 0.01, "al irse, la vida de siempre")

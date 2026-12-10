@@ -67,6 +67,7 @@ static func _subir_habilidad(ab: AbilityData, extra: float, nodos: Array) -> voi
 			for k in (n.cambios as Dictionary):
 				ya[String(k)] = true
 	var suma: float = HABILIDAD_POR_NIVEL * extra
+	ab.por_nivel = suma   # (Provocacion, Muro, Buey y Carne: habilidad_por_nivel.gd)
 	var mults: Dictionary = ab.efectos_mult_de.duplicate()   # (la copia comparte el diccionario con la ficha)
 	for a in ab.efectos:
 		if a == null:

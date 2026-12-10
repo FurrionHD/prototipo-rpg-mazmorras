@@ -288,7 +288,7 @@ func _golpe_basico(obj: Combatant, escala: float, nota: String, principal: bool,
 	# (27/11, espada larga) EL BASICO DESDE EL BUEY: el Tajo del buey, x1,5, y la postura se gasta.
 	var buey_b = _pantalla._player.get_status(StatusEffects.Id.GUARDIA_BUEY)
 	if buey_b != null:
-		escala *= BUEY_BASICO
+		escala *= BUEY_BASICO + float(buey_b.extra("buey_nivel", 0.0))   # (10/12) +1 % por nivel
 		_pantalla._log_extra("%s baja la hoja desde el buey: Tajo del buey" % _pantalla._player.nombre)
 		if buey_b.gastar_uso():
 			_pantalla._player.quitar_estado(StatusEffects.Id.GUARDIA_BUEY)

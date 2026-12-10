@@ -1095,6 +1095,7 @@ const ESC_TIERRA_VIDA := 0.30
 # mientras cubres, ni empujones ni retrasos. NO CAE: mientras cubres, el golpe que te tumbaria te deja a 1 (una vez).
 @export var muro_coraza_cargas: int = 0
 @export var muro_coraza_v: float = 0.0
+@export var por_nivel: float = 0.0   # (10/12) +1 % por nivel de mas (habilidad_por_nivel.gd)
 @export var muro_rehace: bool = false
 @export var muro_pinchos: float = 0.0
 @export var muro_dos: bool = false

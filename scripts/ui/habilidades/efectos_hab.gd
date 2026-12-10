@@ -5,6 +5,7 @@
 extends RefCounted
 
 const Pantalla = preload("res://scripts/ui/combat.gd")
+const _PorNivel = preload("res://scripts/items/habilidad/habilidad_por_nivel.gd")
 
 var _pantalla: Pantalla
 var _hab:
@@ -266,6 +267,7 @@ func _tirar_efectos_habilidad(ab: AbilityData, objetivo: Combatant, fue_critico:
 				var inst_e = d.get_status(int(a.estado))
 				if inst_e != null:
 					inst_e.sumar_autor(_pantalla._player, ab, ab.extras_de_estado(int(a.estado)))
+					_PorNivel.vida_carne(d, inst_e)
 			# ORDEN DE ATAQUE (Señalar el hueco): al señalado se le quita el sigilo.
 			if al_enemigo and ab != null and int(a.estado) == StatusEffects.Id.HUECO_SENALADO:
 				if ab.marca_orden:

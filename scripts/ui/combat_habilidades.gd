@@ -6,6 +6,7 @@
 extends RefCounted
 # (22/11) los arboles de habilidades (ver scripts/core/mejoras.gd)
 const Mejoras = preload("res://scripts/core/mejoras.gd")
+const _PorNivel = preload("res://scripts/items/habilidad/habilidad_por_nivel.gd")
 
 # La pantalla de la que es este tema: todo lo que no es del tema se le pide a ella. Tipada con su
 # script para que Godot deduzca los tipos (los := sobre ella); los NOMBRES no los comprueba al compilar:
@@ -727,6 +728,7 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 	# EN EL MAPA, solo a los que pillo su huella (Combatant.provocados); si no pillo a nadie, no provoca.
 	if ab.provoca_turnos > 0 and not (en_mapa and reparto_mapa.is_empty()):
 		_pantalla._player.provocar_turnos = ab.provoca_turnos
+		_PorNivel.apuntar(_pantalla._player, "prov", ab)
 		_pantalla._player.provocados = reparto_mapa.map(func(o): return o["c"]) if en_mapa else []
 		# (30/11) LO DEL ARBOL DE LA PROVOCACION
 		var pv: Combatant = _pantalla._player
@@ -767,6 +769,7 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 			_pantalla.objetivos._romper_cobertura(_pantalla._player)
 			_pantalla.objetivos._romper_cobertura(a_cubrir)   # y si a EL ya lo cubria otro, ese otro se queda libre
 			_pantalla._player.protegiendo_a = a_cubrir
+			_PorNivel.apuntar(_pantalla._player, "muro", ab)
 			a_cubrir.protegido_por = _pantalla._player
 			_pantalla._player.proteger_turnos = ab.protege_turnos
 			_pantalla._defendiendo[_pantalla._player] = true   # cubrir es tener el escudo alto: ver _begin_player_turn
