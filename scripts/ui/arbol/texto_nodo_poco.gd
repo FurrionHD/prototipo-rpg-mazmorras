@@ -47,4 +47,25 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 					else "un %s de probabilidad de %s" % [_pct(d.suelo_prob), _estado(d.suelo_estado)])
 			return "Donde cae, el suelo se queda %d turno%s: al enemigo que empiece su turno dentro, %s." % [
 				d.suelo_turnos, "" if d.suelo_turnos == 1 else "s", " y ".join(que)]
+		"orbes":
+			if d.orbes == 1:
+				return "Los dos orbes se funden en uno solo."
+			if d.orbes > 2:
+				return "Salen %d orbes en la hélice." % d.orbes
+			return ""
+		"helice_carril":
+			if d.helice_carril <= 0.0:
+				return ""
+			return "Cada orbe va por su carril (a %s de la línea) y da al primero del suyo: si son dos enemigos distintos, la mitad a cada uno." % _dist(d.helice_carril)
+		"eco":
+			return "Cada impacto a un enemigo al que ya le ha dado otro orbe de este lanzamiento le hace un %s más." % _pct(d.eco)
+		"grieta", "grieta_turnos":
+			if d.grieta <= 0.0:
+				return ""
+			return "Al que golpea, la defensa mágica le baja un %s durante %d turnos suyos, contra los hechizos de cualquiera de los tuyos." % [
+				_pct(d.grieta), d.grieta_turnos]
+		"contra_grande":
+			return "A jefes y mutantes les hace un %s más." % _pct(d.contra_grande)
+		"silencio_prob":
+			return "Un %s de probabilidad de %s: un turno sin sus magias." % [_pct(d.silencio_prob), _estado(StatusEffects.Id.SILENCIO)]
 	return ""

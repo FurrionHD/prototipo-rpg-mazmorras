@@ -21,3 +21,20 @@ extends Resource
 @export var suelo_estado: int = -1
 @export var suelo_prob: float = 0.0
 @export var suelo_dano: float = 0.0
+
+# --- EL PULSO ARCANO ---
+# LOS ORBES QUE SE VEN (Helice cerrada 1, Tercer orbe 3; 0 = los 2 de siempre). El daño y los golpes van en hits/dano_base.
+@export var orbes: int = 0
+# HELICE ABIERTA: cada orbe va por su carril, a esta distancia a cada lado de la linea: cada uno al primero del suyo (si
+# son dos distintos, la mitad a cada uno). 0 = los dos al mismo.
+@export var helice_carril: float = 0.0
+# ECO: cada impacto a uno al que ya le ha dado otro de este lanzamiento pega este tanto mas.
+@export var eco: float = 0.0
+# GRIETA ARCANA: al que golpea, la defensa magica le baja este tanto por uno durante grieta_turnos turnos suyos, para los
+# hechizos de cualquiera de los tuyos.
+@export var grieta: float = 0.0
+@export var grieta_turnos: int = 0
+# CONTRA LO GRANDE: este tanto mas a jefes y mutantes.
+@export var contra_grande: float = 0.0
+# SILENCIO: probabilidad de Silencio (un turno sin sus magias).
+@export var silencio_prob: float = 0.0

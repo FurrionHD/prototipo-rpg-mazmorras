@@ -1,6 +1,295 @@
 [gd_resource type="Resource" script_class="SpellData" format=3]
 
 [ext_resource type="Script" path="res://scripts/items/spell_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/nodo_mejora.gd" id="nodo_mejora"]
+
+[sub_resource type="Resource" id="NM_pul_helice_cerrada"]
+script = ExtResource("nodo_mejora")
+id = &"helice_cerrada"
+nombre = "Hélice cerrada"
+descripcion = "Los dos orbes se funden en uno solo, y pesa más que los dos juntos."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"helice_abierta"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"hits": ["set", 1], "dano_base": ["mult", 1.15], "orbes": ["set", 1], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pul_helice_abierta"]
+script = ExtResource("nodo_mejora")
+id = &"helice_abierta"
+nombre = "Hélice abierta"
+descripcion = "Los orbes se separan y cada uno busca su presa."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"helice_cerrada"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"helice_carril": ["set", 24.0], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pul_contra_lo_grande"]
+script = ExtResource("nodo_mejora")
+id = &"contra_lo_grande"
+nombre = "Contra lo grande"
+descripcion = "Cuanto más grande es, más fácil es no fallarle."
+padres = Array[StringName]([&"helice_cerrada"])
+excluye = Array[StringName]([&"grieta_arcana_a"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"contra_grande": ["set", 0.3], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pul_grieta_arcana_a"]
+script = ExtResource("nodo_mejora")
+id = &"grieta_arcana_a"
+nombre = "Grieta arcana"
+descripcion = "Donde pega, la magia ya no se cierra del todo."
+padres = Array[StringName]([&"helice_cerrada"])
+excluye = Array[StringName]([&"contra_lo_grande"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"grieta": ["set", 0.2], "grieta_turnos": ["set", 2], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pul_silencio_a"]
+script = ExtResource("nodo_mejora")
+id = &"silencio_a"
+nombre = "Silencio"
+descripcion = "Al que le da, se le traban las palabras."
+padres = Array[StringName]([&"contra_lo_grande", &"grieta_arcana_a"])
+excluye = Array[StringName]([&"alcance_largo_a"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"silencio_prob": ["set", 0.25], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pul_alcance_largo_a"]
+script = ExtResource("nodo_mejora")
+id = &"alcance_largo_a"
+nombre = "Alcance largo"
+descripcion = "Los orbes tardan más en apagarse."
+padres = Array[StringName]([&"contra_lo_grande", &"grieta_arcana_a"])
+excluye = Array[StringName]([&"silencio_a"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"forma_radio": ["set", 230.0], "potencia": ["presupuesto", 0.75], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pul_sello_mayor_a"]
+script = ExtResource("nodo_mejora")
+id = &"sello_mayor_a"
+nombre = "Sello mayor"
+descripcion = "Un círculo más grande, que tarda más en cerrarse y revienta más fuerte."
+padres = Array[StringName]([&"silencio_a", &"alcance_largo_a"])
+excluye = Array[StringName]([])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"sello_marcas": ["set", 8], "sello_mult": ["set", 2.5], "sello_radio": ["set", 80.0], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pul_tercer_orbe"]
+script = ExtResource("nodo_mejora")
+id = &"tercer_orbe"
+nombre = "Tercer orbe"
+descripcion = "Uno más en la hélice, aunque pesen algo menos."
+padres = Array[StringName]([&"helice_abierta"])
+excluye = Array[StringName]([&"eco"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"hits": ["add", 1], "dano_base": ["mult", 1.125], "orbes": ["set", 3], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pul_eco"]
+script = ExtResource("nodo_mejora")
+id = &"eco"
+nombre = "Eco"
+descripcion = "El segundo golpe encuentra el camino que abrió el primero."
+padres = Array[StringName]([&"helice_abierta"])
+excluye = Array[StringName]([&"tercer_orbe"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"eco": ["set", 0.3], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pul_grieta_arcana_b"]
+script = ExtResource("nodo_mejora")
+id = &"grieta_arcana_b"
+nombre = "Grieta arcana"
+descripcion = "Donde pega, la magia ya no se cierra del todo."
+padres = Array[StringName]([&"tercer_orbe", &"eco"])
+excluye = Array[StringName]([&"alcance_largo_b"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"grieta": ["set", 0.2], "grieta_turnos": ["set", 2], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pul_alcance_largo_b"]
+script = ExtResource("nodo_mejora")
+id = &"alcance_largo_b"
+nombre = "Alcance largo"
+descripcion = "Los orbes tardan más en apagarse."
+padres = Array[StringName]([&"tercer_orbe", &"eco"])
+excluye = Array[StringName]([&"grieta_arcana_b"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"forma_radio": ["set", 230.0], "potencia": ["presupuesto", 0.75], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pul_sello_mayor_b"]
+script = ExtResource("nodo_mejora")
+id = &"sello_mayor_b"
+nombre = "Sello mayor"
+descripcion = "Un círculo más grande, que tarda más en cerrarse y revienta más fuerte."
+padres = Array[StringName]([&"grieta_arcana_b", &"alcance_largo_b"])
+excluye = Array[StringName]([&"silencio_b"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"sello_marcas": ["set", 8], "sello_mult": ["set", 2.5], "sello_radio": ["set", 80.0], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pul_silencio_b"]
+script = ExtResource("nodo_mejora")
+id = &"silencio_b"
+nombre = "Silencio"
+descripcion = "Al que le da, se le traban las palabras."
+padres = Array[StringName]([&"grieta_arcana_b", &"alcance_largo_b"])
+excluye = Array[StringName]([&"sello_mayor_b"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"silencio_prob": ["set", 0.25], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pul_linea_6"]
+script = ExtResource("nodo_mejora")
+id = &"linea_6"
+nombre = "Nivel 6"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"sello_mayor_a", &"sello_mayor_b", &"silencio_b"])
+excluye = Array[StringName]([])
+nivel_min = 6
+dominio = 1500
+oro = 1024000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pul_linea_7"]
+script = ExtResource("nodo_mejora")
+id = &"linea_7"
+nombre = "Nivel 7"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_6"])
+excluye = Array[StringName]([])
+nivel_min = 7
+dominio = 1800
+oro = 1638000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pul_linea_8"]
+script = ExtResource("nodo_mejora")
+id = &"linea_8"
+nombre = "Nivel 8"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_7"])
+excluye = Array[StringName]([])
+nivel_min = 8
+dominio = 2100
+oro = 2621000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pul_linea_9"]
+script = ExtResource("nodo_mejora")
+id = &"linea_9"
+nombre = "Nivel 9"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_8"])
+excluye = Array[StringName]([])
+nivel_min = 9
+dominio = 2400
+oro = 4194000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pul_linea_10"]
+script = ExtResource("nodo_mejora")
+id = &"linea_10"
+nombre = "Nivel 10"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_9"])
+excluye = Array[StringName]([])
+nivel_min = 10
+dominio = 2700
+oro = 6710000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pul_linea_11"]
+script = ExtResource("nodo_mejora")
+id = &"linea_11"
+nombre = "Nivel 11"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_10"])
+excluye = Array[StringName]([])
+nivel_min = 11
+dominio = 3000
+oro = 10736000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pul_linea_12"]
+script = ExtResource("nodo_mejora")
+id = &"linea_12"
+nombre = "Nivel 12"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_11"])
+excluye = Array[StringName]([])
+nivel_min = 12
+dominio = 3300
+oro = 17178000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pul_linea_13"]
+script = ExtResource("nodo_mejora")
+id = &"linea_13"
+nombre = "Nivel 13"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_12"])
+excluye = Array[StringName]([])
+nivel_min = 13
+dominio = 3600
+oro = 27485000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pul_linea_14"]
+script = ExtResource("nodo_mejora")
+id = &"linea_14"
+nombre = "Nivel 14"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_13"])
+excluye = Array[StringName]([])
+nivel_min = 14
+dominio = 3900
+oro = 43976000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pul_linea_15"]
+script = ExtResource("nodo_mejora")
+id = &"linea_15"
+nombre = "Nivel 15"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_14"])
+excluye = Array[StringName]([])
+nivel_min = 15
+dominio = 4200
+oro = 70362000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_pul_linea_16"]
+script = ExtResource("nodo_mejora")
+id = &"linea_16"
+nombre = "Nivel 16"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_15"])
+excluye = Array[StringName]([])
+nivel_min = 16
+dominio = 4500
+oro = 112579000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
 
 [resource]
 script = ExtResource("1")
@@ -20,3 +309,5 @@ forma_iman = 28.0
 forma_apunte = 1
 forma_solo_primero = true
 suelo_mapa = 46
+; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
+arbol = [SubResource("NM_pul_helice_cerrada"), SubResource("NM_pul_helice_abierta"), SubResource("NM_pul_contra_lo_grande"), SubResource("NM_pul_grieta_arcana_a"), SubResource("NM_pul_silencio_a"), SubResource("NM_pul_alcance_largo_a"), SubResource("NM_pul_sello_mayor_a"), SubResource("NM_pul_tercer_orbe"), SubResource("NM_pul_eco"), SubResource("NM_pul_grieta_arcana_b"), SubResource("NM_pul_alcance_largo_b"), SubResource("NM_pul_sello_mayor_b"), SubResource("NM_pul_silencio_b"), SubResource("NM_pul_linea_6"), SubResource("NM_pul_linea_7"), SubResource("NM_pul_linea_8"), SubResource("NM_pul_linea_9"), SubResource("NM_pul_linea_10"), SubResource("NM_pul_linea_11"), SubResource("NM_pul_linea_12"), SubResource("NM_pul_linea_13"), SubResource("NM_pul_linea_14"), SubResource("NM_pul_linea_15"), SubResource("NM_pul_linea_16")]

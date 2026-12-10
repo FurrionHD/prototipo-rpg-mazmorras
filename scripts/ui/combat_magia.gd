@@ -364,6 +364,7 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 				spell.nombre, _lanza().nombre])
 			return tocados
 		reparto_mapa = nodos_magia.pulso.atraviesa(spell, reparto_mapa, punto)   # (06/12) Atraviesa (Pulso menor)
+		reparto_mapa = nodos_magia.poco.helice_abierta(spell, reparto_mapa, punto)   # (10/12) Helice abierta (Pulso arcano)
 		if not reparto_mapa.is_empty():
 			obj = reparto_mapa[0]["c"]
 	# DAÑO solo para hechizos de ATAQUE (los de BUFF/DEBUFF no pegan, solo aplican estado).

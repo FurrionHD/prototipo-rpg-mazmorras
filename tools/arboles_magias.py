@@ -317,3 +317,44 @@ ARBOLES["bola_fuego"] = _arbol_magia(
         {"suelo_turnos": ("set", 1), "suelo_estado": ("set", QUEMADURA_E), "suelo_prob": ("set", 1.0)}, 0.5)],
      [_oracion_and("b"), _alcance_and("b")]])
 MAGIAS.add("bola_fuego")
+
+
+# ------------------------------------------------------------------ PULSO ARCANO (memoria arboles-magia-pulso-arcano, 10/12)
+# Dos orbes en helice, recto (170, ancho 8, iman 28), solo al primero, DOS impactos, 8 de mana, sin elemento. La Helice
+# cerrada es UN golpe (por eso Eco y Tercer orbe solo en B). El SELLO MAYOR es el Sello del Pulso menor en grande (el jefe:
+# "con 8 cargas y que pegue mas"). FALTA ARTE: el proyectil unico y el de tres orbes (campo 'orbes').
+
+
+def _grieta(s):
+    return N("grieta_arcana_" + s, "Grieta arcana", "Donde pega, la magia ya no se cierra del todo.",
+             {"grieta": ("set", 0.20), "grieta_turnos": ("set", 2)}, 0.5)
+
+
+def _alcance_arc(s):
+    return N("alcance_largo_" + s, "Alcance largo", "Los orbes tardan más en apagarse.", {"forma_radio": ("set", 230.0)}, 0.75)
+
+
+def _silencio(s):
+    return N("silencio_" + s, "Silencio", "Al que le da, se le traban las palabras.", {"silencio_prob": ("set", 0.25)}, 0.625)
+
+
+def _sello_mayor(s):
+    return N("sello_mayor_" + s, "Sello mayor", "Un círculo más grande, que tarda más en cerrarse y revienta más fuerte.",
+             {"sello_marcas": ("set", 8), "sello_mult": ("set", 2.5), "sello_radio": ("set", 80.0)}, 0.5)
+
+
+ARBOLES["pulso_arcano"] = _arbol_magia(
+    [N("helice_cerrada", "Hélice cerrada", "Los dos orbes se funden en uno solo, y pesa más que los dos juntos.",
+       {"hits": ("set", 1), "dano_base": ("mult", 1.15), "orbes": ("set", 1)}, 0.375),
+     [N("contra_lo_grande", "Contra lo grande", "Cuanto más grande es, más fácil es no fallarle.",
+        {"contra_grande": ("set", 0.30)}, 0.5), _grieta("a")],
+     [_silencio("a"), _alcance_arc("a")],
+     [_sello_mayor("a")]],
+    [N("helice_abierta", "Hélice abierta", "Los orbes se separan y cada uno busca su presa.",
+       {"helice_carril": ("set", 24.0)}, 0.375),
+     [N("tercer_orbe", "Tercer orbe", "Uno más en la hélice, aunque pesen algo menos.",
+        {"hits": ("add", 1), "dano_base": ("mult", 1.125), "orbes": ("set", 3)}, 0.25),
+      N("eco", "Eco", "El segundo golpe encuentra el camino que abrió el primero.", {"eco": ("set", 0.30)}, 0.375)],
+     [_grieta("b"), _alcance_arc("b")],
+     [_sello_mayor("b"), _silencio("b")]])
+MAGIAS.add("pulso_arcano")

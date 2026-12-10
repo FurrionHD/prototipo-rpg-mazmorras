@@ -47,6 +47,7 @@ func empezar(spell: SpellData, reparto: Array) -> void:
 	_crece = 1.0
 	_en_rebote = false
 	pulso.empezar(spell, reparto)
+	poco.empezar(spell)
 	if spell.racha_quemados > 0.0:
 		var n: int = 0
 		for t in reparto:

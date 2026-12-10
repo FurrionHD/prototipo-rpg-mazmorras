@@ -466,6 +466,7 @@ func charcos_turno_enemigo(e: Combatant) -> void:
 	if _pantalla._espejo:
 		return
 	_pantalla.magia.nodos_magia.poco.suelo.turno_enemigo(e)   # (10/12) el suelo que dejan las magias (suelo_magia.gd)
+	_pantalla.magia.nodos_magia.poco.turno_enemigo(e)   # (10/12) la Grieta arcana se cierra
 	var primero_vivo: Combatant = null
 	for x in _pantalla._enemies:
 		if (x as Combatant).is_alive():
