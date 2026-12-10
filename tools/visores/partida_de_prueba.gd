@@ -124,7 +124,7 @@ static func _grupo() -> void:
 	# Los trozos van como se ESCRIBE el nombre del objeto ("Espada larga"), no como se llama su
 	# fichero ("espada_larga.tres"): la busqueda es por nombre (ver _equipar).
 	equipar(0, "espada larga", "daga")
-	equipar(1, "baston", "")
+	equipar(1, "bast", "")   # "bast": el nombre lleva tilde (Bastón) y "baston" no casaba
 	equipar(2, "espada corta", "escudo")
 	# El 3 se queda a manos vacias: es el que enseña las celdas de ranura vacia y el "peleas a puños".
 
