@@ -335,7 +335,9 @@ func _physics_process(delta: float) -> void:
 	# entero); en MULTI el arbol sigue vivo con menus abiertos y esta rama es la que evita que
 	# camines o ataques mientras compras. Solo te corta A TI: tu companero sigue a lo suyo.
 	var entrando: bool = Game.en_pelea.entrando_en_pelea()
-	if Game.inventory_open or Game.partidas.debug_panel_open or Game.modales.hay_modal() or entrando:
+	# (10/12, playtest) con el panel de debug abierto SE ANDA: solo frena mientras escribes en una de sus casillas.
+	var escribiendo: bool = Game.partidas.debug_panel_open and get_viewport().gui_get_focus_owner() is LineEdit
+	if Game.inventory_open or escribiendo or Game.modales.hay_modal() or entrando:
 		velocity = Vector2.ZERO
 		if entrando:
 			_actualizar_animacion(false, delta)   # quieto de verdad, no congelado a media zancada

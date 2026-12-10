@@ -46,8 +46,19 @@ func _guion() -> void:
 	_ok(await _hasta(func(): return Net._mi_lugar == "piso:1" and C.tapon(get_tree()) != null, 60.0), "bajo al piso 1 (con ruinas)")
 	escribir_fase(1)
 	_ok(await _dato_de_b("en_piso", 120.0) == 1, "B baja al piso 1")
-	# 1) se abre una
+	# 0) (10/12) EL RESPAWN DEL PANEL: lo hace la sala y no me mueve
 	var arbol := get_tree()
+	await _hasta(func(): return _bichos_del_piso(arbol).size() > 0, 20.0)
+	var antes: Array = _bichos_del_piso(arbol)
+	var yo: Node2D = arbol.get_first_node_in_group("player")
+	var donde: Vector2 = yo.global_position
+	Net.dev_piso.pedir()   # el boton "Respawn" del panel de debug
+	_ok(await _hasta(func():
+		var ahora: Array = _bichos_del_piso(arbol)
+		return ahora.size() > 0 and ahora.filter(func(n): return antes.has(n)).is_empty(), 15.0),
+		"respawn del panel: la sala vuelve a poblar el piso (antes %d bichos)" % antes.size())
+	_ok(yo.global_position.distance_to(donde) < 8.0, "y a mi no me mueve")
+	# 1) se abre una
 	await _esperar(3.0)
 	_ok(C.abierta(arbol) < 0, "sin dado no se abre ninguna")
 	Net.ruinas.get_node("Dev").pedir()   # el boton "Abrir ruina" del panel de debug
@@ -157,3 +168,12 @@ func _guion() -> void:
 	_ok(await _hasta(func(): return Game.objetos.item_meta.size() == piezas + 1, 10.0), "y la tengo en mi equipo")
 	_ok(await _hasta(func(): return Game.bolsa.total() == 0, 10.0), "el saco se gasta")
 	escribir_fase(9)
+
+
+# Los nombres de los bichos del piso que veo (vivos y fuera de las ruinas).
+func _bichos_del_piso(arbol: SceneTree) -> Array:
+	var out: Array = []
+	for e in arbol.get_nodes_in_group("enemy"):
+		if is_instance_valid(e) and not e.has_meta("ruina"):
+			out.append(String(e.name))
+	return out

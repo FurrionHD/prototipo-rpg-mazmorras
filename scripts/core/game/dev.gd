@@ -87,6 +87,11 @@ func dev_respawn() -> void:
 	if Game.arena_mapa.es_arena():
 		Net.pisos.pedir_limpiar_arena()
 		return
+	# (10/12, playtest) EL PISO LO LLEVA LA SALA: se le pide alli (bichos y nodos de nuevo) y tu no te mueves. Recargar la
+	# escena aqui te devolvia a la llegada y en la sala no volvia a nacer nada.
+	if Net.activo:
+		Net.dev_piso.pedir()
+		return
 	print("[dev] Respawn: recargando la mazmorra")
 	_dev_cambiar_escena("")
 

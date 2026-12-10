@@ -195,7 +195,7 @@ func _build_atajos(vb: VBoxContainer) -> void:
 	fila1.add_theme_constant_override("separation", 6)
 	vb.add_child(fila1)
 	_atajo(fila1, "Curar (H)", "Vida y maná llenos en el próximo combate.", Game.dev.dev_curar)
-	_atajo(fila1, "Respawn (R)", "Recarga la sala: bichos y nodos vuelven a nacer.", Game.dev.dev_respawn)
+	_atajo(fila1, "Respawn (R)", "La sala vuelve a poblar TU piso y rebrotan los nodos picados. No te mueve.", Game.dev.dev_respawn)
 
 	var fila2 := HBoxContainer.new()
 	fila2.add_theme_constant_override("separation", 6)
@@ -1276,6 +1276,13 @@ func _rebuild_mejoras() -> void:
 
 
 # --- Acciones -------------------------------------------------
+
+# (10/12, playtest: "si lo abro y lo uso me deja bloqueado hasta que lo uso de nuevo") si el panel se va ABIERTO (un
+# cambio de escena), la marca de abierto se iba con el: el panel nuevo nace cerrado y te quedabas quieto sin saber por que.
+func _exit_tree() -> void:
+	if _open:
+		Game.partidas.debug_panel_open = false
+
 
 func _toggle() -> void:
 	_construir()

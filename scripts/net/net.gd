@@ -621,6 +621,7 @@ func _ready() -> void:
 	mapa.name = "Mapa"
 	add_child(mapa)
 	ruinas = preload("res://scripts/net/net_ruinas.gd").new(); ruinas.name = "Ruinas"; add_child(ruinas)   # (09/12) las ruinas: reloj y dado de la sala
+	dev_piso = preload("res://scripts/net/net_respawn_dev.gd").new(); dev_piso.name = "DevPiso"; add_child(dev_piso)   # (10/12) el Respawn del panel, en la sala
 	jefes = NetJefes.new()
 	jefes.name = "Jefes"
 	add_child(jefes)
@@ -695,6 +696,7 @@ var partida: NetPartida = null
 var mapa: NetMapa = null
 var jefes: NetJefes = null
 var ruinas = null   # net_ruinas.gd
+var dev_piso = null   # net_respawn_dev.gd
 var recoleccion: NetRecoleccion = null
 var hogar: NetHogar = null
 var formacion: NetFormacion = null
