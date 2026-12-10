@@ -153,6 +153,9 @@ func _guion() -> void:
 	_ok(await _dato_de_b("aviso", 30.0) == 1, "B tambien nota el temblor")
 	_ok(await _dato_de_b("cerrada", 40.0) == 1, "B ve cerrarse la ruina")
 	_ok(await _dato_de_b("vivo", 10.0) == 1, "y B, que estaba fuera, sigue en el piso")
+	# (10/12) EL BROTE DEL PANEL lo pide B al final (los bichos del brote se le echan encima: a mitad de prueba me metian
+	# en una pelea y ya no podia tirar de las palancas)
+	_ok(await _dato_de_b("brote", 30.0) == 1, "brote del panel: la sala suelta bichos de la pared junto a B")
 	# 5) abrir un saco en el pueblo
 	Game.al_suelo.embolsar(MaterialItem.crear(load("res://resources/materials/botin_ruinas_p1.tres")))
 	Net.cartera.declarar()

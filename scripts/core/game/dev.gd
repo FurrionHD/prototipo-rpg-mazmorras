@@ -166,6 +166,10 @@ func _caer_en_arena() -> void:
 
 # N: salta el reloj 10 min de juego, para probar el respawn de recursos sin esperar.
 func dev_saltar_reloj() -> void:
+	# (10/12) Los nodos los lleva la sala: se le pide alli (net_respawn_dev.gd). Antes sumaba a un reloj de tu juego.
+	if Net.activo:
+		Net.dev_piso.pedir_reloj()
+		return
 	Game.tiempo_mazmorra += 600.0
 	print("[dev] +10 min de reloj de mazmorra (total %.0fs). Recarga el piso para ver el respawn."
 		% Game.tiempo_mazmorra)
@@ -210,9 +214,8 @@ func dev_test_spawns() -> void:
 # B: fuerza un BROTE en la zona donde estas (el sistema esta apagado en juego; esto es
 # para poder verlo). Sale por la pared mas cercana que no tengas encima.
 func dev_brote() -> void:
-	# Solo quien SIMULA el piso puede parir bichos, y el piso lo lleva la sala (etapa 4): desde aqui no nace nada.
-	# PENDIENTE: pedirselo a la sala, como el jefe (Net.pisos.pedir_forzar_jefe).
-	print("[dev] el piso lo lleva la sala: el brote a mano aun no se le puede pedir")
+	# Solo quien SIMULA el piso puede parir bichos, y el piso lo lleva la sala: se le pide (10/12, net_respawn_dev.gd).
+	Net.dev_piso.pedir_brote()
 
 
 # DEV: el jefe de este piso, YA. Sin esto, reprobar una pelea de jefe costaba diez minutos de reloj

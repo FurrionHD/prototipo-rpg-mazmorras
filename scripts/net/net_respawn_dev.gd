@@ -8,6 +8,10 @@
 #      montarlo (zonas_piso._poblar_el_piso);
 #    - hace rebrotar los nodos que estaban picados (net_recoleccion: el mismo camino que su reloj, para todos).
 #  Tu no te mueves.
+#  (10/12) Y LOS OTROS DOS QUE SOLO HACIAN ALGO EN TU JUEGO, tambien a la sala:
+#    - "+10 min": adelanta 10 min el reloj de los nodos picados de tu piso (los que ya toquen rebrotan, para todos). Antes
+#      sumaba a Game.tiempo_mazmorra de tu juego, que no lleva los nodos.
+#    - "Brote": la sala revienta la pared mas a mano de TU SOMBRA (depurar_piso.provocar_brote). Antes no hacia nada.
 # ============================================================
 extends Node
 
@@ -67,3 +71,75 @@ func _rebrotar(p: int) -> int:
 	if n > 0:
 		rec._barrer_respawns()
 	return n
+
+
+# ------------------------------------------------------------
+#  +10 MIN (el reloj de los nodos de tu piso)
+# ------------------------------------------------------------
+const SALTO := 600.0
+
+
+func pedir_reloj() -> void:
+	if not Net.activo:
+		print("[dev] +10 min: sin sala")
+		return
+	if Net.es_host:
+		_saltar_reloj(Net._mi_lugar)
+	else:
+		_pedir_reloj_piso.rpc_id(1, Net._mi_lugar)
+
+
+@rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
+func _pedir_reloj_piso(lugar: String) -> void:
+	if Net.es_host and _Vale.desarrollo():
+		_saltar_reloj(lugar)
+
+
+func _saltar_reloj(lugar: String) -> void:
+	if not lugar.begins_with("piso:"):
+		print("[dev] +10 min: no estas en la mazmorra")
+		return
+	var p: int = int(lugar.substr(5))
+	var rec: Node = Net.recoleccion
+	var n: int = 0
+	for s in (rec._agotados_sesion as Dictionary).keys():
+		if int(s.x) == p:
+			rec._agotados_sesion[s] = float(rec._agotados_sesion[s]) - SALTO
+			n += 1
+	if n > 0:
+		rec._barrer_respawns()
+	print("[dev] +10 min en el piso %d: %d nodos picados mas cerca de rebrotar" % [p, n])
+
+
+# ------------------------------------------------------------
+#  BROTE (junto a tu sombra)
+# ------------------------------------------------------------
+func pedir_brote() -> void:
+	if not Net.activo:
+		print("[dev] brote: sin sala")
+		return
+	if Net.es_host:
+		_brote(Net._mi_lugar, multiplayer.get_unique_id())
+	else:
+		_pedir_brote_piso.rpc_id(1, Net._mi_lugar)
+
+
+@rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
+func _pedir_brote_piso(lugar: String) -> void:
+	if Net.es_host and _Vale.desarrollo():
+		_brote(lugar, multiplayer.get_remote_sender_id())
+
+
+func _brote(lugar: String, peer: int) -> void:
+	if not lugar.begins_with("piso:"):
+		print("[dev] brote: no estas en la mazmorra")
+		return
+	var p: int = int(lugar.substr(5))
+	var pv: PisoVivo = Net.servidor.piso(p) if Net.servidor != null else null
+	var suelo: Node = pv.primero(&"dungeon_floor") if pv != null else null
+	var sm: Dictionary = Net.mover._sombras.get(peer, {})
+	if suelo == null or suelo.get("depurar_piso") == null or sm.is_empty() or not is_instance_valid(sm["cuerpo"]):
+		print("[dev] brote: la sala no lleva el piso %d o no tiene tu sombra" % p)
+		return
+	var ok: bool = suelo.depurar_piso.provocar_brote((sm["cuerpo"] as Node2D).global_position)
+	print("[dev] brote en el piso %d junto a %d: %s" % [p, peer, "sale" if ok else "no hay pared que reviente cerca"])

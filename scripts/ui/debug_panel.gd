@@ -201,14 +201,14 @@ func _build_atajos(vb: VBoxContainer) -> void:
 	fila2.add_theme_constant_override("separation", 6)
 	vb.add_child(fila2)
 	# La arena de pruebas ya no esta aqui: se entra por su porton del pueblo.
-	_atajo(fila2, "Brote", "Fuerza un brote en la zona más cercana.", Game.dev.dev_brote)
+	_atajo(fila2, "Brote", "La sala revienta la pared más a mano de ti y suelta un brote de bichos.", Game.dev.dev_brote)
 
 	var fila3 := HBoxContainer.new()
 	fila3.add_theme_constant_override("separation", 6)
 	vb.add_child(fila3)
 	_atajo(fila3, "Tabla spawns (P)", "Tira 200 veces la tabla del piso y cuenta qué sale (consola).",
 		Game.dev.dev_test_spawns)
-	_atajo(fila3, "+10 min (N)", "Salta el reloj de mazmorra: para probar el respawn de recursos.",
+	_atajo(fila3, "+10 min (N)", "La sala adelanta 10 min el reloj de los nodos picados de tu piso (los que toquen rebrotan para todos).",
 		Game.dev.dev_saltar_reloj)
 
 	# EL JEFE, YA. Un jefe caido tarda diez minutos de RELOJ DE PARED en volver (Game.reloj_jefes.BOSS_RESPAWN):

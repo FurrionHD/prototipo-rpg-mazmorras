@@ -36,6 +36,10 @@ func _ready() -> void:
 	var ce := await _hasta(func(): return C.tapon(arbol) != null and C.tapon(arbol).estado(j) == C.CERRADA, 40.0)
 	print("[B] dato cerrada=%d" % (1 if ce else 0))
 	print("[B] dato vivo=%d" % (1 if Net._mi_lugar == "piso:1" else 0))
+	var n_antes: int = arbol.get_nodes_in_group("enemy").size()   # (10/12) el boton "Brote" del panel, a la sala
+	Net.dev_piso.pedir_brote()
+	var br := await _hasta(func(): return arbol.get_nodes_in_group("enemy").size() > n_antes, 15.0)
+	print("[B] dato brote=%d" % (1 if br else 0))
 	await esperar_fase(9, 180.0)
 	Net.pisos.viajar_al_pueblo()
 	await _hasta(func(): return Net._mi_lugar == "pueblo", 20.0)

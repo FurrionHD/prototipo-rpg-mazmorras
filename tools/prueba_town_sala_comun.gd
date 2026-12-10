@@ -184,10 +184,20 @@ func lanzar_b(escena: String) -> bool:
 	_pid_b = _lanzar(PackedStringArray(["res://tools/%s.tscn" % escena, "--", "cliente", "127.0.0.1", str(puerto),
 		CODIGO, IDENT_B, "nube_local"]), registro_b)
 	_ok(_pid_b > 0, "jugador B lanzado")
+	# (10/12) Fallaba de vez en cuando en el banco con "40.0 s" y B entraba despues (seguia su guion): sin su registro no se
+	# sabia si era el arranque cargado o que se atascaba al conectar. Ahora espera hasta 120 s (como la sala) y, si pasa de
+	# 40, lo AVISA con el final del registro de B (para ver donde estaba): no se esconde, se mira.
 	var t := 0.0
-	while (Net._num_humanos < 2 or _b() == 0) and t < 40.0:
+	var avisado: bool = false
+	while (Net._num_humanos < 2 or _b() == 0) and t < 120.0:
 		await _esperar(0.5)
 		t += 0.5
+		if t >= 40.0 and not avisado:
+			avisado = true
+			var lineas: PackedStringArray = _texto(registro_b).split("\n")
+			print("[AVISO] B tarda en entrar (%.0f s); lo ultimo de su registro (%d lineas):" % [t, lineas.size()])
+			for l in lineas.slice(maxi(0, lineas.size() - 25)):
+				print("   [B-registro] ", l)
 	return _ok_y(Net._num_humanos == 2 and _b() != 0, "B entra en la sala (%.1f s)" % t)
 
 
