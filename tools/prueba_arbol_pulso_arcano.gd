@@ -1,5 +1,5 @@
 # PRUEBA (10/12): EL ARBOL DEL PULSO ARCANO en una pelea de verdad (sala propia; memoria arboles-magia-pulso-arcano).
-# La ficha (Helice cerrada = un golpe del 230 %, Tercer orbe = 3 al 75 %, Sello mayor), los impactos de verdad, el Eco,
+# La ficha (Helice cerrada = un golpe del 240 %, Tercer orbe = 3 al 75 %, Sello mayor), los impactos de verdad, el Eco,
 # Contra lo grande, la Grieta (sube el daño de cualquier hechizo y se cierra en sus turnos), el Silencio y la Helice
 # abierta (dos enemigos en carriles distintos: uno a cada uno). Lo comun, en arbol_magia_comun.gd.
 #   godot --headless --path . res://tools/prueba_arbol_pulso_arcano.tscn
@@ -19,7 +19,7 @@ func _correr() -> void:
 	var abierta: SpellData = _montar(ARCANO, ["helice_abierta"])
 	var r_c: float = (cerrada.dano_base / 1.0) / (abierta.dano_base / 2.0)
 	var r_t: float = (tercer.dano_base / 3.0) / (_montar(ARCANO, ["helice_abierta", "eco"]).dano_base / 2.0)
-	_ver(absf(r_c - 2.3) < 0.01, "Helice cerrada: el golpe vale un %d %% de un orbe" % roundi(r_c * 100.0))
+	_ver(absf(r_c - 2.4) < 0.01, "Helice cerrada: el golpe vale un %d %% de un orbe" % roundi(r_c * 100.0))
 	_ver(r_t < 1.0, "Tercer orbe: cada impacto, menos que uno de los de siempre (%d %% contando lo que sube el nivel)" % roundi(r_t * 100.0))
 	var mayor: SpellData = _montar(ARCANO, ["helice_cerrada", "grieta_arcana_a", "silencio_a", "sello_mayor_a"])
 	_ver(mayor.sello_marcas == 8 and is_equal_approx(mayor.sello_mult, 2.5) and is_equal_approx(mayor.sello_radio, 80.0),

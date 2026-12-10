@@ -13,7 +13,7 @@ excluye = Array[StringName]([&"helice_abierta"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"hits": ["set", 1], "dano_base": ["mult", 1.15], "orbes": ["set", 1], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"hits": ["set", 1], "dano_base": ["mult", 1.2], "orbes": ["set", 1], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_pul_helice_abierta"]
 script = ExtResource("nodo_mejora")

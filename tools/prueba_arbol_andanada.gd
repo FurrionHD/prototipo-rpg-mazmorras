@@ -42,6 +42,13 @@ func _correr() -> void:
 	var mas_corta: SpellData = _montar(ANDANADA, ["lluvia_ancha", "mas_bolas", "secar_b", "oracion_corta_b"])
 	_ver(mas_corta.golpes() == base.golpes(), "Mas bolas y Oracion corta: se suman (%d)" % mas_corta.golpes())
 	_ver(is_equal_approx(_montar(ANDANADA, ["lluvia_apretada", "bola_gorda"]).dano_objetivo, 2.0), "Bola gorda: el mas cercano al 200 %")
+	# (10/12, el jefe) LA RAMA QUE PILLA A MENOS lleva su x1,2 PARA SIEMPRE (como la Hoja fina de la Rafaga): frente a la ancha,
+	# en el mismo nivel, el daño x1,2.
+	var r_ap: float = _montar(ANDANADA, ["lluvia_apretada"]).dano_base / _montar(ANDANADA, ["lluvia_ancha"]).dano_base
+	var r_ap5: float = _montar(ANDANADA, ["lluvia_apretada", "bola_gorda", "secar_a", "alcance_largo_a"]).dano_base \
+		/ _montar(ANDANADA, ["lluvia_ancha", "reventon", "secar_b", "alcance_largo_b"]).dano_base
+	_ver(absf(r_ap - 1.2) < 0.01, "Lluvia apretada: x%.2f frente a la ancha" % r_ap)
+	_ver(r_ap5 > 1.1, "Lluvia apretada: lo sigue llevando en el nivel 5 (x%.2f, con lo de cada nodo)" % r_ap5)
 
 	if not await _abrir("prueba_arbol_andanada", 4):
 		_fin()

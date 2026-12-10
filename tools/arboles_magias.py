@@ -303,7 +303,8 @@ def _alcance_and(s):
 
 
 ARBOLES["bola_fuego"] = _arbol_magia(
-    [N("lluvia_apretada", "Lluvia apretada", "Todas las bolas, al mismo sitio.", {"forma_radio": ("set", 45.0)}, 0.375),
+    [N("lluvia_apretada", "Lluvia apretada", "Todas las bolas, al mismo sitio.",
+       {"forma_radio": ("set", 45.0), "dano_base": ("mult", 1.2)}, 0.375),   # x1,2 PARA SIEMPRE: pilla a menos (como la Hoja fina)
      [N("bola_gorda", "Bola gorda", "La que da de lleno, da de lleno de verdad.", {"dano_objetivo": ("set", 2.0)}, 0.25),
       N("prende_mas_a", "Prende más", "Lo que toca, arde.", {"prob_estado": ("set", 0.50)}, 0.625)],
      [_secar("a"),
@@ -345,7 +346,7 @@ def _sello_mayor(s):
 
 ARBOLES["pulso_arcano"] = _arbol_magia(
     [N("helice_cerrada", "Hélice cerrada", "Los dos orbes se funden en uno solo, y pesa más que los dos juntos.",
-       {"hits": ("set", 1), "dano_base": ("mult", 1.15), "orbes": ("set", 1)}, 0.375),
+       {"hits": ("set", 1), "dano_base": ("mult", 1.2), "orbes": ("set", 1)}, 0.375),   # x1,2 para siempre (pilla a menos)
      [N("contra_lo_grande", "Contra lo grande", "Cuanto más grande es, más fácil es no fallarle.",
         {"contra_grande": ("set", 0.30)}, 0.5), _grieta("a")],
      [_silencio("a"), _alcance_arc("a")],
