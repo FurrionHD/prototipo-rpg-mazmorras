@@ -489,16 +489,18 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 				estado_magia._aplicar_estado_hechizo(spell, d_db["c"])
 				_pantalla.efectos._fx_golpe(_lanza(), d_db["c"], 0.0, false, false, int(spell.elemento),
 					CombatFX.Estilo.MALDICION, 1.0, true)
-		elif en_mapa and spell.forma_a_aliados and spell.forma_apunte == CombatFormas.Apunte.ALREDEDOR \
+		elif en_mapa and spell.forma_a_aliados and (spell.forma_apunte == CombatFormas.Apunte.ALREDEDOR or spell.fort_distancia) \
 				and spell.tipo != SpellData.TipoEfecto.CURACION and spell.imbue_tipo == 0:
-			# EN EL MAPA, a todos los tuyos que pille el circulo (la Fortaleza).
+			# EN EL MAPA, a todos los tuyos que pille el circulo (la Fortaleza; con A DISTANCIA, el del sitio que apuntas).
 			var antes_al: Combatant = _pantalla._cast_aliado
-			for al_f in _pantalla.turno_mapa.hechizos_mapa.aliados_hechizo(spell, _lanza()):
+			for al_f in nodos_magia.fortaleza.aliados(spell, _lanza(), punto):
 				_pantalla._cast_aliado = al_f
 				estado_magia._aplicar_estado_hechizo(spell)
+				nodos_magia.fortaleza.tras_poner(spell, al_f)   # (10/12) lo de su arbol
 				_pantalla.efectos._fx_golpe(_lanza(), al_f, 0.0, false, false, int(spell.elemento),
 					CombatFX.Estilo.FORTALECER, 1.0, true)
 			_pantalla._cast_aliado = antes_al
+			nodos_magia.fortaleza.poner_campo(spell, _lanza())   # (10/12) el campo de fuerza
 		else:
 			estado_magia._aplicar_estado_hechizo(spell)
 	# CURACION: no pega, cura. Va DESPUES del bloque de daño y no dentro, porque un hechizo de

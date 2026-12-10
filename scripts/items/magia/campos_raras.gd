@@ -35,3 +35,20 @@ extends Resource
 @export var filo_campo: int = 0
 @export var filo_campo_radio: float = 60.0
 @export var filo_campo_turnos: int = 2
+
+# --- FORTALEZA (memoria arboles-magia-fortaleza; los lee scripts/ui/magia/nodos_fortaleza.gd) ---
+# LA FUERZA que da (ataque +25 %); Mas fuerza la sube y buff_por_nivel le suma +1 % por nivel.
+@export var fort_fuerza: float = 0.25
+# DURA MAS: los turnos (0 = los del estado, 3).
+@export var fort_turnos: int = 0
+# A DISTANCIA: no sale de ti: les llega a los tuyos de alrededor del sitio que apuntas.
+@export var fort_distancia: bool = false
+# SIN MIEDO: les quita el Miedo y el Debil, y no les entran mientras dura.
+@export var fort_sin_miedo: bool = false
+# FURIA PROPIA: si te pilla a ti, ademas este tanto mas de daño magico.
+@export var fort_furia: float = 0.0
+# AGUANTE: al lanzarla, esta parte de su energia maxima a cada uno. Con el CAMPO: al ACABAR cada turno dentro, fort_aguante_campo.
+@export var fort_aguante: float = 0.0
+@export var fort_aguante_campo: float = 0.0
+# CAMPO DE FUERZA: la fuerza se queda en el suelo los turnos del efecto; SOLO vale dentro (si sales, se pierde).
+@export var fort_campo: bool = false

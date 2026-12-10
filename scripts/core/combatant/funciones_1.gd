@@ -276,6 +276,9 @@ func consumir_amplificadores(elem: int) -> Array:
 func es_inmune(id: int) -> bool:
 	if inmune_estados.has(id) or Elementos.inmunidades_de(elemento).has(id):
 		return true
+	if (id == StatusEffects.Id.MIEDO or id == StatusEffects.Id.DEBIL) and has_status(StatusEffects.Id.FORTALEZA) \
+			and bool(get_status(StatusEffects.Id.FORTALEZA).extra("sin_miedo", false)):
+		return true   # (10/12) SIN MIEDO (arbol de Fortaleza)
 	# (27/11, espada larga) FIRMES (Voto de guardia): con su Juramento, no se queda Aturdido.
 	if id == StatusEffects.Id.ATURDIDO:
 		var jur = get_status(StatusEffects.Id.JURAMENTO)

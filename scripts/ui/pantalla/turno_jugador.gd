@@ -106,6 +106,7 @@ func _begin_player_turn() -> void:
 			_pantalla.final_pelea._end(true)
 			return
 	_pantalla.magia.nodos_magia.luz.zona_empezar_turno(_pantalla._player)   # (06/12) la Luz que se queda le cura
+	_pantalla.magia.nodos_magia.fortaleza.empieza_turno(_pantalla._player)   # (10/12) dentro del campo de fuerza
 	if _pantalla.magia.nodos_magia.poco.empieza_turno(_pantalla._player):   # (10/12) la Bola rezagada tumbo al ultimo
 		_pantalla.final_pelea._end(true)
 		return
@@ -433,6 +434,7 @@ func _fin_de_eleccion() -> void:
 	# LO QUE HA ANDADO este turno pasa por encima de algun charco (la Savia del trent)? Solo quien lleva la pelea.
 	if not _pantalla._espejo:
 		_pantalla.turno_mapa.charcos.charcos_tras_andar(_pantalla._player)
+		_pantalla.magia.nodos_magia.fortaleza.fin_turno(_pantalla._player)   # (10/12) el Aguante del campo, o fuera pierde la fuerza
 		_pantalla.pasivas_golpe._aura_fria(_pantalla._player)
 	if _pantalla._slow_actions_left > 0:
 		_pantalla._slow_actions_left -= 1

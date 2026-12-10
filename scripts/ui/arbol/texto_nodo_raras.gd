@@ -77,4 +77,24 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 				3:
 					return "Deja un campo de charcos (%s): los enemigos que empiecen su turno dentro quedan Mojados y Lentos." % dura
 			return ""
+		"fort_fuerza":
+			return "Ataque que da: +%s → +%s." % [_pct(a.fort_fuerza), _pct(d.fort_fuerza)]
+		"fort_turnos":
+			return "Turnos que dura: %d → %d." % [a.fort_turnos if a.fort_turnos > 0 else 3, d.fort_turnos]
+		"fort_distancia", "forma_apunte":
+			if not d.fort_distancia:
+				return ""
+			return "Ya no sale de ti: apuntas a un sitio a %s o menos y les llega a los tuyos de alrededor." % _dist(d.forma_rango)
+		"fort_sin_miedo":
+			return "Les quita el Miedo y el Débil, y no les entran mientras dura." if d.fort_sin_miedo else ""
+		"fort_furia":
+			return "Si te pilla a ti, además un %s más de daño mágico." % _pct(d.fort_furia)
+		"fort_aguante":
+			return "Al lanzarla, a cada uno un %s de su energía máxima." % _pct(d.fort_aguante)
+		"fort_aguante_campo":
+			return "En el campo: quien ACABA su turno dentro recupera un %s de su energía máxima." % _pct(d.fort_aguante_campo)
+		"fort_campo":
+			if not d.fort_campo:
+				return ""
+			return "La fuerza se queda en el suelo los turnos del efecto: quien de los tuyos empiece su turno dentro la recibe, y si acaba su turno fuera, la pierde."
 	return ""

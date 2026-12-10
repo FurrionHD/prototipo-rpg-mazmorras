@@ -497,3 +497,46 @@ _arbol_filo(
                 {"filo_final": ("set", 3), "filo_final_mult": ("set", 1.5)}, 0.5),
     N("campo_de_charcos", "Campo de charcos", "El suelo se encharca: los de dentro, mojados y lentos.",
       {"filo_campo": ("set", 3), "filo_campo_turnos": ("set", 2), "filo_campo_radio": ("set", 60.0)}, 0.5))
+
+
+# ------------------------------------------------------------------ FORTALEZA (memoria arboles-magia-fortaleza, 10/12)
+# Area de 60 a tu alrededor: a los tuyos ataque +25 % 3 turnos; 7 de mana, 2 frases. Ninguna rama pilla a menos (sin x1,2).
+# Por nivel, +1 % de ataque (buff_por_nivel.gd). A: la fuerza que se llevan; B: el CAMPO (solo vale dentro).
+
+
+def _fort(id_, nombre, sabor, cambios, p):
+    return N(id_, nombre, sabor, cambios, p)
+
+
+def _f_ancho(s):
+    return _fort("circulo_ancho_" + s, "Círculo ancho", "La fuerza llega más lejos.", {"forma_radio": ("set", 90.0)}, 0.375)
+
+
+def _f_fuerza(s):
+    return _fort("mas_fuerza_" + s, "Más fuerza", "Los brazos se llenan del todo.", {"fort_fuerza": ("set", 0.35)}, 0.5)
+
+
+def _f_dura(s):
+    return _fort("dura_mas_" + s, "Dura más", "La fuerza tarda más en irse.", {"fort_turnos": ("set", 4)}, 0.5)
+
+
+def _f_miedo(s):
+    return _fort("sin_miedo_" + s, "Sin miedo", "Con la fuerza dentro, no hay sitio para el miedo.", {"fort_sin_miedo": ("set", True)}, 0.5)
+
+
+def _f_furia(s):
+    return _fort("furia_propia_" + s, "Furia propia", "Si te la das a ti, también arde tu magia.", {"fort_furia": ("set", 0.15)}, 0.5)
+
+
+ARBOLES["fortaleza"] = _arbol_magia(
+    [_f_ancho("a"), [_f_fuerza("a"), _f_dura("a")],
+     [_fort("a_distancia", "A distancia", "No hace falta estar al lado: la mandas a donde están.",
+            {"fort_distancia": ("set", True), "forma_apunte": ("set", 3), "forma_rango": ("set", 150.0)}, 0.625), _f_miedo("a")],
+     [_fort("aguante_a", "Aguante", "Además de fuerza, aliento.", {"fort_aguante": ("set", 0.10)}, 0.5), _f_furia("a")]],
+    [_fort("campo_de_fuerza", "Campo de fuerza", "La fuerza se queda en el suelo; fuera de él, se pierde.",
+           {"fort_campo": ("set", True)}, 0.375),
+     [_fort("aguante_b", "Aguante", "Quien acaba su turno en el campo, recupera aliento.", {"fort_aguante_campo": ("set", 0.05)}, 0.5),
+      _f_fuerza("b")],
+     [_f_ancho("b"), _f_dura("b")],
+     [_f_miedo("b"), _f_furia("b")]])
+MAGIAS.add("fortaleza")
