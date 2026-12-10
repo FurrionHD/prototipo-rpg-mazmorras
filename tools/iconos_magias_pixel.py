@@ -149,7 +149,12 @@ from iconos_magias_rocio import ROCIO, REPES_ROCIO  # noqa: E402
 from iconos_magias_descarga import DESCARGA, REPES_DESCARGA  # noqa: E402
 from iconos_magias_vendaje import VENDAJE, REPES_VENDAJE  # noqa: E402
 REPES.update({"brasa": REPES_BRASA, "rocio": REPES_ROCIO, "descarga": REPES_DESCARGA, "vendaje_de_luz": REPES_VENDAJE})
-MAGIAS = [PULSO, LUZ, BRASA, ROCIO, DESCARGA, VENDAJE]
+from iconos_magias_andanada import ANDANADA, REPES_ANDANADA  # noqa: E402
+from iconos_magias_arcano import ARCANO, REPES_ARCANO  # noqa: E402
+from iconos_magias_rayo import RAYO, REPES_RAYO  # noqa: E402
+from iconos_magias_torrente import TORRENTE, REPES_TORRENTE  # noqa: E402
+REPES.update({"bola_fuego": REPES_ANDANADA, "pulso_arcano": REPES_ARCANO, "rayo": REPES_RAYO, "chorro_agua": REPES_TORRENTE})
+MAGIAS = [PULSO, LUZ, BRASA, ROCIO, DESCARGA, VENDAJE, ANDANADA, ARCANO, RAYO, TORRENTE]
 
 
 # ------------------------------------------------------------------ salida

@@ -6,7 +6,8 @@ extends "res://tools/unitarias/caso.gd"
 const UI_ARBOL = preload("res://scripts/ui/arbol_mejoras_ui.gd")
 const CON_ICONOS := ["res://resources/spells/pulso_menor.tres", "res://resources/spells/luz_restauradora.tres",
 	"res://resources/spells/brasa.tres", "res://resources/spells/rocio.tres", "res://resources/spells/descarga.tres",
-	"res://resources/spells/vendaje_de_luz.tres"]
+	"res://resources/spells/vendaje_de_luz.tres", "res://resources/spells/bola_fuego.tres", "res://resources/spells/pulso_arcano.tres",
+	"res://resources/spells/rayo.tres", "res://resources/spells/chorro_agua.tres"]
 
 
 func test_cada_nodo_tiene_su_icono() -> void:
