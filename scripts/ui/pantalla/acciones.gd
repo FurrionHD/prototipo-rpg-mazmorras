@@ -369,6 +369,7 @@ func _golpe_basico(obj: Combatant, escala: float, nota: String, principal: bool,
 		# IMBUICION (KAN-58): el elemento de tus golpes puede prender su estado.
 		var imb: String = _pantalla._player.roll_imbue(obj)
 		_pantalla.magia.nodos_magia.filos.tras_golpe(_pantalla._player, obj, result)   # (10/12) los nodos de los Filos
+		_pantalla.magia.nodos_magia.debilidad.tras_golpe(_pantalla._player, obj)   # (10/12) Lo que pierde, lo ganas
 		if imb != "":
 			txt += "  ⚡ Causa %s a %s." % [imb, _pantalla._etq(obj)]
 		# El golpe que conecta REPONE maná (no los que fallan: hay que acertar).

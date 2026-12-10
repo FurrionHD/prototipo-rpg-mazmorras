@@ -24,6 +24,8 @@ const _TNodosFilos = preload("res://scripts/ui/magia/nodos_filos.gd")
 var filos: _TNodosFilos   # (10/12) los de los tres Filos
 const _TNodosFortaleza = preload("res://scripts/ui/magia/nodos_fortaleza.gd")
 var fortaleza: _TNodosFortaleza   # (10/12) los de Fortaleza
+const _TNodosDebilidad = preload("res://scripts/ui/magia/nodos_debilidad.gd")
+var debilidad: _TNodosDebilidad   # (10/12) los de Debilidad
 var _mag:
 	get: return _pantalla.magia
 
@@ -41,6 +43,7 @@ func _init(pantalla: Pantalla) -> void:
 	poco = _TNodosPoco.new(pantalla)
 	filos = _TNodosFilos.new(pantalla)
 	fortaleza = _TNodosFortaleza.new(pantalla)
+	debilidad = _TNodosDebilidad.new(pantalla)
 
 
 func _lanza() -> Combatant:

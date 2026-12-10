@@ -1,6 +1,6 @@
 # PRUEBA (10/12): EL ARBOL DE FORTALEZA en una pelea de verdad (memoria arboles-magia-fortaleza). El +1 % por nivel (nivel
 # 16: +40 %, con Mas fuerza +50 %), a quien le llega y con cuanta fuerza, Dura mas, Sin miedo (quita el Miedo y no entra),
-# Furia propia (solo a ti), Aguante, A distancia (a los del sitio, no a ti) y el CAMPO (dentro la recibes, al acabar tu turno
+# la Oracion corta (-33 % de turnos), Aguante, A distancia (a los del sitio, no a ti) y el CAMPO (dentro la recibes, al acabar tu turno
 # fuera la pierdes, dentro recuperas aliento). Lo comun, en arbol_magia_comun.gd.
 #   godot --headless --path . res://tools/prueba_arbol_fortaleza.tscn
 extends "res://tools/arbol_magia_comun.gd"
@@ -66,10 +66,13 @@ func _correr() -> void:
 	quien.apply_status(StatusEffects.Id.MIEDO)
 	await _lanzar(_montar(FORT, ["circulo_ancho_a", "dura_mas_a", "a_distancia", "sin_miedo_a"]), desde)
 	_ver(not quien.has_status(StatusEffects.Id.MIEDO) and quien.es_inmune(StatusEffects.Id.MIEDO), "Sin miedo: se lo quita y no le entra")
-	# FURIA PROPIA y AGUANTE
-	await _lanzar(_montar(FORT, ["circulo_ancho_a", "dura_mas_a", "sin_miedo_a", "furia_propia_a"]), desde)
-	_ver(absf(quien.status_spell_dmg_mult() - 1.15) < 0.001 and absf(cerca.status_spell_dmg_mult() - 1.0) < 0.001,
-		"Furia propia: +15 %% de daño magico solo a ti (x%.2f; el de al lado x%.2f)" % [quien.status_spell_dmg_mult(), cerca.status_spell_dmg_mult()])
+	# ORACION CORTA (en vez de Furia propia): una frase, la nueva, y -33 % de turnos (con Dura mas, 4 -> 3)
+	var corta: SpellData = _montar(FORT, ["circulo_ancho_a", "dura_mas_a", "a_distancia", "oracion_corta_a"])
+	_ver(corta.frases.size() == 1 and corta.frases[0] == "Fuerza de los antiguos, colmad nuestros músculos",
+		"Oracion corta: una frase, la nueva (%s)" % str(corta.frases))
+	await _lanzar(corta, desde)
+	_ver(int(cerca.get_status(StatusEffects.Id.FORTALEZA).turns) == 3, "Oracion corta: con Dura mas, 4 -> 3 turnos (%d)" % int(cerca.get_status(StatusEffects.Id.FORTALEZA).turns))
+	# AGUANTE
 	if cerca.max_energy > 0.0:
 		cerca.current_energy = 0.0
 		await _lanzar(_montar(FORT, ["circulo_ancho_a", "dura_mas_a", "a_distancia", "aguante_a"]), desde)

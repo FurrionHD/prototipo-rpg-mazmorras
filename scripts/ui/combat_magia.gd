@@ -487,8 +487,10 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 			# EN EL MAPA, a todos los que pille la huella, cada uno con su tirada (la Debilidad).
 			for d_db in reparto_mapa:
 				estado_magia._aplicar_estado_hechizo(spell, d_db["c"])
+				nodos_magia.debilidad.tras_poner(spell, d_db["c"])   # (10/12) lo de su arbol
 				_pantalla.efectos._fx_golpe(_lanza(), d_db["c"], 0.0, false, false, int(spell.elemento),
 					CombatFX.Estilo.MALDICION, 1.0, true)
+			nodos_magia.debilidad.poner_campo(spell, punto)   # (10/12) el campo de quebranto
 		elif en_mapa and spell.forma_a_aliados and (spell.forma_apunte == CombatFormas.Apunte.ALREDEDOR or spell.fort_distancia) \
 				and spell.tipo != SpellData.TipoEfecto.CURACION and spell.imbue_tipo == 0:
 			# EN EL MAPA, a todos los tuyos que pille el circulo (la Fortaleza; con A DISTANCIA, el del sitio que apuntas).

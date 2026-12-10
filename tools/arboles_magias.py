@@ -528,15 +528,64 @@ def _f_furia(s):
     return _fort("furia_propia_" + s, "Furia propia", "Si te la das a ti, también arde tu magia.", {"fort_furia": ("set", 0.15)}, 0.5)
 
 
+# ORACION CORTA (10/12, en vez de Furia propia; el jefe: "quedaria bien para este tipo de magias de apoyo"): una frase nueva,
+# mana -35 % para siempre y -33 % de TURNOS, no de fuerza (regla oracion-corta-buffs-duracion).
+def _f_oracion(s):
+    return _fort("oracion_corta_" + s, "Oración corta", "Una frase y los brazos ya responden, aunque se canse antes.",
+                 {"frases": ("set", ["Fuerza de los antiguos, colmad nuestros músculos"]), "coste_mana": ("mult", 0.65),
+                  "fort_turnos_mult": ("set", 2.0 / 3.0)}, 0.0)
+
+
 ARBOLES["fortaleza"] = _arbol_magia(
     [_f_ancho("a"), [_f_fuerza("a"), _f_dura("a")],
      [_fort("a_distancia", "A distancia", "No hace falta estar al lado: la mandas a donde están.",
             {"fort_distancia": ("set", True), "forma_apunte": ("set", 3), "forma_rango": ("set", 150.0)}, 0.625), _f_miedo("a")],
-     [_fort("aguante_a", "Aguante", "Además de fuerza, aliento.", {"fort_aguante": ("set", 0.10)}, 0.5), _f_furia("a")]],
+     [_fort("aguante_a", "Aguante", "Además de fuerza, aliento.", {"fort_aguante": ("set", 0.10)}, 0.5), _f_oracion("a")]],
     [_fort("campo_de_fuerza", "Campo de fuerza", "La fuerza se queda en el suelo; fuera de él, se pierde.",
            {"fort_campo": ("set", True)}, 0.375),
      [_fort("aguante_b", "Aguante", "Quien acaba su turno en el campo, recupera aliento.", {"fort_aguante_campo": ("set", 0.05)}, 0.5),
       _f_fuerza("b")],
      [_f_ancho("b"), _f_dura("b")],
-     [_f_miedo("b"), _f_furia("b")]])
+     [_f_miedo("b"), _f_oracion("b")]])
 MAGIAS.add("fortaleza")
+
+
+# ------------------------------------------------------------------ DEBILIDAD (memoria arboles-magia-debilidad, 10/12)
+# Circulo de 55 a <=160; a cada uno de dentro 40 % de Debil (ataque -20 %, 3 turnos); 7 de mana, 2 frases. Por nivel, la
+# Debil quita +1 % (buff_por_nivel.gd). A LA MALDICION; B EL CAMPO DE QUEBRANTO (tipo Mortenax, con PUAS). La ORACION CORTA
+# quita un 33 % de los TURNOS, no fuerza (el jefe: "hacer los buffs mas debiles es un poco mierda").
+
+
+def _d_pega(s):
+    return N("se_pega_mejor_" + s, "Se pega mejor", "Le cuesta más quitársela de encima.", {"prob_estado": ("set", 0.60)}, 0.625)
+
+
+def _d_debil(s):
+    return N("mas_debil_" + s, "Más débil", "Los brazos le pesan todavía más.", {"deb_fuerza": ("set", 0.30)}, 0.5)
+
+
+def _d_dura(s):
+    return N("dura_mas_" + s, "Dura más", "La flaqueza no se va en un rato.", {"deb_turnos": ("set", 6)}, 0.5)
+
+
+def _d_oracion(s):
+    return N("oracion_corta_" + s, "Oración corta", "Una frase basta, aunque se pase antes.",
+             {"frases": ("set", ["Que su fuerza se le vuelva ceniza en las manos"]), "coste_mana": ("mult", 0.65),
+              "deb_turnos_mult": ("set", 2.0 / 3.0)}, 0.0)
+
+
+ARBOLES["debilidad"] = _arbol_magia(
+    [N("doble_maldicion", "Doble maldición", "Además de pegar menos, se cubre peor.", {"deb_vulnerable": ("set", True)}, 0.375),
+     [_d_pega("a"), _d_debil("a")],
+     [N("lo_que_pierde_lo_ganas", "Lo que pierde, lo ganas", "Cada golpe a un maldito te llena a ti de lo que él pierde.",
+        {"deb_roba": ("set", True)}, 0.5),
+      N("quita_mejoras", "Quita mejoras", "Lo que le cae encima también se lleva lo bueno.", {"deb_quita": ("set", 0.30)}, 0.5)],
+     [_d_dura("a"), _d_oracion("a")]],
+    [N("campo_de_quebranto", "Campo de quebranto", "El círculo se queda: quien esté dentro, se cubre peor.",
+       {"deb_campo": ("set", True)}, 0.375),
+     [N("reciben_mas", "Reciben más", "Dentro, todo les entra más hondo.", {"deb_recibe": ("set", 0.15)}, 0.5),
+      N("circulo_ancho", "Círculo ancho", "El quebranto se extiende.", {"forma_radio": ("set", 80.0)}, 0.375)],
+     [N("golpes_que_cargan", "Golpes que cargan", "Cada golpe ahí dentro despierta algo bajo el suelo.",
+        {"deb_cargas": ("set", 8), "deb_puas_dano": ("set", 19.11 * 1.5)}, 0.5), _d_debil("b")],
+     [_d_dura("b"), _d_oracion("b")]])
+MAGIAS.add("debilidad")

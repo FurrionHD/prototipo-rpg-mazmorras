@@ -87,23 +87,23 @@ id = &"aguante_a"
 nombre = "Aguante"
 descripcion = "Además de fuerza, aliento."
 padres = Array[StringName]([&"a_distancia", &"sin_miedo_a"])
-excluye = Array[StringName]([&"furia_propia_a"])
+excluye = Array[StringName]([&"oracion_corta_a"])
 nivel_min = 5
 dominio = 1200
 oro = 640000
 cambios = {"fort_aguante": ["set", 0.1], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
 
-[sub_resource type="Resource" id="NM_for_furia_propia_a"]
+[sub_resource type="Resource" id="NM_for_oracion_corta_a"]
 script = ExtResource("nodo_mejora")
-id = &"furia_propia_a"
-nombre = "Furia propia"
-descripcion = "Si te la das a ti, también arde tu magia."
+id = &"oracion_corta_a"
+nombre = "Oración corta"
+descripcion = "Una frase y los brazos ya responden, aunque se canse antes."
 padres = Array[StringName]([&"a_distancia", &"sin_miedo_a"])
 excluye = Array[StringName]([&"aguante_a"])
 nivel_min = 5
 dominio = 1200
 oro = 640000
-cambios = {"fort_furia": ["set", 0.15], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"frases": ["set", ["Fuerza de los antiguos, colmad nuestros músculos"]], "coste_mana": ["mult", 0.65], "fort_turnos_mult": ["set", 0.666667], "potencia": ["presupuesto", 0.0], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_for_aguante_b"]
 script = ExtResource("nodo_mejora")
@@ -159,30 +159,30 @@ id = &"sin_miedo_b"
 nombre = "Sin miedo"
 descripcion = "Con la fuerza dentro, no hay sitio para el miedo."
 padres = Array[StringName]([&"circulo_ancho_b", &"dura_mas_b"])
-excluye = Array[StringName]([&"furia_propia_b"])
+excluye = Array[StringName]([&"oracion_corta_b"])
 nivel_min = 5
 dominio = 1200
 oro = 640000
 cambios = {"fort_sin_miedo": ["set", true], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
 
-[sub_resource type="Resource" id="NM_for_furia_propia_b"]
+[sub_resource type="Resource" id="NM_for_oracion_corta_b"]
 script = ExtResource("nodo_mejora")
-id = &"furia_propia_b"
-nombre = "Furia propia"
-descripcion = "Si te la das a ti, también arde tu magia."
+id = &"oracion_corta_b"
+nombre = "Oración corta"
+descripcion = "Una frase y los brazos ya responden, aunque se canse antes."
 padres = Array[StringName]([&"circulo_ancho_b", &"dura_mas_b"])
 excluye = Array[StringName]([&"sin_miedo_b"])
 nivel_min = 5
 dominio = 1200
 oro = 640000
-cambios = {"fort_furia": ["set", 0.15], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"frases": ["set", ["Fuerza de los antiguos, colmad nuestros músculos"]], "coste_mana": ["mult", 0.65], "fort_turnos_mult": ["set", 0.666667], "potencia": ["presupuesto", 0.0], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_for_linea_6"]
 script = ExtResource("nodo_mejora")
 id = &"linea_6"
 nombre = "Nivel 6"
 descripcion = "La misma técnica, cada vez más afinada."
-padres = Array[StringName]([&"aguante_a", &"furia_propia_a", &"sin_miedo_b", &"furia_propia_b"])
+padres = Array[StringName]([&"aguante_a", &"oracion_corta_a", &"sin_miedo_b", &"oracion_corta_b"])
 excluye = Array[StringName]([])
 nivel_min = 6
 dominio = 1500
@@ -326,4 +326,4 @@ forma_apunte = 2
 forma_a_aliados = true
 suelo_mapa = 52
 ; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
-arbol = [SubResource("NM_for_circulo_ancho_a"), SubResource("NM_for_campo_de_fuerza"), SubResource("NM_for_mas_fuerza_a"), SubResource("NM_for_dura_mas_a"), SubResource("NM_for_a_distancia"), SubResource("NM_for_sin_miedo_a"), SubResource("NM_for_aguante_a"), SubResource("NM_for_furia_propia_a"), SubResource("NM_for_aguante_b"), SubResource("NM_for_mas_fuerza_b"), SubResource("NM_for_circulo_ancho_b"), SubResource("NM_for_dura_mas_b"), SubResource("NM_for_sin_miedo_b"), SubResource("NM_for_furia_propia_b"), SubResource("NM_for_linea_6"), SubResource("NM_for_linea_7"), SubResource("NM_for_linea_8"), SubResource("NM_for_linea_9"), SubResource("NM_for_linea_10"), SubResource("NM_for_linea_11"), SubResource("NM_for_linea_12"), SubResource("NM_for_linea_13"), SubResource("NM_for_linea_14"), SubResource("NM_for_linea_15"), SubResource("NM_for_linea_16")]
+arbol = [SubResource("NM_for_circulo_ancho_a"), SubResource("NM_for_campo_de_fuerza"), SubResource("NM_for_mas_fuerza_a"), SubResource("NM_for_dura_mas_a"), SubResource("NM_for_a_distancia"), SubResource("NM_for_sin_miedo_a"), SubResource("NM_for_aguante_a"), SubResource("NM_for_oracion_corta_a"), SubResource("NM_for_aguante_b"), SubResource("NM_for_mas_fuerza_b"), SubResource("NM_for_circulo_ancho_b"), SubResource("NM_for_dura_mas_b"), SubResource("NM_for_sin_miedo_b"), SubResource("NM_for_oracion_corta_b"), SubResource("NM_for_linea_6"), SubResource("NM_for_linea_7"), SubResource("NM_for_linea_8"), SubResource("NM_for_linea_9"), SubResource("NM_for_linea_10"), SubResource("NM_for_linea_11"), SubResource("NM_for_linea_12"), SubResource("NM_for_linea_13"), SubResource("NM_for_linea_14"), SubResource("NM_for_linea_15"), SubResource("NM_for_linea_16")]

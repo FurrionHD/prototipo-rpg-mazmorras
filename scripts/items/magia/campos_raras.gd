@@ -52,3 +52,27 @@ extends Resource
 @export var fort_aguante_campo: float = 0.0
 # CAMPO DE FUERZA: la fuerza se queda en el suelo los turnos del efecto; SOLO vale dentro (si sales, se pierde).
 @export var fort_campo: bool = false
+# ORACION CORTA (el jefe 10/12: "quedaria bien para este tipo de magias de apoyo"; regla oracion-corta-buffs-duracion): los
+# turnos x esto AL FINAL (redondeado: 3 -> 2, 4 -> 3).
+@export var fort_turnos_mult: float = 1.0
+
+# --- DEBILIDAD (memoria arboles-magia-debilidad; los lee scripts/ui/magia/nodos_debilidad.gd) ---
+# LO QUE QUITA la Debil (ataque -20 %); Mas debil la sube, la Oracion corta la baja y buff_por_nivel le suma +1 % por nivel.
+@export var deb_fuerza: float = 0.20
+# DURA MAS: los turnos (0 = los del estado, 3); tambien los del campo.
+@export var deb_turnos: int = 0
+# DOBLE MALDICION: ademas Vulnerable (-20 % de defensa). LO QUE PIERDE, LO GANAS: quien pega a un maldito gana Fuerza robada.
+@export var deb_vulnerable: bool = false
+@export var deb_roba: bool = false
+# QUITA MEJORAS: probabilidad de quitarle una de sus mejoras al caerle.
+@export var deb_quita: float = 0.0
+# EL CAMPO DE QUEBRANTO: el circulo se queda los turnos del efecto; los de dentro, -20 % de defensa (Vulnerable) y, con
+# RECIBEN MAS, un deb_recibe mas de todo el daño. GOLPES QUE CARGAN: cada golpe a uno de dentro, una carga; con deb_cargas
+# salen PUAS DEL SUELO a todos los de dentro, de deb_puas_dano de daño de magia (sube x1,4 por nivel, como las de daño).
+@export var deb_campo: bool = false
+@export var deb_recibe: float = 0.0
+@export var deb_cargas: int = 0
+@export var deb_puas_dano: float = 0.0
+# ORACION CORTA de la Debilidad (el jefe: "en vez de hacerlo mas debil reduce su duracion en un 33 %": con Dura mas 6 -> 4):
+# los turnos se multiplican por esto AL FINAL (redondeado; 3 -> 2).
+@export var deb_turnos_mult: float = 1.0

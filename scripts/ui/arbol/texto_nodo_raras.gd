@@ -77,6 +77,10 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 				3:
 					return "Deja un campo de charcos (%s): los enemigos que empiecen su turno dentro quedan Mojados y Lentos." % dura
 			return ""
+		"fort_turnos_mult":
+			if d.fort_turnos_mult >= 1.0:
+				return ""
+			return "Dura un %s menos de turnos (redondeado): 3 → 2, con Dura más 4 → 3." % _pct(1.0 - d.fort_turnos_mult)
 		"fort_fuerza":
 			return "Ataque que da: +%s → +%s." % [_pct(a.fort_fuerza), _pct(d.fort_fuerza)]
 		"fort_turnos":
@@ -97,4 +101,28 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 			if not d.fort_campo:
 				return ""
 			return "La fuerza se queda en el suelo los turnos del efecto: quien de los tuyos empiece su turno dentro la recibe, y si acaba su turno fuera, la pierde."
+		"deb_fuerza":
+			return "Ataque que le quita la Débil: -%s → -%s." % [_pct(a.deb_fuerza), _pct(d.deb_fuerza)]
+		"deb_turnos":
+			return "Turnos que dura (también el campo): %d → %d." % [a.deb_turnos if a.deb_turnos > 0 else 3, d.deb_turnos]
+		"deb_turnos_mult":
+			if d.deb_turnos_mult >= 1.0:
+				return ""
+			return "Dura un %s menos de turnos (redondeado): con Dura más, 6 → 4." % _pct(1.0 - d.deb_turnos_mult)
+		"deb_vulnerable":
+			return "Además de la Débil, le pone Vulnerable (-20 % de defensa)." if d.deb_vulnerable else ""
+		"deb_roba":
+			return "Quien de los tuyos golpea a un maldito gana Fuerza robada (+5 % de ataque, hasta 3 veces, 2 turnos)." if d.deb_roba else ""
+		"deb_quita":
+			return "Un %s de probabilidad de quitarle una de sus mejoras al caerle." % _pct(d.deb_quita)
+		"deb_campo":
+			if not d.deb_campo:
+				return ""
+			return "El círculo se queda en el suelo los turnos del efecto: los enemigos que estén dentro tienen un 20 % menos de defensa (Vulnerable); al salir se les va."
+		"deb_recibe":
+			return "Dentro del campo, reciben un %s más de todo el daño." % _pct(d.deb_recibe)
+		"deb_cargas", "deb_puas_dano":
+			if d.deb_cargas <= 0:
+				return ""
+			return "Cada golpe a uno de dentro carga el campo; con %d SALEN PÚAS DEL SUELO a todos los de dentro (daño de magia: como una bola de la Andanada x1,5, sube con el nivel)." % d.deb_cargas
 	return ""

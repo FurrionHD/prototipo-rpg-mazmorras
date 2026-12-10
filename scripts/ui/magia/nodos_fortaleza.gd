@@ -27,6 +27,12 @@ func _init(pantalla: Pantalla) -> void:
 	_pantalla = pantalla
 
 
+# Los turnos que dura (Dura mas, y la Oracion corta le quita un 33 %).
+static func turnos(spell: SpellData) -> int:
+	var base: int = spell.fort_turnos if spell.fort_turnos > 0 else int(StatusEffects.def(StatusEffects.Id.FORTALEZA).get("turns", 3))
+	return maxi(1, roundi(float(base) * spell.fort_turnos_mult))
+
+
 func aliados(spell: SpellData, lanza: Combatant, punto: Variant) -> Array:
 	if not spell.fort_distancia or not (punto is Vector2) or _tm == null:
 		return _tm.hechizos_mapa.aliados_hechizo(spell, lanza)
@@ -43,8 +49,8 @@ func tras_poner(spell: SpellData, c: Combatant, del_campo: bool = false) -> void
 	if inst == null:
 		return
 	inst.extras["m_atk_mult"] = 1.0 + spell.fort_fuerza
-	if spell.fort_turnos > 0 and not del_campo:
-		inst.turns = spell.fort_turnos
+	if not del_campo and (spell.fort_turnos > 0 or spell.fort_turnos_mult < 1.0):
+		inst.turns = turnos(spell)
 	if spell.fort_sin_miedo:
 		inst.extras["sin_miedo"] = true
 		c.quitar_estado(StatusEffects.Id.MIEDO)
@@ -60,13 +66,13 @@ func tras_poner(spell: SpellData, c: Combatant, del_campo: bool = false) -> void
 func poner_campo(spell: SpellData, lanza: Combatant) -> void:
 	if not spell.fort_campo or _pantalla._espejo or lanza == null or _tm == null or _tm.cuerpo_de(lanza) == null:
 		return
-	var turnos: int = spell.fort_turnos if spell.fort_turnos > 0 else int(StatusEffects.def(StatusEffects.Id.FORTALEZA).get("turns", 3))
+	var t: int = turnos(spell)
 	var f = CombatFormas.circulo(_tm.pies_de(lanza), spell.forma_radio)
 	f.apertura = ESTILO_PROVISIONAL
 	var clase: int = _tm.charcos.CLASE_SAVIA
 	_n += 1
 	var clave: String = _tm.charcos.clave_charco(clase, _tm.huellas_red._cod(lanza)) + "_fuerza%d" % _n
-	_tm._charcos[clave] = {"dueno": lanza, "f": f, "turnos": turnos, "max": turnos, "ab": AbilityData.new(), "clase": clase,
+	_tm._charcos[clave] = {"dueno": lanza, "f": f, "turnos": t, "max": t, "ab": AbilityData.new(), "clase": clase,
 		"jugador": true, "grande": "campo_fuerza", "spell": spell}
 	_tm.huellas_red._anotar_huella_red(lanza, clase, f, 1.0)
 	_tm.charcos_vista._charco_visible(clave, f, 1.0, lanza)

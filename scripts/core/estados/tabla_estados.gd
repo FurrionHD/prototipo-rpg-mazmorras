@@ -655,6 +655,13 @@ static var DEFS: Dictionary = {
 		"turns": 999, "debuff": true, "con_extras": true, "de_la_pelea": true,
 		"descripcion": "Una corona de runas que se va llenando con cada golpe. Cuando está entera, el siguiente la revienta.",
 	},
+	# (10/12) FUERZA ROBADA (Debilidad: Lo que pierde, lo ganas): el que pega a un maldito se queda con algo de su fuerza.
+	# ICONO PROVISIONAL (copia del de Fortaleza) hasta la lamina con el jefe.
+	StatusEffects.Id.FUERZA_ROBADA: {
+		"id": StatusEffects.Id.FUERZA_ROBADA, "nombre": "Fuerza robada", "icono": "😤", "color": Color(0.75, 0.55, 0.9),
+		"turns": 2, "stack_mode": "merge", "max_stacks": 3, "atk_mult": 1.05,
+		"descripcion": "Lo que el maldito pierde, se lo queda el que le pega.",
+	},
 	StatusEffects.Id.GARFIOS: {
 		"id": StatusEffects.Id.GARFIOS, "nombre": "Garfios", "icono": "🪝", "color": Color(0.85, 0.3, 0.3),
 		"turns": 999, "debuff": true, "con_extras": true, "de_la_pelea": true,
