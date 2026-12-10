@@ -154,7 +154,12 @@ from iconos_magias_arcano import ARCANO, REPES_ARCANO  # noqa: E402
 from iconos_magias_rayo import RAYO, REPES_RAYO  # noqa: E402
 from iconos_magias_torrente import TORRENTE, REPES_TORRENTE  # noqa: E402
 REPES.update({"bola_fuego": REPES_ANDANADA, "pulso_arcano": REPES_ARCANO, "rayo": REPES_RAYO, "chorro_agua": REPES_TORRENTE})
-MAGIAS = [PULSO, LUZ, BRASA, ROCIO, DESCARGA, VENDAJE, ANDANADA, ARCANO, RAYO, TORRENTE]
+from iconos_magias_filos import FILO_ARD, FILO_FUL, FILO_TOR, REPES_FILOS  # noqa: E402
+from iconos_magias_buffs import FORTALEZA, DEBILIDAD, REPES_FORTALEZA, REPES_DEBILIDAD  # noqa: E402
+REPES.update(REPES_FILOS)
+REPES.update({"fortaleza": REPES_FORTALEZA, "debilidad": REPES_DEBILIDAD})
+MAGIAS = [PULSO, LUZ, BRASA, ROCIO, DESCARGA, VENDAJE, ANDANADA, ARCANO, RAYO, TORRENTE, FILO_ARD, FILO_FUL, FILO_TOR,
+          FORTALEZA, DEBILIDAD]
 
 
 # ------------------------------------------------------------------ salida

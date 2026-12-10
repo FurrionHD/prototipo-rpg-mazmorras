@@ -656,7 +656,7 @@ static var DEFS: Dictionary = {
 		"descripcion": "Una corona de runas que se va llenando con cada golpe. Cuando está entera, el siguiente la revienta.",
 	},
 	# (10/12) FUERZA ROBADA (Debilidad: Lo que pierde, lo ganas): el que pega a un maldito se queda con algo de su fuerza.
-	# ICONO PROVISIONAL (copia del de Fortaleza) hasta la lamina con el jefe.
+	# Su icono (el brazo con la fuerza violeta que le llega), aprobado por el jefe (tools/iconos_magias_buffs.py).
 	StatusEffects.Id.FUERZA_ROBADA: {
 		"id": StatusEffects.Id.FUERZA_ROBADA, "nombre": "Fuerza robada", "icono": "😤", "color": Color(0.75, 0.55, 0.9),
 		"turns": 2, "stack_mode": "merge", "max_stacks": 3, "atk_mult": 1.05,
