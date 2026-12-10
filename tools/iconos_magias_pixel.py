@@ -144,7 +144,12 @@ REPES = {"pulso_menor": {"rebote_a": "rebote_i", "atraviesa_4": "atraviesa", "im
                          "aturde_d": "aturde_e", "disipar_4": "disipar", "empujon_4": "empujon"}}
 from iconos_magias_luz import LUZ, REPES_LUZ  # noqa: E402
 REPES["luz_restauradora"] = REPES_LUZ
-MAGIAS = [PULSO, LUZ]
+from iconos_magias_brasa import BRASA, REPES_BRASA  # noqa: E402
+from iconos_magias_rocio import ROCIO, REPES_ROCIO  # noqa: E402
+from iconos_magias_descarga import DESCARGA, REPES_DESCARGA  # noqa: E402
+from iconos_magias_vendaje import VENDAJE, REPES_VENDAJE  # noqa: E402
+REPES.update({"brasa": REPES_BRASA, "rocio": REPES_ROCIO, "descarga": REPES_DESCARGA, "vendaje_de_luz": REPES_VENDAJE})
+MAGIAS = [PULSO, LUZ, BRASA, ROCIO, DESCARGA, VENDAJE]
 
 
 # ------------------------------------------------------------------ salida
@@ -162,7 +167,8 @@ def lamina(magia):
     d.text((20, 10), nombre_m, fill=(240, 200, 110), font=fuente_t)
     for j, (rama, nodos) in enumerate(ramas):
         y = 40 + j * alto
-        d.text((20, y), rama, fill=(200, 180, 240), font=fuente)
+        if len(rama) > 1:   # (las de una letra solo separan filas: no son el nombre de la rama)
+            d.text((20, y), rama, fill=(200, 180, 240), font=fuente)
         for k, (_clave, nombre, fn) in enumerate(nodos):
             x = 20 + k * col
             ic = icono(_n(fn)())
