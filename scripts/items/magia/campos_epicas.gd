@@ -15,3 +15,18 @@ extends Resource
 @export var sin_pisar: bool = false
 # SEGUNDA OLA: al empezar tu turno siguiente la franja vuelve a romper donde la tiraste, con este multiplicador (0 = no).
 @export var segunda_ola: float = 0.0
+
+# --- VENABLO DE TORMENTA (memoria arboles-magia-venablo; los lee scripts/ui/magia/nodos_venablo.gd) ---
+# REMATE: este tanto mas a los que esten por debajo del 30 % de su vida.
+@export var remate: float = 0.0
+# CARGA DE ATURDIDO: cargas de Aturdido (por su barra) por cada lanza que entra.
+@export var carga_aturde: int = 0
+# PARARRAYOS: las lanzas de despues de la primera pegan este tanto mas al que este Electrizado.
+@export var pararrayos: float = 0.0
+# LANZA CLAVADA: la ultima se queda clavada un turno: al empezar el suyo, chispa de rayo (este tanto de una lanza) a los pegados.
+@export var lanza_clavada: float = 0.0
+# TRUENO FINAL: si todas las lanzas aciertan al mismo, trueno chico alrededor de el (este tanto de una lanza a todos los de dentro).
+@export var trueno_final: float = 0.0
+# LANZA DEL CIELO (la Oracion larga): caen del cielo sobre el que elijas, a cualquier distancia. Con Atraviesa, la segunda parte
+# va al de al lado mas cercano (no hay "de detras").
+@export var lanza_cielo: bool = false

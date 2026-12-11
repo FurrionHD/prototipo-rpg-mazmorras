@@ -27,8 +27,8 @@ func _lanza() -> Combatant:
 
 # ATRAVIESA: al reparto del mapa (solo el primero que se cruza) le suma los de detras en la linea, con lo suyo cada uno.
 func atraviesa(spell: SpellData, reparto: Array, punto: Variant) -> Array:
-	if spell.atraviesa.is_empty() or reparto.is_empty() or not (punto is Vector2):
-		return reparto
+	if spell.atraviesa.is_empty() or reparto.is_empty() or not (punto is Vector2) or spell.lanza_cielo:
+		return reparto   # (11/12) desde el cielo no hay "de detras": lo hace nodos_venablo.reparto
 	var primero: Combatant = reparto[0]["c"]
 	var esc0: float = float(reparto[0]["escala"])
 	var out: Array = reparto.duplicate()

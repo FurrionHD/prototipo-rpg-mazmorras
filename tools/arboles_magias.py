@@ -655,3 +655,37 @@ ARBOLES["mar_de_brasas"] = _arbol_magia(
       _sin_pisar_mar("b")],
      [_larga_mar("b")]])
 MAGIAS.add("mar_de_brasas")
+
+
+# ============================================================
+# VENABLO DE TORMENTA (11/12, epica de 2 frases; memoria arboles-magia-venablo; el jefe: "Si, asi"). Frases nuevas en la ficha.
+# A LANZA UNICA (todo en un golpe) | B TRES LANZAS (mas tiradas). Nv5 comunes que se excluyen: la LANZA DEL CIELO (la ORACION
+# LARGA, idea del jefe: una frase mas a cambio de algo god) | Jabalina larga. Campos nuevos en campos_epicas.gd.
+def _cielo_ven(s):
+    return N("lanza_del_cielo_" + s, "Lanza del cielo", "Ya no hace falta verle: el cielo sabe dónde está.",
+             {"frases": ("set", ["Ni una chispa para nadie más", "Que todo el cielo caiga en una lanza",
+                                 "Y que el trueno lo diga dos veces"]),
+              "coste_mana": ("mult", 1.3), "lanza_cielo": ("set", True), "forma": ("set", 0), "forma_apunte": ("set", 3),
+              "forma_radio": ("set", 8.0), "forma_rango": ("set", 2000.0), "forma_iman": ("set", 36.0),
+              "forma_solo_primero": ("set", False), "suelo_mapa": ("set", 45)}, 0.0)   # 45 = el rayo que cae del cielo (el del Rayo)
+
+
+def _larga_ven(s):
+    return N("jabalina_larga_" + s, "Jabalina larga", "La mano lanza más lejos y el rayo la sigue.",
+             {"forma_radio": ("set", 250.0)}, 0.75)
+
+
+ARBOLES["venablo_de_tormenta"] = _arbol_magia(
+    [N("lanza_unica", "Lanza única", "Todo el cielo en una sola.", {"hits": ("set", 1), "dano_base": ("mult", 2.2)}, 0.375),
+     [N("remate", "Remate", "Al que ya se tambalea, el cielo no le perdona.", {"remate": ("set", 0.40)}, 0.5),
+      N("contra_lo_grande", "Contra lo grande", "Cuanto más grande, más fuerte cae.", {"contra_grande": ("set", 0.30)}, 0.5)],
+     [N("empuje", "Empuje", "La lanza lo echa atrás de un golpe.", {"forma_tiron": ("set", -40.0)}, 0.5),
+      N("carga_de_aturdido", "Carga de aturdido", "Cada lanza le deja temblando.", {"carga_aturde": ("set", 1)}, 0.5)],
+     [_cielo_ven("a"), _larga_ven("a")]],
+    [N("tres_lanzas", "Tres lanzas", "Una más, aunque cada una pese algo menos.", {"hits": ("add", 1), "dano_base": ("mult", 0.7)}, 0.375),
+     [N("atraviesa", "Atraviesa", "No se para en el primero.", {"atraviesa": ("set", [0.5])}, 0.375),
+      N("pararrayos", "Pararrayos", "Donde ya hay rayo, el rayo vuelve.", {"pararrayos": ("set", 0.30)}, 0.5)],
+     [N("lanza_clavada", "Lanza clavada", "La última se queda dentro, chisporroteando.", {"lanza_clavada": ("set", 0.30)}, 0.5),
+      N("trueno_final", "Trueno final", "Si todas caen en el mismo, el cielo lo celebra.", {"trueno_final": ("set", 0.40)}, 0.5)],
+     [_cielo_ven("b"), _larga_ven("b")]])
+MAGIAS.add("venablo_de_tormenta")

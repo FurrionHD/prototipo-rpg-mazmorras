@@ -28,6 +28,8 @@ const _TNodosDebilidad = preload("res://scripts/ui/magia/nodos_debilidad.gd")
 var debilidad: _TNodosDebilidad   # (10/12) los de Debilidad
 const _TNodosMar = preload("res://scripts/ui/magia/nodos_mar_brasas.gd")
 var mar: _TNodosMar   # (11/12) los de Mar de brasas
+const _TNodosVenablo = preload("res://scripts/ui/magia/nodos_venablo.gd")
+var venablo: _TNodosVenablo   # (11/12) los del Venablo de tormenta
 var _mag:
 	get: return _pantalla.magia
 
@@ -47,6 +49,7 @@ func _init(pantalla: Pantalla) -> void:
 	fortaleza = _TNodosFortaleza.new(pantalla)
 	debilidad = _TNodosDebilidad.new(pantalla)
 	mar = _TNodosMar.new(pantalla)
+	venablo = _TNodosVenablo.new(pantalla)
 
 
 func _lanza() -> Combatant:
@@ -60,6 +63,7 @@ func empezar(spell: SpellData, reparto: Array) -> void:
 	_en_rebote = false
 	pulso.empezar(spell, reparto)
 	poco.empezar(spell)
+	venablo.empezar(spell)
 	if spell.racha_quemados > 0.0:
 		var n: int = 0
 		for t in reparto:
@@ -70,7 +74,7 @@ func empezar(spell: SpellData, reparto: Array) -> void:
 
 # Lo que multiplica ESTE golpe a 'o'. Se mira ANTES de pegarle.
 func mult_golpe(spell: SpellData, o: Combatant) -> float:
-	var m: float = _racha * _crece * pulso.mult(spell, o) * poco.mult(spell, o) * mar.mult(spell, o)
+	var m: float = _racha * _crece * pulso.mult(spell, o) * poco.mult(spell, o) * mar.mult(spell, o) * venablo.mult(spell, o)
 	if spell.contra_estado >= 0 and spell.contra_estado_mult > 0.0 and o.has_status(spell.contra_estado):
 		m *= 1.0 + spell.contra_estado_mult
 	_tenia_rayo = o.has_status(StatusEffects.Id.RAYO)
@@ -80,6 +84,7 @@ func mult_golpe(spell: SpellData, o: Combatant) -> float:
 # Tras un golpe que ha entrado (y sus estados): el ESPASMO (al que ya estaba electrizado, cargas de Aturdido) y el
 # PARAISO DEL MAZON (su Electrizado lo deja mas facil de controlar).
 func tras_golpe(spell: SpellData, o: Combatant, dmg: float = 0.0) -> void:
+	venablo.tras_golpe(spell, o)   # (11/12) Carga de aturdido; cuenta tambien la lanza que remata (Trueno final)
 	if not o.is_alive():
 		return
 	if spell.espasmo > 0 and _tenia_rayo and not o.es_inmune(StatusEffects.Id.ATURDIDO):
@@ -260,6 +265,7 @@ func tras_hechizo(spell: SpellData, obj: Combatant, tocados: Array, punto: Varia
 	_escarcha(spell, vivos)
 	poco.tras_hechizo(spell, obj, punto, en_mapa)   # (10/12) el suelo que se queda y la bola rezagada
 	mar.tras_hechizo(spell, punto, en_mapa)   # (11/12) la Segunda ola
+	venablo.tras_hechizo(spell, obj, en_mapa)   # (11/12) Trueno final y Lanza clavada
 	if en_mapa and punto is Vector2:
 		_barrida(spell, punto, tocados)
 		_marea_que_junta(spell, punto, vivos)

@@ -305,6 +305,7 @@ func reparto_hechizo(spell: SpellData, c: Combatant, punto: Vector2) -> Array:
 			esc = lerpf(spell.forma_caida[0], spell.forma_caida[1], lejania_al_centro(f, d["c"]))
 		d["escala"] = esc
 	_pantalla.magia.nodos_magia.mar.geiser(spell, out)   # (11/12) Geiser (Mar de brasas)
+	_pantalla.magia.nodos_magia.venablo.reparto(spell, out)   # (11/12) Atraviesa desde el cielo (Venablo)
 	return out
 
 
