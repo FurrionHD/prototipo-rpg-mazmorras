@@ -66,7 +66,22 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 					return "Al acabarse los golpes, sale una Descarga en cadena desde el último que golpeó: 4 saltos al %s del rayo de un golpe del filo." % _pct(d.filo_final_mult)
 				3:
 					return "El último golpe del filo lleva otro de agua del %s del agua de un golpe del filo." % _pct(d.filo_final_mult)
+				4:
+					return "Al acabarse los golpes, cura a los tuyos a %s del último portador un %s de su vida máxima, más hasta un %s según tu Magia. Una vez por lanzamiento." % [
+						_dist(preload("res://scripts/ui/magia/nodos_filos_epicos.gd").AMANECER_RADIO), _pct(d.filo_final_mult),
+						_pct(preload("res://scripts/items/magia/formula_cura.gd").PCT_MAGIA_MAX)]
+				5:
+					return "Al acabarse los golpes, cada Cegado que golpearon recibe una carga de Miedo. Una vez por lanzamiento."
 			return ""
+		"filo_alumbra", "filo_alumbra_radio":
+			return "Cada golpe del portador cura a los tuyos a %s de él el %s del daño del golpe (como mucho, el %s de la vida máxima de cada uno)." % [
+				_dist(d.filo_alumbra_radio), _pct(d.filo_alumbra), _pct(d.filo_alumbra)]
+		"filo_a_la_vista":
+			return "Contra los Vulnerables, cada golpe añade un %s más del daño de luz del golpe." % _pct(d.filo_a_la_vista)
+		"filo_verdadero":
+			return "Contra los Cegados, un %s del daño de cada golpe entra además como daño verdadero (no lo para nada)." % _pct(d.filo_verdadero)
+		"filo_sin_avisar":
+			return "El portador entra en Sigilo al ponérselo y cada %d golpes." % d.filo_sin_avisar
 		"filo_campo", "filo_campo_radio", "filo_campo_turnos":
 			var dura: String = "%d turnos, a %s de donde apuntas" % [d.filo_campo_turnos, _dist(d.filo_campo_radio)]
 			match d.filo_campo:
@@ -76,6 +91,10 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 					return "Deja un campo de tormenta (%s): cada golpe de los tuyos a un enemigo dentro carga la tormenta; con 6, cae un rayo del 150 %% de un golpe sobre el que más golpes llevó." % dura
 				3:
 					return "Deja un campo de charcos (%s): los enemigos que empiecen su turno dentro quedan Mojados y Lentos." % dura
+				4:
+					return "Deja un campo de claridad (%s): los enemigos dentro no pueden esquivar los golpes de los tuyos ni esconderse (pierden el sigilo)." % dura
+				5:
+					return "Deja un campo de sombras (%s): cada golpe de los tuyos a un enemigo dentro le mete una carga de Miedo." % dura
 			return ""
 		"fort_turnos_mult":
 			if d.fort_turnos_mult >= 1.0:

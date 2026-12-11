@@ -6,12 +6,15 @@
 #   al_poner()    apoyo_magia: lo que pasa al ponerlo en cada portador (se apunta en el que lleva: META_FILO)
 #   tras_golpe()  acciones (basico) y golpe_hab (habilidades), tras roll_imbue: lo de cada golpe
 #   al_agotarse() textos_magia._gastar_imbue: el final (Pira, Descarga final, Ultimo golpe) y se quita lo suyo
-# (Los campos, en el paso 3.)
+# (11/12, el jefe) EL FINAL SALTA UNA VEZ POR LANZAMIENTO: todos los portadores de un lanzamiento comparten su 'lanz'; salta
+# al acabarse el ULTIMO (con el Filo para el grupo, una vez y no cuatro) o AL VOLVER A TIRARLO antes (salta ahi y el nuevo
+# empieza limpio). Lo de los Filos epicos (Radiante, Umbrio), en nodos_filos_epicos.gd.
 # Sin class_name: se usa por preload.
 # ============================================================
 extends RefCounted
 
 const Pantalla = preload("res://scripts/ui/combat.gd")
+const _Epicos = preload("res://scripts/ui/magia/nodos_filos_epicos.gd")
 
 var _pantalla: Pantalla
 const _TCampo = preload("res://scripts/ui/magia/campo_filo.gd")
@@ -25,7 +28,16 @@ func _init(pantalla: Pantalla) -> void:
 	campo = _TCampo.new(pantalla)
 
 
+var _lanz_nuevo: Dictionary = {}   # el lanzamiento que se esta poniendo (lo empieza portadores, lo usa al_poner)
+
+
+func _nuevo_lanz(spell: SpellData) -> Dictionary:
+	return {"spell": spell, "elem": spell.elemento_imbuido(), "golpeados": [], "ultimo": null, "ultimo_q": null,
+		"elem_dano": 0.0, "vivos": 0, "hecho": false, "lanza": _mag._lanza() if _mag != null else null}
+
+
 func portadores(spell: SpellData, elegido: Combatant) -> Array:
+	_lanz_nuevo = _nuevo_lanz(spell)
 	if spell.filo_grupo <= 0.0 or _pantalla.turno_mapa == null:
 		return [elegido]
 	var yo: Combatant = _mag._lanza()
@@ -45,8 +57,18 @@ const META_FILO := &"filo_magia"   # en el portador: lo de su arbol que hace fal
 func al_poner(spell: SpellData, q: Combatant) -> void:
 	if q == null:
 		return
-	q.set_meta(META_FILO, {"spell": spell, "elem": spell.elemento_imbuido(), "golpeados": [], "ultimo": null,
-		"elem_dano": 0.0})
+	# LO VUELVE A TIRAR antes de que se acabe: el final del anterior salta ya (una vez) y el nuevo empieza limpio.
+	if q.has_meta(META_FILO):
+		var viejo: Dictionary = q.get_meta(META_FILO)["lanz"]
+		q.remove_meta(META_FILO)
+		if (viejo["spell"] as SpellData).filo_presteza:
+			q.quitar_estado(StatusEffects.Id.PRESTEZA)
+		_soltar(viejo, true)
+	if _lanz_nuevo.is_empty() or _lanz_nuevo["spell"] != spell or bool(_lanz_nuevo["hecho"]):
+		_lanz_nuevo = _nuevo_lanz(spell)
+	_lanz_nuevo["vivos"] = int(_lanz_nuevo["vivos"]) + 1
+	q.set_meta(META_FILO, {"lanz": _lanz_nuevo, "golpes": 0})
+	_Epicos.al_poner(_pantalla, spell, q)
 	# ESCUDO DE AGUA: un escudo de esta parte de su vida (si ya llevaba uno mayor, ese).
 	if spell.filo_escudo > 0.0 and q.runa_escudo_agua < q.max_hp * spell.filo_escudo:
 		q.runa_escudo_agua = q.max_hp * spell.filo_escudo
@@ -63,10 +85,12 @@ func al_poner(spell: SpellData, q: Combatant) -> void:
 func tras_golpe(q: Combatant, obj: Combatant, res: Dictionary) -> void:
 	if q == null or obj == null or not q.has_meta(META_FILO) or q.imbue_usos <= 0:
 		return
-	var st: Dictionary = q.get_meta(META_FILO)
+	var por_q: Dictionary = q.get_meta(META_FILO)
+	var st: Dictionary = por_q["lanz"]   # lo del lanzamiento (compartido por sus portadores)
 	var spell: SpellData = st["spell"]
 	var d_e: float = float(res.get("dmg_imbue", 0.0))
 	st["ultimo"] = obj
+	st["ultimo_q"] = q
 	if d_e > 0.0:
 		st["elem_dano"] = d_e
 	if not (st["golpeados"] as Array).has(obj):
@@ -93,18 +117,34 @@ func tras_golpe(q: Combatant, obj: Combatant, res: Dictionary) -> void:
 	# FILO QUE CURA: parte del agua que ha hecho.
 	if spell.filo_cura > 0.0 and d_e > 0.0 and q.is_alive():
 		q.heal(d_e * spell.filo_cura)
-	q.set_meta(META_FILO, st)
+	_Epicos.tras_golpe(_pantalla, spell, q, obj, float(res.get("damage", res.get("dmg", 0.0))), d_e, por_q)
 
 
 # Se le acaban los usos al portador: el FINAL de su arbol y se quita lo suyo (la Presteza de Pies de rayo).
 func al_agotarse(q: Combatant) -> void:
 	if q == null or not q.has_meta(META_FILO):
 		return
-	var st: Dictionary = q.get_meta(META_FILO)
+	var st: Dictionary = q.get_meta(META_FILO)["lanz"]
 	q.remove_meta(META_FILO)
-	var spell: SpellData = st["spell"]
-	if spell.filo_presteza:
+	if (st["spell"] as SpellData).filo_presteza:
 		q.quitar_estado(StatusEffects.Id.PRESTEZA)
+	_soltar(st, false)
+
+
+# Un portador menos del lanzamiento: si era el ultimo (o 'ya': lo han vuelto a tirar), su FINAL, una sola vez. Sin ningun
+# golpe del lanzamiento no hay final (si no, volver a tirarlo seria un final gratis).
+func _soltar(st: Dictionary, ya: bool) -> void:
+	st["vivos"] = int(st["vivos"]) - 1
+	if bool(st["hecho"]) or not (ya or int(st["vivos"]) <= 0):
+		return
+	st["hecho"] = true
+	var spell: SpellData = st["spell"]
+	if (st["golpeados"] as Array).is_empty() or spell.filo_final <= 0:
+		return
+	if spell.filo_final >= 4:
+		_Epicos.final(_pantalla, spell, st)
+		return
+	var q: Combatant = st["ultimo_q"]
 	var d: float = float(st["elem_dano"]) * spell.filo_final_mult
 	var elem: int = int(st["elem"])
 	if d <= 0.0 or _pantalla._vivos().is_empty():
@@ -116,16 +156,16 @@ func al_agotarse(q: Combatant) -> void:
 					_golpe_de(q, g, d, elem, spell, "la pira")
 		2:   # DESCARGA FINAL: una cadena de 4 saltos desde el ultimo
 			var desde: Combatant = st["ultimo"]
-			var ya: Array = []
+			var hechos: Array = []
 			for k in 4:
 				if desde == null or _pantalla.turno_mapa == null:
 					break
 				var sig: Combatant = desde if k == 0 and desde.is_alive() else \
-					_pantalla.turno_mapa.hechizos_mapa.siguiente_en_cadena(desde, ya, 75.0)
+					_pantalla.turno_mapa.hechizos_mapa.siguiente_en_cadena(desde, hechos, 75.0)
 				if sig == null:
 					break
 				_golpe_de(q, sig, d, elem, spell, "la descarga")
-				ya.append(sig)
+				hechos.append(sig)
 				desde = sig
 		3:   # ULTIMO GOLPE: uno de agua de mas al ultimo
 			var u: Combatant = st["ultimo"]

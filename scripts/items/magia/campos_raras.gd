@@ -26,11 +26,22 @@ extends Resource
 @export var filo_cura: float = 0.0
 # ESCUDO DE AGUA: al ponerlo, un escudo de agua de esta parte de su vida maxima a cada portador.
 @export var filo_escudo: float = 0.0
+# (11/12) LOS FILOS EPICOS (memoria arboles-magia-filos-epicos; los lee scripts/ui/magia/nodos_filos_epicos.gd).
+# FILO QUE ALUMBRA: cada golpe cura a los tuyos a filo_alumbra_radio del portador esta parte del daño (tope: 1 % de la vida
+# maxima de cada uno). A LA VISTA: contra los Vulnerables, este % de mas del elemento del golpe. GOLPE EN LA OSCURIDAD: contra
+# los Cegados, esta parte del golpe ademas como daño verdadero. SIN AVISAR: Sigilo al ponerlo y cada tantos golpes.
+@export var filo_alumbra: float = 0.0
+@export var filo_alumbra_radio: float = 60.0
+@export var filo_a_la_vista: float = 0.0
+@export var filo_verdadero: float = 0.0
+@export var filo_sin_avisar: int = 0
 # EL FINAL (cuando se agotan los usos): 1 PIRA FINAL (cada quemado que golpeo revienta), 2 DESCARGA FINAL (una cadena desde
 # el ultimo), 3 ULTIMO GOLPE (uno de agua de mas). filo_final_mult = cuanto, sobre el daño de elemento de un golpe del filo.
+# (11/12) 4 AMANECER (cura a los tuyos a 120 del ultimo portador filo_final_mult de su vida + lo de la Magia, como las curas),
+# 5 NOCHE CERRADA (una carga de Miedo a cada Cegado que golpearon). SALTA UNA VEZ POR LANZAMIENTO (nodos_filos).
 @export var filo_final: int = 0
 @export var filo_final_mult: float = 0.0
-# LOS CAMPOS (rama B): 1 BRASAS, 2 TORMENTA, 3 CHARCOS (scripts/ui/magia/campo_filo.gd). Donde apuntas, filo_campo_radio,
+# LOS CAMPOS (rama B): 1 BRASAS, 2 TORMENTA, 3 CHARCOS, 4 CLARIDAD, 5 SOMBRAS (scripts/ui/magia/campo_filo.gd). Donde apuntas, filo_campo_radio,
 # filo_campo_turnos turnos tuyos.
 @export var filo_campo: int = 0
 @export var filo_campo_radio: float = 120.0   # (10/12, el jefe: "x2 de base")

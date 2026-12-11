@@ -441,19 +441,20 @@ MAGIAS.add("chorro_agua")
 # nivel, +1 % al daño del filo (scripts/items/magia/buff_por_nivel.gd), no el presupuesto (no tienen dano_base).
 
 
-def _arbol_filo(clave, frase_grupo, elemento_n, unico_a, escudo_b, final_n, campo_n):
-    """elemento_n(s), final_n(s): constructores con sufijo; unico_a: el Nv4 de A; escudo_b: el Nv3 propio de B o None; campo_n: Nv4 de B."""
+def _arbol_filo(clave, frase_grupo, elemento_n, unico_a, escudo_b, final_n, campo_n, base_pct=0.30, base_usos=10):
+    """elemento_n(s), final_n(s): constructores con sufijo; unico_a: el Nv4 de A; escudo_b: el Nv3 propio de B o None; campo_n: Nv4 de B.
+    base_pct/base_usos: los de la magia (raras 30 % y 10; las epicas 50 % y 15): Filo hondo x1,5, grupo x0,8 usos, Mas usos x1,4."""
     hondo = N("filo_hondo", "Filo hondo", "El elemento entra hasta el hueso.",
-              {"imbue_pct": ("set", 0.45), "filo_mult": ("set", 1.2)}, 0.375)   # x1,2 PARA SIEMPRE (a uno solo)
+              {"imbue_pct": ("set", round(base_pct * 1.5, 4)), "filo_mult": ("set", 1.2)}, 0.375)   # x1,2 PARA SIEMPRE (a uno solo)
     grupo = N("filo_para_el_grupo", "Filo para el grupo", "Que lo lleven todos los que luchan a tu lado.",
-              {"filo_grupo": ("set", 60.0), "imbue_usos": ("set", 8), "coste_mana": ("mult", 1.5),
+              {"filo_grupo": ("set", 60.0), "imbue_usos": ("set", round(base_usos * 0.8)), "coste_mana": ("mult", 1.5),
                "frases": ("add", [frase_grupo])}, 0.0)
 
     def agarra(s):
         return N("agarra_mejor_" + s, "Agarra mejor", "Lo que toca, se le queda.", {"imbue_prob": ("set", 0.50)}, 0.625)
 
     def usos(s):
-        return N("mas_usos_" + s, "Más usos", "El elemento tarda más en irse del arma.", {"imbue_usos": ("set", 14)}, 0.25)
+        return N("mas_usos_" + s, "Más usos", "El elemento tarda más en irse del arma.", {"imbue_usos": ("set", round(base_usos * 1.4))}, 0.25)
 
     def alcance(s):
         return N("alcance_largo_" + s, "Alcance largo", "Llegas a los tuyos aunque estén lejos.", {"forma_rango": ("set", 220.0)}, 0.75)
@@ -497,6 +498,33 @@ _arbol_filo(
                 {"filo_final": ("set", 3), "filo_final_mult": ("set", 1.5)}, 0.5),
     N("campo_de_charcos", "Campo de charcos", "El suelo se encharca: los de dentro, mojados y lentos.",
       {"filo_campo": ("set", 3), "filo_campo_turnos": ("set", 2), "filo_campo_radio": ("set", 120.0)}, 0.5))
+
+# ------------------------------------------------------------------ LOS FILOS EPICOS (memoria arboles-magia-filos-epicos, 11/12)
+# La misma plantilla sobre su base (50 %, 15 usos); lo suyo en scripts/ui/magia/nodos_filos_epicos.gd.
+_arbol_filo(
+    "filo_radiante", "Que el sol despierte en cada acero a mi lado",
+    lambda s: N("a_la_vista_" + s, "A la vista", "Lo que ya no puede esconderse, se lleva más luz.",
+                {"filo_a_la_vista": ("set", 0.10)}, 0.5),
+    N("filo_que_alumbra", "Filo que alumbra", "Cada tajo da un poco de luz a los que están cerca.",
+      {"filo_alumbra": ("set", 0.01), "filo_alumbra_radio": ("set", 60.0)}, 0.5),
+    None,
+    lambda s: N("amanecer_" + s, "Amanecer", "Cuando la luz se va del arma, sale de golpe y cura a los tuyos.",
+                {"filo_final": ("set", 4), "filo_final_mult": ("set", 0.05)}, 0.5),
+    N("campo_de_claridad", "Campo de claridad", "Ahí dentro no hay sombra donde esconderse, ni golpe que se esquive.",
+      {"filo_campo": ("set", 4), "filo_campo_turnos": ("set", 2), "filo_campo_radio": ("set", 120.0)}, 0.5),
+    base_pct=0.50, base_usos=15)
+
+_arbol_filo(
+    "filo_umbrio", "Que la noche aceche en cada rincón",
+    lambda s: N("golpe_en_la_oscuridad_" + s, "Golpe en la oscuridad", "Al que no ve, le entra sin que nada lo pare.",
+                {"filo_verdadero": ("set", 0.10)}, 0.5),
+    N("sin_avisar", "Sin avisar", "El portador se pierde en la sombra entre golpe y golpe.", {"filo_sin_avisar": ("set", 3)}, 0.5),
+    None,
+    lambda s: N("noche_cerrada_" + s, "Noche cerrada", "Cuando la sombra se va del arma, los que no ven se quedan con miedo.",
+                {"filo_final": ("set", 5)}, 0.5),
+    N("campo_de_sombras", "Campo de sombras", "Cada golpe de los tuyos ahí dentro mete un poco de miedo.",
+      {"filo_campo": ("set", 5), "filo_campo_turnos": ("set", 2), "filo_campo_radio": ("set", 120.0)}, 0.5),
+    base_pct=0.50, base_usos=15)
 
 
 # ------------------------------------------------------------------ FORTALEZA (memoria arboles-magia-fortaleza, 10/12)

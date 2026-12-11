@@ -297,6 +297,7 @@ static func damage(attack: float, defense: float) -> float:
 #      igual que hoy) y TOPE del 75 %. Fisica y magica igual, en los dos sentidos.
 # ============================================================
 static var reglas_nuevas := false
+static var sin_esquiva_campo: Callable = Callable()   # (11/12) campo_filo.gd: (atacante, defensor) -> no puede esquivar
 # (21/11) DOS INTERRUPTORES MAS (memoria magias-valoracion-21-11). magia_suma ENCENDIDO EN EL JUEGO desde el 22/11
 # (el jefe, tras la investigacion); bakeo_suave apagado (probado: no hace falta por ahora). El simulador los cambia:
 #   magia_suma: lo que el mago GUARDA al subir de nivel (magia_base_factor) va como la base del guerrero: SUMA con lo que
@@ -646,6 +647,9 @@ static func resolve_attack(attacker: Combatant, defender: Combatant,
 		print("[maza] %s tiene la guardia abierta: este golpe no se esquiva" % defender.nombre)
 	# (02/12, Golpe sismico) SUELO TRAICIONERO: con el suelo roto bajo los pies, hasta su turno no esquiva.
 	if puede_esquivar and defender.has_meta(&"sin_esquiva"):
+		puede_esquivar = false
+	# (11/12) CAMPO DE CLARIDAD (Filo radiante): lo pone campo_filo.gd; dentro, los tuyos no fallan.
+	if puede_esquivar and sin_esquiva_campo.is_valid() and bool(sin_esquiva_campo.call(attacker, defender)):
 		puede_esquivar = false
 	# (03/12, Flecha clavadora) BLANCO FACIL: clavado no esquiva las flechas de quien lo clavo.
 	if puede_esquivar and blanco_facil(attacker, defender) > 0.0:
