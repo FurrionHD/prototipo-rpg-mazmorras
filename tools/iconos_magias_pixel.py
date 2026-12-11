@@ -160,8 +160,10 @@ REPES.update(REPES_FILOS)
 REPES.update({"fortaleza": REPES_FORTALEZA, "debilidad": REPES_DEBILIDAD})
 from iconos_magias_filos_epicos import FILO_RAD, FILO_UMB, REPES_FILOS_EPICOS  # noqa: E402
 REPES.update(REPES_FILOS_EPICOS)
+from iconos_magias_mar_brasas import MAR, REPES_MAR  # noqa: E402
+REPES.update({"mar_de_brasas": REPES_MAR})
 MAGIAS = [PULSO, LUZ, BRASA, ROCIO, DESCARGA, VENDAJE, ANDANADA, ARCANO, RAYO, TORRENTE, FILO_ARD, FILO_FUL, FILO_TOR,
-          FORTALEZA, DEBILIDAD, FILO_RAD, FILO_UMB]
+          FORTALEZA, DEBILIDAD, FILO_RAD, FILO_UMB, MAR]
 
 
 # ------------------------------------------------------------------ salida
