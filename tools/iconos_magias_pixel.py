@@ -158,8 +158,10 @@ from iconos_magias_filos import FILO_ARD, FILO_FUL, FILO_TOR, REPES_FILOS  # noq
 from iconos_magias_buffs import FORTALEZA, DEBILIDAD, REPES_FORTALEZA, REPES_DEBILIDAD  # noqa: E402
 REPES.update(REPES_FILOS)
 REPES.update({"fortaleza": REPES_FORTALEZA, "debilidad": REPES_DEBILIDAD})
+from iconos_magias_filos_epicos import FILO_RAD, FILO_UMB, REPES_FILOS_EPICOS  # noqa: E402
+REPES.update(REPES_FILOS_EPICOS)
 MAGIAS = [PULSO, LUZ, BRASA, ROCIO, DESCARGA, VENDAJE, ANDANADA, ARCANO, RAYO, TORRENTE, FILO_ARD, FILO_FUL, FILO_TOR,
-          FORTALEZA, DEBILIDAD]
+          FORTALEZA, DEBILIDAD, FILO_RAD, FILO_UMB]
 
 
 # ------------------------------------------------------------------ salida
