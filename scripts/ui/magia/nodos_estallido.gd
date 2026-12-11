@@ -169,6 +169,9 @@ func soltar_luna(spell: SpellData, quien: Combatant) -> bool:
 	else:
 		_pantalla._log_extra("🌕 %s saca la luna a mediodía: %d turnos." % [quien.nombre, TURNOS_LUNA])
 	_ver(st)
+	var s = st.get("vis")
+	if s != null and is_instance_valid(s):
+		s.salir_luna(_pantalla.turno_mapa.pies_de(quien) - Vector2(0, 22), int(st["turnos"]) > 0)   # sale de su mano
 	return true
 
 

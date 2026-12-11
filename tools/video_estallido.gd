@@ -91,8 +91,8 @@ func _correr_video() -> void:
 	sol.tira_eclipse = "res://assets/sprites/efectos/estallido_solar/eclipse_anillo.png"
 	sol.nacer(CENTRO - sol.position, t_est)
 	await _esperar_s(t_est)
-	_decir("El sol se aprieta y se queda en el cielo (3 turnos)")
-	await _esperar_s(1.6)
+	_decir("La luz se junta, nace el sol y sube al cielo (3 turnos)")
+	await _esperar_s(sol.T_NACER_TODO + 0.6)
 	# 4: tu turno siguiente: el sol estalla.
 	await _halos(sol, _TGolpe.Clase.SOL, "Tu turno: el sol vuelve a estallar (40 %)\ny cura a los tuyos de dentro")
 	# 5: la Luna de mediodia.
@@ -100,10 +100,8 @@ func _correr_video() -> void:
 	var c2 := await _recitar(luna, "Con el sol arriba, el hechizo es LUNA DE MEDIODÍA")
 	c2.disparar()
 	_decir("La luna se pone delante del sol...")
-	var t0: int = Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < 1700:
-		sol.eclipse((Time.get_ticks_msec() - t0) / 1600.0)
-		await get_tree().process_frame
+	sol.salir_luna(YO + Vector2(10, -22), true)   # sale de su mano y viaja al sol
+	await _esperar_s(sol.T_LUNA_VUELA + sol.T_LUNA_TAPA + 0.1)
 	sol.eclipse(1.0)
 	_decir("¡ECLIPSE! (3 turnos)")
 	await _esperar_s(1.4)
