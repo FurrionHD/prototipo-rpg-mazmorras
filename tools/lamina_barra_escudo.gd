@@ -52,6 +52,19 @@ func _ready() -> void:
 				et.position = Vector2(6, 15 + i * 30)
 				et.add_theme_font_size_override("font_size", 7)
 				ui.add_child(et)
+	# (11/12) la regla de todos los escudos: agua, jaula y luz tambien encima de la vida; y costra + escudo seguidos
+	for j in 4:
+		var b2 := ProgressBar.new()
+		b2.show_percentage = false
+		b2.position = Vector2(200, 26 + j * 30)
+		b2.size = Vector2(84, 14)
+		b2.max_value = 100
+		b2.value = 55
+		HudEstilo.vestir_barra(b2, HudEstilo.VIDA)
+		ui.add_child(b2)
+		if j == 3:
+			TramoEscudo.poner_costra(b2, 55.0, 100.0, 15.0)
+		TramoEscudo.poner(b2, 55.0, 100.0, 30.0, j == 1, j == 2)
 	get_window().size = Vector2i(1140, 330)
 	await get_tree().create_timer(0.5).timeout
 	if OS.get_environment("BUCLE") == "1":

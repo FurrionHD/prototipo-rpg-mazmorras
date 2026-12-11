@@ -202,7 +202,7 @@ static func golpe(c: Control, r: Rect2, w: float, fantasma: float, maximo: float
 		return
 	var a: float = snappedf(1.0 - dt / 0.45, 0.25)
 	var x1: float = r.end.x
-	var x2: float = clampf(w * fantasma / maximo, x1, w)
+	var x2: float = clampf(r.position.x + w * fantasma / maximo, x1, w)   # desde donde empieza el tramo
 	if x2 > x1:
 		c.draw_rect(Rect2(x1, r.position.y, x2 - x1, r.size.y), Color(1, 1, 1, a * 0.85))
 	if dt < 0.12:

@@ -56,9 +56,9 @@ static func poner(barra: ProgressBar, vida: float, maximo: float, escudo: float,
 				_poner(barra, "TramoEscudo", vida, maximo, escudo, MAR, MAR_BRILLO, true, Dibujo.OLAS)
 				return ("  +%.0f 💧" % escudo) if escudo > 0.0 else ""
 	if luz:   # (06/12) el ESCUDO DE LUZ: blanco dorado (el dorado ya es la capa de ambar)
-		_poner(barra, "TramoEscudo", vida, maximo, escudo, LUZ, LUZ_BRILLO)
+		_poner(barra, "TramoEscudo", vida, maximo, escudo, LUZ, LUZ_BRILLO, true)
 		return ("  +%.0f ✨" % escudo) if escudo > 0.0 else ""
-	_poner(barra, "TramoEscudo", vida, maximo, escudo, JAULA if jaula else AGUA, JAULA_BRILLO if jaula else ESPUMA)
+	_poner(barra, "TramoEscudo", vida, maximo, escudo, JAULA if jaula else AGUA, JAULA_BRILLO if jaula else ESPUMA, true)
 	return ("  +%.0f %s" % [escudo, "⚡" if jaula else "💧"]) if escudo > 0.0 else ""
 
 
@@ -114,8 +114,15 @@ func _draw() -> void:
 	var desde: float = clampf(_vida / _max, 0.0, 1.0)
 	var hasta: float = clampf((_vida + _escudo) / _max, 0.0, 1.0)
 	if _desde_izquierda:
-		desde = 0.0
-		hasta = clampf(_escudo / _max, 0.0, 1.0)
+		# REGLA (11/12, el jefe: "siempre siempre siempre"): TODO escudo va POR ENCIMA de la vida, pegado a la
+		# izquierda, y se gasta de derecha a izquierda. Si hay costra a la vez, el escudo va justo detras de ella.
+		var antes: float = 0.0
+		if name == "TramoEscudo":
+			var costra: TramoEscudo = get_parent().get_node_or_null("TramoCostra") as TramoEscudo
+			if costra != null:
+				antes = costra._escudo
+		desde = clampf(antes / _max, 0.0, 1.0)
+		hasta = clampf((antes + _escudo) / _max, 0.0, 1.0)
 	elif (_vida + _escudo) > _max:
 		# No cabe detras: se mete desde el final hacia dentro, del ancho del escudo.
 		hasta = 1.0
