@@ -162,8 +162,10 @@ from iconos_magias_filos_epicos import FILO_RAD, FILO_UMB, REPES_FILOS_EPICOS  #
 REPES.update(REPES_FILOS_EPICOS)
 from iconos_magias_mar_brasas import MAR, REPES_MAR  # noqa: E402
 REPES.update({"mar_de_brasas": REPES_MAR})
+from iconos_magias_estallido import SOL, REPES_SOL  # noqa: E402
+REPES.update({"estallido_solar": REPES_SOL})
 MAGIAS = [PULSO, LUZ, BRASA, ROCIO, DESCARGA, VENDAJE, ANDANADA, ARCANO, RAYO, TORRENTE, FILO_ARD, FILO_FUL, FILO_TOR,
-          FORTALEZA, DEBILIDAD, FILO_RAD, FILO_UMB, MAR]
+          FORTALEZA, DEBILIDAD, FILO_RAD, FILO_UMB, MAR, SOL]
 
 
 # ------------------------------------------------------------------ salida
