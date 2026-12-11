@@ -19,9 +19,8 @@ const Pantalla = preload("res://scripts/ui/combat.gd")
 const LLAMARADA := 0.40
 const CARGAS := 6
 const RAYO := 1.5
-# los campos (con borde) de charcos_vista: brasas, tormenta, charcos; (11/12) claridad y sombras PROVISIONALES (el de la luz y
-# el del quebranto) hasta que el jefe vea los suyos
-const ESTILO := {1: 19.0, 2: 21.0, 3: 20.0, 4: 15.0, 5: 23.0}
+# los campos (con borde) de charcos_vista: brasas, tormenta, charcos; (11/12) claridad y sombras (campo_dibujos_epicos.gd)
+const ESTILO := {1: 19.0, 2: 21.0, 3: 20.0, 4: 24.0, 5: 25.0}
 const ELEM := {1: Elementos.Elemento.FUEGO, 2: Elementos.Elemento.RAYO, 3: Elementos.Elemento.AGUA,
 	4: Elementos.Elemento.LUZ, 5: Elementos.Elemento.OSCURIDAD}
 const NOMBRE := ["", "brasas", "tormenta", "charcos", "claridad", "sombras"]

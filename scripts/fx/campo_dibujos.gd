@@ -11,7 +11,7 @@
 extends RefCounted
 
 const BORDE := {0: Color(1.0, 0.55, 0.18), 1: Color(0.4, 0.66, 0.9), 2: Color(0.6, 0.85, 1.0), 3: Color(1.0, 0.74, 0.3),
-	4: Color(0.62, 0.36, 0.86)}
+	4: Color(0.62, 0.36, 0.86), 5: Color(1.0, 0.93, 0.62), 6: Color(0.36, 0.26, 0.58)}
 const AMBAR := Color(1.0, 0.78, 0.34)
 const AMBAR_CLARO := Color(1.0, 0.95, 0.75)
 const QUEBRADO := Color(0.13, 0.07, 0.18)

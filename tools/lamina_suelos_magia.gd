@@ -91,6 +91,10 @@ func _correr() -> void:
 	# (10/12 tarde) VERSIONES=1: los tres suelos elegidos con su nombre, en bucle (con FOTO=<ruta>, una foto y fuera).
 	# (10/12) CAMPOS=1: los cinco campos de las raras (campo_dibujos.gd), en bucle; las cargas se encienden solas y, llenas,
 	# el quebranto saca las puas (con FOTO=<ruta>, una foto y fuera).
+	# (11/12) EPICOS=1: los campos de los Filos epicos, claridad y sombras, en sus dos versiones (con FOTO=<ruta>, una foto).
+	if OS.get_environment("EPICOS") == "1":
+		await _epicos()
+		return
 	if OS.get_environment("CAMPOS") == "1":
 		await _campos()
 		return
@@ -283,3 +287,39 @@ func _hoja(fotos: Array, ruta: String, mundo: Rect2) -> void:
 	for i in recs.size():
 		hoja.blit_rect(recs[i], Rect2i(0, 0, w, h), Vector2i((i % COLS) * w, (i / COLS) * h))
 	hoja.save_png(ruta)
+
+
+# (11/12) LOS CAMPOS DE LOS FILOS EPICOS, a su tamaño (120), en sus dos versiones, con un slime dentro.
+const _TEpicos = preload("res://scripts/fx/campo_dibujos_epicos.gd")
+
+
+func _epicos() -> void:
+	var r: float = 120.0
+	var filas: Array = [[["Claridad 1: rayos", _TSuelo.Tipo.CLARIDAD, 1], ["Claridad 2: polvo", _TSuelo.Tipo.CLARIDAD, 2]],
+		[["Sombras 1: zarcillos", _TSuelo.Tipo.SOMBRAS, 1], ["Sombras 2: ojos", _TSuelo.Tipo.SOMBRAS, 2]]]
+	var caja := Rect2()
+	var y: float = 0.0
+	for fila in filas:
+		y += r + 40.0
+		var x: float = 0.0
+		for d in fila:
+			x += r * 2.0 + 40.0
+			var c := Vector2(x, y)
+			var z = _TSuelo.crear(self, CombatFormas.circulo(c, r), d[1], int(x + y))
+			z.campo = true
+			z.set_meta(&"version", int(d[2]))
+			_rotulo(String(d[0]), c + Vector2(-60, -r - 30))
+			_slime(c + Vector2(20, 10))
+			_slime(c + Vector2(-45, -25))
+			caja = caja.merge(Rect2(c - Vector2(r, r + 34), Vector2(r, r) * 2.0 + Vector2(0, 34)))
+		y += r
+	_muneco(Vector2(caja.position.x - 40.0, caja.position.y + 200.0), Vector2.RIGHT)
+	var cam: Camera2D = get_viewport().get_camera_2d()
+	var vista: Vector2 = Vector2(get_viewport().get_visible_rect().size)
+	cam.zoom = Vector2.ONE * minf(vista.x / (caja.size.x + 220.0), vista.y / (caja.size.y + 80.0))
+	cam.position = caja.get_center() + Vector2(-50, 0)
+	if OS.get_environment("FOTO") != "":
+		await get_tree().create_timer(float(OS.get_environment("FOTO_ESPERA")) if OS.get_environment("FOTO_ESPERA") != "" else 1.2).timeout
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(OS.get_environment("FOTO"))
+		get_tree().quit(0)
