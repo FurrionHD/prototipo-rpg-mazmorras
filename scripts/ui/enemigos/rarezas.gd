@@ -218,6 +218,8 @@ func fase_de_luna(e: Combatant) -> void:
 	if not e.fases_luna or _pantalla._espejo:
 		return
 	e.fase_luna = e.turnos_luna % 4
+	if _pantalla.magia.nodos_magia.estallido.sol_arriba():   # (11/12) con tu sol en el cielo, la luna del Cazador se queda LLENA
+		e.fase_luna = Combatant.FASE_LLENA
 	e.turnos_luna += 1
 	e.apply_status(StatusEffects.Id.FASES_LUNA, 999, float(e.fase_luna))
 	_pantalla._log_extra("%s sobre %s." % [NOMBRE_FASE[e.fase_luna], _pantalla._etq(e)])

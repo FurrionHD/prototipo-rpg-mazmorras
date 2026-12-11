@@ -51,4 +51,38 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 			if not d.lanza_cielo:
 				return ""
 			return "Las lanzas caen DEL CIELO sobre el enemigo que elijas, a cualquier distancia: no las tapa nadie."
+		# --- ESTALLIDO SOLAR ---
+		"corazon_sol":
+			if d.corazon_sol <= 0.0:
+				return ""
+			return "El enemigo más cercano al centro se lleva además un segundo golpe con el %s del suyo." % _pct(d.corazon_sol)
+		"amanecer_lleno":
+			if d.amanecer_lleno <= 0.0:
+				return ""
+			return "Si pilla a 3 enemigos o más, hace un %s más a todos." % _pct(d.amanecer_lleno)
+		"contra_oscuridad":
+			if d.contra_oscuridad <= 0.0:
+				return ""
+			return "Un %s más de daño a los enemigos de oscuridad." % _pct(d.contra_oscuridad)
+		"sol_turnos":
+			if d.sol_turnos <= 0:
+				return ""
+			return "El sol se queda en el cielo %d turnos: al empezar cada turno tuyo vuelve a estallar con el %s del daño sobre los de dentro, y tus aliados que empiezan su turno dentro se curan un %s de su vida." % [
+				d.sol_turnos, _pct(d.sol_golpe), _pct(d.sol_cura)]
+		"sol_limpia":
+			if not d.sol_limpia:
+				return ""
+			return "La cura del sol sube al %s de su vida y además les quita un estado malo." % _pct(d.sol_cura)
+		"quemadura_solar":
+			if not d.quemadura_solar:
+				return ""
+			return "Cada turno que un enemigo pasa dentro del sol gana una carga de Quemadura solar: un 8 % más de daño de luz por carga, no puede ponerse en Sigilo y le quema cada turno más con las cargas. Cuando el sol se va, se queda Lento 1 turno."
+		"sol_crece":
+			if not d.sol_crece:
+				return ""
+			return "Cada estallido del sol del cielo pega más que el anterior: ×1, ×1,3 y ×1,6."
+		"luna_mediodia":
+			if not d.luna_mediodia:
+				return ""
+			return "Con tu sol arriba, el hechizo pasa a ser la LUNA DE MEDIODÍA (oscuridad, 2 frases): tu luna llena se queda 3 turnos. Sola, al empezar tu turno, golpe de noche (30 % de oscuridad) a los enemigos de dentro y tus aliados de dentro esquivan más. Con el sol: ECLIPSE, 30 % de luz y 30 % de oscuridad a los enemigos, y tus aliados de dentro se curan y esquivan más."
 	return ""

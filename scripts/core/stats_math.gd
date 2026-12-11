@@ -297,6 +297,7 @@ static func damage(attack: float, defense: float) -> float:
 #      igual que hoy) y TOPE del 75 %. Fisica y magica igual, en los dos sentidos.
 # ============================================================
 static var reglas_nuevas := false
+static var esquiva_extra_campo: Callable = Callable()   # (11/12) nodos_estallido: (defensor) -> esquiva de mas (Cobijo de la luna)
 static var sin_esquiva_campo: Callable = Callable()   # (11/12) campo_filo.gd: (atacante, defensor) -> no puede esquivar
 # (21/11) DOS INTERRUPTORES MAS (memoria magias-valoracion-21-11). magia_suma ENCENDIDO EN EL JUEGO desde el 22/11
 # (el jefe, tras la investigacion); bakeo_suave apagado (probado: no hace falta por ahora). El simulador los cambia:
@@ -577,6 +578,7 @@ static func prob_esquiva(attacker: Combatant, defender: Combatant) -> float:
 	# ROMPE el tope normal: puedes pasar del EVADE_MAX de 0.35 hasta EVADE_MAX_BUFF (0.65).
 	# Generico: hoy lo alimenta la postura del estoque, manana cualquier buff de esquiva.
 	var evasion_extra := defender.evasion_bonus + defender.status_evade_flat() + defender.luna_esquiva()   # (20/11) + la luna nueva del set Noche de luna
+	evasion_extra += float(esquiva_extra_campo.call(defender)) if esquiva_extra_campo.is_valid() else 0.0   # (11/12) Cobijo de la luna
 	var evade_cap := EVADE_MAX_BUFF if evasion_extra > 0.0 else EVADE_MAX
 	# ACIERTO del atacante mas lo que le pongan sus ESTADOS. La Ceguera va aqui en negativo, con lo
 	# que sube la esquiva del otro sin tocarsela: pega peor EL, contra todo el mundo. Como esto es la
@@ -826,6 +828,7 @@ static func resolve_magico_enemigo(attacker: Combatant, defender: Combatant, pue
 	if cubierto > 0.0:
 		defending = true
 	var evasion_extra := defender.evasion_bonus + defender.status_evade_flat() + defender.luna_esquiva()   # (20/11) + la luna nueva del set Noche de luna
+	evasion_extra += float(esquiva_extra_campo.call(defender)) if esquiva_extra_campo.is_valid() else 0.0   # (11/12) Cobijo de la luna
 	var evade_cap := EVADE_MAX_BUFF if evasion_extra > 0.0 else EVADE_MAX
 	var acierto := attacker.precision + attacker.status_precision_flat()
 	var evade_p := clampf(evade_chance(def_agi, atk_dex) - defender.evasion_penal - acierto + evasion_extra, 0.0, evade_cap)

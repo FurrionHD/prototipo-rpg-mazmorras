@@ -30,6 +30,8 @@ const _TNodosMar = preload("res://scripts/ui/magia/nodos_mar_brasas.gd")
 var mar: _TNodosMar   # (11/12) los de Mar de brasas
 const _TNodosVenablo = preload("res://scripts/ui/magia/nodos_venablo.gd")
 var venablo: _TNodosVenablo   # (11/12) los del Venablo de tormenta
+const _TNodosEstallido = preload("res://scripts/ui/magia/nodos_estallido.gd")
+var estallido: _TNodosEstallido   # (11/12) los del Estallido solar (el sol que se queda, la Luna de mediodia)
 var _mag:
 	get: return _pantalla.magia
 
@@ -50,6 +52,7 @@ func _init(pantalla: Pantalla) -> void:
 	debilidad = _TNodosDebilidad.new(pantalla)
 	mar = _TNodosMar.new(pantalla)
 	venablo = _TNodosVenablo.new(pantalla)
+	estallido = _TNodosEstallido.new(pantalla)
 
 
 func _lanza() -> Combatant:
@@ -74,7 +77,7 @@ func empezar(spell: SpellData, reparto: Array) -> void:
 
 # Lo que multiplica ESTE golpe a 'o'. Se mira ANTES de pegarle.
 func mult_golpe(spell: SpellData, o: Combatant) -> float:
-	var m: float = _racha * _crece * pulso.mult(spell, o) * poco.mult(spell, o) * mar.mult(spell, o) * venablo.mult(spell, o)
+	var m: float = _racha * _crece * pulso.mult(spell, o) * poco.mult(spell, o) * mar.mult(spell, o) * venablo.mult(spell, o) * estallido.mult(spell, o)
 	if spell.contra_estado >= 0 and spell.contra_estado_mult > 0.0 and o.has_status(spell.contra_estado):
 		m *= 1.0 + spell.contra_estado_mult
 	_tenia_rayo = o.has_status(StatusEffects.Id.RAYO)
@@ -266,6 +269,7 @@ func tras_hechizo(spell: SpellData, obj: Combatant, tocados: Array, punto: Varia
 	poco.tras_hechizo(spell, obj, punto, en_mapa)   # (10/12) el suelo que se queda y la bola rezagada
 	mar.tras_hechizo(spell, punto, en_mapa)   # (11/12) la Segunda ola
 	venablo.tras_hechizo(spell, obj, en_mapa)   # (11/12) Trueno final y Lanza clavada
+	estallido.tras_hechizo(spell, punto, en_mapa)   # (11/12) el Segundo amanecer: el sol se queda
 	if en_mapa and punto is Vector2:
 		_barrida(spell, punto, tocados)
 		_marea_que_junta(spell, punto, vivos)

@@ -1,0 +1,132 @@
+# HERRAMIENTA. EL DIBUJO DE UN ARBOL PROPUESTO (11/12, el jefe: "un dibujo con linea, nombre, descripcion"): cajas con
+# nombre y descripcion unidas por lineas, por niveles, para que lo vea entero de un vistazo antes de aprobarlo.
+#   python tools/dibujo_arbol.py <clave>     (sale en <proyecto>/material/arboles/<clave>.png)
+# Cada propuesta es un dict en PROPUESTAS: raiz {nombre, desc}, ramas A y B (nv2: un nodo; nv3, nv4: listas de opciones)
+# y comunes del Nv5. Un nodo: (nombre, descripcion[, "comun"]).
+import os
+import sys
+import textwrap
+from PIL import Image, ImageDraw, ImageFont
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FUENTE = "C:/Windows/Fonts/segoeui.ttf"
+FUENTE_B = "C:/Windows/Fonts/segoeuib.ttf"
+FONDO = (28, 26, 34)
+LINEA = (120, 116, 132)
+TEXTO = (232, 228, 240)
+GRIS = (170, 166, 182)
+COMUN = (150, 150, 160)
+
+PROPUESTAS = {
+    "estallido_solar": {
+        "raiz": ("Estallido solar", "Un sol en el sitio que eliges (hasta 180), radio 100: ×1,4 en el centro, ×0,1 en el borde. "
+                                    "40 % Vulnerable (+20 %). 15 de maná, 3 frases."),
+        "A": {"titulo": "A  ESTALLIDO (el sol de golpe)", "color": (240, 200, 70),
+              "nv2": ("Sol concentrado", "Radio 100 → 60, el borde pega ×0,6 (no ×0,1). ×1,2 para siempre (pilla a menos)."),
+              "nv3": [("Corazón del sol", "El más cercano al centro se lleva un 2.º golpe al 60 %."),
+                      ("Sol abrasador", "El Vulnerable pasa del 40 % al 75 %.")],
+              "nv4": [("Amanecer lleno", "Si pilla a 3 enemigos o más, +25 % a todos."),
+                      ("Contra la oscuridad", "+30 % a los enemigos de oscuridad.")]},
+        "B": {"titulo": "B  SEGUNDO AMANECER (Oración larga)", "color": (120, 160, 230),
+              "nv2": ("Segundo amanecer", "3 → 4 frases («Y que no se ponga hasta que yo lo diga»), daño y maná ×1,31. "
+                                          "El sol se queda en el cielo como un campo 3 turnos: al empezar tu turno estalla al 40 % "
+                                          "sobre los de dentro; tus aliados que empiezan dentro se curan un 5 %."),
+              "nv3": [("Quemadura solar", "Cada turno dentro del sol sube una carga: +8 % de daño de luz recibido por carga, sin "
+                                          "Sigilo, y quema más cada turno con las cargas. Al irse: Lento 1 turno."),
+                      ("Sol que crece", "Cada turno en el cielo estalla más fuerte: ×1, ×1,3, ×1,6.")],
+              "nv4": [("Luna de mediodía", "Con tu sol arriba el hechizo CAMBIA: Luna de mediodía, de oscuridad, 2 frases. "
+                                           "Tu luna llena se queda 3 turnos. SOLA (si el sol ya se fue): golpe de noche, 30 % "
+                                           "de oscuridad a los enemigos de dentro, y tus aliados dentro esquivan más. CON EL SOL: "
+                                           "ECLIPSE, 30 % de luz + 30 % de oscuridad a los enemigos (nunca a los tuyos) y tus "
+                                           "aliados dentro se curan y esquivan más."),
+                      ("Sol que cura", "La cura sube al 10 % y quita un estado malo.")]},
+        "nv5": [("Más alcance", "Lo lanzas más lejos: 180 → 260.", "comun"),
+                ("Sol más grande", "El estallido y el campo, más grandes: radio 100 → 125.", "comun")],
+    },
+}
+
+W_CAJA = 300
+PAD = 12
+SEP_X = 30
+SEP_Y = 46
+
+
+def _f(tam, negrita=False):
+    return ImageFont.truetype(FUENTE_B if negrita else FUENTE, tam)
+
+
+def _alto_caja(nodo):
+    lineas = textwrap.wrap(nodo[1], 37)
+    return PAD * 2 + 26 + 19 * len(lineas)
+
+
+def _caja(d, x, y, nodo, color, alto):
+    comun = len(nodo) > 2 and nodo[2] == "comun"
+    borde = COMUN if comun else color
+    d.rounded_rectangle([x, y, x + W_CAJA, y + alto], 10, fill=(40, 38, 50), outline=borde, width=3)
+    d.text((x + PAD, y + PAD - 2), nodo[0] + ("   (común)" if comun else ""), font=_f(19, True), fill=borde)
+    yy = y + PAD + 26
+    for l in textwrap.wrap(nodo[1], 37):
+        d.text((x + PAD, yy), l, font=_f(15), fill=TEXTO)
+        yy += 19
+    return (x + W_CAJA // 2, y, x + W_CAJA // 2, y + alto)   # arriba y abajo (centro)
+
+
+def dibujar(clave):
+    p = PROPUESTAS[clave]
+    cols = 4
+    ancho = cols * W_CAJA + (cols + 1) * SEP_X
+    filas = [[p["raiz"]], [p["A"]["nv2"], p["B"]["nv2"]], p["A"]["nv3"] + p["B"]["nv3"], p["A"]["nv4"] + p["B"]["nv4"], p["nv5"]]
+    altos = [max(_alto_caja(n) for n in f) for f in filas]
+    alto = sum(altos) + SEP_Y * (len(filas) + 1) + 60 + 40
+    img = Image.new("RGB", (ancho, alto), FONDO)
+    d = ImageDraw.Draw(img)
+    x_col = [SEP_X + i * (W_CAJA + SEP_X) for i in range(cols)]
+    x_a = (x_col[0] + x_col[1]) // 2
+    x_b = (x_col[2] + x_col[3]) // 2
+    centro = (ancho - W_CAJA) // 2
+    y = SEP_Y
+    # Titulos de rama
+    puestos = []
+    xs = [[centro], [x_a, x_b], x_col, x_col, [x_a, x_b] if len(p["nv5"]) == 2 else [centro]]
+    colores = [[(220, 200, 120)], [p["A"]["color"], p["B"]["color"]],
+               [p["A"]["color"]] * 2 + [p["B"]["color"]] * 2, [p["A"]["color"]] * 2 + [p["B"]["color"]] * 2, [COMUN] * 2]
+    niveles = ["", "Nv2", "Nv3", "Nv4", "Nv5"]
+    for i, fila in enumerate(filas):
+        if i == 1:
+            y_tit = y - 32
+        if niveles[i]:
+            d.text((4, y + 4), niveles[i], font=_f(14, True), fill=GRIS)
+        puestos.append([_caja(d, xs[i][k], y, n, colores[i][k], altos[i]) for k, n in enumerate(fila)])
+        y += altos[i] + SEP_Y + (50 if i == 0 else 0)
+    # Lineas en BARRA: de los de arriba baja un palo hasta una barra a media altura y de ella a cada uno de abajo.
+    def bus(arriba, abajo, col):
+        ym = (arriba[0][3] + abajo[0][1]) // 2
+        for a in arriba:
+            d.line([(a[2], a[3]), (a[2], ym)], fill=col, width=2)
+        for b in abajo:
+            d.line([(b[0], ym), (b[0], b[1])], fill=col, width=2)
+        xs_ = [a[2] for a in arriba] + [b[0] for b in abajo]
+        d.line([(min(xs_), ym), (max(xs_), ym)], fill=col, width=2)
+    bus(puestos[0], puestos[1], LINEA)
+    for k, rama in enumerate(["A", "B"]):
+        col = p[rama]["color"]
+        bus([puestos[1][k]], puestos[2][2 * k:2 * k + 2], col)
+        bus(puestos[2][2 * k:2 * k + 2], puestos[3][2 * k:2 * k + 2], col)
+    bus(puestos[3], puestos[4], LINEA)
+    # Los titulos de rama, encima de las lineas y con su fondo.
+    for x_t, rama in ((x_a, "A"), (x_b, "B")):
+        caja_t = d.textbbox((x_t, y_tit), p[rama]["titulo"], font=_f(20, True))
+        d.rectangle([caja_t[0] - 6, caja_t[1] - 4, caja_t[2] + 6, caja_t[3] + 4], fill=FONDO)
+        d.text((x_t, y_tit), p[rama]["titulo"], font=_f(20, True), fill=p[rama]["color"])
+    d.text((SEP_X, alto - 34), "Cada nivel: eliges UNO de los que cuelgan del que tienes. (común) = está en las dos ramas.",
+           font=_f(14), fill=GRIS)
+    sal = os.path.join(RAIZ, "material", "arboles")
+    os.makedirs(sal, exist_ok=True)
+    ruta = os.path.join(sal, clave + ".png")
+    img.save(ruta)
+    print("ARBOL:", ruta)
+
+
+if __name__ == "__main__":
+    dibujar(sys.argv[1] if len(sys.argv) > 1 else "estallido_solar")

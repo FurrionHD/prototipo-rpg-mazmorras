@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SpellData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/spell_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nombre = "Luna de mediodía"
+frases = Array[String](["Que se haga de noche sin que caiga el sol", "Que la sombra se ponga su corona"])
+rareza = 3
+coste_mana = 8
+dano_base = 0.0
+elemento = 5
+hits = 1
+descripcion = "La luna que sale cuando tu sol todavía está arriba (nodo Luna de mediodía del Estallido solar). No se apunta: se pone donde está tu sol. Sola, golpe de noche y cobijo para los tuyos; con el sol, eclipse."
+forma_apunte = -1

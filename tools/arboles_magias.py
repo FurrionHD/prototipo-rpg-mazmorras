@@ -691,3 +691,34 @@ ARBOLES["venablo_de_tormenta"] = _arbol_magia(
       N("trueno_final", "Trueno final", "Si todas caen en el mismo, el cielo lo celebra.", {"trueno_final": ("set", 0.40)}, 0.5)],
      [_cielo_ven("b"), _larga_ven("b")]])
 MAGIAS.add("venablo_de_tormenta")
+
+
+# ESTALLIDO SOLAR (11/12; memoria arboles-magia-estallido-solar; el jefe con el dibujo de tools/dibujo_arbol.py: "si asi
+# programalo"). A ESTALLIDO (el sol de golpe) | B SEGUNDO AMANECER (la Oracion larga: el sol se queda en el cielo; su Nv4
+# Luna de mediodia cambia el hechizo mientras esta). Comunes del Nv5: Mas alcance | Sol mas grande (radio x1,25: tambien
+# al concentrado). Campos nuevos en campos_epicas.gd; los lee scripts/ui/magia/nodos_estallido.gd.
+def _alcance_sol(s):
+    return N("mas_alcance_" + s, "Más alcance", "El sol nace más lejos de tus manos.", {"forma_rango": ("set", 260.0)}, 0.75)
+
+
+def _grande_sol(s):
+    return N("sol_mas_grande_" + s, "Sol más grande", "Que no quede sombra donde esconderse.", {"forma_radio": ("mult", 1.25)}, 0.75)
+
+
+ARBOLES["estallido_solar"] = _arbol_magia(
+    [N("sol_concentrado", "Sol concentrado", "Menos cielo, pero todo él encima.",
+       {"forma_radio": ("set", 60.0), "forma_caida": ("set", [1.4, 0.6]), "dano_base": ("mult", 1.2)}, 0.375),   # x1,2 PARA SIEMPRE
+     [N("corazon_del_sol", "Corazón del sol", "Al que está en el centro, el sol le da dos veces.", {"corazon_sol": ("set", 0.60)}, 0.5),
+      N("sol_abrasador", "Sol abrasador", "Nadie aguanta la guardia mirando al sol.", {"prob_estado": ("set", 0.75)}, 0.5)],
+     [N("amanecer_lleno", "Amanecer lleno", "Cuantos más lo miran, más quema.", {"amanecer_lleno": ("set", 0.25)}, 0.5),
+      N("contra_la_oscuridad", "Contra la oscuridad", "Lo que vive en la sombra no soporta el día.", {"contra_oscuridad": ("set", 0.30)}, 0.5)],
+     [_alcance_sol("a"), _grande_sol("a")]],
+    [N("segundo_amanecer", "Segundo amanecer", "El sol no se pone hasta que tú lo digas.",
+       {"frases": ("add", ["Y que no se ponga hasta que yo lo diga"]), "dano_base": ("mult", 1.31), "coste_mana": ("mult", 1.31),
+        "sol_turnos": ("set", 3), "sol_golpe": ("set", 0.40), "sol_cura": ("set", 0.05)}, 0.0),   # 3 -> 4 frases (x2,70 -> x3,55)
+     [N("quemadura_solar", "Quemadura solar", "Quien se queda bajo este sol acaba en carne viva.", {"quemadura_solar": ("set", True)}, 0.5),
+      N("sol_que_crece", "Sol que crece", "Cada turno arriba, más fuerte.", {"sol_crece": ("set", True)}, 0.5)],
+     [N("luna_de_mediodia", "Luna de mediodía", "Con el sol arriba, la noche también puede salir.", {"luna_mediodia": ("set", True)}, 0.375),
+      N("sol_que_cura", "Sol que cura", "Su luz cierra heridas y quema lo que sobra.", {"sol_cura": ("set", 0.10), "sol_limpia": ("set", True)}, 0.5)],
+     [_alcance_sol("b"), _grande_sol("b")]])
+MAGIAS.add("estallido_solar")

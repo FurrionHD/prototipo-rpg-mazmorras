@@ -306,6 +306,7 @@ func reparto_hechizo(spell: SpellData, c: Combatant, punto: Vector2) -> Array:
 		d["escala"] = esc
 	_pantalla.magia.nodos_magia.mar.geiser(spell, out)   # (11/12) Geiser (Mar de brasas)
 	_pantalla.magia.nodos_magia.venablo.reparto(spell, out)   # (11/12) Atraviesa desde el cielo (Venablo)
+	_pantalla.magia.nodos_magia.estallido.reparto(spell, out)   # (11/12) Corazon del sol, Amanecer lleno, Contra la oscuridad
 	return out
 
 

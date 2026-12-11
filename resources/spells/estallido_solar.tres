@@ -2,12 +2,313 @@
 
 [ext_resource type="Script" path="res://scripts/items/spell_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/items/status_application.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/items/nodo_mejora.gd" id="nodo_mejora"]
 
 [sub_resource type="Resource" id="SA_vulnerable"]
 script = ExtResource("2")
 estado = 5
 prob = 0.4
 magnitud = 0.2
+
+[sub_resource type="Resource" id="NM_est_sol_concentrado"]
+script = ExtResource("nodo_mejora")
+id = &"sol_concentrado"
+nombre = "Sol concentrado"
+descripcion = "Menos cielo, pero todo él encima."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"segundo_amanecer"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"forma_radio": ["set", 60.0], "forma_caida": ["set", [1.4, 0.6]], "dano_base": ["mult", 1.2], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_est_segundo_amanecer"]
+script = ExtResource("nodo_mejora")
+id = &"segundo_amanecer"
+nombre = "Segundo amanecer"
+descripcion = "El sol no se pone hasta que tú lo digas."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"sol_concentrado"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"frases": ["add", ["Y que no se ponga hasta que yo lo diga"]], "dano_base": ["mult", 1.31], "coste_mana": ["mult", 1.31], "sol_turnos": ["set", 3], "sol_golpe": ["set", 0.4], "sol_cura": ["set", 0.05], "potencia": ["presupuesto", 0.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_est_corazon_del_sol"]
+script = ExtResource("nodo_mejora")
+id = &"corazon_del_sol"
+nombre = "Corazón del sol"
+descripcion = "Al que está en el centro, el sol le da dos veces."
+padres = Array[StringName]([&"sol_concentrado"])
+excluye = Array[StringName]([&"sol_abrasador"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"corazon_sol": ["set", 0.6], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_est_sol_abrasador"]
+script = ExtResource("nodo_mejora")
+id = &"sol_abrasador"
+nombre = "Sol abrasador"
+descripcion = "Nadie aguanta la guardia mirando al sol."
+padres = Array[StringName]([&"sol_concentrado"])
+excluye = Array[StringName]([&"corazon_del_sol"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"prob_estado": ["set", 0.75], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_est_amanecer_lleno"]
+script = ExtResource("nodo_mejora")
+id = &"amanecer_lleno"
+nombre = "Amanecer lleno"
+descripcion = "Cuantos más lo miran, más quema."
+padres = Array[StringName]([&"corazon_del_sol", &"sol_abrasador"])
+excluye = Array[StringName]([&"contra_la_oscuridad"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"amanecer_lleno": ["set", 0.25], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_est_contra_la_oscuridad"]
+script = ExtResource("nodo_mejora")
+id = &"contra_la_oscuridad"
+nombre = "Contra la oscuridad"
+descripcion = "Lo que vive en la sombra no soporta el día."
+padres = Array[StringName]([&"corazon_del_sol", &"sol_abrasador"])
+excluye = Array[StringName]([&"amanecer_lleno"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"contra_oscuridad": ["set", 0.3], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_est_mas_alcance_a"]
+script = ExtResource("nodo_mejora")
+id = &"mas_alcance_a"
+nombre = "Más alcance"
+descripcion = "El sol nace más lejos de tus manos."
+padres = Array[StringName]([&"amanecer_lleno", &"contra_la_oscuridad"])
+excluye = Array[StringName]([&"sol_mas_grande_a"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"forma_rango": ["set", 260.0], "potencia": ["presupuesto", 0.75], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_est_sol_mas_grande_a"]
+script = ExtResource("nodo_mejora")
+id = &"sol_mas_grande_a"
+nombre = "Sol más grande"
+descripcion = "Que no quede sombra donde esconderse."
+padres = Array[StringName]([&"amanecer_lleno", &"contra_la_oscuridad"])
+excluye = Array[StringName]([&"mas_alcance_a"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"forma_radio": ["mult", 1.25], "potencia": ["presupuesto", 0.75], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_est_quemadura_solar"]
+script = ExtResource("nodo_mejora")
+id = &"quemadura_solar"
+nombre = "Quemadura solar"
+descripcion = "Quien se queda bajo este sol acaba en carne viva."
+padres = Array[StringName]([&"segundo_amanecer"])
+excluye = Array[StringName]([&"sol_que_crece"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"quemadura_solar": ["set", true], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_est_sol_que_crece"]
+script = ExtResource("nodo_mejora")
+id = &"sol_que_crece"
+nombre = "Sol que crece"
+descripcion = "Cada turno arriba, más fuerte."
+padres = Array[StringName]([&"segundo_amanecer"])
+excluye = Array[StringName]([&"quemadura_solar"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"sol_crece": ["set", true], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_est_luna_de_mediodia"]
+script = ExtResource("nodo_mejora")
+id = &"luna_de_mediodia"
+nombre = "Luna de mediodía"
+descripcion = "Con el sol arriba, la noche también puede salir."
+padres = Array[StringName]([&"quemadura_solar", &"sol_que_crece"])
+excluye = Array[StringName]([&"sol_que_cura"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"luna_mediodia": ["set", true], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_est_sol_que_cura"]
+script = ExtResource("nodo_mejora")
+id = &"sol_que_cura"
+nombre = "Sol que cura"
+descripcion = "Su luz cierra heridas y quema lo que sobra."
+padres = Array[StringName]([&"quemadura_solar", &"sol_que_crece"])
+excluye = Array[StringName]([&"luna_de_mediodia"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"sol_cura": ["set", 0.1], "sol_limpia": ["set", true], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_est_mas_alcance_b"]
+script = ExtResource("nodo_mejora")
+id = &"mas_alcance_b"
+nombre = "Más alcance"
+descripcion = "El sol nace más lejos de tus manos."
+padres = Array[StringName]([&"luna_de_mediodia", &"sol_que_cura"])
+excluye = Array[StringName]([&"sol_mas_grande_b"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"forma_rango": ["set", 260.0], "potencia": ["presupuesto", 0.75], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_est_sol_mas_grande_b"]
+script = ExtResource("nodo_mejora")
+id = &"sol_mas_grande_b"
+nombre = "Sol más grande"
+descripcion = "Que no quede sombra donde esconderse."
+padres = Array[StringName]([&"luna_de_mediodia", &"sol_que_cura"])
+excluye = Array[StringName]([&"mas_alcance_b"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"forma_radio": ["mult", 1.25], "potencia": ["presupuesto", 0.75], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_est_linea_6"]
+script = ExtResource("nodo_mejora")
+id = &"linea_6"
+nombre = "Nivel 6"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"mas_alcance_a", &"sol_mas_grande_a", &"mas_alcance_b", &"sol_mas_grande_b"])
+excluye = Array[StringName]([])
+nivel_min = 6
+dominio = 1500
+oro = 1024000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_est_linea_7"]
+script = ExtResource("nodo_mejora")
+id = &"linea_7"
+nombre = "Nivel 7"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_6"])
+excluye = Array[StringName]([])
+nivel_min = 7
+dominio = 1800
+oro = 1638000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_est_linea_8"]
+script = ExtResource("nodo_mejora")
+id = &"linea_8"
+nombre = "Nivel 8"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_7"])
+excluye = Array[StringName]([])
+nivel_min = 8
+dominio = 2100
+oro = 2621000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_est_linea_9"]
+script = ExtResource("nodo_mejora")
+id = &"linea_9"
+nombre = "Nivel 9"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_8"])
+excluye = Array[StringName]([])
+nivel_min = 9
+dominio = 2400
+oro = 4194000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_est_linea_10"]
+script = ExtResource("nodo_mejora")
+id = &"linea_10"
+nombre = "Nivel 10"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_9"])
+excluye = Array[StringName]([])
+nivel_min = 10
+dominio = 2700
+oro = 6710000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_est_linea_11"]
+script = ExtResource("nodo_mejora")
+id = &"linea_11"
+nombre = "Nivel 11"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_10"])
+excluye = Array[StringName]([])
+nivel_min = 11
+dominio = 3000
+oro = 10736000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_est_linea_12"]
+script = ExtResource("nodo_mejora")
+id = &"linea_12"
+nombre = "Nivel 12"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_11"])
+excluye = Array[StringName]([])
+nivel_min = 12
+dominio = 3300
+oro = 17178000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_est_linea_13"]
+script = ExtResource("nodo_mejora")
+id = &"linea_13"
+nombre = "Nivel 13"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_12"])
+excluye = Array[StringName]([])
+nivel_min = 13
+dominio = 3600
+oro = 27485000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_est_linea_14"]
+script = ExtResource("nodo_mejora")
+id = &"linea_14"
+nombre = "Nivel 14"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_13"])
+excluye = Array[StringName]([])
+nivel_min = 14
+dominio = 3900
+oro = 43976000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_est_linea_15"]
+script = ExtResource("nodo_mejora")
+id = &"linea_15"
+nombre = "Nivel 15"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_14"])
+excluye = Array[StringName]([])
+nivel_min = 15
+dominio = 4200
+oro = 70362000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_est_linea_16"]
+script = ExtResource("nodo_mejora")
+id = &"linea_16"
+nombre = "Nivel 16"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_15"])
+excluye = Array[StringName]([])
+nivel_min = 16
+dominio = 4500
+oro = 112579000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
 
 [resource]
 script = ExtResource("1")
@@ -34,3 +335,5 @@ forma_apunte = 3
 forma_rango = 180.0
 forma_caida = Array[float]([1.4, 0.1])
 suelo_mapa = 53
+; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
+arbol = [SubResource("NM_est_sol_concentrado"), SubResource("NM_est_segundo_amanecer"), SubResource("NM_est_corazon_del_sol"), SubResource("NM_est_sol_abrasador"), SubResource("NM_est_amanecer_lleno"), SubResource("NM_est_contra_la_oscuridad"), SubResource("NM_est_mas_alcance_a"), SubResource("NM_est_sol_mas_grande_a"), SubResource("NM_est_quemadura_solar"), SubResource("NM_est_sol_que_crece"), SubResource("NM_est_luna_de_mediodia"), SubResource("NM_est_sol_que_cura"), SubResource("NM_est_mas_alcance_b"), SubResource("NM_est_sol_mas_grande_b"), SubResource("NM_est_linea_6"), SubResource("NM_est_linea_7"), SubResource("NM_est_linea_8"), SubResource("NM_est_linea_9"), SubResource("NM_est_linea_10"), SubResource("NM_est_linea_11"), SubResource("NM_est_linea_12"), SubResource("NM_est_linea_13"), SubResource("NM_est_linea_14"), SubResource("NM_est_linea_15"), SubResource("NM_est_linea_16")]

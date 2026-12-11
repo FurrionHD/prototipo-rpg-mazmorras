@@ -30,3 +30,25 @@ extends Resource
 # LANZA DEL CIELO (la Oracion larga): caen del cielo sobre el que elijas, a cualquier distancia. Con Atraviesa, la segunda parte
 # va al de al lado mas cercano (no hay "de detras").
 @export var lanza_cielo: bool = false
+
+# --- ESTALLIDO SOLAR (memoria arboles-magia-estallido-solar; los lee scripts/ui/magia/nodos_estallido.gd) ---
+# CORAZON DEL SOL: el mas cercano al centro se lleva ademas un 2.o golpe con este tanto del suyo.
+@export var corazon_sol: float = 0.0
+# AMANECER LLENO: si pilla a 3 enemigos o mas, este tanto mas a todos.
+@export var amanecer_lleno: float = 0.0
+# CONTRA LA OSCURIDAD: este tanto mas a los enemigos de oscuridad.
+@export var contra_oscuridad: float = 0.0
+# SEGUNDO AMANECER (la Oracion larga): el sol se queda en el cielo estos turnos (0 = no). Al empezar tu turno estalla sobre
+# los de dentro con sol_golpe del daño, y tus aliados que empiezan dentro se curan sol_cura de su vida.
+@export var sol_turnos: int = 0
+@export var sol_golpe: float = 0.0
+@export var sol_cura: float = 0.0
+# SOL QUE CURA: la cura del sol ademas quita un estado malo.
+@export var sol_limpia: bool = false
+# QUEMADURA SOLAR: cada turno dentro del sol, una carga (+8 % de daño de luz recibido por carga, sin Sigilo, quema cada turno
+# mas con las cargas; al irse el sol, Lento 1 turno).
+@export var quemadura_solar: bool = false
+# SOL QUE CRECE: cada estallido del sol del cielo pega mas: x1, x1,3, x1,6.
+@export var sol_crece: bool = false
+# LUNA DE MEDIODIA: con tu sol arriba el hechizo pasa a ser la Luna de mediodia (resources/spells/luna_de_mediodia.tres).
+@export var luna_mediodia: bool = false

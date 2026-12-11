@@ -223,6 +223,8 @@ func _coste_efectivo(spell: SpellData) -> float:
 # 'punto' = EN EL MAPA, donde cae (se apunta al elegirlo, ver turno_mapa.hechizos_mapa.apuntar_hechizo). null = aun sin
 # apuntar (si el hechizo tiene huella, primero se apunta); false = no hay punto (viene de fuera sin el).
 func _elegir_hechizo(spell: SpellData, aliado: Combatant = null, punto: Variant = null) -> void:
+	if not _pantalla._espejo:   # (11/12) con tu sol arriba, el Estallido solar con su nodo pasa a ser la Luna de mediodia
+		spell = nodos_magia.estallido.cambiar_hechizo(spell, _pantalla._player)
 	# EN EL MAPA, el que tiene huella se APUNTA antes de la primera frase: el sitio queda sellado.
 	if punto == null and _pantalla.turno_mapa.hechizos_mapa.usa_huella_hechizo(spell):
 		_pantalla.turno_mapa.hechizos_mapa.apuntar_hechizo(spell, aliado)
@@ -320,6 +322,8 @@ func _disparar_hechizo(aliado_nuevo: Combatant = null) -> void:
 func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 	# Todos los enemigos tocados (area + rebotes): hay que rematarlos AL FINAL, de una vez.
 	var tocados: Array = []
+	if nodos_magia.estallido.soltar_luna(spell, _lanza()):   # (11/12) la Luna de mediodia no pega: se pone en el cielo
+		return tocados
 	# EL GESTO DE LANZAR (27/09): los golpes de este conjuro los hace el cuerpo con la floritura de la varita o el
 	# conjuro del baston, no con el golpe de su arma. Aqui y al espejo, delante de los golpes.
 	if _pantalla._fx != null:
