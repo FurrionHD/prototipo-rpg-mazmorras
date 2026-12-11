@@ -39,6 +39,7 @@ static func al_poner(p, spell: SpellData, q: Combatant) -> void:
 		q.escudo_luz = false
 		q.runa_agua_rota = false
 		q.set_meta(META_ESCUDO, {"elem": elem, "estado": spell.imbue_estado})
+		marcar_escudo(q, elem, true)
 		p._log_extra("%s Escudo de %s para %s: %s." % [Elementos.icono(elem), Elementos.nombre(elem), q.nombre,
 			p._n(q.runa_escudo_agua)])
 
@@ -64,7 +65,7 @@ static func antes_de_encajar(t: Combatant, dmg: float, elem: int) -> float:
 	if not m.is_empty() and elem == int(m["elem"]) and (m["spell"] as SpellData).manto_piel > 0.0:
 		dmg *= (m["spell"] as SpellData).manto_piel / PIEL_CONTRA_IMBUIDO
 	# ESCUDO DEL ELEMENTO: el daño de su elemento lo gasta a la MITAD (lo que queda lo come el escudo de siempre).
-	if t.has_meta(META_ESCUDO) and t.runa_escudo_agua > 0.0 and elem == int(t.get_meta(META_ESCUDO)["elem"]):
+	if t.runa_escudo_agua > 0.0 and elem >= 0 and elem == elem_escudo(t):
 		var come: float = minf(t.runa_escudo_agua * 2.0, dmg)
 		t.runa_escudo_agua -= come * 0.5
 		dmg -= come
@@ -167,6 +168,34 @@ static func _dibujar_estallido(p, q: Combatant, elem: int) -> void:
 		if p.turno_mapa.cuerpo_de(e) != null and p.turno_mapa.hueco_entre(e, q) <= ESTALLA_RADIO:
 			objetivos.append(p.turno_mapa.pies_de(e) - pies)
 	_TEstalla.crear(arena, pies, elem, 1, objetivos, randi())
+
+
+# EL ELEMENTO DE CADA ESCUDO (11/12, el jefe: "si es elemental lo es siempre"): TODO escudo es de un elemento, se ve
+# como el y el daño de ese elemento lo gasta a la MITAD. Quien pone un escudo llama a marcar_escudo; el de un Manto
+# ademas lleva META_ESCUDO (el estado al que lo rompe). Agua: set Marea y Filo de agua; luz: Escudo de luz; rayo: Jaula.
+const META_ELEM := &"escudo_elem"
+
+
+static func marcar_escudo(c: Object, elem: int, de_manto: bool = false) -> void:
+	if c == null:
+		return
+	c.set_meta(META_ELEM, elem)
+	if not de_manto and c.has_meta(META_ESCUDO):   # el escudo nuevo tapa al del Manto: ya no pone su estado
+		c.remove_meta(META_ESCUDO)
+
+
+static func elem_escudo(t: Object) -> int:
+	if t == null or float(t.get("runa_escudo_agua")) <= 0.0:
+		return -1
+	if t.has_meta(META_ESCUDO):
+		return int(t.get_meta(META_ESCUDO)["elem"])
+	if t.has_meta(META_ELEM):
+		return int(t.get_meta(META_ELEM))
+	if bool(t.get("escudo_luz")):
+		return Elementos.Elemento.LUZ
+	if t.escudo_es_jaula():
+		return Elementos.Elemento.RAYO
+	return Elementos.Elemento.AGUA
 
 
 static func _golpe(p, q: Combatant, e: Combatant, d: float, elem: int, spell: SpellData, que: String) -> void:

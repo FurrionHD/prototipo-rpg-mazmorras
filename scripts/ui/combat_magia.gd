@@ -184,6 +184,7 @@ func jaula_faraday(c: Combatant, spell: SpellData) -> float:
 	c.runa_escudo_agua = nuevo
 	c.runa_escudo_max = nuevo
 	c.escudo_luz = false   # (06/12) ahora es el de la Jaula
+	preload("res://scripts/ui/magia/nodos_mantos.gd").marcar_escudo(c, Elementos.Elemento.RAYO)   # (11/12) la Jaula de Faraday es de RAYO
 	c.runa_agua_rota = false
 	_pantalla._update_hp()
 	_pantalla._log_extra("⚡ %s se cubre con la Jaula de Faraday: un escudo que absorbe %s de daño." % [c.nombre,

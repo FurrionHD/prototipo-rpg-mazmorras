@@ -148,5 +148,6 @@ func escudo(spell: SpellData, c: Combatant, sobra: float) -> void:
 	c.runa_escudo_agua = nuevo
 	c.runa_escudo_max = tope
 	c.escudo_luz = true
+	preload("res://scripts/ui/magia/nodos_mantos.gd").marcar_escudo(c, Elementos.Elemento.LUZ)
 	c.runa_agua_rota = false
 	_pantalla._log_extra("✨ La luz que le sobra a %s se le queda encima: escudo de %s." % [c.nombre, _pantalla._n(nuevo)])

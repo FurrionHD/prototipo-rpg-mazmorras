@@ -238,6 +238,8 @@ func crear_player_combatant(pj: PersonajeData = null) -> Combatant:
 	# El ESCUDO DE AGUA del set Marea: se monta con la pelea (esta fabrica es la de los dos caminos de entrada).
 	c.runa_escudo_agua = float(c.max_hp) * c.runa_marea
 	c.runa_escudo_max = c.runa_escudo_agua
+	if c.runa_escudo_agua > 0.0:   # (11/12) es de AGUA: se ve y resiste como tal
+		preload("res://scripts/ui/magia/nodos_mantos.gd").marcar_escudo(c, Elementos.Elemento.AGUA)
 	# Y LA CAPA DE AMBAR del set Ambar (03/11): es la costra del Tocon ambarino (se la come antes que la vida, viaja al
 	# espejo, su tramo en la barra); rota, vuelve a los runa_ambar_turnos turnos suyos (CombatEnemigos.costra_vuelve).
 	c.costra_max = float(c.max_hp) * c.runa_ambar

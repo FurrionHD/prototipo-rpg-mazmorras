@@ -44,7 +44,7 @@ var _desde_izquierda: bool = false   # la costra: encima de la vida desde el bor
 # Pone (o actualiza) el tramo en 'barra'. Devuelve el texto que va detras del numero de vida ("" sin escudo).
 static func poner(barra: ProgressBar, vida: float, maximo: float, escudo: float, jaula: bool = false, luz: bool = false,
 		manto: int = -1) -> String:
-	if manto >= 0:   # (11/12) el escudo del elemento de un Manto
+	if manto >= 0 and not luz and not jaula:   # (11/12) escudo de fuego / rayo / agua: con su dibujo vivo
 		match manto:
 			Elementos.Elemento.FUEGO:
 				_poner(barra, "TramoEscudo", vida, maximo, escudo, FUEGO, FUEGO_BRILLO, true, Dibujo.LLAMAS)
@@ -62,11 +62,9 @@ static func poner(barra: ProgressBar, vida: float, maximo: float, escudo: float,
 	return ("  +%.0f %s" % [escudo, "⚡" if jaula else "💧"]) if escudo > 0.0 else ""
 
 
-# El elemento del escudo de Manto que lleva (meta "escudo_manto" de nodos_mantos), o -1.
-static func manto_de(c: Object) -> int:
-	if c == null or not c.has_meta(&"escudo_manto"):
-		return -1
-	return int(c.get_meta(&"escudo_manto").get("elem", -1))
+# El elemento de su escudo (el de su Manto o el del set Marea, nodos_mantos.elem_escudo), o -1.
+static func manto_de(c: Object) -> int:   # (11/12) tambien el del set Marea: es de agua, se ve con sus olas
+	return preload("res://scripts/ui/magia/nodos_mantos.gd").elem_escudo(c)
 
 
 static func poner_costra(barra: ProgressBar, vida: float, maximo: float, costra: float) -> String:

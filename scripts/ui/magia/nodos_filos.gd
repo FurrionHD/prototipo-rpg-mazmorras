@@ -77,6 +77,7 @@ func al_poner(spell: SpellData, q: Combatant) -> void:
 		q.runa_escudo_max = q.runa_escudo_agua
 		q.escudo_luz = false
 		q.runa_agua_rota = false
+		_Mantos.marcar_escudo(q, Elementos.Elemento.AGUA)
 		_pantalla._log_extra("💧 El agua cubre a %s: escudo de %s." % [q.nombre, _pantalla._n(q.runa_escudo_agua)])
 	# PIES DE RAYO: Presteza mientras dura (se quita al agotarse).
 	if spell.filo_presteza:

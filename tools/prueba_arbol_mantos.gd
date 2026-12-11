@@ -68,6 +68,16 @@ func _en_pelea() -> void:
 	_ver(absf(entra - 10.0) < 0.5 and quien.runa_escudo_agua <= 0.0, "Escudo: roto, pasa lo que sobra (%.1f)" % entra)
 	_M.al_encajar(combat, e, quien, 0.0)
 	_ver(e.has_status(StatusEffects.Id.QUEMADURA) and not quien.has_meta(_M.META_ESCUDO), "Escudo roto: al que lo rompe, Quemadura")
+	# (11/12) "si es elemental lo es siempre": los escudos de antes tambien tienen su elemento.
+	quien.runa_escudo_agua = 40.0   # el del set Marea (o el del Filo de agua)
+	_M.marcar_escudo(quien, Elementos.Elemento.AGUA)
+	_ver(_M.elem_escudo(quien) == Elementos.Elemento.AGUA and _M.antes_de_encajar(quien, 20.0, Elementos.Elemento.AGUA) < 0.01
+		and absf(quien.runa_escudo_agua - 30.0) < 0.5, "Escudo de agua (set Marea): el agua lo gasta a la mitad (queda %.1f)" % quien.runa_escudo_agua)
+	_M.marcar_escudo(quien, Elementos.Elemento.RAYO)   # la Jaula de Faraday
+	_ver(absf(_M.antes_de_encajar(quien, 10.0, Elementos.Elemento.AGUA) - 10.0) < 0.01 and _M.elem_escudo(quien) == Elementos.Elemento.RAYO,
+		"Jaula: es de rayo, el agua no la gasta a la mitad")
+	quien.remove_meta(_M.META_ELEM)
+	quien.runa_escudo_agua = 0.0
 	# CONTRAGOLPE: al de cerca, el 20 % del golpe y una carga; una vez por accion.
 	e.quitar_estado(StatusEffects.Id.QUEMADURA)
 	var hp_e: float = e.current_hp
