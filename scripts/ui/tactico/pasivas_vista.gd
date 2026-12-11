@@ -52,6 +52,12 @@ func _dibujo_pasiva(ev: Dictionary, vuelo: float) -> void:
 	if estilo >= CombatFX.Estilo.ARBOL_TRUENO and estilo <= CombatFX.Estilo.ARBOL_CLAVADA:   # (11/12) Trueno, Chispa, Lanza clavada
 		_TVenablo.desde_evento(estilo - CombatFX.Estilo.ARBOL_TRUENO, arena, _tm, a, v, semilla, vuelo, float(ev.get("peso", 1.0)))
 		return
+	if estilo == CombatFX.Estilo.ARBOL_MANTO:   # (12/12) el estallido del Manto al acabarse (lo manda la sala como un golpe)
+		preload("res://scripts/ui/magia/nodos_mantos.gd").dibujar_estallido(_pantalla, arena, v, int(ev.get("elem", 0)), semilla)
+		return
+	if estilo >= CombatFX.Estilo.ARBOL_SOL and estilo <= CombatFX.Estilo.ARBOL_HALO:   # (12/12) el cielo del Estallido solar
+		_pantalla.magia.nodos_magia.estallido.vista.dibujar(ev, a, estilo)
+		return
 	if estilo == CombatFX.Estilo.ARBOL_GEISER:   # (11/12) el Geiser de Mar de brasas, la Columna (la 1, el jefe)
 		_TGeiser.crear(arena, _tm.pies_de(v), semilla, 1, 58.0, vuelo)
 		return

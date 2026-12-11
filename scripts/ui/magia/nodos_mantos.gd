@@ -157,17 +157,23 @@ static func final(p, spell: SpellData, st: Dictionary) -> void:
 			p.turno_mapa.tirones.pedir_tiron(e, q, -30.0)
 
 
-# (11/12, el jefe: "1 en todos") anillo de fuego / descarga / ola, desde sus pies hasta ESTALLA_RADIO.
+# (11/12, el jefe: "1 en todos") anillo de fuego / descarga / ola, desde sus pies hasta ESTALLA_RADIO. (12/12) VIAJA COMO UN
+# GOLPE (Estilo.ARBOL_MANTO, su elemento en "elem"): lo pinta cada pantalla en pasivas_vista (dibujar_estallido), no la sala.
 static func _dibujar_estallido(p, q: Combatant, elem: int) -> void:
-	var arena: Node2D = p.turno_mapa._arena()
-	if arena == null:
-		return
+	p.efectos._fx_golpe(q, q, 0.0, false, false, elem, CombatFX.Estilo.ARBOL_MANTO, 1.0, true)
+	if p._fx != null and not p._fx.ocupada() and not p._fx._cola.is_empty():   # (fuera de un golpe: que salga ya)
+		p._fx.arrancar_cola()
+		p.espejo.impactos_red._soltar_impactos_red()
+
+
+# En la pantalla del jugador (pasivas_vista), al llegarle el evento: a cada enemigo vivo de su radio, desde sus pies.
+static func dibujar_estallido(p, arena: Node2D, q: Combatant, elem: int, semilla: int) -> void:
 	var pies: Vector2 = p.turno_mapa.pies_de(q)
 	var objetivos: Array = []
-	for e in p._vivos():
-		if p.turno_mapa.cuerpo_de(e) != null and p.turno_mapa.hueco_entre(e, q) <= ESTALLA_RADIO:
+	for e in (p._enemies if p._aliados.has(q) else p._aliados):
+		if (e as Combatant).is_alive() and p.turno_mapa.cuerpo_de(e) != null and p.turno_mapa.hueco_entre(e, q) <= ESTALLA_RADIO:
 			objetivos.append(p.turno_mapa.pies_de(e) - pies)
-	_TEstalla.crear(arena, pies, elem, 1, objetivos, randi())
+	_TEstalla.crear(arena, pies, elem, 1, objetivos, semilla)
 
 
 # EL ELEMENTO DE CADA ESCUDO (11/12, el jefe: "si es elemental lo es siempre"): TODO escudo es de un elemento, se ve

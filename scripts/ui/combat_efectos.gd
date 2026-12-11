@@ -146,6 +146,7 @@ func fijar_suelo(tipo: int, forma: CombatFormas.Forma, semilla: int, nucleo: flo
 		_pantalla._fx.suelo_fx.pedir_suelo(arena, forma, tipo, semilla, nucleo)
 	# Y a los espejos, delante de los golpes en el mismo paquete (solo en quien resuelve).
 	_pantalla.espejo.impactos_red._apuntar_suelo_red(tipo, forma, semilla, nucleo)
+	if tipo == SueloRoto.Tipo.MAGIA_SOL: _pantalla.magia.nodos_magia.estallido.vista.suelo_sol()   # (12/12) cielo_vista
 
 
 func soltar_suelo() -> void:

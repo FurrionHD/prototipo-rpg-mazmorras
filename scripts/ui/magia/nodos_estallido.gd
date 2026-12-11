@@ -14,13 +14,9 @@
 extends RefCounted
 
 const Pantalla = preload("res://scripts/ui/combat.gd")
-const _TSol = preload("res://scripts/fx/sol_cielo.gd")
 const _TGolpe = preload("res://scripts/fx/golpe_cielo.gd")
-const _TMayor = preload("res://scripts/fx/magia_mayor.gd")
+const _TVista = preload("res://scripts/ui/magia/cielo_vista.gd")
 const RUTA_LUNA := "res://resources/spells/derivadas/luna_de_mediodia.tres"
-const TIRA_SOL := "res://assets/sprites/efectos/estallido_solar/sol_corona.png"
-const TIRA_ECLIPSE := "res://assets/sprites/efectos/estallido_solar/eclipse_anillo.png"
-const ALTO_CIELO := 70.0
 const TURNOS_LUNA := 3
 const LUNA_GOLPE := 0.30          # golpe de noche (y la mitad de oscuridad del eclipse)
 const ECLIPSE_LUZ := 0.30
@@ -33,11 +29,13 @@ const META_QUEMA := &"quemadura_solar"
 var _pantalla: Pantalla
 var _mag:
 	get: return _pantalla.magia
-var _soles: Dictionary = {}   # Combatant (quien lo lanzo) -> {spell, punto, radio, turnos, golpes, luna, vis}
+var _soles: Dictionary = {}   # Combatant (quien lo lanzo) -> {spell, punto, radio, turnos, golpes, luna}
+var vista   # cielo_vista: lo que se ve, en CADA pantalla (le llega por eventos de dibujo)
 
 
 func _init(pantalla: Pantalla) -> void:
 	_pantalla = pantalla
+	vista = _TVista.new(pantalla)
 	StatsMath.esquiva_extra_campo = _cobijo
 
 
@@ -73,7 +71,9 @@ func tras_hechizo(spell: SpellData, punto: Variant, en_mapa: bool) -> void:
 		return
 	_apagar(yo)
 	_soles[yo] = {"spell": spell, "punto": punto, "radio": spell.forma_radio, "turnos": spell.sol_turnos, "golpes": 0,
-		"luna": 0, "vis": _dibujar_sol(punto)}
+		"luna": 0}
+	_dibujo(yo, CombatFX.Estilo.ARBOL_SOL, float(spell.forma_radio) / 100.0, punto)
+	_arrancar()
 	_pantalla._log_extra("☀ El sol de %s se queda en el cielo (%d turnos)." % [yo.nombre, spell.sol_turnos])
 
 
@@ -98,6 +98,7 @@ func empieza_turno(c: Combatant) -> bool:
 	var dentro: Array = _enemigos_dentro(st)
 	var clase: int = _TGolpe.Clase.ECLIPSE if hay_sol and hay_luna else (_TGolpe.Clase.SOL if hay_sol else _TGolpe.Clase.LUNA)
 	if c.is_alive():
+		_dibujo(c, CombatFX.Estilo.ARBOL_HALO, float(clase + 1) * 0.5)   # los halos, delante de sus golpes
 		match clase:
 			_TGolpe.Clase.SOL:
 				var f: float = spell.sol_golpe * (CRECE[mini(int(st["golpes"]), 2)] if spell.sol_crece else 1.0)
@@ -114,7 +115,6 @@ func empieza_turno(c: Combatant) -> bool:
 					_pegar(c, e, spell, ECLIPSE_LUZ, Elementos.Elemento.LUZ)
 					if e.is_alive():
 						_pegar(c, e, spell, LUNA_GOLPE, Elementos.Elemento.OSCURIDAD)
-		_halos(st, dentro, clase)
 		if hay_sol:
 			_curar(st, spell)
 			if spell.quemadura_solar:
@@ -129,13 +129,11 @@ func empieza_turno(c: Combatant) -> bool:
 	if int(st["turnos"]) <= 0 and int(st["luna"]) <= 0:
 		_apagar(c)
 	else:
-		_ver(st)
+		_ver(c, st)
 	for e in dentro:
 		if not e.is_alive():
 			_pantalla.muertes._morir_enemigo(e)
-	if _pantalla._fx != null and not _pantalla._fx.ocupada() and not _pantalla._fx._cola.is_empty():
-		_pantalla._fx.arrancar_cola()
-		_pantalla.espejo.impactos_red._soltar_impactos_red()
+	_arrancar()
 	return _pantalla._vivos().is_empty()
 
 
@@ -168,10 +166,8 @@ func soltar_luna(spell: SpellData, quien: Combatant) -> bool:
 		_pantalla._log_extra("🌑 %s pone la luna delante del sol: ECLIPSE %d turnos." % [quien.nombre, TURNOS_LUNA])
 	else:
 		_pantalla._log_extra("🌕 %s saca la luna a mediodía: %d turnos." % [quien.nombre, TURNOS_LUNA])
-	_ver(st)
-	var s = st.get("vis")
-	if s != null and is_instance_valid(s):
-		s.salir_luna(_pantalla.turno_mapa.pies_de(quien) - Vector2(0, 22), int(st["turnos"]) > 0)   # sale de su mano
+	_dibujo(quien, CombatFX.Estilo.ARBOL_LUNA, 1.0 if int(st["turnos"]) > 0 else 0.5)   # sale de su mano
+	_arrancar()
 	return true
 
 
@@ -266,66 +262,30 @@ func _pegar(de: Combatant, e: Combatant, spell: SpellData, f: float, elem: int) 
 	_pantalla.efectos._fx_golpe(de, e, d, false, false, elem, CombatFX.Estilo.ARBOL_TRUENO, 0.0, true)
 
 
-# --- DIBUJOS (de quien lleva la pelea; el espejo, mas adelante: memoria "sincronizar por red los campos") ---
-func _arena() -> Node2D:
-	return _pantalla.turno_mapa._arena() if _pantalla.turno_mapa != null else null
+# --- DIBUJOS: la sala no pinta; manda eventos de dibujo que pinta cada pantalla (cielo_vista) ---
+# Un evento de dibujo del lanzador a si mismo, sin daño (viaja a los jugadores como un golpe mas).
+func _dibujo(c: Combatant, estilo: int, peso: float, punto: Vector2 = Vector2.ZERO) -> void:
+	_pantalla.efectos._fx_golpe(c, c, 0.0, false, false, Elementos.Elemento.LUZ, estilo, peso, true, "",
+		AbilityData.Gesto.AUTO, null, _TVista.cifrar(punto))
 
 
-# (11/12, el jefe) primero sale el Estallido de siempre (MagiaMayor, modo SOL); cuando acaba se aprieta en el sol y SUBE.
-# Con un Cazador lunar en la pelea, el sol se va DETRAS DE SU LUNA (este donde este el ataque); el campo sigue en el sitio.
-func _dibujar_sol(punto: Vector2) -> Node2D:
-	var arena: Node2D = _arena()
-	if arena == null:
-		return null
-	var s = _TSol.crear(arena, punto - Vector2(0, ALTO_CIELO), 1, 1)
-	s.tira_sol = TIRA_SOL
-	s.tira_eclipse = TIRA_ECLIPSE
-	var luna_caz: Node2D = arena.get_tree().get_first_node_in_group(&"luna_pelea") as Node2D
-	if luna_caz != null:
-		s.detras_de(luna_caz)
-	s.nacer(punto - s.position, _t_estallido(punto))
-	return s
+# Lo que se queda en la cola fuera del lanzamiento (el sol al acabar, la luna, el turno): que se vea y que viaje ya.
+func _arrancar() -> void:
+	if _pantalla._fx != null and not _pantalla._fx.ocupada() and not _pantalla._fx._cola.is_empty():
+		_pantalla._fx.arrancar_cola()
+		_pantalla.espejo.impactos_red._soltar_impactos_red()
 
 
-# Lo que tarda el dibujo del Estallido (la chispa hasta el sitio, el sol que crece, se aprieta y la onda), a su ritmo.
-func _t_estallido(punto: Vector2) -> float:
-	var yo: Combatant = _mag._lanza()
-	var lejos: float = _pantalla.turno_mapa.pies_de(yo).distance_to(punto) if yo != null else 0.0
-	var t: float = _TMayor.T_CARGA_SOL + maxf(lejos - 6.0, 0.0) / _TMayor.V_CHISPA + _TMayor.T_CRECE + _TMayor.T_APRIETA \
-		+ _TMayor.T_ONDA_SOL
-	return t * _TMayor.lento(_TMayor.Modo.SOL) / maxf(BarridoAire.ritmo, 0.05)   # (como MagiaMayor.area: _ritmo = ritmo / lento)
-
-
-# El dibujo del cielo segun lo que haya: sol, luna sola o eclipse.
-func _ver(st: Dictionary) -> void:
-	var s = st.get("vis")
-	if s == null or not is_instance_valid(s):
-		return
+# Lo que hay en el cielo: sol, luna sola o eclipse.
+func _ver(c: Combatant, st: Dictionary) -> void:
 	var hay_sol: bool = int(st["turnos"]) > 0
 	var hay_luna: bool = int(st["luna"]) > 0
-	s.solo_luna = hay_luna and not hay_sol
-	s.eclipse(1.0 if hay_sol and hay_luna else 0.0)
-
-
-func _halos(st: Dictionary, dentro: Array, clase: int) -> void:
-	var arena: Node2D = _arena()
-	if arena == null:
-		return
-	var p: Vector2 = st["punto"]
-	var objetivos: Array = []
-	for e in dentro:
-		objetivos.append(_pantalla.turno_mapa.pies_de(e) - p)
-	var astro := Vector2(0, -ALTO_CIELO)
-	var vis = st.get("vis")
-	if vis != null and is_instance_valid(vis):   # de donde este el sol de verdad (detras de la luna del Cazador, p. ej.)
-		astro = arena.to_local(vis.global_position) - p
-	_TGolpe.crear(arena, p, astro, objetivos, clase, 5, randi())
+	var cielo: int = _TVista.Cielo.ECLIPSE if hay_sol and hay_luna else (_TVista.Cielo.SOL if hay_sol else _TVista.Cielo.LUNA)
+	_dibujo(c, CombatFX.Estilo.ARBOL_CIELO, float(cielo) * 0.5)
 
 
 func _apagar(c: Combatant) -> void:
 	if not _soles.has(c):
 		return
-	var s = _soles[c].get("vis")
-	if s != null and is_instance_valid(s):
-		s.queue_free()
 	_soles.erase(c)
+	_dibujo(c, CombatFX.Estilo.ARBOL_CIELO, 0.0)

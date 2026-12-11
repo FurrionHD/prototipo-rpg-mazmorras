@@ -73,6 +73,11 @@ func _volcar(lista: Array, valores: Array) -> void:
 			if (v[11] as Array).size() >= 4:
 				lista[i].runa_jaula = 2.0 if int(v[11][3]) == 1 else 0.0   # (en el espejo solo dice QUE escudo es)
 				lista[i].escudo_luz = int(v[11][3]) == 2   # (06/12) el Escudo de luz
+			if (v[11] as Array).size() >= 5:   # (12/12) su elemento (lo pinta la burbuja y el tramo de la barra)
+				if int(v[11][4]) >= 0:
+					lista[i].set_meta(&"escudo_elem", int(v[11][4]))
+				elif lista[i].has_meta(&"escudo_elem"):
+					lista[i].remove_meta(&"escudo_elem")
 		if v.size() > 12 and (v[12] as Array).size() >= 2:
 			lista[i].costra = float(v[12][0])
 			lista[i].costra_max = float(v[12][1])

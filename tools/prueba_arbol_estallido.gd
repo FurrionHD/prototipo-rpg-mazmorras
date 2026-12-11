@@ -59,6 +59,19 @@ func _correr() -> void:
 	await _soltar(sol, punto, [enes[0]])
 	_ver(est._soles.has(quien) and int(est._soles[quien]["turnos"]) == 3, "Segundo amanecer: el sol se queda (3 turnos)")
 	_ver(est.sol_arriba(), "sol_arriba (la luna del Cazador se queda llena)")
+	# (12/12) EL SOL LLEGA AL JUGADOR: la sala no pinta; el sol se monta en la pantalla con el evento ARBOL_SOL.
+	var llego: bool = await _esperar_a(func() -> bool: return est.vista.hay(quien), 8.0)
+	_ver(llego and est.vista._cielos[quien]["punto"].distance_to(punto) < 2.0,
+		"El sol se monta en la pantalla con su evento (en su sitio)")
+	var ir = combat.espejo.impactos_red
+	var red_antes: bool = Net.activo
+	ir._impactos_red = PackedInt32Array()
+	Net.activo = true
+	est._dibujo(quien, CombatFX.Estilo.ARBOL_SOL, 1.0, punto)
+	Net.activo = red_antes
+	_ver(ir._impactos_red.has(est._TVista.cifrar(punto)), "El evento del sol viaja a los jugadores con su sitio")
+	ir._impactos_red = PackedInt32Array()
+	await _esperar_a(func() -> bool: return not combat._fx.ocupada(), 6.0)
 	var hp0: float = enes[0].current_hp
 	var aliado: Combatant = quien
 	_colocar(aliado, punto + Vector2(0, 40))
@@ -82,10 +95,16 @@ func _correr() -> void:
 	est._soles[quien]["spell"] = con_luna
 	await _soltar(cambiado, punto, [enes[0]])
 	_ver(int(est._soles[quien]["luna"]) == 3 and int(est._soles[quien]["turnos"]) == 3, "La luna delante del sol: ECLIPSE 3 turnos")
+	var tapa: bool = await _esperar_a(func() -> bool: return est.vista.hay(quien) and not est.vista._cielos[quien]["vis"].solo_luna \
+		and est.vista._cielos[quien]["vis"]._luna_t0 >= 0.0, 8.0)
+	_ver(tapa, "La luna sale de la mano y tapa al sol en la pantalla (evento ARBOL_LUNA)")
 	_ver(is_equal_approx(float(StatsMath.esquiva_extra_campo.call(aliado)), 0.15), "Cobijo de la luna: tus aliados de dentro esquivan +15 %")
 	_ver(is_equal_approx(float(StatsMath.esquiva_extra_campo.call(enes[0])), 0.0), "Cobijo: a los enemigos no")
 	var hp2: float = enes[1].current_hp
+	var halos0: int = est.vista.halos_pintados
 	est.empieza_turno(quien)
+	var halo: bool = await _esperar_a(func() -> bool: return est.vista.halos_pintados > halos0, 8.0)
+	_ver(halo, "Los halos del eclipse se pintan en la pantalla (evento ARBOL_HALO)")
 	_ver(enes[1].current_hp < hp2, "Eclipse: luz y oscuridad a los de dentro (%.1f)" % (hp2 - enes[1].current_hp))
 	# Se acaba el sol antes que la luna: queda la luna SOLA.
 	est._soles[quien]["turnos"] = 0
@@ -95,4 +114,6 @@ func _correr() -> void:
 	_ver(enes[1].current_hp < hp3, "Luna sola: golpe de noche (%.1f)" % (hp3 - enes[1].current_hp))
 	est.empieza_turno(quien)
 	_ver(not est._soles.has(quien), "Al acabarse la luna, se va todo")
+	var se_fue: bool = await _esperar_a(func() -> bool: return not est.vista.hay(quien), 8.0)
+	_ver(se_fue, "Y en la pantalla tambien se apaga (evento ARBOL_CIELO)")
 	_fin()

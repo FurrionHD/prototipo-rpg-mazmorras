@@ -227,12 +227,17 @@ func despues(c: Combatant, l: Dictionary) -> void:
 
 
 # EL POZO DE SALIDA SE VE: el mismo remolino, donde lo apunto.
-func _pintar_salida(spell: SpellData, yo: Combatant, salida: Vector2) -> void:
-	var cuerpo: Node2D = _pantalla.turno_mapa.cuerpo_de(yo)
-	if cuerpo == null or cuerpo.get_parent() == null:
-		return
-	MagiaMayor.area(cuerpo.get_parent(), CombatFormas.circulo(salida, spell.forma_radio), MagiaMayor.Modo.VORAGINE,
+func _pintar_salida(spell: SpellData, _yo: Combatant, salida: Vector2) -> void:
+	# (12/12) El pozo de SALIDA viaja al jugador como el remolino normal: un SUELO (combat_efectos.fijar_suelo
+	# lo pinta aqui y lo apunta a la red para todas las pantallas). Luego se deja el suelo de antes como estaba,
+	# para que los golpes que vengan detras en la sala no se retrasen con el pozo de salida.
+	var ef = _pantalla.efectos
+	var antes_f = ef._suelo_forma
+	var antes_t: int = ef._suelo_tipo
+	ef.fijar_suelo(SueloRoto.Tipo.MAGIA_VORAGINE, CombatFormas.circulo(salida, spell.forma_radio),
 		(randi() & 0x3FFFFFFF) | 1, 0.15)
+	ef._suelo_forma = antes_f
+	ef._suelo_tipo = antes_t
 
 
 func _murio_alguno(tocados: Array) -> bool:

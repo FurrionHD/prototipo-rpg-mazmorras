@@ -59,6 +59,12 @@ func _en_pelea() -> void:
 	_poner("manto_brasas", ["manto_hondo", "agarra_mejor_a", "contragolpe", "escudo_del_elemento_a"])
 	var esc: float = quien.runa_escudo_agua
 	_ver(absf(esc - quien.max_hp * 0.30) < 0.5, "Escudo del elemento: 30 %% de su vida (%.1f)" % esc)
+	# (12/12) LO VE EL JUGADOR: el elemento del escudo va en la instantanea, y en su pantalla sale de ahi (burbuja y barra).
+	var vals: Array = combat.espejo.instantanea_red._valores([quien], true)
+	_ver(int(vals[0][11][4]) == Elementos.Elemento.FUEGO, "Escudo: su elemento viaja en la instantanea (%s)" % str(vals[0][11]))
+	var copia := Combatant.new("espejo", 1, Abilities.new(), 1.0, 0.0, 0.0, 0.0)   # como montaje_espejo
+	combat.espejo.volcado_red._volcar([copia], vals)
+	_ver(_M.elem_escudo(copia) == Elementos.Elemento.FUEGO and copia.runa_escudo_agua > 0.0, "Escudo: en la pantalla del jugador es de fuego")
 	var entra: float = _M.antes_de_encajar(quien, esc, Elementos.Elemento.FUEGO)
 	_ver(entra < 0.01 and absf(quien.runa_escudo_agua - esc * 0.5) < 0.5, "Escudo: el fuego lo gasta a la mitad (queda %.1f)" % quien.runa_escudo_agua)
 	_ver(absf(_M.antes_de_encajar(quien, 50.0, Elementos.Elemento.AGUA) - 50.0) < 0.01, "Escudo: lo de otro elemento no lo toca antes (lo come el escudo de siempre)")
@@ -118,7 +124,13 @@ func _en_pelea() -> void:
 	_poner("manto_brasas", ["manto_hondo", "agarra_mejor_a", "contragolpe", "estalla_al_acabarse_a"])
 	f.tras_golpe(quien, e, {"dmg_imbue": 10.0, "damage": 50.0})
 	hp_e = e.current_hp
+	combat._fx.cancelar()
 	f.al_agotarse(quien)
+	var viaja := false
+	for ev in combat._fx._cola:
+		if int(ev.get("estilo", -1)) == CombatFX.Estilo.ARBOL_MANTO and int(ev.get("elem", -1)) == Elementos.Elemento.FUEGO:
+			viaja = true
+	_ver(viaja, "Estalla al acabarse: el dibujo viaja como un golpe (lo ve el jugador)")
 	_ver(e.current_hp < hp_e and e.has_status(StatusEffects.Id.QUEMADURA), "Estalla al acabarse: daño y Quemadura al de cerca (%.1f)" % (hp_e - e.current_hp))
 	_ver(not quien.has_meta(_M.META_MANTO), "Al acabarse se va lo del manto")
 	_devolver_inmunidad(e, e_q)

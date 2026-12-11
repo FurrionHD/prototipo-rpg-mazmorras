@@ -111,14 +111,15 @@ func _ready() -> void:
 		_agua_honda = JAULA_HONDA
 		_espuma = CHISPA
 	_con_nervios = _jaula
-	var em = _c.get_meta(&"escudo_manto") if _c != null and _c.has_meta(&"escudo_manto") else null
-	if em is Dictionary and int(em["elem"]) in [Elementos.Elemento.FUEGO, Elementos.Elemento.RAYO]:
-		var pal: Array = FUEGO if int(em["elem"]) == Elementos.Elemento.FUEGO else RAYO
+	# (12/12) su ELEMENTO, tambien en la pantalla del jugador (llega en la instantanea: volcado_red pone "escudo_elem").
+	var el_e: int = preload("res://scripts/ui/magia/nodos_mantos.gd").elem_escudo(_c) if _c != null else -1
+	if el_e in [Elementos.Elemento.FUEGO, Elementos.Elemento.RAYO] and not _jaula:
+		var pal: Array = FUEGO if el_e == Elementos.Elemento.FUEGO else RAYO
 		_agua = pal[0]
 		_agua_clara = pal[1]
 		_agua_honda = pal[2]
 		_espuma = pal[3]
-		_con_nervios = int(em["elem"]) == Elementos.Elemento.RAYO
+		_con_nervios = el_e == Elementos.Elemento.RAYO
 	_detras = _capa(int(_z[0]))
 	_delante_bajo = _capa(int(_z[0]))   # mismo z que el agua honda y despues en el arbol: encima de ella
 	_delante = _capa(int(_z[1]))

@@ -107,6 +107,23 @@ func _correr() -> void:
 	var salio: bool = await _esperar_a(func() -> bool: return t.pies_de(enes[1]).distance_to(salida) < 50.0, 10.0)
 	_ver(salio, "Dos pozos: sale por el pozo de salida (%.0f de la salida)" % t.pies_de(enes[1]).distance_to(salida))
 	_ver(not vor._salidas.has(quien), "Dos pozos: la salida se gasta al lanzarlo")
+	# (12/12) El pozo de salida LLEGA al jugador: va en el paquete de la red como un suelo de Voragine.
+	var ir = combat.espejo.impactos_red
+	var red_antes: bool = Net.activo
+	ir._impactos_red = PackedInt32Array()
+	Net.activo = true
+	vor._pintar_salida(dos, quien, salida)
+	Net.activo = red_antes
+	var llega: bool = false
+	var d: PackedInt32Array = ir._impactos_red
+	for j in d.size():
+		if d[j] == ir.MARCA_SUELO and j + 14 < d.size():
+			var su: Array = ir._leer_suelo(d, j)
+			if int(su[0]) == SueloRoto.Tipo.MAGIA_VORAGINE and SueloRoto.origen_de(su[1]).distance_to(salida) < 2.0:
+				llega = true
+			break
+	ir._impactos_red = PackedInt32Array()
+	_ver(llega, "Dos pozos: el pozo de salida viaja a los jugadores (suelo de Voragine en la red)")
 
 	# --- POZO QUE SE QUEDA ---
 	await _esperar_a(func() -> bool: return t._tirones.is_empty(), 6.0)
