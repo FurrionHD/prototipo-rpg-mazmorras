@@ -128,9 +128,13 @@ func _process(delta: float) -> void:
 #  en la rifa.
 # ------------------------------------------------------------
 func nuevo_id() -> String:
+	# Con SU dado, al azar de verdad: con la semilla fija de las pruebas (semilla_pruebas) randi() daba el MISMO id en
+	# cada prueba, y en la carpeta de un carril del banco la segunda se encontraba "ya existe" (11/12).
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
 	var s := ""
 	for i in 24:
-		s += "0123456789abcdef"[randi() % 16]
+		s += "0123456789abcdef"[rng.randi() % 16]
 	return s
 
 
