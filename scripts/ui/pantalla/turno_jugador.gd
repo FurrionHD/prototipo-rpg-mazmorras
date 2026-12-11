@@ -116,6 +116,9 @@ func _begin_player_turn() -> void:
 	if _pantalla.magia.nodos_magia.estallido.empieza_turno(_pantalla._player):   # (11/12) el sol, la luna o el eclipse tumbo al ultimo
 		_pantalla.final_pelea._end(true)
 		return
+	if _pantalla.magia.nodos_magia.voragine.empieza_turno(_pantalla._player):   # (11/12) el pozo que se queda tumbo al ultimo
+		_pantalla.final_pelea._end(true)
+		return
 	# (06/11) Desde aqui, todo lo que pase es de SU accion: una fila en el registro (ver combat_registro.gd).
 	_pantalla.registro.abrir(_pantalla._player)
 	_pantalla.enemigos.rarezas.turno_junto_al_iman(_pantalla._player)

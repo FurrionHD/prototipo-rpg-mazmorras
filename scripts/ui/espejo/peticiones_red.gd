@@ -293,6 +293,7 @@ func aplicar_accion_remota(accion: Dictionary, emisor: int = 0) -> void:
 				var ia_m: int = int(accion.get("aliado", -1))
 				var al_m: Combatant = _pantalla._aliados[ia_m] if ia_m >= 0 and ia_m < _pantalla._aliados.size() else null
 				# EN EL MAPA, el sitio que apunto (sellado). Sin el, false: aqui no se apunta por el.
+				_pantalla.magia.nodos_magia.voragine.de_la_red(_pantalla._player, accion)   # (11/12) Dos pozos: su pozo de salida
 				var pt_m: Array = accion.get("punto", [])
 				if pt_m.size() >= 2:
 					_pantalla.turno_mapa.apunte = Vector2(float(pt_m[0]), float(pt_m[1]))

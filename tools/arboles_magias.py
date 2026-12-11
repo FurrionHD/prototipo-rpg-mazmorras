@@ -770,3 +770,43 @@ _arbol_manto("manto_centellas", "Que la tormenta corra por la piel de todos a mi
 _arbol_manto("manto_marea", "Que la marea cubra a todos los que luchan a mi lado",
              N("resaca", "Resaca", "Cada golpe lleva detrás la fuerza del mar.", {"filo_corriente": ("set", 15.0)}, 0.5),
              1.10)
+
+
+# ------------------------------------------------------------------ VORAGINE DE SOMBRA (memoria arboles-magia-voragine, 11/12)
+# El jefe con el dibujo de tools/dibujo_arbol.py: "si programa la voragine". A POZO ESTRECHO (aprieta) | B DOS POZOS (la
+# Oracion larga original: entrada y salida). Comunes del Nv5: Escupe | Se traga los escudos. Lo nuevo lo hace
+# scripts/ui/magia/nodos_voragine.gd (campos en campos_epicas.gd).
+def _sin_fuerza(s):
+    return N("sin_fuerza_" + s, "Sin fuerza", "Lo que sale del pozo apenas puede levantar los brazos.",
+             {"prob_estado": ("set", 0.75), "vor_debil": ("set", 0.30)}, 0.5)
+
+
+def _silencio_vor(s):
+    return N("silencio_" + s, "Silencio", "El pozo se traga también las palabras.", {"silencio_prob": ("set", 1.0)}, 0.5)
+
+
+def _escupe(s):
+    return N("escupe_" + s, "Escupe", "Lo que no puede tragarse, lo escupe.", {"escupe": ("set", 0.40)}, 0.5)
+
+
+def _traga_escudos(s):
+    return N("se_traga_los_escudos_" + s, "Se traga los escudos", "Ningún escudo aguanta lo que no devuelve nada.",
+             {"traga_escudos": ("set", True)}, 0.625)
+
+
+ARBOLES["voragine_sombra"] = _arbol_magia(
+    [N("pozo_estrecho", "Pozo estrecho", "Más pequeño, pero no deja escapar a nadie.",
+       {"forma_radio": ("set", 60.0), "forma_caida": ("set", [0.4, 0.25]), "dano_base": ("mult", 1.2)}, 0.375),   # x1,2 PARA SIEMPRE
+     [_sin_fuerza("a"), _silencio_vor("a")],
+     [N("mas_vueltas", "Más vueltas", "Una vuelta más antes de soltarlos.", {"hits": ("set", 4), "dano_base": ("mult", 0.85)}, 0.5),
+      N("ni_el_nombre", "Ni el nombre", "Lo que se traga, lo hace crecer.", {"ni_el_nombre": ("set", 30.0)}, 0.5)],
+     [_escupe("a"), _traga_escudos("a")]],
+    [N("dos_pozos", "Dos pozos", "Lo que entra por uno, sale por el otro.",
+       {"frases": ("add", ["Y que lo escupa donde yo diga"]), "dano_base": ("mult", 1.31), "coste_mana": ("mult", 1.31),
+        "dos_pozos": ("set", True)}, 0.0),   # 3 -> 4 frases (x2,70 -> x3,55)
+     [N("remolino_ancho", "Remolino ancho", "El pozo se abre y tira más fuerte.",
+        {"forma_radio": ("set", 140.0), "forma_atrae": ("set", 90.0)}, 0.5),
+      N("pozo_que_se_queda", "Pozo que se queda", "El pozo no se cierra al acabar.", {"pozo_turnos": ("set", 2), "pozo_golpe": ("set", 0.30)}, 0.5)],
+     [_sin_fuerza("b"), _silencio_vor("b")],
+     [_escupe("b"), _traga_escudos("b")]])
+MAGIAS.add("voragine_sombra")

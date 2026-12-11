@@ -230,6 +230,8 @@ func _elegir_hechizo(spell: SpellData, aliado: Combatant = null, punto: Variant 
 	if punto == null and _pantalla.turno_mapa.hechizos_mapa.usa_huella_hechizo(spell):
 		_pantalla.turno_mapa.hechizos_mapa.apuntar_hechizo(spell, aliado)
 		return
+	if nodos_magia.voragine.pedir_salida(spell, aliado, punto, _elegir_hechizo):   # (11/12) DOS POZOS: el pozo de salida
+		return
 	# ESPEJO: aqui solo se ELIGE. El conjuro entero (mana, frases y disparo) lo lleva el anfitrion;
 	# lo que se enruta despues, turno a turno, son las frases (ver _mostrar_test). El destinatario
 	# viaja como INDICE en _aliados, igual que ya hacia la pocion. Y el punto, sellado.
@@ -238,6 +240,7 @@ func _elegir_hechizo(spell: SpellData, aliado: Combatant = null, punto: Variant 
 			"aliado": _pantalla._aliados.find(aliado) if aliado != null else -1}
 		if punto is Vector2:
 			resp["punto"] = [(punto as Vector2).x, (punto as Vector2).y]
+		nodos_magia.voragine.a_la_red(resp)
 		_pantalla.espejo.volcado_red._responder_al_anfitrion(resp)
 		return
 	if not _pantalla._player.has_mana(_coste_efectivo(spell)):

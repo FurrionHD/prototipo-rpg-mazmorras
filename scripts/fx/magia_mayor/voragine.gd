@@ -40,6 +40,17 @@ static func _aprieton(tp: float) -> float:
 	return v
 
 
+# Lo que se ha ENROSCADO de mas el remolino con los tirones: cada uno suma una vuelta que entra rapida y se asienta,
+# sin bajar nunca (el giro solo va hacia delante).
+static func _enrosca(tp: float) -> float:
+	var v: float = 0.0
+	for k in Mod.TIRONES:
+		var dt: float = tp - Mod.T_ABRE_POZO - Mod.T_PULSO * float(k)
+		if dt > 0.0:
+			v += 1.0 - exp(-dt * 9.0)
+	return v
+
+
 # UN BRAZO DEL REMOLINO: media luna negra que se enrosca de 'r_out' a 'r_in' (en el SUELO, sin achatar), mas gorda
 # por el medio, con su PINCELADA clara rota por el borde de fuera (las pinceladas blancas de su referencia).
 func _brazo(ci: CanvasItem, c: Vector2, a0: float, r_in: float, r_out: float, vuelta: float, grueso: float, alfa: float,
@@ -137,7 +148,9 @@ func _voragine(capa: Node2D) -> void:
 	var vivo: float = abre * (1.0 - cierra * cierra)
 	var ap: float = _aprieton(tp)
 	# El giro acelera en cada tiron (se enrosca de golpe) y el pozo se encoge un poco.
-	var giro: float = -_mm._t * 2.4 - ap * 0.9 - float(clampi(int((tp - Mod.T_ABRE_POZO) / Mod.T_PULSO) + 1, 0, Mod.TIRONES)) * 0.9
+	# (11/12, el jefe: "por golpe se reinicia el bucle y eso hace que se vea raro") Antes el tiron sumaba un salto Y el
+	# aprieton, que al soltarse lo DESENROSCABA hacia atras. Ahora cada tiron solo lo acelera y nunca vuelve atras.
+	var giro: float = -_mm._t * 2.4 - _enrosca(tp) * 1.3
 	var r_pozo: float = _mm._r * 0.34 * vivo * (1.0 - 0.18 * ap)
 	# 1) CARGA y ORBE hasta el sitio.
 	if t_hunde < 0.0:

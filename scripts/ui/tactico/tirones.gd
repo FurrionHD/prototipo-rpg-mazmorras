@@ -212,6 +212,8 @@ func _tick_tirones(delta: float) -> void:
 		var hasta: Vector2 = tr["hasta"]
 		if cuerpo == null or not c.is_alive() or desde.is_equal_approx(hasta):
 			_tm._tirones.erase(tr)
+			if tr.get("luego", {}).has("vor"):
+				_despues(tr)   # (11/12) ya estaba en el centro del pozo: sale igual por el otro
 			continue
 		tr["t"] = float(tr["t"]) + delta * _pantalla._vel_pelea
 		var u: float = clampf(float(tr["t"]) / Mod._TDeslices.T_TIRON, 0.0, 1.0)
@@ -231,6 +233,9 @@ func _tick_tirones(delta: float) -> void:
 func _despues(tr: Dictionary) -> void:
 	var l: Dictionary = tr.get("luego", {})
 	var c: Combatant = tr["c"]
+	if l.has("vor"):
+		_pantalla.magia.nodos_magia.voragine.despues(c, l)   # (11/12) Dos pozos y Escupe (Voragine)
+		return
 	if l.is_empty() or c == null or not c.is_alive() or l.get("de") == null:
 		return
 	pedir_atraccion(c, l["de"], _tm.pies_de(l["de"]), float(l["px"]))

@@ -76,7 +76,7 @@ func _resolver_golpes_hechizo(spell: SpellData, objetivo: Combatant, foco: float
 		if bool(res.get("crit", false)):
 			hubo_crit = true
 		Combatant.elem_golpe = elem   # (20/11) solo para el simulador: de que elemento es ESTE golpe
-		objetivo.take_damage(dmg)
+		objetivo.take_damage(_mag.nodos_magia.voragine.traga_escudos(spell, objetivo, dmg))   # (11/12) Se traga los escudos
 		Combatant.elem_golpe = -1
 		_pantalla.pasivas_golpe.fuego_al_musgo(objetivo, elem)
 		# (12/11) SU PASIVA ACTUA: los Ojos en vela de la Polilla insomne (le entra menos magia): su nombre encima.

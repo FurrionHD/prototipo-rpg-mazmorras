@@ -61,3 +61,15 @@ extends Resource
 @export var manto_piel: float = 0.0         # PIEL DEL ELEMENTO: lo que le entra de su elemento (0,25 = -75 %)
 @export var manto_hoguera: bool = false     # LA HOGUERA NO ARDE (brasas): si le intentan quemar, Hoguera (+10 % 2 turnos)
 @export var manto_escudo: float = 0.0       # ESCUDO DEL ELEMENTO: parte de la vida max al ponerselo
+
+# --- VORAGINE DE SOMBRA (memoria arboles-magia-voragine; lo hace scripts/ui/magia/nodos_voragine.gd). El Pozo estrecho, el
+# Remolino ancho, Mas vueltas y el Silencio van por campos que ya existian (forma_radio, forma_caida, forma_atrae, hits,
+# silencio_prob, prob_estado).
+@export var vor_debil: float = 0.0          # SIN FUERZA: el Debil quita esto del Ataque (0 = el de la ficha)
+@export var ni_el_nombre: float = 0.0       # NI EL NOMBRE: si mata a alguien dentro, el pozo crece esto y da un tiron-golpe mas
+@export var dos_pozos: bool = false         # DOS POZOS: se apunta un pozo de SALIDA; los que quedan vivos salen por el
+@export var pozo_turnos: int = 0            # POZO QUE SE QUEDA: turnos que sigue abierto (al empezar tu turno)...
+@export var pozo_golpe: float = 0.0         # ...tirando y pegando esto de un golpe a los de dentro
+@export var escupe: float = 0.0             # ESCUPE: al cerrarse, un golpe mas de esto...
+@export var escupe_px: float = 40.0         # ...y los despide hacia fuera esta distancia
+@export var traga_escudos: bool = false     # SE TRAGA LOS ESCUDOS: sus golpes gastan los escudos al doble

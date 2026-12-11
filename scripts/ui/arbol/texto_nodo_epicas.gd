@@ -5,6 +5,9 @@
 extends RefCounted
 
 
+const _TRaras = preload("res://scripts/ui/arbol/texto_nodo_raras.gd")
+
+
 static func _pct(f: float) -> String:
 	return "%d %%" % roundi(f * 100.0)
 
@@ -114,4 +117,39 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 				Elementos.nombre(d.elemento), _pct(d.manto_escudo), Elementos.nombre(d.elemento), preload("res://scripts/ui/arbol/texto_nodo_raras.gd")._estado(d)]
 		"imbue_spd_mult":
 			return "Mientras lo llevan, Velocidad +%s." % _pct(d.imbue_spd_mult - 1.0)
+		# --- LA VORAGINE DE SOMBRA (nodos_voragine.gd)
+		"forma_caida":
+			if d.forma_caida.size() < 2 or a.forma_caida.size() < 2:
+				return ""
+			return "El borde pega ×%s de un golpe en vez de ×%s (el centro, ×%s)." % [_num(d.forma_caida[1]), _num(a.forma_caida[1]), _num(d.forma_caida[0])]
+		"forma_atrae":
+			return "Tira de ellos hacia el centro: %s → %s." % [_TRaras._dist(a.forma_atrae), _TRaras._dist(d.forma_atrae)]
+		"vor_debil":
+			if d.vor_debil <= 0.0:
+				return ""
+			return "Su Débil quita un %s del Ataque." % _pct(d.vor_debil)
+		"ni_el_nombre":
+			if d.ni_el_nombre <= 0.0:
+				return ""
+			return "Si mata a alguien de dentro, el pozo crece %s y da otra vuelta (un golpe con su tirón) a los que quedan." % _TRaras._dist(d.ni_el_nombre)
+		"dos_pozos":
+			if not d.dos_pozos:
+				return ""
+			return "Al lanzarlo eliges también dónde se abre un pozo de SALIDA (hasta %s de ti): los que sigan vivos tras los tirones salen por él." % _TRaras._dist(d.forma_rango)
+		"pozo_turnos", "pozo_golpe":
+			if d.pozo_turnos <= 0:
+				return ""
+			return "El pozo se queda abierto %d turnos: al empezar tu turno, a los de dentro les tira, les pega un %s de un golpe y los saca por el otro." % [d.pozo_turnos, _pct(d.pozo_golpe)]
+		"escupe", "escupe_px":
+			if d.escupe <= 0.0:
+				return ""
+			return "Al cerrarse el pozo, un golpe más del %s y escupe a los que quedan %s hacia fuera (con Dos pozos, por el de salida)." % [_pct(d.escupe), _TRaras._dist(d.escupe_px)]
+		"traga_escudos":
+			if not d.traga_escudos:
+				return ""
+			return "Sus golpes gastan los escudos al doble: cada punto de daño se lleva dos de escudo."
 	return ""
+
+
+static func _num(f: float) -> String:
+	return ("%.2f" % f).rstrip("0").rstrip(".").replace(".", ",")
