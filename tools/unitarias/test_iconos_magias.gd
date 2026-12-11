@@ -12,7 +12,7 @@ const CON_ICONOS := ["res://resources/spells/pulso_menor.tres", "res://resources
 	"res://resources/spells/fortaleza.tres", "res://resources/spells/debilidad.tres",
 	"res://resources/spells/filo_radiante.tres", "res://resources/spells/filo_umbrio.tres",
 	"res://resources/spells/mar_de_brasas.tres", "res://resources/spells/estallido_solar.tres", "res://resources/spells/manto_brasas.tres",
-	"res://resources/spells/manto_centellas.tres", "res://resources/spells/manto_marea.tres"]
+	"res://resources/spells/manto_centellas.tres", "res://resources/spells/manto_marea.tres", "res://resources/spells/voragine_sombra.tres"]
 
 
 func test_cada_nodo_tiene_su_icono() -> void:
