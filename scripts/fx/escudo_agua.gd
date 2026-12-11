@@ -60,6 +60,11 @@ var _agua_clara: Color = AGUA_CLARA
 var _agua_honda: Color = AGUA_HONDA
 var _espuma: Color = ESPUMA
 var _jaula: bool = false
+var _con_nervios: bool = false   # los nervios que chispean por la membrana (la Jaula y el escudo de RAYO del Manto)
+# (11/12) EL ESCUDO DEL ELEMENTO de los Mantos (nodos_mantos, meta "escudo_manto" en el que lo lleva): la MISMA burbuja con
+# su color. FUEGO: lava y ascuas que suben (las burbujitas); RAYO: amarillo con los nervios de chispa; AGUA: la de siempre.
+const FUEGO := [Color(0.95, 0.42, 0.1), Color(1.0, 0.78, 0.3), Color(0.45, 0.1, 0.02), Color(1.0, 0.96, 0.7)]
+const RAYO := [Color(0.95, 0.82, 0.2), Color(1.0, 0.98, 0.6), Color(0.35, 0.28, 0.05), Color(0.85, 0.97, 1.0)]
 var _nervios: Array = []      # cada uno: {"p": [puntos en angulo/radio], "t": edad}
 
 
@@ -105,6 +110,15 @@ func _ready() -> void:
 		_agua_clara = JAULA_CLARA
 		_agua_honda = JAULA_HONDA
 		_espuma = CHISPA
+	_con_nervios = _jaula
+	var em = _c.get_meta(&"escudo_manto") if _c != null and _c.has_meta(&"escudo_manto") else null
+	if em is Dictionary and int(em["elem"]) in [Elementos.Elemento.FUEGO, Elementos.Elemento.RAYO]:
+		var pal: Array = FUEGO if int(em["elem"]) == Elementos.Elemento.FUEGO else RAYO
+		_agua = pal[0]
+		_agua_clara = pal[1]
+		_agua_honda = pal[2]
+		_espuma = pal[3]
+		_con_nervios = int(em["elem"]) == Elementos.Elemento.RAYO
 	_detras = _capa(int(_z[0]))
 	_delante_bajo = _capa(int(_z[0]))   # mismo z que el agua honda y despues en el arbol: encima de ella
 	_delante = _capa(int(_z[1]))
@@ -150,7 +164,7 @@ func _process(delta: float) -> void:
 		o["t"] = float(o["t"]) + delta
 	_ondas = _ondas.filter(func(o): return float(o["t"]) < T_ONDA)
 	_sacudida = maxf(_sacudida - delta / T_SACUDIDA, 0.0)
-	if _jaula:
+	if _con_nervios:
 		_tick_nervios(delta)
 	_destello = maxf(_destello - delta / T_DESTELLO, 0.0)
 	visible = v > 0.0 or _rota >= 0.0
@@ -250,10 +264,10 @@ func _pintar(capa: Node2D) -> void:
 	else:
 		BarridoAire.brillo(capa, c + Vector2(R.x * 0.5, R.y * 0.55), R.x * 0.1, Color(_espuma, 0.4 * k))
 	# LOS NERVIOS de la Jaula (en vez de burbujitas).
-	if _jaula:
+	if _con_nervios:
 		_pintar_nervios(capa, k)
 	# LAS BURBUJITAS que suben por dentro (solo la de agua).
-	for b in (_burbujitas if not _jaula else []):
+	for b in (_burbujitas if not _con_nervios else []):
 		var u: float = fmod(_t + float(b["d"]), float(b["p"])) / float(b["p"])
 		var p := Vector2(c.x + float(b["x"]) * R.x * (0.9 - 0.3 * u) + sin(_t * 3.0 + float(b["d"])) * 1.5,
 			lerpf(c.y + R.y * 0.7, c.y - R.y * 0.75, u))
@@ -364,5 +378,5 @@ func _pintar_nervios(capa: Node2D, k: float) -> void:
 			var pasos: int = maxi(2, int(a.distance_to(b) / 2.0))
 			for q in pasos:
 				var pq: Vector2 = a.lerp(b, float(q) / float(pasos))
-				BarridoAire.brillo(capa, pq, 1.6, Color(CHISPA, 0.75 * vive * k))
+				BarridoAire.brillo(capa, pq, 1.6, Color(_espuma, 0.75 * vive * k))
 			BarridoAire.brillo(capa, b, 2.6, Color(_agua_clara, 0.5 * vive * k))

@@ -13,6 +13,7 @@
 # ============================================================
 extends RefCounted
 
+const _TEstalla = preload("res://scripts/fx/manto_estalla.gd")
 const META_MANTO := &"manto_magia"   # en el portador: {spell, elem, estado, contra_hecho}
 const META_ESCUDO := &"escudo_manto"   # en el portador: el elemento de su escudo (y el estado que pone al que lo rompe)
 const META_HOGUERA := &"manto_hoguera"   # (La hoguera no arde) en Combatant.apply_status: si le intentan quemar, Hoguera
@@ -144,6 +145,7 @@ static func final(p, spell: SpellData, st: Dictionary) -> void:
 	var elem: int = int(st["elem"])
 	var d0: float = spell.filo_final_mult * q.atk()
 	p._log_extra("%s ¡El manto de %s estalla!" % [Elementos.icono(elem), q.nombre])
+	_dibujar_estallido(p, q, elem)
 	for e in p._vivos():
 		if p.turno_mapa.cuerpo_de(e) == null or p.turno_mapa.hueco_entre(e, q) > ESTALLA_RADIO:
 			continue
@@ -152,6 +154,19 @@ static func final(p, spell: SpellData, st: Dictionary) -> void:
 			e.apply_status(spell.imbue_estado)
 		if e.is_alive() and elem == Elementos.Elemento.AGUA:   # marea: la ola empuja
 			p.turno_mapa.tirones.pedir_tiron(e, q, -30.0)
+
+
+# (11/12, el jefe: "1 en todos") anillo de fuego / descarga / ola, desde sus pies hasta ESTALLA_RADIO.
+static func _dibujar_estallido(p, q: Combatant, elem: int) -> void:
+	var arena: Node2D = p.turno_mapa._arena()
+	if arena == null:
+		return
+	var pies: Vector2 = p.turno_mapa.pies_de(q)
+	var objetivos: Array = []
+	for e in p._vivos():
+		if p.turno_mapa.cuerpo_de(e) != null and p.turno_mapa.hueco_entre(e, q) <= ESTALLA_RADIO:
+			objetivos.append(p.turno_mapa.pies_de(e) - pies)
+	_TEstalla.crear(arena, pies, elem, 1, objetivos, randi())
 
 
 static func _golpe(p, q: Combatant, e: Combatant, d: float, elem: int, spell: SpellData, que: String) -> void:
