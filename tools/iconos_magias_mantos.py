@@ -1,0 +1,124 @@
+# ============================================================
+#  iconos_magias_mantos.py -- LOS ICONOS DE LOS NODOS DE LOS TRES MANTOS (11/12). Lo junta tools/iconos_magias_pixel.py.
+#  La pieza: un MANTO con capucha (el cuerpo cubierto de su elemento: fuego, rayo o agua). Lo comun, el mismo dibujo con
+#  el color de cada uno (los tonos de los Filos); lo propio de cada Manto, su dibujo.
+# ============================================================
+import iconos_magias_brasa as B
+import iconos_magias_luz as LZ
+from iconos_magias_filos import TONOS, ENEMIGO_P, ENEMIGO_C, MAS
+
+MANTO = ["..mmm..", ".mcccm.", ".cssscm", "mcsssmx", "mccmmcx", "mcccmcx", "xmmxmmx"]
+MANTO_C = [".mmm.", "mcssm", "mcssm", "mccmx", "xmxmx"]
+
+
+def manto(L, x, y, t, chico=False):
+    """El manto con capucha: c = claro, m = medio, x = oscuro (el borde)."""
+    claro, medio, oscuro = t
+    for j, fila in enumerate(MANTO_C if chico else MANTO):
+        for i, ch in enumerate(fila):
+            if ch != '.':
+                L.px(x + i, y + j, {'c': claro, 'm': medio, 'x': oscuro, 's': 'S'}[ch])
+
+
+def comunes(t):
+    claro, medio, oscuro = t
+
+    def hondo(L):   # el elemento se mete bajo la piel: el manto grande y el elemento alrededor
+        manto(L, 2, 3, t)
+        L.arco(5, 6.5, 5.3, 200, 340, [claro, medio])
+        L.arco(5, 6.5, 5.3, 20, 160, [medio, claro])
+        for x, y in ((1, 2), (10, 3), (0, 8), (11, 9)):
+            L.px(x, y, claro)
+
+    def grupo(L):   # para todos: tres mantos pequeños
+        manto(L, 0, 6, t, True)
+        manto(L, 7, 6, t, True)
+        manto(L, 3, 1, t, True)
+
+    def agarra(L):   # se le queda: el bicho con la marca de su elemento
+        manto(L, 0, 4, t, True)
+        L.filas(6, 7, ENEMIGO_P)
+        L.filas(8, 2, ["." + claro + ".", claro + medio + claro, "." + oscuro + "."])
+
+    def usos(L):   # mas golpes: el manto, las rayitas de la cuenta y el "+"
+        manto(L, 0, 4, t)
+        for x in (8, 10):
+            L.linea(x, 7, x, 10, ['l'])
+        L.filas(9, 1, MAS)
+
+    def contragolpe(L):   # al que te toca, le toca a el: el bicho, el manto y el golpe que vuelve
+        L.filas(0, 7, ENEMIGO_P)
+        manto(L, 7, 4, t, True)
+        L.linea(6, 4, 2, 4, [medio, claro])
+        L.filas(1, 3, [claro + ".", claro + claro, claro + "."])
+
+    def aura(L):   # estar a su lado ya hace daño: el manto con su aro y el bicho dentro
+        LZ.elipse(L, 5.5, 6, 5.4, 5, [claro, medio, oscuro, medio])
+        manto(L, 2, 3, t, True)
+        L.filas(7, 6, ENEMIGO_C)
+
+    def escudo(L):   # el escudo de su elemento
+        L.filas(2, 1, [r.replace('m', medio).replace('c', claro).replace('x', oscuro)
+                       for r in ["mmmmmmmm", "mccccccm", "mcmmmmcm", "mcmxxmcm", ".mcmmcm.", "..mccm..", "...mm..."]])
+
+    def estalla(L):   # al acabarse, revienta alrededor: el manto en medio y los rayos hacia fuera
+        manto(L, 3, 4, t, True)
+        for x0, y0, x1, y1 in ((5, 2, 5, 0), (1, 6, 0, 6), (9, 6, 11, 6), (2, 2, 0, 0), (8, 2, 10, 0), (2, 10, 0, 11), (8, 10, 10, 11)):
+            L.linea(x0, y0, x1, y1, [claro, medio])
+
+    def velocidad(L):   # tambien en las piernas: el manto y las rayas de velocidad
+        manto(L, 4, 3, t)
+        for y, x0 in ((4, 0), (6, 1), (8, 0)):
+            L.linea(x0, y, x0 + 2, y, [medio, claro])
+
+    def piel(L):   # lo tuyo ya no te hace nada: el manto con el borde claro y su elemento que rebota
+        manto(L, 2, 4, (claro, claro, claro))
+        manto(L, 3, 5, t, True)
+        L.filas(9, 0, ["." + medio + ".", medio + claro + medio, "." + oscuro + "."])
+        L.linea(8, 3, 10, 5, ['l'])
+
+    return {"manto_hondo": ("Manto hondo", hondo), "manto_para_el_grupo": ("Manto para el grupo", grupo),
+            "agarra_mejor_a": ("Agarra mejor", agarra), "mas_usos_a": ("Más usos", usos),
+            "contragolpe": ("Contragolpe", contragolpe), "aura": ("Aura", aura),
+            "escudo_del_elemento_a": ("Escudo del elemento", escudo), "estalla_al_acabarse_a": ("Estalla al acabarse", estalla),
+            "velocidad": ("Velocidad", velocidad), "piel_del_elemento": ("Piel del elemento", piel)}
+
+
+def _un_manto(clave, nombre, tono, propio_id, propio_nombre, propio):
+    t = TONOS[tono]
+    c = comunes(t)
+    a = ["manto_hondo", "agarra_mejor_a", "mas_usos_a", "contragolpe", "aura", "escudo_del_elemento_a", "estalla_al_acabarse_a"]
+    b = ["manto_para_el_grupo", "velocidad", "piel_del_elemento"]
+    return (clave, nombre, [
+        ("A  Manto hondo", [(k, c[k][0], c[k][1]) for k in a]),
+        ("B  Para el grupo", [(k, c[k][0], c[k][1]) for k in b] + [(propio_id, propio_nombre, propio)]),
+    ])
+
+
+def _hoguera(L):   # el fuego que te echan te aviva: el manto, la llama encima y la flecha arriba
+    manto(L, 0, 5, TONOS["fuego"])
+    L.filas(7, 3, B.LLAMA)
+    L.filas(9, 0, [".9.", "999", ".9."])
+
+
+def _chispa(L):   # cada golpe suelta una chispa que busca a otro: el manto, dos bichos y la chispa entre ellos
+    manto(L, 0, 0, TONOS["rayo"], True)
+    L.filas(1, 8, ENEMIGO_C)
+    L.filas(8, 8, ENEMIGO_C)
+    L.filas(4, 7, ["[.[]", ".[]."])
+    L.linea(5, 5, 8, 3, ['[', ']'])
+
+
+def _resaca(L):   # cada golpe empuja: el manto, la ola y el bicho apartado
+    manto(L, 0, 5, TONOS["agua"], True)
+    L.filas(5, 7, ["..%%", ".%&&", "%&(("])
+    L.filas(9, 8, ENEMIGO_C)
+    L.filas(10, 3, ["w.", "ww", "w."])
+
+
+MANTO_BRA = _un_manto("manto_brasas", "Manto de brasas", "fuego", "la_hoguera_no_arde", "La hoguera no arde", _hoguera)
+MANTO_CEN = _un_manto("manto_centellas", "Manto de centellas", "rayo", "salto_de_chispa", "Salto de chispa", _chispa)
+MANTO_MAR = _un_manto("manto_marea", "Manto de marea", "agua", "resaca", "Resaca", _resaca)
+_REP = {"agarra_mejor_b": "agarra_mejor_a", "escudo_del_elemento_b": "escudo_del_elemento_a",
+        "estalla_al_acabarse_b": "estalla_al_acabarse_a"}
+REPES_MANTOS = {"manto_brasas": _REP, "manto_centellas": _REP, "manto_marea": _REP}
