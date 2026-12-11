@@ -73,6 +73,31 @@ PROPUESTAS = {
                                         "como daño del elemento y 1 carga de su estado a cada enemigo. Brasas: anillo de "
                                         "fuego; centellas: descarga; marea: ola que empuja.", "comun")],
     },
+    "voragine_sombra": {
+        "raiz": ("Vorágine de sombra", "Un pozo donde eliges (hasta 180), radio 100: 3 tirones-golpe de oscuridad a todos "
+                 "los de dentro (×0,4 en el centro, ×0,03 en el borde) y los JUNTA hacia el centro (60). 45 % de Débil "
+                 "(-20 % de Ataque). 15 de maná, 3 frases."),
+        "A": {"titulo": "A  POZO ESTRECHO (aprieta)", "color": (150, 90, 210),
+              "nv2": ("Pozo estrecho", "Radio 100 → 60 y el borde pega casi como el centro (×0,4 → ×0,25). "
+                                       "×1,2 para siempre (pilla a menos)."),
+              "nv3": [("Sin fuerza", "Débil: 45 % → 75 % y -20 % → -30 % de Ataque."),
+                      ("Silencio", "A los de dentro, Silencio 1 turno: no pueden lanzar magias.")],
+              "nv4": [("Más vueltas", "3 → 4 tirones-golpe, cada uno ×0,85."),
+                      ("Ni el nombre", "Si mata a alguien dentro, el pozo crece (+30 de radio) y da un tirón-golpe "
+                                       "más al resto.")]},
+        "B": {"titulo": "B  DOS POZOS (Oración larga)", "color": (90, 120, 200),
+              "nv2": ("Dos pozos", "+1 frase, daño y maná ×1,31. Abres DOS pozos: el de entrada (lo de siempre) y uno "
+                                   "de SALIDA donde quieras (hasta 180 de ti). Los que sigan vivos tras los tirones salen "
+                                   "por el otro: los llevas donde te convenga."),
+              "nv3": [("Remolino ancho", "Radio 100 → 140 y tira más fuerte (60 → 90)."),
+                      ("Pozo que se queda", "El pozo de entrada se queda 2 turnos: al empezar su turno, al que esté "
+                                            "dentro le tira, le pega un 30 % y lo saca por el otro.")],
+              "nv4": [("Sin fuerza", "Débil: 45 % → 75 % y -20 % → -30 % de Ataque."),
+                      ("Silencio", "A los de dentro, Silencio 1 turno: no pueden lanzar magias.")]},
+        "nv5": [("Escupe", "Al cerrarse, el pozo los escupe hacia fuera (con Dos pozos, por el de salida): salen "
+                           "despedidos 40 y un golpe más del 40 %.", "comun"),
+                ("Se traga los escudos", "Sus golpes pegan DOBLE a los escudos (los rompen antes).", "comun")],
+    },
 }
 
 W_CAJA = 300
