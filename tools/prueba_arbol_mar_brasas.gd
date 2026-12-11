@@ -65,6 +65,11 @@ func _correr() -> void:
 		"Geiser: el cercano x%.2f, el otro x%.2f" % [float(esc.get(e, 0.0)), float(esc.get(otro, 0.0))])
 	var sin_gei: Array = t.hechizos_mapa.reparto_hechizo(base, quien, punto)
 	_ver(sin_gei.all(func(d): return is_equal_approx(float(d["escala"]), 1.0)), "Sin Geiser: todos x1")
+	# Y SE VE: el adorno del chorro (ARBOL_GEISER) sale una vez, sobre el mas cercano, al soltarla de verdad.
+	gei.prob_estado = 0.0
+	await _soltar(gei, punto, [e, otro])
+	var chorros: Array = combat._fx._cola.filter(func(ev): return int(ev.get("estilo", -1)) == CombatFX.Estilo.ARBOL_GEISER)
+	_ver(chorros.size() == 1 and is_same(chorros[0]["bv"], combat._bloque_de(e)), "Geiser: sale su chorro, uno y sobre el cercano (%d)" % chorros.size())
 
 	# --- CENIZA y SIN SITIO DONDE PISAR ---
 	_limpiar()

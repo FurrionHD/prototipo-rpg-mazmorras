@@ -9,6 +9,7 @@ const _RABIA_MINO := preload("res://shaders/rabia_minotauro.gdshader")
 const _TINTE_CONSTRUCTO := preload("res://shaders/tinte_constructo.gdshader")
 const _OJOS_CAMADA := preload("res://shaders/ojos_camada.gdshader")
 const Mod = preload("res://scripts/ui/combat_tactico.gd")
+const _TGeiser = preload("res://scripts/fx/geiser_lava.gd")   # (11/12) el Geiser de Mar de brasas
 
 var _pantalla: Pantalla
 var _tm:
@@ -47,6 +48,9 @@ func _dibujo_pasiva(ev: Dictionary, vuelo: float) -> void:
 	var ritmo: float = _pantalla._fx.escala_tiempo if _pantalla._fx != null else 1.0
 	var semilla: int = (int(ev.get("semilla", 1)) ^ (int(ev.get("pos_tanda", 0)) * 7919)) | 1
 	var caja_a: Rect2 = _tm.bulto_de(a) if a != null and _tm.cuerpo_de(a) != null else Rect2()
+	if estilo == CombatFX.Estilo.ARBOL_GEISER:   # (11/12) el Geiser de Mar de brasas, la Columna (la 1, el jefe)
+		_TGeiser.crear(arena, _tm.pies_de(v), semilla, 1, 58.0, vuelo)
+		return
 	if estilo >= CombatFX.Estilo.ARBOL_EXPLOSION and estilo <= CombatFX.Estilo.ARBOL_ANILLO:   # (04/12) los nodos de los arboles
 		ArbolAire.sobre_cuerpo(arena, estilo - CombatFX.Estilo.ARBOL_EXPLOSION, caja_a, _tm.bulto_de(v), _tm.pies_de(v), semilla, vuelo, ritmo, float(ev.get("peso", 1.0)))
 		return

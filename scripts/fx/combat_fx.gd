@@ -1063,7 +1063,7 @@ func _process(delta: float) -> void:
 			# el gesto del cuerpo.)
 			if rect_en_mapa.is_valid() and estilo in DIBUJO_MAPA:
 				dibujo_en_mapa.emit(ev, vuelo)
-			elif (estilo >= Estilo.PASIVA_LLAMADA and estilo <= Estilo.AVISO_INMUNE) or estilo == Estilo.AVISO_REACCION or (estilo >= Estilo.ARBOL_EXPLOSION and estilo <= Estilo.ARBOL_ANILLO) 					or estilo == Estilo.PROFUNDO_ANEMONA or estilo == Estilo.PROFUNDO_HELADA \
+			elif (estilo >= Estilo.PASIVA_LLAMADA and estilo <= Estilo.AVISO_INMUNE) or estilo == Estilo.AVISO_REACCION or (estilo >= Estilo.ARBOL_EXPLOSION and estilo <= Estilo.ARBOL_GEISER) 					or estilo == Estilo.PROFUNDO_ANEMONA or estilo == Estilo.PROFUNDO_HELADA \
 					or estilo == Estilo.REY_DECRETO or estilo == Estilo.REY_TRIBUTO:
 				pass   # las pasivas y los avisos (PasivaAire), y los del profundo (ProfundoAire), solo se pintan en el mapa
 			elif _capa_fx != null and not bool(ev.get("sin_dibujo", false)) \

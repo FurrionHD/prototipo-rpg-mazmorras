@@ -18,6 +18,7 @@ var _mag:
 	get: return _pantalla.magia
 var _olas: Dictionary = {}     # Combatant (quien la lanzo) -> {spell, punto}
 var _rompiendo: bool = false   # esta rompiendo la Segunda ola: pega su parte y no deja otra
+var _geiser_de: Combatant = null   # el que se lleva el chorro en el reparto de este lanzamiento
 
 
 func _init(pantalla: Pantalla) -> void:
@@ -30,6 +31,7 @@ func geiser(spell: SpellData, reparto: Array) -> void:
 		return
 	reparto[0]["escala"] = float(reparto[0]["escala"]) * (1.0 + spell.geiser)
 	reparto[0]["geiser"] = true
+	_geiser_de = reparto[0]["c"]
 
 
 func mult(spell: SpellData, _o: Combatant) -> float:
@@ -38,6 +40,11 @@ func mult(spell: SpellData, _o: Combatant) -> float:
 
 func tras_golpe(spell: SpellData, o: Combatant) -> void:
 	var yo: Combatant = _mag._lanza()
+	# EL GEISER SE VE (la Columna, la 1 del jefe): un adorno sobre el que se lleva el chorro, que viaja a los espejos como un golpe.
+	if spell.geiser > 0.0 and o == _geiser_de:
+		_geiser_de = null
+		_pantalla.efectos._fx_golpe(yo, o, 0.0, false, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.ARBOL_GEISER, 1.0, true)
+		_pantalla._log_extra("🌋 El suelo escupe un géiser de lava bajo %s." % _pantalla._etq(o))
 	if spell.ceniza > 0.0 and not o.es_inmune(StatusEffects.Id.CEGUERA) \
 			and randf() < StatusEffects.prob_final(spell.ceniza, yo, o, StatusEffects.Id.CEGUERA):
 		o.apply_status(StatusEffects.Id.CEGUERA)
