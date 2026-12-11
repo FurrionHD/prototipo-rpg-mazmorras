@@ -722,3 +722,51 @@ ARBOLES["estallido_solar"] = _arbol_magia(
       N("sol_que_cura", "Sol que cura", "Su luz cierra heridas y quema lo que sobra.", {"sol_cura": ("set", 0.10), "sol_limpia": ("set", True)}, 0.5)],
      [_alcance_sol("b"), _grande_sol("b")]])
 MAGIAS.add("estallido_solar")
+
+
+# ------------------------------------------------------------------ LOS MANTOS (memoria arboles-magia-mantos, 11/12)
+# ARBOL COMUN a los tres (como los Filos) sobre su base (15 %, 10 golpes, 15 % de su estado); lo suyo en
+# scripts/ui/magia/nodos_mantos.gd. Un nodo propio de cada uno en el Nv4 de B.
+def _arbol_manto(clave, frase_grupo, propio_b, velocidad):
+    hondo = N("manto_hondo", "Manto hondo", "El elemento se te mete bajo la piel.",
+              {"imbue_pct": ("set", 0.25), "filo_mult": ("set", 1.2)}, 0.375)   # x1,2 PARA SIEMPRE (a uno solo)
+    grupo = N("manto_para_el_grupo", "Manto para el grupo", "Que lo lleven todos los que luchan a tu lado.",
+              {"filo_grupo": ("set", 60.0), "imbue_usos": ("set", 8), "coste_mana": ("mult", 1.5),
+               "frases": ("add", [frase_grupo])}, 0.0)
+
+    def agarra(s):
+        return N("agarra_mejor_" + s, "Agarra mejor", "Lo que toca, se le queda.", {"imbue_prob": ("set", 0.30)}, 0.625)
+
+    def escudo(s):
+        return N("escudo_del_elemento_" + s, "Escudo del elemento", "Antes del primer golpe, el elemento ya te cubre.",
+                 {"manto_escudo": ("set", 0.30)}, 0.375)
+
+    def estalla(s):
+        return N("estalla_al_acabarse_" + s, "Estalla al acabarse", "Cuando el manto se va, no se va en silencio.",
+                 {"filo_final": ("set", 6), "filo_final_mult": ("set", 0.60)}, 0.5)
+
+    ARBOLES[clave] = _arbol_magia(
+        [hondo,
+         [agarra("a"), N("mas_usos_a", "Más usos", "El elemento tarda más en irse.", {"imbue_usos": ("set", 15)}, 0.25)],
+         [N("contragolpe", "Contragolpe", "Al que te toca, le toca a él.", {"manto_contra": ("set", 0.20)}, 0.5),
+          N("aura", "Aura", "Estar a tu lado ya hace daño.", {"manto_aura": ("set", 0.10)}, 0.5)],
+         [escudo("a"), estalla("a")]],
+        [grupo,
+         [agarra("b"), N("velocidad", "Velocidad", "El elemento también va en las piernas.",
+                         {"imbue_spd_mult": ("set", velocidad)}, 0.5)],
+         [N("piel_del_elemento", "Piel del elemento", "Lo tuyo ya no te hace nada.", {"manto_piel": ("set", 0.25)}, 0.5),
+          propio_b],
+         [escudo("b"), estalla("b")]])
+    MAGIAS.add(clave)
+
+
+_arbol_manto("manto_brasas", "Que ardan en la piel de todos los que luchan a mi lado",
+             N("la_hoguera_no_arde", "La hoguera no arde", "El fuego que te echan, te aviva.", {"manto_hoguera": ("set", True)}, 0.5),
+             1.10)
+_arbol_manto("manto_centellas", "Que la tormenta corra por la piel de todos a mi lado",
+             N("salto_de_chispa", "Salto de chispa", "Cada golpe suelta una chispa que busca a otro.",
+               {"filo_chispa": ("set", 0.30), "filo_salta_radio": ("set", 75.0)}, 0.5),
+             1.20)
+_arbol_manto("manto_marea", "Que la marea cubra a todos los que luchan a mi lado",
+             N("resaca", "Resaca", "Cada golpe lleva detrás la fuerza del mar.", {"filo_corriente": ("set", 15.0)}, 0.5),
+             1.10)

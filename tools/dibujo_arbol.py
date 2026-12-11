@@ -43,6 +43,36 @@ PROPUESTAS = {
         "nv5": [("Más alcance", "Lo lanzas más lejos: 180 → 260.", "comun"),
                 ("Sol más grande", "El estallido y el campo, más grandes: radio 100 → 125.", "comun")],
     },
+    "mantos": {
+        "raiz": ("Mantos: brasas, centellas, marea", "A uno de los tuyos (tú incluido): 10 golpes (también entre peleas), "
+                 "+15 % de su Ataque como daño del elemento por golpe, 15 % de su estado (Quemadura / Electrizado / "
+                 "Empapado). Afinidad: resiste su elemento, le pega más el contrario. 14 de maná, 3 frases."),
+        "A": {"titulo": "A  MANTO HONDO (a uno)", "color": (240, 130, 70),
+              "nv2": ("Manto hondo", "15 % → 25 % del Ataque por golpe. ×1,2 para siempre (pilla a uno)."),
+              "nv3": [("Agarra mejor", "Su estado: 15 % → 30 %."),
+                      ("Más usos", "10 → 15 golpes.")],
+              "nv4": [("Contragolpe", "Al que te pega cuerpo a cuerpo le devuelves un 20 % de ese golpe como daño del "
+                                      "elemento y 1 carga de su estado (1 vez por acción enemiga)."),
+                      ("Aura", "Los enemigos pegados a ti (a 40) reciben al empezar su turno un 10 % de tu Ataque como "
+                               "daño del elemento. Brasas quema, centellas salta al de al lado, marea moja.")]},
+        "B": {"titulo": "B  MANTO PARA EL GRUPO (Oración larga)", "color": (110, 170, 230),
+              "nv2": ("Manto para el grupo", "+1 frase, maná ×1,5: a TODOS los tuyos a 60, 8 golpes cada uno."),
+              "nv3": [("Agarra mejor", "Su estado: 15 % → 30 %."),
+                      ("Velocidad", "Mientras lo llevan, Velocidad +10 % (centellas +20 %).")],
+              "nv4": [("Piel del elemento", "Su elemento casi no les entra (de la resistencia suave del imbuido a "
+                                            "-75 %) y no les pueden poner su estado."),
+                      ("EL PROPIO DE CADA MANTO", "BRASAS «La hoguera no arde»: no se pueden quemar; si les ponen "
+                                                  "Quemadura, se les vuelve +10 % de daño 2 turnos. CENTELLAS «Salto de "
+                                                  "chispa»: cada golpe salta al enemigo más cercano al golpeado con el 30 % "
+                                                  "del daño del elemento. MAREA «Resaca»: cada golpe empuja un poco al "
+                                                  "enemigo (como el Empuje del Torrente).")]},
+        "nv5": [("Escudo del elemento", "Al ponérselo, un ESCUDO del elemento del 30 % de su vida máxima (como los "
+                                        "elementales de otros juegos): el daño de SU elemento lo gasta a la mitad y al que lo "
+                                        "rompe le pone su estado. Dura hasta que se rompe o acaba la pelea.", "comun"),
+                ("Estalla al acabarse", "Al acabarse (o al volver a ponérselo) revienta alrededor (a 60): 60 % de su Ataque "
+                                        "como daño del elemento y 1 carga de su estado a cada enemigo. Brasas: anillo de "
+                                        "fuego; centellas: descarga; marea: ola que empuja.", "comun")],
+    },
 }
 
 W_CAJA = 300

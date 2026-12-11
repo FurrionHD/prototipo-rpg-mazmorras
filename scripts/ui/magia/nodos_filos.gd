@@ -15,6 +15,7 @@ extends RefCounted
 
 const Pantalla = preload("res://scripts/ui/combat.gd")
 const _Epicos = preload("res://scripts/ui/magia/nodos_filos_epicos.gd")
+const _Mantos = preload("res://scripts/ui/magia/nodos_mantos.gd")   # (11/12) lo propio de los Mantos
 
 var _pantalla: Pantalla
 const _TCampo = preload("res://scripts/ui/magia/campo_filo.gd")
@@ -69,6 +70,7 @@ func al_poner(spell: SpellData, q: Combatant) -> void:
 	_lanz_nuevo["vivos"] = int(_lanz_nuevo["vivos"]) + 1
 	q.set_meta(META_FILO, {"lanz": _lanz_nuevo, "golpes": 0})
 	_Epicos.al_poner(_pantalla, spell, q)
+	_Mantos.al_poner(_pantalla, spell, q)
 	# ESCUDO DE AGUA: un escudo de esta parte de su vida (si ya llevaba uno mayor, ese).
 	if spell.filo_escudo > 0.0 and q.runa_escudo_agua < q.max_hp * spell.filo_escudo:
 		q.runa_escudo_agua = q.max_hp * spell.filo_escudo
@@ -128,6 +130,7 @@ func al_agotarse(q: Combatant) -> void:
 	q.remove_meta(META_FILO)
 	if (st["spell"] as SpellData).filo_presteza:
 		q.quitar_estado(StatusEffects.Id.PRESTEZA)
+	_Mantos.quitar(q)
 	_soltar(st, false)
 
 
@@ -140,6 +143,9 @@ func _soltar(st: Dictionary, ya: bool) -> void:
 	st["hecho"] = true
 	var spell: SpellData = st["spell"]
 	if (st["golpeados"] as Array).is_empty() or spell.filo_final <= 0:
+		return
+	if spell.filo_final == 6:
+		_Mantos.final(_pantalla, spell, st)
 		return
 	if spell.filo_final >= 4:
 		_Epicos.final(_pantalla, spell, st)

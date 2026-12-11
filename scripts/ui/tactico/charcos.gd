@@ -469,6 +469,7 @@ func charcos_turno_enemigo(e: Combatant) -> void:
 	_pantalla.magia.nodos_magia.poco.turno_enemigo(e)   # (10/12) la Grieta arcana se cierra
 	_pantalla.magia.nodos_magia.venablo.turno_enemigo(e)   # (11/12) la chispa de la Lanza clavada
 	_pantalla.magia.nodos_magia.estallido.turno_enemigo(e)   # (11/12) la Quemadura solar
+	preload("res://scripts/ui/magia/nodos_mantos.gd").turno_enemigo(_pantalla, e)   # (11/12) el Aura de los Mantos
 	_pantalla.magia.nodos_magia.filos.campo.turno_enemigo(e)   # (10/12) el campo de charcos de los Filos
 	_pantalla.magia.nodos_magia.debilidad.turno_enemigo(e)   # (10/12) el campo de quebranto
 	var primero_vivo: Combatant = null

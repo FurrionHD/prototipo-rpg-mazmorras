@@ -662,6 +662,12 @@ static var DEFS: Dictionary = {
 		"turns": 2, "stack_mode": "merge", "max_stacks": 3, "atk_mult": 1.05,
 		"descripcion": "Lo que el maldito pierde, se lo queda el que le pega.",
 	},
+	# (11/12, Manto de brasas: La hoguera no arde) HOGUERA: a quien lleva el manto e intentan quemar, el fuego le da fuerza.
+	StatusEffects.Id.HOGUERA: {
+		"id": StatusEffects.Id.HOGUERA, "nombre": "Hoguera", "icono": "🔥", "color": Color(1.0, 0.55, 0.15),
+		"turns": 2, "stack_mode": "merge", "max_stacks": 1, "atk_mult": 1.10,
+		"descripcion": "Soy la hoguera, y la hoguera no arde: el fuego que le echan le aviva.",
+	},
 	StatusEffects.Id.GARFIOS: {
 		"id": StatusEffects.Id.GARFIOS, "nombre": "Garfios", "icono": "🪝", "color": Color(0.85, 0.3, 0.3),
 		"turns": 999, "debuff": true, "con_extras": true, "de_la_pelea": true,

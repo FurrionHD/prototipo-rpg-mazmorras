@@ -375,7 +375,7 @@ func take_damage(amount: float, es_dot: bool = false) -> void:
 			runa_escudo_agua -= come
 			amount -= come
 			if runa_escudo_agua <= 0.0:
-				runa_agua_rota = not escudo_es_jaula() and not escudo_luz   # (mojar al que lo rompe es de la Marea: ni Jaula ni Luz)
+				runa_agua_rota = not escudo_es_jaula() and not escudo_luz and not has_meta(&"escudo_manto")   # (mojar al que lo rompe es de la Marea: ni Jaula ni Luz)
 				print("[runas] %s: se rompe su escudo de agua" % nombre)
 		# ...y la costra de ambar (el Tocon ambarino) igual, despues del agua.
 		if costra > 0.0 and amount > 0.0:
@@ -499,6 +499,8 @@ func apply_status(id: int, turns: int = -1, magnitude: float = -1.0,
 	# enemigas, teclas dev) porque todas pasan por aqui.
 	if es_inmune(id):
 		print("[estado] %s es INMUNE a %s" % [nombre, String(d.get("nombre", "?"))])
+		if id == StatusEffects.Id.QUEMADURA and has_meta(&"manto_hoguera"):   # (11/12) La hoguera no arde (nodos_mantos)
+			apply_status(StatusEffects.Id.HOGUERA)
 		return
 	# (27/11, espada larga) PIEL DE HIERRO (Voto de guardia): con su Juramento, lo malo dura 1 turno menos (nunca menos de 1).
 	if bool(d.get("debuff", false)) and turns > 1:

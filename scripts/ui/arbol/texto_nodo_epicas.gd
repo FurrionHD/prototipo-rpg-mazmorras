@@ -85,4 +85,33 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 			if not d.luna_mediodia:
 				return ""
 			return "Con tu sol arriba, el hechizo pasa a ser la LUNA DE MEDIODÍA (oscuridad, 2 frases): tu luna llena se queda 3 turnos. Sola, al empezar tu turno, golpe de noche (30 % de oscuridad) a los enemigos de dentro y tus aliados de dentro esquivan más. Con el sol: ECLIPSE, 30 % de luz y 30 % de oscuridad a los enemigos, y tus aliados de dentro se curan y esquivan más."
+		# --- LOS MANTOS (nodos_mantos.gd)
+		"manto_contra":
+			if d.manto_contra <= 0.0:
+				return ""
+			return "Al que le pega cuerpo a cuerpo, el portador le devuelve un %s de ese golpe como daño de %s y una carga de %s (una vez por acción enemiga)." % [
+				_pct(d.manto_contra), Elementos.nombre(d.elemento), preload("res://scripts/ui/arbol/texto_nodo_raras.gd")._estado(d)]
+		"manto_aura", "manto_aura_radio":
+			if d.manto_aura <= 0.0:
+				return ""
+			return "Al empezar su turno, cada enemigo a %s del portador recibe un %s de su Ataque como daño de %s%s." % [
+				preload("res://scripts/ui/arbol/texto_nodo_raras.gd")._dist(d.manto_aura_radio), _pct(d.manto_aura), Elementos.nombre(d.elemento),
+				{Elementos.Elemento.FUEGO: " y se quema", Elementos.Elemento.AGUA: " y se moja",
+				 Elementos.Elemento.RAYO: ", y una chispa a la mitad salta al de al lado"}.get(d.elemento, "")]
+		"manto_piel":
+			if d.manto_piel <= 0.0:
+				return ""
+			return "El daño de %s que le entra al portador se queda en un %s (−%s)." % [Elementos.nombre(d.elemento),
+				_pct(d.manto_piel), _pct(1.0 - d.manto_piel)]
+		"manto_hoguera":
+			if not d.manto_hoguera:
+				return ""
+			return "No se pueden quemar, y si alguien intenta quemarlos ganan Hoguera: +10 % de Ataque 2 turnos."
+		"manto_escudo":
+			if d.manto_escudo <= 0.0:
+				return ""
+			return "Al ponérselo, un escudo de %s del %s de su vida máxima: el daño de %s solo lo gasta a la mitad, y al que lo rompe le pone %s. Dura hasta que se rompe o acaba la pelea." % [
+				Elementos.nombre(d.elemento), _pct(d.manto_escudo), Elementos.nombre(d.elemento), preload("res://scripts/ui/arbol/texto_nodo_raras.gd")._estado(d)]
+		"imbue_spd_mult":
+			return "Mientras lo llevan, Velocidad +%s." % _pct(d.imbue_spd_mult - 1.0)
 	return ""

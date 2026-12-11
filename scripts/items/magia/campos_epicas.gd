@@ -52,3 +52,12 @@ extends Resource
 @export var sol_crece: bool = false
 # LUNA DE MEDIODIA: con tu sol arriba el hechizo pasa a ser la Luna de mediodia (resources/spells/luna_de_mediodia.tres).
 @export var luna_mediodia: bool = false
+
+# --- LOS MANTOS (memoria arboles-magia-mantos; lo hace scripts/ui/magia/nodos_mantos.gd). El grupo, los usos, la Chispa que
+# salta (centellas), la Corriente (marea) y el final van por los campos de los Filos (filo_grupo, filo_chispa, filo_final 6).
+@export var manto_contra: float = 0.0       # CONTRAGOLPE: parte del golpe cuerpo a cuerpo que devuelve (+1 carga de su estado)
+@export var manto_aura: float = 0.0         # AURA: % del Ataque a los enemigos pegados al empezar su turno...
+@export var manto_aura_radio: float = 40.0  # ...a esta distancia
+@export var manto_piel: float = 0.0         # PIEL DEL ELEMENTO: lo que le entra de su elemento (0,25 = -75 %)
+@export var manto_hoguera: bool = false     # LA HOGUERA NO ARDE (brasas): si le intentan quemar, Hoguera (+10 % 2 turnos)
+@export var manto_escudo: float = 0.0       # ESCUDO DEL ELEMENTO: parte de la vida max al ponerselo

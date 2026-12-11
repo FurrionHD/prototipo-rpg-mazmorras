@@ -8,6 +8,7 @@ extends RefCounted
 # La pantalla de la que es este tema: todo lo que no es del tema se le pide a ella. Tipada con su
 # script para que Godot deduzca los tipos (los := sobre ella); los NOMBRES no los comprueba al compilar:
 # de eso se encarga tools/verificar_pantalla.py.
+const _Mantos = preload("res://scripts/ui/magia/nodos_mantos.gd")
 const Pantalla = preload("res://scripts/ui/combat.gd")
 var _pantalla: Pantalla = null
 
@@ -399,7 +400,9 @@ func _enemy_turn(e: Combatant) -> void:
 	dmg *= defensa_jugador._runa_corona_mult(obj)
 	dmg = defensa_jugador._escolta_reparte(e, obj, dmg)
 	dmg = defensa_jugador._muro_encaja(e, obj, dmg)
+	dmg = _Mantos.antes_de_encajar(obj, dmg, e.elemento_ataque)   # (11/12) la Piel y el Escudo del elemento
 	obj.take_damage(dmg)
+	_Mantos.al_encajar(_pantalla, e, obj, dmg)
 	defensa_jugador._runas_al_encajar(e, obj, true)
 	defensa_jugador._carne_al_encajar(e, obj, dmg)
 	defensa_jugador._muro_al_encajar(e, obj)
@@ -1082,7 +1085,9 @@ func _enemy_resolver_golpes_(e: Combatant, ab: AbilityData, t: Combatant, n_golp
 			# CORTES DE VIENTO (05/11, el Vendaval rojo): su cuerpo a cuerpo pega menos, porque te llega ademas el corte.
 			if e.cortes_viento > 0.0 and not magico:
 				dmg *= e.cortes_melee_mult
+			dmg = _Mantos.antes_de_encajar(t, dmg, e.elemento_ataque)   # (11/12) la Piel y el Escudo del elemento
 			t.take_damage(dmg)
+			_Mantos.al_encajar(_pantalla, e, t, dmg)
 			defensa_jugador._runas_al_encajar(e, t, false)
 			defensa_jugador._carne_al_encajar(e, t, dmg)
 			defensa_jugador._muro_al_encajar(e, t)

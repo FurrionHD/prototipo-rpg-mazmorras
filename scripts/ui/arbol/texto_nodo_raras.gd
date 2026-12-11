@@ -74,6 +74,10 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 						_pct(preload("res://scripts/items/magia/formula_cura.gd").PCT_MAGIA_MAX)]
 				5:
 					return "Al acabarse los golpes, cada Cegado que golpearon recibe una carga de Miedo. Una vez por lanzamiento."
+				6:
+					return "Al acabarse los golpes (o al volver a ponérselo), el manto revienta alrededor del último portador: a cada enemigo a %s, un %s de su Ataque como daño de %s y una carga de %s. Una vez por lanzamiento." % [
+						_dist(preload("res://scripts/ui/magia/nodos_mantos.gd").ESTALLA_RADIO), _pct(d.filo_final_mult),
+						Elementos.nombre(d.elemento), _estado(d)]
 			return ""
 		"filo_alumbra", "filo_alumbra_radio":
 			return "Cada golpe del portador cura a los tuyos a %s de él el %s del daño del golpe (como mucho, el %s de la vida máxima de cada uno)." % [
