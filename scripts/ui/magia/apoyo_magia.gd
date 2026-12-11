@@ -3,6 +3,7 @@
 # (tema de combat_magia.gd: combat.magia.apoyo_magia; llega a el por _mag)
 # ============================================================
 extends RefCounted
+const _TOnda = preload("res://scripts/fx/lanza_onda.gd")
 const _TFormulaCura := preload("res://scripts/items/magia/formula_cura.gd")   # (06/12) el % de la Magia en las curas
 
 const Mejoras = preload("res://scripts/core/mejoras.gd")
@@ -35,10 +36,12 @@ func _forma_efecto(spell: SpellData, punto: Vector2, reparto: Array) -> CombatFo
 	var tipo: int = spell.suelo_mapa
 	# EL RAYO DEL CIELO cae sobre los pies del primero (o en el sitio, si no hay nadie).
 	if tipo == SueloRoto.Tipo.MAGIA_RAYO:
+		# (11/12) la Lanza del cielo del Venablo lleva su radio de marca: magia_aire pinta la lanza con ondas, no el rayo.
+		var r: float = _TOnda.RADIO_CIELO if spell.lanza_cielo else 8.0
 		if reparto.is_empty():
-			return CombatFormas.circulo(f.centro, 8.0)
+			return CombatFormas.circulo(f.centro, r)
 		var cj: Rect2 = tm.bulto_de(reparto[0]["c"])
-		return CombatFormas.circulo(Vector2(cj.get_center().x, cj.end.y), 8.0)
+		return CombatFormas.circulo(Vector2(cj.get_center().x, cj.end.y), r)
 	if not (tipo in [SueloRoto.Tipo.MAGIA_ORBE, SueloRoto.Tipo.MAGIA_BOLA, SueloRoto.Tipo.MAGIA_HELICE,
 			SueloRoto.Tipo.MAGIA_JABALINA]):
 		return f

@@ -665,7 +665,9 @@ def _cielo_ven(s):
     return N("lanza_del_cielo_" + s, "Lanza del cielo", "Ya no hace falta verle: el cielo sabe dónde está.",
              {"frases": ("set", ["Ni una chispa para nadie más", "Que todo el cielo caiga en una lanza",
                                  "Y que el trueno lo diga dos veces"]),
-              "coste_mana": ("mult", 1.3), "lanza_cielo": ("set", True), "forma": ("set", 0), "forma_apunte": ("set", 3),
+              # (11/12, el jefe: "pasa a ser de 3 frases: subir daño y coste de mana") la regla de frases (regla-dano-magias):
+              # 2 frases x1,85 -> 3 frases x2,70 = x1,46 de daño, y el mana igual (mismo daño por mana).
+              "dano_base": ("mult", 1.46), "coste_mana": ("mult", 1.46), "lanza_cielo": ("set", True), "forma": ("set", 0), "forma_apunte": ("set", 3),
               "forma_radio": ("set", 8.0), "forma_rango": ("set", 2000.0), "forma_iman": ("set", 36.0),
               "forma_solo_primero": ("set", False), "suelo_mapa": ("set", 45)}, 0.0)   # 45 = el rayo que cae del cielo (el del Rayo)
 

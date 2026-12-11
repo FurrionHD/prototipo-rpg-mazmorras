@@ -5,6 +5,7 @@
 extends RefCounted
 
 const Mod = preload("res://scripts/fx/magia_aire.gd")
+const _TOnda = preload("res://scripts/fx/lanza_onda.gd")
 
 var _ma   # la capa que pinta (un Node: no cuenta referencias, no hay circulo)
 
@@ -225,6 +226,9 @@ func _ola(capa: Node2D) -> void:
 func _rayo_cielo(capa: Node2D) -> void:
 	if _ma._t < 0.0:
 		return
+	if es_lanza_cielo(_ma.forma):
+		_lanza_cielo(capa)
+		return
 	var p: Vector2 = _ma.forma.centro
 	var tr: float = _ma._t - Mod.T_RAYO_CAE
 	var chispa: float = floor(_ma._t / Mod._TJabalinaFilo.T_REJITTER)
@@ -383,3 +387,20 @@ func _cura(capa: Node2D) -> void:
 			continue
 		var q: Vector2 = pies + Vector2(float(m["x"]) * _ma._ancho, -_ma._largo * 0.3) + Mod._alto(float(m["sube"]) * tm / 0.45)
 		BarridoAire.destello(capa, q, float(m["tam"]) * sin(tm / 0.45 * PI), Color(LUZ_BLANCA, 0.9), tm * 4.0)
+
+
+# (11/12) LA LANZA DEL CIELO del Venablo: el mismo modo que el rayo del cielo (sus tiempos), pero su forma lleva la marca
+# (radio RADIO_CIELO) y cae la lanza con ondas (scripts/fx/lanza_onda.gd) desde arriba, clavandose en T_CIELO.
+static func es_lanza_cielo(f) -> bool:
+	return f != null and f.tipo == CombatFormas.Tipo.CIRCULO and is_equal_approx(f.radio, _TOnda.RADIO_CIELO)
+
+
+func _lanza_cielo(capa: Node2D) -> void:
+	if capa != _ma._brillo:
+		return
+	var clavo: Vector2 = _ma.forma.centro + Mod._alto(10.0)
+	var t: float = _ma._t
+	if t < _TOnda.T_CIELO:
+		_TOnda.pintar(capa, clavo + Vector2(0, -_TOnda.ALTO_CIELO * (1.0 - t / _TOnda.T_CIELO)), Vector2.DOWN, t, 3, -1.0)
+	elif t < _TOnda.T_CIELO + _TOnda.T_REVIENTA:
+		_TOnda.pintar(capa, clavo, Vector2.DOWN, t, 3, (t - _TOnda.T_CIELO) / _TOnda.T_REVIENTA)

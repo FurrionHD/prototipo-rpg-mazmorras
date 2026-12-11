@@ -10,6 +10,7 @@ const _TINTE_CONSTRUCTO := preload("res://shaders/tinte_constructo.gdshader")
 const _OJOS_CAMADA := preload("res://shaders/ojos_camada.gdshader")
 const Mod = preload("res://scripts/ui/combat_tactico.gd")
 const _TGeiser = preload("res://scripts/fx/geiser_lava.gd")   # (11/12) el Geiser de Mar de brasas
+const _TVenablo = preload("res://scripts/fx/venablo_rayos.gd")   # (11/12) los del Venablo de tormenta
 
 var _pantalla: Pantalla
 var _tm:
@@ -48,6 +49,9 @@ func _dibujo_pasiva(ev: Dictionary, vuelo: float) -> void:
 	var ritmo: float = _pantalla._fx.escala_tiempo if _pantalla._fx != null else 1.0
 	var semilla: int = (int(ev.get("semilla", 1)) ^ (int(ev.get("pos_tanda", 0)) * 7919)) | 1
 	var caja_a: Rect2 = _tm.bulto_de(a) if a != null and _tm.cuerpo_de(a) != null else Rect2()
+	if estilo >= CombatFX.Estilo.ARBOL_TRUENO and estilo <= CombatFX.Estilo.ARBOL_CLAVADA:   # (11/12) Trueno, Chispa, Lanza clavada
+		_TVenablo.desde_evento(estilo - CombatFX.Estilo.ARBOL_TRUENO, arena, _tm, a, v, semilla, vuelo, float(ev.get("peso", 1.0)))
+		return
 	if estilo == CombatFX.Estilo.ARBOL_GEISER:   # (11/12) el Geiser de Mar de brasas, la Columna (la 1, el jefe)
 		_TGeiser.crear(arena, _tm.pies_de(v), semilla, 1, 58.0, vuelo)
 		return

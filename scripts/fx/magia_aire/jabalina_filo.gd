@@ -5,6 +5,7 @@
 extends RefCounted
 
 const Mod = preload("res://scripts/fx/magia_aire.gd")
+const _TOnda = preload("res://scripts/fx/lanza_onda.gd")
 
 var _ma   # la capa que pinta (un Node: no cuenta referencias, no hay circulo)
 
@@ -31,27 +32,14 @@ func _jabalina(capa: Node2D) -> void:
 		return
 	var t_llega: float = _ma._largo / Mod.V_JABALINA
 	var falla: bool = _ma.modo == Mod.Modo.JABALINA_FALLA
-	var chispa: float = floor(_ma._t / T_REJITTER)
 	for lanza in 2:
 		var tl: float = _ma._t - Mod.T_ENTRE_LANZAS * float(lanza)
 		if tl < 0.0:
 			continue
 		if tl < t_llega:
 			var p: Vector2 = _pos_lanza(tl)
-			var cola: Vector2 = p - _ma._dir * 46.0 * minf(1.0, tl * Mod.V_JABALINA / 46.0)
-			# EL ASTA: una lengua larga y afilada, nucleo blanco y halo amarillo.
-			var asta := PackedVector2Array([cola, cola.lerp(p, 0.55), p + _ma._dir * 6.0])
-			_ma.formas_aire._lengua(capa, asta, PackedFloat32Array([0.8, 5.2, 0.8]),
-				PackedColorArray([Color(Mod.RAYO, 0.0), Color(Mod.RAYO, 0.75), Color(Mod.RAYO, 0.9)]),
-				PackedColorArray([Color(RAYO_CLARO, 0.2), Color(RAYO_CLARO, 1.0), Color(RAYO_CLARO, 1.0)]))
-			BarridoAire.brillo(capa, p, 15.0, Color(Mod.RAYO, 0.45))
-			BarridoAire.brillo(capa, p + _ma._dir * 3.0, 5.0, Color(RAYO_CLARO, 0.9))
-			# Chisporroteo a lo largo del asta.
-			for j in 3:
-				var q0: Vector2 = cola.lerp(p, 0.2 + 0.3 * float(j))
-				var ang: float = TAU * Mod._ruido(chispa + float(j) * 5.0 + float(lanza) * 17.0, 2.0)
-				_ma.formas_aire._quebrado(capa, q0, q0 + Vector2(cos(ang), sin(ang) * Mod.K) * 11.0, Mod.RAYO, RAYO_CLARO,
-					chispa * 9.0 + float(j), 3, 2.6, 2.0, 0.9)
+			# (11/12, el jefe con su referencia: "asi esta goood") la lanza con ONDAS (scripts/fx/lanza_onda.gd).
+			_TOnda.pintar(capa, p, _ma._dir, _ma._t, 7 * lanza + 1, -1.0)
 			continue
 		var tr: float = tl - t_llega
 		var fin: Vector2 = _pos_lanza(t_llega)
@@ -61,16 +49,7 @@ func _jabalina(capa: Node2D) -> void:
 		if falla:
 			BarridoAire.brillo(capa, fin, 8.0 * (1.0 - k2), Color(Mod.RAYO, 0.4 * (1.0 - k2)))
 			continue
-		# EL CHISPAZO: fogonazo, onda y chispas quebradas.
-		if tr < 0.1:
-			BarridoAire.brillo(capa, fin, 24.0 * (1.0 - tr / 0.1), Color(RAYO_CLARO, 0.5 * (1.0 - tr / 0.1)))
-		_ma.formas_aire._anillo(capa, fin, 4.0 + 16.0 * (1.0 - pow(1.0 - k2, 2.0)), 3.0, Color(Mod.RAYO, 0.75 * (1.0 - k2)), Mod.K)
-		BarridoAire.destello(capa, fin, 18.0 * (1.0 - k2 * 0.5), Color(RAYO_CLARO, 1.0 - k2), 0.3 + float(lanza))
-		if tr < 0.2:
-			for j in 5:
-				var a3: float = TAU * float(j) / 5.0 + Mod._ruido(float(lanza), float(j)) * 0.9
-				_ma.formas_aire._quebrado(capa, fin, fin + Vector2(cos(a3), sin(a3) * Mod.K) * 12.0 * (0.5 + tr / 0.2 * 0.5), Mod.RAYO, RAYO_CLARO,
-					chispa * 13.0 + float(j), 3, 2.2, 1.6, 1.0 - tr / 0.2)
+		_TOnda.pintar(capa, fin, _ma._dir, _ma._t, 7 * lanza + 1, k2)   # revienta en sus ondas (sin el anillo de antes)
 
 
 # ------------------------------------------------------------

@@ -169,6 +169,7 @@ var jabalina_filo: _TJabalinaFilo = _TJabalinaFilo.new(self)   # jabalina, galon
 const _TMantoMiasma = preload("res://scripts/fx/magia_aire/manto_miasma.gd")
 var manto_miasma: _TMantoMiasma = _TMantoMiasma.new(self)   # el manto, el miasma, la onda de fuerza y las losas
 const _TVientoHielo = preload("res://scripts/fx/magia_aire/viento_hielo.gd")
+const _TOndaLanza = preload("res://scripts/fx/lanza_onda.gd")   # (11/12) la Lanza del cielo
 var viento_hielo: _TVientoHielo = _TVientoHielo.new(self)   # el viento de escarcha de la Barrida helada
 # <<< FIN DE LOS TEMAS >>>
 
@@ -276,8 +277,8 @@ static func _retraso_base(m: int, f: CombatFormas.Forma, p: Vector2) -> float:
 			return T_ENTRE_BOLAS * float(mejor) + T_CAE_BOLA
 		Modo.OLA:
 			return clampf((p - o).dot(f.dir) / maxf(f.largo, 1.0), 0.0, 1.0) * T_OLA
-		Modo.RAYO_CIELO:
-			return T_RAYO_CAE
+		Modo.RAYO_CIELO:   # (11/12) la Lanza del cielo tarda lo que cae (su forma lleva la marca)
+			return _TOndaLanza.T_CIELO if _TAndanadaOla.es_lanza_cielo(f) else T_RAYO_CAE
 		Modo.HELICE, Modo.HELICE_FALLA:
 			return maxf(0.0, (p - o).dot(f.dir)) / V_HELICE
 		Modo.LAVA:
@@ -319,7 +320,7 @@ func duracion() -> float:
 		Modo.BOLA, Modo.BOLA_FALLA: return _largo / V_BOLA + T_REVIENTA + 0.7
 		Modo.ANDANADA: return T_ENTRE_BOLAS * float(BOLAS - 1) + T_CAE_BOLA + (1.3 if REVENTON_VIEJO else T_GRIETAS + 0.1)
 		Modo.OLA: return T_OLA + 1.6
-		Modo.RAYO_CIELO: return T_RAYO_CAE + 0.9
+		Modo.RAYO_CIELO: return (_TOndaLanza.T_CIELO if _TAndanadaOla.es_lanza_cielo(forma) else T_RAYO_CAE) + 0.9
 		Modo.HELICE, Modo.HELICE_FALLA: return _largo / V_HELICE + T_REVIENTA + 0.5
 		Modo.LAVA: return T_LAVA + T_VIVE_LAVA + T_ENFRIA_LAVA + T_DESHACE_LAVA + 0.4
 		Modo.JABALINA, Modo.JABALINA_FALLA: return _largo / V_JABALINA + T_ENTRE_LANZAS + T_REVIENTA + 0.5

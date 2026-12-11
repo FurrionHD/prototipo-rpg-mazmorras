@@ -27,7 +27,12 @@ func _correr() -> void:
 	var cielo: SpellData = _montar(VEN, ["tres_lanzas", "atraviesa", "lanza_clavada", "lanza_del_cielo_b"])
 	var larga: SpellData = _montar(VEN, ["tres_lanzas", "atraviesa", "lanza_clavada", "jabalina_larga_b"])
 	_ver(cielo.frases.size() == 3 and cielo.frases[2] == "Y que el trueno lo diga dos veces", "Oracion larga: 3 frases (%s)" % str(cielo.frases))
-	_ver(absf(float(cielo.coste_mana) / float(larga.coste_mana) - 1.3) < 0.05, "Oracion larga: mana x%.2f" % (float(cielo.coste_mana) / float(larga.coste_mana)))
+	# Frente a la Jabalina larga (mismo nivel; ella lleva presupuesto 0,75 = daño x1,30 y algo de mana, la Lanza del cielo 0):
+	# daño x1,46 / 1,30 = x1,12 y mana x1,46 / 1,04 = x1,40 (11/12: 3 frases = regla de frases, x1,85 -> x2,70).
+	var rm: float = float(cielo.coste_mana) / float(larga.coste_mana)
+	var rd: float = cielo.dano_base / larga.dano_base
+	_ver(rm > 1.35 and rm < 1.45, "Oracion larga: mana x%.2f frente a la Jabalina larga (%d -> %d)" % [rm, larga.coste_mana, cielo.coste_mana])
+	_ver(rd > 1.08 and rd < 1.16, "Oracion larga: daño x%.2f frente a la Jabalina larga" % rd)
 	_ver(cielo.lanza_cielo and cielo.forma == CombatFormas.Tipo.PUNTO and cielo.forma_rango >= 2000.0, "Lanza del cielo: cae en un punto, a cualquier distancia")
 	_ver(is_equal_approx(larga.forma_radio, 250.0), "Jabalina larga: 250")
 	_ver(is_equal_approx(_montar(VEN, ["lanza_unica", "remate", "empuje"]).forma_tiron, -40.0), "Empuje: como el Empuje fuerte del Torrente")

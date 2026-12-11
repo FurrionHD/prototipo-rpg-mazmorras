@@ -419,7 +419,9 @@ enum Estilo { MELEE = 0, PROYECTIL = 1, ARCANO = 2, RAYO = 3, CAIDA_RAYO = 4,
 		# (04/12) LOS NODOS DE LOS ARBOLES (ArbolAire), en el orden de ArbolAire.Modo.
 		ARBOL_EXPLOSION = 240, ARBOL_HUECO = 241, ARBOL_SUELO = 242, ARBOL_ONDA = 243, ARBOL_GARFIO = 244, ARBOL_ANILLO = 245,
 		# (11/12) EL GEISER de Mar de brasas (scripts/fx/geiser_lava.gd): no es de ArbolAire, lo pinta pasivas_vista aparte.
-		ARBOL_GEISER = 246 }
+		ARBOL_GEISER = 246,
+		# (11/12) LOS DEL VENABLO (scripts/fx/venablo_rayos.gd): el Trueno final, la Chispa y la Lanza clavada (peso 0 = la quita).
+		ARBOL_TRUENO = 247, ARBOL_CHISPA = 248, ARBOL_CLAVADA = 249 }
 
 
 # QUE GESTO hace cada arma con su golpe basico. La clave es WeaponData.Tipo.
@@ -494,7 +496,7 @@ const DIBUJO_MAPA := [Estilo.CRIA_LANZADA, Estilo.DAGA_CORTE, Estilo.DAGA_RAFAGA
 	# y las pasivas del repaso y los avisos (PasivaAire, 30/09).
 	Estilo.PASIVA_LLAMADA, Estilo.PASIVA_ARDE, Estilo.PASIVA_DESTELLO,
 	Estilo.AVISO_INTERRUMPIDO, Estilo.AVISO_RETRASO, Estilo.AVISO_INMUNE, Estilo.AVISO_REACCION,
-	Estilo.ARBOL_EXPLOSION, Estilo.ARBOL_HUECO, Estilo.ARBOL_SUELO, Estilo.ARBOL_ONDA, Estilo.ARBOL_GARFIO, Estilo.ARBOL_ANILLO, Estilo.ARBOL_GEISER,
+	Estilo.ARBOL_EXPLOSION, Estilo.ARBOL_HUECO, Estilo.ARBOL_SUELO, Estilo.ARBOL_ONDA, Estilo.ARBOL_GARFIO, Estilo.ARBOL_ANILLO, Estilo.ARBOL_GEISER, Estilo.ARBOL_TRUENO, Estilo.ARBOL_CHISPA, Estilo.ARBOL_CLAVADA,
 	# y los constructos (ConstructoAire, 30/09).
 	Estilo.CONSTRUCTO_PUNO, Estilo.CONSTRUCTO_MACHACA,
 	Estilo.GARGOLA_ZARPA, Estilo.GARGOLA_PICADO, Estilo.GARGOLA_PETREA,
@@ -697,7 +699,7 @@ const T_VUELO := {
 	# Las pasivas y los avisos salen EN el golpe (la lengua de fuego sale del golpe y viaja por su cuenta).
 	Estilo.PASIVA_LLAMADA: 0.02, Estilo.PASIVA_ARDE: 0.02, Estilo.PASIVA_DESTELLO: 0.02,
 	Estilo.ARBOL_EXPLOSION: 0.02, Estilo.ARBOL_HUECO: 0.02, Estilo.ARBOL_SUELO: 0.02, Estilo.ARBOL_ONDA: 0.02,
-	Estilo.ARBOL_GARFIO: 0.02, Estilo.ARBOL_ANILLO: 0.02, Estilo.ARBOL_GEISER: 0.02,
+	Estilo.ARBOL_GARFIO: 0.02, Estilo.ARBOL_ANILLO: 0.02, Estilo.ARBOL_GEISER: 0.02, Estilo.ARBOL_TRUENO: 0.02, Estilo.ARBOL_CHISPA: 0.02, Estilo.ARBOL_CLAVADA: 0.02,
 	Estilo.AVISO_INTERRUMPIDO: 0.02, Estilo.AVISO_RETRASO: 0.02, Estilo.AVISO_INMUNE: 0.02, Estilo.AVISO_REACCION: 0.02,
 	# Los tentaculos de la anemona se estiran mientras llega el golpe (ProfundoAire.T_ESTIRA); el hielo, EN el golpe.
 	Estilo.PROFUNDO_ANEMONA: 0.12, Estilo.PROFUNDO_HELADA: 0.02,

@@ -97,7 +97,7 @@ excluye = Array[StringName]([&"jabalina_larga_a"])
 nivel_min = 5
 dominio = 1200
 oro = 640000
-cambios = {"frases": ["set", ["Ni una chispa para nadie más", "Que todo el cielo caiga en una lanza", "Y que el trueno lo diga dos veces"]], "coste_mana": ["mult", 1.3], "lanza_cielo": ["set", true], "forma": ["set", 0], "forma_apunte": ["set", 3], "forma_radio": ["set", 8.0], "forma_rango": ["set", 2000.0], "forma_iman": ["set", 36.0], "forma_solo_primero": ["set", false], "suelo_mapa": ["set", 45], "potencia": ["presupuesto", 0.0], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"frases": ["set", ["Ni una chispa para nadie más", "Que todo el cielo caiga en una lanza", "Y que el trueno lo diga dos veces"]], "dano_base": ["mult", 1.46], "coste_mana": ["mult", 1.46], "lanza_cielo": ["set", true], "forma": ["set", 0], "forma_apunte": ["set", 3], "forma_radio": ["set", 8.0], "forma_rango": ["set", 2000.0], "forma_iman": ["set", 36.0], "forma_solo_primero": ["set", false], "suelo_mapa": ["set", 45], "potencia": ["presupuesto", 0.0], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_ven_jabalina_larga_a"]
 script = ExtResource("nodo_mejora")
@@ -169,7 +169,7 @@ excluye = Array[StringName]([&"jabalina_larga_b"])
 nivel_min = 5
 dominio = 1200
 oro = 640000
-cambios = {"frases": ["set", ["Ni una chispa para nadie más", "Que todo el cielo caiga en una lanza", "Y que el trueno lo diga dos veces"]], "coste_mana": ["mult", 1.3], "lanza_cielo": ["set", true], "forma": ["set", 0], "forma_apunte": ["set", 3], "forma_radio": ["set", 8.0], "forma_rango": ["set", 2000.0], "forma_iman": ["set", 36.0], "forma_solo_primero": ["set", false], "suelo_mapa": ["set", 45], "potencia": ["presupuesto", 0.0], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"frases": ["set", ["Ni una chispa para nadie más", "Que todo el cielo caiga en una lanza", "Y que el trueno lo diga dos veces"]], "dano_base": ["mult", 1.46], "coste_mana": ["mult", 1.46], "lanza_cielo": ["set", true], "forma": ["set", 0], "forma_apunte": ["set", 3], "forma_radio": ["set", 8.0], "forma_rango": ["set", 2000.0], "forma_iman": ["set", 36.0], "forma_solo_primero": ["set", false], "suelo_mapa": ["set", 45], "potencia": ["presupuesto", 0.0], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_ven_jabalina_larga_b"]
 script = ExtResource("nodo_mejora")

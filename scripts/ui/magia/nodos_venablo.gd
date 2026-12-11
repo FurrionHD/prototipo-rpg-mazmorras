@@ -82,12 +82,14 @@ func tras_hechizo(spell: SpellData, obj: Combatant, en_mapa: bool) -> void:
 		_pantalla._log_extra("⚡ ¡Todas en %s: cae el trueno!" % _pantalla._etq(obj))
 		var caja: Rect2 = _pantalla.turno_mapa.bulto_de(obj)
 		var circ = CombatFormas.circulo(Vector2(caja.get_center().x, caja.end.y), R_TRUENO)
+		_adorno(yo, obj, CombatFX.Estilo.ARBOL_TRUENO, 1.0)
 		for e in _pantalla._vivos():
 			if circ.toca(_pantalla.turno_mapa.bulto_de(e)):
-				_pegar(yo, e, spell, spell.trueno_final)
+				_pegar(yo, e, spell, spell.trueno_final, CombatFX.Estilo.ARBOL_TRUENO, yo)
 	# LANZA CLAVADA: en el ultimo al que le entro (el objetivo, si sigue en pie).
 	if spell.lanza_clavada > 0.0 and obj.is_alive() and _aciertos.has(obj):
 		obj.set_meta(META_CLAVADA, {"spell": spell, "dueno": yo})
+		_adorno(yo, obj, CombatFX.Estilo.ARBOL_CLAVADA, 1.0)
 		_pantalla._log_extra("⚡ La lanza se queda clavada en %s." % _pantalla._etq(obj))
 
 
@@ -96,6 +98,7 @@ func turno_enemigo(e: Combatant) -> void:
 		return
 	var st: Dictionary = e.get_meta(META_CLAVADA)
 	e.remove_meta(META_CLAVADA)
+	_adorno(e, e, CombatFX.Estilo.ARBOL_CLAVADA, 0.0)
 	var spell: SpellData = st["spell"]
 	var dueno: Combatant = st["dueno"]
 	if dueno == null or not is_instance_valid(dueno):
@@ -109,11 +112,13 @@ func turno_enemigo(e: Combatant) -> void:
 		return
 	_pantalla._log_extra("⚡ La lanza clavada en %s suelta chispas." % _pantalla._etq(e))
 	for v in pegados:
-		_pegar(dueno, v, spell, spell.lanza_clavada)
+		_pegar(dueno, v, spell, spell.lanza_clavada, CombatFX.Estilo.ARBOL_CHISPA, e)
 
 
 # Un golpe de rayo de 'f' de una lanza de 'spell' (con lo que resista el que lo encaja), fuera del lanzamiento.
-func _pegar(de: Combatant, e: Combatant, spell: SpellData, f: float) -> void:
+# 'estilo' y 'desde': con que se dibuja (desde = de donde sale el dibujo: la chispa sale del clavado, no del que lanzo).
+# El golpe va con peso 0 (sin dibujo propio): el dibujo lo pone _adorno una vez (el trueno) o el golpe mismo (la chispa, peso 1).
+func _pegar(de: Combatant, e: Combatant, spell: SpellData, f: float, estilo: int, desde: Combatant) -> void:
 	var sp: SpellData = spell.duplicate()
 	sp.dano_base = spell.dano_base * f
 	var d: float = float(StatsMath.resolve_spell(de, e, sp, Elementos.Elemento.RAYO, 1.0).get("damage", 0.0))
@@ -121,7 +126,12 @@ func _pegar(de: Combatant, e: Combatant, spell: SpellData, f: float) -> void:
 		return
 	e.take_damage(d)
 	_pantalla.pasivas_mult._apuntar_dano(e, d, de)
-	_pantalla.efectos._fx_golpe(de, e, d, false, false, Elementos.Elemento.RAYO,
-		_pantalla.efectos._estilo_hechizo(sp, Elementos.Elemento.RAYO, false, true), 1.0, true)
+	_pantalla.efectos._fx_golpe(desde, e, d, false, false, Elementos.Elemento.RAYO, estilo,
+		1.0 if estilo == CombatFX.Estilo.ARBOL_CHISPA else 0.0, true)
 	if not e.is_alive():
 		_pantalla.muertes._morir_enemigo(e)
+
+
+# Un dibujo suelto (sin daño) que viaja a los espejos como un golpe: lo pinta venablo_rayos desde pasivas_vista.
+func _adorno(desde: Combatant, a: Combatant, estilo: int, peso: float) -> void:
+	_pantalla.efectos._fx_golpe(desde, a, 0.0, false, false, Elementos.Elemento.NINGUNO, estilo, peso, true)
