@@ -619,3 +619,39 @@ ARBOLES["debilidad"] = _arbol_magia(
         {"deb_cargas": ("set", 8), "deb_puas_dano": ("set", 19.11 * 1.5)}, 0.5), _d_debil("b")],
      [_d_dura("b"), _d_oracion("b")]])
 MAGIAS.add("debilidad")
+
+
+# ============================================================
+# MAR DE BRASAS (11/12, epica de 2 frases; memoria arboles-magia-mar-de-brasas; el jefe: "Si, asi"). SIN Oracion corta (no la
+# marco). Comunes: Prende mas, Sin sitio donde pisar y Franja larga (sola en el Nv5). Campos nuevos en campos_epicas.gd.
+# A FOSO pilla a menos (Franja estrecha x1,2 para siempre); B MAR pilla a muchos.
+def _prende_mar(s):
+    return N("prende_mas_" + s, "Prende más", "No hay quien salga de ahí sin humear.", {"prob_estado": ("set", 0.50)}, 0.625)
+
+
+def _sin_pisar_mar(s):
+    return N("sin_sitio_" + s, "Sin sitio donde pisar", "Entre tanta ascua no hay hueco para apartarse.",
+             {"sin_pisar": ("set", True)}, 0.5)
+
+
+def _larga_mar(s):
+    return N("franja_larga_" + s, "Franja larga", "El suelo se acuerda de arder un buen trecho más allá.",
+             {"forma_radio": ("set", 200.0)}, 0.75)
+
+
+ARBOLES["mar_de_brasas"] = _arbol_magia(
+    [N("franja_estrecha", "Franja estrecha", "Menos suelo, pero más hondo.",
+       {"forma_ancho": ("set", 55.0), "dano_base": ("mult", 1.2)}, 0.375),   # x1,2 PARA SIEMPRE: pilla a menos
+     [N("geiser", "Géiser", "Al que tiene más cerca, el suelo le escupe además un chorro.", {"geiser": ("set", 0.5)}, 0.375),
+      _prende_mar("a")],
+     [N("ceniza", "Ceniza", "El humo de la lava se mete en los ojos.", {"ceniza": ("set", 0.25)}, 0.5),
+      _sin_pisar_mar("a")],
+     [_larga_mar("a")]],
+    [N("franja_ancha", "Franja ancha", "El mar se abre de lado a lado.", {"forma_ancho": ("set", 120.0)}, 0.375),
+     [N("segunda_ola", "Segunda ola", "Cuando parece que se calma, la lava vuelve a romper.", {"segunda_ola": ("set", 0.5)}, 0.375),
+      _prende_mar("b")],
+     [N("mar_que_se_queda", "Mar que se queda", "La lava no se apaga: el que la pise, arde.",
+        {"suelo_turnos": ("set", 2), "suelo_estado": ("set", QUEMADURA_E), "suelo_prob": ("set", 1.0)}, 0.375),
+      _sin_pisar_mar("b")],
+     [_larga_mar("b")]])
+MAGIAS.add("mar_de_brasas")

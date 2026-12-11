@@ -4,7 +4,7 @@
 #  fuera la nombra, se usa como SpellData. En la ficha valen "apagado"; los enciende un nodo (Mejoras) y los leen en la pelea
 #  scripts/ui/magia/nodos_filos.gd y los suyos.
 # ============================================================
-extends Resource
+extends "res://scripts/items/magia/campos_epicas.gd"   # (11/12) los de las epicas
 
 # --- LOS FILOS ---
 # FILO HONDO (x1,2 fijo, por ir a uno solo) y SANGRE QUE ARDE (x1,25): el % del filo se multiplica por esto AL PONERLO

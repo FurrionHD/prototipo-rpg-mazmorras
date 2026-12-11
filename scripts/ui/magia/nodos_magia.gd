@@ -26,6 +26,8 @@ const _TNodosFortaleza = preload("res://scripts/ui/magia/nodos_fortaleza.gd")
 var fortaleza: _TNodosFortaleza   # (10/12) los de Fortaleza
 const _TNodosDebilidad = preload("res://scripts/ui/magia/nodos_debilidad.gd")
 var debilidad: _TNodosDebilidad   # (10/12) los de Debilidad
+const _TNodosMar = preload("res://scripts/ui/magia/nodos_mar_brasas.gd")
+var mar: _TNodosMar   # (11/12) los de Mar de brasas
 var _mag:
 	get: return _pantalla.magia
 
@@ -44,6 +46,7 @@ func _init(pantalla: Pantalla) -> void:
 	filos = _TNodosFilos.new(pantalla)
 	fortaleza = _TNodosFortaleza.new(pantalla)
 	debilidad = _TNodosDebilidad.new(pantalla)
+	mar = _TNodosMar.new(pantalla)
 
 
 func _lanza() -> Combatant:
@@ -67,7 +70,7 @@ func empezar(spell: SpellData, reparto: Array) -> void:
 
 # Lo que multiplica ESTE golpe a 'o'. Se mira ANTES de pegarle.
 func mult_golpe(spell: SpellData, o: Combatant) -> float:
-	var m: float = _racha * _crece * pulso.mult(spell, o) * poco.mult(spell, o)
+	var m: float = _racha * _crece * pulso.mult(spell, o) * poco.mult(spell, o) * mar.mult(spell, o)
 	if spell.contra_estado >= 0 and spell.contra_estado_mult > 0.0 and o.has_status(spell.contra_estado):
 		m *= 1.0 + spell.contra_estado_mult
 	_tenia_rayo = o.has_status(StatusEffects.Id.RAYO)
@@ -87,6 +90,7 @@ func tras_golpe(spell: SpellData, o: Combatant, dmg: float = 0.0) -> void:
 	_electrizado_fuerte(spell, o)
 	pulso.tras_golpe(spell, o, dmg)
 	poco.tras_golpe(spell, o)
+	mar.tras_golpe(spell, o)   # (11/12) Ceniza y Sin sitio donde pisar
 
 
 func _electrizado_fuerte(spell: SpellData, o: Combatant) -> void:
@@ -255,6 +259,7 @@ func tras_hechizo(spell: SpellData, obj: Combatant, tocados: Array, punto: Varia
 	_chispa_de_mana(spell, vivos)
 	_escarcha(spell, vivos)
 	poco.tras_hechizo(spell, obj, punto, en_mapa)   # (10/12) el suelo que se queda y la bola rezagada
+	mar.tras_hechizo(spell, punto, en_mapa)   # (11/12) la Segunda ola
 	if en_mapa and punto is Vector2:
 		_barrida(spell, punto, tocados)
 		_marea_que_junta(spell, punto, vivos)

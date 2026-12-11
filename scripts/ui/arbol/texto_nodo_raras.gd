@@ -4,6 +4,8 @@
 # ============================================================
 extends RefCounted
 
+const _TEpicas = preload("res://scripts/ui/arbol/texto_nodo_epicas.gd")
+
 
 static func _pct(f: float) -> String:
 	return "%d %%" % roundi(f * 100.0)
@@ -144,4 +146,4 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 			if d.deb_cargas <= 0:
 				return ""
 			return "Cada golpe a uno de dentro carga el campo; con %d SALEN PÚAS DEL SUELO a todos los de dentro (daño de magia: como una bola de la Andanada x1,5, sube con el nivel)." % d.deb_cargas
-	return ""
+	return _TEpicas.frase(c, a, d)   # (11/12) los de las epicas, en el suyo

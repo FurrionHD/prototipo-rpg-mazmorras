@@ -304,6 +304,7 @@ func reparto_hechizo(spell: SpellData, c: Combatant, punto: Vector2) -> Array:
 		elif spell.forma_caida.size() >= 2:
 			esc = lerpf(spell.forma_caida[0], spell.forma_caida[1], lejania_al_centro(f, d["c"]))
 		d["escala"] = esc
+	_pantalla.magia.nodos_magia.mar.geiser(spell, out)   # (11/12) Geiser (Mar de brasas)
 	return out
 
 
