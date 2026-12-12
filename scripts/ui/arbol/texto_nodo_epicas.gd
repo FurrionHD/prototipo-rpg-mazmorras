@@ -6,6 +6,7 @@ extends RefCounted
 
 
 const _TRaras = preload("res://scripts/ui/arbol/texto_nodo_raras.gd")
+const _TEst = preload("res://scripts/ui/magia/nodos_estallido.gd")
 
 
 static func _pct(f: float) -> String:
@@ -17,19 +18,19 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"geiser":
 			if d.geiser <= 0.0:
 				return ""
-			return "Al enemigo más cercano de dentro le sale además un géiser: su golpe hace un %s más." % _pct(d.geiser)
+			return "Bajo el enemigo de dentro más cercano sale además un géiser: el daño que recibe aumenta en un %s." % _pct(d.geiser)
 		"ceniza":
 			if d.ceniza <= 0.0:
 				return ""
-			return "Un %s de dejar Cegado a cada enemigo que pilla." % _pct(d.ceniza)
+			return "Un %s de probabilidad base de causar Ceguera a cada enemigo alcanzado." % _pct(d.ceniza)
 		"sin_pisar":
 			if not d.sin_pisar:
 				return ""
-			return "Los enemigos que pilla no pueden esquivar ningún golpe hasta que les llegue su turno."
+			return "Los enemigos alcanzados no pueden esquivar ningún golpe hasta que empiece su turno."
 		"segunda_ola":
 			if d.segunda_ola <= 0.0:
 				return ""
-			return "Al empezar tu turno siguiente, la lava vuelve a romper en la misma franja con un %s del daño." % _pct(d.segunda_ola)
+			return "Al empezar el siguiente turno del lanzador, la lava vuelve a romper en la misma franja con un %s del daño del hechizo." % _pct(d.segunda_ola)
 		"remate":
 			if d.remate <= 0.0:
 				return ""
@@ -37,138 +38,142 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"carga_aturde":
 			if d.carga_aturde <= 0:
 				return ""
-			return "Cada lanza que entra mete %d carga%s de Aturdido en su barra." % [d.carga_aturde, "" if d.carga_aturde == 1 else "s"]
+			return "Cada lanza que acierta suma %d carga%s a la barra de Aturdido del enemigo." % [d.carga_aturde, "" if d.carga_aturde == 1 else "s"]
 		"pararrayos":
 			if d.pararrayos <= 0.0:
 				return ""
-			return "Las lanzas de después de la primera hacen un %s más al que esté Electrizado." % _pct(d.pararrayos)
+			return "Las lanzas de después de la primera infligen un %s más de daño al enemigo con Electrizado." % _pct(d.pararrayos)
 		"lanza_clavada":
 			if d.lanza_clavada <= 0.0:
 				return ""
-			return "La última lanza se queda clavada: al empezar su turno, suelta chispas a los que tenga pegados (un %s del daño de una lanza)." % _pct(d.lanza_clavada)
+			return "La última lanza se queda clavada: al empezar el turno del enemigo, suelta chispas a los que tenga al lado, con un %s del daño de una lanza." % _pct(d.lanza_clavada)
 		"trueno_final":
 			if d.trueno_final <= 0.0:
 				return ""
-			return "Si todas las lanzas aciertan al mismo, cae un trueno a su alrededor: un %s del daño de una lanza a todos los que pille." % _pct(d.trueno_final)
+			return "Si todas las lanzas aciertan al mismo enemigo, cae un trueno a su alrededor: un %s del daño de una lanza a todos los enemigos que alcance." % _pct(d.trueno_final)
 		"lanza_cielo":
 			if not d.lanza_cielo:
 				return ""
-			return "Las lanzas caen DEL CIELO sobre el enemigo que elijas, a cualquier distancia: no las tapa nadie."
+			return "Las lanzas caen del cielo sobre el enemigo elegido, a cualquier distancia, y nada las bloquea."
 		# --- ESTALLIDO SOLAR ---
 		"corazon_sol":
 			if d.corazon_sol <= 0.0:
 				return ""
-			return "El enemigo más cercano al centro se lleva además un segundo golpe con el %s del suyo." % _pct(d.corazon_sol)
+			return "El enemigo más cercano al centro recibe además un segundo golpe con el %s del daño del primero." % _pct(d.corazon_sol)
 		"amanecer_lleno":
 			if d.amanecer_lleno <= 0.0:
 				return ""
-			return "Si pilla a 3 enemigos o más, hace un %s más a todos." % _pct(d.amanecer_lleno)
+			return "Si alcanza a 3 enemigos o más, inflige un %s más de daño a todos ellos." % _pct(d.amanecer_lleno)
 		"contra_oscuridad":
 			if d.contra_oscuridad <= 0.0:
 				return ""
-			return "Un %s más de daño a los enemigos de oscuridad." % _pct(d.contra_oscuridad)
+			return "Inflige un %s más de daño a los enemigos de Oscuridad." % _pct(d.contra_oscuridad)
 		"sol_turnos":
 			if d.sol_turnos <= 0:
 				return ""
-			return "El sol se queda en el cielo %d turnos: al empezar cada turno tuyo vuelve a estallar con el %s del daño sobre los de dentro, y tus aliados que empiezan su turno dentro se curan un %s de su vida." % [
+			return "El sol se queda en el cielo durante %d turnos: al empezar cada turno del lanzador vuelve a estallar sobre los enemigos de dentro con el %s del daño del hechizo, y los aliados que empiezan su turno dentro se curan un %s de su vida máxima." % [
 				d.sol_turnos, _pct(d.sol_golpe), _pct(d.sol_cura)]
 		"sol_limpia":
 			if not d.sol_limpia:
 				return ""
-			return "La cura del sol sube al %s de su vida y además les quita un estado malo." % _pct(d.sol_cura)
+			return "La cura del sol sube al %s de la vida máxima y además quita 1 estado negativo." % _pct(d.sol_cura)
 		"quemadura_solar":
 			if not d.quemadura_solar:
 				return ""
-			return "Cada turno que un enemigo pasa dentro del sol gana una carga de Quemadura solar: un 8 % más de daño de luz por carga, no puede ponerse en Sigilo y le quema cada turno más con las cargas. Cuando el sol se va, se queda Lento 1 turno."
+			return "Cada turno que un enemigo pasa dentro del sol gana 1 acumulación de Quemadura solar. Por cada acumulación, recibe un %s más de Daño de Luz y, al empezar su turno, un %s del daño del hechizo como Daño de Luz. Mientras la tenga, no puede estar en Sigilo. Cuando el sol se va, queda Lento durante 1 turno." % [
+				_pct(_TEst.QUEMA_CARGA), _pct(_TEst.QUEMA_POR_TURNO)]
 		"sol_crece":
 			if not d.sol_crece:
 				return ""
-			return "Cada estallido del sol del cielo pega más que el anterior: ×1, ×1,3 y ×1,6."
+			return "Cada estallido del sol del cielo inflige más daño que el anterior: ×%s." % ", ×".join(_TEst.CRECE.map(func(x): return _num(x)))
 		"luna_mediodia":
 			if not d.luna_mediodia:
 				return ""
-			return "Con tu sol arriba, el hechizo pasa a ser la LUNA DE MEDIODÍA (oscuridad, 2 frases): tu luna llena se queda 3 turnos. Sola, al empezar tu turno, golpe de noche (30 % de oscuridad) a los enemigos de dentro y tus aliados de dentro esquivan más. Con el sol: ECLIPSE, 30 % de luz y 30 % de oscuridad a los enemigos, y tus aliados de dentro se curan y esquivan más."
+			return "Mientras el sol del lanzador está en el cielo, el hechizo pasa a ser Luna de mediodía (Oscuridad, 2 frases): una luna llena se queda durante %d turnos. Al empezar el turno del lanzador, los enemigos de dentro reciben un %s del daño del hechizo como Daño de Oscuridad, y los aliados de dentro tienen un %s más de esquiva. Si el sol sigue arriba, hay eclipse: los enemigos reciben además un %s como Daño de Luz y los aliados de dentro también se curan." % [
+				_TEst.TURNOS_LUNA, _pct(_TEst.LUNA_GOLPE), _pct(_TEst.COBIJO), _pct(_TEst.ECLIPSE_LUZ)]
 		# --- LOS MANTOS (nodos_mantos.gd)
 		"manto_contra":
 			if d.manto_contra <= 0.0:
 				return ""
-			return "Al que le pega cuerpo a cuerpo, el portador le devuelve un %s de ese golpe como daño de %s y una carga de %s (una vez por acción enemiga)." % [
+			return "Al enemigo que le ataca cuerpo a cuerpo, el portador le devuelve un %s del daño de ese golpe como Daño de %s y le causa %s. Se activa 1 vez por acción enemiga." % [
 				_pct(d.manto_contra), Elementos.nombre(d.elemento), preload("res://scripts/ui/arbol/texto_nodo_raras.gd")._estado(d)]
 		"manto_aura", "manto_aura_radio":
 			if d.manto_aura <= 0.0:
 				return ""
-			return "Al empezar su turno, cada enemigo a %s del portador recibe un %s de su Ataque como daño de %s%s." % [
+			return "Al empezar su turno, cada enemigo a %s o menos del portador recibe un %s del Ataque del portador como Daño de %s%s." % [
 				preload("res://scripts/ui/arbol/texto_nodo_raras.gd")._dist(d.manto_aura_radio), _pct(d.manto_aura), Elementos.nombre(d.elemento),
-				{Elementos.Elemento.FUEGO: " y se quema", Elementos.Elemento.AGUA: " y se moja",
-				 Elementos.Elemento.RAYO: ", y una chispa a la mitad salta al de al lado"}.get(d.elemento, "")]
+				{Elementos.Elemento.FUEGO: " y queda con Quemadura", Elementos.Elemento.AGUA: " y queda con Mojado",
+				 Elementos.Elemento.RAYO: ", y una chispa con la mitad de ese daño salta a otro enemigo cercano"}.get(d.elemento, "")]
 		"manto_piel":
 			if d.manto_piel <= 0.0:
 				return ""
-			return "El daño de %s que le entra al portador se queda en un %s (−%s)." % [Elementos.nombre(d.elemento),
-				_pct(d.manto_piel), _pct(1.0 - d.manto_piel)]
+			return "El portador recibe un %s menos de Daño de %s." % [_pct(1.0 - d.manto_piel), Elementos.nombre(d.elemento)]
 		"manto_hoguera":
 			if not d.manto_hoguera:
 				return ""
-			return "No se pueden quemar, y si alguien intenta quemarlos ganan Hoguera: +10 % de Ataque 2 turnos."
+			var h: Dictionary = StatusEffects.def(StatusEffects.Id.HOGUERA)
+			return "Los portadores no pueden tener Quemadura, y si alguien intenta causársela, ganan Hoguera (Ataque +%s) durante %d turnos." % [
+				_pct(float(h.get("atk_mult", 1.1)) - 1.0), int(h.get("turns", 2))]
 		"manto_escudo":
 			if d.manto_escudo <= 0.0:
 				return ""
-			return "Al ponérselo, un escudo de %s del %s de su vida máxima: el daño de %s solo lo gasta a la mitad, y al que lo rompe le pone %s. Dura hasta que se rompe o acaba la pelea." % [
+			return "Al ponérselo, el portador recibe un escudo de %s del %s de su vida máxima. El Daño de %s solo gasta la mitad del escudo, y el enemigo que lo rompe queda con %s. Dura hasta que se rompe o acaba el combate." % [
 				Elementos.nombre(d.elemento), _pct(d.manto_escudo), Elementos.nombre(d.elemento), preload("res://scripts/ui/arbol/texto_nodo_raras.gd")._estado(d)]
 		"manto_faro":
 			if d.manto_faro <= 0.0:
 				return ""
-			return "Los enemigos prefieren atacar al portador (genera ×%s de amenaza) y le entra un %s menos de daño mientras lo lleva." % [
+			return "Mientras lo lleva, los enemigos prefieren atacar al portador (genera ×%s de amenaza) y el portador recibe un %s menos de daño." % [
 				_num(preload("res://scripts/ui/magia/nodos_mantos.gd").FARO_AMENAZA), _pct(d.manto_faro)]
 		"manto_renace":
 			if d.manto_renace <= 0.0:
 				return ""
-			return "Si el portador cae mientras lo lleva, se levanta UNA vez con el %s de su vida, y el manto se gasta." % _pct(d.manto_renace)
+			return "Si el portador cae mientras lo lleva, se levanta con el %s de su vida máxima y el manto se gasta. Se activa 1 vez." % _pct(d.manto_renace)
 		"manto_terror":   # (12/12, Manto umbrio)
 			if d.manto_terror <= 0.0:
 				return ""
-			return "Al enemigo al que el portador le devuelve el golpe le añade, con un %s de probabilidad, 1 carga de Miedo." % _pct(d.manto_terror)
+			return "Al enemigo al que el portador le devuelve el golpe, un %s de probabilidad base de sumarle 1 carga a su barra de Miedo." % _pct(d.manto_terror)
 		"manto_acecho":
 			if d.manto_acecho <= 0.0:
 				return ""
-			return "Al ponérselo, el portador entra en Sigilo. Mientras lo lleva, los enemigos le eligen menos como objetivo (su amenaza baja al %s)." % _pct(d.manto_acecho)
+			return "Al ponérselo, el portador entra en Sigilo. Mientras lo lleva, los enemigos le eligen menos como objetivo (genera un %s de su amenaza)." % _pct(d.manto_acecho)
 		"manto_pacto":
 			if d.manto_pacto <= 0:
 				return ""
-			return "Si el portador cae mientras lo lleva, se queda con 1 de vida durante sus %d turnos siguientes y sigue luchando; en ese tiempo los golpes no le bajan de 1. Si le curan antes de que acaben, se salva; si no, cae. Una vez, y el manto se gasta." % d.manto_pacto
+			return "Si el portador cae mientras lo lleva, se queda con 1 de vida durante sus %d turnos siguientes y sigue luchando; en ese tiempo, ningún golpe le baja de 1. Si le curan antes de que acaben, se salva; si no, cae. El manto se gasta. Se activa 1 vez." % d.manto_pacto
 		"imbue_spd_mult":
 			return "Mientras lo llevan, Velocidad +%s." % _pct(d.imbue_spd_mult - 1.0)
 		# --- LA VORAGINE DE SOMBRA (nodos_voragine.gd)
 		"forma_caida":
 			if d.forma_caida.size() < 2 or a.forma_caida.size() < 2:
 				return ""
-			return "El borde pega ×%s de un golpe en vez de ×%s (el centro, ×%s)." % [_num(d.forma_caida[1]), _num(a.forma_caida[1]), _num(d.forma_caida[0])]
+			return "Daño en el borde del círculo: %s → %s del daño de un golpe (en el centro, un %s)." % [
+				_pct(a.forma_caida[1]), _pct(d.forma_caida[1]), _pct(d.forma_caida[0])]
 		"forma_atrae":
-			return "Tira de ellos hacia el centro: %s → %s." % [_TRaras._dist(a.forma_atrae), _TRaras._dist(d.forma_atrae)]
+			return "Distancia a la que arrastra a los enemigos hacia el centro: %s → %s." % [_TRaras._dist(a.forma_atrae), _TRaras._dist(d.forma_atrae)]
 		"vor_debil":
 			if d.vor_debil <= 0.0:
 				return ""
-			return "Su Débil quita un %s del Ataque." % _pct(d.vor_debil)
+			return "Su Débil reduce el Ataque en un %s." % _pct(d.vor_debil)
 		"ni_el_nombre":
 			if d.ni_el_nombre <= 0.0:
 				return ""
-			return "Si mata a alguien de dentro, el pozo crece %s y da otra vuelta (un golpe con su tirón) a los que quedan." % _TRaras._dist(d.ni_el_nombre)
+			return "Si derrota a un enemigo de dentro, el radio del pozo crece %s y da otra vuelta (un golpe más, con su arrastre) a los que quedan." % _TRaras._dist(d.ni_el_nombre)
 		"dos_pozos":
 			if not d.dos_pozos:
 				return ""
-			return "Al lanzarlo eliges también dónde se abre un pozo de SALIDA (hasta %s de ti): los que sigan vivos tras los tirones salen por él." % _TRaras._dist(d.forma_rango)
+			return "Al lanzarlo se elige también dónde se abre un pozo de salida, a %s o menos del lanzador: los enemigos que sigan en pie tras los golpes salen por él." % _TRaras._dist(d.forma_rango)
 		"pozo_turnos", "pozo_golpe":
 			if d.pozo_turnos <= 0:
 				return ""
-			return "El pozo se queda abierto %d turnos: al empezar tu turno, a los de dentro les tira, les pega un %s de un golpe y los saca por el otro." % [d.pozo_turnos, _pct(d.pozo_golpe)]
+			return "El pozo se queda abierto durante %d turnos: al empezar el turno del lanzador, arrastra a los enemigos de dentro, les inflige un %s del daño de un golpe y, con Dos pozos, los saca por el de salida." % [d.pozo_turnos, _pct(d.pozo_golpe)]
 		"escupe", "escupe_px":
 			if d.escupe <= 0.0:
 				return ""
-			return "Al cerrarse el pozo, un golpe más del %s y escupe a los que quedan %s hacia fuera (con Dos pozos, por el de salida)." % [_pct(d.escupe), _TRaras._dist(d.escupe_px)]
+			return "Al cerrarse el pozo, inflige un golpe más con el %s del daño de un golpe y lanza a los que quedan %s hacia fuera (con Dos pozos, por el de salida)." % [_pct(d.escupe), _TRaras._dist(d.escupe_px)]
 		"traga_escudos":
 			if not d.traga_escudos:
 				return ""
-			return "Sus golpes gastan los escudos al doble: cada punto de daño se lleva dos de escudo."
+			return "Sus golpes gastan el doble de escudo: cada punto de daño quita 2 puntos de escudo."
 	return ""
 
 

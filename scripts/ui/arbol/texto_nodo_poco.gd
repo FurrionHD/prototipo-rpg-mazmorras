@@ -26,18 +26,18 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"dano_objetivo":
 			if d.dispersa:
 				return "El más cercano a donde cae cada bola: %s → %s del daño de la bola." % [_pct(a.dano_objetivo), _pct(d.dano_objetivo)]
-			return "Daño al objetivo: %s → %s." % [_pct(a.dano_objetivo), _pct(d.dano_objetivo)]
+			return "Daño al enemigo elegido: %s → %s del daño del hechizo." % [_pct(a.dano_objetivo), _pct(d.dano_objetivo)]
 		"reventon":
-			return "Cada bola revienta más ancho: %s → %s." % [_dist(a.reventon if a.reventon > 0.0 else MagiaAire.R_REVIENTA),
+			return "Radio en el que revienta cada bola: %s → %s." % [_dist(a.reventon if a.reventon > 0.0 else MagiaAire.R_REVIENTA),
 				_dist(d.reventon)]
 		"quita_contra":
 			if not d.quita_contra or d.contra_estado < 0:
 				return ""
-			return "Y le quita el %s." % _estado(d.contra_estado)
+			return "Además, les quita el %s." % _estado(d.contra_estado)
 		"rezagadas":
 			if d.rezagadas <= 0:
 				return ""
-			return "%d de las bolas no cae ahora: cae al empezar tu turno siguiente, sobre donde esté entonces tu objetivo." % d.rezagadas
+			return "%d de las bolas no cae ahora: cae al empezar el siguiente turno del lanzador, sobre donde esté entonces el enemigo elegido." % d.rezagadas
 		"suelo_turnos", "suelo_estado", "suelo_prob", "suelo_dano":
 			if d.suelo_turnos <= 0:
 				return ""
@@ -51,7 +51,7 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 				d.suelo_turnos, "" if d.suelo_turnos == 1 else "s", " y ".join(que)]
 		"orbes":
 			if d.orbes == 1:
-				return "Los dos orbes se funden en uno solo."
+				return ""   # (12/12) ya lo dice «Golpes: 2 → 1»
 			if d.orbes > 2:
 				return "Salen %d orbes en la hélice." % d.orbes
 			return ""
@@ -60,16 +60,16 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 				return ""
 			return "Cada orbe va por su carril (a %s de la línea) y da al primero del suyo: si son dos enemigos distintos, la mitad a cada uno." % _dist(d.helice_carril)
 		"eco":
-			return "Cada impacto a un enemigo al que ya le ha dado otro orbe de este lanzamiento le hace un %s más." % _pct(d.eco)
+			return "Cada impacto a un enemigo al que ya le ha dado otro orbe de este lanzamiento le inflige un %s más de daño." % _pct(d.eco)
 		"grieta", "grieta_turnos":
 			if d.grieta <= 0.0:
 				return ""
-			return "Al que golpea, la defensa mágica le baja un %s durante %d turnos suyos, contra los hechizos de cualquiera de los tuyos." % [
+			return "Al que golpea, la defensa mágica le baja un %s durante %d turnos suyos, contra los hechizos de todos los aliados." % [
 				_pct(d.grieta), d.grieta_turnos]
 		"contra_grande":
-			return "A jefes y mutantes les hace un %s más." % _pct(d.contra_grande)
+			return "A jefes y mutantes les inflige un %s más de daño." % _pct(d.contra_grande)
 		"silencio_prob":
-			return "Un %s de probabilidad de %s: un turno sin sus magias." % [_pct(d.silencio_prob), _estado(StatusEffects.Id.SILENCIO)]
+			return "Un %s de probabilidad base de causar %s: el enemigo no puede lanzar magias durante 1 turno." % [_pct(d.silencio_prob), _estado(StatusEffects.Id.SILENCIO)]
 		"cielo_partido":
 			if not d.cielo_partido:
 				return ""
@@ -80,17 +80,17 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"cadena_mojado":
 			return "Entre mojados, el salto llega hasta %s." % _dist(d.cadena_mojado)
 		"trueno_aturde":
-			return "Un %s de probabilidad de que el trueno prenda el %s en el primero (llena su barra, no aturde directo)." % [
-				_pct(d.trueno_aturde), _estado(StatusEffects.Id.ATURDIDO)]
+			return "Un %s de probabilidad base de que el trueno sume %d cargas a la barra de %s del primero (con la barra llena, queda %s)." % [
+				_pct(d.trueno_aturde), Combatant.CARGAS_POR_CONTROL, _estado(StatusEffects.Id.ATURDIDO), _estado(StatusEffects.Id.ATURDIDO)]
 		"espera":
 			if not d.espera:
 				return ""
-			return "Si cae donde no hay nadie, no se pierde: cae al empezar tu turno siguiente sobre el que esté allí."
+			return "Si cae donde no hay nadie, no se pierde: cae al empezar el siguiente turno del lanzador sobre el enemigo que esté allí."
 		"derriba":
-			return "A cada uno que pilla, %d carga%s de %s (llena su barra, no tumba directo)." % [d.derriba, "" if d.derriba == 1 else "s",
-				_estado(StatusEffects.Id.DERRIBADO)]
+			return "A cada enemigo alcanzado le suma %d carga%s a la barra de %s (con la barra llena, queda %s)." % [d.derriba,
+				"" if d.derriba == 1 else "s", _estado(StatusEffects.Id.DERRIBADO), _estado(StatusEffects.Id.DERRIBADO)]
 		"te_lleva":
-			return "Tras soltarla avanzas %s con la ola, hacia donde va." % _dist(d.te_lleva)
+			return "Tras lanzarla, el lanzador avanza %s con la ola, hacia donde va." % _dist(d.te_lleva)
 		"resaca":
-			return "Cuando acaba el empujón, la ola vuelve y arrastra %s hacia ti a los que empujó." % _dist(d.resaca)
+			return "Cuando acaba el empujón, la ola vuelve y arrastra %s hacia el lanzador a los que empujó." % _dist(d.resaca)
 	return _TRaras.frase(c, a, d)   # (10/12) los de las raras, en el suyo

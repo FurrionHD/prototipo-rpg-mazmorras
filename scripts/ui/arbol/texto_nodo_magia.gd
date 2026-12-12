@@ -14,13 +14,15 @@ static func texto(base: SpellData, antes: SpellData, despues: SpellData, n: Reso
 	var out: Array = []
 	var ref: float = maxf(base.dano_base, 0.001)
 	if not is_equal_approx(antes.dano_base, despues.dano_base):
-		out.append("%s: %s → %s de la de la magia sin mejorar." % ["Parte mágica de la cura" if base.tipo == SpellData.TipoEfecto.CURACION else "Daño del hechizo", _pct(antes.dano_base / ref), _pct(despues.dano_base / ref)])
+		out.append("%s: %s → %s respecto a la magia sin mejoras." % ["Parte mágica de la cura" if base.tipo == SpellData.TipoEfecto.CURACION else "Daño del hechizo", _pct(antes.dano_base / ref), _pct(despues.dano_base / ref)])
 	if not is_equal_approx(antes.cura_pct, despues.cura_pct):   # (06/12) el nodo y los +2 % de su nivel (formula_cura.gd)
 		out.append(frase("cura_pct", antes, despues))
 	if antes.coste_mana != despues.coste_mana:
 		out.append("Maná que cuesta: %d → %d." % [antes.coste_mana, despues.coste_mana])
 	for c in (n.cambios as Dictionary):
 		if _CAMPOS_PROPIOS.has(String(c)):
+			continue
+		if despues.lanza_cielo and String(c).begins_with("forma"):   # (12/12) la Lanza del cielo ya lo dice todo en su frase
 			continue
 		var f: String = frase(String(c), antes, despues)
 		if f != "" and not out.has(f):
@@ -49,9 +51,11 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		# --- la forma ---
 		"forma_radio":
 			if d.forma_a_aliados:   # (06/12) la Luz restauradora: el circulo que sale de ti
-				return "Radio del círculo que sale de ti: %s → %s." % [_dist(a.forma_radio), _dist(d.forma_radio)]
+				return "Radio del círculo alrededor del lanzador: %s → %s." % [_dist(a.forma_radio), _dist(d.forma_radio)]
 			if d.dispersa:   # (10/12) la Andanada: el circulo donde caen las bolas (lo lejos que apuntas es forma_rango)
 				return "Círculo donde caen las bolas: %s → %s." % [_dist(a.forma_radio), _dist(d.forma_radio)]
+			if int(d.forma) == 1:   # (12/12) en un circulo es su RADIO, no lo lejos que llega (eso es forma_rango)
+				return "Radio del círculo: %s → %s." % [_dist(a.forma_radio), _dist(d.forma_radio)]
 			return "Alcance: %s → %s." % [_dist(a.forma_radio), _dist(d.forma_radio)]
 		"forma_apertura":
 			return "Ángulo del cono: %d° → %d°." % [roundi(a.forma_apertura), roundi(d.forma_apertura)]
@@ -62,8 +66,8 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 			var partes: Array = []
 			for i in mini(a.forma_escalas.size(), d.forma_escalas.size()):
 				if not is_equal_approx(a.forma_escalas[i], d.forma_escalas[i]):
-					partes.append("%s %s → %s" % [nombres[mini(i, 2)], _pct(a.forma_escalas[i]), _pct(d.forma_escalas[i])])
-			return ("Daño en %s, del daño del hechizo." % ", ".join(partes)) if not partes.is_empty() else ""
+					partes.append("%s: %s → %s" % [nombres[mini(i, 2)], _pct(a.forma_escalas[i]), _pct(d.forma_escalas[i])])
+			return ("Daño en %s del daño del hechizo." % ", ".join(partes)) if not partes.is_empty() else ""
 		"forma_cadena":
 			if d.rebote_a_otro:
 				return ""   # (06/12) el Rebote del Pulso lo dice todo en una (texto_nodo_pulso)
@@ -96,13 +100,13 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"rebote_estados":
 			return ("Los rebotes también pueden dejar %s." % _estado_propio(d)) if d.rebote_estados else ""
 		"rebotes_nuevos":
-			return "+%d rebotes que solo saltan a enemigos que aún no hayan recibido." % d.rebotes_nuevos
+			return "Rebotes de más, solo hacia enemigos a los que la cadena aún no haya alcanzado: +%d." % d.rebotes_nuevos
 		"cadena_crece":
 			return "Cada enemigo nuevo que toca la cadena recibe un %s más de daño que el anterior (los repetidos no suben)." % _pct(d.cadena_crece)
 		"busca_cargado":
-			return "La cadena salta antes a uno con %s que aún no haya recibido, hasta a %s." % [_estado(StatusEffects.Id.RAYO), _dist(d.busca_cargado)]
+			return "La cadena salta antes a un enemigo con %s al que aún no haya alcanzado, hasta a %s." % [_estado(StatusEffects.Id.RAYO), _dist(d.busca_cargado)]
 		"espasmo":
-			return "Golpear a uno con %s le mete %d carga de Aturdido (con su barra llena, queda Aturdido)." % [_estado(StatusEffects.Id.RAYO), d.espasmo]
+			return "Cada golpe a un enemigo con %s suma %d carga a su barra de Aturdido (con la barra llena, queda Aturdido)." % [_estado(StatusEffects.Id.RAYO), d.espasmo]
 		"electrizado_mult":
 			var m0: float = float(StatusEffects.def(StatusEffects.Id.RAYO).get("stun_prob_mult", 1.5))
 			return "El %s que deja baja su resistencia al control: %s → %s menos." % [_estado(StatusEffects.Id.RAYO),
@@ -119,7 +123,7 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 			return "Inflige un %s más por cada enemigo con %s dentro al lanzarla (hasta un %s más)." % [_pct(d.racha_quemados),
 				_estado(StatusEffects.Id.QUEMADURA), _pct(d.racha_tope)]
 		"mana_por_quemado":
-			return "Te devuelve 1 de maná por cada enemigo que quede con %s (hasta %d)." % [_estado(StatusEffects.Id.QUEMADURA), d.mana_por_quemado]
+			return "El lanzador recupera 1 de maná por cada enemigo que quede con %s, hasta un máximo de %d." % [_estado(StatusEffects.Id.QUEMADURA), d.mana_por_quemado]
 		"suelo_arde", "suelo_arde_prob":
 			if d.suelo_arde <= 0.0:
 				return ""
@@ -131,7 +135,7 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"barrida", "barrida_congela":
 			if d.barrida <= 0.0:
 				return ""
-			return "Tras la ola, un viento de hielo por la misma línea: un %s del daño del hechizo a cada uno, y a los que tengan %s les mete %d cargas de %s." % [
+			return "Tras la ola, un viento de hielo por la misma línea: un %s del daño del hechizo a cada uno, y a los que tengan %s les suma %d cargas a la barra de %s." % [
 				_pct(d.barrida), _estado(StatusEffects.Id.MOJADO), d.barrida_congela, _estado(StatusEffects.Id.CONGELADO)]
 		"escarcha_prob":
 			return "A los que golpee y no queden con %s, un %s de probabilidad de %s." % [_estado(StatusEffects.Id.MOJADO),
@@ -144,43 +148,43 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"forma_rango":
 			return "Distancia a la que llega: %s → %s." % [_dist(a.forma_rango), _dist(d.forma_rango)]
 		"cura_propia":
-			return "Si te curas a ti, cura un %s más." % _pct(d.cura_propia)
+			return "Si el lanzador se cura a sí mismo, la cura aumenta en un %s." % _pct(d.cura_propia)
 		"cura_salto", "cura_salto_dist":
 			if d.cura_salto <= 0.0:
 				return ""
-			return "Después salta al más herido de los tuyos que esté a %s o menos del curado, con un %s de la cura." % [
+			return "Después salta al aliado más herido que esté a %s o menos del curado, con un %s de la cura." % [
 				_dist(d.cura_salto_dist), _pct(d.cura_salto)]
 		"cura_inmediata", "cura_regen_turnos", "cura_regen_pct":
 			if d.cura_regen_turnos <= 0:
-				return ("Al instante cura un %s de lo suyo." % _pct(d.cura_inmediata)) if d.cura_queda_turnos > 0 and d.cura_inmediata < 1.0 else ""
-			return "Al instante cura un %s de lo suyo; luego %s cada turno durante %d turnos (en total, un %s)." % [
+				return ("Al instante cura un %s de la cura normal." % _pct(d.cura_inmediata)) if d.cura_queda_turnos > 0 and d.cura_inmediata < 1.0 else ""
+			return "Al instante cura un %s de la cura normal; luego, un %s cada turno durante %d turnos (en total, un %s)." % [
 				_pct(d.cura_inmediata), _pct(d.cura_regen_pct), d.cura_regen_turnos,
 				_pct(d.cura_inmediata + d.cura_regen_pct * d.cura_regen_turnos)]
 		"cura_limite", "cura_limite_vida", "cura_limite_turnos":
 			if d.cura_limite <= 0.0:
 				return ""
 			if d.cura_regen_turnos <= 0 and d.cura_limite_turnos > 0:   # (06/12) Amparo: sin regeneracion
-				return "A los que tenían menos de un %s de su vida, además %s (+%s de Defensa) durante %d turnos." % [
+				return "A los que tenían menos de un %s de su vida, además %s (Defensa +%s) durante %d turnos." % [
 					_pct(d.cura_limite_vida), _estado(StatusEffects.Id.BALUARTE), _pct(d.cura_limite), d.cura_limite_turnos]
-			return "Si el curado tenía menos de un %s de su vida, además %s (+%s de Defensa) mientras dura la regeneración." % [
+			return "Si el curado tenía menos de un %s de su vida, además %s (Defensa +%s) mientras dura la regeneración." % [
 				_pct(d.cura_limite_vida), _estado(StatusEffects.Id.BALUARTE), _pct(d.cura_limite)]
 		"cura_quita_males":
-			return "Le quita %d mal (veneno, quemadura, lentitud...)." % d.cura_quita_males
+			return "Quita %d estado negativo (Veneno, Quemadura, Lento…)." % d.cura_quita_males
 		"cura_fortaleza":
 			var f: Dictionary = StatusEffects.def(StatusEffects.Id.FORTALEZA)
-			return "Le da %s (+%s de Ataque) durante %d turnos." % [_estado(StatusEffects.Id.FORTALEZA),
+			return "Otorga %s (Ataque +%s) durante %d turnos." % [_estado(StatusEffects.Id.FORTALEZA),
 				_pct(float(f.get("atk_mult", 1.25)) - 1.0), d.cura_fortaleza]
 		"cura_amenaza":
-			return "Curar te da un %s de la amenaza de siempre." % _pct(d.cura_amenaza)
+			return "Al curar, el lanzador genera un %s de la amenaza normal." % _pct(d.cura_amenaza)
 		# --- la Luz restauradora (06/12) ---
 		"cura_reparto_herido":
 			return "El reparto no es a partes iguales: a cada uno le toca más cuanta menos vida tenga (el que está a la mitad, un %s más de peso que el que está lleno). Lo que cura en total, igual." % _pct(d.cura_reparto_herido * 0.5)
 		"cura_mult_nodo":
-			return "Cura un %s de lo de siempre." % _pct(d.cura_mult_nodo)
+			return "La cura pasa a ser un %s de la normal." % _pct(d.cura_mult_nodo)
 		"cura_queda_turnos", "cura_queda_pct":
 			if d.cura_queda_turnos <= 0:
 				return ""
-			return "El círculo se queda en el suelo %d turnos: a los tuyos que empiecen su turno dentro les cura otro %s de lo que les curó (en total, hasta un %s)." % [
+			return "El círculo se queda en el suelo %d turnos: a los aliados que empiecen su turno dentro les cura otro %s de lo que les curó (en total, hasta un %s)." % [
 				d.cura_queda_turnos, _pct(d.cura_queda_pct), _pct(d.cura_inmediata + d.cura_queda_pct * d.cura_queda_turnos)]
 		"cura_escudo_tope":
 			return "Lo que sobra de la cura (al que ya tiene la vida llena) se queda como escudo, hasta un %s de su vida máxima. Dura hasta que se gaste, también fuera de combate." % _pct(d.cura_escudo_tope)

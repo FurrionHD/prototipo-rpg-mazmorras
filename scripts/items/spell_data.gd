@@ -524,7 +524,14 @@ func dano_mostrado() -> float:
 #  'cura_magica' = la parte de la cura que pone quien la lee (Game.estados_mapa.cura_magica_de). Solo la miran las
 #  CURACIONES, y va aparte de 'ref' porque la cura NO escala como el daño (ver StatsMath.resolve_heal).
 #  < 0 = no hay nadie delante y se dice sin numero.
+# (12/12) + lo que añaden los nodos cogidos del arbol (scripts/items/magia/texto_del_arbol.gd), con su titulo.
 func descripcion_mecanica(ref: float = 0.0, cura_magica: float = -1.0) -> String:
+	var extra: Array = load("res://scripts/items/magia/texto_del_arbol.gd").lineas(self)
+	var t: String = _descripcion_sin_arbol(ref, cura_magica)
+	return t if extra.is_empty() else t + "\nDel árbol:\n· " + "\n· ".join(extra)
+
+
+func _descripcion_sin_arbol(ref: float = 0.0, cura_magica: float = -1.0) -> String:
 	var forma_l: String = forma_texto()
 	if es_imbuicion():
 		return _con_forma(forma_l, _texto_imbuicion())
