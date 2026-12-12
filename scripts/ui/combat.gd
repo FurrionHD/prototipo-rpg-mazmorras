@@ -49,6 +49,7 @@ extends Control
 # Lo que la red o Game llaman por su nombre queda como PUENTE al final de este archivo. Comprobar tras
 # tocar: tools/verificar_pantalla.py y la huella del combate (tools/prueba_huella_combate.tscn).
 const CombatObjetos = preload("res://scripts/ui/combat_objetos.gd")
+const _TArbolGuardado = preload("res://scripts/ui/magia/arbol_guardado.gd")
 # RELOJ DE LA PELEA (03/12): tiempo de JUEGO en ms (la suma de los delta). Las esperas de la pelea (impactos, chips, crias,
 # el latido del ATB...) van con el y no con Time.get_ticks_msec: jugando es lo mismo, y con --fixed-fps la huella sale exacta.
 var reloj_ms: int = 0
@@ -529,6 +530,7 @@ func setup(player_cs: Array, enemy_cs: Array, enemy_initiated: bool,
 	# Dos personajes con el mismo nombre se quedaban indistinguibles (en el log y en los bloques).
 	for c in _aliados:
 		altas._desambiguar(c)
+		_TArbolGuardado.enganchar(self, c)   # (12/12) lo del arbol de su Filo / Manto que trae de la pelea anterior
 	_player = _aliados[0] if not _aliados.is_empty() else null
 	_enemies.assign(enemy_cs)
 	# El escudo del Rey Slime cuenta slimes vivos del roster: cada enemigo necesita ver a los

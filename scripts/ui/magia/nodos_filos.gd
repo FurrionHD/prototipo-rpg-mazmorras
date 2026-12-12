@@ -143,7 +143,7 @@ func _soltar(st: Dictionary, ya: bool) -> void:
 		return
 	st["hecho"] = true
 	var spell: SpellData = st["spell"]
-	if (st["golpeados"] as Array).is_empty() or spell.filo_final <= 0:
+	if ((st["golpeados"] as Array).is_empty() and not bool(st.get("golpeo", false))) or spell.filo_final <= 0:
 		return
 	if spell.filo_final == 6:
 		_Mantos.final(_pantalla, spell, st)

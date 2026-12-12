@@ -131,6 +131,7 @@ func guardar_imbue_en_ficha(c: Combatant, pj: PersonajeData) -> void:
 		# El TOPE de acumulaciones: si no viajara, el veneno de la daga volveria sin tope a la pelea siguiente.
 		"tope": c.imbue_tope, "reparto": c.imbue_reparto,
 		"extra": c.imbue_extra_estado, "extra_prob": c.imbue_extra_prob}
+	load("res://scripts/ui/magia/arbol_guardado.gd").guardar(c, pj.imbue)   # (12/12) y lo de su arbol, con lo que le queda
 
 
 # Y la vuelta: se la devuelve al Combatant recien creado. Va por aplicar_imbue y no asignando los
@@ -283,6 +284,7 @@ func restaurar_imbue_de_ficha(c: Combatant, pj: PersonajeData) -> void:
 		# y sin el default entrarian a velocidad 0.
 		float(d.get("spd", 1.0)), bool(d.get("prisma", false)), int(d.get("tope", -1)),
 		Array(d.get("reparto", [])), int(d.get("extra", -1)), float(d.get("extra_prob", 0.0)))
+	load("res://scripts/ui/magia/arbol_guardado.gd").restaurar(c, d)   # (12/12) lo de su arbol (lo engancha combat.setup)
 
 # NO hay regen PASIVA de maná por el mapa (antes: "lo de un turno" por segundo). Se quito a
 # proposito: el jugador se plantaba quieto mirando la barra, y eso no es una decision, es una

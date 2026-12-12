@@ -7,6 +7,9 @@ const _M = preload("res://scripts/ui/magia/nodos_mantos.gd")
 const AUREO := "res://resources/spells/manto_aureo.tres"
 
 
+const _TArbol = preload("res://scripts/ui/magia/arbol_guardado.gd")
+
+
 func _correr() -> void:
 	_fichas(AUREO, 27)
 	var base: SpellData = _montar(AUREO, [])
@@ -110,3 +113,43 @@ func _en_pelea() -> void:
 	_ver(e.current_hp < hp_e and e.has_status(StatusEffects.Id.VULNERABLE), "Mediodia: daño de luz y Vulnerable al de cerca (%.1f)" % (hp_e - e.current_hp))
 	e.inmune_estados = guardado[0]
 	e.elemento = guardado[1]
+	await _a_la_siguiente()
+
+
+# (12/12, el jefe: "que pase con la cantidad que le quede, no que se renueve"): lo del arbol pasa a la pelea siguiente.
+func _a_la_siguiente() -> void:
+	_limpiar()
+	quien.runa_escudo_agua = 0.0
+	var sp: SpellData = _poner(["manto_hondo", "agarra_mejor_a", "faro", "escudo_de_luz_a"])
+	quien.runa_escudo_agua *= 0.5   # le han quitado la mitad del escudo
+	quien.imbue_usos = 5            # y le quedan 5 golpes
+	var queda: float = quien.runa_escudo_agua
+	var pj := PersonajeData.new()
+	Game.estados_mapa.guardar_imbue_en_ficha(quien, pj)
+	var c2 := Combatant.new("otra pelea", 1, Abilities.new(), 1.0, 1.0, 1.0, 1.0)
+	c2.max_hp = quien.max_hp
+	var am2: float = c2.amenaza_gen
+	Game.estados_mapa.restaurar_imbue_de_ficha(c2, pj)
+	_TArbol.enganchar(combat, c2)
+	_ver(c2.imbue_usos == 5 and c2.has_meta(_M.META_MANTO), "Siguiente pelea: sigue el Manto con los 5 golpes que le quedaban")
+	_ver(absf(c2.runa_escudo_agua - queda) < 0.5 and _M.elem_escudo(c2) == Elementos.Elemento.LUZ,
+		"Siguiente pelea: el escudo con LO QUE LE QUEDABA (%.1f), no lleno, y de luz" % c2.runa_escudo_agua)
+	_ver(is_equal_approx(c2.amenaza_gen, am2 * 3.0), "Siguiente pelea: sigue el Faro")
+	var m2: Dictionary = c2.get_meta(_M.META_MANTO)
+	_ver((m2["spell"] as SpellData).manto_faro == sp.manto_faro, "Siguiente pelea: el mismo Manto con sus nodos")
+	# RENACE: si ya lo gasto, no vuelve; si no, si.
+	_limpiar()
+	_poner(["manto_hondo", "agarra_mejor_a", "faro", "renace_a"])
+	var pj2 := PersonajeData.new()
+	Game.estados_mapa.guardar_imbue_en_ficha(quien, pj2)
+	var c3 := Combatant.new("otra pelea", 1, Abilities.new(), 1.0, 1.0, 1.0, 1.0)
+	Game.estados_mapa.restaurar_imbue_de_ficha(c3, pj2)
+	_TArbol.enganchar(combat, c3)
+	_ver(absf(c3.renace - 0.25) < 0.01 and c3.al_renacer.is_valid(), "Siguiente pelea: el Renace sin gastar sigue")
+	quien.renace = 0.0
+	var pj3 := PersonajeData.new()
+	Game.estados_mapa.guardar_imbue_en_ficha(quien, pj3)
+	var c4 := Combatant.new("otra pelea", 1, Abilities.new(), 1.0, 1.0, 1.0, 1.0)
+	Game.estados_mapa.restaurar_imbue_de_ficha(c4, pj3)
+	_TArbol.enganchar(combat, c4)
+	_ver(c4.renace <= 0.0, "Siguiente pelea: el Renace ya gastado NO vuelve")

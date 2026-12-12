@@ -10,6 +10,7 @@ extends RefCounted
 # script para que Godot deduzca los tipos (los := sobre ella); los NOMBRES no los comprueba al compilar:
 # de eso se encarga tools/verificar_pantalla.py.
 const Pantalla = preload("res://scripts/ui/combat.gd")
+const _TArbolGuardado = preload("res://scripts/ui/magia/arbol_guardado.gd")
 var _pantalla: Pantalla = null
 
 
@@ -74,6 +75,7 @@ func anadir_aliado(c: Combatant, agotado: bool = false) -> bool:
 		return false
 	_desambiguar(c)
 	_pantalla._aliados.append(c)
+	_TArbolGuardado.enganchar(_pantalla, c)   # (12/12) lo del arbol de su Filo / Manto, con lo que le queda
 	_espera_refuerzo = false   # ya ha llegado
 	_alta_de_aliado(c, agotado)
 	_pantalla._set_log("%s se une a la pelea." % c.nombre)
