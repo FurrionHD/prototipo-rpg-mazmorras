@@ -63,6 +63,10 @@ extends Resource
 @export var manto_escudo: float = 0.0       # ESCUDO DEL ELEMENTO: parte de la vida max al ponerselo
 @export var manto_faro: float = 0.0         # FARO (Manto aureo): lo que recibe de MENOS; y genera x3 de amenaza (nodos_mantos)
 @export var manto_renace: float = 0.0       # RENACE (Manto aureo): si cae, se levanta UNA vez con esto de su vida; el manto se gasta
+# --- MANTO UMBRIO (12/12; nodos_umbrio.gd)
+@export var manto_terror: float = 0.0       # TERROR: al que le pega cuerpo a cuerpo, esta prob de 1 carga de Miedo (con el Contragolpe)
+@export var manto_acecho: float = 0.0       # ACECHO: su amenaza se multiplica por esto (0,3) y al ponerselo entra en Sigilo
+@export var manto_pacto: int = 0            # PACTO: si cae, aguanta como sombra estos turnos suyos; si le curan, se salva
 
 # --- VORAGINE DE SOMBRA (memoria arboles-magia-voragine; lo hace scripts/ui/magia/nodos_voragine.gd). El Pozo estrecho, el
 # Remolino ancho, Mas vueltas y el Silencio van por campos que ya existian (forma_radio, forma_caida, forma_atrae, hits,

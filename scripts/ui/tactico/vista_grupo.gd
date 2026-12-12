@@ -4,6 +4,7 @@
 # ============================================================
 extends RefCounted
 const _TEscudoLuz = preload("res://scripts/fx/escudo_luz.gd")   # (06/12) halo y alas del Escudo de luz
+const _TEscudoSombra = preload("res://scripts/fx/escudo_sombra.gd")   # (12/12) alas de murcielago y cuernos (Manto umbrio)
 
 const Pantalla = preload("res://scripts/ui/combat.gd")
 const Mod = preload("res://scripts/ui/combat_tactico.gd")
@@ -52,6 +53,7 @@ func pintar_escudos_agua(soltar: bool = false) -> void:
 		if soltar:
 			EscudoAgua.quitar(cu)
 			_TEscudoLuz.quitar(cu)
+			_TEscudoSombra.quitar(cu)
 		elif (c.escudo_luz or preload("res://scripts/ui/magia/nodos_mantos.gd").elem_escudo(c) == Elementos.Elemento.LUZ) \
 				and c.agua_vista() > 0.0 and c.is_alive():
 			# (06/12) EL ESCUDO DE LUZ (Luz restauradora): halo y alas (escudo_luz.gd), en vez de la burbuja. (12/12) TODOS
@@ -64,6 +66,17 @@ func pintar_escudos_agua(soltar: bool = false) -> void:
 				r_l.position -= _tm.pos_de(c) - cu.global_position
 			var base_l: int = (m_l as CanvasItem).z_index if m_l is CanvasItem else Game.Z_PERSONAJES
 			_TEscudoLuz.seguir(cu, c, r_l, Game.Z_PERSONAJES - 1, mini(base_l + 1100, RenderingServer.CANVAS_ITEM_Z_MAX))
+		elif preload("res://scripts/ui/magia/nodos_mantos.gd").elem_escudo(c) == Elementos.Elemento.OSCURIDAD \
+				and c.agua_vista() > 0.0 and c.is_alive():
+			# (12/12) EL ESCUDO DE SOMBRA (Manto umbrio): alas de murcielago y cuernos (escudo_sombra.gd), sin burbuja.
+			EscudoAgua.quitar(cu)
+			var m_s = cu.get("_muneco")
+			var r_s: Rect2 = Mod._TFormasGolpe.rect_dibujo_entero(m_s) if m_s is Node2D else Rect2()
+			if not r_s.has_area():
+				r_s = _tm.bulto_visual(c)
+				r_s.position -= _tm.pos_de(c) - cu.global_position
+			var base_s: int = (m_s as CanvasItem).z_index if m_s is CanvasItem else Game.Z_PERSONAJES
+			_TEscudoSombra.seguir(cu, c, r_s, Game.Z_PERSONAJES - 1, mini(base_s + 1100, RenderingServer.CANVAS_ITEM_Z_MAX))
 		elif c.runa_escudo_max > 0.0 and c.agua_vista() > 0.0 and c.is_alive():
 			# EL DIBUJO ENTERO del muñeco (no su caja de choque, que es solo la parte de abajo: la primera lamina salio
 			# con la burbuja en los pies). Ya esta donde esta el nodo, que es lo que sigue la burbuja.

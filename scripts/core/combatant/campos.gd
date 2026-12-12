@@ -424,6 +424,9 @@ var amenaza_gen: float = 1.0
 # (12/12) RENACE (Manto aureo, nodos_mantos): si cae con esto > 0, se levanta con esa parte de su vida (una vez) y avisa.
 var renace: float = 0.0
 var al_renacer: Callable
+var pacto: int = 0          # (12/12, Manto umbrio) PACTO: si cae, aguanta estos turnos suyos como sombra (ultimo_aliento.gd)
+var en_pacto: int = 0       # los que le quedan de sombra (+1: el ultimo es el de la cuenta); 0 = no esta en pacto
+var al_pactar: Callable
 const AMENAZA_ENFRIA := 0.8
 
 # HABILIDADES del enemigo (Array[AbilityData]) y probabilidad de usar una cada turno.

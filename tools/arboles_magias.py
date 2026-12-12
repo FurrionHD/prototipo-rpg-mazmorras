@@ -842,3 +842,37 @@ ARBOLES["voragine_sombra"] = _arbol_magia(
      [_sin_fuerza("b"), _silencio_vor("b")],
      [_escupe("b"), _traga_escudos("b")]])
 MAGIAS.add("voragine_sombra")
+
+
+# ------------------------------------------------------------------ MANTO UMBRIO (legendaria; memoria arboles-magia-manto-umbrio, 12/12)
+# El gemelo oscuro del Aureo (el jefe con el dibujo: "si asi programalo"): base 25 %, 15 golpes, 15 % de Cegado. Propios en
+# el Nv4 de A: TERROR (el Contragolpe + 25 % de UNA carga de Miedo) | ACECHO (amenaza x0,3 y Sigilo). Nv5 comun: Escudo de
+# sombra (40 %, como el de luz) | Pacto (2 turnos de sombra) | Medianoche.
+def _fin_umbrio(s):
+    return [N("escudo_de_sombra_" + s, "Escudo de sombra", "Antes del primer golpe, la medianoche ya te cubre.",
+              {"manto_escudo": ("set", 0.40)}, 0.375),
+            N("pacto_" + s, "Pacto", "La sombra no suelta a los suyos tan deprisa.", {"manto_pacto": ("set", 2)}, 0.375),
+            N("medianoche_" + s, "Medianoche", "Cuando el manto se va, se lleva la luz con él.",
+              {"filo_final": ("set", 6), "filo_final_mult": ("set", 0.80)}, 0.5)]
+
+
+def _agarra_umbrio(s):
+    return N("agarra_mejor_" + s, "Agarra mejor", "Lo que toca la sombra deja de ver.", {"imbue_prob": ("set", 0.30)}, 0.625)
+
+
+ARBOLES["manto_umbrio"] = _arbol_magia(
+    [N("manto_hondo", "Manto hondo", "La medianoche se te mete bajo la piel.",
+       {"imbue_pct": ("set", 0.40), "filo_mult": ("set", 1.2)}, 0.375),   # x1,2 PARA SIEMPRE (a uno solo)
+     [_agarra_umbrio("a"), N("mas_usos", "Más usos", "La medianoche tarda más en irse.", {"imbue_usos": ("set", 22)}, 0.25)],
+     [N("terror", "Terror", "Al que te toca, le toca a él... y no se le olvida.",
+        {"manto_contra": ("set", 0.30), "manto_terror": ("set", 0.25)}, 0.5),
+      N("acecho", "Acecho", "Lo que no se ve, no se ataca.", {"manto_acecho": ("set", 0.3)}, 0.5)],
+     _fin_umbrio("a")],
+    [N("manto_para_el_grupo", "Manto para el grupo", "Que lo lleven todos los que luchan a tu lado.",
+       {"filo_grupo": ("set", 60.0), "imbue_usos": ("set", 12), "coste_mana": ("mult", 1.5),
+        "frases": ("add", ["Que la medianoche nos cubra a todos los que luchan a mi lado"])}, 0.0),
+     [_agarra_umbrio("b"), N("velocidad", "Velocidad", "La sombra también va en las piernas.", {"imbue_spd_mult": ("set", 1.10)}, 0.5)],
+     [N("piel_de_sombra", "Piel de sombra", "La oscuridad ya no te hace nada.", {"manto_piel": ("set", 0.25)}, 0.5),
+      N("aura", "Aura", "Estar a tu lado ya da frío.", {"manto_aura": ("set", 0.15)}, 0.5)],
+     _fin_umbrio("b")])
+MAGIAS.add("manto_umbrio")

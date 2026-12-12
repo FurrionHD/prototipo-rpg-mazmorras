@@ -70,9 +70,18 @@ static func quitar(cuerpo: Node2D) -> void:
 		e.queue_free()
 
 
+# (12/12) sigue siendo un escudo de luz: el de la Luz restauradora o cualquiera de luz (el del Manto aureo, que antes
+# se rompia nada mas salir porque solo miraba escudo_luz). El de sombra (escudo_sombra.gd) lo cambia.
+func _sigue_siendo() -> bool:
+	return _c.escudo_luz or preload("res://scripts/ui/magia/nodos_mantos.gd").elem_escudo(_c) == Elementos.Elemento.LUZ
+
+
+var aditiva: bool = true   # la luz suma; la sombra (escudo_sombra.gd) se pinta normal
+
+
 func _ready() -> void:
-	_detras = _capa(-1, true)     # las alas, detras del cuerpo
-	_delante = _capa(1, true)     # el halo y las plumas que caen, delante
+	_detras = _capa(-1, aditiva)     # las alas, detras del cuerpo
+	_delante = _capa(1, aditiva)     # el halo y las plumas que caen, delante
 	if not _z.is_empty():
 		for par in [[_detras, int(_z[0])], [_delante, int(_z[1])]]:
 			(par[0] as Node2D).z_as_relative = false
@@ -130,7 +139,7 @@ func _process(delta: float) -> void:
 	if _c != null and _rompe_t < 0.0:
 		var v: float = _c.agua_vista()
 		fuerza = clampf(v / maxf(_c.runa_escudo_max, 0.001), 0.0, 1.0)
-		if (_visto > 0.0 and v <= 0.0) or not _c.escudo_luz or not _c.is_alive():
+		if (_visto > 0.0 and v <= 0.0) or not _sigue_siendo() or not _c.is_alive():
 			romper()
 		elif _visto >= 0.0 and v < _visto - 0.01:
 			golpe()

@@ -32,7 +32,7 @@ static func guardar(c: Combatant, d: Dictionary) -> void:
 		st["id"] = randi()
 	var a: Dictionary = {"spell": base, "nodos": Array(spell.get_meta(&"nodos", [])), "golpes": int(por_q.get("golpes", 0)), "id": int(st["id"]),
 		"hecho": bool(st["hecho"]), "golpeo": not (st["golpeados"] as Array).is_empty() or bool(st.get("golpeo", false)),
-		"elem_dano": float(st.get("elem_dano", 0.0)), "renace": c.renace}
+		"elem_dano": float(st.get("elem_dano", 0.0)), "renace": c.renace, "pacto": c.pacto}
 	# el escudo de su arbol, con LO QUE LE QUEDA
 	if c.has_meta(_Mantos.META_ESCUDO) and c.runa_escudo_agua > 0.0:
 		var es: Dictionary = c.get_meta(_Mantos.META_ESCUDO)
@@ -76,6 +76,13 @@ static func enganchar(p, c: Combatant) -> void:
 		if not c.has_meta(_Mantos.META_FARO):
 			c.set_meta(_Mantos.META_FARO, c.amenaza_gen)
 		c.amenaza_gen = float(c.get_meta(_Mantos.META_FARO)) * _Mantos.FARO_AMENAZA
+	if spell.manto_acecho > 0.0:   # (12/12) el Acecho sigue (sin volver a dar el Sigilo: eso era al ponerselo)
+		if not c.has_meta(preload("res://scripts/ui/magia/nodos_umbrio.gd").META_ACECHO):
+			c.set_meta(preload("res://scripts/ui/magia/nodos_umbrio.gd").META_ACECHO, c.amenaza_gen)
+		c.amenaza_gen = float(c.get_meta(preload("res://scripts/ui/magia/nodos_umbrio.gd").META_ACECHO)) * spell.manto_acecho
+	if int(a.get("pacto", 0)) > 0:   # el Pacto sin usar
+		c.pacto = int(a["pacto"])
+		c.al_pactar = func(q: Combatant) -> void: preload("res://scripts/ui/magia/nodos_umbrio.gd")._pacto(p, q)
 	if float(a["renace"]) > 0.0:
 		c.renace = float(a["renace"])
 		c.al_renacer = func(q: Combatant) -> void: _Mantos._renacio(p, q)

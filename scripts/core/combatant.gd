@@ -8,6 +8,7 @@
 
 extends "res://scripts/core/combatant/funciones_1.gd"
 class_name Combatant
+const _TUltimoAliento = preload("res://scripts/core/combatant/ultimo_aliento.gd")
 # (03/12) LAS CAPAS: los campos en scripts/core/combatant/campos.gd y las funciones de abajo en scripts/core/combatant/funciones_N.gd (heredan una de otra).
 
 func plantado_por_muro() -> bool:
@@ -407,7 +408,7 @@ func take_damage(amount: float, es_dot: bool = false) -> void:
 			print("[sombras] %s: el golpe le saca de las sombras" % nombre)
 	var antes_hp: float = current_hp
 	current_hp = maxf(0.0, current_hp - amount)
-	if current_hp <= 0.0 and renace > 0.0: current_hp = max_hp * renace; renace = 0.0; if al_renacer.is_valid(): al_renacer.call(self)
+	if current_hp <= 0.0: _TUltimoAliento.caer(self)   # (12/12) el Renace del Manto aureo y el Pacto del umbrio
 	if al_recibir.is_valid():
 		golpe_entero = amount   # (23/11) lo que pegaba el golpe entero, sin recortar por la vida que le quedaba
 		al_recibir.call(self, antes_hp - current_hp, es_dot)

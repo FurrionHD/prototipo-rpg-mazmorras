@@ -668,6 +668,13 @@ static var DEFS: Dictionary = {
 		"turns": 2, "stack_mode": "merge", "max_stacks": 1, "atk_mult": 1.10,
 		"descripcion": "Soy la hoguera, y la hoguera no arde: el fuego que le echan le aviva.",
 	},
+	# (12/12, Manto umbrio: Pacto) PACTO: ha caido, pero la sombra le sostiene unos turnos (nodos_umbrio). Lo pone y lo quita
+	# nodos_umbrio: es para que SE VEA (viaja con los estados) y para la ficha.
+	StatusEffects.Id.PACTO: {
+		"id": StatusEffects.Id.PACTO, "nombre": "Pacto", "icono": "🌑", "color": Color(0.55, 0.35, 0.8),
+		"turns": 999, "stack_mode": "merge", "max_stacks": 1, "de_la_pelea": true,
+		"descripcion": "Ha caído, pero la sombra todavía no le suelta. Si nadie le cura a tiempo, se lo lleva.",
+	},
 	StatusEffects.Id.GARFIOS: {
 		"id": StatusEffects.Id.GARFIOS, "nombre": "Garfios", "icono": "🪝", "color": Color(0.85, 0.3, 0.3),
 		"turns": 999, "debuff": true, "con_extras": true, "de_la_pelea": true,

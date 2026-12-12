@@ -124,6 +124,18 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 			if d.manto_renace <= 0.0:
 				return ""
 			return "Si el portador cae mientras lo lleva, se levanta UNA vez con el %s de su vida, y el manto se gasta." % _pct(d.manto_renace)
+		"manto_terror":   # (12/12, Manto umbrio)
+			if d.manto_terror <= 0.0:
+				return ""
+			return "Al enemigo al que el portador le devuelve el golpe le añade, con un %s de probabilidad, 1 carga de Miedo." % _pct(d.manto_terror)
+		"manto_acecho":
+			if d.manto_acecho <= 0.0:
+				return ""
+			return "Al ponérselo, el portador entra en Sigilo. Mientras lo lleva, los enemigos le eligen menos como objetivo (su amenaza baja al %s)." % _pct(d.manto_acecho)
+		"manto_pacto":
+			if d.manto_pacto <= 0:
+				return ""
+			return "Si el portador cae mientras lo lleva, se queda con 1 de vida durante sus %d turnos siguientes y sigue luchando; en ese tiempo los golpes no le bajan de 1. Si le curan antes de que acaben, se salva; si no, cae. Una vez, y el manto se gasta." % d.manto_pacto
 		"imbue_spd_mult":
 			return "Mientras lo llevan, Velocidad +%s." % _pct(d.imbue_spd_mult - 1.0)
 		# --- LA VORAGINE DE SOMBRA (nodos_voragine.gd)

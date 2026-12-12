@@ -15,6 +15,7 @@
 extends RefCounted
 
 const _TEstalla = preload("res://scripts/fx/manto_estalla.gd")
+const _Umbrio = preload("res://scripts/ui/magia/nodos_umbrio.gd")
 const META_MANTO := &"manto_magia"   # en el portador: {spell, elem, estado, contra_hecho}
 const META_ESCUDO := &"escudo_manto"   # en el portador: el elemento de su escudo (y el estado que pone al que lo rompe)
 const META_HOGUERA := &"manto_hoguera"   # (La hoguera no arde) en Combatant.apply_status: si le intentan quemar, Hoguera
@@ -45,6 +46,7 @@ static func al_poner(p, spell: SpellData, q: Combatant) -> void:
 	if spell.manto_renace > 0.0:
 		q.renace = spell.manto_renace
 		q.al_renacer = func(c: Combatant) -> void: _renacio(p, c)
+	_Umbrio.al_poner(p, spell, q)   # (12/12) Acecho y Pacto
 	# ESCUDO DEL ELEMENTO: la capa de escudo de siempre (la del agua de la Marea), marcada con su elemento.
 	if spell.manto_escudo > 0.0 and q.runa_escudo_agua < q.max_hp * spell.manto_escudo:
 		q.runa_escudo_agua = q.max_hp * spell.manto_escudo
@@ -67,6 +69,7 @@ static func quitar(q: Combatant) -> void:
 		q.amenaza_gen = float(q.get_meta(META_FARO))
 		q.remove_meta(META_FARO)
 	q.renace = 0.0
+	_Umbrio.quitar(q)
 
 
 # RENACE: acaba de levantarse (Combatant.take_damage ya le ha puesto la vida). El destello y el manto se gasta.
@@ -136,6 +139,7 @@ static func al_encajar(p, e: Combatant, t: Combatant, dmg: float) -> void:
 	_golpe(p, t, e, dmg * spell.manto_contra, int(m["elem"]), spell, "el contragolpe")
 	if e.is_alive() and int(m["estado"]) >= 0:
 		e.apply_status(int(m["estado"]))
+	_Umbrio.terror(p, e, t, spell)   # (12/12) y, con el Terror, una carga de Miedo
 
 
 # AL EMPEZAR EL TURNO DE UN ENEMIGO: el AURA de cada portador al que esta pegado.
@@ -205,8 +209,8 @@ static func dibujar_estallido(p, arena: Node2D, q: Combatant, elem: int, semilla
 		if (e as Combatant).is_alive() and p.turno_mapa.cuerpo_de(e) != null and p.turno_mapa.hueco_entre(e, q) <= ESTALLA_RADIO:
 			objetivos.append(p.turno_mapa.pies_de(e) - pies)
 	var fx = _TEstalla.crear(arena, pies, elem, 1, objetivos, semilla)
-	if renace:
-		fx.levitar(p.turno_mapa.cuerpo_de(q))   # se eleva un poco y se posa suave
+	if renace and elem == Elementos.Elemento.LUZ:
+		fx.levitar(p.turno_mapa.cuerpo_de(q))   # se eleva un poco y se posa suave (el Pacto, OSCURIDAD, no)
 
 
 # EL ELEMENTO DE CADA ESCUDO (11/12, el jefe: "si es elemental lo es siempre"): TODO escudo es de un elemento, se ve

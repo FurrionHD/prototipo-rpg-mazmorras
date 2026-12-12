@@ -11,10 +11,13 @@ const FILA := 130.0
 const OBJ := [Vector2(-42, 8), Vector2(40, -6), Vector2(10, 22)]
 # (12/12) AUREO=1: la fila del MANTO AUREO (escudo de luz, Mediodia y el destello de Renace, sin objetivos).
 var AUREO: bool = OS.get_environment("AUREO") == "1"
-var ELEMS: Array = [Elementos.Elemento.LUZ] if AUREO else [Elementos.Elemento.FUEGO, Elementos.Elemento.RAYO, Elementos.Elemento.AGUA]
-var NOMBRES: Array = ["aureo"] if AUREO else ["brasas", "centellas", "marea"]
-var VERS: Array = [["Mediodia", "Renace"]] if AUREO else [["1 Anillo de fuego", "2 Llamarada"], ["1 Descarga", "2 Aro de rayo"], ["1 Ola", "2 Geiser"]]
-var TIEMPOS: Array = [0.1, 0.25, 0.45, 0.7, 1.2, 1.9] if OS.get_environment("AUREO") == "1" else [0.08, 0.18, 0.3, 0.45, 0.6, 0.75]
+# (12/12) UMBRIO=1: la fila del MANTO UMBRIO (escudo de sombra con alas de murcielago y cuernos, Medianoche y el Pacto).
+var UMBRIO: bool = OS.get_environment("UMBRIO") == "1"
+var LEG: bool = AUREO or UMBRIO
+var ELEMS: Array = [Elementos.Elemento.OSCURIDAD] if UMBRIO else [Elementos.Elemento.LUZ] if AUREO else [Elementos.Elemento.FUEGO, Elementos.Elemento.RAYO, Elementos.Elemento.AGUA]
+var NOMBRES: Array = ["umbrio"] if UMBRIO else ["aureo"] if AUREO else ["brasas", "centellas", "marea"]
+var VERS: Array = [["Medianoche", "Pacto"]] if UMBRIO else [["Mediodia", "Renace"]] if AUREO else [["1 Anillo de fuego", "2 Llamarada"], ["1 Descarga", "2 Aro de rayo"], ["1 Ola", "2 Geiser"]]
+var TIEMPOS: Array = [0.1, 0.25, 0.45, 0.7, 1.2, 1.9] if (OS.get_environment("AUREO") == "1" or OS.get_environment("UMBRIO") == "1") else [0.08, 0.18, 0.3, 0.45, 0.6, 0.75]
 var _munecos: Dictionary = {}
 var _luz_en: Node2D = null
 
@@ -36,7 +39,7 @@ func _centro(f: int, col: int) -> Vector2:
 
 func _lanzar(f: int, n: int) -> void:
 	for v in range(1, 3):
-		var fx = _TEst.crear(self, _centro(f, v), ELEMS[f], v, [] if AUREO and v == 2 else OBJ, n * 5 + v)
+		var fx = _TEst.crear(self, _centro(f, v), ELEMS[f], v, [] if LEG and v == 2 else OBJ, n * 5 + v)
 		if AUREO and v == 2:
 			fx.levitar(_munecos.get(Vector2i(f, v)))
 
@@ -51,7 +54,7 @@ func _correr_mantos() -> void:
 		c.runa_escudo_agua = 30.0
 		c.runa_escudo_max = 30.0
 		c.set_meta(&"escudo_manto", {"elem": ELEMS[f], "estado": -1})
-		if AUREO:   # el escudo de luz es el de siempre: alas y halo (escudo_luz.gd), se pone abajo, ya pintado el muñeco
+		if LEG:   # el escudo de luz es el de siempre: alas y halo (escudo_luz.gd), se pone abajo, ya pintado el muñeco
 			_luz_en = m
 		else:
 			EscudoAgua.poner(m, c, Rect2(_centro(f, 0) + Vector2(-12, -44), Vector2(24, 46)))
@@ -59,14 +62,14 @@ func _correr_mantos() -> void:
 		# 2-3) el portador y los slimes de las dos versiones del estallido
 		for v in range(1, 3):
 			_munecos[Vector2i(f, v)] = _muneco(_centro(f, v), Vector2.DOWN)
-			for o in ([] if AUREO and v == 2 else OBJ):
+			for o in ([] if LEG and v == 2 else OBJ):
 				_slime(_centro(f, v) + o)
 			_rotulo(VERS[f][v - 1], _centro(f, v) + Vector2(-30, 34))
 	await get_tree().create_timer(0.8).timeout
 	if _luz_en != null:
 		var mj: Node2D = preload("res://scripts/fx/manto_estalla.gd")._buscar_muneco(_luz_en)
 		var r: Rect2 = preload("res://scripts/ui/tactico/formas_golpe.gd").rect_dibujo_entero(mj)
-		preload("res://scripts/fx/escudo_luz.gd").poner(mj, Rect2(mj.to_local(r.position), r.size), 3)
+		load("res://scripts/fx/escudo_sombra.gd" if UMBRIO else "res://scripts/fx/escudo_luz.gd").poner(mj, Rect2(mj.to_local(r.position), r.size), 3)
 	var cam: Camera2D = get_viewport().get_camera_2d()
 	if OS.get_environment("BUCLE") == "1":
 		cam.zoom = Vector2(1.4, 1.4)
@@ -76,7 +79,7 @@ func _correr_mantos() -> void:
 			for f in ELEMS.size():
 				_lanzar(f, n)
 			n += 1
-			await get_tree().create_timer(2.8 if AUREO else 1.3).timeout
+			await get_tree().create_timer(2.8 if LEG else 1.3).timeout
 		return
 	var dir: String = ProjectSettings.globalize_path("res://material/efectos/mantos")
 	DirAccess.make_dir_recursive_absolute(dir)

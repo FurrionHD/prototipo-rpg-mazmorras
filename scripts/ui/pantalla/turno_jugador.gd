@@ -125,6 +125,7 @@ func _begin_player_turn() -> void:
 	_pantalla.enemigos.rarezas.campo_magnetico(_pantalla._player)
 	# (20/11) EL SET NOCHE DE LUNA: la fase de este turno (y en menguante, se cura).
 	_pantalla.enemigos.rarezas.fase_de_luna_runa(_pantalla._player)
+	preload("res://scripts/ui/magia/nodos_umbrio.gd").empezar_turno(_pantalla, _pantalla._player)   # (12/12) el Pacto
 	_pantalla._update_hp()
 	if not _pantalla._player.is_alive():
 		_pantalla._set_log("%s cae por el daño de sus estados. ☠" % _pantalla._player.nombre, "s")

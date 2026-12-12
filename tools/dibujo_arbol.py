@@ -102,6 +102,37 @@ PROPUESTAS = {
                 ("Mediodía", "Al acabarse (o al volver a ponérselo) estalla en un destello alrededor (a 60): 80 % de su "
                              "Ataque como daño de luz y Vulnerable a cada enemigo.", "comun")],
     },
+    "manto_umbrio": {
+        "raiz": ("Manto umbrío (legendaria, oscuridad)", "A uno de los tuyos (tú incluido): 15 golpes (también entre "
+                 "peleas), +25 % de su Ataque como daño de OSCURIDAD por golpe, 15 % de Cegado. Afinidad FUERTE: resiste "
+                 "mucho la oscuridad y la luz le encuentra a la primera. 19 de maná, 3 frases. (El árbol de los Mantos, "
+                 "como el Áureo, con lo suyo de oscuridad.)"),
+        "A": {"titulo": "A  MANTO HONDO (a uno: el que acecha)", "color": (150, 90, 210),
+              "nv2": ("Manto hondo", "25 % → 40 % del Ataque por golpe. ×1,2 para siempre (pilla a uno)."),
+              "nv3": [("Agarra mejor", "Cegado: 15 % → 30 %."),
+                      ("Más usos", "15 → 22 golpes.")],
+              "nv4": [("TERROR (propio)", "Al que le pega cuerpo a cuerpo le devuelve un 30 % de ese golpe como daño de "
+                                          "oscuridad y tiene un 25 % de ponerle 1 carga de Miedo (1 vez por acción enemiga)."),
+                      ("ACECHO (propio)", "Lo contrario del Faro: los enemigos le pierden de vista (amenaza ×0,3) y al "
+                                          "ponérselo entra en Sigilo (su primer golpe sale con el bonus del Sigilo).")],
+              "nv5": None},
+        "B": {"titulo": "B  MANTO PARA EL GRUPO (Oración larga)", "color": (90, 120, 200),
+              "nv2": ("Manto para el grupo", "+1 frase («Que la medianoche nos cubra a todos los que luchan a mi lado»), "
+                                             "maná ×1,5: a TODOS los tuyos a 60, 12 golpes cada uno."),
+              "nv3": [("Agarra mejor", "Cegado: 15 % → 30 %."),
+                      ("Velocidad", "Mientras lo llevan, Velocidad +10 %.")],
+              "nv4": [("Piel de sombra", "La oscuridad casi no les entra (-75 %) y no les pueden Cegar."),
+                      ("Aura", "Los enemigos pegados a ellos (a 40) reciben al empezar su turno un 15 % de su Ataque "
+                               "como daño de oscuridad.")]},
+        "nv5": [("Escudo de sombra", "Al ponérselo, un ESCUDO de oscuridad del 40 % de su vida máxima (como el de luz): "
+                                     "la oscuridad lo gasta a la mitad y al que lo rompe le pone Cegado. En la barra, el "
+                                     "humo con fantasmitas; en el cuerpo, ALAS DE MURCIÉLAGO y CUERNOS.", "comun"),
+                ("Pacto", "El reverso del Renace: si cae, NO muere: se queda 2 turnos como sombra que sigue pegando "
+                          ". Si en esos 2 turnos le curan, se salva con esa vida; si no, cae de verdad. Una vez; "
+                          "el manto se gasta.", "comun"),
+                ("Medianoche", "Al acabarse (o al volver a ponérselo) estalla en oscuridad alrededor (a 60): 80 % de su "
+                               "Ataque como daño de oscuridad y Cegado a cada enemigo.", "comun")],
+    },
     "voragine_sombra": {
         "raiz": ("Vorágine de sombra", "Un pozo donde eliges (hasta 180), radio 100: 3 tirones-golpe de oscuridad a todos "
                  "los de dentro (×0,4 en el centro, ×0,03 en el borde) y los JUNTA hacia el centro (60). 45 % de Débil "

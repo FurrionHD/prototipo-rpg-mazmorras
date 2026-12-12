@@ -11,6 +11,7 @@
 extends Node2D
 
 const RADIO := 60.0
+const _TMedianoche = preload("res://scripts/fx/manto_medianoche.gd")   # (12/12) OSCURIDAD: Medianoche y Pacto
 const DUR := 0.85
 const K := 0.5   # el suelo achatado
 
@@ -36,6 +37,8 @@ static func crear(padre: Node, sitio: Vector2, elem_: int, version_: int, objeti
 
 
 func _dur() -> float:
+	if objetivos.is_empty() and elem == Elementos.Elemento.OSCURIDAD:
+		return 1.6   # el Pacto
 	return DUR_RENACE if elem == Elementos.Elemento.LUZ and objetivos.is_empty() else DUR
 
 
@@ -70,7 +73,7 @@ func _draw() -> void:
 	var u: float = _t / _dur()
 	var t: Array = _tonos()
 	# el fogonazo en el portador, comun a todas
-	if u < 0.3 and elem != Elementos.Elemento.LUZ:
+	if u < 0.3 and elem != Elementos.Elemento.LUZ and elem != Elementos.Elemento.OSCURIDAD:
 		draw_circle(Vector2.ZERO, 6.0 + 26.0 * u, Color(t[3], 0.8 * (1.0 - u / 0.3)))
 	match [elem, version]:
 		[Elementos.Elemento.FUEGO, 1]: _anillo_fuego(u, t)
@@ -80,6 +83,7 @@ func _draw() -> void:
 		[Elementos.Elemento.AGUA, 1]: _ola(u, t)
 		[Elementos.Elemento.AGUA, 2]: _geiser(u, t)
 		[Elementos.Elemento.LUZ, _]: _mediodia(u, t)
+		[Elementos.Elemento.OSCURIDAD, _]: _TMedianoche.pintar(self, u, objetivos, RADIO, K, PECHO)
 
 
 func _suelo(a: float, r: float) -> Vector2:

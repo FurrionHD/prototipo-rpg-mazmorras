@@ -1,6 +1,331 @@
 [gd_resource type="Resource" script_class="SpellData" format=3]
 
 [ext_resource type="Script" path="res://scripts/items/spell_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/nodo_mejora.gd" id="nodo_mejora"]
+
+[sub_resource type="Resource" id="NM_man_manto_hondo"]
+script = ExtResource("nodo_mejora")
+id = &"manto_hondo"
+nombre = "Manto hondo"
+descripcion = "La medianoche se te mete bajo la piel."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"manto_para_el_grupo"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"imbue_pct": ["set", 0.4], "filo_mult": ["set", 1.2], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_manto_para_el_grupo"]
+script = ExtResource("nodo_mejora")
+id = &"manto_para_el_grupo"
+nombre = "Manto para el grupo"
+descripcion = "Que lo lleven todos los que luchan a tu lado."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"manto_hondo"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"filo_grupo": ["set", 60.0], "imbue_usos": ["set", 12], "coste_mana": ["mult", 1.5], "frases": ["add", ["Que la medianoche nos cubra a todos los que luchan a mi lado"]], "potencia": ["presupuesto", 0.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_agarra_mejor_a"]
+script = ExtResource("nodo_mejora")
+id = &"agarra_mejor_a"
+nombre = "Agarra mejor"
+descripcion = "Lo que toca la sombra deja de ver."
+padres = Array[StringName]([&"manto_hondo"])
+excluye = Array[StringName]([&"mas_usos"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"imbue_prob": ["set", 0.3], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_mas_usos"]
+script = ExtResource("nodo_mejora")
+id = &"mas_usos"
+nombre = "Más usos"
+descripcion = "La medianoche tarda más en irse."
+padres = Array[StringName]([&"manto_hondo"])
+excluye = Array[StringName]([&"agarra_mejor_a"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"imbue_usos": ["set", 22], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_terror"]
+script = ExtResource("nodo_mejora")
+id = &"terror"
+nombre = "Terror"
+descripcion = "Al que te toca, le toca a él... y no se le olvida."
+padres = Array[StringName]([&"agarra_mejor_a", &"mas_usos"])
+excluye = Array[StringName]([&"acecho"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"manto_contra": ["set", 0.3], "manto_terror": ["set", 0.25], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_acecho"]
+script = ExtResource("nodo_mejora")
+id = &"acecho"
+nombre = "Acecho"
+descripcion = "Lo que no se ve, no se ataca."
+padres = Array[StringName]([&"agarra_mejor_a", &"mas_usos"])
+excluye = Array[StringName]([&"terror"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"manto_acecho": ["set", 0.3], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_escudo_de_sombra_a"]
+script = ExtResource("nodo_mejora")
+id = &"escudo_de_sombra_a"
+nombre = "Escudo de sombra"
+descripcion = "Antes del primer golpe, la medianoche ya te cubre."
+padres = Array[StringName]([&"terror", &"acecho"])
+excluye = Array[StringName]([&"pacto_a", &"medianoche_a"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"manto_escudo": ["set", 0.4], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_pacto_a"]
+script = ExtResource("nodo_mejora")
+id = &"pacto_a"
+nombre = "Pacto"
+descripcion = "La sombra no suelta a los suyos tan deprisa."
+padres = Array[StringName]([&"terror", &"acecho"])
+excluye = Array[StringName]([&"escudo_de_sombra_a", &"medianoche_a"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"manto_pacto": ["set", 2], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_medianoche_a"]
+script = ExtResource("nodo_mejora")
+id = &"medianoche_a"
+nombre = "Medianoche"
+descripcion = "Cuando el manto se va, se lleva la luz con él."
+padres = Array[StringName]([&"terror", &"acecho"])
+excluye = Array[StringName]([&"escudo_de_sombra_a", &"pacto_a"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"filo_final": ["set", 6], "filo_final_mult": ["set", 0.8], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_agarra_mejor_b"]
+script = ExtResource("nodo_mejora")
+id = &"agarra_mejor_b"
+nombre = "Agarra mejor"
+descripcion = "Lo que toca la sombra deja de ver."
+padres = Array[StringName]([&"manto_para_el_grupo"])
+excluye = Array[StringName]([&"velocidad"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"imbue_prob": ["set", 0.3], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_velocidad"]
+script = ExtResource("nodo_mejora")
+id = &"velocidad"
+nombre = "Velocidad"
+descripcion = "La sombra también va en las piernas."
+padres = Array[StringName]([&"manto_para_el_grupo"])
+excluye = Array[StringName]([&"agarra_mejor_b"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"imbue_spd_mult": ["set", 1.1], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_piel_de_sombra"]
+script = ExtResource("nodo_mejora")
+id = &"piel_de_sombra"
+nombre = "Piel de sombra"
+descripcion = "La oscuridad ya no te hace nada."
+padres = Array[StringName]([&"agarra_mejor_b", &"velocidad"])
+excluye = Array[StringName]([&"aura"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"manto_piel": ["set", 0.25], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_aura"]
+script = ExtResource("nodo_mejora")
+id = &"aura"
+nombre = "Aura"
+descripcion = "Estar a tu lado ya da frío."
+padres = Array[StringName]([&"agarra_mejor_b", &"velocidad"])
+excluye = Array[StringName]([&"piel_de_sombra"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"manto_aura": ["set", 0.15], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_escudo_de_sombra_b"]
+script = ExtResource("nodo_mejora")
+id = &"escudo_de_sombra_b"
+nombre = "Escudo de sombra"
+descripcion = "Antes del primer golpe, la medianoche ya te cubre."
+padres = Array[StringName]([&"piel_de_sombra", &"aura"])
+excluye = Array[StringName]([&"pacto_b", &"medianoche_b"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"manto_escudo": ["set", 0.4], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_pacto_b"]
+script = ExtResource("nodo_mejora")
+id = &"pacto_b"
+nombre = "Pacto"
+descripcion = "La sombra no suelta a los suyos tan deprisa."
+padres = Array[StringName]([&"piel_de_sombra", &"aura"])
+excluye = Array[StringName]([&"escudo_de_sombra_b", &"medianoche_b"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"manto_pacto": ["set", 2], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_medianoche_b"]
+script = ExtResource("nodo_mejora")
+id = &"medianoche_b"
+nombre = "Medianoche"
+descripcion = "Cuando el manto se va, se lleva la luz con él."
+padres = Array[StringName]([&"piel_de_sombra", &"aura"])
+excluye = Array[StringName]([&"escudo_de_sombra_b", &"pacto_b"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"filo_final": ["set", 6], "filo_final_mult": ["set", 0.8], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_linea_6"]
+script = ExtResource("nodo_mejora")
+id = &"linea_6"
+nombre = "Nivel 6"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"escudo_de_sombra_a", &"pacto_a", &"medianoche_a", &"escudo_de_sombra_b", &"pacto_b", &"medianoche_b"])
+excluye = Array[StringName]([])
+nivel_min = 6
+dominio = 1500
+oro = 1024000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_linea_7"]
+script = ExtResource("nodo_mejora")
+id = &"linea_7"
+nombre = "Nivel 7"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_6"])
+excluye = Array[StringName]([])
+nivel_min = 7
+dominio = 1800
+oro = 1638000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_linea_8"]
+script = ExtResource("nodo_mejora")
+id = &"linea_8"
+nombre = "Nivel 8"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_7"])
+excluye = Array[StringName]([])
+nivel_min = 8
+dominio = 2100
+oro = 2621000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_linea_9"]
+script = ExtResource("nodo_mejora")
+id = &"linea_9"
+nombre = "Nivel 9"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_8"])
+excluye = Array[StringName]([])
+nivel_min = 9
+dominio = 2400
+oro = 4194000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_linea_10"]
+script = ExtResource("nodo_mejora")
+id = &"linea_10"
+nombre = "Nivel 10"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_9"])
+excluye = Array[StringName]([])
+nivel_min = 10
+dominio = 2700
+oro = 6710000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_linea_11"]
+script = ExtResource("nodo_mejora")
+id = &"linea_11"
+nombre = "Nivel 11"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_10"])
+excluye = Array[StringName]([])
+nivel_min = 11
+dominio = 3000
+oro = 10736000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_linea_12"]
+script = ExtResource("nodo_mejora")
+id = &"linea_12"
+nombre = "Nivel 12"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_11"])
+excluye = Array[StringName]([])
+nivel_min = 12
+dominio = 3300
+oro = 17178000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_linea_13"]
+script = ExtResource("nodo_mejora")
+id = &"linea_13"
+nombre = "Nivel 13"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_12"])
+excluye = Array[StringName]([])
+nivel_min = 13
+dominio = 3600
+oro = 27485000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_linea_14"]
+script = ExtResource("nodo_mejora")
+id = &"linea_14"
+nombre = "Nivel 14"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_13"])
+excluye = Array[StringName]([])
+nivel_min = 14
+dominio = 3900
+oro = 43976000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_linea_15"]
+script = ExtResource("nodo_mejora")
+id = &"linea_15"
+nombre = "Nivel 15"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_14"])
+excluye = Array[StringName]([])
+nivel_min = 15
+dominio = 4200
+oro = 70362000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_linea_16"]
+script = ExtResource("nodo_mejora")
+id = &"linea_16"
+nombre = "Nivel 16"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_15"])
+excluye = Array[StringName]([])
+nivel_min = 16
+dominio = 4500
+oro = 112579000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
 
 [resource]
 script = ExtResource("1")
@@ -24,3 +349,5 @@ forma_radio = 10.0
 forma_apunte = 3
 forma_rango = 150.0
 forma_a_aliados = true
+; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
+arbol = [SubResource("NM_man_manto_hondo"), SubResource("NM_man_manto_para_el_grupo"), SubResource("NM_man_agarra_mejor_a"), SubResource("NM_man_mas_usos"), SubResource("NM_man_terror"), SubResource("NM_man_acecho"), SubResource("NM_man_escudo_de_sombra_a"), SubResource("NM_man_pacto_a"), SubResource("NM_man_medianoche_a"), SubResource("NM_man_agarra_mejor_b"), SubResource("NM_man_velocidad"), SubResource("NM_man_piel_de_sombra"), SubResource("NM_man_aura"), SubResource("NM_man_escudo_de_sombra_b"), SubResource("NM_man_pacto_b"), SubResource("NM_man_medianoche_b"), SubResource("NM_man_linea_6"), SubResource("NM_man_linea_7"), SubResource("NM_man_linea_8"), SubResource("NM_man_linea_9"), SubResource("NM_man_linea_10"), SubResource("NM_man_linea_11"), SubResource("NM_man_linea_12"), SubResource("NM_man_linea_13"), SubResource("NM_man_linea_14"), SubResource("NM_man_linea_15"), SubResource("NM_man_linea_16")]
