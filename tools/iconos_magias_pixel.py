@@ -164,12 +164,12 @@ from iconos_magias_mar_brasas import MAR, REPES_MAR  # noqa: E402
 REPES.update({"mar_de_brasas": REPES_MAR})
 from iconos_magias_estallido import SOL, REPES_SOL  # noqa: E402
 REPES.update({"estallido_solar": REPES_SOL})
-from iconos_magias_mantos import MANTO_BRA, MANTO_CEN, MANTO_MAR, REPES_MANTOS  # noqa: E402
+from iconos_magias_mantos import MANTO_BRA, MANTO_CEN, MANTO_MAR, MANTO_AUR, REPES_MANTOS  # noqa: E402
 REPES.update(REPES_MANTOS)
 from iconos_magias_voragine import VORAGINE, REPES_VORAGINE  # noqa: E402
 REPES.update({"voragine_sombra": REPES_VORAGINE})
 MAGIAS = [PULSO, LUZ, BRASA, ROCIO, DESCARGA, VENDAJE, ANDANADA, ARCANO, RAYO, TORRENTE, FILO_ARD, FILO_FUL, FILO_TOR,
-          FORTALEZA, DEBILIDAD, FILO_RAD, FILO_UMB, MAR, SOL, MANTO_BRA, MANTO_CEN, MANTO_MAR, VORAGINE]
+          FORTALEZA, DEBILIDAD, FILO_RAD, FILO_UMB, MAR, SOL, MANTO_BRA, MANTO_CEN, MANTO_MAR, VORAGINE, MANTO_AUR]
 
 
 # ------------------------------------------------------------------ salida

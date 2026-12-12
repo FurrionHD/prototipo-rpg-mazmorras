@@ -5,16 +5,21 @@ extends RefCounted
 static var version: int = 6   # (11/12, el jefe: "si asi esta bien": el 6 Vivo, rayo en diagonal)
 
 # (12/12) el 4.o: LUZ (blanco dorado palido: el dorado fuerte es la costra de ambar)
-const CLARO := [Color(1.0, 0.92, 0.55), Color(1.0, 1.0, 0.8), Color(0.85, 0.97, 1.0), Color(1.0, 1.0, 0.97)]
-const MEDIO := [Color(1.0, 0.6, 0.15), Color(1.0, 0.88, 0.25), Color(0.35, 0.7, 1.0), Color(1.0, 0.9, 0.62)]
-const OSCURO := [Color(0.62, 0.16, 0.06), Color(0.55, 0.42, 0.05), Color(0.08, 0.25, 0.62), Color(0.78, 0.62, 0.32)]
+# (12/12) el 5.o: la JAULA de Faraday (rayo enjaulado: violeta electrico)
+# (12/12) el 6.o: SOMBRA (oscuridad: casi negro con un poso morado; las almas, palidas)
+const CLARO := [Color(1.0, 0.92, 0.55), Color(1.0, 1.0, 0.8), Color(0.85, 0.97, 1.0), Color(1.0, 1.0, 0.97), Color(0.88, 0.85, 1.0),
+	Color(0.78, 0.74, 0.9)]
+const MEDIO := [Color(1.0, 0.6, 0.15), Color(1.0, 0.88, 0.25), Color(0.35, 0.7, 1.0), Color(1.0, 0.9, 0.62), Color(0.48, 0.32, 0.9),
+	Color(0.2, 0.12, 0.3)]
+const OSCURO := [Color(0.62, 0.16, 0.06), Color(0.55, 0.42, 0.05), Color(0.08, 0.25, 0.62), Color(0.78, 0.62, 0.32),
+	Color(0.14, 0.07, 0.32), Color(0.04, 0.02, 0.07)]
 
 
 # dibujo: 1 llamas (fuego), 2 rayos, 3 olas (agua). Pinta TODO el tramo (fondo incluido).
 static func pintar(c: Control, r: Rect2, dibujo: int, _brillo: Color, t: float, ver: int = -1) -> void:
-	var k: int = clampi(dibujo - 1, 0, 3)
+	var k: int = clampi(dibujo - 1, 0, 5)
 	var v: int = ver if ver > 0 else version
-	if k == 3:   # la luz solo tiene el Vivo
+	if k >= 3:   # la luz y la jaula solo tienen el Vivo
 		v = 6
 	_fondo(c, r, k)
 	match v:
@@ -219,7 +224,9 @@ static func _vivo(c: Control, r: Rect2, k: int, t: float) -> void:
 		0: _vivo_fuego(c, r, t)
 		1: _vivo_rayo(c, r, t)
 		2: _vivo_agua(c, r, t)
-		_: _vivo_luz(c, r, t)
+		3: _vivo_luz(c, r, t)
+		4: _vivo_jaula(c, r, t)
+		_: _vivo_sombra(c, r, t)
 	c.draw_rect(Rect2(r.position.x + 1.0, r.position.y + 1.0, r.size.x - 2.0, 1.0), Color(1, 1, 1, 0.35))   # reflejo
 	c.draw_rect(Rect2(r.position.x, r.end.y - 1.0, r.size.x, 1.0), Color(OSCURO[k].darkened(0.4), 0.9))
 
@@ -367,3 +374,91 @@ static func _vivo_luz(c: Control, r: Rect2, t: float) -> void:
 		var x2: float = r.position.x + floorf(_hash(i + 17) * r.size.x) + floorf(sin(t * 2.0 + i) * 2.0)
 		var y2: float = r.position.y + 1.0 - floorf(f2 * 6.0)
 		c.draw_rect(Rect2(x2, y2, 1.0, 2.0), Color(MEDIO[3], 1.0 - f2))
+
+
+# (12/12, el jefe: "cambia la barra de la jaula"): RAYO ENJAULADO. Barrotes de energia (cada 6 px) que laten por turnos,
+# arcos que saltan de un barrote al de al lado en zigzag, y chispas que se escapan entre las rejas.
+static func _vivo_jaula(c: Control, r: Rect2, t: float) -> void:
+	var h: float = r.size.y
+	var sep: float = 6.0
+	var n: int = int(floorf(r.size.x / sep))
+	for i in n + 1:   # los barrotes
+		var x: float = r.position.x + 2.0 + i * sep
+		if x >= r.end.x:
+			break
+		var late: float = 0.5 + 0.5 * sin(t * 6.0 - i * 0.9)
+		c.draw_rect(Rect2(x - 1.0, r.position.y, 3.0, h), Color(MEDIO[4], 0.35 + 0.25 * late))   # su resplandor
+		c.draw_rect(Rect2(x, r.position.y, 1.0, h), CLARO[4].lerp(Color(1, 1, 1), late * 0.6))
+		c.draw_rect(Rect2(x - 1.0, r.position.y + 1.0, 3.0, 1.0), Color(1, 1, 1, 0.5 * late))       # remache de arriba
+	var paso: int = int(floorf(t * 12.0))
+	for a in 2:   # dos arcos vivos: saltan entre dos barrotes vecinos en zigzag
+		var i0: int = int(_hash(paso * 7 + a * 31) * maxf(n - 1, 1))
+		var x0: float = r.position.x + 2.0 + i0 * sep
+		var x1: float = minf(x0 + sep, r.end.x - 1.0)
+		var y: float = r.position.y + 1.0 + floorf(_hash(paso * 3 + a * 17) * (h - 3.0))
+		var p0 := Vector2(x0, y)
+		var k: int = 0
+		while p0.x < x1:
+			var p1 := Vector2(minf(p0.x + 2.0, x1), clampf(p0.y + (2.0 if k % 2 == 0 else -2.0) * (1.0 if a == 0 else -1.0),
+				r.position.y + 1.0, r.end.y - 2.0))
+			_linea_px(c, r, p0, p1, Color(1, 1, 1))
+			p0 = p1
+			k += 1
+		c.draw_rect(Rect2(x0 - 1.0, y - 1.0, 3.0, 3.0), Color(CLARO[4], 0.6))   # donde nace, se enciende el barrote
+	for i in 3:   # chispas que se escapan entre las rejas
+		var f: float = fmod(t * 2.2 + _hash(i + 70), 1.0)
+		if f < 0.35:
+			var x3: float = r.position.x + 2.0 + floorf(_hash(i + int(t * 2.2) * 5) * n) * sep
+			var arriba: bool = i % 2 == 0
+			var y3: float = (r.position.y - 1.0 - floorf(f * 7.0)) if arriba else (r.end.y + floorf(f * 5.0))
+			c.draw_rect(Rect2(x3 + (1.0 if i == 1 else -1.0) * floorf(f * 4.0), y3, 1.0, 1.0), Color(CLARO[4], 1.0 - f * 2.5))
+
+
+# (12/12, el jefe: "almas moviendose, almas oscuras"): SOMBRA. Humo negro que se arrastra en dos capas y, dentro,
+# almas: una cabeza palida con los ojos huecos y una cola que ondula detras; van y vienen despacio, cada una a su
+# ritmo, se apagan y vuelven a salir; alguna se asoma por encima de la barra.
+static func _vivo_sombra(c: Control, r: Rect2, t: float) -> void:
+	var h: float = r.size.y
+	for capa in 2:   # el humo: manchas que se arrastran a dos velocidades
+		var vel: float = 6.0 + capa * 5.0
+		var x: float = r.position.x
+		while x < r.end.x:
+			var n: float = _ruido(x * 0.6 + capa * 11.0, t * (0.35 + capa * 0.2), capa * 3.0 + t * vel * 0.02)
+			var alto: float = floorf(h * (0.25 + 0.55 * n))
+			var y0: float = r.end.y - alto if capa == 0 else r.position.y
+			var col: Color = Color(MEDIO[5].lerp(Color(0.32, 0.16, 0.42), n * 0.5), 0.55 if capa == 0 else 0.35)
+			c.draw_rect(Rect2(x, y0, 1.0, alto), col)
+			x += 1.0
+	# (12/12, el jefe: "parecen espermatozoides"): ya no van con cola. Son FANTASMAS: cabeza redonda, ojos huecos y
+	# boca, el cuerpo que se ensancha hacia abajo y el bajo deshilachado que ondea; suben despacio desde el fondo
+	# meciendose de lado y se deshacen arriba, con un halo morado alrededor.
+	var n_almas: int = maxi(3, int(r.size.x / 13.0))
+	var cuerpo := [".###.", "#o#o#", "#####", "##o##", "#####"]
+	var bajos := ["#.#.#", ".#.#."]
+	for i in n_almas:
+		var ciclo: float = 3.0 + _hash(i + 5) * 2.0
+		var f: float = fmod(t / ciclo + _hash(i + 9), 1.0)               # su vida: sube y se deshace
+		var x0: float = r.position.x + 3.0 + floorf((float(i) + 0.5) / n_almas * (r.size.x - 6.0))
+		var hx: float = x0 + floorf(sin(t * 1.6 + i * 2.1) * 2.0)
+		var hy: float = floorf(r.end.y + 1.0 - f * (h + 6.0))              # de abajo arriba
+		var a: float = clampf(minf(f * 4.0, (1.0 - f) * 2.5), 0.0, 1.0)
+		var dibujo: Array = cuerpo + [bajos[int(t * 5.0 + i) % 2]]
+		for dy in dibujo.size():
+			for dx in 5:
+				var ch: String = dibujo[dy][dx]
+				var px: float = hx + dx - 2.0
+				var py: float = hy + dy - 3.0
+				if px < r.position.x or px >= r.end.x or py < r.position.y or py >= r.end.y:
+					continue
+				if ch == ".":
+					continue
+				var col: Color = Color(OSCURO[5], a) if ch == "o" else Color(CLARO[5], _q8(a * (0.95 - dy * 0.1)))
+				c.draw_rect(Rect2(px, py, 1.0, 1.0), col)
+		for dy in [-4, 3]:   # halo morado arriba y abajo
+			var py2: float = hy + dy
+			if py2 >= r.position.y and py2 < r.end.y and hx - 1.0 >= r.position.x and hx + 2.0 <= r.end.x:
+				c.draw_rect(Rect2(hx - 1.0, py2, 3.0, 1.0), Color(0.5, 0.3, 0.75, _q8(a * 0.4)))
+
+
+static func _q8(a: float) -> float:   # transparencia a escalones de 1/8
+	return floorf(clampf(a, 0.0, 1.0) * 8.0) / 8.0

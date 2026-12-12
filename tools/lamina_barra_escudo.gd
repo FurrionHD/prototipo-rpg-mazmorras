@@ -39,7 +39,7 @@ func _ready() -> void:
 		var E := Elementos.Elemento
 		var filas := [["agua (set Marea / Filo de agua / Manto de marea)", E.AGUA, false], ["fuego (Manto de brasas)", E.FUEGO, false],
 			["rayo (Manto de centellas)", E.RAYO, false], ["luz (Escudo de luz / Manto aureo)", E.LUZ, false],
-			["jaula de Faraday", -1, true]]
+			["jaula de Faraday (RAYO)", -1, true], ["OSCURIDAD (Manto umbrio): almas", E.OSCURIDAD, false]]
 		for j in filas.size():
 			var et := Label.new()
 			et.text = filas[j][0]
@@ -57,7 +57,7 @@ func _ready() -> void:
 				ui.add_child(bl)
 				_barras.append([bl, filas[j][1], k == 1, filas[j][2]])
 		get_window().content_scale_factor = 1.0
-		get_window().size = Vector2i(740, 450)
+		get_window().size = Vector2i(740, 520)
 		if OS.get_environment("BUCLE") != "1":
 			await get_tree().create_timer(0.6).timeout
 			await RenderingServer.frame_post_draw

@@ -122,3 +122,48 @@ MANTO_MAR = _un_manto("manto_marea", "Manto de marea", "agua", "resaca", "Resaca
 _REP = {"agarra_mejor_b": "agarra_mejor_a", "escudo_del_elemento_b": "escudo_del_elemento_a",
         "estalla_al_acabarse_b": "estalla_al_acabarse_a"}
 REPES_MANTOS = {"manto_brasas": _REP, "manto_centellas": _REP, "manto_marea": _REP}
+
+
+# ---- MANTO AUREO (12/12): el mismo esqueleto con el oro de la luz; propios: Faro, Renace y Mediodia; el escudo de luz es
+# el de la Luz restauradora (el halo y las alas: su dibujo en el cuerpo).
+_ORO = ('6', '7', '8')
+
+
+def _faro(L):   # los enemigos vienen a el: el manto en medio con su brillo y dos bichos con flechas hacia el
+    manto(L, 3, 1, _ORO, True)
+    LZ.destello(L, 10, 0)
+    L.filas(0, 8, ENEMIGO_C)
+    L.filas(7, 8, ENEMIGO_C)
+    L.linea(2, 7, 3, 6, ['l'])
+    L.linea(9, 7, 8, 6, ['l'])
+
+
+def _renace(L):   # se levanta: el halo y las alas, el manto en medio y la flecha que sube
+    LZ.elipse(L, 5.5, 1.2, 3.0, 1.0, ['6', '7'])
+    L.filas(0, 3, ["5l........l5", "55l......l55", ".5l......l5.", "..l......l.."])
+    manto(L, 3, 3, _ORO, True)
+    L.filas(9, 6, [".5.", "555", ".6.", ".6."])
+
+
+def _mediodia(L):   # al acabarse, un destello de luz alrededor: el manto y la corona de rayos
+    manto(L, 3, 4, _ORO, True)
+    for x0, y0, x1, y1 in ((5, 2, 5, 0), (1, 6, 0, 6), (9, 6, 11, 6), (2, 2, 0, 0), (8, 2, 10, 0), (2, 10, 0, 11), (8, 10, 10, 11)):
+        L.linea(x0, y0, x1, y1, ['5', '6'])
+    LZ.destello(L, 10, 9)
+
+
+def _manto_aureo():
+    c = comunes(_ORO)
+    a = [("manto_hondo", "Manto hondo", c["manto_hondo"][1]), ("agarra_mejor_a", "Agarra mejor", c["agarra_mejor_a"][1]),
+         ("mas_usos", "Más usos", c["mas_usos_a"][1]), ("contragolpe", "Contragolpe", c["contragolpe"][1]),
+         ("faro", "Faro", _faro)]
+    b = [("manto_para_el_grupo", "Manto para el grupo", c["manto_para_el_grupo"][1]), ("velocidad", "Velocidad", c["velocidad"][1]),
+         ("piel_de_luz", "Piel de luz", c["piel_del_elemento"][1]), ("aura", "Aura", c["aura"][1])]
+    f = [("escudo_de_luz_a", "Escudo de luz", LZ._escudo_de_luz), ("renace_a", "Renace", _renace),
+         ("mediodia_a", "Mediodía", _mediodia)]
+    return ("manto_aureo", "Manto áureo", [("A  Manto hondo", a), ("B  Para el grupo", b), ("Nv5 comunes", f)])
+
+
+MANTO_AUR = _manto_aureo()
+REPES_MANTOS["manto_aureo"] = {"agarra_mejor_b": "agarra_mejor_a", "escudo_de_luz_b": "escudo_de_luz_a",
+                               "renace_b": "renace_a", "mediodia_b": "mediodia_a"}

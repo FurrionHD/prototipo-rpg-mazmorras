@@ -13,8 +13,8 @@ class_name TramoEscudo
 const _Dibujos = preload("res://scripts/ui/tramo_escudo_dibujos.gd")
 const AGUA := Color(0.35, 0.75, 1.0, 0.85)
 const ESPUMA := Color(0.85, 0.96, 1.0, 0.9)
-const AMBAR := Color(0.95, 0.62, 0.15, 0.9)
-const AMBAR_BRILLO := Color(1.0, 0.86, 0.5, 0.9)
+const AMBAR := Color(0.95, 0.62, 0.15)          # (12/12) opaca: asi la orilla fundida no deja raya
+const AMBAR_BRILLO := Color(1.0, 0.86, 0.5)
 # (13/11) el escudo de la JAULA DE FARADAY: la misma capa, violeta con el brillo cian de sus nervios.
 const JAULA := Color(0.62, 0.35, 0.95, 0.85)
 const JAULA_BRILLO := Color(0.75, 1.0, 1.0, 0.9)
@@ -27,7 +27,7 @@ const RAYO := Color(0.85, 0.75, 0.15, 0.88)
 const RAYO_BRILLO := Color(1.0, 1.0, 0.7, 0.95)
 const MAR := Color(0.18, 0.5, 0.95, 0.88)
 const MAR_BRILLO := Color(0.8, 0.95, 1.0, 0.95)
-enum Dibujo { NADA, LLAMAS, RAYOS, OLAS, LUZ }
+enum Dibujo { NADA, LLAMAS, RAYOS, OLAS, LUZ, JAULA, SOMBRA }
 
 var _vida: float = 0.0
 var _max: float = 1.0
@@ -55,11 +55,17 @@ static func poner(barra: ProgressBar, vida: float, maximo: float, escudo: float,
 			Elementos.Elemento.AGUA:
 				_poner(barra, "TramoEscudo", vida, maximo, escudo, MAR, MAR_BRILLO, true, Dibujo.OLAS)
 				return ("  +%.0f 💧" % escudo) if escudo > 0.0 else ""
+			Elementos.Elemento.OSCURIDAD:   # (12/12) almas oscuras
+				_poner(barra, "TramoEscudo", vida, maximo, escudo, JAULA, JAULA_BRILLO, true, Dibujo.SOMBRA)
+				return ("  +%.0f 🌑" % escudo) if escudo > 0.0 else ""
 	if luz or manto == Elementos.Elemento.LUZ:   # (06/12) el ESCUDO DE LUZ: blanco dorado (el dorado ya es la capa de ambar)
 		# (12/12) TODOS los escudos de luz (Luz restauradora y Manto aureo) con su dibujo vivo: haces de luz y destellos.
 		_poner(barra, "TramoEscudo", vida, maximo, escudo, LUZ, LUZ_BRILLO, true, Dibujo.LUZ)
 		return ("  +%.0f ✨" % escudo) if escudo > 0.0 else ""
-	_poner(barra, "TramoEscudo", vida, maximo, escudo, JAULA if jaula else AGUA, JAULA_BRILLO if jaula else ESPUMA, true)
+	if jaula:   # (12/12) la Jaula de Faraday con su dibujo vivo: rayo enjaulado
+		_poner(barra, "TramoEscudo", vida, maximo, escudo, JAULA, JAULA_BRILLO, true, Dibujo.JAULA)
+		return ("  +%.0f ⚡" % escudo) if escudo > 0.0 else ""
+	_poner(barra, "TramoEscudo", vida, maximo, escudo, AGUA, ESPUMA, true)
 	return ("  +%.0f %s" % [escudo, "⚡" if jaula else "💧"]) if escudo > 0.0 else ""
 
 
@@ -113,8 +119,11 @@ static func _poner(barra: ProgressBar, nombre: String, vida: float, maximo: floa
 func _draw() -> void:
 	if _escudo <= 0.0:
 		return
-	var w: float = size.x
-	var h: float = size.y
+	# (12/12, el jefe: "se pone muy por encima de la vida"): el relleno de la vida va metido un pixel de marco hacia
+	# dentro (CajaPixel.P); el tramo, igual: mismo alto y mismo ancho que la vida.
+	var m: float = _margen()
+	var w: float = size.x - m * 2.0
+	var h: float = size.y - m * 2.0
 	var desde: float = clampf(_vida / _max, 0.0, 1.0)
 	var hasta: float = clampf((_vida + _escudo) / _max, 0.0, 1.0)
 	if _desde_izquierda:
@@ -131,7 +140,7 @@ func _draw() -> void:
 		# No cabe detras: se mete desde el final hacia dentro, del ancho del escudo.
 		hasta = 1.0
 		desde = clampf(1.0 - _escudo / _max, 0.0, 1.0)
-	var r := Rect2(w * desde, 0.0, maxf(w * (hasta - desde), 1.0), h)
+	var r := Rect2(m + w * desde, m, maxf(w * (hasta - desde), 1.0), h)
 	# (12/12, el jefe: "que se combinen en la zona de transicion, no un corte recto"): con costra delante, el escudo
 	# entra un poco en ella y la frontera se funde a cuadritos (tramado de pixel).
 	var mezcla: float = 0.0
@@ -146,23 +155,75 @@ func _draw() -> void:
 		draw_rect(r_d, _color)
 		draw_rect(Rect2(r_d.position, Vector2(r_d.size.x, maxf(h * 0.3, 1.0))), _brillo)
 	if mezcla >= 2.0:
-		_fundir_con_costra(r.position.x, mezcla, h)
+		_fundir_con_costra(r.position.x, mezcla, h, m)
+	if name == "TramoEscudo" and _desde_izquierda and r.end.x < m + w - 2.0:
+		_orilla_fin(r, m + w)
+
+
+func _margen() -> float:
+	var sb: StyleBox = (get_parent() as Control).get_theme_stylebox("fill") if get_parent() is Control else null
+	return 2.0 if sb != null and sb.get("forma") == 1 else 0.0   # CajaPixel.Forma.RELLENO: se mete P (2) hacia dentro
+
+
+# (12/12, el jefe: "que no corten tan recto"): el final del escudo contra la vida tampoco es una raya: en cada fila
+# sobresale un poco (ondas que se mueven), con su color de abajo y una costura clara en la punta.
+func _orilla_fin(r: Rect2, tope: float) -> void:
+	var t: float = Time.get_ticks_msec() / 1000.0
+	var k: int = clampi(_dibujo - 1, 0, 5)
+	for y in int(r.size.y):
+		var fy: float = float(y)
+		var f: float = fy / maxf(r.size.y - 1.0, 1.0)
+		var col: Color = (_Dibujos.MEDIO[k].lerp(_Dibujos.OSCURO[k], snappedf(f, 0.25))) if _dibujo != Dibujo.NADA else _color
+		var ola: float = 0.5 + 0.3 * sin(fy * 1.2 - t * 2.6) + 0.2 * sin(fy * 0.5 + t * 1.5)
+		var largo: float = floorf(clampf(ola, 0.0, 1.0) * 4.0)
+		for i in int(largo):
+			var x: float = r.end.x + i
+			if x >= tope:
+				break
+			c_rect(x, r.position.y + fy, Color(col, 1.0 - float(i) / (largo + 1.0) * 0.5))
+		if largo > 0.0 and r.end.x + largo < tope:
+			c_rect(r.end.x + largo, r.position.y + fy, Color(col.lightened(0.4), 0.6))
 
 
 const MEZCLA := 12.0  # px de la zona donde se funden costra y escudo
-const _BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]   # tramado 4x4
 
 
-# En la frontera (x0 = donde acaba la costra): de izquierda a derecha cada vez mas escudo y menos costra, a cuadritos.
-# Se pintan los cuadritos de COSTRA encima del escudo (que ya entra mezcla/2 en ella).
-func _fundir_con_costra(x0: float, mezcla: float, h: float) -> void:
-	var a: float = floorf(x0 - mezcla * 0.5)
-	for i in int(mezcla):
-		var p_escudo: float = (float(i) + 0.5) / mezcla
-		for y in int(h):
-			if float(_BAYER[(y % 4) * 4 + (i % 4)]) / 16.0 < p_escudo:
-				continue
-			draw_rect(Rect2(a + i, y, 1.0, 1.0), AMBAR_BRILLO if float(y) < maxf(h * 0.3, 1.0) else AMBAR)
+# (12/12, el jefe: "que parezca que se combinan, y entre todos los elementos"): la frontera ya no es un tramado de
+# cremallera. Es una ORILLA viva: en cada fila el borde de la capa de la izquierda entra o sale (ondas que se mueven),
+# justo en la orilla los dos colores se mezclan y brillan (la costura), y sueltan gotitas: trocitos de una capa que se
+# meten en la otra. Vale para cualquier pareja: la de la izquierda pone sus colores (hoy, la costra de ambar).
+func _fundir_con_costra(x0: float, mezcla: float, h: float, oy: float = 0.0) -> void:
+	var izq: TramoEscudo = get_parent().get_node_or_null("TramoCostra") as TramoEscudo
+	var c_izq: Color = izq._color if izq != null else AMBAR
+	var b_izq: Color = izq._brillo if izq != null else AMBAR_BRILLO
+	var c_der: Color = _Dibujos.MEDIO[clampi(_dibujo - 1, 0, 5)] if _dibujo != Dibujo.NADA else _color
+	var t: float = Time.get_ticks_msec() / 1000.0
+	var alto_brillo: float = maxf(h * 0.3, 1.0)
+	var mitad: float = mezcla * 0.5
+	for y in int(h):
+		var fy: float = float(y)
+		var py: float = oy + fy
+		var ola: float = 0.5 * sin(fy * 1.1 + t * 3.1) + 0.35 * sin(fy * 0.45 - t * 1.7) + 0.15 * sin(fy * 2.3 + t * 5.0)
+		var borde: float = floorf(x0 + clampf(ola * mitad * 1.4, -mitad + 1.0, mitad - 1.0))   # donde acaba la izquierda
+		var cizq: Color = b_izq if fy < alto_brillo else c_izq
+		var x: float = floorf(x0 - mitad)
+		while x < borde:   # la izquierda, hasta su orilla
+			c_rect(x, py, cizq)
+			x += 1.0
+		var mezclado: Color = cizq.lerp(c_der, 0.5).lightened(0.2)   # la costura: los dos a la vez, encendidos
+		c_rect(borde, py, mezclado)
+		c_rect(borde + 1.0, py, Color(c_der.lerp(cizq, 0.3), 0.7))
+		c_rect(borde - 1.0, py, cizq.lerp(c_der, 0.25))
+		# gotitas: un pixel de cada capa que se cuela en la otra y vuelve
+		var g: float = fmod(t * 1.3 + fy * 0.37, 1.0)
+		if g < 0.5 and (y % 2) == int(t * 2.0) % 2:
+			var d: float = floorf(2.0 + g * 6.0)
+			c_rect(borde + d, py, Color(cizq, 0.9 - g))
+			c_rect(borde - d, py, Color(c_der, 0.9 - g))
+
+
+func c_rect(x: float, y: float, col: Color) -> void:
+	draw_rect(Rect2(x, y, 1.0, 1.0), col)
 
 
 func _ready() -> void:
