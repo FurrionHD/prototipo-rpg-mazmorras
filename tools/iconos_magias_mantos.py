@@ -167,3 +167,61 @@ def _manto_aureo():
 MANTO_AUR = _manto_aureo()
 REPES_MANTOS["manto_aureo"] = {"agarra_mejor_b": "agarra_mejor_a", "escudo_de_luz_b": "escudo_de_luz_a",
                                "renace_b": "renace_a", "mediodia_b": "mediodia_a"}
+
+
+# ---- MANTO UMBRIO (13/12): el mismo esqueleto en la noche (violeta y negro); propios: Terror, Acecho, Escudo de sombra
+# (alas de murcielago y cuernos de sombra: su dibujo en el cuerpo), Pacto y Medianoche.
+_NOCHE = ('3', 'k', 'K')
+
+
+def _terror(L):   # al que le toca, le toca a el... y le da miedo: el bicho temblando, el golpe que vuelve y el manto
+    L.filas(0, 7, ENEMIGO_P)
+    for x, y in ((0, 5), (2, 4), (4, 5)):   # el temblor del miedo encima del bicho
+        L.px(x, y, '2')
+    manto(L, 7, 4, _NOCHE, True)
+    L.linea(6, 4, 3, 2, ['3', '2'])
+    L.filas(2, 1, ["2.", "22"])
+
+
+def _acecho(L):   # le pierden de vista: el manto a medias (se funde con la sombra) y el bicho mirando a otro lado con el "?"
+    for j, fila in enumerate(MANTO):
+        for i, ch in enumerate(fila):
+            if ch != '.' and (i + j) % 2 == 0:
+                L.px(1 + i, 3 + j, '3' if ch == 'c' else 'k')
+    L.filas(8, 8, ENEMIGO_C)
+    L.filas(9, 2, [".22", "..2", ".2.", "...", ".2."])
+
+
+def _escudo_de_sombra(L):   # alas de murcielago abiertas, de sombra, y los cuernos sobre la capucha
+    L.filas(0, 3, ["3..........3", "43........34", "443......344", "4443....3444", "44443..34444", "4.4.4..4.4.4"])
+    manto(L, 3, 4, _NOCHE, True)
+    L.filas(3, 1, ["2...2", ".2.2."])
+
+
+def _pacto(L):   # si cae, no cae: el corazon de sombra con sus zarcillos y el «1» de la vida que le queda
+    L.filas(2, 3, [".33.33.", "3223223", "3222223", ".32223.", "..323..", "...3..."])
+    for x0, y0, x1, y1 in ((1, 4, 0, 2), (9, 4, 11, 2), (5, 9, 4, 11), (6, 9, 7, 11)):
+        L.linea(x0, y0, x1, y1, ['k'])
+    L.filas(9, 0, [".1", "11", ".1", ".1"])
+
+
+def _medianoche(L):   # al acabarse, estalla en oscuridad: el manto y los rayos negros con su borde violeta alrededor
+    manto(L, 3, 4, _NOCHE, True)
+    for x0, y0, x1, y1 in ((5, 2, 5, 0), (1, 6, 0, 6), (9, 6, 11, 6), (2, 2, 0, 0), (8, 2, 10, 0), (2, 10, 0, 11), (8, 10, 10, 11)):
+        L.linea(x0, y0, x1, y1, ['2', 'K'])
+
+
+def _manto_umbrio():
+    c = comunes(_NOCHE)
+    a = [("manto_hondo", "Manto hondo", c["manto_hondo"][1]), ("agarra_mejor_a", "Agarra mejor", c["agarra_mejor_a"][1]),
+         ("mas_usos", "Más usos", c["mas_usos_a"][1]), ("terror", "Terror", _terror), ("acecho", "Acecho", _acecho)]
+    b = [("manto_para_el_grupo", "Manto para el grupo", c["manto_para_el_grupo"][1]), ("velocidad", "Velocidad", c["velocidad"][1]),
+         ("piel_de_sombra", "Piel de sombra", c["piel_del_elemento"][1]), ("aura", "Aura", c["aura"][1])]
+    f = [("escudo_de_sombra_a", "Escudo de sombra", _escudo_de_sombra), ("pacto_a", "Pacto", _pacto),
+         ("medianoche_a", "Medianoche", _medianoche)]
+    return ("manto_umbrio", "Manto umbrío", [("A  Manto hondo", a), ("B  Para el grupo", b), ("Nv5 comunes", f)])
+
+
+MANTO_UMB = _manto_umbrio()
+REPES_MANTOS["manto_umbrio"] = {"agarra_mejor_b": "agarra_mejor_a", "escudo_de_sombra_b": "escudo_de_sombra_a",
+                                "pacto_b": "pacto_a", "medianoche_b": "medianoche_a"}
