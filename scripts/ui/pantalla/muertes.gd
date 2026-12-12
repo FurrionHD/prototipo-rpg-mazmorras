@@ -167,7 +167,7 @@ func _disparar_un_seguimiento(esc: Combatant, obj: Combatant, pct: float, inst, 
 	# de tajos que quepan.
 	if inst != null and inst.gastar_uso():
 		esc.quitar_estado(inst.id())
-		_pantalla._log_extra("%s se queda sin huecos que aprovechar." % esc.nombre)
+		_pantalla._log_extra("%s se queda sin Respaldo." % esc.nombre)
 	# EL OPORTUNISTA APARECE A LA ESPALDA: del otro lado del que acaba de pegar. Se pide antes de sus
 	# golpes, que es el orden en que viaja al espejo.
 	var crit_extra: float = 0.0

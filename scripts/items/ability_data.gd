@@ -46,7 +46,7 @@ func resumen(manos: int = 1, de_enemigo: bool = false, quien = null) -> String:
 		if manos >= 2 and golpes_extra_por_enemigo_dual > 0.0:
 			por = golpes_extra_por_enemigo_dual
 		if por > 0.0:
-			l.append("%s (hasta %d)." % [_extra_por_enemigo_txt(por), golpes_extra_max])
+			l.append("%s. Hasta un máximo de %d golpes más." % [_extra_por_enemigo_txt(por), golpes_extra_max])
 		if crit_extra > 0.0:
 			l.append("Probabilidad de crítico de esta habilidad +%s." % _pct_txt(crit_extra))
 		if penetracion_extra > 0.0:
@@ -92,9 +92,11 @@ func resumen(manos: int = 1, de_enemigo: bool = false, quien = null) -> String:
 	if bloqueo_turnos > 0:
 		l.append(_mayus("%sse pone en guardia hasta su próximo turno: %s." % [quien_s, guardia]))
 	if provoca_turnos > 0:
-		l.append("Durante %d turno%s, los %s tienen más probabilidad de atacar a %s." % [
+		# (12/12) cuanto: combat_objetivos.PROVOCA_PESO (x4) o el de su arbol (prov_peso)
+		var veces_p: float = prov_peso if prov_peso > 0.0 else 4.0
+		l.append("Durante %d turno%s, la probabilidad de que los %s ataquen a %s es %s veces mayor." % [
 			provoca_turnos, "" if provoca_turnos == 1 else "s", "personajes" if de_enemigo else "enemigos",
-			"este enemigo" if de_enemigo else "quien la usa"])
+			"este enemigo" if de_enemigo else "quien la usa", String.num(veces_p, 1).replace(".", ",").trim_suffix(",0")])
 	if postura_contraataque:
 		if contra_con_escudo:
 			l.append(_mayus("%sse pone en guardia: aumenta su Esquiva y devuelve con un escudazo (que sale de su Defensa) los golpes que esquiva o para, pero se vuelve más lento." % quien_s))
@@ -158,5 +160,24 @@ func resumen(manos: int = 1, de_enemigo: bool = false, quien = null) -> String:
 			d.append("cuesta %d de energía" % roundi(coste_energia_dual))
 		if not d.is_empty():
 			l.append(_lista_efectos("Con dos armas iguales", d))
-	return "\n".join(l)
+	var extra: Array = load("res://scripts/items/habilidad/texto_del_arbol.gd").lineas(self)   # (12/12) lo que añaden sus nodos
+	if not extra.is_empty():   # (12/12, el jefe: "la descripcion base cambia para implementar lo nuevo")
+		var causa: Array = []
+		for a in efectos:
+			if a != null and int(a.estado) >= 0 and a.en_objetivo:
+				causa.append(String(StatusEffects.def(int(a.estado)).get("nombre", "")))
+		l = load("res://scripts/items/juntar_del_arbol.gd").juntar(l, extra, causa)
+	var mults: Dictionary = {}   # (12/12) los estados, explicados debajo, con el cuanto que les da esta habilidad
+	for a in efectos:
+		if a != null and int(a.estado) >= 0 and mult_de_efecto(a) > 0.0:
+			mults[int(a.estado)] = mult_de_efecto(a)
+	mults[StatusEffects.Id.ESCOLTA] = -1.0   # (12/12) la Escolta ya la explica su frase (acumulaciones de Respaldo)
+	mults[StatusEffects.Id.OPORTUNISTA] = -1.0   # y el Ojo de oportunista (acumulaciones de Ocasion)
+	for ya in [StatusEffects.Id.A_LA_VISTA, StatusEffects.Id.PRESA, StatusEffects.Id.CORAZA_ALZADA]:   # los explica su frase
+		mults[ya] = -1.0
+	if estado_golpe >= 0 and estado_golpe_mult > 0.0:
+		mults[estado_golpe] = estado_golpe_mult
+	if estado_propio >= 0 and estado_propio_mult > 0.0:
+		mults[estado_propio] = estado_propio_mult
+	return load("res://scripts/items/efectos_al_final.gd").anadir("\n".join(l), mults)
 

@@ -528,7 +528,23 @@ func dano_mostrado() -> float:
 func descripcion_mecanica(ref: float = 0.0, cura_magica: float = -1.0) -> String:
 	var extra: Array = load("res://scripts/items/magia/texto_del_arbol.gd").lineas(self)
 	var t: String = _descripcion_sin_arbol(ref, cura_magica)
-	return t if extra.is_empty() else t + "\nDel árbol:\n· " + "\n· ".join(extra)
+	var al_final = load("res://scripts/items/efectos_al_final.gd")   # (12/12) los estados, explicados debajo
+	var mults: Dictionary = {}
+	var e_arbol = load("res://scripts/items/magia/efecto_del_arbol.gd")
+	for a in efectos:
+		if a != null and int(a.estado) >= 0 and float(e_arbol.mult(self, a)) > 0.0:
+			mults[int(a.estado)] = float(e_arbol.mult(self, a))
+	if cura_limite > 0.0:   # Al límite / Amparo: el Baluarte entra con este + (nodos_magia, nodos_luz)
+		mults[StatusEffects.Id.BALUARTE] = 1.0 + cura_limite
+	if extra.is_empty():
+		return al_final.anadir(t, mults)
+	# (12/12, el jefe: "la descripcion base cambia para implementar lo nuevo"): dentro, al lado de lo que ya dice
+	var causa: Array = []
+	for a in efectos:
+		if a != null and int(a.estado) >= 0 and a.en_objetivo:
+			causa.append(String(StatusEffects.def(int(a.estado)).get("nombre", "")))
+	var l: Array = load("res://scripts/items/juntar_del_arbol.gd").juntar(Array(t.split("\n")), extra, causa)
+	return al_final.anadir("\n".join(l), mults)
 
 
 func _descripcion_sin_arbol(ref: float = 0.0, cura_magica: float = -1.0) -> String:
@@ -626,6 +642,8 @@ func _huella() -> AbilityData:
 func forma_texto() -> String:
 	if not _con_huella():
 		return ""
+	if fort_distancia:   # (12/12) FORTALEZA A DISTANCIA: un circulo donde apunta (nodos_fortaleza.aliados)
+		return "Forma: círculo · %s de radio · donde apunte, hasta %s." % [AbilityData.casillas_txt(forma_radio), AbilityData.casillas_txt(forma_rango)]
 	var t: String = _huella()._forma_txt(false)
 	return t.replace("alrededor de quien la usa", "alrededor del lanzador")
 
@@ -745,10 +763,12 @@ func _texto_rebotes(ref: float) -> String:
 		return ""
 	var veces: String = "vez" if rebotes_n() == 1 else "veces"
 	var cuanto: String = "un %s del Ataque mágico del lanzador" % _pct_am(dano_rebote, ref)
+	if ensanarse:   # (12/12) VUELTA AL PRIMERO: la frase lo dice (antes, «Los rebotes ya no saltan a otros» aparte)
+		return "Después vuelve a caer %d %s sobre el primer enemigo e inflige %s cada vez." % [rebotes_n(), veces, cuanto]
 	if _con_huella() and forma_cadena > 0.0:
-		return ("Después salta %d %s, cada una al enemigo más cercano que aún no la haya recibido (a menos de %s), e "
+		return ("Después salta %d %s, %s al enemigo más cercano que aún no la haya recibido (a menos de %s), e "
 			+ "inflige %s en cada salto. Si no queda nadie nuevo a tiro, el salto vuelve a caer sobre uno de los cercanos, "
-			+ "también el mismo.") % [rebotes_n(), veces, AbilityData.casillas_txt(forma_cadena), cuanto]
+			+ "también el mismo.") % [rebotes_n(), veces, "cada una" if rebotes_n() > 1 else "y va", AbilityData.casillas_txt(forma_cadena), cuanto]
 	return ("Después salta %d %s a enemigos al azar e inflige %s en cada salto. "
 		+ "Puede alcanzar varias veces al mismo enemigo.") % [rebotes_n(), veces, cuanto]
 
@@ -776,6 +796,8 @@ func _texto_estados(a_quien: String, detalle: bool = false) -> String:
 	var a_quien_b: String = "todos los aliados" if grupo else "un aliado"
 	if forma_a_aliados and _con_huella() and int(forma_apunte) == 2 and int(forma) > 0:
 		a_quien_b = "todos los aliados %s" % AbilityData._DEL_FORMA[int(forma)]
+	if fort_distancia:
+		a_quien_b = "todos los aliados del círculo"
 	var out: Array = []
 	for a in efectos:
 		if a == null or int(a.estado) < 0:
@@ -784,13 +806,16 @@ func _texto_estados(a_quien: String, detalle: bool = false) -> String:
 		var nom: String = String(StatusEffects.def(id_est).get("nombre", "?"))
 		var durante: String = _durante_estado(a)
 		if a.en_objetivo:
-			var st: String = AbilityData.accion_stats(id_est, float(a.mult), quien if trozos.is_empty() else "", true)
+			# (12/12, el jefe: "lo suyo es decir que mete ese efecto y luego decir que es lo que hace, abajo"): el estado va por su
+			var st: String = ""
 			var accion: String = st + durante if st != "" \
-				else "causar %s %s%s" % [nom, a_quien if trozos.is_empty() else "a ese mismo", _detalle_estado(a) if detalle else durante]
+				else (load("res://scripts/items/texto_control.gd").accion(id_est, (a_quien if trozos.is_empty() else "a ese mismo").trim_prefix("a "), durante, 1, "esta magia")
+					if StatusEffects.es_control(id_est)   # (12/12) los controles van por cargas
+					else "causar %s %s%s" % [nom, a_quien if trozos.is_empty() else "a ese mismo", _detalle_estado(a) if detalle else durante])
 			var p: int = roundi(prob_total(a) * 100.0)
 			trozos.append(("un %d %% de probabilidad base de %s" if trozos.is_empty() else "un %d %% de %s") % [p, accion])
 		else:
-			var st2: String = AbilityData.accion_stats(id_est, float(a.mult), a_quien_b, false)
+			var st2: String = ""   # (12/12) por su nombre; lo que hace, en el bloque de debajo
 			if st2 != "":
 				out.append(AbilityData._mayus(st2) + _durante_estado(a) + ".")
 			else:
@@ -806,18 +831,22 @@ func _texto_estados(a_quien: String, detalle: bool = false) -> String:
 # « durante 3 turnos» a secas (sin el parentesis de lo que hace).
 func _durante_estado(a) -> String:
 	var id_est: int = int(a.estado)
-	var turnos: int = int(a.turns) if int(a.turns) > 0 else int(StatusEffects.def(id_est).get("turns", 0))
+	var turnos: int = load("res://scripts/items/magia/efecto_del_arbol.gd").turnos(self, a)   # (12/12) con lo que cambia el arbol
 	return " durante %d turno%s" % [turnos, "" if turnos == 1 else "s"] if turnos > 0 else ""
 
 
 # " durante 3 turnos (Daño infligido +25 %)": lo que hace un estado y cuanto dura, del catalogo.
 func _detalle_estado(a) -> String:
 	var id_est: int = int(a.estado)
-	var turnos: int = int(a.turns) if int(a.turns) > 0 else int(StatusEffects.def(id_est).get("turns", 0))
+	var turnos: int = load("res://scripts/items/magia/efecto_del_arbol.gd").turnos(self, a)   # (12/12) con lo que cambia el arbol
 	var s: String = ""
 	if turnos > 0:
 		s += " durante %d turno%s" % [turnos, "" if turnos == 1 else "s"]
-	var que: String = StatusEffects._TTextosEstado.efecto_legible(id_est, float(a.mult))
+	var m_e: float = load("res://scripts/items/magia/efecto_del_arbol.gd").mult(self, a)
+	# (12/12) como en las habilidades: solo el cuanto de los que cambian una stat, no que hace cada estado
+	var que: String = StatusEffects._TTextosEstado.efecto_legible(id_est, m_e) \
+		if not StatusEffects._TTextosEstado._bonus(id_est, m_e, 1.0).is_empty() else ""
+	que = ""   # (12/12) lo que hace va en el bloque de debajo (efectos_al_final.gd), con este mismo numero
 	if que != "":
 		s += " (%s)" % que
 	return s
@@ -837,19 +866,22 @@ func elemento_imbuido() -> int:
 # cualquiera del grupo, asi que habla del "aliado elegido", y la afinidad dice QUE resiste y CUANTO.)
 func _texto_imbuicion() -> String:
 	var que: String = "el cuerpo" if imbue_tipo == 2 else "el arma"
+	# (12/12) FILO / MANTO PARA EL GRUPO: la frase ya dice a quien llega (antes: «de un aliado» + «Ya no se echa a un aliado»)
+	var a_quien: String = ("de todos los aliados que estén a %s o menos del lanzador" % AbilityData.casillas_txt(filo_grupo)) \
+		if filo_grupo > 0.0 else "de un aliado"
 	var lineas: Array = []
 	if imbue_prisma:
-		lineas.append("Imbuye de todos los elementos %s de un aliado durante %d ataque%s: cada golpe que da y cada uno que recibe es de un elemento al azar." % [
-			que, imbue_usos, "" if imbue_usos == 1 else "s"])
+		lineas.append("Imbuye de todos los elementos %s %s durante %d ataque%s: cada golpe que da y cada uno que recibe es de un elemento al azar." % [
+			que, a_quien, imbue_usos, "" if imbue_usos == 1 else "s"])
 	else:
 		# Con elemento al azar la ficha NO puede nombrar uno: seria mentir en la mitad de las tiradas.
 		var elem_txt: String = "un elemento al azar" if imbue_elemento_aleatorio else Elementos.nombre(elemento)
-		lineas.append("Imbuye de %s %s de un aliado durante %d ataque%s." % [
-			elem_txt, que, imbue_usos, "" if imbue_usos == 1 else "s"])
+		lineas.append("Imbuye de %s %s %s durante %d ataque%s." % [
+			elem_txt, que, a_quien, imbue_usos, "" if imbue_usos == 1 else "s"])
 	# El % de la imbuicion es del daño del GOLPE de quien la lleva (su Fuerza y su arma), no del daño del hechizo.
 	var de: String = "del elemento que salga" if (imbue_prisma or imbue_elemento_aleatorio) \
 		else "de %s" % Elementos.nombre(elemento)
-	var linea: String = "Lo que hace que cada golpe de ese aliado inflija además un %s de su Ataque como Daño Mágico %s" % [
+	var linea: String = "Lo que hace que cada golpe " + ("de cada uno" if filo_grupo > 0.0 else "de ese aliado") + " inflija además un %s de su Ataque como Daño Mágico %s" % [
 		_pct(imbue_pct), de]
 	if imbue_estado >= 0 and imbue_prob > 0.0:
 		linea += " y tenga un %s de probabilidad base de causar %s" % [_pct(imbue_prob),
@@ -883,7 +915,7 @@ func _texto_afinidad() -> String:
 		elif m > 1.0:
 			mas.append(txt)
 	var partes: Array = menos + mas
-	var s: String = "Además, ese aliado toma la afinidad de %s: recibe %s" % [Elementos.nombre(elemento), _y(partes)]
+	var s: String = "Además, %s la afinidad de %s: recibe %s" % ["cada uno toma" if filo_grupo > 0.0 else "ese aliado toma", Elementos.nombre(elemento), _y(partes)]
 	var inmune: Array = []
 	for id in Elementos.inmunidades_de(elemento):
 		inmune.append(String(StatusEffects.def(int(id)).get("nombre", "?")))

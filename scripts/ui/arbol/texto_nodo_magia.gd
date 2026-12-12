@@ -8,6 +8,7 @@ extends RefCounted
 const _TPulso = preload("res://scripts/ui/arbol/texto_nodo_pulso.gd")
 const _TPoco = preload("res://scripts/ui/arbol/texto_nodo_poco.gd")   # (10/12) los de las poco comunes
 const _CAMPOS_PROPIOS := ["dano_base", "coste_mana", "potencia", "potencia_coste", "cura_pct"]
+const _TD = preload("res://scripts/ui/arbol/dano_en_stat.gd")   # (12/12) el daño en % del Ataque magico
 
 
 static func texto(base: SpellData, antes: SpellData, despues: SpellData, n: Resource) -> Array:
@@ -66,8 +67,8 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 			var partes: Array = []
 			for i in mini(a.forma_escalas.size(), d.forma_escalas.size()):
 				if not is_equal_approx(a.forma_escalas[i], d.forma_escalas[i]):
-					partes.append("%s: %s → %s" % [nombres[mini(i, 2)], _pct(a.forma_escalas[i]), _pct(d.forma_escalas[i])])
-			return ("Daño en %s del daño del hechizo." % ", ".join(partes)) if not partes.is_empty() else ""
+					partes.append("%s: %s → %s" % [nombres[mini(i, 2)], a._pct_am(float(a.forma_escalas[i])), d._pct_am(float(d.forma_escalas[i]))])
+			return ("Daño en %s, del Ataque mágico del lanzador." % ", ".join(partes)) if not partes.is_empty() else ""
 		"forma_cadena":
 			if d.rebote_a_otro:
 				return ""   # (06/12) el Rebote del Pulso lo dice todo en una (texto_nodo_pulso)
@@ -80,19 +81,19 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 			return "Frases que recitar: %d → %d." % [a.longitud(), d.longitud()]
 		# --- comunes ---
 		"doble_prob":
-			return "Un %s de probabilidad de que salga dos veces (la segunda no gasta maná)." % _pct(d.doble_prob)
+			return "Tiene un %s de probabilidad de lanzarse dos veces; la segunda no gasta maná." % _pct(d.doble_prob)
 		"prob_estado":
 			var p0: float = float(a.efectos[0].prob) if a.prob_estado < 0.0 and not a.efectos.is_empty() else a.prob_estado
 			return "Probabilidad de %s en cada enemigo que golpea: %s → %s." % [_estado_propio(d), _pct(p0), _pct(d.prob_estado)]
 		"contra_estado", "contra_estado_mult":
 			if d.contra_estado < 0 or d.contra_estado_mult <= 0.0:
 				return ""
-			return "A los que ya tengan %s les inflige un %s más de daño." % [_estado(d.contra_estado), _pct(d.contra_estado_mult)]
+			return "Contra los que ya tengan %s, el daño que inflige aumenta en un %s." % [_estado(d.contra_estado), _pct(d.contra_estado_mult)]
 		# --- la cadena ---
 		"dano_rebote":
 			if d.rebote_a_otro:
 				return ""
-			return "Daño de cada rebote: %s → %s del golpe del hechizo." % [_pct(a.dano_rebote), _pct(d.dano_rebote)]
+			return "Daño de cada rebote: %s → %s del Ataque mágico del lanzador." % [a._pct_am(a.dano_rebote), d._pct_am(d.dano_rebote)]
 		"ensanarse":
 			return "Los rebotes ya no saltan a otros: todos vuelven a caerle al primero." if d.ensanarse else ""
 		"vuelta_primero":
@@ -102,11 +103,11 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"rebotes_nuevos":
 			return "Rebotes de más, solo hacia enemigos a los que la cadena aún no haya alcanzado: +%d." % d.rebotes_nuevos
 		"cadena_crece":
-			return "Cada enemigo nuevo que toca la cadena recibe un %s más de daño que el anterior (los repetidos no suben)." % _pct(d.cadena_crece)
+			return "El daño que recibe cada enemigo nuevo que toca la cadena aumenta en un %s respecto al anterior. Los repetidos no suben." % _pct(d.cadena_crece)
 		"busca_cargado":
 			return "La cadena salta antes a un enemigo con %s al que aún no haya alcanzado, hasta a %s." % [_estado(StatusEffects.Id.RAYO), _dist(d.busca_cargado)]
 		"espasmo":
-			return "Cada golpe a un enemigo con %s suma %d carga a su barra de Aturdido (con la barra llena, queda Aturdido)." % [_estado(StatusEffects.Id.RAYO), d.espasmo]
+			return ("Cada golpe a un enemigo con %s suma %d carga a su barra de Aturdido; " % [_estado(StatusEffects.Id.RAYO), d.espasmo]) + load("res://scripts/items/texto_control.gd").si_llena(StatusEffects.Id.ATURDIDO) + "."
 		"electrizado_mult":
 			var m0: float = float(StatusEffects.def(StatusEffects.Id.RAYO).get("stun_prob_mult", 1.5))
 			return "El %s que deja baja su resistencia al control: %s → %s menos." % [_estado(StatusEffects.Id.RAYO),
@@ -120,23 +121,23 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"racha_quemados", "racha_tope":
 			if d.racha_quemados <= 0.0:
 				return ""
-			return "Inflige un %s más por cada enemigo con %s dentro al lanzarla (hasta un %s más)." % [_pct(d.racha_quemados),
+			return "El daño que inflige aumenta en un %s por cada enemigo con %s dentro al lanzarla. Hasta un máximo de un %s." % [_pct(d.racha_quemados),
 				_estado(StatusEffects.Id.QUEMADURA), _pct(d.racha_tope)]
 		"mana_por_quemado":
 			return "El lanzador recupera 1 de maná por cada enemigo que quede con %s, hasta un máximo de %d." % [_estado(StatusEffects.Id.QUEMADURA), d.mana_por_quemado]
 		"suelo_arde", "suelo_arde_prob":
 			if d.suelo_arde <= 0.0:
 				return ""
-			return "El suelo que toca arde 1 turno: quien empiece su turno dentro recibe un %s del daño del hechizo y un %s de probabilidad de %s." % [
-				_pct(d.suelo_arde), _pct(d.suelo_arde_prob), _estado(StatusEffects.Id.QUEMADURA)]
+			return "El suelo que toca arde durante 1 turno: quien empiece su turno dentro recibe %s y tiene un %s de probabilidad de %s." % [
+				_TD.plano(d, d.suelo_arde), _pct(d.suelo_arde_prob), _estado(StatusEffects.Id.QUEMADURA)]
 		# --- el agua ---
 		"junta_linea":
 			return "Arrastra a los que golpea hacia el centro de la ola, hasta dejarlos a %s de él." % _dist(d.junta_linea)
 		"barrida", "barrida_congela":
 			if d.barrida <= 0.0:
 				return ""
-			return "Tras la ola, un viento de hielo por la misma línea: un %s del daño del hechizo a cada uno, y a los que tengan %s les suma %d cargas a la barra de %s." % [
-				_pct(d.barrida), _estado(StatusEffects.Id.MOJADO), d.barrida_congela, _estado(StatusEffects.Id.CONGELADO)]
+			return "Tras la ola, un viento de hielo por la misma línea inflige a cada uno %s, y a los que tengan %s les suma %d cargas a la barra de %s." % [
+				_TD.total(d, d.barrida, Elementos.Elemento.HIELO), _estado(StatusEffects.Id.MOJADO), d.barrida_congela, _estado(StatusEffects.Id.CONGELADO)]
 		"escarcha_prob":
 			return "A los que golpee y no queden con %s, un %s de probabilidad de %s." % [_estado(StatusEffects.Id.MOJADO),
 				_pct(d.escarcha_prob), _estado(StatusEffects.Id.CONGELACION)]
@@ -164,16 +165,15 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 			if d.cura_limite <= 0.0:
 				return ""
 			if d.cura_regen_turnos <= 0 and d.cura_limite_turnos > 0:   # (06/12) Amparo: sin regeneracion
-				return "A los que tenían menos de un %s de su vida, además %s (Defensa +%s) durante %d turnos." % [
-					_pct(d.cura_limite_vida), _estado(StatusEffects.Id.BALUARTE), _pct(d.cura_limite), d.cura_limite_turnos]
-			return "Si el curado tenía menos de un %s de su vida, además %s (Defensa +%s) mientras dura la regeneración." % [
-				_pct(d.cura_limite_vida), _estado(StatusEffects.Id.BALUARTE), _pct(d.cura_limite)]
+				return "A los que tenían menos de un %s de su vida máxima, además les otorga %s durante %d turnos." % [
+					_pct(d.cura_limite_vida), _estado(StatusEffects.Id.BALUARTE), d.cura_limite_turnos]
+			return "Si el curado tenía menos de un %s de su vida máxima, además le otorga %s mientras dura la regeneración." % [
+				_pct(d.cura_limite_vida), _estado(StatusEffects.Id.BALUARTE)]
 		"cura_quita_males":
 			return "Quita %d estado negativo (Veneno, Quemadura, Lento…)." % d.cura_quita_males
 		"cura_fortaleza":
 			var f: Dictionary = StatusEffects.def(StatusEffects.Id.FORTALEZA)
-			return "Otorga %s (Ataque +%s) durante %d turnos." % [_estado(StatusEffects.Id.FORTALEZA),
-				_pct(float(f.get("atk_mult", 1.25)) - 1.0), d.cura_fortaleza]
+			return "Además otorga %s durante %d turnos." % [_estado(StatusEffects.Id.FORTALEZA), d.cura_fortaleza]
 		"cura_amenaza":
 			return "Al curar, el lanzador genera un %s de la amenaza normal." % _pct(d.cura_amenaza)
 		# --- la Luz restauradora (06/12) ---

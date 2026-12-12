@@ -78,6 +78,38 @@ Si una frase se puede leer de dos maneras, está mal.
   número del que salen los %.
 - Fuera «No hace daño.» en las de apoyo y la coletilla «Lo reduce la Defensa mágica…».
 
+## 1c. El repaso del 12/12 (árboles: descripción y cartas). MANDA sobre 1b donde choquen
+
+Sale de las correcciones del jefe y de contar las 806 habilidades oficiales de HSR en español
+(`character_skills.json`, 12/12). **Antes de escribir un texto: leer esta guía entera y mirar en el código qué pasa.**
+
+1. **Lo que añade el árbol va DENTRO de la descripción**, nunca en un bloque aparte. Si cambia un número o una duración,
+   cambia en su frase («reducir el Ataque en un 30 %», no «20 %» arriba y «ahora 30 %» abajo). Si añade algo del mismo tema,
+   va pegado a esa frase, en la misma línea. Si dos frases seguidas empiezan igual («Mientras le dure su Fortaleza, …»),
+   se juntan en una enumeración: «…, quien la usa suma un 15 %…, se cura un 5 %… y su Ataque aumenta…».
+2. **Los estados, SIEMPRE por su nombre** en la frase («causar Desjarretado», «obtiene Fortaleza»), sin paréntesis. Lo que
+   hace cada uno va en un **bloque al final, tras una raya** (como Epic Seven), con el número de ESA habilidad o magia (no
+   el de la ficha del estado). Esto cambia lo de 1b («los de stats por lo que hacen»).
+3. **Controles (Aturdido, Miedo, Parálisis, Derribado, Congelado): por cargas.** Nunca «causar Miedo durante 2 turnos»:
+   «tiene un 50 % de probabilidad base de sumar 3 cargas a la barra de Miedo de cada enemigo alcanzado; si es esta
+   habilidad la que la llena, queda con Miedo durante 2 turnos» (entra con los turnos de lo que llena la barra).
+4. **El daño, de la stat:** «un 81 % del Ataque mágico del lanzador como Daño Mágico de Oscuridad». Nunca «del daño del
+   hechizo / de un golpe / de su daño». Si de verdad es un ataque básico (la Escolta, la Presa: el código lo resuelve como
+   un básico), se dice: «un ataque básico que inflige un 150 % de su daño». Si sale del daño de un golpe concreto (lo que
+   salpica, el sello del Pulso), «un daño equivalente al X % del daño de ese golpe».
+5. **Fórmulas de HSR** (contadas): «el daño que inflige … aumenta en un X %» (130), «… se reduce en un X %» (19),
+   «tiene una probabilidad base del X % de …» (60), «un Daño de Fuego adicional equivalente al X % del ATQ» (cuando es de
+   la stat), «durante N turnos» (201), límites al final: «hasta un máximo de N acumulaciones», «Este efecto solo puede
+   activarse 1 vez…» (36). Lo que se apila: **acumulaciones**; un recurso que se gasta por uso puede ser «cargas» o
+   «acumulaciones» con nombre propio (Moze: «gasta 1 punto de carga»; nuestra Escolta: «acumulaciones de Respaldo»).
+   «Lo que le falta de vida»: «según la vida que le falta» (HSR: «los PV que le falten»).
+6. **Decir lo que pasa DE VERDAD, explicado:** «Escolta durante 30 turnos» engañaba (se gasta por entradas) y «5
+   entradas» no se entiende: «obtiene 5 acumulaciones de Respaldo. Cada vez que el aliado al que escolta ataca, quien la
+   usa gasta una acumulación y ataca justo detrás…». Un texto que lee la ficha del estado y no lo que da el nodo, miente.
+7. **Frases que se lean bien:** nada de cola colgando («, que tienen 15 puntos más…»), ni «el golpe que le iba» («el
+   siguiente golpe que iba a recibir ese aliado»), ni «con un… con un…», ni el mismo arranque repetido.
+8. Mientras el jefe revisa un texto, se enseña sin pasar pruebas; las pruebas y el commit, tras su visto bueno.
+
 ## 2. Números
 
 - Coma decimal y sin «,0» que sobre: «12 %», «4,5 %». Nunca «12.0 %».

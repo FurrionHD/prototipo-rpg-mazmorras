@@ -41,7 +41,7 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"filo_grupo":
 			if d.filo_grupo <= 0.0:
 				return ""
-			return "Ya no se echa a un aliado: lo reciben todos los aliados que estén a %s o menos del lanzador." % _dist(d.filo_grupo)
+			return "Ya no se lanza sobre un aliado: lo reciben todos los aliados que estén a %s o menos del lanzador." % _dist(d.filo_grupo)
 		"filo_salta", "filo_salta_radio":
 			if d.filo_salta <= 0.0:
 				return ""
@@ -63,11 +63,11 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"filo_final", "filo_final_mult":
 			match d.filo_final:
 				1:
-					return "Al acabarse los golpes, cada enemigo con Quemadura al que golpeó revienta y recibe el %s del Daño de Fuego de un golpe del filo. Se activa 1 vez por lanzamiento." % _pct(d.filo_final_mult)
+					return "Al acabarse los golpes, cada enemigo con Quemadura al que golpeó revienta y recibe un %s del Ataque del portador como Daño Mágico de Fuego. Se activa 1 vez por lanzamiento." % _pct(d.imbue_pct * d.filo_final_mult)
 				2:
-					return "Al acabarse los golpes, sale una descarga en cadena desde el último enemigo golpeado: 4 saltos, cada uno con el %s del Daño de Rayo de un golpe del filo. Se activa 1 vez por lanzamiento." % _pct(d.filo_final_mult)
+					return "Al acabarse los golpes, sale una descarga en cadena desde el último enemigo golpeado: 4 saltos, cada uno de un %s del Ataque del portador como Daño Mágico de Rayo. Se activa 1 vez por lanzamiento." % _pct(d.imbue_pct * d.filo_final_mult)
 				3:
-					return "El último golpe del filo añade otro golpe con el %s de su Daño de Agua. Se activa 1 vez por lanzamiento." % _pct(d.filo_final_mult)
+					return "El último golpe del filo añade otro golpe de un %s del Ataque del portador como Daño Mágico de Agua. Se activa 1 vez por lanzamiento." % _pct(d.imbue_pct * d.filo_final_mult)
 				4:
 					return "Al acabarse los golpes, cura a los aliados que estén a %s o menos del último portador un %s de su vida máxima, más hasta un %s según la Magia del lanzador. Se activa 1 vez por lanzamiento." % [
 						_dist(preload("res://scripts/ui/magia/nodos_filos_epicos.gd").AMANECER_RADIO), _pct(d.filo_final_mult),
@@ -85,17 +85,17 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"filo_a_la_vista":
 			return "Contra los enemigos con Vulnerable, el Daño de Luz de cada golpe aumenta en un %s." % _pct(d.filo_a_la_vista)
 		"filo_verdadero":
-			return "Contra los enemigos con Ceguera, cada golpe inflige además un %s de su daño como daño verdadero, que ignora la defensa." % _pct(d.filo_verdadero)
+			return "Contra los enemigos con Ceguera, cada golpe inflige además un daño verdadero adicional equivalente al %s del daño del golpe, que ignora la Defensa." % _pct(d.filo_verdadero)
 		"filo_sin_avisar":
 			return "El portador entra en Sigilo al ponérselo y cada %d golpes." % d.filo_sin_avisar
 		"filo_campo", "filo_campo_radio", "filo_campo_turnos":
 			var dura: String = "durante %d turnos, a %s o menos de donde se apunta" % [d.filo_campo_turnos, _dist(d.filo_campo_radio)]
 			match d.filo_campo:
 				1:
-					return "Deja un campo de brasas (%s): cada golpe de un aliado a un enemigo de dentro le añade una llamarada con el %s del daño de ese golpe." % [
+					return "Deja un campo de brasas (%s): cada golpe de un aliado a un enemigo de dentro le añade una llamarada que inflige un daño adicional equivalente al %s del daño de ese golpe." % [
 						dura, _pct(preload("res://scripts/ui/magia/campo_filo.gd").LLAMARADA)]
 				2:
-					return "Deja un campo de tormenta (%s): cada golpe de un aliado a un enemigo de dentro carga la tormenta; con %d golpes, cae un rayo con el %s del daño de un golpe sobre el enemigo que más golpes ha recibido." % [
+					return "Deja un campo de tormenta (%s): cada golpe de un aliado a un enemigo de dentro carga la tormenta; con %d golpes, cae sobre el enemigo que más golpes ha recibido un rayo que inflige un daño equivalente al %s del daño del golpe que la ha cargado." % [
 						dura, preload("res://scripts/ui/magia/campo_filo.gd").CARGAS, _pct(preload("res://scripts/ui/magia/campo_filo.gd").RAYO)]
 				3:
 					return "Deja un campo de charcos (%s): los enemigos que empiecen su turno dentro quedan Mojados y Lentos." % dura
@@ -147,7 +147,7 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 				return ""
 			return "El círculo se queda en el suelo mientras dura el efecto: los enemigos que estén dentro tienen Vulnerable (Defensa −20 %), y al salir lo pierden."
 		"deb_recibe":
-			return "Los enemigos dentro del campo reciben un %s más de daño de cualquier tipo." % _pct(d.deb_recibe)
+			return "El daño de cualquier tipo que reciben los enemigos dentro del campo aumenta en un %s." % _pct(d.deb_recibe)
 		"deb_cargas", "deb_puas_dano":
 			if d.deb_cargas <= 0:
 				return ""

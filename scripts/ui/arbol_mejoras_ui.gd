@@ -972,8 +972,12 @@ static func _fila_antes_despues(a: AbilityData, d: AbilityData, campo: String, n
 		return ""
 	if not (va is float or va is int) and va == vd:
 		return ""
-	return "%s: %s → %s%s" % [nombre, _valor(va, como), _valor(vd, como),
-		" del Ataque de quien la usa" if como == "pct_atk" else ""]
+	if como == "pct_atk":
+		# (12/12) con las mismas cuentas y la misma stat que la descripcion: las de escudo pegan con la DEFENSA (×k)
+		var esc: bool = d.escudo_desde_golpe == 0
+		var k: float = StatsMath.ESCUDO_DEF_A_ATAQUE if esc else 1.0
+		return "%s: %s → %s %s" % [nombre, _valor(float(va) * k, como), _valor(float(vd) * k, como), d._base_txt(false, esc)]
+	return "%s: %s → %s" % [nombre, _valor(va, como), _valor(vd, como)]
 
 
 static func _valor(v, como: String) -> String:

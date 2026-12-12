@@ -51,4 +51,4 @@ static func suavizar(mult: float) -> float:
 
 # La frase de los textos de la magia: de donde sale el % de la Magia (sin numeros a mano).
 static func frase_magia() -> String:
-	return "más hasta un %d %% según la Magia del que la lanza" % roundi(PCT_MAGIA_MAX * 100.0)
+	return "más hasta un %d %% según la Magia del lanzador" % roundi(PCT_MAGIA_MAX * 100.0)

@@ -7,6 +7,7 @@ extends RefCounted
 
 const _TRaras = preload("res://scripts/ui/arbol/texto_nodo_raras.gd")
 const _TEst = preload("res://scripts/ui/magia/nodos_estallido.gd")
+const _TD = preload("res://scripts/ui/arbol/dano_en_stat.gd")   # (12/12) el daño en % del Ataque magico
 
 
 static func _pct(f: float) -> String:
@@ -30,7 +31,7 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"segunda_ola":
 			if d.segunda_ola <= 0.0:
 				return ""
-			return "Al empezar el siguiente turno del lanzador, la lava vuelve a romper en la misma franja con un %s del daño del hechizo." % _pct(d.segunda_ola)
+			return "Al empezar el siguiente turno del lanzador, la lava vuelve a romper en la misma franja e inflige %s." % _TD.total(d, d.segunda_ola)
 		"remate":
 			if d.remate <= 0.0:
 				return ""
@@ -42,7 +43,7 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"pararrayos":
 			if d.pararrayos <= 0.0:
 				return ""
-			return "Las lanzas de después de la primera infligen un %s más de daño al enemigo con Electrizado." % _pct(d.pararrayos)
+			return "El daño que las lanzas de después de la primera infligen al enemigo con Electrizado aumenta en un %s." % _pct(d.pararrayos)
 		"lanza_clavada":
 			if d.lanza_clavada <= 0.0:
 				return ""
@@ -63,16 +64,16 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"amanecer_lleno":
 			if d.amanecer_lleno <= 0.0:
 				return ""
-			return "Si alcanza a 3 enemigos o más, inflige un %s más de daño a todos ellos." % _pct(d.amanecer_lleno)
+			return "Si alcanza a 3 enemigos o más, el daño que inflige a todos ellos aumenta en un %s." % _pct(d.amanecer_lleno)
 		"contra_oscuridad":
 			if d.contra_oscuridad <= 0.0:
 				return ""
-			return "Inflige un %s más de daño a los enemigos de Oscuridad." % _pct(d.contra_oscuridad)
+			return "El daño que inflige a los enemigos de Oscuridad aumenta en un %s." % _pct(d.contra_oscuridad)
 		"sol_turnos":
 			if d.sol_turnos <= 0:
 				return ""
-			return "El sol se queda en el cielo durante %d turnos: al empezar cada turno del lanzador vuelve a estallar sobre los enemigos de dentro con el %s del daño del hechizo, y los aliados que empiezan su turno dentro se curan un %s de su vida máxima." % [
-				d.sol_turnos, _pct(d.sol_golpe), _pct(d.sol_cura)]
+			return "El sol se queda en el cielo durante %d turnos: al empezar cada turno del lanzador vuelve a estallar sobre los enemigos de dentro e inflige %s, y los aliados que empiezan su turno dentro se curan un %s de su vida máxima." % [
+				d.sol_turnos, _TD.plano(d, d.sol_golpe, Elementos.Elemento.LUZ), _pct(d.sol_cura)]
 		"sol_limpia":
 			if not d.sol_limpia:
 				return ""
@@ -80,8 +81,8 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"quemadura_solar":
 			if not d.quemadura_solar:
 				return ""
-			return "Cada turno que un enemigo pasa dentro del sol gana 1 acumulación de Quemadura solar. Por cada acumulación, recibe un %s más de Daño de Luz y, al empezar su turno, un %s del daño del hechizo como Daño de Luz. Mientras la tenga, no puede estar en Sigilo. Cuando el sol se va, queda Lento durante 1 turno." % [
-				_pct(_TEst.QUEMA_CARGA), _pct(_TEst.QUEMA_POR_TURNO)]
+			return "Cada turno que un enemigo pasa dentro del sol gana 1 acumulación de Quemadura solar. Por cada acumulación, recibe un %s más de Daño de Luz y, al empezar su turno, recibe %s. Mientras la tenga, no puede estar en Sigilo. Cuando el sol se va, queda Lento durante 1 turno." % [
+				_pct(_TEst.QUEMA_CARGA), _TD.plano(d, _TEst.QUEMA_POR_TURNO, Elementos.Elemento.LUZ)]
 		"sol_crece":
 			if not d.sol_crece:
 				return ""
@@ -89,8 +90,8 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"luna_mediodia":
 			if not d.luna_mediodia:
 				return ""
-			return "Mientras el sol del lanzador está en el cielo, el hechizo pasa a ser Luna de mediodía (Oscuridad, 2 frases): una luna llena se queda durante %d turnos. Al empezar el turno del lanzador, los enemigos de dentro reciben un %s del daño del hechizo como Daño de Oscuridad, y los aliados de dentro tienen un %s más de esquiva. Si el sol sigue arriba, hay eclipse: los enemigos reciben además un %s como Daño de Luz y los aliados de dentro también se curan." % [
-				_TEst.TURNOS_LUNA, _pct(_TEst.LUNA_GOLPE), _pct(_TEst.COBIJO), _pct(_TEst.ECLIPSE_LUZ)]
+			return "Mientras el sol del lanzador está en el cielo, el hechizo pasa a ser Luna de mediodía (Oscuridad, 2 frases): una luna llena se queda durante %d turnos. Al empezar el turno del lanzador, los enemigos de dentro reciben %s, y los aliados de dentro tienen un %s más de esquiva. Si el sol sigue arriba, hay eclipse: los enemigos reciben además %s y los aliados de dentro también se curan." % [
+				_TEst.TURNOS_LUNA, _TD.plano(d, _TEst.LUNA_GOLPE, Elementos.Elemento.OSCURIDAD), _pct(_TEst.COBIJO), _TD.plano(d, _TEst.ECLIPSE_LUZ, Elementos.Elemento.LUZ)]
 		# --- LOS MANTOS (nodos_mantos.gd)
 		"manto_contra":
 			if d.manto_contra <= 0.0:
@@ -146,8 +147,8 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"forma_caida":
 			if d.forma_caida.size() < 2 or a.forma_caida.size() < 2:
 				return ""
-			return "Daño en el borde del círculo: %s → %s del daño de un golpe (en el centro, un %s)." % [
-				_pct(a.forma_caida[1]), _pct(d.forma_caida[1]), _pct(d.forma_caida[0])]
+			return "Daño en el borde del círculo: %s → %s del Ataque mágico del lanzador (en el centro, un %s)." % [
+				a._pct_am(float(a.forma_caida[1])), d._pct_am(float(d.forma_caida[1])), d._pct_am(float(d.forma_caida[0]))]
 		"forma_atrae":
 			return "Distancia a la que arrastra a los enemigos hacia el centro: %s → %s." % [_TRaras._dist(a.forma_atrae), _TRaras._dist(d.forma_atrae)]
 		"vor_debil":
@@ -165,11 +166,13 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"pozo_turnos", "pozo_golpe":
 			if d.pozo_turnos <= 0:
 				return ""
-			return "El pozo se queda abierto durante %d turnos: al empezar el turno del lanzador, arrastra a los enemigos de dentro, les inflige un %s del daño de un golpe y, con Dos pozos, los saca por el de salida." % [d.pozo_turnos, _pct(d.pozo_golpe)]
+			return "El pozo se queda abierto durante %d turnos: al empezar el turno del lanzador, arrastra a los enemigos de dentro, les inflige %s y, con Dos pozos, los saca por el de salida." % [d.pozo_turnos, _TD.golpe(d, d.pozo_golpe)]
 		"escupe", "escupe_px":
 			if d.escupe <= 0.0:
 				return ""
-			return "Al cerrarse el pozo, inflige un golpe más con el %s del daño de un golpe y lanza a los que quedan %s hacia fuera (con Dos pozos, por el de salida)." % [_pct(d.escupe), _TRaras._dist(d.escupe_px)]
+			# (12/12, el jefe: "pon el numero en porcentaje del daño magico"): un golpe de mas (nodos_voragine.mult)
+			return "Al cerrarse el pozo, inflige un golpe más de %s, y lanza a los que quedan %s hacia fuera (con Dos pozos, por el de salida)." % [
+				_TD.golpe(d, d.escupe), _TRaras._dist(d.escupe_px)]
 		"traga_escudos":
 			if not d.traga_escudos:
 				return ""

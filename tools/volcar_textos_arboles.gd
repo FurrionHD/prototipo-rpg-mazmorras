@@ -9,19 +9,20 @@ const Mejoras = preload("res://scripts/core/mejoras.gd")
 
 func _ready() -> void:
 	var out: PackedStringArray = []
-	var dir := DirAccess.open("res://resources/spells")
+	var carpeta: String = "res://resources/abilities/" if OS.get_environment("HABILIDADES") == "1" else "res://resources/spells/"
+	var dir := DirAccess.open(carpeta)
 	var nombres: Array = []
 	for f in dir.get_files():
 		if f.ends_with(".tres"):
 			nombres.append(f)
 	nombres.sort()
 	for f in nombres:
-		var base = load("res://resources/spells/" + f)
-		if not (base is SpellData) or base.arbol.is_empty():
+		var base = load(carpeta + f)
+		if not ("arbol" in base) or base.arbol.is_empty():
 			continue
 		out.append("=".repeat(90))
 		out.append("%s  (%s)" % [base.nombre, f])
-		out.append("DESCRIPCION: " + String(base.descripcion_mecanica()).replace("\n", " / "))
+		out.append("DESCRIPCION: " + _desc(base).replace("\n", " / "))
 		for n in base.arbol:
 			if String(n.id).begins_with("linea_"):
 				continue
@@ -35,10 +36,14 @@ func _ready() -> void:
 				ultimo = n
 		var rama: Array = UI_ARBOL.camino_hasta(base, ultimo, []) + [ultimo]
 		var montada = Mejoras.montar(base, rama.map(func(n): return String(n.id)))
-		out.append("CON NODOS (" + ", ".join(rama.map(func(n): return String(n.nombre))) + "): " + String(montada.descripcion_mecanica()).replace("\n", " / "))
-	var ruta: String = ProjectSettings.globalize_path("res://material/textos_arboles.txt")
+		out.append("CON NODOS (" + ", ".join(rama.map(func(n): return String(n.nombre))) + "): " + _desc(montada).replace("\n", " / "))
+	var ruta: String = ProjectSettings.globalize_path("res://material/textos_arboles%s.txt" % ("_habilidades" if OS.get_environment("HABILIDADES") == "1" else ""))
 	var fa := FileAccess.open(ruta, FileAccess.WRITE)
 	fa.store_string("\n".join(out))
 	fa.close()
 	print("VOLCADO: ", ruta, " (", out.size(), " lineas)")
 	get_tree().quit(0)
+
+
+func _desc(r: Resource) -> String:
+	return String(r.descripcion_mecanica()) if r is SpellData else String(r.resumen())

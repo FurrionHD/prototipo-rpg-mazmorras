@@ -126,7 +126,25 @@ static func efecto_legible(id: int, mult: float = 0.0, escala: float = 1.0) -> S
 	# acumulacion (el chip ya enseña el total): sin decirlo, la ficha ponia -5 % y el chip -10 % del mismo Pegajoso.
 	if not partes.is_empty():
 		return " · ".join(partes) + (" por acumulación" if int(d.get("max_stacks", 1)) > 1 else "")
+	# (12/12) los que no tenian que decir (salian sin explicar en el bloque de las descripciones), mirados en el codigo
+	if bool(d.get("derriba", false)):   # Combatant: se levanta al llegarle el turno; ataque_enemigo: todo le entra por la espalda
+		return "pierde su siguiente turno levantándose, y todos los golpes que recibe cuentan como por la espalda"
+	if bool(d.get("desarmado", false)):   # Combatant.desarmado()
+		return "no puede usar sus habilidades de arma; sus hechizos, sí"
+	if float(d.get("stun_prob_mult", 0.0)) > 1.0:   # Electrizado: Combatant (prob de aturdir que recibe)
+		return "la probabilidad base de que le sumen cargas a la barra de Aturdido aumenta en un %d %%" % roundi((float(d["stun_prob_mult"]) - 1.0) * 100.0)
+	var amp: Dictionary = load("res://scripts/core/elements.gd").AMPLIFICA_POR_ESTADO.get(id, {})   # Mojado: +50 % de Rayo
+	if not amp.is_empty():
+		var partes_a: Array = []
+		for el in amp:
+			partes_a.append("un %d %% más de Daño de %s" % [roundi((float(amp[el]) - 1.0) * 100.0), load("res://scripts/core/elements.gd").nombre(el)])
+		return "recibe " + " y ".join(PackedStringArray(partes_a))
 	if bool(d.get("is_stun", false)):
+		# (12/12, el jefe: "esto es mentira, especifica que hace el Miedo, di que tiene prob de disiparse") Combatant:
+		# al llegarle el turno tira disipa_prob ANTES de perderlo: si sale, se le quita y actua con normalidad.
+		if float(d.get("disipa_prob", 0.0)) > 0.0:
+			return "pierde sus turnos, pero al empezar cada uno tiene un %d %% de probabilidad de que se le pase y actuar con normalidad" % roundi(
+				float(d["disipa_prob"]) * 100.0)
 		return "no puede actuar"
 	if bool(d.get("dot", false)):
 		return "recibe daño al comienzo de cada turno"
@@ -141,7 +159,7 @@ static func efecto_legible(id: int, mult: float = 0.0, escala: float = 1.0) -> S
 	if bool(d.get("enrosca", false)):
 		return "no puede moverse ni hacer nada más que pasar el turno"
 	if bool(d.get("pega", false)):
-		return "se le pega y le quita vida en cada turno"
+		return "se le adhiere y le quita vida en cada turno"
 	if float(d.get("paralisis", 0.0)) > 0.0:
 		return "puede perder cada uno de sus turnos"
 	if float(d.get("picor", 0.0)) > 0.0:
@@ -149,8 +167,10 @@ static func efecto_legible(id: int, mult: float = 0.0, escala: float = 1.0) -> S
 	if bool(d.get("sin_objetos", false)):
 		return "no puede usar objetos"
 	if float(d.get("seguimiento_pct", 0.0)) > 0.0:
-		return "acompaña cada ataque del aliado al que escolta con un golpe del %d %% de su propio Ataque como Daño Físico" % roundi(
-			float(d["seguimiento_pct"]) * 100.0)
+		# (12/12, el jefe: "escolta es un porcentaje del daño del basico y aplica el basico como tal"): muertes.gd lo
+		# resuelve como un BASICO por ese %. 'mult' > 0 = el % que le da la habilidad (Entrada fuerte).
+		return "acompaña cada ataque del aliado al que escolta con un ataque básico que inflige un %d %% de su daño" % roundi(
+			(mult if mult > 0.0 else float(d["seguimiento_pct"])) * 100.0)
 	return ""
 
 
