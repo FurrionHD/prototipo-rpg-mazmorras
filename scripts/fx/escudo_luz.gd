@@ -106,11 +106,23 @@ func romper() -> void:
 		_soltar_pluma(i % 2 == 0)
 
 
+# (12/12, el jefe: "salen de las puntas de las alas hacia fuera y caen lentamente ondulando hacia el suelo")
+const VIDA_PLUMA := 2.6
 func _soltar_pluma(izq: bool) -> void:
 	var lado: float = -1.0 if izq else 1.0
-	var hombro: Vector2 = Vector2(cuerpo.get_center().x + lado * cuerpo.size.x * 0.35, cuerpo.position.y + cuerpo.size.y * 0.3)
-	_plumas.append({"p": hombro + Vector2(lado * _rng.randf_range(4.0, 12.0), _rng.randf_range(-4.0, 6.0)),
-		"v": Vector2(lado * _rng.randf_range(8.0, 22.0), _rng.randf_range(-18.0, -6.0)), "t": 0.0, "giro": _rng.randf_range(0.0, TAU)})
+	var i: int = _rng.randi_range(0, 2)   # de las puntas de las plumas largas
+	var punta: Vector2 = _punta_ala(lado, i)
+	_plumas.append({"p": punta, "v": Vector2(lado * _rng.randf_range(14.0, 26.0), _rng.randf_range(-14.0, -4.0)),
+		"t": 0.0, "giro": _rng.randf_range(-0.5, 0.5), "fase": _rng.randf_range(0.0, TAU),
+		"suelo": cuerpo.end.y + _rng.randf_range(-2.0, 3.0), "lado": lado})
+
+
+func _punta_ala(lado: float, i: int) -> Vector2:
+	var hombro: Vector2 = Vector2(cuerpo.get_center().x + lado * cuerpo.size.x * 0.3, cuerpo.position.y + cuerpo.size.y * 0.28)
+	var ang: float = deg_to_rad(-60.0 + 22.0 * float(i)) + 0.06 * sin(_t * 1.8) * float(i)
+	var dv := Vector2(cos(ang) * lado, sin(ang) + 0.35).normalized()
+	var largo: float = cuerpo.size.y * 0.75 * (0.55 + 0.45 * fuerza) * (1.0 - 0.13 * float(i))
+	return hombro + Vector2(lado * 1.5, float(i) * 1.2) + dv * largo
 
 
 func _process(delta: float) -> void:
@@ -126,9 +138,17 @@ func _process(delta: float) -> void:
 	_destello = maxf(0.0, _destello - delta * 4.0)
 	for p in _plumas:
 		p["t"] = float(p["t"]) + delta
-		p["v"] = (p["v"] as Vector2) + Vector2(0.0, 30.0 * delta)   # caen
-		p["p"] = (p["p"] as Vector2) + (p["v"] as Vector2) * delta
-	_plumas = _plumas.filter(func(p): return float(p["t"]) < 0.9)
+		var v: Vector2 = p["v"]
+		v.x = move_toward(v.x, 0.0, 22.0 * delta)          # el empujon de salir se frena
+		v.y = move_toward(v.y, 11.0, 26.0 * delta)          # y cae despacio, como una pluma
+		p["v"] = v
+		var pos: Vector2 = p["p"]
+		if pos.y < float(p["suelo"]):
+			var vaiven: float = sin(float(p["t"]) * 3.2 + float(p["fase"]))   # ondula de lado a lado
+			pos += (v + Vector2(vaiven * 16.0, -absf(vaiven) * 4.0)) * delta
+			p["giro"] = vaiven * 0.9                                           # y se mece al ondular
+			p["p"] = Vector2(pos.x, minf(pos.y, float(p["suelo"])))
+	_plumas = _plumas.filter(func(p): return float(p["t"]) < VIDA_PLUMA)
 	if _rompe_t >= 0.0:
 		_rompe_t += delta
 		if _rompe_t > T_ROMPE and _plumas.is_empty():
@@ -148,7 +168,8 @@ func _dibujar(capa: Node2D) -> void:
 	if vida > 0.0:
 		_halo(capa, vida)
 	for p in _plumas:
-		_pluma(capa, p["p"], float(p["giro"]) + float(p["t"]) * 5.0, 1.0 - float(p["t"]) / 0.9, 3.5)
+		var tt: float = float(p["t"])
+		_pluma(capa, p["p"], float(p["giro"]), clampf((VIDA_PLUMA - tt) / 0.6, 0.0, 1.0) * clampf(tt / 0.12, 0.0, 1.0), 4.0)
 	if _destello > 0.0:
 		BarridoAire.brillo(capa, cuerpo.get_center(), cuerpo.size.y * 0.7, Color(LUZ, 0.55 * _destello))
 
@@ -195,6 +216,8 @@ func _ala(capa: Node2D, lado: float, vida: float) -> void:
 
 
 func _pluma(capa: Node2D, p: Vector2, giro: float, a: float, largo: float) -> void:
+	# pluma dorada tumbada (cae de lado), con el canon claro en medio
 	var dv := Vector2(cos(giro), sin(giro)) * largo
-	var lado := dv.orthogonal().normalized() * 1.2
-	Poligono.relleno(capa, PackedVector2Array([p - dv, p + lado, p + dv, p - lado]), Color(LUZ, 0.9 * a))
+	var lado := dv.orthogonal().normalized() * 1.6
+	Poligono.relleno(capa, PackedVector2Array([p - dv, p + lado - dv * 0.2, p + dv, p - lado - dv * 0.2]), Color(LUZ_DORADA, 0.95 * a))
+	Poligono.relleno(capa, PackedVector2Array([p - dv * 0.9, p + lado * 0.35, p + dv * 0.8, p - lado * 0.35]), Color(LUZ, 0.9 * a))

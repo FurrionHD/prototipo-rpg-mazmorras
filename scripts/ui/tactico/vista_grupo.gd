@@ -52,8 +52,10 @@ func pintar_escudos_agua(soltar: bool = false) -> void:
 		if soltar:
 			EscudoAgua.quitar(cu)
 			_TEscudoLuz.quitar(cu)
-		elif c.escudo_luz and c.agua_vista() > 0.0 and c.is_alive():
-			# (06/12) EL ESCUDO DE LUZ (Luz restauradora): halo y alas (escudo_luz.gd), en vez de la burbuja.
+		elif (c.escudo_luz or preload("res://scripts/ui/magia/nodos_mantos.gd").elem_escudo(c) == Elementos.Elemento.LUZ) \
+				and c.agua_vista() > 0.0 and c.is_alive():
+			# (06/12) EL ESCUDO DE LUZ (Luz restauradora): halo y alas (escudo_luz.gd), en vez de la burbuja. (12/12) TODOS
+			# los escudos de luz (el del Manto aureo tambien): el jefe, "aplicarlo a todos los escudos de luz".
 			EscudoAgua.quitar(cu)
 			var m_l = cu.get("_muneco")
 			var r_l: Rect2 = Mod._TFormasGolpe.rect_dibujo_entero(m_l) if m_l is Node2D else Rect2()

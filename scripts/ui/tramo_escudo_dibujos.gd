@@ -4,15 +4,18 @@ extends RefCounted
 
 static var version: int = 6   # (11/12, el jefe: "si asi esta bien": el 6 Vivo, rayo en diagonal)
 
-const CLARO := [Color(1.0, 0.92, 0.55), Color(1.0, 1.0, 0.8), Color(0.85, 0.97, 1.0)]
-const MEDIO := [Color(1.0, 0.6, 0.15), Color(1.0, 0.88, 0.25), Color(0.35, 0.7, 1.0)]
-const OSCURO := [Color(0.62, 0.16, 0.06), Color(0.55, 0.42, 0.05), Color(0.08, 0.25, 0.62)]
+# (12/12) el 4.o: LUZ (blanco dorado palido: el dorado fuerte es la costra de ambar)
+const CLARO := [Color(1.0, 0.92, 0.55), Color(1.0, 1.0, 0.8), Color(0.85, 0.97, 1.0), Color(1.0, 1.0, 0.97)]
+const MEDIO := [Color(1.0, 0.6, 0.15), Color(1.0, 0.88, 0.25), Color(0.35, 0.7, 1.0), Color(1.0, 0.9, 0.62)]
+const OSCURO := [Color(0.62, 0.16, 0.06), Color(0.55, 0.42, 0.05), Color(0.08, 0.25, 0.62), Color(0.78, 0.62, 0.32)]
 
 
 # dibujo: 1 llamas (fuego), 2 rayos, 3 olas (agua). Pinta TODO el tramo (fondo incluido).
 static func pintar(c: Control, r: Rect2, dibujo: int, _brillo: Color, t: float, ver: int = -1) -> void:
-	var k: int = clampi(dibujo - 1, 0, 2)
+	var k: int = clampi(dibujo - 1, 0, 3)
 	var v: int = ver if ver > 0 else version
+	if k == 3:   # la luz solo tiene el Vivo
+		v = 6
 	_fondo(c, r, k)
 	match v:
 		1: _particulas(c, r, k, t)
@@ -215,7 +218,8 @@ static func _vivo(c: Control, r: Rect2, k: int, t: float) -> void:
 	match k:
 		0: _vivo_fuego(c, r, t)
 		1: _vivo_rayo(c, r, t)
-		_: _vivo_agua(c, r, t)
+		2: _vivo_agua(c, r, t)
+		_: _vivo_luz(c, r, t)
 	c.draw_rect(Rect2(r.position.x + 1.0, r.position.y + 1.0, r.size.x - 2.0, 1.0), Color(1, 1, 1, 0.35))   # reflejo
 	c.draw_rect(Rect2(r.position.x, r.end.y - 1.0, r.size.x, 1.0), Color(OSCURO[k].darkened(0.4), 0.9))
 
@@ -334,3 +338,32 @@ static func _vivo_agua(c: Control, r: Rect2, t: float) -> void:
 		if i % 3 == 0 and f > 0.7:
 			var g: float = (f - 0.7) / 0.3
 			c.draw_rect(Rect2(x2 + 1.0, r.position.y - 1.0 - floorf(sin(g * PI) * 4.0), 1.0, 1.0), Color(CLARO[2], 0.9))
+
+
+# (12/12) LUZ: haces de luz en diagonal que barren despacio (como rayos de sol entrando), un latido de brillo, destellos en
+# cruz que se encienden y se apagan, y plumitas de luz que se escapan por arriba.
+static func _vivo_luz(c: Control, r: Rect2, t: float) -> void:
+	var h: int = int(r.size.y)
+	var late: float = 0.5 + 0.5 * sin(t * 2.2)
+	for xi in range(int(r.position.x), int(r.end.x)):
+		for y in h:
+			var d: float = float(xi) + float(y) * 0.7   # en diagonal
+			var haz: float = maxf(sin(d * 0.21 - t * 1.6), 0.0) * 0.7 + maxf(sin(d * 0.09 + t * 0.9 + 1.0), 0.0) * 0.5
+			var a: float = snappedf(clampf(haz * (0.55 + 0.25 * late), 0.0, 1.0), 0.25)
+			if a > 0.0:
+				c.draw_rect(Rect2(xi, r.position.y + y, 1.0, 1.0), Color(CLARO[3], a))
+	for i in int(r.size.x / 9.0) + 1:   # destellos en cruz
+		var f: float = fmod(t * (0.5 + _hash(i) * 0.4) + _hash(i + 5), 1.0)
+		if f > 0.35:
+			continue
+		var b: float = sin(f / 0.35 * PI)
+		var p := Vector2(r.position.x + floorf(_hash(i + 2) * r.size.x), r.position.y + floorf(_hash(i + 7) * maxf(r.size.y - 1.0, 1.0)))
+		c.draw_rect(Rect2(p, Vector2.ONE), Color(1, 1, 1, b))
+		if b > 0.6:
+			for o in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+				c.draw_rect(Rect2(p + o, Vector2.ONE), Color(1, 1, 0.9, 0.6 * b))
+	for i in int(r.size.x / 7.0) + 1:   # plumitas de luz que se escapan por arriba, meciendose
+		var f2: float = fmod(t * (0.45 + _hash(i + 11) * 0.3) + _hash(i + 13), 1.0)
+		var x2: float = r.position.x + floorf(_hash(i + 17) * r.size.x) + floorf(sin(t * 2.0 + i) * 2.0)
+		var y2: float = r.position.y + 1.0 - floorf(f2 * 6.0)
+		c.draw_rect(Rect2(x2, y2, 1.0, 2.0), Color(MEDIO[3], 1.0 - f2))

@@ -772,6 +772,38 @@ _arbol_manto("manto_marea", "Que la marea cubra a todos los que luchan a mi lado
              1.10)
 
 
+
+# ------------------------------------------------------------------ MANTO AUREO (legendaria; memoria arboles-magia-manto-aureo, 12/12)
+# El esqueleto de los Mantos con numeros de legendaria (base 25 %, 15 golpes, 15 % de Vulnerable) y lo suyo de luz: FARO (propio,
+# Nv4 de A, el que aguanta) y los TRES finales COMUNES del Nv5 (el jefe: "los 3"): Escudo de luz | Renace | Mediodia.
+def _fin_aureo(s):
+    return [N("escudo_de_luz_" + s, "Escudo de luz", "Antes del primer golpe, el mediodía ya te cubre.",
+              {"manto_escudo": ("set", 0.40)}, 0.375),
+            N("renace_" + s, "Renace", "Lo que no tiene sombra no se queda en el suelo.", {"manto_renace": ("set", 0.25)}, 0.375),
+            N("mediodia_" + s, "Mediodía", "Cuando el manto se va, se va en un destello.",
+              {"filo_final": ("set", 6), "filo_final_mult": ("set", 0.80)}, 0.5)]
+
+
+def _agarra_aureo(s):
+    return N("agarra_mejor_" + s, "Agarra mejor", "La luz deja al descubierto lo que toca.", {"imbue_prob": ("set", 0.30)}, 0.625)
+
+
+ARBOLES["manto_aureo"] = _arbol_magia(
+    [N("manto_hondo", "Manto hondo", "El mediodía se te mete bajo la piel.",
+       {"imbue_pct": ("set", 0.40), "filo_mult": ("set", 1.2)}, 0.375),   # x1,2 PARA SIEMPRE (a uno solo)
+     [_agarra_aureo("a"), N("mas_usos", "Más usos", "El mediodía tarda más en irse.", {"imbue_usos": ("set", 22)}, 0.25)],
+     [N("contragolpe", "Contragolpe", "Al que te toca, le toca a él.", {"manto_contra": ("set", 0.30)}, 0.5),
+      N("faro", "Faro", "Lo oscuro viene a por ti... y se lleva menos de lo que esperaba.", {"manto_faro": ("set", 0.15)}, 0.5)],
+     _fin_aureo("a")],
+    [N("manto_para_el_grupo", "Manto para el grupo", "Que lo lleven todos los que luchan a tu lado.",
+       {"filo_grupo": ("set", 60.0), "imbue_usos": ("set", 12), "coste_mana": ("mult", 1.5),
+        "frases": ("add", ["Que el mediodía nos alcance a todos los que luchan a mi lado"])}, 0.0),
+     [_agarra_aureo("b"), N("velocidad", "Velocidad", "La luz también va en las piernas.", {"imbue_spd_mult": ("set", 1.10)}, 0.5)],
+     [N("piel_de_luz", "Piel de luz", "La luz ya no te hace nada.", {"manto_piel": ("set", 0.25)}, 0.5),
+      N("aura", "Aura", "Estar a tu lado ya deslumbra.", {"manto_aura": ("set", 0.15)}, 0.5)],
+     _fin_aureo("b")])
+MAGIAS.add("manto_aureo")
+
 # ------------------------------------------------------------------ VORAGINE DE SOMBRA (memoria arboles-magia-voragine, 11/12)
 # El jefe con el dibujo de tools/dibujo_arbol.py: "si programa la voragine". A POZO ESTRECHO (aprieta) | B DOS POZOS (la
 # Oracion larga original: entrada y salida). Comunes del Nv5: Escupe | Se traga los escudos. Lo nuevo lo hace

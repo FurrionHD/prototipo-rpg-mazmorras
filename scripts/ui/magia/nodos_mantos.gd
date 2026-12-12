@@ -9,6 +9,7 @@
 #   turno_enemigo()     charcos.turno_enemigo: el AURA a los pegados
 #   final()             nodos_filos._soltar: ESTALLA AL ACABARSE (filo_final 6)
 #   quitar()            nodos_filos.al_agotarse: se va lo suyo
+# (12/12) MANTO AUREO (legendaria): FARO (amenaza x3 y recibe menos) y RENACE (Combatant.renace: se levanta una vez).
 # Sin class_name: se usa por preload.
 # ============================================================
 extends RefCounted
@@ -19,6 +20,9 @@ const META_ESCUDO := &"escudo_manto"   # en el portador: el elemento de su escud
 const META_HOGUERA := &"manto_hoguera"   # (La hoguera no arde) en Combatant.apply_status: si le intentan quemar, Hoguera
 const PIEL_CONTRA_IMBUIDO := 0.8   # lo que ya resiste un imbuido de su elemento (Elementos.INTENSIDAD_IMBUIDO: x0,8)
 const ESTALLA_RADIO := 60.0
+const FARO_AMENAZA := 3.0
+const META_FARO := &"manto_faro"     # en el portador: su amenaza_gen de antes del Faro (para devolversela)
+const PESO_RENACE := 0.5             # el evento ARBOL_MANTO con este peso es el destello de Renace (1 = el estallido)
 
 
 static func es_manto(spell: SpellData) -> bool:
@@ -32,6 +36,15 @@ static func al_poner(p, spell: SpellData, q: Combatant) -> void:
 	q.set_meta(META_MANTO, {"spell": spell, "elem": elem, "estado": spell.imbue_estado})
 	if spell.manto_hoguera:
 		q.set_meta(META_HOGUERA, true)
+	# FARO: genera mas amenaza (los enemigos le prefieren) mientras lo lleva.
+	if spell.manto_faro > 0.0:
+		if not q.has_meta(META_FARO):
+			q.set_meta(META_FARO, q.amenaza_gen)
+		q.amenaza_gen = float(q.get_meta(META_FARO)) * FARO_AMENAZA
+	# RENACE: si cae, se levanta una vez (Combatant.take_damage) y el manto se gasta.
+	if spell.manto_renace > 0.0:
+		q.renace = spell.manto_renace
+		q.al_renacer = func(c: Combatant) -> void: _renacio(p, c)
 	# ESCUDO DEL ELEMENTO: la capa de escudo de siempre (la del agua de la Marea), marcada con su elemento.
 	if spell.manto_escudo > 0.0 and q.runa_escudo_agua < q.max_hp * spell.manto_escudo:
 		q.runa_escudo_agua = q.max_hp * spell.manto_escudo
@@ -50,6 +63,20 @@ static func quitar(q: Combatant) -> void:
 	for m in [META_MANTO, META_HOGUERA]:
 		if q.has_meta(m):
 			q.remove_meta(m)
+	if q.has_meta(META_FARO):
+		q.amenaza_gen = float(q.get_meta(META_FARO))
+		q.remove_meta(META_FARO)
+	q.renace = 0.0
+
+
+# RENACE: acaba de levantarse (Combatant.take_damage ya le ha puesto la vida). El destello y el manto se gasta.
+static func _renacio(p, c: Combatant) -> void:
+	p._log_extra("☀ ¡%s cae... y RENACE con %s de vida! El manto se gasta." % [c.nombre, p._n(c.current_hp)])
+	_dibujar_estallido(p, c, Elementos.Elemento.LUZ, PESO_RENACE)
+	c.imbue_usos = 1
+	if c.consumir_imbue():
+		p.magia.nodos_magia.filos.al_agotarse(c)
+	quitar(c)
 
 
 static func _manto(q: Combatant) -> Dictionary:
@@ -61,6 +88,9 @@ static func antes_de_encajar(t: Combatant, dmg: float, elem: int) -> float:
 	if t == null or dmg <= 0.0:
 		return dmg
 	var m: Dictionary = _manto(t)
+	# FARO: le entra menos.
+	if not m.is_empty() and (m["spell"] as SpellData).manto_faro > 0.0:
+		dmg *= 1.0 - (m["spell"] as SpellData).manto_faro
 	# PIEL DEL ELEMENTO: su elemento casi no le entra (de lo que ya resistia el imbuido a esto).
 	if not m.is_empty() and elem == int(m["elem"]) and (m["spell"] as SpellData).manto_piel > 0.0:
 		dmg *= (m["spell"] as SpellData).manto_piel / PIEL_CONTRA_IMBUIDO
@@ -159,21 +189,24 @@ static func final(p, spell: SpellData, st: Dictionary) -> void:
 
 # (11/12, el jefe: "1 en todos") anillo de fuego / descarga / ola, desde sus pies hasta ESTALLA_RADIO. (12/12) VIAJA COMO UN
 # GOLPE (Estilo.ARBOL_MANTO, su elemento en "elem"): lo pinta cada pantalla en pasivas_vista (dibujar_estallido), no la sala.
-static func _dibujar_estallido(p, q: Combatant, elem: int) -> void:
-	p.efectos._fx_golpe(q, q, 0.0, false, false, elem, CombatFX.Estilo.ARBOL_MANTO, 1.0, true)
+static func _dibujar_estallido(p, q: Combatant, elem: int, peso: float = 1.0) -> void:
+	p.efectos._fx_golpe(q, q, 0.0, false, false, elem, CombatFX.Estilo.ARBOL_MANTO, peso, true)
 	if p._fx != null and not p._fx.ocupada() and not p._fx._cola.is_empty():   # (fuera de un golpe: que salga ya)
 		p._fx.arrancar_cola()
 		p.espejo.impactos_red._soltar_impactos_red()
 
 
 # En la pantalla del jugador (pasivas_vista), al llegarle el evento: a cada enemigo vivo de su radio, desde sus pies.
-static func dibujar_estallido(p, arena: Node2D, q: Combatant, elem: int, semilla: int) -> void:
+static func dibujar_estallido(p, arena: Node2D, q: Combatant, elem: int, semilla: int, peso: float = 1.0) -> void:
 	var pies: Vector2 = p.turno_mapa.pies_de(q)
 	var objetivos: Array = []
-	for e in (p._enemies if p._aliados.has(q) else p._aliados):
+	var renace: bool = absf(peso - PESO_RENACE) < 0.05   # Renace: el destello sin ir a nadie
+	for e in ([] if renace else (p._enemies if p._aliados.has(q) else p._aliados)):
 		if (e as Combatant).is_alive() and p.turno_mapa.cuerpo_de(e) != null and p.turno_mapa.hueco_entre(e, q) <= ESTALLA_RADIO:
 			objetivos.append(p.turno_mapa.pies_de(e) - pies)
-	_TEstalla.crear(arena, pies, elem, 1, objetivos, semilla)
+	var fx = _TEstalla.crear(arena, pies, elem, 1, objetivos, semilla)
+	if renace:
+		fx.levitar(p.turno_mapa.cuerpo_de(q))   # se eleva un poco y se posa suave
 
 
 # EL ELEMENTO DE CADA ESCUDO (11/12, el jefe: "si es elemental lo es siempre"): TODO escudo es de un elemento, se ve

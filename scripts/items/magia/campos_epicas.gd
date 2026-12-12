@@ -61,6 +61,8 @@ extends Resource
 @export var manto_piel: float = 0.0         # PIEL DEL ELEMENTO: lo que le entra de su elemento (0,25 = -75 %)
 @export var manto_hoguera: bool = false     # LA HOGUERA NO ARDE (brasas): si le intentan quemar, Hoguera (+10 % 2 turnos)
 @export var manto_escudo: float = 0.0       # ESCUDO DEL ELEMENTO: parte de la vida max al ponerselo
+@export var manto_faro: float = 0.0         # FARO (Manto aureo): lo que recibe de MENOS; y genera x3 de amenaza (nodos_mantos)
+@export var manto_renace: float = 0.0       # RENACE (Manto aureo): si cae, se levanta UNA vez con esto de su vida; el manto se gasta
 
 # --- VORAGINE DE SOMBRA (memoria arboles-magia-voragine; lo hace scripts/ui/magia/nodos_voragine.gd). El Pozo estrecho, el
 # Remolino ancho, Mas vueltas y el Silencio van por campos que ya existian (forma_radio, forma_caida, forma_atrae, hits,

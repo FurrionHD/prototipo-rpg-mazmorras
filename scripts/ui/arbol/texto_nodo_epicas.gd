@@ -115,6 +115,15 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 				return ""
 			return "Al ponérselo, un escudo de %s del %s de su vida máxima: el daño de %s solo lo gasta a la mitad, y al que lo rompe le pone %s. Dura hasta que se rompe o acaba la pelea." % [
 				Elementos.nombre(d.elemento), _pct(d.manto_escudo), Elementos.nombre(d.elemento), preload("res://scripts/ui/arbol/texto_nodo_raras.gd")._estado(d)]
+		"manto_faro":
+			if d.manto_faro <= 0.0:
+				return ""
+			return "Los enemigos prefieren atacar al portador (genera ×%s de amenaza) y le entra un %s menos de daño mientras lo lleva." % [
+				_num(preload("res://scripts/ui/magia/nodos_mantos.gd").FARO_AMENAZA), _pct(d.manto_faro)]
+		"manto_renace":
+			if d.manto_renace <= 0.0:
+				return ""
+			return "Si el portador cae mientras lo lleva, se levanta UNA vez con el %s de su vida, y el manto se gasta." % _pct(d.manto_renace)
 		"imbue_spd_mult":
 			return "Mientras lo llevan, Velocidad +%s." % _pct(d.imbue_spd_mult - 1.0)
 		# --- LA VORAGINE DE SOMBRA (nodos_voragine.gd)

@@ -73,6 +73,35 @@ PROPUESTAS = {
                                         "como daño del elemento y 1 carga de su estado a cada enemigo. Brasas: anillo de "
                                         "fuego; centellas: descarga; marea: ola que empuja.", "comun")],
     },
+    "manto_aureo": {
+        "raiz": ("Manto áureo (legendaria, luz)", "A uno de los tuyos (tú incluido): 15 golpes (también entre peleas), "
+                 "+25 % de su Ataque como daño de LUZ por golpe, 15 % de Vulnerable. Afinidad FUERTE: resiste mucho la luz "
+                 "y la oscuridad le pega bastante más. 19 de maná, 3 frases. (El árbol de los Mantos, con números de "
+                 "legendaria y lo suyo de luz.)"),
+        "A": {"titulo": "A  MANTO HONDO (a uno: el que aguanta)", "color": (240, 200, 90),
+              "nv2": ("Manto hondo", "25 % → 40 % del Ataque por golpe. ×1,2 para siempre (pilla a uno)."),
+              "nv3": [("Agarra mejor", "Vulnerable: 15 % → 30 %."),
+                      ("Más usos", "15 → 22 golpes.")],
+              "nv4": [("Contragolpe", "Al que te pega cuerpo a cuerpo le devuelves un 30 % de ese golpe como daño de "
+                                      "luz y 1 carga de Vulnerable (1 vez por acción enemiga)."),
+                      ("FARO (propio)", "«Lo oscuro viene con más ganas»: los enemigos prefieren atacarle (amenaza ×3) "
+                                        "y él recibe un 15 % menos de daño mientras lo lleva.")],
+              "nv5": None},
+        "B": {"titulo": "B  MANTO PARA EL GRUPO (Oración larga)", "color": (110, 170, 230),
+              "nv2": ("Manto para el grupo", "+1 frase («Que el mediodía nos alcance a todos los que luchan a mi lado»), "
+                                             "maná ×1,5: a TODOS los tuyos a 60, 12 golpes cada uno."),
+              "nv3": [("Agarra mejor", "Vulnerable: 15 % → 30 %."),
+                      ("Velocidad", "Mientras lo llevan, Velocidad +10 %.")],
+              "nv4": [("Piel de luz", "La luz casi no les entra (-75 %) y no les pueden poner Vulnerable."),
+                      ("Aura", "Los enemigos pegados a ellos (a 40) reciben al empezar su turno un 15 % de su Ataque "
+                               "como daño de luz.")]},
+        "nv5": [("Escudo de luz", "Al ponérselo, un ESCUDO de luz del 40 % de su vida máxima: la luz lo gasta a la mitad "
+                                  "y al que lo rompe le pone Vulnerable. Dura hasta que se rompe o acaba la pelea.", "comun"),
+                ("Renace", "Si cae mientras lo lleva, se levanta UNA vez con el 25 % de su vida en un destello de luz, "
+                           "y el manto se gasta.", "comun"),
+                ("Mediodía", "Al acabarse (o al volver a ponérselo) estalla en un destello alrededor (a 60): 80 % de su "
+                             "Ataque como daño de luz y Vulnerable a cada enemigo.", "comun")],
+    },
     "voragine_sombra": {
         "raiz": ("Vorágine de sombra", "Un pozo donde eliges (hasta 180), radio 100: 3 tirones-golpe de oscuridad a todos "
                  "los de dentro (×0,4 en el centro, ×0,03 en el borde) y los JUNTA hacia el centro (60). 45 % de Débil "
@@ -143,9 +172,13 @@ def dibujar(clave):
     y = SEP_Y
     # Titulos de rama
     puestos = []
-    xs = [[centro], [x_a, x_b], x_col, x_col, [x_a, x_b] if len(p["nv5"]) == 2 else [centro]]
+    nv5_rama = len(p["nv5"]) == 4   # (12/12) un Nv5 distinto en cada rama: [A1, A2, B1, B2]
+    tres = [centro - W_CAJA - SEP_X, centro, centro + W_CAJA + SEP_X]   # (12/12) tres comunes en el Nv5
+    xs = [[centro], [x_a, x_b], x_col, x_col, x_col if nv5_rama else
+          (tres if len(p["nv5"]) == 3 else ([x_a, x_b] if len(p["nv5"]) == 2 else [centro]))]
     colores = [[(220, 200, 120)], [p["A"]["color"], p["B"]["color"]],
-               [p["A"]["color"]] * 2 + [p["B"]["color"]] * 2, [p["A"]["color"]] * 2 + [p["B"]["color"]] * 2, [COMUN] * 2]
+               [p["A"]["color"]] * 2 + [p["B"]["color"]] * 2, [p["A"]["color"]] * 2 + [p["B"]["color"]] * 2,
+               [p["A"]["color"]] * 2 + [p["B"]["color"]] * 2 if nv5_rama else [COMUN] * len(p["nv5"])]
     niveles = ["", "Nv2", "Nv3", "Nv4", "Nv5"]
     for i, fila in enumerate(filas):
         if i == 1:
@@ -168,7 +201,11 @@ def dibujar(clave):
         col = p[rama]["color"]
         bus([puestos[1][k]], puestos[2][2 * k:2 * k + 2], col)
         bus(puestos[2][2 * k:2 * k + 2], puestos[3][2 * k:2 * k + 2], col)
-    bus(puestos[3], puestos[4], LINEA)
+    if nv5_rama:
+        for k, rama in enumerate(["A", "B"]):
+            bus(puestos[3][2 * k:2 * k + 2], puestos[4][2 * k:2 * k + 2], p[rama]["color"])
+    else:
+        bus(puestos[3], puestos[4], LINEA)
     # Los titulos de rama, encima de las lineas y con su fondo.
     for x_t, rama in ((x_a, "A"), (x_b, "B")):
         caja_t = d.textbbox((x_t, y_tit), p[rama]["titulo"], font=_f(20, True))

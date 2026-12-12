@@ -421,6 +421,9 @@ var amenaza: Dictionary = {}
 # Cuanta amenaza genera ESTE (si es de los tuyos) por cada punto que pega o cura: la del escudo que lleve
 # (ShieldData.amenaza_mult: 2,5 / 3,25 / 4), 1 sin escudo. Lo pone Game al montar su combatiente.
 var amenaza_gen: float = 1.0
+# (12/12) RENACE (Manto aureo, nodos_mantos): si cae con esto > 0, se levanta con esa parte de su vida (una vez) y avisa.
+var renace: float = 0.0
+var al_renacer: Callable
 const AMENAZA_ENFRIA := 0.8
 
 # HABILIDADES del enemigo (Array[AbilityData]) y probabilidad de usar una cada turno.
