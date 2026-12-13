@@ -883,7 +883,7 @@ func _estela_sombra(capa: Node2D) -> void:
 			pts.append(_en_salto(u) + lat * off * grueso * sin(PI * u))
 			anchos.append(g * sqrt(a) * cabeza * cola * ruido)
 			alfas.append(a * (0.95 if hebra == 0 else 0.75))
-		_cinta(capa, pts, anchos, alfas, MagiaMayor._TGusano.NEGRO)
+		_cinta(capa, pts, anchos, alfas, MagiaMayor.TINTA)
 		# LA PINCELADA CLARA ROTA, por el filo de arriba de la gorda.
 		if hebra == 0:
 			for i in n:
@@ -910,8 +910,8 @@ func _estela_sombra(capa: Node2D) -> void:
 		if k >= 1.0:
 			continue
 		var p2: Vector2 = _en_salto(u2) + lat * float(g2["lado"]) * grueso * 0.8 + Vector2(0.0, float(g2["cae"]) * k * k)
-		MagiaMayor._TSolMayor._disco(capa, p2, float(g2["r"]) * (1.0 - 0.4 * k), Color(MagiaMayor._TGusano.NEGRO, 1.0 - k),
-			Color(MagiaMayor._TGusano.NEGRO, 0.0))
+		MagiaMayor._TSolMayor._disco(capa, p2, float(g2["r"]) * (1.0 - 0.4 * k), Color(MagiaMayor.TINTA, 1.0 - k),
+			Color(MagiaMayor.TINTA, 0.0))
 
 
 # UNA CINTA rellena por unos puntos, cada uno con su ancho y su alfa (sin rayas: una banda con degradado de alfa).
@@ -1066,11 +1066,11 @@ func _ojo_mirada(capa: Node2D) -> void:
 		halo_a.append(c + Vector2(s * w * 1.25, -alto * 1.5 - 1.0))
 		halo_b.append(c + Vector2(s * w * 1.25, alto * 1.3 + 1.0))
 	BestiaAire._TMordiscosBa._tira(capa, halo_a, halo_b, Color(MagiaMayor.ECLIPSE, 0.3 * abre))
-	BestiaAire._TMordiscosBa._tira(capa, arriba, abajo, Color(MagiaMayor._TGusano.NEGRO, 0.95))
+	BestiaAire._TMordiscosBa._tira(capa, arriba, abajo, Color(MagiaMayor.TINTA, 0.95))
 	# La pupila clara, que te mira. Se mueve un pelin (no es un dibujo quieto: esta mirando).
 	var pup: Vector2 = c + Vector2(sin(_t * 9.0) * w * 0.12, 0.0)
 	MagiaMayor._TSolMayor._disco(capa, pup, h * 0.62, Color(MagiaMayor._TVoragine.ECLIPSE_CLARO, abre), Color(MagiaMayor.ECLIPSE, 0.0))
-	MagiaMayor._TSolMayor._disco(capa, pup, h * 0.28, Color(MagiaMayor._TGusano.NEGRO, abre), Color(MagiaMayor._TGusano.NEGRO, abre * 0.6))
+	MagiaMayor._TSolMayor._disco(capa, pup, h * 0.28, Color(MagiaMayor.TINTA, abre), Color(MagiaMayor.TINTA, abre * 0.6))
 
 
 # LA CARNE QUE SE CIERRA (al empezar su turno, si se cura): bultos de su carne que se hinchan y se hunden sobre ella,
@@ -1169,7 +1169,7 @@ func _cono_mirada(capa: Node2D) -> void:
 			fuera.append(_o + d * (r + w * 0.5))
 			dentro.append(_o + d * maxf(r - w, 0.0))
 			filo.append([_o + d * (r + w * 0.5 + 1.0), w])
-		BestiaAire._TMordiscosBa._tira(capa, fuera, dentro, Color(MagiaMayor._TGusano.NEGRO, alfa))
+		BestiaAire._TMordiscosBa._tira(capa, fuera, dentro, Color(MagiaMayor.TINTA, alfa))
 		for i in n:
 			if sin(float(i) * 3.3 + float(ola) * 1.7) < 0.1:
 				continue

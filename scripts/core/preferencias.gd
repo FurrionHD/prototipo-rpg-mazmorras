@@ -47,6 +47,16 @@ const MODOS_DECIMALES := [
 
 var decimales: int = Decimales.DEFECTO
 
+# LOS NUMEROS QUE SALTAN AL GOLPEAR (13/12, el jefe: "personalizable: el fisico y el elemental juntos y el verdadero separado, o los
+# 3 juntos, o los 3 separados"). Solo como se ven en ESTA pantalla: el golpe viaja con sus tres partes (dano_verdadero.gd).
+enum Numeros { JUNTO, VERDADERO, SEPARADO }
+const MODOS_NUMEROS := [
+	{"id": Numeros.VERDADERO, "nombre": "Verdadero aparte"},
+	{"id": Numeros.SEPARADO, "nombre": "Físico, elemental y verdadero por separado"},
+	{"id": Numeros.JUNTO, "nombre": "Todo junto"},
+]
+var numeros_dano: int = Numeros.VERDADERO
+
 # --- LOS CIRCULOS DE ALCANCE ---
 enum Alcance { APAGADO, TURNO, TODOS }
 const GRUPOS_ALCANCE := ["tuyos", "enemigos", "mov_tuyos", "mov_enemigos", "area_apunte", "area_mapa", "nucleo_tuyos",
@@ -114,6 +124,11 @@ func _ready() -> void:
 # ------------------------------------------------------------
 func fijar_modo_cifras(m: int) -> void:
 	AbilityData.modo_cifras = clampi(m, 0, 2)
+	_guardar()
+
+
+func fijar_numeros_dano(m: int) -> void:
+	numeros_dano = clampi(m, 0, 2)
 	_guardar()
 
 
@@ -276,6 +291,7 @@ func _cargar() -> void:
 		push_warning("[preferencias] no se pudo leer %s (error %d): por defecto" % [RUTA_AJUSTES, err])
 	AbilityData.modo_cifras = clampi(int(cfg.get_value(SECCION, "cifras", AbilityData.ModoCifras.LOS_DOS)), 0, 2)
 	decimales = clampi(int(cfg.get_value(SECCION, "decimales", Decimales.DEFECTO)), 0, 2)
+	numeros_dano = clampi(int(cfg.get_value(SECCION, "numeros_dano", Numeros.VERDADERO)), 0, 2)
 	for g in GRUPOS_ALCANCE:
 		var d: Dictionary = (ALCANCE_DEFECTO[g] as Dictionary).duplicate()
 		var leido = cfg.get_value(SECCION, "alcance_" + g, {})
@@ -292,6 +308,7 @@ func _guardar() -> void:
 	cfg.load(RUTA_AJUSTES)
 	cfg.set_value(SECCION, "cifras", AbilityData.modo_cifras)
 	cfg.set_value(SECCION, "decimales", decimales)
+	cfg.set_value(SECCION, "numeros_dano", numeros_dano)
 	for g in alcance:
 		cfg.set_value(SECCION, "alcance_" + g, alcance[g])
 	var err: int = cfg.save(RUTA_AJUSTES)

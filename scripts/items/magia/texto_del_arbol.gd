@@ -13,7 +13,7 @@ const _YA_DICHO := ["Maná que cuesta", "Daño del hechizo", "Parte mágica", "F
 	"Daño en ", "Aumento de Ataque", "Turnos que dura", "Ataque que le quita", "Círculo donde caen",
 	"Radio en el que revienta", "Distancia ", "Dura un ", "Su Débil reduce", "Ya no se echa a un aliado", "Ya no sale del lanzador",
 	"Los rebotes ya no saltan", "Cuando el golpe de Agua cae", "Probabilidad de que cada golpe",
-	"Cada golpe de Rayo que cae sobre"]
+	"Cada golpe de Rayo que cae sobre", "En vez de la bestia"]
 
 
 static func lineas(s: Resource) -> Array:

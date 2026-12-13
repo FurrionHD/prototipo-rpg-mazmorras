@@ -172,8 +172,10 @@ from iconos_magias_shock import SHOCK, REPES_SHOCK  # noqa: E402
 REPES.update({"shock_termico": REPES_SHOCK})
 from iconos_magias_tormenta import TORMENTA, REPES_TORMENTA  # noqa: E402
 REPES.update({"tormenta": REPES_TORMENTA})
+from iconos_magias_fauces import FAUCES, REPES_FAUCES  # noqa: E402
+REPES.update({"eclipse": REPES_FAUCES})
 MAGIAS = [PULSO, LUZ, BRASA, ROCIO, DESCARGA, VENDAJE, ANDANADA, ARCANO, RAYO, TORRENTE, FILO_ARD, FILO_FUL, FILO_TOR,
-          FORTALEZA, DEBILIDAD, FILO_RAD, FILO_UMB, MAR, SOL, MANTO_BRA, MANTO_CEN, MANTO_MAR, VORAGINE, MANTO_AUR, MANTO_UMB, SHOCK, TORMENTA]
+          FORTALEZA, DEBILIDAD, FILO_RAD, FILO_UMB, MAR, SOL, MANTO_BRA, MANTO_CEN, MANTO_MAR, VORAGINE, MANTO_AUR, MANTO_UMB, SHOCK, TORMENTA, FAUCES]
 
 
 # ------------------------------------------------------------------ salida

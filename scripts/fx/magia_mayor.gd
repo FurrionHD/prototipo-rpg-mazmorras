@@ -28,10 +28,8 @@
 #    PRISMA    Manto prismatico (27/09): motas de arcoiris se juntan en el pecho del que lo lanza, destello y un anillo
 #              multicolor que se abre por el suelo; a cada uno de los tuyos le vuela un CHORRO DE PETALOS de arcoiris
 #              con pinchos y anillos (su referencia) que le envuelve y revienta en chispas (petalos_prisma).
-#    ECLIPSE   Eclipse (27/09, sus referencias): un orbe sube de tu mano al cielo del circulo y alli nace un DISCO NEGRO
-#              con su CORONA de llamas blanco-azuladas de borde magenta; en el golpe de oscuridad revientan ESQUIRLAS
-#              negras con aberracion cromatica (cian, magenta, amarillo) y el circulo se oscurece; en el de luz la corona
-#              ESTALLA en petalos de luz. Al final el disco se cierra en un punto.
+#    ECLIPSE   Fauces del Vacío (13/12; antes, el Eclipse): no se pinta aqui. Lo lanza SueloRoto con
+#              magia_mayor/eclipse_abismo.gd (grietas, gusano y engendros); de aqui solo salen sus tiempos.
 #  Criterio (el suyo): siluetas llenas de 3-4 tonos con halo, efecto previo que lo dispare, nada de rayas peladas.
 #  Coordenadas de MUNDO; el suelo SIN achatar; lo que va en el aire, a su altura por K. Todo sale de una semilla.
 # ============================================================
@@ -62,14 +60,13 @@ const T_PULSO := 0.22            # entre tiron y tiron (los tres golpes)
 const TIRONES := 3
 const T_CIERRA := 0.35           # y lo que tarda en cerrarse en un punto
 const ECLIPSE := Color(0.55, 0.62, 0.72)
+const TINTA := Color(0.03, 0.02, 0.04)   # el negro de la sombra (la Vorágine, las fieras)
+const ALTO_MANO := 12.0                   # de donde sale lo que se lanza
 
 # EL SHOCK TERMICO
 const T_CALIENTA := 0.28         # el frente al rojo llega al borde (el golpe de fuego)
 const T_ROMPE := 0.58            # cuando revienta en obsidiana
 const T_VIVE_OBSIDIANA := 0.8    # lo que se queda antes de deshacerse
-const T_FORMA_ECLIPSE := 0.45    # el disco nace (el primer golpe, el de oscuridad, cae con el hecho)
-const T_VIVE_ECLIPSE := 0.9
-const T_CIERRA_ECLIPSE := 0.3
 
 # EL MANTO PRISMATICO
 const T_CARGA_PRISMA := 0.3
@@ -101,9 +98,6 @@ var _motas: Array = []
 var _trozos: Array = []
 var _rayos: Array = []
 var _gotas: Array = []
-# LA DEFORMACION de la boca del Eclipse (27/09: "¿siempre se genera con la misma deformacion?"): sale de la semilla de
-# cada lanzamiento (que viaja por red: el espejo ve el mismo monstruo). [fases del ruido x6, desfase de dientes y pinchos]
-var _forma_boca: Array = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 var _esquirlas: Array = []
 var _suelo: Node2D = null
 var _delante: Node2D = null
@@ -124,18 +118,12 @@ const _TTormentaArbol = preload("res://scripts/fx/magia_mayor/tormenta_arbol.gd"
 var tormenta_arbol: _TTormentaArbol = _TTormentaArbol.new(self)   # (13/12) su vendaval y su Rayo mayor
 const _TLuzMayor = preload("res://scripts/fx/magia_mayor/luz_mayor.gd")
 var luz_mayor: _TLuzMayor = _TLuzMayor.new(self)   # la luz
-const _TEclipse = preload("res://scripts/fx/magia_mayor/eclipse.gd")
-var eclipse: _TEclipse = _TEclipse.new(self)   # el eclipse
 const _TPrisma = preload("res://scripts/fx/magia_mayor/prisma.gd")
 var prisma: _TPrisma = _TPrisma.new(self)   # el prisma
-const _TGusano = preload("res://scripts/fx/magia_mayor/gusano.gd")
-var gusano: _TGusano = _TGusano.new(self)   # la boca y el gusano del eclipse
 # <<< FIN DE LOS TEMAS >>>
 
 # (03/12) Variables de cada instancia (las rellenan desde fuera): viven en el nodo, no en los temas.
 var _semilla: int = 1
-var _deforma: float = 1.0
-var _escala_boca: float = 1.0
 var _duracion_vuelo: float = 0.6
 
 
@@ -174,7 +162,7 @@ static func t_llega(f: CombatFormas.Forma) -> float:
 # MAS DESPACIO (21/11, el jefe: "torrente, eclipse y algunas magias son demasiado rapidas, no da tiempo a apreciarlas"):
 # cuantas veces mas lento va el dibujo de cada una. Se estira TODO a la vez (su reloj, cuando llega el golpe -retraso- y
 # cuando sale -t_salir-), asi que el daño sigue cayendo con el dibujo.
-const LENTO := {Modo.ECLIPSE: 1.8, Modo.VORAGINE: 1.5, Modo.SHOCK: 1.5, Modo.TORMENTA: 1.4, Modo.NUBE_QUEDA: 1.4, Modo.PRISMA: 1.4,
+const LENTO := {Modo.VORAGINE: 1.5, Modo.SHOCK: 1.5, Modo.TORMENTA: 1.4, Modo.NUBE_QUEDA: 1.4, Modo.PRISMA: 1.4,
 	Modo.SOL: 1.3, Modo.LUZ: 1.3}
 
 static func lento(m: int) -> float:
@@ -200,7 +188,7 @@ static func _retraso_base(m: int, f: CombatFormas.Forma, p: Vector2) -> float:
 		Modo.TORMENTA:
 			return _TTormenta.t_llega_tormenta(f) + T_FORMA_NUBE
 		Modo.ECLIPSE:
-			return _TEclipse.t_llega_eclipse(f) + T_FORMA_ECLIPSE
+			return load("res://scripts/fx/magia_mayor/eclipse_abismo.gd").t_golpe(f)
 		Modo.PRISMA:
 			return T_CARGA_PRISMA
 		Modo.LUZ:
@@ -227,7 +215,7 @@ static func _t_salir_base(m: int) -> float:
 		Modo.SHOCK: return T_CALIENTA
 		Modo.TORMENTA: return T_CARGA_SOL + T_SUBE_VIENTO + T_FORMA_NUBE
 		Modo.LUZ: return T_PILAR_LUZ + T_ONDA_LUZ
-		Modo.ECLIPSE: return T_CARGA_SOL + T_FORMA_ECLIPSE
+		Modo.ECLIPSE: return 2.5   # (la bestia muerde)
 		Modo.PRISMA: return T_CARGA_PRISMA
 	return 0.3
 
@@ -244,7 +232,6 @@ func duracion() -> float:
 		Modo.RAYO_MAYOR: return 1.0
 		Modo.LUZ: return T_PILAR_LUZ + T_ONDA_LUZ + T_APAGA_LUZ + 0.3
 		Modo.COLUMNA_LUZ: return 1.0
-		Modo.ECLIPSE: return eclipse.t_llega_eclipse(forma) + T_FORMA_ECLIPSE + T_VIVE_ECLIPSE + T_CIERRA_ECLIPSE + 0.2
 		Modo.PRISMA: return T_CARGA_PRISMA + 0.7
 		Modo.PETALOS_PRISMA: return T_ESPIRAL_PRISMA + 0.9
 	return 1.0
@@ -294,15 +281,6 @@ func _preparar() -> void:
 				_trozos.append({"a": _rng.randf_range(0.0, TAU), "d": _rng.randf_range(0.5, 1.1), "tam": _rng.randf_range(2.0, 4.5),
 					"t0": _rng.randf_range(0.0, T_PULSO * float(TIRONES) + 0.2), "piedra": _rng.randf() < 0.4,
 					"giro": _rng.randf_range(0.0, TAU)})
-		Modo.ECLIPSE:
-			_forma_boca = []
-			for i in 6:
-				_forma_boca.append(_rng.randf_range(0.0, TAU))
-			_forma_boca.append(_rng.randf_range(0.0, 100.0))
-			for i in 34:
-				var a_e: float = _rng.randf_range(0.0, TAU)
-				_esquirlas.append({"dir": Vector2(cos(a_e), sin(a_e)), "d": _rng.randf_range(0.25, 1.0),
-					"alto": _rng.randf_range(0.4, 1.0), "largo": _rng.randf_range(22.0, 46.0), "ancho": _rng.randf_range(7.0, 15.0)})
 		Modo.PRISMA:
 			for i in 12:
 				_motas.append({"a": _rng.randf_range(0.0, TAU), "d": _rng.randf_range(14.0, 24.0),
@@ -387,7 +365,6 @@ func _dibujar_capa(capa: Node2D) -> void:
 		Modo.RAYO_TORMENTA: tormenta._rayo_tormenta(capa)
 		Modo.LUZ: luz_mayor._luz(capa)
 		Modo.COLUMNA_LUZ: luz_mayor._columna_luz(capa)
-		Modo.ECLIPSE: eclipse._eclipse(capa)
 		Modo.PRISMA: prisma._prisma(capa)
 		Modo.PETALOS_PRISMA: prisma._petalos_prisma(capa)
 

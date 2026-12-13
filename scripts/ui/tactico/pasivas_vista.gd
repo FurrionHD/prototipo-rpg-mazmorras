@@ -52,6 +52,14 @@ func _dibujo_pasiva(ev: Dictionary, vuelo: float) -> void:
 	if estilo >= CombatFX.Estilo.ARBOL_TRUENO and estilo <= CombatFX.Estilo.ARBOL_CLAVADA:   # (11/12) Trueno, Chispa, Lanza clavada
 		_TVenablo.desde_evento(estilo - CombatFX.Estilo.ARBOL_TRUENO, arena, _tm, a, v, semilla, vuelo, float(ev.get("peso", 1.0)))
 		return
+	if estilo == CombatFX.Estilo.ARBOL_GUSANO:   # (13/12) Fauces del Vacío: un gusanito que salta y muerde
+		var muerde: Vector2 = _tm.pies_de(v)
+		# del que ha caido (Hambre) o, sin nadie detras, de la grieta del suelo, a su lado
+		var sale: Vector2 = muerde + Vector2(44.0 if (semilla & 2) == 0 else -44.0, 8.0)
+		if a != null and a != v and _tm.cuerpo_de(a) != null:
+			sale = _tm.pies_de(a)
+		load("res://scripts/fx/magia_mayor/eclipse_abismo.gd").salto(arena, sale, muerde, semilla, vuelo, ritmo)
+		return
 	if estilo == CombatFX.Estilo.ARBOL_MANTO:   # (12/12) el estallido del Manto al acabarse (lo manda la sala como un golpe)
 		preload("res://scripts/ui/magia/nodos_mantos.gd").dibujar_estallido(_pantalla, arena, v, int(ev.get("elem", 0)), semilla,
 			float(ev.get("peso", 1.0)))

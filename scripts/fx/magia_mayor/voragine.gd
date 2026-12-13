@@ -68,8 +68,8 @@ func _brazo(ci: CanvasItem, c: Vector2, a0: float, r_in: float, r_out: float, vu
 		var w: float = grueso * sin(u * PI) * (0.85 + 0.3 * MagiaAire._ruido(float(k), sem))
 		pv.append(c + d * (rr + w))
 		pv.append(c + d * maxf(rr - w * 0.4, 0.0))
-		pc.append(Color(Mod._TGusano.NEGRO, alfa))
-		pc.append(Color(Mod._TGusano.NEGRO, alfa))
+		pc.append(Color(Mod.TINTA, alfa))
+		pc.append(Color(Mod.TINTA, alfa))
 		bordes.append([c + d * (rr + w), d, w, u])
 	for k in n:
 		var b: int = k * 2
@@ -156,7 +156,7 @@ func _voragine(capa: Node2D) -> void:
 	if t_hunde < 0.0:
 		if capa != _mm._brillo and capa != _mm._delante:
 			return
-		var mano: Vector2 = _mm._o + Mod._alto(Mod._TEclipse.ALTO_MANO)
+		var mano: Vector2 = _mm._o + Mod._alto(Mod.ALTO_MANO)
 		if _mm._t < Mod.T_CARGA_SOL:
 			if capa != _mm._delante:
 				return
@@ -165,8 +165,8 @@ func _voragine(capa: Node2D) -> void:
 				var km: float = clampf((_mm._t - float(m["t0"])) / (Mod.T_CARGA_SOL - float(m["t0"])), 0.0, 1.0)
 				var desde: Vector2 = mano + Vector2(cos(float(m["a"])), sin(float(m["a"])) * Mod.K) * float(m["d"])
 				BarridoAire.cometa(capa, desde.lerp(mano, maxf(0.0, km * km - 0.2)), desde.lerp(mano, km * km),
-					float(m["tam"]) * 1.4, Color(Mod._TGusano.NEGRO, 0.85))
-			_mm.sol_mayor._disco(capa, mano, 2.0 + 4.0 * kc, Mod._TGusano.NEGRO, Color(SOMBRA_GRIS, 0.9))
+					float(m["tam"]) * 1.4, Color(Mod.TINTA, 0.85))
+			_mm.sol_mayor._disco(capa, mano, 2.0 + 4.0 * kc, Mod.TINTA, Color(SOMBRA_GRIS, 0.9))
 			return
 		var u: float = clampf((_mm._t - Mod.T_CARGA_SOL) / maxf(tl - Mod.T_CARGA_SOL, 0.01), 0.0, 1.0)
 		var a: Vector2 = mano
@@ -180,7 +180,7 @@ func _voragine(capa: Node2D) -> void:
 					break
 				var pk: Vector2 = a.lerp(b, uk) + Mod._alto(10.0 * sin(uk * PI) + 3.0 * float(k)) \
 					+ Vector2(sin(float(k) * 2.3 + _mm._t * 8.0) * 2.5, 0.0)
-				_mm.sol_mayor._disco(capa, pk, 5.5 - 0.5 * float(k), Color(Mod._TGusano.NEGRO, 0.75 - 0.09 * float(k)), Color(VIOLETA_HONDO, 0.0))
+				_mm.sol_mayor._disco(capa, pk, 5.5 - 0.5 * float(k), Color(Mod.TINTA, 0.75 - 0.09 * float(k)), Color(VIOLETA_HONDO, 0.0))
 			_mm.sol_mayor._disco(capa, p, 7.0, TINTA, Color(TINTA, 0.9))
 			_mm.sol_mayor._disco(capa, p, 3.2, ECLIPSE_CLARO, Mod.ECLIPSE)
 			_mm.sol_mayor._disco(capa, p, 1.6, TINTA, TINTA)
@@ -190,12 +190,12 @@ func _voragine(capa: Node2D) -> void:
 	# 2) EL POZO.
 	if capa == _mm._suelo:
 		# La SOMBRA que se extiende por todo el circulo (mas negra hacia el centro).
-		BarridoAire.brillo(capa, _mm._c, _mm._r * (0.5 + 0.6 * vivo), Color(Mod._TGusano.NEGRO, 0.55 * vivo))
+		BarridoAire.brillo(capa, _mm._c, _mm._r * (0.5 + 0.6 * vivo), Color(Mod.TINTA, 0.55 * vivo))
 		BarridoAire.brillo(capa, _mm._c, _mm._r * 0.7 * vivo, Color(VIOLETA_HONDO, 0.35 * vivo))
 		if tp < 0.0:
 			# El orbe se hunde: un charco negro que se abre bajo el.
 			var kh: float = clampf(t_hunde / Mod.T_HUNDE, 0.0, 1.0)
-			_mm.sol_mayor._disco(capa, _mm._c, 5.0 + 8.0 * kh, Mod._TGusano.NEGRO, Color(Mod._TGusano.NEGRO, 0.6))
+			_mm.sol_mayor._disco(capa, _mm._c, 5.0 + 8.0 * kh, Mod.TINTA, Color(Mod.TINTA, 0.6))
 			return
 		# EL REMOLINO DE TINTA: una masa negra en medio, y los mechones por capas (el halo marron, la tinta negra y
 		# las vetas grises encima), enroscandose hacia dentro; en cada tiron se cierran hacia el centro.
@@ -254,7 +254,7 @@ func _voragine(capa: Node2D) -> void:
 				_mm.sol_mayor._estrella(capa, pz, tam * 0.5, tam, 3, float(tz["giro"]) + tk * 6.0, Color(0.2, 0.16, 0.18, vivo),
 					Color(0.12, 0.09, 0.1, vivo), 0.8)
 			else:
-				_mm.sol_mayor._disco(capa, pz, tam * 1.2, Color(Mod._TGusano.NEGRO, 0.7 * vivo * sin(tk * PI)), Color(VIOLETA_HONDO, 0.0))
+				_mm.sol_mayor._disco(capa, pz, tam * 1.2, Color(Mod.TINTA, 0.7 * vivo * sin(tk * PI)), Color(VIOLETA_HONDO, 0.0))
 		return
 	if capa == _mm._brillo:
 		if tp < 0.0:

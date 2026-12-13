@@ -70,16 +70,17 @@ static func curar(pjs: Array) -> void:
 			Game.estados_mapa.refrescar_cache_estados(pj)
 
 
-# Su icono, en la pelea y en el mapa: [etiqueta, texto, icono, color] (el dibujo sale del 🕳: StatusChip.PREFIJOS).
+# Su icono, en la pelea y en el mapa: [etiqueta, texto, icono, color] (el dibujo sale del 🛸: StatusChip.PREFIJOS).
 static func chip(h: float) -> Array:
 	var p: String = ("%.1f" % (h * 100.0)).trim_suffix(".0").replace(".", ",")
-	return ["🕳 %s %%" % p, ("Herida del Vacío (%s %%)\nSu vida máxima se reduce en un %s %% y ninguna curación la recupera. El Daño de "
+	return ["🛸 %s %%" % p, ("Herida del Vacío (%s %%)\nSu vida máxima se reduce en un %s %% y ninguna curación la recupera. El Daño de "
 		+ "Vacío que recibe aumenta en un %s %%.\nSe cierra al volver al pueblo. Hasta un máximo de un %d %%.") % [p, p, p, roundi(TOPE * 100.0)],
 		"", Elementos.color(Elementos.Elemento.VACIO)]
 
 
 # La regla, al final de la descripcion de una magia o habilidad de Vacio.
 static func regla() -> String:
-	return ("Daño de Vacío: ningún enemigo lo resiste. Además reduce la vida máxima de quien lo recibe en un %d %% del daño recibido "
-		+ "(hasta un %d %% de su vida máxima por golpe y un %d %% en total), y por cada 1 %% perdido recibe un 1 %% más de Daño de Vacío.") % [
+	return ("Daño de Vacío: nadie lo resiste. Además, quien lo recibe pierde vida máxima: un %d %% del daño recibido, hasta un máximo de un %d %% "
+		+ "de su vida máxima por golpe y de un %d %% en total. Por cada 1 %% que haya perdido, el Daño de Vacío que recibe aumenta en un 1 %%. "
+		+ "Dura hasta volver al pueblo.") % [
 		roundi(PARTE * 100.0), roundi(TOPE_GOLPE * 100.0), roundi(TOPE * 100.0)]

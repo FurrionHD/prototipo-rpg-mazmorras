@@ -8,7 +8,9 @@ extends RefCounted
 const SH_VERDADERO = preload("res://scripts/fx/fx_combate/numero_verdadero.gdshader")
 const SH_VACIO = preload("res://scripts/fx/fx_combate/numero_vacio.gdshader")
 const CONTORNO := Color(0, 0, 0, 0.9)
-const CONTORNO_VACIO := Color(0.45, 0.4, 1.0)
+const CONTORNO_VACIO := Color(0.66, 0.62, 1.0)   # (13/12) claro y gordo: casi siempre sale ENCIMA de la grieta, negro sobre negro
+const GROSOR := 4
+const GROSOR_VACIO := 7
 const TAM_MENOS := 4      # lo que encoge el verdadero respecto al golpe que lo trae
 
 static var _mat_verdadero: ShaderMaterial
@@ -19,6 +21,7 @@ static var _mat_vacio: ShaderMaterial
 static func limpio(lbl: Label) -> void:
 	lbl.material = null
 	lbl.add_theme_color_override("font_outline_color", CONTORNO)
+	lbl.add_theme_constant_override("outline_size", GROSOR)
 
 
 static func vacio(lbl: Label) -> void:
@@ -28,6 +31,7 @@ static func vacio(lbl: Label) -> void:
 	lbl.material = _mat_vacio
 	lbl.add_theme_color_override("font_color", Color.WHITE)   # el relleno lo pinta el shader
 	lbl.add_theme_color_override("font_outline_color", CONTORNO_VACIO)
+	lbl.add_theme_constant_override("outline_size", GROSOR_VACIO)
 
 
 static func verdadero(lbl: Label, tam: int) -> void:

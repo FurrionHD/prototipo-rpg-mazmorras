@@ -66,6 +66,7 @@ var _cifras_fichas: OptionButton = null   # porcentaje / numero / los dos
 var _decimales: OptionButton = null       # enteros / 1 decimal / por defecto
 var _ej_cifras: Label = null   # el ejemplo de debajo de cada lista: se ve lo que hace sin ir a buscarlo
 var _ej_decimales: Label = null
+var _ej_numeros: HBoxContainer = null
 var _alcance: VBoxContainer = null   # los circulos de alcance (ajustes_alcance.gd)
 var _marcos: Dictionary = {}   # clave de apartado -> lo que se enseña/esconde (la caja, o su ScrollContainer)
 var _cuerpos: Dictionary = {}   # clave de apartado -> VBoxContainer
@@ -181,6 +182,12 @@ func _ready() -> void:
 			Preferencias.fijar_decimales(id)
 			_pintar_ejemplos())
 	_ej_decimales = _pista(_cuerpos["juego"])
+	_fila_lista(_cuerpos["juego"], "Números de daño al golpear",   # (13/12)
+		Preferencias.MODOS_NUMEROS, Preferencias.numeros_dano, func(id: int) -> void:
+			Preferencias.fijar_numeros_dano(id)
+			_ej_numeros.pintar())
+	_ej_numeros = preload("res://scripts/ui/ajustes_numeros.gd").new()
+	_cuerpos["juego"].add_child(_ej_numeros)
 	_pintar_ejemplos()
 	_alcance = preload("res://scripts/ui/ajustes_alcance.gd").new()
 	_cuerpos["juego"].add_child(_alcance)
@@ -402,6 +409,8 @@ func _pintar_ejemplos() -> void:
 	if _ej_decimales != null:
 		_ej_decimales.text = "Ej.: vida %s · golpe de %s" % [Preferencias.barra("%.2f / %.2f", 198.84, 199.9),
 			Preferencias.fijo(34.62, 2)]
+	if _ej_numeros != null:
+		_ej_numeros.pintar()   # (van con los decimales)
 
 
 # Cambia de apartado: se enseña su caja y su pestaña se enciende.

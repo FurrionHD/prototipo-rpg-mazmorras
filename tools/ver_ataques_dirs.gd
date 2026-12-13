@@ -332,9 +332,6 @@ func _correr() -> void:
 		await magia_va._hojas_slimes(salida, pedidas)
 		get_tree().quit(0)
 		return
-	# ATAQUES_ECLIPSE=1 -> la version B del Eclipse (corona de esquirlas); sin nada, la A (corona de llamas).
-	if OS.get_environment("ATAQUES_ECLIPSE") != "":
-		MagiaMayor._TEclipse.eclipse_variante = int(OS.get_environment("ATAQUES_ECLIPSE"))
 	for h in HABILIDADES:
 		var arma: String = h[0]
 		var nom: String = h[1]

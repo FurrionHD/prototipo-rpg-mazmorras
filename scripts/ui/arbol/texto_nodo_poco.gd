@@ -41,6 +41,8 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"suelo_turnos", "suelo_estado", "suelo_prob", "suelo_dano":
 			if d.suelo_turnos <= 0:
 				return ""
+			if d.suelo_mapa == SueloRoto.Tipo.MAGIA_ECLIPSE:
+				return load("res://scripts/ui/arbol/texto_fauces.gd").grietas(d)   # (13/12) Fauces del Vacío
 			# (13/12, guia 1c) con verbo, el daño de la stat (suelo_magia._le_hace: del elemento de la magia) y el estado
 			# con su probabilidad base
 			var que: Array = []

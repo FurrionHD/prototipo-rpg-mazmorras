@@ -76,7 +76,7 @@ const CHIP_NEUTRO := Color(0.78, 0.80, 0.86)
 # Los chips que NO salen del catalogo (no traen clave): se reconocen por como empieza su etiqueta. El orden importa:
 # los prefijos largos antes que los cortos ("🛡→" antes que "🛡", "🔮×" antes que "🔮").
 const PREFIJOS := [
-	["🕳", "vacio"],   # (13/12) la herida del Vacio, con su tanto por ciento
+	["🛸", "vacio"],   # (13/12) la herida del Vacio, con su tanto por ciento
 	["⚡!", "carga_lista"], ["⏳", "cargando"], ["🔮×", "foco"], ["🔮", "recitando"], ["🎯", "provocando"],
 	["💢", "provocado"], ["🛡→", "cubriendo"], ["🛡←", "cubierto"], ["🛡", "defendiendo"], ["🤺", "en_guardia"],
 	["😮", "sin_fuelle"], ["🌀", "impulso"], ["⚓", "firme"], ["⛰", "afianzado"], ["📏", "distancia"], ["✚", "pocion_vida"], ["🔷", "pocion_mana"],

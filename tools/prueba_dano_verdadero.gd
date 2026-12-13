@@ -124,6 +124,35 @@ func _correr() -> void:
 		var otro: Label = nums._coger_numero()
 		_ver(otro.material == null, "Al reciclarlo, el siguiente numero sale normal")
 
+	# --- LOS TRES MODOS (Opciones) ---
+	combat._fx.cancelar()
+	var prefe: int = Preferencias.numeros_dano
+	combat.efectos._fx_golpe(quien, o, 100.0, false, false, Elementos.Elemento.FUEGO)
+	quien.runa_final_fis = 0.25
+	combat.efectos.verdadero.de_golpe(quien, o, 100.0, false, 0.0, 0.5)
+	quien.runa_final_fis = 0.0
+	combat.efectos.verdadero.aparte(o, 10.0)
+	for caso in [[Preferencias.Numeros.JUNTO, [110.0]], [Preferencias.Numeros.VERDADERO, [80.0, 30.0]], [Preferencias.Numeros.SEPARADO, [40.0, 40.0, 30.0]]]:
+		Preferencias.numeros_dano = caso[0]   # (sin guardar: es el ajuste de esta maquina)
+		nums._soltar_numero_de(_evento(o))
+		var tx: Array = combat._fx._numeros.map(func(n): return n["lbl"].text)
+		_ver(tx == (caso[1] as Array).map(func(x): return Preferencias.fijo(x, 2)), "Modo %d: %s" % [caso[0], str(tx)])
+		if tx.size() == 3:
+			var l3: Array = combat._fx._numeros.map(func(n): return n["lbl"])
+			_ver(l3[0].get_theme_color("font_color").is_equal_approx(CombatFX.ACERO) and l3[1].get_theme_color("font_color").is_equal_approx(Elementos.color(Elementos.Elemento.FUEGO)) and l3[2].position.y > l3[1].position.y, "Separados: acero, el de su elemento y el verdadero, uno debajo de otro")
+		for n in combat._fx._numeros.duplicate():
+			nums._soltar_numero(n)
+		combat._fx._numeros.clear()
+	Preferencias.numeros_dano = prefe
+	# la parte del elemento, de un golpe de verdad con el arma imbuida
+	quien.aplicar_imbue(Elementos.Elemento.FUEGO, 0.5, 10, false)
+	var rs: Dictionary = {}
+	for _i in 40:
+		rs = StatsMath.resolve_attack(quien, o)
+		if not rs.evaded:
+			break
+	_ver(float(rs.get("parte_imbue", 0.0)) > 0.02 and float(rs["parte_imbue"]) < 0.9, "Un golpe imbuido sabe que parte es del elemento (%.2f)" % float(rs.get("parte_imbue", 0.0)))
+
 	# --- EL OTRO JUGADOR ---
 	combat._fx.cancelar()
 	var era: bool = combat._espejo

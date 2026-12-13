@@ -73,7 +73,7 @@ const ICONO := {
 	Elemento.OSCURIDAD: "🌑",
 	Elemento.VIENTO: "💨",
 	Elemento.HIELO: "❄",
-	Elemento.VACIO: "🕳",   # la raja con estrellas (tools/iconos_estados_vacio.py)
+	Elemento.VACIO: "🛸",   # la raja con estrellas (tools/iconos_estados_vacio.py)
 }
 
 # Color de cada elemento, para las PARTICULAS del cuerpo imbuido y del bicho elemental

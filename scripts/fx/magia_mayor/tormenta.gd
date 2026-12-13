@@ -186,7 +186,7 @@ func _tormenta(capa: Node2D) -> void:
 # LA CARGA en la mano y el remolino que sube al sitio donde se forma.
 func _sube() -> void:
 	var capa: Node2D = _mm._brillo
-	var mano: Vector2 = _mm._o + Mod._alto(Mod._TEclipse.ALTO_MANO)
+	var mano: Vector2 = _mm._o + Mod._alto(Mod.ALTO_MANO)
 	if _mm._t < Mod.T_CARGA_SOL:
 		var kc: float = _mm._t / Mod.T_CARGA_SOL
 		for j in 3:

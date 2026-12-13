@@ -1,6 +1,6 @@
 # HERRAMIENTA (CON VENTANA, 13/12). EL EFECTO NUEVO DEL ECLIPSE en bucle (scripts/fx/magia_mayor/eclipse_abismo.gd y los suyos),
 # con slimes de verdad: el RECITADO (las grietas crecen frase a frase; a veces se lo cortan) y el lanzamiento.
-#   VER=1 = el gusano grande (sin mejoras), VER=2 = los engendros; sin VER, alterna. VIEJO=1 = el efecto de antes.
+#   VER=1 = el gusano grande (sin mejoras), VER=2 = los engendros; sin VER, alterna.
 #   FOTO=ruta.png TIEMPOS=0.5,1.0 -> una tira con esos momentos y cierra.
 #   godot --path . --position 20,20 --resolution 900x560 res://tools/lamina_eclipse.tscn
 extends "res://tools/lamina_tormenta.gd"
@@ -12,15 +12,6 @@ var _ver: int = 0
 
 
 func _perfecta() -> void:
-	if OS.get_environment("VIEJO") == "1":
-		_rot.text = "ECLIPSE (el de antes)"
-		_sem += 1
-		await _recitar_viejo()
-		var f = _forma(Vector2(0, 10))
-		f.radio = 140.0
-		_TM.area(self, f, _TM.Modo.ECLIPSE, _sem, 0.0)
-		await _espera(4.5)
-		return
 	# (13/12) el elegido: el camino de la 3, con sus referencias. VER=1 = sin mejoras (el gusano), VER=2 = con engendros.
 	var solo: int = int(OS.get_environment("VER")) if OS.get_environment("VER") != "" else 0
 	_ver = solo if solo > 0 else _ver % 2 + 1
@@ -68,15 +59,3 @@ func _perfecta() -> void:
 
 func _supercelula() -> void:
 	await _perfecta()
-
-
-# EL DE ANTES, con su circulo de antes (luz y oscuridad), frase a frase, para compararlos
-func _recitar_viejo() -> void:
-	var sp: SpellData = load("res://resources/spells/eclipse.tres")
-	var circ: CirculoMagico = CirculoMagico.crear(self, sp, _yo.position)
-	for f in sp.frases.size():
-		_rot.text = "ECLIPSE (el de antes): frase %d de %d" % [f + 1, sp.frases.size()]
-		circ.a_la_frase(f + 1)
-		await _espera(0.9)
-	_rot.text = "ECLIPSE (el de antes)"
-	circ.disparar()

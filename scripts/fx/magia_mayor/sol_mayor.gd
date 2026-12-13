@@ -163,7 +163,7 @@ func _cuerpo_sol(ci: CanvasItem, sol: Vector2, rr: float, corona: float, blanco:
 
 func _pos_chispa(u: float) -> Vector2:
 	# De tu mano al sitio del sol, en un arco suave hacia arriba.
-	var a: Vector2 = _mm._o + Mod._alto(Mod._TEclipse.ALTO_MANO)
+	var a: Vector2 = _mm._o + Mod._alto(Mod.ALTO_MANO)
 	var b: Vector2 = _mm._c + Mod._alto(ALTO_SOL)
 	return a.lerp(b, u) + Mod._alto(12.0 * sin(u * PI))
 
@@ -181,7 +181,7 @@ func _sol(capa: Node2D) -> void:
 	if t_nace < 0.0:
 		if capa != _mm._brillo:
 			return
-		var mano: Vector2 = _mm._o + Mod._alto(Mod._TEclipse.ALTO_MANO)
+		var mano: Vector2 = _mm._o + Mod._alto(Mod.ALTO_MANO)
 		if _mm._t < Mod.T_CARGA_SOL:
 			var kc: float = _mm._t / Mod.T_CARGA_SOL
 			for m in _mm._motas:

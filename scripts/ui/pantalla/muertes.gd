@@ -215,7 +215,7 @@ func _disparar_un_seguimiento(esc: Combatant, obj: Combatant, pct: float, inst, 
 		obj.take_damage(dmg)
 		_pantalla.efectos._fx_golpe(esc, obj, dmg, r.crit, false,
 			esc.imbue_elemento if elem_dmg > 0.0 else Elementos.Elemento.NINGUNO, estilo)
-		_pantalla.efectos.verdadero.de_golpe(esc, obj, dmg, false)   # (13/12)
+		_pantalla.efectos.verdadero.de_golpe(esc, obj, dmg, false, 0.0, float(r.get("parte_imbue", 0.0)))   # (13/12)
 		_pantalla.pasivas_mult._apuntar_dano(obj, dmg, esc)
 		_pantalla.pasivas_golpe._pasiva_al_golpearle(obj, esc, dmg)
 		_pantalla.habilidades.tiro.clavar(esc, obj)

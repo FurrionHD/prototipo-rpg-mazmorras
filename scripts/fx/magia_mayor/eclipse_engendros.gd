@@ -35,7 +35,9 @@ static func gusanos(centro: Vector2, radio: float, blancos: Array, grietas: Arra
 	var out: Array = []
 	var orden: Array = range(grietas.size())
 	for k in N_GUSANOS:
-		var p3: Vector2 = blancos[k % blancos.size()] if not blancos.is_empty() else centro
+		var p3: Vector2 = centro + Vector2.from_angle(g.randf_range(0.0, TAU)) * radio * Vector2(0.6, 0.42) * sqrt(g.randf())
+		if not blancos.is_empty():
+			p3 = blancos[k % blancos.size()]   # (sin nadie dentro, muerden el suelo)
 		var p0: Vector2 = grietas[orden[k % orden.size()]]["sitio"]
 		var fuera: Vector2 = (p0 - centro).normalized()
 		out.append({

@@ -162,6 +162,8 @@ func _charco_visible(clave: String, f, queda: float, dueno: Combatant = null) ->
 			n = _TSueloMagia.crear(arena, f, [0, 1, 2, 0, 1, 2, 3, 4, 5, 6, 7, 8][estilo - 16], hash(clave))   # (13/12) 26 obsidiana, 27 vapor (Shock termico)   # (11/12) 24 claridad, 25 sombras (Filos epicos)
 			if n != null and estilo >= 19 and estilo <= 25:
 				n.campo = true
+		elif estilo == 29:   # (13/12) Las grietas no se cierran (Fauces del Vacío): se queda con las del hechizo
+			n = preload("res://scripts/fx/magia_mayor/eclipse_queda.gd").crear(arena, f)
 		elif estilo == 28:
 			n = _TNubeQueda.crear(arena, f, hash(clave))   # (13/12) la nube de la Supercelula (Tormenta)
 			if n != null:

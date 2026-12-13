@@ -19,6 +19,7 @@ const ESTILO_AGUA := 17.0
 const ESTILO_RAYO := 18.0
 const ESTILO_OBSIDIANA := 26.0   # (13/12) Shock termico: Obsidiana que corta
 const ESTILO_VAPOR := 27.0       # (13/12) Shock termico: Vapor
+const ESTILO_GRIETAS := 29.0     # (13/12) Fauces del Vacío: Las grietas no se cierran (eclipse_queda.gd)
 
 var _pantalla: Pantalla
 var _tm:
@@ -44,6 +45,8 @@ func poner(spell: SpellData, dueno: Combatant, formas: Array) -> void:
 			estilo = ESTILO_VAPOR
 		StatusEffects.Id.SANGRADO:
 			estilo = ESTILO_OBSIDIANA
+	if spell.suelo_mapa == SueloRoto.Tipo.MAGIA_ECLIPSE:
+		estilo = ESTILO_GRIETAS
 	for f in formas:
 		if f == null:
 			continue
@@ -85,8 +88,12 @@ func _le_hace(dueno: Combatant, spell: SpellData, e: Combatant) -> void:
 		var d: float = float(res.get("damage", 0.0))
 		if d > 0.0:
 			e.take_damage(d)
-			_pantalla.efectos._fx_golpe(dueno, e, d, false, false, int(spell.elemento),
-				_pantalla.efectos._estilo_hechizo(spell, int(spell.elemento), false, true), 1.0, true)
+			if spell.suelo_mapa == SueloRoto.Tipo.MAGIA_ECLIPSE:   # (13/12) salta un gusanito de la grieta y le muerde (con su numero)
+				_pantalla.efectos._fx_golpe(null, e, d, bool(res.get("crit", false)), false, int(spell.elemento), CombatFX.Estilo.ARBOL_GUSANO)
+				_pantalla.efectos.verdadero.de_golpe(dueno, e, d, true)
+			else:
+				_pantalla.efectos._fx_golpe(dueno, e, d, false, false, int(spell.elemento),
+					_pantalla.efectos._estilo_hechizo(spell, int(spell.elemento), false, true), 1.0, true)
 			_pantalla.pasivas_mult._apuntar_dano(e, d, dueno)
 			dicho.append(_pantalla._n(d))
 	if e.is_alive() and spell.suelo_estado >= 0 and not e.es_inmune(spell.suelo_estado) \

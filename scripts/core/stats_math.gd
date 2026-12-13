@@ -778,6 +778,7 @@ static func resolve_attack(attacker: Combatant, defender: Combatant,
 	# RUNAS (08/10): contra jefes y mutantes, y por las cargas de veneno (set Miasma).
 	mult_final *= attacker.runa_mult_contra(defender)
 	dmg *= mult_final
+	var sin_runa: float = dmg
 	# DAÑO FINAL de las runas: un % de lo que ya le haces, ENCIMA y sin mitigar (daño verdadero).
 	dmg *= 1.0 + attacker.runa_final_fis
 	_runa_crit_ciego(attacker, defender, is_crit)
@@ -794,6 +795,7 @@ static func resolve_attack(attacker: Combatant, defender: Combatant,
 	return {"damage": maxf(0.1, dmg), "evaded": false, "crit": is_crit, "aturde": aturde,
 		"evade_p": evade_p, "crit_p": crit_p, "aturde_p": aturde_p,
 		"mult_elem": mult_elem, "mult_imbue": mult_imbue, "dmg_imbue": dmg_imbue,
+		"parte_imbue": dmg_imbue * mult_final / maxf(0.0001, sin_runa),   # (13/12) que parte del golpe es del elemento (su numero aparte)
 		# El mismo golpe SIN defensa, armadura ni bloqueo (ver 'mitig' arriba). Solo lo mira la
 		# excelia de Resistencia; el daño que se aplica sigue siendo 'damage'. La porcion imbuida va
 		# aparte: su mitigacion es la magica, no 'mitig'.

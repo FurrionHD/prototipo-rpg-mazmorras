@@ -125,7 +125,21 @@ const MARCA_SUELO := -7
 func _apuntar_suelo_red(tipo: int, f: CombatFormas.Forma, semilla: int, nucleo: float) -> void:
 	if _pantalla._espejo or not Net.activo or f == null:
 		return
+	_i_puntos = _impactos_red.size() if not f.puntos.is_empty() else -1
 	_impactos_red.append_array(_bloques_suelo(tipo, f, semilla, nucleo))
+
+
+# (13/12) LOS PUNTOS DEL ULTIMO SUELO, cambiados despues de mandarlo: a quien muerde cada engendro se sabe al resolver, y el suelo
+# va delante de sus golpes. Los mismos que se mandaron, en su sitio del paquete.
+var _i_puntos: int = -1
+
+func cambiar_puntos(puntos: Array) -> void:
+	var i: int = _i_puntos
+	if i < 0 or i + 1 >= _impactos_red.size() or _impactos_red[i] != MARCA_PUNTOS or _impactos_red[i + 1] != puntos.size():
+		return
+	for k in puntos.size():
+		_impactos_red[i + 2 + 2 * k] = roundi((puntos[k] as Vector2).x * 16.0)
+		_impactos_red[i + 3 + 2 * k] = roundi((puntos[k] as Vector2).y * 16.0)
 
 
 static func _bloques_suelo(tipo: int, f: CombatFormas.Forma, semilla: int, nucleo: float) -> PackedInt32Array:
@@ -181,11 +195,11 @@ const MARCA_LANZA := -10
 
 # EL DAÑO VERDADERO de un golpe (13/12), DETRAS de el: ver scripts/ui/pantalla/dano_verdadero.gd.
 const _TVerdadero = preload("res://scripts/ui/pantalla/dano_verdadero.gd")
-func apuntar_verdadero(victima: Combatant, d: float, es_dentro: bool) -> void:
+func apuntar_verdadero(victima: Combatant, d: float, que: int) -> void:
 	if _pantalla._espejo or not Net.activo or _impactos_red.is_empty():
 		return
 	_impactos_red.append_array(PackedInt32Array([_TVerdadero.MARCA, _esp.atb_red._cod_combatiente(victima),
-		_float_a_bits(d), 1 if es_dentro else 0, 0]))
+		_float_a_bits(d), que, 0]))
 
 
 func _apuntar_lanza_red(c: Combatant) -> void:
@@ -261,6 +275,8 @@ static func _leer_suelo(d: PackedInt32Array, j: int) -> Array:
 		_:
 			f = CombatFormas.circulo(o, r)
 			f.dir = dir if dir.length_squared() > 0.0001 else Vector2.RIGHT
+			# (13/12) viajaba y aqui se tiraba: la nube de la Supercelula y los engendros de Fauces lo llevan ahi
+			f.apertura = float(d[j + 9]) / 16.0
 	return [d[j + 1], f, d[j + 2], float(d[j + 4]) / 16.0]
 
 
@@ -288,6 +304,7 @@ func _soltar_impactos_red() -> void:
 	if not _pantalla._espejo and Net.activo:
 		Net.peleas.difundir_impactos(_impactos_red, _pantalla.pelea)
 	_impactos_red = PackedInt32Array()
+	_i_puntos = -1
 	_ult_tanda_red = -1   # la accion se ha ido: la siguiente vuelve a empezar por su tanda 0
 	_ult_anim_red.clear()
 var _esperando_racha: bool = false
@@ -368,7 +385,7 @@ func _aplicar_impactos_ya(datos: PackedInt32Array) -> void:
 			j += 5
 			continue
 		if ca == _TVerdadero.MARCA:
-			_pantalla.efectos.verdadero.de_red(_de_codigo(datos[j + 1]), _bits_a_float(datos[j + 2]), datos[j + 3] == 1)
+			_pantalla.efectos.verdadero.de_red(_de_codigo(datos[j + 1]), _bits_a_float(datos[j + 2]), datos[j + 3])
 			j += 5
 			continue
 		if ca == MARCA_LANZA:

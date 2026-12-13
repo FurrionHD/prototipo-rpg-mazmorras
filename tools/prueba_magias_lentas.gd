@@ -8,6 +8,7 @@
 #   godot --headless --path . res://tools/prueba_magias_lentas.tscn
 extends Node
 
+const FAUCES = preload("res://scripts/fx/magia_mayor/eclipse_abismo.gd")
 const MAGIAS := ["chorro_agua", "bola_fuego", "voragine_sombra", "shock_termico", "tormenta", "eclipse", "estallido_solar"]
 const TOL := 0.05   # segundos del dibujo
 
@@ -104,7 +105,11 @@ func _correr() -> void:
 		combat._fx.cancelar()
 		_colocar(t, a, centro)   # (el empuje de la anterior)
 		await _esperar(2)
-		var antes: Array = CapaPixel.efectos_de(ar, clase)
+		# (13/12) Fauces del Vacío no es de MagiaMayor: su dibujo es eclipse_abismo.gd, suelto en la arena
+		var de_fauces: bool = tipo == SueloRoto.Tipo.MAGIA_ECLIPSE
+		var efectos := func() -> Array:
+			return ar.get_children().filter(func(n): return n.get_script() == FAUCES) if de_fauces else CapaPixel.efectos_de(ar, clase)
+		var antes: Array = efectos.call()
 		golpes.clear()
 		dibujo[0] = null
 		combat._player = quien
@@ -119,8 +124,8 @@ func _correr() -> void:
 			combat._fx.arrancar_cola()
 		# su dibujo: el que acaba de salir (el suelo se lanza al arrancar la cola)
 		await _esperar_a(func() -> bool:
-			for e in CapaPixel.efectos_de(ar, clase):
-				if not antes.has(e) and e.get("modo") == tipo - (SueloRoto.Tipo.MAGIA_SOL if clase == "MagiaMayor" else SueloRoto.Tipo.MAGIA_ALIENTO):
+			for e in efectos.call():
+				if not antes.has(e) and (de_fauces or e.get("modo") == tipo - (SueloRoto.Tipo.MAGIA_SOL if clase == "MagiaMayor" else SueloRoto.Tipo.MAGIA_ALIENTO)):
 					dibujo[0] = e
 					return true
 			return false, 3.0)
@@ -130,7 +135,7 @@ func _correr() -> void:
 			_ver(false, "%s: sin dibujo o sin golpes (%d golpes)" % [sp.nombre, golpes.size()])
 			continue
 		var e: Node2D = dibujo[0]
-		var f = e.get("forma")
+		var f = CombatFormas.circulo(e.c, e.r) if de_fauces else e.get("forma")
 		var esperado: float = SueloRoto.retraso_caja(f, bulto0, tipo) / lento
 		_ver(absf(float(golpes[0]) - esperado) <= TOL,
 			"%s (x%.1f): el primer golpe cae con su dibujo (reloj del dibujo %.3f, su llegada %.3f)" % [sp.nombre, lento,

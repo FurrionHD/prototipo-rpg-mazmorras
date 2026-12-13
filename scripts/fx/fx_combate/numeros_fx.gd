@@ -36,7 +36,7 @@ func _soltar_numero_de(ev: Dictionary) -> void:
 	var crit: bool = bool(ev["crit"])
 	var evadido: bool = bool(ev["evadido"])
 	var lbl: Label = _coger_numero()
-	var dentro: float = 0.0
+	var partes: Array = [0.0, 0.0, 0.0]   # [este, el elemental, el verdadero]
 	if evadido:
 		# EL GOLPE QUE NO ENTRA (15/10, lo pidio el usuario): «FALLO», en BLANCO y del tamaño de un golpe normal, como un
 		# numero mas. Antes era «FALLA» gris azulado y mas pequeño, y entre el gesto de apartarse no se veia. Una sola
@@ -51,11 +51,12 @@ func _soltar_numero_de(ev: Dictionary) -> void:
 		lbl.add_theme_color_override("font_color", COLOR_CURA)
 		lbl.add_theme_font_size_override("font_size", 22)
 	else:
-		# (13/12) EL DAÑO VERDADERO sale debajo, en el suyo: lo que ya iba dentro del golpe se le quita a este (dano_verdadero.gd)
-		dentro = minf(float(ev.get("verdadero_dentro", 0.0)), maxf(float(ev["dmg"]), 0.0))
+		# (13/12) EN CUANTOS NUMEROS sale, lo elige cada uno (Preferencias.numeros_dano). Lo que va en el suyo, debajo, se le
+		# quita a este: el verdadero y, si los quiere separados, lo que pone el elemento del arma (dano_verdadero.gd).
+		partes = repartir(ev, Preferencias.numeros_dano)
 		# Con DOS DECIMALES, igual que el log y que los numeros de dentro de las barras: si el
 		# numero que vuela dice 134 y la barra dice 134.42, parecen dos cuentas distintas.
-		lbl.text = Preferencias.fijo(maxf(float(ev["dmg"]), 0.0) - dentro, 2)   # con el ajuste de decimales
+		lbl.text = Preferencias.fijo(partes[0], 2)   # con el ajuste de decimales
 		if crit:
 			lbl.text += "!"
 		# LA DEBILIDAD ELEMENTAL, con flecha y no con otro "!": el "!" ya es del critico y dos
@@ -74,9 +75,9 @@ func _soltar_numero_de(ev: Dictionary) -> void:
 			lbl.text += String(marca_numero.call(ev))
 		# Y SU COLOR, si la pantalla dice otro (31/10: GRIS el que se come la chatarra del frente blindado).
 		var col_n: Color = color_numero.call(ev) if color_numero.is_valid() else Color(0, 0, 0, 0)
-		lbl.add_theme_color_override("font_color", col_n if col_n.a > 0.0 else ev["color"])
+		lbl.add_theme_color_override("font_color", col_n if col_n.a > 0.0 else (_fx.ACERO if partes[1] > 0.0 else ev["color"]))   # separado del elemento, el golpe es acero
 		lbl.add_theme_font_size_override("font_size", 28 if crit else 19)
-		if int(ev.get("elem", 0)) == Elementos.Elemento.VACIO and col_n.a <= 0.0:
+		if int(ev.get("elem", 0)) == Elementos.Elemento.VACIO and col_n.a <= 0.0 and partes[1] <= 0.0:
 			_TEstilo.vacio(lbl)
 
 	# El sitio: SOBRE LA FIGURA que lo come, en su tercio alto, no pegado a su borde de arriba
@@ -108,21 +109,42 @@ func _soltar_numero_de(ev: Dictionary) -> void:
 	lbl.visible = true
 	_fx._numeros.append({"lbl": lbl, "t": -(RETRASO_CRIT if crit else 0.0),
 		"x": lbl.position.x, "y": lbl.position.y, "crit": crit})
-	var verdadero: float = 0.0 if evadido else dentro + float(ev.get("verdadero_aparte", 0.0))
-	if verdadero >= 0.005:
-		_soltar_verdadero(verdadero, crit, lbl.position)
+	var debajo: int = 0
+	if partes[1] >= 0.005:
+		_soltar_debajo(partes[1], crit, lbl.position, debajo, int(ev.get("elem", 0)), ev["color"])
+		debajo += 1
+	if partes[2] >= 0.005:
+		_soltar_debajo(partes[2], crit, lbl.position, debajo)
 	# Techo: si se pasa, el mas viejo se recicla en vez de dejar la pantalla llena.
 	while _fx._numeros.size() > MAX_NUMEROS:
 		_soltar_numero(_fx._numeros.pop_front())
 
 
-# EL DEL DAÑO VERDADERO (13/12, el jefe: "por separado y debajo"), pegado bajo el del golpe que lo trae y subiendo con el.
-func _soltar_verdadero(d: float, crit: bool, arriba: Vector2) -> void:
+# LO QUE DICE CADA NUMERO de un golpe: [el de arriba, el elemental, el verdadero] (0 = no sale). Suman lo mismo en los tres modos.
+static func repartir(ev: Dictionary, modo: int) -> Array:
+	var todo: float = maxf(float(ev["dmg"]), 0.0)
+	var aparte: float = float(ev.get("verdadero_aparte", 0.0))
+	if modo == Preferencias.Numeros.JUNTO:
+		return [todo + aparte, 0.0, 0.0]
+	var dentro: float = minf(float(ev.get("verdadero_dentro", 0.0)), todo)
+	var elem: float = minf(float(ev.get("parte_elemental", 0.0)), todo - dentro) if modo == Preferencias.Numeros.SEPARADO else 0.0
+	return [todo - dentro - elem, elem, dentro + aparte]
+
+
+# LOS DE DEBAJO (13/12, el jefe: "por separado y debajo"), pegados bajo el del golpe que los trae y subiendo con el: el del elemento
+# del arma, en su color, y el DAÑO VERDADERO (sin 'color'), en plata arcoiris. 'fila' = cuantos tiene ya encima.
+func _soltar_debajo(d: float, crit: bool, arriba: Vector2, fila: int, elem: int = -1, color: Color = Color.WHITE) -> void:
 	var l: Label = _coger_numero()
 	var tam: int = 28 if crit else 19
 	l.text = Preferencias.fijo(d, 2)
-	_TEstilo.verdadero(l, tam)
-	l.position = arriba + Vector2(0.0, float(tam) + 2.0)
+	if elem < 0:
+		_TEstilo.verdadero(l, tam)
+	elif elem == Elementos.Elemento.VACIO:
+		_TEstilo.vacio(l)
+	else:
+		l.add_theme_color_override("font_color", color)
+	l.add_theme_font_size_override("font_size", tam - _TEstilo.TAM_MENOS)
+	l.position = arriba + Vector2(0.0, float(tam) + 2.0 + float(tam - 2) * float(fila))
 	l.modulate.a = 1.0
 	l.scale = Vector2.ONE
 	l.visible = true

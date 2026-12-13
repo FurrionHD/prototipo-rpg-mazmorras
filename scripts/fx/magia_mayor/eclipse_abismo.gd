@@ -5,6 +5,10 @@
 #    mete en la del suelo. CON ENGENDROS: varias grietas pequeñas en el cielo y de cada una gusanitos (el mismo dibujo a
 #    escala, eclipse_engendros.gd) que van a por los enemigos desde todas las direcciones.
 #  3 la brecha del suelo se cierra con un latido en el centro.
+#  EN LA PELEA (13/12): es el suelo MAGIA_ECLIPSE (SueloRoto._lanzar_tipo -> desde_suelo), que viaja delante de sus golpes. La
+#    forma trae en 'apertura' ENGENDROS (+1) y SE_QUEDAN (+2) y en 'puntos' a quien muerde cada engendro, en orden
+#    (nodos_fauces.gd). Las grietas, las del recitado si las hay (eclipse_grietas.gd). Un gusanito suelto (Hambre, o el que salta
+#    del suelo): salto().
 #  Colores del hechizo (violeta, azul y negro; nada de naranja ni claros). Pixel grueso (CapaPixel). Lo enseña
 #  tools/lamina_eclipse.tscn. (La corona, la marea, el ojo con garras y la luz dorada de la 1a pasada, FUERA: "ya no cuadran".)
 # ============================================================
@@ -13,6 +17,10 @@ extends Node2D
 const Mod = preload("res://scripts/fx/magia_mayor.gd")
 const En = preload("res://scripts/fx/magia_mayor/eclipse_engendros.gd")
 const Gu = preload("res://scripts/fx/magia_mayor/eclipse_gusano.gd")
+
+const _TGrietas = preload("res://scripts/fx/magia_mayor/eclipse_grietas.gd")
+const ENGENDROS := 1   # en la apertura de su forma
+const SE_QUEDAN := 2
 
 const NEGRO := Color(0.03, 0.01, 0.06)
 const NOCHE := Color(0.09, 0.03, 0.17)
@@ -42,6 +50,11 @@ const T_VA := 0.55
 const LARGO_GUSANO := 0.7    # lo que ocupa su cuerpo en el camino (0..1)
 
 var engendros: bool = false
+var se_quedan: bool = false   # al acabar no se cierran: las coge eclipse_queda.gd
+var _solo: bool = false       # un gusanito suelto, sin grietas (salto)
+var _ritmo: float = 1.0
+var _empezado: bool = false
+var _fin: float = 0.0
 var c := Vector2.ZERO
 var r: float = 140.0
 var blancos: Array = []
@@ -74,6 +87,68 @@ static func lanzar(padre: Node, con_engendros: bool, centro: Vector2, radio: flo
 	padre.add_child(e)
 	e._montar()
 	return e
+
+
+# EN LA PELEA: el suelo del hechizo, en cada pantalla.
+static func desde_suelo(padre: Node, f: CombatFormas.Forma, semilla: int, espera: float) -> Node2D:
+	var reg: Dictionary = _TGrietas.coger(f.centro)
+	var marcas: int = roundi(f.apertura)
+	var e = load("res://scripts/fx/magia_mayor/eclipse_abismo.gd").new()
+	e._ritmo = maxf(BarridoAire.ritmo, 0.05)
+	e._t = -espera * e._ritmo
+	e.engendros = (marcas & ENGENDROS) != 0
+	e.se_quedan = (marcas & SE_QUEDAN) != 0
+	e._brechas = (reg.get("brechas", []) as Array).duplicate()
+	e._recitado = not e._brechas.is_empty()
+	e.c = f.centro
+	e.r = f.radio
+	e.blancos = f.puntos.duplicate()
+	e._rng.seed = int(reg["semilla"]) if e._recitado else semilla
+	e.process_mode = Node.PROCESS_MODE_ALWAYS
+	padre.add_child(e)
+	e._montar()
+	return e
+
+
+# UN GUSANITO SUELTO que sale de 'de', salta y muerde en 'a' a los 'vuelo' segundos: el del Hambre (sale del que ha caido) y el
+# que salta de la grieta del suelo que se queda.
+static func salto(padre: Node, de: Vector2, a: Vector2, semilla: int, vuelo: float, ritmo: float, radio: float = 140.0) -> Node2D:
+	var e = load("res://scripts/fx/magia_mayor/eclipse_abismo.gd").new()
+	e._ritmo = maxf(ritmo, 0.05)
+	e._solo = true
+	e.engendros = true   # (su mordisco, el pequeño)
+	e.c = a
+	e.r = radio
+	e._rng.seed = semilla
+	e.process_mode = Node.PROCESS_MODE_ALWAYS
+	var lado: float = signf(a.x - de.x) if absf(a.x - de.x) > 1.0 else 1.0
+	e._gusanos = [{"p0": de, "p1": de + Vector2(lado * 6.0, -radio * 0.7), "p2": a + Vector2(-lado * 4.0, -radio * 0.75), "p3": a,
+		"t0": 0.0, "vuelo": maxf(vuelo, 0.1), "muerde": En.MUERDE, "hunde": En.HUNDE, "rr": radio * En.ESC}]
+	padre.add_child(e)
+	e._montar()
+	return e
+
+
+# CUANDO CAE el primer mordisco (los de los engendros van detras, cada ESCALONA: paso_golpes).
+static func t_golpe(f: CombatFormas.Forma) -> float:
+	return T_OJO + (En.VUELO if (roundi(f.apertura) & ENGENDROS) != 0 else T_VUELO)
+
+
+static func paso_golpes() -> float:
+	return En.ESCALONA
+
+
+# LOS GUSANITOS DEL HAMBRE, tras los mordiscos: cada uno espera a que el suyo haya caido (CombatFX.arrancar_cola). Devuelve lo que
+# se alarga la accion.
+const T_HAMBRE := 0.5
+
+static func pausas(cola: Array, gusanito: int) -> float:
+	var n: int = 0
+	for ev in cola:
+		if int(ev.get("estilo", -1)) == gusanito and float(ev.get("retraso_suelo", -1.0)) >= 0.0:
+			n += 1
+			ev["t"] = float(ev["t"]) + T_HAMBRE * float(n)
+	return T_HAMBRE * float(n)
 
 
 # el lado por el que sale el gusano: lo decide la semilla (la grieta del recitado se pone ahi antes de lanzar)
@@ -122,17 +197,15 @@ func _montar() -> void:
 	_suelo = _capa(SueloRoto.Z_SUELO)
 	_aire = _capa(Mod.Z_RAYOS_TORMENTA)
 	_brechas = _brechas.filter(func(b): return is_instance_valid(b))
+	_fin = t_total()
+	if _solo:
+		_fin = float(_gusanos[0]["vuelo"]) + En.HUNDE + 0.8
+		_montar_trozos()
+		return
 	if _brechas.is_empty():   # sin recitado: se abren aqui, ya enteras
 		_brechas = crear_brechas(get_parent(), engendros, c, r, _rng.seed)
 		for b in _brechas:
-			b._carga = 1.0
-			if b.gemela != null:
-				b.gemela._carga = 1.0
-	for b in _brechas:   # todas a la vez: por las del cielo salen y por la del suelo entran
-		b.abrir()
-		if b.gemela != null and is_instance_valid(b.gemela):
-			_brecha_suelo = b.gemela
-			_brecha_suelo.abrir()
+			b.entera()
 	if engendros:
 		_gusanos = En.gusanos(c, r, blancos, En.sitios(c, r, _rng.seed), _rng.seed, T_OJO)
 		_t_cierra_cielo = En.t_ultimo_mordisco(T_OJO) - En.VUELO * 0.18
@@ -140,9 +213,27 @@ func _montar() -> void:
 		_gusanos = [{"p0": sitio_brecha(c, r, _lado), "p1": c + Vector2(-0.7 * _lado, -2.7) * r, "p2": c + Vector2(0.25 * _lado, -2.4) * r,
 			"p3": c, "t0": T_OJO, "vuelo": T_VUELO, "muerde": T_MUERDE, "hunde": T_HUNDE, "rr": r}]
 		_t_cierra_cielo = T_OJO + T_VUELO * 0.82   # cuando ha salido la cola
-	# LOS TROZOS de cada gusano, cada uno en su nodo (se ordenan solos en _ordenar)
+	_montar_trozos()
+
+
+# Se abren todas a la vez: por las del cielo salen y por la del suelo entran.
+func _abrir() -> void:
+	_empezado = true
+	for b in _brechas:
+		if not is_instance_valid(b):
+			continue
+		b.ritmo = _ritmo
+		b.abrir()
+		if b.gemela != null and is_instance_valid(b.gemela):
+			_brecha_suelo = b.gemela
+			_brecha_suelo.ritmo = _ritmo
+			_brecha_suelo.abrir()
+
+
+# LOS TROZOS de cada gusano, cada uno en su nodo (se ordenan solos en _ordenar)
+func _montar_trozos() -> void:
 	for w in _gusanos:
-		w["hondo0"] = c.y - r * 0.95   # sus brechas estan al fondo, detras del circulo
+		w["hondo0"] = (w["p0"] as Vector2).y if _solo else c.y - r * 0.95   # sus brechas estan al fondo, detras del circulo
 		var g = Gu.new(w, r)
 		for k in Gu.TROZOS:
 			var n := Node2D.new()
@@ -165,14 +256,23 @@ func _capa(z: int) -> Node2D:
 
 
 func _process(delta: float) -> void:
-	_t += delta
-	if _t > t_total() + 0.1:
+	_t += delta * _ritmo
+	if _t > _fin + 0.1:
 		queue_free()
 		return
+	if not _empezado and _t >= 0.0:
+		_abrir()
 	_suelo.queue_redraw()
 	_aire.queue_redraw()
 	_ordenar()
 	# cuando han salido las colas, sueltan y las del cielo se cierran
+	if _solo:
+		return
+	if se_quedan:
+		if not _suelo_cerrado and _t > t_luz():   # (Las grietas no se cierran) se las queda la zona
+			_suelo_cerrado = true
+			_TGrietas.dejar(c, _brechas)
+		return
 	if not _brecha_cerrada and _t > _t_cierra_cielo:
 		_brecha_cerrada = true
 		for b in _brechas:
@@ -211,6 +311,8 @@ static func _anillo(ci: CanvasItem, p: Vector2, rr: float, ancho: float, col: Co
 
 func _pintar(capa: Node2D) -> void:
 	if capa == _suelo:
+		if _solo or se_quedan:
+			return
 		_suelo_rajado(capa, 0.0)   # (13/12, el jefe) sin sombra del gusano: se salia de la grieta y no hace falta
 		return
 	for w in _gusanos:

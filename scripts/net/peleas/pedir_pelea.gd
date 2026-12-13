@@ -189,3 +189,17 @@ func _soltar_reservados(ids: Array, quien: int) -> void:
 		var n = _np.llegada._nodo_de_id(int(i))
 		if n != null and is_instance_valid(n) and not n.esta_muerto() and PeleaViva.de_enemigo(n) == null:
 			n.reanudar_tras_combate(-1.0)
+
+
+# EN LA SALA (13/12): el jugador devuelve un bicho que le embistio y con el que no puede pelear (tenia un minijuego
+# delante, ver llegada._llega_pelea). La sala lo rechazaba como si fuera el resultado de una pelea, y el bicho se quedaba
+# congelado y reservado para siempre: con eso 'peer_en_pelea' decia que si, y ni le goteaban las pociones ni le corrian los
+# estados. Solo vale si es SUYO, sigue vivo y no esta en ninguna pelea: ni heridas ni muertes, eso lo lleva la sala.
+func devuelto_sin_pelear(id: int, quien: int) -> bool:
+	var n = _np.llegada._nodo_de_id(id)
+	if int(_np._enem_ocupados.get(id, 0)) != quien or n == null or not is_instance_valid(n) or n.esta_muerto() \
+			or PeleaViva.de_enemigo(n) != null:
+		return false
+	_soltar_reservados([id], quien)
+	print("[pelea] %d devuelve el bicho %d sin pelear: suelto" % [quien, id])
+	return true

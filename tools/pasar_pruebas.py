@@ -176,7 +176,7 @@ COMO_SE_LANZA = {
     "prueba_escudo_luz_red": NUBE_LOCAL,
     "prueba_town_crias_red": NUBE_LOCAL,
     "prueba_menu_por_sala": [{"despues": ["nube_local", "sala_vacia=6"]}],
-    "prueba_sala_botin": NUBE_LOCAL,
+    "prueba_sala_botin": NUBE_LOCAL, "prueba_devolver_bicho": NUBE_LOCAL,
     "prueba_sala_ficha_lenta": NUBE_LOCAL,
     "prueba_sala_taller": NUBE_LOCAL,
     "prueba_sala_guardian": NUBE_LOCAL, "prueba_tope_piso": NUBE_LOCAL, "prueba_sala_trampas": NUBE_LOCAL,

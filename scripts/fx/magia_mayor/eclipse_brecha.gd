@@ -37,6 +37,7 @@ var _capa: Node2D
 var _n_manos: int = 7
 var _fondo   # gusanos que nadan al fondo del vacio (eclipse_fondo_gusanos.gd)
 var gemela: Node2D           # la del suelo (eclipse_suelo_roto.gd)
+var ritmo: float = 1.0       # (13/12) el de la pelea, desde que la coge el lanzamiento (al recitar va a su paso)
 var _ancho_f: float = 0.29   # lo ancha que se abre (por su largo)
 var _llena: float = 0.75     # el perfil del huso: menos = mas llena hacia las puntas
 
@@ -47,6 +48,7 @@ static func crear(padre: Node, sitio: Vector2, alto_: float, lado: float, semill
 	b._n_manos = manos
 	if centro != Vector2.INF:
 		b.gemela = load("res://scripts/fx/magia_mayor/eclipse_suelo_roto.gd").crear(padre, centro, radio, semilla)
+	b.process_mode = Node.PROCESS_MODE_ALWAYS   # (los menus paran el juego)
 	b.position = sitio
 	b.alto = alto_
 	b._rng.seed = semilla * 31 + 5
@@ -68,6 +70,15 @@ func cortar() -> void:          # le cortan el conjuro: se encogen marcha atras
 	carga_meta = 0.0
 	if gemela != null and is_instance_valid(gemela):
 		gemela.cortar()
+
+
+# Rajada del todo sin recitado (la que se abre al lanzar un conjuro que ya venia recitado).
+func entera() -> void:
+	_carga = 1.0
+	carga_meta = 1.0
+	if gemela != null and is_instance_valid(gemela):
+		gemela._carga = 1.0
+		gemela.carga_meta = 1.0
 
 
 func abrir() -> void:
@@ -137,6 +148,7 @@ func _montar() -> void:
 
 
 func _process(delta: float) -> void:
+	delta *= ritmo
 	_t += delta
 	# crece frase a frase (despacio, como si costase) y se encoge mas deprisa si se la cortan
 	if _carga < carga_meta:

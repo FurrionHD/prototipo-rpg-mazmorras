@@ -565,7 +565,7 @@ func _descripcion_sin_arbol(ref: float = 0.0, cura_magica: float = -1.0) -> Stri
 		return _con_forma(forma_l, _texto_estados("a cada enemigo alcanzado" if _forma_de_area() else "a ese enemigo", true))
 
 	var lineas: Array = []
-	lineas.append(_texto_ataque(ref))
+	lineas.append(_texto_ataque(ref) if engendros <= 0 else load("res://scripts/ui/arbol/texto_fauces.gd").ataque(self, ref))   # (13/12)
 	var mezcla: String = _texto_mezcla()
 	if mezcla != "":
 		lineas.append(mezcla)

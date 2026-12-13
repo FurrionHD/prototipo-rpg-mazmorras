@@ -26,6 +26,14 @@ func _lento_del_suelo() -> float:
 	return 1.0
 
 
+# Lo que va de una tanda a la siguiente. Los engendros de Fauces del Vacío (13/12) muerden uno tras otro a su paso; los demas, el
+# de siempre estirado por su lentitud.
+func paso_del_suelo(paso: float) -> float:
+	if int(_fx._suelo.get("tipo", -1)) == SueloRoto.Tipo.MAGIA_ECLIPSE:
+		return load("res://scripts/fx/magia_mayor/eclipse_abismo.gd").paso_golpes()
+	return paso * _lento_del_suelo()
+
+
 var ultimo: Node2D = null   # el suelo que se esta lanzando ahora mismo (solo durante suelo_lanzado)
 
 

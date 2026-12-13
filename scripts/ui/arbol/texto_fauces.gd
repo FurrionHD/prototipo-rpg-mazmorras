@@ -14,6 +14,27 @@ static func _pct(f: float) -> String:
 	return "%d %%" % roundi(f * 100.0)
 
 
+# LOS ENGENDROS, en la carta y en la descripcion ('cuanto' = lo que inflige un mordisco, ya escrito).
+const ENGENDROS_EMPIEZA := "En vez de la bestia"
+
+static func _engendros(d: SpellData, cuanto: String) -> String:
+	return (ENGENDROS_EMPIEZA + ", se abren %d grietas pequeñas en el cielo y salen %d engendros que muerden por turnos a los enemigos del "
+		+ "círculo. Cada mordisco inflige %s por cada enemigo que haya dentro, hasta un máximo de %d. Si solo hay uno, recibe todos los "
+		+ "mordiscos.") % [N_GRIETAS, d.engendros, cuanto, d.engendros]
+
+
+# LA FRASE DEL DAÑO con Engendros (SpellData._descripcion_sin_arbol): ya no es un mordisco a todos.
+static func ataque(s: SpellData, ref: float) -> String:
+	return _engendros(s, "un %s del Ataque mágico del lanzador como Daño Mágico de %s" % [
+		s._pct_am(s.dano_objetivo / float(s.engendros), ref), Elementos.nombre(s.elemento)])
+
+
+# LAS GRIETAS NO SE CIERRAN: lo del suelo que se queda, dicho como lo que es (texto_nodo_poco lo pide aqui).
+static func grietas(d: SpellData) -> String:
+	return "Las grietas se quedan abiertas durante %d turnos: cuando un enemigo empieza su turno dentro, del suelo salta un gusano que le inflige %s." % [
+		d.suelo_turnos, _TD.plano(d, d.suelo_dano)]
+
+
 static func frase(c: String, _a: SpellData, d: SpellData) -> String:
 	match c:
 		"devorar", "devorar_pct":
@@ -30,7 +51,7 @@ static func frase(c: String, _a: SpellData, d: SpellData) -> String:
 			if d.traga_mana <= 0.0 or c != "traga_mana":
 				return ""
 			return ("Cada enemigo que muere por el mordisco le devuelve al lanzador un %s del maná gastado en lanzarla. Hasta un " \
-				+ "máximo de un %s del maná gastado por lanzamiento.") % [_pct(d.traga_mana), _pct(d.traga_mana_tope)]
+				+ "máximo de un %s.") % [_pct(d.traga_mana), _pct(d.traga_mana_tope)]
 		"bestia_ignora":
 			if d.bestia_ignora <= 0.0:
 				return ""
@@ -38,7 +59,7 @@ static func frase(c: String, _a: SpellData, d: SpellData) -> String:
 		"bestia_verdadero":
 			if d.bestia_verdadero <= 0.0:
 				return ""
-			return "Un %s del daño del mordisco es daño verdadero: no lo reduce la Defensa mágica." % _pct(d.bestia_verdadero)
+			return "Además, un %s del daño del mordisco es daño verdadero, que ninguna defensa reduce." % _pct(d.bestia_verdadero)
 		"rugido_cargas", "rugido_prob":
 			if d.rugido_cargas <= 0 or c != "rugido_cargas":
 				return ""
@@ -47,9 +68,7 @@ static func frase(c: String, _a: SpellData, d: SpellData) -> String:
 		"engendros":
 			if d.engendros <= 0:
 				return ""
-			return ("En vez de la bestia se abren %d grietas pequeñas y salen %d engendros que muerden a los enemigos de dentro " \
-				+ "por turnos. Cada mordisco inflige %s por cada enemigo de dentro, hasta %d; si solo hay uno, recibe todos los " \
-				+ "mordiscos.") % [N_GRIETAS, d.engendros, _TD.total(d, 1.0 / float(d.engendros)), d.engendros]
+			return _engendros(d, _TD.total(d, 1.0 / float(d.engendros)))
 		"olfato":
 			if not d.olfato:
 				return ""
@@ -57,8 +76,8 @@ static func frase(c: String, _a: SpellData, d: SpellData) -> String:
 		"hambre":
 			if not d.hambre:
 				return ""
-			return "Cuando muere un enemigo de dentro, sale de él un gusanito que muerde a otro enemigo de dentro con el daño de un " \
-				+ "mordisco de engendro. Puede encadenarse."
+			return "Si un enemigo de dentro muere, al acabar los mordiscos sale de él otro engendro que muerde a un enemigo de dentro. " \
+				+ "Si ese también muere, sale otro."
 		"manada", "manada_tope":
 			if d.manada <= 0.0 or c != "manada":
 				return ""
@@ -67,6 +86,6 @@ static func frase(c: String, _a: SpellData, d: SpellData) -> String:
 		"roe_prob", "roe_turnos":
 			if d.roe_prob <= 0.0 or c != "roe_prob":
 				return ""
-			return "Tiene un %s de probabilidad base de causar Roído a cada enemigo mordido durante %d turnos." % [
+			return "Tiene un %s de probabilidad base de causar Roído durante %d turnos a cada enemigo mordido." % [
 				_pct(d.roe_prob), d.roe_turnos]
 	return ""

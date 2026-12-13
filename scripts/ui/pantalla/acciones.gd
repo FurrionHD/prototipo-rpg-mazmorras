@@ -332,7 +332,7 @@ func _golpe_basico(obj: Combatant, escala: float, nota: String, principal: bool,
 		_pantalla.efectos._fx_golpe(_pantalla._player, obj, result.damage, result.crit, false,
 			_pantalla._player.imbue_elemento if float(result.get("dmg_imbue", 0.0)) > 0.0 \
 			else Elementos.Elemento.NINGUNO, estilo_bas, 1.0, false, "", AbilityData.Gesto.AUTO, null, semilla_fx)
-		_pantalla.efectos.verdadero.de_golpe(_pantalla._player, obj, result.damage, false)   # (13/12) las runas de Daño final
+		_pantalla.efectos.verdadero.de_golpe(_pantalla._player, obj, result.damage, false, 0.0, float(result.get("parte_imbue", 0.0)))   # (13/12) las runas de Daño final
 		_pantalla.pasivas_mult._apuntar_dano(obj, result.damage, _pantalla._player)   # contador oculto de Cazador
 		_pantalla.pasivas_golpe._pasiva_al_golpearle(obj, _pantalla._player, result.damage)
 		_pantalla.habilidades.tiro.clavar(_pantalla._player, obj)   # (03/12) la flecha se queda clavada

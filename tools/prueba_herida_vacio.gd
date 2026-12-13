@@ -87,7 +87,7 @@ func _correr() -> void:
 	combat.efectos.fijar_vida(b, quien)
 	_ver(absf((b["hp"] as ProgressBar).max_value - 1000.0) < 0.01 and absf(float(b["hp_tope"]) - 800.0) < 0.01, "La barra mide la vida entera y el numero, la que queda")
 	_ver((b["hp"] as ProgressBar).get_node_or_null("TramoHerida") != null, "La barra lleva la grieta")
-	_ver(combat.efectos._chips_de(quien).any(func(x): return String(x[0]).begins_with("🕳")), "Tiene su icono con lo que hace")
+	_ver(combat.efectos._chips_de(quien).any(func(x): return String(x[0]).begins_with("🛸")), "Tiene su icono con lo que hace")
 	b["hp"].queue_free()
 
 	# --- LA RED: la otra pantalla ---
@@ -107,7 +107,7 @@ func _correr() -> void:
 	H.fijar(c, 0.25)
 	Game.estados_mapa.guardar_estados_en_ficha(c, pj)
 	_ver(is_equal_approx(pj.herida_vacio, 0.25) and absf(Game.numeros_jugador.player_max_hp(pj) - llena * 0.75) < 0.01, "Sale de la pelea con ella: en el mapa tampoco se cura mas")
-	_ver(Game.estados_mapa.chips_estados(pj).any(func(x): return String(x[0]).begins_with("🕳")), "En el mapa, su icono")
+	_ver(Game.estados_mapa.chips_estados(pj).any(func(x): return String(x[0]).begins_with("🛸")), "En el mapa, su icono")
 	pj.current_hp = -1.0
 	var c2: Combatant = Game.ficha.crear_player_combatant(pj)
 	_ver(is_equal_approx(c2.herida, 0.25) and absf(c2.max_hp - llena * 0.75) < 0.01, "Entra en la siguiente con ella (y no se aplica dos veces)")
@@ -117,5 +117,5 @@ func _correr() -> void:
 
 	# --- EL TEXTO ---
 	var t_d: String = (load(FAUCES) as SpellData).descripcion_mecanica()
-	_ver(t_d.contains("reduce la vida máxima"), "La descripcion de Fauces explica la herida:\n%s" % t_d)
+	_ver(t_d.contains("pierde vida máxima"), "La descripcion de Fauces explica la herida:\n%s" % t_d)
 	_fin()

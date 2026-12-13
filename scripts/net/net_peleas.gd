@@ -386,6 +386,8 @@ func resultado_bicho(id: int, ha_muerto: bool, hp: float) -> void:
 
 @rpc("any_peer", "call_remote", "reliable", Canal.COMBATE)
 func _pedir_resultado(id: int, ha_muerto: bool, hp: float, lugar: String) -> void:
+	if Net.soy_sala and not ha_muerto and hp < 0.0 and pedir_pelea.devuelto_sin_pelear(id, multiplayer.get_remote_sender_id()):
+		return
 	if not Net.es_host or _Vale.lo_lleva_la_sala("el resultado de una pelea"):
 		return
 	llegada._encaminar_resultado(id, ha_muerto, hp, lugar)

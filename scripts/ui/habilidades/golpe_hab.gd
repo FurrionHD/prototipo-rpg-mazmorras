@@ -232,7 +232,7 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 	_pantalla.efectos._fx_golpe(_pantalla._player, objetivo, dmg, result.crit, false,
 		_pantalla._player.imbue_elemento if r.imbue > 0.0 else Elementos.Elemento.NINGUNO, estilo_ab,
 		1.0, false, "", AbilityData.Gesto.AUTO, null, _semilla_mun)
-	_pantalla.efectos.verdadero.de_golpe(_pantalla._player, objetivo, dmg, false)   # (13/12) las runas de Daño final
+	_pantalla.efectos.verdadero.de_golpe(_pantalla._player, objetivo, dmg, false, 0.0, float(result.get("parte_imbue", 0.0)))   # (13/12) las runas de Daño final
 	# Los golpes dados CON EL ESCUDO generan mas amenaza (CombatObjetivos.AMENAZA_ESCUDO).
 	_pantalla.pasivas_mult._apuntar_dano(objetivo, dmg, _pantalla._player,
 		_pantalla.CombatObjetivos.AMENAZA_ESCUDO if ab.golpe_es_de_escudo(i) else 1.0)   # contador oculto de Cazador

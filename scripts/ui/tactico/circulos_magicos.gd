@@ -12,6 +12,10 @@ var _tm:
 	get: return _pantalla.turno_mapa
 
 
+# (13/12) las grietas de Fauces del Vacío, que crecen mientras se recita
+var grietas: RefCounted
+
+
 func _init(pantalla: Pantalla) -> void:
 	_pantalla = pantalla
 
@@ -86,6 +90,9 @@ func _pintar_huellas_canto(vistos: Dictionary) -> void:
 func _tick_circulos() -> void:
 	var vistos: Dictionary = _casteos_vistos()
 	_pintar_huellas_canto(vistos)
+	if grietas == null:
+		grietas = preload("res://scripts/ui/tactico/grietas_canto.gd").new(_tm)
+	grietas.tick(vistos)
 	for c in vistos:
 		var spell: SpellData = vistos[c][0]
 		var dichas: int = vistos[c][1]
@@ -119,6 +126,8 @@ func _tick_circulos() -> void:
 func circulo_acaba(c: Combatant, disparo: bool, spell: SpellData = null) -> void:
 	if spell == null:
 		spell = (_pantalla._casteos.get(c, {}) as Dictionary).get("spell") as SpellData
+	if grietas != null:
+		grietas.acaba(c, disparo)
 	# Para los espejos: viaja en la instantanea (circulos_para_red).
 	if not _pantalla._espejo and spell != null:
 		_fin_seq += 1
@@ -189,6 +198,8 @@ func aplicar_circulos_red(d: Dictionary) -> void:
 
 func _apagar_circulos() -> void:
 	_pintar_huellas_canto({})
+	if grietas != null:
+		grietas.tick({})
 	for c in _circulos:
 		var circ = _circulos[c]
 		if is_instance_valid(circ) and not (circ as CirculoMagico).acabando():

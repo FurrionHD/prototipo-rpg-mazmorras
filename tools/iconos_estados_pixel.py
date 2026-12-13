@@ -706,6 +706,7 @@ from glifos_tiro_pixel import EMOJI as _EMOJI_TIRO  # noqa: E402  (03/12) el arc
 EMOJI.update(_EMOJI_TIRO)
 import iconos_estados_vacio as _VACIO  # noqa: E402  (13/12) el elemento Vacio
 ICONOS += _VACIO.ICONOS
+assert not set(_VACIO.EMOJI) & set(EMOJI), "emoji ya cogido: %s" % (set(_VACIO.EMOJI) & set(EMOJI))   # (13/12: el del Vacio pisaba a Coraza abierta)
 EMOJI.update(_VACIO.EMOJI)
 
 

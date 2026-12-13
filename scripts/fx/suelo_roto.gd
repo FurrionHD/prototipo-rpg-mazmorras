@@ -300,6 +300,8 @@ static func _lanzar_tipo(padre: Node, f: CombatFormas.Forma, t: int, semilla: in
 		return BestiaAire.area(padre, f, t - Tipo.BESTIA_POLVO, semilla, espera)
 	if t >= Tipo.SLIME_SPLAT:
 		return SlimeAire.area(padre, f, t - Tipo.SLIME_SPLAT, semilla, espera)
+	if t == Tipo.MAGIA_ECLIPSE:   # (13/12) Fauces del Vacío
+		return load("res://scripts/fx/magia_mayor/eclipse_abismo.gd").desde_suelo(padre, f, semilla, espera)
 	if t >= Tipo.MAGIA_SOL:
 		return MagiaMayor.area(padre, f, t - Tipo.MAGIA_SOL, semilla, espera)
 	if t >= Tipo.MAGIA_ALIENTO:

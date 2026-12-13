@@ -38,10 +38,12 @@ var _trozos: Array = []
 var _estrellas: Array = []
 var _manos: Array = []
 var _capa: Node2D
+var ritmo: float = 1.0   # (13/12) el de la pelea (eclipse_brecha.ritmo)
 
 
 static func crear(padre: Node, centro: Vector2, radio: float, semilla: int) -> Node2D:
 	var s = load("res://scripts/fx/magia_mayor/eclipse_suelo_roto.gd").new()
+	s.process_mode = Node.PROCESS_MODE_ALWAYS
 	s.position = centro
 	s.r = radio
 	s._rng.seed = semilla * 57 + 11
@@ -122,6 +124,7 @@ func _montar() -> void:
 
 
 func _process(delta: float) -> void:
+	delta *= ritmo
 	_t += delta
 	if _carga < carga_meta:
 		_carga = minf(_carga + delta * 1.1, carga_meta)

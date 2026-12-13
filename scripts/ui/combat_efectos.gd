@@ -494,6 +494,8 @@ func _estilo_hechizo(spell: SpellData, elem: int, rebote: bool, salpicon: bool =
 	# arco que salta de una victima a la siguiente y tiene que verse asi venga del hechizo que venga.
 	if rebote:
 		return CombatFX.Estilo.ARCO
+	if salpicon and spell != null and spell.engendros > 0:
+		return CombatFX.Estilo.ARBOL_GUSANO   # (13/12) el Hambre: un gusanito sale del que ha caido
 	# La SALPICADURA tiene su propio dibujo: al vecino no le llega el conjuro, le llega lo que ha
 	# reventado en el principal. Si no se mirase antes que fx_estilo, un hechizo con dibujo propio
 	# mandaria una copia entera del conjuro a cada enemigo de al lado.

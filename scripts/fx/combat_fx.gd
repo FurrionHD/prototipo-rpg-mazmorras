@@ -500,7 +500,7 @@ func arrancar_cola() -> float:
 			extra = paso * float(n_tandas - 1)
 	# (21/11) LAS MAGIAS MAS DESPACIO (MagiaAire/MagiaMayor.LENTO): sus golpes de despues (los tirones de la Voragine, el agua
 	# del Shock, la luz del Eclipse) se separan en la misma proporcion que su dibujo, o caerian antes que el tiron que los pinta.
-	paso *= suelo_fx._lento_del_suelo()
+	paso = suelo_fx.paso_del_suelo(paso)
 	for i in n:
 		var pos: int = int(orden[int(_cola[i].get("tanda", 0))])
 		_cola[i]["t"] = arranque + paso * float(pos)
@@ -566,6 +566,7 @@ func arrancar_cola() -> float:
 		ev["t"] = float(ev["t"]) + (rs if SueloRoto.al_ritmo_de_pelea(int(_suelo.get("tipo", -1))) else rs * escala_tiempo)
 		_dur = maxf(_dur, float(ev["t"]) + T_PUM + T_VUELTA)
 	_dur += MagiaMayor._TTormentaArbol.pausas(_cola)   # (13/12) el vendaval y el Rayo mayor de la Tormenta
+	_dur += load("res://scripts/fx/magia_mayor/eclipse_abismo.gd").pausas(_cola, Estilo.ARBOL_GUSANO)   # (13/12) el Hambre de Fauces
 	# LA BOMBA DE DESAPARECER: su gesto se planto en el instante del humo, pero las puñaladas llegan
 	# despues (el retraso de arriba). Sus avisos siguen a las de verdad, TODAS (la primera tambien: la
 	# del arranque fue la bomba), y el gesto no se cierra hasta la ultima.
@@ -610,7 +611,7 @@ const TOPE_GESTO := 1.20
 # LOS DIBUJOS LARGOS A LOS QUE EL GOLPE ESPERA ENTEROS (20/11, la Caida de la luna): el turno se retrasa lo que haga falta para
 # que su T_VUELO quepa antes del golpe. Sin esto, un vuelo mas largo que el arranque (0,22) salia a la vez que el turno y el
 # golpe caia antes de que llegara la luna. Solo los de la lista: a los demas les vale el arranque de siempre.
-const VUELO_ESPERA := [Estilo.LUNA_CAIDA]
+const VUELO_ESPERA := [Estilo.LUNA_CAIDA, Estilo.ARBOL_GUSANO]
 # EL GESTO DE ATACAR de toda la vida: cuanto antes del golpe arranca (el brazo que se echa atras)
 # y cuanto tarda en recogerse despues del ultimo.
 # LA ANIMACION DEL CUERPO de las habilidades del jugador en el combate del MAPA (24/09), por su estilo.

@@ -114,7 +114,7 @@ func _soltar_contraataques() -> void:
 		_pantalla.efectos._fx_tanda(_pantalla._fx.ultima_tanda() + 1)
 		_pantalla.efectos._fx_golpe(c["a"], c["v"], float(c["dmg"]), bool(c["crit"]), bool(c["evadido"]),
 			int(c["elem"]), int(c["estilo"]))
-		_pantalla.efectos.verdadero.de_golpe(c["a"], c["v"], float(c["dmg"]), false)   # (13/12)
+		_pantalla.efectos.verdadero.de_golpe(c["a"], c["v"], float(c["dmg"]), false, 0.0, float(c.get("parte", 0.0)))   # (13/12)
 	_contras_pendientes.clear()
 
 
@@ -301,7 +301,7 @@ func _contraatacar(atacante: Combatant, quien: Combatant, mult: float = -1.0,
 	# Golpe INVERTIDO: aqui el que embiste es el tuyo y el que tiembla es el bicho, en mitad de la
 	# accion del bicho. Sale solo porque se pasan los dos combatientes y la direccion la calcula
 	# CombatFX de los centros reales de las dos tarjetas.
-	_contras_pendientes.append({"a": quien, "v": atacante, "dmg": dmg, "crit": result.crit,
+	_contras_pendientes.append({"a": quien, "v": atacante, "dmg": dmg, "crit": result.crit, "parte": float(result.get("parte_imbue", 0.0)),
 		"evadido": false, "estilo": estilo,
 		"elem": quien.imbue_elemento if float(result.get("dmg_imbue", 0.0)) > 0.0 \
 			else Elementos.Elemento.NINGUNO})
