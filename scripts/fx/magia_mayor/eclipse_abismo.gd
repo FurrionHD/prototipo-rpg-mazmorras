@@ -211,10 +211,7 @@ static func _anillo(ci: CanvasItem, p: Vector2, rr: float, ancho: float, col: Co
 
 func _pintar(capa: Node2D) -> void:
 	if capa == _suelo:
-		_suelo_rajado(capa, 0.0)
-		for w in _gusanos:
-			_gs = w
-			_sombra_gusano(capa)
+		_suelo_rajado(capa, 0.0)   # (13/12, el jefe) sin sombra del gusano: se salia de la grieta y no hace falta
 		return
 	for w in _gusanos:
 		_gs = w
@@ -281,19 +278,6 @@ func _ordenar() -> void:
 		nodo.queue_redraw()
 
 
-# SU SOMBRA en el suelo: crece y se oscurece mientras cae (da la altura).
-func _sombra_gusano(ci: CanvasItem) -> void:
-	var t0: float = _gs["t0"]
-	var tv: float = _gs["vuelo"]
-	var rr: float = _gs["rr"]
-	var kv: float = clampf((_t - t0) / tv, 0.0, 1.0)
-	var se_va: float = clampf((_t - t0 - tv) / 0.35, 0.0, 1.0)
-	if kv <= 0.2 or se_va >= 1.0:
-		return
-	var k: float = (kv - 0.2) / 0.8
-	_ovalo(ci, _gs["p3"], Vector2(rr * (0.4 + 0.5 * k), rr * (0.25 + 0.4 * k)), Color(NEGRO, (0.3 + 0.5 * k) * (1.0 - se_va)))
-
-
 func _impacto(ci: CanvasItem, p: Vector2, k: float, esc: float) -> void:
 	if k <= 0.0 or k >= 1.0:
 		return
@@ -302,10 +286,18 @@ func _impacto(ci: CanvasItem, p: Vector2, k: float, esc: float) -> void:
 	if k < 0.14:   # el fogonazo
 		_ovalo(ci, p, Vector2.ONE * 9.0 * esc * (0.6 + k * 3.0), Color(BLANCO, 1.0 - k / 0.14))
 	# la onda negra con su filo
-	var ro: float = 30.0 * esc * sale
-	ci.draw_arc(p, ro, 0.0, TAU, 48, Color(NEGRO, 0.85 * va), 9.0 * esc * va + 2.0)
-	_anillo(ci, p, ro + 4.5 * esc * va, 2.5, Color(LILA, va))
-	_anillo(ci, p, ro * 0.6, 2.0, Color(BLANCO, va * 0.8))
+	# (13/12, el jefe: "un circulo que se sale de la grieta, queda raro") la del gusano grande va aplastada como el suelo (3/4) y
+	# no pasa del borde de la grieta
+	var grande: bool = esc >= 2.0
+	var ro: float = 30.0 * esc * sale * (0.68 if grande else 1.0)
+	if grande:
+		ci.draw_set_transform(p, 0.0, Vector2(1.0, 0.72))
+	var pc: Vector2 = Vector2.ZERO if grande else p
+	ci.draw_arc(pc, ro, 0.0, TAU, 48, Color(NEGRO, 0.85 * va), (9.0 * esc * va + 2.0) * (0.6 if grande else 1.0))
+	_anillo(ci, pc, ro + 4.5 * esc * va * (0.5 if grande else 1.0), 2.5, Color(LILA, va))
+	_anillo(ci, pc, ro * 0.6, 2.0, Color(BLANCO, va * 0.8))
+	if grande:
+		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	# las esquirlas
 	for i in 12:
 		var a: float = TAU * float(i) / 12.0 + float(i % 3) * 0.21 + esc
