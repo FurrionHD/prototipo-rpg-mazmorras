@@ -87,3 +87,15 @@ extends Resource
 @export var shock_congela: int = 0         # ESCARCHA: cargas a la barra de Congelado del que sufre el shock
 @export var tercer_golpe: float = 0.0      # TERCER GOLPE: un golpe de Hielo al final con esto de un golpe (el doble si hubo shock)
 @export var cristal_turnos: int = 0        # CRISTAL: turnos que queda Cristalizado el que sufre el shock
+
+# --- LA TORMENTA (legendaria; memoria arboles-magia-tormenta, 13/12). Lo usa scripts/ui/magia/nodos_tormenta.gd. El Ojo de la
+# tormenta, Mas truenos, Diluvio, Cielo entero y Mas alcance van con campos que ya existian.
+@export var vendaval: float = 0.0          # TORMENTA PERFECTA: a la mitad, un golpe de Viento con esta parte del hechizo a cada uno...
+@export var vendaval_px: float = 96.0      # ...que los arrastra hacia el centro hasta esta distancia
+@export var supercelula: int = 0           # SUPERCELULA: veces que descarga (la primera, al lanzarla; las demas, al empezar el turno)
+@export var supercelula_paso: float = 64.0 # ...y lo que se mueve sola antes de cada una
+@export var agua_no_se_va: bool = false    # EL AGUA NO SE VA: el rayo no gasta el Mojado
+@export var trueno_mojado: int = 0         # TRUENO QUE ATURDE: cargas de Aturdido que suma cada rayo sobre un Mojado
+@export var rayo_mayor: float = 0.0        # RAYO MAYOR: al acabar, sobre el que mas golpes ha recibido, esta parte del hechizo...
+@export var rayo_mayor_golpe: float = 0.02 # ...y esto mas por golpe recibido...
+@export var rayo_mayor_tope: float = 0.60  # ...hasta esto

@@ -370,6 +370,7 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 		if spell.tipo == SpellData.TipoEfecto.ATAQUE and reparto_mapa.is_empty() and nodos_magia.poco.esperar(spell, punto):
 			return tocados   # (10/12) RAYO QUE ESPERA: se queda en el cielo hasta tu turno siguiente
 		if spell.tipo == SpellData.TipoEfecto.ATAQUE and reparto_mapa.is_empty():
+			nodos_magia.tormenta.sin_nadie(spell, punto)   # (13/12) la Supercelula se queda igual
 			_pantalla._set_log("💨 %s de %s cae donde no hay nadie y se pierde contra el suelo." % [
 				spell.nombre, _lanza().nombre])
 			return tocados

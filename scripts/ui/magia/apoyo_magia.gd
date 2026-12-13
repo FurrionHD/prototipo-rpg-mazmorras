@@ -34,6 +34,8 @@ func _forma_efecto(spell: SpellData, punto: Vector2, reparto: Array) -> CombatFo
 	var tm = _pantalla.turno_mapa
 	var f = tm.hechizos_mapa.forma_hechizo(spell, _mag._lanza(), punto)
 	var tipo: int = spell.suelo_mapa
+	if _mag.nodos_magia.tormenta.es_descarga():
+		f.apertura = 1.0   # (13/12) Supercelula: la nube ya esta en el cielo, no sube de la mano (viaja con el suelo)
 	# EL RAYO DEL CIELO cae sobre los pies del primero (o en el sitio, si no hay nadie).
 	if tipo == SueloRoto.Tipo.MAGIA_RAYO:
 		# (11/12) la Lanza del cielo del Venablo lleva su radio de marca: magia_aire pinta la lanza con ondas, no el rayo.

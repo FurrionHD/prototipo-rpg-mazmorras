@@ -6,6 +6,7 @@
 extends RefCounted
 
 const Pantalla = preload("res://scripts/ui/combat.gd")
+const _TZonas = preload("res://scripts/ui/tactico/zonas_jugador.gd")
 
 var _pantalla: Pantalla
 
@@ -92,8 +93,9 @@ func _poner_zona(spell: SpellData) -> void:
 		return
 	var fc = CombatFormas.circulo(tm.pies_de(yo), spell.forma_radio)
 	fc.apertura = ESTILO_LUZ
-	var clase: int = tm.charcos.CLASE_SAVIA
-	var clave: String = tm.charcos.clave_charco(clase, tm.huellas_red._cod(yo)) + "_luz"
+	var clave: String = tm.charcos.clave_charco(tm.charcos.CLASE_SAVIA, tm.huellas_red._cod(yo)) + "_luz"
+	tm.charcos._quitar_pieza(clave)   # (13/12) la de antes, fuera: la nueva, en su sitio
+	var clase: int = _TZonas.clase(tm, yo)
 	# 'ab' vacia: las zonas del jugador la leen (la nube de humo, su nube_estado) y asi no hace nada que no sea suyo.
 	tm._charcos[clave] = {"dueno": yo, "f": fc, "turnos": spell.cura_queda_turnos, "max": spell.cura_queda_turnos,
 		"ab": AbilityData.new(), "clase": clase, "jugador": true, "grande": "luz", "cura": _curados.duplicate(),

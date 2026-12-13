@@ -16,6 +16,7 @@
 extends RefCounted
 
 const Pantalla = preload("res://scripts/ui/combat.gd")
+const _TZonas = preload("res://scripts/ui/tactico/zonas_jugador.gd")
 const LLAMARADA := 0.40
 const CARGAS := 6
 const RAYO := 1.5
@@ -47,7 +48,7 @@ func poner(spell: SpellData, donde: Combatant) -> void:
 		return
 	var f = CombatFormas.circulo(_tm.pies_de(donde), spell.filo_campo_radio)
 	f.apertura = float(ESTILO.get(spell.filo_campo, 16.0))
-	var clase: int = _tm.charcos.CLASE_SAVIA
+	var clase: int = _TZonas.clase(_tm, yo)
 	_n += 1
 	var clave: String = _tm.charcos.clave_charco(clase, _tm.huellas_red._cod(yo)) + "_campo%d" % _n
 	_tm._charcos[clave] = {"dueno": yo, "f": f, "turnos": spell.filo_campo_turnos, "max": spell.filo_campo_turnos,
@@ -55,9 +56,8 @@ func poner(spell: SpellData, donde: Combatant) -> void:
 		"cargas": 0, "golpes": {}, "clave": clave}
 	_tm.huellas_red._anotar_huella_red(yo, clase, f, 1.0)
 	_tm.charcos_vista._charco_visible(clave, f, 1.0, yo)
-	var vis = _tm.charcos_vista._charco_vis.get(clave)
-	if vis != null and is_instance_valid(vis) and spell.filo_campo == 2:
-		vis.cargas_max = CARGAS   # las marcas de la tormenta
+	if spell.filo_campo == 2:
+		_TZonas.marcar(_tm, clave, 0, CARGAS)   # las marcas de la tormenta
 	_pantalla._log_extra("✨ %s deja un campo de %s." % [yo.nombre, NOMBRE[spell.filo_campo]])
 	if spell.filo_campo == 4:
 		for e in _pantalla._vivos():
@@ -106,11 +106,9 @@ func _oir(c: Combatant, cuanto: float) -> void:
 						_golpe(dueno, blanco, cuanto * RAYO, 2, spell, "la tormenta")
 
 
-# Las marcas de carga del dibujo del campo (solo en quien lleva la pelea: no viajan por red).
+# Las marcas de carga del dibujo del campo (viajan con su huella: zonas_jugador.marcar).
 func _marcas(ch: Dictionary) -> void:
-	var vis = _tm.charcos_vista._charco_vis.get(String(ch.get("clave", "")))
-	if vis != null and is_instance_valid(vis):
-		vis.cargas = int(ch["cargas"])
+	_TZonas.marcar(_tm, String(ch.get("clave", "")), int(ch["cargas"]), CARGAS)
 
 
 # Al empezar 'e' su turno: CHARCOS, Mojado y Lento.

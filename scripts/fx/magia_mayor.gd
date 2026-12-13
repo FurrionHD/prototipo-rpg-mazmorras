@@ -40,7 +40,8 @@ class_name MagiaMayor
 
 # Los cinco primeros van en el orden de SueloRoto.Tipo.MAGIA_SOL..; los de despues son SOBRE UN CUERPO (no viajan
 # como suelo).
-enum Modo { SOL, VORAGINE, SHOCK, TORMENTA, LUZ, PRISMA, ECLIPSE, RAYO_TORMENTA, COLUMNA_LUZ, PETALOS_PRISMA }
+enum Modo { SOL, VORAGINE, SHOCK, TORMENTA, LUZ, PRISMA, ECLIPSE, RAYO_TORMENTA, COLUMNA_LUZ, PETALOS_PRISMA,
+	NUBE_QUEDA, VENDAVAL, RAYO_MAYOR }   # (13/12) el arbol de la Tormenta (tormenta_arbol.gd, nube_queda.gd)
 
 const K := 0.7071
 const Z_ENCIMA := Game.Z_ENCIMA_PERSONAJES + 80
@@ -84,7 +85,6 @@ const T_SUBE_VIENTO := 0.22      # el remolino sube de tu mano a la nube
 const T_FORMA_NUBE := 0.35       # la nube se enrosca (el primer golpe cae con ella hecha)
 const T_SE_VA_TORMENTA := 0.5
 const T_RAYO_TORMENTA := 0.3
-const ALFA_NUBE_TORMENTA := 0.68
 const Z_RAYOS_TORMENTA := Z_ENCIMA - 3   # los rayos y la lluvia, por DEBAJO de la nube
 const T_BARRE_SHOCK := 0.35      # lo que tarda el deshacerse en ir del centro al borde
 const T_DESHACE_SHOCK := 0.3     # lo que tarda cada trozo en irse
@@ -120,6 +120,8 @@ const _TLlamasShock = preload("res://scripts/fx/magia_mayor/llamas_shock.gd")
 var llamas_shock: _TLlamasShock = _TLlamasShock.new(self)   # llamas, agua, losas y el shock
 const _TTormenta = preload("res://scripts/fx/magia_mayor/tormenta.gd")
 var tormenta: _TTormenta = _TTormenta.new(self)   # la tormenta
+const _TTormentaArbol = preload("res://scripts/fx/magia_mayor/tormenta_arbol.gd")
+var tormenta_arbol: _TTormentaArbol = _TTormentaArbol.new(self)   # (13/12) su vendaval y su Rayo mayor
 const _TLuzMayor = preload("res://scripts/fx/magia_mayor/luz_mayor.gd")
 var luz_mayor: _TLuzMayor = _TLuzMayor.new(self)   # la luz
 const _TEclipse = preload("res://scripts/fx/magia_mayor/eclipse.gd")
@@ -172,7 +174,7 @@ static func t_llega(f: CombatFormas.Forma) -> float:
 # MAS DESPACIO (21/11, el jefe: "torrente, eclipse y algunas magias son demasiado rapidas, no da tiempo a apreciarlas"):
 # cuantas veces mas lento va el dibujo de cada una. Se estira TODO a la vez (su reloj, cuando llega el golpe -retraso- y
 # cuando sale -t_salir-), asi que el daño sigue cayendo con el dibujo.
-const LENTO := {Modo.ECLIPSE: 1.8, Modo.VORAGINE: 1.5, Modo.SHOCK: 1.5, Modo.TORMENTA: 1.4, Modo.PRISMA: 1.4,
+const LENTO := {Modo.ECLIPSE: 1.8, Modo.VORAGINE: 1.5, Modo.SHOCK: 1.5, Modo.TORMENTA: 1.4, Modo.NUBE_QUEDA: 1.4, Modo.PRISMA: 1.4,
 	Modo.SOL: 1.3, Modo.LUZ: 1.3}
 
 static func lento(m: int) -> float:
@@ -237,6 +239,9 @@ func duracion() -> float:
 		Modo.SHOCK: return T_ROMPE + T_VIVE_OBSIDIANA + T_BARRE_SHOCK + T_DESHACE_SHOCK + 0.1
 		Modo.TORMENTA: return tormenta._t_se_va_tormenta() + T_SE_VA_TORMENTA + 0.1
 		Modo.RAYO_TORMENTA: return T_RAYO_TORMENTA + 0.5
+		Modo.NUBE_QUEDA: return INF
+		Modo.VENDAVAL: return _TTormentaArbol.T_VENDAVAL
+		Modo.RAYO_MAYOR: return 1.0
 		Modo.LUZ: return T_PILAR_LUZ + T_ONDA_LUZ + T_APAGA_LUZ + 0.3
 		Modo.COLUMNA_LUZ: return 1.0
 		Modo.ECLIPSE: return eclipse.t_llega_eclipse(forma) + T_FORMA_ECLIPSE + T_VIVE_ECLIPSE + T_CIERRA_ECLIPSE + 0.2
@@ -305,18 +310,14 @@ func _preparar() -> void:
 		Modo.LUZ:
 			for i in 30:
 				_motas.append({"a": _rng.randf_range(0.0, TAU), "d": sqrt(_rng.randf()) * 0.97, "tam": _rng.randf_range(3.0, 5.0)})
-		Modo.TORMENTA:
-			_tormenta_c = _c
-			_tormenta_r = _r
-			_tormenta_hay = true
-			# Los BULTOS de la nube en tres brazos: 'u' de dentro (el ojo) a fuera, y cuando entran.
-			for brazo in 3:
-				for k in 11:
-					var u_b: float = (float(k) + _rng.randf_range(0.0, 0.6)) / 11.0
-					_motas.append({"a": TAU * float(brazo) / 3.0 + _rng.randf_range(-0.25, 0.25), "u": u_b,
-						"r": _rng.randf_range(0.11, 0.17) * _r, "t0": (1.0 - u_b) * 0.12 + _rng.randf_range(0.0, 0.06)})
-			for i in 90:
-				_gotas.append({"a": _rng.randf_range(0.0, TAU), "d": sqrt(_rng.randf()) * 0.98, "t0": _rng.randf_range(0.0, 0.35)})
+		Modo.TORMENTA, Modo.NUBE_QUEDA:
+			if modo == Modo.TORMENTA:
+				_tormenta_c = _c
+				_tormenta_r = _r
+				_tormenta_hay = true
+				_tormenta_nodo = self
+			for i in _TTormenta.N_GOTAS:
+				_gotas.append({"sem": _rng.randf_range(0.0, 500.0), "azar": float(i) / float(_TTormenta.N_GOTAS), "t0": _rng.randf_range(0.0, 0.5)})
 			for i in 9:
 				var ac: float = _rng.randf_range(0.0, TAU)
 				_trozos.append({"dir": Vector2(cos(ac), sin(ac)), "d": sqrt(_rng.randf()) * 0.85, "tam": _rng.randf_range(6.0, 11.0)})
@@ -345,20 +346,10 @@ func _preparar() -> void:
 	_suelo = _capa(SueloRoto.Z_SUELO, false)
 	_delante = _capa(Z_ENCIMA, false)
 	_brillo = _capa(Z_ENCIMA + 1, true)
-	if modo == Modo.TORMENTA:
-		# (26/09: "la nube mas transparente" y "los rayos parecen estar por encima") la NUBE en un CanvasGroup para
-		# que sea transparente de una pieza (sin que los solapes se oscurezcan); la LLUVIA y los RAYOS por debajo.
+	if modo == Modo.TORMENTA or modo == Modo.NUBE_QUEDA:
+		# (13/12) LA NUBE, con su shader (tormenta.gd); la LLUVIA y los RAYOS, por debajo.
 		_delante.queue_free()
-		var g := CanvasGroup.new()
-		g.z_as_relative = false
-		g.z_index = Z_ENCIMA
-		g.self_modulate = Color(1.0, 1.0, 1.0, ALFA_NUBE_TORMENTA)
-		add_child(g)
-		# Lo que se dibuja va en un HIJO del grupo (el CanvasGroup junta a sus hijos, no su propio dibujo).
-		var hoja_n := Node2D.new()
-		g.add_child(hoja_n)
-		hoja_n.draw.connect(_dibujar_capa.bind(hoja_n))
-		_delante = hoja_n
+		_delante = tormenta.montar_nube()
 		_lluvia = _capa(Z_RAYOS_TORMENTA + 1, false)
 
 
@@ -390,7 +381,9 @@ func _dibujar_capa(capa: Node2D) -> void:
 		Modo.SOL: sol_mayor._sol(capa)
 		Modo.VORAGINE: voragine._voragine(capa)
 		Modo.SHOCK: llamas_shock._shock(capa)
-		Modo.TORMENTA: tormenta._tormenta(capa)
+		Modo.TORMENTA, Modo.NUBE_QUEDA: tormenta._tormenta(capa)
+		Modo.VENDAVAL: tormenta_arbol._vendaval(capa)
+		Modo.RAYO_MAYOR: tormenta_arbol._rayo_mayor(capa)
 		Modo.RAYO_TORMENTA: tormenta._rayo_tormenta(capa)
 		Modo.LUZ: luz_mayor._luz(capa)
 		Modo.COLUMNA_LUZ: luz_mayor._columna_luz(capa)
@@ -414,3 +407,4 @@ static func _alto(h: float) -> Vector2:
 static var _tormenta_c: Vector2 = Vector2.ZERO
 static var _tormenta_r: float = 0.0
 static var _tormenta_hay: bool = false
+static var _tormenta_nodo = null   # la ultima (nube_queda.gd: la nube que se queda le coge el sitio)

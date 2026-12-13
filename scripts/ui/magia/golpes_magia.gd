@@ -187,7 +187,10 @@ func _resolver_dispersa(spell: SpellData, foco: float, puntos: Array = [], dentr
 	var acc: Dictionary = {}     # Combatant -> {c, dano, mult, golpes, trail, estados}
 	var anun: Dictionary = {}    # Combatant -> estados ya anunciados (no repetir en el log)
 	var orden: Array = []        # orden de aparicion, para un log estable
+	var tor = _mag.nodos_magia.tormenta   # (13/12) los nodos de la Tormenta
+	tor.empezar(spell)
 	for i in n:
+		tor.antes_de(i, n, spell, foco, dentro, acc, orden)   # el vendaval, a la mitad
 		var vivos: Array[Combatant] = _mag._rivales()
 		if vivos.is_empty():
 			break   # no queda nadie: los golpes que faltaban se pierden
@@ -225,7 +228,7 @@ func _resolver_dispersa(spell: SpellData, foco: float, puntos: Array = [], dentr
 			principal = candidatos.pick_random()
 			objetivos = [{"c": principal, "escala": spell.dano_objetivo}]
 			if elem == spell.elemento:
-				for v in _pantalla.turno_mapa.hechizos_mapa.vecinos_de(principal, maxf(spell.forma_salpicon, _pantalla.turno_mapa.SALPICON_MIN)):
+				for v in tor.vecinos(principal, maxf(spell.forma_salpicon, _pantalla.turno_mapa.SALPICON_MIN)):
 					objetivos.append({"c": v, "escala": spell.dano_salpicon})
 		else:
 			principal = vivos.pick_random()
@@ -254,7 +257,7 @@ func _resolver_dispersa(spell: SpellData, foco: float, puntos: Array = [], dentr
 			# uno y de ahi alcanza a sus vecinos (ver _resolver_hechizo, misma regla).
 			# La bola y SU salpicon son el mismo instante: cae en uno y revienta, no va tocando
 			# vecinos de uno en uno. Cada bola (i) si es su propia tanda. Ver _fx_tanda.
-			_pantalla.efectos._fx_tanda(0 if not puntos.is_empty() else i)
+			_pantalla.efectos._fx_tanda(0 if not puntos.is_empty() else tor.tanda(i))
 			# Igual que en _resolver_golpes_hechizo: al vecino le llega la ONDA de lo que ha
 			# reventado en el principal, no otra bola. Ver _estilo_salpicon.
 			# LA TORMENTA en el mapa: el rayo cae del ojo sobre el principal (TORMENTA_RAYO), a los de al lado les
@@ -272,8 +275,9 @@ func _resolver_dispersa(spell: SpellData, foco: float, puntos: Array = [], dentr
 				_pantalla.pasivas_mult._apuntar_dano(obj, dmg, _mag._lanza())   # contador oculto de Cazador
 			if not acc.has(obj):
 				acc[obj] = {"c": obj, "dano": 0.0, "mult": 1.0, "crit": false, "golpes": 0, "trail": [], "estados": []}
-				anun[obj] = {}
 				orden.append(obj)
+			if not anun.has(obj):
+				anun[obj] = {}
 			var a: Dictionary = acc[obj]
 			a.dano = float(a.dano) + dmg
 			a.mult = mult
@@ -287,10 +291,11 @@ func _resolver_dispersa(spell: SpellData, foco: float, puntos: Array = [], dentr
 				"  CRITICO 💥" if bool(res.get("crit", false)) else ""])
 			# La lluvia que moja amplifica (x1.5) los rayos que caigan DETRAS: el golpe gasta lo
 			# que lo amplificaba, igual que en la ruta normal.
-			_mag.textos_magia._gastar_amplificadores(obj, elem)
+			tor.gastar(spell, obj, elem)
 			# Estados de ESTE golpe (solo los de su elemento). Multi-objetivo: el log lo pliega
 			# _log_hechizo de una sentada, aqui solo se acumulan los que ENTRAN.
 			_mag.estado_magia._aplicar_estado_hechizo(spell, obj, elem, false, anun[obj], true, a.estados, dmg)
+	tor.al_acabar(spell, foco, n, acc, orden)   # el Rayo mayor
 	var out: Array = []
 	for obj in orden:
 		out.append(acc[obj])

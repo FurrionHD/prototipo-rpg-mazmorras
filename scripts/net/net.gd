@@ -238,7 +238,9 @@ const MAX_CONEXIONES := 32
 #        solo de la sala), el reloj del mapa, el cebo y la llama en la sala, la mudanza con permiso, y Net.mover (_pasos).
 #   84 = (07/12) posicion competitiva, paso 6: _donde lleva el aguante de la sala (la stamina ya no es VIVO).
 #   85 = (07/12) la pasada: _pedir_viaje lleva si es del panel (solo por la escalera si no).
-const PROTOCOLO := 87
+#   88 = (13/12) arboles de magias: cada zona del jugador en su hueco (CLASES_HUELLA 43) con sus marcas, el Hielo en los golpes
+#        (BIT_ELEM_ALTO), los estilos ARBOL_* y los estados nuevos del final del enum (Pacto, Cristal).
+const PROTOCOLO := 88
 
 # Cuanto espera el cliente una respuesta al saludo antes de dar por hecho que no se entienden.
 const _PLAZO_SALUDO := 5.0

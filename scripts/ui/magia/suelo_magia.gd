@@ -13,6 +13,7 @@
 extends RefCounted
 
 const Pantalla = preload("res://scripts/ui/combat.gd")
+const _TZonas = preload("res://scripts/ui/tactico/zonas_jugador.gd")
 const ESTILO_FUEGO := 16.0
 const ESTILO_AGUA := 17.0
 const ESTILO_RAYO := 18.0
@@ -43,10 +44,10 @@ func poner(spell: SpellData, dueno: Combatant, formas: Array) -> void:
 			estilo = ESTILO_VAPOR
 		StatusEffects.Id.SANGRADO:
 			estilo = ESTILO_OBSIDIANA
-	var clase: int = _tm.charcos.CLASE_SAVIA
 	for f in formas:
 		if f == null:
 			continue
+		var clase: int = _TZonas.clase(_tm, dueno)   # (13/12) cada una su hueco: si no, al jugador solo le llegaba la ultima
 		f.apertura = estilo
 		_n += 1
 		var clave: String = _tm.charcos.clave_charco(clase, _tm.huellas_red._cod(dueno)) + "_suelo%d" % _n

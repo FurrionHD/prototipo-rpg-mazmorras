@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/items/spell_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/items/status_application.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/items/nodo_mejora.gd" id="nodo_mejora"]
 
 [sub_resource type="Resource" id="SA_mojado"]
 script = ExtResource("2")
@@ -21,6 +22,318 @@ estado = 7
 prob = 0.036
 elemento_req = 3
 
+[sub_resource type="Resource" id="NM_tor_ojo_de_la_tormenta"]
+script = ExtResource("nodo_mejora")
+id = &"ojo_de_la_tormenta"
+nombre = "Ojo de la tormenta"
+descripcion = "Todo el cielo, en el mismo sitio."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"tormenta_perfecta", &"supercelula"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"forma_radio": ["set", 70.0], "dano_base": ["mult", 1.2], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_tor_tormenta_perfecta"]
+script = ExtResource("nodo_mejora")
+id = &"tormenta_perfecta"
+nombre = "Tormenta perfecta"
+descripcion = "Primero el agua, luego el viento, y entonces el resto."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"ojo_de_la_tormenta", &"supercelula"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"frases": ["add", ["Y que el vendaval os traiga hasta mí"]], "vendaval": ["set", 0.2], "dano_base": ["mult", 1.31], "coste_mana": ["mult", 1.31], "potencia": ["presupuesto", 0.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_tor_supercelula"]
+script = ExtResource("nodo_mejora")
+id = &"supercelula"
+nombre = "Supercélula"
+descripcion = "No se va: cambia de sitio."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"ojo_de_la_tormenta", &"tormenta_perfecta"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"frases": ["add", ["Y que la nube no os pierda de vista"]], "supercelula": ["set", 3], "hits": ["set", 10], "dano_base": ["mult", 0.655], "coste_mana": ["mult", 1.31], "potencia": ["presupuesto", 0.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_tor_mas_truenos_a"]
+script = ExtResource("nodo_mejora")
+id = &"mas_truenos_a"
+nombre = "Más truenos"
+descripcion = "Menos agua y más cielo roto."
+padres = Array[StringName]([&"ojo_de_la_tormenta"])
+excluye = Array[StringName]([&"diluvio"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"elemento_mix": ["set", {2: 0.5, 3: 0.5}], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_tor_diluvio"]
+script = ExtResource("nodo_mejora")
+id = &"diluvio"
+nombre = "Diluvio"
+descripcion = "Gotas más pequeñas, pero muchas más."
+padres = Array[StringName]([&"ojo_de_la_tormenta"])
+excluye = Array[StringName]([&"mas_truenos_a"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"hits": ["set", 28], "dano_base": ["mult", 1.12], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_tor_el_agua_no_se_va_a"]
+script = ExtResource("nodo_mejora")
+id = &"el_agua_no_se_va_a"
+nombre = "El agua no se va"
+descripcion = "Lo empapado sigue empapado, caiga lo que caiga."
+padres = Array[StringName]([&"mas_truenos_a", &"diluvio"])
+excluye = Array[StringName]([&"trueno_que_aturde_a"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"agua_no_se_va": ["set", true], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_tor_trueno_que_aturde_a"]
+script = ExtResource("nodo_mejora")
+id = &"trueno_que_aturde_a"
+nombre = "Trueno que aturde"
+descripcion = "Con el agua calada, el trueno se queda dentro."
+padres = Array[StringName]([&"mas_truenos_a", &"diluvio"])
+excluye = Array[StringName]([&"el_agua_no_se_va_a"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"trueno_mojado": ["set", 1], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_tor_rayo_mayor_a"]
+script = ExtResource("nodo_mejora")
+id = &"rayo_mayor_a"
+nombre = "Rayo mayor"
+descripcion = "El cielo se guarda el último, y sabe para quién es."
+padres = Array[StringName]([&"el_agua_no_se_va_a", &"trueno_que_aturde_a"])
+excluye = Array[StringName]([&"mas_alcance_a"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"rayo_mayor": ["set", 0.2], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_tor_mas_alcance_a"]
+script = ExtResource("nodo_mejora")
+id = &"mas_alcance_a"
+nombre = "Más alcance"
+descripcion = "La nube obedece desde más lejos."
+padres = Array[StringName]([&"el_agua_no_se_va_a", &"trueno_que_aturde_a"])
+excluye = Array[StringName]([&"rayo_mayor_a"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"forma_rango": ["set", 260.0], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_tor_cielo_entero"]
+script = ExtResource("nodo_mejora")
+id = &"cielo_entero"
+nombre = "Cielo entero"
+descripcion = "Desde donde mires, hay nube."
+padres = Array[StringName]([&"tormenta_perfecta", &"supercelula"])
+excluye = Array[StringName]([&"mas_truenos_b"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"forma_radio": ["set", 160.0], "hits": ["mult", 1.3], "dano_base": ["mult", 1.3], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_tor_mas_truenos_b"]
+script = ExtResource("nodo_mejora")
+id = &"mas_truenos_b"
+nombre = "Más truenos"
+descripcion = "Menos agua y más cielo roto."
+padres = Array[StringName]([&"tormenta_perfecta", &"supercelula"])
+excluye = Array[StringName]([&"cielo_entero"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"elemento_mix": ["set", {2: 0.5, 3: 0.5}], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_tor_el_agua_no_se_va_b"]
+script = ExtResource("nodo_mejora")
+id = &"el_agua_no_se_va_b"
+nombre = "El agua no se va"
+descripcion = "Lo empapado sigue empapado, caiga lo que caiga."
+padres = Array[StringName]([&"cielo_entero", &"mas_truenos_b"])
+excluye = Array[StringName]([&"trueno_que_aturde_b"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"agua_no_se_va": ["set", true], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_tor_trueno_que_aturde_b"]
+script = ExtResource("nodo_mejora")
+id = &"trueno_que_aturde_b"
+nombre = "Trueno que aturde"
+descripcion = "Con el agua calada, el trueno se queda dentro."
+padres = Array[StringName]([&"cielo_entero", &"mas_truenos_b"])
+excluye = Array[StringName]([&"el_agua_no_se_va_b"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"trueno_mojado": ["set", 1], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_tor_rayo_mayor_b"]
+script = ExtResource("nodo_mejora")
+id = &"rayo_mayor_b"
+nombre = "Rayo mayor"
+descripcion = "El cielo se guarda el último, y sabe para quién es."
+padres = Array[StringName]([&"el_agua_no_se_va_b", &"trueno_que_aturde_b"])
+excluye = Array[StringName]([&"mas_alcance_b"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"rayo_mayor": ["set", 0.2], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_tor_mas_alcance_b"]
+script = ExtResource("nodo_mejora")
+id = &"mas_alcance_b"
+nombre = "Más alcance"
+descripcion = "La nube obedece desde más lejos."
+padres = Array[StringName]([&"el_agua_no_se_va_b", &"trueno_que_aturde_b"])
+excluye = Array[StringName]([&"rayo_mayor_b"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"forma_rango": ["set", 260.0], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_tor_linea_6"]
+script = ExtResource("nodo_mejora")
+id = &"linea_6"
+nombre = "Nivel 6"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"rayo_mayor_a", &"mas_alcance_a", &"rayo_mayor_b", &"mas_alcance_b"])
+excluye = Array[StringName]([])
+nivel_min = 6
+dominio = 1500
+oro = 1024000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_tor_linea_7"]
+script = ExtResource("nodo_mejora")
+id = &"linea_7"
+nombre = "Nivel 7"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_6"])
+excluye = Array[StringName]([])
+nivel_min = 7
+dominio = 1800
+oro = 1638000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_tor_linea_8"]
+script = ExtResource("nodo_mejora")
+id = &"linea_8"
+nombre = "Nivel 8"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_7"])
+excluye = Array[StringName]([])
+nivel_min = 8
+dominio = 2100
+oro = 2621000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_tor_linea_9"]
+script = ExtResource("nodo_mejora")
+id = &"linea_9"
+nombre = "Nivel 9"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_8"])
+excluye = Array[StringName]([])
+nivel_min = 9
+dominio = 2400
+oro = 4194000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_tor_linea_10"]
+script = ExtResource("nodo_mejora")
+id = &"linea_10"
+nombre = "Nivel 10"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_9"])
+excluye = Array[StringName]([])
+nivel_min = 10
+dominio = 2700
+oro = 6710000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_tor_linea_11"]
+script = ExtResource("nodo_mejora")
+id = &"linea_11"
+nombre = "Nivel 11"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_10"])
+excluye = Array[StringName]([])
+nivel_min = 11
+dominio = 3000
+oro = 10736000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_tor_linea_12"]
+script = ExtResource("nodo_mejora")
+id = &"linea_12"
+nombre = "Nivel 12"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_11"])
+excluye = Array[StringName]([])
+nivel_min = 12
+dominio = 3300
+oro = 17178000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_tor_linea_13"]
+script = ExtResource("nodo_mejora")
+id = &"linea_13"
+nombre = "Nivel 13"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_12"])
+excluye = Array[StringName]([])
+nivel_min = 13
+dominio = 3600
+oro = 27485000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_tor_linea_14"]
+script = ExtResource("nodo_mejora")
+id = &"linea_14"
+nombre = "Nivel 14"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_13"])
+excluye = Array[StringName]([])
+nivel_min = 14
+dominio = 3900
+oro = 43976000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_tor_linea_15"]
+script = ExtResource("nodo_mejora")
+id = &"linea_15"
+nombre = "Nivel 15"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_14"])
+excluye = Array[StringName]([])
+nivel_min = 15
+dominio = 4200
+oro = 70362000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_tor_linea_16"]
+script = ExtResource("nodo_mejora")
+id = &"linea_16"
+nombre = "Nivel 16"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_15"])
+excluye = Array[StringName]([])
+nivel_min = 16
+dominio = 4500
+oro = 112579000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
 [resource]
 script = ExtResource("1")
 nombre = "Tormenta"
@@ -37,7 +350,7 @@ elemento_mix = {
 alcance = 1
 dano_salpicon = 1.0
 dispersa = true
-descripcion = "Se abre el cielo. La lluvia cae a cántaros sobre todos y, entre ella, los rayos saltan sin rumbo buscando lo que ya está empapado. Nadie elige dónde cae cada gota ni cada trueno."
+descripcion = "Se abre el cielo. La lluvia cae a cántaros y, entre ella, los rayos, que muerden más hondo en lo que ya está empapado. Nadie elige dónde cae cada gota ni cada trueno."
 efectos = [SubResource("SA_mojado"), SubResource("SA_electrizado"), SubResource("SA_stun")]
 ; LA FORMA EN EL MAPA (26/09, su decision): circulo r110 LIBRE con la nube encima: los 20 golpes caen al azar
 ; entre los de DENTRO, y los rayos salpican a los que esten a forma_salpicon px del que reciben.
@@ -47,3 +360,5 @@ forma_apunte = 3
 forma_rango = 200.0
 forma_salpicon = 45.0
 suelo_mapa = 56
+; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
+arbol = [SubResource("NM_tor_ojo_de_la_tormenta"), SubResource("NM_tor_tormenta_perfecta"), SubResource("NM_tor_supercelula"), SubResource("NM_tor_mas_truenos_a"), SubResource("NM_tor_diluvio"), SubResource("NM_tor_el_agua_no_se_va_a"), SubResource("NM_tor_trueno_que_aturde_a"), SubResource("NM_tor_rayo_mayor_a"), SubResource("NM_tor_mas_alcance_a"), SubResource("NM_tor_cielo_entero"), SubResource("NM_tor_mas_truenos_b"), SubResource("NM_tor_el_agua_no_se_va_b"), SubResource("NM_tor_trueno_que_aturde_b"), SubResource("NM_tor_rayo_mayor_b"), SubResource("NM_tor_mas_alcance_b"), SubResource("NM_tor_linea_6"), SubResource("NM_tor_linea_7"), SubResource("NM_tor_linea_8"), SubResource("NM_tor_linea_9"), SubResource("NM_tor_linea_10"), SubResource("NM_tor_linea_11"), SubResource("NM_tor_linea_12"), SubResource("NM_tor_linea_13"), SubResource("NM_tor_linea_14"), SubResource("NM_tor_linea_15"), SubResource("NM_tor_linea_16")]

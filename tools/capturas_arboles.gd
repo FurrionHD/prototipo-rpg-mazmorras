@@ -7,7 +7,7 @@
 # provisional de la torre. Escritorio, carpeta arboles.
 extends Node
 
-const CARPETA := "C:/Users/dasui/Desktop/arboles"
+var CARPETA: String = OS.get_environment("CARPETA") if OS.get_environment("CARPETA") != "" else "C:/Users/dasui/Desktop/arboles"
 
 
 func _ready() -> void:
@@ -30,7 +30,7 @@ func _ready() -> void:
 	pj.level = 2
 	Game.money = 6000
 	var rafaga: String = "res://resources/abilities/rafaga.tres"
-	var venablo: String = "res://resources/spells/venablo_de_tormenta.tres"
+	var venablo: String = OS.get_environment("MAGIA") if OS.get_environment("MAGIA") != "" else "res://resources/spells/venablo_de_tormenta.tres"   # MAGIA=res://... otra
 	pj.dominio[rafaga] = 820
 	pj.nodos_elegidos[rafaga] = ["filo", "tajos", "torbellino"]
 	pj.dominio[venablo] = 340

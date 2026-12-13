@@ -71,6 +71,10 @@ const ELEMENTO_DE_ESTADO := {
 var _salto_fotograma: int = -1
 
 
+func otro_salto() -> void:
+	_salto_fotograma = -1
+
+
 func _salta_ya() -> bool:
 	if _salto_fotograma == Engine.get_process_frames():
 		return false
@@ -130,6 +134,9 @@ static func _extra(estado: int, elem: int) -> String:
 
 # Los de su bando que tiene pegados (solo en el mapa: en la fila no hay "al lado").
 func _pegados(victima: Combatant) -> Array:
+	var tor = _pantalla.magia.nodos_magia.tormenta
+	if tor.hay_vendaval(victima):   # (13/12) los junta el vendaval: cuenta donde van a acabar
+		return tor.juntos(victima)
 	var out: Array = []
 	var suyos: Array = _pantalla._vivos() if _pantalla._enemies.has(victima) else _pantalla._aliados
 	for v in suyos:

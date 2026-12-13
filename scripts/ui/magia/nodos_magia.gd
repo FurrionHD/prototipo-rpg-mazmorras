@@ -35,6 +35,8 @@ var estallido: _TNodosEstallido   # (11/12) los del Estallido solar (el sol que 
 const _TNodosVoragine = preload("res://scripts/ui/magia/nodos_voragine.gd")
 var voragine: _TNodosVoragine   # (11/12) los de la Voragine de sombra (Dos pozos, el pozo que se queda, Escupe)
 const _TNodosShock = preload("res://scripts/ui/magia/nodos_shock.gd")
+const _TNodosTormenta = preload("res://scripts/ui/magia/nodos_tormenta.gd")
+var tormenta: _TNodosTormenta   # (13/12) los de la Tormenta (el vendaval, la nube que se queda, el Rayo mayor)
 var shock: _TNodosShock   # (13/12) los del Shock termico fulminante (el shock, el tercer golpe, el Cristal)
 var _mag:
 	get: return _pantalla.magia
@@ -59,6 +61,7 @@ func _init(pantalla: Pantalla) -> void:
 	estallido = _TNodosEstallido.new(pantalla)
 	voragine = _TNodosVoragine.new(pantalla)
 	shock = _TNodosShock.new(pantalla)
+	tormenta = _TNodosTormenta.new(pantalla)
 
 
 func _lanza() -> Combatant:
@@ -279,6 +282,7 @@ func tras_hechizo(spell: SpellData, obj: Combatant, tocados: Array, punto: Varia
 	venablo.tras_hechizo(spell, obj, en_mapa)   # (11/12) Trueno final y Lanza clavada
 	estallido.tras_hechizo(spell, punto, en_mapa)   # (11/12) el Segundo amanecer: el sol se queda
 	voragine.tras_hechizo(spell, obj, tocados, punto, en_mapa)   # (11/12) Ni el nombre, Escupe, Dos pozos, el pozo que se queda
+	tormenta.tras_hechizo(spell, punto, en_mapa)   # (13/12) Supercelula: la nube se queda
 	if en_mapa and punto is Vector2:
 		_barrida(spell, punto, tocados)
 		_marea_que_junta(spell, punto, vivos)

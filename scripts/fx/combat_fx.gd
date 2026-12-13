@@ -132,7 +132,8 @@ const MAX_IMPACTOS_ANIMADOS := 6
 # A partir de aqui se descartan: son cosmeticos. 40 y no 24 porque Tormenta encola ~32 impactos
 # (20 golpes, y los de RAYO ademas salpican a los adyacentes) y con el tope viejo los ultimos
 # desaparecian EN SILENCIO: el daño se aplicaba igual, solo faltaba el dibujo.
-const MAX_EVENTOS := 40
+# (13/12) 96: la Tormenta con sus nodos (28 golpes y los rayos salpicando) pasaba de 40, y al jugador le faltaban numeros.
+const MAX_EVENTOS := 96
 
 const DIST_EMBESTIDA := 26.0   # cuanto se desplaza la tarjeta que pega
 const AMP_SACUDIDA := 7.0      # y cuanto tiembla la que la recibe
@@ -564,6 +565,7 @@ func arrancar_cola() -> float:
 		# magia salia con su dibujo al 70 % del camino (a x2, tarde).
 		ev["t"] = float(ev["t"]) + (rs if SueloRoto.al_ritmo_de_pelea(int(_suelo.get("tipo", -1))) else rs * escala_tiempo)
 		_dur = maxf(_dur, float(ev["t"]) + T_PUM + T_VUELTA)
+	_dur += MagiaMayor._TTormentaArbol.pausas(_cola)   # (13/12) el vendaval y el Rayo mayor de la Tormenta
 	# LA BOMBA DE DESAPARECER: su gesto se planto en el instante del humo, pero las puñaladas llegan
 	# despues (el retraso de arriba). Sus avisos siguen a las de verdad, TODAS (la primera tambien: la
 	# del arranque fue la bomba), y el gesto no se cierra hasta la ultima.

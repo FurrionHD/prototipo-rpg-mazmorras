@@ -13,6 +13,7 @@
 extends RefCounted
 
 const Pantalla = preload("res://scripts/ui/combat.gd")
+const _TZonas = preload("res://scripts/ui/tactico/zonas_jugador.gd")
 const ESTILO_PROVISIONAL := 22.0   # (10/12) el campo de fuerza de charcos_vista (aprobado en bucle)
 
 var _pantalla: Pantalla
@@ -69,7 +70,7 @@ func poner_campo(spell: SpellData, lanza: Combatant) -> void:
 	var t: int = turnos(spell)
 	var f = CombatFormas.circulo(_tm.pies_de(lanza), spell.fort_campo_radio)
 	f.apertura = ESTILO_PROVISIONAL
-	var clase: int = _tm.charcos.CLASE_SAVIA
+	var clase: int = _TZonas.clase(_tm, lanza)
 	_n += 1
 	var clave: String = _tm.charcos.clave_charco(clase, _tm.huellas_red._cod(lanza)) + "_fuerza%d" % _n
 	_tm._charcos[clave] = {"dueno": lanza, "f": f, "turnos": t, "max": t, "ab": AbilityData.new(), "clase": clase,

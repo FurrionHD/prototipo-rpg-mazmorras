@@ -577,7 +577,11 @@ func _dibujo_mapa(ev: Dictionary, vuelo: float) -> void:
 		return
 	# EL RAYO DE LA TORMENTA (MagiaMayor): del borde del ojo a sus pies.
 	if estilo == CombatFX.Estilo.TORMENTA_RAYO:
-		MagiaMayor._TTormenta.rayo_tormenta(arena, _tm.bulto_de(v), semilla, vuelo, ritmo)
+		if int(ev.get("elem", 0)) == Elementos.Elemento.VIENTO:   # (13/12) el vendaval de la Tormenta perfecta
+			MagiaMayor._TTormentaArbol.vendaval(arena, _tm.pies_de(v), semilla, vuelo, ritmo)
+			return
+		MagiaMayor._TTormenta.rayo_tormenta(arena, _tm.bulto_de(v), semilla, vuelo, ritmo,
+			MagiaMayor._TTormentaArbol.es_mayor(float(ev.get("peso", 1.0))))
 		return
 	# LA COLUMNA DE LUZ de la cura de grupo (MagiaMayor) sobre cada uno de los tuyos.
 	if estilo == CombatFX.Estilo.CURA_GRUPO:

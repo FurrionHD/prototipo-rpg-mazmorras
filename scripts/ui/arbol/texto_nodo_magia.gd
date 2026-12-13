@@ -53,7 +53,7 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"forma_radio":
 			if d.forma_a_aliados:   # (06/12) la Luz restauradora: el circulo que sale de ti
 				return "Radio del círculo alrededor del lanzador: %s → %s." % [_dist(a.forma_radio), _dist(d.forma_radio)]
-			if d.dispersa:   # (10/12) la Andanada: el circulo donde caen las bolas (lo lejos que apuntas es forma_rango)
+			if d.dispersa and d.forma_salpicon <= 0.0:   # (10/12) la Andanada: el circulo donde caen las bolas (lo lejos que apuntas es forma_rango)
 				return "Círculo donde caen las bolas: %s → %s." % [_dist(a.forma_radio), _dist(d.forma_radio)]
 			if int(d.forma) == 1:   # (12/12) en un circulo es su RADIO, no lo lejos que llega (eso es forma_rango)
 				return "Radio del círculo: %s → %s." % [_dist(a.forma_radio), _dist(d.forma_radio)]

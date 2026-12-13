@@ -13,13 +13,15 @@ QUEMADURA_E = 2
 
 def _arbol_magia(rama_a, rama_b):
     """rama = [nv2, [nv3..], [nv4..], [nv5..]]. Los de un nivel de una rama se excluyen entre si; cuelgan de los del nivel
-    anterior de su rama (o de los 'padres' que traigan). Las dos puertas del Nv2 se excluyen."""
+    anterior de su rama (o de los 'padres' que traigan). Las puertas del Nv2 se excluyen. (13/12) Una rama puede tener DOS
+    puertas (nv2 = lista, la Tormenta): los de su Nv3 cuelgan de cualquiera de las dos."""
     out = []
-    a2, b2 = rama_a[0], rama_b[0]
-    for n, otro in ((a2, b2), (b2, a2)):
-        out.append((n["id"], 2, [], [otro["id"]], n["nombre"], n["sabor"], n["cambios"]))
-    for rama in (rama_a, rama_b):
-        antes = [rama[0]["id"]]
+    puertas = [(r[0] if isinstance(r[0], list) else [r[0]]) for r in (rama_a, rama_b)]
+    todas = puertas[0] + puertas[1]
+    for n in todas:
+        out.append((n["id"], 2, [], [x["id"] for x in todas if x is not n], n["nombre"], n["sabor"], n["cambios"]))
+    for rama, de in zip((rama_a, rama_b), puertas):
+        antes = [x["id"] for x in de]
         for nv, nodos in zip((3, 4, 5), rama[1:]):
             ids = [n["id"] for n in nodos]
             for n in nodos:
@@ -918,3 +920,41 @@ ARBOLES["shock_termico"] = _arbol_magia(
      [_siempre_prende("b"), _vidrio_roto("b")],
      _fin_shock("b")])
 MAGIAS.add("shock_termico")
+
+
+# ------------------------------------------------------------------ LA TORMENTA (legendaria; memoria arboles-magia-tormenta, 13/12)
+# El jefe: "puedes poner 3 ramas iniciales, una que no extienda la frase y dos que si; esas dos se juntan luego a su rama
+# propia"; "si asi programalo". A OJO DE LA TORMENTA (3 frases) | B TORMENTA PERFECTA o SUPERCELULA (4 frases, daño y mana
+# x1,31). Lo nuevo lo hace scripts/ui/magia/nodos_tormenta.gd (campos en campos_epicas.gd).
+def _mas_truenos(s):
+    return N("mas_truenos_" + s, "Más truenos", "Menos agua y más cielo roto.", {"elemento_mix": ("set", {2: 0.5, 3: 0.5})}, 0.5)
+
+
+def _tras_truenos(s):
+    return [N("el_agua_no_se_va_" + s, "El agua no se va", "Lo empapado sigue empapado, caiga lo que caiga.", {"agua_no_se_va": ("set", True)}, 0.5),
+            N("trueno_que_aturde_" + s, "Trueno que aturde", "Con el agua calada, el trueno se queda dentro.", {"trueno_mojado": ("set", 1)}, 0.5)]
+
+
+def _fin_tormenta(s):
+    return [N("rayo_mayor_" + s, "Rayo mayor", "El cielo se guarda el último, y sabe para quién es.", {"rayo_mayor": ("set", 0.20)}, 0.5),
+            N("mas_alcance_" + s, "Más alcance", "La nube obedece desde más lejos.", {"forma_rango": ("set", 260.0)}, 0.5)]
+
+
+_LARGA_TOR = {"dano_base": ("mult", 1.31), "coste_mana": ("mult", 1.31)}
+ARBOLES["tormenta"] = _arbol_magia(
+    [N("ojo_de_la_tormenta", "Ojo de la tormenta", "Todo el cielo, en el mismo sitio.",
+       {"forma_radio": ("set", 70.0), "dano_base": ("mult", 1.2)}, 0.375),   # x1,2 PARA SIEMPRE (pilla a menos)
+     [_mas_truenos("a"), N("diluvio", "Diluvio", "Gotas más pequeñas, pero muchas más.",
+                           {"hits": ("set", 28), "dano_base": ("mult", 1.12)}, 0.5)],   # 28 golpes al 80 %
+     _tras_truenos("a"),
+     _fin_tormenta("a")],
+    [[N("tormenta_perfecta", "Tormenta perfecta", "Primero el agua, luego el viento, y entonces el resto.",
+        dict({"frases": ("add", ["Y que el vendaval os traiga hasta mí"]), "vendaval": ("set", 0.20)}, **_LARGA_TOR), 0.0),
+      N("supercelula", "Supercélula", "No se va: cambia de sitio.",
+        {"frases": ("add", ["Y que la nube no os pierda de vista"]), "supercelula": ("set", 3), "hits": ("set", 10),
+         "dano_base": ("mult", 0.655), "coste_mana": ("mult", 1.31)}, 0.0)],   # la MITAD de golpes en cada descarga (x1,31 cada uno)
+     [N("cielo_entero", "Cielo entero", "Desde donde mires, hay nube.",
+        {"forma_radio": ("set", 160.0), "hits": ("mult", 1.3), "dano_base": ("mult", 1.3)}, 0.5), _mas_truenos("b")],
+     _tras_truenos("b"),
+     _fin_tormenta("b")])
+MAGIAS.add("tormenta")

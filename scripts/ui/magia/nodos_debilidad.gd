@@ -14,6 +14,7 @@
 extends RefCounted
 
 const Pantalla = preload("res://scripts/ui/combat.gd")
+const _TZonas = preload("res://scripts/ui/tactico/zonas_jugador.gd")
 const ESTILO_PROVISIONAL := 23.0   # (10/12) el campo de quebranto de charcos_vista (aprobado en bucle), con sus puas
 
 var _pantalla: Pantalla
@@ -76,7 +77,7 @@ func poner_campo(spell: SpellData, punto: Variant) -> void:
 		return
 	var f = CombatFormas.circulo(punto, spell.deb_campo_radio)
 	f.apertura = ESTILO_PROVISIONAL
-	var clase: int = _tm.charcos.CLASE_SAVIA
+	var clase: int = _TZonas.clase(_tm, yo)
 	_n += 1
 	var t: int = turnos(spell)
 	var clave: String = _tm.charcos.clave_charco(clase, _tm.huellas_red._cod(yo)) + "_quebranto%d" % _n
@@ -84,9 +85,7 @@ func poner_campo(spell: SpellData, punto: Variant) -> void:
 		"jugador": true, "grande": "campo_quebranto", "spell": spell, "cargas": 0, "clave": clave}
 	_tm.huellas_red._anotar_huella_red(yo, clase, f, 1.0)
 	_tm.charcos_vista._charco_visible(clave, f, 1.0, yo)
-	var vis = _tm.charcos_vista._charco_vis.get(clave)
-	if vis != null and is_instance_valid(vis):
-		vis.cargas_max = spell.deb_cargas   # las marcas (0 sin Golpes que cargan)
+	_TZonas.marcar(_tm, clave, 0, spell.deb_cargas)   # las marcas (0 sin Golpes que cargan)
 	_pantalla._log_extra("🦴 %s deja un campo de quebranto." % yo.nombre)
 	for e in _pantalla._vivos():
 		_quebrar(spell, e, f.toca(_tm.bulto_de(e)))
@@ -135,16 +134,11 @@ func _oir(c: Combatant, _cuanto: float) -> void:
 	if spell.deb_cargas <= 0:
 		return
 	ch["cargas"] = int(ch["cargas"]) + 1
-	var vis = _tm.charcos_vista._charco_vis.get(String(ch.get("clave", "")))
-	var hay_vis: bool = vis != null and is_instance_valid(vis)
-	if hay_vis:
-		vis.cargas = int(ch["cargas"])
+	_TZonas.marcar(_tm, String(ch["clave"]), int(ch["cargas"]), spell.deb_cargas)
 	if int(ch["cargas"]) < spell.deb_cargas:
 		return
 	ch["cargas"] = 0
-	if hay_vis:
-		vis.cargas = 0
-		vis.puas()   # las PUAS salen del suelo
+	_TZonas.marcar(_tm, String(ch["clave"]), 0, spell.deb_cargas, true)   # las PUAS salen del suelo
 	var dueno: Combatant = ch["dueno"]
 	var puas: SpellData = spell.duplicate()
 	puas.dano_base = spell.deb_puas_dano

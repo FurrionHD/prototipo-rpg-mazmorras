@@ -7,6 +7,7 @@ extends RefCounted
 
 const _TRaras = preload("res://scripts/ui/arbol/texto_nodo_raras.gd")
 const _TEst = preload("res://scripts/ui/magia/nodos_estallido.gd")
+const _TTormenta = preload("res://scripts/ui/arbol/texto_tormenta.gd")   # (13/12)
 const _TD = preload("res://scripts/ui/arbol/dano_en_stat.gd")   # (12/12) el daño en % del Ataque magico
 
 
@@ -178,6 +179,8 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 				return ""
 			return "Sus golpes gastan el doble de escudo: cada punto de daño quita 2 puntos de escudo."
 		# --- EL SHOCK TERMICO FULMINANTE (nodos_shock.gd). «El shock»: el golpe de agua sobre la Quemadura (elements.gd).
+		"vendaval", "supercelula", "agua_no_se_va", "trueno_mojado", "rayo_mayor", "elemento_mix":
+			return _TTormenta.frase(c, a, d)   # (13/12) la Tormenta
 		"shock_mult":
 			if d.shock_mult <= 0.0:
 				return ""

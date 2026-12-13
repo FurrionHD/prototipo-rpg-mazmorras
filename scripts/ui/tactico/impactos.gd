@@ -19,6 +19,9 @@ func _init(pantalla: Pantalla) -> void:
 func _on_golpe_encajado(b: Dictionary, _dur: float) -> void:
 	for tr in _tm._tirones.duplicate():
 		if float(tr["t"]) < 0.0 and is_same(_pantalla._bloque_de(tr.get("espera_a", tr["c"])), b):
+			if int(tr.get("saltar", 0)) > 0:   # (13/12) el vendaval: con SU golpe, no con las gotas de antes
+				tr["saltar"] = int(tr["saltar"]) - 1
+				continue
 			_tm.tirones._arrancar_tiron(tr)
 	# El empujon a un personaje de otro humano: sale con SU golpe, en todas las maquinas (lo mueve la suya).
 	for d in _tm.crias._deslices:

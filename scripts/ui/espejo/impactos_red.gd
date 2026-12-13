@@ -27,7 +27,13 @@ func _init(pantalla: Pantalla) -> void:
 # anima tampoco tiene sentido mandarlo. 40 x 4 x 4 B = 640 B, muy por debajo de la MTU de ENet
 # (1392). NO se puede trocear en dos paquetes: aplicar_impactos arranca la cola al terminar de
 # leer, asi que un segundo paquete montaria una racha nueva encima de la que ya estaba corriendo.
+# (13/12) Son 5 enteros y ahora 96: los normales siguen cabiendo en la MTU, y el de una Tormenta entera (unos 1,5 KB) lo parte
+# y lo junta ENet solo. Se cuentan aparte las marcas (suelo, animacion...), que se comian el sitio de los ultimos golpes.
 const MAX_IMPACTOS_RED := CombatFX.MAX_EVENTOS
+const HUECO_MARCAS := 60   # enteros de mas para las marcas
+# EL HIELO es el elemento 7 y el hueco del elemento en las banderas son 3 bits (elemento + 1): llegaba como «sin elemento». Su
+# cuarto bit va en el codigo de la victima.
+const BIT_ELEM_ALTO := 1 << 16
 var _impactos_red: PackedInt32Array = PackedInt32Array()
 # La tanda del ultimo impacto apuntado para la red, para saber cuando marcar el bit de "abre tanda".
 var _ult_tanda_red := -1
@@ -74,7 +80,7 @@ func _apuntar_impacto_red(atacante: Combatant, victima: Combatant, dmg: float,
 		crit: bool, evadido: bool, elem: int, estilo: int, peso: float,
 		solo_dibujo: bool = false, sfx: String = "", semilla: int = 0, mano: int = 0,
 		gesto: int = AbilityData.Gesto.AUTO, anim_de = null) -> void:
-	if _pantalla._espejo or not Net.activo or _impactos_red.size() >= MAX_IMPACTOS_RED * 5:
+	if _pantalla._espejo or not Net.activo or _impactos_red.size() >= MAX_IMPACTOS_RED * 5 + HUECO_MARCAS:
 		return
 	var ca: int = _esp.atb_red._cod_combatiente(atacante)
 	var cv: int = _esp.atb_red._cod_combatiente(victima)
@@ -99,7 +105,7 @@ func _apuntar_impacto_red(atacante: Combatant, victima: Combatant, dmg: float,
 		| (((Sonido.CLAVES.find(sfx) + 1) & 511) << 22) \
 		| (BIT_MANO_IZQ if mano == 1 else 0)
 	_impactos_red.append(ca)
-	_impactos_red.append(cv)
+	_impactos_red.append(cv | (BIT_ELEM_ALTO if (elem + 1) > 7 else 0))
 	# El daño va como COMA FLOTANTE (sus 32 bits en el hueco del entero): SIN TOPE (hasta ~3e38). Antes iba
 	# x100 como entero con tope 3000 y un golpe de 4108 salia 3000.00 en la pantalla de los demas.
 	_impactos_red.append(_float_a_bits(dmg))
@@ -370,7 +376,8 @@ func _aplicar_impactos_ya(datos: PackedInt32Array) -> void:
 					float((vd >> 8) & 255))
 			j += 5
 			continue
-		var cv: int = datos[j + 1]
+		var cv: int = datos[j + 1] & (BIT_ELEM_ALTO - 1)
+		var elem_alto: int = 8 if (datos[j + 1] & BIT_ELEM_ALTO) != 0 else 0
 		var dmg: float = _bits_a_float(datos[j + 2])
 		var flags: int = datos[j + 3]
 		var semilla: int = datos[j + 4]
@@ -390,7 +397,7 @@ func _aplicar_impactos_ya(datos: PackedInt32Array) -> void:
 		if guardia_red:
 			dmg = 0.0
 		_pantalla.efectos._fx_golpe(_de_codigo(ca), victima, dmg, (flags & 1) != 0, (flags & 2) != 0,
-			((flags >> 3) & 7) - 1, (flags >> 6) & 255, float((flags >> 14) & 127) / 64.0,
+			((flags >> 3) & 7) + elem_alto - 1, (flags >> 6) & 255, float((flags >> 14) & 127) / 64.0,
 			(flags & 2097152) != 0, Sonido.clave_de((flags >> 22) & 511),
 			# El gesto y la animacion, los del ultimo MARCA_ANIM de ese atacante (o los de siempre). La SEMILLA
 			# se pasa TAL CUAL: es lo que hace que el golpe suene con la misma version y el mismo tono que en

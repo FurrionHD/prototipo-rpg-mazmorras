@@ -6,6 +6,8 @@ extends RefCounted
 const _TLuzQueda = preload("res://scripts/fx/magia_mayor/luz_queda.gd")
 const _TSueloMagia = preload("res://scripts/fx/magia_suelo_zona.gd")   # (10/12) el suelo de las magias poco comunes   # (06/12) la zona de la Luz restauradora
 
+const _TNubeQueda = preload("res://scripts/fx/nube_queda.gd")
+const _TZonas = preload("res://scripts/ui/tactico/zonas_jugador.gd")
 const Pantalla = preload("res://scripts/ui/combat.gd")
 const Mod = preload("res://scripts/ui/combat_tactico.gd")
 
@@ -18,6 +20,7 @@ func _init(pantalla: Pantalla) -> void:
 	_pantalla = pantalla
 
 
+var _sitio_vis: Dictionary = {}      # clave -> donde se pinto
 var _charco_vis: Dictionary = {}     # clave -> BestiaAire (o una lista de ellos, el rastro)
 var _pisado: Dictionary = {}         # Combatant -> {clave: true}: los que ya se llevo este turno (uno por charco)
 var _desde_charco: Dictionary = {}   # Combatant -> de donde parte lo que anda (sus pies)
@@ -96,12 +99,22 @@ func _pisar_si(c: Combatant, a: Vector2, b: Vector2) -> void:
 
 # Lo que se ve de un charco: lo crea si no esta y le dice lo que le queda (se encoge y apaga al secarse). 'dueno' da
 # el COLOR de la baba (el de su slime, el del piso).
+static func _sitio_de(f) -> Vector2:
+	return f.origen if f.tipo == CombatFormas.Tipo.LINEA else f.centro
+
+
 func _charco_visible(clave: String, f, queda: float, dueno: Combatant = null) -> void:
 	var arena: ArenaCombate = _tm._arena()
 	if arena == null or f == null:
 		return
 	var n = _charco_vis.get(clave)
 	var vivo: bool = n != null and (n is Array or is_instance_valid(n))
+	# (13/12) OTRA VEZ LA MISMA ZONA, EN OTRO SITIO: se quedaba pintada donde la anterior. La vieja se seca y sale la nueva.
+	if vivo and not (n is Array) and n.has_method("mover_a"):
+		n.mover_a(f)   # la nube de la Supercelula se mueve sola
+	elif vivo and _sitio_vis.has(clave) and (_sitio_vis[clave] as Vector2).distance_to(_sitio_de(f)) > 4.0:
+		_secar_charco_vis(clave)
+		vivo = false
 	if not vivo:
 		var estilo: int = roundi(f.apertura)
 		if estilo == 3 or estilo == 4:
@@ -149,6 +162,10 @@ func _charco_visible(clave: String, f, queda: float, dueno: Combatant = null) ->
 			n = _TSueloMagia.crear(arena, f, [0, 1, 2, 0, 1, 2, 3, 4, 5, 6, 7, 8][estilo - 16], hash(clave))   # (13/12) 26 obsidiana, 27 vapor (Shock termico)   # (11/12) 24 claridad, 25 sombras (Filos epicos)
 			if n != null and estilo >= 19 and estilo <= 25:
 				n.campo = true
+		elif estilo == 28:
+			n = _TNubeQueda.crear(arena, f, hash(clave))   # (13/12) la nube de la Supercelula (Tormenta)
+			if n != null:
+				n.ocupado = _TZonas.ocupado.bind(_pantalla)
 		elif estilo >= 12:
 			# (04/12) las zonas de los arboles: la Replica (12), el Temblor (13) y el suelo de flechas (14).
 			n = ArbolAire.zona(arena, ArbolAire.Modo.REPLICA + estilo - 12, f, hash(clave))
@@ -166,6 +183,8 @@ func _charco_visible(clave: String, f, queda: float, dueno: Combatant = null) ->
 			n = BestiaAire.charco(arena, f, hash(clave), BestiaAire.T_SAVIA_CAE)
 			_vestir_charco(n, estilo, dueno)
 		_charco_vis[clave] = n
+		_sitio_vis[clave] = _sitio_de(f)
+	_TZonas.vestir(n, f)   # (13/12) las marcas de los campos y sus puas
 	if n is Array:
 		for b in n:
 			if is_instance_valid(b):

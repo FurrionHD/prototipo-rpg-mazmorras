@@ -34,7 +34,10 @@ const BURBUJAS_MAX := 4
 # no se pisan (ver poner_estrella).
 const CLASE_ESTRELLA := 13  # 13..18
 const ESTRELLAS_MAX := 6
-const CLASES_HUELLA := 19
+# (13/12) LAS ZONAS DEL JUGADOR, cada una en su hueco: 19..42 (zonas_jugador.gd)
+const _TZonas = preload("res://scripts/ui/tactico/zonas_jugador.gd")
+const CLASES_HUELLA := 43
+var siguiente_zona: Dictionary = {}   # Combatant -> el hueco por el que va
 
 static func es_clase_charco(clase: int) -> bool:
 	return clase == CLASE_SAVIA or clase == CLASE_RASTRO or (clase >= CLASE_HUECO_1 and clase < CLASES_HUELLA)
@@ -102,9 +105,11 @@ func poner_zona_grande(p: Combatant, ab: AbilityData, f, tipo: String, turnos: i
 	var fc = CombatFormas.circulo(f.centro, f.radio)
 	fc.apertura = {"replica": 12.0, "temblor": 13.0}.get(tipo, 14.0)
 	var clave: String = clave_charco(CLASE_SAVIA, _tm.huellas_red._cod(p)) + "_" + tipo
-	_tm._charcos[clave] = {"dueno": p, "f": fc, "turnos": turnos, "max": turnos, "ab": ab, "clase": CLASE_SAVIA,
+	_quitar_pieza(clave)   # (13/12) la que hubiera de las mismas, fuera: la nueva, en su sitio
+	var clase: int = _TZonas.clase(_tm, p)
+	_tm._charcos[clave] = {"dueno": p, "f": fc, "turnos": turnos, "max": turnos, "ab": ab, "clase": clase,
 		"jugador": true, "grande": tipo}
-	_tm.huellas_red._anotar_huella_red(p, CLASE_SAVIA, fc, 1.0)
+	_tm.huellas_red._anotar_huella_red(p, clase, fc, 1.0)
 	_tm.charcos_vista._charco_visible(clave, fc, 1.0, p)
 
 
@@ -122,7 +127,7 @@ func zonas_grandes_dueno(p: Combatant) -> Array:
 			if (ch["f"]).toca(_tm.bulto_de(e)):
 				out.append(_pantalla.habilidades.grandes.golpe_de_zona(p, ab, e, ab.replica, "réplica"))
 		_tm._charcos.erase(clave)
-		_tm.huellas_red._anotar_huella_red(p, CLASE_SAVIA, null, 0.0)
+		_tm.huellas_red._anotar_huella_red(p, int(ch["clase"]), null, 0.0)
 		_tm.charcos_vista._secar_charco_vis(clave)
 	return out
 

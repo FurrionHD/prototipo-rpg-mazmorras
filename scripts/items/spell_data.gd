@@ -786,6 +786,9 @@ func _texto_rebotes(ref: float) -> String:
 # siempre"). Con 'detalle' (hechizos sin daño: Debilidad, Fortaleza) se dice ademas QUE hace y CUANTO dura, que si
 # no la ficha solo daba un nombre.
 func _texto_estados(a_quien: String, detalle: bool = false) -> String:
+	var dis = load("res://scripts/items/magia/texto_dispersa.gd")   # (13/12) la Tormenta: por golpe
+	if dis.vale(self):
+		return dis.estados(self)
 	# (17/11, como HSR) Los que solo cambian stats se dicen por lo que hacen: «reducir el Ataque de ese enemigo en un 20 %
 	# durante 3 turnos», «Aumenta el Ataque de todos los aliados del círculo en un 25 % durante 3 turnos». Los que tienen
 	# mecanica propia (Quemadura, Mojado...), por su nombre.
