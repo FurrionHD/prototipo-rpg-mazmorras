@@ -8,7 +8,7 @@ extends RefCounted
 # ============================================================
 
 const _PALABRAS := ["guardia", "escudo", "Impulso", "Presa", "postura", "Juramento", "Coraza", "humo", "Velo de humo", "Muro",
-	"imbu", "impregn", "pozo", "campo", "charco", "suelo", "detonador", "flecha", "virote", "remolino"]
+	"imbu", "impregn", "pozo", "campo", "shock", "charco", "suelo", "detonador", "flecha", "virote", "remolino"]
 
 
 # 'causa' = nombres de los estados que causa a los enemigos: lo nuevo que hable de uno de ellos va con la frase que lo
@@ -73,6 +73,15 @@ static func _pegar(linea: String, t: String) -> String:
 	var ultima: String = linea.substr(corte + 2) if corte >= 0 else linea
 	var coma_u: int = ultima.find(", ")
 	var coma_t: int = t.find(", ")
+	# (13/12) las que empiezan con las mismas palabras («El enemigo que sufre el shock queda Vulnerable…» + «… queda con
+	# Cristal…»): una sola, «… queda Vulnerable durante 2 turnos y con Cristal durante 2 turnos».
+	var pu: PackedStringArray = ultima.split(" ")
+	var pt: PackedStringArray = t.split(" ")
+	var comun: int = 0
+	while comun < mini(pu.size(), pt.size()) - 1 and pu[comun] == pt[comun]:
+		comun += 1
+	if comun >= 5 and coma_t < 0:
+		return linea.trim_suffix(".") + " y " + " ".join(pt.slice(comun))
 	if coma_u > 0 and coma_u == coma_t and ultima.substr(0, coma_u) == t.substr(0, coma_t):
 		var resto: String = t.substr(coma_t + 2)
 		var cola_u: String = ultima.substr(coma_u + 2)

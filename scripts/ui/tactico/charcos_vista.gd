@@ -142,12 +142,12 @@ func _charco_visible(clave: String, f, queda: float, dueno: Combatant = null) ->
 		elif estilo == 15:
 			# (06/12) LA LUZ QUE SE QUEDA (Luz restauradora): el anillo de la onda que se queda en el suelo.
 			n = _TLuzQueda.crear(arena, f.centro, f.radio, hash(clave))
-		elif estilo >= 16 and estilo <= 25:
+		elif estilo >= 16 and estilo <= 27:
 			# (10/12) EL SUELO DE LAS MAGIAS (suelo_magia.gd): 16 fuego (Suelo en llamas), 17 agua (Charcos), 18 rayo (Aire
 			# cargado); y LOS CAMPOS de las raras (con su borde): 19 brasas, 20 charcos, 21 tormenta (Filos), 22 fuerza, 23
 			# quebranto. El dibujo, aprobado por el jefe en bucle (magia_suelo_zona.gd, campo_dibujos.gd).
-			n = _TSueloMagia.crear(arena, f, [0, 1, 2, 0, 1, 2, 3, 4, 5, 6][estilo - 16], hash(clave))   # (11/12) 24 claridad, 25 sombras (Filos epicos)
-			if n != null and estilo >= 19:
+			n = _TSueloMagia.crear(arena, f, [0, 1, 2, 0, 1, 2, 3, 4, 5, 6, 7, 8][estilo - 16], hash(clave))   # (13/12) 26 obsidiana, 27 vapor (Shock termico)   # (11/12) 24 claridad, 25 sombras (Filos epicos)
+			if n != null and estilo >= 19 and estilo <= 25:
 				n.campo = true
 		elif estilo >= 12:
 			# (04/12) las zonas de los arboles: la Replica (12), el Temblor (13) y el suelo de flechas (14).

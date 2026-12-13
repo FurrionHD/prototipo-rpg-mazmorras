@@ -41,13 +41,16 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"suelo_turnos", "suelo_estado", "suelo_prob", "suelo_dano":
 			if d.suelo_turnos <= 0:
 				return ""
+			# (13/12, guia 1c) con verbo, el daño de la stat (suelo_magia._le_hace: del elemento de la magia) y el estado
+			# con su probabilidad base
 			var que: Array = []
 			if d.suelo_dano > 0.0:
-				que.append("un %s del daño" % _pct(d.suelo_dano))
+				que.append("recibe " + load("res://scripts/ui/arbol/dano_en_stat.gd").plano(d, d.suelo_dano))
 			if d.suelo_estado >= 0:
-				que.append(("%s" % _estado(d.suelo_estado)) if d.suelo_prob >= 1.0
-					else "un %s de probabilidad de %s" % [_pct(d.suelo_prob), _estado(d.suelo_estado)])
-			return "Donde cae, el suelo se queda durante %d turno%s: al enemigo que empiece su turno dentro, %s." % [
+				var con: String = "con " if d.suelo_estado == StatusEffects.Id.CEGUERA or d.suelo_estado == StatusEffects.Id.SANGRADO else ""
+				que.append(("queda %s%s" % [con, _estado(d.suelo_estado)]) if d.suelo_prob >= 1.0
+					else "tiene una probabilidad base del %s de quedar %s%s" % [_pct(d.suelo_prob), con, _estado(d.suelo_estado)])
+			return "Donde cae, el suelo se queda durante %d turno%s: el enemigo que empiece su turno dentro %s." % [
 				d.suelo_turnos, "" if d.suelo_turnos == 1 else "s", " y ".join(que)]
 		"orbes":
 			if d.orbes == 1:

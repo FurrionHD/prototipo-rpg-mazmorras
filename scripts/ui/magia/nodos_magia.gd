@@ -34,6 +34,8 @@ const _TNodosEstallido = preload("res://scripts/ui/magia/nodos_estallido.gd")
 var estallido: _TNodosEstallido   # (11/12) los del Estallido solar (el sol que se queda, la Luna de mediodia)
 const _TNodosVoragine = preload("res://scripts/ui/magia/nodos_voragine.gd")
 var voragine: _TNodosVoragine   # (11/12) los de la Voragine de sombra (Dos pozos, el pozo que se queda, Escupe)
+const _TNodosShock = preload("res://scripts/ui/magia/nodos_shock.gd")
+var shock: _TNodosShock   # (13/12) los del Shock termico fulminante (el shock, el tercer golpe, el Cristal)
 var _mag:
 	get: return _pantalla.magia
 
@@ -56,6 +58,7 @@ func _init(pantalla: Pantalla) -> void:
 	venablo = _TNodosVenablo.new(pantalla)
 	estallido = _TNodosEstallido.new(pantalla)
 	voragine = _TNodosVoragine.new(pantalla)
+	shock = _TNodosShock.new(pantalla)
 
 
 func _lanza() -> Combatant:
@@ -80,7 +83,7 @@ func empezar(spell: SpellData, reparto: Array) -> void:
 
 # Lo que multiplica ESTE golpe a 'o'. Se mira ANTES de pegarle.
 func mult_golpe(spell: SpellData, o: Combatant) -> float:
-	var m: float = _racha * _crece * pulso.mult(spell, o) * poco.mult(spell, o) * mar.mult(spell, o) * venablo.mult(spell, o) * estallido.mult(spell, o) * voragine.mult(spell, o)
+	var m: float = _racha * _crece * pulso.mult(spell, o) * poco.mult(spell, o) * mar.mult(spell, o) * venablo.mult(spell, o) * estallido.mult(spell, o) * voragine.mult(spell, o) * shock.mult(spell, o)
 	if spell.contra_estado >= 0 and spell.contra_estado_mult > 0.0 and o.has_status(spell.contra_estado):
 		m *= 1.0 + spell.contra_estado_mult
 	_tenia_rayo = o.has_status(StatusEffects.Id.RAYO)
@@ -103,6 +106,7 @@ func tras_golpe(spell: SpellData, o: Combatant, dmg: float = 0.0) -> void:
 	poco.tras_golpe(spell, o)
 	mar.tras_golpe(spell, o)   # (11/12) Ceniza y Sin sitio donde pisar
 	voragine.tras_golpe(spell, o)   # (11/12) Sin fuerza
+	shock.tras_golpe(spell, o)   # (13/12) Vidrio roto, Escarcha, Cristal y el tercer golpe
 
 
 func _electrizado_fuerte(spell: SpellData, o: Combatant) -> void:

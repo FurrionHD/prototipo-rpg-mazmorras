@@ -9,7 +9,7 @@
 # ============================================================
 extends Node2D
 
-enum Tipo { FUEGO, AGUA, RAYO, FUERZA, QUEBRANTO, CLARIDAD, SOMBRAS }   # (11/12) los campos de los Filos epicos   # (10/12) FUERZA y QUEBRANTO: los campos de Fortaleza y Debilidad
+enum Tipo { FUEGO, AGUA, RAYO, FUERZA, QUEBRANTO, CLARIDAD, SOMBRAS, OBSIDIANA, VAPOR }   # (13/12) los del Shock termico   # (11/12) los campos de los Filos epicos   # (10/12) FUERZA y QUEBRANTO: los campos de Fortaleza y Debilidad
 
 const T_ENCIENDE := 0.35
 const T_SECA := 0.6
@@ -26,6 +26,7 @@ var puas_t: float = -1.0
 const _TCampo = preload("res://scripts/fx/campo_dibujos.gd")
 const _TEpicos = preload("res://scripts/fx/campo_dibujos_epicos.gd")
 var _v: Dictionary = {}           # lo que guarda el dibujo del fuego o del agua (sus charcos)
+const _TShock = preload("res://scripts/fx/suelo_shock_dibujos.gd")   # (13/12) la obsidiana y el vapor del Shock termico
 const _TDib = preload("res://scripts/fx/magia_suelo_dibujos.gd")   # (10/12) el fuego rastrero y el charco, elegidos por el jefe
 var queda: float = 1.0
 var _f = null                     # la forma (CombatFormas.Forma: circulo o linea)
@@ -54,12 +55,12 @@ static func crear(padre: Node, f, t: int, semilla: int) -> Node2D:
 func _ready() -> void:
 	var area: float = _area()
 	var n: int = clampi(int(area / {Tipo.FUEGO: 380.0, Tipo.AGUA: 330.0, Tipo.RAYO: 520.0, Tipo.FUERZA: 260.0,
-		Tipo.QUEBRANTO: 600.0, Tipo.CLARIDAD: 300.0, Tipo.SOMBRAS: 520.0}[tipo]), 4, 40)
+		Tipo.QUEBRANTO: 600.0, Tipo.CLARIDAD: 300.0, Tipo.SOMBRAS: 520.0, Tipo.OBSIDIANA: 300.0, Tipo.VAPOR: 260.0}[tipo]), 4, 40)
 	var tams: Vector2 = Vector2(1.3, 2.0) if tipo == Tipo.AGUA else Vector2(0.7, 1.3)
 	for i in n:
 		_manchas.append({"p": _punto_dentro(0.8), "tam": _rng.randf_range(tams.x, tams.y), "fase": _rng.randf_range(0.0, TAU)})
 	_suelo = _capa(SueloRoto.Z_SUELO + 2, false)
-	_encima = _capa(Game.Z_ENCIMA_PERSONAJES + 80, tipo != Tipo.AGUA and tipo != Tipo.SOMBRAS)
+	_encima = _capa(Game.Z_ENCIMA_PERSONAJES + 80, tipo != Tipo.AGUA and tipo != Tipo.SOMBRAS and tipo != Tipo.OBSIDIANA and tipo != Tipo.VAPOR)
 
 
 func _capa(z: int, aditiva: bool) -> Node2D:
@@ -148,6 +149,10 @@ func _dibujar(capa: Node2D) -> void:
 			_TEpicos.claridad(self, capa, a)
 		Tipo.SOMBRAS:
 			_TEpicos.sombras(self, capa, a)
+		Tipo.OBSIDIANA:
+			_TShock.obsidiana(self, capa, a)
+		Tipo.VAPOR:
+			_TShock.vapor(self, capa, a)
 	if campo:
 		if capa == _suelo:
 			_TCampo.borde(self, capa, a, tipo)

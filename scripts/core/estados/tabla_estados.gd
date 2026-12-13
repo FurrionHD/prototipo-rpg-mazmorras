@@ -670,6 +670,13 @@ static var DEFS: Dictionary = {
 	},
 	# (12/12, Manto umbrio: Pacto) PACTO: ha caido, pero la sombra le sostiene unos turnos (nodos_umbrio). Lo pone y lo quita
 	# nodos_umbrio: es para que SE VEA (viaja con los estados) y para la ficha.
+	# (13/12, Shock termico: Cristal) el que sufre el shock queda cristalizado: el siguiente golpe que recibe, de quien sea, le
+	# hace el doble y rompe el cristal (scripts/core/combatant/cristal.gd, desde Combatant.take_damage).
+	StatusEffects.Id.CRISTAL: {
+		"id": StatusEffects.Id.CRISTAL, "nombre": "Cristal", "icono": "💎", "color": Color(0.7, 0.9, 1.0),
+		"turns": 1, "cristal": true, "debuff": true,   # se gasta al empezar su turno (tick_statuses)
+		"descripcion": "Lo caliente y lo frío lo han dejado como el vidrio: el próximo golpe lo parte.",
+	},
 	StatusEffects.Id.PACTO: {
 		"id": StatusEffects.Id.PACTO, "nombre": "Pacto", "icono": "🌑", "color": Color(0.55, 0.35, 0.8),
 		"turns": 999, "stack_mode": "merge", "max_stacks": 1, "de_la_pelea": true,

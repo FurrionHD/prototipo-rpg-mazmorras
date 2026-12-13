@@ -328,6 +328,7 @@ func salir_de_guardia(al_empezar_turno: bool = false) -> void:
 
 
 func take_damage(amount: float, es_dot: bool = false) -> void:
+	amount = load("res://scripts/core/combatant/cristal.gd").romper(self, amount, es_dot)   # (13/12) Cristal (Shock termico)
 	# (27/11, espada larga) AGUANTE (Juramento) y PACIENCIA DEL BUEY: cada golpe que encaja (no los de con el tiempo).
 	if not es_dot and amount > 0.0:
 		var jur = get_status(StatusEffects.Id.JURAMENTO)
@@ -765,7 +766,7 @@ func tick_statuses() -> Dictionary:
 		# La Paralisis tampoco: sus turnos son fijos, cuenta desde el primero.
 		var p_paraliza: float = float(e.d.get("paralisis", 0.0))
 		# (01/12) el Derribado ("derriba") tampoco se salta el primero: se levanta al llegarle el turno, como el aturdido
-		var es_stat: bool = dmg <= 0.0 and cura <= 0.0 and mana <= 0.0 and not e.is_stun() and p_paraliza <= 0.0 			and not bool(e.d.get("derriba", false))
+		var es_stat: bool = dmg <= 0.0 and cura <= 0.0 and mana <= 0.0 and not e.is_stun() and p_paraliza <= 0.0 			and not bool(e.d.get("derriba", false)) and not bool(e.d.get("cristal", false))   # (13/12) el Cristal se rompe al empezar su turno
 		if arde.has(e.id()) and arde[e.id()] != e:
 			dmg = 0.0   # una brasa floja: no arde mientras haya una mas fuerte, pero se gasta igual
 		if e.is_stun():

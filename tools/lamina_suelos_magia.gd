@@ -92,6 +92,12 @@ func _correr() -> void:
 	# (10/12) CAMPOS=1: los cinco campos de las raras (campo_dibujos.gd), en bucle; las cargas se encienden solas y, llenas,
 	# el quebranto saca las puas (con FOTO=<ruta>, una foto y fuera).
 	# (11/12) EPICOS=1: los campos de los Filos epicos, claridad y sombras, en sus dos versiones (con FOTO=<ruta>, una foto).
+	if OS.get_environment("CRISTAL") == "1":   # (13/12) el Cristal sobre un slime: sale, se parte y vuelve a salir
+		await _cristal()
+		return
+	if OS.get_environment("SHOCK") == "1":   # (13/12) Shock termico: la obsidiana (Obsidiana que corta) y el vapor (Vapor)
+		await _shock()
+		return
 	if OS.get_environment("EPICOS") == "1":
 		await _epicos()
 		return
@@ -323,3 +329,92 @@ func _epicos() -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(OS.get_environment("FOTO"))
 		get_tree().quit(0)
+
+
+# (13/12) SHOCK=1: el suelo que se queda del Shock termico, a su tamaño real (radio 70 = 2 casillas), con gente encima. En
+# bucle (con FOTO=<ruta>, una foto y fuera).
+func _shock() -> void:
+	var zonas: Array = []
+	var datos: Array = [["Obsidiana que corta", _TSuelo.Tipo.OBSIDIANA, Vector2(-90, 0)], ["Vapor", _TSuelo.Tipo.VAPOR, Vector2(90, 0)]]
+	for d in datos:
+		zonas.append(_TSuelo.crear(self, CombatFormas.circulo(d[2], 70.0), d[1], int(d[2].x)))
+		_rotulo(String(d[0]), d[2] + Vector2(-50, -95))
+		_slime(d[2] + Vector2(-15, 5))
+	_muneco(Vector2(95, 20), Vector2.LEFT)
+	var cam: Camera2D = get_viewport().get_camera_2d()
+	var vista: Vector2 = Vector2(get_viewport().get_visible_rect().size)
+	cam.zoom = Vector2.ONE * minf(vista.x / 420.0, vista.y / 260.0)
+	cam.position = Vector2(0, -10)
+	if OS.get_environment("FOTO") != "":
+		await get_tree().create_timer(1.2).timeout
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(OS.get_environment("FOTO"))
+		get_tree().quit(0)
+		return
+	while is_inside_tree():
+		await get_tree().create_timer(1.0).timeout
+
+
+# (13/12) CRISTAL=1: el cristal grande sobre enemigos de verdad de varios tamaños (con su caja medida del sprite, como en
+# el juego) y el muñeco; cada 2,2 s se parte y vuelve a salir. El Rey Slime y el Golem (jefe / grande) no se cristalizan: se
+# ven al lado, sin cristal. (con FOTO=<ruta>, una foto con el cristal puesto y fuera)
+func _enemigo(ruta: String, pies: Vector2) -> Array:
+	var ed: EnemyData = load(ruta)
+	var spr := AnimatedSprite2D.new()
+	spr.sprite_frames = SpritesEnemigo.frames_de(ed, 0.5)
+	var sur: String = SpritesEnemigo.animacion(Vector2.DOWN, false, false)
+	spr.animation = StringName(sur) if spr.sprite_frames.has_animation(sur) else spr.sprite_frames.get_animation_names()[0]
+	spr.scale = Vector2.ONE * SpritesEnemigo.escala_de(ed)
+	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	spr.global_position = pies - Vector2(0, 8)
+	spr.z_as_relative = false
+	spr.z_index = Game.Z_PERSONAJES
+	add_child(spr)
+	spr.play()
+	# la caja de lo que se ve (lo opaco del primer fotograma), respecto a los pies
+	var tex: Texture2D = spr.sprite_frames.get_frame_texture(spr.animation, 0)
+	var r := Rect2(-12, -24, 24, 24)
+	if tex != null:
+		var img: Image = tex.get_image()
+		var usado: Rect2i = img.get_used_rect()
+		var tam: Vector2 = Vector2(img.get_size())
+		var off: Vector2 = -tam * 0.5 if spr.centered else Vector2.ZERO
+		r = Rect2((Vector2(usado.position) + off) * spr.scale + (spr.global_position - pies), Vector2(usado.size) * spr.scale)
+	return [spr, r]
+
+
+func _cristal() -> void:
+	var _TC = load("res://scripts/fx/cristal_cuerpo.gd")
+	var base := "res://scenes/actors/enemy/%s.tres"
+	var cristalizan: Array = [["rata", Vector2(-260, 20)], ["slime_fuego", Vector2(-180, 20)], ["arana", Vector2(-90, 20)],
+		["escarabajo", Vector2(5, 20)], ["jabali", Vector2(110, 20)], ["miconido", Vector2(210, 20)]]
+	var cajas: Array = []
+	for d in cristalizan:
+		var res: Array = _enemigo(base % d[0], d[1])
+		cajas.append([d[1], res[1]])
+		_rotulo(String(d[0]), d[1] + Vector2(-20, 40))
+	_muneco(Vector2(330, 20), Vector2.LEFT)
+	cajas.append([Vector2(330, 20), Rect2(-12, -46, 24, 46)])
+	for d in [["rey_slime", Vector2(-200, 190)], ["trent", Vector2(20, 190)], ["golem_arcilla", Vector2(220, 190)]]:   # jefe / grande: sin cristal
+		_enemigo(base % d[0], d[1])
+		_rotulo("%s (inmune)" % d[0], d[1] + Vector2(-40, 60))
+	var cam: Camera2D = get_viewport().get_camera_2d()
+	var vista: Vector2 = Vector2(get_viewport().get_visible_rect().size)
+	cam.zoom = Vector2.ONE * minf(vista.x / 760.0, vista.y / 420.0)
+	cam.position = Vector2(30, 80)
+	while is_inside_tree():
+		var nodos: Array = []
+		for k in cajas.size():
+			var n = _TC.poner(self, cajas[k][1])
+			n.global_position = cajas[k][0]
+			nodos.append(n)
+		if OS.get_environment("FOTO") != "":
+			await get_tree().create_timer(0.6).timeout
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png(OS.get_environment("FOTO"))
+			get_tree().quit(0)
+			return
+		await get_tree().create_timer(1.6).timeout
+		for n in nodos:
+			n.romper()
+		await get_tree().create_timer(0.9).timeout

@@ -133,6 +133,62 @@ PROPUESTAS = {
                 ("Medianoche", "Al acabarse (o al volver a ponérselo) estalla en oscuridad alrededor (a 60): 80 % de su "
                                "Ataque como daño de oscuridad y Cegado a cada enemigo.", "comun")],
     },
+    "tormenta": {
+        "raiz": ("Tormenta (legendaria)", "Una nube de 3,5 casillas de radio donde apunte (hasta 6). Caen 20 golpes, "
+                 "cada uno sobre un enemigo AL AZAR de los de dentro: 14 de lluvia (20 % de Mojado cada uno) y 6 rayos (un 50 % "
+                 "más al Mojado, y se lo gasta; alcanzan a los de al lado). 15 de maná, 3 frases."),
+        "A": {"titulo": "A  OJO DE LA TORMENTA (3 frases)", "color": (230, 190, 90),
+              "nv2": ("Ojo de la tormenta", "Nube de 3,5 → 2 casillas: todo cae muy junto y los rayos alcanzan a casi todos. "
+                                            "×1,2 para siempre (pilla a menos). Sigue en 3 frases."),
+              "nv3": [("Más truenos", "De 14 de lluvia y 6 rayos a 10 y 10."),
+                      ("Diluvio", "Un 40 % más de golpes (20 → 28), cada uno al 80 %: más tiradas de Mojado, Electrizado y "
+                                  "Aturdido.")],
+              "nv4": [("El agua no se va", "El rayo ya no gasta el Mojado: todos los rayos hacen un 50 % más, no solo el primero."),
+                      ("Trueno que aturde", "Cada rayo sobre un Mojado suma 1 carga a la barra de Aturdido.")],
+              "nv5": None},
+        "B": {"titulo": "B  LAS LARGAS (4 frases, daño y maná ×1,31)", "color": (110, 170, 230),
+              "nv2": ("Tormenta perfecta", "+1 frase. A LA MITAD entra el VENDAVAL: junta a los de dentro hacia el centro y les da "
+                                           "un golpe de VIENTO (un 20 % del hechizo a cada uno), que extiende el Mojado y el "
+                                           "Electrizado a los pegados. Luego cae la otra mitad."),
+              "nv3": [("Cielo entero", "Nube de 3,5 → 5 casillas y 20 → 26 golpes."),
+                      ("Más truenos", "De 14 de lluvia y 6 rayos a 10 y 10.")],
+              "nv4": [("El agua no se va", "El rayo ya no gasta el Mojado."),
+                      ("Trueno que aturde", "Cada rayo sobre un Mojado suma 1 carga a la barra de Aturdido.")]},
+        "B2": ("Supercélula", "+1 frase. La nube se queda 3 turnos: descarga al lanzarla y al empezar los 2 turnos siguientes "
+                              "del lanzador, con la MITAD de los golpes cada vez. Antes de cada descarga se mueve sola hacia "
+                              "donde haya más enemigos, 2 casillas como mucho."),
+        "nv5": [("Rayo mayor", "Al acabar la tormenta cae un rayo enorme sobre el que más golpes se ha llevado: un 20 % del hechizo "
+                               "y un 2 % más por cada golpe recibido (hasta un 60 %).", "comun"),
+                ("Más alcance", "Lo puede lanzar más lejos: 6 → 8 casillas.", "comun")],
+    },
+    "shock_termico": {
+        "raiz": ("Shock térmico fulminante (legendaria, fuego y agua)", "Un círculo de 2 casillas de radio donde apunte (hasta "
+                 "4,5): un golpe de FUEGO (75 % de Quemadura) y luego uno de AGUA (70 % de Mojado). El agua sobre lo que tiene "
+                 "Quemadura hace un 50 % más y GASTA la Quemadura: el SHOCK (regla general: vale la Quemadura de cualquier "
+                 "magia). ×1,6 en el centro → ×0,7 en el borde. Deja obsidiana. 16 de maná, 3 frases."),
+        "A": {"titulo": "A  CENTRO AL ROJO (el shock: a pocos, más fuerte)", "color": (230, 110, 60),
+              "nv2": ("Centro al rojo", "Radio 2 → 1,5 casillas y el borde pega casi como el centro (×0,7 → ×1,1). "
+                                        "×1,2 para siempre (pilla a menos)."),
+              "nv3": [("Siempre prende", "La Quemadura del golpe de fuego: 75 % → 100 %, para que el shock salte casi siempre."),
+                      ("Shock más fuerte", "El agua sobre la Quemadura: +50 % → +80 %.")],
+              "nv4": [("Vidrio roto", "Al que sufre el shock: Vulnerable durante 2 turnos (el vidrio se parte)."),
+                      ("Escarcha", "Al que sufre el shock le suma 3 cargas a la barra de Congelado (el agua se hiela "
+                                   "sobre la piel caliente).")],
+              "nv5": None},
+        "B": {"titulo": "B  TERCER GOLPE (el vidrio: a todos y lo que queda)", "color": (90, 150, 220),
+              "nv2": ("Tercer golpe", "Un 3.er golpe de HIELO al final (el vidrio que se rompe): un 60 % de un golpe; "
+                                      "al que ha sufrido el shock, el doble."),
+              "nv3": [("Vapor", "Donde salta el shock queda vapor durante 2 turnos: los enemigos de dentro tienen un "
+                                "30 % de probabilidad base de quedar con Ceguera al empezar su turno."),
+                      ("Obsidiana que corta", "El suelo de obsidiana se queda 2 turnos: el que empieza su turno encima "
+                                              "recibe un 30 % del Ataque mágico como Daño Físico y un 40 % de Sangrado.")],
+              "nv4": [("Siempre prende", "La Quemadura del golpe de fuego: 75 % → 100 %."),
+                      ("Vidrio roto", "Al que sufre el shock: Vulnerable durante 2 turnos.")]},
+        "nv5": [("Cristal", "Los que sufren el shock quedan CRISTALIZADOS (2 turnos): el siguiente golpe que reciben, de "
+                            "quien sea, rompe el cristal y les hace el doble de daño.", "comun"),
+                ("Más alcance", "Lo puede lanzar más lejos: 4,5 → 7 casillas.", "comun"),
+                ("Círculo más grande", "Radio del círculo: +0,5 casillas.", "comun")],
+    },
     "voragine_sombra": {
         "raiz": ("Vorágine de sombra", "Un pozo donde eliges (hasta 180), radio 100: 3 tirones-golpe de oscuridad a todos "
                  "los de dentro (×0,4 en el centro, ×0,03 en el borde) y los JUNTA hacia el centro (60). 45 % de Débil "
@@ -191,7 +247,8 @@ def dibujar(clave):
     p = PROPUESTAS[clave]
     cols = 4
     ancho = cols * W_CAJA + (cols + 1) * SEP_X
-    filas = [[p["raiz"]], [p["A"]["nv2"], p["B"]["nv2"]], p["A"]["nv3"] + p["B"]["nv3"], p["A"]["nv4"] + p["B"]["nv4"], p["nv5"]]
+    b2 = p.get("B2")   # (13/12) una TERCERA puerta: las dos de la derecha se juntan en la rama B
+    filas = [[p["raiz"]], [p["A"]["nv2"], p["B"]["nv2"]] + ([b2] if b2 else []), p["A"]["nv3"] + p["B"]["nv3"], p["A"]["nv4"] + p["B"]["nv4"], p["nv5"]]
     altos = [max(_alto_caja(n) for n in f) for f in filas]
     alto = sum(altos) + SEP_Y * (len(filas) + 1) + 60 + 40
     img = Image.new("RGB", (ancho, alto), FONDO)
@@ -205,9 +262,9 @@ def dibujar(clave):
     puestos = []
     nv5_rama = len(p["nv5"]) == 4   # (12/12) un Nv5 distinto en cada rama: [A1, A2, B1, B2]
     tres = [centro - W_CAJA - SEP_X, centro, centro + W_CAJA + SEP_X]   # (12/12) tres comunes en el Nv5
-    xs = [[centro], [x_a, x_b], x_col, x_col, x_col if nv5_rama else
+    xs = [[centro], [x_a, x_col[2], x_col[3]] if b2 else [x_a, x_b], x_col, x_col, x_col if nv5_rama else
           (tres if len(p["nv5"]) == 3 else ([x_a, x_b] if len(p["nv5"]) == 2 else [centro]))]
-    colores = [[(220, 200, 120)], [p["A"]["color"], p["B"]["color"]],
+    colores = [[(220, 200, 120)], [p["A"]["color"], p["B"]["color"], p["B"]["color"]],
                [p["A"]["color"]] * 2 + [p["B"]["color"]] * 2, [p["A"]["color"]] * 2 + [p["B"]["color"]] * 2,
                [p["A"]["color"]] * 2 + [p["B"]["color"]] * 2 if nv5_rama else [COMUN] * len(p["nv5"])]
     niveles = ["", "Nv2", "Nv3", "Nv4", "Nv5"]
@@ -230,7 +287,7 @@ def dibujar(clave):
     bus(puestos[0], puestos[1], LINEA)
     for k, rama in enumerate(["A", "B"]):
         col = p[rama]["color"]
-        bus([puestos[1][k]], puestos[2][2 * k:2 * k + 2], col)
+        bus(puestos[1][1:] if k == 1 else [puestos[1][k]], puestos[2][2 * k:2 * k + 2], col)
         bus(puestos[2][2 * k:2 * k + 2], puestos[3][2 * k:2 * k + 2], col)
     if nv5_rama:
         for k, rama in enumerate(["A", "B"]):

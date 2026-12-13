@@ -79,3 +79,11 @@ extends Resource
 @export var escupe: float = 0.0             # ESCUPE: al cerrarse, un golpe mas de esto...
 @export var escupe_px: float = 40.0         # ...y los despide hacia fuera esta distancia
 @export var traga_escudos: bool = false     # SE TRAGA LOS ESCUDOS: sus golpes gastan los escudos al doble
+
+# --- SHOCK TERMICO FULMINANTE (legendaria; memoria arboles-magia-shock-termico, 13/12). Lo usa scripts/ui/magia/nodos_shock.gd.
+# EL SHOCK es la regla general de elements.gd (AMPLIFICA_POR_ESTADO: el agua sobre la Quemadura hace un 50 % mas y la gasta).
+@export var shock_mult: float = 0.0        # SHOCK MAS FUERTE: lo que hace de mas el agua sobre la Quemadura (0 = el 50 % general)
+@export var shock_vulnerable: int = 0      # VIDRIO ROTO: turnos de Vulnerable al que sufre el shock
+@export var shock_congela: int = 0         # ESCARCHA: cargas a la barra de Congelado del que sufre el shock
+@export var tercer_golpe: float = 0.0      # TERCER GOLPE: un golpe de Hielo al final con esto de un golpe (el doble si hubo shock)
+@export var cristal_turnos: int = 0        # CRISTAL: turnos que queda Cristalizado el que sufre el shock

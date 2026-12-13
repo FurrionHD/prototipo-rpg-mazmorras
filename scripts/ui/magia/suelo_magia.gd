@@ -16,6 +16,8 @@ const Pantalla = preload("res://scripts/ui/combat.gd")
 const ESTILO_FUEGO := 16.0
 const ESTILO_AGUA := 17.0
 const ESTILO_RAYO := 18.0
+const ESTILO_OBSIDIANA := 26.0   # (13/12) Shock termico: Obsidiana que corta
+const ESTILO_VAPOR := 27.0       # (13/12) Shock termico: Vapor
 
 var _pantalla: Pantalla
 var _tm:
@@ -37,6 +39,10 @@ func poner(spell: SpellData, dueno: Combatant, formas: Array) -> void:
 			estilo = ESTILO_AGUA
 		StatusEffects.Id.RAYO:
 			estilo = ESTILO_RAYO
+		StatusEffects.Id.CEGUERA:
+			estilo = ESTILO_VAPOR
+		StatusEffects.Id.SANGRADO:
+			estilo = ESTILO_OBSIDIANA
 	var clase: int = _tm.charcos.CLASE_SAVIA
 	for f in formas:
 		if f == null:

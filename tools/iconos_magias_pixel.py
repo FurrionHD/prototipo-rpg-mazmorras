@@ -168,8 +168,10 @@ from iconos_magias_mantos import MANTO_BRA, MANTO_CEN, MANTO_MAR, MANTO_AUR, MAN
 REPES.update(REPES_MANTOS)
 from iconos_magias_voragine import VORAGINE, REPES_VORAGINE  # noqa: E402
 REPES.update({"voragine_sombra": REPES_VORAGINE})
+from iconos_magias_shock import SHOCK, REPES_SHOCK  # noqa: E402
+REPES.update({"shock_termico": REPES_SHOCK})
 MAGIAS = [PULSO, LUZ, BRASA, ROCIO, DESCARGA, VENDAJE, ANDANADA, ARCANO, RAYO, TORRENTE, FILO_ARD, FILO_FUL, FILO_TOR,
-          FORTALEZA, DEBILIDAD, FILO_RAD, FILO_UMB, MAR, SOL, MANTO_BRA, MANTO_CEN, MANTO_MAR, VORAGINE, MANTO_AUR, MANTO_UMB]
+          FORTALEZA, DEBILIDAD, FILO_RAD, FILO_UMB, MAR, SOL, MANTO_BRA, MANTO_CEN, MANTO_MAR, VORAGINE, MANTO_AUR, MANTO_UMB, SHOCK]
 
 
 # ------------------------------------------------------------------ salida

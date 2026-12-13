@@ -383,9 +383,11 @@ func elemento_de_golpe(indice: int = -1, total_golpes: int = 0) -> int:
 #  - N golpes  -> es la prob POR GOLPE tal cual: la fiabilidad ya la dan las N tiradas
 #                 (multiplicarla ademas por la longitud la dispararia). Ver prob_total().
 func efecto_prob(app: StatusApplication) -> float:
+	# (13/12) la del arbol (Prende mas, Siempre prende...): nodos_magia la usa para el PRIMER efecto en vez de la de la ficha
+	var pr: float = prob_estado if prob_estado >= 0.0 and not efectos.is_empty() and efectos[0] == app else app.prob
 	if es_multigolpe():
-		return clampf(app.prob, 0.0, ESTADO_PROB_MAX)
-	return clampf(app.prob * float(longitud()), 0.0, ESTADO_PROB_MAX)
+		return clampf(pr, 0.0, ESTADO_PROB_MAX)
+	return clampf(pr * float(longitud()), 0.0, ESTADO_PROB_MAX)
 
 
 # Probabilidad ACUMULADA de que un efecto acabe entrando en todo el hechizo: 1 - (1-p)^n,
@@ -752,6 +754,9 @@ func _vecinos_texto() -> String:
 func _texto_mezcla() -> String:
 	if elemento_mix.is_empty() or dispersa:
 		return ""
+	# (13/12) EN ORDEN (el Shock termico): se dice el orden y, si el Agua va detras del Fuego, el shock (elements.gd)
+	if mix_en_orden and elemento_mix.size() == golpes():
+		return load("res://scripts/items/magia/texto_shock.gd").frase(self)
 	var partes: Array = []
 	for e in elemento_mix:
 		partes.append("un %s de %s" % [_pct(peso_elemento(int(e))), Elementos.nombre(int(e))])

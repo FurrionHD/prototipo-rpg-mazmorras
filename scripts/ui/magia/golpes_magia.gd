@@ -66,6 +66,7 @@ func _resolver_golpes_hechizo(spell: SpellData, objetivo: Combatant, foco: float
 			break   # ya ha caido: los que quedan los recoge _saltar_sobrantes (o se pierden)
 		_pantalla.efectos._fx_tanda(tanda_base + i)
 		var elem: int = spell.elemento_de_golpe(i, n)
+		_mag.nodos_magia.shock.antes_del_golpe(spell, objetivo, elem, foco, frac)   # (13/12) ¿este golpe hace el shock?
 		var res: Dictionary = StatsMath.resolve_spell(_mag._lanza(), objetivo, spell, elem, frac)
 		var dmg: float = float(res.damage) * foco * marca_mult * _mag.nodos_magia.mult_golpe(spell, objetivo)
 		# (31/10) LA CHEPA del Jabali ancestral aguanta las AREAS (y el fuego se la quema, despues del golpe).

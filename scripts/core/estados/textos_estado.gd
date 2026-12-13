@@ -127,18 +127,27 @@ static func efecto_legible(id: int, mult: float = 0.0, escala: float = 1.0) -> S
 	if not partes.is_empty():
 		return " · ".join(partes) + (" por acumulación" if int(d.get("max_stacks", 1)) > 1 else "")
 	# (12/12) los que no tenian que decir (salian sin explicar en el bloque de las descripciones), mirados en el codigo
+	if bool(d.get("cristal", false)):   # (13/12) Cristal (Shock termico): scripts/core/combatant/cristal.gd
+		return "el siguiente golpe que recibe, de quien sea, le hace el doble de daño y rompe el cristal; si no le golpean, se rompe solo al empezar su turno"
 	if bool(d.get("derriba", false)):   # Combatant: se levanta al llegarle el turno; ataque_enemigo: todo le entra por la espalda
 		return "pierde su siguiente turno levantándose, y todos los golpes que recibe cuentan como por la espalda"
 	if bool(d.get("desarmado", false)):   # Combatant.desarmado()
 		return "no puede usar sus habilidades de arma; sus hechizos, sí"
 	if float(d.get("stun_prob_mult", 0.0)) > 1.0:   # Electrizado: Combatant (prob de aturdir que recibe)
 		return "la probabilidad base de que le sumen cargas a la barra de Aturdido aumenta en un %d %%" % roundi((float(d["stun_prob_mult"]) - 1.0) * 100.0)
-	var amp: Dictionary = load("res://scripts/core/elements.gd").AMPLIFICA_POR_ESTADO.get(id, {})   # Mojado: +50 % de Rayo
+	# Mojado (+50 % de Rayo), Quemadura (+50 % de Agua, Viento y Rayo: el shock): el siguiente golpe de esos elementos le
+	# hace mas y GASTA el estado (Combatant.consumir_amplificadores). La Quemadura, ademas, quema cada turno.
+	var amp: Dictionary = load("res://scripts/core/elements.gd").AMPLIFICA_POR_ESTADO.get(id, {})
 	if not amp.is_empty():
-		var partes_a: Array = []
+		var els: Array = []
+		var cuanto: int = 0
 		for el in amp:
-			partes_a.append("un %d %% más de Daño de %s" % [roundi((float(amp[el]) - 1.0) * 100.0), load("res://scripts/core/elements.gd").nombre(el)])
-		return "recibe " + " y ".join(PackedStringArray(partes_a))
+			els.append(load("res://scripts/core/elements.gd").nombre(el))
+			cuanto = roundi((float(amp[el]) - 1.0) * 100.0)
+		var lista_e: String = els[0] if els.size() == 1 else ", ".join(PackedStringArray(els.slice(0, els.size() - 1))) + " o " + String(els[-1])
+		var t_amp: String = "el siguiente golpe de %s que recibe le hace un %d %% más de daño y le quita %s" % [lista_e, cuanto,
+			con_articulo(String(d.get("nombre", "")), false)]
+		return ("recibe daño al comienzo de cada turno; " + t_amp) if bool(d.get("dot", false)) else t_amp
 	if bool(d.get("is_stun", false)):
 		# (12/12, el jefe: "esto es mentira, especifica que hace el Miedo, di que tiene prob de disiparse") Combatant:
 		# al llegarle el turno tira disipa_prob ANTES de perderlo: si sale, se le quita y actua con normalidad.

@@ -103,7 +103,8 @@ enum Id { VENENO, SANGRADO, QUEMADURA, LENTO, DEBIL, VULNERABLE, FORTALEZA, ATUR
 	SELLO_ARCANO,
 	FUERZA_ROBADA,
 	HOGUERA,
-	PACTO }
+	PACTO,
+	CRISTAL }
 
 # Veneno: base de daño (nivel 1) + tope global de stacks. Cada stack DUPLICA el daño
 # (base x 2^(stacks-1)); las habilidades/enemigos capan a que stack llegan. PROVISIONAL.

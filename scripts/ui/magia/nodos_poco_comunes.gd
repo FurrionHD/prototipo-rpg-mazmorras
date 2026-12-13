@@ -173,6 +173,8 @@ func tras_hechizo(spell: SpellData, obj: Combatant, punto: Variant, en_mapa: boo
 		suelo.poner(spell, yo, formas)
 	elif spell.suelo_turnos > 0 and spell.forma == CombatFormas.Tipo.PUNTO and obj != null:
 		suelo.poner(spell, yo, [CombatFormas.circulo(_pantalla.turno_mapa.pies_de(obj), radio_salpicon(spell))])
+	elif spell.suelo_turnos > 0 and spell.forma == CombatFormas.Tipo.CIRCULO and yo != null:   # (13/12) Shock termico
+		suelo.poner(spell, yo, [_pantalla.turno_mapa.hechizos_mapa.forma_hechizo(spell, yo, punto)])
 	elif spell.suelo_turnos > 0 and spell.forma == CombatFormas.Tipo.LINEA and yo != null:
 		suelo.poner(spell, yo, [_pantalla.turno_mapa.hechizos_mapa.forma_hechizo(spell, yo, punto)])   # Charcos: la ola entera
 	# OLA QUE TE LLEVA (Torrente): avanzas con la ola, hacia donde va.

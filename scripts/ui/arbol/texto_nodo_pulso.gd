@@ -27,8 +27,8 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 				return ""
 			var partes: Array = []
 			for i in d.atraviesa.size():
-				partes.append("al %d.º un %s" % [i + 2, d._pct_am(d.dano_objetivo * float(d.atraviesa[i]))])
-			return "No se para en el primero: sigue por la línea e inflige a los de detrás %s del Ataque mágico del lanzador." % ", ".join(partes)
+				partes.append("al %d.º%s un %s" % [i + 2, " enemigo" if i == 0 else "", d._pct_am(d.dano_objetivo * float(d.atraviesa[i]))])
+			return "No se para en el primero: sigue por la línea e inflige %s del Ataque mágico del lanzador." % ", ".join(partes)
 		"rebotes", "rebote_a_otro":
 			if d.rebotes_n() <= 0 or not d.rebote_a_otro:   # (10/12) solo el Rebote del Pulso (el Cielo partido lo dice el suyo)
 				return ""

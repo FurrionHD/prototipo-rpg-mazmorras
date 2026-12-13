@@ -35,7 +35,7 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"remate":
 			if d.remate <= 0.0:
 				return ""
-			return "Un %s más de daño a los enemigos que estén por debajo del 30 %% de su vida." % _pct(d.remate)
+			return "Contra los enemigos que estén por debajo del 30 %% de su vida máxima, el daño que inflige aumenta en un %s." % _pct(d.remate)
 		"carga_aturde":
 			if d.carga_aturde <= 0:
 				return ""
@@ -47,11 +47,11 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"lanza_clavada":
 			if d.lanza_clavada <= 0.0:
 				return ""
-			return "La última lanza se queda clavada: al empezar el turno del enemigo, suelta chispas a los que tenga al lado, con un %s del daño de una lanza." % _pct(d.lanza_clavada)
+			return "La última lanza se queda clavada: al empezar el turno del enemigo, suelta chispas a los que tenga al lado, que reciben %s." % _TD.golpe(d, d.lanza_clavada)
 		"trueno_final":
 			if d.trueno_final <= 0.0:
 				return ""
-			return "Si todas las lanzas aciertan al mismo enemigo, cae un trueno a su alrededor: un %s del daño de una lanza a todos los enemigos que alcance." % _pct(d.trueno_final)
+			return "Si todas las lanzas aciertan al mismo enemigo, cae un trueno a su alrededor que inflige %s a todos los enemigos que alcance." % _TD.golpe(d, d.trueno_final)
 		"lanza_cielo":
 			if not d.lanza_cielo:
 				return ""
@@ -177,6 +177,32 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 			if not d.traga_escudos:
 				return ""
 			return "Sus golpes gastan el doble de escudo: cada punto de daño quita 2 puntos de escudo."
+		# --- EL SHOCK TERMICO FULMINANTE (nodos_shock.gd). «El shock»: el golpe de agua sobre la Quemadura (elements.gd).
+		"shock_mult":
+			if d.shock_mult <= 0.0:
+				return ""
+			return "Cuando el golpe de Agua cae sobre un enemigo con Quemadura (el shock), el daño de ese golpe aumenta en un %s en vez de en un 50 %%." % _pct(d.shock_mult)
+		"shock_vulnerable":
+			if d.shock_vulnerable <= 0:
+				return ""
+			return "El enemigo que sufre el shock queda Vulnerable durante %d turnos." % d.shock_vulnerable
+		"shock_congela":
+			if d.shock_congela <= 0:
+				return ""
+			return ("Al enemigo que sufre el shock le suma %d cargas a la barra de Congelado; " % d.shock_congela) \
+				+ load("res://scripts/items/texto_control.gd").si_llena(StatusEffects.Id.CONGELADO, "este shock el que") + "."
+		"tercer_golpe":
+			if d.tercer_golpe <= 0.0:
+				return ""
+			# nodos_shock._tercer_golpe: tercer_golpe de UN golpe, con la caida del centro al borde, de Hielo
+			var g3: float = d.tercer_golpe / float(maxi(d.golpes(), 1))
+			var cae3: Array = d.forma_caida if d.forma_caida.size() >= 2 else [d.dano_objetivo, d.dano_objetivo]
+			return "Tras el golpe de Agua da un tercer golpe de Hielo que inflige %s. Al enemigo que ha sufrido el shock, el doble." % \
+				load("res://scripts/ui/arbol/dano_en_stat.gd")._frase(d, float(cae3[0]) * g3, float(cae3[1]) * g3, Elementos.Elemento.HIELO)
+		"cristal_turnos":
+			if d.cristal_turnos <= 0:
+				return ""
+			return ("El enemigo que sufre el shock queda con Cristal hasta que empiece su turno." if d.cristal_turnos <= 1 else "El enemigo que sufre el shock queda con Cristal durante %d turnos." % d.cristal_turnos) + " No afecta a los jefes ni a los enemigos grandes."
 	return ""
 
 

@@ -416,6 +416,7 @@ func _media_luna_pixel(arena: Node, ev: Dictionary, a: Combatant, v: Combatant, 
 # cabeza (la B de su lamina), pegada a el. Se mira cada fotograma, como el olor.
 var _marcas: Dictionary = {}   # Combatant -> EfectoPixel
 var sello_visual = preload("res://scripts/ui/tactico/sello_visual.gd").new()   # (07/12) la corona del Sello arcano
+var cristal_visual = preload("res://scripts/ui/tactico/cristal_visual.gd").new()   # (13/12) el Cristal (Shock termico)
 
 const MARCA_ALTO := 8.0   # celdas de su lamina por encima de la cabeza (la creciente mide ~13 de alto)
 
@@ -424,6 +425,7 @@ func _tick_marcas() -> void:
 	if arena == null:
 		return
 	sello_visual.tick(_pantalla, _tm, arena)
+	cristal_visual.tick(_pantalla, _tm, arena)
 	for c in _pantalla._aliados + _pantalla._enemies:
 		var cb: Combatant = c
 		var lleva: bool = cb.is_alive() and _tm.estados_vistos.tiene(cb, StatusEffects.Id.MARCA_LUNA) and _tm.cuerpo_de(cb) != null
@@ -447,6 +449,7 @@ func _tick_marcas() -> void:
 
 func _quitar_marcas() -> void:
 	sello_visual.quitar()
+	cristal_visual.quitar()
 	for c in _marcas:
 		if is_instance_valid(_marcas[c]):
 			(_marcas[c] as Node).queue_free()

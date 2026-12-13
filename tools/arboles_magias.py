@@ -876,3 +876,45 @@ ARBOLES["manto_umbrio"] = _arbol_magia(
       N("aura", "Aura", "Estar a tu lado ya da frío.", {"manto_aura": ("set", 0.15)}, 0.5)],
      _fin_umbrio("b")])
 MAGIAS.add("manto_umbrio")
+
+
+# ------------------------------------------------------------------ SHOCK TERMICO FULMINANTE (legendaria; memoria arboles-magia-shock-termico, 13/12)
+# El jefe con el dibujo de tools/dibujo_arbol.py: "si asi programalo". A CENTRO AL ROJO (el shock: a pocos, mas fuerte) |
+# B TERCER GOLPE (el vidrio: a todos y lo que queda). Nv5 comun: Cristal | Mas alcance | Circulo mas grande. Lo nuevo lo
+# hace scripts/ui/magia/nodos_shock.gd (campos en campos_epicas.gd); el suelo (Vapor, Obsidiana que corta), suelo_magia.gd.
+SANGRADO_E = 1
+CEGUERA_E = 33
+
+
+def _siempre_prende(s):
+    return N("siempre_prende_" + s, "Siempre prende", "La llama ya no pregunta.", {"prob_estado": ("set", 0.95)}, 0.5)   # el techo de la probabilidad de estado (StatusEffects: 95 %)
+
+
+def _vidrio_roto(s):
+    return N("vidrio_roto_" + s, "Vidrio roto", "Lo que ha pasado del fuego al agua ya no aguanta nada.",
+             {"shock_vulnerable": ("set", 2)}, 0.5)
+
+
+def _fin_shock(s):
+    return [N("cristal_" + s, "Cristal", "Lo deja como el vidrio: el próximo golpe lo parte.", {"cristal_turnos": ("set", 1)}, 0.5),
+            N("mas_alcance_" + s, "Más alcance", "El calor llega más lejos de tus manos.", {"forma_rango": ("set", 245.0)}, 0.5),
+            N("circulo_mas_grande_" + s, "Círculo más grande", "Que no quede nada sin su salto de temperatura.",
+              {"forma_radio": ("add", 17.5)}, 0.5)]
+
+
+ARBOLES["shock_termico"] = _arbol_magia(
+    [N("centro_al_rojo", "Centro al rojo", "Más pequeño, pero lo que pilla no sale entero.",
+       {"forma_radio": ("set", 52.5), "forma_caida": ("set", [1.6, 1.1]), "dano_base": ("mult", 1.2)}, 0.375),   # x1,2 PARA SIEMPRE
+     [_siempre_prende("a"), N("shock_mas_fuerte", "Shock más fuerte", "Más frío sobre más calor: el salto es mayor.",
+                               {"shock_mult": ("set", 0.80)}, 0.5)],
+     [_vidrio_roto("a"), N("escarcha", "Escarcha", "El agua se hiela sobre la piel caliente.", {"shock_congela": ("set", 3)}, 0.5)],
+     _fin_shock("a")],
+    [N("tercer_golpe", "Tercer golpe", "Tras el fuego y el agua, el vidrio se rompe.", {"tercer_golpe": ("set", 0.60)}, 0.375),
+     [N("vapor", "Vapor", "Donde el agua cae sobre la llama, nadie ve nada.",
+        {"suelo_turnos": ("set", 2), "suelo_estado": ("set", CEGUERA_E), "suelo_prob": ("set", 0.30)}, 0.5),
+      N("obsidiana_que_corta", "Obsidiana que corta", "El suelo se queda hecho cristal negro, y corta.",
+        {"suelo_turnos": ("set", 2), "suelo_estado": ("set", SANGRADO_E), "suelo_prob": ("set", 0.40),
+         "suelo_dano": ("set", 0.30)}, 0.5)],
+     [_siempre_prende("b"), _vidrio_roto("b")],
+     _fin_shock("b")])
+MAGIAS.add("shock_termico")
