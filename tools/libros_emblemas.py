@@ -183,7 +183,7 @@ GRIMORIOS = [
     ("chorro_agua", "Torrente", "torrente", "agua"),
     ("debilidad", "Debilidad", "debilidad", "maldicion"),
     ("descarga", "Descarga", "descarga", "rayo"),
-    ("eclipse", "Eclipse", "eclipse", "sombra"),
+    ("eclipse", "Fauces del Vacío", "eclipse", "sombra"),
     ("estallido_solar", "Estallido solar", "estallido_solar", "luz"),
     ("filo_ardiente", "Filo ardiente", "filo", "fuego"),
     ("filo_fulgurante", "Filo fulgurante", "filo", "rayo"),

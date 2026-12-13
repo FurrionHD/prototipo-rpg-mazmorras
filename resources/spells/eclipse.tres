@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1")
-nombre = "Eclipse"
-frases = Array[String](["Luz y oscuridad", "Oscuridad y luz", "Feliz aniversario 20", "Kingdom Hearts"])
+nombre = "Fauces del Vacío"
+frases = Array[String](["Te oigo detrás del cielo", "Abro lo que nadie debió abrir", "Empuja, que el cielo ya cruje", "Surge, bestia del Vacío, y no dejes ni los huesos"])
 rareza = 5
 coste_mana = 22
 dano_base = 33.13
