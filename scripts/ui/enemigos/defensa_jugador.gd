@@ -114,6 +114,7 @@ func _soltar_contraataques() -> void:
 		_pantalla.efectos._fx_tanda(_pantalla._fx.ultima_tanda() + 1)
 		_pantalla.efectos._fx_golpe(c["a"], c["v"], float(c["dmg"]), bool(c["crit"]), bool(c["evadido"]),
 			int(c["elem"]), int(c["estilo"]))
+		_pantalla.efectos.verdadero.de_golpe(c["a"], c["v"], float(c["dmg"]), false)   # (13/12)
 	_contras_pendientes.clear()
 
 

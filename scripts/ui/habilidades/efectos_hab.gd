@@ -140,6 +140,7 @@ func filo_de_aire(p: Combatant, ab: AbilityData, ya: Array, obj: Combatant) -> A
 		v.take_damage(d)
 		_pantalla.efectos._fx_golpe(p, v, d, false, false, Elementos.Elemento.VIENTO, est, 0.7, false,
 			"", AbilityData.Gesto.AUTO, null, 0, mult)
+		_pantalla.efectos.verdadero.de_golpe(p, v, d, false)   # (13/12)
 		_pantalla.pasivas_mult._apuntar_dano(v, d, p)
 		out.append(v)
 		partes.append("%s %s" % [_pantalla._etq(v), _pantalla._n(d)])

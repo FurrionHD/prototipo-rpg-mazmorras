@@ -10592,9 +10592,9 @@ f5542 Slime hp=32.650 mp=20.429 en=0.000
 f5542 Slime hp=32.050 mp=20.363 en=0.000
 f5543 Slime hp=32.650 mp=20.429 en=0.000
 f5543 Slime hp=32.050 mp=20.363 en=0.000
-f5544 LOG … 17,26 de daño en total: Agirato ochinan (4,51), Catalardio (5,24), Dasui (3,28), Daniel (4,23)  🛡️ Agirato ochinan, Catalardio, Daniel aguantan en guardia (menos daño).  Causa Quemadura ×2.
+f5544 LOG … 18,04 de daño en total: Agirato ochinan (4,51), Catalardio (6,02), Dasui (3,28), Daniel (4,23)  🛡️ Agirato ochinan, Catalardio, Daniel aguantan en guardia (menos daño).  Causa Quemadura ×2.
 f5544 Agirato ochinan hp=147.569 mp=36.500 en=27.425
-f5544 Catalardio hp=151.106 mp=24.620 en=31.275
+f5544 Catalardio hp=150.325 mp=24.620 en=31.275
 f5544 Dasui hp=160.469 mp=20.000 en=31.300
 f5544 Daniel hp=145.906 mp=20.000 en=46.025
 f5544 Slime hp=32.650 mp=20.429 en=0.000
@@ -11011,7 +11011,7 @@ f5745 Slime hp=32.650 mp=20.429 en=0.000
 f5745 Slime hp=32.050 mp=20.363 en=0.000
 f5746 LOG … 1,05 de daño en total: Agirato ochinan (0,25), Catalardio (0,3), Dasui (0,25), Daniel (0,25)  🛡️ Agirato ochinan, Catalardio, Daniel aguantan en guardia (menos daño).
 f5746 Agirato ochinan hp=147.195 mp=36.500 en=27.425
-f5746 Catalardio hp=150.809 mp=24.620 en=31.275
+f5746 Catalardio hp=150.028 mp=24.620 en=31.275
 f5746 Dasui hp=160.099 mp=20.000 en=31.300
 f5746 Daniel hp=142.656 mp=20.000 en=31.025
 f5746 Slime hp=32.650 mp=20.429 en=0.000
@@ -11150,7 +11150,7 @@ f5812 Slime hp=32.650 mp=20.429 en=0.000
 f5812 Slime hp=32.050 mp=20.363 en=0.000
 f5813 LOG … 0,59 de daño en total: Agirato ochinan (0,17), Catalardio (0,12), Dasui (0,15), Daniel (0,15)  🛡️ Agirato ochinan, Catalardio, Daniel aguantan en guardia (menos daño).  Causa Veneno, Pegajoso ×3.
 f5813 Agirato ochinan hp=147.026 mp=36.500 en=27.425
-f5813 Catalardio hp=150.692 mp=24.620 en=31.275
+f5813 Catalardio hp=149.911 mp=24.620 en=31.275
 f5813 Dasui hp=159.949 mp=20.000 en=31.300
 f5813 Daniel hp=142.506 mp=20.000 en=31.025
 f5813 Slime hp=32.650 mp=20.429 en=0.000
@@ -11274,7 +11274,7 @@ f5871 Slime hp=32.050 mp=20.363 en=0.000
 f5872 Slime hp=32.650 mp=20.429 en=0.000
 f5872 Slime hp=32.050 mp=20.363 en=0.000
 f5873 LOG Turno de Catalardio. Esperando su acción...
-f5873 Catalardio hp=146.121 mp=24.620 en=31.275
+f5873 Catalardio hp=145.106 mp=24.620 en=31.275
 f5873 Slime hp=32.650 mp=20.429 en=0.000
 f5873 Slime hp=32.050 mp=20.363 en=0.000
 f5874 Slime hp=32.650 mp=20.429 en=0.000
@@ -11283,7 +11283,7 @@ f5875 Slime hp=32.650 mp=20.429 en=0.000
 f5875 Slime hp=32.050 mp=20.363 en=0.000
 f5875 998 PULSA Defender
 f5876 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f5876 Catalardio hp=146.121 mp=24.620 en=16.275
+f5876 Catalardio hp=145.106 mp=24.620 en=16.275
 f5876 Slime hp=32.650 mp=20.429 en=0.000
 f5876 Slime hp=32.050 mp=20.363 en=0.000
 f5877 Slime hp=32.650 mp=20.429 en=0.000
@@ -11572,7 +11572,7 @@ f6010 Slime hp=32.650 mp=20.429 en=0.000
 f6010 Slime hp=32.050 mp=20.363 en=0.000
 f6011 LOG … 0,54 de daño en total: Agirato ochinan (0,15), Catalardio (0,19), Dasui (0,09), Daniel (0,12)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Pegajoso.
 f6011 Agirato ochinan hp=142.525 mp=36.500 en=12.425
-f6011 Catalardio hp=145.935 mp=24.620 en=16.275
+f6011 Catalardio hp=144.919 mp=24.620 en=16.275
 f6011 Dasui hp=156.862 mp=20.000 en=16.300
 f6011 Daniel hp=139.390 mp=20.000 en=16.025
 f6011 Slime hp=32.650 mp=20.429 en=0.000
@@ -11802,7 +11802,7 @@ f6122 Slime hp=32.650 mp=20.429 en=0.000
 f6122 Slime hp=32.050 mp=20.363 en=0.000
 f6123 LOG … 0,51 de daño en total: Agirato ochinan (0,1), Catalardio (0,16), Dasui (0,08), Daniel (0,18)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).
 f6123 Agirato ochinan hp=142.423 mp=36.500 en=12.425
-f6123 Catalardio hp=145.774 mp=24.620 en=16.275
+f6123 Catalardio hp=144.759 mp=24.620 en=16.275
 f6123 Dasui hp=156.787 mp=20.000 en=16.300
 f6123 Daniel hp=139.212 mp=20.000 en=16.025
 f6123 Slime hp=32.650 mp=20.429 en=0.000
@@ -12135,7 +12135,7 @@ f6280 Slime hp=32.050 mp=20.363 en=0.000
 f6280 999 PULSA _objeto_box: Agirato ochinan  (138/200 ♥)
 f6281 LOG Turno de Catalardio. Esperando su acción...
 f6281 Agirato ochinan hp=176.065 mp=36.500 en=12.425
-f6281 Catalardio hp=141.203 mp=24.620 en=16.275
+f6281 Catalardio hp=139.953 mp=24.620 en=16.275
 f6281 Slime hp=32.650 mp=20.429 en=0.000
 f6281 Slime hp=32.050 mp=20.363 en=0.000
 f6282 Slime hp=32.650 mp=20.429 en=0.000
@@ -12250,7 +12250,7 @@ f6333 Slime hp=32.650 mp=20.429 en=0.000
 f6333 Slime hp=32.050 mp=20.363 en=0.000
 f6334 LOG … 0,63 de daño en total: Agirato ochinan (0,2), Catalardio (0,28), Dasui (0,08), Daniel (0,08)  🛡️ Daniel aguanta en guardia (menos daño).  Causa Pegajoso ×3.
 f6334 Agirato ochinan hp=199.650 mp=36.500 en=12.425
-f6334 Catalardio hp=140.925 mp=24.620 en=16.275
+f6334 Catalardio hp=139.675 mp=24.620 en=16.275
 f6334 Dasui hp=153.712 mp=20.000 en=16.300
 f6334 Daniel hp=139.137 mp=20.000 en=16.025
 f6334 Slime hp=32.650 mp=20.429 en=0.000
@@ -12774,7 +12774,7 @@ f6586 Slime hp=32.050 mp=20.363 en=0.000
 f6586 998 PULSA Pasar
 f6587 LOG … 1,33 de daño en total: Agirato ochinan (0,33), Catalardio (0,5), Dasui (0,25), Daniel (0,25)  🛡️ Daniel aguanta en guardia (menos daño).
 f6587 Agirato ochinan hp=199.524 mp=36.500 en=30.425
-f6587 Catalardio hp=140.420 mp=24.620 en=16.275
+f6587 Catalardio hp=139.170 mp=24.620 en=16.275
 f6587 Dasui hp=153.332 mp=20.000 en=16.300
 f6587 Daniel hp=135.887 mp=20.000 en=1.025
 f6587 Slime hp=32.650 mp=20.429 en=0.000
@@ -12915,7 +12915,7 @@ f6651 Slime hp=32.050 mp=20.363 en=0.000
 f6652 Slime hp=32.650 mp=20.429 en=0.000
 f6652 Slime hp=32.050 mp=20.363 en=0.000
 f6653 LOG Turno de Catalardio. Esperando su acción...
-f6653 Catalardio hp=137.420 mp=24.620 en=16.275
+f6653 Catalardio hp=136.170 mp=24.620 en=16.275
 f6653 Slime hp=32.650 mp=20.429 en=0.000
 f6653 Slime hp=32.050 mp=20.363 en=0.000
 f6654 Slime hp=32.650 mp=20.429 en=0.000
@@ -12924,7 +12924,7 @@ f6655 Slime hp=32.650 mp=20.429 en=0.000
 f6655 Slime hp=32.050 mp=20.363 en=0.000
 f6655 998 PULSA Defender
 f6656 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f6656 Catalardio hp=137.420 mp=24.620 en=1.275
+f6656 Catalardio hp=136.170 mp=24.620 en=1.275
 f6656 Slime hp=32.650 mp=20.429 en=0.000
 f6656 Slime hp=32.050 mp=20.363 en=0.000
 f6657 LOG ⏳ 4. Slime prepara Placaje viscoso. ¡Apártate! Si queda Aturdido, se interrumpe.
@@ -13027,7 +13027,7 @@ f6704 Slime hp=32.050 mp=20.363 en=0.000
 f6705 Slime hp=32.650 mp=20.429 en=0.000
 f6705 Slime hp=32.050 mp=20.363 en=0.000
 f6706 LOG … 4,26 de daño en total: Agirato ochinan (0), Catalardio (1,78), Dasui (1,04), Daniel (1,44)  🛡️ Catalardio, Dasui, Daniel aguantan en guardia (menos daño).
-f6706 Catalardio hp=135.639 mp=24.620 en=1.275
+f6706 Catalardio hp=134.390 mp=24.620 en=1.275
 f6706 Dasui hp=149.293 mp=20.000 en=1.300
 f6706 Daniel hp=134.452 mp=20.000 en=1.025
 f6706 Slime hp=32.650 mp=20.429 en=0.000
@@ -13505,7 +13505,7 @@ f6935 Slime hp=32.650 mp=20.429 en=0.000
 f6935 Slime hp=32.050 mp=20.363 en=0.000
 f6936 LOG … 0,46 de daño en total: Agirato ochinan (0,18), Catalardio (0,16), Dasui (0,12), Daniel (0)  🛡️ Catalardio, Dasui aguantan en guardia (menos daño).  Causa Veneno ×2.
 f6936 Agirato ochinan hp=199.506 mp=36.500 en=30.425
-f6936 Catalardio hp=135.481 mp=24.620 en=1.275
+f6936 Catalardio hp=134.231 mp=24.620 en=1.275
 f6936 Dasui hp=149.053 mp=20.000 en=1.300
 f6936 Slime hp=32.650 mp=20.429 en=0.000
 f6936 Slime hp=32.050 mp=20.363 en=0.000
@@ -13876,7 +13876,7 @@ f7114 Dasui hp=149.053 mp=20.000 en=28.800
 f7114 Slime hp=32.650 mp=20.429 en=0.000
 f7114 Slime hp=32.050 mp=20.363 en=0.000
 f7115 LOG Turno de Catalardio. Esperando su acción...
-f7115 Catalardio hp=132.481 mp=24.620 en=1.275
+f7115 Catalardio hp=131.231 mp=24.620 en=1.275
 f7115 Slime hp=32.650 mp=20.429 en=0.000
 f7115 Slime hp=32.050 mp=20.363 en=0.000
 f7116 Slime hp=32.650 mp=20.429 en=0.000
@@ -13885,7 +13885,7 @@ f7117 Slime hp=32.650 mp=20.429 en=0.000
 f7117 Slime hp=32.050 mp=20.363 en=0.000
 f7117 998 PULSA Pasar
 f7118 LOG Catalardio pasa el turno y recupera el aliento. ⏳
-f7118 Catalardio hp=132.481 mp=24.620 en=28.775
+f7118 Catalardio hp=131.231 mp=24.620 en=28.775
 f7118 Slime hp=32.650 mp=20.429 en=0.000
 f7118 Slime hp=32.050 mp=20.363 en=0.000
 f7119 Slime hp=32.650 mp=20.429 en=0.000
@@ -13994,7 +13994,7 @@ f7167 Slime hp=32.050 mp=20.363 en=0.000
 f7168 Slime hp=32.650 mp=20.429 en=0.000
 f7168 Slime hp=32.050 mp=20.363 en=0.000
 f7169 LOG … 0,6 de daño en total: Agirato ochinan (0), Catalardio (0,17), Dasui (0), Daniel (0,42)  🛡️ Agirato ochinan aguanta en guardia (menos daño).  Causa Pegajoso, Lento.
-f7169 Catalardio hp=132.306 mp=24.620 en=28.775
+f7169 Catalardio hp=131.056 mp=24.620 en=28.775
 f7169 Daniel hp=130.656 mp=20.000 en=23.525
 f7169 Slime hp=32.650 mp=20.429 en=0.000
 f7169 Slime hp=32.050 mp=20.363 en=0.000
@@ -14497,7 +14497,7 @@ f7413 Slime hp=32.650 mp=20.429 en=0.000
 f7413 Slime hp=32.050 mp=20.363 en=0.000
 f7414 LOG … 0,91 de daño en total: Agirato ochinan (0,23), Catalardio (0,27), Dasui (0,15), Daniel (0,26)  Causa Veneno ×2, Pegajoso ×4.
 f7414 Agirato ochinan hp=199.621 mp=36.500 en=15.425
-f7414 Catalardio hp=132.040 mp=24.620 en=28.775
+f7414 Catalardio hp=130.790 mp=24.620 en=28.775
 f7414 Dasui hp=148.903 mp=20.000 en=28.800
 f7414 Daniel hp=130.395 mp=20.000 en=23.525
 f7414 Slime hp=32.650 mp=20.429 en=0.000
@@ -14784,7 +14784,7 @@ f7551 Slime hp=32.050 mp=20.363 en=0.000
 f7552 Slime hp=32.650 mp=20.429 en=0.000
 f7552 Slime hp=32.050 mp=20.363 en=0.000
 f7553 LOG Turno de Catalardio. Esperando su acción...
-f7553 Catalardio hp=129.040 mp=24.620 en=28.775
+f7553 Catalardio hp=127.790 mp=24.620 en=28.775
 f7553 Slime hp=32.650 mp=20.429 en=0.000
 f7553 Slime hp=32.050 mp=20.363 en=0.000
 f7554 Slime hp=32.650 mp=20.429 en=0.000
@@ -14793,7 +14793,7 @@ f7555 Slime hp=32.650 mp=20.429 en=0.000
 f7555 Slime hp=32.050 mp=20.363 en=0.000
 f7555 998 PULSA Defender
 f7556 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f7556 Catalardio hp=129.040 mp=24.620 en=13.775
+f7556 Catalardio hp=127.790 mp=24.620 en=13.775
 f7556 Slime hp=32.650 mp=20.429 en=0.000
 f7556 Slime hp=32.050 mp=20.363 en=0.000
 f7557 Slime hp=32.650 mp=20.429 en=0.000
@@ -14802,7 +14802,7 @@ f7558 Slime hp=32.650 mp=20.429 en=0.000
 f7558 Slime hp=32.050 mp=20.363 en=0.000
 f7559 LOG … 0,95 de daño en total: Agirato ochinan (0,17), Catalardio (0,23), Dasui (0,15), Daniel (0,39)  🛡️ Catalardio, Dasui aguantan en guardia (menos daño).  Causa Quemadura.
 f7559 Agirato ochinan hp=199.451 mp=36.500 en=15.425
-f7559 Catalardio hp=128.807 mp=24.620 en=13.775
+f7559 Catalardio hp=127.557 mp=24.620 en=13.775
 f7559 Dasui hp=148.753 mp=20.000 en=13.800
 f7559 Daniel hp=130.002 mp=20.000 en=23.525
 f7559 Slime hp=32.650 mp=20.429 en=0.000
@@ -15008,7 +15008,7 @@ f7658 Slime hp=32.650 mp=20.429 en=0.000
 f7658 Slime hp=32.050 mp=20.363 en=0.000
 f7659 LOG … 1,75 de daño en total: Agirato ochinan (0,92), Catalardio (0,84), Dasui (0), Daniel (0)  🛡️ Catalardio, Dasui aguantan en guardia (menos daño).
 f7659 Agirato ochinan hp=198.536 mp=36.500 en=15.425
-f7659 Catalardio hp=127.968 mp=24.620 en=13.775
+f7659 Catalardio hp=126.719 mp=24.620 en=13.775
 f7659 Slime hp=32.650 mp=20.429 en=0.000
 f7659 Slime hp=32.050 mp=20.363 en=0.000
 f7660 Slime hp=32.650 mp=20.429 en=0.000
@@ -15150,7 +15150,7 @@ f7725 Slime hp=32.650 mp=20.429 en=0.000
 f7725 Slime hp=32.050 mp=20.363 en=0.000
 f7726 LOG … 0,61 de daño en total: Agirato ochinan (0,2), Catalardio (0,09), Dasui (0,15), Daniel (0,17)  🛡️ Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Pegajoso ×2.
 f7726 Agirato ochinan hp=198.337 mp=36.500 en=15.425
-f7726 Catalardio hp=127.877 mp=24.620 en=13.775
+f7726 Catalardio hp=126.627 mp=24.620 en=13.775
 f7726 Dasui hp=148.603 mp=20.000 en=13.800
 f7726 Daniel hp=129.337 mp=20.000 en=8.525
 f7726 Slime hp=32.650 mp=20.429 en=0.000
@@ -15551,7 +15551,7 @@ f7917 Slime hp=32.650 mp=20.429 en=0.000
 f7917 Slime hp=32.050 mp=20.363 en=0.000
 f7918 LOG … 0,57 de daño en total: Agirato ochinan (0,15), Catalardio (0,16), Dasui (0,13), Daniel (0,13)  🛡️ Agirato ochinan, Catalardio, Daniel aguantan en guardia (menos daño).  Causa Veneno ×3, Débil ×2.
 f7918 Agirato ochinan hp=199.704 mp=36.500 en=0.425
-f7918 Catalardio hp=127.715 mp=24.620 en=13.775
+f7918 Catalardio hp=126.465 mp=24.620 en=13.775
 f7918 Dasui hp=148.473 mp=20.000 en=13.800
 f7918 Daniel hp=129.207 mp=20.000 en=8.525
 f7918 Slime hp=32.650 mp=20.429 en=0.000
@@ -15881,7 +15881,7 @@ f8078 Slime hp=32.050 mp=20.363 en=0.000
 f8079 Slime hp=32.650 mp=20.429 en=0.000
 f8079 Slime hp=32.050 mp=20.363 en=0.000
 f8080 LOG Turno de Catalardio. Esperando su acción...
-f8080 Catalardio hp=124.715 mp=24.620 en=13.775
+f8080 Catalardio hp=123.465 mp=24.620 en=13.775
 f8080 Slime hp=32.650 mp=20.429 en=0.000
 f8080 Slime hp=32.050 mp=20.363 en=0.000
 f8081 Slime hp=32.650 mp=20.429 en=0.000
@@ -15890,7 +15890,7 @@ f8082 Slime hp=32.650 mp=20.429 en=0.000
 f8082 Slime hp=32.050 mp=20.363 en=0.000
 f8082 998 PULSA Pasar
 f8083 LOG Catalardio pasa el turno y recupera el aliento. ⏳
-f8083 Catalardio hp=124.715 mp=24.620 en=41.275
+f8083 Catalardio hp=123.465 mp=24.620 en=41.275
 f8083 Slime hp=32.650 mp=20.429 en=0.000
 f8083 Slime hp=32.050 mp=20.363 en=0.000
 f8084 Slime hp=32.650 mp=20.429 en=0.000
@@ -16116,7 +16116,7 @@ f8188 Slime hp=32.050 mp=20.363 en=0.000
 f8189 Slime hp=32.650 mp=20.429 en=0.000
 f8189 Slime hp=32.050 mp=20.363 en=0.000
 f8190 LOG … 6,98 de daño en total: Agirato ochinan (0), Catalardio (3,53), Dasui (1,63), Daniel (1,82)  🛡️ Daniel aguanta en guardia (menos daño).  Causa Quemadura.
-f8190 Catalardio hp=121.184 mp=24.620 en=41.275
+f8190 Catalardio hp=119.934 mp=24.620 en=41.275
 f8190 Dasui hp=146.592 mp=20.000 en=13.800
 f8190 Daniel hp=127.138 mp=20.000 en=8.525
 f8190 Slime hp=32.650 mp=20.429 en=0.000
@@ -16234,7 +16234,7 @@ f8245 Slime hp=32.050 mp=20.363 en=0.000
 f8246 Slime hp=32.650 mp=20.429 en=0.000
 f8246 Slime hp=32.050 mp=20.363 en=0.000
 f8247 LOG … 1,34 de daño en total: Agirato ochinan (0), Catalardio (0,68), Dasui (0,34), Daniel (0,32)  🛡️ Daniel aguanta en guardia (menos daño).
-f8247 Catalardio hp=120.499 mp=24.620 en=41.275
+f8247 Catalardio hp=119.250 mp=24.620 en=41.275
 f8247 Dasui hp=146.253 mp=20.000 en=13.800
 f8247 Daniel hp=126.820 mp=20.000 en=8.525
 f8247 Slime hp=32.650 mp=20.429 en=0.000
@@ -16536,7 +16536,7 @@ f8389 Slime hp=32.050 mp=20.363 en=0.000
 f8390 Slime hp=32.650 mp=20.429 en=0.000
 f8390 Slime hp=32.050 mp=20.363 en=0.000
 f8391 LOG Turno de Catalardio. Esperando su acción...
-f8391 Catalardio hp=117.499 mp=24.620 en=41.275
+f8391 Catalardio hp=116.250 mp=24.620 en=41.275
 f8391 Slime hp=32.650 mp=20.429 en=0.000
 f8391 Slime hp=32.050 mp=20.363 en=0.000
 f8392 Slime hp=32.650 mp=20.429 en=0.000
@@ -16660,7 +16660,7 @@ f8446 Slime hp=32.650 mp=20.429 en=0.000
 f8446 Slime hp=32.050 mp=20.363 en=0.000
 f8447 LOG … 0,92 de daño en total: Agirato ochinan (0,19), Catalardio (0,19), Dasui (0,12), Daniel (0,41)  Causa Veneno ×2.
 f8447 Agirato ochinan hp=199.657 mp=36.500 en=18.425
-f8447 Catalardio hp=117.305 mp=24.620 en=41.275
+f8447 Catalardio hp=116.056 mp=24.620 en=41.275
 f8447 Dasui hp=146.133 mp=20.000 en=41.300
 f8447 Daniel hp=122.866 mp=20.000 en=31.025
 f8447 Slime hp=32.650 mp=20.429 en=0.000
@@ -17115,7 +17115,7 @@ f8667 Slime hp=32.650 mp=20.429 en=0.000
 f8667 Slime hp=32.050 mp=20.363 en=0.000
 f8668 LOG … 1,13 de daño en total: Agirato ochinan (0,21), Catalardio (0,11), Dasui (0,15), Daniel (0,66)  🛡️ Dasui aguanta en guardia (menos daño).  Causa Pegajoso ×2.
 f8668 Agirato ochinan hp=199.452 mp=36.500 en=18.425
-f8668 Catalardio hp=117.197 mp=24.620 en=41.275
+f8668 Catalardio hp=115.947 mp=24.620 en=41.275
 f8668 Dasui hp=145.983 mp=20.000 en=26.300
 f8668 Daniel hp=122.203 mp=20.000 en=31.025
 f8668 Slime hp=32.650 mp=20.429 en=0.000
@@ -17301,7 +17301,7 @@ f8757 Slime hp=32.650 mp=20.429 en=0.000
 f8757 Slime hp=32.050 mp=20.363 en=0.000
 f8758 LOG … 1,21 de daño en total: Agirato ochinan (0,44), Catalardio (0,22), Dasui (0,08), Daniel (0,47)  🛡️ Dasui aguanta en guardia (menos daño).  Causa Pegajoso ×2.
 f8758 Agirato ochinan hp=199.007 mp=36.500 en=18.425
-f8758 Catalardio hp=116.980 mp=24.620 en=41.275
+f8758 Catalardio hp=115.730 mp=24.620 en=41.275
 f8758 Dasui hp=145.903 mp=20.000 en=26.300
 f8758 Daniel hp=121.734 mp=20.000 en=31.025
 f8758 Slime hp=32.650 mp=20.429 en=0.000
@@ -17523,7 +17523,7 @@ f8860 Slime hp=32.050 mp=20.363 en=0.000
 f8861 Slime hp=32.650 mp=20.429 en=0.000
 f8861 Slime hp=32.050 mp=20.363 en=0.000
 f8862 LOG Turno de Catalardio. Esperando su acción...
-f8862 Catalardio hp=113.980 mp=24.620 en=41.275
+f8862 Catalardio hp=112.730 mp=24.620 en=41.275
 f8862 Slime hp=32.650 mp=20.429 en=0.000
 f8862 Slime hp=32.050 mp=20.363 en=0.000
 f8863 Slime hp=32.650 mp=20.429 en=0.000
@@ -17532,7 +17532,7 @@ f8864 Slime hp=32.650 mp=20.429 en=0.000
 f8864 Slime hp=32.050 mp=20.363 en=0.000
 f8864 998 PULSA Defender
 f8865 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f8865 Catalardio hp=113.980 mp=24.620 en=26.275
+f8865 Catalardio hp=112.730 mp=24.620 en=26.275
 f8865 Slime hp=32.650 mp=20.429 en=0.000
 f8865 Slime hp=32.050 mp=20.363 en=0.000
 f8866 Slime hp=32.650 mp=20.429 en=0.000
@@ -17698,7 +17698,7 @@ f8945 Slime hp=32.650 mp=20.429 en=0.000
 f8945 Slime hp=32.050 mp=20.363 en=0.000
 f8946 LOG … 1,03 de daño en total: Agirato ochinan (0,25), Catalardio (0,28), Dasui (0,25), Daniel (0,25)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).
 f8946 Agirato ochinan hp=199.601 mp=36.500 en=3.425
-f8946 Catalardio hp=113.702 mp=24.620 en=26.275
+f8946 Catalardio hp=112.452 mp=24.620 en=26.275
 f8946 Dasui hp=145.653 mp=20.000 en=26.300
 f8946 Daniel hp=117.938 mp=20.000 en=16.025
 f8946 Slime hp=32.650 mp=20.429 en=0.000

@@ -90,6 +90,14 @@ static func _bestia(spell: SpellData, o: Combatant) -> float:
 	return ((1.0 - spell.bestia_verdadero) * f_ign + spell.bestia_verdadero * f_cero) / f_normal
 
 
+# Que parte del mordisco es la verdadera (para su numero aparte: dano_verdadero.gd).
+func parte_verdadera(spell: SpellData, o: Combatant) -> float:
+	if spell.bestia_verdadero <= 0.0:
+		return 0.0
+	var v: float = spell.bestia_verdadero * StatsMath.factor_defensa(0.0)
+	return v / (v + (1.0 - spell.bestia_verdadero) * StatsMath.factor_defensa(o.mdef_value() * (1.0 - spell.bestia_ignora)))
+
+
 func tras_golpe(spell: SpellData, o: Combatant) -> void:
 	if spell == null or o == null:
 		return

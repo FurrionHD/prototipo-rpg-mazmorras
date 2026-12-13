@@ -171,6 +171,7 @@ func _golpe(spell: SpellData, o: Combatant, elem: int, parte: float, t: int, pes
 	_pantalla.efectos._fx_tanda(t if elem == Elementos.Elemento.VIENTO else tanda(t))
 	_pantalla.efectos._fx_golpe(yo, o, d, crit, false, elem, CombatFX.Estilo.TORMENTA_RAYO, peso, false, "",
 		AbilityData.Gesto.AUTO, null, 0, mult)
+	_pantalla.efectos.verdadero.de_golpe(yo, o, d, true)   # (13/12)
 	if _mag._lanzador == null:
 		_pantalla.pasivas_mult._apuntar_dano(o, d, yo)
 	if not acc.has(o):

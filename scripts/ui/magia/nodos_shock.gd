@@ -92,5 +92,6 @@ func _tercer_golpe(spell: SpellData, o: Combatant, hubo: bool) -> void:
 	# el dibujo: el del salpicon del hechizo (los cristales de obsidiana que revientan), de Hielo; viaja como golpe
 	_pantalla.efectos._fx_golpe(lanza, o, dmg, bool(res.get("crit", false)), false, Elementos.Elemento.HIELO,
 		_pantalla.efectos._estilo_hechizo(spell, Elementos.Elemento.HIELO, false, true), 0.6, false)
+	_pantalla.efectos.verdadero.de_golpe(lanza, o, dmg, true)   # (13/12)
 	_pantalla._log_extra("🧊 El vidrio se rompe sobre %s y le inflige %s de daño%s." % [_pantalla._etq(o), _pantalla._n(dmg),
 		" (el doble: había sufrido el shock)" if hubo else ""])

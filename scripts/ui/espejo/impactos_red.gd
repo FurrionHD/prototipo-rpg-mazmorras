@@ -179,6 +179,15 @@ func _apuntar_desliz_red(c: Combatant, p: Vector2, modo: int, golpes: int, dur: 
 # Ver CombatFX.lanza_hechizo.
 const MARCA_LANZA := -10
 
+# EL DAÑO VERDADERO de un golpe (13/12), DETRAS de el: ver scripts/ui/pantalla/dano_verdadero.gd.
+const _TVerdadero = preload("res://scripts/ui/pantalla/dano_verdadero.gd")
+func apuntar_verdadero(victima: Combatant, d: float, es_dentro: bool) -> void:
+	if _pantalla._espejo or not Net.activo or _impactos_red.is_empty():
+		return
+	_impactos_red.append_array(PackedInt32Array([_TVerdadero.MARCA, _esp.atb_red._cod_combatiente(victima),
+		_float_a_bits(d), 1 if es_dentro else 0, 0]))
+
+
 func _apuntar_lanza_red(c: Combatant) -> void:
 	if _pantalla._espejo or not Net.activo:
 		return
@@ -356,6 +365,10 @@ func _aplicar_impactos_ya(datos: PackedInt32Array) -> void:
 			if quien != null:
 				_pantalla.turno_mapa.deslices.anotar_salto(quien, a_salto, _pantalla.turno_mapa.pies_de(vic) if vic != null
 					else a_salto + (a_salto - _pantalla.turno_mapa.pos_de(quien)))
+			j += 5
+			continue
+		if ca == _TVerdadero.MARCA:
+			_pantalla.efectos.verdadero.de_red(_de_codigo(datos[j + 1]), _bits_a_float(datos[j + 2]), datos[j + 3] == 1)
 			j += 5
 			continue
 		if ca == MARCA_LANZA:

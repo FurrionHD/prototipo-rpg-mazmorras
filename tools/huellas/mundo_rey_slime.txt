@@ -297,8 +297,8 @@ f3212 LOG … 0,78 de daño en total: Agirato ochinan (0,28), Catalardio (0), Da
 f3212 Agirato ochinan hp=173.491 mp=36.500 en=27.425
 f3212 Dasui hp=182.210 mp=20.000 en=91.300
 f3212 Daniel hp=178.698 mp=20.000 en=61.025
-f3289 LOG … 4,41 de daño en total: Agirato ochinan (2,34), Catalardio (2,07), Dasui (0), Daniel (0)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Quemadura ×2.
-f3289 Agirato ochinan hp=171.155 mp=36.500 en=27.425
+f3289 LOG … 4,77 de daño en total: Agirato ochinan (2,7), Catalardio (2,07), Dasui (0), Daniel (0)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Quemadura ×2.
+f3289 Agirato ochinan hp=170.790 mp=36.500 en=27.425
 f3289 Catalardio hp=161.200 mp=24.620 en=91.275
 f3345 LOG ⏳ 2. Slime prepara Doble embate. ¡Apártate! Si queda Aturdido, se interrumpe.
 f3377 LOG ¡Turno de Dasui! Elige una acción.
@@ -314,12 +314,12 @@ f3444 PULSA _objeto_box: Poción de maná media +2  x1
 f3447 PULSA _objeto_box: Agirato ochinan  (171/200 ♥  37/37 🔷)
 f3448 LOG Catalardio le da Poción de maná media +2 a Agirato ochinan. 🔷 46 de maná: 9 ahora y 37 durante los 4 turnos siguientes.
 f3454 LOG … 0,71 de daño en total: Agirato ochinan (0,22), Catalardio (0,14), Dasui (0,15), Daniel (0,2)  🛡️ Agirato ochinan, Dasui, Daniel aguantan en guardia (menos daño).  Causa Veneno ×2, Pegajoso ×6.
-f3454 Agirato ochinan hp=170.932 mp=36.500 en=27.425
+f3454 Agirato ochinan hp=170.568 mp=36.500 en=27.425
 f3454 Catalardio hp=157.439 mp=24.620 en=91.275
 f3454 Dasui hp=179.060 mp=20.000 en=76.300
 f3454 Daniel hp=178.499 mp=20.000 en=61.025
 f3527 LOG … 0,84 de daño en total: Agirato ochinan (0,28), Catalardio (0,31), Dasui (0,08), Daniel (0,17)  🛡️ Agirato ochinan, Dasui, Daniel aguantan en guardia (menos daño).  Causa Pegajoso ×3.
-f3527 Agirato ochinan hp=170.653 mp=36.500 en=27.425
+f3527 Agirato ochinan hp=170.289 mp=36.500 en=27.425
 f3527 Catalardio hp=157.125 mp=24.620 en=91.275
 f3527 Dasui hp=178.985 mp=20.000 en=76.300
 f3527 Daniel hp=178.328 mp=20.000 en=61.025
@@ -327,11 +327,11 @@ f3601 LOG ¡Turno de Daniel! Elige una acción.
 f3601 Daniel hp=175.328 mp=20.000 en=61.025
 f3603 PULSA Defender
 f3604 LOG ¡Turno de Agirato ochinan! Elige una acción.
-f3604 Agirato ochinan hp=166.952 mp=36.500 en=27.425
+f3604 Agirato ochinan hp=166.478 mp=36.500 en=27.425
 f3604 Daniel hp=175.328 mp=20.000 en=46.025
 f3606 PULSA Defender
 f3607 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f3607 Agirato ochinan hp=166.952 mp=36.500 en=12.425
+f3607 Agirato ochinan hp=166.478 mp=36.500 en=12.425
 f3622 LOG ⏳ 4. Slime de fuego prepara Salpicadura ardiente. ¡Apártate! Si queda Aturdido, se interrumpe.
 f3672 LOG ⏳ 5. Slime abisal prepara Tromba abisal. ¡Apártate! Si queda Aturdido, se interrumpe.
 f3707 LOG ¡Turno de Dasui! Elige una acción.
@@ -351,25 +351,25 @@ f3838 Dasui hp=178.835 mp=20.000 en=61.300
 f3838 Daniel hp=175.043 mp=20.000 en=46.025
 f3898 LOG ⏳ 2. Slime prepara Placaje viscoso. ¡Apártate! Si queda Aturdido, se interrumpe.
 f3932 LOG … 0,65 de daño en total: Agirato ochinan (0,37), Catalardio (0), Dasui (0,09), Daniel (0,18)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).
-f3932 Agirato ochinan hp=166.579 mp=36.500 en=12.425
+f3932 Agirato ochinan hp=166.105 mp=36.500 en=12.425
 f3932 Dasui hp=178.742 mp=20.000 en=61.300
 f3932 Daniel hp=174.862 mp=20.000 en=46.025
-f4011 LOG … 1,82 de daño en total: Agirato ochinan (1,82), Catalardio (0)  🛡️ Agirato ochinan, Catalardio aguantan en guardia (menos daño).  Causa Lento.
-f4011 Agirato ochinan hp=164.755 mp=36.500 en=12.425
+f4011 LOG … 2,11 de daño en total: Agirato ochinan (2,11), Catalardio (0)  🛡️ Agirato ochinan, Catalardio aguantan en guardia (menos daño).  Causa Lento.
+f4011 Agirato ochinan hp=163.996 mp=36.500 en=12.425
 f4082 LOG … 0,46 de daño en total: Agirato ochinan (0), Catalardio (0,16), Dasui (0,13), Daniel (0,17)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).
 f4082 Catalardio hp=153.083 mp=24.620 en=76.275
 f4082 Dasui hp=178.612 mp=20.000 en=61.300
 f4082 Daniel hp=174.690 mp=20.000 en=46.025
 f4155 LOG ¡Turno de Agirato ochinan! Elige una acción.
-f4155 Agirato ochinan hp=161.054 mp=36.500 en=12.425
+f4155 Agirato ochinan hp=160.186 mp=36.500 en=12.425
 f4157 PULSA Pasar
 f4158 LOG Agirato ochinan pasa el turno y recupera el aliento. ⏳
-f4158 Agirato ochinan hp=161.054 mp=36.500 en=30.425
+f4158 Agirato ochinan hp=160.186 mp=36.500 en=30.425
 f4171 LOG ¡Turno de Daniel! Elige una acción.
 f4171 Daniel hp=171.690 mp=20.000 en=46.025
 f4173 PULSA Objeto
 f4176 PULSA _objeto_box: Poción de maná media +3  x1
-f4179 PULSA _objeto_box: Agirato ochinan  (161/200 ♥  37/37 🔷)
+f4179 PULSA _objeto_box: Agirato ochinan  (160/200 ♥  37/37 🔷)
 f4180 LOG … 0,49 de daño en total: Agirato ochinan (0), Catalardio (0), Dasui (0,12), Daniel (0,37)  🛡️ Catalardio, Dasui aguantan en guardia (menos daño).  Causa Lento.
 f4180 Dasui hp=178.492 mp=20.000 en=61.300
 f4180 Daniel hp=171.324 mp=20.000 en=46.025
@@ -391,12 +391,12 @@ f4478 LOG ⚡ 4. Slime de fuego se prepara para Combustión. ¡Prepárate! Si qu
 f4510 LOG ⚡ 1. Rey Slime se prepara para Marea corrosiva. ¡Prepárate! Si queda Aturdido, se interrumpe.
 f4542 LOG 2. Slime no llega a nadie y se queda a la espera.
 f4583 LOG ¡Turno de Agirato ochinan! Elige una acción.
-f4583 Agirato ochinan hp=158.054 mp=36.500 en=30.425
+f4583 Agirato ochinan hp=157.186 mp=36.500 en=30.425
 f4585 PULSA Defender
 f4586 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f4586 Agirato ochinan hp=158.054 mp=36.500 en=15.425
+f4586 Agirato ochinan hp=157.186 mp=36.500 en=15.425
 f4591 LOG … 0,43 de daño en total: Agirato ochinan (0,17), Catalardio (0,14), Dasui (0,12), Daniel (0)  🛡️ Agirato ochinan, Catalardio, Dasui aguantan en guardia (menos daño).  Causa Veneno ×2.
-f4591 Agirato ochinan hp=157.883 mp=36.500 en=15.425
+f4591 Agirato ochinan hp=157.015 mp=36.500 en=15.425
 f4591 Catalardio hp=149.439 mp=24.620 en=61.275
 f4591 Dasui hp=177.872 mp=20.000 en=46.300
 f4644 LOG ¡Turno de Daniel! Elige una acción.
@@ -409,18 +409,18 @@ f4709 LOG ¡Turno de Catalardio! Elige una acción.
 f4709 Catalardio hp=145.939 mp=24.620 en=61.275
 f4711 PULSA Objeto
 f4714 PULSA _objeto_box: Poción de maná menor +1  x1
-f4717 PULSA _objeto_box: Agirato ochinan  (158/200 ♥  37/37 🔷)
+f4717 PULSA _objeto_box: Agirato ochinan  (157/200 ♥  37/37 🔷)
 f4718 LOG Catalardio le da Poción de maná menor +1 a Agirato ochinan. 🔷 17 de maná: 4 ahora y 13 durante los 3 turnos siguientes.
 f4754 LOG ¡Turno de Dasui! Elige una acción.
 f4754 Dasui hp=177.372 mp=20.000 en=46.300
 f4756 PULSA Defender
 f4757 LOG … 2,75 de daño en total: Agirato ochinan (0,76), Catalardio (1,02), Dasui (0,34), Daniel (0,63)  🛡️ Agirato ochinan, Dasui, Daniel aguantan en guardia (menos daño).  Causa Débil ×3, Vulnerable.
-f4757 Agirato ochinan hp=157.127 mp=36.500 en=15.425
+f4757 Agirato ochinan hp=156.259 mp=36.500 en=15.425
 f4757 Catalardio hp=144.916 mp=24.620 en=61.275
 f4757 Dasui hp=177.033 mp=20.000 en=31.300
 f4757 Daniel hp=167.690 mp=20.000 en=31.025
-f4809 LOG … 10,06 de daño en total: Agirato ochinan (0), Catalardio (6,7), Dasui (0), Daniel (3,37)  🛡️ Agirato ochinan, Dasui, Daniel aguantan en guardia (menos daño).  Causa Quemadura ×2.
-f4809 Catalardio hp=138.219 mp=24.620 en=61.275
+f4809 LOG … 11,06 de daño en total: Agirato ochinan (0), Catalardio (7,69), Dasui (0), Daniel (3,37)  🛡️ Agirato ochinan, Dasui, Daniel aguantan en guardia (menos daño).  Causa Quemadura ×2.
+f4809 Catalardio hp=137.221 mp=24.620 en=61.275
 f4809 Daniel hp=164.322 mp=20.000 en=31.025
 f4861 LOG ⏳ 2. Slime prepara Doble embate. ¡Apártate! Si queda Aturdido, se interrumpe.
 f4905 LOG ¡Turno de Daniel! Elige una acción.
@@ -430,24 +430,24 @@ f4908 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno.
 f4908 Daniel hp=160.312 mp=20.000 en=16.025
 f4910 LOG ⏳ 3. Slime venenoso prepara Rociada corrosiva. ¡Apártate! Si queda Aturdido, se interrumpe.
 f4975 LOG … 1,83 de daño en total: Agirato ochinan (0,47), Catalardio (0,74), Dasui (0,25), Daniel (0,36)  🛡️ Agirato ochinan, Dasui, Daniel aguantan en guardia (menos daño).
-f4975 Agirato ochinan hp=156.656 mp=36.500 en=15.425
-f4975 Catalardio hp=137.475 mp=24.620 en=61.275
+f4975 Agirato ochinan hp=155.788 mp=36.500 en=15.425
+f4975 Catalardio hp=136.476 mp=24.620 en=61.275
 f4975 Dasui hp=176.783 mp=20.000 en=31.300
 f4975 Daniel hp=159.948 mp=20.000 en=16.025
 f5034 LOG ¡Turno de Agirato ochinan! Elige una acción.
-f5034 Agirato ochinan hp=153.656 mp=36.500 en=15.425
+f5034 Agirato ochinan hp=152.788 mp=36.500 en=15.425
 f5036 PULSA Defender
 f5037 LOG ¡Turno de Catalardio! Elige una acción.
-f5037 Agirato ochinan hp=153.656 mp=36.500 en=0.425
-f5037 Catalardio hp=132.466 mp=24.620 en=61.275
+f5037 Agirato ochinan hp=152.788 mp=36.500 en=0.425
+f5037 Catalardio hp=131.168 mp=24.620 en=61.275
 f5039 PULSA Defender
 f5040 LOG … 0,44 de daño en total: Agirato ochinan (0,16), Catalardio (0), Dasui (0,15), Daniel (0,13)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Pegajoso.
-f5040 Agirato ochinan hp=153.500 mp=36.500 en=0.425
-f5040 Catalardio hp=132.466 mp=24.620 en=46.275
+f5040 Agirato ochinan hp=152.632 mp=36.500 en=0.425
+f5040 Catalardio hp=131.168 mp=24.620 en=46.275
 f5040 Dasui hp=176.633 mp=20.000 en=31.300
 f5040 Daniel hp=159.818 mp=20.000 en=16.025
 f5112 LOG … 0,53 de daño en total: Agirato ochinan (0,18), Catalardio (0), Dasui (0,15), Daniel (0,2)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Veneno, Pegajoso ×3.
-f5112 Agirato ochinan hp=153.322 mp=36.500 en=0.425
+f5112 Agirato ochinan hp=152.454 mp=36.500 en=0.425
 f5112 Dasui hp=176.483 mp=20.000 en=31.300
 f5112 Daniel hp=159.619 mp=20.000 en=16.025
 f5186 LOG ⏳ 1. Rey Slime prepara Aplastamiento. ¡Apártate! Si queda Aturdido, se interrumpe.
@@ -460,24 +460,24 @@ f5283 Daniel hp=158.609 mp=20.000 en=1.025
 f5299 LOG ¡Turno de Dasui! Elige una acción.
 f5301 PULSA Objeto
 f5304 PULSA _objeto_box: Poción de maná menor +2  x1
-f5307 PULSA _objeto_box: Agirato ochinan  (153/200 ♥  37/37 🔷)
+f5307 PULSA _objeto_box: Agirato ochinan  (152/200 ♥  37/37 🔷)
 f5308 LOG Dasui le da Poción de maná menor +2 a Agirato ochinan. 🔷 24 de maná: 5 ahora y 19 durante los 4 turnos siguientes.
 f5314 LOG … 1,46 de daño en total: Agirato ochinan (0,45), Catalardio (0,52), Dasui (0), Daniel (0,49)  🛡️ Agirato ochinan, Catalardio, Daniel aguantan en guardia (menos daño).  Causa Pegajoso.
-f5314 Agirato ochinan hp=152.873 mp=36.500 en=0.425
-f5314 Catalardio hp=131.944 mp=24.620 en=46.275
+f5314 Agirato ochinan hp=152.005 mp=36.500 en=0.425
+f5314 Catalardio hp=130.646 mp=24.620 en=46.275
 f5314 Daniel hp=158.114 mp=20.000 en=1.025
 f5373 LOG ¡Turno de Catalardio! Elige una acción.
-f5373 Catalardio hp=126.935 mp=24.620 en=46.275
+f5373 Catalardio hp=125.338 mp=24.620 en=46.275
 f5375 PULSA Defender
 f5376 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f5376 Catalardio hp=126.935 mp=24.620 en=31.275
+f5376 Catalardio hp=125.338 mp=24.620 en=31.275
 f5379 LOG ⏳ 2. Slime prepara Reventón. ¡Apártate! Si queda Aturdido, se interrumpe.
 f5433 LOG 5. Slime abisal no llega a nadie y se queda a la espera.
 f5469 LOG ¡Turno de Agirato ochinan! Elige una acción.
-f5469 Agirato ochinan hp=149.873 mp=36.500 en=0.425
+f5469 Agirato ochinan hp=149.005 mp=36.500 en=0.425
 f5471 PULSA Pasar
 f5472 LOG Agirato ochinan pasa el turno y recupera el aliento. ⏳
-f5472 Agirato ochinan hp=149.873 mp=36.500 en=18.425
+f5472 Agirato ochinan hp=149.005 mp=36.500 en=18.425
 f5474 LOG ⏳ 3. Slime venenoso prepara Placaje corrosivo. ¡Apártate! Si queda Aturdido, se interrumpe.
 f5527 LOG ⚡ 2. Slime se prepara para Reventón. ¡Prepárate! Si queda Aturdido, se interrumpe.
 f5559 LOG ⏳ 4. Slime de fuego prepara Llamarada. ¡Apártate! Si queda Aturdido, se interrumpe.
@@ -486,8 +486,8 @@ f5597 PULSA Pasar
 f5598 LOG Daniel pasa el turno y recupera el aliento. ⏳
 f5598 Daniel hp=158.114 mp=20.000 en=18.525
 f5605 LOG … 0,96 de daño en total: Agirato ochinan (0,2), Catalardio (0,2), Dasui (0,13), Daniel (0,43)  🛡️ Catalardio aguanta en guardia (menos daño).  Causa Débil ×3, Veneno ×2.
-f5605 Agirato ochinan hp=149.670 mp=36.500 en=18.425
-f5605 Catalardio hp=126.739 mp=24.620 en=31.275
+f5605 Agirato ochinan hp=148.802 mp=36.500 en=18.425
+f5605 Catalardio hp=125.141 mp=24.620 en=31.275
 f5605 Dasui hp=176.353 mp=20.000 en=31.300
 f5605 Daniel hp=157.683 mp=20.000 en=18.525
 f5697 LOG ⏳ 1. Rey Slime prepara Escisión. ¡Apártate! Si queda Aturdido, se interrumpe.
@@ -495,30 +495,30 @@ f5734 LOG ¡Turno de Dasui! Elige una acción.
 f5736 PULSA Defender
 f5737 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
 f5737 Dasui hp=176.353 mp=20.000 en=16.300
-f5740 LOG … 10,75 de daño en total: Agirato ochinan (2,64), Catalardio (2,49), Dasui (1,28), Daniel (4,34)  🛡️ Catalardio, Dasui aguantan en guardia (menos daño).  Causa Quemadura ×3.
-f5740 Agirato ochinan hp=147.032 mp=36.500 en=18.425
-f5740 Catalardio hp=124.246 mp=24.620 en=31.275
+f5740 LOG … 11,12 de daño en total: Agirato ochinan (2,64), Catalardio (2,86), Dasui (1,28), Daniel (4,34)  🛡️ Catalardio, Dasui aguantan en guardia (menos daño).  Causa Quemadura ×3.
+f5740 Agirato ochinan hp=146.164 mp=36.500 en=18.425
+f5740 Catalardio hp=122.277 mp=24.620 en=31.275
 f5740 Dasui hp=175.072 mp=20.000 en=16.300
 f5740 Daniel hp=153.345 mp=20.000 en=18.525
 f5797 LOG ¡Turno de Catalardio! Elige una acción.
-f5797 Catalardio hp=120.498 mp=24.620 en=31.275
+f5797 Catalardio hp=118.418 mp=24.620 en=31.275
 f5799 PULSA Objeto
 f5802 PULSA _objeto_box: Poción de maná menor +3  x1
-f5805 PULSA _objeto_box: Agirato ochinan  (147/200 ♥  37/37 🔷)
+f5805 PULSA _objeto_box: Agirato ochinan  (146/200 ♥  37/37 🔷)
 f5806 LOG Catalardio le da Poción de maná menor +3 a Agirato ochinan. 🔷 31 de maná: 6 ahora y 25 durante los 4 turnos siguientes.
 f5815 LOG ⏳ 5. Slime abisal prepara Presión del abismo. ¡Apártate! Si queda Aturdido, se interrumpe.
 f5849 LOG ¡Turno de Agirato ochinan! Elige una acción.
-f5849 Agirato ochinan hp=143.241 mp=36.500 en=18.425
+f5849 Agirato ochinan hp=142.373 mp=36.500 en=18.425
 f5851 PULSA Defender
 f5852 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f5852 Agirato ochinan hp=143.241 mp=36.500 en=3.425
+f5852 Agirato ochinan hp=142.373 mp=36.500 en=3.425
 f5858 LOG … 0,97 de daño en total: Agirato ochinan (0,15), Catalardio (0,26), Dasui (0), Daniel (0,55)  🛡️ Agirato ochinan, Dasui aguantan en guardia (menos daño).
-f5858 Agirato ochinan hp=143.089 mp=36.500 en=3.425
-f5858 Catalardio hp=120.235 mp=24.620 en=31.275
+f5858 Agirato ochinan hp=142.221 mp=36.500 en=3.425
+f5858 Catalardio hp=118.154 mp=24.620 en=31.275
 f5858 Daniel hp=152.791 mp=20.000 en=18.525
 f5937 LOG … 0,98 de daño en total: Agirato ochinan (0,25), Catalardio (0,48), Dasui (0,25), Daniel (0)  🛡️ Agirato ochinan, Dasui aguantan en guardia (menos daño).
-f5937 Agirato ochinan hp=142.839 mp=36.500 en=3.425
-f5937 Catalardio hp=119.758 mp=24.620 en=31.275
+f5937 Agirato ochinan hp=141.971 mp=36.500 en=3.425
+f5937 Catalardio hp=117.677 mp=24.620 en=31.275
 f5937 Dasui hp=174.822 mp=20.000 en=16.300
 f6006 LOG ⏳ 3. Slime venenoso prepara Escupitajo tóxico. ¡Apártate! Si queda Aturdido, se interrumpe.
 f6040 LOG ¡Turno de Daniel! Elige una acción.
@@ -533,26 +533,26 @@ f6111 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 
 f6111 Dasui hp=174.822 mp=20.000 en=1.300
 f6116 LOG ⏳ 4. Slime de fuego prepara Salpicadura ardiente. ¡Apártate! Si queda Aturdido, se interrumpe.
 f6168 LOG ¡Turno de Catalardio! Elige una acción.
-f6168 Catalardio hp=116.010 mp=24.620 en=31.275
+f6168 Catalardio hp=113.818 mp=24.620 en=31.275
 f6170 PULSA Defender
 f6171 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f6171 Catalardio hp=116.010 mp=24.620 en=16.275
+f6171 Catalardio hp=113.818 mp=24.620 en=16.275
 f6176 LOG … 0,46 de daño en total: Agirato ochinan (0,15), Catalardio (0,15), Dasui (0), Daniel (0,16)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Veneno ×3.
-f6176 Agirato ochinan hp=142.691 mp=36.500 en=3.425
-f6176 Catalardio hp=115.856 mp=24.620 en=16.275
+f6176 Agirato ochinan hp=141.823 mp=36.500 en=3.425
+f6176 Catalardio hp=113.664 mp=24.620 en=16.275
 f6176 Daniel hp=148.334 mp=20.000 en=3.525
 f6232 LOG ¡Turno de Agirato ochinan! Elige una acción.
-f6232 Agirato ochinan hp=138.899 mp=36.500 en=3.425
+f6232 Agirato ochinan hp=138.031 mp=36.500 en=3.425
 f6234 PULSA Objeto
 f6237 PULSA _objeto_box: Poción media  x2
-f6240 PULSA _objeto_box: Agirato ochinan  (139/200 ♥)
+f6240 PULSA _objeto_box: Agirato ochinan  (138/200 ♥)
 f6241 LOG Agirato ochinan se bebe Poción media. ✚ 114 de vida: 38 ahora y 76 durante los 2 turnos siguientes.
-f6241 Agirato ochinan hp=176.893 mp=36.500 en=3.425
+f6241 Agirato ochinan hp=176.025 mp=36.500 en=3.425
 f6248 LOG 1. Rey Slime no llega a nadie y se queda a la espera.
 f6291 LOG ⏳ 2. Slime prepara Doble embate. ¡Apártate! Si queda Aturdido, se interrumpe.
 f6324 LOG … 0,8 de daño en total: Agirato ochinan (0,3), Catalardio (0,24), Dasui (0,15), Daniel (0,11)  🛡️ Catalardio, Dasui, Daniel aguantan en guardia (menos daño).
-f6324 Agirato ochinan hp=176.597 mp=36.500 en=3.425
-f6324 Catalardio hp=115.611 mp=24.620 en=16.275
+f6324 Agirato ochinan hp=175.729 mp=36.500 en=3.425
+f6324 Catalardio hp=113.419 mp=24.620 en=16.275
 f6324 Dasui hp=174.672 mp=20.000 en=1.300
 f6324 Daniel hp=148.220 mp=20.000 en=3.525
 f6392 LOG ¡Turno de Daniel! Elige una acción.
@@ -565,21 +565,21 @@ f6413 PULSA Pasar
 f6414 LOG Dasui pasa el turno y recupera el aliento. ⏳
 f6414 Dasui hp=174.672 mp=20.000 en=22.300
 f6417 LOG … 1,77 de daño en total: Agirato ochinan (0,4), Catalardio (0,31), Dasui (0,22), Daniel (0,84)  🛡️ Catalardio aguanta en guardia (menos daño).
-f6417 Agirato ochinan hp=176.200 mp=36.500 en=3.425
-f6417 Catalardio hp=115.300 mp=24.620 en=16.275
+f6417 Agirato ochinan hp=175.333 mp=36.500 en=3.425
+f6417 Catalardio hp=113.107 mp=24.620 en=16.275
 f6417 Dasui hp=174.451 mp=20.000 en=22.300
 f6417 Daniel hp=143.076 mp=20.000 en=21.025
 f6496 LOG … 0,99 de daño en total: Agirato ochinan (0,19), Catalardio (0,15), Dasui (0,15), Daniel (0,5)  🛡️ Catalardio aguanta en guardia (menos daño).  Causa Pegajoso ×3.
-f6496 Agirato ochinan hp=176.008 mp=36.500 en=3.425
-f6496 Catalardio hp=115.146 mp=24.620 en=16.275
+f6496 Agirato ochinan hp=175.140 mp=36.500 en=3.425
+f6496 Catalardio hp=112.954 mp=24.620 en=16.275
 f6496 Dasui hp=174.301 mp=20.000 en=22.300
 f6496 Daniel hp=142.579 mp=20.000 en=21.025
 f6564 LOG ⏳ 3. Slime venenoso prepara Rociada corrosiva. ¡Apártate! Si queda Aturdido, se interrumpe.
 f6603 LOG ¡Turno de Catalardio! Elige una acción.
-f6603 Catalardio hp=112.146 mp=24.620 en=16.275
+f6603 Catalardio hp=109.954 mp=24.620 en=16.275
 f6605 PULSA Defender
 f6606 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f6606 Catalardio hp=112.146 mp=24.620 en=1.275
+f6606 Catalardio hp=109.954 mp=24.620 en=1.275
 f6609 LOG 1. Rey Slime no llega a nadie y se queda a la espera.
 f6661 LOG ¡Turno de Agirato ochinan! Elige una acción.
 f6661 Agirato ochinan hp=199.851 mp=36.500 en=3.425
@@ -589,7 +589,7 @@ f6664 Agirato ochinan hp=199.851 mp=36.500 en=21.425
 f6677 LOG ⏳ 4. Slime de fuego prepara Combustión. ¡Apártate! Si queda Aturdido, se interrumpe.
 f6714 LOG … 0,49 de daño en total: Agirato ochinan (0,25), Catalardio (0,09), Dasui (0,15), Daniel (0)  🛡️ Catalardio aguanta en guardia (menos daño).  Causa Veneno ×2, Pegajoso ×4.
 f6714 Agirato ochinan hp=199.599 mp=36.500 en=21.425
-f6714 Catalardio hp=112.058 mp=24.620 en=1.275
+f6714 Catalardio hp=109.866 mp=24.620 en=1.275
 f6714 Dasui hp=174.151 mp=20.000 en=22.300
 f6782 LOG ¡Turno de Daniel! Elige una acción.
 f6782 Daniel hp=139.579 mp=20.000 en=21.025
@@ -609,13 +609,13 @@ f6974 LOG ¡Turno de Agirato ochinan! Elige una acción.
 f6976 PULSA Defender
 f6977 LOG ¡Turno de Catalardio! Elige una acción.
 f6977 Agirato ochinan hp=199.851 mp=36.500 en=6.425
-f6977 Catalardio hp=109.058 mp=24.620 en=1.275
+f6977 Catalardio hp=106.866 mp=24.620 en=1.275
 f6979 PULSA Pasar
 f6980 LOG Catalardio pasa el turno y recupera el aliento. ⏳
-f6980 Catalardio hp=109.058 mp=24.620 en=22.275
+f6980 Catalardio hp=106.866 mp=24.620 en=22.275
 f6990 LOG … 0,85 de daño en total: Agirato ochinan (0,12), Catalardio (0,2), Dasui (0,12), Daniel (0,41)  🛡️ Agirato ochinan, Dasui aguantan en guardia (menos daño).  Causa Pegajoso ×4.
 f6990 Agirato ochinan hp=199.728 mp=36.500 en=6.425
-f6990 Catalardio hp=108.862 mp=24.620 en=22.275
+f6990 Catalardio hp=106.669 mp=24.620 en=22.275
 f6990 Dasui hp=174.031 mp=20.000 en=7.300
 f6990 Daniel hp=139.169 mp=20.000 en=21.025
 f7076 LOG ⏳ 3. Slime venenoso prepara Placaje corrosivo. ¡Apártate! Si queda Aturdido, se interrumpe.
@@ -631,7 +631,7 @@ f7204 Agirato ochinan hp=196.220 mp=36.500 en=6.425
 f7204 Dasui hp=171.180 mp=20.000 en=7.300
 f7258 LOG … 0,64 de daño en total: Agirato ochinan (0,14), Catalardio (0,2), Dasui (0,13), Daniel (0,17)  🛡️ Agirato ochinan, Dasui, Daniel aguantan en guardia (menos daño).  Causa Débil ×2, Veneno.
 f7258 Agirato ochinan hp=196.078 mp=36.500 en=6.425
-f7258 Catalardio hp=108.660 mp=24.620 en=22.275
+f7258 Catalardio hp=106.467 mp=24.620 en=22.275
 f7258 Dasui hp=171.050 mp=20.000 en=7.300
 f7258 Daniel hp=136.000 mp=20.000 en=6.025
 f7361 LOG ¡Turno de Dasui! Elige una acción.
@@ -648,17 +648,17 @@ f7418 PULSA _objeto_box: Agirato ochinan  (200/200 ♥)
 f7419 LOG Agirato ochinan se bebe Poción media +1. ✚ 144 de vida: 36 ahora y 108 durante los 3 turnos siguientes.
 f7422 LOG … 3,1 de daño en total: Agirato ochinan (0,8), Catalardio (1,06), Dasui (0,5), Daniel (0,75)  🛡️ Daniel aguanta en guardia (menos daño).  Causa Débil ×2, Vulnerable.
 f7422 Agirato ochinan hp=199.053 mp=36.500 en=6.425
-f7422 Catalardio hp=107.604 mp=24.620 en=22.275
+f7422 Catalardio hp=105.412 mp=24.620 en=22.275
 f7422 Dasui hp=169.692 mp=20.000 en=28.300
 f7422 Daniel hp=135.255 mp=20.000 en=6.025
 f7481 LOG … 0,85 de daño en total: Agirato ochinan (0,46), Catalardio (0), Dasui (0), Daniel (0,39)  🛡️ Daniel aguanta en guardia (menos daño).
 f7481 Agirato ochinan hp=198.597 mp=36.500 en=6.425
 f7481 Daniel hp=134.860 mp=20.000 en=6.025
 f7540 LOG ¡Turno de Catalardio! Elige una acción.
-f7540 Catalardio hp=104.604 mp=24.620 en=22.275
+f7540 Catalardio hp=102.412 mp=24.620 en=22.275
 f7542 PULSA Defender
 f7543 LOG Catalardio se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f7543 Catalardio hp=104.604 mp=24.620 en=7.275
+f7543 Catalardio hp=102.412 mp=24.620 en=7.275
 f7557 LOG 4. Slime de fuego usa Ignición y recibe Encendido.
 f7609 LOG ⏳ 3. Slime venenoso prepara Escupitajo tóxico. ¡Apártate! Si queda Aturdido, se interrumpe.
 f7643 LOG ¡Turno de Daniel! Elige una acción.
@@ -674,7 +674,7 @@ f7710 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 
 f7710 Dasui hp=168.836 mp=20.000 en=13.300
 f7712 LOG … 0,87 de daño en total: Agirato ochinan (0,2), Catalardio (0,14), Dasui (0,12), Daniel (0,41)  🛡️ Catalardio, Dasui aguantan en guardia (menos daño).  Causa Veneno.
 f7712 Agirato ochinan hp=198.399 mp=36.500 en=6.425
-f7712 Catalardio hp=104.463 mp=24.620 en=7.275
+f7712 Catalardio hp=102.271 mp=24.620 en=7.275
 f7712 Dasui hp=168.716 mp=20.000 en=13.300
 f7712 Daniel hp=131.455 mp=20.000 en=23.525
 f7770 LOG ¡Turno de Agirato ochinan! Elige una acción.
@@ -684,12 +684,12 @@ f7773 LOG ⏳ 1. Rey Slime prepara Escisión. ¡Apártate! Si queda Aturdido, se
 f7773 Agirato ochinan hp=199.851 mp=36.500 en=24.425
 f7826 LOG … 0,97 de daño en total: Agirato ochinan (0,2), Catalardio (0,16), Dasui (0,15), Daniel (0,46)  🛡️ Catalardio, Dasui aguantan en guardia (menos daño).  Causa Pegajoso.
 f7826 Agirato ochinan hp=199.647 mp=36.500 en=24.425
-f7826 Catalardio hp=104.306 mp=24.620 en=7.275
+f7826 Catalardio hp=102.114 mp=24.620 en=7.275
 f7826 Dasui hp=168.566 mp=20.000 en=13.300
 f7826 Daniel hp=130.992 mp=20.000 en=23.525
 f7884 LOG ⏳ 5. Slime abisal prepara Tromba abisal. ¡Apártate! Si queda Aturdido, se interrumpe.
 f7916 LOG ¡Turno de Catalardio! Elige una acción.
-f7916 Catalardio hp=101.306 mp=24.620 en=7.275
+f7916 Catalardio hp=99.114 mp=24.620 en=7.275
 f7918 PULSA Objeto
 f7921 PULSA _objeto_box: Poción media +1  x1
 f7924 PULSA _objeto_box: Agirato ochinan  (200/200 ♥)
@@ -703,16 +703,16 @@ f7968 LOG Daniel se pone en guardia: recibe menos daño hasta su próximo turno.
 f7968 Daniel hp=127.992 mp=20.000 en=8.525
 f7969 LOG … 1,09 de daño en total: Agirato ochinan (0,37), Catalardio (0,47), Dasui (0,1), Daniel (0,15)  🛡️ Dasui, Daniel aguantan en guardia (menos daño).  Causa Pegajoso.
 f7969 Agirato ochinan hp=199.477 mp=36.500 en=24.425
-f7969 Catalardio hp=100.840 mp=24.620 en=7.275
+f7969 Catalardio hp=98.648 mp=24.620 en=7.275
 f7969 Dasui hp=168.468 mp=20.000 en=13.300
 f7969 Daniel hp=127.841 mp=20.000 en=8.525
 f8080 LOG ⏳ 3. Slime venenoso prepara Rociada corrosiva. ¡Apártate! Si queda Aturdido, se interrumpe.
 f8112 LOG … 4,56 de daño en total: Agirato ochinan (2), Catalardio (2,55)  Causa Lento.
 f8112 Agirato ochinan hp=197.473 mp=36.500 en=24.425
-f8112 Catalardio hp=98.287 mp=24.620 en=7.275
+f8112 Catalardio hp=96.095 mp=24.620 en=7.275
 f8170 LOG … 0,8 de daño en total: Agirato ochinan (0,31), Catalardio (0,17), Dasui (0,08), Daniel (0,24)  🛡️ Dasui, Daniel aguantan en guardia (menos daño).
 f8170 Agirato ochinan hp=197.164 mp=36.500 en=24.425
-f8170 Catalardio hp=98.117 mp=24.620 en=7.275
+f8170 Catalardio hp=95.924 mp=24.620 en=7.275
 f8170 Dasui hp=168.384 mp=20.000 en=13.300
 f8170 Daniel hp=127.605 mp=20.000 en=8.525
 f8229 LOG ¡Turno de Dasui! Elige una acción.
@@ -727,14 +727,14 @@ f8236 Agirato ochinan hp=199.851 mp=36.500 en=9.425
 f8261 LOG ⏳ 2. Slime prepara Placaje viscoso. ¡Apártate! Si queda Aturdido, se interrumpe.
 f8313 LOG … 0,55 de daño en total: Agirato ochinan (0,16), Catalardio (0,11), Dasui (0,09), Daniel (0,19)  🛡️ Agirato ochinan, Daniel aguantan en guardia (menos daño).  Causa Pegajoso.
 f8313 Agirato ochinan hp=199.690 mp=36.500 en=9.425
-f8313 Catalardio hp=98.002 mp=24.620 en=7.275
+f8313 Catalardio hp=95.810 mp=24.620 en=7.275
 f8313 Dasui hp=168.299 mp=20.000 en=34.300
 f8313 Daniel hp=127.416 mp=20.000 en=8.525
 f8372 LOG ¡Turno de Catalardio! Elige una acción.
-f8372 Catalardio hp=95.002 mp=24.620 en=7.275
+f8372 Catalardio hp=92.810 mp=24.620 en=7.275
 f8374 PULSA Pasar
 f8375 LOG Catalardio pasa el turno y recupera el aliento. ⏳
-f8375 Catalardio hp=95.002 mp=24.620 en=28.275
+f8375 Catalardio hp=92.810 mp=24.620 en=28.275
 f8379 LOG ⏳ 1. Rey Slime prepara Aplastamiento. ¡Apártate! Si queda Aturdido, se interrumpe.
 f8412 LOG ¡Turno de Daniel! Elige una acción.
 f8412 Daniel hp=124.416 mp=20.000 en=8.525
@@ -745,13 +745,13 @@ f8421 LOG Daniel le da Poción media +2 a Agirato ochinan. ✚ 184 de vida: 37 a
 f8421 Agirato ochinan hp=199.851 mp=36.500 en=9.425
 f8443 LOG … 0,81 de daño en total: Agirato ochinan (0,12), Catalardio (0,18), Dasui (0,12), Daniel (0,39)  🛡️ Agirato ochinan aguanta en guardia (menos daño).  Causa Pegajoso ×2, Lento.
 f8443 Agirato ochinan hp=199.731 mp=36.500 en=9.425
-f8443 Catalardio hp=94.820 mp=24.620 en=28.275
+f8443 Catalardio hp=92.628 mp=24.620 en=28.275
 f8443 Dasui hp=168.179 mp=20.000 en=34.300
 f8443 Daniel hp=124.025 mp=20.000 en=8.525
 f8529 LOG ⏳ 4. Slime de fuego prepara Llamarada. ¡Apártate! Si queda Aturdido, se interrumpe.
 f8562 LOG … 2,63 de daño en total: Agirato ochinan (0,38), Catalardio (0,72), Dasui (0), Daniel (1,53)  🛡️ Agirato ochinan aguanta en guardia (menos daño).  Causa Pegajoso.
 f8562 Agirato ochinan hp=199.350 mp=36.500 en=9.425
-f8562 Catalardio hp=94.101 mp=24.620 en=28.275
+f8562 Catalardio hp=91.909 mp=24.620 en=28.275
 f8562 Daniel hp=122.497 mp=20.000 en=8.525
 f8625 LOG 5. Slime abisal no llega a nadie y se queda a la espera.
 f8659 LOG ¡Turno de Dasui! Elige una acción.
@@ -764,10 +764,10 @@ f8676 PULSA Pasar
 f8677 LOG Agirato ochinan pasa el turno y recupera el aliento. ⏳
 f8677 Agirato ochinan hp=199.851 mp=36.500 en=27.425
 f8684 LOG ⏳ 3. Slime venenoso prepara Placaje corrosivo. ¡Apártate! Si queda Aturdido, se interrumpe.
-f8737 LOG … 7,15 de daño en total: Agirato ochinan (2,69), Catalardio (3), Dasui (1,45), Daniel (0)  🛡️ Dasui aguanta en guardia (menos daño).  Causa Quemadura ×2.
+f8737 LOG … 7,42 de daño en total: Agirato ochinan (2,69), Catalardio (3), Dasui (1,73), Daniel (0)  🛡️ Dasui aguanta en guardia (menos daño).  Causa Quemadura ×2.
 f8737 Agirato ochinan hp=197.157 mp=36.500 en=27.425
-f8737 Catalardio hp=91.103 mp=24.620 en=28.275
-f8737 Dasui hp=166.726 mp=20.000 en=19.300
+f8737 Catalardio hp=88.911 mp=24.620 en=28.275
+f8737 Dasui hp=166.453 mp=20.000 en=19.300
 f8806 LOG ¡Turno de Daniel! Elige una acción.
 f8806 Daniel hp=119.497 mp=20.000 en=8.525
 f8808 PULSA Pasar
@@ -776,14 +776,14 @@ f8809 Daniel hp=119.497 mp=20.000 en=26.025
 f8818 LOG ⏳ 2. Slime prepara Reventón. ¡Apártate! Si queda Aturdido, se interrumpe.
 f8852 LOG … 1,06 de daño en total: Agirato ochinan (0,22), Catalardio (0,21), Dasui (0,13), Daniel (0,51)  🛡️ Dasui aguanta en guardia (menos daño).  Causa Débil ×3, Veneno ×3.
 f8852 Agirato ochinan hp=196.935 mp=36.500 en=27.425
-f8852 Catalardio hp=90.898 mp=24.620 en=28.275
-f8852 Dasui hp=166.596 mp=20.000 en=19.300
+f8852 Catalardio hp=88.706 mp=24.620 en=28.275
+f8852 Dasui hp=166.323 mp=20.000 en=19.300
 f8852 Daniel hp=118.990 mp=20.000 en=26.025
 f8934 LOG 1. Rey Slime no llega a nadie y se queda a la espera.
 f8983 LOG ¡Turno de Dasui! Elige una acción.
-f8983 Dasui hp=166.096 mp=20.000 en=19.300
+f8983 Dasui hp=165.805 mp=20.000 en=19.300
 f8985 PULSA Defender
 f8986 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f8986 Dasui hp=166.096 mp=20.000 en=4.300
+f8986 Dasui hp=165.805 mp=20.000 en=4.300
 f8987 LOG ⏳ 5. Slime abisal prepara Presión del abismo. ¡Apártate! Si queda Aturdido, se interrumpe.
 FIN f9000 estado=2

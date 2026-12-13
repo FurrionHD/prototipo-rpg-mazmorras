@@ -316,6 +316,7 @@ func _apuntar_dano(objetivo: Combatant, dmg: float, quien: Combatant, mult_amena
 			var verdadero: float = dmg * float(voz_v.extra("lider"))
 			_en_verdadero = true
 			objetivo.take_damage(verdadero)
+			_pantalla.efectos.verdadero.aparte(objetivo, verdadero)   # (13/12) su numero, debajo del golpe
 			_pantalla._log_extra("%s: +%d de daño verdadero (Liderazgo)" % [_pantalla._etq(objetivo), roundi(verdadero)])
 			_apuntar_dano(objetivo, verdadero, quien)
 			_en_verdadero = false

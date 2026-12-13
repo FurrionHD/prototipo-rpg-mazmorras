@@ -12,10 +12,12 @@ const HudEstilo = preload("res://scripts/ui/hud_estilo.gd")
 # de eso se encarga tools/verificar_pantalla.py.
 const Pantalla = preload("res://scripts/ui/combat.gd")
 var _pantalla: Pantalla = null
+var verdadero: RefCounted = null   # (13/12) el numero aparte del daño verdadero: scripts/ui/pantalla/dano_verdadero.gd
 
 
 func _init(pantalla: Pantalla) -> void:
 	_pantalla = pantalla
+	verdadero = load("res://scripts/ui/pantalla/dano_verdadero.gd").new(pantalla)
 
 
 const ALTO_BARRA_MENOR := 13.0   # energia y maná
@@ -371,6 +373,7 @@ func _dibujar_golpe(atacante: Combatant, victima: Combatant, dmg: float, crit: b
 	# (La esquiva en guardia va en el daño, que en un esquivado es siempre 0: -1 = "en guardia".)
 	_pantalla.espejo.impactos_red._apuntar_impacto_red(atacante, victima, -1.0 if en_guardia else dmg, crit, evadido, elem,
 		estilo, peso, solo_dibujo, sfx, semilla, mano, gesto, anim_de)
+	verdadero.golpe_encolado(victima)
 
 
 # DE QUE COLOR sale un golpe. Manda el ELEMENTO cuando lo tiene (un rayo es amarillo lo lance quien

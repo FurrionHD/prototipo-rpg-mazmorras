@@ -3270,8 +3270,8 @@ f2027 LOG Dasui se pone en guardia: recibe menos daño hasta su próximo turno. 
 f2027 Dasui hp=194.922 mp=20.000 en=106.300
 f2027 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f2027 Slime venenoso hp=38.050 mp=20.363 en=0.000
-f2028 LOG … 8,35 de daño en total: Agirato ochinan (2,11), Catalardio (2,75), Dasui (1,42), Daniel (2,07)  🛡️ Agirato ochinan, Dasui, Daniel aguantan en guardia (menos daño).  Causa Quemadura ×2.
-f2028 Agirato ochinan hp=188.526 mp=36.500 en=87.425
+f2028 LOG … 8,68 de daño en total: Agirato ochinan (2,44), Catalardio (2,75), Dasui (1,42), Daniel (2,07)  🛡️ Agirato ochinan, Dasui, Daniel aguantan en guardia (menos daño).  Causa Quemadura ×2.
+f2028 Agirato ochinan hp=188.196 mp=36.500 en=87.425
 f2028 Catalardio hp=187.298 mp=24.620 en=121.275
 f2028 Dasui hp=193.500 mp=20.000 en=106.300
 f2028 Daniel hp=175.553 mp=20.000 en=106.025
@@ -3953,7 +3953,7 @@ f2358 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f2359 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f2359 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f2360 LOG … 0,64 de daño en total: Agirato ochinan (0,16), Catalardio (0,23), Dasui (0,12), Daniel (0,13)  🛡️ Agirato ochinan, Dasui, Daniel aguantan en guardia (menos daño).  Causa Veneno ×3.
-f2360 Agirato ochinan hp=188.363 mp=36.500 en=87.425
+f2360 Agirato ochinan hp=188.034 mp=36.500 en=87.425
 f2360 Catalardio hp=186.826 mp=24.620 en=121.275
 f2360 Dasui hp=193.250 mp=20.000 en=106.300
 f2360 Daniel hp=171.776 mp=20.000 en=91.025
@@ -4062,7 +4062,7 @@ f2410 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f2411 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f2411 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f2412 LOG Agirato ochinan recupera 9,6 de maná. 🔷
-f2412 Agirato ochinan hp=185.363 mp=36.500 en=87.425
+f2412 Agirato ochinan hp=185.034 mp=36.500 en=87.425
 f2412 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f2412 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f2413 Slime venenoso hp=39.250 mp=20.495 en=0.000
@@ -4071,7 +4071,7 @@ f2414 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f2414 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f2414 PULSA Defender
 f2415 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f2415 Agirato ochinan hp=185.363 mp=36.500 en=72.425
+f2415 Agirato ochinan hp=185.034 mp=36.500 en=72.425
 f2415 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f2415 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f2416 Slime venenoso hp=39.250 mp=20.495 en=0.000
@@ -4322,7 +4322,7 @@ f2534 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f2535 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f2535 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f2536 LOG … 1,39 de daño en total: Agirato ochinan (0,53), Catalardio (0,45), Dasui (0), Daniel (0,41)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).
-f2536 Agirato ochinan hp=184.831 mp=36.500 en=72.425
+f2536 Agirato ochinan hp=184.502 mp=36.500 en=72.425
 f2536 Catalardio hp=182.545 mp=24.620 en=106.275
 f2536 Daniel hp=171.371 mp=20.000 en=91.025
 f2536 Slime venenoso hp=39.250 mp=20.495 en=0.000
@@ -4869,7 +4869,7 @@ f2798 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f2799 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f2799 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f2800 LOG … 0,97 de daño en total: Agirato ochinan (0,09), Catalardio (0,16), Dasui (0,15), Daniel (0,56)  🛡️ Agirato ochinan, Catalardio, Dasui aguantan en guardia (menos daño).  Causa Pegajoso ×3, Veneno ×3.
-f2800 Agirato ochinan hp=184.738 mp=36.500 en=72.425
+f2800 Agirato ochinan hp=184.408 mp=36.500 en=72.425
 f2800 Catalardio hp=182.381 mp=24.620 en=106.275
 f2800 Dasui hp=189.600 mp=20.000 en=91.300
 f2800 Daniel hp=167.809 mp=20.000 en=91.025
@@ -5011,7 +5011,7 @@ f2864 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f2865 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f2865 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f2866 LOG A Agirato ochinan se le acaban Pegajoso, Lento.
-f2866 Agirato ochinan hp=181.738 mp=36.500 en=72.425
+f2866 Agirato ochinan hp=181.408 mp=36.500 en=72.425
 f2866 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f2866 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f2867 Slime venenoso hp=39.250 mp=20.495 en=0.000
@@ -5020,7 +5020,7 @@ f2868 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f2868 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f2868 PULSA Defender
 f2869 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f2869 Agirato ochinan hp=181.738 mp=36.500 en=57.425
+f2869 Agirato ochinan hp=181.408 mp=36.500 en=57.425
 f2869 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f2869 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f2870 Slime venenoso hp=39.250 mp=20.495 en=0.000
@@ -5166,7 +5166,7 @@ f2936 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f2937 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f2937 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f2938 LOG … 0,74 de daño en total: Agirato ochinan (0,21), Catalardio (0,18), Dasui (0,15), Daniel (0,19)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Veneno ×2, Pegajoso ×2.
-f2938 Agirato ochinan hp=181.526 mp=36.500 en=57.425
+f2938 Agirato ochinan hp=181.197 mp=36.500 en=57.425
 f2938 Catalardio hp=178.371 mp=24.620 en=91.275
 f2938 Dasui hp=189.450 mp=20.000 en=91.300
 f2938 Daniel hp=164.617 mp=20.000 en=76.025
@@ -5304,8 +5304,8 @@ f3003 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f3003 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f3004 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f3004 Slime venenoso hp=38.050 mp=20.363 en=0.000
-f3005 LOG … 14,98 de daño en total: Agirato ochinan (4,17), Catalardio (4,56), Dasui (2,49), Daniel (3,76)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Quemadura.
-f3005 Agirato ochinan hp=177.354 mp=36.500 en=57.425
+f3005 LOG … 15,63 de daño en total: Agirato ochinan (4,82), Catalardio (4,56), Dasui (2,49), Daniel (3,76)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Quemadura.
+f3005 Agirato ochinan hp=176.373 mp=36.500 en=57.425
 f3005 Catalardio hp=173.813 mp=24.620 en=91.275
 f3005 Dasui hp=186.962 mp=20.000 en=91.300
 f3005 Daniel hp=160.858 mp=20.000 en=76.025
@@ -5422,7 +5422,7 @@ f3059 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f3060 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f3060 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f3061 LOG … 0,56 de daño en total: Agirato ochinan (0,29), Catalardio (0), Dasui (0), Daniel (0,26)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).
-f3061 Agirato ochinan hp=177.063 mp=36.500 en=57.425
+f3061 Agirato ochinan hp=176.082 mp=36.500 en=57.425
 f3061 Daniel hp=160.594 mp=20.000 en=76.025
 f3061 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f3061 Slime venenoso hp=38.050 mp=20.363 en=0.000
@@ -5776,7 +5776,7 @@ f3231 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f3231 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f3232 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f3232 Slime venenoso hp=38.050 mp=20.363 en=0.000
-f3232 PULSA _objeto_box: Agirato ochinan  (177/200 ♥  37/37 🔷)
+f3232 PULSA _objeto_box: Agirato ochinan  (176/200 ♥  37/37 🔷)
 f3233 LOG Dasui le da Poción de maná media +2 a Agirato ochinan. 🔷 46 de maná: 9 ahora y 37 durante los 4 turnos siguientes.
 f3233 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f3233 Slime venenoso hp=38.050 mp=20.363 en=0.000
@@ -5787,7 +5787,7 @@ f3235 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f3236 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f3236 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f3237 LOG A Agirato ochinan se le acaba Débil.
-f3237 Agirato ochinan hp=172.811 mp=36.500 en=57.425
+f3237 Agirato ochinan hp=171.635 mp=36.500 en=57.425
 f3237 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f3237 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f3238 Slime venenoso hp=39.250 mp=20.495 en=0.000
@@ -5796,7 +5796,7 @@ f3239 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f3239 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f3239 PULSA Defender
 f3240 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f3240 Agirato ochinan hp=172.811 mp=36.500 en=42.425
+f3240 Agirato ochinan hp=171.635 mp=36.500 en=42.425
 f3240 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f3240 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f3241 Slime venenoso hp=39.250 mp=20.495 en=0.000
@@ -6090,7 +6090,7 @@ f3378 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f3379 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f3379 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f3380 LOG … 0,48 de daño en total: Agirato ochinan (0,18), Catalardio (0,15), Dasui (0), Daniel (0,15)  🛡️ Agirato ochinan, Catalardio, Daniel aguantan en guardia (menos daño).  Causa Veneno.
-f3380 Agirato ochinan hp=172.633 mp=36.500 en=42.425
+f3380 Agirato ochinan hp=171.457 mp=36.500 en=42.425
 f3380 Catalardio hp=170.305 mp=24.620 en=76.275
 f3380 Daniel hp=157.264 mp=20.000 en=61.025
 f3380 Slime venenoso hp=39.250 mp=20.495 en=0.000
@@ -6429,7 +6429,7 @@ f3544 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f3545 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f3545 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f3546 LOG A Agirato ochinan se le acaban Vulnerable, Quemadura.
-f3546 Agirato ochinan hp=168.382 mp=36.500 en=42.425
+f3546 Agirato ochinan hp=167.010 mp=36.500 en=42.425
 f3546 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f3546 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f3547 Slime venenoso hp=39.250 mp=20.495 en=0.000
@@ -6438,13 +6438,13 @@ f3548 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f3548 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f3548 PULSA Defender
 f3549 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f3549 Agirato ochinan hp=168.382 mp=36.500 en=27.425
+f3549 Agirato ochinan hp=167.010 mp=36.500 en=27.425
 f3549 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f3549 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f3550 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f3550 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f3551 LOG … 0,47 de daño en total: Agirato ochinan (0,13), Catalardio (0,16), Dasui (0), Daniel (0,18)  🛡️ Agirato ochinan, Catalardio, Daniel aguantan en guardia (menos daño).  Causa Débil.
-f3551 Agirato ochinan hp=168.250 mp=36.500 en=27.425
+f3551 Agirato ochinan hp=166.879 mp=36.500 en=27.425
 f3551 Catalardio hp=170.146 mp=24.620 en=76.275
 f3551 Daniel hp=157.089 mp=20.000 en=61.025
 f3551 Slime venenoso hp=39.250 mp=20.495 en=0.000
@@ -6619,7 +6619,7 @@ f3633 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f3633 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f3634 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f3634 Slime venenoso hp=38.050 mp=20.363 en=0.000
-f3634 PULSA _objeto_box: Agirato ochinan  (168/200 ♥  37/37 🔷)
+f3634 PULSA _objeto_box: Agirato ochinan  (167/200 ♥  37/37 🔷)
 f3635 LOG Dasui le da Poción de maná media +2 a Agirato ochinan. 🔷 46 de maná: 9 ahora y 37 durante los 4 turnos siguientes.
 f3635 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f3635 Slime venenoso hp=38.050 mp=20.363 en=0.000
@@ -6636,7 +6636,7 @@ f3640 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f3641 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f3641 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f3642 LOG … 0,64 de daño en total: Agirato ochinan (0,18), Catalardio (0,11), Dasui (0,15), Daniel (0,2)  🛡️ Agirato ochinan, Catalardio, Daniel aguantan en guardia (menos daño).  Causa Quemadura ×3.
-f3642 Agirato ochinan hp=168.075 mp=36.500 en=27.425
+f3642 Agirato ochinan hp=166.704 mp=36.500 en=27.425
 f3642 Catalardio hp=170.034 mp=24.620 en=76.275
 f3642 Dasui hp=180.238 mp=20.000 en=91.300
 f3642 Daniel hp=156.885 mp=20.000 en=61.025
@@ -6761,7 +6761,7 @@ f3700 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f3701 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f3701 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f3702 LOG … 0,5 de daño en total: Agirato ochinan (0,12), Catalardio (0,13), Dasui (0,12), Daniel (0,13)  🛡️ Agirato ochinan, Catalardio, Daniel aguantan en guardia (menos daño).  Causa Lento ×2, Pegajoso ×2.
-f3702 Agirato ochinan hp=167.955 mp=36.500 en=27.425
+f3702 Agirato ochinan hp=166.584 mp=36.500 en=27.425
 f3702 Catalardio hp=169.905 mp=24.620 en=76.275
 f3702 Dasui hp=180.118 mp=20.000 en=91.300
 f3702 Daniel hp=156.758 mp=20.000 en=61.025
@@ -7618,7 +7618,7 @@ f4117 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4118 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4118 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4119 LOG A Agirato ochinan se le acaba Pegajoso.
-f4119 Agirato ochinan hp=164.455 mp=36.500 en=27.425
+f4119 Agirato ochinan hp=163.084 mp=36.500 en=27.425
 f4119 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4119 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4120 Slime venenoso hp=39.250 mp=20.495 en=0.000
@@ -7627,7 +7627,7 @@ f4121 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4121 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4121 PULSA Defender
 f4122 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f4122 Agirato ochinan hp=164.455 mp=36.500 en=12.425
+f4122 Agirato ochinan hp=163.084 mp=36.500 en=12.425
 f4122 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4122 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4123 Slime venenoso hp=39.250 mp=20.495 en=0.000
@@ -7655,7 +7655,7 @@ f4131 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4132 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4132 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4133 LOG … 0,27 de daño en total: Agirato ochinan (0,14), Catalardio (0), Dasui (0), Daniel (0,13)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Veneno.
-f4133 Agirato ochinan hp=164.317 mp=36.500 en=12.425
+f4133 Agirato ochinan hp=162.946 mp=36.500 en=12.425
 f4133 Daniel hp=152.938 mp=20.000 en=46.025
 f4133 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4133 Slime venenoso hp=38.050 mp=20.363 en=0.000
@@ -7790,7 +7790,7 @@ f4197 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4198 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4198 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4199 LOG … 6,33 de daño en total: Agirato ochinan (1,67), Catalardio (1,93), Dasui (0,99), Daniel (1,74)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Quemadura.
-f4199 Agirato ochinan hp=162.649 mp=36.500 en=12.425
+f4199 Agirato ochinan hp=161.278 mp=36.500 en=12.425
 f4199 Catalardio hp=164.971 mp=24.620 en=61.275
 f4199 Dasui hp=178.997 mp=20.000 en=76.300
 f4199 Daniel hp=151.199 mp=20.000 en=46.025
@@ -7903,7 +7903,7 @@ f4251 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4252 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4252 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4253 LOG … 0,73 de daño en total: Agirato ochinan (0,17), Catalardio (0,27), Dasui (0,15), Daniel (0,13)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).
-f4253 Agirato ochinan hp=162.475 mp=36.500 en=12.425
+f4253 Agirato ochinan hp=161.104 mp=36.500 en=12.425
 f4253 Catalardio hp=164.699 mp=24.620 en=61.275
 f4253 Dasui hp=178.847 mp=20.000 en=76.300
 f4253 Daniel hp=151.069 mp=20.000 en=46.025
@@ -8138,7 +8138,7 @@ f4364 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4364 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4365 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4365 Slime venenoso hp=38.050 mp=20.363 en=0.000
-f4365 PULSA _objeto_box: Agirato ochinan  (162/200 ♥  37/37 🔷)
+f4365 PULSA _objeto_box: Agirato ochinan  (161/200 ♥  37/37 🔷)
 f4366 LOG Daniel le da Poción de maná media +3 a Agirato ochinan. 🔷 54 de maná: 11 ahora y 43 durante los 4 turnos siguientes.
 f4366 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4366 Slime venenoso hp=38.050 mp=20.363 en=0.000
@@ -8246,7 +8246,7 @@ f4416 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4417 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4417 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4418 LOG … 0,39 de daño en total: Agirato ochinan (0,3), Catalardio (0), Dasui (0,09), Daniel (0)  🛡️ Agirato ochinan, Catalardio, Dasui aguantan en guardia (menos daño).  Causa Pegajoso.
-f4418 Agirato ochinan hp=162.176 mp=36.500 en=12.425
+f4418 Agirato ochinan hp=160.805 mp=36.500 en=12.425
 f4418 Dasui hp=178.761 mp=20.000 en=76.300
 f4418 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4418 Slime venenoso hp=38.050 mp=20.363 en=0.000
@@ -8432,7 +8432,7 @@ f4505 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4506 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4506 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4507 LOG A Agirato ochinan se le acaban Veneno, Quemadura.
-f4507 Agirato ochinan hp=158.676 mp=36.500 en=12.425
+f4507 Agirato ochinan hp=157.305 mp=36.500 en=12.425
 f4507 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4507 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4508 Slime venenoso hp=39.250 mp=20.495 en=0.000
@@ -8441,7 +8441,7 @@ f4509 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4509 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4509 PULSA Pasar
 f4510 LOG Agirato ochinan pasa el turno y recupera el aliento. ⏳
-f4510 Agirato ochinan hp=158.676 mp=36.500 en=30.425
+f4510 Agirato ochinan hp=157.305 mp=36.500 en=30.425
 f4510 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4510 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4511 Slime venenoso hp=39.250 mp=20.495 en=0.000
@@ -8593,7 +8593,7 @@ f4581 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4582 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4582 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4583 LOG … 0,92 de daño en total: Agirato ochinan (0,22), Catalardio (0,09), Dasui (0,08), Daniel (0,53)  🛡️ Catalardio, Dasui aguantan en guardia (menos daño).  Causa Pegajoso ×3, Veneno.
-f4583 Agirato ochinan hp=158.451 mp=36.500 en=30.425
+f4583 Agirato ochinan hp=157.080 mp=36.500 en=30.425
 f4583 Catalardio hp=161.032 mp=24.620 en=46.275
 f4583 Dasui hp=178.686 mp=20.000 en=61.300
 f4583 Daniel hp=147.034 mp=20.000 en=46.025
@@ -8923,7 +8923,7 @@ f4740 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4741 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4741 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4742 LOG … 0,66 de daño en total: Agirato ochinan (0,23), Catalardio (0,1), Dasui (0,15), Daniel (0,18)  🛡️ Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Veneno ×2, Pegajoso ×5.
-f4742 Agirato ochinan hp=158.217 mp=36.500 en=30.425
+f4742 Agirato ochinan hp=156.845 mp=36.500 en=30.425
 f4742 Catalardio hp=160.936 mp=24.620 en=46.275
 f4742 Dasui hp=178.536 mp=20.000 en=61.300
 f4742 Daniel hp=143.856 mp=20.000 en=31.025
@@ -9196,7 +9196,7 @@ f4873 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4873 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4874 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4874 Slime venenoso hp=38.050 mp=20.363 en=0.000
-f4874 PULSA _objeto_box: Agirato ochinan  (158/200 ♥  37/37 🔷)
+f4874 PULSA _objeto_box: Agirato ochinan  (157/200 ♥  37/37 🔷)
 f4875 LOG Dasui le da Poción de maná menor +1 a Agirato ochinan. 🔷 17 de maná: 4 ahora y 13 durante los 3 turnos siguientes.
 f4875 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4875 Slime venenoso hp=38.050 mp=20.363 en=0.000
@@ -9211,7 +9211,7 @@ f4879 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4880 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4880 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4881 LOG A Agirato ochinan se le acaba Lento.
-f4881 Agirato ochinan hp=155.217 mp=36.500 en=30.425
+f4881 Agirato ochinan hp=153.845 mp=36.500 en=30.425
 f4881 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4881 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4882 Slime venenoso hp=39.250 mp=20.495 en=0.000
@@ -9220,7 +9220,7 @@ f4883 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4883 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4883 PULSA Defender
 f4884 LOG Agirato ochinan se pone en guardia: recibe menos daño hasta su próximo turno. 🛡️
-f4884 Agirato ochinan hp=155.217 mp=36.500 en=15.425
+f4884 Agirato ochinan hp=153.845 mp=36.500 en=15.425
 f4884 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f4884 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f4885 Slime venenoso hp=39.250 mp=20.495 en=0.000
@@ -9723,7 +9723,7 @@ f5125 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f5126 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f5126 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f5127 LOG … 0,55 de daño en total: Agirato ochinan (0,13), Catalardio (0,16), Dasui (0,12), Daniel (0,13)  🛡️ Agirato ochinan, Catalardio, Daniel aguantan en guardia (menos daño).  Causa Veneno ×3.
-f5127 Agirato ochinan hp=155.083 mp=36.500 en=15.425
+f5127 Agirato ochinan hp=153.712 mp=36.500 en=15.425
 f5127 Catalardio hp=157.196 mp=24.620 en=31.275
 f5127 Dasui hp=178.416 mp=20.000 en=61.300
 f5127 Daniel hp=140.723 mp=20.000 en=16.025
@@ -9832,7 +9832,7 @@ f5177 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f5178 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f5178 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f5179 LOG … 0,56 de daño en total: Agirato ochinan (0,21), Catalardio (0,13), Dasui (0,09), Daniel (0,13)  🛡️ Agirato ochinan, Catalardio, Daniel aguantan en guardia (menos daño).
-f5179 Agirato ochinan hp=154.869 mp=36.500 en=15.425
+f5179 Agirato ochinan hp=153.498 mp=36.500 en=15.425
 f5179 Catalardio hp=157.062 mp=24.620 en=31.275
 f5179 Dasui hp=178.326 mp=20.000 en=61.300
 f5179 Daniel hp=140.596 mp=20.000 en=16.025
@@ -9953,7 +9953,7 @@ f5235 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f5236 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f5236 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f5237 LOG … 0,28 de daño en total: Agirato ochinan (0,13), Catalardio (0,15), Dasui (0), Daniel (0)  🛡️ Agirato ochinan, Catalardio, Daniel aguantan en guardia (menos daño).  Causa Pegajoso, Lento ×2.
-f5237 Agirato ochinan hp=154.740 mp=36.500 en=15.425
+f5237 Agirato ochinan hp=153.369 mp=36.500 en=15.425
 f5237 Catalardio hp=156.915 mp=24.620 en=31.275
 f5237 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f5237 Slime venenoso hp=38.050 mp=20.363 en=0.000
@@ -10118,7 +10118,7 @@ f5315 Dasui hp=178.326 mp=20.000 en=46.300
 f5315 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f5315 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f5316 LOG … 0,46 de daño en total: Agirato ochinan (0,14), Catalardio (0,15), Dasui (0), Daniel (0,16)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Débil ×2.
-f5316 Agirato ochinan hp=154.596 mp=36.500 en=15.425
+f5316 Agirato ochinan hp=153.225 mp=36.500 en=15.425
 f5316 Catalardio hp=156.768 mp=24.620 en=31.275
 f5316 Daniel hp=140.433 mp=20.000 en=16.025
 f5316 Slime venenoso hp=39.250 mp=20.495 en=0.000
@@ -10296,7 +10296,7 @@ f5401 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f5402 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f5402 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f5403 LOG … 1,69 de daño en total: Agirato ochinan (0,65), Catalardio (0,67), Dasui (0,38), Daniel (0)  🛡️ Agirato ochinan, Catalardio, Dasui, Daniel aguantan en guardia (menos daño).
-f5403 Agirato ochinan hp=153.949 mp=36.500 en=15.425
+f5403 Agirato ochinan hp=152.578 mp=36.500 en=15.425
 f5403 Catalardio hp=156.102 mp=24.620 en=31.275
 f5403 Dasui hp=177.947 mp=20.000 en=46.300
 f5403 Slime venenoso hp=39.250 mp=20.495 en=0.000
@@ -10460,7 +10460,7 @@ f5481 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f5482 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f5482 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f5483 LOG Agirato ochinan recupera 10,88 de maná. 🔷
-f5483 Agirato ochinan hp=150.949 mp=36.500 en=15.425
+f5483 Agirato ochinan hp=149.578 mp=36.500 en=15.425
 f5483 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f5483 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f5484 Slime venenoso hp=39.250 mp=20.495 en=0.000
@@ -10481,7 +10481,7 @@ f5490 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f5490 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f5491 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f5491 Slime venenoso hp=38.050 mp=20.363 en=0.000
-f5491 PULSA _objeto_box: Agirato ochinan  (151/200 ♥  37/37 🔷)
+f5491 PULSA _objeto_box: Agirato ochinan  (150/200 ♥  37/37 🔷)
 f5492 LOG Daniel sufre 3 de daño por ☠ 3.0.
 f5492 Daniel hp=137.433 mp=20.000 en=16.025
 f5492 Slime venenoso hp=39.250 mp=20.495 en=0.000
@@ -10504,7 +10504,7 @@ f5499 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f5499 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f5500 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f5500 Slime venenoso hp=38.050 mp=20.363 en=0.000
-f5500 PULSA _objeto_box: Agirato ochinan  (151/200 ♥  37/37 🔷)
+f5500 PULSA _objeto_box: Agirato ochinan  (150/200 ♥  37/37 🔷)
 f5501 LOG Daniel le da Poción de maná menor +3 a Agirato ochinan. 🔷 31 de maná: 6 ahora y 25 durante los 4 turnos siguientes.
 f5501 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f5501 Slime venenoso hp=38.050 mp=20.363 en=0.000
@@ -11000,7 +11000,7 @@ f5739 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f5740 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f5740 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f5741 LOG … 0,77 de daño en total: Agirato ochinan (0,21), Catalardio (0,18), Dasui (0,15), Daniel (0,23)  🛡️ Catalardio, Dasui aguantan en guardia (menos daño).  Causa Pegajoso ×2.
-f5741 Agirato ochinan hp=150.741 mp=36.500 en=15.425
+f5741 Agirato ochinan hp=149.370 mp=36.500 en=15.425
 f5741 Catalardio hp=152.923 mp=24.620 en=16.275
 f5741 Dasui hp=177.797 mp=20.000 en=31.300
 f5741 Daniel hp=137.200 mp=20.000 en=16.025
@@ -11121,7 +11121,7 @@ f5797 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f5798 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f5798 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f5799 LOG … 0,93 de daño en total: Agirato ochinan (0,21), Catalardio (0,14), Dasui (0,13), Daniel (0,44)  🛡️ Catalardio, Dasui aguantan en guardia (menos daño).  Causa Débil ×3, Veneno ×2.
-f5799 Agirato ochinan hp=150.533 mp=36.500 en=15.425
+f5799 Agirato ochinan hp=149.162 mp=36.500 en=15.425
 f5799 Catalardio hp=152.780 mp=24.620 en=16.275
 f5799 Dasui hp=177.667 mp=20.000 en=31.300
 f5799 Daniel hp=136.755 mp=20.000 en=16.025
@@ -11505,7 +11505,7 @@ f5984 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f5985 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f5985 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f5986 LOG … 2,33 de daño en total: Agirato ochinan (0,62), Catalardio (0), Dasui (0,24), Daniel (1,47)  🛡️ Catalardio, Dasui aguantan en guardia (menos daño).  Causa Pegajoso.
-f5986 Agirato ochinan hp=149.917 mp=36.500 en=15.425
+f5986 Agirato ochinan hp=148.545 mp=36.500 en=15.425
 f5986 Dasui hp=177.305 mp=20.000 en=31.300
 f5986 Daniel hp=134.851 mp=20.000 en=16.025
 f5986 Slime venenoso hp=39.250 mp=20.495 en=0.000
@@ -11701,7 +11701,7 @@ f6075 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f6076 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f6076 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f6077 LOG Agirato ochinan recupera 10,88 de maná. 🔷
-f6077 Agirato ochinan hp=146.917 mp=36.500 en=15.425
+f6077 Agirato ochinan hp=145.545 mp=36.500 en=15.425
 f6077 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f6077 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f6078 Slime venenoso hp=39.250 mp=20.495 en=0.000
@@ -11722,9 +11722,9 @@ f6084 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f6084 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f6085 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f6085 Slime venenoso hp=38.050 mp=20.363 en=0.000
-f6085 PULSA _objeto_box: Agirato ochinan  (147/200 ♥)
+f6085 PULSA _objeto_box: Agirato ochinan  (146/200 ♥)
 f6086 LOG Agirato ochinan se bebe Poción media. ✚ 114 de vida: 38 ahora y 76 durante los 2 turnos siguientes.
-f6086 Agirato ochinan hp=184.911 mp=36.500 en=15.425
+f6086 Agirato ochinan hp=183.539 mp=36.500 en=15.425
 f6086 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f6086 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f6087 Slime venenoso hp=39.250 mp=20.495 en=0.000
@@ -11920,7 +11920,7 @@ f6180 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f6181 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f6181 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f6182 LOG … 19,13 de daño en total: Agirato ochinan (6,21), Catalardio (4,9), Dasui (3,15), Daniel (4,88)  🛡️ Catalardio, Dasui, Daniel aguantan en guardia (menos daño).  Causa Quemadura.
-f6182 Agirato ochinan hp=178.702 mp=36.500 en=15.425
+f6182 Agirato ochinan hp=177.331 mp=36.500 en=15.425
 f6182 Catalardio hp=147.741 mp=24.620 en=16.275
 f6182 Dasui hp=171.153 mp=20.000 en=16.300
 f6182 Daniel hp=126.975 mp=20.000 en=1.025
@@ -12338,7 +12338,7 @@ f6382 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f6382 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f6382 PULSA Pasar
 f6383 LOG … 1,11 de daño en total: Agirato ochinan (0,22), Catalardio (0,2), Dasui (0,15), Daniel (0,54)  🛡️ Catalardio, Dasui aguantan en guardia (menos daño).  Causa Veneno ×2, Pegajoso ×7.
-f6383 Agirato ochinan hp=178.480 mp=36.500 en=15.425
+f6383 Agirato ochinan hp=177.109 mp=36.500 en=15.425
 f6383 Catalardio hp=144.543 mp=24.620 en=1.275
 f6383 Dasui hp=171.003 mp=20.000 en=16.300
 f6383 Daniel hp=121.977 mp=20.000 en=18.525
@@ -12477,7 +12477,7 @@ f6448 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f6449 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f6449 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f6450 LOG … 1,17 de daño en total: Agirato ochinan (0,24), Catalardio (0,2), Dasui (0,15), Daniel (0,57)  🛡️ Catalardio, Dasui aguantan en guardia (menos daño).  Causa Pegajoso ×6, Veneno ×4.
-f6450 Agirato ochinan hp=178.235 mp=36.500 en=15.425
+f6450 Agirato ochinan hp=176.864 mp=36.500 en=15.425
 f6450 Catalardio hp=144.339 mp=24.620 en=1.275
 f6450 Dasui hp=170.853 mp=20.000 en=16.300
 f6450 Daniel hp=121.409 mp=20.000 en=18.525
@@ -12631,7 +12631,7 @@ f6521 Dasui hp=167.853 mp=20.000 en=1.300
 f6521 Slime venenoso hp=39.250 mp=20.495 en=0.000
 f6521 Slime venenoso hp=38.050 mp=20.363 en=0.000
 f6522 LOG … 0,97 de daño en total: Agirato ochinan (0,19), Catalardio (0,15), Dasui (0,09), Daniel (0,54)  🛡️ Catalardio, Dasui aguantan en guardia (menos daño).  Causa Pegajoso.
-f6522 Agirato ochinan hp=178.050 mp=36.500 en=15.425
+f6522 Agirato ochinan hp=176.678 mp=36.500 en=15.425
 f6522 Catalardio hp=144.187 mp=24.620 en=1.275
 f6522 Dasui hp=167.765 mp=20.000 en=1.300
 f6522 Daniel hp=120.867 mp=20.000 en=18.525

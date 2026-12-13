@@ -33,6 +33,7 @@ static func tras_golpe(p, spell: SpellData, q: Combatant, obj: Combatant, dmg: f
 		_dano(p, q, obj, d_e * spell.filo_a_la_vista, "☀ A la vista")
 	# GOLPE EN LA OSCURIDAD
 	if spell.filo_verdadero > 0.0 and dmg > 0.0 and obj.is_alive() and obj.has_status(StatusEffects.Id.CEGUERA):
+		p.efectos.verdadero.aparte(obj, dmg * spell.filo_verdadero)   # (13/12) su numero, debajo del golpe
 		_dano(p, q, obj, dmg * spell.filo_verdadero, "🌑 Golpe en la oscuridad (daño verdadero)")
 	# SIN AVISAR
 	if spell.filo_sin_avisar > 0:

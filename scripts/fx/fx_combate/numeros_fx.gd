@@ -18,6 +18,7 @@ const T_NUMERO := 0.65
 const SUBIDA_NUMERO := 26.0
 const RETRASO_CRIT := 0.05   # el critico entra un pelin tarde para que se lea antes el impacto
 var _pool: Array[Label] = []            # Labels reciclados: nada de crear nodos por frame
+const _TEstilo = preload("res://scripts/fx/fx_combate/estilo_numeros.gd")   # (13/12) el del Vacio y el del daño verdadero
 const COLOR_CURA := Color(0.45, 1.0, 0.55)
 const COLOR_FALLO := Color(1.0, 1.0, 1.0)   # el «FALLO» de un golpe que no entra (ver _soltar_numero_de)
 
@@ -35,6 +36,7 @@ func _soltar_numero_de(ev: Dictionary) -> void:
 	var crit: bool = bool(ev["crit"])
 	var evadido: bool = bool(ev["evadido"])
 	var lbl: Label = _coger_numero()
+	var dentro: float = 0.0
 	if evadido:
 		# EL GOLPE QUE NO ENTRA (15/10, lo pidio el usuario): «FALLO», en BLANCO y del tamaño de un golpe normal, como un
 		# numero mas. Antes era «FALLA» gris azulado y mas pequeño, y entre el gesto de apartarse no se veia. Una sola
@@ -49,9 +51,11 @@ func _soltar_numero_de(ev: Dictionary) -> void:
 		lbl.add_theme_color_override("font_color", COLOR_CURA)
 		lbl.add_theme_font_size_override("font_size", 22)
 	else:
+		# (13/12) EL DAÑO VERDADERO sale debajo, en el suyo: lo que ya iba dentro del golpe se le quita a este (dano_verdadero.gd)
+		dentro = minf(float(ev.get("verdadero_dentro", 0.0)), maxf(float(ev["dmg"]), 0.0))
 		# Con DOS DECIMALES, igual que el log y que los numeros de dentro de las barras: si el
 		# numero que vuela dice 134 y la barra dice 134.42, parecen dos cuentas distintas.
-		lbl.text = Preferencias.fijo(maxf(float(ev["dmg"]), 0.0), 2)   # con el ajuste de decimales
+		lbl.text = Preferencias.fijo(maxf(float(ev["dmg"]), 0.0) - dentro, 2)   # con el ajuste de decimales
 		if crit:
 			lbl.text += "!"
 		# LA DEBILIDAD ELEMENTAL, con flecha y no con otro "!": el "!" ya es del critico y dos
@@ -72,6 +76,8 @@ func _soltar_numero_de(ev: Dictionary) -> void:
 		var col_n: Color = color_numero.call(ev) if color_numero.is_valid() else Color(0, 0, 0, 0)
 		lbl.add_theme_color_override("font_color", col_n if col_n.a > 0.0 else ev["color"])
 		lbl.add_theme_font_size_override("font_size", 28 if crit else 19)
+		if int(ev.get("elem", 0)) == Elementos.Elemento.VACIO and col_n.a <= 0.0:
+			_TEstilo.vacio(lbl)
 
 	# El sitio: SOBRE LA FIGURA que lo come, en su tercio alto, no pegado a su borde de arriba
 	# (naciendo en el borde y subiendo 26 px, los de la fila de arriba se salian de la pantalla).
@@ -102,9 +108,25 @@ func _soltar_numero_de(ev: Dictionary) -> void:
 	lbl.visible = true
 	_fx._numeros.append({"lbl": lbl, "t": -(RETRASO_CRIT if crit else 0.0),
 		"x": lbl.position.x, "y": lbl.position.y, "crit": crit})
+	var verdadero: float = 0.0 if evadido else dentro + float(ev.get("verdadero_aparte", 0.0))
+	if verdadero >= 0.005:
+		_soltar_verdadero(verdadero, crit, lbl.position)
 	# Techo: si se pasa, el mas viejo se recicla en vez de dejar la pantalla llena.
 	while _fx._numeros.size() > MAX_NUMEROS:
 		_soltar_numero(_fx._numeros.pop_front())
+
+
+# EL DEL DAÑO VERDADERO (13/12, el jefe: "por separado y debajo"), pegado bajo el del golpe que lo trae y subiendo con el.
+func _soltar_verdadero(d: float, crit: bool, arriba: Vector2) -> void:
+	var l: Label = _coger_numero()
+	var tam: int = 28 if crit else 19
+	l.text = Preferencias.fijo(d, 2)
+	_TEstilo.verdadero(l, tam)
+	l.position = arriba + Vector2(0.0, float(tam) + 2.0)
+	l.modulate.a = 1.0
+	l.scale = Vector2.ONE
+	l.visible = true
+	_fx._numeros.append({"lbl": l, "t": -(RETRASO_CRIT if crit else 0.0), "x": l.position.x, "y": l.position.y, "crit": false})
 
 
 # LA MARCA de un golpe (ev -> " ✱" o ""). La pone la pantalla del combate.
@@ -179,6 +201,7 @@ func _coger_numero() -> Label:
 	if not _pool.is_empty():
 		var l: Label = _pool.pop_back()
 		if is_instance_valid(l):
+			_TEstilo.limpio(l)
 			return l
 	var lbl := Label.new()
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE

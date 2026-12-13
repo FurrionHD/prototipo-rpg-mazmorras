@@ -96,6 +96,7 @@ func _resolver_golpes_hechizo(spell: SpellData, objetivo: Combatant, foco: float
 		_pantalla.efectos._fx_golpe(lanzador, objetivo, dmg, bool(res.get("crit", false)), false, elem,
 			_pantalla.efectos._estilo_hechizo(spell, elem, rebote, es_salpicon), peso, false, "",
 			AbilityData.Gesto.AUTO, null, 0, float(res.get("mult_elem", 1.0)))
+		_pantalla.efectos.verdadero.de_golpe(_mag._lanza(), objetivo, dmg, true, _mag.nodos_magia.fauces.parte_verdadera(spell, objetivo))   # (13/12)
 		if _mag._lanzador == null:
 			_pantalla.pasivas_mult._apuntar_dano(objetivo, dmg, _mag._lanza())   # contador oculto de Cazador
 		total += dmg
@@ -271,6 +272,7 @@ func _resolver_dispersa(spell: SpellData, foco: float, puntos: Array = [], dentr
 				estilo_b,
 				_pantalla.efectos._peso_hechizo(spell, float(t.escala)), false, "",
 				AbilityData.Gesto.AUTO, null, 0, float(res.get("mult_elem", 1.0)))
+			_pantalla.efectos.verdadero.de_golpe(_mag._lanza(), obj, dmg, true)   # (13/12) las runas de Daño final
 			if _mag._lanzador == null:
 				_pantalla.pasivas_mult._apuntar_dano(obj, dmg, _mag._lanza())   # contador oculto de Cazador
 			if not acc.has(obj):

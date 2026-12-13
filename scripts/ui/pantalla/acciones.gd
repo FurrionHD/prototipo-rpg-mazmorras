@@ -260,6 +260,7 @@ func _escudazo_basico(obj: Combatant) -> void:
 		return
 	obj.take_damage(result.damage)
 	_pantalla.efectos._fx_golpe(_pantalla._player, obj, result.damage, result.crit, false, Elementos.Elemento.NINGUNO, CombatFX.Estilo.ESCUDAZO)
+	_pantalla.efectos.verdadero.de_golpe(_pantalla._player, obj, result.damage, false)   # (13/12)
 	_pantalla.pasivas_mult._apuntar_dano(obj, result.damage, _pantalla._player)
 	_pantalla.salidas._dps_add("Escudazo de seguida", result.damage)
 	var txt: String = "%s remata con el escudo e inflige %s de daño." % [_pantalla._player.nombre, Mod._n(result.damage)]
@@ -331,6 +332,7 @@ func _golpe_basico(obj: Combatant, escala: float, nota: String, principal: bool,
 		_pantalla.efectos._fx_golpe(_pantalla._player, obj, result.damage, result.crit, false,
 			_pantalla._player.imbue_elemento if float(result.get("dmg_imbue", 0.0)) > 0.0 \
 			else Elementos.Elemento.NINGUNO, estilo_bas, 1.0, false, "", AbilityData.Gesto.AUTO, null, semilla_fx)
+		_pantalla.efectos.verdadero.de_golpe(_pantalla._player, obj, result.damage, false)   # (13/12) las runas de Daño final
 		_pantalla.pasivas_mult._apuntar_dano(obj, result.damage, _pantalla._player)   # contador oculto de Cazador
 		_pantalla.pasivas_golpe._pasiva_al_golpearle(obj, _pantalla._player, result.damage)
 		_pantalla.habilidades.tiro.clavar(_pantalla._player, obj)   # (03/12) la flecha se queda clavada
