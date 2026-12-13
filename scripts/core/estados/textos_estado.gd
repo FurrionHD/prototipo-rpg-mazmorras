@@ -23,7 +23,7 @@ const NOMBRE_HABILIDAD := {
 # LA TABLA DE BONUS (06/11, pase de textos): [clave, etiqueta, articulo]. La comparten la ficha del chip
 # (Instance.resumen), el formato corto (efecto_legible) y la frase de los platos (efecto_frase).
 const BONUS_MULT := [
-	["atk_mult", "Ataque", "el"], ["def_mult", "Defensa", "la"], ["spd_mult", "Velocidad", "la"],
+	["atk_mult", "Ataque", "el"], ["def_mult", "Defensa", "la"], ["mdef_mult", "Defensa mágica", "la"], ["spd_mult", "Velocidad", "la"],
 	["hp_mult", "Vida máxima", "la"],
 	["dmg_taken_mult", "Daño recibido", "el"], ["heal_recv_mult", "Curación recibida", "la"],
 	["def_flat_mult", "Armadura", "la"], ["aggro_mult", "Atención de los enemigos", "la"],

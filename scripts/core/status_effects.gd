@@ -104,7 +104,8 @@ enum Id { VENENO, SANGRADO, QUEMADURA, LENTO, DEBIL, VULNERABLE, FORTALEZA, ATUR
 	FUERZA_ROBADA,
 	HOGUERA,
 	PACTO,
-	CRISTAL }
+	CRISTAL,
+	ROIDO }   # (13/12) Roído: tabla_estados_vacio.gd
 
 # Veneno: base de daño (nivel 1) + tope global de stacks. Cada stack DUPLICA el daño
 # (base x 2^(stacks-1)); las habilidades/enemigos capan a que stack llegan. PROVISIONAL.
@@ -367,7 +368,7 @@ const PLATO_TURNOS := int(PLATO_SEGUNDOS)
 # ver los get(...) del motor). 'turns' = duracion base por defecto; 'dot' = es DoT;
 # 'dot_default' = magnitud por defecto si el aplicador no pasa una (util para dev).
 const _TTablaEstados = preload("res://scripts/core/estados/tabla_estados.gd")   # el catalogo
-static var _defs: Dictionary = _TTablaEstados.DEFS
+static var _defs: Dictionary = _TTablaEstados.DEFS.merged(preload("res://scripts/core/estados/tabla_estados_vacio.gd").DEFS)   # (13/12) los del Vacío, aparte
 
 
 # Definicion (Dictionary) de un estado por su Id.
@@ -617,7 +618,7 @@ class Instance extends RefCounted:
 	# 1.0 si el estado no modifica stats (DoT/stun). Para el label y comparar niveles.
 	func base_stat_mult() -> float:
 		for k in ["atk_mult", "def_mult", "spd_mult",
-				"dmg_taken_mult", "heal_recv_mult", "def_flat_mult", "aggro_mult"]:
+				"dmg_taken_mult", "heal_recv_mult", "def_flat_mult", "aggro_mult", "mdef_mult"]:
 			if d.has(k):
 				return mult_override if mult_override > 0.0 else float(d.get(k, 1.0))
 		return 1.0

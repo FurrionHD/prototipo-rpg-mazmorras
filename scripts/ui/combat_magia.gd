@@ -428,7 +428,11 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 			# sale DEL PRINCIPAL, no de tu mano. Si reparte IGUAL a todos (Rocío, Torrente), si
 			# es que has barrido a todo el mundo, y entonces cada ola sale de ti.
 			var reparte_igual: bool = spell.alcance == SpellData.Alcance.TODOS or en_mapa
-			for t in (reparto_mapa if en_mapa else _pantalla.objetivos._objetivos_area(spell, obj)):
+			if spell.engendros > 0 and en_mapa:   # (13/12) Fauces del Vacío: los mordiscos repartidos
+				res_area = nodos_magia.fauces.engendros(spell, reparto_mapa, foco)
+				for r_e in res_area:
+					tocados.append(r_e.c)
+			for t in ([] if spell.engendros > 0 and en_mapa else (reparto_mapa if en_mapa else _pantalla.objetivos._objetivos_area(spell, obj))):
 				var de: Combatant = null if (reparte_igual or t.c == obj) else obj
 				res_area.append(golpes_magia._resolver_golpes_hechizo(spell, t.c, foco, float(t.escala),
 					true, de))

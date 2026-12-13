@@ -137,7 +137,7 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 				return ""
 			return "Dura un %s menos de turnos, redondeando (con Dura más, 6 → 4)." % _pct(1.0 - d.deb_turnos_mult)
 		"deb_vulnerable":
-			return "Además del Débil, le causa Vulnerable (Defensa −20 %)." if d.deb_vulnerable else ""
+			return "Además del Débil, le causa Vulnerable (Defensa y Defensa mágica −20 %)." if d.deb_vulnerable else ""
 		"deb_roba":
 			return "El aliado que golpea a un enemigo con Débil gana Fuerza robada (Ataque +5 %) durante 2 turnos. Hasta un máximo de 3 acumulaciones." if d.deb_roba else ""
 		"deb_quita":
@@ -145,7 +145,7 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"deb_campo":
 			if not d.deb_campo:
 				return ""
-			return "El círculo se queda en el suelo mientras dura el efecto: los enemigos que estén dentro tienen Vulnerable (Defensa −20 %), y al salir lo pierden."
+			return "El círculo se queda en el suelo mientras dura el efecto: los enemigos que estén dentro tienen Vulnerable (Defensa y Defensa mágica −20 %), y al salir lo pierden."
 		"deb_recibe":
 			return "El daño de cualquier tipo que reciben los enemigos dentro del campo aumenta en un %s." % _pct(d.deb_recibe)
 		"deb_cargas", "deb_puas_dano":

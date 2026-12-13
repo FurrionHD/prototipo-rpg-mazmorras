@@ -4,7 +4,7 @@
 #  como SpellData. En la ficha valen "apagado"; los enciende un nodo (Mejoras) y los lee scripts/ui/magia/nodos_mar_brasas.gd
 #  (y Geiser, ademas, hechizos_mapa.reparto_hechizo).
 # ============================================================
-extends Resource
+extends "res://scripts/items/magia/campos_fauces.gd"   # (13/12) los de Fauces del Vacío
 
 # --- MAR DE BRASAS ---
 # GEISER: al mas cercano de dentro de la franja (el primero del reparto) le sale ademas un chorro: su golpe x(1 + esto).

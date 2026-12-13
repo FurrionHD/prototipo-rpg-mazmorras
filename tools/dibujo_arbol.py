@@ -243,6 +243,10 @@ def _caja(d, x, y, nodo, color, alto):
     return (x + W_CAJA // 2, y, x + W_CAJA // 2, y + alto)   # arriba y abajo (centro)
 
 
+import dibujo_arbol_fauces as _FAUCES  # noqa: E402  (13/12) cada propuesta nueva en SU archivo
+PROPUESTAS.update(_FAUCES.PROPUESTAS)
+
+
 def dibujar(clave):
     p = PROPUESTAS[clave]
     cols = 4

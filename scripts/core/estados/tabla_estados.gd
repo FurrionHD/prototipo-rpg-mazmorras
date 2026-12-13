@@ -47,7 +47,7 @@ static var DEFS: Dictionary = {
 	},
 	StatusEffects.Id.VULNERABLE: {   # debuff de defensa (recibe mas daño)
 		"id": StatusEffects.Id.VULNERABLE, "nombre": "Vulnerable", "icono": "🔻", "color": Color(0.9, 0.3, 0.5),
-		"turns": 3, "def_mult": 0.80,
+		"turns": 3, "def_mult": 0.80, "mdef_mult": 0.80,   # (13/12, el jefe) baja las DOS defensas
 		"debuff": true,
 		"descripcion": "La guardia se ha abierto y todo entra más hondo.",
 	},

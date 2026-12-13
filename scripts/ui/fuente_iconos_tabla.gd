@@ -175,4 +175,5 @@ const TABLA := {
 	"⚓": "firme",
 	"⛰": "afianzado",
 	"📏": "distancia",
+	"🧿": "roido",
 }

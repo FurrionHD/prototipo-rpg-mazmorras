@@ -20,6 +20,22 @@ ICONOS = [
         "....olo.....",
         ".....oo.....",
     ), {'a': (12, 6, 26), 'w': (200, 210, 255)}),
+    # (13/12) ROIDO (Vacío que roe, Fauces del Vacío; el jefe eligio la C): un escudo violeta roto por el Vacio, con la raja y
+    # su estrella en medio. Baja la Defensa magica.
+    ("roido", "Roido", VIOLETA, (
+        "oooooooooooo",
+        "olllllllllo.",
+        "olmmmmoammo.",
+        "olmmmoaammo.",
+        "olmmoaaaamo.",
+        "olmoaawaamo.",
+        "olmmoaaamdo.",
+        ".olmmoamdo..",
+        ".olmmmomdo..",
+        "..olmmmdo...",
+        "...olmdo....",
+        "....ooo.....",
+    ), {'a': (12, 6, 26), 'w': (200, 210, 255)}),
 ]
 
-EMOJI = {"🕳": "vacio"}
+EMOJI = {"🕳": "vacio", "🧿": "roido"}

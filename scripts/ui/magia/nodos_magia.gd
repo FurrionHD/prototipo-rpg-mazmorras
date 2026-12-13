@@ -36,6 +36,8 @@ const _TNodosVoragine = preload("res://scripts/ui/magia/nodos_voragine.gd")
 var voragine: _TNodosVoragine   # (11/12) los de la Voragine de sombra (Dos pozos, el pozo que se queda, Escupe)
 const _TNodosShock = preload("res://scripts/ui/magia/nodos_shock.gd")
 const _TNodosTormenta = preload("res://scripts/ui/magia/nodos_tormenta.gd")
+const _TNodosFauces = preload("res://scripts/ui/magia/nodos_fauces.gd")
+var fauces: _TNodosFauces   # (13/12) los de Fauces del Vacío (Devorar, Bestia entera, los engendros, Hambre...)
 var tormenta: _TNodosTormenta   # (13/12) los de la Tormenta (el vendaval, la nube que se queda, el Rayo mayor)
 var shock: _TNodosShock   # (13/12) los del Shock termico fulminante (el shock, el tercer golpe, el Cristal)
 var _mag:
@@ -62,6 +64,7 @@ func _init(pantalla: Pantalla) -> void:
 	voragine = _TNodosVoragine.new(pantalla)
 	shock = _TNodosShock.new(pantalla)
 	tormenta = _TNodosTormenta.new(pantalla)
+	fauces = _TNodosFauces.new(pantalla)
 
 
 func _lanza() -> Combatant:
@@ -76,6 +79,7 @@ func empezar(spell: SpellData, reparto: Array) -> void:
 	pulso.empezar(spell, reparto)
 	poco.empezar(spell)
 	venablo.empezar(spell)
+	fauces.empezar(spell, reparto)   # (13/12) Devorar: la grieta se traga lo bueno antes del mordisco
 	if spell.racha_quemados > 0.0:
 		var n: int = 0
 		for t in reparto:
@@ -86,7 +90,7 @@ func empezar(spell: SpellData, reparto: Array) -> void:
 
 # Lo que multiplica ESTE golpe a 'o'. Se mira ANTES de pegarle.
 func mult_golpe(spell: SpellData, o: Combatant) -> float:
-	var m: float = _racha * _crece * pulso.mult(spell, o) * poco.mult(spell, o) * mar.mult(spell, o) * venablo.mult(spell, o) * estallido.mult(spell, o) * voragine.mult(spell, o) * shock.mult(spell, o)
+	var m: float = _racha * _crece * pulso.mult(spell, o) * poco.mult(spell, o) * mar.mult(spell, o) * venablo.mult(spell, o) * estallido.mult(spell, o) * voragine.mult(spell, o) * shock.mult(spell, o) * fauces.mult(spell, o)
 	if spell.contra_estado >= 0 and spell.contra_estado_mult > 0.0 and o.has_status(spell.contra_estado):
 		m *= 1.0 + spell.contra_estado_mult
 	_tenia_rayo = o.has_status(StatusEffects.Id.RAYO)
@@ -97,6 +101,7 @@ func mult_golpe(spell: SpellData, o: Combatant) -> float:
 # PARAISO DEL MAZON (su Electrizado lo deja mas facil de controlar).
 func tras_golpe(spell: SpellData, o: Combatant, dmg: float = 0.0) -> void:
 	venablo.tras_golpe(spell, o)   # (11/12) Carga de aturdido; cuenta tambien la lanza que remata (Trueno final)
+	fauces.tras_golpe(spell, o)   # (13/12) Arrastrar, Rugido, Vacío que roe; y si cae, el maná y el Hambre
 	if not o.is_alive():
 		return
 	if spell.espasmo > 0 and _tenia_rayo and not o.es_inmune(StatusEffects.Id.ATURDIDO):
@@ -286,6 +291,7 @@ func tras_hechizo(spell: SpellData, obj: Combatant, tocados: Array, punto: Varia
 	if en_mapa and punto is Vector2:
 		_barrida(spell, punto, tocados)
 		_marea_que_junta(spell, punto, vivos)
+		fauces.tras_hechizo(spell, punto, vivos)   # (13/12) Arrastrar al agujero
 	# SALE DOS VECES: la segunda, gratis y sobre el mismo sitio (y no vuelve a salir doble).
 	if spell.doble_prob > 0.0 and not _doblando and randf() < spell.doble_prob and not _mag._rivales().is_empty():
 		_pantalla._log_extra("✨ ¡%s sale dos veces!" % spell.nombre)

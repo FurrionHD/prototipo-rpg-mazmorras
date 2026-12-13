@@ -181,6 +181,9 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		# --- EL SHOCK TERMICO FULMINANTE (nodos_shock.gd). «El shock»: el golpe de agua sobre la Quemadura (elements.gd).
 		"vendaval", "supercelula", "agua_no_se_va", "trueno_mojado", "rayo_mayor", "elemento_mix":
 			return _TTormenta.frase(c, a, d)   # (13/12) la Tormenta
+		"devorar", "devorar_pct", "arrastra_derribo", "traga_mana", "traga_mana_tope", "bestia_ignora", "bestia_verdadero", \
+				"rugido_cargas", "rugido_prob", "engendros", "olfato", "hambre", "manada", "manada_tope", "roe_prob", "roe_turnos":
+			return load("res://scripts/ui/arbol/texto_fauces.gd").frase(c, a, d)   # (13/12) Fauces del Vacío
 		"shock_mult":
 			if d.shock_mult <= 0.0:
 				return ""

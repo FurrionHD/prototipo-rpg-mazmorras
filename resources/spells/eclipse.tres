@@ -1,6 +1,331 @@
 [gd_resource type="Resource" script_class="SpellData" format=3]
 
 [ext_resource type="Script" path="res://scripts/items/spell_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/nodo_mejora.gd" id="nodo_mejora"]
+
+[sub_resource type="Resource" id="NM_ecl_devorar"]
+script = ExtResource("nodo_mejora")
+id = &"devorar"
+nombre = "Devorar"
+descripcion = "Lo primero que entra por la grieta es lo que les protegía."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"engendros"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"devorar": ["set", 2], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ecl_engendros"]
+script = ExtResource("nodo_mejora")
+id = &"engendros"
+nombre = "Engendros"
+descripcion = "No una bestia: muchas pequeñas, y por todos lados."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"devorar"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"engendros": ["set", 7], "dano_base": ["mult", 1.2], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ecl_arrastrar_al_agujero"]
+script = ExtResource("nodo_mejora")
+id = &"arrastrar_al_agujero"
+nombre = "Arrastrar al agujero"
+descripcion = "Lo que muerde, se lo lleva hacia abajo."
+padres = Array[StringName]([&"devorar"])
+excluye = Array[StringName]([&"lo_que_se_traga"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"arrastra_derribo": ["set", 2], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ecl_lo_que_se_traga"]
+script = ExtResource("nodo_mejora")
+id = &"lo_que_se_traga"
+nombre = "Lo que se traga, alimenta"
+descripcion = "Lo que cae en el agujero no se pierde: vuelve a ti."
+padres = Array[StringName]([&"devorar"])
+excluye = Array[StringName]([&"arrastrar_al_agujero"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"traga_mana": ["set", 0.1], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ecl_bestia_entera"]
+script = ExtResource("nodo_mejora")
+id = &"bestia_entera"
+nombre = "Bestia entera"
+descripcion = "Sale entera, y no hay armadura que la frene."
+padres = Array[StringName]([&"arrastrar_al_agujero", &"lo_que_se_traga"])
+excluye = Array[StringName]([&"rugido_del_vacio"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"bestia_ignora": ["set", 0.3], "bestia_verdadero": ["set", 0.2], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ecl_rugido_del_vacio"]
+script = ExtResource("nodo_mejora")
+id = &"rugido_del_vacio"
+nombre = "Rugido del Vacío"
+descripcion = "Antes del mordisco se oye. Y con oírlo basta."
+padres = Array[StringName]([&"arrastrar_al_agujero", &"lo_que_se_traga"])
+excluye = Array[StringName]([&"bestia_entera"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"rugido_cargas": ["set", 3], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ecl_vacio_que_roe_a"]
+script = ExtResource("nodo_mejora")
+id = &"vacio_que_roe_a"
+nombre = "Vacío que roe"
+descripcion = "Lo que toca el Vacío ya no protege igual."
+padres = Array[StringName]([&"bestia_entera", &"rugido_del_vacio"])
+excluye = Array[StringName]([&"mas_alcance_a", &"circulo_mas_grande_a"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"roe_prob": ["set", 0.5], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ecl_mas_alcance_a"]
+script = ExtResource("nodo_mejora")
+id = &"mas_alcance_a"
+nombre = "Más alcance"
+descripcion = "La grieta se abre más lejos."
+padres = Array[StringName]([&"bestia_entera", &"rugido_del_vacio"])
+excluye = Array[StringName]([&"vacio_que_roe_a", &"circulo_mas_grande_a"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"forma_rango": ["set", 283.0], "potencia": ["presupuesto", 0.875], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ecl_circulo_mas_grande_a"]
+script = ExtResource("nodo_mejora")
+id = &"circulo_mas_grande_a"
+nombre = "Círculo más grande"
+descripcion = "El agujero se hace más grande."
+padres = Array[StringName]([&"bestia_entera", &"rugido_del_vacio"])
+excluye = Array[StringName]([&"vacio_que_roe_a", &"mas_alcance_a"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"forma_radio": ["add", 17.5], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ecl_hambre"]
+script = ExtResource("nodo_mejora")
+id = &"hambre"
+nombre = "Hambre"
+descripcion = "Lo que muere ahí dentro no se queda quieto."
+padres = Array[StringName]([&"engendros"])
+excluye = Array[StringName]([&"olfato"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"hambre": ["set", true], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ecl_olfato"]
+script = ExtResource("nodo_mejora")
+id = &"olfato"
+nombre = "Olfato"
+descripcion = "Huelen la sangre antes que nadie."
+padres = Array[StringName]([&"engendros"])
+excluye = Array[StringName]([&"hambre"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"olfato": ["set", true], "potencia": ["presupuesto", 0.875], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ecl_las_grietas_no_se_cierran"]
+script = ExtResource("nodo_mejora")
+id = &"las_grietas_no_se_cierran"
+nombre = "Las grietas no se cierran"
+descripcion = "Se quedan abiertas, y algo sigue mirando desde dentro."
+padres = Array[StringName]([&"hambre", &"olfato"])
+excluye = Array[StringName]([&"manada"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"suelo_turnos": ["set", 2], "suelo_dano": ["set", 0.3], "potencia": ["presupuesto", 0.125], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ecl_manada"]
+script = ExtResource("nodo_mejora")
+id = &"manada"
+nombre = "Manada"
+descripcion = "Donde muerde uno, muerden todos."
+padres = Array[StringName]([&"hambre", &"olfato"])
+excluye = Array[StringName]([&"las_grietas_no_se_cierran"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"manada": ["set", 0.1], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ecl_vacio_que_roe_b"]
+script = ExtResource("nodo_mejora")
+id = &"vacio_que_roe_b"
+nombre = "Vacío que roe"
+descripcion = "Lo que toca el Vacío ya no protege igual."
+padres = Array[StringName]([&"las_grietas_no_se_cierran", &"manada"])
+excluye = Array[StringName]([&"mas_alcance_b", &"circulo_mas_grande_b"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"roe_prob": ["set", 0.5], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ecl_mas_alcance_b"]
+script = ExtResource("nodo_mejora")
+id = &"mas_alcance_b"
+nombre = "Más alcance"
+descripcion = "La grieta se abre más lejos."
+padres = Array[StringName]([&"las_grietas_no_se_cierran", &"manada"])
+excluye = Array[StringName]([&"vacio_que_roe_b", &"circulo_mas_grande_b"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"forma_rango": ["set", 283.0], "potencia": ["presupuesto", 0.875], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ecl_circulo_mas_grande_b"]
+script = ExtResource("nodo_mejora")
+id = &"circulo_mas_grande_b"
+nombre = "Círculo más grande"
+descripcion = "El agujero se hace más grande."
+padres = Array[StringName]([&"las_grietas_no_se_cierran", &"manada"])
+excluye = Array[StringName]([&"vacio_que_roe_b", &"mas_alcance_b"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"forma_radio": ["add", 17.5], "potencia": ["presupuesto", 0.625], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ecl_linea_6"]
+script = ExtResource("nodo_mejora")
+id = &"linea_6"
+nombre = "Nivel 6"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"vacio_que_roe_a", &"mas_alcance_a", &"circulo_mas_grande_a", &"vacio_que_roe_b", &"mas_alcance_b", &"circulo_mas_grande_b"])
+excluye = Array[StringName]([])
+nivel_min = 6
+dominio = 1500
+oro = 1024000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ecl_linea_7"]
+script = ExtResource("nodo_mejora")
+id = &"linea_7"
+nombre = "Nivel 7"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_6"])
+excluye = Array[StringName]([])
+nivel_min = 7
+dominio = 1800
+oro = 1638000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ecl_linea_8"]
+script = ExtResource("nodo_mejora")
+id = &"linea_8"
+nombre = "Nivel 8"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_7"])
+excluye = Array[StringName]([])
+nivel_min = 8
+dominio = 2100
+oro = 2621000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ecl_linea_9"]
+script = ExtResource("nodo_mejora")
+id = &"linea_9"
+nombre = "Nivel 9"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_8"])
+excluye = Array[StringName]([])
+nivel_min = 9
+dominio = 2400
+oro = 4194000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ecl_linea_10"]
+script = ExtResource("nodo_mejora")
+id = &"linea_10"
+nombre = "Nivel 10"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_9"])
+excluye = Array[StringName]([])
+nivel_min = 10
+dominio = 2700
+oro = 6710000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ecl_linea_11"]
+script = ExtResource("nodo_mejora")
+id = &"linea_11"
+nombre = "Nivel 11"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_10"])
+excluye = Array[StringName]([])
+nivel_min = 11
+dominio = 3000
+oro = 10736000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ecl_linea_12"]
+script = ExtResource("nodo_mejora")
+id = &"linea_12"
+nombre = "Nivel 12"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_11"])
+excluye = Array[StringName]([])
+nivel_min = 12
+dominio = 3300
+oro = 17178000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ecl_linea_13"]
+script = ExtResource("nodo_mejora")
+id = &"linea_13"
+nombre = "Nivel 13"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_12"])
+excluye = Array[StringName]([])
+nivel_min = 13
+dominio = 3600
+oro = 27485000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ecl_linea_14"]
+script = ExtResource("nodo_mejora")
+id = &"linea_14"
+nombre = "Nivel 14"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_13"])
+excluye = Array[StringName]([])
+nivel_min = 14
+dominio = 3900
+oro = 43976000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ecl_linea_15"]
+script = ExtResource("nodo_mejora")
+id = &"linea_15"
+nombre = "Nivel 15"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_14"])
+excluye = Array[StringName]([])
+nivel_min = 15
+dominio = 4200
+oro = 70362000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_ecl_linea_16"]
+script = ExtResource("nodo_mejora")
+id = &"linea_16"
+nombre = "Nivel 16"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_15"])
+excluye = Array[StringName]([])
+nivel_min = 16
+dominio = 4500
+oro = 112579000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
 
 [resource]
 script = ExtResource("1")
@@ -9,22 +334,18 @@ frases = Array[String](["Te oigo detrás del cielo", "Abro lo que nadie debió a
 rareza = 5
 coste_mana = 22
 dano_base = 33.13
-elemento = 5
-hits = 4
-elemento_mix = {
-5: 0.5,
-4: 0.5
-}
-mix_en_orden = true
+elemento = 8
 alcance = 2
 dano_objetivo = 1.0
 dano_salpicon = 1.0
 fx_estilo = 109
 fx_unico = true
-descripcion = "Primero la oscuridad se lo traga todo, y del mismo sitio que se lo tragó sale la luz. Cae sobre todos por igual. Nadie ha explicado todavía por qué funciona en ese orden y no al revés."
+descripcion = "Hay algo al otro lado del cielo, y cada frase le abre un poco más la grieta. Cuando por fin cede, baja con hambre, muerde a todos los que pilla y se hunde en el suelo. Nadie sabe qué le resiste. Nada, por ahora."
 ; LA FORMA EN EL MAPA (26/09, su decision): circulo enorme LIBRE, el mismo daño a todos los de dentro.
 forma = 1
 forma_radio = 140.0
 forma_apunte = 3
 forma_rango = 220.0
 suelo_mapa = 59
+; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
+arbol = [SubResource("NM_ecl_devorar"), SubResource("NM_ecl_engendros"), SubResource("NM_ecl_arrastrar_al_agujero"), SubResource("NM_ecl_lo_que_se_traga"), SubResource("NM_ecl_bestia_entera"), SubResource("NM_ecl_rugido_del_vacio"), SubResource("NM_ecl_vacio_que_roe_a"), SubResource("NM_ecl_mas_alcance_a"), SubResource("NM_ecl_circulo_mas_grande_a"), SubResource("NM_ecl_hambre"), SubResource("NM_ecl_olfato"), SubResource("NM_ecl_las_grietas_no_se_cierran"), SubResource("NM_ecl_manada"), SubResource("NM_ecl_vacio_que_roe_b"), SubResource("NM_ecl_mas_alcance_b"), SubResource("NM_ecl_circulo_mas_grande_b"), SubResource("NM_ecl_linea_6"), SubResource("NM_ecl_linea_7"), SubResource("NM_ecl_linea_8"), SubResource("NM_ecl_linea_9"), SubResource("NM_ecl_linea_10"), SubResource("NM_ecl_linea_11"), SubResource("NM_ecl_linea_12"), SubResource("NM_ecl_linea_13"), SubResource("NM_ecl_linea_14"), SubResource("NM_ecl_linea_15"), SubResource("NM_ecl_linea_16")]

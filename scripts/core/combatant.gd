@@ -985,6 +985,10 @@ func resist_estados(id: int = -1, con_afinidad: bool = true) -> float:
 # magicos de los enemigos (fase 3) y las fichas: si cada uno la calculara, la armadura se le olvidaria
 # a alguno.
 func mdef_value() -> float:
+	return _mdef_sin_estados() * preload("res://scripts/core/combatant/def_magica_estados.gd").mult(self)   # (13/12) Roído, Vulnerable
+
+
+func _mdef_sin_estados() -> float:
 	var ab := abilities_eff()
 	if stats_multiplicativas:
 		return StatsMath.magic_jugador(ab, base_magic + extra_magic_def) * (1.0 + runa_mdef_pct)
