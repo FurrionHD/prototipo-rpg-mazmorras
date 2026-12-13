@@ -1,5 +1,5 @@
 # PARCHE DE PITY (24/09/2026, pedido por el jefe): a Agirato ochinan se le perdieron tiradas del banner de
-# La hora del eclipse (id "ataque"). Se le dejan los contadores como estaban en su PC: mitico 120/200,
+# El cielo desgarrado (id "ataque"). Se le dejan los contadores como estaban en su PC: mitico 120/200,
 # legendario 20/100, epico 20/50, sin garantizados pendientes, y +110 al total.
 #
 # El mundo se abre DIRECTAMENTE contra la nube (Nube.abrir: baja el save y coge el cerrojo; si otro lo tiene
@@ -13,7 +13,7 @@ extends Node
 
 const NOMBRE := "Agirato ochinan"
 const DEBEN_ESTAR := ["Daniel", "Agirato ochinan", "Eufrasio S. Loza"]
-const BANNER := &"ataque"                             # La hora del eclipse
+const BANNER := &"ataque"                             # El cielo desgarrado
 const CONTADORES := {3: 20, 4: 20, 5: 120}            # EPICO, LEGENDARIO, MITICO
 const SUMA_TOTAL := 110
 

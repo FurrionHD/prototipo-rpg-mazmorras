@@ -269,7 +269,7 @@ const BANNERS := [
 		"pity": {},
 	},
 	{
-		"id": &"ataque", "nombre": "La hora del eclipse",
+		"id": &"ataque", "nombre": "El cielo desgarrado",
 		"precio": GACHA_PRECIO, "precio_x10": GACHA_PRECIO_X10,
 		"imbuiciones": false, "tope": -1,
 		"cupo": 0, "cupo_garantiza": -1,

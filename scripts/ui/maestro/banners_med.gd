@@ -252,11 +252,11 @@ func _dibujar_pestana(c: Control, i: int) -> void:
 	# apilados son un parrafo, y lo que se lee de una cerrada es su color y su etiqueta.
 	if sel:
 		var nom: String = String(b.get("nombre", ""))
-		# En dos lineas partiendo por el ultimo espacio que quepa: "La hora del eclipse" en una
+		# En dos lineas partiendo por el ultimo espacio que quepa: "El cielo desgarrado" en una
 		# sola linea a 10 px se sale de los 150 de ancho.
 		var corte: int = nom.rfind(" ")
-		var l1: String = nom.substr(0, corte) if corte > 8 else nom
-		var l2: String = nom.substr(corte + 1) if corte > 8 else ""
+		var l1: String = nom.substr(0, corte) if corte > 7 else nom
+		var l2: String = nom.substr(corte + 1) if corte > 7 else ""
 		c.draw_string(fnt, Vector2(44, 36), l1, HORIZONTAL_ALIGNMENT_LEFT, w - 50, 10, Mod.AMBAR)
 		if l2 != "":
 			c.draw_string(fnt, Vector2(44, 50), l2, HORIZONTAL_ALIGNMENT_LEFT, w - 50, 10, Mod.AMBAR)
