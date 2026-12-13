@@ -35,6 +35,7 @@ var _manos: Array = []
 var _estrellas: Array = []
 var _capa: Node2D
 var _n_manos: int = 7
+var _fondo   # gusanos que nadan al fondo del vacio (eclipse_fondo_gusanos.gd)
 var gemela: Node2D           # la del suelo (eclipse_suelo_roto.gd)
 var _ancho_f: float = 0.29   # lo ancha que se abre (por su largo)
 var _llena: float = 0.75     # el perfil del huso: menos = mas llena hacia las puntas
@@ -96,6 +97,7 @@ func abierta() -> float:        # 0..1 lo abierta que esta
 func _montar() -> void:
 	z_as_relative = false
 	z_index = Ab.Mod.Z_RAYOS_TORMENTA - 120   # por DEBAJO de los trozos de los gusanos (salen de ella, por delante)
+	_fondo = load("res://scripts/fx/magia_mayor/eclipse_fondo_gusanos.gd").new(_rng.seed, 2)
 	_capa = Node2D.new()
 	add_child(_capa)
 	_capa.draw.connect(_pintar)
@@ -228,6 +230,7 @@ func _pintar() -> void:
 	for i in range(tramo.size() - 1, -1, -1):
 		dentro.append(_punto(tramo[i], _ancho(tramo[i], ap) * 0.4))
 	Ab._poli(ci, dentro, Ab.NOCHE)
+	_fondo.pintar(ci, boca, _caja_de(boca), _t)
 	# (13/12, el jefe: "esa linea no tiene mucho sentido") sin veta por dentro: solo el vacio con sus estrellas
 	for st in _estrellas:
 		var s2: float = st["s"]
@@ -299,3 +302,10 @@ func _manos_pintar(ci: CanvasItem, ap: float) -> void:
 		ci.draw_line(pb, pt, Ab.NEGRO, 8.0)
 		ci.draw_line(pb, pt, Ab.CARNE, 5.0)
 		ci.draw_rect(Rect2(pt - Vector2(1.5, 1.5), Vector2(3, 3)), Ab.LILA)
+
+
+static func _caja_de(pp: PackedVector2Array) -> Rect2:
+	var c := Rect2(pp[0], Vector2.ZERO)
+	for p in pp:
+		c = c.expand(p)
+	return c

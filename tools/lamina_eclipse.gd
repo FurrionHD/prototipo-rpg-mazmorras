@@ -15,6 +15,7 @@ func _perfecta() -> void:
 	if OS.get_environment("VIEJO") == "1":
 		_rot.text = "ECLIPSE (el de antes)"
 		_sem += 1
+		await _recitar_viejo()
 		var f = _forma(Vector2(0, 10))
 		f.radio = 140.0
 		_TM.area(self, f, _TM.Modo.ECLIPSE, _sem, 0.0)
@@ -30,6 +31,11 @@ func _perfecta() -> void:
 	# tras la segunda
 	_vuelta += 1
 	var nf: int = (load("res://resources/spells/eclipse.tres") as SpellData).frases.size()
+	# EL CIRCULO DEL VACIO a sus pies (sellos_vacio.gd): el hechizo, ya de Vacio (en el .tres aun no: va con el arbol nuevo)
+	var sp: SpellData = (load("res://resources/spells/eclipse.tres") as SpellData).duplicate()
+	sp.elemento = Elementos.Elemento.VACIO
+	sp.elemento_mix = {}
+	var circ: CirculoMagico = CirculoMagico.crear(self, sp, _yo.position)
 	var brs: Array = _TA2.crear_brechas(self, _ver == 2, Vector2(0, 10), 140.0, _sem)
 	var nombre: String = "el GUSANO del abismo" if _ver == 1 else "los ENGENDROS: gusanitos de varias grietas"
 	for f in nf:
@@ -37,13 +43,16 @@ func _perfecta() -> void:
 			_rot.text = "RECITANDO... y le CORTAN el conjuro"
 			for b in brs:
 				b.cortar()
+			circ.fallar()
 			await _espera(1.6)
 			return
 		_rot.text = "RECITANDO (%s): frase %d de %d" % [nombre, f + 1, nf]
 		for b in brs:
 			b.recitar(float(f + 1) / float(nf))
+		circ.a_la_frase(f + 1)
 		await _espera(0.9)
 	_rot.text = "ECLIPSE: " + nombre
+	circ.disparar()
 	_TA2.lanzar(self, _ver == 2, Vector2(0, 10), 140.0, _bichos.map(func(b): return _pies(b)), _sem, brs)
 	var come: float = _TA2.t_come() if _ver == 1 else _TA2.T_OJO + _TA2.En.VUELO + 0.3
 	for b in _bichos:
@@ -59,3 +68,15 @@ func _perfecta() -> void:
 
 func _supercelula() -> void:
 	await _perfecta()
+
+
+# EL DE ANTES, con su circulo de antes (luz y oscuridad), frase a frase, para compararlos
+func _recitar_viejo() -> void:
+	var sp: SpellData = load("res://resources/spells/eclipse.tres")
+	var circ: CirculoMagico = CirculoMagico.crear(self, sp, _yo.position)
+	for f in sp.frases.size():
+		_rot.text = "ECLIPSE (el de antes): frase %d de %d" % [f + 1, sp.frases.size()]
+		circ.a_la_frase(f + 1)
+		await _espera(0.9)
+	_rot.text = "ECLIPSE (el de antes)"
+	circ.disparar()

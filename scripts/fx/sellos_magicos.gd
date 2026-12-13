@@ -22,6 +22,7 @@ extends RefCounted
 class_name SellosMagicos
 
 const E := Elementos.Elemento
+const SV = preload("res://scripts/fx/sellos_vacio.gd")   # el VACIO lleva sus propias piezas (13/12)
 
 # Medidas en px de mundo (el cuerpo mide ~26 de alto): el nucleo te rodea los pies.
 const R_NUCLEO := 20.0
@@ -39,6 +40,8 @@ const TONOS := {
 	E.RAYO: [Color(1.0, 0.9, 0.15), Color(1.0, 1.0, 0.8)],
 	E.LUZ: [Color(1.0, 0.78, 0.45), Color(1.0, 0.98, 0.9)],
 	E.OSCURIDAD: [Color(0.72, 0.22, 0.95), Color(0.95, 0.75, 1.0)],
+	# El VACIO (13/12): el violeta de sus brechas y, de nucleo, azul vivo (sin blancos: "los claros desentonan").
+	E.VACIO: [Color(0.48, 0.32, 1.0), Color(0.6, 0.66, 1.0)],
 }
 
 # Retoques a mano por magia (clave = nombre del archivo sin .tres). Lo que se ponga aqui pisa lo sorteado:
@@ -74,11 +77,11 @@ static func receta_de(spell: SpellData) -> Dictionary:
 	var grupos: Array = []
 	# 1) EL NUCLEO
 	grupos.append({"etapa": 1, "clase": "nucleo", "elem": els[0], "rot0": rng.randf_range(0.0, TAU),
-		"v": sentido * rng.randf_range(0.18, 0.32), "piezas": _nucleo(els[0], rng, rareza)})
+		"v": sentido * rng.randf_range(0.18, 0.32), "piezas": SV.nucleo(rng, rareza) if els[0] == E.VACIO else _nucleo(els[0], rng, rareza)})
 	# 2) EL ANILLO DE FUERA
 	if n >= 2:
 		grupos.append({"etapa": 2, "clase": "anillo", "elem": els[1], "rot0": rng.randf_range(0.0, TAU),
-			"v": -sentido * rng.randf_range(0.12, 0.22), "piezas": _anillo(tipo, rng, rareza)})
+			"v": -sentido * rng.randf_range(0.12, 0.22), "piezas": SV.anillo(tipo, rng, rareza) if els[1] == E.VACIO else _anillo(tipo, rng, rareza)})
 	# 3) LOS SATELITES y su orbita
 	if n >= 3:
 		grupos.append({"etapa": 3, "clase": "orbita", "elem": els[1], "rot0": 0.0, "v": 0.0,
@@ -89,11 +92,11 @@ static func receta_de(spell: SpellData) -> Dictionary:
 			var el: int = els[2 + i]
 			grupos.append({"etapa": 3, "clase": "sat", "i": i, "elem": el, "rot0": giro_sat,
 				"v": -sentido * rng.randf_range(1.1, 1.6), "v_orb": v_orb,
-				"piezas": _satelite(el, rng, rareza)})
+				"piezas": SV.satelite(rng, rareza) if el == E.VACIO else _satelite(el, rng, rareza)})
 	# 4) LA CORONA
 	if n >= 4:
 		grupos.append({"etapa": 4, "clase": "corona", "elem": els[5], "rot0": rng.randf_range(0.0, TAU),
-			"v": sentido * 0.5, "piezas": _corona(els[5], tipo, rng)})
+			"v": sentido * 0.5, "piezas": SV.corona(tipo, rng) if els[5] == E.VACIO else _corona(els[5], tipo, rng)})
 	return {"n": n, "grupos": grupos, "clave": clave}
 
 

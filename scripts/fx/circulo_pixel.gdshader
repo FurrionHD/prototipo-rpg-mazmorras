@@ -9,13 +9,13 @@
 // ============================================================
 shader_type canvas_item;
 
-uniform vec4 pal[24];          // 6 elementos x 4 tonos: [nucleo, claro, medio, oscuro]
+uniform vec4 pal[36];          // 9 elementos x 4 tonos: [nucleo, claro, medio, oscuro] (el 8, el VACIO)
 uniform vec4 pozo_col : source_color = vec4(0.07, 0.02, 0.10, 1.0);
 uniform float fallo = 0.0;     // 0..1: la paleta tira a rojo apagado al romperse
 uniform vec2 celda0 = vec2(0.0);   // celda del mundo de la esquina: la trama no repta al moverse
 
 vec4 tono(float g, int k) {
-	int e = clamp(int(round(g * 8.0)), 0, 5);
+	int e = clamp(int(round(g * 8.0)), 0, 8);
 	vec4 c = pal[e * 4 + k];
 	vec4 roja = vec4(vec3(0.62, 0.22, 0.2) * (1.0 - 0.18 * float(k)), 1.0);
 	if (k == 0) roja = vec4(0.85, 0.62, 0.58, 1.0);

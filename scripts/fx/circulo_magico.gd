@@ -256,6 +256,8 @@ func _paths_de(pz: Dictionary) -> Array:
 					_:
 						out.append({"pts": PackedVector2Array([c - rad * s * 0.7 - tg * s * 0.5, c + rad * s * 0.8,
 							c - rad * s * 0.7 + tg * s * 0.5]), "cerrado": true, "suave": false})
+	if out.is_empty():   # las piezas propias del VACIO (anillo roto, raja, fracturas, esquirlas)
+		out = load("res://scripts/fx/circulo_piezas_vacio.gd").paths(pz)
 	# Cada path con su largo acumulado (para trazarlo poco a poco).
 	for p in out:
 		var pts: PackedVector2Array = p["pts"]
@@ -345,7 +347,7 @@ func _xf(gi: int, p: Vector2) -> Vector2:
 # La paleta cerrada de cada elemento: [nucleo casi blanco, claro, medio (el halo), oscuro].
 static func paleta_pixel() -> PackedColorArray:
 	var out := PackedColorArray()
-	for e in 6:
+	for e in 9:   # todos los elementos (el VACIO es el 8)
 		var tonos: Array = SellosMagicos.tono(e)
 		var halo: Color = tonos[0]
 		var nucleo: Color = tonos[1]

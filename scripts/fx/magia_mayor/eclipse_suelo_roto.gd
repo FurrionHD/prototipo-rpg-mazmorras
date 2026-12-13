@@ -29,6 +29,7 @@ var _t_abre: float = -1.0
 var _t_cierra: float = -1.0
 var _cortada: bool = false
 var _rng := RandomNumberGenerator.new()
+var _fondo   # gusanos que nadan al fondo del vacio (eclipse_fondo_gusanos.gd)
 var _borde: Array = []      # radio relativo de cada vertice del borde (mellado, en sierra)
 var _linea: Array = []      # donde esta cada vertice con la grieta cerrada (sobre la linea)
 var _hondo: Array = []      # lo honda que se ve la pared bajo cada vertice (irregular)
@@ -77,6 +78,7 @@ func abierta() -> float:
 func _montar() -> void:
 	z_as_relative = false
 	z_index = SueloRoto.Z_SUELO
+	_fondo = load("res://scripts/fx/magia_mayor/eclipse_fondo_gusanos.gd").new(_rng.seed + 7, 3)
 	_capa = Node2D.new()
 	add_child(_capa)
 	_capa.draw.connect(_pintar)
@@ -161,6 +163,7 @@ func _pintar() -> void:
 		for i in NB:
 			hueco.append(_vert(i, ap))
 		Ab._poli(ci, hueco, Ab.NEGRO)
+		_fondo.pintar(ci, hueco, _caja(hueco), _t)
 		# la PARED de enfrente: bajo el borde de arriba se ve el canto del suelo, hacia abajo (hondura)
 		# (13/12, el jefe: "muy recta" y "a la izquierda se ve la pared desde fuera") honda a saltos, y se va a cero hacia los
 		# lados (solo se ve bajo el labio de ARRIBA)
@@ -285,3 +288,10 @@ func _manos_pintar(ci: CanvasItem, ap: float) -> void:
 			ci.draw_line(o - lado_eje * 1.5, nudillo - lado_eje * 1.5, Ab.LILA, 1.5)
 			ci.draw_rect(Rect2(nudillo - Vector2(1.5, 1.5), Vector2(3, 3)), Ab.SOMBRA)
 			ci.draw_rect(Rect2(punta - Vector2(1.5, -0.5), Vector2(3, 3)), Ab.LILA)
+
+
+static func _caja(pp: PackedVector2Array) -> Rect2:
+	var c := Rect2(pp[0], Vector2.ZERO)
+	for p in pp:
+		c = c.expand(p)
+	return c

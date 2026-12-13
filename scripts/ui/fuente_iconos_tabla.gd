@@ -166,7 +166,7 @@ const TABLA := {
 	"🍮": "plato_arcano",
 	"🍵": "plato_nucleo",
 	"📌": "flechas_clavadas",
-	"🕳": "coraza_abierta",
+	"🕳": "vacio",
 	"🧨": "detonador",
 	"🦌": "presa",
 	"🔦": "a_la_vista",

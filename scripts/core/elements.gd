@@ -21,7 +21,11 @@ class_name Elementos
 # en AZAR_MAGIA.
 #
 # HIELO (12/11, la tabla del 10/11; de momento solo el Slime de escarcha): congela. Tampoco tiene magias ni imbucion aun.
-enum Elemento { NINGUNO, FUEGO, AGUA, RAYO, LUZ, OSCURIDAD, VIENTO, HIELO }
+#
+# VACIO (13/12, el jefe con el hechizo del gusano: "esto ya no es ni luz ni oscuridad"): lo de fuera de las brechas, la nada
+# entre mundos. NADIE LO RESISTE: no tiene tabla (ni debiles ni resistentes) y se salta las resistencias a medida; solo cuentan
+# los estados que amplifican todo. Va el ULTIMO del enum: los numeros de los demas no se mueven (guardados y .tres).
+enum Elemento { NINGUNO, FUEGO, AGUA, RAYO, LUZ, OSCURIDAD, VIENTO, HIELO, VACIO }
 
 const NOMBRE := {
 	Elemento.NINGUNO: "Físico",
@@ -32,6 +36,7 @@ const NOMBRE := {
 	Elemento.OSCURIDAD: "Oscuridad",
 	Elemento.VIENTO: "Viento",
 	Elemento.HIELO: "Hielo",
+	Elemento.VACIO: "Vacío",
 }
 
 # LOS ELEMENTOS DE VERDAD, sin el NINGUNO (que es "físico", o sea la ausencia de elemento).
@@ -40,7 +45,7 @@ const NOMBRE := {
 # escrita con los tres de entonces, asi que al añadir Luz y Oscuridad habria seguido enseñando tres
 # — y una ficha que se calla una debilidad es peor que una que no dice nada.
 const TODOS: Array[int] = [Elemento.FUEGO, Elemento.AGUA, Elemento.RAYO, Elemento.LUZ,
-	Elemento.OSCURIDAD, Elemento.VIENTO, Elemento.HIELO]
+	Elemento.OSCURIDAD, Elemento.VIENTO, Elemento.HIELO, Elemento.VACIO]
 
 # LOS QUE PUEDEN SALIR AL AZAR de una imbucion (Manto prismatico, el grimorio que sortea). El viento aun no: no tiene manto
 # ni colores de imbucion, y saldria un golpe sin dibujo. Cuando los tenga, se añade aqui y ya.
@@ -68,6 +73,7 @@ const ICONO := {
 	Elemento.OSCURIDAD: "🌑",
 	Elemento.VIENTO: "💨",
 	Elemento.HIELO: "❄",
+	Elemento.VACIO: "🕳",   # la raja con estrellas (tools/iconos_estados_vacio.py)
 }
 
 # Color de cada elemento, para las PARTICULAS del cuerpo imbuido y del bicho elemental
@@ -93,6 +99,8 @@ const COLOR := {
 	Elemento.VIENTO: Color(0.72, 0.95, 0.82),
 	# El del Frio (su chip): azul hielo, mas blanco que el del agua.
 	Elemento.HIELO: Color(0.6, 0.85, 1.0),
+	# El de las brechas del hechizo: violeta vivo tirando a azul (la oscuridad es un morado apagado; no se confunden).
+	Elemento.VACIO: Color(0.48, 0.32, 1.0),
 }
 
 # TABLA DE TIPOS por defecto: perfil de resistencia segun la AFINIDAD del defensor
@@ -236,7 +244,8 @@ static func mult_afinidad_pura(afinidad: int, elem: int) -> float:
 static func mult_recibido(elem: int, defender) -> float:
 	if defender == null:
 		return 1.0
-	if elem == Elemento.NINGUNO:
+	if elem == Elemento.NINGUNO or elem == Elemento.VACIO:
+		# el fisico no tiene tabla; el VACIO, a proposito: nadie lo resiste. Solo lo que lleve encima (Se rompe)
 		return mult_por_estados(elem, defender)   # el fisico no tiene tabla; solo lo que lleve encima (Se rompe)
 	# El MANTO PRISMATICO defiende como un elemento al azar en cada golpe que le entra.
 	if defender is Combatant and defender.imbue_prisma and defender.imbue_cuerpo:

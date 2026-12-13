@@ -704,6 +704,9 @@ EMOJI = {
 }
 from glifos_tiro_pixel import EMOJI as _EMOJI_TIRO  # noqa: E402  (03/12) el arco y la ballesta
 EMOJI.update(_EMOJI_TIRO)
+import iconos_estados_vacio as _VACIO  # noqa: E402  (13/12) el elemento Vacio
+ICONOS += _VACIO.ICONOS
+EMOJI.update(_VACIO.EMOJI)
 
 
 # ------------------------------------------------------------------ LOS ICONOS DE LOS MENUS (05/11, "todo pixel"): los 76
