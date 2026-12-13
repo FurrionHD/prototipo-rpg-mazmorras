@@ -27,6 +27,8 @@ extends RefCounted
 const Pantalla = preload("res://scripts/ui/combat.gd")
 const Montaje = preload("res://scripts/ui/combat_montaje.gd")
 const HudEstilo = preload("res://scripts/ui/hud_estilo.gd")
+const _THerida = preload("res://scripts/core/combatant/herida_vacio.gd")   # (13/12) la herida del Vacio
+const _TTramoHerida = preload("res://scripts/ui/tramo_herida.gd")
 
 var _pantalla: Pantalla = null
 
@@ -137,12 +139,14 @@ func refrescar() -> void:
 	var idx: int = _pantalla._enemies.find(c)
 	_nombre.text = "%d. %s" % [idx + 1, c.nombre] if idx >= 0 else c.nombre
 	# Mismo formato que la barra de la tarjeta (ver combat._update_hp), que es donde se decidio.
-	_hp.max_value = c.max_hp
+	var todo: float = _THerida.entera(c)   # (13/12) la barra mide la vida entera; la herida del Vacio se come el final
+	_hp.max_value = todo
 	# Lo que SE VE (la barra de su ficha, que espera al golpe), no lo ya resuelto.
 	var hp_v: float = c.vida_vista()
 	_hp.value = hp_v
-	_hp_lbl.text = Preferencias.barra("%.2f / %.2f", hp_v, c.max_hp) \
-		+ TramoEscudo.poner_costra(_hp, hp_v, c.max_hp, c.costra_vista())   # la costra de ambar (el Tocon ambarino)
+	_TTramoHerida.poner(_hp, _THerida.vista(c), 1.0)
+	_hp_lbl.text = Preferencias.barra("%.2f / %.2f", hp_v, _THerida.tope_visto(c)) \
+		+ TramoEscudo.poner_costra(_hp, hp_v, todo, c.costra_vista())   # la costra de ambar (el Tocon ambarino)
 	_barras.c = c
 
 	# LOS CHIPS se borran y se recrean enteros, asi que solo cuando cambian de verdad: si no, esto
@@ -181,8 +185,9 @@ func _refrescar_lista(apuntado: Combatant, y: float) -> void:
 			_filas.append(_crear_fila(e))
 	for f in _filas:
 		var e: Combatant = f["c"]
-		(f["hp"] as ProgressBar).max_value = maxf(e.max_hp, 1.0)
+		(f["hp"] as ProgressBar).max_value = maxf(_THerida.entera(e), 1.0)
 		(f["hp"] as ProgressBar).value = e.vida_vista()
+		_TTramoHerida.poner(f["hp"] as ProgressBar, _THerida.vista(e), 1.0)
 		(f["nombre"] as Label).text = "%d. %s" % [_pantalla._enemies.find(e) + 1, e.nombre]
 	_lista_scroll.visible = not otros.is_empty()
 	# El alto: el de todas las filas, sin pasar de lo que deja libre la barra de acciones.

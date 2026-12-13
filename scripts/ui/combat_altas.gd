@@ -131,7 +131,7 @@ func readmitir_aliado(idx: int, c: Combatant, agotado: bool = false) -> bool:
 		b["panel"].add_theme_stylebox_override("panel", _pantalla.figuras._sb_bloque(false))
 		b["chips"].visible = true
 		b["nombre"].text = c.nombre
-		b["hp"].max_value = c.max_hp   # vuelve con otra vida: la barra medía contra el tope de antes
+		b["hp"].max_value = c.max_hp / (1.0 - c.herida)   # vuelve con otra vida: la barra medía contra el tope de antes
 		var col: Control = b.get("columna")
 		if col != null and is_instance_valid(col):
 			col.visible = true
@@ -707,7 +707,7 @@ func _revivir_bloque(i: int, c: Combatant) -> void:
 	if hueco_vivo != null and is_instance_valid(hueco_vivo):
 		hueco_vivo.mouse_filter = Control.MOUSE_FILTER_STOP
 	b["chips"].visible = true
-	b["hp"].max_value = c.max_hp
+	b["hp"].max_value = c.max_hp / (1.0 - c.herida)
 	# EL HUECO SE REESTRENA: la tarjeta del cadaver estaba oculta (o desvaneciendose), asi que hay
 	# que devolverla a la vida ENTERA. Sin esto el refuerzo entraba invisible -- o peor, se seguia
 	# desvaneciendo encima del que acababa de entrar, porque la retirada mira el envoltorio y no

@@ -244,7 +244,7 @@ func _pintar_numero(bloque: Dictionary, clave: String) -> void:
 	if lbl == null or not is_instance_valid(lbl):
 		return
 	var bar: ProgressBar = bloque[clave]
-	lbl.text = (String(bloque[clave + "_fmt"]) % [bar.value, bar.max_value]).replace(".", ",")   # coma decimal, como _fijar_barra_num
+	lbl.text = (String(bloque[clave + "_fmt"]) % [bar.value, float(bloque.get(clave + "_tope", bar.max_value))]).replace(".", ",")   # coma decimal, como _fijar_barra_num
 
 
 func _snap_barras() -> void:

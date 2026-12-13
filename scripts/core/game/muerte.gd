@@ -41,6 +41,7 @@ func morir_jugador() -> void:
 	# paseo al altar con tres fichas a 1 de vida.
 	for pj in Game.party:
 		pj.current_hp = -1   # -1 = "a tope" (se rellena al vuelo)
+		pj.herida_vacio = 0.0   # (13/12) en casa
 		pj.current_mp = -1
 		pj.stamina = -1
 		pj.set_meta("sin_fuelle", false)

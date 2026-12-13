@@ -38,7 +38,7 @@ func player_max_hp(pj: PersonajeData = null) -> float:
 	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
 	# + la Vida % de las runas (09/10: en la pelea si estaba y aqui no; la barra del mapa y el tope de las curas se
 	# quedaban en la vida sin runas).
-	return StatsMath.max_hp_jugador(Game.ficha.abilities_eff_de(p), p.base_hp) * Runas.vida_mult(p)   # misma formula que en combate
+	return StatsMath.max_hp_jugador(Game.ficha.abilities_eff_de(p), p.base_hp) * Runas.vida_mult(p) * (1.0 - p.herida_vacio)   # misma formula que en combate (y sin la herida del Vacio)
 
 # Vida ACTUAL concreta (current_hp puede ser -1 = "llena"). La usan las barras.
 func player_hp(pj: PersonajeData = null) -> float:

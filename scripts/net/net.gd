@@ -239,8 +239,8 @@ const MAX_CONEXIONES := 32
 #   84 = (07/12) posicion competitiva, paso 6: _donde lleva el aguante de la sala (la stamina ya no es VIVO).
 #   85 = (07/12) la pasada: _pedir_viaje lleva si es del panel (solo por la escalera si no).
 #   88 = (13/12) arboles de magias: cada zona del jugador en su hueco (CLASES_HUELLA 43) con sus marcas, el Hielo en los golpes
-#        (BIT_ELEM_ALTO), los estilos ARBOL_* y los estados nuevos del final del enum (Pacto, Cristal, Roído) y el
-#        daño verdadero detras de su golpe (dano_verdadero.gd).
+#        (BIT_ELEM_ALTO), los estilos ARBOL_* y los estados nuevos del final del enum (Pacto, Cristal, Roído), el
+#        daño verdadero detras de su golpe (dano_verdadero.gd) y la herida del Vacio (instantanea, ficha y barras de otros).
 const PROTOCOLO := 88
 
 # Cuanto espera el cliente una respuesta al saludo antes de dar por hecho que no se entienden.
@@ -1010,6 +1010,7 @@ func _rel_lugar(lugar: String, panel: bool = false) -> void:
 	for pid in _peers:
 		if pid != de:
 			_cambiar_lugar.rpc_id(pid, de, lugar)
+	ficha.en_el_pueblo(de, lugar)   # (13/12) se cierra la herida del Vacio
 	preload("res://scripts/core/game/sala_cuenta.gd").piso_hondo(de, lugar)   # (06/12) lo apunta la sala, no su juego
 
 

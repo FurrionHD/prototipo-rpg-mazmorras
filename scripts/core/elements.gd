@@ -246,7 +246,10 @@ static func mult_recibido(elem: int, defender) -> float:
 		return 1.0
 	if elem == Elemento.NINGUNO or elem == Elemento.VACIO:
 		# el fisico no tiene tabla; el VACIO, a proposito: nadie lo resiste. Solo lo que lleve encima (Se rompe)
-		return mult_por_estados(elem, defender)   # el fisico no tiene tabla; solo lo que lleve encima (Se rompe)
+		var m_v: float = mult_por_estados(elem, defender)
+		if elem == Elemento.VACIO and defender is Combatant:
+			m_v *= load("res://scripts/core/combatant/herida_vacio.gd").mult(defender)   # (13/12) el herido recibe mas
+		return m_v
 	# El MANTO PRISMATICO defiende como un elemento al azar en cada golpe que le entra.
 	if defender is Combatant and defender.imbue_prisma and defender.imbue_cuerpo:
 		defender.rodar_prisma()

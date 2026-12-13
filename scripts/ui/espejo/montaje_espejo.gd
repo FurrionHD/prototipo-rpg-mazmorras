@@ -75,6 +75,7 @@ func _maniqui_de_fila(d: Dictionary) -> Combatant:
 	c.level = int(d.get("nivel", 1))
 	c.max_hp = float(d.get("max_hp", 1.0))
 	c.current_hp = float(d.get("hp", c.max_hp))
+	c.herida = float(d.get("herida", 0.0))   # (13/12) max_hp llega ya sin ella
 	c.max_mp = float(d.get("max_mp", 0.0))
 	c.current_mp = float(d.get("mp", 0.0))
 	c.max_energy = float(d.get("max_en", 0.0))
@@ -176,7 +177,7 @@ func _fila_de_roster(lista: Array) -> Array:
 			"huido": _pantalla._huidos.has(c),
 			# La CARA (foto por huella, brillo y opacidad) va en "pj", la ficha de escaparate.
 			"color": pj.color if pj != null else c.color_visual,
-			"max_hp": c.max_hp, "hp": c.current_hp,
+			"max_hp": c.max_hp, "hp": c.current_hp, "herida": c.herida,
 			"max_mp": c.max_mp, "mp": c.current_mp,
 			"max_en": c.max_energy, "en": c.current_energy,
 			# DE DONDE SACAR SU SPRITE. Viaja la ruta de su .tres y la 't' de su variante, que son

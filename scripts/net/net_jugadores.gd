@@ -610,7 +610,7 @@ func _rel_imbue(elems: PackedInt32Array) -> void:
 # Lo que pone en la barra de arriba de cada uno de los mios (vida, aguante, mana), para que el otro jugador vea a mi
 # grupo detras del suyo (BarrasOtros). Canal propio, como el de las imbuiciones: son numeros que cambian todo el rato.
 # Va lo que ve MI barra (en pelea, lo de su combatiente), ya calculado: el otro no tiene mis fichas para sacarlo.
-# Fila: [uid, nombre, color, hp, max_hp, aguante, max_aguante, mana, max_mana, es_lider].
+# Fila: [uid, nombre, color, hp, max_hp, aguante, max_aguante, mana, max_mana, es_lider, herida del Vacio].
 # Al cambiar algo, como mucho cada BARRAS_CADA; sin cambios, cada BARRAS_LATIDO (al que entra despues tambien le llega).
 const BARRAS_CADA := 0.25
 const BARRAS_LATIDO := 2.0

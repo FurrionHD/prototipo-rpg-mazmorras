@@ -727,10 +727,13 @@ func _tab_detalles(c: Combatant) -> void:
 # las dos y pintarselas seria enseñar dos barras vacias que no significan nada.
 func _barras(c: Combatant) -> void:
 	var bv: ProgressBar = MenuScaffold._TBarrasMejora.barra(_panel, MenuScaffold.COLOR_VIDA, c.current_hp, c.max_hp, "%.0f / %.0f", 22, 14)
+	var todo: float = c.max_hp / (1.0 - c.herida)   # (13/12) la barra, sobre su vida entera; la herida del Vacio se come el final
+	bv.max_value = todo
+	preload("res://scripts/ui/tramo_herida.gd").poner(bv, c.herida, 1.0)
 	# EL ESCUDO DE AGUA (set Marea, 09/10): su tramo azul encima de la vida y lo que le queda junto al numero.
-	var extra: String = TramoEscudo.poner(bv, c.current_hp, c.max_hp, c.runa_escudo_agua, c.escudo_es_jaula(), c.escudo_luz, TramoEscudo.manto_de(c))
+	var extra: String = TramoEscudo.poner(bv, c.current_hp, todo, c.runa_escudo_agua, c.escudo_es_jaula(), c.escudo_luz, TramoEscudo.manto_de(c))
 	# Y LA COSTRA DE AMBAR (el Tocon ambarino, 02/11), igual en ambar.
-	extra += TramoEscudo.poner_costra(bv, c.current_hp, c.max_hp, c.costra)
+	extra += TramoEscudo.poner_costra(bv, c.current_hp, todo, c.costra)
 	if extra != "" and bv.get_child_count() > 0:
 		var lbl: Label = bv.get_child(bv.get_child_count() - 1) as Label
 		if lbl != null:

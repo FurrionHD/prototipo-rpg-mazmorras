@@ -98,11 +98,11 @@ func rebase() -> void:
 
 
 # La sala ya le ha apuntado a este lo que acaba de vivir en una pelea (vivido): lo que no es vivo no hay que contarselo.
-func ya_lo_sabe(pj: PersonajeData) -> void:
+func ya_lo_sabe(pj: PersonajeData, solo: Array = []) -> void:
 	var d = (_base.get("j", {}) as Dictionary).get(String(pj.uid))
 	if d is Dictionary:
 		for c in _Dif.campos():
-			if not _Dif.VIVO.has(c):
+			if not _Dif.VIVO.has(c) and (solo.is_empty() or solo.has(c)):
 				d[c] = _Dif.a_red(pj.get(c))
 
 
@@ -299,12 +299,23 @@ func _pinta_apoyo(lanzador: String, nombre_magia: String, filas: Array, texto: S
 	_MagiaMapa.pintar(lanzador, nombre_magia, filas, texto)
 
 
+# (13/12) VUELVE AL PUEBLO: se cierra la herida del Vacio (en su juego lo hace town.gd al llegar).
+func en_el_pueblo(peer: int, lugar: String) -> void:
+	if not Net.soy_sala or lugar != "pueblo":
+		return
+	var jd: JugadorData = Net.cartera._jd_de(peer)
+	if jd != null:
+		for pj in jd.personajes + jd.equipo:
+			pj.herida_vacio = 0.0
+
+
 # CAE EN LA MAZMORRA: despierta entero en el pueblo (Game.muerte.morir_jugador hace lo mismo en su juego).
 func ha_caido(peer: int) -> void:
 	Net.mover.mapa.olvidar(peer)   # (07/12) lo que vio en esta bajada no se apunta (como en su juego)
 	var jd: JugadorData = Net.cartera._jd_de(peer)
 	for pj in (jd.equipo if jd != null else []):
 		pj.current_hp = -1.0
+		pj.herida_vacio = 0.0
 		pj.current_mp = -1.0
 		pj.stamina = -1.0
 		pj.escudo_luz = 0.0   # (06/12) lo que su juego borra al caer (bolsa_pesca.limpiar_curas_pendientes), aqui la sala

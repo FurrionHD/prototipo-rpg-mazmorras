@@ -225,6 +225,7 @@ func guardar_estados_en_ficha(c: Combatant, pj: PersonajeData) -> void:
 	pj.estados = out
 	pj.foco_cargas = c.foco_cargas
 	_TLuzFicha.guardar(c, pj)   # (06/12) el Escudo de luz sale de la pelea
+	pj.herida_vacio = c.herida   # (13/12) la herida del Vacio sigue hasta el pueblo
 	refrescar_cache_estados(pj)
 	# (Se guarda en el cierre y otra vez al cerrar la pelea quien la lleva: se dice una vez por combatiente.)
 	if not out.is_empty() and not c.has_meta(&"estados_dichos"):
@@ -455,6 +456,9 @@ func refrescar_cache_estados(p: PersonajeData) -> void:
 	var mochila: float = 0.0
 	var partes: PackedStringArray = []
 	var chips: Array = []
+	if p.herida_vacio > 0.0:   # (13/12) la herida del Vacio
+		chips.append(preload("res://scripts/core/combatant/herida_vacio.gd").chip(p.herida_vacio))
+		partes.append(String(chips[0][0]))
 	# TODO lo que lleva puesto se pinta, sin excepciones: los estados del catalogo, la IMBUICION, las
 	# cargas de FOCO y la cura/maná de poción que aun le esta goteando. Si algo te esta afectando por
 	# el mapa tiene que verse por el mapa — no vale que solo salga dentro de la pelea, que es donde

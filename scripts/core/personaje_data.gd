@@ -209,6 +209,8 @@ func aplicar_aspecto(d: Dictionary) -> void:
 @export var current_hp: float = -1.0
 @export var current_mp: float = -1.0
 @export var stamina: float = -1.0   # aguante de exploracion: cada uno lleva el suyo
+# (13/12) LA HERIDA DEL VACIO: la parte (0..0,5) de su vida maxima que ha perdido; sigue hasta volver al pueblo (herida_vacio.gd).
+@export var herida_vacio: float = 0.0
 
 # CURA DE POCIÓN pendiente FUERA de combate (heal-over-time por tiempo real). Es de la PERSONA,
 # no del que va en cabeza: si le das una poción a uno y luego cambias de lider, la cura sigue

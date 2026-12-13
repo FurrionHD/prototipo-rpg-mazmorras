@@ -6,6 +6,8 @@ extends RefCounted
 
 const HudEstilo = preload("res://scripts/ui/hud_estilo.gd")
 const Mod = preload("res://scripts/actors/player/player.gd")
+const _THerida = preload("res://scripts/core/combatant/herida_vacio.gd")   # (13/12) la herida del Vacio
+const _TTramoHerida = preload("res://scripts/ui/tramo_herida.gd")
 
 var _jug   # la capa que pinta (un Node: no cuenta referencias, no hay circulo)
 
@@ -107,15 +109,20 @@ func _refrescar_barras() -> void:
 		# (current_hp = -1), y es lo mas caro de las barras (stats con estados + runas). Mismo resultado que player_hp.
 		var maxhp_c: float = c.max_hp if c != null else float(maximos[1])
 		var hp_c: float = c.vida_vista() if c != null else (pj.current_hp if pj.current_hp >= 0.0 else maxhp_c)
-		(fila["hp"] as ProgressBar).max_value = maxf(1.0, maxhp_c)
+		# (13/12) LA HERIDA DEL VACIO: la barra mide su vida maxima ENTERA; el numero dice la que le queda.
+		var herida_c: float = _THerida.vista(c) if c != null else pj.herida_vacio
+		var todo_c: float = _THerida.entera(c) if c != null else maxhp_c / (1.0 - herida_c)
+		maxhp_c = todo_c * (1.0 - herida_c)
+		_TTramoHerida.poner(fila["hp"] as ProgressBar, herida_c, 1.0)
+		(fila["hp"] as ProgressBar).max_value = maxf(1.0, todo_c)
 		(fila["hp"] as ProgressBar).value = hp_c
 		# EL ESCUDO DE AGUA (set Marea, 09/10): su tramo azul encima de la vida, solo en la pelea.
 		var escudo_c: float = c.agua_vista() if c != null else 0.0
 		# Y LA CAPA DE AMBAR (set Ambar, 03/11): su tramo dorado, como la costra del Tocon.
 		var costra_c: float = c.costra_vista() if c != null else 0.0
 		(fila["hp_lbl"] as Label).text = Preferencias.barra("%.1f/%.1f", hp_c, maxhp_c) \
-			+ TramoEscudo.poner(fila["hp"] as ProgressBar, hp_c, maxhp_c, escudo_c, c != null and c.escudo_es_jaula(), c != null and c.escudo_luz, TramoEscudo.manto_de(c)) \
-			+ TramoEscudo.poner_costra(fila["hp"] as ProgressBar, hp_c, maxhp_c, costra_c)
+			+ TramoEscudo.poner(fila["hp"] as ProgressBar, hp_c, todo_c, escudo_c, c != null and c.escudo_es_jaula(), c != null and c.escudo_luz, TramoEscudo.manto_de(c)) \
+			+ TramoEscudo.poner_costra(fila["hp"] as ProgressBar, hp_c, todo_c, costra_c)
 		var en_bar: ProgressBar = fila["en"]
 		var maxen_c: float = c.max_energy if c != null else float(maximos[2])
 		var en_c: float = c.current_energy if c != null else (maxen_c if pj.stamina < 0.0 else clampf(pj.stamina, 0.0, maxen_c))   # = _aguante_de
@@ -132,7 +139,7 @@ func _refrescar_barras() -> void:
 		mp_bar.value = mp_c
 		(fila["mp_lbl"] as Label).text = Preferencias.barra("%.2f/%.2f", mp_c, maxmp_c)
 		para_red.append([String(pj.uid), pj.nombre, pj.color, snappedf(hp_c, 0.1), snappedf(maxhp_c, 0.1),
-			snappedf(en_c, 1.0), snappedf(maxen_c, 1.0), snappedf(mp_c, 0.01), snappedf(maxmp_c, 0.01), pj == lider_red])
+			snappedf(en_c, 1.0), snappedf(maxen_c, 1.0), snappedf(mp_c, 0.01), snappedf(maxmp_c, 0.01), pj == lider_red, snappedf(herida_c, 0.001)])
 		# Los estados que lleva encima fuera del combate (y las cargas de Foco), como chips.
 		#
 		# Esto corre en CADA FRAME y los chips son nodos, asi que se comparan primero por su FIRMA

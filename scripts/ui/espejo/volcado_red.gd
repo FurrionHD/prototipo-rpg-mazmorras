@@ -42,6 +42,8 @@ func _volcar(lista: Array, valores: Array) -> void:
 		if valores[i] == null:
 			continue   # sin cambios desde la anterior (ver Net.peleas.solo_filas_nuevas): se queda como esta
 		var v: Array = valores[i]
+		if v.size() > 16:
+			preload("res://scripts/core/combatant/herida_vacio.gd").fijar(lista[i], float(v[16]))   # (13/12) la herida del Vacio (su vida maxima llega ya sin ella)
 		lista[i].current_hp = float(v[0])
 		lista[i].current_mp = float(v[1])
 		lista[i].current_energy = float(v[2])

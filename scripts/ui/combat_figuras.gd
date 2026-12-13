@@ -228,7 +228,7 @@ func _crear_bloque(c: Combatant, numero: int, idx: int) -> Dictionary:
 
 	# Barra de VIDA gorda y con el numero DENTRO, como las del mapa (ver player.gd).
 	var hp := ProgressBar.new()
-	hp.max_value = c.max_hp
+	hp.max_value = c.max_hp / (1.0 - c.herida)   # (la barra mide la vida maxima entera: la herida del Vacio se come el final)
 	hp.show_percentage = false
 	hp.custom_minimum_size = Vector2(0, ALTO_BARRA_HP)
 	HudEstilo.vestir_barra(hp, HudEstilo.VIDA)

@@ -85,9 +85,9 @@ func _le_hace(dueno: Combatant, spell: SpellData, e: Combatant) -> void:
 		var d: float = float(res.get("damage", 0.0))
 		if d > 0.0:
 			e.take_damage(d)
-			_pantalla.pasivas_mult._apuntar_dano(e, d, dueno)
 			_pantalla.efectos._fx_golpe(dueno, e, d, false, false, int(spell.elemento),
 				_pantalla.efectos._estilo_hechizo(spell, int(spell.elemento), false, true), 1.0, true)
+			_pantalla.pasivas_mult._apuntar_dano(e, d, dueno)
 			dicho.append(_pantalla._n(d))
 	if e.is_alive() and spell.suelo_estado >= 0 and not e.es_inmune(spell.suelo_estado) \
 			and randf() < StatusEffects.prob_final(spell.suelo_prob, dueno, e, spell.suelo_estado):

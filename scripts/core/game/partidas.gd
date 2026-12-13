@@ -92,6 +92,7 @@ func nueva_partida(nombre_: String = Game.grupo.NOMBRE_POR_DEFECTO, asp: Diction
 	habilidad_mezcla = false
 	Game.excelia.actualizar_estado()
 	Game.player_current_hp = -1.0
+	Game.grupo.lider().herida_vacio = 0.0
 	Game.player_current_mp = -1.0
 	Game.money = 0
 	# Partida nueva: los artesanos se olvidan ANTES de poner los contadores a cero, o se los pondria a
@@ -273,6 +274,7 @@ func exportar_partida(para_volcado: bool = false) -> SaveData:
 	d.player_estados = Game.grupo.lider().estados.duplicate(true)
 	d.player_estados_reloj = Game.grupo.lider().estados_reloj
 	d.player_current_hp = Game.numeros_jugador.player_hp()
+	d.player_herida_vacio = Game.grupo.lider().herida_vacio
 	d.player_current_mp = Game.player_current_mp
 	d.stamina = float(player.current_stamina) if player != null and "current_stamina" in player else -1.0
 	d.money = Game.money
@@ -1005,6 +1007,7 @@ func importar_partida(d: SaveData) -> void:
 	Game.guardianes_vencidos = d.guardianes_vencidos.duplicate()
 	# Los efectos de los desarrollos se leen del RANGO en vivo (no hay interruptores que re-encender).
 	Game.player_current_hp = d.player_current_hp
+	Game.grupo.lider().herida_vacio = d.player_herida_vacio
 	Game.player_current_mp = d.player_current_mp
 	Game.money = d.money
 	Game.grupo.lider().mezcla_exp = d.mezcla_exp

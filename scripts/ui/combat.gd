@@ -817,8 +817,8 @@ func _update_hp() -> void:
 		# dejaba la barra midiendo contra un tope viejo: el numero decia 130/150 y la barra se
 		# pintaba llena como si fuera 75.
 		# La barra se DESLIZA hasta la vida nueva (lo mueve CombatFX) y EL NUMERO VIAJA CON ELLA.
-		efectos._fijar_barra_num(b, "hp", e.current_hp, e.max_hp, "%.2f / %.2f")
-		TramoEscudo.poner_costra(b["hp"] as ProgressBar, e.current_hp, e.max_hp, e.costra_vista())   # el Tocon ambarino
+		efectos.fijar_vida(b, e)
+		TramoEscudo.poner_costra(b["hp"] as ProgressBar, e.current_hp, (b["hp"] as ProgressBar).max_value, e.costra_vista())   # el Tocon ambarino
 		# La etiqueta se queda SOLO con el nombre; los estados van en su fila de chips, porque ahi
 		# cada uno se puede señalar y explicarse solo. El nivel se cayo de aqui: en una tarjeta que
 		# al tope se aprieta a 130 px se comia el sitio del nombre, que es lo unico que hay que
@@ -836,7 +836,7 @@ func _update_hp() -> void:
 		var b: Dictionary = _bloques_aliados[i]
 		# Los tres maximos en cada refresco, por lo mismo que arriba: son numeros que se mueven en
 		# mitad de la pelea y la barra tiene que medir contra el de AHORA.
-		efectos._fijar_barra_num(b, "hp", c.current_hp, c.max_hp, "%.2f / %.2f")
+		efectos.fijar_vida(b, c)
 		efectos._fijar_barra_num(b, "en", c.current_energy, c.max_energy, "EN  %.1f / %.1f")
 		efectos._fijar_barra_num(b, "mp", c.current_mp, c.max_mp, "MP  %.2f / %.2f")
 		# La coronita marca a QUIEN LE TOCA: con tres bloques iguales hace falta saber de un

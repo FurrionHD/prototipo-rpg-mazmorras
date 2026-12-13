@@ -128,7 +128,9 @@ func _valores(lista: Array, aliados: bool = false) -> Array:
 			_pantalla._enemies.find(_pantalla.objetivos.provocador_mio(c)) if aliados else -1,
 			# El campo 15, LAS BARRAS DE CONTROL (01/12): [cargas, lo que pide] de cada control, en el orden de
 			# StatusEffects.CONTROL. Viven en la maquina que lleva la pelea; sin esto las barras del espejo salian vacias.
-			_barras_red(c)])
+			_barras_red(c),
+			# El campo 16, LA HERIDA DEL VACIO (13/12): lo que se ha comido de su vida maxima (el campo 4 ya va sin ella).
+			snappedf(c.herida, 0.0001)])
 	return out
 
 
@@ -228,7 +230,7 @@ func _volatil(c: Combatant) -> Dictionary:
 	# no se copia campo a campo se pierde SOLO en multi, y en silencio.
 	# El re-enlace no se puede hacer aqui: al reconstruir el aliado 0 su protector puede no existir
 	# todavia. Lo cierra _reenlazar_coberturas, en una segunda pasada. Ver retomar().
-	return {"hp": c.current_hp, "mp": c.current_mp, "en": c.current_energy, "foco": c.foco_cargas,
+	return {"hp": c.current_hp, "herida": c.herida, "mp": c.current_mp, "en": c.current_energy, "foco": c.foco_cargas,
 		"impulso": [c.impulso, c.impulso_ok],   # (02/12) el del mandoble
 		"tiro": [c.quieto_turno, c.firme_turnos, c.afianzado, c.extra_huida, c.carga_golpes],   # (03/12) el arco y la ballesta
 		"provocar": c.provocar_turnos, "estados": estados, "cd": cds,
@@ -261,6 +263,7 @@ func _amenaza_por_indice(c: Combatant) -> Dictionary:
 func _aplicar_volatil(c: Combatant, v: Dictionary) -> void:
 	if c == null or v.is_empty():
 		return
+	preload("res://scripts/core/combatant/herida_vacio.gd").fijar(c, float(v.get("herida", c.herida)))   # antes de la vida: cambia su tope
 	c.current_hp = float(v.get("hp", c.current_hp))
 	c.current_mp = float(v.get("mp", c.current_mp))
 	c.current_energy = float(v.get("en", c.current_energy))

@@ -303,7 +303,7 @@ func ficha_a_dict(pj: PersonajeData) -> Dictionary:
 			"fuerza", "resistencia", "destreza", "agilidad", "magia", "voluntad",
 			"base_hp", "base_attack", "base_attack_des", "base_defense", "base_magic", "base_speed",
 			"base_mp", "base_magia_factor", "base_crit", "base_eficacia", "base_resist_voluntad",
-			"current_hp", "current_mp", "stamina",
+			"current_hp", "herida_vacio", "current_mp", "stamina",
 			"desarrollos_rango", "pasivas_rng", "guardianes_vencidos",
 			"nodos_elegidos", "dominio", "sin_mejoras",   # (22/11) los arboles: el doble pelea con sus nodos
 			"basico_arbol", "basico_lineas", "piso_hondo",   # (23/11) y el del basico

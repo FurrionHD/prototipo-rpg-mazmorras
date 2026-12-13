@@ -12,6 +12,8 @@ const HudEstilo = preload("res://scripts/ui/hud_estilo.gd")
 # de eso se encarga tools/verificar_pantalla.py.
 const Pantalla = preload("res://scripts/ui/combat.gd")
 var _pantalla: Pantalla = null
+const _THerida = preload("res://scripts/core/combatant/herida_vacio.gd")
+const _TTramoHerida = preload("res://scripts/ui/tramo_herida.gd")
 var verdadero: RefCounted = null   # (13/12) el numero aparte del daño verdadero: scripts/ui/pantalla/dano_verdadero.gd
 
 
@@ -96,7 +98,14 @@ func _fijar_barra_num(bloque: Dictionary, clave: String, valor: float, maximo: f
 	bloque[clave + "_fmt"] = fmt
 	_fijar_barra(bloque, clave, valor)
 	if bloque.has(clave + "_lbl"):
-		bloque[clave + "_lbl"].text = (fmt % [bloque[clave].value, maximo]).replace(".", ",")   # decimales con coma
+		bloque[clave + "_lbl"].text = (fmt % [bloque[clave].value, float(bloque.get(clave + "_tope", maximo))]).replace(".", ",")   # decimales con coma
+
+
+# LA VIDA de uno, con la HERIDA DEL VACIO (13/12): la barra mide su vida maxima entera y el numero dice la que le queda.
+func fijar_vida(bloque: Dictionary, c: Combatant) -> void:
+	bloque["hp_tope"] = _THerida.tope_visto(c)
+	_fijar_barra_num(bloque, "hp", c.current_hp, _THerida.entera(c), "%.2f / %.2f")
+	_TTramoHerida.poner(bloque["hp"] as ProgressBar, _THerida.vista(c), 1.0)
 
 
 # EL UNICO ENGANCHE DE ANIMACION. Lo llaman los seis sitios donde se aplica daño (los basicos de
@@ -193,6 +202,8 @@ func _fx_golpe(atacante: Combatant, victima: Combatant, dmg: float, crit: bool,
 		semilla: int = 0, mult_elem: float = 1.0, guardia_red: bool = false, mano: int = -1) -> void:
 	_dibujar_golpe(atacante, victima, dmg, crit, evadido, elem, estilo, peso, solo_dibujo, sfx, gesto, anim_de, semilla,
 		mult_elem, guardia_red, mano)
+	if elem == Elementos.Elemento.VACIO and dmg > 0.0 and not evadido and not _pantalla._espejo:
+		_THerida.golpe(victima, dmg)   # (13/12) LA HERIDA DEL VACIO: se come vida maxima
 	if not solo_dibujo and not evadido and dmg > 0.0:
 		_rebote_hilo(atacante, victima, dmg)
 		_rebote_tormenta(atacante, victima)
@@ -621,7 +632,9 @@ func tick_capas() -> void:
 		if _tick_capa(e):
 			var b: Dictionary = _pantalla._bloque_de(e)
 			if b.get("hp") is ProgressBar:
-				TramoEscudo.poner_costra(b["hp"] as ProgressBar, e.current_hp, e.max_hp, e.costra_vista())
+				TramoEscudo.poner_costra(b["hp"] as ProgressBar, e.current_hp, _THerida.entera(e), e.costra_vista())
+				b["hp_tope"] = _THerida.tope_visto(e)
+				_TTramoHerida.poner(b["hp"] as ProgressBar, _THerida.vista(e), 1.0)
 	if de_los_mios:
 		_pantalla.turno_mapa.vista_grupo.refrescar_barras_grupo()
 
@@ -636,7 +649,7 @@ func _tick_capa(c: Combatant) -> bool:
 	if bar is ProgressBar and is_instance_valid(bar) and b.has("hp_meta") and c.vis_hp != (bar as ProgressBar).value:
 		c.vis_hp = (bar as ProgressBar).value
 		cambia = true
-	if c.costra_max <= 0.0 and c.runa_escudo_max <= 0.0:
+	if c.costra_max <= 0.0 and c.runa_escudo_max <= 0.0 and is_equal_approx(_THerida.vista(c), c.herida):
 		return cambia
 	var st: Dictionary = _capas.get(c, {})
 	if st.is_empty():
@@ -649,7 +662,11 @@ func _tick_capa(c: Combatant) -> bool:
 	var n: int = _pantalla._fx.barras_fx.impactos_pendientes(b)
 	var nc: float = _capa_paso(st, c.vis_costra, c.costra, pend, n)
 	var na: float = _capa_paso(st, c.vis_agua, c.runa_escudo_agua, pend, n)
-	if pend or (c.costra >= nc and c.runa_escudo_agua >= na):
+	var nh: float = -_capa_paso(st, -_THerida.vista(c), -c.herida, pend, n)   # (crece en vez de bajar: del reves)
+	if not is_equal_approx(nh, _THerida.vista(c)):
+		c.vis_herida = nh
+		cambia = true
+	if pend or (c.costra >= nc and c.runa_escudo_agua >= na and c.herida <= nh):
 		st["desde"] = -1
 	st["n"] = n
 	st["pend"] = pend
@@ -707,6 +724,8 @@ func _chips_de(c: Combatant) -> Array:
 	if _pantalla._espejo:
 		return _pantalla.espejo.volcado_red._chips_espejo.get(c, [])
 	var out: Array = []
+	if c.herida > 0.0:
+		out.append(_THerida.chip(c.herida))   # (13/12) la herida del Vacio
 	# ATAQUE CARGADO (telegrafiado): el aviso del log se lo lleva el turno siguiente, asi que sin
 	# esto no hay forma de saber CUAL de los tres bichos te esta preparando el pepino. Va como chip
 	# (y no como texto suelto) para heredar el tooltip y el clic-para-apuntar, y para no ensanchar

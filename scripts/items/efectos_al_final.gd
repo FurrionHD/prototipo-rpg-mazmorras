@@ -31,6 +31,10 @@ static func anadir(texto: String, mults: Dictionary = {}) -> String:
 			continue
 		vistos[nom] = true
 		lineas.append([m.get_start(), "%s: %s." % [nom, que.substr(0, 1).to_upper() + que.substr(1)]])
+	# (13/12) EL DAÑO DE VACIO: su regla (la herida), explicada igual que los estados
+	var vacio: int = texto_b.find("Daño Mágico de Vacío")
+	if vacio >= 0:
+		lineas.append([vacio, load("res://scripts/core/combatant/herida_vacio.gd").regla()])
 	if lineas.is_empty():
 		return texto
 	lineas.sort_custom(func(a, b): return int(a[0]) < int(b[0]))   # en el orden en que salen en la frase

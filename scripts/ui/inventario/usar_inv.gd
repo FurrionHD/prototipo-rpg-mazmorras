@@ -311,7 +311,7 @@ func _tarjeta_persona(fila: Container, c: ConsumableData, i: int) -> void:
 		var dos: bool = c.da_mana() or c.es_grimorio()
 		var y: float = h - (46.0 if dos else 26.0)
 		_barra(b, Rect2(10.0, y, w - 20.0, 8.0), Game.numeros_jugador.player_hp(pj), Game.numeros_jugador.player_max_hp(pj),
-			Color(0.85, 0.30, 0.32), f)
+			Color(0.85, 0.30, 0.32), f, pj.herida_vacio)
 		if dos:
 			_barra(b, Rect2(10.0, y + 22.0, w - 20.0, 8.0), Game.numeros_jugador.player_mp(pj),
 				Game.numeros_jugador.player_max_mp(pj), Color(0.32, 0.55, 0.92), f)
@@ -356,11 +356,12 @@ static func _colocar_en_tarjeta(m: MunecoJugador, tarjeta: Vector2) -> void:
 
 
 # Una barra de N/M con su numero encima. Devuelve nada: se dibuja en el CanvasItem que se le pasa.
-func _barra(ci: CanvasItem, r: Rect2, valor: float, tope: float, col: Color, f: Font) -> void:
+func _barra(ci: CanvasItem, r: Rect2, valor: float, tope: float, col: Color, f: Font, herida: float = 0.0) -> void:
 	ci.draw_rect(r, Color(0.04, 0.05, 0.07, 0.95))
-	var frac: float = clampf(valor / maxf(tope, 1.0), 0.0, 1.0)
+	var frac: float = clampf(valor / maxf(tope, 1.0), 0.0, 1.0) * (1.0 - herida)
 	if frac > 0.0:
 		ci.draw_rect(Rect2(r.position, Vector2(r.size.x * frac, r.size.y)), col)
+	preload("res://scripts/ui/tramo_herida.gd").pintar_en(ci, r, herida)   # (13/12) la del Vacio
 	# El numero ENCIMA de la barra, con sombra. A cuerpo 9 y sin sombra no se leia: media cifra caia
 	# sobre el relleno rojo y la otra media sobre el hueco oscuro, y el ojo no separaba ninguna de
 	# las dos. La sombra lo despega de los dos fondos a la vez, que es lo que hacia falta.

@@ -192,6 +192,7 @@ const VERSION_MUNDO := 1
 @export var player_estados_reloj: float = 0.0
 
 @export var player_current_hp: float = -1.0
+@export var player_herida_vacio: float = 0.0   # (13/12) PersonajeData.herida_vacio del lider
 @export var player_current_mp: float = -1.0
 @export var stamina: float = -1.0
 @export var money: int = 0

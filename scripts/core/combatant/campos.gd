@@ -39,6 +39,7 @@ var base_magic: float = 0.0
 # precision con el daño decimal (asi ves mejoras pequeñas golpe a golpe).
 var max_hp: float = 0.0
 var current_hp: float = 0.0
+var herida: float = 0.0   # (13/12) la del Vacio: la parte (0..0,5) de su vida maxima que ha perdido; max_hp ya va sin ella (herida_vacio.gd)
 
 # --- ENERGIA DE COMBATE (KAN-57) ---
 # Es la MISMA stamina/aguante de exploracion: entras al combate con la que tengas y
@@ -857,6 +858,7 @@ var _dot_desglose: Dictionary = {}
 var vis_hp: float = -1.0
 var vis_costra: float = -1.0
 var vis_agua: float = -1.0
+var vis_herida: float = -1.0
 
 
 # (18/11, los mutantes de la chupasimas: MutacionData)

@@ -221,6 +221,8 @@ func crear_player_combatant(pj: PersonajeData = null) -> Combatant:
 	# Sin esto, comer un plato de Resistencia te subia la defensa y no un solo punto de vida.
 	var a_eff := abilities_eff_de(p)
 	c.max_hp = StatsMath.max_hp_jugador(a_eff, p.base_hp) * Runas.vida_mult(p)   # + la Vida % de las runas
+	c.herida = p.herida_vacio   # (13/12) la del Vacio entra con el (herida_vacio.gd)
+	c.max_hp *= 1.0 - c.herida
 	c.max_mp = StatsMath.max_mp_jugador(a_eff, p.base_mp)
 	if p.current_hp < 0.0:
 		p.current_hp = float(c.max_hp)  # primera vez: vida llena

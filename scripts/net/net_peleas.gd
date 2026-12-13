@@ -701,7 +701,7 @@ const _COLAS_POCION := ["heal_left", "heal_rate", "heal_turnos",
 # viajaba su COLOR (ver anunciar_imbue), asi que el doble peleaba sin el manto puesto.
 const _LO_PUESTO := ["estados", "foco_cargas", "imbue", "municion_cargada"]
 # Lo que se le devuelve al dueño cuando acaba la pelea: su desgaste y lo que ha aprendido.
-const _VUELVE := ["current_hp", "current_mp", "stamina", "level",
+const _VUELVE := ["current_hp", "herida_vacio", "current_mp", "stamina", "level",
 	"ability_internal", "ability_consolidado", "ability_base_nivel",
 	"fuerza", "resistencia", "destreza", "agilidad", "magia", "voluntad",
 	"guardianes_vencidos", "esquivas_exp", "hechizos_exp", "recitado_exp",

@@ -49,6 +49,9 @@ func refrescar() -> void:
 				continue
 			(col["nombre"] as Label).text = ("👑 " if bool(f[9]) else "") + String(f[1])
 			_poner(col["hp"], col["hp_lbl"], float(f[3]), float(f[4]), "%.0f/%.0f")
+			var herida: float = clampf(float(f[10]), 0.0, 0.9) if (f as Array).size() > 10 else 0.0   # (13/12) la del Vacio
+			(col["hp"] as ProgressBar).max_value = maxf(1.0, float(f[4]) / (1.0 - herida))
+			preload("res://scripts/ui/tramo_herida.gd").poner(col["hp"], herida, 1.0)
 			_poner(col["en"], col["en_lbl"], float(f[5]), float(f[6]), "%.0f/%.0f")
 			_poner(col["mp"], col["mp_lbl"], float(f[7]), float(f[8]), "%.1f/%.1f")
 
