@@ -39,6 +39,7 @@ func _correr() -> void:
 		_tiempos = Array(OS.get_environment("TIEMPOS").split(",")).map(func(x): return float(x))
 	await get_tree().create_timer(0.8).timeout
 	while is_inside_tree():
+		await get_tree().process_frame   # (si un acto falla, que no se quede dando vueltas sin pausa y cuelgue Godot)
 		if OS.get_environment("ACTO") != "2":
 			await _acto(_perfecta)
 		if OS.get_environment("ACTO") != "1":
