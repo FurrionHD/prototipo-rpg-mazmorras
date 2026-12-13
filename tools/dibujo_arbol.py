@@ -245,6 +245,8 @@ def _caja(d, x, y, nodo, color, alto):
 
 import dibujo_arbol_fauces as _FAUCES  # noqa: E402  (13/12) cada propuesta nueva en SU archivo
 PROPUESTAS.update(_FAUCES.PROPUESTAS)
+import dibujo_arbol_heraldo as _HERALDO  # noqa: E402
+PROPUESTAS.update(_HERALDO.PROPUESTAS)
 
 
 def dibujar(clave):

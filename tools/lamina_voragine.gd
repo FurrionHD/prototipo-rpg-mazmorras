@@ -1,7 +1,7 @@
 # HERRAMIENTA (CON VENTANA). La lamina de la VORAGINE DE SOMBRA (11/12) con MUÑECOS DE VERDAD: el remolino (con el giro
 # arreglado: ya no se desenrosca en cada tiron) y DOS POZOS: los slimes se van al centro con los tirones y salen por el pozo
 # de salida.
-#   godot --path . --position -3000,0 res://tools/lamina_voragine.tscn   (sale en <proyecto>/material/efectos/voragine)
+#   python tools/fuera_de_pantalla.py 200 x.log --path . res://tools/lamina_voragine.tscn   (sale en <proyecto>/material/efectos/voragine)
 #   BUCLE=1: no saca fotos; se repite (ventana pequeña en una esquina). Cerrar la ventana para acabar.
 extends "res://tools/lamina_suelos_magia.gd"
 

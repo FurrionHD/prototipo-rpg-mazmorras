@@ -27,6 +27,7 @@ const _TAliadosHab = preload("res://scripts/ui/habilidades/aliados_hab.gd")
 var aliados_hab: _TAliadosHab   # aliados y preparaciones
 const _TEspadaLargaHab = preload("res://scripts/ui/habilidades/espada_larga_hab.gd")
 var espada_larga_hab: _TEspadaLargaHab   # espada larga
+const _TVacio = preload("res://scripts/fx/vacio/ataque_vacio.gd")   # (13/12) los ataques con el Vacío puesto
 const _TEfectosHab = preload("res://scripts/ui/habilidades/efectos_hab.gd")
 var efectos_hab: _TEfectosHab   # formas y efectos
 # <<< FIN DE LOS TEMAS >>>
@@ -378,7 +379,8 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 				f_suelo = CombatFormas.cono(pies, f_suelo.centro - pies, EstelaGolpe.RADIO, 0.0)
 			# Con dos armas, su variante de dos manos si la tiene (la maza: SueloRoto.con_manos).
 			var sem_suelo: int = (randi() & 0x3FFFFFFF) | 1
-			_pantalla.efectos.fijar_suelo(SueloRoto.con_manos(ab.suelo_roto, manos), f_suelo, sem_suelo, ab.forma_nucleo)
+			_pantalla.efectos.fijar_suelo(_TVacio.disfrazar(SueloRoto.con_manos(ab.suelo_roto, manos), _pantalla._player,
+				_pantalla.efectos._estilo_de_habilidad(ab, _pantalla._player), maxi(ab.golpes_max, ab.golpes_dual_max if manos >= 2 else 1)), f_suelo, sem_suelo, ab.forma_nucleo)
 			# EL FILO DE AIRE (05/11): el mismo efecto, alargado y de viento, detras (lo aprobo el jefe en la lamina).
 			var p_f: Combatant = _pantalla._player
 			if p_f.runa_filo_dano > 0.0 and ab.dano_mult > 0.0 and not ab.es_magico:

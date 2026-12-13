@@ -6,6 +6,7 @@ extends RefCounted
 #  ESCUDO con lo que le quede (no lleno), el RENACE solo si no lo ha gastado y el FINAL solo si no ha saltado.
 #    guardar(c, d)       Game.estados_mapa.guardar_imbue_en_ficha: lo apunta en la ficha (pj.imbue["arbol"]).
 #    restaurar(c, d)     Game.estados_mapa.restaurar_imbue_de_ficha: lo deja en el combatiente nuevo (sin pantalla).
+#    nuevo(spell, d)     (13/12) echado en el MAPA: se apunta sin estrenar.
 #    enganchar(p, c)     combat.setup / combat_altas: ya con la pantalla, lo vuelve a poner como estaba.
 # ============================================================
 
@@ -32,7 +33,7 @@ static func guardar(c: Combatant, d: Dictionary) -> void:
 		st["id"] = randi()
 	var a: Dictionary = {"spell": base, "nodos": Array(spell.get_meta(&"nodos", [])), "golpes": int(por_q.get("golpes", 0)), "id": int(st["id"]),
 		"hecho": bool(st["hecho"]), "golpeo": not (st["golpeados"] as Array).is_empty() or bool(st.get("golpeo", false)),
-		"elem_dano": float(st.get("elem_dano", 0.0)), "renace": c.renace, "pacto": c.pacto}
+		"elem_dano": float(st.get("elem_dano", 0.0)), "renace": c.renace, "pacto": c.pacto, "corona": c.heraldo_corona}
 	# el escudo de su arbol, con LO QUE LE QUEDA
 	if c.has_meta(_Mantos.META_ESCUDO) and c.runa_escudo_agua > 0.0:
 		var es: Dictionary = c.get_meta(_Mantos.META_ESCUDO)
@@ -41,6 +42,20 @@ static func guardar(c: Combatant, d: Dictionary) -> void:
 		a["escudo_elem"] = int(es["elem"])
 		a["escudo_estado"] = int(es["estado"])
 	d["arbol"] = a
+
+
+# (13/12) RECIEN ECHADO EN EL MAPA (estados_mapa.imbuir_desde_mapa): se apunta su arbol sin estrenar, y al abrir la pelea se pone
+# como si lo lanzara alli (escudo lleno, Presteza, Faro...). Los que lo reciben a la vez comparten el lanzamiento.
+static var _ultimo_nuevo: Array = [0, "", -1]   # id, magia, fotograma
+
+static func nuevo(spell: SpellData, d: Dictionary) -> void:
+	var base: String = String(spell.get_meta(&"ruta_base", spell.resource_path))
+	if d.is_empty() or base == "" or not ResourceLoader.exists(base):
+		return
+	if String(_ultimo_nuevo[1]) != String(spell.resource_path) or int(_ultimo_nuevo[2]) != Engine.get_process_frames():
+		_ultimo_nuevo = [randi(), String(spell.resource_path), Engine.get_process_frames()]
+	d["arbol"] = {"spell": base, "nodos": Array(spell.get_meta(&"nodos", [])), "golpes": 0, "id": int(_ultimo_nuevo[0]), "hecho": false,
+		"golpeo": false, "elem_dano": 0.0, "renace": 0.0, "pacto": 0, "nuevo": true}
 
 
 static func restaurar(c: Combatant, d: Dictionary) -> void:
@@ -65,11 +80,15 @@ static func enganchar(p, c: Combatant) -> void:
 		_lanz_por_id[id] = st
 	st["vivos"] = int(st["vivos"]) + 1
 	c.set_meta(_Filos.META_FILO, {"lanz": st, "golpes": int(a["golpes"])})
+	if bool(a.get("nuevo", false)):   # (13/12) echado en el mapa: estrena aqui lo de su arbol
+		_Filos.estrenar(p, spell, c)
+		return
 	if not _Mantos.es_manto(spell):
 		return
 	# Lo del Manto, como al ponerlo, pero SIN renovar: ni escudo nuevo ni Renace si ya lo gasto.
 	var elem: int = spell.elemento_imbuido()
 	c.set_meta(_Mantos.META_MANTO, {"spell": spell, "elem": elem, "estado": spell.imbue_estado})
+	c.heraldo_corona = int(a.get("corona", 0))   # (13/12) la corona del Heraldo, como iba
 	if spell.manto_hoguera:
 		c.set_meta(_Mantos.META_HOGUERA, true)
 	if spell.manto_faro > 0.0:

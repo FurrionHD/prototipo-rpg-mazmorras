@@ -174,8 +174,10 @@ from iconos_magias_tormenta import TORMENTA, REPES_TORMENTA  # noqa: E402
 REPES.update({"tormenta": REPES_TORMENTA})
 from iconos_magias_fauces import FAUCES, REPES_FAUCES  # noqa: E402
 REPES.update({"eclipse": REPES_FAUCES})
+from iconos_magias_heraldo import HERALDO, REPES_HERALDO  # noqa: E402
+REPES.update({"manto_prismatico": REPES_HERALDO})
 MAGIAS = [PULSO, LUZ, BRASA, ROCIO, DESCARGA, VENDAJE, ANDANADA, ARCANO, RAYO, TORRENTE, FILO_ARD, FILO_FUL, FILO_TOR,
-          FORTALEZA, DEBILIDAD, FILO_RAD, FILO_UMB, MAR, SOL, MANTO_BRA, MANTO_CEN, MANTO_MAR, VORAGINE, MANTO_AUR, MANTO_UMB, SHOCK, TORMENTA, FAUCES]
+          FORTALEZA, DEBILIDAD, FILO_RAD, FILO_UMB, MAR, SOL, MANTO_BRA, MANTO_CEN, MANTO_MAR, VORAGINE, MANTO_AUR, MANTO_UMB, SHOCK, TORMENTA, FAUCES, HERALDO]
 
 
 # ------------------------------------------------------------------ salida

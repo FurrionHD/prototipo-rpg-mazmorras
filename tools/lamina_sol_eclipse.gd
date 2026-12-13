@@ -1,7 +1,7 @@
 # HERRAMIENTA (CON VENTANA). La lamina del SOL DEL CIELO (Segundo amanecer) y del ECLIPSE (Luna de mediodia) del Estallido
 # solar (11/12, scripts/fx/sol_cielo.gd), con MUÑECOS DE VERDAD: arriba los tres soles sobre su campo; abajo los tres
 # eclipses (la luna llena del Cazador entra y lo tapa). Dos hojas: sol_cielo_versiones.png y eclipse_versiones.png.
-#   godot --path . --position -3000,0 res://tools/lamina_sol_eclipse.tscn   (sale en <proyecto>/material/efectos/estallido_solar)
+#   python tools/fuera_de_pantalla.py 200 x.log --path . res://tools/lamina_sol_eclipse.tscn   (sale en <proyecto>/material/efectos/estallido_solar)
 #   BUCLE=1: no saca fotos; el eclipse entra y sale en bucle (ventana pequeña en una esquina). Cerrar la ventana para acabar.
 extends "res://tools/lamina_suelos_magia.gd"
 

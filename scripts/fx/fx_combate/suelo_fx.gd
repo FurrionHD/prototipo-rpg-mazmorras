@@ -5,6 +5,7 @@
 extends RefCounted
 
 
+const _TVacio = preload("res://scripts/fx/vacio/ataque_vacio.gd")
 var _fx   # la capa que pinta (un Node: no cuenta referencias, no hay circulo)
 
 
@@ -38,7 +39,8 @@ var ultimo: Node2D = null   # el suelo que se esta lanzando ahora mismo (solo du
 
 
 func pedir_suelo(padre: Node, forma: RefCounted, tipo: int, semilla: int, nucleo: float) -> void:
-	_fx._suelo = {"padre": padre, "forma": forma, "tipo": tipo, "semilla": semilla, "nucleo": nucleo}
+	var v: Dictionary = _TVacio.leer(tipo)   # (13/12) un ataque con el Vacío puesto: la realidad rota en vez de su efecto
+	_fx._suelo = {"padre": padre, "forma": forma, "tipo": int(v["tipo"]), "vacio": v, "semilla": semilla, "nucleo": nucleo}
 
 
 # EL FILO DE AIRE (05/11): al suelo pedido se le pega su COPIA DE VIENTO, el mismo efecto con la forma alargada, tenido y
@@ -62,6 +64,9 @@ func _lanzar_suelo(espera: float) -> void:
 		if sv != null:
 			sv.z_index -= 1
 	# (08/12) Lo que ha salido, para quien escucha suelo_lanzado (el rastro de una embestida sigue a su cuerpo).
-	ultimo = SueloRoto.lanzar(s["padre"], s["forma"], int(s["tipo"]), int(s["semilla"]), float(s["nucleo"]), espera)
+	var v: Dictionary = s["vacio"]
+	if not v.has("arma") or not _TVacio.suelo(s["padre"], s["forma"], int(s["tipo"]), int(v["arma"]), int(s["semilla"]), espera,
+			_fx.escala_tiempo, int(v["veces"])):
+		ultimo = SueloRoto.lanzar(s["padre"], s["forma"], int(s["tipo"]), int(s["semilla"]), float(s["nucleo"]), espera)
 	_fx.suelo_lanzado.emit(int(s["tipo"]), espera)
 	ultimo = null

@@ -1,7 +1,7 @@
 # HERRAMIENTA (CON VENTANA). La lamina de los DIBUJOS DE LOS MANTOS (11/12): una fila por elemento (fuego, rayo, agua) con
 # MUÑECOS DE VERDAD: 1) el ESCUDO DEL ELEMENTO puesto (la burbuja de escudo_agua.gd con su color) y 2-3) el ESTALLIDO AL
 # ACABARSE en sus dos versiones (scripts/fx/manto_estalla.gd), con tres slimes alrededor.
-#   godot --path . --position -3000,0 res://tools/lamina_mantos.tscn   (sale en <proyecto>/material/efectos/mantos)
+#   python tools/fuera_de_pantalla.py 200 x.log --path . res://tools/lamina_mantos.tscn   (sale en <proyecto>/material/efectos/mantos)
 #   BUCLE=1: sin fotos; los estallidos salen cada 1,3 s (ventana pequeña en una esquina). Cerrar la ventana para acabar.
 extends "res://tools/lamina_suelos_magia.gd"
 

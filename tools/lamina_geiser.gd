@@ -1,6 +1,6 @@
 # HERRAMIENTA (CON VENTANA). La lamina del GEISER de Mar de brasas (11/12, scripts/fx/geiser_lava.gd) para su visto bueno, con
 # MUÑECOS DE VERDAD: las tres versiones (Columna, Chorros, Estallido) bajo un slime, una fila de fotos por version.
-#   godot --path . --position -3000,0 res://tools/lamina_geiser.tscn   (sale en <proyecto>/material/efectos/mar_de_brasas)
+#   python tools/fuera_de_pantalla.py 200 x.log --path . res://tools/lamina_geiser.tscn   (sale en <proyecto>/material/efectos/mar_de_brasas)
 #   BUCLE=1: no saca fotos; salen otra vez cada 1,4 s (ventana pequeña en una esquina). Cerrar la ventana para acabar.
 extends "res://tools/lamina_suelos_magia.gd"
 

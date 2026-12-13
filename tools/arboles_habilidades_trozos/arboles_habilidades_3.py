@@ -449,6 +449,6 @@ def escribir(clave: str) -> None:
 
 
 # CADA ARMA NUEVA EN SU ARCHIVO (03/12): se ejecuta aqui dentro, con los ayudantes de arriba.
-for _extra in ("arboles_tiro.py", "arboles_magias.py", "arboles_magias_fauces.py"):   # (13/12) Fauces, aparte
+for _extra in ("arboles_tiro.py", "arboles_magias.py", "arboles_magias_fauces.py", "arboles_magias_heraldo.py"):   # (13/12) Fauces, aparte
     _ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), _extra)
     exec(compile(open(_ruta, encoding="utf-8").read(), _ruta, "exec"))

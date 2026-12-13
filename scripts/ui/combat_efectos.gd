@@ -135,6 +135,7 @@ var _rs_primero: float = -1.0
 
 # (05/11) LA COPIA DE VIENTO del Filo de aire viaja como otro suelo con el tipo + SUELO_VIENTO, detras del de verdad.
 const SUELO_VIENTO := 10000
+const _TVacio = preload("res://scripts/fx/vacio/ataque_vacio.gd")   # (13/12) el suelo de un ataque con el Vacío puesto
 
 func fijar_suelo_viento(tipo: int, forma: CombatFormas.Forma, semilla: int) -> void:
 	if forma == null or _pantalla._fx == null:
@@ -146,11 +147,11 @@ func fijar_suelo_viento(tipo: int, forma: CombatFormas.Forma, semilla: int) -> v
 func fijar_suelo(tipo: int, forma: CombatFormas.Forma, semilla: int, nucleo: float) -> void:
 	if forma == null or _pantalla._fx == null:
 		return
-	if tipo >= SUELO_VIENTO:
+	if tipo >= SUELO_VIENTO and tipo < _TVacio.SUELO:
 		_pantalla._fx.suelo_fx.pedir_suelo_viento(forma)   # (en el espejo: la copia de viento que llega por red)
 		return
 	_suelo_forma = forma
-	_suelo_tipo = tipo
+	_suelo_tipo = int(_TVacio.leer(tipo)["tipo"])
 	_rs_primero = -1.0
 	var arena: Node = _pantalla.turno_mapa._arena()
 	if arena != null:
@@ -202,7 +203,9 @@ func _fx_golpe(atacante: Combatant, victima: Combatant, dmg: float, crit: bool,
 		semilla: int = 0, mult_elem: float = 1.0, guardia_red: bool = false, mano: int = -1) -> void:
 	_dibujar_golpe(atacante, victima, dmg, crit, evadido, elem, estilo, peso, solo_dibujo, sfx, gesto, anim_de, semilla,
 		mult_elem, guardia_red, mano)
-	if elem == Elementos.Elemento.VACIO and dmg > 0.0 and not evadido and not _pantalla._espejo:
+	# (la de un ARMA de Vacío sale solo de su parte: dano_verdadero.de_golpe)
+	if elem == Elementos.Elemento.VACIO and dmg > 0.0 and not evadido and not _pantalla._espejo \
+			and (atacante == null or _TVacio.arma_de_estilo(estilo) < 0):
 		_THerida.golpe(victima, dmg)   # (13/12) LA HERIDA DEL VACIO: se come vida maxima
 	if not solo_dibujo and not evadido and dmg > 0.0:
 		_rebote_hilo(atacante, victima, dmg)

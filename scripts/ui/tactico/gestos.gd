@@ -29,6 +29,8 @@ const T_VUELTA_MOLINETE := 0.2    # = BarridoAire.T_ENTRE: una vuelta por golpe
 # Los gestos que se REPITEN en cada golpe, y su version con la mano izquierda (dos dagas).
 const _GESTOS_QUE_DEFIENDEN := ["defensa", "voto_larga", "golpe_escudo", "embestida_escudo", "provoca_escudo",
 	"amparo_escudo", "rodela_escudo"]
+# El gesto que es LA VUELTA de otro (el reves, del tajo): empieza un fotograma mas adelante. Su IMPACTO_ANIM_MAPA ya lo cuenta.
+const SIGUE_DE := {"reves_espada": "tajo_espada"}
 const _REPITE_POR_GOLPE := {"tajo_daga": "tajo_daga_izq", "punalada_daga": "punalada_daga_izq",
 	# El estoque (una mano siempre): la finta y el pinchazo de la Danza, uno por golpe.
 	"finta_estoque": "finta_estoque", "pinchazo_estoque": "pinchazo_estoque",
@@ -88,6 +90,11 @@ func gesto_en_mapa(c: Combatant, anim: String, dur: float, mano: int = -1) -> bo
 	# Los que se repiten por golpe, DESDE EL PRINCIPIO cada vez (con una sola mano se llaman igual en todos los golpes).
 	if _REPITE_POR_GOLPE.values().has(anim) or _REPITE_POR_GOLPE.has(anim):
 		(m as MunecoJugador).reanimar("%s_%d" % [anim, d])
+		# (13/12, el jefe: "el Doble tajo solo hace un hit visualmente") ENTERO: el aviso trae lo que falta hasta el golpe siguiente,
+		# y en el ultimo el cuerpo volvia a la guardia nada mas tocar (4 fotogramas de 8). Si viene otro golpe, ya lo corta el.
+		if SIGUE_DE.get(anim.trim_suffix("_izq"), "") == en_curso.trim_suffix("_izq") and en_curso != "":
+			(m as MunecoJugador)._reloj = 1.0 / maxf((m as MunecoJugador)._fps, 1.0)   # sale de donde acabo el otro, sin pasar por la guardia
+		dur = maxf(dur, float((m as MunecoJugador)._marcos) / maxf((m as MunecoJugador)._fps * escala, 0.1))
 	else:
 		(m as MunecoJugador).animar("%s_%d" % [anim, d])
 	cuerpo.set_meta(MARCA_GESTO, true)   # que su propio _physics_process (jugador remoto) no se lo pise

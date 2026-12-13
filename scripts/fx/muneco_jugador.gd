@@ -272,6 +272,7 @@ var _imbue_ficha: int = 0        # el que dice su ficha (lo pone su cuerpo)
 var _imbue_pelea: int = -1       # el de su combatiente, en la pelea tactica; -1 = no hay pelea
 var _luz_nivel: int = 0           # (06/12) el Escudo de luz de su ficha, 0..7 (escudo_luz_ficha.gd)
 const _TLuzFicha = preload("res://scripts/core/game/escudo_luz_ficha.gd")
+const _THeraldoMapa = preload("res://scripts/fx/heraldo_mapa.gd")
 const _TLuzMapa = preload("res://scripts/fx/escudo_luz_mapa.gd")
 var _mat_aura: ShaderMaterial = null
 var _mat_aura_plana: ShaderMaterial = null
@@ -303,6 +304,8 @@ func _aplicar_imbue() -> void:
 	if _imbue_pelea >= 0: _TLuzMapa.quitar(self)   # en la pelea lo pinta ella, siguiendo al combatiente
 	else: _TLuzMapa.poner(self, _luz_nivel)
 	var cod: int = _imbue_pelea if _imbue_pelea >= 0 else _imbue_ficha
+	_THeraldoMapa.poner(self, cod)   # (13/12) la corona y la capa del Heraldo del Vacío
+	cod = ImbueVisual.sin_corona(cod)
 	if cod == _imbue_cod:
 		return
 	_imbue_cod = cod

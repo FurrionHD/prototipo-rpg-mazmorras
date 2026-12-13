@@ -70,10 +70,10 @@ func _sigue_siendo() -> bool:
 
 func _dibujar(capa: Node2D) -> void:
 	var vida: float = 1.0 - clampf(_rompe_t / 0.25, 0.0, 1.0) if _rompe_t >= 0.0 else 1.0
+	if (capa == _delante) == _suj.de_espaldas() and vida > 0.0:   # (13/12) de espaldas, por delante
+		_ala_murcielago(capa, 1.0, vida)
+		_ala_murcielago(capa, -1.0, vida)
 	if capa == _detras:
-		if vida > 0.0:
-			_ala_murcielago(capa, -1.0, vida)
-			_ala_murcielago(capa, 1.0, vida)
 		return
 	if vida > 0.0:
 		_cuerno(capa, -1.0, vida)
@@ -90,9 +90,12 @@ func _dibujar(capa: Node2D) -> void:
 func _ala_murcielago(capa: Node2D, lado: float, vida: float) -> void:
 	# (12/12, el jefe: "tienen que ser de oscuridad, no fisicos") La forma de ala de murcielago, pero HECHA DE SOMBRA:
 	# un halo morado por fuera, el nucleo negro que respira, venas de energia en vez de huesos y humo que se le escapa.
-	var hombro := Vector2(cuerpo.get_center().x + lado * cuerpo.size.x * 0.3, cuerpo.position.y + cuerpo.size.y * 0.28)
-	var bate: float = 0.12 * sin(_t * 2.6)
-	var largo: float = cuerpo.size.y * 0.78 * (0.55 + 0.45 * fuerza) * vida
+	var d: Dictionary = _ala_de(lado)
+	var hombro: Vector2 = d["h"]
+	var de_lado: float = lado
+	lado = d["s"]
+	var bate: float = 0.12 * sin(_t * 2.6) - float(d["ang"])
+	var largo: float = cuerpo.size.y * 0.78 * (0.55 + 0.45 * fuerza) * vida * float(d["esc"])
 	var dir_brazo := Vector2(cos(deg_to_rad(-18.0) - bate) * lado, sin(deg_to_rad(-18.0) - bate))
 	var muneca: Vector2 = hombro + dir_brazo * largo * 0.38
 	var puntas: Array = []
@@ -102,6 +105,12 @@ func _ala_murcielago(capa: Node2D, lado: float, vida: float) -> void:
 		var a: float = deg_to_rad(angs[i]) - bate * (1.0 - i * 0.2) + 0.05 * sin(_t * 5.0 + i * 1.7)
 		puntas.append(muneca + Vector2(cos(a) * lado, sin(a)) * largo * float(largos[i]))
 	var cadera := hombro + Vector2(lado * 1.0, cuerpo.size.y * 0.32)
+	# (13/12) a donde esta la espalda en este gesto; las puntas se quedan atras
+	hombro = _suj.espalda(hombro)
+	cadera = _suj.espalda(cadera)
+	muneca = _suj.espalda(muneca, 0.35)
+	for i in 4:
+		puntas[i] = _suj.espalda(puntas[i], 1.0)
 	var pts := PackedVector2Array([hombro, muneca, puntas[0]])
 	for i in 3:   # festones que se mueven como humo
 		var medio: Vector2 = (puntas[i] + puntas[i + 1]) * 0.5
@@ -131,7 +140,7 @@ func _ala_murcielago(capa: Node2D, lado: float, vida: float) -> void:
 	capa.draw_line(hombro, muneca, Color(VENA, 0.6 * vida), 1.0)
 	# 4) humo que se le escapa por las puntas y sube
 	for i in 4:
-		_humo(capa, puntas[i], 3, 10.0, vida, i * 7 + (0 if lado < 0 else 31))
+		_humo(capa, puntas[i], 3, 10.0, vida, i * 7 + (0 if de_lado < 0 else 31))
 
 
 # Humo de sombra: bocanadas de pixel que nacen en 'o', suben ondulando y se apagan. Sin particulas guardadas (sale del reloj).
@@ -158,7 +167,7 @@ func _cuerno(capa: Node2D, lado: float, vida: float) -> void:
 	var pts: Array = []
 	for i in n + 1:
 		var k: float = float(i) / n
-		pts.append(b * pow(1.0 - k, 3) + p1 * 3.0 * pow(1.0 - k, 2) * k + p2 * 3.0 * (1.0 - k) * k * k + p3 * k * k * k)
+		pts.append(_suj.cabeza(b * pow(1.0 - k, 3) + p1 * 3.0 * pow(1.0 - k, 2) * k + p2 * 3.0 * (1.0 - k) * k * k + p3 * k * k * k))
 	for pasada in 3:   # 0 = halo ancho, 1 = halo, 2 = nucleo negro
 		for i in range(1, n + 1):
 			var k: float = float(i) / n

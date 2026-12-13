@@ -1,7 +1,7 @@
 # HERRAMIENTA (CON VENTANA, 13/12): FAUCES DEL VACIO EN UNA PELEA DE VERDAD, para el video del jefe: recitado frase a frase, la bestia,
 # los engendros con el Hambre y las grietas que se quedan. Lo que sale en pantalla es lo que se lee del paquete de golpes (como lo
 # lee el jugador), no lo que pinta quien resuelve.
-#   godot --path . --position -3000,0 --resolution 1280x720 --write-movie x.avi --fixed-fps 60 res://tools/video_fauces.tscn
+#   python tools/fuera_de_pantalla.py 200 x.log --path . --resolution 1280x720 --write-movie x.avi --fixed-fps 60 res://tools/video_fauces.tscn
 extends "res://tools/arbol_magia_comun.gd"
 
 const FAUCES := "res://resources/spells/eclipse.tres"

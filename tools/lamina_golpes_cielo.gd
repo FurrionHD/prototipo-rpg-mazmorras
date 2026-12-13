@@ -1,7 +1,7 @@
 # HERRAMIENTA (CON VENTANA). La lamina de los GOLPES DE CADA TURNO del Estallido solar (11/12, scripts/fx/golpe_cielo.gd), con
 # MUÑECOS DE VERDAD: tres slimes dentro del campo y encima el astro (el sol 2 Corona, la luna llena del Cazador o el eclipse
 # 1 Anillo de fuego). Una hoja por clase (golpes_sol / golpes_luna / golpes_eclipse), una fila por version.
-#   godot --path . --position -3000,0 res://tools/lamina_golpes_cielo.tscn   (sale en <proyecto>/material/efectos/estallido_solar)
+#   python tools/fuera_de_pantalla.py 200 x.log --path . res://tools/lamina_golpes_cielo.tscn   (sale en <proyecto>/material/efectos/estallido_solar)
 #   BUCLE=1: no saca fotos; los nueve golpean cada 1,4 s (ventana pequeña en una esquina). Cerrar la ventana para acabar.
 extends "res://tools/lamina_suelos_magia.gd"
 

@@ -17,6 +17,9 @@ var es: Array = []
 var lado := Vector2.LEFT
 var centro := Vector2.ZERO
 var _mal := 0
+# con que van armados (las pruebas que heredan de esta, los suyos)
+var arma_de := "res://resources/weapons/estoque.tres"
+var izq_de := "res://resources/shields/escudo_pequeno.tres"
 
 
 func _ready() -> void:
@@ -94,8 +97,8 @@ func _correr() -> void:
 		return
 	# todos con estoque y rodela (la guardia de la rodela mira lo que lleva cada uno)
 	for pj in [Game.grupo.lider()] + Game.grupo.companeros():
-		pj.equipped_main = load("res://resources/weapons/estoque.tres")
-		pj.equipped_off = load("res://resources/shields/escudo_pequeno.tres")
+		pj.equipped_main = load(arma_de)
+		pj.equipped_off = load(izq_de) if izq_de != "" else null
 	for i in 3:
 		sala.poner("res://scenes/actors/enemy/guardian_rango.tres", Vector2(-220 - 40 * i, 70), {})
 	await _esperar(25)

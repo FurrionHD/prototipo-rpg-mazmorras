@@ -7,6 +7,7 @@ extends RefCounted
 
 const _TPulso = preload("res://scripts/ui/arbol/texto_nodo_pulso.gd")
 const _TPoco = preload("res://scripts/ui/arbol/texto_nodo_poco.gd")   # (10/12) los de las poco comunes
+const _THeraldo = preload("res://scripts/ui/arbol/texto_heraldo.gd")
 const _CAMPOS_PROPIOS := ["dano_base", "coste_mana", "potencia", "potencia_coste", "cura_pct"]
 const _TD = preload("res://scripts/ui/arbol/dano_en_stat.gd")   # (12/12) el daño en % del Ataque magico
 
@@ -48,6 +49,10 @@ static func _estado_propio(s: SpellData) -> String:
 
 
 static func frase(c: String, a: SpellData, d: SpellData) -> String:
+	if d.heraldo:   # (13/12) Heraldo del Vacío
+		var h: String = _THeraldo.frase(c, a, d)
+		if h != _THeraldo.SIGUE:
+			return h
 	match c:
 		# --- la forma ---
 		"forma_radio":

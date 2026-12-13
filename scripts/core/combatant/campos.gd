@@ -768,6 +768,8 @@ var imbue_cuerpo: bool = false
 # tambien, es mas gracioso asi"): el elemento se SORTEA en cada golpe que das y en cada uno que recibes
 # (rodar_prisma). imbue_elemento guarda el ultimo que salio.
 var imbue_prisma: bool = false
+var imbue_cod_red: int = -1   # (13/12) en el espejo: como se ve su imbuicion (ImbueVisual), que llega en la instantanea
+var heraldo_corona: int = 0   # (13/12) la corona del Heraldo del Vacío: 0-6 esquirlas, 8 + n = despierto (nodos_heraldo.gd)
 # ESTADO que aplican tus golpes imbuidos (Quemadura / Rayo / Mojado) y su probabilidad BASE
 # (en igualdad de poder). La prob. real la escala un contest de tu Magia vs su Resistencia.
 var imbue_estado: int = -1

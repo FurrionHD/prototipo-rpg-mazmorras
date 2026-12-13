@@ -15,6 +15,7 @@ extends RefCounted
 
 const Pantalla = preload("res://scripts/ui/combat.gd")
 const _Epicos = preload("res://scripts/ui/magia/nodos_filos_epicos.gd")
+const _Heraldo = preload("res://scripts/ui/magia/nodos_heraldo.gd")
 const _Mantos = preload("res://scripts/ui/magia/nodos_mantos.gd")   # (11/12) lo propio de los Mantos
 
 var _pantalla: Pantalla
@@ -34,11 +35,13 @@ var _lanz_nuevo: Dictionary = {}   # el lanzamiento que se esta poniendo (lo emp
 
 func _nuevo_lanz(spell: SpellData) -> Dictionary:
 	return {"spell": spell, "elem": spell.elemento_imbuido(), "golpeados": [], "ultimo": null, "ultimo_q": null,
-		"elem_dano": 0.0, "vivos": 0, "hecho": false, "lanza": _mag._lanza() if _mag != null else null}
+		"elem_dano": 0.0, "vivos": 0, "hecho": false, "cuando": Engine.get_process_frames(), "lanza": _mag._lanza() if _mag != null else null}
 
 
 func portadores(spell: SpellData, elegido: Combatant) -> Array:
-	_lanz_nuevo = _nuevo_lanz(spell)
+	# (13/12) EL DE TODOS ALREDEDOR (Heraldo del Vacío) llega aqui una vez por aliado: es el mismo lanzamiento para todos.
+	if not (spell.heraldo and not _lanz_nuevo.is_empty() and _lanz_nuevo["spell"] == spell and int(_lanz_nuevo["cuando"]) == Engine.get_process_frames()):
+		_lanz_nuevo = _nuevo_lanz(spell)
 	if spell.filo_grupo <= 0.0 or _pantalla.turno_mapa == null:
 		return [elegido]
 	var yo: Combatant = _mag._lanza()
@@ -69,8 +72,13 @@ func al_poner(spell: SpellData, q: Combatant) -> void:
 		_lanz_nuevo = _nuevo_lanz(spell)
 	_lanz_nuevo["vivos"] = int(_lanz_nuevo["vivos"]) + 1
 	q.set_meta(META_FILO, {"lanz": _lanz_nuevo, "golpes": 0})
-	_Epicos.al_poner(_pantalla, spell, q)
-	_Mantos.al_poner(_pantalla, spell, q)
+	estrenar(_pantalla, spell, q)
+
+
+# Lo que da su arbol al ponerselo (aqui, o al abrir la pelea si se lo echaron en el mapa: arbol_guardado.enganchar).
+static func estrenar(p: Pantalla, spell: SpellData, q: Combatant) -> void:
+	_Epicos.al_poner(p, spell, q)
+	_Mantos.al_poner(p, spell, q)
 	# ESCUDO DE AGUA: un escudo de esta parte de su vida (si ya llevaba uno mayor, ese).
 	if spell.filo_escudo > 0.0 and q.runa_escudo_agua < q.max_hp * spell.filo_escudo:
 		q.runa_escudo_agua = q.max_hp * spell.filo_escudo
@@ -78,7 +86,7 @@ func al_poner(spell: SpellData, q: Combatant) -> void:
 		q.escudo_luz = false
 		q.runa_agua_rota = false
 		_Mantos.marcar_escudo(q, Elementos.Elemento.AGUA)
-		_pantalla._log_extra("💧 El agua cubre a %s: escudo de %s." % [q.nombre, _pantalla._n(q.runa_escudo_agua)])
+		p._log_extra("💧 El agua cubre a %s: escudo de %s." % [q.nombre, p._n(q.runa_escudo_agua)])
 	# PIES DE RAYO: Presteza mientras dura (se quita al agotarse).
 	if spell.filo_presteza:
 		q.apply_status(StatusEffects.Id.PRESTEZA, 99)
@@ -88,6 +96,7 @@ func al_poner(spell: SpellData, q: Combatant) -> void:
 func tras_golpe(q: Combatant, obj: Combatant, res: Dictionary) -> void:
 	if q == null or obj == null or not q.has_meta(META_FILO) or q.imbue_usos <= 0:
 		return
+	_Heraldo.tras_golpe(_pantalla, q, obj)   # (13/12) Se lo traga, La grieta crece
 	var por_q: Dictionary = q.get_meta(META_FILO)
 	var st: Dictionary = por_q["lanz"]   # lo del lanzamiento (compartido por sus portadores)
 	var spell: SpellData = st["spell"]

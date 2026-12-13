@@ -4,7 +4,7 @@
 #      cargado (Rayo, donde cae) y Charcos (Torrente, la ola entera); y como se apagan.
 #   2) LOS PROYECTILES DEL PULSO ARCANO (andanada_ola._helice): el de siempre (2 orbes), Helice cerrada (1), Tercer orbe (3)
 #      y Helice abierta (se separan), uno por fila.
-#   godot --path . --position -3000,-3000 res://tools/lamina_suelos_magia.tscn   (sale en <proyecto>/material/efectos/poco_comunes)
+#   python tools/fuera_de_pantalla.py 200 x.log --path . res://tools/lamina_suelos_magia.tscn   (sale en <proyecto>/material/efectos/poco_comunes)
 extends Node2D
 
 const _TSuelo := preload("res://scripts/fx/magia_suelo_zona.gd")

@@ -47,7 +47,7 @@ const NOMBRE := {
 const TODOS: Array[int] = [Elemento.FUEGO, Elemento.AGUA, Elemento.RAYO, Elemento.LUZ,
 	Elemento.OSCURIDAD, Elemento.VIENTO, Elemento.HIELO, Elemento.VACIO]
 
-# LOS QUE PUEDEN SALIR AL AZAR de una imbucion (Manto prismatico, el grimorio que sortea). El viento aun no: no tiene manto
+# LOS QUE PUEDEN SALIR AL AZAR de una imbucion (el grimorio que sortea; antes tambien el Manto prismatico). El viento aun no: no tiene manto
 # ni colores de imbucion, y saldria un golpe sin dibujo. Cuando los tenga, se añade aqui y ya.
 const AZAR_MAGIA: Array[int] = [Elemento.FUEGO, Elemento.AGUA, Elemento.RAYO, Elemento.LUZ, Elemento.OSCURIDAD]
 

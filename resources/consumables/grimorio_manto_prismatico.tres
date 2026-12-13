@@ -5,8 +5,8 @@
 
 [resource]
 script = ExtResource("1_6fwq0")
-nombre = "Grimorio: Manto prismático"
-descripcion = "Un tomo cuyas tapas cambian de color según quien lo tenga en la mano, y nunca dos veces el mismo. La primera página está en blanco a propósito: hay un hueco donde debería decir de qué es. Estúdialo y aprenderás Manto prismático."
+nombre = "Grimorio: Heraldo del Vacío"
+descripcion = "Se abre solo, y siempre por una página distinta. Alguien ha dibujado una corona en cada margen; en la última ya hay una cabeza debajo, y se parece a ti. Estúdialo y aprenderás Heraldo del Vacío."
 cura_total = 0.0
 turnos = 1
 segundos = 1.0

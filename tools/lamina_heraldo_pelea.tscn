@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tools/lamina_heraldo_pelea.gd" id="1"]
+
+[node name="LaminaHeraldoPelea" type="Node2D"]
+script = ExtResource("1")

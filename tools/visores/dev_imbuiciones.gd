@@ -75,11 +75,11 @@ func _probar_numeros() -> void:
 			and m.imbue_usos == 15 and is_equal_approx(m.imbue_intensidad, 0.6)
 			and m.imbue_tipo == 2)
 	var p: SpellData = _s("manto_prismatico")
-	_ok("el prismático es mítico, de cuerpo, +50% y 25 ataques",
+	_ok("el Heraldo del Vacío es mítico, de cuerpo, +35% y 20 ataques",
 		int(p.rareza) == Upgrades.Rareza.MITICO and p.imbue_tipo == 2
-		and is_equal_approx(p.imbue_pct, 0.5) and p.imbue_usos == 25)
-	_ok("con elemento al azar y +10% de velocidad",
-		p.imbue_elemento_aleatorio and is_equal_approx(p.imbue_spd_mult, 1.1))
+		and is_equal_approx(p.imbue_pct, 0.35) and p.imbue_usos == 20)
+	_ok("de Vacío y +10% de velocidad",
+		p.elemento == Elementos.Elemento.VACIO and is_equal_approx(p.imbue_spd_mult, 1.1))
 	# LOS DE ANTES NO SE HAN MOVIDO: las piezas nuevas suben un escalon SOBRE ellas, asi que si
 	# alguien tocara los viejos de paso, la diferencia que justifica el tier se esfumaria.
 	_ok("y los filos de siempre siguen en +30% y 10 ataques",
@@ -91,8 +91,9 @@ func _probar_numeros() -> void:
 
 # --- 2) EL SORTEO ---
 func _probar_sorteo() -> void:
-	print("\n-- El elemento del prismático sale al azar --")
-	var p: SpellData = _s("manto_prismatico")
+	print("\n-- Una imbuición de elemento al azar (ninguna magia la usa hoy) --")
+	var p: SpellData = _s("manto_brasas").duplicate()
+	p.imbue_elemento_aleatorio = true
 	var vistos := {}
 	for i in 4000:
 		vistos[p.elemento_imbuido()] = true

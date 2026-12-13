@@ -12,6 +12,7 @@ extends Node2D
 const LUZ := Color(1.0, 0.96, 0.84)          # blanco dorado: el del tramo de la barra
 const LUZ_DORADA := Color(1.0, 0.84, 0.42)
 const T_ROMPE := 0.7
+const _TSuj = preload("res://scripts/fx/sujecion.gd")   # (13/12) va enganchado a la cabeza y a la espalda: se mueve con cada gesto
 
 var cuerpo: Rect2 = Rect2(-7, -30, 14, 30)  # el dibujo entero del cuerpo, en local (pies en y = 0)
 var fuerza: float = 1.0
@@ -24,6 +25,7 @@ var _detras: Node2D = null
 var _delante: Node2D = null
 var _c: Combatant = null      # en la pelea: el que lo lleva (se sigue su escudo, como la burbuja del agua)
 var _visto: float = -1.0
+var _suj := _TSuj.new()
 var _z: Array = []            # [z detras, z delante] absolutos (los de las capas del muñeco); vacio = relativos
 
 
@@ -121,21 +123,38 @@ func _soltar_pluma(izq: bool) -> void:
 	var lado: float = -1.0 if izq else 1.0
 	var i: int = _rng.randi_range(0, 2)   # de las puntas de las plumas largas
 	var punta: Vector2 = _punta_ala(lado, i)
+	lado = _ala_de(lado)["s"]
 	_plumas.append({"p": punta, "v": Vector2(lado * _rng.randf_range(14.0, 26.0), _rng.randf_range(-14.0, -4.0)),
 		"t": 0.0, "giro": _rng.randf_range(-0.5, 0.5), "fase": _rng.randf_range(0.0, TAU),
 		"suelo": cuerpo.end.y + _rng.randf_range(-2.0, 3.0), "lado": lado})
 
 
 func _punta_ala(lado: float, i: int) -> Vector2:
-	var hombro: Vector2 = Vector2(cuerpo.get_center().x + lado * cuerpo.size.x * 0.3, cuerpo.position.y + cuerpo.size.y * 0.28)
-	var ang: float = deg_to_rad(-60.0 + 22.0 * float(i)) + 0.06 * sin(_t * 1.8) * float(i)
-	var dv := Vector2(cos(ang) * lado, sin(ang) + 0.35).normalized()
-	var largo: float = cuerpo.size.y * 0.75 * (0.55 + 0.45 * fuerza) * (1.0 - 0.13 * float(i))
-	return hombro + Vector2(lado * 1.5, float(i) * 1.2) + dv * largo
+	var d: Dictionary = _ala_de(lado)
+	var ang: float = deg_to_rad(-60.0 + 22.0 * float(i)) + 0.06 * sin(_t * 1.8) * float(i) + float(d["ang"])
+	var dv := Vector2(cos(ang) * float(d["s"]), sin(ang) + 0.35).normalized()
+	var largo: float = cuerpo.size.y * 0.75 * (0.55 + 0.45 * fuerza) * (1.0 - 0.13 * float(i)) * float(d["esc"])
+	return _suj.espalda((d["h"] as Vector2) + Vector2(float(d["s"]) * 1.5, float(i) * 1.2) + dv * largo, 1.0)
+
+
+# DE DONDE SALE CADA ALA (13/12), con el cuerpo quieto: una a cada lado; de perfil, las dos hacia atras (la de lejos, mas corta y
+# mas alta), que si no una le salia por el pecho. {h: hombro, s: hacia que lado, esc, ang}
+func _ala_de(lado: float) -> Dictionary:
+	var y: float = cuerpo.position.y + cuerpo.size.y * 0.28
+	var mx: float = _suj.mira(Vector2.DOWN).x
+	if absf(mx) > 0.9:
+		var lejos: bool = lado > 0.0
+		return {"h": Vector2(cuerpo.get_center().x - signf(mx) * (cuerpo.size.x * 0.18 - (3.0 if lejos else 0.0)), y - (2.0 if lejos else 0.0)),
+			"s": -signf(mx), "esc": 0.82 if lejos else 1.0, "ang": -0.3 if lejos else 0.0}
+	if _suj.de_espaldas():   # se le ve la espalda: nacen de ella, junto al centro y por debajo de la nuca
+		return {"h": Vector2(cuerpo.get_center().x + lado * cuerpo.size.x * 0.1 - signf(mx) * 2.0, cuerpo.position.y + cuerpo.size.y * 0.55), "s": lado, "esc": 1.0, "ang": -0.12}
+	return {"h": Vector2(cuerpo.get_center().x + lado * cuerpo.size.x * 0.3, y), "s": lado, "esc": 1.0, "ang": 0.0}
 
 
 func _process(delta: float) -> void:
 	_t += delta
+	if _suj.seguir(self, delta):
+		cuerpo = _suj.anc["caja"]
 	if _c != null and _rompe_t < 0.0:
 		var v: float = _c.agua_vista()
 		fuerza = clampf(v / maxf(_c.runa_escudo_max, 0.001), 0.0, 1.0)
@@ -169,10 +188,11 @@ func _process(delta: float) -> void:
 
 func _dibujar(capa: Node2D) -> void:
 	var vida: float = 1.0 - clampf(_rompe_t / 0.25, 0.0, 1.0) if _rompe_t >= 0.0 else 1.0
+	# (13/12) de espaldas, las alas van por DELANTE: le salen de la espalda, que es lo que se ve
+	if (capa == _delante) == _suj.de_espaldas() and vida > 0.0:
+		_ala(capa, 1.0, vida)
+		_ala(capa, -1.0, vida)
 	if capa == _detras:
-		if vida > 0.0:
-			_ala(capa, -1.0, vida)
-			_ala(capa, 1.0, vida)
 		return
 	if vida > 0.0:
 		_halo(capa, vida)
@@ -185,7 +205,7 @@ func _dibujar(capa: Node2D) -> void:
 
 # EL HALO: un anillo relleno (banda), aplastado, flotando sobre la cabeza y latiendo.
 func _halo(capa: Node2D, vida: float) -> void:
-	var c: Vector2 = Vector2(cuerpo.get_center().x, cuerpo.position.y - 5.0 + sin(_t * 2.2) * 1.0)
+	var c: Vector2 = _suj.cabeza(Vector2(cuerpo.get_center().x, cuerpo.position.y - 5.0 + sin(_t * 2.2) * 1.0), true)
 	var r: float = maxf(4.0, cuerpo.size.x * 0.45)
 	var pv := PackedVector2Array()
 	var pc := PackedColorArray()
@@ -194,7 +214,7 @@ func _halo(capa: Node2D, vida: float) -> void:
 	var a: float = (0.75 + 0.25 * sin(_t * 3.0)) * vida
 	for i in n + 1:
 		var ang: float = TAU * float(i) / float(n)
-		var dv := Vector2(cos(ang), sin(ang) * 0.35)
+		var dv := Vector2(cos(ang), sin(ang) * 0.35).rotated(_suj.giro())
 		pv.append_array([c + dv * r * 1.25, c + dv * r * 0.8])
 		pc.append_array([Color(LUZ, 0.0), Color(LUZ, a)])
 	for i in n:
@@ -205,11 +225,13 @@ func _halo(capa: Node2D, vida: float) -> void:
 
 # UN ALA plegada a la espalda: 5 plumas en abanico desde el hombro, hacia abajo y afuera, la de arriba la mas larga.
 func _ala(capa: Node2D, lado: float, vida: float) -> void:
-	var hombro: Vector2 = Vector2(cuerpo.get_center().x + lado * cuerpo.size.x * 0.3, cuerpo.position.y + cuerpo.size.y * 0.28)
+	var d: Dictionary = _ala_de(lado)
+	var hombro: Vector2 = d["h"]
+	lado = d["s"]
 	var abre: float = 0.06 * sin(_t * 1.8)   # respiran
-	var largo0: float = cuerpo.size.y * 0.75 * (0.55 + 0.45 * fuerza) * vida
+	var largo0: float = cuerpo.size.y * 0.75 * (0.55 + 0.45 * fuerza) * vida * float(d["esc"])
 	for i in 5:
-		var ang: float = deg_to_rad(-60.0 + 22.0 * float(i)) + abre * float(i)
+		var ang: float = deg_to_rad(-60.0 + 22.0 * float(i)) + abre * float(i) + float(d["ang"])
 		var dv := Vector2(cos(ang) * lado, sin(ang) + 0.35)
 		dv = dv.normalized()
 		var largo: float = largo0 * (1.0 - 0.13 * float(i))
@@ -218,7 +240,7 @@ func _ala(capa: Node2D, lado: float, vida: float) -> void:
 		var ancho: float = 2.6 - 0.25 * float(i)
 		var lado_v: Vector2 = dv.orthogonal() * ancho
 		var medio: Vector2 = base + dv * largo * 0.55
-		var pv := PackedVector2Array([base, medio + lado_v, punta, medio - lado_v])
+		var pv := PackedVector2Array([_suj.espalda(base), _suj.espalda(medio + lado_v, 0.4), _suj.espalda(punta, 1.0), _suj.espalda(medio - lado_v, 0.4)])
 		var pc := PackedColorArray([Color(LUZ_DORADA, 0.25 * vida), Color(LUZ, 0.55 * vida), Color(LUZ, 0.95 * vida),
 			Color(LUZ, 0.55 * vida)])
 		RenderingServer.canvas_item_add_triangle_array(capa.get_canvas_item(), PackedInt32Array([0, 1, 2, 0, 2, 3]), pv, pc)

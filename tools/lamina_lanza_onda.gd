@@ -1,7 +1,7 @@
 # HERRAMIENTA (CON VENTANA). La lamina de la LANZA CON ONDAS del Venablo (11/12, scripts/fx/lanza_onda.gd; referencia del jefe)
 # con MUÑECOS DE VERDAD: arriba la Lanza del cielo (cae sobre un slime), abajo la normal (de la mano del muñeco al slime).
 # Una hoja por fila: lanza_onda_cielo.png y lanza_onda_frente.png.
-#   godot --path . --position -3000,0 res://tools/lamina_lanza_onda.tscn   (sale en <proyecto>/material/efectos/venablo)
+#   python tools/fuera_de_pantalla.py 200 x.log --path . res://tools/lamina_lanza_onda.tscn   (sale en <proyecto>/material/efectos/venablo)
 #   BUCLE=1: no saca fotos; salen otra vez cada 1,2 s (ventana pequeña en una esquina). Cerrar la ventana para acabar.
 extends "res://tools/lamina_suelos_magia.gd"
 

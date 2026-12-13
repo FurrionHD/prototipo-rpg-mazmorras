@@ -16,8 +16,10 @@ extends RefCounted
 
 const _TEstalla = preload("res://scripts/fx/manto_estalla.gd")
 const _Umbrio = preload("res://scripts/ui/magia/nodos_umbrio.gd")
+const _Heraldo = preload("res://scripts/ui/magia/nodos_heraldo.gd")   # (13/12) Heraldo del Vacío
 const META_MANTO := &"manto_magia"   # en el portador: {spell, elem, estado, contra_hecho}
 const META_ESCUDO := &"escudo_manto"   # en el portador: el elemento de su escudo (y el estado que pone al que lo rompe)
+const META_TENIA := &"escudo_tenia"    # el escudo que tenia al entrarle el golpe
 const META_HOGUERA := &"manto_hoguera"   # (La hoguera no arde) en Combatant.apply_status: si le intentan quemar, Hoguera
 const PIEL_CONTRA_IMBUIDO := 0.8   # lo que ya resiste un imbuido de su elemento (Elementos.INTENSIDAD_IMBUIDO: x0,8)
 const ESTALLA_RADIO := 60.0
@@ -47,6 +49,7 @@ static func al_poner(p, spell: SpellData, q: Combatant) -> void:
 		q.renace = spell.manto_renace
 		q.al_renacer = func(c: Combatant) -> void: _renacio(p, c)
 	_Umbrio.al_poner(p, spell, q)   # (12/12) Acecho y Pacto
+	_Heraldo.al_poner(p, spell, q)
 	# ESCUDO DEL ELEMENTO: la capa de escudo de siempre (la del agua de la Marea), marcada con su elemento.
 	if spell.manto_escudo > 0.0 and q.runa_escudo_agua < q.max_hp * spell.manto_escudo:
 		q.runa_escudo_agua = q.max_hp * spell.manto_escudo
@@ -70,6 +73,7 @@ static func quitar(q: Combatant) -> void:
 		q.remove_meta(META_FARO)
 	q.renace = 0.0
 	_Umbrio.quitar(q)
+	_Heraldo.quitar(q)
 
 
 # RENACE: acaba de levantarse (Combatant.take_damage ya le ha puesto la vida). El destello y el manto se gasta.
@@ -91,6 +95,8 @@ static func antes_de_encajar(t: Combatant, dmg: float, elem: int) -> float:
 	if t == null or dmg <= 0.0:
 		return dmg
 	var m: Dictionary = _manto(t)
+	if t.runa_escudo_agua > 0.0:
+		t.set_meta(META_TENIA, t.runa_escudo_agua)   # (13/12) para saber lo que para (Escudo del Vacío)
 	# FARO: le entra menos.
 	if not m.is_empty() and (m["spell"] as SpellData).manto_faro > 0.0:
 		dmg *= 1.0 - (m["spell"] as SpellData).manto_faro
@@ -112,6 +118,10 @@ static func antes_de_encajar(t: Combatant, dmg: float, elem: int) -> float:
 static func al_encajar(p, e: Combatant, t: Combatant, dmg: float) -> void:
 	if e == null or t == null:
 		return
+	if t.has_meta(META_TENIA):
+		var para: float = float(t.get_meta(META_TENIA)) - t.runa_escudo_agua
+		t.remove_meta(META_TENIA)
+		_Heraldo.al_parar(p, e, t, para)
 	# Se rompe el ESCUDO DEL ELEMENTO: al que lo rompe, su estado.
 	var roto: bool = t.has_meta(&"escudo_manto_roto") or (t.has_meta(META_ESCUDO) and t.runa_escudo_agua <= 0.0)
 	if roto and t.has_meta(META_ESCUDO):
@@ -121,8 +131,9 @@ static func al_encajar(p, e: Combatant, t: Combatant, dmg: float) -> void:
 			t.remove_meta(&"escudo_manto_roto")
 		if e.is_alive() and int(es["estado"]) >= 0:
 			e.apply_status(int(es["estado"]))
-		p._log_extra("%s Revienta el escudo de %s: %s se lleva %s." % [Elementos.icono(int(es["elem"])), t.nombre,
-			p._etq(e), String(StatusEffects.def(int(es["estado"])).get("nombre", "?"))])
+		if int(es["estado"]) >= 0:
+			p._log_extra("%s Revienta el escudo de %s: %s se lleva %s." % [Elementos.icono(int(es["elem"])), t.nombre,
+				p._etq(e), String(StatusEffects.def(int(es["estado"])).get("nombre", "?"))])
 	# CONTRAGOLPE: al que le pega cuerpo a cuerpo (una vez por accion enemiga).
 	var m: Dictionary = _manto(t)
 	if m.is_empty() or dmg <= 0.0 or not e.is_alive():
@@ -201,7 +212,10 @@ static func _dibujar_estallido(p, q: Combatant, elem: int, peso: float = 1.0) ->
 
 
 # En la pantalla del jugador (pasivas_vista), al llegarle el evento: a cada enemigo vivo de su radio, desde sus pies.
-static func dibujar_estallido(p, arena: Node2D, q: Combatant, elem: int, semilla: int, peso: float = 1.0) -> void:
+static func dibujar_estallido(p, arena: Node2D, q: Combatant, elem: int, semilla: int, peso: float = 1.0, de: Combatant = null) -> void:
+	if elem == Elementos.Elemento.VACIO:   # (13/12) lo del Heraldo: el peso dice cual
+		_Heraldo.dibujar(p, arena, de, q, semilla, peso)
+		return
 	var pies: Vector2 = p.turno_mapa.pies_de(q)
 	var objetivos: Array = []
 	var renace: bool = absf(peso - PESO_RENACE) < 0.05   # Renace: el destello sin ir a nadie

@@ -24,11 +24,16 @@ const BIT_CUERPO := 8
 const DESDE_ESTADO := 16
 # El ARCOIRIS del Manto prismatico (26/09): muy por encima de los estados para no pisarlos.
 const BIT_PRISMA := 1 << 20
+const BIT_VACIO := 1 << 24   # (13/12) el VACIO (elemento 8) no cabe en los bits 0-2: pisaria el de CUERPO
+# LA CORONA DEL HERALDO (13/12), bits 25-28: 0..6 esquirlas encendidas; CORONA_DESPIERTA + n = despierto (Combatant.heraldo_corona)
+const CORONA_SHIFT := 25
+const CORONA_DESPIERTA := 8
 const _TLuzFicha = preload("res://scripts/core/game/escudo_luz_ficha.gd")   # (06/12) bits 21-23: el Escudo de luz
 
 # Que suelta el elemento. Lo lee el shader ('modo'): el fuego LLAMAS, el agua GOTAS y un reflejo, el
 # rayo RAYITOS en zigzag, la luz DESTELLOS de estrella, la oscuridad HUMO y el veneno gotas y burbujas.
-enum Modo { LLAMA, GOTA, CHISPA, ESTRELLA, HUMO, VENENO }
+# (13/12) VACIO: la hoja es una ventana al cielo negro con estrellas, y del filo se sueltan esquirlas.
+enum Modo { LLAMA, GOTA, CHISPA, ESTRELLA, HUMO, VENENO, VACIO }
 
 # LA RAMPA de cada uno: sombra, base, luz y nucleo. La hoja de un Filo se repinta con las tres
 # primeras (sus tres tonos de metal) y el nucleo es lo mas encendido (la base de la llama, la chispa).
@@ -39,6 +44,7 @@ const RAMPAS := {
 	Elementos.Elemento.RAYO: [Color(0.55, 0.45, 0.05), Color(0.98, 0.85, 0.20), Color(1.0, 0.97, 0.55), Color(1.0, 1.0, 0.95)],
 	Elementos.Elemento.LUZ: [Color(0.70, 0.60, 0.30), Color(0.98, 0.92, 0.65), Color(1.0, 0.98, 0.85), Color(1.0, 1.0, 1.0)],
 	Elementos.Elemento.OSCURIDAD: [Color(0.12, 0.04, 0.18), Color(0.32, 0.14, 0.45), Color(0.55, 0.30, 0.72), Color(0.85, 0.60, 1.0)],
+	Elementos.Elemento.VACIO: [Color(0.03, 0.01, 0.06), Color(0.09, 0.03, 0.17), Color(0.5, 0.22, 0.88), Color(0.82, 0.72, 1.0)],
 }
 const RAMPA_VENENO := [Color(0.12, 0.30, 0.05), Color(0.35, 0.72, 0.12), Color(0.62, 0.95, 0.30), Color(0.85, 1.0, 0.60)]
 
@@ -49,6 +55,8 @@ static func codigo(elem: int, estado: int, cuerpo: bool, usos: int, prisma: bool
 	# El prismatico cambia de elemento en cada golpe: se pinta SIEMPRE igual (arcoiris), no con el que toque.
 	if prisma:
 		return BIT_PRISMA | (BIT_CUERPO if cuerpo else 0)
+	if elem == Elementos.Elemento.VACIO:
+		return BIT_VACIO | (BIT_CUERPO if cuerpo else 0)
 	var tiene_elem: bool = Elementos.tiene_color(elem)
 	if not tiene_elem and estado < 0:
 		return 0
@@ -70,7 +78,8 @@ static func de_ficha(pj: PersonajeData) -> int:
 		return luz
 	var im: Dictionary = pj.imbue
 	return luz | codigo(int(im.get("elem", 0)), int(im.get("estado", -1)), bool(im.get("cuerpo", false)),
-		int(im.get("usos", 0)), bool(im.get("prisma", false)))
+		int(im.get("usos", 0)), bool(im.get("prisma", false))) \
+		| bits_corona(int((im.get("arbol", {}) as Dictionary).get("corona", 0)), im)
 
 
 # El de un COMBATIENTE (en pelea la imbuicion vive ahi y se gasta golpe a golpe; la ficha solo se pone
@@ -78,7 +87,29 @@ static func de_ficha(pj: PersonajeData) -> int:
 static func de_combatiente(c: Combatant) -> int:
 	if c == null:
 		return 0
-	return codigo(c.imbue_elemento, c.imbue_estado, c.imbue_cuerpo, c.imbue_usos, c.imbue_prisma)
+	if c.imbue_cod_red >= 0:
+		return c.imbue_cod_red   # (13/12) el maniqui del espejo no lleva imbuicion: le llega el codigo ya hecho
+	return bits_corona(c.heraldo_corona) | codigo(c.imbue_elemento, c.imbue_estado, c.imbue_cuerpo, c.imbue_usos, c.imbue_prisma)
+
+
+static func bits_corona(corona_: int, imbue: Dictionary = {}) -> int:
+	if not imbue.is_empty() and int(imbue.get("usos", 0)) <= 0:
+		return 0
+	return clampi(corona_, 0, 15) << CORONA_SHIFT
+
+
+static func corona(cod: int) -> int:
+	return (cod >> CORONA_SHIFT) & 15
+
+
+# Sin la corona: lo que decide las auras (que no hay que volver a montar porque se encienda una esquirla).
+static func sin_corona(cod: int) -> int:
+	return cod & ~(15 << CORONA_SHIFT)
+
+
+# El cuerpo de Vacío: corona y capa (heraldo_mapa.gd).
+static func es_heraldo(cod: int) -> bool:
+	return (cod & BIT_VACIO) != 0 and (cod & BIT_CUERPO) != 0
 
 
 static func es_prisma(cod: int) -> bool:
@@ -90,12 +121,12 @@ static func es_cuerpo(cod: int) -> bool:
 
 
 static func elemento(cod: int) -> int:
-	return cod & 7
+	return Elementos.Elemento.VACIO if cod & BIT_VACIO else cod & 7
 
 
 # -1 = no lleva estado (es elemental).
 static func estado(cod: int) -> int:
-	if es_prisma(cod):
+	if es_prisma(cod) or cod & BIT_VACIO:
 		return -1
 	return (cod / DESDE_ESTADO) - 1
 
@@ -124,6 +155,8 @@ static func modo(cod: int) -> int:
 			return Modo.ESTRELLA
 		Elementos.Elemento.OSCURIDAD:
 			return Modo.HUMO
+		Elementos.Elemento.VACIO:
+			return Modo.VACIO
 	return Modo.VENENO
 
 

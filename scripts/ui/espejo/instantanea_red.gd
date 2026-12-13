@@ -130,7 +130,10 @@ func _valores(lista: Array, aliados: bool = false) -> Array:
 			# StatusEffects.CONTROL. Viven en la maquina que lleva la pelea; sin esto las barras del espejo salian vacias.
 			_barras_red(c),
 			# El campo 16, LA HERIDA DEL VACIO (13/12): lo que se ha comido de su vida maxima (el campo 4 ya va sin ella).
-			snappedf(c.herida, 0.0001)])
+			snappedf(c.herida, 0.0001),
+			# El campo 17, COMO SE VE SU IMBUICION (13/12): el maniqui no la llevaba y un Filo o un Manto puesto a media pelea no se
+			# veia en la pantalla del jugador. Con la corona del Heraldo del Vacío dentro.
+			ImbueVisual.de_combatiente(c)])
 	return out
 
 
@@ -248,7 +251,7 @@ func _volatil(c: Combatant) -> Dictionary:
 		"carga": [String(c.charging.resource_path) if c.charging != null else "", c.charge_left, c.retrasando],
 		"imbue": [c.imbue_elemento, c.imbue_pct, c.imbue_usos, c.imbue_cuerpo,
 			c.imbue_estado, c.imbue_prob, c.imbue_prob_doble, c.imbue_por_destreza, c.imbue_prisma,
-			c.imbue_tope, c.imbue_reparto, c.imbue_extra_estado, c.imbue_extra_prob]}
+			c.imbue_tope, c.imbue_reparto, c.imbue_extra_estado, c.imbue_extra_prob, c.heraldo_corona]}
 
 
 func _amenaza_por_indice(c: Combatant) -> Dictionary:
@@ -343,6 +346,7 @@ func _aplicar_volatil(c: Combatant, v: Dictionary) -> void:
 			c.imbue_prob_doble = float(imb[6])
 			c.imbue_por_destreza = bool(imb[7])
 		c.imbue_prisma = imb.size() >= 9 and bool(imb[8])
+		c.heraldo_corona = int(imb[13]) if imb.size() >= 14 else 0
 		c.imbue_tope = int(imb[9]) if imb.size() >= 10 else -1
 		c.imbue_reparto = Array(imb[10]).duplicate() if imb.size() >= 11 else []
 		c.imbue_extra_estado = int(imb[11]) if imb.size() >= 13 else -1

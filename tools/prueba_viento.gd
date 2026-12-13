@@ -59,7 +59,7 @@ func _ready() -> void:
 
 	print("4) AL AZAR")
 	_ok(Elementos.TODOS.has(V), "sale en la ficha de los enemigos")
-	_ok(not Elementos.AZAR_MAGIA.has(V), "no sale en el Manto prismatico ni en los grimorios al azar")
+	_ok(not Elementos.AZAR_MAGIA.has(V), "no sale en los grimorios al azar")
 	_ok(Elementos.AZAR_MAGIA.size() == 5, "siguen saliendo los cinco de antes")
 	_ok(Elementos.Elemento.OSCURIDAD == 5 and V == 6, "va al final: no cambia los numeros de los demas")
 	_ok(Elementos.nombre(V) == "Viento" and Elementos.tiene_color(V), "tiene nombre y color")

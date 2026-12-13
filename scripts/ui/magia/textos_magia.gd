@@ -208,3 +208,5 @@ func _gastar_imbue() -> void:
 		_mag.nodos_magia.filos.al_agotarse(_pantalla._player)   # (10/12) el final de los Filos
 		print("[imbuicion] Se agota la imbuición de %s (sin usos)." % _pantalla._player.nombre)
 		_pantalla._set_log("Se agota la imbuición de %s. ✨" % _pantalla._player.nombre)
+	else:
+		preload("res://scripts/ui/magia/nodos_heraldo.gd").tras_ataque(_pantalla, _pantalla._player)   # (13/12) El Heraldo despierta

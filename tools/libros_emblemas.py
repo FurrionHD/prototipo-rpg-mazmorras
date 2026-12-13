@@ -45,9 +45,9 @@ E["luz_restauradora"] = [
 E["manto"] = [
     "....====....", "...=####=...", "...=#**#=...", "..=######=..", "..=#+##+#=..", ".=##+##+##=.",
     ".=#+####+#=.", ".=#+####+#=.", "=##+####+##=", "=#+######+#=", "==+######+==", "..===..===.."]
-E["manto_prismatico"] = [
-    "....====....", "...=RRRR=...", "...=RYYR=...", "..=YYYYYY=..", "..=YW##WY=..", ".=##W##W##=.",
-    ".=#W####W#=.", ".=CW####WC=.", "=CCW####WCC=", "=CW######WC=", "==W######W==", "..===..===.."]
+E["manto_prismatico"] = [   # Heraldo del Vacio: la corona de esquirlas y los ojos que se abren debajo
+    ".....##.....", "#....##....#", "##..#==#..##", "#=#.#==#.#=#", "#==##==##==#", "#==========#",
+    "############", "............", ".##......##.", ".#*#....#*#.", "..###..###..", "............"]
 E["mar_de_brasas"] = [
     "..+...+...+.", ".+#+.+#+.+#+", ".#*#.#*#.#*#", "..#...#...#.", "............", "==.==.==.==.",
     "+#=+#=+#=+#=", "#*##*##*##*#", "############", "+#########++", "=+=+=+=+=+=+", "............"]
@@ -197,7 +197,7 @@ GRIMORIOS = [
     ("manto_brasas", "Manto de brasas", "manto", "fuego"),
     ("manto_centellas", "Manto de centellas", "manto", "rayo"),
     ("manto_marea", "Manto de marea", "manto", "agua"),
-    ("manto_prismatico", "Manto prismatico", "manto_prismatico", "arcano"),
+    ("manto_prismatico", "Heraldo del Vacío", "manto_prismatico", "vacio"),
     ("manto_umbrio", "Manto umbrio", "manto", "sombra"),
     ("mar_de_brasas", "Mar de brasas", "mar_de_brasas", "fuego"),
     ("pulso_arcano", "Pulso arcano", "pulso_arcano", "arcano"),

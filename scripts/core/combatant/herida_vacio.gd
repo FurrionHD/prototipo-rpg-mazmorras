@@ -36,15 +36,16 @@ static func fijar(c: Combatant, h: float) -> void:
 	c.current_hp = minf(c.current_hp, c.max_hp)
 
 
-# Le ha entrado 'dmg' de Vacio.
-static func golpe(c: Combatant, dmg: float) -> void:
+# Le ha entrado 'dmg' de Vacio. 'mult' y 'mult_tope' = lo que multiplica la herida y su tope por golpe (el Heraldo:
+# nodos_heraldo.gd); 'sin_golpe' = no viene de un golpe que le haya entrado (lo que para el Escudo del Vacío).
+static func golpe(c: Combatant, dmg: float, mult_parte: float = 1.0, mult_tope: float = 1.0, sin_golpe: bool = false) -> void:
 	if c == null or not c.is_alive() or dmg <= 0.0 or c.invulnerable:
 		return
-	var entra: float = c.golpe_de_ahora()
+	var entra: float = -1.0 if sin_golpe else c.golpe_de_ahora()
 	if entra >= 0.0:
 		dmg = minf(dmg, entra)   # lo que se han comido los escudos no hiere
 	var todo: float = entera(c)
-	fijar(c, c.herida + minf(dmg * PARTE / maxf(todo, 1.0), TOPE_GOLPE))
+	fijar(c, c.herida + minf(dmg * PARTE * mult_parte / maxf(todo, 1.0), TOPE_GOLPE * mult_tope))
 
 
 # Lo que multiplica el daño de Vacio que recibe.

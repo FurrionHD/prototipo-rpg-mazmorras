@@ -37,6 +37,7 @@ var _vis_enrosque: Dictionary = {}   # Combatant (el ciempies) -> {"sp", "piezas
 var _raices: Dictionary = {}   # Combatant -> BestiaAire
 
 
+const _TVacio = preload("res://scripts/fx/vacio/ataque_vacio.gd")
 const _MODO_ESTOQUE := {
 	CombatFX.Estilo.ESTOQUE_PUNZADA: EstoqueAire.Modo.PUNZADA,
 	CombatFX.Estilo.PASO_LIGERO: EstoqueAire.Modo.PUNZADA,
@@ -297,6 +298,8 @@ func _dibujo_mapa(ev: Dictionary, vuelo: float) -> void:
 	# (18/11) LA COSTRA DE SANGRE CHORREA con el agua (el Coagulo y la Madre de las simas), pegue quien pegue.
 	_tm.pixel_bichos._chupasimas_recibe(arena, ev, v, vuelo, ritmo)
 	var semilla: int = (int(ev.get("semilla", 1)) ^ (int(ev.get("pos_tanda", 0)) * 7919)) | 1
+	if _TVacio.en_cuerpo(arena, _tm, ev, a, v, vuelo, ritmo):   # (13/12) un arma con el Vacío puesto
+		return
 	# LOS DEL SLIME PROFUNDO (07/10): el pinchazo de la anemona, del slime (a) a quien le pega (v); el destello helado,
 	# en los pies de quien se queda congelado (v).
 	if estilo == CombatFX.Estilo.PROFUNDO_ANEMONA or estilo == CombatFX.Estilo.PROFUNDO_HELADA:
@@ -567,6 +570,10 @@ func _dibujo_mapa(ev: Dictionary, vuelo: float) -> void:
 		var el_i: int = int(ev.get("elem", 0))
 		var col_i: Color = Elementos.color(el_i) if Elementos.tiene_color(el_i) else MagiaAire._TAndanadaOla.ARCANO
 		var desde_i: Vector2 = _tm.bulto_de(a).get_center() if a != null and _tm.cuerpo_de(a) != null else _tm.bulto_de(v).get_center()
+		if el_i == Elementos.Elemento.VACIO:   # (13/12) Heraldo del Vacío: la grieta que corre y las esquirlas que suben a la corona
+			preload("res://scripts/fx/vacio/llamada.gd").llegar(arena, _tm.pies_de(a) if a != null and _tm.cuerpo_de(a) != null else _tm.pies_de(v),
+				_tm.pies_de(v), _tm.bulto_de(v), semilla, vuelo, ritmo)
+			return
 		MagiaAire.filo(arena, desde_i, _tm.bulto_de(v), col_i, semilla, vuelo, ritmo, el_i,
 			estilo == CombatFX.Estilo.IMBUIR_CUERPO)
 		return

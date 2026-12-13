@@ -83,9 +83,8 @@ func _efecto_magia(sp: SpellData, f, fila: int, hoja: Image, tiempos: Array, dir
 			# La cura de grupo: su columna de luz en cada uno; el resto (la Fortaleza), su aura.
 			if sp.tipo == SpellData.TipoEfecto.CURACION:
 				sueltos.append({"n": MagiaMayor._TLuzMayor.columna_luz(_va, cj2, 9, 0.0, 1.0), "t0": llega2})
-			elif sp.imbue_prisma:
-				# El prismatico: su chorro de petalos del pecho del mago a cada uno (sale tras la carga).
-				sueltos.append({"n": MagiaMayor._TPrisma.petalos_prisma(_va, yo + Vector2(0, -13), cj2, 9, 0.6, 1.0), "t0": MagiaMayor.T_CARGA_PRISMA + 0.6})
+			elif sp.heraldo:   # Heraldo del Vacío: el suelo que se rompe bajo cada uno
+				sueltos.append({"n": load("res://scripts/fx/vacio/llamada.gd").abrir(_va, Vector2(cj2.get_center().x, cj2.end.y), 9, 0.6, 1.0), "t0": 0.6})
 			else:
 				sueltos.append({"n": MagiaAire.sobre_cuerpo(_va, MagiaAire.Modo.FORTALECER, cj2, Color.WHITE, 9, 0.0, 1.0), "t0": llega2})
 	elif sp.imbue_tipo > 0:

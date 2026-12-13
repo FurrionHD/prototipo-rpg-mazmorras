@@ -5,6 +5,7 @@
 extends RefCounted
 
 const Mod = preload("res://scripts/ui/combat.gd")
+const _THeraldo = preload("res://scripts/ui/magia/nodos_heraldo.gd")   # (13/12) Heraldo del Vacío
 
 var _pantalla   # la capa que pinta (un Node: no cuenta referencias, no hay circulo)
 
@@ -22,6 +23,7 @@ func _morir_enemigo(e: Combatant) -> void:
 	if e == null:
 		return
 	_pantalla.habilidades.tiro.al_morir(e)   # (03/12) la Presa pasa al mas cercano
+	_THeraldo.al_morir(_pantalla, e)   # (13/12) Nadie se queda atrás
 	_pantalla.enemigos.rarezas.al_morir_capullo(e)   # el capullo suelta a su presa; la Tejedora se lleva sus capullos
 	_pantalla._gauge.erase(e)   # fuera del orden de turnos: ya no acumula barra ni puede actuar
 	if _pantalla._timeline != null:
@@ -241,6 +243,7 @@ func _disparar_un_seguimiento(esc: Combatant, obj: Combatant, pct: float, inst, 
 		for nom in esc.roll_on_hit(obj):
 			linea += "  Causa %s a %s." % [nom, _pantalla._etq(obj)]
 		var imb: String = esc.roll_imbue(obj)
+		_THeraldo.tras_golpe(_pantalla, esc, obj)   # (13/12) Se lo traga, La grieta crece
 		if imb != "":
 			linea += "  ⚡ Causa %s a %s." % [imb, _pantalla._etq(obj)]
 			imbuido = true

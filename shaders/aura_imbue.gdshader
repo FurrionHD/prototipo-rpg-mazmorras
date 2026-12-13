@@ -26,7 +26,7 @@ uniform vec4 c_oscuro : source_color = vec4(0.12, 0.30, 0.05, 1.0);
 uniform vec4 c_base : source_color = vec4(0.35, 0.72, 0.12, 1.0);
 uniform vec4 c_claro : source_color = vec4(0.62, 0.95, 0.30, 1.0);
 uniform vec4 c_nucleo : source_color = vec4(0.85, 1.0, 0.60, 1.0);
-// Ver ImbueVisual.Modo: 0 LLAMA, 1 GOTA, 2 CHISPA, 3 ESTRELLA, 4 HUMO, 5 VENENO.
+// Ver ImbueVisual.Modo: 0 LLAMA, 1 GOTA, 2 CHISPA, 3 ESTRELLA, 4 HUMO, 5 VENENO, 6 VACIO.
 uniform int modo = 0;
 // true = capa de ARMA: la hoja se vuelve del elemento y el efecto sale SOLO de ella.
 uniform bool filo = false;
@@ -48,6 +48,12 @@ vec3 tono_hsv(float h, float s, float v) {
 // dibuja el trozo con aire alrededor: lo de fuera de aqui es el aire (o el fotograma vecino de la
 // hoja) y se lee como vacio.
 uniform vec4 region = vec4(0.0, 0.0, 1.0, 1.0);
+
+// EL VACIO (13/12): las estrellas van clavadas al MUNDO; la hoja es una ventana que pasa por delante.
+varying vec2 mundo;
+void vertex() {
+	mundo = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+}
 
 vec4 leer(sampler2D tx, vec2 uv) {
 	if (uv.x < region.x || uv.y < region.y || uv.x > region.z || uv.y > region.w) {
@@ -117,6 +123,18 @@ void fragment() {
 			// Oscuridad: remolinos lentos que suben.
 			float n = hash(vec2(floor(celda.x / 2.0), floor(celda.y / 2.0 + tt * 2.5)));
 			if (n > 0.8) { c = c_claro.rgb; } else if (n < 0.3) { c = c_oscuro.rgb; }
+		} else if (modo == 6) {
+			// Vacio: el cielo negro con estrellas; el canto de la hoja, encendido.
+			vec2 cm = floor(mundo / 1.15);
+			float s = hash(cm);
+			bool canto = !es_hoja(leer(TEXTURE, uv + vec2(px.x, 0.0))) || !es_hoja(leer(TEXTURE, uv - vec2(px.x, 0.0)))
+				|| !es_hoja(leer(TEXTURE, uv + vec2(0.0, px.y))) || !es_hoja(leer(TEXTURE, uv - vec2(0.0, px.y)));
+			c = hash(floor(cm / 3.0)) > 0.5 ? c_base.rgb : c_oscuro.rgb;
+			if (s > 0.93) { c = sin(tt * 6.0 + s * 700.0) > 0.0 ? c_nucleo.rgb : c_claro.rgb; }
+			if (canto) {
+				float corre = fract((celda.x - celda.y) * 0.05 - tt * 0.9);
+				c = corre < 0.18 ? c_nucleo.rgb : c_claro.rgb;
+			}
 		} else {
 			// Veneno: burbujas que suben por dentro de la hoja.
 			float n = hash(vec2(celda.x, floor(celda.y + tt * 3.5)));
@@ -243,6 +261,30 @@ void fragment() {
 				}
 			}
 			a *= 0.8 + 0.2 * step(0.5, hash(vec2(floor(tt * 20.0), 3.0)));
+		} else if (modo == 6) {
+			// ESQUIRLAS: trocitos de cristal negro con un canto de luz que se sueltan del borde y suben, cada uno a su paso. El
+			// halo, violeta y roto (no un contorno entero).
+			if (a > 0.0) {
+				c = c_claro.rgb;
+				if (hash(floor(celda / 2.0) + floor(tt * 5.0)) < 0.45) { a = 0.0; }
+			}
+			vec2 cel = floor(celda / 7.0);
+			float n = hash(cel + 3.0);
+			float fase = fract(tt * (0.7 + 0.5 * n) + n * 9.0);
+			float tanda = floor(tt * (0.7 + 0.5 * n) + n * 9.0);
+			if (hash(cel + tanda) > (filo ? 0.3 : 0.5)) {
+				vec2 l = celda - cel * 7.0 - vec2(1.0 + floor(hash(cel + tanda + 5.0) * 4.0), 5.0 - floor(fase * 5.0));
+				bool cerca = false;
+				for (int yy = 0; yy < 4; yy++) {
+					for (int xx = 0; xx < 4; xx++) {
+						if (fuente(TEXTURE, (cel * 7.0 + vec2(float(xx), float(yy)) * 2.0 + 0.5) * px)) { cerca = true; }
+					}
+				}
+				if (cerca && fase < 0.85) {
+					if (abs(l.x) + abs(l.y) < 0.5) { c = c_nucleo.rgb; a = 1.0; }
+					else if (abs(l.x) + abs(l.y) < 1.5 && fase < 0.6) { c = l.x + l.y > 0.0 ? c_claro.rgb : c_oscuro.rgb; a = 1.0; }
+				}
+			}
 		} else if (modo == 3) {
 			// DESTELLOS DE ESTRELLA: una cruz que crece y se apaga, de vez en cuando, pegada a la fuente.
 			// Luz: ademas un resplandor mas ancho que el de los demas.

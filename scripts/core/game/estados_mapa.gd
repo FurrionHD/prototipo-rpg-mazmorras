@@ -77,13 +77,14 @@ func imbuir_desde_mapa(spell: SpellData, pj: PersonajeData, lanzador: String) ->
 	# uno distinto cada vez que se les pregunta, y el aviso tiene que decir el que se ha puesto.
 	var elem_id: int = spell.elemento_imbuido()
 	var c := Combatant.new(pj.nombre, 1, Abilities.new(), 1.0, 0.0, 0.0, 0.0)
-	c.aplicar_imbue(elem_id, spell.imbue_pct, spell.imbue_usos, cuerpo,
+	c.aplicar_imbue(elem_id, spell.imbue_pct * spell.filo_mult, spell.imbue_usos, cuerpo,
 		spell.imbue_estado, spell.imbue_prob, spell.imbue_intensidad,
 		0.0, false, spell.imbue_spd_mult, spell.imbue_prisma)
 	guardar_imbue_en_ficha(c, pj)
+	load("res://scripts/ui/magia/arbol_guardado.gd").nuevo(spell, pj.imbue)   # (13/12) sin esto, echado en el mapa perdia su arbol
 	print("[imbuicion] %s imbuye %s de %s a %s desde el mapa: +%d%% durante %d cargas" % [
 		lanzador, ("el CUERPO" if cuerpo else "el ARMA"), Elementos.nombre(elem_id), pj.nombre,
-		roundi(spell.imbue_pct * 100.0), spell.imbue_usos])
+		roundi(spell.imbue_pct * spell.filo_mult * 100.0), spell.imbue_usos])
 	# (06/12) Que se vea en los demas lo hace el juego de su dueño: le llega la ficha cambiada y su jugador ve que la firma
 	# de la imbuicion ha cambiado (player._process -> anunciar_imbue). Desde la sala no se anuncia nada.
 	return elem_id

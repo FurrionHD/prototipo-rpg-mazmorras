@@ -4,7 +4,7 @@
 #  En la ficha valen "apagado"; los enciende un nodo (Mejoras) y los lee scripts/ui/magia/nodos_fauces.gd. Arrastrar al
 #  agujero tira con junta_linea (campos_arbol.gd) y Las grietas no se cierran es el suelo de siempre (suelo_turnos, suelo_dano).
 # ============================================================
-extends Resource
+extends "res://scripts/items/magia/campos_heraldo.gd"
 
 # --- A LA BESTIA ---
 @export var devorar: int = 0                # DEVORAR: estados buenos que la grieta del suelo se traga a cada uno de dentro...

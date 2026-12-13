@@ -772,7 +772,7 @@ const IMPACTO_ANIM_MAPA := {
 	"ponerse_en_guardia": 0.27, "defensa": 0.1,
 	# La espada corta: tajo y reves 0,42x8/24 (a 0,14: el Doble tajo encadena sus barridos a 0,2 s, no
 	# subirlo de 0,14); barrido y tajo bajo 0,45x10/20; tajo a la carrera 0,45x7/24.
-	"tajo_espada": 0.14, "reves_espada": 0.14, "barrido_espada": 0.225, "tajo_bajo_espada": 0.225,
+	"tajo_espada": 0.14, "reves_espada": 0.10, "barrido_espada": 0.225, "tajo_bajo_espada": 0.225,
 	"tajo_paso_espada": 0.13,
 	# La espada larga y las de escudo (PoseLarga): clave del golpe x marcos / fps.
 	"tajo_larga": 0.14, "rota_larga": 0.14, "pesado_larga": 0.31, "desarme_larga": 0.225, "estocada_larga": 0.2,

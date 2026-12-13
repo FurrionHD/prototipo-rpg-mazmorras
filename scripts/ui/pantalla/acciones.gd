@@ -4,6 +4,7 @@
 # ============================================================
 extends RefCounted
 
+const _TVacio = preload("res://scripts/fx/vacio/ataque_vacio.gd")
 const CombatBasico = preload("res://scripts/ui/combat_basico.gd")
 const Mod = preload("res://scripts/ui/combat.gd")
 
@@ -310,7 +311,7 @@ func _golpe_basico(obj: Combatant, escala: float, nota: String, principal: bool,
 	var corte_mapa: bool = estilo_bas == CombatFX.Estilo.MANDOBLE_TAJO
 	if corte_mapa:
 		var fc: CombatFormas.Forma = _pantalla.turno_mapa.gestos.forma_corte(_pantalla._player, obj, bool(result.evaded))
-		_pantalla.efectos.fijar_suelo(SueloRoto.Tipo.TAJO, fc, (randi() & 0x3FFFFFFF) | 1, 0.0)
+		_pantalla.efectos.fijar_suelo(_TVacio.disfrazar(SueloRoto.Tipo.TAJO, _pantalla._player, estilo_bas), fc, (randi() & 0x3FFFFFFF) | 1, 0.0)
 	if result.evaded:
 		_pantalla._set_log("%s esquiva el golpe de %s. 💨" % [_pantalla._etq(obj), _pantalla._player.nombre])
 		_pantalla.efectos._fx_golpe(_pantalla._player, obj, 0.0, false, true, Elementos.Elemento.NINGUNO, estilo_bas, 1.0, false, "",

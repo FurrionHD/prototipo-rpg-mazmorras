@@ -1,30 +1,356 @@
 [gd_resource type="Resource" script_class="SpellData" format=3]
 
 [ext_resource type="Script" path="res://scripts/items/spell_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/items/nodo_mejora.gd" id="nodo_mejora"]
+
+[sub_resource type="Resource" id="NM_man_el_elegido"]
+script = ExtResource("nodo_mejora")
+id = &"el_elegido"
+nombre = "El elegido"
+descripcion = "Solo uno, pero entero."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"el_sequito"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"imbue_pct": ["set", 0.41667], "filo_mult": ["set", 1.2], "imbue_usos": ["set", 30], "forma": ["set", 0], "suelo_mapa": ["set", -1], "forma_radio": ["set", 10.0], "forma_apunte": ["set", 3], "forma_rango": ["set", 150.0], "frases": ["set", ["No tiene rostro, ni nombre, ni prisa", "Le abro la puerta, y entra en mí", "Que mire este mundo con mis ojos"]], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_el_sequito"]
+script = ExtResource("nodo_mejora")
+id = &"el_sequito"
+nombre = "El séquito"
+descripcion = "Uno abre la puerta. Los demás ya estaban esperando."
+padres = Array[StringName]([])
+excluye = Array[StringName]([&"el_elegido"])
+nivel_min = 2
+dominio = 300
+oro = 10000
+cambios = {"forma_radio": ["set", 128.0], "imbue_usos": ["set", 24], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_vacio_que_roe_a"]
+script = ExtResource("nodo_mejora")
+id = &"vacio_que_roe_a"
+nombre = "Vacío que roe"
+descripcion = "Lo que toca el Vacío ya no protege igual."
+padres = Array[StringName]([&"el_elegido"])
+excluye = Array[StringName]([&"mas_golpes"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"imbue_prob": ["set", 0.25], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_mas_golpes"]
+script = ExtResource("nodo_mejora")
+id = &"mas_golpes"
+nombre = "Más golpes"
+descripcion = "Tiene prisa por entrar, no por irse."
+padres = Array[StringName]([&"el_elegido"])
+excluye = Array[StringName]([&"vacio_que_roe_a"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"imbue_usos": ["set", 40], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_lo_arrancado_es_tuyo"]
+script = ExtResource("nodo_mejora")
+id = &"lo_arrancado_es_tuyo"
+nombre = "Lo arrancado es tuyo"
+descripcion = "Lo que le falta a él, te sobra a ti."
+padres = Array[StringName]([&"vacio_que_roe_a", &"mas_golpes"])
+excluye = Array[StringName]([&"ensanarse"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"heraldo_arranca": ["set", 0.3], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_ensanarse"]
+script = ExtResource("nodo_mejora")
+id = &"ensanarse"
+nombre = "Ensañarse"
+descripcion = "Cada vez más hondo, y siempre en el mismo sitio."
+padres = Array[StringName]([&"vacio_que_roe_a", &"mas_golpes"])
+excluye = Array[StringName]([&"lo_arrancado_es_tuyo"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"heraldo_ensana": ["set", 0.2], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_escudo_del_vacio_a"]
+script = ExtResource("nodo_mejora")
+id = &"escudo_del_vacio_a"
+nombre = "Escudo del Vacío"
+descripcion = "Lo que se para ahí, se lo queda el Vacío."
+padres = Array[StringName]([&"lo_arrancado_es_tuyo", &"ensanarse"])
+excluye = Array[StringName]([&"heraldo_despierta_a", &"se_lo_traga_a"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"heraldo_escudo": ["set", 0.4], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_heraldo_despierta_a"]
+script = ExtResource("nodo_mejora")
+id = &"heraldo_despierta_a"
+nombre = "El Heraldo despierta"
+descripcion = "La corona se cierra, y algo abre los ojos."
+padres = Array[StringName]([&"lo_arrancado_es_tuyo", &"ensanarse"])
+excluye = Array[StringName]([&"escudo_del_vacio_a", &"se_lo_traga_a"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"heraldo_esquirlas": ["set", 6], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_se_lo_traga_a"]
+script = ExtResource("nodo_mejora")
+id = &"se_lo_traga_a"
+nombre = "Se lo traga"
+descripcion = "A partir de cierto punto, ya es más agujero que enemigo."
+padres = Array[StringName]([&"lo_arrancado_es_tuyo", &"ensanarse"])
+excluye = Array[StringName]([&"escudo_del_vacio_a", &"heraldo_despierta_a"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"heraldo_traga": ["set", 0.2], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_vacio_que_roe_b"]
+script = ExtResource("nodo_mejora")
+id = &"vacio_que_roe_b"
+nombre = "Vacío que roe"
+descripcion = "Lo que toca el Vacío ya no protege igual."
+padres = Array[StringName]([&"el_sequito"])
+excluye = Array[StringName]([&"velocidad"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"imbue_prob": ["set", 0.15], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_velocidad"]
+script = ExtResource("nodo_mejora")
+id = &"velocidad"
+nombre = "Velocidad"
+descripcion = "El suelo se aparta para dejarles pasar."
+padres = Array[StringName]([&"el_sequito"])
+excluye = Array[StringName]([&"vacio_que_roe_b"])
+nivel_min = 3
+dominio = 600
+oro = 40000
+cambios = {"imbue_spd_mult": ["set", 1.2], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_la_grieta_crece"]
+script = ExtResource("nodo_mejora")
+id = &"la_grieta_crece"
+nombre = "La grieta crece"
+descripcion = "Entre todos la van abriendo, hasta que algo asoma."
+padres = Array[StringName]([&"vacio_que_roe_b", &"velocidad"])
+excluye = Array[StringName]([&"nadie_se_queda_atras"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"heraldo_grieta": ["set", 8], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_nadie_se_queda_atras"]
+script = ExtResource("nodo_mejora")
+id = &"nadie_se_queda_atras"
+nombre = "Nadie se queda atrás"
+descripcion = "Lo que se le quitó al que cae, vuelve a los que quedan."
+padres = Array[StringName]([&"vacio_que_roe_b", &"velocidad"])
+excluye = Array[StringName]([&"la_grieta_crece"])
+nivel_min = 4
+dominio = 900
+oro = 160000
+cambios = {"heraldo_atras": ["set", 0.2], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_escudo_del_vacio_b"]
+script = ExtResource("nodo_mejora")
+id = &"escudo_del_vacio_b"
+nombre = "Escudo del Vacío"
+descripcion = "Lo que se para ahí, se lo queda el Vacío."
+padres = Array[StringName]([&"la_grieta_crece", &"nadie_se_queda_atras"])
+excluye = Array[StringName]([&"heraldo_despierta_b", &"se_lo_traga_b"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"heraldo_escudo": ["set", 0.4], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_heraldo_despierta_b"]
+script = ExtResource("nodo_mejora")
+id = &"heraldo_despierta_b"
+nombre = "El Heraldo despierta"
+descripcion = "La corona se cierra, y algo abre los ojos."
+padres = Array[StringName]([&"la_grieta_crece", &"nadie_se_queda_atras"])
+excluye = Array[StringName]([&"escudo_del_vacio_b", &"se_lo_traga_b"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"heraldo_esquirlas": ["set", 6], "potencia": ["presupuesto", 0.25], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_se_lo_traga_b"]
+script = ExtResource("nodo_mejora")
+id = &"se_lo_traga_b"
+nombre = "Se lo traga"
+descripcion = "A partir de cierto punto, ya es más agujero que enemigo."
+padres = Array[StringName]([&"la_grieta_crece", &"nadie_se_queda_atras"])
+excluye = Array[StringName]([&"escudo_del_vacio_b", &"heraldo_despierta_b"])
+nivel_min = 5
+dominio = 1200
+oro = 640000
+cambios = {"heraldo_traga": ["set", 0.2], "potencia": ["presupuesto", 0.375], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_linea_6"]
+script = ExtResource("nodo_mejora")
+id = &"linea_6"
+nombre = "Nivel 6"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"escudo_del_vacio_a", &"heraldo_despierta_a", &"se_lo_traga_a", &"escudo_del_vacio_b", &"heraldo_despierta_b", &"se_lo_traga_b"])
+excluye = Array[StringName]([])
+nivel_min = 6
+dominio = 1500
+oro = 1024000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_linea_7"]
+script = ExtResource("nodo_mejora")
+id = &"linea_7"
+nombre = "Nivel 7"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_6"])
+excluye = Array[StringName]([])
+nivel_min = 7
+dominio = 1800
+oro = 1638000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_linea_8"]
+script = ExtResource("nodo_mejora")
+id = &"linea_8"
+nombre = "Nivel 8"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_7"])
+excluye = Array[StringName]([])
+nivel_min = 8
+dominio = 2100
+oro = 2621000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_linea_9"]
+script = ExtResource("nodo_mejora")
+id = &"linea_9"
+nombre = "Nivel 9"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_8"])
+excluye = Array[StringName]([])
+nivel_min = 9
+dominio = 2400
+oro = 4194000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_linea_10"]
+script = ExtResource("nodo_mejora")
+id = &"linea_10"
+nombre = "Nivel 10"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_9"])
+excluye = Array[StringName]([])
+nivel_min = 10
+dominio = 2700
+oro = 6710000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_linea_11"]
+script = ExtResource("nodo_mejora")
+id = &"linea_11"
+nombre = "Nivel 11"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_10"])
+excluye = Array[StringName]([])
+nivel_min = 11
+dominio = 3000
+oro = 10736000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_linea_12"]
+script = ExtResource("nodo_mejora")
+id = &"linea_12"
+nombre = "Nivel 12"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_11"])
+excluye = Array[StringName]([])
+nivel_min = 12
+dominio = 3300
+oro = 17178000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_linea_13"]
+script = ExtResource("nodo_mejora")
+id = &"linea_13"
+nombre = "Nivel 13"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_12"])
+excluye = Array[StringName]([])
+nivel_min = 13
+dominio = 3600
+oro = 27485000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_linea_14"]
+script = ExtResource("nodo_mejora")
+id = &"linea_14"
+nombre = "Nivel 14"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_13"])
+excluye = Array[StringName]([])
+nivel_min = 14
+dominio = 3900
+oro = 43976000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_linea_15"]
+script = ExtResource("nodo_mejora")
+id = &"linea_15"
+nombre = "Nivel 15"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_14"])
+excluye = Array[StringName]([])
+nivel_min = 15
+dominio = 4200
+oro = 70362000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
+
+[sub_resource type="Resource" id="NM_man_linea_16"]
+script = ExtResource("nodo_mejora")
+id = &"linea_16"
+nombre = "Nivel 16"
+descripcion = "La misma técnica, cada vez más afinada."
+padres = Array[StringName]([&"linea_15"])
+excluye = Array[StringName]([])
+nivel_min = 16
+dominio = 4500
+oro = 112579000
+cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1.0]}
 
 [resource]
 script = ExtResource("1")
-nombre = "Manto prismático"
+nombre = "Heraldo del Vacío"
 tipo = 1
-frases = Array[String](["No pido un elemento: los pido todos", "Que el mundo elija por mí esta vez", "Fuego, agua, rayo, luz o noche: cualquiera me vale", "Y que lo que salga me dure hasta el final"])
+frases = Array[String](["No tiene rostro, ni nombre, ni prisa", "Le abro la puerta, y entra en mí", "Que mire este mundo con mis ojos", "Y que corone a todos los que luchan a mi lado"])
 rareza = 5
 coste_mana = 24
 dano_base = 0.0
-elemento = 0
+elemento = 8
 imbue_tipo = 2
-imbue_pct = 0.5
-imbue_usos = 25
-imbue_estado = -1
-imbue_prob = 0.15
+imbue_pct = 0.35
+imbue_usos = 20
+imbue_estado = 114
+imbue_prob = 0.0
 imbue_intensidad = 0.6
-imbue_elemento_aleatorio = true
 imbue_spd_mult = 1.1
-descripcion = "El canto más largo del tomo, y ni el que lo recita sabe cómo va a terminar. Algo se decide ahí arriba y baja hecho fuego, agua, rayo, luz o noche. Sea lo que sea, se queda mucho tiempo, y mientras esté te pesa menos todo."
-; (26/09, su decision) cada golpe que das sale de un elemento al azar y cada uno que recibes lo defiendes como uno al azar.
-imbue_prisma = true
-; LA FORMA EN EL MAPA (26/09): a TODOS los tuyos alrededor de ti, a cada uno el suyo.
+heraldo = true
+descripcion = "El canto más largo del tomo. Nadie sabe a quién se llama, solo que contesta. Cuando llega pone una corona negra, una capa hecha de noche y una prisa que no es tuya, y lo que golpeas se queda un poco más vacío."
+; (13/12) Antes el Manto prismático: la ficha sigue con su nombre de archivo, que es lo que tienen aprendido los jugadores.
+; LA FORMA EN EL MAPA (26/09): a TODOS los tuyos alrededor de ti.
 forma = 1
 forma_radio = 80.0
 forma_apunte = 2
 forma_a_aliados = true
 suelo_mapa = 58
+; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
+arbol = [SubResource("NM_man_el_elegido"), SubResource("NM_man_el_sequito"), SubResource("NM_man_vacio_que_roe_a"), SubResource("NM_man_mas_golpes"), SubResource("NM_man_lo_arrancado_es_tuyo"), SubResource("NM_man_ensanarse"), SubResource("NM_man_escudo_del_vacio_a"), SubResource("NM_man_heraldo_despierta_a"), SubResource("NM_man_se_lo_traga_a"), SubResource("NM_man_vacio_que_roe_b"), SubResource("NM_man_velocidad"), SubResource("NM_man_la_grieta_crece"), SubResource("NM_man_nadie_se_queda_atras"), SubResource("NM_man_escudo_del_vacio_b"), SubResource("NM_man_heraldo_despierta_b"), SubResource("NM_man_se_lo_traga_b"), SubResource("NM_man_linea_6"), SubResource("NM_man_linea_7"), SubResource("NM_man_linea_8"), SubResource("NM_man_linea_9"), SubResource("NM_man_linea_10"), SubResource("NM_man_linea_11"), SubResource("NM_man_linea_12"), SubResource("NM_man_linea_13"), SubResource("NM_man_linea_14"), SubResource("NM_man_linea_15"), SubResource("NM_man_linea_16")]

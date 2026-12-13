@@ -13,6 +13,7 @@
 extends RefCounted
 
 const Pantalla = preload("res://scripts/ui/combat.gd")
+const _THeraldo = preload("res://scripts/ui/magia/nodos_heraldo.gd")
 const MARCA := -13            # [MARCA, codigo de la victima, daño (bits), CLAVES: aparte, dentro o elemental, 0]
 const CLAVES := ["verdadero_aparte", "verdadero_dentro", "parte_elemental"]
 enum Que { APARTE, DENTRO, ELEMENTAL }
@@ -38,6 +39,8 @@ func de_golpe(quien: Combatant, victima: Combatant, dmg: float, magico: bool, ma
 		return
 	var r: float = parte_runa(quien.runa_final_mag if magico else quien.runa_final_fis)
 	var verdad: float = dmg * (r + (1.0 - r) * clampf(mas, 0.0, 1.0))
+	if elemento > 0.0 and not magico and not _pantalla._espejo:
+		_THeraldo.herir(quien, victima, dmg, elemento)   # (13/12) un arma de Vacío hiere por SU parte, no por el golpe entero
 	dentro(victima, verdad)
 	_poner(victima, (dmg - verdad) * clampf(elemento, 0.0, 1.0), Que.ELEMENTAL)
 

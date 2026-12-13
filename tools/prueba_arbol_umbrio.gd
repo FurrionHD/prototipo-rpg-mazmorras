@@ -84,6 +84,7 @@ func _en_pelea() -> void:
 	_ver(absf((hp_e - e.current_hp) - 30.0) < 0.5, "Terror: el contragolpe es el 30 %% del golpe (%.1f)" % (hp_e - e.current_hp))
 	var miedo := false
 	for i in 40:
+		await get_tree().process_frame   # (el contragolpe va una vez por accion: en el mismo fotograma solo tiraba la primera)
 		_M.al_encajar(combat, e, quien, 1.0)
 		if e.cargas_control(StatusEffects.Id.MIEDO) > 0 or e.has_status(StatusEffects.Id.MIEDO):
 			miedo = true

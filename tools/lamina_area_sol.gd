@@ -2,7 +2,7 @@
 # ver"): a la escala del mapa, el muñeco, su ALCANCE (180, donde puede poner el sol) y el CIRCULO del sol (radio 100) con lo
 # que pega cada anillo (x1,4 en el centro -> x0,1 en el borde), con slimes de verdad dentro y fuera para ver el tamaño.
 # Tambien el Sol concentrado (radio 60) y el Sol mas grande (radio 125), en raya fina.
-#   godot --path . --position -3000,0 res://tools/lamina_area_sol.tscn   (sale en <proyecto>/material/efectos/estallido_solar/area_sol.png)
+#   python tools/fuera_de_pantalla.py 200 x.log --path . res://tools/lamina_area_sol.tscn   (sale en <proyecto>/material/efectos/estallido_solar/area_sol.png)
 extends "res://tools/lamina_suelos_magia.gd"
 
 const _TSol := preload("res://scripts/fx/sol_cielo.gd")

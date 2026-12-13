@@ -81,6 +81,11 @@ func _ready() -> void:
 	# ajustes.cfg: con varios de estos arrancando a la vez que el juego, se pisaban el fichero.
 	if DisplayServer.get_name() == "headless":
 		return
+	# (13/12) UNA LAMINA SE QUEDA FUERA DE LA PANTALLA (tools/fuera_de_pantalla.py la aparta al nacer; el modo «sin bordes» la traia
+	# encima de todo). Grabando, siempre.
+	if OS.has_feature("movie") or DisplayServer.window_get_position().x <= -2000:
+		DisplayServer.window_set_position(Vector2i(-4000, 0))
+		return
 	_cargar_ajustes()
 	aplicar(modo)
 	aplicar_vsync(vsync)

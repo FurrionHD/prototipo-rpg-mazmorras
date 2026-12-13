@@ -473,7 +473,7 @@ func es_cura_de_area() -> bool:
 # son todos a_todo_el_grupo. Mismo criterio que combat._va_a_aliado, pero al reves.
 func es_de_grupo() -> bool:
 	if imbue_tipo > 0:
-		return false
+		return radio_imbuir() > 0.0   # (13/12) el Filo / Manto para el grupo y el Heraldo del Vacío, tambien desde el mapa
 	if tipo == TipoEfecto.CURACION:
 		return alcance == Alcance.TODOS
 	if tipo != TipoEfecto.BUFF:
@@ -872,11 +872,18 @@ func elemento_imbuido() -> int:
 
 # Los FILOS y MANTOS no pegan: tiñen los golpes. Frase propia. (06/11, pase de textos: se le pueden echar a
 # cualquiera del grupo, asi que habla del "aliado elegido", y la afinidad dice QUE resiste y CUANTO.)
+# (13/12) Hasta donde llega una imbuicion que va A TODOS (0 = a uno): la del nodo «para el grupo», o la que ya es asi de por si.
+func radio_imbuir() -> float:
+	if filo_grupo > 0.0:
+		return filo_grupo
+	return forma_radio if imbue_tipo > 0 and forma_a_aliados and forma_apunte == CombatFormas.Apunte.ALREDEDOR else 0.0
+
+
 func _texto_imbuicion() -> String:
 	var que: String = "el cuerpo" if imbue_tipo == 2 else "el arma"
 	# (12/12) FILO / MANTO PARA EL GRUPO: la frase ya dice a quien llega (antes: «de un aliado» + «Ya no se echa a un aliado»)
-	var a_quien: String = ("de todos los aliados que estén a %s o menos del lanzador" % AbilityData.casillas_txt(filo_grupo)) \
-		if filo_grupo > 0.0 else "de un aliado"
+	var a_quien: String = ("de todos los aliados que estén a %s o menos del lanzador" % AbilityData.casillas_txt(radio_imbuir())) \
+		if radio_imbuir() > 0.0 else "de un aliado"
 	var lineas: Array = []
 	if imbue_prisma:
 		lineas.append("Imbuye de todos los elementos %s %s durante %d ataque%s: cada golpe que da y cada uno que recibe es de un elemento al azar." % [
@@ -889,8 +896,8 @@ func _texto_imbuicion() -> String:
 	# El % de la imbuicion es del daño del GOLPE de quien la lleva (su Fuerza y su arma), no del daño del hechizo.
 	var de: String = "del elemento que salga" if (imbue_prisma or imbue_elemento_aleatorio) \
 		else "de %s" % Elementos.nombre(elemento)
-	var linea: String = "Lo que hace que cada golpe " + ("de cada uno" if filo_grupo > 0.0 else "de ese aliado") + " inflija además un %s de su Ataque como Daño Mágico %s" % [
-		_pct(imbue_pct), de]
+	var linea: String = "Lo que hace que cada golpe " + ("de cada uno" if radio_imbuir() > 0.0 else "de ese aliado") + " inflija además un %s de su Ataque como Daño Mágico %s" % [
+		_pct(imbue_pct * filo_mult), de]
 	if imbue_estado >= 0 and imbue_prob > 0.0:
 		linea += " y tenga un %s de probabilidad base de causar %s" % [_pct(imbue_prob),
 			String(StatusEffects.def(imbue_estado).get("nombre", "?"))]
@@ -898,7 +905,9 @@ func _texto_imbuicion() -> String:
 		linea += " y tenga un %s de probabilidad base de causar el estado de ese elemento" % _pct(imbue_prob)
 	lineas[lineas.size() - 1] = String(lineas[-1]).trim_suffix(".") + ", " + linea.substr(0, 1).to_lower() + linea.substr(1) + "."
 	if imbue_tipo == 2:
-		lineas.append(_texto_afinidad())
+		var afin: String = _texto_afinidad()
+		if afin != "":
+			lineas.append(afin)
 	# La velocidad va en su propia linea: es un efecto de otra clase (no tiñe los golpes, mueve antes).
 	if imbue_spd_mult > 1.0:
 		lineas.append("Mientras dure, Velocidad +%s." % _pct(imbue_spd_mult - 1.0))
@@ -915,6 +924,8 @@ func _texto_afinidad() -> String:
 	var menos: Array = []
 	var mas: Array = []
 	var perfil: Dictionary = Elementos.PERFIL_DEFECTO.get(elemento, {})
+	if perfil.is_empty():
+		return ""   # (13/12) el Vacío no da afinidad
 	for e in perfil:
 		var m: float = Elementos.escalar_intensidad(float(perfil[e]), Elementos.INTENSIDAD_IMBUIDO)
 		var txt: String = "un %s %s de Daño de %s" % [_pct(absf(1.0 - m)), "menos" if m < 1.0 else "más", Elementos.nombre(int(e))]
@@ -923,7 +934,7 @@ func _texto_afinidad() -> String:
 		elif m > 1.0:
 			mas.append(txt)
 	var partes: Array = menos + mas
-	var s: String = "Además, %s la afinidad de %s: recibe %s" % ["cada uno toma" if filo_grupo > 0.0 else "ese aliado toma", Elementos.nombre(elemento), _y(partes)]
+	var s: String = "Además, %s la afinidad de %s: recibe %s" % ["cada uno toma" if radio_imbuir() > 0.0 else "ese aliado toma", Elementos.nombre(elemento), _y(partes)]
 	var inmune: Array = []
 	for id in Elementos.inmunidades_de(elemento):
 		inmune.append(String(StatusEffects.def(int(id)).get("nombre", "?")))
@@ -996,7 +1007,7 @@ func resumen() -> String:
 	if es_imbuicion():
 		p.append("imbuye el %s de %s" % [imbue_texto(), "todos los elementos" if imbue_prisma
 			else ("un elemento al azar" if imbue_elemento_aleatorio else Elementos.nombre(elemento))])
-		p.append("+%d %% de daño" % roundi(imbue_pct * 100.0))
+		p.append("+%d %% de daño" % roundi(imbue_pct * filo_mult * 100.0))
 		p.append("%d ataque%s" % [imbue_usos, "" if imbue_usos == 1 else "s"])
 		if imbue_estado >= 0 and imbue_prob > 0.0:
 			p.append("%s %d %% al golpear" % [
