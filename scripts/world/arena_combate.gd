@@ -490,7 +490,14 @@ func _draw() -> void:
 		var cols: Array = Preferencias.colores_area(g, late)
 		if tipo == "escudazo":
 			cols = [Color(h["color"], cols[0].a), Color(h["color"], cols[1].a)]
-		FormasPixel.dibujar(f, self, cols[0], cols[1], Preferencias.alcance[g])
+		var cortes = muros_ref.visibles(f) if muros_ref != null else null
+		if cortes == null:
+			FormasPixel.dibujar(f, self, cols[0], cols[1], Preferencias.alcance[g])
+		elif (cortes as Array).is_empty():
+			# TODA DETRAS DEL MURO: solo su borde, tenue (sabes donde apuntas, y que ahi no hace nada).
+			FormasPixel.dibujar(f, self, Color(cols[0], cols[0].a * 0.35), Color(0, 0, 0, 0), Preferencias.alcance[g])
+		else:
+			FormasPixel.dibujar_poligonos(cortes, self, cols[0], cols[1], Preferencias.alcance[g])
 		var n: float = float(h["nucleo"])
 		if n > 0.0:
 			var gn: String = Preferencias.grupo_nucleo(tipo)
@@ -520,6 +527,8 @@ var huellas: Dictionary = {}
 # areas de ataque"). Siguen guardadas: si le sacan de las sombras a media carga, su huella aparece. La rellena
 # CombatTactico._sombras_visibles cada fotograma.
 var huellas_ocultas: Dictionary = {}
+# (14/12) LOS MUROS DE LA PELEA (muros.gd): con ellos las huellas se pintan CORTADAS (solo lo que ve quien la lanza).
+var muros_ref = null
 
 # 'tipo' dice de que grupo de Ayudas visuales es: "apunte" (la tuya al apuntar), "mapa" (la tuya o de un compañero ya
 # puesta), "enemigos", "escudazo" (la linea blanca dentro del tajo). El color, el del ajuste (salvo el escudazo).

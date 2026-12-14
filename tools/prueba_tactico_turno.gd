@@ -510,13 +510,15 @@ func _probar_huella() -> void:
 	var datos: PackedFloat32Array = t.huellas_red.estado_huellas()
 	# (07/10) Puede ir MAS DE UNA: desde la barra del 06/10 el golpe sismico de arriba no sale al momento, espera media
 	# barra con su huella pintada (clase CARGA). Lo que se mira es que vayan enteras y que la de apuntar este.
-	var n_huellas: int = datos.size() / t.huellas_red.FLOATS_HUELLA
+	# (14/12, protocolo 89) delante van los MUROS de la pelea: cuantos floats y ellos; detras, las huellas.
+	var hue: PackedFloat32Array = datos.slice(1 + int(datos[0]))
+	var n_huellas: int = hue.size() / t.huellas_red.FLOATS_HUELLA
 	var va_apuntando: bool = false
 	for i_h in n_huellas:
-		if int(datos[i_h * t.huellas_red.FLOATS_HUELLA + 1]) == t.huellas_red.CLASE_APUNTANDO:
+		if int(hue[i_h * t.huellas_red.FLOATS_HUELLA + 1]) == t.huellas_red.CLASE_APUNTANDO:
 			va_apuntando = true
-	_afirmar(datos.size() % t.huellas_red.FLOATS_HUELLA == 0 and va_apuntando,
-		"el paquete de huellas no mide lo que tiene que medir (%d) o no lleva la de apuntar" % datos.size())
+	_afirmar(hue.size() % t.huellas_red.FLOATS_HUELLA == 0 and va_apuntando,
+		"el paquete de huellas no mide lo que tiene que medir (%d) o no lleva la de apuntar" % hue.size())
 	var espejo: Node = escena.instantiate()
 	espejo.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(espejo)

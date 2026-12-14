@@ -48,6 +48,7 @@ func forma_de(ab: AbilityData, c: Combatant, hacia: Vector2) -> RefCounted:
 			if hacia.distance_to(pies0) < 1.0:
 				hacia = pies0 + (hacia - _tm.pies_de(c)).normalized()
 		f = CombatFormas.de_habilidad_mapa(ab, pies0, pisa, _tm.alcance_de(c), hacia, sale)
+	_tm.muros.recortar_forma(f, _tm.pies_de(c))   # (14/12) lo que apuntas choca con los muros de la pelea
 	# A DISTANCIA (arco, ballesta): la linea se para en la PARED, como el disparo del basico.
 	if c.a_distancia and f.tipo == CombatFormas.Tipo.LINEA:
 		var hasta_pared: float = _tm.disparos._largo_hasta_pared(f.origen, f.dir, f.largo)
@@ -267,6 +268,8 @@ func _reparto_en(ab: AbilityData, c: Combatant, f, todos: bool = false) -> Array
 		var r: Rect2 = _tm.bulto_de(e)
 		if not f.toca(r):
 			continue
+		if not _tm.muros.ve(c, e):
+			continue   # (14/12) un area solo pega a quien VE el que la lanza (los muros de la pelea)
 		var esc: float = ab.forma_escala
 		if nucleo != null:
 			esc = 1.0 if nucleo.toca(r) else ab.area_secundario

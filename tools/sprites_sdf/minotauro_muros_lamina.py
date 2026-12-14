@@ -144,13 +144,13 @@ def muro_que_para(fase):
 
 
 # ------------------------------------------------------------------ LO COMPUESTO CON EL SEÑOR
-def encerrona(radio_px=100.0):
+def encerrona(radio_px=100.0, rotos=()):
     L = []
     R = radio_px / PX
     largo = 2 * R * math.sin(math.pi / 8)
     for k in range(8):
         a = k * math.pi / 4 + math.pi / 8
-        L += trozo(R * math.cos(a), R * math.sin(a), a + math.pi / 2, 0, 10 + k, largo)
+        L += trozo(R * math.cos(a), R * math.sin(a), a + math.pi / 2, 2 if k in rotos else 0, 10 + k, largo)
     return L
 
 
@@ -207,6 +207,17 @@ FILAS = [
 ]
 
 
+# (14/12, el jefe: "una lamina con el circulo de la encerrona con uno de los muros rotos, para otro ejemplo de algo que
+# puede intentar la gente y no deberia funcionar"). Con:  python tools/sprites_sdf/minotauro_muros_lamina.py rota
+FILAS_ROTA = [
+    ("LA ENCERRONA CON UN TROZO ROTO (el de delante a la derecha)", [
+        (lambda p: SENOR(p) + encerrona(100.0, (1,)), 0), (lambda p: SENOR(p) + encerrona(100.0, (1,)), 1),
+        (lambda p: SENOR(p) + encerrona(100.0, (1,)), 3)]),
+]
+if len(sys.argv) > 1 and sys.argv[1] == 'rota':
+    FILAS = FILAS_ROTA
+
+
 def _una(args):
     f, k = args
     fn, d = FILAS[f][1][k]
@@ -238,7 +249,7 @@ def main():
             dr.text((20, y), FILAS[f][0], fill=(230, 230, 235), font=fu)
         g = im.crop(caja).resize((cw, ch), Image.NEAREST)
         lam.paste(g, (20 + k * cw, y + 32), g)
-    sal = os.path.join('material', 'enemigos', 'minotauro_muros_lamina.png')
+    sal = os.path.join('material', 'enemigos', 'minotauro_encerrona_rota.png' if FILAS is FILAS_ROTA else 'minotauro_muros_lamina.png')
     os.makedirs(os.path.dirname(sal), exist_ok=True)
     lam.save(sal)
     print(sal)

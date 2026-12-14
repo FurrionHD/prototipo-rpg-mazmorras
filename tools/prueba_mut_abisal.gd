@@ -139,7 +139,8 @@ func _correr() -> void:
 	_ver(est.size() == 6, "tope de 6 estrellas (%d)" % est.size())
 	_ver(est[0].x > pc.x - 60 + 5, "la mas vieja se ha ido")
 	var hay_red: bool = false
-	var hu: PackedFloat32Array = tm.huellas_red.estado_huellas()
+	var hu0: PackedFloat32Array = tm.huellas_red.estado_huellas()
+	var hu: PackedFloat32Array = hu0.slice(1 + int(hu0[0]))   # (14/12, protocolo 89) delante van los muros
 	for i in range(0, hu.size(), tm.huellas_red.FLOATS_HUELLA):
 		if int(hu[i + 1]) >= tm.charcos.CLASE_ESTRELLA:
 			hay_red = true

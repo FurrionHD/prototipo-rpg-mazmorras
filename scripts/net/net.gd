@@ -241,7 +241,8 @@ const MAX_CONEXIONES := 32
 #   88 = (13/12) arboles de magias: cada zona del jugador en su hueco (CLASES_HUELLA 43) con sus marcas, el Hielo en los golpes
 #        (BIT_ELEM_ALTO), los estilos ARBOL_* y los estados nuevos del final del enum (Pacto, Cristal, Roído), el
 #        daño verdadero detras de su golpe (dano_verdadero.gd) y la herida del Vacio (instantanea, ficha y barras de otros).
-const PROTOCOLO := 88
+#   89 = (14/12) los MUROS de la pelea (el Señor del laberinto) van delante en el paquete de las huellas (muros.gd).
+const PROTOCOLO := 89
 
 # Cuanto espera el cliente una respuesta al saludo antes de dar por hecho que no se entienden.
 const _PLAZO_SALUDO := 5.0

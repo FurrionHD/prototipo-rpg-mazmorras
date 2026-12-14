@@ -57,6 +57,10 @@ var escondidos: _TEscondidos   # el sigilo y las sombras
 const _TCirculosMagicos = preload("res://scripts/ui/tactico/circulos_magicos.gd")
 var circulos_magicos: _TCirculosMagicos   # los circulos magicos de quien recita
 const _TDisparos = preload("res://scripts/ui/tactico/disparos.gd")
+const _TMuros = preload("res://scripts/ui/tactico/muros.gd")
+var muros: _TMuros   # (14/12) los muros que salen en la pelea (el Señor del laberinto)
+const _TMurosVista = preload("res://scripts/ui/tactico/muros_vista.gd")
+var muros_vista: _TMurosVista   # y como se ven (aqui y en los jugadores)
 var disparos: _TDisparos   # el disparo
 const _THechizosMapa = preload("res://scripts/ui/tactico/hechizos_mapa.gd")
 var hechizos_mapa: _THechizosMapa   # los hechizos en el mapa
@@ -124,6 +128,8 @@ func _init(pantalla: Pantalla) -> void:
 	formas_golpe = _TFormasGolpe.new(pantalla)
 	hechizos_mapa = _THechizosMapa.new(pantalla)
 	disparos = _TDisparos.new(pantalla)
+	muros = _TMuros.new(pantalla)
+	muros_vista = _TMurosVista.new(pantalla)
 	circulos_magicos = _TCirculosMagicos.new(pantalla)
 	escondidos = _TEscondidos.new(pantalla)
 	entradas = _TEntradas.new(pantalla)
@@ -261,6 +267,7 @@ func desmontar() -> void:
 	_quitar_circulo()
 	circulos_magicos._apagar_circulos()
 	charcos_vista.olvidar_charcos()
+	muros_vista.olvidar()   # (14/12)
 	agarres.olvidar_enroscados()
 	agarres.olvidar_pegadas()
 	charcos_vista._quitar_raices()
@@ -749,6 +756,8 @@ func llega(a: Combatant, b: Combatant) -> bool:
 		tope += HOLGURA_ALCANCE
 	if hueco_entre(a, b) > tope:
 		return false
+	if not muros.ve(a, b):
+		return false   # (14/12) a traves de un muro no se pega, ni de cerca
 	# A DISTANCIA: ademas, que ninguna PARED corte la linea (decidido 02/10: no deja disparar).
 	return not a.a_distancia or disparos.linea_de_tiro_libre(a, b)
 
@@ -952,6 +961,7 @@ func tick(delta: float) -> bool:
 		_pixel = TacticoPixel.new(self)
 	_pixel.tick()
 	circulos_magicos._tick_circulos()
+	muros_vista.tick(delta)   # (14/12) los muros de la pelea, en pixel
 	_tick_alcances()
 	huellas_red._tick_huellas(delta)
 	gestos._tick_gestos(delta)
@@ -1366,6 +1376,8 @@ func _en_arena(p: Vector2) -> bool:
 
 # ¿Toda la huella de ESTE cuerpo en 'p' cae sobre suelo que se pisa?
 func _sobre_suelo(p: Vector2, cuerpo: Node2D) -> bool:
+	if muros.hay() and muros.tapa_caja(Rect2(p + _huella(cuerpo).position, _huella(cuerpo).size)):
+		return false   # (14/12) los muros de la pelea no se cruzan
 	var piso: Node = PisoVivo.primero_de(_pantalla, &"dungeon_floor")
 	if piso != null and (piso.get("actores") != null):
 		var h: Rect2 = _huella(cuerpo)

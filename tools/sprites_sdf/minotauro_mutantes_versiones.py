@@ -229,6 +229,12 @@ def _baston(add, s):
 VERS = [("Minotauro (el de hoy)", None), ("LABERINTO A: Piedra viva", lambda p: laberinto(p, False)),
         ("LABERINTO B: Muralla", lambda p: laberinto(p, True)), ("ANCESTRAL A: El sudario", lambda p: ancestral(p, False)),
         ("ANCESTRAL B: El coronado", lambda p: ancestral(p, True))]
+# (14/12) LOS ELEGIDOS, para enseñarlos (el jefe: "para pasarla por discord"):
+#     python tools/sprites_sdf/minotauro_mutantes_versiones.py elegidos
+ELEGIDOS = len(sys.argv) > 1 and sys.argv[1] == 'elegidos'
+if ELEGIDOS:
+    VERS = [("Minotauro (el de siempre)", None), ("1.a MUTACION: SEÑOR DEL LABERINTO", lambda p: laberinto(p, True)),
+            ("2.a MUTACION: REY INMORTAL", lambda p: ancestral(p, True))]
 DIRS = (0, 1, 3)
 
 
@@ -237,7 +243,7 @@ def _una(args):
     fn = VERS[v][1]
     B.escena = ORIGINAL if fn is None else fn
     pose = B.anim_idle(0.0)
-    if v >= 3:
+    if (v >= 3 and not ELEGIDOS) or (ELEGIDOS and v == 2):
         pose['hacha'] = 'ninguna'
     return v, d, B.render(d, pose)
 
@@ -259,7 +265,8 @@ def main():
         f = ImageFont.truetype('arial.ttf', 22)
     except OSError:
         f = None
-    dr.text((20, 12), "MINOTAURO MUTANTE: propuestas de cuerpo (quieto, 3 direcciones)", fill=(240, 200, 110), font=f)
+    dr.text((20, 12), "MINOTAURO MUTANTE: LOS ELEGIDOS" if ELEGIDOS else "MINOTAURO MUTANTE: propuestas de cuerpo (quieto, 3 direcciones)",
+            fill=(240, 200, 110), font=f)
     for v, d, im in hechos:
         x = 20 + DIRS.index(d) * cw
         y = 50 + v * (ch + 40)
@@ -267,7 +274,7 @@ def main():
             dr.text((20, y), VERS[v][0], fill=(230, 230, 235), font=f)
         g = im.crop(caja).resize((cw, ch), Image.NEAREST)
         lam.paste(g, (x, y + 32), g)
-    sal = os.path.join('material', 'enemigos', 'minotauro_mutantes_versiones.png')
+    sal = os.path.join('material', 'enemigos', 'minotauro_mutantes_elegidos.png' if ELEGIDOS else 'minotauro_mutantes_versiones.png')
     os.makedirs(os.path.dirname(sal), exist_ok=True)
     lam.save(sal)
     print(sal)

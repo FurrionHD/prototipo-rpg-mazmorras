@@ -141,6 +141,18 @@ static func linea(ci: CanvasItem, a: Vector2, b: Vector2, col: Color, est: Dicti
 	_pintar(ci, bresenham(Vector2i(roundi(a.x), roundi(a.y)), Vector2i(roundi(b.x), roundi(b.y))), col, est, false)
 
 
+# (14/12) UNA FORMA CORTADA POR LOS MUROS (muros.gd visibles): sus trozos, rellenos y con su borde en pixel.
+static func dibujar_poligonos(polis: Array, ci: CanvasItem, borde: Color, relleno: Color, est: Dictionary) -> void:
+	for p in polis:
+		var pts: PackedVector2Array = p
+		if pts.size() < 3:
+			continue
+		ci.draw_colored_polygon(pts, relleno)
+		var cerrado := PackedVector2Array(pts)
+		cerrado.append(pts[0])
+		polilinea(ci, cerrado, borde, est)
+
+
 # Una POLILINEA: los tramos seguidos, con el patron corrido de uno al siguiente (sin que cada esquina empiece raya).
 static func polilinea(ci: CanvasItem, pts: PackedVector2Array, col: Color, est: Dictionary) -> void:
 	var todo: Array = []

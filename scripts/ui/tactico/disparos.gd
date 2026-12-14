@@ -46,6 +46,8 @@ func linea_de_tiro_libre(a: Combatant, b: Combatant) -> bool:
 	var piso: Node = PisoVivo.primero_de(_pantalla, &"dungeon_floor")
 	if piso == null or not (piso.get("actores") != null):
 		return true
+	if not _tm.muros.ve(a, b):
+		return false   # (14/12) los muros de la pelea
 	var l: Array = _linea_suelo(a, b)
 	var desde: Vector2 = l[0]
 	var hasta: Vector2 = l[1]
@@ -82,6 +84,7 @@ func _toca_suelo(desde: Vector2, dir: Vector2, largo: float, e: Combatant) -> bo
 
 # Cuanto se puede ir por el suelo desde 'desde' hacia 'dir' antes de dar con pared (hasta 'largo').
 func _largo_hasta_pared(desde: Vector2, dir: Vector2, largo: float) -> float:
+	largo = _tm.muros.largo_hasta(desde, dir, largo)   # (14/12) la flecha se queda en el muro
 	var piso: Node = PisoVivo.primero_de(_pantalla, &"dungeon_floor")
 	if piso == null or not (piso.get("actores") != null):
 		return largo

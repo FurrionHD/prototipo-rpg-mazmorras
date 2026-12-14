@@ -470,6 +470,7 @@ func reparto_rayos(e: Combatant, ab: AbilityData, victima: Combatant = null) -> 
 func charcos_turno_enemigo(e: Combatant) -> void:
 	if _pantalla._espejo:
 		return
+	_tm.muros.turno_de(e)   # (14/12) a sus muros les queda un turno menos
 	_pantalla.magia.nodos_magia.poco.suelo.turno_enemigo(e)   # (10/12) el suelo que dejan las magias (suelo_magia.gd)
 	_pantalla.magia.nodos_magia.poco.turno_enemigo(e)   # (10/12) la Grieta arcana se cierra
 	_pantalla.magia.nodos_magia.venablo.turno_enemigo(e)   # (11/12) la chispa de la Lanza clavada

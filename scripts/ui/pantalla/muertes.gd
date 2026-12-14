@@ -24,6 +24,7 @@ func _morir_enemigo(e: Combatant) -> void:
 		return
 	_pantalla.habilidades.tiro.al_morir(e)   # (03/12) la Presa pasa al mas cercano
 	_THeraldo.al_morir(_pantalla, e)   # (13/12) Nadie se queda atrás
+	_pantalla.turno_mapa.muros.al_morir(e)   # (14/12) el trozo de muro roto se va; los muros de quien cae, tambien
 	_pantalla.enemigos.rarezas.al_morir_capullo(e)   # el capullo suelta a su presa; la Tejedora se lleva sus capullos
 	_pantalla._gauge.erase(e)   # fuera del orden de turnos: ya no acumula barra ni puede actuar
 	if _pantalla._timeline != null:

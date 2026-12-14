@@ -141,7 +141,10 @@ func _tick_huellas(delta: float) -> void:
 
 
 func estado_huellas() -> PackedFloat32Array:
-	var out := PackedFloat32Array()
+	# (14/12, protocolo 89) DELANTE, LOS MUROS de la pelea: cuantos floats son y ellos (muros.gd); detras, las huellas.
+	var m: PackedFloat32Array = _tm.muros.estado_red()
+	var out := PackedFloat32Array([float(m.size())])
+	out.append_array(m)
 	for cod in _huellas_red:
 		out.append_array(_huellas_red[cod])
 	return out
@@ -152,6 +155,9 @@ func estado_huellas() -> PackedFloat32Array:
 func aplicar_huellas(d: PackedFloat32Array) -> void:
 	if not _pantalla._espejo:
 		return
+	# (14/12) LOS MUROS primero: andar y pegar los necesitan aunque no haya arena que pintar.
+	var n_muros: int = int(d[0]) if d.size() > 0 else 0
+	_tm.muros.aplicar_red(d.slice(1, 1 + n_muros))
 	var arena: ArenaCombate = _tm._arena()
 	if arena == null:
 		return
@@ -159,7 +165,7 @@ func aplicar_huellas(d: PackedFloat32Array) -> void:
 		arena.quitar_huella(k)
 	_claves_red.clear()
 	var charcos_vivos: Array = []
-	var i: int = 0
+	var i: int = 1 + n_muros
 	while i + FLOATS_HUELLA <= d.size():
 		var x: Array = _desempaquetar(d, i)
 		i += FLOATS_HUELLA
