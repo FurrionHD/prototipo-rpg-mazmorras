@@ -38,7 +38,7 @@ func forma(ab: AbilityData, e: Combatant, hacia: Vector2, f):
 			f = CombatFormas.circulo(pies, ab.forma_radio)
 		Hab.ANILLO:
 			f = CombatFormas.circulo(pies, ab.forma_radio)
-			f.apertura = ab.forma_hueco   # (en un CIRCULO, la apertura es su HUECO: Forma.hueco)
+			f.apertura = -ab.forma_hueco   # (en un CIRCULO, la apertura NEGATIVA es su HUECO: Forma.hueco)
 		Hab.TOROS:
 			f = CombatFormas.linea(pies, Vector2.RIGHT, ab.forma_radio, ANCHO_CALLE)
 			f.abanico = ab.lineas_abanico

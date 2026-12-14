@@ -126,10 +126,10 @@ class Forma extends RefCounted:
 			return ancho
 		return lerpf(ancho, ancho_fin, clampf(t / largo, 0.0, 1.0))
 
-	# EL HUECO de un CIRCULO (14/12, el anillo del Rey inmortal): dentro no pega. Va en 'apertura', que el circulo no usa y ya
-	# viaja por red con la huella.
+	# EL HUECO de un CIRCULO (14/12, el anillo del Rey inmortal): dentro no pega. Va en 'apertura' en NEGATIVO (viaja por red con
+	# la huella): hay circulos que traen la apertura de su habilidad (positiva) y eso NO es hueco.
 	func hueco() -> float:
-		return apertura if tipo == CombatFormas.Tipo.CIRCULO else 0.0
+		return -apertura if tipo == CombatFormas.Tipo.CIRCULO and apertura < 0.0 else 0.0
 
 	# ¿Este punto esta tapado por la forma? Es la unica pregunta que le hace la pelea.
 	func contiene(p: Vector2) -> bool:
