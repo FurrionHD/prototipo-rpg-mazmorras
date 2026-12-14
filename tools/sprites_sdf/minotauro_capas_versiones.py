@@ -31,7 +31,7 @@ def _interp(z, tabla):
     return float(np.interp(z, zs, vs))
 
 
-def tela(add, mat, desde, hasta, largo, n=15, bajo=None, llama=None, vuelo=1.0):
+def tela(add, mat, desde, hasta, largo, n=15, bajo=None, llama=None, vuelo=1.0, mueve=None):
     """Una capa colgada de los hombros: n tiras que caen por la espalda de 'desde' a 'hasta' grados (0 = la columna, + = su izquierda
     de frente). largo(k) = hasta que altura baja la tira k. Los pliegues salen de que las tiras van mas hondas y menos."""
     paso = math.radians(hasta - desde) / (n - 1)
@@ -46,7 +46,8 @@ def tela(add, mat, desde, hasta, largo, n=15, bajo=None, llama=None, vuelo=1.0):
             rx = _interp(z, [(2, 10.5 * vuelo), (18, 9.6), (28, 9.4), (31.6, 8.6), (33.6, 5.6)])
             ry = _interp(z, [(2, 8.6 * vuelo), (18, 6.4), (28, 5.2), (31.6, 4.6), (33.6, 3.6)]) + pliegue * (0.25 + caida)
             p = Z(0, 0, z)
-            return np.array([rx * math.sin(f), -ry * math.cos(f) + 0.4, p[2]])
+            q = np.array([rx * math.sin(f), -ry * math.cos(f) + 0.4, p[2]])
+            return q if mueve is None else q + mueve(k, caida)     # (el Rey andando: minotauro_rey_sdf)
         ex = np.array([math.cos(f), 0.75 * math.sin(f), 0.0]); ex /= np.linalg.norm(ex)
         ps = [pt(z) for z in zs]
         for j, (a, b) in enumerate(zip(ps, ps[1:])):

@@ -7,6 +7,7 @@ import os, sys, math
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import minotauro_capas_versiones as C
+import minotauro_rey_sdf as R
 sc, B, V, Z = C.sc, C.B, C.V, C.Z
 from PIL import Image, ImageDraw, ImageFont
 
@@ -17,27 +18,11 @@ MUERTA = {'c': (62, 60, 64), 'h': (88, 86, 90), 's': (66, 64, 68), 'o': (24, 22,
 N = 5
 
 
-def escena(alma):
-    """El coronado con el alma del pecho al tamaño que le queda (0 = apagada)."""
-    pose = B.anim_idle(0.0); pose['hacha'] = 'ninguna'
-    L = []; c = Z(0, 0.8, 27.6)
-    for x in V.ancestral(pose, True):
-        r = x[0](sc.SONDA)
-        pecho = x[1] == 'alma' and x[5] == 'torso'
-        if pecho:
-            continue
-        if alma <= 0 and x[1] == 'alma':
-            x = (x[0], 'alma_osc') + tuple(x[2:])
-        L.append(x)
-    X = B.huesos(pose)['torso']
-    if alma > 0:
-        # una LLAMA: bola y tres lenguas que suben entre las costillas (mas grande cuanta mas alma)
-        r0 = 1.2 + 2.0 * alma
-        L.append((lambda P: sc.sd_esfera(P, c, r0), 'alma', 'alma', 0.0, X, 'torso'))
-        for dx, alto in ((0.0, 5.0), (-1.3, 3.2), (1.3, 3.6)):
-            a = c + np.array([dx * alma, 0.6, 0.6]); b = a + np.array([dx * 0.5, 0.5, alto * alma * 1.2 + 0.3])
-            L.append((lambda P, a=a, b=b: sc.sd_cono(P, a, b, r0 * 0.6, 0.15), 'alma', 'alma', 0.0, X, 'torso'))
-    return L
+def escena(alma, cae=0.0):
+    """El Rey con su capa de almas, con el alma que le queda (0 = rota). cae = 1: el monton con la llama encima."""
+    R.ALMA = alma
+    p = R.anim_montado(0.12) if cae else R.anim_idle(0.0)
+    return R.escena(p)
 
 
 def barra(vida, alma, rota=False, quita=None):
@@ -71,27 +56,31 @@ def barra(vida, alma, rota=False, quita=None):
     return im
 
 
-CASOS = [('1  Entero', 'Cinco almas. La llama llena el pecho.', 1.0, 1.0, False), ('2  Le pegan con luz', 'Se apagan calaveras, la llama encoge.', 0.9, 0.5, False),
-         ('3  Última alma', 'Una chispa que tiembla.', 0.7, 0.2, False), ('4  ALMA ROTA', 'La cadena se parte y cae. Ya no se levanta.', 0.6, 0.0, True)]
+CASOS = [('1  ENTERO', 'Cinco almas. La llama llena el pecho.', 1.0, 1.0, False, 0), ('2  LE PEGAN CON LUZ', 'Se apagan las calaveras y los jirones.', 0.75, 0.5, False, 0),
+         ('3  ÚLTIMA ALMA', 'Solo le queda una chispa.', 0.5, 0.2, False, 0), ('4  CAE CON ALMA...', '...y al turno siguiente se levanta.', 0.0, 0.2, False, 1),
+         ('5  ALMA ROTA', 'La cadena se parte. Ya no vuelve.', 0.35, 0.0, True, 0)]
 
 
 def main():
     import warnings; warnings.filterwarnings('ignore')
     import sdf_gpu
-    fotos = []
-    for _a, _b, _v, al, _r in CASOS:
-        fotos += sdf_gpu.render_lote([(C.MODELO, escena(al), 0)])
-    cs = [f.getbbox() for f in fotos]
-    c = (min(x[0] for x in cs) - 4, min(x[1] for x in cs) - 2, max(x[2] for x in cs) + 4, max(x[3] for x in cs) + 2)
-    E = 4; cw, ch = (c[2] - c[0]) * E, (c[3] - c[1]) * E
-    lam = Image.new('RGB', (cw * len(CASOS) + 40, 60 + 70 + 120 + ch + 10), (44, 42, 50)); d = ImageDraw.Draw(lam)
-    f1, f2, f3 = ImageFont.truetype('arial.ttf', 30), ImageFont.truetype('arialbd.ttf', 24), ImageFont.truetype('arial.ttf', 17)
-    d.text((20, 10), 'REY INMORTAL: LA BARRA DE ALMAS (cadena de calaveras + la llama del pecho)', fill=(240, 200, 110), font=f1)
-    for i, ((t, s, v, al, r), f) in enumerate(zip(CASOS, fotos)):
+    fotos = {(i, d): sdf_gpu.render_lote([(C.MODELO, escena(c[3] if not c[5] else 0.8, c[5]), d)])[0] for i, c in enumerate(CASOS) for d in (1, 4)}
+    caja = {}
+    cs = [f.getbbox() for f in fotos.values()]
+    x0, x1 = min(b[0] for b in cs) - 4, max(b[2] for b in cs) + 4
+    for d in (1, 4):
+        b = [f.getbbox() for (i, dd), f in fotos.items() if dd == d]; caja[d] = (x0, min(q[1] for q in b) - 2, x1, max(q[3] for q in b) + 2)
+    K = 3; cw = (x1 - x0) * K; alto = sum((caja[d][3] - caja[d][1]) * K + 14 for d in (1, 4))
+    lam = Image.new('RGB', (cw * len(CASOS) + 40, 225 + alto), (44, 42, 50)); d_ = ImageDraw.Draw(lam)
+    f1, f2, f3 = ImageFont.truetype('arialbd.ttf', 36), ImageFont.truetype('arialbd.ttf', 26), ImageFont.truetype('arial.ttf', 20)
+    d_.text((24, 14), 'REY INMORTAL: LA BARRA DE ALMAS', fill=(240, 200, 110), font=f1)
+    for i, (t, s, v, al, r, cae) in enumerate(CASOS):
         x = 20 + i * cw
-        d.text((x, 58), t, fill=(120, 255, 205) if al else (230, 110, 100), font=f2); d.text((x, 90), s, fill=(215, 215, 222), font=f3)
+        d_.text((x + 10, 66), t, fill=(120, 255, 205) if al else (230, 110, 100), font=f2); d_.text((x + 10, 98), s, fill=(215, 215, 222), font=f3)
         b = barra(v, al, r); b = b.resize((b.width * 3, b.height * 3), Image.NEAREST); lam.paste(b, (x + (cw - b.width) // 2, 130), b)
-        g = f.crop(c).resize((cw, ch), Image.NEAREST); lam.paste(g, (x, 225), g)
+        y = 220
+        for d in (1, 4):
+            g = fotos[(i, d)].crop(caja[d]); g = g.resize((g.width * K, g.height * K), Image.NEAREST); lam.paste(g, (x, y), g); y += g.height + 14
     sal = 'material/enemigos/minotauro_almas_lamina.png'; lam.save(sal); print(sal, lam.size)
 
 
