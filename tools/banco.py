@@ -120,6 +120,13 @@ def main() -> int:
             codigo = p.wait()
     finally:
         CERROJO.unlink(missing_ok=True)
+    # (14/12) LOS INFORMES de las que fallan, aqui con su commit (en el banco los borra la siguiente pasada)
+    informes = BANCO / "tools" / "resultados_pruebas" / "informes"
+    if codigo != 0 and informes.exists():
+        dest = salida.with_name("banco_%s_fallos" % corto)
+        shutil.rmtree(dest, ignore_errors=True)
+        shutil.copytree(informes, dest)
+        print("\nINFORMES DE LOS FALLOS (que ha sido y por que, uno por prueba): %s" % dest)
     print("\nBANCO %s: %s  (todo en %s)" % (corto, "TODO BIEN" if codigo == 0 else "HAY FALLOS", salida))
     return codigo
 

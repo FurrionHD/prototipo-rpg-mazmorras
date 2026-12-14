@@ -41,6 +41,9 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import informe_fallos as informe   # (14/12) que ha fallado y por que, con todo lo necesario para arreglarlo
+
 RAIZ = Path(__file__).resolve().parent.parent
 TOOLS = RAIZ / "tools"
 SALIDA = TOOLS / "resultados_pruebas"
@@ -219,7 +222,7 @@ def va_sola(nombre: str) -> bool:
 
 TOPE_NORMAL = 120     # s. Regla del jefe: topes de 3-5 veces lo que tarda, nada de 500 s.
 TOPE_RED = 240
-TOPES = {             # las que tardan mas de lo normal cuando van bien
+TOPES = {            # las que tardan mas de lo normal cuando van bien
     "prueba_cargar_todo": 180,
     "prueba_huella_combate": 480,   # (03/12) en el mapa sin cuerpos acaban en tablas: 5 peleas de 2,5 min
     "prueba_companeros_pueblo": 300,
@@ -288,11 +291,7 @@ def _una_pasada(godot: str, nombre: str, pasada: dict, tope: float, raiz: Path =
         env["DO_DESPL_PUERTO"] = str(despl)   # su carril: sus puertos, desplazados (Net.puerto_fisico)
     if datos:
         env["APPDATA"] = datos   # su carpeta de datos (user:// cuelga de APPDATA en Windows), ver pasar()
-    try:
-        p = subprocess.run(cmd, capture_output=True, timeout=tope, cwd=str(raiz), env=env)
-        return (p.stdout + p.stderr).decode("utf-8", "replace"), p.returncode, False
-    except subprocess.TimeoutExpired as e:
-        return ((e.stdout or b"") + (e.stderr or b"")).decode("utf-8", "replace"), None, True
+    return informe.correr(cmd, tope, str(raiz), env)   # (texto, codigo, colgada, [(segundo, linea)])
 
 
 def _juzgar(texto: str, codigo, colgada: bool):
@@ -315,7 +314,7 @@ def _juzgar(texto: str, codigo, colgada: bool):
 ORDEN_MALO = {"BIEN": 0, "SIN MARCA": 1, "MAL": 2, "COLGADA": 3}
 
 
-def pasar(godot: str, nombre: str, raiz: Path = RAIZ, despl: int = 0) -> dict:
+def pasar(godot: str, nombre: str, raiz: Path = RAIZ, despl: int = 0, apunta: bool = True) -> dict:
     tope = TOPES.get(nombre, TOPE_RED if es_de_red(nombre) else TOPE_NORMAL)
     pasadas = COMO_SE_LANZA.get(nombre, [{}])
     t0 = time.time()
@@ -330,9 +329,14 @@ def pasar(godot: str, nombre: str, raiz: Path = RAIZ, despl: int = 0) -> dict:
         shutil.rmtree(d, ignore_errors=True)
         d.mkdir(parents=True, exist_ok=True)
         datos = str(d)
+    informe.VIGIA.en_marcha[nombre] = t0
+    a_la_vez = set(informe.VIGIA.en_marcha)
+    lineas = []
     for i, pasada in enumerate(pasadas):
-        texto, cod, colgada = _una_pasada(godot, nombre, pasada, tope, raiz, despl, datos)
+        texto, cod, colgada, ls = _una_pasada(godot, nombre, pasada, tope, raiz, despl, datos)
         textos.append("===== pasada %d %s =====\n%s" % (i + 1, pasada, texto))
+        base = lineas[-1][0] if lineas else 0.0
+        lineas += [(base + t, l) for t, l in ls]
         if colgada and es_de_red(nombre):
             matar_restos(despl)
         if pasada.get("prepara") and not colgada:
@@ -344,8 +348,38 @@ def pasar(godot: str, nombre: str, raiz: Path = RAIZ, despl: int = 0) -> dict:
         if colgada:
             break
     dur = time.time() - t0
-    (SALIDA / (nombre + ".log")).write_text("\n".join(textos), encoding="utf-8")
-    return {"nombre": nombre, "estado": estado, "dur": dur, "tope": tope, "codigo": codigo, "fallos": fallos[:6]}
+    (SALIDA / (nombre + (".log" if apunta else "_sola.log"))).write_text("\n".join(textos), encoding="utf-8")
+    r = {"nombre": nombre, "estado": estado, "dur": dur, "tope": tope, "codigo": codigo, "fallos": fallos[:6]}
+    a_la_vez |= set(informe.VIGIA.en_marcha)
+    informe.VIGIA.en_marcha.pop(nombre, None)
+    if estado == "BIEN":
+        if apunta:
+            informe.apuntar_tiempo(nombre, dur)
+    elif apunta:   # EL INFORME, ahora que esta todo fresco (14/12)
+        carpeta = datos or str(Path(os.environ.get("APPDATA", "")) / ("%s_carril%d" % (_carpeta_datos(), despl // DESPL_CARRIL)))
+        try:
+            r["porque"] = informe.escribir(raiz, r, lineas, carpeta, t0, R_FALLO, R_MOTOR, R_RUIDO, sorted(a_la_vez - {nombre}))
+        except Exception as e:   # el informe nunca tumba el banco
+            r["porque"] = "(no se ha podido hacer su informe: %r)" % e
+    return r
+
+
+def repetir_solas(godot: str, malas: list) -> None:
+    """(14/12) Cada una que ha fallado, OTRA VEZ PERO SOLA y con el PC tranquilo, para saber de que tipo es. No cambia el resultado:
+    la que falla una vez es un fallo (memoria inestable-es-fallo-del-juego); esto solo dice por donde buscar."""
+    print("\nRepitiendo SOLAS las %d que han fallado, para saber de que tipo son..." % len(malas), flush=True)
+    for r in malas:
+        if es_de_red(r["nombre"]):
+            matar_restos(0)
+        r2 = pasar(godot, r["nombre"], apunta=False)
+        if r2["estado"] == "BIEN":
+            r["tipo"] = "SOLA PASA: depende de la carga o del orden (una espera en segundos, un puerto, una carrera)"
+        elif r2["estado"] == r["estado"] and [f[:60] for f in r2["fallos"][:1]] == [f[:60] for f in r["fallos"][:1]]:
+            r["tipo"] = "FALLA SIEMPRE IGUAL: es del codigo"
+        else:
+            r["tipo"] = "SOLA FALLA DISTINTO (%s): %s" % (r2["estado"], (r2["fallos"] or ["sin decir por que"])[0][:140])
+        informe.anadir(r["nombre"], "## Repetida sola\n%s (%.0f s)" % (r["tipo"], r2["dur"]))
+        print("  %-34s %s" % (r["nombre"], r["tipo"]), flush=True)
 
 
 # ------------------------------------------------------------------------------------------------------------------
@@ -423,6 +457,7 @@ def main() -> int:
     ap.add_argument("--lista", action="store_true", help="ensena la lista y sale")
     ap.add_argument("--unitarias", action="store_true", help="solo las unitarias (tools/unitarias): segundos")
     ap.add_argument("--con-red", action="store_true", help="las de red aunque el banco este en marcha (se pisaran)")
+    ap.add_argument("--sin-repetir", action="store_true", help="no repetir solas las que fallan (para saber de que tipo son)")
     ap.add_argument("--carriles", type=int, default=1,
                     help="las de red en N carriles a la vez (worktrees hermanos con sus puertos y su carpeta de datos)")
     a = ap.parse_args()
@@ -456,6 +491,7 @@ def main() -> int:
 
     godot = buscar_godot()
     SALIDA.mkdir(exist_ok=True)
+    shutil.rmtree(informe.INFORMES, ignore_errors=True)   # los de esta pasada, solo
     print("Importando el proyecto (registra los class_name nuevos)...", flush=True)
     subprocess.run([godot, "--headless", "--path", str(RAIZ), "--import"], capture_output=True, timeout=600)
 
@@ -468,6 +504,8 @@ def main() -> int:
             res.append(r)
             print("[%3d/%d] %-9s %-34s %5.1f s%s" % (len(res), len(nombres), r["estado"], r["nombre"], r["dur"],
                   ("  (carril %d)" % r["carril"]) if r.get("carril") else ""), flush=True)
+            if r.get("porque"):   # (14/12) el porque, en cuanto pasa
+                print("          >> " + r["porque"], flush=True)
 
     # LOS CARRILES se preparan mientras pasan las normales (worktree, carpeta de datos, importar).
     carriles = max(1, a.carriles) if con_red else 1
@@ -536,14 +574,24 @@ def main() -> int:
     if prep is not None:
         prep.shutdown()
 
-    malas = [r for r in res if r["estado"] != "BIEN"]
+    malas = sorted((r for r in res if r["estado"] != "BIEN"), key=lambda r: (r["estado"], r["nombre"]))
+    if malas and not a.sin_repetir and len(res) > 1:
+        if len(malas) > 20:
+            print("\nHan fallado %d: demasiadas para repetirlas solas, eso es algo de todas (mira la primera)." % len(malas))
+        else:
+            repetir_solas(godot, malas)
     print("\n================ RESUMEN (%.0f s) ================" % (time.time() - t0))
     for estado in ("BIEN", "MAL", "COLGADA", "SIN MARCA"):
         print("%-9s %d" % (estado, sum(1 for r in res if r["estado"] == estado)))
     for r in sorted(malas, key=lambda r: (r["estado"], r["nombre"])):
         print("\n-- %s  %s  (codigo %s, %.0f s de %d)" % (r["estado"], r["nombre"], r["codigo"], r["dur"], r["tope"]))
+        if r.get("porque"):
+            print("     POR QUE:  " + r["porque"])
+        if r.get("tipo"):
+            print("     SOLA:     " + r["tipo"])
         for f in r["fallos"]:
-            print("     " + f[:160])
+            print("     " + f[:220])
+        print("     INFORME:  %s" % (informe.INFORMES / (r["nombre"] + ".md")))
     print("\nSalidas en %s" % SALIDA)
     print("TODO BIEN" if not malas else "HAY %d QUE NO SALEN BIEN" % len(malas))
     return 0 if not malas else 1
