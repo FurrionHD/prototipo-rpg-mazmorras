@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="MutacionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/enemy/mutacion_data.gd" id="1_mut"]
+[ext_resource type="Script" path="res://scripts/items/ability_data.gd" id="2_ab"]
+[ext_resource type="Resource" path="res://resources/abilities/rey_anillos.tres" id="3_ani"]
+[ext_resource type="Resource" path="res://resources/abilities/rey_espectros.tres" id="4_esp"]
+[ext_resource type="Resource" path="res://resources/abilities/rey_caida.tres" id="5_cai"]
+[ext_resource type="Resource" path="res://resources/abilities/rey_baston.tres" id="6_bas"]
+
+; EL REY INMORTAL (14/12, memoria minotauro-mutante): el RANGO 2 del Minotauro, desde el Señor del laberinto. Ya no tiene carne ni
+; hacha: todo lo suyo es MAGICO, sus hechizos son circulos con 1 turno de carga, y tiene una BARRA DE ALMAS (combatant/alma.gd).
+; Los pesos, elegidos por el jefe (14/12): 8/36/32/30/55 y Voluntad 43.
+[resource]
+script = ExtResource("1_mut")
+id = &"inmortal"
+nombre = "Rey inmortal"
+grado = 2
+desde = Array[StringName]([&"laberinto"])
+habilidades = Array[ExtResource("2_ab")]([ExtResource("3_ani"), ExtResource("4_esp"), ExtResource("5_cai")])
+sprite = &"inmortal"
+basico_propio = ExtResource("6_bas")
+pesos = {"agilidad": 30, "destreza": 32, "fuerza": 8, "magia": 55, "resistencia": 36, "voluntad": 43}
+alma_frac = 0.15
+alma_vuelve = 0.35
+alcance_mult = 3.6
+; a la vista en su ficha: StatusEffects.Id.ALMA_INMORTAL
+pasivas_visibles = Array[int]([115])

@@ -41,6 +41,7 @@ var _caja: PanelContainer = null
 var _nombre: Label = null
 var _hp: ProgressBar = null
 var _hp_lbl: Label = null
+var _almas: Control = null
 var _barras: Control = null     # (01/12) las barras de control, enteras (en el mapa solo cabe la del Aturdido)
 var _chips: HFlowContainer = null
 var _lista_scroll: ScrollContainer = null
@@ -82,6 +83,9 @@ func montar() -> void:
 	_nombre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(_nombre)
 
+	_almas = preload("res://scripts/ui/cadena_almas.gd").new()   # (14/12) la cadena del Rey inmortal, encima de su vida
+	_almas.visible = false
+	vb.add_child(_almas)
 	_hp = ProgressBar.new()
 	_hp.show_percentage = false
 	_hp.custom_minimum_size = Vector2(0, ALTO_BARRA)
@@ -148,6 +152,8 @@ func refrescar() -> void:
 	_hp_lbl.text = Preferencias.barra("%.2f / %.2f", hp_v, _THerida.tope_visto(c)) \
 		+ TramoEscudo.poner_costra(_hp, hp_v, todo, c.costra_vista())   # la costra de ambar (el Tocon ambarino)
 	_barras.c = c
+	_almas.c = c if c != null and c.alma_max > 0.0 else null
+	_almas.visible = _almas.c != null
 
 	# LOS CHIPS se borran y se recrean enteros, asi que solo cuando cambian de verdad: si no, esto
 	# estaria creando y tirando botones sesenta veces por segundo.

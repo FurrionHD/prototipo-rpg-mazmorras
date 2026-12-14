@@ -1047,6 +1047,9 @@ func crear_combatant(t: float = 0.5, mutante: bool = false, es_jefe: bool = fals
 		c.reflejo_magia = mdat2.reflejo_magia
 		c.reflejo_angulo = mdat2.reflejo_angulo
 		c.muro_para = mdat2.muro_que_para   # (14/12) el Señor del laberinto
+		c.alma_max = c.max_hp * mdat2.alma_frac
+		c.alma = c.alma_max
+		c.alma_vuelve = mdat2.alma_vuelve
 		c.chepa_areas = mdat2.chepa_areas
 		# (02/11, el Tocon ambarino) la costra de ambar: entera al empezar.
 		c.costra_max = c.max_hp * mdat2.costra_frac

@@ -654,7 +654,7 @@ func _tick_capa(c: Combatant) -> bool:
 	if bar is ProgressBar and is_instance_valid(bar) and b.has("hp_meta") and c.vis_hp != (bar as ProgressBar).value:
 		c.vis_hp = (bar as ProgressBar).value
 		cambia = true
-	if c.costra_max <= 0.0 and c.runa_escudo_max <= 0.0 and is_equal_approx(_THerida.vista(c), c.herida):
+	if c.costra_max <= 0.0 and c.runa_escudo_max <= 0.0 and c.alma_max <= 0.0 and is_equal_approx(_THerida.vista(c), c.herida):
 		return cambia
 	var st: Dictionary = _capas.get(c, {})
 	if st.is_empty():
@@ -662,6 +662,7 @@ func _tick_capa(c: Combatant) -> bool:
 		_capas[c] = st
 		c.vis_costra = c.costra
 		c.vis_agua = c.runa_escudo_agua
+		c.vis_alma = c.alma
 		return true
 	var pend: bool = _golpe_por_ver(b)
 	var n: int = _pantalla._fx.barras_fx.impactos_pendientes(b)
@@ -671,7 +672,9 @@ func _tick_capa(c: Combatant) -> bool:
 	if not is_equal_approx(nh, _THerida.vista(c)):
 		c.vis_herida = nh
 		cambia = true
-	if pend or (c.costra >= nc and c.runa_escudo_agua >= na and c.herida <= nh):
+	if c.alma_max > 0.0:   # (14/12) la barra de almas espera a su golpe, como la costra
+		c.vis_alma = _capa_paso(st, c.vis_alma if c.vis_alma >= 0.0 else c.alma, c.alma, pend, n)
+	if pend or (c.costra >= nc and c.runa_escudo_agua >= na and c.herida <= nh and (c.alma_max <= 0.0 or c.alma >= c.vis_alma)):
 		st["desde"] = -1
 	st["n"] = n
 	st["pend"] = pend

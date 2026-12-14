@@ -193,6 +193,7 @@ func _soltar(st: Dictionary, ya: bool) -> void:
 func _golpe_de(q: Combatant, e: Combatant, d: float, elem: int, spell: SpellData, que: String) -> void:
 	if e == null or not e.is_alive() or d <= 0.0:
 		return
+	preload("res://scripts/core/combatant/alma.gd").elem(e, elem)   # (14/12) la barra de almas
 	e.take_damage(d)
 	_pantalla.pasivas_mult._apuntar_dano(e, d, q)
 	_pantalla.efectos._fx_golpe(q, e, d, false, false, elem, _pantalla.efectos._estilo_hechizo(spell, elem, false, true), 1.0, true)

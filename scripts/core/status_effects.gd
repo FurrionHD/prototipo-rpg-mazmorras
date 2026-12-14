@@ -105,7 +105,8 @@ enum Id { VENENO, SANGRADO, QUEMADURA, LENTO, DEBIL, VULNERABLE, FORTALEZA, ATUR
 	HOGUERA,
 	PACTO,
 	CRISTAL,
-	ROIDO }   # (13/12) Roído: tabla_estados_vacio.gd
+	ROIDO,
+	ALMA_INMORTAL, MURO_PARA }   # (14/12, 115 y 116) las pasivas de los mutantes del minotauro: tabla_estados_minotauro.gd. Y (13/12) Roído: tabla_estados_vacio.gd
 
 # Veneno: base de daño (nivel 1) + tope global de stacks. Cada stack DUPLICA el daño
 # (base x 2^(stacks-1)); las habilidades/enemigos capan a que stack llegan. PROVISIONAL.
@@ -368,7 +369,7 @@ const PLATO_TURNOS := int(PLATO_SEGUNDOS)
 # ver los get(...) del motor). 'turns' = duracion base por defecto; 'dot' = es DoT;
 # 'dot_default' = magnitud por defecto si el aplicador no pasa una (util para dev).
 const _TTablaEstados = preload("res://scripts/core/estados/tabla_estados.gd")   # el catalogo
-static var _defs: Dictionary = _TTablaEstados.DEFS.merged(preload("res://scripts/core/estados/tabla_estados_vacio.gd").DEFS)   # (13/12) los del Vacío, aparte
+static var _defs: Dictionary = _TTablaEstados.DEFS.merged(preload("res://scripts/core/estados/tabla_estados_vacio.gd").DEFS).merged(preload("res://scripts/core/estados/tabla_estados_minotauro.gd").DEFS)   # (13/12) los del Vacío, aparte
 
 
 # Definicion (Dictionary) de un estado por su Id.

@@ -50,6 +50,8 @@ func forma_de(ab: AbilityData, c: Combatant, hacia: Vector2) -> RefCounted:
 		f = CombatFormas.de_habilidad_mapa(ab, pies0, pisa, _tm.alcance_de(c), hacia, sale)
 	if ab.muro_hab == 4:
 		f = _tm.muros_hab.forma_encauzada(c)   # (14/12) el Pisoton encauzado: a lo largo de su pasillo
+	if ab.rey_hab > 0:
+		f = _tm.rey_hab.forma(ab, c, hacia, f)   # (14/12) el Rey inmortal: sus circulos, con su medida exacta
 	_tm.muros.recortar_forma(f, _tm.pies_de(c))   # (14/12) lo que apuntas choca con los muros de la pelea
 	# A DISTANCIA (arco, ballesta): la linea se para en la PARED, como el disparo del basico.
 	if c.a_distancia and f.tipo == CombatFormas.Tipo.LINEA:
@@ -283,7 +285,7 @@ func _reparto_en(ab: AbilityData, c: Combatant, f, todos: bool = false) -> Array
 			# El cono a TROZOS (la Onda): cada tramo mas lejos, forma_tramo_baja menos.
 			esc = maxf(0.0, ab.forma_escala - ab.forma_tramo_baja * float(f.tramo_de(r)))
 		# EN ABANICO (el Vendaval de cortes): una por linea que le toque; donde se cruzan, varias.
-		if f.abanico > 1:
+		if f.abanico > 1 and ab.rey_hab == 0:   # (los Espectros no se suman donde se juntan: uno por cabeza)
 			esc *= float(f.veces(r))
 		# SOLO AL PRIMERO: manda lo cerca que este de quien pega, no del centro de la huella. Y en el
 		# AVANCE tambien: los golpes caen en el orden en que te los cruzas.

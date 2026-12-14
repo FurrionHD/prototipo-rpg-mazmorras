@@ -70,10 +70,14 @@ static func centro_sprite(cuerpo: Node2D, si_no: Vector2) -> Vector2:
 
 # (07/12, el jefe) LOS EFECTOS DE ENEMIGOS, EN PIXEL GRUESO como las magias: los grandes (el aura del Apagaluces) parecian
 # charcos. Salvo estos, que en grueso pierden la forma (los eligio el jefe viendo las laminas de comparar_grueso).
+# (14/12) LOS DEL REY INMORTAL no pasan por la capa de pixel: su hoja YA es pixel a la rejilla de los sprites, y la capa cerraba los
+# huecos de un pixel (la greca de laberinto de sus circulos se quedaba en rayitas).
+const TAL_CUAL := ["minotauro_rey"]
 const FINOS := {"trent": ["raices"], "slime": ["llamarada"]}
 
 static func lanzar(padre: Node, enemigo: String, nombre: String, pos: Vector2, dir: int = 0, seguir: Node2D = null,
-		espera: float = 0.0, dura: float = -1.0, ritmo: float = 1.0, paleta: PackedColorArray = PackedColorArray()) -> EfectoPixel:
+		espera: float = 0.0, dura: float = -1.0, ritmo: float = 1.0, paleta: PackedColorArray = PackedColorArray(),
+		z_encima: int = Z_ENCIMA) -> EfectoPixel:
 	var d: Dictionary = (_DATOS.HOJAS.get(enemigo, {}) as Dictionary).get(nombre, {})
 	if padre == null or d.is_empty():
 		return null
@@ -99,10 +103,11 @@ static func lanzar(padre: Node, enemigo: String, nombre: String, pos: Vector2, d
 	if filas > 1:
 		fila = 8 - posmod(dir, 8) if espejo else posmod(dir, 8)
 	e._capa(enemigo, nombre, "s", d.get("s"), filas, fila, espejo, SueloRoto.Z_SUELO)
-	e._capa(enemigo, nombre, "a", d.get("a"), filas, fila, espejo, Z_ENCIMA)
+	e._capa(enemigo, nombre, "a", d.get("a"), filas, fila, espejo, z_encima)
 	e._poner_marco()
 	e.set_meta("hoja", nombre)
-	CapaPixel.meter(e, not (FINOS.get(enemigo, []) as Array).has(nombre))   # (07/12) grueso, salvo los FINOS
+	if not enemigo in TAL_CUAL:
+		CapaPixel.meter(e, not (FINOS.get(enemigo, []) as Array).has(nombre))   # (07/12) grueso, salvo los FINOS
 	return e
 
 

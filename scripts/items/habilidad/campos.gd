@@ -446,6 +446,12 @@ enum Pieza { NINGUNA, PEDAZO, ESQUIRLA }
 @export var capullo: bool = false
 # (14/12) EL SEÑOR DEL LABERINTO: 1 Encerrona, 2 Pasillos, 3 Pisoton de piedra, 4 Pisoton encauzado (ver tactico/muros_hab.gd).
 @export var muro_hab: int = 0
+# (14/12) EL REY INMORTAL: 1 centro de los Anillos, 2 su anillo, 3 Espectros, 4 Lanzamiento corto, 5 baston (tactico/rey_hab.gd).
+@export var rey_hab: int = 0
+# El HUECO de un circulo (px): dentro no pega. El anillo de fuera de los Anillos.
+@export var forma_hueco: float = 0.0
+# AL SOLTARLA empieza a cargar esta otra, en el mismo sitio (los Anillos: el centro y luego el de fuera).
+@export var sigue_con: AbilityData = null
 # PEGA (solo en el mapa): si el golpe entra, el que la lanza se queda PEGADO encima de su victima y va con ella a donde
 # vaya, chupandole cada turno suyo (CombatTactico.empezar_pegada). El Adherirse del chupasimas (30/09).
 @export var pega: bool = false

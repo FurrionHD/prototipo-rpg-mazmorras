@@ -29,6 +29,11 @@ static func dibujar(f, ci: CanvasItem, borde: Color, relleno: Color, est: Dictio
 		return
 	match f.tipo:
 		T.PUNTO, T.CIRCULO:
+			if f.hueco() > 0.0:   # (14/12) un ANILLO: su relleno sin el hueco, y los dos bordes
+				ci.draw_arc(f.centro, (f.radio + f.hueco()) * 0.5, 0.0, TAU, 72, relleno, f.radio - f.hueco())
+				arco(ci, f.centro, f.hueco(), 0.0, TAU, borde, est)
+				arco(ci, f.centro, f.radio, 0.0, TAU, borde, est)
+				return
 			ci.draw_circle(f.centro, maxf(f.radio, 2.0), relleno)
 			if f.tipo == T.CIRCULO and f.tramos > 1:
 				for k in range(1, f.tramos):

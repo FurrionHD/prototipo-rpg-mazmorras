@@ -99,6 +99,8 @@ func _enemy_turn(e: Combatant) -> void:
 			_pantalla.salidas._pausa_lectura()
 		return
 	e.tick_cooldowns()   # habilidades del enemigo (KAN-58): baja 1 turno los cooldowns
+	if _pantalla.turno_mapa.rey_hab.turno(e):   # (14/12) el Rey inmortal desmoronado: se levanta
+		return
 	# (09/11) TU PERSONAJE FLORECIDO: el uso de imbuicion de su ultimo ataque se cobra ahora (blandir gasta uno, acierte o
 	# falle; se cobra al empezar el turno siguiente para que el ultimo uso cuente en el golpe que lo gasta).
 	if e.energia_de_jugador and e.get_meta(&"gasta_imbue", false):
@@ -210,6 +212,7 @@ func _enemy_turn(e: Combatant) -> void:
 		var cargada: AbilityData = e.charging
 		e.charging = null
 		_enemy_use_ability(e, cargada)
+		_pantalla.turno_mapa.rey_hab.sigue(e, cargada)   # (14/12) tras el centro de los Anillos, el de fuera
 		return
 
 	# ENROSCADO (el Enrosque del ciempies, 29/09): mientras tenga a alguien enroscado no hace otra cosa que

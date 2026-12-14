@@ -62,6 +62,10 @@ var muros: _TMuros   # (14/12) los muros que salen en la pelea (el Señor del la
 const _TMurosVista = preload("res://scripts/ui/tactico/muros_vista.gd")
 var muros_vista: _TMurosVista   # y como se ven (aqui y en los jugadores)
 const _TMurosHab = preload("res://scripts/ui/tactico/muros_hab.gd")
+const _TReyHab = preload("res://scripts/ui/tactico/rey_hab.gd")
+var rey_hab: _TReyHab           # el Rey inmortal: sus habilidades...
+const _TAlmaVista = preload("res://scripts/ui/tactico/alma_vista.gd")
+var alma_vista: _TAlmaVista     # ...y como se ven su alma y sus circulos
 var muros_hab: _TMurosHab   # y las habilidades del Señor del laberinto que los ponen
 var disparos: _TDisparos   # el disparo
 const _THechizosMapa = preload("res://scripts/ui/tactico/hechizos_mapa.gd")
@@ -133,6 +137,8 @@ func _init(pantalla: Pantalla) -> void:
 	muros = _TMuros.new(pantalla)
 	muros_vista = _TMurosVista.new(pantalla)
 	muros_hab = _TMurosHab.new(pantalla)
+	rey_hab = _TReyHab.new(pantalla)
+	alma_vista = _TAlmaVista.new(pantalla)
 	circulos_magicos = _TCirculosMagicos.new(pantalla)
 	escondidos = _TEscondidos.new(pantalla)
 	entradas = _TEntradas.new(pantalla)
@@ -272,6 +278,8 @@ func desmontar() -> void:
 	charcos_vista.olvidar_charcos()
 	muros_vista.olvidar()   # (14/12)
 	muros_hab.olvidar()
+	rey_hab.olvidar()
+	alma_vista.olvidar()
 	agarres.olvidar_enroscados()
 	agarres.olvidar_pegadas()
 	charcos_vista._quitar_raices()
@@ -422,7 +430,7 @@ func radio_de(c: Combatant) -> float:
 	# CLAVADO: enraizado no anda (el mismo estado que le quita el basico), y quien esta cargando un
 	# golpe tampoco -- es lo que hace que la carga se pague (decision del usuario). Enroscado (el ciempies y su
 	# presa), tampoco.
-	if c.enraizado() or c.enroscado() or c.charging != null:
+	if c.enraizado() or c.enroscado() or c.charging != null or c.recompone > 0:
 		return 0.0
 	# LA SANGUIJUELA PEGADA no anda por su cuenta: va encima de su presa (_tick_pegadas). La presa si anda.
 	if c.pegado() and _pantalla._enemies.has(c):
@@ -968,6 +976,8 @@ func tick(delta: float) -> bool:
 	_pixel.tick()
 	circulos_magicos._tick_circulos()
 	muros_vista.tick(delta)   # (14/12) los muros de la pelea, en pixel
+	rey_hab.tick()
+	alma_vista.tick(delta)
 	_tick_alcances()
 	huellas_red._tick_huellas(delta)
 	gestos._tick_gestos(delta)

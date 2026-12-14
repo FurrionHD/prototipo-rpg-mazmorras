@@ -8,6 +8,7 @@
 
 extends RefCounted
 class_name StatsMath
+const _TAlma = preload("res://scripts/core/combatant/alma.gd")   # (14/12) la barra de almas del Rey inmortal
 
 # --- Coeficientes ajustables ---------------------------------
 # ATAQUE (nuevo modelo, estilo MH): la Fuerza NO se SUMA, MULTIPLICA el raw
@@ -791,6 +792,9 @@ static func resolve_attack(attacker: Combatant, defender: Combatant,
 
 	# 5) Aturdir/retrasar (solo armas CONTUNDENTES).
 	var aturde := aturde_p > 0.0 and randf() < aturde_p
+	if defender.alma > 0.0:   # (14/12) la barra de almas: que parte es de luz, y si el arma es contundente
+		_TAlma.apuntar(defender, 1.0 if attacker.elemento_ataque == Elementos.Elemento.LUZ else (dmg_imbue * mult_final / maxf(0.0001, sin_runa) \
+			if attacker.imbue_elemento == Elementos.Elemento.LUZ else 0.0), attacker.dano_tipo == 1)
 
 	return {"damage": maxf(0.1, dmg), "evaded": false, "crit": is_crit, "aturde": aturde,
 		"evade_p": evade_p, "crit_p": crit_p, "aturde_p": aturde_p,
@@ -986,6 +990,7 @@ static func resolve_spell(attacker: Combatant, defender: Combatant, spell: Spell
 	_runa_crit_ciego(attacker, defender, is_crit)
 	# La luz le corta la regeneracion a la aberracion; el agua ablanda al golem (Combatant.recibe_elemento).
 	defender.recibe_elemento(elem)
+	_TAlma.elem(defender, elem)   # (14/12) la barra de almas
 	return {"damage": maxf(0.1, dmg), "mult_elem": mult_elem, "elemento": elem,
 		"crit": is_crit, "crit_p": crit_p}
 

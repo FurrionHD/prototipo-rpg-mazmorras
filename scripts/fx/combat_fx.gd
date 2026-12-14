@@ -735,6 +735,8 @@ const IMPACTO_ANIM_MAPA := {
 	"mino_pisoton": 0.33,
 	# y el Señor del laberinto alza los muros ('mino_alzar', 8 marcos a 10 fps) con el puño arriba en el 5.
 	"mino_alzar": 0.4,
+	# (14/12) EL REY INMORTAL: clava el baston en el 4 ('rey_suelta', 8 a 12 fps) y dispara con el en el 5 ('rey_vara').
+	"rey_suelta": 0.25, "rey_vara": 0.33,
 	# y el bramido ('mino_bramido', 8 marcos a 8 fps) brama en el 4.
 	"mino_bramido": 0.375,
 	# LA REVISION DE SINCRONIA (30/09, tools/ver_sincro, lo pidio el usuario tras el golem): los basicos que tocan mas

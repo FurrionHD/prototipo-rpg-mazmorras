@@ -55,7 +55,9 @@ enum Tipo { GRIETAS, FRAGMENTOS, ESTALLIDO, ESTELA, CORTE, GIRO, SIEGA, GRITO, T
 	POLILLA_ORO, POLILLA_CENIZA, POLILLA_ROJO, POLILLA_LLUVIA,
 	ABERRACION_DESCARGA, ABERRACION_ARO,
 	CHILLON_SOMBRA, CHILLON_CONO,
-	MAGIA_LLUVIA_VIENTO }   # (06/12) el Rocio con la Barrida helada: lluvia y luego viento (viento_hielo.gd). OJO: va detras de
+	MAGIA_LLUVIA_VIENTO,
+	INMORTAL_CENTRO, INMORTAL_ANILLO, INMORTAL_TOROS, INMORTAL_CAIDA, INMORTAL_BASTON }   # (14/12, 124-128) el Rey inmortal (rey_inmortal_aire.gd)
+	#   # (06/12) el Rocio con la Barrida helada: lluvia y luego viento (viento_hielo.gd). OJO: va detras de
 	# todos y los >= de abajo no lo saben: cada repartidor lo mira el PRIMERO.
 # CHILLON_* (18/11, 121-122 en las fichas): EL CHILLON Y SUS MUTANTES EN PIXEL (tools/sprites_sdf/chillon_efectos_horno.py): la
 # SOMBRA del Chillido de oscuridad (la C3 Marea: hoja de 70 o de 45 segun el radio, centrada en el) y las ONDAS EN CONO del
@@ -248,8 +250,11 @@ static func _retraso_chillon(f: CombatFormas.Forma, p: Vector2, t: int) -> float
 	return clampf(p.distance_to(f.centro) / maxf(f.radio, 1.0), 0.0, 1.0) * T_SOMBRA_LLEGA
 
 
+const _REY := preload("res://scripts/fx/rey_inmortal_aire.gd")   # (14/12) INMORTAL_*: van los ultimos, se miran los PRIMEROS
 static func _lanzar_tipo(padre: Node, f: CombatFormas.Forma, t: int, semilla: int,
 		n_nucleo: float, espera: float) -> Node2D:
+	if t >= Tipo.INMORTAL_CENTRO:
+		return _REY.lanzar(padre, f, t - Tipo.INMORTAL_CENTRO, semilla, espera)
 	if t == Tipo.MAGIA_LLUVIA_VIENTO:
 		return _TVientoHielo.lanzar(padre, f, semilla, espera)
 	if t == Tipo.CHILLON_SOMBRA or t == Tipo.CHILLON_CONO:
@@ -344,6 +349,8 @@ static func _lanzar_tipo(padre: Node, f: CombatFormas.Forma, t: int, semilla: in
 static func retraso(f: CombatFormas.Forma, p: Vector2, t: int = Tipo.GRIETAS) -> float:
 	if f == null or f.radio <= 0.0 or t == Tipo.ESTELA:
 		return 0.0   # la estela no se propaga: pega en el instante del golpe
+	if t >= Tipo.INMORTAL_CENTRO:
+		return _REY.retraso(f, p, t - Tipo.INMORTAL_CENTRO)
 	if t == Tipo.MAGIA_LLUVIA_VIENTO:
 		return MagiaAire.retraso(MagiaAire.Modo.LLUVIA, f, p)   # los de AGUA; los de hielo, retraso_caja con su elemento
 	if t == Tipo.ABERRACION_DESCARGA or t == Tipo.ABERRACION_ARO:
@@ -422,6 +429,8 @@ static func retraso(f: CombatFormas.Forma, p: Vector2, t: int = Tipo.GRIETAS) ->
 
 # Lo que tarda el frente de cada tipo en llegar a su borde.
 static func t_salir_de(t: int) -> float:
+	if t >= Tipo.INMORTAL_CENTRO:
+		return _REY.t_salir(t - Tipo.INMORTAL_CENTRO)
 	if t == Tipo.MAGIA_LLUVIA_VIENTO:
 		return _TVientoHielo.t_salir()
 	if t == EMBESTIDA_MUDA:

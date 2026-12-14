@@ -220,6 +220,8 @@ static func texto_pasiva_portador(id_p: int, quien) -> PackedStringArray:
 		out.append("Lo que drena quien la tiene, con Drenaje o mientras está adherida a alguien, se le convierte en un escudo equivalente al %d %% de lo drenado. %s Si un golpe le rompe el escudo, los siguientes golpes ya no se ven afectados." % [
 			roundi(quien.costra_sangre * 100.0), frase])
 		out.append("El escudo no puede superar su vida máxima.")
+	elif id_p == Mod.Id.ALMA_INMORTAL or id_p == Mod.Id.MURO_PARA:   # (14/12)
+		out.append_array(load("res://scripts/core/estados/tabla_estados_minotauro.gd").texto(id_p, quien))
 	elif id_p == Mod.Id.BEBE_LUZ:
 		out.append("Por cada personaje que esté A oscuras, la velocidad de quien la tiene aumenta en un %d %% y el daño que inflige aumenta en un %d %%." % [
 			roundi(quien.bebe_luz_vel * 100.0), roundi(quien.bebe_luz_dano * 100.0)])

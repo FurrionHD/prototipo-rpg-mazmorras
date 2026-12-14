@@ -9,6 +9,7 @@
 extends "res://scripts/core/combatant/funciones_1.gd"
 class_name Combatant
 const _TUltimoAliento = preload("res://scripts/core/combatant/ultimo_aliento.gd")
+const _TAlma = preload("res://scripts/core/combatant/alma.gd")   # (14/12) la barra de almas del Rey inmortal
 # (03/12) LAS CAPAS: los campos en scripts/core/combatant/campos.gd y las funciones de abajo en scripts/core/combatant/funciones_N.gd (heredan una de otra).
 
 func plantado_por_muro() -> bool:
@@ -328,6 +329,8 @@ func salir_de_guardia(al_empezar_turno: bool = false) -> void:
 
 
 func take_damage(amount: float, es_dot: bool = false) -> void:
+	if recompone > 0:
+		return   # (14/12) el Rey inmortal desmoronado: no hay a quien pegar
 	amount = load("res://scripts/core/combatant/cristal.gd").romper(self, amount, es_dot)   # (13/12) Cristal (Shock termico)
 	# (27/11, espada larga) AGUANTE (Juramento) y PACIENCIA DEL BUEY: cada golpe que encaja (no los de con el tiempo).
 	if not es_dot and amount > 0.0:
@@ -407,6 +410,8 @@ func take_damage(amount: float, es_dot: bool = false) -> void:
 		if amount > 0.0 and has_status(StatusEffects.Id.EN_SOMBRAS) and fase_luna != FASE_NUEVA:
 			_quitar_status(StatusEffects.Id.EN_SOMBRAS)
 			print("[sombras] %s: el golpe le saca de las sombras" % nombre)
+	if alma > 0.0:
+		amount = _TAlma.repartir(self, amount, es_dot)   # (14/12) la barra de almas del Rey inmortal
 	var antes_hp: float = current_hp
 	current_hp = maxf(0.0, current_hp - amount)
 	if current_hp <= 0.0: _TUltimoAliento.caer(self)   # (12/12) el Renace del Manto aureo y el Pacto del umbrio
@@ -423,7 +428,7 @@ func take_damage(amount: float, es_dot: bool = false) -> void:
 # ¿No se le puede elegir de objetivo? En las sombras o en el aire: las areas si le dan.
 # (18/11) En las sombras SI, en el turno de quien lleva ECOLOCALIZACION (ve_sombras).
 func no_elegible() -> bool:
-	return (en_sombras() and not ve_sombras) or has_status(StatusEffects.Id.EN_VUELO)
+	return (en_sombras() and not ve_sombras) or has_status(StatusEffects.Id.EN_VUELO) or recompone > 0
 
 
 # EN LAS SOMBRAS (30/10): ni se le ve ni se le puede elegir de objetivo; las areas si le dan.
@@ -491,6 +496,8 @@ func boca_vida(dmg: float) -> float:
 func apply_status(id: int, turns: int = -1, magnitude: float = -1.0,
 		stacks_add: int = 1, refresh_all: bool = false, stack_cap: int = -1,
 		mult_override: float = 0.0, escala: float = 1.0, usos: int = -1, nivel_veneno: int = 0) -> void:
+	if recompone > 0:
+		return   # (14/12) desmoronado
 	var d: Dictionary = StatusEffects.def(id)
 	ultimo_control_cargas = false
 	var lleno: bool = _ctrl_lleno   # (la marca vale solo para ESTA llamada, salga por donde salga)

@@ -131,6 +131,7 @@ func _golpe(dueno: Combatant, e: Combatant, d: float, tipo: int, spell: SpellDat
 		return
 	var elem: int = int(ELEM.get(tipo, 0))
 	_pegando = true
+	preload("res://scripts/core/combatant/alma.gd").elem(e, elem)   # (14/12) la barra de almas
 	e.take_damage(d)
 	_pegando = false
 	_pantalla.pasivas_mult._apuntar_dano(e, d, dueno)

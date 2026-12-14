@@ -82,11 +82,33 @@ static func clave_roto_de(_ed: EnemyData, _t: float) -> String:
 # --- LOS MUTANTES (14/12, minotauro-mutante): contrato de SpritesEnemigo, como Jabali3DSprites. MutacionData.sprite -> [carpeta,
 # lienzo]. Hojas de minotauro_mut_sdf.py, ya a SU tamaño. La variante 'roto' es su RABIA (pasivas_vista._sprite_roto). La clave
 # empieza por 'minotauro3d': su atlas va SIN PERDIDA, que el shader de la rabia busca el color exacto del ojo.
-const MUTANTES := {&"laberinto": ["minotauro_sdf_laberinto", Vector2i(262, 322)]}
+const MUTANTES := {
+	&"laberinto": ["minotauro_sdf_laberinto", Vector2i(262, 322), {&"roto": "_roto"}],
+	# EL REY INMORTAL: sus variantes son SU ALMA (alma_vista.gd), no la rabia
+	&"inmortal": ["minotauro_sdf_rey", Vector2i(414, 406), {&"medio": "_medio", &"sin_alma": "_roto"}],
+}
 const ANIMS_LABERINTO := {
 	# ALZAR LOS MUROS (aprobada el 14/12): hunde el brazo del bloque y TIRA hacia arriba; en el 5o de 8 a 10 fps brotan
 	# (0,4 s: IMPACTO_ANIM_MAPA "mino_alzar"; muros_gesto.gd).
 	"mino_alzar": {"hoja": "mino_alzar", "dirs": 8, "marcos": 8, "fps": 10.0, "loop": false},
+}
+
+
+# EL REY INMORTAL (minotauro_rey_sdf.py; animaciones aprobadas el 14/12). Las tres de desmoronarse no estan en 'sin_alma'.
+const ANIMS_REY := {
+	"idle": {"hoja": "idle", "dirs": 8, "marcos": 8, "fps": 4.0, "loop": true},
+	"walk": {"hoja": "walk", "dirs": 8, "marcos": 8, "fps": 6.0, "loop": true},
+	"embestida": {"hoja": "rey_vara", "dirs": 8, "marcos": 8, "fps": 12.0, "loop": false},
+	"basico": {"hoja": "rey_vara", "dirs": 8, "marcos": 8, "fps": 12.0, "loop": false},
+	"rey_vara": {"hoja": "rey_vara", "dirs": 8, "marcos": 8, "fps": 12.0, "loop": false},
+	"rey_canaliza": {"hoja": "rey_canaliza", "dirs": 8, "marcos": 8, "fps": 7.0, "loop": true},
+	"rey_suelta": {"hoja": "rey_suelta", "dirs": 8, "marcos": 8, "fps": 12.0, "loop": false},
+	"encaje": {"hoja": "encaje", "dirs": 8, "marcos": 4, "fps": 18.0, "loop": false},
+	"muerte": {"hoja": "muerte", "dirs": 8, "marcos": 8, "fps": 9.0, "loop": false},
+	"cadaver": {"hoja": "muerte", "dirs": 8, "marcos": 1, "desde": 7, "fps": 1.0, "loop": false},
+	"rey_desmorona": {"hoja": "rey_desmorona", "dirs": 8, "marcos": 8, "fps": 9.0, "loop": false, "opcional": true},
+	"rey_monton": {"hoja": "rey_monton", "dirs": 8, "marcos": 8, "fps": 6.0, "loop": true, "opcional": true},
+	"rey_recompone": {"hoja": "rey_recompone", "dirs": 8, "marcos": 8, "fps": 9.0, "loop": false, "opcional": true},
 }
 
 
@@ -109,7 +131,8 @@ static func generar_mutante_de(ed: EnemyData, _t: float, mutacion: StringName = 
 
 
 static func variantes_de_mutante(ed: EnemyData, mutacion: StringName) -> Array:
-	return [&"roto"] if tiene_mutante(ed, mutacion) else []
+	var v: Array = _mutante(ed, mutacion)
+	return [] if v.is_empty() else (v[2] as Dictionary).keys()
 
 
 static func clave_variante_de(ed: EnemyData, mutacion: StringName, variante: StringName) -> String:
@@ -117,12 +140,15 @@ static func clave_variante_de(ed: EnemyData, mutacion: StringName, variante: Str
 
 
 static func generar_variante_de(ed: EnemyData, mutacion: StringName, variante: StringName) -> SpriteFrames:
-	return _montar_mutante(_mutante(ed, mutacion), "_" + String(variante))
+	var v: Array = _mutante(ed, mutacion)
+	return _montar_mutante(v, String((v[2] as Dictionary).get(variante, ""))) if not v.is_empty() else null
 
 
 static func _montar_mutante(v: Array, sufijo: String) -> SpriteFrames:
 	if v.is_empty():
 		return null
+	if String(v[0]) == "minotauro_sdf_rey":
+		return Sprites3D.montar("res://assets/sprites/enemigos/%s%s/" % [String(v[0]), sufijo], ANIMS_REY, v[1], Color.WHITE, Color.WHITE)
 	var tabla: Dictionary = ANIMS.duplicate()
 	for k in ["bramido", "mino_bramido"]:   # (no brama)
 		tabla.erase(k)

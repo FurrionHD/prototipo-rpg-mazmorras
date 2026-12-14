@@ -9,6 +9,8 @@ extends RefCounted
 static func caer(c: Combatant) -> void:
 	if c.current_hp > 0.0:
 		return
+	if load("res://scripts/core/combatant/alma.gd").desmoronar(c):   # (14/12) el Rey inmortal, con alma
+		return
 	if c.renace > 0.0:
 		c.current_hp = c.max_hp * c.renace
 		c.renace = 0.0

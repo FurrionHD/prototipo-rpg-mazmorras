@@ -481,7 +481,7 @@ func _draw() -> void:
 	# (19/11) EN PIXEL y con el estilo de Ajustes > Juego > Ayudas visuales: el de su tipo (al apuntar, en el mapa, de
 	# los enemigos) y su nucleo aparte. La linea del escudazo lleva el estilo de apuntar pero sigue en blanco.
 	for clave in huellas:
-		if huellas_ocultas.has(clave):
+		if huellas_ocultas.has(clave) or huellas_con_dibujo.has(clave):
 			continue
 		var h: Dictionary = huellas[clave]
 		var f = h["forma"]
@@ -527,6 +527,9 @@ var huellas: Dictionary = {}
 # areas de ataque"). Siguen guardadas: si le sacan de las sombras a media carga, su huella aparece. La rellena
 # CombatTactico._sombras_visibles cada fotograma.
 var huellas_ocultas: Dictionary = {}
+# (14/12, el jefe: "las marcas en el suelo no seran las de siempre, seran las epicas") las que ya tienen SU dibujo en el suelo (los
+# circulos del Rey inmortal, alma_vista.gd): la roja no se pinta encima. Clave de la huella -> true.
+var huellas_con_dibujo: Dictionary = {}
 # (14/12) LOS MUROS DE LA PELEA (muros.gd): con ellos las huellas se pintan CORTADAS (solo lo que ve quien la lanza).
 var muros_ref = null
 

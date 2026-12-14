@@ -75,7 +75,7 @@ def motas(a, pts, sem, n, r):
 GRECA = ['##########', '#........#', '#.######.#', '#.#....#.#', '#.#.##.#.#', '#.#..#.#.#', '..####.#..', '##########']
 
 
-def circulo(a, cx, cy, r, giro=0.0, fuerza=1.0, r_in=0.0, calaveras=6, relleno=0.22):
+def circulo(a, cx, cy, r, giro=0.0, fuerza=1.0, r_in=0.0, calaveras=6, relleno=0.22, giro_greca=0.0):
     """SU CIRCULO MAGICO: banda de greca (el laberinto), calaveras de toro y, dentro, un cerco de cuernos."""
     d = np.hypot(XX - cx, YY - cy); ang = np.arctan2(YY - cy, XX - cx) + giro
     dentro = (d <= r) & (d >= r_in)
@@ -83,7 +83,7 @@ def circulo(a, cx, cy, r, giro=0.0, fuerza=1.0, r_in=0.0, calaveras=6, relleno=0
     pon(a, (d <= r + 5) & (d > r), AL[1], 0.35 * fuerza * (1 - (d - r) / 5))
     al = min(8.0, (r - r_in) * 0.28)
     n = max(8, int(round(2 * math.pi * (r - al / 2) / 11.0)))
-    u = ((ang / (2 * math.pi) * n) % 1.0 * 10).astype(int) % 10; v = ((r - d) / al * 8).astype(int)
+    u = (((ang + giro_greca) / (2 * math.pi) * n) % 1.0 * 10).astype(int) % 10; v = ((r - d) / al * 8).astype(int)
     g = np.array([[c == '#' for c in f] for f in GRECA]); m = (d <= r) & (d > r - al)
     pon(a, m & g[np.clip(v, 0, 7), u], AL[3], 0.95 * fuerza)
     if r_in > 0:

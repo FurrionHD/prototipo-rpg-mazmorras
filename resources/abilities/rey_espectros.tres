@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/ability_data.gd" id="1"]
+
+; EL REY INMORTAL (14/12, memoria minotauro-mutante): ver scripts/ui/tactico/rey_hab.gd. Numeros aprobados por el jefe.
+[resource]
+script = ExtResource("1")
+nombre = "Espectros de toro"
+descripcion = "Seis toros que murieron en su laberinto salen a la vez en seis direcciones: un 130 % de su Ataque mágico y te empujan. Entre uno y otro se cabe. De perfil, pero se cabe."
+coste_energia = 0.0
+dano_mult = 1.3
+es_magico = true
+elemento_golpe = 0
+golpes_min = 1
+golpes_max = 1
+area_modo = 1
+area_max = 99
+area_secundario = 1.0
+carga_turnos = 1
+fx_anim = &"rey_suelta"
+fx_anim_carga = &"rey_canaliza"
+fx_estilo = 17
+cooldown = 4
+forma = 3
+forma_apunte = 1
+forma_radio = 150.0
+forma_ancho = 30.0
+lineas_abanico = 6
+lineas_angulo = 300.0
+tiron = -30.0
+suelo_roto = 126
+rey_hab = 3

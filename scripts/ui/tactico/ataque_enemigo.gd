@@ -98,6 +98,9 @@ func olvidar_carga(c: Combatant) -> void:
 const PESO_PROVOCA := 1000.0
 
 func mejor_apunte(e: Combatant, ab: AbilityData, preferido: Combatant = null) -> Dictionary:
+	var del_rey = _tm.rey_hab.apunte(e, ab)   # (14/12) el Lanzamiento corto del Rey inmortal, al mas lejano
+	if del_rey != null:
+		return del_rey
 	var vivos: Array = _pantalla._aliados_vivos()
 	var pies: Vector2 = _tm.pies_de(e)
 	var puntos: Array = []
@@ -149,6 +152,9 @@ func sirve_en_mapa(e: Combatant, ab: AbilityData, obj: Combatant) -> bool:
 	if ab.muro_hab == 1 or ab.muro_hab == 2:
 		return _tm.muros_hab.sirve(e, ab)
 	ab = _tm.muros_hab.sustituir(e, ab, false)
+	var rey = _tm.rey_hab.sirve(e, ab)   # (14/12) los Anillos del Rey inmortal
+	if rey != null:
+		return rey
 	# (06/10, el abisal) LA CONSTELACION, si tiene estrellas y algun rayo pilla a alguien; LA MIRADA, siempre (no falla).
 	if ab.constelacion:
 		return _tm.charcos.constelacion_pilla(e, ab)

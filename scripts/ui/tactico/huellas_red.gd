@@ -186,6 +186,8 @@ func aplicar_huellas(d: PackedFloat32Array) -> void:
 		if _pantalla._enemies.has(c):
 			col = COLOR_ENEMIGO
 			tipo = "enemigos"
+		if int(x[1]) == CLASE_CARGA:
+			_tm.alma_vista.anotar_carga(c, x[2])   # (14/12) donde cae lo que carga el Rey inmortal
 		arena.poner_huella(clave, x[2], x[3], col, tipo)
 		_claves_red.append(clave)
 	for clave_v in _tm.charcos_vista._charco_vis.keys():

@@ -258,6 +258,7 @@ static func elem_escudo(t: Object) -> int:
 static func _golpe(p, q: Combatant, e: Combatant, d: float, elem: int, spell: SpellData, que: String) -> void:
 	if e == null or not e.is_alive() or d <= 0.0:
 		return
+	preload("res://scripts/core/combatant/alma.gd").elem(e, elem)   # (14/12) la barra de almas
 	e.take_damage(d)
 	p.pasivas_mult._apuntar_dano(e, d, q)
 	p.efectos._fx_golpe(q, e, d, false, false, elem, p.efectos._estilo_hechizo(spell, elem, false, true), 1.0, true)

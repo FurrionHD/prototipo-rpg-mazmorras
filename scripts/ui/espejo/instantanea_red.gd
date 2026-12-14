@@ -118,7 +118,8 @@ func _valores(lista: Array, aliados: bool = false) -> Array:
 			# (20/11, prueba_mut_acechador_espejo) Y LO QUE CARGA (su id de red; -1 nada): en el espejo nadie lo ponia, y sin el
 			# ni la luna temblaba mientras el Cazador carga la Caida ni se veia la pose de carga de ningun bicho.
 			[c.costra, c.costra_max, c.hinchazon, c.cargas, c.carga_tope, c.costra_espera, c.costra_turnos, c.fase_luna,
-				c.paciencia_carga, IdsRed.de_o_texto(c.charging) if c.charging != null else -1],   # (22/11) montada: texto
+				c.paciencia_carga, IdsRed.de_o_texto(c.charging) if c.charging != null else -1,
+				snappedf(c.alma, 0.1), c.alma_max, c.recompone],   # (14/12) la barra de almas del Rey inmortal;   # (22/11) montada: texto
 			# El campo 13, LOS ESTADOS (04/11, playtest: la rata 'en las sombras' se veia entera). El maniqui no tenia ninguno, y
 			# todo lo que se pinta preguntandole a su estado (las sombras, el sigilo, la resina, la savia, la furia del rey...)
 			# decia que no en el espejo, que es donde se juega de verdad: la pelea la lleva la sala.

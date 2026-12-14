@@ -93,6 +93,10 @@ func _volcar(lista: Array, valores: Array) -> void:
 			if (v[12] as Array).size() >= 7:
 				lista[i].costra_espera = int(v[12][5])
 				lista[i].costra_turnos = int(v[12][6])
+			if (v[12] as Array).size() >= 13:   # (14/12) la barra de almas del Rey inmortal
+				lista[i].alma = float(v[12][10])
+				lista[i].alma_max = float(v[12][11])
+				lista[i].recompone = int(v[12][12])
 			if (v[12] as Array).size() >= 9:
 				lista[i].fase_luna = int(v[12][7])
 				lista[i].paciencia_carga = int(v[12][8])

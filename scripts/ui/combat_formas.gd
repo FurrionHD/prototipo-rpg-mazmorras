@@ -126,6 +126,11 @@ class Forma extends RefCounted:
 			return ancho
 		return lerpf(ancho, ancho_fin, clampf(t / largo, 0.0, 1.0))
 
+	# EL HUECO de un CIRCULO (14/12, el anillo del Rey inmortal): dentro no pega. Va en 'apertura', que el circulo no usa y ya
+	# viaja por red con la huella.
+	func hueco() -> float:
+		return apertura if tipo == CombatFormas.Tipo.CIRCULO else 0.0
+
 	# ¿Este punto esta tapado por la forma? Es la unica pregunta que le hace la pelea.
 	func contiene(p: Vector2) -> bool:
 		if abanico > 1 and tipo == CombatFormas.Tipo.LINEA:
@@ -142,7 +147,7 @@ class Forma extends RefCounted:
 			CombatFormas.Tipo.PUNTO:
 				return p.distance_to(centro) <= maxf(radio, 1.0)
 			CombatFormas.Tipo.CIRCULO:
-				return p.distance_to(centro) <= radio
+				return p.distance_to(centro) <= radio and p.distance_to(centro) >= hueco()
 			CombatFormas.Tipo.CONO:
 				var v: Vector2 = p - origen
 				var d: float = v.length()
@@ -177,7 +182,8 @@ class Forma extends RefCounted:
 			return false
 		match tipo:
 			CombatFormas.Tipo.PUNTO, CombatFormas.Tipo.CIRCULO:
-				return _mas_cerca(r, centro).distance_to(centro) <= maxf(radio, 1.0)
+				# (14/12) con HUECO (el anillo): el que tiene el CUERPO dentro del hueco (su centro) esta a salvo
+				return _mas_cerca(r, centro).distance_to(centro) <= maxf(radio, 1.0) and r.get_center().distance_to(centro) >= hueco()
 			CombatFormas.Tipo.CONO:
 				# El punto de la caja mas cercano al origen y, si ese cae fuera del abanico, el centro y las
 				# esquinas: basta con que UNO este dentro.
@@ -265,7 +271,7 @@ class Forma extends RefCounted:
 			return false
 		match tipo:
 			CombatFormas.Tipo.PUNTO, CombatFormas.Tipo.CIRCULO:
-				return p.distance_to(centro) <= maxf(radio, 1.0) + r
+				return p.distance_to(centro) <= maxf(radio, 1.0) + r and p.distance_to(centro) >= hueco()
 			CombatFormas.Tipo.CONO:
 				var v: Vector2 = p - origen
 				var d: float = v.length()

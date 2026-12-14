@@ -20,7 +20,11 @@ VAR = os.environ.get('MINO_REY', 'rey')
 ALMA = {'rey': 1.0, 'rey_medio': 0.4, 'rey_roto': 0.0}[VAR]
 SALIDA = 'assets/sprites/enemigos/minotauro_sdf_%s/' % VAR
 VISTAS = 'tools/salida/sdf/'
-MODELO = C.MODELO
+# MAS LIENZO que el del Señor (la punta del baston se salia al apuntar y al alzarlo): lo MISMO por cada lado, que el juego pone el
+# nodo en el centro y los pies no se mueven.
+MAS = (76, 42)
+MODELO = sc.Modelo(C.MM.ESCALA, (C.MM.LIENZO[0] + 2 * MAS[0], C.MM.LIENZO[1] + 2 * MAS[1]), (C.MM.PIES[0] + MAS[0], C.MM.PIES[1] + MAS[1]),
+                   B.MAT, B.BORDE, suaves=B.SUAVES, estira=E, salto_grupos=B.SALTO_ENTRE_GRUPOS)
 TAU = 2 * math.pi
 
 

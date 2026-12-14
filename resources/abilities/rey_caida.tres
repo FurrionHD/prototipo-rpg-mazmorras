@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/ability_data.gd" id="1"]
+
+; EL REY INMORTAL (14/12, memoria minotauro-mutante): ver scripts/ui/tactico/rey_hab.gd. Numeros aprobados por el jefe.
+[resource]
+script = ExtResource("1")
+nombre = "Lanzamiento corto"
+descripcion = "Al que está más lejos, que se creía a salvo, se le enciende un círculo debajo que le sigue unos pasos. Luego le cae encima una calavera de toro del tamaño de una puerta: un 200 % de su Ataque mágico."
+coste_energia = 0.0
+dano_mult = 2.0
+es_magico = true
+elemento_golpe = 0
+golpes_min = 1
+golpes_max = 1
+area_modo = 1
+area_max = 99
+area_secundario = 1.0
+carga_turnos = 1
+fx_anim = &"rey_suelta"
+fx_anim_carga = &"rey_canaliza"
+fx_estilo = 17
+cooldown = 3
+forma = 1
+forma_apunte = 3
+forma_radio = 35.0
+forma_rango = 280.0
+suelo_roto = 127
+rey_hab = 4

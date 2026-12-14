@@ -177,4 +177,6 @@ const TABLA := {
 	"📏": "distancia",
 	"🛸": "vacio",
 	"🧿": "roido",
+	"🪦": "alma_inmortal",
+	"🚧": "muro_para",
 }

@@ -12,15 +12,19 @@
 [ext_resource type="Resource" path="res://resources/abilities/senor_pisoton_piedra.tres" id="11_spi"]
 [ext_resource type="Resource" path="res://resources/abilities/senor_encerrona.tres" id="12_enc"]
 [ext_resource type="Resource" path="res://resources/abilities/senor_pasillos.tres" id="13_pas"]
+[ext_resource type="Resource" path="res://resources/mutaciones/minotauro_inmortal.tres" id="14_rey"]
 
 [sub_resource type="Resource" id="MUT_laberinto"]
 script = ExtResource("9_mut")
 id = &"laberinto"
 nombre = "Señor del laberinto"
 sprite = &"laberinto"
+pesos = {"agilidad": 18, "destreza": 24, "fuerza": 50, "magia": 20, "resistencia": 58, "voluntad": 22}
 grado = 1
 habilidades = Array[ExtResource("10_ab")]([ExtResource("3_cor"), ExtResource("8_bar"), ExtResource("11_spi"), ExtResource("12_enc"), ExtResource("13_pas")])
 muro_que_para = 0.5
+; a la vista en su ficha: StatusEffects.Id.MURO_PARA
+pasivas_visibles = Array[int]([116])
 
 
 [resource]
@@ -37,6 +41,8 @@ resistencia = 45
 destreza = 30
 agilidad = 30
 magia = 10
+; LAS SEIS (14/12, elegidas por el jefe): la Voluntad, suya (antes caia a la de su Magia).
+voluntad = 14
 franja_low = 0.85
 franja_high = 1.05
 base_hp = 1200.0
@@ -89,4 +95,4 @@ cuerpo = Rect2(-7.97, 8.87, 16.55, 11.84)
 centro_golpe = Vector2(-0.55, 14.23)
 alcance_marcado = 29.77
 golpe_ancho_dibujo = true
-mutaciones = Array[ExtResource("9_mut")]([SubResource("MUT_laberinto")])
+mutaciones = Array[ExtResource("9_mut")]([SubResource("MUT_laberinto"), ExtResource("14_rey")])
