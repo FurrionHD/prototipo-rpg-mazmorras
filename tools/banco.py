@@ -41,7 +41,8 @@ config/custom_user_dir_name="DungeonOratoria_banco"
 
 
 def git(*a, cwd: Path = RAIZ, check: bool = True) -> str:
-    p = subprocess.run(["git", *a], cwd=str(cwd), capture_output=True, text=True)
+    p = subprocess.run(["git", *a], cwd=str(cwd), capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
     if check and p.returncode != 0:
         raise SystemExit("git %s: %s" % (" ".join(a), p.stderr.strip()))
     return p.stdout.strip()

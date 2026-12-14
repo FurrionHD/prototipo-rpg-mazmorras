@@ -75,7 +75,7 @@ def tocados_en_git() -> list:
     """Los .gd de scripts/ cambiados respecto al ultimo commit (incluidos los nuevos sin añadir)."""
     def git(*a):
         try:
-            return subprocess.run(["git", *a], capture_output=True, text=True, cwd=str(RAIZ), timeout=30).stdout
+            return subprocess.run(["git", *a], capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=str(RAIZ), timeout=30).stdout
         except Exception:
             return ""
     nombres = set(git("diff", "--name-only", "HEAD").split()) | set(git("ls-files", "--others", "--exclude-standard").split())
@@ -404,7 +404,7 @@ def solo_carril_0(nombre: str) -> bool:
 
 
 def _git(*a, cwd: Path = RAIZ) -> str:
-    return subprocess.run(["git", *a], cwd=str(cwd), capture_output=True, text=True).stdout.strip()
+    return subprocess.run(["git", *a], cwd=str(cwd), capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.strip()
 
 
 def _carpeta_datos() -> str:
