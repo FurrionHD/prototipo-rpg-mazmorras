@@ -279,10 +279,13 @@ func poner_encerrona(dueno: Combatant, turnos: int) -> int:
 		c.max_hp = maxf(1.0, dueno.max_hp * VIDA_TROZO)
 		c.current_hp = c.max_hp
 		c.es_muro = true
-		if _pantalla.altas._meter_enemigo(c, true) < 0:
+		var slot: int = _pantalla.altas._meter_enemigo(c, true)
+		if slot < 0:
 			continue
 		var medio: Vector2 = (a + b) * 0.5
-		_tm.crias.lanzar_cria(c, TROZO, medio, medio)
+		# EL CUERPO, YA EN SU SITIO (14/12, el jefe: "sale el charco de la bola negra de los que invocan slimes"): con
+		# lanzar_cria volaba la bola de baba de las crias (y viajaba al espejo). El trozo no vuela: brota con su muro.
+		Game.en_pelea.dar_cuerpo_a_cria(slot, TROZO, medio, 0.2, _pantalla.pelea)
 		poner(a, b, GRUESO_MURO, true, turnos, dueno, c)
 		hechos += 1
 	_pantalla._update_hp()
