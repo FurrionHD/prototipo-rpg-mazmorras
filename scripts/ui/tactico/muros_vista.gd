@@ -22,6 +22,7 @@ const T_SUBE := 1.0
 const T_CAE := 1.0
 const REBOTE := 1.2        # al llegar arriba se pasa un pelo (un 5 %) y se asienta
 const TIEMBLA := 0.8       # mientras sube tiembla de lado (lo estan forzando a salir)
+const _Gesto = preload("res://scripts/ui/tactico/muros_gesto.gd")
 const _Polvo = preload("res://scripts/ui/tactico/muros_polvo.gd")
 const FUERZA_POLVO := {0: 0.45, 1: 1.0, 2: 0.8, 3: 0.6}   # por Tipo: LOSA, MURO, PARA, PINCHOS
 const APLASTADO := 0.15
@@ -75,8 +76,12 @@ func tick(delta: float) -> void:
 			var v: Dictionary = _montar(m, k)
 			if v.is_empty():
 				continue
+			# (14/12) los muros que ALZA esperan al puño (muros_gesto.gd): el polvo sale al brotar, no al ponerlos
+			v["espera"] = 0.0 if int(v["tipo"]) == _TMuros.Tipo.MURO else -1.0
+			_ver(v, int(v["tipo"]) != _TMuros.Tipo.MURO)
 			_vivos[k] = v
-			_polvo(v, false)
+			if float(v["espera"]) < 0.0:
+				_polvo(v, false)
 		_al_dia(_vivos[k], m, delta)
 	for k in _vivos.keys():
 		if not vistos.has(k):
@@ -181,6 +186,13 @@ func _poner_estado(v: Dictionary, estado: int) -> void:
 
 # ------------------------------------------------------------------ CADA FOTOGRAMA
 func _al_dia(v: Dictionary, m: Dictionary, delta: float) -> void:
+	if float(v["espera"]) >= 0.0:
+		v["espera"] = float(v["espera"]) + delta
+		if _Gesto.espera(_pantalla, _tm, float(v["espera"])):
+			return
+		v["espera"] = -1.0
+		_ver(v, true)
+		_polvo(v, false)
 	v["t"] = float(v["t"]) + delta
 	var k: float = clampf(float(v["t"]) / T_SUBE, 0.0, 1.0)
 	# sale rapido, se pasa un pelo de su alto y se asienta (back-out)
@@ -205,8 +217,14 @@ func _al_dia(v: Dictionary, m: Dictionary, delta: float) -> void:
 		_poner_estado(v, est)
 
 
+func _ver(v: Dictionary, si: bool) -> void:
+	for pz in v["piezas"]:
+		(pz["spr"] as Sprite2D).visible = si
+
+
 # Se va: ROTO (el muro y el Muro que para tienen su dibujo roto) y se desvanece.
 func _romper(v: Dictionary) -> void:
+	_ver(v, true)
 	if int(v["tipo"]) == _TMuros.Tipo.MURO or int(v["tipo"]) == _TMuros.Tipo.PARA:
 		_poner_estado(v, 2)
 	for pz in v["piezas"]:

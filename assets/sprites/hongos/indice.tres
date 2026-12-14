@@ -86,6 +86,8 @@ metadata/hojas = {
 "res://assets/sprites/enemigos/miconido3d_miconido_sdf_campana": "res://assets/sprites/hongos/d9c8b4862a55.tres",
 "res://assets/sprites/enemigos/miconido3d_miconido_sdf_florecido": "res://assets/sprites/hongos/90c4ddc682b8.tres",
 "res://assets/sprites/enemigos/minotauro3d": "res://assets/sprites/hongos/839f9cb6964a.tres",
+"res://assets/sprites/enemigos/minotauro3d_minotauro_sdf_laberinto": "res://assets/sprites/hongos/80dcf2af704d.tres",
+"res://assets/sprites/enemigos/minotauro3d_minotauro_sdf_laberinto_roto": "res://assets/sprites/hongos/b607f8a01314.tres",
 "res://assets/sprites/enemigos/minotauro3d_roto": "res://assets/sprites/hongos/7d4b0ed57bbc.tres",
 "res://assets/sprites/enemigos/mosquito3d": "res://assets/sprites/hongos/64226733f2eb.tres",
 "res://assets/sprites/enemigos/pelotero3d": "res://assets/sprites/hongos/5930226f959e.tres",

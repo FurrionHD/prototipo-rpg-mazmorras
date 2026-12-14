@@ -1374,6 +1374,9 @@ func reanudar_tras_combate(hp: float = -1.0, estados: Array = []) -> void:
 func _crear_indicadores() -> void:
 	if _sprite.visible:
 		return
+	# (14/12) el que es INVISIBLE a proposito (el trozo de muro: lo pinta muros_vista) tampoco lleva raya
+	if data != null and data.color.a <= 0.0:
+		return
 	_facing_line = Line2D.new()
 	_facing_line.add_point(Vector2.ZERO)
 	_facing_line.add_point(Vector2(26.0, 0.0))

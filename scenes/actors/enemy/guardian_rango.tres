@@ -17,6 +17,7 @@
 script = ExtResource("9_mut")
 id = &"laberinto"
 nombre = "Señor del laberinto"
+sprite = &"laberinto"
 grado = 1
 habilidades = Array[ExtResource("10_ab")]([ExtResource("3_cor"), ExtResource("8_bar"), ExtResource("11_spi"), ExtResource("12_enc"), ExtResource("13_pas")])
 muro_que_para = 0.5

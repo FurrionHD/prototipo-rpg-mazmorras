@@ -22,6 +22,9 @@ from multiprocessing import Pool
 import numpy as np
 from PIL import Image
 
+from sdf_hacha import sd_hacha
+from sdf_comun import sd_toro_y
+
 SALIDA = 'assets/sprites/enemigos/minotauro_sdf/'
 VISTAS = 'tools/salida/sdf/'
 
@@ -319,11 +322,7 @@ def escena(pose):
         add(lambda P, s=s: sd_elipsoide(P, Z(4.3 * s, 0.2, 39.4), np.array([2.0, 0.9, 0.9 * ESTIRA])), 'piel', 0.5, hueso=hc)
         add(lambda P, s=s: sd_esfera(P, Z(2.3 * s, 5.0, 38.9), 0.85), 'ojo', 0, 'ojo', hueso=hc)
         add(lambda P, s=s: sd_esfera(P, Z(1.1 * s, 9.2, 35.9), 0.5), 'pelo', 0, 'narina', hueso=hc)
-    def anilla(P):
-        q = P - Z(0, 8.8, 34.3)
-        d2 = np.sqrt(q[:, 0] ** 2 + (q[:, 2] / ESTIRA) ** 2) - 1.2
-        return np.sqrt(d2 ** 2 + q[:, 1] ** 2) - 0.38
-    add(anilla, 'oro', 0, 'anilla', hueso=hc)
+    add(lambda P: sd_toro_y(P, Z(0, 8.8, 34.3), 1.2, 0.38, ESTIRA), 'oro', 0, 'anilla', hueso=hc)
     # CUERNOS EN U (y el izquierdo partido en la variante 'roto', la rabia)
     for s in (-1, 1):
         p = Z(3.2 * s, 0.6, 41.2); th = 0.30; r = 1.8
@@ -449,20 +448,9 @@ def escena(pose):
     normal = np.cross(afuera, abajo); normal /= np.linalg.norm(normal)
     add(lambda P: sd_cono(P, mango_a, mango_b, 0.55, 0.55), 'madera', 0, 'hacha', hueso=h_hacha)
     for sg in (1, -1):
-        def hoja(P, sg=sg):
-            q = P - cab
-            t = q @ abajo; dd = q @ afuera * sg; n = q @ normal
-            e = np.sqrt(((dd - 3.4) / 3.6) ** 2 + (t / (1.4 + 0.75 * np.clip(dd, 0, 6))) ** 2) - 1.0
-            d2 = np.maximum(e * 2.0, 0.6 - dd)
-            return np.maximum(d2, np.abs(n) - 0.35)
-        add(hoja, 'hierro', 0, 'hacha', hueso=h_hacha)
-        def filo(P, sg=sg):
-            q = P - cab
-            t = q @ abajo; dd = q @ afuera * sg; n = q @ normal
-            e = np.sqrt(((dd - 3.4) / 3.6) ** 2 + (t / (1.4 + 0.75 * np.clip(dd, 0, 6))) ** 2) - 1.0
-            d2 = np.maximum(np.abs(e * 2.0 + 0.5) - 0.5, 4.2 - dd)
-            return np.maximum(d2, np.abs(n) - 0.4)
-        add(filo, 'filo', 0, 'hacha', hueso=h_hacha)
+        # (14/12) en sdf_hacha.py, para que la lea tambien la grafica
+        add(lambda P, sg=sg: sd_hacha(P, cab, abajo, afuera * sg, normal, False), 'hierro', 0, 'hacha', hueso=h_hacha)
+        add(lambda P, sg=sg: sd_hacha(P, cab, abajo, afuera * sg, normal, True), 'filo', 0, 'hacha', hueso=h_hacha)
     add(lambda P: sd_cono(P, cab - abajo * 1.2, cab + abajo * 1.2, 0.95, 0.95), 'hierro', 0, 'hacha', hueso=h_hacha)
     return L
 

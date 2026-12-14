@@ -67,6 +67,9 @@ func _correr() -> void:
 		get_tree().quit(1)
 		return
 	_tm = _combat.turno_mapa
+	for sp in get_tree().root.find_children("*", "", true, false):
+		if sp.get_script() != null and String(sp.get_script().resource_path).ends_with("spawner.gd"):
+			sp.set("visible", false)
 	_mino = _combat._enemies[0]
 	Cargando.ocultar()
 	# EN UN HUECO LIBRE, a 140 px del primero de los tuyos, con sitio de sobra para el anillo de la Encerrona.

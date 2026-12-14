@@ -92,6 +92,14 @@ func _correr() -> void:
 	print("1) la ficha")
 	var md: MutacionData = (tm.cuerpo_de(e).get("data") as EnemyData).mutacion_de(&"laberinto")
 	_ver(md != null and md.habilidades.size() == 5 and md.nombre == "Señor del laberinto", "Señor del laberinto, 5 habilidades")
+	# SU CUERPO «Muralla» (14/12), con alzar los muros, y el de la RABIA (cuerno partido), que no es el del minotauro normal
+	var ed_s: EnemyData = tm.cuerpo_de(e).get("data")
+	var sf_s: SpriteFrames = SpritesEnemigo.frames_de(ed_s, 0.5, true, &"laberinto")
+	var sf_r: SpriteFrames = SpritesEnemigo.frames_variante(ed_s, &"laberinto", &"roto")
+	_ver(sf_s != null and sf_s != SpritesEnemigo.frames_de(ed_s, 0.5) and sf_s.has_animation(&"mino_alzar_0"), "su cuerpo propio, con mino_alzar")
+	_ver(sf_r != null and sf_r != sf_s and sf_r.has_animation(&"mino_alzar_3"), "y el de la rabia, el suyo")
+	tm.pasivas_vista._sprite_roto(tm.cuerpo_de(e))
+	_ver((tm.cuerpo_de(e).get("_sprite") as AnimatedSprite2D).sprite_frames == sf_r, "en rabia se le pone el suyo")
 	_ver(e.mutacion == &"laberinto" and is_equal_approx(e.muro_para, 0.5), "lleva el Muro que para al 50 %% (%.2f)" % e.muro_para)
 
 	print("2) la Encerrona")

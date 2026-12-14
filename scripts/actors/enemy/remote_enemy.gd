@@ -162,6 +162,8 @@ func configurar(color: Color, lado: float, elem: int = Elementos.Elemento.NINGUN
 	if _cuerpo != null:
 		_cuerpo.color = color
 		_redimensionar(lado)
+	if _linea != null and color.a <= 0.0:
+		_linea.visible = false   # (14/12) el invisible a proposito (el trozo de muro), sin raya, como en enemy.gd
 	radio_extra = maxf(0.0, (lado - 32.0) * 0.5)
 	_pintar_elemento(elem, einten, lado)
 

@@ -237,6 +237,11 @@ func _sprite_roto(cu: Node2D) -> void:
 	var ed = cu.get("data")
 	if not (ed is EnemyData):
 		return
+	# (14/12) el mutante con dibujo propio, SU cuerpo roto (si no, volvia al minotauro normal)
+	var mut = cu.get("mutacion")
+	if mut != null and SpritesEnemigo.mutante_propio(ed, StringName(mut)):
+		_poner_frames(cu, SpritesEnemigo.frames_variante(ed, StringName(mut), &"roto"))
+		return
 	var t_v = cu.get("current_t")
 	_poner_frames(cu, SpritesEnemigo.frames_roto_de(ed, float(t_v) if t_v != null else 0.5))
 

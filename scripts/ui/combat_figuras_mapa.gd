@@ -136,6 +136,9 @@ func seguir() -> void:
 			col.visible = true
 			if is_instance_valid(zona_s):
 				zona_s.mouse_filter = Control.MOUSE_FILTER_STOP
+		# EL TROZO DE MURO ENTERO, sin barra (14/12): salia antes que el muro y lo delataba. En cuanto le pegan, la enseña.
+		if idx >= 0 and idx < _pantalla._enemies.size() and _pantalla._enemies[idx].es_muro:
+			col.modulate.a = 0.0 if _pantalla._enemies[idx].current_hp >= _pantalla._enemies[idx].max_hp else 1.0
 		# De MUNDO a PANTALLA. La pelea vive en un CanvasLayer, al que la camara de la mazmorra no le
 		# afecta; el cuerpo si esta bajo la camara. Esta transformada es la que cruza los dos mundos.
 		var cuerpo_px: Rect2 = _rect_cuerpo_px(cuerpo)

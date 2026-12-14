@@ -79,6 +79,57 @@ static func clave_roto_de(_ed: EnemyData, _t: float) -> String:
 	return "minotauro3d_roto"
 
 
+# --- LOS MUTANTES (14/12, minotauro-mutante): contrato de SpritesEnemigo, como Jabali3DSprites. MutacionData.sprite -> [carpeta,
+# lienzo]. Hojas de minotauro_mut_sdf.py, ya a SU tamaño. La variante 'roto' es su RABIA (pasivas_vista._sprite_roto). La clave
+# empieza por 'minotauro3d': su atlas va SIN PERDIDA, que el shader de la rabia busca el color exacto del ojo.
+const MUTANTES := {&"laberinto": ["minotauro_sdf_laberinto", Vector2i(262, 322)]}
+const ANIMS_LABERINTO := {
+	# ALZAR LOS MUROS (aprobada el 14/12): hunde el brazo del bloque y TIRA hacia arriba; en el 5o de 8 a 10 fps brotan
+	# (0,4 s: IMPACTO_ANIM_MAPA "mino_alzar"; muros_gesto.gd).
+	"mino_alzar": {"hoja": "mino_alzar", "dirs": 8, "marcos": 8, "fps": 10.0, "loop": false},
+}
+
+
+static func _mutante(ed: EnemyData, mutacion: StringName) -> Array:
+	var m: MutacionData = ed.mutacion_de(mutacion) if ed != null else null
+	return MUTANTES.get(m.sprite, []) if m != null else []
+
+
+static func tiene_mutante(ed: EnemyData, mutacion: StringName = &"") -> bool:
+	return not _mutante(ed, mutacion).is_empty()
+
+
+static func clave_mutante_de(ed: EnemyData, _t: float, mutacion: StringName = &"") -> String:
+	var v: Array = _mutante(ed, mutacion)
+	return "" if v.is_empty() else "minotauro3d_%s" % String(v[0])
+
+
+static func generar_mutante_de(ed: EnemyData, _t: float, mutacion: StringName = &"") -> SpriteFrames:
+	return _montar_mutante(_mutante(ed, mutacion), "")
+
+
+static func variantes_de_mutante(ed: EnemyData, mutacion: StringName) -> Array:
+	return [&"roto"] if tiene_mutante(ed, mutacion) else []
+
+
+static func clave_variante_de(ed: EnemyData, mutacion: StringName, variante: StringName) -> String:
+	return "%s_%s" % [clave_mutante_de(ed, 0.5, mutacion), String(variante)]
+
+
+static func generar_variante_de(ed: EnemyData, mutacion: StringName, variante: StringName) -> SpriteFrames:
+	return _montar_mutante(_mutante(ed, mutacion), "_" + String(variante))
+
+
+static func _montar_mutante(v: Array, sufijo: String) -> SpriteFrames:
+	if v.is_empty():
+		return null
+	var tabla: Dictionary = ANIMS.duplicate()
+	for k in ["bramido", "mino_bramido"]:   # (no brama)
+		tabla.erase(k)
+	tabla.merge(ANIMS_LABERINTO)
+	return Sprites3D.montar("res://assets/sprites/enemigos/%s%s/" % [String(v[0]), sufijo], tabla, v[1], Color.WHITE, Color.WHITE)
+
+
 static func escala_base() -> float:
 	return SpriteLienzo.UNIDADES_POR_CELDA
 

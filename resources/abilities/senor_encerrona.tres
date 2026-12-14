@@ -5,12 +5,12 @@
 [resource]
 script = ExtResource("1")
 nombre = "La encerrona"
-descripcion = "Estampa la pezuña y alza un anillo de ocho trozos de muro alrededor suyo y del más cercano. Nada pega a través de los muros: hay que romper un trozo (cada uno aguanta un 4 % de su vida) o esperar a que caigan, a los 3 turnos."
+descripcion = "Hunde el puño, tira hacia arriba y alza un anillo de ocho trozos de muro alrededor suyo y del más cercano. Nada pega a través de los muros: hay que romper un trozo (cada uno aguanta un 4 % de su vida) o esperar a que caigan, a los 3 turnos."
 coste_energia = 0.0
 golpes_min = 1
 golpes_max = 1
 dano_mult = 0.0
-fx_anim = &"mino_pisoton"
+fx_anim = &"mino_alzar"
 cooldown = 6
 ; (14/12) EL SEÑOR DEL LABERINTO: ver scripts/ui/tactico/muros_hab.gd
 muro_hab = 1

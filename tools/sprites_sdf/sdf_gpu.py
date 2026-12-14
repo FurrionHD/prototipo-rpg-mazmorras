@@ -19,6 +19,7 @@ import torch
 from PIL import Image
 import sdf_comun as sc
 import sdf_gpu_roca
+import sdf_hacha
 
 DISPOSITIVO = 'cuda'
 # float32 va casi el doble de rapido (en float64 esta grafica va muy capada). Mueve pixeles sueltos: 8 de 1,75 millones en el Nudo,
@@ -119,7 +120,7 @@ class Lote:
         self.B = B
         # PARAMETROS por tipo de pieza: [pieza de ese tipo, fotograma, ...]
         self.tipos = {}
-        for kind in ('esfera', 'elipsoide', 'cono', 'caja', 'triangulo', 'casquete', 'toro', 'roca'):
+        for kind in ('esfera', 'elipsoide', 'cono', 'caja', 'triangulo', 'casquete', 'toro', 'roca', 'hacha'):
             ids = [i for i, x in enumerate(firma) if x[0] == kind]
             if not ids: continue
             self.tipos[kind] = (torch.tensor(ids, device=DISPOSITIVO, dtype=torch.long), self._params(kind, ids))
@@ -145,6 +146,8 @@ class Lote:
                     _ten(col(6, ())))
         if kind == 'roca':
             return sdf_gpu_roca.params(fotos, ids, _ten)  # (09/12) la roca del coloso
+        if kind == 'hacha':
+            return sdf_hacha.params(fotos, ids, _ten)  # (14/12) la hoja del hacha del minotauro
         if kind == 'toro':
             return (_ten(col(1, (3,))), _ten(col(2, ())), _ten(col(3, ())), _ten(col(4, ())))
         a = col(1, (3,)); b = col(2, (3,)); c = col(3, (3,)); g = col(4, ())
@@ -232,6 +235,8 @@ def _distancias(lo, x, y, z, fs):
             del ax, az, lado, ay
         elif kind == 'roca':
             d = sdf_gpu_roca.distancia(px, py, pz, par)
+        elif kind == 'hacha':
+            d = sdf_hacha.distancia(px, py, pz, par)
         else:
             d = _triangulo(torch.stack([px, py, pz], dim=-1), par)
         D[ids] = d
