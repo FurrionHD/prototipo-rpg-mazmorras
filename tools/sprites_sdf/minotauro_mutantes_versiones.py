@@ -30,6 +30,7 @@ B.MAT.update({
     'hueso2':   [(0.44, 0.40, 0.33), (0.58, 0.54, 0.45), (0.70, 0.66, 0.56)],
     'alma':     [(0.36, 1.00, 0.74), (0.50, 1.00, 0.82), (0.80, 1.00, 0.94)],
     'tela':     [(0.10, 0.12, 0.12), (0.16, 0.19, 0.19), (0.24, 0.28, 0.27)],
+    'pezuna':   [(0.16, 0.14, 0.13), (0.26, 0.23, 0.21), (0.38, 0.35, 0.31)],
     'oro_viejo': [(0.52, 0.40, 0.14), (0.70, 0.56, 0.22), (0.86, 0.72, 0.36)],
 })
 B.NOMBRES = list(B.MAT.keys())
@@ -143,7 +144,11 @@ def ancestral(pose, coronado):
         hueso_largo(cad, rod, 0.95, 'muslo_' + nom)
         hueso_largo(rod, cor, 0.75, 'pierna_' + nom)
         hueso_largo(cor, pie, 0.6, 'pierna_' + nom)
-        add(lambda P, c=Z(4.4 * s, 1.0, 1.0): sd_elipsoide(P, c, np.array([1.8, 2.2, 1.0 * ESTIRA])), 'hueso2', 'hueso', 'pierna_' + nom)
+        # LA PEZUÑA (14/12, el jefe: "cambia los pies por pezuñas"): casco ancho de cuerno oscuro, partido en dos dedos
+        add(lambda P, a=pie, b=Z(4.4 * s, 0.9, 0.9): sd_cono(P, a, b, 0.75, 1.35), 'pezuna', 'pezuna', 'pierna_' + nom)
+        for dedo in (-1, 1):
+            add(lambda P, c=Z(4.4 * s + 0.75 * dedo, 1.5, 0.75): sd_elipsoide(P, c, np.array([0.8, 1.45, 0.8 * ESTIRA])),
+                'pezuna', 'pezuna', 'pierna_' + nom)
     # LA CALAVERA DE TORO: craneo, cara larga, mandibula, cuencas con el alma y los cuernos
     hc = 'cabeza'
     add(lambda P: sd_elipsoide(P, Z(0, 0.6, 39.2), np.array([3.4, 3.2, 3.0 * ESTIRA])), 'hueso', 'craneo', hc)
@@ -171,6 +176,7 @@ def ancestral(pose, coronado):
         for s, nom in ((B.HACHA_LADO, 'd'), (-B.HACHA_LADO, 'i')):
             m = MUNECA(s); c = CODO(s)
             add(lambda P, a=c + (m - c) * 0.7, b=c + (m - c) * 0.9: sd_cono(P, a, b, 1.25, 1.25), 'oro_viejo', 'oro', 'antebrazo_' + nom)
+        _baston(add, B.HACHA_LADO)
     else:
         # EL SUDARIO: un cuello de tela y jirones que caen por la espalda y los hombros
         for k in range(14):
@@ -184,6 +190,40 @@ def ancestral(pose, coronado):
         for x in (-2.0, 2.0):
             add(_caja(Z(x, 3.8, 17.5), [1.4, 0.3, 3.8], 0.0, 0.2), 'tela', 'tela', 'raiz')
     return L
+
+
+def _baston(add, s):
+    """EL BASTON DEL CORONADO (14/12, el jefe: "le falta un baston bien guapo"): una columna de vertebras en pie junto a la
+    mano, anillos de oro viejo, regaton de oro abajo y arriba una media luna de cuernos que sostiene un ALMA flotando."""
+    h = 'antebrazo_d'
+    m = MUNECA(s)
+    x, y = m[0] + 0.9 * s, m[1] + 1.0
+    abajo, arriba = 1.6, 42.5
+    def pt(z, dx=0.0, dy=0.0):
+        return Z(x + dx * s, y + dy, z)
+    # el alma de la vara y sus vertebras: un nudo cada 2,6 de alto, mas gordo cada tres
+    add(lambda P: sd_cono(P, pt(abajo), pt(arriba), 0.6, 0.75), 'hueso2', 'baston', h)
+    z, k = abajo + 1.4, 0
+    while z < arriba - 1.0:
+        r = 1.25 if k % 3 == 0 else 0.95
+        add(lambda P, c=pt(z), r=r: sd_elipsoide(P, c, np.array([r, r, 0.45 * ESTIRA])), 'hueso', 'baston', h)
+        z += 2.6; k += 1
+    # regaton de oro y anillos (bajo el puño, sobre el puño y bajo la cabeza)
+    add(lambda P: sd_cono(P, pt(abajo + 1.2), pt(abajo - 0.6), 0.75, 0.15), 'oro_viejo', 'oro', h)
+    for zc in (m[2] / ESTIRA - 3.2, m[2] / ESTIRA + 1.4, arriba - 0.6):
+        add(lambda P, a=pt(zc - 0.5), b=pt(zc + 0.5): sd_cono(P, a, b, 1.35, 1.35), 'oro_viejo', 'oro', h)
+    # LA CABEZA: dos cuernos que salen del tope, se abren y vuelven hacia dentro (media luna) con la punta en oro
+    for lado in (-1, 1):
+        p = pt(arriba); th = 0.0; r = 1.05
+        for j in range(8):
+            th += 0.40
+            q = p + np.array([lado * 1.55 * math.cos(th) * s, 0.0, 1.55 * math.sin(th) * ESTIRA * 1.2])
+            r2 = r * 0.84
+            add(lambda P, a=p, b=q, ra=r, rb=r2: sd_cono(P, a, b, ra, rb), 'oro_viejo' if j >= 6 else 'hueso', 'baston', h)
+            p, r = q, r2
+    # el ALMA que flota entre los cuernos, con su cerco de oro debajo
+    add(lambda P: sd_esfera(P, pt(arriba + 5.2), 2.0), 'alma', 'alma', h)
+    add(lambda P: sd_elipsoide(P, pt(arriba + 0.7), np.array([1.8, 1.8, 0.5 * ESTIRA])), 'oro_viejo', 'oro', h)
 
 
 VERS = [("Minotauro (el de hoy)", None), ("LABERINTO A: Piedra viva", lambda p: laberinto(p, False)),
