@@ -671,7 +671,7 @@ func _meter_enemigo(c: Combatant, es_invocado: bool, hueco: int = -1) -> int:
 	_recomponer_fila_enemigos()
 	# Estructuras por-combatiente (mismas que puebla el arranque): ATB, marcador y roster del escudo.
 	_pantalla._gauge[c] = 0.0                  # entra con la barra a cero (no regala una accion inmediata)
-	if _pantalla._timeline != null:
+	if _pantalla._timeline != null and not c.es_muro:   # (14/12) el trozo de muro no sale en la barra de acciones
 		_pantalla._timeline.anadir(c, c.color_visual, null, str(idx + 1))
 	c.battle_enemies = _pantalla._enemies      # referencia compartida: cuenta para el escudo del Rey
 	if es_invocado:

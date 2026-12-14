@@ -729,6 +729,8 @@ func combatiente_en_pantalla(pos: Vector2) -> Combatant:
 func hueco_entre(a: Combatant, b: Combatant) -> float:
 	if cuerpo_de(a) == null or cuerpo_de(b) == null:
 		return INF
+	if b.es_muro and muros.de_entidad(b) >= 0:
+		return muros.hueco_a(pies_de(a), b) - _resta_al_hueco(a)   # (14/12) al trozo de muro, hasta su segmento
 	var p: Vector2 = pies_de(a)
 	var r: Rect2 = bulto_de(b)
 	var cerca := Vector2(clampf(p.x, r.position.x, r.end.x), clampf(p.y, r.position.y, r.end.y))
@@ -1376,8 +1378,9 @@ func _en_arena(p: Vector2) -> bool:
 
 # ¿Toda la huella de ESTE cuerpo en 'p' cae sobre suelo que se pisa?
 func _sobre_suelo(p: Vector2, cuerpo: Node2D) -> bool:
-	if muros.hay() and muros.tapa_caja(Rect2(p + _huella(cuerpo).position, _huella(cuerpo).size)):
-		return false   # (14/12) los muros de la pelea no se cruzan
+	if muros.hay() and muros.tapa_caja(Rect2(p + _huella(cuerpo).position, _huella(cuerpo).size)) \
+			and not muros.tapa_caja(Rect2(cuerpo.global_position + _huella(cuerpo).position, _huella(cuerpo).size)):
+		return false   # (14/12) los muros de la pelea no se cruzan (el que ya estaba encima cuando salio, puede salir)
 	var piso: Node = PisoVivo.primero_de(_pantalla, &"dungeon_floor")
 	if piso != null and (piso.get("actores") != null):
 		var h: Rect2 = _huella(cuerpo)

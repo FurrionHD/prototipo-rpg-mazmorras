@@ -274,6 +274,8 @@ func consumir_amplificadores(elem: int) -> Array:
 #  - su AFINIDAD elemental: un ser de fuego no se quema.
 #  - un ESTADO que lleve encima: si estas Mojado no puedes arder.
 func es_inmune(id: int) -> bool:
+	if es_muro:
+		return true   # (14/12) un trozo de muro es piedra
 	if inmune_estados.has(id) or Elementos.inmunidades_de(elemento).has(id):
 		return true
 	if (id == StatusEffects.Id.MIEDO or id == StatusEffects.Id.DEBIL) and has_status(StatusEffects.Id.FORTALEZA) \

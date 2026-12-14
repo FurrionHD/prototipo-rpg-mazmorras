@@ -583,6 +583,8 @@ var carga_estallido: AbilityData = null
 # EL CAPULLO DE CENIZA (03/11): a quien tiene dentro y quien lo ha tejido. Con madre = es un capullo: no juega turnos.
 var capullo_presa: Combatant = null
 var capullo_madre: Combatant = null
+# (14/12) UN TROZO DE MURO de la Encerrona (muros.gd): no juega turnos, no sale en la barra de acciones, no le entra ningun estado.
+var es_muro: bool = false
 var rebote_mult: float = 0.0   # el rebote de la Araña tormentosa (ver MutacionData)
 var rebote_radio: float = 0.0
 var costra: float = 0.0

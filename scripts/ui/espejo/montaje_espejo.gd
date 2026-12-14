@@ -93,6 +93,7 @@ func _maniqui_de_fila(d: Dictionary) -> Combatant:
 	# Un roster de una version anterior no lo trae y se queda en false: el bicho se ve normal, que es
 	# exactamente lo que pasaba antes de esto.
 	c.mutante = bool(d.get("mut", false))
+	c.es_muro = bool(d.get("muro", false))
 	c.mutacion = StringName(d.get("mutid", ""))   # CUAL (06/10): su sprite y su nombre
 	c.grado_mut = int(d.get("mutg", 1 if c.mutante else 0))
 	# (18/11) LA COSTRA DE SANGRE (Coagulo y Madre de las simas): no viaja, sale de su ficha como la de la sala. La pide lo
@@ -192,6 +193,8 @@ func _fila_de_roster(lista: Array) -> Array:
 			# vuelo (si no, salia formada en el sitio de quien la suelta y se iba andando). Las ya formadas no: al que se
 			# une a media pelea se le enseñan.
 			"cria": _cria_sin_formar(c),
+			# (14/12) UN TROZO DE MURO de la Encerrona: tampoco sale en la barra de acciones del jugador.
+			"muro": c.es_muro,
 			# SI ES UN MUTANTE. Va por la misma razon que "jefe": el espejo no tiene el nodo del mundo
 			# del que sale esta bandera, asi que sin mandarla el que se une a la pelea veia un bicho
 			# corriente -- sin aura, sin tinte y del tamaño normal -- pegando como un mini-jefe. El
@@ -286,7 +289,7 @@ func aplicar_roster(roster: Dictionary) -> void:
 			_pantalla._bloques.append(b)
 			_pantalla._bloques_box.add_child(b["columna"])
 		_pantalla._gauge[c] = 0.0
-		if _pantalla._timeline != null:
+		if _pantalla._timeline != null and not c.es_muro:
 			_pantalla._timeline.anadir(c, c.color_visual, null, str(i + 1))
 		if bool(d.get("cria", false)):
 			_pantalla.turno_mapa.crias.cria_por_llegar(c)

@@ -217,5 +217,49 @@ func _correr() -> void:
 	mu.recortar_forma(f_h, tm.pies_de(lanzador))
 	_ver(mu.ve(lanzador, e3), "en linea con el hueco, si le ve")
 	_ver(tm.formas_golpe._reparto_en(area, lanzador, f_h).size() == 1, "y le pega")
+	print("12) LA ENCERRONA DE VERDAD: 8 trozos que son ENTIDAD, fuera de la barra de acciones, a 115 px")
+	mu.lista.clear()
+	mv.olvidar()
+	cu2.global_position += (tm.pies_de(e3) + Vector2(40, 0)) - tm.pies_de(al)   # el mas cercano, pegado al "Minotauro"
+	var antes_n: int = combat._enemies.size()
+	var n_tr: int = mu.poner_encerrona(e3, 3)
+	await _esperar(4)
+	var trozos_e: Array = combat._enemies.filter(func(x): return x.es_muro and x.is_alive())
+	_ver(n_tr == 8 and trozos_e.size() == 8 and combat._enemies.size() == antes_n + 8, "8 trozos de muro, 8 enemigos nuevos (%d)" % n_tr)
+	var t0: Combatant = trozos_e[0]
+	_ver(absf(t0.max_hp - e3.max_hp * 0.04) < 0.5, "cada uno con el 4 %% de su vida (%.1f de %.1f)" % [t0.max_hp, e3.max_hp])
+	_ver(not combat._timeline._marcadores.has(t0), "no salen en la barra de acciones")
+	for _i in 30:
+		combat._process(0.05)
+	_ver(float(combat._gauge.get(t0, 0.0)) == 0.0, "ni se les llena la barra (no juegan turnos)")
+	_ver(t0.es_inmune(StatusEffects.Id.LENTO), "no les entra ningun estado")
+	var fila: Array = combat.espejo.montaje_espejo._fila_de_roster([t0])
+	_ver(not fila.is_empty() and bool(fila[0].get("muro", false)), "al jugador le llegan marcados como muro")
+	var m0: Dictionary = mu.lista[mu.de_entidad(t0)]
+	_ver(absf(((m0["a"] + m0["b"]) * 0.5).distance_to((tm.pies_de(e3) + tm.pies_de(al)) * 0.5) - 115.0 * cos(PI / 8.0)) < 2.0, "el anillo, a 115 px entre el y el mas cercano")
+	print("  el Estallido que pisa el borde le pega a los trozos que toca")
+	var borde = CombatFormas.circulo((m0["a"] + m0["b"]) * 0.5 + ((m0["a"] + m0["b"]) * 0.5 - (tm.pies_de(e3) + tm.pies_de(al)) * 0.5).normalized() * 30.0, 40.0)
+	var cu_fuera: Vector2 = borde.centro + (borde.centro - (tm.pies_de(e3) + tm.pies_de(al)) * 0.5).normalized() * 60.0
+	cu2.global_position += cu_fuera - tm.pies_de(al)   # el que lanza, FUERA del anillo
+	mu.recortar_forma(borde, tm.pies_de(al))
+	var dados: Array = tm.formas_golpe._reparto_en(area, al, borde).map(func(o): return o["c"])
+	_ver(t0 in dados, "le pega al trozo")
+	_ver(not (e3 in dados), "y no al de dentro")
+	# arrimado al muro por fuera, cerca de una PUNTA del trozo (lejos de su centro): llega igual
+	var punta: Vector2 = m0["a"].lerp(m0["b"], 0.15)
+	var fuera_dir: Vector2 = (punta - (m0["a"] + m0["b"]) * 0.5).orthogonal().normalized()
+	if fuera_dir.dot((m0["a"] + m0["b"]) * 0.5 - tm.pies_de(e3)) < 0.0:
+		fuera_dir = -fuera_dir
+	cu2.global_position += (punta + fuera_dir * 12.0) - tm.pies_de(al)
+	var h_t: float = tm.hueco_entre(al, t0)
+	_ver(h_t < 12.0, "el cuerpo a cuerpo mide hasta el muro, tambien en su punta (%.0f)" % h_t)
+	print("  se rompe un trozo: se abre el hueco")
+	t0.current_hp = 0.0
+	combat.muertes._morir_enemigo(t0)
+	_ver(mu.de_entidad(t0) < 0 and mu.lista.size() == 7, "su muro se va (%d)" % mu.lista.size())
+	print("  cae el que la levanto: se caen todos")
+	e3.current_hp = 0.0
+	combat.muertes._morir_enemigo(e3)
+	_ver(mu.lista.is_empty() and combat._enemies.filter(func(x): return x.es_muro and x.is_alive()).is_empty(), "sin muros ni trozos")
 	print("FIN: %s (%d MAL)" % ["TODO BIEN" if _mal == 0 else "HAY FALLOS", _mal])
 	get_tree().quit(1 if _mal > 0 else 0)

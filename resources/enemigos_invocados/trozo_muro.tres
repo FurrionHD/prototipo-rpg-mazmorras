@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" uid="uid://le6jfvhlcbou" path="res://scripts/actors/enemy/enemy_data.gd" id="1"]
+
+; UN TROZO DE LA ENCERRONA (14/12, el Señor del laberinto; memoria minotauro-mutante): cada trozo del anillo es un enemigo
+; de verdad (el jefe: "cada trozo es una entidad") para que se le pueda elegir y pegar y tenga su vida, pero NO juega turnos
+; ni sale en la barra de acciones (Combatant.es_muro). SU CUERPO NO SE VE (color transparente y franja 0: sin tinte): lo que
+; se ve es el muro (muros_vista.gd). Su vida la pone quien lo levanta (muros.gd, VIDA_TROZO). Como el Capullo, vive FUERA
+; de scenes/actors/enemy para que nunca salga solo por un piso, y no suelta nada.
+[resource]
+script = ExtResource("1")
+dureza = 1.0
+familia = 3
+enemy_name = "Trozo de muro"
+historia = "Piedra que hace un momento era suelo. Ahora es una pared, y tiene opiniones sobre por donde se pasa."
+color = Color(0, 0, 0, 0)
+escala_visual = 1.0
+fuerza = 5
+resistencia = 25
+destreza = 5
+agilidad = 5
+magia = 5
+voluntad = 25
+franja_low = 0.0
+franja_high = 0.0
+base_hp = 20.0
+base_attack = 0.1
+base_defense = 2.0
+base_magic = 0.1
+base_speed = 1.0
+move_speed_min = 0.0
+move_speed_max = 0.0
+chase_speed_mult = 0.0
+alcance = 1.0
+metadata/_custom_type_script = "uid://le6jfvhlcbou"
+cuerpo = Rect2(-12, -10, 24, 20)
+centro_golpe = Vector2(0, -8)
+inmune_estados = [1, 19, 100, 101]

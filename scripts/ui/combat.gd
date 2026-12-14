@@ -1076,6 +1076,8 @@ func _process(delta: float) -> void:
 		_gauge[c] += cspeed * datb * rate
 	pasivas_mult._contar_a_oscuras()
 	for e in _vivos():
+		if e.es_muro:
+			continue   # (14/12) un trozo de muro no juega turnos
 		_gauge[e] += e.spd() * datb * escala * (e.rabia_velocidad if e.en_rabia() else 1.0) \
 			* (e.mult_rabia_tramos() if e.rabia_tramos_velocidad else 1.0)
 

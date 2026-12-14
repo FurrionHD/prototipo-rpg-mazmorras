@@ -219,6 +219,76 @@ static func _poligono_de(f) -> PackedVector2Array:
 	return out
 
 
+# ------------------------------------------------------------------ LOS TROZOS QUE SON ENTIDAD
+# El id del muro que ES este trozo (-1 = no es un trozo).
+func de_entidad(e: Combatant) -> int:
+	for id in lista:
+		if lista[id]["entidad"] == e:
+			return id
+	return -1
+
+
+# Lo que hay de 'p' al trozo: hasta su segmento, menos medio grosor (el cuerpo a cuerpo le llega por cualquier lado del muro
+# que tenga delante, no solo por el centro).
+func hueco_a(p: Vector2, e: Combatant) -> float:
+	var m: Dictionary = lista.get(de_entidad(e), {})
+	if m.is_empty():
+		return INF
+	return maxf(0.0, _dist_punto_seg(p, m["a"], m["b"]) - float(m["grueso"]) * 0.5)
+
+
+# ¿La forma toca este trozo? Por su SEGMENTO (con su grosor), no por la caja de su cuerpo: un trozo en diagonal no cabe en una
+# caja recta. El Estallido que pisa el borde de cuatro trozos les pega a los cuatro (el dibujo del jefe).
+func toca_entidad(f, e: Combatant) -> bool:
+	var m: Dictionary = lista.get(de_entidad(e), {})
+	if m.is_empty() or f == null:
+		return false
+	var a: Vector2 = m["a"]
+	var b: Vector2 = m["b"]
+	var g: float = float(m["grueso"])
+	var n: int = maxi(1, ceili(a.distance_to(b) / 6.0))
+	for i in n + 1:
+		var p: Vector2 = a.lerp(b, float(i) / float(n))
+		if f.toca(Rect2(p - Vector2(g, g) * 0.5, Vector2(g, g))):
+			return true
+	return false
+
+
+# LA ENCERRONA (el Señor del laberinto): un anillo de 8 trozos de muro de RADIO_ENCERRONA alrededor de el y del jugador mas
+# cercano (centrado entre los dos), 'turnos' turnos suyos. Cada trozo es una ENTIDAD (como el Capullo) con VIDA_TROZO de la
+# vida maxima de quien la levanta. Devuelve cuantos trozos levanto. Solo quien lleva la pelea.
+const RADIO_ENCERRONA := 115.0   # (los "100" de la lamina eran px de textura: x1,15 = el mapa)
+const GRUESO_MURO := 14.0
+const VIDA_TROZO := 0.04
+const TROZO: EnemyData = preload("res://resources/enemigos_invocados/trozo_muro.tres")
+
+func poner_encerrona(dueno: Combatant, turnos: int) -> int:
+	if _pantalla._espejo or dueno == null or not dueno.is_alive():
+		return 0
+	var pd: Vector2 = _tm.pies_de(dueno)
+	var cerca: Combatant = null
+	for al in _pantalla._aliados_vivos():
+		if _tm.cuerpo_de(al) != null and (cerca == null or _tm.pies_de(al).distance_to(pd) < _tm.pies_de(cerca).distance_to(pd)):
+			cerca = al
+	var centro: Vector2 = pd if cerca == null else (pd + _tm.pies_de(cerca)) * 0.5
+	var hechos: int = 0
+	for k in 8:
+		var a: Vector2 = centro + Vector2.from_angle(TAU * k / 8.0) * RADIO_ENCERRONA
+		var b: Vector2 = centro + Vector2.from_angle(TAU * (k + 1) / 8.0) * RADIO_ENCERRONA
+		var c: Combatant = TROZO.crear_combatant(0.0, false, false, &"", _pantalla.altas._piso())
+		c.max_hp = maxf(1.0, dueno.max_hp * VIDA_TROZO)
+		c.current_hp = c.max_hp
+		c.es_muro = true
+		if _pantalla.altas._meter_enemigo(c, true) < 0:
+			continue
+		var medio: Vector2 = (a + b) * 0.5
+		_tm.crias.lanzar_cria(c, TROZO, medio, medio)
+		poner(a, b, GRUESO_MURO, true, turnos, dueno, c)
+		hechos += 1
+	_pantalla._update_hp()
+	return hechos
+
+
 # ------------------------------------------------------------------ LA VIDA DE LOS MUROS
 # Al empezar el turno de un enemigo: a los muros que son suyos les queda un turno menos.
 func turno_de(c: Combatant) -> void:

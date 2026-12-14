@@ -266,8 +266,8 @@ func _reparto_en(ab: AbilityData, c: Combatant, f, todos: bool = false) -> Array
 	var bando: Array = _pantalla._enemies if not de_enemigo else _pantalla._aliados
 	for e in (_pantalla._vivos() if not de_enemigo else _pantalla._aliados_vivos()):
 		var r: Rect2 = _tm.bulto_de(e)
-		if not f.toca(r):
-			continue
+		if not (_tm.muros.toca_entidad(f, e) if e.es_muro else f.toca(r)):
+			continue   # (14/12) al trozo de muro le toca lo que toque su SEGMENTO, no su caja
 		if not _tm.muros.ve(c, e):
 			continue   # (14/12) un area solo pega a quien VE el que la lanza (los muros de la pelea)
 		var esc: float = ab.forma_escala
