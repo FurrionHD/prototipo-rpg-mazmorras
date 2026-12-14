@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://resources/abilities/senor_encerrona.tres" id="12_enc"]
 [ext_resource type="Resource" path="res://resources/abilities/senor_pasillos.tres" id="13_pas"]
 [ext_resource type="Resource" path="res://resources/mutaciones/minotauro_inmortal.tres" id="14_rey"]
+[ext_resource type="Resource" path="res://resources/materials/runa_minotauro.tres" id="15_runa"]
 
 [sub_resource type="Resource" id="MUT_laberinto"]
 script = ExtResource("9_mut")
@@ -63,6 +64,7 @@ drop_chance = 1.0
 drop_cantidad_min = 4
 drop_cantidad_max = 6
 nucleo = ExtResource("7_nuc")
+drop_runa = ExtResource("15_runa")
 nucleo_chance = 1.0
 drop_piso_debut = 12
 drop_piso_pleno = 12

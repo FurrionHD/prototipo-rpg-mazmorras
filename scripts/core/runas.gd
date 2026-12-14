@@ -137,7 +137,7 @@ const RUTAS_SETS := ["res://resources/runas/set_slime.tres", "res://resources/ru
 	"res://resources/runas/set_segadora.tres", "res://resources/runas/set_miconido.tres",
 	"res://resources/runas/set_polilla.tres", "res://resources/runas/set_aberracion.tres",
 	"res://resources/runas/set_chupasimas.tres", "res://resources/runas/set_chillon.tres",
-	"res://resources/runas/set_acechador.tres"]
+	"res://resources/runas/set_acechador.tres", "res://resources/runas/set_minotauro.tres"]
 static var _sets: Array = []
 
 static func sets() -> Array:
@@ -371,6 +371,9 @@ static func efecto_txt(s: RunaSetData) -> String:
 		&"alcantarilla":
 			return "Los ataques y habilidades del portador que ya pueden causar Sangrado suman un %s a su probabilidad base de causarlo. Además, los Sangrados que causa el portador infligen en cada turno un daño adicional equivalente al %s del daño del golpe que los causó." % [
 				_pct(p, "prob", 0.10), _pct(p, "dano", 0.05)]
+		&"estampida":
+			return "Cada golpe o hechizo del portador que acierta tiene un %s de probabilidad de soltar un toro fantasma en línea recta hacia el enemigo golpeado. El toro inflige a todos los enemigos que arrolla un daño equivalente al %s del Ataque del portador, o de su Ataque mágico si lo ha soltado un hechizo, y los empuja. Este efecto solo se puede activar 1 vez por acción." % [
+				_pct(p, "prob", 0.25), _pct(p, "dano", 0.4)]
 		&"hilo_conductor":
 			return "Cada golpe del portador tiene un %s de probabilidad de rebotar a otro enemigo que esté %s. El rebote inflige como Daño de Rayo un %s del daño de ese golpe y tiene un 100 %% de probabilidad base de dejar Electrizado al enemigo alcanzado. Si el objetivo ya está Electrizado, el rebote se produce siempre." % [
 				_pct(p, "prob", 0.25), cerca_txt(float(p.get("radio", 60.0)), false), _pct(p, "dano", 0.4)]
@@ -594,6 +597,10 @@ static func aplicar(c: Combatant, p: PersonajeData) -> void:
 	c.runa_filo_mas = float(filo.get("mas", 0.0))
 	c.runa_filo_linea = float(filo.get("linea", 0.0))
 	c.runa_filo_detras = float(filo.get("detras", 0.0))
+	var est: Dictionary = efecto_activo(p, &"estampida")   # (14/12) el Minotauro
+	c.runa_estampida_prob = float(est.get("prob", 0.0))
+	c.runa_estampida_dano = float(est.get("dano", 0.0))
+	c.runa_estampida_empuja = float(est.get("empuja", 0.0))
 	var hilo: Dictionary = efecto_activo(p, &"hilo_conductor")
 	c.runa_hilo_prob = float(hilo.get("prob", 0.0))
 	c.runa_hilo_dano = float(hilo.get("dano", 0.0))

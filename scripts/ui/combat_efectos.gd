@@ -209,6 +209,8 @@ func _fx_golpe(atacante: Combatant, victima: Combatant, dmg: float, crit: bool,
 		_THerida.golpe(victima, dmg)   # (13/12) LA HERIDA DEL VACIO: se come vida maxima
 	if not solo_dibujo and not evadido and dmg > 0.0:
 		_rebote_hilo(atacante, victima, dmg)
+		if not _en_rebote:
+			_pantalla.estampida.apuntar(atacante, victima)   # (14/12) set Estampida
 		_rebote_tormenta(atacante, victima)
 		_al_entrar_viento(atacante, victima, dmg, elem)
 		_pantalla.reacciones.al_entrar(atacante, victima, dmg, elem)

@@ -5,11 +5,12 @@
 #    TOROS            6 toros fantasma que corren sus calles dejando llamas y se deshacen al final
 #    CAIDA            la calavera gigante que cae y arde
 #    BASTON           la calaverita que vuela y revienta
+#    ESTAMPIDA        el toro del set de runas del Minotauro (estampida.gd): uno, en ORO, que es vuestro y no suyo
 #  Lo que brota POR DETRAS del que lo lanza va bajo los cuerpos; lo de delante, encima.
 # ============================================================
 extends Node2D
 
-enum Modo { CENTRO, ANILLO, TOROS, CAIDA, BASTON }
+enum Modo { CENTRO, ANILLO, TOROS, CAIDA, BASTON, ESTAMPIDA }
 
 const HOJAS := "minotauro_rey"
 const T_BROTA := 0.16        # lo que tarda en abrirse de dentro a fuera
@@ -40,7 +41,7 @@ static func retraso(f: CombatFormas.Forma, p: Vector2, modo: int) -> float:
 	match modo:
 		Modo.CENTRO, Modo.ANILLO:
 			return 0.06 + T_BROTA * clampf((p.distance_to(f.centro) - f.hueco()) / maxf(1.0, f.radio - f.hueco()), 0.0, 1.0)
-		Modo.TOROS:
+		Modo.TOROS, Modo.ESTAMPIDA:
 			return p.distance_to(f.origen) / V_TORO
 		Modo.BASTON:
 			return maxf(0.0, p.distance_to(f.origen) - _sale_bala(f)) / V_BALA
@@ -54,7 +55,7 @@ static func _sale_bala(f: CombatFormas.Forma) -> float:
 
 static func t_salir(modo: int) -> float:
 	match modo:
-		Modo.TOROS:
+		Modo.TOROS, Modo.ESTAMPIDA:
 			return 150.0 / V_TORO
 		Modo.BASTON:
 			return 130.0 / V_BALA
@@ -74,6 +75,8 @@ func _montar(padre: Node, f: CombatFormas.Forma, modo: int, semilla: int, espera
 			for k in 6:
 				var dir := Vector2.from_angle(deg_to_rad(30.0 + 60.0 * k))
 				_corre(padre, "toro_%d" % k, f.origen, dir, f.largo, V_TORO, 22.0, "llama", espera)
+		Modo.ESTAMPIDA:
+			_corre(padre, "oro_%d" % posmod(roundi(f.dir.angle() / (TAU / 16.0)), 16), f.origen, f.dir, f.largo, V_TORO, 18.0, "llama_oro", espera)
 		Modo.CAIDA:
 			EfectoPixel.lanzar(padre, HOJAS, "calavera", f.centro, 0, null, espera, -1.0, _ritmo)
 		Modo.BASTON:
@@ -127,7 +130,7 @@ func _process(delta: float) -> void:
 		var toca: int = int((minf(d, float(c["largo"])) - float(c["sale"])) / CADA_ESTELA)
 		while int(c["dejadas"]) < toca:
 			c["dejadas"] = int(c["dejadas"]) + 1
-			EfectoPixel.lanzar(get_parent(), HOJAS, "estela", (c["desde"] as Vector2)
+			EfectoPixel.lanzar(get_parent(), HOJAS, "estela_oro" if c["fin"] == "llama_oro" else "estela", (c["desde"] as Vector2)
 				+ (c["dir"] as Vector2) * (float(c["sale"]) + CADA_ESTELA * (float(c["dejadas"]) - 1.0))
 				+ Vector2(0.0, 6.0 - (_alto_bala(c, float(c["sale"]) + CADA_ESTELA * (float(c["dejadas"]) - 1.0)) if c["fin"] == "chispa" else 2.0)),
 				0, null, 0.0, -1.0, _ritmo, PackedColorArray(), EfectoPixel.Z_ENCIMA if c["fin"] == "chispa" else SueloRoto.Z_SUELO)
@@ -139,7 +142,7 @@ func _process(delta: float) -> void:
 			EfectoPixel.lanzar(get_parent(), HOJAS, "chispa", p, 0, null, 0.0, -1.0, _ritmo)
 		else:
 			for k in 4:   # el toro se deshace
-				EfectoPixel.lanzar(get_parent(), HOJAS, "llama_c", p + Vector2.from_angle(float(k) * 1.6) * 10.0, 0, null, 0.0, -1.0, _ritmo)
+				EfectoPixel.lanzar(get_parent(), HOJAS, "llama_oro" if c["fin"] == "llama_oro" else "llama_c", p + Vector2.from_angle(float(k) * 1.6) * 10.0, 0, null, 0.0, -1.0, _ritmo)
 		_corredores.remove_at(i)
 	if _corredores.is_empty():
 		queue_free()

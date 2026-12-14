@@ -56,7 +56,8 @@ enum Tipo { GRIETAS, FRAGMENTOS, ESTALLIDO, ESTELA, CORTE, GIRO, SIEGA, GRITO, T
 	ABERRACION_DESCARGA, ABERRACION_ARO,
 	CHILLON_SOMBRA, CHILLON_CONO,
 	MAGIA_LLUVIA_VIENTO,
-	INMORTAL_CENTRO, INMORTAL_ANILLO, INMORTAL_TOROS, INMORTAL_CAIDA, INMORTAL_BASTON }   # (14/12, 124-128) el Rey inmortal (rey_inmortal_aire.gd)
+	INMORTAL_CENTRO, INMORTAL_ANILLO, INMORTAL_TOROS, INMORTAL_CAIDA, INMORTAL_BASTON,
+	INMORTAL_ESTAMPIDA }   # (14/12, 124-128) el Rey inmortal (rey_inmortal_aire.gd)
 	#   # (06/12) el Rocio con la Barrida helada: lluvia y luego viento (viento_hielo.gd). OJO: va detras de
 	# todos y los >= de abajo no lo saben: cada repartidor lo mira el PRIMERO.
 # CHILLON_* (18/11, 121-122 en las fichas): EL CHILLON Y SUS MUTANTES EN PIXEL (tools/sprites_sdf/chillon_efectos_horno.py): la
@@ -512,7 +513,7 @@ static func t_salir_de(t: int) -> float:
 
 # ¿Lo lanza un ENEMIGO? Entonces a quien le llega el frente es a los tuyos (CombatEfectos._retraso_suelo).
 static func es_de_enemigo(t: int) -> bool:
-	return t >= Tipo.SLIME_SPLAT and t != Tipo.MAGIA_LLUVIA_VIENTO
+	return t >= Tipo.SLIME_SPLAT and t != Tipo.MAGIA_LLUVIA_VIENTO and t != Tipo.INMORTAL_ESTAMPIDA   # (ese es de una runa tuya)
 
 
 # EL DE DOS MANOS (la maza en dual, 25/09): la ficha lleva el de una; con dos armas que la traen, su variante.

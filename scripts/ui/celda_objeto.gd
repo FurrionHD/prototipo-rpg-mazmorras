@@ -565,7 +565,10 @@ const GLIFO_SET := {
 	# luna (blanco azulado), '+' la estrella (lila). Con SUS tonos (GLIFO_TONOS_ACECHADOR). El disco azul noche sale de su runa.
 	&"acechador": ["...###...", "..##.....", ".##....+.", ".##...+#+", ".##....+.", ".##......", ".##......",
 		"..##.....", "...###..."],
+	# (14/12, tools/glifos_estampida.py) el set Estampida del Minotauro, A TESTUZ: '#' marfil, '+' oro, '=' los ojos.
+	&"minotauro": ["#.......#", "##.....##", ".##+++##.", "..#####..", ".##=#=##.", "...###...", "...###...", "...+#+...", "....+...."],
 }
+const GLIFO_TONOS_MINOTAURO := {"#": Color8(250, 236, 206), "+": Color8(255, 190, 74), "=": Color8(34, 16, 10)}
 # El ACENTO de cada set ('='); sin entrada, su runa oscurecida. El tono claro ('+') es su runa aclarada.
 const GLIFO_ACENTO := {
 	&"rey": Color(0.85, 0.2, 0.25),
@@ -611,6 +614,8 @@ static func tonos_glifo(id: StringName, col: Color) -> Dictionary:
 		return GLIFO_TONOS_CHILLON
 	if id == &"acechador":
 		return GLIFO_TONOS_ACECHADOR
+	if id == &"minotauro":
+		return GLIFO_TONOS_MINOTAURO
 	return {"+": col.lightened(0.55), "=": GLIFO_ACENTO.get(id, col.darkened(0.45))}
 
 

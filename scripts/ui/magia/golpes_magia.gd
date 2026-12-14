@@ -41,6 +41,7 @@ func _init(pantalla: Pantalla) -> void:
 func _resolver_golpes_hechizo(spell: SpellData, objetivo: Combatant, foco: float,
 		escala: float = 1.0, tira_estados: bool = true, desde: Combatant = null,
 		rebote: bool = false, tanda_base: int = 0, desde_golpe: int = 0) -> Dictionary:
+	_pantalla.estampida.es_hechizo()   # (14/12) set Estampida: el toro saldra con el Ataque magico
 	var n: int = spell.golpes()
 	var frac: float = escala / float(n)
 	var peso: float = _pantalla.efectos._peso_hechizo(spell, escala)

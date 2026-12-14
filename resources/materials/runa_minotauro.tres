@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MaterialData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/material_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"runa_minotauro"
+nombre = "Runa del minotauro"
+descripcion = "Una piedra con dos cuernos grabados. Si la dejas en el suelo, acaba siempre mirando hacia la salida."
+familia = 0
+tipo = 13
+tier = 1
+exigencia = 0.0
+peso_base = 0.1
+valor_base = 180
+color = Color(0.5, 0.27, 0.12, 1)
+piso_min = 1
+piso_max = 0
+metadata/_custom_type_script = "res://scripts/items/material_data.gd"

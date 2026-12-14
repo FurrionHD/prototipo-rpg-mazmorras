@@ -169,12 +169,37 @@ for _k in range(6):
     HOJAS['toro_%d' % _k] = (lambda k=_k: g_toro(k), 12.0, True)
 
 
+# EL TORO DEL SET ESTAMPIDA (la runa del Minotauro): el mismo, en ORO (es del jugador) y en 16 direcciones (0 = derecha, en pantalla).
+ORO = [(66, 34, 8), (150, 84, 18), (232, 152, 40), (255, 212, 104), (255, 247, 214)]
+
+
+def en_oro(fn):
+    def otra():
+        al = list(F.AL); mats = {k: F.B.MAT[k] for k in ('esp0', 'esp1', 'esp2', 'espo')}; borde = F.BORDE_A
+        F.AL[:] = ORO; c = [tuple(v / 255 for v in x) for x in ORO]
+        F.B.MAT.update({'esp0': c[0:3], 'esp1': c[1:4], 'esp2': c[2:5], 'espo': [(1.0, 0.99, 0.94)] * 3}); F.BORDE_A = (0.20, 0.09, 0.02)
+        try: return fn()
+        finally: F.AL[:] = al; F.B.MAT.update(mats); F.BORDE_A = borde
+    return otra
+
+
+def g_oro(k, n=6):
+    ims = [F.toro(TAU * k / 16, TAU * i / n) for i in range(n)]
+    return encima(110, 110, n, lambda a, i: suma_img(a, ims[i], 0, 0, 0.92)), (55, 62)
+
+
+for _k in range(16):
+    HOJAS['oro_%d' % _k] = (en_oro(lambda k=_k: g_oro(k)), 12.0, True)
+HOJAS['llama_oro'] = (en_oro(lambda: g_llama(22, 5.5)), 13.0, False)
+HOJAS['estela_oro'] = (en_oro(lambda: g_llama(13, 4.2, 9)), 18.0, False)
+
+
 def principal():
     d = {}
     for nm in sys.argv[1:] or HOJAS:
         fn, fps, bucle = HOJAS[nm]; marcos, origen = fn()
         d[nm] = ho.guardar_efecto(LA, nm, [marcos], [origen], fps, bucle); print(nm, len(marcos), marcos[0][0].shape)
-    ho.apuntar(LA, d)
+    (ho.sumar if sys.argv[1:] else ho.apuntar)(LA, d)     # (con nombres sueltos, SUMA a los que ya hay)
 
 
 if __name__ == '__main__':

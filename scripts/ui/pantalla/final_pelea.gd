@@ -51,6 +51,7 @@ func _tras_accion_jugador_varios(objs: Array) -> void:
 	golpeados_en_la_accion.clear()
 	_pasiva_hecha.clear()
 	var vistos: Dictionary = {}   # el mismo enemigo puede venir por el area Y por un rebote
+	_pantalla.estampida.al_acabar()   # (14/12) el toro del set Estampida, detras de los golpes y antes de rematar
 	var caidos_rebote: Array = _caidos_de_rebote
 	_caidos_de_rebote = []
 	# EL SET CONTAGIO: los envenenados que caen por tu accion revientan en esporas (antes de darlos por caidos: sus pies).
