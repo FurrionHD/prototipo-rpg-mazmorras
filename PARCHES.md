@@ -2,6 +2,50 @@
 
 ---
 
+# v0.16.0
+
+**Versión para cazar fallos.** Está todo lo que hay hasta ahora menos los sonidos, que vienen en la siguiente. Si algo se
+ve raro, se queda colgado o no hace lo que dice su descripción, apuntadlo (y si podéis, con el registro de la partida).
+
+## 🧬 Todos los mutantes de los pisos 1 a 12
+
+- **Aberración, Chupasimas, Chillón y Acechador**, con sus mutaciones, sus efectos y sus sets de runas.
+- **El Minotauro mutante**, jefe del piso 12: el **Señor del laberinto** levanta muros y te encierra; el **Rey inmortal**
+  tiene una barra de almas y vuelve a levantarse si no se la vacías con daño de Luz o contundente.
+- **Set Estampida**, la runa del Minotauro: a veces, al golpear, sale un toro fantasma que arrolla a todos los de la línea.
+
+## ⚔️ Árboles de todas las armas
+
+- Cada habilidad de arma tiene su **árbol**: espadas, daga, estoque, maza, martillo, hacha, mandoble, arco, ballesta y
+  escudos. Las habilidades sin daño también suben con el nivel.
+- **Barras de control**: aturdir, asustar o derribar se llena por barras en vez de ir a todo o nada. Estados nuevos como
+  **Derribado** (con su animación de caer y levantarse) y **Cojera**.
+
+## ✨ Árboles de todas las magias
+
+- De las comunes a las épicas, cada magia con su árbol, sus iconos y su dibujo: Brasa, Descarga, Rocío, Vendaje de luz,
+  Pulso menor, Luz restauradora, Andanada, Pulso arcano, Rayo, Torrente, los Filos, Fortaleza, Debilidad, Mar de brasas,
+  Venablo, Estallido solar, los Mantos, Vorágine, Shock térmico, Tormenta, Fauces del vacío y Heraldo del vacío.
+- **Elemento Vacío**: deja una herida que come vida máxima. El **daño verdadero** sale en su propio número.
+- Los suelos que dejan las magias se ven y hacen lo suyo a quien empieza el turno dentro.
+
+## 🗺️ La mazmorra
+
+- **La cueva**: roca con formas naturales, agua, arroyos y lagos, menas en la pared y escaleras.
+- **Las ruinas**: zonas secretas con su puzle de mecanismos en la pared, cofres y barrotes.
+- El mapa (M) en pergamino y pixel art.
+
+## 🌐 Multijugador
+
+- **La sala lleva toda la pelea**: lo que se ve en combate os llega igual a todos.
+- Unirse a una pelea ya empezada, los empujones y los derribos, sincronizados.
+
+## ⏩ Velocidad x2
+
+- **Toda la pelea respeta el x2**: efectos, suelos, saltos y desplazamientos van al doble, no solo los turnos.
+
+---
+
 # v0.15.8
 
 ## 📜 Registro de la pelea
