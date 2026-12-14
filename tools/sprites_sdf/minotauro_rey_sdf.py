@@ -201,16 +201,37 @@ def anim_muerte(t):
                 cabeza=-0.3 * t, pies=PIES, fase=t, vuelo=0.3 * (1 - t))
 
 
+def _rodilla(k, w=0.0, t=0.0):
+    # DERRIBADO: hinca las rodillas AGARRADO AL BASTON (no lo suelta), la cabeza gacha; resopla mientras dura
+    r = w * math.sin(TAU * t)
+    return _rey(agacha=9.6 * k, pierna_d=(0.25 * k, 1.65 * k), pierna_i=(0.05 * k, 1.5 * k), inclina=0.42 * k + 0.04 * r, cabeza=-0.4 * k + 0.12 * r,
+                brazo_d=(1.15 * k, 0.1, 0.7 * k), brazo_i=(0.5 * k + 0.05 * r, 0.2 * k, 0.2), vara_z=3.6 * k, vara=(0.10 * k, 0.0), fase=t, vuelo=0.4, atras=1.5 * k)
+
+
+def anim_derribar(t):
+    return _rodilla(min(1.0, t * 1.15) ** 1.6)
+
+
+def anim_derribado(t):
+    return _rodilla(1.0, 1.0, t)
+
+
+def anim_levantarse(t):
+    f = 1.0 - t
+    return _rodilla(f * f * (3 - 2 * f))
+
+
 ANIMS = {
     'idle': (8, 4.0, True, 8, anim_idle), 'walk': (8, 6.0, True, 8, anim_walk),
     'rey_vara': (8, 12.0, False, 8, anim_vara), 'rey_canaliza': (8, 7.0, True, 8, anim_canaliza), 'rey_suelta': (8, 12.0, False, 8, anim_suelta),
     'encaje': (4, 18.0, False, 8, anim_encaje), 'rey_desmorona': (8, 9.0, False, 8, anim_desmorona), 'rey_monton': (8, 6.0, True, 8, anim_montado),
     'rey_recompone': (8, 9.0, False, 8, anim_recompone), 'muerte': (8, 9.0, False, 8, anim_muerte),
+    'derribar': (6, 14.0, False, 8, anim_derribar), 'derribado': (6, 7.0, True, 8, anim_derribado), 'levantarse': (6, 11.0, False, 8, anim_levantarse),
 }
 
 TITULOS = {'idle': 'QUIETO', 'walk': 'ANDAR', 'rey_vara': 'BASTÓN (básico): dispara en el 5', 'rey_canaliza': 'CÍRCULO MÁGICO: todo el turno de carga',
            'rey_suelta': 'SUELTA EL HECHIZO: clava el bastón en el 4', 'encaje': 'LE PEGAN', 'rey_desmorona': 'MUERE CON ALMA: se desmorona, el alma queda flotando',
-           'rey_monton': 'SU TURNO DE ESPERA', 'rey_recompone': 'SE RECOMPONE', 'muerte': 'MUERTE DE VERDAD (alma rota): todo se apaga'}
+           'rey_monton': 'SU TURNO DE ESPERA', 'rey_recompone': 'SE RECOMPONE', 'derribar': 'LO DERRIBAN', 'derribado': 'EN EL SUELO', 'levantarse': 'SE LEVANTA', 'muerte': 'MUERTE DE VERDAD (alma rota): todo se apaga'}
 
 
 def lamina(nombres, d=1):
@@ -244,4 +265,6 @@ if __name__ == '__main__':
     if sys.argv[1:2] == ['lamina']:
         lamina([a for a in sys.argv[2:] if a in ANIMS] or list(ANIMS), int(os.environ.get('DIR', 1)))
     else:
-        sc.hornear('minotauro_rey_sdf', sys.argv[1:] or list(ANIMS), SALIDA, VISTAS)
+        # con el alma ROTA ya no se recompone: esas hojas no las lleva
+        todas = [a for a in ANIMS if ALMA > 0.0 or a not in ('rey_desmorona', 'rey_monton', 'rey_recompone')]
+        sc.hornear('minotauro_rey_sdf', sys.argv[1:] or todas, SALIDA, VISTAS)
