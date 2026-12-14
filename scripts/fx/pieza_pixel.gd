@@ -41,6 +41,8 @@ static func crear(padre: Node, enemigo: String, sale: String, dura: String, vete
 	p.process_mode = Node.PROCESS_MODE_ALWAYS   # la pelea tactica pausa el arbol
 	padre.add_child(p)
 	if sale != "":
+		# (14/12) la espera, con el reloj de la pelea (a x2, a la mitad; ritmo_pelea.gd)
+		espera /= maxf(preload("res://scripts/fx/ritmo_pelea.gd").vel, 0.05)
 		p._actual = EfectoPixel.lanzar(p, enemigo, sale, Vector2.ZERO, dir, null, espera, -1.0, p._ritmo, paleta)
 	else:
 		p._poner_dura()

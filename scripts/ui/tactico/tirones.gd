@@ -202,7 +202,7 @@ func _tick_tirones(delta: float) -> void:
 		if not _tm._tirones.has(tr):
 			continue   # lo ha sustituido otro que acaba de arrancar en este mismo cuerpo
 		if float(tr["t"]) < 0.0:
-			tr["espera"] = float(tr["espera"]) + delta
+			tr["espera"] = float(tr["espera"]) + delta * _pantalla._vel_pelea   # (14/12) a x2, el tope a la mitad
 			if float(tr["espera"]) >= T_TIRON_ESPERA:
 				_arrancar_tiron(tr)
 			continue

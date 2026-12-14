@@ -133,6 +133,7 @@ var tipo: int = Tipo.GRIETAS
 var forma: CombatFormas.Forma = null
 var nucleo: float = 0.0
 var _t: float = 0.0
+var _vel: float = 1.0   # (14/12) el reloj de la pelea al lanzarlo (ritmo_pelea.gd): a x2, el doble
 var _origen: Vector2 = Vector2.ZERO
 var _radio: float = 1.0
 var _a0: float = 0.0
@@ -333,7 +334,8 @@ static func _lanzar_tipo(padre: Node, f: CombatFormas.Forma, t: int, semilla: in
 	s.forma = f
 	s.nucleo = n_nucleo
 	s._rng.seed = semilla
-	s._t = -maxf(espera, 0.0)
+	s._vel = preload("res://scripts/fx/ritmo_pelea.gd").vel   # (14/12) con el reloj de la pelea (x2)
+	s._t = -maxf(espera, 0.0) * s._vel
 	s.z_as_relative = false
 	s.z_index = Z_SUELO
 	s.process_mode = Node.PROCESS_MODE_ALWAYS   # la pelea tactica pausa el arbol
@@ -582,7 +584,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_t += delta
+	_t += delta * _vel
 	if _t >= duracion():
 		queue_free()
 		return

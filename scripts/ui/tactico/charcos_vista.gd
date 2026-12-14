@@ -136,7 +136,7 @@ func _charco_visible(clave: String, f, queda: float, dueno: Combatant = null) ->
 			n = lista
 		# La telaraña (charco_estilo 1), la nube de esporas (2), la baba (3, 4) o el charco de savia de siempre.
 		elif estilo == 1:
-			n = InsectoAire.red(arena, f, hash(clave), InsectoAire.T_TELA_CAE)
+			n = InsectoAire.red(arena, f, hash(clave), InsectoAire.T_TELA_CAE / maxf(preload("res://scripts/fx/ritmo_pelea.gd").vel, 0.05))   # (14/12) x2
 		elif estilo == 2:
 			# (10/11) LA DEL MICONIDO, en pixel y sin rejilla: la nube del venenoso, parda, de luz o de seta segun cual sea.
 			var cu_d: Node2D = _tm.cuerpo_de(dueno) if dueno != null else null

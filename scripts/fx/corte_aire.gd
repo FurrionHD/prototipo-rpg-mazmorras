@@ -35,6 +35,7 @@ const LABIO := SueloRoto.LABIO
 
 var forma: CombatFormas.Forma = null
 var _t: float = 0.0
+var _vel: float = 1.0   # (14/12) el reloj de la pelea al lanzarlo (ritmo_pelea.gd): a x2, el doble
 var _rng := RandomNumberGenerator.new()
 var _dir: Vector2 = Vector2.RIGHT
 var _nor: Vector2 = Vector2.DOWN
@@ -53,7 +54,8 @@ static func lanzar(padre: Node, f: CombatFormas.Forma, semilla: int, espera: flo
 	var c := CorteAire.new()
 	c.forma = f
 	c._rng.seed = semilla
-	c._t = -maxf(espera, 0.0)
+	c._vel = preload("res://scripts/fx/ritmo_pelea.gd").vel   # (14/12) con el reloj de la pelea (x2)
+	c._t = -maxf(espera, 0.0) * c._vel
 	c.z_as_relative = false
 	c.z_index = SueloRoto.Z_SUELO
 	c.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -117,7 +119,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_t += delta
+	_t += delta * _vel
 	if _t >= duracion():
 		queue_free()
 		return

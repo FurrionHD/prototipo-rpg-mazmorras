@@ -97,12 +97,15 @@ static func golpe(padre: Node, m: int, desde: Vector2, caja: Rect2, fallo: bool,
 
 # EL RASTRO de un paso o un avance: de 'de' a 'a' (los PIES), en 'dur' segundos de verdad.
 static func rastro(padre: Node, de: Vector2, a: Vector2, dur: float, semilla: int) -> EstoqueAire:
-	var e := _nuevo(padre, Modo.RASTRO, semilla, 1.0)
+	# (14/12) con el reloj de la pelea (x2): 'dur' ya viene en segundos de verdad (lo que tarda el cuerpo), y lo que se
+	# queda apagandose despues va al ritmo de la pelea.
+	var vel: float = preload("res://scripts/fx/ritmo_pelea.gd").vel
+	var e := _nuevo(padre, Modo.RASTRO, semilla, vel)
 	if e == null:
 		return null
 	e._de = de
 	e._a = a
-	e._dur = maxf(dur, 0.05)
+	e._dur = maxf(dur, 0.05) * vel
 	e._suelo = Node2D.new()
 	e._suelo.z_as_relative = false
 	e._suelo.z_index = SueloRoto.Z_SUELO

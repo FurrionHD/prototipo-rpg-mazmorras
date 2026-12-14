@@ -98,6 +98,7 @@ signal suelo_lanzado(tipo: int, espera: float)
 
 # LAS TABLAS (03/12): en fx_combate/tablas_fx.gd. Aqui solo sus nombres de siempre.
 const _Tablas = preload("res://scripts/fx/fx_combate/tablas_fx.gd")
+const _TRitmo = preload("res://scripts/fx/ritmo_pelea.gd")   # (14/12) el reloj de la pelea para los efectos sueltos (x2)
 const Estilo = _Tablas.Estilo
 const FX_ARMA = _Tablas.FX_ARMA
 const DIBUJO_MAPA = _Tablas.DIBUJO_MAPA
@@ -158,6 +159,8 @@ const RITMO_BASE := 0.70
 var escala_tiempo: float = RITMO_BASE:
 	set(v):
 		escala_tiempo = maxf(v, 0.05)
+		_TRitmo.vel = escala_tiempo / RITMO_BASE   # (14/12) los efectos sueltos (ritmo_pelea.gd) van con la pelea
+		BarridoAire.ritmo = escala_tiempo   # (14/12) y los *Aire: antes solo se ponia al lanzar un suelo (las piezas lo cogian viejo)
 		if _capa_fx != null and is_instance_valid(_capa_fx):
 			_capa_fx.escala_tiempo = escala_tiempo
 
@@ -197,6 +200,10 @@ var _numeros: Array[Dictionary] = []    # los que estan volando ahora
 # {actor -> figura} de los MUTANTES. Su carmesi late, asi que hay que repintarlo cada frame desde
 # _aplicar; esta lista es lo unico que hace falta recordar. Lo da de alta combat._marcar_mutante.
 var _mutantes: Dictionary = {}
+
+
+func _exit_tree() -> void:
+	_TRitmo.vel = 1.0   # (14/12) fuera de la pelea, los efectos sueltos a su ritmo
 
 
 func _ready() -> void:
@@ -563,7 +570,9 @@ func arrancar_cola() -> float:
 		# corre al RITMO DE LA PELEA (BarridoAire.ritmo = escala_tiempo), asi que su retraso ya es tiempo de animacion; solo
 		# el SueloRoto propio (las grietas del martillo...) va en segundos de verdad. Antes se convertian todos: el golpe de una
 		# magia salia con su dibujo al 70 % del camino (a x2, tarde).
-		ev["t"] = float(ev["t"]) + (rs if SueloRoto.al_ritmo_de_pelea(int(_suelo.get("tipo", -1))) else rs * escala_tiempo)
+		# (14/12) Y el SueloRoto propio va ya con el reloj de la pelea (ritmo_pelea.gd): sus segundos son de x1, y a x1 un
+		# segundo de verdad son RITMO_BASE de animacion. Antes era rs * escala_tiempo: a x2 el golpe esperaba lo mismo que a x1.
+		ev["t"] = float(ev["t"]) + (rs if SueloRoto.al_ritmo_de_pelea(int(_suelo.get("tipo", -1))) else rs * RITMO_BASE)
 		_dur = maxf(_dur, float(ev["t"]) + T_PUM + T_VUELTA)
 	_dur += MagiaMayor._TTormentaArbol.pausas(_cola)   # (13/12) el vendaval y el Rayo mayor de la Tormenta
 	_dur += load("res://scripts/fx/magia_mayor/eclipse_abismo.gd").pausas(_cola, Estilo.ARBOL_GUSANO)   # (13/12) el Hambre de Fauces

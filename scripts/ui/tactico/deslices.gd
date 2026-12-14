@@ -163,7 +163,7 @@ func _hacer_salto(s: Dictionary) -> void:
 
 func _tick_saltos(delta: float) -> void:
 	for s in _saltos.duplicate():
-		s["espera"] = float(s["espera"]) + delta
+		s["espera"] = float(s["espera"]) + delta * _pantalla._vel_pelea   # (14/12) a x2, el tope tambien a la mitad
 		if float(s["espera"]) >= T_SALTO_ESPERA:
 			_hacer_salto(s)
 const T_PASO := 0.16           # lo que tarda el paso de lado, en tiempo de la pelea
@@ -596,7 +596,8 @@ func _rastro_sigue_al_cuerpo() -> void:
 # recorrerlo; el paso, al ritmo de los efectos (que ya lleva dentro la velocidad de la pelea).
 func _dur_desliz(d: Dictionary) -> float:
 	if int(d["modo"]) == Mod.Desliz.AVANCE:
-		return maxf(Vector2(d["desde"]).distance_to(Vector2(d["hasta"])) / EstoqueAire.V_DANZA, 0.05)
+		# (14/12) a x2, al doble (la velocidad elegida; sin el ritmo de los aliados: a x1 queda como estaba)
+		return maxf(Vector2(d["desde"]).distance_to(Vector2(d["hasta"])) / EstoqueAire.V_DANZA / maxf(_pantalla._vel_pelea, 0.1), 0.05)
 	var ritmo: float = _pantalla._fx.escala_tiempo if _pantalla._fx != null else 1.0
 	return float(d.get("dur", -1.0) if float(d.get("dur", -1.0)) > 0.0 else T_PASO) / maxf(ritmo, 0.05)
 
@@ -638,7 +639,9 @@ func _tick_deslices(delta: float) -> void:
 				d["tras_cola"] = false
 				d["tope"] = T_TRAS_MUERTE
 				d["espera"] = 0.0
-			d["espera"] = float(d["espera"]) + delta
+			# (14/12) Sin armar, el tope es el de por si acaso (T_SALTO_ESPERA): a x2, a la mitad. Armado, su tope ya sale de
+			# los efectos en segundos de verdad.
+			d["espera"] = float(d["espera"]) + delta * (1.0 if bool(d.get("armado", true)) else _pantalla._vel_pelea)
 			# EN EL ESPEJO la del Rey espera a su escupitajo; si ese ya paso (o no llega), sale igual (13/10, C3: se
 			# quedaba escondida toda la pelea). Quien lleva la pelea ya tiene lo suyo (_por_nacer).
 			if cria and _pantalla._espejo and is_inf(float(d["tope"])) and float(d["espera"]) >= T_ESPERA_GOTA_RED:

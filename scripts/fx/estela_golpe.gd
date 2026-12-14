@@ -33,6 +33,7 @@ const GRIS := Color(0.55, 0.57, 0.63)
 var _pies: Vector2 = Vector2.ZERO
 var _dir: Vector2 = Vector2.RIGHT
 var _t: float = 0.0
+var _vel: float = 1.0   # (14/12) el reloj de la pelea al lanzarlo (ritmo_pelea.gd): a x2, el doble
 var _rng := RandomNumberGenerator.new()
 var _dientes: PackedFloat32Array = PackedFloat32Array()
 
@@ -46,7 +47,8 @@ static func lanzar(padre: Node, f: CombatFormas.Forma, semilla: int, espera: flo
 	e._pies = f.origen
 	e._dir = f.dir.normalized() if f.dir.length_squared() > 0.0001 else Vector2.RIGHT
 	e._rng.seed = semilla
-	e._t = -maxf(espera - T_BALANCEO, 0.0)
+	e._vel = preload("res://scripts/fx/ritmo_pelea.gd").vel   # (14/12) con el reloj de la pelea (x2)
+	e._t = -maxf(espera - T_BALANCEO, 0.0) * e._vel
 	e.z_as_relative = false
 	e.z_index = Game.Z_ENCIMA_PERSONAJES + 80
 	e.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -61,7 +63,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_t += delta
+	_t += delta * _vel
 	if _t >= T_BALANCEO + T_APAGAR:
 		queue_free()
 		return

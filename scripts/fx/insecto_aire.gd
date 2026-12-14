@@ -134,9 +134,10 @@ static func area(padre: Node, f: CombatFormas.Forma, s: int, semilla: int, esper
 		var dir_t: Vector2 = f.dir.normalized() if f.dir.length_squared() > 0.0001 else Vector2.RIGHT
 		var lejos: float = f.ancho if f.ancho > 8.0 else 60.0
 		var r_t: float = maxf(BarridoAire.ritmo, 0.05)
-		var cae: EfectoPixel = EfectoPixel.lanzar(padre, "arana", "red_sale", f.centro, 0, null, espera + T_TELA_CAE, -1.0, r_t)
+		var t_cae: float = T_TELA_CAE / maxf(preload("res://scripts/fx/ritmo_pelea.gd").vel, 0.05)   # (14/12) a x2, al doble
+		var cae: EfectoPixel = EfectoPixel.lanzar(padre, "arana", "red_sale", f.centro, 0, null, espera + t_cae, -1.0, r_t)
 		if cae != null:
-			cae.poner_vuelo("arana", "ovillo", f.centro - dir_t * lejos - Vector2(0.0, 14.0), f.centro, 30.0, T_TELA_CAE)
+			cae.poner_vuelo("arana", "ovillo", f.centro - dir_t * lejos - Vector2(0.0, 14.0), f.centro, 30.0, t_cae)
 		return cae
 	var e := InsectoAire.new()
 	e.modo = int(_MODO_DE_SUELO[s])

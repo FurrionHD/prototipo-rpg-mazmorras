@@ -76,12 +76,17 @@ const TAL_CUAL := ["minotauro_rey"]
 const FINOS := {"trent": ["raices"], "slime": ["llamarada"]}
 
 static func lanzar(padre: Node, enemigo: String, nombre: String, pos: Vector2, dir: int = 0, seguir: Node2D = null,
-		espera: float = 0.0, dura: float = -1.0, ritmo: float = 1.0, paleta: PackedColorArray = PackedColorArray(),
+		espera: float = 0.0, dura: float = -1.0, ritmo: float = -1.0, paleta: PackedColorArray = PackedColorArray(),
 		z_encima: int = Z_ENCIMA) -> EfectoPixel:
 	var d: Dictionary = (_DATOS.HOJAS.get(enemigo, {}) as Dictionary).get(nombre, {})
 	if padre == null or d.is_empty():
 		return null
 	var e := EfectoPixel.new()
+	# (14/12) SIN ritmo (-1): va con el RELOJ DE LA PELEA entero (espera, fotogramas y duracion; ritmo_pelea.gd). Con ritmo, el
+	# que lo pasa (BarridoAire.ritmo...) manda en los fotogramas, como siempre.
+	if ritmo < 0.0:
+		ritmo = 1.0
+		e._ritmo = preload("res://scripts/fx/ritmo_pelea.gd").vel
 	e._n = int(d["n"])
 	e._bucle = bool(d["bucle"])
 	e._fps = float(d["fps"]) * maxf(ritmo, 0.05)
