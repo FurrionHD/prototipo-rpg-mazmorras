@@ -19,7 +19,7 @@ ARBOLES["manto_prismatico"] = _arbol_magia(
        {"imbue_pct": ("set", 0.41667), "filo_mult": ("set", 1.2), "imbue_usos": ("set", 30),
         "forma": ("set", 0), "suelo_mapa": ("set", -1), "forma_radio": ("set", 10.0), "forma_apunte": ("set", 3), "forma_rango": ("set", 150.0),
         "frases": ("set", ["No tiene rostro, ni nombre, ni prisa", "Le abro la puerta, y entra en mí",
-                           "Que mire este mundo con mis ojos"])}, 0.5),
+                           "Que mire este mundo con mis ojos, y que corone a uno solo"])}, 0.5),
      [N("vacio_que_roe_a", "Vacío que roe", "Lo que toca el Vacío ya no protege igual.", {"imbue_prob": ("set", 0.25)}, 0.5),
       N("mas_golpes", "Más golpes", "Tiene prisa por entrar, no por irse.", {"imbue_usos": ("set", 40)}, 0.25)],
      [N("lo_arrancado_es_tuyo", "Lo arrancado es tuyo", "Lo que le falta a él, te sobra a ti.",

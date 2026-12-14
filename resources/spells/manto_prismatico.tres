@@ -13,7 +13,7 @@ excluye = Array[StringName]([&"el_sequito"])
 nivel_min = 2
 dominio = 300
 oro = 10000
-cambios = {"imbue_pct": ["set", 0.41667], "filo_mult": ["set", 1.2], "imbue_usos": ["set", 30], "forma": ["set", 0], "suelo_mapa": ["set", -1], "forma_radio": ["set", 10.0], "forma_apunte": ["set", 3], "forma_rango": ["set", 150.0], "frases": ["set", ["No tiene rostro, ni nombre, ni prisa", "Le abro la puerta, y entra en mí", "Que mire este mundo con mis ojos"]], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
+cambios = {"imbue_pct": ["set", 0.41667], "filo_mult": ["set", 1.2], "imbue_usos": ["set", 30], "forma": ["set", 0], "suelo_mapa": ["set", -1], "forma_radio": ["set", 10.0], "forma_apunte": ["set", 3], "forma_rango": ["set", 150.0], "frases": ["set", ["No tiene rostro, ni nombre, ni prisa", "Le abro la puerta, y entra en mí", "Que mire este mundo con mis ojos, y que corone a uno solo"]], "potencia": ["presupuesto", 0.5], "potencia_coste": ["presupuesto", 1.0]}
 
 [sub_resource type="Resource" id="NM_man_el_sequito"]
 script = ExtResource("nodo_mejora")
