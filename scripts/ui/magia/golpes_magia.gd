@@ -45,6 +45,9 @@ func _resolver_golpes_hechizo(spell: SpellData, objetivo: Combatant, foco: float
 	var frac: float = escala / float(n)
 	var peso: float = _pantalla.efectos._peso_hechizo(spell, escala)
 	var lanzador: Combatant = desde if desde != null else _mag._lanza()
+	# (14/12) MURO QUE PARA del Señor del laberinto: un muro se come el hechizo entero (ni daño ni estados).
+	if _pantalla.turno_mapa.muros_hab.mult_para(objetivo, lanzador) == 0.0:
+		return {"c": objetivo, "dano": 0.0, "mult": 1.0, "crit": false, "golpes": n, "trail": [], "estados": []}
 	var multi: bool = n > 1
 	var total: float = 0.0
 	var trail: Array = []

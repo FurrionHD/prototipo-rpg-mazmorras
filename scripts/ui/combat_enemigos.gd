@@ -525,6 +525,10 @@ func _enemy_use_ability(e: Combatant, ab: AbilityData, victima: Combatant = null
 	elif ab.rompe_colmillos > 0 and not _pantalla._espejo:
 		e.apply_status(StatusEffects.Id.COLMILLOS_ROTOS, ab.rompe_colmillos)
 		_pantalla._log_extra("💥 A %s se le parten los colmillos de cristal en la Cornada." % _pantalla._etq(e))
+	# (14/12) EL SEÑOR DEL LABERINTO: la Encerrona y los Pasillos no pegan; el Pisoton en su pasillo sale por las bocas.
+	ab = _pantalla.turno_mapa.muros_hab.sustituir(e, ab)
+	if _pantalla.turno_mapa.muros_hab.usar(e, ab):
+		return
 	# (09/11) LAS ESPORAS DE INFECCION tambien a los suyos que esten dentro (ver AbilityData.infecta_suyos).
 	if ab.infecta_suyos > 0.0:
 		crias_costras._infectar_suyos(e, ab)

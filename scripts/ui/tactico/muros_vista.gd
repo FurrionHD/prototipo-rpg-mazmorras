@@ -114,6 +114,8 @@ func _montar(m: Dictionary, k: String) -> Dictionary:
 				piezas.append(_pieza(arena, ["losa", "_%d" % giro16], a + dir * largo * (i + 0.5) / n2))
 		_TMuros.Tipo.PARA:
 			piezas.append(_pieza(arena, ["para_%d" % 0, "_%d" % giro16], (a + b) * 0.5))
+		_TMuros.Tipo.PINCHOS:
+			piezas.append(_pieza(arena, ["pinchos", ""], a))
 	piezas = piezas.filter(func(p): return not p.is_empty())
 	if piezas.is_empty():
 		return {}
@@ -196,7 +198,7 @@ func _al_dia(v: Dictionary, m: Dictionary, delta: float) -> void:
 
 # Se va: ROTO (el muro y el Muro que para tienen su dibujo roto) y se desvanece.
 func _romper(v: Dictionary) -> void:
-	if int(v["tipo"]) != _TMuros.Tipo.LOSA:
+	if int(v["tipo"]) == _TMuros.Tipo.MURO or int(v["tipo"]) == _TMuros.Tipo.PARA:
 		_poner_estado(v, 2)
 	for pz in v["piezas"]:
 		(pz["spr"] as Sprite2D).scale = Vector2(CELDA, CELDA)

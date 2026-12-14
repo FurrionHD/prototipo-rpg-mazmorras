@@ -325,6 +325,7 @@ func _golpe_basico(obj: Combatant, escala: float, nota: String, principal: bool,
 	else:
 		# (31/10) EL ESCUDO DE CARNE del rey rata: una rata pegada puede llevarse parte del golpe.
 		result.damage = _pantalla.pasivas_mult.escudo_carne(obj, float(result.damage), _pantalla._player, estilo_bas)
+		result.damage = float(result.damage) * _pantalla.turno_mapa.muros_hab.mult_para(obj, _pantalla._player, _pantalla._player.a_distancia)   # (14/12)
 		var vida_antes: float = obj.current_hp
 		obj.take_damage(result.damage)
 		# (31/10) la imbuicion de FUEGO le quema el musgo al Jabali ancestral.

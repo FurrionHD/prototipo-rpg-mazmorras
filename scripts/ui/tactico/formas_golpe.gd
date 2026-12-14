@@ -48,6 +48,8 @@ func forma_de(ab: AbilityData, c: Combatant, hacia: Vector2) -> RefCounted:
 			if hacia.distance_to(pies0) < 1.0:
 				hacia = pies0 + (hacia - _tm.pies_de(c)).normalized()
 		f = CombatFormas.de_habilidad_mapa(ab, pies0, pisa, _tm.alcance_de(c), hacia, sale)
+	if ab.muro_hab == 4:
+		f = _tm.muros_hab.forma_encauzada(c)   # (14/12) el Pisoton encauzado: a lo largo de su pasillo
 	_tm.muros.recortar_forma(f, _tm.pies_de(c))   # (14/12) lo que apuntas choca con los muros de la pelea
 	# A DISTANCIA (arco, ballesta): la linea se para en la PARED, como el disparo del basico.
 	if c.a_distancia and f.tipo == CombatFormas.Tipo.LINEA:

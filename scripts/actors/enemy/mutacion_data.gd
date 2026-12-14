@@ -176,6 +176,8 @@ class_name MutacionData
 # quien la lanzo.
 @export var reflejo_magia: float = 0.0
 @export var reflejo_angulo: float = 120.0
+# (14/12) MURO QUE PARA (el Señor del laberinto): esta prob de que un muro le pare la magia o la flecha entera (1 vez cada 3 turnos suyos).
+@export var muro_que_para: float = 0.0
 # CHEPA QUE AGUANTA: los golpes de AREA de los tuyos le hacen chepa_areas menos mientras tenga el musgo; un golpe de
 # FUEGO (o una Quemadura) se lo quema el resto de la pelea (StatusEffects.Id.MUSGO_QUEMADO).
 @export var chepa_areas: float = 0.0

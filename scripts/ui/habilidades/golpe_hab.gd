@@ -137,6 +137,7 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 	# (31/10) LA CHEPA del Jabali ancestral aguanta los golpes de AREA (circulos, conos y areas de la fila).
 	dmg *= _pantalla.pasivas_golpe.mult_chepa(objetivo, ab.es_area() or int(ab.forma) == CombatFormas.Tipo.CIRCULO \
 		or int(ab.forma) == CombatFormas.Tipo.CONO)
+	dmg *= _pantalla.turno_mapa.muros_hab.mult_para(objetivo, _pantalla._player, _pantalla._player.a_distancia)   # (14/12) Muro que para
 	r.dmg = dmg
 	var vivo_antes: bool = objetivo.is_alive()
 	objetivo.take_damage(dmg)

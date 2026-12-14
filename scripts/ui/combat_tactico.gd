@@ -61,6 +61,8 @@ const _TMuros = preload("res://scripts/ui/tactico/muros.gd")
 var muros: _TMuros   # (14/12) los muros que salen en la pelea (el Señor del laberinto)
 const _TMurosVista = preload("res://scripts/ui/tactico/muros_vista.gd")
 var muros_vista: _TMurosVista   # y como se ven (aqui y en los jugadores)
+const _TMurosHab = preload("res://scripts/ui/tactico/muros_hab.gd")
+var muros_hab: _TMurosHab   # y las habilidades del Señor del laberinto que los ponen
 var disparos: _TDisparos   # el disparo
 const _THechizosMapa = preload("res://scripts/ui/tactico/hechizos_mapa.gd")
 var hechizos_mapa: _THechizosMapa   # los hechizos en el mapa
@@ -130,6 +132,7 @@ func _init(pantalla: Pantalla) -> void:
 	disparos = _TDisparos.new(pantalla)
 	muros = _TMuros.new(pantalla)
 	muros_vista = _TMurosVista.new(pantalla)
+	muros_hab = _TMurosHab.new(pantalla)
 	circulos_magicos = _TCirculosMagicos.new(pantalla)
 	escondidos = _TEscondidos.new(pantalla)
 	entradas = _TEntradas.new(pantalla)
@@ -268,6 +271,7 @@ func desmontar() -> void:
 	circulos_magicos._apagar_circulos()
 	charcos_vista.olvidar_charcos()
 	muros_vista.olvidar()   # (14/12)
+	muros_hab.olvidar()
 	agarres.olvidar_enroscados()
 	agarres.olvidar_pegadas()
 	charcos_vista._quitar_raices()
@@ -1314,6 +1318,8 @@ func _colocar(c: Combatant, cuerpo: Node2D, p: Vector2) -> void:
 func _puede_estar(p: Vector2, cuerpo: Node2D) -> bool:
 	if not _sobre_suelo(p, cuerpo):
 		return false
+	if _quien != null and cuerpo == cuerpo_de(_quien) and not muros_hab.no_sale(_quien, p + pies_de(_quien) - cuerpo.global_position):
+		return false   # (14/12) el Señor del laberinto no se sale de su Pasillo
 	var antes: Vector2 = cuerpo.global_position
 	# LA FORMA DE LA ARENA: no se sale. El que ya esta fuera (entro por un borde) puede andar hasta meterse.
 	if not _en_arena(p) and _en_arena(antes):
@@ -1417,6 +1423,7 @@ const POSADA_HOLGURA := 4.0
 var _inicio_turno: Dictionary = {}   # Combatant -> sus pies al empezar su ultimo turno
 
 func marcar_inicio_turno(c: Combatant) -> void:
+	muros_hab.al_empezar_turno()   # (14/12) se hunden los pinchos del Pisoton de piedra
 	if cuerpo_de(c) != null:
 		_inicio_turno[c] = pies_de(c)
 

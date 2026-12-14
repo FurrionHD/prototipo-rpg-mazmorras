@@ -25,7 +25,7 @@ var _tm:
 # id -> {a, b, grueso, alto, turnos, dueno, entidad, tipo}
 var lista: Dictionary = {}
 # COMO SE VE (muros_vista.gd): el muro de sillares (Encerrona, Pasillos), la losa baja del Pisoton y el Muro que para.
-enum Tipo { LOSA, MURO, PARA }
+enum Tipo { LOSA, MURO, PARA, PINCHOS }   # (PINCHOS: los del nucleo del Pisoton; ni cortan el paso ni la vista)
 var _siguiente: int = 1
 
 const PASO := 3.0   # cada cuanto se mira una caja a lo largo del muro (px)
@@ -96,7 +96,7 @@ static func _dist_rect_seg(r: Rect2, a: Vector2, b: Vector2) -> float:
 func tapa_caja(r: Rect2) -> bool:
 	for id in lista:
 		var m: Dictionary = lista[id]
-		if _dist_rect_seg(r, m["a"], m["b"]) < float(m["grueso"]) * 0.5:
+		if int(m["tipo"]) != Tipo.PINCHOS and _dist_rect_seg(r, m["a"], m["b"]) < float(m["grueso"]) * 0.5:
 			return true
 	return false
 
@@ -294,6 +294,7 @@ func poner_encerrona(dueno: Combatant, turnos: int) -> int:
 func turno_de(c: Combatant) -> void:
 	if _pantalla._espejo:
 		return
+	_tm.muros_hab.turno_de(c)   # (el Muro que para vuelve a poder)
 	for id in lista.keys():
 		var m: Dictionary = lista[id]
 		if m["dueno"] != c or int(m["turnos"]) <= 0:
@@ -356,5 +357,5 @@ func aplicar_red(d: PackedFloat32Array) -> void:
 	while i + FLOATS_MURO <= d.size():
 		var ent: Combatant = null if d[i + 6] < 0.0 else _pantalla.espejo.impactos_red._de_codigo(int(d[i + 6]))
 		var tipo: int = int(d[i + 5])
-		poner(Vector2(d[i], d[i + 1]), Vector2(d[i + 2], d[i + 3]), d[i + 4], tipo != Tipo.LOSA, 0, null, ent, tipo)
+		poner(Vector2(d[i], d[i + 1]), Vector2(d[i + 2], d[i + 3]), d[i + 4], tipo == Tipo.MURO or tipo == Tipo.PARA, 0, null, ent, tipo)
 		i += FLOATS_MURO

@@ -585,6 +585,7 @@ var capullo_presa: Combatant = null
 var capullo_madre: Combatant = null
 # (14/12) UN TROZO DE MURO de la Encerrona (muros.gd): no juega turnos, no sale en la barra de acciones, no le entra ningun estado.
 var es_muro: bool = false
+var muro_para: float = 0.0   # (14/12) MURO QUE PARA del Señor del laberinto: prob de parar la magia o la flecha (muros_hab.gd)
 var rebote_mult: float = 0.0   # el rebote de la Araña tormentosa (ver MutacionData)
 var rebote_radio: float = 0.0
 var costra: float = 0.0

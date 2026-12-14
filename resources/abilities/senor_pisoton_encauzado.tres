@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/ability_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nombre = "Pisotón encauzado"
+descripcion = "Dentro de su pasillo y sin nadie a mano, el pisotón corre por el suelo y sale por las dos bocas: x1,2 de su ataque a lo largo del pasillo y hasta más allá."
+coste_energia = 0.0
+golpes_min = 1
+golpes_max = 1
+dano_mult = 1.2
+area_modo = 1
+area_max = 99
+fx_anim = &"mino_pisoton"
+fx_estilo = 22
+cooldown = 4
+; rectangulo a lo largo de su pasillo, 160 px a cada lado (muros_hab.forma_encauzada)
+forma = 4
+forma_apunte = 2
+forma_radio = 160.0
+fx_estilo_mapa = 191
+suelo_roto = 1
+muro_hab = 4

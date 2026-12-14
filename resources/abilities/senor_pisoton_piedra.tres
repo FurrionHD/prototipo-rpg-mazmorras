@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/ability_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nombre = "Pisotón de piedra"
+descripcion = "Estampa la pezuña y brotan pinchos de piedra a su alrededor: x1,7 de su ataque pegado a él y x1,2 hasta más lejos. En campo abierto deja un anillo de losas bajas con tres huecos durante 2 turnos: cortan el paso, no la vista."
+coste_energia = 0.0
+golpes_min = 1
+golpes_max = 1
+dano_mult = 1.7
+area_modo = 1
+area_max = 99
+area_secundario = 0.706
+fx_anim = &"mino_pisoton"
+fx_estilo = 22
+cooldown = 4
+; nucleo de 40 px al daño entero (x1,7); hasta 70, x1,2 (0,706 de 1,7)
+forma = 1
+forma_apunte = 2
+forma_radio = 70.0
+forma_nucleo = 40.0
+fx_estilo_mapa = 191
+suelo_roto = 1
+muro_hab = 3

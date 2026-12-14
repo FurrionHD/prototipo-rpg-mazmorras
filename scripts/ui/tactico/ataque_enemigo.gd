@@ -145,6 +145,10 @@ func mejor_apunte(e: Combatant, ab: AbilityData, preferido: Combatant = null) ->
 # ¿Puede usar 'ab' en el mapa este turno? Con huella, si desde aqui pilla a alguien; sin huella, si tiene a
 # quien pegar ('obj', ya filtrado por alcance) o si es de las que solo se echa encima (la Ignicion).
 func sirve_en_mapa(e: Combatant, ab: AbilityData, obj: Combatant) -> bool:
+	# (14/12) EL SEÑOR DEL LABERINTO: la Encerrona y los Pasillos miran lo suyo; el Pisoton, en su pasillo, por las bocas.
+	if ab.muro_hab == 1 or ab.muro_hab == 2:
+		return _tm.muros_hab.sirve(e, ab)
+	ab = _tm.muros_hab.sustituir(e, ab, false)
 	# (06/10, el abisal) LA CONSTELACION, si tiene estrellas y algun rayo pilla a alguien; LA MIRADA, siempre (no falla).
 	if ab.constelacion:
 		return _tm.charcos.constelacion_pilla(e, ab)
