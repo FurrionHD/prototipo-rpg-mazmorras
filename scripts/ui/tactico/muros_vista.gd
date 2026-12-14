@@ -17,8 +17,13 @@ const _TMuros = preload("res://scripts/ui/tactico/muros.gd")
 const ATLAS := "res://assets/sprites/muros/muros.png"
 const DATOS := "res://assets/sprites/muros/muros.json"
 const CELDA: float = SpriteLienzo.UNIDADES_POR_CELDA   # 1 px de la textura = esto en el mapa, como los bichos
-const T_SUBE := 0.35
-const T_CAE := 0.45
+# (14/12, el jefe: "que dure min 1 segundo, con el x2 ya tardara menos") y van con el reloj de la pelea (_vel_pelea)
+const T_SUBE := 1.0
+const T_CAE := 1.0
+const REBOTE := 1.2        # al llegar arriba se pasa un pelo (un 5 %) y se asienta
+const TIEMBLA := 0.8       # mientras sube tiembla de lado (lo estan forzando a salir)
+const _Polvo = preload("res://scripts/ui/tactico/muros_polvo.gd")
+const FUERZA_POLVO := {0: 0.45, 1: 1.0, 2: 0.8, 3: 0.6}   # por Tipo: LOSA, MURO, PARA, PINCHOS
 const APLASTADO := 0.15
 const OSCURO := Color(0.35, 0.33, 0.33)
 const AGRIETADO_BAJO := 0.5   # por debajo de esta parte de su vida, el trozo se ve agrietado
@@ -55,6 +60,7 @@ static func _clave(m: Dictionary) -> String:
 
 # Cada fotograma (combat_tactico.tick, tambien en el jugador).
 func tick(delta: float) -> void:
+	delta *= _pantalla._vel_pelea
 	var mu = _tm.muros
 	if mu.lista.is_empty() and _vivos.is_empty() and _cayendo.is_empty():
 		return
@@ -70,6 +76,7 @@ func tick(delta: float) -> void:
 			if v.is_empty():
 				continue
 			_vivos[k] = v
+			_polvo(v, false)
 		_al_dia(_vivos[k], m, delta)
 	for k in _vivos.keys():
 		if not vistos.has(k):
@@ -139,7 +146,7 @@ func _pieza(arena: Node, nombre: Array, centro: Vector2) -> Dictionary:
 	p.margen_suelo = float(tam.y) - ancla.y   # entra en el orden por su suelo (el centro de lo que pisa)
 	p.position = centro - ancla
 	arena.add_child(p)
-	return {"nodo": p, "spr": spr, "at": at, "nombre": nombre, "alto": float(tam.y)}
+	return {"nodo": p, "spr": spr, "at": at, "nombre": nombre, "alto": float(tam.y), "suelo": centro}
 
 
 # Los nombres del atlas: "alto_<estado>_<v>_<giro>", "losa_<giro>", "para_<fase>_<giro>".
@@ -176,15 +183,17 @@ func _poner_estado(v: Dictionary, estado: int) -> void:
 func _al_dia(v: Dictionary, m: Dictionary, delta: float) -> void:
 	v["t"] = float(v["t"]) + delta
 	var k: float = clampf(float(v["t"]) / T_SUBE, 0.0, 1.0)
-	var e: float = 1.0 - pow(1.0 - k, 3.0)
+	# sale rapido, se pasa un pelo de su alto y se asienta (back-out)
+	var e: float = 1.0 + (REBOTE + 1.0) * pow(k - 1.0, 3.0) + REBOTE * pow(k - 1.0, 2.0)
+	var tiembla: float = sin(float(v["t"]) * 55.0) * TIEMBLA * (1.0 - k)
 	# CRECE DESDE LOS PIES y oscuro (sale del suelo): se aplasta el dibujo contra su base
 	for pz in v["piezas"]:
 		var spr: Sprite2D = pz["spr"]
 		var alto: float = float(pz["alto"])
 		var ky: float = lerpf(APLASTADO, 1.0, e)
 		spr.scale = Vector2(CELDA, CELDA * ky)
-		spr.position = Vector2(0.0, alto * (1.0 - ky))
-		spr.modulate = OSCURO.lerp(Color.WHITE, e)
+		spr.position = Vector2(tiembla, alto * (1.0 - ky))
+		spr.modulate = OSCURO.lerp(Color.WHITE, clampf(e, 0.0, 1.0))
 	# EL ESTADO: el Muro que para brota y luego esta entero; el trozo con poca vida, agrietado
 	if int(v["tipo"]) == _TMuros.Tipo.PARA:
 		_poner_estado(v, 0 if k < 1.0 else 1)
@@ -204,6 +213,15 @@ func _romper(v: Dictionary) -> void:
 		(pz["spr"] as Sprite2D).scale = Vector2(CELDA, CELDA)
 		(pz["spr"] as Sprite2D).position = Vector2.ZERO
 	_cayendo.append({"piezas": v["piezas"], "t": 0.0})
+	_polvo(v, true)
+
+
+# El polvo y las piedras (muros_polvo.gd) en la base de cada pieza: al brotar y al romperse.
+func _polvo(v: Dictionary, rompe: bool) -> void:
+	var puntos: Array = []
+	for pz in v["piezas"]:
+		puntos.append(pz["suelo"])
+	_Polvo.lanzar(_tm._arena(), puntos, float(FUERZA_POLVO.get(int(v["tipo"]), 0.6)), rompe, _pantalla._vel_pelea)
 
 
 func _tick_cayendo(delta: float) -> void:
