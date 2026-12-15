@@ -527,6 +527,7 @@ func mostrar_aviso_esquina(texto: String, dur: float = 2.0) -> void:
 		_avisos_esquina.remove_child(vieja)
 		vieja.queue_free()
 
+	Sonido.menus.aviso(texto)
 	var pildora := PanelContainer.new()
 	pildora.add_theme_stylebox_override("panel", _fondo_pildora())
 	pildora.mouse_filter = Control.MOUSE_FILTER_IGNORE

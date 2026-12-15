@@ -74,6 +74,7 @@ func _ready() -> void:
 	lista_scroll.custom_minimum_size = Vector2(0, 0)
 	lista_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	(_piezas["root"] as Control).visible = true
+	Sonido.menus.pedir("abrir")
 	Mundos.aviso.connect(func(t: String): MenuScaffold.decir(_piezas["aviso"], t, true))
 	Nube.cerrojo_perdido.connect(func(m: String): MenuScaffold.decir(_piezas["aviso"], m, false))
 	# Unirse a un mundo pasa por aqui: la red avisa y la pantalla responde. Abrir el creador de
@@ -154,6 +155,7 @@ func _vincular_este_pc() -> void:
 
 
 func _volver() -> void:
+	Sonido.menus.pedir("cerrar")
 	get_tree().change_scene_to_file(MENU_PRINCIPAL)
 
 

@@ -205,6 +205,7 @@ func _montar(titulo: String, subtitulo: String, texto_boton: String, previo: Dic
 
 	_refrescar()
 	_root.visible = true
+	Sonido.menus.pedir("abrir")
 	_nombre.grab_focus()
 
 
@@ -318,6 +319,7 @@ func _montar_derecha(split: BoxContainer, texto_boton: String, previo: Dictionar
 
 func _pestana_lateral(icono: String, nombre: String) -> Button:
 	var b := Button.new()
+	b.set_meta(&"sonido_menu", "pestana")
 	b.toggle_mode = true
 	b.custom_minimum_size = Vector2(0, ALTO_TAB)
 	b.text = nombre
@@ -366,6 +368,7 @@ func _aceptar() -> void:
 
 
 func _cancelar() -> void:
+	Sonido.menus.pedir("cerrar")
 	queue_free()
 
 

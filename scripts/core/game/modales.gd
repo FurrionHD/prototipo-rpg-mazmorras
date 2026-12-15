@@ -16,6 +16,8 @@ func entrar_modal(tipo: int, fuente) -> void:
 	# fuente sin tipar a proposito: puede ser un CanvasLayer (combate/extraccion) o el token de
 	# texto MENU_TOKEN de los menus. Solo se usa como identidad para emparejar en salir_modal.
 	_modal_stack.append({"tipo": tipo, "fuente": fuente})
+	if not (fuente is String and fuente != Game.menus_juego.MENU_TOKEN):   # la carga de piso no es un menu
+		Sonido.menus.modal(tipo, true)
 	_refrescar_pausa()
 
 func salir_modal(fuente) -> void:
@@ -26,6 +28,8 @@ func salir_modal(fuente) -> void:
 		# is_same (no ==): la pila mezcla tokens de texto (menus) y objetos (capas de combate);
 		# comparar String con Object via == LANZA error en GDScript. is_same da false sin petar.
 		if is_same(_modal_stack[i]["fuente"], fuente):
+			if not (fuente is String and fuente != Game.menus_juego.MENU_TOKEN):
+				Sonido.menus.modal(int(_modal_stack[i]["tipo"]), false)
 			_modal_stack.remove_at(i)
 			break
 	_refrescar_pausa()

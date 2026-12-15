@@ -446,6 +446,7 @@ func _pintar_cifra(clave: String) -> void:
 
 func abrir() -> void:
 	visible = true
+	Sonido.menus.pedir("abrir")
 	# Se repintan las cifras al abrir por si el volumen lo movio otro sitio (el menu principal, por
 	# ejemplo) mientras este panel estaba escondido.
 	for m in MANDOS:
@@ -474,6 +475,7 @@ func abrir() -> void:
 
 func cerrar() -> void:
 	visible = false
+	Sonido.menus.pedir("cerrar")
 	# Cinturon: si alguien cambio algo con el teclado (las flechas mueven el mando sin arrastrar y
 	# por tanto sin drag_ended), aqui no se pierde.
 	Sonido.guardar_ajustes()

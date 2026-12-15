@@ -191,6 +191,8 @@ static func pastilla(parent: Node, texto: String, al_pulsar: Callable,
 	if activo and al_pulsar.is_valid():
 		b.pressed.connect(al_pulsar)
 	estilo_pastilla(b, principal)
+	if principal and parent.has_meta(&"acciones_modal") and not texto in ["Listo", "Cerrar"]:
+		b.set_meta(&"sonido_menu", "confirmar")
 	parent.add_child(b)
 	return b
 
@@ -303,6 +305,8 @@ static func modal(root: Control, titulo: String, ancho: float = ANCHO_MODAL,
 	acciones.alignment = BoxContainer.ALIGNMENT_CENTER
 	acciones.add_theme_constant_override("separation", 12)
 	pie.add_child(acciones)
+	acciones.set_meta(&"acciones_modal", true)   # su boton principal suena a confirmar (ver pastilla)
+	capa.tree_exiting.connect(func() -> void: Sonido.menus.pedir("cerrar_modal"))
 
 	return {"capa": capa, "cuerpo": cuerpo, "acciones": acciones}
 

@@ -388,6 +388,7 @@ const LADO_ICONO_TAB := 26.0
 
 func _pestana_lateral(icono: String, nombre: String) -> Button:
 	var b := Button.new()
+	b.set_meta(&"sonido_menu", "pestana")
 	b.toggle_mode = true
 	b.custom_minimum_size = Vector2(0, ALTO_TAB)
 	b.text = nombre

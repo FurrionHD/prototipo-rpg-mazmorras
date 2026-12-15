@@ -146,6 +146,7 @@ const TONO_CRITICO := 0.95   # el critico, un punto mas grave: pesa mas
 # seguro por si alguna area se cuela sin marcar; el reparto bueno lo hace _marcar_efectos_de_grupo.
 const MS_ANTISOLAPE := 50
 
+var menus = preload("res://scripts/core/sonidos_menu.gd").new()   # los botones, pestañas y menus (solo locales)
 var _voces: Array[AudioStreamPlayer] = []
 var _desde: Array[int] = []            # ms en que arranco cada voz, para robar la mas antigua
 var _cache: Dictionary = {}            # clave -> Array[AudioStream] (vacio si no hay fichero)
@@ -164,6 +165,7 @@ var _vol: Dictionary = {}
 
 func _ready() -> void:
 	_cargar_ajustes()
+	add_child(menus)
 	for i in VOCES:
 		var p := AudioStreamPlayer.new()
 		p.bus = "SFX"

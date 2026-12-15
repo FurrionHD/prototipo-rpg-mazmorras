@@ -66,6 +66,8 @@ static func crear(dibujo: Callable, al_pulsar: Callable, lado: float = 72.0,
 			c.set_meta("hundido", false)
 			c.queue_redraw()
 			if dentro:
+				# No es un Button: sonidos_menu no lo engancha solo. La ✕ cierra; los demas, un boton.
+				Sonido.menus.pedir("cerrar" if dibujo.get_method() == &"equis" else "pulsar")
 				al_pulsar.call()
 	)
 

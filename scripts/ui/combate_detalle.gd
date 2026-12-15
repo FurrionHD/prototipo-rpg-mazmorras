@@ -578,6 +578,7 @@ func _pintar_tabs() -> void:
 		b.text = nombres[i]
 		b.toggle_mode = true
 		b.button_pressed = (i == _pestana)
+		b.set_meta(&"sonido_menu", "pestana")
 		b.focus_mode = Control.FOCUS_NONE
 		b.custom_minimum_size = Vector2(0, 38)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL

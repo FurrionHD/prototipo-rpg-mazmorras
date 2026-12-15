@@ -103,3 +103,9 @@ También suenan en el mapa:
   compañero **sí suena** desde que `remote_player` lo dispara con el contador de golpe que ya
   viajaba, atenuado por la distancia (ver `_sonar_golpe`).
 - **`sfx_aura.wav` es una copia de `sfx_arrastre_v1.wav`**, a falta de uno propio.
+
+## Los sonidos de los menús (aparte, en `audio/ui/`)
+
+Salen de `material/sonidos de los menus/ui_<clave>/` con `python tools/audio/preparar_menus.py` (ahí está su
+mezcla, en `CLAVES`). Los hace sonar `scripts/core/sonidos_menu.gd`: los botones se enganchan solos y un sonido
+propio se pide con `Sonido.menus.pedir("clave")`. Prueba: `tools/prueba_sonidos_menu.tscn`.

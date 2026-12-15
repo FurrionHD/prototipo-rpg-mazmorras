@@ -445,6 +445,8 @@ static func info(fila: BoxContainer, dueno: Control, titulo: String = "") -> voi
 static func decir(aviso: Label, txt: String, ok: bool = true) -> void:
 	if aviso == null:
 		return
+	if not ok and txt != "" and txt != aviso.text:
+		Sonido.menus.pedir("no")
 	aviso.text = txt
 	aviso.add_theme_color_override("font_color",
 		Color(0.55, 0.85, 0.55) if ok else Color(0.9, 0.5, 0.5))

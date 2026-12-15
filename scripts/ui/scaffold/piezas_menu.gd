@@ -150,6 +150,7 @@ static func pestanas(vb: BoxContainer, nombres: Array, activa: int, pulsado: Cal
 		var b := Button.new()
 		b.text = str(nombres[i])
 		b.toggle_mode = true
+		b.set_meta(&"sonido_menu", "pestana")
 		b.button_pressed = (i == activa)
 		# 44 y no 30: una pestaña de 30 px de alto no se acierta con un pulgar. Va tambien en
 		# escritorio, que ahi no molesta y evita tener dos medidas del mismo menu.
@@ -179,6 +180,7 @@ const LADO_TAB := 34.0
 # El armazon comun de las dos clases de pestaña (la de arriba, con icono; la de dentro, con texto).
 static func pestana_base(b: Button, alto: float) -> void:
 	b.toggle_mode = true
+	b.set_meta(&"sonido_menu", "pestana")
 	b.custom_minimum_size = Vector2(0, alto)
 	for estado in ["normal", "hover", "pressed", "focus", "disabled"]:
 		b.add_theme_stylebox_override(estado, StyleBoxEmpty.new())
