@@ -4,6 +4,7 @@
 #   CREAR_SOLO=refinar                                         lo que sale de refinar, cocinar y mezclar
 #   CREAR_DESDE=4                                              solo de esa rareza para arriba
 #   CREAR_SONIDOS=1                                            la misma pieza con cada sonido distinto (dos veces si tiene variantes)
+#   CREAR_CASOS=<json>                                         otra lista en vez de la de aqui (los videos: tools/videos_crear.py)
 #   CREAR_FOTOS=<carpeta>                                      fotos en los momentos clave y se cierra
 #   CREAR_SALIR=1                                              una vuelta y se cierra (para --write-movie)
 extends Control
@@ -39,6 +40,9 @@ func _ready() -> void:
 	var fotos: String = OS.get_environment("CREAR_FOTOS")
 	var solo: String = OS.get_environment("CREAR_SOLO")
 	var casos: Array = CASOS
+	var pedidos: String = OS.get_environment("CREAR_CASOS")
+	if pedidos != "" and solo != "refinar":
+		casos = JSON.parse_string(pedidos)
 	if solo == "refinar":
 		await _refinar(fotos)
 		get_tree().quit()
@@ -68,10 +72,14 @@ func _ready() -> void:
 
 func _refinar(fotos: String) -> void:
 	const Salida = preload("res://scripts/ui/taller/anim_salida.gd")
+	var salen: Array = [["lingote_hierro", 3, "taller_fundir"], ["tablon_comun", 5, "taller_carpintero"], ["chapa_acero", 1, "taller_forjar"],
+				["cuero_curtido", 12, "taller_coser"], ["plato_bagre_guisado", 2, "taller_cocinar"], ["antidoto_1", 4, "taller_pocion"]]
+	if OS.get_environment("CREAR_CASOS") != "":
+		salen = JSON.parse_string(OS.get_environment("CREAR_CASOS"))
+		(get_child(0) as ColorRect).color = Color(0.11, 0.09, 0.10)
 	var vueltas: int = 1 if fotos != "" or OS.get_environment("CREAR_SALIR") != "" else 999
 	for v in vueltas:
-		for c in [["lingote_hierro", 3, "taller_fundir"], ["tablon_comun", 5, "taller_carpintero"], ["chapa_acero", 1, "taller_forjar"],
-				["cuero_curtido", 12, "taller_coser"], ["plato_bagre_guisado", 2, "taller_cocinar"], ["antidoto_1", 4, "taller_pocion"]]:
+		for c in salen:
 			var item: Resource = null
 			if ResourceLoader.exists("res://resources/recipes/%s.tres" % c[0]):
 				item = load("res://resources/recipes/%s.tres" % c[0]).resultado
