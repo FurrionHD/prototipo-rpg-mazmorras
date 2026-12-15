@@ -316,8 +316,9 @@ func _refinar(modo: int, s: Dictionary) -> void:
 	if not is_instance_valid(t) or not t.is_inside_tree():   # se cerro mientras contestaba la sala: ya esta hecho
 		return
 	if n > 0:
-		t.decir("", true, "taller_coser")
-		AnimSalida.lanzar(t._root, s["sale"], n, "Calidad: %s" % t.cal_txt(int(s["cal"])).to_lower())   # lo que sale (15/12)
+		t.decir("")
+		AnimSalida.lanzar(t._root, s["sale"], n, "Calidad: %s" % t.cal_txt(int(s["cal"])).to_lower(),
+			"taller_prep_coser", "taller_cae_cuero")   # lo que sale (15/12)
 	else:
 		t.decir(Net.ficha.motivo() if Net.ficha.motivo() != "" else "No te llega el material.", false)
 	# El montón se ha encogido (o ha desaparecido): la cantidad vuelve a salir del nuevo máximo.

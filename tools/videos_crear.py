@@ -18,9 +18,11 @@ VIDEOS = {
 		["carpinteria", "wands/varita", 3, [5]], ["carpinteria", "weapons/arco", 3, [7]]]),
 	"peleteria": ("costura", [["costura", "armor/cuero_botas", 1, [0]], ["costura", "armor/cuero_pecho", 2, [3]],
 		["costura", "backpacks/mochila_basica", 3, [5]], ["costura", "armor/cuero_pecho", 3, [7]]]),
-	"lingotes": ("refinar", [["lingote_cobre", 2, "taller_fundir"], ["lingote_hierro", 3, "taller_fundir"], ["lingote_acero", 5, "taller_fundir"]]),
-	"tablones": ("refinar", [["tablon_comun", 2, "taller_carpintero"], ["tablon_duro", 3, "taller_carpintero"], ["tablon_ferrea", 5, "taller_carpintero"]]),
-	"cuero": ("refinar", [["cuero_curtido", 2, "taller_coser"], ["curtido_reforzado", 3, "taller_coser"], ["curtido_placado", 5, "taller_coser"]]),
+	"lingotes": ("refinar", [["lingote_cobre", 2, "taller_prep_fundir", "taller_cae_metal"], ["lingote_hierro", 3, "taller_prep_fundir", "taller_cae_metal"], ["lingote_acero", 5, "taller_prep_fundir", "taller_cae_metal"]]),
+	"tablones": ("refinar", [["tablon_comun", 2, "taller_prep_serrar", "taller_cae_madera"], ["tablon_duro", 3, "taller_prep_serrar", "taller_cae_madera"], ["tablon_ferrea", 5, "taller_prep_serrar", "taller_cae_madera"]]),
+	"cuero": ("refinar", [["cuero_curtido", 2, "taller_prep_coser", "taller_cae_cuero"], ["curtido_reforzado", 3, "taller_prep_coser", "taller_cae_cuero"], ["curtido_placado", 5, "taller_prep_coser", "taller_cae_cuero"]]),
+	"cocina": ("refinar", [["plato_bagre_guisado", 1, "taller_prep_cocinar", "taller_cae_plato"], ["plato_bagre_guisado", 3, "taller_prep_cocinar", "taller_cae_plato"], ["plato_bagre_guisado", 5, "taller_prep_cocinar", "taller_cae_plato"]]),
+	"botica": ("refinar", [["antidoto_1", 1, "taller_prep_mezclar", "taller_cae_cristal"], ["antidoto_1", 3, "taller_prep_mezclar", "taller_cae_cristal"], ["antidoto_1", 5, "taller_prep_mezclar", "taller_cae_cristal"]]),
 }
 
 

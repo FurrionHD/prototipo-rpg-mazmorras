@@ -60,7 +60,9 @@ func _probar() -> void:
 			"taller_forjar", "taller_temple", "taller_fundir", "taller_carpintero", "taller_coser", "taller_cocinar",
 			"taller_pocion", "taller_runa", "taller_arbol", "taller_mejorar", "taller_mejorar_madera", "taller_mejorar_arco",
 			"taller_mejorar_metal", "taller_reparar", "taller_reparar_madera",
-			"taller_brillo_legendario", "taller_brillo_mitico", "taller_brillo_pristino", "taller_mazo", "taller_tiron", "taller_cepillo"]:
+			"taller_brillo_legendario", "taller_brillo_mitico", "taller_brillo_pristino", "taller_mazo", "taller_tiron", "taller_cepillo",
+			"taller_cae_metal", "taller_cae_madera", "taller_cae_cuero", "taller_cae_cristal", "taller_cae_plato",
+			"taller_prep_fundir", "taller_prep_batir", "taller_prep_serrar", "taller_prep_coser", "taller_prep_cocinar", "taller_prep_mezclar"]:
 		if Sonido.menus._versiones(c).is_empty():
 			_mal += 1
 			print("MAL sin ficheros: ", c)
@@ -136,5 +138,23 @@ func _probar() -> void:
 	await _espera("cocinar", func(): taller.decir("Cocinas", true, "taller_cocinar"), ["taller_cocinar"])
 	await _espera("sin material", func(): taller.decir("No te llega", false, "taller_cocinar"), ["no"])
 	taller.free()
+	# LO QUE SALE: el trabajo, un golpe por pieza al posarse, y el clic que la salta.
+	var sale = load("res://scripts/ui/taller/anim_salida.gd")
+	var hierro: Resource = MaterialItem.crear(load("res://resources/materials/lingote_hierro.tres"), MaterialItem.Calidad.INTACTO)
+	var an: Array = [null]
+	await _espera("refinar: primero el trabajo", func(): an[0] = sale.lanzar(raiz, hierro, 3, "", "taller_prep_fundir", "taller_cae_metal"), ["taller_prep_fundir"])
+	await _espera("el clic corta el trabajo", func(): an[0]._input(clic), [])
+	if an[0]._t < 0.0 or Sonido.menus._voces.any(func(v): return v.playing and v.stream in Sonido.menus._versiones("taller_prep_fundir")):
+		_mal += 1
+		print("MAL el trabajo sigue sonando tras el clic")
+	Sonido.menus.sonados.clear()
+	await get_tree().create_timer(1.0).timeout
+	if Sonido.menus.sonados.count("taller_cae_metal") != 3 or Sonido.menus.sonados.size() != 3:
+		_mal += 1
+		print("MAL tres lingotes, tres golpes: ", Sonido.menus.sonados)
+	an[0]._input(clic)
+	if not an[0].is_queued_for_deletion():
+		_mal += 1
+		print("MAL el segundo clic no la quita")
 	print("TODO BIEN" if _mal == 0 else "FALLOS: %d" % _mal)
 	get_tree().quit(1 if _mal > 0 else 0)

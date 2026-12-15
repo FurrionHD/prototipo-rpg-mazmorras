@@ -20,9 +20,11 @@ extends RefCounted
 const AnimSalida = preload("res://scripts/ui/taller/anim_salida.gd")
 
 enum Que { FUNDIR, CHAPAS, HEBILLAS, TABLONES, CARBON, FLECHAS, VIROTES }
-# Lo que no esta aqui, se funde.
-const SUENA := {Que.CHAPAS: "taller_forjar", Que.HEBILLAS: "taller_forjar", Que.TABLONES: "taller_carpintero",
-	Que.FLECHAS: "taller_carpintero", Que.VIROTES: "taller_carpintero"}
+# A que suena hacerlo (lo que no esta aqui, se funde) y lo que sale al posarse (lo que no, es de metal).
+const PREPARA := {Que.CHAPAS: "taller_prep_batir", Que.HEBILLAS: "taller_prep_batir", Que.TABLONES: "taller_prep_serrar",
+	Que.FLECHAS: "taller_prep_serrar", Que.VIROTES: "taller_prep_serrar"}
+const CAE := {Que.TABLONES: "taller_cae_madera", Que.CARBON: "taller_cae_madera",
+	Que.FLECHAS: "taller_cae_madera", Que.VIROTES: "taller_cae_madera"}
 
 const LADO_CELDA_ALMACEN := 64.0
 
@@ -349,8 +351,9 @@ func refinar(que: int, s: Dictionary) -> void:
 	if not is_instance_valid(t) or not t.is_inside_tree():   # se cerro mientras contestaba la sala: ya esta hecho
 		return
 	if n > 0:
-		t.decir("", true, String(SUENA.get(que, "taller_fundir")))
-		AnimSalida.lanzar(t._root, s["sale"], n, "Calidad: %s" % t.cal_txt(cal).to_lower())   # lo que sale (15/12)
+		t.decir("")
+		AnimSalida.lanzar(t._root, s["sale"], n, "Calidad: %s" % t.cal_txt(cal).to_lower(),
+			String(PREPARA.get(que, "taller_prep_fundir")), String(CAE.get(que, "taller_cae_metal")))   # lo que sale (15/12)
 	else:
 		t.decir(Net.ficha.motivo() if Net.ficha.motivo() != "" else "No te llega el material.", false)
 	# El montón se ha encogido (o ha desaparecido): la cantidad vuelve a 1.

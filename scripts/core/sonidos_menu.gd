@@ -68,6 +68,15 @@ func pedir(clave: String) -> void:
 	_pedido = clave
 
 
+# Corta uno que aun suena (o que iba a sonar): el que se salta una preparacion con un clic.
+func callar(clave: String) -> void:
+	if _pedido == clave:
+		_pedido = ""   # _soltar_pedido, ya en cola, no encuentra nada que tocar
+	for p in _voces:
+		if p.playing and p.stream in _versiones(clave):
+			p.stop()
+
+
 func modal(tipo: int, abre: bool) -> void:
 	# Las peleas, la extraccion y las pantallas de carga tambien son modales, y no son menus.
 	var M = Game.menus_juego.Modal

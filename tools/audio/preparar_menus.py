@@ -36,6 +36,7 @@ FR = 48000
 # junta:  0..1, cuanto se acercan lo flojo y lo fuerte antes del golpe (como mucho, +14 dB a lo flojo).
 # ritmo:  mas de 1 = el sonido entero en menos tiempo, sin cambiarle el tono (con ffmpeg).
 # sala:   dB de un eco corto de habitacion, para lo que termina demasiado seco.
+# hasta:  segundos como mucho; lo demas se corta (con el desvanecido de cola).
 # fuera:  trozos de nombre de las tomas que NO entran.
 CLAVES = {
 	"abrir": {"nivel": -24},
@@ -135,6 +136,37 @@ CLAVES = {
 	"taller_tiron": {"nivel": -23, "cola": 0.08, "antes": 0.02, "de": "taller_coser", "montaje": [
 		[("#1-1797333303688", 1.24, 1.44, 0, 0, 90, 7000, 0.85)], [("#2-1797333303688", 1.24, 1.44, 0, 0, 90, 7000, 0.85)],
 		[("#3-1797333303689", 1.24, 1.44, 0, 0, 90, 7000, 0.85)],
+	]},
+	# EL TRABAJO DE ANTES, corto y sin su final (anim_salida.gd: al acabar caen las piezas, con los taller_cae_*).
+	"taller_prep_fundir": {"nivel": -25, "cola": 0.2, "hasta": 0.88, "de": "taller_fundir", "montaje": [
+		[("p_#1-1797332331015", 0.08, 1.00, 0, 0)], [("p_#2-1797332331016", 0.10, 1.00, 0, 0)], [("p_#4-1797332351248", 0.10, 1.00, 0, 0)],
+	]},
+	"taller_prep_batir": {"nivel": -23, "cola": 0.25, "hasta": 0.88, "de": "taller_forjar"},
+	"taller_prep_serrar": {"nivel": -25, "cola": 0.2, "hasta": 0.88, "de": "taller_carpintero"},
+	"taller_prep_coser": {"nivel": -25, "cola": 0.2, "hasta": 0.88, "de": "taller_coser"},
+	"taller_prep_cocinar": {"nivel": -25, "cola": 0.3, "hasta": 0.88, "de": "taller_cocinar"},
+	"taller_prep_mezclar": {"nivel": -25, "cola": 0.2, "hasta": 0.88, "de": "taller_pocion"},
+	# LO QUE SALE DE REFINAR, al posarse (anim_salida.gd): UN golpe suelto por pieza, sin nada del trabajo.
+	"taller_cae_metal": {"nivel": -25, "cola": 0.12, "antes": 0.01, "de": "taller_lingote", "montaje": [
+		[("down__#2-1797333056841", 0.14, 0.35, 0, 0)], [("down__#3-1797333074248", 0.13, 0.33, 0, 0)],
+		[("down__#2-1797333056841", 0.35, 0.65, 0, 0)], [("down__#3-1797333074248", 0.32, 0.62, 0, 0)],
+	]},
+	"taller_cae_madera": {"nivel": -25, "cola": 0.1, "antes": 0.01, "tambien": "sonidos del inventario/inv_ordenar", "de": "taller_carpintero", "montaje": [
+		[("#1-1797330209234", 0.14, 0.32, 0, 0, 60, 5000, 0.8)], [("#2-1797330180151", 0.38, 0.53, 0, 0, 60, 5000, 0.8)],
+		[("#1-1797330209234", 0.44, 0.64, 0, 0, 60, 5000, 0.8)], [("#2-1797330180151", 0.53, 0.65, 0, 0, 60, 5000, 0.8)],
+	]},
+	"taller_cae_cuero": {"nivel": -25, "cola": 0.12, "antes": 0.03, "tambien": "sonidos del inventario/inv_ligera", "de": "taller_coser", "montaje": [
+		[("#1-1797329262668", 0.38, 0.62, 0, 0, 60, 2500, 0.85)], [("#1-1797329330998", 0.44, 0.68, 0, 0, 60, 2500, 0.85)],
+		[("#4-1797329331001", 0.49, 0.72, 0, 0, 60, 2500, 0.85)],
+	]},
+	"taller_cae_cristal": {"nivel": -26, "cola": 0.1, "antes": 0.01, "tambien": "sonidos del inventario/inv_ordenar", "de": "taller_pocion", "montaje": [
+		[("#3-1797330557536", 0.08, 0.205, 0, 0)], [("#4-1797330572027", 0.08, 0.225, 0, 0)],
+		[("#3-1797330557536", 0.205, 0.45, 0, 0)], [("#4-1797330572027", 0.235, 0.48, 0, 0)],
+	]},
+	# el plato: la misma madera sin bajarle el tono, mas ligera que un tablon
+	"taller_cae_plato": {"nivel": -26, "cola": 0.1, "antes": 0.01, "tambien": "sonidos del inventario/inv_ordenar", "de": "taller_cocinar", "montaje": [
+		[("#1-1797330209234", 0.14, 0.32, 0, 0, 60, 6000, 1.08)], [("#2-1797330180151", 0.38, 0.53, 0, 0, 60, 6000, 1.08)],
+		[("#1-1797330209234", 0.44, 0.64, 0, 0, 60, 6000, 1.08)], [("#2-1797330180151", 0.53, 0.65, 0, 0, 60, 6000, 1.08)],
 	]},
 	"taller_cocinar": {"nivel": -25, "cola": 0.35},
 	"taller_pocion": {"nivel": -25, "cola": 0.35},
@@ -248,6 +280,8 @@ def preparar(x, c):
 	b = min(len(x), int(vivo[-1]) * paso + int((0.01 + COLA_S) * FR))
 	if "antes" in c:
 		a = max(a, golpe - int(c["antes"] * FR))
+	if "hasta" in c:
+		b = min(b, a + int(c["hasta"] * FR))
 	x = x[a:b].copy()
 	entra, sale = int(0.004 * FR), min(len(x), int(c.get("cola", COLA_S) * FR))
 	x[:entra] *= np.linspace(0, 1, entra)

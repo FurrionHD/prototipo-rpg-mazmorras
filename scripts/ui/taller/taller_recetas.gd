@@ -464,8 +464,9 @@ func _on_fabricar() -> void:
 		return
 	Net.hogar.liberar_mis_reservas()   # consumido: suelto la reserva
 	if total > 0:
-		t.decir("", true, "taller_cocinar" if t.es_cocina() else "taller_pocion")
-		AnimSalida.lanzar(t._root, receta.resultado, total, "Está en tu bolsa")   # lo que sale (15/12)
+		t.decir("")
+		AnimSalida.lanzar(t._root, receta.resultado, total, "Está en tu bolsa",
+			"taller_prep_cocinar" if t.es_cocina() else "taller_prep_mezclar", "taller_cae_plato" if t.es_cocina() else "taller_cae_cristal")   # lo que sale (15/12)
 		_seleccion = []   # los materiales cambiaron: empezar limpio
 	else:
 		t.decir(Net.ficha.motivo() if Net.ficha.motivo() != "" else "No te llega el material.", false)

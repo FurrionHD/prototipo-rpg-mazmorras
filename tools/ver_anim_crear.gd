@@ -72,8 +72,8 @@ func _ready() -> void:
 
 func _refinar(fotos: String) -> void:
 	const Salida = preload("res://scripts/ui/taller/anim_salida.gd")
-	var salen: Array = [["lingote_hierro", 3, "taller_fundir"], ["tablon_comun", 5, "taller_carpintero"], ["chapa_acero", 1, "taller_forjar"],
-				["cuero_curtido", 12, "taller_coser"], ["plato_bagre_guisado", 2, "taller_cocinar"], ["antidoto_1", 4, "taller_pocion"]]
+	var salen: Array = [["lingote_hierro", 3, "taller_prep_fundir", "taller_cae_metal"], ["tablon_comun", 5, "taller_prep_serrar", "taller_cae_madera"], ["chapa_acero", 1, "taller_prep_batir", "taller_cae_metal"],
+				["cuero_curtido", 12, "taller_prep_coser", "taller_cae_cuero"], ["plato_bagre_guisado", 2, "taller_prep_cocinar", "taller_cae_plato"], ["antidoto_1", 4, "taller_prep_mezclar", "taller_cae_cristal"]]
 	if OS.get_environment("CREAR_CASOS") != "":
 		salen = JSON.parse_string(OS.get_environment("CREAR_CASOS"))
 		(get_child(0) as ColorRect).color = Color(0.11, 0.09, 0.10)
@@ -88,10 +88,9 @@ func _refinar(fotos: String) -> void:
 			if item == null:
 				print("no existe: ", c[0])
 				continue
-			Sonido.menus.pedir(c[2])
-			var a: Control = Salida.lanzar(self, item, c[1], "Calidad: intacto" if item is MaterialItem else "Está en tu bolsa")
+			var a: Control = Salida.lanzar(self, item, c[1], "Calidad: intacto" if item is MaterialItem else "Está en tu bolsa", c[2], c[3])
 			if fotos == "":
-				await get_tree().create_timer(2.4).timeout
+				await get_tree().create_timer(3.0).timeout
 				continue
 			a.set_process(false)
 			for t in [0.12, 0.25, 0.4, 0.8, 1.75]:
