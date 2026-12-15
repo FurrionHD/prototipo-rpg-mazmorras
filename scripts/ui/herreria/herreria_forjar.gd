@@ -19,6 +19,8 @@
 # ============================================================
 extends RefCounted
 
+const AnimForja = preload("res://scripts/ui/taller/anim_forja.gd")
+
 enum Catalogo { HERRERIA, CARPINTERIA, CUERO }
 
 const CAT_ARMAS: Array[String] = [
@@ -342,7 +344,10 @@ func _forjar(base: Resource, metal: MaterialData) -> void:
 		return
 	Net.hogar.liberar_mis_reservas()
 	var verbo: String = "Coses" if catalogo == Catalogo.CUERO else "Forjas"
-	if items.size() == 1:
+	if catalogo == Catalogo.HERRERIA and not items.is_empty():
+		t.decir("")
+		AnimForja.lanzar(t._root, items)   # lo que ha salido, en el yunque (15/12)
+	elif items.size() == 1:
 		t.decir("%s %s. Está en tu baúl: equípalo en el menú de personaje [C]." % [verbo, Game.escaparate.item_display_name(items[0])])
 	elif items.size() > 1:
 		var nombres: PackedStringArray = []

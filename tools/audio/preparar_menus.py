@@ -11,6 +11,7 @@
 # ============================================================
 import glob
 import os
+import subprocess
 import sys
 import wave
 
@@ -33,6 +34,7 @@ FR = 48000
 # tambien: otra carpeta de originales de la que coger trozos para el montaje.
 # cola:   segundos de desvanecido al final (lo normal es COLA_S); ademas no recorta lo que se apaga despacio.
 # junta:  0..1, cuanto se acercan lo flojo y lo fuerte antes del golpe (como mucho, +14 dB a lo flojo).
+# ritmo:  mas de 1 = el sonido entero en menos tiempo, sin cambiarle el tono (con ffmpeg).
 # sala:   dB de un eco corto de habitacion, para lo que termina demasiado seco.
 # fuera:  trozos de nombre de las tomas que NO entran.
 CLAVES = {
@@ -90,7 +92,22 @@ CLAVES = {
 			("#3-1797330644190", 0.25, 0.56, 0.02, -6, 45, 5000, 0.7), ("#1-1797330238244", 0.15, 0.80, 0, -6)],
 	]},
 	"inv_seleccionar": {"nivel": -29, "antes": 0.08},   # tocar un objeto para ver su ficha: el que mas se repite
+	# --- la tienda (las monedas venian en 7.000-11.000 Hz: se bajan para que pesen como oro)
+	"tienda_comprar": {"nivel": -24, "cola": 0.3, "tono": 0.75, "agudos": 4500, "ritmo": 1.5},
+	"tienda_vender": {"nivel": -24, "cola": 0.3, "tono": 0.7, "agudos": 4500, "ritmo": 1.4},
+	# --- los talleres
+	"taller_forjar": {"nivel": -22, "cola": 0.25},
+	"taller_reparar": {"nivel": -25, "cola": 0.2},
+	"taller_reparar_madera": {"nivel": -25, "cola": 0.2},
+	"taller_carpintero": {"nivel": -25, "cola": 0.25},
+	"taller_coser": {"nivel": -25, "cola": 0.25},
+	"taller_cocinar": {"nivel": -25, "cola": 0.35},
+	"taller_pocion": {"nivel": -25, "cola": 0.35},
+	"taller_temple": {"nivel": -25, "cola": 0.4},
+	"taller_lingote": {"nivel": -25, "cola": 0.15},
 }
+# Donde estan los originales de cada familia (lo demas, en "sonidos de los menus").
+CARPETAS = {"inv_": "sonidos del inventario", "tienda_": "sonidos de la tienda", "taller_": "sonidos de los talleres"}
 UMBRAL_DB = -38.0    # respecto al pico: por debajo de esto es silencio
 COLA_S = 0.06
 PICO_TECHO = 0.8
@@ -130,6 +147,13 @@ def cambiar_tono(x, k):
 	return np.interp(np.arange(0, len(x) - 1, k), np.arange(len(x)), x)
 
 
+def acelerar(x, k):
+	crudo = ["-f", "f32le", "-ar", str(FR), "-ac", "1"]
+	r = subprocess.run(["ffmpeg", "-v", "error", *crudo, "-i", "-", "-af", "atempo=%g" % k, *crudo, "-"],
+		input=x.astype("<f4").tobytes(), stdout=subprocess.PIPE, check=True)
+	return np.frombuffer(r.stdout, "<f4").astype(float)
+
+
 def ventanas(x, s):
 	n = int(FR * s)
 	return np.array([np.sqrt((x[i:i + n] ** 2).mean()) for i in range(0, max(1, len(x) - n + 1), n // 2)]), n // 2
@@ -138,6 +162,8 @@ def ventanas(x, s):
 def preparar(x, c):
 	if "tono" in c:
 		x = cambiar_tono(x, c["tono"])
+	if "ritmo" in c:
+		x = acelerar(x, c["ritmo"])
 	x = filtrar(x, alto=float(c.get("agudos", 0)))
 	env, paso = ventanas(x, 0.01)
 	golpe = int(env.argmax()) * paso
@@ -204,7 +230,8 @@ def main():
 	os.makedirs(DESTINO, exist_ok=True)
 	puestos = set()
 	for clave, c in CLAVES.items():
-		origen = os.path.join("sonidos del inventario", c.get("de", clave)) if clave.startswith("inv_") \
+		familia = next((f for f in CARPETAS if clave.startswith(f)), "")
+		origen = os.path.join(CARPETAS[familia], c.get("de", clave)) if familia \
 			else os.path.join("sonidos de los menus", "ui_" + clave)
 		rutas = [r for r in sorted(glob.glob(os.path.join(MATERIAL, origen, "*.wav")))
 				if not any(q in r for q in c.get("fuera", []))]
