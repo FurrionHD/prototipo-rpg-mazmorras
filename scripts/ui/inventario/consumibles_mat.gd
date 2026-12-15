@@ -3,6 +3,7 @@
 # (tema de inventory_menu.gd; llega a la capa por _menu)
 # ============================================================
 extends RefCounted
+const _Suena := preload("res://scripts/ui/inventario/sonidos_inv.gd")
 
 
 var _menu   # la capa que pinta (un Node: no cuenta referencias, no hay circulo)
@@ -122,7 +123,8 @@ func _preview_consumible(vb: VBoxContainer) -> void:
 	else:
 		var solo: PersonajeData = Game.grupo.lider()
 		var motivo: String = _menu.usar_inv._motivo_bloqueo(cons, solo) if a_alguien else ""
-		MenuScaffold._TPastillasModal.pastilla(vb, _menu.usar_inv._verbo_usar(cons), _on_usar.bind(cons), true, motivo == "")
+		_Suena.callar_si_usa(MenuScaffold._TPastillasModal.pastilla(vb, _menu.usar_inv._verbo_usar(cons), _on_usar.bind(cons), true,
+			motivo == ""), cons)
 		if motivo != "":
 			_menu._note(vb, motivo)
 		else:
@@ -140,7 +142,8 @@ func _preview_consumible(vb: VBoxContainer) -> void:
 
 
 func _on_usar(cons: ConsumableData, pj: PersonajeData = null) -> void:
-	await Game.consumo.usar_consumible(cons, pj)   # poción -> se la bebe 'pj'; grimorio -> se estudia
+	var ok: bool = await Game.consumo.usar_consumible(cons, pj)   # poción -> se la bebe 'pj'; grimorio -> se estudia
+	_Suena.usar(cons, ok)
 	if not is_instance_valid(_menu) or not _menu.is_inside_tree():   # la piedra de retorno cierra el menu
 		return
 	_menu._rebuild()

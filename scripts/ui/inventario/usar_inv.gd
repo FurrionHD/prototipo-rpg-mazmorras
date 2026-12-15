@@ -3,6 +3,7 @@
 # (tema de inventory_menu.gd; llega a la capa por _menu)
 # ============================================================
 extends RefCounted
+const _Suena := preload("res://scripts/ui/inventario/sonidos_inv.gd")
 
 const HudEstilo = preload("res://scripts/ui/hud_estilo.gd")
 const Mod = preload("res://scripts/ui/inventory_menu.gd")
@@ -208,9 +209,13 @@ func _pintar_modal_usar() -> void:
 			_menu.filtros_inv._cerrar_modal_barra()
 	# UN GRIMORIO SE PREGUNTA ANTES (decision del usuario, 21/09/2026): se gasta y no hay vuelta atras, y
 	# ya se perdio uno por pulsar con el personaje equivocado elegido.
-	MenuScaffold._TPastillasModal.pastilla(m["acciones"], _verbo_usar(c),
+	var b: Button = MenuScaffold._TPastillasModal.pastilla(m["acciones"], _verbo_usar(c),
 		(func(): _confirmar_grimorio(c, pj, usar)) if c.es_grimorio() else usar,
 		true, motivo == "" and quedan > 0)
+	if c.es_grimorio():
+		b.set_meta(&"sonido_menu", "pulsar")   # solo abre la pregunta: el libro suena al decir que si
+	else:
+		_Suena.callar_si_usa(b, c)
 
 
 # ¿Seguro? Solo para los grimorios: dice QUIEN va a aprender QUE, que es justo lo que fallo.
@@ -226,7 +231,7 @@ func _confirmar_grimorio(c: ConsumableData, pj: PersonajeData, al_aceptar: Calla
 	l.add_theme_color_override("font_color", Color(0.9, 0.92, 0.96))
 	vb.add_child(l)
 	MenuScaffold._TPastillasModal.pastilla(m["acciones"], "No, volver", _pintar_modal_usar, false)
-	MenuScaffold._TPastillasModal.pastilla(m["acciones"], "Sí, que lo aprenda", al_aceptar)
+	_Suena.callar(MenuScaffold._TPastillasModal.pastilla(m["acciones"], "Sí, que lo aprenda", al_aceptar))
 
 
 # LA FRANJA DE MOTIVO, sobre los botones. Roja si impide usarlo, ambar si solo avisa. Va pegada al

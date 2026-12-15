@@ -281,6 +281,8 @@ func _cerrar() -> void:
 
 func _set_open(open: bool) -> void:
 	_construir()
+	if open != _root.visible:
+		Sonido.menus.pedir("inv_abrir" if open else "inv_cerrar")
 	_root.visible = open
 	if open:
 		Game.menus_juego.abrir_menu(self)    # para el mundo entero: nada de que te embosquen con la bolsa abierta
@@ -566,6 +568,7 @@ func _piezas_stacks(stacks: Array) -> Array:
 
 func _pick(i: int) -> void:
 	_sel = i
+	Sonido.menus.pedir("inv_seleccionar")
 	# EL ATAJO DEL CLIC: la rejilla pintada ya es la de _stacks, asi que basta con marcar la celda y repintar la
 	# ficha. Volver por _rebuild agrupaba, ordenaba y rotulaba la pestaña entera para nada (Materiales con el baul
 	# real: 702 montones de 18.000 materiales, 23 ms por clic).

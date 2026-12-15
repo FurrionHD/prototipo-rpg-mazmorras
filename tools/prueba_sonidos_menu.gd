@@ -6,6 +6,7 @@ extends Node
 
 const Pastillas := preload("res://scripts/ui/scaffold/pastillas_modal.gd")
 const Piezas := preload("res://scripts/ui/scaffold/piezas_menu.gd")
+const Suena := preload("res://scripts/ui/inventario/sonidos_inv.gd")
 var _mal: int = 0
 
 
@@ -27,8 +28,35 @@ func _espera(que: String, gesto: Callable, quiero: Array) -> void:
 	print("%s %-34s %s%s" % ["ok " if bien else "MAL", que, hay, "" if bien else "  queria %s" % [quiero]])
 
 
+# Con cosas de verdad: una pocion que se bebe, un arma y dos armaduras.
+func _inventario(bolsa: Node) -> void:
+	await _espera("tocar un objeto", func(): bolsa._pick(0), ["inv_seleccionar"])
+	await _espera("ordenar", func(): bolsa.orden_inv._pulsa_criterio(0), ["inv_ordenar"])
+	var pocion := ConsumableData.new()
+	pocion.nombre = "Poción de prueba"
+	Game.consumables[pocion] = 2
+	var pj: PersonajeData = Game.grupo.lider()
+	pj.current_hp = 1.0
+	await _espera("beber", func(): bolsa.consumibles_mat._on_usar(pocion, pj), ["inv_beber"])
+	pj.current_hp = Game.numeros_jugador.player_max_hp(pj)
+	await _espera("beber sin falta", func(): bolsa.consumibles_mat._on_usar(pocion, pj), ["no"])
+	var plato := ConsumableData.new()
+	plato.es_comida = true
+	var casco := ArmorData.new()
+	casco.tipo = ArmorData.Tipo.PLACAS
+	var cuero := ArmorData.new()
+	cuero.tipo = ArmorData.Tipo.CUERO
+	var arma := WeaponData.new()
+	for caso in [["ponerse placas", casco, null, "inv_pesada"], ["ponerse cuero", cuero, casco, "inv_ligera"],
+			["quitarse placas", null, casco, "inv_quitar_pesada"], ["quitarse cuero", null, cuero, "inv_quitar"],
+			["ponerse un arma", arma, null, "inv_arma"], ["quitarse un arma", null, arma, "inv_quitar"]]:
+		await _espera(caso[0], func(): Suena.equipo(caso[1], caso[2]), [caso[3]])
+
+
 func _probar() -> void:
-	for c in ["abrir", "cerrar", "pulsar", "pestana", "confirmar", "no", "interruptor", "aviso"]:
+	for c in ["abrir", "cerrar", "pulsar", "pestana", "confirmar", "no", "interruptor", "aviso", "inv_abrir", "inv_cerrar",
+			"inv_seleccionar", "inv_beber", "inv_comer", "inv_leer", "inv_arma", "inv_pesada", "inv_ligera", "inv_quitar",
+			"inv_quitar_pesada", "inv_ordenar"]:
 		if Sonido.menus._versiones(c).is_empty():
 			_mal += 1
 			print("MAL sin ficheros: ", c)
@@ -82,7 +110,8 @@ func _probar() -> void:
 	await _espera("boton apagado", func(): get_viewport().push_input(clic, true), ["no"])
 	var bolsa = load("res://scripts/ui/inventory_menu.gd").new()
 	add_child(bolsa)
-	await _espera("abrir la bolsa", func(): bolsa._set_open(true), ["abrir"])
-	await _espera("cerrar la bolsa", func(): bolsa._cerrar(), ["cerrar"])
+	await _espera("abrir la bolsa", func(): bolsa._set_open(true), ["inv_abrir"])
+	await _inventario(bolsa)
+	await _espera("cerrar la bolsa", func(): bolsa._cerrar(), ["inv_cerrar"])
 	print("TODO BIEN" if _mal == 0 else "FALLOS: %d" % _mal)
 	get_tree().quit(1 if _mal > 0 else 0)

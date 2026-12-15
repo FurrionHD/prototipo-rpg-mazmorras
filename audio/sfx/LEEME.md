@@ -109,3 +109,5 @@ También suenan en el mapa:
 Salen de `material/sonidos de los menus/ui_<clave>/` con `python tools/audio/preparar_menus.py` (ahí está su
 mezcla, en `CLAVES`). Los hace sonar `scripts/core/sonidos_menu.gd`: los botones se enganchan solos y un sonido
 propio se pide con `Sonido.menus.pedir("clave")`. Prueba: `tools/prueba_sonidos_menu.tscn`.
+Los del inventario (`ui_inv_*`) salen de `material/sonidos del inventario/`; qué suena con cada cosa está en
+`scripts/ui/inventario/sonidos_inv.gd`. Para escuchar cambios sin tocar el juego: `preparar_menus.py <carpeta>`.

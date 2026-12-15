@@ -251,4 +251,4 @@ func _confirmar_robo(item: Resource, al_aceptar: Callable) -> void:
 	MenuScaffold._TPastillasModal.pastilla(m["acciones"], "Cancelar", _menu.paginas_pj._cerrar_modal, false)
 	MenuScaffold._TPastillasModal.pastilla(m["acciones"], "Sí, quitárselo", func():
 		_menu.paginas_pj._cerrar_modal()
-		al_aceptar.call())
+		al_aceptar.call()).set_meta(&"sonido_menu", "")   # suena la pieza al ponersela

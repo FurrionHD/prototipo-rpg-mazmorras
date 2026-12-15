@@ -3,6 +3,7 @@
 # (tema de character_menu.gd; llega a la capa por _menu)
 # ============================================================
 extends RefCounted
+const _Suena := preload("res://scripts/ui/inventario/sonidos_inv.gd")
 
 const HudEstilo = preload("res://scripts/ui/hud_estilo.gd")
 const RetratoPieza = preload("res://scripts/ui/retrato_pieza.gd")
@@ -261,6 +262,9 @@ func _cambiar_arma() -> void:
 	var eq: Button = MenuScaffold._TPastillasModal.pastilla(fila,
 		"Desequipar" if _cand_equipado() else "Equipar", _equipar, true, puede)
 	eq.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# Si lo lleva otro, primero se pregunta y eso si es un boton normal.
+	if _cand_equipado() or _menu.armadura_desarrollo._quien_lleva(item) == null:
+		_Suena.callar(eq)
 	# "Volver" y no "Cancelar": equipar ya no saca de aqui, asi que lo puesto se queda puesto y este
 	# boton no deshace nada, solo sale.
 	var ca: Button = MenuScaffold._TPastillasModal.pastilla(fila, "Volver", _cancelar_cambio, false)
@@ -366,6 +370,7 @@ func _equipar() -> void:
 	var slot: String = Mod._TArmaduraDesarrollo.ARMOR_SLOTS[clampi(_menu._sel, 0, 4)]
 	var es_main: bool = (_menu._sel == 0)
 	# Si lo lleva otro, se pregunta antes: el modal llama a esto solo si dices que si.
+	var viejo: Resource = _equipado()
 	_menu.armadura_desarrollo._confirmar_robo(elegido, func():
 		if es_armadura:
 			await Net.ficha.hacer("ficha.equipar_armadura", [slot, elegido, _menu._pj()])   # (04/12) lo hace la sala
@@ -373,6 +378,7 @@ func _equipar() -> void:
 			await Net.ficha.hacer("ficha.equipar_arma", [elegido, _menu._pj()])
 		else:
 			await Net.ficha.hacer("ficha.equipar_secundaria", [elegido, _menu._pj()])
+		_Suena.equipo(elegido, viejo)
 		if not is_instance_valid(_menu) or not _menu.is_inside_tree():
 			return
 		# SE QUEDA EN CAMBIAR: aqui se equipa pieza a pieza (casco, luego guantes...) y echarte a la

@@ -263,6 +263,7 @@ func _pulsa_criterio(i: int) -> void:
 	var crit: Array = _criterios_orden()
 	if i < 0 or i >= crit.size():
 		return
+	Sonido.menus.pedir("inv_ordenar")
 	var o: Dictionary = _orden_actual()
 	var campo: String = String(crit[i]["campo"])
 	# EL MISMO criterio otra vez = darle la vuelta. Uno nuevo empieza siempre de mayor a menor, que

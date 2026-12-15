@@ -39,6 +39,7 @@ var _voces: Array[AudioStreamPlayer] = []
 var _cache: Dictionary = {}       # clave -> Array[AudioStream]
 var _ultima: Dictionary = {}      # clave -> version que sono la ultima vez, para no repetirla
 var _pedido: String = ""
+var _azar := RandomNumberGenerator.new()   # el SUYO: gastando del comun, un clic cambiaba las tiradas de la pelea
 var _ms_barra: int = 0
 var _ms_ultimo: int = -9999
 var sonados: Array[String] = []   # los ultimos, para las pruebas
@@ -91,9 +92,9 @@ func _soltar_pedido() -> void:
 	var v: Array = _versiones(clave)
 	if v.is_empty():
 		return
-	var i: int = randi() % v.size()
+	var i: int = _azar.randi() % v.size()
 	if v.size() > 1 and i == int(_ultima.get(clave, -1)):
-		i = (i + 1 + randi() % (v.size() - 1)) % v.size()
+		i = (i + 1 + _azar.randi() % (v.size() - 1)) % v.size()
 	_ultima[clave] = i
 	var voz: AudioStreamPlayer = _voces[0]
 	for p in _voces:
@@ -102,7 +103,7 @@ func _soltar_pedido() -> void:
 			break
 	var baile: float = float(BAILE.get(clave, 0.0))
 	voz.stream = v[i]
-	voz.pitch_scale = randf_range(1.0 - baile, 1.0 + baile)
+	voz.pitch_scale = _azar.randf_range(1.0 - baile, 1.0 + baile)
 	voz.play()
 	_ms_ultimo = Time.get_ticks_msec()
 	sonados.append(clave)

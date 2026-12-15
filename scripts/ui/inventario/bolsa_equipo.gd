@@ -3,6 +3,7 @@
 # (tema de inventory_menu.gd; llega a la capa por _menu)
 # ============================================================
 extends RefCounted
+const _Suena := preload("res://scripts/ui/inventario/sonidos_inv.gd")
 
 
 var _menu   # la capa que pinta (un Node: no cuenta referencias, no hay circulo)
@@ -142,11 +143,12 @@ func _preview_mochila(vb: VBoxContainer) -> void:
 		_menu._note(vb, m.descripcion)
 
 	vb.add_child(HSeparator.new())
-	MenuScaffold._TPastillasModal.pastilla(vb, "Quitar" if puesta else "Equipar", func():
+	_Suena.callar(MenuScaffold._TPastillasModal.pastilla(vb, "Quitar" if puesta else "Equipar", func():
 		await Net.ficha.hacer("ficha.equipar_mochila", [null if puesta else m])   # (04/12) lo hace la sala
+		_Suena.equipo(null if puesta else m, m)
 		if not is_instance_valid(_menu) or not _menu.is_inside_tree():
 			return
-		_menu._rebuild(), not puesta, Game.en_pueblo())
+		_menu._rebuild(), not puesta, Game.en_pueblo()))
 	if not Game.en_pueblo():
 		_menu._note(vb, "El equipo solo se puede cambiar en el pueblo.")
 	if puesta:
@@ -276,14 +278,15 @@ func _preview_herramienta(vb: VBoxContainer) -> void:
 		_menu._note(vb, t.descripcion)
 
 	vb.add_child(HSeparator.new())
-	MenuScaffold._TPastillasModal.pastilla(vb, "Quitar" if puesta else "Equipar", func():
+	_Suena.callar(MenuScaffold._TPastillasModal.pastilla(vb, "Quitar" if puesta else "Equipar", func():
 		if puesta:
 			await Net.ficha.hacer("utiles.desequipar_herramienta", [int(t.tipo)])
 		else:
 			await Net.ficha.hacer("utiles.equipar_herramienta", [t])
+		_Suena.equipo(null if puesta else t, t)
 		if not is_instance_valid(_menu) or not _menu.is_inside_tree():
 			return
-		_menu._rebuild(), not puesta, Game.en_pueblo())
+		_menu._rebuild(), not puesta, Game.en_pueblo()))
 	if not Game.en_pueblo():
 		_menu._note(vb, "El equipo solo se puede cambiar en el pueblo.")
 	if puesta:
