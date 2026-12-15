@@ -20,6 +20,8 @@ vendrán en las siguientes.
 ## 🧱 Refinar, cocinar y hacer pociones
 
 - Lo que sacas cae en medio del taller, con cuántas unidades son. No tapa los botones: puedes seguir haciendo más.
+- Primero se oye el trabajo y después **cada pieza al caer en la mesa**, con su sonido: metal, madera, cuero, cristal o plato.
+- **Un clic** y te saltas la espera.
 
 ## 🔊 Sonidos
 
