@@ -2,6 +2,35 @@
 
 ---
 
+# v0.16.1
+
+**Empiezan a llegar los sonidos, y fabricar ya es un momento.** Faltan sonidos todavía (los de los enemigos, entre otros):
+vendrán en las siguientes.
+
+## 🔨 Fabricar una pieza
+
+- **Forjar, trabajar la madera y coser tienen su propia escena**: el yunque, el banco de carpintero y la mesa de costura.
+- **Cada rareza da un golpe más.** Después de los golpes de siempre cae uno por cada rareza que sube, con su color y más
+  fuerte que el anterior. Hasta que el último no cae, no sabes qué te ha salido.
+- La pieza se carga de luz, sube y se enseña con su nombre, su rareza y lo que da. Las más raras suenan distinto, y la
+  prístina tiene su propio sonido.
+- Si haces varias a la vez, sale la mejor en grande y debajo cuántas hay de cada rareza.
+- **Clic, Intro, Espacio o Esc** para saltarla.
+
+## 🧱 Refinar, cocinar y hacer pociones
+
+- Lo que sacas cae en medio del taller, con cuántas unidades son. No tapa los botones: puedes seguir haciendo más.
+
+## 🔊 Sonidos
+
+- **Menús**: abrir, cerrar, pulsar, cambiar de pestaña, confirmar y los avisos.
+- **Inventario**: abrir la mochila, ordenar, beber, comer, leer, y equipar o quitar cada tipo de pieza.
+- **Tienda**: comprar y vender.
+- **Talleres**: forjar, fundir, coser, cepillar, cocinar, mezclar, mejorar, reparar, grabar runas y aprender en el árbol de
+  habilidades.
+
+---
+
 # v0.16.0
 
 **Versión para cazar fallos.** Está todo lo que hay hasta ahora menos los sonidos, que vienen en la siguiente. Si algo se
