@@ -257,7 +257,7 @@ func _pintar_ficha() -> void:
 	var botones := HBoxContainer.new()
 	botones.alignment = BoxContainer.ALIGNMENT_END
 	_acciones.add_child(botones)
-	MenuScaffold._TPastillasModal.pastilla(botones, "Comprar", func(): _comprar(md), true, Game.tienda.puede_pagar(precio))
+	MenuScaffold._TPastillasModal.pastilla(botones, "Comprar", func(): _comprar(md), true, Game.tienda.puede_pagar(precio)).set_meta(&"sonido_menu", "")
 
 
 const TOPE := 99
@@ -269,6 +269,7 @@ func _comprar(md: MaterialData) -> void:
 	if not is_inside_tree():
 		return
 	var cobrado: int = int(r["res"]) if bool(r.get("ok", false)) else 0
+	Sonido.menus.pedir("tienda_comprar" if cobrado > 0 else "no")
 	if cobrado <= 0:
 		_aviso.add_theme_color_override("font_color", Color(0.9, 0.5, 0.5))
 		_aviso.text = _Avisos.texto(r, "para %s ×%d" % [md.nombre, n])

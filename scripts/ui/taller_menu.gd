@@ -543,7 +543,9 @@ func titulo_seccion(txt: String) -> void:
 	_titulo_seccion.text = txt
 
 
-func decir(txt: String, ok: bool = true) -> void:
+# 'suena': lo que suena si ha salido bien (ver taller/sonidos_taller.gd); los botones que acaban aqui van callados.
+func decir(txt: String, ok: bool = true, suena: String = "") -> void:
+	Sonido.menus.pedir(suena if ok else "no")
 	_aviso = txt
 	_aviso_ok = ok
 

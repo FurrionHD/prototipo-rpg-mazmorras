@@ -10,6 +10,8 @@
 # ============================================================
 extends RefCounted
 
+const SonidosTaller = preload("res://scripts/ui/taller/sonidos_taller.gd")
+
 const SLOT_NOMBRES := {"main": "Arma principal", "off": "Secundaria", "casco": "Casco",
 	"pecho": "Pecho", "manos": "Manos", "pantalones": "Pantalones", "botas": "Botas"}
 
@@ -91,23 +93,23 @@ func _pie(pj: PersonajeData, p: Dictionary) -> void:
 	if not p.is_empty():
 		var precio: int = Game.desgaste.precio_reparar(String(p["slot"]), pj)
 		MenuScaffold._TPastillasModal.pastilla(vb, "Reparar  ·  %d monedas" % precio if precio > 0 else "Está a punto",
-			func() -> void: _reparar(String(p["slot"]), pj), true, precio > 0 and Game.tienda.puede_pagar(precio))
+			func() -> void: _reparar(String(p["slot"]), pj, p["item"]), true, precio > 0 and Game.tienda.puede_pagar(precio)).set_meta(&"sonido_menu", "")
 	var suyo: int = Game.desgaste.precio_reparar_todo(pj)
 	MenuScaffold._TPastillasModal.pastilla(vb, "Todo lo de %s  ·  %d monedas" % [pj.nombre, suyo] if suyo > 0
 		else "%s está a punto" % pj.nombre,
-		func() -> void: _reparar_todo(pj), false, suyo > 0 and Game.tienda.puede_pagar(suyo))
+		func() -> void: _reparar_todo(pj), false, suyo > 0 and Game.tienda.puede_pagar(suyo)).set_meta(&"sonido_menu", "")
 	var total: int = Game.desgaste.precio_reparar_todo()
 	MenuScaffold._TPastillasModal.pastilla(vb, "Todo el grupo  ·  %d monedas" % total if total > 0
 		else "Todo el grupo está a punto",
-		func() -> void: _reparar_todo(null), false, total > 0 and Game.tienda.puede_pagar(total))
+		func() -> void: _reparar_todo(null), false, total > 0 and Game.tienda.puede_pagar(total)).set_meta(&"sonido_menu", "")
 
 
-func _reparar(slot: String, pj: PersonajeData) -> void:
+func _reparar(slot: String, pj: PersonajeData, pieza: Resource) -> void:
 	var ok: bool = await Net.ficha.hacer("desgaste.reparar_slot", [slot, pj])   # (04/12) lo hace la sala
 	if not is_instance_valid(t) or not t.is_inside_tree():   # se cerro mientras contestaba la sala: ya esta hecho
 		return
 	if ok:
-		t.decir("Reparada. Como nueva.")
+		t.decir("Reparada. Como nueva.", true, SonidosTaller.reparar(pieza))
 	else:
 		t.decir("No te llega para repararla.", false)
 	t.rebuild()
@@ -119,7 +121,7 @@ func _reparar_todo(pj: PersonajeData) -> void:
 	if not is_instance_valid(t) or not t.is_inside_tree():   # se cerro mientras contestaba la sala: ya esta hecho
 		return
 	if gastado > 0:
-		t.decir("%s reparado por %d monedas." % ["Equipo de " + pj.nombre if pj != null else "Equipo del grupo", gastado])
+		t.decir("%s reparado por %d monedas." % ["Equipo de " + pj.nombre if pj != null else "Equipo del grupo", gastado], true, "taller_reparar")
 	else:
 		t.decir("No te llega para repararlo todo.", false)
 	t.rebuild()

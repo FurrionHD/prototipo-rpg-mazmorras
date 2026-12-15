@@ -14,6 +14,8 @@
 # ============================================================
 extends RefCounted
 
+const SonidosTaller = preload("res://scripts/ui/taller/sonidos_taller.gd")
+
 const LADO_CELDA_COSTE := 48.0
 
 # Las ranuras del filtro, con su icono. Las mochilas y las herramientas solo en Deshacer: no se mejoran.
@@ -229,7 +231,7 @@ func _ficha(vb: VBoxContainer) -> void:
 			txt = "Te falta material"
 	var pie: VBoxContainer = t.acciones()
 	pie.add_child(HSeparator.new())
-	MenuScaffold._TPastillasModal.pastilla(pie, txt, func() -> void: _mejorar(item, cat_sel), true, puede)
+	MenuScaffold._TPastillasModal.pastilla(pie, txt, func() -> void: _mejorar(item, cat_sel), true, puede).set_meta(&"sonido_menu", "")
 
 
 # Un COSTE en su celda: el material, cuanto pide y cuanto tienes (en rojo si no llega).
@@ -301,7 +303,7 @@ func _farol(vb: VBoxContainer, item: Resource, nucleo: MaterialData, al_tope: bo
 		txt = "Mejorar  →  %s casillas" % StatusEffects._TTextosEstado.num(snappedf(luego, 0.1)) if puede else "Te falta material o alguno de los dos núcleos"
 	var pie: VBoxContainer = t.acciones()
 	pie.add_child(HSeparator.new())
-	MenuScaffold._TPastillasModal.pastilla(pie, txt, func() -> void: _mejorar(item, Upgrades.LUMINOSIDAD), true, puede)
+	MenuScaffold._TPastillasModal.pastilla(pie, txt, func() -> void: _mejorar(item, Upgrades.LUMINOSIDAD), true, puede).set_meta(&"sonido_menu", "")
 
 
 static func categorias(item: Resource) -> Array:
@@ -333,9 +335,9 @@ func _mejorar(item: Resource, cat: String) -> void:
 		return
 	if ok:
 		if cat == Upgrades.LUMINOSIDAD:
-			t.decir("El %s alumbra más: %s casillas." % [str(item.get("nombre")).to_lower(), StatusEffects._TTextosEstado.num(snappedf(Game.utiles.radio_lampara(), 0.1))])
+			t.decir("El %s alumbra más: %s casillas." % [str(item.get("nombre")).to_lower(), StatusEffects._TTextosEstado.num(snappedf(Game.utiles.radio_lampara(), 0.1))], true, SonidosTaller.mejorar(item))
 		else:
-			t.decir("%s ahora es %s." % [Upgrades.cat_nombre(cat), Game.escaparate.item_display_name(item)])
+			t.decir("%s ahora es %s." % [Upgrades.cat_nombre(cat), Game.escaparate.item_display_name(item)], true, SonidosTaller.mejorar(item))
 	else:
 		t.decir("No se ha podido mejorar.", false)
 	t.rebuild()

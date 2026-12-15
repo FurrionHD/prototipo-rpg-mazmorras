@@ -17,7 +17,12 @@
 # ============================================================
 extends RefCounted
 
+const AnimSalida = preload("res://scripts/ui/taller/anim_salida.gd")
+
 enum Que { FUNDIR, CHAPAS, HEBILLAS, TABLONES, CARBON, FLECHAS, VIROTES }
+# Lo que no esta aqui, se funde.
+const SUENA := {Que.CHAPAS: "taller_forjar", Que.HEBILLAS: "taller_forjar", Que.TABLONES: "taller_carpintero",
+	Que.FLECHAS: "taller_carpintero", Que.VIROTES: "taller_carpintero"}
 
 const LADO_CELDA_ALMACEN := 64.0
 
@@ -310,7 +315,7 @@ func _pie(que: int, s: Dictionary, salen: int) -> void:
 	# El tope de las tandas tambien lo ponen los tablones (municion).
 	if _es_municion(que):
 		salen = mini(salen, Game.materiales_taller.tablones_para_municion(s["mat"] as MaterialData))
-	MenuScaffold._TPastillasModal.pastilla(vb, _verbo(que), func() -> void: refinar(que, s), true, salen > 0)
+	MenuScaffold._TPastillasModal.pastilla(vb, _verbo(que), func() -> void: refinar(que, s), true, salen > 0).set_meta(&"sonido_menu", "")
 
 
 # Cuantas piezas salen por tanda: una en los refinados, un puñado en la municion.
@@ -344,8 +349,8 @@ func refinar(que: int, s: Dictionary) -> void:
 	if not is_instance_valid(t) or not t.is_inside_tree():   # se cerro mientras contestaba la sala: ya esta hecho
 		return
 	if n > 0:
-		t.decir("Sacas %d × %s de calidad %s." % [n, (s["destino"] as MaterialData).nombre.to_lower(),
-			t.cal_txt(cal).to_lower()])
+		t.decir("", true, String(SUENA.get(que, "taller_fundir")))
+		AnimSalida.lanzar(t._root, s["sale"], n, "Calidad: %s" % t.cal_txt(cal).to_lower())   # lo que sale (15/12)
 	else:
 		t.decir(Net.ficha.motivo() if Net.ficha.motivo() != "" else "No te llega el material.", false)
 	# El montón se ha encogido (o ha desaparecido): la cantidad vuelve a 1.

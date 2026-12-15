@@ -31,7 +31,7 @@ FR = 48000
 #          (silencio negativo = el siguiente entra antes de que acabe este)
 #          y, si hace falta, los Hz por debajo de los que se quitan graves y por encima de los que se quitan agudos; y el tono).
 # de:     usa los originales de esa otra clave.
-# tambien: otra carpeta de originales de la que coger trozos para el montaje.
+# tambien: otra carpeta (o una lista) de originales de la que coger trozos para el montaje.
 # cola:   segundos de desvanecido al final (lo normal es COLA_S); ademas no recorta lo que se apaga despacio.
 # junta:  0..1, cuanto se acercan lo flojo y lo fuerte antes del golpe (como mucho, +14 dB a lo flojo).
 # ritmo:  mas de 1 = el sonido entero en menos tiempo, sin cambiarle el tono (con ffmpeg).
@@ -97,14 +97,62 @@ CLAVES = {
 	"tienda_vender": {"nivel": -24, "cola": 0.3, "tono": 0.7, "agudos": 4500, "ritmo": 1.4},
 	# --- los talleres
 	"taller_forjar": {"nivel": -22, "cola": 0.25},
+	# EL METAL QUE CAE Y EL LINGOTE QUE SALE, en un solo sonido.
+	"taller_fundir": {"nivel": -25, "cola": 0.2, "tambien": ["sonidos de los talleres/taller_lingote"], "montaje": [
+		[("p_#1-1797332331015", 0.08, 1.00, -0.12, -3), ("down__#2-1797333056841", 0.12, 0.70, 0, 2)],
+		[("p_#2-1797332331016", 0.10, 1.00, -0.12, -3), ("down__#2-1797333074248", 0.06, 0.60, 0, 2)],
+		[("p_#4-1797332351248", 0.10, 1.00, -0.12, -3), ("down__#3-1797333074248", 0.10, 0.65, 0, 2)],
+	]},
+	# MEJORAR: el trabajo segun la pieza y, al final, el mismo brillo en todas (el nucleo que se mete).
+	"taller_mejorar": {"nivel": -25, "cola": 0.4, "agudos": 7000, "tambien": ["sonidos del inventario/inv_leer"], "montaje": [
+		[("#1-1797332451777", 0.04, 0.62, -0.30, 0), ("shimm_#2", 0.10, 1.40, 0, 0, 200, 6000)], [("#1-1797332472436", 0.0, 0.55, -0.28, 0), ("shimm_#2", 0.10, 1.40, 0, 0, 200, 6000)],
+		[("#2-1797332451777", 0.15, 0.80, -0.30, 0), ("shimm_#2", 0.10, 1.40, 0, 0, 200, 6000)], [("#4-1797332472438", 0.10, 0.75, -0.30, 0), ("shimm_#2", 0.10, 1.40, 0, 0, 200, 6000)],
+	]},
+	"taller_mejorar_madera": {"nivel": -26, "cola": 0.4, "tambien": ["sonidos del inventario/inv_leer"], "montaje": [
+		[("fin_#1", 0.10, 1.00, -0.35, 0), ("shimm_#2", 0.10, 1.40, 0, 0, 200, 6000)], [("fin_#2", 0.10, 1.00, -0.35, 0), ("shimm_#2", 0.10, 1.40, 0, 0, 200, 6000)], [("fin_#3", 0.10, 1.00, -0.35, 0), ("shimm_#2", 0.10, 1.40, 0, 0, 200, 6000)],
+	]},
+	"taller_mejorar_arco": {"nivel": -24, "cola": 0.4, "de": "taller_mejorar_madera", "tambien": ["sonidos del inventario/inv_leer"], "montaje": [
+		[("fin_#1", 0.30, 1.04, -0.02, -5), ("fin_#1", 1.06, 1.44, -0.28, 2), ("shimm_#2", 0.10, 1.40, 0, 0, 200, 6000)],
+		[("fin_#2", 0.30, 1.04, -0.02, -5), ("fin_#2", 1.06, 1.44, -0.28, 2), ("shimm_#2", 0.10, 1.40, 0, 0, 200, 6000)],
+	]},
+	"taller_mejorar_metal": {"nivel": -25, "cola": 0.4, "de": "taller_forjar", "tambien": ["sonidos del inventario/inv_leer"], "montaje": [
+		[("#1-1797331973536", 0.0, 0.60, -0.18, 0, 250, 8000, 1.12), ("#3-1797331991338", 0.0, 0.80, -0.30, 2, 250, 8000, 1.12), ("shimm_#2", 0.10, 1.40, 0, -3, 200, 6000)],
+		[("#3-1797332022560", 0.0, 0.60, -0.18, 0, 250, 8000, 1.1), ("#4-1797332022560", 0.0, 0.80, -0.30, 2, 250, 8000, 1.1), ("shimm_#2", 0.10, 1.40, 0, -3, 200, 6000)],
+	]},
 	"taller_reparar": {"nivel": -25, "cola": 0.2},
 	"taller_reparar_madera": {"nivel": -25, "cola": 0.2},
 	"taller_carpintero": {"nivel": -25, "cola": 0.25},
 	"taller_coser": {"nivel": -25, "cola": 0.25},
+	# LOS GOLPES DE RAREZA de esos dos talleres, sueltos (anim_rareza.gd): el mazazo, mas grave que el martillito de reparar,
+	# y el tiron que aprieta la costura.
+	"taller_mazo": {"nivel": -23, "cola": 0.15, "antes": 0.02, "de": "taller_reparar_madera", "montaje": [
+		[("#1-1797332717345", 0.50, 0.85, 0, 0, 60, 5000, 0.68)], [("#1-1797332717345", 0.90, 1.25, 0, 0, 60, 5000, 0.68)],
+		[("#2-1797332738906", 0.45, 0.82, 0, 0, 60, 5000, 0.68)], [("#2-1797332738906", 0.93, 1.28, 0, 0, 60, 5000, 0.68)],
+	]},
+	"taller_cepillo": {"nivel": -25, "cola": 0.12, "montaje": [   # UNA pasada, sin el silencio de delante
+		[("#1-1797336674038", 0.15, 0.74, 0, 0)], [("#2-1797336691095", 0.22, 0.78, 0, 0)],
+	]},
+	"taller_tiron": {"nivel": -23, "cola": 0.08, "antes": 0.02, "de": "taller_coser", "montaje": [
+		[("#1-1797333303688", 1.24, 1.44, 0, 0, 90, 7000, 0.85)], [("#2-1797333303688", 1.24, 1.44, 0, 0, 90, 7000, 0.85)],
+		[("#3-1797333303689", 1.24, 1.44, 0, 0, 90, 7000, 0.85)],
+	]},
 	"taller_cocinar": {"nivel": -25, "cola": 0.35},
 	"taller_pocion": {"nivel": -25, "cola": 0.35},
+	# Se graba la runa (una pasada de la piedra de afilar, mas grave y sin agudos: suena a cincel en piedra) y se enciende.
+	"taller_runa": {"nivel": -24, "cola": 0.45, "tambien": "sonidos de los talleres/taller_mejorar", "montaje": [
+		[("#1-1797332451777", 0.05, 0.46, -0.14, -7, 200, 3200, 0.75), ("#1-1797333785541", 0.05, 1.48, 0, 0, 70)],
+		[("#1-1797332472436", 0.02, 0.40, -0.12, -7, 200, 3200, 0.75), ("#2-1797333765430", 0.0, 1.48, 0, 0, 70)],
+		[("#4-1797332472438", 0.18, 0.62, -0.12, -7, 200, 3200, 0.75), ("#3-1797333765431", 0.0, 1.48, 0, 0, 70)],
+		[("#1-1797332451777", 0.05, 0.46, -0.14, -7, 200, 3200, 0.75), ("#4-1797333785543", 0.05, 1.48, 0, 0, 70)],
+	]},
+	"taller_arbol": {"nivel": -24, "cola": 0.45},   # desbloquear un nodo del arbol de habilidades
 	"taller_temple": {"nivel": -25, "cola": 0.4},
-	"taller_lingote": {"nivel": -25, "cola": 0.15},
+	# EL FOGONAZO DE LAS MAS RARAS (anim_crear.gd): solo el golpe; la subida la pone el brillo de la meditacion.
+	"taller_brillo_legendario": {"nivel": -20, "cola": 0.6, "antes": 0.11},
+	# casi todo lo suyo esta por debajo de 200 Hz: se aligera el fondo para que un altavoz normal tambien lo oiga
+	"taller_brillo_mitico": {"nivel": -18, "cola": 0.6, "antes": 0.11, "bajo": 110},
+	# el coro: crece durante 1,2 s, asi que no lleva golpe; con sala, que se quede flotando al apagarse
+	"taller_brillo_pristino": {"nivel": -19, "cola": 0.6, "sala": -5},
 }
 # Donde estan los originales de cada familia (lo demas, en "sonidos de los menus").
 CARPETAS = {"inv_": "sonidos del inventario", "tienda_": "sonidos de la tienda", "taller_": "sonidos de los talleres"}
@@ -164,7 +212,7 @@ def preparar(x, c):
 		x = cambiar_tono(x, c["tono"])
 	if "ritmo" in c:
 		x = acelerar(x, c["ritmo"])
-	x = filtrar(x, alto=float(c.get("agudos", 0)))
+	x = filtrar(x, float(c.get("bajo", 45)), float(c.get("agudos", 0)))
 	env, paso = ventanas(x, 0.01)
 	golpe = int(env.argmax()) * paso
 	if "previo" in c:
@@ -238,7 +286,8 @@ def main():
 		if not rutas:
 			print("  !! sin originales: ui_%s (se queda lo que hubiera)" % clave)
 			puestos.update(glob.glob(os.path.join(DESTINO, "ui_%s_v*.wav" % clave)))
-		trozos = rutas + sorted(glob.glob(os.path.join(MATERIAL, c.get("tambien", "nada"), "*.wav")))
+		trozos = rutas + [r for d in ([c["tambien"]] if isinstance(c.get("tambien"), str) else c.get("tambien", []))
+			for r in sorted(glob.glob(os.path.join(MATERIAL, d, "*.wav")))]
 		tomas = [montar(m, trozos) for m in c["montaje"]] if "montaje" in c and rutas else [leer(r) for r in rutas]
 		for i, toma in enumerate(tomas):
 			x, golpe = preparar(toma, c)

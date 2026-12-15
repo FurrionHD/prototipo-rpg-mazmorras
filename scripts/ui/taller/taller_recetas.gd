@@ -16,6 +16,8 @@
 # ============================================================
 extends RefCounted
 
+const AnimSalida = preload("res://scripts/ui/taller/anim_salida.gd")
+
 # El lado de la celdita que acompaña a cada ingrediente (ver peleteria_mochilas).
 const LADO_CELDA_ING := 48.0
 # En cuantas columnas van los ingredientes: tres en la cocina (un plato lleva hasta seis) y dos en la
@@ -408,7 +410,7 @@ func _pie(r: RecipeData, hornadas: int) -> void:
 	var txt: String = "Elige materiales suficientes"
 	if hornadas >= 1:
 		txt = "%s  (%d %s)" % [verbo, piezas, t.pieza_txt(piezas)]
-	MenuScaffold._TPastillasModal.pastilla(vb, txt, _on_fabricar, true, hornadas >= 1)
+	MenuScaffold._TPastillasModal.pastilla(vb, txt, _on_fabricar, true, hornadas >= 1).set_meta(&"sonido_menu", "")
 
 
 # Fija (absoluto) el contador de (ingrediente i, calidad cal) a `n`, acotado a lo que tienes en el
@@ -457,13 +459,13 @@ func _on_fabricar() -> void:
 	if t.stacks.is_empty():
 		return
 	var receta: RecipeData = t.stacks[t.sel]
-	var nombre: String = receta.nombre()
 	var total: int = await Net.ficha.hacer("botica.craftear_con", [receta, _seleccion])   # (04/12) lo hace la sala
 	if not is_instance_valid(t) or not t.is_inside_tree():   # se cerro mientras contestaba la sala: ya esta hecho
 		return
 	Net.hogar.liberar_mis_reservas()   # consumido: suelto la reserva
 	if total > 0:
-		t.decir("%s %d × %s. Está en tu bolsa." % ["Cocinas" if t.es_cocina() else "Fabricas", total, nombre])
+		t.decir("", true, "taller_cocinar" if t.es_cocina() else "taller_pocion")
+		AnimSalida.lanzar(t._root, receta.resultado, total, "Está en tu bolsa")   # lo que sale (15/12)
 		_seleccion = []   # los materiales cambiaron: empezar limpio
 	else:
 		t.decir(Net.ficha.motivo() if Net.ficha.motivo() != "" else "No te llega el material.", false)

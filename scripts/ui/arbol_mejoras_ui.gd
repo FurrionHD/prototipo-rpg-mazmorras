@@ -631,7 +631,8 @@ func _pintar_ficha_basico(content: VBoxContainer, pj: PersonajeData, arma: Resou
 				return
 			_menu._aviso = "Básico mejorado." if r == "" else ("No se puede: " + r)
 			_menu._aviso_ok = (r == "")
-			_menu._rebuild(), ml == "")
+			Sonido.menus.pedir("taller_arbol" if r == "" else "no")
+			_menu._rebuild(), ml == "").set_meta(&"sonido_menu", "")
 		return
 	# UN NODO DEL PISO 12 ELEGIDO
 	var col: int = int(sel.get_slice("_", 0).substr(1))
@@ -667,7 +668,8 @@ func _pintar_ficha_basico(content: VBoxContainer, pj: PersonajeData, arma: Resou
 			return
 		_menu._aviso = ("%s conseguida." % String(fd.get("nombre", id))) if r == "" else ("No se puede: " + r)
 		_menu._aviso_ok = (r == "")
-		_menu._rebuild(), m == "")
+		Sonido.menus.pedir("taller_arbol" if r == "" else "no")
+		_menu._rebuild(), m == "").set_meta(&"sonido_menu", "")
 
 
 # (30/11) LA FICHA DEL BOTON DEFENDER de un escudo: lo que llevas y, con un nodo elegido, lo que hace y cogerlo (cada nodo
@@ -723,7 +725,8 @@ func _pintar_ficha_escudo(content: VBoxContainer, pj: PersonajeData, sh: ShieldD
 			return
 		_menu._aviso = ("%s conseguida." % String(fd.get("nombre", id))) if r == "" else ("No se puede: " + r)
 		_menu._aviso_ok = (r == "")
-		_menu._rebuild(), m == "")
+		Sonido.menus.pedir("taller_arbol" if r == "" else "no")
+		_menu._rebuild(), m == "").set_meta(&"sonido_menu", "")
 
 
 # El estado de un nodo: "tuyo", "puedes", "falta" (le falta algo) o "cerrado" (otra rama lo cierra).
@@ -815,7 +818,8 @@ func _pintar_ficha(content: VBoxContainer, pj: PersonajeData, base: Resource, sa
 			return
 		_menu._aviso = ("Mejora conseguida: %s" % n.nombre) if r == "" else ("No se puede: " + r)
 		_menu._aviso_ok = (r == "")
-		_menu._rebuild(), motivo == "")
+		Sonido.menus.pedir("taller_arbol" if r == "" else "no")
+		_menu._rebuild(), motivo == "").set_meta(&"sonido_menu", "")
 
 
 # EL DOMINIO (24/11, el jefe): "Dominio 137 / 300" (lo que llevas y lo siguiente que pide su arbol), una barra hasta

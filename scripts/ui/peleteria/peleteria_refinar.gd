@@ -19,6 +19,8 @@
 # ============================================================
 extends RefCounted
 
+const AnimSalida = preload("res://scripts/ui/taller/anim_salida.gd")
+
 # Que se hace en esta pantalla (lo elige la pestaña del armazon).
 enum Modo { CURTIR, CORREAS, CUERDAS, HILAR }
 
@@ -300,7 +302,7 @@ func _pie(modo: int, s: Dictionary, salen: int) -> void:
 	vb.add_child(total)
 
 	var boton: String = ["Curtir", "Hacer correas", "Trenzar cuerdas", "Hilar"][modo]
-	MenuScaffold._TPastillasModal.pastilla(vb, boton, func() -> void: _refinar(modo, s), true, salen > 0)
+	MenuScaffold._TPastillasModal.pastilla(vb, boton, func() -> void: _refinar(modo, s), true, salen > 0).set_meta(&"sonido_menu", "")
 
 
 func _refinar(modo: int, s: Dictionary) -> void:
@@ -314,8 +316,8 @@ func _refinar(modo: int, s: Dictionary) -> void:
 	if not is_instance_valid(t) or not t.is_inside_tree():   # se cerro mientras contestaba la sala: ya esta hecho
 		return
 	if n > 0:
-		t.decir("Sacas %d %s de calidad %s." % [n,
-			(["cuero", "correa", "cuerda", "tela"][modo] + ("" if n == 1 else "s")), t.cal_txt(int(s["cal"])).to_lower()])
+		t.decir("", true, "taller_coser")
+		AnimSalida.lanzar(t._root, s["sale"], n, "Calidad: %s" % t.cal_txt(int(s["cal"])).to_lower())   # lo que sale (15/12)
 	else:
 		t.decir(Net.ficha.motivo() if Net.ficha.motivo() != "" else "No te llega el material.", false)
 	# El montón se ha encogido (o ha desaparecido): la cantidad vuelve a salir del nuevo máximo.

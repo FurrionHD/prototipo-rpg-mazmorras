@@ -15,6 +15,8 @@
 # ============================================================
 extends RefCounted
 
+const AnimCrear = preload("res://scripts/ui/taller/anim_crear.gd")
+
 # Tope de columnas de la rejilla de rareza de una tanda (ver MenuScaffold._TRejillas.tramos_por_calidad).
 const MAX_COLUMNAS_RAREZA := 12
 # El lado de la celdita que acompaña a cada ingrediente. Mas pequeña que la de la rejilla (96): aqui
@@ -334,7 +336,7 @@ func _pie(heb: MaterialData, piezas: int) -> void:
 		txt = "Coser la mochila"
 	elif piezas > 1:
 		txt = "Coser (%d mochilas)" % piezas
-	MenuScaffold._TPastillasModal.pastilla(vb, txt, func() -> void: _coser(heb), true, piezas >= 1)
+	MenuScaffold._TPastillasModal.pastilla(vb, txt, func() -> void: _coser(heb), true, piezas >= 1).set_meta(&"sonido_menu", "")
 
 
 func limpiar_seleccion() -> void:
@@ -394,14 +396,9 @@ func _coser(heb: MaterialData) -> void:
 	if not is_instance_valid(t) or not t.is_inside_tree():   # se cerro mientras contestaba la sala: ya esta hecho
 		return
 	Net.hogar.liberar_mis_reservas()   # consumido: suelto la reserva
-	if hechas.size() == 1:
-		t.decir("Coses %s: +%.0f de carga. Equípala en el menú de personaje [C]." % [
-			Game.escaparate.item_display_name(hechas[0]), Game.ficha.capacidad_mochila(hechas[0] as BackpackData)])
-	elif hechas.size() > 1:
-		var nombres: PackedStringArray = []
-		for m in hechas:
-			nombres.append(Game.escaparate.item_display_name(m as Resource))
-		t.decir("Coses %d mochilas: %s. Están en tu baúl [C]." % [hechas.size(), ", ".join(nombres)])
+	if not hechas.is_empty():
+		t.decir("")
+		AnimCrear.lanzar("costura", t._root, hechas)
 	else:
 		t.decir(Net.ficha.motivo() if Net.ficha.motivo() != "" else "Te faltan materiales.", false)
 	limpiar()

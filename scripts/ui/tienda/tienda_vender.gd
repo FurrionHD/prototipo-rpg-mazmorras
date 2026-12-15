@@ -525,9 +525,9 @@ func pie_extra(barra: HBoxContainer) -> void:
 		var cobrado: int = _cobrado(await Net.cartera.pedir("vender_cristales"))   # (04/12) lo decide la sala
 		if not is_instance_valid(t) or not t.is_inside_tree():
 			return
-		t.decir("Vendes %d cristales por %d monedas." % [n, cobrado])
+		t.decir("Vendes %d cristales por %d monedas." % [n, cobrado], true, "tienda_vender" if cobrado > 0 else "no")
 		t.cant = -1
-		t.rebuild(), false)
+		t.rebuild(), false).set_meta(&"sonido_menu", "")
 
 
 # ============================================================
@@ -540,7 +540,8 @@ func _vender_uno(s: Dictionary, n: int) -> void:
 	if not is_instance_valid(t) or not t.is_inside_tree():
 		return
 	if cobrado > 0:
-		t.decir("Vendes %s ×%d por %d monedas." % [nombre, n, cobrado] if n > 1 else "Vendes %s por %d monedas." % [nombre, cobrado])
+		t.decir("Vendes %s ×%d por %d monedas." % [nombre, n, cobrado] if n > 1 else "Vendes %s por %d monedas." % [nombre, cobrado],
+			true, "tienda_vender")
 	elif cobrado == 0:
 		t.decir("No se ha podido vender %s." % nombre, false)
 	t.cant = -1
@@ -599,7 +600,7 @@ func confirmar_cesta() -> void:
 	MenuScaffold._TPastillasModal.pastilla(m["acciones"], "Cancelar", t.cerrar_modal, false)
 	MenuScaffold._TPastillasModal.pastilla(m["acciones"], "Vender", func():
 		t.cerrar_modal()
-		_cobrar_cesta())
+		_cobrar_cesta()).set_meta(&"sonido_menu", "")
 
 
 func _cobrar_cesta() -> void:
@@ -615,7 +616,7 @@ func _cobrar_cesta() -> void:
 		return
 	var cobrado: int = Game.money - antes
 	var txt: String = "Vendes la cesta: %d %s por %d monedas." % [cosas, "cosa" if cosas == 1 else "cosas", cobrado]
-	t.decir(txt, cosas > 0)
+	t.decir(txt, cosas > 0, "tienda_vender")
 	cesta.vaciar()
 	t.cant = -1
 	t.rebuild()

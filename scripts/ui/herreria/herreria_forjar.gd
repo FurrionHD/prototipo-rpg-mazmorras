@@ -19,7 +19,7 @@
 # ============================================================
 extends RefCounted
 
-const AnimForja = preload("res://scripts/ui/taller/anim_forja.gd")
+const AnimCrear = preload("res://scripts/ui/taller/anim_crear.gd")
 
 enum Catalogo { HERRERIA, CARPINTERIA, CUERO }
 
@@ -323,7 +323,7 @@ func _pie(base: Resource, metal: MaterialData, piezas: int) -> void:
 		txt = verbo
 	elif piezas > 1:
 		txt = "%s (%d piezas)" % [verbo, piezas]
-	MenuScaffold._TPastillasModal.pastilla(vb, txt, func() -> void: _forjar(base, metal), true, piezas >= 1)
+	MenuScaffold._TPastillasModal.pastilla(vb, txt, func() -> void: _forjar(base, metal), true, piezas >= 1).set_meta(&"sonido_menu", "")
 
 
 func _on_auto(base: Resource, metal: MaterialData, mejor_primero: bool) -> void:
@@ -343,17 +343,9 @@ func _forjar(base: Resource, metal: MaterialData) -> void:
 	if not is_instance_valid(t) or not t.is_inside_tree():   # se cerro mientras contestaba la sala: ya esta hecho
 		return
 	Net.hogar.liberar_mis_reservas()
-	var verbo: String = "Coses" if catalogo == Catalogo.CUERO else "Forjas"
-	if catalogo == Catalogo.HERRERIA and not items.is_empty():
+	if not items.is_empty():
 		t.decir("")
-		AnimForja.lanzar(t._root, items)   # lo que ha salido, en el yunque (15/12)
-	elif items.size() == 1:
-		t.decir("%s %s. Está en tu baúl: equípalo en el menú de personaje [C]." % [verbo, Game.escaparate.item_display_name(items[0])])
-	elif items.size() > 1:
-		var nombres: PackedStringArray = []
-		for it in items:
-			nombres.append(Game.escaparate.item_display_name(it as Resource))
-		t.decir("%s %d piezas: %s. Están en tu baúl [C]." % [verbo, items.size(), ", ".join(nombres)])
+		AnimCrear.lanzar(["forja", "carpinteria", "costura"][catalogo], t._root, items)   # lo que ha salido (15/12)
 	else:
 		t.decir(Net.ficha.motivo() if Net.ficha.motivo() != "" else "Te faltan materiales.", false)
 	limpiar()

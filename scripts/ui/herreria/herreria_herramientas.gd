@@ -12,6 +12,8 @@
 # ============================================================
 extends RefCounted
 
+const AnimCrear = preload("res://scripts/ui/taller/anim_crear.gd")
+
 const HerreriaForjar = preload("res://scripts/ui/herreria/herreria_forjar.gd")
 
 # Las que se forjan, en el orden de la rejilla.
@@ -244,7 +246,7 @@ func _pie(tipo: int, lingote: MaterialData, piezas: int) -> void:
 		txt = "Forjar"
 	elif piezas > 1:
 		txt = "Forjar (%d herramientas)" % piezas
-	MenuScaffold._TPastillasModal.pastilla(vb, txt, func() -> void: _forjar(tipo, lingote), true, piezas >= 1)
+	MenuScaffold._TPastillasModal.pastilla(vb, txt, func() -> void: _forjar(tipo, lingote), true, piezas >= 1).set_meta(&"sonido_menu", "")
 
 
 func _on_auto(tipo: int, lingote: MaterialData, mejor_primero: bool) -> void:
@@ -265,13 +267,9 @@ func _forjar(tipo: int, lingote: MaterialData) -> void:
 	if not is_instance_valid(t) or not t.is_inside_tree():   # se cerro mientras contestaba la sala: ya esta hecho
 		return
 	Net.hogar.liberar_mis_reservas()
-	if items.size() == 1:
-		t.decir("Forjas %s. Equípala en el inventario [I], pestaña Equipo." % Game.escaparate.item_display_name(items[0]))
-	elif items.size() > 1:
-		var nombres: PackedStringArray = []
-		for it in items:
-			nombres.append(Game.escaparate.item_display_name(it as Resource))
-		t.decir("Forjas %d herramientas: %s. Están en el inventario [I]." % [items.size(), ", ".join(nombres)])
+	if not items.is_empty():
+		t.decir("")
+		AnimCrear.lanzar("forja", t._root, items, "en el inventario [I], pestaña Equipo")
 	else:
 		t.decir(Net.ficha.motivo() if Net.ficha.motivo() != "" else "Te faltan materiales.", false)
 	_sel_met = {}

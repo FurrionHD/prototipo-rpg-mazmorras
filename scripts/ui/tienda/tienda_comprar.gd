@@ -279,7 +279,7 @@ func _comprar(entradas: Array, n: int, nombre: String) -> void:
 		var equipo: bool = not (entradas[0]["base"] is ConsumableData or entradas[0]["base"] is MaterialData)
 		t.decir(("Compras %s ×%d por %d monedas." % [nombre, n, cobrado] if n > 1
 			else "Compras %s por %d monedas." % [nombre, cobrado])
-			+ (" Está en tu baúl: equípalo en el menú de personaje [C]." if equipo else ""))
+			+ (" Está en tu baúl: equípalo en el menú de personaje [C]." if equipo else ""), true, "tienda_comprar")
 	t.cant = -1
 	t.rebuild()
 
@@ -319,7 +319,7 @@ func confirmar_cesta() -> void:
 			t.decir("No te llega para la cesta.", false)
 		else:
 			t.decir("Compras la cesta: %d %s por %d monedas. El equipo va a tu baúl." % [
-				cosas, "cosa" if cosas == 1 else "cosas", cobrado])
+				cosas, "cosa" if cosas == 1 else "cosas", cobrado], true, "tienda_comprar")
 			cesta.vaciar()
 		t.cant = -1
-		t.rebuild(), true, llego)
+		t.rebuild(), true, llego).set_meta(&"sonido_menu", "")

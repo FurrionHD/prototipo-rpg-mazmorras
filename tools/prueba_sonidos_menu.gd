@@ -56,7 +56,11 @@ func _inventario(bolsa: Node) -> void:
 func _probar() -> void:
 	for c in ["abrir", "cerrar", "pulsar", "pestana", "confirmar", "no", "interruptor", "aviso", "inv_abrir", "inv_cerrar",
 			"inv_seleccionar", "inv_beber", "inv_comer", "inv_leer", "inv_arma", "inv_pesada", "inv_ligera", "inv_quitar",
-			"inv_quitar_pesada", "inv_ordenar"]:
+			"inv_quitar_pesada", "inv_ordenar", "tienda_comprar", "tienda_vender",
+			"taller_forjar", "taller_temple", "taller_fundir", "taller_carpintero", "taller_coser", "taller_cocinar",
+			"taller_pocion", "taller_runa", "taller_arbol", "taller_mejorar", "taller_mejorar_madera", "taller_mejorar_arco",
+			"taller_mejorar_metal", "taller_reparar", "taller_reparar_madera",
+			"taller_brillo_legendario", "taller_brillo_mitico", "taller_brillo_pristino", "taller_mazo", "taller_tiron", "taller_cepillo"]:
 		if Sonido.menus._versiones(c).is_empty():
 			_mal += 1
 			print("MAL sin ficheros: ", c)
@@ -113,5 +117,24 @@ func _probar() -> void:
 	await _espera("abrir la bolsa", func(): bolsa._set_open(true), ["inv_abrir"])
 	await _inventario(bolsa)
 	await _espera("cerrar la bolsa", func(): bolsa._cerrar(), ["inv_cerrar"])
+	var tienda = load("res://scripts/ui/shop_menu.gd").new()
+	await _espera("cobrar una venta", func(): tienda.decir("Vendes", true, "tienda_vender"), ["tienda_vender"])
+	await _espera("no te llega", func(): tienda.decir("No te llega", false, "tienda_comprar"), ["no"])
+	await _espera("un mensaje cualquiera", func(): tienda.decir("Hola"), [])
+	tienda.free()
+	# LOS TALLERES: cada pieza con lo suyo, y el «no» si falla.
+	const Taller = preload("res://scripts/ui/taller/sonidos_taller.gd")
+	for caso in [["weapons/espada_larga", "taller_mejorar", "taller_reparar"], ["weapons/arco", "taller_mejorar_arco", "taller_reparar_madera"],
+			["weapons/baston", "taller_mejorar_madera", "taller_reparar_madera"], ["weapons/maza_peq", "taller_mejorar_metal", "taller_reparar"],
+			["shields/escudo_normal", "taller_mejorar_metal", "taller_reparar"], ["armor/cuero_pecho", "taller_coser", "taller_coser"],
+			["armor/placas_pecho", "taller_mejorar_metal", "taller_reparar"]]:
+		var pieza: Resource = load("res://resources/%s.tres" % caso[0])
+		if Taller.mejorar(pieza) != caso[1] or Taller.reparar(pieza) != caso[2]:
+			_mal += 1
+			print("MAL %s: %s, %s" % [caso[0], Taller.mejorar(pieza), Taller.reparar(pieza)])
+	var taller = load("res://scripts/ui/taller_menu.gd").new()
+	await _espera("cocinar", func(): taller.decir("Cocinas", true, "taller_cocinar"), ["taller_cocinar"])
+	await _espera("sin material", func(): taller.decir("No te llega", false, "taller_cocinar"), ["no"])
+	taller.free()
 	print("TODO BIEN" if _mal == 0 else "FALLOS: %d" % _mal)
 	get_tree().quit(1 if _mal > 0 else 0)

@@ -323,7 +323,9 @@ func cambiar_pantalla() -> void:
 	_rebuild()
 
 
-func decir(txt: String, ok: bool = true) -> void:
+# 'suena': las monedas, cuando ya se ha cobrado. Por eso los botones que cobran van callados (meta sonido_menu).
+func decir(txt: String, ok: bool = true, suena: String = "") -> void:
+	Sonido.menus.pedir(suena if ok else "no")
 	_aviso = txt
 	_aviso_ok = ok
 
@@ -842,7 +844,7 @@ func fila_accion(maximo: int, precio: int, verbo: String, al_hacer: Callable,
 	vb.add_child(botones)
 	MenuScaffold._TPastillasModal.pastilla(botones, "Cambiar en la cesta" if en_cesta > 0 else "A la cesta",
 		func(): al_cesta.call(cant), false, activo)
-	MenuScaffold._TPastillasModal.pastilla(botones, verbo, func(): al_hacer.call(cant), true, activo)
+	MenuScaffold._TPastillasModal.pastilla(botones, verbo, func(): al_hacer.call(cant), true, activo).set_meta(&"sonido_menu", "")
 	if en_cesta > 0:
 		var quitar := HBoxContainer.new()
 		quitar.alignment = BoxContainer.ALIGNMENT_END
@@ -909,7 +911,7 @@ func _preview_recompra(vb: VBoxContainer) -> void:
 	var botones := HBoxContainer.new()
 	botones.alignment = BoxContainer.ALIGNMENT_END
 	_acciones.add_child(botones)
-	MenuScaffold._TPastillasModal.pastilla(botones, "Recomprar", _on_recomprar, true, llego)
+	MenuScaffold._TPastillasModal.pastilla(botones, "Recomprar", _on_recomprar, true, llego).set_meta(&"sonido_menu", "")
 
 
 func _on_recomprar() -> void:
@@ -919,7 +921,7 @@ func _on_recomprar() -> void:
 	if not is_inside_tree():
 		return
 	if ok:
-		decir("Recompras %s por %d monedas." % [nombre, int(s["precio"])])
+		decir("Recompras %s por %d monedas." % [nombre, int(s["precio"])], true, "tienda_comprar")
 	else:
 		decir("No te llega para recomprar %s." % nombre, false)
 	sel = 0

@@ -10,6 +10,8 @@
 # ============================================================
 extends RefCounted
 
+const SonidosTaller = preload("res://scripts/ui/taller/sonidos_taller.gd")
+
 const HerreriaMejorar = preload("res://scripts/ui/herreria/herreria_mejorar.gd")
 const LADO_CELDA_DEVUELVE := 64.0
 
@@ -78,17 +80,18 @@ func _ficha(vb: VBoxContainer) -> void:
 
 	var pie: VBoxContainer = t.acciones()
 	pie.add_child(HSeparator.new())
-	MenuScaffold._TPastillasModal.pastilla(pie, "Deshacer", func() -> void: _deshacer(item), true, Game.mejora.puede_fundir(item))
+	MenuScaffold._TPastillasModal.pastilla(pie, "Deshacer", func() -> void: _deshacer(item), true, Game.mejora.puede_fundir(item)).set_meta(&"sonido_menu", "")
 
 
 func _deshacer(item: Resource) -> void:
 	var nombre: String = Game.escaparate.item_display_name(item)
+	var suena: String = SonidosTaller.deshacer(item)
 	var ok: bool = await Net.ficha.hacer("mejora.fundir_item", [item])   # (04/12) lo hace la sala
 	if not is_instance_valid(t) or not t.is_inside_tree():   # se cerro mientras contestaba la sala: ya esta hecho
 		return
 	if ok:
 		t.sel = 0   # la pieza ya no existe
-		t.decir("Deshaces %s. El material está en tu baúl." % nombre)
+		t.decir("Deshaces %s. El material está en tu baúl." % nombre, true, suena)
 	else:
 		t.decir(Net.ficha.motivo() if Net.ficha.motivo() != "" else "Esa pieza no se puede deshacer.", false)
 	t.rebuild()

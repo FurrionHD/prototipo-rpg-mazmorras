@@ -182,7 +182,7 @@ func _ficha_sin_set(vb: VBoxContainer, item: Resource) -> void:
 	pie.add_child(HSeparator.new())
 	MenuScaffold._TPastillasModal.pastilla(pie, "Activar %s" % sd.nombre if puede else "Te falta material",
 		func() -> void: _hacer("runas.activar", [item, sd], "Set %s activado." % sd.nombre),
-		true, puede)
+		true, puede).set_meta(&"sonido_menu", "")
 
 
 # --- CON SET: sus sub-stats y las acciones ---
@@ -219,15 +219,15 @@ func _ficha_con_set(vb: VBoxContainer, item: Resource, s: RunaSetData) -> void:
 	pie.add_child(HSeparator.new())
 	var lleno: bool = subs.size() >= Runas.MAX_SUBS
 	MenuScaffold._TPastillasModal.pastilla(pie, "Añadir atributo secundario" if not lleno else "Ya tiene %d atributos secundarios" % Runas.MAX_SUBS,
-		func() -> void: _hacer("runas.subir", [item], "Nuevo atributo secundario."), true, hay and not lleno)
+		func() -> void: _hacer("runas.subir", [item], "Nuevo atributo secundario."), true, hay and not lleno).set_meta(&"sonido_menu", "")
 	if not subs.is_empty():
 		var i: int = _sub_idx
 		MenuScaffold._TPastillasModal.pastilla(pie, "Cambiar el elegido por otro",
-			func() -> void: _hacer("runas.cambiar", [item, i], "Atributo secundario cambiado."), false, hay)
+			func() -> void: _hacer("runas.cambiar", [item, i], "Atributo secundario cambiado."), false, hay).set_meta(&"sonido_menu", "")
 		MenuScaffold._TPastillasModal.pastilla(pie, "Volver a tirar su valor",
-			func() -> void: _hacer("runas.retirar", [item, i], "Valor vuelto a tirar."), false, hay)
+			func() -> void: _hacer("runas.retirar", [item, i], "Valor vuelto a tirar."), false, hay).set_meta(&"sonido_menu", "")
 	MenuScaffold._TPastillasModal.pastilla(pie, "Desencantar (las runas no vuelven)",
-		func() -> void: _hacer("runas.desencantar", [item], "La pieza queda limpia."), false, true)
+		func() -> void: _hacer("runas.desencantar", [item], "La pieza queda limpia."), false, true).set_meta(&"sonido_menu", "")
 
 
 # ============================================================
@@ -446,7 +446,7 @@ func _hacer(accion: String, args: Array, ok_txt: String) -> void:
 	var err: String = await Net.ficha.hacer(accion, args)   # (04/12) lo hace la sala
 	if not is_inside_tree():
 		return
-	decir(ok_txt if err == "" else err, err == "")
+	decir(ok_txt if err == "" else err, err == "", "taller_runa")
 	rebuild()
 
 
