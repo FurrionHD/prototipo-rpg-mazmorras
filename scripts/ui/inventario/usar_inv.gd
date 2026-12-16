@@ -96,7 +96,7 @@ func _aviso_uso(c: ConsumableData, pj: PersonajeData) -> String:
 	# aparece en las manos, que parece que se ha perdido.
 	if c.es_grimorio():
 		if Game.saber.hechizos_llenos(pj):
-			return "%s ya lleva %d magias puestas: la aprenderá, pero tendrá que colocarla en su ficha." % [
+			return "%s ya lleva %d hechizos puestos: lo aprenderá, pero tendrá que colocarlo en su ficha." % [
 				pj.nombre, Game.saber.MAX_HECHIZOS]
 		return ""
 	# TOMO DE SABIDURIA repetido: releerlo SI merece la pena (vuelve a dar excelia), pero gasta el
@@ -280,7 +280,7 @@ func _tarjeta_persona(fila: Container, c: ConsumableData, i: int) -> void:
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(ANCHO_TARJETA, ALTO_TARJETA)
 	b.clip_contents = true
-	for estado in ["normal", "hover", "pressed", "focus", "disabled"]:
+	for estado in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
 		b.add_theme_stylebox_override(estado, StyleBoxEmpty.new())
 	# Una persona a la que NO se le puede dar se deja PULSABLE igual: al elegirla sale la franja
 	# roja diciendo por que. Apagarla dejaria la pregunta sin respuesta, que es justo lo que pasaba

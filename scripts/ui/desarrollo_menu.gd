@@ -211,7 +211,7 @@ func _tarjeta(d: Dictionary, elegida: bool, i: int) -> Button:
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.clip_contents = true
 	b.tooltip_text = str(d["desc"])
-	for estado in ["normal", "hover", "pressed", "focus", "disabled"]:
+	for estado in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
 		b.add_theme_stylebox_override(estado, StyleBoxEmpty.new())
 	b.pressed.connect(_pick.bind(i))
 	var oficio: bool = str(d["tipo"]) == "oficio"

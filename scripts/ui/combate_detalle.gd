@@ -126,6 +126,7 @@ func _construir() -> void:
 		var sb := Button.new()
 		sb.text = "Tuyos" if i == 0 else "Ellos"
 		sb.toggle_mode = true
+		MenuScaffold._TPiezasMenu.siempre_una(sb)
 		sb.focus_mode = Control.FOCUS_NONE
 		sb.custom_minimum_size = Vector2(46, 34)
 		sb.add_theme_font_size_override("font_size", 12)
@@ -290,6 +291,7 @@ func _pintar_tira() -> void:
 		b.focus_mode = Control.FOCUS_NONE
 		b.custom_minimum_size = Vector2(72, 72)
 		b.toggle_mode = true
+		MenuScaffold._TPiezasMenu.siempre_una(b)
 		b.button_pressed = (i == _idx)
 		# EL ANILLO del que estas mirando. Va como stylebox propio y no fiandose del tema: el
 		# retrato ocupa el boton entero y su borde por defecto se perderia debajo.
@@ -303,7 +305,7 @@ func _pintar_tira() -> void:
 		if HudEstilo.es_pixel():   # (06/11) marco de pixel; el que miras, de bronce
 			caja = HudEstilo.marco_px(marco.bg_color, i == _idx)
 			caja.set_content_margin_all(4)
-		for estado in ["normal", "hover", "pressed", "focus"]:
+		for estado in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
 			b.add_theme_stylebox_override(estado, caja)
 		var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 		var retrato: Texture2D = pj.textura() if pj != null else null
@@ -577,6 +579,7 @@ func _pintar_tabs() -> void:
 		var b := Button.new()
 		b.text = nombres[i]
 		b.toggle_mode = true
+		MenuScaffold._TPiezasMenu.siempre_una(b)
 		b.button_pressed = (i == _pestana)
 		b.set_meta(&"sonido_menu", "pestana")
 		b.focus_mode = Control.FOCUS_NONE
@@ -741,10 +744,10 @@ func _barras(c: Combatant) -> void:
 			lbl.text += extra
 	if c.max_energy > 0.0:
 		MenuScaffold._TBarrasMejora.barra(_panel, MenuScaffold.COLOR_ENERGIA, c.current_energy, c.max_energy,
-			"EN  %.0f / %.0f", 15, 11)
+			"Energía  %.0f / %.0f", 15, 11)
 	if c.max_mp > 0.0:
 		MenuScaffold._TBarrasMejora.barra(_panel, MenuScaffold.COLOR_MANA, c.current_mp, c.max_mp,
-			"MP  %.0f / %.0f", 15, 11)
+			"Maná  %.0f / %.0f", 15, 11)
 
 
 # Ataque total (raw, sin motion value: ese se aplica por golpe) igual que la ficha del menu C.
@@ -789,10 +792,10 @@ func _rejilla_stats(c: Combatant) -> void:
 	var n: Array = _combat.espejo.instantanea_red.numeros_de(c) if _combat._espejo else []
 	if n.size() < NUMEROS_TAM:
 		n = CombateDetalle.numeros_aliado(c)
-	MenuScaffold._TPiezasMenu.fila(_panel, "Ataque", "%.0f" % float(n[0]))
+	MenuScaffold._TPiezasMenu.fila(_panel, "Ataque físico", "%.0f" % float(n[0]))
 	if float(n[1]) >= 0.0:
 		MenuScaffold._TPiezasMenu.fila(_panel, "Ataque mágico", "%.0f" % float(n[1]))
-	MenuScaffold._TPiezasMenu.fila(_panel, "Defensa", "%.0f" % float(n[2]))
+	MenuScaffold._TPiezasMenu.fila(_panel, "Defensa física", "%.0f" % float(n[2]))
 	MenuScaffold._TPiezasMenu.fila(_panel, "Defensa mágica", "%.0f" % float(n[3]))
 	MenuScaffold._TPiezasMenu.fila(_panel, "Velocidad", "%.0f" % float(n[4]))
 	MenuScaffold._TPiezasMenu.fila(_panel, "Velocidad de recitado", "%.1f" % float(n[5]))
@@ -926,7 +929,7 @@ func _tab_habilidades(c: Combatant) -> void:
 	# (17/11, repaso de frases) Al estilo de las habilidades: «un 100 % (N) del Ataque ... a un enemigo».
 	kit.append({"nombre": "Ataque básico", "txt":
 		"Inflige %s a un enemigo.\nNo cuesta energía: recupera %d de energía." % [AbilityData.cuanto_txt(
-			1.0, c.atk(), "del Ataque de quien lo usa", "como Daño Físico"),
+			1.0, c.atk(), "del Ataque físico de quien lo usa", "como Daño Físico"),
 			roundi(c.energia_regen if c.energia_regen > 0.0 else _combat.acciones.ATTACK_ENERGY_REGEN)]})
 	for hab in c.abilities_combate:
 		if hab != null:
@@ -945,6 +948,7 @@ func _tab_habilidades(c: Combatant) -> void:
 		var b := Button.new()
 		b.text = str(kit[i]["nombre"])
 		b.toggle_mode = true
+		MenuScaffold._TPiezasMenu.siempre_una(b)
 		b.button_pressed = (i == _hab_sel)
 		b.focus_mode = Control.FOCUS_NONE
 		var j: int = i
@@ -1127,22 +1131,22 @@ func _abrir_modal_atributos(c: Combatant) -> void:
 	var pj_l: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 	MenuScaffold.titulo(vb, "Básicos", 14, GRIS)
 	_fila_modal(vb, "Vida máxima", "%d" % roundi(c.max_hp), 0.0)
-	_fila_modal(vb, "Ataque", "%d" % roundi(_atk_total(c)), _atk_arma(c),
-		"El ataque antes del multiplicador de cada golpe: cada habilidad aplica su porcentaje sobre este número. "
+	_fila_modal(vb, "Ataque físico", "%d" % roundi(_atk_total(c)), _atk_arma(c),
+		"El Ataque físico antes del multiplicador de cada golpe: cada habilidad aplica su porcentaje sobre este número. "
 		+ "La Fuerza lo multiplica, así que el arma aporta más de lo que dice su ficha.")
 	if pj_l != null:
 		_fila_modal(vb, "Ataque mágico", "%d" % roundi(MenuScaffold._TFilasDefensa.dano_magico(pj_l)), 0.0,
-			"Medido con el hechizo más básico, para que se pueda comparar con el ataque físico. "
+			"Medido con el hechizo más básico, para que se pueda comparar con el Ataque físico. "
 			+ "Un hechizo mejor pega más, en la misma proporción.")
 	# El bonus va medido POR DIFERENCIA (lo que de verdad aporta el equipo), no leyendo el campo
 	# crudo: la Resistencia multiplica tambien la defensa de la armadura. Ver _def_del_equipo.
-	_fila_modal(vb, "Defensa", "%d" % roundi(c.def_value()), _def_del_equipo(c),
-		"La Resistencia multiplica toda la defensa, la de la armadura incluida.")
+	_fila_modal(vb, "Defensa física", "%d" % roundi(c.def_value()), _def_del_equipo(c),
+		"La Resistencia multiplica toda la Defensa física, la de la armadura incluida.")
 	_fila_modal(vb, "Defensa mágica", "%d" % roundi(c.mdef_value()), 0.0,
-		"La Voluntad multiplica toda la defensa mágica, la de la armadura incluida.")
+		"La Voluntad multiplica toda la Defensa mágica, la de la armadura incluida.")
 	_fila_modal(vb, "Velocidad", "%d" % roundi(c.spd()), 0.0)
 	_fila_modal(vb, "Velocidad de recitado", "%.1f" % c.cast_spd(), 0.0,
-		"Lo rápido que recita sus conjuros, que no es lo rápido que ataca.")
+		"Lo rápido que recita sus hechizos, que no es lo rápido que ataca.")
 	vb.add_child(HSeparator.new())
 	MenuScaffold.titulo(vb, "Atributos avanzados", 14, GRIS)
 	# FISICO Y MAGICO POR SEPARADO, y con el MISMO formato que la rejilla de fuera: antes esta
@@ -1154,7 +1158,7 @@ func _abrir_modal_atributos(c: Combatant) -> void:
 		"El mismo duelo, pero con el crítico que pone su arma mágica (bastón o varita).")
 	_fila_modal(vb, "Daño crítico mágico", _crit_dmg_txt(c.crit_dmg_magico), 0.0)
 	_fila_modal(vb, "Reducción de daño", _pct(c.armor_reduction), 0.0,
-		"Se resta siempre, aparte de la Defensa. Se promedia por la cobertura de cada pieza, "
+		"Se resta siempre, aparte de la Defensa física. Se promedia por la cobertura de cada pieza, "
 		+ "así que un set incompleto reduce mucho menos, y el desgaste la baja.")
 	if c.crit_resist > 0.001:
 		_fila_modal(vb, "Resistencia a críticos", _pct(c.crit_resist), 0.0)

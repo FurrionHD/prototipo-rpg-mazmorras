@@ -125,7 +125,7 @@ func _puesto(fila: HBoxContainer, i: int, p: Dictionary) -> void:
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(ANCHO_PUESTO, ALTO_PUESTO)
 	b.clip_contents = true
-	for estado in ["normal", "hover", "pressed", "focus", "disabled"]:
+	for estado in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
 		b.add_theme_stylebox_override(estado, StyleBoxEmpty.new())
 	fila.add_child(b)
 

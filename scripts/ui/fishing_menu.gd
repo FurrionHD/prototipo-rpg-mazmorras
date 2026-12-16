@@ -127,6 +127,7 @@ func _boton_cebo(txt: String, extra: String, idx: int) -> Button:
 	var b := Button.new()
 	b.text = txt if extra == "" else "%s   %s" % [txt, extra]
 	b.toggle_mode = true
+	MenuScaffold._TPiezasMenu.siempre_una(b)
 	b.button_pressed = (idx == _sel)
 	b.custom_minimum_size = Vector2(0, MenuScaffold._TRejillas.ALTO_BOTON)
 	b.pressed.connect(_on_sel.bind(idx))

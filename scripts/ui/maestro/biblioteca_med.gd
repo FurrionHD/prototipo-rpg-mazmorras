@@ -164,7 +164,7 @@ func _celda_libro(grid: GridContainer, c: ConsumableData) -> void:
 		sb.set_corner_radius_all(6)
 		# LOS TRES ESTADOS o el marco se cae al pasar el raton por encima, que es justo cuando lo
 		# estas mirando: el tema repone con su gris cualquiera que no se sobreescriba.
-		for estado in ["normal", "hover", "pressed"]:
+		for estado in ["normal", "hover", "pressed", "hover_pressed"]:
 			b.add_theme_stylebox_override(estado, HudEstilo.a_pixel(sb))
 	grid.add_child(b)
 
@@ -247,6 +247,7 @@ func _fila_tecnica(grid: GridContainer, pj: PersonajeData, ab: AbilityData, i: i
 	# sale con una columna gorda y otra flaca segun lo largo que sea el nombre de la primera tecnica.
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.toggle_mode = true
+	MenuScaffold._TPiezasMenu.siempre_una(b)
 	b.button_pressed = (i == _menu._sel)
 	b.clip_text = true
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT

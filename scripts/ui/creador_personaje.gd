@@ -321,6 +321,7 @@ func _pestana_lateral(icono: String, nombre: String) -> Button:
 	var b := Button.new()
 	b.set_meta(&"sonido_menu", "pestana")
 	b.toggle_mode = true
+	MenuScaffold._TPiezasMenu.siempre_una(b)
 	b.custom_minimum_size = Vector2(0, ALTO_TAB)
 	b.text = nombre
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -328,7 +329,7 @@ func _pestana_lateral(icono: String, nombre: String) -> Button:
 	# EL HUECO DEL ICONO se reserva con el margen del stylebox, NO metiendo espacios delante del
 	# texto: los espacios miden lo que mida el espacio de la fuente y el icono acaba pintado ENCIMA
 	# de la primera letra.
-	for estado in ["normal", "hover", "pressed", "focus", "disabled"]:
+	for estado in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
 		var sb := StyleBoxEmpty.new()
 		sb.content_margin_left = LADO_ICONO_TAB + 20.0
 		b.add_theme_stylebox_override(estado, sb)
@@ -456,6 +457,7 @@ func _bloque_pieza(v: VBoxContainer, pieza: String) -> void:
 		var b := Button.new()
 		b.text = String(o["n"])
 		b.toggle_mode = true
+		MenuScaffold._TPiezasMenu.siempre_una(b)
 		b.button_pressed = modelo == puesto
 		MenuScaffold._TPastillasModal.estilo_chip(b, b.button_pressed)
 		b.pressed.connect(func() -> void: _elegir_modelo(pieza, modelo))
@@ -508,7 +510,7 @@ func _pintar_muestras(pieza: String) -> void:
 		var b: Button = e["b"]
 		var c: Color = e["color"]
 		var puesto: bool = c.is_equal_approx(actual)
-		for estado in ["normal", "hover", "pressed", "focus"]:
+		for estado in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
 			var sb := StyleBoxFlat.new()
 			sb.bg_color = c
 			sb.set_corner_radius_all(int(LADO_MUESTRA * 0.5))
@@ -609,7 +611,7 @@ func _pintar_muestras_simple(muestras: Array) -> void:
 		var b: Button = e["b"]
 		var c: Color = e["color"]
 		var puesto: bool = c.is_equal_approx(_pj.color)
-		for estado in ["normal", "hover", "pressed", "focus"]:
+		for estado in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
 			var sb := StyleBoxFlat.new()
 			sb.bg_color = c
 			sb.set_corner_radius_all(int(LADO_MUESTRA * 0.5))

@@ -150,6 +150,7 @@ static func pestanas(vb: BoxContainer, nombres: Array, activa: int, pulsado: Cal
 		var b := Button.new()
 		b.text = str(nombres[i])
 		b.toggle_mode = true
+		siempre_una(b)
 		b.set_meta(&"sonido_menu", "pestana")
 		b.button_pressed = (i == activa)
 		# 44 y no 30: una pestaña de 30 px de alto no se acierta con un pulgar. Va tambien en
@@ -177,12 +178,21 @@ static func pestanas(vb: BoxContainer, nombres: Array, activa: int, pulsado: Cal
 const TAB_APAGADA := Color(0.55, 0.59, 0.67)
 const LADO_TAB := 34.0
 
+# SIEMPRE HAY UNA ELEGIDA (16/12, el jefe): pulsar la que ya esta puesta no la quita. Un boton 'toggle' se desmarca solo al
+# segundo clic; aqui se vuelve a marcar en el acto ('pressed' solo salta con el clic de verdad, no al cambiarlo por codigo).
+static func siempre_una(b: Button) -> void:
+	b.pressed.connect(func() -> void:
+		if not b.button_pressed:
+			b.button_pressed = true)
+
+
 # El armazon comun de las dos clases de pestaña (la de arriba, con icono; la de dentro, con texto).
 static func pestana_base(b: Button, alto: float) -> void:
 	b.toggle_mode = true
+	siempre_una(b)
 	b.set_meta(&"sonido_menu", "pestana")
 	b.custom_minimum_size = Vector2(0, alto)
-	for estado in ["normal", "hover", "pressed", "focus", "disabled"]:
+	for estado in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
 		b.add_theme_stylebox_override(estado, StyleBoxEmpty.new())
 	b.draw.connect(func() -> void:
 		if not b.button_pressed:

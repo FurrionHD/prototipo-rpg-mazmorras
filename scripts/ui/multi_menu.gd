@@ -246,6 +246,7 @@ func _fila_mundo(lista: VBoxContainer, e: Dictionary) -> void:
 	b.custom_minimum_size = Vector2(ANCHO_MUNDO, ALTO_MUNDO)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.toggle_mode = true
+	MenuScaffold._TPiezasMenu.siempre_una(b)
 	b.button_pressed = (clave == _sel)
 	b.pressed.connect(func():
 		_sel = clave

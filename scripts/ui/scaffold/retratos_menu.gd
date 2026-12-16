@@ -113,7 +113,7 @@ static func _retrato(fila: HBoxContainer, pj: PersonajeData, i: int, elegido: bo
 	var fuera: bool = Game.encargos_grupo.esta_de_encargo(pj)
 	if fuera:
 		b.tooltip_text += "\n✕ Está de encargo: volverá cuando recojas el encargo"
-	for estado in ["normal", "hover", "pressed", "focus", "disabled"]:
+	for estado in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
 		b.add_theme_stylebox_override(estado, StyleBoxEmpty.new())
 	b.pressed.connect(pulsado.bind(i))
 	fila.add_child(b)

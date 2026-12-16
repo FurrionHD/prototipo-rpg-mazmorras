@@ -138,7 +138,7 @@ func _init() -> void:
 	# eran ~0,11 ms por celda (40 celdas: 4,3 ms de cada cambio de pestaña). Fuera no cuesta nada (medido 16/10).
 	if _vacio == null:
 		_vacio = StyleBoxEmpty.new()
-	for estado in ["normal", "hover", "pressed", "focus", "disabled"]:
+	for estado in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
 		add_theme_stylebox_override(estado, _vacio)
 
 

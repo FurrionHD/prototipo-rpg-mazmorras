@@ -390,6 +390,7 @@ func _pestana_lateral(icono: String, nombre: String) -> Button:
 	var b := Button.new()
 	b.set_meta(&"sonido_menu", "pestana")
 	b.toggle_mode = true
+	MenuScaffold._TPiezasMenu.siempre_una(b)
 	b.custom_minimum_size = Vector2(0, ALTO_TAB)
 	b.text = nombre
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -397,7 +398,7 @@ func _pestana_lateral(icono: String, nombre: String) -> Button:
 	# EL HUECO DEL ICONO se reserva con el margen del stylebox, NO metiendo espacios delante del
 	# texto: los espacios miden lo que mida el espacio de la fuente y el icono acababa pintado ENCIMA
 	# de la primera letra ("Ficha" se leia con el monigote sobre la F).
-	for estado in ["normal", "hover", "pressed", "focus", "disabled"]:
+	for estado in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
 		var sb := StyleBoxEmpty.new()
 		sb.content_margin_left = LADO_ICONO_TAB + 20.0
 		b.add_theme_stylebox_override(estado, sb)
@@ -416,6 +417,7 @@ func _pestana_lateral(icono: String, nombre: String) -> Button:
 		b.queue_redraw())
 	b.add_theme_color_override("font_color", Color(0.82, 0.85, 0.90))
 	b.add_theme_color_override("font_hover_color", Color(0.97, 0.98, 1.0))
+	b.add_theme_color_override("font_hover_pressed_color", Color(0.97, 0.98, 1.0))
 	b.add_theme_font_size_override("font_size", 15)
 	return b
 
