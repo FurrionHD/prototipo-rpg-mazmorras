@@ -180,12 +180,39 @@ func acercarme(p: Node) -> bool:
 	var hacia: Vector2 = destino - cuerpo.global_position
 	# Hasta quedar a medio alcance de su centro (dentro del golpe), sin pasar de lo que anda en un turno.
 	var paso: float = minf(tm.radio_de(q) * 0.95, maxf(0.0, hacia.length() - tm.alcance_de(q) * 0.5))
-	if paso < 1.0:
-		return false
-	cuerpo.global_position += hacia.normalized() * paso
+	var sitio: Vector2 = cuerpo.global_position + hacia.normalized() * paso
+	# (16/12, dos_peleas colgada en el banco) pegado al bicho y sin poder darle (la esquina de una pared en medio) pasaba
+	# turno sin fin: lo que haria un jugador, buscar a su alrededor un sitio de suelo desde el que SI llegue.
+	if paso < 1.0 or not tm._sobre_suelo(sitio, cuerpo):
+		sitio = _sitio_a_tiro(p, tm, q, cuerpo, destino)
+		if sitio == Vector2.INF:
+			return false
+	cuerpo.global_position = sitio
 	p.turno_jugador._refresh_actions()
 	apuntar_a_tiro(p)
 	return true
+
+
+func _sitio_a_tiro(p: Node, tm, q, cuerpo: Node2D, destino: Vector2) -> Vector2:
+	var estaba: Vector2 = cuerpo.global_position
+	var mejor := Vector2.INF
+	var cerca: float = INF   # (si desde ninguno llega, el que mas me acerque)
+	for r in [0.0, 0.3, 0.6, 0.95]:
+		for k in 16:
+			var s: Vector2 = estaba + Vector2.from_angle(TAU * k / 16.0) * tm.radio_de(q) * r
+			cuerpo.global_position = estaba
+			if not tm._sobre_suelo(s, cuerpo):
+				continue
+			cuerpo.global_position = s
+			for e in p.get("_enemies"):
+				if e != null and e.is_alive() and tm.llega(q, e):
+					cuerpo.global_position = estaba
+					return s
+			if s.distance_to(destino) < cerca:
+				cerca = s.distance_to(destino)
+				mejor = s
+	cuerpo.global_position = estaba
+	return mejor
 
 
 # Si me ha pillado un bicho mientras esperaba (te ataca si te quedas quieto a su lado), acabo esa pelea antes de seguir
@@ -232,7 +259,8 @@ func _foto_turno(p: Node) -> String:
 				(tm.pos_de(e) as Vector2).distance_to(cuerpo.global_position)])
 	var b: BaseButton = (p.get("_action_buttons") as Dictionary).get(0)
 	return "%s en %s, atacar %s: %s" % [q.nombre, str(cuerpo.global_position.round()),
-		"apagado" if b == null or b.disabled else "encendido", ", ".join(partes)]
+		"encendido" if b != null and not b.disabled else "apagado (%s; piso suelo %s)" % [
+			p.turno_jugador._motivo_bloqueo(0), tm._sobre_suelo(cuerpo.global_position, cuerpo)], ", ".join(partes)]
 
 
 # El enemigo vivo y suelto mas LEJOS de 'lejos_de' (o el que se pide por id), para no pisarle la pelea al otro.

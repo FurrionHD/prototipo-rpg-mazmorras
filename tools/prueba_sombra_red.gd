@@ -39,7 +39,12 @@ func _ready() -> void:
 		var yo0: Node2D = get_tree().get_first_node_in_group("player") as Node2D
 		var p_llegada: Vector2 = yo0.global_position
 		yo0.recolocar(p_llegada + Vector2(0, -300))
-		await j._esperar(1.0)
+		# (16/12) la sala recien arrancada puede tardar ~2 s en contestar (22 lotes sin creer en vez de 3): se espera a que me
+		# devuelva y se dice cuanto ha tardado; si no me devuelve, falla igual.
+		var t0: int = Time.get_ticks_msec()
+		await j._esperar(0.5)
+		await j._hasta(func(): return yo0.global_position.distance_to(p_llegada) < 40.0, 8.0)
+		print("  la sala me ha devuelto en %d ms" % (Time.get_ticks_msec() - t0))
 		_ok(yo0.global_position.distance_to(p_llegada) < 40.0,
 			"al entrar no me puedo poner donde quiera: la sala me devuelve (%.0f px de donde llegue)" % yo0.global_position.distance_to(p_llegada))
 	var lider: PersonajeData = Game.grupo.lider()
@@ -117,6 +122,21 @@ func _golpe_y_ruido(yo: Node2D) -> void:
 	print("  alboroto del piso en la sala: %d, corriendo %d, en sigilo %d" % [r0, r1, r2])
 	_ok(r1 >= r0 + 5, "corriendo, la SALA sube el alboroto del piso (%d -> %d)" % [r0, r1])
 	_ok(r2 < r1, "en sigilo lo baja (%d -> %d)" % [r1, r2])
+
+
+# (16/12) Si el bicho me ha alcanzado, la pelea seguia abierta y lo siguiente (golpe, ruido, oscuridad) se media DENTRO de
+# ella: 4 MAL que no eran del juego. Se acaba, y me pongo donde habria quedado huyendo.
+func _salir_de_la_pelea(yo: Node2D, sitio: Vector2) -> void:
+	if not (Game.en_pelea.hay_pelea_en_pantalla() or Net.peleas.espejando()):
+		return
+	var g = preload("res://tools/prueba_town_dos_comun.gd").new()
+	add_child(g)
+	_ok(await g.pelear_hasta_el_final(90.0), "acabo la pelea con el bicho que me ha alcanzado")
+	g.queue_free()
+	Net.mover.salto_de_prueba = true
+	yo.recolocar(sitio)
+	await j._esperar(1.0)
+	Net.mover.salto_de_prueba = false
 
 
 func _fin() -> void:
@@ -225,5 +245,6 @@ func _huida(yo: Node2D) -> void:
 	var agi1: float = float(lider.ability_internal.get("agilidad", 0.0))
 	print("  huyendo del bicho: Agilidad %.4f -> %.4f" % [agi0, agi1])
 	_ok(agi1 > agi0, "huyendo de un bicho la SALA me sube la Agilidad (%.4f -> %.4f)" % [agi0, agi1])
+	await _salir_de_la_pelea(yo, inicio + Vector2(-400, 0))
 	Net.pisos.pedir_limpiar_arena()
 	await j._hasta(func(): return get_tree().get_nodes_in_group("enemy").is_empty(), 10.0)
