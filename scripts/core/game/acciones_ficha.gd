@@ -12,6 +12,7 @@ extends RefCounted
 
 const _Meditar := preload("res://scripts/core/game/meditacion.gd")
 const _Cofre := preload("res://scripts/core/game/cofre_equipo.gd")
+const _SueloEquipo := preload("res://scripts/core/game/suelo_equipo.gd")
 const _Dif := preload("res://scripts/core/game/ficha_dif.gd")
 const _MagiaMapa := preload("res://scripts/core/game/magia_mapa.gd")
 const _Catalogo := preload("res://scripts/core/game/catalogo_tienda.gd")
@@ -49,6 +50,7 @@ const ACCIONES := {
 	"objetos.reclamar_pack_inicial": [false, false, "_ok_pack"],
 	"cofre.meter": [false, false, "_ok_mia"],
 	"cofre.sacar": [false, "", ""],
+	"suelo_equipo.soltar": [false, false, "_ok_soltar"],
 	# EQUIPARSE
 	"ficha.equipar_arma": [false, null, "_ok_mia_o_nada"],
 	"ficha.equipar_secundaria": [false, false, "_ok_mia_o_nada"],
@@ -98,6 +100,7 @@ static func _funcion(fn: String) -> Callable:
 	match partes[0]:
 		"meditacion": return Callable(_Meditar, partes[1])
 		"cofre": return Callable(_Cofre, partes[1])
+		"suelo_equipo": return Callable(_SueloEquipo, partes[1])
 		"runas": return Callable(Runas, partes[1])
 		"magia_mapa": return Callable(_MagiaMapa, partes[1])
 		"faena": return Callable(_Faena, partes[1])
@@ -149,6 +152,10 @@ static func _mia(it: Variant) -> bool:
 
 static func _ok_mia(a: Array) -> bool:
 	return not a.is_empty() and _mia(a[0])
+
+
+static func _ok_soltar(a: Array) -> bool:
+	return a.size() == 2 and a[1] is Vector2 and _mia(a[0])
 
 
 static func _ok_mia_o_nada(a: Array) -> bool:

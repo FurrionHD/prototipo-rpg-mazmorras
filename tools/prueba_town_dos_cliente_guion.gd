@@ -68,6 +68,8 @@ func _ready() -> void:
 	print("[B] dato equipo_mio=%d" % hash(Game.escaparate.pj_a_dict(Game.grupo.lider()).get("equipo", {})))
 	print("[B] dato comp_piezas=%d" % hash(Game.grupo.companeros()[0].aspecto_completo()["piezas"]))
 
+	await preload("res://tools/pareja_equipo_suelo.gd").b(self)   # (16/12) A me pasa un arma por el suelo
+
 	# FASE 1: bajo al piso 1.
 	await esperar_fase(1, 60.0)
 	Net.pisos.solicitar_entrar(1)

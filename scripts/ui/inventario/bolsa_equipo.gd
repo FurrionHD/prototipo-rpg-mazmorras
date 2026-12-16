@@ -9,6 +9,8 @@ const _Suena := preload("res://scripts/ui/inventario/sonidos_inv.gd")
 var _menu   # la capa que pinta (un Node: no cuenta referencias, no hay circulo)
 
 
+const _Soltar = preload("res://scripts/ui/inventario/soltar_inv.gd")   # «Soltar al suelo»
+
 func _init(capa) -> void:
 	_menu = capa
 
@@ -150,6 +152,7 @@ func _preview_mochila(vb: VBoxContainer) -> void:
 		if not is_instance_valid(_menu) or not _menu.is_inside_tree():
 			return
 		_menu._rebuild(), not puesta, Game.en_pueblo()))
+	_Soltar.pie(_menu, vb, m)
 	if not Game.en_pueblo():
 		_menu._note(pie, "El equipo solo se puede cambiar en el pueblo.")
 	if puesta:
@@ -288,6 +291,7 @@ func _preview_herramienta(vb: VBoxContainer) -> void:
 		if not is_instance_valid(_menu) or not _menu.is_inside_tree():
 			return
 		_menu._rebuild(), not puesta, Game.en_pueblo()))
+	_Soltar.pie(_menu, vb, t)
 	if not Game.en_pueblo():
 		_menu._note(pie, "El equipo solo se puede cambiar en el pueblo.")
 	if puesta:

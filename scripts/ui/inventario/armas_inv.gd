@@ -9,6 +9,8 @@ const Mod = preload("res://scripts/ui/inventory_menu.gd")
 var _menu   # la capa que pinta (un Node: no cuenta referencias, no hay circulo)
 
 
+const _Soltar = preload("res://scripts/ui/inventario/soltar_inv.gd")   # «Soltar al suelo»
+
 func _init(capa) -> void:
 	_menu = capa
 
@@ -149,6 +151,7 @@ func _preview_arma(vb: VBoxContainer) -> void:
 			_menu._row(vb, fila[0], fila[1])
 		_menu._row(vb, "Durabilidad", Game.desgaste.durabilidad_txt_item(wd), Game.desgaste.durabilidad_color(wd))
 		MenuScaffold._TRunasSets.bloque_runas(vb, wd)
+	_Soltar.pie(_menu, vb, item)
 
 
 # ============================================================
@@ -189,6 +192,7 @@ func _preview_armadura(vb: VBoxContainer) -> void:
 	_menu._row(vb, "Velocidad", "×%.2f" % a.velocidad_mult)
 	_menu._row(vb, "Durabilidad", Game.desgaste.durabilidad_txt_item(a), Game.desgaste.durabilidad_color(a))
 	MenuScaffold._TRunasSets.bloque_runas(vb, a)
+	_Soltar.pie(_menu, vb, a)
 
 
 # ============================================================

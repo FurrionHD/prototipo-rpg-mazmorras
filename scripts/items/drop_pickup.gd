@@ -20,6 +20,7 @@ var item: Resource = null
 
 # Cuantas unidades iguales hay en este monton (las flechas que se recuperan caen juntas). 1 = una.
 var cantidad: int = 1
+var _con_dibujo: bool = false   # un arma o armadura: la pinta pickup_equipo.gd
 
 func setup(i: Resource, n: int = 1) -> void:
 	item = i
@@ -31,6 +32,7 @@ const LADO := 16.0
 
 func _ready() -> void:
 	add_to_group("pickup")
+	_con_dibujo = preload("res://scripts/items/pickup_equipo.gd").poner(self, item)
 	queue_redraw()
 	_crear_destellos()
 	_mirar_arquero()
@@ -73,7 +75,8 @@ func _mirar_arquero() -> void:
 # multiplicaria por cuatro lo que hay en el suelo de un piso (con el tope en 60 drops, ver
 # Net.suelo.SUELO_TOPE_POR_LUGAR, eso son 240 nodos de mas para pintar lo mismo).
 func _draw() -> void:
-	IconoItem.pintar(self, Vector2.ZERO, LADO, item)
+	if not _con_dibujo:
+		IconoItem.pintar(self, Vector2.ZERO, LADO, item)
 	if cantidad > 1:
 		var f: Font = ThemeDB.fallback_font
 		draw_string_outline(f, Vector2(LADO * 0.1, LADO * 0.62), "x%d" % cantidad, HORIZONTAL_ALIGNMENT_LEFT,

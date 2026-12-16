@@ -10,6 +10,7 @@ const _Alcance := preload("res://scripts/net/red/alcance_sala.gd")   # (07/12) Â
 # El canal de cada mensaje (ver net_canales.gd: por que va cada uno en el suyo).
 const Canal := preload("res://scripts/net/net_canales.gd")
 
+const _Equipo := preload("res://scripts/core/game/suelo_equipo.gd")   # (16/12) armas y armaduras sueltas
 const _DROP_PICKUP := preload("res://scripts/items/drop_pickup.gd")
 # El HOST es la fuente de verdad: _suelo apunta cada drop vivo por id. Todos los peers (host
 # incluido) mantienen _drops con el NODO visual de cada id. Quien recoge se lo PIDE al host:
@@ -47,7 +48,7 @@ func _item_a_dict(item: Resource) -> Dictionary:
 		# la MISMA instancia que usa Game.consumables como clave -- y por eso recogerlo suma en la
 		# pila que ya tenias en vez de abrir una segunda entrada con el mismo nombre.
 		return {"t": "con", "ruta": (item as ConsumableData).resource_path}
-	return {}
+	return _Equipo.a_dict(item) if _Equipo.se_suelta(item) else {}
 
 
 func _item_de_dict(d: Dictionary) -> Resource:
@@ -67,7 +68,7 @@ func _item_de_dict(d: Dictionary) -> Resource:
 		return c
 	if d.get("t") == "con":
 		return load(str(d["ruta"])) as ConsumableData
-	return null
+	return _Equipo.de_dict(d) if d.get("t") == _Equipo.TIPO else null
 
 
 # La llama Game.al_suelo.soltar_item cuando hay sesion: en vez de plantar el pickup en local, se pide
@@ -122,6 +123,9 @@ func _hacer_hueco_en(lugar: String) -> void:
 		return
 	ids.sort()
 	var sobran: int = ids.size() - SUELO_TOPE_POR_LUGAR + 1
+	# (16/12) El EQUIPO no se tira por falta de sitio: es unico y alguien lo ha dejado para otro.
+	ids = ids.filter(func(x): return _suelo[x]["d"].get("t") != _Equipo.TIPO)
+	sobran = mini(sobran, ids.size())
 	for i in range(sobran):
 		var viejo: int = ids[i]
 		_suelo.erase(viejo)
@@ -174,7 +178,10 @@ func _resolver_recogida(id: int, ganador: int) -> void:
 	if not _Alcance.llega(ganador, lugar, _suelo[id]["pos"]):
 		return   # (07/12) de lejos (u otro piso) no se recoge: silencio, como el que llega tarde
 	# PRIMERO a su bolsa (la suya de la sala, net_cartera) y luego fuera del suelo: si no se le puede dar, se queda ahi.
-	if not bool(Net.cartera.cobrar_de(ganador, "embolsar", [d]).get("ok", false)):
+	if d.get("t") == _Equipo.TIPO:
+		if not _Equipo.dar(ganador, d):
+			return
+	elif not bool(Net.cartera.cobrar_de(ganador, "embolsar", [d]).get("ok", false)):
 		return
 	_suelo.erase(id)
 	for p in Net.peers_en(lugar):

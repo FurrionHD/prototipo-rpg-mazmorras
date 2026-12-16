@@ -87,6 +87,9 @@ func _ready() -> void:
 		t += 0.5
 	_ok(van_b == 2, "me llega el hogar de B al entrar, con sus 2 del equipo (%d, %.1f s)" % [van_b, t])
 
+	# 0c) LE PASO UN ARMA (16/12, tanda 4).
+	await preload("res://tools/pareja_equipo_suelo.gd").a(self, String(uid_casa["a"]))
+
 	# 1) Los dos al piso 1.
 	Net.pisos.solicitar_entrar(1)
 	escribir_fase(1)

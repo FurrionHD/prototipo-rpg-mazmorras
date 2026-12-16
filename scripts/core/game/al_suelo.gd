@@ -10,6 +10,7 @@ extends Node
 
 # Suelta `cantidad` unidades EQUIVALENTES a `modelo` (mismo tipo/categoria/calidad) de la
 # bolsa, dejandolas en el suelo junto al jugador. Devuelve cuantas solto.
+const _Equipo := preload("res://scripts/core/game/suelo_equipo.gd")
 const SOLTAR_DELANTE := 30.0   # px por delante de los pies
 # delante = true: cae DELANTE de ti, a donde miras (la ruedita de cristales: es para cebar a un enemigo).
 func soltar_item(modelo: Resource, cantidad: int, delante: bool = false) -> int:
@@ -80,7 +81,9 @@ func soltar_en_suelo(item: Resource, pos: Vector2, n: int = 1, lugar: String = "
 # El n que traiga el propio item NO cuenta: manda el del monton del suelo.
 func embolsar(item: Resource, n: int = 1) -> void:
 	n = maxi(1, n)
-	if item is MaterialItem:
+	if _Equipo.se_suelta(item):   # sin sala: un arma o armadura del suelo, a tu equipo
+		_Equipo.dar(0, _Equipo.a_dict(item))
+	elif item is MaterialItem:
 		var m := item as MaterialItem
 		m.n = n
 		# POR EL EMBUDO, no a 'materiales' a pelo: el COMBUSTIBLE va a la carbonera. Ahora que el
