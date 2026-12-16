@@ -33,9 +33,12 @@ const MANA_PISO_4 := 0.005         # baston: +0,5 puntos del mana maximo al acer
 const MARCA_BASTON := 0.05         # +5 % al siguiente hechizo por marca, hasta 3 (MARCA_TOPE)
 const MARCA_VARITA := 0.025        # con varita, la mitad
 const MARCA_TOPE := 3
-# Lo que cuesta cada paso, en oro, por nivel (PROVISIONAL: "una buena cantidad"; se ajusta aqui).
-const ORO_PASO := 400
-const ORO_NIVEL_MULT := 2.5
+# (16/12, el jefe) LO QUE CUESTA CADA PASO: los tres de un nivel juntos son el 55 % de lo que cuesta ese nivel en una habilidad
+# (tools/arboles_habilidades.py ORO_POR_NIVEL: x4 por nivel hasta el 5 y x1,6 despues). Antes 400 y x2,5: no era nada.
+const ORO_PASOS := [500, 1500, 3500]   # nivel 2: pisos 4, 8 y 12
+const ORO_NIVEL_MULT := 4.0            # del nivel 2 al 5
+const ORO_NIVEL_MULT_ALTO := 1.6       # del 6 en adelante
+const ORO_NIVELES_X4 := 3
 
 # Claves de la lista de facultades por arma (WeaponData.Tipo); los escudos y la varita llevan solo su linea.
 const T := WeaponData.Tipo
@@ -267,7 +270,9 @@ static func motivo_no_paso(pasos: int, nivel: int, piso_max: int, oro: int) -> S
 
 
 static func oro_paso(pasos: int) -> int:
-	return int(round(ORO_PASO * pow(ORO_NIVEL_MULT, float(pasos / 3))))
+	var n: int = maxi(pasos, 0) / 3   # 0 = el nivel 2
+	var mult: float = pow(ORO_NIVEL_MULT, float(mini(n, ORO_NIVELES_X4))) * pow(ORO_NIVEL_MULT_ALTO, float(maxi(n - ORO_NIVELES_X4, 0)))
+	return int(snappedf(float(ORO_PASOS[maxi(pasos, 0) % 3]) * mult, 100.0))
 
 
 # ---------------------------------------------------------------- las facultades

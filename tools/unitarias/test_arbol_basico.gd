@@ -211,3 +211,13 @@ func _textos(n: Node) -> String:
 			t += "[" + (h as Button).text + "]\n"
 		t += _textos(h)
 	return t
+
+
+# (16/12) LOS PRECIOS: los tres pasos de un nivel = 55 % de ese nivel en una habilidad (10.000, 40.000, 160.000, 640.000, 1.024.000).
+func test_precios_del_basico() -> void:
+	igual([0, 1, 2].map(func(k): return BasicoArbol.oro_paso(k)), [500, 1500, 3500], "nivel 2")
+	igual([6, 7, 8].map(func(k): return BasicoArbol.oro_paso(k)), [8000, 24000, 56000], "nivel 4")
+	var hab := [10000, 40000, 160000, 640000, 1024000]
+	for n in hab.size():
+		var suma: int = BasicoArbol.oro_paso(n * 3) + BasicoArbol.oro_paso(n * 3 + 1) + BasicoArbol.oro_paso(n * 3 + 2)
+		cerca(float(suma) / float(hab[n]), 0.55, 0.001, "nivel %d: 55 %% de una habilidad" % (n + 2))
