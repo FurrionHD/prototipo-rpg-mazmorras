@@ -155,6 +155,7 @@ func preparar(gen: DungeonGenerator) -> void:
 	_tex_tinte = null
 	_mat.set_shader_parameter("mapa_origen", Vector2.ZERO)
 	_mat.set_shader_parameter("mapa_tam", gen.tam_px())
+	_mat.set_shader_parameter("con_campo", false)   # (quien monta el piso da el suyo: seguir_roca)
 	_t = CADA      # que la primera pasada salga ya, sin un frame en negro
 	# ...y que esa primera pasada NO se la salte el atajo de "nadie se ha movido". Este nodo
 	# sobrevive al cambio de piso a proposito (ver dungeon_floor: no cuelga de _geo), asi que la
@@ -163,6 +164,16 @@ func preparar(gen: DungeonGenerator) -> void:
 	# acaba de tirar dos lineas mas arriba, o sea que no habia mascara: el piso entero en NEGRO
 	# hasta que dabas un paso.
 	_olvidar_pasada()
+
+
+# (16/12) LA OSCURIDAD SIGUE LA CURVA DE LA ROCA: se le da la MISMA textura con la que se dibuja (si una ruina se abre, la
+# cambia ruinas_tapon y aqui se ve igual). Sin roca suave (la arena), por celdas como siempre.
+func seguir_roca(geo: Node) -> void:
+	var rect := geo.find_child("RocaSuave", true, false) as ColorRect
+	var campo = (rect.material as ShaderMaterial).get_shader_parameter("campo") if rect != null else null
+	if campo != null:
+		_mat.set_shader_parameter("campo", campo)
+	_mat.set_shader_parameter("con_campo", campo != null)
 
 
 func _process(delta: float) -> void:

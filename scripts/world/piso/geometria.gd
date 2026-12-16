@@ -198,6 +198,7 @@ func _apagar_la_luz() -> void:
 		_niebla.name = "Niebla"
 		_piso.add_child(_niebla)
 	_niebla.preparar(_piso.gen)
+	_niebla.seguir_roca(_piso._geo)
 	var _act = _piso.actores   # (08/12) la luz entra en las escaleras de la pared (piso/luz_escaleras)
 	preload("res://scripts/world/piso/luz_escaleras.gd").abrir(_niebla.vision, [_act._pared_boca, _act._pared_bajada, _act._pared_salida])
 	# LAS FLORES, aqui y no en _decorar: alli la niebla puede no existir todavia (se crea en esta
