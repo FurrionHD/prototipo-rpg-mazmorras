@@ -147,6 +147,8 @@ func _rel_estado(paq: PackedByteArray) -> void:
 		paq = empaquetar_estado(en_sala, e[1], e[2], e[3])
 	if PisoVivo.lleva(lugar):
 		Net.pisos._recibir_estado(de, paq)
+	elif Net._peers.has(de):
+		Net._peers[de]["pos"] = desempaquetar_estado(paq)[0]   # (16/12) el pueblo no lo monta la sala: lo mira alcance_sala
 	for pid in Net._peers:
 		if pid != de and Net._peers[pid].get("lugar", "") == lugar:
 			Net.pisos._recibir_estado.rpc_id(pid, de, paq)

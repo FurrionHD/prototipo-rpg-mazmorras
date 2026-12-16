@@ -111,22 +111,33 @@ func _enviar(pos: Vector2) -> void:
 	var todos: Array = []
 	for l in _enviados:
 		todos.append_array(l)
-	_pasos.rpc_id(1, _n + _lote.size() - todos.size(), var_to_bytes(todos), pos)
+	_pasos.rpc_id(1, _n + _lote.size() - todos.size(), var_to_bytes(todos), pos, Net._mi_lugar)
 	_n += _lote.size()
 	_lote.clear()
+
+
+# CAMBIO DE SITIO (16/12, playtest: "al subir de piso me deja en la subida del siguiente"): lo andado en el piso de antes no
+# vale en el nuevo. La redundancia lo volvia a mandar ya con el lugar cambiado, la sala media esa posicion en el piso nuevo,
+# no le cuadraba y te ponia en la boca. Se olvida al viajar (net.anunciar_lugar) y cada envio dice de que SITIO es.
+func cambio_de_sitio() -> void:
+	_n += _lote.size()   # (sus numeros no se repiten)
+	_lote.clear()
+	_enviados.clear()
+	_hist.clear()
+	_hist_ag.clear()
 
 
 # CON GARANTIA (07/12): sin ella, con la sala cargada (al arrancar el piso) se perdian rafagas enteras y la sombra se quedaba
 # atras. La redundancia se queda (no estorba: la sala solo anda los pasos que no tenia).
 @rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
-func _pasos(n0: int, paq: PackedByteArray, pos: Vector2) -> void:
+func _pasos(n0: int, paq: PackedByteArray, pos: Vector2, lugar: String) -> void:
 	if not (Net.es_host and Net.soy_sala):
 		return
 	# Se andan en el siguiente PASO DE FISICA: move_and_slide fuera de el usa el tiempo del fotograma, no el de la fisica.
-	_cola.append([multiplayer.get_remote_sender_id(), paq, pos, n0])
+	_cola.append([multiplayer.get_remote_sender_id(), paq, pos, n0, lugar])
 
 
-var _cola: Array = []   # (sala) lotes que esperan al paso de fisica: [peer, paq, pos]
+var _cola: Array = []   # (sala) lotes que esperan al paso de fisica: [peer, paq, pos, n0, lugar]
 var _zonas: Dictionary = {}   # (sala) lugar -> {pelea: {"arena": ArenaCombate, "de": {peer: true}, "rect", "mascara"}}
 
 
@@ -149,7 +160,9 @@ func _physics_process(_delta: float) -> void:
 	var cola: Array = _cola
 	_cola = []
 	for c in cola:
-		_andar(int(c[0]), c[1], c[2], int(c[3]))
+		# de OTRO sitio (viajan por otro canal que el cambio de lugar y pueden cruzarse): no valen aqui
+		if String(c[4]) == String((Net._peers.get(int(c[0]), {}) as Dictionary).get("lugar", "")):
+			_andar(int(c[0]), c[1], c[2], int(c[3]))
 
 
 func _andar(peer: int, paq: PackedByteArray, pos: Vector2, n0: int = 0) -> void:

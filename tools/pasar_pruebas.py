@@ -111,6 +111,7 @@ AYUDANTES = {
     "prueba_sala_cliente",
     "prueba_solo_por_sala_cliente",
     "prueba_sala_pisos_cliente",
+    "prueba_escalera_pueblo_cliente",
     "prueba_town_dos_pisos_b",
     "prueba_llegada_dos_b",
     "prueba_ruinas_dos_b",
@@ -120,7 +121,7 @@ AYUDANTES = {
 # Las de RED: lanzan procesos (sala, otro jugador) y usan puertos fijos -> de una en una.
 def es_de_red(nombre: str) -> bool:
     return (nombre.startswith("prueba_town_") or nombre.startswith("prueba_sala")
-            or nombre in {"prueba_tunel", "prueba_solo_por_sala", "prueba_menu_por_sala", "prueba_lan_por_sala", "prueba_baul_sala", "prueba_zona_otra_sala",
+            or nombre in {"prueba_tunel", "prueba_solo_por_sala", "prueba_menu_por_sala", "prueba_lan_por_sala", "prueba_baul_sala", "prueba_zona_otra_sala", "prueba_escalera_pueblo",
                           "prueba_vinculo_steam", "prueba_bd_nube",
                           # (etapa 4, 26/10) el JUGADOR con su sala: dos Godot cada una (tools/prueba_con_jugador.gd)
                           "prueba_magia_cargada_red", "prueba_orden_dibujo", "prueba_barras_registro", "prueba_lista_enemigos", "prueba_huida_lider", "prueba_playtest_exe_04_11", "prueba_carga_piso",
@@ -166,6 +167,7 @@ COMO_SE_LANZA = {
     "prueba_sala_ranura": NUBE_LOCAL,
     "prueba_solo_por_sala": NUBE_LOCAL,
     "prueba_sala_pisos": NUBE_LOCAL,
+    "prueba_escalera_pueblo": NUBE_LOCAL,   # (16/12) escaleras y soltar en el pueblo, con sala de verdad
     "prueba_lan_por_sala": NUBE_LOCAL,
     # Las town_* van por la sala de una ranura de prueba (paso 6): sin nube_local escribirian en la nube de verdad.
     "prueba_town_dos_jugadores": NUBE_LOCAL,

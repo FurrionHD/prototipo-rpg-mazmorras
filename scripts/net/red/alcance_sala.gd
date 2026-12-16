@@ -20,9 +20,16 @@ static func llega(peer: int, lugar: String, pos: Vector2, extra: float = 0.0) ->
 	var donde: Vector2 = Net.mover.pos_de(peer, lugar)
 	if donde == Vector2.INF:
 		var av = Net._avatares.get(peer)
-		if av == null or not is_instance_valid(av):
+		if av != null and is_instance_valid(av):
+			donde = (av as Node2D).global_position
+		elif not lugar.begins_with("piso:"):
+			# EL PUEBLO (16/12, playtest: "solte un objeto en el pueblo y no me deja recogerlo"): la sala no lo monta, asi que
+			# alli no hay ni sombra ni cuerpo. Vale la ultima posicion que el mismo ha mandado.
+			var dicha = (Net._peers.get(peer, {}) as Dictionary).get("pos", Vector2.INF)
+			donde = dicha if dicha is Vector2 else Vector2.INF
+		if donde == Vector2.INF:
+			print("[alcance] %d pide algo en %s y no se donde esta" % [peer, lugar])
 			return false
-		donde = (av as Node2D).global_position
 	var ok: bool = donde.distance_to(pos) <= ALCANCE + maxf(0.0, extra) + HOLGURA
 	if not ok:
 		print("[alcance] %d pide algo a %.0f px (llega a %.0f)" % [peer, donde.distance_to(pos), ALCANCE + extra + HOLGURA])

@@ -959,6 +959,8 @@ func _mi_id() -> int:
 # Lo llamo YO al viajar (puerta, escaleras). Difunde mi lugar nuevo y reconstruye mi vista
 # (avatares y drops del lugar nuevo) cuando la escena nueva ya esta montada.
 func anunciar_lugar(lugar: String) -> void:
+	if lugar != _mi_lugar:
+		mover.cambio_de_sitio()   # (16/12) lo andado en el de antes no vale en el nuevo
 	_mi_lugar = lugar
 	jugadores.forzar_estado()   # los del sitio nuevo tienen que verme ya, aunque este quieto
 	Game.arena_mapa.olvidar_zonas_ajenas()   # las zonas de pelea de los demas eran del sitio de antes
