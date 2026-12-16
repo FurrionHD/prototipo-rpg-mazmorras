@@ -107,6 +107,7 @@ static func poner_campo(padre: Node, ancho: int, alto: int, img: Image, rampa: A
 	mat.set_shader_parameter("semilla", float(semilla % 1000))
 	mat.set_shader_parameter("grano", float(preload("res://scripts/fx/terreno_grueso.gd").grano()))
 	rect.material = mat
+	rect.set_meta(&"campo", img)   # (los partos: roca_parto.filtro)
 	var nodo := Node2D.new()
 	nodo.name = "RocaSuaveNodo"
 	nodo.add_child(rect)

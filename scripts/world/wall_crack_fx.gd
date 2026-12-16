@@ -94,6 +94,7 @@ var _px_hueco: Array = []     # [{p: Vector2, r: float, labio: bool}]
 var _avance: float = 0.0      # cuanta grieta se ve (0..1)
 var _cierre: float = 0.0      # cuanto queda del boquete (1 = recien roto, 0 = pared entera)
 var _roto: bool = false
+var solo_en := Callable()     # (Vector2) -> bool: donde puede abrirse el boquete (vacio = en todas partes; roca_parto.filtro)
 var _zona: Dictionary = {}    # por donde puede correr la grieta
 var _lado: float = 32.0
 # El foco del arbol que se esta rasterizando y hasta donde puede llegar: con eso, cada pixel sabe a
@@ -386,6 +387,8 @@ func _mancha(celda: Vector2i, rotas: Dictionary, sem: int, retardo: float) -> vo
 			var p := Vector2(px, py) * PIXEL
 			var v: Vector2 = p - centro
 			var dist: float = v.length()
+			if solo_en.is_valid() and not solo_en.call(p):
+				continue
 			if dist < 0.001:
 				_px_hueco.append({"p": p, "r": retardo, "t": HUECO_HONDO})
 				continue

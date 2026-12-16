@@ -30,7 +30,7 @@ var _piso: Node = null                # quien lleva el registro de celdas en obr
 var _capa: TileMapLayer = null        # de donde salieron las celdas y adonde vuelven
 var _celdas: Array[Vector2i] = []
 var _guardadas: Array = []            # para devolverlas IGUAL que estaban
-var _mio: TileMapLayer = null         # mi copia: la que tiembla
+var _mio: Node2D = null         # mi copia: la que tiembla
 # ¿Lo que revienta es MURO o SUELO? El jefe no sale de una pared, sale del suelo de su sala, y las
 # dos cosas no se ven igual desde 45 grados (ver _caras_de).
 var _es_muro: bool = true
@@ -42,7 +42,10 @@ var _es_muro: bool = true
 const HALO_FUERZA := 0.35     # cuanto del temblor les llega
 # Lo que se multiplica la amplitud cuando lo que tiembla es la PIEDRA (ver _process).
 const AMP_PIEDRA := 1.25
-var _halo: TileMapLayer = null
+const _ROCA := preload("res://scripts/world/piso/roca_parto.gd")
+var _halo: Node2D = null
+var _roca_mia: Node2D = null     # lo mismo en la roca de la cueva: cuelgan del piso, no de mi (roca_parto.gd)
+var _roca_halo: Node2D = null
 var _celdas_halo: Array[Vector2i] = []
 var _guardadas_halo: Array = []
 
@@ -114,15 +117,29 @@ func iniciar_capa(piso: Node, capa: TileMapLayer, celdas: Array, lado: float, du
 	_color = color
 	_origen = position
 
+	# LA ROCA DE LA CUEVA no tiene baldosas que copiar: un trozo de la misma roca (ver roca_parto.gd).
+	if _es_muro and _ROCA.es_roca(piso, buenas[0]):
+		_roca_mia = _ROCA.copia(piso, buenas, _ROCA.RADIO)
+		_roca_halo = _ROCA.copia(piso, buenas, _ROCA.RADIO_HALO)   # (despues: cada una entra justo encima de la roca, y asi queda debajo)
+	else:
+		_copiar_baldosas()
+	_montar_grietas(lado)
+	_recolocar()
+	return true
+
+
+func _copiar_baldosas() -> void:
+	var capa: TileMapLayer = _capa
 	# Mi copia: el MISMO TileSet, asi que sale con el arte del tramo que toque sin tener que saber
 	# cual es.
-	_mio = TileMapLayer.new()
-	_mio.tile_set = capa.tile_set
-	_mio.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	add_child(_mio)
+	var mio := TileMapLayer.new()
+	_mio = mio
+	mio.tile_set = capa.tile_set
+	mio.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(mio)
 	for i in _celdas.size():
 		var d: Dictionary = _guardadas[i]
-		_mio.set_cell(_celdas[i], int(d["src"]), d["atlas"], int(d["alt"]))
+		mio.set_cell(_celdas[i], int(d["src"]), d["atlas"], int(d["alt"]))
 		# LA ORIGINAL SE QUEDA DEBAJO, QUIETA. Se probo a borrarla -- la copia era la unica piedra -- y
 		# al temblar dejaba JUNTAS NEGRAS por donde se veia el fondo: se leia como bloques sueltos
 		# deslizandose, no como una pared vibrando. Dejandola, la copia se sacude ENCIMA de su propia
@@ -130,18 +147,19 @@ func iniciar_capa(piso: Node, capa: TileMapLayer, celdas: Array, lado: float, du
 		# mala manera, la pared ya estaba entera y no hay nada que restaurar.
 
 	# Y EL HALO: las de al lado, en su propia copia para poder moverlas con menos fuerza.
-	_halo = TileMapLayer.new()
-	_halo.tile_set = capa.tile_set
-	_halo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	add_child(_halo)
-	for cel in _vecinas_de(buenas):
+	var halo := TileMapLayer.new()
+	_halo = halo
+	halo.tile_set = capa.tile_set
+	halo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(halo)
+	for cel in _vecinas_de(_celdas):
 		var src2: int = _capa.get_cell_source_id(cel)
 		if src2 < 0:
 			continue
 		_celdas_halo.append(cel)
 		_guardadas_halo.append({"src": src2, "atlas": _capa.get_cell_atlas_coords(cel),
 			"alt": _capa.get_cell_alternative_tile(cel)})
-		_halo.set_cell(cel, src2, _capa.get_cell_atlas_coords(cel),
+		halo.set_cell(cel, src2, _capa.get_cell_atlas_coords(cel),
 			_capa.get_cell_alternative_tile(cel))
 		# Su original tambien se queda debajo, por lo mismo (ver arriba).
 	# EL HALO NO SE REGISTRA COMO "EN OBRAS", y esto costo un rato de entender. Se registraba, y con
@@ -153,6 +171,8 @@ func iniciar_capa(piso: Node, capa: TileMapLayer, celdas: Array, lado: float, du
 	# halo ni siquiera la toma prestada de verdad (la original se queda debajo, quieta). Que una
 	# vecina tiemble un poco no es motivo para vetarle un parto durante medio minuto.
 
+
+func _montar_grietas(lado: float) -> void:
 	# LAS GRIETAS, que son lo que avisa junto con el temblor desde que se quito el brillo rojo. Salen
 	# del centro de cada celda que va a reventar y van creciendo segun se acerca el parto.
 	#
@@ -165,8 +185,6 @@ func iniciar_capa(piso: Node, capa: TileMapLayer, celdas: Array, lado: float, du
 	for cel in _celdas:
 		focos.append(Vector2(cel) * lado + Vector2(lado, lado) * 0.5)
 	_grietas.preparar(focos, _zona_de_grietas(), lado, _semilla_grietas())
-	_recolocar()
-	return true
 
 
 # POR DONDE PUEDE CORRER LA GRIETA. Todo lo que este PINTADO -- muro o suelo -- a GRIETA_ALCANCE
@@ -237,6 +255,10 @@ func _vecinas_de(rotas: Array[Vector2i]) -> Array:
 # Estuvo mal escrito y no se vio en las medidas, porque lo que se midio fue MI position (que si se
 # movia) y no la de la piedra. Se veia parpadear y no temblar.
 func _recolocar() -> void:
+	if _roca_mia != null and is_instance_valid(_roca_mia):
+		_roca_mia.position = position - _origen
+	if _roca_halo != null and is_instance_valid(_roca_halo):
+		_roca_halo.position = ((position - _origen) * HALO_FUERZA).round()
 	if _mio != null and is_instance_valid(_mio):
 		_mio.position = -_origen
 	# EL HALO se mueve MENOS: se le devuelve parte del tembleque para dejarlo a HALO_FUERZA. Mi
@@ -298,10 +320,22 @@ func romper() -> void:
 		REPARAR_BASE + REPARAR_POR_CELDA * float(maxi(0, _celdas.size() - 1)))
 	position = _origen        # deja de temblar: la piedra ya esta donde va a quedarse
 	_recolocar()
+	_quitar_roca()
 	if _grietas != null and is_instance_valid(_grietas):
 		_grietas.avance(1.0)   # la grieta, entera: por ahi es por donde ha reventado
+		if _es_muro:
+			_grietas.solo_en = _ROCA.filtro(_piso)
 		_grietas.romper(_celdas, _caras_de(_celdas), _semilla_grietas())
 		_grietas.cerrar(0.0)   # y el hueco arranca CERRADO: lo abre _process_rota
+
+
+# Los trozos de roca que temblaban: quietos son iguales que la pared de debajo, asi que sobran en cuanto revienta.
+func _quitar_roca() -> void:
+	for n in [_roca_mia, _roca_halo]:
+		if n != null and is_instance_valid(n):
+			n.queue_free()
+	_roca_mia = null
+	_roca_halo = null
 
 
 # QUE CELDAS ENSEÑAN SU CARA A LA CAMARA. El juego se mira desde 45 grados: de una pared se ve la
@@ -327,6 +361,10 @@ func _caras_de(celdas: Array[Vector2i]) -> Array:
 		# al suelo salia que NO para todas (debajo de una celda de suelo hay otra celda de suelo), asi
 		# que el jefe se quedaba sin boquete: solo grietas.
 		if not _es_muro:
+			out.append(true)
+			continue
+		# (16/12) LA ROCA DE LA CUEVA se ve igual por todos los lados (no hay cara ni canto como en las baldosas): boquete siempre.
+		if _ROCA.es_roca(_piso, c):
 			out.append(true)
 			continue
 		out.append(_capa == null or _capa.get_cell_source_id(c + Vector2i.DOWN) < 0)
@@ -551,6 +589,7 @@ func _process_rota(delta: float) -> void:
 # TileMapLayer y a nosotros con el, y sin esto un aviso a medias dejaria un agujero permanente en la
 # pared. Es la red de seguridad de todo esto.
 func _exit_tree() -> void:
+	_quitar_roca()
 	# LAS TAPIAS, FUERA SIEMPRE. Cuelgan del padre del piso, asi que no se las lleva mi queue_free: si
 	# el piso se regenera con un boquete abierto, quedarian cajas de colision invisibles flotando en
 	# el mapa nuevo y el jugador chocaria con nada.

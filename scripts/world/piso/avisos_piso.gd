@@ -34,6 +34,7 @@ var _fx_pared_script: GDScript = preload("res://scripts/world/wall_birth_fx.gd")
 
 # Los TileMapLayer por capa (ver TerrenoSprites.CAPAS_ORDEN). Cuelgan de _geo, asi que se los
 # lleva por delante el queue_free de _limpiar como todo lo demas.
+const _ROCA := preload("res://scripts/world/piso/roca_parto.gd")
 var _tm: Dictionary = {}
 var _celdas_agua: Dictionary = {}
 var _celdas_sumidero: Dictionary = {}
@@ -91,13 +92,16 @@ func montar_aviso(fx: Node, celdas: Array, dur: float, amp: float, col: Color) -
 	var muro: TileMapLayer = _tm.get("muro", null)
 	var suelo: TileMapLayer = _tm.get("suelo", null)
 	var capa: TileMapLayer = null
+	var es_muro: bool = false
 	var libres: Array = []
 	for c in celdas:
 		var cel: Vector2i = c as Vector2i
 		if _piso._celdas_rotas.has(cel):
 			continue   # ya la tiene otro parto: esa no
-		var en_muro: bool = muro != null and muro.get_cell_source_id(cel) >= 0
-		var la_suya: TileMapLayer = muro if en_muro else suelo
+		# (16/12) en la cueva la pared no tiene baldosas (la pinta roca_suave.gd) y debajo hay suelo: es muro si es roca.
+		var baldosa: bool = muro != null and muro.get_cell_source_id(cel) >= 0
+		var en_muro: bool = baldosa or _ROCA.es_roca(_piso, cel)
+		var la_suya: TileMapLayer = muro if baldosa else suelo
 		if la_suya == null or la_suya.get_cell_source_id(cel) < 0:
 			continue
 		# TODAS DE LA MISMA CAPA. Un tramo a caballo entre muro y suelo tendria que prestar de dos
@@ -105,7 +109,8 @@ func montar_aviso(fx: Node, celdas: Array, dur: float, amp: float, col: Color) -
 		# quedan fuera, que como mucho cuesta una celda sin temblar.
 		if capa == null:
 			capa = la_suya
-		elif capa != la_suya:
+			es_muro = en_muro
+		elif capa != la_suya or es_muro != en_muro:
 			continue
 		libres.append(cel)
 	if capa == null or libres.is_empty():
@@ -113,7 +118,7 @@ func montar_aviso(fx: Node, celdas: Array, dur: float, amp: float, col: Color) -
 	# Si lo que revienta es MURO o SUELO. El aviso lo necesita para el boquete: el suelo se ve cenital
 	# y siempre lleva agujero, la pared solo si te enseña la cara (ver WallBirthFx._caras_de).
 	if not fx.iniciar_capa(_piso, capa, libres, float(DungeonGenerator.CELDA), dur, amp, col,
-			capa == muro):
+			es_muro):
 		return false
 	for c in libres:
 		_piso._celdas_rotas[c] = true
