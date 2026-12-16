@@ -126,6 +126,7 @@ func _ready() -> void:
 	_ok(not reg.is_empty() and String(reg[0]).contains("iniciativa"),
 		"al unirme veo el registro desde el principio (%d frases; la primera: '%s')" % [reg.size(),
 			String(reg[0]) if not reg.is_empty() else ""])
+	print("[B] choques=%s" % preload("res://tools/huella_choques.gd").de(pantalla()))   # (16/12) los compara A
 	var agilidad_antes := agilidad_grupo()
 	t = 0.0
 	while Net.peleas.espejando() and t < 40.0:

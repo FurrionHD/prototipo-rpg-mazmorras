@@ -150,10 +150,16 @@ func _ready() -> void:
 	var p: Node = pantalla()
 	var entro_b := false
 	var se_fue_b := false
+	var choques := ""
 	t = 0.0
 	while t < 60.0 and not se_fue_b:
 		var dentro: bool = p != null and is_instance_valid(p) and (p.get("_aliados") as Array).size() > 2
 		entro_b = entro_b or dentro
+		if dentro and choques == "":   # (16/12) LOS MISMOS CHOQUES Y LA MISMA ARENA en la sala, en A y en B
+			choques = preload("res://tools/huella_choques.gd").de(p)
+			var fo := FileAccess.open(preload("res://tools/sonda_sala.gd").ORDEN, FileAccess.WRITE)
+			fo.store_string("7001 choques x")
+			fo.close()
 		# No actuo hasta que B este dentro: el ATB espera a quien tiene el turno, asi que la pelea se queda
 		# quieta y no se acaba antes de que llegue. Luego Defender para alargarla (sin energia, Atacar: si
 		# no hago nada la pelea se para en mi turno y a B no le llega nunca el suyo). Y si la rata esta lejos, Atacar
@@ -164,6 +170,14 @@ func _ready() -> void:
 		await _esperar(0.25)
 		t += 0.25
 	_ok(entro_b, "B aparece en mi pelea")
+	var ch_sala: String = dato_sala("orden_7001")
+	var ch_b: String = _linea(_texto(registro_b), "[B] choques", "")
+	print("    choques: A %s · B %s · sala %s" % [choques, ch_b, ch_sala])
+	_ok(choques.get_slice("|", 0) == ch_sala.get_slice("|", 0) and ch_b.get_slice("|", 0) == ch_sala.get_slice("|", 0) and int(choques.get_slice(":", 0)) > 0,
+		"la sala, A y B tienen los mismos choques en el piso")
+	_ok(choques.get_slice("|", 1) == ch_sala.get_slice("|", 1) and ch_b.get_slice("|", 1) == ch_sala.get_slice("|", 1) and ch_sala.get_slice("|", 1) != "no",
+		"y la misma arena")
+	_ok(int(ch_sala.get_slice("|", 2)) == 0, "y nadie pelea metido en un objeto (%s)" % ch_sala.get_slice("|", 2))
 	_ok(se_fue_b and Net.peleas.espejando(), "B huye y la pelea SIGUE para mi")
 	_ok(await pelear_hasta_el_final(120.0), "termino la pelea yo solo")   # 120: con refuerzos (brotes, slimes que llegan) dura mas
 

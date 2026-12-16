@@ -189,6 +189,8 @@ func _hacer_orden(orden: String, nombre: String) -> String:
 	var p: Node = _pelea()
 	if p == null:
 		return "sin_pelea"
+	if orden == "choques":   # (16/12) lo que choca en la pelea, visto por la sala
+		return preload("res://tools/huella_choques.gd").de(p)
 	match orden:
 		# (07/12) EL SELLO ARCANO (prueba_sello_red): se lo pone el Pulso (con su nodo) a un bicho, y luego un golpe por turno.
 		"sello_poner":
