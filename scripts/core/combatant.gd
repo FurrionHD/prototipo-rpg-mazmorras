@@ -265,9 +265,7 @@ func atk_escudo() -> float:
 	return (def_value() + defend_defense) * StatsMath.ESCUDO_DEF_A_ATAQUE * status_atk_mult()
 
 func def_value() -> float:
-	# La CORROSION solo come la DEF de la ARMADURA (extra_defense), no la de la carne: te abollan
-	# la coraza, no los huesos. Por eso va aqui y no multiplicando el resultado como Vulnerable.
-	var base: float = base_defense + extra_defense * status_def_flat_mult()
+	var base: float = base_defense + extra_defense
 	var ab: Abilities = abilities_eff()
 	var d: float = StatsMath.defense_jugador(ab, base) if _multiplicativa() \
 		else StatsMath.defense_value(ab, level, base)

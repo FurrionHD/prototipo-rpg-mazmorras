@@ -1151,15 +1151,6 @@ func _hab_mult(clave: String) -> float:
 	return m
 
 
-# DEF PLANA de la armadura (Corrosion). A proposito distinto de status_def_mult, que multiplica la
-# defensa YA calculada: la Corrosion te come la coraza y Vulnerable te abre la guardia, asi que son
-# cosas distintas y se COMBINAN.
-func status_def_flat_mult() -> float:
-	var m: float = 1.0
-	for e in statuses:
-		m *= e.mult_de("def_flat_mult")
-	return m
-
 # Cuanto TIENDEN los enemigos a elegirte (Sigilo lo baja). Es el espejo de la Provocacion: inclina
 # la balanza del sorteo, no obliga ni te hace intocable. Ver combat.gd._elegir_objetivo_enemigo.
 func status_aggro_mult() -> float:

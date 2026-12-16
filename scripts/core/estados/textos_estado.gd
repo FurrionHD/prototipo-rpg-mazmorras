@@ -26,7 +26,7 @@ const BONUS_MULT := [
 	["atk_mult", "Ataque", "el"], ["def_mult", "Defensa", "la"], ["mdef_mult", "Defensa mágica", "la"], ["spd_mult", "Velocidad", "la"],
 	["hp_mult", "Vida máxima", "la"],
 	["dmg_taken_mult", "Daño recibido", "el"], ["heal_recv_mult", "Curación recibida", "la"],
-	["def_flat_mult", "Armadura", "la"], ["aggro_mult", "Atención de los enemigos", "la"],
+	["aggro_mult", "Atención de los enemigos", "la"],
 	["dmg_dealt_mult", "Daño infligido", "el"], ["spell_dmg_mult", "Daño mágico", "el"],
 	["mana_coste_mult", "Coste de los hechizos", "el"], ["mp_kill_mult", "Maná al derrotar a un enemigo", "el"],
 	["mp_regen_mult", "Regeneración de maná", "la"], ["dot_taken_mult", "Daño con el tiempo recibido", "el"],

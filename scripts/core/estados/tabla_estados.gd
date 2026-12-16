@@ -116,9 +116,9 @@ static var DEFS: Dictionary = {
 		"turns": 3, "heal_recv_mult": 0.5, "debuff": true, "con_extras": true,   # (02/12) con_extras: Cura que duele (Desgarro)
 		"descripcion": "Una herida que no cierra por mucho que la traten.",
 	},
-	StatusEffects.Id.CORROSION: {   # come la DEF PLANA de la armadura. Distinto de Vulnerable, y se COMBINAN
+	StatusEffects.Id.CORROSION: {   # (16/12, el jefe) baja la DEFENSA FISICA entera. Antes solo la de la armadura, y los enemigos no llevan: no les hacia nada
 		"id": StatusEffects.Id.CORROSION, "nombre": "Corrosión", "icono": "⚗", "color": Color(0.55, 0.7, 0.35),
-		"turns": 3, "def_flat_mult": 0.75, "debuff": true,
+		"turns": 3, "def_mult": 0.75, "debuff": true,
 		"descripcion": "La coraza cede. Ya no protege lo que protegía.",
 	},
 	StatusEffects.Id.SILENCIO: {   # ni hechizos ni habilidades: solo golpe basico, Defender, objeto o huir

@@ -41,7 +41,7 @@ ARBOLES["onda_expansiva"] = _arbol5(
              {"derriba_si_ya_lento": ("set", True)}, 0.25), _recarga_g("b")]})
 
 
-# ROMPECORAZAS: a uno, contundente x1,5, Corrosion 85 % (defensa de la armadura x0,75) 3 t; 56 EN, enfr 4.
+# ROMPECORAZAS: a uno, contundente x1,5, Corrosion 85 % (Defensa fisica x0,75) 3 t; 56 EN, enfr 4.
 def _sin_coraza(s):
     return N("sin_coraza_que_valga_" + s, "Sin coraza que valga", "El golpe entra por donde la coraza no llega.",
              {"penetracion_extra": ("add", 0.25)}, 0.5)

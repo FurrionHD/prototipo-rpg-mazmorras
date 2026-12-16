@@ -109,7 +109,7 @@ func _rompecorazas() -> void:
 	var n: int = 1 + _lanzar_hasta(ab, t.pies_de(es[0]), func() -> bool: return es[0].has_status(co) and es[1].has_status(co), 14)
 	var c0 = es[0].get_status(co)
 	_ver(c0 != null and es[1].has_status(co), "Abrir para todos: tambien al pegado (%d intentos)" % n)
-	_ver(c0 != null and is_equal_approx(c0.mult_de("def_flat_mult"), 0.60), "Hecha añicos: la defensa de su armadura, x0,60")
+	_ver(c0 != null and is_equal_approx(c0.def_mult(), 0.60), "Hecha añicos: su Defensa física, x0,60")
 	_ver(not es[2].has_status(co), "al de lejos, no")
 
 

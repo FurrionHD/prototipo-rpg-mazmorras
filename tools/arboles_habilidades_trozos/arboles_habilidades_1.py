@@ -239,7 +239,7 @@ ARBOLES = {
 # ============================================================
 #  EL ESTOQUE (25/11)
 # ============================================================
-CORROSION = 17   # -25 % de la defensa plana de la armadura, 3 turnos (StatusEffects)
+CORROSION = 17   # -25 % de la Defensa fisica, 3 turnos (StatusEffects)
 NV3_ESTOCADA = ["corazon", "empunadura", "lanza_larga", "ensartar"]
 NV4_ESTOCADA = ["herida_se_abre", "desequilibrio", "grieta"]
 

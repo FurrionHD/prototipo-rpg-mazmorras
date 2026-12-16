@@ -27,3 +27,16 @@ func test_el_total_no_baja_del_suelo() -> void:
 	cierto(c.status_def_mult() >= StatusEffects.SUELO_STAT - 0.0001, "la defensa nunca baja del suelo (%.3f)" % c.status_def_mult())
 	c.apply_status(StatusEffects.Id.LENTO, 3, -1.0, 1, false, -1, 0.10)
 	cerca(c.status_spd_mult(), StatusEffects.SUELO_STAT, 0.0001, "un Lento del -90 % deja la velocidad en el suelo")
+
+
+# (16/12) LA CORROSION baja la Defensa FISICA entera, tambien a un enemigo (sin armadura no le hacia nada), y no la magica.
+func test_corrosion_a_un_enemigo() -> void:
+	var ed: EnemyData = load("res://scenes/actors/enemy/rata.tres")
+	var c: Combatant = ed.crear_combatant(0.5, false, false, &"", 6)
+	var fis: float = c.def_value()
+	var mag: float = c.mdef_value()
+	c.apply_status(StatusEffects.Id.CORROSION, 3)
+	cerca(c.def_value() / fis, 0.75, 0.001, "Corrosion: la Defensa fisica, x0,75")
+	cerca(c.mdef_value(), mag, 0.001, "la magica no se toca")
+	c.apply_status(StatusEffects.Id.VULNERABLE, 3)
+	cerca(c.def_value() / fis, 0.75 * 0.80, 0.001, "y se junta con Vulnerable multiplicando")

@@ -556,7 +556,7 @@ class Instance extends RefCounted:
 
 	# Multiplicador GENERICO de cualquier clave del catalogo, apilado como los de stat. Los tres de
 	# arriba (atk/def/spd) tienen metodo propio porque los usa medio motor; este vale para los que
-	# no necesitan uno: dmg_taken_mult, heal_recv_mult, def_flat_mult, aggro_mult...
+	# no necesitan uno: dmg_taken_mult, heal_recv_mult, aggro_mult...
 	func mult_de(clave: String) -> float:
 		if not d.has(clave) and not extras.has("m_" + clave):
 			return 1.0
@@ -619,7 +619,7 @@ class Instance extends RefCounted:
 	# 1.0 si el estado no modifica stats (DoT/stun). Para el label y comparar niveles.
 	func base_stat_mult() -> float:
 		for k in ["atk_mult", "def_mult", "spd_mult",
-				"dmg_taken_mult", "heal_recv_mult", "def_flat_mult", "aggro_mult", "mdef_mult"]:
+				"dmg_taken_mult", "heal_recv_mult", "aggro_mult", "mdef_mult"]:
 			if d.has(k):
 				return mult_override if mult_override > 0.0 else float(d.get(k, 1.0))
 		return 1.0
