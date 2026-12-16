@@ -83,7 +83,16 @@ func pausar(si: bool) -> void:
 	for p in _vistas:
 		var vp: SubViewport = _vistas[p]
 		if is_instance_valid(vp):
+			if si:
+				_dejar_choques(vp)
 			vp.process_mode = Node.PROCESS_MODE_DISABLED if si else Node.PROCESS_MODE_INHERIT
+
+
+# LO QUIETO SIGUE CHOCANDO CON EL PISO PARADO (16/12): Godot saca de la fisica los cuerpos de un nodo parado, y con el piso
+# en pausa es cuando se pelea jugando solo: los troncos, el agua y las verjas no existian (ui/tactico/choque_mapa.gd).
+func _dejar_choques(vp: Node) -> void:
+	for b in vp.find_children("*", "StaticBody2D", true, false):
+		(b as StaticBody2D).disable_mode = CollisionObject2D.DISABLE_MODE_KEEP_ACTIVE
 
 
 # Lo congela: saca su foto (lo mismo que guarda un piso al dejarlo) y lo quita. {} si no estaba.

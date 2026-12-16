@@ -140,6 +140,8 @@ func cabe_cria(p: Vector2, data: EnemyData, holgura: float = 4.0) -> bool:
 		for esquina in [caja.position, Vector2(caja.end.x, caja.position.y), Vector2(caja.position.x, caja.end.y), caja.end]:
 			if not piso.actores._pisable_px(esquina):
 				return false
+		if not Mod._TChoqueMapa.libre(piso, caja):
+			return false
 	for grupo in [_pantalla._enemies, _pantalla._aliados]:
 		for c in grupo:
 			var otro: Node2D = _tm.cuerpo_de(c)

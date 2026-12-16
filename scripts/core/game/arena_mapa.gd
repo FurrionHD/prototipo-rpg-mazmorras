@@ -106,7 +106,7 @@ func _forma_si_cabe(enemy_nodes: Array, con_log: bool = false, pe: PeleaViva = n
 	# La sala se RECORTA a lo pedido, en la arena de pruebas y en la mazmorra (08/10: la sala entera llegaba a 27x18). Y
 	# en las dos se estira hasta los que empiezan la pelea: en la arena no se hacia (su sala de 44x30 se habria metido
 	# entera), y con la zona de 11x9 los tuyos se quedaban fuera, sin poder ser empujados ni apartados.
-	var forma: Dictionary = ArenaCalculo.forma_de_arena(piso.gen, semilla, deseado, false, dentro)
+	var forma: Dictionary = preload("res://scripts/world/arena_accesible.gd").forma(piso, semilla, deseado, dentro)   # (sin lo de detras de una verja)
 	if con_log:
 		_log_forma_arena(piso.gen, forma, dentro, quien)
 	return forma

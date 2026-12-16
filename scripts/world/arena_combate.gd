@@ -36,6 +36,7 @@ signal enemigo_entra(cuerpo: Node2D, punto: Vector2)
 signal jugador_pregunta(cuerpo: Node2D)
 
 const Z_SUELO := 2
+const _TAccesible := preload("res://scripts/world/arena_accesible.gd")
 
 # A que distancia del borde cuenta como "tocarlo", en px. Generoso a proposito: con un margen
 # apretado, alguien que se acerca en diagonal a buena velocidad se salta el borde entre dos frames y
@@ -104,7 +105,9 @@ static func montar(padre: Node, rect_celdas_: Rect2i,
 	if padre == null or not is_instance_valid(padre):
 		return null
 	var a := ArenaCombate.new()
+	var tapiadas: Array[Vector2i] = _TAccesible.tapiar(padre)   # (16/12) por una verja echada no hay salida
 	a.poner_forma(rect_celdas_, mascara_, padre.get("gen") as DungeonGenerator)
+	_TAccesible.destapiar(padre, tapiadas)
 	a.z_as_relative = false
 	a.z_index = Z_SUELO
 	# TOP LEVEL: esto dibuja en coordenadas de MUNDO (el rectangulo viene en px del piso), asi que no

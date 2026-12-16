@@ -50,6 +50,7 @@ var _pantalla: Pantalla = null
 # LOS TEMAS (03/12): cada cosa en su archivo de scripts/ui/tactico/. LO NUEVO VA EN SU TEMA, no aqui.
 const _TVistaGrupo = preload("res://scripts/ui/tactico/vista_grupo.gd")
 var vista_grupo: _TVistaGrupo   # lo que lleva encima tu grupo en el mapa
+const _TChoqueMapa = preload("res://scripts/ui/tactico/choque_mapa.gd")   # (16/12) troncos, agua, verjas...
 const _TEntradas = preload("res://scripts/ui/tactico/entradas.gd")
 var entradas: _TEntradas   # entrar a la arena
 const _TEscondidos = preload("res://scripts/ui/tactico/escondidos.gd")
@@ -1404,6 +1405,7 @@ func _sobre_suelo(p: Vector2, cuerpo: Node2D) -> bool:
 				Vector2(h.position.x, h.end.y), h.end]:
 			if not piso.actores._pisable_px(p + esquina):
 				return false
+		return _TChoqueMapa.libre(cuerpo, Rect2(p + h.position, h.size), Rect2(cuerpo.global_position + h.position, h.size))
 	return true
 
 
