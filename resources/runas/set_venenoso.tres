@@ -17,5 +17,6 @@ coste_nucleo = 3
 runa = ExtResource("4_runa")
 bonus_2p = {}
 efecto = &"miasma"
-params = {"por_carga": 0.04, "max": 5, "turnos": 1}
+; (16/12, el jefe) 7 % y hasta 3: el Veneno ya no llega a 5 acumulaciones (antes 4 % hasta 5)
+params = {"por_carga": 0.07, "max": 3, "turnos": 1}
 metadata/_custom_type_script = "res://scripts/items/runa_set_data.gd"

@@ -282,6 +282,7 @@ imbue_por_destreza = true
 ; (24/11, el jefe) POR TIER DEL ARMA: tier impar 1-2 dosis (60/40), par 2-3; el TIPO de veneno cada 2 tiers (Veneno, Ponzoña,
 ; Toxina...: StatusEffects.veneno_de_tier). Antes (03/10) LA ESCALERA: 70% de que prenda y, si prende, las dosis que suma segun el tier del
 ; arma (una fila por tier; el largo de la fila es su tope). T5: veneno superior u otro efecto, en el futuro.
+; (16/12, el jefe) ASI SE QUEDA, decidido: cada 2 tiers hay un veneno nuevo y se vuelve a empezar en 1-2, para que no se vaya de fuerza.
 imbue_escalera = [[0.6, 0.4], [0.0, 0.6, 0.4], [0.6, 0.4], [0.0, 0.6, 0.4], [0.6, 0.4], [0.0, 0.6, 0.4], [0.6, 0.4], [0.0, 0.6, 0.4], [0.6, 0.4], [0.0, 0.6, 0.4]]
 descripcion = "Pasas el filo por un frasco turbio y esperas a que agarre. No corta más: corta peor, y eso a veces vale más que cortar hondo."
 ; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.

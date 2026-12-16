@@ -255,7 +255,7 @@ func _fila_tecnica(grid: GridContainer, pj: PersonajeData, ab: AbilityData, i: i
 	# fuente de iconos). Antes de comprarla, que se vea con que se puede usar.
 	var req: String = ab.iconos_requisito()
 	b.text = "  " + (req + " " if req != "" else "") + ab.nombre
-	b.tooltip_text = ab.resumen(Game.saber.manos_de(ab, pj))
+	b.tooltip_text = ab.resumen(Game.saber.manos_de(ab, pj), false, null, Game.saber.tier_de(ab, pj))
 	if req != "":
 		b.tooltip_text = ab.texto_requisito() + "\n\n" + b.tooltip_text
 	if ab.descripcion != "":
@@ -315,26 +315,26 @@ func _pintar_ficha(pj: PersonajeData) -> void:
 	if ab.has_method("es_area"):
 		MenuScaffold._TPiezasMenu.fila(_menu._content, "Alcance", "Área" if ab.es_area() else "Individual")
 	var l := Label.new()
-	l.text = ab.resumen(Game.saber.manos_de(ab, pj))
+	l.text = ab.resumen(Game.saber.manos_de(ab, pj), false, null, Game.saber.tier_de(ab, pj))
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_menu._content.add_child(l)
 	if ab.descripcion != "":
 		MenuScaffold._TPiezasMenu.nota(_menu._content, ab.descripcion)
-	_menu._content.add_child(HSeparator.new())
+	var pie: VBoxContainer = MenuScaffold.pie(_menu._content)   # el boton y por que no se puede, siempre a la vista
 
 	var sabida: bool = ab.inicial or Game.saber.habilidad_desbloqueada(ab, pj)
 	var fuera: bool = Game.encargos_grupo.esta_de_encargo(pj)
 	if fuera:
-		MenuScaffold._TPiezasMenu.nota(_menu._content, "%s está de encargo: volverá cuando recojas el encargo." % pj.nombre)
+		MenuScaffold._TPiezasMenu.nota(pie, "%s está de encargo: volverá cuando recojas el encargo." % pj.nombre)
 	elif sabida:
-		MenuScaffold._TPiezasMenu.nota(_menu._content, ("%s ya se la sabe. Los %d huecos se ordenan en su ficha "
+		MenuScaffold._TPiezasMenu.nota(pie, ("%s ya se la sabe. Los %d huecos se ordenan en su ficha "
 			+ "[C], arrastrando.") % [pj.nombre, Game.saber.MAX_HABILIDADES])
 	elif not Game.tienda.puede_pagar(ab.precio):
-		MenuScaffold._TPiezasMenu.nota(_menu._content, "Te faltan %d monedas." % (ab.precio - Game.money))
+		MenuScaffold._TPiezasMenu.nota(pie, "Te faltan %d monedas." % (ab.precio - Game.money))
 	var fila := HBoxContainer.new()
 	fila.alignment = BoxContainer.ALIGNMENT_CENTER
-	_menu._content.add_child(fila)
+	pie.add_child(fila)
 	var texto: String = "Ya la sabe" if sabida else "Aprender por %d" % ab.precio
 	var b: Button = MenuScaffold._TPastillasModal.pastilla(fila, texto, _aprender.bind(ab), true,
 		not sabida and not fuera and Game.tienda.puede_pagar(ab.precio))

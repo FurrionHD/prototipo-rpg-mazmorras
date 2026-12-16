@@ -321,6 +321,14 @@ func manos_de(ab: AbilityData, pj: PersonajeData = null) -> int:
 	return 1
 
 
+# El TIER del arma con la que la usaria (1 si ahora no lleva una que se la de): lo pide el texto del Filo emponzoñado.
+func tier_de(ab: AbilityData, pj: PersonajeData = null) -> int:
+	var p: PersonajeData = pj if pj != null else Game.grupo.lider()
+	if p == null or not (p.equipped_main is WeaponData) or not habilidades_de_item(p.equipped_main).has(ab):
+		return 1
+	return maxi(1, Game.desgaste.equip_tier("main", p))
+
+
 # ¿Sabe usarla? Las `inicial` vienen con el arma; el resto hay que pagarlas.
 func habilidad_desbloqueada(ab: AbilityData, pj: PersonajeData = null) -> bool:
 	if ab == null:

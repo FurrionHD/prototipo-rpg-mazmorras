@@ -178,7 +178,7 @@ func _construir() -> void:
 
 	_barra_armas = HBoxContainer.new()
 	_barra_armas.alignment = BoxContainer.ALIGNMENT_CENTER
-	_barra_armas.add_theme_constant_override("separation", 10)
+	_barra_armas.add_theme_constant_override("separation", 6)   # con 10, las dieciseis armas no cabian a 1280 y echaban la ficha fuera
 	col_centro.add_child(_barra_armas)
 	col_centro.add_child(scroll)
 

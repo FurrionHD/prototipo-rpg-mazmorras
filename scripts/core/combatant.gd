@@ -98,7 +98,7 @@ func imbue_resumen() -> String:
 		lineas.append("Cada golpe que acierta tiene un %d %% de probabilidad base de causar %s." % [
 			roundi(imbue_prob * 100.0), dn])
 		if not imbue_reparto.is_empty():
-			lineas.append("Al causarlo, suma %s (según el tier del arma)." % AbilityData.texto_reparto(imbue_reparto))
+			lineas.append("Al causarlo, suma %s." % AbilityData.texto_reparto(imbue_reparto))
 		if imbue_tope >= 0:
 			lineas.append("Hasta un máximo de %d acumulaciones." % imbue_tope)
 		if imbue_extra_estado >= 0:

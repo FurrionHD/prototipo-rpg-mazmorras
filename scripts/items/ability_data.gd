@@ -23,7 +23,7 @@ class_name AbilityData
 #
 # REPASO 17/11 (estilo HSR): «un X % del Ataque de quien la usa ... a un enemigo» (personajes) / «un X % de su Ataque ... a
 # un objetivo» (enemigos: 'de_enemigo'), la FORMA en su linea, y la IMBUICION de 'quien' (Combatant) al final si la lleva.
-func resumen(manos: int = 1, de_enemigo: bool = false, quien = null) -> String:
+func resumen(manos: int = 1, de_enemigo: bool = false, quien = null, tier_arma: int = 1) -> String:
 	# UNA FRASE POR LINEA, como las magias (SpellData.descripcion_mecanica).
 	var l: Array = []
 	var rec: String = "objetivo" if de_enemigo else "enemigo"
@@ -62,13 +62,25 @@ func resumen(manos: int = 1, de_enemigo: bool = false, quien = null) -> String:
 		var nom_est: String = str(StatusEffects.def(imbue_estado).get("nombre", "?"))
 		var doble: String = "" if imbue_prob_doble <= 0.0 \
 			else " y un %s de que sean 2 acumulaciones" % _pct_txt(imbue_prob_doble)
-		l.append("Impregna de %s el arma durante %d ataques: cada golpe tiene un %s de probabilidad base de causar %s%s." % [
-			nom_est, imbue_usos, _pct_txt(imbue_prob), nom_est, doble])
-		if not imbue_escalera.is_empty():
-			l.append("Al causarlo, las acumulaciones que suma dependen del tier del arma:")
-			for t in imbue_escalera.size():
-				l.append("   · T%d%s: %s" % [t + 1, " o más" if t == imbue_escalera.size() - 1 else "",
-					texto_reparto(imbue_escalera[t])])
+		# (16/12, el jefe) de la escalera, SOLO la fila del arma que lleva, dentro de la frase (antes salian las diez).
+		var que: String = nom_est + doble
+		var con_arma: String = ""
+		var fila: Array = imbue_reparto_con(tier_arma, imbue_peldano)
+		if not fila.is_empty():
+			if imbue_estado == StatusEffects.Id.VENENO:
+				nom_est = StatusEffects.veneno_nombre(null, StatusEffects.veneno_de_tier(tier_arma))
+			que = "%s de %s" % [texto_reparto(fila), nom_est]
+			con_arma = "con un arma T%d, " % tier_arma
+		l.append("Impregna de %s el arma durante %d ataques: %scada golpe tiene un %s de probabilidad base de causar %s." % [
+			nom_est, imbue_usos, con_arma, _pct_txt(imbue_prob), que])
+		if not fila.is_empty() and imbue_estado == StatusEffects.Id.VENENO and not de_enemigo:
+			# Lo que hace cada dosis: 1, x2, x4 y la cuarta (Dosis cargadas) x5, como StatusEffects.Instance.
+			var una: float = StatusEffects.VENENO_FRACCION_BASICO * imbue_fuerza
+			var partes: Array = []
+			for n in mini(fila.size(), 4):
+				partes.append(_pct_txt(una * float([1, 2, 4, 5][n])))
+			l.append("Cada turno, inflige un %s del daño que haría a ese enemigo el ataque básico de quien la usa, con %s acumulaciones." % [
+				" / ".join(PackedStringArray(partes)), " / ".join(PackedStringArray(range(1, partes.size() + 1).map(func(x): return str(x))))])
 		l.append("Se gasta al atacar, no cuando pasan los turnos, y se conserva de un combate al siguiente.")
 		if imbue_por_destreza:
 			l.append("La probabilidad sube con la Destreza de quien la usa frente a la Resistencia del enemigo.")

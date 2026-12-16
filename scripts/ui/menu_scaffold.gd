@@ -80,6 +80,7 @@ const _TCarruselItems = preload("res://scripts/ui/scaffold/carrusel_items.gd")  
 const _TRejillas = preload("res://scripts/ui/scaffold/rejillas.gd")   # stepper y rejillas
 const _TPastillasModal = preload("res://scripts/ui/scaffold/pastillas_modal.gd")   # celdas sueltas, banner, pastillas, modal y chips
 const _TRetratosMenu = preload("res://scripts/ui/scaffold/retratos_menu.gd")   # retratos
+const _TPieFijo = preload("res://scripts/ui/scaffold/pie_fijo.gd")   # los botones de la ficha, fuera de su scroll
 # <<< FIN DE LOS TEMAS >>>
 
 
@@ -254,6 +255,7 @@ static func construir(capa: CanvasLayer, titulo: String, nota: String,
 	hb.offset_bottom = -16
 	hb.add_theme_constant_override("separation", 18)
 	root.add_child(hb)
+	_TPieFijo.no_estirarse(hb)
 
 	# LA ✕ DE CERRAR, arriba a la derecha. Va anclada al root (no al layout) para que flote sobre
 	# todo, igual que en el mapa. Antes esto era un boton de texto "✕ Cerrar (Esc)" al fondo de la
@@ -509,6 +511,12 @@ static func vaciar(zona: Node) -> void:
 		_marcar_muriendo(c)
 		zona.remove_child(c)
 		c.queue_free()
+	_TPieFijo.vaciar(zona)
+
+
+# Donde van los BOTONES de una ficha: debajo de su scroll, siempre a la vista (ver scaffold/pie_fijo.gd).
+static func pie(zona: VBoxContainer) -> VBoxContainer:
+	return _TPieFijo.de(zona)
 
 
 static func _marcar_muriendo(n: Node) -> void:

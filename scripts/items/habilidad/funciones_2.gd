@@ -482,7 +482,8 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			return "El humo se queda durante %d turnos; el enemigo que empiece su turno dentro tiene una probabilidad base del %s de quedar con %s." % [
 				nube_turnos, _pct_entero(nube_prob), str(StatusEffects.def(nube_estado).get("nombre", "?"))]
 		"imbue_peldano":
-			return ("Cada golpe suma %d acumulaciones más de Veneno. Hasta un máximo de %d acumulaciones." % [imbue_peldano, StatusEffects.VENENO_MAX_DOSIS_FILO]) \
+			return ("Cada golpe suma %d %s más de Veneno. Hasta un máximo de %d acumulaciones." % [imbue_peldano,
+				"acumulación" if imbue_peldano == 1 else "acumulaciones", StatusEffects.VENENO_MAX_DOSIS_FILO]) \
 				if imbue_peldano > 0 else ""
 		"imbue_comparte_usos":
 			return "También impregna el arma del aliado más cercano, durante %d ataques." % imbue_comparte_usos \

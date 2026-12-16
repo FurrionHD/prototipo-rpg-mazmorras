@@ -226,7 +226,7 @@ func _ficha_kit(pj: PersonajeData, es_magia: bool) -> void:
 		if it.has_method("es_area"):
 			_menu.stats_pj._row("Alcance", "Área" if it.es_area() else "Individual")
 		var l := Label.new()
-		l.text = it.resumen(Game.saber.manos_de(it, pj)) if it.has_method("resumen") \
+		l.text = it.resumen(Game.saber.manos_de(it, pj), false, null, Game.saber.tier_de(it, pj)) if it.has_method("resumen") \
 			else str(it.get("descripcion"))
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -235,15 +235,14 @@ func _ficha_kit(pj: PersonajeData, es_magia: bool) -> void:
 	# EL BOTON. Solo en el pueblo, como el resto del equipo.
 	var pueblo: bool = _menu.armadura_desarrollo._se_puede_tocar()
 	var lleno: bool = Game.saber.hechizos_llenos(pj) if es_magia else Game.saber.habilidades_llenas(pj)
-	_menu._content.add_child(HSeparator.new())
 	if not pueblo:
 		_menu.armadura_desarrollo._nota_no_se_toca("Solo se cambia en el pueblo. Aquí es solo consulta.")
 	elif not puesto and lleno:
 		# El motivo, no un boton apagado a secas: con las ranuras llenas hay que decir QUE hacer.
-		_menu.stats_pj._note("No le quedan ranuras libres: quítale una de arriba para poder poner esta.")
+		_menu.stats_pj._note_en(MenuScaffold.pie(_menu._content), "No le quedan ranuras libres: quítale una de arriba para poder poner esta.")
 	var fila := HBoxContainer.new()
 	fila.alignment = BoxContainer.ALIGNMENT_CENTER
-	_menu._content.add_child(fila)
+	MenuScaffold.pie(_menu._content).add_child(fila)
 	var puede: bool = pueblo and (puesto or not lleno)
 	var b: Button = MenuScaffold._TPastillasModal.pastilla(fila, "Quitar" if puesto else "Poner",
 		_alternar_kit.bind(it, puesto, es_magia), true, puede)
