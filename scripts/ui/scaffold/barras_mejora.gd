@@ -62,7 +62,7 @@ static func filas_mejora(item: Resource, tier: int, rareza: int, mejoras: Dictio
 		var w := item as WeaponData
 		var a := Upgrades.weapon_mods(w, tm, rareza, mejoras)
 		var b := Upgrades.weapon_mods(w, tm, rareza, despues)
-		_attr(filas, "Ataque", "%.1f" % float(a["raw"]), _d(float(a["raw"]), float(b["raw"]), "+%.1f"))
+		_attr(filas, "Ataque físico", "%.1f" % float(a["raw"]), _d(float(a["raw"]), float(b["raw"]), "+%.1f"))
 		_attr(filas, "Velocidad", "×%.2f" % (w.velocidad_mult * float(a["vel_mult"])),
 			_d(w.velocidad_mult * float(a["vel_mult"]), w.velocidad_mult * float(b["vel_mult"]), "+%.2f"))
 		if float(a["crit"]) != 0.0 or float(b["crit"]) != 0.0:
@@ -82,7 +82,7 @@ static func filas_mejora(item: Resource, tier: int, rareza: int, mejoras: Dictio
 			_attr(filas, "Esquiva", "+%.0f%%" % (float(a["evasion"]) * 100.0),
 				_d(float(a["evasion"]) * 100.0, float(b["evasion"]) * 100.0, "+%.0f%%"))
 		if Upgrades.penetracion_arma(w) > 0.0:
-			_attr(filas, "Ignora Defensa", "%.0f%%" % (Upgrades.penetracion_arma(w) * 100.0), "")
+			_attr(filas, "Ignora Defensa física", "%.0f%%" % (Upgrades.penetracion_arma(w) * 100.0), "")
 		if w.es_magica:
 			_filas_mejora_magia(filas, w.magic_amp, w.mp_regen_turno, w.cast_vel_mult, tm, rareza, mejoras, despues)
 		_fila_eficacia(filas, rareza, mejoras, despues)
@@ -94,7 +94,7 @@ static func filas_mejora(item: Resource, tier: int, rareza: int, mejoras: Dictio
 		var sh := item as ShieldData
 		var a := Upgrades.shield_mods(sh, tm, rareza, mejoras)
 		var b := Upgrades.shield_mods(sh, tm, rareza, despues)
-		_attr(filas, "Defensa al bloquear", "+%.1f" % float(a["def"]), _d(float(a["def"]), float(b["def"]), "+%.1f"))
+		_attr(filas, "Defensa física al bloquear", "+%.1f" % float(a["def"]), _d(float(a["def"]), float(b["def"]), "+%.1f"))
 		_attr(filas, "Defensa mágica al bloquear", "+%.1f" % float(a["mdef"]), _d(float(a["mdef"]), float(b["mdef"]), "+%.1f"))
 		_attr(filas, "Bloqueo", "%.0f%%" % (float(a["bloqueo"]) * 100.0),
 			_d(float(a["bloqueo"]) * 100.0, float(b["bloqueo"]) * 100.0, "+%.0f%%"))
@@ -108,7 +108,7 @@ static func filas_mejora(item: Resource, tier: int, rareza: int, mejoras: Dictio
 		var ar := item as ArmorData
 		var a := Upgrades.armor_piece_mods(ar, tm, rareza, mejoras, tier)
 		var b := Upgrades.armor_piece_mods(ar, tm, rareza, despues, tier)
-		_attr(filas, "Defensa", "%.1f" % float(a["def"]), _d(float(a["def"]), float(b["def"]), "+%.1f"))
+		_attr(filas, "Defensa física", "%.1f" % float(a["def"]), _d(float(a["def"]), float(b["def"]), "+%.1f"))
 		# La defensa MAGICA (la sube la misma Dureza) y las reducciones y la velocidad de su clase: todo lo que tiene.
 		_attr(filas, "Defensa mágica", "%.1f" % float(a["mdef"]), _d(float(a["mdef"]), float(b["mdef"]), "+%.1f"))
 		_attr(filas, "Reducción de daño", "%.1f%%" % (float(a["reduccion"]) * 100.0), "")

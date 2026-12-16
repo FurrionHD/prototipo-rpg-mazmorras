@@ -344,7 +344,7 @@ func _boton_de_otro(d: Dictionary) -> Button:
 		b.text = "%s  (de %s)" % [nombre, String(d.get("jugador", "?"))]
 	if bool(d.get("pelea", false)):
 		b.text = "⚔ " + b.text
-		b.tooltip_text = "Está peleando: al terminar de recitar entras en su pelea con el conjuro listo."
+		b.tooltip_text = "Está peleando: al terminar de recitar entras en su pelea con el hechizo listo."
 	elif int(d.get("peer", 0)) != 0:
 		b.tooltip_text = "Otro jugador. Si ya lleva una imbuición, la nueva la sustituye."
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -472,7 +472,7 @@ func _estallido(dano: float, muerto: bool, correcta: String) -> void:
 	var hud: Node = get_tree().get_first_node_in_group("hud")
 	if hud != null and hud.has_method("mostrar_toast"):
 		var era: String = " Era «%s»." % correcta if correcta != "" else ""
-		hud.mostrar_toast("💥 El conjuro se te descontrola y recibes %s de daño.%s" % [StatusEffects._TTextosEstado.num(roundf(dano)), era])
+		hud.mostrar_toast("💥 El hechizo se te descontrola y recibes %s de daño.%s" % [StatusEffects._TTextosEstado.num(roundf(dano)), era])
 	# El estallido: ruido a saco (aunque el panel ya se cierre) y alboroto de golpe.
 	if is_instance_valid(_jugador) and _jugador.has_method("hacer_ruido"):
 		_jugador.hacer_ruido(RUIDO_ESTALLIDO, RUIDO_ESTALLIDO_DUR)

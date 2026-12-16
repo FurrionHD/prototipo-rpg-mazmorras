@@ -117,7 +117,7 @@ func _backfire(elegida: String = "", correcta: String = "") -> void:
 	_pantalla._player.take_damage(dmg)
 	print("[magia] BACKFIRE %s | frase %d/%d | dano propio:%.2f" % [
 		spell.nombre, _pantalla._cast_index + 1, spell.longitud(), dmg])
-	_pantalla._set_log("💥 %s recita mal el conjuro y se descontrola: recibe %s de daño y pierde %s de maná. El hechizo se pierde."
+	_pantalla._set_log("💥 %s recita mal el hechizo y se descontrola: recibe %s de daño y pierde %s de maná. Lo pierde."
 		% [_pantalla._player.nombre, _pantalla._n(dmg), _pantalla._n(mana_perdido)])
 	_log_frases(_pantalla._player, "«%s» ✗ (era «%s»)" % [elegida, correcta] if elegida != "" else "")
 	_pantalla._player.regen_energy(_pantalla.acciones.ATTACK_ENERGY_REGEN)   # aun fallando, es un turno sin gasto de energia (KAN-57)

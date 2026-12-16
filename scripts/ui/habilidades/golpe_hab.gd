@@ -274,7 +274,7 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 	if ab.tiene_golpe_de_escudo():
 		# Se dice con QUE se pega y, en el escudazo, que va con la DEFENSA: es la unica pista de
 		# que subir armadura le sube el daño a ese golpe.
-		mano_txt = " [escudo · DEF]" if ab.golpe_es_de_escudo(i) else " [arma]"
+		mano_txt = " [escudo · Defensa física]" if ab.golpe_es_de_escudo(i) else " [arma]"
 		if ab.golpe_es_de_escudo(i) and m_golpe < 1.0:
 			mano_txt = " [escudo · DEF %d%%]" % roundi(m_golpe * 100.0)
 	elif m_golpe < 1.0:

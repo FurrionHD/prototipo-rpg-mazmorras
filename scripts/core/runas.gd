@@ -37,7 +37,7 @@ const ELEM_ID := {"fuego": 1, "agua": 2, "rayo": 3, "luz": 4, "oscuridad": 5}   
 # clave -> nombre, rango T1 [min, max], escala ("fijo" | "tier" | "vel"), y peso de aparicion por lista
 # [ARMA_FISICA, ARMA_MAGICA, ARMADURA] (0 = no sale ahi). Los de elemento se generan abajo (_subs).
 const _BASE := {
-	"ataque_pct": ["Ataque", 0.03, 0.06, "tier", [100, 0, 0]],
+	"ataque_pct": ["Ataque físico", 0.03, 0.06, "tier", [100, 0, 0]],
 	"dano_magico_pct": ["Ataque mágico", 0.03, 0.06, "tier", [0, 100, 0]],
 	"crit": ["Probabilidad de crítico", 0.03, 0.06, "fijo", [50, 0, 0]],
 	"crit_dmg": ["Daño crítico", 0.06, 0.12, "tier", [50, 0, 0]],
@@ -45,14 +45,14 @@ const _BASE := {
 	"crit_dmg_mag": ["Daño crítico mágico", 0.06, 0.12, "tier", [0, 50, 0]],
 	"dano_hab": ["Daño de habilidades", 0.04, 0.08, "tier", [60, 60, 0]],
 	"eficacia": ["Eficacia", 0.04, 0.08, "tier", [60, 60, 0]],
-	"penetracion": ["Ignora Defensa", 0.08, 0.12, "fijo", [50, 0, 0]],
+	"penetracion": ["Ignora Defensa física", 0.08, 0.12, "fijo", [50, 0, 0]],
 	"dano_jefes": ["Daño a mutantes y jefes", 0.05, 0.10, "tier", [40, 40, 0]],
 	"velocidad": ["Velocidad", 0.10, 0.20, "vel", [30, 30, 30]],
 	"dano_todos": ["Daño de todos los elementos", 0.04, 0.08, "tier", [5, 5, 0]],
 	"final_fis": ["Daño final físico", 0.02, 0.04, "tier", [3, 0, 0]],
 	"final_mag": ["Daño final mágico", 0.02, 0.04, "tier", [0, 3, 0]],
 	"vida_pct": ["Vida", 0.03, 0.06, "tier", [0, 0, 100]],
-	"defensa_pct": ["Defensa", 0.03, 0.06, "tier", [0, 0, 100]],
+	"defensa_pct": ["Defensa física", 0.03, 0.06, "tier", [0, 0, 100]],
 	"mdef_pct": ["Defensa mágica", 0.03, 0.06, "tier", [0, 0, 100]],
 	"resist_estados": ["Resistencia a estados", 0.04, 0.08, "tier", [0, 0, 70]],
 	"resist_crit": ["Resistencia a críticos", 0.02, 0.04, "fijo", [0, 0, 50]],
@@ -372,7 +372,7 @@ static func efecto_txt(s: RunaSetData) -> String:
 			return "Los ataques y habilidades del portador que ya pueden causar Sangrado suman un %s a su probabilidad base de causarlo. Además, los Sangrados que causa el portador infligen en cada turno un daño adicional equivalente al %s del daño del golpe que los causó." % [
 				_pct(p, "prob", 0.10), _pct(p, "dano", 0.05)]
 		&"estampida":
-			return "Cada golpe o hechizo del portador que acierta tiene un %s de probabilidad de soltar un toro fantasma en línea recta hacia el enemigo golpeado. El toro inflige a todos los enemigos que arrolla un daño equivalente al %s del Ataque del portador, o de su Ataque mágico si lo ha soltado un hechizo, y los empuja. Este efecto solo se puede activar 1 vez por acción." % [
+			return "Cada golpe o hechizo del portador que acierta tiene un %s de probabilidad de soltar un toro fantasma en línea recta hacia el enemigo golpeado. El toro inflige a todos los enemigos que arrolla un daño equivalente al %s del Ataque físico del portador, o de su Ataque mágico si lo ha soltado un hechizo, y los empuja. Este efecto solo se puede activar 1 vez por acción." % [
 				_pct(p, "prob", 0.25), _pct(p, "dano", 0.4)]
 		&"hilo_conductor":
 			return "Cada golpe del portador tiene un %s de probabilidad de rebotar a otro enemigo que esté %s. El rebote inflige como Daño de Rayo un %s del daño de ese golpe y tiene un 100 %% de probabilidad base de dejar Electrizado al enemigo alcanzado. Si el objetivo ya está Electrizado, el rebote se produce siempre." % [

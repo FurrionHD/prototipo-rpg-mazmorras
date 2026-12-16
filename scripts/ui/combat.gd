@@ -839,8 +839,8 @@ func _update_hp() -> void:
 		# Los tres maximos en cada refresco, por lo mismo que arriba: son numeros que se mueven en
 		# mitad de la pelea y la barra tiene que medir contra el de AHORA.
 		efectos.fijar_vida(b, c)
-		efectos._fijar_barra_num(b, "en", c.current_energy, c.max_energy, "EN  %.1f / %.1f")
-		efectos._fijar_barra_num(b, "mp", c.current_mp, c.max_mp, "MP  %.2f / %.2f")
+		efectos._fijar_barra_num(b, "en", c.current_energy, c.max_energy, "Energía  %.1f / %.1f")
+		efectos._fijar_barra_num(b, "mp", c.current_mp, c.max_mp, "Maná  %.2f / %.2f")
 		# La coronita marca a QUIEN LE TOCA: con tres bloques iguales hace falta saber de un
 		# vistazo de quien es la accion que estas eligiendo.
 		b["nombre"].text = "%s%s" % [("▶ " if c == _player else ""), c.nombre]

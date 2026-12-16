@@ -93,7 +93,7 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 			return "Si cae donde no hay nadie, no se pierde: cae al empezar el siguiente turno del lanzador sobre el enemigo que esté allí."
 		"derriba":
 			return ("A cada enemigo alcanzado le suma %d carga%s a la barra de %s; " % [d.derriba,
-				"" if d.derriba == 1 else "s", _estado(StatusEffects.Id.DERRIBADO)]) + load("res://scripts/items/texto_control.gd").si_llena(StatusEffects.Id.DERRIBADO, "esta magia la que") + "."
+				"" if d.derriba == 1 else "s", _estado(StatusEffects.Id.DERRIBADO)]) + load("res://scripts/items/texto_control.gd").si_llena(StatusEffects.Id.DERRIBADO, "este hechizo el que") + "."
 		"te_lleva":
 			return "Tras lanzarla, el lanzador avanza %s con la ola, hacia donde va." % _dist(d.te_lleva)
 		"resaca":

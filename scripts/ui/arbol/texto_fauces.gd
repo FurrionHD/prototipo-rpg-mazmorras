@@ -46,7 +46,7 @@ static func frase(c: String, _a: SpellData, d: SpellData) -> String:
 			if d.arrastra_derribo <= 0:
 				return ""
 			return ("Arrastra a los enemigos mordidos hacia el centro del círculo y suma %d cargas a la barra de Derribado de cada " \
-				+ "uno; %s.") % [d.arrastra_derribo, _TC.si_llena(StatusEffects.Id.DERRIBADO, "esta magia la que")]
+				+ "uno; %s.") % [d.arrastra_derribo, _TC.si_llena(StatusEffects.Id.DERRIBADO, "este hechizo el que")]
 		"traga_mana", "traga_mana_tope":
 			if d.traga_mana <= 0.0 or c != "traga_mana":
 				return ""
@@ -64,7 +64,7 @@ static func frase(c: String, _a: SpellData, d: SpellData) -> String:
 			if d.rugido_cargas <= 0 or c != "rugido_cargas":
 				return ""
 			return ("Tiene un %s de probabilidad base de sumar %d cargas a la barra de Miedo de cada enemigo mordido; %s.") % [
-				_pct(d.rugido_prob), d.rugido_cargas, _TC.si_llena(StatusEffects.Id.MIEDO, "esta magia la que")]
+				_pct(d.rugido_prob), d.rugido_cargas, _TC.si_llena(StatusEffects.Id.MIEDO, "este hechizo el que")]
 		"engendros":
 			if d.engendros <= 0:
 				return ""

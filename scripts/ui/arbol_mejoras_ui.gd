@@ -47,12 +47,12 @@ const FILAS_ANTES_DESPUES := [
 	["forma_apertura", "Ángulo", "grados"],
 	["forma_rango", "Distancia hasta donde se apunta", "dist"],
 	["forma_ancho", "Ancho de su línea", "dist"],
-	["penetracion_extra", "Defensa que ignora de más", "pct"],
+	["penetracion_extra", "Defensa física que ignora de más", "pct"],
 	["crit_extra", "Probabilidad de crítico de más", "pct"],
 	["extra_espalda", "Daño de más si golpea por la espalda", "pct"],
 	["imbue_prob", "Probabilidad base de que prenda", "pct"],
 	["imbue_usos", "Ataques que dura la impregnación", "num"],
-	["imbue_fuerza", "Daño por turno de su veneno, frente al de siempre", "pct"],
+	["imbue_fuerza", "Daño con el tiempo de su veneno, frente al de siempre", "pct"],
 	["se_aparta", "Distancia que se aparta tras golpear", "dist"],
 ]
 
@@ -409,7 +409,7 @@ static func _que_da_linea_escudo(tipo: int) -> String:
 		1:
 			return "Resistencia a estados: +%s." % BasicoArbol._pct(0.02)
 		_:
-			return "Defensa del escudo al defender: +%s." % BasicoArbol._pct(0.05)
+			return "Defensa física del escudo al defender: +%s." % BasicoArbol._pct(0.05)
 
 
 func _nodos_basico(pj: PersonajeData, arma: Resource) -> Dictionary:

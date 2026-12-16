@@ -284,7 +284,7 @@ func _disparar_hechizo(aliado_nuevo: Combatant = null) -> void:
 	var coste: float = _coste_efectivo(spell)
 	if not ya_pagado:
 		if not _pantalla._player.has_mana(coste):
-			_pantalla._set_log("%s se queda sin maná y el conjuro se le deshace. 💨" % _pantalla._player.nombre)
+			_pantalla._set_log("%s se queda sin maná y el hechizo se le deshace. 💨" % _pantalla._player.nombre)
 			estado_magia._log_frases(_pantalla._player)
 			estado_magia._limpiar_casteo()
 			_pantalla._update_hp()

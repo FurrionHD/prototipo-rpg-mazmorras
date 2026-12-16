@@ -58,7 +58,7 @@ func _mostrar_disparo() -> void:
 		return
 	if dueno != 0:
 		_pantalla.submenus._ocultar_cajas()
-		_pantalla._set_log("%s tiene el conjuro listo. Esperando..." % _pantalla._player.nombre, "a")
+		_pantalla._set_log("%s tiene el hechizo listo. Esperando..." % _pantalla._player.nombre, "a")
 		_pantalla.espejo.peticiones_red._pedir_a_remoto(dueno, {"tipo": "disparo", "nombre": _pantalla._cast_spell.nombre,
 			"reelegir": _aliado_huyo(), "apuntar": _mag.canto._ruta_si_falta_sitio()})
 		return
@@ -122,7 +122,7 @@ func _pintar_disparo(nombre: String, reelegir: bool = false) -> void:
 	_pantalla._cast_box.add_child(b)
 	_pantalla.submenus._alto_panel(_pantalla.submenus.ALTO_BOTON_ACCION)
 	_pantalla._cast_box.visible = true
-	_pantalla._set_log("El conjuro está listo. ¡Lánzalo!%s" % (
+	_pantalla._set_log("El hechizo está listo. ¡Lánzalo!%s" % (
 		"  (Puedes arrastrar su huella un poco antes.)" if _pantalla.turno_mapa.hechizos_mapa.recolocando() else ""), "a")
 	_pantalla.submenus._ocultar_log()   # el boton de disparo ocupa el sitio del historial
 

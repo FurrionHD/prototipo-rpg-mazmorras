@@ -768,10 +768,10 @@ func _chips_de(c: Combatant) -> Array:
 			var total: int = sp.longitud()
 			if i >= total:
 				out.append(["🔮▶",
-					"%s: listo.\nEl conjuro está recitado entero: se lanza en el próximo turno." % sp.nombre])
+					"%s: listo.\nEl hechizo está recitado entero: se lanza en el próximo turno." % sp.nombre])
 			else:
 				out.append(["🔮%d/%d" % [i + 1, total],
-					("%s: recitando\nFrase %d de %d. Fallar una descontrola el conjuro:"
+					("%s: recitando\nFrase %d de %d. Fallar una descontrola el hechizo:"
 					+ " quien lo recita recibe daño y pierde el maná igual.") % [sp.nombre, i + 1, total]])
 	# PROVOCANDO (taunt de escudo): sin esto no habia forma de saber si te quedaba taunt ni cuanto.
 	# Va en los chips como todo lo demas, asi que sirve igual para ti y para un companero.
@@ -802,7 +802,7 @@ Solo tiene ojos para quien lo provocó: todo lo que haga irá contra ese persona
 	if c.proteger_turnos > 0 and c.protegiendo_a != null:
 		out.append(["🛡→%dt" % c.proteger_turnos,
 			("Cubre a %s (%d turno%s)\nLos golpes dirigidos a %s los recibe este personaje, con su"
-			+ " bloqueo y su defensa. Mientras dure, cuenta como si estuviera defendiendo.") % [
+			+ " bloqueo y su Defensa física. Mientras dure, cuenta como si estuviera defendiendo.") % [
 				c.protegiendo_a.nombre, c.proteger_turnos,
 				"" if c.proteger_turnos == 1 else "s", c.protegiendo_a.nombre]])
 	if c.protegido_por != null and c.protegido_por.proteger_turnos > 0:

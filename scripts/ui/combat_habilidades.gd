@@ -102,7 +102,7 @@ func _accion_habilidad() -> void:
 		var cd_left: int = _pantalla._player.ability_cd_left(ab)
 		var b := TooltipButton.new()
 		var cd_txt := "  ⏳%d" % cd_left if cd_left > 0 else ""
-		var costo_txt := ("toda EN → %.1f MP" % (coste / ab.energia_a_mana)) if es_conv else ("%.0f EN" % coste)
+		var costo_txt := ("toda la energía → %.1f de maná" % (coste / ab.energia_a_mana)) if es_conv else ("%.0f energía" % coste)
 		# A media anchura no cabe todo: en el boton van el nombre, el coste y el cooldown (que es
 		# lo que decide si puedes pulsarlo AHORA), y las cargas de Foco se quedan para el tooltip.
 		var foco_txt := "  🔮%d cargas" % ab.foco_cargas if ab.foco_cargas > 0 else ""
@@ -397,12 +397,12 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 		mana_ganado += coste / ab.energia_a_mana
 	if mana_ganado > 0.0:
 		_pantalla._player.regen_mana(mana_ganado)
-	var mana_txt := "  +%.1f MP" % mana_ganado if mana_ganado > 0.0 else ""
+	var mana_txt := "  +%.1f de maná" % mana_ganado if mana_ganado > 0.0 else ""
 	# Al soltar una carga el coste ya se pago hace dos turnos: decir "76 EN" aqui haria pensar que se
 	# cobra dos veces cuando se lea el log buscando por que alguien se queda sin energia.
 	print("[habilidad] %s usa %s  (%s, %s%s)" % [
 		_pantalla._player.nombre, ab.nombre, ("dual" if manos >= 2 else "1 mano"),
-		"carga soltada, ya pagada" if soltando else "%.0f EN" % coste, mana_txt])
+		"carga soltada, ya pagada" if soltando else "%.0f de energía" % coste, mana_txt])
 	var total: float = 0.0
 	var total_imbue: float = 0.0   # cuanto del total lo ha puesto la imbuicion (va DENTRO de 'total')
 	var mult_imbue: float = 1.0

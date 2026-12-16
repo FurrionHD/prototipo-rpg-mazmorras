@@ -109,8 +109,8 @@ func _pagina_atributos(c: Combatant) -> void:
 	if magico:
 		_menu.stats_pj._row("Ataque mágico", "%.0f" % MenuScaffold._TFilasDefensa.dano_magico(pj))
 	else:
-		_menu.stats_pj._row("Ataque", "%.0f" % _menu.stats_pj._ataque_total(c))
-	_menu.stats_pj._row("Defensa", "%.0f" % c.def_value())
+		_menu.stats_pj._row("Ataque físico", "%.0f" % _menu.stats_pj._ataque_total(c))
+	_menu.stats_pj._row("Defensa física", "%.0f" % c.def_value())
 	_menu.stats_pj._row("Defensa mágica", "%.0f" % c.mdef_value())
 	if magico:
 		_menu.stats_pj._row("Velocidad de recitado", "%.1f" % c.cast_spd())
@@ -162,7 +162,7 @@ func _pagina_habilidades(c: Combatant) -> void:
 	# total tiene por encima del raw pelado (base + arma).
 	_fila_habilidad("Fuerza", "fuerza", ab)
 	var atk_sin: float = (c.base_ataque() + c.ataque_arma) * c.motion_value * c.status_atk_mult()
-	_aporte("+%.1f de ataque" % (_menu.stats_pj._ataque_total(c) - atk_sin))
+	_aporte("+%.1f de Ataque físico" % (_menu.stats_pj._ataque_total(c) - atk_sin))
 
 	# RESISTENCIA -> vida y defensa.
 	_fila_habilidad("Resistencia", "resistencia", ab)
@@ -171,7 +171,7 @@ func _pagina_habilidades(c: Combatant) -> void:
 	var def_base: float = c.base_defense + c.extra_defense
 	var def_de_res: float = (StatsMath.defense_jugador(ab, def_base)
 		- StatsMath.defense_jugador(ab_sin_res, def_base)) * c.status_def_mult()
-	_aporte("+%.1f de vida  ·  +%.1f de defensa" % [hp_de_res, def_de_res])
+	_aporte("+%.1f de vida  ·  +%.1f de Defensa física" % [hp_de_res, def_de_res])
 
 	# DESTREZA -> critico. Es un DUELO (tu Destreza contra la Agilidad del que recibe el golpe), asi
 	# que sin rival delante se mide contra un maniqui con tus mismas stats.
@@ -204,7 +204,7 @@ func _pagina_habilidades(c: Combatant) -> void:
 	var mdef_base: float = c.base_magic + c.extra_magic_def   # la armadura tambien la multiplica
 	var mdef_de_vol: float = StatsMath.magic_jugador(ab, mdef_base) \
 		- StatsMath.magic_jugador(ab_sin_vol, mdef_base)
-	_aporte("+%.1f de defensa mágica  ·  +%s de resistencia a estados" % [
+	_aporte("+%.1f de Defensa mágica  ·  +%s de resistencia a estados" % [
 		mdef_de_vol, _menu.stats_pj._fmt_pct(StatsMath.resist_de_voluntad(float(ab.voluntad)))])
 
 
@@ -327,9 +327,9 @@ func _abrir_modal_atributos() -> void:
 
 	MenuScaffold.titulo(vb, "Atributos base", 13, Mod.GRIS)
 	MenuScaffold._TPiezasMenu.fila(vb, "  Vida máxima", "%.0f" % c.max_hp, 210)
-	MenuScaffold._TPiezasMenu.fila(vb, "  Ataque", "%.0f" % _menu.stats_pj._ataque_total(c), 210)
+	MenuScaffold._TPiezasMenu.fila(vb, "  Ataque físico", "%.0f" % _menu.stats_pj._ataque_total(c), 210)
 	MenuScaffold._TPiezasMenu.fila(vb, "  Ataque mágico", "%.0f" % MenuScaffold._TFilasDefensa.dano_magico(pj), 210)
-	MenuScaffold._TPiezasMenu.fila(vb, "  Defensa", "%.0f" % c.def_value(), 210)
+	MenuScaffold._TPiezasMenu.fila(vb, "  Defensa física", "%.0f" % c.def_value(), 210)
 	MenuScaffold._TPiezasMenu.fila(vb, "  Defensa mágica",
 		"%.0f" % c.mdef_value(), 210)
 	MenuScaffold._TPiezasMenu.fila(vb, "  Velocidad", "%.0f" % c.spd(), 210)

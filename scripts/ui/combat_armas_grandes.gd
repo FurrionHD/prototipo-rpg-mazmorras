@@ -160,7 +160,7 @@ func al_golpe(ab: AbilityData, p: Combatant, o: Combatant, principal: bool, ya_l
 	# ONDA QUE AGRIETA: a todos, menos defensa.
 	if ab.rompe_def_todos > 0.0 and not o.es_inmune(StatusEffects.Id.VULNERABLE):
 		o.apply_status(StatusEffects.Id.VULNERABLE, ab.rompe_def_todos_turnos, -1.0, 1, false, -1, 1.0 - ab.rompe_def_todos)
-		out.append("%s: suelo agrietado (-%d %% de defensa)" % [_pantalla._etq(o), roundi(ab.rompe_def_todos * 100.0)])
+		out.append("%s: suelo agrietado (-%d %% de Defensa física)" % [_pantalla._etq(o), roundi(ab.rompe_def_todos * 100.0)])
 	# SUELO TRAICIONERO: hasta su turno no esquiva (StatsMath.resolve_attack mira la marca; la quita CombatEnemigos al empezar
 	# su turno).
 	if ab.sin_esquiva_hasta_turno and not o.has_meta(&"sin_esquiva"):

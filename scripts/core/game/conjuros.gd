@@ -74,7 +74,7 @@ func tick_hechizo_de_entrada(delta: float) -> void:
 	print("[casteo] la pelea no se abrio aqui: %s se pierde y la sala devuelve el mana" % spell.nombre)
 	var hud: Node = get_tree().get_first_node_in_group("hud")
 	if hud != null and hud.has_method("mostrar_toast"):
-		hud.mostrar_toast("El conjuro se disipa sin llegar a ninguna pelea. Se te devuelve el maná.")
+		hud.mostrar_toast("El hechizo se disipa sin llegar a ninguna pelea. Se te devuelve el maná.")
 
 
 # Se lo pasa a la pantalla de combate y lo borra. El bicho viaja como INDICE dentro de los enemigos

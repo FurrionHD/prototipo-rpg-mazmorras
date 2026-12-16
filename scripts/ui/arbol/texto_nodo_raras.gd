@@ -32,7 +32,7 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 			var ahora: float = d.imbue_pct * d.filo_mult
 			var fijo: String = (" Incluye un aumento de ×%s que se mantiene en los niveles siguientes." % _TEpicas._num(d.filo_mult)) \
 				if d.filo_mult > 1.0 and not is_equal_approx(d.filo_mult, a.filo_mult) else ""
-			return "Daño de %s que añade cada golpe del portador: %s → %s de su Ataque.%s" % [
+			return "Daño de %s que añade cada golpe del portador: %s → %s de su Ataque físico.%s" % [
 				_elem(d), _pct(antes), _pct(ahora), fijo]
 		"imbue_prob":
 			return "Probabilidad de %s en cada golpe: %s → %s." % [_estado(d), _pct(a.imbue_prob), _pct(d.imbue_prob)]
@@ -63,11 +63,11 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"filo_final", "filo_final_mult":
 			match d.filo_final:
 				1:
-					return "Al acabarse los golpes, cada enemigo con Quemadura al que golpeó revienta y recibe un %s del Ataque del portador como Daño Mágico de Fuego. Se activa 1 vez por lanzamiento." % _pct(d.imbue_pct * d.filo_final_mult)
+					return "Al acabarse los golpes, cada enemigo con Quemadura al que golpeó revienta y recibe un %s del Ataque físico del portador como Daño Mágico de Fuego. Se activa 1 vez por lanzamiento." % _pct(d.imbue_pct * d.filo_final_mult)
 				2:
-					return "Al acabarse los golpes, sale una descarga en cadena desde el último enemigo golpeado: 4 saltos, cada uno de un %s del Ataque del portador como Daño Mágico de Rayo. Se activa 1 vez por lanzamiento." % _pct(d.imbue_pct * d.filo_final_mult)
+					return "Al acabarse los golpes, sale una descarga en cadena desde el último enemigo golpeado: 4 saltos, cada uno de un %s del Ataque físico del portador como Daño Mágico de Rayo. Se activa 1 vez por lanzamiento." % _pct(d.imbue_pct * d.filo_final_mult)
 				3:
-					return "El último golpe del filo añade otro golpe de un %s del Ataque del portador como Daño Mágico de Agua. Se activa 1 vez por lanzamiento." % _pct(d.imbue_pct * d.filo_final_mult)
+					return "El último golpe del filo añade otro golpe de un %s del Ataque físico del portador como Daño Mágico de Agua. Se activa 1 vez por lanzamiento." % _pct(d.imbue_pct * d.filo_final_mult)
 				4:
 					return "Al acabarse los golpes, cura a los aliados que estén a %s o menos del último portador un %s de su vida máxima, más hasta un %s según la Magia del lanzador. Se activa 1 vez por lanzamiento." % [
 						_dist(preload("res://scripts/ui/magia/nodos_filos_epicos.gd").AMANECER_RADIO), _pct(d.filo_final_mult),
@@ -75,7 +75,7 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 				5:
 					return "Al acabarse los golpes, cada enemigo con Ceguera al que golpearon recibe 1 carga en su barra de Miedo. Se activa 1 vez por lanzamiento."
 				6:
-					return "Al acabarse los golpes (o al volver a ponérselo), el manto estalla alrededor del último portador: cada enemigo a %s o menos recibe un %s de su Ataque como Daño de %s y queda con %s. Se activa 1 vez por lanzamiento." % [
+					return "Al acabarse los golpes (o al volver a ponérselo), el manto estalla alrededor del último portador: cada enemigo a %s o menos recibe un %s de su Ataque físico como Daño de %s y queda con %s. Se activa 1 vez por lanzamiento." % [
 						_dist(preload("res://scripts/ui/magia/nodos_mantos.gd").ESTALLA_RADIO), _pct(d.filo_final_mult),
 						Elementos.nombre(d.elemento), _estado(d)]
 			return ""
@@ -85,7 +85,7 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"filo_a_la_vista":
 			return "Contra los enemigos con Vulnerable, el Daño de Luz de cada golpe aumenta en un %s." % _pct(d.filo_a_la_vista)
 		"filo_verdadero":
-			return "Contra los enemigos con Ceguera, cada golpe inflige además un daño verdadero adicional equivalente al %s del daño del golpe, que ignora la Defensa." % _pct(d.filo_verdadero)
+			return "Contra los enemigos con Ceguera, cada golpe inflige además un daño verdadero adicional equivalente al %s del daño del golpe, que ninguna defensa reduce." % _pct(d.filo_verdadero)
 		"filo_sin_avisar":
 			return "El portador entra en Sigilo al ponérselo y cada %d golpes." % d.filo_sin_avisar
 		"filo_campo", "filo_campo_radio", "filo_campo_turnos":
@@ -109,7 +109,7 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 				return ""
 			return "Dura un %s menos de turnos, redondeando: 3 → 2 (con Dura más, 4 → 3)." % _pct(1.0 - d.fort_turnos_mult)
 		"fort_fuerza":
-			return "Aumento de Ataque: +%s → +%s." % [_pct(a.fort_fuerza), _pct(d.fort_fuerza)]
+			return "Aumento de Ataque físico: +%s → +%s." % [_pct(a.fort_fuerza), _pct(d.fort_fuerza)]
 		"fort_turnos":
 			return "Turnos que dura: %d → %d." % [a.fort_turnos if a.fort_turnos > 0 else 3, d.fort_turnos]
 		"fort_distancia", "forma_apunte":
@@ -129,7 +129,7 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 				return ""
 			return "La fuerza se queda en el suelo mientras dura el efecto: el aliado que empieza su turno dentro la recibe, y si acaba su turno fuera, la pierde."
 		"deb_fuerza":
-			return "Ataque que le quita el Débil: −%s → −%s." % [_pct(a.deb_fuerza), _pct(d.deb_fuerza)]
+			return "Ataque físico y Ataque mágico que le quita el Débil: −%s → −%s." % [_pct(a.deb_fuerza), _pct(d.deb_fuerza)]
 		"deb_turnos":
 			return "Turnos que dura (también el campo): %d → %d." % [a.deb_turnos if a.deb_turnos > 0 else 3, d.deb_turnos]
 		"deb_turnos_mult":
@@ -137,15 +137,15 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 				return ""
 			return "Dura un %s menos de turnos, redondeando (con Dura más, 6 → 4)." % _pct(1.0 - d.deb_turnos_mult)
 		"deb_vulnerable":
-			return "Además del Débil, le causa Vulnerable (Defensa y Defensa mágica −20 %)." if d.deb_vulnerable else ""
+			return "Además del Débil, le causa Vulnerable (Defensa física y Defensa mágica −20 %)." if d.deb_vulnerable else ""
 		"deb_roba":
-			return "El aliado que golpea a un enemigo con Débil gana Fuerza robada (Ataque +5 %) durante 2 turnos. Hasta un máximo de 3 acumulaciones." if d.deb_roba else ""
+			return "El aliado que golpea a un enemigo con Débil gana Fuerza robada (Ataque físico +5 %) durante 2 turnos. Hasta un máximo de 3 acumulaciones." if d.deb_roba else ""
 		"deb_quita":
 			return "Un %s de probabilidad de quitarle al enemigo uno de sus estados positivos." % _pct(d.deb_quita)
 		"deb_campo":
 			if not d.deb_campo:
 				return ""
-			return "El círculo se queda en el suelo mientras dura el efecto: los enemigos que estén dentro tienen Vulnerable (Defensa y Defensa mágica −20 %), y al salir lo pierden."
+			return "El círculo se queda en el suelo mientras dura el efecto: los enemigos que estén dentro tienen Vulnerable (Defensa física y Defensa mágica −20 %), y al salir lo pierden."
 		"deb_recibe":
 			return "El daño de cualquier tipo que reciben los enemigos dentro del campo aumenta en un %s." % _pct(d.deb_recibe)
 		"deb_cargas", "deb_puas_dano":

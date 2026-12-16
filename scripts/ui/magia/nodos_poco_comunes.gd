@@ -96,7 +96,7 @@ func tras_golpe(spell: SpellData, o: Combatant) -> void:
 		o.set_meta(META_GRIETA, {"v": spell.grieta, "t": spell.grieta_turnos})
 		if not _grieta_dicha.has(o):
 			_grieta_dicha.append(o)
-			_pantalla._log_extra("✨ %s queda agrietado: un %d %% menos de defensa mágica %d turnos." % [
+			_pantalla._log_extra("✨ %s queda agrietado: un %d %% menos de Defensa mágica %d turnos." % [
 				_pantalla._etq(o), roundi(spell.grieta * 100.0), spell.grieta_turnos])
 	# DERRIBA (Torrente): sus cargas de Derribado, una vez por lanzamiento a cada uno.
 	if spell.derriba > 0 and not _derribados.has(o) and not o.es_inmune(StatusEffects.Id.DERRIBADO):

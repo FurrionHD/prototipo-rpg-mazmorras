@@ -69,7 +69,7 @@ func _maza_al_golpe(ab: AbilityData, o: Combatant, i: int, principal: bool, ya_l
 	# ROMPER LA CORAZA: el del centro, menos defensa (un Vulnerable de esta fuerza).
 	if principal and ab.rompe_def > 0.0 and not o.es_inmune(StatusEffects.Id.VULNERABLE):
 		o.apply_status(StatusEffects.Id.VULNERABLE, AbilityData.ROMPE_DEF_TURNOS, -1.0, 1, false, -1, 1.0 - ab.rompe_def)
-		out.append("%s: coraza rota (-%d %% de defensa)" % [_pantalla._etq(o), roundi(ab.rompe_def * 100.0)])
+		out.append("%s: coraza rota (-%d %% de Defensa física)" % [_pantalla._etq(o), roundi(ab.rompe_def * 100.0)])
 	# SI ESTE GOLPE LO HA DEJADO ATURDIDO: Conmocion, Mazazo de gracia, Retumbar.
 	if o.has_status(AT) and not ya_aturdido:
 		_hab._aturdio_hab = true

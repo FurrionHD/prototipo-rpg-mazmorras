@@ -22,7 +22,7 @@ static func filas_escudo(sh: ShieldData, tier: int, rareza: int, mejoras: Dictio
 		# distingue a este escudo de otro igual peor. Y solo cuenta al Defender: hay que decirlo.
 		# Su defensa es PLANA (se suma despues del multiplicador de Resistencia), asi que esto YA es
 		# lo que te da: no hay una fila "para ti" que añadir, seria repetir el mismo numero.
-		["Defensa al bloquear", "+%.1f" % float(m["def"])],
+		["Defensa física al bloquear", "+%.1f" % float(m["def"])],
 		# Y la MAGICA (17/11), la misma por la fraccion de su tamaño: solo al Defender contra golpes magicos.
 		["Defensa mágica al bloquear", "+%.1f" % float(m["mdef"])],
 	]
@@ -105,7 +105,7 @@ static func filas_armadura(a: ArmorData, tier: int, rareza: int, mejoras: Dictio
 		# CON DUEÑO: solo el numero final. La defensa ya multiplicada por su Resistencia, y la
 		# reduccion ya ponderada por la cobertura del slot -- que es lo que esta pieza le suma al
 		# conjunto, y no el 11% suyo, que a solas no se lo lleva nadie.
-		filas.append(["Defensa", "%.1f" % (def_real * factor_res)])
+		filas.append(["Defensa física", "%.1f" % (def_real * factor_res)])
 		filas.append(["Defensa mágica", "%.1f" % (mdef_estreno * dur * maxf(factor_vol, 1.0))])
 		filas.append(["Reducción de daño", "+%s" % Mod._TBarrasMejora._pct1(red_estreno * dur * cob)])
 		filas.append(["Reducción mágica", "+%s" % Mod._TBarrasMejora._pct1(red_mag * dur * cob)])
@@ -113,7 +113,7 @@ static func filas_armadura(a: ArmorData, tier: int, rareza: int, mejoras: Dictio
 		# SIN DUEÑO (tienda, baul): no hay un "para ti" que calcular, asi que se enseña lo que la
 		# pieza vale por si misma. DOS decimales: la DEF de una pieza es un numero pequeño (un peto
 		# de cuero son 0.25) y con uno solo se redondea a "0.3" y parece otra cosa.
-		filas.append(["Defensa de la pieza",
+		filas.append(["Defensa física de la pieza",
 			_con_mejoras("%.2f", float(base["def"]), def_estreno)])
 		filas.append(["Defensa mágica de la pieza",
 			_con_mejoras("%.2f", float(base["mdef"]), mdef_estreno)])

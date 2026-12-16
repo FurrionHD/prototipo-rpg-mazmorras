@@ -72,7 +72,7 @@ const FACULTADES := {
 		{"id": "respuesta", "nombre": "Respuesta", "excl": true, "v": [0.20, 0.25, 0.30, 0.35, 0.40], "enf": 0,
 			"txt": "Tras un básico que acierta, un {v} de probabilidad de quedar en respuesta: al próximo golpe que reciba, quien lo usa contraataca una vez con un básico."},
 		{"id": "estocada_limpia", "nombre": "Estocada limpia", "excl": true, "v": [0.05, 0.07, 0.09, 0.11, 0.13], "enf": 0,
-			"txt": "El básico ignora un {v} de la defensa del objetivo."},
+			"txt": "El básico ignora un {v} de la Defensa física del objetivo."},
 		{"id": "filo_certero", "nombre": "Filo certero", "v": [0.10, 0.14, 0.18, 0.22, 0.26], "enf": 0,
 			"txt": "Los críticos del básico hacen un {v} más de daño."},
 		{"id": "pies_ligeros", "nombre": "Pies ligeros", "v": [0.10, 0.15, 0.20, 0.25, 0.30], "enf": 2,
@@ -92,7 +92,7 @@ const FACULTADES := {
 	T.ESPADA_LARGA: [
 		{"id": "escudazo", "nombre": "Escudazo de seguida", "excl": true, "v": [0.20, 0.25, 0.30, 0.35, 0.40], "enf": 0,
 			"pide": "escudo",
-			"txt": "Con escudo, tras un básico que acierta, un {v} de probabilidad de rematar con un golpe de escudo que inflige daño según la Defensa de quien lo usa y puede sumarle 3 cargas a la barra de Aturdido."},
+			"txt": "Con escudo, tras un básico que acierta, un {v} de probabilidad de rematar con un golpe de escudo que inflige daño según la Defensa física de quien lo usa y puede sumarle 3 cargas a la barra de Aturdido."},
 		{"id": "desarmar", "nombre": "Desarmar", "excl": true, "v": [0.10, 0.15, 0.20, 0.25, 0.30], "enf": 2,
 			"txt": "El básico tiene un {v} de probabilidad de dejar Débil al objetivo."},
 		{"id": "firmeza", "nombre": "Firmeza", "v": [0.10, 0.15, 0.20, 0.25, 0.30], "enf": 2, "p": {"menos": 0.30},
@@ -115,7 +115,7 @@ const FACULTADES := {
 	T.HACHA_GRANDE: [
 		{"id": "rompearmadura", "nombre": "Rompearmadura", "excl": true, "v": [0.04, 0.05, 0.06, 0.07, 0.08], "enf": 0,
 			"p": {"cargas": 3, "turnos": 3},
-			"txt": "Cada básico que acierta le quita al objetivo un {v} de su defensa, hasta {p.cargas} veces, durante {p.turnos} turnos."},
+			"txt": "Cada básico que acierta le quita al objetivo un {v} de su Defensa física, hasta {p.cargas} veces, durante {p.turnos} turnos."},
 		{"id": "furia", "nombre": "Furia", "excl": true, "v": [0.20, 0.25, 0.30, 0.35, 0.40], "enf": 0, "p": {"vida": 0.50},
 			"txt": "Con menos del {p.vida} de su vida máxima, el básico hace un {v} más de daño."},
 		{"id": "sed", "nombre": "Sed", "v": [0.03, 0.04, 0.05, 0.06, 0.07], "enf": 0,
@@ -127,7 +127,7 @@ const FACULTADES := {
 	T.MAZA_PEQ: [
 		{"id": "cerrojo", "nombre": "Cerrojo", "excl": true, "v": [0.05, 0.0625, 0.075, 0.0875, 0.10], "enf": 0,
 			"pide": "escudo",
-			"txt": "Con escudo, si el básico aturde o retrasa, quien lo usa queda cubierto hasta su turno: bloquea como al defender con {v} más de bloqueo y un {v} más de defensa del escudo."},
+			"txt": "Con escudo, si el básico aturde o retrasa, quien lo usa queda cubierto hasta su turno: bloquea como al defender con {v} más de bloqueo y un {v} más de Defensa física del escudo."},
 		{"id": "martilleo", "nombre": "Martilleo", "excl": true, "v": [0.08, 0.10, 0.12, 0.14, 0.16], "enf": 0, "p": {"cargas": 3},
 			"txt": "Cada básico seguido al mismo objetivo hace un {v} más de daño, hasta {p.cargas} veces. Al cambiar de objetivo pierdes la mitad."},
 		{"id": "machacar", "nombre": "Machacar", "v": [0.15, 0.20, 0.25, 0.30, 0.35], "enf": 0,
@@ -177,7 +177,7 @@ const FACULTADES := {
 		{"id": "golpe_umbo", "nombre": "Golpe del umbo", "v": [0.15, 0.20, 0.25, 0.30, 0.35], "enf": 0, "p": {"retraso": 0.15},
 			"txt": "Al parar un golpe defendiendo, un {v} de probabilidad de retrasar al atacante un {p.retraso} en la barra de turno."},
 		{"id": "atar_hoja", "nombre": "Atar la hoja", "v": [0.15, 0.20, 0.25, 0.30, 0.35], "enf": 0, "p": {"menos": 0.20},
-			"txt": "Al parar un golpe defendiendo, un {v} de probabilidad de dejar al atacante con Hoja trabada durante 1 turno: su Ataque se reduce en un {p.menos}."},
+			"txt": "Al parar un golpe defendiendo, un {v} de probabilidad de dejar al atacante con Hoja trabada durante 1 turno: su Ataque físico y su Ataque mágico se reducen en un {p.menos}."},
 	],
 	ESCUDO_TIPO + 1: [   # NORMAL
 		{"id": "cargas_anulan", "nombre": "Cargas que anulan", "excl": true, "v": [0.30, 0.40, 0.50, 0.60, 0.70], "enf": 0,
@@ -195,7 +195,7 @@ const FACULTADES := {
 			"p": {"cargas": 2},
 			"txt": "Al defender, quien lo usa gana {p.cargas} acumulaciones de coraza: cada golpe que le llega gasta una y le hace un {v} menos de daño."},
 		{"id": "castigo", "nombre": "Castigo", "excl": true, "v": [0.20, 0.30, 0.40, 0.50, 0.60], "enf": 0,
-			"txt": "Defendiendo, quien golpea a quien lo usa recibe un {v} de su Defensa como daño (una vez por enemigo y turno)."},
+			"txt": "Defendiendo, quien golpea a quien lo usa recibe un {v} de su Defensa física como daño (una vez por enemigo y turno)."},
 		{"id": "plantado", "nombre": "Plantado", "v": [0.40, 0.55, 0.70, 0.85, 1.00], "enf": 0,
 			"txt": "Defendiendo, un {v} de probabilidad de que no empujen a quien lo usa ni le retrasen la barra de turno."},
 		{"id": "atraer", "nombre": "Atraer", "v": [0.15, 0.20, 0.25, 0.30, 0.35], "enf": 0,

@@ -44,7 +44,7 @@ func _weapon_stats(vb: VBoxContainer, w: WeaponData) -> void:
 	# numero. El DESGASTE de ESTA pieza entra en la cuenta: decir "20 de ataque" con la fila de abajo
 	# marcando un 60% es contar dos cosas que no casan (el combate ya le aplica el ×0.90).
 	var dur: float = Game.desgaste.durabilidad_item(w)
-	_row_en(vb, "Ataque", _con_mejoras("%.1f",
+	_row_en(vb, "Ataque físico", _con_mejoras("%.1f",
 		MenuScaffold._TFilasDefensa.dano_arma(w, float(base["raw"]), _menu._pj(), dur),
 		MenuScaffold._TFilasDefensa.dano_arma(w, float(mods["raw"]), _menu._pj(), dur)))
 	_row_en(vb, "Velocidad", _con_mejoras("×%.2f",
@@ -61,7 +61,7 @@ func _weapon_stats(vb: VBoxContainer, w: WeaponData) -> void:
 	if float(mods["aturdir"]) > 0.0:
 		_row_en(vb, "Probabilidad de aturdir", _con_mejoras_pct(float(base["aturdir"]), float(mods["aturdir"])))
 	if Upgrades.penetracion_arma(w) > 0.0:
-		_row_en(vb, "Ignora Defensa", _fmt_pct(Upgrades.penetracion_arma(w)))
+		_row_en(vb, "Ignora Defensa física", _fmt_pct(Upgrades.penetracion_arma(w)))
 	if w.es_magica:
 		var mg: Dictionary = Upgrades.magic_mods(w.magic_amp, tmult, rareza, mejoras)
 		var mgb: Dictionary = Upgrades.magic_mods(w.magic_amp, tmult, rareza, {})
@@ -83,7 +83,7 @@ func _shield_stats(vb: VBoxContainer, sh: ShieldData, tier: int, rareza: int,
 	# Lo primero, la DEFENSA: es lo que crece con tier, rareza y mejoras. Y solo cuenta al Defender.
 	# Es PLANA (se suma DESPUES del multiplicador de Resistencia, al reves que la armadura), asi que
 	# el numero YA es lo que te da: no hace falta una fila "para ti".
-	_row_en(vb, "Defensa al bloquear", _con_mejoras("%.1f", float(base["def"]), float(mods["def"])))
+	_row_en(vb, "Defensa física al bloquear", _con_mejoras("%.1f", float(base["def"]), float(mods["def"])))
 	# Y la MAGICA (17/11): la misma, por la fraccion de su tamaño. Solo cuenta al Defender contra golpes magicos.
 	_row_en(vb, "Defensa mágica al bloquear", _con_mejoras("%.1f", float(base["mdef"]), float(mods["mdef"])))
 	# El bloqueo NO lleva tier ni rareza (es del tamaño): lo unico que lo sube es el Refuerzo, y eso
@@ -110,7 +110,7 @@ func _magic_stats(vb: VBoxContainer, mg: Dictionary, mgb: Dictionary, regen_base
 	var regen_b: float = regen_base * float(mgb["regen_mult"])
 	var regen_t: float = regen_base * float(mg["regen_mult"])
 	_row_en(vb, "Regeneración de maná", _con_mejoras("%.2f", regen_b, regen_t) + " /turno")
-	MenuScaffold._TPiezasMenu.nota(vb, "La regeneración sigue mientras recita: un conjuro corto tarda 2 turnos, así que "
+	MenuScaffold._TPiezasMenu.nota(vb, "La regeneración sigue mientras recita: un hechizo corto tarda 2 turnos, así que "
 		+ "en ese tiempo recupera %s de maná." % StatusEffects._TTextosEstado.num(regen_t * 2.0))
 	_row_en(vb, "Velocidad de recitado", _con_mejoras("×%.2f",
 		cast_base + float(mgb["cast_vel_add"]), cast_base + float(mg["cast_vel_add"])))
@@ -194,12 +194,12 @@ func _resumen_pieza(vb: VBoxContainer, item: Resource) -> void:
 		if w.es_magica:
 			var mg: Dictionary = Upgrades.magic_mods(w.magic_amp, tmult, rareza, mejoras)
 			_row_en(vb, "Ataque mágico", "%.1f" % MenuScaffold._TFilasDefensa.dano_magico(_menu._pj(), float(mg["magic_amp"])))
-		_row_en(vb, "Ataque", "%.1f" % MenuScaffold._TFilasDefensa.dano_arma(w, float(mods["raw"]), _menu._pj(), Game.desgaste.durabilidad_item(w)))
+		_row_en(vb, "Ataque físico", "%.1f" % MenuScaffold._TFilasDefensa.dano_arma(w, float(mods["raw"]), _menu._pj(), Game.desgaste.durabilidad_item(w)))
 		_row_en(vb, "Probabilidad de crítico", _fmt_pct(float(mods["crit"])))
 		_row_en(vb, "Daño crítico", "×%.2f" % (StatsMath.CRIT_MULT + float(mods["crit_dmg"])))
 	elif item is ShieldData:
 		var sm: Dictionary = Upgrades.shield_mods(item as ShieldData, tmult, rareza, mejoras)
-		_row_en(vb, "Defensa al bloquear", "%.1f" % float(sm["def"]))
+		_row_en(vb, "Defensa física al bloquear", "%.1f" % float(sm["def"]))
 		_row_en(vb, "Defensa mágica al bloquear", "%.1f" % float(sm["mdef"]))
 		_row_en(vb, "Bloqueo", _fmt_pct(float(sm["bloqueo"])))
 		_row_en(vb, "Bloqueo contra la magia", _fmt_pct(float(sm["bloqueo"]) * float(sm["bloqueo_magia_frac"])))
@@ -211,7 +211,7 @@ func _resumen_pieza(vb: VBoxContainer, item: Resource) -> void:
 	elif item is ArmorData:
 		for f in MenuScaffold._TFilasDefensa.filas_armadura(item as ArmorData, int(m["tier"]), rareza, mejoras,
 				Game.desgaste.durabilidad_item(item), MenuScaffold._TFilasDefensa.factor_resistencia(_menu._pj()), MenuScaffold._TFilasDefensa.factor_voluntad(_menu._pj())):
-			if str(f[0]) in ["Defensa", "Defensa mágica", "Defensa de la pieza", "Defensa mágica de la pieza"]:
+			if str(f[0]) in ["Defensa física", "Defensa mágica", "Defensa física de la pieza", "Defensa mágica de la pieza"]:
 				_row_en(vb, str(f[0]), str(f[1]))
 	_row_en(vb, "Mejoras", "%d / %d" % [Upgrades.total_mejoras(mejoras), Upgrades.rareza_slots(rareza)])
 	_row_en(vb, "Durabilidad", Game.desgaste.durabilidad_txt_item(item), Game.desgaste.durabilidad_color(item))

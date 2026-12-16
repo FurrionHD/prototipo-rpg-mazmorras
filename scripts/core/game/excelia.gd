@@ -836,7 +836,7 @@ const DESARROLLOS: Array = [
 	# asi que con conjuros de 3-4 lineas sube 3-4 veces mas deprisa. Con el mismo umbral, este perk
 	# saldria siempre antes que Erudito.
 	{"id": "encantamiento_rapido", "nombre": "Encantamiento rápido", "tipo": "combate",
-		"desc": "Quien la tiene recita los conjuros más rápido.",
+		"desc": "Quien la tiene recita los hechizos más rápido.",
 		"req": "exp", "contador": "recitado_exp", "umbral": 1500.0,
 		"rango_mult": RANGO_MULT_COMBATE},
 	# Va por daño BLOQUEADO (lo que paras defendiendo), no por daño encajado: es el perk del tanque y

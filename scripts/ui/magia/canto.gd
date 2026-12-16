@@ -207,7 +207,7 @@ func _responder_frase(elegida: String, correcta: String) -> void:
 		if _pantalla._cast_index < _pantalla._cast_spell.longitud():
 			_pantalla._set_log("✓ Frase correcta. Sigue en el próximo turno.", "x")
 		else:
-			_pantalla._set_log("✓ ¡Conjuro completo! Se puede lanzar en el próximo turno.", "x")
+			_pantalla._set_log("✓ ¡Hechizo completo! Se puede lanzar en el próximo turno.", "x")
 		_pantalla._player.regen_energy(_pantalla.acciones.ATTACK_ENERGY_REGEN)   # recitar es un turno basico: regenera energia (KAN-57)
 		# Repinta el bloque: sin esto el chip del conjuro (ver _chips_de) se quedaba una frase
 		# atrasado, porque los chips solo se rehacen desde aqui.
@@ -253,7 +253,7 @@ func _cancelar_casteo() -> void:
 	if _pantalla._espejo:
 		_punto_canto = null
 		_pantalla.submenus._ocultar_cajas()
-		_pantalla._set_log("Cancelando el conjuro...")
+		_pantalla._set_log("Cancelando el hechizo...")
 		_pantalla.espejo.volcado_red._responder_al_anfitrion({"tipo": "cancelar"})
 		return
 	if _pantalla._cast_spell == null or _pantalla._cast_index > 0:

@@ -103,9 +103,9 @@ const LUMINOSIDAD := "luminosidad"
 
 # Nombres legibles para la UI.
 const CAT_NOMBRE := {
-	"agudeza": "Agudeza", "precision": "Precisión", "peso": "Peso", "rapidez": "Rapidez",
+	"agudeza": "Agudeza", "precision": "Acierto", "peso": "Peso", "rapidez": "Rapidez",
 	"potencia": "Potencia", "eficiencia": "Eficiencia", "celeridad": "Celeridad", "regeneracion": "Regeneración",
-	"dureza": "Dureza", "evasion": "Evasión", "resist_crit": "Resistencia a críticos",
+	"dureza": "Dureza", "evasion": "Esquiva", "resist_crit": "Resistencia a críticos",
 	"resistencia": "Resistencia a estados", "eficacia": "Eficacia",
 	"durabilidad": "Durabilidad",
 	"refuerzo": "Refuerzo (bloqueo)",

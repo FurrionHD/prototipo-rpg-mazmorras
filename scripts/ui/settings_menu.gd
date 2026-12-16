@@ -405,7 +405,7 @@ func _pista(vb: VBoxContainer) -> Label:
 func _pintar_ejemplos() -> void:
 	if _ej_cifras != null:
 		_ej_cifras.text = "Ej.: «Inflige %s.»" % AbilityData.cuanto_txt(2.0, 24.0,
-			"del Ataque de quien la usa", "como Daño Físico")
+			"del Ataque físico de quien la usa", "como Daño Físico")
 	if _ej_decimales != null:
 		_ej_decimales.text = "Ej.: vida %s · golpe de %s" % [Preferencias.barra("%.2f / %.2f", 198.84, 199.9),
 			Preferencias.fijo(34.62, 2)]

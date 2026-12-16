@@ -78,11 +78,11 @@ static func filas_arma(w: WeaponData, tier: int, rareza: int, mejoras: Dictionar
 		["Manejo", "Dos manos" if w.dos_manos else "Una mano"],
 	]
 	if pj != null:
-		filas.append(["Ataque", "%.1f" % Mod._TFilasDefensa.dano_arma(w, float(m["raw"]), pj, durabilidad)])
+		filas.append(["Ataque físico", "%.1f" % Mod._TFilasDefensa.dano_arma(w, float(m["raw"]), pj, durabilidad)])
 	else:
 		# El desgaste cuenta igual sin dueño: es de ESTA pieza, no de quien la lleve. Lo que no se
 		# puede aplicar aqui es la Fuerza, asi que se queda el raw y su motion value aparte.
-		filas.append(["Ataque", "%.1f" % (float(m["raw"])
+		filas.append(["Ataque físico", "%.1f" % (float(m["raw"])
 			* Game.desgaste.durabilidad_mult(clampf(durabilidad, 0.0, 1.0)))])
 		filas.append(["Multiplicador de daño", "×%.2f" % w.motion_value])
 	filas.append(["Velocidad", "×%.2f" % (w.velocidad_mult * float(m["vel_mult"]))])
@@ -98,7 +98,7 @@ static func filas_arma(w: WeaponData, tier: int, rareza: int, mejoras: Dictionar
 	if float(m["aturdir"]) > 0.0:
 		filas.append(["Probabilidad de aturdir", "%.0f%%" % (float(m["aturdir"]) * 100.0)])
 	if Upgrades.penetracion_arma(w) > 0.0:
-		filas.append(["Ignora Defensa", "%.0f%%" % (Upgrades.penetracion_arma(w) * 100.0)])
+		filas.append(["Ignora Defensa física", "%.0f%%" % (Upgrades.penetracion_arma(w) * 100.0)])
 	if float(m["bloqueo"]) > 0.0:
 		filas.append(["Bloqueo", "+%.2f" % float(m["bloqueo"])])
 	if w.es_magica:

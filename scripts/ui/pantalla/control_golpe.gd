@@ -127,7 +127,7 @@ func interrumpir(c: Combatant, quien: Combatant = null, por_control: bool = fals
 		_pantalla.turno_mapa.ataque_enemigo.olvidar_carga(c)
 	elif _pantalla._casteos.has(c):
 		var sp = (_pantalla._casteos[c] as Dictionary).get("spell")
-		que = (sp as SpellData).nombre if sp is SpellData else "el conjuro"
+		que = (sp as SpellData).nombre if sp is SpellData else "el hechizo"
 		era_conjuro = true
 		# Su circulo se ROMPE (no se apaga sin mas), en todas las maquinas (circulos_para_red).
 		_pantalla.turno_mapa.circulos_magicos.circulo_acaba(c, false, sp as SpellData)

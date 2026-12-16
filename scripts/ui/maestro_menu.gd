@@ -47,7 +47,7 @@ var _aviso_ok: bool = true
 # linea de comandos. Es la misma razon por la que partida_de_prueba.gd se carga asi.
 const Libros = preload("res://scripts/core/libros.gd")
 
-const TABS := ["Técnicas", "Meditación", "Biblioteca", "Árbol de habilidades", "Árbol de magias"]
+const TABS := ["Técnicas", "Meditación", "Biblioteca", "Árbol de habilidades", "Árbol de hechizos"]
 const TAB_ICONOS := ["habilidades", "vela", "libro", "arbol", "arbol"]
 const TAB_TECNICAS := 0
 const TAB_MEDITACION := 1
@@ -540,10 +540,10 @@ func _rebuild_real() -> void:
 			_arbol_ui.pintar(_lista, _content, pj, _tecnicas(), func(ab): return Game.saber.habilidad_desbloqueada(ab, pj),
 				"Esta arma todavía no tiene habilidades que mejorar.", arma_a)
 		TAB_ARBOL_MAGIA:
-			_titulo_seccion.text = "ÁRBOL DE MAGIAS"
+			_titulo_seccion.text = "ÁRBOL DE HECHIZOS"
 			# Solo las que SABE (aprendidas); sin ninguna, el aviso.
 			_arbol_ui.pintar(_lista, _content, pj, Game.saber.hechizos_sabidos(pj), func(_s): return true,
-				"Todavía no conoces ninguna magia. Medita en la torre para despertar tu primer grimorio.")
+				"Todavía no conoces ningún hechizo. Medita en la torre para despertar tu primer grimorio.")
 
 
 func _on_tab(i: int) -> void:

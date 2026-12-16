@@ -102,7 +102,7 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"manto_aura", "manto_aura_radio":
 			if d.manto_aura <= 0.0:
 				return ""
-			return "Al empezar su turno, cada enemigo a %s o menos del portador recibe un %s del Ataque del portador como Daño de %s%s." % [
+			return "Al empezar su turno, cada enemigo a %s o menos del portador recibe un %s del Ataque físico del portador como Daño de %s%s." % [
 				preload("res://scripts/ui/arbol/texto_nodo_raras.gd")._dist(d.manto_aura_radio), _pct(d.manto_aura), Elementos.nombre(d.elemento),
 				{Elementos.Elemento.FUEGO: " y queda con Quemadura", Elementos.Elemento.AGUA: " y queda con Mojado",
 				 Elementos.Elemento.RAYO: ", y una chispa con la mitad de ese daño salta a otro enemigo cercano"}.get(d.elemento, "")]
@@ -114,7 +114,7 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 			if not d.manto_hoguera:
 				return ""
 			var h: Dictionary = StatusEffects.def(StatusEffects.Id.HOGUERA)
-			return "Los portadores no pueden tener Quemadura, y si alguien intenta causársela, ganan Hoguera (Ataque +%s) durante %d turnos." % [
+			return "Los portadores no pueden tener Quemadura, y si alguien intenta causársela, ganan Hoguera (Ataque físico +%s) durante %d turnos." % [
 				_pct(float(h.get("atk_mult", 1.1)) - 1.0), int(h.get("turns", 2))]
 		"manto_escudo":
 			if d.manto_escudo <= 0.0:
@@ -155,7 +155,7 @@ static func frase(c: String, a: SpellData, d: SpellData) -> String:
 		"vor_debil":
 			if d.vor_debil <= 0.0:
 				return ""
-			return "Su Débil reduce el Ataque en un %s." % _pct(d.vor_debil)
+			return "Su Débil reduce el Ataque físico y el Ataque mágico en un %s." % _pct(d.vor_debil)
 		"ni_el_nombre":
 			if d.ni_el_nombre <= 0.0:
 				return ""

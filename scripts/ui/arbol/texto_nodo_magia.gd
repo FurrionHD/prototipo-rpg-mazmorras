@@ -16,7 +16,7 @@ static func texto(base: SpellData, antes: SpellData, despues: SpellData, n: Reso
 	var out: Array = []
 	var ref: float = maxf(base.dano_base, 0.001)
 	if not is_equal_approx(antes.dano_base, despues.dano_base):
-		out.append("%s: %s → %s respecto a la magia sin mejoras." % ["Parte mágica de la cura" if base.tipo == SpellData.TipoEfecto.CURACION else "Daño del hechizo", _pct(antes.dano_base / ref), _pct(despues.dano_base / ref)])
+		out.append("%s: %s → %s respecto al hechizo sin mejoras." % ["Parte mágica de la cura" if base.tipo == SpellData.TipoEfecto.CURACION else "Daño del hechizo", _pct(antes.dano_base / ref), _pct(despues.dano_base / ref)])
 	if not is_equal_approx(antes.cura_pct, despues.cura_pct):   # (06/12) el nodo y los +2 % de su nivel (formula_cura.gd)
 		out.append(frase("cura_pct", antes, despues))
 	if antes.coste_mana != despues.coste_mana:

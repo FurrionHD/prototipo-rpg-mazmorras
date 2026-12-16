@@ -19,9 +19,9 @@ func _filas(pj: PersonajeData) -> Dictionary:
 	var cap: float = StatsMath.EVADE_MAX_BUFF if c.evasion_bonus > 0.0 else StatsMath.EVADE_MAX
 	return {
 		"Vida máxima": c.max_hp,
-		"Ataque": (c.base_ataque() + c.ataque_arma) * c.factor_ataque_crudo() * c.status_atk_mult(),
+		"Ataque físico": (c.base_ataque() + c.ataque_arma) * c.factor_ataque_crudo() * c.status_atk_mult(),
 		"Ataque mágico": MenuScaffold._TFilasDefensa.dano_magico(pj),
-		"Defensa": c.def_value(),
+		"Defensa física": c.def_value(),
 		"Defensa mágica": c.mdef_value(),
 		"Velocidad": c.spd(),
 		"Prob. crítico": StatsMath.crit_chance(float(c.abilities.destreza), float(c.abilities.agilidad)) + c.crit_bonus_promedio() + c.crit_flat,

@@ -157,7 +157,7 @@ func tras_acierto(yo: Combatant, obj: Combatant, dmg: float, result: Dictionary,
 			obj.rompe_armadura_valor = maxf(obj.rompe_armadura_valor, ra)
 			obj.rompe_armadura_turnos = int(BasicoArbol.param(tipo, rangos, "rompearmadura", "turnos"))
 			_salta("rompearmadura")
-			txt += "  Le raja la armadura a %s (-%d %% de defensa)." % [_pantalla._etq(obj),
+			txt += "  Le raja la armadura a %s (-%d %% de Defensa física)." % [_pantalla._etq(obj),
 				roundi(obj.rompe_armadura_n * obj.rompe_armadura_valor * 100.0)]
 		# RETRASAR (ballesta): lo echa atras en la barra, sin aturdir.
 		if yo.fac_lista("retrasar") and not bool(result.get("aturde", false)) \

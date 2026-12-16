@@ -23,7 +23,7 @@ func _sec_kit() -> void:
 	# nada: la fila entera desaparece y el kit del arma ocupa la pantalla.
 	var con_magia: bool = Game.numeros_jugador.tiene_hechizos(pj)
 	if con_magia:
-		MenuScaffold._TPiezasMenu.subpestanas(_menu._barra_sub, ["Habilidades", "Magias"], ["espada", "varita"],
+		MenuScaffold._TPiezasMenu.subpestanas(_menu._barra_sub, ["Habilidades", "Hechizos"], ["espada", "varita"],
 			_menu._sub, _menu._on_sub)
 	else:
 		_menu._sub = 0
@@ -64,7 +64,7 @@ func _kit_habilidades(pj: PersonajeData) -> void:
 
 
 func _kit_magias(pj: PersonajeData) -> void:
-	MenuScaffold.titulo(_menu._kit_fijo, "Magias", 15)
+	MenuScaffold.titulo(_menu._kit_fijo, "Hechizos", 15)
 	MenuScaffold._TPiezasMenu.nota(_menu._kit_fijo, "Se lanzan recitando su encantamiento, una frase por turno. Si se falla "
 		+ "una, el hechizo se vuelve contra quien lo recita.")
 	_pista_arrastre()

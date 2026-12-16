@@ -266,8 +266,8 @@ const REQUISITO_CLASE := {
 	Clase.GUERRERO_PESADO: "Necesita un arma a dos manos (mandoble, hacha o martillo).",
 	Clase.PICARO: "Necesita una daga o un estoque.",
 	Clase.TANQUE: "Necesita un escudo en la mano secundaria.",
-	Clase.MAGO: "Necesita magias equipadas.",
-	Clase.GUERRERO_MAGICO: "Necesita magias equipadas Y un arma melee (la varita no cuenta).",
+	Clase.MAGO: "Necesita hechizos equipados.",
+	Clase.GUERRERO_MAGICO: "Necesita hechizos equipados Y un arma melee (la varita no cuenta).",
 }
 
 # Como reparte su excelia de COMBATE cada clase. Cada fila SUMA 1.0: la clase cambia a donde va el
