@@ -304,6 +304,6 @@ area_modo = 2
 area_falloff = 0.85
 efectos = [SubResource("SA_sang")]
 efectos_por_golpe = true
-descripcion = "Un giro amplio del espadón que reparte tajos pesados y abre heridas sangrantes. Divide el riesgo en varias esquivas."
+descripcion = "Un giro amplio del espadón que reparte tajos pesados y abre heridas sangrantes. Si te esquivan uno, quedan los demás."
 ; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
 arbol = [SubResource("NM_mol_molinete_ancho"), SubResource("NM_mol_abrir_heridas"), SubResource("NM_mol_fuerza_que_no_se_reparte"), SubResource("NM_mol_remolino_a"), SubResource("NM_mol_acierto_para_la_siguiente"), SubResource("NM_mol_remolino_b"), SubResource("NM_mol_molinete_barato_a"), SubResource("NM_mol_recarga_corta_a"), SubResource("NM_mol_molinete_barato_b"), SubResource("NM_mol_recarga_corta_b"), SubResource("NM_mol_un_giro_mas"), SubResource("NM_mol_giro_que_no_para"), SubResource("NM_mol_linea_6"), SubResource("NM_mol_linea_7"), SubResource("NM_mol_linea_8"), SubResource("NM_mol_linea_9"), SubResource("NM_mol_linea_10"), SubResource("NM_mol_linea_11"), SubResource("NM_mol_linea_12"), SubResource("NM_mol_linea_13"), SubResource("NM_mol_linea_14"), SubResource("NM_mol_linea_15"), SubResource("NM_mol_linea_16")]

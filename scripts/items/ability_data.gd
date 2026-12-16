@@ -50,13 +50,17 @@ func resumen(manos: int = 1, de_enemigo: bool = false, quien = null, tier_arma: 
 		if crit_extra > 0.0:
 			l.append("Probabilidad de crítico de esta habilidad +%s." % _pct_txt(crit_extra))
 		if penetracion_extra > 0.0:
-			l.append("Ignora un %s más de la Defensa de cada %s al que golpea." % [_pct_txt(penetracion_extra), rec])
+			l.append("Ignora un %s más de la Defensa física de cada %s al que golpea." % [_pct_txt(penetracion_extra), rec])
 	var antes_de_efectos: int = l.size()
 
 	# --- LO QUE APLICA ---
 	var est: String = _texto_estados(manos, de_enemigo)
 	if est != "":
 		l.append(est)
+	var t_extra = load("res://scripts/items/habilidad/texto_extra.gd")   # (16/12) el empujon y los muros
+	for linea in [t_extra.tiron(self, de_enemigo), t_extra.muros(self)]:
+		if linea != "":
+			l.append(linea)
 	l.append_array(_texto_fases_luna(de_enemigo))
 	if es_imbuicion():
 		var nom_est: String = str(StatusEffects.def(imbue_estado).get("nombre", "?"))
@@ -111,19 +115,20 @@ func resumen(manos: int = 1, de_enemigo: bool = false, quien = null, tier_arma: 
 			"este enemigo" if de_enemigo else "quien la usa", String.num(veces_p, 1).replace(".", ",").trim_suffix(",0")])
 	if postura_contraataque:
 		if contra_con_escudo:
-			l.append(_mayus("%sse pone en guardia: aumenta su Esquiva y devuelve con un escudazo (que sale de su Defensa) los golpes que esquiva o para, pero se vuelve más lento." % quien_s))
+			l.append(_mayus("%sse pone en guardia: aumenta su Esquiva y devuelve con un escudazo (que sale de su Defensa física) los golpes que esquiva o para, pero se vuelve más lento." % quien_s))
 		else:
 			l.append(_mayus("%sse pone en guardia: aumenta su Esquiva y devuelve los golpes que esquiva, pero se vuelve más lento." % quien_s))
 	if defensa_a_aliados:
 		l.append("Pone en guardia a los aliados cercanos hasta su próximo turno: %s." % guardia.replace("recibe", "reciben"))
 	if protege_turnos > 0:
-		l.append("Durante %d turno%s, protege a un aliado: los ataques dirigidos a ese aliado los recibe %s, con su bloqueo y su Defensa." % [
+		l.append("Durante %d turno%s, protege a un aliado: los ataques dirigidos a ese aliado los recibe %s, con su bloqueo y su Defensa física." % [
 			protege_turnos, "" if protege_turnos == 1 else "s", "él" if de_enemigo else "quien la usa"])
 	if impulso_suma > 0:   # (02/12) el mandoble
 		l.append("Suma %d de Impulso. Con %d, gana una acción extra; si pasa un turno sin usar una habilidad que lo sume, se pierde." % [
 			impulso_suma, IMPULSO_LLENO])
 	if foco_cargas > 0:
-		l.append(_mayus("%sobtiene %d cargas de Foco arcano para sus próximos hechizos." % [quien_s, foco_cargas]))
+		l.append(_mayus("%sobtiene %d carga%s de Foco arcano para %s." % [quien_s, foco_cargas, "" if foco_cargas == 1 else "s",
+			"su próximo hechizo" if foco_cargas == 1 else "sus próximos hechizos"]))
 	if mana_gain > 0.0:
 		l.append(_mayus("%srecupera %d de maná." % [quien_s, roundi(mana_gain)]))
 	if energia_a_mana > 0.0:
@@ -191,5 +196,5 @@ func resumen(manos: int = 1, de_enemigo: bool = false, quien = null, tier_arma: 
 		mults[estado_golpe] = estado_golpe_mult
 	if estado_propio >= 0 and estado_propio_mult > 0.0:
 		mults[estado_propio] = estado_propio_mult
-	return load("res://scripts/items/efectos_al_final.gd").anadir("\n".join(l), mults)
+	return load("res://scripts/items/efectos_al_final.gd").anadir("\n".join(l), mults, de_enemigo)
 

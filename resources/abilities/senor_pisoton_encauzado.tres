@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 nombre = "Pisotón encauzado"
-descripcion = "Dentro de su pasillo y sin nadie a mano, el pisotón corre por el suelo y sale por las dos bocas: x1,2 de su ataque a lo largo del pasillo y hasta más allá."
+descripcion = "Dentro de su pasillo y sin nadie a mano, el pisotón corre por el suelo y sale por las dos bocas, y sigue más allá."
 coste_energia = 0.0
 golpes_min = 1
 golpes_max = 1

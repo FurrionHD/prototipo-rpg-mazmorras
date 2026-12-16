@@ -41,7 +41,7 @@ const EXTRAS := {
 	"cura_duele": "Las curas no le curan: le hacen daño, un {p} de lo que le habrían curado.",
 	"herida_duele": "Cada cura que recibe le hace además un {p} de daño.",   # (02/12) Cura que duele (Desgarro)
 	"sed_cura": "Se cura un {p} del daño que hace.",   # (02/12) la Sed de sangre
-	"sed_peor": "Su Ataque aumenta además hasta en un {p} según la vida que le falta.",
+	"sed_peor": "Su Ataque físico aumenta además hasta en un {p} según la vida que le falta.",
 	"sig_esquiva": "Suma un {p} a su probabilidad de esquivar.",
 	"sig_energia": "Al empezar cada turno, recupera un {p} de su energía máxima.",
 	"sig_golpe": "Su primer ataque inflige un {p} más, y el velo se acaba.",
@@ -54,11 +54,11 @@ const EXTRAS := {
 	"aguante": "Cada golpe que recibe le devuelve un {p} de su energía máxima.",
 	"piel": "Los estados que le ponen duran 1 turno menos (nunca menos de 1).",
 	"lider": "Tras cada golpe suyo, un {p} de ese daño entra además como daño verdadero (no lo para nada).",
-	"voz_penetra": "Ignora un {p} de la defensa.",
+	"voz_penetra": "Ignora un {p} de la Defensa física.",
 	"buey_paciencia": "Por cada golpe que recibe, el daño de su forma del buey aumenta en un {p}. Hasta un máximo de 3 veces.",
 	"buey_coste": "Su forma del buey cuesta un {p} menos de energía.",
 	"buey_salpica": "Su forma del buey también inflige a los pegados a su objetivo un daño equivalente al {p} del que le inflige a él.",
-	"detona": "Cada vez que lo atacan, venga de quien venga (una vez por turno de cada uno), recibe además un {p} del ataque de {quien}, con su defensa.",
+	"detona": "Cada vez que lo atacan, venga de quien venga (una vez por turno de cada uno), recibe además un {p} del Ataque físico de {quien}, con su Defensa física.",
 	"calambre": "El siguiente golpe que reciba, venga de quien venga, tiene una probabilidad base del {p} de sumarle 3 cargas a la barra de Aturdido; si la llena y queda Aturdido, se le quita el Nervio tocado.",
 	"presa": "Contra él, todos tienen {v} de probabilidad de crítico por cada Desjarretado del mismo corte que siga en pie.",
 	# (30/11) la Guardia de carne
@@ -67,7 +67,7 @@ const EXTRAS := {
 	"carne_capa": "Si defiende, una capa de bloqueo más (la de su escudo).",
 	"carne_plantado": "No le pueden empujar ni retrasar en la barra.",
 	"carne_devuelve": "Quien le golpea recibe un {p} del daño que le ha hecho.",
-	"carne_sangre": "Por cada golpe que recibe, su Ataque aumenta en un {p}. Hasta un máximo de 5 veces.",
+	"carne_sangre": "Por cada golpe que recibe, su Ataque físico aumenta en un {p}. Hasta un máximo de 5 veces.",
 	"carne_furia": "Al acabarse, el daño de su siguiente ataque aumenta en un {p} por cada golpe que recibió. Hasta un máximo de un 40 %.",
 	"carne_viva": "Cada turno suyo se cura un {p} de su vida máxima.",
 	# (30/11) Al abrigo (Cobertura)
@@ -78,7 +78,7 @@ const EXTRAS := {
 	"grito_sin_miedo": "El Miedo no le puede entrar.",
 	"grito_anima": "El primer Aturdido que cause {quien} alarga este estado 1 turno (una sola vez).",
 	"grito_guerra": "Sus golpes tienen un {p} más de probabilidad base de aturdir.",
-	"muro_castigo": "Quien le golpea recibe un golpe de {quien} del {p} de su ataque (una vez por enemigo y turno).",
+	"muro_castigo": "Quien le golpea recibe un golpe de {quien} del {p} de su Ataque físico (una vez por enemigo y turno).",
 	"muro_castigo_mareo": "Cada Castigo mete {n} carga(s) de Mareo al que lo recibe.",
 	"muro_ojo": "Cada Castigo le quita un {p} de su barra de turno al que lo recibe.",
 	"muro_castigo_todos": "El Castigo también protege a {quien}.",
@@ -96,10 +96,10 @@ const EXTRAS := {
 	"esc_remate": "Si el ataque al que sigue deja al enemigo con un estado malo, el daño de su ataque detrás aumenta en un {p}.",
 	"esc_doble": "Detrás de las habilidades (no de los básicos) entra dos veces.",
 	"esc_dos": "Los dos le hacen un {p} más al enemigo recién golpeado, hasta su turno.",
-	"esc_jura": "Si cae quien escolta, se le queda la Promesa rota (+30 % de ataque 3 turnos).",
+	"esc_jura": "Si cae quien escolta, se le queda la Promesa rota (+30 % de Ataque físico durante 3 turnos).",
 	# (30/11) Coraza alzada (Muro)
 	"muro_v": "Cada golpe que recibe gasta una acumulación y le inflige un {p} menos de daño.",
-	"muro_pinchos": "Cada acumulación que gasta, el que le ha golpeado recibe un {p} de su Defensa como daño.",
+	"muro_pinchos": "Cada acumulación que gasta, el que le ha golpeado recibe un {p} de su Defensa física como daño.",
 	"muro_rehace": "Cada turno suyo recupera una acumulación. Hasta un máximo de {n} acumulaciones.",
 	# (30/11) Retado (Provocacion)
 	"duelo_entre": "{quien} le hace un {p} más de daño.",
@@ -113,10 +113,10 @@ const EXTRAS := {
 	# la ballesta
 	"clav_tieso": "Los disparos de {quien} le hacen un {p} más de daño.",
 	"clav_tiron": "Al acabarse, recibe de golpe todo el daño que le quedaba de su Sangrado.",
-	"deto_dano": "Con el siguiente golpe que reciba, venga de quien venga, o al acabarse, estalla: un {p} del Ataque de {quien} a él y a los enemigos de alrededor, y aparta a todos los que tenga cerca, también a sus compañeros.",
+	"deto_dano": "Con el siguiente golpe que reciba, venga de quien venga, o al acabarse, estalla: un {p} del Ataque físico de {quien} a él y a los enemigos de alrededor, y aparta a todos los que tenga cerca, también a sus compañeros.",
 	"deto_coraza": "La explosión abre la coraza a todos los que alcanza.",
 	"deto_cadena": "Si la explosión derriba a alguien, ese también estalla, con un {p} de la fuerza (una vez).",
-	"garfio": "Mientras sangre, si se mueve o lo mueven recibe un {p} del Ataque de {quien} (una vez por turno).",
+	"garfio": "Mientras sangre, si se mueve o lo mueven recibe un {p} del Ataque físico de {quien} (una vez por turno).",
 	# la Recarga rapida (dentro de su Presteza)
 	"nido_margen": "Si actúa sin salir del círculo pequeño de su zona de movimiento, cuenta como no haberse movido.",
 	"nido_pies": "Si no se ha movido en su turno, recibe un {p} menos de daño.",

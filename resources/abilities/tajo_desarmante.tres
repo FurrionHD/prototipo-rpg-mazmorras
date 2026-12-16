@@ -275,6 +275,6 @@ golpes_max = 1
 dano_mult = 2
 fx_estilo = 55
 efectos = [SubResource("SA_debil")]
-descripcion = "Un tajo al brazo armado del enemigo que debilita sus golpes. Setup defensivo, ideal con escudo."
+descripcion = "Un tajo al brazo armado del enemigo que debilita sus golpes. Cuanto más flojo pegue, menos tendrá que parar tu escudo."
 ; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
 arbol = [SubResource("NM_taj_mano_temblorosa"), SubResource("NM_taj_abanico_l"), SubResource("NM_taj_pared"), SubResource("NM_taj_debil_largo"), SubResource("NM_taj_brazo_largo_l"), SubResource("NM_taj_asegurar_corte_l"), SubResource("NM_taj_abrir_paso"), SubResource("NM_taj_mano_rapida_l"), SubResource("NM_taj_desarmado"), SubResource("NM_taj_linea_6"), SubResource("NM_taj_linea_7"), SubResource("NM_taj_linea_8"), SubResource("NM_taj_linea_9"), SubResource("NM_taj_linea_10"), SubResource("NM_taj_linea_11"), SubResource("NM_taj_linea_12"), SubResource("NM_taj_linea_13"), SubResource("NM_taj_linea_14"), SubResource("NM_taj_linea_15"), SubResource("NM_taj_linea_16")]

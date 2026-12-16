@@ -512,7 +512,7 @@ static func elemento_de_arma(_quien = null) -> int:
 
 # «del Ataque de quien la usa» / «de su Ataque» (y el magico y la Defensa del escudazo).
 func _base_txt(de_enemigo: bool, escudo: bool) -> String:
-	var stat: String = "Defensa" if escudo else ("Ataque mágico" if es_magico else "Ataque")
+	var stat: String = "Defensa física" if escudo else ("Ataque mágico" if es_magico else "Ataque físico")
 	if de_enemigo:
 		return "de su %s" % stat
 	return ("de la %s de quien la usa" % stat) if escudo else ("del %s de quien la usa" % stat)

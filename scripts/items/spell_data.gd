@@ -817,7 +817,7 @@ func _texto_estados(a_quien: String, detalle: bool = false) -> String:
 			# (12/12, el jefe: "lo suyo es decir que mete ese efecto y luego decir que es lo que hace, abajo"): el estado va por su
 			var st: String = ""
 			var accion: String = st + durante if st != "" \
-				else (load("res://scripts/items/texto_control.gd").accion(id_est, (a_quien if trozos.is_empty() else "a ese mismo").trim_prefix("a "), durante, 1, "esta magia")
+				else (load("res://scripts/items/texto_control.gd").accion(id_est, (a_quien if trozos.is_empty() else "a ese mismo").trim_prefix("a "), durante, 1, "este hechizo el que")
 					if StatusEffects.es_control(id_est)   # (12/12) los controles van por cargas
 					else "causar %s %s%s" % [nom, a_quien if trozos.is_empty() else "a ese mismo", _detalle_estado(a) if detalle else durante])
 			var p: int = roundi(prob_total(a) * 100.0)
@@ -896,7 +896,7 @@ func _texto_imbuicion() -> String:
 	# El % de la imbuicion es del daño del GOLPE de quien la lleva (su Fuerza y su arma), no del daño del hechizo.
 	var de: String = "del elemento que salga" if (imbue_prisma or imbue_elemento_aleatorio) \
 		else "de %s" % Elementos.nombre(elemento)
-	var linea: String = "Lo que hace que cada golpe " + ("de cada uno" if radio_imbuir() > 0.0 else "de ese aliado") + " inflija además un %s de su Ataque como Daño Mágico %s" % [
+	var linea: String = "Lo que hace que cada golpe " + ("de cada uno" if radio_imbuir() > 0.0 else "de ese aliado") + " inflija además un %s de su Ataque físico como Daño Mágico %s" % [
 		_pct(imbue_pct * filo_mult), de]
 	if imbue_estado >= 0 and imbue_prob > 0.0:
 		linea += " y tenga un %s de probabilidad base de causar %s" % [_pct(imbue_prob),

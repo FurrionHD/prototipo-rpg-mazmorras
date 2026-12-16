@@ -12,7 +12,7 @@ const RAYA := "——————————————"
 
 # 'mults' = {id del estado: multiplicador que le da esta habilidad o magia} (la Fortaleza de Sed de sangre da Ataque +40 %,
 # no el +25 % de la ficha del estado).
-static func anadir(texto: String, mults: Dictionary = {}) -> String:
+static func anadir(texto: String, mults: Dictionary = {}, de_enemigo: bool = false) -> String:
 	var texto_b: String = RegEx.create_from_string("inmune a [^.]*").sub(texto, "", true)   # (12/12) a lo que es inmune no se explica
 	var lineas: Array = []
 	var vistos: Dictionary = {}
@@ -26,7 +26,9 @@ static func anadir(texto: String, mults: Dictionary = {}) -> String:
 		var m: RegExMatch = re.search(texto_b)
 		if m == null or float(mults.get(int(id), 0.0)) < 0.0:   # < 0: ya lo explica la propia frase
 			continue
-		var que: String = StatusEffects._TTextosEstado.efecto_legible(int(id), float(mults.get(int(id), 0.0)))
+		# (16/12) lo malo le cae al rival y lo bueno a los de quien la usa: sale quien lo lleva (textos_estado.etiqueta)
+		var a_enemigo: bool = bool(d.get("debuff", false)) != de_enemigo
+		var que: String = StatusEffects._TTextosEstado.efecto_legible(int(id), float(mults.get(int(id), 0.0)), 1.0, a_enemigo)
 		if que == "":
 			continue
 		vistos[nom] = true

@@ -36,7 +36,7 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 		"bonus_tras_tope":
 			return ""   # (lo dice la de bonus_tras_primero)
 		"pen_por_clavada":
-			return ("Ignora un %s más de su Defensa por cada flecha que tenga clavada. Hasta un máximo de %d flechas. No se las quita." % [_pct_entero(pen_por_clavada), _clavadas_max()]) if pen_por_clavada > 0.0 else ""
+			return ("Ignora un %s más de su Defensa física por cada flecha que tenga clavada. Hasta un máximo de %d flechas. No se las quita." % [_pct_entero(pen_por_clavada), _clavadas_max()]) if pen_por_clavada > 0.0 else ""
 		"arranca_energia":
 			return ("Le arranca todas las flechas clavadas: cada una devuelve a quien la usa un %s de su energía máxima. Hasta un máximo de un %s." % [_pct_entero(arranca_energia), _pct_entero(ARRANCA_ENERGIA_TOPE)]) if arranca_energia > 0.0 else ""
 		"arranca_extra":
@@ -74,7 +74,7 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			if abre_coraza <= 0:
 				return ""
 			var d_c: Dictionary = StatusEffects.def(StatusEffects.Id.CORAZA_ABIERTA)
-			return "A cada enemigo que golpea le abre la coraza: su Defensa se reduce en un %s durante %s, para todo el grupo. Hasta un máximo de %d veces." % [
+			return "A cada enemigo que golpea le abre la coraza: su Defensa física se reduce en un %s durante %s, para todo el grupo. Hasta un máximo de %d veces." % [
 				_pct_entero(1.0 - float(d_c.get("def_mult", 0.9))), _turnos_txt(int(d_c.get("turns", 3))), int(d_c.get("max_stacks", 3))]
 		"extra_si_quieto":
 			return ("Si quien la usa no se ha movido en su turno, el daño que inflige aumenta en un %s." % _pct_entero(extra_si_quieto)) if extra_si_quieto > 0.0 else ""
@@ -88,10 +88,10 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			if deto_dano <= 0.0:
 				return ""
 			if antes.deto_dano <= 0.0:
-				return "Le deja clavado un detonador: estalla con el siguiente golpe que reciba, de quien sea, o a los %s. Hace un %s del Ataque de quien la usa a él y a los enemigos a %s, y empuja %s a todos los que tenga alrededor, también a los aliados (a ellos sin daño)." % [
+				return "Le deja clavado un detonador: estalla con el siguiente golpe que reciba, de quien sea, o a los %s. Hace un %s del Ataque físico de quien la usa a él y a los enemigos a %s, y empuja %s a todos los que tenga alrededor, también a los aliados (a ellos sin daño)." % [
 					_turnos_txt(int(StatusEffects.def(StatusEffects.Id.DETONADOR).get("turns", 3))), _pct_entero(deto_dano), casillas_txt(deto_radio), casillas_txt(deto_empuje)]
 			if campo == "deto_dano":
-				return "Daño del detonador: %s → %s del Ataque de quien la usa." % [_pct_entero(antes.deto_dano), _pct_entero(deto_dano)]
+				return "Daño del detonador: %s → %s del Ataque físico de quien la usa." % [_pct_entero(antes.deto_dano), _pct_entero(deto_dano)]
 			if campo == "deto_radio":
 				return "Alcance de la explosión del detonador: %s → %s." % [casillas_txt(antes.deto_radio), casillas_txt(deto_radio)]
 			return "Lo que empuja el detonador: %s → %s." % [casillas_txt(antes.deto_empuje), casillas_txt(deto_empuje)]
@@ -104,7 +104,7 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 		"clav_tiron":
 			return "Cuando se le acaba el Enraizado, recibe de golpe todo el Sangrado que le quedaba." if clav_tiron else ""
 		"clav_garfio":
-			return ("Mientras sangre, si se mueve o lo mueven recibe un %s del Ataque de quien la usa (una vez por turno)." % _pct_entero(clav_garfio)) if clav_garfio > 0.0 else ""
+			return ("Mientras sangre, si se mueve o lo mueven recibe un %s del Ataque físico de quien la usa (una vez por turno)." % _pct_entero(clav_garfio)) if clav_garfio > 0.0 else ""
 		"extra_si_prepara":
 			return ("Contra los que están preparando un ataque o recitando, el daño que inflige aumenta en un %s." % _pct_entero(extra_si_prepara)) if extra_si_prepara > 0.0 else ""
 		"bola_bolera":
@@ -165,12 +165,12 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			return ("Al que ya iba Lento le suma %d carga%s a la barra de Derribado." % [derribo_si_lento,
 				"" if derribo_si_lento == 1 else "s"]) if derribo_si_lento > 0 else ""
 		"rompe_def_todos", "rompe_def_todos_turnos":
-			return ("A todos los que alcanza les reduce la Defensa en un %s durante %d turnos." % [_pct_entero(rompe_def_todos),
+			return ("A todos los que alcanza les reduce la Defensa física en un %s durante %d turnos." % [_pct_entero(rompe_def_todos),
 				rompe_def_todos_turnos]) if rompe_def_todos > 0.0 else ""
 		"efectos_mag_de":
 			var partes_m: Array = []
 			for k in efectos_mag_de:
-				partes_m.append("Daño por turno de su %s: aumenta en un %s." % [str(StatusEffects.def(int(k)).get("nombre", "?")),
+				partes_m.append("Daño con el tiempo de su %s: aumenta en un %s." % [str(StatusEffects.def(int(k)).get("nombre", "?")),
 					_pct_entero(float(efectos_mag_de[k]) - 1.0)])
 			return "\n".join(PackedStringArray(partes_m))
 		"al_entrar_estado", "al_entrar_pone", "al_entrar_turnos", "al_entrar_cura":
@@ -210,7 +210,7 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			return ("A los que están pegados al golpeado les puede causar lo mismo, con un %s de la probabilidad." \
 				% _pct_entero(estados_a_pegados)) if estados_a_pegados > 0.0 else ""
 		"contra_acorazado":
-			return ("El daño que inflige aumenta según lo que le protege su Defensa: un %s de lo que le para, hasta un %s." % [
+			return ("El daño que inflige aumenta según lo que le protege su Defensa física: un %s de lo que le para, hasta un %s." % [
 				_pct_entero(contra_acorazado), _pct_entero(ACORAZADO_TOPE)]) if contra_acorazado > 0.0 else ""
 		"extra_si_caido":
 			return ("Contra los Derribados y los Aturdidos, el daño que inflige aumenta en un %s." % _pct_entero(extra_si_caido)) if extra_si_caido > 0.0 else ""
@@ -263,7 +263,7 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			return ("Mientras le dure su Fortaleza, quien la usa suma un %d %% a su probabilidad de crítico." % roundi(sed_critico * 100.0)) \
 				if sed_critico > 0.0 else ""
 		"sed_peor":
-			return ("Mientras le dure su Fortaleza, el Ataque de quien la usa aumenta además hasta en un %s según la vida que le falta (al máximo, con un %s de su vida máxima o menos)." % [
+			return ("Mientras le dure su Fortaleza, el Ataque físico de quien la usa aumenta además hasta en un %s según la vida que le falta (al máximo, con un %s de su vida máxima o menos)." % [
 				_pct_entero(sed_peor), _pct_entero(SUELO_VIDA)]) if sed_peor > 0.0 else ""
 		"estado_propio_mult":
 			if estado_propio < 0 or estado_propio_mult <= 0.0:
@@ -293,7 +293,7 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 		"corte_sigue":
 			return "Si derriba a uno, los de detrás en su línea reciben el golpe entero (y el Impulso sube 1)." if corte_sigue else ""
 		"acierto_siguiente":
-			return ("La siguiente habilidad de quien la usa suma un %d %% a su precisión. El ataque básico no lo gasta." \
+			return ("La siguiente habilidad de quien la usa suma un %d %% a su Acierto. El ataque básico no lo gasta." \
 				% roundi(acierto_siguiente * 100.0)) if acierto_siguiente > 0.0 else ""
 		"barra_aliados_cerca":
 			return ("Los aliados que estén cerca ganan un %s de su barra de turno." % _pct_entero(barra_aliados_cerca)) \
@@ -421,7 +421,7 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 		"estado_stat_mult":
 			var partes_s: Array = []
 			for k in estado_stat_mult:
-				var nom_s: String = {"atk_mult": "Ataque", "spd_mult": "Velocidad", "def_mult": "Defensa"}.get(str(k), str(k))
+				var nom_s: String = {"atk_mult": "Ataque físico", "spd_mult": "Velocidad", "def_mult": "Defensa física"}.get(str(k), str(k))
 				var de_antes: float = float(antes.estado_stat_mult.get(k, _stat_base_del_estado(str(k))))
 				partes_s.append("%s %+d %% → %+d %%" % [nom_s, roundi((de_antes - 1.0) * 100.0),
 					roundi((float(estado_stat_mult[k]) - 1.0) * 100.0)])
@@ -431,8 +431,8 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			for a in efectos:
 				if a != null and efectos_mult_de.has(int(a.estado)):
 					fuerzas.append("%s: %s → %s" % [str(StatusEffects.def(int(a.estado)).get("nombre", "?")),
-						StatusEffects._TTextosEstado.efecto_legible(int(a.estado), antes.mult_de_efecto(a)),
-						StatusEffects._TTextosEstado.efecto_legible(int(a.estado), mult_de_efecto(a))])
+						StatusEffects._TTextosEstado.efecto_legible(int(a.estado), antes.mult_de_efecto(a), 1.0, a.en_objetivo),
+						StatusEffects._TTextosEstado.efecto_legible(int(a.estado), mult_de_efecto(a), 1.0, a.en_objetivo)])
 			return "\n".join(PackedStringArray(fuerzas))
 		"efectos_prob_de":
 			var probs: Array = []
@@ -489,7 +489,7 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			return "También impregna el arma del aliado más cercano, durante %d ataques." % imbue_comparte_usos \
 				if imbue_comparte_usos > 0 else ""
 		"imbue_acido":
-			return "Cada golpe impregnado que acierta reduce la Defensa del enemigo en un %s durante 3 turnos. Hasta un máximo de 3 veces." % (
+			return "Cada golpe impregnado que acierta reduce la Defensa física del enemigo en un %s durante 3 turnos. Hasta un máximo de 3 veces." % (
 				_pct_entero(imbue_acido))
 		"imbue_con_sangre":
 			return "Si el enemigo tiene a la vez Veneno y Sangrado, el daño de los dos aumenta en un %s." % _pct_entero(imbue_con_sangre)
@@ -497,7 +497,7 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			return ("Cada golpe a un enemigo envenenado hace que su veneno le inflija al momento la mitad del daño de un turno, sin quitárselo "
 				+ "(una vez por turno de quien la usa a cada enemigo).") if imbue_aviva else ""
 		"aviva_dots":
-			return ("Tras el golpe, cada daño por turno que tenga el enemigo (veneno, Sangrado, Quemadura...) le inflige al momento "
+			return ("Tras el golpe, cada daño con el tiempo que tenga el enemigo (veneno, Sangrado, Quemadura...) le inflige al momento "
 				+ "el daño de un turno, sin quitárselo (una vez por turno de quien la usa a cada enemigo).") if aviva_dots else ""
 		"remate_aviva":
 			return ("El último golpe hace que el veneno y el Sangrado de cada enemigo que pille le inflijan al momento el daño de un "
@@ -505,19 +505,19 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 		"rompe_coraza":
 			if rompe_coraza <= 0.0:
 				return ""
-			return ("Cada golpe le rompe la coraza: le quita un %s de Defensa por acumulación durante 3 turnos suyos, hasta un máximo de 3 acumulaciones, "
+			return ("Cada golpe le rompe la coraza: le quita un %s de Defensa física por acumulación durante 3 turnos suyos, hasta un máximo de 3 acumulaciones, "
 				+ "y lo aprovecha todo su grupo.") % _pct_entero(rompe_coraza)
 		"marca_detona":
 			if marca_detona <= 0.0:
 				return ""
 			return ("Cada vez que atacan al señalado, venga de quien venga (una vez por turno de cada uno), recibe además un %s "
-				+ "del ataque de quien la usa, con su defensa.") % _pct_entero(marca_detona)
+				+ "del Ataque físico de quien la usa, con su Defensa física.") % _pct_entero(marca_detona)
 		"nervio_calambre":
 			return ("El Nervio tocado que causa da calambre: el siguiente golpe que reciba, venga de quien venga, "
 				+ "tiene una probabilidad base del %s de sumarle 3 cargas a la barra de Aturdido; si la llena y queda Aturdido, el Nervio tocado se gasta." % _pct_entero(nervio_calambre)) \
 				if nervio_calambre > 0.0 else ""
 		"aviva_mult":
-			return ("El daño por turno que aviva esta habilidad es un %s mayor." % _pct_entero(aviva_mult - 1.0)) \
+			return ("El daño con el tiempo que aviva esta habilidad es un %s mayor." % _pct_entero(aviva_mult - 1.0)) \
 				if aviva_mult > 1.0 else ""
 		"imbue_revienta":
 			return ("Cuando el enemigo llega al máximo de acumulaciones de Veneno, el veneno le inflige de golpe todo el daño que le quedaba y se le quita "
@@ -529,7 +529,7 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 		"oport_usos":
 			return "Veces que entra detrás: %d → %d" % [_oport_usos_de(antes), _oport_usos_de(self)]
 		"oport_seguimiento":
-			return "Cada vez que entra detrás inflige un %s de su Ataque como Daño Físico (antes, un %s)." % [
+			return "Cada vez que entra detrás inflige un %s de su Ataque físico como Daño Físico (antes, un %s)." % [
 				_pct_entero(oport_seguimiento), _pct_entero(_oport_pct_de(antes))]
 		"oport_alcance":
 			return "Entra detrás de enemigos hasta a %s (antes, %s)." % [casillas_txt(oport_alcance),
@@ -601,7 +601,7 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			if not furia_por_enemigo:
 				return ""
 			var fu: Dictionary = StatusEffects.def(StatusEffects.Id.FURIA_FILO)
-			return "Por cada enemigo de más que alcanza, una acumulación de Furia de filo: el Ataque aumenta en un %s por acumulación durante %d turnos. Hasta un máximo de %d acumulaciones." % [
+			return "Por cada enemigo de más que alcanza, una acumulación de Furia de filo: el Ataque físico aumenta en un %s por acumulación durante %d turnos. Hasta un máximo de %d acumulaciones." % [
 				_pct_entero(float(fu.get("atk_mult", 1.0)) - 1.0), int(fu.get("turns", 2)), int(fu.get("max_stacks", 1))]
 		"golpe_si_mata_ultimo":
 			return "Si el último golpe derriba a su objetivo, da otro al enemigo más cercano a su alcance." if golpe_si_mata_ultimo else ""
@@ -670,9 +670,9 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 		"salpica_frac":
 			return ("Los enemigos pegados a los que golpea (a %s) reciben un daño equivalente al %s del daño del golpe." % [casillas_txt(salpica_radio), _pct_entero(salpica_frac)]) if salpica_frac > 0.0 else ""
 		"grito_victoria":
-			return "Si derriba a algún enemigo, todo su grupo gana Grito de victoria: un 10 % más de Ataque y de Ataque mágico durante 2 turnos." if grito_victoria else ""
+			return "Si derriba a algún enemigo, todo su grupo gana Grito de victoria: un 10 % más de Ataque físico y de Ataque mágico durante 2 turnos." if grito_victoria else ""
 		"mano_temblorosa":
-			return ("Al que deja con la Guardia vencida, además le baja un %s la puntería (falla más)." % _pct_entero(mano_temblorosa)) if mano_temblorosa > 0.0 else ""
+			return ("Al que deja con la Guardia vencida, además le baja un %s el Acierto." % _pct_entero(mano_temblorosa)) if mano_temblorosa > 0.0 else ""
 		"pared_bloqueo":
 			return ("Por cada enemigo que deja con la Guardia vencida, el bloqueo de quien la usa sube un %s hasta el siguiente turno de quien la usa." % _pct_entero(pared_bloqueo)) if pared_bloqueo > 0.0 else ""
 		"abre_paso":
@@ -714,7 +714,7 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 		"extra_si_control":
 			return ("Contra enemigos Aturdidos o Lentos, el daño que inflige aumenta en un %s." % _pct_entero(extra_si_control)) if extra_si_control > 0.0 else ""
 		"rompe_def":
-			return (("Al que golpea" if forma_solo_primero else "Al del centro") + " le reduce la Defensa en un %s durante %d turnos." % [_pct_entero(rompe_def), ROMPE_DEF_TURNOS]) if rompe_def > 0.0 else ""
+			return (("Al que golpea" if forma_solo_primero else "Al del centro") + " le reduce la Defensa física en un %s durante %d turnos." % [_pct_entero(rompe_def), ROMPE_DEF_TURNOS]) if rompe_def > 0.0 else ""
 		"gracia":
 			return ("Al que deja Aturdido con un golpe le inflige además un %s del daño de ese golpe." % _pct_entero(gracia)) if gracia > 0.0 else ""
 		"enraiza_si_ya_lento":
@@ -774,7 +774,7 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 		"grito_guerra":
 			return ("Mientras dure su Fortaleza, sus golpes suman un %s a su probabilidad base de sumar cargas a la barra de Aturdido." % _pct_entero(grito_guerra)) if grito_guerra > 0.0 else ""
 		"muro_castigo":
-			return ("Mientras dure el Baluarte, quien golpea a un protegido (no a quien la usa) recibe un golpe del %s del ataque de quien la usa, una vez por enemigo y turno suyo." % _pct_entero(muro_castigo)) if muro_castigo > 0.0 else ""
+			return ("Mientras dure el Baluarte, quien golpea a un protegido (no a quien la usa) recibe un golpe del %s del Ataque físico de quien la usa, una vez por enemigo y turno suyo." % _pct_entero(muro_castigo)) if muro_castigo > 0.0 else ""
 		"muro_castigo_mareo":
 			return ("Cada Castigo le suma %s a la barra de Aturdido." % _cargas_txt(muro_castigo_mareo)) if muro_castigo_mareo > 0 else ""
 		"muro_ojo":
@@ -809,7 +809,7 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 		"carne_devuelve":
 			return ("Mientras dura, quien golpea a quien la usa recibe un %s del daño que le ha hecho." % _pct_entero(carne_devuelve)) if carne_devuelve > 0.0 else ""
 		"carne_sangre":
-			return ("Mientras dura, el Ataque de quien la usa aumenta en un %s por cada golpe que recibe. Hasta un máximo de %d veces." % [_pct_entero(carne_sangre), CARNE_SANGRE_TOPE]) if carne_sangre > 0.0 else ""
+			return ("Mientras dura, el Ataque físico de quien la usa aumenta en un %s por cada golpe que recibe. Hasta un máximo de %d veces." % [_pct_entero(carne_sangre), CARNE_SANGRE_TOPE]) if carne_sangre > 0.0 else ""
 		"carne_furia":
 			return ("Al acabarse, el daño del siguiente ataque de quien la usa aumenta en un %s por cada golpe que recibió. Hasta un máximo de un %s." % [_pct_entero(carne_furia), _pct_entero(CARNE_FURIA_TOPE)]) if carne_furia > 0.0 else ""
 		"carne_viva":
@@ -835,9 +835,9 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 		"abrigo_ultima":
 			return ("Al gastar su última carga, el cubierto se cura un %s de su vida máxima." % _pct_entero(abrigo_ultima)) if abrigo_ultima > 0.0 else ""
 		"abrigo_def":
-			return ("Defensa de los cubiertos: +%s." % _pct_entero(abrigo_def - 1.0)) if abrigo_def > 0.0 else ""
+			return ("Defensa física de los cubiertos: +%s." % _pct_entero(abrigo_def - 1.0)) if abrigo_def > 0.0 else ""
 		"abrigo_juntos":
-			return ("La Defensa de los cubiertos aumenta en un %s por cada aliado dentro. Hasta un máximo de %d aliados." % [_pct_entero(abrigo_juntos), ABRIGO_JUNTOS_TOPE]) if abrigo_juntos > 0.0 else ""
+			return ("La Defensa física de los cubiertos aumenta en un %s por cada aliado dentro. Hasta un máximo de %d aliados." % [_pct_entero(abrigo_juntos), ABRIGO_JUNTOS_TOPE]) if abrigo_juntos > 0.0 else ""
 		"abrigo_limpia":
 			return ("Quita %d estado malo a cada cubierto." % abrigo_limpia) if abrigo_limpia > 0 else ""
 		"abrigo_detras":
@@ -870,7 +870,7 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 		"muro_rehace":
 			return "Cada turno suyo con el Muro, quien la usa recupera una acumulación de coraza. Hasta un máximo de las que tenía al principio." if muro_rehace else ""
 		"muro_pinchos":
-			return ("Cada acumulación que se gasta, el que ha golpeado a quien la usa recibe un %s de su Defensa como daño." % _pct_entero(muro_pinchos)) if muro_pinchos > 0.0 else ""
+			return ("Cada acumulación que se gasta, el que ha golpeado a quien la usa recibe un %s de su Defensa física como daño." % _pct_entero(muro_pinchos)) if muro_pinchos > 0.0 else ""
 		"muro_dos":
 			return "Cubre a dos: al aliado elegido y al aliado más cercano a él." if muro_dos else ""
 		"muro_relevo":
@@ -880,7 +880,7 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 		"muro_no_cae":
 			return "Mientras cubre, el primer golpe que tumbaría a quien la usa le deja a 1 de vida." if muro_no_cae else ""
 		"prov_castigo":
-			return ("Mientras provoca, quien golpea a quien la usa recibe un %s de su Defensa como daño (una vez por enemigo y turno)." % _pct_entero(prov_castigo)) if prov_castigo > 0.0 else ""
+			return ("Mientras provoca, quien golpea a quien la usa recibe un %s de su Defensa física como daño (una vez por enemigo y turno)." % _pct_entero(prov_castigo)) if prov_castigo > 0.0 else ""
 		"prov_ira":
 			return ("Mientras provoca, el daño de su siguiente ataque aumenta en un %s por cada golpe que recibe. Hasta un máximo de un %s." % [_pct_entero(prov_ira), _pct_entero(PROV_IRA_TOPE)]) if prov_ira > 0.0 else ""
 		"prov_espinas":
@@ -924,11 +924,11 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 		"juramento_a_todos":
 			return "Los aliados del círculo también reciben el Juramento." if juramento_a_todos else ""
 		"juramento_def":
-			return ("La defensa del Juramento sube un %s." % _pct_entero(juramento_def - 1.0)) if juramento_def > 0.0 else ""
+			return ("La Defensa física del Juramento sube un %s." % _pct_entero(juramento_def - 1.0)) if juramento_def > 0.0 else ""
 		"juramento_firmes":
 			return "Con el Juramento no se puede quedar Aturdido." if juramento_firmes else ""
 		"juramento_filas":
-			return ("Por cada aliado dentro del círculo, la Defensa de quien la usa sube un %s." % _pct_entero(juramento_filas)) if juramento_filas > 0.0 else ""
+			return ("Por cada aliado dentro del círculo, la Defensa física de quien la usa sube un %s." % _pct_entero(juramento_filas)) if juramento_filas > 0.0 else ""
 		"juramento_aguante":
 			return ("Cada golpe que recibe con el Juramento devuelve a quien la usa un %s de su energía máxima." % _pct_entero(juramento_aguante)) if juramento_aguante > 0.0 else ""
 		"juramento_cura":
@@ -938,11 +938,11 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 		"juramento_piel":
 			return "Con el Juramento, los estados que le ponen duran 1 turno menos (nunca menos de 1)." if juramento_piel else ""
 		"voz_ataque":
-			return ("La Voz de mando da también un %s más de Ataque y de Ataque mágico." % _pct_entero(voz_ataque)) if voz_ataque > 0.0 else ""
+			return ("La Voz de mando da también un %s más de Ataque físico y de Ataque mágico." % _pct_entero(voz_ataque)) if voz_ataque > 0.0 else ""
 		"voz_liderazgo":
 			return ("Por cada aliado que recibe la Voz de mando, tras cada golpe de quien la usa un %s de ese daño entra además como daño verdadero (no lo para nada) mientras dure." % _pct_entero(voz_liderazgo)) if voz_liderazgo > 0.0 else ""
 		"voz_penetra":
-			return ("Con la Voz de mando, ignoran un %s de la defensa." % _pct_entero(voz_penetra)) if voz_penetra > 0.0 else ""
+			return ("Con la Voz de mando, ignoran un %s de la Defensa física." % _pct_entero(voz_penetra)) if voz_penetra > 0.0 else ""
 		"voz_limpia":
 			return "Quita un estado malo al azar a cada uno que la recibe." if voz_limpia else ""
 		"voz_bandera":
@@ -1140,7 +1140,7 @@ static func imbuicion_txt(quien) -> String:
 	var e: String = "un elemento al azar" if bool(quien.get("imbue_prisma")) else Elementos.nombre(int(quien.imbue_elemento))
 	var que: String = "prismática" if bool(quien.get("imbue_prisma")) else "de %s" % e
 	return "Por su imbuición %s, cada golpe inflige además %s." % [que,
-		cuanto_txt(float(quien.imbue_pct), ref, "del Ataque de quien la usa", "como Daño Mágico de %s" % e)]
+		cuanto_txt(float(quien.imbue_pct), ref, "del Ataque físico de quien la usa", "como Daño Mágico de %s" % e)]
 
 
 # «Invoca 1 Apagaluces pequeño.» / «Invoca 2 slimes al azar entre: Slime de fuego, Slime de agua.» (lo que saca de verdad,
@@ -1208,7 +1208,9 @@ func _texto_estados(manos: int = 1, de_enemigo: bool = false) -> String:
 			else:
 				nombrados.append("%s%s%s" % [e[1], e[2], conp])
 		if not nombrados.is_empty():
-			if grupo:
+			if not grupo and objetivo_aliado == Objetivo.ALIADO and not sigue_al_aliado:   # (16/12) va al que eliges, no a ti
+				out.append("Otorga a un aliado %s." % _y(nombrados))
+			elif grupo:
 				out.append("Otorga a %s %s." % [quien_m, _y(nombrados)])
 			else:
 				out.append(("Obtiene %s." if de_enemigo else "Quien la usa obtiene %s.") % _y(nombrados))
@@ -1247,7 +1249,7 @@ func _frase_causar(sujeto: String, lista: Array, quien: String) -> String:
 			trozos.append("un %d %% de %s" % [int(e[0]), accion])
 	if trozos.size() == 1:
 		return "%s %s." % [sujeto, trozos[0]]
-	return "%s %s y %s%s." % [sujeto, ", ".join(trozos.slice(0, trozos.size() - 1)), trozos[-1],
+	return "%s %s%s %s%s." % [sujeto, ", ".join(trozos.slice(0, trozos.size() - 1)), ", y" if String(trozos[0]).contains(";") else " y", trozos[-1],
 		("," + String(lista[0][5])) if junta else ""]
 
 

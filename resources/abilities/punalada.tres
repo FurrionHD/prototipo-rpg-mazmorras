@@ -291,6 +291,6 @@ forma_tramos = 2
 forma_tramo_baja = 0.5
 efectos = [SubResource("SA_sang"), SubResource("SA_sang_crit")]
 efectos_por_golpe = true
-descripcion = "Un único tajo profundo y comprometido con sangrado garantizado; si clavas un crítico, abres una segunda herida. Todo o nada: si te esquivan pierdes el golpe entero."
+descripcion = "Un único tajo profundo y comprometido, de los que dejan sangrando; si clavas un crítico, abres una segunda herida. Todo o nada: si te esquivan pierdes el golpe entero."
 ; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
 arbol = [SubResource("NM_pun_punto_debil"), SubResource("NM_pun_herida_abierta"), SubResource("NM_pun_hasta_el_mango"), SubResource("NM_pun_por_la_espalda"), SubResource("NM_pun_arteria"), SubResource("NM_pun_mano_segura"), SubResource("NM_pun_asesinato"), SubResource("NM_pun_desangrar"), SubResource("NM_pun_ejecucion"), SubResource("NM_pun_golpe_y_fuera"), SubResource("NM_pun_linea_6"), SubResource("NM_pun_linea_7"), SubResource("NM_pun_linea_8"), SubResource("NM_pun_linea_9"), SubResource("NM_pun_linea_10"), SubResource("NM_pun_linea_11"), SubResource("NM_pun_linea_12"), SubResource("NM_pun_linea_13"), SubResource("NM_pun_linea_14"), SubResource("NM_pun_linea_15"), SubResource("NM_pun_linea_16")]

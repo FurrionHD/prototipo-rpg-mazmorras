@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 nombre = "Pisotón de piedra"
-descripcion = "Estampa la pezuña y brotan pinchos de piedra a su alrededor: x1,7 de su ataque pegado a él y x1,2 hasta más lejos. En campo abierto deja un anillo de losas bajas con tres huecos durante 2 turnos: cortan el paso, no la vista."
+descripcion = "Estampa la pezuña y brotan pinchos de piedra a su alrededor: cuanto más cerca, peor. En campo abierto deja un anillo de losas bajas con tres huecos: cortan el paso, no la vista."
 coste_energia = 0.0
 golpes_min = 1
 golpes_max = 1

@@ -312,6 +312,6 @@ bloqueo_turnos = 1
 requiere_escudo = true
 escudos_tamanos = [1, 2]
 fx_estilo = 71
-descripcion = "Técnica de maza y escudo: un mazazo que le rompe la guardia y, tras él, un golpe de escudo que lo remata aturdido mientras tú quedas cubierto. El primer golpe es del arma; el segundo, del escudo, pega con tu defensa. El lockdown del mace & board."
+descripcion = "Técnica de maza y escudo: un mazazo que le rompe la guardia y, tras él, un golpe de escudo que lo remata aturdido mientras tú quedas cubierto. El primer golpe es del arma; el segundo, del escudo, pega con tu defensa."
 ; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
 arbol = [SubResource("NM_apl_escudazo_que_marea"), SubResource("NM_apl_escudo_pesado"), SubResource("NM_apl_al_suelo_con_el"), SubResource("NM_apl_lo_que_rompe_lo_cobra"), SubResource("NM_apl_detras_de_la_maza"), SubResource("NM_apl_rebotar_el_golpe"), SubResource("NM_apl_tres_tiempos_a"), SubResource("NM_apl_mazazo_barato_a"), SubResource("NM_apl_mazazo_barato_b"), SubResource("NM_apl_tres_tiempos_b"), SubResource("NM_apl_rematar_en_el_suelo"), SubResource("NM_apl_muro_tras_la_maza"), SubResource("NM_apl_linea_6"), SubResource("NM_apl_linea_7"), SubResource("NM_apl_linea_8"), SubResource("NM_apl_linea_9"), SubResource("NM_apl_linea_10"), SubResource("NM_apl_linea_11"), SubResource("NM_apl_linea_12"), SubResource("NM_apl_linea_13"), SubResource("NM_apl_linea_14"), SubResource("NM_apl_linea_15"), SubResource("NM_apl_linea_16")]

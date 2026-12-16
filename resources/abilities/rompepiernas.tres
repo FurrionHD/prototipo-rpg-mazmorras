@@ -306,6 +306,6 @@ redirige_al_morir = true
 efectos = [SubResource("SA_lento")]
 efectos_por_golpe = true
 fx_estilo = 70
-descripcion = "Un mazazo bajo a las piernas que ralentiza al enemigo. Control sostenido: aunque no lo aturdas, le robas turnos de ATB."
+descripcion = "Un mazazo bajo a las piernas que ralentiza al enemigo. Aunque no lo aturdas, tardará más en volver a tocarle."
 ; EL ARBOL (24/11, cerrado con el jefe): lo escribe tools/arboles_habilidades.py, no tocarlo a mano.
 arbol = [SubResource("NM_rom_pierna_segura"), SubResource("NM_rom_barrido_ancho"), SubResource("NM_rom_rodilla_rota"), SubResource("NM_rom_paso_torpe"), SubResource("NM_rom_pierna_floja"), SubResource("NM_rom_mantenerlos_lejos"), SubResource("NM_rom_recarga_corta_a"), SubResource("NM_rom_mazazo_barato_a"), SubResource("NM_rom_mazazo_barato_b"), SubResource("NM_rom_recarga_corta_b"), SubResource("NM_rom_derribado"), SubResource("NM_rom_pierna_rota"), SubResource("NM_rom_linea_6"), SubResource("NM_rom_linea_7"), SubResource("NM_rom_linea_8"), SubResource("NM_rom_linea_9"), SubResource("NM_rom_linea_10"), SubResource("NM_rom_linea_11"), SubResource("NM_rom_linea_12"), SubResource("NM_rom_linea_13"), SubResource("NM_rom_linea_14"), SubResource("NM_rom_linea_15"), SubResource("NM_rom_linea_16")]

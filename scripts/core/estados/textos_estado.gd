@@ -23,10 +23,10 @@ const NOMBRE_HABILIDAD := {
 # LA TABLA DE BONUS (06/11, pase de textos): [clave, etiqueta, articulo]. La comparten la ficha del chip
 # (Instance.resumen), el formato corto (efecto_legible) y la frase de los platos (efecto_frase).
 const BONUS_MULT := [
-	["atk_mult", "Ataque", "el"], ["def_mult", "Defensa", "la"], ["mdef_mult", "Defensa mágica", "la"], ["spd_mult", "Velocidad", "la"],
+	["atk_mult", "Ataque físico", "el"], ["def_mult", "Defensa física", "la"], ["mdef_mult", "Defensa mágica", "la"], ["spd_mult", "Velocidad", "la"],
 	["hp_mult", "Vida máxima", "la"],
 	["dmg_taken_mult", "Daño recibido", "el"], ["heal_recv_mult", "Curación recibida", "la"],
-	["aggro_mult", "Atención de los enemigos", "la"],
+	["aggro_mult", "Amenaza", "la"],
 	["dmg_dealt_mult", "Daño infligido", "el"], ["spell_dmg_mult", "Daño mágico", "el"],
 	["mana_coste_mult", "Coste de los hechizos", "el"], ["mp_kill_mult", "Maná al derrotar a un enemigo", "el"],
 	["mp_regen_mult", "Regeneración de maná", "la"], ["dot_taken_mult", "Daño con el tiempo recibido", "el"],
@@ -63,7 +63,13 @@ static func con_articulo(nombre: String, con_a: bool) -> String:
 # frase al estilo de Genshin (efecto_frase).
 # 'mult' = el nivel concreto de esta aplicacion (StatusApplication.mult), o 0 para el del catalogo.
 # 'escala' = el tier del plato (1.2 = el T2, que aprieta un 20% mas).
-static func _bonus(id: int, mult: float = 0.0, escala: float = 1.0) -> Array:
+# (16/12) EL ATAQUE DE UN ENEMIGO es uno para todo: un estado que le cambia el Ataque (atk_mult) le toca el fisico y el
+# magico (Combatant.atk_magico). En los nuestros solo el fisico. Asi cada ficha dice lo que pasa de verdad.
+static func etiqueta(e: Array, a_enemigo: bool) -> String:
+	return "Ataque físico y Ataque mágico" if a_enemigo and str(e[0]) == "atk_mult" else String(e[1])
+
+
+static func _bonus(id: int, mult: float = 0.0, escala: float = 1.0, a_enemigo: bool = false) -> Array:
 	var d: Dictionary = Mod.def(id)
 	var etiquetas: Array = BONUS_MULT
 	var etiquetas_flat: Array = BONUS_FLAT
@@ -73,7 +79,7 @@ static func _bonus(id: int, mult: float = 0.0, escala: float = 1.0) -> Array:
 	for e in etiquetas:
 		if d.has(e[0]):
 			var m: float = mult if mult > 0.0 else float(d[e[0]])
-			out.append([e[1], (m - 1.0) * 100.0 * escala, true, e[2]])
+			out.append([etiqueta(e, a_enemigo), (m - 1.0) * 100.0 * escala, true, e[2]])
 	for e in etiquetas_flat:
 		if d.has(e[0]):
 			out.append([e[1], float(d[e[0]]) * 100.0 * escala, true, e[2]])
@@ -117,10 +123,10 @@ static func efecto_frase(id: int, quien: String, escala: float = 1.0) -> String:
 # 'mult' = el nivel concreto de esta aplicacion (StatusApplication.mult), o 0 para el del catalogo.
 # 'escala' = el tier del plato (1.2 = el T2, que aprieta un 20% mas). Escala el BONUS, igual que
 # Instance.escala, para que la ficha del plato T2 diga +12% y no +10%.
-static func efecto_legible(id: int, mult: float = 0.0, escala: float = 1.0) -> String:
+static func efecto_legible(id: int, mult: float = 0.0, escala: float = 1.0, a_enemigo: bool = false) -> String:
 	var d: Dictionary = Mod.def(id)
 	var partes: Array = []
-	for p in _bonus(id, mult, escala):
+	for p in _bonus(id, mult, escala, a_enemigo):
 		partes.append(("%s %+d %%" if bool(p[2]) else "%s %+d") % [String(p[0]), roundi(float(p[1]))])
 	# Formato corto de la guia de textos (06/11): "Agilidad +12 % · Esquiva +6 %". Si se acumula, lo de aqui es POR
 	# acumulacion (el chip ya enseña el total): sin decirlo, la ficha ponia -5 % y el chip -10 % del mismo Pegajoso.

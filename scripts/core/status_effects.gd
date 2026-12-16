@@ -659,6 +659,7 @@ class Instance extends RefCounted:
 	# SABOR y no repite ni una cifra (si lo hiciera, se quedaria vieja al tocar el balance).
 	# 'quien' = el que lo lleva (lo pasa el chip del combate): lo necesitan las pasivas con "texto_portador".
 	func resumen(quien = null) -> String:
+		var de_un_enemigo: bool = quien != null and bool(quien.es_enemigo)   # (16/12) su Ataque es fisico y magico a la vez
 		# Cabecera: icono, nombre y lo que le queda, todo en una linea. Debajo, QUE TE HACE en
 		# frases cortas. Nada de parentesis explicando la mecanica por dentro: el tooltip se lee
 		# de un vistazo en mitad de un turno, no es documentacion.
@@ -694,7 +695,7 @@ class Instance extends RefCounted:
 			if d.has(e[0]) or extras.has("m_" + str(e[0])):
 				var pct: int = roundi((mult_de(str(e[0])) - 1.0) * 100.0)
 				if pct != 0:
-					lineas.append("%s %+d %%" % [e[1], pct])
+					lineas.append("%s %+d %%" % [StatusEffects._TTextosEstado.etiqueta(e, de_un_enemigo), pct])
 		for e in StatusEffects._TTextosEstado.BONUS_FLAT:
 			if d.has(e[0]) or extras.has("f_" + str(e[0])):
 				var pct_f: int = roundi(flat_de(str(e[0])) * 100.0)
@@ -735,7 +736,7 @@ class Instance extends RefCounted:
 			lineas.append("En su turno, solo recorre un %d %% de la distancia normal." % roundi(float(d["mov_mult"]) * 100.0))
 		# ESCOLTA, igual: era un chip mudo.
 		if float(d.get("seguimiento_pct", 0.0)) > 0.0:
-			lineas.append("Cada vez que ataca el aliado al que escolta, lo acompaña con un golpe al mismo objetivo que inflige un %d %% de su propio Ataque como Daño Físico." % roundi(
+			lineas.append("Cada vez que ataca el aliado al que escolta, lo acompaña con un golpe al mismo objetivo que inflige un %d %% de su propio Ataque físico como Daño Físico." % roundi(
 				float(d["seguimiento_pct"]) * 100.0))
 		var stun_m: float = stun_prob_mult()
 		if not is_equal_approx(stun_m, 1.0):
