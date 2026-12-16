@@ -2,6 +2,50 @@
 
 ---
 
+# v0.16.2
+
+**Arreglos de la última partida.** Nada de sonidos nuevos esta vez: lo que fallaba, lo que confundía y lo que no se veía
+bien. Para jugar juntos tenéis que llevar todos esta versión.
+
+## ⚔️ Combate
+
+- **Se choca con todo lo que hay en el mapa**: árboles, rocas, ríos y lagos también paran dentro de la pelea.
+- La arena **ya no pasa de una verja cerrada**: nadie acaba peleando dentro de una sala secreta sin abrir.
+- **Corrosión** baja un 25 % toda la Defensa física. Antes, a los enemigos no les hacía nada.
+- **Set Miasma**: 7 % por acumulación, hasta 3.
+
+## 🎒 Equipo y munición
+
+- **Puedes soltar equipo al suelo para dárselo a un compañero**: armas, escudos, varitas, armaduras, mochilas, herramientas
+  y el farolillo. Lo que llevas puesto hay que quitárselo antes.
+- Lo que sueltas en el pueblo ya se recoge con **F**.
+- **Las flechas y los virotes ya no tienen estado**: una sola carta por metal. El estado solo cuenta en el lingote, y lo que
+  sobra de él vuelve.
+
+## 🔨 Talleres y Maestro
+
+- **La rareza al forjar depende de la calidad de los materiales**, no de su tier ni de la veta.
+- La tabla de probabilidades ya no desaparece al forjar varias piezas con mezclas distintas.
+- **El botón de actuar está siempre abajo**, a la vista, en todos los menús.
+- **Árbol del Maestro**: la rueda sube y baja; para ir de lado, mantén pulsado y arrastra. Arrastrar ya no cuenta como clic.
+- Nuevos precios en el árbol del ataque básico: cada nivel cuesta el 55 % de lo que cuesta en una habilidad.
+
+## 📖 Textos
+
+- **Una sola palabra para cada cosa** en todo el juego: Ataque físico, Defensa física, Acierto, Esquiva, Amenaza, Hechizo...
+- Corregidas las descripciones de habilidades y hechizos que decían algo que ya no era verdad.
+
+## 🗺️ La mazmorra y el pueblo
+
+- La oscuridad **sigue la curva de la roca**, sin esquinas cuadradas.
+- Cuando la pared va a parir un enemigo, **tiembla y se agrieta la propia roca**.
+- Árboles, setas y objetos grandes se dibujan por delante o por detrás de ti según dónde estés, también en la pelea.
+- Al subir de piso apareces **junto a la escalera de bajada**, y un enemigo del piso anterior ya no te mete en una pelea
+  lejos de ella.
+- El cartel de cada casa se ve siempre por encima de los personajes.
+
+---
+
 # v0.16.1
 
 **Empiezan a llegar los sonidos, y fabricar ya es un momento.** Faltan sonidos todavía (los de los enemigos, entre otros):

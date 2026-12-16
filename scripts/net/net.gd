@@ -243,7 +243,8 @@ const MAX_CONEXIONES := 32
 #        daño verdadero detras de su golpe (dano_verdadero.gd) y la herida del Vacio (instantanea, ficha y barras de otros).
 #   89 = (14/12) los MUROS de la pelea (el Señor del laberinto) van delante en el paquete de las huellas (muros.gd).
 #   90 = (14/12) la BARRA DE ALMAS del Rey inmortal (instantanea, campo 12), el hueco de los anillos y los INMORTAL_* del suelo.
-const PROTOCOLO := 90
+#   91 = (16/12) cada envio de pasos dice de que sitio es (net_mover._pasos), y soltar equipo al suelo (suelo_equipo.soltar).
+const PROTOCOLO := 91
 
 # Cuanto espera el cliente una respuesta al saludo antes de dar por hecho que no se entienden.
 const _PLAZO_SALUDO := 5.0
