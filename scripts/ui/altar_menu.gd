@@ -396,15 +396,11 @@ func _pintar_ficha(pj: PersonajeData) -> void:
 		if not algo:
 			MenuScaffold._TPiezasMenu.nota(_content, "Sin cambios desde la última vez.")
 
-	var hueco := Control.new()
-	hueco.custom_minimum_size = Vector2(0, 14)
-	_content.add_child(hueco)
-
 	# Actualizar va SIEMPRE activo, haya excelia pendiente o no: si se apagara sin ella, pulsarlo
 	# encendido delataria una pasiva escondida (que tambien se revela aqui).
 	var acc := VBoxContainer.new()
 	acc.add_theme_constant_override("separation", 8)
-	_content.add_child(acc)
+	MenuScaffold.pie(_content).add_child(acc)
 	var b_act: Button = MenuScaffold._TPastillasModal.pastilla(acc, "Actualizar estado", _actualizar.bind(pj))
 	b_act.custom_minimum_size = Vector2(0, MenuScaffold._TRejillas.ALTO_BOTON)
 	if pj == Game.grupo.lider() and Game.excelia.puede_subir_nivel():

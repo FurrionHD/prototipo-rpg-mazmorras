@@ -192,13 +192,10 @@ func _pintar_formacion() -> void:
 		fila.add_child(h)
 		_pintar_hueco(h, i)
 
-	var hueco := Control.new()
-	hueco.custom_minimum_size = Vector2(0, 16)
-	hogar._content.add_child(hueco)
 	var acc := HBoxContainer.new()
 	acc.alignment = BoxContainer.ALIGNMENT_CENTER
 	acc.add_theme_constant_override("separation", 12)
-	hogar._content.add_child(acc)
+	MenuScaffold.pie(hogar._content).add_child(acc)
 	var c: Button = MenuScaffold._TPastillasModal.pastilla(acc, "Cancelar", cancelar, false)
 	c.custom_minimum_size = Vector2(170, MenuScaffold._TRejillas.ALTO_BOTON)
 	var ok: Button = MenuScaffold._TPastillasModal.pastilla(acc, "Confirmar", confirmar)

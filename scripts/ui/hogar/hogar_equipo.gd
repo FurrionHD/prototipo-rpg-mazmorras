@@ -240,7 +240,7 @@ func _acciones() -> void:
 	var fila := HBoxContainer.new()
 	fila.alignment = BoxContainer.ALIGNMENT_CENTER
 	fila.add_theme_constant_override("separation", 12)
-	hogar._content.add_child(fila)
+	MenuScaffold.pie(hogar._content).add_child(fila)
 	var ed: Button = MenuScaffold._TPastillasModal.pastilla(fila, "Editar equipo", abrir_editor)
 	ed.custom_minimum_size = Vector2(200, MenuScaffold._TRejillas.ALTO_BOTON)
 

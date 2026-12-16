@@ -10,11 +10,11 @@ extends RefCounted
 static func poner(vb: VBoxContainer, m: MaterialItem, menu) -> void:
 	if m == null or m.data == null or m.data.tipo != MaterialData.Tipo.BOTIN:
 		return
-	vb.add_child(HSeparator.new())
+	var pie: VBoxContainer = MenuScaffold.pie(vb)
 	if not Net.ruinas.botin.se_puede():
-		menu._note(vb, "Aquí abajo no se abre: llévalo al pueblo. Si caes antes, se pierde.")
+		menu._note(pie, "Aquí abajo no se abre: llévalo al pueblo. Si caes antes, se pierde.")
 		return
-	MenuScaffold._TPastillasModal.pastilla(vb, "Abrir el botín", _abrir.bind(preload("res://scripts/net/red/ruinas_cofres_sala.gd").piso_de(m.data), menu))
+	MenuScaffold._TPastillasModal.pastilla(pie, "Abrir el botín", _abrir.bind(preload("res://scripts/net/red/ruinas_cofres_sala.gd").piso_de(m.data), menu))
 
 
 static func _abrir(piso: int, menu) -> void:

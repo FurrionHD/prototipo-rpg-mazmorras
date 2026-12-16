@@ -93,7 +93,7 @@ func _preview_consumible(vb: VBoxContainer) -> void:
 	if cons.descripcion != "":
 		_menu._note(vb, cons.descripcion)
 
-	vb.add_child(HSeparator.new())
+	var pie: VBoxContainer = MenuScaffold.pie(vb)
 	# UN CONSUMIBLE SE LE DA A ALGUIEN, y con grupo eso es una pregunta: la poción se la bebe quien
 	# tu digas, el grimorio se GASTA al estudiarlo (si iba siempre al lider, el que querias que lo
 	# aprendiera se quedaba sin el) y el plato se lo queda SOLO quien se lo come.
@@ -113,32 +113,31 @@ func _preview_consumible(vb: VBoxContainer) -> void:
 	if cons.es_cebo():
 		# Un cebo NO se usa desde la bolsa: se pone en el anzuelo, y eso solo significa algo con el
 		# agua delante. En vez de un boton que no haria nada, se dice donde se pone.
-		_menu._note(vb, "Los cebos se ponen en el estanque: ponte en la orilla y pulsa [F].")
+		_menu._note(pie, "Los cebos se ponen en el estanque: ponte en la orilla y pulsa [F].")
 	elif cons.es_untura():
 		# Una untura tampoco se bebe: se unta en combate con el arco o la ballesta (la habilidad Untar).
-		_menu._note(vb, "Se usa en combate con la habilidad Untar, con arco o ballesta.")
+		_menu._note(pie, "Se usa en combate con la habilidad Untar, con arco o ballesta.")
 	# El GRIMORIO siempre por el modal, aunque solo haya uno: es donde se pregunta si estas seguro.
 	elif a_alguien and (_menu.usar_inv._candidatos_uso(cons).size() > 1 or cons.es_grimorio()):
-		MenuScaffold._TPastillasModal.pastilla(vb, _menu.usar_inv._verbo_usar(cons), _menu.usar_inv._abrir_modal_usar.bind(cons))
+		MenuScaffold._TPastillasModal.pastilla(pie, _menu.usar_inv._verbo_usar(cons), _menu.usar_inv._abrir_modal_usar.bind(cons))
 	else:
 		var solo: PersonajeData = Game.grupo.lider()
 		var motivo: String = _menu.usar_inv._motivo_bloqueo(cons, solo) if a_alguien else ""
-		_Suena.callar_si_usa(MenuScaffold._TPastillasModal.pastilla(vb, _menu.usar_inv._verbo_usar(cons), _on_usar.bind(cons), true,
+		_Suena.callar_si_usa(MenuScaffold._TPastillasModal.pastilla(pie, _menu.usar_inv._verbo_usar(cons), _on_usar.bind(cons), true,
 			motivo == ""), cons)
 		if motivo != "":
-			_menu._note(vb, motivo)
+			_menu._note(pie, motivo)
 		else:
 			var aviso: String = _menu.usar_inv._aviso_uso(cons, solo)
 			if aviso != "":
-				_menu._note(vb, aviso)
+				_menu._note(pie, aviso)
 
 	# SOLTAR. En un jugador es tirarla al suelo y volver a cogerla, poco mas; lo que arregla de
 	# verdad es el MULTIJUGADOR, donde hasta ahora no habia NINGUNA forma de pasarle una poción a
 	# otro: el que las llevaba encima se las quedaba aunque el que se estuviera muriendo fuera el
 	# otro. Vale para toda la pestaña (grimorios y platos incluidos) por lo mismo.
-	vb.add_child(HSeparator.new())
-	MenuScaffold._TPastillasModal.pastilla(vb, "Soltar al suelo", _menu.bolsa_equipo._on_soltar, false)
-	_menu._note(vb, "Lo que sueltes queda a tus pies; lo puede recoger con [F] cualquiera del grupo.")
+	MenuScaffold._TPastillasModal.pastilla(pie, "Soltar al suelo", _menu.bolsa_equipo._on_soltar, false)
+	_menu._note(pie, "Lo que sueltes queda a tus pies; lo puede recoger con [F] cualquiera del grupo.")
 
 
 func _on_usar(cons: ConsumableData, pj: PersonajeData = null) -> void:

@@ -629,8 +629,7 @@ func _ficha() -> void:
 	# Lo que HACE un consumible es un parrafo, no un "etiqueta: valor": va a todo lo ancho.
 	if m is ConsumableData and m.get("descripcion") != null and str(m.get("descripcion")) != "":
 		MenuScaffold._TPiezasMenu.nota(vb, str(m.get("descripcion")))
-	vb.add_child(HSeparator.new())
-	_acciones(vb, s)
+	_acciones(MenuScaffold.pie(vb), s)
 
 
 # LOS BOTONES de la ficha: pasar lo elegido al otro lado. Lo que no se puede mover lo dice en vez de

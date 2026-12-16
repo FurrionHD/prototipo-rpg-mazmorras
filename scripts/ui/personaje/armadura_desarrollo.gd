@@ -56,11 +56,10 @@ func _sec_armadura() -> void:
 		_menu.stats_pj._resumen_pieza(_menu._content, actual)   # lo importante + runas; lo demas en ⌕ Información
 
 	var pueblo: bool = _se_puede_tocar()
-	_menu._content.add_child(HSeparator.new())
 	_nota_no_se_toca("El equipo solo se puede cambiar en el pueblo; aquí solo se consulta.")
 	var fila := HBoxContainer.new()
 	fila.alignment = BoxContainer.ALIGNMENT_CENTER
-	_menu._content.add_child(fila)
+	MenuScaffold.pie(_menu._content).add_child(fila)
 	var b: Button = MenuScaffold._TPastillasModal.pastilla(fila, "Cambiar", _menu.arma_pj._abrir_cambio, true, pueblo)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
@@ -199,9 +198,9 @@ func _se_puede_tocar() -> bool:
 # La nota que explica por que no se puede tocar. 'fuera_del_pueblo' es la de cada seccion.
 func _nota_no_se_toca(fuera_del_pueblo: String) -> void:
 	if Game.encargos_grupo.esta_de_encargo(_menu._pj()):
-		_menu.stats_pj._note("Está de encargo: no se le puede cambiar nada hasta que recojas el encargo.")
+		_menu.stats_pj._note_en(MenuScaffold.pie(_menu._content), "Está de encargo: no se le puede cambiar nada hasta que recojas el encargo.")
 	elif not Game.en_pueblo():
-		_menu.stats_pj._note(fuera_del_pueblo)
+		_menu.stats_pj._note_en(MenuScaffold.pie(_menu._content), fuera_del_pueblo)
 
 
 func _etiqueta_con_dueno(item: Resource, base: String) -> String:

@@ -72,14 +72,13 @@ func _sec_arma() -> void:
 	# se apaga, en vez de dejar entrar a una rejilla donde nada se puede equipar.
 	var dos_manos: bool = Game.numeros_jugador.arma_main(pj).dos_manos and pj.equipped_main != null
 	var pueblo: bool = _menu.armadura_desarrollo._se_puede_tocar()
-	_menu._content.add_child(HSeparator.new())
 	if not es_main and dos_manos:
 		_menu.stats_pj._note("El arma principal es a dos manos: no admite secundaria.")
 		return
 	_menu.armadura_desarrollo._nota_no_se_toca("El equipo solo se puede cambiar en el pueblo; aquí solo se consulta.")
 	var fila := HBoxContainer.new()
 	fila.alignment = BoxContainer.ALIGNMENT_CENTER
-	_menu._content.add_child(fila)
+	MenuScaffold.pie(_menu._content).add_child(fila)
 	var b: Button = MenuScaffold._TPastillasModal.pastilla(fila, "Cambiar", _abrir_cambio, true, pueblo)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
@@ -247,16 +246,15 @@ func _cambiar_arma() -> void:
 			_menu.stats_pj._note("Ya la lleva puesta: al quitarla, se quedará con la mano libre.")
 	elif not es_armadura and _menu._sel == 1:
 		if item == pj.equipped_main:
-			_menu.stats_pj._note("Ya la lleva en la mano principal: para llevar dos hace falta otra igual.")
+			_menu.stats_pj._note_en(MenuScaffold.pie(_menu._content), "Ya la lleva en la mano principal: para llevar dos hace falta otra igual.")
 		elif not Game.ficha._secundaria_valida(pj.equipped_main, item):
-			_menu.stats_pj._note("No es compatible con el arma principal que lleva.")
+			_menu.stats_pj._note_en(MenuScaffold.pie(_menu._content), "No es compatible con el arma principal que lleva.")
 
 	var pueblo: bool = _menu.armadura_desarrollo._se_puede_tocar()
 	_menu.armadura_desarrollo._nota_no_se_toca("El equipo solo se puede cambiar en el pueblo; aquí solo se consulta.")
-	_menu._content.add_child(HSeparator.new())
 	var fila := HBoxContainer.new()
 	fila.add_theme_constant_override("separation", 8)
-	_menu._content.add_child(fila)
+	MenuScaffold.pie(_menu._content).add_child(fila)
 	var puede: bool = pueblo and not Game.ficha.equipo_bloqueado_por_encargo(item, pj) and (es_armadura
 		or _menu._sel == 0 or Game.ficha._secundaria_valida(pj.equipped_main, item) or item == _equipado())
 	var eq: Button = MenuScaffold._TPastillasModal.pastilla(fila,

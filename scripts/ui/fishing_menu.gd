@@ -114,12 +114,11 @@ func _rebuild_real() -> void:
 		_lista.add_child(_boton_cebo(c.nombre, "x%d" % int(Game.consumables.get(c, 0)), i))
 
 	# El boton gordo, abajo del todo y separado de la lista: es la accion, no una opcion mas.
-	_lista.add_child(HSeparator.new())
 	var tirar := Button.new()
 	tirar.text = "🎣  Tirar la caña"
 	tirar.custom_minimum_size = Vector2(0, MenuScaffold._TRejillas.ALTO_BOTON)
 	tirar.pressed.connect(_on_tirar)
-	_lista.add_child(tirar)
+	MenuScaffold.pie(_lista).add_child(tirar)
 
 	_ficha(cebos)
 

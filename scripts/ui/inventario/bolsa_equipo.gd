@@ -54,9 +54,9 @@ func _preview_bolsa(vb: VBoxContainer) -> void:
 			_menu._note(vb, m.data.descripcion)
 		preload("res://scripts/ui/inventario/botin_inv.gd").poner(vb, m, _menu)   # (6d) el saco de las ruinas
 
-	vb.add_child(HSeparator.new())
-	MenuScaffold._TPastillasModal.pastilla(vb, "Soltar al suelo", _on_soltar, false)
-	_menu._note(vb, "Lo que sueltes queda en el suelo a tus pies; puedes recogerlo otra vez con [F].")
+	var pie: VBoxContainer = MenuScaffold.pie(vb)
+	MenuScaffold._TPastillasModal.pastilla(pie, "Soltar al suelo", _on_soltar, false)
+	_menu._note(pie, "Lo que sueltes queda en el suelo a tus pies; puedes recogerlo otra vez con [F].")
 
 
 func _on_soltar() -> void:
@@ -142,17 +142,17 @@ func _preview_mochila(vb: VBoxContainer) -> void:
 	if m.descripcion != "":
 		_menu._note(vb, m.descripcion)
 
-	vb.add_child(HSeparator.new())
-	_Suena.callar(MenuScaffold._TPastillasModal.pastilla(vb, "Quitar" if puesta else "Equipar", func():
+	var pie: VBoxContainer = MenuScaffold.pie(vb)
+	_Suena.callar(MenuScaffold._TPastillasModal.pastilla(pie, "Quitar" if puesta else "Equipar", func():
 		await Net.ficha.hacer("ficha.equipar_mochila", [null if puesta else m])   # (04/12) lo hace la sala
 		_Suena.equipo(null if puesta else m, m)
 		if not is_instance_valid(_menu) or not _menu.is_inside_tree():
 			return
 		_menu._rebuild(), not puesta, Game.en_pueblo()))
 	if not Game.en_pueblo():
-		_menu._note(vb, "El equipo solo se puede cambiar en el pueblo.")
+		_menu._note(pie, "El equipo solo se puede cambiar en el pueblo.")
 	if puesta:
-		_menu._note(vb, "Al quitarla os quedáis con el zurrón de serie (%d de carga)." % roundi(Game.ficha.base_capacity))
+		_menu._note(pie, "Al quitarla os quedáis con el zurrón de serie (%d de carga)." % roundi(Game.ficha.base_capacity))
 
 
 # --- HERRAMIENTAS: pico, hoz, hacha y caña. Del grupo, como la mochila. ---
@@ -259,9 +259,9 @@ func _preview_carbon(vb: VBoxContainer) -> void:
 	_menu._row(vb, "En total", _mmss(Lampara.duracion(m) * float(n)))
 	if m.data != null and m.data.descripcion != "":
 		_menu._note(vb, m.data.descripcion)
-	vb.add_child(HSeparator.new())
-	MenuScaffold._TPastillasModal.pastilla(vb, "Soltar al suelo", _on_soltar, false)
-	_menu._note(vb, "Lo que sueltes queda en el suelo a tus pies: es la forma de pasarle carbón a un "
+	var pie: VBoxContainer = MenuScaffold.pie(vb)
+	MenuScaffold._TPastillasModal.pastilla(pie, "Soltar al suelo", _on_soltar, false)
+	_menu._note(pie, "Lo que sueltes queda en el suelo a tus pies: es la forma de pasarle carbón a un "
 		+ "compañero. Se recoge otra vez con [F].")
 
 
@@ -277,8 +277,8 @@ func _preview_herramienta(vb: VBoxContainer) -> void:
 	if t.descripcion != "":
 		_menu._note(vb, t.descripcion)
 
-	vb.add_child(HSeparator.new())
-	_Suena.callar(MenuScaffold._TPastillasModal.pastilla(vb, "Quitar" if puesta else "Equipar", func():
+	var pie: VBoxContainer = MenuScaffold.pie(vb)
+	_Suena.callar(MenuScaffold._TPastillasModal.pastilla(pie, "Quitar" if puesta else "Equipar", func():
 		if puesta:
 			await Net.ficha.hacer("utiles.desequipar_herramienta", [int(t.tipo)])
 		else:
@@ -288,10 +288,10 @@ func _preview_herramienta(vb: VBoxContainer) -> void:
 			return
 		_menu._rebuild(), not puesta, Game.en_pueblo()))
 	if not Game.en_pueblo():
-		_menu._note(vb, "El equipo solo se puede cambiar en el pueblo.")
+		_menu._note(pie, "El equipo solo se puede cambiar en el pueblo.")
 	if puesta:
 		if t.es_cana():
-			_menu._note(vb, "Sin caña no puedes pescar: no hay una de serie a la que volver.")
+			_menu._note(pie, "Sin caña no puedes pescar: no hay una de serie a la que volver.")
 		else:
-			_menu._note(vb, "Al quitar%s vuelves a %s de serie, que no ayuda en nada."
+			_menu._note(pie, "Al quitar%s vuelves a %s de serie, que no ayuda en nada."
 				% ["la" if t.es_femenina() else "lo", t.con_articulo()])

@@ -179,12 +179,9 @@ func _tipo(d: Dictionary) -> String:
 # Los dos botones de la ficha: aprender la elegida y ascender, o ascender sin aprender nada (no te
 # quedas atascado si ninguna te convence o ninguna esta lista).
 func _botones(id: String) -> void:
-	var hueco := Control.new()
-	hueco.custom_minimum_size = Vector2(0, 14)
-	_content.add_child(hueco)
 	var acc := VBoxContainer.new()
 	acc.add_theme_constant_override("separation", 8)
-	_content.add_child(acc)
+	MenuScaffold.pie(_content).add_child(acc)
 	if id != "":
 		var b: Button = MenuScaffold._TPastillasModal.pastilla(acc, "Aprender y subir de nivel", _elegir.bind(id))
 		b.custom_minimum_size = Vector2(0, MenuScaffold._TRejillas.ALTO_BOTON)

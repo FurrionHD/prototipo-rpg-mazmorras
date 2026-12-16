@@ -261,7 +261,7 @@ func _detalle_encargo(e: Dictionary) -> void:
 		_aire(hogar._content, 6)
 		var acciones := HBoxContainer.new()
 		acciones.add_theme_constant_override("separation", 8)
-		hogar._content.add_child(acciones)
+		MenuScaffold.pie(hogar._content).add_child(acciones)
 		var traer: Button = MenuScaffold._TPastillasModal.pastilla(acciones, "Traer de vuelta", func():
 			Net.hogar.solicitar_traer_encargo(id)
 			hogar._aviso = "Vuelven a casa con lo que llevaban. Recógelo aquí mismo."
@@ -322,7 +322,7 @@ func _detalle_encargo(e: Dictionary) -> void:
 		MenuScaffold._TPiezasMenu.fila(hogar._content, "Pelearon", "%d veces  ·  el equipo vuelve gastado" % int(e["peleas"]))
 
 	_aire(hogar._content, 6)
-	MenuScaffold._TPastillasModal.pastilla(hogar._content, "Recoger", func():
+	MenuScaffold._TPastillasModal.pastilla(MenuScaffold.pie(hogar._content), "Recoger", func():
 		# De cliente el informe llega por _aviso_remoto: el botin lo reparte el host.
 		if Net._soy_cliente():
 			Net.hogar.solicitar_recoger_encargo(id)
@@ -992,9 +992,9 @@ func _build_encargo_pronostico(libres: Array) -> void:
 		aviso.text = pega
 		aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		aviso.add_theme_color_override("font_color", Color(0.90, 0.45, 0.40))
-		hogar._content.add_child(aviso)
+		MenuScaffold.pie(hogar._content).add_child(aviso)
 	_aire(hogar._content, 4)
-	MenuScaffold._TPastillasModal.pastilla(hogar._content, "Mandarlos", func():
+	MenuScaffold._TPastillasModal.pastilla(MenuScaffold.pie(hogar._content), "Mandarlos", func():
 		# LA SELECCION SE VACIA ANTES DE MANDAR. Mandar difunde el hogar y eso repinta el menu EN EL ACTO;
 		# con la seleccion todavia puesta, la purga veia a los que acaban de irse "ya no disponibles" y
 		# lo cantaba en rojo justo al darle a Mandar.
