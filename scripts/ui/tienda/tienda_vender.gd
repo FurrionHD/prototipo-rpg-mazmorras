@@ -394,7 +394,7 @@ func nombre_de(s: Dictionary) -> String:
 		return "Cristal de categoría %d (%s)" % [c.categoria, c.calidad_texto()]
 	if m is MaterialItem:
 		var mi := m as MaterialItem
-		return "%s (%s)" % [mi.nombre_mostrado(), mi.calidad_texto()]
+		return mi.con_estado(mi.nombre_mostrado())
 	if m is ConsumableData:
 		return (m as ConsumableData).nombre
 	return Game.escaparate.item_display_name(m)

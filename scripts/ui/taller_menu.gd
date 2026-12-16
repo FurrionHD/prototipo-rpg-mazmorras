@@ -521,7 +521,7 @@ static func montones_o_vacio(mat: MaterialData) -> Array:
 # para ver que falta.
 static func pieza_refino(sale: Resource, cal: int, tengo: int, por_uno: int, tooltip: String) -> Dictionary:
 	var salen: int = tengo / maxi(1, por_uno)
-	var p: Dictionary = pieza(sale, "x%d" % salen, tooltip, cal_txt(cal))
+	var p: Dictionary = pieza(sale, "x%d" % salen, tooltip, (sale as MaterialItem).calidad_texto() if sale is MaterialItem else cal_txt(cal))
 	p["tenue"] = salen <= 0
 	return p
 

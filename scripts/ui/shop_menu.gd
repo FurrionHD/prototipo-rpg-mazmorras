@@ -664,12 +664,13 @@ func ficha_objeto(vb: VBoxContainer, m: Resource, cantidad: int = 0) -> void:
 	elif m is MaterialItem:
 		var mi := m as MaterialItem
 		if mi.data != null:
-			MenuScaffold.titulo_item(vb, "%s (%s)" % [mi.nombre_mostrado(), mi.calidad_texto()],
+			MenuScaffold.titulo_item(vb, mi.con_estado(mi.nombre_mostrado()),
 				mi.data.color_rango(), mi.data.rango_intensidad())
 		MenuScaffold._TPastillasModal.banner_item(vb, mi, pie, "Combustible" if _es_combustible(mi) else "Material")
 		if mi.data != null:
 			row(vb, "Material", mi.data.resumen())
-		row(vb, "Calidad", mi.calidad_texto())
+		if mi.calidad_texto() != "":
+			row(vb, "Calidad", mi.calidad_texto())
 		row(vb, "Peso", MaterialData.texto_peso(mi.peso()))
 		if mi.data != null and mi.data.descripcion != "":
 			note(vb, mi.data.descripcion)
@@ -1033,7 +1034,7 @@ func _preview_pack(vb: VBoxContainer) -> void:
 	for c in (vb.get_child(vb.get_child_count() - 1) as Node).get_children():
 		if c is CeldaObjeto:
 			(c as CeldaObjeto).item_rect_changed.connect((c as CeldaObjeto).queue_redraw)
-	note(vb, "El bastón y la varita no entran: la magia te la pagas tú.")
+	note(vb, "El bastón y la varita no entran: los hechizos te los pagas tú.")
 	vb.add_child(HSeparator.new())
 	var visto: Array = objetos[_pack_obj]
 	ficha_objeto(vb, visto[0], int(visto[1]))

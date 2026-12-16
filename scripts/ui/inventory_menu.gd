@@ -609,7 +609,7 @@ func _nombre_item(it: Resource) -> String:
 		var m := it as MaterialItem
 		# nombre_mostrado() lleva ya la talla y la corona del record; en todo lo que no es pescado
 		# devuelve el nombre a secas.
-		return "%s\n(%s)" % [m.nombre_mostrado(), m.calidad_texto()]
+		return m.con_estado(m.nombre_mostrado(), "\n")
 	if it is ConsumableData:
 		return (it as ConsumableData).nombre
 	return "?"

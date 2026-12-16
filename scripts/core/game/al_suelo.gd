@@ -148,7 +148,7 @@ func _nombre_item(item: Resource) -> String:
 		return "Cristal de categoría %d (%s)" % [c.categoria, c.calidad_texto()]
 	if item is MaterialItem:
 		var m := item as MaterialItem
-		return "%s (%s)" % [m.nombre(), m.calidad_texto()]
+		return m.con_estado(m.nombre())
 	if item is ConsumableData:
 		return (item as ConsumableData).nombre
 	return "?"

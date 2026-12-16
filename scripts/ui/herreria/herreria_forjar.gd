@@ -400,7 +400,7 @@ static func auto_sel(armazon, mat: MaterialData, necesita: int, mejor_primero: b
 # UN INGREDIENTE en su columna: su celda, "puestas / necesita" y una fila de contador por calidad.
 # 'repintar' se llama al cambiar un contador (no a cada tecla: ver MenuScaffold._TRejillas.stepper).
 static func ingrediente(armazon, vb: VBoxContainer, mat: MaterialData, sel: Dictionary, necesita: int,
-		repintar: Callable) -> void:
+		repintar: Callable, piezas_de_sobra := Callable()) -> void:
 	var puestas: int = Game.forja.uds_seleccion(sel)
 	var fila := HBoxContainer.new()
 	fila.add_theme_constant_override("separation", 8)
@@ -427,7 +427,10 @@ static func ingrediente(armazon, vb: VBoxContainer, mat: MaterialData, sel: Dict
 		var partes: PackedStringArray = []
 		if puestas > gastadas:
 			partes.append("se gastan %d unidades y el resto se queda en el hogar" % gastadas)
-		if sobra > 0:
+		if sobra > 0 and piezas_de_sobra.is_valid():   # la municion: 1 dañado o 1 normal (municion_taller)
+			for c in piezas_de_sobra.call(sobra):
+				partes.append("del recorte vuelve 1 lingote %s" % armazon.cal_txt(int(c)).to_lower())
+		elif sobra > 0:
 			partes.append("sobran %d unidades del recorte: vuelven como material dañado" % sobra)
 		if not partes.is_empty():
 			armazon.note(vb, "; ".join(partes) + ".")

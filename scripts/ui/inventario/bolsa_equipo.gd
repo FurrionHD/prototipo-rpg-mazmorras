@@ -47,7 +47,8 @@ func _preview_bolsa(vb: VBoxContainer) -> void:
 		var m := modelo as MaterialItem
 		if m.data != null:
 			_menu._row(vb, "Material", m.data.resumen())
-		_menu._row(vb, "Calidad", m.calidad_texto())
+		if m.calidad_texto() != "":
+			_menu._row(vb, "Calidad", m.calidad_texto())
 		_menu._row(vb, "Valor estimado", "%d  (total %d)" % [m.valor_estimado(), m.valor_estimado() * n])
 		_menu._row(vb, "Peso", "%s  (total %s)" % [MaterialData.texto_peso(m.peso()), MaterialData.texto_peso(m.peso() * n)])
 		if m.data != null and m.data.descripcion != "":

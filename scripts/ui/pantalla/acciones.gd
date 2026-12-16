@@ -405,7 +405,7 @@ func _recoger_flechas() -> void:
 			var en: Combatant = d.get("en")
 			var dur: float = en.dureza if en != null else MunicionData.dureza_suelo(PisoVivo.numero_de(_pantalla))
 			var rompe: float = en.rompe_flechas if en != null else 0.0
-			if randf() < md.prob_romper(int(d["cal"]), dur, rompe):
+			if randf() < md.prob_romper(dur, rompe):
 				rotas += 1
 				continue
 			var pos: Vector2 = Vector2(d.get("pos", Vector2.INF))

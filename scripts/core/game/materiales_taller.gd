@@ -871,28 +871,9 @@ func _gastar_tablon_municion(lingote: MaterialData) -> bool:
 			return true
 	return false
 
-# FABRICAR MUNICION en el carpintero: cada tanda gasta 1 lingote de esta calidad y 1 tablon de su banda, y da
-# Forge.MUNICION_POR_TANDA flechas (o virotes) de la calidad del lingote. La Carpinteria puede subirles un
-# escalon, como en cualquier refinado. Devuelve las TANDAS hechas.
-func fabricar_municion(lingote: MaterialData, cal: int, veces: int, arma: int) -> int:
-	var destino: MunicionData = municion_de(lingote, arma)
-	if destino == null or veces <= 0:
-		return 0
-	var n: int = mini(veces, mini(Game.mejora.items_calidad_en_hogar(lingote, cal), tablones_para_municion(lingote)))
-	var prob: float = Forge.prob_subir_calidad(carpinteria_activa())
-	var por_tanda: int = int(Forge.MUNICION_POR_TANDA.get(arma, 10))
-	for _k in range(n):
-		_consumir_items_calidad(lingote, cal, 1)
-		_gastar_tablon_municion(lingote)
-		var cal_final: int = MaterialItem.subir_calidad(cal) if randf() < prob else cal
-		Game.baul.anadir_de(destino, cal_final, por_tanda)
-		Game.carpinteria_exp += Game.desarrollos._puntos_oficio("carpinteria", lingote.tier)
-	if n > 0:
-		descubrir(destino)
-	var tab: MaterialData = tablon_para_municion(lingote)
-	print("[carpintero] %d x %s + %d x %s -> %d x %s" % [n, lingote.nombre, n, tab.nombre if tab else "?",
-		n * por_tanda, destino.nombre])
-	return n
+# FABRICAR MUNICION en el carpintero: ver municion_taller.gd. sel = {calidad: cuantos lingotes}. Devuelve las TANDAS.
+func fabricar_municion(lingote: MaterialData, sel: Dictionary, arma: int) -> int:
+	return preload("res://scripts/core/game/municion_taller.gd").fabricar(lingote, sel, arma)
 
 # Trenza cuerdas de ESTE curtido (cualquier banda: de un curtido +1 sale la cuerda +1).
 func hacer_cuerda(curtido: MaterialData, cal: int, veces: int) -> int:

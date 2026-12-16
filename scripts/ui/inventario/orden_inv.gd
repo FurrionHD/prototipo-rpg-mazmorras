@@ -81,7 +81,7 @@ func _criterios_orden() -> Array:
 				{"nombre": "Rareza", "campo": "rareza"},
 				{"nombre": "Tier", "campo": "tier"},
 				{"nombre": "Mejoras", "campo": "mejoras"},
-				{"nombre": "Ataque", "campo": "ataque"},
+				{"nombre": "Ataque físico", "campo": "ataque"},
 				{"nombre": "Velocidad", "campo": "velocidad"},
 				{"nombre": "Durabilidad", "campo": "durabilidad"},
 				{"nombre": "Nombre", "campo": "nombre"}]
@@ -90,7 +90,7 @@ func _criterios_orden() -> Array:
 				{"nombre": "Rareza", "campo": "rareza"},
 				{"nombre": "Tier", "campo": "tier"},
 				{"nombre": "Mejoras", "campo": "mejoras"},
-				{"nombre": "Defensa", "campo": "defensa"},
+				{"nombre": "Defensa física", "campo": "defensa"},
 				{"nombre": "Reducción", "campo": "reduccion"},
 				{"nombre": "Velocidad", "campo": "velocidad"},
 				{"nombre": "Durabilidad", "campo": "durabilidad"},

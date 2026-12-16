@@ -158,7 +158,7 @@ func _elegir_municion(ab: AbilityData) -> void:
 		var md: MunicionData = fila["md"]
 		var b := TooltipButton.new()
 		b.text = "%s  ×%d  (+%d %% de daño)" % [md.nombre, int(fila["n"]), roundi(md.dano_bonus * 100.0)]
-		b.tooltip_text = "Carga hasta %d. Se cargan primero las de mejor calidad.\n\n%s" % [ab.cargar_municion, md.descripcion]
+		b.tooltip_text = "Carga hasta %d.\n\n%s" % [ab.cargar_municion, md.descripcion]
 		b.pressed.connect(_cargar.bind(ab, md))
 		_pantalla.submenus._celda_submenu(b)
 		grid.add_child(b)

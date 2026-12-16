@@ -6,7 +6,7 @@
 #    - HEBILLAS:  N lingotes                       -> 1 juego de hebillas (mochilas y armadura de cuero).
 #    - TABLONES:  N maderas                        -> 1 tablon (el mango de las armas).
 #    - CARBONERA: N maderas                        -> 1 carbon (el combustible del farolillo).
-#    - FLECHAS / VIROTES (02/10): 1 lingote + 1 tablon -> una tanda de municion de ese metal (carpintero).
+#    - FLECHAS / VIROTES (02/10): 2 unidades de lingote + 1 tablon (herreria_municion.gd) -> una tanda de municion de ese metal (carpintero).
 #
 #  LA REJILLA SON LOS MONTONES, uno por material Y CALIDAD, como en el baul, y la celda pinta LO QUE
 #  SALE. Sustituye al selector de dos niveles (gama y veta) y a la lista de filas con su boton: con una
@@ -17,6 +17,7 @@
 # ============================================================
 extends RefCounted
 
+const _Municion = preload("res://scripts/ui/herreria/herreria_municion.gd")
 const AnimSalida = preload("res://scripts/ui/taller/anim_salida.gd")
 
 enum Que { FUNDIR, CHAPAS, HEBILLAS, TABLONES, CARBON, FLECHAS, VIROTES }
@@ -36,10 +37,12 @@ var _tier: int = 0
 # cambiar de celda).
 var _cant: int = 1
 var _cant_de: String = ""
+var _municion = null   # la ficha de las flechas y los virotes (herreria_municion.gd)
 
 
 func _init(armazon) -> void:
 	t = armazon
+	_municion = _Municion.new(self)
 
 
 # ============================================================
@@ -81,9 +84,9 @@ func build(que: int) -> void:
 		# EL DIBUJO ES LO QUE VA A SALIR, no lo que metes. La CALIDAD va escrita en la esquina y no solo
 		# en el color: hay hasta cuatro montones del mismo material y pulsar el que no era gasta del bueno.
 		piezas.append(t.pieza_refino(m["sale"], int(m["cal"]), int(m["tengo"]), int(m["por_uno"]),
-			"%s (%s)  ·  de %s  ·  tienes %d" % [(m["destino"] as MaterialData).nombre,
-				t.cal_txt(int(m["cal"])), (m["mat"] as MaterialData).nombre, int(m["tengo"])]))
-	t.grid_detail(piezas, func(vb: VBoxContainer) -> void: _ficha(vb, que), _vacio(que))
+			"%s  ·  de %s  ·  tienes %d" % [(m["sale"] as MaterialItem).con_estado((m["destino"] as MaterialData).nombre),
+				(m["mat"] as MaterialData).nombre, int(m.get("lingotes", m["tengo"]))]))
+	t.grid_detail(piezas, func(vb: VBoxContainer) -> void: _municion.ficha(vb, que) if _es_municion(que) else _ficha(vb, que), _vacio(que))
 
 
 func _contador(que: int, montones: Array) -> String:
@@ -93,7 +96,7 @@ func _contador(que: int, montones: Array) -> String:
 		return "" if trozos == 0 else "Carbón: %s de luz" % _mmss(Game.utiles.luz_total_restante() - Game.lampara_llama)
 	var total: int = 0
 	for m in montones:
-		total += int(m["tengo"])
+		total += int(m.get("lingotes", m["tengo"]))
 	if total <= 0:
 		return ""
 	match que:
@@ -145,6 +148,8 @@ func _recoger(que: int) -> Array:
 				var origen: MaterialData = fila["mineral"] if que == Que.FUNDIR else fila["lingote"]
 				var clave: String = {Que.FUNDIR: "lingote", Que.CHAPAS: "chapa"}.get(que, "hebillas")
 				pares.append([origen, fila[clave]])
+	if _es_municion(que):
+		return _Municion.montones(pares)
 	var por_uno: int = _por_uno(que)
 	var out: Array = []
 	for par in pares:
@@ -168,7 +173,6 @@ static func _por_uno(que: int) -> int:
 		Que.HEBILLAS: return Forge.LINGOTE_POR_HEBILLAS
 		Que.TABLONES: return Forge.MADERA_POR_TABLON
 		Que.CARBON: return Forge.MADERA_POR_CARBON
-		Que.FLECHAS, Que.VIROTES: return 1
 		_: return Forge.MINERAL_POR_LINGOTE
 
 
@@ -200,10 +204,6 @@ func _ficha(vb: VBoxContainer, que: int) -> void:
 	var por_uno: int = int(s["por_uno"])
 	var tengo: int = int(s["tengo"])
 	var salen: int = tengo / maxi(1, por_uno)
-	# La MUNICION gasta ademas un tablon por tanda: lo que no llegue de tablones tambien frena.
-	var tablones: int = Game.materiales_taller.tablones_para_municion(origen) if _es_municion(que) else 0
-	if _es_municion(que):
-		salen = mini(salen, tablones / Forge.TABLON_POR_TANDA)
 
 	MenuScaffold.titulo_item(vb, "%s (%s)" % [destino.nombre, t.cal_txt(cal)], IconoItem.color_escala(destino))
 	MenuScaffold._TPastillasModal.banner_item(vb, MaterialItem.crear(destino, cal), "", "Tier %d" % int(destino.tier))
@@ -211,14 +211,6 @@ func _ficha(vb: VBoxContainer, que: int) -> void:
 	t.row(vb, "De", "%s (%s)" % [origen.nombre, t.cal_txt(cal)])
 	t.row(vb, "Hacen falta", "%d por cada uno" % por_uno)
 	t.row(vb, "Tienes", "%d  ·  dan para %d" % [tengo, salen], t.VERDE if salen > 0 else t.ROJO)
-	if _es_municion(que):
-		var mun: MunicionData = destino as MunicionData
-		var tab: MaterialData = Game.materiales_taller.tablon_para_municion(origen)
-		t.row(vb, "Y además", "%d × %s por tanda  ·  tienes %d" % [Forge.TABLON_POR_TANDA,
-			tab.nombre.to_lower() if tab else "tablón", tablones], t.VERDE if tablones > 0 else t.ROJO)
-		t.row(vb, "Salen", "%d por tanda" % int(Forge.MUNICION_POR_TANDA.get(_arma_de(que), 1)))
-		if mun != null:
-			t.row(vb, "Daño", "+%d %% por disparo" % roundi(mun.dano_bonus * 100.0))
 	if que == Que.CARBON:
 		# LA DURACION ES DE ESTA CALIDAD, no la base: el mismo carbon dura mas si es intacto.
 		t.row(vb, "Llama", "%s por carbón" % _mmss(Lampara.duracion_de(destino, cal)))
@@ -239,8 +231,6 @@ func _nota(que: int, por_uno: int) -> String:
 			return "El tablón es el mango del arma; la madera cruda no va directa a la forja. Solo la Carpintería puede regalarte un escalón."
 		Que.CARBON:
 			return "Cuanto más densa la madera, más rato aguanta la brasa. El carbón no va al almacén: va con el farolillo, y no pesa."
-		Que.FLECHAS, Que.VIROTES:
-			return "Se ponen con la habilidad Cargar. Cuanto mejor el metal, más daño infligen y menos se rompen al clavarse; las que no se rompen se pueden recoger tras la pelea."
 		_:
 			return "%d minerales de la misma calidad dan un lingote de esa calidad: juntando dañados no sale un normal. Solo la Herrería puede regalarte un escalón." % por_uno
 
@@ -255,7 +245,7 @@ func _en_el_almacen(vb: VBoxContainer, destino: MaterialData) -> void:
 	vb.add_child(HSeparator.new())
 	MenuScaffold.titulo(vb, "YA TIENES", 13)
 	if hay.is_empty():
-		t.note(vb, "Ningún %s todavía." % destino.nombre.to_lower())
+		t.note(vb, preload("res://scripts/ui/taller/ninguno.gd").frase(destino.nombre))
 		return
 	var fila := HBoxContainer.new()
 	fila.add_theme_constant_override("separation", 6)
@@ -293,7 +283,7 @@ func _pie(que: int, s: Dictionary, salen: int) -> void:
 	var total := Label.new()
 	total.add_theme_font_size_override("font_size", 15)
 	var refrescar := func(n: int) -> void:
-		total.text = "Salen %d  ·  gastas %d" % [n * _sale_por_tanda(que), n * int(s["por_uno"])]
+		total.text = "Salen %d  ·  gastas %d" % [n, n * int(s["por_uno"])]
 		total.add_theme_color_override("font_color", t.AMBAR)
 
 	var fila := HBoxContainer.new()
@@ -314,15 +304,7 @@ func _pie(que: int, s: Dictionary, salen: int) -> void:
 	vb.add_child(fila)
 	refrescar.call(_cant)
 	vb.add_child(total)
-	# El tope de las tandas tambien lo ponen los tablones (municion).
-	if _es_municion(que):
-		salen = mini(salen, Game.materiales_taller.tablones_para_municion(s["mat"] as MaterialData))
 	MenuScaffold._TPastillasModal.pastilla(vb, _verbo(que), func() -> void: refinar(que, s), true, salen > 0).set_meta(&"sonido_menu", "")
-
-
-# Cuantas piezas salen por tanda: una en los refinados, un puñado en la municion.
-static func _sale_por_tanda(que: int) -> int:
-	return int(Forge.MUNICION_POR_TANDA.get(_arma_de(que), 1)) if _es_municion(que) else 1
 
 
 static func _verbo(que: int) -> String:
@@ -346,7 +328,6 @@ func refinar(que: int, s: Dictionary) -> void:
 		Que.HEBILLAS: n = await Net.ficha.hacer("materiales_taller.hacer_hebillas", [origen, cal, veces])
 		Que.TABLONES: n = await Net.ficha.hacer("materiales_taller.aserrar", [origen, cal, veces])
 		Que.CARBON: n = await Net.ficha.hacer("materiales_taller.carbonizar", [origen, cal, veces])
-		Que.FLECHAS, Que.VIROTES: n = (await Net.ficha.hacer("materiales_taller.fabricar_municion", [origen, cal, veces, _arma_de(que)])) * _sale_por_tanda(que)
 		_: n = await Net.ficha.hacer("materiales_taller.fundir", [origen, cal, veces])
 	if not is_instance_valid(t) or not t.is_inside_tree():   # se cerro mientras contestaba la sala: ya esta hecho
 		return

@@ -184,7 +184,7 @@ func _preview_armadura(vb: VBoxContainer) -> void:
 	_menu._banner(vb, a, 0, ARMOR_SLOT_LABELS[clampi(int(a.slot), 0, 4)])
 	_menu._row(vb, "Ranura", ARMOR_SLOT_LABELS[clampi(int(a.slot), 0, 4)])
 	_menu._row(vb, "Tipo", Mod._TFiltrosInv.ARMOR_TIPO_LABELS[clampi(int(a.tipo), 0, Mod._TFiltrosInv.ARMOR_TIPO_LABELS.size() - 1)])
-	_menu._row(vb, "Defensa base", "%.2f" % (a.defensa_base * a.motion_def))
+	_menu._row(vb, "Defensa física base", "%.2f" % (a.defensa_base * a.motion_def))
 	_menu._row(vb, "Reducción de daño", "%.0f%%" % (a.reduccion * 100.0))
 	_menu._row(vb, "Velocidad", "×%.2f" % a.velocidad_mult)
 	_menu._row(vb, "Durabilidad", Game.desgaste.durabilidad_txt_item(a), Game.desgaste.durabilidad_color(a))

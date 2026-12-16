@@ -327,7 +327,7 @@ func _ingrediente(vb: VBoxContainer, i: int, mat: MaterialData, necesita: int) -
 		var r := HBoxContainer.new()
 		r.add_theme_constant_override("separation", 6)
 		var lab := Label.new()
-		lab.text = "%s (%d)" % [t.cal_txt(ci), disp]
+		lab.text = "%s (%d)" % ["Tienes" if mat.sin_estado() else t.cal_txt(ci), disp]
 		lab.custom_minimum_size = Vector2(88, 0)
 		lab.add_theme_color_override("font_color", MaterialItem.crear(mat, ci).color())
 		r.add_child(lab)

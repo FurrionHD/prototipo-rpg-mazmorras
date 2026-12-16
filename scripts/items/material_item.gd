@@ -36,7 +36,7 @@ enum Calidad { INTACTO, NORMAL, DANADO, ROTO, PURO }
 static func crear(d: MaterialData, c: Calidad = Calidad.NORMAL) -> MaterialItem:
 	var m := MaterialItem.new()
 	m.data = d
-	m.calidad = c
+	m.calidad = Calidad.NORMAL if d != null and d.sin_estado() else c
 	return m
 
 
@@ -67,7 +67,16 @@ func nombre() -> String:
 	return data.nombre if data != null else "Material"
 
 
+# "Cobre (Intacto)", o el nombre a secas si no tiene estado (MaterialData.sin_estado).
+func con_estado(texto: String, entre: String = " ") -> String:
+	var e: String = calidad_texto()
+	return texto if e == "" else "%s%s(%s)" % [texto, entre, e]
+
+
+# "" si no tiene estado: quien lo pinte en una fila, que la salte.
 func calidad_texto() -> String:
+	if data != null and data.sin_estado():
+		return ""
 	match calidad:
 		Calidad.PURO: return "Puro"
 		Calidad.INTACTO: return "Intacto"

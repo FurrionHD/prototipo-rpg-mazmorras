@@ -113,7 +113,7 @@ func test_vender_cristales_de_uno_en_uno() -> void:
 	igual(Game.bolsa_pesca.cristales_en_bolsa(4, Cristal.Calidad.INTACTO), 1, "queda 1")
 
 
-func test_municion_mejor_primero_y_devolver() -> void:
+func test_municion_sin_estado_y_devolver() -> void:
 	_limpio()
 	var md: MaterialData = load(FLECHA)
 	if not cierto(md is MunicionData, "la flecha es municion"):
@@ -125,10 +125,11 @@ func test_municion_mejor_primero_y_devolver() -> void:
 	igual(en.size(), 1, "una clase de municion")
 	igual(int(en[0]["n"]), 3, "con 3")
 	var cals: Array = Game.consumo.sacar_municion_de_bolsa(md, 2)
-	igual(cals, [I, N], "saca la mejor primero (intacta, normal)")
-	igual(Game.bolsa_pesca.en_bolsa(md), 1, "queda la dañada")
-	Game.consumo.devolver_municion_a_bolsa([[md, I], [md, I]])
-	igual(Game.bolsa_pesca.en_bolsa(md, I), 2, "vuelven 2 intactas")
+	igual(cals, [N, N], "sin estado: las dos salen iguales (16/12)")
+	igual(Game.bolsa_pesca.en_bolsa(md), 1, "queda una")
+	Game.consumo.devolver_municion_a_bolsa([[md, I], [md, D]])
+	igual(Game.bolsa_pesca.en_bolsa(md), 3, "vuelven las dos a la misma pila")
+	igual(Game.bolsa.montones().size(), 1, "una sola carta por metal")
 
 
 func test_farolillo_quema_un_trozo_de_la_carbonera() -> void:

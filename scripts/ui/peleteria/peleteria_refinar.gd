@@ -234,7 +234,7 @@ func _ficha(vb: VBoxContainer, modo: int) -> void:
 		Modo.CUERDAS:
 			t.note(vb, "La cuerda del arco y la ballesta. Con la del cuero base se fabrican; las de los cueros mejores son las que piden sus mejoras.")
 		Modo.HILAR:
-			t.note(vb, "La tela de la armadura de los magos: poca defensa contra golpes y mucha contra la magia. Con la tela base se cose; las de las plantas mejores son las que piden sus mejoras.")
+			t.note(vb, "La tela de la armadura de los magos: poca Defensa física y mucha Defensa mágica. Con la tela base se cose; las de las plantas mejores son las que piden sus mejoras.")
 		_:
 			t.note(vb, "Las calidades no se mezclan: juntando pieles rotas no sale una buena. Solo la Peletería puede regalarte un escalón.")
 
@@ -253,7 +253,7 @@ func _en_el_almacen(vb: VBoxContainer, destino: MaterialData) -> void:
 	vb.add_child(HSeparator.new())
 	MenuScaffold.titulo(vb, "YA TIENES", 13)
 	if hay.is_empty():
-		t.note(vb, "Ningún %s todavía." % destino.nombre.to_lower())
+		t.note(vb, preload("res://scripts/ui/taller/ninguno.gd").frase(destino.nombre))
 		return
 	var fila := HBoxContainer.new()
 	fila.add_theme_constant_override("separation", 6)

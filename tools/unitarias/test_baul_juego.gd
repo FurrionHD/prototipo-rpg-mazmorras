@@ -91,10 +91,10 @@ func test_vender_desde_casa() -> void:
 
 func test_vender_desde_la_bolsa() -> void:
 	_limpio()
-	_a_bolsa(AJO, D, 4)
-	var modelo := MaterialItem.crear(load(AJO), D)
+	_a_bolsa(ACERO, D, 4)
+	var modelo := MaterialItem.crear(load(ACERO), D)
 	cierto(Game.tienda.vender_item(modelo, 1) > 0, "vende uno de la bolsa")
-	igual(Game.bolsa_pesca.en_bolsa(load(AJO), D), 3, "quedan 3")
+	igual(Game.bolsa_pesca.en_bolsa(load(ACERO), D), 3, "quedan 3")
 
 
 func test_recuento_de_talleres_con_y_sin_cache() -> void:

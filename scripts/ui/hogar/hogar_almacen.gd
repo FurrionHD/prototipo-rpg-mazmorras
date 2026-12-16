@@ -660,7 +660,8 @@ func _filas(m: Resource) -> Array:
 	var out: Array = []
 	if m is MaterialItem:
 		var mi := m as MaterialItem
-		out.append(["Calidad", mi.calidad_texto()])
+		if mi.calidad_texto() != "":
+			out.append(["Calidad", mi.calidad_texto()])
 		out.append(["Peso", "%s cada uno" % MaterialData.texto_peso(mi.peso())])
 		return out
 	if m is ConsumableData:

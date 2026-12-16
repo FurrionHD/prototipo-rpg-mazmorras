@@ -45,7 +45,7 @@ static func talla(cm: float) -> float:
 static func clave_de(cosa: Resource) -> String:
 	if cosa is MaterialItem:
 		var m := cosa as MaterialItem
-		return "m|%s|%d|%d" % [String(m.data.id) if m.data != null else "", int(m.calidad), roundi(talla(m.cm) * 10.0)]
+		return clave_mat(m.data, int(m.calidad), m.cm)
 	if cosa is Cristal:
 		var c := cosa as Cristal
 		return "c|%d|%d" % [c.categoria, int(c.calidad)]
@@ -73,6 +73,8 @@ static func agrupar(items: Array) -> Array:
 
 
 static func clave_mat(data: MaterialData, calidad: int, cm: float = 0.0) -> String:
+	if data != null and data.sin_estado():
+		calidad = MaterialItem.Calidad.NORMAL   # (16/12) las flechas de antes, con su estado, se juntan en una pila
 	return "m|%s|%d|%d" % [String(data.id) if data != null else "", calidad, roundi(talla(cm) * 10.0)]
 
 

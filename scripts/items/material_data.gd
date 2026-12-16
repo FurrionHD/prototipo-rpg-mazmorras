@@ -440,6 +440,13 @@ static func _indice_fases() -> Dictionary:
 
 
 # Los NUMEROS visibles salen de aqui, no de la descripcion.
+# SIN ESTADO (16/12, el jefe): lo que siempre sale igual no dice «(Normal)» en ningun sitio y se apila junto. Municion, runas,
+# botin sellado, pescado y la comida que se COMPRA hecha (la despensa sin exigencia; la sal o el puerro se recolectan y si
+# tienen). El estado solo cuenta en los materiales que se sacan con un minijuego o se refinan.
+func sin_estado() -> bool:
+	return tipo in [Tipo.MUNICION, Tipo.RUNA, Tipo.BOTIN, Tipo.PESCADO] or (tipo == Tipo.DESPENSA and exigencia <= 0.0)
+
+
 func resumen() -> String:
 	var partes: PackedStringArray = [
 		"%s · %s · grado %d" % [familia_texto(), tipo_texto(), tier],

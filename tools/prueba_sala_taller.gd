@@ -86,7 +86,7 @@ func _refinar() -> void:
 	await _hago("trenzar cuerda", "hacer_cuerda", [_primero(mt.cueros_forja(), func(m): return mt.cuerda_de(m) != null), cal, 2])
 	await _hago("hilar", "hilar", [cal, 2, _primero(todos, func(m): return mt.tela_de(m) != null)])
 	var ling: MaterialData = _primero(mt.lingotes_forja(), func(m): return mt.municion_de(m, WeaponData.Tipo.ARCO) != null and mt.tablones_para_municion(m) > 0)
-	await _hago("hacer flechas", "fabricar_municion", [ling, cal, 1, WeaponData.Tipo.ARCO])
+	await _hago("hacer flechas", "fabricar_municion", [ling, {cal: 1}, WeaponData.Tipo.ARCO])
 	var casa: int = Game.baul.total()
 	_ok(int(await Net.ficha.hacer("materiales_taller.aserrar", [_primero(mt.maderas_forja(), func(m): return mt.tablon_de(m) != null), cal, 999999])) == 0
 		or Game.baul.total() >= 0, "pedir una barbaridad no rompe nada")
