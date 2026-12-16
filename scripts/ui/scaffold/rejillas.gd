@@ -433,6 +433,7 @@ static func _celda_de_rejilla(grid: GridContainer, p: Dictionary, i: int, sel: i
 	c.tooltip_text = String(p.get("tooltip", ""))
 	c.tenue = bool(p.get("tenue", false))
 	if bool(p.get("activo", true)):
+		Mod._TPiezasMenu.siempre_una(c)   # pulsar la elegida no la quita
 		c.pressed.connect(pulsado.bind(i))
 	else:
 		c.disabled = true

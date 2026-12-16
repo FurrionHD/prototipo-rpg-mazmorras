@@ -13,6 +13,8 @@ extends RefCounted
 const Mejoras = preload("res://scripts/core/mejoras.gd")
 const BasicoArbol = preload("res://scripts/core/basico_arbol.gd")
 const NodoMejora = preload("res://scripts/items/nodo_mejora.gd")
+const _Arrastre = preload("res://scripts/ui/arbol/arrastre_arbol.gd")   # rueda = arriba/abajo; de lado, arrastrando
+var _vista: Array = []   # [fila abierta, scroll de lado]: elegir un nodo no te mueve el arbol
 
 const AMBAR := Color(0.95, 0.72, 0.36)
 const VERDE := Color(0.55, 0.85, 0.55)
@@ -114,6 +116,8 @@ func pintar(lista: VBoxContainer, content: VBoxContainer, pj: PersonajeData, fic
 		filas.append(["basico", null])
 	for f in fichas:
 		filas.append([String(f.resource_path), f])
+	if fila_sel == "":   # recien abierto: otra vez centrado en lo ultimo que has mejorado
+		_vista = []
 	if not filas.any(func(x): return x[0] == fila_sel):
 		fila_sel = String(filas[0][0])
 		nodo_sel = &""
@@ -135,6 +139,7 @@ func pintar(lista: VBoxContainer, content: VBoxContainer, pj: PersonajeData, fic
 	lado.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	lado.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lista.add_child(lado)
+	_Arrastre.enganchar(lado)
 	var lienzo := Lienzo.new()
 	lienzo.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	lado.add_child(lienzo)
@@ -180,11 +185,15 @@ func pintar(lista: VBoxContainer, content: VBoxContainer, pj: PersonajeData, fic
 			for fi in fijos:
 				if is_instance_valid(fi[0]):
 					(fi[0] as Control).position.x = float(fi[1]) + v)
-	if _x_ultimo > 0.0 and ancho + MARGEN > disponible:
-		var objetivo: int = int(maxf(0.0, _x_ultimo - disponible * 0.5))
+	var abierta: String = "%s|%s" % [pj.uid, fila_sel]
+	var sigue: bool = not _vista.is_empty() and _vista[0] == abierta
+	if (sigue or _x_ultimo > 0.0) and ancho + MARGEN > disponible:
+		var objetivo: int = int(_vista[1]) if sigue else int(maxf(0.0, _x_ultimo - disponible * 0.5))
 		(func() -> void:
 			if is_instance_valid(lado):
 				lado.scroll_horizontal = objetivo).call_deferred()
+	_vista = [abierta, int(_vista[1]) if sigue else int(maxf(0.0, _x_ultimo - disponible * 0.5))]
+	lado.get_h_scroll_bar().value_changed.connect(func(v: float) -> void: _vista = [abierta, int(v)])
 	if fila_sel == "basico":
 		_pintar_ficha_basico(content, pj, arma)
 	elif elegida != null:
@@ -1106,9 +1115,11 @@ class NodoUI extends Control:
 			queue_redraw())
 
 	func _gui_input(ev: InputEvent) -> void:
-		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-			pulsado.emit()
+		# AL SOLTAR y sin haberse ido (16/12): si era un arrastre del arbol (arrastre_arbol.gd), no es un clic.
+		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
 			accept_event()
+			if not ev.pressed and not _Arrastre.hubo and Rect2(Vector2.ZERO, size).has_point(ev.position):
+				pulsado.emit()
 
 	func _draw() -> void:
 		var n: int = int(size.x / P)

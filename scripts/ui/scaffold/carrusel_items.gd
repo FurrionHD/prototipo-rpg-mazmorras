@@ -148,6 +148,7 @@ static func celda_item(grid: Node, texto: String, tam: Vector2, sel: bool, on_pi
 		color: Variant = null, intensidad: float = 0.0, activo: bool = true) -> Button:
 	var b := Button.new()
 	b.toggle_mode = true
+	Mod._TPiezasMenu.siempre_una(b)
 	b.button_pressed = sel
 	b.custom_minimum_size = tam
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL

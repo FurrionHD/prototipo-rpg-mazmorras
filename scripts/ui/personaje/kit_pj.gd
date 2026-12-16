@@ -149,6 +149,7 @@ func _celda_kit(grid: GridContainer, it: Resource, pos: int, es_ranura: bool, tx
 	c.custom_minimum_size = Vector2(0, 62)
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	c.toggle_mode = true
+	MenuScaffold._TPiezasMenu.siempre_una(c)
 	c.button_pressed = (idx == _menu._sel)
 	c.tooltip_text = txt if it != null else "Ranura libre  ·  arrastra una aquí"
 	c.pressed.connect(_menu._pick.bind(idx))
