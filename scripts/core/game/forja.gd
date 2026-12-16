@@ -52,9 +52,7 @@ func es_armadura_tela(base: Resource) -> bool:
 	return base is ArmorData and int((base as ArmorData).tipo) == ArmorData.Tipo.TELA
 
 
-# El score SOLO del material que se va a gastar (sin oficio ni metal), 0..1.5. Lo pinta el menu:
-# hay que sacarlo de aqui y no restandoselo al score final, porque score_final ya no es una suma
-# (el metal se capa en el techo del recolectado).
+# El score SOLO del material que se va a gastar (sin oficio), 0..1.5. Lo pinta el menu.
 func score_material_forja(base: Resource, metal: MaterialData, selecciones: Array) -> float:
 	var ings: Array = Game.materiales_taller.ingredientes_forja(base, metal)
 	var recortadas: Array = []
@@ -215,13 +213,12 @@ func forjar_tanda(base: Resource, metal: MaterialData, selecciones: Array, n: in
 	for i in ings.size():
 		gastos.append(recortar_seleccion(selecciones[i], int(ings[i]["uds"]) * piezas))
 	var herr: float = Forge.bonus_herreria(_oficio_forja_activo(base))
-	var bono_metal: float = Forge.bonus_metal(metal)
 	var out: Array = []
 	var devueltos: int = 0
 	var rarezas: PackedStringArray = []
 	for lote in lotes_de_seleccion(gastos, uds_pieza, piezas):
 		# La rareza de ESTA pieza, con la calidad de las unidades que le han tocado.
-		var rareza: int = Forge.tirar_rareza(Forge.score_final(score_uds(lote), herr, bono_metal))
+		var rareza: int = Forge.tirar_rareza(Forge.score_final(score_uds(lote), herr))
 		out.append(Game.objetos.crear_item(base, tier, rareza, {}))
 		rarezas.append(Upgrades.rareza_nombre(rareza))
 	for i in ings.size():
@@ -293,9 +290,9 @@ const MOCHILA_BASE := "res://resources/backpacks/mochila_basica.tres"
 func mochila_base() -> BackpackData:
 	return load(MOCHILA_BASE) as BackpackData
 
-func score_mochila(hebillas: MaterialData, sel_heb: Dictionary, sel_cor: Dictionary, sel_cue: Dictionary) -> float:
+func score_mochila(_hebillas: MaterialData, sel_heb: Dictionary, sel_cor: Dictionary, sel_cue: Dictionary) -> float:
 	return Forge.score_final(score_seleccion([sel_heb, sel_cor, sel_cue]),
-		Forge.bonus_herreria(Game.materiales_taller.peleteria_activa()), Forge.bonus_metal(hebillas))
+		Forge.bonus_herreria(Game.materiales_taller.peleteria_activa()))
 
 # La CORREA y el CUERO que pide una mochila salen del TIER de sus hebillas: la cadena entera de una
 # mochila T2 es de T2. Devuelven null si a ese tier todavia no le existe la pieza, y entonces esa
@@ -343,14 +340,13 @@ func fabricar_mochila_tanda(hebillas: MaterialData, sel_heb: Dictionary, sel_cor
 		return []
 	var tier: int = Forge.tier_de_metal(hebillas)
 	var bono: float = Forge.bonus_herreria(Game.materiales_taller.peleteria_activa())
-	var bono_metal: float = Forge.bonus_metal(hebillas)
 	var gastos: Array = []
 	for i in mats.size():
 		gastos.append(recortar_seleccion(sels[i], int(uds[i]) * piezas))
 	var out: Array = []
 	var rarezas: PackedStringArray = []
 	for lote in lotes_de_seleccion(gastos, uds, piezas):
-		var rareza: int = Forge.tirar_rareza(Forge.score_final(score_uds(lote), bono, bono_metal))
+		var rareza: int = Forge.tirar_rareza(Forge.score_final(score_uds(lote), bono))
 		out.append(Game.objetos.crear_item(mochila_base(), tier, rareza, {}))
 		rarezas.append(Upgrades.rareza_nombre(rareza))
 	for i in mats.size():
@@ -432,12 +428,10 @@ func tablon_de_herramienta(lingote: MaterialData) -> MaterialData:
 			return md
 	return null
 
-# El empujon del metal cuenta AQUI con la veta (bonus_metal_veta): la herramienta es lo unico que se
-# fabrica con sub-tier, asi que forjar con cobre profundo tiene que notarse tambien en la tirada, no
-# solo en los golpes que ahorra.
-func score_herramienta(lingote: MaterialData, sel_met: Dictionary, sel_tab: Dictionary) -> float:
+# La rareza de una herramienta: la calidad de lo que metes y la Herreria (la veta ya se nota en lo que ayuda y en los golpes).
+func score_herramienta(_lingote: MaterialData, sel_met: Dictionary, sel_tab: Dictionary) -> float:
 	return Forge.score_final(score_seleccion([sel_met, sel_tab]),
-		Forge.bonus_herreria(Game.materiales_taller.herreria_activa()), Forge.bonus_metal_veta(lingote))
+		Forge.bonus_herreria(Game.materiales_taller.herreria_activa()))
 
 
 # ¿Para cuantas herramientas llega lo elegido? (ver piezas_de_coste)
@@ -470,15 +464,13 @@ func fabricar_herramienta_tanda(tipo: int, lingote: MaterialData, sel_met: Dicti
 	# La BANDA es el sub-tier del mineral del que salio este lingote (su mejora_min).
 	var banda: int = int(lingote.mejora_min)
 	var bono: float = Forge.bonus_herreria(Game.materiales_taller.herreria_activa())
-	# Aqui SI cuenta la veta, que es lo unico que se fabrica con ella (ver Forge.bonus_metal_veta).
-	var bono_metal: float = Forge.bonus_metal_veta(lingote)
 	var gastos: Array = []
 	for i in mats.size():
 		gastos.append(recortar_seleccion(sels[i], int(uds[i]) * piezas))
 	var out: Array = []
 	var detalle: PackedStringArray = []
 	for lote in lotes_de_seleccion(gastos, uds, piezas):
-		var rareza: int = Forge.tirar_rareza(Forge.score_final(score_uds(lote), bono, bono_metal))
+		var rareza: int = Forge.tirar_rareza(Forge.score_final(score_uds(lote), bono))
 		var t: Resource = Game.objetos.crear_item(base, tier, rareza, {}, true, banda)
 		# La plantilla es la herramienta DE SERIE ("Hacha desafilada", "pesa mas de lo que corta"), y
 		# su nombre y su descripcion describen justo lo contrario de lo que acabas de forjar: sin

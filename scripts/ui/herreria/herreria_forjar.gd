@@ -278,7 +278,6 @@ func _oficio(base: Resource) -> float:
 
 func _rareza(vb: VBoxContainer, base: Resource, metal: MaterialData, piezas: int) -> void:
 	var oficio: float = _oficio(base)
-	var bono_metal: float = Forge.bonus_metal(metal)
 	if piezas > 1:
 		var materiales: Array = []
 		for lote in Game.mejora.lotes_forja(base, metal, _sel, piezas):
@@ -286,16 +285,13 @@ func _rareza(vb: VBoxContainer, base: Resource, metal: MaterialData, piezas: int
 		var tramos: Array = MenuScaffold._TRejillas.tramos_por_calidad(materiales, MAX_COLUMNAS_RAREZA)
 		if tramos.size() > 1:
 			MenuScaffold.titulo(vb, "PROBABILIDAD DE CADA RAREZA  ·  %d piezas, cada una con su material" % piezas, 13)
-			rejilla_rareza(t, vb, materiales, tramos, oficio, bono_metal)
+			rejilla_rareza(t, vb, materiales, tramos, oficio)
 			return
 	var material: float = Game.forja.score_material_forja(base, metal, _sel)
 	MenuScaffold.titulo(vb, "PROBABILIDAD DE CADA RAREZA%s" % (
 		"" if piezas <= 1 else "  ·  %d piezas con el mismo material" % piezas), 13)
-	var score: float = Forge.score_final(material, oficio, bono_metal)
-	# Lo que aporta el TIER solo se dice cuando aporta: casi siempre es cero (ver Forge.score_final).
-	var tier_pct: int = roundi((score - Forge.score_final(material, oficio, 0.0)) * 100.0)
-	t.note(vb, "Calidad del material %d %%%s" % [roundi(material * 100.0),
-		"" if tier_pct == 0 else "  +  tier %+d %%" % tier_pct])
+	var score: float = Forge.score_final(material, oficio)
+	t.note(vb, "Calidad del material %d %%" % roundi(material * 100.0))
 	var probs: Array = Forge.probs_rareza(score)
 	for i in probs.size():
 		var p: float = float(probs[i])
@@ -408,7 +404,7 @@ static func ingrediente(armazon, vb: VBoxContainer, mat: MaterialData, sel: Dict
 	var puestas: int = Game.forja.uds_seleccion(sel)
 	var fila := HBoxContainer.new()
 	fila.add_theme_constant_override("separation", 8)
-	MenuScaffold._TPastillasModal.celda_suelta(fila, mat, LADO_CELDA_ING, "T%d" % int(mat.tier))
+	MenuScaffold._TPastillasModal.celda_suelta(fila, mat, LADO_CELDA_ING)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 0)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -511,30 +507,22 @@ static func fila_autos(vb: VBoxContainer, cantidad: int, poner_cantidad: Callabl
 # La rejilla de una TANDA: una columna por tramo de piezas iguales, una fila por rareza. 'efectos'
 # (opcional) = lo que da cada rareza, en la ultima columna.
 static func rejilla_rareza(armazon, vb: VBoxContainer, materiales: Array, tramos: Array, oficio: float,
-		bono_metal: float, efectos: Array = [], cab_efecto: String = "") -> void:
+		efectos: Array = [], cab_efecto: String = "") -> void:
 	var corto: bool = tramos.size() > 6
 	var cabeceras: Array = []
 	var calidad: Array = []
-	var tier_pct: Array = []
-	var aporta: bool = false
 	var probs_col: Array = []
 	var sale: Dictionary = {}
 	for tramo in tramos:
 		var mat_c: float = float(materiales[int(tramo["i"])])
 		cabeceras.append(MenuScaffold._TRejillas.numeros_tramo(tramo))
 		calidad.append("%d %%" % roundi(mat_c * 100.0))
-		var p_t: int = roundi((Forge.score_final(mat_c, oficio, bono_metal)
-			- Forge.score_final(mat_c, oficio, 0.0)) * 100.0)
-		tier_pct.append("%+d %%" % p_t)
-		aporta = aporta or p_t != 0
-		var probs: Array = Forge.probs_rareza(Forge.score_final(mat_c, oficio, bono_metal))
+		var probs: Array = Forge.probs_rareza(Forge.score_final(mat_c, oficio))
 		probs_col.append(probs)
 		for i in probs.size():
 			if float(probs[i]) > 0.0:
 				sale[i] = true
 	var filas: Array = [{"etiqueta": "calidad", "color": armazon.GRIS, "valores": calidad}]
-	if aporta:
-		filas.append({"etiqueta": "tier", "color": armazon.GRIS, "valores": tier_pct})
 	var rarezas: Array = sale.keys()
 	rarezas.sort()
 	for r in rarezas:

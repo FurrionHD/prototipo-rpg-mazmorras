@@ -289,7 +289,7 @@ func _ingrediente(vb: VBoxContainer, i: int, mat: MaterialData, necesita: int) -
 	var puestas: int = Game.forja.uds_seleccion(sel)
 	var fila := HBoxContainer.new()
 	fila.add_theme_constant_override("separation", 8)
-	MenuScaffold._TPastillasModal.celda_suelta(fila, mat, LADO_CELDA_ING, "T%d" % int(mat.tier))
+	MenuScaffold._TPastillasModal.celda_suelta(fila, mat, LADO_CELDA_ING)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 0)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL

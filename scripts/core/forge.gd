@@ -120,49 +120,16 @@ const HERRERIA_DEV_MAX := 0.30
 static func prob_devolver_forja(factor: float) -> float:
 	return HERRERIA_DEV_MAX * clampf(factor, 0.0, 1.0)
 
-# El METAL tambien empuja la rareza: forjar con acero no solo sube el tier, ademas hace
-# mas probables las rarezas buenas. Un tocho de metal noble ya viene medio hecho.
-const BONUS_POR_TIER_METAL := 0.10   # T1 +0, T2 +0.10, T3 +0.20 al score
-
-# OJO: solo el TIER, no el sub-tier. En la FORJA de armas y armaduras no se puede fabricar con
-# sub-tiers (la lista solo ofrece la banda base, ver Game.materiales_taller.lingotes_conocidos): son material de
-# MEJORA. Donde SI se fabrica con veta es en las herramientas, y esas usan bonus_metal_veta.
-static func bonus_metal(lingote: MaterialData) -> float:
-	if lingote == null:
-		return 0.0
-	return BONUS_POR_TIER_METAL * float(maxi(1, lingote.tier) - 1)
-
-
-# El empujon del metal cuando la VETA tambien cuenta: las HERRAMIENTAS, el unico sitio donde se
-# forja con sub-tier. Cada veta vale un TERCIO de tier, asi que el cobre profundo se nota de verdad
-# pero no alcanza al hierro en bruto -- subir de tier tiene que seguir siendo el salto gordo.
+# (16/12, el jefe) NI EL TIER NI LA VETA DEL METAL EMPUJAN LA RAREZA, en nada de lo que se fabrica: el cobre para una pieza
+# de cobre vale lo mismo que el hierro para una de hierro. Sumaban con tope en el material intacto: con buen material no
+# servian de nada y en un tier alto dejaban llegar al tope metiendo todo dañado. Mandan la CALIDAD de lo que metes y el oficio.
 #
-# La veta ya se cobraba en lo que da la herramienta (afinidad y golpes ahorrados, ver
-# Upgrades.tool_mods); esto es lo otro que pedia el material bueno: que la tirada de rareza tambien
-# lo note. Sigue capado por score_final, o sea que con material intacto no suma nada.
-const BONUS_POR_VETA := BONUS_POR_TIER_METAL / 3.0
-
-static func bonus_metal_veta(lingote: MaterialData) -> float:
-	if lingote == null:
-		return 0.0
-	return bonus_metal(lingote) + BONUS_POR_VETA * float(Upgrades.banda_columna(int(lingote.mejora_min)))
-
-
-# El SCORE final con el que se tira la rareza, juntando las tres fuentes con SU jerarquia:
+# El SCORE final con el que se tira la rareza:
 #   score_material -> 0 (dañado) .. 1 (intacto), y solo el PURO pasa de 1.
 #   bonus_oficio   -> Herreria (o Peleteria en la mochila).
-#   bonus_metal    -> el tier del lingote/chapa.
-#
-# La regla: pasar de 1.0 (el techo del material RECOLECTADO) es lo que abre la puerta al
-# PRISTINO, y ahi solo llegan el material PURO y el OFICIO. El metal noble ayuda, pero por si
-# solo NO fabrica un pristino: su empujon se queda en ese techo. Si no, un acero T3 con material
-# intacto sacaba pristinos sin haber tocado la Metalurgia ni la Herreria, y toda la cadena de
-# oficio (fundir puro -> forjar) se quedaba sin sentido.
-# Efecto lateral asumido: si ya vas por encima de 1.0 (llevas puro), el metal no suma mas; a esas
-# alturas el material ya es mejor que el metal.
-static func score_final(score_material: float, bonus_oficio: float, bonus_metal_val: float) -> float:
-	var sin_metal: float = score_material + bonus_oficio
-	return maxf(sin_metal, minf(sin_metal + bonus_metal_val, 1.0))
+# Pasar de 1.0 (el techo del material RECOLECTADO) es lo que abre la puerta al PRISTINO: ahi solo llegan el PURO y el OFICIO.
+static func score_final(score_material: float, bonus_oficio: float) -> float:
+	return score_material + bonus_oficio
 
 
 # --- RESERVADO (aun sin efecto; el enganche esta, los numeros no) ---
@@ -265,7 +232,7 @@ static func tier_de_metal(lingote: MaterialData) -> int:
 #
 # El PRISTINO esta a 0 en las TRES primeras anclas: solo la cuarta (el PURO) le da peso. Para
 # asomarse a el hay que pasar de 1.0, y a eso solo llegan el material PURO y el OFICIO (la
-# Herreria); el metal noble por si solo no (ver score_final). O sea: el pristino es del que se
+# Herreria); el metal no cuenta (ver score_final). O sea: el pristino es del que se
 # curra la cadena de oficio, por una via o por la otra.
 # Ojo: pesos_rareza itera sobre el tamaño de estas tablas, asi que las cuatro tienen que medir
 # lo mismo que RAREZA_NOMBRE.

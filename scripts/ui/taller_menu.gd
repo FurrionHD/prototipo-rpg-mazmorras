@@ -356,7 +356,9 @@ func _pintar() -> void:
 # ancho a la columna entera: un nombre largo ensanchaba la ficha y la rejilla perdia columnas.
 func _partir_lineas(nodo: Node) -> void:
 	for h in nodo.get_children():
-		if h is Label and (h as Label).autowrap_mode == TextServer.AUTOWRAP_OFF:
+		# (16/12) las RECORTADAS (clip_text: las tablas de probabilidades) no: recortar y partir a la vez deja la
+		# etiqueta sin altura, y la tabla de forjar piezas mezcladas salia vacia.
+		if h is Label and (h as Label).autowrap_mode == TextServer.AUTOWRAP_OFF and not (h as Label).clip_text:
 			(h as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_partir_lineas(h)
 

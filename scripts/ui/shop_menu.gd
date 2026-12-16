@@ -399,7 +399,8 @@ func _seccion():
 # ensanchaba la ficha y la rejilla perdia columnas. Todo texto de la ficha parte linea.
 func _partir_lineas(nodo: Node) -> void:
 	for h in nodo.get_children():
-		if h is Label and (h as Label).autowrap_mode == TextServer.AUTOWRAP_OFF:
+		# (las recortadas no: ver taller_menu._partir_lineas)
+		if h is Label and (h as Label).autowrap_mode == TextServer.AUTOWRAP_OFF and not (h as Label).clip_text:
 			(h as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_partir_lineas(h)
 

@@ -456,7 +456,7 @@ func _coste(fila: Container, mat: MaterialData, pide: int, tienes: int, uds: Str
 		return
 	var caja := HBoxContainer.new()
 	caja.add_theme_constant_override("separation", 6)
-	MenuScaffold._TPastillasModal.celda_suelta(caja, mat, LADO_CELDA_COSTE, "T%d" % int(mat.tier))
+	MenuScaffold._TPastillasModal.celda_suelta(caja, mat, LADO_CELDA_COSTE)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 0)
 	col.custom_minimum_size = Vector2(160, 0)

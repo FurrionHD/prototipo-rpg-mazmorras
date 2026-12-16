@@ -238,7 +238,7 @@ func _ficha(vb: VBoxContainer) -> void:
 func _coste(fila: Container, mat: MaterialData, pide: int, tienes: int, uds: String) -> void:
 	var caja := HBoxContainer.new()
 	caja.add_theme_constant_override("separation", 6)
-	MenuScaffold._TPastillasModal.celda_suelta(caja, mat, LADO_CELDA_COSTE, "T%d" % int(mat.tier))
+	MenuScaffold._TPastillasModal.celda_suelta(caja, mat, LADO_CELDA_COSTE)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 0)
 	# Con ancho: sin el la columna nace a cero y el autowrap de la ficha parte el nombre letra a letra.

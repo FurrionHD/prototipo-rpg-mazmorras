@@ -240,8 +240,8 @@ func metales_forja() -> Array:
 # Las HEBILLAS que existen: UNA por tier, la del metal BASE (cobre / hierro / acero).
 #
 # NO hay hebillas de sub-tier, y no es un olvido: la mochila no tiene banda de mejora, asi que el
-# sub-tier no tendria donde notarse -- fabricar_mochila solo mira Forge.tier_de_metal(hebillas), y
-# bonus_metal tambien va por tier. Unas hebillas de cobre veteado costaban mejor metal para dar
+# sub-tier no tendria donde notarse -- fabricar_mochila solo mira Forge.tier_de_metal(hebillas).
+# Unas hebillas de cobre veteado costaban mejor metal para dar
 # EXACTAMENTE el mismo resultado que las de cobre en bruto, asi que eran una trampa para el jugador.
 func hebillas_forja() -> Array:
 	var out: Array = []

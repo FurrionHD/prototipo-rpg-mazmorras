@@ -205,7 +205,7 @@ func _rareza(vb: VBoxContainer, tipo: int, lingote: MaterialData, tab: MaterialD
 		if tramos.size() > 1:
 			MenuScaffold.titulo(vb, "PROBABILIDAD DE CADA RAREZA  ·  %d herramientas" % piezas, 13)
 			HerreriaForjar.rejilla_rareza(t, vb, materiales, tramos,
-				Forge.bonus_herreria(Game.materiales_taller.herreria_activa()), Forge.bonus_metal_veta(lingote),
+				Forge.bonus_herreria(Game.materiales_taller.herreria_activa()),
 				efectos, "aporta")
 			return
 	MenuScaffold.titulo(vb, "PROBABILIDAD DE CADA RAREZA  ·  %s" % lingote.nombre, 13)

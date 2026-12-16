@@ -159,7 +159,7 @@ func _ingrediente(vb: VBoxContainer, mat: MaterialData, sel: Dictionary, necesit
 	# LA CELDA del material, del mismo dibujo que la rejilla: se ve de que estamos hablando sin
 	# leerlo. Antes esto era el nombre escrito y nada mas, y "cuero curtido" y "cuero reforzado" son
 	# dos lineas casi iguales.
-	MenuScaffold._TPastillasModal.celda_suelta(fila, mat, LADO_CELDA_ING, "T%d" % int(mat.tier))
+	MenuScaffold._TPastillasModal.celda_suelta(fila, mat, LADO_CELDA_ING)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 0)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -233,7 +233,7 @@ func _rarezas(vb: VBoxContainer, heb: MaterialData, tier: int, mats: Array, sels
 		var cargas: Array = []
 		for i in Upgrades.RAREZA_NOMBRE.size():
 			cargas.append("+%.0f de carga" % _carga_de(tier, i))
-		_rejilla(vb, materiales, tramos, heb, cargas)
+		_rejilla(vb, materiales, tramos, cargas)
 		return
 	var score: float = Game.forja.score_mochila(heb, _sel_heb, _sel_cor, _sel_cue)
 	MenuScaffold.titulo(vb, "PROBABILIDAD DE CADA RAREZA%s" % (
@@ -249,34 +249,23 @@ func _rarezas(vb: VBoxContainer, heb: MaterialData, tier: int, mats: Array, sels
 
 # La rejilla de una tanda: una columna por tramo de piezas iguales, una fila por rareza. Misma forma
 # que la de la forja (MenuScaffold._TRejillas.rejilla_probs), que las dos tiran con score_final.
-func _rejilla(vb: VBoxContainer, materiales: Array, tramos: Array, heb: MaterialData, cargas: Array) -> void:
+func _rejilla(vb: VBoxContainer, materiales: Array, tramos: Array, cargas: Array) -> void:
 	var oficio: float = Forge.bonus_herreria(Game.materiales_taller.peleteria_activa())
-	var bono_metal: float = Forge.bonus_metal(heb)
 	var corto: bool = tramos.size() > 6
 	var cabeceras: Array = []
 	var calidad: Array = []
-	var tier_pct: Array = []
-	var aporta: bool = false
 	var probs_col: Array = []
 	var sale: Dictionary = {}
 	for tramo in tramos:
 		var mat_c: float = float(materiales[int(tramo["i"])])
 		cabeceras.append(MenuScaffold._TRejillas.numeros_tramo(tramo))
 		calidad.append("%d%%" % roundi(mat_c * 100.0))
-		# El empujon del TIER solo se enseña si empuja: con hebillas T1, o con material intacto (el
-		# tope de score_final no le deja sumar), es siempre cero.
-		var p_t: int = roundi((Forge.score_final(mat_c, oficio, bono_metal)
-			- Forge.score_final(mat_c, oficio, 0.0)) * 100.0)
-		tier_pct.append("%+d %%" % p_t)
-		aporta = aporta or p_t != 0
-		var probs: Array = Forge.probs_rareza(Forge.score_final(mat_c, oficio, bono_metal))
+		var probs: Array = Forge.probs_rareza(Forge.score_final(mat_c, oficio))
 		probs_col.append(probs)
 		for i in probs.size():
 			if float(probs[i]) > 0.0:
 				sale[i] = true
 	var filas: Array = [{"etiqueta": "calidad", "color": t.GRIS, "valores": calidad}]
-	if aporta:
-		filas.append({"etiqueta": "tier", "color": t.GRIS, "valores": tier_pct})
 	var rarezas: Array = sale.keys()
 	rarezas.sort()
 	for r in rarezas:
