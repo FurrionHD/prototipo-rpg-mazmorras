@@ -528,7 +528,10 @@ def main() -> int:
     n_carriles = carriles if con_red else 0
     # Cada carril de red cuenta como DOS hilos (sala y jugadores): con 8 carriles y 8 normales a la vez el PC se ahogaba y
     # fallaban 43 de red que solas pasan (banco 7ffe10a0, 06/12).
-    hilos_norm = max(1, a.hilos - 2 * n_carriles) if sin_red else 0
+    # (16/12, idea del jefe) EN DOS TANDAS: con varios carriles, primero SOLO las de red y, al acabar, las normales con todos
+    # los hilos. Mezcladas, las normales iban de una en una y las de red fallaban por la carga.
+    dos_tandas = n_carriles > 1
+    hilos_norm = (a.hilos if dos_tandas else max(1, a.hilos - 2 * n_carriles)) if sin_red else 0
     # Cada carril coge la siguiente de la cola (las mas largas primero, para que no quede una sola al final); las del
     # tunel de Steam, solo el carril 0.
     pendientes = sorted(con_red, key=lambda n: -TOPES.get(n, TOPE_RED if es_de_red(n) else TOPE_NORMAL))
@@ -562,11 +565,14 @@ def main() -> int:
             apuntar(r)
 
     if con_red:
-        print("Las %d que van solas, en %d carriles a la vez (con las normales en %d hilos)." % (
+        print("Las %d que van solas, en %d carriles a la vez (las normales en %d hilos)." % (
             len(con_red), carriles, hilos_norm), flush=True)
     hilos_c = [threading.Thread(target=carril, args=(k,)) for k in range(carriles if con_red else 0)]
     for h in hilos_c:
         h.start()
+    if dos_tandas:
+        for h in hilos_c:
+            h.join()
     if sin_red:
         with ThreadPoolExecutor(max_workers=hilos_norm) as ex:
             for fut in as_completed([ex.submit(pasar, godot, n) for n in sin_red]):
