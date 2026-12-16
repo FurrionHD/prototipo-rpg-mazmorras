@@ -850,6 +850,8 @@ func _piezas_ordenables(vp: Viewport) -> Array:
 	return _piezas_cache
 
 
+const _TOrdenPie = preload("res://scripts/world/orden_por_pie.gd")
+
 func _ordenar_munecos() -> void:
 	var vp: Viewport = get_viewport()
 	var vista: Rect2 = vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()
@@ -879,6 +881,7 @@ func _ordenar_munecos() -> void:
 		var p: PiezaPueblo = e[1]
 		if vista.intersects(e[3]) and is_instance_valid(p) and p.is_visible_in_tree():
 			lista.append([e[0], p, e[2]])
+	_TOrdenPie.meter(lista, vp, vista)   # (16/12) los arboles y los objetos grandes de la mazmorra
 	# A la misma altura desempata algo fijo (si no, el orden bailaria de un fotograma a otro y parpadearian). Las
 	# piezas, por el orden en que se crearon (el frente del puesto encima del vendedor y este encima del puesto).
 	lista.sort_custom(func(a: Array, b: Array) -> bool:
@@ -895,7 +898,7 @@ func _ordenar_munecos() -> void:
 		else:
 			if nodo.z_index != zk:
 				nodo.z_index = zk
-			z += BANDA_MUNECO
+			z += int(lista[k][3]) if lista[k].size() > 3 else BANDA_MUNECO
 
 
 func _process(delta: float) -> void:
