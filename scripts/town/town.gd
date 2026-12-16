@@ -307,17 +307,18 @@ func _crear_casas() -> void:
 
 
 # EL CARTEL DEL OFICIO, colgado de un lado de la fachada y asomando fuera de ella (CasaSprites.cartel).
-# Se ordena como la PARED de la que cuelga (ver PiezaPueblo.colgar): lo de delante lo tapa.
+# SIEMPRE POR ENCIMA DE LOS PERSONAJES (16/12, el jefe: "es como un segundo piso del edificio"): es una pieza suya, con la linea
+# del suelo tan adelantada que el que lo roza con la cabeza, venga por donde venga, ya cuenta como detras. No va a una z fija:
+# la casa o la farola de mas al sur lo siguen tapando.
+const CARTEL_ADELANTO := 80.0   # px por debajo de la tabla: lo que mide un personaje (PoseJugador.ALTO_MUNDO) y su casco
 func _colgar_cartel(pieza: PiezaPueblo, dibujo: String) -> void:
 	var icono: String = String(CasaSprites.CASAS[dibujo].get("cartel", ""))
 	if icono == "":
 		return
-	var s := Sprite2D.new()
-	s.name = "Cartel"
-	s.texture = ImageTexture.create_from_image(CasaSprites.cartel(icono, CasaSprites.cartel_a_la_izq(dibujo)))
-	s.centered = false
-	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	pieza.colgar(s, Vector2(CasaSprites.posicion_cartel(dibujo)))
+	var tex := ImageTexture.create_from_image(CasaSprites.cartel(icono, CasaSprites.cartel_a_la_izq(dibujo)))
+	var c: PiezaPueblo = PiezaPueblo.crear_textura("cartel_casa", tex, CasaSprites.CARTEL_TAM, 0, -CARTEL_ADELANTO)
+	c.position = pieza.position + Vector2(CasaSprites.posicion_cartel(dibujo))
+	pieza.get_parent().add_child(c)
 
 
 # LAS VENTANAS DE NOCHE: el vidrio encendido encima de cada una (con la fachada, a su misma z)

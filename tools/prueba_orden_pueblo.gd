@@ -62,11 +62,50 @@ func _ready() -> void:
 	for c in casos:
 		await _probar(String(c[0]), c[1])
 
+	await _carteles()
+
 	# LO QUE ES TODO SUELO no entra en el orden: la escalera de la plaza (un pozo) se queda por debajo de quien la pisa.
 	var esc: PiezaPueblo = _buscar("escalera_caracol", PuebloPlano.ESCALERA)
 	_ver(esc != null and not esc.is_in_group(PiezaPueblo.GRUPO) and esc.z_index == PiezaPueblo.Z_DEBAJO,
 		"la escalera de la plaza (todo suelo) se queda con el suelo")
 	_fin()
+
+
+# (16/12, el jefe: "los carteles siempre mas arriba que los personajes") EL CARTEL DE CADA CASA tapa a quien lo roce, este
+# donde este: se le pasea alrededor y, si su dibujo (60 px de alto y el casco) toca la tabla, tiene que quedar debajo.
+func _carteles() -> void:
+	var n: int = 0
+	var cam: Camera2D = _jug.get_node("Camera2D") as Camera2D
+	_comp.global_position = Vector2(-5000, -5000)
+	for c in _piezas(_pueblo):
+		if c.clave != "cartel_casa":
+			continue
+		n += 1
+		var r: Rect2 = c.rect_global()
+		var mal: int = 0
+		var tocan: int = 0
+		for dx in [-20.0, 0.0, 20.0]:
+			for dy in range(-30, 100, 10):
+				_jug.global_position = Vector2(r.get_center().x + dx, r.end.y + float(dy) - PoseJugador.PIES_BAJO_NODO)
+				cam.offset = r.get_center() - _jug.global_position
+				await get_tree().process_frame
+				await get_tree().process_frame
+				if not Rect2(_jug.global_position.x - 16.0, r.end.y + dy - 72.0, 32.0, 72.0).intersects(r):
+					continue
+				tocan += 1
+				if _z_muneco(_jug) + Game.BANDA_MUNECO > c.z_index:
+					mal += 1
+		_ver(tocan > 0 and mal == 0, "cartel %d: por encima del jugador en los %d sitios donde lo roza (%d mal)" % [n, tocan, mal])
+		if DisplayServer.get_name() != "headless" and n in [1, 4, 7]:   # (con ventana, la foto: pegado, delante y bajo el cartel)
+			_jug.global_position = Vector2(r.get_center().x, r.end.y + 14.0)
+			cam.offset = r.get_center() - _jug.global_position
+			for _i in 4:
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://material/mazmorra/tanda2"))
+			get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://material/mazmorra/tanda2/cartel_%d.png" % n))
+	_ver(n >= 8, "hay cartel en los oficios (%d)" % n)
+	cam.offset = Vector2.ZERO
 
 
 func _probar(clave: String, huella: Rect2i) -> void:

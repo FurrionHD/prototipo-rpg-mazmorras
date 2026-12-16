@@ -18,8 +18,8 @@
 #  fila) el tejado de la farola le atravesaba la cabeza al de delante; y la tira de abajo era mas alta que
 #  la caja de choque, asi que quien se arrimaba por detras metia los pies DENTRO de las cajas del mercado.
 #
-#  Lo que se pinta en la pieza (el fuego, el cartel de la fachada, el agua de la fuente, el vidrio de las
-#  ventanas) cuelga de ella con z RELATIVA: sube y baja con ella.
+#  Lo que se pinta en la pieza (el fuego, el agua de la fuente, el vidrio de las ventanas) cuelga de ella
+#  con z RELATIVA: sube y baja con ella. El cartel de la fachada es una pieza aparte (town._colgar_cartel).
 # ============================================================
 extends Node2D
 class_name PiezaPueblo
@@ -30,7 +30,7 @@ const Z_ENCIMA := 3700
 # despues de el.
 const Z_DEBAJO := -1
 # Las z que gasta una pieza en el orden (Game._ordenar_munecos): la suya y una encima para lo que lleva
-# pegado (fuego, cartel). Un muñeco gasta Game.BANDA_MUNECO; una pieza no tiene capas, y la verja del
+# pegado (fuego). Un muñeco gasta Game.BANDA_MUNECO; una pieza no tiene capas, y la verja del
 # jardin son medio centenar de piezas a la vista a la vez.
 const PASO_Z := 2
 # Cuanto por encima de la base de su huella esta la linea del suelo. La caja de choque de lo pequeño (el
@@ -118,12 +118,6 @@ func linea_suelo() -> float:
 # El dibujo entero, en coordenadas globales (para saber si esta a la vista).
 func rect_global() -> Rect2:
 	return Rect2(global_position, Vector2(_tam))
-
-
-# LO COLGADO DE LA FACHADA (el cartel del oficio, ver town._colgar_cartel): justo encima de la pared, y con
-# ella por debajo de lo que queda delante (la farola de la calle, quien pasa). 'pos' en px del lienzo.
-func colgar(nodo: Node2D, pos: Vector2) -> void:
-	_pegar(nodo, pos)
 
 
 # Lo que va pegado a la parte alta (la llama del altar, el fuego de la farola). 'pos' en px del lienzo.
