@@ -103,7 +103,8 @@ def arbol(nombre, porte, sem):
 	alto, fx, fy = PORTES[porte]
 	alto = int(alto * rnd.uniform(0.9, 1.12))
 	L = B.Lienzo(W, H)
-	L.sombra_suelo(PX, PY, int(13 * fx + 3), 3)
+	# (16/12, el jefe: "tiene un suelo falso que no necesita, ya esta sobre hierba") SIN sombra ni ceniza pintadas en el pie: con
+	# el contorno eran un ovalo negro, y como el arbol se ordena entero con su tronco les tapaba los pies a los de al lado.
 	copa = e["copa"]
 	top = PY - alto
 	# las RAMAS que se ven (en el porte "ramas" siempre; en el desnudo es todo lo que hay)
@@ -189,7 +190,7 @@ def arbol(nombre, porte, sem):
 			brasa = [B.hexa("#ff5a1a"), B.hexa("#ffa040"), B.hexa("#ffd890")]
 			for _ in range(70):
 				a, r = rnd.random() * 6.28, rnd.random()
-				L.px(PX + math.cos(a) * r * 12, PY - 1 + math.sin(a) * r * 2.5, R("#5a5552", "#7a7470")[rnd.randint(0, 1)])
+				rnd.randint(0, 1)   # (la ceniza del suelo, quitada; se gasta el dado para que el arbol salga el mismo)
 			for _ in range(3 if porte != "alto" else 4):
 				x, y = PX + rnd.randint(-2, 2), rnd.randint(top + 4, PY - 4)
 				for k in range(5):
