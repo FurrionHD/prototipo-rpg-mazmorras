@@ -483,8 +483,10 @@ static func _poner(sel: Dictionary, cal: int, disp: int, n: int, repintar: Calla
 # La fila del pie: Cantidad (solo para los Autos), Auto ▲, Auto ▼ y Limpiar.
 static func fila_autos(vb: VBoxContainer, cantidad: int, poner_cantidad: Callable, auto: Callable,
 		limpiar_sel: Callable) -> void:
-	var fila := HBoxContainer.new()
-	fila.add_theme_constant_override("separation", 6)
+	# (16/12) salta de linea si no cabe: en la ficha estrecha de la municion ensanchaba el menu y el boton se salia de la pantalla.
+	var fila := HFlowContainer.new()
+	fila.add_theme_constant_override("h_separation", 6)
+	fila.add_theme_constant_override("v_separation", 6)
 	var k := Label.new()
 	k.text = "Cantidad"
 	k.add_theme_color_override("font_color", Color(0.7, 0.8, 0.95))
