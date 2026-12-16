@@ -22,10 +22,21 @@ func _on_foto_llegada(huella: int) -> void:
 
 
 # Monta el nodo visual de un peer YA registrado (solo si compartimos lugar).
+# EN LA SALA, AL LLEGAR A UN PISO, SU CUERPO ESPERA A SABER DONDE ESTA (16/12): nacia con la posicion del piso de antes, y un
+# bicho que estuviera alli le atacaba y le metia en una pelea a 1600 px de su escalera. Nace con su primera posicion buena
+# (net_pisos._recibir_estado). Si ya esta en una pelea (vuelve de un corte), no espera: la pelea necesita su cuerpo.
+func espera_sitio(peer_id: int) -> bool:
+	var p: Dictionary = _red._peers.get(peer_id, {})
+	return _red.soy_sala and String(p.get("lugar", "")).begins_with("piso:") and p.get("pos", Vector2.INF) == Vector2.INF \
+		and not _red.peleas.peer_en_pelea(peer_id)
+
+
 func _crear_avatar_nodo(peer_id: int) -> void:
 	if not _red._peers.has(peer_id):
 		return
 	if _red._avatares.has(peer_id) and is_instance_valid(_red._avatares[peer_id]):
+		return
+	if espera_sitio(peer_id):
 		return
 	var p: Dictionary = _red._peers[peer_id]
 	# Su cuerpo va al piso de SU lugar: en un cliente es la escena actual (lo de siempre); en la sala, que lleva varios

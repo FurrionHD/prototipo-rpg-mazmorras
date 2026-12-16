@@ -145,6 +145,8 @@ func _rel_estado(paq: PackedByteArray) -> void:
 	if en_sala != Vector2.INF:
 		var e: Array = desempaquetar_estado(paq)
 		paq = empaquetar_estado(en_sala, e[1], e[2], e[3])
+	elif Net.avatares_red.espera_sitio(de):
+		return   # (16/12) recien llegado y sin sombra: puede ser del piso de antes (este canal no guarda el orden con el otro)
 	if PisoVivo.lleva(lugar):
 		Net.pisos._recibir_estado(de, paq)
 	elif Net._peers.has(de):

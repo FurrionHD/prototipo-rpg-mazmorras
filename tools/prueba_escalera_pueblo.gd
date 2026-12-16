@@ -105,6 +105,12 @@ func _ready() -> void:
 	var sala_txt := _registro(LOG_SALA)
 	ok(not sala_txt.contains("donde no se puede llegar"), "la sala no me ha recolocado al cambiar de piso")
 	ok(not sala_txt.contains("SCRIPT ERROR"), "sin errores de script en la sala")
+	# (16/12) NINGUNA PELEA LEJOS DE MI: la sala me ponia un momento en el piso nuevo con la posicion del de antes.
+	var lejos := 0
+	for linea in sala_txt.split("\n"):
+		if linea.contains("empieza fuera de la zona: entra andando ") and int(linea.get_slice("entra andando ", 1)) > 600:
+			lejos += 1
+	ok(lejos == 0, "ninguna pelea me ha pillado lejos de donde estoy (%d)" % lejos)
 	await Nube.partida_borrar(pid)
 	_borrar_ranura()
 	print("TODO BIEN" if fallos == 0 else "%d FALLOS" % fallos)

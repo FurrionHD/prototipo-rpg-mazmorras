@@ -90,6 +90,9 @@ func _correr() -> void:
 	_registrar(ANA, "Ana", "piso:2")
 	_registrar(BEA, "Bea", "piso:5")
 	_registrar(CRIS, "Cris", "pueblo")
+	_ver(_cuerpo(ANA) == null and _cuerpo(BEA) == null, "recien llegadas y sin saber donde estan: aun sin cuerpo")
+	_dice_donde(ANA)
+	_dice_donde(BEA)
 	var ca = _cuerpo(ANA)
 	var cb = _cuerpo(BEA)
 	_ver(ca != null and PisoVivo.de(ca) == a, "Ana (piso 2) tiene cuerpo y cuelga del piso 2")
@@ -135,6 +138,8 @@ func _correr() -> void:
 
 	print("4) pasar de un piso a otro rehace el cuerpo en el piso nuevo")
 	Net._cambiar_lugar(ANA, "piso:5")
+	_ver(_cuerpo(ANA) == null, "con la posicion del 2 no nace en el 5")
+	_dice_donde(ANA)
 	await _esperar(2)
 	var ca2 = _cuerpo(ANA)
 	_ver(ca2 != null and PisoVivo.de(ca2) == b, "Ana ya tiene cuerpo en el piso 5")
@@ -144,6 +149,7 @@ func _correr() -> void:
 	await _esperar(2)
 	_ver(_cuerpo(ANA) == null, "al subir al pueblo, la sala ya no tiene su cuerpo")
 	Net._cambiar_lugar(ANA, "piso:2")
+	_dice_donde(ANA)
 	await _esperar(1)
 	_ver(_cuerpo(ANA) != null and PisoVivo.de(_cuerpo(ANA)) == a, "al volver a bajar al 2, cuerpo otra vez en el 2")
 
@@ -153,6 +159,7 @@ func _correr() -> void:
 	var c7: PisoVivo = srv.montar(7, 7)
 	await _hasta_poblado(c7)
 	Net.montar_cuerpos_del_lugar("piso:7")
+	_dice_donde(CRIS)
 	_ver(_cuerpo(CRIS) != null and PisoVivo.de(_cuerpo(CRIS)) == c7, "al montar el 7, Cris tiene cuerpo en el")
 
 	print("6) los acompañantes van con su jugador")
@@ -197,3 +204,8 @@ func _correr() -> void:
 	Net.soy_sala = false
 	print("FIN: %s (%d MAL)" % ["TODO BIEN" if _mal == 0 else "HAY FALLOS", _mal])
 	get_tree().quit(0 if _mal == 0 else 1)
+
+
+# Su primera posicion en el piso nuevo: es lo que hace nacer su cuerpo en la sala (16/12, avatares_red.espera_sitio).
+func _dice_donde(peer: int) -> void:
+	Net.pisos._recibir_estado(peer, Net.jugadores.empaquetar_estado(Vector2(60, 60), Vector2.RIGHT))

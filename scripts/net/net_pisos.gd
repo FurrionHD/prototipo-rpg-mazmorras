@@ -107,6 +107,9 @@ func _recibir_estado(emisor: int, paq: PackedByteArray) -> void:
 	if Net._peers.has(emisor):
 		Net._peers[emisor]["pos"] = pos   # se recuerda: al reconstruir su avatar aparece donde iba
 	var a = Net._avatares.get(emisor)   # SIN tipar: puede ser una instancia ya liberada (ver nota abajo)
+	if Net.soy_sala and (a == null or not is_instance_valid(a)):   # esperaba a saber donde esta (avatares_red.espera_sitio)
+		Net.avatares_red._crear_avatar_nodo(emisor)
+		a = Net._avatares.get(emisor)
 	if a != null and is_instance_valid(a):
 		a.ir_a(pos)
 		a.fijar_mirada_red(facing)   # hacia donde pega (12/10, ver remote_player._facing_red)

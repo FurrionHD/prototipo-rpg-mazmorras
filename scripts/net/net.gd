@@ -977,6 +977,8 @@ func anunciar_lugar(lugar: String) -> void:
 func _cambiar_lugar(emisor: int, lugar: String) -> void:
 	if not _peers.has(emisor):
 		return
+	if String(_peers[emisor].get("lugar", "")) != lugar:
+		_peers[emisor]["pos"] = Vector2.INF   # (16/12) la del sitio de antes no vale en este (avatares_red.espera_sitio)
 	_peers[emisor]["lugar"] = lugar
 	# ¿Ahora compartimos lugar? Su avatar aparece. ¿Ya no? Desaparece.
 	var a = _avatares.get(emisor)   # SIN tipar: puede ser una instancia ya liberada (ver nota abajo)
