@@ -154,7 +154,7 @@ func _copiar_baldosas() -> void:
 	add_child(halo)
 	for cel in _vecinas_de(_celdas):
 		var src2: int = _capa.get_cell_source_id(cel)
-		if src2 < 0:
+		if src2 < 0 or _ROCA.es_roca(_piso, cel):   # (17/12) debajo de la roca de la cueva hay suelo: copiado, salia un cuadrado encima
 			continue
 		_celdas_halo.append(cel)
 		_guardadas_halo.append({"src": src2, "atlas": _capa.get_cell_atlas_coords(cel),

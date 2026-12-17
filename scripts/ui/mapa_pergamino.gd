@@ -153,6 +153,18 @@ static func glifo_de(tipo: int) -> String:
 	return "punto"
 
 
+# El color de la marca, por TIPO (17/12): el del material concreto chivaba cual era.
+static func color_de_tipo(tipo: int) -> Color:
+	match tipo:
+		0: return Color(0.80, 0.46, 0.24)
+		1: return Color(0.40, 0.60, 0.28)
+		2: return Color(0.50, 0.34, 0.19)
+		3: return Color(0.90, 0.88, 0.82)
+		4: return Color(0.80, 0.66, 0.24)
+		5: return Color(0.26, 0.25, 0.28)
+	return TINTA_SUAVE
+
+
 # EL TOOLTIP: un trozo de papel con el texto, junto al raton. Se crea una vez y se mueve/oculta.
 static func crear_tooltip(padre: Control) -> Label:
 	var l := Label.new()

@@ -1170,7 +1170,7 @@ var materiales_vistos: Dictionary = {}
 # hasta un suelo (1 - overload_max_penalty). NO es lineal: ver OVERLOAD_CURVA arriba, con la tabla.
 func overload_speed_factor() -> float:
 	var over: float = ficha.ratio_carga() - overload_threshold
-	if over <= 0.0:
+	if over <= 0.0 or en_pueblo():   # (17/12) en el pueblo el peso no frena
 		return 1.0
 	var t: float = clampf(over / maxf(0.001, overload_rango), 0.0, 1.0)
 	return 1.0 - overload_max_penalty * pow(t, OVERLOAD_CURVA)

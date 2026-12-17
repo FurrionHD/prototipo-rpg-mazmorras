@@ -353,9 +353,6 @@ func _pintar_fila(lienzo: Lienzo, pj: PersonajeData, clave: String, f: Resource,
 				else (_estado(pj, f, n, cogidos) if sabida else "falta"))
 			b.elegido = (clave == fila_sel and id == nodo_sel)
 			b.tooltip_text = String(n.nombre)
-			if f == null and String(n.descripcion) != "":
-				b.tooltip_text += "
-" + String(n.descripcion)
 			b.position = pos - Vector2(NODO, NODO) * 0.5
 			b.size = Vector2(NODO, NODO)
 			b.custom_minimum_size = b.size

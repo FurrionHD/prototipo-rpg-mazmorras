@@ -102,7 +102,8 @@ func _crear_zonas() -> void:
 		await _Trozos.pausa()
 		var z: Dictionary = _piso.gen.zonas[i]
 		var celdas: Array = z["celdas"]
-		var partos: Array = _piso.gen.celdas_de_parto(i)
+		# (17/12) ni de una estalagmita ni de un tronco o un cofre podrido: son roca para el generador, pero no son pared
+		var partos: Array = _piso.gen.celdas_de_parto(i).filter(func(p: Dictionary) -> bool: return not _piso._es_formacion.has(p["pared"]))
 		if celdas.is_empty() or partos.is_empty():
 			continue  # una zona sin paredes propias no puede parir nada
 

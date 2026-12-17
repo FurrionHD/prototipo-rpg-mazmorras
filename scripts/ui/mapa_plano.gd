@@ -72,6 +72,19 @@ static func hornear(snap: Dictionary, estilo: String = "pergamino") -> Image:
 	return img
 
 
+# La caja (en celdas) de lo explorado, con AIRE alrededor para el contorno y las rayas de la roca.
+const AIRE := 3
+
+static func explorado(snap: Dictionary) -> Rect2:
+	var suelo: Array = snap.get("suelo", [])
+	if suelo.is_empty():
+		return Rect2(0, 0, maxi(1, int(snap.get("ancho", 1))), maxi(1, int(snap.get("alto", 1))))
+	var caja := Rect2(Vector2(suelo[0]), Vector2.ONE)
+	for c in suelo:
+		caja = caja.merge(Rect2(Vector2(c), Vector2.ONE))
+	return caja.grow(AIRE)
+
+
 # Un ruido de grano de papel por pixel (sin azar global: el mismo plano siempre igual).
 static func _ruido(x: int, y: int) -> float:
 	var n: int = (x * 73856093) ^ (y * 19349663)

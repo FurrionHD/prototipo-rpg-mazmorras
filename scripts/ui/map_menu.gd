@@ -23,6 +23,7 @@ var _tooltip: Label = null
 var _hoja: TextureRect = null   # la hoja de pergamino de fondo (mapa_pergamino.poner_hoja)
 var _hits: Array = []   # [{pos, r, texto}]: lo que dice el tooltip de cada cosa del plano (lo rellena _dibujar)
 
+const CELDA_MAX := 22.0      # con una sala suelta explorada, que no salga gigante
 const MARGEN := 60.0        # px de borde alrededor del mapa
 const COLOR_FONDO := Color(0.04, 0.04, 0.06, 0.94)
 const COLOR_SUELO := Color(0.24, 0.24, 0.30)      # zona explorada
@@ -289,17 +290,17 @@ func _x_plano() -> float:
 
 # Donde y a que escala va el plano: [offset, celda_px]. Lo comparten el suelo horneado y el lienzo.
 func _geometria(snap: Dictionary) -> Array:
-	var ancho: int = int(snap["ancho"])
-	var alto: int = int(snap["alto"])
-	# Escala: que el mapa entero quepa en la pantalla con margen, manteniendo proporcion. El ancho
+	# Escala: que LO EXPLORADO (17/12; antes el piso entero, y dejaba media hoja vacia) quepa en la pantalla con margen,
+	# manteniendo proporcion. El ancho
 	# util arranca DESPUES de la tira de pisos (_x_plano), o el plano se dibujaria por debajo de las
 	# tarjetas y no habria forma de leerlo.
 	var x0: float = _x_plano()
 	var area := get_viewport().get_visible_rect().size \
 		- Vector2(x0 + MARGEN, MARGEN * 2.0)
-	var celda_px: float = minf(area.x / float(ancho), area.y / float(alto))
+	var visto: Rect2 = _TPlano.explorado(snap)
+	var celda_px: float = minf(minf(area.x / visto.size.x, area.y / visto.size.y), CELDA_MAX)
 	var offset := Vector2(x0, MARGEN) \
-		+ (area - Vector2(ancho, alto) * celda_px) * 0.5
+		+ (area - visto.size * celda_px) * 0.5 - visto.position * celda_px
 	return [offset, celda_px]
 
 
@@ -310,7 +311,10 @@ func _dibujar_suelo() -> void:
 		return
 	var geo: Array = _geometria(snap)
 	var tam := Vector2(int(snap["ancho"]), int(snap["alto"]))
-	_suelo.draw_texture_rect(_textura_suelo(_piso_viendo, snap), Rect2(geo[0], tam * float(geo[1])), false)
+	# solo lo que cae en la pantalla (lo sin explorar se sale de la hoja)
+	var visto: Rect2 = _TPlano.explorado(snap).intersection(Rect2(Vector2.ZERO, tam))
+	_suelo.draw_texture_rect_region(_textura_suelo(_piso_viendo, snap), Rect2(geo[0] + visto.position * float(geo[1]), visto.size * float(geo[1])),
+		Rect2(visto.position * float(_TPlano.K), visto.size * float(_TPlano.K)))
 
 
 # La imagen del suelo de un piso: un pixel por celda (COLOR_SUELO lo explorado, transparente lo demas). Se rehace
@@ -345,10 +349,12 @@ func _dibujar() -> void:
 
 	# 1) EL SUELO (y el agua) lo pinta _suelo, debajo (ver _dibujar_suelo y scripts/ui/mapa_plano.gd).
 
-	# 2) NODOS que estaban VIVOS al cartografiar: su glifo en pixel art, del color del material.
+	# 2) NODOS que estaban VIVOS al cartografiar: su glifo en pixel art. (17/12, el jefe) SOLO EL TIPO, ni el nombre ni el
+	# color del material concreto: eso sera de la Cartografia. La libreta los sigue guardando para entonces.
 	for n in (snap["vivos"] as Array):
-		_TPerg.marca(_lienzo, offset, celda_px, n["cell"], n["color"], _TPerg.glifo_de(int(n.get("tipo", -1))))
-		_hit(offset, celda_px, n["cell"], radio, String(n.get("nombre", _TPerg.nombre_de_tipo(int(n.get("tipo", -1))))))
+		var tipo: int = int(n.get("tipo", -1))
+		_TPerg.marca(_lienzo, offset, celda_px, n["cell"], _TPerg.color_de_tipo(tipo), _TPerg.glifo_de(tipo))
+		_hit(offset, celda_px, n["cell"], radio, _TPerg.nombre_de_tipo(tipo))
 
 	# 3) NODOS AGOTADOS al cartografiar: apagados, y el tooltip dice cuanto les falta. Cuando la cuenta atras VENCE se
 	# pintan como VIVOS: el respawn corre en tiempo real, asi que a esa hora el nodo ya ha brotado de verdad.
@@ -357,9 +363,10 @@ func _dibujar() -> void:
 		# Saves viejos guardaban solo el sello (float); los nuevos, un dict con color y tipo.
 		var sello: float = float(e["t"]) if e is Dictionary else float(e)
 		var falta: float = Game.recolectar.RESPAWN_SEGUNDOS - (Game.reloj_pisos.reloj_mundo() - sello)
-		var color: Color = e["color"] if e is Dictionary and e.has("color") else _TPerg.TINTA_SUAVE
-		var glifo: String = _TPerg.glifo_de(int(e.get("tipo", -1)) if e is Dictionary else -1)
-		var nombre: String = String(e.get("nombre", _TPerg.nombre_de_tipo(int(e.get("tipo", -1))))) if e is Dictionary else "Recolectable"
+		var tipo_ag: int = int(e.get("tipo", -1)) if e is Dictionary else -1
+		var color: Color = _TPerg.color_de_tipo(tipo_ag)
+		var glifo: String = _TPerg.glifo_de(tipo_ag)
+		var nombre: String = _TPerg.nombre_de_tipo(tipo_ag)
 		_TPerg.marca(_lienzo, offset, celda_px, celda, color, glifo, falta > 0.0)
 		_hit(offset, celda_px, celda, radio, nombre if falta <= 0.0 else "%s (vuelve en %d min)" % [nombre, int(ceil(falta / 60.0))])
 

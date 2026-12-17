@@ -44,6 +44,11 @@ func _margenes() -> void:
 	var v: float = m + (2.0 if grueso >= 2 else 0.0)
 	content_margin_top = v
 	content_margin_bottom = v
+	# (17/12) El ancho minimo del relleno es lo mas corto que la barra lo pinta: con los margenes del marco, 1 de vida se
+	# veia como un 17 %. Solo lo que se mete hacia dentro (P a cada lado); el alto se queda como estaba.
+	if forma == Forma.RELLENO:
+		content_margin_left = P
+		content_margin_right = P
 
 
 func _rect(ci: RID, r: Rect2, c: Color) -> void:

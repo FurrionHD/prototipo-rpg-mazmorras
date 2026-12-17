@@ -93,6 +93,7 @@ static func caja_barra_relleno() -> StyleBox:
 	if es_pixel():
 		var c = CajaPixel.new()
 		c.forma = CajaPixel.Forma.RELLENO
+		c._margenes()
 		return c
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.82, 0.82, 0.82, 1.0)
