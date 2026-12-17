@@ -1,7 +1,7 @@
 # ============================================================
 #  anim_expedicion.gd  (sin class_name: por preload)  --  MANDAR UNA EXPEDICION (17/12, la pidio el jefe).
-#  Tres planos: llegan al tablon y el primero arranca un encargo; en el mostrador le ponen el sello; de noche bajan por la
-#  escalera de la mazmorra. Clic (o Intro, espacio, Esc) = saltarla.
+#  Tres planos: llegan al tablon y el primero arranca un encargo; en el mostrador le ponen el sello; bajan por la escalera
+#  de la mazmorra, a la HORA QUE SEA en el pueblo (CicloDia). Clic (o Intro, espacio, Esc) = saltarla.
 #
 #  NO SABE NADA DE ENCARGOS: recibe quienes van y lo que pone el papel. Asi sirve igual el dia que haya gremio.
 #      AnimExpedicion.lanzar(padre, [PersonajeData...], "Piso 7", "4 horas", "En marcha. Vuelven en 4 h.")
@@ -38,7 +38,8 @@ const PAPEL_LLEGA := 0.32
 const GOLPE := 1.08
 const SUBE := 1.38
 
-# --- plano 3, la noche (desde T_NOCHE)
+# --- plano 3, la plaza (desde T_NOCHE), a la hora del pueblo
+const AZUL := Color(12.0 / 255.0, 14.0 / 255.0, 38.0 / 255.0, 205.0 / 255.0)   # lo oscuro de la lamina 'noche' sin antorchas
 const POSTES := [Vector2(-78, 34), Vector2(78, 34)]
 const ESCALERA := Vector2(-48, -44)
 const POZO := Vector2(0, 6)               # el centro de la escalera
@@ -65,6 +66,7 @@ var _mundo: Node2D                        # el centro de la pantalla
 var _detras: Node2D
 var _borde: Node2D
 var _delante: Node2D
+var _cielo: Node2D                        # el color de la hora, multiplicando
 var _llamas: Array = []
 var _aviso: Label
 
@@ -108,6 +110,10 @@ func _montar(padre: Control, gente: Array, aviso: String) -> void:
 	for i in mini(gente.size(), PUESTOS.size()):
 		_gente.append(_actor(gente[i], i))
 	_borde = _capa(func() -> void: _borde.draw_texture(_tex["borde"], ESCALERA), Z_BORDE)
+	_cielo = _capa(_dibujar_cielo, Z_ENCIMA - 1)
+	var mul := CanvasItemMaterial.new()
+	mul.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
+	_cielo.material = mul
 	_delante = _capa(_dibujar_delante, Z_ENCIMA)
 	for i in POSTES.size():
 		_llamas.append(_llama(i))
@@ -256,9 +262,12 @@ func _poner() -> void:
 		elif _t >= T_NOCHE:
 			_en_la_escalera(a)
 	_borde.visible = _t >= T_NOCHE
+	var arden: float = CicloDia.luces()
 	for l in _llamas:
-		l.visible = _t >= T_NOCHE
-		l.modulate.a = 1.0 - _negro()   # van por encima del negro
+		l.visible = _t >= T_NOCHE and arden > 0.0
+		l.modulate.a = arden * (1.0 - _negro())   # van por encima del negro
+	_cielo.visible = _t >= T_NOCHE
+	_cielo.queue_redraw()
 	_aviso.visible = _t >= T_NOCHE + 0.5
 	_detras.queue_redraw()
 	_delante.queue_redraw()
@@ -345,11 +354,20 @@ func _dibujar_detras() -> void:
 			_detras.draw_texture(_tex["poste"], p - Vector2(16, 69))
 
 
+# El naranja del atardecer, el rosa del amanecer. Lo oscuro de la noche va aparte (_dibujar_delante).
+func _dibujar_cielo() -> void:
+	_cielo.draw_rect(Rect2(-600, -400, 1200, 800), CicloDia.tinte().lerp(Color.WHITE, CicloDia.noche()))
+
+
 func _dibujar_delante() -> void:
 	if _t < T_SELLO:
 		_dibujar_papel_arrancado()
 	elif _t >= T_NOCHE:
-		_fondo(_delante, "noche")
+		var noche: float = CicloDia.noche()
+		var arden: float = CicloDia.luces()
+		var t: Texture2D = _tex["noche"]   # lo oscuro, con los corros de las dos antorchas
+		_delante.draw_texture(t, -(t.get_size() * 0.5).floor(), Color(1, 1, 1, noche * arden))
+		_delante.draw_rect(Rect2(-600, -400, 1200, 800), Color(AZUL, AZUL.a * noche * (1.0 - arden)))
 	if _negro() > 0.0:
 		_delante.draw_rect(Rect2(-600, -400, 1200, 800), Color(0, 0, 0, _negro()))
 

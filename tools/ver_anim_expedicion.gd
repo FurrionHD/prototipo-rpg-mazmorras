@@ -1,6 +1,7 @@
 # HERRAMIENTA. La animacion de mandar una expedicion, sola y con un grupo inventado.
 #   godot --path . res://tools/ver_anim_expedicion.tscn     en bucle, para mirarla (clic = saltar)
 #   EXP_CUANTOS=1..4        cuantos van (4 si no se dice)
+#   EXP_HORA=800            a esa hora del ciclo (800 dia, 1625 atardecer, 2000 noche); si no, la que sea
 #   EXP_FOTOS=<carpeta>     fotos en los momentos clave y se cierra
 #   EXP_SALIR=1             una vuelta y se cierra (para --write-movie)
 #   EXP_GESTOS=a_4,b_4      hoja con los fotogramas de esos gestos (con EXP_FOTOS)
@@ -18,6 +19,8 @@ func _ready() -> void:
 	add_child(fondo)
 	for i in 5:
 		await get_tree().process_frame
+	if OS.get_environment("EXP_HORA") != "":
+		CicloDia.hora_forzada = float(OS.get_environment("EXP_HORA"))
 	var fotos: String = OS.get_environment("EXP_FOTOS")
 	if OS.get_environment("EXP_GESTOS") != "":
 		await _gestos(OS.get_environment("EXP_GESTOS").split(","), fotos)

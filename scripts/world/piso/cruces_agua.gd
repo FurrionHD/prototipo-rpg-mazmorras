@@ -7,6 +7,7 @@
 # ============================================================
 extends RefCounted
 
+const _Trozos := preload("res://scripts/world/piso/a_trozos.gd")
 const _TPuente := preload("res://scripts/fx/puente_sprites.gd")
 
 
@@ -29,11 +30,12 @@ static func poner(geo: Node, cruces: Array, tramo: String, sem: int, agua: Dicti
 			var cc := Vector2i(floori(w.x / cel), floori(w.y / cel))
 			var at: Vector2i = TerrenoSprites.celda_para("suelo", cc, 0, sem)
 			return atlas.get_pixel(at.x * int(cel) + posmod(int(w.x), int(cel)), at.y * int(cel) + posmod(int(w.y), int(cel)))
-		var r: Dictionary = _TPuente.imagen(orient, ancho * cel, 3.0 * cel, rampa, color_suelo,
+		# (17/12) medio segundo de cuentas en GDScript: en otro hilo mientras se monta el piso
+		var r: Dictionary = await _Trozos.aparte(_TPuente.imagen.bind(orient, ancho * cel, 3.0 * cel, rampa, color_suelo,
 			"" if orient == "v" else "piedras", hash([sem, c]), cr.get("rumbo", Vector2.ZERO),
 			func(d: Vector2) -> bool:
 				var w: Vector2 = centro + d
-				return agua.is_empty() or agua.has(Vector2i(floori(w.x / cel), floori(w.y / cel))))
+				return agua.is_empty() or agua.has(Vector2i(floori(w.x / cel), floori(w.y / cel)))))
 		var s := Sprite2D.new()
 		s.name = "Cruce"
 		s.texture = ImageTexture.create_from_image(r["img"])

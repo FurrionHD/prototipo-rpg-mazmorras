@@ -300,7 +300,7 @@ func _decorar() -> void:
 		# donde va de lado. Sin dibujarlos se podia pasar por ellos pero no se veia por donde.
 		var con_lago: Dictionary = d.agua.duplicate()
 		con_lago.merge(d.lago)
-		_TCruces.poner(_piso._geo, d.cruces, tramo_agua, sem, con_lago)
+		await _TCruces.poner(_piso._geo, d.cruces, tramo_agua, sem, con_lago)
 	else:
 		_pintar_capa("agua", d.agua, sem, lamina, d.agua_dir)
 		_pintar_capa("lago", _piso.estanque_recolectables._celdas_lago, sem, lamina)
