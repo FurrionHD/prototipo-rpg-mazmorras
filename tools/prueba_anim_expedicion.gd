@@ -54,6 +54,20 @@ func _ready() -> void:
 			a._input(clic)
 		await _frames(3)
 		_ve("un clic la quita y el menu sigue ahi", _anim(hogar._root) == null and hogar._root.visible)
+	# RECOGER: el saco suena solo si se ha recogido de verdad
+	var id: int = Game.encargos_grupo.uid_de_encargo("prueba_exp_0")
+	Game.encargos_grupo.encargo_por_id(id)["estado"] = Encargos.ESTADO_LISTO
+	hogar.encargos._enc_sub = 0
+	hogar.encargos._enc_sel_id = id
+	hogar._rebuild()
+	await _frames(4)
+	var r: Button = _boton(hogar._root, "Recoger")
+	_ve("sale el boton Recoger", r != null)
+	Sonido.menus.sonados.clear()
+	if r != null:
+		r.pressed.emit()
+	await _frames(4)
+	_ve("recogido, suena solo el saco: %s" % [Sonido.menus.sonados], Array(Sonido.menus.sonados) == ["encargo_recoger"])
 	print("RESULTADO: %s" % ("TODO BIEN" if _mal == 0 else "%d MAL" % _mal))
 	get_tree().quit(0 if _mal == 0 else 1)
 

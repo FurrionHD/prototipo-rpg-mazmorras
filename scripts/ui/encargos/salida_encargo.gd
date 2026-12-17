@@ -46,3 +46,19 @@ static func ensenar(hogar, van: Array, uids: Array, piso: int, dur: int) -> void
 
 static func aceptado(uids: Array) -> bool:
 	return uids.all(func(u) -> bool: return Game.encargos_grupo.uid_de_encargo(String(u)) != 0)
+
+
+# RECOGER, de cliente: el saco suena cuando el encargo desaparece de la lista de la sala (lo ha repartido), no al pulsar.
+static func al_recoger(hogar, id: int) -> void:
+	var hasta: int = Time.get_ticks_msec() + int(ESPERA * 1000.0)
+	while esta(id):
+		if Time.get_ticks_msec() > hasta:
+			return
+		await Engine.get_main_loop().process_frame
+		if not is_instance_valid(hogar) or not hogar._root.is_visible_in_tree():
+			return
+	Sonido.menus.pedir("encargo_recoger")
+
+
+static func esta(id: int) -> bool:
+	return Net.hogar.encargos_visibles().any(func(e) -> bool: return int((e as Dictionary).get("id", 0)) == id)

@@ -327,15 +327,17 @@ func _detalle_encargo(e: Dictionary) -> void:
 		# De cliente el informe llega por _aviso_remoto: el botin lo reparte el host.
 		if Net._soy_cliente():
 			Net.hogar.solicitar_recoger_encargo(id)
+			SalidaEncargo.al_recoger(hogar, id)
 			hogar._aviso = "Recogiendo…"
 			hogar._aviso_ok = true
 		else:
 			var inf: Dictionary = Game.encargos_grupo.recoger_encargo(id)
 			hogar._aviso = _texto_informe(inf)
 			hogar._aviso_ok = int(inf.get("desenlace", 0)) != Encargos.FRACASO
+			Sonido.menus.pedir("no" if inf.is_empty() or bool(inf.get("ocupado", false)) else "encargo_recoger")
 			Net.hogar._difundir_hogar()
 		_enc_sel_id = 0
-		hogar._rebuild())
+		hogar._rebuild()).set_meta(&"sonido_menu", "")
 
 
 func _texto_informe(inf: Dictionary) -> String:

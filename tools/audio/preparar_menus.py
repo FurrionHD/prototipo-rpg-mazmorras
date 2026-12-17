@@ -220,7 +220,12 @@ CLAVES = {
 	]},
 	"encargo_escalera": {"nivel": -24, "cola": 0.4, "sala": -13, "montaje": [bajada([0, 5, 3, 7, 1, 6, 2, 4, 0, 3]),
 		bajada([6, 2, 1, 4, 3, 0, 5, 7, 6, 1])]},
-	"encargo_recoger": {"nivel": -22, "cola": 0.3, "antes": 0.05},
+	# EL SACO cae y, un quinto de segundo despues, LO DE DENTRO se vacia: mas grave que el original (sonaba agudo) y sin brillo.
+	"encargo_recoger": {"nivel": -22, "cola": 0.35, "antes": 0.05, "montaje": [
+		[("sack_#1", 0.09, 0.60, -0.30, 0), ("small_s_#2", 0.13, 0.80, 0, -6, 70, 1300, 0.62)],
+		[("sack_#2", 0.14, 0.65, -0.30, 0), ("small_s_#3", 0.08, 0.80, 0, -6, 70, 1300, 0.66)],
+		[("sack_#4", 0.14, 0.65, -0.30, 0), ("wooden__#3", 0.13, 0.75, 0, -6, 70, 1200, 0.58)],
+	]},
 	"encargo_sello": {"nivel": -21, "cola": 0.3, "fuera": ["A_wooden_hand"]},
 }
 # Donde estan los originales de cada familia (lo demas, en "sonidos de los menus").

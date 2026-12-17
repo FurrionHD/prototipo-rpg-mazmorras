@@ -62,7 +62,8 @@ func _probar() -> void:
 			"taller_mejorar_metal", "taller_reparar", "taller_reparar_madera",
 			"taller_brillo_legendario", "taller_brillo_mitico", "taller_brillo_pristino", "taller_mazo", "taller_tiron", "taller_cepillo",
 			"taller_cae_metal", "taller_cae_madera", "taller_cae_cuero", "taller_cae_cristal", "taller_cae_plato",
-			"taller_prep_fundir", "taller_prep_batir", "taller_prep_serrar", "taller_prep_coser", "taller_prep_cocinar", "taller_prep_mezclar"]:
+			"taller_prep_fundir", "taller_prep_batir", "taller_prep_serrar", "taller_prep_coser", "taller_prep_cocinar", "taller_prep_mezclar",
+			"encargo_arrancar", "encargo_sello", "encargo_escalera", "encargo_recoger"]:
 		if Sonido.menus._versiones(c).is_empty():
 			_mal += 1
 			print("MAL sin ficheros: ", c)
