@@ -100,7 +100,7 @@ func _colocar_actores(por_la_bajada: bool = false) -> void:
 		if por_atajo:
 			llega_por = _pared_salida if not _pared_salida.is_empty() else _pared_bajada
 	if player != null and not llega_por.is_empty():
-		preload("res://scripts/actors/player/llegada_formacion.gd").colocar(player, _piso.gen, Vector2(llega_por["boca"]), Vector2(llega_por["normal"]))
+		preload("res://scripts/actors/player/llegada_formacion.gd").colocar(player, _piso.gen, Vector2(llega_por["boca"]), Vector2(llega_por["normal"]), por_la_bajada)
 	elif player != null and player.has_method("recolocar"):
 		player.recolocar(destino)  # recolocar, no mover a pelo: no regala excelia de distancia
 
@@ -293,6 +293,7 @@ func _sembrar_formaciones() -> void:
 	var antes: int = _piso.gen.alcanzables(referencia)
 	var puestas: Array[Vector2i] = []
 	for sala in _piso.gen.salas:
+		await preload("res://scripts/world/piso/a_trozos.gd").pausa()
 		if sala == entrada or sala == fondo or sala == central:
 			continue
 		var cuantas: int = rng.randi_range(FORMACION_MIN, FORMACION_MAX)

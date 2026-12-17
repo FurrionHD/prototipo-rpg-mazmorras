@@ -46,7 +46,7 @@ static func preparar(gen: DungeonGenerator, agua: Dictionary, lago: Dictionary, 
 		s[c.y * gen.ancho + c.x] = 0
 	for c in lago:
 		s[c.y * gen.ancho + c.x] = 0
-	var img: Image = _TRoca.campo(gen.ancho, gen.alto, s, SIGMA_AGUA)
+	var img: Image = await preload("res://scripts/world/piso/a_trozos.gd").aparte(_TRoca.campo.bind(gen.ancho, gen.alto, s, SIGMA_AGUA))
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://scripts/world/piso/agua_forma.gdshader")
 	mat.set_shader_parameter("campo", ImageTexture.create_from_image(img))

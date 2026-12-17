@@ -79,6 +79,8 @@ func _sala_mas_lejana(desde: Rect2i) -> Rect2i:
 # ------------------------------------------------------------
 #  ZONAS: una por sala y una por pasillo. Cada una conoce SUS paredes y pare por ellas.
 # ------------------------------------------------------------
+const _Trozos := preload("res://scripts/world/piso/a_trozos.gd")   # (17/12) montar repartido entre fotogramas
+
 func _crear_zonas() -> void:
 	_piso._zonas = Node2D.new()
 	_piso._zonas.name = "Zonas"
@@ -97,6 +99,7 @@ func _crear_zonas() -> void:
 	var ritmo: float = _piso.escala_piso._factor_spawn_piso()
 
 	for i in range(_piso.gen.zonas.size()):
+		await _Trozos.pausa()
 		var z: Dictionary = _piso.gen.zonas[i]
 		var celdas: Array = z["celdas"]
 		var partos: Array = _piso.gen.celdas_de_parto(i)
@@ -169,7 +172,7 @@ func _crear_zonas() -> void:
 	# cada tipo en toda la sesion: el cache es estatico (ver SpritesEnemigo.precalentar).
 	#
 	# Va tambien cuando el piso viene RECORDADO: los bichos restaurados necesitan su sprite igual.
-	_precalentar_sprites()
+	await _precalentar_sprites()
 
 	var simulo_bichos: bool = Net.pisos.simulo_el_piso_de(_piso)
 	if not recordado and simulo_bichos:
@@ -198,7 +201,7 @@ func _precalentar_sprites() -> void:
 		datas.append(jefe)
 	if datas.is_empty():
 		return
-	var ms: int = SpritesEnemigo.precalentar(datas)
+	var ms: int = await SpritesEnemigo.precalentar(datas)
 	if ms > 0:
 		print("[mazmorra] sprites listos para el piso ", _piso._numero(), ": ",
 			datas.size(), " tipos en ", ms, " ms")

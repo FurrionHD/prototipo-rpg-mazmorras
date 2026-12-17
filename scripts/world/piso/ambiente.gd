@@ -15,6 +15,8 @@
 # ============================================================
 extends RefCounted
 
+const _Trozos := preload("res://scripts/world/piso/a_trozos.gd")
+
 const _TMena := preload("res://scripts/world/mena_aspecto.gd")   # (su _borde: el contorno de la roca suave)
 const _TBulto := preload("res://scripts/world/piso/ambiente_bulto.gd")
 const RUTA := "res://assets/sprites/ambiente/%s/%s.png"
@@ -59,6 +61,7 @@ static func sembrar(piso) -> void:
 	var referencia: Vector2i = entrada.get_center()
 	var antes: int = gen.alcanzables(referencia)
 	for sala in gen.salas:
+		await _Trozos.pausa()
 		if sala == entrada or sala == fondo or sala == central or rng.randf() > PROB_GRANDE:
 			continue
 		var cual: String = GRANDES[rng.randi_range(0, GRANDES.size() - 1)]
@@ -131,6 +134,7 @@ static func pintar(piso) -> void:
 	rng.seed = piso.geometria._semilla_del_piso() + 7717
 	# los GRANDES
 	for c in piso.ambiente_celdas:
+		await _Trozos.pausa()
 		var cual: String = piso.ambiente_celdas[c]
 		if not GRANDES.has(cual):
 			continue   # (09/12) los de las ruinas los pinta piso/ruinas_ambiente.gd
@@ -197,6 +201,7 @@ static func pintar(piso) -> void:
 				break
 	var lista: Array = SUELTOS[tramo]
 	for sala in salas:
+		await _Trozos.pausa()
 		if rng.randf() > PROB_SUELTO:
 			continue
 		var pieza: Array = lista[rng.randi_range(0, lista.size() - 1)]
@@ -213,7 +218,7 @@ static func pintar(piso) -> void:
 				continue
 			poner.call(c, cual)
 			break
-	preload("res://scripts/world/piso/paredes_detalle.gd").pintar(piso)   # (08/12) musgo, grietas y piedras en la roca
+	await preload("res://scripts/world/piso/paredes_detalle.gd").pintar(piso)   # (08/12) musgo, grietas y piedras en la roca
 	# DE PARED: raices colgando de la de arriba; en la cueva, telaraña en las esquinas
 	for sala in gen.salas:
 		if rng.randf() < PROB_RAICES:

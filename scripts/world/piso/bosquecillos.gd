@@ -12,6 +12,8 @@
 # ============================================================
 extends RefCounted
 
+const _Trozos := preload("res://scripts/world/piso/a_trozos.gd")
+
 const _TArbol := preload("res://scripts/world/arbol_aspecto.gd")
 const _TMena := preload("res://scripts/world/mena_aspecto.gd")   # (su _suelo_en: el campo de la roca suave)
 const _TRoca := preload("res://scripts/world/piso/roca_suave.gd")
@@ -61,6 +63,7 @@ static func colocar(er, piso, rng: RandomNumberGenerator) -> int:
 	for s in salas:
 		if sitios >= tope:
 			break
+		await _Trozos.pausa()
 		# el centro: una celda con aire alrededor (las 8 vecinas libres)
 		var centros: Array = []
 		for y in range(s.position.y + 1, s.end.y - 1):
@@ -113,13 +116,14 @@ static func colocar(er, piso, rng: RandomNumberGenerator) -> int:
 			sitios += 1
 			if er._crear_recolectable(2, a):
 				nacidos += 1
+			await _Trozos.pausa()
 			for dy in range(-1, 2):
 				for dx in range(-1, 2):
 					ocupada[a + Vector2i(dx, dy)] = true
 			if _TArbol.es_de_piedra(er._material_del_sitio(a, er._nonce_del_sitio(a))):
 				piedra.append(a)
 		if piedra.size() < arboles.size():
-			_pintar_tierra(piso, centro, arboles, piedra, tramo, rng.randi())
+			await _pintar_tierra(piso, centro, arboles, piedra, tramo, rng.randi())
 	return nacidos
 
 
@@ -168,6 +172,7 @@ static func _pintar_tierra(piso, centro: Vector2i, arboles: Array, piedra: Array
 	var f_de := PackedFloat32Array()
 	f_de.resize(lado * lado)
 	for y in lado:
+		await _Trozos.pausa()
 		for x in lado:
 			var p: Vector2 = origen + Vector2(x + 0.5, y + 0.5) * 2.0
 			var f: float = 1.0 - ((p - medio) / estira).length() / radio + ondas.get_noise_2d(x, y) * 0.35

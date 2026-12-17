@@ -183,7 +183,7 @@ func _colocar_recolectables() -> void:
 	for c in tapado:
 		_piso.salon_jefe._ocupada.erase(c)
 	# (08/12, el jefe) la MADERA, en bosquecillos sobre su tierra, no suelta por los pasillos (piso/bosquecillos.gd)
-	var maderas: int = _TBosques.colocar(self, _piso, rng)
+	var maderas: int = await _TBosques.colocar(self, _piso, rng)
 	var vetas: int = _colocar_vetas(rng)
 	# La DESPENSA va la ULTIMA, y el orden importa por DOS razones:
 	#   1) es la que sobra: si el piso se queda sin celdas junto a pared, que la que falte sea una
@@ -207,7 +207,8 @@ func _colocar_recolectables() -> void:
 		maderas, " enredaderas (", _piso._agotados.size(), " ya recolectadas)")
 	print("[mazmorra] despensa: ", sal, " de sal y ", silvestres, " silvestres")
 	print("[mazmorra] carbon: ", carbon, " vetas")
-	_TAmbiente.pintar(_piso)   # (08/12) y la ambientacion, ya con el musgo y lo cogido (piso/ambiente.gd)
+	await _TAmbiente.pintar(_piso)   # (08/12) y la ambientacion, ya con el musgo y lo cogido (piso/ambiente.gd)
+	await preload("res://scripts/world/piso/a_trozos.gd").pausa()
 	preload("res://scripts/world/piso/ruinas_ambiente.gd").pintar(_piso)   # (09/12) y la de las ruinas
 	if _piso.tabla_vetas != null:
 		print("[mazmorra] vetas del piso: ", _piso.tabla_vetas.resumen(_piso._numero()))

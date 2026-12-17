@@ -970,7 +970,12 @@ func anunciar_lugar(lugar: String) -> void:
 			for pid in _peers:
 				_cambiar_lugar.rpc_id(pid, _mi_id(), lugar)
 		else:
-			_rel_lugar.rpc_id(1, lugar, mover._salto_de_panel())
+			var panel: bool = mover._salto_de_panel()
+			if lugar.begins_with("piso:"):
+				await Cargando.hasta_montado()   # (17/12) se monta a trozos: llego cuando esta entero
+				if not activo or _mi_lugar != lugar:
+					return
+			_rel_lugar.rpc_id(1, lugar, panel)
 		lugar_red._reconstruir_vista()
 
 

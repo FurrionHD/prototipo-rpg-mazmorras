@@ -765,7 +765,13 @@ func _pintar_capas() -> void:
 # (CombatFX.escala_tiempo), para que el arma toque cuando cae el golpe.
 var velocidad: float = 1.0
 
+# Su animacion la lleva otro un momento (salir_escalera.gd): lo que pida su cuerpo no cuenta.
+var mandado: bool = false
+
+
 func animar(nombre: String) -> void:
+	if mandado:
+		return
 	nombre = _con_su_guardia(nombre)
 	if nombre == _anim and _fijo < 0:
 		return

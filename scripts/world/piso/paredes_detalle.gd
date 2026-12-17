@@ -47,6 +47,7 @@ static func pintar(piso) -> void:
 					break
 	var puestos: Array = []
 	for b in bordes:
+		await preload("res://scripts/world/piso/a_trozos.gd").pausa()
 		var c: Vector2i = b[0]
 		var verde: bool = musgo.has(c)
 		var tira: float = rng.randf()

@@ -8,6 +8,7 @@
 extends RefCounted
 
 const SHADER := preload("res://scripts/world/piso/roca_suave.gdshader")
+const _Trozos := preload("res://scripts/world/piso/a_trozos.gd")   # (17/12) montar repartido entre fotogramas
 const PUNTOS := 2         # puntos del campo por celda
 const SIGMA := 1.5        # el suavizado, en celdas
 const MARGEN_SUELO := 0.62   # lo que vale, como poco, el centro de una celda de suelo (y como mucho 1 - esto el de roca)
@@ -124,5 +125,5 @@ static func en_piso(geo: Node, gen: DungeonGenerator, tramo: String, formaciones
 		s[c.y * gen.ancho + c.x] = 0
 	for c in gen.ruina_de:   # (09/12) las ruinas empiezan CERRADAS: roca (las abre piso/ruinas_tapon.gd)
 		s[c.y * gen.ancho + c.x] = 1
-	var img: Image = campo(gen.ancho, gen.alto, s)
+	var img: Image = await _Trozos.aparte(campo.bind(gen.ancho, gen.alto, s))
 	return poner_campo(geo, gen.ancho, gen.alto, img, TerrenoSprites._rampa(tramo, "muro"), semilla)

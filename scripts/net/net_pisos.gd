@@ -448,7 +448,7 @@ func _entrar_ok(piso: int, agotados: Dictionary, sellos_boss: Dictionary = {}, e
 	# mismo recado que pone floor_select_menu en solitario (lo consume DungeonFloor al construirse).
 	Game.entrada_por_atajo = piso > 1 and piso != Game.reloj_pisos.PISO_ARENA
 	Game.mapa_visto.iniciar_expedicion_mapa()
-	Cargando.cubrir_piso("Piso %d" % piso)   # sin esperar: no se cambia el orden de la red (ver Cargando)
+	Cargando.cubrir_piso("Piso %d" % piso, "" if Net._mi_lugar.begins_with("piso:") or piso == Game.reloj_pisos.PISO_ARENA else "bajar")   # sin esperar: no se cambia el orden de la red (ver Cargando)
 	get_tree().change_scene_to_file("res://scenes/levels/main.tscn")
 	Net.anunciar_lugar("piso:%d" % piso)
 

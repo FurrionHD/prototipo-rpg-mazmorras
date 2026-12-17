@@ -406,6 +406,7 @@ static func precalentar(datas: Array) -> int:
 		if _generador(ed) == null:
 			continue      # sigue siendo un ColorRect: no hay nada que generar
 		for i in _MUESTRAS_T:
+			await preload("res://scripts/world/piso/a_trozos.gd").pausa()
 			var sf: SpriteFrames = frames_de(ed, float(i) / float(_MUESTRAS_T - 1))
 			if sf != null and not _del_piso.has(sf):
 				_del_piso.append(sf)
@@ -415,6 +416,7 @@ static func precalentar(datas: Array) -> int:
 		parpados_de(ed, 0.5)
 		parpados_extra_de(ed, 0.5)
 		for m in ed.mutaciones:
+			await preload("res://scripts/world/piso/a_trozos.gd").pausa()
 			if mutante_propio(ed, m.id):
 				parpados_de(ed, 0.5, true, m.id)
 				parpados_extra_de(ed, 0.5, true, m.id)

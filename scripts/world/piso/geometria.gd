@@ -104,6 +104,7 @@ func _construir_geometria() -> void:
 	var suelo: TileMapLayer = _piso.avisos_piso._tm["suelo"]
 	var muro: TileMapLayer = _piso.avisos_piso._tm["muro"]
 	for y in _piso.gen.alto:
+		await _Trozos.pausa()
 		for x in _piso.gen.ancho:
 			var c := Vector2i(x, y)
 			var fte: int = _trans.fuente(c)
@@ -139,7 +140,8 @@ func _construir_geometria() -> void:
 				muro.set_cell(c, fte, TerrenoSprites.celda_para("muro", c, m, sem))
 
 	if DungeonGenerator.CUEVA:
-		_TRoca.en_piso(_piso._geo, _piso.gen, TerrenoSprites.tramos_de(_piso._piso_estilo())[0], _piso._es_formacion, sem)
+		await _TRoca.en_piso(_piso._geo, _piso.gen, TerrenoSprites.tramos_de(_piso._piso_estilo())[0], _piso._es_formacion, sem)
+		await _Trozos.pausa()
 		var tapon = preload("res://scripts/world/piso/ruinas_tapon.gd").montar(_piso._geo, _piso.gen)   # (09/12) las ruinas, cerradas
 		preload("res://scripts/world/piso/ruinas_barrotes.gd").montar(_piso._geo, _piso.gen, tapon)   # (6b) barrotes y palanca
 		preload("res://scripts/world/piso/ruinas_cofres.gd").montar(_piso._geo, _piso.gen, tapon)   # (6d) los cofres
@@ -149,8 +151,10 @@ func _construir_geometria() -> void:
 	cuerpo.name = "Muros"
 	_piso._geo.add_child(cuerpo)
 	# (08/12) con la cueva, la roca choca por SU CONTORNO (piso/roca_choque.gd); aqui solo quedan las cajas de las formaciones
+	await _Trozos.pausa()
 	var por_contorno: bool = DungeonGenerator.CUEVA and preload("res://scripts/world/piso/roca_choque.gd").montar(cuerpo, _piso.gen)
 	for r in _piso.gen.muros_fusionados():
+		await _Trozos.pausa()
 		if por_contorno and not (r.size == Vector2i.ONE and _piso._es_formacion.has(r.position)):
 			continue
 		var forma := RectangleShape2D.new()
@@ -190,6 +194,7 @@ func _construir_geometria() -> void:
 #  que sobrevivir al cambio de piso (si no, cada bajada crearia otra capa encima de la anterior).
 #  Se crea una sola vez y en cada piso se le pasa la rejilla nueva.
 # ------------------------------------------------------------
+const _Trozos := preload("res://scripts/world/piso/a_trozos.gd")   # (17/12) montar repartido entre fotogramas
 var _niebla: Node2D = null
 
 func _apagar_la_luz() -> void:
@@ -241,7 +246,7 @@ func _decorar() -> void:
 	var sem: int = _semilla_del_piso()
 	var d := Decorado.new()
 	# Las FLORES que alumbran son cosa de la cueva: en la mazmorra picada de arriba no hay.
-	d.generar(_piso.gen, _piso._celda_estanque, Mod._TEstanqueRecolectables.ESTANQUE_CELDAS, sem, _estilo_cueva, _celdas_de_salidas())
+	await _Trozos.aparte(d.generar.bind(_piso.gen, _piso._celda_estanque, Mod._TEstanqueRecolectables.ESTANQUE_CELDAS, sem, _estilo_cueva, _celdas_de_salidas()))
 	_celdas_musgo = d.musgo
 	# El riachuelo y el lago van en capas SEPARADAS (uno corre, el otro esta en calma) pero son una
 	# sola lamina: `_lamina` es la union, y es contra ella contra la que se calculan las dos
@@ -276,14 +281,16 @@ func _decorar() -> void:
 		# contorno suave (agua_forma.gd): orilla en curva, a pixel gordo. Los cruces (cruces_agua.gd) esperan a que el agua
 		# este bien ("si metemos los puentes sin modificar esto primero no nos sirve de nada").
 		var tramo_agua: String = TerrenoSprites.tramos_de(_piso._piso_estilo())[0]
-		var f: Dictionary = _TAguaForma.preparar(_piso.gen, d.agua, d.lago, d.agua_dir, d.agua_lento,
+		var f: Dictionary = await _TAguaForma.preparar(_piso.gen, d.agua, d.lago, d.agua_dir, d.agua_lento,
 			TerrenoSprites._rampa(tramo_agua, "agua"), TerrenoSprites._rampa(tramo_agua, "suelo"))
 		# (07/12) UNA SOLA AGUA: el arroyo con las baldosas tranquilas del lago (sin junta en la desembocadura); la corriente
 		# la ponen las rayitas de la tarjeta (agua_forma.gdshader).
 		_piso.set_meta("campo_agua", f["campo"])   # (para los peces: estanque_recolectables -> fishing_spot.hay_agua)
 		var quieta: Dictionary = f["rio"].duplicate()
 		quieta.merge(f["lago"])
+		await _Trozos.pausa()
 		_pintar_capa("lago", quieta, sem, f["todo"])
+		await _Trozos.pausa()
 		# (lo hondo del lago sale del mapa de profundidad de la tarjeta: su velo de baldosas no se pinta)
 		for capa in ["agua", "lago", "hondo"]:
 			var tml: TileMapLayer = _piso.avisos_piso._tm.get(capa, null)
@@ -301,7 +308,9 @@ func _decorar() -> void:
 		# debajo de todo lo demas que se pinte encima.
 		_pintar_capa("hondo", _piso.estanque_recolectables._celdas_hondo, sem)
 	_pintar_capa("sumidero", _piso.avisos_piso._celdas_sumidero, sem)
+	await _Trozos.pausa()
 	_pintar_capa("musgo", _celdas_musgo, sem)
+	await _Trozos.pausa()
 	# La flor va DESPUES del musgo: crece en el.
 	_pintar_capa("flor", _piso._celdas_flor, sem)
 	# Y lo ULTIMO, la sala del jefe: lo suyo va por encima de todo lo demas del piso.

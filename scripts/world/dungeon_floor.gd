@@ -150,6 +150,8 @@ var _boss_naciendo: bool = false
 const SALA_JEFE_MULT := 1.5
 
 
+const _Trozos := preload("res://scripts/world/piso/a_trozos.gd")   # (17/12) montar repartido entre fotogramas
+
 var gen: DungeonGenerator = null
 
 var _enemy_scene: PackedScene = preload("res://scenes/actors/enemy/enemy.tscn")
@@ -248,8 +250,8 @@ func _ready() -> void:
 		call_deferred("_al_menu_principal")   # diferido: no se cambia de escena desde un _ready
 		return
 
-	_construir()
-	Game.en_pelea.precalentar_pelea()  # lo que pagaba la primera pelea, ahora tapado por la pantalla de carga
+	await _montar()
+	await Game.en_pelea.precalentar_pelea()  # lo que pagaba la primera pelea, ahora tapado por la pantalla de carga
 	Cargando.piso_montado()   # la pantalla de carga se va cuando el piso va fluido (ver Cargando)
 
 
@@ -262,11 +264,25 @@ func _al_menu_principal() -> void:
 # hubiera por el suelo) se queda atras: bajas con lo que llevas encima.
 func regenerar(por_la_bajada: bool = false) -> void:
 	_limpiar()
-	_construir(por_la_bajada)
+	await _montar(por_la_bajada)
 	Cargando.piso_montado()
 	var player := PisoVivo.primero_de(self, &"player")
 	if player != null and player.has_method("bloquear_interaccion"):
 		player.bloquear_interaccion()  # bajar es pulsar F: que no dispare nada al aterrizar
+
+
+# Con la pantalla tapada, a trozos y con la escena PARADA (nadie mira un piso a medias); si no, de golpe, como siempre.
+func _montar(por_la_bajada: bool = false) -> void:
+	_Trozos.activo = Cargando.tapando_piso()
+	var escena: Node = get_parent()
+	var a_trozos: bool = _Trozos.activo
+	if a_trozos:
+		escena.process_mode = Node.PROCESS_MODE_DISABLED
+	await _construir(por_la_bajada)
+	if a_trozos:
+		await get_tree().process_frame   # lo que se dejo en diferido
+		escena.process_mode = Node.PROCESS_MODE_INHERIT
+	_Trozos.activo = false
 
 
 func _limpiar() -> void:
@@ -335,23 +351,28 @@ func _construir(por_la_bajada: bool = false) -> void:
 	# en los pisos hondos la sala mas pequeña se confundiria con el camino a su puerta.
 	var jefe: bool = Game.reloj_jefes.BOSSES.has(_piso_construido)
 	var pas_max: int = ancho_pas + (1 if jefe else 0)
-	gen.generar(w, h, geometria._semilla_del_piso(),
+	var nuevo: DungeonGenerator = gen
+	await _Trozos.aparte(nuevo.generar.bind(w, h, geometria._semilla_del_piso(),
 		salas, escala_piso._sala_min_piso(pas_max), sala_max, ancho_pas,
-		SALA_JEFE_MULT if jefe else 0.0)
+		SALA_JEFE_MULT if jefe else 0.0))
 	# Las columnas de piedra van AQUI, pegadas al generador y antes que todo lo demas: convierten
 	# celdas en roca, y la geometria, la colision, la vision y las zonas de spawn se construyen
 	# despues leyendo esa rejilla. Puestas mas tarde, cada uno de esos sistemas tendria que
 	# enterarse por su cuenta.
-	actores._sembrar_formaciones()
-	_TAmbiente.sembrar(self)   # (08/12) los objetos GRANDES de ambientacion: chocan como las formaciones (piso/ambiente.gd)
+	await actores._sembrar_formaciones()
+	await _Trozos.pausa()
+	await _TAmbiente.sembrar(self)   # (08/12) los objetos GRANDES de ambientacion: chocan como las formaciones (piso/ambiente.gd)
 	preload("res://scripts/world/piso/ruinas_ambiente.gd").sembrar(self)   # (09/12) y los de las ruinas
 
 	# Se arranca en limpio: lo agotado del mundo lo trae Net al construir (celda_agotada_sesion), y los
 	# nonces igual (nonce_celda_sesion).
 	_agotados = {}
 
-	geometria._construir_geometria()
+	await _Trozos.pausa()
+	await geometria._construir_geometria()
+	await _Trozos.pausa()
 	actores._colocar_actores(por_la_bajada)
+	await _Trozos.pausa()
 	# ANTES de _crear_zonas y DESPUES de _colocar_actores, y no es casualidad: necesita saber ya cual
 	# es la sala del jefe (la decide _colocar_boss, dentro de _colocar_actores) para no ponerle un
 	# charco al minotauro, y _crear_zonas necesita saber ya cual es la del estanque para frenarle el
@@ -359,14 +380,20 @@ func _construir(por_la_bajada: bool = false) -> void:
 	estanque_recolectables._elegir_estanque()
 	# DESPUES del estanque a proposito: el riachuelo tiene que saber donde esta el lago para poder
 	# desembocar en el (ver Decorado._trazar_agua).
-	geometria._decorar()
+	await geometria._decorar()
+	await _Trozos.pausa()
 	geometria._apagar_la_luz()
-	zonas_piso._crear_zonas()
+	await _Trozos.pausa()
+	await zonas_piso._crear_zonas()
 	# DIFERIDO, por lo mismo que poblar() (ver _crear_zonas): al construir el piso desde
 	# _ready, el nodo padre (Main) aun esta montando sus hijos y Godot RECHAZA cualquier
 	# add_child. Las vetas y las plantas se creaban, se contaban en el log... y no entraban
 	# en la escena: un piso entero sin un solo mineral a la vista.
-	estanque_recolectables.call_deferred("_colocar_recolectables")
+	if _Trozos.activo:
+		await get_tree().process_frame   # (aqui el arbol ya esta montado)
+		await estanque_recolectables._colocar_recolectables()
+	else:
+		estanque_recolectables.call_deferred("_colocar_recolectables")
 
 	print("[mazmorra] piso ", _numero(), " | semilla ", gen.semilla,
 		" | ", gen.salas.size(), " salas, ", gen.zonas.size(), " zonas",

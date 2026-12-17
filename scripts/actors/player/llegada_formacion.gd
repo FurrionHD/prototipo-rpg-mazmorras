@@ -37,7 +37,7 @@ static func puestos(n: int, boca: Vector2, normal: Vector2) -> Array:
 
 
 # Coloca al jugador y a su sequito delante de la boca, mirando hacia 'normal'. 'gen' para no dejar a nadie en la roca.
-static func colocar(jugador: Node2D, gen: DungeonGenerator, boca: Vector2, normal: Vector2) -> void:
+static func colocar(jugador: Node2D, gen: DungeonGenerator, boca: Vector2, normal: Vector2, desde_abajo: bool = false) -> void:
 	var sequito: Node = jugador.get("_sequito") as Node
 	# el GRUPO de verdad, no los cuerpos que ya hay: al entrar desde el pueblo los compañeros aun no se han creado
 	var cuantos: int = 1 + Game.grupo.companeros().size()
@@ -55,3 +55,17 @@ static func colocar(jugador: Node2D, gen: DungeonGenerator, boca: Vector2, norma
 		# al entrar desde el pueblo el piso se monta ANTES que el sequito: la orden se deja apuntada en el jugador y
 		# party_trail la recoge al nacer (su _ready)
 		jugador.set_meta("llegada_formacion", {"puestos": lista.slice(1), "mira": normal.normalized()})
+	if Cargando.tapando_piso():
+		_al_verse(jugador, boca, normal, desde_abajo)
+
+
+# Cuando se destape la pantalla, salen ANDANDO de la escalera hasta esos puestos (salir_escalera.gd).
+static func _al_verse(jugador: Node2D, boca: Vector2, normal: Vector2, desde_abajo: bool) -> void:
+	await Cargando.descubierto
+	if not is_instance_valid(jugador) or not jugador.is_inside_tree():
+		return
+	var sequito: Node = jugador.get("_sequito") as Node
+	var quienes: Array = [jugador]
+	if sequito != null:
+		quienes.append_array(sequito.get("_cuerpos"))
+	preload("res://scripts/actors/player/salir_escalera.gd").lanzar(jugador.get_parent(), quienes, boca, normal, desde_abajo)
