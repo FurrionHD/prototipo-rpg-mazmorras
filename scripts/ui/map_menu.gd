@@ -19,6 +19,8 @@ const ResourceNode := preload("res://scripts/world/resource_node.gd")
 # (08/12, el jefe: "pixel art", "pergamino", "la tira tambien", "tooltip al pasar por encima") el estilo y sus piezas
 const _TPerg := preload("res://scripts/ui/mapa_pergamino.gd")
 const _TPlano := preload("res://scripts/ui/mapa_plano.gd")
+const _TZoom := preload("res://scripts/ui/mapa_zoom.gd")
+var _zoom := _TZoom.new()   # la rueda y el arrastre
 var _tooltip: Label = null
 var _hoja: TextureRect = null   # la hoja de pergamino de fondo (mapa_pergamino.poner_hoja)
 var _hits: Array = []   # [{pos, r, texto}]: lo que dice el tooltip de cada cosa del plano (lo rellena _dibujar)
@@ -82,22 +84,23 @@ func _construir() -> void:
 	_hoja = _TPerg.fondo(fondo)
 
 	_suelo = Control.new()
-	_suelo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_suelo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_suelo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_suelo.draw.connect(_dibujar_suelo)
-	_root.add_child(_suelo)
 
 	_lienzo = Control.new()
-	_lienzo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_lienzo.draw.connect(_dibujar)
 	_lienzo.gui_input.connect(func(ev: InputEvent) -> void:
-		if ev is InputEventMouseMotion and _tooltip != null:
+		if _zoom.evento(ev):
+			_suelo.queue_redraw()
+			_lienzo.queue_redraw()
+			_tooltip.visible = false   # lo que decia ya no esta ahi
+		elif ev is InputEventMouseMotion and not _zoom.arrastrando and _tooltip != null:
 			_TPerg.mostrar(_tooltip, _hits, (ev as InputEventMouseMotion).position))
 	_lienzo.mouse_exited.connect(func() -> void:
 		if _tooltip != null:
 			_tooltip.visible = false)
-	_root.add_child(_lienzo)
+	_zoom.montar(_root, [_suelo, _lienzo])
 
 	_titulo = Label.new()
 	_titulo.add_theme_font_size_override("font_size", 18)
@@ -255,6 +258,7 @@ func _crear_tarjeta(piso: int) -> Control:
 # ◀ ▶, para que la marca y el desplazamiento de la tira no dependan de por donde hayas entrado.
 func _ver_piso(piso: int) -> void:
 	_piso_viendo = piso
+	_zoom.reiniciar()
 	_refrescar()
 	if _tarjetas.has(piso):
 		_tira.ensure_control_visible(_tarjetas[piso])
@@ -278,6 +282,7 @@ func _refrescar() -> void:
 	_titulo.text = "MAPA · Piso %d" % _piso_viendo
 	for t in _tira_col.get_children():
 		(t as Control).queue_redraw()   # la marca de "lo que miras" se ha movido
+	_zoom.colocar(_ventana_plano().grow(8.0), get_viewport().get_visible_rect().size)
 	_suelo.queue_redraw()
 	_lienzo.queue_redraw()
 
@@ -288,20 +293,25 @@ func _x_plano() -> float:
 	return 30.0 + ANCHO_TIRA + MARGEN * 0.5
 
 
+# El trozo de pantalla para el plano.
+func _ventana_plano() -> Rect2:
+	var x0: float = _x_plano()
+	return Rect2(Vector2(x0, MARGEN), get_viewport().get_visible_rect().size - Vector2(x0 + MARGEN, MARGEN * 2.0))
+
+
 # Donde y a que escala va el plano: [offset, celda_px]. Lo comparten el suelo horneado y el lienzo.
 func _geometria(snap: Dictionary) -> Array:
 	# Escala: que LO EXPLORADO (17/12; antes el piso entero, y dejaba media hoja vacia) quepa en la pantalla con margen,
 	# manteniendo proporcion. El ancho
 	# util arranca DESPUES de la tira de pisos (_x_plano), o el plano se dibujaria por debajo de las
 	# tarjetas y no habria forma de leerlo.
-	var x0: float = _x_plano()
-	var area := get_viewport().get_visible_rect().size \
-		- Vector2(x0 + MARGEN, MARGEN * 2.0)
+	var r: Rect2 = _ventana_plano()
+	var area: Vector2 = r.size
 	var visto: Rect2 = _TPlano.explorado(snap)
 	var celda_px: float = minf(minf(area.x / visto.size.x, area.y / visto.size.y), CELDA_MAX)
-	var offset := Vector2(x0, MARGEN) \
+	var offset: Vector2 = r.position \
 		+ (area - visto.size * celda_px) * 0.5 - visto.position * celda_px
-	return [offset, celda_px]
+	return _zoom.aplicar(offset, celda_px, visto.size * celda_px)
 
 
 # 1) EL SUELO: la imagen horneada del piso, escalada a celda_px por pixel.

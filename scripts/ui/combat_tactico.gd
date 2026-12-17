@@ -305,6 +305,7 @@ func desmontar() -> void:
 	vista_grupo.pintar_escudos_agua(true)
 	for cu in _gestos_mapa.keys():   # un gesto a medias no puede dejar la marca puesta: no se volveria a animar
 		gestos._quitar_gesto(cu)
+	gestos.soltar_bichos()   # (17/12) y los de los enemigos: huyendo a medio gesto, el Rey se quedaba con esa pose para siempre
 	caidos._levantar_caidos()
 	# Una cria escondida cuando se cierra la pelea vuelve a la niebla (si no, se quedaria oculta para siempre).
 	for cu in _crias_ocultas.keys():

@@ -36,8 +36,10 @@ static func b(yo: Node) -> void:
 		return
 	var id: int = int(Net.suelo._drops.keys()[0])
 	var cuerpo := yo.get_tree().get_first_node_in_group("player") as Node2D
-	cuerpo.global_position = (Net.suelo._drops[id] as Node2D).global_position + Vector2(0, 10)
+	Net.mover.salto_de_prueba = true   # (17/12) me coloco a mano: sin decirlo, la sala puede seguir viendome donde estaba y no me lo da
+	cuerpo.recolocar((Net.suelo._drops[id] as Node2D).global_position + Vector2(0, 10))
 	await yo._esperar(1.0)
+	Net.mover.salto_de_prueba = false
 	var antes: Array = Game.owned_weapons.duplicate()
 	Net.suelo.solicitar_recoger(id)
 	t = 0.0

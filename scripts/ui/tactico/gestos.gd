@@ -427,6 +427,23 @@ func _soltar_gesto_bicho(cuerpo: Node2D) -> void:
 	_animar(cuerpo, _mirada_de(cuerpo), false)
 
 
+# AL CERRARSE LA PELEA (17/12, playtest 16/12: tras huir, el Rey Slime andaba con la animacion clavada hacia el este): los
+# gestos a medias de los enemigos se sueltan, o la marca 'gesto_pelea' se quedaba y su cuerpo no volvia a cambiar de
+# animacion. Aqui solo se le devuelve el mando: la que toca la pone el en su siguiente fotograma. Los muertos, como estan.
+func soltar_bichos() -> void:
+	for cuerpo in _tm.caidos._gestos_bicho.keys():
+		if not is_instance_valid(cuerpo) or (cuerpo as Node).has_meta("muerto_en_pelea"):
+			continue
+		(cuerpo as Node).remove_meta("gesto_pelea")
+		var sp = cuerpo.get("_sprite")
+		if sp is AnimatedSprite2D:
+			(sp as AnimatedSprite2D).speed_scale = 1.0
+		if cuerpo.get("_anim_actual") != null:
+			cuerpo.set("_anim_actual", "")
+	_tm.caidos._gestos_bicho.clear()
+	_tm.caidos._poses_carga.clear()
+
+
 # EL CUERPO ESTA GESTICULANDO PARA LA PELEA (playtest 08/10: "un monton de animaciones no se hacen"). El jugador de
 # OTRA maquina se anima solo cada frame (remote_player._physics_process, andar/quieto) y en multi el arbol no se pausa:
 # le pisaba el gesto al frame siguiente. Con esta marca se aparta mientras dura (remote_player la lee por su nombre).

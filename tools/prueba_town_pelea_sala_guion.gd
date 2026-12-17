@@ -78,7 +78,7 @@ func _ready() -> void:
 	# 3) EL ALBOROTO: soy espejo, asi que mi ruido le llega a la sala y revienta una pared delante de mi.
 	var brotes_antes := _lineas_sala("en piso:1! Brote disparado")
 	var t := 0.0
-	while _lineas_sala("en piso:1! Brote disparado") <= brotes_antes and t < 20.0:
+	while _lineas_sala("en piso:1! Brote disparado") <= brotes_antes and t < 45.0:   # (17/12) la sala cuenta ~12 de ruido por segundo y el medidor es de 300
 		Game.reloj_pisos.sumar_alboroto(40.0)
 		await _esperar(0.5)
 		t += 0.5

@@ -38,6 +38,11 @@ const TRANSFORMACION_DUR := 1.8
 const ALCANCE_BOCADO := 6.0
 # Lo que se aleja el jefe de su sitio para ir a por uno: su sala y poco mas.
 const MARGEN_SALA_JEFE := 1.15
+# (17/12, el jefe: "se los solte al lado y no se los queria comer") Lo que tiene AL LADO se lo come este donde este: hasta
+# este numero de veces su tamaño, desde su borde.
+const JEFE_AL_LADO := 1.5
+
+const _IrAlCristal = preload("res://scripts/actors/enemy/bicho/ir_al_cristal.gd")
 
 # LA TABLA (aprobada el 05/10): probabilidad de mutar en el bocado que deja la carga en N. Entre dos
 # casillas se interpola, porque la carga no va de uno en uno (un dañado suma medio, uno de mas categoria
@@ -57,10 +62,12 @@ var t_comer: float = -1.0           # >= 0: masticando
 var t_red: float = -1.0             # >= 0: esperando que el anfitrion se lo conceda
 var t_transformar: float = -1.0     # >= 0: mutando, quieto
 var _bocado: Cristal = null         # lo que esta masticando (ya fuera del suelo)
+var camino: _IrAlCristal            # por donde cabe para llegar a el
 
 
 func _init(dueno: Node2D) -> void:
 	e = dueno
+	camino = _IrAlCristal.new(dueno)
 
 
 # ¿Esta ocupado en algo de comer y hay que dejarle el movimiento?
@@ -78,7 +85,7 @@ func mirar(delta: float) -> bool:
 	var mejor: Node2D = null
 	var mejor_d: float = INF
 	for p in PisoVivo.nodos_de(e, &"pickup"):
-		if not _es_cristal(p) or p.has_meta("reservado"):
+		if not _es_cristal(p) or p.has_meta("reservado") or camino.vetado(p):
 			continue
 		var d: float = e.global_position.distance_to(p.global_position)
 		if d < mejor_d and _lo_ve(p, d):
@@ -87,6 +94,7 @@ func mirar(delta: float) -> bool:
 	if mejor == null:
 		return false
 	objetivo = mejor
+	camino.olvidar()
 	return true
 
 
@@ -104,9 +112,13 @@ func olfato() -> float:
 
 
 func _lo_ve(p: Node2D, d: float) -> bool:
-	# EL JEFE NO SALE DE SU SALA: solo los que caen dentro de su radio de merodeo (que es su sala).
-	if e.es_boss and p.global_position.distance_to(e._home) > e.wander_radius * MARGEN_SALA_JEFE:
-		return false
+	# EL JEFE NO SALE DE SU SALA a por uno: solo los que caen en ella o los que tiene al lado. Su radio de merodeo es hasta
+	# donde llega su CENTRO (ya lleva descontado el cuerpo): con el cuerpo llega mas alla, hasta la pared.
+	if e.es_boss:
+		var medio: float = Cuerpos.MEDIO_BASE + float(e.radio_extra)
+		if d > medio + medio * 2.0 * JEFE_AL_LADO \
+				and p.global_position.distance_to(e._home) > e.wander_radius * MARGEN_SALA_JEFE + medio:
+			return false
 	if d > olfato():
 		var dir: Vector2 = (p.global_position - e.global_position) / d
 		if d > e.vision_range or absf(e._facing.angle_to(dir)) > deg_to_rad(e.vision_half_angle_deg):
@@ -145,14 +157,22 @@ func paso(delta: float) -> bool:
 		return false
 	var hacia: Vector2 = objetivo.global_position - e.global_position
 	var d: float = hacia.length()
-	if d > 0.01:
-		e._facing = hacia / d
-	if d <= 16.0 + e.radio_extra + ALCANCE_BOCADO:
+	var alcance: float = 16.0 + e.radio_extra + ALCANCE_BOCADO
+	if d <= alcance:
+		if d > 0.01:
+			e._facing = hacia / d
 		e.velocity = Vector2.ZERO
 		_reclamar()
 		return true
-	# Va con ganas (a velocidad de persecucion) y bordeando la roca, como cuando te persigue.
-	e.velocity = e.esquivar._direccion_esquivando(hacia) * e._chase_speed()
+	# Va con ganas (a velocidad de persecucion) y por donde CABE. Si no hay por donde, lo deja estar un rato.
+	var dir = camino.direccion(objetivo, alcance, delta)
+	if dir == null:
+		e.velocity = Vector2.ZERO
+		_soltar_objetivo()
+		return false
+	if dir != Vector2.ZERO:
+		e._facing = dir   # mira a donde anda: los alargados giran el cuerpo con la mirada
+	e.velocity = dir * e._chase_speed()
 	return true
 
 

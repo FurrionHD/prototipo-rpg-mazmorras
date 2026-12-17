@@ -20,7 +20,8 @@ func _vigilar_atasco(delta: float, antes: Vector2, vel_pedida: Vector2) -> void:
 	# desviarla con un rodeo la convertiria en otra cosa; si acaba contra la roca, el porrazo
 	# (_golpe_alcanza) no alcanza a nadie y _cerrar_embestida la da por fallada al terminar el dibujo. Antes daba igual porque la carga duraba 0,35 s y se
 	# abortaba al primer choque; ahora el gesto llega a 2 s y si no, el rodeo se lo comeria.
-	if _bicho._state == Mod.State.EMBESTIDA:
+	# Y yendo a un cristal tampoco: lleva su propio camino y sabe rendirse (ir_al_cristal.gd).
+	if _bicho._state == Mod.State.EMBESTIDA or _bicho._state == Mod.State.COMER:
 		_bicho._stuck_time = 0.0
 		return
 	# Si no pide moverse (esta plantado haciendo el aviso, o esperando) no hay atasco que valer.
