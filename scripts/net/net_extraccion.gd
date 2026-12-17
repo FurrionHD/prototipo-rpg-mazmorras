@@ -128,6 +128,11 @@ func _encaminar_consumir(id: int, lugar: String) -> void:
 # viejo, o el minijuego se auto-cancelo). Gemela de notificar_extraido pero sin desvanecer nada: solo
 # devuelve el candado, que si no se queda puesto para siempre.
 func soltar_extraccion(id: int) -> void:
+	# (17/12, log del playtest: 24 «la sala no te la da» sobre los mismos cuerpos) Y EL PERMISO: se quedaba apuntado en el
+	# cuerpo, la siguiente F no volvia a pedirlo y la sala, que ya lo habia soltado, decia que no para siempre.
+	var n = Net.enemigos._enem_nodos.get(id)
+	if is_instance_valid(n) and n.has_meta("permiso_extraccion"):
+		n.remove_meta("permiso_extraccion")
 	if not Net.activo or multiplayer.multiplayer_peer == null:
 		return
 	if Net.es_host:

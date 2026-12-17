@@ -242,6 +242,12 @@ func mover_enemigo(e: Combatant, ab: AbilityData, lista: Array, golpes: int) -> 
 	# traicion, y la Danza de acero (avance) cruza su linea como la que recorre.
 	if ab.salta or ab.salto_espalda:
 		hasta = _tm.deslices._sitio_libre_hacia(e, f.centro)
+		if ab.cae_encima:
+			var caida: Dictionary = preload("res://scripts/ui/tactico/caer_encima.gd").plan(_tm, e, f.centro)
+			if not caida.is_empty():
+				hasta = caida["hasta"]
+				for o in caida["apartar"]:
+					_tm.tirones.pedir_desplazar(o, e, caida["apartar"][o])
 		# A LA ESPALDA (30/10, el Mordisco a traicion): cae detras de su presa, del otro lado de donde venia.
 		if ab.salto_espalda and not lista.is_empty():
 			var presa: Combatant = lista[0]["c"]

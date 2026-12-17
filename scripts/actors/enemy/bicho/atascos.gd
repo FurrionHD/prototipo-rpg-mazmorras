@@ -20,8 +20,9 @@ func _vigilar_atasco(delta: float, antes: Vector2, vel_pedida: Vector2) -> void:
 	# desviarla con un rodeo la convertiria en otra cosa; si acaba contra la roca, el porrazo
 	# (_golpe_alcanza) no alcanza a nadie y _cerrar_embestida la da por fallada al terminar el dibujo. Antes daba igual porque la carga duraba 0,35 s y se
 	# abortaba al primer choque; ahora el gesto llega a 2 s y si no, el rodeo se lo comeria.
-	# Y yendo a un cristal tampoco: lleva su propio camino y sabe rendirse (ir_al_cristal.gd).
-	if _bicho._state == Mod.State.EMBESTIDA or _bicho._state == Mod.State.COMER:
+	# Y yendo a un cristal tampoco: lleva su propio camino y sabe rendirse (ir_al_cristal.gd). Ni de paseo ni volviendo a
+	# casa (17/12): esos van por camino_paseo.gd. Queda para lo que es, PERSEGUIRTE.
+	if _bicho._state != Mod.State.CHASE:
 		_bicho._stuck_time = 0.0
 		return
 	# Si no pide moverse (esta plantado haciendo el aviso, o esperando) no hay atasco que valer.
@@ -44,21 +45,9 @@ func _vigilar_atasco(delta: float, antes: Vector2, vel_pedida: Vector2) -> void:
 	_bicho._stuck_time = 0.0
 	_bordeos += 1
 	if _bordeos > Mod.BORDEOS_MAX:
-		# No hay manera. Se vuelve a casa ANDANDO, venga de donde venga: merodeando esto era un salto
-		# seco a _home, y desde fuera eso se ve como un bicho cruzando la roca -- que es justo lo que
-		# el jugador reporto ("no recorren los pasillos, aparecen al otro lado de la pared").
-		# Persiguiendote tampoco se le teletransporta delante de las narices: suelta la presa y se
-		# vuelve, que ademas te da la salida.
-		#
-		# EL SALTO SIGUE EXISTIENDO, pero solo como ULTIMO RECURSO: si ya venia de vuelta y ni asi
-		# avanza, es que esta metido dentro de la roca, y de ahi no se sale andando. Sin esa salida
-		# se quedaria clavado para siempre.
+		# No hay manera. Suelta la presa y se vuelve a casa ANDANDO: teletransportarle se veia como un bicho cruzando la
+		# roca ("no recorren los pasillos, aparecen al otro lado de la pared"), y ademas te da la salida.
 		_bordeos = 0
-		if _bicho._state == Mod.State.RETURN:
-			_bicho.global_position = _bicho._home
-			_bicho.manada._pick_wander_target()
-			_bicho._state = Mod.State.WANDER
-			return
 		_bicho._cancelar_aviso()
 		_bicho._objetivo = null
 		_bicho._state = Mod.State.RETURN
@@ -97,14 +86,22 @@ func _desatascar_bordeando() -> void:
 	_bicho._bordeo_t = Mod.BORDEO_T
 
 
-func _return() -> void:
-	var to_home: Vector2 = _bicho._home - _bicho.global_position
-	if to_home.length() <= 5.0:
-		_bicho.global_position = _bicho._home
-		_bicho.velocity = Vector2.ZERO
-		_bicho._state = Mod.State.WANDER
-		_bicho.manada._pick_wander_target()
-	else:
-		# Volviendo a casa tampoco se esquiva, por lo mismo que al merodear: nadie mira si vuelve
-		# rapido o lento, y bordear sin llegar es peor que chocar y que el desatasco lo resuelva.
-		_bicho.velocity = to_home.normalized() * _bicho.current_move_speed
+const TOPE_A_CASA := 2500   # puntos de camino que se miran para volver: puede haberte seguido lejos
+
+func _return(delta: float) -> void:
+	_bicho.velocity = Vector2.ZERO
+	match _bicho.camino.andar(_bicho._home, delta, _bicho.current_move_speed, true, TOPE_A_CASA):
+		_bicho.camino.ANDA:
+			_bicho.velocity = _bicho.camino.dir * _bicho.current_move_speed
+			return
+		_bicho.camino.ESPERA:
+			return
+		_bicho.camino.NO_HAY:
+			# SIN CAMINO. El salto a su sitio queda solo para el que esta DENTRO de la roca (de ahi no se sale andando) y para el
+			# jefe, que no puede quedarse fuera de su sala. Los demas se quedan a vivir donde estan.
+			if _bicho.es_boss or _bicho.camino.dentro_de_la_roca():
+				_bicho.global_position = _bicho._home
+			else:
+				_bicho._home = _bicho.global_position
+	_bicho._state = Mod.State.WANDER
+	_bicho.manada._pick_wander_target()

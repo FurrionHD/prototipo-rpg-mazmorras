@@ -230,6 +230,9 @@ enum AreaModo { NINGUNO, SPLASH, BARRIDO }
 # expansiva, que se va apagando al alejarse (lo pidio el usuario). La probabilidad de los estados baja
 # con el daño, como en todas las areas. Cada uno cobra el tramo MAS CERCANO que le toque.
 @export var forma_tramos: int = 0
+# (17/12) UN CIRCULO EN ANILLOS QUE NO SON IGUALES: donde acaban el primero y el segundo (parte de lo que hay del cuerpo al
+# borde). La Marea del Rey: el de dentro, ancho; los otros dos, estrechos. ZERO = todos iguales.
+@export var forma_cortes: Vector2 = Vector2.ZERO
 # SE ELEVA mientras la carga (el Picado de la gargola, 30/09): ahi arriba no le llegan los golpes cuerpo a cuerpo
 # (Combatant.volando, Pantalla._aplicar_pasivas y CombatTactico.llega). La magia si.
 @export var eleva: bool = false
@@ -465,6 +468,9 @@ enum Pieza { NINGUNA, PEDAZO, ESQUIRLA }
 # sin quedar encima de nadie. El Reventon del slime y el Aplastamiento del Rey (28/09): "el slime hinchandose
 # y saltando sobre los personajes".
 @export var salta: bool = false
+# CAE ENCIMA (17/12, con 'salta'): cae donde apunta y a los que pilla debajo los echa a un lado (tactico/caer_encima.gd).
+# Sin esto, se queda en el hueco libre mas cercano. El Aplastamiento del Rey Slime.
+@export var cae_encima: bool = false
 # CRITICO DE MAS de esta habilidad, sumado a la probabilidad de siempre (0.3 = +30 puntos).
 @export var crit_extra: float = 0.0
 # DEFENSA QUE IGNORA DE MAS esta habilidad, sumada a la penetracion del arma (0.2 = un 20% mas de la

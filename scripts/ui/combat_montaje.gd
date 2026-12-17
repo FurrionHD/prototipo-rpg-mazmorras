@@ -186,6 +186,10 @@ func _setup_ui() -> void:
 
 
 func _crear_timeline() -> void:
+	# (17/12) EL ALBOROTO tambien en la pelea (en multi sigue subiendo): el HUD esta escondido. A la derecha de los turnos.
+	var alboroto: Control = preload("res://scripts/ui/barra_alboroto.gd").new()
+	alboroto.margen = ANCHO_TIMELINE + 24.0
+	_pantalla.add_child(alboroto)
 	_pantalla._timeline = preload("res://scripts/ui/turn_timeline.gd").new()
 	# DE PIE y pegada al lateral izquierdo, de arriba abajo entera: los turnos suben hacia el punto
 	# de accion. Tumbada abajo se comia una franja del ancho de la pantalla que ahora es del

@@ -1136,7 +1136,9 @@ static func imbuicion_txt(quien) -> String:
 		return ""
 	if int(quien.imbue_usos) <= 0 or int(quien.imbue_elemento) == Elementos.Elemento.NINGUNO or float(quien.imbue_pct) <= 0.0:
 		return ""
-	var ref: float = float(quien.atk()) if quien.has_method("atk") else 0.0
+	var vistos = quien.get("ataques_vistos")
+	var ref: float = float(vistos[0]) if vistos is Array and not vistos.is_empty() \
+		else (float(quien.atk()) if quien.has_method("atk") else 0.0)
 	var e: String = "un elemento al azar" if bool(quien.get("imbue_prisma")) else Elementos.nombre(int(quien.imbue_elemento))
 	var que: String = "prismática" if bool(quien.get("imbue_prisma")) else "de %s" % e
 	return "Por su imbuición %s, cada golpe inflige además %s." % [que,

@@ -40,6 +40,24 @@ func _sala(gen: DungeonGenerator, c: Vector2i) -> int:
 	return z
 
 
+# Celdas que hay que andar de 'a' a 'b'. (17/12) Con un muro de verdad entre medias hay que dar una vuelta larga; un saliente
+# de roca en una cueva abierta NO son dos salas, y ahi la zona si puede coger los dos lados.
+func _andando(gen: DungeonGenerator, a: Vector2i, b: Vector2i) -> int:
+	var pasos: Dictionary = {a: 0}
+	var cola: Array[Vector2i] = [a]
+	var i: int = 0
+	while i < cola.size() and int(pasos[cola[i]]) < 40:
+		for d in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var v: Vector2i = cola[i] + d
+			if not pasos.has(v) and gen.es_suelo(v):
+				pasos[v] = int(pasos[cola[i]]) + 1
+				if v == b:
+					return int(pasos[v])
+				cola.append(v)
+		i += 1
+	return 999
+
+
 func _correr() -> void:
 	var ref = ResourceLoader.load("res://tools/huellas/mundo_ref.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	if ref is SaveData:
@@ -76,7 +94,7 @@ func _correr() -> void:
 					for k in range(2, 5):
 						var b := a + Vector2i(0, k)
 						var zb: int = _sala(gen, b)
-						if zb >= 0 and zb != za and not gen.es_suelo(a + Vector2i(0, 1)):
+						if zb >= 0 and zb != za and not gen.es_suelo(a + Vector2i(0, 1)) and _andando(gen, a, b) > k + 10:
 							par = [a, b]
 							break
 					if not par.is_empty():
@@ -107,6 +125,12 @@ func _correr() -> void:
 			# La zona de la pelea de verdad (el que pegas y sus refuerzos, que ya no cruzan muros): en su sala y no en la otra.
 			var forma: Dictionary = Game.arena_mapa._forma_de_arena(v)
 			var r: Rect2i = forma["rect"]
+			for y in range(r.position.y - 2, r.end.y + 2):   # el dibujo: # roca, . suelo, o zona, A/B los dos sitios
+				var fila: String = ""
+				for x in range(r.position.x - 2, r.end.x + 2):
+					var c := Vector2i(x, y)
+					fila += "A" if c == par[0] else ("B" if c == par[1] else ("o" if ArenaCalculo.en_forma(r, forma["mascara"], c) else ("." if gen.es_suelo(c) else "#")))
+				print("     " + fila)
 			_ver(ArenaCalculo.en_forma(r, forma["mascara"], par[0]), "la zona cubre al que pegas (rect %s)" % r)
 			_ver(not ArenaCalculo.en_forma(r, forma["mascara"], par[1]), "la zona NO se va a la otra sala")
 			hecho = true

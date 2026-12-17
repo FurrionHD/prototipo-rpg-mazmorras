@@ -1,7 +1,7 @@
 # ============================================================
 #  barra_alboroto.gd  (sin class_name: por preload)  --  LA BARRA DEL ALBOROTO (17/12, PROVISIONAL, la pidio el jefe).
 #  Cuando se llena, la mazmorra responde con una emboscada. Despues hay un respiro en el que no sube: cuenta atras en azul.
-#  Solo en la mazmorra. Los numeros los manda la sala (net_alboroto.gd). Para quitarla: borrar su linea en hud.gd.
+#  Solo en la mazmorra, explorando y peleando (combat_montaje). Los numeros los manda la sala (net_alboroto.gd). Para quitarla: borrar su linea en hud.gd.
 # ============================================================
 extends Control
 
@@ -10,6 +10,7 @@ const LLENA := Color(0.85, 0.38, 0.28)
 const A_MEDIAS := Color(0.86, 0.68, 0.32)
 const RESPIRO := Color(0.36, 0.56, 0.80)
 
+var margen: float = 16.0   # desde la izquierda (en la pelea, pasada la linea de turnos)
 var _barra: ProgressBar
 var _txt: Label
 
@@ -17,7 +18,7 @@ var _txt: Label
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	position += Vector2(16, -54)
+	position += Vector2(margen, -54)
 	_txt = Label.new()
 	_txt.add_theme_font_size_override("font_size", 12)
 	_txt.add_theme_color_override("font_outline_color", Color.BLACK)

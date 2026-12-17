@@ -52,7 +52,7 @@ static func destapiar(piso: Node, cambiadas: Array[Vector2i]) -> void:
 # ArenaCalculo.forma_de_arena con lo cerrado tapiado y sin lo inalcanzable.
 static func forma(piso: Node, semilla_px: Vector2, deseado: Vector2i, dentro_px: Array) -> Dictionary:
 	var puestas: Array[Vector2i] = tapiar(piso)
-	var f: Dictionary = ArenaCalculo.forma_de_arena(piso.gen, semilla_px, deseado, false, dentro_px)
+	var f: Dictionary = ArenaCalculo.forma_de_arena(piso.gen, semilla_px, deseado, dentro_px)
 	if not puestas.is_empty():
 		f = solo_alcanzable(piso.gen, f, semilla_px)
 		destapiar(piso, puestas)

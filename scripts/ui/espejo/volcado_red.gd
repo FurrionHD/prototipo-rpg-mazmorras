@@ -65,6 +65,8 @@ func _volcar(lista: Array, valores: Array) -> void:
 		# el anfitrion ya considera listo.
 		if v.size() > 9 and not (v[9] as Array).is_empty():
 			_numeros_espejo[lista[i]] = v[9]
+			if (v[9] as Array).size() > CombateDetalle.NUMEROS_TAM + 1:
+				(lista[i] as Combatant).ataques_vistos = (v[9] as Array).slice(CombateDetalle.NUMEROS_TAM)
 		# Y LAS PUERTAS: el Silencio y el Enraizado que mande quien ejecuta la pelea. Si el paquete no
 		# las trae (una version anterior al otro lado), el maniqui se queda sin ellas y manda lo de
 		# siempre: sus estados, que estan vacios. Es lo mismo que hacia antes, no peor.

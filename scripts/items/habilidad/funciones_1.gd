@@ -534,6 +534,9 @@ static func num_txt(v: float) -> String:
 func _ref_de(quien, escudo: bool) -> float:
 	if quien == null or not (quien is Object) or not quien.has_method("atk"):
 		return 0.0
+	var vistos = quien.get("ataques_vistos")   # (17/12) en el espejo, los de quien ejecuta la pelea
+	if vistos is Array and vistos.size() > 1 and not es_magico:
+		return float(vistos[1]) / StatsMath.ESCUDO_DEF_A_ATAQUE if escudo else float(vistos[0])
 	if escudo:
 		return float(quien.atk_escudo()) / StatsMath.ESCUDO_DEF_A_ATAQUE if quien.has_method("atk_escudo") else 0.0
 	if es_magico:

@@ -64,6 +64,15 @@ func pedir_apartar(c: Combatant, de: Combatant, px: float, fuera: bool = false) 
 		_tm._tirones.append(tr)
 
 
+# UN DESPLAZAMIENTO YA DECIDIDO (17/12, caer_encima.gd), cuando se vea el golpe.
+func pedir_desplazar(c: Combatant, de: Combatant, desplaza: Vector2) -> void:
+	if _pantalla._espejo or c == null or de == null:
+		return
+	var tr := {"c": c, "de": de, "px": desplaza.length(), "desplaza": desplaza, "espera": 0.0, "t": -1.0}
+	if not _tiron_a_otro_humano(tr):
+		_tm._tirones.append(tr)
+
+
 # HACIA DONDE Y CUANTO aparta a 'c' la habilidad de 'de' (con su huella, ultima_forma_enemigo): a un lado de la raya.
 func _apartado_de(c: Combatant, de: Combatant, px: float, fuera: bool) -> Vector2:
 	var f = ultima_forma_enemigo

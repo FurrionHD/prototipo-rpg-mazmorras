@@ -120,109 +120,12 @@ static func rect_de_arena(gen: DungeonGenerator, semilla_px: Vector2,
 	return _crecer(gen, semilla, deseado)
 
 
-# ============================================================
-#  LA ARENA EN LA MAZMORRA: LA FORMA DEL SITIO (03/10/2026, ideas del jefe)
-#  Primero fue "la misma superficie que en la arena de pruebas"; jugandolo le parecio DEMASIADO GRANDE (en un
-#  pasillo largo se estiraba casi 2.000 px y metia a enemigos de muy lejos). La regla que quedo, suya:
-#    - EN UNA SALA: la sala RECORTADA a tam_deseado alrededor de donde empieza (08/10). Fue la sala entera
-#      hasta el playtest del 07/10: en el piso 6 las salas llegan a 27x18 y cruzarla eran diez turnos.
-#      (sala_entera = true sigue existiendo para quien la quiera entera; nadie la pide ya.)
-#    - EN UN PASILLO: el pasillo, sin meterse en las salas, y como mucho PASILLO_TOPE celdas hacia cada lado
-#      desde donde empieza la pelea (unas 20 de largo, ~640 px: "maximo 20"). Si el tramo es tan corto que
-#      no llega a PASILLO_MIN_LARGO de largo, coge de la sala de al lado lo que le falte ("minimo 12").
-#  Devuelve {"rect": Rect2i, "mascara": PackedByteArray}: el rectangulo que la envuelve y, fila a fila,
-#  1 en las celdas que son arena. Mascara VACIA = el rectangulo entero. rect vacio = aqui no se pelea en tactico.
-# ============================================================
-const PASILLO_TOPE := 10          # celdas hacia cada lado desde la semilla (unas 20 de largo)
-const PASILLO_MIN_LARGO := 12     # por debajo de este largo, se coge de la sala
-# Lo que da ese largo en un pasillo de los estrechos (3 de ancho, DungeonFloor.ancho_pasillo): el minimo de
-# celdas. En los pasillos mas anchos de los pisos hondos ese minimo se cumple antes, que es lo justo: ya hay sitio.
-const PASILLO_MIN_CELDAS := PASILLO_MIN_LARGO * 3
-
-# 'dentro_px' (05/10, playtest: el enemigo en la boca de la sala y el grupo en fila en el pasillo -> la zona era la sala
-# y los tuyos se quedaban FUERA, sin poder andar y con Huir de golpe): los que EMPIEZAN la pelea. Al que se quede fuera
-# de la forma se le añade lo suyo: su trozo de pasillo (con el mismo tope) o su trozo de sala (ver abajo).
-static func forma_de_arena(gen: DungeonGenerator, semilla_px: Vector2, deseado: Vector2i,
-		sala_entera: bool = false, dentro_px: Array = []) -> Dictionary:
+# LA ARENA EN LA MAZMORRA: LA FORMA DEL SITIO (03/10/2026; reglas del 17/12 en arena_ventana.gd). 'dentro_px' = los que
+# EMPIEZAN la pelea: la zona se estira hasta ellos (05/10: el grupo en fila por el pasillo se quedaba fuera).
+# Devuelve {"rect": Rect2i, "mascara": PackedByteArray}: el rectangulo que la envuelve y, fila a fila, 1 en las celdas que
+# son arena. Mascara VACIA = el rectangulo entero. rect vacio = aqui no se pelea en tactico.
+static func forma_de_arena(gen: DungeonGenerator, semilla_px: Vector2, deseado: Vector2i, dentro_px: Array = []) -> Dictionary:
 	traza.clear()
-	var base: Dictionary = _forma_base(gen, semilla_px, deseado, sala_entera)
-	var rect: Rect2i = base["rect"]
-	traza.append("base: rect %s, %d celdas, %d trozo(s)" % [rect, celdas_de(rect, base["mascara"]),
-			trozos(rect, base["mascara"]).size()])
-	if not rect.has_area() or dentro_px.is_empty():
-		return base
-	var fuera: Array[Vector2i] = []
-	for k in dentro_px.size():
-		var bruta: Vector2i = celda_de_px(dentro_px[k] as Vector2)
-		var c: Vector2i = _suelo_cerca(gen, bruta)
-		var dentro: bool = c.x >= 0 and en_forma(rect, base["mascara"], c)
-		traza.append("  punto %d: %s -> celda %s%s, %s, %s" % [k, dentro_px[k], bruta,
-				"" if c == bruta else " (roca: suelo mas cercano %s)" % c, _zona_txt(gen, c),
-				"DENTRO" if dentro else "FUERA"])
-		if c.x >= 0 and not dentro:
-			fuera.append(c)
-	if fuera.is_empty():
-		return base
-	# Todo a celdas sueltas y se vuelve a empaquetar con mascara.
-	var celdas: Dictionary = {}
-	for y in range(rect.position.y, rect.end.y):
-		for x in range(rect.position.x, rect.end.x):
-			var c := Vector2i(x, y)
-			if en_forma(rect, base["mascara"], c) and gen.es_suelo(c):
-				celdas[c] = true
-	for c in fuera:
-		if celdas.has(c):
-			continue
-		var suyo: Array[Vector2i] = []
-		if _es_sala(gen, c):
-			# YA NO SU SALA ENTERA (08/10: con la sala recortada, uno de los tuyos a dos pasos del borde metia la sala
-			# completa). Si esta en la MISMA sala que la arena, se estira la arena hasta el (sin salir de la sala); si
-			# esta en otra, un recorte del tamaño pedido alrededor de el.
-			var sala: Rect2i = gen.zonas[gen.zona_en(c)]["rect"]
-			var suyo_r: Rect2i = _recortar(sala, c, deseado)
-			if sala.encloses(rect):
-				suyo_r = rect.merge(Rect2i(c, Vector2i.ONE).grow(1)).intersection(sala)
-			for y in range(suyo_r.position.y, suyo_r.end.y):
-				for x in range(suyo_r.position.x, suyo_r.end.x):
-					suyo.append(Vector2i(x, y))
-			traza.append("  + por %s: su trozo de SALA %s" % [c, suyo_r])
-		else:
-			suyo = _rellenar(gen, c, 1 << 30, PASILLO_TOPE, false)
-			traza.append("  + por %s: su trozo de PASILLO (%d celdas)" % [c, suyo.size()])
-		for v in suyo:
-			if gen.es_suelo(v):
-				celdas[v] = true
-	var lista: Array[Vector2i] = []
-	for c in celdas:
-		lista.append(c)
-	return _limitar(_empaquetar(lista), rect, _suelo_cerca(gen, celda_de_px(semilla_px)))
-
-
-# EL TOPE AL ESTIRARSE (ver TAM_MAX): la forma estirada no pasa de TAM_MAX por lado, o del tamaño de la base si esta ya
-# era mayor (un pasillo largo). Se queda la ventana de ese tamaño centrada en la semilla (donde empieza la pelea).
-static func _limitar(forma: Dictionary, base: Rect2i, semilla: Vector2i) -> Dictionary:
-	var rect: Rect2i = forma["rect"]
-	var tope: Vector2i = TAM_MAX.max(base.size)
-	if rect.size.x <= tope.x and rect.size.y <= tope.y:
-		return forma
-	var tam: Vector2i = rect.size.min(tope)
-	var centro: Vector2i = semilla if semilla.x >= 0 else rect.get_center()
-	var pos: Vector2i = (centro - tam / 2).clamp(rect.position, rect.end - tam)
-	var ventana := Rect2i(pos, tam)
-	var lista: Array[Vector2i] = []
-	for y in range(ventana.position.y, ventana.end.y):
-		for x in range(ventana.position.x, ventana.end.x):
-			var c := Vector2i(x, y)
-			if en_forma(rect, forma["mascara"], c):
-				lista.append(c)
-	traza.append("  tope: %s -> ventana %s (%d celdas)" % [rect, ventana, lista.size()])
-	if lista.is_empty():
-		return forma
-	return _empaquetar(lista)
-
-
-static func _forma_base(gen: DungeonGenerator, semilla_px: Vector2, deseado: Vector2i,
-		sala_entera: bool) -> Dictionary:
 	var nada: Dictionary = {"rect": Rect2i(), "mascara": PackedByteArray()}
 	if gen == null or gen.ancho <= 0 or gen.alto <= 0:
 		return nada
@@ -230,18 +133,13 @@ static func _forma_base(gen: DungeonGenerator, semilla_px: Vector2, deseado: Vec
 	if semilla.x < 0:
 		return nada
 	traza.append("semilla: %s -> celda %s, %s, deseado %s" % [semilla_px, semilla, _zona_txt(gen, semilla), deseado])
-	if _es_sala(gen, semilla):
-		var sala: Rect2i = gen.zonas[gen.zona_en(semilla)]["rect"]
-		if not sala_entera:
-			return {"rect": _recortar(sala, semilla, deseado), "mascara": PackedByteArray()}
-		return {"rect": sala, "mascara": PackedByteArray()}
-	# EL PASILLO: primero solo pasillo, hasta el tope; si no llega al minimo, sigue por la sala hasta llegar.
-	var celdas: Array[Vector2i] = _rellenar(gen, semilla, 1 << 30, PASILLO_TOPE, false)
-	if celdas.size() < PASILLO_MIN_CELDAS:
-		celdas = _rellenar(gen, semilla, PASILLO_MIN_CELDAS, PASILLO_TOPE, true)
-	if celdas.size() < 4:
-		return nada
-	return _empaquetar(celdas)
+	var puntos: Array[Vector2i] = []
+	for p in dentro_px:
+		var c: Vector2i = _suelo_cerca(gen, celda_de_px(p as Vector2))
+		if c.x >= 0:
+			puntos.append(c)
+	var f: Dictionary = preload("res://scripts/world/arena_ventana.gd").forma(gen, semilla, deseado, puntos)
+	return f if celdas_de(f["rect"], f["mascara"]) >= 4 else nada
 
 
 # ---- EL LOG DE LA ZONA (07/10, playtest: "a veces salen dos cuadrados de combate separados, uno en la sala de
@@ -324,49 +222,6 @@ static func dibujo(gen: DungeonGenerator, rect: Rect2i, mascara: PackedByteArray
 				fila += "#"
 		out.append(fila)
 	out.push_front("     x desde %d" % r.position.x)
-	return out
-
-
-static func _es_sala(gen: DungeonGenerator, c: Vector2i) -> bool:
-	var z: int = gen.zona_en(c)
-	return z >= 0 and z < gen.zonas.size() and String(gen.zonas[z]["tipo"]) == "sala"
-
-
-# EL RELLENO: desde la semilla, por suelo y en cruz (sin cortar esquinas de roca), coge siempre la celda
-# de la frontera MAS CERCANA en linea recta a la semilla, hasta 'objetivo' celdas. 'tope' = no se pasa de
-# esa distancia (en celdas) a la semilla; 'con_salas' = false no entra en las salas (solo pasillo).
-static func _rellenar(gen: DungeonGenerator, semilla: Vector2i, objetivo: int, tope: int,
-		con_salas: bool) -> Array[Vector2i]:
-	var vistas: Dictionary = {semilla: true}
-	var out: Array[Vector2i] = [semilla]
-	var frontera: Array[Vector2i] = []
-	var cruz: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
-	var tope2: int = tope * tope
-	var c: Vector2i = semilla
-	while out.size() < objetivo:
-		for d in cruz:
-			var v: Vector2i = c + d
-			if vistas.has(v):
-				continue
-			vistas[v] = true
-			if not gen.es_suelo(v) or (v - semilla).length_squared() > tope2:
-				continue
-			if not con_salas and _es_sala(gen, v):
-				continue
-			frontera.append(v)
-		if frontera.is_empty():
-			break
-		# La mas cercana; a igual distancia, la primera que entro (determinista: la misma en todas las maquinas).
-		var mejor: int = 0
-		var mejor_d: int = (frontera[0] - semilla).length_squared()
-		for k in range(1, frontera.size()):
-			var dd: int = (frontera[k] - semilla).length_squared()
-			if dd < mejor_d:
-				mejor = k
-				mejor_d = dd
-		c = frontera[mejor]
-		frontera.remove_at(mejor)
-		out.append(c)
 	return out
 
 

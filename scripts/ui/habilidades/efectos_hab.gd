@@ -72,6 +72,7 @@ static func forma_alargada(f, p: Combatant):
 		f2.origen = f.origen
 		f2.dentro = f.dentro
 		f2.tramos = f.tramos
+		f2.cortes = f.cortes
 		f2.cunas = f.cunas
 	return f2
 

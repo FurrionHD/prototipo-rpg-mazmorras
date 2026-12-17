@@ -77,6 +77,7 @@ class Forma extends RefCounted:
 	# CIRCULO alrededor de quien lo lanza: lo que ocupa su CUERPO (09/10). Los anillos se reparten de aqui hacia fuera,
 	# asi el mas fuerte cae justo fuera de el y no debajo, donde nunca hay nadie.
 	var dentro: float = 0.0
+	var cortes: Vector2 = Vector2.ZERO   # (17/12) donde acaban los dos primeros anillos (AbilityData.forma_cortes)
 	# (30/10) DONDE CAEN las bolas de la Andanada: sobre los enemigos de dentro, elegidos al soltarla (ver
 	# CombatMagia._bolas_a_los_de_dentro). Vacio = las de siempre, sacadas del centro (MagiaAire.puntos_andanada).
 	var puntos: Array = []
@@ -225,8 +226,10 @@ class Forma extends RefCounted:
 			d = _mas_cerca(r, centro).distance_to(centro)
 			if d > radio:
 				return 0
-			if dentro > 0.0:
-				return clampi(int(maxf(0.0, d - dentro) / (maxf(1.0, radio - dentro) / float(tramos))), 0, tramos - 1)
+			for k in tramos - 1:
+				if d < radio_tramo(k):
+					return k
+			return tramos - 1
 		elif tipo == CombatFormas.Tipo.CONO:
 			for p in [_mas_cerca(r, origen), r.get_center(), r.position, r.end,
 					Vector2(r.position.x, r.end.y), Vector2(r.end.x, r.position.y)]:
@@ -240,6 +243,14 @@ class Forma extends RefCounted:
 		if d == INF:
 			return 0
 		return clampi(int(d / (medida() / float(tramos))), 0, tramos - 1)
+
+	# HASTA DONDE LLEGA EL ANILLO k de un circulo (0 = el de dentro). Lo miran el daño (tramo_de) y los dibujos: antes la raya
+	# se pintaba contando desde el centro y el daño desde el cuerpo, y los anillos del Rey Slime mentian (17/12).
+	func radio_tramo(k: int) -> float:
+		var parte: float = float(k + 1) / float(maxi(1, tramos))
+		if cortes != Vector2.ZERO and k < 2:
+			parte = cortes.x if k == 0 else cortes.y
+		return lerpf(dentro, radio, parte)
 
 	# EN QUE CUÑA del cono cae esta caja, contada desde el CENTRO: 0 la de en medio, y +1 por cada cuña hacia
 	# los bordes (con 5: 0, 1, 2). Manda el trozo de la caja mas cercano al eje del cono que este dentro.
@@ -480,6 +491,7 @@ static func _forma_mapa(ab: AbilityData, pies: Vector2, dir: Vector2, centro: Ve
 			return punto(centro, r)
 	var ci := circulo(centro, r)
 	ci.tramos = ab.forma_tramos
+	ci.cortes = ab.forma_cortes
 	return ci
 
 
@@ -563,8 +575,8 @@ static func dibujar(f: Forma, ci: CanvasItem, col: Color) -> void:
 			ci.draw_circle(f.centro, maxf(f.radio, 2.0), relleno)
 			# Con TRAMOS, los anillos de dentro mas llenos (pegan mas) y una raya entre ellos.
 			if f.tipo == Tipo.CIRCULO and f.tramos > 1:
-				for k in range(1, f.tramos):
-					var rk: float = f.radio * float(k) / float(f.tramos)
+				for k in f.tramos - 1:
+					var rk: float = f.radio_tramo(k)
 					ci.draw_circle(f.centro, rk, relleno)
 					ci.draw_arc(f.centro, rk, 0.0, TAU, 48, Color(col, col.a * 0.7), 1.5)
 			ci.draw_arc(f.centro, maxf(f.radio, 2.0), 0.0, TAU, 64, col, 2.5)

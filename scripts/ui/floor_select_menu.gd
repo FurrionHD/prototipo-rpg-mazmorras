@@ -102,5 +102,5 @@ func _bajar(piso: int) -> void:
 	# MULTIJUGADOR: mismo destino, pero el viaje lo concede el host (reparte quien simula el piso y
 	# devuelve su foto si estaba congelado). Todo lo de abajo lo hace _entrar_ok en su sitio:
 	# current_floor, entrada_por_atajo, olvidar_mazmorra y el cambio de escena.
-	Game.menus_juego.cerrar_menu(self)
+	_cerrar()   # (17/12) y la pantalla fuera: tapaba como bajas por las escaleras
 	Net.pisos.solicitar_entrar(maxi(1, piso))

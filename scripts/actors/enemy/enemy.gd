@@ -103,6 +103,7 @@ const _TDeteccion = preload("res://scripts/actors/enemy/bicho/deteccion.gd")
 var deteccion: _TDeteccion = _TDeteccion.new(self)   # detectar
 const _TEsquivar = preload("res://scripts/actors/enemy/bicho/esquivar.gd")
 var esquivar: _TEsquivar = _TEsquivar.new(self)   # esquivar y deambular
+var camino = preload("res://scripts/actors/enemy/bicho/camino_paseo.gd").new(self)   # (17/12) andar de paseo y a casa
 const _TPersecucion = preload("res://scripts/actors/enemy/bicho/persecucion.gd")
 var persecucion: _TPersecucion = _TPersecucion.new(self)   # perseguir y embestir
 const _TMuerteBicho = preload("res://scripts/actors/enemy/bicho/muerte_bicho.gd")
@@ -661,7 +662,7 @@ func _physics_process(delta: float) -> void:
 		State.WANDER: esquivar._wander(delta)
 		State.CHASE: persecucion._chase(delta)
 		State.EMBESTIDA: persecucion._embestida(delta)
-		State.RETURN: atascos._return()
+		State.RETURN: atascos._return(delta)
 		State.COMER:
 			# Acabado (comido, perdido o ya mutado): vuelve a su sitio, y si de camino te ve, a por ti.
 			if not comer.paso(delta):

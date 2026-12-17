@@ -355,7 +355,11 @@ func _pelea_y_cristal() -> void:
 	nid = int(cuerpo.get_meta("net_id"))
 	var antes: int = Game.cristales.total()
 	await _junto_a(cuerpo)
-	Net.extraccion.solicitar_extraccion(nid)
+	# (17/12, log del playtest) un permiso viejo, de una vez que la sala no la dio: al soltarlo se olvida, y la F lo vuelve a
+	# pedir (se quedaba apuntado y la sala decia que no para siempre).
+	cuerpo.set_meta("permiso_extraccion", true)
+	Net.extraccion.soltar_extraccion(nid)
+	Game.recolectar.start_extraction(cuerpo)
 	_ok(await j._hasta(func(): return Game._active_layer != null, 10.0), "la sala me da el cuerpo y se abre la extraccion")
 	# (07/12) SE JUEGA DE VERDAD: la sala repite mis pulsaciones y da el cristal (y lo demas del cuerpo) si no se rompe.
 	var pide: Dictionary = await Net.cartera.pedir("extraer", [nid, Cristal.Calidad.INTACTO, {}])

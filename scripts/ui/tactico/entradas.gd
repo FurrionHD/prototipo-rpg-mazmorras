@@ -46,6 +46,25 @@ func _entrar_andando(c: Combatant, cuerpo: Node2D) -> void:
 		_pantalla.espejo.impactos_red._soltar_impactos_red()
 
 
+# EL ENEMIGO que empieza fuera (o con medio cuerpo fuera) tambien entra (17/12, ver limite_arena.gd).
+func _entra_el_enemigo(c: Combatant, cuerpo: Node2D) -> void:
+	var arena: ArenaCombate = _tm._arena()
+	if arena == null or _pantalla._espejo:
+		return
+	var q: Vector2 = Mod._TLimiteArena.sitio_dentro(arena, cuerpo, Mod.DENTRO_DEL_BORDE)
+	if q == Vector2.INF or not _tm._sobre_suelo(q, cuerpo):
+		return
+	q = _sitio_sin_pisar(cuerpo, q)
+	var d: float = q.distance_to(cuerpo.global_position)
+	if d < 1.0:
+		return
+	print("[tactico] %s empieza fuera de la zona: entra andando %.0f px" % [c.nombre, d])
+	var nada_a_medias: bool = _pantalla.espejo.impactos_red._impactos_red.is_empty()
+	_tm.deslices.pedir_desliz(c, q, Mod.Desliz.YA, 0, clampf(d / ENTRADA_VEL, 0.2, 1.5))
+	if nada_a_medias:
+		_pantalla.espejo.impactos_red._soltar_impactos_red()
+
+
 func _preparar_altas() -> void:
 	for c in _pantalla._aliados + _pantalla._enemies:
 		if not _tm._preparados.has(c):

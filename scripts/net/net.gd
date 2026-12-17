@@ -245,7 +245,8 @@ const MAX_CONEXIONES := 32
 #   90 = (14/12) la BARRA DE ALMAS del Rey inmortal (instantanea, campo 12), el hueco de los anillos y los INMORTAL_* del suelo.
 #   91 = (16/12) cada envio de pasos dice de que sitio es (net_mover._pasos), y soltar equipo al suelo (suelo_equipo.soltar).
 #   92 = (17/12) las escaleras se ven desde fuera (net_escaleras._se_mete) y _pedir_salir dice si se va andando.
-const PROTOCOLO := 92
+#   93 = (17/12) la huella lleva sus anillos (huellas_red, 20 numeros) y los numeros del aliado su ataque (instantanea, campo 9).
+const PROTOCOLO := 93
 
 # Cuanto espera el cliente una respuesta al saludo antes de dar por hecho que no se entienden.
 const _PLAZO_SALUDO := 5.0

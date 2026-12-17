@@ -36,8 +36,8 @@ static func dibujar(f, ci: CanvasItem, borde: Color, relleno: Color, est: Dictio
 				return
 			ci.draw_circle(f.centro, maxf(f.radio, 2.0), relleno)
 			if f.tipo == T.CIRCULO and f.tramos > 1:
-				for k in range(1, f.tramos):
-					var rk: float = f.radio * float(k) / float(f.tramos)
+				for k in f.tramos - 1:
+					var rk: float = f.radio_tramo(k)
 					ci.draw_circle(f.centro, rk, relleno)
 					arco(ci, f.centro, rk, 0.0, TAU, dentro, est)
 			arco(ci, f.centro, maxf(f.radio, 2.0), 0.0, TAU, borde, est)

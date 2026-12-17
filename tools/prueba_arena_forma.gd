@@ -2,8 +2,8 @@
 #  PRUEBA: LA ARENA CON LA FORMA DEL SITIO (03/10/2026, combate tactico en la mazmorra)
 #  Pisos de verdad, peleas soltadas al azar por el suelo, y comprueba sin ventana que:
 #    1) en el suelo SIEMPRE sale arena (el 19% de pasillos que antes no daba, ya da);
-#    2) la superficie es la pedida: el rectangulo si cabe en la sala, y si no las mismas celdas;
-#    3) el relleno es todo suelo, de una pieza, y la semilla esta dentro;
+#    2) es una ventana recta con todo el suelo de dentro (17/12, sin escaleras: scripts/world/arena_ventana.gd);
+#    3) es de una pieza y la semilla esta dentro;
 #    4) el borde solo va por donde se puede salir (nunca contra la roca);
 #    5) recortar_dentro deja cualquier punto dentro, y el centro de una celda de arena esta dentro;
 #    6) es DETERMINISTA.
@@ -20,9 +20,9 @@ const TOPE_ZONA := Vector2i(13, 11)   # lo que pidio el jefe el 30/10 (ArenaCalc
 
 var _fallos: int = 0
 var _casos: int = 0
-var _rellenos: int = 0
+var _crecidas: int = 0
 var _largo_max: int = 0
-var _con_sala: int = 0
+var _justas: int = 0
 
 
 func _ready() -> void:
@@ -35,8 +35,8 @@ func _ready() -> void:
 		_probar_piso(gen, rng, p)
 	_probar_determinismo()
 	_probar_tope()
-	print("[forma] %d casos, %d en pasillo (%d cogen de una sala por cortos), lado mas largo %d celdas, %d fallos"
-		% [_casos, _rellenos, _con_sala, _largo_max, _fallos])
+	print("[forma] %d casos, %d mas largas de lo pedido (pasillos), %d con poco suelo, lado mas largo %d celdas, %d fallos"
+		% [_casos, _crecidas, _justas, _largo_max, _fallos])
 	print("[forma] RESULTADO: %s" % ("TODO BIEN" if _fallos == 0 else "HAY FALLOS"))
 	get_tree().quit(1 if _fallos > 0 else 0)
 
@@ -71,41 +71,24 @@ func _comprobar(gen: DungeonGenerator, f: Dictionary, semilla: Vector2i, deseado
 				celdas.append(Vector2i(x, y))
 	# 3) La semilla, dentro.
 	_afirmar(ArenaCalculo.en_forma(r, m, semilla), "%s: la semilla %s fuera de su arena" % [donde, semilla])
-	if m.is_empty():
-		# 2a) EN UNA SALA: la sala recortada a lo pedido (08/10), dentro de la sala y nunca mas grande.
-		var z: int = gen.zona_en(semilla)
-		_afirmar(z >= 0 and String(gen.zonas[z]["tipo"]) == "sala" and (gen.zonas[z]["rect"] as Rect2i).encloses(r),
-			"%s: el rectangulo %s no esta dentro de su sala" % [donde, r])
-		_afirmar(r.size.x <= deseado.x and r.size.y <= deseado.y,
-			"%s: el rectangulo %s pasa de lo pedido %s" % [donde, r.size, deseado])
-	else:
-		_rellenos += 1
-		# 2b) EN UN PASILLO: nunca mas largo que el tope, y en la sala solo si el pasillo no daba el minimo.
-		_afirmar(maxi(r.size.x, r.size.y) <= ArenaCalculo.PASILLO_TOPE * 2 + 1,
-			"%s: el pasillo mide %s, se pasa del tope" % [donde, r.size])
-		var en_sala: int = 0
-		for c in celdas:
-			if ArenaCalculo._es_sala(gen, c):
-				en_sala += 1
-		_afirmar(en_sala == 0 or celdas.size() <= ArenaCalculo.PASILLO_MIN_CELDAS,
-			"%s: coge %d celdas de sala teniendo %d (minimo %d)" % [donde, en_sala, celdas.size(), ArenaCalculo.PASILLO_MIN_CELDAS])
-		if en_sala > 0:
-			_con_sala += 1
-		# 3) Todo suelo y de una pieza.
-		for c in celdas:
-			if not gen.es_suelo(c):
-				_fallo("%s: el relleno se mete en la roca en %s" % [donde, c])
-				break
-		var vistas: Dictionary = {celdas[0]: true}
-		var cola: Array[Vector2i] = [celdas[0]]
-		while not cola.is_empty():
-			var c: Vector2i = cola.pop_back()
-			for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-				var v: Vector2i = c + d
-				if not vistas.has(v) and ArenaCalculo.en_forma(r, m, v):
-					vistas[v] = true
-					cola.append(v)
-		_afirmar(vistas.size() == celdas.size(), "%s: el relleno esta partido en trozos" % donde)
+	# 2) (17/12) UNA VENTANA RECTA: un rectangulo, y dentro de el TODO el suelo al que se llega sin salir. Nada de escaleras:
+	#    si una celda de suelo toca la zona y esta dentro del rectangulo, es zona.
+	const V := preload("res://scripts/world/arena_ventana.gd")
+	if celdas.size() < V.SUELO_MIN:
+		_justas += 1
+	if r.size.x > deseado.x or r.size.y > deseado.y:
+		_crecidas += 1
+	_afirmar(maxi(r.size.x, r.size.y) <= V.LADO_MAX, "%s: mide %s, se pasa del tope" % [donde, r.size])
+	for c in celdas:
+		if not gen.es_suelo(c):
+			_fallo("%s: la zona se mete en la roca en %s" % [donde, c])
+			break
+		for d in V.CRUZ:
+			if r.has_point(c + d) and gen.es_suelo(c + d) and not ArenaCalculo.en_forma(r, m, c + d):
+				_fallo("%s: %s es suelo, esta dentro del rectangulo y se queda fuera (escalera)" % [donde, c + d])
+				return
+	# 3) De una pieza.
+	_afirmar(ArenaCalculo.trozos(r, m).size() == 1, "%s: la zona esta partida en trozos" % donde)
 
 	# 4) y 5) LA ARENA MONTADA con el trazado: el borde nunca contra la roca, y nada se sale.
 	var arena: ArenaCombate = ArenaCombate.montar(self, r, m)
@@ -166,7 +149,7 @@ func _probar_tope() -> void:
 				var q := c + Vector2i(rng.randi_range(-10, 10), rng.randi_range(-10, 10))
 				if gen.es_suelo(q):
 					dentro.append(gen.centro_px(q))
-			var f: Dictionary = ArenaCalculo.forma_de_arena(gen, gen.centro_px(c), deseado, false, dentro)
+			var f: Dictionary = ArenaCalculo.forma_de_arena(gen, gen.centro_px(c), deseado, dentro)
 			var r: Rect2i = f["rect"]
 			var tope: Vector2i = TOPE_ZONA.max((base["rect"] as Rect2i).size)
 			if r.size != (base["rect"] as Rect2i).size:

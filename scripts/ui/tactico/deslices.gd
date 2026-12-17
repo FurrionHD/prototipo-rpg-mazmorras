@@ -267,7 +267,7 @@ func _sitio_libre_desde(c: Combatant, ini: Vector2, pies_fin: Vector2, excluir: 
 	var tope: int = 0
 	for k in range(1, pasos + 1):
 		var p: Vector2 = ini.lerp(fin, float(k) / float(pasos))
-		if not _tm._sobre_suelo(p, cuerpo) or not _tm._en_arena(p):
+		if not _tm._sobre_suelo(p, cuerpo) or not _tm.cabe_en_arena(c, cuerpo, p):
 			break
 		tope = k
 	# Y de ahi hacia atras, hasta no pisar a nadie (se ATRAVIESA, pero no se acaba encima).

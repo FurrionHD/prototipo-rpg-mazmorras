@@ -166,11 +166,19 @@ func _wander(delta: float) -> void:
 
 	# De mudanza anda con un pelin mas de intencion (no de paseo), pero sin llegar al esprint de
 	# perseguirte: no es a ti a quien va, solo se cambia de sala.
-	# MERODEANDO NO SE ESQUIVA NADA: va derecho y punto. La esquiva es SOLO para perseguirte (ver
-	# _direccion_esquivando). Aqui hacia mas mal que bien: el destino de paseo se elige a boleo y
-	# muchas veces cae detras de una roca, asi que el bicho se ponia a bordearla sin llegar nunca
-	# -- y como no llega, tampoco elige destino nuevo, que es lo que normalmente lo desatasca. Se
-	# quedaban dando vueltas alrededor de las piedras para siempre. Chocando, en cambio, el
-	# desatasco reactivo le cambia el destino y a otra cosa.
+	# (17/12) SOLO HACIA DONDE SE LLEGA: de paseo, en recto y con el camino libre; de mudanza, rodeando (camino_paseo.gd).
 	var vel: float = _bicho.current_move_speed * (Mod.MIGRAR_VEL_MULT if _bicho.manada._migrando else 1.0)
-	_bicho.velocity = to_t.normalized() * vel
+	_bicho.velocity = Vector2.ZERO
+	match _bicho.camino.andar(_bicho.atascos._wander_target, delta, vel, _bicho.manada._migrando):
+		_bicho.camino.ANDA:
+			_bicho.velocity = _bicho.camino.dir * vel
+		_bicho.camino.LLEGO:
+			_wander_timer = randf_range(_bicho.wander_pause_min, _bicho.wander_pause_max)
+			_bicho.manada._pick_wander_target()
+		_bicho.camino.NO_HAY:
+			_bicho.manada._migrando = false
+			var p: Vector2 = _bicho.camino.sitio_a_la_vista(_bicho.zona_puntos, _bicho.wander_radius)
+			if p == Vector2.INF:
+				_wander_timer = randf_range(1.0, 2.0)
+				return
+			_bicho.atascos._wander_target = p

@@ -835,7 +835,8 @@ static func numeros_aliado(c: Combatant) -> Array:
 	var pj: PersonajeData = Game.estados_mapa.pj_de_combatant(c)
 	return [_atk_total(c), MenuScaffold._TFilasDefensa.dano_magico(pj) if pj != null else -1.0, c.def_value(),
 		c.mdef_value(), c.spd(), c.cast_spd(),
-		_crit_fisico(c), c.crit_dmg, _crit_magico(c), c.crit_dmg_magico, c.mp_regen_turno]
+		_crit_fisico(c), c.crit_dmg, _crit_magico(c), c.crit_dmg_magico, c.mp_regen_turno,
+		c.atk(), c.atk_escudo()]   # (17/12) los dos ultimos no se pintan: Combatant.ataques_vistos
 
 
 # El critico es un CONTEST (tu Destreza contra la Agilidad de quien recibe el golpe); aqui no hay

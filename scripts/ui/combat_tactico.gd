@@ -51,6 +51,7 @@ var _pantalla: Pantalla = null
 const _TVistaGrupo = preload("res://scripts/ui/tactico/vista_grupo.gd")
 var vista_grupo: _TVistaGrupo   # lo que lleva encima tu grupo en el mapa
 const _TChoqueMapa = preload("res://scripts/ui/tactico/choque_mapa.gd")   # (16/12) troncos, agua, verjas...
+const _TLimiteArena = preload("res://scripts/ui/tactico/limite_arena.gd")   # (17/12)
 const _TEntradas = preload("res://scripts/ui/tactico/entradas.gd")
 var entradas: _TEntradas   # entrar a la arena
 const _TEscondidos = preload("res://scripts/ui/tactico/escondidos.gd")
@@ -259,6 +260,8 @@ func _preparar(c: Combatant) -> bool:
 	if _pantalla._aliados.has(c):
 		gestos._animar(cuerpo, gestos._mirada_de(cuerpo), false)
 		entradas._entrar_andando(c, cuerpo)
+	else:
+		entradas._entra_el_enemigo(c, cuerpo)   # (17/12)
 	_preparados[c] = true
 	return true
 
@@ -1343,9 +1346,12 @@ func _puede_estar(p: Vector2, cuerpo: Node2D) -> bool:
 		return false   # (14/12) el Señor del laberinto no se sale de su Pasillo
 	var antes: Vector2 = cuerpo.global_position
 	# LA FORMA DE LA ARENA: no se sale. El que ya esta fuera (entro por un borde) puede andar hasta meterse.
-	if not _en_arena(p) and _en_arena(antes):
-		return false
 	var soy_enemigo: bool = _quien != null and _pantalla._enemies.has(_quien)
+	if soy_enemigo:
+		if not _TLimiteArena.deja(_arena(), cuerpo, p, DENTRO_DEL_BORDE):
+			return false   # (17/12) el, con todo el cuerpo
+	elif not _en_arena(p) and _en_arena(antes):
+		return false
 	var rivales: Array = _pantalla._aliados if soy_enemigo else _pantalla._enemies
 	for c in rivales:
 		if not c.is_alive():
@@ -1401,6 +1407,11 @@ func _caja_en(cuerpo: Node2D, p: Vector2) -> Rect2:
 func _en_arena(p: Vector2) -> bool:
 	var arena: ArenaCombate = _arena()
 	return arena == null or arena.dentro_px(p, DENTRO_DEL_BORDE)
+
+
+# Para el cuerpo de 'c': un enemigo, entero (limite_arena.gd); los tuyos, como siempre.
+func cabe_en_arena(c: Combatant, cuerpo: Node2D, p: Vector2) -> bool:
+	return _TLimiteArena.deja(_arena(), cuerpo, p, DENTRO_DEL_BORDE) if _pantalla._enemies.has(c) else _en_arena(p)
 
 
 # ¿Toda la huella de ESTE cuerpo en 'p' cae sobre suelo que se pisa?

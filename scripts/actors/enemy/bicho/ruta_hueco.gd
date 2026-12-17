@@ -19,7 +19,7 @@ const VECINOS := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -
 
 
 # Los puntos por los que ir desde donde esta hasta quedar a 'alcance' de 'meta' (el ultimo). Vacio = no hay por donde.
-static func buscar(bicho: Node2D, meta: Vector2, alcance: float) -> Array:
+static func buscar(bicho: Node2D, meta: Vector2, alcance: float, tope: int = TOPE) -> Array:
 	var desde: Vector2 = bicho.global_position
 	var q := _consulta(bicho, HOLGURA)
 	if q == null:
@@ -30,7 +30,37 @@ static func buscar(bicho: Node2D, meta: Vector2, alcance: float) -> Array:
 		return [recto]
 	if not _libre(bicho, q, desde):
 		q = _consulta(bicho, -0.5)   # pegado ya a una pared, la holgura le taparia la salida: justo con su cuerpo
-	return _estirar(bicho, q, desde, _a_estrella(bicho, q, desde, meta, alcance))
+	return _estirar(bicho, q, desde, _a_estrella(bicho, q, desde, meta, alcance, tope))
+
+
+# (17/12, camino_paseo.gd) ¿Va en linea recta hasta 'p' con su cuerpo entero?
+static func recto(bicho: Node2D, p: Vector2) -> bool:
+	var q := _consulta_suya(bicho)
+	return q == null or (_libre_recto(bicho, q, bicho.global_position, p) and _libre(bicho, q, p))
+
+
+# Cuanto puede andar hacia 'dir' antes de tocar algo, como mucho 'largo'.
+static func hasta_donde(bicho: Node2D, dir: Vector2, largo: float) -> float:
+	var q := _consulta_suya(bicho)
+	if q == null:
+		return largo
+	q.transform = Transform2D(0.0, bicho.global_position + (q.get_meta(&"centro") as Vector2))
+	q.motion = dir * largo
+	var r: PackedFloat32Array = bicho.get_world_2d().direct_space_state.cast_motion(q)
+	return largo * (r[0] if r.size() > 0 else 1.0)
+
+
+static func cabe_aqui(bicho: Node2D) -> bool:
+	var q := _consulta(bicho, -3.0)
+	return q == null or _libre(bicho, q, bicho.global_position)
+
+
+# Con holgura; pegado ya a una pared, justo con su cuerpo (la holgura le taparia la salida).
+static func _consulta_suya(bicho: Node2D) -> PhysicsShapeQueryParameters2D:
+	var q := _consulta(bicho, HOLGURA)
+	if q != null and not _libre(bicho, q, bicho.global_position):
+		q = _consulta(bicho, -0.5)
+	return q
 
 
 # Su caja de choque de verdad, mas la holgura. La que gira con la mirada avanza siempre de frente: lo que tiene que caber es
@@ -65,13 +95,13 @@ static func _libre_recto(bicho: Node2D, q: PhysicsShapeQueryParameters2D, a: Vec
 	return r.size() < 1 or r[0] >= 0.999
 
 
-static func _a_estrella(bicho: Node2D, q: PhysicsShapeQueryParameters2D, desde: Vector2, meta: Vector2, alcance: float) -> Array:
+static func _a_estrella(bicho: Node2D, q: PhysicsShapeQueryParameters2D, desde: Vector2, meta: Vector2, alcance: float, tope: int) -> Array:
 	var cabe: Dictionary = {Vector2i.ZERO: true}
 	var coste: Dictionary = {Vector2i.ZERO: 0.0}
 	var viene: Dictionary = {}
 	var hecho: Dictionary = {}
 	var monton: Array = [[desde.distance_to(meta), Vector2i.ZERO]]
-	while not monton.is_empty() and cabe.size() < TOPE:
+	while not monton.is_empty() and cabe.size() < tope:
 		var c: Vector2i = _sacar(monton)
 		if hecho.has(c):
 			continue

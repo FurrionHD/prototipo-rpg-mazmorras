@@ -1091,3 +1091,7 @@ var provocador_remoto: int = -2
 # EL CALOR DE LA TEJEDORA (03/11): por cada carga, esta parte de su veneno sale como Quemadura. La probabilidad total del
 # golpe no cambia: lo sustituye, no se suma.
 const CALOR_QUEMA := 0.10
+
+# (17/12) EN UN ESPEJO, [atk, atk_escudo] de este aliado calculados por quien ejecuta la pelea. El maniqui tiene las
+# habilidades a cero y los textos de daño salian de el ("un 90 % (7,2)" con 33 de ataque). Lo lee AbilityData._ref_de.
+var ataques_vistos: Array = []

@@ -2,6 +2,45 @@
 
 ---
 
+# v0.16.3
+
+**Bajar a la mazmorra se ve, y los arreglos de las dos últimas partidas.** Para jugar juntos tenéis que llevar todos esta
+versión.
+
+## 🗺️ La mazmorra y el pueblo
+
+- **Entrar, subir, bajar y salir de la mazmorra se ve**: el grupo se mete por la escalera en fila y sale andando al otro
+  lado, mientras el piso se monta. También ves a tus compañeros meterse y salir.
+- **Los enemigos ya no andan contra las paredes**: pasean por donde caben, rodean los obstáculos y, si no pueden llegar a un
+  cristal, lo dejan.
+- **Menos emboscadas**: cuesta el doble llenar el alboroto y, tras una emboscada, no sube durante 3 minutos.
+- **El alboroto va contigo de piso en piso**: solo empieza de cero al volver al pueblo. Hay una barra provisional para verlo,
+  también en combate.
+- **Mapa (M)**: zoom con la rueda, se arrastra y llena la hoja.
+- El peso no te frena en el pueblo.
+- Al elegir piso se cierra la pantalla, que tapaba la bajada.
+- Arreglado un cadáver que se quedaba sin poder extraer, con el aviso de que no se ha podido empezar.
+
+## ⚔️ Combate
+
+- **La zona de combate sale recta**: se acabaron los bordes en escalera.
+- **Los enemigos tampoco pueden salirse de la zona**, con todo el cuerpo.
+- **Rey Slime, Aplastamiento**: ahora cae donde apunta y echa a un lado a los que pilla debajo.
+- **Rey Slime, Marea corrosiva**: el círculo de dentro, el que más daño hace, es más grande; los otros dos son más estrechos y el
+  total es menor que antes.
+- **El daño que enseñan las habilidades en combate ya es el de verdad.** Jugando en grupo salía mucho más bajo.
+- El Oportunista ya no te deja dentro de nadie, y los golpes salen de donde estás.
+- La barra de vida mide lo que te queda.
+- La ficha se abre también con Habilidades, Magia u Objetos abierto, y tus estados enseñan su descripción.
+- Los jefes se comen lo que tienen al lado, y no se quedan con la animación clavada si huyes.
+
+## 🔊 Sonido
+
+- **Mandar una expedición se ve y se oye**: el tablón, el sello, la bajada y su música.
+- Suenan recoger un encargo y las cosas de la casa: almacén, hucha y equipo.
+
+---
+
 # v0.16.2
 
 **Arreglos de la última partida.** Nada de sonidos nuevos esta vez: lo que fallaba, lo que confundía y lo que no se veía
