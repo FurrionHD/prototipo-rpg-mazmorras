@@ -232,6 +232,7 @@ func _responder_al_anfitrion(accion: Dictionary) -> void:
 	var pos: Array = _pantalla.turno_mapa.pos_para_red()
 	if not pos.is_empty():
 		accion["pos"] = pos
+	preload("res://scripts/ui/tactico/registro_golpe.gd").elijo(_pantalla.turno_mapa, accion)
 	_seq_contestada = _seq_espejo
 	_pantalla.submenus._ocultar_cajas()
 	_pantalla._state = _pantalla.State.ADVANCING

@@ -162,6 +162,14 @@ func seguir() -> void:
 			zona.size = cuerpo_px.size
 
 
+# ¿Cae 'p' (de la pantalla) sobre la columna de uno de los mios en el HUD de arriba? Ver combat._has_point.
+func sobre_mis_barras(p: Vector2) -> bool:
+	if _pantalla.turno_mapa == null:
+		return false
+	var jug: Node = _pantalla.turno_mapa._jugador_local()
+	return jug != null and jug.pj_en_pantalla(p) != null
+
+
 # Saca una ficha de su banda y la cuelga de la capa suelta, sin su hueco de sprite.
 func _mudar(bloque: Dictionary, cuerpo: Node2D) -> void:
 	var col: Control = bloque.get("columna")

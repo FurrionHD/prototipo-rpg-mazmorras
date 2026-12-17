@@ -6,6 +6,7 @@ extends RefCounted
 
 const Pantalla = preload("res://scripts/ui/combat.gd")
 const Mod = preload("res://scripts/ui/combat_tactico.gd")
+const _TRegistroGolpe := preload("res://scripts/ui/tactico/registro_golpe.gd")
 
 var _pantalla: Pantalla
 var _tm:
@@ -188,6 +189,8 @@ func aplicar_huellas(d: PackedFloat32Array) -> void:
 			tipo = "enemigos"
 		if int(x[1]) == CLASE_CARGA:
 			_tm.alma_vista.anotar_carga(c, x[2])   # (14/12) donde cae lo que carga el Rey inmortal
+			if _pantalla._aliados.has(c):
+				_TRegistroGolpe.veo(_tm, c, x[2])
 		arena.poner_huella(clave, x[2], x[3], col, tipo)
 		_claves_red.append(clave)
 	for clave_v in _tm.charcos_vista._charco_vis.keys():

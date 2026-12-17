@@ -6,6 +6,7 @@ extends RefCounted
 
 const Pantalla = preload("res://scripts/ui/combat.gd")
 const Mod = preload("res://scripts/ui/combat_tactico.gd")
+const _TRegistroGolpe := preload("res://scripts/ui/tactico/registro_golpe.gd")
 
 var _pantalla: Pantalla
 var _tm:
@@ -31,6 +32,7 @@ func guardar_carga(c: Combatant, ab: AbilityData) -> void:
 	# (24/11) y el sitio de Escabullirse, si lo eligio: Desaparecer se prepara y sale al volver a la barra.
 	_tm.caidos._cargas[c] = [ab, _tm.apunte, _tm.deslices.apunte_mueve if _tm._hay_apunte_mueve else null]
 	var f = _tm.formas_golpe.forma_de(ab, c, _tm.apunte)
+	_TRegistroGolpe.marca(_tm, c, ab, f)
 	var arena: ArenaCombate = _tm._arena()
 	if arena != null:
 		arena.poner_huella(c, f, ab.forma_nucleo, Mod._THuellasRed.COLOR_CARGA, "mapa")
@@ -48,6 +50,7 @@ func tiene_carga(c: Combatant) -> bool:
 # Pone el sitio guardado como el apunte de la accion y borra la huella: lo que queda es soltarla.
 func recuperar_carga(c: Combatant) -> void:
 	var d: Array = _tm.caidos._cargas.get(c, [])
+	_TRegistroGolpe.suelto(_tm, c, d)
 	_tm.caidos._cargas.erase(c)
 	_tm.huellas_red._anotar_huella_red(c, Mod._THuellasRed.CLASE_CARGA, null, 0.0)
 	_tm.huellas_red._anotar_huella_red(c, CLASE_PISOTON, null, 0.0)

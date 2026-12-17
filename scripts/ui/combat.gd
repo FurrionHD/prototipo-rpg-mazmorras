@@ -992,6 +992,12 @@ func _tick_platos(delta: float) -> void:
 		_update_hp()
 
 
+# EL RATON SOBRE MIS BARRAS DE ARRIBA ES SUYO (playtest 16/12): viven en la capa del HUD, por debajo de esta pantalla,
+# que ocupa la ventana entera y se lo quedaba: la ficha de sus estados no salia.
+func _has_point(p: Vector2) -> bool:
+	return Rect2(Vector2.ZERO, size).has_point(p) and not (figuras_mapa != null and figuras_mapa.sobre_mis_barras(p))
+
+
 func _process(delta: float) -> void:
 	_reloj_s += delta
 	reloj_ms = int(_reloj_s * 1000.0)

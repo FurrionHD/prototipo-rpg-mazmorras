@@ -883,7 +883,9 @@ func empezar_turno(c: Combatant, radio: float = -1.0, seguir: bool = false) -> v
 	_quien = c
 	_cuerpo = cuerpo
 	_foco = cuerpo
-	_inicio = inicio_antes if mismo else cuerpo.global_position
+	# Donde la PELEA dice que esta (17/12): si le acaban de mover (empujon, salto del Oportunista), su copia en la sala aun va
+	# de camino, y midiendo desde ella se le recortaba el paseo: su golpe cargado salia de un sitio donde no estaba.
+	_inicio = inicio_antes if mismo else pos_de(c)
 	_inicio_de = c
 	# CON DOS ARMAS cada accion empieza por la DERECHA: con golpes impares (el Doble tajo con dos espadas son 3,
 	# la Rafaga con dos dagas 5) la siguiente accion empezaba por la izquierda.
@@ -1250,6 +1252,7 @@ func aplicar_red(d: PackedFloat32Array) -> void:
 func pos_para_red() -> Array:
 	if _fase != Fase.MOVIENDO or not is_instance_valid(_cuerpo):
 		return []
+	deslices.dejar_pendientes(_quien)   # (17/12) desde aqui actuas: un empujon rezagado ya no te mueve de donde la sala te apunta
 	return [_cuerpo.global_position.x, _cuerpo.global_position.y]
 
 
@@ -1267,11 +1270,17 @@ func anotar_pos_remota(c: Combatant, pos: Array) -> void:
 	if _quien == c and _radio > 0.0 and p.distance_to(_inicio) > _radio + HOLGURA_RED:
 		valida = _inicio + (p - _inicio).limit_length(_radio)
 	var arena: ArenaCombate = _arena()
-	if arena != null:
+	# LA MISMA REGLA QUE EN SU PANTALLA (_puede_estar, 17/12): el que empezo su turno fuera del borde (entro por ahi) puede
+	# seguir fuera. Metiendole dentro a la fuerza, su golpe salia de un sitio donde no estaba.
+	if arena != null and (_quien != c or _en_arena(_inicio)):
 		valida = arena.recortar_dentro(valida, 0.0)
 	if not valida.is_equal_approx(p):
 		_pantalla._traza_add("POS de %s recortada: %s -> %s" % [c.nombre, str(p.round()), str(valida.round())])
+	preload("res://scripts/ui/tactico/registro_golpe.gd").llega(self, c, p, valida)
 	_pos[c] = valida
+	# (17/12) Y SI SE RECORTA, SU CUERPO TAMBIEN: si no, en su pantalla seguia donde el creia y los dos contaban con sitios distintos.
+	if valida.distance_to(p) > 1.0:
+		deslices.pedir_desliz(c, valida, Desliz.YA, 0)
 
 
 func _quitar_circulo() -> void:

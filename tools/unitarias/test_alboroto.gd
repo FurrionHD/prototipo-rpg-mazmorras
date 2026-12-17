@@ -9,7 +9,7 @@ func test_en_el_respiro_no_sube() -> void:
 	pv.alboroto_enfriando = r._segundos_motor() + 50.0
 	r._sumar_alboroto_piso(pv, 100.0, 1)
 	igual(pv.alboroto, 0.0, "en el respiro")
-	entre(r.respiro_de(pv), 49, 50, "lo que queda")
+	entre(r.respiro_de(pv), 49, 51, "lo que queda")   # (51: se redondea hacia arriba y 50 puede quedar en 50,00001)
 	pv.alboroto_enfriando = 0.0
 	r._sumar_alboroto_piso(pv, 100.0, 1)
 	igual(pv.alboroto, 100.0, "despues")

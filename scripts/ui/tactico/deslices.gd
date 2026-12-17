@@ -6,6 +6,7 @@ extends RefCounted
 
 const Pantalla = preload("res://scripts/ui/combat.gd")
 const Mod = preload("res://scripts/ui/combat_tactico.gd")
+const _TFuera := preload("res://scripts/ui/tactico/fuera_del_cuerpo.gd")
 
 var _pantalla: Pantalla
 var _tm:
@@ -72,6 +73,14 @@ func pedir_salto_al_sitio(c: Combatant, punto: Vector2) -> void:
 	anotar_salto(c, p, hacia)
 
 
+# EN EL ESPEJO, al contestar (17/12): los desplazamientos de 'c' que aun esperaban a verse se dejan. La sala te apunta donde
+# estas al elegir; si luego salian, tu cuerpo se iba a otro sitio y tu golpe cargado se quedaba atras.
+func dejar_pendientes(c: Combatant) -> void:
+	_saltos = _saltos.filter(func(s): return s["c"] != c)
+	var quedan: Array = _tm.crias._deslices.filter(func(d): return d["c"] != c or float(d.get("arco", 0.0)) > 0.0)
+	_tm.crias._deslices.assign(quedan)
+
+
 # Tambien en el espejo, al leer el paquete de impactos.
 func anotar_salto(c: Combatant, hasta: Vector2, hacia: Vector2) -> void:
 	if c == null:
@@ -92,13 +101,14 @@ func sitio_a_la_espalda(c: Combatant, victima: Combatant, desde: Combatant):
 		dir = Vector2.RIGHT
 	dir = dir.normalized()
 	var largo: float = maxf(_tm.radio_pisa(victima), 8.0) + _tm.radio_pisa(c) * 0.5 + HUECO_ESPALDA
-	return _sitio_en_abanico(c, pv, dir, largo, false)
+	return _sitio_en_abanico(c, pv, dir, largo, false, _TFuera.cajas_de(_tm, victima, dir))
 
 
 # EL SITIO junto a 'pv' (unos pies) en la direccion 'dir' a 'largo' px, o null. Si no cabe, abre en abanico
 # (cada vez mas a los lados) y, si se llena, un palmo mas lejos. 'sin_pisar' = ademas no puede quedar encima
 # de NADIE (enemigos incluidos): el Muro se pone entre los suyos y el enemigo, no dentro de el.
-func _sitio_en_abanico(c: Combatant, pv: Vector2, dir: Vector2, largo: float, sin_pisar: bool):
+# 'fuera_de' (17/12) = las cajas del cuerpo de quien no se puede pisar: en cada direccion se aleja lo justo para no quedar dentro.
+func _sitio_en_abanico(c: Combatant, pv: Vector2, dir: Vector2, largo: float, sin_pisar: bool, fuera_de: Array = []):
 	var cuerpo: Node2D = _tm.cuerpo_de(c)
 	# VARIOS A LA ESPALDA DEL MISMO (lo vio el jefe: dos con Oportunista caian uno encima del otro). Los
 	# sitios ya cogidos -- los cuerpos de los tuyos y los saltos que aun no se han hecho -- no valen: se
@@ -113,12 +123,16 @@ func _sitio_en_abanico(c: Combatant, pv: Vector2, dir: Vector2, largo: float, si
 	for anillo in 3:
 		var r: float = largo + float(anillo) * SEPARA_ESPALDAS
 		for giro in [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5, 2.0, -2.0]:
-			var nodo: Vector2 = pv + dir.rotated(float(giro) * PI * 0.25) * r \
-				- Vector2(0.0, PoseJugador.PIES_BAJO_NODO)
+			var d_giro: Vector2 = dir.rotated(float(giro) * PI * 0.25)
+			var r_giro: float = r if fuera_de.is_empty() else maxf(r, _TFuera.distancia(pv, d_giro, _bajo_de(c),
+				_tm._caja_en(cuerpo, Vector2.ZERO), fuera_de) + float(anillo) * SEPARA_ESPALDAS)
+			var nodo: Vector2 = pv + d_giro * r_giro - Vector2(0.0, PoseJugador.PIES_BAJO_NODO)
 			if not _tm._sobre_suelo(nodo, cuerpo) or not _tm._en_arena(nodo):
 				continue
 			if sin_pisar and _hay_otro_en(c, nodo):
 				continue
+			if not fuera_de.is_empty() and _TFuera.dentro_de_otro(_tm, _pantalla._enemies, cuerpo, nodo):
+				continue   # (17/12) ni dentro del que tiene al lado
 			var libre: bool = true
 			for o in ocupados:
 				if nodo.distance_to(o) < SEPARA_ESPALDAS:

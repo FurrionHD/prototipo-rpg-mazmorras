@@ -973,11 +973,16 @@ func _seleccionar(idx: int) -> void:
 
 
 # ¿Se puede abrir la ficha de detalle AHORA MISMO? Solo en TU turno: cuando la barra de acciones
-# propia esta a la vista esperando que elijas. En una animacion, el turno de un enemigo o -en
+# propia (o su menu de habilidades, hechizos u objetos: playtest 16/12) esta a la vista esperando que elijas. En una animacion, el turno de un enemigo o -en
 # multi- el de un aliado, esa barra esta oculta (_ocultar_cajas), asi que este chequeo cubre
 # todos los casos: no queremos un menu abierto con el combate corriendo por detras.
 func _puedo_inspeccionar() -> bool:
-	return _pantalla._state != _pantalla.State.FINISHED and _pantalla._actions_box != null and _pantalla._actions_box.visible
+	if _pantalla._state == _pantalla.State.FINISHED:
+		return false
+	for caja in [_pantalla._actions_box, _pantalla._ability_box, _pantalla._spell_box, _pantalla._objeto_box]:
+		if caja != null and caja.visible:
+			return true
+	return false
 
 
 # Abre la ficha de detalle. 'c' == null -> primer personaje de tu formacion.
