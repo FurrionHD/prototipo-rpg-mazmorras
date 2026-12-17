@@ -49,6 +49,15 @@ static func borde() -> Texture2D:
 	return ImageTexture.create_from_image(img)
 
 
+static func borde_puesto() -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = borde()
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	s.centered = false
+	s.position = centro_px() - CENTRO
+	return s
+
+
 # Para entrar hay que ponerse delante de la boca, al sur: por donde rodea la tarima quien llega de otro lado, por el lado
 # que le quede mas corto (17/12, el jefe: "rodeando hasta la entrada"). 'pies' y lo que vuelve, en el mundo.
 const APARTE := 12.0

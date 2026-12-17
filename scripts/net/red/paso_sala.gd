@@ -51,7 +51,8 @@ static func ruido_lote(s: Dictionary, peer: int, lugar: String) -> void:
 	var r: float = float(s.get("ruido", 0.0))
 	s["ruido"] = 0.0
 	if r != 0.0 and lugar.begins_with("piso:"):
-		Game.reloj_pisos.sumar_alboroto(r, peer, lugar)
+		# (17/12) entre los que esten en el piso: dos corriendo juntos no lo llenan el doble de rapido
+		Game.reloj_pisos.sumar_alboroto(r / float(maxi(1, Net.peers_en(lugar).size())), peer, lugar)
 
 
 # --- LA ZONA DE SU PELEA (px), con lo que sabe la sala; vacia si no la hay -------------------------

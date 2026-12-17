@@ -299,6 +299,8 @@ func _conceder_entrada(quien: int, piso: int = 1, volver := false) -> void:
 	# VA DE CAMINO al piso, igual que en _conceder_piso: desde ya le llega lo que pase alli (Net.peers_en).
 	Net._viajando[quien] = piso
 	_Vale.conceder_piso(quien, piso)
+	if not volver and piso != Game.reloj_pisos.PISO_ARENA:
+		Net.escaleras.avisar(quien)
 	# Va el diccionario (de ESE piso) ENTERO, no solo las claves: el valor es el momento en que se pico, y sin el
 	# quien entra no sabria cuanto le queda a cada sitio para revivir.
 	# Los jefes viajan como SEGUNDOS QUE FALTAN, no como el instante en que cayeron: el instante esta
@@ -459,7 +461,7 @@ func viajar_al_pueblo(andando: bool = false) -> void:
 	if andando:
 		Cargando.cubrir_pueblo()
 	_olvidar_mis_enemigos()
-	_pedir_salir.rpc_id(1)
+	_pedir_salir.rpc_id(1, andando)
 	# EN EL PUEBLO ESTAS EN EL PISO 1, como en solitario (door.gd / dungeon_exit.gd lo ponen en su rama de
 	# un jugador). Faltaba aqui: en sesion te quedabas "en el piso 6" paseando por el pueblo, y todo lo que
 	# lee el piso actual sin mirar la escena -- el liston de Agilidad que frena el paso, sobre todo -- te
@@ -471,9 +473,11 @@ func viajar_al_pueblo(andando: bool = false) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable", Canal.MUNDO)
-func _pedir_salir() -> void:
+func _pedir_salir(andando: bool = false) -> void:
 	if not Net.es_host:
 		return
+	if andando:
+		Net.escaleras.avisar(multiplayer.get_remote_sender_id())
 	_registrar_salida(multiplayer.get_remote_sender_id())
 
 
@@ -805,6 +809,8 @@ func _conceder_piso(quien: int, nuevo: int, bajando: bool, panel: bool = false) 
 		return
 	sala_montar(nuevo)
 	_Vale.conceder_piso(quien, nuevo)
+	if not panel and viejo != nuevo:
+		Net.escaleras.avisar(quien)   # (17/12) que los demas le vean meterse
 	Net._viajando[quien] = nuevo   # hasta que llegue su _rel_lugar (ver _alguien_en)
 	if viejo != nuevo:
 		revisar_vacio(viejo, quien)

@@ -68,6 +68,7 @@ static func _al_verse(jugador: Node2D, boca: Vector2, normal: Vector2, desde_aba
 	var quienes: Array = [jugador]
 	if sequito != null:
 		quienes.append_array(sequito.get("_cuerpos"))
+	Sonido.menus.pedir("escalera_salir")
 	const _Salir := preload("res://scripts/actors/player/salir_escalera.gd")
 	if plaza:
 		_Salir.lanzar_en_plaza(jugador.get_parent(), quienes)

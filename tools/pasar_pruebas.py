@@ -114,6 +114,7 @@ AYUDANTES = {
     "prueba_escalera_pueblo_cliente",
     "prueba_town_dos_pisos_b",
     "prueba_llegada_dos_b",
+    "prueba_escaleras_dos_b",
     "prueba_ruinas_dos_b",
     "prueba_town_dos_peleas_b",
 }
@@ -145,7 +146,9 @@ def es_de_red(nombre: str) -> bool:
                           # (07/12) la libreta del mapa la hace la sala (paso 6): jugador y su sala
                           "prueba_mapa_sala_red",
                           # (07/12) la pasada: alcance y escalera los mira la sala
-                          "prueba_pasada_red"})
+                          "prueba_pasada_red",
+                          # (17/12) ver al compañero por la escalera; el alboroto y su barra
+                          "prueba_escaleras_dos", "prueba_alboroto_red"})
 
 # Las que NO son una prueba sin ventana (necesitan pantalla de verdad): no se pasan.
 NO_SIN_VENTANA = {"prueba_rueda_cristales"}
@@ -176,6 +179,8 @@ COMO_SE_LANZA = {
     "prueba_town_baul_red": NUBE_LOCAL,
     "prueba_town_dos_pisos": NUBE_LOCAL,
     "prueba_llegada_dos": NUBE_LOCAL,
+    "prueba_escaleras_dos": NUBE_LOCAL,
+    "prueba_alboroto_red": NUBE_LOCAL,
     "prueba_ruinas_dos": NUBE_LOCAL,
     "prueba_town_dos_peleas": NUBE_LOCAL,
     "prueba_escudo_luz_red": NUBE_LOCAL,

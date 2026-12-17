@@ -3,19 +3,19 @@
 Generado por `python tools/indice_pruebas.py` (no editar a mano: se rehace). "Lo nombra" no es "lo cubre
 entero": sirve para ver los **huecos** y para saber qué pruebas pasar después de tocar un archivo.
 
-**566 de 889 scripts no tienen ninguna prueba que los nombre.**
+**571 de 910 scripts no tienen ninguna prueba que los nombre.**
 
 | Carpeta | Scripts | Sin prueba |
 |---|---|---|
 | `scripts/actors/enemy` | 5 | 0 |
 | `scripts/actors/enemy/bicho` | 7 | 7 |
-| `scripts/actors/player` | 7 | 3 |
+| `scripts/actors/player` | 8 | 4 |
 | `scripts/actors/player/jugador` | 7 | 6 |
 | `scripts/core` | 43 | 4 |
 | `scripts/core/combatant` | 7 | 5 |
 | `scripts/core/estados` | 6 | 4 |
 | `scripts/core/faena` | 8 | 6 |
-| `scripts/core/game` | 60 | 25 |
+| `scripts/core/game` | 62 | 24 |
 | `scripts/core/mover` | 1 | 0 |
 | `scripts/fx` | 185 | 128 |
 | `scripts/fx/bestia_aire` | 3 | 3 |
@@ -25,21 +25,22 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 | `scripts/fx/magia_mayor` | 16 | 13 |
 | `scripts/fx/pose` | 7 | 7 |
 | `scripts/fx/vacio` | 6 | 4 |
-| `scripts/items` | 23 | 5 |
-| `scripts/items/habilidad` | 5 | 4 |
+| `scripts/items` | 24 | 5 |
+| `scripts/items/habilidad` | 6 | 5 |
 | `scripts/items/magia` | 12 | 10 |
-| `scripts/net` | 33 | 5 |
+| `scripts/net` | 35 | 6 |
 | `scripts/net/peleas` | 6 | 6 |
 | `scripts/net/red` | 19 | 13 |
 | `scripts/town` | 24 | 17 |
-| `scripts/ui` | 122 | 63 |
-| `scripts/ui/arbol` | 9 | 8 |
+| `scripts/ui` | 123 | 61 |
+| `scripts/ui/arbol` | 10 | 8 |
+| `scripts/ui/encargos` | 2 | 1 |
 | `scripts/ui/enemigos` | 7 | 7 |
 | `scripts/ui/espejo` | 8 | 7 |
 | `scripts/ui/habilidades` | 7 | 6 |
-| `scripts/ui/herreria` | 6 | 4 |
+| `scripts/ui/herreria` | 7 | 5 |
 | `scripts/ui/hogar` | 5 | 5 |
-| `scripts/ui/inventario` | 8 | 7 |
+| `scripts/ui/inventario` | 9 | 7 |
 | `scripts/ui/maestro` | 6 | 6 |
 | `scripts/ui/magia` | 29 | 22 |
 | `scripts/ui/pantalla` | 12 | 10 |
@@ -48,11 +49,12 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 | `scripts/ui/scaffold` | 10 | 7 |
 | `scripts/ui/sprites_objeto` | 9 | 9 |
 | `scripts/ui/tactico` | 37 | 35 |
-| `scripts/ui/taller` | 8 | 6 |
+| `scripts/ui/taller` | 9 | 6 |
 | `scripts/ui/tienda` | 4 | 4 |
-| `scripts/world` | 34 | 15 |
+| `scripts/ui/viaje` | 5 | 4 |
+| `scripts/world` | 34 | 14 |
 | `scripts/world/pesca` | 6 | 6 |
-| `scripts/world/piso` | 33 | 28 |
+| `scripts/world/piso` | 35 | 28 |
 
 ## Huecos (ninguna prueba los nombra)
 
@@ -72,6 +74,7 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 - `scripts/actors/player/jugador/imbue_barras.gd`
 - `scripts/actors/player/llegada_formacion.gd`
 - `scripts/actors/player/proyectil_hechizo.gd`
+- `scripts/actors/player/salir_escalera.gd`
 - `scripts/core/battle.gd`
 - `scripts/core/battle_test.gd`
 - `scripts/core/combatant/campos.gd`
@@ -103,7 +106,6 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 - `scripts/core/game/excelia.gd`
 - `scripts/core/game/forja.gd`
 - `scripts/core/game/gacha.gd`
-- `scripts/core/game/mapa_captura.gd`
 - `scripts/core/game/mapa_visto.gd`
 - `scripts/core/game/menus_juego.gd`
 - `scripts/core/game/modales.gd`
@@ -305,6 +307,7 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 - `scripts/items/habilidad/funciones_1.gd`
 - `scripts/items/habilidad/funciones_2.gd`
 - `scripts/items/habilidad/texto_del_arbol.gd`
+- `scripts/items/habilidad/texto_extra.gd`
 - `scripts/items/juntar_del_arbol.gd`
 - `scripts/items/magia/campos_arbol.gd`
 - `scripts/items/magia/campos_epicas.gd`
@@ -321,6 +324,7 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 - `scripts/items/texto_control.gd`
 - `scripts/net/cloud_store_http.gd`
 - `scripts/net/invitaciones_steam.gd`
+- `scripts/net/net_escaleras.gd`
 - `scripts/net/net_respawn_dev.gd`
 - `scripts/net/net_ruinas_botin.gd`
 - `scripts/net/net_ruinas_dev.gd`
@@ -374,6 +378,7 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 - `scripts/ui/arbol/texto_tormenta.gd`
 - `scripts/ui/arrastre_scroll.gd`
 - `scripts/ui/aviso_pisos.gd`
+- `scripts/ui/barra_alboroto.gd`
 - `scripts/ui/barras_control.gd`
 - `scripts/ui/boton_icono.gd`
 - `scripts/ui/brillo_pixel.gd`
@@ -394,10 +399,10 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 - `scripts/ui/combat_magia.gd`
 - `scripts/ui/combat_montaje.gd`
 - `scripts/ui/conjuro_cargado.gd`
-- `scripts/ui/creador_personaje.gd`
 - `scripts/ui/cuadro_carga.gd`
 - `scripts/ui/cuadro_equipo.gd`
 - `scripts/ui/cuadro_farol.gd`
+- `scripts/ui/encargos/salida_encargo.gd`
 - `scripts/ui/enemigos/adornos.gd`
 - `scripts/ui/enemigos/crias_costras.gd`
 - `scripts/ui/enemigos/defensa_jugador.gd`
@@ -429,6 +434,7 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 - `scripts/ui/herreria/herreria_deshacer.gd`
 - `scripts/ui/herreria/herreria_herramientas.gd`
 - `scripts/ui/herreria/herreria_mejorar.gd`
+- `scripts/ui/herreria/herreria_municion.gd`
 - `scripts/ui/herreria/herreria_refinar.gd`
 - `scripts/ui/hogar/hogar_almacen.gd`
 - `scripts/ui/hogar/hogar_editor_equipo.gd`
@@ -436,7 +442,6 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 - `scripts/ui/hogar/hogar_equipo.gd`
 - `scripts/ui/hogar/hogar_hucha.gd`
 - `scripts/ui/hud.gd`
-- `scripts/ui/hud_estilo.gd`
 - `scripts/ui/icono_item.gd`
 - `scripts/ui/iconos_equipo.gd`
 - `scripts/ui/inventario/armas_inv.gd`
@@ -475,7 +480,6 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 - `scripts/ui/magia/suelo_magia.gd`
 - `scripts/ui/magia/textos_magia.gd`
 - `scripts/ui/main_menu.gd`
-- `scripts/ui/mapa_pergamino.gd`
 - `scripts/ui/material_spawner.gd`
 - `scripts/ui/medidor_faena.gd`
 - `scripts/ui/mining.gd`
@@ -572,6 +576,10 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 - `scripts/ui/touch_pad.gd`
 - `scripts/ui/tramo_escudo_dibujos.gd`
 - `scripts/ui/tramo_herida.gd`
+- `scripts/ui/viaje/anim_entrar.gd`
+- `scripts/ui/viaje/foto_escena.gd`
+- `scripts/ui/viaje/marcha_escalera.gd`
+- `scripts/ui/viaje/meterse_ajeno.gd`
 - `scripts/ui/vista_muneco.gd`
 - `scripts/world/arbol_aspecto.gd`
 - `scripts/world/arroyo.gd`
@@ -581,7 +589,6 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 - `scripts/world/faena.gd`
 - `scripts/world/material_entry.gd`
 - `scripts/world/material_table.gd`
-- `scripts/world/mena_aspecto.gd`
 - `scripts/world/orden_por_pie.gd`
 - `scripts/world/pesca/agua_lago.gd`
 - `scripts/world/pesca/dibujo_pesca.gd`
@@ -589,11 +596,11 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 - `scripts/world/pesca/lucha.gd`
 - `scripts/world/pesca/peces.gd`
 - `scripts/world/pesca/pesca_red.gd`
+- `scripts/world/piso/a_trozos.gd`
 - `scripts/world/piso/actores.gd`
 - `scripts/world/piso/agua_forma.gd`
 - `scripts/world/piso/ambiente.gd`
 - `scripts/world/piso/ambiente_bulto.gd`
-- `scripts/world/piso/avisos_piso.gd`
 - `scripts/world/piso/bosquecillos.gd`
 - `scripts/world/piso/choque_agua.gd`
 - `scripts/world/piso/cruces_agua.gd`
@@ -631,7 +638,7 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 - `scripts/actors/enemy/mutacion_data.gd`: `prueba_ataques_magicos.gd`, `prueba_mut_aberracion.gd`, `prueba_mut_acechador.gd`, `prueba_mut_arana.gd`, `prueba_mut_chillon.gd`, `prueba_mut_chupasimas.gd` y 3 más
 - `scripts/actors/enemy/remote_enemy.gd`: `prueba_tactico_turno.gd`
 - `scripts/actors/player/interpolar_red.gd`: `unitarias/test_interpolar_red.gd`
-- `scripts/actors/player/jugador/interaccion.gd`: `unitarias/test_cartera_fuera.gd`
+- `scripts/actors/player/jugador/interaccion.gd`: `prueba_tanda4.gd`, `unitarias/test_cartera_fuera.gd`
 - `scripts/actors/player/party_trail.gd`: `prueba_orden_pueblo.gd`
 - `scripts/actors/player/player.gd`: `prueba_iniciativa_red.gd`, `prueba_llegada_dos_guion.gd`, `prueba_rueda_cristales.gd`, `prueba_sala_propia.gd`, `unitarias/test_modelo_mover.gd`
 - `scripts/actors/player/remote_player.gd`: `prueba_iniciativa_red.gd`, `prueba_llegada_dos_guion.gd`, `prueba_sala_propia.gd`
@@ -647,13 +654,13 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 - `scripts/core/combatant.gd`: `prueba_alcances.gd`, `prueba_amenaza_tactico.gd`, `prueba_andanada_dentro.gd`, `prueba_anim_por_red.gd`, `prueba_apartarse_fuera.gd`, `prueba_arbol_andanada.gd` y 150 más
 - `scripts/core/cuerpos.gd`: `prueba_iniciativa_red.gd`, `prueba_magia_cargada_red.gd`, `prueba_orden_dibujo.gd`, `prueba_pasivas_mut.gd`, `prueba_slimes_tactico.gd`, `prueba_tactico_turno.gd`
 - `scripts/core/elements.gd`: `prueba_arbol_aureo.gd`, `prueba_arbol_estallido.gd`, `prueba_arbol_fauces.gd`, `prueba_arbol_filos_epicos.gd`, `prueba_arbol_heraldo.gd`, `prueba_arbol_mantos.gd` y 29 más
-- `scripts/core/encargos.gd`: `prueba_encargos_excelia.gd`, `prueba_town_dos_cliente_guion.gd`, `prueba_town_dos_jugadores_guion.gd`, `unitarias/test_estados_y_encargos.gd`
+- `scripts/core/encargos.gd`: `prueba_anim_expedicion.gd`, `prueba_encargos_excelia.gd`, `prueba_town_dos_cliente_guion.gd`, `prueba_town_dos_jugadores_guion.gd`, `unitarias/test_estados_y_encargos.gd`
 - `scripts/core/estados/instancias.gd`: `unitarias/test_veneno_vuelve.gd`
 - `scripts/core/estados/tabla_estados_minotauro.gd`: `prueba_rey_inmortal.gd`
 - `scripts/core/faena/faena_sala.gd`: `prueba_sala_botin.gd`
 - `scripts/core/faena/modelo_pesca.gd`: `prueba_sala_botin.gd`
 - `scripts/core/forge.gd`: `prueba_armadura_magica.gd`
-- `scripts/core/game/acciones_ficha.gd`: `unitarias/test_cartera_fuera.gd`
+- `scripts/core/game/acciones_ficha.gd`: `unitarias/test_cartera_fuera.gd`, `unitarias/test_suelo_equipo.gd`
 - `scripts/core/game/al_suelo.gd`: `unitarias/test_cartera_fuera.gd`
 - `scripts/core/game/bolsa_pesca.gd`: `unitarias/test_cartera_fuera.gd`
 - `scripts/core/game/botica.gd`: `unitarias/test_cartera_fuera.gd`
@@ -670,25 +677,28 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 - `scripts/core/game/en_pelea.gd`: `unitarias/test_cartera_fuera.gd`
 - `scripts/core/game/escaparate.gd`: `unitarias/test_cartera_fuera.gd`
 - `scripts/core/game/escudo_luz_ficha.gd`: `prueba_escudo_luz_mapa.gd`
-- `scripts/core/game/ficha.gd`: `prueba_escudo_luz_mapa.gd`, `prueba_sala_ficha_lenta.gd`, `prueba_sala_taller.gd`, `unitarias/test_cartera_fuera.gd`
-- `scripts/core/game/ficha_dif.gd`: `prueba_sala_ficha.gd`, `prueba_viaja_todo.gd`, `unitarias/test_ficha_dif.gd`, `unitarias/test_fotos.gd`
+- `scripts/core/game/ficha.gd`: `prueba_escudo_luz_mapa.gd`, `prueba_sala_ficha_lenta.gd`, `prueba_sala_taller.gd`, `unitarias/test_cartera_fuera.gd`, `unitarias/test_suelo_equipo.gd`
+- `scripts/core/game/ficha_dif.gd`: `prueba_escalera_pueblo_guion.gd`, `prueba_sala_ficha.gd`, `prueba_viaja_todo.gd`, `unitarias/test_ficha_dif.gd`, `unitarias/test_fotos.gd`, `unitarias/test_suelo_equipo.gd`
 - `scripts/core/game/ficha_montar.gd`: `unitarias/test_ficha_dif.gd`
 - `scripts/core/game/grupo.gd`: `unitarias/test_cartera_fuera.gd`
 - `scripts/core/game/llama_sala.gd`: `prueba_sala_botin.gd`
 - `scripts/core/game/magia_mapa.gd`: `prueba_escudo_luz_mapa.gd`, `prueba_escudo_luz_red_b_guion.gd`, `unitarias/test_red_canales.gd`
+- `scripts/core/game/mapa_captura.gd`: `unitarias/test_plano_explorado.gd`
 - `scripts/core/game/mapa_dif.gd`: `unitarias/test_mapa_dif.gd`
 - `scripts/core/game/materiales_taller.gd`: `unitarias/test_cartera_fuera.gd`
 - `scripts/core/game/meditacion.gd`: `unitarias/test_cartera_fuera.gd`
 - `scripts/core/game/mejora.gd`: `unitarias/test_arboles_habilidades.gd`, `unitarias/test_espada_larga.gd`
+- `scripts/core/game/municion_taller.gd`: `unitarias/test_municion_taller.gd`
 - `scripts/core/game/objetos.gd`: `unitarias/test_cartera_fuera.gd`
 - `scripts/core/game/partidas.gd`: `unitarias/test_cartera_fuera.gd`
 - `scripts/core/game/planos_mundo.gd`: `prueba_arena.gd`, `prueba_bd_nube.gd`, `prueba_bd_ranura.gd`, `unitarias/test_planos_mundo.gd`
 - `scripts/core/game/recolectar.gd`: `prueba_sala_cartera.gd`, `unitarias/test_cartera_fuera.gd`
 - `scripts/core/game/reloj_sala.gd`: `prueba_sala_botin.gd`, `prueba_sala_cliente_guion.gd`, `prueba_sala_ficha.gd`
 - `scripts/core/game/saber.gd`: `unitarias/test_cartera_fuera.gd`
+- `scripts/core/game/suelo_equipo.gd`: `prueba_tanda4.gd`, `unitarias/test_suelo_equipo.gd`
 - `scripts/core/game/tienda.gd`: `unitarias/test_cartera_fuera.gd`
 - `scripts/core/game/utiles.gd`: `unitarias/test_cartera_fuera.gd`
-- `scripts/core/game.gd`: `prueba_alcances.gd`, `prueba_amenaza_tactico.gd`, `prueba_andanada_dentro.gd`, `prueba_andar_apuntando.gd`, `prueba_anim_por_red.gd`, `prueba_antorchas_sonido.gd` y 211 más
+- `scripts/core/game.gd`: `prueba_alcances.gd`, `prueba_amenaza_tactico.gd`, `prueba_andanada_dentro.gd`, `prueba_andar_apuntando.gd`, `prueba_anim_expedicion.gd`, `prueba_anim_por_red.gd` y 218 más
 - `scripts/core/huella_save.gd`: `prueba_bd_ida_vuelta.gd`, `prueba_bd_nube.gd`, `prueba_bd_partida.gd`, `prueba_bd_ranura.gd`, `prueba_huella_save.gd`
 - `scripts/core/identity.gd`: `prueba_arena.gd`, `prueba_bd_altf4.gd`, `prueba_bd_nube.gd`, `prueba_bd_ranura.gd`, `prueba_bd_un_jugador.gd`, `prueba_con_jugador.gd` y 25 más
 - `scripts/core/informe.gd`: `unitarias/test_medidor.gd`
@@ -700,21 +710,21 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 - `scripts/core/migracion_bd.gd`: `prueba_bd_nube.gd`, `prueba_bd_partida.gd`, `prueba_bd_ranura.gd`, `prueba_bd_un_jugador.gd`
 - `scripts/core/mover/modelo_mover.gd`: `unitarias/test_modelo_mover.gd`
 - `scripts/core/mundos.gd`: `prueba_bd_altf4.gd`, `prueba_bd_nube.gd`, `prueba_con_jugador.gd`, `prueba_escalera_pueblo.gd`, `prueba_lan_por_sala.gd`, `prueba_menu_por_sala.gd` y 21 más
-- `scripts/core/musica.gd`: `prueba_huella_combate.gd`
+- `scripts/core/musica.gd`: `prueba_anim_expedicion.gd`, `prueba_huella_combate.gd`
 - `scripts/core/partida_bd.gd`: `prueba_bd_mazmorra_viva.gd`, `prueba_bd_nube.gd`, `prueba_bd_partida.gd`, `prueba_bd_ranura.gd`, `prueba_bd_un_jugador.gd`, `prueba_con_jugador.gd` y 9 más
-- `scripts/core/personaje_data.gd`: `prueba_arbol_aureo.gd`, `prueba_arbol_escudo.gd`, `prueba_arbol_heraldo.gd`, `prueba_arbol_larga.gd`, `prueba_arbol_umbrio.gd`, `prueba_arena.gd` y 65 más
+- `scripts/core/personaje_data.gd`: `prueba_anim_expedicion.gd`, `prueba_arbol_aureo.gd`, `prueba_arbol_escudo.gd`, `prueba_arbol_heraldo.gd`, `prueba_arbol_larga.gd`, `prueba_arbol_umbrio.gd` y 68 más
 - `scripts/core/preferencias.gd`: `prueba_dano_verdadero.gd`, `prueba_preferencias.gd`
 - `scripts/core/profile.gd`: `prueba_bd_altf4.gd`, `prueba_bd_mazmorra_viva.gd`, `prueba_bd_ranura.gd`, `prueba_bd_un_jugador.gd`, `prueba_caida_en_pelea.gd`, `prueba_con_jugador.gd` y 10 más
 - `scripts/core/runas.gd`: `prueba_dano_verdadero.gd`, `prueba_estampida.gd`, `prueba_mut_aberracion.gd`, `prueba_mut_acechador.gd`, `prueba_mut_chillon.gd`, `prueba_mut_chupasimas.gd` y 9 más
 - `scripts/core/save_data.gd`: `prueba_antorchas_sonido.gd`, `prueba_arena.gd`, `prueba_baul_sala.gd`, `prueba_bd_altf4.gd`, `prueba_bd_ida_vuelta.gd`, `prueba_bd_mazmorra_viva.gd` y 50 más
 - `scripts/core/save_io.gd`: `prueba_bd_nube.gd`, `prueba_bd_ranura.gd`
-- `scripts/core/sonido.gd`: `prueba_preferencias.gd`, `prueba_sonidos_menu.gd`, `prueba_ventana_ajustes.gd`
+- `scripts/core/sonido.gd`: `prueba_anim_expedicion.gd`, `prueba_preferencias.gd`, `prueba_sonidos_casa.gd`, `prueba_sonidos_menu.gd`, `prueba_ventana_ajustes.gd`
 - `scripts/core/sonidos_menu.gd`: `prueba_sonidos_menu.gd`
 - `scripts/core/spell_book.gd`: `prueba_magias_regla.gd`
 - `scripts/core/stats_math.gd`: `prueba_arbol_arco.gd`, `prueba_arbol_espada.gd`, `prueba_arbol_estallido.gd`, `prueba_arbol_filos_epicos.gd`, `prueba_arbol_maza.gd`, `prueba_armadura_magica.gd` y 23 más
 - `scripts/core/status_effects.gd`: `prueba_amenaza_tactico.gd`, `prueba_arbol_andanada.gd`, `prueba_arbol_arco.gd`, `prueba_arbol_aureo.gd`, `prueba_arbol_ballesta.gd`, `prueba_arbol_brasa.gd` y 97 más
 - `scripts/core/tactil.gd`: `prueba_barras_registro.gd`
-- `scripts/core/upgrades.gd`: `prueba_armadura_magica.gd`, `prueba_ataques_magicos.gd`, `prueba_magias_regla.gd`, `prueba_ruinas_dos_guion.gd`, `prueba_sala_ficha.gd`, `unitarias/test_capas_bloqueo.gd` y 2 más
+- `scripts/core/upgrades.gd`: `prueba_armadura_magica.gd`, `prueba_ataques_magicos.gd`, `prueba_magias_regla.gd`, `prueba_ruinas_dos_guion.gd`, `prueba_sala_ficha.gd`, `prueba_tanda4.gd` y 4 más
 - `scripts/core/ventana.gd`: `prueba_menu_por_sala.gd`, `prueba_sala_cartera.gd`, `prueba_sala_cliente_guion.gd`, `prueba_sala_entrar.gd`, `prueba_solo_por_sala_guion.gd`, `prueba_ventana_ajustes.gd`
 - `scripts/fx/aberracion3d_sprites.gd`: `prueba_mut_aberracion.gd`
 - `scripts/fx/abisal_aire.gd`: `prueba_efectos_pixel.gd`, `prueba_mut_abisal.gd`
@@ -782,35 +792,37 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 - `scripts/fx/vacio/ataque_vacio.gd`: `prueba_arbol_heraldo.gd`
 - `scripts/fx/vacio/heraldo.gd`: `prueba_arbol_heraldo.gd`
 - `scripts/items/ability_data.gd`: `prueba_amenaza_tactico.gd`, `prueba_andar_apuntando.gd`, `prueba_anim_por_red.gd`, `prueba_apartarse_fuera.gd`, `prueba_arbol_arco.gd`, `prueba_arbol_ballesta.gd` y 66 más
-- `scripts/items/armor_data.gd`: `prueba_armadura_magica.gd`, `prueba_sonidos_menu.gd`, `prueba_taller_runas.gd`, `unitarias/test_armaduras_pixel.gd`
-- `scripts/items/backpack_data.gd`: `prueba_sala_taller.gd`, `unitarias/test_herramientas_pixel.gd`
+- `scripts/items/armor_data.gd`: `prueba_armadura_magica.gd`, `prueba_sonidos_menu.gd`, `prueba_taller_runas.gd`, `prueba_tanda4.gd`, `unitarias/test_armaduras_pixel.gd`
+- `scripts/items/backpack_data.gd`: `prueba_sala_taller.gd`, `prueba_tanda4.gd`, `unitarias/test_herramientas_pixel.gd`
 - `scripts/items/consumable_data.gd`: `prueba_arena.gd`, `prueba_cargar_turno.gd`, `prueba_sala_botin.gd`, `prueba_sala_cliente_guion.gd`, `prueba_sala_ficha.gd`, `prueba_sonidos_menu.gd` y 3 más
 - `scripts/items/cristal.gd`: `prueba_arbol_shock.gd`, `prueba_comer_cristales.gd`, `prueba_rueda_cristales.gd`, `prueba_ruinas_dos_guion.gd`, `prueba_sala_botin.gd`, `unitarias/test_bd_filas.gd` y 3 más
 - `scripts/items/drop_pickup.gd`: `prueba_suelo_monton.gd`
 - `scripts/items/habilidad/habilidad_por_nivel.gd`: `prueba_arbol_escudo.gd`, `unitarias/test_buffs_armas_nivel.gd`
 - `scripts/items/magia/buff_por_nivel.gd`: `unitarias/test_buffs_armas_nivel.gd`
 - `scripts/items/magia/formula_cura.gd`: `prueba_arbol_filos_epicos.gd`, `prueba_magias_regla.gd`
-- `scripts/items/material_data.gd`: `prueba_armadura_magica.gd`, `prueba_cargar_turno.gd`, `prueba_pasada_red.gd`, `prueba_runas.gd`, `prueba_sala_botin.gd`, `prueba_sala_ficha.gd` y 8 más
-- `scripts/items/material_item.gd`: `prueba_arena.gd`, `prueba_armadura_magica.gd`, `prueba_cargar_turno.gd`, `prueba_huella_save.gd`, `prueba_pasada_red.gd`, `prueba_ruinas_dos_guion.gd` y 15 más
+- `scripts/items/material_data.gd`: `prueba_armadura_magica.gd`, `prueba_cargar_turno.gd`, `prueba_pasada_red.gd`, `prueba_runas.gd`, `prueba_sala_botin.gd`, `prueba_sala_ficha.gd` y 10 más
+- `scripts/items/material_item.gd`: `prueba_arena.gd`, `prueba_armadura_magica.gd`, `prueba_cargar_turno.gd`, `prueba_huella_save.gd`, `prueba_pasada_red.gd`, `prueba_ruinas_dos_guion.gd` y 16 más
 - `scripts/items/monton.gd`: `prueba_town_baul_red_guion.gd`, `unitarias/test_bd_filas.gd`, `unitarias/test_monton.gd`
 - `scripts/items/municion_data.gd`: `prueba_cargar_turno.gd`, `unitarias/test_bolsa_juego.gd`, `unitarias/test_cartera_ops.gd`
 - `scripts/items/nodo_mejora.gd`: `unitarias/test_arboles_habilidades.gd`, `unitarias/test_espada_larga.gd`
+- `scripts/items/pickup_equipo.gd`: `prueba_tanda4.gd`
 - `scripts/items/runa_set_data.gd`: `prueba_estampida.gd`, `prueba_mut_aberracion.gd`, `prueba_mut_acechador.gd`, `prueba_mut_chillon.gd`, `prueba_mut_chupasimas.gd`, `prueba_mut_ciempies.gd` y 7 más
 - `scripts/items/shield_data.gd`: `prueba_amenaza_tactico.gd`, `prueba_arbol_escudo.gd`, `prueba_ataques_magicos.gd`, `unitarias/test_armas_pixel.gd`, `unitarias/test_capas_bloqueo.gd`, `unitarias/test_espada_larga.gd`
 - `scripts/items/spell_data.gd`: `prueba_amenaza_tactico.gd`, `prueba_andanada_dentro.gd`, `prueba_arbol_andanada.gd`, `prueba_arbol_aureo.gd`, `prueba_arbol_brasa.gd`, `prueba_arbol_debilidad.gd` y 51 más
 - `scripts/items/status_application.gd`: `prueba_quemadura.gd`
-- `scripts/items/tool_data.gd`: `prueba_sala_botin.gd`, `prueba_sala_taller.gd`, `prueba_sombra_red.gd`, `unitarias/test_herramientas_pixel.gd`
+- `scripts/items/tool_data.gd`: `prueba_sala_botin.gd`, `prueba_sala_taller.gd`, `prueba_sombra_red.gd`, `prueba_tanda4.gd`, `unitarias/test_herramientas_pixel.gd`
 - `scripts/items/wand_data.gd`: `unitarias/test_mana_bastonazo.gd`
-- `scripts/items/weapon_data.gd`: `prueba_cargar_turno.gd`, `prueba_mut_miconido.gd`, `prueba_pie_fijo.gd`, `prueba_sala_taller.gd`, `prueba_sonidos_menu.gd`, `prueba_tactico_turno.gd` y 6 más
+- `scripts/items/weapon_data.gd`: `prueba_cargar_turno.gd`, `prueba_mut_miconido.gd`, `prueba_pie_fijo.gd`, `prueba_sala_taller.gd`, `prueba_sonidos_menu.gd`, `prueba_tactico_turno.gd` y 8 más
 - `scripts/net/cloud.gd`: `prueba_bd_nube.gd`, `prueba_bd_un_jugador.gd`, `prueba_con_jugador.gd`, `prueba_escalera_pueblo.gd`, `prueba_lan_por_sala.gd`, `prueba_menu_por_sala.gd` y 20 más
 - `scripts/net/cloud_store_local.gd`: `prueba_identidad_y_cerrojo.gd`
-- `scripts/net/ids_red.gd`: `prueba_anim_por_red.gd`, `prueba_escudo_luz_red_guion.gd`, `unitarias/test_arboles_habilidades.gd`, `unitarias/test_cartera_ops.gd`, `unitarias/test_ids_red.gd`, `unitarias/test_red_con_nodos.gd`
-- `scripts/net/net.gd`: `prueba_alcances.gd`, `prueba_anim_por_red.gd`, `prueba_arbol_estallido.gd`, `prueba_arbol_tormenta.gd`, `prueba_arbol_voragine.gd`, `prueba_arena.gd` y 98 más
+- `scripts/net/ids_red.gd`: `prueba_anim_por_red.gd`, `prueba_escudo_luz_red_guion.gd`, `unitarias/test_arboles_habilidades.gd`, `unitarias/test_cartera_ops.gd`, `unitarias/test_ids_red.gd`, `unitarias/test_red_con_nodos.gd` y 1 más
+- `scripts/net/net.gd`: `prueba_alboroto_red.gd`, `prueba_alcances.gd`, `prueba_anim_por_red.gd`, `prueba_arbol_estallido.gd`, `prueba_arbol_tormenta.gd`, `prueba_arbol_voragine.gd` y 103 más
+- `scripts/net/net_alboroto.gd`: `prueba_alboroto_red.gd`
 - `scripts/net/net_canales.gd`: `prueba_canales_perdidas.gd`, `unitarias/test_red_canales.gd`
 - `scripts/net/net_cartera.gd`: `prueba_arena.gd`, `prueba_pasada_red.gd`, `prueba_ruinas_dos_guion.gd`, `prueba_sala_botin.gd`, `prueba_sala_cartera.gd`, `prueba_sala_cliente_guion.gd` y 6 más
 - `scripts/net/net_enemigos.gd`: `prueba_barras_iguales_red_guion.gd`, `prueba_brotado_red_guion.gd`, `prueba_carga_sigue_red_guion.gd`, `prueba_con_jugador.gd`, `prueba_mut_aberracion_espejo_guion.gd`, `prueba_mut_acechador_espejo_guion.gd` y 21 más
 - `scripts/net/net_extraccion.gd`: `prueba_sala_botin.gd`
-- `scripts/net/net_ficha.gd`: `prueba_escudo_luz_mapa.gd`, `prueba_escudo_luz_red_guion.gd`, `prueba_magia_cargada_red.gd`, `prueba_pasada_red.gd`, `prueba_sala_botin.gd`, `prueba_sala_cliente_guion.gd` y 5 más
+- `scripts/net/net_ficha.gd`: `prueba_escalera_pueblo_guion.gd`, `prueba_escudo_luz_mapa.gd`, `prueba_escudo_luz_red_guion.gd`, `prueba_magia_cargada_red.gd`, `prueba_pasada_red.gd`, `prueba_sala_botin.gd` y 6 más
 - `scripts/net/net_formacion.gd`: `prueba_formacion_combate.gd`, `prueba_menus_perezosos.gd`, `prueba_sala_cliente_guion.gd`
 - `scripts/net/net_fotos.gd`: `prueba_sala_entrar.gd`, `prueba_town_dos_cliente_guion.gd`, `prueba_town_dos_comun.gd`, `prueba_town_dos_jugadores_guion.gd`, `unitarias/test_fotos.gd`
 - `scripts/net/net_hogar.gd`: `prueba_repintado_red.gd`, `prueba_roster_duplicados.gd`, `prueba_sala_botin.gd`, `prueba_sala_cliente_guion.gd`, `prueba_sala_ficha.gd`, `prueba_sala_taller.gd` y 9 más
@@ -821,10 +833,10 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 - `scripts/net/net_partida.gd`: `prueba_baul_sala.gd`, `prueba_bd_altf4.gd`, `prueba_con_jugador.gd`, `prueba_ficha_fiel.gd`, `prueba_herida_vacio.gd`, `prueba_huella_combate.gd` y 15 más
 - `scripts/net/net_peleas.gd`: `prueba_caida_en_pelea.gd`, `prueba_con_jugador.gd`, `prueba_devolver_bicho.gd`, `prueba_herida_vacio.gd`, `prueba_huella_combate.gd`, `prueba_huella_red_falsa.gd` y 32 más
 - `scripts/net/net_pesca.gd`: `prueba_pesca_recoger.gd`, `prueba_sala_botin.gd`, `prueba_servidor_cuerpos.gd`
-- `scripts/net/net_pisos.gd`: `prueba_arena.gd`, `prueba_barras_iguales_red_guion.gd`, `prueba_bd_mazmorra_viva.gd`, `prueba_brotado_red_guion.gd`, `prueba_cadaveres_pudren.gd`, `prueba_carga_piso.gd` y 35 más
+- `scripts/net/net_pisos.gd`: `prueba_alboroto_red.gd`, `prueba_arena.gd`, `prueba_barras_iguales_red_guion.gd`, `prueba_bd_mazmorra_viva.gd`, `prueba_brotado_red_guion.gd`, `prueba_cadaveres_pudren.gd` y 38 más
 - `scripts/net/net_recoleccion.gd`: `prueba_bd_mazmorra_viva.gd`, `prueba_pasada_red.gd`, `prueba_sala_botin.gd`
 - `scripts/net/net_ruinas.gd`: `prueba_ruinas_dos_b_guion.gd`, `prueba_ruinas_dos_guion.gd`
-- `scripts/net/net_suelo.gd`: `prueba_bd_mazmorra_viva.gd`, `prueba_cargar_turno.gd`, `prueba_escalera_pueblo.gd`, `prueba_escalera_pueblo_guion.gd`, `prueba_pasada_red.gd`, `prueba_sala_botin.gd` y 3 más
+- `scripts/net/net_suelo.gd`: `prueba_bd_mazmorra_viva.gd`, `prueba_cargar_turno.gd`, `prueba_escalera_pueblo.gd`, `prueba_escalera_pueblo_guion.gd`, `prueba_pasada_red.gd`, `prueba_sala_botin.gd` y 4 más
 - `scripts/net/pelea_viva.gd`: `prueba_huella_red_falsa.gd`, `prueba_sala_propia.gd`, `prueba_town_dos_peleas_guion.gd`, `unitarias/test_pelea_viva.gd`, `unitarias/test_red_instantanea.gd`
 - `scripts/net/red/alcance_sala.gd`: `prueba_escalera_pueblo.gd`, `prueba_pasada_red.gd`
 - `scripts/net/red/escalera_sala.gd`: `prueba_pasada_red.gd`
@@ -832,7 +844,7 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 - `scripts/net/red/mapa_sala.gd`: `prueba_mapa_sala_red.gd`
 - `scripts/net/red/mudanza_sala.gd`: `prueba_mudanza_red.gd`, `prueba_mudanza_red_guion.gd`
 - `scripts/net/red/ruinas_cofres_sala.gd`: `unitarias/test_ruinas_cofre.gd`
-- `scripts/net/sala.gd`: `prueba_con_jugador.gd`, `prueba_escalera_pueblo.gd`, `prueba_lan_por_sala.gd`, `prueba_mapa_sala_red.gd`, `prueba_mudanza_red.gd`, `prueba_mudanza_red_guion.gd` y 21 más
+- `scripts/net/sala.gd`: `prueba_con_jugador.gd`, `prueba_escalera_pueblo.gd`, `prueba_lan_por_sala.gd`, `prueba_mapa_sala_red.gd`, `prueba_mudanza_red.gd`, `prueba_mudanza_red_guion.gd` y 22 más
 - `scripts/net/servidor_pisos.gd`: `prueba_sala_pisos.gd`, `prueba_sala_propia.gd`, `prueba_servidor_cuerpos.gd`, `prueba_servidor_dos_pisos.gd`
 - `scripts/net/tunel_steam.gd`: `prueba_tunel.gd`
 - `scripts/net/vale_sala.gd`: `prueba_sala_trampas.gd`, `unitarias/test_red_quien_manda.gd`
@@ -844,13 +856,14 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 - `scripts/town/pueblo_plano.gd`: `prueba_arena.gd`, `prueba_companeros_pueblo.gd`, `prueba_orden_pueblo.gd`
 - `scripts/town/town.gd`: `prueba_pueblo_suelo.gd`
 - `scripts/ui/altar_menu.gd`: `prueba_menus_perezosos.gd`
+- `scripts/ui/arbol/arrastre_arbol.gd`: `prueba_tanda4.gd`
 - `scripts/ui/arbol/texto_nodo_magia.gd`: `prueba_arbol_descarga.gd`, `prueba_arbol_heraldo.gd`
 - `scripts/ui/arbol_mejoras_ui.gd`: `unitarias/test_arbol_basico.gd`, `unitarias/test_iconos_magias.gd`
 - `scripts/ui/barras_otros.gd`: `prueba_barras_registro.gd`, `prueba_town_dos_jugadores_guion.gd`
-- `scripts/ui/cargando.gd`: `prueba_carga_piso.gd`, `prueba_solo_por_sala_guion.gd`
+- `scripts/ui/cargando.gd`: `prueba_alboroto_red.gd`, `prueba_carga_piso.gd`, `prueba_escaleras_dos_b_guion.gd`, `prueba_solo_por_sala_guion.gd`
 - `scripts/ui/casteo_mapa.gd`: `prueba_magia_cargada_red.gd`
-- `scripts/ui/celda_objeto.gd`: `prueba_estampida.gd`, `prueba_mut_aberracion.gd`, `prueba_mut_acechador.gd`, `prueba_mut_chillon.gd`, `prueba_mut_chupasimas.gd`, `prueba_mut_polilla.gd`
-- `scripts/ui/character_menu.gd`: `prueba_menus_perezosos.gd`, `prueba_runas_en_menu.gd`
+- `scripts/ui/celda_objeto.gd`: `prueba_estampida.gd`, `prueba_mut_aberracion.gd`, `prueba_mut_acechador.gd`, `prueba_mut_chillon.gd`, `prueba_mut_chupasimas.gd`, `prueba_mut_polilla.gd` y 1 más
+- `scripts/ui/character_menu.gd`: `prueba_menus_perezosos.gd`, `prueba_runas_en_menu.gd`, `unitarias/test_pestanas.gd`
 - `scripts/ui/combat.gd`: `prueba_huella_combate.gd`, `prueba_mut_fuego.gd`, `prueba_preferencias.gd`, `prueba_runas.gd`, `unitarias/test_frases_log.gd`
 - `scripts/ui/combat_enemigos.gd`: `prueba_mut_chillon.gd`, `prueba_mut_chupasimas.gd`, `prueba_runas.gd`
 - `scripts/ui/combat_espejo.gd`: `prueba_anim_por_red.gd`, `prueba_mut_aberracion.gd`, `unitarias/test_anims_sueltas.gd`, `unitarias/test_red_empaquetado.gd`
@@ -864,8 +877,10 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 - `scripts/ui/combat_tiro.gd`: `prueba_arbol_arco.gd`, `prueba_arbol_ballesta.gd`
 - `scripts/ui/combate_detalle.gd`: `prueba_barras_registro.gd`, `prueba_huella_combate.gd`
 - `scripts/ui/craft_menu.gd`: `prueba_menus_perezosos.gd`, `prueba_repintado_red.gd`, `prueba_taller_clic.gd`
+- `scripts/ui/creador_personaje.gd`: `unitarias/test_pestanas.gd`
 - `scripts/ui/debug_panel.gd`: `prueba_debug_panel.gd`, `unitarias/test_cartera_fuera.gd`
 - `scripts/ui/desarrollo_menu.gd`: `prueba_menus_perezosos.gd`
+- `scripts/ui/encargos/anim_expedicion.gd`: `prueba_anim_expedicion.gd`
 - `scripts/ui/espejo/impactos_red.gd`: `unitarias/test_red_con_nodos.gd`
 - `scripts/ui/fishing_book_menu.gd`: `prueba_menus_perezosos.gd`
 - `scripts/ui/fishing_menu.gd`: `prueba_menus_perezosos.gd`
@@ -877,7 +892,9 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 - `scripts/ui/herreria/herreria_forjar.gd`: `unitarias/test_iconos_menus.gd`
 - `scripts/ui/herreria/herreria_reparar.gd`: `prueba_reparar_escudo.gd`
 - `scripts/ui/home_menu.gd`: `prueba_menus_perezosos.gd`
+- `scripts/ui/hud_estilo.gd`: `unitarias/test_barra_hud.gd`
 - `scripts/ui/iconos.gd`: `unitarias/test_fuente_iconos.gd`, `unitarias/test_iconos_menus.gd`
+- `scripts/ui/inventario/soltar_inv.gd`: `prueba_tanda4.gd`
 - `scripts/ui/inventario/sonidos_inv.gd`: `prueba_sonidos_menu.gd`
 - `scripts/ui/inventory_menu.gd`: `prueba_inventario_clic.gd`, `prueba_menus_perezosos.gd`, `prueba_scroll_rejilla.gd`, `prueba_sonidos_menu.gd`
 - `scripts/ui/keys_help.gd`: `prueba_menus_perezosos.gd`
@@ -891,8 +908,9 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 - `scripts/ui/magia/nodos_pulso.gd`: `prueba_arbol_pulso.gd`
 - `scripts/ui/magia/nodos_umbrio.gd`: `prueba_arbol_umbrio.gd`
 - `scripts/ui/magia_mapa_cliente.gd`: `prueba_escudo_luz_red_guion.gd`
-- `scripts/ui/map_menu.gd`: `prueba_mapa_suelo.gd`, `prueba_menus_perezosos.gd`
-- `scripts/ui/mapa_plano.gd`: `prueba_mapa_suelo.gd`
+- `scripts/ui/map_menu.gd`: `prueba_mapa_suelo.gd`, `prueba_menus_perezosos.gd`, `unitarias/test_plano_explorado.gd`
+- `scripts/ui/mapa_pergamino.gd`: `unitarias/test_plano_explorado.gd`
+- `scripts/ui/mapa_plano.gd`: `prueba_mapa_suelo.gd`, `unitarias/test_plano_explorado.gd`
 - `scripts/ui/menu_scaffold.gd`: `prueba_inventario_clic.gd`, `prueba_maestro_clic.gd`, `prueba_repintado_red.gd`, `prueba_runas_en_menu.gd`, `prueba_scroll_rejilla.gd`, `prueba_taller_clic.gd` y 3 más
 - `scripts/ui/mercadillo_menu.gd`: `prueba_menus_perezosos.gd`
 - `scripts/ui/multiplayer_panel.gd`: `prueba_menus_perezosos.gd`
@@ -908,7 +926,7 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 - `scripts/ui/runas_menu.gd`: `prueba_menus_perezosos.gd`
 - `scripts/ui/scaffold/pastillas_modal.gd`: `prueba_sonidos_menu.gd`
 - `scripts/ui/scaffold/pie_fijo.gd`: `prueba_pie_fijo.gd`
-- `scripts/ui/scaffold/piezas_menu.gd`: `prueba_sonidos_menu.gd`
+- `scripts/ui/scaffold/piezas_menu.gd`: `prueba_sonidos_menu.gd`, `unitarias/test_pestanas.gd`
 - `scripts/ui/shop_menu.gd`: `prueba_menus_perezosos.gd`, `prueba_sonidos_menu.gd`
 - `scripts/ui/sprites_objeto.gd`: `unitarias/test_herramientas_pixel.gd`, `unitarias/test_libros_pixel.gd`
 - `scripts/ui/status_chip.gd`: `prueba_iconos_al_golpe.gd`, `prueba_mut_acechador.gd`, `unitarias/test_iconos_estados.gd`
@@ -917,6 +935,7 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 - `scripts/ui/tactico_hongos.gd`: `prueba_mut_miconido.gd`, `prueba_mut_miconido_espejo_guion.gd`
 - `scripts/ui/tactico_trent.gd`: `prueba_mut_trent.gd`
 - `scripts/ui/taller/anim_salida.gd`: `prueba_sonidos_menu.gd`
+- `scripts/ui/taller/ninguno.gd`: `unitarias/test_municion_taller.gd`
 - `scripts/ui/taller/sonidos_taller.gd`: `prueba_sonidos_menu.gd`
 - `scripts/ui/taller_menu.gd`: `prueba_sonidos_menu.gd`
 - `scripts/ui/tannery_menu.gd`: `prueba_menus_perezosos.gd`
@@ -924,19 +943,23 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 - `scripts/ui/tooltip_button.gd`: `unitarias/test_iconos_estados.gd`
 - `scripts/ui/tramo_escudo.gd`: `prueba_escudo_agua.gd`
 - `scripts/ui/turn_timeline.gd`: `unitarias/test_fotos.gd`
+- `scripts/ui/viaje/caracol_plaza.gd`: `prueba_escaleras_dos_guion.gd`
 - `scripts/world/arena_accesible.gd`: `prueba_choque_combate.gd`
 - `scripts/world/arena_calculo.gd`: `prueba_arena_forma.gd`, `prueba_arena_tactica.gd`, `prueba_bajos_tactico.gd`, `prueba_bestias_tactico.gd`, `prueba_choque_combate.gd`, `prueba_entra_de_fuera.gd` y 6 más
 - `scripts/world/arena_combate.gd`: `prueba_alcances.gd`, `prueba_arena_forma.gd`, `prueba_arena_recoge.gd`, `prueba_arena_tactica.gd`, `prueba_entra_de_fuera.gd`, `prueba_reparto_enemigos.gd` y 5 más
 - `scripts/world/dungeon_floor.gd`: `prueba_suelo_monton.gd`
-- `scripts/world/dungeon_generator.gd`: `prueba_arena_forma.gd`, `prueba_arena_tactica.gd`, `prueba_choque_combate.gd`, `prueba_embestida_porrazo.gd`, `prueba_entra_de_fuera.gd`, `prueba_estados_hud_pelea.gd` y 18 más
+- `scripts/world/dungeon_generator.gd`: `prueba_arena_forma.gd`, `prueba_arena_tactica.gd`, `prueba_choque_combate.gd`, `prueba_embestida_porrazo.gd`, `prueba_entra_de_fuera.gd`, `prueba_estados_hud_pelea.gd` y 20 más
 - `scripts/world/fishing_spot.gd`: `prueba_pesca_recoger.gd`, `unitarias/test_red_pesca.gd`
+- `scripts/world/mena_aspecto.gd`: `unitarias/test_roca_parto.gd`
 - `scripts/world/niebla.gd`: `prueba_niebla_quieto.gd`
+- `scripts/world/piso/avisos_piso.gd`: `unitarias/test_roca_parto.gd`
 - `scripts/world/piso/roca_choque.gd`: `unitarias/test_ruinas_tapon.gd`
-- `scripts/world/piso/roca_suave.gd`: `unitarias/test_ruinas_tapon.gd`
+- `scripts/world/piso/roca_parto.gd`: `unitarias/test_roca_parto.gd`
+- `scripts/world/piso/roca_suave.gd`: `unitarias/test_roca_parto.gd`, `unitarias/test_ruinas_tapon.gd`
 - `scripts/world/piso/ruinas_bichos.gd`: `unitarias/test_ruinas_bichos.gd`
 - `scripts/world/piso/ruinas_tapon.gd`: `unitarias/test_ruinas_tapon.gd`
 - `scripts/world/piso/ruinas_vista.gd`: `unitarias/test_ruinas_tapon.gd`
-- `scripts/world/piso_vivo.gd`: `prueba_pasada_red.gd`, `prueba_sala_pisos_guion.gd`, `prueba_sala_propia.gd`, `prueba_servidor_cuerpos.gd`, `prueba_servidor_dos_pisos.gd`, `prueba_town_dos_cliente_guion.gd` y 3 más
+- `scripts/world/piso_vivo.gd`: `prueba_pasada_red.gd`, `prueba_sala_pisos_guion.gd`, `prueba_sala_propia.gd`, `prueba_servidor_cuerpos.gd`, `prueba_servidor_dos_pisos.gd`, `prueba_town_dos_cliente_guion.gd` y 4 más
 - `scripts/world/pisos_abiertos.gd`: `prueba_tope_piso.gd`
 - `scripts/world/resource_node.gd`: `prueba_llegada_dos_comun.gd`
 - `scripts/world/ruinas_acertijo.gd`: `unitarias/test_ruinas_mecanismos.gd`
@@ -947,4 +970,4 @@ entero": sirve para ver los **huecos** y para saber qué pruebas pasar después 
 - `scripts/world/spawn_zone.gd`: `prueba_reparto_enemigos.gd`, `prueba_servidor_cuerpos.gd`
 - `scripts/world/stairs.gd`: `prueba_carga_piso.gd`, `prueba_llegada_dos_b_guion.gd`, `prueba_llegada_dos_guion.gd`, `prueba_tope_piso.gd`
 - `scripts/world/vision.gd`: `prueba_mut_acechador.gd`, `prueba_mut_chillon.gd`
-- `scripts/world/wall_birth_fx.gd`: `prueba_town_pelea_sala_guion.gd`
+- `scripts/world/wall_birth_fx.gd`: `prueba_town_pelea_sala_guion.gd`, `unitarias/test_roca_parto.gd`

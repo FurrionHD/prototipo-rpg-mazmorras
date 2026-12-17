@@ -16,6 +16,7 @@ var _t := 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ORDEN))   # la de la pasada anterior: se hacia nada mas arrancar (17/12)
 	print("[S] sonda puesta")
 
 

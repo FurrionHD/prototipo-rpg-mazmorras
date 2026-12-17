@@ -98,6 +98,7 @@ func _ready() -> void:
 	_peso_box.position = Vector2(200, 16)
 	_peso_box.size = Vector2(LADO_MOCHILA, ALTO_MOCHILA)
 	add_child(_peso_box)
+	add_child(preload("res://scripts/ui/barra_alboroto.gd").new())   # (17/12) PROVISIONAL
 
 	_peso_lbl = Label.new()
 	_peso_lbl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -806,6 +807,6 @@ func _process(_delta: float) -> void:
 		_firma_peso = firma
 		_peso_lbl.text = "%d/%d" % [roundi(peso), roundi(cap)]
 		_peso_box.tooltip_text = "Carga %d/%d  (%d %%)%s" % [roundi(peso), roundi(cap), roundi(ratio * 100.0),
-			"\nVas sobrecargado: andas más despacio." if ratio >= Game.overload_threshold else ""]   # = esta_sobrecargado
+			"\nVas sobrecargado: en la mazmorra andas más despacio." if ratio >= Game.overload_threshold else ""]   # = esta_sobrecargado
 
 	_refrescar_farol()

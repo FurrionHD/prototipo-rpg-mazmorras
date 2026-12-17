@@ -74,12 +74,13 @@ func _migrar_sellos_a_reloj_de_pared() -> void:
 #  de PLAYTEST -> Excel. Solo corre en la mazmorra (en el pueblo no hay paredes que paran).
 # ============================================================
 # El medidor lo lleva la SALA, uno por piso (PisoVivo.alboroto): ver _sumar_alboroto_piso.
-const ALBOROTO_MAX := 150.0         # subido de 100: cuesta mas cebar un brote (correr ~25 s, no ~17)
+const ALBOROTO_MAX := 300.0         # (17/12, playtest: demasiadas emboscadas) era 150: llenarlo corriendo, ~50 s
 const ALBOROTO_CORRER := 6.0        # por segundo corriendo
 const ALBOROTO_SIGILO := -3.0       # por segundo en sigilo o parado (baja)
 const ALBOROTO_ANDAR := 0.0         # andar normal no suma ni resta
 # Tras un brote, el medidor no puede volver a dispararse en este tiempo (evita encadenarlos).
-const ALBOROTO_ENFRIAMIENTO := 120.0   # subido de 60: el doble de respiro entre brotes
+# (17/12) Y mientras tanto NO SUBE: antes se llenaba durante el respiro y la siguiente saltaba nada mas acabar.
+const ALBOROTO_ENFRIAMIENTO := 180.0   # era 120
 
 
 # El movimiento del jugador llama a esto cada frame con su modo (0 sigilo, 1 andar, 2 correr).
@@ -116,10 +117,12 @@ func sumar_alboroto(cuanto: float, causante: int = 0, lugar: String = "") -> voi
 # Lo mismo, con el medidor de UN piso de la sala. El brote revienta la pared de ESE piso a la vista de quien hizo el
 # ruido (o del primer humano que haya en el, si ese ya no esta).
 func _sumar_alboroto_piso(pv: PisoVivo, cuanto: float, causante: int) -> void:
+	if cuanto > 0.0 and respiro_de(pv) > 0:
+		return
 	pv.alboroto = clampf(pv.alboroto + cuanto, 0.0, ALBOROTO_MAX)
 	if cuanto > 0.0:
 		pv.alboroto_causante = causante
-	if pv.alboroto < ALBOROTO_MAX or _segundos_motor() < pv.alboroto_enfriando:
+	if pv.alboroto < ALBOROTO_MAX:
 		return
 	var suelo: Node = pv.primero(&"dungeon_floor")
 	if suelo == null or not (suelo.get("depurar_piso") != null):
@@ -135,6 +138,11 @@ func _sumar_alboroto_piso(pv: PisoVivo, cuanto: float, causante: int) -> void:
 		pv.alboroto = 0.0
 		pv.alboroto_enfriando = _segundos_motor() + ALBOROTO_ENFRIAMIENTO
 		print("[alboroto] ¡el jaleo ha llamado a algo en %s! Brote disparado." % pv.lugar)
+
+
+# Los segundos que le quedan de respiro a un piso tras su ultima emboscada (0 = ya puede subir).
+func respiro_de(pv: PisoVivo) -> int:
+	return maxi(0, ceili(pv.alboroto_enfriando - _segundos_motor()))
 
 
 func _segundos_motor() -> float:

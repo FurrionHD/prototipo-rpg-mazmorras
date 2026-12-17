@@ -50,9 +50,11 @@ static func _por_capas(vp: Viewport, luz: LuzPueblo) -> Array:
 	var velo := ColorRect.new()
 	velo.material = luz._mat.duplicate()
 	velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	velo.visible = luz._lienzo.visible   # a pleno dia esta apagado, con la ultima noche dentro
 	return [plaza, velo, arriba]
 
 
 static func _tirar(vp: Viewport) -> Texture2D:
 	RenderingServer.force_draw(false)
-	return ImageTexture.create_from_image(vp.get_texture().get_image())
+	var img: Image = vp.get_texture().get_image()
+	return ImageTexture.create_from_image(img) if img != null else ImageTexture.new()   # (sin ventana no hay imagen)

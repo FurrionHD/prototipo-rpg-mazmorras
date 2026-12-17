@@ -164,6 +164,10 @@ func cubrir_pueblo() -> void:
 	cubrir_piso("Volviendo al pueblo...", "escalera")
 
 
+func hacia_el_pueblo() -> bool:
+	return _al_pueblo and _cubierto
+
+
 func pueblo_montado() -> void:
 	if _al_pueblo and _cubierto:
 		piso_montado()

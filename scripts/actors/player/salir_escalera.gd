@@ -47,11 +47,7 @@ static func lanzar_en_plaza(padre: Node, cuerpos: Array) -> Node:
 		u -= 0.025
 	n._punto(pozo + _Caracol.pisada(0.0))
 	n._punto(pozo + Vector2(0.0, 62.0))   # recto por el rellano hasta salir de la tarima
-	n._borde = Sprite2D.new()
-	n._borde.texture = _Caracol.borde()
-	n._borde.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	n._borde.centered = false
-	n._borde.position = pozo - _Caracol.CENTRO
+	n._borde = _Caracol.borde_puesto()
 	n._borde.z_as_relative = false
 	n._borde.z_index = Game.Z_PERSONAJES - 1   # tapa a los de dentro y a nadie mas (ver _poner)
 	n.add_child(n._borde)
@@ -69,7 +65,6 @@ func _punto(pies: Vector2) -> void:
 func _empezar(padre: Node, cuerpos: Array, cada: float) -> void:
 	name = "SalirEscalera"
 	padre.add_child(self)
-	Sonido.menus.pedir("escalera_salir")
 	for c in cuerpos:
 		_apuntar(c, cada)
 	_poner()
@@ -83,6 +78,7 @@ func _apuntar(c: Node2D, cada: float) -> void:
 	var mu = c.get("_muneco")
 	if mu == null or not mu.hay_dibujo():
 		return
+	_letrero(c, false)
 	# el puesto es donde esta el cuerpo; la boca se mide a la altura de sus pies, como el
 	var ruta: PackedVector2Array = _entrada.duplicate()
 	ruta.append(c.global_position)
@@ -143,7 +139,14 @@ func _dentro(mu: Node2D, si: bool, hondo: int) -> void:
 			h.visible = not si
 
 
+# El nombre de un compañero va con su cuerpo, que ya esta en el puesto: no se ve hasta que llega el.
+func _letrero(c: Node, si: bool) -> void:
+	if c.get("_nombre") is Label:
+		c._nombre.visible = si
+
+
 func _soltar(q: Dictionary) -> void:
+	_letrero(q["cuerpo"], true)
 	var mu = q["mu"]
 	if _borde != null:
 		_dentro(mu, false, 0)

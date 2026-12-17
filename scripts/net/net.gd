@@ -244,7 +244,8 @@ const MAX_CONEXIONES := 32
 #   89 = (14/12) los MUROS de la pelea (el Señor del laberinto) van delante en el paquete de las huellas (muros.gd).
 #   90 = (14/12) la BARRA DE ALMAS del Rey inmortal (instantanea, campo 12), el hueco de los anillos y los INMORTAL_* del suelo.
 #   91 = (16/12) cada envio de pasos dice de que sitio es (net_mover._pasos), y soltar equipo al suelo (suelo_equipo.soltar).
-const PROTOCOLO := 91
+#   92 = (17/12) las escaleras se ven desde fuera (net_escaleras._se_mete) y _pedir_salir dice si se va andando.
+const PROTOCOLO := 92
 
 # Cuanto espera el cliente una respuesta al saludo antes de dar por hecho que no se entienden.
 const _PLAZO_SALUDO := 5.0
@@ -658,6 +659,8 @@ func _ready() -> void:
 	ficha = NetFicha.new()
 	ficha.name = "Ficha"
 	add_child(ficha)
+	alboroto = preload("res://scripts/net/net_alboroto.gd").new(); alboroto.name = "Alboroto"; add_child(alboroto)   # (17/12)
+	escaleras = preload("res://scripts/net/net_escaleras.gd").new(); escaleras.name = "Escaleras"; add_child(escaleras)   # (17/12)
 	mover = NetMover.new()
 	mover.name = "Mover"
 	add_child(mover)
@@ -714,6 +717,8 @@ var fotos: NetFotos = null
 var canales: NetCanales = null
 var ficha: NetFicha = null       # (04/12) y tu ficha (equipo, arboles, nivel): ver net_ficha.gd
 var cartera: NetCartera = null   # (04/12) la cartera la decide la sala: ver net_cartera.gd
+var alboroto = null    # net_alboroto.gd: la barra provisional del alboroto
+var escaleras = null   # net_escaleras.gd: ver al compañero meterse y salir
 var mover = null                 # (07/12) la posicion como los competitivos: ver net_mover.gd
 
 # --- LA SALA (ver sala.gd) ---
@@ -971,7 +976,7 @@ func anunciar_lugar(lugar: String) -> void:
 				_cambiar_lugar.rpc_id(pid, _mi_id(), lugar)
 		else:
 			var panel: bool = mover._salto_de_panel()
-			if lugar.begins_with("piso:"):
+			if lugar.begins_with("piso:") or Cargando.hacia_el_pueblo():
 				await Cargando.hasta_montado()   # (17/12) se monta a trozos: llego cuando esta entero
 				if not activo or _mi_lugar != lugar:
 					return
@@ -999,10 +1004,12 @@ func _cambiar_lugar(emisor: int, lugar: String) -> void:
 			avatares_red._crear_avatar_nodo(emisor)
 		Game.arena_mapa.reanunciar_mi_zona()   # llega con mi pelea empezada: que la vea desde fuera
 	else:
-		if a != null and is_instance_valid(a):
+		if a != null and is_instance_valid(a) and not escaleras.acaba_de_irse(a):
 			a.queue_free()
 		_avatares.erase(emisor)
 		jugadores._quitar_companeros(emisor)   # su sequito se va con el
+	alboroto.soltar(emisor)
+	escaleras.ha_llegado(emisor, lugar)
 
 
 @rpc("any_peer", "call_remote", "reliable", Canal.CONTROL)

@@ -819,6 +819,6 @@ func _rel_conjuro(id: int, color: Color, hechizo, lugar: String) -> void:
 # Tira los cuerpos de los acompañantes de un peer (cambio de lugar, se fue, fin de sesion).
 func _quitar_companeros(peer_id: int) -> void:
 	for c in Net._avatares_comp.get(peer_id, []):
-		if is_instance_valid(c):
+		if is_instance_valid(c) and not Net.escaleras.acaba_de_irse(c):
 			c.queue_free()
 	Net._avatares_comp.erase(peer_id)
