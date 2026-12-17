@@ -9,6 +9,7 @@ extends RefCounted
 const AMBAR := Color(0.95, 0.72, 0.36)
 const VERDE := Color(0.55, 0.85, 0.55)
 const GRIS := Color(0.6, 0.63, 0.7)
+const SalidaEncargo = preload("res://scripts/ui/encargos/salida_encargo.gd")   # la animacion de mandarlos
 
 var hogar = null   # el armazon (home_menu.gd). Sin tipo: con CanvasLayer no se ven sus variables
 
@@ -999,6 +1000,8 @@ func _build_encargo_pronostico(libres: Array) -> void:
 		# con la seleccion todavia puesta, la purga veia a los que acaban de irse "ya no disponibles" y
 		# lo cantaba en rojo justo al darle a Mandar.
 		var uids: Array = _enc_uids.duplicate()
+		var van: Array = SalidaEncargo.gente(uids, _libres_del_hogar())
+		var piso: int = _enc_piso
 		var utiles: Array = _enc_utiles.duplicate()
 		var faenas: Dictionary = _enc_faena.duplicate()
 		var clases: Dictionary = _enc_clase.duplicate()
@@ -1010,7 +1013,7 @@ func _build_encargo_pronostico(libres: Array) -> void:
 			utiles, faenas, clases)
 		if motivo.is_empty():
 			_enc_sub = 0
-			hogar._aviso = "En marcha. Vuelven en %d h." % (dur / 3600) if not Net._soy_cliente() \
+			hogar._aviso = SalidaEncargo.marcha(dur) if not Net._soy_cliente() \
 				else "Pidiéndoselo al anfitrión…"
 			hogar._aviso_ok = true
 		else:
@@ -1021,7 +1024,10 @@ func _build_encargo_pronostico(libres: Array) -> void:
 			_enc_clase = clases
 			hogar._aviso = motivo
 			hogar._aviso_ok = false
-		hogar._rebuild(), true, pega.is_empty())
+			Sonido.menus.pedir("no")
+		hogar._rebuild()
+		if motivo.is_empty():
+			SalidaEncargo.ensenar(hogar, van, uids, piso, dur), true, pega.is_empty()).set_meta(&"sonido_menu", "")
 
 
 # Un respiro entre apartados: sin el, cada titulo iba pegado a lo de encima y la columna se leia

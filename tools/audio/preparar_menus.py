@@ -22,6 +22,23 @@ MATERIAL = os.path.join(RAIZ, "material")
 DESTINO = sys.argv[1] if len(sys.argv) > 1 else os.path.join(RAIZ, "audio", "ui")
 FR = 48000
 
+# BAJAR LA ESCALERA: cada original trae UNA pisada en piedra (nombre, cuando empieza). Se ponen en fila a paso de grupo,
+# no de desfile, y cada una mas lejos que la anterior: mas floja y con menos agudos.
+PISADAS = [("#1-1797497612813", 0.0), ("#1-1797497638726", 0.035), ("#2-1797497612813", 0.07), ("#2-1797497638726", 0.0),
+	("#3-1797497612813", 0.115), ("#3-1797497638727", 0.07), ("#4-1797497612814", 0.0), ("#4-1797497638727", 0.07)]
+COMPAS = [0.27, 0.12, 0.25, 0.22, 0.14, 0.28, 0.21, 0.16, 0.27, 0.23]
+
+
+def bajada(orden):
+	res = []
+	for k, i in enumerate(orden):
+		nombre, desde = PISADAS[i]
+		largo = 0.5
+		res.append((nombre, desde, desde + largo, COMPAS[k] - largo if k < len(orden) - 1 else 0, -1.7 * k, 70,
+			6000.0 * 0.82 ** k, 1.0 + 0.03 * ((i * 5) % 3 - 1)))
+	return res
+
+
 # nivel:  dB del trozo mas fuerte (50 ms, sin los graves que no se oyen). Es LA MEZCLA.
 # antes:  si esta, cuantos segundos se dejan por delante del golpe (lo demas se recorta: responde antes).
 # agudos: Hz donde se empiezan a suavizar los agudos.
@@ -185,9 +202,31 @@ CLAVES = {
 	"taller_brillo_mitico": {"nivel": -18, "cola": 0.6, "antes": 0.11, "bajo": 110},
 	# el coro: crece durante 1,2 s, asi que no lleva golpe; con sala, que se quede flotando al apagarse
 	"taller_brillo_pristino": {"nivel": -19, "cola": 0.6, "sala": -5},
+	# --- la casa (almacen, hucha y equipo)
+	"casa_guardar": {"nivel": -24, "cola": 0.3},
+	"casa_sacar": {"nivel": -24, "cola": 0.3},
+	"hucha_meter": {"nivel": -24, "cola": 0.3},
+	"hucha_sacar": {"nivel": -24, "cola": 0.3},
+	"equipo_quedarse": {"nivel": -25, "cola": 0.3},
+	# DOS PISADAS al frente, la segunda mas firme. Cada original trae UNA sola pisada (tacon y punta).
+	"equipo_unirse": {"nivel": -24, "cola": 0.2, "montaje": [
+		[("Two_firm", 0.0, 0.32, 0.05, -3, 80, 0, 1.04), ("six_firm_leather_boo_#3", 0.0, 0.40, 0, 0, 80)],
+		[("six_firm_leather_boo_#4", 0.01, 0.32, 0.06, -3, 80), ("Two_firm", 0.0, 0.40, 0, 0, 80)],
+		[("six_firm_leather_boo_#3", 0.0, 0.32, 0.05, -3, 80, 0, 1.05), ("six_firm_leather_boo_#4", 0.01, 0.40, 0, 0, 80, 0, 0.97)],
+	]},
+	# --- mandar una expedicion (la animacion)
+	"encargo_arrancar": {"nivel": -23, "cola": 0.2, "montaje": [   # el rasgon nada mas empezar: cae con el brazo
+		[("#1-1797497399628", 0.39, 0.85, 0, 0)], [("#3-1797497399629", 0.12, 0.80, 0, 0)], [("#4-1797497379587", 0.12, 0.80, 0, 0)],
+	]},
+	"encargo_escalera": {"nivel": -24, "cola": 0.4, "sala": -13, "montaje": [bajada([0, 5, 3, 7, 1, 6, 2, 4, 0, 3]),
+		bajada([6, 2, 1, 4, 3, 0, 5, 7, 6, 1])]},
+	"encargo_recoger": {"nivel": -22, "cola": 0.3, "antes": 0.05},
+	"encargo_sello": {"nivel": -21, "cola": 0.3, "fuera": ["A_wooden_hand"]},
 }
 # Donde estan los originales de cada familia (lo demas, en "sonidos de los menus").
-CARPETAS = {"inv_": "sonidos del inventario", "tienda_": "sonidos de la tienda", "taller_": "sonidos de los talleres"}
+CARPETAS = {"inv_": "sonidos del inventario", "tienda_": "sonidos de la tienda", "taller_": "sonidos de los talleres",
+	"casa_": "sonidos de la casa", "hucha_": "sonidos de la casa", "equipo_": "sonidos de la casa",
+	"encargo_": "sonidos de los encargos"}
 UMBRAL_DB = -38.0    # respecto al pico: por debajo de esto es silencio
 COLA_S = 0.06
 PICO_TECHO = 0.8

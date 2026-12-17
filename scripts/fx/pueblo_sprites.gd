@@ -151,7 +151,7 @@ const POZO_R := 33.0        # radio del hueco
 const PRETIL_R := 40.0      # radio exterior del pretil
 const PRETIL_ALTO := 9.0    # px que se levanta el pretil (en pantalla ya proyectado)
 const EJE_R := 7.0
-const PELDANOS := 14
+const PELDANOS := 12        # (sin contar el rellano de la boca)
 const BOCA_MEDIA := 0.42    # radianes a cada lado del sur que el pretil deja abiertos
 
 static func _escalera() -> PackedByteArray:
@@ -209,10 +209,13 @@ static func _escalera() -> PackedByteArray:
 			if r < EJE_R:
 				_px(d, w, h, x, y, PIEDRA[3] if r < EJE_R - 1.5 else PIEDRA[1])
 				continue
-			# LOS PELDAÑOS. La bajada empieza en la boca (sur) y gira en sentido horario de pantalla;
-			# 'bajada' es cuanto se ha bajado: 0 en la boca, 1 tras la vuelta entera.
-			var bajada: float = fposmod((ang - PI * 0.5) / TAU, 1.0)
-			var f: float = bajada * float(PELDANOS)
+			# LOS PELDAÑOS. Toda la boca da a un RELLANO a ras de suelo, y de su lado izquierdo salen los
+			# peldaños, en sentido horario de pantalla. Lo mas hondo acaba a la derecha, TRAS el pretil (17/12, el
+			# jefe: "hay hueco por una zona por la que si pisas te caerias"; antes media boca daba a lo hondo).
+			# 'bajada' es cuanto se ha bajado: 0 en el rellano, 1 tras la vuelta entera.
+			var desde: float = fposmod(ang - (PI * 0.5 - BOCA_MEDIA), TAU) - BOCA_MEDIA * 2.0
+			var bajada: float = maxf(0.0, desde / (TAU - BOCA_MEDIA * 2.0))
+			var f: float = bajada * float(PELDANOS) if desde >= 0.0 else 0.5
 			var paso: float = f - floor(f)
 			var luz: float = 1.0 - bajada * 0.92
 			var v: float = 0.25 + 0.55 * luz
