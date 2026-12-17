@@ -64,8 +64,10 @@ func pintar() -> void:
 	acc.add_theme_constant_override("separation", 12)
 	col.add_child(acc)
 	var dep: Button = MenuScaffold._TPastillasModal.pastilla(acc, "Guardar en la hucha", _depositar)
+	dep.set_meta(&"sonido_menu", "")   # suena el dinero cuando la sala contesta (_decir)
 	dep.custom_minimum_size = Vector2(210, MenuScaffold._TRejillas.ALTO_BOTON)
 	var ret: Button = MenuScaffold._TPastillasModal.pastilla(acc, "Sacar de la hucha", _retirar, false)
+	ret.set_meta(&"sonido_menu", "")
 	ret.custom_minimum_size = Vector2(210, MenuScaffold._TRejillas.ALTO_BOTON)
 
 	MenuScaffold._TPiezasMenu.nota(col, "En compañía la hucha es de todos: lo que guardes lo puede sacar tu compañero.")
@@ -105,7 +107,7 @@ func _depositar() -> void:
 			return
 		if bool(r.get("ok", false)):
 			_input = ""
-			_decir("Guardas %d monedas en la hucha." % n, true)
+			_decir("Guardas %d monedas en la hucha." % n, true, "hucha_meter")
 		else:
 			_decir("No llevas tanto encima." if String(r.get("msg", "")) == "sin_dinero" else _Avisos.texto(r), false)
 
@@ -127,12 +129,15 @@ func _retirar() -> void:
 		return
 	if bool(r.get("ok", false)):
 		_input = ""
-		_decir("Sacas %d monedas de la hucha." % n, true)
+		_decir("Sacas %d monedas de la hucha." % n, true, "hucha_sacar")
 	else:
 		_decir(_Avisos.texto(r), false)
 
 
-func _decir(txt: String, ok: bool) -> void:
+# 'suena': el sonido de haberlo hecho (audio/ui); si no se ha podido, siempre el de "no".
+func _decir(txt: String, ok: bool, suena: String = "") -> void:
+	if not ok or suena != "":
+		Sonido.menus.pedir(suena if ok else "no")
 	hogar._aviso = txt
 	hogar._aviso_ok = ok
 	hogar._rebuild()

@@ -318,7 +318,7 @@ func _alternar(pj: PersonajeData) -> void:
 			return
 		# Deja su puesto VACIO: nadie se corre, y al volver a añadirlo puedes ponerlo donde estaba.
 		_borrador[_borrador.find(uid)] = ""
-		_decir("%s se queda en casa." % pj.nombre, true)
+		_decir("%s se queda en casa." % pj.nombre, true, "equipo_quedarse")
 		return
 	if Game.encargos_grupo.esta_de_encargo(pj):
 		_decir("%s está de encargo." % pj.nombre, false)
@@ -334,7 +334,7 @@ func _alternar(pj: PersonajeData) -> void:
 		_borrador[libre] = uid
 	else:
 		_borrador.append(uid)
-	_decir("%s se une al equipo." % pj.nombre, true)
+	_decir("%s se une al equipo." % pj.nombre, true, "equipo_unirse")
 
 
 # Arrastrar de un puesto a otro: se INTERCAMBIAN (y si el de destino esta vacio, simplemente se mueve).
@@ -369,7 +369,10 @@ func confirmar() -> void:
 	hogar._rebuild()
 
 
-func _decir(txt: String, ok: bool) -> void:
+# 'suena': el sonido de haberlo hecho (audio/ui); si no se ha podido, siempre el de "no".
+func _decir(txt: String, ok: bool, suena: String = "") -> void:
+	if not ok or suena != "":
+		Sonido.menus.pedir(suena if ok else "no")
 	hogar._aviso = txt
 	hogar._aviso_ok = ok
 	hogar._rebuild()

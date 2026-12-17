@@ -359,7 +359,7 @@ func _confirmar_bloque(que: String) -> void:
 					return
 				var n: int = _cuantos(r)
 				_decir("Guardas %d material%s en casa." % [n, "" if n == 1 else "es"] if n > 0
-					else "No tienes materiales en el inventario.", n > 0)
+					else "No tienes materiales en el inventario.", n > 0, "casa_guardar")
 		"recoger":
 			titulo = "Recoger sin sobrecargarte"
 			texto = "Te llevas de casa todo lo que puedas cargar sin empezar a ir lento. Lo que no quepa se queda guardado."
@@ -369,7 +369,7 @@ func _confirmar_bloque(que: String) -> void:
 					return
 				var n: int = _cuantos(r)
 				_decir("Te llevas %d material%s." % [n, "" if n == 1 else "es"] if n > 0
-					else "Ya vas cargado: llevar más te dejaría lento.", n > 0)
+					else "Ya vas cargado: llevar más te dejaría lento.", n > 0, "casa_sacar")
 		_:
 			titulo = "Recoger todo"
 			texto = "Te llevas los %d materiales que hay en casa, aunque vayas sobrecargado y te muevas lento." % en_casa
@@ -382,7 +382,7 @@ func _confirmar_bloque(que: String) -> void:
 					else "No hay materiales en casa."
 				if n > 0 and Game.ficha.esta_sobrecargado():
 					txt += "  Vas sobrecargado: te moverás lento."
-				_decir(txt, n > 0)
+				_decir(txt, n > 0, "casa_sacar")
 	var m: Dictionary = MenuScaffold._TPastillasModal.modal(hogar._root, titulo, 460.0, cerrar_modal)
 	_modal = m["capa"]
 	_modal.z_index = 4096   # por encima de cualquier muñeco (ver retratos-pisan-los-modales)
@@ -687,6 +687,7 @@ func _filas(m: Resource) -> Array:
 
 func _boton(padre: Control, txt: String, al_pulsar: Callable, principal: bool) -> void:
 	var b: Button = MenuScaffold._TPastillasModal.pastilla(padre, txt, al_pulsar, principal)
+	b.set_meta(&"sonido_menu", "")   # suena al moverse de verdad (_decir)
 	b.custom_minimum_size = Vector2(0, MenuScaffold._TRejillas.ALTO_BOTON)
 
 
@@ -703,13 +704,13 @@ func _mover(s: Dictionary, cuantos: int) -> void:
 			if _cuantos(r) <= 0:
 				_decir("No se ha podido mover.", false)
 				return
-			_decir("%s %s ×%d." % ["Guardas" if a_casa else "Sacas", nombre, _cuantos(r)], true)
+			_decir("%s %s ×%d." % ["Guardas" if a_casa else "Sacas", nombre, _cuantos(r)], true, "casa_guardar" if a_casa else "casa_sacar")
 		CAT_CONSUMIBLES:
 			if a_casa:
 				await Net.hogar.meter_consumible_cofre(str(s["ruta"]), cuantos)
 			else:
 				await Net.hogar.sacar_consumible_cofre(str(s["ruta"]), cuantos)
-			_decir("%s %s ×%d." % ["Guardas" if a_casa else "Sacas", nombre, cuantos], true)
+			_decir("%s %s ×%d." % ["Guardas" if a_casa else "Sacas", nombre, cuantos], true, "casa_guardar" if a_casa else "casa_sacar")
 		_:
 			if a_casa:
 				if Game.mejora.item_equipado(m):
@@ -718,14 +719,14 @@ func _mover(s: Dictionary, cuantos: int) -> void:
 				if not await Net.hogar.meter_en_cofre(m):
 					_decir("No se ha podido guardar.", false)
 					return
-				_decir("Guardas %s en casa." % nombre, true)
+				_decir("Guardas %s en casa." % nombre, true, "casa_guardar")
 			else:
 				var err: String = await Net.hogar.sacar_de_cofre(int(s["id"]))
 				_cache_cofre.erase(int(s["id"]))
 				if err != "":
 					_decir(err, false)
 					return
-				_decir("Sacas %s al inventario." % nombre, true)
+				_decir("Sacas %s al inventario." % nombre, true, "casa_sacar")
 
 
 # La sala no ha podido (ocupado, sin respuesta) o el menu ya no esta: lo dice y true. "No habia nada" no cuenta como fallo.
@@ -742,7 +743,10 @@ func _cuantos(r: Dictionary) -> int:
 	return int(r["res"]) if bool(r.get("ok", false)) else 0
 
 
-func _decir(txt: String, ok: bool) -> void:
+# 'suena': el sonido de haberlo hecho (audio/ui); si no se ha podido, siempre el de "no".
+func _decir(txt: String, ok: bool, suena: String = "") -> void:
+	if not ok or suena != "":
+		Sonido.menus.pedir(suena if ok else "no")
 	hogar._aviso = txt
 	hogar._aviso_ok = ok
 	hogar._rebuild()

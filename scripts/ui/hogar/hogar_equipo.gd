@@ -252,6 +252,7 @@ func _acciones() -> void:
 	# bloque del Cofre y se deshace recogiendo.
 	var guardar: Button = MenuScaffold._TPastillasModal.pastilla(fila, "Guardar materiales", _guardar_materiales, false,
 		not Game.bolsa.esta_vacio())
+	guardar.set_meta(&"sonido_menu", "")
 	guardar.custom_minimum_size = Vector2(200, MenuScaffold._TRejillas.ALTO_BOTON)
 	guardar.tooltip_text = "Deja en casa todos los materiales que llevas. Los cristales no: esos se venden en la tienda."
 
@@ -263,6 +264,7 @@ func _guardar_materiales() -> void:
 	if not is_instance_valid(hogar) or not hogar.is_inside_tree():
 		return
 	if not bool(r.get("ok", false)) and String(r.get("msg", "")) != "nada":
+		Sonido.menus.pedir("no")
 		hogar._aviso = preload("res://scripts/ui/cartera_avisos.gd").texto(r)
 		hogar._aviso_ok = false
 		hogar._rebuild()
@@ -271,6 +273,7 @@ func _guardar_materiales() -> void:
 	hogar._aviso = "Guardas %d material%s en casa." % [n, "" if n == 1 else "es"] if n > 0 \
 		else "No llevas materiales."
 	hogar._aviso_ok = n > 0
+	Sonido.menus.pedir("casa_guardar" if n > 0 else "no")
 	hogar._rebuild()
 
 
