@@ -448,13 +448,16 @@ func _entrar_ok(piso: int, agotados: Dictionary, sellos_boss: Dictionary = {}, e
 	# mismo recado que pone floor_select_menu en solitario (lo consume DungeonFloor al construirse).
 	Game.entrada_por_atajo = piso > 1 and piso != Game.reloj_pisos.PISO_ARENA
 	Game.mapa_visto.iniciar_expedicion_mapa()
-	Cargando.cubrir_piso("Piso %d" % piso, "" if Net._mi_lugar.begins_with("piso:") or piso == Game.reloj_pisos.PISO_ARENA else "bajar")   # sin esperar: no se cambia el orden de la red (ver Cargando)
+	Cargando.cubrir_piso("Piso %d" % piso, "" if Net._mi_lugar.begins_with("piso:") or piso == Game.reloj_pisos.PISO_ARENA else "escalera")   # sin esperar: no se cambia el orden de la red (ver Cargando)
 	get_tree().change_scene_to_file("res://scenes/levels/main.tscn")
 	Net.anunciar_lugar("piso:%d" % piso)
 
 
 # La llama la puerta de vuelta / la salida del boss (rama multi), DESPUES de consolidar el mapa.
-func viajar_al_pueblo() -> void:
+# 'andando': por una escalera, y entonces se ve como suben (Cargando.cubrir_pueblo); la piedra de retorno no.
+func viajar_al_pueblo(andando: bool = false) -> void:
+	if andando:
+		Cargando.cubrir_pueblo()
 	_olvidar_mis_enemigos()
 	_pedir_salir.rpc_id(1)
 	# EN EL PUEBLO ESTAS EN EL PISO 1, como en solitario (door.gd / dungeon_exit.gd lo ponen en su rama de

@@ -3,7 +3,6 @@
 #   EXP_CUANTOS=1..4        cuantos van (4 si no se dice)
 #   EXP_FOTOS=<carpeta>     fotos en los momentos clave y se cierra
 #   EXP_SALIR=1             una vuelta y se cierra (para --write-movie)
-#   EXP_HORA=800,1620,2000  la de ENTRAR en la mazmorra a esas horas del ciclo (dia, atardecer, noche)
 #   EXP_GESTOS=a_4,b_4      hoja con los fotogramas de esos gestos (con EXP_FOTOS)
 extends Control
 
@@ -24,10 +23,6 @@ func _ready() -> void:
 		await _gestos(OS.get_environment("EXP_GESTOS").split(","), fotos)
 		get_tree().quit()
 		return
-	if OS.get_environment("EXP_HORA") != "":
-		await _bajada(OS.get_environment("EXP_HORA").split(","), int(OS.get_environment("EXP_CUANTOS")))
-		get_tree().quit()
-		return
 	var Anim = load("res://scripts/ui/encargos/anim_expedicion.gd")
 	var n: int = int(OS.get_environment("EXP_CUANTOS")) if OS.get_environment("EXP_CUANTOS") != "" else GRUPO.size()
 	while true:
@@ -40,20 +35,6 @@ func _ready() -> void:
 		if OS.get_environment("EXP_SALIR") != "":
 			break
 	get_tree().quit()
-
-
-# La de ENTRAR en la mazmorra a varias horas, seguidas (segundos del ciclo de CicloDia), con una carga de 2,2 s.
-func _bajada(horas: PackedStringArray, cuantos: int) -> void:
-	for h in horas:
-		CicloDia.hora_forzada = float(h)
-		var a: Control = load("res://scripts/ui/viaje/anim_bajada.gd").poner(self, grupo(cuantos if cuantos > 0 else 4))
-		var t0: float = a._t
-		while a._t < t0 + 2.2 * a.RITMO:
-			await get_tree().process_frame
-		await a.terminar()
-		a.queue_free()
-		for i in 6:
-			await get_tree().process_frame
 
 
 static func grupo(n: int) -> Array:

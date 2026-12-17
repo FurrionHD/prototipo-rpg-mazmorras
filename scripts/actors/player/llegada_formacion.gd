@@ -56,11 +56,11 @@ static func colocar(jugador: Node2D, gen: DungeonGenerator, boca: Vector2, norma
 		# party_trail la recoge al nacer (su _ready)
 		jugador.set_meta("llegada_formacion", {"puestos": lista.slice(1), "mira": normal.normalized()})
 	if Cargando.tapando_piso():
-		_al_verse(jugador, boca, normal, desde_abajo)
+		_al_verse(jugador, boca, normal, desde_abajo, gen == null)
 
 
 # Cuando se destape la pantalla, salen ANDANDO de la escalera hasta esos puestos (salir_escalera.gd).
-static func _al_verse(jugador: Node2D, boca: Vector2, normal: Vector2, desde_abajo: bool) -> void:
+static func _al_verse(jugador: Node2D, boca: Vector2, normal: Vector2, desde_abajo: bool, plaza: bool) -> void:
 	await Cargando.descubierto
 	if not is_instance_valid(jugador) or not jugador.is_inside_tree():
 		return
@@ -68,4 +68,8 @@ static func _al_verse(jugador: Node2D, boca: Vector2, normal: Vector2, desde_aba
 	var quienes: Array = [jugador]
 	if sequito != null:
 		quienes.append_array(sequito.get("_cuerpos"))
-	preload("res://scripts/actors/player/salir_escalera.gd").lanzar(jugador.get_parent(), quienes, boca, normal, desde_abajo)
+	const _Salir := preload("res://scripts/actors/player/salir_escalera.gd")
+	if plaza:
+		_Salir.lanzar_en_plaza(jugador.get_parent(), quienes)
+	else:
+		_Salir.lanzar(jugador.get_parent(), quienes, boca, normal, desde_abajo)

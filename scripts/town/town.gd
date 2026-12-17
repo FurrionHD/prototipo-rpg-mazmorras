@@ -45,6 +45,7 @@ func _ready() -> void:
 	_crear_guardias()
 	Net.semilla_pueblo_cambiada.connect(_crear_canas)
 	_colocar_jugador()
+	Cargando.pueblo_montado()
 	if not Net.soy_sala:   # (13/12) en casa se cierra la herida del Vacio (la sala lo hace con su ficha: net_ficha.en_el_pueblo)
 		preload("res://scripts/core/combatant/herida_vacio.gd").curar(Game.plantilla)
 		if Net.activo:

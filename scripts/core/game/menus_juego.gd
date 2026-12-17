@@ -37,7 +37,7 @@ func _cambiar_piso(nuevo: int, por_la_bajada: bool) -> void:
 		return
 	# LA PANTALLA DE CARGA (08/10), sin esperar a que se vea: Net.pisos._viaje_ok anuncia el piso nuevo justo despues
 	# de llamarme y no se le cambia el orden.
-	Cargando.cubrir_piso("Piso %d" % nuevo)
+	Cargando.cubrir_piso("Piso %d" % nuevo, "escalera")
 	# Cartografia el piso que ABANDONAS antes de cambiar de piso: current_floor y el gen vivo aun
 	# son los viejos aqui. Sin esto, la libreta solo se actualizaba al volver al pueblo (piso 1) y
 	# el mapa salia "sin cartografiar" del piso 2 en adelante.

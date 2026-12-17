@@ -39,6 +39,17 @@ def bajada(orden):
 	return res
 
 
+def salida(orden):
+	"""Lo contrario de bajada(): vienen de lejos y acaban aqui al lado (llegar a un piso o a la plaza)."""
+	res, n = [], len(orden) - 1
+	for k, i in enumerate(orden):
+		nombre, desde = PISADAS[i]
+		largo, lejos = 0.5, max(0, 4 - k)
+		res.append((nombre, desde, desde + largo, COMPAS[k] - largo if k < n else 0, -2.6 * lejos - 0.8 * max(0, k - 4), 70,
+			6000.0 * 0.75 ** lejos, 1.0 + 0.03 * ((i * 5) % 3 - 1)))
+	return res
+
+
 # nivel:  dB del trozo mas fuerte (50 ms, sin los graves que no se oyen). Es LA MEZCLA.
 # antes:  si esta, cuantos segundos se dejan por delante del golpe (lo demas se recorta: responde antes).
 # agudos: Hz donde se empiezan a suavizar los agudos.
@@ -220,6 +231,8 @@ CLAVES = {
 	]},
 	"encargo_escalera": {"nivel": -24, "cola": 0.4, "sala": -13, "montaje": [bajada([0, 5, 3, 7, 1, 6, 2, 4, 0, 3]),
 		bajada([6, 2, 1, 4, 3, 0, 5, 7, 6, 1])]},
+	"escalera_salir": {"de": "encargo_escalera", "nivel": -25, "cola": 0.3, "sala": -13, "montaje": [salida([2, 7, 0, 5, 3, 6, 1, 4]),
+		salida([4, 1, 6, 3, 7, 0, 2, 5])]},
 	# EL SACO cae y, un quinto de segundo despues, LO DE DENTRO se vacia: mas grave que el original (sonaba agudo) y sin brillo.
 	"encargo_recoger": {"nivel": -22, "cola": 0.35, "antes": 0.05, "montaje": [
 		[("sack_#1", 0.09, 0.60, -0.30, 0), ("small_s_#2", 0.13, 0.80, 0, -6, 70, 1300, 0.62)],
@@ -231,7 +244,7 @@ CLAVES = {
 # Donde estan los originales de cada familia (lo demas, en "sonidos de los menus").
 CARPETAS = {"inv_": "sonidos del inventario", "tienda_": "sonidos de la tienda", "taller_": "sonidos de los talleres",
 	"casa_": "sonidos de la casa", "hucha_": "sonidos de la casa", "equipo_": "sonidos de la casa",
-	"encargo_": "sonidos de los encargos"}
+	"encargo_": "sonidos de los encargos", "escalera_": "sonidos de los encargos"}
 UMBRAL_DB = -38.0    # respecto al pico: por debajo de esto es silencio
 COLA_S = 0.06
 PICO_TECHO = 0.8

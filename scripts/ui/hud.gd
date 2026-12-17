@@ -318,6 +318,12 @@ func _refrescar_interaccion() -> void:
 	_inter.visible = true
 
 
+# Para la foto de la escalera (ui/viaje/anim_entrar.gd): el cartel de la F no se queda pegado en ella.
+func quitar_cartel() -> void:
+	if _inter != null:
+		_inter.visible = false
+
+
 func _on_inter_input(ev: InputEvent) -> void:
 	var pulsado: bool = (ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT 		and not ev.pressed) or (ev is InputEventScreenTouch and not ev.pressed)
 	if not pulsado:

@@ -12,6 +12,7 @@
 # ============================================================
 extends Control
 
+const _Caracol := preload("res://scripts/ui/viaje/caracol_plaza.gd")   # por donde pisan al bajar
 const ARTE := "res://assets/sprites/expedicion/%s.png"
 const VISTA := Vector2(320, 180)          # lo que se ve como minimo, en pixeles de arte
 
@@ -45,10 +46,7 @@ const CADA := 0.5                         # entre uno y el siguiente
 const VAN := 1.2                          # lo que tarda en llegar al primer peldaño
 const BAJAN := 2.2
 const ENTRAN := 92.0                      # px que andan rectos desde abajo hasta el primer peldaño
-const GIRA := PI * 1.83                   # casi la vuelta entera: acaban bajo la entrada, en los peldaños negros
-const ANILLO := Vector3(24, 17, 22)       # por donde pisan: a los lados, al fondo (ahi empieza la pared) y delante
-const HONDO := 64.0                       # lo que se hunden en el ultimo tramo: hasta quedar bajo la entrada
-const Z_BORDE := 500                      # lo que tapa a los que ya estan dentro (ver _borde_del_pozo)
+const Z_BORDE := 500                      # lo que tapa a los que ya estan dentro (_Caracol.borde)
 const ADELANTE := 0.45                    # el plano empieza con el primero ya a medio camino
 
 const SUR := 0
@@ -86,7 +84,7 @@ func _montar(padre: Control, gente: Array, aviso: String) -> void:
 			"vela", "plaza", "noche"]:
 		_tex[n] = load(ARTE % n)
 	_tex["escalera"] = PuebloSprites.textura("escalera_caracol")
-	_tex["borde"] = _borde_del_pozo()
+	_tex["borde"] = _Caracol.borde()
 	_tex["poste"] = PuebloSprites.textura("poste_antorcha")
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -307,7 +305,7 @@ func _en_la_escalera(a: Dictionary) -> void:
 	var mu: MunecoJugador = a["mu"]
 	var t: float = _t - T_NOCHE - CADA * i + ADELANTE
 	# Rectos por el centro del rellano hasta el primer peldaño, y solo ahi empiezan a girar (17/12, el jefe).
-	var boca: Vector2 = POZO + Vector2(0, ANILLO.z)
+	var boca: Vector2 = POZO + Vector2(0, _Caracol.ANILLO.z)
 	a["caja"].visible = t > -0.2 and t < VAN + BAJAN
 	a["caja"].z_index = Z_BORDE + 50 + i * 60         # el de detras esta mas cerca: delante
 	if t < VAN:
@@ -317,38 +315,16 @@ func _en_la_escalera(a: Dictionary) -> void:
 	# BAJAN DE VERDAD (17/12, el jefe: "se meten dentro de las escaleras"): el cuerpo entero, dando la vuelta por los
 	# peldaños pintados y cada vez mas abajo, hasta pasar por DEBAJO de la entrada. Nunca se les corta por los pies.
 	var u: float = clampf((t - VAN) / BAJAN, 0.0, 1.0)
-	var ang: float = PI * 0.5 + u * GIRA
-	# Por el ANILLO de peldaños, sin cruzar el eje: no se hunden hasta pasado el fondo (antes, a media vuelta ya habian
-	# bajado tanto que pisaban el centro).
-	var sy: float = sin(ang)
-	var giro := Vector2(cos(ang) * ANILLO.x, sy * (ANILLO.z if sy > 0.0 else ANILLO.y))
-	var pies: Vector2 = POZO + giro + Vector2(0, HONDO * pow(maxf(0.0, (u - 0.6) / 0.4), 2.0))
+	var ang: float = PI * 0.5 + u * _Caracol.GIRA
+	var pies: Vector2 = POZO + _Caracol.pisada(u)
 	var mira: Vector2 = Vector2(-sin(ang), cos(ang)) if u > 0.03 else Vector2.UP
-	var luz: float = 1.0 - 0.9 * floorf(minf(u * 1.1, 1.0) * 8.0) / 8.0   # la misma luz que pierden los peldaños
+	var luz: float = _Caracol.luz(u)
 	luz *= ceilf(clampf((1.0 - u) / 0.2, 0.0, 1.0) * 4.0) / 4.0   # y acaban en negro, nunca transparentes: se veian por dentro
 	mu.modulate = Color(luz, luz, luz)
 	_colocar(a, pies, "walk_%d" % SpriteLienzo.dir8(mira))
-	if u > 0.08:
+	if u > _Caracol.DENTRO:
 		a["caja"].z_index = Z_BORDE - 20 - int(u * 400.0)   # dentro: tras el pretil, y el mas hondo detras de todos
 		a["caja"].size.y = minf(a["caja"].size.y, ESCALERA.y + 96.0 - a["caja"].position.y)   # por debajo de la tarima no asoma
-
-
-# Lo de la escalera que queda POR DELANTE de quien esta dentro: el pretil del sur y el suelo de la entrada.
-func _borde_del_pozo() -> Texture2D:
-	var img: Image = (_tex["escalera"] as Texture2D).get_image()
-	if img.is_compressed():
-		img.decompress()
-	img.convert(Image.FORMAT_RGBA8)
-	for y in img.get_height():
-		for x in img.get_width():
-			var d := Vector2(x + 0.5, y + 0.5) - (POZO - ESCALERA)
-			var alto: float = (d + Vector2(0, PuebloSprites.PRETIL_ALTO)).length()
-			var boca: bool = absf(angle_difference(d.angle(), PI * 0.5)) < PuebloSprites.BOCA_MEDIA
-			var delante: bool = d.y > 0.0 and (d.length() > PuebloSprites.POZO_R or (alto >= PuebloSprites.POZO_R and not boca))
-			delante = delante or (boca and d.x >= 0.0 and d.length() >= PuebloSprites.EJE_R)   # el rellano: lo mas hondo le pasa por debajo
-			if not delante:
-				img.set_pixel(x, y, Color(0, 0, 0, 0))
-	return ImageTexture.create_from_image(img)
 
 
 # ============================================================

@@ -103,4 +103,4 @@ func interact_with_player() -> void:
 		# te devuelva la libreta entera.
 		Game.mapa_visto.capturar_mapa()
 		Game.mapa_visto.comprometer_mapa()
-		Net.pisos.viajar_al_pueblo()
+		Net.pisos.viajar_al_pueblo(true)

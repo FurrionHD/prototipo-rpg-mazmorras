@@ -38,7 +38,7 @@ func interact_with_player() -> void:
 	# y el decide (el ultimo en salir la cierra). El viaje lo hace Net. Se comete el mapa seas o no
 	# host: comprometer_mapa ya distingue por dentro y en sesion no escribe en tu save (ver door.gd).
 	Game.mapa_visto.comprometer_mapa()
-	Net.pisos.viajar_al_pueblo()
+	Net.pisos.viajar_al_pueblo(true)
 
 
 # La F desde cualquier lado de la caracol (ver player.interaccion._mas_cercano_en_grupo), como la de la plaza.

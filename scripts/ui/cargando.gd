@@ -14,7 +14,7 @@
 # ============================================================
 extends CanvasLayer
 
-const _Bajada := preload("res://scripts/ui/viaje/anim_bajada.gd")
+const _Entrar := preload("res://scripts/ui/viaje/anim_entrar.gd")
 
 var _fondo: ColorRect
 var _texto: Label
@@ -115,6 +115,7 @@ var _reteniendo: bool = false
 var _anim: Control = null       # la animacion del viaje, si la hay (cubrir_piso con 'viaje')
 var _saliendo: bool = false     # el piso esta y la animacion se ha ido: solo queda quitar la capa
 var _cubierto: bool = false
+var _al_pueblo: bool = false     # cubierta para volver al pueblo (cubrir_pueblo)
 var _viaje: int = 0            # cual de las veces que se ha cubierto (ver _vigilar_cubierto)
 ## Para probarla sin ventana (tools/prueba_carga_piso).
 var forzar_sin_ventana: bool = false
@@ -131,8 +132,8 @@ func cubrir_piso(texto: String = "Cargando...", viaje: String = "") -> void:
 	_texto.text = texto
 	_quitar_anim()
 	_saliendo = false
-	if viaje == "bajar":   # entrar desde el pueblo: los tuyos bajan por la escalera mientras tanto
-		_anim = _Bajada.poner(_fondo, Game.party)
+	if viaje == "escalera" and not _cubierto:   # los tuyos se meten por la que tengan al lado (null si no hay ninguna)
+		_anim = _Entrar.poner(_fondo)
 	visible = true
 	if not _cubierto:
 		_cubierto = true
@@ -155,6 +156,18 @@ func _vigilar_cubierto() -> void:
 		Game.modales.salir_modal(_TOKEN_PISO)
 		_cubierto = false
 		ocultar()
+
+
+## De la mazmorra al PUEBLO por una escalera (Net.pisos.viajar_al_pueblo): la quita el pueblo al montarse.
+func cubrir_pueblo() -> void:
+	_al_pueblo = true
+	cubrir_piso("Volviendo al pueblo...", "escalera")
+
+
+func pueblo_montado() -> void:
+	if _al_pueblo and _cubierto:
+		piso_montado()
+	_al_pueblo = false
 
 
 ## El piso ya esta construido: se queda puesta hasta que vaya fluido y luego suelta el juego.
