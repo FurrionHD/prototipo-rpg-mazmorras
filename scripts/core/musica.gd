@@ -65,6 +65,7 @@ var _escena: String = ""         # la ultima escena vista, para notar el cambio
 
 # Cruce en curso: cuanto queda y con que volumen arranco cada lado.
 var _cruce: float = 0.0
+var _dura: float = CRUCE        # lo que dura el cruce en curso
 
 
 func _ready() -> void:
@@ -98,7 +99,7 @@ func _process(delta: float) -> void:
 	_mirar_escena()
 	if _cruce > 0.0:
 		_cruce = maxf(0.0, _cruce - delta)
-		var k: float = 1.0 - (_cruce / CRUCE)
+		var k: float = 1.0 - (_cruce / _dura)
 		_fondo[_cual].volume_db = lerpf(-80.0, DB_FONDO, k)
 		_fondo[1 - _cual].volume_db = lerpf(DB_FONDO, -80.0, k)
 		if _cruce <= 0.0:
@@ -146,12 +147,13 @@ func poner(nombre: String) -> void:
 
 # ALGO SE PONE POR ENCIMA sin borrar lo de debajo: una pelea, un jefe. Al desapilar vuelve lo otro
 # POR DONDE IBA, que es lo que se apunta aqui antes de cambiar.
-func apilar(nombre: String) -> void:
+# `cruce`: mas corto si la pista ya dice algo en su primer segundo (mandar una expedicion).
+func apilar(nombre: String, cruce: float = CRUCE) -> void:
 	if contexto() == nombre:
 		return
 	_marcar_donde_va()
 	_pila.append({"contexto": nombre, "pista": null, "pos": 0.0})
-	_arrancar(nombre, true)
+	_arrancar(nombre, true, cruce)
 
 
 # SE ACABO lo que estaba encima. Vuelve el de debajo, retomando su pista donde se quedo.
@@ -170,6 +172,7 @@ func desapilar() -> void:
 		return
 	_cual = 1 - _cual
 	_cruce = CRUCE
+	_dura = CRUCE
 	_fondo[_cual].stream = pista
 	_fondo[_cual].play(float(e.get("pos", 0.0)))
 
@@ -216,13 +219,14 @@ func remate(nombre: String) -> void:
 #  LAS PISTAS
 # ============================================================
 
-func _arrancar(contexto: String, con_cruce: bool) -> void:
+func _arrancar(contexto: String, con_cruce: bool, cruce: float = CRUCE) -> void:
 	var pista: AudioStream = _siguiente_pista(contexto)
 	if pista == null:
 		return
 	if con_cruce and _fondo[_cual].playing:
 		_cual = 1 - _cual
-		_cruce = CRUCE
+		_cruce = cruce
+		_dura = cruce
 	else:
 		_fondo[_cual].volume_db = DB_FONDO
 	_fondo[_cual].stream = pista

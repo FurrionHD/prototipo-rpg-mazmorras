@@ -19,6 +19,7 @@ const VISTA := Vector2(320, 180)          # lo que se ve como minimo, en pixeles
 # --- cuando empieza cada plano y cuando acaba todo
 const T_SELLO := 2.75
 const T_NOCHE := 5.15
+const MUSICA := "expedicion"
 const CORTE := 0.16                       # lo que tarda en ir a negro, y en volver
 
 # --- plano 1, el tablon
@@ -88,6 +89,7 @@ func _montar(padre: Control, gente: Array, aviso: String) -> void:
 	_tex["escalera"] = PuebloSprites.textura("escalera_caracol")
 	_tex["borde"] = _Caracol.borde()
 	_tex["poste"] = PuebloSprites.textura("poste_antorcha")
+	Musica.precargar([MUSICA])
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -225,6 +227,9 @@ func _input(ev: InputEvent) -> void:
 
 
 func _sonar() -> void:
+	if _t >= 0.0 and not _hitos.has(MUSICA):
+		_hitos[MUSICA] = true
+		Musica.apilar(MUSICA, 0.2)   # su golpe cae con el sello (tools/audio/preparar_musica_expedicion.py)
 	_al_llegar(0.12, "equipo_unirse")
 	_al_llegar(0.62, "equipo_unirse")
 	_al_llegar(ARRANCA, "encargo_arrancar")
@@ -236,6 +241,12 @@ func _al_llegar(cuando: float, clave: String) -> void:
 	if _t >= cuando and not _hitos.has(cuando):
 		_hitos[cuando] = true
 		Sonido.menus.pedir(clave)
+
+
+# Se acabe como se acabe (sola, con un clic o cerrando el menu), vuelve la musica del pueblo por donde iba.
+func _exit_tree() -> void:
+	if Musica.contexto() == MUSICA:
+		Musica.desapilar()
 
 
 # Cuando se ha ido el ultimo (con uno solo no se espera a nadie) y da tiempo a leer el aviso.

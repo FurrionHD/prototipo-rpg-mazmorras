@@ -42,11 +42,14 @@ func _ready() -> void:
 	if a != null:
 		_ve("van los elegidos", a._gente.size() == VAN)
 		_ve("el papel dice el piso y las horas", a._piso == "Piso 1" and a._tiempo == "1 hora")
+		Musica.poner("pueblo")
 		Sonido.menus.sonados.clear()
+		a._hitos.erase(a.MUSICA)   # en la prueba nadie habia puesto la del pueblo: que la apile ahora
 		while is_instance_valid(a) and a._t < a.T_NOCHE + 1.5:
 			await get_tree().process_frame
 		var hay: Array = Array(Sonido.menus.sonados)
 		_ve("suenan arrancar, sello y escalera: %s" % [hay], hay.has("encargo_arrancar") and hay.has("encargo_sello") and hay.has("encargo_escalera"))
+		_ve("suena su musica", Musica.contexto() == "expedicion")
 		var clic := InputEventMouseButton.new()
 		clic.button_index = MOUSE_BUTTON_LEFT
 		clic.pressed = true
@@ -54,6 +57,7 @@ func _ready() -> void:
 			a._input(clic)
 		await _frames(3)
 		_ve("un clic la quita y el menu sigue ahi", _anim(hogar._root) == null and hogar._root.visible)
+	_ve("y vuelve la del pueblo", Musica.contexto() == "pueblo")
 	# RECOGER: el saco suena solo si se ha recogido de verdad
 	var id: int = Game.encargos_grupo.uid_de_encargo("prueba_exp_0")
 	Game.encargos_grupo.encargo_por_id(id)["estado"] = Encargos.ESTADO_LISTO
