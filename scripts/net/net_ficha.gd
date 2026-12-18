@@ -189,6 +189,8 @@ func ejecutar(jd: JugadorData, fn: String, args_red: Array) -> Dictionary:
 			r = {"ok": true, "msg": "", "res": _Dif.a_red(res), "dif": dif}
 			if fn == "excelia.subir_nivel" and bool(res):
 				onda_altar.subida(jd.id, Game.player_level)   # (18/12) la subida la ven todos los del pueblo
+			elif fn == "excelia.actualizar_estado":
+				onda_altar.runas(jd.id)   # (18/12) y al actualizar, las runas encendiendose
 	_Montar.desmontar(jd, puesto)
 	en_accion = false
 	if baul:
@@ -309,6 +311,12 @@ func _pinta_apoyo(lanzador: String, nombre_magia: String, filas: Array, texto: S
 @rpc("authority", "call_remote", "reliable", Canal.PARTIDA)
 func _onda_altar(quien: int, herida: bool) -> void:
 	preload("res://scripts/town/altar_onda.gd").ver(get_tree(), quien == multiplayer.get_unique_id(), herida)
+
+
+# (18/12) OTRO HA ACTUALIZADO SU ESTADO en el altar: aqui se ven encenderse las runas (scripts/town/runas_encender.gd).
+@rpc("authority", "call_remote", "reliable", Canal.PARTIDA)
+func _runas_altar() -> void:
+	preload("res://scripts/town/runas_encender.gd").ver(get_tree())
 
 
 # (18/12) LA SUBIDA DE NIVEL DE OTRO, en el pueblo (scripts/town/subida_mundo.gd). La del que sube se la lanza su altar.

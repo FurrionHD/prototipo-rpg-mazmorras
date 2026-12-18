@@ -31,6 +31,7 @@ const ALTO_MUNECO := 430.0
 const ESCALA_MUNECO := 6.0
 const MARGEN_MUNECO := 20.0
 const _Barra = preload("res://scripts/ui/altar/barra_basica.gd")   # (18/12) las barras en pixel y animadas
+const _Hueco = preload("res://scripts/ui/altar/hueco_altar.gd")   # (18/12) la animacion de actualizar el estado
 const _Subida = preload("res://scripts/town/subida_mundo.gd")   # (18/12) la subida de nivel, EN EL PUEBLO (la ven todos)
 
 var _root: Control = null
@@ -680,6 +681,8 @@ func _actualizar(pj: PersonajeData) -> void:
 	# primero que se mira al actualizar. Lo nuevo esta marcado en verde; se baja a verlo con la rueda.
 	_rebuild()
 	_ficha_arriba()
+	# (18/12) LA ANIMACION (altar/hueco_altar.gd): un hueco al pueblo con las runas encendiendose y las barras subiendo
+	_Hueco.lanzar(self, _root, STATS.map(func(s): return int(d[s][1]) > int(d[s][0])), _repintar_barras)
 
 
 func _subir() -> void:

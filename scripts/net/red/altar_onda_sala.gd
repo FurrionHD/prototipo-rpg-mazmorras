@@ -79,6 +79,23 @@ func _lanzar(peer: int) -> void:
 			Net.ficha._onda_altar.rpc_id(int(pid), peer, herida)
 
 
+# (18/12) ACTUALIZAR ESTADO: que los demas del pueblo vean encenderse las runas del altar.
+func runas(identidad: String) -> void:
+	var quien: int = _peer_de(identidad)
+	if quien < 0:
+		return
+	for pid in Net._peers:
+		if int(pid) != 1 and int(pid) != quien and String((Net._peers[pid] as Dictionary).get("lugar", "")) == "pueblo":
+			Net.ficha._runas_altar.rpc_id(int(pid))
+
+
+func _peer_de(identidad: String) -> int:
+	for peer in Net._identidades:
+		if String(Net._identidades[peer]) == identidad:
+			return int(peer)
+	return -1
+
+
 # (18/12) LA SUBIDA DE NIVEL: la sala acaba de subir a 'identidad' (net_ficha.ejecutar); que la vean los demas del pueblo.
 func subida(identidad: String, nivel: int) -> void:
 	var quien: int = -1

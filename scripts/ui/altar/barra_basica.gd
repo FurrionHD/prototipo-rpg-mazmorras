@@ -76,12 +76,12 @@ static func total(n: int) -> float:
 # (18/12, el jefe: "algunos personajes no tendran nada de magia, asi que no siempre sonara al bajar todas las barras: que
 # sea dependiendo de las barras que bajen") Un sonido por cada barra QUE BAJA, justo cuando empieza a vaciarse la suya
 # (fila i: i * ESCALON tras 'retraso'). 'bajan' = una por fila, true si esa basica se vacia.
-static func sonar(nodo: Node, retraso: float, bajan: Array) -> void:
+static func sonar(nodo: Node, retraso: float, bajan: Array, clave: String = "altar_barra") -> void:
 	for i in bajan.size():
 		if not bool(bajan[i]):
 			continue
 		var en: float = retraso + float(i) * ESCALON
 		if en <= 0.0:
-			Sonido.menus.pedir("altar_barra")
+			Sonido.menus.pedir(clave)
 		else:
-			nodo.get_tree().create_timer(en, false).timeout.connect(func() -> void: Sonido.menus.pedir("altar_barra"))
+			nodo.get_tree().create_timer(en, false).timeout.connect(func() -> void: Sonido.menus.pedir(clave))
