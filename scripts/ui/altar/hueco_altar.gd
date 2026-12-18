@@ -40,6 +40,8 @@ var _listo := false
 var _mu: Node2D                     # el muñeco del menu: brilla con cada barra que sube
 var _motas: Control                 # las motas doradas que le suben alrededor
 var _semillas: Array = []           # [x (-1..1), nace, velocidad, tamaño]
+const C_MORADA := Color(0.80, 0.55, 1.0)
+const BRILLA := false   # (18/12, el jefe: "quizas solo con las motas queda mejor que brillando el tambien")
 const C_ORO := [Color(1.0, 0.97, 0.80), Color(1.0, 0.84, 0.42), Color(0.92, 0.62, 0.24)]
 
 
@@ -183,7 +185,8 @@ func _brillo() -> void:
 		var d: float = _t - (BARRAS + float(i) * _Barra.ESCALON + _Barra.DURA * 0.6)
 		if d >= 0.0 and d < 0.35:
 			f = maxf(f, 1.0 - _esc(d / 0.35, 4.0))
-	_mu.modulate = Color(1.0 + 0.9 * f, 1.0 + 0.75 * f, 1.0 + 0.35 * f)
+	if BRILLA:
+		_mu.modulate = Color(1.0 + 0.9 * f, 1.0 + 0.75 * f, 1.0 + 0.35 * f)
 	if _motas != null:
 		_motas.queue_redraw()
 
@@ -192,14 +195,19 @@ func _montar_motas(caja: Control, mu: Node2D, esc: float) -> void:
 	_motas = Control.new()
 	_motas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_motas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_motas.z_index = 3000   # por ENCIMA del muñeco (sus capas van con z alta): tambien le pasan por delante
 	caja.add_child(_motas)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4242
 	var fin: float = BARRAS + _Barra.total(_n)
 	for i in 44:
-		_semillas.append([rng.randf_range(-1.0, 1.0), rng.randf_range(BARRAS - 0.1, fin - 0.2), rng.randf_range(0.6, 1.1),
-			float(rng.randi_range(1, 2))])
-	var pies: Vector2 = mu.position
+		# (18/12, el jefe: "que parezca que surgen desde la zona de las runas, para que tenga mas coherencia visual")
+		# nacen DENTRO del circulo de runas, en el suelo: [x, nace, velocidad, tamaño, y] (x, y en el ovalo, -1..1)
+		var a: float = rng.randf() * TAU
+		var r: float = sqrt(rng.randf())
+		_semillas.append([cos(a) * r, rng.randf_range(BARRAS - 0.1, fin - 0.2), rng.randf_range(0.6, 1.1),
+			float(rng.randi_range(1, 2)), sin(a) * r])
+	var suelo: Vector2 = mu.position + Vector2(0, PoseJugador.PIES_BAJO_NODO * esc)   # el centro del circulo
 	var p: float = maxf(3.0, roundf(esc))   # el pixel del muñeco
 	_motas.draw.connect(func() -> void:
 		for m in _semillas:
@@ -210,10 +218,12 @@ func _montar_motas(caja: Control, mu: Node2D, esc: float) -> void:
 			var u: float = d / dura
 			if u > 0.7 and int(_t * 20.0) % 2 == 0:
 				continue
-			var x: float = float(m[0]) * PoseJugador.ALTO_MUNDO * 0.42 * esc
-			var y: float = -u * PoseJugador.ALTO_MUNDO * 1.1 * esc
-			var q: Vector2 = ((pies + Vector2(x, y)) / p).floor() * p
-			_motas.draw_rect(Rect2(q, Vector2(p, p) * float(m[3])), C_ORO[int(u * 2.99)]))
+			var x: float = float(m[0]) * _Runas.R.x * esc
+			var y: float = float(m[4]) * _Runas.R.y * esc - u * PoseJugador.ALTO_MUNDO * 1.1 * esc
+			var q: Vector2 = ((suelo + Vector2(x, y)) / p).floor() * p
+			# moradas al salir de las runas y doradas al subir (a escalones)
+			var col: Color = C_MORADA if u < 0.25 else C_ORO[mini(2, int((u - 0.25) / 0.75 * 3.0))]
+			_motas.draw_rect(Rect2(q, Vector2(p, p) * float(m[3])), col))
 
 
 func _acabar() -> void:
