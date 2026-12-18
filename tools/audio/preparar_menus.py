@@ -100,6 +100,12 @@ CLAVES = {
 			("#2-1797325215636", 0.12, 0.30, -0.07, 0), ("#3-1797325215636", 0.12, 0.32, -0.03, 1),
 			("#1-1797325215635", 0.15, 0.42, -0.42, 2), ("shimm_#4", 0.06, 1.48, 0, -2, 45, 2500)],
 	]},
+	# APRENDER UNA HABILIDAD (18/12): sin bajar nada. Una sola pagina (de la pestaña) y el brillo de leer, un pelin mas agudo;
+	# sin el libro que se abre ni la rafaga, para que no sea leer un grimorio.
+	"habilidad_aprender": {"nivel": -24, "cola": 0.5, "de": "inv_leer", "tambien": "sonidos de los menus/ui_pestana", "montaje": [
+		[("#2-1797325232939", 0.12, 0.34, -0.12, 0), ("shimm_#2", 0.06, 1.20, 0, -1, 45, 6000, 1.06)],
+		[("#3-1797325215636", 0.12, 0.34, -0.12, 0), ("shimm_#4", 0.06, 1.20, 0, -1, 45, 6000, 1.06)],
+	]},
 	"inv_arma": {"nivel": -22, "junta": 0.5, "cola": 0.3},   # el cuero del agarre iba 30 dB por debajo del golpe
 	"inv_pesada": {"nivel": -22, "junta": 0.35, "cola": 0.3},
 	"inv_ligera": {"nivel": -24, "junta": 0.4, "cola": 0.25},
@@ -250,7 +256,7 @@ CLAVES = {
 	"encargo_sello": {"nivel": -21, "cola": 0.3, "fuera": ["A_wooden_hand"]},
 }
 # Donde estan los originales de cada familia (lo demas, en "sonidos de los menus").
-CARPETAS = {"inv_": "sonidos del inventario", "tienda_": "sonidos de la tienda", "taller_": "sonidos de los talleres",
+CARPETAS = {"inv_": "sonidos del inventario", "habilidad_": "sonidos del inventario", "tienda_": "sonidos de la tienda", "taller_": "sonidos de los talleres",
 	"casa_": "sonidos de la casa", "hucha_": "sonidos de la casa", "equipo_": "sonidos de la casa",
 	"encargo_": "sonidos de los encargos", "escalera_": "sonidos de los encargos"}
 UMBRAL_DB = -38.0    # respecto al pico: por debajo de esto es silencio
