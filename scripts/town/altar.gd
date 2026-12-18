@@ -1,10 +1,11 @@
 extends Node2D
 
-# Altar: presionar F abre el MENU del altar (altar_menu.gd): consolidar estado (con antes→después),
-# curar, reiniciar cooldowns y, si procede, SUBIR DE NIVEL.
+# Altar: presionar F abre el MENU del altar (altar_menu.gd): consolidar estado (con antes→después) y, si procede,
+# SUBIR DE NIVEL. CURAR ya no es del menu (18/12): lo hace la onda al acercarse (net/red/altar_onda_sala.gd).
 
 func _ready() -> void:
 	add_to_group("interactable")
+	add_to_group("altar")   # (18/12) donde sale la onda que cura (altar_onda.gd)
 
 
 # Lo que dice el boton flotante del HUD al tenerlo a mano (ver player.texto_interaccion).
@@ -17,8 +18,4 @@ func interact_with_player() -> void:
 	if menu != null and menu.has_method("abrir"):
 		menu.abrir()
 	else:
-		# Reserva: si por lo que sea no hay menu, comportamiento antiguo (consolidar + curar).
-		Game.excelia.actualizar_estado_grupo()
-		Game.player_current_hp = -1
-		Game.player_current_mp = -1
-		Game.en_pelea.ability_cooldowns_persist.clear()
+		push_warning("[altar] no hay menu del altar")   # (18/12) la cura ya no es de aqui: la hace la onda de la sala

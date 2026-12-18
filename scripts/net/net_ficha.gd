@@ -22,6 +22,7 @@ const _MagiaMapa := preload("res://scripts/core/game/magia_mapa.gd")
 const _Vida := preload("res://scripts/core/game/vida_sala.gd")
 const _Avisos := preload("res://scripts/ui/cartera_avisos.gd")
 const _Reloj := preload("res://scripts/core/game/reloj_sala.gd")
+const _OndaAltar := preload("res://scripts/net/red/altar_onda_sala.gd")
 
 const DECLARA_CADA := 10.0   # lo vivo, por si se corta de golpe; ademas va delante de cada accion, pelea y guardado
 
@@ -44,6 +45,7 @@ var trampas := false
 var _acuse: Dictionary = {}    # identidad -> [sesion, ultima diferencia]
 var _falto := false
 var reloj = _Reloj.new()      # (07/12) en la sala: el reloj del mapa de cada jugador (reloj_sala.gd)
+var onda_altar = _OndaAltar.new()   # (18/12) en la sala: la onda que cura al acercarse al altar (altar_onda_sala.gd)
 var en_accion := false         # hay una ficha puesta ahora mismo
 
 
@@ -109,6 +111,7 @@ func ya_lo_sabe(pj: PersonajeData, solo: Array = []) -> void:
 func _process(delta: float) -> void:
 	if Net.es_host and Net.soy_sala:
 		reloj.tick(delta)
+		onda_altar.tick(delta)
 	_t += delta
 	if _t >= DECLARA_CADA:
 		_t = 0.0
@@ -299,14 +302,11 @@ func _pinta_apoyo(lanzador: String, nombre_magia: String, filas: Array, texto: S
 	_MagiaMapa.pintar(lanzador, nombre_magia, filas, texto)
 
 
-# (13/12) VUELVE AL PUEBLO: se cierra la herida del Vacio (en su juego lo hace town.gd al llegar).
-func en_el_pueblo(peer: int, lugar: String) -> void:
-	if not Net.soy_sala or lugar != "pueblo":
-		return
-	var jd: JugadorData = Net.cartera._jd_de(peer)
-	if jd != null:
-		for pj in jd.personajes + jd.equipo:
-			pj.herida_vacio = 0.0
+# (18/12) LA ONDA DEL ALTAR: la decide la sala (red/altar_onda_sala.gd) y ya ha curado al grupo de 'quien' con su ficha;
+# aqui solo se ve y se oye. La herida del Vacio ya NO se cierra al volver al pueblo: solo aqui (y al caer).
+@rpc("authority", "call_remote", "reliable", Canal.PARTIDA)
+func _onda_altar(quien: int, herida: bool) -> void:
+	preload("res://scripts/town/altar_onda.gd").ver(get_tree(), quien == multiplayer.get_unique_id(), herida)
 
 
 # CAE EN LA MAZMORRA: despierta entero en el pueblo (Game.muerte.morir_jugador hace lo mismo en su juego).

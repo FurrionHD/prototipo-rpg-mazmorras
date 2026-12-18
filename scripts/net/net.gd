@@ -1030,7 +1030,6 @@ func _rel_lugar(lugar: String, panel: bool = false) -> void:
 	for pid in _peers:
 		if pid != de:
 			_cambiar_lugar.rpc_id(pid, de, lugar)
-	ficha.en_el_pueblo(de, lugar)   # (13/12) se cierra la herida del Vacio
 	preload("res://scripts/core/game/sala_cuenta.gd").piso_hondo(de, lugar)   # (06/12) lo apunta la sala, no su juego
 
 

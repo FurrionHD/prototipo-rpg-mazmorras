@@ -6,8 +6,8 @@
 #    - y por cada 1 % de herida, recibe un 1 % mas de daño de Vacio (Elementos.mult_recibido).
 #  Se guarda como PARTE de la vida maxima entera (c.herida, 0..0,5) y c.max_hp es ya la que le queda: asi las curas, las
 #  pociones y todo lo que mira max_hp la respetan sin saber de ella, y un bufo que suba la vida maxima la arrastra.
-#  En los personajes SIGUE al salir de la pelea (PersonajeData.herida_vacio) y se cierra al volver al PUEBLO (town.gd en su
-#  juego; net_ficha.en_el_pueblo en la sala) o al caer. La hace quien lleva la pelea (CombatEfectos._fx_golpe).
+#  En los personajes SIGUE al salir de la pelea (PersonajeData.herida_vacio) y solo la cierra la ONDA DEL ALTAR (18/12:
+#  altar_cura.gd, la lanza la sala) o caer. La hace quien lleva la pelea (CombatEfectos._fx_golpe).
 #  La barra: scripts/ui/tramo_herida.gd. Sin class_name: se usa por preload.
 # ============================================================
 extends RefCounted
