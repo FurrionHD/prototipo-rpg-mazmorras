@@ -2,8 +2,8 @@
 #  altar_menu.gd  (CanvasLayer creada por codigo desde el jugador)
 #  MENU DEL ALTAR. Lo abre altar.gd (F sobre el altar). Tres cosas, SEPARADAS a proposito:
 #
-#   - CURAR: pasa solo con INTERACTUAR. Al abrir el altar, todo el grupo queda con la vida, el
-#     maná, el aguante y los cooldowns a tope. No hay que pulsar nada: descansar en el altar cura.
+#   - CURAR (18/12): ya NO es del menu. Lo hace la ONDA al acercarse al altar (net/red/altar_onda_sala.gd), que es lo
+#     unico que cierra la herida del Vacio.
 #
 #   - ACTUALIZAR ESTADO (consolidar): es INDIVIDUAL, uno cada vez. Consolidar es lo que pasa la
 #     excelia ganada de "pendiente" a "visible" (la stat que se ve y usa el combate). Se elige a
@@ -30,6 +30,8 @@ const ANCHO_FICHA := 360.0
 const ALTO_MUNECO := 430.0
 const ESCALA_MUNECO := 6.0
 const MARGEN_MUNECO := 20.0
+const _Barra = preload("res://scripts/ui/altar/barra_basica.gd")   # (18/12) las barras en pixel y animadas
+const _Subida = preload("res://scripts/town/subida_mundo.gd")   # (18/12) la subida de nivel, EN EL PUEBLO (la ven todos)
 
 var _root: Control = null
 var _lista: VBoxContainer = null      # la columna del centro (el muñeco)
@@ -40,6 +42,7 @@ var _fila_retratos: HBoxContainer = null
 var _scroll_retratos: ScrollContainer = null
 var _caja_muneco: Control = null
 var _pies_y: float = 0.0
+var _tenia_subir: Dictionary = {}
 var _pj_sel: int = 0                  # a quien se esta mirando (indice en _pjs())
 # Antes→despues del ultimo "Actualizar" POR PERSONAJE: {PersonajeData: {stat: [antes, desp]}}.
 # Por persona y no global para que cada uno enseñe SUS cambios y no los del ultimo que tocaste.
@@ -193,14 +196,29 @@ func mostrar_subida(aprendido: String = "") -> void:
 	_pj_sel = maxi(0, _pjs().find(Game.grupo.lider()))
 	var d: Dictionary = {}
 	for s in STATS:
-		d[s] = [-1, 0]
+		d[s] = [-1, 0, int(_tenia_subir.get(s, 0))]   # (18/12) y lo que tenia, para vaciarlo en la animacion
 	_deltas[Game.grupo.lider()] = d
 	_nuevas[Game.grupo.lider()] = []
 	_subidas[Game.grupo.lider()] = {aprendido: 0} if aprendido != "" else {}
 	_vistas[Game.grupo.lider()] = []
 	_aviso = "¡%s sube a nivel %d! Su poder queda grabado en su base y sus básicas vuelven a rango I." % [
 		Game.grupo.lider().nombre, Game.player_level]
+	# (18/12) LA SUBIDA EN EL PUEBLO (scripts/town/subida_mundo.gd): el menu se aparta mientras dura y, al volver, las
+	# basicas se vacian hasta rango I. Los demas del pueblo la ven por la sala (net_ficha._subida).
 	_rebuild()
+	_Barra.animar(_root, _Barra.QUIETAS, STATS.size(), _repintar_barras)
+	_root.visible = false
+	_Subida.ver(get_tree(), get_tree().get_first_node_in_group("player") as Node2D, Game.player_level, true, func() -> void:
+		if _root == null:
+			return
+		_root.visible = true
+		_Barra.animar(_root, 0.0, STATS.size(), _repintar_barras))
+
+
+func _repintar_barras() -> void:
+	for c in _content.get_children():
+		if c is Control:
+			(c as Control).queue_redraw()
 
 
 # Guardia de REENTRADA. Un _rebuild puede entrar mientras otro esta a medias (el focus_exited de un
@@ -363,7 +381,7 @@ func _pintar_ficha(pj: PersonajeData) -> void:
 	# descubrir aqui.
 	var delta: Dictionary = _deltas.get(pj, {})
 	for s in STATS:
-		_fila_basica(NOMBRES[s], int(pj.get(s)), delta.get(s, []))
+		_fila_basica(NOMBRES[s], int(pj.get(s)), delta.get(s, []), STATS.find(s))
 	if not delta.is_empty():
 		var algo: bool = false
 		for s in delta:
@@ -386,25 +404,31 @@ func _pintar_ficha(pj: PersonajeData) -> void:
 
 
 # Una basica: nombre a la izquierda, numero y letra a la derecha, y la barra fina debajo.
-# 'd' = [antes, despues] del ultimo Actualizar ([] = no hay). antes = -1 es el reinicio por nivel.
-func _fila_basica(nombre: String, valor: int, d: Array) -> void:
+# 'd' = [antes, despues] del ultimo Actualizar ([] = no hay). antes = -1 es el reinicio por nivel (y d[2], lo que tenia).
+# 'i' = su fila: al animarse (subir de nivel, actualizar) van una detras de otra (barra_basica.k).
+func _fila_basica(nombre: String, valor: int, d: Array, i: int = 0) -> void:
 	var caja := Control.new()
 	caja.custom_minimum_size = Vector2(0, 40)
 	caja.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	caja.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_content.add_child(caja)
-	var antes: int = int(d[0]) if d.size() == 2 else valor
+	var antes: int = int(d[0]) if d.size() >= 2 else valor
 	var sube: int = valor - antes if antes >= 0 else 0
+	var tenia: int = int(d[2]) if d.size() >= 3 else 0   # (18/12) lo que se vacia al subir de nivel
 	caja.draw.connect(func() -> void:
+		var k: float = _Barra.k(i)
 		var w: float = caja.size.x
 		var f: Font = caja.get_theme_font(&"font")
 		caja.draw_string(f, Vector2(0, 17), nombre, HORIZONTAL_ALIGNMENT_LEFT, -1, 14,
 			Color(0.82, 0.85, 0.90))
-		var letra: String = Abilities.rank_letter(valor)
-		var num: String = "%d" % valor
+		# Lo que se ENSEÑA: al animarse, de lo de antes a lo de ahora (el numero tambien cuenta).
+		var de: int = tenia if antes < 0 else (antes if sube > 0 else valor)
+		var ahora: int = int(round(lerpf(float(de), float(valor), k)))
+		var letra: String = Abilities.rank_letter(ahora)
+		var num: String = "%d" % ahora
 		var extra: String = ""
 		var col_extra: Color = VERDE
-		if d.size() == 2:
+		if d.size() >= 2 and k >= 1.0:
 			if antes < 0:
 				extra = "reinicio"
 				col_extra = GRIS
@@ -423,23 +447,9 @@ func _fila_basica(nombre: String, valor: int, d: Array) -> void:
 			var an_e: float = f.get_string_size(extra, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 			x -= an_e + 8.0
 			caja.draw_string(f, Vector2(x, 17), extra, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, col_extra)
-		# LA BARRA: fondo, lo que habia en ambar y lo ganado en verde.
-		var y: float = 26.0
-		var alto: float = 5.0
-		var sb := StyleBoxFlat.new()
-		sb.set_corner_radius_all(2)
-		sb.bg_color = Color(1, 1, 1, 0.08)
-		caja.draw_style_box(sb, Rect2(0, y, w, alto))
-		var base_v: int = antes if antes >= 0 and sube > 0 else valor
-		var w_base: float = w * clampf(float(base_v) / 999.0, 0.0, 1.0)
-		var w_tot: float = w * clampf(float(valor) / 999.0, 0.0, 1.0)
-		if w_base > 0.5:
-			var sb2 := StyleBoxFlat.new()
-			sb2.set_corner_radius_all(2)
-			sb2.bg_color = AMBAR.darkened(0.15)
-			caja.draw_style_box(sb2, Rect2(0, y, w_base, alto))
-		if w_tot - w_base > 0.5:
-			caja.draw_rect(Rect2(w_base, y, w_tot - w_base, alto), VERDE))
+		# LA BARRA, en pixel (18/12, barra_basica.gd): lo que habia en ambar y lo ganado en verde.
+		var base_v: int = antes if antes >= 0 and sube > 0 else ahora
+		_Barra.pintar(caja, Rect2(0, 24, w, 10), float(base_v) / 999.0, float(ahora) / 999.0, AMBAR.darkened(0.15), VERDE))
 	caja.resized.connect(caja.queue_redraw)
 
 
@@ -672,6 +682,9 @@ func _actualizar(pj: PersonajeData) -> void:
 
 
 func _subir() -> void:
+	_tenia_subir = {}   # (18/12) lo que tenia el lider antes: la animacion de la subida lo vacia hasta rango I
+	for s in STATS:
+		_tenia_subir[s] = int(Game.grupo.lider().get(s))
 	var menu: Node = get_tree().get_first_node_in_group("desarrollo_menu")
 	if menu != null and menu.has_method("abrir"):
 		_cerrar()          # el selector toma el control (evita dos menus con inventory_open)

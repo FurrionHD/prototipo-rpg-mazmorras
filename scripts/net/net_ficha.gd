@@ -187,6 +187,8 @@ func ejecutar(jd: JugadorData, fn: String, args_red: Array) -> Dictionary:
 			r["msg"] = "falta_material"
 		else:
 			r = {"ok": true, "msg": "", "res": _Dif.a_red(res), "dif": dif}
+			if fn == "excelia.subir_nivel" and bool(res):
+				onda_altar.subida(jd.id, Game.player_level)   # (18/12) la subida la ven todos los del pueblo
 	_Montar.desmontar(jd, puesto)
 	en_accion = false
 	if baul:
@@ -307,6 +309,16 @@ func _pinta_apoyo(lanzador: String, nombre_magia: String, filas: Array, texto: S
 @rpc("authority", "call_remote", "reliable", Canal.PARTIDA)
 func _onda_altar(quien: int, herida: bool) -> void:
 	preload("res://scripts/town/altar_onda.gd").ver(get_tree(), quien == multiplayer.get_unique_id(), herida)
+
+
+# (18/12) LA SUBIDA DE NIVEL DE OTRO, en el pueblo (scripts/town/subida_mundo.gd). La del que sube se la lanza su altar.
+@rpc("authority", "call_remote", "reliable", Canal.PARTIDA)
+func _subida(quien: int, nivel: int) -> void:
+	if quien == multiplayer.get_unique_id():
+		return
+	var actor = Net._avatares.get(quien)
+	if actor is Node2D and is_instance_valid(actor):
+		preload("res://scripts/town/subida_mundo.gd").ver(get_tree(), actor, nivel, false)
 
 
 # CAE EN LA MAZMORRA: despierta entero en el pueblo (Game.muerte.morir_jugador hace lo mismo en su juego).

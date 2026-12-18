@@ -6,6 +6,7 @@ extends Node2D
 func _ready() -> void:
 	add_to_group("interactable")
 	add_to_group("altar")   # (18/12) donde sale la onda que cura (altar_onda.gd)
+	preload("res://scripts/town/runas_altar.gd").poner.call_deferred(get_parent())   # (18/12) el circulo tallado de la subida
 
 
 # Lo que dice el boton flotante del HUD al tenerlo a mano (ver player.texto_interaccion).
