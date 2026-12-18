@@ -39,7 +39,7 @@ const ESTALLA := 5.5
 const BAJA := 6.3
 const FUNDE := 6.4                    # las runas se apagan; la camara vuelve
 const FIN := 7.6                       # (el del que sube acaba en negro, con la camara encima de el)
-const SONIDO_T := ESTALLA - 2.31      # el estallido del sonido cae a 2,31 s
+const SONIDO_T := ESTALLA - 4.855     # (18/12) la mezcla 21 (con coro y musica; tools/audio/mezclar_subida_pueblo.py): preparada, su estallido cae a 4,855 s
 
 const ELEVA := 8.0
 const ZOOM_MENU := 2.81               # el final del que sube: su muñeco del tamaño y en el sitio del del menu del altar
@@ -239,12 +239,38 @@ func _process(delta: float) -> void:
 		return
 	var antes: float = _t
 	_t += minf(delta, 0.05)
-	if _mia and antes < SONIDO_T and _t >= SONIDO_T:
-		Sonido.menus.pedir(SONIDO)
+	if antes < SONIDO_T and _t >= SONIDO_T:
+		if _mia:
+			Sonido.menus.pedir(SONIDO)
+		else:
+			_sonar_desde_fuera()
 	_poner()
 	queue_redraw()
 	if _t >= FIN:
 		_acabar()
+
+
+# (18/12, el jefe: "como lo vera otro jugador desde fuera?" -> que lo oiga tambien, mas bajo y segun lo lejos que este)
+# La misma mezcla, pero en el mundo: sale del circulo y se apaga con la distancia. Va colgada del pueblo (no de esto, que
+# se borra al acabar y la cola de la musica aun suena) y se borra sola al terminar.
+const FUERA_DB := -8.0
+const FUERA_LEJOS := 700.0
+
+
+func _sonar_desde_fuera() -> void:
+	var st: AudioStream = load("res://audio/ui/ui_%s_v1.wav" % SONIDO) as AudioStream
+	if st == null or get_parent() == null:
+		return
+	var p := AudioStreamPlayer2D.new()
+	p.stream = st
+	p.bus = "SFX"
+	p.volume_db = FUERA_DB
+	p.max_distance = FUERA_LEJOS
+	p.attenuation = 1.5
+	get_parent().add_child(p)
+	p.global_position = global_position
+	p.finished.connect(p.queue_free)
+	p.play()
 
 
 func _input(ev: InputEvent) -> void:

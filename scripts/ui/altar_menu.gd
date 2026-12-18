@@ -212,7 +212,8 @@ func mostrar_subida(aprendido: String = "") -> void:
 		if _root == null:
 			return
 		_root.visible = true
-		_Barra.animar(_root, 0.0, STATS.size(), _repintar_barras))
+		_Barra.animar(_root, 0.0, STATS.size(), _repintar_barras)
+		_Barra.sonar(_root, 0.0, STATS.map(func(s): return int(_tenia_subir.get(s, 0)) > int(Game.grupo.lider().get(s)))))
 
 
 func _repintar_barras() -> void:

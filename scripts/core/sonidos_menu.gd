@@ -15,7 +15,8 @@ extends Node
 
 const CARPETA := "res://audio/ui/ui_%s_v%d.wav"
 const TOPE_VERSIONES := 9
-const VOCES := 4   # propias: un clic nunca le roba la voz a un golpe de la pelea
+const VOCES := 6   # propias: un clic nunca le roba la voz a un golpe de la pelea (18/12: 6, la subida de nivel suena larga
+#                    y encima las barras, que se pisan)
 const MARCA := &"sonido_menu"
 
 # Lo que no este aqui es un sonido propio de algo (beber, equipar...) y va por delante de todo lo comun.
@@ -105,11 +106,17 @@ func _soltar_pedido() -> void:
 	if v.size() > 1 and i == int(_ultima.get(clave, -1)):
 		i = (i + 1 + _azar.randi() % (v.size() - 1)) % v.size()
 	_ultima[clave] = i
-	var voz: AudioStreamPlayer = _voces[0]
+	# una libre; si no hay, la que menos le queda (no la primera: podia ser un sonido largo, como el de subir de nivel)
+	var voz: AudioStreamPlayer = null
+	var queda: float = INF
 	for p in _voces:
 		if not p.playing:
 			voz = p
 			break
+		var q: float = p.stream.get_length() - p.get_playback_position() if p.stream != null else 0.0
+		if q < queda:
+			queda = q
+			voz = p
 	var baile: float = float(BAILE.get(clave, 0.0))
 	voz.stream = v[i]
 	voz.pitch_scale = _azar.randf_range(1.0 - baile, 1.0 + baile)

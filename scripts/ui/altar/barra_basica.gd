@@ -71,3 +71,17 @@ static func k(i: int) -> float:
 # Lo que tarda todo con 'n' filas.
 static func total(n: int) -> float:
 	return float(maxi(0, n - 1)) * ESCALON + DURA
+
+
+# (18/12, el jefe: "algunos personajes no tendran nada de magia, asi que no siempre sonara al bajar todas las barras: que
+# sea dependiendo de las barras que bajen") Un sonido por cada barra QUE BAJA, justo cuando empieza a vaciarse la suya
+# (fila i: i * ESCALON tras 'retraso'). 'bajan' = una por fila, true si esa basica se vacia.
+static func sonar(nodo: Node, retraso: float, bajan: Array) -> void:
+	for i in bajan.size():
+		if not bool(bajan[i]):
+			continue
+		var en: float = retraso + float(i) * ESCALON
+		if en <= 0.0:
+			Sonido.menus.pedir("altar_barra")
+		else:
+			nodo.get_tree().create_timer(en, false).timeout.connect(func() -> void: Sonido.menus.pedir("altar_barra"))

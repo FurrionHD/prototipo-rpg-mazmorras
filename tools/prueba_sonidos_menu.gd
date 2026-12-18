@@ -65,7 +65,7 @@ func _probar() -> void:
 			"taller_prep_fundir", "taller_prep_batir", "taller_prep_serrar", "taller_prep_coser", "taller_prep_cocinar", "taller_prep_mezclar",
 			"encargo_arrancar", "encargo_sello", "encargo_escalera", "encargo_recoger",
 			"casa_guardar", "casa_sacar", "hucha_meter", "hucha_sacar", "equipo_unirse", "equipo_quedarse",
-			"altar_onda", "altar_estado"]:
+			"altar_onda", "altar_estado", "altar_barra"]:
 		if Sonido.menus._versiones(c).is_empty():
 			_mal += 1
 			print("MAL sin ficheros: ", c)

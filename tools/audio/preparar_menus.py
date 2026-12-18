@@ -224,6 +224,7 @@ CLAVES = {
 	"altar_estado": {"nivel": -22, "cola": 0.4},
 	# (18/12) SUBIR DE NIVEL: la mezcla 7 de tools/audio/mezclar_subir_nivel.py (tambor + latidos + viento al final; estallido a 2,3 s)
 	"altar_subir_nivel": {"nivel": -19, "cola": 0.8},
+	"altar_barra": {"nivel": -24, "cola": 0.3},   # (18/12) una basica que se vacia al subir: la toca barra_basica.sonar, solo las que bajan
 	# DOS PISADAS al frente, la segunda mas firme. Cada original trae UNA sola pisada (tacon y punta).
 	"equipo_unirse": {"nivel": -24, "cola": 0.2, "montaje": [
 		[("Two_firm", 0.0, 0.32, 0.05, -3, 80, 0, 1.04), ("six_firm_leather_boo_#3", 0.0, 0.40, 0, 0, 80)],
