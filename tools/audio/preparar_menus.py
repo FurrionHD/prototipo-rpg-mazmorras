@@ -65,6 +65,7 @@ def salida(orden):
 # ritmo:  mas de 1 = el sonido entero en menos tiempo, sin cambiarle el tono (con ffmpeg).
 # sala:   dB de un eco corto de habitacion, para lo que termina demasiado seco.
 # hasta:  segundos como mucho; lo demas se corta (con el desvanecido de cola).
+# reves:  True = la toma entera al reves.
 # fuera:  trozos de nombre de las tomas que NO entran.
 CLAVES = {
 	"abrir": {"nivel": -24},
@@ -99,6 +100,12 @@ CLAVES = {
 			("#3-1797325232940", 0.22, 0.40, -0.07, -1), ("#2-1797325232939", 0.12, 0.30, -0.08, 0),
 			("#2-1797325215636", 0.12, 0.30, -0.07, 0), ("#3-1797325215636", 0.12, 0.32, -0.03, 1),
 			("#1-1797325215635", 0.15, 0.42, -0.42, 2), ("shimm_#4", 0.06, 1.48, 0, -2, 45, 2500)],
+	]},
+	# APRENDER UNA HABILIDAD (18/12): sin bajar nada. Una sola pagina (de la pestaña) y el brillo de leer, un pelin mas agudo;
+	# sin el libro que se abre ni la rafaga, para que no sea leer un grimorio.
+	"habilidad_aprender": {"nivel": -24, "cola": 0.5, "de": "inv_leer", "tambien": "sonidos de los menus/ui_pestana", "montaje": [
+		[("#2-1797325232939", 0.12, 0.34, -0.12, 0), ("shimm_#2", 0.06, 1.20, 0, -1, 45, 6000, 1.06)],
+		[("#3-1797325215636", 0.12, 0.34, -0.12, 0), ("shimm_#4", 0.06, 1.20, 0, -1, 45, 6000, 1.06)],
 	]},
 	"inv_arma": {"nivel": -22, "junta": 0.5, "cola": 0.3},   # el cuero del agarre iba 30 dB por debajo del golpe
 	"inv_pesada": {"nivel": -22, "junta": 0.35, "cola": 0.3},
@@ -199,6 +206,21 @@ CLAVES = {
 	"taller_cocinar": {"nivel": -25, "cola": 0.35},
 	"taller_pocion": {"nivel": -25, "cola": 0.35},
 	# Se graba la runa (una pasada de la piedra de afilar, mas grave y sin agudos: suena a cincel en piedra) y se enciende.
+	# (18/12) LOS RASGOS de la animacion de activar un set (anim_runa.gd): solo el cincel de taller_runa, sin su brillo.
+	"taller_runa_rasgo": {"nivel": -24, "cola": 0.08, "antes": 0.03, "hasta": 0.32, "de": "taller_mejorar", "montaje": [
+		[("#1-1797332451777", 0.28, 0.66, 0, 0, 200, 3200, 0.75)], [("#1-1797332472436", 0.02, 0.33, 0, 0, 200, 3200, 0.75)],
+		[("#4-1797332472438", 0.46, 0.84, 0, 0, 200, 3200, 0.75)],
+	]},
+	# El sello que se enciende: la carga arcana de taller_runa, sola. Y al desencantar, LA MISMA DEL REVES (se descarga).
+	"taller_runa_magia": {"nivel": -24, "cola": 0.35, "de": "taller_runa", "montaje": [
+		[("#1-1797333785541", 0.05, 1.30, 0, 0, 70)], [("#2-1797333765430", 0.0, 1.25, 0, 0, 70)],
+		[("#3-1797333765431", 0.0, 1.25, 0, 0, 70)], [("#4-1797333785543", 0.05, 1.30, 0, 0, 70)],
+	]},
+	# (18/12) El fondo de la mesa de encantamiento: un colchon suave por debajo de todo lo demas.
+	"taller_runa_fondo": {"nivel": -33, "cola": 0.8},
+	"taller_runa_apagar": {"nivel": -25, "cola": 0.45, "reves": True, "de": "taller_runa", "montaje": [
+		[("#1-1797333785541", 0.05, 1.30, 0, 0, 70, 0, 0.85)], [("#2-1797333765430", 0.0, 1.25, 0, 0, 70, 0, 0.85)],
+	]},
 	"taller_runa": {"nivel": -24, "cola": 0.45, "tambien": "sonidos de los talleres/taller_mejorar", "montaje": [
 		[("#1-1797332451777", 0.05, 0.46, -0.14, -7, 200, 3200, 0.75), ("#1-1797333785541", 0.05, 1.48, 0, 0, 70)],
 		[("#1-1797332472436", 0.02, 0.40, -0.12, -7, 200, 3200, 0.75), ("#2-1797333765430", 0.0, 1.48, 0, 0, 70)],
@@ -219,6 +241,14 @@ CLAVES = {
 	"hucha_meter": {"nivel": -24, "cola": 0.3},
 	"hucha_sacar": {"nivel": -24, "cola": 0.3},
 	"equipo_quedarse": {"nivel": -25, "cola": 0.3},
+	# (18/12) EL ALTAR: la onda que cura al acercarse (altar_onda.gd) y actualizar el estado
+	"altar_onda": {"nivel": -21, "cola": 0.5},
+	"altar_estado": {"nivel": -22, "cola": 0.4},
+	# (18/12) SUBIR DE NIVEL: la mezcla 7 de tools/audio/mezclar_subir_nivel.py (tambor + latidos + viento al final; estallido a 2,3 s)
+	"altar_subir_nivel": {"nivel": -19, "cola": 0.8},
+	"altar_runa": {"nivel": -22, "cola": 0.4},   # (18/12) una runa del circulo que se enciende (actualizar estado)
+	"altar_barra_sube": {"nivel": -24, "cola": 0.2},   # (18/12) la de bajar AL REVES ("tal cual como el de bajar pero al reves")
+	"altar_barra": {"nivel": -24, "cola": 0.3},   # (18/12) una basica que se vacia al subir: la toca barra_basica.sonar, solo las que bajan
 	# DOS PISADAS al frente, la segunda mas firme. Cada original trae UNA sola pisada (tacon y punta).
 	"equipo_unirse": {"nivel": -24, "cola": 0.2, "montaje": [
 		[("Two_firm", 0.0, 0.32, 0.05, -3, 80, 0, 1.04), ("six_firm_leather_boo_#3", 0.0, 0.40, 0, 0, 80)],
@@ -242,7 +272,7 @@ CLAVES = {
 	"encargo_sello": {"nivel": -21, "cola": 0.3, "fuera": ["A_wooden_hand"]},
 }
 # Donde estan los originales de cada familia (lo demas, en "sonidos de los menus").
-CARPETAS = {"inv_": "sonidos del inventario", "tienda_": "sonidos de la tienda", "taller_": "sonidos de los talleres",
+CARPETAS = {"inv_": "sonidos del inventario", "habilidad_": "sonidos del inventario", "tienda_": "sonidos de la tienda", "taller_": "sonidos de los talleres",
 	"casa_": "sonidos de la casa", "hucha_": "sonidos de la casa", "equipo_": "sonidos de la casa",
 	"encargo_": "sonidos de los encargos", "escalera_": "sonidos de los encargos"}
 UMBRAL_DB = -38.0    # respecto al pico: por debajo de esto es silencio
@@ -380,6 +410,8 @@ def main():
 		trozos = rutas + [r for d in ([c["tambien"]] if isinstance(c.get("tambien"), str) else c.get("tambien", []))
 			for r in sorted(glob.glob(os.path.join(MATERIAL, d, "*.wav")))]
 		tomas = [montar(m, trozos) for m in c["montaje"]] if "montaje" in c and rutas else [leer(r) for r in rutas]
+		if c.get("reves"):   # del reves: lo que se carga, se descarga
+			tomas = [t[::-1].copy() for t in tomas]
 		for i, toma in enumerate(tomas):
 			x, golpe = preparar(toma, c)
 			dest = os.path.join(DESTINO, "ui_%s_v%d.wav" % (clave, i + 1))

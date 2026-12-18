@@ -364,6 +364,7 @@ func _aprender(ab: AbilityData) -> void:
 	else:
 		_menu._aviso = "%s aprende %s, pero tendrá que colocarla en su ficha [C]." % [pj.nombre, ab.nombre]
 	_menu._aviso_ok = true
+	Sonido.menus.pedir("habilidad_aprender")
 	_menu._rebuild()
 
 

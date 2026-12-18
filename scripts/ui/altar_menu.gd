@@ -2,8 +2,8 @@
 #  altar_menu.gd  (CanvasLayer creada por codigo desde el jugador)
 #  MENU DEL ALTAR. Lo abre altar.gd (F sobre el altar). Tres cosas, SEPARADAS a proposito:
 #
-#   - CURAR: pasa solo con INTERACTUAR. Al abrir el altar, todo el grupo queda con la vida, el
-#     maná, el aguante y los cooldowns a tope. No hay que pulsar nada: descansar en el altar cura.
+#   - CURAR (18/12): ya NO es del menu. Lo hace la ONDA al acercarse al altar (net/red/altar_onda_sala.gd), que es lo
+#     unico que cierra la herida del Vacio.
 #
 #   - ACTUALIZAR ESTADO (consolidar): es INDIVIDUAL, uno cada vez. Consolidar es lo que pasa la
 #     excelia ganada de "pendiente" a "visible" (la stat que se ve y usa el combate). Se elige a
@@ -30,6 +30,10 @@ const ANCHO_FICHA := 360.0
 const ALTO_MUNECO := 430.0
 const ESCALA_MUNECO := 6.0
 const MARGEN_MUNECO := 20.0
+const _Barra = preload("res://scripts/ui/altar/barra_basica.gd")   # (18/12) las barras en pixel y animadas
+const _Hueco = preload("res://scripts/ui/altar/hueco_altar.gd")   # (18/12) la animacion de actualizar el estado
+const _Colocar = preload("res://scripts/town/altar_colocar.gd")   # (18/12) el elegido va ya al circulo de runas
+const _Subida = preload("res://scripts/town/subida_mundo.gd")   # (18/12) la subida de nivel, EN EL PUEBLO (la ven todos)
 
 var _root: Control = null
 var _lista: VBoxContainer = null      # la columna del centro (el muñeco)
@@ -40,6 +44,7 @@ var _fila_retratos: HBoxContainer = null
 var _scroll_retratos: ScrollContainer = null
 var _caja_muneco: Control = null
 var _pies_y: float = 0.0
+var _tenia_subir: Dictionary = {}
 var _pj_sel: int = 0                  # a quien se esta mirando (indice en _pjs())
 # Antes→despues del ultimo "Actualizar" POR PERSONAJE: {PersonajeData: {stat: [antes, desp]}}.
 # Por persona y no global para que cada uno enseñe SUS cambios y no los del ultimo que tocaste.
@@ -120,35 +125,12 @@ func abrir() -> void:
 	_vistas = {}
 	_subidas = {}
 	_nuevas = {}
-	# CURAR al interactuar: todo el grupo, sin pulsar nada. -1 = "a tope" (se concreta al crear el
-	# combatiente / al refrescar las barras). Los cooldowns tambien: descansar es descansar.
-	for pj in Game.party:
-		pj.current_hp = -1.0
-		pj.current_mp = -1.0
-		pj.stamina = -1.0
-	Game.en_pelea.ability_cooldowns_persist.clear()
-	# Y LIMPIA LOS ESTADOS NEGATIVOS (lo pidio el usuario): veneno, Pegajoso, Mojado... Solo los
-	# estorbos (debuff o baja_fuera, la misma regla que StatusEffects.corre_fuera usa para gastarlos
-	# por el mapa); los buffs se quedan, que un plato de cocina cuesta ingredientes.
-	var quitados: int = 0
-	for pj in Game.party:
-		var quedan: Array = []
-		for e in pj.estados:
-			var def_: Dictionary = StatusEffects.def(int((e as Dictionary).get("id", -1)))
-			if bool(def_.get("debuff", false)) or bool(def_.get("baja_fuera", false)):
-				quitados += 1
-			else:
-				quedan.append(e)
-		if quedan.size() != pj.estados.size():
-			pj.estados = quedan
-			Game.estados_mapa.refrescar_cache_estados(pj)
-	_aviso = ("Descansas: vida, maná y energía al máximo." if Game.party.size() == 1
-		else "Descansa el grupo (%d): vida, maná y energía al máximo." % Game.party.size())
-	if quitados > 0:
-		_aviso += "  El altar te limpia %d estado%s negativo%s." % [quitados, "" if quitados == 1 else "s",
-			"" if quitados == 1 else "s"]
+	# (18/12) CURAR ya no es del menu: lo hace la ONDA al acercarse (la sala, net/red/altar_onda_sala.gd). Aqui queda
+	# actualizar el estado y subir de nivel.
+	_aviso = ""
 	_root.visible = true
 	Game.menus_juego.abrir_menu(self)   # para el mundo entero mientras el menu esta abierto
+	_Colocar.colocar(get_tree(), _pj())
 	_rebuild()
 	_ficha_arriba()
 
@@ -198,6 +180,7 @@ func _pick_persona(i: int) -> void:
 	_pj_sel = i
 	_rebuild()
 	_ficha_arriba()
+	_Colocar.colocar(get_tree(), _pj())
 
 
 # La ficha vuelve ARRIBA al cambiar de persona y al actualizar: el scroll es del contenedor y no de la
@@ -217,14 +200,30 @@ func mostrar_subida(aprendido: String = "") -> void:
 	_pj_sel = maxi(0, _pjs().find(Game.grupo.lider()))
 	var d: Dictionary = {}
 	for s in STATS:
-		d[s] = [-1, 0]
+		d[s] = [-1, 0, int(_tenia_subir.get(s, 0))]   # (18/12) y lo que tenia, para vaciarlo en la animacion
 	_deltas[Game.grupo.lider()] = d
 	_nuevas[Game.grupo.lider()] = []
 	_subidas[Game.grupo.lider()] = {aprendido: 0} if aprendido != "" else {}
 	_vistas[Game.grupo.lider()] = []
 	_aviso = "¡%s sube a nivel %d! Su poder queda grabado en su base y sus básicas vuelven a rango I." % [
 		Game.grupo.lider().nombre, Game.player_level]
+	# (18/12) LA SUBIDA EN EL PUEBLO (scripts/town/subida_mundo.gd): el menu se aparta mientras dura y, al volver, las
+	# basicas se vacian hasta rango I. Los demas del pueblo la ven por la sala (net_ficha._subida).
 	_rebuild()
+	_Barra.animar(_root, _Barra.QUIETAS, STATS.size(), _repintar_barras)
+	_root.visible = false
+	_Subida.ver(get_tree(), get_tree().get_first_node_in_group("player") as Node2D, Game.player_level, true, func() -> void:
+		if _root == null:
+			return
+		_root.visible = true
+		_Barra.animar(_root, 0.0, STATS.size(), _repintar_barras)
+		_Barra.sonar(_root, 0.0, STATS.map(func(s): return int(_tenia_subir.get(s, 0)) > int(Game.grupo.lider().get(s)))))
+
+
+func _repintar_barras() -> void:
+	for c in _content.get_children():
+		if c is Control:
+			(c as Control).queue_redraw()
 
 
 # Guardia de REENTRADA. Un _rebuild puede entrar mientras otro esta a medias (el focus_exited de un
@@ -387,7 +386,7 @@ func _pintar_ficha(pj: PersonajeData) -> void:
 	# descubrir aqui.
 	var delta: Dictionary = _deltas.get(pj, {})
 	for s in STATS:
-		_fila_basica(NOMBRES[s], int(pj.get(s)), delta.get(s, []))
+		_fila_basica(NOMBRES[s], int(pj.get(s)), delta.get(s, []), STATS.find(s))
 	if not delta.is_empty():
 		var algo: bool = false
 		for s in delta:
@@ -410,25 +409,31 @@ func _pintar_ficha(pj: PersonajeData) -> void:
 
 
 # Una basica: nombre a la izquierda, numero y letra a la derecha, y la barra fina debajo.
-# 'd' = [antes, despues] del ultimo Actualizar ([] = no hay). antes = -1 es el reinicio por nivel.
-func _fila_basica(nombre: String, valor: int, d: Array) -> void:
+# 'd' = [antes, despues] del ultimo Actualizar ([] = no hay). antes = -1 es el reinicio por nivel (y d[2], lo que tenia).
+# 'i' = su fila: al animarse (subir de nivel, actualizar) van una detras de otra (barra_basica.k).
+func _fila_basica(nombre: String, valor: int, d: Array, i: int = 0) -> void:
 	var caja := Control.new()
 	caja.custom_minimum_size = Vector2(0, 40)
 	caja.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	caja.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_content.add_child(caja)
-	var antes: int = int(d[0]) if d.size() == 2 else valor
+	var antes: int = int(d[0]) if d.size() >= 2 else valor
 	var sube: int = valor - antes if antes >= 0 else 0
+	var tenia: int = int(d[2]) if d.size() >= 3 else 0   # (18/12) lo que se vacia al subir de nivel
 	caja.draw.connect(func() -> void:
+		var k: float = _Barra.k(i)
 		var w: float = caja.size.x
 		var f: Font = caja.get_theme_font(&"font")
 		caja.draw_string(f, Vector2(0, 17), nombre, HORIZONTAL_ALIGNMENT_LEFT, -1, 14,
 			Color(0.82, 0.85, 0.90))
-		var letra: String = Abilities.rank_letter(valor)
-		var num: String = "%d" % valor
+		# Lo que se ENSEÑA: al animarse, de lo de antes a lo de ahora (el numero tambien cuenta).
+		var de: int = tenia if antes < 0 else (antes if sube > 0 else valor)
+		var ahora: int = int(round(lerpf(float(de), float(valor), k)))
+		var letra: String = Abilities.rank_letter(ahora)
+		var num: String = "%d" % ahora
 		var extra: String = ""
 		var col_extra: Color = VERDE
-		if d.size() == 2:
+		if d.size() >= 2 and k >= 1.0:
 			if antes < 0:
 				extra = "reinicio"
 				col_extra = GRIS
@@ -447,23 +452,9 @@ func _fila_basica(nombre: String, valor: int, d: Array) -> void:
 			var an_e: float = f.get_string_size(extra, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 			x -= an_e + 8.0
 			caja.draw_string(f, Vector2(x, 17), extra, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, col_extra)
-		# LA BARRA: fondo, lo que habia en ambar y lo ganado en verde.
-		var y: float = 26.0
-		var alto: float = 5.0
-		var sb := StyleBoxFlat.new()
-		sb.set_corner_radius_all(2)
-		sb.bg_color = Color(1, 1, 1, 0.08)
-		caja.draw_style_box(sb, Rect2(0, y, w, alto))
-		var base_v: int = antes if antes >= 0 and sube > 0 else valor
-		var w_base: float = w * clampf(float(base_v) / 999.0, 0.0, 1.0)
-		var w_tot: float = w * clampf(float(valor) / 999.0, 0.0, 1.0)
-		if w_base > 0.5:
-			var sb2 := StyleBoxFlat.new()
-			sb2.set_corner_radius_all(2)
-			sb2.bg_color = AMBAR.darkened(0.15)
-			caja.draw_style_box(sb2, Rect2(0, y, w_base, alto))
-		if w_tot - w_base > 0.5:
-			caja.draw_rect(Rect2(w_base, y, w_tot - w_base, alto), VERDE))
+		# LA BARRA, en pixel (18/12, barra_basica.gd): lo que habia en ambar y lo ganado en verde.
+		var base_v: int = antes if antes >= 0 and sube > 0 else ahora
+		_Barra.pintar(caja, Rect2(0, 24, w, 10), float(base_v) / 999.0, float(ahora) / 999.0, AMBAR.darkened(0.15), VERDE))
 	caja.resized.connect(caja.queue_redraw)
 
 
@@ -661,6 +652,7 @@ func _fila_desarrollo(nombre: String, r_antes: int, r_hoy: int) -> void:
 # Consolida SOLO a este personaje: pasa su excelia pendiente a visible. Ya NO cura (eso pasa al
 # abrir el altar, y a todo el grupo).
 func _actualizar(pj: PersonajeData) -> void:
+	Sonido.menus.pedir("altar_estado")   # (18/12) el suyo, en vez del clic del boton
 	var antes: Dictionary = {}
 	for s in STATS:
 		antes[s] = int(pj.get(s))
@@ -692,9 +684,14 @@ func _actualizar(pj: PersonajeData) -> void:
 	# primero que se mira al actualizar. Lo nuevo esta marcado en verde; se baja a verlo con la rueda.
 	_rebuild()
 	_ficha_arriba()
+	# (18/12) LA ANIMACION (altar/hueco_altar.gd): un hueco al pueblo con las runas encendiendose y las barras subiendo
+	_Hueco.lanzar(self, _root, STATS.map(func(s): return int(d[s][1]) > int(d[s][0])), _repintar_barras)
 
 
 func _subir() -> void:
+	_tenia_subir = {}   # (18/12) lo que tenia el lider antes: la animacion de la subida lo vacia hasta rango I
+	for s in STATS:
+		_tenia_subir[s] = int(Game.grupo.lider().get(s))
 	var menu: Node = get_tree().get_first_node_in_group("desarrollo_menu")
 	if menu != null and menu.has_method("abrir"):
 		_cerrar()          # el selector toma el control (evita dos menus con inventory_open)

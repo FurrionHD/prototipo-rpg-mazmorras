@@ -191,6 +191,7 @@ func _soltar_kit(it: Resource, _origen_pos: int, origen_ranura: bool,
 			await Net.ficha.hacer("saber.desequipar_habilidad", [it, pj])
 	else:
 		return   # de abajo a abajo: no hay nada que cambiar
+	Sonido.menus.pedir("inv_ligera" if destino_ranura else "inv_quitar")   # (18/12) los del cuero de la mochila
 	if not is_instance_valid(_menu) or not _menu.is_inside_tree():
 		return
 	_menu._rebuild()
@@ -266,6 +267,7 @@ func _alternar_kit(it: Resource, puesto: bool, es_magia: bool) -> void:
 			await Net.ficha.hacer("saber.desequipar_habilidad", [it, pj])
 		else:
 			await Net.ficha.hacer("saber.equipar_habilidad", [it, pj])
+	Sonido.menus.pedir("inv_quitar" if puesto else "inv_ligera")
 	if not is_instance_valid(_menu) or not _menu.is_inside_tree():
 		return
 	_menu._sel = 0

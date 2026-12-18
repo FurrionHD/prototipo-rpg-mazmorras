@@ -39,7 +39,9 @@ func test_cada_mensaje_por_su_canal() -> void:
 	# (04/12) 185: fuera los 4 del bote viejo (net_hogar), fuera los 3 del cofre de pociones, _pedir_soltar y _recoger_concedido, los 2 del cofre de equipo y los 2 del cupo del gacha, entran los 4 de la cartera y los 3 de la ficha (fuera los 2 de los encargos) (net_cartera).
 	# (06/12) 184: fuera _rel_apoyo y _apoyarte (la magia de otro la calculaba su maquina; ahora la sala, magia_mapa.gd) y entra
 	# _pinta_apoyo (net_ficha, PARTIDA fiable: el dibujo de la cura detras de la ficha que ya le ha empujado la sala).
-	igual(fiables + no_fiables, 184, "los 184 mensajes auditados (uno nuevo: pensar su canal y contarlo aqui)")
+	# (18/12) 187: entran _onda_altar, _runas_altar y _subida (net_ficha, PARTIDA fiable: lo que ven los demas del pueblo
+	# cuando alguien actualiza su estado o sube de nivel en el altar; una vez cada uno, no se puede perder).
+	igual(fiables + no_fiables, 187, "los 187 mensajes auditados (uno nuevo: pensar su canal y contarlo aqui)")
 	igual(no_fiables, 11, "los no fiables")
 
 

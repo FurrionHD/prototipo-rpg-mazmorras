@@ -1,6 +1,6 @@
 # PRUEBA (13/12): LA HERIDA DEL VACIO en una pelea de verdad (scripts/core/combatant/herida_vacio.gd): el 30 % del daño de Vacio se
 # come vida maxima, con sus topes (10 % por golpe, 50 % en total); la cura no pasa; el herido recibe mas Vacio y solo Vacio; los
-# escudos la paran; va tambien contra los tuyos. SIGUE en la ficha al salir y se cierra en el pueblo (tambien en la sala). Y LLEGA
+# escudos la paran; va tambien contra los tuyos. SIGUE en la ficha al salir y la cierra la onda del altar (18/12). Y LLEGA
 # al otro jugador (instantanea, montaje y barra).
 #   godot --headless --path . res://tools/prueba_herida_vacio.tscn
 extends "res://tools/arbol_magia_comun.gd"
@@ -112,8 +112,13 @@ func _correr() -> void:
 	var c2: Combatant = Game.ficha.crear_player_combatant(pj)
 	_ver(is_equal_approx(c2.herida, 0.25) and absf(c2.max_hp - llena * 0.75) < 0.01, "Entra en la siguiente con ella (y no se aplica dos veces)")
 	_ver(is_equal_approx(Net.partida.ficha_de_dict({"herida_vacio": 0.25}).herida_vacio, 0.25), "La ficha que viaja la lleva")
-	H.curar([pj])
-	_ver(pj.herida_vacio == 0.0 and absf(Game.numeros_jugador.player_max_hp(pj) - llena) < 0.01 and Game.estados_mapa.chips_estados(pj).is_empty(), "En el pueblo se cierra")
+	# (18/12) Ya no se cierra al llegar al pueblo: la cierra la ONDA DEL ALTAR (altar_cura.gd, la lanza la sala).
+	var Cura = load("res://scripts/core/game/altar_cura.gd")
+	var vista: Dictionary = Cura.curar([pj], true)
+	_ver(bool(vista["herida"]) and is_equal_approx(pj.herida_vacio, 0.25), "El altar la ve antes de curar (y mirar no la toca)")
+	var hecha: Dictionary = Cura.curar([pj])
+	_ver(bool(hecha["herida"]) and pj.herida_vacio == 0.0 and absf(Game.numeros_jugador.player_max_hp(pj) - llena) < 0.01 and Game.estados_mapa.chips_estados(pj).is_empty(), "La onda del altar la cierra")
+	_ver(String(Cura.texto(1, 0, true)).contains("herida del Vacío"), "Y lo dice")
 
 	# --- EL TEXTO ---
 	var t_d: String = (load(FAUCES) as SpellData).descripcion_mecanica()

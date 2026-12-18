@@ -10,6 +10,7 @@
 # ============================================================
 extends "res://scripts/ui/taller_menu.gd"
 
+const AnimRuna = preload("res://scripts/ui/taller/anim_runa.gd")
 const TABS := ["Armas", "Armaduras"]
 const TAB_ICONOS := ["espada", "coraza"]
 const TAB_ARMAS := 0
@@ -443,10 +444,14 @@ func _on_sub(i: int) -> void:
 
 # Una accion del taller, con el candado del hogar en multi (como la herreria: se gasta del baul compartido).
 func _hacer(accion: String, args: Array, ok_txt: String) -> void:
+	var antes: RunaSetData = Runas.set_de(args[0])   # el desencantar se lo lleva: la animacion lo necesita
 	var err: String = await Net.ficha.hacer(accion, args)   # (04/12) lo hace la sala
 	if not is_inside_tree():
 		return
-	decir(ok_txt if err == "" else err, err == "", "taller_runa")
+	var anima: bool = err == "" and accion in ["runas.activar", "runas.desencantar"]   # (18/12) estas dos, con animacion
+	if anima:
+		AnimRuna.lanzar(_root, args[0], args[1] if accion == "runas.activar" else antes, accion == "runas.desencantar")
+	decir(ok_txt if err == "" else err, err == "", "" if anima else "taller_runa")
 	rebuild()
 
 
