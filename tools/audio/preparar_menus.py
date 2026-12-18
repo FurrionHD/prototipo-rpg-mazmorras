@@ -65,6 +65,7 @@ def salida(orden):
 # ritmo:  mas de 1 = el sonido entero en menos tiempo, sin cambiarle el tono (con ffmpeg).
 # sala:   dB de un eco corto de habitacion, para lo que termina demasiado seco.
 # hasta:  segundos como mucho; lo demas se corta (con el desvanecido de cola).
+# reves:  True = la toma entera al reves.
 # fuera:  trozos de nombre de las tomas que NO entran.
 CLAVES = {
 	"abrir": {"nivel": -24},
@@ -205,6 +206,21 @@ CLAVES = {
 	"taller_cocinar": {"nivel": -25, "cola": 0.35},
 	"taller_pocion": {"nivel": -25, "cola": 0.35},
 	# Se graba la runa (una pasada de la piedra de afilar, mas grave y sin agudos: suena a cincel en piedra) y se enciende.
+	# (18/12) LOS RASGOS de la animacion de activar un set (anim_runa.gd): solo el cincel de taller_runa, sin su brillo.
+	"taller_runa_rasgo": {"nivel": -24, "cola": 0.08, "antes": 0.03, "hasta": 0.32, "de": "taller_mejorar", "montaje": [
+		[("#1-1797332451777", 0.28, 0.66, 0, 0, 200, 3200, 0.75)], [("#1-1797332472436", 0.02, 0.33, 0, 0, 200, 3200, 0.75)],
+		[("#4-1797332472438", 0.46, 0.84, 0, 0, 200, 3200, 0.75)],
+	]},
+	# El sello que se enciende: la carga arcana de taller_runa, sola. Y al desencantar, LA MISMA DEL REVES (se descarga).
+	"taller_runa_magia": {"nivel": -24, "cola": 0.35, "de": "taller_runa", "montaje": [
+		[("#1-1797333785541", 0.05, 1.30, 0, 0, 70)], [("#2-1797333765430", 0.0, 1.25, 0, 0, 70)],
+		[("#3-1797333765431", 0.0, 1.25, 0, 0, 70)], [("#4-1797333785543", 0.05, 1.30, 0, 0, 70)],
+	]},
+	# (18/12) El fondo de la mesa de encantamiento: un colchon suave por debajo de todo lo demas.
+	"taller_runa_fondo": {"nivel": -33, "cola": 0.8},
+	"taller_runa_apagar": {"nivel": -25, "cola": 0.45, "reves": True, "de": "taller_runa", "montaje": [
+		[("#1-1797333785541", 0.05, 1.30, 0, 0, 70, 0, 0.85)], [("#2-1797333765430", 0.0, 1.25, 0, 0, 70, 0, 0.85)],
+	]},
 	"taller_runa": {"nivel": -24, "cola": 0.45, "tambien": "sonidos de los talleres/taller_mejorar", "montaje": [
 		[("#1-1797332451777", 0.05, 0.46, -0.14, -7, 200, 3200, 0.75), ("#1-1797333785541", 0.05, 1.48, 0, 0, 70)],
 		[("#1-1797332472436", 0.02, 0.40, -0.12, -7, 200, 3200, 0.75), ("#2-1797333765430", 0.0, 1.48, 0, 0, 70)],
@@ -394,6 +410,8 @@ def main():
 		trozos = rutas + [r for d in ([c["tambien"]] if isinstance(c.get("tambien"), str) else c.get("tambien", []))
 			for r in sorted(glob.glob(os.path.join(MATERIAL, d, "*.wav")))]
 		tomas = [montar(m, trozos) for m in c["montaje"]] if "montaje" in c and rutas else [leer(r) for r in rutas]
+		if c.get("reves"):   # del reves: lo que se carga, se descarga
+			tomas = [t[::-1].copy() for t in tomas]
 		for i, toma in enumerate(tomas):
 			x, golpe = preparar(toma, c)
 			dest = os.path.join(DESTINO, "ui_%s_v%d.wav" % (clave, i + 1))
