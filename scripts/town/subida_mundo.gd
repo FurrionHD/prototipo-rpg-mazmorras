@@ -22,6 +22,7 @@ extends Node2D
 const _Runas = preload("res://scripts/town/runas_altar.gd")
 const _Hilos = preload("res://scripts/town/subida_hilos.gd")
 const _Estallido = preload("res://scripts/town/subida_estallido.gd")
+const _Colocar = preload("res://scripts/town/altar_colocar.gd")   # (18/12) al elegirle en el altar ya va al circulo
 
 const SONIDO := "altar_subir_nivel"
 const P := 2.0                        # el pixel del mundo
@@ -112,6 +113,10 @@ func _montar(arbol: SceneTree, actor: Node2D, nivel: int, mia: bool, al_acabar: 
 	_rng.seed = nivel * 7919 + 13
 	if mia:
 		_ir_al_centro(centro)
+		# (18/12) si ya esta en el centro (se coloco al elegirle en el altar, altar_colocar.gd) no hay paseo que esperar:
+		# se empieza justo antes del sonido, para que siga cuadrando con la animacion.
+		if actor.global_position.distance_to(centro - Vector2(0, PoseJugador.PIES_BAJO_NODO)) < 3.0:
+			_t = SONIDO_T - 0.001
 		_cam = actor.get_node_or_null("Camera2D") as Camera2D
 		if _cam != null:
 			_z0 = _cam.zoom
@@ -148,7 +153,7 @@ func _apartar_a_los_mios() -> void:
 	if sequito == null:
 		return
 	var cuerpos: Array = sequito.get("_cuerpos")
-	var lados: Array = [Vector2(-50, -8), Vector2(50, -8), Vector2(-74, 18), Vector2(74, 18)]
+	var lados: Array = _Colocar.LADOS   # los mismos sitios que al elegirle en el altar: si ya estan, no andan
 	var puestos: Array = []
 	var antes: Array = []
 	for i in cuerpos.size():

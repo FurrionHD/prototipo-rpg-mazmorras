@@ -32,6 +32,7 @@ const ESCALA_MUNECO := 6.0
 const MARGEN_MUNECO := 20.0
 const _Barra = preload("res://scripts/ui/altar/barra_basica.gd")   # (18/12) las barras en pixel y animadas
 const _Hueco = preload("res://scripts/ui/altar/hueco_altar.gd")   # (18/12) la animacion de actualizar el estado
+const _Colocar = preload("res://scripts/town/altar_colocar.gd")   # (18/12) el elegido va ya al circulo de runas
 const _Subida = preload("res://scripts/town/subida_mundo.gd")   # (18/12) la subida de nivel, EN EL PUEBLO (la ven todos)
 
 var _root: Control = null
@@ -129,6 +130,7 @@ func abrir() -> void:
 	_aviso = ""
 	_root.visible = true
 	Game.menus_juego.abrir_menu(self)   # para el mundo entero mientras el menu esta abierto
+	_Colocar.colocar(get_tree(), _pj())
 	_rebuild()
 	_ficha_arriba()
 
@@ -178,6 +180,7 @@ func _pick_persona(i: int) -> void:
 	_pj_sel = i
 	_rebuild()
 	_ficha_arriba()
+	_Colocar.colocar(get_tree(), _pj())
 
 
 # La ficha vuelve ARRIBA al cambiar de persona y al actualizar: el scroll es del contenedor y no de la
