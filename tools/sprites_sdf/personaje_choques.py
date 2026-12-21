@@ -14,6 +14,7 @@ import warnings; warnings.filterwarnings('ignore'); np.seterr(all='ignore')
 import personaje_prueba_sdf as pj
 from sdf_comun import evalua, aplica
 
+SOLO = [x for x in os.environ.get('ANIM', '').split(',') if x]   # solo esas animaciones
 HOLGURA = 0.25   # se admite rozar (el contorno lo tapa); meterse mas, no
 CUERPO = ('cuerpo', 'cabeza', 'musloi', 'muslod', 'piernai', 'piernad')
 
@@ -35,19 +36,21 @@ def _puntos_brazo(X, s, n):
 
 
 def medir(arma):
-    pj.ARMA = arma
+    pj.elegir(arma)
     peores = []
     for nom, (n, fn) in pj.ANIMS.items():
+        if SOLO and nom not in SOLO:
+            continue
         for f in range(n):
-            t = f / n
+            t = pj.instante(nom, f)
             pose = fn(t)
             pose['arma'] = arma
             X = pj.huesos(pose)
             L = _cuerpo(pose)
             # LA HOJA (la de la derecha; en dual tambien la izquierda)
-            hojas = [('espada', pj.MANO(pj.DERECHA), 12.5 if arma == 'dos' else 8.5)]
-            if arma == 'dual':
-                hojas.append(('espada_i', pj.MANO(-pj.DERECHA), 8.5))
+            hojas = [] if arma == 'arco' else [('espada', pj.MANO(pj.DERECHA), pj.armas.largo(arma))]
+            if pj.escudos.base(arma) == 'dual':
+                hojas.append(('espada_i', pj.MANO(-pj.DERECHA), pj.armas.largo(arma)))
             for hueso, m, largo in hojas:
                 d, _ = evalua(pj.MODELO, _puntos_hoja(X, hueso, m, largo), L)
                 if d.min() < -HOLGURA:
@@ -64,7 +67,7 @@ def medir(arma):
                     # la mano y el antebrazo, por DETRAS del escudo (la mano mide 1 de grueso; el antebrazo 0,95)
                     if pose.get('escudo_T') is not None:
                         R, o = X['escudo']
-                        y = max(float((R.T @ (q - o))[1]) for q in _puntos_brazo(X, 1, 'i'))
+                        y = max([-9.0] + [float(v[1]) for v in ((R.T @ (q - o)) for q in _puntos_brazo(X, 1, 'i')) if abs(v[0]) < 2.6 and abs(v[2]) < 3.2])
                         if y > -0.95:
                             peores.append((nom, f, 'mano en escudo', -0.95 - y))
                     pol = pj.escudos._silueta(pj.escudos.tam(arma))

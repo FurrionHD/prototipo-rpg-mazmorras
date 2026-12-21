@@ -2,7 +2,7 @@
 #  personaje_aspecto_lamina.py -- EL CUERPO DESNUDO Y LO QUE SE ELIGE (18/12, el jefe: "el cuerpo va desnudo y luego le
 #  eliges la ropa, el pelo, etc."): una fila por combinacion de ropa (personaje_ropa.py), peinado (personaje_pelo.py) y
 #  colores; columnas S, SE, E, N. En guardia con espada. Todo a x4 y sin suavizar.
-#  Uso: python tools/sprites_sdf/personaje_aspecto_lamina.py -> tools/salida/sdf/personaje_pruebas/personaje_aspecto.png
+#  Uso: python tools/sprites_sdf/personaje_aspecto_lamina.py -> tools/salida/sdf/personajes/personaje_aspecto.png
 # ============================================================
 import sys, os
 from concurrent.futures import ProcessPoolExecutor
@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 ESC = 4
 FONDO = (46, 44, 52, 255)
-SALIDA = 'tools/salida/sdf/personaje_pruebas/'
+SALIDA = 'tools/salida/sdf/personajes/'
 DIRS = [0, 1, 2, 4]
 # (torso, piernas, peinado, color de la ropa, color del pelo)
 FILAS = [

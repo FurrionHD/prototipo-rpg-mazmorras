@@ -2,7 +2,7 @@
 #  personaje_armaduras_lamina.py -- LA LAMINA DE LAS ARMADURAS del personaje 3D de prueba (18/12): una fila por tipo (sin
 #  nada, tela, cuero, hierro, hierro completo, placas), en guardia con espada, mirando a S, SE, E, NE y N; y un GIF de
 #  todas andando hacia el sur y el sureste. Solo para MIRAR. Todo a x4 y sin suavizar.
-#  Uso: python tools/sprites_sdf/personaje_armaduras_lamina.py -> tools/salida/sdf/personaje_pruebas/personaje_armaduras.png/.gif
+#  Uso: python tools/sprites_sdf/personaje_armaduras_lamina.py -> tools/salida/sdf/personajes/personaje_armaduras.png/.gif
 # ============================================================
 import sys, os
 from concurrent.futures import ProcessPoolExecutor
@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 ESC = 4
 FONDO = (46, 44, 52, 255)
-SALIDA = 'tools/salida/sdf/personaje_pruebas/'
+SALIDA = 'tools/salida/sdf/personajes/'
 TIPOS = ['', 'tela', 'cuero', 'hierro', 'hierro_completo', 'placas']
 DIRS = [0, 1, 2, 3, 4]
 

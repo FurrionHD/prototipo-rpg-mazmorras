@@ -2,7 +2,7 @@
 #  personaje_elegidas_lamina.py -- LAS ARMADURAS ELEGIDAS por el jefe (18/12): cuero C, tela C (con el pecho la capucha en
 #  cono; solo el casco, el gorro en cono), hierro C, hierro completo C con el yelmo de la A y cinto, placas B con el yelmo de
 #  rejilla y la cresta. Columnas = tier 2 al S, SE, E, N y NO, y el tier 1 y 3 al sur. En guardia con espada. x4.
-#  Uso: python tools/sprites_sdf/personaje_elegidas_lamina.py -> tools/salida/sdf/personaje_pruebas/personaje_elegidas.png
+#  Uso: python tools/sprites_sdf/personaje_elegidas_lamina.py -> tools/salida/sdf/personajes/personaje_elegidas.png
 # ============================================================
 import sys, os
 from concurrent.futures import ProcessPoolExecutor
@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 ESC = 4
 FONDO = (46, 44, 52, 255)
-SALIDA = 'tools/salida/sdf/personaje_pruebas/'
+SALIDA = 'tools/salida/sdf/personajes/'
 COLS = [(2, 0), (2, 1), (2, 2), (2, 4), (2, 5), (1, 0), (3, 0)]   # (tier, direccion)
 TODAS = ('casco', 'pecho', 'manos', 'pantalones', 'botas')
 FILAS = [('tela', 'C', TODAS), ('tela', 'C', ('casco',)), ('cuero', 'C', TODAS), ('hierro', 'C', TODAS),

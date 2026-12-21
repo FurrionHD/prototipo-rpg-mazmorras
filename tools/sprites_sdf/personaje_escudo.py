@@ -27,7 +27,15 @@ def tam(arma):
 
 
 def base(arma):
-    return arma.split('_')[0]
+    # la maza, la daga y el estoque se llevan y se guardan como la espada de una mano
+    a = arma.split('_')[0]
+    if a == 'dagas':   # una en cada mano
+        return 'dual'
+    return 'una' if a in ('maza', 'daga', 'estoque') else a
+
+
+def es_maza(arma):
+    return arma.split('_')[0] == 'maza'
 
 
 # ---------- LAS FORMAS ----------

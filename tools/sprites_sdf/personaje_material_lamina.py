@@ -3,7 +3,7 @@
 #  C); columnas = tier 2 al S, SE, E y N, y el tier 1 y 3 al sur (el color de su material). En guardia con espada.
 #  Todo a x4 y sin suavizar.
 #  Uso: python tools/sprites_sdf/personaje_material_lamina.py [tipos separados por comas] [nombre]
-#       -> tools/salida/sdf/personaje_pruebas/personaje_armaduras_<nombre>.png
+#       -> tools/salida/sdf/personajes/personaje_armaduras_<nombre>.png
 # ============================================================
 import sys, os
 from concurrent.futures import ProcessPoolExecutor
@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 ESC = 4
 FONDO = (46, 44, 52, 255)
-SALIDA = 'tools/salida/sdf/personaje_pruebas/'
+SALIDA = 'tools/salida/sdf/personajes/'
 COLS = [(2, 0), (2, 1), (2, 2), (2, 4), (1, 0), (3, 0)]   # (tier, direccion)
 
 

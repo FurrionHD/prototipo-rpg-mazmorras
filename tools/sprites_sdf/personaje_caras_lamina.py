@@ -2,7 +2,7 @@
 #  personaje_caras_lamina.py -- TODOS LOS OJOS Y TODAS LAS BOCAS para elegir (18/12 noche). La cabeza se pinta una vez
 #  (de frente, de 3/4 y de perfil) y se le estampa cada cara; con su nombre debajo. Primero los ojos (con la boca recta), despues las
 #  bocas (con los ojos chibi).
-#  Uso: python tools/sprites_sdf/personaje_caras_lamina.py -> tools/salida/sdf/personaje_pruebas/personaje_caras.png
+#  Uso: python tools/sprites_sdf/personaje_caras_lamina.py -> tools/salida/sdf/personajes/personaje_caras.png
 # ============================================================
 import sys, os, warnings
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -38,5 +38,5 @@ if __name__ == '__main__':
             im = recorte(torcida.estampar(bases[d].copy(), pj.MODELO, X, d, o, b))
             hoja.alpha_composite(im.resize((w0 * ESC, h0 * ESC), Image.NEAREST), (x + k * w0 * ESC, y))
         dib.text((x + 6, y + h0 * ESC + 4), nombre.replace('ñ', 'n'), fill=(230, 230, 230, 255))
-    hoja.save('tools/salida/sdf/personaje_pruebas/personaje_caras.png')
+    hoja.save('tools/salida/sdf/personajes/personaje_caras.png')
     print('personaje_caras.png', len(celdas), 'caras')

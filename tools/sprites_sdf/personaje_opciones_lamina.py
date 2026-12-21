@@ -4,7 +4,7 @@
 #    tela      las cabezas de la tela C (personaje_tela_cabezas.py)
 #    peinados  todos los peinados (personaje_pelo.py y personaje_pelo_arriba.py)
 #  Uso: python tools/sprites_sdf/personaje_opciones_lamina.py tela|peinados
-#       -> tools/salida/sdf/personaje_pruebas/personaje_opciones_<cual>.png
+#       -> tools/salida/sdf/personajes/personaje_opciones_<cual>.png
 # ============================================================
 import sys, os
 from concurrent.futures import ProcessPoolExecutor
@@ -47,5 +47,5 @@ if __name__ == '__main__':
     for r in range(n):
         for c, d in enumerate(DIRS):
             hoja.alpha_composite(hechos[(cual, r, d)].resize((W, H), Image.NEAREST), (c * W, r * H))
-    hoja.save('tools/salida/sdf/personaje_pruebas/personaje_opciones_%s.png' % cual)
+    hoja.save('tools/salida/sdf/personajes/personaje_opciones_%s.png' % cual)
     print('personaje_opciones_%s.png' % cual)

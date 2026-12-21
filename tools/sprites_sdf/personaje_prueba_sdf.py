@@ -24,9 +24,17 @@ import personaje_piernas as piernas
 import personaje_andar as andar
 import personaje_escudo as escudos
 import personaje_cabeza as cabezas
+import personaje_vida as vida
+import personaje_envainar as envainar
+import personaje_fundas as fundas
+import personaje_maza as mazas
+import personaje_arco as arco
+import personaje_golpes as golpes
+import personaje_cortes as cortes
+import personaje_escenas as escenas
 
 V = np.array
-SALIDA = 'tools/salida/sdf/personaje_pruebas/'
+SALIDA = 'tools/salida/sdf/personajes/'
 
 MAT = {
     'piel': [(0.80, 0.55, 0.42), (0.96, 0.74, 0.58), (1.0, 0.86, 0.72)],
@@ -44,12 +52,17 @@ MAT = {
 }
 MAT.update(armaduras.MAT)
 MAT.update(escudos.MAT)
+MAT.update(fundas.MAT)
+MAT.update(arco.MAT)
+MAT.update(escenas.MAT)
+MAT['mango'] = [(0.33, 0.20, 0.11), (0.50, 0.33, 0.19), (0.66, 0.46, 0.28)]
 # El lienzo, mas grande que el del quieto: la espada en alto se sale por arriba.
 MODELO = Modelo(3.45, (96, 100), (48, 82), MAT, (0.09, 0.06, 0.07), suaves=('cuerpo',), brillan=('ojo', 'brillo', 'boca', 'rendija'),
                  especular=('acero',), umbral_especular=0.8, salto_grupos=0.5)
 # (21/12, el jefe: "ponle las lineas negras a la espada, se fusiona con el brazo") la hoja, siempre con su contorno
-MODELO.contorno_siempre = ('acero', 'esc_metal', 'esc_madera')
-MODELO.contorno_salvo = ('laton', 'cuero')
+MODELO.contorno_siempre = ('acero', 'esc_metal', 'esc_madera', 'funda', 'brocal')
+MODELO.contorno_rodea = ('funda', 'brocal')
+MODELO.contorno_salvo = ('laton', 'cuero', 'hilo', 'asta', 'pluma')
 
 # LA CARA HACIA LA CAMARA: la camara del juego mira desde arriba a 45 grados y, con la cabeza derecha, solo se veia la
 # coronilla. Echarla MUCHO atras (-0,5) arreglaba el sur pero de perfil miraba al cielo: ahora poco (-0,2) y los OJOS,
@@ -102,6 +115,8 @@ def huesos(p):
     # A DOS MANOS la izquierda va al puño, pero CON SUS HUESOS (personaje_brazo_ik.py): antes se dibujaba suelta en el
     # mundo y la manga o la armadura del brazo se quedaban colgando del hueso quieto (salia un brazo de mas).
     # (18/12 noche) Y AHORA MANDA EL ARMA: las dos manos van al puño (personaje_mandoble.py)
+    if p.get('guardada'):
+        return _huesos_base(p)   # el arma en la cadera o a la espalda: las manos, libres
     if p.get('defensa') and not p.get('_ik'):
         defender.agarrar(p, _huesos_base, MANO, _puntos_brazo, _NO_PISAR, brazo_ik.resolver, aplica)   # defender
     elif p['arma'] == 'dos' and not p.get('_ik'):
@@ -115,12 +130,13 @@ def huesos(p):
 
 
 def _huesos_base(p):
-    X = {'raiz': (np.eye(3), V((0.0, 0.0, p['sube'])))}
+    # caida: el cuerpo entero gira sobre los pies (morir); avance: hacia delante
+    X = {'raiz': (rx(p.get('caida', 0.0)), V((0.0, p.get('avance', 0.0), p['sube'])))}
     X['torso'] = comp(X['raiz'], sobre(TORSO, rz(p['giro']) @ rx(p['inclina'])))
     # respira: sube o baja SOLO del pecho para arriba (con 'sube' se movian tambien los pies y el muñeco botaba)
     X['torso'] = (X['torso'][0], X['torso'][1] + V((0.0, 0.0, p.get('respira', 0.0))))
     # (de perfil se le iba el cuello para atras, el jefe): la cabeza, un poco ADELANTADA sobre el cuello
-    X['cabeza'] = comp(X['torso'], comp(sobre(CUELLO, rx(ATRAS - p['inclina'] * 0.5)), (np.eye(3), V((0.0, ADELANTE, 0.0)))))
+    X['cabeza'] = comp(X['torso'], comp(sobre(CUELLO, rz(-p.get('mira', 0.0)) @ rx(ATRAS - p['inclina'] * 0.5 + p.get('cabeceo', 0.0))), (np.eye(3), V((0.0, ADELANTE, 0.0)))))
     for s, n in ((1, 'i'), (-1, 'd')):
         X['muslo_' + n] = comp(X['raiz'], sobre(CADERA(s), rx(p['muslo_' + n]) @ ry(-p['piernas'] * s)))
         X['pierna_' + n] = comp(X['muslo_' + n], sobre(RODILLA(s), rx(p['rodilla_' + n])))
@@ -139,8 +155,15 @@ def _huesos_base(p):
     else:
         X['espada_i'] = comp(X['antebrazo_i'], sobre(MANO(-DERECHA), rx(p['muneca_i'])))
     X['mundo'] = IDENT
+    envainar.colgar(X, p)
     if escudos.tam(p['arma']):
         X['escudo'] = escudos.hueso(X, p, MANO)
+    if p.get('papel_T') is not None:
+        escenas.hueso(X, p)
+    if p['arma'] == 'arco':
+        arco.huesos(X, p, MANO)
+    elif p.get('guardada'):
+        envainar.guardar(X, p, MANO)
     return X
 
 
@@ -173,12 +196,21 @@ def escena(p=None):
         _c(e, CODO(s), MUNECA(s), R_CODO, R_ANTEBRAZO * 0.92, 'piel', 'antebrazo' + n, 'antebrazo_' + n)
         _e(e, MANO(s), (1.05, 1.0, 1.1), 'piel', 'mano' + n, 'antebrazo_' + n)
     # LAS ARMAS: una mano (espada), dos manos (mandoble, la izquierda en el puño) o dual (una espada en cada mano).
+    if p.get('papel_T') is not None:
+        escenas.poner(e)
     if p['arma'] == 'dos':
         armas.espada(e, MANO(DERECHA), 'espada', largo=12.0, ancho=0.72, puno=3.2, dos=True)
+    elif p['arma'] == 'arco':
+        arco.poner(e, p)
+    elif golpes.familia(p['arma']) in ('daga', 'estoque'):
+        getattr(armas, golpes.familia(p['arma']))(e, MANO(DERECHA), 'espada')
+    elif escudos.es_maza(p['arma']):
+        mazas.maza(e, MANO(DERECHA), 'espada')
     elif escudos.base(p['arma']) in ('una', 'dual'):
-        armas.espada(e, MANO(DERECHA), 'espada')
-        if p['arma'] == 'dual':
-            armas.espada(e, MANO(-DERECHA), 'espada_i')
+        una = armas.daga if p['arma'] == 'dagas' else armas.espada
+        una(e, MANO(DERECHA), 'espada')
+        if escudos.base(p['arma']) == 'dual':
+            una(e, MANO(-DERECHA), 'espada_i')
     if escudos.tam(p['arma']):
         escudos.pintar(MODELO, p.get('tier', 2), p.get('mejoras', 0))
         escudos.poner(e, escudos.tam(p['arma']))
@@ -198,6 +230,7 @@ def escena(p=None):
     # LA ARMADURA, por encima de todo lo de antes (personaje_armaduras.py), con el color de su material.
     armaduras.paleta.pintar(MODELO, p['armadura'], p.get('tier', 2), p.get('mejoras', 0))
     armaduras.vestir(e, H, p['armadura'], p['estilo'], piezas)
+    fundas.poner(e, p['arma'])   # la vaina, el gancho o el soporte (personaje_fundas.py): se ciñen a lo que lleve puesto
     cabezas.abombar(e.L)   # el frente de la cabeza redondo (personaje_cabeza.py), con su pelo o su casco
     return e.L
 
@@ -218,7 +251,15 @@ def _escudo(como, t):
     return como(e, t) if e else {}
 
 
+def _ik_arco():
+    return (POSE, _huesos_base, MANO, _puntos_brazo, _NO_PISAR, brazo_ik.resolver)
+
+
 def anim_guardia(t):
+    if ARMA == 'arco':
+        return piernas.apoyar(arco.guardia(t, *_ik_arco()), _huesos_base)
+    if golpes.familia(ARMA) in ('daga', 'estoque'):
+        return piernas.apoyar(golpes.guardia(ARMA, t, POSE, _ik_arco()[1:]), _huesos_base)
     # (21/12, el jefe: a 8 lentos, como defender) los pies y la cadera QUIETOS: solo respira el pecho (y el arma con el)
     p = POSE(respira=-0.36 * (0.5 - 0.5 * math.cos(2 * math.pi * t)), **piernas.GUARDIA, **GUARDIA[escudos.base(ARMA)])
     p.update(_escudo(lambda e, _t: escudos.en_guardia(e), t))
@@ -226,16 +267,22 @@ def anim_guardia(t):
 
 
 def anim_andar(t):
+    if ARMA == 'arco':
+        return POSE(**andar.pose('una', t))
     # con cualquier arma, el mismo paso normal (personaje_andar.py)
     return POSE(**andar.pose(escudos.base(ARMA), t, escudos.tam(ARMA)))
 
 
 def anim_atacar(t):
+    if ARMA == 'arco':
+        return piernas.apoyar(arco.disparo(t, *_ik_arco()), _huesos_base)
+    if golpes.familia(ARMA) == 'estoque':
+        return _de_golpe('estocada')(t)   # el estoque casi no corta: pincha
     # una: UN TAJO en diagonal; dual: dos seguidos (personaje_tajos.py); dos: el mandoble, cargado sobre el hombro derecho
     # y en diagonal (personaje_mandoble.py). El paso, de la guardia al golpe y vuelta (personaje_piernas.py)
     if ARMA == 'dos':
         p = POSE(**dict(mandoble.tajo(t, MANO(DERECHA)), **piernas.paso(t, mandoble.CLAVES_PASO)))
-    elif ARMA == 'dual':
+    elif escudos.base(ARMA) == 'dual':
         p = POSE(**dict(tajos.dual(t), **piernas.GUARDIA))
     else:
         p = POSE(**dict(tajos.una(t), **piernas.paso(t, tajos.UNA_PASO)))
@@ -244,25 +291,131 @@ def anim_atacar(t):
 
 
 def anim_defender(t):
+    if ARMA == 'arco':
+        return piernas.apoyar(arco.defender(t, *_ik_arco()), _huesos_base)
     # DEFENDER con el arma cruzada (personaje_defender.py): el arma para el golpe y las manos van a ella
     if escudos.tam(ARMA):   # con escudo, el escudo delante y la espada al costado
         p = POSE(**dict(defender.PIERNAS, sube=defender.SUBE, **escudos.ESPADA_DEFENSA))
         p.update(escudos.en_defensa(escudos.tam(ARMA), t), respira=-0.36 * (0.5 - 0.5 * math.cos(2 * math.pi * t)))
         return p
-    return POSE(**defender.pose(ARMA, t, MANO))
+    return POSE(**defender.pose(escudos.base(ARMA), t, MANO))
+
+
+# ---- las de todos los dias (personaje_vida.py), con el arma GUARDADA como en el juego ----
+def anim_quieto(t):
+    return vida.posar(POSE(guardada=True, **vida.quieto(t)), _huesos_base)
+
+
+def anim_pasear(t):
+    d = andar.pose('una', t)
+    return POSE(**dict(d, guardada=True, abre_i=0.2, abre_d=0.32 if escudos.tam(ARMA) else 0.2))
+
+
+def anim_correr(t):
+    d = vida.correr(t)
+    if escudos.tam(ARMA):
+        d['abre_d'] = 0.42   # que el brazo no roce el escudo de la espalda
+    return vida.posar(POSE(guardada=True, **d), _huesos_base, vida.vuelo_correr(t))
+
+
+def anim_correr_arma(t):
+    # corriendo con el arma en la mano: el mismo correr, la hoja baja y hacia delante (el escudo cuelga del brazo)
+    d = vida.correr(t)
+    for n, m in (('d', 'muneca'), ('i', 'muneca_i')):
+        d[m] = 0.1 - 0.7 * d['brazo_' + n] - d['codo_' + n]
+    return vida.posar(POSE(**dict(d, _ik=True)), _huesos_base, vida.vuelo_correr(t))
+
+
+def anim_sigilo(t):
+    return vida.posar(POSE(guardada=True, **vida.sigilo(t)), _huesos_base)
+
+
+def anim_encaje(t):
+    # con el arma en la mano parte de su guardia; sin ella, de estar quieto
+    p = anim_guardia(0.0) if ARMA else POSE(**vida.quieto(0.0))
+    for d in (vida.encaje(t),) + (() if ARMA else (vida.encaje_brazos(t),)):
+        for c, v in d.items():
+            p[c] = p.get(c, 0.0) + v
+    return vida.posar(p, _huesos_base)
+
+
+def anim_muerte(t):
+    return vida.posar(POSE(guardada=True, **vida.muerte(t)), _huesos_base)
+
+
+def anim_desenvainar(t):
+    if ARMA == 'arco':
+        return vida.posar(arco.desenvainar(t, *_ik_arco()), _huesos_base)
+    g = anim_guardia(0.0)
+    huesos(g)   # con sus angulos ya resueltos
+    p = envainar.desenvainar(ARMA, t, g, _huesos_base, MANO, _puntos_brazo, _NO_PISAR, brazo_ik.resolver)
+    return vida.posar(p, _huesos_base)
 
 
 def fotograma(pose, dir_i):
+    if pose.get('perfil'):
+        dir_i = vida.de_perfil(dir_i, pose['perfil'])
+    if pose.get('vuelta'):
+        dir_i = int(dir_i + round(pose['vuelta'])) % 8
     # El cuerpo en 3D y encima la cara en pixel.
     import personaje_cara_torcida
     img = render(MODELO, escena(pose), dir_i)
     if armaduras.casco(pose['armadura'], pose['estilo'], pose.get('piezas', armaduras.PIEZAS)) == 'cerrado':
         return img   # yelmo cerrado: no hay cara que pintar
+    if abs(pose.get('caida', 0.0)) > 0.6:
+        import personaje_cara_caida
+        return personaje_cara_caida.estampar(img, MODELO, huesos(pose), dir_i)
     return personaje_cara_torcida.estampar(img, MODELO, huesos(pose), dir_i, OJOS_M, BOCA_M)
 
 
-ANIMS = {'guardia': (8, anim_guardia), 'andar': (8, anim_andar), 'atacar': (12, anim_atacar),
-         'defender': (8, anim_defender)}   # 12: con 8 el golpe saltaba de la carga al tajo
+ANIMS = {'guardia': (8, anim_guardia), 'andar': (8, anim_andar), 'atacar': (12, anim_atacar),   # 12: con 8 el golpe saltaba
+         'defender': (8, anim_defender),
+         'quieto': (8, anim_quieto), 'pasear': (8, anim_pasear), 'correr': (8, anim_correr), 'correr_arma': (8, anim_correr_arma),
+         'sigilo': (8, anim_sigilo), 'encaje': (6, anim_encaje), 'muerte': (12, anim_muerte), 'desenvainar': (8, anim_desenvainar)}
+
+
+def _de_escena(nombre):
+    return lambda t: escenas.pose(nombre, t, POSE, _ik_arco()[1:])
+
+
+ANIMS.update({n: (v[0], _de_escena(n)) for n, v in escenas.ANIMS.items()})
+
+
+def _de_golpe(nombre):
+    return lambda t: piernas.apoyar(golpes.golpe(nombre, ARMA, t, POSE, _ik_arco()[1:], huesos(anim_guardia(0.0))), _huesos_base)
+
+
+def _de_cadena(nombre, cad):
+    def f(t):
+        p = piernas.apoyar(cortes.cadena(cad, ARMA, t, POSE, _ik_arco()[1:], huesos(anim_guardia(0.0))), _huesos_base)
+        if nombre == 'enemigos':   # cada golpe, a uno distinto
+            p['vuelta'] = cortes.ENEMIGOS[p['_golpe']]
+        return p
+    return f
+
+
+def elegir(arma):
+    """El arma con la que se animan todas. El arco necesita mas fotogramas: dispara Y coge la flecha siguiente."""
+    global ARMA
+    ARMA = arma
+    ANIMS['atacar'] = (16 if arma == 'arco' else 12, anim_atacar)
+    for n, f in golpes.FOTOGRAMAS.items():   # los golpes de las habilidades (personaje_golpes.py), los que tenga esa arma
+        ANIMS.pop(n, None)
+        if arma and golpes.tiene(n, arma):
+            ANIMS[n] = (f, _de_golpe(n))
+    for n in [n for n in ANIMS if n.startswith('corte_') or n in ('cadena', 'rafaga', 'enemigos')]:
+        ANIMS.pop(n)
+    ANIMS.update({n: (f, _de_cadena(n, c)) for n, (f, c) in cortes.anims(arma).items()})   # personaje_cortes.py
+    ANIMS['desenvainar'] = (12 if arma == 'arco' else 8, anim_desenvainar)
+
+
+elegir(ARMA)
+SE_QUEDAN = ('muerte', 'desenvainar', 'cadena', 'rafaga', 'enemigos') + tuple('corte_' + n for n in cortes.DE) + escenas.SE_QUEDAN   # no vuelven al principio: el ultimo fotograma es el final
+
+
+def instante(anim, i):
+    n = ANIMS[anim][0]
+    return i / float(n - 1 if anim in SE_QUEDAN else n)
 
 
 if __name__ == '__main__':
