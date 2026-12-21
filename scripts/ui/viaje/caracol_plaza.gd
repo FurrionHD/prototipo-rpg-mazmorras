@@ -7,7 +7,9 @@ extends RefCounted
 
 const CENTRO := Vector2(48, 50)           # del pozo, dentro de la pieza de 96x96
 const GIRA := PI * 1.83                   # casi la vuelta entera: acaban bajo la entrada, en los peldaños negros
-const ANILLO := Vector3(24, 17, 22)       # por donde pisan: a los lados, al fondo (ahi empieza la pared) y delante
+const ANILLO := Vector3(20, 17, 22)       # por donde pisan: a los lados, al fondo (ahi empieza la pared) y delante
+const LADOS := 20.0                       # el pretil tapa tambien por los lados hasta esta altura sobre el centro (21/12: asomaban la vaina y el brazo)
+const HONDO_DESDE := 0.78
 const HONDO := 64.0                       # lo que se hunden en el ultimo tramo: hasta quedar bajo la entrada
 const DENTRO := 0.08                      # a partir de aqui el pretil y el rellano les tapan
 
@@ -32,7 +34,8 @@ static func luz(u: float) -> float:
 
 
 # Lo de la escalera que queda POR DELANTE de quien esta dentro: el pretil del sur y el suelo de la entrada.
-static func borde() -> Texture2D:
+# 'hondo': para quien ya va por el ultimo tramo (desde HONDO_DESDE): le tapa el rellano entero y todo el lado derecho.
+static func borde(hondo: bool = false) -> Texture2D:
 	var img: Image = PuebloSprites.textura("escalera_caracol").get_image()
 	if img.is_compressed():
 		img.decompress()
@@ -43,6 +46,9 @@ static func borde() -> Texture2D:
 			var alto: float = (d + Vector2(0, PuebloSprites.PRETIL_ALTO)).length()
 			var boca: bool = absf(angle_difference(d.angle(), PI * 0.5)) < PuebloSprites.BOCA_MEDIA
 			var delante: bool = d.y > 0.0 and (d.length() > PuebloSprites.POZO_R or (alto >= PuebloSprites.POZO_R and not boca))
+			if hondo:
+				delante = delante or boca or (d.x > 0.0 and d.length() > PuebloSprites.POZO_R)
+			delante = delante or (d.y > -LADOS and d.length() > PuebloSprites.POZO_R)
 			delante = delante or (boca and d.x >= 0.0 and d.length() >= PuebloSprites.EJE_R)   # el rellano: lo mas hondo le pasa por debajo
 			if not delante:
 				img.set_pixel(x, y, Color(0, 0, 0, 0))

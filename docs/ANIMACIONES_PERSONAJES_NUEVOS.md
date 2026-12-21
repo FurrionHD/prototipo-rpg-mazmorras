@@ -1,0 +1,61 @@
+# Personajes nuevos (SDF): qué animaciones hay y cuáles faltan
+
+Cruce de las 212 animaciones de `scripts/fx/pose_jugador.gd` con las nuevas (21/12). El juego guarda la misma animación
+varias veces (con escudo, andando, mano izquierda); aquí van por gesto.
+Marcar aquí cada una al hacerla. Los sonidos de cada habilidad, en `SONIDOS_HABILIDADES.md`.
+
+## Hechas (en `tools/salida/sdf/personajes/<arma>/`)
+- De diario: quieto, pasear, correr, sigilo, recibir golpe, morir, recoger.
+- Con cada arma hecha: guardia, andar y correr con el arma, defender, desenvainar, **envainar** (el juego no la tenía).
+- Golpes: atacar, horizontal, revés, estocada, ocho cortes encadenados; ráfaga (dagas); honda, pinchazo y finta (estoque); disparo (arco).
+- Encargos: arrancar, leer, girarse, andar con el papel, entregar. Subir de nivel: elevarse, estallido, celebrar.
+- Armas: espada (sola, doble y con los tres escudos), mandoble, maza, daga, dos dagas, estoque, arco.
+
+## Faltan
+
+### Armas enteras (dibujo, dónde se guarda y todos sus gestos)
+- [x] Hacha grande (una hoja y pincho; a la espalda, la cabeza por el hombro)
+- [ ] Martillo de dos manos
+- [ ] Bastón: golpe, bastonazo, sello, viento, foco, velo, conjuro
+- [ ] Varita
+- [ ] Ballesta: disparo, pesado, perno, clavo, andanada, recarga
+- [ ] Espada larga (con y sin escudo): rota, pesado, desarme, voto, voz
+- [ ] Dos mazas; maza con escudo; estoque con escudo
+
+### Habilidades de las armas ya hechas (mirar cuáles sirven con los cortes nuevos)
+- [x] Mandoble: devastador, alzar, espera en alto, verdugo, molinete (2 y 3 vueltas), segar (2 y 3 barridos), grito
+- [x] Hacha: básico, hendedura, hachazo (y arco completo), sed, carnicería (3 y 4 golpes, con y sin último tajo), desgarro con cuerda (y tirón largo)
+- [ ] Martillo: clavar y las suyas
+- [ ] Espada: tajo bajo, tajo con paso
+- [ ] Maza: rompe, culatazo, demoledor, aliento, muro, aplasta
+- [ ] Daga: lanzar humo, afilar con veneno
+- [ ] Estoque: guardia de defensa, ponerse en guardia
+- [ ] Arco: perfora, clava, lluvia, salto, tensar / tensado / soltar
+- [ ] Escudo: golpe, embestida, provocar, amparo, rodela, carne, escolta
+- [ ] Florituras: dos manos, daga, estoque, espada, espada larga, maza
+
+### Fuera de pelea
+- [ ] Picar, talar, segar, extraer, pescar (cada una con su herramienta)
+- [ ] Cadáver (tumbado, quieto)
+
+### Ropa
+- [ ] Vestir por piezas sueltas (solo guantes, solo botas...): hoy solo la tela, y quitar el casco en todas
+
+## Al meterlos en el juego
+- [ ] Los tajos: `scripts/fx/tajo_hoja.gd` (la estela por el camino de la hoja) en vez de los de `BarridoAire`/`HachaAire` en segar, molinete, hachazo y carnicería. Con el set Filo de aire (Segadora), la copia alargada y verde se mira con `VIENTO=1` en `tools/visores/foto_tajos.tscn` (21/12: se ve bien)
+- [ ] El Desgarro con cuerda: el hacha que vuela y la cuerda (hoy en `tools/sprites_sdf/personaje_hacha_lanza.py`, solo para los GIF) tienen que ir al juego en vez del gancho de `HachaAire.DESGARRO`, llegando a la vez que el tirón de 100. Con Filo de aire el cono es más largo: que vuele hasta ahí
+- [ ] La grieta nueva de la Hendedura (`scripts/fx/raja_suelo.gd`) ya está en el juego: falta su prueba
+- [ ] Hornear las hojas y engancharlas a `MunecoJugador`
+- [ ] Encargos y subida de nivel con sus gestos nuevos (hoy solo en los visores `ver_expedicion_nuevos` y `ver_subida_nuevos`)
+- [ ] Envainar cuando el arma se guarda: hoy cambia de golpe (`player.gd`), sin gesto
+- [ ] Cadena: el trozo de cada golpe, hacia SU enemigo
+
+## Muerte en combate (21/12, el jefe: "agarrada y que se le caiga de la mano")
+- [x] Hacha y mandoble: `muerte_arma` (personaje_muerte_arma.py). En guardia, el golpe, se le abren las manos, el arma cae por delante girando y se queda tumbada a su lado; el se desploma. La `muerte` de siempre (arma guardada) queda para fuera de combate.
+- [ ] Las demas armas: pequeñas rebotan mas, dos dagas caen las dos, el arco suelta la flecha, el escudo se queda en el brazo.
+- [ ] Sonido: el arma que da en el suelo (pesada para hacha y mandoble), en el fot. 6 de 14.
+
+## Para el final (21/12, el jefe)
+- [ ] MAS PEINADOS (hoy hay 10). Van colgados del hueso de la cabeza, asi que siguen solos las animaciones; los largos (melena, coleta) tendran que balancearse con el cuerpo (como la linea de la vaina).
+- [ ] EL CUERPO DE MUJER: aun no hay. Con el mismo esqueleto para que valgan todas las animaciones, la ropa y las armaduras.
+- Todo esto se hornea en la GRAFICA (personaje_gpu.py + sdf_gpu_personaje.py): con tantas combinaciones, en la CPU serian dias.

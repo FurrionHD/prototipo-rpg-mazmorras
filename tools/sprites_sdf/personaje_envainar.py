@@ -7,8 +7,9 @@
 import math
 import numpy as np
 from sdf_comun import tramos, aplica, comp, sobre, rx, ry, rz
-from personaje_mandoble import transformada, AGARRE_I, GUARDIA as GUARDIA_DOS
+from personaje_mandoble import transformada, agarre, GUARDIA as GUARDIA_DOS
 import personaje_escudo as escudos
+import personaje_hacha as hacha
 import personaje_vida as vida
 
 V = np.array
@@ -26,8 +27,15 @@ def cadera(arma):
     return CADERA_GRANDE if escudos.tam(arma) == 'grande' else CADERA
 
 
+def espalda(arma):
+    return hacha.ESPALDA if arma == 'hacha' else ESPALDA
+
+
 def _espejo(par):
     return tuple((-v[0], v[1], v[2]) for v in par)
+
+
+LADEA = 0.38   # al sacar, la boca de la vaina se abre hacia fuera: tirando recto el brazo se metia en el pecho
 
 
 def colgar(X, p):
@@ -39,14 +47,14 @@ def colgar(X, p):
         if escudos.tam(p['arma']) == 'grande':
             a = min(a, 0.0)   # el escudo de la espalda no la deja ir atras
         c = V((-CADERA[0][0] * s, CADERA[0][1], CADERA[0][2]))
-        X['vaina_' + n] = comp(X['raiz'], sobre(c, rz(-0.55 * p['giro']) @ rx(max(min(a, 0.2), -0.45)) @ ry(-0.1 * m * s)))
+        X['vaina_' + n] = comp(X['raiz'], sobre(c, rz(-0.55 * p['giro']) @ rx(max(min(a, 0.2), -0.45)) @ ry((LADEA * p.get('ladea', 0.0) - 0.1 * m) * s)))
 
 
 def guardar(X, p, mano):
     """Pone los huesos del arma y del escudo guardados."""
     a = escudos.base(p['arma'])
     if a == 'dos':
-        X['espada'] = comp(X['torso'], transformada(*ESPALDA, mano(-1)))
+        X['espada'] = comp(X['torso'], (hacha.transformada_filo if p['arma'] == 'hacha' else transformada)(*espalda(p['arma']), mano(-1)))
     else:
         X['espada'] = comp(X['raiz' if escudos.es_maza(p['arma']) else 'vaina_d'], transformada(*cadera(p['arma']), mano(-1)))
         X['espada_i'] = comp(X['vaina_i'], transformada(*_espejo(CADERA), mano(1)))
@@ -64,10 +72,22 @@ SACA_DOS = [(0.0, *ESPALDA), (0.3, *ESPALDA), (0.45, (-3.9, -0.9, 16.6), (0.2, -
             (0.58, (-4.5, 1.7, 15.4), (-0.35, -0.75, 0.55)), (0.76, (-1.6, 3.8, 13.2), (-0.55, -0.05, 0.83))]
 
 
+TIRA = 3.4   # lo que sale la hoja por el eje de la vaina antes de apartarse de ella
+
+
+def _por_la_vaina(X, hueso, par):
+    """Los primeros pasos, por DENTRO de la vaina: esta se balancea (colgar) y la hoja tiene que ir con ella."""
+    R = X['torso'][0].T @ X[hueso][0]
+    c = X['torso'][0].T @ (X[hueso][1] - X['torso'][1])
+    hoja = V(par[1]) / np.linalg.norm(par[1])
+    paso = lambda t, k: (t, R @ (V(par[0]) - hoja * k) + c, R @ hoja)
+    return [paso(0.0, 0.0), paso(0.3, 0.0), paso(0.44, TIRA)]
+
+
 def _camino(claves, fin, t, m):
     k = list(claves) + [(1.0, *fin)]
-    q = [V([tramos(t, [(c[0], c[n][j]) for c in k]) for j in range(3)]) for n in (1, 2)]
-    return transformada(q[0], q[1], m)
+    q = [V([tramos(t, [(c[0], c[n][j]) for c in k]) for j in range(3)]) for n in range(1, len(k[0]))]
+    return (hacha.transformada_filo if len(q) == 3 else transformada)(*q, m)
 
 
 def _suave(t, a, b):
@@ -99,28 +119,31 @@ def desenvainar(arma, t, guardia, huesos, mano, puntos, no_pisar, resolver):
     p.update(respira=0.0, giro=0.22 * math.sin(math.pi * _suave(t, 0.0, 0.8)), _ik=True, _ik_escudo=True)
     X = huesos(guardia)
     inv = lambda h: (X['torso'][0].T @ X[h][0], X['torso'][0].T @ (X[h][1] - X['torso'][1]))
-    fin = lambda h, m: ((lambda T: (aplica(T, m), T[0] @ V((0.0, 1.0, 0.0))))(inv(h)))
+    fin = lambda h, m: ((lambda T: (aplica(T, m), T[0] @ V((0.0, 1.0, 0.0))) + ((T[0] @ V((1.0, 0.0, 0.0)),) if arma == 'hacha' else ()))(inv(h)))
     caido = dict(p)
     agarra = lambda n, s, hueso, punto, desde, hasta: (
         resolver(p, huesos, lambda Y: aplica(Y[hueso], punto), lambda Y: aplica(Y['antebrazo_' + n], mano(s)),
                  lambda Y: puntos(Y, s), no_pisar, lado=n, preferido=_angulos(guardia, n) if t > 0.7 or a == 'dos' else ATRAS_CODO),
         _mezclar(p, n, caido, _suave(t, desde, hasta)))
     m = mano(-1)
-    saca = SACA_DOS if a == 'dos' else [(c[0], *cadera(arma)) for c in SACA_UNA[:2]] + SACA_UNA[2:]
+    p['ladea'] = caido['ladea'] = (0.4 if e == 'grande' else 1.0) * _suave(t, 0.28, 0.42) * (1 - _suave(t, 0.55, 0.95))
+    Y = None if a == 'dos' else huesos(dict(p, guardada=True))
+    saca = hacha.SACA if arma == 'hacha' else SACA_DOS if a == 'dos' else _por_la_vaina(Y, 'vaina_d', cadera(arma)) + SACA_UNA[3:]
     if escudos.es_maza(arma):   # sube un poco para soltar la lazada del gancho
         saca = [(0.0, *CADERA_MAZA), (0.3, *CADERA_MAZA), (0.44, (-3.8, 0.9, 9.2), (-0.1, 0.1, -1.0))] + SACA_UNA[3:]
     p['espada_T'] = _camino(saca, fin('espada', m), t, m)
     if a == 'dual':
-        p['espada_i_T'] = _camino([(c[0], *_espejo(c[1:])) for c in SACA_UNA], fin('espada_i', mano(1)), t, mano(1))
+        p['espada_i_T'] = _camino(_por_la_vaina(Y, 'vaina_i', _espejo(CADERA)) + [(c[0], *_espejo(c[1:])) for c in SACA_UNA[3:]], fin('espada_i', mano(1)), t, mano(1))
     if e:
         c0, (c1, g1, i1) = V(ESCUDO_ESPALDA[e]), escudos.GUARDIA[e]
         k = lambda *v: tramos(t, list(zip((0.0, 0.3, 0.55, 0.78, 1.0), v)))
         lado = V((6.1, 0.6, c1[2]))
         p['escudo_T'] = escudos.colocar([k(c0[j], c0[j], lado[j], c1[j] + (0.8 if j == 0 else 0.3 if j == 1 else 0), c1[j]) for j in range(3)],
                                         k(math.pi, math.pi, 1.65, 0.7, g1), i1 * w)
-    agarra('d', -1, 'espada', m, 0.0, 0.28)
+    sube = hacha.COGE * (1 - _suave(t, 0.36, 0.72)) if arma == 'hacha' else 0.0   # la coge por debajo de la cabeza y la mano resbala
+    agarra('d', -1, 'espada', m + V((0.0, sube, 0.0)), 0.0, 0.28)
     if a == 'dos':
-        agarra('i', 1, 'espada', m + V((0.0, -AGARRE_I, 0.0)), 0.55, 0.85)
+        agarra('i', 1, 'espada', m + V((0.0, -agarre(arma), 0.0)), 0.55, 0.85)
     elif a == 'dual':
         agarra('i', 1, 'espada_i', mano(1), 0.0, 0.28)
     elif e:

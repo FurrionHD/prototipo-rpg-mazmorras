@@ -1,0 +1,158 @@
+# ============================================================
+#  personaje_muerte_arma.py -- MORIR EN COMBATE, CON EL ARMA EN LA MANO (21/12, el jefe: "agarrada y que se le caiga de la
+#  mano y caiga el tambien"). La muerte de siempre (personaje_vida.muerte) lleva el arma guardada: esa es la de fuera de pelea.
+#  Esta empieza en guardia, recibe el golpe, se le abren las manos, el arma cae por delante girando, da un rebote pequeño (las
+#  grandes pesan: casi nada) y se queda tumbada a su lado; el se desploma como en la de siempre.
+#  El arma, al soltarse, va EN EL MUNDO (pose 'arma_mundo', el hueso 'espada' sin manos), en la misma escena que el cuerpo.
+#  Por ahora: hacha y mandoble ('dos'). Las demas, despues (el jefe: "empieza por el hacha y el mandoble").
+# ============================================================
+import math
+import numpy as np
+from sdf_comun import aplica, tramos
+
+V = np.array
+ARMAS = ('dos', 'hacha')
+FOTOGRAMAS = 14
+SUELTA = 0.16            # se le abren las manos (el respingo del golpe)
+SUELTA_FIN = 0.3         # los brazos ya van a lo suyo
+CAE = 0.44               # el arma toca el suelo (antes que el: pesa y no la frena nadie)
+REBOTE = {'dos': (0.44, 0.54, 0.35), 'hacha': (0.44, 0.52, 0.25)}   # (desde, hasta, cuanto sube): pesadas, casi nada
+LADO = 2.0               # a cuanto de su mano se queda (medio metro de juego)
+_BRAZOS = ('brazo_', 'codo_', 'abre_', 'gira_', 'adelanta_')
+
+
+def registrar(arma, anims):
+    if arma in ARMAS:
+        anims['muerte_arma'] = (FOTOGRAMAS, anim)
+    else:
+        anims.pop('muerte_arma', None)
+
+
+def _girar(eje, a):
+    eje = eje / max(np.linalg.norm(eje), 1e-9)
+    K = V(((0, -eje[2], eje[1]), (eje[2], 0, -eje[0]), (-eje[1], eje[0], 0)))
+    return np.eye(3) + math.sin(a) * K + (1 - math.cos(a)) * K @ K
+
+
+def _entre(R0, R1, u):
+    """El giro de R0 a R1, la parte u (por el camino corto)."""
+    Rr = R0.T @ R1
+    a = math.acos(max(-1.0, min(1.0, (np.trace(Rr) - 1) / 2)))
+    if a < 1e-6:
+        return R0
+    eje = V((Rr[2, 1] - Rr[1, 2], Rr[0, 2] - Rr[2, 0], Rr[1, 0] - Rr[0, 1]))
+    if np.linalg.norm(eje) < 1e-6:   # media vuelta justa: cualquier eje perpendicular
+        eje = np.linalg.svd(Rr - np.eye(3))[2][-1]
+    return R0 @ _girar(eje, a * u)
+
+
+def _puntos(pj, arma):
+    """Lo que puede tocar el suelo, en el hueso del arma."""
+    import personaje_armas as armas, personaje_hacha as hacha
+    m = pj.MANO(pj.DERECHA)
+    pts = [m + V((0.0, y, 0.0)) for y in np.linspace(-4.4, armas.largo(arma) + 1.5, 12)]
+    if arma == 'hacha':
+        pts += hacha.puntos(m)
+    else:
+        pts += [m + V((x, 0.9, 0.0)) for x in (-1.6, 1.6)]   # la cruz
+    return pts
+
+
+def _al_suelo(pj, arma):
+    """Donde se queda: junto a su mano derecha, por fuera del cuerpo, tumbada (la cara ancha al cielo)."""
+    import personaje_hacha as hacha
+    fin = pj.ANIMS['muerte'][1](1.0)
+    X = pj.huesos(fin)
+    mano = aplica(X['antebrazo_d'], pj.MANO(pj.DERECHA))
+    cadera = aplica(X['raiz'], V((0.0, 0.0, 8.0)))
+    cabeza = aplica(X['cabeza'], V((0.0, 0.2, 17.6)))
+    largo = cabeza - cadera; largo[2] = 0.0; largo /= np.linalg.norm(largo)
+    fuera = mano - cadera; fuera[2] = 0.0; fuera -= (fuera @ largo) * largo; fuera /= max(np.linalg.norm(fuera), 1e-6)
+    puno = mano + fuera * LADO
+    hoja = largo * 0.8 + fuera * 0.6            # la hoja, hacia la cabeza y algo hacia fuera (mas, y se salia del lienzo)
+    m = pj.MANO(pj.DERECHA)
+    if arma == 'hacha':
+        R, T = hacha.transformada_filo(puno, hoja, np.cross(hoja, V((0.0, 0.0, 1.0))), m)
+    else:
+        y = hoja / np.linalg.norm(hoja); z = V((0.0, 0.0, 1.0)); R = np.stack([np.cross(y, z), y, z], axis=1)
+        T = puno - R @ m
+    bajo = min((R @ q + T)[2] for q in _puntos(pj, arma))
+    return R, T + V((0.0, 0.0, 0.15 - bajo))
+
+
+def _en_mano(pj, arma):
+    """El arma y los brazos justo al soltarla (la guardia con el respingo)."""
+    p = _pose_golpe(pj, arma, SUELTA)
+    X = pj.huesos(p)   # (agarrar deja en p los brazos del agarre)
+    return X['espada'], {k: v for k, v in p.items() if k.startswith(_BRAZOS) or k.startswith('muneca')}
+
+
+def _pose_golpe(pj, arma, t):
+    import personaje_hacha as hacha, personaje_mandoble as mandoble
+    guardia = (hacha if arma == 'hacha' else mandoble).guardia(pj.MANO(pj.DERECHA))
+    return pj.vida.posar(pj.POSE(**dict(pj.vida.muerte(t), **guardia)), pj._huesos_base)
+
+
+_CACHE = {}
+
+
+def anim(t):
+    import personaje_prueba_sdf as pj
+    arma = pj.ARMA
+    if t <= SUELTA:
+        return _pose_golpe(pj, arma, t)
+    if arma not in _CACHE:
+        _CACHE[arma] = (_en_mano(pj, arma), _al_suelo(pj, arma))
+    ((R0, T0), brazos), (R1, T1) = _CACHE[arma]
+    p = pj.POSE(**pj.vida.muerte(t))
+    # LOS BRAZOS, del agarre a los de caer
+    s = min(1.0, (t - SUELTA) / (SUELTA_FIN - SUELTA)); s = s * s * (3 - 2 * s)
+    for k, v in brazos.items():
+        p[k] = v * (1 - s) + p.get(k, 0.0) * s
+    p['_ik'] = True   # nada de agarrar: el arma ya no esta en las manos
+    # EL ARMA: cae (la gravedad: lenta al salir, rapida al llegar) girando hasta quedar tumbada; un rebote pequeño
+    u = min(1.0, (t - SUELTA) / (CAE - SUELTA))
+    T = T0 * (1 - u * u) + T1 * u * u
+    T[2] += 2.2 * u * (1 - u)                      # se le escapa un poco hacia arriba antes de caer
+    R = _entre(R0, R1, 1 - (1 - u) ** 1.5)
+    a, b, h = REBOTE[arma]
+    if a < t < b:
+        k = (t - a) / (b - a)
+        T = T + V((0.0, 0.0, h * math.sin(math.pi * k)))
+        R = _girar(R1[:, 1], 0.12 * math.sin(math.pi * k)) @ R1   # se mece un poco sobre el mango
+    p['arma_mundo'] = (R, T)
+    p['arma_quieta'] = u * u * (3 - 2 * u)   # de seguir su giro (en las manos) a quedarse quieta (en el suelo): por_direccion
+    return pj.vida.posar(p, pj._huesos_base)
+
+
+SIGNO = 1.0
+
+
+def por_direccion(pose, d):
+    """AL CAER SE PONE DE PERFIL (vida.de_perfil: la camara salta de 45 en 45) y lo que hay en el suelo giraria con el: el
+    hacha ya caida pegaba un brinco. Lo que se suelta va pasando, del giro de el (en las manos) al de la vista final (en el
+    suelo): asi se queda quieta donde cae. Lo llaman personaje_prueba_sdf.fotograma y personaje_gpu, con la direccion."""
+    if pose.get('arma_mundo') is None or not pose.get('perfil'):
+        return pose
+    import personaje_vida as vida
+    from sdf_comun import rz
+    k = vida.de_perfil(d, pose['perfil']) - vida.de_perfil(d, 1.0)
+    if not k:
+        return pose
+    Rz = rz(SIGNO * k * math.pi / 4 * pose.get('arma_quieta', 1.0))
+    R, T = pose['arma_mundo']
+    return dict(pose, arma_mundo=(Rz @ R, Rz @ T))
+
+
+def sin_hundir(p, huesos):
+    """LA MUERTE DE SIEMPRE (arma guardada): tumbado boca arriba, el mandoble de la espalda se metia en el suelo (hasta 2,7).
+    Se queda tendido ENCIMA de su arma: el cuerpo sube lo justo (clavarse un poco, hasta 0,6, se deja)."""
+    import personaje_prueba_sdf as pj
+    import personaje_armas as armas, personaje_hacha as hacha
+    X = huesos(p)
+    m = pj.MANO(pj.DERECHA)
+    pts = hacha.puntos(m) if p['arma'] == 'hacha' else [m + V((0.0, y, 0.0)) for y in (-2.0, armas.largo(p['arma']) + 1.3)]
+    bajo = min(aplica(X['espada'], q)[2] for q in pts)
+    if bajo < -0.6:
+        p['sube'] += -0.6 - bajo
+    return p

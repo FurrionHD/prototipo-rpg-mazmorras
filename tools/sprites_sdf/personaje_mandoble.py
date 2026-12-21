@@ -10,8 +10,10 @@
 #  acaba abajo a la IZQUIERDA; despues vuelve a la guardia pasando por en medio (sin saltos).
 #  Ejes: +X es la izquierda del muñeco, +Y delante (la cara), +Z arriba.
 # ============================================================
+import sys
 import numpy as np
 from sdf_comun import tramos
+import personaje_hacha as hacha
 
 V = np.array
 AGARRE_I = 1.6    # la mano izquierda, tanto por debajo de la derecha en el puño (chibi: las manos juntas)
@@ -26,12 +28,17 @@ TAJO = [
     (0.30, (-1.7, 2.9, 14.0), (-0.7, -0.45, 0.6), 0.45, -0.1, -0.1),     # cargada: alto, detras del hombro derecho
     (0.44, (-1.0, 4.2, 12.8), (-0.35, 0.3, 0.89), 0.2, 0.05, -0.3),     # arranca: la hoja se pone casi VERTICAL
     (0.56, (0.2, 4.6, 10.6), (0.25, 0.85, -0.45), -0.25, 0.28, -0.7),    # el golpe: baja por delante (de arriba abajo)
-    (0.70, (0.1, 4.3, 10.0), (0.35, 0.6, -0.72), -0.35, 0.3, -0.65),     # acaba abajo, un poco a la izquierda
+    (0.70, (0.1, 4.5, 10.7), (0.35, 0.78, -0.45), -0.35, 0.3, -0.65),    # acaba abajo, un poco a la izquierda (21/12: mas abajo, la punta se metia en el suelo)
     (0.86, (0.0, 4.5, 10.8), (0.05, 0.75, 0.3), -0.2, 0.12, -0.45),      # vuelve por en medio
     (1.00, GUARDIA[0], GUARDIA[1], 0.0, 0.0, -0.35),
 ]
 CLAVES_PASO = [0.0, 0.3, 0.5, 0.7, 1.0]
 
+
+
+def agarre(arma):
+    """Lo que baja la mano izquierda por el mango."""
+    return hacha.AGARRE if arma == 'hacha' else AGARRE_I
 
 
 def transformada(puno, hoja, m):
@@ -80,11 +87,12 @@ def agarrar(p, huesos, mano, puntos_brazo, no_pisar, resolver, aplica):
     """Las dos manos al puño: la derecha a la mano de reposo del arma, la izquierda AGARRE_I mas abajo en el puño. Parten
     de la postura de guardia (sin espasmos de un fotograma a otro)."""
     m = mano(-1)
-    obj_i = lambda X: aplica(X['espada'], m + V((0.0, -AGARRE_I, 0.0)))
+    baja = V((0.0, -agarre(p['arma']), 0.0)); d = V((0.0, -p.get('desliza', 0.0), 0.0))   # desliza: cogida mas hacia el final del mango
+    obj_i = lambda X: aplica(X['espada'], m + baja + d)
     base = {k: v for k, v in p.items() if k not in ('espada_T', 'giro', 'inclina', 'sube')}
-    base.update(guardia(m), giro=0.0, inclina=0.0, sube=-0.35)
-    ref = referencia('dos', base, huesos, mano, puntos_brazo, no_pisar, resolver, aplica, obj_i)
-    resolver(p, huesos, lambda X: aplica(X['espada'], m), lambda X: aplica(X['antebrazo_d'], mano(-1)),
+    base.update((hacha if p['arma'] == 'hacha' else sys.modules[__name__]).guardia(m), giro=0.0, inclina=0.0, sube=-0.35)
+    ref = referencia(p['arma'], base, huesos, mano, puntos_brazo, no_pisar, resolver, aplica, lambda X: aplica(X['espada'], m + baja))
+    resolver(p, huesos, lambda X: aplica(X['espada'], m + d), lambda X: aplica(X['antebrazo_d'], mano(-1)),
              lambda X: puntos_brazo(X, -1), no_pisar, lado='d', preferido=ref['d'])
     resolver(p, huesos, obj_i, lambda X: aplica(X['antebrazo_i'], mano(1)), lambda X: puntos_brazo(X, 1), no_pisar,
              lado='i', preferido=ref['i'])

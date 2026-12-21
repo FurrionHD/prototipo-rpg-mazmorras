@@ -38,6 +38,7 @@ const CRUJE := 4.6                    # grietas del capullo y del numero, a la v
 const BRILLO := 5.4                    # se pone blanco justo antes (asi las grietas se ven en el oro)
 const ESTALLA := 5.5
 const BAJA := 6.3
+const ACERCA := [SUBE - 0.2, 0.6]       # la camara se acerca poco a poco (21/12, el jefe: "no hay zoom, es pum directo"): desde cuando y cuanto
 const FUNDE := 6.4                    # las runas se apagan; la camara vuelve
 const FIN := 7.6                       # (el del que sube acaba en negro, con la camara encima de el)
 const SONIDO_T := ESTALLA - 4.855     # (18/12) la mezcla 21 (con coro y musica; tools/audio/mezclar_subida_pueblo.py): preparada, su estallido cae a 4,855 s
@@ -67,7 +68,6 @@ var _runas: Node2D
 var _cam: Camera2D
 var _z0 := Vector2.ONE
 var _off0 := Vector2.ZERO
-var _corte: int = -1                  # el plano de la camara ahora (para reset_smoothing en cada corte)
 var _anda: Array = []                 # [cuerpo, mu, base, desde, mira, el_actor]
 var _pose: String = ""
 var _rng := RandomNumberGenerator.new()
@@ -390,13 +390,11 @@ func _poner() -> void:
 		var off := Vector2(0, -14)
 		if _t < ANDA:
 			z = _z0 * lerpf(1.0, 1.3, _t / ANDA)
-		elif _t < SUBE:
-			z = _z0 * 1.3
-			plano = 1
 		elif _t < ESTALLA:
-			z = _z0 * 2.1
-			off = Vector2(0, -30)
-			plano = 2
+			var c: float = smoothstep(0.0, 1.0, (_t - float(ACERCA[0])) / float(ACERCA[1]))
+			z = _z0 * lerpf(1.3, 2.1, c)
+			off = Vector2(0, lerpf(-14.0, -30.0, c))
+			plano = 1 if _t < SUBE else 2
 		elif _t < FUNDE:
 			# (18/12, el jefe: "se le quita el zoom en el momento mas importante, cuando explota la crisalida") sigue cerca,
 			# con un golpe de zoom al reventar que se asienta
@@ -422,10 +420,6 @@ func _poner() -> void:
 			_negro.queue_redraw()
 		if _oscuro > 0.0:
 			_mu.z_index = Game.Z_ENCIMA_PERSONAJES + 20
-		if plano != _corte:
-			if plano == 2:
-				_cam.reset_smoothing()
-			_corte = plano
 
 
 func _acabar() -> void:

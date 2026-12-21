@@ -1,0 +1,34 @@
+# ============================================================
+#  personaje_habilidades.py -- QUE MODULO LLEVA LAS HABILIDADES DE CADA ARMA (21/12). Cada arma tiene el suyo, y aqui solo se
+#  apuntan: el modulo da CLAVES/FOTOGRAMAS (cuantos), MS (ms por fotograma), SE_QUEDAN y pose(nombre, t, POSE, mano).
+# ============================================================
+import personaje_mandoble_hab as mandoble_hab
+import personaje_hacha_hab as hacha_hab
+import personaje_vida as vida
+
+DE = {'dos': mandoble_hab, 'hacha': hacha_hab}
+MS = {}
+SE_QUEDAN = ()
+for _m in DE.values():
+    MS.update(_m.MS)
+    SE_QUEDAN += _m.SE_QUEDAN
+TODAS = {n for m in DE.values() for n in m.FOTOGRAMAS} - {'atacar'}   # el basico lo tienen todas
+
+# De los golpes genericos (personaje_golpes.py, personaje_cortes.py), SOLO los que son de una habilidad de esa arma en el juego (el
+# jefe: "las animaciones que no existan en el arma, borralas"). Los demas se quedan como piezas para montar las que falten.
+GENERICOS = {'daga': ('estocada', 'rafaga'), 'dagas': ('rafaga',), 'estoque': ('estocada', 'honda', 'pinchazo', 'finta')}
+
+
+def reales(arma, anims, genericos):
+    """Quita de 'anims' los golpes genericos que esa arma no tiene."""
+    for n in [n for n in anims if (n in genericos or n.startswith('corte_')) and n not in GENERICOS.get(arma, ()) and n not in TODAS]:
+        anims.pop(n)
+
+
+def anims(arma, POSE, mano, huesos_base):
+    m = DE.get(arma)
+    if m is None:
+        return {}
+    # posar y no apoyar: hay rodillas en tierra
+    hace = lambda n: lambda t: vida.posar(m.pose(n, t, POSE, mano(-1)), huesos_base)
+    return {n: (f, hace(n)) for n, f in m.FOTOGRAMAS.items()}

@@ -8,7 +8,7 @@
 #  La correa y el cinturon se ciñen a lo que haya debajo (piel, ropa o armadura): miden la superficie de esas piezas.
 # ============================================================
 import numpy as np
-from sdf_comun import sd_cono, sd_elipsoide, sd_caja
+from sdf_comun import sd_cono, sd_elipsoide, sd_caja, SONDA
 import personaje_envainar as envainar
 import personaje_escudo as escudos
 import personaje_arco as arco
@@ -29,12 +29,15 @@ def _u(v):
 
 def _cinta(e, hueso, punto, normal, ancho, grueso, mat, grupo, cuales):
     """Una correa ceñida: lo que esta a 'grueso' de la superficie de esas piezas y dentro de una rodaja del plano."""
-    base = [x[0] for x in e.L if cuales(x)]
+    idx = tuple(i for i, x in enumerate(e.L) if cuales(x))
+    base = [e.L[i][0] for i in idx]
     if not base:
         return
     q, n = V(punto, dtype=float), _u(normal)
 
     def f(P):
+        if P is SONDA:   # (21/12) la grafica: sale de las distancias de sus piezas (sdf_gpu_personaje.cintas)
+            return ('cinta', q, n, grueso, ancho, idx)
         d = np.minimum.reduce([g(P) for g in base])
         return np.maximum(d - grueso, np.abs((P - q) @ n) - ancho) * 0.9
     e.add(f, mat, 0.0, grupo, hueso)
@@ -67,13 +70,14 @@ def _gancho(e):
         e.add(lambda P, a=V(p), b=V(q): sd_cono(P, a, b, 0.3, 0.26), 'hierro_g', 0.0, 'gancho', 'raiz')
 
 
-def _soporte(e):
-    puno, hoja = envainar.ESPALDA
+def _soporte(e, arma):
+    puno, hoja = envainar.espalda(arma)[:2]
+    placa, horquillas = (1.6, (-0.4, 3.6)) if arma == 'hacha' else (4.6, (2.6, 6.6))
     a, d = V(puno), _u(hoja)
     w = _u(np.cross(d, (0.0, 1.0, 0.0)))    # hacia los lados de la hoja
     caja = lambda c, m, mat: e.add(lambda P: sd_caja(P, c, (w, np.cross(d, w), d), m, 0.25), mat, 0.0, 'soporte', 'torso')
-    caja(a + d * 4.6 + V((0, 1.15, 0)), (1.0, 0.45, 2.9), 'correa')   # la placa de cuero, entre la hoja y la espalda
-    for k in (2.6, 6.6):   # las dos horquillas: la hoja pasa entre sus puntas
+    caja(a + d * placa + V((0, 1.15, 0)), (1.0, 0.45, 2.9), 'correa')   # la placa de cuero, entre la hoja y la espalda
+    for k in horquillas:   # las dos horquillas: la hoja pasa entre sus puntas
         for s in (1, -1):
             c = a + d * k
             p, q = c + w * 0.7 * s + V((0, 1.1, 0)), c + w * 1.3 * s + V((0, -0.2, 0))
@@ -91,7 +95,7 @@ def poner(e, arma):
         _cinta(e, 'torso', (0.0, 0.0, 11.1), (0.73, 0.0, 0.68), 0.42, 0.3, 'correa', 'bandolera',
                lambda x: x[5] == 'torso' and x[2] not in ('pelo', 'cabeza') and not x[1].startswith('pelo'))
     if a == 'dos':
-        _soporte(e)
+        _soporte(e, arma)
         return
     if a == 'arco':
         arco.carcaj(e)

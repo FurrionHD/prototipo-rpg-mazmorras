@@ -63,7 +63,7 @@ def _ventana(dibujo, n):
     return max(range(w - n + 1), key=lambda a: (sum(vale(i) for i in range(a, a + n)), -abs(a - (w - n) / 2.0)))
 
 
-def _rasgo(px, piel, mo, Xc, dir_i, dibujo, x0, z0, col, ojo=False, a_mano=False, suave=False, ve_desde=0.12):
+def _rasgo(px, piel, mo, Xc, dir_i, dibujo, x0, z0, col, ojo=False, a_mano=False, suave=False, ve_desde=0.12, sitio=None):
     ca, sa = giro_de(dir_i)
     ancho, alto = len(dibujo[0]), len(dibujo)
     pts = []
@@ -91,6 +91,8 @@ def _rasgo(px, piel, mo, Xc, dir_i, dibujo, x0, z0, col, ojo=False, a_mano=False
     if ojo and fuera and 0 <= fila < px.shape[0] and piel[fila].any():
         cols = np.where(piel[fila])[0]
         izq = min(izq, int(cols.max()) - n) if fuera > 0 else max(izq, int(cols.min()) + 1)
+    if sitio is not None:
+        izq = sitio[0]
     for k in range(n):
         x = izq + k
         u = xs[0] + (xs[-1] - xs[0]) * (k / (n - 1.0) if n > 1 else 0.5)
@@ -101,7 +103,7 @@ def _rasgo(px, piel, mo, Xc, dir_i, dibujo, x0, z0, col, ojo=False, a_mano=False
             if dir_i == 1 and not a_mano:
                 # el del fondo, estrechado a dos columnas, tambien con su escalon; los que YA son de dos (chibi) van rectos
                 sube = int(k >= n / 2.0) if suave else k if n == 2 and ancho > 2 else int(round(SUBE_OJO * (k - (n - 1) / 2.0)))
-            y0 = int(round(ys.mean() - alto / 2.0)) - sube
+            y0 = (int(round(ys.mean() - alto / 2.0)) if sitio is None else sitio[1]) - sube
         else:
             i = int(ve[np.argmin(np.abs(xs - u))])
             y0 = int(round(np.interp(u, xs, ys) - alto / 2.0))
@@ -109,6 +111,17 @@ def _rasgo(px, piel, mo, Xc, dir_i, dibujo, x0, z0, col, ojo=False, a_mano=False
             ch, y = dibujo[j][i], y0 + j
             if ch in col and 0 <= x < px.shape[1] and 0 <= y < px.shape[0] and piel[y, x]:
                 px[y, x, :3] = [int(c * 255) for c in col[ch]]
+
+
+def _pareja(mo, Xc, ancho, alto):
+    """DE FRENTE los dos ojos van en PAREJA: a la distancia de siempre y a la misma altura (el jefe: "le da una embolia en el ojo y
+    se le desplaza"): redondeados cada uno por su lado, con la cabeza un pelo ladeada uno se iba y el otro bajaba."""
+    c = [a_pantalla(mo, aplica(Xc, cabeza.superficie(s * OJO[0], OJO[1])[0]), 0) for s in (-1, 1)]
+    sep = int(round(2 * OJO[0] * mo.ppu))
+    izq = int(round((c[0][0] + c[1][0]) / 2.0 - (sep + ancho) / 2.0 - 0.01))
+    y = int(round((c[0][1] + c[1][1]) / 2.0 - alto / 2.0))
+    cae = int(round((c[1][1] - c[0][1]) / 2.0))   # solo si la cabeza se ladea de verdad
+    return {-1: (izq, y - cae), 1: (izq + sep, y + cae)}
 
 
 def estampar(img, mo, X, dir_i, ojos='chibi', boca='recta', iris=(0.28, 0.48, 0.80)):
@@ -135,7 +148,8 @@ def estampar(img, mo, X, dir_i, ojos='chibi', boca='recta', iris=(0.28, 0.48, 0.
         mano = dir_i == 2 or (dir_i == 1 and ojos in DE_LADO)
         if mano:
             dib = _canto(ojos) if dir_i == 2 else DE_LADO[ojos][1 if lado == lejos else 0]
-        _rasgo(px, piel, mo, X['cabeza'], dir_i, dib, lado * x, OJO[1], col, True, mano, ojos in SUAVES)
+        _rasgo(px, piel, mo, X['cabeza'], dir_i, dib, lado * x, OJO[1], col, True, mano, ojos in SUAVES,
+               sitio=_pareja(mo, X['cabeza'], len(dib[0]), len(dib))[lado] if dir_i == 0 else None)
     if boca and dir_i in (2, 6):
         # DE PERFIL solo se ve la comisura de este lado: un pixel (la boca entera caia encima de la nariz)
         _rasgo(px, piel, mo, X['cabeza'], dir_i, ['B'], -0.75 if dir_i == 2 else 0.75, BOCA[1] - 0.2, col, ve_desde=-1.0)

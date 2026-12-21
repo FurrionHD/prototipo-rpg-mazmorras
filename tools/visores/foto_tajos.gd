@@ -1,0 +1,122 @@
+# foto_tajos.gd -- LOS EFECTOS DE LOS GESTOS NUEVOS, en lienzo transparente (21/12). Los pone encima del personaje
+# tools/sprites_sdf/personaje_efectos.py, que es quien da el camino de la hoja (camino.json). Las 8 direcciones a la vez y dos
+# fotos por fotograma: lo que va por detras del personaje y lo que va por delante.
+#   TAJOS=hacha_hachazo,dos_segar python tools/fuera_de_pantalla.py 100 <log> --path . res://tools/visores/foto_tajos.tscn
+extends Node2D
+
+const TAJO := preload("res://scripts/fx/tajo_hoja.gd")
+const CARPETA := "res://tools/salida/sdf/efectos/"
+const CELDA := 1.15
+const LADO := 340
+const PX := 2   # pixeles por celda en la foto
+const DIRS := [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(1, -1), Vector2(0, -1), Vector2(-1, -1), Vector2(-1, 0), Vector2(-1, 1)]
+
+var _vista: SubViewport
+var _mundo: Node2D
+
+
+func _ready() -> void:
+	_vista = SubViewport.new()
+	_vista.size = Vector2i(LADO * 4, LADO * 2) * PX
+	_vista.transparent_bg = true
+	_vista.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(_vista)
+	_mundo = Node2D.new()
+	_vista.add_child(_mundo)
+	var cam := Camera2D.new()
+	cam.zoom = Vector2.ONE * float(PX) / CELDA
+	cam.position = Vector2(LADO * 2, LADO) * CELDA
+	_mundo.add_child(cam)
+	cam.make_current()
+	_correr.call_deferred()
+
+
+func _correr() -> void:
+	CapaPixel.de_vista(_vista)
+	for _i in 5:
+		await get_tree().process_frame
+	var pedidos: PackedStringArray = OS.get_environment("TAJOS").split(",", false)
+	for g in JSON.parse_string(FileAccess.get_file_as_string(CARPETA + "camino.json")):
+		if pedidos.is_empty() or String(g["nombre"]) in pedidos:
+			await _gesto(g)
+	print("FOTOS HECHAS")
+	get_tree().quit(0)
+
+
+func _v3(l: Array) -> Array:
+	return l.map(func(q): return Vector3(q[0], q[1], q[2]))
+
+
+func _gesto(g: Dictionary) -> void:
+	var tajos: Array = []
+	var suelos: Array = []
+	var cortes: Array = []
+	var viento: bool = OS.get_environment("VIENTO") == "1"   # solo para mirarlo
+	for c in g["cortes"]:
+		cortes.append({"t": c["t"], "f": _v3(c["f"]), "d": _v3(c["d"]), "hacha": c["hacha"], "golpes": c["golpes"], "cola": c["cola"]})
+	for d in 8:
+		var yo: Vector2 = (Vector2(d % 4, d / 4) + Vector2(0.5, 0.5)) * float(LADO) * CELDA
+		var dir: Vector2 = (DIRS[d] as Vector2).normalized()
+		if not cortes.is_empty():
+			var sitio := Node2D.new()
+			sitio.position = yo
+			_mundo.add_child(sitio)
+			if viento:   # el set Filo de aire: la misma, alargada y de viento, detras
+				CapaPixel.tinte = CapaPixel.TINTE_VIENTO
+				var largos: Array = cortes.map(func(c): return c.merged({"f": (c["f"] as Array).map(func(p): return Vector3(p.x * 1.3, p.y * 1.3, p.z))}, true))
+				var tv: Node2D = TAJO.poner(sitio, dir, largos)
+				CapaPixel.tinte = Color.WHITE
+				tv.mover_solo = false
+				tajos.append(tv)
+			var t: Node2D = TAJO.poner(sitio, dir, cortes)
+			t.mover_solo = false
+			tajos.append(t)
+		if g["suelo"] != null:
+			var s: Dictionary = g["suelo"]
+			var m: Array = s["med"]
+			var f: CombatFormas.Forma = CombatFormas.linea(yo, dir, m[0], m[1]) if s["forma"] == "linea" else CombatFormas.cono(yo, dir, m[0], m[1])
+			if float(m[2]) > 0.0:
+				f.ancho_fin = m[2]
+			var n: Node2D = SueloRoto.lanzar(_mundo, f, SueloRoto.Tipo[s["tipo"]], 1234)
+			n.set_process(false)
+			suelos.append(n)
+	for _i in 2:
+		await get_tree().process_frame
+	var todos: Array = tajos + suelos
+	for i in int(g["n"]):
+		var t: float = float(i) * float(g["ms"]) / 1000.0
+		for x in tajos:
+			x._t = t
+		for x in suelos:
+			var s: Dictionary = g["suelo"]
+			# el tajo del juego sale a su velocidad: se estira a lo que tarda la hoja nueva y, al acabar, sigue a la suya
+			var tr: float = t - float(s["t"])
+			var k: float = float(s["estira"])
+			x._t = minf(tr / k, 0.12) + maxf(tr - 0.12 * k, 0.0) if k > 1.0 else tr + (HachaAire.T_CAE if s["tipo"] == "HENDEDURA" else 0.0)
+		for capa in ["atras", "delante"]:
+			for x in todos:
+				# aun no ha salido o ya se ha ido: el juego lo habria borrado
+				x.visible = x._t >= 0.0 and (not x.has_method("duracion") or x._t < x.duracion())
+				_enseñar(x, capa == "atras")
+				if capa == "delante" and g["suelo"] != null and g["suelo"]["tipo"] == "HENDEDURA" and x in suelos and x._t < 0.21:
+					x._delante.self_modulate.a = 0.0   # su caida de antes: ahora la pinta el tajo que sigue al hacha
+			await get_tree().process_frame   # dos: el lienzo del pixel va un fotograma por detras
+			await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			var im: Image = _vista.get_texture().get_image()
+			im.resize(LADO * 4, LADO * 2, Image.INTERPOLATE_NEAREST)
+			im.save_png(CARPETA + ("viento_" if viento else "") + "%s_%s_%02d.png" % [g["nombre"], capa, i])
+	for x in todos:
+		x.queue_free()
+	print(g["nombre"])
+	await get_tree().process_frame
+
+
+# De un efecto (y lo que cuelga de el), solo lo que va por debajo del personaje, o solo lo que va por encima.
+func _enseñar(n: Node, abajo: bool) -> void:
+	if n is CanvasItem:
+		var ci := n as CanvasItem
+		ci.self_modulate.a = 1.0 if (ci.z_index < Game.Z_PERSONAJES) == abajo else 0.0
+		ci.queue_redraw()
+	for h in n.get_children():
+		_enseñar(h, abajo)

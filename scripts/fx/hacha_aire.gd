@@ -63,6 +63,8 @@ var _dir: Vector2 = Vector2.RIGHT
 var _polvo: Array = []
 var _barridos: Array = []   # Carniceria: {alto, r, giro, abre, tajo_a, tajo_b}
 var _raja: PackedVector2Array = PackedVector2Array()
+var _rj = null   # la raja de la Hendedura (raja_suelo.gd)
+const RAJA := preload("res://scripts/fx/raja_suelo.gd")
 var _piedras: Array = []
 var _capa_ojos: Node2D = null
 var _muneco: Node2D = null   # el de quien mira (MunecoJugador), para sus ojos
@@ -170,12 +172,9 @@ func _ready() -> void:
 			# La raja: una linea quebrada de donde cae el hacha hasta el final de la huella.
 			var ini: Vector2 = _centro + _dir * forma.radio * 0.18
 			var fin: Vector2 = _centro + _dir * forma.radio * 0.98
-			var nor: Vector2 = _dir.orthogonal()
-			var n: int = 16
-			for i in n + 1:
-				var s: float = float(i) / float(n)
-				var lado: float = 0.0 if i == 0 or i == n else _rng.randf_range(-1.0, 1.0) * forma.ancho * 0.1
-				_raja.append(ini.lerp(fin, s) + nor * lado)
+			_rj = RAJA.new()   # (21/12) la grieta de verdad, en raja_suelo.gd
+			_rj.preparar(_rng, ini, fin, forma.ancho)
+			_raja = _rj.tronco
 			for i in 4:
 				_piedras.append({"v": Vector2(_rng.randf_range(-25.0, 25.0), _rng.randf_range(-25.0, 25.0)) + _dir * 20.0,
 					"vz": _rng.randf_range(40.0, 70.0), "tam": _rng.randf_range(1.4, 2.4)})
@@ -221,7 +220,7 @@ func _draw() -> void:
 			var izq: float = _dir.angle() - mitad
 			var s: float = clampf(_t / T_BRUTAL, 0.0, 1.0)
 			var hasta: float = lerpf(izq, izq + 2.0 * mitad, s * s)
-			_tajo_arco(izq, hasta, forma.radio * 0.82, 2.2, _alfa_suelo(_t - T_BRUTAL))
+			_tajo_arco(izq, hasta, forma.radio * 0.82, 2.2, _alfa_suelo(maxf(_t - T_BRUTAL, 0.0)))
 			for p in _polvo:
 				var tp: float = _t - float(p["t0"])
 				if tp < 0.0 or tp > 0.5:
@@ -299,38 +298,11 @@ func _dibujar_raja() -> void:
 	var tr: float = _t - T_CAE
 	if tr < 0.0:
 		return
-	var alfa: float = _alfa_suelo(tr - T_RAJA)
+	var alfa: float = _alfa_suelo(maxf(tr - T_RAJA, 0.0))   # (21/12) sin el maxf no se veia correr: salia entera al llegar
 	if alfa <= 0.0:
 		return
-	var frente: float = clampf(tr / T_RAJA, 0.0, 1.0)
 	var n: int = _raja.size() - 1
-	var w_max: float = maxf(forma.ancho, 8.0) * 0.4
-	for i in n:
-		var s0: float = float(i) / float(n)
-		var s1: float = float(i + 1) / float(n)
-		if s0 >= frente:
-			break
-		var p0: Vector2 = _raja[i]
-		var p1: Vector2 = _raja[i + 1] if s1 <= frente else _raja[i].lerp(_raja[i + 1], (frente - s0) / (s1 - s0))
-		# Cuanto se ha abierto este trozo: le llega el frente en s*T_RAJA y tarda 0,12 en abrirse.
-		var abre0: float = clampf((tr - s0 * T_RAJA) / 0.12, 0.0, 1.0)
-		var abre1: float = clampf((tr - s1 * T_RAJA) / 0.12, 0.0, 1.0)
-		var w0: float = w_max * (1.0 - 0.55 * s0) * (0.25 + 0.75 * abre0)
-		var w1: float = w_max * (1.0 - 0.55 * s1) * (0.25 + 0.75 * abre1)
-		var d: Vector2 = (p1 - p0).normalized().orthogonal() if p1.distance_squared_to(p0) > 0.001 else _dir.orthogonal()
-		# Los dos LABIOS (claros, difuminados hacia fuera) y el hueco oscuro entre ellos.
-		var cl := Color(LABIO, 0.55 * alfa)
-		var trc := Color(LABIO, 0.0)
-		for lado in [1.0, -1.0]:
-			draw_primitive(PackedVector2Array([p0 + d * w0 * 0.5 * lado, p1 + d * w1 * 0.5 * lado, p1 + d * (w1 * 0.5 + 2.2) * lado]),
-				PackedColorArray([cl, cl, trc]), PackedVector2Array())
-			draw_primitive(PackedVector2Array([p0 + d * w0 * 0.5 * lado, p1 + d * (w1 * 0.5 + 2.2) * lado, p0 + d * (w0 * 0.5 + 2.2) * lado]),
-				PackedColorArray([cl, trc, trc]), PackedVector2Array())
-		var co := Color(OSCURO, 0.9 * alfa)
-		draw_primitive(PackedVector2Array([p0 + d * w0 * 0.5, p1 + d * w1 * 0.5, p1 - d * w1 * 0.5]),
-			PackedColorArray([co, co, co]), PackedVector2Array())
-		draw_primitive(PackedVector2Array([p0 + d * w0 * 0.5, p1 - d * w1 * 0.5, p0 - d * w0 * 0.5]),
-			PackedColorArray([co, co, co]), PackedVector2Array())
+	_rj.pintar(self, tr, T_RAJA, alfa, maxf(forma.ancho, 8.0) * 0.55)
 	# Donde cae el hacha, un golpe de polvo.
 	var tc: float = tr
 	if tc < 0.45:

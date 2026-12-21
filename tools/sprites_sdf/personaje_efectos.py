@@ -1,0 +1,186 @@
+# ============================================================
+#  personaje_efectos.py -- LOS EFECTOS SOBRE LOS GESTOS (21/12, el jefe: "puedes poner los efectos visuales en los gifs... deja
+#  sin efecto y con efecto"). El personaje lo pinta el SDF y los efectos los pinta EL JUEGO (tools/visores/foto_tajos.tscn, en
+#  un lienzo transparente): el tajo, scripts/fx/tajo_hoja.gd por el camino real de la hoja; el suelo, los de siempre.
+#    1. python personaje_efectos.py camino            -> tools/salida/sdf/efectos/camino.json
+#    2. godot tools/visores/foto_tajos.tscn           -> tools/salida/sdf/efectos/<arma>_<anim>_<atras|delante>_<fot>.png
+#    3. python personaje_efectos.py juntar [arma:anim]   ('limpio' en vez de 'juntar': sin los efectos del juego, a la carpeta del arma)
+#    -> tools/salida/sdf/personajes/<arma>/con_efecto/<anim>.gif
+# ============================================================
+import json, math, os, sys
+import numpy as np
+from concurrent.futures import ProcessPoolExecutor
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from personaje_laminas import SALIDA, FONDO, MS as MS_LAMINA
+
+V = np.array
+AQUI = os.path.join(os.path.dirname(os.path.dirname(SALIDA)), 'efectos', '')
+CELDA = 1.15   # unidades del juego por pixel del sprite
+LADO = 340     # celdas de cada direccion en la foto
+PAD = 60       # y alrededor, para lo que llega mas lejos (el hacha del Desgarro)
+
+# (fotograma de salida, de llegada, el del golpe), y hasta donde llega el tajo (unidades del juego: el radio de su ficha)
+_seg = lambda n: [(7.2 + 12 * i, 12.6 + 12 * i, 10 + 12 * i) for i in range(n)]
+_car = lambda n, u=False: [(6.2 + 11 * i + (4 if u and i == n - 1 else 0), 10 + 11 * i + (4 if u and i == n - 1 else 0), 9 + 11 * i + (4 if u and i == n - 1 else 0)) for i in range(n)]
+TAJOS = {
+    'dos': {'atacar': ([(4.2, 7.4, 6)], 50), 'devastador': ([(6.1, 9, 8.6)], 62), 'verdugo': ([], 0), 'segar': (_seg(2), 74), 'segar_3': (_seg(3), 74),
+            'molinete': ([(8, 40, 24)], 69), 'molinete_3': ([(8, 56, 24)], 69), 'grito': ([], 0)},
+    'hacha': {'atacar': ([(4.3, 6.8, 6)], 48), 'hendedura': ([(7, 9.8, 9.2)], 56), 'hachazo': ([(10.4, 15.4, 13.4)], 69), 'hachazo_arco': ([(10.2, 16.2, 13.4)], 69),
+              'carniceria': (_car(3), 64), 'carniceria_4': (_car(4), 64), 'carniceria_ultimo': (_car(3, True), 64), 'carniceria_4_ultimo': (_car(4, True), 64),
+              'sed': ([], 0), 'desgarro': ([], 0), 'desgarro_largo': ([], 0)},
+}
+# los del juego: (tipo de SueloRoto, fotograma en que pega, forma, [radio, ancho o apertura, ancho_fin], lo que tarda en salir: fotogramas y segundos suyos)
+SUELO = {
+    ('dos', 'devastador'): ('FRAGMENTOS', 8.8, 'linea', [139, 28, 0], None), ('dos', 'verdugo'): ('CORTE', 3.4, 'linea', [169, 60, 4], None), ('dos', 'grito'): ('GRITO', 4, 'cono', [159, 100, 0], None),
+    ('hacha', 'hendedura'): ('HENDEDURA', 9.2, 'linea', [89, 22, 0], None), ('hacha', 'sed'): ('MIRADA', 19, 'cono', [109, 70, 0], None),
+    # el Desgarro ya no lleva el gancho de antes: es el hacha que vuela con su cuerda (personaje_hacha_lanza.py)
+}
+
+
+def _hoja(arma, anim, f):
+    """(puño, hoja) en el mundo con el cuerpo mirando al sur, unidades del modelo; el molinete, ya girado."""
+    import personaje_hacha_hab as hh, personaje_mandoble_hab as mh, personaje_mandoble as mm
+    from sdf_comun import tramos
+    if arma == 'dos' and anim == 'atacar':
+        t = f / 11.0
+        c = lambda n: V([tramos(t, [(k[0], k[n][j]) for k in mm.TAJO]) for j in range(3)])
+        return c(1), c(2)
+    hab = hh if arma == 'hacha' else mh
+    k = hab.CLAVES[anim]
+    q = hh.en(k, f)[:2] if arma == 'hacha' else mh._en(k, f, anim.startswith(('molinete', 'segar')))[:2]
+    av = np.interp(f, [c[0] for c in k], [c[7] if arma == 'hacha' else (c[6] if len(c) > 6 else 0.0) for c in k])
+    return q[0] + V((0.0, av, 0.0)), q[1]
+
+
+def _molinete(f, vueltas):
+    """La hoja girando sin escalones: el angulo dentro de cada direccion, mas las direcciones que lleva."""
+    import personaje_mandoble_hab as mh
+    fin = mh.ARRANQUE + 16 * vueltas
+    pts = []
+    for i in (int(f), min(int(f) + 1, fin)):
+        p, h = _hoja('dos', 'molinete' if vueltas == 2 else 'molinete_3', i)
+        v = min(max(i - mh.ARRANQUE + mh.POR_DIR, 0), 16 * vueltas) // mh.POR_DIR
+        pts.append((p, math.atan2(h[0], h[1]) - v * math.pi / 4, h[2]))
+    (p, a, z), (p2, a2, z2) = pts; u = f - int(f)
+    a, z, p = a + (a2 - a) * u, z + (z2 - z) * u, p + (p2 - p) * u
+    r = math.hypot(p[0], p[1]); b = a
+    return V((r * math.sin(b), r * math.cos(b), p[2])), V((math.sin(a), math.cos(a), z))
+
+
+def camino():
+    import personaje_prueba_sdf as pj
+    from sdf_comun import U_
+    esc = pj.MODELO.ppu * CELDA; alto = float(U_[2])
+    os.makedirs(AQUI, exist_ok=True)
+    out = []
+    for arma, anims in TAJOS.items():
+        pj.elegir(arma)
+        for anim, (cortes, radio) in anims.items():
+            ms = dict(MS_LAMINA, **pj.habilidades.MS).get(anim, 110)
+            n = pj.ANIMS[anim][0]; cc = []
+            for f0, f1, fg in cortes:
+                m = max(16, int((f1 - f0) * 6)); T, F, D = [], [], []
+                for j in range(m + 1):
+                    f = f0 + (f1 - f0) * j / m
+                    p, h = _molinete(f, 3 if anim.endswith('3') else 2) if anim.startswith('molinete') else _hoja(arma, anim, f)
+                    h = h / np.linalg.norm(h); p = p * esc
+                    q = p + h * (radio - 0.6 * math.hypot(p[0], p[1]))
+                    if anim.startswith(('segar', 'carniceria')):   # que se lea la diagonal
+                        q[2] = p[2] + (q[2] - p[2]) * 1.45
+                    T.append(round(f * ms / 1000, 4))
+                    F.append([round(float(v), 2) for v in (q[0], q[1], q[2] * alto)]); D.append([round(float(v), 2) for v in (p[0], p[1], p[2] * alto)])
+                giro = anim.startswith('molinete')
+                golpes = [f * ms / 1000 for f in ((16, 32, 48)[:3 if anim.endswith('3') else 2] if giro else (fg,))]
+                dura = (f1 - f0) * ms / 1000
+                cc.append(dict(t=T, f=F, d=D, hacha=arma == 'hacha', golpes=golpes, cola=16 * ms / 1000 * 0.62 if giro else dura * (0.62 if arma == 'hacha' else 1.0)))
+            s = SUELO.get((arma, anim))
+            suelo = dict(tipo=s[0], t=s[1] * ms / 1000, forma=s[2], med=s[3], estira=(s[4][0] * ms / 1000 / s[4][1]) if s[4] else 1.0) if s else None
+            out.append(dict(nombre='%s_%s' % (arma, anim), n=n, ms=ms, cortes=cc, suelo=suelo))
+    json.dump(out, open(AQUI + 'camino.json', 'w'))
+    print('camino:', len(out), 'gestos')
+
+
+def _muneco(a):
+    arma, anim, d, i = a
+    import personaje_prueba_sdf as pj
+    if pj.ARMA != arma:
+        pj.elegir(arma)
+    return pj.fotograma(pj.ANIMS[anim][1](pj.instante(anim, i)), d)
+
+
+def _munecos_dir(a):
+    # (21/12) en la grafica, una direccion entera por proceso (personaje_gpu.py)
+    arma, anim, d = a
+    import personaje_prueba_sdf as pj, personaje_gpu
+    if pj.ARMA != arma:
+        pj.elegir(arma)
+    n, fn = pj.ANIMS[anim]
+    return personaje_gpu.fotogramas([(fn(pj.instante(anim, i)), d) for i in range(n)])
+
+
+def juntar(x, pool, efectos=True):
+    from PIL import Image
+    arma, anim = x.split(':')
+    datos = [c for c in json.load(open(AQUI + 'camino.json')) if c['nombre'] == '%s_%s' % (arma, anim)][0]
+    n = datos['n']
+    import personaje_prueba_sdf as pj
+    if os.environ.get('GRAFICA', '1') != '0':
+        por_dir = list(pool.map(_munecos_dir, [(arma, anim, d) for d in range(8)]))
+        mu = [por_dir[d][i] for i in range(n) for d in range(8)]
+    else:
+        mu = list(pool.map(_muneco, [(arma, anim, d, i) for i in range(n) for d in range(8)], chunksize=4))
+    import personaje_hacha_lanza as lanza
+    L2 = LADO + 2 * PAD
+    ex = list(pool.map(lanza.capa, [(arma, anim, d, i, L2) for i in range(n) for d in range(8)], chunksize=4)) if anim in lanza.ANIMS else None
+    capas = []
+    for i in range(n):
+        fila = []
+        for c in ('atras', 'delante'):
+            im = Image.open('%s%s_%s_%02d.png' % (AQUI, datos['nombre'], c, i)).convert('RGBA')
+            fila.append(im)
+        capas.append(fila)
+    medio = LADO // 2
+    # cada direccion, en su cuadro; y se recorta a lo que ocupa de verdad (lo mismo para todas)
+    cuad, caja = [], [PAD + medio - 40, PAD + medio - 60, PAD + medio + 40, PAD + medio + 20]
+    for i in range(n):
+        for d in range(8):
+            r = ((d % 4) * LADO, (d // 4) * LADO); r = (*r, r[0] + LADO, r[1] + LADO)
+            o = Image.new('RGBA', (L2, L2), (0, 0, 0, 0))
+            if efectos:
+                o.alpha_composite(capas[i][0].crop(r), (PAD, PAD))
+            vuela = ex[i * 8 + d] if ex else None
+            if vuela is not None and d in lanza.DETRAS:
+                o.alpha_composite(vuela)
+            o.alpha_composite(mu[i * 8 + d], (PAD + medio - pj.MODELO.OX, PAD + medio - pj.MODELO.OY))
+            if vuela is not None and d not in lanza.DETRAS:
+                o.alpha_composite(vuela)
+            if efectos:
+                o.alpha_composite(capas[i][1].crop(r), (PAD, PAD))
+            b = o.getbbox()
+            if b:
+                caja = [min(caja[0], b[0]), min(caja[1], b[1]), max(caja[2], b[2]), max(caja[3], b[3])]
+            cuad.append(o)
+    W, H = caja[2] - caja[0] + 4, caja[3] - caja[1] + 4
+    ESC = 3 if W < 230 else 2
+    out = []
+    for i in range(n):
+        f = Image.new('RGBA', (W * 4, H * 2), FONDO)
+        for d in range(8):
+            f.alpha_composite(cuad[i * 8 + d].crop((caja[0] - 2, caja[1] - 2, caja[0] - 2 + W, caja[1] - 2 + H)), ((d % 4) * W, (d // 4) * H))
+        out.append(f.resize((f.width * ESC, f.height * ESC), Image.NEAREST).convert('RGB'))
+    import personaje_laminas
+    dest = SALIDA + arma + '/' + ('con_efecto' if efectos else personaje_laminas.carpeta(anim)) + '/'
+    os.makedirs(dest, exist_ok=True)
+    out[0].save(dest + anim + '.gif', save_all=True, append_images=out[1:], duration=[datos['ms']] * (n - 1) + [700], loop=0)
+    print(arma, anim, 'recuadro', W, H, flush=True)
+
+
+if __name__ == '__main__':
+    if sys.argv[1] == 'camino':
+        camino()
+    else:
+        pedidas = sys.argv[2:] or ['%s:%s' % (a, n) for a, d in TAJOS.items() for n in d]
+        os.environ.setdefault('HORNO_GB', '1.5'); os.environ.setdefault('HORNO_TOPE_GB', '2.5')   # (con la grafica, como en personaje_laminas)
+        with ProcessPoolExecutor(int(os.environ.get('PROCESOS', 8 if os.environ.get('GRAFICA') == '0' else 4))) as pool:
+            for x in pedidas:
+                juntar(x, pool, sys.argv[1] != 'limpio')

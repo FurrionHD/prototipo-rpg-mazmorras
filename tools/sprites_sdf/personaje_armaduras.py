@@ -33,6 +33,15 @@ def casco(tipo, estilo='A', piezas=PIEZAS):
 
 
 def vestir(e, H, tipo, estilo='A', piezas=PIEZAS):
+    # SIN CASCO (21/12): se quita todo lo que esta armadura pone en la cabeza, y la cofia que cae a los hombros. Las otras
+    # piezas sueltas (solo guantes, solo botas...) estan pendientes: ver docs/ANIMACIONES_PERSONAJES_NUEVOS.md
+    antes = len(e.L)
+    _vestir(e, H, tipo, estilo, piezas)
+    if 'casco' not in piezas and tipo != 'tela':
+        e.L[antes:] = [x for x in e.L[antes:] if x[5] != 'cabeza' and x[2] != 'cofia2']
+
+
+def _vestir(e, H, tipo, estilo, piezas):
     # (de momento solo la TELA C se viste por piezas: su casco es capucha con el pecho puesto y gorro sin el)
     if tipo == 'tela':
         tela_cuero.tela(e, H, estilo, piezas)

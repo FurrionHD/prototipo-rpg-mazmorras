@@ -8,12 +8,20 @@
 # ============================================================
 import os
 import numpy as np
-from sdf_comun import sd_elipsoide
+from sdf_comun import sd_elipsoide, SONDA
 
 V = np.array
 CENTRO, RADIOS = V((0.0, 0.2, 17.6)), V((3.75, 3.45, 3.55))
 ABOMBA = float(os.environ.get('ABOMBA', '1.18'))   # 1 = la plana de antes
 EJE = 0.2
+COTA = float(os.environ.get('COTA_CABEZA', 8.5))
+
+
+def _sonda(fn):
+    # (21/12) para la grafica (sdf_gpu_personaje): la pieza de dentro con su marca de abombada
+    import sdf_gpu_personaje
+    r = fn(SONDA)
+    return r + (sdf_gpu_personaje.MARCA,) if isinstance(r, tuple) else r
 
 
 def _llevar(P):
@@ -21,12 +29,16 @@ def _llevar(P):
     return np.stack([P[:, 0], EJE + np.where(y > 0, y / ABOMBA, y), P[:, 2]], 1)
 
 
-def abombar(L):
+def abombar(L, clave=None):
     """Las piezas de la escena que cuelgan de la cabeza, con el frente abombado (en su sitio). Al ser un estiron, la
     distancia sale algo corta, nunca larga: el rayo no se salta nada."""
     for i, (fn, mat, grupo, k, X, hueso) in enumerate(L):
         if hueso == 'cabeza':
-            L[i] = (lambda P, fn=fn: fn(_llevar(P)), mat, grupo, k, X, hueso)
+            g = lambda P, fn=fn: _sonda(fn) if P is SONDA else fn(_llevar(P))
+            # (21/12, para la grafica: sdf_gpu_personaje.raros) cota = donde puede estar (el pelo largo llega a 7,3); clave = la
+            # misma cabeza es la misma pieza en todos los fotogramas, y se cuenta de una vez
+            g.cota, g.clave = (CENTRO, COTA), clave
+            L[i] = (g, mat, grupo, k, X, hueso)
 
 
 def superficie(x, z):

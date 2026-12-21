@@ -52,7 +52,8 @@ def medir(arma):
             if pj.escudos.base(arma) == 'dual':
                 hojas.append(('espada_i', pj.MANO(-pj.DERECHA), pj.armas.largo(arma)))
             for hueso, m, largo in hojas:
-                d, _ = evalua(pj.MODELO, _puntos_hoja(X, hueso, m, largo), L)
+                pts = np.array([aplica(X[hueso], q) for q in pj.hacha.puntos(m)]) if arma == 'hacha' else _puntos_hoja(X, hueso, m, largo)
+                d, _ = evalua(pj.MODELO, pts, L)
                 if d.min() < -HOLGURA:
                     peores.append((nom, f, 'hoja ' + hueso, float(d.min())))
                 if pj.escudos.tam(arma):   # y la hoja no atraviesa el escudo, ni el escudo el cuerpo

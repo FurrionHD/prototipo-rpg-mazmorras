@@ -11,7 +11,7 @@
 # ============================================================
 import math
 import numpy as np
-from personaje_mandoble import transformada, ADELANTA, AGARRE_I, referencia
+from personaje_mandoble import transformada, ADELANTA, agarre, referencia
 
 V = np.array
 # (21/12, el jefe: "se esta cayendo hacia delante, uno de los pies tiene que ir delante para hacer contrapeso") EN TIJERA:
@@ -51,13 +51,13 @@ def agarrar(p, huesos, mano, puntos_brazo, no_pisar, resolver, aplica):
     if p['defensa'] == 'dual':
         objetivo = lambda X: aplica(X['espada_i'], mano(1))
     elif p['defensa'] == 'dos':
-        objetivo = lambda X: aplica(X['espada'], m + V((0.0, -AGARRE_I, 0.0)))
+        objetivo = lambda X: aplica(X['espada'], m + V((0.0, -agarre(p['arma']), 0.0)))
     else:
         objetivo = lambda X: aplica(X['espada'], m + V((0.0, APOYO_UNA, -0.7)))   # en el plano, por detras de la hoja
     # parte de la postura del primer fotograma (asi no hay espasmos en el codo de un fotograma a otro)
     base = {k: v for k, v in p.items() if k not in ('espada_T', 'espada_i_T')}
     base.update(pose(p['defensa'], 0.0, mano))
-    ref = referencia('defender_' + p['defensa'], base, huesos, mano, puntos_brazo, no_pisar, resolver, aplica, objetivo)
+    ref = referencia('defender_' + p['arma'], base, huesos, mano, puntos_brazo, no_pisar, resolver, aplica, objetivo)
     resolver(p, huesos, lambda X: aplica(X['espada'], m), lambda X: aplica(X['antebrazo_d'], mano(-1)),
              lambda X: puntos_brazo(X, -1), no_pisar, lado='d', preferido=ref['d'])
     resolver(p, huesos, objetivo, lambda X: aplica(X['antebrazo_i'], mano(1)), lambda X: puntos_brazo(X, 1), no_pisar,

@@ -3,7 +3,7 @@
 #    ENCARGOS       arrancar (el papel del tablon, con tiron), leer (cogido con las dos manos), girarse (media vuelta con el en
 #                   la mano), papel_andar, entregar (lo tiende sobre el mostrador)
 #    PARA TODO      recoger (algo del suelo)
-#    SUBIR DE NIVEL elevarse (en el aire, en bucle), estallido (encogido, se abre de golpe y cae), celebrar (el puño en alto)
+#    SUBIR DE NIVEL capullo (se eleva, abre los brazos y los recoge), estallido (encogido, se abre de golpe y cae), celebrar (el puño en alto)
 #  Las manos van a un punto del tronco con la IK. En el juego, el papel se arranca hoy con el gesto de dar un golpe.
 # ============================================================
 import math
@@ -129,14 +129,22 @@ def recoger(t, POSE, *ik):
 
 
 # ---------- SUBIR DE NIVEL ----------
-def elevarse(t, POSE):
-    """En el aire, sin peso: los brazos se abren, las puntas de los pies cuelgan y la cara mira arriba."""
-    s = math.sin(2 * math.pi * t)
-    p = POSE(guardada=True, inclina=-0.14, cabeceo=-0.22, muslo_i=0.12 + 0.05 * s, rodilla_i=0.3, muslo_d=-0.16 - 0.04 * s,
-             rodilla_d=0.55, piernas=0.03, brazo_i=-0.12, brazo_d=-0.12, abre_i=0.72 + 0.08 * s, abre_d=0.72 + 0.08 * s,
-             codo_i=-0.35, codo_d=-0.35)
-    p['_vuelo'] = 2.2 + 0.45 * s
-    return p
+# EL CAPULLO (el jefe: "los brazos abiertos directo; luego los brazos quedan fuera de la crisalida"): se eleva abriendo los
+# brazos poco a poco y los RECOGE sobre el pecho antes de que la crisalida, que sube desde los pies, le llegue a ellos.
+CAP_T = (0.0, 0.26, 0.34, 0.54, 0.8, 1.0)
+CAPULLO = {
+    'inclina': (0.0, -0.14, -0.14, 0.05, 0.12, 0.15), 'cabeceo': (0.0, -0.22, -0.24, 0.0, 0.2, 0.25),
+    'muslo_i': (-0.04, 0.1, 0.12, -0.05, -0.2, -0.25), 'rodilla_i': (0.06, 0.28, 0.3, 0.3, 0.45, 0.5),
+    'muslo_d': (0.02, -0.14, -0.16, -0.1, -0.2, -0.25), 'rodilla_d': (0.06, 0.5, 0.55, 0.4, 0.45, 0.5),
+    'brazo_i': (-0.05, -0.12, -0.12, -0.75, -0.8, -0.8), 'brazo_d': (-0.05, -0.12, -0.12, -0.75, -0.8, -0.8),
+    'abre_i': (0.2, 0.72, 0.74, -0.05, -0.12, -0.12), 'abre_d': (0.2, 0.72, 0.74, -0.05, -0.12, -0.12),
+    'codo_i': (-0.22, -0.35, -0.35, -1.55, -1.65, -1.65), 'codo_d': (-0.22, -0.35, -0.35, -1.55, -1.65, -1.65),
+    'ladea': (0.0, 0.0, 0.2, 1.5, 1.6, 1.6),   # la vaina, pegada a la pierna: tambien se quedaba fuera
+    '_vuelo': (0.0, 2.2, 2.5, 2.5, 2.5, 2.5)}
+
+
+def capullo(t, POSE):
+    return POSE(guardada=True, piernas=0.03, **{c: tramos(t, list(zip(CAP_T, v))) for c, v in CAPULLO.items()})
 
 
 EST_T = (0.0, 0.16, 0.28, 0.5, 0.66, 0.78, 1.0)
@@ -147,7 +155,7 @@ ESTALLIDO = {   # encogido, aprieta, SE ABRE, aguanta, cae, flexiona, de pie
     'brazo_i': (-0.9, -1.0, -0.3, -0.25, -0.3, 0.2, -0.05), 'brazo_d': (-0.9, -1.0, -0.3, -0.25, -0.3, 0.2, -0.05),
     'abre_i': (-0.1, -0.2, 1.45, 1.35, 0.9, 0.5, 0.2), 'abre_d': (-0.1, -0.2, 1.45, 1.35, 0.9, 0.5, 0.2),
     'codo_i': (-1.6, -1.75, -0.12, -0.2, -0.4, -0.6, -0.22), 'codo_d': (-1.6, -1.75, -0.12, -0.2, -0.4, -0.6, -0.22),
-    '_vuelo': (2.6, 2.5, 3.4, 3.1, 1.2, 0.0, 0.0)}
+    'ladea': (1.6, 1.6, 0.4, 0.2, 0.0, 0.0, 0.0), '_vuelo': (2.6, 2.5, 3.4, 3.1, 1.2, 0.0, 0.0)}
 
 
 def estallido(t, POSE):
@@ -166,12 +174,12 @@ def celebrar(t, POSE, *ik):
 
 
 ANIMS = {'arrancar': (12, arrancar), 'leer': (8, leer), 'girarse': (8, girarse), 'papel_andar': (8, papel_andar),
-         'entregar': (10, entregar), 'recoger': (10, recoger), 'elevarse': (8, elevarse), 'estallido': (12, estallido),
+         'entregar': (10, entregar), 'recoger': (10, recoger), 'capullo': (16, capullo), 'estallido': (12, estallido),
          'celebrar': (10, celebrar)}
-SE_QUEDAN = ('arrancar', 'girarse', 'entregar', 'recoger', 'estallido', 'celebrar')
+SE_QUEDAN = ('arrancar', 'girarse', 'entregar', 'recoger', 'capullo', 'estallido', 'celebrar')
 
 
 def pose(nombre, t, POSE, ik):
     fn = ANIMS[nombre][1]
-    p = fn(t, POSE, *ik) if fn not in (elevarse, estallido) else fn(t, POSE)
+    p = fn(t, POSE, *ik) if fn not in (capullo, estallido) else fn(t, POSE)
     return vida.posar(p, ik[0], p.get('_vuelo', 0.0)) if nombre != 'papel_andar' else p
