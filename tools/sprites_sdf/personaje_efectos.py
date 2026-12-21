@@ -28,12 +28,20 @@ TAJOS = {
     'hacha': {'atacar': ([(4.3, 6.8, 6)], 48), 'hendedura': ([(7, 9.8, 9.2)], 56), 'hachazo': ([(10.4, 15.4, 13.4)], 69), 'hachazo_arco': ([(10.2, 16.2, 13.4)], 69),
               'carniceria': (_car(3), 64), 'carniceria_4': (_car(4), 64), 'carniceria_ultimo': (_car(3, True), 64), 'carniceria_4_ultimo': (_car(4, True), 64),
               'sed': ([], 0), 'desgarro': ([], 0), 'desgarro_largo': ([], 0)},
+    'martillo': dict({n: ([], 0) for n in ('sismico', 'onda', 'temblor', 'temblor_2', 'guerra_caida', 'guerra_sin_aviso')},
+                     rompecorazas=([(7, 9.6, 9)], 46)),
 }
 # los del juego: (tipo de SueloRoto, fotograma en que pega, forma, [radio, ancho o apertura, ancho_fin], lo que tarda en salir: fotogramas y segundos suyos)
 SUELO = {
     ('dos', 'devastador'): ('FRAGMENTOS', 8.8, 'linea', [139, 28, 0], None), ('dos', 'verdugo'): ('CORTE', 3.4, 'linea', [169, 60, 4], None), ('dos', 'grito'): ('GRITO', 4, 'cono', [159, 100, 0], None),
     ('hacha', 'hendedura'): ('HENDEDURA', 9.2, 'linea', [89, 22, 0], None), ('hacha', 'sed'): ('MIRADA', 19, 'cono', [109, 70, 0], None),
     # el Desgarro ya no lleva el gancho de antes: es el hacha que vuela con su cuerda (personaje_hacha_lanza.py)
+    # EL MARTILLO (21/12): todo es suelo. En circulo, el centro donde da la cabeza (None: lo mide camino())
+    # (21/12, el jefe) la Onda y el Temblor SALEN DE DONDE DA EL MARTILLO (cono: [radio, apertura, 0, None = desde el golpe]);
+    # el Rompecorazas no lleva la ESTELA del juego (salia de arriba abajo): su tajo sigue el camino del martillo (TAJOS)
+    ('martillo', 'sismico'): ('FRAGMENTOS', 9.8, 'circulo', [65, None, 0], None), ('martillo', 'onda'): ('FRAGMENTOS', 9, 'cono', [139, 60, 0, None], None),
+    ('martillo', 'temblor'): ('GRIETAS', 5.8, 'circulo', [109, None, 0], None), ('martillo', 'temblor_2'): ('GRIETAS', 5.8, 'circulo', [109, None, 0], None), ('martillo', 'guerra_caida'): ('ESTALLIDO', 4.8, 'circulo', [45, None, 0], None),
+    ('martillo', 'guerra_sin_aviso'): ('ESTALLIDO', 8.8, 'circulo', [45, None, 0], None),
 }
 
 
@@ -45,10 +53,11 @@ def _hoja(arma, anim, f):
         t = f / 11.0
         c = lambda n: V([tramos(t, [(k[0], k[n][j]) for k in mm.TAJO]) for j in range(3)])
         return c(1), c(2)
-    hab = hh if arma == 'hacha' else mh
+    import personaje_habilidades as habilidades, personaje_pesadas as pesadas
+    hab = habilidades.DE[arma]; pesada = pesadas.de(arma) is not None   # (hacha y martillo: claves con la cara/filo y el avance en [7])
     k = hab.CLAVES[anim]
-    q = hh.en(k, f)[:2] if arma == 'hacha' else mh._en(k, f, anim.startswith(('molinete', 'segar')))[:2]
-    av = np.interp(f, [c[0] for c in k], [c[7] if arma == 'hacha' else (c[6] if len(c) > 6 else 0.0) for c in k])
+    q = hab.en(k, f)[:2] if pesada else mh._en(k, f, anim.startswith(('molinete', 'segar')))[:2]
+    av = np.interp(f, [c[0] for c in k], [c[7] if pesada else (c[6] if len(c) > 6 else 0.0) for c in k])
     return q[0] + V((0.0, av, 0.0)), q[1]
 
 
@@ -92,8 +101,12 @@ def camino():
                 giro = anim.startswith('molinete')
                 golpes = [f * ms / 1000 for f in ((16, 32, 48)[:3 if anim.endswith('3') else 2] if giro else (fg,))]
                 dura = (f1 - f0) * ms / 1000
-                cc.append(dict(t=T, f=F, d=D, hacha=arma == 'hacha', golpes=golpes, cola=16 * ms / 1000 * 0.62 if giro else dura * (0.62 if arma == 'hacha' else 1.0)))
+                cc.append(dict(t=T, f=F, d=D, hacha=pj.pesadas.de(arma) is not None, golpes=golpes, cola=16 * ms / 1000 * 0.62 if giro else dura * (0.62 if arma == 'hacha' else 1.0)))
             s = SUELO.get((arma, anim))
+            if s and None in s[3]:   # donde da la cabeza del martillo: el centro del circulo, o de donde sale el cono
+                p, h = _hoja(arma, anim, s[1])
+                c = (p + h / np.linalg.norm(h) * pj.pesadas.de(arma).CABEZA) * esc
+                s = s[:3] + ([round(float(math.hypot(c[0], c[1])), 1) if v is None else v for v in s[3]],) + s[4:]
             suelo = dict(tipo=s[0], t=s[1] * ms / 1000, forma=s[2], med=s[3], estira=(s[4][0] * ms / 1000 / s[4][1]) if s[4] else 1.0) if s else None
             out.append(dict(nombre='%s_%s' % (arma, anim), n=n, ms=ms, cortes=cc, suelo=suelo))
     json.dump(out, open(AQUI + 'camino.json', 'w'))

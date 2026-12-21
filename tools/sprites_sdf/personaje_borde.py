@@ -8,7 +8,7 @@ import sys, os
 import numpy as np
 from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-ARMAS = ['una', 'dos', 'dual', 'una_pequeno', 'una_normal', 'una_grande', 'maza', 'daga', 'dagas', 'estoque', 'arco', 'hacha']
+ARMAS = ['una', 'dos', 'dual', 'una_pequeno', 'una_normal', 'una_grande', 'maza', 'daga', 'dagas', 'estoque', 'arco', 'hacha', 'martillo']
 MARGEN = 3   # el grueso de la hoja y su contorno
 
 
@@ -32,8 +32,8 @@ def medir(arma):
                 b = escudos.base(arma)
                 for h, s in (('espada', -1),) + ((('espada_i', 1),) if b == 'dual' else ()):
                     pts += [aplica(X[h], pj.MANO(s) + V((0.0, y, 0.0))) for y in (armas.largo(arma) + 1.5, -4.4 if b == 'dos' else -2.4)]
-                if arma == 'hacha':
-                    pts += [aplica(X['espada'], q) for q in hacha.puntos(pj.MANO(-1))]
+                if pj.pesadas.de(arma):
+                    pts += [aplica(X['espada'], q) for q in pj.pesadas.de(arma).puntos(pj.MANO(-1))]
                 if b != 'dos':
                     pts.append(aplica(X['vaina_d'], c + d * (armas.largo(arma) + 2.2)))
             for k in range(8):

@@ -15,6 +15,7 @@ Marcar aquí cada una al hacerla. Los sonidos de cada habilidad, en `SONIDOS_HAB
 
 ### Armas enteras (dibujo, dónde se guarda y todos sus gestos)
 - [x] Hacha grande (una hoja y pincho; a la espalda, la cabeza por el hombro)
+- [x] Martillo grande (bloque de hierro con bandas y PICO detras; a la espalda como el hacha). Las pesadas con cabeza van por `personaje_pesadas.py`
 - [ ] Martillo de dos manos
 - [ ] Bastón: golpe, bastonazo, sello, viento, foco, velo, conjuro
 - [ ] Varita
@@ -25,6 +26,7 @@ Marcar aquí cada una al hacerla. Los sonidos de cada habilidad, en `SONIDOS_HAB
 ### Habilidades de las armas ya hechas (mirar cuáles sirven con los cortes nuevos)
 - [x] Mandoble: devastador, alzar, espera en alto, verdugo, molinete (2 y 3 vueltas), segar (2 y 3 barridos), grito
 - [x] Hacha: básico, hendedura, hachazo (y arco completo), sed, carnicería (3 y 4 golpes, con y sin último tajo), desgarro con cuerda (y tirón largo)
+- [x] Martillo: básico (mazazo), golpe sísmico, onda expansiva, rompecorazas (con el pico), martillo de guerra (alzar, en alto, caída y sin aviso), temblor (3 golpes; 4 con Segunda onda). Con efecto: los del suelo del juego (FRAGMENTOS, ESTALLIDO, GRIETAS, ESTELA). El básico con efecto falta: su efecto del juego (MARTILLO_GOLPE) no va por SueloRoto
 - [ ] Martillo: clavar y las suyas
 - [ ] Espada: tajo bajo, tajo con paso
 - [ ] Maza: rompe, culatazo, demoledor, aliento, muro, aplasta

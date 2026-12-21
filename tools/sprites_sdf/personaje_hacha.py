@@ -16,6 +16,7 @@ CABEZA = 7.4    # del puño al centro de la cabeza
 HASTA_FILO = 4.7
 GUARDIA = ((-0.2, 4.2, 10.8), (-0.6, 0.12, 0.79), (-0.75, 0.35, -0.55))   # puño, mango, filo
 ESPALDA = ((-1.2, -3.75, 10.4), (-0.5, -0.02, 0.86), (-0.86, 0.0, -0.5))
+SOPORTE = (1.6, (-0.4, 3.6))   # la placa y las horquillas del soporte de la espalda (personaje_fundas)
 COGE = 4.4      # guardada, la mano la coge tan arriba del mango
 SACA = [(0.0, *ESPALDA), (0.3, *ESPALDA), (0.46, (-2.6, -2.7, 12.4), (-0.6, -0.2, 0.78), (-0.8, -0.1, -0.6)),
         (0.62, (-3.9, 0.6, 12.4), (-0.6, -0.25, 0.76), (-0.8, 0.1, -0.6)), (0.78, (-2.2, 3.4, 11.6), (-0.6, 0.1, 0.78), (-0.78, 0.3, -0.58))]
@@ -75,3 +76,6 @@ def puntos(m):
 def guardia(m):
     from personaje_mandoble import ADELANTA
     return dict(espada_T=transformada_filo(*GUARDIA, m), **ADELANTA)
+
+
+poner = hacha   # (21/12) el nombre comun de las pesadas (personaje_pesadas.py)

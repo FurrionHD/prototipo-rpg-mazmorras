@@ -4,9 +4,10 @@
 # ============================================================
 import personaje_mandoble_hab as mandoble_hab
 import personaje_hacha_hab as hacha_hab
+import personaje_martillo_hab as martillo_hab
 import personaje_vida as vida
 
-DE = {'dos': mandoble_hab, 'hacha': hacha_hab}
+DE = {'dos': mandoble_hab, 'hacha': hacha_hab, 'martillo': martillo_hab}
 MS = {}
 SE_QUEDAN = ()
 for _m in DE.values():

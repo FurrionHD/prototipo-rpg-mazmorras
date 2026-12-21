@@ -74,7 +74,11 @@ func _gesto(g: Dictionary) -> void:
 		if g["suelo"] != null:
 			var s: Dictionary = g["suelo"]
 			var m: Array = s["med"]
-			var f: CombatFormas.Forma = CombatFormas.linea(yo, dir, m[0], m[1]) if s["forma"] == "linea" else CombatFormas.cono(yo, dir, m[0], m[1])
+			var desde: Vector2 = yo + dir * float(m[3]) if m.size() > 3 else yo   # (el cono de la Onda: desde donde da el martillo)
+			var f: CombatFormas.Forma = CombatFormas.linea(yo, dir, m[0], m[1]) if s["forma"] == "linea" else CombatFormas.cono(desde, dir, m[0], m[1])
+			if s["forma"] == "circulo":   # (21/12, el martillo) radio y a cuanto por delante cae el centro (donde da la cabeza)
+				f = CombatFormas.circulo(yo + dir * float(m[1]), m[0])
+				f.dir = dir
 			if float(m[2]) > 0.0:
 				f.ancho_fin = m[2]
 			var n: Node2D = SueloRoto.lanzar(_mundo, f, SueloRoto.Tipo[s["tipo"]], 1234)

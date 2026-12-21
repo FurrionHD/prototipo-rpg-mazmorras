@@ -72,7 +72,8 @@ def _gancho(e):
 
 def _soporte(e, arma):
     puno, hoja = envainar.espalda(arma)[:2]
-    placa, horquillas = (1.6, (-0.4, 3.6)) if arma == 'hacha' else (4.6, (2.6, 6.6))
+    import personaje_pesadas as pesadas
+    placa, horquillas = pesadas.de(arma).SOPORTE if pesadas.de(arma) else (4.6, (2.6, 6.6))
     a, d = V(puno), _u(hoja)
     w = _u(np.cross(d, (0.0, 1.0, 0.0)))    # hacia los lados de la hoja
     caja = lambda c, m, mat: e.add(lambda P: sd_caja(P, c, (w, np.cross(d, w), d), m, 0.25), mat, 0.0, 'soporte', 'torso')

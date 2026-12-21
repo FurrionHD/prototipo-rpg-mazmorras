@@ -11,12 +11,12 @@ import numpy as np
 from sdf_comun import aplica, tramos
 
 V = np.array
-ARMAS = ('dos', 'hacha')
+ARMAS = ('dos', 'hacha', 'martillo')
 FOTOGRAMAS = 14
 SUELTA = 0.16            # se le abren las manos (el respingo del golpe)
 SUELTA_FIN = 0.3         # los brazos ya van a lo suyo
 CAE = 0.44               # el arma toca el suelo (antes que el: pesa y no la frena nadie)
-REBOTE = {'dos': (0.44, 0.54, 0.35), 'hacha': (0.44, 0.52, 0.25)}   # (desde, hasta, cuanto sube): pesadas, casi nada
+REBOTE = {'dos': (0.44, 0.54, 0.35), 'hacha': (0.44, 0.52, 0.25), 'martillo': (0.44, 0.5, 0.15)}   # (desde, hasta, cuanto sube): pesadas, casi nada
 LADO = 2.0               # a cuanto de su mano se queda (medio metro de juego)
 _BRAZOS = ('brazo_', 'codo_', 'abre_', 'gira_', 'adelanta_')
 
@@ -51,8 +51,9 @@ def _puntos(pj, arma):
     import personaje_armas as armas, personaje_hacha as hacha
     m = pj.MANO(pj.DERECHA)
     pts = [m + V((0.0, y, 0.0)) for y in np.linspace(-4.4, armas.largo(arma) + 1.5, 12)]
-    if arma == 'hacha':
-        pts += hacha.puntos(m)
+    import personaje_pesadas as pesadas
+    if pesadas.de(arma):
+        pts += pesadas.de(arma).puntos(m)
     else:
         pts += [m + V((x, 0.9, 0.0)) for x in (-1.6, 1.6)]   # la cruz
     return pts
@@ -71,7 +72,8 @@ def _al_suelo(pj, arma):
     puno = mano + fuera * LADO
     hoja = largo * 0.8 + fuera * 0.6            # la hoja, hacia la cabeza y algo hacia fuera (mas, y se salia del lienzo)
     m = pj.MANO(pj.DERECHA)
-    if arma == 'hacha':
+    import personaje_pesadas as pesadas
+    if pesadas.de(arma):
         R, T = hacha.transformada_filo(puno, hoja, np.cross(hoja, V((0.0, 0.0, 1.0))), m)
     else:
         y = hoja / np.linalg.norm(hoja); z = V((0.0, 0.0, 1.0)); R = np.stack([np.cross(y, z), y, z], axis=1)
@@ -89,7 +91,8 @@ def _en_mano(pj, arma):
 
 def _pose_golpe(pj, arma, t):
     import personaje_hacha as hacha, personaje_mandoble as mandoble
-    guardia = (hacha if arma == 'hacha' else mandoble).guardia(pj.MANO(pj.DERECHA))
+    import personaje_pesadas as pesadas
+    guardia = (pesadas.de(arma) or mandoble).guardia(pj.MANO(pj.DERECHA))
     return pj.vida.posar(pj.POSE(**dict(pj.vida.muerte(t), **guardia)), pj._huesos_base)
 
 
@@ -151,7 +154,8 @@ def sin_hundir(p, huesos):
     import personaje_armas as armas, personaje_hacha as hacha
     X = huesos(p)
     m = pj.MANO(pj.DERECHA)
-    pts = hacha.puntos(m) if p['arma'] == 'hacha' else [m + V((0.0, y, 0.0)) for y in (-2.0, armas.largo(p['arma']) + 1.3)]
+    import personaje_pesadas as pesadas
+    pts = pesadas.de(p['arma']).puntos(m) if pesadas.de(p['arma']) else [m + V((0.0, y, 0.0)) for y in (-2.0, armas.largo(p['arma']) + 1.3)]
     bajo = min(aplica(X['espada'], q)[2] for q in pts)
     if bajo < -0.6:
         p['sube'] += -0.6 - bajo

@@ -13,7 +13,7 @@ def medir(a):
     if pj.ARMA != arma:
         pj.elegir(arma)
     m = pj.MANO(-1); k, fn = pj.ANIMS[n]
-    pts = pj.hacha.puntos(m) if arma == 'hacha' else [m + np.array((0.0, y, 0.0)) for y in (-2.0, pj.armas.largo(arma) + 1.3)]
+    pts = pj.pesadas.de(arma).puntos(m) if pj.pesadas.de(arma) else [m + np.array((0.0, y, 0.0)) for y in (-2.0, pj.armas.largo(arma) + 1.3)]
     return n, [min(aplica(X, q)[2] for q in pts) for X in (pj.huesos(fn(pj.instante(n, i)))['espada'] for i in range(k))]
 
 

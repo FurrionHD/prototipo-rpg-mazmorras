@@ -10,6 +10,7 @@ from sdf_comun import tramos, aplica, comp, sobre, rx, ry, rz
 from personaje_mandoble import transformada, agarre, GUARDIA as GUARDIA_DOS
 import personaje_escudo as escudos
 import personaje_hacha as hacha
+import personaje_pesadas as pesadas
 import personaje_vida as vida
 
 V = np.array
@@ -28,7 +29,7 @@ def cadera(arma):
 
 
 def espalda(arma):
-    return hacha.ESPALDA if arma == 'hacha' else ESPALDA
+    return pesadas.de(arma).ESPALDA if pesadas.de(arma) else ESPALDA
 
 
 def _espejo(par):
@@ -54,7 +55,7 @@ def guardar(X, p, mano):
     """Pone los huesos del arma y del escudo guardados."""
     a = escudos.base(p['arma'])
     if a == 'dos':
-        X['espada'] = comp(X['torso'], (hacha.transformada_filo if p['arma'] == 'hacha' else transformada)(*espalda(p['arma']), mano(-1)))
+        X['espada'] = comp(X['torso'], (hacha.transformada_filo if pesadas.de(p['arma']) else transformada)(*espalda(p['arma']), mano(-1)))
     else:
         X['espada'] = comp(X['raiz' if escudos.es_maza(p['arma']) else 'vaina_d'], transformada(*cadera(p['arma']), mano(-1)))
         X['espada_i'] = comp(X['vaina_i'], transformada(*_espejo(CADERA), mano(1)))
@@ -119,7 +120,7 @@ def desenvainar(arma, t, guardia, huesos, mano, puntos, no_pisar, resolver):
     p.update(respira=0.0, giro=0.22 * math.sin(math.pi * _suave(t, 0.0, 0.8)), _ik=True, _ik_escudo=True)
     X = huesos(guardia)
     inv = lambda h: (X['torso'][0].T @ X[h][0], X['torso'][0].T @ (X[h][1] - X['torso'][1]))
-    fin = lambda h, m: ((lambda T: (aplica(T, m), T[0] @ V((0.0, 1.0, 0.0))) + ((T[0] @ V((1.0, 0.0, 0.0)),) if arma == 'hacha' else ()))(inv(h)))
+    fin = lambda h, m: ((lambda T: (aplica(T, m), T[0] @ V((0.0, 1.0, 0.0))) + ((T[0] @ V((1.0, 0.0, 0.0)),) if pesadas.de(arma) else ()))(inv(h)))
     caido = dict(p)
     agarra = lambda n, s, hueso, punto, desde, hasta: (
         resolver(p, huesos, lambda Y: aplica(Y[hueso], punto), lambda Y: aplica(Y['antebrazo_' + n], mano(s)),
@@ -128,7 +129,7 @@ def desenvainar(arma, t, guardia, huesos, mano, puntos, no_pisar, resolver):
     m = mano(-1)
     p['ladea'] = caido['ladea'] = (0.4 if e == 'grande' else 1.0) * _suave(t, 0.28, 0.42) * (1 - _suave(t, 0.55, 0.95))
     Y = None if a == 'dos' else huesos(dict(p, guardada=True))
-    saca = hacha.SACA if arma == 'hacha' else SACA_DOS if a == 'dos' else _por_la_vaina(Y, 'vaina_d', cadera(arma)) + SACA_UNA[3:]
+    saca = pesadas.de(arma).SACA if pesadas.de(arma) else SACA_DOS if a == 'dos' else _por_la_vaina(Y, 'vaina_d', cadera(arma)) + SACA_UNA[3:]
     if escudos.es_maza(arma):   # sube un poco para soltar la lazada del gancho
         saca = [(0.0, *CADERA_MAZA), (0.3, *CADERA_MAZA), (0.44, (-3.8, 0.9, 9.2), (-0.1, 0.1, -1.0))] + SACA_UNA[3:]
     p['espada_T'] = _camino(saca, fin('espada', m), t, m)
@@ -140,7 +141,7 @@ def desenvainar(arma, t, guardia, huesos, mano, puntos, no_pisar, resolver):
         lado = V((6.1, 0.6, c1[2]))
         p['escudo_T'] = escudos.colocar([k(c0[j], c0[j], lado[j], c1[j] + (0.8 if j == 0 else 0.3 if j == 1 else 0), c1[j]) for j in range(3)],
                                         k(math.pi, math.pi, 1.65, 0.7, g1), i1 * w)
-    sube = hacha.COGE * (1 - _suave(t, 0.36, 0.72)) if arma == 'hacha' else 0.0   # la coge por debajo de la cabeza y la mano resbala
+    sube = pesadas.de(arma).COGE * (1 - _suave(t, 0.36, 0.72)) if pesadas.de(arma) else 0.0   # la coge por debajo de la cabeza y la mano resbala
     agarra('d', -1, 'espada', m + V((0.0, sube, 0.0)), 0.0, 0.28)
     if a == 'dos':
         agarra('i', 1, 'espada', m + V((0.0, -agarre(arma), 0.0)), 0.55, 0.85)

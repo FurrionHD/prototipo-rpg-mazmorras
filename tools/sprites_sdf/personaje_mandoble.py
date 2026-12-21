@@ -38,7 +38,8 @@ CLAVES_PASO = [0.0, 0.3, 0.5, 0.7, 1.0]
 
 def agarre(arma):
     """Lo que baja la mano izquierda por el mango."""
-    return hacha.AGARRE if arma == 'hacha' else AGARRE_I
+    import personaje_pesadas as pesadas
+    return pesadas.de(arma).AGARRE if pesadas.de(arma) else AGARRE_I
 
 
 def transformada(puno, hoja, m):
@@ -90,7 +91,8 @@ def agarrar(p, huesos, mano, puntos_brazo, no_pisar, resolver, aplica):
     baja = V((0.0, -agarre(p['arma']), 0.0)); d = V((0.0, -p.get('desliza', 0.0), 0.0))   # desliza: cogida mas hacia el final del mango
     obj_i = lambda X: aplica(X['espada'], m + baja + d)
     base = {k: v for k, v in p.items() if k not in ('espada_T', 'giro', 'inclina', 'sube')}
-    base.update((hacha if p['arma'] == 'hacha' else sys.modules[__name__]).guardia(m), giro=0.0, inclina=0.0, sube=-0.35)
+    import personaje_pesadas as pesadas
+    base.update((pesadas.de(p['arma']) or sys.modules[__name__]).guardia(m), giro=0.0, inclina=0.0, sube=-0.35)
     ref = referencia(p['arma'], base, huesos, mano, puntos_brazo, no_pisar, resolver, aplica, lambda X: aplica(X['espada'], m + baja))
     resolver(p, huesos, lambda X: aplica(X['espada'], m + d), lambda X: aplica(X['antebrazo_d'], mano(-1)),
              lambda X: puntos_brazo(X, -1), no_pisar, lado='d', preferido=ref['d'])

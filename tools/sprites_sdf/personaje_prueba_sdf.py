@@ -31,6 +31,7 @@ import personaje_habilidades as habilidades
 import personaje_muerte_arma as muerte_arma
 import personaje_maza as mazas
 import personaje_hacha as hacha
+import personaje_pesadas as pesadas
 import personaje_arco as arco
 import personaje_golpes as golpes
 import personaje_cortes as cortes
@@ -124,7 +125,7 @@ def huesos(p):
         defender.agarrar(p, _huesos_base, MANO, _puntos_brazo, _NO_PISAR, brazo_ik.resolver, aplica)   # defender
     elif escudos.base(p['arma']) == 'dos' and not p.get('_ik'):
         if 'espada_T' not in p:
-            p.update((hacha if p['arma'] == 'hacha' else mandoble).guardia(MANO(DERECHA)))
+            p.update((pesadas.de(p['arma']) or mandoble).guardia(MANO(DERECHA)))
         mandoble.agarrar(p, _huesos_base, MANO, _puntos_brazo, _NO_PISAR, brazo_ik.resolver, aplica)
     if escudos.tam(p['arma']) and p.get('escudo_T') is not None and not p.get('_ik_escudo'):
         p['_ik_escudo'] = True
@@ -152,7 +153,7 @@ def _huesos_base(p):
     if p.get('espada_T') is not None:
         X['espada'] = comp(X['torso'], p['espada_T'])   # el mandoble: el arma va suelta en el tronco y las manos a ella
     else:
-        X['espada'] = comp(X['antebrazo_d'], sobre(MANO(DERECHA), rx(p['muneca'] - (0.3 if p['arma'] == 'hacha' else 0.0)) @ ry(2.1 if p['arma'] == 'hacha' else 0.0)))   # andando, el filo del hacha hacia el suelo
+        X['espada'] = comp(X['antebrazo_d'], sobre(MANO(DERECHA), rx(p['muneca'] - (0.3 if pesadas.de(p['arma']) else 0.0)) @ ry(2.1 if pesadas.de(p['arma']) else 0.0)))   # andando, el filo del hacha hacia el suelo
     if p.get('arma_mundo') is not None:
         X['espada'] = p['arma_mundo']   # se le ha caido (personaje_muerte_arma.py): suelta en el mundo
     if p.get('espada_i_T') is not None:
@@ -205,9 +206,9 @@ def escena(p=None):
         escenas.poner(e)
     if p['arma'] == 'dos':
         armas.espada(e, MANO(DERECHA), 'espada', largo=12.0, ancho=0.72, puno=3.2, dos=True)
-    elif p['arma'] == 'hacha':
+    elif pesadas.de(p['arma']):
         if not p.get('sin_arma'):   # el Desgarro: va volando
-            hacha.hacha(e, MANO(DERECHA), 'espada')
+            pesadas.de(p['arma']).poner(e, MANO(DERECHA), 'espada')
     elif p['arma'] == 'arco':
         arco.poner(e, p)
     elif golpes.familia(p['arma']) in ('daga', 'estoque'):
@@ -269,7 +270,7 @@ def anim_guardia(t):
     if golpes.familia(ARMA) in ('daga', 'estoque'):
         return piernas.apoyar(golpes.guardia(ARMA, t, POSE, _ik_arco()[1:]), _huesos_base)
     # (21/12, el jefe: a 8 lentos, como defender) los pies y la cadera QUIETOS: solo respira el pecho (y el arma con el)
-    p = POSE(respira=-0.36 * (0.5 - 0.5 * math.cos(2 * math.pi * t)), **piernas.GUARDIA, **(hacha.guardia(MANO(DERECHA)) if ARMA == 'hacha' else GUARDIA[escudos.base(ARMA)]))
+    p = POSE(respira=-0.36 * (0.5 - 0.5 * math.cos(2 * math.pi * t)), **piernas.GUARDIA, **(pesadas.de(ARMA).guardia(MANO(DERECHA)) if pesadas.de(ARMA) else GUARDIA[escudos.base(ARMA)]))
     p.update(_escudo(lambda e, _t: escudos.en_guardia(e), t))
     return piernas.apoyar(p, _huesos_base)
 
@@ -306,7 +307,7 @@ def anim_defender(t):
         p = POSE(**dict(defender.PIERNAS, sube=defender.SUBE, **escudos.ESPADA_DEFENSA))
         p.update(escudos.en_defensa(escudos.tam(ARMA), t), respira=-0.36 * (0.5 - 0.5 * math.cos(2 * math.pi * t)))
         return p
-    return POSE(**defender.pose(escudos.base(ARMA), t, MANO))
+    return POSE(**defender.pose(escudos.base(ARMA), t, MANO, ARMA))
 
 
 # ---- las de todos los dias (personaje_vida.py), con el arma GUARDADA como en el juego ----

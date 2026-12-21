@@ -27,7 +27,7 @@ DUAL_D = ((-2.0, 4.6, 11.0), (0.5, 0.0, 0.87))   # puños SEPARADOS y hojas DE P
 DUAL_I = ((2.0, 4.2, 11.0), (-0.5, 0.0, 0.87))
 
 
-def pose(arma, t, mano):
+def pose(arma, t, mano, cual=''):
     """Lo que hay que añadir a POSE: el arma colocada y el aguante. mano(s) = la mano en reposo de cada lado."""
     # (21/12, el jefe: "parece que tiene hiperactividad... como si respirase 10 veces por segundo") AGUANTA QUIETO: los
     # pies y la cadera no se mueven, solo respira el pecho (1 pixel) y el arma le sigue un fotograma por detras
@@ -35,7 +35,9 @@ def pose(arma, t, mano):
     empuja = V((0.0, 0.0, baja(t) - baja(t - 0.125)))
     d = dict(PIERNAS, sube=SUBE, respira=-baja(t), inclina=0.0, defensa=arma, **ADELANTA)
     if arma == 'dos':
-        d['espada_T'] = transformada(V(DOS[0]) + empuja, DOS[1], mano(-1))
+        import personaje_pesadas as pesadas   # (21/12) la que tenga cabeza grande, su defensa (el martillo: tendido)
+        q = getattr(pesadas.de(cual), 'DEFENSA', DOS)
+        d['espada_T'] = transformada(V(q[0]) + empuja, q[1], mano(-1))
     elif arma == 'dual':
         d['espada_T'] = transformada(V(DUAL_D[0]) + empuja, DUAL_D[1], mano(-1))
         d['espada_i_T'] = transformada(V(DUAL_I[0]) + empuja, DUAL_I[1], mano(1))
@@ -56,7 +58,7 @@ def agarrar(p, huesos, mano, puntos_brazo, no_pisar, resolver, aplica):
         objetivo = lambda X: aplica(X['espada'], m + V((0.0, APOYO_UNA, -0.7)))   # en el plano, por detras de la hoja
     # parte de la postura del primer fotograma (asi no hay espasmos en el codo de un fotograma a otro)
     base = {k: v for k, v in p.items() if k not in ('espada_T', 'espada_i_T')}
-    base.update(pose(p['defensa'], 0.0, mano))
+    base.update(pose(p['defensa'], 0.0, mano, p['arma']))
     ref = referencia('defender_' + p['arma'], base, huesos, mano, puntos_brazo, no_pisar, resolver, aplica, objetivo)
     resolver(p, huesos, lambda X: aplica(X['espada'], m), lambda X: aplica(X['antebrazo_d'], mano(-1)),
              lambda X: puntos_brazo(X, -1), no_pisar, lado='d', preferido=ref['d'])
