@@ -13,6 +13,7 @@ from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from personaje_laminas import SALIDA, FONDO, MS as MS_LAMINA
 import personaje_efectos_daga as efectos_daga   # la daga va aparte (de la pose de verdad)
+import personaje_efectos_espada as efectos_espada   # y la espada corta (personaje_efectos_espada.py)
 
 V = np.array
 AQUI = os.path.join(os.path.dirname(os.path.dirname(SALIDA)), 'efectos', '')
@@ -46,11 +47,12 @@ SUELO = {
 }
 TAJOS.update(efectos_daga.TAJOS)
 SUELO.update(efectos_daga.SUELO)
+TAJOS.update(efectos_espada.TAJOS)
 
 
 def _hoja(arma, anim, f, mano='d'):
     """(puño, hoja) en el mundo con el cuerpo mirando al sur, unidades del modelo; el molinete, ya girado."""
-    if arma in efectos_daga.TAJOS:
+    if arma in efectos_daga.TAJOS or arma in efectos_espada.TAJOS:
         return efectos_daga.hoja(arma, anim, f, mano)
     import personaje_hacha_hab as hh, personaje_mandoble_hab as mh, personaje_mandoble as mm
     from sdf_comun import tramos
@@ -98,7 +100,7 @@ def camino():
                     f = f0 + (f1 - f0) * j / m
                     p, h = _molinete(f, 3 if anim.endswith('3') else 2) if anim.startswith('molinete') else _hoja(arma, anim, f, *mano)
                     h = h / np.linalg.norm(h); p = p * esc
-                    q = p + h * (radio - 0.6 * math.hypot(p[0], p[1]))
+                    q = efectos_espada.punta(p, h, esc) if arma in efectos_espada.TAJOS else p + h * (radio - 0.6 * math.hypot(p[0], p[1]))
                     if anim.startswith(('segar', 'carniceria')):   # que se lea la diagonal
                         q[2] = p[2] + (q[2] - p[2]) * 1.45
                     T.append(round(f * ms / 1000, 4))
@@ -115,6 +117,7 @@ def camino():
             suelo = dict(tipo=s[0], t=s[1] * ms / 1000, forma=s[2], med=s[3], estira=(s[4][0] * ms / 1000 / s[4][1]) if s[4] else 1.0) if s else None
             out.append(dict(nombre='%s_%s' % (arma, anim), n=n, ms=ms, cortes=cc, suelo=suelo, ponzona=efectos_daga.extra(arma, anim, esc, alto, ms),
                             salto=efectos_daga.salto(arma, anim, ms)))
+            efectos_espada.anadir(arma, anim, out[-1], ms, esc, alto)   # (señalar: la X que se queda y la marca)
     json.dump(out, open(AQUI + 'camino.json', 'w'))
     print('camino:', len(out), 'gestos')
 

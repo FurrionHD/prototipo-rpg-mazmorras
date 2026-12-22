@@ -5,6 +5,7 @@
 extends Node2D
 
 const TAJO := preload("res://scripts/fx/tajo_hoja.gd")
+const MARCA := preload("res://scripts/fx/marca_hueco.gd")
 const CARPETA := "res://tools/salida/sdf/efectos/"
 const CELDA := 1.15
 const LADO := 340
@@ -53,9 +54,10 @@ func _gesto(g: Dictionary) -> void:
 	var cortes: Array = []
 	var ponzonas: Array = []
 	var sombras: Array = []
+	var marcas: Array = []
 	var viento: bool = OS.get_environment("VIENTO") == "1"   # solo para mirarlo
 	for c in g["cortes"]:
-		cortes.append({"t": c["t"], "f": _v3(c["f"]), "d": _v3(c["d"]), "hacha": c["hacha"], "golpes": c["golpes"], "cola": c["cola"]})
+		cortes.append({"t": c["t"], "f": _v3(c["f"]), "d": _v3(c["d"]), "hacha": c["hacha"], "golpes": c["golpes"], "cola": c["cola"], "queda": c.get("queda", -1.0)})
 	for d in 8:
 		var yo: Vector2 = (Vector2(d % 4, d / 4) + Vector2(0.5, 0.5)) * float(LADO) * CELDA
 		var dir: Vector2 = (DIRS[d] as Vector2).normalized()
@@ -91,6 +93,11 @@ func _gesto(g: Dictionary) -> void:
 			var n: Node2D = SueloRoto.lanzar(_mundo, f, SueloRoto.Tipo[s["tipo"]], 1234)
 			n.set_process(false)
 			suelos.append(n)
+		if g.get("marca") != null:   # (22/12, la espada corta) Señalar el hueco: la marca donde atraviesa la X
+			var mk: Array = g["marca"]["p"]
+			var mh: Node2D = MARCA.poner(_mundo, yo + Vector2(mk[0], mk[1]).rotated(dir.angle() - PI * 0.5), mk[2], dir)
+			mh.set_process(false)
+			marcas.append(mh)
 		if g.get("ponzona") != null:   # (21/12, la daga) el Filo emponzoñado del juego, en la mano de cada fotograma
 			var pz: Node2D = DagaAire.ponzona(_mundo, null, 1234, 0.0, 1.0, yo)
 			pz.set_process(false)
@@ -99,7 +106,7 @@ func _gesto(g: Dictionary) -> void:
 			ponzonas.append(pz)
 	for _i in 2:
 		await get_tree().process_frame
-	var todos: Array = tajos + suelos + ponzonas + sombras
+	var todos: Array = tajos + suelos + ponzonas + sombras + marcas
 	for i in int(g["n"]):
 		var t: float = float(i) * float(g["ms"]) / 1000.0
 		for x in tajos:
@@ -110,6 +117,8 @@ func _gesto(g: Dictionary) -> void:
 			var tr: float = t - float(s["t"])
 			var k: float = float(s["estira"])
 			x._t = minf(tr / k, 0.12) + maxf(tr - 0.12 * k, 0.0) if k > 1.0 else tr + (HachaAire.T_CAE if s["tipo"] == "HENDEDURA" else 0.0)
+		for x in marcas:
+			x._t = t - float(g["marca"]["t"])
 		for x in sombras:
 			x._t = t - float(g["salto"]["t"])
 		for x in ponzonas:

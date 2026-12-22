@@ -3,7 +3,8 @@
 #  HachaAire barren siempre igual (planos y a su velocidad); aqui se le da EL CAMINO de la hoja en el gesto y la estela va por
 #  el: en aspa, subiendo, cayendo... y a la velocidad del gesto. El dibujo es el suyo: el mandoble ATRAVIESA (filo blanco, fino
 #  en las dos puntas, con ecos) y el hacha MUERDE (gorda de cabeza, el borde de dentro rojo, se para en seco y se apaga).
-#  Cada corte: {t: tiempos, f: la punta (Vector3), d: el puño (Vector3), hacha: bool, golpes: [t], cola: lo que dura la estela}
+#  Cada corte: {t: tiempos, f: la punta (Vector3), d: el puño (Vector3), hacha: bool, golpes: [t], cola: lo que dura la estela,
+#  queda: (si lo lleva) hasta cuando se queda ENTERA en el aire, como la X de Señalar el hueco hasta que la atraviesa}
 #  f y d van con el cuerpo mirando al SUR: x = derecha de la pantalla, y = hacia la camara, z = alto en px de pantalla.
 # ============================================================
 extends Node2D
@@ -54,7 +55,7 @@ func _process(delta: float) -> void:
 	_t += delta * maxf(BarridoAire.ritmo, 0.05)
 	var fin: float = 0.0
 	for c in cortes:
-		fin = maxf(fin, float(c["t"][-1]) + 0.4)
+		fin = maxf(fin, maxf(float(c["t"][-1]), float(c.get("queda", -1.0))) + 0.4)
 	if _t > fin:
 		queue_free()
 		return
@@ -85,12 +86,13 @@ func _corte(capa: Node2D, c: Dictionary) -> void:
 	var t1: float = c["t"][-1]
 	if _t <= t0:
 		return
-	var pasa: float = maxf(_t - t1, 0.0)
+	var queda: float = float(c.get("queda", -1.0))
+	var pasa: float = maxf(_t - maxf(t1, queda), 0.0)
 	var apaga: float = clampf((pasa - T_CLAVADO) / T_VA_HACHA, 0.0, 1.0) if hacha else clampf(pasa / T_VA_MANDOBLE, 0.0, 1.0)
 	if apaga >= 1.0:
 		return
 	var cab: float = minf(_t, t1)
-	var cola: float = maxf(t0, cab - float(c["cola"]))
+	var cola: float = t0 if queda > 0.0 else maxf(t0, cab - float(c["cola"]))
 	if hacha:   # clavada, la cola se recoge hacia la cabeza
 		cola = lerpf(cola, cab, 0.45 * clampf(pasa / T_CLAVADO, 0.0, 1.0))
 	else:

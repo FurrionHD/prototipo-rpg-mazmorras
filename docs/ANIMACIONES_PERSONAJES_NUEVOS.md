@@ -27,6 +27,7 @@ Marcar aquí cada una al hacerla. Los sonidos de cada habilidad, en `SONIDOS_HAB
 - [x] Mandoble: devastador, alzar, espera en alto, verdugo, molinete (2 y 3 vueltas), segar (2 y 3 barridos), grito
 - [x] Hacha: básico, hendedura, hachazo (y arco completo), sed, carnicería (3 y 4 golpes, con y sin último tajo), desgarro con cuerda (y tirón largo)
 - [x] Martillo: básico (mazazo), golpe sísmico, onda expansiva, rompecorazas (con el pico), martillo de guerra (alzar, en alto, caída y sin aviso), temblor (3 golpes; 4 con Segunda onda). Con efecto: los del suelo del juego (FRAGMENTOS, ESTALLIDO, GRIETAS, ESTELA). El básico con efecto falta: su efecto del juego (MARTILLO_GOLPE) no va por SueloRoto
+- [x] Espada corta (una y dos): tajo quebrantador, doble tajo (en X), cambio de ritmo (amago y media vuelta de la hoja), señalar el hueco (X pequeña de muñeca que se queda en el aire; la estocada la atraviesa y deja la marca, `scripts/fx/marca_hueco.gd`), corte de tendones. Estelas por la PUNTA de verdad (`personaje_efectos_espada.py`)
 - [ ] Martillo: clavar y las suyas
 - [ ] Espada: tajo bajo, tajo con paso
 - [ ] Maza: rompe, culatazo, demoledor, aliento, muro, aplasta
@@ -47,6 +48,7 @@ Marcar aquí cada una al hacerla. Los sonidos de cada habilidad, en `SONIDOS_HAB
 - [ ] Los tajos: `scripts/fx/tajo_hoja.gd` (la estela por el camino de la hoja) en vez de los de `BarridoAire`/`HachaAire` en segar, molinete, hachazo y carnicería. Con el set Filo de aire (Segadora), la copia alargada y verde se mira con `VIENTO=1` en `tools/visores/foto_tajos.tscn` (21/12: se ve bien)
 - [ ] El Desgarro con cuerda: el hacha que vuela y la cuerda (hoy en `tools/sprites_sdf/personaje_hacha_lanza.py`, solo para los GIF) tienen que ir al juego en vez del gancho de `HachaAire.DESGARRO`, llegando a la vez que el tirón de 100. Con Filo de aire el cono es más largo: que vuele hasta ahí
 - [ ] La grieta nueva de la Hendedura (`scripts/fx/raja_suelo.gd`) ya está en el juego: falta su prueba
+- [ ] Señalar el hueco: la X del aire (`tajo_hoja.gd` con `queda`) y la marca `scripts/fx/marca_hueco.gd` en el enemigo marcado, por la red (evento a los jugadores)
 - [ ] Hornear las hojas y engancharlas a `MunecoJugador`
 - [ ] Encargos y subida de nivel con sus gestos nuevos (hoy solo en los visores `ver_expedicion_nuevos` y `ver_subida_nuevos`)
 - [ ] Envainar cuando el arma se guarda: hoy cambia de golpe (`player.gd`), sin gesto

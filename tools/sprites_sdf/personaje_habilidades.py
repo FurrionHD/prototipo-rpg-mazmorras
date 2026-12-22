@@ -7,6 +7,7 @@ import personaje_hacha_hab as hacha_hab
 import personaje_martillo_hab as martillo_hab
 import personaje_vida as vida
 import personaje_daga_hab as daga_hab
+import personaje_espada_hab as espada_hab
 
 DE = {'dos': mandoble_hab, 'hacha': hacha_hab, 'martillo': martillo_hab}
 MS = {}
@@ -14,7 +15,8 @@ SE_QUEDAN = ()
 for _m in DE.values():
     MS.update(_m.MS)
     SE_QUEDAN += _m.SE_QUEDAN
-MS.update(daga_hab.MS)   # la daga va aparte (personaje_daga_hab.py, por IK como los golpes): aqui solo su tiempo
+MS.update(daga_hab.MS)
+MS.update(espada_hab.MS)   # la daga va aparte (personaje_daga_hab.py, por IK como los golpes): aqui solo su tiempo
 TODAS = {n for m in DE.values() for n in m.FOTOGRAMAS} - {'atacar'}   # el basico lo tienen todas
 
 # De los golpes genericos (personaje_golpes.py, personaje_cortes.py), SOLO los que son de una habilidad de esa arma en el juego (el

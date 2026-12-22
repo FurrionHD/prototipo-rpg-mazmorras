@@ -37,6 +37,7 @@ import personaje_golpes as golpes
 import personaje_cortes as cortes
 import personaje_escenas as escenas
 import personaje_daga_hab as daga_hab
+import personaje_espada_hab as espada_hab
 
 V = np.array
 SALIDA = 'tools/salida/sdf/personajes/'
@@ -443,6 +444,7 @@ def elegir(arma):
     habilidades.reales(arma, ANIMS, tuple(golpes.FOTOGRAMAS) + ('cadena', 'rafaga', 'enemigos'))
     ANIMS.update(habilidades.anims(arma, POSE, MANO, _huesos_base))   # lo propio de cada arma (personaje_habilidades.py)
     daga_hab.registrar(arma, ANIMS, lambda n: lambda t: piernas.apoyar(daga_hab.pose(n, ARMA, t, POSE, _ik_arco()[1:], huesos(anim_guardia(0.0))), _huesos_base))
+    espada_hab.registrar(arma, ANIMS, lambda n: lambda t: espada_hab.apoyar(espada_hab.pose(n, ARMA, t, POSE, _ik_arco()[1:], huesos(anim_guardia(0.0))), _huesos_base))
     ANIMS['desenvainar'] = (12 if arma == 'arco' else 8, anim_desenvainar)
     ANIMS['envainar'] = (ANIMS['desenvainar'][0], anim_envainar)
 
