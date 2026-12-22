@@ -9,6 +9,7 @@
 import sys, os
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
+import personaje_carpetas as carpetas   # el nombre claro de la carpeta de cada arma
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 ESC = 4
@@ -65,11 +66,11 @@ def lamina(anim, pool):
         cuadros[i].alpha_composite(g, ((d % 4) * W * ESC, (d // 4) * H * ESC))
     nom = '%s_%s' % (os.environ.get('ARMA', 'una') or 'nada', anim)
     arma = nom[:-len(anim) - 1]   # una carpeta por arma: los GIF fuera y las hojas de fotogramas dentro de 'hojas'
-    os.makedirs(SALIDA + arma + '/hojas', exist_ok=True)
-    hoja.save(SALIDA + arma + '/hojas/%s.png' % anim)
+    os.makedirs(SALIDA + carpetas.carpeta(arma) + '/hojas', exist_ok=True)
+    hoja.save(SALIDA + carpetas.carpeta(arma) + '/hojas/%s.png' % anim)
     ms = dict(MS, **pj.habilidades.MS).get(arma + ':' + anim, dict(MS, **pj.habilidades.MS).get(anim, 110))   # las que no son un bucle se paran un momento al final
-    os.makedirs(SALIDA + arma + '/' + carpeta(anim), exist_ok=True)
-    cuadros[0].save(SALIDA + arma + '/%s/%s.gif' % (carpeta(anim), anim), save_all=True, append_images=cuadros[1:],
+    os.makedirs(SALIDA + carpetas.carpeta(arma) + '/' + carpeta(anim), exist_ok=True)
+    cuadros[0].save(SALIDA + carpetas.carpeta(arma) + '/%s/%s.gif' % (carpeta(anim), anim), save_all=True, append_images=cuadros[1:],
                     duration=[ms] * (n - 1) + [700 if anim in pj.SE_QUEDAN else ms], loop=0, disposal=2)
     print(nom)
 

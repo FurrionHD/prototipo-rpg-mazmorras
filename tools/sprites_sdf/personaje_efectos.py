@@ -16,6 +16,7 @@ import personaje_efectos_daga as efectos_daga   # la daga va aparte (de la pose 
 import personaje_efectos_espada as efectos_espada   # y la espada corta (personaje_efectos_espada.py)
 import personaje_efectos_larga as efectos_larga   # la larga a dos manos, por sus claves como el mandoble
 import personaje_efectos_larga_escudo as efectos_le   # y con escudo: de la pose, y los escudazos (personaje_efectos_larga_escudo.py)
+import personaje_carpetas as carpetas
 
 V = np.array
 AQUI = os.path.join(os.path.dirname(os.path.dirname(SALIDA)), 'efectos', '')
@@ -197,7 +198,7 @@ def juntar(x, pool, efectos=True):
             f.alpha_composite(cuad[i * 8 + d].crop((caja[0] - 2, caja[1] - 2, caja[0] - 2 + W, caja[1] - 2 + H)), ((d % 4) * W, (d // 4) * H))
         out.append(f.resize((f.width * ESC, f.height * ESC), Image.NEAREST).convert('RGB'))
     import personaje_laminas
-    dest = SALIDA + arma + '/' + ('con_efecto' if efectos else personaje_laminas.carpeta(anim)) + '/'
+    dest = SALIDA + carpetas.carpeta(arma) + '/' + ('con_efecto' if efectos else personaje_laminas.carpeta(anim)) + '/'
     os.makedirs(dest, exist_ok=True)
     out[0].save(dest + anim + '.gif', save_all=True, append_images=out[1:], duration=[datos['ms']] * (n - 1) + [700], loop=0)
     print(arma, anim, 'recuadro', W, H, flush=True)
