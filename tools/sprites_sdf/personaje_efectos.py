@@ -12,6 +12,7 @@ import numpy as np
 from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from personaje_laminas import SALIDA, FONDO, MS as MS_LAMINA
+import personaje_efectos_daga as efectos_daga   # la daga va aparte (de la pose de verdad)
 
 V = np.array
 AQUI = os.path.join(os.path.dirname(os.path.dirname(SALIDA)), 'efectos', '')
@@ -43,10 +44,14 @@ SUELO = {
     ('martillo', 'temblor'): ('GRIETAS', 5.8, 'circulo', [109, None, 0], None), ('martillo', 'temblor_2'): ('GRIETAS', 5.8, 'circulo', [109, None, 0], None), ('martillo', 'guerra_caida'): ('ESTALLIDO', 4.8, 'circulo', [45, None, 0], None),
     ('martillo', 'guerra_sin_aviso'): ('ESTALLIDO', 8.8, 'circulo', [45, None, 0], None),
 }
+TAJOS.update(efectos_daga.TAJOS)
+SUELO.update(efectos_daga.SUELO)
 
 
-def _hoja(arma, anim, f):
+def _hoja(arma, anim, f, mano='d'):
     """(puño, hoja) en el mundo con el cuerpo mirando al sur, unidades del modelo; el molinete, ya girado."""
+    if arma in efectos_daga.TAJOS:
+        return efectos_daga.hoja(arma, anim, f, mano)
     import personaje_hacha_hab as hh, personaje_mandoble_hab as mh, personaje_mandoble as mm
     from sdf_comun import tramos
     if arma == 'dos' and anim == 'atacar':
@@ -85,13 +90,13 @@ def camino():
     for arma, anims in TAJOS.items():
         pj.elegir(arma)
         for anim, (cortes, radio) in anims.items():
-            ms = dict(MS_LAMINA, **pj.habilidades.MS).get(anim, 110)
+            ms = dict(MS_LAMINA, **pj.habilidades.MS).get(arma + ':' + anim, dict(MS_LAMINA, **pj.habilidades.MS).get(anim, 110))
             n = pj.ANIMS[anim][0]; cc = []
-            for f0, f1, fg in cortes:
+            for f0, f1, fg, *mano in cortes:
                 m = max(16, int((f1 - f0) * 6)); T, F, D = [], [], []
                 for j in range(m + 1):
                     f = f0 + (f1 - f0) * j / m
-                    p, h = _molinete(f, 3 if anim.endswith('3') else 2) if anim.startswith('molinete') else _hoja(arma, anim, f)
+                    p, h = _molinete(f, 3 if anim.endswith('3') else 2) if anim.startswith('molinete') else _hoja(arma, anim, f, *mano)
                     h = h / np.linalg.norm(h); p = p * esc
                     q = p + h * (radio - 0.6 * math.hypot(p[0], p[1]))
                     if anim.startswith(('segar', 'carniceria')):   # que se lea la diagonal
@@ -108,7 +113,8 @@ def camino():
                 c = (p + h / np.linalg.norm(h) * pj.pesadas.de(arma).CABEZA) * esc
                 s = s[:3] + ([round(float(math.hypot(c[0], c[1])), 1) if v is None else v for v in s[3]],) + s[4:]
             suelo = dict(tipo=s[0], t=s[1] * ms / 1000, forma=s[2], med=s[3], estira=(s[4][0] * ms / 1000 / s[4][1]) if s[4] else 1.0) if s else None
-            out.append(dict(nombre='%s_%s' % (arma, anim), n=n, ms=ms, cortes=cc, suelo=suelo))
+            out.append(dict(nombre='%s_%s' % (arma, anim), n=n, ms=ms, cortes=cc, suelo=suelo, ponzona=efectos_daga.extra(arma, anim, esc, alto, ms),
+                            salto=efectos_daga.salto(arma, anim, ms)))
     json.dump(out, open(AQUI + 'camino.json', 'w'))
     print('camino:', len(out), 'gestos')
 
@@ -164,7 +170,8 @@ def juntar(x, pool, efectos=True):
             vuela = ex[i * 8 + d] if ex else None
             if vuela is not None and d in lanza.DETRAS:
                 o.alpha_composite(vuela)
-            o.alpha_composite(mu[i * 8 + d], (PAD + medio - pj.MODELO.OX, PAD + medio - pj.MODELO.OY))
+            dm, dx, dy = efectos_daga.donde(arma, anim, i, d, CELDA)   # (el Oportunista: ya al otro lado del enemigo)
+            o.alpha_composite(mu[i * 8 + dm], (PAD + medio - pj.MODELO.OX + dx, PAD + medio - pj.MODELO.OY + dy))
             if vuela is not None and d not in lanza.DETRAS:
                 o.alpha_composite(vuela)
             if efectos:

@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ESC = 4
 SALIDA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'salida', 'sdf', 'personajes', '')
 FONDO = (46, 44, 52, 255)
-MS = {'cadena': 60, 'rafaga': 55, 'enemigos': 60, 'atacar': 95, 'defender': 220, 'guardia': 220, 'quieto': 250, 'pasear': 125, 'andar': 125, 'correr': 90, 'correr_arma': 90, 'sigilo': 200,
+MS = {'cadena': 60, 'rafaga': 55, 'dagas:rafaga': 40, 'enemigos': 60, 'atacar': 95, 'defender': 220, 'guardia': 220, 'quieto': 250, 'pasear': 125, 'andar': 125, 'correr': 90, 'correr_arma': 90, 'sigilo': 200,
       'encaje': 60, 'desenvainar': 70, 'envainar': 75, 'leer': 220, 'capullo': 85, 'horizontal': 70, 'reves': 70, 'estocada': 60, 'honda': 65, 'pinchazo': 55, 'finta': 60}
 # (21/12, el jefe: "los ataques sin efecto en una carpeta y las genericas como correr y andar en otra") cuatro carpetas por
 # arma: ataques/, generico/, con_efecto/ (personaje_efectos.py) y hojas/
@@ -67,7 +67,7 @@ def lamina(anim, pool):
     arma = nom[:-len(anim) - 1]   # una carpeta por arma: los GIF fuera y las hojas de fotogramas dentro de 'hojas'
     os.makedirs(SALIDA + arma + '/hojas', exist_ok=True)
     hoja.save(SALIDA + arma + '/hojas/%s.png' % anim)
-    ms = dict(MS, **pj.habilidades.MS).get(anim, 110)   # las que no son un bucle se paran un momento al final
+    ms = dict(MS, **pj.habilidades.MS).get(arma + ':' + anim, dict(MS, **pj.habilidades.MS).get(anim, 110))   # las que no son un bucle se paran un momento al final
     os.makedirs(SALIDA + arma + '/' + carpeta(anim), exist_ok=True)
     cuadros[0].save(SALIDA + arma + '/%s/%s.gif' % (carpeta(anim), anim), save_all=True, append_images=cuadros[1:],
                     duration=[ms] * (n - 1) + [700 if anim in pj.SE_QUEDAN else ms], loop=0, disposal=2)

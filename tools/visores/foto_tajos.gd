@@ -51,15 +51,22 @@ func _gesto(g: Dictionary) -> void:
 	var tajos: Array = []
 	var suelos: Array = []
 	var cortes: Array = []
+	var ponzonas: Array = []
+	var sombras: Array = []
 	var viento: bool = OS.get_environment("VIENTO") == "1"   # solo para mirarlo
 	for c in g["cortes"]:
 		cortes.append({"t": c["t"], "f": _v3(c["f"]), "d": _v3(c["d"]), "hacha": c["hacha"], "golpes": c["golpes"], "cola": c["cola"]})
 	for d in 8:
 		var yo: Vector2 = (Vector2(d % 4, d / 4) + Vector2(0.5, 0.5)) * float(LADO) * CELDA
 		var dir: Vector2 = (DIRS[d] as Vector2).normalized()
+		var salto: float = float(g["salto"]["d"]) if g.get("salto") != null else 0.0   # (el Oportunista: clava ya al otro lado)
+		if salto > 0.0:
+			var sm: Node2D = DagaAire.sombra(_mundo, yo, yo + dir * salto, 1234, 1.0)
+			sm.set_process(false)
+			sombras.append(sm)
 		if not cortes.is_empty():
 			var sitio := Node2D.new()
-			sitio.position = yo
+			sitio.position = yo + dir * salto
 			_mundo.add_child(sitio)
 			if viento:   # el set Filo de aire: la misma, alargada y de viento, detras
 				CapaPixel.tinte = CapaPixel.TINTE_VIENTO
@@ -84,9 +91,15 @@ func _gesto(g: Dictionary) -> void:
 			var n: Node2D = SueloRoto.lanzar(_mundo, f, SueloRoto.Tipo[s["tipo"]], 1234)
 			n.set_process(false)
 			suelos.append(n)
+		if g.get("ponzona") != null:   # (21/12, la daga) el Filo emponzoñado del juego, en la mano de cada fotograma
+			var pz: Node2D = DagaAire.ponzona(_mundo, null, 1234, 0.0, 1.0, yo)
+			pz.set_process(false)
+			pz.set_meta("yo", yo)
+			pz.set_meta("giro", dir.angle() - PI * 0.5)
+			ponzonas.append(pz)
 	for _i in 2:
 		await get_tree().process_frame
-	var todos: Array = tajos + suelos
+	var todos: Array = tajos + suelos + ponzonas + sombras
 	for i in int(g["n"]):
 		var t: float = float(i) * float(g["ms"]) / 1000.0
 		for x in tajos:
@@ -97,6 +110,12 @@ func _gesto(g: Dictionary) -> void:
 			var tr: float = t - float(s["t"])
 			var k: float = float(s["estira"])
 			x._t = minf(tr / k, 0.12) + maxf(tr - 0.12 * k, 0.0) if k > 1.0 else tr + (HachaAire.T_CAE if s["tipo"] == "HENDEDURA" else 0.0)
+		for x in sombras:
+			x._t = t - float(g["salto"]["t"])
+		for x in ponzonas:
+			var m: Array = g["ponzona"]["manos"][i]
+			x._t = t - float(g["ponzona"]["t"])
+			x._punto_fijo = (x.get_meta("yo") as Vector2) + Vector2(m[0], m[1]).rotated(x.get_meta("giro")) - Vector2(0.0, m[2])
 		for capa in ["atras", "delante"]:
 			for x in todos:
 				# aun no ha salido o ya se ha ido: el juego lo habria borrado

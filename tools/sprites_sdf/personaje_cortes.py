@@ -29,6 +29,13 @@ CADENA_2 = ('diagonal', 'horizontal', 'sube_rev', 'reves', 'horizontal', 'abajo'
 RAFAGA_2 = CADENA_2[:6]
 POR_GOLPE = 4   # fotogramas de cada golpe: 4 iguales para todos, asi el juego coge el trozo del golpe k en la direccion de SU enemigo
 VUELTA = 4      # y los de volver a la guardia
+# (21/12, el jefe: "tiene que verse cada tajo, no teletransportarse al siguiente") la Rafaga de DOS dagas lleva mas
+# fotogramas por golpe y cada uno mas corto (personaje_laminas.MS 'dagas:rafaga'): dura lo mismo y se ve el corte entero
+POR = {('dual', 'rafaga'): 5}
+
+
+def por(arma, nombre):
+    return POR.get((escudos.base(arma), nombre), POR_GOLPE)
 ENEMIGOS = (0, 1, -1, -2, 0, 2, 1, -1)   # (lamina) hacia donde esta el de cada golpe
 
 
@@ -71,6 +78,16 @@ def _fase(antes, de, u, dos, escudo):
     return _entre(antes, _arco(de, c1, dos, escudo), _suave(u / CARGA))
 
 
+def _fase_seguida(antes, de, u):
+    """(21/12, el jefe: "el tajo ES el golpe: en cuanto llega a su sitio, al instante el siguiente") como _fase pero sin
+    quedarse en el final ni frenar al llegar: arma deprisa (0-0.2) y el corte va acelerando hasta su final, que es u = 1."""
+    c1 = _limites(de, False)[0]
+    if u >= 0.2:   # (la carga corta: larga, la hoja casi no se movia y parecia quieta)
+        x = (u - 0.2) / 0.8
+        return _arco(de, c1 + (_final(de, False, False) - c1) * x * (0.85 + 0.15 * x), False, False)
+    return _entre(antes, _arco(de, c1, False, False), u / 0.2)
+
+
 def _entre(a, b, w):
     h = a[1] / np.linalg.norm(a[1]) * (1 - w) + b[1] / np.linalg.norm(b[1]) * w
     h = h + V((0.0, 1.2, 0.0)) * 4 * w * (1 - w) * (1.0 - float(a[1] @ b[1])) / 2   # la vuelta, siempre por delante
@@ -83,13 +100,13 @@ def _giro(de, pega):
     return -0.45 * ux if not pega else 0.45 * ux
 
 
-def cadena(cad, arma, t, POSE, ik, X_guardia):
+def cadena(cad, arma, t, POSE, ik, X_guardia, por_golpe=POR_GOLPE):
     """Todos los golpes de 'cad' seguidos, desde la guardia y de vuelta a ella."""
     fam = golpes.familia(arma)
     dos, dual, esc = fam == 'dos', escudos.base(arma) == 'dual', bool(escudos.tam(arma))
     huesos, mano = ik[0], ik[1]
     n = len(cad)
-    fin = n * POR_GOLPE / (n * POR_GOLPE + VUELTA - 1.0)
+    fin = n * por_golpe / (n * por_golpe + VUELTA - 1.0)
     s = min(t / fin * n + 1e-6, n - 1e-6); i, u = int(s), s - int(s)
     vuelta = _suave((t - fin) / (1 - fin))
 
@@ -100,11 +117,19 @@ def cadena(cad, arma, t, POSE, ik, X_guardia):
     espada = {}
     if dual:   # cada mano tiene sus golpes: los pares la derecha, los impares la izquierda
         for m, h in ((0, 'espada'), (1, 'espada_i')):
+            # (21/12, el jefe: "los brazos van independientes: un tajo, y a mitad de el empieza el otro brazo, y a mitad de ese
+            # el primero otra vez") cada tajo dura DOS golpes y el de la otra mano arranca a su mitad: siempre hay dos en el
+            # aire y ninguna mano se para. El golpe k pega dentro de su trozo [k, k+1] (el juego coge ese trozo)
             suyos = [k for k in range(n) if k % 2 == m]
-            hechos = [k for k in suyos if k < i]
+            tramo = lambda k: (0.0, 1.0) if k == 0 else (0.2, 2.0) if k == 1 else (k - 1.0, k + 1.0)
+            hechos = [k for k in suyos if s >= tramo(k)[1]]
             q = _arco(cad[hechos[-1]], _final(cad[hechos[-1]], False, False), False, False) if hechos else g(h)
-            if i in suyos:
-                q = _fase(q, cad[i], u, False, False)
+            if hechos and hechos[-1] == suyos[-1]:   # tras su ultimo tajo ya va volviendo a la guardia mientras la otra acaba
+                q = _entre(q, g(h), 0.5 * _suave(min(1.0, s - tramo(hechos[-1])[1])))
+            for k in suyos:
+                a, b = tramo(k)
+                if a <= s < b:
+                    q = _fase_seguida(q, cad[k], (s - a) / (b - a))
             espada[h] = _entre(q, g(h), vuelta) if vuelta > 0 else q   # mientras pega la otra, se queda donde acabo
     else:
         q = g('espada') if i == 0 else _arco(cad[i - 1], _final(cad[i - 1], dos, esc), dos, esc)
@@ -146,4 +171,4 @@ def anims(arma):
     d.update(cadena=c, enemigos=c)
     if arma.startswith('daga'):
         d['rafaga'] = r
-    return {n: (len(v) * POR_GOLPE + VUELTA, v) for n, v in d.items()}
+    return {n: (len(v) * por(arma, n) + VUELTA, v) for n, v in d.items()}

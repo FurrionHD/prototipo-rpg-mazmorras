@@ -104,12 +104,22 @@ static func humo(padre: Node, f: CombatFormas.Forma, semilla: int, espera: float
 	d._radio = maxf(f.radio, 10.0)
 	d._t = -espera * d._ritmo
 	d._suelo = d._capa(SueloRoto.Z_SUELO)
-	for i in 26:
-		var u: float = sqrt(d._rng.randf()) * 0.9
-		var a: float = d._rng.randf() * TAU
-		var p: Vector2 = d._centro + Vector2(cos(a), sin(a)) * d._radio * u
-		d._bolas.append({"p": p, "tam": d._rng.randf_range(13.0, 21.0), "t0": u * T_HUMO_ABRE * 0.8
-			+ d._rng.randf_range(0.0, 0.05), "fase": d._rng.randf() * TAU, "sube": d._rng.randf_range(2.0, 7.0)})
+	# (22/12, el jefe: "no tiene ni un poco de transparencia y no cubre bien el area: un poco mas grande de lo que cubre")
+	# mas bolas y hasta un poco FUERA de su circulo; y cada una se ve a traves (alfa abajo, sin la capa repetida)
+	# (22/12, el jefe: "no se cubre entero") repartidas a igual distancia (el angulo de oro: sin huecos ni un lado cargado) y
+	# en CUPULA: las del medio suben hasta tapar la cabeza (en el suelo eran un disco plano y asomaba de pecho para arriba)
+	# Dos capas (al subir las del medio quedaba un hueco en el suelo delante de los pies): 32 PEGADAS AL SUELO en todo el
+	# circulo y 12 en la cupula del medio, que suben a tapar el cuerpo (mas flojas: encima de las del suelo, se sumaban a macizo).
+	var n_suelo: int = 32
+	for i in n_suelo + 12:
+		var cupula: bool = i >= n_suelo
+		var j: int = i - n_suelo if cupula else i
+		var u: float = sqrt((float(j) + 0.5) / float(12 if cupula else n_suelo)) * (0.55 if cupula else 1.12)
+		var a: float = float(j) * 2.39996 + (1.2 if cupula else 0.0) + d._rng.randf_range(-0.2, 0.2)
+		var alto: float = (34.0 * (1.0 - u / 0.55 * 0.5) * d._rng.randf_range(0.5, 1.0)) if cupula else 0.0
+		var p: Vector2 = d._centro + Vector2(cos(a), sin(a)) * d._radio * u + Vector2(0.0, -alto)
+		d._bolas.append({"p": p, "tam": d._rng.randf_range(20.0, 29.0), "t0": u * T_HUMO_ABRE * 0.8
+			+ d._rng.randf_range(0.0, 0.05), "fase": d._rng.randf() * TAU, "sube": d._rng.randf_range(2.0, 7.0), "a": 0.55 if cupula else 1.0})
 	return d
 
 
@@ -434,12 +444,12 @@ func _dibujar_humo() -> void:
 		var tam: float = float(b["tam"]) * (0.35 + 0.65 * k) * (1.0 + 0.5 * va_todo)
 		var ondula: float = sin(_t * 3.0 + float(b["fase"]))
 		var p: Vector2 = (b["p"] as Vector2) + Vector2(ondula * 1.5, -6.0 - float(b["sube"]) * (k + 2.0 * va_todo))
-		var alfa: float = 0.92 * k * (1.0 - va_todo)
+		# (la capa de pixel pone MACIZO lo que pasa de 0.62: con 0.4, dos bolas juntas ya tapaban del todo)
+		var alfa: float = 0.24 * float(b.get("a", 1.0)) * k * (1.0 - va_todo)
 		if alfa <= 0.0:
 			continue
 		BarridoAire.brillo(self, p, tam, Color(HUMO, alfa))
-		BarridoAire.brillo(self, p, tam * 0.7, Color(HUMO, alfa * 0.6))
-		BarridoAire.brillo(self, p + Vector2(-tam * 0.2, -tam * 0.25), tam * 0.6, Color(HUMO_CLARO, alfa * 0.7))
+		BarridoAire.brillo(self, p + Vector2(-tam * 0.2, -tam * 0.25), tam * 0.6, Color(HUMO_CLARO, alfa * 0.8))
 
 
 # ------------------------------------------------------------

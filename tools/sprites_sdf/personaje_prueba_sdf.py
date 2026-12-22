@@ -36,6 +36,7 @@ import personaje_arco as arco
 import personaje_golpes as golpes
 import personaje_cortes as cortes
 import personaje_escenas as escenas
+import personaje_daga_hab as daga_hab
 
 V = np.array
 SALIDA = 'tools/salida/sdf/personajes/'
@@ -59,6 +60,7 @@ MAT.update(escudos.MAT)
 MAT.update(fundas.MAT)
 MAT.update(arco.MAT)
 MAT.update(escenas.MAT)
+MAT.update(daga_hab.MAT)
 MAT['mango'] = [(0.33, 0.20, 0.11), (0.50, 0.33, 0.19), (0.66, 0.46, 0.28)]
 # El lienzo, mas grande que el del quieto: la espada en alto se sale por arriba.
 MODELO = Modelo(3.45, (128, 128), (64, 86), MAT, (0.09, 0.06, 0.07), suaves=('cuerpo',), brillan=('ojo', 'brillo', 'boca', 'rendija'),
@@ -170,6 +172,7 @@ def _huesos_base(p):
         arco.huesos(X, p, MANO)
     elif p.get('guardada'):
         envainar.guardar(X, p, MANO)
+    daga_hab.huesos(X, p, MANO)   # la mano izquierda libre o con el frasco, y la daga izquierda envainada
     return X
 
 
@@ -204,6 +207,7 @@ def escena(p=None):
     # LAS ARMAS: una mano (espada), dos manos (mandoble, la izquierda en el puño) o dual (una espada en cada mano).
     if p.get('papel_T') is not None:
         escenas.poner(e)
+    daga_hab.poner(e, p, MANO)   # el frasco y el veneno de la hoja
     if p['arma'] == 'dos':
         armas.espada(e, MANO(DERECHA), 'espada', largo=12.0, ancho=0.72, puno=3.2, dos=True)
     elif pesadas.de(p['arma']):
@@ -377,6 +381,11 @@ def fotograma(pose, dir_i):
 
 
 def cara(img, pose, dir_i):
+    import personaje_sombra   # (22/12) fundirse en sombra: el Oportunista
+    return personaje_sombra.en_sombra(_cara(img, pose, dir_i), pose, MODELO)
+
+
+def _cara(img, pose, dir_i):
     import personaje_cara_torcida
     if armaduras.casco(pose['armadura'], pose['estilo'], pose.get('piezas', armaduras.PIEZAS)) == 'cerrado':
         return img   # yelmo cerrado: no hay cara que pintar
@@ -411,7 +420,7 @@ def _de_golpe(nombre):
 
 def _de_cadena(nombre, cad):
     def f(t):
-        p = piernas.apoyar(cortes.cadena(cad, ARMA, t, POSE, _ik_arco()[1:], huesos(anim_guardia(0.0))), _huesos_base)
+        p = piernas.apoyar(cortes.cadena(cad, ARMA, t, POSE, _ik_arco()[1:], huesos(anim_guardia(0.0)), cortes.por(ARMA, nombre)), _huesos_base)
         if nombre == 'enemigos':   # cada golpe, a uno distinto
             p['vuelta'] = cortes.ENEMIGOS[p['_golpe']]
         return p
@@ -433,6 +442,7 @@ def elegir(arma):
     muerte_arma.registrar(arma, ANIMS)   # morir en combate, con el arma en la mano
     habilidades.reales(arma, ANIMS, tuple(golpes.FOTOGRAMAS) + ('cadena', 'rafaga', 'enemigos'))
     ANIMS.update(habilidades.anims(arma, POSE, MANO, _huesos_base))   # lo propio de cada arma (personaje_habilidades.py)
+    daga_hab.registrar(arma, ANIMS, lambda n: lambda t: piernas.apoyar(daga_hab.pose(n, ARMA, t, POSE, _ik_arco()[1:], huesos(anim_guardia(0.0))), _huesos_base))
     ANIMS['desenvainar'] = (12 if arma == 'arco' else 8, anim_desenvainar)
     ANIMS['envainar'] = (ANIMS['desenvainar'][0], anim_envainar)
 
