@@ -46,7 +46,10 @@ def anadir(arma, anim, g, ms, esc, alto):
     """Estelas achatadas, y en el avance el escudazo de la rodela (como personaje_efectos_larga_escudo.anadir)."""
     if arma not in TAJOS:
         return
-    g['estocadas'] = [dict(t=c['t'], f=c['f'], d=c['d'], golpe=c['golpes'][0], fuerza=FUERZA.get(anim, 1.0)) for c in g['cortes']]
+    # (22/12, el jefe) romper la barrera del sonido (las ondas) SOLO en la estocada unica o en la que remata: la ultima del gesto
+    ult = len(g['cortes']) - 1
+    g['estocadas'] = [dict(t=c['t'], f=c['f'], d=c['d'], golpe=c['golpes'][0], fuerza=FUERZA.get(anim, 1.0), ondas=i == ult)
+                      for i, c in enumerate(g['cortes'])]
     g['cortes'] = []
     if anim in AMAGOS:
         import personaje_efectos_daga as efectos_daga

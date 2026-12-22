@@ -99,7 +99,8 @@ func _pintar(capa: Node2D) -> void:
 	for e in estocadas:
 		_lanza(capa, e)
 		_llega(capa, e)
-		_ondas(capa, e)
+		if bool(e.get("ondas", true)):   # (22/12, el jefe) solo la unica o la que remata
+			_ondas(capa, e)
 
 
 # Dos vectores de lado de un eje (para las rayas y los anillos alrededor de la hoja).
