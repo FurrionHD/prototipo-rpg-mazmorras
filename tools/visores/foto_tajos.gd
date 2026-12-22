@@ -6,6 +6,7 @@ extends Node2D
 
 const TAJO := preload("res://scripts/fx/tajo_hoja.gd")
 const MARCA := preload("res://scripts/fx/marca_hueco.gd")
+const ESCUDAZO := preload("res://scripts/fx/escudazo_sdf.gd")
 const CARPETA := "res://tools/salida/sdf/efectos/"
 const CELDA := 1.15
 const LADO := 340
@@ -55,9 +56,11 @@ func _gesto(g: Dictionary) -> void:
 	var ponzonas: Array = []
 	var sombras: Array = []
 	var marcas: Array = []
+	var escudazos: Array = []
+	var modo_esc: String = OS.get_environment("ESCUDAZO")   # (22/12, para elegir) estela, onda, ambas o viejo (el EscudoAire del juego)
 	var viento: bool = OS.get_environment("VIENTO") == "1"   # solo para mirarlo
 	for c in g["cortes"]:
-		cortes.append({"t": c["t"], "f": _v3(c["f"]), "d": _v3(c["d"]), "hacha": c["hacha"], "golpes": c["golpes"], "cola": c["cola"], "queda": c.get("queda", -1.0)})
+		cortes.append({"t": c["t"], "f": _v3(c["f"]), "d": _v3(c["d"]), "hacha": c["hacha"], "golpes": c["golpes"], "cola": c["cola"], "queda": c.get("queda", -1.0), "aplana": c.get("aplana", 1.0)})
 	for d in 8:
 		var yo: Vector2 = (Vector2(d % 4, d / 4) + Vector2(0.5, 0.5)) * float(LADO) * CELDA
 		var dir: Vector2 = (DIRS[d] as Vector2).normalized()
@@ -98,6 +101,22 @@ func _gesto(g: Dictionary) -> void:
 			var mh: Node2D = MARCA.poner(_mundo, yo + Vector2(mk[0], mk[1]).rotated(dir.angle() - PI * 0.5), mk[2], dir)
 			mh.set_process(false)
 			marcas.append(mh)
+		if g.get("escudazos") != null:   # (22/12, la larga con escudo) el escudazo que sigue al escudo
+			var eg: Array = (g["escudazos"] as Array).map(func(e): return {"t": e["t"], "c": _v3(e["c"]), "lat": _v3(e["lat"]), "up": _v3(e["up"]), "golpe": e["golpe"]})
+			if modo_esc == "viejo":
+				for e in eg:
+					var ve: Node2D = EscudoAire.golpe(_mundo, EscudoAire.Modo.ESCUDAZO, yo, Rect2(yo + dir * 34.0 - Vector2(7, 18), Vector2(14, 18)), false, false, 0, 1234, 0.0, 1.0, true)
+					ve.set_process(false)
+					ve.set_meta("golpe", float(e["golpe"]))
+					escudazos.append(ve)
+			else:
+				var sitio_e := Node2D.new()
+				sitio_e.position = yo
+				_mundo.add_child(sitio_e)
+				var m_e: int = {"estela": 0, "onda": 1}.get(modo_esc, 2)
+				var es: Node2D = ESCUDAZO.poner(sitio_e, dir, eg, m_e)
+				es.mover_solo = false
+				escudazos.append(es)
 		if g.get("ponzona") != null:   # (21/12, la daga) el Filo emponzoñado del juego, en la mano de cada fotograma
 			var pz: Node2D = DagaAire.ponzona(_mundo, null, 1234, 0.0, 1.0, yo)
 			pz.set_process(false)
@@ -106,7 +125,7 @@ func _gesto(g: Dictionary) -> void:
 			ponzonas.append(pz)
 	for _i in 2:
 		await get_tree().process_frame
-	var todos: Array = tajos + suelos + ponzonas + sombras + marcas
+	var todos: Array = tajos + suelos + ponzonas + sombras + marcas + escudazos
 	for i in int(g["n"]):
 		var t: float = float(i) * float(g["ms"]) / 1000.0
 		for x in tajos:
@@ -117,6 +136,8 @@ func _gesto(g: Dictionary) -> void:
 			var tr: float = t - float(s["t"])
 			var k: float = float(s["estira"])
 			x._t = minf(tr / k, 0.12) + maxf(tr - 0.12 * k, 0.0) if k > 1.0 else tr + (HachaAire.T_CAE if s["tipo"] == "HENDEDURA" else 0.0)
+		for x in escudazos:
+			x._t = t - float(x.get_meta("golpe")) if x.has_meta("golpe") else t
 		for x in marcas:
 			x._t = t - float(g["marca"]["t"])
 		for x in sombras:

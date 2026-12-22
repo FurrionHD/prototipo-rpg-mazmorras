@@ -39,6 +39,7 @@ import personaje_escenas as escenas
 import personaje_daga_hab as daga_hab
 import personaje_espada_hab as espada_hab
 import personaje_larga as larga
+import personaje_larga_escudo_hab as larga_escudo
 
 V = np.array
 SALIDA = 'tools/salida/sdf/personajes/'
@@ -297,7 +298,7 @@ def anim_atacar(t):
         return _de_golpe('estocada')(t)   # el estoque casi no corta: pincha
     # una: UN TAJO en diagonal; dual: dos seguidos (personaje_tajos.py); dos: el mandoble, cargado sobre el hombro derecho
     # y en diagonal (personaje_mandoble.py). El paso, de la guardia al golpe y vuelta (personaje_piernas.py)
-    if ARMA == 'dos' or larga.es(ARMA):
+    if ARMA == 'dos' or (larga.es(ARMA) and not escudos.tam(ARMA)):
         p = POSE(**dict(mandoble.tajo(t, MANO(DERECHA)), **piernas.paso(t, mandoble.CLAVES_PASO)))
     elif escudos.base(ARMA) == 'dual':
         p = POSE(**dict(tajos.dual(t), **piernas.GUARDIA))
@@ -447,6 +448,7 @@ def elegir(arma):
     habilidades.reales(arma, ANIMS, tuple(golpes.FOTOGRAMAS) + ('cadena', 'rafaga', 'enemigos'))
     ANIMS.update(habilidades.anims(arma, POSE, MANO, _huesos_base))   # lo propio de cada arma (personaje_habilidades.py)
     daga_hab.registrar(arma, ANIMS, lambda n: lambda t: piernas.apoyar(daga_hab.pose(n, ARMA, t, POSE, _ik_arco()[1:], huesos(anim_guardia(0.0))), _huesos_base))
+    larga_escudo.registrar(arma, ANIMS, lambda n: lambda t: piernas.apoyar(larga_escudo.pose(n, ARMA, t, POSE, _ik_arco()[1:], huesos(anim_guardia(0.0))), _huesos_base))
     espada_hab.registrar(arma, ANIMS, lambda n: lambda t: espada_hab.apoyar(espada_hab.pose(n, ARMA, t, POSE, _ik_arco()[1:], huesos(anim_guardia(0.0))), _huesos_base))
     ANIMS['desenvainar'] = (12 if arma == 'arco' else 8, anim_desenvainar)
     ANIMS['envainar'] = (ANIMS['desenvainar'][0], anim_envainar)

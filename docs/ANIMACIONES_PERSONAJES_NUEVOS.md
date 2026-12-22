@@ -20,7 +20,7 @@ Marcar aquí cada una al hacerla. Los sonidos de cada habilidad, en `SONIDOS_HAB
 - [ ] Bastón: golpe, bastonazo, sello, viento, foco, velo, conjuro
 - [ ] Varita
 - [ ] Ballesta: disparo, pesado, perno, clavo, andanada, recarga
-- [ ] Espada larga (con y sin escudo): rota, pesado, desarme, voto, voz
+- [x] Espada larga (con y sin escudo): rota, pesado, desarme, voto, voz
 - [ ] Dos mazas; maza con escudo; estoque con escudo
 
 ### Habilidades de las armas ya hechas (mirar cuáles sirven con los cortes nuevos)
@@ -30,7 +30,7 @@ Marcar aquí cada una al hacerla. Los sonidos de cada habilidad, en `SONIDOS_HAB
 - [x] Espada corta (una y dos): tajo quebrantador, doble tajo (en X), cambio de ritmo (amago y media vuelta de la hoja), señalar el hueco (X pequeña de muñeca que se queda en el aire; la estocada la atraviesa y deja la marca, `scripts/fx/marca_hueco.gd`), corte de tendones. Estelas por la PUNTA de verdad (`personaje_efectos_espada.py`)
 - [x] Espada corta: doble tajo con 3 y 4 tajos (los nodos del Doble tajo), con una y con dos
 - [x] Espada larga A DOS MANOS (sin escudo siempre a dos manos; a la espalda): tajo pesado, tajo desarmante, estocada marcial (horizontal junto a la cabeza y se lanza), media espada (la izquierda en la hoja), guardia del buey (alzar + en guardia), corte en cruz (2, 3 y 4 trazos). Con efecto por sus claves, como el mandoble
-- [ ] Espada larga CON ESCUDO (normal): tajo pesado (y con golpe de escudo), desarmante, estocada, guardia rota (y doble escudazo), voto de guardia, voz de mando
+- [x] Espada larga CON ESCUDO (normal): tajo pesado (y con golpe de escudo), desarmante, estocada, guardia rota (y doble escudazo), voto de guardia, voz de mando. Estelas a la punta de verdad; ESCUDAZO NUEVO que sigue al escudo (scripts/fx/escudazo_sdf.gd: ecos + onda, destello y chispas)
 - [ ] Martillo: clavar y las suyas
 - [ ] Espada: tajo bajo, tajo con paso
 - [ ] Maza: rompe, culatazo, demoledor, aliento, muro, aplasta
@@ -49,6 +49,7 @@ Marcar aquí cada una al hacerla. Los sonidos de cada habilidad, en `SONIDOS_HAB
 
 ## Al meterlos en el juego
 - [ ] Los tajos: `scripts/fx/tajo_hoja.gd` (la estela por el camino de la hoja) en vez de los de `BarridoAire`/`HachaAire` en segar, molinete, hachazo y carnicería. Con el set Filo de aire (Segadora), la copia alargada y verde se mira con `VIENTO=1` en `tools/visores/foto_tajos.tscn` (21/12: se ve bien)
+- [ ] El escudazo nuevo (`scripts/fx/escudazo_sdf.gd`) en el juego en vez de la chapa de `EscudoAire` (por la red, como todo lo de la pelea)
 - [ ] El Desgarro con cuerda: el hacha que vuela y la cuerda (hoy en `tools/sprites_sdf/personaje_hacha_lanza.py`, solo para los GIF) tienen que ir al juego en vez del gancho de `HachaAire.DESGARRO`, llegando a la vez que el tirón de 100. Con Filo de aire el cono es más largo: que vuele hasta ahí
 - [ ] La grieta nueva de la Hendedura (`scripts/fx/raja_suelo.gd`) ya está en el juego: falta su prueba
 - [ ] Señalar el hueco: la X del aire (`tajo_hoja.gd` con `queda`) y la marca `scripts/fx/marca_hueco.gd` en el enemigo marcado, por la red (evento a los jugadores)

@@ -31,9 +31,9 @@ def base(arma):
     a = arma.split('_')[0]
     if a == 'dagas':   # una en cada mano
         return 'dual'
-    if a in ('hacha', 'martillo', 'larga'):   # a dos manos, como el mandoble (la espada larga sin escudo, personaje_larga.py)
+    if a in ('hacha', 'martillo') or (a == 'larga' and not tam(arma)):   # a dos manos, como el mandoble (la larga SIN escudo)
         return 'dos'
-    return 'una' if a in ('maza', 'daga', 'estoque') else a
+    return 'una' if a in ('maza', 'daga', 'estoque', 'larga') else a   # (la larga con escudo, a una mano)
 
 
 def es_maza(arma):

@@ -17,7 +17,9 @@ for _m in DE.values():
     MS.update(_m.MS)
     SE_QUEDAN += _m.SE_QUEDAN
 MS.update(daga_hab.MS)
-MS.update(espada_hab.MS)   # la daga va aparte (personaje_daga_hab.py, por IK como los golpes): aqui solo su tiempo
+MS.update(espada_hab.MS)
+import personaje_larga_escudo_hab as larga_escudo
+MS.update(larga_escudo.MS)   # la larga con escudo (personaje_larga_escudo_hab.py)   # la daga va aparte (personaje_daga_hab.py, por IK como los golpes): aqui solo su tiempo
 TODAS = {n for m in DE.values() for n in m.FOTOGRAMAS} - {'atacar'}   # el basico lo tienen todas
 
 # De los golpes genericos (personaje_golpes.py, personaje_cortes.py), SOLO los que son de una habilidad de esa arma en el juego (el

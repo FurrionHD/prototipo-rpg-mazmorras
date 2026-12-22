@@ -77,6 +77,7 @@ func _en(c: Dictionary, t: float, k: float) -> Vector3:
 	var d: Vector3 = (c["d"][i] as Vector3).lerp(c["d"][i + 1], u)
 	var p: Vector3 = f.lerp(d, k)
 	var g: Vector2 = Vector2(p.x, p.y).rotated(giro)
+	g.y *= float(c.get("aplana", 1.0))   # (22/12) lo de delante, con la perspectiva del suelo como el muñeco (la larga con escudo)
 	return Vector3(g.x, g.y, maxf(p.z, 0.5))
 
 
