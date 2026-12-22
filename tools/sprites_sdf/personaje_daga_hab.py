@@ -14,6 +14,7 @@ import numpy as np
 from sdf_comun import tramos, aplica, comp, sd_elipsoide, sd_cono
 from personaje_mandoble import transformada
 import personaje_golpes as golpes
+import personaje_con_escudo as con_escudo   # (22/12) la izquierda con escudo
 import personaje_envainar as envainar
 import personaje_piernas as piernas
 
@@ -122,6 +123,8 @@ def es_daga(arma):
 
 def _claves(nombre, arma):
     d = CLAVES[nombre]
+    if nombre == 'filo' and con_escudo.lleva(arma):   # (22/12) deja el escudo a la espalda y lo vuelve a coger
+        return con_escudo.claves_filo(d['daga'], arma)
     return d['dual'] if arma == 'dagas' and 'dual' in d else d['daga']
 
 
@@ -164,8 +167,11 @@ def pose(nombre, arma, t, POSE, ik, X_guardia):
         p['espada_i_T'] = golpes._coloca(p, i[0], i[1], i[2], mano(1))
         golpes._agarra(p, 'i', 1, 'espada_i', ik)
     else:
-        p['mano_i_T'] = golpes._coloca(p, i[0], i[1], i[2], mano(1))
-        golpes._agarra(p, 'i', 1, 'mano_i', ik)
+        if con_escudo.lleva(arma):   # (22/12) con escudo: la izquierda lo lleva (personaje_con_escudo.py)
+            con_escudo.poner(p, 'daga', nombre, arma, t)
+        if not con_escudo.lleva(arma) or con_escudo.mano_libre(nombre, t):   # (Filo con escudo: a la espalda, la mano suelta)
+            p['mano_i_T'] = golpes._coloca(p, i[0], i[1], i[2], mano(1))
+            golpes._agarra(p, 'i', 1, 'mano_i', ik)
         p['envaina_i'] = arma == 'dagas'
     if fr and fr[1] <= t < fr[2]:
         p['frasco'] = fr[0]

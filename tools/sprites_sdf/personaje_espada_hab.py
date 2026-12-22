@@ -15,12 +15,13 @@ import math
 import numpy as np
 from sdf_comun import tramos, aplica
 import personaje_golpes as golpes
+import personaje_con_escudo as con_escudo   # (22/12) la izquierda con escudo
 import personaje_piernas as piernas
 import personaje_vida as vida
 from personaje_mandoble_hab import PIERNAS
 
 V = np.array
-ARMAS = ('una', 'dual')
+ARMAS = ('una', 'dual', 'una_pequeno', 'una_normal', 'una_grande')   # (22/12) con escudo tambien: personaje_con_escudo.py
 
 
 def _es(m):
@@ -215,6 +216,8 @@ def pose(nombre, arma, t, POSE, ik, X_guardia):
         p['adelanta_i'] = 1.0
         p['espada_i_T'] = golpes._coloca(p, i[0], i[1], i[2], mano(1))
         golpes._agarra(p, 'i', 1, 'espada_i', ik)
+    elif con_escudo.lleva(arma):   # la izquierda lleva el escudo
+        con_escudo.poner(p, 'espada', nombre, arma, t)
     else:
         p['mano_i_T'] = golpes._coloca(p, i[0], i[1], i[2], mano(1))
         golpes._agarra(p, 'i', 1, 'mano_i', ik)

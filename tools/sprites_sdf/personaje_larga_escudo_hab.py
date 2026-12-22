@@ -21,7 +21,8 @@ from personaje_mandoble_hab import PIERNAS
 
 V = np.array
 TAM = 'normal'
-ARMAS = ('larga_normal',)
+ARMAS = ('larga_pequeno', 'larga_normal', 'larga_grande')   # (22/12) con cualquier escudo; las de escudo NORMAL, solo con el
+SOLO_NORMAL = ('guardia_rota', 'guardia_rota_2', 'voto', 'voz')
 E_GOLPE = escudos.GOLPE[TAM]                          # apartado a su lado mientras pasa la hoja
 E_BAJO = ((3.9, 4.0, 8.8), 0.9, 0.0)                  # abajo y a su lado (atras se escondia tras el cuerpo): que pase el tajo
 E_ATRAS = ((3.8, 3.2, 10.2), 0.7, 0.1)                # el escudazo, cargado
@@ -30,9 +31,9 @@ E_DA = ((2.2, 7.4, 10.8), -0.15, 0.1)                 # ...y el canto adelante
 G_DA = 0.3                                            # el giro del cuerpo al dar (con mas, el escudo se iba al centro del pecho)
 RETIRA = None   # durante el escudazo la espada sigue en su guardia (el jefe: nada de ponerla rara; solo que no se crucen)
 E_CIERRA = escudos.DEFENDER[TAM]                      # cerrado delante
-E_TAPA = ((1.2, 4.6, 10.6), 0.1, 0.12)               # tapando mientras la hoja esta arriba
+E_TAPA = ((3.2, 3.6, 9.6), 0.5, 0.1)                # tapando mientras la hoja esta arriba
 ARRIBA = ((-3.4, 1.8, 15.0), -0.6, 1.8)
-ALTA = ((-2.0, 2.8, 15.4), 0.05, 0.0)                 # la estocada: horizontal junto a la cabeza
+ALTA = ((-2.5, 2.8, 15.4), 0.05, 0.0)                 # la estocada: horizontal junto a la cabeza
 CIELO = ((-2.6, 2.8, 15.6), -0.2, 3.0)                # la voz: la hoja al cielo
 APUNTA = ((-1.4, 6.2, 12.6), 0.0, 0.1)
 E_VOTO = ((1.8, 5.4, 10.4), 0.25, 0.1)   # el escudo del voto, delante y un poco a su lado (cerrado del todo pisaba el brazo de la espada)
@@ -75,10 +76,10 @@ CLAVES = {
                    (0.2, ((-3.6, 3.2, 11.6), -1.6, 0.1), E_BAJO, (0.55, -0.04, -0.6, 0.0)),
                    (0.36, ((-1.0, 5.6, 11.2), -0.1, 0.0), E_BAJO, (0.1, 0.1, 0.6, 0.0)),
                    (0.44, ((1.6, 4.6, 11.0), 1.3, 0.05), E_BAJO, (-0.45, 0.12, 0.9, 0.0)),
-                   (0.52, ((2.0, 3.6, 11.0), 1.7, 0.1), E_BAJO, (-0.55, 0.1, 0.9, 0.0)),
-                   (0.66, ((2.0, 3.6, 11.0), 1.7, 0.1), E_BAJO, (-0.55, 0.1, 0.9, 0.0)), (1.0, None, None, None)],
+                   (0.52, ((1.2, 4.2, 11.8), 1.3, 0.6), E_BAJO, (-0.55, 0.1, 0.9, 0.0)),   # (22/12) el remate alto: que no quede
+                   (0.66, ((1.2, 4.2, 11.8), 1.3, 0.6), E_BAJO, (-0.55, 0.1, 0.9, 0.0)), (1.0, None, None, None)],   # la hoja tendida sobre el escudo
     'estocada': [(0.0, None, None, None),
-                 (0.2, ALTA, E_TAPA, (0.3, -0.1, -0.6, 0.0)), (0.4, ((-2.0, 2.3, 15.5), 0.05, 0.02), E_TAPA, (0.36, -0.14, -0.8, 0.0)),
+                 (0.2, ALTA, E_TAPA, (0.3, -0.1, -0.6, 0.0)), (0.4, ((-2.5, 2.3, 15.5), 0.05, 0.02), E_TAPA, (0.36, -0.14, -0.8, 0.0)),
                  (0.48, ((-1.4, 4.6, 14.2), 0.02, -0.06), E_GOLPE, (-0.05, 0.18, 0.8, 0.0)),
                  (0.56, ((-0.8, 6.2, 13.2), 0.0, -0.1), E_GOLPE, (-0.25, 0.3, 1.4, 0.0)),
                  (0.72, ((-0.8, 6.2, 13.2), 0.0, -0.1), E_GOLPE, (-0.25, 0.3, 1.4, 0.0)), (1.0, None, None, None)],
@@ -95,7 +96,7 @@ FOTOGRAMAS = {'tajo_pesado': 16, 'tajo_pesado_escudo': 26, 'desarmante': 14, 'es
               'voto': 24, 'voz': 22}
 _MS = {'tajo_pesado': 60, 'tajo_pesado_escudo': 60, 'desarmante': 55, 'estocada': 60, 'guardia_rota': 60,
           'guardia_rota_2': 60, 'voto': 70, 'voz': 65}
-MS = dict(_MS, **{'larga_normal:' + n: v for n, v in _MS.items()})   # (sin arma: para que personaje_laminas sepa que son ataques)
+MS = dict(_MS, **{a + ':' + n: v for a in ARMAS for n, v in _MS.items()})   # (sin arma: para que personaje_laminas sepa que son ataques)
 
 
 def _en(claves, t, g):
@@ -109,6 +110,8 @@ def pose(nombre, arma, t, POSE, ik, X_guardia):
     mano = ik[1]
     d0 = espada_hab._guardias('una', X_guardia, mano)[0]
     d, e, (giro, inclina, k, r) = _en(CLAVES[nombre], t, (d0, escudos.GUARDIA[TAM], (0.0, 0.0, 0.0, 0.0)))
+    tam = escudos.tam(arma)   # (22/12) otro escudo: las mismas claves, a la altura del suyo (su guardia frente a la del normal)
+    e = (e[0] + V(escudos.GUARDIA[tam][0]) - V(escudos.GUARDIA[TAM][0]), e[1], e[2])
     base = {c: piernas.GUARDIA[c] + (((golpes.FONDO if k > 0 else golpes.CARGA)[c]) - piernas.GUARDIA[c]) * min(abs(k), 1.0) for c in piernas.GUARDIA}
     base = {c: base[c] * (1 - r) + PIERNAS['rodilla'][c] * r for c in base}
     p = POSE(giro=giro, mira=giro, inclina=inclina, **base)
@@ -124,6 +127,9 @@ def pose(nombre, arma, t, POSE, ik, X_guardia):
 
 
 def registrar(arma, ANIMS, hacer):
+    for n in FOTOGRAMAS:
+        ANIMS.pop(n, None)
     if arma in ARMAS:
         for n, f in FOTOGRAMAS.items():
-            ANIMS[n] = (f, hacer(n))
+            if arma == 'larga_normal' or n not in SOLO_NORMAL:
+                ANIMS[n] = (f, hacer(n))

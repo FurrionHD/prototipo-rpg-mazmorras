@@ -11,8 +11,10 @@ PUNTA = 1.35 + 10.5 - 0.4   # del puño a la punta (la hoja de la larga mide 10,
 R = 30
 _TAJO = (6.1, 9.3, 9.3)     # el tajo pesado, de arriba abajo (igual con y sin el escudazo detras)
 _ABRE = (3.1, 7.3, 7.3)     # la guardia rota: el tajo que abre de lado
-TAJOS = {'larga_normal': {'tajo_pesado': ([_TAJO], R), 'tajo_pesado_escudo': ([_TAJO], R), 'desarmante': ([(2.8, 6.6, 6.2)], R),
-                          'estocada': ([(8.0, 11.2, 11.2)], R), 'guardia_rota': ([_ABRE], R), 'guardia_rota_2': ([_ABRE], R)}}
+_LN = {'tajo_pesado': ([_TAJO], R), 'tajo_pesado_escudo': ([_TAJO], R), 'desarmante': ([(2.8, 6.6, 6.2)], R),
+                          'estocada': ([(8.0, 11.2, 11.2)], R), 'guardia_rota': ([_ABRE], R), 'guardia_rota_2': ([_ABRE], R)}
+TAJOS = {'larga_normal': _LN}
+TAJOS.update({a: {n: v for n, v in _LN.items() if n not in hab.SOLO_NORMAL} for a in ('larga_pequeno', 'larga_grande')})
 
 
 def punta(p, h, esc):

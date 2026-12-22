@@ -50,6 +50,8 @@ Marcar aquí cada una al hacerla. Los sonidos de cada habilidad, en `SONIDOS_HAB
 ## Al meterlos en el juego
 - [ ] Los tajos: `scripts/fx/tajo_hoja.gd` (la estela por el camino de la hoja) en vez de los de `BarridoAire`/`HachaAire` en segar, molinete, hachazo y carnicería. Con el set Filo de aire (Segadora), la copia alargada y verde se mira con `VIENTO=1` en `tools/visores/foto_tajos.tscn` (21/12: se ve bien)
 - [ ] El escudazo nuevo (`scripts/fx/escudazo_sdf.gd`) en el juego en vez de la chapa de `EscudoAire` (por la red, como todo lo de la pelea)
+- [x] CON ESCUDO (pequeño, normal y grande) las de una mano: espada de una mano y daga con sus habilidades (el escudo se aparta donde pasa la hoja; en el Filo lo deja a la espalda, vierte y lo vuelve a coger) y la espada larga (tajo pesado, desarmante y estocada; rota, voto y voz solo con el normal). `personaje_con_escudo.py`
+- [ ] Espada larga con escudo grande: en nacer (capullo) y estallar la hoja atraviesa su vaina
 - [ ] El Desgarro con cuerda: el hacha que vuela y la cuerda (hoy en `tools/sprites_sdf/personaje_hacha_lanza.py`, solo para los GIF) tienen que ir al juego en vez del gancho de `HachaAire.DESGARRO`, llegando a la vez que el tirón de 100. Con Filo de aire el cono es más largo: que vuele hasta ahí
 - [ ] La grieta nueva de la Hendedura (`scripts/fx/raja_suelo.gd`) ya está en el juego: falta su prueba
 - [ ] Señalar el hueco: la X del aire (`tajo_hoja.gd` con `queda`) y la marca `scripts/fx/marca_hueco.gd` en el enemigo marcado, por la red (evento a los jugadores)
