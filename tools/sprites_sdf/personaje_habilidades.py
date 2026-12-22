@@ -8,8 +8,9 @@ import personaje_martillo_hab as martillo_hab
 import personaje_vida as vida
 import personaje_daga_hab as daga_hab
 import personaje_espada_hab as espada_hab
+import personaje_larga_hab as larga_hab
 
-DE = {'dos': mandoble_hab, 'hacha': hacha_hab, 'martillo': martillo_hab}
+DE = {'dos': mandoble_hab, 'hacha': hacha_hab, 'martillo': martillo_hab, 'larga': larga_hab}
 MS = {}
 SE_QUEDAN = ()
 for _m in DE.values():

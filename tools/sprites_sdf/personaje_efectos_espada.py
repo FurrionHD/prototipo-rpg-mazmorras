@@ -27,11 +27,15 @@ def _tajos(dual):
     if not dual:
         return {'quebrantador': ([_c(n('quebrantador'), 0.28, 0.54)], R),
                 'doble': ([_c(n('doble'), 0.14, 0.3), _c(n('doble'), 0.48, 0.64)], R),        # la X
+                'doble_3': ([_c(n('doble_3'), 0.1, 0.22), _c(n('doble_3'), 0.35, 0.47), (16.5, 20.5, 20.5)], R),
+                'doble_4': ([_c(n('doble_4'), 0.09, 0.18), _c(n('doble_4'), 0.29, 0.39), (16.5, 20.5, 20.5), (21.5, 25.5, 25.5)], R),
                 'cambio': ([_c(n('cambio'), 0.64, 0.76)], R),                                   # el amago no corta: solo el de arriba
                 'senalar': ([_c(n('senalar'), 0.1, 0.17), _c(n('senalar'), 0.3, 0.37), _c(n('senalar'), *ESTOCADA['una'])], R_CORTA),
                 'tendones': ([_c(n('tendones'), 0.25, 0.5)], R)}
     return {'quebrantador': ([_c(n('quebrantador'), 0.22, 0.44), _c(n('quebrantador'), 0.36, 0.54, 'i')], R),
             'doble': ([_c(n('doble'), 0.14, 0.34), _c(n('doble'), 0.26, 0.42, 'i')], R),
+            'doble_3': ([(3.08, 7.48, 7.48), (5.72, 9.24, 9.24, 'i'), (11, 15, 15)], R),
+            'doble_4': ([(3.08, 7.48, 7.48), (5.72, 9.24, 9.24, 'i'), (11, 15, 15), (13.5, 17.5, 17.5, 'i')], R),
             'cambio': ([_c(n('cambio'), 0.64, 0.76), _c(n('cambio'), 0.76, 0.88, 'i')], R),
             'senalar': ([_c(n('senalar'), 0.1, 0.17), _c(n('senalar'), 0.17, 0.24, 'i'), _c(n('senalar'), *ESTOCADA['dual'])], R_CORTA),
             'tendones': ([_c(n('tendones'), 0.22, 0.46), _c(n('tendones'), 0.46, 0.62, 'i')], R)}

@@ -28,6 +28,9 @@ Marcar aquí cada una al hacerla. Los sonidos de cada habilidad, en `SONIDOS_HAB
 - [x] Hacha: básico, hendedura, hachazo (y arco completo), sed, carnicería (3 y 4 golpes, con y sin último tajo), desgarro con cuerda (y tirón largo)
 - [x] Martillo: básico (mazazo), golpe sísmico, onda expansiva, rompecorazas (con el pico), martillo de guerra (alzar, en alto, caída y sin aviso), temblor (3 golpes; 4 con Segunda onda). Con efecto: los del suelo del juego (FRAGMENTOS, ESTALLIDO, GRIETAS, ESTELA). El básico con efecto falta: su efecto del juego (MARTILLO_GOLPE) no va por SueloRoto
 - [x] Espada corta (una y dos): tajo quebrantador, doble tajo (en X), cambio de ritmo (amago y media vuelta de la hoja), señalar el hueco (X pequeña de muñeca que se queda en el aire; la estocada la atraviesa y deja la marca, `scripts/fx/marca_hueco.gd`), corte de tendones. Estelas por la PUNTA de verdad (`personaje_efectos_espada.py`)
+- [x] Espada corta: doble tajo con 3 y 4 tajos (los nodos del Doble tajo), con una y con dos
+- [x] Espada larga A DOS MANOS (sin escudo siempre a dos manos; a la espalda): tajo pesado, tajo desarmante, estocada marcial (horizontal junto a la cabeza y se lanza), media espada (la izquierda en la hoja), guardia del buey (alzar + en guardia), corte en cruz (2, 3 y 4 trazos). Con efecto por sus claves, como el mandoble
+- [ ] Espada larga CON ESCUDO (normal): tajo pesado (y con golpe de escudo), desarmante, estocada, guardia rota (y doble escudazo), voto de guardia, voz de mando
 - [ ] Martillo: clavar y las suyas
 - [ ] Espada: tajo bajo, tajo con paso
 - [ ] Maza: rompe, culatazo, demoledor, aliento, muro, aplasta

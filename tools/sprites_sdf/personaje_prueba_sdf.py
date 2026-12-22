@@ -38,6 +38,7 @@ import personaje_cortes as cortes
 import personaje_escenas as escenas
 import personaje_daga_hab as daga_hab
 import personaje_espada_hab as espada_hab
+import personaje_larga as larga
 
 V = np.array
 SALIDA = 'tools/salida/sdf/personajes/'
@@ -211,6 +212,8 @@ def escena(p=None):
     daga_hab.poner(e, p, MANO)   # el frasco y el veneno de la hoja
     if p['arma'] == 'dos':
         armas.espada(e, MANO(DERECHA), 'espada', largo=12.0, ancho=0.72, puno=3.2, dos=True)
+    elif larga.es(p['arma']):
+        larga.poner(e, MANO(DERECHA), 'espada')
     elif pesadas.de(p['arma']):
         if not p.get('sin_arma'):   # el Desgarro: va volando
             pesadas.de(p['arma']).poner(e, MANO(DERECHA), 'espada')
@@ -294,7 +297,7 @@ def anim_atacar(t):
         return _de_golpe('estocada')(t)   # el estoque casi no corta: pincha
     # una: UN TAJO en diagonal; dual: dos seguidos (personaje_tajos.py); dos: el mandoble, cargado sobre el hombro derecho
     # y en diagonal (personaje_mandoble.py). El paso, de la guardia al golpe y vuelta (personaje_piernas.py)
-    if ARMA == 'dos':
+    if ARMA == 'dos' or larga.es(ARMA):
         p = POSE(**dict(mandoble.tajo(t, MANO(DERECHA)), **piernas.paso(t, mandoble.CLAVES_PASO)))
     elif escudos.base(ARMA) == 'dual':
         p = POSE(**dict(tajos.dual(t), **piernas.GUARDIA))

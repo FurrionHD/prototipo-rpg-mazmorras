@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from personaje_laminas import SALIDA, FONDO, MS as MS_LAMINA
 import personaje_efectos_daga as efectos_daga   # la daga va aparte (de la pose de verdad)
 import personaje_efectos_espada as efectos_espada   # y la espada corta (personaje_efectos_espada.py)
+import personaje_efectos_larga as efectos_larga   # la larga a dos manos, por sus claves como el mandoble
 
 V = np.array
 AQUI = os.path.join(os.path.dirname(os.path.dirname(SALIDA)), 'efectos', '')
@@ -48,6 +49,7 @@ SUELO = {
 TAJOS.update(efectos_daga.TAJOS)
 SUELO.update(efectos_daga.SUELO)
 TAJOS.update(efectos_espada.TAJOS)
+TAJOS.update(efectos_larga.TAJOS)
 
 
 def _hoja(arma, anim, f, mano='d'):
@@ -56,7 +58,7 @@ def _hoja(arma, anim, f, mano='d'):
         return efectos_daga.hoja(arma, anim, f, mano)
     import personaje_hacha_hab as hh, personaje_mandoble_hab as mh, personaje_mandoble as mm
     from sdf_comun import tramos
-    if arma == 'dos' and anim == 'atacar':
+    if arma in ('dos', 'larga') and anim == 'atacar':
         t = f / 11.0
         c = lambda n: V([tramos(t, [(k[0], k[n][j]) for k in mm.TAJO]) for j in range(3)])
         return c(1), c(2)

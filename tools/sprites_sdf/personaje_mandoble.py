@@ -88,7 +88,8 @@ def agarrar(p, huesos, mano, puntos_brazo, no_pisar, resolver, aplica):
     """Las dos manos al puño: la derecha a la mano de reposo del arma, la izquierda AGARRE_I mas abajo en el puño. Parten
     de la postura de guardia (sin espasmos de un fotograma a otro)."""
     m = mano(-1)
-    baja = V((0.0, -agarre(p['arma']), 0.0)); d = V((0.0, -p.get('desliza', 0.0), 0.0))   # desliza: cogida mas hacia el final del mango
+    # izq_y (la Media espada de la larga): la izquierda coge la HOJA tan arriba, en vez del puño
+    baja = V((0.0, p['izq_y'] if 'izq_y' in p else -agarre(p['arma']), 0.0)); d = V((0.0, -p.get('desliza', 0.0), 0.0))   # desliza: cogida mas hacia el final del mango
     obj_i = lambda X: aplica(X['espada'], m + baja + d)
     base = {k: v for k, v in p.items() if k not in ('espada_T', 'giro', 'inclina', 'sube')}
     import personaje_pesadas as pesadas

@@ -37,6 +37,7 @@ def _rueda(th, puno):
 
 # el tajo horizontal de personaje_golpes.py (la izquierda del cambio con dos, en espejo)
 H = {'carga': ((-4.7, 1.6, 11.8), -2.2, 0.25), 'm1': ((-4.0, 4.3, 11.4), -1.2, 0.1), 'm2': ((-1.6, 5.7, 11.0), -0.1, 0.0), 'fin': ((1.3, 4.7, 10.7), 1.45, -0.05)}
+R = {'carga': ((1.0, 4.5, 11.6), 2.0, 0.3), 'm1': ((0.0, 5.0, 11.3), 1.1, 0.1), 'm2': ((-1.8, 5.6, 11.0), 0.1, 0.0), 'fin': ((-4.6, 3.6, 10.8), -1.4, -0.05)}   # el reves
 LIBRE = ((3.4, 2.6, 10.4), 0.0, 3.0)                # la izquierda sin espada, abierta para el equilibrio
 ARRIBA = ((-3.6, 1.6, 14.6), -0.9, 1.3)              # el quebrantador: armada arriba a su derecha
 DIAG_M = ((-2.2, 5.0, 12.8), -0.2, 0.0)
@@ -142,9 +143,44 @@ CLAVES = {
 CLAVES['cambio']['dual'] = [(t, d, ((2.4, 3.8, 10.0), 0.4, 0.2) if t and t < 0.72 else i, c) for t, d, i, c in CLAVES['cambio']['una'][:-3]] + [
     (0.76, DIAG_F, _es(H['carga']), (-0.45, 0.2, 1.1, 0.0)), (0.82, DIAG_F, _es(H['m2']), (0.0, 0.2, 1.1, 0.0)),
     (0.88, ((-1.6, 4.4, 10.8), 0.6, 0.2), _es(H['fin']), (0.45, 0.18, 1.0, 0.0)), (1.0, None, None, None)]
-FOTOGRAMAS = {'quebrantador': 14, 'doble': 22, 'cambio': 26, 'senalar': 44, 'tendones': 16}
-FOTOGRAMAS_DUAL = {'quebrantador': 16, 'doble': 22, 'cambio': 28, 'senalar': 44, 'tendones': 18}
-MS = {'quebrantador': 60, 'doble': 60, 'cambio': 55, 'senalar': 60, 'tendones': 60,
+# (22/12) LOS NODOS DEL DOBLE TAJO: "un tajo mas si hay uno solo" y "golpes por enemigo" (hasta 2 mas): doble_3 y doble_4.
+# Tras la X, el tercero de lado a lado (de su derecha a su izquierda) y el cuarto, el reves de vuelta. Con dos espadas, el
+# tercero con la derecha y el cuarto con la izquierda, que arranca a mitad del de la derecha. Claves en FOTOGRAMAS (t = f / n).
+_HB = [('carga', (0.6, -0.05, -0.4, 0.0)), ('m1', (0.24, 0.08, 0.6, 0.0)), ('m2', (0.2, 0.14, 1.0, 0.0)), ('fin', (-0.5, 0.16, 1.0, 0.0))]
+_RB = [('carga', (-0.55, 0.1, 1.0, 0.0)), ('m1', (-0.2, 0.12, 1.0, 0.0)), ('m2', (0.15, 0.14, 1.0, 0.0)), ('fin', (0.45, 0.16, 1.0, 0.0))]
+_PASO = (0.0, 1.5, 2.5, 4.0)   # cuando llega a cada clave del tajo, desde que empieza
+
+
+def _mas(base, n0, n, cortes, fin_quieto):
+    """Las claves de 'base' (en t de un gesto de n0) hasta su ultimo golpe, en fotogramas, mas los cortes nuevos."""
+    k = [(t * n0, d, i, c) for t, d, i, c in base if t <= 0.66]
+    for f, mano, tajo, cuerpo in cortes:
+        for (clave, cb), df in zip(cuerpo, _PASO):
+            k.append((f + df, tajo[clave] if mano == 'd' else None, _es(tajo[clave]) if mano == 'i' else None, cb))
+    k.sort(key=lambda x: x[0])
+    ult_d = next(x[1] for x in reversed(k) if x[1]); ult_i = next((x[2] for x in reversed(k) if x[2]), None)
+    out, d, i = [], None, None
+    for f, dd, ii, c in k:   # cada mano sigue donde estaba mientras la otra corta
+        d = dd or d; i = ii or i
+        if out and abs(out[-1][0] - f) < 1e-6:
+            out.pop()   # las dos manos en el mismo fotograma: una sola clave con las dos
+        out.append((f, d, i if i else LIBRE, c))
+    out.append((fin_quieto, ult_d, ult_i or LIBRE, out[-1][3]))
+    return out
+
+
+def _a_t(k, n):
+    return [(0.0, None, None, None)] + [(f / n, d, i, c) for f, d, i, c in k[1:]] + [(1.0, None, None, None)]
+
+
+_D1 = CLAVES['doble']['una']; _D2 = CLAVES['doble']['dual']
+CLAVES['doble_3'] = {'una': _a_t(_mas(_D1, 22, 30, [(16.5, 'd', H, _HB)], 23), 30),
+                     'dual': _a_t(_mas(_D2, 22, 24, [(11, 'd', H, _HB)], 17), 24)}
+CLAVES['doble_4'] = {'una': _a_t(_mas(_D1, 22, 36, [(16.5, 'd', H, _HB), (21.5, 'd', R, _RB)], 28), 36),
+                     'dual': _a_t(_mas(_D2, 22, 29, [(11, 'd', H, _HB), (13.5, 'i', H, [(c, (-g, i, p, r)) for c, (g, i, p, r) in _HB])], 20), 29)}
+FOTOGRAMAS = {'quebrantador': 14, 'doble': 22, 'doble_3': 30, 'doble_4': 36, 'cambio': 26, 'senalar': 44, 'tendones': 16}
+FOTOGRAMAS_DUAL = {'quebrantador': 16, 'doble': 22, 'doble_3': 24, 'doble_4': 29, 'cambio': 28, 'senalar': 44, 'tendones': 18}
+MS = {'quebrantador': 60, 'doble': 60, 'doble_3': 60, 'doble_4': 60, 'dual:doble_3': 60, 'dual:doble_4': 60, 'cambio': 55, 'senalar': 60, 'tendones': 60,
       'dual:quebrantador': 55, 'dual:doble': 60, 'dual:cambio': 55, 'dual:senalar': 60, 'dual:tendones': 55}
 
 
