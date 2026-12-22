@@ -202,22 +202,26 @@ def _en(claves, t, g):
     return (V(v[0:3]), v[3], v[4]), (V(v[5:8]), v[8], v[9]), v[10:14]
 
 
-def pose(nombre, arma, t, POSE, ik, X_guardia):
+def pose(nombre, arma, t, POSE, ik, X_guardia, claves=None, fam='espada', cuerpo0=(0.0, 0.0, 0.0, 0.0), preferido=(-0.75, 0.1, -0.7, 0.0)):
+    """(22/12) claves/fam/cuerpo0: otra arma con el mismo motor (el estoque, personaje_estoque_hab.py); cuerpo0, su guardia."""
     mano = ik[1]
-    d, i, (giro, inclina, k, r) = _en(CLAVES[nombre]['dual' if arma == 'dual' and 'dual' in CLAVES[nombre] else 'una'], t, _guardias(arma, X_guardia, mano))
+    g = _guardias(arma, X_guardia, mano)
+    k_ = claves if claves is not None else CLAVES[nombre]['dual' if arma == 'dual' and 'dual' in CLAVES[nombre] else 'una']
+    d, i, (giro, inclina, k, r) = _en(k_, t, (g[0], g[1], cuerpo0))
     base = {c: piernas.GUARDIA[c] + (((golpes.FONDO if k > 0 else golpes.CARGA)[c]) - piernas.GUARDIA[c]) * min(abs(k), 1.0) for c in piernas.GUARDIA}
     base = {c: base[c] * (1 - r) + PIERNAS['rodilla'][c] * r for c in base}
     p = POSE(giro=giro, mira=giro, inclina=inclina, **base)
     p['espada_T'] = golpes._coloca(p, d[0], d[1], d[2], mano(-1))
     p['adelanta_d'] = 1.0
     p['_ik'] = True
-    golpes._agarra(p, 'd', -1, 'espada', ik)
+    p['_codo_abajo_d'] = fam == 'estoque'
+    golpes._agarra(p, 'd', -1, 'espada', ik, preferido)   # (22/12) el estoque, con el codo abajo: el suyo
     if arma == 'dual':
         p['adelanta_i'] = 1.0
         p['espada_i_T'] = golpes._coloca(p, i[0], i[1], i[2], mano(1))
         golpes._agarra(p, 'i', 1, 'espada_i', ik)
     elif con_escudo.lleva(arma):   # la izquierda lleva el escudo
-        con_escudo.poner(p, 'espada', nombre, arma, t)
+        con_escudo.poner(p, fam, nombre, arma, t)
     else:
         p['mano_i_T'] = golpes._coloca(p, i[0], i[1], i[2], mano(1))
         golpes._agarra(p, 'i', 1, 'mano_i', ik)

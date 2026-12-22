@@ -26,6 +26,7 @@ PISTAS[('espada', 'doble_4')] = PISTAS[('espada', 'doble_3')]
 # (personaje_envainar.py): de la guardia a su lado ('L', la mano aun en el asa) y de ahi solo a la espalda ('E'); y al reves.
 _ESPALDA = {'pequeno': (0.0, -2.75, 10.8), 'normal': (0.0, -2.75, 10.9), 'grande': (0.0, -3.7, 10.0)}   # = envainar.ESCUDO_ESPALDA
 _LADO = {t: ((6.1, 0.6, g[0][2]), 1.65, g[2]) for t, g in escudos.GUARDIA.items()}
+_EMPUJA = {t: ((c[0] + 1.6, c[1] + 2.6, c[2]), -0.15, i) for t, (c, _, i) in escudos.DEFENDER.items()}   # 'P': el golpe de escudo, adelante
 _DETRAS = {t: (c, 3.14159, 0.0) for t, c in _ESPALDA.items()}
 FILO = [(0.0, 'G'), (0.03, 'G'), (0.09, 'L'), (0.15, 'E'), (0.78, 'E'), (0.84, 'L'), (0.9, 'G'), (1.0, 'G')]
 SUELTA = (0.03, 0.9)                       # entre estas, la mano libre (el frasco) y el escudo va solo; fuera, en el asa
@@ -33,7 +34,7 @@ ASA_LADO = {t: (tuple(escudos.colocar(*g)[0] @ escudos.ASA + V(g[0])), 0.0, 3.0)
 
 
 def _sitio(s, tam):
-    return {'G': escudos.GUARDIA, 'A': escudos.GOLPE, 'D': escudos.DEFENDER, 'B': _BAJO, 'F': _FUERA, 'L': _LADO, 'E': _DETRAS}[s][tam]
+    return {'G': escudos.GUARDIA, 'A': escudos.GOLPE, 'D': escudos.DEFENDER, 'B': _BAJO, 'F': _FUERA, 'L': _LADO, 'E': _DETRAS, 'P': _EMPUJA}[s][tam]
 
 
 def mano_libre(nombre, t):

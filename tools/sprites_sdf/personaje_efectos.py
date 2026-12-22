@@ -16,6 +16,7 @@ import personaje_efectos_daga as efectos_daga   # la daga va aparte (de la pose 
 import personaje_efectos_espada as efectos_espada   # y la espada corta (personaje_efectos_espada.py)
 import personaje_efectos_larga as efectos_larga   # la larga a dos manos, por sus claves como el mandoble
 import personaje_efectos_larga_escudo as efectos_le   # y con escudo: de la pose, y los escudazos (personaje_efectos_larga_escudo.py)
+import personaje_efectos_estoque as efectos_est   # y el estoque (personaje_efectos_estoque.py)
 import personaje_carpetas as carpetas
 
 V = np.array
@@ -53,11 +54,12 @@ SUELO.update(efectos_daga.SUELO)
 TAJOS.update(efectos_espada.TAJOS)
 TAJOS.update(efectos_larga.TAJOS)
 TAJOS.update(efectos_le.TAJOS)
+TAJOS.update(efectos_est.TAJOS)
 
 
 def _hoja(arma, anim, f, mano='d'):
     """(puño, hoja) en el mundo con el cuerpo mirando al sur, unidades del modelo; el molinete, ya girado."""
-    if arma in efectos_daga.TAJOS or arma in efectos_espada.TAJOS or arma in efectos_le.TAJOS:
+    if arma in efectos_daga.TAJOS or arma in efectos_espada.TAJOS or arma in efectos_le.TAJOS or arma in efectos_est.TAJOS:
         return efectos_daga.hoja(arma, anim, f, mano)
     import personaje_hacha_hab as hh, personaje_mandoble_hab as mh, personaje_mandoble as mm
     from sdf_comun import tramos
@@ -93,8 +95,11 @@ def camino():
     from sdf_comun import U_
     esc = pj.MODELO.ppu * CELDA; alto = float(U_[2])
     os.makedirs(AQUI, exist_ok=True)
-    out = []
+    solo = [a for a in os.environ.get('SOLO', '').split(',') if a]   # (22/12, el jefe: solo el arma que toca; las demas se quedan)
+    out = [g for g in json.load(open(AQUI + 'camino.json')) if not any(g['nombre'].startswith(a + '_') for a in solo)] if solo and os.path.exists(AQUI + 'camino.json') else []
     for arma, anims in TAJOS.items():
+        if solo and arma not in solo:
+            continue
         pj.elegir(arma)
         for anim, (cortes, radio) in anims.items():
             ms = dict(MS_LAMINA, **pj.habilidades.MS).get(arma + ':' + anim, dict(MS_LAMINA, **pj.habilidades.MS).get(anim, 110))
@@ -105,7 +110,7 @@ def camino():
                     f = f0 + (f1 - f0) * j / m
                     p, h = _molinete(f, 3 if anim.endswith('3') else 2) if anim.startswith('molinete') else _hoja(arma, anim, f, *mano)
                     h = h / np.linalg.norm(h); p = p * esc
-                    q = efectos_espada.punta(p, h, esc) if arma in efectos_espada.TAJOS else efectos_le.punta(p, h, esc) if arma in efectos_le.TAJOS else p + h * (radio - 0.6 * math.hypot(p[0], p[1]))
+                    q = efectos_est.punta(p, h, esc) if arma in efectos_est.TAJOS else efectos_espada.punta(p, h, esc) if arma in efectos_espada.TAJOS else efectos_le.punta(p, h, esc) if arma in efectos_le.TAJOS else p + h * (radio - 0.6 * math.hypot(p[0], p[1]))
                     if anim.startswith(('segar', 'carniceria')):   # que se lea la diagonal
                         q[2] = p[2] + (q[2] - p[2]) * 1.45
                     T.append(round(f * ms / 1000, 4))
@@ -124,6 +129,7 @@ def camino():
                             salto=efectos_daga.salto(arma, anim, ms)))
             efectos_espada.anadir(arma, anim, out[-1], ms, esc, alto)   # (señalar: la X que se queda y la marca)
             efectos_le.anadir(arma, anim, out[-1], ms, esc, alto)   # (los escudazos de la larga con escudo)
+            efectos_est.anadir(arma, anim, out[-1], ms, esc, alto)   # (el estoque: achatado, y el escudazo del avance)
     json.dump(out, open(AQUI + 'camino.json', 'w'))
     print('camino:', len(out), 'gestos')
 

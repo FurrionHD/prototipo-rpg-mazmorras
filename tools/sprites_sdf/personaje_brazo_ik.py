@@ -9,6 +9,19 @@ import numpy as np
 LIMITES = {'brazo': (-3.2, 0.6), 'abre': (-1.0, 1.2), 'codo': (-2.4, 0.0), 'gira': (-1.6, 1.6)}
 
 
+def _codo_arriba(X, pts, m, lado):
+    """(22/12, el jefe: "el codo se dobla para el lado que no es") lo que el codo se sale hacia ARRIBA o hacia DENTRO
+    (cruzando el pecho) de la linea hombro-mano, medido en el tronco."""
+    s = 1.0 if lado == 'i' else -1.0
+    T = X['brazo_' + lado]
+    h = T[0] @ np.array((3.05 * s, 0.0, 12.5)) + T[1]   # el hombro (HOMBRO de personaje_prueba_sdf)
+    R = X['torso'][0]
+    hl, cl, ml = R.T @ h, R.T @ pts[0], R.T @ m
+    u = (ml - hl) / max(np.linalg.norm(ml - hl), 1e-6)
+    dv = (cl - hl) - u * float((cl - hl) @ u)
+    return 3.0 * (max(float(dv[2]) + 0.2, 0.0) ** 2 + max(-s * float(dv[0]) + 0.2, 0.0) ** 2)
+
+
 def _meterse(X, puntos, cuerpos):
     # cuanto se meten los puntos del brazo en el tronco y la cabeza (cada uno: hueso, centro, radios agrandados)
     total = 0.0
@@ -31,13 +44,14 @@ def resolver(p, huesos, objetivo, mano, brazo_pts, cuerpos, lado='i', preferido=
     LIM = [LIMITES[c] for c in ('brazo', 'abre', 'codo', 'gira')]
     pref = np.array(preferido if preferido is not None else (0.0, 0.0, 0.0, 0.0))
     tira = 0.0 if preferido is None else 0.02
+    abajo = p.get('_codo_abajo_' + lado, False)   # (22/12, el estoque) que el codo no se salga hacia arriba
 
     def coste(v):
         q = dict(p); q.update(zip(CLAVES, v))
         X = huesos(q)
         d = np.linalg.norm(mano(X) - objetivo(X))
         return (d * d + 60.0 * _meterse(X, brazo_pts(X), cuerpos) + 0.02 * v[3] ** 2
-                + tira * float(((np.array(v) - pref) ** 2).sum()))
+                + tira * float(((np.array(v) - pref) ** 2).sum()) + (_codo_arriba(X, brazo_pts(X), mano(X), lado) if abajo else 0.0))
 
     def bajar(mejor, mc, paso=0.2):
         while paso > 0.005:

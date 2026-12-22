@@ -21,7 +21,7 @@ Marcar aquí cada una al hacerla. Los sonidos de cada habilidad, en `SONIDOS_HAB
 - [ ] Varita
 - [ ] Ballesta: disparo, pesado, perno, clavo, andanada, recarga
 - [x] Espada larga (con y sin escudo): rota, pesado, desarme, voto, voz
-- [ ] Dos mazas; maza con escudo; estoque con escudo
+- [ ] Dos mazas; maza con escudo
 
 ### Habilidades de las armas ya hechas (mirar cuáles sirven con los cortes nuevos)
 - [x] Mandoble: devastador, alzar, espera en alto, verdugo, molinete (2 y 3 vueltas), segar (2 y 3 barridos), grito
@@ -35,7 +35,7 @@ Marcar aquí cada una al hacerla. Los sonidos de cada habilidad, en `SONIDOS_HAB
 - [ ] Espada: tajo bajo, tajo con paso
 - [ ] Maza: rompe, culatazo, demoledor, aliento, muro, aplasta
 - [ ] Daga: lanzar humo, afilar con veneno
-- [ ] Estoque: guardia de defensa, ponerse en guardia
+- [x] Estoque (22/12): fintas (con el baiteo), estocada (y doble), punzada al nervio, danza de acero (3 y 4), paso ligero, en guardia (entrar y esperar) y avance cubierto con rodela (y doble); con los tres escudos. Codo abajo en el IK (personaje_brazo_ik). Efecto propio de estocada: scripts/fx/estocada_sdf.gd (copias de la hoja, ondas en media luna hacia atras como el Venablo, destello).
 - [ ] Arco: perfora, clava, lluvia, salto, tensar / tensado / soltar
 - [ ] Escudo: golpe, embestida, provocar, amparo, rodela, carne, escolta
 - [ ] Florituras: dos manos, daga, estoque, espada, espada larga, maza

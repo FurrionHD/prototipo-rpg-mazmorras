@@ -18,13 +18,15 @@ for _m in DE.values():
     SE_QUEDAN += _m.SE_QUEDAN
 MS.update(daga_hab.MS)
 MS.update(espada_hab.MS)
+import personaje_estoque_hab as estoque_hab
+MS.update(estoque_hab.MS)
 import personaje_larga_escudo_hab as larga_escudo
 MS.update(larga_escudo.MS)   # la larga con escudo (personaje_larga_escudo_hab.py)   # la daga va aparte (personaje_daga_hab.py, por IK como los golpes): aqui solo su tiempo
 TODAS = {n for m in DE.values() for n in m.FOTOGRAMAS} - {'atacar'}   # el basico lo tienen todas
 
 # De los golpes genericos (personaje_golpes.py, personaje_cortes.py), SOLO los que son de una habilidad de esa arma en el juego (el
 # jefe: "las animaciones que no existan en el arma, borralas"). Los demas se quedan como piezas para montar las que falten.
-GENERICOS = {'daga': ('estocada', 'rafaga'), 'dagas': ('rafaga',), 'estoque': ('estocada', 'honda', 'pinchazo', 'finta')}
+GENERICOS = {'daga': ('estocada', 'rafaga'), 'dagas': ('rafaga',), 'estoque': ('estocada',)}   # (22/12) honda, pinchazo y finta, viejos: ya estan sus habilidades (personaje_estoque_hab.py)
 
 
 def reales(arma, anims, genericos):

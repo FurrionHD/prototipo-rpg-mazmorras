@@ -7,6 +7,7 @@ extends Node2D
 const TAJO := preload("res://scripts/fx/tajo_hoja.gd")
 const MARCA := preload("res://scripts/fx/marca_hueco.gd")
 const ESCUDAZO := preload("res://scripts/fx/escudazo_sdf.gd")
+const ESTOCADA := preload("res://scripts/fx/estocada_sdf.gd")
 const CARPETA := "res://tools/salida/sdf/efectos/"
 const CELDA := 1.15
 const LADO := 340
@@ -117,6 +118,14 @@ func _gesto(g: Dictionary) -> void:
 				var es: Node2D = ESCUDAZO.poner(sitio_e, dir, eg, m_e)
 				es.mover_solo = false
 				escudazos.append(es)
+		if g.get("estocadas") != null or g.get("amagos") != null:   # (22/12, el estoque) la estocada que se ve y el baiteo de las fintas
+			var em := func(l): return (l as Array).map(func(e): return e.merged({"f": _v3(e["f"]), "d": _v3(e["d"])}, true))
+			var sitio_s := Node2D.new()
+			sitio_s.position = yo
+			_mundo.add_child(sitio_s)
+			var st: Node2D = ESTOCADA.poner(sitio_s, dir, em.call(g.get("estocadas", [])), em.call(g.get("amagos", [])))
+			st.mover_solo = false
+			escudazos.append(st)
 		if g.get("ponzona") != null:   # (21/12, la daga) el Filo emponzoñado del juego, en la mano de cada fotograma
 			var pz: Node2D = DagaAire.ponzona(_mundo, null, 1234, 0.0, 1.0, yo)
 			pz.set_process(false)

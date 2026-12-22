@@ -38,6 +38,7 @@ import personaje_cortes as cortes
 import personaje_escenas as escenas
 import personaje_daga_hab as daga_hab
 import personaje_espada_hab as espada_hab
+import personaje_estoque_hab as estoque_hab   # (22/12) las habilidades del estoque
 import personaje_larga as larga
 import personaje_larga_escudo_hab as larga_escudo
 
@@ -140,7 +141,7 @@ def huesos(p):
 
 def _huesos_base(p):
     # caida: el cuerpo entero gira sobre los pies (morir); avance: hacia delante
-    X = {'raiz': (rx(p.get('caida', 0.0)), V((0.0, p.get('avance', 0.0), p['sube'])))}
+    X = {'raiz': (rx(p.get('caida', 0.0)), V((p.get('lado', 0.0), p.get('avance', 0.0), p['sube'])))}   # (22/12) lado: el Paso ligero del estoque
     X['torso'] = comp(X['raiz'], sobre(TORSO, rz(p['giro']) @ rx(p['inclina'])))
     # respira: sube o baja SOLO del pecho para arriba (con 'sube' se movian tambien los pies y el muñeco botaba)
     X['torso'] = (X['torso'][0], X['torso'][1] + V((0.0, 0.0, p.get('respira', 0.0))))
@@ -450,12 +451,13 @@ def elegir(arma):
     daga_hab.registrar(arma, ANIMS, lambda n: lambda t: piernas.apoyar(daga_hab.pose(n, ARMA, t, POSE, _ik_arco()[1:], huesos(anim_guardia(0.0))), _huesos_base))
     larga_escudo.registrar(arma, ANIMS, lambda n: lambda t: piernas.apoyar(larga_escudo.pose(n, ARMA, t, POSE, _ik_arco()[1:], huesos(anim_guardia(0.0))), _huesos_base))
     espada_hab.registrar(arma, ANIMS, lambda n: lambda t: espada_hab.apoyar(espada_hab.pose(n, ARMA, t, POSE, _ik_arco()[1:], huesos(anim_guardia(0.0))), _huesos_base))
+    estoque_hab.registrar(arma, ANIMS, lambda n: lambda t: piernas.apoyar(estoque_hab.pose(n, ARMA, t, POSE, _ik_arco()[1:], huesos(anim_guardia(0.0))), _huesos_base))
     ANIMS['desenvainar'] = (12 if arma == 'arco' else 8, anim_desenvainar)
     ANIMS['envainar'] = (ANIMS['desenvainar'][0], anim_envainar)
 
 
 elegir(ARMA)
-SE_QUEDAN = ('muerte', 'muerte_arma', 'desenvainar', 'envainar', 'cadena', 'rafaga', 'enemigos') + tuple('corte_' + n for n in cortes.DE) + escenas.SE_QUEDAN + habilidades.SE_QUEDAN   # no vuelven al principio: el ultimo fotograma es el final
+SE_QUEDAN = ('muerte', 'muerte_arma', 'desenvainar', 'envainar', 'cadena', 'rafaga', 'enemigos') + tuple('corte_' + n for n in cortes.DE) + escenas.SE_QUEDAN + habilidades.SE_QUEDAN + estoque_hab.SE_QUEDAN   # no vuelven al principio: el ultimo fotograma es el final
 
 
 def instante(anim, i):

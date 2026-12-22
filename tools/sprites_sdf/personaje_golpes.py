@@ -88,10 +88,10 @@ def _coloca(p, puno, a, z, m):
     return _al_tronco(p, transformada(puno, _hoja(a, z), m))
 
 
-def _agarra(p, n, s, hueso, ik):
+def _agarra(p, n, s, hueso, ik, preferido=(-0.75, 0.1, -0.7, 0.0)):
     huesos, mano, puntos, no_pisar, resolver = ik
     resolver(p, huesos, lambda Y: aplica(Y[hueso], mano(s)), lambda Y: aplica(Y['antebrazo_' + n], mano(s)), lambda Y: puntos(Y, s),
-             no_pisar, lado=n, preferido=(-0.75, 0.1, -0.7, 0.0))
+             no_pisar, lado=n, preferido=preferido)
 
 
 def _pose(arma, v, POSE, ik):
@@ -110,6 +110,7 @@ def _pose(arma, v, POSE, ik):
         return p   # las dos manos, las pone huesos() (personaje_mandoble.agarrar)
     p['adelanta_d'] = 1.0
     p['_ik'] = True
+    p['_codo_abajo_d'] = familia(arma) == 'estoque'   # (22/12) el codo abajo (personaje_brazo_ik)
     _agarra(p, 'd', -1, 'espada', ik)
     if f == 'dual':
         p['adelanta_i'] = 1.0
