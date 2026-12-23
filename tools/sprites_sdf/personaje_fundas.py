@@ -63,10 +63,11 @@ def _vaina(e, s, arma):
     e.add(lambda P, b=V((1.9 * s, -0.2, 8.9)): sd_cono(P, c, b, 0.4, 0.4), 'correa', 0.0, g, h)   # el tahali
 
 
-def _gancho(e):
+def _gancho(e, s=1.0):
     x, y, z = envainar.CADERA_MAZA[0]
     for p, q in (((-2.2, y, z + 2.6), (x - 0.1, y, z + 2.7)), ((x - 0.1, y, z + 2.7), (x - 0.3, y, z + 1.9)),
                  ((x - 0.3, y, z + 1.9), (x - 0.7, y, z + 2.4))):
+        p, q = (p[0] * s, p[1], p[2]), (q[0] * s, q[1], q[2])   # (23/12) s = -1: el de la otra maza, al otro lado
         e.add(lambda P, a=V(p), b=V(q): sd_cono(P, a, b, 0.3, 0.26), 'hierro_g', 0.0, 'gancho', 'raiz')
 
 
@@ -104,6 +105,8 @@ def poner(e, arma):
     _cinta(e, 'raiz', (0.0, 0.0, 8.7), (0.0, 0.0, 1.0), 0.42, 0.3, 'correa', 'cinto', lambda x: x[5] == 'raiz')
     if escudos.es_maza(arma):
         _gancho(e)
+        if a == 'dual':
+            _gancho(e, -1.0)
         return
     _vaina(e, -1, arma)
     if a == 'dual':

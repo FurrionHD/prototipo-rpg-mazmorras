@@ -8,7 +8,7 @@ import sys, os
 import numpy as np
 from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-ARMAS = ['una', 'dos', 'dual', 'una_pequeno', 'una_normal', 'una_grande', 'maza', 'daga', 'dagas', 'estoque', 'arco', 'hacha', 'martillo']
+ARMAS = ['una', 'dos', 'dual', 'una_pequeno', 'una_normal', 'una_grande', 'maza', 'mazas', 'daga', 'dagas', 'estoque', 'arco', 'hacha', 'martillo']
 MARGEN = 3   # el grueso de la hoja y su contorno
 
 

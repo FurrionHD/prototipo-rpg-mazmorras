@@ -17,6 +17,8 @@ import personaje_efectos_espada as efectos_espada   # y la espada corta (persona
 import personaje_efectos_larga as efectos_larga   # la larga a dos manos, por sus claves como el mandoble
 import personaje_efectos_larga_escudo as efectos_le   # y con escudo: de la pose, y los escudazos (personaje_efectos_larga_escudo.py)
 import personaje_efectos_estoque as efectos_est   # y el estoque (personaje_efectos_estoque.py)
+import personaje_efectos_maza as efectos_maza   # y la maza (personaje_efectos_maza.py)
+import personaje_efectos_alcance as efectos_alcance   # (23/12) el efecto que llega al borde del alcance
 import personaje_carpetas as carpetas
 
 V = np.array
@@ -55,11 +57,13 @@ TAJOS.update(efectos_espada.TAJOS)
 TAJOS.update(efectos_larga.TAJOS)
 TAJOS.update(efectos_le.TAJOS)
 TAJOS.update(efectos_est.TAJOS)
+TAJOS.update(efectos_maza.TAJOS)
+SUELO.update(efectos_maza.SUELO)
 
 
 def _hoja(arma, anim, f, mano='d'):
     """(puño, hoja) en el mundo con el cuerpo mirando al sur, unidades del modelo; el molinete, ya girado."""
-    if arma in efectos_daga.TAJOS or arma in efectos_espada.TAJOS or arma in efectos_le.TAJOS or arma in efectos_est.TAJOS:
+    if arma in efectos_daga.TAJOS or arma in efectos_espada.TAJOS or arma in efectos_le.TAJOS or arma in efectos_est.TAJOS or arma in efectos_maza.TAJOS:
         return efectos_daga.hoja(arma, anim, f, mano)
     import personaje_hacha_hab as hh, personaje_mandoble_hab as mh, personaje_mandoble as mm
     from sdf_comun import tramos
@@ -110,7 +114,7 @@ def camino():
                     f = f0 + (f1 - f0) * j / m
                     p, h = _molinete(f, 3 if anim.endswith('3') else 2) if anim.startswith('molinete') else _hoja(arma, anim, f, *mano)
                     h = h / np.linalg.norm(h); p = p * esc
-                    q = efectos_est.punta(p, h, esc) if arma in efectos_est.TAJOS else efectos_espada.punta(p, h, esc) if arma in efectos_espada.TAJOS else efectos_le.punta(p, h, esc) if arma in efectos_le.TAJOS else p + h * (radio - 0.6 * math.hypot(p[0], p[1]))
+                    q = efectos_maza.punta(p, h, esc, anim, len(cc)) if arma in efectos_maza.TAJOS else efectos_est.punta(p, h, esc) if arma in efectos_est.TAJOS else efectos_espada.punta(p, h, esc) if arma in efectos_espada.TAJOS else efectos_le.punta(p, h, esc) if arma in efectos_le.TAJOS else p + h * (radio - 0.6 * math.hypot(p[0], p[1]))
                     if anim.startswith(('segar', 'carniceria')):   # que se lea la diagonal
                         q[2] = p[2] + (q[2] - p[2]) * 1.45
                     T.append(round(f * ms / 1000, 4))
@@ -122,14 +126,16 @@ def camino():
             s = SUELO.get((arma, anim))
             if s and None in s[3]:   # donde da la cabeza del martillo: el centro del circulo, o de donde sale el cono
                 p, h = _hoja(arma, anim, s[1])
-                c = (p + h / np.linalg.norm(h) * pj.pesadas.de(arma).CABEZA) * esc
+                c = (p + h / np.linalg.norm(h) * (pj.pesadas.de(arma).CABEZA if pj.pesadas.de(arma) else efectos_maza.CABEZA)) * esc
                 s = s[:3] + ([round(float(math.hypot(c[0], c[1])), 1) if v is None else v for v in s[3]],) + s[4:]
             suelo = dict(tipo=s[0], t=s[1] * ms / 1000, forma=s[2], med=s[3], estira=(s[4][0] * ms / 1000 / s[4][1]) if s[4] else 1.0) if s else None
             out.append(dict(nombre='%s_%s' % (arma, anim), n=n, ms=ms, cortes=cc, suelo=suelo, ponzona=efectos_daga.extra(arma, anim, esc, alto, ms),
                             salto=efectos_daga.salto(arma, anim, ms)))
             efectos_espada.anadir(arma, anim, out[-1], ms, esc, alto)   # (señalar: la X que se queda y la marca)
             efectos_le.anadir(arma, anim, out[-1], ms, esc, alto)   # (los escudazos de la larga con escudo)
-            efectos_est.anadir(arma, anim, out[-1], ms, esc, alto)   # (el estoque: achatado, y el escudazo del avance)
+            efectos_est.anadir(arma, anim, out[-1], ms, esc, alto)
+            efectos_maza.anadir(arma, anim, out[-1], ms, esc, alto)   # (el estoque: achatado, y el escudazo del avance)
+            efectos_alcance.anadir(arma, anim, out[-1], ms, esc, alto)
     json.dump(out, open(AQUI + 'camino.json', 'w'))
     print('camino:', len(out), 'gestos')
 
@@ -204,7 +210,7 @@ def juntar(x, pool, efectos=True):
             f.alpha_composite(cuad[i * 8 + d].crop((caja[0] - 2, caja[1] - 2, caja[0] - 2 + W, caja[1] - 2 + H)), ((d % 4) * W, (d // 4) * H))
         out.append(f.resize((f.width * ESC, f.height * ESC), Image.NEAREST).convert('RGB'))
     import personaje_laminas
-    dest = SALIDA + carpetas.carpeta(arma) + '/' + ('con_efecto' if efectos else personaje_laminas.carpeta(anim)) + '/'
+    dest = SALIDA + carpetas.carpeta(arma) + '/' + (os.environ.get('SUB_EFECTO', 'con_efecto') if efectos else personaje_laminas.carpeta(anim)) + '/'
     os.makedirs(dest, exist_ok=True)
     out[0].save(dest + anim + '.gif', save_all=True, append_images=out[1:], duration=[datos['ms']] * (n - 1) + [700], loop=0)
     print(arma, anim, 'recuadro', W, H, flush=True)

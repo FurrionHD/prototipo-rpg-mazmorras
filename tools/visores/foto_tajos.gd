@@ -8,6 +8,7 @@ const TAJO := preload("res://scripts/fx/tajo_hoja.gd")
 const MARCA := preload("res://scripts/fx/marca_hueco.gd")
 const ESCUDAZO := preload("res://scripts/fx/escudazo_sdf.gd")
 const ESTOCADA := preload("res://scripts/fx/estocada_sdf.gd")
+const ALCANCE := preload("res://scripts/fx/alcance_sdf.gd")   # (23/12) el efecto que llega al borde del alcance
 const CARPETA := "res://tools/salida/sdf/efectos/"
 const CELDA := 1.15
 const LADO := 340
@@ -126,6 +127,14 @@ func _gesto(g: Dictionary) -> void:
 			var st: Node2D = ESTOCADA.poner(sitio_s, dir, em.call(g.get("estocadas", [])), em.call(g.get("amagos", [])))
 			st.mover_solo = false
 			escudazos.append(st)
+		if g.get("alcance") != null:   # (23/12) el efecto que llega al borde del alcance
+			var ob: Array = (g["alcance"] as Array).map(func(e): return e.merged({"f": _v3(e["f"]), "d": _v3(e.get("d", e["f"]))}, true))
+			var sitio_o := Node2D.new()
+			sitio_o.position = yo
+			_mundo.add_child(sitio_o)
+			var on: Node2D = ALCANCE.poner(sitio_o, dir, ob)
+			on.mover_solo = false
+			escudazos.append(on)
 		if g.get("ponzona") != null:   # (21/12, la daga) el Filo emponzoñado del juego, en la mano de cada fotograma
 			var pz: Node2D = DagaAire.ponzona(_mundo, null, 1234, 0.0, 1.0, yo)
 			pz.set_process(false)

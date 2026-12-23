@@ -58,7 +58,8 @@ def guardar(X, p, mano):
         X['espada'] = comp(X['torso'], (hacha.transformada_filo if pesadas.de(p['arma']) else transformada)(*espalda(p['arma']), mano(-1)))
     else:
         X['espada'] = comp(X['raiz' if escudos.es_maza(p['arma']) else 'vaina_d'], transformada(*cadera(p['arma']), mano(-1)))
-        X['espada_i'] = comp(X['vaina_i'], transformada(*_espejo(CADERA), mano(1)))
+        X['espada_i'] = (comp(X['raiz'], transformada(*_espejo(CADERA_MAZA), mano(1))) if escudos.es_maza(p['arma'])   # (23/12) la otra maza, del otro gancho
+                         else comp(X['vaina_i'], transformada(*_espejo(CADERA), mano(1))))
     t = escudos.tam(p['arma'])
     if t:
         baja = 1.7 * min(p.get('caida', 0.0), 0.0) if t == 'grande' else 0.0   # caido de espaldas, la puerta se corre hacia los pies: no cabe con la cabeza
@@ -134,7 +135,8 @@ def desenvainar(arma, t, guardia, huesos, mano, puntos, no_pisar, resolver):
         saca = [(0.0, *CADERA_MAZA), (0.3, *CADERA_MAZA), (0.44, (-3.8, 0.9, 9.2), (-0.1, 0.1, -1.0))] + SACA_UNA[3:]
     p['espada_T'] = _camino(saca, fin('espada', m), t, m)
     if a == 'dual':
-        p['espada_i_T'] = _camino(_por_la_vaina(Y, 'vaina_i', _espejo(CADERA)) + [(c[0], *_espejo(c[1:])) for c in SACA_UNA[3:]], fin('espada_i', mano(1)), t, mano(1))
+        saca_i = [(c[0], *_espejo(c[1:])) for c in saca] if escudos.es_maza(arma) else _por_la_vaina(Y, 'vaina_i', _espejo(CADERA)) + [(c[0], *_espejo(c[1:])) for c in SACA_UNA[3:]]
+        p['espada_i_T'] = _camino(saca_i, fin('espada_i', mano(1)), t, mano(1))
     if e:
         c0, (c1, g1, i1) = V(ESCUDO_ESPALDA[e]), escudos.GUARDIA[e]
         k = lambda *v: tramos(t, list(zip((0.0, 0.3, 0.55, 0.78, 1.0), v)))

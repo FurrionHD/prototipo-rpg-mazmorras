@@ -39,6 +39,7 @@ import personaje_escenas as escenas
 import personaje_daga_hab as daga_hab
 import personaje_espada_hab as espada_hab
 import personaje_estoque_hab as estoque_hab   # (22/12) las habilidades del estoque
+import personaje_maza_hab as maza_hab   # (23/12) las habilidades de la maza
 import personaje_larga as larga
 import personaje_larga_escudo_hab as larga_escudo
 
@@ -225,6 +226,8 @@ def escena(p=None):
         getattr(armas, golpes.familia(p['arma']))(e, MANO(DERECHA), 'espada')
     elif escudos.es_maza(p['arma']):
         mazas.maza(e, MANO(DERECHA), 'espada')
+        if escudos.base(p['arma']) == 'dual':   # (23/12) las dos mazas
+            mazas.maza(e, MANO(-DERECHA), 'espada_i')
     elif escudos.base(p['arma']) in ('una', 'dual'):
         una = armas.daga if p['arma'] == 'dagas' else armas.espada
         una(e, MANO(DERECHA), 'espada')
@@ -447,11 +450,28 @@ def elegir(arma):
     ANIMS.update({n: (f, _de_cadena(n, c)) for n, (f, c) in cortes.anims(arma).items()})   # personaje_cortes.py
     muerte_arma.registrar(arma, ANIMS)   # morir en combate, con el arma en la mano
     habilidades.reales(arma, ANIMS, tuple(golpes.FOTOGRAMAS) + ('cadena', 'rafaga', 'enemigos'))
-    ANIMS.update(habilidades.anims(arma, POSE, MANO, _huesos_base))   # lo propio de cada arma (personaje_habilidades.py)
+    # (23/12) cada registro quita sus nombres y pone los suyos: lo que pone uno no lo puede quitar el siguiente (el estoque se
+    # llevaba la estocada de la larga con escudo)
+    puestos = {}
+    antes = dict(ANIMS)
     daga_hab.registrar(arma, ANIMS, lambda n: lambda t: piernas.apoyar(daga_hab.pose(n, ARMA, t, POSE, _ik_arco()[1:], huesos(anim_guardia(0.0))), _huesos_base))
+    puestos.update({n: v for n, v in ANIMS.items() if antes.get(n) is not v})
+    antes = dict(ANIMS)
     larga_escudo.registrar(arma, ANIMS, lambda n: lambda t: piernas.apoyar(larga_escudo.pose(n, ARMA, t, POSE, _ik_arco()[1:], huesos(anim_guardia(0.0))), _huesos_base))
+    puestos.update({n: v for n, v in ANIMS.items() if antes.get(n) is not v})
+    antes = dict(ANIMS)
     espada_hab.registrar(arma, ANIMS, lambda n: lambda t: espada_hab.apoyar(espada_hab.pose(n, ARMA, t, POSE, _ik_arco()[1:], huesos(anim_guardia(0.0))), _huesos_base))
+    puestos.update({n: v for n, v in ANIMS.items() if antes.get(n) is not v})
+    antes = dict(ANIMS)
     estoque_hab.registrar(arma, ANIMS, lambda n: lambda t: piernas.apoyar(estoque_hab.pose(n, ARMA, t, POSE, _ik_arco()[1:], huesos(anim_guardia(0.0))), _huesos_base))
+    puestos.update({n: v for n, v in ANIMS.items() if antes.get(n) is not v})
+    antes = dict(ANIMS)
+    maza_hab.registrar(arma, ANIMS, lambda n: lambda t: espada_hab.apoyar(maza_hab.pose(n, ARMA, t, POSE, _ik_arco()[1:], huesos(anim_guardia(0.0))), _huesos_base))
+    puestos.update({n: v for n, v in ANIMS.items() if antes.get(n) is not v})
+    ANIMS.update(puestos)
+    # (23/12) lo propio de las de dos manos DESPUES: los registros de arriba quitan sus nombres (tajo_pesado, estocada...)
+    # y se llevaban los de la larga a dos manos, que se llaman igual
+    ANIMS.update(habilidades.anims(arma, POSE, MANO, _huesos_base))   # lo propio de cada arma (personaje_habilidades.py)
     ANIMS['desenvainar'] = (12 if arma == 'arco' else 8, anim_desenvainar)
     ANIMS['envainar'] = (ANIMS['desenvainar'][0], anim_envainar)
 

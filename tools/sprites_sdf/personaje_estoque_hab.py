@@ -72,6 +72,17 @@ CLAVES['avance_doble'] = _k(*_AV, (0.7, ((-2.2, 4.4, 11.3), 0.03, 0.04), None, (
 # el cuerpo entero: hacia delante en el avance (corre) y de lado en el paso (dos pasitos a su izquierda y vuelve)
 AVANCE = {'avance': [(0.0, 0.0), (0.12, 0.0), (0.45, 6.0), (0.62, 7.0), (0.9, 7.0), (1.0, 0.0)]}
 AVANCE['avance_doble'] = AVANCE['avance']
+# (23/12, el jefe) la Danza de acero AVANZA como en el juego (alli corre 119 px por la linea): un paso en cada estocada, 9 en
+# total (lo que cabe en el recuadro), y al acabar vuelve a su sitio para que el GIF de la vuelta
+def _avanza_danza(n, total=9.0):
+    out = [(0.0, 0.0)]
+    for j in range(n):
+        out += [(0.08 + 0.8 * (j + 0.2) / n, total * j / n), (0.08 + 0.8 * (j + 0.55) / n, total * (j + 1) / n)]
+    return out + [(0.92, total), (1.0, 0.0)]
+
+
+AVANCE['danza'] = _avanza_danza(3)
+AVANCE['danza_4'] = _avanza_danza(4)
 LADO = {'paso': [(0.0, 0.0), (0.26, 0.0), (0.42, 2.6), (0.5, 2.6), (0.62, 5.0), (0.86, 5.0), (1.0, 0.0)]}
 # la rodela en el avance: delante al correr, el golpe adelante, y apartada para que entre la punta
 con_escudo.PISTAS[('estoque', 'avance')] = [(0.0, 'G'), (0.12, 'D'), (0.4, 'D'), (0.5, 'P'), (0.56, 'P'), (0.64, 'A'), (0.9, 'A'), (1.0, 'G')]
