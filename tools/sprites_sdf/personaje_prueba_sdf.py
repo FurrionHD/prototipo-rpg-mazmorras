@@ -42,6 +42,7 @@ import personaje_estoque_hab as estoque_hab   # (22/12) las habilidades del esto
 import personaje_maza_hab as maza_hab   # (23/12) las habilidades de la maza
 import personaje_larga as larga
 import personaje_larga_escudo_hab as larga_escudo
+import personaje_arco_hab as arco_hab   # (24/12) las habilidades del arco
 import personaje_punos as punos   # (24/12) sin arma: guardia de boxeo, uno-dos, defender y crujir los nudillos
 
 V = np.array
@@ -223,6 +224,7 @@ def escena(p=None):
             pesadas.de(p['arma']).poner(e, MANO(DERECHA), 'espada')
     elif p['arma'] == 'arco':
         arco.poner(e, p)
+        arco_hab.manojo(e, p)   # (las flechas de mas del puñado)
     elif golpes.familia(p['arma']) in ('daga', 'estoque'):
         getattr(armas, golpes.familia(p['arma']))(e, MANO(DERECHA), 'espada')
     elif escudos.es_maza(p['arma']):
@@ -475,6 +477,7 @@ def elegir(arma):
     estoque_hab.registrar(arma, ANIMS, lambda n: lambda t: piernas.apoyar(estoque_hab.pose(n, ARMA, t, POSE, _ik_arco()[1:], huesos(anim_guardia(0.0))), _huesos_base))
     puestos.update({n: v for n, v in ANIMS.items() if antes.get(n) is not v})
     antes = dict(ANIMS)
+    arco_hab.registrar(arma, ANIMS, lambda n: lambda t: arco_hab.apoyar(arco_hab.pose(n, t, *_ik_arco()), _huesos_base, vida, piernas))
     maza_hab.registrar(arma, ANIMS, lambda n: lambda t: espada_hab.apoyar(maza_hab.pose(n, ARMA, t, POSE, _ik_arco()[1:], huesos(anim_guardia(0.0))), _huesos_base))
     puestos.update({n: v for n, v in ANIMS.items() if antes.get(n) is not v})
     ANIMS.update(puestos)

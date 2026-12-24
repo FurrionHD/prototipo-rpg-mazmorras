@@ -20,6 +20,7 @@ import personaje_efectos_estoque as efectos_est   # y el estoque (personaje_efec
 import personaje_efectos_maza as efectos_maza   # y la maza (personaje_efectos_maza.py)
 import personaje_efectos_punos as efectos_punos   # (24/12) los puños: la estocada en pequeño
 import personaje_efectos_pesadas as efectos_pesadas   # (24/12) hacha, gran espada y martillo como los de una mano
+import personaje_efectos_arco as efectos_arco   # (24/12) las flechas del arco (scripts/fx/flecha_sdf.gd)
 import personaje_efectos_alcance as efectos_alcance   # (23/12) el efecto que llega al borde del alcance
 import personaje_carpetas as carpetas
 
@@ -61,6 +62,7 @@ TAJOS.update(efectos_le.TAJOS)
 TAJOS.update(efectos_est.TAJOS)
 TAJOS.update(efectos_maza.TAJOS)
 TAJOS.update(efectos_punos.TAJOS)
+TAJOS.update(efectos_arco.TAJOS)
 SUELO.update(efectos_maza.SUELO)
 
 
@@ -141,6 +143,7 @@ def camino():
             efectos_maza.anadir(arma, anim, out[-1], ms, esc, alto)   # (el estoque: achatado, y el escudazo del avance)
             efectos_punos.anadir(arma, anim, out[-1], ms, esc, alto)
             efectos_pesadas.anadir(arma, anim, out[-1], ms, esc, alto)
+            efectos_arco.anadir(arma, anim, out[-1], ms, esc, alto)
             efectos_alcance.anadir(arma, anim, out[-1], ms, esc, alto)
     json.dump(out, open(AQUI + 'camino.json', 'w'))
     print('camino:', len(out), 'gestos')
@@ -169,6 +172,8 @@ def juntar(x, pool, efectos=True):
     arma, anim = x.split(':')
     datos = [c for c in json.load(open(AQUI + 'camino.json')) if c['nombre'] == '%s_%s' % (arma, anim)][0]
     n = datos['n']
+    LADO = int(datos.get('lado', 340))   # (24/12) el arco lo pide mas grande (sus flechas llegan lejos)
+    N = n + int(datos.get('extra', 0))   # (24/12, el jefe) el GIF dura hasta que acaba el efecto: el muñeco se queda en su ultimo fotograma
     import personaje_prueba_sdf as pj
     if os.environ.get('GRAFICA', '1') != '0':
         por_dir = list(pool.map(_munecos_dir, [(arma, anim, d) for d in range(8)]))
@@ -179,7 +184,7 @@ def juntar(x, pool, efectos=True):
     L2 = LADO + 2 * PAD
     ex = list(pool.map(lanza.capa, [(arma, anim, d, i, L2) for i in range(n) for d in range(8)], chunksize=4)) if anim in lanza.ANIMS else None
     capas = []
-    for i in range(n):
+    for i in range(N):
         fila = []
         for c in ('atras', 'delante'):
             im = Image.open('%s%s_%s_%02d.png' % (AQUI, datos['nombre'], c, i)).convert('RGBA')
@@ -188,17 +193,18 @@ def juntar(x, pool, efectos=True):
     medio = LADO // 2
     # cada direccion, en su cuadro; y se recorta a lo que ocupa de verdad (lo mismo para todas)
     cuad, caja = [], [PAD + medio - 40, PAD + medio - 60, PAD + medio + 40, PAD + medio + 20]
-    for i in range(n):
+    for i in range(N):
+        j = min(i, n - 1)
         for d in range(8):
             r = ((d % 4) * LADO, (d // 4) * LADO); r = (*r, r[0] + LADO, r[1] + LADO)
             o = Image.new('RGBA', (L2, L2), (0, 0, 0, 0))
             if efectos:
                 o.alpha_composite(capas[i][0].crop(r), (PAD, PAD))
-            vuela = ex[i * 8 + d] if ex else None
+            vuela = ex[j * 8 + d] if ex else None
             if vuela is not None and d in lanza.DETRAS:
                 o.alpha_composite(vuela)
-            dm, dx, dy = efectos_daga.donde(arma, anim, i, d, CELDA)   # (el Oportunista: ya al otro lado del enemigo)
-            o.alpha_composite(mu[i * 8 + dm], (PAD + medio - pj.MODELO.OX + dx, PAD + medio - pj.MODELO.OY + dy))
+            dm, dx, dy = efectos_daga.donde(arma, anim, j, d, CELDA)   # (el Oportunista: ya al otro lado del enemigo)
+            o.alpha_composite(mu[j * 8 + dm], (PAD + medio - pj.MODELO.OX + dx, PAD + medio - pj.MODELO.OY + dy))
             if vuela is not None and d not in lanza.DETRAS:
                 o.alpha_composite(vuela)
             if efectos:
@@ -210,7 +216,7 @@ def juntar(x, pool, efectos=True):
     W, H = caja[2] - caja[0] + 4, caja[3] - caja[1] + 4
     ESC = 3 if W < 230 else 2
     out = []
-    for i in range(n):
+    for i in range(N):
         f = Image.new('RGBA', (W * 4, H * 2), FONDO)
         for d in range(8):
             f.alpha_composite(cuad[i * 8 + d].crop((caja[0] - 2, caja[1] - 2, caja[0] - 2 + W, caja[1] - 2 + H)), ((d % 4) * W, (d // 4) * H))
@@ -218,7 +224,7 @@ def juntar(x, pool, efectos=True):
     import personaje_laminas
     dest = SALIDA + carpetas.carpeta(arma) + '/' + (os.environ.get('SUB_EFECTO', 'con_efecto') if efectos else personaje_laminas.carpeta(anim)) + '/'
     os.makedirs(dest, exist_ok=True)
-    out[0].save(dest + anim + '.gif', save_all=True, append_images=out[1:], duration=[datos['ms']] * (n - 1) + [700], loop=0)
+    out[0].save(dest + anim + '.gif', save_all=True, append_images=out[1:], duration=[datos['ms']] * (N - 1) + [700], loop=0)
     print(arma, anim, 'recuadro', W, H, flush=True)
 
 

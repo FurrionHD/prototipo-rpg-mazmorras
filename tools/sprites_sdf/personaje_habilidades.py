@@ -22,6 +22,8 @@ import personaje_estoque_hab as estoque_hab
 MS.update(estoque_hab.MS)
 import personaje_maza_hab as maza_hab
 MS.update(maza_hab.MS)
+import personaje_arco_hab as arco_hab   # (24/12)
+MS.update(arco_hab.MS)
 import personaje_larga_escudo_hab as larga_escudo
 MS.update(larga_escudo.MS)   # la larga con escudo (personaje_larga_escudo_hab.py)   # la daga va aparte (personaje_daga_hab.py, por IK como los golpes): aqui solo su tiempo
 TODAS = {n for m in DE.values() for n in m.FOTOGRAMAS} - {'atacar'}   # el basico lo tienen todas

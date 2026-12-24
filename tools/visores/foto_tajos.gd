@@ -8,11 +8,12 @@ const TAJO := preload("res://scripts/fx/tajo_hoja.gd")
 const MARCA := preload("res://scripts/fx/marca_hueco.gd")
 const ESCUDAZO := preload("res://scripts/fx/escudazo_sdf.gd")
 const ESTOCADA := preload("res://scripts/fx/estocada_sdf.gd")
-const MAZA_FX := preload("res://scripts/fx/maza_sdf.gd")   # (24/12) el demoledor, el grito y el muro nuevos
+const MAZA_FX := preload("res://scripts/fx/maza_sdf.gd")
+const FLECHA := preload("res://scripts/fx/flecha_sdf.gd")   # (24/12) el demoledor, el grito y el muro nuevos
 const ALCANCE := preload("res://scripts/fx/alcance_sdf.gd")   # (23/12) el efecto que llega al borde del alcance
 const CARPETA := "res://tools/salida/sdf/efectos/"
 const CELDA := 1.15
-const LADO := 340
+var LADO: int = int(OS.get_environment("LADO")) if OS.get_environment("LADO") != "" else 340   # (24/12) el arco, mas grande: sus flechas llegan lejos (LADO=560)
 const PX := 2   # pixeles por celda en la foto
 const DIRS := [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(1, -1), Vector2(0, -1), Vector2(-1, -1), Vector2(-1, 0), Vector2(-1, 1)]
 
@@ -43,6 +44,9 @@ func _correr() -> void:
 	var pedidos: PackedStringArray = OS.get_environment("TAJOS").split(",", false)
 	for g in JSON.parse_string(FileAccess.get_file_as_string(CARPETA + "camino.json")):
 		if pedidos.is_empty() or String(g["nombre"]) in pedidos:
+			if int(g.get("lado", 340)) != LADO:
+				print("OJO: ", g["nombre"], " pide LADO=", g.get("lado", 340), " (este va con ", LADO, "): saltado")
+				continue
 			await _gesto(g)
 	print("FOTOS HECHAS")
 	get_tree().quit(0)
@@ -136,6 +140,19 @@ func _gesto(g: Dictionary) -> void:
 			var on: Node2D = ALCANCE.poner(sitio_o, dir, ob)
 			on.mover_solo = false
 			escudazos.append(on)
+		if g.get("flechas") != null:   # (24/12) las flechas del arco
+			var fl: Array = (g["flechas"] as Array).map(func(e):
+				var x: Dictionary = e.duplicate()
+				for k in ["o", "dir", "centro"]:
+					if x.has(k):
+						x[k] = Vector3(x[k][0], x[k][1], x[k][2])
+				return x)
+			var sitio_f := Node2D.new()
+			sitio_f.position = yo
+			_mundo.add_child(sitio_f)
+			var ff: Node2D = FLECHA.poner(sitio_f, dir, fl)
+			ff.mover_solo = false
+			escudazos.append(ff)
 		if g.get("maza_fx") != null:   # (24/12) los efectos nuevos de la maza
 			var mf: Array = (g["maza_fx"] as Array).map(func(e):
 				var x: Dictionary = e.duplicate()
@@ -161,7 +178,7 @@ func _gesto(g: Dictionary) -> void:
 	for _i in 2:
 		await get_tree().process_frame
 	var todos: Array = tajos + suelos + ponzonas + sombras + marcas + escudazos
-	for i in int(g["n"]):
+	for i in int(g["n"]) + int(g.get("extra", 0)):   # (24/12) y los fotogramas de mas, hasta que acaba el efecto
 		var t: float = float(i) * float(g["ms"]) / 1000.0
 		for x in tajos:
 			x._t = t

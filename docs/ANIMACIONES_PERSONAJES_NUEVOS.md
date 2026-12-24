@@ -38,7 +38,7 @@ Marcar aquí cada una al hacerla. Los sonidos de cada habilidad, en `SONIDOS_HAB
 - [x] Hacha, gran espada y rompecorazas (24/12): la estela de la pose de verdad pegada al arma y la onda hasta el borde del alcance (personaje_efectos_pesadas.py)
 - [ ] Daga: lanzar humo, afilar con veneno
 - [x] Estoque (22/12): fintas (con el baiteo), estocada (y doble), punzada al nervio, danza de acero (3 y 4), paso ligero, en guardia (entrar y esperar) y avance cubierto con rodela (y doble); con los tres escudos. Codo abajo en el IK (personaje_brazo_ik). Efecto propio de estocada: scripts/fx/estocada_sdf.gd (copias de la hoja, ondas en media luna hacia atras como el Venablo, destello).
-- [ ] Arco: perfora, clava, lluvia, salto, tensar / tensado / soltar
+- [x] Arco (25/12): disparo cargado, perforante, flecha clavadora (de rodillas), lluvia (un puñado de 9 que se abren en curva y caen por el circulo; con Sigue lloviendo, un remolino de flechas encima), salto atras (y dos cuerdas). Efecto: scripts/fx/flecha_sdf.gd (la misma flecha que la de la mano, clavada donde llega) y flecha_remolino.gd
 - [ ] Escudo: golpe, embestida, provocar, amparo, rodela, carne, escolta
 - [ ] Florituras: dos manos, daga, estoque, espada, espada larga, maza
 
