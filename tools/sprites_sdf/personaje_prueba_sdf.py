@@ -42,6 +42,7 @@ import personaje_estoque_hab as estoque_hab   # (22/12) las habilidades del esto
 import personaje_maza_hab as maza_hab   # (23/12) las habilidades de la maza
 import personaje_larga as larga
 import personaje_larga_escudo_hab as larga_escudo
+import personaje_punos as punos   # (24/12) sin arma: guardia de boxeo, uno-dos, defender y crujir los nudillos
 
 V = np.array
 SALIDA = 'tools/salida/sdf/personajes/'
@@ -278,6 +279,8 @@ def _ik_arco():
 
 
 def anim_guardia(t):
+    if punos.es(ARMA):
+        return piernas.apoyar(punos.guardia(ARMA, t, POSE, _ik_arco()[1:]), _huesos_base)
     if ARMA == 'arco':
         return piernas.apoyar(arco.guardia(t, *_ik_arco()), _huesos_base)
     if golpes.familia(ARMA) in ('daga', 'estoque'):
@@ -296,6 +299,8 @@ def anim_andar(t):
 
 
 def anim_atacar(t):
+    if punos.es(ARMA):
+        return piernas.apoyar(punos.atacar(ARMA, t, POSE, _ik_arco()[1:]), _huesos_base)
     if ARMA == 'arco':
         return piernas.apoyar(arco.disparo(t, *_ik_arco()), _huesos_base)
     if golpes.familia(ARMA) == 'estoque':
@@ -313,6 +318,8 @@ def anim_atacar(t):
 
 
 def anim_defender(t):
+    if punos.es(ARMA) and not escudos.tam(ARMA):
+        return piernas.apoyar(punos.defender(ARMA, t, POSE, _ik_arco()[1:]), _huesos_base)
     if ARMA == 'arco':
         return piernas.apoyar(arco.defender(t, *_ik_arco()), _huesos_base)
     # DEFENDER con el arma cruzada (personaje_defender.py): el arma para el golpe y las manos van a ella
@@ -366,6 +373,8 @@ def anim_muerte(t):
 
 
 def anim_desenvainar(t):
+    if punos.es(ARMA):
+        return vida.posar(punos.desenvainar(ARMA, t, POSE, _ik_arco()[1:], _huesos_base), _huesos_base)
     if ARMA == 'arco':
         return vida.posar(arco.desenvainar(t, *_ik_arco()), _huesos_base)
     g = anim_guardia(0.0)

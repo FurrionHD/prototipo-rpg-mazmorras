@@ -21,7 +21,7 @@ Marcar aquí cada una al hacerla. Los sonidos de cada habilidad, en `SONIDOS_HAB
 - [ ] Varita
 - [ ] Ballesta: disparo, pesado, perno, clavo, andanada, recarga
 - [x] Espada larga (con y sin escudo): rota, pesado, desarme, voto, voz
-- [ ] Dos mazas; maza con escudo
+- [x] Dos mazas; maza con escudo (24/12): aplastamiento (y de tres) con el escudazo nuevo; el brazo del escudo ya no asoma por la chapa (todas las armas)
 
 ### Habilidades de las armas ya hechas (mirar cuáles sirven con los cortes nuevos)
 - [x] Mandoble: devastador, alzar, espera en alto, verdugo, molinete (2 y 3 vueltas), segar (2 y 3 barridos), grito
@@ -33,7 +33,9 @@ Marcar aquí cada una al hacerla. Los sonidos de cada habilidad, en `SONIDOS_HAB
 - [x] Espada larga CON ESCUDO (normal): tajo pesado (y con golpe de escudo), desarmante, estocada, guardia rota (y doble escudazo), voto de guardia, voz de mando. Estelas a la punta de verdad; ESCUDAZO NUEVO que sigue al escudo (scripts/fx/escudazo_sdf.gd: ecos + onda, destello y chispas)
 - [ ] Martillo: clavar y las suyas
 - [ ] Espada: tajo bajo, tajo con paso
-- [ ] Maza: rompe, culatazo, demoledor, aliento, muro, aplasta
+- [x] Maza: rompe, culatazo, demoledor, aliento, muro, aplasta. Efectos nuevos del demoledor, el grito y el muro (scripts/fx/maza_sdf.gd)
+- [x] Puños (24/12): guardia de boxeo, uno-dos (con escudo solo la derecha), defender, crujir los nudillos; estela corta, destello y anillo de aire
+- [x] Hacha, gran espada y rompecorazas (24/12): la estela de la pose de verdad pegada al arma y la onda hasta el borde del alcance (personaje_efectos_pesadas.py)
 - [ ] Daga: lanzar humo, afilar con veneno
 - [x] Estoque (22/12): fintas (con el baiteo), estocada (y doble), punzada al nervio, danza de acero (3 y 4), paso ligero, en guardia (entrar y esperar) y avance cubierto con rodela (y doble); con los tres escudos. Codo abajo en el IK (personaje_brazo_ik). Efecto propio de estocada: scripts/fx/estocada_sdf.gd (copias de la hoja, ondas en media luna hacia atras como el Venablo, destello).
 - [ ] Arco: perfora, clava, lluvia, salto, tensar / tensado / soltar

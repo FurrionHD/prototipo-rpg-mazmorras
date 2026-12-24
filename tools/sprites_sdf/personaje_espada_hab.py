@@ -214,7 +214,7 @@ def pose(nombre, arma, t, POSE, ik, X_guardia, claves=None, fam='espada', cuerpo
     p['espada_T'] = golpes._coloca(p, d[0], d[1], d[2], mano(-1))
     p['adelanta_d'] = 1.0
     p['_ik'] = True
-    p['_codo_abajo_d'] = fam == 'estoque'
+    p['_codo_abajo_d'] = fam == 'estoque' or (fam == 'maza' and con_escudo.lleva(arma))   # (24/12) la maza con escudo: el codo se doblaba hacia dentro al empujar
     golpes._agarra(p, 'd', -1, 'espada', ik, preferido)   # (22/12) el estoque, con el codo abajo: el suyo
     if arma == 'dual':
         p['adelanta_i'] = 1.0

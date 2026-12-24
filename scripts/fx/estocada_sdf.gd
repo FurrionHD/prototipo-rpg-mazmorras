@@ -153,8 +153,24 @@ func _llega(capa: Node2D, e: Dictionary) -> void:
 	var pulso: float = exp(-ts / 0.045)
 	if pulso > 0.04:
 		BarridoAire.destello(capa, _p(punta), (5.0 + 12.0 * pulso) * fz, Color(BLANCO, pulso), 0.785)
+	if e.get("anillo", false):   # (24/12, los puños) un anillo de aire que se abre alrededor del puño, de canto al golpe
+		_anillo(capa, punta, eje, ts / T_ANILLO, fz)
 	# (22/12, el jefe: "las ondas que salgan hacia atras alrededor del estoque, como el venablo de tormenta") las ondas van
 	# aparte, en _ondas: nacen en la punta mientras se lanza y corren hacia atras
+
+func _anillo(capa: Node2D, c: Vector3, eje: Vector3, u: float, fz: float) -> void:
+	var a: Vector3 = eje.cross(Vector3(0, 0, 1))
+	if a.length() < 0.1:
+		a = eje.cross(Vector3(1, 0, 0))
+	a = a.normalized()
+	var b: Vector3 = eje.cross(a).normalized()
+	var r: float = (3.0 + 14.0 * (1.0 - pow(1.0 - u, 2.0))) * fz
+	var al: float = (1.0 - u) * 0.9
+	var pts := PackedVector2Array()
+	for i in 25:
+		var g: float = TAU * float(i) / 24.0
+		pts.append(_p(c + eje * (3.0 * u * fz) + (a * cos(g) + b * sin(g)) * r))
+	capa.draw_polyline(pts, Color(BLANCO, al), maxf(1.0, 3.5 * (1.0 - u) * fz))
 
 # EL AMAGO: copias tenues de la hoja por donde va, y una raya corta en la punta.
 func _amago(capa: Node2D, a: Dictionary) -> void:

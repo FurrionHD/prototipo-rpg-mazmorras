@@ -160,4 +160,31 @@ def agarrar(p, huesos, mano, puntos_brazo, no_pisar, resolver):
         q = dict(p, giro=0.0, inclina=0.0, respira=0.0, **en_guardia(t))
         resolver(q, huesos, asa, lam, pts, no_pisar, lado='i')
         _REF[t] = tuple(q[c + '_i'] for c in ('brazo', 'abre', 'codo', 'gira'))
-    resolver(p, huesos, asa, lam, pts, no_pisar, lado='i', preferido=_REF[t])
+    resolver(p, huesos, asa, lam, pts, no_pisar, lado='i', preferido=_REF[t], extra=lambda X: _detras(X, pts(X), t))
+
+
+# (24/12, el jefe: "el brazo atraviesa un poco el escudo") con el escudo bajo o apartado, el codo quedaba pegado por detras de
+# la chapa y asomaba por delante. El codo y el antebrazo (no la mano, que va al asa), por DETRAS de la chapa con su grueso.
+DETRAS = -1.2
+
+
+def _dentro(pol, x, z):
+    dentro = False
+    j = len(pol) - 1
+    for i in range(len(pol)):
+        (xi, zi), (xj, zj) = pol[i], pol[j]
+        if (zi > z) != (zj > z) and x < (xj - xi) * (z - zi) / (zj - zi + 1e-12) + xi:
+            dentro = not dentro
+        j = i
+    return dentro
+
+
+def _detras(X, pts, t):
+    R, o = X['escudo']
+    pol = _silueta(t) * 1.05
+    k = 0.0
+    for q in pts[:3]:   # el codo y el antebrazo; la muñeca, junto al asa
+        v = R.T @ (q - o)
+        if v[1] > DETRAS and _dentro(pol, v[0], v[2]):
+            k += (v[1] - DETRAS) ** 2
+    return 30.0 * k

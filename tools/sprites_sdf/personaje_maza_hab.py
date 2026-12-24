@@ -21,7 +21,7 @@ G = (None, None, None)
 # demoledor
 ALZA = ((-3.4, 2.4, 14.8), -2.7, 1.8)          # arriba y la cabeza ATRAS por encima del hombro (23/12: delante de la cara no se leia)
 CAE = ((-1.0, 5.6, 8.6), 0.0, -2.4)             # abajo y delante, la cabeza al suelo con todo el peso
-APARTA = ((-4.4, 3.0, 10.6), -0.7, 0.6)        # aplastamiento: la maza a su lado mientras empuja el escudo
+APARTA = ((-3.6, 2.0, 8.0), -0.6, -0.4)        # aplastamiento: la maza a su lado, baja y con el codo doblado, mientras empuja el escudo (24/12: estirada del todo se deformaba el brazo)
 REBOTA = ((-1.0, 5.6, 9.4), 0.0, -1.4)
 C_ALZA = (0.25, -0.1, -0.8, 0.0)
 C_CAE = (-0.15, 0.28, 1.3, 0.0)

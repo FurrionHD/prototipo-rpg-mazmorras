@@ -8,6 +8,7 @@ const TAJO := preload("res://scripts/fx/tajo_hoja.gd")
 const MARCA := preload("res://scripts/fx/marca_hueco.gd")
 const ESCUDAZO := preload("res://scripts/fx/escudazo_sdf.gd")
 const ESTOCADA := preload("res://scripts/fx/estocada_sdf.gd")
+const MAZA_FX := preload("res://scripts/fx/maza_sdf.gd")   # (24/12) el demoledor, el grito y el muro nuevos
 const ALCANCE := preload("res://scripts/fx/alcance_sdf.gd")   # (23/12) el efecto que llega al borde del alcance
 const CARPETA := "res://tools/salida/sdf/efectos/"
 const CELDA := 1.15
@@ -135,6 +136,22 @@ func _gesto(g: Dictionary) -> void:
 			var on: Node2D = ALCANCE.poner(sitio_o, dir, ob)
 			on.mover_solo = false
 			escudazos.append(on)
+		if g.get("maza_fx") != null:   # (24/12) los efectos nuevos de la maza
+			var mf: Array = (g["maza_fx"] as Array).map(func(e):
+				var x: Dictionary = e.duplicate()
+				for k in ["c", "boca"]:
+					if x.has(k) and x[k] is Array and (x[k] as Array).size() == 3 and not (x[k][0] is Array):
+						x[k] = Vector3(x[k][0], x[k][1], x[k][2])
+				for k in ["c", "maza"]:
+					if x.has(k) and x[k] is Array and (x[k] as Array).size() > 0 and x[k][0] is Array:
+						x[k] = _v3(x[k])
+				return x)
+			var sitio_m := Node2D.new()
+			sitio_m.position = yo
+			_mundo.add_child(sitio_m)
+			var mz: Node2D = MAZA_FX.poner(sitio_m, dir, mf)
+			mz.mover_solo = false
+			escudazos.append(mz)
 		if g.get("ponzona") != null:   # (21/12, la daga) el Filo emponzoñado del juego, en la mano de cada fotograma
 			var pz: Node2D = DagaAire.ponzona(_mundo, null, 1234, 0.0, 1.0, yo)
 			pz.set_process(false)

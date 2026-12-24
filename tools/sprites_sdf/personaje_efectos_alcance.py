@@ -17,7 +17,8 @@ _ESTOQUE = {'fintas': ('anillo', 69, 60), 'estocada': ('anillo', 99, 8), 'estoca
             'punzada': ('anillo', 79, 8), 'danza': ('anillo', -14, 20), 'danza_4': ('anillo', -14, 20)}   # (la danza: el alcance lo cubre el cuerpo, que avanza;
 #  el aire, corto por delante de cada estocada: r1 negativo = esa distancia fija)
 ALCANCE = {('maza', 'rompepiernas'): ('cono', 64, 100)}
-ALCANCE[('mazas', 'rompepiernas')] = ALCANCE[('maza', 'rompepiernas')]
+for _m in ('mazas', 'maza_pequeno', 'maza_normal', 'maza_grande'):
+    ALCANCE[(_m, 'rompepiernas')] = ALCANCE[('maza', 'rompepiernas')]
 ALCANCE.update({(arma, a): v for arma in ('una', 'dual') for a, v in _UNA.items()})
 ALCANCE.update({(arma, a): v for arma in ('larga', 'larga_normal', 'larga_pequeno', 'larga_grande') for a, v in _LARGA.items()})
 ALCANCE.update({(arma, a): v for arma in ('estoque', 'estoque_pequeno', 'estoque_normal', 'estoque_grande') for a, v in _ESTOQUE.items()})

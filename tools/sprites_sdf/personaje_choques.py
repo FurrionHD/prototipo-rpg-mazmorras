@@ -48,7 +48,7 @@ def medir(arma):
             X = pj.huesos(pose)
             L = _cuerpo(pose)
             # LA HOJA (la de la derecha; en dual tambien la izquierda)
-            hojas = [] if arma == 'arco' else [('espada', pj.MANO(pj.DERECHA), pj.armas.largo(arma))]
+            hojas = [] if arma == 'arco' or pj.punos.es(arma) else [('espada', pj.MANO(pj.DERECHA), pj.armas.largo(arma))]
             if pj.escudos.base(arma) == 'dual':
                 hojas.append(('espada_i', pj.MANO(-pj.DERECHA), pj.armas.largo(arma)))
             for hueso, m, largo in hojas:

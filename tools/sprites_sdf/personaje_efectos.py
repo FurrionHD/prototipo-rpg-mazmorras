@@ -18,6 +18,8 @@ import personaje_efectos_larga as efectos_larga   # la larga a dos manos, por su
 import personaje_efectos_larga_escudo as efectos_le   # y con escudo: de la pose, y los escudazos (personaje_efectos_larga_escudo.py)
 import personaje_efectos_estoque as efectos_est   # y el estoque (personaje_efectos_estoque.py)
 import personaje_efectos_maza as efectos_maza   # y la maza (personaje_efectos_maza.py)
+import personaje_efectos_punos as efectos_punos   # (24/12) los puños: la estocada en pequeño
+import personaje_efectos_pesadas as efectos_pesadas   # (24/12) hacha, gran espada y martillo como los de una mano
 import personaje_efectos_alcance as efectos_alcance   # (23/12) el efecto que llega al borde del alcance
 import personaje_carpetas as carpetas
 
@@ -58,12 +60,13 @@ TAJOS.update(efectos_larga.TAJOS)
 TAJOS.update(efectos_le.TAJOS)
 TAJOS.update(efectos_est.TAJOS)
 TAJOS.update(efectos_maza.TAJOS)
+TAJOS.update(efectos_punos.TAJOS)
 SUELO.update(efectos_maza.SUELO)
 
 
 def _hoja(arma, anim, f, mano='d'):
     """(puño, hoja) en el mundo con el cuerpo mirando al sur, unidades del modelo; el molinete, ya girado."""
-    if arma in efectos_daga.TAJOS or arma in efectos_espada.TAJOS or arma in efectos_le.TAJOS or arma in efectos_est.TAJOS or arma in efectos_maza.TAJOS:
+    if arma in efectos_daga.TAJOS or arma in efectos_espada.TAJOS or arma in efectos_le.TAJOS or arma in efectos_est.TAJOS or arma in efectos_maza.TAJOS or arma in efectos_punos.TAJOS or efectos_pesadas.va(arma):
         return efectos_daga.hoja(arma, anim, f, mano)
     import personaje_hacha_hab as hh, personaje_mandoble_hab as mh, personaje_mandoble as mm
     from sdf_comun import tramos
@@ -89,6 +92,7 @@ def _molinete(f, vueltas):
         v = min(max(i - mh.ARRANQUE + mh.POR_DIR, 0), 16 * vueltas) // mh.POR_DIR
         pts.append((p, math.atan2(h[0], h[1]) - v * math.pi / 4, h[2]))
     (p, a, z), (p2, a2, z2) = pts; u = f - int(f)
+    a2 = a + (a2 - a + math.pi) % (2 * math.pi) - math.pi   # (24/12) por el camino corto: si no, daba una vuelta entera de golpe (rayas por dentro)
     a, z, p = a + (a2 - a) * u, z + (z2 - z) * u, p + (p2 - p) * u
     r = math.hypot(p[0], p[1]); b = a
     return V((r * math.sin(b), r * math.cos(b), p[2])), V((math.sin(a), math.cos(a), z))
@@ -114,7 +118,7 @@ def camino():
                     f = f0 + (f1 - f0) * j / m
                     p, h = _molinete(f, 3 if anim.endswith('3') else 2) if anim.startswith('molinete') else _hoja(arma, anim, f, *mano)
                     h = h / np.linalg.norm(h); p = p * esc
-                    q = efectos_maza.punta(p, h, esc, anim, len(cc)) if arma in efectos_maza.TAJOS else efectos_est.punta(p, h, esc) if arma in efectos_est.TAJOS else efectos_espada.punta(p, h, esc) if arma in efectos_espada.TAJOS else efectos_le.punta(p, h, esc) if arma in efectos_le.TAJOS else p + h * (radio - 0.6 * math.hypot(p[0], p[1]))
+                    q = efectos_pesadas.punta(arma, p, h, esc) if efectos_pesadas.va(arma) else efectos_punos.punta(p, h, esc) if arma in efectos_punos.TAJOS else efectos_maza.punta(p, h, esc, anim, len(cc)) if arma in efectos_maza.TAJOS else efectos_est.punta(p, h, esc) if arma in efectos_est.TAJOS else efectos_espada.punta(p, h, esc) if arma in efectos_espada.TAJOS else efectos_le.punta(p, h, esc) if arma in efectos_le.TAJOS else p + h * (radio - 0.6 * math.hypot(p[0], p[1]))
                     if anim.startswith(('segar', 'carniceria')):   # que se lea la diagonal
                         q[2] = p[2] + (q[2] - p[2]) * 1.45
                     T.append(round(f * ms / 1000, 4))
@@ -135,6 +139,8 @@ def camino():
             efectos_le.anadir(arma, anim, out[-1], ms, esc, alto)   # (los escudazos de la larga con escudo)
             efectos_est.anadir(arma, anim, out[-1], ms, esc, alto)
             efectos_maza.anadir(arma, anim, out[-1], ms, esc, alto)   # (el estoque: achatado, y el escudazo del avance)
+            efectos_punos.anadir(arma, anim, out[-1], ms, esc, alto)
+            efectos_pesadas.anadir(arma, anim, out[-1], ms, esc, alto)
             efectos_alcance.anadir(arma, anim, out[-1], ms, esc, alto)
     json.dump(out, open(AQUI + 'camino.json', 'w'))
     print('camino:', len(out), 'gestos')

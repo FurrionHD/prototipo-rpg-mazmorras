@@ -102,6 +102,8 @@ def poner(e, arma):
     if a == 'arco':
         arco.carcaj(e)
         return
+    if a == 'punos':   # (24/12) sin arma: ni cinto ni vaina (el escudo, si lo lleva, ya cuelga de la correa)
+        return
     _cinta(e, 'raiz', (0.0, 0.0, 8.7), (0.0, 0.0, 1.0), 0.42, 0.3, 'correa', 'cinto', lambda x: x[5] == 'raiz')
     if escudos.es_maza(arma):
         _gancho(e)

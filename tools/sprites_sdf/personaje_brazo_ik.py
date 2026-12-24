@@ -34,7 +34,7 @@ def _meterse(X, puntos, cuerpos):
     return total
 
 
-def resolver(p, huesos, objetivo, mano, brazo_pts, cuerpos, lado='i', preferido=None):
+def resolver(p, huesos, objetivo, mano, brazo_pts, cuerpos, lado='i', preferido=None, extra=None):
     """brazo_pts(X): puntos del brazo (codo, antebrazo, mano) en el mundo; cuerpos: [(hueso, centro, radios)] que el
     brazo no puede pisar (con los radios ya agrandados por el grueso del brazo). lado: 'i' o 'd'. preferido: angulos
     (brazo, abre, codo, gira) hacia los que tira un poco, para que de un fotograma al siguiente el codo no salte a otra
@@ -51,7 +51,8 @@ def resolver(p, huesos, objetivo, mano, brazo_pts, cuerpos, lado='i', preferido=
         X = huesos(q)
         d = np.linalg.norm(mano(X) - objetivo(X))
         return (d * d + 60.0 * _meterse(X, brazo_pts(X), cuerpos) + 0.02 * v[3] ** 2
-                + tira * float(((np.array(v) - pref) ** 2).sum()) + (_codo_arriba(X, brazo_pts(X), mano(X), lado) if abajo else 0.0))
+                + tira * float(((np.array(v) - pref) ** 2).sum()) + (_codo_arriba(X, brazo_pts(X), mano(X), lado) if abajo else 0.0)
+                + (extra(X) if extra else 0.0))   # (24/12) extra: lo que pida quien llama (el escudo: el antebrazo por detras de la chapa)
 
     def bajar(mejor, mc, paso=0.2):
         while paso > 0.005:

@@ -6,7 +6,7 @@
 # ============================================================
 import math
 
-BAJA = {'una': 0.5, 'dual': 0.5, 'dos': 0.36}   # cuanto apunta la hoja hacia el suelo (el mandoble menos: es mas largo)
+BAJA = {'una': 0.5, 'dual': 0.5, 'dos': 0.36, 'punos': 0.0}   # cuanto apunta la hoja hacia el suelo (el mandoble menos: es mas largo)
 
 
 def pose(arma, t, escudo=''):
