@@ -9,6 +9,9 @@ extends Node2D
 ##    perforante  muy rapida, fina; deja la raya de todo el camino un momento (los atraviesa a todos)
 ##    clavadora   va al suelo y se queda CLAVADA temblando, con polvo
 ##    lluvia      {o, dir, t, centro, radio, caen}: el puñado sube y se pierde; luego caen por todo el circulo y se quedan clavadas
+##  (25/12) LA BALLESTA usa la misma: con "virote" = true se pinta el VIROTE de la mano (mas corto y gordo, pluma corta;
+##  "cabeza": punta, roma (el perno: golpea y rebota, no se clava) o garfio); "abre" = lo que se abren si van varios (la
+##  andanada); "golpe" = el tamaño del golpe al llegar.
 ##  Las coordenadas: el cuerpo mirando al sur (x a la derecha, y hacia delante, z la altura), como estocada_sdf.gd.
 ## ============================================================
 
@@ -31,6 +34,8 @@ const T_VUELO := 0.95     # la lluvia: lo que tarda cada flecha en su curva
 const ALTO_CURVA := 170.0 # y lo que sube por encima de la recta
 
 var tiros: Array = []
+var _vir: Dictionary = {}   # (25/12) el tiro que se esta pintando, si es un virote (su largo y su cabeza)
+const LARGO_V := 18.0     # el virote de la ballesta: 5,2 unidades x 3,45
 var giro: float = 0.0
 var mover_solo: bool = true
 var _t: float = 0.0
@@ -71,6 +76,8 @@ func duracion() -> float:
 
 
 static func _dura(e: Dictionary) -> float:
+	if e.get("escopeta", false):   # (25/12) el perdigon mas lento llega al 85 % de la velocidad
+		return float(e["r1"]) / (VEL * 0.34) + T_CLAVADA
 	match String(e["modo"]):
 		"lluvia":
 			return maxf(0.06 + T_VUELO * 1.1 + T_CLAVADA, REMOLINO.dura() if e.get("sigue", false) else 0.0)
@@ -128,6 +135,7 @@ func _pintar(capa: Node2D) -> void:
 		var u: float = _t - float(e["t"])
 		if u < 0.0 or u > _dura(e):
 			continue
+		_vir = e
 		if String(e["modo"]) == "lluvia":
 			_lluvia(capa, e, u)
 			if e.get("sigue", false):   # Sigue lloviendo: el remolino de flechas encima (flecha_remolino.gd)
@@ -140,7 +148,8 @@ func _pintar(capa: Node2D) -> void:
 # (24/12, el jefe: "las del efecto y la de la mano no son iguales") la misma que la del muñeco: asta de madera, punta de
 # acero y pluma roja, con su contorno negro por fuera.
 func _flecha(capa: Node2D, punta: Vector3, dir: Vector3, al: float = 1.0) -> void:
-	var cola: Vector3 = punta - dir * LARGO
+	var largo: float = LARGO_V if _vir.get("virote", false) else LARGO
+	var cola: Vector3 = punta - dir * largo
 	var a: Vector2 = _p(cola)
 	var b: Vector2 = _p(punta)
 	var u: Vector2 = b - a
@@ -152,9 +161,17 @@ func _flecha(capa: Node2D, punta: Vector3, dir: Vector3, al: float = 1.0) -> voi
 	u = u / l
 	var n: Vector2 = Vector2(-u.y, u.x)
 	var cp: Vector2 = b - u * minf(5.0, l * 0.3)    # donde empieza la punta de acero
-	var pl: Vector2 = a + u * minf(7.0, l * 0.35)   # hasta donde llega la pluma
+	var pl: Vector2 = a + u * minf(7.0 if largo == LARGO else 4.0, l * 0.35)   # hasta donde llega la pluma (la del virote, corta)
 	# medidas en pixeles del muñeco (1,15): asta de 1 px con 1 px de contorno a cada lado, como la de la mano
 	var px: float = 1.15
+	if String(_vir.get("cabeza", "punta")) == "roma":   # (25/12) el perno: cabeza gorda y redonda
+		capa.draw_line(a, b, Color(CONTORNO, al), px * 3.2)
+		capa.draw_colored_polygon(PackedVector2Array([a - u * px, a + n * px * 2.4, pl + n * px * 1.4, pl - n * px * 1.4, a - n * px * 2.4]), Color(CONTORNO, al))
+		capa.draw_circle(b, px * 3.0, Color(CONTORNO, al))
+		capa.draw_line(a, b, Color(ASTA, al), px * 1.2)
+		capa.draw_circle(b, px * 2.0, Color(PUNTA, al))
+		capa.draw_colored_polygon(PackedVector2Array([a, a + n * px * 1.4, pl + n * px * 0.6, pl - n * px * 0.6, a - n * px * 1.4]), Color(PLUMA, al))
+		return
 	capa.draw_line(a, cp, Color(CONTORNO, al), px * 3.0)
 	capa.draw_colored_polygon(PackedVector2Array([b + u * px * 1.5, cp + n * px * 2.5 - u * px, cp - n * px * 2.5 - u * px]), Color(CONTORNO, al))
 	capa.draw_colored_polygon(PackedVector2Array([a - u * px, a + n * px * 2.6, pl + n * px * 1.6, pl - n * px * 1.6, a - n * px * 2.6]), Color(CONTORNO, al))
@@ -172,10 +189,14 @@ func _tiro(capa: Node2D, e: Dictionary, u: float) -> void:
 	var modo: String = e["modo"]
 	var v: float = _vuelo(e)
 	var n: int = int(e.get("n", 1))
+	_vir = e
+	if e.get("escopeta", false):   # (25/12) la andanada de la ballesta: perdigones
+		_escopeta(capa, e, u)
+		return
 	for k in n:
 		var d: Vector3 = dir
-		if n > 1:   # dos cuerdas: un poco abiertas
-			d = dir.rotated(Vector3(0, 0, 1), (float(k) - (n - 1) * 0.5) * 0.12)
+		if n > 1:   # dos cuerdas: un poco abiertas (la andanada: lo que diga su 'abre')
+			d = dir.rotated(Vector3(0, 0, 1), (float(k) - (n - 1) * 0.5) * float(e.get("abre", 0.12)))
 		var s: float = _recorrido(e, u)
 		var punta: Vector3 = o + d * s
 		if modo == "clavadora" and u >= v:   # en el suelo: clavada, temblando
@@ -199,9 +220,47 @@ func _tiro(capa: Node2D, e: Dictionary, u: float) -> void:
 				var al2: float = clampf(1.0 - q2 / 0.35, 0.0, 1.0)
 				BarridoAire.cometa(capa, _p(o), _p(fin), 2.2 * al2 + 0.5, Color(BLANCO, 0.8 * al2))
 			if _mia(capa, fin):
-				_golpe(capa, fin, q2, 1.6 if modo == "cargado" else 1.0)
-				if modo != "perforante" and q2 < T_CLAVADA:   # clavada en lo que da: la misma flecha, metida un poco
+				_golpe(capa, fin, q2, float(e.get("golpe", 1.6 if modo == "cargado" else 1.0)))
+				if modo != "perforante" and q2 < T_CLAVADA and String(e.get("cabeza", "punta")) != "roma":   # clavada en lo que da: la misma flecha, metida un poco
 					_flecha(capa, fin + d * 7.0, d, clampf((T_CLAVADA - q2) / 0.25, 0.0, 1.0))
+
+
+# LA ANDANADA COMO UNA ESCOPETA (25/12, el jefe: "que dispare muchas hacia delante como los perdigones de una escopeta,
+# pum"): un fogonazo en la boca y 'n' virotes que salen a la vez, cada uno con su angulo dentro del cono ('abre' entero) y
+# su distancia (del 55 al 100 % del alcance); los que llegan antes se clavan antes. Sitios fijos: sale igual cada vez.
+func _escopeta(capa: Node2D, e: Dictionary, u: float) -> void:
+	var o: Vector3 = e["o"]
+	var dir: Vector3 = (e["dir"] as Vector3).normalized()
+	var n: int = int(e.get("n", 12))
+	var abre: float = float(e.get("abre", 0.6))
+	var r1: float = float(e["r1"])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	if u < 0.12 and _mia(capa, o):   # el fogonazo
+		var vida: float = 1.0 - u / 0.12
+		BarridoAire.destello(capa, _p(o), 6.0 + 12.0 * vida, Color(BLANCO, vida), 0.0)
+		for i in 7:
+			var g: float = (float(i) - 3.0) / 3.0 * abre * 0.5
+			var q: Vector3 = o + dir.rotated(Vector3(0, 0, 1), g) * (10.0 + 18.0 * (1.0 - vida))
+			capa.draw_circle(_p(q), 2.5 * vida + 0.5, Color(POLVO.lightened(0.3), 0.7 * vida))
+	for k in n:
+		var g: float = (rng.randf() - 0.5) * abre
+		var rk: float = r1 * rng.randf_range(0.55, 1.0)
+		var vk: float = VEL * rng.randf_range(0.34, 0.44)   # (lentos: que se vea como se abren)
+		var d: Vector3 = dir.rotated(Vector3(0, 0, 1), g)
+		var llega: float = rk / vk
+		if u < llega:
+			var punta: Vector3 = o + d * vk * u
+			if _mia(capa, punta):
+				BarridoAire.cometa(capa, _p(punta - d * minf(30.0, vk * u)), _p(punta - d * LARGO_V * 0.5), 1.6, Color(AIRE, 0.6))
+				_flecha(capa, punta, d)
+		else:
+			var q2: float = u - llega
+			var fin: Vector3 = o + d * rk
+			if _mia(capa, fin):
+				_golpe(capa, fin, q2, float(e.get("golpe", 0.7)))
+				if q2 < T_CLAVADA:
+					_flecha(capa, fin + d * 5.0, d, clampf((T_CLAVADA - q2) / 0.25, 0.0, 1.0))
 
 
 func _estela(capa: Node2D, o: Vector3, punta: Vector3, d: Vector3, modo: String, u: float) -> void:

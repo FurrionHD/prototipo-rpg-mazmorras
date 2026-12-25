@@ -856,7 +856,7 @@ Solo tiene ojos para quien lo provocó: todo lo que haga irá contra ese persona
 	if c.impulso > 0:
 		out.append(["🌀%d/%d" % [c.impulso, AbilityData.IMPULSO_LLENO],
 			"Impulso: %d de %d
-Cada habilidad del mandoble suma. Al llegar a %d, gana una acción extra y vuelve a 0.
+Cada habilidad del mandoble suma. Al llegar a %d, gana un turno extra y vuelve a 0.
 Se pierde si en un turno suyo no usa ninguna." % [
 				c.impulso, AbilityData.IMPULSO_LLENO, AbilityData.IMPULSO_LLENO],
 			"", Color(1.0, 0.6, 0.2)])

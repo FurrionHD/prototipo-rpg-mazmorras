@@ -1052,6 +1052,10 @@ const BOLERA_EMPUJE := 30.0
 # menos de daño recibido plantado. RAICES: plantado, ni te empujan ni te retrasan. FIRME: + este % a tus disparos por turno seguido
 # plantado (hasta FIRME_TOPE turnos). TENGO: al primero que se te pegue, un virote a este % de tu basico y TENGO_EMPUJE px.
 @export var nido_margen: float = 0.0
+# (25/12, el jefe) TURNO EXTRA y ADELANTO, que son distintos (scripts/ui/pantalla/turno_extra.gd): turnos_extra = vuelve a
+# actuar justo despues SIN tocar su barra (la Recarga rapida); adelanta_barra = su barra sube este tanto (1,0 = le toca ya).
+@export var turnos_extra: int = 0
+@export var adelanta_barra: float = 0.0
 @export var nido_pies: float = 0.0
 @export var nido_raices: bool = false
 @export var nido_firme: float = 0.0

@@ -248,9 +248,10 @@ func _tirar_efectos_habilidad(ab: AbilityData, objetivo: Combatant, fue_critico:
 				turnos_a = (turnos_a if turnos_a > 0 else int(StatusEffects.def(a.estado).get("turns", 1))) + AbilityData.TIRON_SANGRA
 			if not al_enemigo and ab != null and ab.efectos_turnos_extra > 0:
 				turnos_a = (a.turns if a.turns > 0 else int(StatusEffects.def(a.estado).get("turns", 1))) + ab.efectos_turnos_extra
+			var mv: Array = preload("res://scripts/core/estados/veneno_jugador.gd").mag_y_nivel(a.estado, _pantalla._player, d, _pantalla._player.runa_mag(a.estado, mag, d))   # (25/12) de tu basico
 			for _s in cargas:
-				d.apply_status(a.estado, _pantalla._player.runa_turnos(a.estado, turnos_a), _pantalla._player.runa_mag(a.estado, mag, d), 1, false, a.cap,
-					ab.mult_de_efecto(a) if ab != null else a.mult)
+				d.apply_status(a.estado, _pantalla._player.runa_turnos(a.estado, turnos_a), mv[0], 1, false, a.cap,
+					ab.mult_de_efecto(a) if ab != null else a.mult, 1.0, -1, mv[1])
 			# (02/12) AL ENTRARLE ESE ESTADO (El miedo debilita, Pierden la guardia; Alimentarse del miedo, Sangre que alimenta).
 			if al_enemigo and ab != null and int(a.estado) == ab.al_entrar_estado and d.has_status(int(a.estado)) \
 					and not d.ultimo_control_cargas:

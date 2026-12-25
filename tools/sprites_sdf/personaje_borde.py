@@ -8,7 +8,7 @@ import sys, os
 import numpy as np
 from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-ARMAS = ['una', 'dos', 'dual', 'una_pequeno', 'una_normal', 'una_grande', 'maza', 'mazas', 'daga', 'dagas', 'estoque', 'arco', 'hacha', 'martillo', 'punos']
+ARMAS = ['una', 'dos', 'dual', 'una_pequeno', 'una_normal', 'una_grande', 'maza', 'mazas', 'daga', 'dagas', 'estoque', 'arco', 'ballesta', 'hacha', 'martillo', 'punos']
 MARGEN = 3   # el grueso de la hoja y su contorno
 
 
@@ -26,7 +26,9 @@ def medir(arma):
             pts = [aplica(X['cabeza'], V(q)) for q in ((0, 0, 21.5), (4.5, 0, 18), (-4.5, 0, 18), (0, 4.5, 18), (0, -4.5, 18))]
             pts += [aplica(X['pierna_' + l], V((1.3 * s, y, 0.0))) for l, s in (('i', 1), ('d', -1)) for y in (-1.2, 2.2)]
             pts += [aplica(X['antebrazo_' + l], pj.MANO(s)) for l, s in (('i', 1), ('d', -1))]
-            if arma == 'arco':
+            if arma == 'ballesta':
+                pts += [aplica(X['ballesta'], V((x, y, 0))) for y in (-4.5, 7.5) for x in (-4.5, 4.5)] if 'ballesta' in X else []
+            elif arma == 'arco':
                 pts += [aplica(X['arco'], V((0, y, z))) for y in (-9.0, 0.0, 9.0) for z in (-9.0, 0.0, 9.0)] if 'arco' in X else []
             else:
                 b = escudos.base(arma)

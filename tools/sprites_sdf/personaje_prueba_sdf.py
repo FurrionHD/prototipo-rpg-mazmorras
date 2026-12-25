@@ -43,6 +43,9 @@ import personaje_maza_hab as maza_hab   # (23/12) las habilidades de la maza
 import personaje_larga as larga
 import personaje_larga_escudo_hab as larga_escudo
 import personaje_arco_hab as arco_hab   # (24/12) las habilidades del arco
+import personaje_ballesta as ballesta   # (25/12) la ballesta
+import personaje_ballesta_hab as ballesta_hab
+import personaje_cargar_untar as cargar_untar   # (25/12) Cargar y Untar del arco y la ballesta
 import personaje_punos as punos   # (24/12) sin arma: guardia de boxeo, uno-dos, defender y crujir los nudillos
 
 V = np.array
@@ -66,6 +69,7 @@ MAT.update(armaduras.MAT)
 MAT.update(escudos.MAT)
 MAT.update(fundas.MAT)
 MAT.update(arco.MAT)
+MAT.update(ballesta.MAT)
 MAT.update(escenas.MAT)
 MAT.update(daga_hab.MAT)
 MAT['mango'] = [(0.33, 0.20, 0.11), (0.50, 0.33, 0.19), (0.66, 0.46, 0.28)]
@@ -73,8 +77,8 @@ MAT['mango'] = [(0.33, 0.20, 0.11), (0.50, 0.33, 0.19), (0.66, 0.46, 0.28)]
 MODELO = Modelo(3.45, (128, 128), (64, 86), MAT, (0.09, 0.06, 0.07), suaves=('cuerpo',), brillan=('ojo', 'brillo', 'boca', 'rendija'),
                  especular=('acero',), umbral_especular=0.8, salto_grupos=0.5)
 # (21/12, el jefe: "ponle las lineas negras a la espada, se fusiona con el brazo") la hoja, siempre con su contorno
-MODELO.contorno_siempre = ('acero', 'esc_metal', 'esc_madera', 'funda', 'brocal')
-MODELO.contorno_rodea = ('funda', 'brocal')
+MODELO.contorno_siempre = ('acero', 'esc_metal', 'esc_madera', 'funda', 'brocal') + ballesta.CONTORNO
+MODELO.contorno_rodea = ('funda', 'brocal') + ballesta.CONTORNO
 MODELO.contorno_salvo = ('laton', 'cuero', 'hilo', 'asta', 'pluma')
 
 # LA CARA HACIA LA CAMARA: la camara del juego mira desde arriba a 45 grados y, con la cabeza derecha, solo se veia la
@@ -177,9 +181,12 @@ def _huesos_base(p):
         escenas.hueso(X, p)
     if p['arma'] == 'arco':
         arco.huesos(X, p, MANO)
+    elif p['arma'] == 'ballesta':
+        ballesta.huesos(X, p, MANO)
     elif p.get('guardada'):
         envainar.guardar(X, p, MANO)
     daga_hab.huesos(X, p, MANO)   # la mano izquierda libre o con el frasco, y la daga izquierda envainada
+    cargar_untar.huesos(X, p)   # (25/12) el frasco de Untar en la derecha
     return X
 
 
@@ -222,9 +229,13 @@ def escena(p=None):
     elif pesadas.de(p['arma']):
         if not p.get('sin_arma'):   # el Desgarro: va volando
             pesadas.de(p['arma']).poner(e, MANO(DERECHA), 'espada')
+    elif p['arma'] == 'ballesta':
+        ballesta.poner(e, p)
+        cargar_untar.poner(e, p)   # (25/12) la bolsa y el frasco de Cargar/Untar
     elif p['arma'] == 'arco':
         arco.poner(e, p)
         arco_hab.manojo(e, p)   # (las flechas de mas del puñado)
+        cargar_untar.poner(e, p)
     elif golpes.familia(p['arma']) in ('daga', 'estoque'):
         getattr(armas, golpes.familia(p['arma']))(e, MANO(DERECHA), 'espada')
     elif escudos.es_maza(p['arma']):
@@ -285,6 +296,8 @@ def anim_guardia(t):
         return piernas.apoyar(punos.guardia(ARMA, t, POSE, _ik_arco()[1:]), _huesos_base)
     if ARMA == 'arco':
         return piernas.apoyar(arco.guardia(t, *_ik_arco()), _huesos_base)
+    if ARMA == 'ballesta':
+        return piernas.apoyar(ballesta.guardia(t, *_ik_arco()), _huesos_base)
     if golpes.familia(ARMA) in ('daga', 'estoque'):
         return piernas.apoyar(golpes.guardia(ARMA, t, POSE, _ik_arco()[1:]), _huesos_base)
     # (21/12, el jefe: a 8 lentos, como defender) los pies y la cadera QUIETOS: solo respira el pecho (y el arma con el)
@@ -294,7 +307,7 @@ def anim_guardia(t):
 
 
 def anim_andar(t):
-    if ARMA == 'arco':
+    if ARMA in ('arco', 'ballesta'):
         return POSE(**andar.pose('una', t))
     # con cualquier arma, el mismo paso normal (personaje_andar.py)
     return POSE(**andar.pose(escudos.base(ARMA), t, escudos.tam(ARMA)))
@@ -324,6 +337,8 @@ def anim_defender(t):
         return piernas.apoyar(punos.defender(ARMA, t, POSE, _ik_arco()[1:]), _huesos_base)
     if ARMA == 'arco':
         return piernas.apoyar(arco.defender(t, *_ik_arco()), _huesos_base)
+    if ARMA == 'ballesta':
+        return piernas.apoyar(ballesta.defender(t, *_ik_arco()), _huesos_base)
     # DEFENDER con el arma cruzada (personaje_defender.py): el arma para el golpe y las manos van a ella
     if escudos.tam(ARMA):   # con escudo, el escudo delante y la espada al costado
         p = POSE(**dict(defender.PIERNAS, sube=defender.SUBE, **escudos.ESPADA_DEFENSA))
@@ -379,6 +394,8 @@ def anim_desenvainar(t):
         return vida.posar(punos.desenvainar(ARMA, t, POSE, _ik_arco()[1:], _huesos_base), _huesos_base)
     if ARMA == 'arco':
         return vida.posar(arco.desenvainar(t, *_ik_arco()), _huesos_base)
+    if ARMA == 'ballesta':
+        return vida.posar(ballesta.desenvainar(t, *_ik_arco()), _huesos_base)
     g = anim_guardia(0.0)
     huesos(g)   # con sus angulos ya resueltos
     p = envainar.desenvainar(ARMA, t, g, _huesos_base, MANO, _puntos_brazo, _NO_PISAR, brazo_ik.resolver)
@@ -478,13 +495,16 @@ def elegir(arma):
     puestos.update({n: v for n, v in ANIMS.items() if antes.get(n) is not v})
     antes = dict(ANIMS)
     arco_hab.registrar(arma, ANIMS, lambda n: lambda t: arco_hab.apoyar(arco_hab.pose(n, t, *_ik_arco()), _huesos_base, vida, piernas))
+    ballesta_hab.registrar(arma, ANIMS, lambda n: lambda t: piernas.apoyar(ballesta_hab.pose(n, t, *_ik_arco()), _huesos_base))   # (25/12)
+    cargar_untar.registrar(arma, ANIMS, lambda n: lambda t: arco_hab.apoyar(cargar_untar.pose('arco', n, t, *_ik_arco()), _huesos_base, vida, piernas),
+                           lambda n: lambda t: piernas.apoyar(cargar_untar.pose('ballesta', n, t, *_ik_arco()), _huesos_base))
     maza_hab.registrar(arma, ANIMS, lambda n: lambda t: espada_hab.apoyar(maza_hab.pose(n, ARMA, t, POSE, _ik_arco()[1:], huesos(anim_guardia(0.0))), _huesos_base))
     puestos.update({n: v for n, v in ANIMS.items() if antes.get(n) is not v})
     ANIMS.update(puestos)
     # (23/12) lo propio de las de dos manos DESPUES: los registros de arriba quitan sus nombres (tajo_pesado, estocada...)
     # y se llevaban los de la larga a dos manos, que se llaman igual
     ANIMS.update(habilidades.anims(arma, POSE, MANO, _huesos_base))   # lo propio de cada arma (personaje_habilidades.py)
-    ANIMS['desenvainar'] = (12 if arma == 'arco' else 8, anim_desenvainar)
+    ANIMS['desenvainar'] = (12 if arma in ('arco', 'ballesta') else 8, anim_desenvainar)
     ANIMS['envainar'] = (ANIMS['desenvainar'][0], anim_envainar)
 
 

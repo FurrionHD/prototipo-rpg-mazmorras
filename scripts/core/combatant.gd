@@ -183,6 +183,11 @@ func roll_imbue(target: Combatant) -> String:
 	# (02/12) DEL BASICO: la dosis = parte de lo que le haria tu basico a ESE enemigo (ver VENENO_FRACCION_BASICO). Va como
 	# magnitud FIJA (nivel en negativo: apply_status no la pasa por la tabla; el nivel solo pone el nombre).
 	var nivel_i: int = imbue_veneno_nivel
+	# (25/12) Y LAS UNTURAS (y cualquier imbuido tuyo con veneno): imbue_veneno_nivel lo fija el Filo (tier del arma) o la
+	# untura (tier del frasco, municion_hab.aplicar_untura); sin el, el nombre del piso. Antes la untura caia en la tabla vieja.
+	if imbue_estado == StatusEffects.Id.VENENO and not es_enemigo and imbue_veneno_nivel <= 0 and target.es_enemigo:
+		mag_i = StatusEffects.VENENO_FRACCION_BASICO * dano_basico_contra(target) * imbue_fuerza
+		nivel_i = -StatusEffects.veneno_nivel(target)
 	if imbue_estado == StatusEffects.Id.VENENO and not es_enemigo and imbue_veneno_nivel > 0:
 		mag_i = StatusEffects.VENENO_FRACCION_BASICO * dano_basico_contra(target) * imbue_fuerza
 		nivel_i = -imbue_veneno_nivel
@@ -1176,8 +1181,9 @@ func roll_on_hit(target: Combatant) -> Array:
 		# N stacks por tirada, igual que la rama de habilidades enemigas. Antes se aplicaba
 		# siempre 1 e ignoraba a.stacks: hoy ningun on_hit lo usa, pero el dia que se ponga
 		# tiene que hacer lo que dice el dato y no fallar en silencio.
+		var mv: Array = preload("res://scripts/core/estados/veneno_jugador.gd").mag_y_nivel(a.estado, self, target, runa_mag(a.estado, mag, target))   # (25/12) el tuyo, de tu basico
 		for _s in maxi(1, a.stacks):
-			target.apply_status(a.estado, runa_turnos(a.estado, a.turns), runa_mag(a.estado, mag, target), 1, false, a.cap)
+			target.apply_status(a.estado, runa_turnos(a.estado, a.turns), mv[0], 1, false, a.cap, 0.0, 1.0, -1, mv[1])
 		aplicados.append(str(StatusEffects.def(a.estado).get("nombre", "?")))
 	aplicados.append_array(tirar_refuerzo(target, atk()))
 	return aplicados
@@ -1198,6 +1204,7 @@ func tirar_refuerzo(target: Combatant, golpe: float) -> Array:
 			continue
 		target.anotar_intento_estado(self, est, true)
 		var mag: float = StatusEffects.magnitud_de(est, atk(), golpe, target, motion_value)
-		target.apply_status(est, runa_turnos(est, -1), runa_mag(est, mag, target))
+		var mv: Array = preload("res://scripts/core/estados/veneno_jugador.gd").mag_y_nivel(est, self, target, runa_mag(est, mag, target))   # (25/12) el tuyo, de tu basico
+		target.apply_status(est, runa_turnos(est, -1), mv[0], 1, false, -1, 0.0, 1.0, -1, mv[1])
 		out.append(str(StatusEffects.def(est).get("nombre", "?")))
 	return out

@@ -18,6 +18,6 @@ untura_elemento = 0
 untura_pct = 0.0
 untura_estado = 0
 untura_prob = 0.7
-untura_reparto = [0.6, 0.3, 0.1]
+untura_reparto = [0.2, 0.6, 0.2]
 untura_extra_estado = 33
 untura_extra_prob = 0.4

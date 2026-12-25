@@ -214,8 +214,11 @@ func _recarga() -> void:
 	await _colocar(yo, [100.0, 300.0, 400.0])
 	yo.quieto_turno = 1
 	yo.current_energy = 100.0
+	var barra: float = float(combat._gauge[yo])
 	var ab: AbilityData = _montar("recarga_rapida", ["pies_en_la_tierra_a", "echar_raices_a", "aprovechar_el_paron", "nido_preparado", "ya_te_tengo"])
 	_lanzar(ab, t.pies_de(yo))
+	_ver(combat._turnos_extra.has(yo) and is_equal_approx(float(combat._gauge[yo]), barra), "Turno extra: vuelve a actuar sin tocar su barra (%.0f)" % float(combat._gauge[yo]))   # (25/12)
+	combat._turnos_extra.clear()
 	_ver(is_equal_approx(yo.current_energy, 100.0 + yo.max_energy * 0.15), "Aprovechar el paron: 15 %% de energia (%.0f)" % yo.current_energy)
 	_ver(yo.get_status(S.PRESTEZA).turns == 4, "Nido preparado: 4 turnos")
 	_ver(yo.plantado_por_muro(), "Echar raices: no te mueven")

@@ -259,6 +259,9 @@ func aplicar_untura(ab: AbilityData, cons: ConsumableData) -> void:
 		cons.untura_estado, cons.untura_prob, Elementos.INTENSIDAD_IMBUIDO, 0.0, true, 1.0, false,
 		reparto.size() if not reparto.is_empty() else -1, reparto,
 		cons.untura_extra_estado, cons.untura_extra_prob)
+	# (25/12) EL VENENO DE LA UNTURA, DE TU BASICO como el del Filo; su tipo (Veneno, Ponzoña...) por el TIER DEL FRASCO.
+	if cons.untura_estado == StatusEffects.Id.VENENO:
+		p.imbue_veneno_nivel = StatusEffects.veneno_de_tier(cons.tier)
 	_pantalla._set_log("🧪 %s unta el arma con %s (%d ataques)." % [p.nombre, cons.nombre.to_lower(), cons.untura_usos])
 	_pantalla.turno_jugador.seguir_tras_preparacion(ab)
 

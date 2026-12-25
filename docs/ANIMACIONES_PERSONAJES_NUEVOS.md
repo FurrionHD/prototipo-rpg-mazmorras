@@ -19,7 +19,7 @@ Marcar aquí cada una al hacerla. Los sonidos de cada habilidad, en `SONIDOS_HAB
 - [ ] Martillo de dos manos
 - [ ] Bastón: golpe, bastonazo, sello, viento, foco, velo, conjuro
 - [ ] Varita
-- [ ] Ballesta: disparo, pesado, perno, clavo, andanada, recarga
+- [x] Ballesta (25/12): el arma nueva (tablero de madera, placa de hierro curvada, estribo, carcaj de virotes), disparo con retroceso REAL (el pesado ~25 px), virote pesado, perno de impacto, virote de clavo, andanada como una ESCOPETA (12 virotes por el cono), recarga rapida = plantarse con un pisoton (no recarga). Cargar y Untar con arco y ballesta. Efectos: virote igual que el de la mano, polvo del pisoton, brillo de cargar, gotas y brillo de untar.
 - [x] Espada larga (con y sin escudo): rota, pesado, desarme, voto, voz
 - [x] Dos mazas; maza con escudo (24/12): aplastamiento (y de tres) con el escudazo nuevo; el brazo del escudo ya no asoma por la chapa (todas las armas)
 

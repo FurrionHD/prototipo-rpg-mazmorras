@@ -5,7 +5,7 @@
 # ============================================================
 NOMBRES = {'una': 'espada_una_mano', 'dual': 'espada_una_mano_dual', 'daga': 'daga', 'dagas': 'daga_dual',
            'dos': 'gran_espada', 'larga': 'espada_larga_dos_manos', 'hacha': 'hacha', 'martillo': 'martillo', 'maza': 'maza', 'mazas': 'maza_dual',
-           'estoque': 'estoque', 'arco': 'arco'}
+           'estoque': 'estoque', 'arco': 'arco', 'ballesta': 'ballesta'}
 
 
 def carpeta(arma):

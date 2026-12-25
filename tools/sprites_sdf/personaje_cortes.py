@@ -164,7 +164,7 @@ def cadena(cad, arma, t, POSE, ik, X_guardia, por_golpe=POR_GOLPE):
 
 def anims(arma):
     """nombre -> (fotogramas, golpes): los ocho cortes sueltos, la cadena de todos y la Rafaga de las dagas."""
-    if not arma or arma == 'arco':
+    if not arma or arma in ('arco', 'ballesta'):
         return {}
     c, r = (CADENA_2, RAFAGA_2) if escudos.base(arma) == 'dual' else (CADENA, RAFAGA)
     d = {'corte_' + n: (n,) for n in DE}

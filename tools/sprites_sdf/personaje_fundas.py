@@ -93,7 +93,7 @@ def poner(e, arma):
     a = escudos.base(arma)
     if not a:
         return
-    if a in ('dos', 'arco') or escudos.tam(arma):   # el soporte de la espalda (el escudo cuelga de la misma correa)
+    if a in ('dos', 'arco', 'ballesta') or escudos.tam(arma):   # el soporte de la espalda (el escudo cuelga de la misma correa)
         _cinta(e, 'torso', (0.0, 0.0, 11.1), (0.73, 0.0, 0.68), 0.42, 0.3, 'correa', 'bandolera',
                lambda x: x[5] == 'torso' and x[2] not in ('pelo', 'cabeza') and not x[1].startswith('pelo'))
     if a == 'dos':
@@ -101,6 +101,10 @@ def poner(e, arma):
         return
     if a == 'arco':
         arco.carcaj(e)
+        return
+    if a == 'ballesta':   # (25/12) el carcaj de virotes en la cadera
+        import personaje_ballesta
+        personaje_ballesta.carcaj(e)
         return
     if a == 'punos':   # (24/12) sin arma: ni cinto ni vaina (el escudo, si lo lleva, ya cuelga de la correa)
         return

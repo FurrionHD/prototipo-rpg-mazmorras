@@ -327,7 +327,8 @@ func _estado(yo: Combatant, obj: Combatant, id: String, estado: int, dmg: float)
 		return ""
 	obj.anotar_intento_estado(yo, estado, true)
 	var mag: float = _mag_sangrado(yo, obj) if estado == SE.SANGRADO else -1.0
-	obj.apply_status(estado, -1, mag)
+	var mv: Array = preload("res://scripts/core/estados/veneno_jugador.gd").mag_y_nivel(estado, yo, obj, mag)   # (25/12) el veneno tuyo, de tu basico
+	obj.apply_status(estado, -1, mv[0], 1, false, -1, 0.0, 1.0, -1, mv[1])
 	yo.fac_enfriar(id, _enf(tipo, id))
 	_salta(id)
 	return "  Causa %s a %s." % [String(StatusEffects.def(estado).get("nombre", "?")), _pantalla._etq(obj)]

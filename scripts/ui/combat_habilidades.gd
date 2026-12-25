@@ -703,6 +703,7 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 	estados_log += maza_hab._maza_tras_usar(ab, obj)
 	estados_log += grandes.tras_usar(ab, _pantalla._player, en_mapa)   # (02/12) el Impulso, lo de al matar...
 	estados_log += tiro.tras_usar(ab, _pantalla._player)
+	estados_log += preload("res://scripts/ui/pantalla/turno_extra.gd").tras_habilidad(_pantalla, ab, _pantalla._player)   # (25/12) turno extra / adelanto
 
 	if ab.bloqueo_turnos > 0:
 		_pantalla._player_defending = true   # golpe de escudo: te deja en guardia

@@ -105,6 +105,26 @@ func _correr() -> void:
 	_afirmar(quien.imbue_estado == StatusEffects.Id.VENENO and quien.imbue_usos == 10 and quien.imbue_tope == 3
 		and quien.imbue_extra_estado == StatusEffects.Id.LENTO, "la untura queda puesta (veneno T2, tope 3, + Lento, 10 ataques)")
 	_afirmar(combat._state == combat.State.WAITING_PLAYER and combat._player == quien, "tras untar el turno sigue")
+	# (25/12) EL VENENO DE LA UNTURA SALE DE TU BASICO (como el del Filo), con el tipo por el tier del frasco
+	_afirmar(quien.imbue_veneno_nivel == StatusEffects.veneno_de_tier(untura.tier), "la untura fija su tipo de veneno por el tier del frasco")
+	var bicho: Combatant = null
+	for e in combat._enemies:
+		if e != null and e.is_alive():
+			bicho = e
+	if bicho != null:
+		var antes: int = bicho.stacks_de(StatusEffects.Id.VENENO)
+		var probs: float = quien.imbue_prob
+		quien.imbue_prob = 99.0   # que prenda seguro para mirar la dosis
+		quien.roll_imbue(bicho)
+		quien.imbue_prob = probs
+		var dosis: float = StatusEffects.VENENO_FRACCION_BASICO * quien.dano_basico_contra(bicho)
+		var inst = null
+		for e in bicho.statuses:
+			if e.id() == StatusEffects.Id.VENENO:
+				inst = e
+		print("veneno de untura: %.2f (esperado %.2f, stacks %d -> %d)" % [inst.magnitude if inst != null else -1.0, dosis, antes, bicho.stacks_de(StatusEffects.Id.VENENO)])
+		_afirmar(inst != null and absf(inst.magnitude - maxf(dosis, 0.5)) < 0.01, "la dosis de la untura es el 30 % de tu basico contra ese bicho")
+		bicho.statuses.clear()
 	_afirmar(not combat.turno_jugador._accion_disponible(combat.acciones.Action.HABILIDAD), "tras las dos: Habilidades cerrado")
 	_afirmar(combat.turno_jugador._accion_disponible(combat.acciones.Action.FLEE), "tras las dos: Pasar sigue")
 	_afirmar(combat.turno_jugador._accion_disponible(combat.acciones.Action.FLEE), "tras cargar: Pasar sigue")

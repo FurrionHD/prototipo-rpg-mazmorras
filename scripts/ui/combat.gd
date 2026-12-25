@@ -402,6 +402,7 @@ var _cast_aliado: Combatant:
 # pero solo con el basico, Defender, Pasar/Huir o la otra preparacion. Se vacia al empezar cada turno; al espejo
 # se la manda quien lleva la pelea con la peticion de accion (turno_mio).
 var _preps_turno: Array = []
+var _turnos_extra: Array = []   # (25/12) los que tienen un TURNO EXTRA pendiente (scripts/ui/pantalla/turno_extra.gd)
 
 # ¿Esta preparacion ya se ha hecho este turno?
 func prep_hecha(ab: AbilityData) -> bool:
@@ -1045,6 +1046,8 @@ func _process(delta: float) -> void:
 			_state = State.ADVANCING
 		return
 	if _state != State.ADVANCING:
+		return
+	if preload("res://scripts/ui/pantalla/turno_extra.gd").toca(self):   # (25/12) un turno extra: antes de que corra ninguna barra
 		return
 
 	# LA BARRA DE ACCION TAMBIEN VA A LA VELOCIDAD ELEGIDA: acelerar la pelea es acelerarla ENTERA,

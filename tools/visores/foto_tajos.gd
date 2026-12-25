@@ -9,7 +9,8 @@ const MARCA := preload("res://scripts/fx/marca_hueco.gd")
 const ESCUDAZO := preload("res://scripts/fx/escudazo_sdf.gd")
 const ESTOCADA := preload("res://scripts/fx/estocada_sdf.gd")
 const MAZA_FX := preload("res://scripts/fx/maza_sdf.gd")
-const FLECHA := preload("res://scripts/fx/flecha_sdf.gd")   # (24/12) el demoledor, el grito y el muro nuevos
+const FLECHA := preload("res://scripts/fx/flecha_sdf.gd")
+const PREPARAR := preload("res://scripts/fx/preparar_sdf.gd")   # (25/12) pisoton, Cargar y Untar   # (24/12) el demoledor, el grito y el muro nuevos
 const ALCANCE := preload("res://scripts/fx/alcance_sdf.gd")   # (23/12) el efecto que llega al borde del alcance
 const CARPETA := "res://tools/salida/sdf/efectos/"
 const CELDA := 1.15
@@ -153,6 +154,21 @@ func _gesto(g: Dictionary) -> void:
 			var ff: Node2D = FLECHA.poner(sitio_f, dir, fl)
 			ff.mover_solo = false
 			escudazos.append(ff)
+		if g.get("preparar") != null:   # (25/12) el pisoton de la ballesta, Cargar y Untar
+			var pr: Array = (g["preparar"] as Array).map(func(e):
+				var x: Dictionary = e.duplicate()
+				for k in ["c", "desde"]:
+					if x.has(k):
+						x[k] = Vector3(x[k][0], x[k][1], x[k][2])
+				if x.has("color"):
+					x["color"] = Color(x["color"][0], x["color"][1], x["color"][2])
+				return x)
+			var sitio_p := Node2D.new()
+			sitio_p.position = yo
+			_mundo.add_child(sitio_p)
+			var pp: Node2D = PREPARAR.poner(sitio_p, dir, pr)
+			pp.mover_solo = false
+			escudazos.append(pp)
 		if g.get("maza_fx") != null:   # (24/12) los efectos nuevos de la maza
 			var mf: Array = (g["maza_fx"] as Array).map(func(e):
 				var x: Dictionary = e.duplicate()
