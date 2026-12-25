@@ -23,6 +23,7 @@ import personaje_efectos_pesadas as efectos_pesadas   # (24/12) hacha, gran espa
 import personaje_efectos_ballesta as efectos_ballesta   # (25/12) la ballesta, el pisoton y Cargar/Untar
 import personaje_efectos_baston as efectos_baston   # (25/12) el baston: siguen al cristal
 import personaje_efectos_varita as efectos_varita   # (25/12) la varita: siguen a su cristal
+import personaje_efectos_escudo as efectos_escudo   # (25/12) las habilidades de escudo
 import personaje_efectos_arco as efectos_arco   # (24/12) las flechas del arco (scripts/fx/flecha_sdf.gd)
 import personaje_efectos_alcance as efectos_alcance   # (23/12) el efecto que llega al borde del alcance
 import personaje_carpetas as carpetas
@@ -68,6 +69,8 @@ TAJOS.update(efectos_punos.TAJOS)
 TAJOS.update(efectos_arco.TAJOS)
 TAJOS.update(efectos_baston.TAJOS)
 TAJOS.update(efectos_varita.TAJOS)
+for _a, _v in efectos_escudo.TAJOS.items():
+    TAJOS.setdefault(_a, {}).update(_v)
 for _a, _v in efectos_ballesta.TAJOS.items():   # (el arco ya esta: se le suman Cargar y Untar)
     TAJOS.setdefault(_a, {}).update(_v)
 SUELO.update(efectos_maza.SUELO)
@@ -154,6 +157,7 @@ def camino():
             efectos_ballesta.anadir(arma, anim, out[-1], ms, esc, alto)
             efectos_baston.anadir(arma, anim, out[-1], ms, esc, alto)
             efectos_varita.anadir(arma, anim, out[-1], ms, esc, alto)
+            efectos_escudo.anadir(arma, anim, out[-1], ms, esc, alto)
             efectos_alcance.anadir(arma, anim, out[-1], ms, esc, alto)
     json.dump(out, open(AQUI + 'camino.json', 'w'))
     print('camino:', len(out), 'gestos')

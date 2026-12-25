@@ -76,6 +76,7 @@ import personaje_baston as _baston
 MAT.update(_baston.MAT)   # (25/12) el cristal del baston
 import personaje_varita as varita   # (25/12) la varita, en la izquierda
 import personaje_varita_hab as varita_hab
+import personaje_escudo_hab as escudo_hab   # (25/12) las habilidades de los escudos
 MAT.update(varita.MAT)
 MAT['mango'] = [(0.33, 0.20, 0.11), (0.50, 0.33, 0.19), (0.66, 0.46, 0.28)]
 # El lienzo, mas grande que el del quieto: la espada en alto se sale por arriba.
@@ -507,6 +508,7 @@ def elegir(arma):
                            lambda n: lambda t: piernas.apoyar(cargar_untar.pose('ballesta', n, t, *_ik_arco()), _huesos_base))
     maza_hab.registrar(arma, ANIMS, lambda n: lambda t: espada_hab.apoyar(maza_hab.pose(n, ARMA, t, POSE, _ik_arco()[1:], huesos(anim_guardia(0.0))), _huesos_base))
     varita_hab.registrar(arma, ANIMS, lambda n: lambda t: espada_hab.apoyar(varita_hab.pose(n, ARMA, t, POSE, _ik_arco()[1:], huesos(anim_guardia(0.0))), _huesos_base))   # (25/12)
+    escudo_hab.registrar(arma, ANIMS, lambda n: lambda t: espada_hab.apoyar(escudo_hab.pose(n, ARMA, t, POSE, _ik_arco()[1:], huesos(anim_guardia(0.0))), _huesos_base))   # (25/12)
     puestos.update({n: v for n, v in ANIMS.items() if antes.get(n) is not v})
     ANIMS.update(puestos)
     # (23/12) lo propio de las de dos manos DESPUES: los registros de arriba quitan sus nombres (tajo_pesado, estocada...)

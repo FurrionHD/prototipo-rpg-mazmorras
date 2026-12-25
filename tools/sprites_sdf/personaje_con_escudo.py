@@ -33,7 +33,12 @@ SUELTA = (0.03, 0.9)                       # entre estas, la mano libre (el fras
 ASA_LADO = {t: (tuple(escudos.colocar(*g)[0] @ escudos.ASA + V(g[0])), 0.0, 3.0) for t, g in escudos.GUARDIA.items()}   # la mano al soltarlo/cogerlo: su asa en guardia
 
 
+EXTRA = {}   # (25/12) sitios de mas que ponen otros modulos (las habilidades de escudo, personaje_escudo_hab.py)
+
+
 def _sitio(s, tam):
+    if s in EXTRA:
+        return EXTRA[s][tam]
     return {'G': escudos.GUARDIA, 'A': escudos.GOLPE, 'D': escudos.DEFENDER, 'B': _BAJO, 'F': _FUERA, 'L': _LADO, 'E': _DETRAS, 'P': _EMPUJA}[s][tam]
 
 
