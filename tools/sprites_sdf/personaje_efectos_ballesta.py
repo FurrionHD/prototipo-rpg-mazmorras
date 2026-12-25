@@ -4,6 +4,7 @@
 #  punta al soltar y vuela hasta el alcance de la ficha) y scripts/fx/preparar_sdf.gd (el pisoton, Cargar y Untar).
 #  El GIF dura hasta que se acaba el efecto ('extra': el muñeco se queda en su ultimo fotograma, la guardia).
 # ============================================================
+import personaje_municion as municion
 import math
 import numpy as np
 import personaje_ballesta as bal
@@ -72,6 +73,7 @@ def _tiro(anim, g, ms, esc, alto):
     tiro = dict(modo=modo, t=round(ts * n * ms / 1000.0, 4), o=[round(float(v), 2) for v in o],
                 dir=[round(float(v), 4) for v in ds], r1=r1, n=nv, virote=True, cabeza=cabeza, abre=abre, golpe=golpe,
                 escopeta=anim == 'andanada')
+    municion.al_tiro(tiro)   # (25/12) la flecha de la municion cargada
     g['flechas'] = [tiro]
     g['lado'] = LADO
     VEL = 900.0

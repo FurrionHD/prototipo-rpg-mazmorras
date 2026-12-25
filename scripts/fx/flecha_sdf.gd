@@ -27,6 +27,7 @@ const PLUMA := Color(0.78, 0.18, 0.15)
 const PLUMA_CLARA := Color(0.95, 0.36, 0.28)
 const CONTORNO := Color(0.0, 0.0, 0.0)   # negro de verdad: pixelar.gdshader sube el brillo a escalones de 0,2 (el 0,08 salia gris, invisible)
 const POLVO := Color(0.72, 0.64, 0.52)
+const MUNICION := preload("res://scripts/fx/flecha_municion.gd")   # (25/12) la de la municion cargada
 const LARGO := 28.0       # la flecha del muñeco: 8 unidades x 3,45
 const VEL := 900.0        # px por segundo
 const T_CLAVADA := 0.7    # lo que se queda clavada antes de apagarse
@@ -160,6 +161,8 @@ func _flecha(capa: Node2D, punta: Vector3, dir: Vector3, al: float = 1.0) -> voi
 	var l: float = u.length()
 	u = u / l
 	var n: Vector2 = Vector2(-u.y, u.x)
+	if MUNICION.pintar(capa, a, b, u, n, l, largo != LARGO, _vir, al):   # (25/12) la de la municion cargada
+		return
 	var cp: Vector2 = b - u * minf(5.0, l * 0.3)    # donde empieza la punta de acero
 	var pl: Vector2 = a + u * minf(7.0 if largo == LARGO else 4.0, l * 0.35)   # hasta donde llega la pluma (la del virote, corta)
 	# medidas en pixeles del muñeco (1,15): asta de 1 px con 1 px de contorno a cada lado, como la de la mano

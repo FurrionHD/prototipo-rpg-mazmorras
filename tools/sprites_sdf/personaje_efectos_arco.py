@@ -4,6 +4,7 @@
 #  vuela hasta su alcance (de la ficha). El jefe: "el GIF debe durar hasta que se termine tambien el efecto": 'extra' son los
 #  fotogramas de mas (el muñeco se queda en su ultimo fotograma, que ya es la guardia).
 # ============================================================
+import personaje_municion as municion
 import math
 import numpy as np
 import personaje_arco as arco
@@ -56,6 +57,7 @@ def anadir(arma, anim, g, ms, esc, alto):
         tiro.update(LLUVIA)
         if anim == 'lluvia_sigue':
             tiro['sigue'] = True
+    municion.al_tiro(tiro)   # (25/12) la flecha de la municion cargada
     g['flechas'] = [tiro]
     g['lado'] = LADO   # el cuadro de cada direccion, mas grande (foto_tajos.gd con LADO=560)
     # lo que dura el efecto, y los fotogramas de mas que pide

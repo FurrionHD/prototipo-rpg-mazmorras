@@ -12,6 +12,7 @@ import numpy as np
 from sdf_comun import aplica, comp, sd_cono, sd_elipsoide, sd_caja
 import personaje_arco as arco
 import personaje_piernas as piernas
+import personaje_municion as municion   # (25/12) los virotes de la municion cargada
 import personaje_vida as vida
 
 V = np.array
@@ -68,6 +69,8 @@ def huesos(X, p, mano):
 
 # ---------- LAS FORMAS ----------
 def _virote(e, h, o=V((0.0, 0.0, 0.0)), cabeza='punta', grueso=1.0):
+    if municion.activa():   # (25/12) el de la municion cargada (personaje_municion.py)
+        return municion.virote(e, h, o, cabeza, grueso, LARGO_V)
     r = 0.3 * grueso
     a = o + V((0.0, 0.0, 0.0)); b = o + V((0.0, LARGO_V - 0.7, 0.0))
     e.add(lambda P, a=a, b=b: sd_cono(P, a, b, r, r), 'asta', 0.0, 'virote', h)

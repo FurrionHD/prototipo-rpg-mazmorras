@@ -82,6 +82,8 @@ import personaje_espada_tiers as espada_tiers   # (25/12) los diseños de la esp
 MAT.update(espada_tiers.MAT)
 import personaje_armas_tier as armas_tier   # (25/12) ARMA_TIER/ARMA_MEJORAS: el arma con la forma de su tier y el color de su mejora
 MAT.update(armas_tier.materiales(MAT)); armas_tier.parchear()
+import personaje_municion as municion   # (25/12) MUNICION: las flechas y los virotes de la municion cargada
+MAT.update(municion.materiales())
 MAT['mango'] = [(0.33, 0.20, 0.11), (0.50, 0.33, 0.19), (0.66, 0.46, 0.28)]
 # El lienzo, mas grande que el del quieto: la espada en alto se sale por arriba.
 MODELO = Modelo(3.45, (128, 128), (64, 86), MAT, (0.09, 0.06, 0.07), suaves=('cuerpo',), brillan=('ojo', 'brillo', 'boca', 'rendija'),
@@ -90,7 +92,7 @@ MODELO = Modelo(3.45, (128, 128), (64, 86), MAT, (0.09, 0.06, 0.07), suaves=('cu
 MODELO.contorno_siempre = ('acero', 'esc_metal', 'esc_madera', 'funda', 'brocal') + ballesta.CONTORNO
 MODELO.contorno_rodea = ('funda', 'brocal') + ballesta.CONTORNO
 MODELO.contorno_salvo = ('laton', 'cuero', 'hilo', 'asta', 'pluma')
-armas_tier.modelo(MODELO)
+armas_tier.modelo(MODELO); municion.modelo(MODELO)
 
 # LA CARA HACIA LA CAMARA: la camara del juego mira desde arriba a 45 grados y, con la cabeza derecha, solo se veia la
 # coronilla. Echarla MUCHO atras (-0,5) arreglaba el sur pero de perfil miraba al cielo: ahora poco (-0,2) y los OJOS,

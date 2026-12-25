@@ -11,6 +11,7 @@ import numpy as np
 from sdf_comun import tramos, aplica, comp, sobre, rx, rz, sd_cono, sd_elipsoide
 import personaje_piernas as piernas
 import personaje_vida as vida
+import personaje_municion as municion   # (25/12) las flechas de la municion cargada
 
 V = np.array
 MAT = {'pluma': [(0.50, 0.10, 0.10), (0.78, 0.18, 0.15), (0.95, 0.36, 0.28)],
@@ -62,6 +63,8 @@ def huesos(X, p, mano):
 
 # ---------- LAS FORMAS ----------
 def _flecha(e, h):
+    if municion.activa():   # (25/12) la de la municion cargada (personaje_municion.py)
+        return municion.flecha(e, h, LARGO)
     e.add(lambda P: sd_cono(P, V((0, 0.0, 0)), V((0, LARGO - 0.8, 0)), 0.46, 0.46), 'asta', 0.0, 'flecha', h)
     e.add(lambda P: sd_cono(P, V((0, LARGO - 1.0, 0)), V((0, LARGO + 0.3, 0)), 0.75, 0.15), 'acero', 0.0, 'flecha', h)
     e.add(lambda P: sd_elipsoide(P, V((0, 1.0, 0)), V((0.8, 1.1, 0.8))), 'pluma', 0.0, 'flecha', h)
