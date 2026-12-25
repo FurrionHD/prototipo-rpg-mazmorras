@@ -78,6 +78,10 @@ import personaje_varita as varita   # (25/12) la varita, en la izquierda
 import personaje_varita_hab as varita_hab
 import personaje_escudo_hab as escudo_hab   # (25/12) las habilidades de los escudos
 MAT.update(varita.MAT)
+import personaje_espada_tiers as espada_tiers   # (25/12) los diseños de la espada corta por tier (ESPADA_TIER)
+MAT.update(espada_tiers.MAT)
+import personaje_armas_tier as armas_tier   # (25/12) ARMA_TIER/ARMA_MEJORAS: el arma con la forma de su tier y el color de su mejora
+MAT.update(armas_tier.materiales(MAT)); armas_tier.parchear()
 MAT['mango'] = [(0.33, 0.20, 0.11), (0.50, 0.33, 0.19), (0.66, 0.46, 0.28)]
 # El lienzo, mas grande que el del quieto: la espada en alto se sale por arriba.
 MODELO = Modelo(3.45, (128, 128), (64, 86), MAT, (0.09, 0.06, 0.07), suaves=('cuerpo',), brillan=('ojo', 'brillo', 'boca', 'rendija'),
@@ -86,6 +90,7 @@ MODELO = Modelo(3.45, (128, 128), (64, 86), MAT, (0.09, 0.06, 0.07), suaves=('cu
 MODELO.contorno_siempre = ('acero', 'esc_metal', 'esc_madera', 'funda', 'brocal') + ballesta.CONTORNO
 MODELO.contorno_rodea = ('funda', 'brocal') + ballesta.CONTORNO
 MODELO.contorno_salvo = ('laton', 'cuero', 'hilo', 'asta', 'pluma')
+armas_tier.modelo(MODELO)
 
 # LA CARA HACIA LA CAMARA: la camara del juego mira desde arriba a 45 grados y, con la cabeza derecha, solo se veia la
 # coronilla. Echarla MUCHO atras (-0,5) arreglaba el sur pero de perfil miraba al cielo: ahora poco (-0,2) y los OJOS,
@@ -228,8 +233,11 @@ def escena(p=None):
     # LAS ARMAS: una mano (espada), dos manos (mandoble, la izquierda en el puño) o dual (una espada en cada mano).
     if p.get('papel_T') is not None:
         escenas.poner(e)
+    armas_tier.tenir(e)
     daga_hab.poner(e, p, MANO)   # el frasco y el veneno de la hoja
-    if p['arma'] == 'dos':
+    if armas_tier.forma(e, p, MANO, DERECHA):
+        pass
+    elif p['arma'] == 'dos':
         armas.espada(e, MANO(DERECHA), 'espada', largo=12.0, ancho=0.72, puno=3.2, dos=True)
     elif larga.es(p['arma']):
         larga.poner(e, MANO(DERECHA), 'espada')
@@ -250,11 +258,12 @@ def escena(p=None):
         if escudos.base(p['arma']) == 'dual':   # (23/12) las dos mazas
             mazas.maza(e, MANO(-DERECHA), 'espada_i')
     elif escudos.base(p['arma']) in ('una', 'dual'):
-        una = armas.daga if p['arma'] == 'dagas' else armas.espada
+        una = armas.daga if p['arma'] == 'dagas' else (espada_tiers.espada if espada_tiers.activo() else armas.espada)
         una(e, MANO(DERECHA), 'espada')
         if escudos.base(p['arma']) == 'dual':
             una(e, MANO(-DERECHA), 'espada_i')
     varita.poner(e, p, MANO)   # (25/12) la varita, con cualquier arma de una mano
+    armas_tier.soltar(e)
     if escudos.tam(p['arma']):
         escudos.pintar(MODELO, p.get('tier', 2), p.get('mejoras', 0))
         escudos.poner(e, escudos.tam(p['arma']))

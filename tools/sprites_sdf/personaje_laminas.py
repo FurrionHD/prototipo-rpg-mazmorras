@@ -66,11 +66,12 @@ def lamina(anim, pool):
         cuadros[i].alpha_composite(g, ((d % 4) * W * ESC, (d // 4) * H * ESC))
     nom = '%s_%s' % (os.environ.get('ARMA', 'una') or 'nada', anim)
     arma = nom[:-len(anim) - 1]   # una carpeta por arma: los GIF fuera y las hojas de fotogramas dentro de 'hojas'
-    os.makedirs(SALIDA + carpetas.carpeta(arma) + '/hojas', exist_ok=True)
-    hoja.save(SALIDA + carpetas.carpeta(arma) + '/hojas/%s.png' % anim)
+    carpetas_carpeta = (lambda a: os.environ['CARPETA']) if os.environ.get('CARPETA') else carpetas.carpeta   # (25/12) pruebas aparte
+    os.makedirs(SALIDA + carpetas_carpeta(arma) + '/hojas', exist_ok=True)
+    hoja.save(SALIDA + carpetas_carpeta(arma) + '/hojas/%s.png' % anim)
     ms = dict(MS, **pj.habilidades.MS).get(arma + ':' + anim, dict(MS, **pj.habilidades.MS).get(anim, 110))   # las que no son un bucle se paran un momento al final
-    os.makedirs(SALIDA + carpetas.carpeta(arma) + '/' + carpeta(anim), exist_ok=True)
-    cuadros[0].save(SALIDA + carpetas.carpeta(arma) + '/%s/%s.gif' % (carpeta(anim), anim), save_all=True, append_images=cuadros[1:],
+    os.makedirs(SALIDA + carpetas_carpeta(arma) + '/' + carpeta(anim), exist_ok=True)
+    cuadros[0].save(SALIDA + carpetas_carpeta(arma) + '/%s/%s.gif' % (carpeta(anim), anim), save_all=True, append_images=cuadros[1:],
                     duration=[ms] * (n - 1) + [700 if anim in pj.SE_QUEDAN else ms], loop=0, disposal=2)
     print(nom)
 

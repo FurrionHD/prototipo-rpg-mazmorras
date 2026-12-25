@@ -64,10 +64,14 @@ CRUZ = [(0, *G, 0.0, 0.0, 'guardia')] + _C1 + _C2 + [(15, (-1.0, 4.6, 9.6), (-0.
 CRUZ_3 = [(0, *G, 0.0, 0.0, 'guardia')] + _C1 + _C2 + _C3 + [(21, (1.6, 4.2, 11.0), (0.95, 0.3, 0.05), -0.5, 0.15, 'fondo', 1.1), (25, *G, 0.0, 0.0, 'guardia')]
 
 # (22/12) el nodo Tercer trazo y la Cruz del buey suman los dos: CUATRO. El cuarto, de arriba abajo por el medio (una estrella)
-_C4 = [(22, (-0.6, 3.0, 14.6), (-0.3, -0.5, 0.8), 0.3, -0.1, 'atras', 1.1),
-       (24, (-0.4, 4.8, 12.6), (-0.1, 0.7, 0.7), 0.05, 0.1, 'fondo', 1.3),
-       (25, (0.0, 5.2, 10.2), (0.0, 0.95, -0.3), -0.15, 0.35, 'fondo', 1.4)]
-CRUZ_4 = [(0, *G, 0.0, 0.0, 'guardia')] + _C1 + _C2 + _C3 + _C4 + [(27, (0.0, 5.1, 10.0), (0.0, 0.92, -0.38), -0.15, 0.36, 'fondo', 1.4), (31, *G, 0.0, 0.0, 'guardia')]
+# (25/12, el jefe: "el ultimo golpe se le atraviesa la cabeza, tiene que ponerse por el lado") alzada a su derecha, junto a la
+# cabeza (como BUEY), la hoja atras por fuera del hombro, y baja por ese lado
+_C4 = [(20, (-0.6, 5.0, 12.0), (-0.5, 0.7, 0.5), 0.0, 0.1, 'fondo', 1.1),
+       (21, (-2.0, 3.6, 14.0), (-0.45, 0.2, 0.87), 0.2, 0.0, 'atras', 1.1),
+       (22, (-2.2, 2.4, 14.6), (-0.5, -0.55, 0.67), 0.35, -0.1, 'atras', 1.1),
+       (24, (-1.5, 4.6, 12.6), (-0.3, 0.7, 0.65), 0.1, 0.1, 'fondo', 1.3),
+       (25, (-0.7, 5.2, 10.2), (-0.12, 0.95, -0.3), -0.1, 0.35, 'fondo', 1.4)]
+CRUZ_4 = [(0, *G, 0.0, 0.0, 'guardia')] + _C1 + _C2 + _C3 + _C4 + [(27, (-0.6, 5.1, 10.0), (-0.1, 0.92, -0.38), -0.15, 0.36, 'fondo', 1.4), (31, *G, 0.0, 0.0, 'guardia')]
 CLAVES = {'tajo_pesado': TAJO_PESADO, 'desarmante': DESARMANTE, 'estocada': ESTOCADA, 'media_espada': MEDIA, 'buey_alzar': BUEY_ALZAR,
           'cruz': CRUZ, 'cruz_3': CRUZ_3, 'cruz_4': CRUZ_4}
 MS = {'tajo_pesado': 60, 'desarmante': 55, 'estocada': 60, 'media_espada': 60, 'buey_alzar': 65, 'buey': 160, 'cruz': 55, 'cruz_3': 55, 'cruz_4': 55}
