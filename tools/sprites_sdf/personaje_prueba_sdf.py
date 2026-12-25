@@ -72,6 +72,8 @@ MAT.update(arco.MAT)
 MAT.update(ballesta.MAT)
 MAT.update(escenas.MAT)
 MAT.update(daga_hab.MAT)
+import personaje_baston as _baston
+MAT.update(_baston.MAT)   # (25/12) el cristal del baston
 MAT['mango'] = [(0.33, 0.20, 0.11), (0.50, 0.33, 0.19), (0.66, 0.46, 0.28)]
 # El lienzo, mas grande que el del quieto: la espada en alto se sale por arriba.
 MODELO = Modelo(3.45, (128, 128), (64, 86), MAT, (0.09, 0.06, 0.07), suaves=('cuerpo',), brillan=('ojo', 'brillo', 'boca', 'rendija'),

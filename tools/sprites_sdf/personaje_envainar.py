@@ -118,6 +118,8 @@ def desenvainar(arma, t, guardia, huesos, mano, puntos, no_pisar, resolver):
         p[c] = vida.QUIETO[c] * (1 - w) + guardia.get(c, 0.0) * w
     for n in 'di':
         p['adelanta_' + n] = guardia.get('adelanta_' + n, 0.0) * _suave(t, 0.1, 0.6)
+        if getattr(pesadas.de(arma), 'SUELTA_GIRA', False):   # (25/12, el baston) el brazo que cuelga no lleva aun el giro de la guardia
+            p['gira_' + n] = guardia.get('gira_' + n, 0.0) * w
     p.update(respira=0.0, giro=0.22 * math.sin(math.pi * _suave(t, 0.0, 0.8)), _ik=True, _ik_escudo=True)
     X = huesos(guardia)
     inv = lambda h: (X['torso'][0].T @ X[h][0], X['torso'][0].T @ (X[h][1] - X['torso'][1]))

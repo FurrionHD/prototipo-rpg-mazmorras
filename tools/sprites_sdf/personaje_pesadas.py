@@ -5,8 +5,9 @@
 # ============================================================
 import personaje_hacha as hacha
 import personaje_martillo as martillo
+import personaje_baston as baston   # (25/12) el baston del mago, tambien a dos manos y a la espalda
 
-DE = {'hacha': hacha, 'martillo': martillo}
+DE = {'hacha': hacha, 'martillo': martillo, 'baston': baston}
 
 
 def de(arma):

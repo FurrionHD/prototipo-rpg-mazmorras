@@ -120,9 +120,13 @@ MS = dict(_MS, **{a + ':' + n: v for a in ARMAS for n, v in _MS.items()})
 
 def pose(nombre, arma, t, POSE, ik, X_guardia):
     if arma == 'mazas':   # el motor de la espada lleva la izquierda a su arma con 'dual'
-        return espada_hab.pose(nombre, 'dual', t, POSE, ik, X_guardia, claves=DUAL[nombre], fam='maza')
-    k = MURO_ESCUDO if nombre == 'muro' and con_escudo.lleva(arma) else CLAVES[nombre]
-    return espada_hab.pose(nombre, arma, t, POSE, ik, X_guardia, claves=k, fam='maza')
+        p = espada_hab.pose(nombre, 'dual', t, POSE, ik, X_guardia, claves=DUAL[nombre], fam='maza')
+    else:
+        k = MURO_ESCUDO if nombre == 'muro' and con_escudo.lleva(arma) else CLAVES[nombre]
+        p = espada_hab.pose(nombre, arma, t, POSE, ik, X_guardia, claves=k, fam='maza')
+    if nombre == 'grito' and 0.3 < t < 0.78:   # (25/12, el jefe) la boca abierta mientras grita, como el del mandoble
+        p['boca'] = 'grito'
+    return p
 
 
 def registrar(arma, ANIMS, hacer):

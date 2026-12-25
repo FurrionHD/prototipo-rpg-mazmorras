@@ -17,7 +17,7 @@ Marcar aquí cada una al hacerla. Los sonidos de cada habilidad, en `SONIDOS_HAB
 - [x] Hacha grande (una hoja y pincho; a la espalda, la cabeza por el hombro)
 - [x] Martillo grande (bloque de hierro con bandas y PICO detras; a la espalda como el hacha). Las pesadas con cabeza van por `personaje_pesadas.py`
 - [ ] Martillo de dos manos
-- [ ] Bastón: golpe, bastonazo, sello, viento, foco, velo, conjuro
+- [x] Bastón (25/12): el arma (vara de madera con tres garras y un cristal, a la espalda como las pesadas), atacar, bastonazo, foco, sello, velo, viento y los 5 GESTOS DE LANZAR por la forma del hechizo (h_apuntar, h_alzar, h_clavar, h_propio, h_curar). La boca recita. Efectos que siguen al cristal (scripts/fx/baston_sdf.gd); en curas y mantos solo un brillo corto (el hechizo pone lo suyo).
 - [ ] Varita
 - [x] Ballesta (25/12): el arma nueva (tablero de madera, placa de hierro curvada, estribo, carcaj de virotes), disparo con retroceso REAL (el pesado ~25 px), virote pesado, perno de impacto, virote de clavo, andanada como una ESCOPETA (12 virotes por el cono), recarga rapida = plantarse con un pisoton (no recarga). Cargar y Untar con arco y ballesta. Efectos: virote igual que el de la mano, polvo del pisoton, brillo de cargar, gotas y brillo de untar.
 - [x] Espada larga (con y sin escudo): rota, pesado, desarme, voto, voz

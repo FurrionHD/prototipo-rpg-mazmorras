@@ -30,7 +30,7 @@ def _hoja(m, largo, ancho, grueso, y0):
     return f
 
 
-LARGO = {'dos': 12.0, 'larga': 10.5, 'hacha': 8.4, 'martillo': 10.0, 'daga': 4.4, 'dagas': 4.4, 'estoque': 9.8}   # las demas, 8.5
+LARGO = {'dos': 12.0, 'larga': 10.5, 'hacha': 8.4, 'martillo': 10.0, 'baston': 9.6, 'daga': 4.4, 'dagas': 4.4, 'estoque': 9.8}   # las demas, 8.5
 
 
 def largo(arma):

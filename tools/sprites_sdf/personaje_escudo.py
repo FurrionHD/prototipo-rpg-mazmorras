@@ -31,7 +31,7 @@ def base(arma):
     a = arma.split('_')[0]
     if a in ('dagas', 'mazas'):   # una en cada mano (23/12: y las dos mazas)
         return 'dual'
-    if a in ('hacha', 'martillo') or (a == 'larga' and not tam(arma)):   # a dos manos, como el mandoble (la larga SIN escudo)
+    if a in ('hacha', 'martillo', 'baston') or (a == 'larga' and not tam(arma)):   # a dos manos, como el mandoble (la larga SIN escudo)
         return 'dos'
     return 'una' if a in ('maza', 'daga', 'estoque', 'larga') else a   # (la larga con escudo, a una mano)
 

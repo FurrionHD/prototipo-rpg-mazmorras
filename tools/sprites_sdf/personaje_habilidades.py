@@ -10,7 +10,8 @@ import personaje_daga_hab as daga_hab
 import personaje_espada_hab as espada_hab
 import personaje_larga_hab as larga_hab
 
-DE = {'dos': mandoble_hab, 'hacha': hacha_hab, 'martillo': martillo_hab, 'larga': larga_hab}
+import personaje_baston_hab as baston_hab   # (25/12)
+DE = {'dos': mandoble_hab, 'hacha': hacha_hab, 'martillo': martillo_hab, 'larga': larga_hab, 'baston': baston_hab}
 MS = {}
 SE_QUEDAN = ()
 for _m in DE.values():
