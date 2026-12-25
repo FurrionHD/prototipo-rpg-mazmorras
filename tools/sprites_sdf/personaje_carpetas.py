@@ -4,7 +4,7 @@
 #  (una, dual, dagas, larga_normal...); solo cambia donde se guardan los GIF, las hojas y los videos.
 # ============================================================
 NOMBRES = {'una': 'espada_una_mano', 'dual': 'espada_una_mano_dual', 'daga': 'daga', 'dagas': 'daga_dual',
-           'dos': 'gran_espada', 'larga': 'espada_larga_dos_manos', 'hacha': 'hacha', 'martillo': 'martillo', 'baston': 'baston', 'maza': 'maza', 'mazas': 'maza_dual',
+           'dos': 'gran_espada', 'larga': 'espada_larga_dos_manos', 'hacha': 'hacha', 'martillo': 'martillo', 'baston': 'baston', 'una_varita': 'espada_una_mano_varita', 'maza': 'maza', 'mazas': 'maza_dual',
            'estoque': 'estoque', 'arco': 'arco', 'ballesta': 'ballesta'}
 
 
