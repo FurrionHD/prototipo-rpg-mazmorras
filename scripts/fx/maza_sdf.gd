@@ -24,6 +24,7 @@ const POLVO := Color(0.72, 0.66, 0.58)
 var fx: Array = []
 var giro: float = 0.0
 var mover_solo: bool = true
+var elem: int = 0   # (26/12) el arma imbuida (golpe_elemento.gd)
 var _t: float = 0.0
 var _atras: Node2D = null
 var _delante: Node2D = null
@@ -90,7 +91,10 @@ func _mia(capa: Node2D, v: Vector3) -> bool:
 func _pintar(capa: Node2D) -> void:
 	for e in fx:
 		match e["modo"]:
-			"impacto": _impacto(capa, e)
+			"impacto":
+				_impacto(capa, e)
+				if elem != 0 and _mia(capa, e["c"]):
+					preload("res://scripts/fx/golpe_elemento.gd").impacto(capa, _p(Vector3(e["c"].x, e["c"].y, 0.0)), _t - float(e["t"]), elem, float(e["r1"]) * 0.6, int(absf(e["c"].x) * 10.0) + 5)
 			"grito": _grito(capa, e)
 			"muro": _muro(capa, e)
 

@@ -26,6 +26,7 @@ var golpes: Array = []
 var modo: int = Modo.AMBAS
 var giro: float = 0.0
 var mover_solo: bool = true
+var elem: int = 0   # (26/12) el arma imbuida (golpe_elemento.gd)
 var _t: float = 0.0
 var _atras: Node2D = null
 var _delante: Node2D = null
@@ -116,6 +117,10 @@ func _pintar(capa: Node2D) -> void:
 			_estela(capa, g)
 		if modo != Modo.ESTELA:
 			_onda(capa, g, _chispas[gi])
+			if elem != 0:
+				var toque: Vector3 = _cara(g, float(g["golpe"]))[0] + _adelante() * 6.0
+				if _mia(capa, toque):
+					preload("res://scripts/fx/golpe_elemento.gd").impacto(capa, _p(toque), _t - float(g["golpe"]), elem, 13.0, gi * 31 + 9, false)
 
 
 func _mia(capa: Node2D, v: Vector3) -> bool:

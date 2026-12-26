@@ -144,6 +144,7 @@ func _gesto(g: Dictionary) -> void:
 				_mundo.add_child(sitio_e)
 				var m_e: int = {"estela": 0, "onda": 1}.get(modo_esc, 2)
 				var es: Node2D = ESCUDAZO.poner(sitio_e, dir, eg, m_e)
+				es.elem = int(OS.get_environment("ELEM")) if OS.get_environment("ELEM") != "" else 0   # (26/12) el arma imbuida
 				es.mover_solo = false
 				escudazos.append(es)
 		if g.get("estocadas") != null or g.get("amagos") != null:   # (22/12, el estoque) la estocada que se ve y el baiteo de las fintas
@@ -152,6 +153,7 @@ func _gesto(g: Dictionary) -> void:
 			sitio_s.position = yo
 			_mundo.add_child(sitio_s)
 			var st: Node2D = ESTOCADA.poner(sitio_s, dir, em.call(g.get("estocadas", [])), em.call(g.get("amagos", [])))
+			st.elem = int(OS.get_environment("ELEM")) if OS.get_environment("ELEM") != "" else 0   # (26/12) el arma imbuida
 			st.mover_solo = false
 			escudazos.append(st)
 		if g.get("alcance") != null:   # (23/12) el efecto que llega al borde del alcance
@@ -225,6 +227,7 @@ func _gesto(g: Dictionary) -> void:
 			sitio_m.position = yo
 			_mundo.add_child(sitio_m)
 			var mz: Node2D = MAZA_FX.poner(sitio_m, dir, mf)
+			mz.elem = int(OS.get_environment("ELEM")) if OS.get_environment("ELEM") != "" else 0   # (26/12) el arma imbuida
 			mz.mover_solo = false
 			escudazos.append(mz)
 		if g.get("ponzona") != null:   # (21/12, la daga) el Filo emponzoñado del juego, en la mano de cada fotograma

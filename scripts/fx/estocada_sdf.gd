@@ -23,6 +23,7 @@ var estocadas: Array = []
 var amagos: Array = []
 var giro: float = 0.0
 var mover_solo: bool = true
+var elem: int = 0   # (26/12) el arma imbuida (golpe_elemento.gd)
 var _t: float = 0.0
 var _atras: Node2D = null
 var _delante: Node2D = null
@@ -99,6 +100,8 @@ func _pintar(capa: Node2D) -> void:
 	for e in estocadas:
 		_lanza(capa, e)
 		_llega(capa, e)
+		if elem != 0:
+			preload("res://scripts/fx/golpe_elemento.gd").estocada(capa, self, e, _t, elem)
 		if bool(e.get("ondas", true)):   # (22/12, el jefe) solo la unica o la que remata
 			_ondas(capa, e)
 
