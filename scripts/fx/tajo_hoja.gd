@@ -14,24 +14,27 @@ const T_CLAVADO := 0.09
 const T_VA_HACHA := 0.11
 const GRUESO_MANDOBLE := 0.6
 const GRUESO_HACHA := 0.7
+const _TElem = preload("res://scripts/fx/tajo_elemento.gd")   # (26/12) con el arma imbuida
 
 var cortes: Array = []
 var giro: float = 0.0           # hacia donde mira quien pega (0 = sur)
 var mover_solo: bool = true
+var elem: int = 0               # (26/12) 0 acero; el elemento imbuido (tajo_elemento.gd: 100 = veneno, 8 = Vacio: la raja)
 var _t: float = 0.0
 var _atras: Node2D = null
 var _delante: Node2D = null
 
 
-static func poner(padre: Node, dir: Vector2, los_cortes: Array, espera: float = 0.0) -> Node2D:
+static func poner(padre: Node, dir: Vector2, los_cortes: Array, espera: float = 0.0, el: int = 0) -> Node2D:
 	var n: Node2D = new()
 	n.cortes = los_cortes
 	n.giro = dir.angle() - PI * 0.5
 	n._t = -espera
+	n.elem = el
 	n.z_as_relative = false
 	n.z_index = SueloRoto.Z_SUELO
 	padre.add_child(n)
-	CapaPixel.meter(n, true)
+	CapaPixel.meter(n, el != _TElem.VACIO)   # (26/12) la grieta del Vacio en pixel fino: con el gordo las grietitas se hacen manchas
 	return n
 
 
@@ -55,7 +58,7 @@ func _process(delta: float) -> void:
 	_t += delta * maxf(BarridoAire.ritmo, 0.05)
 	var fin: float = 0.0
 	for c in cortes:
-		fin = maxf(fin, maxf(float(c["t"][-1]), float(c.get("queda", -1.0))) + 0.4)
+		fin = maxf(fin, maxf(float(c["t"][-1]), float(c.get("queda", -1.0))) + (0.6 if elem != 0 else 0.4))
 	if _t > fin:
 		queue_free()
 		return
@@ -65,7 +68,12 @@ func _process(delta: float) -> void:
 
 func _pintar(capa: Node2D) -> void:
 	for c in cortes:
+		if elem == _TElem.VACIO:
+			_TElem.raja(capa, self, c, _t, capa == _atras)
+			continue
 		_corte(capa, c)
+		if elem != 0:
+			_TElem.adornos(capa, self, c, _t, elem, capa == _atras)
 
 
 # El punto del camino en el instante t, a 'k' del filo (0) hacia el puño (1). Vector3: x, y del suelo y alto.
@@ -121,6 +129,8 @@ func _estela(capa: Node2D, c: Dictionary, a: float, b: float, k0: float, grueso:
 	var S: Color = HachaAire.SANGRE
 	var cols: Array = [HachaAire.BLANCO, HachaAire.ACERO, S, S, S] if hacha else [BarridoAire.BLANCO, BarridoAire.BLANCO.lerp(BarridoAire.AIRE, 0.12),
 		BarridoAire.BLANCO.lerp(BarridoAire.AIRE, 0.4), BarridoAire.AIRE]
+	if elem != 0:
+		cols = _TElem.colores(elem, cols.size())
 	for i in n:
 		var s0: float = float(i) / float(n)
 		var s1: float = float(i + 1) / float(n)

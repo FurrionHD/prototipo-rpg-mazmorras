@@ -39,6 +39,8 @@ var _vir: Dictionary = {}   # (25/12) el tiro que se esta pintando, si es un vir
 const LARGO_V := 18.0     # el virote de la ballesta: 5,2 unidades x 3,45
 var giro: float = 0.0
 var mover_solo: bool = true
+var elem: int = 0   # (26/12) el arma imbuida (flecha_elemento.gd)
+const _TFE = preload("res://scripts/fx/flecha_elemento.gd")
 var _t: float = 0.0
 var _atras: Node2D = null
 var _delante: Node2D = null
@@ -224,6 +226,8 @@ func _tiro(capa: Node2D, e: Dictionary, u: float) -> void:
 				BarridoAire.cometa(capa, _p(o), _p(fin), 2.2 * al2 + 0.5, Color(BLANCO, 0.8 * al2))
 			if _mia(capa, fin):
 				_golpe(capa, fin, q2, float(e.get("golpe", 1.6 if modo == "cargado" else 1.0)))
+				if elem != 0:
+					_TFE.golpe(capa, _p(fin), q2, elem, k * 13 + int(fin.x))
 				if modo != "perforante" and q2 < T_CLAVADA and String(e.get("cabeza", "punta")) != "roma":   # clavada en lo que da: la misma flecha, metida un poco
 					_flecha(capa, fin + d * 7.0, d, clampf((T_CLAVADA - q2) / 0.25, 0.0, 1.0))
 
@@ -271,6 +275,8 @@ func _estela(capa: Node2D, o: Vector3, punta: Vector3, d: Vector3, modo: String,
 	var desde: Vector3 = punta - d * minf(largo, (punta - o).length())
 	var ancho: float = 5.0 if modo == "cargado" else (1.6 if modo == "perforante" else 2.6)
 	BarridoAire.cometa(capa, _p(desde), _p(punta - d * LARGO * 0.5), ancho, Color(AIRE, 0.75))
+	if elem != 0:
+		_TFE.estela(capa, _p(punta - d * minf(largo * 4.0, (punta - o).length())), _p(punta - d * LARGO * 0.5), elem, _t, int(o.x * 7.0 + o.y))
 	if modo == "cargado":   # ondas de aire que se abren hacia atras por el camino
 		for k in 3:
 			var c: Vector3 = punta - d * (16.0 + 18.0 * k)
@@ -332,6 +338,8 @@ func _lluvia(capa: Node2D, e: Dictionary, u: float) -> void:
 			if _mia(capa, pos):
 				var atras: Vector3 = _curva(f, maxf(s0 - 0.08, 0.0))
 				BarridoAire.cometa(capa, _p(atras), _p(pos - vel * LARGO * 0.6), 1.8, Color(AIRE, 0.6))
+				if elem != 0:
+					_TFE.estela(capa, _p(_curva(f, maxf(s0 - 0.3, 0.0))), _p(pos - vel * LARGO * 0.6), elem, _t, int(float(f["sale"]) * 1000.0))
 				_flecha(capa, pos, vel)
 		elif q < T + T_CLAVADA:
 			var q2: float = q - T

@@ -102,7 +102,7 @@ def _molinete(f, vueltas):
     for i in (int(f), min(int(f) + 1, fin)):
         p, h = _hoja('dos', 'molinete' if vueltas == 2 else 'molinete_3', i)
         v = min(max(i - mh.ARRANQUE + mh.POR_DIR, 0), 16 * vueltas) // mh.POR_DIR
-        pts.append((p, math.atan2(h[0], h[1]) - v * math.pi / 4, h[2]))
+        pts.append((p, math.atan2(h[0], h[1]), h[2]))   # (26/12, el jefe: 'gira 10 veces mientras el gira 3') la hoja YA viene girada con el cuerpo: no se le resta otra vez
     (p, a, z), (p2, a2, z2) = pts; u = f - int(f)
     a2 = a + (a2 - a + math.pi) % (2 * math.pi) - math.pi   # (24/12) por el camino corto: si no, daba una vuelta entera de golpe (rayas por dentro)
     a, z, p = a + (a2 - a) * u, z + (z2 - z) * u, p + (p2 - p) * u

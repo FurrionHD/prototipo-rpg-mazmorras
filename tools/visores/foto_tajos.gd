@@ -89,7 +89,7 @@ func _gesto(g: Dictionary) -> void:
 				CapaPixel.tinte = Color.WHITE
 				tv.mover_solo = false
 				tajos.append(tv)
-			var t: Node2D = TAJO.poner(sitio, dir, cortes)
+			var t: Node2D = TAJO.poner(sitio, dir, cortes, 0.0, int(OS.get_environment("ELEM")) if OS.get_environment("ELEM") != "" else 0)   # (26/12) el arma imbuida
 			t.mover_solo = false
 			tajos.append(t)
 		if g["suelo"] != null:
@@ -103,6 +103,26 @@ func _gesto(g: Dictionary) -> void:
 			if float(m[2]) > 0.0:
 				f.ancho_fin = m[2]
 			var n: Node2D = SueloRoto.lanzar(_mundo, f, SueloRoto.Tipo[s["tipo"]], 1234)
+			preload("res://scripts/fx/suelo_vacio.gd").color_suelo = Color8(46, 44, 52)   # (26/12) el suelo de los GIF (personaje_prueba_sdf: el fondo)
+			if OS.get_environment("ELEM") != "":   # (26/12) el suelo roto con el arma imbuida
+				preload("res://scripts/fx/suelo_elemento.gd").poner(n, int(OS.get_environment("ELEM")))
+				if s["forma"] == "linea" and OS.get_environment("ELEM") == "8":   # el Vacio: no la grieta gris, la raja al vacio
+					for h in n.get_children():   # lo del elemento va aparte, y el efecto del arma se esconde entero
+						if h.get_script() == preload("res://scripts/fx/suelo_elemento.gd"):
+							h.fuente = n
+							h.top_level = true
+							n.remove_child(h)
+							_mundo.add_child(h)
+							h.global_position = n.global_position
+					n.visible = false
+					if n.get("_aire") is CanvasItem:   # la cuchilla blanca del verdugo vive aparte (en la capa de pixel)
+						(n.get("_aire") as CanvasItem).visible = false
+				elif s["forma"] == "linea":   # la cuchilla y la raja, del color del elemento
+					var tn: Color = preload("res://scripts/fx/tajo_elemento.gd").tono(int(OS.get_environment("ELEM")))
+					n.self_modulate *= tn   # (solo lo suyo: lo del elemento, hijo, va con sus colores)
+					for h in n.get_children():
+						if h is CanvasItem and h.get_script() != preload("res://scripts/fx/suelo_elemento.gd"):
+							h.modulate *= tn
 			n.set_process(false)
 			suelos.append(n)
 		if g.get("marca") != null:   # (22/12, la espada corta) Señalar el hueco: la marca donde atraviesa la X
@@ -140,6 +160,10 @@ func _gesto(g: Dictionary) -> void:
 			sitio_o.position = yo
 			_mundo.add_child(sitio_o)
 			var on: Node2D = ALCANCE.poner(sitio_o, dir, ob)
+			if OS.get_environment("ELEM") != "":   # (26/12) con el arma imbuida, el aire del alcance del color del elemento
+				on.modulate *= preload("res://scripts/fx/tajo_elemento.gd").tono(int(OS.get_environment("ELEM")))
+				if OS.get_environment("ELEM") == "8":   # el Vacio: la raja ya llega al alcance (dos aros no)
+					on.modulate.a = 0.0
 			on.mover_solo = false
 			escudazos.append(on)
 		if g.get("flechas") != null:   # (24/12) las flechas del arco
@@ -153,6 +177,7 @@ func _gesto(g: Dictionary) -> void:
 			sitio_f.position = yo
 			_mundo.add_child(sitio_f)
 			var ff: Node2D = FLECHA.poner(sitio_f, dir, fl)
+			ff.elem = int(OS.get_environment("ELEM")) if OS.get_environment("ELEM") != "" else 0   # (26/12) el arma imbuida
 			ff.mover_solo = false
 			escudazos.append(ff)
 		if g.get("baston_fx") != null:   # (25/12) los del baston: la ruta del cristal y los sitios, a Vector3
