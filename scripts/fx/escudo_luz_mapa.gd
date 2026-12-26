@@ -32,7 +32,7 @@ static func poner(muneco: Node2D, nivel: int) -> void:
 		var base: int = (muneco as CanvasItem).z_index
 		ya._z = [Game.Z_PERSONAJES - 1, mini(base + 1100, RenderingServer.CANVAS_ITEM_Z_MAX)]
 		cuerpo.add_child(ya)
-		CapaPixel.meter(ya, true)
+		CapaPixel.meter(ya)   # (26/12, el jefe) el pixel de los personajes
 		_medir(ya, muneco, cuerpo)
 	ya.fuerza = float(nivel) / 7.0
 

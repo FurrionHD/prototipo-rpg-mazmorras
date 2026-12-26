@@ -11,6 +11,10 @@ import personaje_paleta as paleta
 
 TIER = int(os.environ.get('ARMA_TIER', '0') or 0)
 MEJORAS = int(os.environ.get('ARMA_MEJORAS', '0') or 0)
+# (26/12) MASCARA_ARMA=1: el arma en colores planos (la hoja magenta, lo demas del arma cian) para sacar su capa
+# (personaje_capa_arma.py: la imbuicion del juego, shaders/aura_imbue.gdshader, sobre el muñeco nuevo)
+MASCARA = os.environ.get('MASCARA_ARMA', '') == '1'
+HOJA = ('acero', 'placa', 'hierro_g', 'cristal_b')
 MADERA = ('baston', 'varita', 'arco')
 CRISTAL = {1: [(0.16, 0.40, 0.22), (0.30, 0.66, 0.38), (0.70, 0.95, 0.70)],
            2: None,
@@ -20,7 +24,7 @@ CONOCIDOS = set()   # los 'arma_*' que existen (lo demas se pone con su material
 
 
 def activo():
-    return TIER in (1, 2, 3)
+    return TIER in (1, 2, 3) or MASCARA
 
 
 def clave(arma):
@@ -51,6 +55,11 @@ def materiales(base):
     """Los 'arma_*': una copia de cada material, con los del arma en el color de su tier y mejora."""
     if not activo():
         return {}
+    if MASCARA:
+        plano = lambda c: [c, c, c, c]
+        sal = {'arma_' + k: plano((1.0, 0.0, 1.0) if k in HOJA else (0.0, 1.0, 1.0)) for k in base}
+        CONOCIDOS.update(sal)
+        return sal
     arma = os.environ.get('ARMA_CLAVE', '')
     i, b = TIER - 1, paleta.banda(MEJORAS)
     brillo = MEJORAS / 15.0 * 0.85

@@ -14,11 +14,15 @@ const Rota = preload("res://scripts/fx/vacio/realidad_rota.gd")
 const N := 6
 const JIRONES := 7
 const _TSuj = preload("res://scripts/fx/sujecion.gd")
+const _TCapa = preload("res://scripts/fx/mantos/capa_vacio.gd")
+const _TBri = preload("res://scripts/fx/mantos/brillos_manto.gd")
 
 var cuerpo: Rect2 = Rect2(-10, -44, 20, 46)   # el dibujo entero del cuerpo, en local
 var mira: Vector2 = Vector2.DOWN
 var esquirlas: int = 0
 var despierto: bool = false
+var partes: int = 0       # (26/12) 0 todo; 1 solo la corona; 2 solo la capa
+var por_delante: int = 0  # la capa: 0 como siempre (delante si se ve la espalda); 1 delante; -1 detras
 var fuerza: float = 0.0          # 0..1: sale y se va
 var _des: float = 0.0            # 0..1: lo despierto que esta
 var _t: float = 0.0
@@ -81,9 +85,11 @@ func _process(delta: float) -> void:
 func _dibujar(ci: Node2D, delante: bool) -> void:
 	if fuerza <= 0.02:
 		return
-	if delante == (mira.y < -0.3):
+	# (26/12) partes / por_delante: el muñeco nuevo pinta la capa en el plano de su espalda y la corona aparte
+	if partes != 1 and delante == ((mira.y < -0.3) if por_delante == 0 else por_delante > 0):
 		_capa(ci)
-	_corona(ci, delante)
+	if partes != 2:
+		_corona(ci, delante)
 
 
 # LA CAPA: de los hombros al suelo, en jirones.
@@ -94,8 +100,8 @@ func _capa(ci: Node2D) -> void:
 	var cx: float = cuerpo.get_center().x
 	var y0: float = cuerpo.position.y + h * (0.5 if espalda else 0.56)
 	var largo: float = h * ((0.52 if espalda else 0.44) + 0.1 * _des) * (0.3 + 0.7 * fuerza)
-	var hombro: float = w * (0.3 if espalda else 0.34)
-	var bajo: float = w * ((0.78 if espalda else 1.5) + 0.35 * _des)
+	var hombro: float = w * (0.42 if espalda else 0.46)   # (26/12) mas ancha: el cuerpo nuevo
+	var bajo: float = w * ((1.05 if espalda else 1.7) + 0.35 * _des)
 	var de_lado: bool = absf(mira.normalized().x) > 0.3
 	var vuela := Vector2.ZERO
 	if de_lado:
@@ -121,12 +127,11 @@ func _capa(ci: Node2D) -> void:
 	for q in pts:
 		p2.append(medio + (q - medio) * Vector2(0.62, 0.86))
 	Poligono.relleno(ci, p2, Color(Ab.NOCHE, fuerza))
+	_TCapa.nebulosa(ci, pts, medio, _t, fuerza)
 	_estrellas(ci, pts)
+	_TCapa.destellos(ci, pts, medio, _t, fuerza)
 	# el canto: solo en los jirones, y a trozos (no un borde entero)
-	for i in range(2, pts.size() - 4):
-		var viva: float = sin(_t * 4.0 + i * 1.9)
-		if viva > -0.5 - _des * 0.5:
-			ci.draw_line(pts[i], pts[i].lerp(pts[i + 1], 0.75), Color(Ab.AZUL_VIVO if viva > 0.6 else Ab.VIOLETA, fuerza), 1.0)
+	_TCapa.canto(ci, pts, 1, pts.size() - (4 if not de_lado else 3), _t, fuerza, _des)   # (26/12) entero y con un pulso que corre
 	# las esquirlas que se sueltan de los jirones y suben
 	for i in 6 + int(5.0 * _des):
 		var f: float = fposmod(_t * (0.35 + 0.05 * (i % 4)) + i * 0.37, 1.0)
@@ -145,7 +150,7 @@ func _tela(cx: float, y0: float, x: float, y: float, hombro: float, bajo: float,
 # el paño con el cuerpo quieto
 func _pano(cx: float, y0: float, x: float, y: float, hombro: float, bajo: float, largo: float, vuela: Vector2) -> Vector2:
 	var ancho: float = lerpf(hombro, bajo, pow(y, 0.8))
-	var onda: float = sin(_t * 2.6 + x * 2.2 - y * 2.5) * 2.4 * y
+	var onda: float = (sin(_t * 3.2 + x * 1.4 - y * 6.0) * 3.2 + sin(_t * 1.9 - y * 3.0 + x * 3.0) * 1.4) * y   # (26/12) olas que bajan por la tela
 	var mx: float = mira.normalized().x
 	if absf(mx) > 0.3:   # de lado: un paño que cuelga de la espalda y se va hacia atras y abajo, ancho en la punta
 		var s: float = -signf(mx)
@@ -195,6 +200,8 @@ func _corona(ci: Node2D, delante: bool) -> void:
 		# apuntan hacia arriba y un poco hacia fuera
 		var d: Vector2 = Vector2(cos(a) * 0.4, -1.0).normalized()
 		_punta(ci, _suj.cabeza(p, true), d.rotated(_suj.giro()), alto * fuerza, ancho, e)
+		_TBri.cristal(ci, _suj.cabeza(p, true), d.rotated(_suj.giro()), alto * fuerza, ancho, _t, i, fuerza)
+		_TBri.entre(ci, _suj.cabeza(p, true), _suj.cabeza(c + Vector2(cos(a + TAU / N) * rx, sin(a + TAU / N) * rx * 0.3), true), _t, i, fuerza, Ab.LILA)
 	if delante and _late > 0.0:
 		ci.draw_arc(_suj.cabeza(c, true), rx * (1.0 + 0.6 * (1.0 - _late)), 0.0, TAU, 20, Color(Ab.AZUL_VIVO, _late * 0.8), 1.5)
 

@@ -21,13 +21,17 @@ var _m: MunecoJugador = null
 
 # Una vez por fotograma. Devuelve true si hay muñeco al que agarrarse.
 func seguir(efecto: Node2D, delta: float) -> bool:
-	if _m == null or not is_instance_valid(_m):
-		_m = _TA.muneco_de(efecto)
 	var padre: Node2D = _TA.padre_de(efecto)
-	if _m == null or padre == null:
-		anc = {}
-		return false
-	anc = _TA.de(_m, padre)
+	if padre != null and padre.has_meta(&"anclas"):
+		# (26/12) el muñeco NUEVO (el de los huesos SDF) trae sus anclas ya hechas en el cuerpo, con las mismas claves que _TA.de
+		anc = padre.get_meta(&"anclas")
+	else:
+		if _m == null or not is_instance_valid(_m):
+			_m = _TA.muneco_de(efecto)
+		if _m == null or padre == null:
+			anc = {}
+			return false
+		anc = _TA.de(_m, padre)
 	if anc.is_empty():
 		return false
 	var t: Transform2D = padre.global_transform
