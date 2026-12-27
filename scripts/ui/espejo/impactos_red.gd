@@ -202,10 +202,10 @@ func apuntar_verdadero(victima: Combatant, d: float, que: int) -> void:
 		_float_a_bits(d), que, 0]))
 
 
-func _apuntar_lanza_red(c: Combatant) -> void:
+func _apuntar_lanza_red(c: Combatant, forma: int = 0) -> void:
 	if _pantalla._espejo or not Net.activo:
 		return
-	_impactos_red.append_array(PackedInt32Array([MARCA_LANZA, _esp.atb_red._cod_combatiente(c), 0, 0, 0]))
+	_impactos_red.append_array(PackedInt32Array([MARCA_LANZA, _esp.atb_red._cod_combatiente(c), forma, 0, 0]))
 
 
 # LA ANIMACION QUE PIDE LA HABILIDAD (AbilityData.fx_anim) y SU GESTO viajan igual (12/10, playtest del 11/10: en
@@ -223,7 +223,8 @@ const MARCA_ANIM := -11
 # el basico de un bicho no sale de una AbilityData y pide su animacion por el nombre. Lo vigila test_anims_sueltas.gd.
 const ANIMS_SUELTAS := [&"lanzar_puas",   # las puas de la pasiva de espinas (combat.pasivas_golpe._espinas)
 	&"golpe_6_8", &"golpe_5_8", &"golpe_4_6", &"golem_golpe", &"coloso_golpe", &"mino_hachazo",   # anim_basico
-	&"tentaculos"]   # (13/11) los Tentaculos que cuelgan del Ojo de la tormenta (CombatEnemigos._TCriasCostras._tentaculos_que_cuelgan)
+	&"tentaculos",   # (13/11) los Tentaculos que cuelgan del Ojo de la tormenta (CombatEnemigos._TCriasCostras._tentaculos_que_cuelgan)
+	&"cargar", &"untar"]   # (27/12) personajes nuevos: el gesto de Cargar la municion y de Untar (municion_hab)
 var _ult_anim_red: Dictionary = {}   # codigo del atacante -> [codigo de la animacion, gesto] lo ultimo que se le mando
 
 # El numero de la animacion de un golpe (ver MARCA_ANIM). 'anim_de' es lo que recibe _fx_golpe.
@@ -391,7 +392,7 @@ func _aplicar_impactos_ya(datos: PackedInt32Array) -> void:
 		if ca == MARCA_LANZA:
 			var quien_l: Combatant = _de_codigo(datos[j + 1])
 			if quien_l != null:
-				_pantalla._fx.lanza_hechizo(_pantalla._bloque_de(quien_l))
+				_pantalla._fx.lanza_hechizo(_pantalla._bloque_de(quien_l), datos[j + 2])   # (27/12) y la forma del hechizo
 			j += 5
 			continue
 		if ca == MARCA_DESLIZ:

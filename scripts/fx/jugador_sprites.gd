@@ -32,6 +32,7 @@ class_name JugadorSprites
 const BarbaGen = preload("res://scripts/fx/barba_sprites.gd")
 const BocaGen = preload("res://scripts/fx/boca_sprites.gd")
 const GorroGen = preload("res://scripts/fx/gorro_sprites.gd")
+const CapasSdf = preload("res://scripts/fx/capas_sdf.gd")   # (27/12) los personajes nuevos
 
 # LAS CAPAS, DE ABAJO ARRIBA. El orden de esta lista es el orden de apilado por defecto; la
 # profundidad fina (que el escudo se vaya detras del cuerpo al mirar al este) NO se decide aqui sino
@@ -320,6 +321,8 @@ const Z_ARMADURA_MANOS_DETRAS := 2
 const BARBA_NPC := "barba_npc"
 
 static func capas_de(pj: PersonajeData) -> Array:
+	if CapasSdf.hay():   # (27/12) los personajes nuevos (capas_sdf.gd), con su interruptor
+		return CapasSdf.capas_de(pj)
 	var out: Array = []
 	for c in CAPAS:
 		var g = c["gen"]

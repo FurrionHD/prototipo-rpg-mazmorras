@@ -16,6 +16,7 @@ var _pantalla: Pantalla = null
 
 # LOS TEMAS (03/12): cada cosa en su archivo de scripts/ui/magia/. LO NUEVO VA EN SU TEMA, no aqui.
 const _TCanto = preload("res://scripts/ui/magia/canto.gd")
+const _TGestosSdf = preload("res://scripts/fx/gestos_sdf.gd")   # (27/12) el gesto de lanzar por la forma del hechizo
 var canto: _TCanto   # el canto
 const _TDisparoMagia = preload("res://scripts/ui/magia/disparo_magia.gd")
 var disparo_magia: _TDisparoMagia   # el disparo
@@ -331,8 +332,9 @@ func _resolver_hechizo(spell: SpellData, obj: Combatant) -> Array:
 	# EL GESTO DE LANZAR (27/09): los golpes de este conjuro los hace el cuerpo con la floritura de la varita o el
 	# conjuro del baston, no con el golpe de su arma. Aqui y al espejo, delante de los golpes.
 	if _pantalla._fx != null:
-		_pantalla._fx.lanza_hechizo(_pantalla._bloque_de(_lanza()))
-		_pantalla.espejo.impactos_red._apuntar_lanza_red(_lanza())
+		var forma_l: int = _TGestosSdf.forma_lanzar(spell)   # (27/12) el gesto de su forma (gestos_sdf.gd)
+		_pantalla._fx.lanza_hechizo(_pantalla._bloque_de(_lanza()), forma_l)
+		_pantalla.espejo.impactos_red._apuntar_lanza_red(_lanza(), forma_l)
 	# EN EL MAPA, lo que tape su huella en el sitio que se apunto al empezar: le da a quien este AHI ahora
 	# (si se han ido, mala suerte). Sin nadie dentro, se pierde contra el suelo (el mana ya esta pagado).
 	var punto = (_pantalla._casteos.get(_lanza(), {}) as Dictionary).get("punto") if _lanzador == null else _punto_lanzador

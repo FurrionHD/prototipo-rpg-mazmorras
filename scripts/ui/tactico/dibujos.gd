@@ -11,6 +11,8 @@ var _tm:
 	get: return _pantalla.turno_mapa
 
 
+const _TEfectosSdf = preload("res://scripts/fx/efectos_sdf.gd")   # (27/12) los efectos nuevos tapan los viejos
+
 func _init(pantalla: Pantalla) -> void:
 	_pantalla = pantalla
 
@@ -298,6 +300,9 @@ func _dibujo_mapa(ev: Dictionary, vuelo: float) -> void:
 	# (18/11) LA COSTRA DE SANGRE CHORREA con el agua (el Coagulo y la Madre de las simas), pegue quien pegue.
 	_tm.pixel_bichos._chupasimas_recibe(arena, ev, v, vuelo, ritmo)
 	var semilla: int = (int(ev.get("semilla", 1)) ^ (int(ev.get("pos_tanda", 0)) * 7919)) | 1
+	# (27/12) LOS PERSONAJES NUEVOS: si sus efectos nuevos ya pintan este golpe (efectos_sdf.gd, los lanza su gesto), el viejo no.
+	if a != null and _pantalla._aliados.has(a) and _TEfectosSdf.tapa_golpes(_tm.cuerpo_de(a)) and estilo < CombatFX.Estilo.CURACION_LUZ:
+		return
 	if _TVacio.en_cuerpo(arena, _tm, ev, a, v, vuelo, ritmo):   # (13/12) un arma con el Vacío puesto
 		return
 	# LOS DEL SLIME PROFUNDO (07/10): el pinchazo de la anemona, del slime (a) a quien le pega (v); el destello helado,

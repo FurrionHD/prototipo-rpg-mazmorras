@@ -18,6 +18,11 @@ const CONTORNO := Color(0.16, 0.06, 0.04)   # el borde oscuro, UNA vez y por fue
 var alto: float = 0.0
 var lado_suelo := Vector2(1.0, 0.0)        # el brazo de lado a lado, ya en pantalla
 var _t: float = 0.0
+# (27/12, el jefe: "que desaparezca y luego le aparezca al enemigo al terminar la animacion")
+var fin: float = -1.0                      # la del AIRE: a este tiempo se apaga (T_SALE) y se va
+var quien: Combatant = null                # la PEGADA al enemigo: se va cuando se le acaba el Hueco señalado
+const T_SALE := 0.25
+const META_PEGADA := &"marca_hueco"
 
 
 static func poner(padre: Node, sitio: Vector2, a: float, dir: Vector2 = Vector2.DOWN) -> Node2D:
@@ -34,8 +39,28 @@ static func poner(padre: Node, sitio: Vector2, a: float, dir: Vector2 = Vector2.
 	return n
 
 
+# LA X SOBRE EL ENEMIGO: sale a 'tras' segundos (al acabar el gesto), cuelga de su cuerpo (le sigue) y se queda
+# mientras le dure el Hueco señalado. Una por enemigo: la nueva quita la vieja.
+static func pegar(cuerpo: Node2D, c: Combatant, a: float, dir: Vector2, tras: float) -> Node2D:
+	var vieja = cuerpo.get_meta(META_PEGADA) if cuerpo.has_meta(META_PEGADA) else null
+	if vieja is Node and is_instance_valid(vieja):
+		(vieja as Node).queue_free()
+	var n: Node2D = poner(cuerpo, Vector2.ZERO, a, dir)
+	n._t = -tras
+	n.quien = c
+	cuerpo.set_meta(META_PEGADA, n)
+	return n
+
+
 func _process(delta: float) -> void:
-	_t += delta
+	_t += delta * maxf(BarridoAire.ritmo, 0.05)
+	if fin >= 0.0 and _t > fin + T_SALE:
+		queue_free()
+		return
+	if quien != null and _t >= 0.0:
+		if not is_instance_valid(quien) or not quien.is_alive() or quien.get_status(StatusEffects.Id.HUECO_SENALADO) == null:
+			queue_free()
+			return
 	queue_redraw()
 
 
@@ -46,6 +71,11 @@ func _draw() -> void:
 	var c := Vector2(0.0, -alto)
 	var lado: float = LADO * lerpf(2.2, 1.0, ease(e, 0.4)) * (1.0 + 0.08 * sin(_t * 9.0) * e)
 	var col: Color = Color.WHITE.lerp(COLOR, e)
+	var sale: float = clampf((_t - fin) / T_SALE, 0.0, 1.0) if fin >= 0.0 else 0.0
+	if sale > 0.0:   # la del aire se apaga encogiendo
+		lado *= 1.0 - 0.6 * sale
+		col.a = 1.0 - sale
+		e *= 1.0 - sale
 	if e < 1.0:   # el golpe al atravesarla
 		BarridoAire.destello(self, c, 16.0 * (1.0 - e) + 4.0, Color(Color.WHITE, 1.0 - e), 0.4)
 	for pasada in 2:   # primero el contorno (mas gordo), luego la X encima

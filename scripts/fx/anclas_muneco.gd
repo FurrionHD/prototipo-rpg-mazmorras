@@ -40,8 +40,8 @@ static func de(m: MunecoJugador, padre: Node2D) -> Dictionary:
 		return {}
 	var anim: String = m.anim_actual()
 	var d: int = m._dir_de(anim)
-	var a: Dictionary = _puntos(m, m._esqueleto_de(m._base_de(anim), m._marco_actual(), d))
-	var q: Dictionary = _puntos(m, m._esqueleto_de("idle", 0, d))
+	var a: Dictionary = _puntos_de(m, anim, m._marco_actual(), d)
+	var q: Dictionary = _puntos_de(m, "idle_%d" % d, 0, d)
 	var t: Transform2D = m.transform if m.get_parent() == padre else padre.global_transform.affine_inverse() * m.global_transform
 	if m == padre:
 		t = Transform2D.IDENTITY
@@ -62,6 +62,18 @@ static func _caja(t: Transform2D, q: Dictionary) -> Rect2:
 	var w: float = float(q["radio"].x) * 2.3
 	var r := Rect2(q["cabeza"].x - w * 0.5, arriba, w, PoseJugador.PIES_BAJO_NODO - arriba)
 	return Rect2(t * r.position, r.size * t.get_scale().abs())
+
+
+# (27/12) Con los personajes nuevos, del esqueleto que saca el horno (capas_sdf.gd); si no, del viejo.
+static func _puntos_de(m: MunecoJugador, anim: String, marco: int, d: int) -> Dictionary:
+	var cfg: String = JugadorSprites.CapasSdf.config_del_muneco(m)
+	if cfg != "":
+		var e: Dictionary = JugadorSprites.CapasSdf.puntos(cfg, anim, marco)
+		if not e.is_empty():
+			var v := func(k: String) -> Vector2: return Vector2(e[k].x, e[k].y)
+			return {"cabeza": v.call("cabeza"), "radio": e["radio_cabeza"], "cuello": v.call("cuello"),
+				"izq": v.call("hombro_izq"), "der": v.call("hombro_der")}
+	return _puntos(m, m._esqueleto_de(m._base_de(anim), marco, d))
 
 
 static func _puntos(m: MunecoJugador, esq: Dictionary) -> Dictionary:

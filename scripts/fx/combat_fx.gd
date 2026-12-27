@@ -56,6 +56,7 @@ var _dir_gesto: Dictionary = {}
 
 # LOS TEMAS (03/12): cada cosa en su archivo de scripts/fx/fx_combate/. LO NUEVO VA EN SU TEMA, no aqui.
 const _TEstadosFx = preload("res://scripts/fx/fx_combate/estados_fx.gd")
+const _TGestosSdf = preload("res://scripts/fx/gestos_sdf.gd")   # (27/12) el golpe de los gestos nuevos
 var estados_fx: _TEstadosFx = _TEstadosFx.new(self)   # iconos de estado y emisores
 const _TBarrasFx = preload("res://scripts/fx/fx_combate/barras_fx.gd")
 var barras_fx: _TBarrasFx = _TBarrasFx.new(self)   # barras
@@ -378,7 +379,7 @@ func encolar(b_atacante: Dictionary, b_victima: Dictionary, dmg: float, crit: bo
 		# QUE ANIMACION pide (vacio = su gesto de atacar de siempre). Ver AbilityData.fx_anim. Las del
 		# JUGADOR en el mapa salen de su estilo (ANIM_CUERPO_MAPA): asi el espejo, que recibe el estilo en
 		# el paquete de impactos, pone al cuerpo la misma sin que viaje nada mas.
-		"anim": anim if anim != &"" else (&"lanzar" if is_same(b_atacante, _lanza_bloque) else _anim_mapa(estilo)),
+		"anim": anim if anim != &"" else (_anim_lanzar() if is_same(b_atacante, _lanza_bloque) else _anim_mapa(estilo)),
 		# EL SUELO QUE SE ROMPE: el golpe llega cuando la rotura alcanza a esta victima (ver
 		# arrancar_cola), y su dibujo de siempre no sale -- el dibujo ES el suelo.
 		"retraso_suelo": retraso_suelo,
@@ -410,10 +411,18 @@ func encolar(b_atacante: Dictionary, b_victima: Dictionary, dmg: float, crit: bo
 # (combat_magia) y al espejo le llega en el paquete de impactos (CombatEspejo.MARCA_LANZA). Se suelta al
 # arrancar la cola.
 var _lanza_bloque = null
+var _lanza_forma: int = 0   # (27/12) gestos_sdf.FORMAS_LANZAR: con los personajes nuevos, el gesto de la forma del hechizo
 
-func lanza_hechizo(bloque: Dictionary) -> void:
+func lanza_hechizo(bloque: Dictionary, forma: int = 0) -> void:
 	if rect_en_mapa.is_valid() and not bloque.is_empty():
 		_lanza_bloque = bloque
+		_lanza_forma = forma
+
+
+func _anim_lanzar() -> StringName:
+	if _lanza_forma > 0 and _TGestosSdf.CapasSdf.hay():
+		return StringName("lanzar_" + _TGestosSdf.FORMAS_LANZAR[clampi(_lanza_forma, 1, _TGestosSdf.FORMAS_LANZAR.size() - 1)])
+	return &"lanzar"
 
 
 # LA ANIMACION DEL CUERPO de un estilo en el mapa. Las puñaladas de DESAPARECER son un DAGA_CORTE como el
@@ -490,7 +499,7 @@ func arrancar_cola() -> float:
 			if a_ev in ANIM_REPITE_MAPA:
 				# Lo que cuenta es lo que tarda en tocar la que SIGUE (la finta sigue a pinchazos).
 				var a_sig_ev: String = String(ANIM_SIGUIENTE_MAPA.get(a_ev, a_ev))
-				minimo = maxf(minimo, float(IMPACTO_ANIM_MAPA.get(a_sig_ev, 0.0)) + T_RESPIRO_REPITE)
+				minimo = maxf(minimo, float(_TGestosSdf.impacto_o(a_sig_ev, IMPACTO_ANIM_MAPA.get(a_sig_ev, 0.0))) + T_RESPIRO_REPITE)
 		# (26/11) UNA ACCION CON DOS GESTOS (el Avance cubierto: rodelazo y estocada): el golpe que trae OTRA animacion
 		# tambien tiene que dejarla tocar, o el daño sale antes de que llegue la hoja.
 		var a_prim: Dictionary = {}   # bloque que pega -> la animacion de su primer golpe
@@ -501,7 +510,7 @@ func arrancar_cola() -> float:
 			if not a_prim.has(ev["ba"]):
 				a_prim[ev["ba"]] = a_ev2
 			elif a_ev2 != String(a_prim[ev["ba"]]):
-				minimo = maxf(minimo, float(IMPACTO_ANIM_MAPA.get(a_ev2, 0.0)) + T_RESPIRO_REPITE)
+				minimo = maxf(minimo, float(_TGestosSdf.impacto_o(a_ev2, IMPACTO_ANIM_MAPA.get(a_ev2, 0.0))) + T_RESPIRO_REPITE)
 		if minimo > paso:
 			paso = minimo
 			extra = paso * float(n_tandas - 1)

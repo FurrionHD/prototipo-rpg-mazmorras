@@ -211,7 +211,8 @@ def uno(arma, tier, solo_anims=None):
             continue
         n, fn = pj.ANIMS[anim]
         poses = [fn(pj.instante(anim, i)) for i in range(n)]
-        ms = lam.MS.get(arma + ':' + anim, lam.MS.get(anim, 100))
+        tabla = dict(lam.MS, **pj.habilidades.MS)   # (27/12) la MISMA velocidad que los GIF (personaje_laminas.py)
+        ms = tabla.get(arma + ':' + anim, tabla.get(anim, 110))
         for d in range(DIRS):
             ids = []
             for p in poses:

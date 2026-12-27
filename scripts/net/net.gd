@@ -246,7 +246,8 @@ const MAX_CONEXIONES := 32
 #   91 = (16/12) cada envio de pasos dice de que sitio es (net_mover._pasos), y soltar equipo al suelo (suelo_equipo.soltar).
 #   92 = (17/12) las escaleras se ven desde fuera (net_escaleras._se_mete) y _pedir_salir dice si se va andando.
 #   93 = (17/12) la huella lleva sus anillos (huellas_red, 20 numeros) y los numeros del aliado su ataque (instantanea, campo 9).
-const PROTOCOLO := 93
+#   94 = (27/12) personajes nuevos: la marca de lanzar lleva la forma del hechizo (gestos_sdf) y Cargar/Untar su gesto (ANIMS_SUELTAS).
+const PROTOCOLO := 94
 
 # Cuanto espera el cliente una respuesta al saludo antes de dar por hecho que no se entienden.
 const _PLAZO_SALUDO := 5.0

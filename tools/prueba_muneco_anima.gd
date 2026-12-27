@@ -50,7 +50,7 @@ func _correr() -> void:
 	var avisos: Array = [0]
 	mu.finished.connect(func() -> void: avisos[0] += 1)
 	var golpe: String = ""
-	for c in ["golpe_2m_0", "tajo_espada_0", "estocada_larga_0", "floritura_0"]:
+	for c in ["golpe_2m_0", "tajo_espada_0", "estocada_larga_0", "floritura_0", "atacar_0"]:   # (27/12) atacar: los personajes nuevos
 		if SpriteLienzo.asegurar_anim((mu._capas[0]["nodo"] as AnimatedSprite2D).sprite_frames, c):
 			golpe = c
 			break

@@ -225,13 +225,15 @@ func montar(pj: PersonajeData) -> void:
 		var s := AnimatedSprite2D.new()
 		s.sprite_frames = c["frames"]
 		s.centered = false
-		s.offset = PoseJugador.offset_sprite(1.0)
+		s.offset = c.get("offset", PoseJugador.offset_sprite(1.0))   # (27/12) las capas nuevas: su lienzo es de 128
 		s.scale = Vector2.ONE * PoseJugador.escala_sprite()
 		# El sprite se dibuja a 1 celda = 1 pixel y este nodo lo AMPLIA. Sin NEAREST el escalado lo
 		# interpola y el pixel-art sale borroso -- la misma nota que lleva enemy.gd.
 		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		s.z_as_relative = true
 		s.material = _material(bool(c.get("tinte", true)), c.get("paleta", null))
+		if String(c["clave"]).begins_with("sdf/"):   # (27/12) los personajes nuevos: pixeles siempre iguales a cualquier zoom
+			(s.material as ShaderMaterial).set_shader_parameter("nitido", true)
 		add_child(s)
 		var cap := {"clave": c["clave"], "ranura": c["ranura"], "ancla": c["ancla"],
 			"tinte": bool(c.get("tinte", true)),
@@ -282,7 +284,7 @@ var _mat_aura_filo: ShaderMaterial = null   # el arma del prismatico (arcoiris e
 # que se clavan en la silueta del cuerpo fotograma a fotograma.
 func capa_nodo(clave: String) -> AnimatedSprite2D:
 	for c in _capas:
-		if String(c["clave"]) == clave and is_instance_valid(c["nodo"]):
+		if (String(c["clave"]) == clave or String(c["clave"]).ends_with("/" + clave)) and is_instance_valid(c["nodo"]):   # (27/12) "sdf/<config>/cuerpo"
 			return c["nodo"]
 	return null
 
@@ -600,6 +602,12 @@ func _recolocar_cara(i: int) -> void:
 		_cara.visible = false
 		return
 	_cara.visible = true
+	var cs: Dictionary = JugadorSprites.CapasSdf.cara(self, d, float(CARA_DIRS[d]))   # (27/12) los personajes nuevos
+	if not cs.is_empty():
+		_cara.position = cs["pos"] + Vector2(0.0, (cs["radio"] as Vector2).y * CARA_BAJA)
+		_cara.scale = Vector2.ONE * (minf(cs["radio"].x, cs["radio"].y) * 2.0 * CARA_DE_LA_CABEZA
+			/ maxf(1.0, float(maxi(_cara.texture.get_width(), _cara.texture.get_height()))))
+		return
 	var esq: Dictionary = _esqueleto_de(_base_de(_anim), i, d)
 	var r: float = PoseJugador._TMontajeEsqueleto.CABEZA_R
 	# El punto de la cara va adelantado (ver CARA_DIRS) EN EL SISTEMA DEL CUERPO, o sea sobre el eje
@@ -636,6 +644,9 @@ func _recolocar_cara(i: int) -> void:
 func punto_mano(izquierda: bool = false) -> Vector2:
 	if _anim == "":
 		return Vector2.INF
+	var pm: Vector2 = JugadorSprites.CapasSdf.punto_mano(self, izquierda)   # (27/12) los personajes nuevos
+	if pm != Vector2.INF:
+		return pm
 	var esq: Dictionary = _esqueleto_de(_base_de(_anim), _marco_actual(), _dir_de(_anim))
 	var p: Vector3 = esq["puntos"][PoseJugador._TProyeccion.P_EMPUNADURA_IZQ if izquierda else PoseJugador._TProyeccion.P_EMPUNADURA_DER]
 	var pos: Vector2 = PoseJugador._TProyeccion.proyectar(esq, p, Vector3.ZERO, {"z_torsion": p.z})["pos"]
@@ -820,6 +831,8 @@ func _variante_defensa() -> String:
 
 
 func _con_su_guardia(nombre: String) -> String:
+	if JugadorSprites.CapasSdf.es_gesto_nuevo(self, nombre):   # (27/12) un gesto de los personajes nuevos: tal cual
+		return nombre
 	# 'defensa_N' (el gesto) y, con la postura puesta, la guardia quieta: la defensa de su combinacion.
 	var trozos: PackedStringArray = nombre.rsplit("_", true, 1)
 	if trozos.size() == 2 and trozos[1].is_valid_int() and (trozos[0] == "defensa"
@@ -923,6 +936,8 @@ func _aplicar_anim(nombre: String, reinicia: bool) -> void:
 func _que_anim(sf: SpriteFrames, nombre: String) -> String:
 	if sf == null:
 		return ""
+	if sf.has_meta(JugadorSprites.CapasSdf.META):   # (27/12) las capas nuevas: sus nombres (capas_sdf.gd)
+		return JugadorSprites.CapasSdf.que_anim(sf, nombre)
 	# asegurar_anim y no has_animation: las hojas del jugador son PEREZOSAS (cada animacion se monta la primera vez
 	# que se pide, ver SpriteLienzo.cargar_horneado). Este es EL sitio por donde pasa toda animacion del muñeco.
 	if SpriteLienzo.asegurar_anim(sf, nombre):
