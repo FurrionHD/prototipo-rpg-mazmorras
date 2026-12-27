@@ -269,6 +269,9 @@ def render(mo, L, dir_i):
     return pintar(mo, L, dir_i, t, hi, mats, grupos, n, ao)
 
 
+CAPTURA = None   # (26/12) si es una lista, pintar() deja en ella el material de cada pixel
+
+
 def pintar(mo, L, dir_i, t, hi, mats, grupos, n, ao, sub=None):
     """De lo que han dado los rayos (t = recorrido de cada uno; hi = los que tocan, y de esos su material, grupo, normal y
     oclusion) a la imagen. Lo usan el motor en CPU y el de la GPU: el dibujo sale de AQUI en los dos. 'sub' es quien pinta
@@ -307,6 +310,7 @@ def pintar(mo, L, dir_i, t, hi, mats, grupos, n, ao, sub=None):
     matmap = np.full(H * W, -1); matmap[hi] = mats
     grpmap = np.full(H * W, -1); grpmap[hi] = grupos; grpmap = grpmap.reshape(H, W)
     img = img.reshape(H, W, 4); prof = prof.reshape(H, W); matmap = matmap.reshape(H, W)
+    if CAPTURA is not None: CAPTURA.append((matmap.copy(), prof.copy()))   # (26/12) el horno por capas (personaje_horno_capas.py)
     brilla = np.isin(matmap, [mo.nombres.index(b) for b in mo.brillan if b in mo.nombres])
     sal = img.copy()
     opaco = img[:, :, 3] > 0

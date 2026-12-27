@@ -30,7 +30,7 @@ TIPO = torch.float64 if os.environ.get('HORNO_EXACTO') else torch.float32
 # deja sitio a las tablas del lote: lo reservado de verdad se mide con gpu_comparar.)
 MEMORIA = float(os.environ.get('HORNO_GB', 4.5)) * 1e9
 # Fotogramas por lote. Mas = menos operaciones sueltas por fotograma, pero mas rayos que partir en tandas.
-LOTE = int(os.environ.get('HORNO_LOTE', 64))
+LOTE = int(os.environ.get('HORNO_LOTE', 512))   # (26/12) de 64 a 512: el gasto fijo de cada paso del rayo se reparte (2,5 veces mas rapido)
 # EL TOPE DE DE VERDAD (05/11, el jefe: tiene 8 GB, que no pase de 6): si se llega, salta error de memoria y el lote se parte.
 TOPE_GB = float(os.environ.get('HORNO_TOPE_GB', 6))
 if torch.cuda.is_available():
@@ -255,7 +255,7 @@ def _distancias(lo, x, y, z, fs):
         sgp.cintas(lo, D, qx, qy, qz, fs, _ten)
     if lo.raros:
         # Con numpy. (Los rayos de relleno tambien, pero no se miran.)
-        sgp.raros(lo, D, qx, qy, qz, fs, _ten)   # (21/12: todo el lote a la vez, y solo donde esta la pieza)
+        (sgp if os.environ.get('REJILLA') == '0' else __import__('sdf_gpu_rejilla')).raros(lo, D, qx, qy, qz, fs, _ten)   # (26/12) en rejilla 3D
     return D
 
 
@@ -362,16 +362,44 @@ def _marchar(lo):
     toca = torch.zeros(N, device=DISPOSITIVO, dtype=torch.bool)
     vivos = torch.arange(N, device=DISPOSITIVO)
     limite = mo.lejos * 2.1
-    for _ in range(160):
+    if os.environ.get('CONO') != '0':   # (26/12) el paso grueso: fuera el fondo, y cada rayo sale cerca (sdf_gpu_cono.py)
+        r = __import__('sdf_gpu_cono').entrada(lo, O, Fv, limite)
+        if r is not None:
+            vivos, t[r[0]] = r[0], r[1]
+    pasos, crece = int(os.environ.get('PASOS', 160)), float(os.environ.get('PASO_CRECE', 0.0))
+    omega = float(os.environ.get('OMEGA', 1.0))
+    if omega > 1.0:
+        w_ray = torch.full((N,), omega, device=DISPOSITIVO, dtype=TIPO)
+        s_prev = torch.zeros(N, device=DISPOSITIVO, dtype=TIPO); r_prev = torch.zeros(N, device=DISPOSITIVO, dtype=TIPO)
+    for paso in range(pasos):
         if len(vivos) == 0: break
         fi = fi_todo[vivos]
         P = _a_local(lo, O[px_todo[vivos]] + t[vivos, None] * Fv, fi)
         d = _en_tandas(lo, P, fi)
+        if omega > 1.0:   # (26/12) SPHERE TRACING ACELERADO (Keinert 2014): paso omega*d; si la esfera de aqui y la de antes
+            # no se tocan, se ha podido saltar algo: vuelve atras y ese rayo sigue con el paso normal
+            sp = s_prev[vivos]; rp = r_prev[vivos]
+            mal = (sp > 0) & (d + rp < sp)
+            if mal.any():
+                v_mal = vivos[mal]
+                t[v_mal] -= sp[mal]; w_ray[v_mal] = 1.0
+                t[v_mal] += torch.clamp(rp[mal] * 0.8, min=0.02); s_prev[v_mal] = 0.0
+                d = torch.where(mal, torch.full_like(d, 1e9), d)
         hit = d < 0.02
         toca[vivos[hit]] = True
         sigue = vivos[~hit]
-        t[sigue] += torch.clamp(d[~hit] * 0.8, min=0.02)
+        if omega > 1.0:
+            ok = d[~hit] < 1e8
+            sg = sigue[ok]; dd = d[~hit][ok]
+            paso_r = torch.clamp(dd * 0.8 * w_ray[sg], min=0.02 * (1.0 + crece * paso))
+            t[sg] += paso_r; s_prev[sg] = paso_r; r_prev[sg] = dd * 0.8
+        else:
+            t[sigue] += torch.clamp(d[~hit] * 0.8, min=0.02 * (1.0 + crece * paso))   # (26/12) PASO_CRECE: los que rozan, mas deprisa
         vivos = sigue[~(t[sigue] > limite)]
+    if len(vivos) and pasos < 160:   # (26/12) los que se quedan rozando al acabar las vueltas: si estan casi, tocan
+        fi = fi_todo[vivos]
+        d = _en_tandas(lo, _a_local(lo, O[px_todo[vivos]] + t[vivos, None] * Fv, fi), fi)
+        toca[vivos[d < float(os.environ.get('RESCATE', 0.15))]] = True
     # LOS QUE TOCAN: material, grupo, normal y oclusion, como en render.
     hi = torch.where(toca)[0]
     if len(hi):

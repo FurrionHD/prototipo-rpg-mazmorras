@@ -7,7 +7,7 @@
 import os
 import sdf_gpu
 
-LOTE = int(os.environ.get('HORNO_LOTE', 64))
+LOTE = int(os.environ.get('HORNO_LOTE', 512))   # (26/12) de 64 a 512: el gasto fijo de cada paso del rayo se reparte (2,5 veces mas rapido)
 
 
 def fotogramas(trabajos):
