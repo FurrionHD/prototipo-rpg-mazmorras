@@ -13,6 +13,7 @@
 extends Control
 
 const _Caracol := preload("res://scripts/ui/viaje/caracol_plaza.gd")   # por donde pisan al bajar
+const _Sdf = preload("res://scripts/ui/encargos/expedicion_sdf.gd")   # (29/12) los gestos de los personajes nuevos
 const ARTE := "res://assets/sprites/expedicion/%s.png"
 const VISTA := Vector2(320, 180)          # lo que se ve como minimo, en pixeles de arte
 
@@ -297,7 +298,8 @@ func _colocar(a: Dictionary, pies: Vector2, anim: String) -> void:
 	caja.position = pies.round() + Vector2(-70, -110)
 	caja.size = Vector2(140, 130)
 	mu.position = Vector2(70, 110) - Vector2(0, PoseJugador.PIES_BAJO_NODO * mu.scale.y)
-	mu.animar(anim)
+	if anim != "":
+		mu.animar(anim)
 
 
 func _en_el_tablon(a: Dictionary) -> void:
@@ -313,6 +315,9 @@ func _en_el_tablon(a: Dictionary) -> void:
 	elif i > 0:
 		# los demas le miran cuando se vuelve con el papel
 		_colocar(a, pies, "idle_%d" % (NORTE if _t < SE_VUELVE + 0.08 * i else (2 if pies.x < PUESTOS[0].x else 6)))
+	elif _Sdf.nuevo(mu):
+		_colocar(a, pies, "")
+		_Sdf.gesto_lider(mu, _t, LLEGAN, ARRANCA, SE_VUELVE)
 	elif _t < ARRANCA - 0.2:
 		_colocar(a, pies, "idle_%d" % NORTE)
 	elif _t < SE_VUELVE:
@@ -409,6 +414,9 @@ func _dibujar_papel_arrancado() -> void:
 	if d < 0.0:
 		return
 	var clavado: Vector2 = TABLON + HUECO
+	if not _gente.is_empty() and _Sdf.nuevo(_gente[0]["mu"]):
+		_Sdf.virutas(_delante, d, clavado)
+		return
 	var mano: Vector2 = PUESTOS[0] + Vector2(-8, -23)     # sujeto delante del pecho, enseñandolo
 	var u: float = clampf(d / (SE_VUELVE - ARRANCA), 0.0, 1.0)
 	u = u * u * (3.0 - 2.0 * u)

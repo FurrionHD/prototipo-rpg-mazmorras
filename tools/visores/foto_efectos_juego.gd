@@ -10,7 +10,7 @@ extends Node2D
 const CapasSdf = preload("res://scripts/fx/capas_sdf.gd")
 const EfectosSdf = preload("res://scripts/fx/efectos_sdf.gd")
 const CARPETA := "res://tools/salida/sdf/juego_prueba/"
-const LADO := 200          # pixeles de cada foto (escala del juego x2 al guardar)
+var LADO := 200          # pixeles de cada foto (escala del juego x2 al guardar)
 const FOTOS := 10
 const PASO := 0.11         # segundos entre fotos
 
@@ -18,6 +18,8 @@ var _vista: SubViewport
 
 
 func _ready() -> void:
+	if OS.get_environment("CASO").begins_with("desgarro"):   # (29/12) el hacha vuela 149-190: foto mas grande
+		LADO = 460
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(CARPETA))
 	_vista = SubViewport.new()
 	_vista.size = Vector2i(LADO, LADO)
@@ -40,6 +42,8 @@ func _ready() -> void:
 		["perforante", "arco", "", "perforante", 2, 0],
 		["h_alzar", "baston", "", "h_alzar", 1, 0],
 		["senalar", "espada_corta", "", "senalar", 1, 0, 0.27],
+		["desgarro", "hacha_grande", "", "desgarro", 2, 0, 0.17],
+		["desgarro_sur", "hacha_grande", "", "desgarro", 1, 0, 0.17],
 	]
 	for c in casos:
 		if solo != "" and c[0] != solo:
@@ -66,7 +70,7 @@ func _caso(nombre: String, arma: String, off: String, gesto: String, d: int, ele
 	var cfg: String = CapasSdf.config_del_muneco(m)
 	await get_tree().process_frame
 	m.animar("%s_%d" % [gesto, d])
-	var dura: float = EfectosSdf.lanzar(_vista, null, cfg, gesto, m.position + Vector2(0.0, PoseJugador.PIES_BAJO_NODO), d, elem)
+	var dura: float = EfectosSdf.lanzar(_vista, m if gesto.begins_with("desgarro") else null, cfg, gesto, m.position + Vector2(0.0, PoseJugador.PIES_BAJO_NODO), d, elem)
 	print("caso ", nombre, " config ", cfg, " anim ", m.anim_actual(), " efectos ", dura)
 	var tira := Image.create(LADO * FOTOS, LADO, false, Image.FORMAT_RGBA8)
 	for i in FOTOS:

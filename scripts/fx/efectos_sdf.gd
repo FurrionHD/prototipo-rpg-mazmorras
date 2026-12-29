@@ -21,6 +21,7 @@ const BASTON := preload("res://scripts/fx/baston_sdf.gd")
 const PREPARAR := preload("res://scripts/fx/preparar_sdf.gd")
 const ALCANCE := preload("res://scripts/fx/alcance_sdf.gd")
 const MARCA := preload("res://scripts/fx/marca_hueco.gd")
+const DESGARRO := preload("res://scripts/fx/desgarro_cuerda.gd")   # (29/12) el hacha que vuela con su cuerda
 
 const ARCHIVO := "efectos.json"
 # Hacia donde mira cada direccion del horno (la misma tabla que el visor de los GIF).
@@ -131,6 +132,10 @@ static func lanzar(padre: Node, cuerpo: Node2D, cfg: String, gesto: String, pies
 		var mz: Node2D = MAZA_FX.poner(_sitio(padre, pies), dir, mf)
 		mz.elem = elem
 		hechos.append(mz)
+	if DESGARRO.VUELO.has(gesto):   # (29/12) el Desgarro: el hacha vuela con su cuerda (en vez del gancho viejo)
+		var dz: Node2D = DESGARRO.poner(_sitio(padre, pies), cuerpo, gesto, d, dir)
+		if dz != null:
+			hechos.append(dz)
 	if g.get("marca") != null:   # Señalar el hueco: la X donde la atraviesa la estocada (marca_hueco.gd; no se borra sola)
 		var mk: Array = g["marca"]["p"]
 		var off: Vector2 = Vector2(mk[0], mk[1]).rotated(dir.angle() - PI * 0.5)

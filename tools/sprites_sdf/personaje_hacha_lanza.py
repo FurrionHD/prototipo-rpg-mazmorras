@@ -82,3 +82,25 @@ def capa(a):
     dx, dy = pant(p) - pant(cerca)
     o.alpha_composite(img, (int(round(off[0] + dx)), int(round(off[1] + dy))))
     return o
+
+# ============================================================
+#  (29/12) EL HACHA SUELTA PARA EL JUEGO: una animacion 'vuelo' de 1 fotograma con el hacha sola en el aire, por encima de
+#  la cabeza, el mango hacia delante (como vuela: la cabeza lejos de el). El horno la saca en la capa del arma (con su
+#  rampa de colores, asi el juego la tiñe como la de la mano) y scripts/fx/desgarro_cuerda.gd la lleva hasta su sitio.
+# ============================================================
+VUELO_PUNO = (0.0, -4.0, 22.0)   # donde va el puño en la foto (encima de la cabeza: nada la tapa)
+
+
+def registrar(arma, anims):
+    if arma == 'hacha':
+        anims['vuelo'] = (1, anim_vuelo)
+    else:
+        anims.pop('vuelo', None)
+
+
+def anim_vuelo(t):
+    import personaje_prueba_sdf as pj
+    p = pj.ANIMS['guardia'][1](0.0)
+    mango = V((0.0, 1.0, 0.0))
+    p['arma_mundo'] = hacha.transformada_filo(V(VUELO_PUNO), mango, np.cross(mango, V((0.0, 0.0, 1.0))), pj.MANO(pj.DERECHA))
+    return p

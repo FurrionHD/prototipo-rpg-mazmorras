@@ -55,17 +55,17 @@ Marcar aquí cada una al hacerla. Los sonidos de cada habilidad, en `SONIDOS_HAB
 - [ ] El escudazo nuevo (`scripts/fx/escudazo_sdf.gd`) en el juego en vez de la chapa de `EscudoAire` (por la red, como todo lo de la pelea)
 - [x] CON ESCUDO (pequeño, normal y grande) las de una mano: espada de una mano y daga con sus habilidades (el escudo se aparta donde pasa la hoja; en el Filo lo deja a la espalda, vierte y lo vuelve a coger) y la espada larga (tajo pesado, desarmante y estocada; rota, voto y voz solo con el normal). `personaje_con_escudo.py`
 - [ ] Espada larga con escudo grande: en nacer (capullo) y estallar la hoja atraviesa su vaina
-- [ ] El Desgarro con cuerda: el hacha que vuela y la cuerda (hoy en `tools/sprites_sdf/personaje_hacha_lanza.py`, solo para los GIF) tienen que ir al juego en vez del gancho de `HachaAire.DESGARRO`, llegando a la vez que el tirón de 100. Con Filo de aire el cono es más largo: que vuele hasta ahí
+- [x] (29/12, `scripts/fx/desgarro_cuerda.gd` + la foto `vuelo_<d>` del hacha en su capa) El Desgarro con cuerda: el hacha que vuela y la cuerda (hoy en `tools/sprites_sdf/personaje_hacha_lanza.py`, solo para los GIF) tienen que ir al juego en vez del gancho de `HachaAire.DESGARRO`, llegando a la vez que el tirón de 100. Con Filo de aire el cono es más largo: que vuele hasta ahí
 - [ ] La grieta nueva de la Hendedura (`scripts/fx/raja_suelo.gd`) ya está en el juego: falta su prueba
-- [ ] Señalar el hueco: la X del aire (`tajo_hoja.gd` con `queda`) y la marca `scripts/fx/marca_hueco.gd` en el enemigo marcado, por la red (evento a los jugadores)
+- [x] (27/12) Señalar el hueco: la X del aire (`tajo_hoja.gd` con `queda`) y la marca `scripts/fx/marca_hueco.gd` en el enemigo marcado, por la red (evento a los jugadores)
 - [ ] Hornear las hojas y engancharlas a `MunecoJugador`
-- [ ] Encargos y subida de nivel con sus gestos nuevos (hoy solo en los visores `ver_expedicion_nuevos` y `ver_subida_nuevos`)
+- [x] (29/12, `expedicion_sdf.gd`, `subida_sdf.gd`) Encargos y subida de nivel con sus gestos nuevos (hoy solo en los visores `ver_expedicion_nuevos` y `ver_subida_nuevos`)
 - [ ] Envainar cuando el arma se guarda: hoy cambia de golpe (`player.gd`), sin gesto
 - [ ] Cadena: el trozo de cada golpe, hacia SU enemigo
 
 ## Muerte en combate (21/12, el jefe: "agarrada y que se le caiga de la mano")
 - [x] Hacha y mandoble: `muerte_arma` (personaje_muerte_arma.py). En guardia, el golpe, se le abren las manos, el arma cae por delante girando y se queda tumbada a su lado; el se desploma. La `muerte` de siempre (arma guardada) queda para fuera de combate.
-- [ ] Las demas armas: pequeñas rebotan mas, dos dagas caen las dos, el arco suelta la flecha, el escudo se queda en el brazo.
+- [x] (29/12; falta arco y ballesta; en el juego `tactico/muerte_sdf.gd`; se añade con `personaje_horno_anadir.py`) Las demas armas: pequeñas rebotan mas, dos dagas caen las dos, el arco suelta la flecha, el escudo se queda en el brazo.
 - [ ] Sonido: el arma que da en el suelo (pesada para hacha y mandoble), en el fot. 6 de 14.
 
 ## Para el final (21/12, el jefe)

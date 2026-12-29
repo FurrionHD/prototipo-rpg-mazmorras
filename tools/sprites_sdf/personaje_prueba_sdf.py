@@ -204,6 +204,7 @@ def _huesos_base(p):
     daga_hab.huesos(X, p, MANO)   # la mano izquierda libre o con el frasco, y la daga izquierda envainada
     cargar_untar.huesos(X, p)   # (25/12) el frasco de Untar en la derecha
     varita.huesos(X, p, MANO)   # (25/12) la varita en la izquierda
+    X.update(p.get('sueltas') or {})   # (29/12) lo que se le ha caido de la otra mano (personaje_muerte_arma.py)
     return X
 
 
@@ -499,6 +500,7 @@ def elegir(arma):
         ANIMS.pop(n)
     ANIMS.update({n: (f, _de_cadena(n, c)) for n, (f, c) in cortes.anims(arma).items()})   # personaje_cortes.py
     muerte_arma.registrar(arma, ANIMS)   # morir en combate, con el arma en la mano
+    __import__('personaje_hacha_lanza').registrar(arma, ANIMS)   # (29/12) el hacha suelta del Desgarro, para el juego
     habilidades.reales(arma, ANIMS, tuple(golpes.FOTOGRAMAS) + ('cadena', 'rafaga', 'enemigos'))
     # (23/12) cada registro quita sus nombres y pone los suyos: lo que pone uno no lo puede quitar el siguiente (el estoque se
     # llevaba la estocada de la larga con escudo)

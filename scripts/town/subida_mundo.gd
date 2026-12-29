@@ -24,6 +24,7 @@ const _Hilos = preload("res://scripts/town/subida_hilos.gd")
 const _Estallido = preload("res://scripts/town/subida_estallido.gd")
 const _Colocar = preload("res://scripts/town/altar_colocar.gd")   # (18/12) al elegirle en el altar ya va al circulo
 
+const _Sdf = preload("res://scripts/town/subida_sdf.gd")   # (29/12) los gestos de los personajes nuevos
 const SONIDO := "altar_subir_nivel"
 const P := 2.0                        # el pixel del mundo
 
@@ -357,7 +358,9 @@ func _poner() -> void:
 	_pies = to_local(_actor.global_position + Vector2(0, PoseJugador.PIES_BAJO_NODO))
 	if _t >= ANDA or not _mia:
 		var pose: String = "grito_0" if (_t >= ESTALLA and _t < BAJA + 0.3) else "idle_0"
-		if _t >= ANDA and pose != _pose:
+		if _t >= ANDA and _Sdf.pose_que_sube(_mu, _t, SUBE, ESTALLA, BAJA):
+			_pose = ""
+		elif _t >= ANDA and pose != _pose:
 			_pose = pose
 			_poner_pose(_mu, pose)
 		if _t >= ANDA:
@@ -369,6 +372,7 @@ func _poner() -> void:
 			if _t >= CRUJE and _t < ESTALLA:
 				tiembla = _sacudida(1.0)
 			_mu.position = _base_mu + Vector2(0, -_elevado()) + tiembla
+	_Sdf.celebran(_actor, _t, ESTALLA)
 	# --- LAS RUNAS ---
 	if _runas != null and is_instance_valid(_runas):
 		var apaga: float = 1.0 - _escalon((_t - FUNDE) / (FIN - FUNDE), 4.0)
