@@ -77,10 +77,12 @@ func _ready() -> void:
 	_ok(Net.pisos.mi_piso() == 1, "estoy en el piso 1")
 
 	# FASE 2: DOS PELEAS A LA VEZ. A ya esta peleando; yo me voy a por otro enemigo lejos de el.
-	await esperar_fase(2, 90.0)
+	var f2: Array = await esperar_fase(2, 90.0)
 	await acabar_pelea_suelta()
 	var excelia_antes := excelia_grupo()
-	await pelear_con(enemigo_libre(Net.posicion_de_peer(peer_a)))
+	# (29/12) lejos de DONDE pelea A (me lo escribe A); su posicion por la red puede llegar tarde.
+	var lejos_a: Vector2 = Vector2(float(f2[1]), float(f2[2])) if f2.size() > 2 else Net.posicion_de_peer(peer_a)
+	await pelear_con(enemigo_libre(lejos_a))
 	_ok(Net.peleas.espejando() and not Game.en_pelea.combate_activo(),
 		"mi pelea la ejecuta otro y yo la espejo (anfitrion=%d)" % Net.peleas._pelea_anfitrion)
 	print("[B] dato anfitrion_fase2=%d" % Net.peleas._pelea_sigo)   # el ID de mi pelea (etapa 3)

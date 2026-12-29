@@ -24,6 +24,7 @@ const _Hilos = preload("res://scripts/town/subida_hilos.gd")
 const _Estallido = preload("res://scripts/town/subida_estallido.gd")
 const _Colocar = preload("res://scripts/town/altar_colocar.gd")   # (18/12) al elegirle en el altar ya va al circulo
 
+const _Sdf = preload("res://scripts/town/subida_sdf.gd")   # (29/12) los gestos de los personajes nuevos
 const SONIDO := "altar_subir_nivel"
 const P := 2.0                        # el pixel del mundo
 
@@ -38,6 +39,7 @@ const CRUJE := 4.6                    # grietas del capullo y del numero, a la v
 const BRILLO := 5.4                    # se pone blanco justo antes (asi las grietas se ven en el oro)
 const ESTALLA := 5.5
 const BAJA := 6.3
+const ACERCA := [SUBE - 0.2, 0.6]       # la camara se acerca poco a poco (21/12, el jefe: "no hay zoom, es pum directo"): desde cuando y cuanto
 const FUNDE := 6.4                    # las runas se apagan; la camara vuelve
 const FIN := 7.6                       # (el del que sube acaba en negro, con la camara encima de el)
 const SONIDO_T := ESTALLA - 4.855     # (18/12) la mezcla 21 (con coro y musica; tools/audio/mezclar_subida_pueblo.py): preparada, su estallido cae a 4,855 s
@@ -67,7 +69,6 @@ var _runas: Node2D
 var _cam: Camera2D
 var _z0 := Vector2.ONE
 var _off0 := Vector2.ZERO
-var _corte: int = -1                  # el plano de la camara ahora (para reset_smoothing en cada corte)
 var _anda: Array = []                 # [cuerpo, mu, base, desde, mira, el_actor]
 var _pose: String = ""
 var _rng := RandomNumberGenerator.new()
@@ -357,7 +358,9 @@ func _poner() -> void:
 	_pies = to_local(_actor.global_position + Vector2(0, PoseJugador.PIES_BAJO_NODO))
 	if _t >= ANDA or not _mia:
 		var pose: String = "grito_0" if (_t >= ESTALLA and _t < BAJA + 0.3) else "idle_0"
-		if _t >= ANDA and pose != _pose:
+		if _t >= ANDA and _Sdf.pose_que_sube(_mu, _t, SUBE, ESTALLA, BAJA):
+			_pose = ""
+		elif _t >= ANDA and pose != _pose:
 			_pose = pose
 			_poner_pose(_mu, pose)
 		if _t >= ANDA:
@@ -369,6 +372,7 @@ func _poner() -> void:
 			if _t >= CRUJE and _t < ESTALLA:
 				tiembla = _sacudida(1.0)
 			_mu.position = _base_mu + Vector2(0, -_elevado()) + tiembla
+	_Sdf.celebran(_actor, _t, ESTALLA)
 	# --- LAS RUNAS ---
 	if _runas != null and is_instance_valid(_runas):
 		var apaga: float = 1.0 - _escalon((_t - FUNDE) / (FIN - FUNDE), 4.0)
@@ -390,13 +394,11 @@ func _poner() -> void:
 		var off := Vector2(0, -14)
 		if _t < ANDA:
 			z = _z0 * lerpf(1.0, 1.3, _t / ANDA)
-		elif _t < SUBE:
-			z = _z0 * 1.3
-			plano = 1
 		elif _t < ESTALLA:
-			z = _z0 * 2.1
-			off = Vector2(0, -30)
-			plano = 2
+			var c: float = smoothstep(0.0, 1.0, (_t - float(ACERCA[0])) / float(ACERCA[1]))
+			z = _z0 * lerpf(1.3, 2.1, c)
+			off = Vector2(0, lerpf(-14.0, -30.0, c))
+			plano = 1 if _t < SUBE else 2
 		elif _t < FUNDE:
 			# (18/12, el jefe: "se le quita el zoom en el momento mas importante, cuando explota la crisalida") sigue cerca,
 			# con un golpe de zoom al reventar que se asienta
@@ -422,10 +424,6 @@ func _poner() -> void:
 			_negro.queue_redraw()
 		if _oscuro > 0.0:
 			_mu.z_index = Game.Z_ENCIMA_PERSONAJES + 20
-		if plano != _corte:
-			if plano == 2:
-				_cam.reset_smoothing()
-			_corte = plano
 
 
 func _acabar() -> void:

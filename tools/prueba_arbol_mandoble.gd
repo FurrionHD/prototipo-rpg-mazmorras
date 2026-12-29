@@ -1,5 +1,5 @@
 # PRUEBA (02/12): LOS ARBOLES DEL MANDOBLE en una pelea tactica de verdad (memoria arboles-mandoble): el IMPULSO (cada habilidad
-# suya suma; con 3, accion extra; si un turno no usas ninguna, se pierde) y lo de sus nodos. Armazon: tools/base_prueba_arbol.gd.
+# suya suma; con 3, turno extra; si un turno no usas ninguna, se pierde) y lo de sus nodos. Armazon: tools/base_prueba_arbol.gd.
 #   godot --headless --path . res://tools/prueba_arbol_mandoble.tscn
 extends "res://tools/base_prueba_arbol.gd"
 
@@ -42,9 +42,10 @@ func _impulso() -> void:
 	_lanzar(base, t.pies_de(es[0]))
 	_ver(yo.impulso == 1 and _chip(yo), "una habilidad suya: 1 de Impulso, y se ve")
 	_lanzar(base, t.pies_de(es[0]))
-	_ver(yo.impulso == 2 and float(combat._gauge[yo]) < combat.UMBRAL, "dos: 2, sin accion extra aun")
+	_ver(yo.impulso == 2 and not combat._turnos_extra.has(yo), "dos: 2, sin turno extra aun")
 	_lanzar(base, t.pies_de(es[0]))
-	_ver(yo.impulso == 0 and float(combat._gauge[yo]) >= combat.UMBRAL, "la tercera: accion extra y a 0")
+	_ver(yo.impulso == 0 and combat._turnos_extra.has(yo) and float(combat._gauge[yo]) < combat.UMBRAL, "la tercera: turno extra (sin tocar la barra) y a 0")   # (25/12)
+	combat._turnos_extra.clear()
 	yo.impulso = 2
 	yo.impulso_ok = true
 	combat.habilidades.grandes.al_empezar_turno(yo)

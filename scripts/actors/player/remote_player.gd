@@ -28,6 +28,7 @@ const SALTO := 200.0
 # porque player.gd no tiene class_name y no se puede referenciar la constante de verdad. Si se toca
 # uno, tocar los dos. (Aqui solo gobiernan el DIBUJO y el sonido del espejo: la pelea la decide
 # siempre la maquina del que pega.)
+const _Envainar = preload("res://scripts/actors/player/jugador/envainar_sdf.gd")   # (29/12) guardar el arma con su gesto
 const DUR_GOLPE := 8.0 / 12.0
 const DUR_GOLPE_2M := 8.0 / 10.0
 # Y en que punto del gesto contacta el arma, que es cuando suena. Duplicados de player.gd por el
@@ -226,7 +227,12 @@ func cantar(texto: String, color: Color) -> void:
 # el reloj de aqui es el que decide cuanto dura -- el mismo numero que usa el jugador local.
 func aplicar_pose(pose: int) -> void:
 	_modo = pose & Net.jugadores.POSE_MODO
+	var _antes_desenv: bool = _desenvainado
 	_desenvainado = (pose & Net.jugadores.POSE_DESENV) != 0
+	if _antes_desenv and not _desenvainado:
+		_Envainar.empezar(_muneco, _facing)
+	elif _desenvainado:
+		_Envainar.cortar(_muneco)
 	var variante: int = (pose >> 3) & 0b11
 	var seq: int = (pose >> 5) & 0xFF
 	_aplicar_faena(Net.jugadores.faena_de_pose(pose), Net.jugadores.volteo_de_pose(pose), Net.jugadores.tier_de_pose(pose))
@@ -392,6 +398,8 @@ func _physics_process(delta: float) -> void:
 		# EN LA PELEA MANDA LA PELEA: su gesto (un tajo, un conjuro) o tirado en el suelo. Antes se los pisaba aqui
 		# al frame siguiente y en las otras maquinas no se veian (ver combat_tactico.MARCA_GESTO y MARCA_CAIDO).
 		if has_meta(&"gesto_en_pelea") or has_meta(&"caido_en_pelea"):
+			return
+		if _Envainar.mandando(_muneco):
 			return
 		_muneco.animar(PoseJugador.animacion(_facing, _modo, andando,
 			_golpe_t > 0.0, _desenvainado, _golpe_variante))

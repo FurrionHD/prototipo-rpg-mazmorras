@@ -167,6 +167,8 @@ def hojas():
     out = [j for j in glob.glob(os.path.join(RAIZ, 'assets', 'sprites', 'enemigos', '*.json')) if '_parpado' not in j]
     # tus personajes: el CUERPO (la piel va debajo de todo y da la silueta; la ropa se le pega)
     out.append(os.path.join(RAIZ, 'assets', 'sprites', 'player', 'cuerpo_1.00.json'))
+    # (27/12) y los PERSONAJES NUEVOS (capas_sdf.gd): el cuerpo de cada configuracion de arma
+    out += sorted(glob.glob(os.path.join(RAIZ, 'assets', 'sprites', 'player_sdf', '*', 'cuerpo_1.00.json')))
     return [j for j in out if os.path.exists(j[:-5] + '.png') and '"anims"' in open(j).read()]
 
 

@@ -271,7 +271,7 @@ func frase_mejora(campo: String, antes: AbilityData) -> String:
 			return "Su %s da %s%s." % [str(StatusEffects.def(estado_propio).get("nombre", "?")),
 				StatusEffects._TTextosEstado.efecto_legible(estado_propio, estado_propio_mult), "" if estado_propio_turnos <= 0 else " durante %d turnos" % estado_propio_turnos]
 		"impulso_suma":
-			return ("Al usarla, el Impulso sube %d (con %d, acción extra)." % [impulso_suma, IMPULSO_LLENO]) if impulso_suma > 1 else ""
+			return ("Al usarla, el Impulso sube %d (con %d, turno extra)." % [impulso_suma, IMPULSO_LLENO]) if impulso_suma > 1 else ""
 		"impulso_si_acierta":
 			return ("Si alcanza a alguien, el Impulso sube %d más." % impulso_si_acierta) if impulso_si_acierta > 0 else ""
 		"impulso_si_alcanza":

@@ -12,6 +12,8 @@ extends Node2D
 const LUZ := Color(1.0, 0.96, 0.84)          # blanco dorado: el del tramo de la barra
 const LUZ_DORADA := Color(1.0, 0.84, 0.42)
 const T_ROMPE := 0.7
+const _TAla = preload("res://scripts/fx/mantos/ala_luz.gd")
+const _TBri = preload("res://scripts/fx/mantos/brillos_manto.gd")
 const _TSuj = preload("res://scripts/fx/sujecion.gd")   # (13/12) va enganchado a la cabeza y a la espalda: se mueve con cada gesto
 
 var cuerpo: Rect2 = Rect2(-7, -30, 14, 30)  # el dibujo entero del cuerpo, en local (pies en y = 0)
@@ -21,6 +23,9 @@ var _rompe_t: float = -1.0
 var _plumas: Array = []                      # las que caen: {"p", "v", "t", "giro"}
 var _destello: float = 0.0
 var _rng := RandomNumberGenerator.new()
+var partes: int = 0          # (26/12) 0 todo; 1 solo lo de la cabeza; 2 solo las alas
+var lado_solo: float = 0.0   # con las alas: solo la de ese lado (0 = las dos)
+var por_delante: int = 0     # las alas: 0 como siempre (delante si se ve la espalda); 1 delante del cuerpo; -1 detras
 var _detras: Node2D = null
 var _delante: Node2D = null
 var _c: Combatant = null      # en la pelea: el que lo lleva (se sigue su escudo, como la burbuja del agua)
@@ -37,7 +42,7 @@ static func poner(padre: Node, caja: Rect2, semilla: int = 1) -> Node2D:
 	e._rng.seed = hash(semilla)
 	e.process_mode = Node.PROCESS_MODE_ALWAYS
 	padre.add_child(e)
-	CapaPixel.meter(e, true)
+	CapaPixel.meter(e)   # (26/12, el jefe) el pixel de los personajes, no el doble de las magias
 	return e
 
 
@@ -58,7 +63,7 @@ static func seguir(cuerpo: Node2D, c: Combatant, caja: Rect2, z_detras: int = -1
 	if z_detras >= 0:
 		e._z = [z_detras, z_delante]
 	cuerpo.add_child(e)
-	CapaPixel.meter(e, true)
+	CapaPixel.meter(e)   # (26/12, el jefe) el pixel de los personajes, no el doble de las magias
 	return e
 
 
@@ -189,10 +194,14 @@ func _process(delta: float) -> void:
 func _dibujar(capa: Node2D) -> void:
 	var vida: float = 1.0 - clampf(_rompe_t / 0.25, 0.0, 1.0) if _rompe_t >= 0.0 else 1.0
 	# (13/12) de espaldas, las alas van por DELANTE: le salen de la espalda, que es lo que se ve
-	if (capa == _delante) == _suj.de_espaldas() and vida > 0.0:
-		_ala(capa, 1.0, vida)
-		_ala(capa, -1.0, vida)
-	if capa == _detras:
+	# (26/12) partes / lado_solo / por_delante: el muñeco nuevo pinta cada ala en el plano de SU lado de la espalda
+	var delante_ala: bool = _suj.de_espaldas() if por_delante == 0 else por_delante > 0
+	if (capa == _delante) == delante_ala and vida > 0.0 and partes != 1:
+		if lado_solo == 0.0 or lado_solo == 1.0:
+			_ala(capa, 1.0, vida)
+		if lado_solo == 0.0 or lado_solo == -1.0:
+			_ala(capa, -1.0, vida)
+	if capa == _detras or partes == 2:
 		return
 	if vida > 0.0:
 		_halo(capa, vida)
@@ -221,29 +230,13 @@ func _halo(capa: Node2D, vida: float) -> void:
 		var k: int = i * 2
 		pi.append_array([k, k + 1, k + 2, k + 1, k + 3, k + 2])
 	RenderingServer.canvas_item_add_triangle_array(capa.get_canvas_item(), pi, pv, pc)
+	_TBri.halo(capa, c, r * 0.95, _suj.giro(), _t, vida, LUZ)   # (26/12) anillo fino y rayos al latir
 
 
-# UN ALA plegada a la espalda: 5 plumas en abanico desde el hombro, hacia abajo y afuera, la de arriba la mas larga.
+# UN ALA a la espalda: remeras en abanico y coberteras en la raiz (mantos/ala_luz.gd).
 func _ala(capa: Node2D, lado: float, vida: float) -> void:
-	var d: Dictionary = _ala_de(lado)
-	var hombro: Vector2 = d["h"]
-	lado = d["s"]
-	var abre: float = 0.06 * sin(_t * 1.8)   # respiran
-	var largo0: float = cuerpo.size.y * 0.75 * (0.55 + 0.45 * fuerza) * vida * float(d["esc"])
-	for i in 5:
-		var ang: float = deg_to_rad(-60.0 + 22.0 * float(i)) + abre * float(i) + float(d["ang"])
-		var dv := Vector2(cos(ang) * lado, sin(ang) + 0.35)
-		dv = dv.normalized()
-		var largo: float = largo0 * (1.0 - 0.13 * float(i))
-		var base: Vector2 = hombro + Vector2(lado * 1.5, float(i) * 1.2)
-		var punta: Vector2 = base + dv * largo
-		var ancho: float = 2.6 - 0.25 * float(i)
-		var lado_v: Vector2 = dv.orthogonal() * ancho
-		var medio: Vector2 = base + dv * largo * 0.55
-		var pv := PackedVector2Array([_suj.espalda(base), _suj.espalda(medio + lado_v, 0.4), _suj.espalda(punta, 1.0), _suj.espalda(medio - lado_v, 0.4)])
-		var pc := PackedColorArray([Color(LUZ_DORADA, 0.25 * vida), Color(LUZ, 0.55 * vida), Color(LUZ, 0.95 * vida),
-			Color(LUZ, 0.55 * vida)])
-		RenderingServer.canvas_item_add_triangle_array(capa.get_canvas_item(), PackedInt32Array([0, 1, 2, 0, 2, 3]), pv, pc)
+	# (26/12) plumas de verdad, en dos filas, con chispas (mantos/ala_luz.gd)
+	_TAla.pintar(capa, _suj, _ala_de(lado), cuerpo, fuerza, vida, _t)
 
 
 func _pluma(capa: Node2D, p: Vector2, giro: float, a: float, largo: float) -> void:

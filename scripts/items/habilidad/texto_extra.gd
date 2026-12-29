@@ -17,6 +17,19 @@ static func tiron(a: Resource, de_enemigo: bool) -> String:
 	return "Arrastra %s %s hacia %s." % [a_quien, a.casillas_txt(a.tiron), "sí" if de_enemigo else "quien la usa"]
 
 
+# (25/12) El turno extra y el adelanto de barra (scripts/ui/pantalla/turno_extra.gd): son distintos y la frase lo dice.
+static func turno(a: Resource) -> String:
+	var l: Array = []
+	var n: int = int(a.get("turnos_extra"))
+	if n > 0:
+		l.append(("Quien la usa gana un turno extra: actúa otra vez justo después, sin moverse en la barra de turno." if n == 1
+			else "Quien la usa gana %d turnos extra: actúa otra vez justo después, sin moverse en la barra de turno." % n))
+	var ad: float = float(a.get("adelanta_barra"))
+	if ad > 0.0:
+		l.append("Quien la usa adelanta un %d %% su barra de turno." % roundi(ad * 100.0))
+	return " ".join(l)
+
+
 # Los muros (AbilityData.muro_hab; scripts/ui/tactico/muros_hab.gd y muros.gd).
 static func muros(a: Resource) -> String:
 	if int(a.muro_hab) == 0:

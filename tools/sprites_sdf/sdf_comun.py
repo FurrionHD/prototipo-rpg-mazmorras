@@ -269,6 +269,9 @@ def render(mo, L, dir_i):
     return pintar(mo, L, dir_i, t, hi, mats, grupos, n, ao)
 
 
+CAPTURA = None   # (26/12) si es una lista, pintar() deja en ella el material de cada pixel
+
+
 def pintar(mo, L, dir_i, t, hi, mats, grupos, n, ao, sub=None):
     """De lo que han dado los rayos (t = recorrido de cada uno; hi = los que tocan, y de esos su material, grupo, normal y
     oclusion) a la imagen. Lo usan el motor en CPU y el de la GPU: el dibujo sale de AQUI en los dos. 'sub' es quien pinta
@@ -307,6 +310,7 @@ def pintar(mo, L, dir_i, t, hi, mats, grupos, n, ao, sub=None):
     matmap = np.full(H * W, -1); matmap[hi] = mats
     grpmap = np.full(H * W, -1); grpmap[hi] = grupos; grpmap = grpmap.reshape(H, W)
     img = img.reshape(H, W, 4); prof = prof.reshape(H, W); matmap = matmap.reshape(H, W)
+    if CAPTURA is not None: CAPTURA.append((matmap.copy(), prof.copy()))   # (26/12) el horno por capas (personaje_horno_capas.py)
     brilla = np.isin(matmap, [mo.nombres.index(b) for b in mo.brillan if b in mo.nombres])
     sal = img.copy()
     opaco = img[:, :, 3] > 0
@@ -314,6 +318,13 @@ def pintar(mo, L, dir_i, t, hi, mats, grupos, n, ao, sub=None):
     lineas = np.zeros_like(opaco)
     # HILOS DE LUZ (03/11, la araña tormentosa): un tubo de 1-2 px es todo contorno y salia negro. Estos materiales no llevan.
     sin_borde = np.isin(matmap, [mo.nombres.index(b) for b in getattr(mo, 'sin_borde', ()) if b in mo.nombres])
+    # CONTORNO SIEMPRE (21/12, la espada del personaje: pegada al brazo se fundia con el): estos materiales llevan linea en
+    # cuanto tienen detras otra pieza, por poco que sobresalgan; menos contra los de 'contorno_salvo' (su propio mango).
+    indices = lambda que: [mo.nombres.index(b) for b in getattr(mo, que, ()) if b in mo.nombres]
+    siempre, salvo = np.isin(matmap, indices('contorno_siempre')), indices('contorno_salvo')
+    # CONTORNO QUE RODEA (21/12, la vaina: "tiene que tener las lineas bien marcadas siempre"): ademas, lo que tenga una de
+    # estas piezas DETRAS (la pierna que la tapa) lleva linea en ese canto. Vacio en todos los demas.
+    rodea = indices('contorno_rodea')
     # Lo que se ve A TRAVES del gel va sin contorno: los ojos pequeños, vistos de espaldas, eran todo linea oscura.
     for dx, dy in (() if getattr(mo, 'sin_lineas', False) else ((1, 0), (-1, 0), (0, 1), (0, -1))):
         vec_op = np.zeros_like(opaco); vec_pr = np.full_like(prof, np.inf)
@@ -323,6 +334,12 @@ def pintar(mo, L, dir_i, t, hi, mats, grupos, n, ao, sub=None):
         vec_g = np.full_like(grpmap, -1); vec_g[yd, xd] = grpmap[ys, xs]
         cruza = (vec_g != grpmap) & (grpmap < ns) & (vec_g >= 0) & (vec_g < ns) & (vec_pr - prof > mo.salto_grupos)
         borde = opaco & ~sin_borde & (~vec_op | ((~brilla) & (vec_pr - prof > mo.salto_linea)) | cruza)
+        if siempre.any():
+            vec_m = np.full_like(matmap, -1); vec_m[yd, xd] = matmap[ys, xs]
+            borde = borde | (siempre & vec_op & (vec_g != grpmap) & ~np.isin(vec_m, salvo) & (vec_pr > prof))
+        if rodea:
+            vec_m = np.full_like(matmap, -1); vec_m[yd, xd] = matmap[ys, xs]
+            borde = borde | (opaco & np.isin(vec_m, rodea) & (vec_g != grpmap) & ~np.isin(matmap, salvo) & (vec_pr > prof))
         sal[borde, :3] = mo.borde
         lineas = lineas | borde
     if sombra.any():

@@ -188,6 +188,7 @@ func aplicar_carga(ab: AbilityData, md: MunicionData, cals: Array) -> void:
 	var p: Combatant = _pantalla._player
 	p.cargar_municion(md, cals)
 	_pantalla._set_log("🏹 %s carga %d × %s." % [p.nombre, cals.size(), md.nombre.to_lower()])
+	_gesto_preparar(p, &"cargar")
 	_pantalla.turno_jugador.seguir_tras_preparacion(ab)
 
 
@@ -259,8 +260,22 @@ func aplicar_untura(ab: AbilityData, cons: ConsumableData) -> void:
 		cons.untura_estado, cons.untura_prob, Elementos.INTENSIDAD_IMBUIDO, 0.0, true, 1.0, false,
 		reparto.size() if not reparto.is_empty() else -1, reparto,
 		cons.untura_extra_estado, cons.untura_extra_prob)
+	# (25/12) EL VENENO DE LA UNTURA, DE TU BASICO como el del Filo; su tipo (Veneno, Ponzoña...) por el TIER DEL FRASCO.
+	if cons.untura_estado == StatusEffects.Id.VENENO:
+		p.imbue_veneno_nivel = StatusEffects.veneno_de_tier(cons.tier)
 	_pantalla._set_log("🧪 %s unta el arma con %s (%d ataques)." % [p.nombre, cons.nombre.to_lower(), cons.untura_usos])
+	_gesto_preparar(p, &"untar")
 	_pantalla.turno_jugador.seguir_tras_preparacion(ab)
+
+
+# (27/12) CON LOS PERSONAJES NUEVOS, Cargar y Untar se ven: su gesto (el horno los trae con el arco y la ballesta), por el
+# camino del golpe al aire para que llegue igual a los espejos (impactos_red.ANIMS_SUELTAS). Con los viejos, nada, como siempre.
+func _gesto_preparar(p: Combatant, gesto: StringName) -> void:
+	if JugadorSprites.CapasSdf.hay() and not _pantalla._espejo:
+		_pantalla.efectos.golpe_al_aire(p, gesto)
+		if _pantalla._fx != null and not _pantalla._fx.ocupada() and not _pantalla._fx._cola.is_empty():   # no acaba el turno: que salga ya
+			_pantalla._fx.arrancar_cola()
+			_pantalla.espejo.impactos_red._soltar_impactos_red()
 
 
 # --- EL ALCANCE, que ahora vive en combat_geometria.gd -----------------------------------------

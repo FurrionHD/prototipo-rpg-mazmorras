@@ -27,7 +27,8 @@ const _TAliadosHab = preload("res://scripts/ui/habilidades/aliados_hab.gd")
 var aliados_hab: _TAliadosHab   # aliados y preparaciones
 const _TEspadaLargaHab = preload("res://scripts/ui/habilidades/espada_larga_hab.gd")
 var espada_larga_hab: _TEspadaLargaHab   # espada larga
-const _TVacio = preload("res://scripts/fx/vacio/ataque_vacio.gd")   # (13/12) los ataques con el Vacío puesto
+const _TVacio = preload("res://scripts/fx/vacio/ataque_vacio.gd")
+const _TEfectosSdf = preload("res://scripts/fx/efectos_sdf.gd")   # (27/12) el suelo roto con el elemento del arma   # (13/12) los ataques con el Vacío puesto
 const _TEfectosHab = preload("res://scripts/ui/habilidades/efectos_hab.gd")
 var efectos_hab: _TEfectosHab   # formas y efectos
 # <<< FIN DE LOS TEMAS >>>
@@ -379,7 +380,9 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 				f_suelo = CombatFormas.cono(pies, f_suelo.centro - pies, EstelaGolpe.RADIO, 0.0)
 			# Con dos armas, su variante de dos manos si la tiene (la maza: SueloRoto.con_manos).
 			var sem_suelo: int = (randi() & 0x3FFFFFFF) | 1
-			_pantalla.efectos.fijar_suelo(_TVacio.disfrazar(SueloRoto.con_manos(ab.suelo_roto, manos), _pantalla._player,
+			# (27/12) con los personajes nuevos, el suelo roto con el elemento de su arma (efectos_sdf.gd); si no, el Vacio de siempre
+			_pantalla.efectos.fijar_suelo(_TEfectosSdf.disfrazar_suelo(SueloRoto.con_manos(ab.suelo_roto, manos), _pantalla._player)
+				if JugadorSprites.CapasSdf.hay() else _TVacio.disfrazar(SueloRoto.con_manos(ab.suelo_roto, manos), _pantalla._player,
 				_pantalla.efectos._estilo_de_habilidad(ab, _pantalla._player), maxi(ab.golpes_max, ab.golpes_dual_max if manos >= 2 else 1)), f_suelo, sem_suelo, ab.forma_nucleo)
 			# EL FILO DE AIRE (05/11): el mismo efecto, alargado y de viento, detras (lo aprobo el jefe en la lamina).
 			var p_f: Combatant = _pantalla._player
@@ -703,6 +706,7 @@ func _usar_habilidad(ab: AbilityData, soltando: bool = false) -> void:
 	estados_log += maza_hab._maza_tras_usar(ab, obj)
 	estados_log += grandes.tras_usar(ab, _pantalla._player, en_mapa)   # (02/12) el Impulso, lo de al matar...
 	estados_log += tiro.tras_usar(ab, _pantalla._player)
+	estados_log += preload("res://scripts/ui/pantalla/turno_extra.gd").tras_habilidad(_pantalla, ab, _pantalla._player)   # (25/12) turno extra / adelanto
 
 	if ab.bloqueo_turnos > 0:
 		_pantalla._player_defending = true   # golpe de escudo: te deja en guardia

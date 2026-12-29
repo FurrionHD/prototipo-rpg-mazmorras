@@ -94,6 +94,7 @@ var _desenvainado: bool = false
 var _desenv_t: float = 0.0
 const _ARMA_RANGE := 340.0         # entra en guardia con un enemigo VISIBLE a menos de esto
 const _ARMA_RANGE_SALIR := 460.0   # y solo la envaina al pasar de esto
+const _Envainar = preload("res://scripts/actors/player/jugador/envainar_sdf.gd")   # (29/12) guardar el arma con su gesto
 const _DESENVAINAR_DUR := 5.0 / 14.0   # los 5 fotogramas de 'desenvainar' a 14 fps
 
 # Ataque para INICIAR combate, hacia delante. El numero es de CENTRO A CENTRO, pero lo que se filtra
@@ -761,7 +762,10 @@ func _actualizar_animacion(moviendose: bool, delta: float) -> void:
 	# El gesto de sacar el arma manda mientras dura (como el golpe): es una transicion, no se elige
 	# desde PoseJugador.animacion.
 	if _desenv_t > 0.0:
+		_Envainar.cortar(_muneco)
 		_muneco.animar("desenvainar_%d" % SpriteLienzo.dir8(_facing))
+		return
+	if _Envainar.mandando(_muneco):
 		return
 	_muneco.animar(PoseJugador.animacion(_facing, movement_mode, moviendose,
 		_golpe_t > 0.0, _desenvainado, _golpe_variante))
@@ -819,6 +823,7 @@ func _tick_arma(enemigo: Node, dist: float) -> void:
 		_ultima_mano_golpe = 1   # el proximo golpe empieza por la derecha
 	elif not quiere and _desenvainado:
 		_desenvainado = false
+		_Envainar.empezar(_muneco, _facing)
 
 
 # LA IMBUICION PUESTA, en el cuerpo: aura si es un Manto, el efecto en el arma si es un Filo (ver

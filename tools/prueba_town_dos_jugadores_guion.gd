@@ -116,10 +116,14 @@ func _ready() -> void:
 	# 2) DOS PELEAS A LA VEZ. Abro la mia y B abre la suya: las dos las lleva la sala (etapa 3), cada una con su id.
 	var excelia_antes := excelia_grupo()
 	await acabar_pelea_suelta()
-	await pelear_con(enemigo_libre(Net.posicion_de_peer(_b())))
+	var mi_presa: Node2D = enemigo_libre(Net.posicion_de_peer(_b()))
+	var donde_peleo: Vector2 = mi_presa.global_position if mi_presa != null else Vector2.INF
+	await pelear_con(mi_presa)
 	var f_mia: int = Net.peleas._pelea_sigo
 	_ok(Net.peleas.espejando() and Net.peleas.ejecutor_de(f_mia) == 1, "mi pelea la ejecuta la sala (%d)" % f_mia)
-	escribir_fase(2)
+	# (29/12) le digo a B DONDE peleo: mi posicion le llega tarde por la red (1 envio en 27 s en el banco) y con la
+	# vieja escogia mi mismo enemigo y se unia a mi pelea en vez de abrir la suya.
+	escribir_fase(2, [donde_peleo.x, donde_peleo.y] if donde_peleo != Vector2.INF else [])
 	_ok(await hasta_sala("peleas", func(v): return int(v) >= 2, 20.0),
 		"DOS peleas a la vez en la sala (%s)" % dato_sala("peleas"))
 	var f_b: int = await _dato_de_b("anfitrion_fase2", 20.0)

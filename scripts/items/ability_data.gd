@@ -58,7 +58,7 @@ func resumen(manos: int = 1, de_enemigo: bool = false, quien = null, tier_arma: 
 	if est != "":
 		l.append(est)
 	var t_extra = load("res://scripts/items/habilidad/texto_extra.gd")   # (16/12) el empujon y los muros
-	for linea in [t_extra.tiron(self, de_enemigo), t_extra.muros(self)]:
+	for linea in [t_extra.tiron(self, de_enemigo), t_extra.muros(self), t_extra.turno(self)]:
 		if linea != "":
 			l.append(linea)
 	l.append_array(_texto_fases_luna(de_enemigo))
@@ -124,7 +124,7 @@ func resumen(manos: int = 1, de_enemigo: bool = false, quien = null, tier_arma: 
 		l.append("Durante %d turno%s, protege a un aliado: los ataques dirigidos a ese aliado los recibe %s, con su bloqueo y su Defensa física." % [
 			protege_turnos, "" if protege_turnos == 1 else "s", "él" if de_enemigo else "quien la usa"])
 	if impulso_suma > 0:   # (02/12) el mandoble
-		l.append("Suma %d de Impulso. Con %d, gana una acción extra; si pasa un turno sin usar una habilidad que lo sume, se pierde." % [
+		l.append("Suma %d de Impulso. Con %d, gana un turno extra; si pasa un turno sin usar una habilidad que lo sume, se pierde." % [
 			impulso_suma, IMPULSO_LLENO])
 	if foco_cargas > 0:
 		l.append(_mayus("%sobtiene %d carga%s de Foco arcano para %s." % [quien_s, foco_cargas, "" if foco_cargas == 1 else "s",

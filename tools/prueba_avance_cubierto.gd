@@ -99,6 +99,10 @@ func _correr() -> void:
 	for pj in [Game.grupo.lider()] + Game.grupo.companeros():
 		pj.equipped_main = load(arma_de)
 		pj.equipped_off = load(izq_de) if izq_de != "" else null
+	# (27/12) y que los cuerpos lo LLEVEN (como al equipar en el juego): los personajes nuevos tienen las capas de SU arma
+	for jug in get_tree().get_nodes_in_group("player"):
+		if jug.has_method("refrescar_grupo"):
+			jug.refrescar_grupo()
 	for i in 3:
 		sala.poner("res://scenes/actors/enemy/guardian_rango.tres", Vector2(-220 - 40 * i, 70), {})
 	await _esperar(25)

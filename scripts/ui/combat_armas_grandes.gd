@@ -10,7 +10,7 @@
 #    mult_golpe       -> el daño de mas de cada golpe (Rabia, Sentencia, Contra el acorazado, Cuantos mas...)
 #    al_golpe         -> lo que deja cada golpe que entra (Derribado, Ejecucion, Frenesi, Suelo traicionero...)
 #    tras_golpes      -> acabados los golpes (barra atras, Abrir para todos, Segunda onda, zonas del suelo...)
-#    tras_usar        -> al cerrar la habilidad, pegue o no (el Impulso y su accion extra, lo de al matar...)
+#    tras_usar        -> al cerrar la habilidad, pegue o no (el Impulso y su turno extra, lo de al matar...)
 #  y en los turnos (al_empezar_turno). Sin class_name (memoria class-name-nuevo-pide-import): se usa por preload.
 # ============================================================
 extends RefCounted
@@ -289,15 +289,15 @@ func tras_usar(ab: AbilityData, p: Combatant, en_mapa: bool) -> Array:
 				roundi(ab.barra_aliados_cerca * 100.0)])
 	# LA CARGA SE HA SOLTADO: lo que conto la Rabia contenida, a cero.
 	p.carga_golpes = 0
-	# EL IMPULSO (mandoble): suma; lleno, accion extra y se vacia.
+	# EL IMPULSO (mandoble): suma; lleno, turno extra (turno_extra.gd) y se vacia.
 	if ab.impulso_suma > 0:
 		p.impulso_ok = true
 		p.impulso += ab.impulso_suma + _impulso_extra
 		if p.impulso >= AbilityData.IMPULSO_LLENO:
 			p.impulso = 0
-			if g.has(p):
-				g[p] = maxf(float(g[p]), U)
-			out.append("%s va lanzado: ¡acción extra!" % p.nombre)
+			if g.has(p):   # (25/12, el jefe) un TURNO EXTRA de verdad, no un adelanto: no gasta lo que llevaba de barra
+				_pantalla._turnos_extra.append(p)
+			out.append("%s va lanzado: ¡turno extra!" % p.nombre)
 		else:
 			out.append("%s coge impulso (%d/%d)" % [p.nombre, p.impulso, AbilityData.IMPULSO_LLENO])
 	_impulso_extra = 0

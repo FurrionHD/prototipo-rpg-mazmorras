@@ -41,12 +41,26 @@ uniform float contraste : hint_range(1.0, 3.0) = 1.55;
 // justo en tu color y la piel queda por encima -- que es lo que se dibujo.
 uniform float base : hint_range(0.05, 1.0) = 0.62;
 
-void fragment() {
-	vec4 tex = texture(TEXTURE, UV);
+// (27/12) PIXELES SIEMPRE IGUALES ('nitido', solo las capas de los personajes nuevos). La camara del combate tiene un
+// zoom libre (lo que haga caber la arena), asi que cada pixel del muñeco cae en 3,4 o 3,6 pixeles de pantalla: leido a
+// pelo, unas filas salian de 3 y otras de 4, y un ojo de 2x2 se veia mas grande, mas pequeño o torcido segun donde
+// cayera (el jefe: "los ojos a veces hacen cosas extravagantes"). Con 'nitido' se leen los CUATRO pixeles vecinos, se
+// calcula el color final de cada uno (como antes) y solo se mezclan en el BORDE, en un pixel de pantalla de ancho:
+// dentro de cada pixel el color es exactamente el de siempre. El atlas deja un pixel vacio entre fotogramas, asi que
+// nunca se mezcla con el de al lado.
+uniform bool nitido = false;
+varying vec4 v_mod;   // el modulate del nodo, tal cual (en el fragment, COLOR ya viene multiplicado por la textura)
+
+void vertex() {
+	v_mod = COLOR;
+}
+
+// El color de UN pixel de la textura ('tex'); 'col' = lo que trae COLOR en el fragment (modulate x textura).
+vec4 tono(vec4 tex, vec4 col) {
 	// El recorte lo manda SIEMPRE la textura. Sin esta salida temprana, el aire de alrededor del
 	// fotograma se llevaria el destello del metal y la capa saldria dentro de un cuadrado brillante.
 	if (tex.a < 0.004) {
-		COLOR = vec4(0.0);
+		return vec4(0.0);
 	} else {
 		float l = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
 		// METAL: se estira el contraste alrededor del gris medio y se enciende lo que ya era luz.
@@ -57,8 +71,30 @@ void fragment() {
 
 		// El color del nodo (modulate) MULTIPLICA, que es lo que conserva el sombreado horneado, y
 		// se reparte alrededor del tono medio para que no oscurezca.
-		vec3 c = tex.rgb * (lf / max(0.001, l)) * COLOR.rgb / base;
+		vec3 c = tex.rgb * (lf / max(0.001, l)) * col.rgb / base;
 		c += vec3(destello * 0.40);
-		COLOR = vec4(clamp(c, 0.0, 1.0), tex.a * COLOR.a);
+		return vec4(clamp(c, 0.0, 1.0), tex.a * col.a);
 	}
 }
+
+void fragment() {
+	if (nitido) {
+		vec2 tam = vec2(textureSize(TEXTURE, 0));
+		vec2 pp = UV * tam - 0.5;
+		vec2 i0 = floor(pp);
+		vec2 w = clamp((pp - i0 - 0.5) / max(fwidth(pp), vec2(0.0001)) + 0.5, 0.0, 1.0);
+		vec4 acc = vec4(0.0);
+		for (int k = 0; k < 4; k++) {
+			vec2 o = vec2(float(k % 2), float(k / 2));
+			vec4 t = texture(TEXTURE, (i0 + o + 0.5) / tam);
+			vec4 c = tono(t, v_mod * t);
+			float wk = (o.x > 0.5 ? w.x : 1.0 - w.x) * (o.y > 0.5 ? w.y : 1.0 - w.y);
+			acc += vec4(c.rgb * c.a, c.a) * wk;
+		}
+		COLOR = acc.a > 0.0001 ? vec4(acc.rgb / acc.a, acc.a) : vec4(0.0);
+	} else {
+		vec4 tex = texture(TEXTURE, UV);
+		COLOR = tono(tex, COLOR);
+	}
+}
+

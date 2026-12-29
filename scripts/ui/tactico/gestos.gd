@@ -30,6 +30,7 @@ const T_VUELTA_MOLINETE := 0.2    # = BarridoAire.T_ENTRE: una vuelta por golpe
 const _GESTOS_QUE_DEFIENDEN := ["defensa", "voto_larga", "golpe_escudo", "embestida_escudo", "provoca_escudo",
 	"amparo_escudo", "rodela_escudo"]
 # El gesto que es LA VUELTA de otro (el reves, del tajo): empieza un fotograma mas adelante. Su IMPACTO_ANIM_MAPA ya lo cuenta.
+const _TEfectosSdf = preload("res://scripts/fx/efectos_sdf.gd")   # (27/12) los efectos nuevos de los personajes nuevos
 const SIGUE_DE := {"reves_espada": "tajo_espada"}
 const _REPITE_POR_GOLPE := {"tajo_daga": "tajo_daga_izq", "punalada_daga": "punalada_daga_izq",
 	# El estoque (una mano siempre): la finta y el pinchazo de la Danza, uno por golpe.
@@ -47,6 +48,21 @@ const _REPITE_POR_GOLPE := {"tajo_daga": "tajo_daga_izq", "punalada_daga": "puna
 	"andanada_ballesta": "andanada_ballesta"}
 
 # 'mano': la del golpe (0 derecha, 1 izquierda; -1 = no se sabe y se alterna como antes).
+# (27/12) el enemigo vivo mas cercano a un punto de la arena: [cuerpo, combatiente] (la X de Señalar se le queda puesta)
+func _enemigo_cerca(p: Vector2) -> Array:
+	var mejor: Array = []
+	var md: float = INF
+	for e in _pantalla._enemies:
+		if not (e as Combatant).is_alive():
+			continue
+		var cu: Node2D = _tm.cuerpo_de(e)
+		var dd: float = _tm.pies_de(e).distance_to(p)
+		if cu != null and dd < md:
+			md = dd
+			mejor = [cu, e]
+	return mejor
+
+
 func gesto_en_mapa(c: Combatant, anim: String, dur: float, mano: int = -1) -> bool:
 	var cuerpo: Node2D = _tm.cuerpo_de(c)
 	if cuerpo == null:
@@ -75,6 +91,7 @@ func gesto_en_mapa(c: Combatant, anim: String, dur: float, mano: int = -1) -> bo
 	# UN GESTO POR ACCION para el resto: la pelea vuelve a avisar en cada impacto (uno por golpe y
 	# victima), y con su animacion entera ya cubriendo todos los golpes, reiniciarla la cortaba a medias.
 	elif en_curso == anim:
+		_TEfectosSdf.apuntar(cuerpo, _mirada_de(cuerpo))   # (29/12) la cadena: el golpe siguiente, hacia su enemigo
 		return true
 	var d: int = SpriteLienzo.dir8(_mirada_de(cuerpo))
 	var escala: float = _pantalla._fx.escala_tiempo if _pantalla._fx != null else 1.0
@@ -97,6 +114,16 @@ func gesto_en_mapa(c: Combatant, anim: String, dur: float, mano: int = -1) -> bo
 		dur = maxf(dur, float((m as MunecoJugador)._marcos) / maxf((m as MunecoJugador)._fps * escala, 0.1))
 	else:
 		(m as MunecoJugador).animar("%s_%d" % [anim, d])
+		# (27/12) LOS PERSONAJES NUEVOS: su gesto trae ya TODOS los golpes, asi que dura ENTERO (no hasta el primer golpe).
+		var cfg_n: String = JugadorSprites.CapasSdf.config_del_muneco(m)
+		if cfg_n != "":
+			# LO QUE HACE DE VERDAD (el nombre viejo ya traducido: "tajo_2m" -> "atacar", "lanzar_alzar" -> "h_alzar")
+			var real: String = (m as MunecoJugador)._base_de((m as MunecoJugador).anim_actual())
+			if JugadorSprites.CapasSdf.es_gesto_nuevo(m, "%s_%d" % [anim, d]):
+				dur = maxf(dur, float((m as MunecoJugador)._marcos) / maxf((m as MunecoJugador)._fps * escala, 0.1))
+			# y SUS EFECTOS NUEVOS (paso 5, efectos_sdf.gd), con el elemento de su arma. Los de lanzar no tapan los del hechizo.
+			_TEfectosSdf.lanzar(_tm._arena(), cuerpo, cfg_n, real, _tm.pies_de(c), d, _TEfectosSdf.elem_de(c),
+				not anim.begins_with("lanzar"), _enemigo_cerca)
 	cuerpo.set_meta(MARCA_GESTO, true)   # que su propio _physics_process (jugador remoto) no se lo pise
 	_tm._gestos_mapa[cuerpo] = {"t": 0.0, "dur": maxf(dur, 0.3), "anim": anim, "d0": d, "m": m,
 		"escala": escala}

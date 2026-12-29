@@ -20,6 +20,7 @@ from PIL import Image
 import sdf_comun as sc
 import sdf_gpu_roca
 import sdf_hacha
+import sdf_gpu_personaje as sgp   # (21/12) los personajes nuevos
 
 DISPOSITIVO = 'cuda'
 # float32 va casi el doble de rapido (en float64 esta grafica va muy capada). Mueve pixeles sueltos: 8 de 1,75 millones en el Nudo,
@@ -29,7 +30,7 @@ TIPO = torch.float64 if os.environ.get('HORNO_EXACTO') else torch.float32
 # deja sitio a las tablas del lote: lo reservado de verdad se mide con gpu_comparar.)
 MEMORIA = float(os.environ.get('HORNO_GB', 4.5)) * 1e9
 # Fotogramas por lote. Mas = menos operaciones sueltas por fotograma, pero mas rayos que partir en tandas.
-LOTE = int(os.environ.get('HORNO_LOTE', 64))
+LOTE = int(os.environ.get('HORNO_LOTE', 512))   # (26/12) de 64 a 512: el gasto fijo de cada paso del rayo se reparte (2,5 veces mas rapido)
 # EL TOPE DE DE VERDAD (05/11, el jefe: tiene 8 GB, que no pase de 6): si se llega, salta error de memoria y el lote se parte.
 TOPE_GB = float(os.environ.get('HORNO_TOPE_GB', 6))
 if torch.cuda.is_available():
@@ -120,11 +121,14 @@ class Lote:
         self.B = B
         # PARAMETROS por tipo de pieza: [pieza de ese tipo, fotograma, ...]
         self.tipos = {}
-        for kind in ('esfera', 'elipsoide', 'cono', 'caja', 'triangulo', 'casquete', 'toro', 'roca', 'hacha'):
+        for kind in ('esfera', 'elipsoide', 'cono', 'caja', 'triangulo', 'casquete', 'toro', 'roca', 'hacha', 'hoja_pj'):
             ids = [i for i, x in enumerate(firma) if x[0] == kind]
             if not ids: continue
             self.tipos[kind] = (torch.tensor(ids, device=DISPOSITIVO, dtype=torch.long), self._params(kind, ids))
         self.raros = [i for i, x in enumerate(firma) if x[0] == 'raro']
+        self.cintas = [i for i, x in enumerate(firma) if x[0] == 'cinta']
+        ab = [sgp.es_abombada(x) for x in fotos[0].leidas]
+        self.abomba = torch.tensor(ab, device=DISPOSITIVO) if any(ab) else None
 
     def _params(self, kind, ids):
         fotos = self.fotos
@@ -148,6 +152,8 @@ class Lote:
             return sdf_gpu_roca.params(fotos, ids, _ten)  # (09/12) la roca del coloso
         if kind == 'hacha':
             return sdf_hacha.params(fotos, ids, _ten)  # (14/12) la hoja del hacha del minotauro
+        if kind == 'hoja_pj':
+            return (_ten(col(1, (3,))),)
         if kind == 'toro':
             return (_ten(col(1, (3,))), _ten(col(2, ())), _ten(col(3, ())), _ten(col(4, ())))
         a = col(1, (3,)); b = col(2, (3,)); c = col(3, (3,)); g = col(4, ())
@@ -182,6 +188,8 @@ def _distancias(lo, x, y, z, fs):
     for kind, (ids, par) in lo.tipos.items():
         hu = lo.hueso_de[ids]
         px = qx[hu]; py = qy[hu]; pz = qz[hu]
+        if lo.abomba is not None:
+            py = sgp.abombar(py, lo.abomba[ids])
         par = [p[:, fs, None] for p in par]
         if kind == 'esfera':
             c, r = par
@@ -237,17 +245,17 @@ def _distancias(lo, x, y, z, fs):
             d = sdf_gpu_roca.distancia(px, py, pz, par)
         elif kind == 'hacha':
             d = sdf_hacha.distancia(px, py, pz, par)
+        elif kind == 'hoja_pj':
+            d = sgp.hoja(px, py, pz, par)
         else:
             d = _triangulo(torch.stack([px, py, pz], dim=-1), par)
         D[ids] = d
         del px, py, pz, d
+    if lo.cintas:
+        sgp.cintas(lo, D, qx, qy, qz, fs, _ten)
     if lo.raros:
-        # Con numpy, tal cual. (Los rayos de relleno tambien, pero no se miran.)
-        for j, f in enumerate(fs.tolist()):
-            for i in lo.raros:
-                h = lo.hueso_de[i]
-                qq = torch.stack([qx[h, j], qy[h, j], qz[h, j]], dim=1).double().cpu().numpy()
-                D[i, j] = _ten(lo.fotos[f].L[i][0](qq))
+        # Con numpy. (Los rayos de relleno tambien, pero no se miran.)
+        (sgp if os.environ.get('REJILLA') == '0' else __import__('sdf_gpu_rejilla')).raros(lo, D, qx, qy, qz, fs, _ten)   # (26/12) en rejilla 3D
     return D
 
 
@@ -354,16 +362,44 @@ def _marchar(lo):
     toca = torch.zeros(N, device=DISPOSITIVO, dtype=torch.bool)
     vivos = torch.arange(N, device=DISPOSITIVO)
     limite = mo.lejos * 2.1
-    for _ in range(160):
+    if os.environ.get('CONO') != '0':   # (26/12) el paso grueso: fuera el fondo, y cada rayo sale cerca (sdf_gpu_cono.py)
+        r = __import__('sdf_gpu_cono').entrada(lo, O, Fv, limite)
+        if r is not None:
+            vivos, t[r[0]] = r[0], r[1]
+    pasos, crece = int(os.environ.get('PASOS', 160)), float(os.environ.get('PASO_CRECE', 0.0))
+    omega = float(os.environ.get('OMEGA', 1.0))
+    if omega > 1.0:
+        w_ray = torch.full((N,), omega, device=DISPOSITIVO, dtype=TIPO)
+        s_prev = torch.zeros(N, device=DISPOSITIVO, dtype=TIPO); r_prev = torch.zeros(N, device=DISPOSITIVO, dtype=TIPO)
+    for paso in range(pasos):
         if len(vivos) == 0: break
         fi = fi_todo[vivos]
         P = _a_local(lo, O[px_todo[vivos]] + t[vivos, None] * Fv, fi)
         d = _en_tandas(lo, P, fi)
+        if omega > 1.0:   # (26/12) SPHERE TRACING ACELERADO (Keinert 2014): paso omega*d; si la esfera de aqui y la de antes
+            # no se tocan, se ha podido saltar algo: vuelve atras y ese rayo sigue con el paso normal
+            sp = s_prev[vivos]; rp = r_prev[vivos]
+            mal = (sp > 0) & (d + rp < sp)
+            if mal.any():
+                v_mal = vivos[mal]
+                t[v_mal] -= sp[mal]; w_ray[v_mal] = 1.0
+                t[v_mal] += torch.clamp(rp[mal] * 0.8, min=0.02); s_prev[v_mal] = 0.0
+                d = torch.where(mal, torch.full_like(d, 1e9), d)
         hit = d < 0.02
         toca[vivos[hit]] = True
         sigue = vivos[~hit]
-        t[sigue] += torch.clamp(d[~hit] * 0.8, min=0.02)
+        if omega > 1.0:
+            ok = d[~hit] < 1e8
+            sg = sigue[ok]; dd = d[~hit][ok]
+            paso_r = torch.clamp(dd * 0.8 * w_ray[sg], min=0.02 * (1.0 + crece * paso))
+            t[sg] += paso_r; s_prev[sg] = paso_r; r_prev[sg] = dd * 0.8
+        else:
+            t[sigue] += torch.clamp(d[~hit] * 0.8, min=0.02 * (1.0 + crece * paso))   # (26/12) PASO_CRECE: los que rozan, mas deprisa
         vivos = sigue[~(t[sigue] > limite)]
+    if len(vivos) and pasos < 160:   # (26/12) los que se quedan rozando al acabar las vueltas: si estan casi, tocan
+        fi = fi_todo[vivos]
+        d = _en_tandas(lo, _a_local(lo, O[px_todo[vivos]] + t[vivos, None] * Fv, fi), fi)
+        toca[vivos[d < float(os.environ.get('RESCATE', 0.15))]] = True
     # LOS QUE TOCAN: material, grupo, normal y oclusion, como en render.
     hi = torch.where(toca)[0]
     if len(hi):

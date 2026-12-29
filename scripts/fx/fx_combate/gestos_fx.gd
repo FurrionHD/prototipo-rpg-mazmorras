@@ -171,7 +171,7 @@ func _adelanto_anim(ev: Dictionary) -> float:
 	if hoja.x >= 0.0:
 		return hoja.x * Mod.RITMO_BASE
 	if _fx.rect_en_mapa.is_valid():
-		var imp = Mod.IMPACTO_ANIM_MAPA.get(String(ev.get("anim", "")))
+		var imp = Mod._TGestosSdf.impacto_o(String(ev.get("anim", "")), Mod.IMPACTO_ANIM_MAPA.get(String(ev.get("anim", ""))))
 		if imp != null:
 			return float(imp)
 	return T_ANIM_ADELANTO
@@ -385,7 +385,7 @@ func _aplicar_gestos(mov: Dictionary, esc: Dictionary, zorden: Dictionary) -> vo
 		# repite su tajo en cada puñalada: avisado en el golpe, el tajo llegaba tarde).
 		var adel: float = 0.0
 		if _fx.rect_en_mapa.is_valid() and sig > 0 or bool(p.get("tras_suelo", false)):
-			adel = float(Mod.IMPACTO_ANIM_MAPA.get(_anim_golpe(p, sig), 0.0))
+			adel = float(Mod._TGestosSdf.impacto_o(_anim_golpe(p, sig), Mod.IMPACTO_ANIM_MAPA.get(_anim_golpe(p, sig), 0.0)))
 		if sig < golpes.size() and _fx._t >= float(golpes[sig]) - adel:
 			p["sig"] = sig + 1
 			# El primero ya lo lanzo el arranque de arriba (salvo la bomba: su arranque fue tirarla).

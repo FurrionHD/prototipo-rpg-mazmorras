@@ -675,8 +675,9 @@ func _dibujar_capa(capa: Node2D) -> void:
 			var izq: float = _dir.angle() - mitad
 			var der: float = _dir.angle() + mitad
 			for k in (2 if modo == Modo.ROMPE_DOS else 1):
-				var desde: float = izq if k == 0 else der
-				var hasta: float = der if k == 0 else izq
+				# (23/12, el jefe: "sale al lado contrario del que lo haces") el personaje nuevo barre de SU derecha a su izquierda
+				var desde: float = der if k == 0 else izq
+				var hasta: float = izq if k == 0 else der
 				_barrido(capa, float(k) * T_ENTRE, desde, hasta, _r * (0.92 if k == 0 else 0.82), _r * 0.45)
 			_dibujar_tierra(capa, izq, der)
 		Modo.ALIENTO, Modo.ALIENTO_DOS:

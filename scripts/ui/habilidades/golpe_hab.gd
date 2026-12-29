@@ -3,6 +3,7 @@
 # (tema de combat_habilidades.gd: combat.habilidades.golpe_hab; llega a el por _hab)
 # ============================================================
 extends RefCounted
+const _TGestosSdf = preload("res://scripts/fx/gestos_sdf.gd")   # (27/12) el gesto de los personajes nuevos
 
 const Pantalla = preload("res://scripts/ui/combat.gd")
 
@@ -86,7 +87,7 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 		r.evaded = true
 		r.linea = "golpe %d%s: esquivado 💨" % [i + 1, etq]
 		_pantalla.efectos._fx_golpe(_pantalla._player, objetivo, 0.0, false, true, Elementos.Elemento.NINGUNO, estilo_ab,
-			1.0, false, "", AbilityData.Gesto.AUTO, null, _semilla_mun)
+			1.0, false, "", AbilityData.Gesto.AUTO, _TGestosSdf.pasar(ab), _semilla_mun)
 		_golpes_mun.append({"c": objetivo, "evadido": true})
 		_hab.arbol_golpe_hab._respuesta_enemiga(objetivo, true, def_e)
 		return r
@@ -232,7 +233,7 @@ func _resolver_golpe_hab(ab: AbilityData, objetivo: Combatant, i: int, manos: in
 		_pantalla._player.heal(r.robado)
 	_pantalla.efectos._fx_golpe(_pantalla._player, objetivo, dmg, result.crit, false,
 		_pantalla._player.imbue_elemento if r.imbue > 0.0 else Elementos.Elemento.NINGUNO, estilo_ab,
-		1.0, false, "", AbilityData.Gesto.AUTO, null, _semilla_mun)
+		1.0, false, "", AbilityData.Gesto.AUTO, _TGestosSdf.pasar(ab), _semilla_mun)
 	_pantalla.efectos.verdadero.de_golpe(_pantalla._player, objetivo, dmg, false, 0.0, float(result.get("parte_imbue", 0.0)))   # (13/12) las runas de Daño final
 	# Los golpes dados CON EL ESCUDO generan mas amenaza (CombatObjetivos.AMENAZA_ESCUDO).
 	_pantalla.pasivas_mult._apuntar_dano(objetivo, dmg, _pantalla._player,

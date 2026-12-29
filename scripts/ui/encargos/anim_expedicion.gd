@@ -13,6 +13,7 @@
 extends Control
 
 const _Caracol := preload("res://scripts/ui/viaje/caracol_plaza.gd")   # por donde pisan al bajar
+const _Sdf = preload("res://scripts/ui/encargos/expedicion_sdf.gd")   # (29/12) los gestos de los personajes nuevos
 const ARTE := "res://assets/sprites/expedicion/%s.png"
 const VISTA := Vector2(320, 180)          # lo que se ve como minimo, en pixeles de arte
 
@@ -66,6 +67,7 @@ var _visor: SubViewport
 var _mundo: Node2D                        # el centro de la pantalla
 var _detras: Node2D
 var _borde: Node2D
+var _borde_hondo: Node2D                  # solo por delante de los que van por el ultimo tramo
 var _delante: Node2D
 var _cielo: Node2D                        # el color de la hora, multiplicando
 var _llamas: Array = []
@@ -88,6 +90,7 @@ func _montar(padre: Control, gente: Array, aviso: String) -> void:
 		_tex[n] = load(ARTE % n)
 	_tex["escalera"] = PuebloSprites.textura("escalera_caracol")
 	_tex["borde"] = _Caracol.borde()
+	_tex["borde_hondo"] = _Caracol.borde(true)
 	_tex["poste"] = PuebloSprites.textura("poste_antorcha")
 	Musica.precargar([MUSICA])
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -112,6 +115,7 @@ func _montar(padre: Control, gente: Array, aviso: String) -> void:
 	for i in mini(gente.size(), PUESTOS.size()):
 		_gente.append(_actor(gente[i], i))
 	_borde = _capa(func() -> void: _borde.draw_texture(_tex["borde"], ESCALERA), Z_BORDE)
+	_borde_hondo = _capa(func() -> void: _borde_hondo.draw_texture(_tex["borde_hondo"], ESCALERA), _z_dentro(_Caracol.HONDO_DESDE))
 	_cielo = _capa(_dibujar_cielo, Z_ENCIMA - 1)
 	var mul := CanvasItemMaterial.new()
 	mul.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
@@ -273,6 +277,7 @@ func _poner() -> void:
 		elif _t >= T_NOCHE:
 			_en_la_escalera(a)
 	_borde.visible = _t >= T_NOCHE
+	_borde_hondo.visible = _borde.visible
 	var arden: float = CicloDia.luces()
 	for l in _llamas:
 		l.visible = _t >= T_NOCHE and arden > 0.0
@@ -293,7 +298,8 @@ func _colocar(a: Dictionary, pies: Vector2, anim: String) -> void:
 	caja.position = pies.round() + Vector2(-70, -110)
 	caja.size = Vector2(140, 130)
 	mu.position = Vector2(70, 110) - Vector2(0, PoseJugador.PIES_BAJO_NODO * mu.scale.y)
-	mu.animar(anim)
+	if anim != "":
+		mu.animar(anim)
 
 
 func _en_el_tablon(a: Dictionary) -> void:
@@ -309,6 +315,9 @@ func _en_el_tablon(a: Dictionary) -> void:
 	elif i > 0:
 		# los demas le miran cuando se vuelve con el papel
 		_colocar(a, pies, "idle_%d" % (NORTE if _t < SE_VUELVE + 0.08 * i else (2 if pies.x < PUESTOS[0].x else 6)))
+	elif _Sdf.nuevo(mu):
+		_colocar(a, pies, "")
+		_Sdf.gesto_lider(mu, _t, LLEGAN, ARRANCA, SE_VUELVE)
 	elif _t < ARRANCA - 0.2:
 		_colocar(a, pies, "idle_%d" % NORTE)
 	elif _t < SE_VUELVE:
@@ -318,6 +327,10 @@ func _en_el_tablon(a: Dictionary) -> void:
 		mu.fijar("golpe_%d" % NORTE, 6 if _t >= ARRANCA + 0.12 else 5)
 	else:
 		_colocar(a, pies, "idle_%d" % SUR)
+
+
+func _z_dentro(u: float) -> int:
+	return Z_BORDE - 20 - int(u * 400.0)
 
 
 func _en_la_escalera(a: Dictionary) -> void:
@@ -343,7 +356,7 @@ func _en_la_escalera(a: Dictionary) -> void:
 	mu.modulate = Color(luz, luz, luz)
 	_colocar(a, pies, "walk_%d" % SpriteLienzo.dir8(mira))
 	if u > _Caracol.DENTRO:
-		a["caja"].z_index = Z_BORDE - 20 - int(u * 400.0)   # dentro: tras el pretil, y el mas hondo detras de todos
+		a["caja"].z_index = _z_dentro(u)   # dentro: tras el pretil, y el mas hondo detras de todos
 		a["caja"].size.y = minf(a["caja"].size.y, ESCALERA.y + 96.0 - a["caja"].position.y)   # por debajo de la tarima no asoma
 
 
@@ -401,6 +414,9 @@ func _dibujar_papel_arrancado() -> void:
 	if d < 0.0:
 		return
 	var clavado: Vector2 = TABLON + HUECO
+	if not _gente.is_empty() and _Sdf.nuevo(_gente[0]["mu"]):
+		_Sdf.virutas(_delante, d, clavado)
+		return
 	var mano: Vector2 = PUESTOS[0] + Vector2(-8, -23)     # sujeto delante del pecho, enseñandolo
 	var u: float = clampf(d / (SE_VUELVE - ARRANCA), 0.0, 1.0)
 	u = u * u * (3.0 - 2.0 * u)

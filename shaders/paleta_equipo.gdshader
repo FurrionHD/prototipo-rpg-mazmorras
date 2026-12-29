@@ -99,20 +99,31 @@ uniform float contraste : hint_range(1.0, 3.0) = 1.55;
 // A cero se apaga el destello entero, que es lo que reciben el cuero y la madera.
 uniform float luz_ref : hint_range(0.0, 1.0) = 0.0;
 
+// (27/12) PIXELES SIEMPRE IGUALES ('nitido', solo las capas de los personajes nuevos). La camara del combate tiene un
+// zoom libre (lo que haga caber la arena), asi que cada pixel del muñeco cae en 3,4 o 3,6 pixeles de pantalla: leido a
+// pelo, unas filas salian de 3 y otras de 4, y un ojo de 2x2 se veia mas grande, mas pequeño o torcido segun donde
+// cayera (el jefe: "los ojos a veces hacen cosas extravagantes"). Con 'nitido' se leen los CUATRO pixeles vecinos, se
+// calcula el color final de cada uno (como antes) y solo se mezclan en el BORDE, en un pixel de pantalla de ancho:
+// dentro de cada pixel el color es exactamente el de siempre. El atlas deja un pixel vacio entre fotogramas, asi que
+// nunca se mezcla con el de al lado.
+uniform bool nitido = false;
+varying vec4 v_mod;   // el modulate del nodo, tal cual (en el fragment, COLOR ya viene multiplicado por la textura)
+
 // LAS COORDENADAS LOCALES DE LA PIEZA, en pixeles. Es lo que permite tener una banda que cruza sin
 // depender del UV (que en un AtlasTexture recorre el atlas entero, ver la cabecera).
 varying vec2 v_local;
 
 void vertex() {
 	v_local = VERTEX;
+	v_mod = COLOR;
 }
 
-void fragment() {
-	vec4 tex = texture(TEXTURE, UV);
+// El color de UN pixel de la textura ('tex'); 'col' = lo que trae COLOR en el fragment (modulate x textura).
+vec4 tono(vec4 tex, vec4 col) {
 	// El recorte lo manda SIEMPRE la textura. Sin esta salida temprana, el aire de alrededor del
 	// fotograma se lleva el destello y la capa sale dentro de un cuadrado brillante.
 	if (tex.a < 0.004) {
-		COLOR = vec4(0.0);
+		return vec4(0.0);
 	} else {
 		// EL GRIS HORNEADO ES EL NUMERO DE TONO. La rampa los deja en i/(tonos-1), asi que basta con
 		// deshacer esa division y redondear. Se redondea y no se trunca porque el PNG guarda enteros
@@ -196,7 +207,28 @@ void fragment() {
 		// HORNEADO -- que es oscuro a proposito, es solo el numero de tono (el tono 4 es 0,27) -- y todo
 		// el equipo del juego salia casi negro: un acero espejo (0,95) acababa en 0,26. Lo vio el usuario
 		// con los guardias en T3 +15. Dividiendo por la textura queda solo el modulate.
-		vec4 modulado = COLOR / max(tex, vec4(0.001));
-		COLOR = vec4(clamp(c, 0.0, 1.0) * modulado.rgb, pal.a * modulado.a * tex.a);
+		vec4 modulado = col / max(tex, vec4(0.001));
+		return vec4(clamp(c, 0.0, 1.0) * modulado.rgb, pal.a * modulado.a * tex.a);
+	}
+}
+
+void fragment() {
+	if (nitido) {
+		vec2 tam = vec2(textureSize(TEXTURE, 0));
+		vec2 pp = UV * tam - 0.5;
+		vec2 i0 = floor(pp);
+		vec2 w = clamp((pp - i0 - 0.5) / max(fwidth(pp), vec2(0.0001)) + 0.5, 0.0, 1.0);
+		vec4 acc = vec4(0.0);
+		for (int k = 0; k < 4; k++) {
+			vec2 o = vec2(float(k % 2), float(k / 2));
+			vec4 t = texture(TEXTURE, (i0 + o + 0.5) / tam);
+			vec4 c = tono(t, v_mod * t);
+			float wk = (o.x > 0.5 ? w.x : 1.0 - w.x) * (o.y > 0.5 ? w.y : 1.0 - w.y);
+			acc += vec4(c.rgb * c.a, c.a) * wk;
+		}
+		COLOR = acc.a > 0.0001 ? vec4(acc.rgb / acc.a, acc.a) : vec4(0.0);
+	} else {
+		vec4 tex = texture(TEXTURE, UV);
+		COLOR = tono(tex, COLOR);
 	}
 }

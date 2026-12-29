@@ -48,6 +48,7 @@ const T_DESVANECE_MUERTO := 0.6
 # Ahora cae SU CUERPO, con la 'muerte' del muñeco (la misma de la fila), y se queda en el suelo hasta que acaba
 # la pelea (no hay forma de levantarse a media pelea). Nadie le vuelve a poner pose mientras: _animar y
 # gesto_en_mapa miran la marca. Al desmontar la pelea se le quita y vuelve a su pose de siempre.
+const _TMuerte = preload("res://scripts/ui/tactico/muerte_sdf.gd")   # (29/12) con los personajes nuevos, el arma cae de la mano
 const MARCA_CAIDO := &"caido_en_pelea"
 # Los cuerpos tumbados, apuntados al caer: al cerrar la pantalla Game ya ha soltado a los de la pelea y
 # cuerpo_de no los encuentra.
@@ -64,7 +65,7 @@ func caer_en_mapa(c: Combatant) -> void:
 	_cargas.erase(c)
 	cuerpo.set_meta(MARCA_CAIDO, true)
 	_caidos.append(cuerpo)
-	(m as MunecoJugador).animar("muerte_4")
+	(m as MunecoJugador).animar(_TMuerte.nombre(m as MunecoJugador))
 
 func prestar_cuerpo(e: Combatant, al: Combatant) -> void:
 	var cu: Node2D = _tm.cuerpo_de(al)
@@ -116,7 +117,7 @@ func _caer_prestado(e: Combatant) -> void:
 	_tm.gestos._quitar_gesto(cu)
 	cu.set_meta(MARCA_CAIDO, true)
 	_caidos.append(cu)
-	(m as MunecoJugador).animar("muerte_4")
+	(m as MunecoJugador).animar(_TMuerte.nombre(m as MunecoJugador))
 
 
 func _levantar_caidos() -> void:

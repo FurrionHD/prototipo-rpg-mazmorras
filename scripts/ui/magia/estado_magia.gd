@@ -84,7 +84,8 @@ func _aplicar_estado_hechizo(spell: SpellData, objetivo_ataque: Combatant = null
 				else (mag_real_h if mag_real_h >= 0.0 else StatusEffects.magnitud_por_golpe(int(a.estado), _mag._lanza().atk(), golpe))
 			# DOS MENTES: un aturdir que pilla un area le da a las dos cabezas.
 			d_h.aturdir_en_area = spell.forma >= 0 and not spell.forma_solo_primero
-			d_h.apply_status(a.estado, _mag._lanza().runa_turnos(a.estado, a.turns), _mag._lanza().runa_mag(a.estado, mag_h, d_h), 1, false, a.cap)
+			var mv: Array = preload("res://scripts/core/estados/veneno_jugador.gd").mag_y_nivel(a.estado, _mag._lanza(), d_h, _mag._lanza().runa_mag(a.estado, mag_h, d_h))   # (25/12) de tu basico
+			d_h.apply_status(a.estado, _mag._lanza().runa_turnos(a.estado, a.turns), mv[0], 1, false, a.cap, 0.0, 1.0, -1, mv[1])
 			print("[estado] %s recibe %s del hechizo %s (prob %.0f%%)" % [
 				_pantalla._etq(d_h), nom, spell.nombre, spell.efecto_prob(a) * 100.0])
 			if d_h.ultimo_control_cargas:   # (01/12) solo ha llenado parte de su barra

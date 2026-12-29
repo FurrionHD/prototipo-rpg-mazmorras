@@ -51,6 +51,7 @@ var _pantalla: Pantalla = null
 const _TVistaGrupo = preload("res://scripts/ui/tactico/vista_grupo.gd")
 var vista_grupo: _TVistaGrupo   # lo que lleva encima tu grupo en el mapa
 const _TChoqueMapa = preload("res://scripts/ui/tactico/choque_mapa.gd")   # (16/12) troncos, agua, verjas...
+const _TCuerpoEnemigo = preload("res://scripts/ui/tactico/cuerpo_enemigo.gd")
 const _TLimiteArena = preload("res://scripts/ui/tactico/limite_arena.gd")   # (17/12)
 const _TEntradas = preload("res://scripts/ui/tactico/entradas.gd")
 var entradas: _TEntradas   # entrar a la arena
@@ -1346,7 +1347,7 @@ func _puede_estar(p: Vector2, cuerpo: Node2D) -> bool:
 		return false   # (14/12) el Señor del laberinto no se sale de su Pasillo
 	var antes: Vector2 = cuerpo.global_position
 	# LA FORMA DE LA ARENA: no se sale. El que ya esta fuera (entro por un borde) puede andar hasta meterse.
-	var soy_enemigo: bool = _quien != null and _pantalla._enemies.has(_quien)
+	var soy_enemigo: bool = _TCuerpoEnemigo.es_enemigo(self, cuerpo)   # (29/12) por el CUERPO que se pone, no por quien tiene el turno
 	if soy_enemigo:
 		if not _TLimiteArena.deja(_arena(), cuerpo, p, DENTRO_DEL_BORDE):
 			return false   # (17/12) el, con todo el cuerpo

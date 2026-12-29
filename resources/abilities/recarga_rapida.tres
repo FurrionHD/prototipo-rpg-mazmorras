@@ -327,6 +327,7 @@ cambios = {"potencia": ["presupuesto", 1.0], "potencia_coste": ["presupuesto", 1
 script = ExtResource("1")
 nombre = "Recarga rápida"
 precio = 1200
+turnos_extra = 1
 coste_energia = 20
 cooldown = 5
 municion_por_uso = 0

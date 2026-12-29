@@ -13,6 +13,7 @@ const HudEstilo = preload("res://scripts/ui/hud_estilo.gd")
 const Pantalla = preload("res://scripts/ui/combat.gd")
 var _pantalla: Pantalla = null
 const _THerida = preload("res://scripts/core/combatant/herida_vacio.gd")
+const _TGestosSdf = preload("res://scripts/fx/gestos_sdf.gd")   # (27/12) los gestos de los personajes nuevos
 const _TTramoHerida = preload("res://scripts/ui/tramo_herida.gd")
 var verdadero: RefCounted = null   # (13/12) el numero aparte del daño verdadero: scripts/ui/pantalla/dano_verdadero.gd
 
@@ -342,6 +343,8 @@ func _dibujar_golpe(atacante: Combatant, victima: Combatant, dmg: float, crit: b
 	# por la red viaja como numero (ver combat_espejo.MARCA_ANIM).
 	var anim: StringName = (anim_de as AbilityData).fx_anim if anim_de is AbilityData \
 		else StringName(anim_de) if anim_de is StringName else &""
+	if anim == &"":
+		anim = _TGestosSdf.para_golpe(atacante, anim_de)   # (27/12) con los personajes nuevos, el gesto de SU habilidad
 	# CON QUE MANO pega (0 la principal/derecha, 1 la secundaria/izquierda). La sabe quien RESUELVE (la mano
 	# activa del Combatant: las habilidades pegan con el arma que las trae, el basico alterna); el espejo la
 	# recibe en el paquete. Con ella el muñeco pega con la mano de verdad (daga + espada corta: cada golpe
@@ -856,7 +859,7 @@ Solo tiene ojos para quien lo provocó: todo lo que haga irá contra ese persona
 	if c.impulso > 0:
 		out.append(["🌀%d/%d" % [c.impulso, AbilityData.IMPULSO_LLENO],
 			"Impulso: %d de %d
-Cada habilidad del mandoble suma. Al llegar a %d, gana una acción extra y vuelve a 0.
+Cada habilidad del mandoble suma. Al llegar a %d, gana un turno extra y vuelve a 0.
 Se pierde si en un turno suyo no usa ninguna." % [
 				c.impulso, AbilityData.IMPULSO_LLENO, AbilityData.IMPULSO_LLENO],
 			"", Color(1.0, 0.6, 0.2)])

@@ -254,7 +254,8 @@ func es_cebo() -> bool:
 #  UNTURAS (03/10): frascos de la boticaria que se le untan al ARCO o a la BALLESTA con la habilidad Untar
 #  (una preparacion, como Cargar: no acaba el turno). Se ponen como una IMBUICION de arma (Combatant.aplicar_imbue)
 #  y duran untura_usos ATAQUES. Cada una hace lo que hace el enemigo del que sale su material.
-#  - Venenos: untura_estado = Veneno y untura_reparto = la fila de la ESCALERA de su tier (lo pone el TIER DEL
+#  - Venenos (25/12, el jefe): un escalon por debajo del Filo: tier impar [0.8, 0.2], par [0.2, 0.6, 0.2]; el tipo de veneno
+#    por el tier (municion_hab.aplicar_untura). untura_reparto = la fila de la ESCALERA de su tier (lo pone el TIER DEL
 #    FRASCO, no el del arma: si no, no tendria sentido hacer venenos mejores). Ver AbilityData.imbue_escalera.
 #  - Elementales: untura_elemento + untura_pct de daño extra, y su estado con untura_prob.
 #  - untura_extra_*: un SEGUNDO estado que solo se tira si el primero ha prendido (Debil, Lento, Ceguera).

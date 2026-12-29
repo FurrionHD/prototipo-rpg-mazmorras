@@ -34,7 +34,7 @@ static func seguir(cuerpo: Node2D, c: Combatant, caja: Rect2, z_detras: int = -1
 	if z_detras >= 0:
 		e._z = [z_detras, z_delante]
 	cuerpo.add_child(e)
-	CapaPixel.meter(e, true)
+	CapaPixel.meter(e)   # (26/12, el jefe) el pixel de los personajes, no el doble de las magias
 	return e
 
 
@@ -46,7 +46,7 @@ static func poner(padre: Node, caja: Rect2, semilla: int = 1) -> Node2D:
 	e._rng.seed = hash(semilla)
 	e.process_mode = Node.PROCESS_MODE_ALWAYS
 	padre.add_child(e)
-	CapaPixel.meter(e, true)
+	CapaPixel.meter(e)   # (26/12, el jefe) el pixel de los personajes, no el doble de las magias
 	return e
 
 
@@ -60,6 +60,9 @@ static func quitar(cuerpo: Node2D) -> void:
 		e.queue_free()
 
 
+# (26/12) partes / lado_solo / por_delante: los hereda de escudo_luz.gd (con partes = 1, solo los cuernos)
+
+
 func _init() -> void:
 	aditiva = false   # lo oscuro no suma luz: se pinta normal
 
@@ -70,14 +73,22 @@ func _sigue_siendo() -> bool:
 
 func _dibujar(capa: Node2D) -> void:
 	var vida: float = 1.0 - clampf(_rompe_t / 0.25, 0.0, 1.0) if _rompe_t >= 0.0 else 1.0
-	if (capa == _delante) == _suj.de_espaldas() and vida > 0.0:   # (13/12) de espaldas, por delante
-		_ala_murcielago(capa, 1.0, vida)
-		_ala_murcielago(capa, -1.0, vida)
-	if capa == _detras:
+	# (26/12) partes / lado_solo / por_delante: el muñeco nuevo pinta cada ala en el plano de SU lado de la espalda
+	var delante_ala: bool = _suj.de_espaldas() if por_delante == 0 else por_delante > 0
+	if (capa == _delante) == delante_ala and vida > 0.0 and partes != 1:
+		if lado_solo == 0.0 or lado_solo == 1.0:
+			_ala_murcielago(capa, 1.0, vida)
+		if lado_solo == 0.0 or lado_solo == -1.0:
+			_ala_murcielago(capa, -1.0, vida)
+	# los CUERNOS: delante como siempre; con partes = 1 (el muñeco nuevo) cada uno en su plano de la cabeza, y detras de
+	# ella si es el lejano (por_delante = -1)
+	if partes != 2 and vida > 0.0 and capa == (_detras if partes == 1 and por_delante < 0 else _delante):
+		if lado_solo == 0.0 or lado_solo == -1.0:
+			_cuerno(capa, -1.0, vida)
+		if lado_solo == 0.0 or lado_solo == 1.0:
+			_cuerno(capa, 1.0, vida)
+	if capa == _detras or partes == 2:
 		return
-	if vida > 0.0:
-		_cuerno(capa, -1.0, vida)
-		_cuerno(capa, 1.0, vida)
 	for p in _plumas:
 		var tt: float = float(p["t"])
 		_pluma(capa, p["p"], float(p["giro"]), clampf((VIDA_PLUMA - tt) / 0.6, 0.0, 1.0) * clampf(tt / 0.12, 0.0, 1.0), 3.5)
@@ -94,7 +105,7 @@ func _ala_murcielago(capa: Node2D, lado: float, vida: float) -> void:
 	var hombro: Vector2 = d["h"]
 	var de_lado: float = lado
 	lado = d["s"]
-	var bate: float = 0.12 * sin(_t * 2.6) - float(d["ang"])
+	var bate: float = 0.22 * sin(_t * 2.6) - float(d["ang"])   # (26/12) batido mas marcado
 	var largo: float = cuerpo.size.y * 0.78 * (0.55 + 0.45 * fuerza) * vida * float(d["esc"])
 	var dir_brazo := Vector2(cos(deg_to_rad(-18.0) - bate) * lado, sin(deg_to_rad(-18.0) - bate))
 	var muneca: Vector2 = hombro + dir_brazo * largo * 0.38
@@ -104,7 +115,8 @@ func _ala_murcielago(capa: Node2D, lado: float, vida: float) -> void:
 	for i in 4:
 		var a: float = deg_to_rad(angs[i]) - bate * (1.0 - i * 0.2) + 0.05 * sin(_t * 5.0 + i * 1.7)
 		puntas.append(muneca + Vector2(cos(a) * lado, sin(a)) * largo * float(largos[i]))
-	var cadera := hombro + Vector2(lado * 1.0, cuerpo.size.y * 0.32)
+	# (26/12, el jefe) el enganche FINO, solo arriba de la espalda: bajaba hasta la cadera y de espaldas parecia cogida a la pierna
+	var cadera := hombro + Vector2(lado * 1.0, cuerpo.size.y * 0.11)
 	# (13/12) a donde esta la espalda en este gesto; las puntas se quedan atras
 	hombro = _suj.espalda(hombro)
 	cadera = _suj.espalda(cadera)
@@ -128,6 +140,7 @@ func _ala_murcielago(capa: Node2D, lado: float, vida: float) -> void:
 		Poligono.relleno(capa, g, Color(AURA, (0.16 if k > 1.15 else 0.3) * vida * respira))
 	# 2) el nucleo negro de sombra
 	Poligono.relleno(capa, pts, Color(NEGRO, 0.9 * vida))
+	_TBri.festones(capa, pts, _t, vida)   # (26/12) canto magenta
 	# 3) venas de energia (en lugar de huesos): finas, moradas, con un pulso que corre hacia la punta
 	for i in 4:
 		var pt: Vector2 = puntas[i]
@@ -136,11 +149,13 @@ func _ala_murcielago(capa: Node2D, lado: float, vida: float) -> void:
 			var k0: float = float(j) / n
 			var k1: float = float(j + 1) / n
 			var pulso: float = clampf(1.0 - absf(fposmod(_t * 0.9 + i * 0.23, 1.0) - k0) * 4.0, 0.0, 1.0)
-			capa.draw_line(muneca.lerp(pt, k0), muneca.lerp(pt, k1), Color(VENA.lerp(PUNTA, pulso * 0.6), (0.35 + 0.6 * pulso) * vida), 1.0)
+			capa.draw_line(muneca.lerp(pt, k0), muneca.lerp(pt, k1), Color(VENA.lerp(PUNTA, pulso), (0.45 + 0.55 * pulso) * vida), 2.0 if pulso > 0.5 else 1.0)
 	capa.draw_line(hombro, muneca, Color(VENA, 0.6 * vida), 1.0)
 	# 4) humo que se le escapa por las puntas y sube
 	for i in 4:
-		_humo(capa, puntas[i], 3, 10.0, vida, i * 7 + (0 if de_lado < 0 else 31))
+		_humo(capa, puntas[i], 5, 14.0, vida, i * 7 + (0 if de_lado < 0 else 31))
+		if i < 3:   # (26/12) mas humo: tambien de los festones
+			_humo(capa, pts[3 + i * 2], 3, 10.0, vida, i * 13 + (5 if de_lado < 0 else 40))
 
 
 # Humo de sombra: bocanadas de pixel que nacen en 'o', suben ondulando y se apagan. Sin particulas guardadas (sale del reloj).
@@ -179,7 +194,8 @@ func _cuerno(capa: Node2D, lado: float, vida: float) -> void:
 				_: col = Color(NEGRO.lerp(PUNTA.darkened(0.2), clampf((k - 0.7) / 0.3, 0.0, 1.0) * late), 0.95 * vida)
 			capa.draw_line(pts[i - 1], pts[i], col, ancho + [4.0, 2.0, 0.0][pasada])
 	capa.draw_rect(Rect2((pts[n] as Vector2).round() - Vector2(1, 1), Vector2(2, 2)), Color(PUNTA.lightened(0.3), late * vida))
-	_humo(capa, pts[n], 3, 9.0, vida, 50 + (0 if lado < 0 else 9))
+	_TBri.grietas(capa, pts, _t, vida, PUNTA)   # (26/12) grietas que laten
+	_humo(capa, pts[n], 5, 13.0, vida, 50 + (0 if lado < 0 else 9))
 
 
 # un jiron de membrana que cae (en vez de la pluma de luz)
