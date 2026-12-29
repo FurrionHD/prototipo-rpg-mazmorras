@@ -80,6 +80,9 @@ def catalogo(pj, tier, arma):
         C.append(('torso_' + t, {'ropa_torso': t}, lambda m, g, h: m == 'ropa', 'gris'))
     for t in ropa.PIERNAS:
         C.append(('piernas_' + t, {'ropa_piernas': t}, lambda m, g, h: m == 'ropa_b', 'gris'))
+    for pieza, ropas_con in ropa.nuevas.DETALLES.items():   # (30/12) el cuero de la ropa: a color, en su capa
+        for t in ropas_con:
+            C.append(('detalle_%s_%s' % (pieza, t), {'ropa_' + pieza: t}, lambda m, g, h: m == 'ropa_cuero', 'color'))
     for tipo in armaduras.TIPOS:
         for pz in ('casco', 'pecho', 'manos_der', 'manos_izq', 'pantalones', 'botas'):
             C.append(('armadura_%s_%s' % (tipo, pz), {'armadura': tipo},
@@ -90,6 +93,8 @@ def catalogo(pj, tier, arma):
     if '_' in arma and arma.split('_')[-1] in ('pequeno', 'normal', 'grande'):
         C.append(('escudo', {}, lambda m, g, h: m.startswith('esc_'), 'rampa'))
     C.append(('objetos', {}, lambda m, g, h: (m[5:] if m.startswith('arma_') else m) in OBJETOS, 'color'))
+    if os.environ.get('CUERPO') == 'mujer':   # (30/12) la mujer: solo lo que cambia con su cuerpo (personaje_horno_nuevos)
+        C = [x for x in C if __import__('personaje_horno_nuevos').de_mujer(x[0])]
     return C
 
 

@@ -13,7 +13,8 @@ from sdf_comun import sd_elipsoide, sd_cono
 import personaje_pelo_arriba as arriba   # los que suben: punta, tupe, cresta, alborotado (y el rapado rehecho)
 
 V = np.array
-PEINADOS = ('rapado', 'corto', 'bob', 'coleta', 'largo', 'mono') + arriba.PEINADOS
+import personaje_pelo_nuevos as nuevos   # (30/12) los 8 nuevos, en su archivo
+PEINADOS = ('rapado', 'corto', 'bob', 'coleta', 'largo', 'mono') + arriba.PEINADOS + nuevos.PEINADOS
 CUELGA = ('bob', 'coleta', 'largo')
 # la cabeza (personaje_prueba_sdf.py): centro (0, 0.2, 17.6), radios (3.75, 3.45, 3.55); la cara mira a +Y
 CENTRO = V((0.0, 0.2, 17.6))
@@ -77,6 +78,9 @@ def poner(e, peinado, casco=''):
     """casco: '' (sin casco), 'abierto' (se ve la cara: queda el flequillo y lo que cuelga) o 'cerrado' (solo lo que
     cuelga por detras)."""
     if not peinado:
+        return
+    if peinado in nuevos.PEINADOS:
+        nuevos.poner(e, peinado, casco, _casquete)
         return
     if not casco and peinado in arriba.PEINADOS:
         arriba.poner(e, peinado)

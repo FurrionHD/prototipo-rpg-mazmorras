@@ -59,6 +59,7 @@ MAT = {
     'ropa_b': ropa.tonos((0.24, 0.45, 0.60), 0.62),
     'calzado': [(0.20, 0.13, 0.09), (0.32, 0.21, 0.14), (0.44, 0.30, 0.20)],
     'cuero': [(0.30, 0.17, 0.09), (0.45, 0.27, 0.14), (0.60, 0.38, 0.21)],
+    'ropa_cuero': [(0.34, 0.20, 0.11), (0.50, 0.31, 0.17), (0.66, 0.44, 0.26)],   # (30/12) los detalles de cuero de la ropa
     'laton': [(0.62, 0.46, 0.16), (0.85, 0.68, 0.28), (1.0, 0.88, 0.50)],
     'acero': [(0.48, 0.52, 0.60), (0.72, 0.76, 0.84), (0.93, 0.95, 1.0), (1.0, 1.0, 1.0)],
     'ojo': [(0.10, 0.07, 0.10)] * 3,
@@ -291,6 +292,7 @@ def escena(p=None):
     armaduras.vestir(e, H, p['armadura'], p['estilo'], piezas)
     fundas.poner(e, p['arma'])   # la vaina, el gancho o el soporte (personaje_fundas.py): se ciñen a lo que lleve puesto
     cabezas.abombar(e.L, repr((p['pelo'], p['armadura'], p['estilo'], tuple(piezas))))   # el frente de la cabeza redondo (personaje_cabeza.py), con su pelo o su casco
+    __import__('personaje_cuerpo_mujer').adaptar(e.L, p)   # (30/12) el cuerpo de mujer: la forma de todas las capas
     return e.L
 
 
@@ -452,7 +454,8 @@ def _cara(img, pose, dir_i):
     if abs(pose.get('caida', 0.0)) > 0.6:
         import personaje_cara_caida
         return personaje_cara_caida.estampar(img, MODELO, huesos(pose), dir_i)
-    return personaje_cara_torcida.estampar(img, MODELO, huesos(pose), dir_i, OJOS_M, pose.get('boca', BOCA_M))
+    pon = lambda boca: personaje_cara_torcida.estampar(img, MODELO, huesos(pose), dir_i, OJOS_M, boca)
+    return __import__('personaje_cuerpo_mujer').cara(img, pose, pon, pose.get('boca', BOCA_M))   # (30/12) pestaña y labios
 
 
 ANIMS = {'guardia': (8, anim_guardia), 'andar': (8, anim_andar), 'atacar': (12, anim_atacar),   # 12: con 8 el golpe saltaba

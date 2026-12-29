@@ -14,6 +14,7 @@ const CARPETA := "res://assets/sprites/player_sdf/"
 const ORIGEN := Vector2(64.0, 86.0)       # donde caen los pies en el lienzo de 128 (personaje_prueba_sdf.MODELO.OX/OY)
 const _TGestos = preload("res://scripts/fx/gestos_sdf.gd")
 const META := &"capa_sdf"                 # la llevan los SpriteFrames nuevos: MunecoJugador traduce sus animaciones
+const MUJER := "mujer_"                   # (30/12) delante de las capas propias del cuerpo de mujer (personaje_horno_nuevos.py)
 
 # EL INTERRUPTOR mientras se prueba: false = los personajes de siempre.
 static var activo: bool = true
@@ -81,7 +82,8 @@ static func _frames(cfg: String, clave: String) -> SpriteFrames:
 static func capas_de(pj: PersonajeData) -> Array:
 	var cfg: String = config_de(pj)
 	var out: Array = []
-	_pon(out, cfg, "cuerpo", JugadorSprites.Ranura.CUERPO, {"tinte": false})
+	var cu: String = MUJER if pj != null and pj.get("cuerpo") is String and pj.get("cuerpo") == "mujer" else ""   # (30/12) el cuerpo de mujer
+	_pon(out, cfg, cu + "cuerpo", JugadorSprites.Ranura.CUERPO, {"tinte": false})
 	if pj != null:
 		for par in [["piernas", JugadorSprites.Ranura.PANTALONES], ["torso", JugadorSprites.Ranura.PECHO],
 				["pelo", JugadorSprites.Ranura.PELO]]:
@@ -91,7 +93,9 @@ static func capas_de(pj: PersonajeData) -> Array:
 				continue
 			if par[0] == "pelo" and pj.equipped_casco != null:
 				continue
-			_pon(out, cfg, "%s_%s" % [par[0], modelo], par[1], {"tinte": true, "color": p["color"], "metal": p["metal"]})
+			var pre: String = cu if par[0] != "pelo" else ""
+			_pon(out, cfg, pre + "%s_%s" % [par[0], modelo], par[1], {"tinte": true, "color": p["color"], "metal": p["metal"]})
+			_pon(out, cfg, pre + "detalle_%s_%s" % [par[0], modelo], par[1], {"tinte": false})   # (30/12) el cuero de la prenda, si lo lleva
 		for slot in _ORDEN_ARMADURA:
 			var pieza = pj.get("equipped_" + slot)
 			if pieza == null or not (pieza is ArmorData):
@@ -100,9 +104,9 @@ static func capas_de(pj: PersonajeData) -> Array:
 			var pin: Dictionary = _pintura(pj, slot, ArmaduraSprites.familia_de(tipo))
 			if slot == "manos":
 				for lado in ["der", "izq"]:
-					_pon(out, cfg, "armadura_%s_manos_%s" % [tipo, lado], JugadorSprites.Ranura.MANOS, pin)
+					_pon(out, cfg, cu + "armadura_%s_manos_%s" % [tipo, lado], JugadorSprites.Ranura.MANOS, pin)
 			else:
-				_pon(out, cfg, "armadura_%s_%s" % [tipo, slot], JugadorSprites.Ranura.CASCO if slot == "casco" else JugadorSprites.Ranura.PECHO, pin)
+				_pon(out, cfg, cu + "armadura_%s_%s" % [tipo, slot], JugadorSprites.Ranura.CASCO if slot == "casco" else JugadorSprites.Ranura.PECHO, pin)
 	var main = pj.equipped_main if pj != null else null
 	var pin_arma: Dictionary = {}
 	if main is WeaponData:
@@ -127,6 +131,8 @@ static func _pintura(pj: PersonajeData, slot: String, familia: String) -> Dictio
 
 static func _pon(out: Array, cfg: String, clave: String, ranura: int, extra: Dictionary) -> void:
 	var sf: SpriteFrames = _frames(cfg, clave)
+	if sf == null and clave.begins_with(MUJER):   # (30/12) lo que la mujer no tiene propio, el del hombre
+		sf = _frames(cfg, clave.substr(MUJER.length()))
 	if sf == null:
 		return
 	out.append({"clave": "sdf/%s/%s" % [cfg, clave], "ranura": ranura,
