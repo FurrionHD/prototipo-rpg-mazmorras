@@ -38,6 +38,20 @@ static func poner(padre: Node, dir: Vector2, los_cortes: Array, espera: float = 
 	return n
 
 
+# (29/12) LA CADENA: el golpe que aun no ha empezado sale hacia este enemigo (la pelea avisa de cada golpe y el cuerpo se
+# gira hacia quien pega; los cortes de ese golpe le siguen). Los que ya han acabado no se mueven.
+func apuntar_siguiente(dir: Vector2) -> void:
+	if dir == Vector2.ZERO:
+		return
+	for c in cortes:   # el aviso llega justo al arrancar su golpe: el primero que aun no ha acabado
+		if float(c["t"][-1]) > _t:
+			var g = c.get("golpes")
+			for c2 in cortes:
+				if c2.get("golpes") == g and float(c2["t"][-1]) > _t:
+					c2["giro"] = dir.angle() - PI * 0.5
+			return
+
+
 func _ready() -> void:
 	_atras = _capa(Game.Z_PERSONAJES - 1)
 	_delante = _capa(Game.Z_ENCIMA_PERSONAJES + 80)
@@ -84,7 +98,7 @@ func _en(c: Dictionary, t: float, k: float) -> Vector3:
 	var f: Vector3 = (c["f"][i] as Vector3).lerp(c["f"][i + 1], u)
 	var d: Vector3 = (c["d"][i] as Vector3).lerp(c["d"][i + 1], u)
 	var p: Vector3 = f.lerp(d, k)
-	var g: Vector2 = Vector2(p.x, p.y).rotated(giro)
+	var g: Vector2 = Vector2(p.x, p.y).rotated(float(c.get("giro", giro)))   # (29/12) cada golpe, hacia SU enemigo (apuntar_siguiente)
 	g.y *= float(c.get("aplana", 1.0))   # (22/12) lo de delante, con la perspectiva del suelo como el muñeco (la larga con escudo)
 	return Vector3(g.x, g.y, maxf(p.z, 0.5))
 

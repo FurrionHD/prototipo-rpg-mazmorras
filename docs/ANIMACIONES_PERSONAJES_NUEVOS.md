@@ -60,12 +60,12 @@ Marcar aquí cada una al hacerla. Los sonidos de cada habilidad, en `SONIDOS_HAB
 - [x] (27/12) Señalar el hueco: la X del aire (`tajo_hoja.gd` con `queda`) y la marca `scripts/fx/marca_hueco.gd` en el enemigo marcado, por la red (evento a los jugadores)
 - [ ] Hornear las hojas y engancharlas a `MunecoJugador`
 - [x] (29/12, `expedicion_sdf.gd`, `subida_sdf.gd`) Encargos y subida de nivel con sus gestos nuevos (hoy solo en los visores `ver_expedicion_nuevos` y `ver_subida_nuevos`)
-- [ ] Envainar cuando el arma se guarda: hoy cambia de golpe (`player.gd`), sin gesto
-- [ ] Cadena: el trozo de cada golpe, hacia SU enemigo
+- [x] (29/12, `jugador/envainar_sdf.gd`, tambien el de la red) Envainar cuando el arma se guarda: hoy cambia de golpe (`player.gd`), sin gesto
+- [x] Cadena: el trozo de cada golpe, hacia SU enemigo
 
 ## Muerte en combate (21/12, el jefe: "agarrada y que se le caiga de la mano")
 - [x] Hacha y mandoble: `muerte_arma` (personaje_muerte_arma.py). En guardia, el golpe, se le abren las manos, el arma cae por delante girando y se queda tumbada a su lado; el se desploma. La `muerte` de siempre (arma guardada) queda para fuera de combate.
-- [x] (29/12; falta arco y ballesta; en el juego `tactico/muerte_sdf.gd`; se añade con `personaje_horno_anadir.py`) Las demas armas: pequeñas rebotan mas, dos dagas caen las dos, el arco suelta la flecha, el escudo se queda en el brazo.
+- [x] (29/12; tambien arco, con su flecha al lado, y ballesta, con su virote; en el juego `tactico/muerte_sdf.gd`; se añade con `personaje_horno_anadir.py`) Las demas armas: pequeñas rebotan mas, dos dagas caen las dos, el arco suelta la flecha, el escudo se queda en el brazo.
 - [ ] Sonido: el arma que da en el suelo (pesada para hacha y mandoble), en el fot. 6 de 14.
 
 ## Para el final (21/12, el jefe)

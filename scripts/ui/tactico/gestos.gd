@@ -91,6 +91,7 @@ func gesto_en_mapa(c: Combatant, anim: String, dur: float, mano: int = -1) -> bo
 	# UN GESTO POR ACCION para el resto: la pelea vuelve a avisar en cada impacto (uno por golpe y
 	# victima), y con su animacion entera ya cubriendo todos los golpes, reiniciarla la cortaba a medias.
 	elif en_curso == anim:
+		_TEfectosSdf.apuntar(cuerpo, _mirada_de(cuerpo))   # (29/12) la cadena: el golpe siguiente, hacia su enemigo
 		return true
 	var d: int = SpriteLienzo.dir8(_mirada_de(cuerpo))
 	var escala: float = _pantalla._fx.escala_tiempo if _pantalla._fx != null else 1.0

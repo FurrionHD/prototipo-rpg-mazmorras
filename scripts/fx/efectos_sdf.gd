@@ -26,6 +26,7 @@ const DESGARRO := preload("res://scripts/fx/desgarro_cuerda.gd")   # (29/12) el 
 const ARCHIVO := "efectos.json"
 # Hacia donde mira cada direccion del horno (la misma tabla que el visor de los GIF).
 const DIRS := [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(1, -1), Vector2(0, -1), Vector2(-1, -1), Vector2(-1, 0), Vector2(-1, 1)]
+const META_CADENA := &"sdf_fx_tajo"   # (29/12) en el cuerpo: su estela en curso (apuntar)
 const META_TAPA := &"sdf_fx_hasta"   # en el cuerpo: hasta cuando (ms) tapa sus efectos viejos
 const VENENO := 100                  # tajo_elemento.gd: el veneno de las unturas va con este numero
 
@@ -78,7 +79,10 @@ static func lanzar(padre: Node, cuerpo: Node2D, cfg: String, gesto: String, pies
 		cortes.append({"t": c["t"], "f": _v3(c["f"]), "d": _v3(c["d"]), "hacha": c["hacha"], "golpes": c["golpes"],
 			"cola": c["cola"], "queda": c.get("queda", -1.0), "aplana": c.get("aplana", 1.0)})
 	if not cortes.is_empty():
-		hechos.append(TAJO.poner(_sitio(padre, pies), dir, cortes, 0.0, elem))
+		var tj: Node2D = TAJO.poner(_sitio(padre, pies), dir, cortes, 0.0, elem)
+		hechos.append(tj)
+		if cuerpo != null:
+			cuerpo.set_meta(META_CADENA, tj)
 	if g.get("escudazos") != null:
 		var eg: Array = (g["escudazos"] as Array).map(func(e): return {"t": e["t"], "c": _v3(e["c"]), "lat": _v3(e["lat"]),
 			"up": _v3(e["up"]), "golpe": e["golpe"]})
@@ -217,6 +221,17 @@ static func color_zona() -> Color:
 
 
 # ¿Los golpes de este cuerpo los pintan ya los efectos nuevos? (tactico/dibujos.gd: entonces el dibujo viejo no sale)
+# (29/12) LA CADENA: llega el aviso de otro golpe del mismo gesto (otro enemigo): sus cortes, hacia el.
+static func apuntar(cuerpo: Node, dir: Vector2) -> void:
+	if cuerpo == null or not cuerpo.has_meta(META_CADENA):
+		return
+	var tj = cuerpo.get_meta(META_CADENA)
+	if is_instance_valid(tj):
+		tj.apuntar_siguiente(dir)
+	else:
+		cuerpo.remove_meta(META_CADENA)
+
+
 static func tapa_golpes(cuerpo: Node) -> bool:
 	return cuerpo != null and cuerpo.has_meta(META_TAPA) and Time.get_ticks_msec() < int(cuerpo.get_meta(META_TAPA))
 
