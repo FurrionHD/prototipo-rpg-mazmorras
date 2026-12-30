@@ -25,5 +25,7 @@ BOCAS = {
     "grito": [".BB.", "BDDB", "BDDB", ".BB."],
     "puntito": ["B"],
     "pucheros": [".B.", "B.B"],
+    "labios": ["TTT"],             # (30/12) la boca rosada (cuerpo de mujer)
+    "labios_llenos": ["TTT", ".T."],
     "sonrisa_dientes": ["BWWB", ".BB."],
 }

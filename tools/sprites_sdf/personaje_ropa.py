@@ -12,8 +12,9 @@ import numpy as np
 from sdf_comun import sd_elipsoide, sd_cono
 
 V = np.array
-TORSOS = ('camisa', 'tunica', 'chaleco')
-PIERNAS = ('pantalon', 'bombacho', 'faldon')
+import personaje_ropa_nuevas as nuevas   # (30/12) las 8 nuevas, en su archivo
+TORSOS = ('camisa', 'tunica', 'chaleco') + nuevas.TORSOS
+PIERNAS = ('pantalon', 'bombacho', 'faldon') + nuevas.PIERNAS
 MANGA_CORTA = 0.62   # de ropa_sprites.gd: la manga corta llega a esa parte del brazo
 LADOS = ((1, 'i'), (-1, 'd'))
 
@@ -37,6 +38,12 @@ def _c(e, a, b, ra, rb, mat, grupo, hueso):
 
 def vestir(e, H, torso, piernas):
     """H: HOMBRO, CODO, MANO, MUNECA (funciones del lado) y R_BRAZO, R_ANTEBRAZO (gruesos del brazo desnudo)."""
+    if torso in nuevas.TORSOS:
+        nuevas.vestir_torso(e, H, torso)
+        torso = ''
+    if piernas in nuevas.PIERNAS:
+        nuevas.vestir_piernas(e, torso, piernas)
+        piernas = ''
     m = 'ropa'
     if torso:
         _e(e, (0, 0, 10.65), (2.92, 2.12, 3.1), m, 'camisa', 'torso')
