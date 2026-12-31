@@ -44,6 +44,7 @@ extends CanvasLayer
 class_name CreadorPersonaje
 
 const AMBAR := Color(0.95, 0.72, 0.36)
+const _TSelector = preload("res://scripts/ui/creador_selector.gd")
 const GRIS := Color(0.6, 0.63, 0.7)
 # Color de salida de la creacion (uno cualquiera, ya lo cambiara).
 const COLOR_INICIAL := Color(0.45, 0.72, 1.0)
@@ -399,6 +400,8 @@ func _pagina_quien(previo: Dictionary) -> Control:
 	_nombre.text = str(previo.get("nombre", ""))
 	v.add_child(_nombre)
 	MenuScaffold._TPiezasMenu.nota(v, "Hasta %d caracteres. Si lo dejas en blanco, se usará el nombre de ejemplo." % _nombre.max_length)
+	if _pj != null and JugadorSprites.CapasSdf.hay():
+		_bloque_pieza(v, "cuerpo")   # (30/12) hombre / mujer
 	return v
 
 
@@ -421,6 +424,8 @@ func _pagina_piezas(sec: int) -> Control:
 # Los modelos de una pieza y su color. Los modelos salen del CATALOGO, no de una lista escrita aqui:
 # el dia que se añada un peinado tiene que aparecer solo.
 func _bloque_pieza(v: VBoxContainer, pieza: String) -> void:
+	if JugadorSprites.CapasSdf.hay():
+		_TSelector.bloque(self, v, pieza); return   # (30/12) el selector clasico (creador_selector.gd)
 	var cat: Dictionary = JugadorSprites.CATALOGO.get(pieza, {})
 
 	# La cabecera: el nombre de la pieza y, si esa pieza lleva color, el boton del selector entero a
@@ -441,7 +446,8 @@ func _bloque_pieza(v: VBoxContainer, pieza: String) -> void:
 	var opciones: Array = []
 	for mm in (cat.get("modelos", {}) as Dictionary):
 		opciones.append({"m": String(mm), "n": String(cat["modelos"][mm]["nombre"])})
-	opciones.append({"m": "", "n": String(cat.get("sin_nada", "Ninguno"))})
+	if not bool(cat.get("obligatorio", false)):   # (30/12) el cuerpo no tiene "ninguno"
+		opciones.append({"m": "", "n": String(cat.get("sin_nada", "Ninguno"))})
 
 	var grid := GridContainer.new()
 	grid.columns = 3

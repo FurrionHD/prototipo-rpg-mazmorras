@@ -57,13 +57,14 @@ class_name PersonajeData
 
 # Las piezas que hay hoy, EN ORDEN DE APILADO (de abajo arriba). El arma y la armadura equipada
 # entraran por su propio camino: no se eligen, se llevan puestas.
-const PIEZAS := ["piernas", "torso", "pelo", "cara", "boca", "barba", "gorro"]
+const PIEZAS := ["piernas", "torso", "pelo", "cara", "boca", "barba", "gorro", "cuerpo"]   # (30/12) "cuerpo": hombre / mujer
 
 # Con que nace un personaje a estrenar. El color de la ropa es EL SUYO -- es lo que hace que el
 # color que eliges al crear la partida por fin se vea, ahora que la piel no se tiñe.
 static func aspecto_nuevo(col: Color = Color(0.45, 0.72, 1.0)) -> Dictionary:
 	return {
 		"piernas": {"modelo": "pantalon", "color": col.darkened(0.35), "metal": 0.0},
+		"cuerpo": {"modelo": "hombre", "color": Color(1, 1, 1), "metal": 0.0},   # (30/12) hombre / mujer (CapasSdf)
 		"torso": {"modelo": "camisa", "color": col, "metal": 0.0},
 		"pelo": {"modelo": "corto", "color": Color(0.24, 0.15, 0.10), "metal": 0.0},
 		# LOS OJOS (la clave "cara" se queda por las partidas guardadas). Su color es el del IRIS, que

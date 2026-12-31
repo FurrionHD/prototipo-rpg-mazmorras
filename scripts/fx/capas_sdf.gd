@@ -82,7 +82,7 @@ static func _frames(cfg: String, clave: String) -> SpriteFrames:
 static func capas_de(pj: PersonajeData) -> Array:
 	var cfg: String = config_de(pj)
 	var out: Array = []
-	var cu: String = MUJER if pj != null and pj.get("cuerpo") is String and pj.get("cuerpo") == "mujer" else ""   # (30/12) el cuerpo de mujer
+	var cu: String = MUJER if pj != null and String(pj.pieza("cuerpo")["modelo"]) == "mujer" else ""   # (30/12) el cuerpo de mujer
 	_pon(out, cfg, cu + "cuerpo", JugadorSprites.Ranura.CUERPO, {"tinte": false})
 	if pj != null:
 		for par in [["piernas", JugadorSprites.Ranura.PANTALONES], ["torso", JugadorSprites.Ranura.PECHO],

@@ -27,6 +27,18 @@ func _ready() -> void:
 	if simple:
 		previo["personaje"] = false
 		previo["etiqueta_nombre"] = "Nombre del mundo"
+	# (30/12) 'sin_rejilla': el selector clasico sin la rejilla desplegable; 'rejilla': ademas, una foto con la del pelo abierta
+	preload("res://scripts/ui/creador_selector.gd").REJILLA = not args.has("sin_rejilla")
+	for modo in ["linea", "flechas", "compartida"]:   # (30/12) la forma de elegir el color
+		if args.has(modo):
+			preload("res://scripts/ui/creador_colores.gd").MODO = modo
+	if args.has("mujer"):   # (30/12) el cuerpo de mujer, con trenza y corpiño
+		var lid: PersonajeData = Game.grupo.lider()
+		lid.poner_pieza("cuerpo", "mujer", Color.WHITE)
+		lid.poner_pieza("pelo", "trenza", Color(0.55, 0.25, 0.12))
+		lid.poner_pieza("torso", "corpino", Color(0.62, 0.30, 0.24))
+		lid.poner_pieza("piernas", "falda_larga", Color(0.25, 0.30, 0.45))
+		previo["piezas"] = lid.aspecto_completo()["piezas"]
 	var c := CreadorPersonaje.abrir(self,
 		"NUEVO MUNDO" if simple else "NUEVO PERSONAJE", "Banco de pruebas del creador",
 		"Empezar", previo,
@@ -63,6 +75,25 @@ func _ready() -> void:
 		img.save_png(ruta)
 		print("[creador] ", ProjectSettings.globalize_path(ruta))
 		fuera += _comprobar_encaje(c, String(pest[i].text))
+	if args.has("abrir_color"):   # (30/12) la paleta flotante del modo "linea", abierta en la camisa
+		(pest[3] as Button).pressed.emit()
+		await get_tree().process_frame
+		for b in c.find_children("*", "Button", true, false):
+			if (b as Button).tooltip_text == "Color" and (b as Button).is_visible_in_tree():
+				(b as Button).pressed.emit(); break
+		for _k in 6:
+			await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(SALIDA + "colores_linea_abierta.png")
+	if args.has("rejilla"):
+		(pest[2] as Button).pressed.emit()
+		await get_tree().process_frame
+		for b in c.find_children("*", "Button", true, false):
+			if (b as Button).text == "Ver todos" and (b as Button).is_visible_in_tree():
+				(b as Button).pressed.emit(); break
+		for _k in 8:
+			await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(SALIDA + "creador_rejilla_pelo.png")
+		print("[creador] rejilla")
 
 	# EL MAGO: sombrero picudo y barba larga blanca sobre pelo blanco. Es la unica foto donde se ven
 	# las dos piezas nuevas PUESTAS Y EN COLOR -- en la hoja de contacto salen todas en gris (los

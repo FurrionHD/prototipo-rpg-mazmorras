@@ -124,6 +124,11 @@ static var CATALOGO := {
 			"pantalon": {"piezas": 2, "nombre": "Pantalón"},
 			"bombacho": {"piezas": 2, "nombre": "Bombacho"},
 			"faldon": {"piezas": 2, "nombre": "Faldón"},
+			# (30/12) SOLO DE LOS PERSONAJES NUEVOS ('solo_sdf': no tienen dibujo viejo; ver solo_sdf())
+			"falda_corta": {"piezas": 2, "nombre": "Falda corta", "solo_sdf": true},
+			"falda_larga": {"piezas": 2, "nombre": "Falda larga", "solo_sdf": true},
+			"mallas": {"piezas": 2, "nombre": "Mallas", "solo_sdf": true},
+			"rodilleras": {"piezas": 2, "nombre": "Rodilleras", "solo_sdf": true},
 		},
 	},
 	"torso": {
@@ -141,6 +146,10 @@ static var CATALOGO := {
 			# El chaleco no tiene mangas, asi que devuelve el brazo recortandolo de si mismo
 			# (RopaSprites._hueco_brazo): de perfil ese recorte lo parte en dos.
 			"chaleco": {"piezas": 2, "nombre": "Chaleco"},
+			"corpino": {"piezas": 2, "nombre": "Corpiño", "solo_sdf": true},
+			"blusa": {"piezas": 2, "nombre": "Blusa", "solo_sdf": true},
+			"jubon": {"piezas": 2, "nombre": "Jubón", "solo_sdf": true},
+			"sin_mangas": {"piezas": 2, "nombre": "Sin mangas", "solo_sdf": true},
 		},
 	},
 	"pelo": {
@@ -165,6 +174,28 @@ static var CATALOGO := {
 			"coleta": {"piezas": 1, "nombre": "Coleta", "cuelga": true},
 			"largo": {"piezas": 1, "nombre": "Largo", "cuelga": true},
 			"mono": {"piezas": 1, "nombre": "Moño"},
+			"punta": {"piezas": 1, "nombre": "De punta", "solo_sdf": true},
+			"tupe": {"piezas": 1, "nombre": "Tupé", "solo_sdf": true},
+			"cresta": {"piezas": 1, "nombre": "Cresta", "solo_sdf": true},
+			"alborotado": {"piezas": 1, "nombre": "Alborotado", "solo_sdf": true},
+			"trenza": {"piezas": 1, "nombre": "Trenza", "solo_sdf": true},
+			"dos_coletas": {"piezas": 1, "nombre": "Dos coletas", "solo_sdf": true},
+			"cola_alta": {"piezas": 1, "nombre": "Cola alta", "solo_sdf": true},
+			"mono_alto": {"piezas": 1, "nombre": "Moño alto", "solo_sdf": true},
+			"rizada": {"piezas": 1, "nombre": "Melena rizada", "solo_sdf": true},
+			"rastas": {"piezas": 1, "nombre": "Rastas", "solo_sdf": true},
+			"flequillo": {"piezas": 1, "nombre": "Flequillo de lado", "solo_sdf": true},
+			"guerrero": {"piezas": 1, "nombre": "Trenzas de guerrero", "solo_sdf": true},
+		},
+	},
+	# (30/12) EL CUERPO: hombre o mujer. Solo lo pintan los personajes nuevos (CapasSdf: las capas 'mujer_');
+	# 'obligatorio' = el creador no ofrece "ninguno".
+	"cuerpo": {
+		"ranura": Ranura.CUERPO, "gen": null, "ancla": PoseJugador._TMontajeEsqueleto.P_CADERA,
+		"tinte": false, "titulo": "Cuerpo", "obligatorio": true, "solo_sdf": true,
+		"modelos": {
+			"hombre": {"piezas": 1, "nombre": "Hombre"},
+			"mujer": {"piezas": 1, "nombre": "Mujer"},
 		},
 	},
 	# LA CARA: los ojos y la boca, dibujados como todo lo demas (ver cara_sprites.gd). Es una pieza
@@ -320,6 +351,12 @@ const Z_ARMADURA_MANOS_DETRAS := 2
 # es mejor que no dibujar a nadie.
 const BARBA_NPC := "barba_npc"
 
+# (30/12) ¿Esta pieza o este modelo solo existe en los personajes nuevos (capas_sdf)? El pintor viejo lo salta.
+static func solo_sdf(pieza: String, modelo: String) -> bool:
+	var cat: Dictionary = CATALOGO.get(pieza, {})
+	return bool(cat.get("solo_sdf", false)) or bool((cat.get("modelos", {}) as Dictionary).get(modelo, {}).get("solo_sdf", false))
+
+
 static func capas_de(pj: PersonajeData) -> Array:
 	if CapasSdf.hay():   # (27/12) los personajes nuevos (capas_sdf.gd), con su interruptor
 		return CapasSdf.capas_de(pj)
@@ -336,6 +373,8 @@ static func capas_de(pj: PersonajeData) -> Array:
 			continue
 		var p: Dictionary = pj.pieza(nombre)
 		var modelo: String = String(p["modelo"])
+		if solo_sdf(nombre, modelo):
+			continue   # (30/12) no tiene dibujo viejo
 		# Un modelo que no existe se trata como "no lleva nada" y NO como un error que revienta: por
 		# aqui pasan partidas viejas y personajes que llegan por red desde otro build.
 		if modelo == "" or not (cat["modelos"] as Dictionary).has(modelo):
@@ -669,6 +708,8 @@ static func todas_las_capas() -> Array:
 	for nombre in CATALOGO:
 		var cat: Dictionary = CATALOGO[nombre]
 		for modelo in (cat["modelos"] as Dictionary):
+			if solo_sdf(nombre, modelo):
+				continue   # (30/12) el horno viejo no lo dibuja
 			out.append({"clave": "%s_%s" % [nombre, modelo],
 				"piezas": int((cat["modelos"][modelo] as Dictionary)["piezas"]),
 				"gen": cat["gen"], "modelo": String(modelo)})
